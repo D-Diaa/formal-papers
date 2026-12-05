@@ -52,6 +52,7 @@ variable {X : Scheme.{u}}
 /-- On any reduced scheme `X`, `X.basicOpen (f - g) = ⊥` implies `f = g`. -/
 theorem eq_of_basicOpen_sub_eq_bot [IsReduced X] {U : X.Opens} {f g : Γ(X, U)}
     (h : X.basicOpen (f - g) = ⊥) : f = g := sub_eq_zero.mp (eq_zero_of_basicOpen_eq_bot (f - g) h)
+
 /-- On any reduced scheme `X`, `X.basicOpen (f - g) = ⊥ ↔ f = g`. -/
 theorem basicOpen_sub_eq_bot_iff [IsReduced X] {U : X.Opens} (f g : Γ(X, U)) :
     X.basicOpen (f - g) = ⊥ ↔ f = g := ⟨eq_of_basicOpen_sub_eq_bot, fun h ↦ by subst h; simp⟩
@@ -65,6 +66,7 @@ variable (C : Type u₁) [Category.{v₁} C] [HasZeroObject C] [Preadditive C] [
 /-- Morphism class inverted in the Verdier quotient at an open `U` of `BalmerSpectrum C`. -/
 abbrev balmerOpenTrW (U : Opens (BalmerSpectrum C)) : MorphismProperty C :=
   (BalmerSpectrum.openKernel (U : Set (BalmerSpectrum C))).trW
+
 /-- The **Balmer unit-endomorphism ring** $\mathrm{End}_{C / \mathrm{openKernel}(U)}(\mathbf{1})$
 attached to an open `U` of `BalmerSpectrum C` via Verdier localization at `openKernel U`. -/
 abbrev balmerEndRing (U : Opens (BalmerSpectrum C)) : Type (max u₁ v₁) :=
@@ -81,15 +83,18 @@ lemma openKernel_trW_isInvertedBy_le {U V : Opens (BalmerSpectrum C)} (hVU : V �
     (balmerOpenTrW C U).IsInvertedBy (balmerOpenTrW C V).Q :=
   fun _ _ _ hw ↦ Localization.inverts (balmerOpenTrW C V).Q (balmerOpenTrW C V) _
     (ObjectProperty.trW_monotone (BalmerSpectrum.antitone_openKernel hVU) _ hw)
+
 /-- Comparison functor between Verdier localizations at open kernels for `V ≤ U`. -/
 noncomputable def balmerOpenKernelLift {U V : Opens (BalmerSpectrum C)} (hVU : V ≤ U) :
     (balmerOpenTrW C U).Localization ⥤ (balmerOpenTrW C V).Localization :=
   Localization.Construction.lift _ (openKernel_trW_isInvertedBy_le hVU)
+
 /-- The comparison functor `balmerOpenKernelLift hVU` between Verdier localizations is additive. -/
 instance instAdditiveBalmerOpenKernelLift {U V : Opens (BalmerSpectrum C)} (hVU : V ≤ U) :
     (balmerOpenKernelLift (C := C) hVU).Additive :=
   (Localization.functor_additive_iff (balmerOpenTrW C U).Q (balmerOpenTrW C U) _).mpr <| by
     rw [balmerOpenKernelLift, Localization.Construction.fac]; infer_instance
+
 /-- Canonical restriction ring homomorphism `balmerEndRing C U →+* balmerEndRing C V` for `V ≤ U`.
 -/
 noncomputable def balmerEndRingMap {U V : Opens (BalmerSpectrum C)} (hVU : V ≤ U) :
@@ -99,15 +104,18 @@ noncomputable def balmerEndRingMap {U V : Opens (BalmerSpectrum C)} (hVU : V ≤
   map_mul' f g := End.ext ((balmerOpenKernelLift (C := C) hVU).map_comp g.asHom f.asHom)
   map_zero' := End.ext ((balmerOpenKernelLift (C := C) hVU).map_zero _ _)
   map_add' _ _ := End.ext (balmerOpenKernelLift (C := C) hVU).map_add
+
 /-- Definitional unfolding of `AlgebraicGeometry.balmerEndRingMap`. -/
 lemma balmerEndRingMap_def {U V : Opens (BalmerSpectrum C)} (hVU : V ≤ U) (f : balmerEndRing C U) :
     balmerEndRingMap hVU f = .of ((balmerOpenKernelLift (C := C) hVU).map f.asHom) := rfl
+
 /-- Restriction of `balmerEndRing C` along `le_refl U` is the identity ring homomorphism. -/
 @[simp, grind =] theorem balmerEndRingMap_refl (U : Opens (BalmerSpectrum C)) :
     balmerEndRingMap (C := C) (le_refl U) = RingHom.id (balmerEndRing C U) := by
   have hid : balmerOpenKernelLift (C := C) (le_refl U) = 𝟭 _ := Localization.Construction.uniq _ _
     (by rw [balmerOpenKernelLift, Localization.Construction.fac, Functor.comp_id])
   ext f; exact eqToHom_conj_eq (Functor.congr_hom hid f.asHom)
+
 /-- Restriction homomorphisms `balmerEndRingMap` are functorial under composition of inclusions. -/
 @[simp, grind =] theorem balmerEndRingMap_comp {U V W : Opens (BalmerSpectrum C)}
     (hWV : W ≤ V) (hVU : V ≤ U) :
@@ -135,11 +143,13 @@ lemma openKernel_trW_isInvertedBy_functor (U : Opens (BalmerSpectrum C)) :
   refine Localization.inverts W.Q W (e.functor.map f)
     (ObjectProperty.trW.mk _ (e.functor.map_distinguished _ hT) ?_)
   rw [BalmerSpectrum.mem_openKernel_iff] at hZ ⊢; exact fun _ hQ ↦ hZ _ hQ
+
 /-- Canonical functor between Verdier localizations induced by `e.functor`. -/
 noncomputable def balmerEquivLiftForward (U : Opens (BalmerSpectrum C)) :
     (balmerOpenTrW C U).Localization ⥤
       (balmerOpenTrW D (Opens.comap (BalmerSpectrum.comap e.functor) U)).Localization :=
   Localization.Construction.lift _ (openKernel_trW_isInvertedBy_functor e U)
+
 /-- The forward localization functor `balmerEquivLiftForward e U` is additive. -/
 instance instAdditiveBalmerEquivLiftForward (U : Opens (BalmerSpectrum C)) :
     (balmerEquivLiftForward e U).Additive :=
@@ -159,6 +169,7 @@ lemma openKernel_trW_isInvertedBy_inverse (U : Opens (BalmerSpectrum C)) :
   intro P hP; refine hZ (BalmerSpectrum.comap e.inverse P) ?_
   change (BalmerSpectrum.comapHomeomorph e) ((BalmerSpectrum.comapHomeomorph e).symm P) ∈ U
   rwa [(BalmerSpectrum.comapHomeomorph e).apply_symm_apply P]
+
 /-- Canonical functor between Verdier localizations induced by `e.inverse`. -/
 noncomputable def balmerEquivLiftBackward (U : Opens (BalmerSpectrum C)) :
     (balmerOpenTrW D (Opens.comap (BalmerSpectrum.comap e.functor) U)).Localization ⥤
@@ -257,6 +268,7 @@ def IsBalmerEndCompatible {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
   ∀ {U V : Opens (BalmerSpectrum C)} (hVU : V ≤ U),
     (ℱ.map (homOfLE (OrderHomClass.mono (Opens.comap g) hVU)).op).hom.comp (φ U) =
       (φ V).comp (balmerEndRingMap hVU)
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsBalmerEndCompatible`. -/
 lemma isBalmerEndCompatible_def {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
     (ℱ : TopCat.Presheaf CommRingCat.{w} X)
@@ -265,6 +277,7 @@ lemma isBalmerEndCompatible_def {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
       (∀ {U V : Opens (BalmerSpectrum C)} (hVU : V ≤ U),
         (ℱ.map (homOfLE (OrderHomClass.mono (Opens.comap g) hVU)).op).hom.comp (φ U) =
           (φ V).comp (balmerEndRingMap hVU)) := rfl
+
 /-- Characterization of `IsBalmerEndCompatible g ℱ φ` via restriction compatibility. -/
 @[grind =] lemma isBalmerEndCompatible_iff {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
     (ℱ : TopCat.Presheaf CommRingCat.{w} X)
@@ -283,6 +296,7 @@ def IsBalmerSheafification {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
     TopCat.Presheaf.IsSheaf ℱ → ∀ φ, IsBalmerEndCompatible g ℱ φ →
       ∃! ψ : 𝒮 ⟶ ℱ, ∀ U : Opens (BalmerSpectrum C),
         (ψ.app (op (Opens.comap g U))).hom.comp (η U) = φ U
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsBalmerSheafification`. -/
 lemma isBalmerSheafification_def {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
     (𝒮 : TopCat.Presheaf CommRingCat.{w} X)
@@ -292,6 +306,7 @@ lemma isBalmerSheafification_def {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
         TopCat.Presheaf.IsSheaf ℱ → ∀ φ, IsBalmerEndCompatible g ℱ φ →
           ∃! ψ : 𝒮 ⟶ ℱ, ∀ U : Opens (BalmerSpectrum C),
             (ψ.app (op (Opens.comap g U))).hom.comp (η U) = φ U) := rfl
+
 /-- Characterization of `IsBalmerSheafification g 𝒮 η` via compatibility and universal factoring.
 -/
 @[grind =] lemma isBalmerSheafification_iff {X : TopCat.{w}} (g : C(X, BalmerSpectrum C))
@@ -313,6 +328,7 @@ class IsBalmerSheafReconstruction (X : Scheme.{w}) (σ : C → Set X) : Prop ext
     ∃ η : ∀ U : Opens (BalmerSpectrum C),
         balmerEndRing C U →+* Γ(X, Opens.comap toIsBalmerSupport.toBalmerSpectrum U),
       IsBalmerSheafification toIsBalmerSupport.toBalmerSpectrum X.presheaf η
+
 /-- Characterization of `IsBalmerSheafReconstruction X σ` as a Thomason support with a Balmer
 sheafification. -/
 @[grind =] lemma isBalmerSheafReconstruction_iff (X : Scheme.{w}) (σ : C → Set X) :
@@ -512,12 +528,15 @@ noncomputable def pullbackEquivOfIso (e : X ≅ Y) : Y.Modules.{u} ≌ X.Modules
   CategoryTheory.Equivalence.mk (pullback e.hom) (pullback e.inv)
     ((pullbackId Y).symm ≪≫ pullbackCongr e.inv_hom_id.symm ≪≫ (pullbackComp e.inv e.hom).symm)
     (pullbackComp e.hom e.inv ≪≫ pullbackCongr e.hom_inv_id ≪≫ pullbackId X)
+
 /-- The forward functor of `pullbackEquivOfIso e` is additive. -/
 instance instAdditivePullbackEquivOfIsoFunctor (e : X ≅ Y) :
     (pullbackEquivOfIso e).functor.Additive := inferInstanceAs (pullback e.hom).Additive
+
 /-- The forward functor of `pullbackEquivOfIso e` is `pullback e.hom`. -/
 @[simp] lemma pullbackEquivOfIso_functor (e : X ≅ Y) :
     (pullbackEquivOfIso e).functor = pullback e.hom := rfl
+
 /-- The inverse functor of `pullbackEquivOfIso e` is `pullback e.inv`. -/
 @[simp] lemma pullbackEquivOfIso_inverse (e : X ≅ Y) :
     (pullbackEquivOfIso e).inverse = pullback e.inv := rfl
@@ -545,11 +564,13 @@ noncomputable def derivedEquivOfSchemeIso [HasDerivedCategory.{w₁} X.Modules.{
     [HasDerivedCategory.{w₂} Y.Modules.{u}] (e : X ≅ Y) :
     DerivedCategory Y.Modules.{u} ≌ DerivedCategory X.Modules.{u} :=
   (pullbackEquivOfIso e).mapDerivedCategory
+
 /-- The forward functor of `derivedEquivOfSchemeIso e` is `(pullback e.hom).mapDerivedCategory`. -/
 @[simp] lemma derivedEquivOfSchemeIso_functor [HasDerivedCategory.{w₁} X.Modules.{u}]
     [HasDerivedCategory.{w₂} Y.Modules.{u}] (e : X ≅ Y) :
     (derivedEquivOfSchemeIso e).functor = (pullback e.hom).mapDerivedCategory :=
   (pullbackEquivOfIso e).mapDerivedCategory_functor
+
 /-- The inverse functor of `derivedEquivOfSchemeIso e` is `(pullback e.inv).mapDerivedCategory`. -/
 @[simp] lemma derivedEquivOfSchemeIso_inverse [HasDerivedCategory.{w₁} X.Modules.{u}]
     [HasDerivedCategory.{w₂} Y.Modules.{u}] (e : X ≅ Y) :
@@ -575,12 +596,14 @@ noncomputable def derivedPerfectEquivOfSchemeIso [HasDerivedCategory.{w₁} X.Mo
     (derivedPerfect Y).FullSubcategory ≌ (derivedPerfect X).FullSubcategory :=
   (derivedEquivOfSchemeIso e).congrFullSubcategory <| by
     ext E; exact derivedPerfect_derivedEquivOfSchemeIso_iff e E
+
 /-- Underlying derived object of `(derivedPerfectEquivOfSchemeIso e).functor.obj E`. -/
 @[simp] lemma derivedPerfectEquivOfSchemeIso_functor_obj [HasDerivedCategory.{w₁} X.Modules.{u}]
     [HasDerivedCategory.{w₂} Y.Modules.{u}] (e : X ≅ Y) (E : (derivedPerfect Y).FullSubcategory) :
     ((derivedPerfectEquivOfSchemeIso e).functor.obj E).obj =
       (pullback e.hom).mapDerivedCategory.obj E.obj := by
   change (derivedEquivOfSchemeIso e).functor.obj E.obj = _; rw [derivedEquivOfSchemeIso_functor]
+
 /-- Underlying derived object of `(derivedPerfectEquivOfSchemeIso e).inverse.obj E`. -/
 @[simp] lemma derivedPerfectEquivOfSchemeIso_inverse_obj [HasDerivedCategory.{w₁} X.Modules.{u}]
     [HasDerivedCategory.{w₂} Y.Modules.{u}] (e : X ≅ Y) (E : (derivedPerfect X).FullSubcategory) :
@@ -600,6 +623,7 @@ def HasTensorTriangulatedEquiv (C : Type u₁) [Category.{v₁} C] [HasZeroObjec
   ∃ (e : C ≌ D) (_hfm : e.functor.Monoidal) (_hfs : Functor.CommShift e.functor ℤ)
     (_him : e.inverse.Monoidal) (_his : Functor.CommShift e.inverse ℤ),
     e.functor.IsTriangulated ∧ e.inverse.IsTriangulated
+
 /-- Definitional unfolding of `AlgebraicGeometry.HasTensorTriangulatedEquiv`. -/
 lemma hasTensorTriangulatedEquiv_def (C : Type u₁) [Category.{v₁} C] [HasZeroObject C]
     [Preadditive C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -609,6 +633,7 @@ lemma hasTensorTriangulatedEquiv_def (C : Type u₁) [Category.{v₁} C] [HasZer
       (∃ (e : C ≌ D) (_hfm : e.functor.Monoidal) (_hfs : Functor.CommShift e.functor ℤ)
         (_him : e.inverse.Monoidal) (_his : Functor.CommShift e.inverse ℤ),
         e.functor.IsTriangulated ∧ e.inverse.IsTriangulated) := rfl
+
 /-- Characterization of `HasTensorTriangulatedEquiv C D` via existence of a monoidal triangulated
 equivalence. -/
 @[grind =] lemma hasTensorTriangulatedEquiv_iff (C : Type u₁) [Category.{v₁} C]

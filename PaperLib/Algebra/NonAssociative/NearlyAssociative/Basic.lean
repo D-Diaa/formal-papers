@@ -305,12 +305,16 @@ instance instNontrivial : Nontrivial ThreeDimBicommutative :=
 instance instMul : Mul ThreeDimBicommutative := ⟨mulOp⟩
 
 @[simp] private lemma zero_apply (i : Fin 3) : (0 : ThreeDimBicommutative) i = 0 := rfl
+
 @[simp] private lemma add_apply (x y : ThreeDimBicommutative) (i : Fin 3) :
     (x + y) i = x i + y i := rfl
+
 @[simp] private lemma sub_apply (x y : ThreeDimBicommutative) (i : Fin 3) :
     (x - y) i = x i - y i := rfl
+
 @[simp] private lemma smul_apply (r : ℚ) (x : ThreeDimBicommutative) (i : Fin 3) :
     (r • x) i = r * x i := rfl
+
 @[simp] private lemma mul_apply (x y : ThreeDimBicommutative) (i : Fin 3) :
     (x * y) i = mulOp x y i := rfl
 
@@ -387,12 +391,16 @@ instance instNontrivial : Nontrivial SixDimNearlyAssoc :=
 instance instMul : Mul SixDimNearlyAssoc := ⟨mulOp⟩
 
 @[simp] private lemma zero_apply (i : Fin 6) : (0 : SixDimNearlyAssoc) i = 0 := rfl
+
 @[simp] private lemma add_apply (x y : SixDimNearlyAssoc) (i : Fin 6) :
     (x + y) i = x i + y i := rfl
+
 @[simp] private lemma sub_apply (x y : SixDimNearlyAssoc) (i : Fin 6) :
     (x - y) i = x i - y i := rfl
+
 @[simp] private lemma smul_apply (r : ℚ) (x : SixDimNearlyAssoc) (i : Fin 6) :
     (r • x) i = r * x i := rfl
+
 @[simp] private lemma mul_apply (x y : SixDimNearlyAssoc) (i : Fin 6) :
     (x * y) i = mulOp x y i := rfl
 

@@ -69,8 +69,11 @@ def endPt (γ : IntervalPath X) : X := γ.toFun γ.b
 def const (x : X) : IntervalPath X := ⟨0, 0, le_rfl, fun _ ↦ x⟩
 
 lemma const_def (x : X) : const x = ⟨0, 0, le_rfl, fun _ ↦ x⟩ := rfl
+
 @[simp, grind =] lemma const_a (x : X) : (const x).a = 0 := rfl
+
 @[simp, grind =] lemma const_b (x : X) : (const x).b = 0 := rfl
+
 @[simp, grind =] lemma const_toFun (x : X) : (const x).toFun = fun _ ↦ x := rfl
 
 /-- An interval path $\gamma : [a, b] \to X$ is *constant* if $\gamma(t) = \gamma(a)$ for every
@@ -101,6 +104,7 @@ noncomputable def concat (γ₁ γ₂ : IntervalPath X) : IntervalPath X where
   toFun t := if t ≤ γ₁.b then γ₁.toFun t else γ₂.toFun (t - γ₁.b + γ₂.a)
 
 @[simp, grind =] lemma concat_a (γ₁ γ₂ : IntervalPath X) : (γ₁.concat γ₂).a = γ₁.a := rfl
+
 @[simp, grind =] lemma concat_b (γ₁ γ₂ : IntervalPath X) :
     (γ₁.concat γ₂).b = γ₁.b + γ₂.b - γ₂.a := rfl
 
@@ -139,10 +143,14 @@ def reverse (γ : IntervalPath X) : IntervalPath X :=
 
 lemma reverse_def (γ : IntervalPath X) :
     γ.reverse = ⟨γ.a, γ.b, γ.le, fun t ↦ γ.toFun (γ.a + γ.b - t)⟩ := rfl
+
 @[simp, grind =] lemma reverse_a (γ : IntervalPath X) : γ.reverse.a = γ.a := rfl
+
 @[simp, grind =] lemma reverse_b (γ : IntervalPath X) : γ.reverse.b = γ.b := rfl
+
 @[simp, grind =] lemma reverse_toFun (γ : IntervalPath X) :
     γ.reverse.toFun = fun t ↦ γ.toFun (γ.a + γ.b - t) := rfl
+
 @[simp, grind =] theorem reverse_reverse (γ : IntervalPath X) : γ.reverse.reverse = γ := by
   ext <;> simp
 
@@ -152,10 +160,13 @@ def restrict (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) : IntervalPath X 
 
 lemma restrict_def (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) :
     γ.restrict hcd = ⟨c, d, hcd, γ.toFun⟩ := rfl
+
 @[simp, grind =] lemma restrict_a (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) :
     (γ.restrict hcd).a = c := rfl
+
 @[simp, grind =] lemma restrict_b (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) :
     (γ.restrict hcd).b = d := rfl
+
 @[simp, grind =] lemma restrict_toFun (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) :
     (γ.restrict hcd).toFun = γ.toFun := rfl
 
@@ -166,10 +177,13 @@ def reparam (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) (φ : ℝ → ℝ)
 
 lemma reparam_def (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) (φ : ℝ → ℝ) :
     γ.reparam hcd φ = ⟨c, d, hcd, γ.toFun ∘ φ⟩ := rfl
+
 @[simp, grind =] lemma reparam_a (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) (φ : ℝ → ℝ) :
     (γ.reparam hcd φ).a = c := rfl
+
 @[simp, grind =] lemma reparam_b (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) (φ : ℝ → ℝ) :
     (γ.reparam hcd φ).b = d := rfl
+
 @[simp, grind =] lemma reparam_toFun (γ : IntervalPath X) {c d : ℝ} (hcd : c ≤ d) (φ : ℝ → ℝ) :
     (γ.reparam hcd φ).toFun = γ.toFun ∘ φ := rfl
 

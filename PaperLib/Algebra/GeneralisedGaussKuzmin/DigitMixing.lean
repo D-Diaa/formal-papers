@@ -81,7 +81,9 @@ theorem genDen_def (N : ℕ) (a : ℕ → ℕ) (n : ℕ) :
   rcases n with _ | _ | k <;> rfl
 
 @[simp, grind =] theorem genDen_zero (N : ℕ) (a : ℕ → ℕ) : genDen N a 0 = 1 := rfl
+
 @[simp, grind =] theorem genDen_one (N : ℕ) (a : ℕ → ℕ) : genDen N a 1 = a 1 := rfl
+
 @[simp, grind =] theorem genDen_add_two (N : ℕ) (a : ℕ → ℕ) (k : ℕ) :
     genDen N a (k + 2) = a (k + 2) * genDen N a (k + 1) + N * genDen N a k := rfl
 
@@ -95,7 +97,9 @@ theorem genDenPrev_def (N : ℕ) (a : ℕ → ℕ) (n : ℕ) :
     genDenPrev N a n = match n with | 0 => 0 | k + 1 => genDen N a k := by cases n <;> rfl
 
 @[simp, grind =] theorem genDenPrev_zero (N : ℕ) (a : ℕ → ℕ) : genDenPrev N a 0 = 0 := rfl
+
 @[grind =] theorem genDenPrev_one (N : ℕ) (a : ℕ → ℕ) : genDenPrev N a 1 = 1 := rfl
+
 @[simp, grind =] theorem genDenPrev_succ (N : ℕ) (a : ℕ → ℕ) (k : ℕ) :
     genDenPrev N a (k + 1) = genDen N a k := rfl
 
@@ -113,7 +117,9 @@ theorem genNum_def (N : ℕ) (a : ℕ → ℕ) (n : ℕ) :
   rcases n with _ | _ | k <;> rfl
 
 @[simp, grind =] theorem genNum_zero (N : ℕ) (a : ℕ → ℕ) : genNum N a 0 = 0 := rfl
+
 @[simp, grind =] theorem genNum_one (N : ℕ) (a : ℕ → ℕ) : genNum N a 1 = N := rfl
+
 @[simp, grind =] theorem genNum_add_two (N : ℕ) (a : ℕ → ℕ) (k : ℕ) :
     genNum N a (k + 2) = a (k + 2) * genNum N a (k + 1) + N * genNum N a k := rfl
 
@@ -127,7 +133,9 @@ theorem genNumPrev_def (N : ℕ) (a : ℕ → ℕ) (n : ℕ) :
     genNumPrev N a n = match n with | 0 => 1 | k + 1 => genNum N a k := by cases n <;> rfl
 
 @[simp, grind =] theorem genNumPrev_zero (N : ℕ) (a : ℕ → ℕ) : genNumPrev N a 0 = 1 := rfl
+
 @[grind =] theorem genNumPrev_one (N : ℕ) (a : ℕ → ℕ) : genNumPrev N a 1 = 0 := rfl
+
 @[simp, grind =] theorem genNumPrev_succ (N : ℕ) (a : ℕ → ℕ) (k : ℕ) :
     genNumPrev N a (k + 1) = genNum N a k := rfl
 

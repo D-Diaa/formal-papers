@@ -56,24 +56,31 @@ open ContinuousLinearMap (fst snd proj)
 
 private abbrev j1Base (p : ℕ) : ((Fin p → ℝ) × ℝ × (Fin p → ℝ)) →L[ℝ] ((Fin p → ℝ) × ℝ) :=
   (fst ℝ (Fin p → ℝ) _).prod ((fst ℝ ℝ _).comp (snd ℝ (Fin p → ℝ) _))
+
 private abbrev j1U1 (p : ℕ) : ((Fin p → ℝ) × ℝ × (Fin p → ℝ)) →L[ℝ] (Fin p → ℝ) :=
   (snd ℝ ℝ _).comp (snd ℝ (Fin p → ℝ) _)
+
 private abbrev j1U1Coord {p : ℕ} (i : Fin p) : ((Fin p → ℝ) × ℝ × (Fin p → ℝ)) →L[ℝ] ℝ :=
   (proj (R := ℝ) (φ := fun _ : Fin p ↦ ℝ) i).comp (j1U1 p)
+
 private abbrev j2ToJ1 (p : ℕ) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ)) →L[ℝ]
       ((Fin p → ℝ) × ℝ × (Fin p → ℝ)) :=
   (fst ℝ (Fin p → ℝ) _).prod (((fst ℝ ℝ _).comp (snd ℝ (Fin p → ℝ) _)).prod
     (((fst ℝ (Fin p → ℝ) _).comp (snd ℝ ℝ _)).comp (snd ℝ (Fin p → ℝ) _)))
+
 private abbrev j2U2 (p : ℕ) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ)) →L[ℝ] (Fin p → Fin p → ℝ) :=
   ((snd ℝ (Fin p → ℝ) _).comp (snd ℝ ℝ _)).comp (snd ℝ (Fin p → ℝ) _)
+
 private abbrev j2U2Row {p : ℕ} (i : Fin p) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ)) →L[ℝ] (Fin p → ℝ) :=
   (proj (R := ℝ) (φ := fun _ : Fin p ↦ Fin p → ℝ) i).comp (j2U2 p)
+
 private abbrev j2U2Entry {p : ℕ} (i j : Fin p) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ)) →L[ℝ] ℝ :=
   (proj (R := ℝ) (φ := fun _ : Fin p ↦ ℝ) j).comp (j2U2Row i)
+
 private abbrev j3ToJ2 (p : ℕ) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ) × (Fin p → Fin p → Fin p → ℝ)) →L[ℝ]
       ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ)) :=
@@ -81,15 +88,18 @@ private abbrev j3ToJ2 (p : ℕ) :
     (((fst ℝ (Fin p → ℝ) _).comp (snd ℝ ℝ _)).comp (snd ℝ (Fin p → ℝ) _) |>.prod
       ((((fst ℝ (Fin p → Fin p → ℝ) _).comp
         ((snd ℝ (Fin p → ℝ) _).comp (snd ℝ ℝ _))).comp (snd ℝ (Fin p → ℝ) _)))))
+
 private abbrev j3U3 (p : ℕ) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ) × (Fin p → Fin p → Fin p → ℝ)) →L[ℝ]
       (Fin p → Fin p → Fin p → ℝ) :=
   (((snd ℝ (Fin p → Fin p → ℝ) _).comp
     ((snd ℝ (Fin p → ℝ) _).comp (snd ℝ ℝ _))).comp (snd ℝ (Fin p → ℝ) _))
+
 private abbrev j3U3Slice {p : ℕ} (i : Fin p) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ) × (Fin p → Fin p → Fin p → ℝ)) →L[ℝ]
       (Fin p → Fin p → ℝ) :=
   (proj (R := ℝ) (φ := fun _ : Fin p ↦ Fin p → Fin p → ℝ) i).comp (j3U3 p)
+
 private abbrev j3U3Entry {p : ℕ} (i j k : Fin p) :
     ((Fin p → ℝ) × ℝ × (Fin p → ℝ) × (Fin p → Fin p → ℝ) × (Fin p → Fin p → Fin p → ℝ)) →L[ℝ]
       ℝ :=
@@ -126,38 +136,52 @@ variable (i : Fin p) (c : ℝ) (A : (Fin p → ℝ) × ℝ → ℝ) (B : ScalarJ
   (u₂ : Fin p → Fin p → ℝ) (u₃ : Fin p → Fin p → Fin p → ℝ)
 lemma pdeTotalDeriv1_def :
     pdeTotalDeriv1 i A z u u₁ = fderiv ℝ A (z, u) (Pi.single i 1, u₁ i) := by rfl
+
 lemma pdeTotalDeriv2_def :
     pdeTotalDeriv2 i B z u u₁ u₂ = fderiv ℝ B (z, u, u₁) (Pi.single i 1, u₁ i, u₂ i) := by rfl
+
 lemma pdeTotalDeriv3_def :
     pdeTotalDeriv3 i C z u u₁ u₂ u₃ =
       fderiv ℝ C (z, u, u₁, u₂) (Pi.single i 1, u₁ i, u₂ i, u₃ i) := by rfl
+
 @[simp] lemma pdeTotalDeriv1_zero :
     pdeTotalDeriv1 i (0 : (Fin p → ℝ) × ℝ → ℝ) z u u₁ = 0 := by simp [pdeTotalDeriv1_def]
+
 @[simp] lemma pdeTotalDeriv1_const :
     pdeTotalDeriv1 i (fun _ : (Fin p → ℝ) × ℝ ↦ c) z u u₁ = 0 := by simp [pdeTotalDeriv1_def]
+
 @[simp] lemma pdeTotalDeriv1_neg :
     pdeTotalDeriv1 i (fun q ↦ -A q) z u u₁ = -pdeTotalDeriv1 i A z u u₁ := by
   simp [pdeTotalDeriv1_def]
+
 @[simp] lemma pdeTotalDeriv1_smul :
     pdeTotalDeriv1 i (fun q ↦ c * A q) z u u₁ = c * pdeTotalDeriv1 i A z u u₁ := by
   simp only [pdeTotalDeriv1_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
+
 @[simp] lemma pdeTotalDeriv2_zero :
     pdeTotalDeriv2 i (0 : ScalarJet1 p → ℝ) z u u₁ u₂ = 0 := by simp [pdeTotalDeriv2_def]
+
 @[simp] lemma pdeTotalDeriv2_const :
     pdeTotalDeriv2 i (fun _ : ScalarJet1 p ↦ c) z u u₁ u₂ = 0 := by simp [pdeTotalDeriv2_def]
+
 @[simp] lemma pdeTotalDeriv2_neg :
     pdeTotalDeriv2 i (fun q ↦ -B q) z u u₁ u₂ = -pdeTotalDeriv2 i B z u u₁ u₂ := by
   simp [pdeTotalDeriv2_def]
+
 @[simp] lemma pdeTotalDeriv2_smul :
     pdeTotalDeriv2 i (fun q ↦ c * B q) z u u₁ u₂ = c * pdeTotalDeriv2 i B z u u₁ u₂ := by
   simp only [pdeTotalDeriv2_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
+
 @[simp] lemma pdeTotalDeriv3_zero :
     pdeTotalDeriv3 i (0 : ScalarJet2 p → ℝ) z u u₁ u₂ u₃ = 0 := by simp [pdeTotalDeriv3_def]
+
 @[simp] lemma pdeTotalDeriv3_const :
     pdeTotalDeriv3 i (fun _ : ScalarJet2 p ↦ c) z u u₁ u₂ u₃ = 0 := by simp [pdeTotalDeriv3_def]
+
 @[simp] lemma pdeTotalDeriv3_neg :
     pdeTotalDeriv3 i (fun q ↦ -C q) z u u₁ u₂ u₃ = -pdeTotalDeriv3 i C z u u₁ u₂ u₃ := by
   simp [pdeTotalDeriv3_def]
+
 @[simp] lemma pdeTotalDeriv3_smul :
     pdeTotalDeriv3 i (fun q ↦ c * C q) z u u₁ u₂ u₃ = c * pdeTotalDeriv3 i C z u u₁ u₂ u₃ := by
   simp only [pdeTotalDeriv3_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
@@ -172,36 +196,43 @@ lemma pdeTotalDeriv1_add (i : Fin p) (h₁ : DifferentiableAt ℝ A₁ (z, u))
     pdeTotalDeriv1 i (fun q ↦ A₁ q + A₂ q) z u u₁ =
       pdeTotalDeriv1 i A₁ z u u₁ + pdeTotalDeriv1 i A₂ z u u₁ := by
   rw [pdeTotalDeriv1_def, fderiv_fun_add h₁ h₂, add_apply]; rfl
+
 lemma pdeTotalDeriv1_sum {ι : Type*} (i : Fin p) (t : Finset ι)
     (F : ι → (Fin p → ℝ) × ℝ → ℝ) (hF : ∀ a ∈ t, DifferentiableAt ℝ (F a) (z, u)) :
     pdeTotalDeriv1 i (fun q ↦ ∑ a ∈ t, F a q) z u u₁ =
       ∑ a ∈ t, pdeTotalDeriv1 i (F a) z u u₁ := by
   rw [pdeTotalDeriv1_def, fderiv_fun_sum hF, sum_apply]; rfl
+
 lemma pdeTotalDeriv2_add (i : Fin p) (h₁ : DifferentiableAt ℝ B₁ (z, u, u₁))
     (h₂ : DifferentiableAt ℝ B₂ (z, u, u₁)) :
     pdeTotalDeriv2 i (fun q ↦ B₁ q + B₂ q) z u u₁ u₂ =
       pdeTotalDeriv2 i B₁ z u u₁ u₂ + pdeTotalDeriv2 i B₂ z u u₁ u₂ := by
   rw [pdeTotalDeriv2_def, fderiv_fun_add h₁ h₂, add_apply]; rfl
+
 lemma pdeTotalDeriv2_sub (i : Fin p) (h₁ : DifferentiableAt ℝ B₁ (z, u, u₁))
     (h₂ : DifferentiableAt ℝ B₂ (z, u, u₁)) :
     pdeTotalDeriv2 i (fun q ↦ B₁ q - B₂ q) z u u₁ u₂ =
       pdeTotalDeriv2 i B₁ z u u₁ u₂ - pdeTotalDeriv2 i B₂ z u u₁ u₂ := by
   rw [pdeTotalDeriv2_def, fderiv_fun_sub h₁ h₂, sub_apply]; rfl
+
 lemma pdeTotalDeriv2_sum {ι : Type*} (i : Fin p) (t : Finset ι) (F : ι → ScalarJet1 p → ℝ)
     (hF : ∀ a ∈ t, DifferentiableAt ℝ (F a) (z, u, u₁)) :
     pdeTotalDeriv2 i (fun q ↦ ∑ a ∈ t, F a q) z u u₁ u₂ =
       ∑ a ∈ t, pdeTotalDeriv2 i (F a) z u u₁ u₂ := by
   rw [pdeTotalDeriv2_def, fderiv_fun_sum hF, sum_apply]; rfl
+
 lemma pdeTotalDeriv3_add (i : Fin p) (h₁ : DifferentiableAt ℝ C₁ (z, u, u₁, u₂))
     (h₂ : DifferentiableAt ℝ C₂ (z, u, u₁, u₂)) :
     pdeTotalDeriv3 i (fun q ↦ C₁ q + C₂ q) z u u₁ u₂ u₃ =
       pdeTotalDeriv3 i C₁ z u u₁ u₂ u₃ + pdeTotalDeriv3 i C₂ z u u₁ u₂ u₃ := by
   rw [pdeTotalDeriv3_def, fderiv_fun_add h₁ h₂, add_apply]; rfl
+
 lemma pdeTotalDeriv3_sub (i : Fin p) (h₁ : DifferentiableAt ℝ C₁ (z, u, u₁, u₂))
     (h₂ : DifferentiableAt ℝ C₂ (z, u, u₁, u₂)) :
     pdeTotalDeriv3 i (fun q ↦ C₁ q - C₂ q) z u u₁ u₂ u₃ =
       pdeTotalDeriv3 i C₁ z u u₁ u₂ u₃ - pdeTotalDeriv3 i C₂ z u u₁ u₂ u₃ := by
   rw [pdeTotalDeriv3_def, fderiv_fun_sub h₁ h₂, sub_apply]; rfl
+
 lemma pdeTotalDeriv3_sum {ι : Type*} (i : Fin p) (t : Finset ι) (F : ι → ScalarJet2 p → ℝ)
     (hF : ∀ a ∈ t, DifferentiableAt ℝ (F a) (z, u, u₁, u₂)) :
     pdeTotalDeriv3 i (fun q ↦ ∑ a ∈ t, F a q) z u u₁ u₂ u₃ =
@@ -407,12 +438,15 @@ variable (c : ℝ) (X : ScalarPdeVectorField p) (H : ScalarJet3 p → ℝ)
 lemma prolong1_def : X.prolong1 z u u₁ i =
     pdeTotalDeriv1 i (fun q ↦ X.eta q.1 q.2) z u u₁ -
       ∑ m : Fin p, u₁ m * pdeTotalDeriv1 i (fun q ↦ X.xi q.1 q.2 m) z u u₁ := by rfl
+
 lemma prolong2_def : X.prolong2 z u u₁ u₂ i j =
     pdeTotalDeriv2 i (fun q ↦ X.prolong1 q.1 q.2.1 q.2.2 j) z u u₁ u₂ -
       ∑ m : Fin p, u₂ m j * pdeTotalDeriv1 i (fun q ↦ X.xi q.1 q.2 m) z u u₁ := by rfl
+
 lemma prolong3_def : X.prolong3 z u u₁ u₂ u₃ i j k =
     pdeTotalDeriv3 i (fun q ↦ X.prolong2 q.1 q.2.1 q.2.2.1 q.2.2.2 j k) z u u₁ u₂ u₃ -
       ∑ m : Fin p, u₃ m j k * pdeTotalDeriv1 i (fun q ↦ X.xi q.1 q.2 m) z u u₁ := by rfl
+
 lemma prolong3Action_def : X.prolong3Action H q =
     fderiv ℝ H q (X.xi q.1 q.2.1, X.eta q.1 q.2.1, X.prolong1 q.1 q.2.1 q.2.2.1,
       X.prolong2 q.1 q.2.1 q.2.2.1 q.2.2.2.1,
@@ -420,6 +454,7 @@ lemma prolong3Action_def : X.prolong3Action H q =
 
 @[simp] lemma prolong1_zero : (0 : ScalarPdeVectorField p).prolong1 z u u₁ i = 0 := by
   simp [prolong1_def]
+
 @[simp] lemma prolong1_smul : (c • X).prolong1 z u u₁ i = c * X.prolong1 z u u₁ i := by
   rw [prolong1_def, prolong1_def]
   simp only [smul_eta, smul_xi, Pi.smul_apply, smul_eq_mul, pdeTotalDeriv1_smul]
@@ -427,8 +462,10 @@ lemma prolong3Action_def : X.prolong3Action H q =
       c * ∑ m : Fin p, u₁ m * pdeTotalDeriv1 i (fun q ↦ X.xi q.1 q.2 m) z u u₁ := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun m _ ↦ by ring
   rw [hs]; ring
+
 @[simp] lemma prolong2_zero : (0 : ScalarPdeVectorField p).prolong2 z u u₁ u₂ i j = 0 := by
   simp [prolong2_def]
+
 @[simp] lemma prolong2_smul : (c • X).prolong2 z u u₁ u₂ i j = c * X.prolong2 z u u₁ u₂ i j := by
   rw [prolong2_def, prolong2_def]
   simp only [prolong1_smul, pdeTotalDeriv2_smul, smul_xi, Pi.smul_apply, smul_eq_mul,
@@ -437,8 +474,10 @@ lemma prolong3Action_def : X.prolong3Action H q =
       c * ∑ m : Fin p, u₂ m j * pdeTotalDeriv1 i (fun q ↦ X.xi q.1 q.2 m) z u u₁ := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun m _ ↦ by ring
   rw [hs]; ring
+
 @[simp] lemma prolong3_zero :
     (0 : ScalarPdeVectorField p).prolong3 z u u₁ u₂ u₃ i j k = 0 := by simp [prolong3_def]
+
 @[simp] lemma prolong3_smul :
     (c • X).prolong3 z u u₁ u₂ u₃ i j k = c * X.prolong3 z u u₁ u₂ u₃ i j k := by
   rw [prolong3_def, prolong3_def]
@@ -458,10 +497,13 @@ lemma prolong3Action_def : X.prolong3Action H q =
   have h3 : (0 : ScalarPdeVectorField p).prolong3 q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 = 0 :=
     funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ prolong3_zero ..
   rw [prolong3Action_def, zero_xi, zero_eta, h1, h2, h3]; exact map_zero _
+
 @[simp] lemma prolong3Action_zero_right :
     X.prolong3Action (0 : ScalarJet3 p → ℝ) q = 0 := by simp [prolong3Action_def]
+
 @[simp] lemma prolong3Action_const : X.prolong3Action (fun _ : ScalarJet3 p ↦ c) q = 0 := by
   simp [prolong3Action_def]
+
 @[simp] lemma prolong3Action_smul_left :
     (c • X).prolong3Action H q = c * X.prolong3Action H q := by
   have h1 : (c • X).prolong1 q.1 q.2.1 q.2.2.1 = c • X.prolong1 q.1 q.2.1 q.2.2.1 :=
@@ -478,20 +520,27 @@ lemma prolong3Action_def : X.prolong3Action H q =
       X.prolong2 q.1 q.2.1 q.2.2.1 q.2.2.2.1,
       X.prolong3 q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)) = _
   rw [map_smul, smul_eq_mul]
+
 @[simp] lemma prolong3Action_smul_right :
     X.prolong3Action (fun r ↦ c * H r) q = c * X.prolong3Action H q := by
   simp only [prolong3Action_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
+
 @[simp] lemma prolong3Action_neg_left : (-X).prolong3Action H q = -X.prolong3Action H q := by
   simpa using prolong3Action_smul_left (-1 : ℝ) X H q
 
 @[simp] lemma prolong1_coordTrans : (coordTrans a).prolong1 z u u₁ i = 0 := by simp [prolong1_def]
+
 @[simp] lemma prolong2_coordTrans : (coordTrans a).prolong2 z u u₁ u₂ i j = 0 := by
   simp [prolong2_def]
+
 @[simp] lemma prolong3_coordTrans : (coordTrans a).prolong3 z u u₁ u₂ u₃ i j k = 0 := by
   simp [prolong3_def]
+
 @[simp] lemma prolong1_fieldTrans : (fieldTrans p).prolong1 z u u₁ i = 0 := by simp [prolong1_def]
+
 @[simp] lemma prolong2_fieldTrans : (fieldTrans p).prolong2 z u u₁ u₂ i j = 0 := by
   simp [prolong2_def]
+
 @[simp] lemma prolong3_fieldTrans : (fieldTrans p).prolong3 z u u₁ u₂ u₃ i j k = 0 := by
   simp [prolong3_def]
 

@@ -103,26 +103,35 @@ theorem padovanSeq_def (n : ℕ) :
 
 /-- Initial value `padovanSeq 0 = 1`. -/
 @[simp, grind =] theorem padovanSeq_zero : padovanSeq 0 = 1 := rfl
+
 /-- Initial value `padovanSeq 1 = 0`. -/
 @[simp, grind =] theorem padovanSeq_one : padovanSeq 1 = 0 := rfl
+
 /-- Initial value `padovanSeq 2 = 1`. -/
 @[simp, grind =] theorem padovanSeq_two : padovanSeq 2 = 1 := rfl
+
 /-- Recurrence step `padovanSeq (n + 3) = padovanSeq (n + 1) + padovanSeq n`. -/
 @[simp, grind =] theorem padovanSeq_add_three (n : ℕ) :
     padovanSeq (n + 3) = padovanSeq (n + 1) + padovanSeq n := rfl
 
 /-- Explicit value `padovanSeq 3 = 1`. -/
 theorem padovanSeq_three : padovanSeq 3 = 1 := rfl
+
 /-- Explicit value `padovanSeq 4 = 1`. -/
 theorem padovanSeq_four : padovanSeq 4 = 1 := rfl
+
 /-- Explicit value `padovanSeq 5 = 2`. -/
 theorem padovanSeq_five : padovanSeq 5 = 2 := rfl
+
 /-- Explicit value `padovanSeq 6 = 2`. -/
 theorem padovanSeq_six : padovanSeq 6 = 2 := rfl
+
 /-- Explicit value `padovanSeq 7 = 3`. -/
 theorem padovanSeq_seven : padovanSeq 7 = 3 := rfl
+
 /-- Explicit value `padovanSeq 8 = 4`. -/
 theorem padovanSeq_eight : padovanSeq 8 = 4 := rfl
+
 /-- Explicit value `padovanSeq 9 = 5`. -/
 theorem padovanSeq_nine : padovanSeq 9 = 5 := rfl
 
@@ -648,6 +657,7 @@ theorem sahaIndex_def (a : List ℕ) :
 
 /-- On the empty list, `sahaIndex [] = []`. -/
 @[simp, grind =] theorem sahaIndex_nil : sahaIndex [] = [] := rfl
+
 /-- On `a₁ :: rest`, `sahaIndex (a₁ :: rest) = (a₁ + 1) :: rest`. -/
 @[simp, grind =] theorem sahaIndex_cons (a₁ : ℕ) (rest : List ℕ) :
     sahaIndex (a₁ :: rest) = (a₁ + 1) :: rest := rfl

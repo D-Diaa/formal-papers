@@ -80,26 +80,35 @@ structure IsBoundedRateGenerator (q : S → S → ℝ) (Λ : ℝ) : Prop where
 
 /-- Total outgoing jump rate $\sum_{y \in S} q(x, y)$ from state $x \in S$. -/
 noncomputable def outgoingJumpRate (q : S → S → ℝ) (x : S) : ℝ := ∑' y, q x y
+
 lemma outgoingJumpRate_def (q : S → S → ℝ) : outgoingJumpRate q = fun x ↦ ∑' y, q x y := by rfl
+
 @[simp, grind =] lemma outgoingJumpRate_apply (q : S → S → ℝ) (x : S) :
     outgoingJumpRate q x = ∑' y, q x y := by rfl
+
 lemma outgoingJumpRate_nonneg {q : S → S → ℝ} {x : S} (hq : ∀ y, 0 ≤ q x y) :
     0 ≤ outgoingJumpRate q x := tsum_nonneg hq
+
 lemma outgoingJumpRate_le {q : S → S → ℝ} {Λ : ℝ} (hq : IsBoundedRateGenerator q Λ) (x : S) :
     outgoingJumpRate q x ≤ Λ := hq.tsum_le x
 
 /-- Pure-jump Markov generator $(L_q f)(x) = \sum_{y \in S} q(x, y)\,(f(y) - f(x))$. -/
 noncomputable def rateGenerator (q : S → S → ℝ) (f : S → ℝ) (x : S) : ℝ :=
   ∑' y, q x y * (f y - f x)
+
 lemma rateGenerator_def (q : S → S → ℝ) (f : S → ℝ) :
     rateGenerator q f = fun x ↦ ∑' y, q x y * (f y - f x) := by rfl
+
 @[simp, grind =] lemma rateGenerator_apply (q : S → S → ℝ) (f : S → ℝ) (x : S) :
     rateGenerator q f x = ∑' y, q x y * (f y - f x) := by rfl
+
 lemma rateGenerator_const (q : S → S → ℝ) (c : ℝ) (x : S) :
     rateGenerator q (fun _ ↦ c) x = 0 := by simp
+
 lemma rateGenerator_const_mul (q : S → S → ℝ) (c : ℝ) (f : S → ℝ) (x : S) :
     rateGenerator q (fun y ↦ c * f y) x = c * rateGenerator q f x := by
   simp_rw [rateGenerator_apply, ← mul_sub, mul_left_comm _ c, tsum_mul_left]
+
 lemma rateGenerator_add {q : S → S → ℝ} {f g : S → ℝ} {x : S}
     (hf : Summable fun y ↦ q x y * (f y - f x)) (hg : Summable fun y ↦ q x y * (g y - g x)) :
     rateGenerator q (f + g) x = rateGenerator q f x + rateGenerator q g x := by
@@ -567,8 +576,10 @@ private lemma coe_stopAt (t : ℝ≥0) (τ : Ω → WithTop ℝ≥0) (ω : Ω) :
 
 lemma stopAt_le (t : ℝ≥0) (τ : Ω → WithTop ℝ≥0) (ω : Ω) : stopAt t τ ω ≤ t :=
   WithTop.coe_le_coe.mp ((coe_stopAt t τ ω).trans_le (min_le_left _ _))
+
 @[simp] lemma stopAt_top (t : ℝ≥0) (ω : Ω) : stopAt t (fun _ ↦ ⊤) ω = t :=
   WithTop.coe_inj.mp ((coe_stopAt t _ ω).trans (min_eq_left le_top))
+
 @[simp] lemma stopAt_zero (t : ℝ≥0) (ω : Ω) : stopAt t (fun _ ↦ 0) ω = 0 :=
   WithTop.coe_inj.mp ((coe_stopAt t _ ω).trans (min_eq_right bot_le))
 

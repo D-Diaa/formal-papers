@@ -52,13 +52,21 @@ universe u v
 variable {L : FirstOrder.Language.{u, v}}
 
 private abbrev SF (L : FirstOrder.Language.{u, v}) := SeqFormula L
+
 private abbrev MS (L : FirstOrder.Language.{u, v}) := Multiset (SeqFormula L)
+
 private abbrev OS (L : FirstOrder.Language.{u, v}) := Option (SeqFormula L)
+
 private abbrev TM (L : FirstOrder.Language.{u, v}) := L.Term ℕ
+
 private abbrev RPair (L : FirstOrder.Language.{u, v}) := Σ n, L.Relations n
+
 private abbrev FV (M : MS L) := msFreeVars M
+
 private abbrev LKT (Γ Δ : MS L) := LKDeriv false Γ Δ
+
 private abbrev LKD (Γ Δ : MS L) := LKDerivable false Γ Δ
+
 private abbrev LJT (Γ : MS L) (Δ : OS L) := LJDeriv false Γ Δ
 
 private theorem lmap2 {α β γ} (f : α → β → γ) (a : Nonempty α) (b : Nonempty β) : Nonempty γ :=

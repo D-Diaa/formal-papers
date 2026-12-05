@@ -326,6 +326,7 @@ def splitTraceOne (R : Type*) [CommRing R] : SwapProd R := ⟨(1, 0)⟩
 
 @[simp] theorem fst_splitTraceOne (R : Type*) [CommRing R] : (splitTraceOne R).fst = 1 := by
   rw [splitTraceOne]
+
 @[simp] theorem snd_splitTraceOne (R : Type*) [CommRing R] : (splitTraceOne R).snd = 0 := by
   rw [splitTraceOne]
 

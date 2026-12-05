@@ -395,7 +395,9 @@ end StiefelSubmanifold
 section GrassmannSubmanifold
 
 private abbrev BlkMat (r k : ℕ) : Type := Matrix (Fin r ⊕ Fin k) (Fin r ⊕ Fin k) ℝ
+
 private abbrev BlkTan (r k : ℕ) : Type := Matrix (Fin k) (Fin r) ℝ
+
 private abbrev BlkRes (r k : ℕ) : Type :=
   Matrix (Fin r) (Fin r) ℝ × Matrix (Fin r) (Fin k) ℝ × Matrix (Fin k) (Fin k) ℝ
 

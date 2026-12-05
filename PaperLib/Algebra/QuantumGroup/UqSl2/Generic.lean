@@ -81,8 +81,10 @@ namespace UqSl2
 /-- Ring structure on `UqSl2 F q`. -/
 instance instRing (F : Type u) [Field F] (q : F) : Ring (UqSl2 F q) :=
   inferInstanceAs (Ring (RingQuot (Rel q)))
+
 /-- Inhabited instance on `UqSl2 F q`. -/
 instance instInhabited (F : Type u) [Field F] (q : F) : Inhabited (UqSl2 F q) := ⟨0⟩
+
 /-- `F`-algebra structure on `UqSl2 F q`. -/
 instance instAlgebra (F : Type u) [Field F] (q : F) : Algebra F (UqSl2 F q) :=
   inferInstanceAs (Algebra F (RingQuot (Rel q)))
@@ -93,35 +95,46 @@ variable {F : Type u} [Field F]
 
 /-- The quotient `F`-algebra homomorphism from the free algebra to `UqSl2 F q`. -/
 def mkAlgHom (q : F) : FreeAlgebra F Generator →ₐ[F] UqSl2 F q := RingQuot.mkAlgHom F (Rel q)
+
 /-- Definitional formula for `QuantumGroup.UqSl2.mkAlgHom`. -/
 theorem mkAlgHom_def (q : F) : mkAlgHom q = RingQuot.mkAlgHom F (Rel q) := (rfl)
 
 /-- The image of a presentation generator in `UqSl2 F q`. -/
 def generator (q : F) (g : Generator) : UqSl2 F q := mkAlgHom q (FreeAlgebra.ι F g)
+
 /-- Definitional formula for `QuantumGroup.UqSl2.generator`. -/
 theorem generator_def (q : F) (g : Generator) :
     generator q g = mkAlgHom q (FreeAlgebra.ι F g) := (rfl)
+
 /-- The quotient map sends each free generator to the corresponding generator of `UqSl2 F q`. -/
 @[simp] theorem mkAlgHom_ι (q : F) (g : Generator) :
     mkAlgHom q (FreeAlgebra.ι F g) = generator q g := (rfl)
+
 /-- The quotient map from the free algebra onto `UqSl2 F q` is surjective. -/
 theorem mkAlgHom_surjective (q : F) : Function.Surjective (mkAlgHom q) :=
   RingQuot.mkAlgHom_surjective F (Rel q)
 
 /-- The raising generator `E` of `UqSl2 F q`. -/
 def e (q : F) : UqSl2 F q := generator q .e
+
 /-- Definitional formula for `QuantumGroup.UqSl2.e`. -/
 theorem e_def (q : F) : e q = generator q .e := (rfl)
+
 /-- The lowering generator `F` of `UqSl2 F q`. -/
 def f (q : F) : UqSl2 F q := generator q .f
+
 /-- Definitional formula for `QuantumGroup.UqSl2.f`. -/
 theorem f_def (q : F) : f q = generator q .f := (rfl)
+
 /-- The weight generator `K` of `UqSl2 F q`. -/
 def k (q : F) : UqSl2 F q := generator q .k
+
 /-- Definitional formula for `QuantumGroup.UqSl2.k`. -/
 theorem k_def (q : F) : k q = generator q .k := (rfl)
+
 /-- The inverse weight generator `K⁻¹` of `UqSl2 F q`. -/
 def kInv (q : F) : UqSl2 F q := generator q .kInv
+
 /-- Definitional formula for `QuantumGroup.UqSl2.kInv`. -/
 theorem kInv_def (q : F) : kInv q = generator q .kInv := (rfl)
 
@@ -134,18 +147,22 @@ private theorem mkAlgHom_rel {a b : FreeAlgebra F Generator} (h : Rel q a b) :
 @[simp] theorem k_mul_kInv : k q * kInv q = 1 := by
   simpa only [map_mul, map_one, mkAlgHom_ι, ← k_def, ← kInv_def] using
     mkAlgHom_rel (Rel.k_mul_kInv (q := q))
+
 /-- `K⁻¹` is a left inverse of `K`. -/
 @[simp] theorem kInv_mul_k : kInv q * k q = 1 := by
   simpa only [map_mul, map_one, mkAlgHom_ι, ← kInv_def, ← k_def] using
     mkAlgHom_rel (Rel.kInv_mul_k (q := q))
+
 /-- The defining commutation relation `K * E = q ^ 2 • (E * K)`. -/
 theorem k_mul_e : k q * e q = q ^ 2 • (e q * k q) := by
   simpa only [map_mul, map_smul, mkAlgHom_ι, ← k_def, ← e_def] using
     mkAlgHom_rel (Rel.k_mul_e (q := q))
+
 /-- The defining commutation relation `K * F = q⁻¹ ^ 2 • (F * K)`. -/
 theorem k_mul_f : k q * f q = q⁻¹ ^ 2 • (f q * k q) := by
   simpa only [map_mul, map_smul, mkAlgHom_ι, ← k_def, ← f_def] using
     mkAlgHom_rel (Rel.k_mul_f (q := q))
+
 /-- The defining commutator relation `E * F - F * E = (q - q⁻¹)⁻¹ • (K - K⁻¹)`. -/
 theorem e_mul_f_sub_f_mul_e : e q * f q - f q * e q = (q - q⁻¹)⁻¹ • (k q - kInv q) := by
   simpa only [map_sub, map_mul, map_smul, mkAlgHom_ι, ← e_def, ← f_def, ← k_def, ← kInv_def] using
@@ -153,18 +170,24 @@ theorem e_mul_f_sub_f_mul_e : e q * f q - f q * e q = (q - q⁻¹)⁻¹ • (k q
 
 /-- The generator `K`, packaged as a unit with inverse `K⁻¹`. -/
 def kUnit (q : F) : (UqSl2 F q)ˣ := ⟨k q, kInv q, k_mul_kInv, kInv_mul_k⟩
+
 /-- The underlying value of `kUnit q` is `k q`. -/
 @[simp] theorem kUnit_val : (kUnit q : UqSl2 F q) = k q := (rfl)
+
 /-- The inverse of `kUnit q` has underlying value `kInv q`. -/
 @[simp] theorem kUnit_inv : ((kUnit q)⁻¹ : (UqSl2 F q)ˣ) = kInv q := (rfl)
+
 /-- Left multiplication by `K` cancels left multiplication by `K⁻¹`. -/
 @[simp] theorem k_mul_kInv_mul (x : UqSl2 F q) : k q * (kInv q * x) = x :=
   Units.mul_inv_cancel_left (kUnit q) x
+
 /-- Left multiplication by `K⁻¹` cancels left multiplication by `K`. -/
 @[simp] theorem kInv_mul_k_mul (x : UqSl2 F q) : kInv q * (k q * x) = x :=
   Units.inv_mul_cancel_left (kUnit q) x
+
 /-- At `q = 0`, the relation `K * E = 0` forces `E = 0`. -/
 @[simp] theorem e_zero : e (0 : F) = 0 := by rw [← kInv_mul_k_mul (e (0 : F)), k_mul_e]; simp
+
 /-- At `q = 0`, the relation `K * F = 0` forces `F = 0`. -/
 @[simp] theorem f_zero : f (0 : F) = 0 := by rw [← kInv_mul_k_mul (f (0 : F)), k_mul_f]; simp
 
@@ -173,22 +196,27 @@ theorem e_mul_kInv : e q * kInv q = q ^ 2 • (kInv q * e q) := by
   have h := (SemiconjBy.units_inv_symm_left (a := kUnit q) (x := e q) (y := q ^ 2 • e q)
     (by rw [SemiconjBy, kUnit_val, k_mul_e, smul_mul_assoc])).eq
   rw [kUnit_inv, mul_smul_comm] at h; exact h.symm
+
 /-- The inverse-generator commutation relation `K⁻¹ * E = q⁻¹ ^ 2 • (E * K⁻¹)`. -/
 theorem kInv_mul_e : kInv q * e q = q⁻¹ ^ 2 • (e q * kInv q) := by
   rcases eq_or_ne q 0 with rfl | hq <;> [simp; (rw [e_mul_kInv, smul_smul]; simp [hq])]
+
 /-- The relation `F * K⁻¹ = q⁻¹ ^ 2 • (K⁻¹ * F)`. -/
 theorem f_mul_kInv : f q * kInv q = q⁻¹ ^ 2 • (kInv q * f q) := by
   have h := (SemiconjBy.units_inv_symm_left (a := kUnit q) (x := f q) (y := q⁻¹ ^ 2 • f q)
     (by rw [SemiconjBy, kUnit_val, k_mul_f, smul_mul_assoc])).eq
   rw [kUnit_inv, mul_smul_comm] at h; exact h.symm
+
 /-- The inverse-generator commutation relation `K⁻¹ * F = q ^ 2 • (F * K⁻¹)`. -/
 theorem kInv_mul_f : kInv q * f q = q ^ 2 • (f q * kInv q) := by
   rcases eq_or_ne q 0 with rfl | hq <;> [simp; (rw [f_mul_kInv, smul_smul]; simp [hq])]
+
 /-- The relation `E * K = q⁻¹ ^ 2 • (K * E)`. -/
 theorem e_mul_k : e q * k q = q⁻¹ ^ 2 • (k q * e q) := by
   calc e q * k q = k q * (kInv q * e q) * k q := by rw [k_mul_kInv_mul]
     _ = q⁻¹ ^ 2 • (k q * e q) := by
       rw [kInv_mul_e, mul_smul_comm, smul_mul_assoc]; simp only [mul_assoc, kInv_mul_k, mul_one]
+
 /-- The relation `F * K = q ^ 2 • (K * F)`. -/
 theorem f_mul_k : f q * k q = q ^ 2 • (k q * f q) := by
   calc f q * k q = k q * (kInv q * f q) * k q := by rw [k_mul_kInv_mul]
@@ -239,12 +267,15 @@ theorem lift_mkAlgHom (a : FreeAlgebra F Generator) :
 /-- `lift` sends `e q` to `e'`. -/
 @[simp] theorem lift_e : lift e' f' k' kInv' hk1 hk2 hke hkf hef (e q) = e' := by
   rw [e_def, lift_generator]
+
 /-- `lift` sends `f q` to `f'`. -/
 @[simp] theorem lift_f : lift e' f' k' kInv' hk1 hk2 hke hkf hef (f q) = f' := by
   rw [f_def, lift_generator]
+
 /-- `lift` sends `k q` to `k'`. -/
 @[simp] theorem lift_k : lift e' f' k' kInv' hk1 hk2 hke hkf hef (k q) = k' := by
   rw [k_def, lift_generator]
+
 /-- `lift` sends `kInv q` to `kInv'`. -/
 @[simp] theorem lift_kInv : lift e' f' k' kInv' hk1 hk2 hke hkf hef (kInv q) = kInv' := by
   rw [kInv_def, lift_generator]
@@ -418,38 +449,52 @@ noncomputable instance instHopfAlgebra : HopfAlgebra F (UqSl2 F q) :=
 /-- The coproduct of `e q`. -/
 @[simp] theorem comul_e : Coalgebra.comul (R := F) (e q) = e q ⊗ₜ[F] 1 + k q ⊗ₜ[F] e q :=
   lift_e
+
 /-- The coproduct of `f q`. -/
 @[simp] theorem comul_f : Coalgebra.comul (R := F) (f q) = f q ⊗ₜ[F] kInv q + 1 ⊗ₜ[F] f q :=
   lift_f
+
 /-- The weight generator `k q` is group-like. -/
 @[simp] theorem comul_k : Coalgebra.comul (R := F) (k q) = k q ⊗ₜ[F] k q := lift_k
+
 /-- The inverse weight generator `kInv q` is group-like. -/
 @[simp] theorem comul_kInv : Coalgebra.comul (R := F) (kInv q) = kInv q ⊗ₜ[F] kInv q :=
   lift_kInv
+
 /-- The counit vanishes on `e q`. -/
 @[simp] theorem counit_e : Coalgebra.counit (R := F) (e q) = 0 := lift_e
+
 /-- The counit vanishes on `f q`. -/
 @[simp] theorem counit_f : Coalgebra.counit (R := F) (f q) = 0 := lift_f
+
 /-- The counit sends `k q` to `1`. -/
 @[simp] theorem counit_k : Coalgebra.counit (R := F) (k q) = 1 := lift_k
+
 /-- The counit sends `kInv q` to `1`. -/
 @[simp] theorem counit_kInv : Coalgebra.counit (R := F) (kInv q) = 1 := lift_kInv
+
 /-- The antipode of `e q` is `-(kInv q * e q)`. -/
 @[simp] theorem antipode_e : HopfAlgebra.antipode F (e q) = -(kInv q * e q) := by
   change (antipodeOp q (e q)).unop = _; simp [antipodeOp]
+
 /-- The antipode of `f q` is `-(f q * k q)`. -/
 @[simp] theorem antipode_f : HopfAlgebra.antipode F (f q) = -(f q * k q) := by
   change (antipodeOp q (f q)).unop = _; simp [antipodeOp]
+
 /-- The antipode sends `k q` to `kInv q`. -/
 @[simp] theorem antipode_k : HopfAlgebra.antipode F (k q) = kInv q := by
   change (antipodeOp q (k q)).unop = _; simp [antipodeOp]
+
 /-- The antipode sends `kInv q` to `k q`. -/
 @[simp] theorem antipode_kInv : HopfAlgebra.antipode F (kInv q) = k q := by
   change (antipodeOp q (kInv q)).unop = _; simp [antipodeOp]
+
 /-- The constructed coproduct agrees with `Coalgebra.comul`. -/
 @[simp] theorem comul_apply (x : UqSl2 F q) : comul q x = Coalgebra.comul x := (rfl)
+
 /-- The constructed counit agrees with `Coalgebra.counit`. -/
 @[simp] theorem counit_apply (x : UqSl2 F q) : counit q x = Coalgebra.counit x := (rfl)
+
 /-- The opposite-valued antipode agrees with `MulOpposite.op (HopfAlgebra.antipode F x)`. -/
 @[simp] theorem antipodeOp_apply (x : UqSl2 F q) :
     antipodeOp q x = MulOpposite.op (HopfAlgebra.antipode F x) := (rfl)
@@ -511,10 +556,13 @@ variable {F : Type u} {L : Type v} {M : Type w} [Field F] [Field L] [Field M]
 
 /-- Base change sends `e q` to `e (φ q)`. -/
 @[simp] theorem ringMap_e : ringMap φ (e q) = e (φ q) := by rw [e_def, ringMap_generator, ← e_def]
+
 /-- Base change sends `f q` to `f (φ q)`. -/
 @[simp] theorem ringMap_f : ringMap φ (f q) = f (φ q) := by rw [f_def, ringMap_generator, ← f_def]
+
 /-- Base change sends `k q` to `k (φ q)`. -/
 @[simp] theorem ringMap_k : ringMap φ (k q) = k (φ q) := by rw [k_def, ringMap_generator, ← k_def]
+
 /-- Base change sends `kInv q` to `kInv (φ q)`. -/
 @[simp] theorem ringMap_kInv : ringMap φ (kInv q) = kInv (φ q) := by
   rw [kInv_def, ringMap_generator, ← kInv_def]
@@ -568,22 +616,29 @@ noncomputable def equivTauCeti (q : ℂ) : UqSl2 ℂ q ≃ₐ[ℂ] TauCeti.UqSl2
 
 /-- `equivTauCeti q` sends `e q` to `TauCeti.UqSl2.e q`. -/
 @[simp] theorem equivTauCeti_e (q : ℂ) : equivTauCeti q (e q) = TauCeti.UqSl2.e q := lift_e
+
 /-- `equivTauCeti q` sends `f q` to `TauCeti.UqSl2.f q`. -/
 @[simp] theorem equivTauCeti_f (q : ℂ) : equivTauCeti q (f q) = TauCeti.UqSl2.f q := lift_f
+
 /-- `equivTauCeti q` sends `k q` to `TauCeti.UqSl2.k q`. -/
 @[simp] theorem equivTauCeti_k (q : ℂ) : equivTauCeti q (k q) = TauCeti.UqSl2.k q := lift_k
+
 /-- `equivTauCeti q` sends `kInv q` to `TauCeti.UqSl2.kInv q`. -/
 @[simp] theorem equivTauCeti_kInv (q : ℂ) : equivTauCeti q (kInv q) = TauCeti.UqSl2.kInv q :=
   lift_kInv
+
 /-- `(equivTauCeti q).symm` sends `TauCeti.UqSl2.e q` to `e q`. -/
 @[simp] theorem equivTauCeti_symm_e (q : ℂ) : (equivTauCeti q).symm (TauCeti.UqSl2.e q) = e q := by
   rw [AlgEquiv.symm_apply_eq, equivTauCeti_e]
+
 /-- `(equivTauCeti q).symm` sends `TauCeti.UqSl2.f q` to `f q`. -/
 @[simp] theorem equivTauCeti_symm_f (q : ℂ) : (equivTauCeti q).symm (TauCeti.UqSl2.f q) = f q := by
   rw [AlgEquiv.symm_apply_eq, equivTauCeti_f]
+
 /-- `(equivTauCeti q).symm` sends `TauCeti.UqSl2.k q` to `k q`. -/
 @[simp] theorem equivTauCeti_symm_k (q : ℂ) : (equivTauCeti q).symm (TauCeti.UqSl2.k q) = k q := by
   rw [AlgEquiv.symm_apply_eq, equivTauCeti_k]
+
 /-- `(equivTauCeti q).symm` sends `TauCeti.UqSl2.kInv q` to `kInv q`. -/
 @[simp] theorem equivTauCeti_symm_kInv (q : ℂ) :
     (equivTauCeti q).symm (TauCeti.UqSl2.kInv q) = kInv q := by
@@ -644,23 +699,30 @@ private def antiDiagEnd (a b : F) : Module.End F (Fin 2 → F) where
 
 private theorem diagEnd_one_one : diagEnd (1 : F) 1 = 1 :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd]
+
 private theorem diagEnd_mul_diagEnd (a₁ b₁ a₂ b₂ : F) :
     diagEnd a₁ b₁ * diagEnd a₂ b₂ = diagEnd (a₁ * a₂) (b₁ * b₂) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd, mul_assoc]
+
 private theorem diagEnd_mul_antiDiagEnd (a₁ b₁ a₂ b₂ : F) :
     diagEnd a₁ b₁ * antiDiagEnd a₂ b₂ = antiDiagEnd (a₁ * a₂) (b₁ * b₂) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd, antiDiagEnd, mul_assoc]
+
 private theorem antiDiagEnd_mul_diagEnd (a₁ b₁ a₂ b₂ : F) :
     antiDiagEnd a₁ b₁ * diagEnd a₂ b₂ = antiDiagEnd (a₁ * b₂) (b₁ * a₂) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd, antiDiagEnd, mul_assoc]
+
 private theorem antiDiagEnd_mul_antiDiagEnd (a₁ b₁ a₂ b₂ : F) :
     antiDiagEnd a₁ b₁ * antiDiagEnd a₂ b₂ = diagEnd (a₁ * b₂) (b₁ * a₂) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd, antiDiagEnd, mul_assoc]
+
 private theorem diagEnd_sub (a₁ b₁ a₂ b₂ : F) :
     diagEnd a₁ b₁ - diagEnd a₂ b₂ = diagEnd (a₁ - a₂) (b₁ - b₂) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd, sub_mul]
+
 private theorem smul_diagEnd (c a b : F) : c • diagEnd a b = diagEnd (c * a) (c * b) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [diagEnd, mul_assoc]
+
 private theorem smul_antiDiagEnd (c a b : F) : c • antiDiagEnd a b = antiDiagEnd (c * a) (c * b) :=
   LinearMap.ext fun v ↦ funext fun i ↦ by fin_cases i <;> simp [antiDiagEnd, mul_assoc]
 
@@ -708,30 +770,37 @@ variable {q : F} (hq : q - q⁻¹ ≠ 0)
 theorem stdRepTypeI_e_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeI hq (e q) v i = if i = 0 then 0 else v 0 := by
   simp [stdRepTypeI, stdRepOfSign, antiDiagEnd]
+
 /-- Coordinate evaluation of `f q` in the Type I representation. -/
 theorem stdRepTypeI_f_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeI hq (f q) v i = if i = 0 then v 1 else 0 := by
   simp [stdRepTypeI, stdRepOfSign, antiDiagEnd]
+
 /-- Coordinate evaluation of `k q` in the Type I representation. -/
 theorem stdRepTypeI_k_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeI hq (k q) v i = if i = 0 then q⁻¹ * v 0 else q * v 1 := by
   simp [stdRepTypeI, stdRepOfSign, diagEnd]
+
 /-- Coordinate evaluation of `kInv q` in the Type I representation. -/
 theorem stdRepTypeI_kInv_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeI hq (kInv q) v i = if i = 0 then q * v 0 else q⁻¹ * v 1 := by
   simp [stdRepTypeI, stdRepOfSign, diagEnd]
+
 /-- Coordinate evaluation of `e q` in the Type II representation. -/
 theorem stdRepTypeII_e_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeII hq (e q) v i = if i = 0 then 0 else v 0 := by
   simp [stdRepTypeII, stdRepOfSign, antiDiagEnd]
+
 /-- Coordinate evaluation of `f q` in the Type II representation. -/
 theorem stdRepTypeII_f_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeII hq (f q) v i = if i = 0 then -v 1 else 0 := by
   simp [stdRepTypeII, stdRepOfSign, antiDiagEnd]
+
 /-- Coordinate evaluation of `k q` in the Type II representation. -/
 theorem stdRepTypeII_k_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeII hq (k q) v i = if i = 0 then (-q⁻¹) * v 0 else (-q) * v 1 := by
   simp [stdRepTypeII, stdRepOfSign, diagEnd]
+
 /-- Coordinate evaluation of `kInv q` in the Type II representation. -/
 theorem stdRepTypeII_kInv_apply (v : Fin 2 → F) (i : Fin 2) :
     stdRepTypeII hq (kInv q) v i = if i = 0 then (-q) * v 0 else (-q⁻¹) * v 1 := by
@@ -740,27 +809,34 @@ theorem stdRepTypeII_kInv_apply (v : Fin 2 → F) (i : Fin 2) :
 /-- On `Pi.single 0 1`, `e q` acts by `Pi.single 1 1` in Type I. -/
 @[simp] theorem stdRepTypeI_e_single_zero : stdRepTypeI hq (e q) (Pi.single 0 1) = Pi.single 1 1 :=
   by ext i; fin_cases i <;> simp [stdRepTypeI_e_apply]
+
 /-- On `Pi.single 1 1`, `e q` vanishes in Type I. -/
 @[simp] theorem stdRepTypeI_e_single_one : stdRepTypeI hq (e q) (Pi.single 1 1) = 0 := by
   ext i; fin_cases i <;> simp [stdRepTypeI_e_apply]
+
 /-- On `Pi.single 0 1`, `f q` vanishes in Type I. -/
 @[simp] theorem stdRepTypeI_f_single_zero : stdRepTypeI hq (f q) (Pi.single 0 1) = 0 := by
   ext i; fin_cases i <;> simp [stdRepTypeI_f_apply]
+
 /-- On `Pi.single 1 1`, `f q` acts by `Pi.single 0 1` in Type I. -/
 @[simp] theorem stdRepTypeI_f_single_one : stdRepTypeI hq (f q) (Pi.single 1 1) = Pi.single 0 1 :=
   by ext i; fin_cases i <;> simp [stdRepTypeI_f_apply]
+
 /-- On `Pi.single 0 1`, `k q` acts by `q⁻¹` in Type I. -/
 @[simp] theorem stdRepTypeI_k_single_zero :
     stdRepTypeI hq (k q) (Pi.single 0 1) = q⁻¹ • Pi.single 0 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeI_k_apply]
+
 /-- On `Pi.single 1 1`, `k q` acts by `q` in Type I. -/
 @[simp] theorem stdRepTypeI_k_single_one :
     stdRepTypeI hq (k q) (Pi.single 1 1) = q • Pi.single 1 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeI_k_apply]
+
 /-- On `Pi.single 0 1`, `kInv q` acts by `q` in Type I. -/
 @[simp] theorem stdRepTypeI_kInv_single_zero :
     stdRepTypeI hq (kInv q) (Pi.single 0 1) = q • Pi.single 0 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeI_kInv_apply]
+
 /-- On `Pi.single 1 1`, `kInv q` acts by `q⁻¹` in Type I. -/
 @[simp] theorem stdRepTypeI_kInv_single_one :
     stdRepTypeI hq (kInv q) (Pi.single 1 1) = q⁻¹ • Pi.single 1 1 := by
@@ -770,28 +846,35 @@ theorem stdRepTypeII_kInv_apply (v : Fin 2 → F) (i : Fin 2) :
 @[simp] theorem stdRepTypeII_e_single_zero :
     stdRepTypeII hq (e q) (Pi.single 0 1) = Pi.single 1 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeII_e_apply]
+
 /-- On `Pi.single 1 1`, `e q` vanishes in Type II. -/
 @[simp] theorem stdRepTypeII_e_single_one : stdRepTypeII hq (e q) (Pi.single 1 1) = 0 := by
   ext i; fin_cases i <;> simp [stdRepTypeII_e_apply]
+
 /-- On `Pi.single 0 1`, `f q` vanishes in Type II. -/
 @[simp] theorem stdRepTypeII_f_single_zero : stdRepTypeII hq (f q) (Pi.single 0 1) = 0 := by
   ext i; fin_cases i <;> simp [stdRepTypeII_f_apply]
+
 /-- On `Pi.single 1 1`, `f q` acts by `-(Pi.single 0 1)` in Type II. -/
 @[simp] theorem stdRepTypeII_f_single_one :
     stdRepTypeII hq (f q) (Pi.single 1 1) = -(Pi.single 0 1) := by
   ext i; fin_cases i <;> simp [stdRepTypeII_f_apply]
+
 /-- On `Pi.single 0 1`, `k q` acts by `-q⁻¹` in Type II. -/
 @[simp] theorem stdRepTypeII_k_single_zero :
     stdRepTypeII hq (k q) (Pi.single 0 1) = (-q⁻¹) • Pi.single 0 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeII_k_apply]
+
 /-- On `Pi.single 1 1`, `k q` acts by `-q` in Type II. -/
 @[simp] theorem stdRepTypeII_k_single_one :
     stdRepTypeII hq (k q) (Pi.single 1 1) = (-q) • Pi.single 1 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeII_k_apply]
+
 /-- On `Pi.single 0 1`, `kInv q` acts by `-q` in Type II. -/
 @[simp] theorem stdRepTypeII_kInv_single_zero :
     stdRepTypeII hq (kInv q) (Pi.single 0 1) = (-q) • Pi.single 0 1 := by
   ext i; fin_cases i <;> simp [stdRepTypeII_kInv_apply]
+
 /-- On `Pi.single 1 1`, `kInv q` acts by `-q⁻¹` in Type II. -/
 @[simp] theorem stdRepTypeII_kInv_single_one :
     stdRepTypeII hq (kInv q) (Pi.single 1 1) = (-q⁻¹) • Pi.single 1 1 := by
@@ -806,26 +889,33 @@ private theorem trace_fin_two (T : Module.End F (Fin 2 → F)) :
 @[simp] theorem trace_stdRepTypeI_k :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeI hq (k q)) = q + q⁻¹ := by
   rw [trace_fin_two]; simp [add_comm]
+
 /-- The trace of `kInv q` in Type I is `q + q⁻¹`. -/
 @[simp] theorem trace_stdRepTypeI_kInv :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeI hq (kInv q)) = q + q⁻¹ := by rw [trace_fin_two]; simp
+
 /-- The trace of `e q` in Type I is `0`. -/
 @[simp] theorem trace_stdRepTypeI_e :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeI hq (e q)) = 0 := by rw [trace_fin_two]; simp
+
 /-- The trace of `f q` in Type I is `0`. -/
 @[simp] theorem trace_stdRepTypeI_f :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeI hq (f q)) = 0 := by rw [trace_fin_two]; simp
+
 /-- The trace of `k q` in Type II is `-(q + q⁻¹)`. -/
 @[simp] theorem trace_stdRepTypeII_k :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeII hq (k q)) = -(q + q⁻¹) := by
   rw [trace_fin_two]; simp [add_comm]
+
 /-- The trace of `kInv q` in Type II is `-(q + q⁻¹)`. -/
 @[simp] theorem trace_stdRepTypeII_kInv :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeII hq (kInv q)) = -(q + q⁻¹) := by
   rw [trace_fin_two]; simp; ring
+
 /-- The trace of `e q` in Type II is `0`. -/
 @[simp] theorem trace_stdRepTypeII_e :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeII hq (e q)) = 0 := by rw [trace_fin_two]; simp
+
 /-- The trace of `f q` in Type II is `0`. -/
 @[simp] theorem trace_stdRepTypeII_f :
     LinearMap.trace F (Fin 2 → F) (stdRepTypeII hq (f q)) = 0 := by rw [trace_fin_two]; simp
@@ -900,15 +990,18 @@ section Witnesses
 
 /-- Over `ℚ`, the parameter `q = 2` satisfies `q - q⁻¹ ≠ 0`. -/
 theorem rat_two_sub_inv_ne_zero : (2 : ℚ) - (2 : ℚ)⁻¹ ≠ 0 := by norm_num
+
 /-- Concrete witness over `ℚ` at `q = 2`: the Type I trace of `k 2` is `5 / 2`. -/
 theorem trace_stdRepTypeI_k_rat_two :
     LinearMap.trace ℚ (Fin 2 → ℚ) (stdRepTypeI rat_two_sub_inv_ne_zero (k (2 : ℚ))) = 5 / 2 := by
   rw [trace_stdRepTypeI_k]; norm_num
+
 /-- Concrete witness over `ℚ` at `q = 2`: the Type II trace of `k 2` is `-(5 / 2)`. -/
 theorem trace_stdRepTypeII_k_rat_two :
     LinearMap.trace ℚ (Fin 2 → ℚ) (stdRepTypeII rat_two_sub_inv_ne_zero (k (2 : ℚ))) =
       -(5 / 2) := by
   rw [trace_stdRepTypeII_k]; norm_num
+
 /-- Concrete witness over `ℚ` at `q = 2`: separation, nontriviality, and noncommutativity. -/
 theorem rat_two_witness :
     stdRepTypeI rat_two_sub_inv_ne_zero ≠ stdRepTypeII rat_two_sub_inv_ne_zero ∧

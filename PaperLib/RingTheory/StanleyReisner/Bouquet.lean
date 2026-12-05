@@ -134,28 +134,38 @@ theorem flowers_subset_neighborSet (B : G.Bouquet) :
 
 /-- The vertex set `V(B) = insert B.root B.flowers = {B.root} ∪ B.flowers` of a bouquet `B`. -/
 def verts (B : G.Bouquet) : Set V := insert B.root (B.flowers : Set V)
+
 lemma verts_def (B : G.Bouquet) : B.verts = insert B.root (B.flowers : Set V) := (rfl)
+
 lemma verts_eq_singleton_union (B : G.Bouquet) : B.verts = {B.root} ∪ (B.flowers : Set V) := by
   rw [verts_def, Set.singleton_union]
+
 @[simp, grind =] lemma mem_verts {B : G.Bouquet} {v : V} :
     v ∈ B.verts ↔ v = B.root ∨ v ∈ B.flowers := Set.mem_insert_iff
+
 /-- The root of `B` belongs to `B.verts`. -/
 theorem root_mem_verts (B : G.Bouquet) : B.root ∈ B.verts := Set.mem_insert B.root _
+
 /-- Every flower of `B` belongs to `B.verts`. -/
 theorem flowers_subset_verts (B : G.Bouquet) : (B.flowers : Set V) ⊆ B.verts :=
   Set.subset_insert B.root _
+
 /-- The vertex set `B.verts` of any bouquet `B` is finite. -/
 theorem finite_verts (B : G.Bouquet) : B.verts.Finite := B.flowers.finite_toSet.insert B.root
+
 /-- `B.verts.ncard` equals `B.flowers.card + 1`. -/
 @[simp] theorem ncard_verts (B : G.Bouquet) : B.verts.ncard = B.flowers.card + 1 := by
   rw [verts_def, Set.ncard_insert_of_notMem (by simp) B.flowers.finite_toSet, Set.ncard_coe_finset]
 
 /-- The set of stem edges `E(B) = {s(B.root, z) | z ∈ B.flowers}` of a bouquet `B`. -/
 def stems (B : G.Bouquet) : Set (Sym2 V) := {e : Sym2 V | ∃ z ∈ B.flowers, e = s(B.root, z)}
+
 lemma stems_def (B : G.Bouquet) :
     B.stems = {e : Sym2 V | ∃ z ∈ B.flowers, e = s(B.root, z)} := (rfl)
+
 @[simp, grind =] lemma mem_stems {B : G.Bouquet} {e : Sym2 V} :
     e ∈ B.stems ↔ ∃ z ∈ B.flowers, e = s(B.root, z) := Iff.rfl
+
 /-- `s(B.root, z)` is a stem of `B` if and only if `z ∈ B.flowers`. -/
 @[grind =] theorem mk_mem_stems_iff {B : G.Bouquet} {z : V} :
     s(B.root, z) ∈ B.stems ↔ z ∈ B.flowers := by
@@ -164,15 +174,19 @@ lemma stems_def (B : G.Bouquet) :
   rcases Sym2.eq_iff.mp heq with ⟨-, rfl⟩ | ⟨hrz', rfl⟩
   · exact hz'
   · exact (B.root_notMem_flowers (hrz' ▸ hz')).elim
+
 /-- Every bouquet possesses at least one stem edge. -/
 theorem stems_nonempty (B : G.Bouquet) : B.stems.Nonempty := by
   obtain ⟨z, hz⟩ := B.flowers_nonempty; exact ⟨s(B.root, z), z, hz, rfl⟩
+
 /-- Every stem of `B` is an edge of `G`. -/
 theorem stems_subset_edgeSet (B : G.Bouquet) : B.stems ⊆ G.edgeSet := by
   rintro _ ⟨z, hz, rfl⟩; exact B.adj_of_mem_flowers hz
+
 /-- The root of `B` is an endpoint of every stem `e ∈ B.stems`. -/
 theorem root_mem_of_mem_stems {B : G.Bouquet} {e : Sym2 V} (he : e ∈ B.stems) : B.root ∈ e := by
   obtain ⟨z, -, rfl⟩ := he; exact Sym2.mem_mk_left B.root z
+
 /-- Every endpoint of a stem `e ∈ B.stems` belongs to `B.verts`. -/
 theorem mem_verts_of_mem_stems {B : G.Bouquet} {e : Sym2 V} (he : e ∈ B.stems) {u : V}
     (hu : u ∈ e) : u ∈ B.verts := by
@@ -187,6 +201,7 @@ def map (f : G ↪g H) (B : G.Bouquet) : H.Bouquet where
   adj_of_mem_flowers := by
     intro z hz; obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hz
     exact f.map_adj_iff.mpr (B.adj_of_mem_flowers hu)
+
 lemma map_def (f : G ↪g H) (B : G.Bouquet) :
     B.map f =
       { root := f B.root, flowers := B.flowers.map f.toEmbedding,
@@ -194,16 +209,21 @@ lemma map_def (f : G ↪g H) (B : G.Bouquet) :
         adj_of_mem_flowers := fun {_} hz ↦
           let ⟨_, hu, hfu⟩ := Finset.mem_map.mp hz
           hfu ▸ f.map_adj_iff.mpr (B.adj_of_mem_flowers hu) } := (rfl)
+
 @[simp, grind =] lemma map_root (f : G ↪g H) (B : G.Bouquet) : (B.map f).root = f B.root := (rfl)
+
 @[simp, grind =] lemma map_flowers (f : G ↪g H) (B : G.Bouquet) :
     (B.map f).flowers = B.flowers.map f.toEmbedding := (rfl)
+
 /-- `Bouquet.map f` is injective for every `f : G ↪g H`. -/
 theorem map_injective (f : G ↪g H) : Function.Injective (Bouquet.map f) := fun _ _ h ↦
   Bouquet.ext (f.injective (congrArg Bouquet.root h))
     (Finset.map_injective f.toEmbedding (congrArg Bouquet.flowers h))
+
 /-- Vertex set of `B.map f`. -/
 @[simp] theorem verts_map (f : G ↪g H) (B : G.Bouquet) : (B.map f).verts = f '' B.verts := by
   rw [verts_def, verts_def, map_root, map_flowers, Finset.coe_map, Set.image_insert_eq]; rfl
+
 /-- Stem set of `B.map f`. -/
 @[simp] theorem stems_map (f : G ↪g H) (B : G.Bouquet) :
     (B.map f).stems = Sym2.map f '' B.stems := by
@@ -218,40 +238,57 @@ end Bouquet
 
 /-- The union `F(ℬ) = ⋃ B ∈ ℬ, B.flowers` of flower sets of a family `ℬ : Set G.Bouquet`. -/
 def bouquetFlowers (G : SimpleGraph V) (ℬ : Set G.Bouquet) : Set V := ⋃ B ∈ ℬ, (B.flowers : Set V)
+
 lemma bouquetFlowers_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.bouquetFlowers ℬ = ⋃ B ∈ ℬ, (B.flowers : Set V) := (rfl)
+
 @[simp, grind =] lemma mem_bouquetFlowers_iff {G : SimpleGraph V} {ℬ : Set G.Bouquet} {v : V} :
     v ∈ G.bouquetFlowers ℬ ↔ ∃ B ∈ ℬ, v ∈ B.flowers := by simp [bouquetFlowers_def]
+
 @[simp] lemma bouquetFlowers_empty (G : SimpleGraph V) : G.bouquetFlowers ∅ = ∅ := by
   simp [bouquetFlowers_def]
+
 @[simp] lemma bouquetFlowers_singleton (G : SimpleGraph V) (B : G.Bouquet) :
     G.bouquetFlowers {B} = (B.flowers : Set V) := by simp [bouquetFlowers_def]
+
 /-- `bouquetFlowers` on `insert B ℬ`. -/
 theorem bouquetFlowers_insert (G : SimpleGraph V) (B : G.Bouquet) (ℬ : Set G.Bouquet) :
     G.bouquetFlowers (insert B ℬ) = (B.flowers : Set V) ∪ G.bouquetFlowers ℬ := by
   simp [bouquetFlowers_def]
+
 /-- The set `R(ℬ) = {B.root | B ∈ ℬ}` of root vertices of a family `ℬ : Set G.Bouquet`. -/
 def bouquetRoots (G : SimpleGraph V) (ℬ : Set G.Bouquet) : Set V := Bouquet.root '' ℬ
+
 lemma bouquetRoots_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.bouquetRoots ℬ = Bouquet.root '' ℬ := (rfl)
+
 @[simp, grind =] lemma mem_bouquetRoots_iff {G : SimpleGraph V} {ℬ : Set G.Bouquet} {v : V} :
     v ∈ G.bouquetRoots ℬ ↔ ∃ B ∈ ℬ, B.root = v := Set.mem_image _ _ _
+
 @[simp] lemma bouquetRoots_empty (G : SimpleGraph V) : G.bouquetRoots ∅ = ∅ := Set.image_empty _
+
 @[simp] lemma bouquetRoots_singleton (G : SimpleGraph V) (B : G.Bouquet) :
     G.bouquetRoots {B} = {B.root} := Set.image_singleton
+
 /-- `bouquetRoots` on `insert B ℬ`. -/
 theorem bouquetRoots_insert (G : SimpleGraph V) (B : G.Bouquet) (ℬ : Set G.Bouquet) :
     G.bouquetRoots (insert B ℬ) = insert B.root (G.bouquetRoots ℬ) := Set.image_insert_eq
+
 /-- The union `S(ℬ) = ⋃ B ∈ ℬ, B.stems` of stem sets of a family `ℬ : Set G.Bouquet`. -/
 def bouquetStems (G : SimpleGraph V) (ℬ : Set G.Bouquet) : Set (Sym2 V) := ⋃ B ∈ ℬ, B.stems
+
 lemma bouquetStems_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.bouquetStems ℬ = ⋃ B ∈ ℬ, B.stems := (rfl)
+
 @[simp, grind =] lemma mem_bouquetStems_iff {G : SimpleGraph V} {ℬ : Set G.Bouquet} {e : Sym2 V} :
     e ∈ G.bouquetStems ℬ ↔ ∃ B ∈ ℬ, e ∈ B.stems := by simp [bouquetStems_def]
+
 @[simp] lemma bouquetStems_empty (G : SimpleGraph V) : G.bouquetStems ∅ = ∅ := by
   simp [bouquetStems_def]
+
 @[simp] lemma bouquetStems_singleton (G : SimpleGraph V) (B : G.Bouquet) :
     G.bouquetStems {B} = B.stems := by simp [bouquetStems_def]
+
 /-- Every stem in `G.bouquetStems ℬ` is an edge of `G`. -/
 theorem bouquetStems_subset_edgeSet (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.bouquetStems ℬ ⊆ G.edgeSet := Set.iUnion₂_subset fun B _ ↦ B.stems_subset_edgeSet
@@ -260,14 +297,18 @@ theorem bouquetStems_subset_edgeSet (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
 holds for all distinct `B₁, B₂ ∈ ℬ`. -/
 def AreVertexDisjointBouquets (G : SimpleGraph V) (ℬ : Set G.Bouquet) : Prop :=
   ℬ.Pairwise fun B₁ B₂ ↦ Disjoint B₁.verts B₂.verts
+
 lemma areVertexDisjointBouquets_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.AreVertexDisjointBouquets ℬ = ℬ.Pairwise fun B₁ B₂ ↦ Disjoint B₁.verts B₂.verts := (rfl)
+
 @[grind =] lemma areVertexDisjointBouquets_iff {G : SimpleGraph V} {ℬ : Set G.Bouquet} :
     G.AreVertexDisjointBouquets ℬ ↔
       ∀ ⦃B₁ : G.Bouquet⦄, B₁ ∈ ℬ → ∀ ⦃B₂ : G.Bouquet⦄, B₂ ∈ ℬ → B₁ ≠ B₂ →
         Disjoint B₁.verts B₂.verts := Iff.rfl
+
 @[simp] lemma areVertexDisjointBouquets_empty (G : SimpleGraph V) :
     G.AreVertexDisjointBouquets ∅ := Set.pairwise_empty _
+
 @[simp] lemma areVertexDisjointBouquets_singleton (G : SimpleGraph V) (B : G.Bouquet) :
     G.AreVertexDisjointBouquets {B} := Set.pairwise_singleton B _
 
@@ -277,19 +318,23 @@ induced matching of `G`. -/
 def IsStronglyDisjointBouquets (G : SimpleGraph V) (ℬ : Set G.Bouquet) : Prop :=
   G.AreVertexDisjointBouquets ℬ ∧
     ∃ s : G.Bouquet → Sym2 V, (∀ B ∈ ℬ, s B ∈ B.stems) ∧ G.IsInducedMatching (s '' ℬ)
+
 lemma isStronglyDisjointBouquets_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.IsStronglyDisjointBouquets ℬ =
       (G.AreVertexDisjointBouquets ℬ ∧
         ∃ s : G.Bouquet → Sym2 V, (∀ B ∈ ℬ, s B ∈ B.stems) ∧ G.IsInducedMatching (s '' ℬ)) :=
   (rfl)
+
 @[grind =] lemma isStronglyDisjointBouquets_iff {G : SimpleGraph V} {ℬ : Set G.Bouquet} :
     G.IsStronglyDisjointBouquets ℬ ↔
       G.AreVertexDisjointBouquets ℬ ∧
         ∃ s : G.Bouquet → Sym2 V, (∀ B ∈ ℬ, s B ∈ B.stems) ∧ G.IsInducedMatching (s '' ℬ) :=
   Iff.rfl
+
 @[simp] lemma isStronglyDisjointBouquets_empty (G : SimpleGraph V) :
     G.IsStronglyDisjointBouquets ∅ :=
   ⟨G.areVertexDisjointBouquets_empty, fun B ↦ s(B.root, B.root), fun _ h ↦ h.elim, by simp⟩
+
 @[simp] lemma isStronglyDisjointBouquets_singleton (G : SimpleGraph V) (B : G.Bouquet) :
     G.IsStronglyDisjointBouquets {B} := by
   obtain ⟨e, he⟩ := B.stems_nonempty
@@ -301,14 +346,18 @@ lemma isStronglyDisjointBouquets_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
 vertex-disjoint and the root set `G.bouquetRoots ℬ` is an independent set of `G`. -/
 def IsSemiStronglyDisjointBouquets (G : SimpleGraph V) (ℬ : Set G.Bouquet) : Prop :=
   G.AreVertexDisjointBouquets ℬ ∧ G.IsIndepSet (G.bouquetRoots ℬ)
+
 lemma isSemiStronglyDisjointBouquets_def (G : SimpleGraph V) (ℬ : Set G.Bouquet) :
     G.IsSemiStronglyDisjointBouquets ℬ =
       (G.AreVertexDisjointBouquets ℬ ∧ G.IsIndepSet (G.bouquetRoots ℬ)) := (rfl)
+
 @[grind =] lemma isSemiStronglyDisjointBouquets_iff {G : SimpleGraph V} {ℬ : Set G.Bouquet} :
     G.IsSemiStronglyDisjointBouquets ℬ ↔
       G.AreVertexDisjointBouquets ℬ ∧ G.IsIndepSet (G.bouquetRoots ℬ) := Iff.rfl
+
 @[simp] lemma isSemiStronglyDisjointBouquets_empty (G : SimpleGraph V) :
     G.IsSemiStronglyDisjointBouquets ∅ := ⟨G.areVertexDisjointBouquets_empty, by simp⟩
+
 @[simp] lemma isSemiStronglyDisjointBouquets_singleton (G : SimpleGraph V) (B : G.Bouquet) :
     G.IsSemiStronglyDisjointBouquets {B} := ⟨G.areVertexDisjointBouquets_singleton B, by simp⟩
 
@@ -1279,8 +1328,10 @@ def pathFour : SimpleGraph (Fin 4) where
 
 lemma pathFour_def (u v : Fin 4) :
     pathFour.Adj u v ↔ u.val + 1 = v.val ∨ v.val + 1 = u.val := Iff.rfl
+
 @[simp, grind =] lemma pathFour_adj (u v : Fin 4) :
     pathFour.Adj u v ↔ u.val + 1 = v.val ∨ v.val + 1 = u.val := Iff.rfl
+
 /-- Decidable adjacency for `SimpleGraph.pathFour`. -/
 instance instDecidableRelPathFourAdj : DecidableRel pathFour.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u.val + 1 = v.val ∨ v.val + 1 = u.val))

@@ -106,33 +106,40 @@ section ConcreteWitnesses
 /-- The length-1 formal potential `x ^ 2 + y ^ n` in `WordSeries (Fin 2) K`. -/
 def lengthOnePotential (K : Type*) [Semiring K] (n : ℕ) : WordSeries (Fin 2) K :=
   (X (0 : Fin 2) : WordSeries (Fin 2) K) ^ 2 + (X (1 : Fin 2) : WordSeries (Fin 2) K) ^ n
+
 theorem lengthOnePotential_def (K : Type*) [Semiring K] (n : ℕ) :
     lengthOnePotential K n =
       (X (0 : Fin 2) : WordSeries (Fin 2) K) ^ 2 + (X (1 : Fin 2) : WordSeries (Fin 2) K) ^ n := by
   rfl
+
 /-- The length-2 formal potential `x * y ^ 2 + x ^ 4` in `WordSeries (Fin 2) K`. -/
 def lengthTwoPotential (K : Type*) [Semiring K] : WordSeries (Fin 2) K :=
   (X (0 : Fin 2) : WordSeries (Fin 2) K) * (X (1 : Fin 2)) ^ 2 + (X (0 : Fin 2)) ^ 4
+
 theorem lengthTwoPotential_def (K : Type*) [Semiring K] :
     lengthTwoPotential K =
       (X (0 : Fin 2) : WordSeries (Fin 2) K) * (X (1 : Fin 2)) ^ 2 + (X (0 : Fin 2)) ^ 4 := by rfl
+
 /-- First cyclic derivative of `x ^ 2 + y ^ n`: `∂_0 (x ^ 2 + y ^ n) = 2 • x`. -/
 @[simp] theorem cyclicDeriv_zero_lengthOne {K : Type*} [Semiring K] (n : ℕ) :
     cyclicDeriv (0 : Fin 2) (lengthOnePotential K n) =
       (2 : K) • (X (0 : Fin 2) : WordSeries (Fin 2) K) := by
   rw [lengthOnePotential_def, map_add, cyclicDeriv_X_pow,
     cyclicDeriv_X_pow_of_ne (by decide : (1 : Fin 2) ≠ 0), add_zero]; simp
+
 /-- Second cyclic derivative of `x ^ 2 + y ^ n`: `∂_1 (x ^ 2 + y ^ n) = n • y ^ (n - 1)`. -/
 @[simp] theorem cyclicDeriv_one_lengthOne {K : Type*} [Semiring K] (n : ℕ) :
     cyclicDeriv (1 : Fin 2) (lengthOnePotential K n) =
       (n : K) • (X (1 : Fin 2) : WordSeries (Fin 2) K) ^ (n - 1) := by
   rw [lengthOnePotential_def, map_add, cyclicDeriv_X_pow_of_ne (by decide : (0 : Fin 2) ≠ 1),
     zero_add, cyclicDeriv_X_pow]
+
 private theorem X_zero_mul_X_one_sq {K : Type*} [Semiring K] :
     (X (0 : Fin 2) : WordSeries (Fin 2) K) * (X (1 : Fin 2)) ^ 2 =
       monomial (FreeMonoid.ofList [(0 : Fin 2), 1, 1]) 1 := by
   rw [sq, X_eq_monomial, X_eq_monomial, monomial_mul_monomial, monomial_mul_monomial, one_mul,
     one_mul]; congr 1
+
 /-- First cyclic derivative of `x * y ^ 2 + x ^ 4`: `∂_0 g = y ^ 2 + 4 • x ^ 3`. -/
 @[simp] theorem cyclicDeriv_zero_lengthTwo {K : Type*} [Semiring K] :
     cyclicDeriv (0 : Fin 2) (lengthTwoPotential K) =
@@ -145,6 +152,7 @@ private theorem X_zero_mul_X_one_sq {K : Type*} [Semiring K] :
   rw [Fin.sum_univ_three]
   change monomial (FreeMonoid.ofList [(1 : Fin 2), 1]) (1 : K) + 0 + 0 = _
   rw [add_zero, add_zero, sq, X_eq_monomial, monomial_mul_monomial, one_mul]; congr 1
+
 /-- Second cyclic derivative of `x * y ^ 2 + x ^ 4`: `∂_1 g = x * y + y * x`. -/
 @[simp] theorem cyclicDeriv_one_lengthTwo {K : Type*} [Semiring K] :
     cyclicDeriv (1 : Fin 2) (lengthTwoPotential K) =
@@ -166,16 +174,19 @@ private def rep9Lx (K : Type*) [Field K] : Module.End K (Fin 9 → K) where
     | 6 => 0 | 7 => v 6 | 8 => v 7
   map_add' _ _ := by ext i; fin_cases i <;> simp
   map_smul' _ _ := by ext i; fin_cases i <;> simp
+
 private def rep9Ly (K : Type*) [Field K] : Module.End K (Fin 9 → K) where
   toFun v i := match i with
     | 0 => 0 | 1 => 0 | 2 => 0 | 3 => -(4 : K) * v 6 | 4 => (4 : K) * v 7 | 5 => -(4 : K) * v 8
     | 6 => v 0 | 7 => -v 1 | 8 => v 2
   map_add' _ _ := by ext i; fin_cases i <;> simp [mul_add, add_comm]
   map_smul' _ _ := by ext i; fin_cases i <;> simp [mul_left_comm]
+
 private def rep5Mx (K : Type*) [Field K] : Module.End K (Fin 5 → K) where
   toFun v i := match i with | 0 => 0 | 1 => v 0 | 2 => v 1 | 3 => v 2 | 4 => 0
   map_add' _ _ := by ext i; fin_cases i <;> simp
   map_smul' _ _ := by ext i; fin_cases i <;> simp
+
 private def rep5My (K : Type*) [Field K] : Module.End K (Fin 5 → K) where
   toFun v i := match i with | 0 => 0 | 1 => 0 | 2 => 0 | 3 => -(4 : K) * v 4 | 4 => v 0
   map_add' _ _ := by ext i; fin_cases i <;> simp [mul_add]
@@ -189,6 +200,7 @@ private theorem mem_of_smul_mem_twoSided {ι : Type*} {I : TwoSidedIdeal (WordSe
   have h := I.mul_mem_left (C c⁻¹) _ hf
   rwa [Algebra.smul_def, algebraMap_eq_C, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hc, map_one,
     one_mul] at h
+
 private theorem lengthTwo_mk_rels :
     (jacobiMk (lengthTwoPotential K) (X (1 : Fin 2))) ^ 2 +
         (4 : K) • (jacobiMk (lengthTwoPotential K) (X 0)) ^ 3 = 0 ∧
@@ -198,20 +210,25 @@ private theorem lengthTwo_mk_rels :
         jacobiMk_cyclicDeriv_eq_zero],
    by rw [← map_mul, ← map_mul, ← map_add, ← cyclicDeriv_one_lengthTwo,
         jacobiMk_cyclicDeriv_eq_zero]⟩
+
 private theorem rep9_rel1 : rep9Lx K * rep9Ly K + rep9Ly K * rep9Lx K = 0 := by
   refine LinearMap.ext fun v ↦ funext fun i ↦ ?_
   change rep9Lx K (rep9Ly K v) i + rep9Ly K (rep9Lx K v) i = 0
   fin_cases i <;> simp [rep9Lx, rep9Ly]
+
 private theorem rep9_rel0 : (rep9Ly K) ^ 2 + (4 : K) • (rep9Lx K) ^ 3 = 0 := by
   refine LinearMap.ext fun v ↦ funext fun i ↦ ?_
   change rep9Ly K (rep9Ly K v) i + (4 : K) * rep9Lx K (rep9Lx K (rep9Lx K v)) i = 0
   fin_cases i <;> simp [rep9Lx, rep9Ly]
+
 private theorem rep5_Mx_mul_My : rep5Mx K * rep5My K = 0 := by
   refine LinearMap.ext fun v ↦ funext fun i ↦ ?_
   change rep5Mx K (rep5My K v) i = 0; fin_cases i <;> simp [rep5Mx, rep5My]
+
 private theorem rep5_My_mul_Mx : rep5My K * rep5Mx K = 0 := by
   refine LinearMap.ext fun v ↦ funext fun i ↦ ?_
   change rep5My K (rep5Mx K v) i = 0; fin_cases i <;> simp [rep5Mx, rep5My]
+
 private theorem rep5_rel0 : (rep5My K) ^ 2 + (4 : K) • (rep5Mx K) ^ 3 = 0 := by
   refine LinearMap.ext fun v ↦ funext fun i ↦ ?_
   change rep5My K (rep5My K v) i + (4 : K) * rep5Mx K (rep5Mx K (rep5Mx K v)) i = 0
@@ -242,6 +259,7 @@ private theorem X_zero_mem_span_lengthOne (n : ℕ) :
       TwoSidedIdeal.span (Set.range fun i : Fin 2 ↦ cyclicDeriv i (lengthOnePotential K n)) :=
   mem_of_smul_mem_twoSided (c := (2 : K)) (by norm_num)
     (by rw [← cyclicDeriv_zero_lengthOne]; exact TwoSidedIdeal.subset_span ⟨0, rfl⟩)
+
 private theorem X_one_pow_mem_span_lengthOne {n : ℕ} (hn : 2 ≤ n) :
     (X (1 : Fin 2) : WordSeries (Fin 2) K) ^ (n - 1) ∈
       TwoSidedIdeal.span (Set.range fun i : Fin 2 ↦ cyclicDeriv i (lengthOnePotential K n)) :=
@@ -259,6 +277,7 @@ theorem filtrationTwoSided_pred_le_span_lengthOne {n : ℕ} (hn : 2 ≤ n) :
     exact TwoSidedIdeal.mul_mem_right _ _ _
       (TwoSidedIdeal.mul_mem_left _ _ _ (X_zero_mem_span_lengthOne (K := K) n))
   · rw [← X_pow_eq_monomial]; exact X_one_pow_mem_span_lengthOne (K := K) hn
+
 /-- For `2 ≤ n`, `filtrationTwoSided n` lies in the cyclic-derivative span of `x^2 + y^n`. -/
 theorem filtrationTwoSided_le_span_lengthOne {n : ℕ} (hn : 2 ≤ n) :
     filtrationTwoSided n ≤
@@ -338,12 +357,14 @@ theorem finrank_jacobiAlgebra_lengthOne {n : ℕ} (hn : 2 ≤ n) :
   let _ := ‹CharZero K›
   rw [(jacobiAlgebraLengthOneAlgEquiv (K := K) hn).toLinearEquiv.finrank_eq,
     finrank_quotient_span_eq_natDegree, Polynomial.natDegree_X_pow]
+
 /-- The completed Jacobi algebra of `x ^ 2 + y ^ n` (`2 ≤ n`) is commutative. -/
 theorem jacobiAlgebraLengthOne_mul_comm {n : ℕ} (hn : 2 ≤ n)
     (a b : JacobiAlgebra (lengthOnePotential K n)) : a * b = b * a := by
   let _ := ‹CharZero K›
   let e := jacobiAlgebraLengthOneAlgEquiv (K := K) hn
   apply e.injective; rw [map_mul, map_mul, mul_comm]
+
 /-- Since `JacobiAlgebra (x ^ 2 + y ^ n)` is commutative, its abelianization has dimension `n - 1`.
 -/
 theorem finrank_abelianization_jacobiAlgebra_lengthOne {n : ℕ} (hn : 2 ≤ n) :
@@ -439,12 +460,14 @@ theorem filtrationTwoSided_six_le_span_lengthTwo :
   rw [map_monomial_one_eq_lift, show (fun i : Fin 2 ↦ q (X i)) = Fin.cases (q (X 0))
     (fun _ ↦ q (X 1)) by ext i; fin_cases i <;> rfl]
   exact hcon.2.2.2 u (le_of_eq (mem_wordsOfLength.mp hu).symm)
+
 /-- `filtrationTwoSided 7` lies in the cyclic-derivative span of `x * y ^ 2 + x ^ 4`. -/
 theorem filtrationTwoSided_seven_le_span_lengthTwo :
     filtrationTwoSided 7 ≤
       TwoSidedIdeal.span (Set.range fun i : Fin 2 ↦ cyclicDeriv i (lengthTwoPotential K)) :=
   (filtrationTwoSided_antitone (by decide : 6 ≤ 7)).trans
     (filtrationTwoSided_six_le_span_lengthTwo (K := K))
+
 /-- The completed Jacobi algebra of `x * y ^ 2 + x ^ 4` is finite-dimensional over `K`. -/
 theorem finiteDimensional_jacobiAlgebra_lengthTwo :
     FiniteDimensional K (JacobiAlgebra (lengthTwoPotential K)) :=
@@ -466,10 +489,12 @@ private def lengthTwoRepAlgHom {B : Type*} [Ring B] [Algebra K B] {a b : B}
       · change evalTruncAlgHom 6 _ _ _ (cyclicDeriv 1 (lengthTwoPotential K)) = 0
         rw [cyclicDeriv_one_lengthTwo, map_add, map_mul, map_mul, evalTruncAlgHom_X,
           evalTruncAlgHom_X]; exact hr1
+
 private theorem lengthTwoRepAlgHom_X0 {B : Type*} [Ring B] [Algebra K B] {a b : B}
     (hr0 : b ^ 2 + (4 : K) • a ^ 3 = 0) (hr1 : a * b + b * a = 0) :
     lengthTwoRepAlgHom hr0 hr1 (jacobiMk (lengthTwoPotential K) (X (0 : Fin 2))) = a := by
   rw [lengthTwoRepAlgHom, jacobiLiftOfFiltrationLe_jacobiMk, evalTruncAlgHom_X]; rfl
+
 private theorem lengthTwoRepAlgHom_X1 {B : Type*} [Ring B] [Algebra K B] {a b : B}
     (hr0 : b ^ 2 + (4 : K) • a ^ 3 = 0) (hr1 : a * b + b * a = 0) :
     lengthTwoRepAlgHom hr0 hr1 (jacobiMk (lengthTwoPotential K) (X (1 : Fin 2))) = b := by

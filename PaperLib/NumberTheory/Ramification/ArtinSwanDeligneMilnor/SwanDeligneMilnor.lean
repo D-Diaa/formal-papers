@@ -1022,11 +1022,14 @@ end DeligneMilnor
 section ConcreteWitnesses
 
 local instance instFactPrimeTwoMilnorSwan : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeMilnorSwan : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 local instance instIsGaloisDyadicSqrtNegOneMilnorSwan : IsGalois ℚ_[2] DyadicSqrtNegOne :=
   have : Algebra.IsQuadraticExtension ℚ_[2] DyadicSqrtNegOne :=
     ⟨QuadraticAlgebra.finrank_eq_two (-1 : ℚ_[2]) 0⟩
   Algebra.IsQuadraticExtension.isGalois ℚ_[2] DyadicSqrtNegOne
+
 local instance instIsGaloisTriadicSqrtThreeMilnorSwan : IsGalois ℚ_[3] TriadicSqrtThree :=
   Algebra.IsQuadraticExtension.isGalois ℚ_[3] TriadicSqrtThree
 

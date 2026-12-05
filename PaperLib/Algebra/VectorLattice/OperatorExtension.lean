@@ -978,43 +978,52 @@ variable {E F : Type*} [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
 /-- Binary join on `orderContinuousSubmodule E F`. -/
 noncomputable instance instMaxOrderContinuousSubmodule : Max (orderContinuousSubmodule E F) :=
   ⟨fun S T ↦ ⟨S.1 ⊔ T.1, by exact OrderBoundedLinearMap.isOrderContinuous_sup S.2 T.2⟩⟩
+
 /-- Binary meet on `orderContinuousSubmodule E F`. -/
 noncomputable instance instMinOrderContinuousSubmodule : Min (orderContinuousSubmodule E F) :=
   ⟨fun S T ↦ ⟨S.1 ⊓ T.1, by exact OrderBoundedLinearMap.isOrderContinuous_inf S.2 T.2⟩⟩
+
 /-- Coercion of `orderContinuousSubmodule E F` preserves binary joins. -/
 @[norm_cast] theorem coe_orderContinuousSubmodule_sup
     (S T : orderContinuousSubmodule E F) :
     ((S ⊔ T : orderContinuousSubmodule E F) : OrderBoundedLinearMap ℝ E F) =
       (S : OrderBoundedLinearMap ℝ E F) ⊔ T := rfl
+
 /-- Coercion of `orderContinuousSubmodule E F` preserves binary meets. -/
 @[norm_cast] theorem coe_orderContinuousSubmodule_inf
     (S T : orderContinuousSubmodule E F) :
     ((S ⊓ T : orderContinuousSubmodule E F) : OrderBoundedLinearMap ℝ E F) =
       (S : OrderBoundedLinearMap ℝ E F) ⊓ T := rfl
+
 /-- Riesz sublattice `Lattice` instance on `orderContinuousSubmodule E F` sharing its
 `Subtype.partialOrder`. -/
 noncomputable instance instLatticeOrderContinuousSubmodule :
     Lattice (orderContinuousSubmodule E F) :=
   Subtype.coe_injective.lattice Subtype.val .rfl .rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Translation-invariant ordered additive monoid structure on `orderContinuousSubmodule E F`. -/
 instance instIsOrderedAddMonoidOrderContinuousSubmodule :
     IsOrderedAddMonoid (orderContinuousSubmodule E F) where
   add_le_add_left _ _ h c := add_le_add_left (Subtype.coe_le_coe.mpr h) c.1
+
 /-- Nonnegative real scalar monotonicity on `orderContinuousSubmodule E F`. -/
 instance instPosSMulMonoOrderContinuousSubmodule :
     PosSMulMono ℝ (orderContinuousSubmodule E F) where
   smul_le_smul_of_nonneg_left _ hr _ _ h :=
     Subtype.coe_le_coe.mp (smul_le_smul_of_nonneg_left (Subtype.coe_le_coe.mpr h) hr)
+
 /-- Coercion of `orderContinuousSubmodule E F` preserves positive parts. -/
 @[simp, norm_cast] theorem coe_orderContinuousSubmodule_posPart
     (T : orderContinuousSubmodule E F) :
     ((T⁺ : orderContinuousSubmodule E F) : OrderBoundedLinearMap ℝ E F) =
       (T : OrderBoundedLinearMap ℝ E F)⁺ := rfl
+
 /-- Coercion of `orderContinuousSubmodule E F` preserves negative parts. -/
 @[simp, norm_cast] theorem coe_orderContinuousSubmodule_negPart
     (T : orderContinuousSubmodule E F) :
     ((T⁻ : orderContinuousSubmodule E F) : OrderBoundedLinearMap ℝ E F) =
       (T : OrderBoundedLinearMap ℝ E F)⁻ := rfl
+
 /-- Coercion of `orderContinuousSubmodule E F` preserves operator modulus. -/
 @[simp, norm_cast] theorem coe_orderContinuousSubmodule_abs
     (T : orderContinuousSubmodule E F) :

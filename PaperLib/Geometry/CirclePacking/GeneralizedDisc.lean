@@ -62,20 +62,28 @@ section BasicAPI
 variable (D : GeneralizedDisc)
 
 theorem normSq_beta_eq : Complex.normSq D.beta = D.alpha * D.gamma + 1 := by linarith [D.det_eq]
+
 theorem norm_beta_sq : ‖D.beta‖ ^ 2 = D.alpha * D.gamma + 1 := by
   rw [← Complex.normSq_eq_norm_sq, D.normSq_beta_eq]
 
 /-- The `2 × 2` normalized Hermitian matrix `![![alpha, beta], ![star beta, gamma]]` of `D`. -/
 def hermMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![(D.alpha : ℂ), D.beta], ![star D.beta, (D.gamma : ℂ)]]
+
 theorem hermMatrix_def : D.hermMatrix =
     Matrix.of ![![(D.alpha : ℂ), D.beta], ![star D.beta, (D.gamma : ℂ)]] := by rfl
+
 @[simp, grind =] theorem hermMatrix_zero_zero : D.hermMatrix 0 0 = D.alpha := by rfl
+
 @[simp, grind =] theorem hermMatrix_zero_one : D.hermMatrix 0 1 = D.beta := by rfl
+
 @[simp, grind =] theorem hermMatrix_one_zero : D.hermMatrix 1 0 = star D.beta := by rfl
+
 @[simp, grind =] theorem hermMatrix_one_one : D.hermMatrix 1 1 = D.gamma := by rfl
+
 theorem isHermitian_hermMatrix : D.hermMatrix.IsHermitian := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hermMatrix_def]
+
 @[simp, grind =] theorem det_hermMatrix : D.hermMatrix.det = -1 := by
   rw [Matrix.det_fin_two, hermMatrix_zero_zero, hermMatrix_zero_one, hermMatrix_one_zero,
     hermMatrix_one_one, RCLike.star_def, Complex.mul_conj]
@@ -84,8 +92,10 @@ theorem isHermitian_hermMatrix : D.hermMatrix.IsHermitian := by
 /-- Homogeneous Hermitian quadratic form `Q_D(z₁, z₂)` on `ℂ × ℂ`. -/
 def quadForm (z₁ z₂ : ℂ) : ℝ :=
   D.alpha * Complex.normSq z₁ + 2 * (star D.beta * z₁ * star z₂).re + D.gamma * Complex.normSq z₂
+
 theorem quadForm_def (z₁ z₂ : ℂ) : D.quadForm z₁ z₂ = D.alpha * Complex.normSq z₁ +
     2 * (star D.beta * z₁ * star z₂).re + D.gamma * Complex.normSq z₂ := by rfl
+
 @[simp, grind =] theorem quadForm_one_zero : D.quadForm 1 0 = D.alpha := by simp [quadForm_def]
 
 theorem ofReal_quadForm_eq_dotProduct (z₁ z₂ : ℂ) :
@@ -107,31 +117,42 @@ def affineForm (z : ℂ) : ℝ := D.alpha * Complex.normSq z + 2 * (star D.beta 
 variable (z : ℂ)
 theorem affineForm_def : D.affineForm z =
     D.alpha * Complex.normSq z + 2 * (star D.beta * z).re + D.gamma := by rfl
+
 theorem affineForm_eq_quadForm :
     D.affineForm z = D.quadForm z 1 := by simp [affineForm_def, quadForm_def]
 
 /-- Open interior `D° ⊆ OnePoint ℂ` cut out by `Q_D < 0`. -/
 def openDisc : Set (OnePoint ℂ) := {p | p.elim (D.alpha < 0) (fun w ↦ D.affineForm w < 0)}
+
 theorem openDisc_def :
     D.openDisc = {p | p.elim (D.alpha < 0) (fun w ↦ D.affineForm w < 0)} := by rfl
+
 /-- Closed generalized disc `D̄ ⊆ OnePoint ℂ` cut out by `Q_D ≤ 0`. -/
 def closedDisc : Set (OnePoint ℂ) := {p | p.elim (D.alpha ≤ 0) (fun w ↦ D.affineForm w ≤ 0)}
+
 theorem closedDisc_def :
     D.closedDisc = {p | p.elim (D.alpha ≤ 0) (fun w ↦ D.affineForm w ≤ 0)} := by rfl
+
 /-- Boundary circle `∂D ⊆ OnePoint ℂ` cut out by `Q_D = 0`. -/
 def boundaryCircle : Set (OnePoint ℂ) := {p | p.elim (D.alpha = 0) (fun w ↦ D.affineForm w = 0)}
+
 theorem boundaryCircle_def :
     D.boundaryCircle = {p | p.elim (D.alpha = 0) (fun w ↦ D.affineForm w = 0)} := by rfl
 
 @[simp, grind =] theorem coe_mem_openDisc : (z : OnePoint ℂ) ∈ D.openDisc ↔ D.affineForm z < 0 :=
   by rfl
+
 @[simp, grind =] theorem infty_mem_openDisc : (∞ : OnePoint ℂ) ∈ D.openDisc ↔ D.alpha < 0 := by rfl
+
 @[simp, grind =] theorem coe_mem_closedDisc :
     (z : OnePoint ℂ) ∈ D.closedDisc ↔ D.affineForm z ≤ 0 := by rfl
+
 @[simp, grind =] theorem infty_mem_closedDisc :
     (∞ : OnePoint ℂ) ∈ D.closedDisc ↔ D.alpha ≤ 0 := by rfl
+
 @[simp, grind =] theorem coe_mem_boundaryCircle :
     (z : OnePoint ℂ) ∈ D.boundaryCircle ↔ D.affineForm z = 0 := by rfl
+
 @[simp, grind =] theorem infty_mem_boundaryCircle :
     (∞ : OnePoint ℂ) ∈ D.boundaryCircle ↔ D.alpha = 0 := by rfl
 end BasicAPI
@@ -147,10 +168,14 @@ end GeneralizedDisc
 
 /-- Projective point `[z₁ : z₂] ∈ OnePoint ℂ` (`∞` if `z₂ = 0`, else `z₁ / z₂`). -/
 def projPoint (z₁ z₂ : ℂ) : OnePoint ℂ := if z₂ = 0 then ∞ else ↑(z₁ / z₂)
+
 theorem projPoint_def (z₁ z₂ : ℂ) : projPoint z₁ z₂ = if z₂ = 0 then ∞ else ↑(z₁ / z₂) := by rfl
+
 @[simp, grind =] theorem projPoint_zero_right (z : ℂ) : projPoint z 0 = ∞ := by simp [projPoint_def]
+
 @[simp] theorem projPoint_one_right (z : ℂ) : projPoint z 1 = (z : OnePoint ℂ) := by
   simp [projPoint_def]
+
 theorem projPoint_of_ne_zero {z₁ z₂ : ℂ} (hz₂ : z₂ ≠ 0) :
     projPoint z₁ z₂ = ((z₁ / z₂ : ℂ) : OnePoint ℂ) := by simp [projPoint_def, hz₂]
 
@@ -176,10 +201,12 @@ theorem projPoint_mem_openDisc_iff (D : GeneralizedDisc) {z₁ z₂ : ℂ} (h : 
     projPoint z₁ z₂ ∈ D.openDisc ↔ D.quadForm z₁ z₂ < 0 := by
   obtain ⟨c, hc, hq⟩ := D.exists_pos_quadForm_projPoint h; rw [hq]; cases projPoint z₁ z₂ <;>
     exact ⟨mul_neg_of_pos_of_neg hc, (neg_of_mul_neg_right · hc.le)⟩
+
 theorem projPoint_mem_closedDisc_iff (D : GeneralizedDisc) {z₁ z₂ : ℂ} (h : z₁ ≠ 0 ∨ z₂ ≠ 0) :
     projPoint z₁ z₂ ∈ D.closedDisc ↔ D.quadForm z₁ z₂ ≤ 0 := by
   obtain ⟨c, hc, hq⟩ := D.exists_pos_quadForm_projPoint h; rw [hq]; cases projPoint z₁ z₂ <;>
     exact ⟨mul_nonpos_of_nonneg_of_nonpos hc.le, (nonpos_of_mul_nonpos_right · hc)⟩
+
 theorem projPoint_mem_boundaryCircle_iff (D : GeneralizedDisc) {z₁ z₂ : ℂ} (h : z₁ ≠ 0 ∨ z₂ ≠ 0) :
     projPoint z₁ z₂ ∈ D.boundaryCircle ↔ D.quadForm z₁ z₂ = 0 := by
   obtain ⟨c, hc, hq⟩ := D.exists_pos_quadForm_projPoint h; rw [hq, mul_eq_zero]
@@ -192,17 +219,25 @@ variable (D : GeneralizedDisc)
 
 /-- Orientation-reversed complement `(-alpha, -beta, -gamma)` of `D`. -/
 def compl : GeneralizedDisc := ⟨-D.alpha, -D.beta, -D.gamma, by simpa using D.det_eq⟩
+
 theorem compl_def : D.compl = ⟨-D.alpha, -D.beta, -D.gamma, by simpa using D.det_eq⟩ := by rfl
+
 @[simp, grind =] theorem alpha_compl : D.compl.alpha = -D.alpha := by rfl
+
 @[simp, grind =] theorem beta_compl : D.compl.beta = -D.beta := by rfl
+
 @[simp, grind =] theorem gamma_compl : D.compl.gamma = -D.gamma := by rfl
+
 @[simp, grind =] theorem hermMatrix_compl : D.compl.hermMatrix = -D.hermMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hermMatrix_def]
+
 @[simp, grind =] theorem quadForm_compl (z₁ z₂ : ℂ) : D.compl.quadForm z₁ z₂ = -D.quadForm z₁ z₂ :=
   by simp only [quadForm_def, alpha_compl, beta_compl, gamma_compl,
     star_neg, neg_mul, Complex.neg_re]; ring
+
 @[simp, grind =] theorem affineForm_compl (z : ℂ) : D.compl.affineForm z = -D.affineForm z := by
   rw [affineForm_eq_quadForm, affineForm_eq_quadForm, quadForm_compl]
+
 @[simp, grind =] theorem compl_compl : D.compl.compl = D := by ext <;> simp
 
 /-- No generalized disc equals its own complement. -/
@@ -213,15 +248,21 @@ theorem compl_ne_self : D.compl ≠ D := fun h ↦ by
   have hdet := D.det_eq; rw [ha, hb] at hdet; norm_num at hdet
 
 @[simp] theorem openDisc_compl : D.compl.openDisc = D.closedDiscᶜ := by ext p; cases p <;> simp
+
 @[simp] theorem closedDisc_compl : D.compl.closedDisc = D.openDiscᶜ := by ext p; cases p <;> simp
+
 @[simp] theorem boundaryCircle_compl : D.compl.boundaryCircle = D.boundaryCircle := by
   ext p; cases p <;> simp
+
 theorem openDisc_subset_closedDisc : D.openDisc ⊆ D.closedDisc := fun p _ ↦ by
   cases p <;> simp_all [le_of_lt]
+
 theorem boundaryCircle_subset_closedDisc : D.boundaryCircle ⊆ D.closedDisc := fun p _ ↦ by
   cases p <;> simp_all
+
 theorem disjoint_openDisc_boundaryCircle : Disjoint D.openDisc D.boundaryCircle :=
   Set.disjoint_left.mpr fun p _ _ ↦ by cases p <;> simp_all
+
 @[simp] theorem openDisc_union_boundaryCircle : D.openDisc ∪ D.boundaryCircle = D.closedDisc := by
   ext p; cases p <;> simp [le_iff_lt_or_eq]
 end Compl
@@ -235,22 +276,30 @@ private def sphereRefl (f : ℂ → ℂ) (hf : Function.Involutive f) : OnePoint
 
 /-- Complex-conjugation reflection on `OnePoint ℂ` (`∞ ↦ ∞`, `z ↦ star z`). -/
 def sphereConjMap : OnePoint ℂ ≃ OnePoint ℂ := sphereRefl star star_involutive
+
 @[simp, grind =] theorem sphereConjMap_infty : sphereConjMap ∞ = ∞ := by rfl
+
 @[simp, grind =] theorem sphereConjMap_coe (z : ℂ) :
     sphereConjMap (z : OnePoint ℂ) = ((star z : ℂ) : OnePoint ℂ) := by rfl
+
 @[simp, grind =] theorem sphereConjMap_symm : sphereConjMap.symm = sphereConjMap := by
   ext p; cases p <;> rfl
+
 @[simp, grind =] theorem sphereConjMap_sphereConjMap (p : OnePoint ℂ) :
     sphereConjMap (sphereConjMap p) = p :=
   sphereConjMap.left_inv p
 
 /-- Negative-conjugation reflection across the imaginary axis (`∞ ↦ ∞`, `z ↦ -star z`). -/
 def negConjMap : OnePoint ℂ ≃ OnePoint ℂ := sphereRefl (fun z ↦ -star z) fun z ↦ by simp
+
 @[simp, grind =] theorem negConjMap_infty : negConjMap ∞ = ∞ := by rfl
+
 @[simp, grind =] theorem negConjMap_coe (z : ℂ) :
     negConjMap (z : OnePoint ℂ) = ((-star z : ℂ) : OnePoint ℂ) := by rfl
+
 @[simp, grind =] theorem negConjMap_symm : negConjMap.symm = negConjMap := by
   ext p; cases p <;> rfl
+
 @[simp, grind =] theorem negConjMap_negConjMap (p : OnePoint ℂ) : negConjMap (negConjMap p) = p :=
   negConjMap.left_inv p
 
@@ -261,21 +310,30 @@ variable (D : GeneralizedDisc)
 /-- Complex-conjugation reflection `(alpha, star beta, gamma)` of a generalized disc. -/
 def conjReflect : GeneralizedDisc :=
   ⟨D.alpha, star D.beta, D.gamma, by simpa [RCLike.star_def] using D.det_eq⟩
+
 theorem conjReflect_def : D.conjReflect =
     ⟨D.alpha, star D.beta, D.gamma, by simpa [RCLike.star_def] using D.det_eq⟩ := by rfl
+
 @[simp, grind =] theorem alpha_conjReflect : D.conjReflect.alpha = D.alpha := by rfl
+
 @[simp, grind =] theorem beta_conjReflect : D.conjReflect.beta = star D.beta := by rfl
+
 @[simp, grind =] theorem gamma_conjReflect : D.conjReflect.gamma = D.gamma := by rfl
+
 @[simp, grind =] theorem hermMatrix_conjReflect :
     D.conjReflect.hermMatrix = D.hermMatrix.map (starRingEnd ℂ) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hermMatrix_def, RCLike.star_def]
+
 @[simp, grind =] theorem conjReflect_conjReflect :
     D.conjReflect.conjReflect = D := by ext <;> simp
+
 @[simp] theorem conjReflect_compl : D.compl.conjReflect = D.conjReflect.compl := by ext <;> simp
+
 @[simp, grind =] theorem affineForm_conjReflect (z : ℂ) :
     D.conjReflect.affineForm z = D.affineForm (star z) := by
   simp only [affineForm_def, alpha_conjReflect, beta_conjReflect, gamma_conjReflect,
     Complex.normSq_apply, RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]; ring
+
 private lemma image_refl_eq {D R : GeneralizedDisc} (m : OnePoint ℂ ≃ OnePoint ℂ) (hm : m.symm = m)
     {P : GeneralizedDisc → Set (OnePoint ℂ)}
     (hp : ∀ p : OnePoint ℂ, p ∈ P R ↔ m p ∈ P D) : P R = m '' P D := by
@@ -283,9 +341,11 @@ private lemma image_refl_eq {D R : GeneralizedDisc} (m : OnePoint ℂ ≃ OnePoi
 
 @[simp] theorem openDisc_conjReflect : D.conjReflect.openDisc = sphereConjMap '' D.openDisc :=
   image_refl_eq sphereConjMap sphereConjMap_symm fun p ↦ by cases p <;> simp
+
 @[simp] theorem closedDisc_conjReflect :
     D.conjReflect.closedDisc = sphereConjMap '' D.closedDisc :=
   image_refl_eq sphereConjMap sphereConjMap_symm fun p ↦ by cases p <;> simp
+
 @[simp] theorem boundaryCircle_conjReflect :
     D.conjReflect.boundaryCircle = sphereConjMap '' D.boundaryCircle :=
   image_refl_eq sphereConjMap sphereConjMap_symm fun p ↦ by cases p <;> simp
@@ -293,25 +353,35 @@ private lemma image_refl_eq {D R : GeneralizedDisc} (m : OnePoint ℂ ≃ OnePoi
 /-- Negative-conjugation reflection `(alpha, -star beta, gamma)` of a generalized disc. -/
 def negConjReflect : GeneralizedDisc :=
   ⟨D.alpha, -star D.beta, D.gamma, by simpa [RCLike.star_def] using D.det_eq⟩
+
 theorem negConjReflect_def : D.negConjReflect =
     ⟨D.alpha, -star D.beta, D.gamma, by simpa [RCLike.star_def] using D.det_eq⟩ := by rfl
+
 @[simp, grind =] theorem alpha_negConjReflect : D.negConjReflect.alpha = D.alpha := by rfl
+
 @[simp, grind =] theorem beta_negConjReflect : D.negConjReflect.beta = -star D.beta := by rfl
+
 @[simp, grind =] theorem gamma_negConjReflect : D.negConjReflect.gamma = D.gamma := by rfl
+
 @[simp, grind =] theorem negConjReflect_negConjReflect :
     D.negConjReflect.negConjReflect = D := by ext <;> simp
+
 @[simp] theorem negConjReflect_compl :
     D.compl.negConjReflect = D.negConjReflect.compl := by ext <;> simp
+
 @[simp, grind =] theorem affineForm_negConjReflect (z : ℂ) :
     D.negConjReflect.affineForm z = D.affineForm (-star z) := by
   simp only [affineForm_def, alpha_negConjReflect, beta_negConjReflect, gamma_negConjReflect,
     Complex.normSq_apply, RCLike.star_def, Complex.mul_re, Complex.neg_re, Complex.neg_im,
     Complex.conj_re, Complex.conj_im]; ring
+
 @[simp] theorem openDisc_negConjReflect : D.negConjReflect.openDisc = negConjMap '' D.openDisc :=
   image_refl_eq negConjMap negConjMap_symm fun p ↦ by cases p <;> simp
+
 @[simp] theorem closedDisc_negConjReflect :
     D.negConjReflect.closedDisc = negConjMap '' D.closedDisc :=
   image_refl_eq negConjMap negConjMap_symm fun p ↦ by cases p <;> simp
+
 @[simp] theorem boundaryCircle_negConjReflect :
     D.negConjReflect.boundaryCircle = negConjMap '' D.boundaryCircle :=
   image_refl_eq negConjMap negConjMap_symm fun p ↦ by cases p <;> simp
@@ -322,8 +392,10 @@ end GeneralizedDisc
 
 /-- Entrywise complex conjugation automorphism on `GL (Fin 2) ℂ`. -/
 def conjGL : GL (Fin 2) ℂ →* GL (Fin 2) ℂ := Matrix.GeneralLinearGroup.map (starRingEnd ℂ)
+
 theorem conjGL_def (g : GL (Fin 2) ℂ) :
     conjGL g = Matrix.GeneralLinearGroup.map (starRingEnd ℂ) g := by rfl
+
 @[simp, grind =] theorem coe_conjGL (g : GL (Fin 2) ℂ) :
     ((conjGL g : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) =
       (g : Matrix (Fin 2) (Fin 2) ℂ).map (starRingEnd ℂ) := by rfl
@@ -517,17 +589,22 @@ section SetEquiv
 variable (g : GL (Fin 2) ℂ) (D : GeneralizedDisc)
 @[simp] theorem openDisc_smul : (g • D).openDisc = g • D.openDisc := by
   ext p; rw [Set.mem_smul_set_iff_inv_smul_mem]; simpa using smul_mem_openDisc_iff g D (g⁻¹ • p)
+
 theorem openDisc_smul_eq_image :
     (g • D).openDisc = (g • ·) '' D.openDisc := by rw [openDisc_smul, Set.image_smul]
+
 @[simp] theorem boundaryCircle_smul : (g • D).boundaryCircle = g • D.boundaryCircle := by
   ext p; rw [Set.mem_smul_set_iff_inv_smul_mem]
   simpa using smul_mem_boundaryCircle_iff g D (g⁻¹ • p)
+
 theorem boundaryCircle_smul_eq_image :
     (g • D).boundaryCircle = (g • ·) '' D.boundaryCircle := by
   rw [boundaryCircle_smul, Set.image_smul]
+
 @[simp] theorem closedDisc_smul : (g • D).closedDisc = g • D.closedDisc := by
   rw [← openDisc_union_boundaryCircle, ← openDisc_union_boundaryCircle,
     openDisc_smul, boundaryCircle_smul, Set.smul_set_union]
+
 theorem closedDisc_smul_eq_image :
     (g • D).closedDisc = (g • ·) '' D.closedDisc := by rw [closedDisc_smul, Set.image_smul]
 end SetEquiv
@@ -535,20 +612,24 @@ end SetEquiv
 /-- Descended action of `PGL(2, ℂ)` on `GeneralizedDisc`. -/
 instance instMulActionPGL : MulAction PGL(2, ℂ) GeneralizedDisc :=
   Matrix.ProjGenLinGroup.mulActionOfGL scalar_smul
+
 @[simp] theorem pglMk_smul (g : GL (Fin 2) ℂ) (D : GeneralizedDisc) :
     Matrix.ProjGenLinGroup.mk g • D = g • D := by rfl
 
 /-- Descended action of `PSL(2, ℂ)` on `GeneralizedDisc` via `toPGL : PSL(2, ℂ) →* PGL(2, ℂ)`. -/
 instance instMulActionPSL : MulAction PSL(2, ℂ) GeneralizedDisc :=
   MulAction.compHom GeneralizedDisc Matrix.ProjectiveSpecialLinearGroup.toPGL
+
 @[simp] theorem toPGL_smul (g : PSL(2, ℂ)) (D : GeneralizedDisc) :
     Matrix.ProjectiveSpecialLinearGroup.toPGL g • D = g • D := by rfl
+
 @[simp] theorem pslMk_smul (g : SL(2, ℂ)) (D : GeneralizedDisc) :
     (g : PSL(2, ℂ)) • D = (g : GL (Fin 2) ℂ) • D := by rfl
 
 /-- Induced action of `SL(2, ℂ)` on `GeneralizedDisc`. -/
 instance instMulActionSL : MulAction SL(2, ℂ) GeneralizedDisc :=
   MulAction.compHom GeneralizedDisc Matrix.SpecialLinearGroup.toGL
+
 theorem sl_smul_def (g : SL(2, ℂ)) (D : GeneralizedDisc) :
     g • D = (g : GL (Fin 2) ℂ) • D := by rfl
 
@@ -558,24 +639,33 @@ private lemma pgl_set_smul {f : GeneralizedDisc → Set (OnePoint ℂ)}
     (hf : ∀ x : GL (Fin 2) ℂ, f (x • D) = x • f D) : f (g • D) = g • f D := by
   induction g using Matrix.ProjGenLinGroup.induction_on with
   | mk x => ext p; simp [Set.mem_smul_set_iff_inv_smul_mem, ← map_inv, hf]
+
 private lemma psl_set_smul {f : GeneralizedDisc → Set (OnePoint ℂ)}
     (hf : ∀ x : GL (Fin 2) ℂ, f (x • D) = x • f D) : f (h • D) = h • f D := by
   induction h using QuotientGroup.induction_on with
   | H x => ext p; simp [Set.mem_smul_set_iff_inv_smul_mem, ← QuotientGroup.mk_inv, hf]
+
 @[simp] theorem compl_pgl_smul : g • D.compl = (g • D).compl := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk g => simp
+
 @[simp] theorem openDisc_pgl_smul :
     (g • D).openDisc = g • D.openDisc := pgl_set_smul g D (openDisc_smul · D)
+
 @[simp] theorem closedDisc_pgl_smul :
     (g • D).closedDisc = g • D.closedDisc := pgl_set_smul g D (closedDisc_smul · D)
+
 @[simp] theorem boundaryCircle_pgl_smul :
     (g • D).boundaryCircle = g • D.boundaryCircle := pgl_set_smul g D (boundaryCircle_smul · D)
+
 @[simp] theorem compl_psl_smul :
     h • D.compl = (h • D).compl := by rw [← toPGL_smul, ← toPGL_smul, compl_pgl_smul]
+
 @[simp] theorem openDisc_psl_smul :
     (h • D).openDisc = h • D.openDisc := psl_set_smul h D (openDisc_smul · D)
+
 @[simp] theorem closedDisc_psl_smul :
     (h • D).closedDisc = h • D.closedDisc := psl_set_smul h D (closedDisc_smul · D)
+
 @[simp] theorem boundaryCircle_psl_smul :
     (h • D).boundaryCircle = h • D.boundaryCircle := psl_set_smul h D (boundaryCircle_smul · D)
 end ProjectiveSetEquiv
@@ -595,9 +685,12 @@ def ofBall : GeneralizedDisc where
 
 variable (z : ℂ)
 @[simp, grind =] theorem alpha_ofBall : (ofBall c r hr).alpha = 1 / r := by rfl
+
 @[simp, grind =] theorem beta_ofBall : (ofBall c r hr).beta = -c / r := by rfl
+
 @[simp, grind =] theorem gamma_ofBall :
     (ofBall c r hr).gamma = (Complex.normSq c - r ^ 2) / r := by rfl
+
 @[simp, grind =] theorem affineForm_ofBall :
     (ofBall c r hr).affineForm z = (Complex.normSq (z - c) - r ^ 2) / r := by
   have hsub : Complex.normSq (z - c) =
@@ -614,20 +707,25 @@ theorem coe_mem_openDisc_ofBall :
     (z : OnePoint ℂ) ∈ (ofBall c r hr).openDisc ↔ z ∈ Metric.ball c r := by
   rw [coe_mem_openDisc, affineForm_ofBall, div_lt_iff₀ hr, zero_mul, sub_neg,
     Complex.normSq_eq_norm_sq, ← dist_eq_norm, Metric.mem_ball]; exact sq_lt_sq₀ dist_nonneg hr.le
+
 theorem coe_mem_closedDisc_ofBall :
     (z : OnePoint ℂ) ∈ (ofBall c r hr).closedDisc ↔ z ∈ Metric.closedBall c r := by
   rw [coe_mem_closedDisc, affineForm_ofBall, div_le_iff₀ hr, zero_mul, sub_nonpos,
     Complex.normSq_eq_norm_sq, ← dist_eq_norm, Metric.mem_closedBall]
   exact sq_le_sq₀ dist_nonneg hr.le
+
 theorem coe_mem_boundaryCircle_ofBall :
     (z : OnePoint ℂ) ∈ (ofBall c r hr).boundaryCircle ↔ z ∈ Metric.sphere c r := by
   rw [coe_mem_boundaryCircle, affineForm_ofBall, div_eq_zero_iff]
   simp only [hr.ne', or_false, sub_eq_zero, Complex.normSq_eq_norm_sq, ← dist_eq_norm,
     Metric.mem_sphere]; exact sq_eq_sq₀ dist_nonneg hr.le
+
 theorem infty_notMem_openDisc_ofBall : (∞ : OnePoint ℂ) ∉ (ofBall c r hr).openDisc := by
   rw [infty_mem_openDisc, alpha_ofBall, not_lt]; positivity
+
 theorem infty_notMem_closedDisc_ofBall : (∞ : OnePoint ℂ) ∉ (ofBall c r hr).closedDisc := by
   rw [infty_mem_closedDisc, alpha_ofBall, not_le]; positivity
+
 theorem infty_notMem_boundaryCircle_ofBall :
     (∞ : OnePoint ℂ) ∉ (ofBall c r hr).boundaryCircle := by
   rw [infty_mem_boundaryCircle, alpha_ofBall]; positivity
@@ -635,12 +733,15 @@ theorem infty_notMem_boundaryCircle_ofBall :
 private lemma set_ofBall_eq {S : Set (OnePoint ℂ)} {T : Set ℂ} (hinf : ∞ ∉ S)
     (hcoe : ∀ w : ℂ, (w : OnePoint ℂ) ∈ S ↔ w ∈ T) : S = ((↑) : ℂ → OnePoint ℂ) '' T := by
   ext p; cases p with | infty => simp [hinf] | coe w => simp [hcoe w]
+
 theorem openDisc_ofBall :
     (ofBall c r hr).openDisc = ((↑) : ℂ → OnePoint ℂ) '' Metric.ball c r :=
   set_ofBall_eq (infty_notMem_openDisc_ofBall c r hr) (coe_mem_openDisc_ofBall c r hr)
+
 theorem closedDisc_ofBall :
     (ofBall c r hr).closedDisc = ((↑) : ℂ → OnePoint ℂ) '' Metric.closedBall c r :=
   set_ofBall_eq (infty_notMem_closedDisc_ofBall c r hr) (coe_mem_closedDisc_ofBall c r hr)
+
 theorem boundaryCircle_ofBall :
     (ofBall c r hr).boundaryCircle = ((↑) : ℂ → OnePoint ℂ) '' Metric.sphere c r :=
   set_ofBall_eq (infty_notMem_boundaryCircle_ofBall c r hr) (coe_mem_boundaryCircle_ofBall c r hr)
@@ -648,83 +749,121 @@ end OfBall
 
 /-- Generalized disc `(0, -I, 2 * d)` realizing `{z : ℂ | d < z.im}`. -/
 def upperHalfPlaneAt (d : ℝ) : GeneralizedDisc := ⟨0, -Complex.I, 2 * d, by simp⟩
+
 /-- Standard upper half-plane `(0, -I, 0)` with open interior `{z : ℂ | 0 < z.im}`. -/
 def upperHalfPlane : GeneralizedDisc := upperHalfPlaneAt 0
+
 /-- Generalized disc `(0, I, -2 * d)` realizing `{z : ℂ | z.im < d}`. -/
 def lowerHalfPlaneAt (d : ℝ) : GeneralizedDisc := ⟨0, Complex.I, -2 * d, by simp⟩
+
 /-- Standard lower half-plane `(0, I, 0)` with open interior `{z : ℂ | z.im < 0}`. -/
 def lowerHalfPlane : GeneralizedDisc := lowerHalfPlaneAt 0
 
 section HalfPlanes
 variable (d : ℝ) (z : ℂ)
 theorem upperHalfPlaneAt_def : upperHalfPlaneAt d = ⟨0, -Complex.I, 2 * d, by simp⟩ := by rfl
+
 @[simp, grind =] theorem alpha_upperHalfPlaneAt : (upperHalfPlaneAt d).alpha = 0 := by rfl
+
 @[simp, grind =] theorem beta_upperHalfPlaneAt :
     (upperHalfPlaneAt d).beta = -Complex.I := by rfl
+
 @[simp, grind =] theorem gamma_upperHalfPlaneAt : (upperHalfPlaneAt d).gamma = 2 * d := by rfl
+
 @[simp, grind =] theorem affineForm_upperHalfPlaneAt :
     (upperHalfPlaneAt d).affineForm z = 2 * (d - z.im) := by
   simp only [affineForm_def, alpha_upperHalfPlaneAt, beta_upperHalfPlaneAt,
     gamma_upperHalfPlaneAt, zero_mul, zero_add, star_neg, RCLike.star_def, Complex.conj_I,
     neg_neg, Complex.mul_re, Complex.I_re, Complex.I_im]; ring
+
 theorem coe_mem_openDisc_upperHalfPlaneAt :
     (z : OnePoint ℂ) ∈ (upperHalfPlaneAt d).openDisc ↔ d < z.im := by
   rw [coe_mem_openDisc, affineForm_upperHalfPlaneAt]; constructor <;> intro h <;> linarith
+
 theorem coe_mem_closedDisc_upperHalfPlaneAt :
     (z : OnePoint ℂ) ∈ (upperHalfPlaneAt d).closedDisc ↔ d ≤ z.im := by
   rw [coe_mem_closedDisc, affineForm_upperHalfPlaneAt]; constructor <;> intro h <;> linarith
+
 theorem coe_mem_boundaryCircle_upperHalfPlaneAt :
     (z : OnePoint ℂ) ∈ (upperHalfPlaneAt d).boundaryCircle ↔ z.im = d := by
   rw [coe_mem_boundaryCircle, affineForm_upperHalfPlaneAt]; constructor <;> intro h <;> linarith
+
 theorem upperHalfPlane_def : upperHalfPlane = upperHalfPlaneAt 0 := by rfl
+
 @[simp, grind =] theorem alpha_upperHalfPlane : upperHalfPlane.alpha = 0 := by rfl
+
 @[simp, grind =] theorem beta_upperHalfPlane : upperHalfPlane.beta = -Complex.I := by rfl
+
 @[simp, grind =] theorem gamma_upperHalfPlane :
     upperHalfPlane.gamma = 0 := by simp [upperHalfPlane_def]
+
 @[simp, grind =] theorem affineForm_upperHalfPlane : upperHalfPlane.affineForm z = -2 * z.im := by
   rw [upperHalfPlane_def, affineForm_upperHalfPlaneAt]; ring
+
 theorem coe_mem_openDisc_upperHalfPlane :
     (z : OnePoint ℂ) ∈ upperHalfPlane.openDisc ↔ 0 < z.im := coe_mem_openDisc_upperHalfPlaneAt 0 z
+
 theorem coe_mem_closedDisc_upperHalfPlane :
     (z : OnePoint ℂ) ∈ upperHalfPlane.closedDisc ↔ 0 ≤ z.im :=
   coe_mem_closedDisc_upperHalfPlaneAt 0 z
+
 theorem coe_mem_boundaryCircle_upperHalfPlane :
     (z : OnePoint ℂ) ∈ upperHalfPlane.boundaryCircle ↔ z.im = 0 :=
   coe_mem_boundaryCircle_upperHalfPlaneAt 0 z
+
 theorem lowerHalfPlaneAt_def : lowerHalfPlaneAt d = ⟨0, Complex.I, -2 * d, by simp⟩ := by rfl
+
 @[simp, grind =] theorem alpha_lowerHalfPlaneAt : (lowerHalfPlaneAt d).alpha = 0 := by rfl
+
 @[simp, grind =] theorem beta_lowerHalfPlaneAt : (lowerHalfPlaneAt d).beta = Complex.I := by rfl
+
 @[simp, grind =] theorem gamma_lowerHalfPlaneAt : (lowerHalfPlaneAt d).gamma = -2 * d := by rfl
+
 theorem compl_upperHalfPlaneAt :
     (upperHalfPlaneAt d).compl = lowerHalfPlaneAt d := by ext <;> simp
+
 theorem compl_lowerHalfPlaneAt : (lowerHalfPlaneAt d).compl = upperHalfPlaneAt d := by
   rw [← compl_upperHalfPlaneAt, compl_compl]
+
 @[simp, grind =] theorem affineForm_lowerHalfPlaneAt :
     (lowerHalfPlaneAt d).affineForm z = 2 * (z.im - d) := by
   rw [← compl_upperHalfPlaneAt, affineForm_compl, affineForm_upperHalfPlaneAt]; ring
+
 theorem coe_mem_openDisc_lowerHalfPlaneAt :
     (z : OnePoint ℂ) ∈ (lowerHalfPlaneAt d).openDisc ↔ z.im < d := by
   rw [coe_mem_openDisc, affineForm_lowerHalfPlaneAt]; constructor <;> intro h <;> linarith
+
 theorem coe_mem_closedDisc_lowerHalfPlaneAt :
     (z : OnePoint ℂ) ∈ (lowerHalfPlaneAt d).closedDisc ↔ z.im ≤ d := by
   rw [coe_mem_closedDisc, affineForm_lowerHalfPlaneAt]; constructor <;> intro h <;> linarith
+
 theorem coe_mem_boundaryCircle_lowerHalfPlaneAt :
     (z : OnePoint ℂ) ∈ (lowerHalfPlaneAt d).boundaryCircle ↔ z.im = d := by
   rw [coe_mem_boundaryCircle, affineForm_lowerHalfPlaneAt]; constructor <;> intro h <;> linarith
+
 theorem lowerHalfPlane_def : lowerHalfPlane = lowerHalfPlaneAt 0 := by rfl
+
 @[simp, grind =] theorem alpha_lowerHalfPlane : lowerHalfPlane.alpha = 0 := by rfl
+
 @[simp, grind =] theorem beta_lowerHalfPlane : lowerHalfPlane.beta = Complex.I := by rfl
+
 @[simp, grind =] theorem gamma_lowerHalfPlane :
     lowerHalfPlane.gamma = 0 := by simp [lowerHalfPlane_def]
+
 @[simp, grind =] theorem affineForm_lowerHalfPlane : lowerHalfPlane.affineForm z = 2 * z.im := by
   rw [lowerHalfPlane_def, affineForm_lowerHalfPlaneAt]; ring
+
 theorem compl_upperHalfPlane : upperHalfPlane.compl = lowerHalfPlane := compl_upperHalfPlaneAt 0
+
 theorem compl_lowerHalfPlane : lowerHalfPlane.compl = upperHalfPlane := compl_lowerHalfPlaneAt 0
+
 theorem coe_mem_openDisc_lowerHalfPlane :
     (z : OnePoint ℂ) ∈ lowerHalfPlane.openDisc ↔ z.im < 0 := coe_mem_openDisc_lowerHalfPlaneAt 0 z
+
 theorem coe_mem_closedDisc_lowerHalfPlane :
     (z : OnePoint ℂ) ∈ lowerHalfPlane.closedDisc ↔ z.im ≤ 0 :=
   coe_mem_closedDisc_lowerHalfPlaneAt 0 z
+
 theorem coe_mem_boundaryCircle_lowerHalfPlane :
     (z : OnePoint ℂ) ∈ lowerHalfPlane.boundaryCircle ↔ z.im = 0 :=
   coe_mem_boundaryCircle_lowerHalfPlaneAt 0 z
@@ -742,15 +881,18 @@ theorem eq_ofBall_of_alpha_pos {D : GeneralizedDisc} (hα : 0 < D.alpha) :
 
 theorem normSq_beta_eq_one_of_alpha_eq_zero {D : GeneralizedDisc} (hα : D.alpha = 0) :
     Complex.normSq D.beta = 1 := by simpa [hα] using D.normSq_beta_eq
+
 theorem norm_beta_eq_one_of_alpha_eq_zero {D : GeneralizedDisc} (hα : D.alpha = 0) :
     ‖D.beta‖ = 1 := by
   have hsq : ‖D.beta‖ ^ 2 = 1 ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, normSq_beta_eq_one_of_alpha_eq_zero hα, one_pow]
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp hsq
+
 theorem coe_mem_openDisc_of_alpha_eq_zero {D : GeneralizedDisc} (hα : D.alpha = 0) (z : ℂ) :
     (z : OnePoint ℂ) ∈ D.openDisc ↔ (star D.beta * z).re < -D.gamma / 2 := by
   rw [coe_mem_openDisc, affineForm_def, hα, zero_mul, zero_add]
   constructor <;> intro h <;> linarith
+
 theorem coe_mem_boundaryCircle_of_alpha_eq_zero {D : GeneralizedDisc} (hα : D.alpha = 0)
     (z : ℂ) : (z : OnePoint ℂ) ∈ D.boundaryCircle ↔ (star D.beta * z).re = -D.gamma / 2 := by
   rw [coe_mem_boundaryCircle, affineForm_def, hα, zero_mul, zero_add]
@@ -908,6 +1050,7 @@ theorem openDisc_injective : Function.Injective openDisc := fun D₁ D₂ h ↦ 
   have hg₁ : (g • D₁).openDisc = upperHalfPlane.openDisc := by
     rw [openDisc_smul, h, ← openDisc_smul, hg]
   exact MulAction.injective g ((eq_upperHalfPlane_of_openDisc_eq hg₁).trans hg.symm)
+
 @[simp] theorem openDisc_eq_iff {D₁ D₂ : GeneralizedDisc} :
     D₁.openDisc = D₂.openDisc ↔ D₁ = D₂ := openDisc_injective.eq_iff
 
@@ -915,6 +1058,7 @@ theorem openDisc_injective : Function.Injective openDisc := fun D₁ D₂ h ↦ 
 theorem closedDisc_injective : Function.Injective closedDisc := fun D₁ D₂ h ↦ by
   have hc : D₁.compl.openDisc = D₂.compl.openDisc := by rw [openDisc_compl, openDisc_compl, h]
   rw [← compl_compl D₁, ← compl_compl D₂, openDisc_injective hc]
+
 @[simp] theorem closedDisc_eq_iff {D₁ D₂ : GeneralizedDisc} :
     D₁.closedDisc = D₂.closedDisc ↔ D₁ = D₂ := closedDisc_injective.eq_iff
 

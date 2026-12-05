@@ -41,14 +41,17 @@ namespace PaperLib.NumberTheory.ShimuraVariety.UnitaryShimura.AbelianLogDeriv
 
 /-- Hadamard–de la Vallée Poussin cosine polynomial `3 + 4 cos θ + cos (2θ)`. -/
 @[expose] noncomputable def threeFourOneCosine (θ : ℝ) : ℝ := 3 + 4 * Real.cos θ + Real.cos (2 * θ)
+
 /-- Exact double-angle square factorization `threeFourOneCosine θ = 2 * (1 + cos θ)^2`. -/
 theorem threeFourOneCosine_eq_sq (θ : ℝ) : threeFourOneCosine θ = 2 * (1 + Real.cos θ) ^ 2 := by
   rw [threeFourOneCosine, Real.cos_two_mul]
   ring
+
 /-- Global nonnegativity `0 ≤ threeFourOneCosine θ` for every real angle `θ`. -/
 theorem threeFourOneCosine_nonneg (θ : ℝ) : 0 ≤ threeFourOneCosine θ := by
   rw [threeFourOneCosine_eq_sq]
   positivity
+
 /-- Closed ground evaluations at `0`, `π`, and `π / 2`. -/
 theorem threeFourOneCosine_evals : threeFourOneCosine 0 = 8 ∧ threeFourOneCosine Real.pi = 0 ∧
     threeFourOneCosine (Real.pi / 2) = 2 := by
@@ -56,6 +59,7 @@ theorem threeFourOneCosine_evals : threeFourOneCosine 0 = 8 ∧ threeFourOneCosi
   · norm_num [threeFourOneCosine_eq_sq, Real.cos_zero]
   · norm_num [threeFourOneCosine_eq_sq, Real.cos_pi]
   · norm_num [threeFourOneCosine_eq_sq, Real.cos_pi_div_two]
+
 /-- Unit-circle complex lifting: for `‖z‖ = 1`, `0 ≤ 3 + 4 * z.re + (z ^ 2).re`. -/
 theorem three_four_one_unit_nonneg {z : ℂ} (hz : ‖z‖ = 1) : 0 ≤ 3 + 4 * z.re + (z ^ 2).re := by
   set θ : ℝ := z.arg
@@ -71,12 +75,14 @@ theorem three_four_one_unit_nonneg {z : ℂ} (hz : ‖z‖ = 1) : 0 ≤ 3 + 4 * 
     linarith
   rw [hz_re, hz2_re]
   exact threeFourOneCosine_nonneg θ
+
 /-- **Constant-Weight Optimality Sharpness**: for `c < 3`, `c + 4 cos π + cos (2π) < 0`. -/
 theorem exists_neg_of_const_lt_three {c : ℝ} (hc : c < 3) : ∃ θ : ℝ, c + 4 * Real.cos θ + Real.cos
     (2 * θ) < 0 := by
   refine ⟨Real.pi, ?_⟩
   rw [Real.cos_pi, Real.cos_two_mul, Real.cos_pi]
   linarith
+
 /-- **Linear-Weight Optimality Sharpness**: for `4 < b`, `3 + b cos π + cos (2π) < 0`. -/
 theorem exists_neg_of_four_lt_linear {b : ℝ} (hb : 4 < b) : ∃ θ : ℝ, 3 + b * Real.cos θ + Real.cos
     (2 * θ) < 0 := by
@@ -90,12 +96,14 @@ theorem exists_neg_of_four_lt_linear {b : ℝ} (hb : 4 < b) : ∃ θ : ℝ, 3 + 
 @[expose] def IsZeroFreeLogDisk (g : ℂ → ℂ) (c : ℂ) (r₀ M : ℝ) : Prop :=
   0 < r₀ ∧ 0 < M ∧ DifferentiableOn ℂ g
     (ball c r₀) ∧ (∀ z ∈ ball c r₀, g z ≠ 0) ∧ (∀ z ∈ ball c r₀, ‖g z / g c‖ ≤ Real.exp M)
+
 /-- Concrete ground witness certifying `IsZeroFreeLogDisk Complex.exp 0 1 1`. -/
 theorem isZeroFreeLogDisk_exp : IsZeroFreeLogDisk Complex.exp 0 1 1 := by
   refine ⟨zero_lt_one, zero_lt_one, Complex.differentiable_exp.differentiableOn,
     fun z _ ↦ Complex.exp_ne_zero z, fun z hz ↦ ?_⟩
   rw [Complex.exp_zero, div_one, Complex.norm_exp, Real.exp_le_exp]
   linarith [mem_ball_zero_iff.mp hz, Complex.re_le_norm z]
+
 private theorem cauchy_deriv_bound {f : ℂ → ℂ} {z : ℂ} {r B : ℝ} (hr : 0 < r) (hf : DifferentiableOn
     ℂ f (closedBall z r)) (hb : ∀ w ∈ sphere z r, ‖f w‖ ≤ B) : ‖deriv f z‖ ≤ B / r := by
   have hnorm_rhs : ‖(2 * Real.pi * I : ℂ) • deriv f z‖ = 2 * Real.pi * ‖deriv f z‖ := by
@@ -109,6 +117,7 @@ private theorem cauchy_deriv_bound {f : ℂ → ℂ} {z : ℂ} {r B : ℝ} (hr :
   rw [hf.deriv_eq_smul_circleIntegral hr, hnorm_rhs,
     show 2 * Real.pi * r * (B / r ^ 2) = 2 * Real.pi * (B / r) by field_simp [hr.ne']] at hbound_int
   exact le_of_mul_le_mul_left hbound_int Real.two_pi_pos
+
 /-- **Borel–Carathéodory Logarithmic-Derivative Bound on a Zero-Free Disk**. -/
 theorem norm_logDeriv_of_zeroFreeDisk {g : ℂ → ℂ} {c : ℂ} {r₀ M : ℝ} (hdisk : IsZeroFreeLogDisk g c
     r₀ M) : ∀ z ∈ closedBall c (r₀ / 2), ‖logDeriv g z‖ ≤ 24 * M / r₀ := by
@@ -176,10 +185,12 @@ theorem norm_logDeriv_of_zeroFreeDisk {g : ℂ → ℂ} {c : ℂ} {r₀ M : ℝ}
     rw [hcw₀]
     field_simp [hgc_ne, hgz_ne]
   rwa [TauCeti.deriv_eq_logDeriv_of_eqOn_exp_comp isOpen_ball hLd hLexp hw₀U, hlogG] at hderiv_le
+
 private theorem differentiable_dslope_entire {q : ℂ → ℂ} (hq : Differentiable ℂ q) (ρ : ℂ) :
     Differentiable ℂ (dslope q ρ) := by
   rw [← differentiableOn_univ] at hq ⊢
   exact (Complex.differentiableOn_dslope Filter.univ_mem).mpr hq
+
 private theorem list_prod_norm_ge_pow {L : List ℂ} {z c : ℂ} {R : ℝ} (hz : z ∈ sphere c R) (hL : ∀ ρ
     ∈ L, ρ ∈ closedBall c (R / 3)) : (2 * R / 3) ^ L.length ≤ ‖(L.map (fun ρ ↦ z - ρ)).prod‖ := by
   induction L with
@@ -195,6 +206,7 @@ private theorem list_prod_norm_ge_pow {L : List ℂ} {z c : ℂ} {R : ℝ} (hz :
       simp only [List.length_cons, List.map_cons, List.prod_cons, norm_mul, pow_succ']
       exact mul_le_mul hdiff (ih fun ρ' hρ' ↦ hL ρ' (List.mem_cons_of_mem ρ hρ'))
         (pow_nonneg (by linarith [norm_nonneg (ρ - c)]) _) (norm_nonneg _)
+
 private theorem list_prod_norm_le_pow {L : List ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R) (hL : ∀ ρ ∈ L, ρ ∈
     closedBall c (R / 3)) : ‖(L.map (fun ρ ↦ c - ρ)).prod‖ ≤ (R / 3) ^ L.length := by
   induction L with
@@ -206,6 +218,7 @@ private theorem list_prod_norm_le_pow {L : List ℂ} {c : ℂ} {R : ℝ} (hR : 0
       simp only [List.length_cons, List.map_cons, List.prod_cons, norm_mul, pow_succ']
       exact mul_le_mul hρR (ih fun ρ' hρ' ↦ hL ρ' (List.mem_cons_of_mem ρ hρ'))
         (norm_nonneg _) (by positivity)
+
 private theorem factor_quotient_bound {g q : ℂ → ℂ} {L : List ℂ} {c : ℂ} {R M : ℝ} (hR : 0 < R)
     (hg_ne : g c ≠ 0) (hq : Differentiable ℂ q) (hb : ∀ z ∈ sphere c R, ‖g z‖ ≤ ‖g c‖ * Real.exp M)
     (hL : ∀ ρ ∈ L, ρ ∈ closedBall c (R / 3))
@@ -241,6 +254,7 @@ private theorem factor_quotient_bound {g q : ℂ → ℂ} {L : List ℂ} {c : �
   rw [norm_div, div_le_iff₀ hqc_pos]
   exact (hqball z hz).trans ((div_le_div_of_nonneg_left (by positivity) zero_lt_one
     (one_le_pow₀ (by norm_num))).trans_eq (by ring))
+
 private theorem exists_zero_free_factorization_aux {g : ℂ → ℂ} {c : ℂ} {R M : ℝ} (hR : 0 < R) (hg_ne
     : g c ≠ 0) (hb : ∀ z ∈ sphere c R, ‖g z‖ ≤ ‖g c‖ * Real.exp M) : ∀ (n : ℕ) (L₀ : List ℂ) (q₀ : ℂ
     → ℂ), Differentiable ℂ q₀ → (∀ ρ ∈ L₀, ρ ∈ closedBall c (R / 3)) →
@@ -281,6 +295,7 @@ private theorem exists_zero_free_factorization_aux {g : ℂ → ℂ} {c : ℂ} {
         rw [smul_eq_mul, hρ_zero, sub_zero] at h
         simp only [List.map_cons, List.prod_cons]
         rw [mul_comm (z - ρ), mul_assoc, h, ← hfac z]
+
 private theorem logDeriv_list_prod_mul {L : List ℂ} {q : ℂ → ℂ} {c : ℂ} (hq : Differentiable ℂ q)
     (hqc : q c ≠ 0) (hL : ∀ ρ ∈ L, c - ρ ≠ 0) :
     logDeriv (fun z ↦ (L.map (fun ρ ↦ z - ρ)).prod * q z) c =
@@ -308,6 +323,7 @@ private theorem logDeriv_list_prod_mul {L : List ℂ} {q : ℂ → ℂ} {c : ℂ
       have hld_lin : logDeriv (fun z ↦ z - ρ) c = (c - ρ)⁻¹ := by
         rw [logDeriv_apply, deriv_sub_const, deriv_id'', one_div]
       simp [hld_lin, add_assoc]
+
 /-- **Landau's Logarithmic-Derivative Disk Inequality at the Center**. -/
 theorem landau_neg_re_logDeriv_center {g : ℂ → ℂ} {c : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M) (hg :
     Differentiable ℂ g) (hg_ne : g c ≠ 0) (hzeros_left : ∀ ρ : ℂ, g ρ = 0 → ρ.re ≤ c.re) (hb : ∀ z ∈
@@ -397,6 +413,7 @@ private theorem char_partial_sum_norm_le {f : ℕ} [NeZero f] {ψ : DirichletCha
     _ ≤ ∑ _k ∈ Finset.range (n % f), (1 : ℝ) := Finset.sum_le_sum fun _ _ ↦ ψ.norm_le_one _
     _ = ((n % f : ℕ) : ℝ) := by simp
     _ ≤ (f : ℝ) := by exact_mod_cast (Nat.mod_lt n (NeZero.pos f)).le
+
 private theorem norm_cpow_nat_succ_sub_le {w : ℂ} (hw : 0 < w.re) (n : ℕ) : ‖((n + 1 : ℕ) : ℂ) ^
     (-w) - ((n + 2 : ℕ) : ℂ) ^ (-w)‖ ≤ ‖w‖ * ((n + 1 : ℕ) : ℝ) ^ (-w.re - 1) := by
   set a : ℝ := ((n + 1 : ℕ) : ℝ)
@@ -429,6 +446,7 @@ private theorem norm_cpow_nat_succ_sub_le {w : ℂ} (hw : 0 < w.re) (n : ℕ) : 
   rw [Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤ b - a), hsub, mul_one, norm_sub_rev]
     at hmvt
   simpa [a, b] using hmvt
+
 private theorem norm_LFunction_le_of_re_ge_quarter : ∃ C_box : ℝ, 1 ≤ C_box ∧ ∀ {f : ℕ} [NeZero f]
     {ψ : DirichletCharacter ℂ f} (_hψ : ψ ≠ 1) {s : ℂ} (_hs : 1 / 4 ≤ s.re), ‖ψ.LFunction s‖ ≤ C_box
     * (1 + ‖s‖) * (f : ℝ) := by
@@ -531,6 +549,7 @@ private theorem norm_LFunction_le_of_re_ge_quarter : ∃ C_box : ℝ, 1 ≤ C_bo
           tsum_nonneg fun _ ↦ by positivity
         dsimp [C_box]
         nlinarith [hT, Nat.cast_nonneg (α := ℝ) f, norm_nonneg s]
+
 private theorem norm_LFunction_one_add_ge : ∃ c_ζ : ℝ, 0 < c_ζ ∧ ∀ {f : ℕ} [NeZero f] (ψ :
     DirichletCharacter ℂ f) {η : ℝ} (_hη₀ : 0 < η) (_hη₁ : η ≤ 1) (t : ℝ), c_ζ * η ≤ ‖ψ.LFunction (1
     + η + I * t)‖ := by
@@ -603,6 +622,7 @@ private theorem norm_LFunction_one_add_ge : ∃ c_ζ : ℝ, 0 < c_ζ ∧ ∀ {f 
     rw [inv_mul_eq_div, div_le_iff₀ hC_pos, le_inv_mul_iff₀ hzeta_pos, mul_comm]
     exact hzeta_le
   exact hinv_ge.trans hzeta_inv_le
+
 private theorem neg_logDeriv_trivChar_near_one (cond : ℕ) [NeZero cond] : ∃ C_t : ℝ, 0 ≤ C_t ∧ ∀ {η
     : ℝ} (_hη₀ : 0 < η) (_hη₁ : η ≤ 1), ‖(-logDeriv (1 : DirichletCharacter ℂ cond).LFunction ((1 +
     η : ℝ) : ℂ)) - (η : ℂ)⁻¹‖ ≤ C_t := by
@@ -641,6 +661,7 @@ private theorem neg_logDeriv_trivChar_near_one (cond : ℕ) [NeZero cond] : ∃ 
   have hnorm := hB (1 + η) ⟨by linarith, by linarith⟩
   rw [Real.norm_of_nonneg (norm_nonneg _)] at hnorm
   exact hnorm.trans (le_max_left B 0)
+
 private theorem re_neg_logDeriv_riemannZeta_le : ∃ C_ζ1 : ℝ, 0 ≤ C_ζ1 ∧ ∀ {η : ℝ} (_hη₀ : 0 < η)
     (_hη₁ : η ≤ 1), (-logDeriv riemannZeta (1 + η)).re ≤ η⁻¹ + C_ζ1 := by
   obtain ⟨C_t, hC_t, hb⟩ := neg_logDeriv_trivChar_near_one 1
@@ -651,6 +672,7 @@ private theorem re_neg_logDeriv_riemannZeta_le : ∃ C_ζ1 : ℝ, 0 ≤ C_ζ1 �
   simp only [Complex.sub_re, ← Complex.ofReal_inv, Complex.ofReal_re, Complex.ofReal_add,
     Complex.ofReal_one] at hre
   linarith
+
 private theorem three_four_one_neg_re_logDeriv_nonneg {f : ℕ} [NeZero f] (ψ : DirichletCharacter ℂ
     f) {η : ℝ} (hη : 0 < η) (γ : ℝ) : 0 ≤ 3 * (-logDeriv riemannZeta (1 + η)).re + 4 * (-logDeriv
     ψ.LFunction (1 + η + I * γ)).re + (-logDeriv (ψ ^ 2).LFunction (1 + η + 2 * I * γ)).re := by
@@ -728,6 +750,7 @@ private theorem three_four_one_neg_re_logDeriv_nonneg {f : ℕ} [NeZero f] (ψ :
     · rw [hterm₀, LSeries.term_of_ne_zero hn, LSeries.term_of_ne_zero hn, Pi.mul_apply,
         Pi.mul_apply, MulChar.map_nonunit ψ hu, MulChar.map_nonunit (ψ ^ 2) hu]
       simp [ha_nn]
+
 /-- **Zero-Free Holomorphic Disk Certificate for Complex Non-Quadratic Characters**. -/
 theorem exists_nonquad_zeroFreeDisk : ∃ (K_rad M_scale : ℝ), 8 ≤ K_rad ∧ 0 < M_scale ∧ ∀ {f : ℕ}
     [NeZero f] {ψ : DirichletCharacter ℂ f} (_hψ : ψ ≠ 1) (_hψ2 : ψ ^ 2 ≠ 1),
@@ -910,6 +933,7 @@ theorem exists_nonquad_zeroFreeDisk : ∃ (K_rad M_scale : ℝ), 8 ≤ K_rad ∧
       dsimp [M_scale, Lf]
       nlinarith
     exact hr_ub.trans (mul_le_mul_of_nonneg_left hprod_exp hLc₀_pos.le)
+
 /-- **Quadratic-Logarithmic Bound at `s = 1` for Complex Non-Quadratic Characters**. -/
 theorem norm_logDeriv_one_le_sq_log : ∃ C_nq : ℝ, 1 ≤ C_nq ∧ ∀ {f : ℕ} [NeZero f] {ψ :
     DirichletCharacter ℂ f} (_hψ : ψ ≠ 1) (_hψ2 : ψ ^ 2 ≠ 1), ‖logDeriv ψ.LFunction 1‖ ≤ C_nq * (1 +
@@ -943,6 +967,7 @@ theorem norm_logDeriv_one_le_sq_log : ∃ C_nq : ℝ, 1 ≤ C_nq ∧ ∀ {f : �
 @[expose] noncomputable def eulerFactorShift {f : ℕ} (χ₀ : DirichletCharacter ℂ f) (cond : ℕ) : ℂ :=
   ∑ p ∈
     cond.primeFactors, (χ₀ p * (p : ℂ)⁻¹ * (Real.log p : ℂ)) / (1 - χ₀ p * (p : ℂ)⁻¹)
+
 /-- Vanishing of `eulerFactorShift χ₀ cond` at `cond = 1` and `cond = f`. -/
 theorem eulerFactorShift_evals {f : ℕ} (χ₀ : DirichletCharacter ℂ f) : eulerFactorShift χ₀ 1 = 0 ∧
     eulerFactorShift χ₀ f = 0 := by
@@ -953,6 +978,7 @@ theorem eulerFactorShift_evals {f : ℕ} (χ₀ : DirichletCharacter ℂ f) : eu
       Nat.dvd_gcd dvd_rfl hp_dvd))
   rw [MulChar.map_nonunit χ₀ hnu]
   simp
+
 private theorem euler_factor_ne_zero {f : ℕ} (χ₀ : DirichletCharacter ℂ f) {p : ℕ} (hp : p.Prime) :
     1 - χ₀ p * (p : ℂ)⁻¹ ≠ 0 := by
   intro h0
@@ -964,6 +990,7 @@ private theorem euler_factor_ne_zero {f : ℕ} (χ₀ : DirichletCharacter ℂ f
   have hmul_le : ‖χ₀ p‖ * (p : ℝ)⁻¹ ≤ 1 / 2 :=
     (mul_le_mul (χ₀.norm_le_one p) hinv_le (by positivity) zero_le_one).trans (by norm_num)
   linarith
+
 private theorem hasDerivAt_euler_factor {f : ℕ} (χ₀ : DirichletCharacter ℂ f) {p : ℕ}
     (hp : p.Prime) : HasDerivAt (fun s : ℂ ↦ 1 - χ₀ p * (p : ℂ) ^ (-s))
       (χ₀ p * (p : ℂ)⁻¹ * (Real.log p : ℂ)) 1 := by
@@ -976,6 +1003,7 @@ private theorem hasDerivAt_euler_factor {f : ℕ} (χ₀ : DirichletCharacter �
       Complex.ofReal_natCast]
     ring
   rwa [hval] at hmul
+
 /-- **Exact Level-Change Logarithmic-Derivative Identity at `s = 1`**. -/
 theorem logDeriv_changeLevel_one {f cond : ℕ} [NeZero f] [NeZero cond] (hdvd : f ∣ cond) {χ₀ :
     DirichletCharacter ℂ f} (hχ₀ : χ₀ ≠ 1) : logDeriv (DirichletCharacter.changeLevel hdvd
@@ -999,6 +1027,7 @@ theorem logDeriv_changeLevel_one {f cond : ℕ} [NeZero f] [NeZero cond] (hdvd :
   rw [logDeriv_apply, (hasDerivAt_euler_factor χ₀ (Nat.prime_of_mem_primeFactors hp)).deriv]
   dsimp [E]
   rw [Complex.cpow_neg_one]
+
 local instance instNeZeroDirichletConductor {cond : ℕ} [NeZero cond]
     (χ : DirichletCharacter ℂ cond) : NeZero χ.conductor :=
   ⟨χ.conductor_ne_zero⟩
@@ -1012,6 +1041,7 @@ theorem logDeriv_one_eq_prim_add_shift {cond : ℕ} [NeZero cond] {χ : Dirichle
     hχ (by rw [← χ.changeLevel_primitiveCharacter, h1, DirichletCharacter.changeLevel_one])
   conv_lhs => rw [← χ.changeLevel_primitiveCharacter]
   exact logDeriv_changeLevel_one χ.conductor_dvd_level hprim_ne
+
 /-- Radical logarithmic upper bound `‖eulerFactorShift χ₀ cond‖ ≤ log (natRadical cond)`. -/
 theorem norm_eulerShift_le_log_rad {f : ℕ} (χ₀ : DirichletCharacter ℂ f) (cond : ℕ) :
     ‖eulerFactorShift χ₀ cond‖ ≤ Real.log (natRadical cond : ℝ) := by
@@ -1042,6 +1072,7 @@ theorem norm_eulerShift_le_log_rad {f : ℕ} (χ₀ : DirichletCharacter ℂ f) 
         field_simp [(by linarith : (p : ℝ) ≠ 0), (by linarith : (p : ℝ) - 1 ≠ 0)]
     _ ≤ Real.log (p : ℝ) / 1 := div_le_div_of_nonneg_left hlog_nn zero_lt_one (by linarith)
     _ = Real.log (p : ℝ) := div_one _
+
 /-- Primitive quadratic characters modulo `f ∣ N_lvl` (`1 ≤ N_lvl`) satisfy `f ∣ 4 *
 natRadical (2 * N_lvl)`. -/
 theorem conductor_dvd_four_rad_of_sq {f N_lvl : ℕ} [NeZero f] {ψ : DirichletCharacter ℂ f} (hprim :
@@ -1079,6 +1110,7 @@ theorem conductor_dvd_four_rad_of_sq {f N_lvl : ℕ} [NeZero f] {ψ : DirichletC
 @[expose] noncomputable def chiModThree : DirichletCharacter ℂ 3 :=
   (quadraticChar (ZMod 3)).ringHomComp
     (Int.castRingHom ℂ)
+
 /-- Closed ground evaluations and primitivity of `chiModThree`. -/
 theorem chiModThree_apply_values : chiModThree 0 = 0 ∧ chiModThree 1 = 1 ∧ chiModThree 2 = -1 ∧
     chiModThree ≠ 1 ∧ chiModThree ^ 2 = 1 ∧ chiModThree.IsPrimitive := by
@@ -1116,6 +1148,7 @@ theorem chiModThree_apply_values : chiModThree 0 = 0 ∧ chiModThree 1 = 1 ∧ c
   rw [DirichletCharacter.isPrimitive_def]
   exact ((Nat.dvd_prime Nat.prime_three).mp chiModThree.conductor_dvd_level).resolve_left
     fun h1 ↦ hne1 (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h1)
+
 /-- Exact closed dyadic shift `eulerFactorShift chiModThree 6 = -(Real.log 2 / 3)` at level `6`. -/
 @[scoped simp]
 theorem eulerFactorShift_chiThree_six : eulerFactorShift chiModThree 6 = -((Real.log 2 / 3 : ℝ) : ℂ)
@@ -1136,6 +1169,7 @@ theorem eulerFactorShift_chiThree_six : eulerFactorShift chiModThree 6 = -((Real
     show chiModThree (2 : ℕ) = -1 from h2]
   push_cast
   ring
+
 /-- **Imprimitive Level-Raise Sharpness**: raising `chiModThree` from `3` to `6` shifts `logDeriv`
 at `s = 1` strictly away from its primitive value. -/
 theorem imprimitive_logDeriv_ne_prim :
@@ -1148,6 +1182,7 @@ theorem imprimitive_logDeriv_ne_prim :
   have hre := congr_arg Complex.re h0
   simp only [Complex.neg_re, Complex.ofReal_re, Complex.zero_re] at hre
   linarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
+
 /-- **Principal-Character Pole Sharpness**: for every `cond` (`[NeZero cond]`) and `B : ℝ`, there
 exists `1 < σ` where `|(logDeriv (1 : DirichletCharacter ℂ cond).LFunction σ).re| > B`. -/
 theorem exists_trivChar_logDeriv_gt (cond : ℕ) [NeZero cond] (B : ℝ) : ∃ σ : ℝ, 1 < σ ∧ B <
@@ -1167,15 +1202,18 @@ theorem exists_trivChar_logDeriv_gt (cond : ℕ) [NeZero cond] (B : ℝ) : ∃ �
   have hge : B + 2 ≤ -(logDeriv (1 : DirichletCharacter ℂ cond).LFunction s).re := by
     linarith [(abs_le.mp hre).1, le_max_left (B + C_t + 2) 2]
   linarith [neg_le_abs (logDeriv (1 : DirichletCharacter ℂ cond).LFunction s).re]
+
 /-- Conductor-uniform logarithmic-derivative envelope scale in `(N_lvl, d_desc)`. -/
 @[expose] noncomputable def condLogDerivEnvelope (N_lvl d_desc : ℕ) : ℝ :=
   quadLogDerivScale N_lvl + (1 +
     Real.log ((4 * natRadical (2 * N_lvl) : ℕ) : ℝ)) ^ 2 + (1 + Real.log ((d_desc + 1 :
     ℕ) : ℝ)) ^ 2
+
 /-- Equivalence between `IsBoundedCondLogDeriv` and `C_char * condLogDerivEnvelope`. -/
 theorem isBoundedCondLogDeriv_iff_env (C_char : ℝ) (cond N_lvl d_desc : ℕ) [NeZero cond] :
     IsBoundedCondLogDeriv C_char cond N_lvl d_desc ↔ ∀ (χ : DirichletCharacter ℂ cond), χ ≠ 1 →
     |(logDeriv χ.LFunction 1).re| ≤ C_char * condLogDerivEnvelope N_lvl d_desc := Iff.rfl
+
 /-- Positivity `2 ≤ condLogDerivEnvelope N_lvl d_desc` and closed ground evaluation at `(1, 1)`. -/
 theorem two_le_condEnvelope_and_eval (N_lvl d_desc : ℕ) : 2 ≤ condLogDerivEnvelope N_lvl d_desc ∧
     condLogDerivEnvelope 1 1 = quadLogDerivScale 1 + (1 + Real.log 8) ^ 2 + (1 + Real.log 2) ^ 2 :=
@@ -1191,6 +1229,7 @@ theorem two_le_condEnvelope_and_eval (N_lvl d_desc : ℕ) : 2 ≤ condLogDerivEn
     rw [natRadical_def]
     simp only [id_eq, Nat.Prime.primeFactors Nat.prime_two, Finset.prod_singleton]
     norm_num
+
 /-- **Negative-Constant Sharpness**: for `C_char < 0`, the bound fails at `cond = 3`. -/
 theorem not_isBoundedCond_of_neg {C_char : ℝ} (hneg : C_char < 0) (N_lvl d_desc : ℕ) : ¬
     IsBoundedCondLogDeriv C_char 3 N_lvl d_desc := by
@@ -1199,6 +1238,7 @@ theorem not_isBoundedCond_of_neg {C_char : ℝ} (hneg : C_char < 0) (N_lvl d_des
   have hbd := h chiModThree chiModThree_apply_values.2.2.2.1
   nlinarith [(two_le_condEnvelope_and_eval N_lvl d_desc).1, abs_nonneg (logDeriv
     chiModThree.LFunction 1).re]
+
 /-- **Unbounded-Modulus Sharpness**: without Colmez conductor divisibility, no `C_char : ℝ`
 satisfies `IsBoundedCondLogDeriv C_char cond N_lvl d_desc` uniformly across all `3 ≤ cond`. -/
 theorem not_forall_cond_isBounded (C_char : ℝ) (N_lvl d_desc : ℕ) : ¬ ∀ (cond : ℕ) [NeZero cond], 3

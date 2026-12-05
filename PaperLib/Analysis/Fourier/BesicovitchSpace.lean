@@ -417,11 +417,14 @@ theorem TrigPoly.mem_trigPoly (p : TrigPoly) : (p : ℝ → ℂ) ∈ trigPolySub
 
 /-- Zero element of `TrigPoly`. -/
 instance : Zero TrigPoly := ⟨⟨0, Submodule.zero_mem _⟩⟩
+
 /-- Pointwise addition on `TrigPoly`. -/
 instance : Add TrigPoly :=
   ⟨fun p q ↦ ⟨p.toFun + q.toFun, Submodule.add_mem _ p.mem_trigPoly' q.mem_trigPoly'⟩⟩
+
 /-- Pointwise negation on `TrigPoly`. -/
 instance : Neg TrigPoly := ⟨fun p ↦ ⟨-p.toFun, Submodule.neg_mem _ p.mem_trigPoly'⟩⟩
+
 /-- Pointwise subtraction on `TrigPoly`. -/
 instance : Sub TrigPoly :=
   ⟨fun p q ↦ ⟨p.toFun - q.toFun, Submodule.sub_mem _ p.mem_trigPoly' q.mem_trigPoly'⟩⟩
@@ -448,12 +451,16 @@ instance : Module ℂ TrigPoly where
 
 /-- Pointwise evaluation of `0 : TrigPoly`. -/
 @[simp] theorem TrigPoly.zero_apply (x : ℝ) : (0 : TrigPoly) x = 0 := rfl
+
 /-- Pointwise evaluation of `p + q` in `TrigPoly`. -/
 @[simp] theorem TrigPoly.add_apply (p q : TrigPoly) (x : ℝ) : (p + q) x = p x + q x := rfl
+
 /-- Pointwise evaluation of `-p` in `TrigPoly`. -/
 @[simp] theorem TrigPoly.neg_apply (p : TrigPoly) (x : ℝ) : (-p) x = -p x := rfl
+
 /-- Pointwise evaluation of `p - q` in `TrigPoly`. -/
 @[simp] theorem TrigPoly.sub_apply (p q : TrigPoly) (x : ℝ) : (p - q) x = p x - q x := rfl
+
 /-- Pointwise evaluation of `c • p` in `TrigPoly`. -/
 @[simp] theorem TrigPoly.smul_apply (c : ℂ) (p : TrigPoly) (x : ℝ) : (c • p) x = c * p x := rfl
 

@@ -532,29 +532,35 @@ structure BSSeq where
 namespace BSSeq
 
 instance : Zero (BSSeq 𝕜) := ⟨⟨0, ⟨0, Set.forall_mem_range.2 fun p ↦ by simp⟩⟩⟩
+
 instance : Add (BSSeq 𝕜) := ⟨fun x y ↦ ⟨x.seq + y.seq, by
   simpa only [memBSDoubleSeq_def, show partialSum2D (x.seq + y.seq) =
     partialSum2D x.seq + partialSum2D y.seq from funext₂ (partialSum2D_add x.seq y.seq)]
     using x.mem.add y.mem⟩⟩
+
 instance : Neg (BSSeq 𝕜) := ⟨fun x ↦ ⟨-x.seq, by
   simpa only [memBSDoubleSeq_def, show partialSum2D (-x.seq) = -partialSum2D x.seq from
     funext₂ (partialSum2D_neg x.seq)] using x.mem.neg⟩⟩
+
 instance : Sub (BSSeq 𝕜) := ⟨fun x y ↦ ⟨x.seq - y.seq, by
   simpa only [memBSDoubleSeq_def, show partialSum2D (x.seq - y.seq) =
     partialSum2D x.seq - partialSum2D y.seq from funext₂ (partialSum2D_sub x.seq y.seq)]
     using x.mem.sub y.mem⟩⟩
+
 instance : SMul ℕ (BSSeq 𝕜) := ⟨fun n x ↦ ⟨fun i j ↦ n • x.seq i j, by
   have hfn : partialSum2D (fun i j ↦ n • x.seq i j) =
       fun i j ↦ (n : 𝕜) * partialSum2D x.seq i j := by
     ext i j; rw [partialSum2D_smul, nsmul_eq_mul]
   rw [memBSDoubleSeq_def, hfn]
   exact x.mem.smul (n : 𝕜)⟩⟩
+
 instance : SMul ℤ (BSSeq 𝕜) := ⟨fun n x ↦ ⟨fun i j ↦ n • x.seq i j, by
   have hfn : partialSum2D (fun i j ↦ n • x.seq i j) =
       fun i j ↦ (n : 𝕜) * partialSum2D x.seq i j := by
     ext i j; rw [partialSum2D_smul, zsmul_eq_mul]
   rw [memBSDoubleSeq_def, hfn]
   exact x.mem.smul (n : 𝕜)⟩⟩
+
 instance : SMul 𝕜 (BSSeq 𝕜) := ⟨fun c x ↦ ⟨c • x.seq, by
   simpa only [memBSDoubleSeq_def, show partialSum2D (c • x.seq) =
     c • partialSum2D x.seq from funext₂ (partialSum2D_smul c x.seq)] using x.mem.smul c⟩⟩
@@ -688,27 +694,33 @@ structure BVSeq where
 namespace BVSeq
 
 instance : Zero (BVSeq 𝕜) := ⟨⟨0, by rw [memBVDoubleSeq_def, memL1DoubleSeq_def]; simp⟩⟩
+
 instance : Add (BVSeq 𝕜) := ⟨fun x y ↦ ⟨x.seq + y.seq, by
   have hsum := x.mem.add y.mem
   refine hsum.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun p ↦ ?_
   rw [backwardDiff2D_add]
   exact norm_add_le _ _⟩⟩
+
 instance : Neg (BVSeq 𝕜) := ⟨fun x ↦ ⟨-x.seq, by
   have hfn : backwardDiff2D (-x.seq) = -backwardDiff2D x.seq := funext₂ (backwardDiff2D_neg x.seq)
   simpa only [memBVDoubleSeq_def, memL1DoubleSeq_def, hfn, Pi.neg_apply, norm_neg] using x.mem⟩⟩
+
 instance : Sub (BVSeq 𝕜) := ⟨fun x y ↦ ⟨x.seq - y.seq, by
   have hsum := x.mem.add y.mem
   refine hsum.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun p ↦ ?_
   rw [backwardDiff2D_sub]
   exact norm_sub_le _ _⟩⟩
+
 instance : SMul ℕ (BVSeq 𝕜) := ⟨fun n x ↦ ⟨fun i j ↦ n • x.seq i j, by
   rw [memBVDoubleSeq_def, memL1DoubleSeq_def]
   refine (x.mem.mul_left ‖(n : 𝕜)‖).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun p ↦ ?_
   rw [backwardDiff2D_smul, nsmul_eq_mul, norm_mul]⟩⟩
+
 instance : SMul ℤ (BVSeq 𝕜) := ⟨fun n x ↦ ⟨fun i j ↦ n • x.seq i j, by
   rw [memBVDoubleSeq_def, memL1DoubleSeq_def]
   refine (x.mem.mul_left ‖(n : 𝕜)‖).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun p ↦ ?_
   rw [backwardDiff2D_smul, zsmul_eq_mul, norm_mul]⟩⟩
+
 instance : SMul 𝕜 (BVSeq 𝕜) := ⟨fun c x ↦ ⟨fun i j ↦ c • x.seq i j, by
   rw [memBVDoubleSeq_def, memL1DoubleSeq_def]
   refine (x.mem.mul_left ‖c‖).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun p ↦ ?_

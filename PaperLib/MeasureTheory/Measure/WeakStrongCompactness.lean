@@ -143,15 +143,20 @@ private lemma exists_measurable_partition_approx_boundedCaratheodory {X A : Type
 
 /-- Finite rational linear combination `∑ m, q_m * w m` indexed by `c : ℕ →₀ ℚ`. -/
 private def linComb (w : ℕ → ℝ) (c : ℕ →₀ ℚ) : ℝ := c.sum fun m q ↦ (q : ℝ) * w m
+
 private lemma linComb_zero (w : ℕ → ℝ) : linComb w 0 = 0 := Finsupp.sum_zero_index
+
 private lemma linComb_single (w : ℕ → ℝ) (m : ℕ) (q : ℚ) :
     linComb w (Finsupp.single m q) = (q : ℝ) * w m := Finsupp.sum_single_index (by simp)
+
 private lemma linComb_add (w : ℕ → ℝ) (c₁ c₂ : ℕ →₀ ℚ) :
     linComb w (c₁ + c₂) = linComb w c₁ + linComb w c₂ :=
   Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by push_cast; ring)
+
 private lemma linComb_sub (w : ℕ → ℝ) (c₁ c₂ : ℕ →₀ ℚ) :
     linComb w (c₁ - c₂) = linComb w c₁ - linComb w c₂ :=
   Finsupp.sum_sub_index (fun _ _ _ ↦ by push_cast; ring)
+
 private lemma linComb_smul (w : ℕ → ℝ) (q : ℚ) (c : ℕ →₀ ℚ) :
     linComb w (q • c) = (q : ℝ) * linComb w c := by
   dsimp only [linComb]; rw [Finsupp.sum_smul_index' (fun _ ↦ by simp), Finsupp.mul_sum]

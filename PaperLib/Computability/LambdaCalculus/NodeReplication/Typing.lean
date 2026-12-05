@@ -80,22 +80,28 @@ variable {B : Type u} {Γ Γ' : TypeEnv ℕ B} {t t' : Term} {σ σ' : IType B}
 
 /-- Transport a single-type derivation along an equality of typing environments. -/
 def castEnv (h : Γ = Γ') (d : TypingDeriv B Γ t σ) : TypingDeriv B Γ' t σ := h ▸ d
+
 /-- Definitional unfolding of `TypingDeriv.castEnv`. -/
 theorem castEnv_def (h : Γ = Γ') (d : TypingDeriv B Γ t σ) : d.castEnv h = h ▸ d := by rfl
+
 /-- Transporting a derivation along `rfl` on the environment is the identity. -/
 @[simp] theorem castEnv_rfl (d : TypingDeriv B Γ t σ) : d.castEnv rfl = d := by rfl
 
 /-- Transport a single-type derivation along an equality of terms. -/
 def castTerm (h : t = t') (d : TypingDeriv B Γ t σ) : TypingDeriv B Γ t' σ := h ▸ d
+
 /-- Definitional unfolding of `TypingDeriv.castTerm`. -/
 theorem castTerm_def (h : t = t') (d : TypingDeriv B Γ t σ) : d.castTerm h = h ▸ d := by rfl
+
 /-- Transporting a derivation along `rfl` on the term is the identity. -/
 @[simp] theorem castTerm_rfl (d : TypingDeriv B Γ t σ) : d.castTerm rfl = d := by rfl
 
 /-- Transport a single-type derivation along an equality of types. -/
 def castType (h : σ = σ') (d : TypingDeriv B Γ t σ) : TypingDeriv B Γ t σ' := h ▸ d
+
 /-- Definitional unfolding of `TypingDeriv.castType`. -/
 theorem castType_def (h : σ = σ') (d : TypingDeriv B Γ t σ) : d.castType h = h ▸ d := by rfl
+
 /-- Transporting a derivation along `rfl` on the type is the identity. -/
 @[simp] theorem castType_rfl (d : TypingDeriv B Γ t σ) : d.castType rfl = d := by rfl
 
@@ -108,24 +114,30 @@ variable {σ : IType B} {M M' M₁ M₂ : MultiType B}
 
 /-- Transport a multi-type derivation along an equality of typing environments. -/
 def castEnv (h : Γ = Γ') (ds : MultiTypingDeriv B Γ t M) : MultiTypingDeriv B Γ' t M := h ▸ ds
+
 /-- Definitional unfolding of `MultiTypingDeriv.castEnv`. -/
 theorem castEnv_def (h : Γ = Γ') (ds : MultiTypingDeriv B Γ t M) : ds.castEnv h = h ▸ ds := by rfl
+
 /-- Transporting a multi-derivation along `rfl` on the environment is the identity. -/
 @[simp] theorem castEnv_rfl (ds : MultiTypingDeriv B Γ t M) : ds.castEnv rfl = ds := by rfl
 
 /-- Transport a multi-type derivation along an equality of terms. -/
 def castTerm (h : t = t') (ds : MultiTypingDeriv B Γ t M) : MultiTypingDeriv B Γ t' M := h ▸ ds
+
 /-- Definitional unfolding of `MultiTypingDeriv.castTerm`. -/
 theorem castTerm_def (h : t = t') (ds : MultiTypingDeriv B Γ t M) : ds.castTerm h = h ▸ ds := by
   rfl
+
 /-- Transporting a multi-derivation along `rfl` on the term is the identity. -/
 @[simp] theorem castTerm_rfl (ds : MultiTypingDeriv B Γ t M) : ds.castTerm rfl = ds := by rfl
 
 /-- Transport a multi-type derivation along an equality of multi-types. -/
 def castMultiType (h : M = M') (ds : MultiTypingDeriv B Γ t M) : MultiTypingDeriv B Γ t M' := h ▸ ds
+
 /-- Definitional unfolding of `MultiTypingDeriv.castMultiType`. -/
 theorem castMultiType_def (h : M = M') (ds : MultiTypingDeriv B Γ t M) :
     ds.castMultiType h = h ▸ ds := by rfl
+
 /-- Transporting a multi-derivation along `rfl` on the multi-type is the identity. -/
 @[simp] theorem castMultiType_rfl (ds : MultiTypingDeriv B Γ t M) :
     ds.castMultiType rfl = ds := by rfl
@@ -177,9 +189,11 @@ end MultiTypingDeriv
 /-- Propositional derivability of a single-type judgment `Γ ⊢ t : σ`. -/
 def IsTypableWith (B : Type u) (Γ : TypeEnv ℕ B) (t : Term) (σ : IType B) : Prop :=
   Nonempty (TypingDeriv B Γ t σ)
+
 /-- Definitional unfolding of `IsTypableWith`. -/
 theorem isTypableWith_def (B : Type u) (Γ : TypeEnv ℕ B) (t : Term) (σ : IType B) :
     IsTypableWith B Γ t σ = Nonempty (TypingDeriv B Γ t σ) := by rfl
+
 /-- Characterization of `IsTypableWith` via existence of a typing derivation. -/
 @[simp, grind =] theorem isTypableWith_iff {B : Type u} {Γ : TypeEnv ℕ B} {t : Term}
     {σ : IType B} : IsTypableWith B Γ t σ ↔ Nonempty (TypingDeriv B Γ t σ) := by rfl
@@ -187,9 +201,11 @@ theorem isTypableWith_def (B : Type u) (Γ : TypeEnv ℕ B) (t : Term) (σ : ITy
 /-- Propositional derivability of a multi-type judgment `Γ ⊢ t : M`. -/
 def IsMultiTypableWith (B : Type u) (Γ : TypeEnv ℕ B) (t : Term) (M : MultiType B) : Prop :=
   Nonempty (MultiTypingDeriv B Γ t M)
+
 /-- Definitional unfolding of `IsMultiTypableWith`. -/
 theorem isMultiTypableWith_def (B : Type u) (Γ : TypeEnv ℕ B) (t : Term) (M : MultiType B) :
     IsMultiTypableWith B Γ t M = Nonempty (MultiTypingDeriv B Γ t M) := by rfl
+
 /-- Characterization of `IsMultiTypableWith` via existence of a multi-type derivation. -/
 @[simp, grind =] theorem isMultiTypableWith_iff {B : Type u} {Γ : TypeEnv ℕ B} {t : Term}
     {M : MultiType B} : IsMultiTypableWith B Γ t M ↔ Nonempty (MultiTypingDeriv B Γ t M) := by rfl
@@ -198,9 +214,11 @@ theorem isMultiTypableWith_def (B : Type u) (Γ : TypeEnv ℕ B) (t : Term) (M :
 environment and type. -/
 def IsTypable (B : Type u) (t : Term) : Prop :=
   ∃ (Γ : TypeEnv ℕ B) (σ : IType B), Nonempty (TypingDeriv B Γ t σ)
+
 /-- Definitional unfolding of `IsTypable`. -/
 theorem isTypable_def (B : Type u) (t : Term) :
     IsTypable B t = ∃ (Γ : TypeEnv ℕ B) (σ : IType B), Nonempty (TypingDeriv B Γ t σ) := by rfl
+
 /-- Characterization of `IsTypable` via existence of an environment, type, and derivation. -/
 @[simp, grind =] theorem isTypable_iff {B : Type u} {t : Term} :
     IsTypable B t ↔ ∃ (Γ : TypeEnv ℕ B) (σ : IType B), Nonempty (TypingDeriv B Γ t σ) := by rfl
@@ -234,26 +252,33 @@ variable {B : Type u} {Γ Γ' Δ : TypeEnv ℕ B} {t t' u : Term} {σ σ' : ITyp
 
 /-- Size of an axiom derivation is `0`. -/
 @[simp, grind =] theorem size_ax (x : ℕ) (σ : IType B) : (TypingDeriv.ax x σ).size = 0 := by rfl
+
 /-- Size of an abstraction derivation increments the subderivation size by `1`. -/
 @[simp, grind =] theorem size_abs {x : ℕ} (hx : x ∉ Γ.dom)
     (d : TypingDeriv B (Γ + Finsupp.single x M) t σ) :
     (TypingDeriv.abs hx d).size = d.size + 1 := by rfl
+
 /-- Size of an application derivation is the sum of subderivation sizes plus `1`. -/
 @[simp, grind =] theorem size_app (dt : TypingDeriv B Γ t (.arrow M σ))
     (du : MultiTypingDeriv B Δ u M) : (TypingDeriv.app dt du).size = dt.size + du.size + 1 := by rfl
+
 /-- Size of an answer derivation is `1`. -/
 @[simp, grind =] theorem size_ans (x : ℕ) (t : Term) :
     (TypingDeriv.ans (B := B) x t).size = 1 := by rfl
+
 /-- Size of a cut derivation is the sum of its two subderivation sizes. -/
 @[simp, grind =] theorem size_cut {k : CutKind} {x : ℕ} (hx : x ∉ Γ.dom)
     (dt : TypingDeriv B (Γ + Finsupp.single x M) t σ) (du : MultiTypingDeriv B Δ u M) :
     (TypingDeriv.cut (k := k) hx dt du).size = dt.size + du.size := by rfl
+
 /-- Environment transport preserves derivation size. -/
 @[simp, grind =] theorem size_castEnv (h : Γ = Γ') (d : TypingDeriv B Γ t σ) :
     (d.castEnv h).size = d.size := by subst h; rfl
+
 /-- Term transport preserves derivation size. -/
 @[simp, grind =] theorem size_castTerm (h : t = t') (d : TypingDeriv B Γ t σ) :
     (d.castTerm h).size = d.size := by subst h; rfl
+
 /-- Type transport preserves derivation size. -/
 @[simp, grind =] theorem size_castType (h : σ = σ') (d : TypingDeriv B Γ t σ) :
     (d.castType h).size = d.size := by subst h; rfl
@@ -266,18 +291,23 @@ variable {B : Type u} {Γ Γ' Δ : TypeEnv ℕ B} {t t' : Term} {σ : IType B} {
 
 /-- Size of the empty multi-type derivation is `0`. -/
 @[simp, grind =] theorem size_nil (t : Term) : (MultiTypingDeriv.nil (B := B) t).size = 0 := by rfl
+
 /-- Size of a `cons` multi-type derivation is the sum of head and tail sizes. -/
 @[simp, grind =] theorem size_cons (d : TypingDeriv B Γ t σ) (ds : MultiTypingDeriv B Δ t M) :
     (MultiTypingDeriv.cons d ds).size = d.size + ds.size := by rfl
+
 /-- Environment transport preserves multi-derivation size. -/
 @[simp, grind =] theorem size_castEnv (h : Γ = Γ') (ds : MultiTypingDeriv B Γ t M) :
     (ds.castEnv h).size = ds.size := by subst h; rfl
+
 /-- Term transport preserves multi-derivation size. -/
 @[simp, grind =] theorem size_castTerm (h : t = t') (ds : MultiTypingDeriv B Γ t M) :
     (ds.castTerm h).size = ds.size := by subst h; rfl
+
 /-- Multi-type transport preserves multi-derivation size. -/
 @[simp, grind =] theorem size_castMultiType (h : M = M') (ds : MultiTypingDeriv B Γ t M) :
     (ds.castMultiType h).size = ds.size := by subst h; rfl
+
 /-- Lifting a derivation to a singleton multi-derivation preserves its size. -/
 @[simp, grind =] theorem size_single (d : TypingDeriv B Γ t σ) :
     (MultiTypingDeriv.single d).size = d.size := by rw [single_def]; simp
@@ -340,32 +370,40 @@ variable {B : Type u} {Γ Γ' Δ : TypeEnv ℕ B} {t t' u : Term} {σ σ' : ITyp
 /-- Definitional unfolding of `TypingDeriv.measure`. -/
 @[simp, grind =] theorem measure_def (d : TypingDeriv B Γ t σ) :
     d.measure = d.measureAux 1 := by rfl
+
 /-- Weighted measure of an axiom derivation is `(0, 0, 1)`. -/
 @[simp, grind =] theorem measureAux_ax (x : ℕ) (σ : IType B) (m : ℕ) :
     (TypingDeriv.ax x σ).measureAux m = (0, 0, 1) := by rfl
+
 /-- Weighted measure of an abstraction derivation adds `(1, m, 0)`. -/
 @[simp, grind =] theorem measureAux_abs {x : ℕ} (hx : x ∉ Γ.dom)
     (d : TypingDeriv B (Γ + Finsupp.single x M) t σ) (m : ℕ) :
     (TypingDeriv.abs hx d).measureAux m = d.measureAux m + (1, m, 0) := by rfl
+
 /-- Weighted measure of an application derivation sums both subderivations and `(1, m, 0)`. -/
 @[simp, grind =] theorem measureAux_app (dt : TypingDeriv B Γ t (.arrow M σ))
     (du : MultiTypingDeriv B Δ u M) (m : ℕ) :
     (TypingDeriv.app dt du).measureAux m = dt.measureAux m + du.measureAux m + (1, m, 0) := by rfl
+
 /-- Weighted measure of an answer derivation at weight `m` is `(1, m, 0)`. -/
 @[simp, grind =] theorem measureAux_ans (x : ℕ) (t : Term) (m : ℕ) :
     (TypingDeriv.ans (B := B) x t).measureAux m = (1, m, 0) := by rfl
+
 /-- Weighted measure of a cut derivation shifts the right subderivation weight by
 `t.level x + k.isES`. -/
 @[simp, grind =] theorem measureAux_cut {k : CutKind} {x : ℕ} (hx : x ∉ Γ.dom)
     (dt : TypingDeriv B (Γ + Finsupp.single x M) t σ) (du : MultiTypingDeriv B Δ u M) (m : ℕ) :
     (TypingDeriv.cut (k := k) hx dt du).measureAux m =
       dt.measureAux m + du.measureAux (m + t.level x + k.isES) := by rfl
+
 /-- Environment transport preserves `measureAux`. -/
 @[simp, grind =] theorem measureAux_castEnv (h : Γ = Γ') (d : TypingDeriv B Γ t σ) (m : ℕ) :
     (d.castEnv h).measureAux m = d.measureAux m := by subst h; rfl
+
 /-- Term transport preserves `measureAux`. -/
 @[simp, grind =] theorem measureAux_castTerm (h : t = t') (d : TypingDeriv B Γ t σ) (m : ℕ) :
     (d.castTerm h).measureAux m = d.measureAux m := by subst h; rfl
+
 /-- Type transport preserves `measureAux`. -/
 @[simp, grind =] theorem measureAux_castType (h : σ = σ') (d : TypingDeriv B Γ t σ) (m : ℕ) :
     (d.castType h).measureAux m = d.measureAux m := by subst h; rfl
@@ -379,22 +417,28 @@ variable {B : Type u} {Γ Γ' Δ : TypeEnv ℕ B} {t t' : Term} {σ : IType B} {
 /-- Definitional unfolding of `MultiTypingDeriv.measure`. -/
 @[simp, grind =] theorem measure_def (ds : MultiTypingDeriv B Γ t M) :
     ds.measure = ds.measureAux 1 := by rfl
+
 /-- Weighted measure of the empty multi-type derivation is `(0, 0, 0)`. -/
 @[simp, grind =] theorem measureAux_nil (t : Term) (m : ℕ) :
     (MultiTypingDeriv.nil (B := B) t).measureAux m = (0, 0, 0) := by rfl
+
 /-- Weighted measure of a `cons` multi-type derivation adds head and tail measures pointwise. -/
 @[simp, grind =] theorem measureAux_cons (d : TypingDeriv B Γ t σ)
     (ds : MultiTypingDeriv B Δ t M) (m : ℕ) :
     (MultiTypingDeriv.cons d ds).measureAux m = d.measureAux m + ds.measureAux m := by rfl
+
 /-- Environment transport preserves multi-derivation `measureAux`. -/
 @[simp, grind =] theorem measureAux_castEnv (h : Γ = Γ') (ds : MultiTypingDeriv B Γ t M) (m : ℕ) :
     (ds.castEnv h).measureAux m = ds.measureAux m := by subst h; rfl
+
 /-- Term transport preserves multi-derivation `measureAux`. -/
 @[simp, grind =] theorem measureAux_castTerm (h : t = t') (ds : MultiTypingDeriv B Γ t M) (m : ℕ) :
     (ds.castTerm h).measureAux m = ds.measureAux m := by subst h; rfl
+
 /-- Multi-type transport preserves multi-derivation `measureAux`. -/
 @[simp, grind =] theorem measureAux_castMultiType (h : M = M') (ds : MultiTypingDeriv B Γ t M)
     (m : ℕ) : (ds.castMultiType h).measureAux m = ds.measureAux m := by subst h; rfl
+
 /-- Lifting a derivation to a singleton multi-derivation preserves `measureAux`. -/
 @[simp, grind =] theorem measureAux_single (d : TypingDeriv B Γ t σ) (m : ℕ) :
     (MultiTypingDeriv.single d).measureAux m = d.measureAux m := by
@@ -599,31 +643,38 @@ def TypingDeriv.swapVar {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B} {t : Term}
     (d : TypingDeriv B Γ t σ) :
     TypingDeriv B (TypeEnv.rename (Equiv.swap x y) Γ) (t.swapVar x y) σ :=
   (d.rename (Equiv.swap x y)).castTerm (Term.swapVar_def x y t).symm
+
 /-- Definitional unfolding of `TypingDeriv.swapVar`. -/
 theorem TypingDeriv.swapVar_def {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B} {t : Term} {σ : IType B}
     (d : TypingDeriv B Γ t σ) :
     d.swapVar x y = (d.rename (Equiv.swap x y)).castTerm (Term.swapVar_def x y t).symm := by rfl
+
 /-- Swapping two variable names throughout a multi-type derivation. -/
 def MultiTypingDeriv.swapVar {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B} {t : Term} {M : MultiType B}
     (ds : MultiTypingDeriv B Γ t M) :
     MultiTypingDeriv B (TypeEnv.rename (Equiv.swap x y) Γ) (t.swapVar x y) M :=
   (ds.rename (Equiv.swap x y)).castTerm (Term.swapVar_def x y t).symm
+
 /-- Definitional unfolding of `MultiTypingDeriv.swapVar`. -/
 theorem MultiTypingDeriv.swapVar_def {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B} {t : Term}
     {M : MultiType B} (ds : MultiTypingDeriv B Γ t M) :
     ds.swapVar x y = (ds.rename (Equiv.swap x y)).castTerm (Term.swapVar_def x y t).symm := by rfl
+
 /-- Variable swapping preserves the size of a single-type derivation. -/
 @[simp, grind =] theorem TypingDeriv.size_swapVar {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B}
     {t : Term} {σ : IType B} (d : TypingDeriv B Γ t σ) :
     (d.swapVar x y).size = d.size := by rw [swapVar_def]; simp
+
 /-- Variable swapping preserves the size of a multi-type derivation. -/
 @[simp, grind =] theorem MultiTypingDeriv.size_swapVar {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B}
     {t : Term} {M : MultiType B} (ds : MultiTypingDeriv B Γ t M) :
     (ds.swapVar x y).size = ds.size := by rw [swapVar_def]; simp
+
 /-- Variable swapping preserves the weighted measure of a single-type derivation. -/
 @[simp, grind =] theorem TypingDeriv.measureAux_swapVar {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ B}
     {t : Term} {σ : IType B} (d : TypingDeriv B Γ t σ) (m : ℕ) :
     (d.swapVar x y).measureAux m = d.measureAux m := by rw [swapVar_def]; simp
+
 /-- Variable swapping preserves the weighted measure of a multi-type derivation. -/
 @[simp, grind =] theorem MultiTypingDeriv.measureAux_swapVar {B : Type u} (x y : ℕ)
     {Γ : TypeEnv ℕ B} {t : Term} {M : MultiType B} (ds : MultiTypingDeriv B Γ t M) (m : ℕ) :
@@ -633,10 +684,12 @@ theorem MultiTypingDeriv.swapVar_def {B : Type u} (x y : ℕ) {Γ : TypeEnv ℕ 
 theorem IsTypableWith.rename {B : Type u} (π : Equiv.Perm ℕ) {Γ : TypeEnv ℕ B} {t : Term}
     {σ : IType B} (h : IsTypableWith B Γ t σ) :
     IsTypableWith B (TypeEnv.rename π Γ) (t.perm π) σ := h.elim fun d ↦ ⟨d.rename π⟩
+
 /-- Variable permutation preserves multi-type judgment derivability. -/
 theorem IsMultiTypableWith.rename {B : Type u} (π : Equiv.Perm ℕ) {Γ : TypeEnv ℕ B} {t : Term}
     {M : MultiType B} (h : IsMultiTypableWith B Γ t M) :
     IsMultiTypableWith B (TypeEnv.rename π Γ) (t.perm π) M := h.elim fun ds ↦ ⟨ds.rename π⟩
+
 /-- Variable permutation preserves term typability. -/
 theorem IsTypable.rename {B : Type u} (π : Equiv.Perm ℕ) {t : Term} (h : IsTypable B t) :
     IsTypable B (t.perm π) := by

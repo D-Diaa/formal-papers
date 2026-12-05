@@ -47,8 +47,10 @@ section BetaMomentTail
 `betaDensity K d t = d * (K.choose d) * t ^ (K - d) * (1 - t) ^ (d - 1)`. -/
 def betaDensity (K d : ℕ) (t : ℝ) : ℝ :=
   (d : ℝ) * (K.choose d : ℝ) * t ^ (K - d) * (1 - t) ^ (d - 1)
+
 lemma betaDensity_def (K d : ℕ) (t : ℝ) :
     betaDensity K d t = (d : ℝ) * (K.choose d : ℝ) * t ^ (K - d) * (1 - t) ^ (d - 1) := by rfl
+
 @[simp, grind =]
 lemma betaDensity_apply (K d : ℕ) (t : ℝ) :
     betaDensity K d t = (d : ℝ) * (K.choose d : ℝ) * t ^ (K - d) * (1 - t) ^ (d - 1) := by rfl
@@ -318,8 +320,11 @@ private lemma integral_comp_one_sub_eq_beta_of_continuous {Ω : Type*} [Measurab
     _ ≤ ε := by linarith
 
 private noncomputable def rampFun (a b t : ℝ) : ℝ := max 0 (min 1 ((b - t) / (b - a)))
+
 private lemma rampFun_nonneg (a b t : ℝ) : 0 ≤ rampFun a b t := le_max_left 0 _
+
 private lemma rampFun_le_one (a b t : ℝ) : rampFun a b t ≤ 1 := max_le zero_le_one (min_le_left 1 _)
+
 private lemma continuous_rampFun (a b : ℝ) : Continuous (rampFun a b) := by unfold rampFun; fun_prop
 
 private lemma rampFun_eq_one_of_le {a b t : ℝ} (hab : a < b) (ht : t ≤ a) : rampFun a b t = 1 := by

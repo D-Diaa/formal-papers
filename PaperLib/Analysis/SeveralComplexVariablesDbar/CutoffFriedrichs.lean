@@ -40,7 +40,9 @@ section SmoothRampSum
 
 /-- The `C²` cubic ramp `t ↦ max(0, t)³`, vanishing for `t ≤ 0`. -/
 noncomputable def cubicRamp (t : ℝ) : ℝ := if t ≤ 0 then 0 else t ^ 3
+
 private noncomputable def cubicRampDeriv (t : ℝ) : ℝ := if t ≤ 0 then 0 else 3 * t ^ 2
+
 private noncomputable def cubicRampDeriv2 (t : ℝ) : ℝ := if t ≤ 0 then 0 else 6 * t
 
 private lemma cubicRamp_nonneg (t : ℝ) : 0 ≤ cubicRamp t := by

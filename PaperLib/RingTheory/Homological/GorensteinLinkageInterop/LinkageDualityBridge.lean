@@ -377,12 +377,15 @@ and scalars `u, v : S`, produces a matrix factorization of `w + u * v` on `X₀ 
 
 @[simp] theorem knorrerEvenSplit_X₀ (u v : S) (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplit u v X).obj.X₀ = (X.obj.X₀ ⊞ X.obj.X₁) := rfl
+
 @[simp] theorem knorrerEvenSplit_X₁ (u v : S) (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplit u v X).obj.X₁ = (X.obj.X₁ ⊞ X.obj.X₀) := rfl
+
 @[simp] theorem knorrerEvenSplit_d₀ (u v : S) (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplit u v X).obj.d₀ =
       biprod.desc (biprod.lift X.obj.d₀ (v • 𝟙 X.obj.X₀))
         (biprod.lift (u • 𝟙 X.obj.X₁) (-X.obj.d₁)) := rfl
+
 @[simp] theorem knorrerEvenSplit_d₁ (u v : S) (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplit u v X).obj.d₁ =
       biprod.desc (biprod.lift X.obj.d₁ (v • 𝟙 X.obj.X₁))
@@ -403,6 +406,7 @@ noncomputable def knorrerEvenSplitMap (u v : S) {X Y : TauCeti.MatrixFactorizati
 
 @[simp] theorem knorrerEvenSplitMap_f₀ (u v : S) {X Y : TauCeti.MatrixFactorization S w}
     (f : X ⟶ Y) : (knorrerEvenSplitMap u v f).hom.f₀ = biprod.map f.hom.f₀ f.hom.f₁ := by rfl
+
 @[simp] theorem knorrerEvenSplitMap_f₁ (u v : S) {X Y : TauCeti.MatrixFactorization S w}
     (f : X ⟶ Y) : (knorrerEvenSplitMap u v f).hom.f₁ = biprod.map f.hom.f₁ f.hom.f₀ := by rfl
 
@@ -429,6 +433,7 @@ noncomputable def knorrerEvenSplitMap (u v : S) {X Y : TauCeti.MatrixFactorizati
 
 @[simp] theorem knorrerEvenSplitFunctor_obj (u v : S) (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitFunctor (w := w) u v).obj X = knorrerEvenSplit u v X := rfl
+
 @[simp] theorem knorrerEvenSplitFunctor_map (u v : S) {X Y : TauCeti.MatrixFactorization S w}
     (f : X ⟶ Y) :
     (knorrerEvenSplitFunctor (w := w) u v).map f = knorrerEvenSplitMap u v f := rfl
@@ -477,14 +482,17 @@ noncomputable def knorrerEvenSplitParityShiftIso (u v : S)
     (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitParityShiftIso u v X).hom.hom.f₀ =
       biprod.map (𝟙 X.obj.X₁) (-𝟙 X.obj.X₀) := by rfl
+
 @[simp] theorem knorrerEvenSplitParityShiftIso_hom_f₁ (u v : S)
     (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitParityShiftIso u v X).hom.hom.f₁ =
       biprod.map (𝟙 X.obj.X₀) (-𝟙 X.obj.X₁) := by rfl
+
 @[simp] theorem knorrerEvenSplitParityShiftIso_inv_f₀ (u v : S)
     (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitParityShiftIso u v X).inv.hom.f₀ =
       biprod.map (𝟙 X.obj.X₁) (-𝟙 X.obj.X₀) := by rfl
+
 @[simp] theorem knorrerEvenSplitParityShiftIso_inv_f₁ (u v : S)
     (X : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitParityShiftIso u v X).inv.hom.f₁ =
@@ -552,14 +560,17 @@ noncomputable def knorrerEvenSplitBiproductIso (u v : S)
     (X Y : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitBiproductIso u v X Y).hom.hom.f₀ =
       biprod.desc (biprod.map biprod.inl biprod.inl) (biprod.map biprod.inr biprod.inr) := by rfl
+
 @[simp] theorem knorrerEvenSplitBiproductIso_hom_f₁ (u v : S)
     (X Y : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitBiproductIso u v X Y).hom.hom.f₁ =
       biprod.desc (biprod.map biprod.inl biprod.inl) (biprod.map biprod.inr biprod.inr) := by rfl
+
 @[simp] theorem knorrerEvenSplitBiproductIso_inv_f₀ (u v : S)
     (X Y : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitBiproductIso u v X Y).inv.hom.f₀ =
       biprod.desc (biprod.map biprod.inl biprod.inl) (biprod.map biprod.inr biprod.inr) := by rfl
+
 @[simp] theorem knorrerEvenSplitBiproductIso_inv_f₁ (u v : S)
     (X Y : TauCeti.MatrixFactorization S w) :
     (knorrerEvenSplitBiproductIso u v X Y).inv.hom.f₁ =
@@ -642,11 +653,14 @@ variable {S : Type u} [CommRing S]
 
 @[simp] theorem adjugateMatrixFactorization_X₀ {n : ℕ} (A : Matrix (Fin n) (Fin n) S) :
     (adjugateMatrixFactorization A).obj.X₀ = FGModuleCat.of S (Fin n → S) := rfl
+
 @[simp] theorem adjugateMatrixFactorization_X₁ {n : ℕ} (A : Matrix (Fin n) (Fin n) S) :
     (adjugateMatrixFactorization A).obj.X₁ = FGModuleCat.of S (Fin n → S) := rfl
+
 theorem adjugateMatrixFactorization_d₀_apply {n : ℕ}
     (A : Matrix (Fin n) (Fin n) S) (v : Fin n → S) :
     (adjugateMatrixFactorization A).obj.d₀.hom.hom v = A.mulVec v := rfl
+
 theorem adjugateMatrixFactorization_d₁_apply {n : ℕ}
     (A : Matrix (Fin n) (Fin n) S) (v : Fin n → S) :
     (adjugateMatrixFactorization A).obj.d₁.hom.hom v = A.adjugate.mulVec v := rfl
@@ -683,11 +697,14 @@ theorem twoByTwoQuadricFactorization_adjugate (a b u v : S) :
 
 @[simp] theorem twoByTwoQuadricFactorization_X₀ (a b u v : S) :
     (twoByTwoQuadricFactorization a b u v).obj.X₀ = FGModuleCat.of S (Fin 2 → S) := rfl
+
 @[simp] theorem twoByTwoQuadricFactorization_X₁ (a b u v : S) :
     (twoByTwoQuadricFactorization a b u v).obj.X₁ = FGModuleCat.of S (Fin 2 → S) := rfl
+
 theorem twoByTwoQuadricFactorization_d₀_apply (a b u v : S) (x : Fin 2 → S) :
     (twoByTwoQuadricFactorization a b u v).obj.d₀.hom.hom x =
       (!![a, -u; v, b] : Matrix (Fin 2) (Fin 2) S).mulVec x := rfl
+
 theorem twoByTwoQuadricFactorization_d₁_apply (a b u v : S) (x : Fin 2 → S) :
     (twoByTwoQuadricFactorization a b u v).obj.d₁.hom.hom x =
       (!![b, u; -v, a] : Matrix (Fin 2) (Fin 2) S).mulVec x := rfl
@@ -728,12 +745,15 @@ private def stdIn0 : FGModuleCat.of S S ⟶ FGModuleCat.of S (Fin 2 → S) :=
   FGModuleCat.ofHom
     { toFun := fun x ↦ ![x, 0], map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp,
       map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp }
+
 private def stdIn1 : FGModuleCat.of S S ⟶ FGModuleCat.of S (Fin 2 → S) :=
   FGModuleCat.ofHom
     { toFun := fun x ↦ ![0, x], map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp,
       map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp }
+
 private def stdPr0 : FGModuleCat.of S (Fin 2 → S) ⟶ FGModuleCat.of S S :=
   FGModuleCat.ofHom { toFun := fun x ↦ x 0, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private def stdPr1 : FGModuleCat.of S (Fin 2 → S) ⟶ FGModuleCat.of S S :=
   FGModuleCat.ofHom { toFun := fun x ↦ x 1, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
@@ -741,14 +761,17 @@ private theorem stdIn_pr_comp_neg :
     biprod.desc (stdIn0 (S := S)) (-stdIn1) ≫ biprod.lift stdPr0 (-stdPr1) = 𝟙 _ := by
   apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
     (apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; simp [stdIn0, stdIn1, stdPr0, stdPr1])
+
 private theorem stdIn_pr_comp_pos :
     biprod.desc (stdIn0 (S := S)) stdIn1 ≫ biprod.lift stdPr0 stdPr1 = 𝟙 _ := by
   apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
     (apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; simp [stdIn0, stdIn1, stdPr0, stdPr1])
+
 private theorem stdPr_in_comp_neg :
     biprod.lift (stdPr0 (S := S)) (-stdPr1) ≫ biprod.desc stdIn0 (-stdIn1) = 𝟙 _ := by
   rw [biprod.lift_desc]; apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; ext i
   fin_cases i <;> simp [stdIn0, stdIn1, stdPr0, stdPr1]
+
 private theorem stdPr_in_comp_pos :
     biprod.lift (stdPr0 (S := S)) stdPr1 ≫ biprod.desc stdIn0 stdIn1 = 𝟙 _ := by
   rw [biprod.lift_desc]; apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; ext i
@@ -767,6 +790,7 @@ private theorem rankOne_quadric_comm₀ (a b u v : S) :
   · rw [biprod.inr_desc_assoc, biprod.inr_desc_assoc, biprod.lift_desc]
     apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; ext i
     fin_cases i <;> (simp [stdIn0, stdIn1]; ring)
+
 private theorem rankOne_quadric_comm₁ (a b u v : S) :
     biprod.desc (stdIn0 (S := S)) stdIn1 ≫
         FGModuleCat.ofHom (!![b, u; -v, a] : Matrix (Fin 2) (Fin 2) S).mulVecLin =
@@ -862,6 +886,7 @@ def twoByTwoQuadricOddForm (a u : S) : (Fin 2 → S) →ₗ[S] S where
 
 @[simp] theorem twoByTwoQuadricEvenForm_apply (b u : S) (x : Fin 2 → S) :
     twoByTwoQuadricEvenForm b u x = b * x 0 + u * x 1 := by rfl
+
 @[simp] theorem twoByTwoQuadricOddForm_apply (a u : S) (x : Fin 2 → S) :
     twoByTwoQuadricOddForm a u x = a * x 0 - u * x 1 := by rfl
 

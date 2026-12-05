@@ -61,6 +61,7 @@ private lemma mul_lt_one_of_lt_inv_add_one {a M : ℝ} (ha : 0 ≤ a) (hM : 0 �
     (h : a < (M + 1)⁻¹) : a * M < 1 :=
   ((mul_le_mul_of_nonneg_left (by linarith) ha).trans_lt
     (mul_lt_mul_of_pos_right h (by positivity))).trans_eq (inv_mul_cancel₀ (by positivity))
+
 private lemma mul_lt_of_lt_div_add_one {a b δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : a < δ / (b + 1)) : a * b < δ :=
   ((mul_le_mul_of_nonneg_left (by linarith) ha).trans_lt
@@ -74,10 +75,12 @@ variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] 
 private lemma norm_resolvent_mul_sub_lt_one {S₀ S : E →L[𝕜] E} {μ : 𝕜}
     (h : ‖S - S₀‖ * ‖resolvent S₀ μ‖ < 1) : ‖resolvent S₀ μ * (S - S₀)‖ < 1 :=
   (opNorm_comp_le _ _).trans_lt (by rwa [mul_comm])
+
 private lemma sub_eq_mul_one_sub_resolvent_mul {S₀ S : E →L[𝕜] E} {μ : 𝕜}
     (hμ : μ ∈ resolventSet 𝕜 S₀) : algebraMap 𝕜 (E →L[𝕜] E) μ - S =
       (algebraMap 𝕜 (E →L[𝕜] E) μ - S₀) * (1 - resolvent S₀ μ * (S - S₀)) := by
   rw [mul_sub, mul_one, ← mul_assoc, resolvent, Ring.mul_inverse_cancel _ hμ, one_mul]; abel
+
 private lemma norm_mul_pow_mul_le {A B : E →L[𝕜] E} {M : ℝ} (hM : 0 ≤ M) (hA : ‖A‖ ≤ M)
     (n : ℕ) : ‖(A * B) ^ n * A‖ ≤ M * (M * ‖B‖) ^ n := by
   cases n with
@@ -98,6 +101,7 @@ theorem mem_resolventSet_of_norm_sub_mul_norm_resolvent_lt_one
   change IsUnit (algebraMap 𝕜 (E →L[𝕜] E) μ - S)
   rw [sub_eq_mul_one_sub_resolvent_mul hμ]
   exact hμ.mul (isUnit_one_sub_of_norm_lt_one (norm_resolvent_mul_sub_lt_one h))
+
 /-- Explicit factorization of a perturbed resolvent. -/
 theorem resolvent_eq_inverse_mul_resolvent
     (hμ : μ ∈ resolventSet 𝕜 S₀) (h : ‖S - S₀‖ * ‖resolvent S₀ μ‖ < 1) :
@@ -107,6 +111,7 @@ theorem resolvent_eq_inverse_mul_resolvent
   rw [resolvent, sub_eq_mul_one_sub_resolvent_mul ⟨u₁, hu₁⟩, ← hu₁, ← hu₂, ← Units.val_mul,
     Ring.inverse_unit, Ring.inverse_unit, mul_inv_rev, Units.val_mul, resolvent, ← hu₁,
     Ring.inverse_unit]
+
 /-- **Perturbation Neumann series for the resolvent.** -/
 theorem hasSum_resolvent_perturbation
     (hμ : μ ∈ resolventSet 𝕜 S₀) (h : ‖S - S₀‖ * ‖resolvent S₀ μ‖ < 1) :
@@ -115,6 +120,7 @@ theorem hasSum_resolvent_perturbation
   rw [resolvent_eq_inverse_mul_resolvent hμ h]
   exact (hasSum_geom_series_inverse (resolvent S₀ μ * (S - S₀))
     (norm_resolvent_mul_sub_lt_one h)).mul_right (resolvent S₀ μ)
+
 /-- Operator-norm bound for a perturbed resolvent. -/
 theorem norm_resolvent_perturbation_le
     (hμ : μ ∈ resolventSet 𝕜 S₀) (h : ‖S - S₀‖ * ‖resolvent S₀ μ‖ < 1) :
@@ -123,6 +129,7 @@ theorem norm_resolvent_perturbation_le
   refine (hasSum_resolvent_perturbation hμ h).norm_le_of_bounded
     ((hasSum_geometric_of_lt_one (by positivity) h).mul_left ‖resolvent S₀ μ‖) fun n ↦ ?_
   simpa [mul_comm] using norm_mul_pow_mul_le (B := S - S₀) (norm_nonneg _) le_rfl n
+
 /-- Perturbation difference bound for the resolvent. -/
 theorem norm_resolvent_sub_resolvent_le
     (hμ : μ ∈ resolventSet 𝕜 S₀) (h : ‖S - S₀‖ * ‖resolvent S₀ μ‖ < 1) :
@@ -149,6 +156,7 @@ theorem norm_resolvent_sub_resolvent_le
           ‖S - S₀‖ * ‖resolvent S₀ μ‖ := by gcongr
     _ = ‖resolvent S₀ μ‖ ^ 2 * ‖S - S₀‖ /
           (1 - ‖S - S₀‖ * ‖resolvent S₀ μ‖) := by field_simp [hden]
+
 /-- If `T : 𝕜 → E →L[𝕜] E` is analytic at `z₀` and `μ ∈ resolventSet 𝕜 (T z₀)`,
 then `z ↦ resolvent (T z) μ` is analytic at `z₀`. -/
 theorem analyticAt_resolvent_comp {T : 𝕜 → E →L[𝕜] E} {z₀ μ : 𝕜}
@@ -173,6 +181,7 @@ private lemma norm_le_norm_of_mem_spectrum {S : E →L[ℂ] E} {μ : ℂ}
   rw [← ENNReal.ofReal_coe_nnreal] at hle
   exact ((ENNReal.ofReal_le_ofReal_iff (gelfandRadius_nonneg S)).mp hle).trans
     (gelfandRadius_le_norm S)
+
 private lemma continuousOn_resolvent_complex (S₀ : E →L[ℂ] E) :
     ContinuousOn (resolvent S₀) (resolventSet ℂ S₀) := fun μ hμ ↦ by
   have hpmap := (mem_resolventSet_toPMap_top_iff S₀ μ).mpr hμ
@@ -208,12 +217,14 @@ theorem exists_pos_forall_spectrum_subset_of_isOpen {S₀ : E →L[ℂ] E} {U : 
     ((mul_le_mul_of_nonneg_left (hM μ ⟨hμ_ball, hμU⟩) (norm_nonneg _)).trans_lt
       (mul_lt_one_of_lt_inv_add_one (norm_nonneg _) hM0
         (lt_of_lt_of_le hS (min_le_right _ _))))
+
 /-- **Spectral-ball stability.** -/
 theorem exists_pos_forall_spectrum_subset_ball_of_spectrum_subset_ball {S₀ : E →L[ℂ] E}
     {r r' : ℝ} (hspec : spectrum ℂ S₀ ⊆ Metric.ball 0 r) (hrr' : r < r') :
     ∃ δ > 0, ∀ S : E →L[ℂ] E, ‖S - S₀‖ < δ → spectrum ℂ S ⊆ Metric.ball 0 r' :=
   exists_pos_forall_spectrum_subset_of_isOpen Metric.isOpen_ball
     (hspec.trans (Metric.ball_subset_ball hrr'.le))
+
 /-- **Closed-disk to open-ball spectral stability.** -/
 theorem exists_pos_forall_spectrum_subset_ball_of_subset_closedBall {S₀ : E →L[ℂ] E}
     {r r' : ℝ} (hspec : spectrum ℂ S₀ ⊆ Metric.closedBall 0 r) (hrr' : r < r') :
@@ -250,6 +261,7 @@ private lemma exists_bound_resolvent_on_cycle {S₀ : E →L[ℂ] E} {C : Cycle}
   · obtain ⟨s₀, _, hs₀⟩ := (Cycle.isCompact_trace C).exists_isMaxOn hne
       (((continuousOn_resolvent_complex S₀).mono htr).norm)
     exact ⟨‖resolvent S₀ s₀‖, norm_nonneg _, fun s hs ↦ ⟨htr hs, hs₀ hs⟩⟩
+
 /-- Stability of `C.IsIn (S.toLinearMap.toPMap ⊤).resolventSet` under small perturbations. -/
 theorem exists_pos_forall_isIn_resolventSet_cycle {S₀ : E →L[ℂ] E} {C : Cycle}
     (hC : C.IsIn (S₀.toLinearMap.toPMap ⊤).resolventSet) :
@@ -261,6 +273,7 @@ theorem exists_pos_forall_isIn_resolventSet_cycle {S₀ : E →L[ℂ] E} {C : Cy
   exact mem_resolventSet_of_norm_sub_mul_norm_resolvent_lt_one (hM s hs).1
     ((mul_le_mul_of_nonneg_left (hM s hs).2 (norm_nonneg _)).trans_lt
       (mul_lt_one_of_lt_inv_add_one (norm_nonneg _) hM0 hS))
+
 private lemma exists_cycle_integral_bound (C : Cycle) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
       {f : ℂ → F} {B : ℝ}, (∀ s ∈ Cycle.trace C, ‖f s‖ ≤ B) →
@@ -272,6 +285,7 @@ private lemma exists_cycle_integral_bound (C : Cycle) :
     fun hf ↦ by
       rw [norm_smul]; refine (mul_le_mul_of_nonneg_left
         (Cycle.norm_integral_le_of_norm_le_const hf) (norm_nonneg _)).trans_eq (by ring)⟩
+
 /-- Operator-norm continuity of `S ↦ rieszProjection C` at `S₀`. -/
 theorem continuousAt_rieszProjection_cycle {S₀ : E →L[ℂ] E} {C : Cycle}
     (hC : C.IsIn (S₀.toLinearMap.toPMap ⊤).resolventSet) :
@@ -307,6 +321,7 @@ theorem continuousAt_rieszProjection_cycle {S₀ : E →L[ℂ] E} {C : Cycle}
   exact ((hK hbd).trans_eq (by ring)).trans_lt
     (mul_lt_of_lt_div_add_one (norm_nonneg _) (by positivity)
       (lt_of_lt_of_le hS (min_le_right _ _)))
+
 private lemma cycleIntegral_range_sum {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     {C : Cycle} (N : ℕ) {f : ℕ → ℂ → F}
     (hf : ∀ k < N, ContinuousOn (f k) (Cycle.trace C)) :
@@ -324,6 +339,7 @@ private lemma cycleIntegral_range_sum {F : Type*} [NormedAddCommGroup F] [Normed
     simp_rw [Finset.sum_range_succ]
     exact ⟨hc.add (hf N (Nat.lt_succ_self N)),
       (Cycle.integral_add hc (hf N (Nat.lt_succ_self N))).trans (by rw [hi])⟩
+
 /-- **Power-series analyticity of Riesz projections for affine families.** -/
 theorem hasFPowerSeriesOnBall_rieszProjection_affine {T₀ D : E →L[ℂ] E} {C : Cycle}
     (hC : C.IsIn (T₀.toLinearMap.toPMap ⊤).resolventSet) :
@@ -403,6 +419,7 @@ theorem hasFPowerSeriesOnBall_rieszProjection_affine {T₀ D : E →L[ℂ] E} {C
       rw [ContinuousMultilinearMap.mkPiRing_apply, Finset.prod_const, Finset.card_univ,
         Fintype.card_fin, norm_smul, norm_pow]
       exact (mul_le_mul_of_nonneg_left (hPn n) (by positivity)).trans_eq (by rw [mul_pow]; ring)
+
 /-- **Analyticity of Riesz projections for affine families** on `Metric.ball 0 ε`. -/
 theorem analyticOnNhd_rieszProjection_affine {T₀ D : E →L[ℂ] E} {C : Cycle}
     (hC : C.IsIn (T₀.toLinearMap.toPMap ⊤).resolventSet) :
@@ -412,6 +429,7 @@ theorem analyticOnNhd_rieszProjection_affine {T₀ D : E →L[ℂ] E} {C : Cycle
   obtain ⟨ε, hε, hps⟩ := hasFPowerSeriesOnBall_rieszProjection_affine (D := D) hC
   exact ⟨ε, hε, hps.analyticOnNhd.mono fun z hz ↦ by
     rw [Metric.mem_eball, edist_dist]; exact (ENNReal.ofReal_lt_ofReal_iff hε).mpr hz⟩
+
 /-- **Kato's two-projection rank invariance.** -/
 theorem finrank_range_eq_of_isIdempotent_norm_sub_lt {P P₀ : E →L[ℂ] E}
     (hP : P * P = P) (hP₀ : P₀ * P₀ = P₀)
@@ -448,6 +466,7 @@ theorem finrank_range_eq_of_isIdempotent_norm_sub_lt {P P₀ : E →L[ℂ] E}
       left_inv := fun x ↦ Subtype.ext <| by change (V * U) x.1 = x.1; rw [hVU]; rfl
       right_inv := fun x ↦ Subtype.ext <| by change (U * V) x.1 = x.1; rw [hUV]; rfl }
   exact e.finrank_eq.symm
+
 private lemma eq_smul_one_of_finrank_eq_one {M : Type*} [NormedAddCommGroup M] [NormedSpace ℂ M]
     (hdim : Module.finrank ℂ M = 1) (A : M →L[ℂ] M) :
     ∃ μ : ℂ, A = μ • (1 : M →L[ℂ] M) ∧ spectrum ℂ A = {μ} := by
@@ -469,6 +488,7 @@ private lemma eq_smul_one_of_finrank_eq_one {M : Type*} [NormedAddCommGroup M] [
     rfl⟩, fun h ⟨u, hu⟩ ↦ hv ?_⟩
   subst h; rw [sub_self, zero_smul] at hu
   simpa [mul_apply_eq_comp, hu] using (congrArg (fun f : M →L[ℂ] M ↦ f v) u.inv_mul).symm
+
 /-- An isolated spectral point with `1`-dimensional point Riesz projection is a simple pole. -/
 theorem isSimpleSpectralPole_of_finrank_range_pointRieszProjection_eq_one {T : E →L[ℂ] E}
     {μ₀ : ℂ} (hiso : (T.toLinearMap.toPMap ⊤).IsIsolatedSpectralPoint μ₀)
@@ -483,6 +503,7 @@ theorem isSimpleSpectralPole_of_finrank_range_pointRieszProjection_eq_one {T : E
     (hspec.symm.trans (LinearPMap.spectrum_spectralPartOnRange hC))
   exact (LinearPMap.isSimpleSpectralPole_iff_spectralPartOnRange_eq_smul hiso hC).mpr
     (hμμ₀ ▸ hAM)
+
 /-- **Kato's analytic perturbation theorem for simple isolated eigenvalues.** -/
 theorem exists_analyticOnNhd_simpleEigenvalue_affine {T₀ D : E →L[ℂ] E} {μ₀ : ℂ}
     (hiso : (T₀.toLinearMap.toPMap ⊤).IsIsolatedSpectralPoint μ₀)

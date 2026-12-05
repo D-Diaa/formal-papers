@@ -339,8 +339,11 @@ def scalingGL (p : ℂ) (hp : p ≠ 0) : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![p, 0; 0, 1] (by simpa [Matrix.det_fin_two] using hp)
 
 @[simp] lemma scalingGL_00 (p : ℂ) (hp : p ≠ 0) : (scalingGL p hp) 0 0 = p := by rfl
+
 @[simp] lemma scalingGL_01 (p : ℂ) (hp : p ≠ 0) : (scalingGL p hp) 0 1 = 0 := by rfl
+
 @[simp] lemma scalingGL_10 (p : ℂ) (hp : p ≠ 0) : (scalingGL p hp) 1 0 = 0 := by rfl
+
 @[simp] lemma scalingGL_11 (p : ℂ) (hp : p ≠ 0) : (scalingGL p hp) 1 1 = 1 := by rfl
 
 /-- `scalingGL p hp` acts on finite points by multiplication by `p`. -/

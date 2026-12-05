@@ -42,26 +42,35 @@ private lemma realize_bvar_M {M : Type*} [Language.arithmetic.Structure M] {n : 
     (xs : Fin n → M) (i : Fin n) :
     Term.realize (Sum.elim Empty.elim xs) (&i : Language.arithmetic.Term (Empty ⊕ Fin n)) =
       xs i := rfl
+
 private lemma fin_snoc_0 {α : Type*} (x : α) : Fin.snoc (default : Fin 0 → α) x = ![x] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_1 {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_2 {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_3 {α : Type*} (a b c d : α) : Fin.snoc ![a, b, c] d = ![a, b, c, d] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_4 {α : Type*} (a b c d e : α) :
     Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_5 {α : Type*} (a b c d e f : α) :
     Fin.snoc ![a, b, c, d, e] f = ![a, b, c, d, e, f] := by ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_6 {α : Type*} (a b c d e f g : α) :
     Fin.snoc ![a, b, c, d, e, f] g = ![a, b, c, d, e, f, g] := by ext i; fin_cases i <;> rfl
+
 private lemma realize_subst2_M {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 2)
     (t₀ t₁ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
     (φ.substBound ![t₀, t₁]).Realize Empty.elim xs ↔ φ.Realize Empty.elim
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma realize_subst3_M {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 3)
     (t₀ t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -69,6 +78,7 @@ private lemma realize_subst3_M {M : Type*} [Language.arithmetic.Structure M] {n 
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma realize_subst4_M {M : Type*} [Language.arithmetic.Structure M] {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty 4)
     (t₀ t₁ t₂ t₃ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -76,10 +86,13 @@ private lemma realize_subst4_M {M : Type*} [Language.arithmetic.Structure M] {n 
       ![t₀.realize (Sum.elim Empty.elim xs), t₁.realize (Sum.elim Empty.elim xs),
         t₂.realize (Sum.elim Empty.elim xs), t₃.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; exact iff_of_eq (congrArg _ (by ext k; fin_cases k <;> rfl))
+
 private lemma isOrderDelta0_bdEqual_M {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁ =' t₂).IsOrderDelta0 := (BoundedFormula.IsAtomic.equal t₁ t₂).isOrderDelta0
+
 private lemma isOrderDelta0_term_le_M {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁.le t₂).IsOrderDelta0 := (BoundedFormula.IsAtomic.rel leSymb ![t₁, t₂]).isOrderDelta0
+
 private lemma isOrderDelta0_term_lt_M {k : ℕ} (t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin k)) :
     (t₁.lt t₂).IsOrderDelta0 :=
   (isOrderDelta0_term_le_M t₁ t₂).inf (isOrderDelta0_term_le_M t₂ t₁).not
@@ -91,15 +104,19 @@ $\Delta_0$-formula `φ : Language.arithmetic.BoundedFormula Empty (k + 1)`. -/
 def delta0InductionSchema : Language.arithmetic.Theory :=
   {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
     φ.IsOrderDelta0 ∧ σ = inductionSentence φ}
+
 theorem delta0InductionSchema_def : delta0InductionSchema =
     {σ | ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsOrderDelta0 ∧ σ = inductionSentence φ} := rfl
+
 @[simp, grind =] theorem mem_delta0InductionSchema_iff {σ : Language.arithmetic.Sentence} :
     σ ∈ delta0InductionSchema ↔ ∃ (k : ℕ) (φ : Language.arithmetic.BoundedFormula Empty (k + 1)),
       φ.IsOrderDelta0 ∧ σ = inductionSentence φ := Iff.rfl
+
 theorem inductionSentence_mem_delta0InductionSchema {k : ℕ}
     {φ : Language.arithmetic.BoundedFormula Empty (k + 1)} (hφ : φ.IsOrderDelta0) :
     inductionSentence φ ∈ delta0InductionSchema := ⟨k, φ, hφ, rfl⟩
+
 theorem delta0InductionSchema_subset_peanoInductionSchema :
     delta0InductionSchema ⊆ peanoInductionSchema := fun _ ⟨_, φ, _, h⟩ ↦
   h ▸ inductionSentence_mem_peanoInductionSchema φ
@@ -107,21 +124,28 @@ theorem delta0InductionSchema_subset_peanoInductionSchema :
 /-- Bounded arithmetic `iDelta0Theory` ($\mathrm{I}\Delta_0$): `paMinusTheory` together with
 `delta0InductionSchema`. -/
 def iDelta0Theory : Language.arithmetic.Theory := paMinusTheory ∪ delta0InductionSchema
+
 theorem iDelta0Theory_def : iDelta0Theory = paMinusTheory ∪ delta0InductionSchema := rfl
+
 theorem paMinusTheory_subset_iDelta0Theory : paMinusTheory ⊆ iDelta0Theory := Set.subset_union_left
+
 theorem delta0InductionSchema_subset_iDelta0Theory : delta0InductionSchema ⊆ iDelta0Theory :=
   Set.subset_union_right
+
 theorem inductionSentence_mem_iDelta0Theory {k : ℕ}
     {φ : Language.arithmetic.BoundedFormula Empty (k + 1)} (hφ : φ.IsOrderDelta0) :
     inductionSentence φ ∈ iDelta0Theory :=
   delta0InductionSchema_subset_iDelta0Theory (inductionSentence_mem_delta0InductionSchema hφ)
+
 theorem iDelta0Theory_subset_peanoTheory : iDelta0Theory ⊆ peanoTheory :=
   Set.union_subset paMinusTheory_subset_peanoTheory
     (delta0InductionSchema_subset_peanoInductionSchema.trans
       peanoInductionSchema_subset_peanoTheory)
+
 /-- Every model of `iDelta0Theory` canonically models `paMinusTheory`. -/
 instance instModelsPaMinusOfIDelta0 (M : Type*) [Language.arithmetic.Structure M]
     [h : M ⊨ iDelta0Theory] : M ⊨ paMinusTheory := h.mono paMinusTheory_subset_iDelta0Theory
+
 /-- Every model of `peanoTheory` models `iDelta0Theory`. -/
 theorem models_iDelta0Theory_of_models_peanoTheory (M : Type*) [Language.arithmetic.Structure M]
     [h : M ⊨ peanoTheory] : M ⊨ iDelta0Theory := h.mono iDelta0Theory_subset_peanoTheory
@@ -131,10 +155,13 @@ remainder of `c` modulo `1 + (i + 1) * d` with quotient bounded by `c`. -/
 def betaRemFormula : Language.arithmetic.BoundedFormula Empty 4 :=
   bdExLe (&0) ((&0 =' (&4 * (1 + (&2 + 1) * &1) + &3)) ⊓
     Term.lt (L := Language.arithmetic) (&3) (1 + (&2 + 1) * &1))
+
 theorem betaRemFormula_def : betaRemFormula = bdExLe (&0) ((&0 =' (&4 * (1 + (&2 + 1) * &1) + &3))
     ⊓ Term.lt (L := Language.arithmetic) (&3) (1 + (&2 + 1) * &1)) := rfl
+
 theorem isOrderDelta0_betaRemFormula : betaRemFormula.IsOrderDelta0 :=
   .bdExLe _ ((isOrderDelta0_bdEqual_M _ _).inf (isOrderDelta0_term_lt_M _ _))
+
 @[simp, grind =] theorem realize_betaRemFormula_iff {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] (c d i v : M) :
     betaRemFormula.Realize Empty.elim ![c, d, i, v] ↔
@@ -143,6 +170,7 @@ theorem isOrderDelta0_betaRemFormula : betaRemFormula.IsOrderDelta0 :=
   simp only [realize_bdExLe, BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual,
     Term.realize_lt, realize_add, realize_mul, realize_one, realize_bvar_M, fin_snoc_4]
   exact exists_congr fun _ ↦ Iff.rfl
+
 /-- In any model of `paMinusTheory`, the quotient bound `q ≤ c` in `betaRemFormula` is automatic. -/
 theorem realize_betaRemFormula_iff_of_paMinus {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] [M ⊨ paMinusTheory] (c d i v : M) :
@@ -162,16 +190,19 @@ def expWitnessFormula : Language.arithmetic.BoundedFormula Empty 4 :=
       bdExLe (&2) (betaRemFormula.substBound ![&2, &3, &4, &5] ⊓
         betaRemFormula.substBound ![&2, &3, &4 + 1, &5 + &5])) ⊓
     betaRemFormula.substBound ![&2, &3, &0, &1]
+
 theorem expWitnessFormula_def : expWitnessFormula = (betaRemFormula.substBound ![&2, &3, 0, 1] ⊓
     bdAllLe (&0) (Term.lt (L := Language.arithmetic) (&4) (&0) ⟹
       bdExLe (&2) (betaRemFormula.substBound ![&2, &3, &4, &5] ⊓
         betaRemFormula.substBound ![&2, &3, &4 + 1, &5 + &5])) ⊓
     betaRemFormula.substBound ![&2, &3, &0, &1]) := rfl
+
 theorem isOrderDelta0_expWitnessFormula : expWitnessFormula.IsOrderDelta0 :=
   ((isOrderDelta0_betaRemFormula.substBound _).inf (.bdAllLe _ ((isOrderDelta0_term_lt_M _ _).imp
     (.bdExLe _ ((isOrderDelta0_betaRemFormula.substBound _).inf
       (isOrderDelta0_betaRemFormula.substBound _)))))).inf
     (isOrderDelta0_betaRemFormula.substBound _)
+
 @[simp, grind =] theorem realize_expWitnessFormula_iff {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] (x y c d : M) :
     expWitnessFormula.Realize Empty.elim ![x, y, c, d] ↔
@@ -188,9 +219,12 @@ theorem isOrderDelta0_expWitnessFormula : expWitnessFormula.IsOrderDelta0 :=
 
 /-- $\Sigma_1$-formula `expGraphFormula` (`&0 = x, &1 = y`) defining the graph of $y = 2^x$. -/
 def expGraphFormula : Language.arithmetic.BoundedFormula Empty 2 := ∃' ∃' expWitnessFormula
+
 theorem expGraphFormula_def : expGraphFormula = ∃' ∃' expWitnessFormula := rfl
+
 theorem isOrderSigma1_expGraphFormula : expGraphFormula.IsOrderSigma1 :=
   isOrderDelta0_expWitnessFormula.isOrderSigma1.ex.ex
+
 @[simp, grind =] theorem realize_expGraphFormula_iff {M : Type*} [CommSemiring M] [LinearOrder M]
     [CompatibleArithmetic M] (x y : M) :
     expGraphFormula.Realize Empty.elim ![x, y] ↔
@@ -199,7 +233,9 @@ theorem isOrderSigma1_expGraphFormula : expGraphFormula.IsOrderSigma1 :=
 
 /-- The totality axiom $\mathsf{Exp}$ (`∀ x, ∃ y, expGraphFormula(x, y)`). -/
 def expSentence : Language.arithmetic.Sentence := ∀' ∃' expGraphFormula
+
 theorem expSentence_def : expSentence = (∀' ∃' expGraphFormula) := rfl
+
 @[simp, grind =] theorem realize_expSentence_iff {M : Type*} [Language.arithmetic.Structure M] :
     M ⊨ expSentence ↔ ∀ x : M, ∃ y : M, expGraphFormula.Realize Empty.elim ![x, y] := by
   have hemp : (default : Empty → M) = Empty.elim := Subsingleton.elim _ _
@@ -209,10 +245,14 @@ theorem expSentence_def : expSentence = (∀' ∃' expGraphFormula) := rfl
 /-- Bounded arithmetic with exponentiation `iDelta0ExpTheory` ($\mathrm{I}\Delta_0 + \mathsf{Exp}$).
 -/
 def iDelta0ExpTheory : Language.arithmetic.Theory := insert expSentence iDelta0Theory
+
 theorem iDelta0ExpTheory_def : iDelta0ExpTheory = insert expSentence iDelta0Theory := rfl
+
 theorem iDelta0Theory_subset_iDelta0ExpTheory : iDelta0Theory ⊆ iDelta0ExpTheory :=
   Set.subset_insert _ _
+
 theorem expSentence_mem_iDelta0ExpTheory : expSentence ∈ iDelta0ExpTheory := Set.mem_insert _ _
+
 /-- Every model of `iDelta0ExpTheory` canonically models `iDelta0Theory`. -/
 instance instModelsIDelta0OfIDelta0Exp (M : Type*) [Language.arithmetic.Structure M]
     [h : M ⊨ iDelta0ExpTheory] : M ⊨ iDelta0Theory := h.mono iDelta0Theory_subset_iDelta0ExpTheory
@@ -288,6 +328,7 @@ namespace Nat
 /-- Standard arithmetic `ℕ` models `FirstOrder.Arithmetic.iDelta0Theory`. -/
 instance models_iDelta0Theory : ℕ ⊨ FirstOrder.Arithmetic.iDelta0Theory :=
   FirstOrder.Arithmetic.models_iDelta0Theory_of_models_peanoTheory ℕ
+
 /-- Standard arithmetic `ℕ` models `FirstOrder.Arithmetic.iDelta0ExpTheory`. -/
 instance models_iDelta0ExpTheory : ℕ ⊨ FirstOrder.Arithmetic.iDelta0ExpTheory :=
   FirstOrder.Arithmetic.models_iDelta0ExpTheory_of_models_peanoTheory ℕ
@@ -301,16 +342,19 @@ open Language Structure BoundedFormula
 theorem iDelta0Theory_interpretsVia_robinsonQ :
     iDelta0Theory.InterpretsVia robinsonQ (SyntacticInterpretation.id Language.arithmetic) :=
   paMinusTheory_interpretsVia_robinsonQ.mono_left paMinusTheory_subset_iDelta0Theory
+
 /-- `iDelta0ExpTheory` interprets `robinsonQ` via the identity interpretation. -/
 theorem iDelta0ExpTheory_interpretsVia_robinsonQ :
     iDelta0ExpTheory.InterpretsVia robinsonQ (SyntacticInterpretation.id Language.arithmetic) :=
   iDelta0Theory_interpretsVia_robinsonQ.mono_left iDelta0Theory_subset_iDelta0ExpTheory
+
 /-- `iDelta0Theory` interprets `theoryR` via the identity interpretation. -/
 theorem iDelta0Theory_interpretsVia_theoryR :
     iDelta0Theory.InterpretsVia theoryR (SyntacticInterpretation.id Language.arithmetic) :=
   robinsonQ_interpretsVia_theoryR.of_entails fun σ hσ ↦ Theory.models_sentence_iff.2 fun M ↦
     @Theory.realize_sentence_of_mem _ M _ robinsonQ
       (models_robinsonQ_of_models_paMinusTheory M) σ hσ
+
 /-- `iDelta0ExpTheory` interprets `theoryR` via the identity interpretation. -/
 theorem iDelta0ExpTheory_interpretsVia_theoryR :
     iDelta0ExpTheory.InterpretsVia theoryR (SyntacticInterpretation.id Language.arithmetic) :=
@@ -324,11 +368,14 @@ section EffectiveRE
 private def zeroTermCode : ℕ :=
   Language.funcCode 0 (ComputableLanguage.encodeFunc (L := Language.arithmetic) zeroFunc)
     (Encodable.encode ([] : List ℕ))
+
 private def oneTermCode : ℕ :=
   Language.funcCode 0 (ComputableLanguage.encodeFunc (L := Language.arithmetic) oneFunc)
     (Encodable.encode ([] : List ℕ))
+
 private def addTermCode (a b : ℕ) : ℕ := Language.funcCode 2
   (ComputableLanguage.encodeFunc (L := Language.arithmetic) addFunc) (Encodable.encode [a, b])
+
 private def leAtomCode (a b : ℕ) : ℕ := Language.relCode 2
   (ComputableLanguage.encodeRel (L := Language.arithmetic) leSymb) (Encodable.encode [a, b])
 
@@ -336,6 +383,7 @@ private def substAtZero (k d : ℕ) :
     Fin (k + 1 + d) → Language.arithmetic.Term (Empty ⊕ Fin (k + d)) :=
   fun i ↦ if h : i.val < k then &⟨i.val, Nat.lt_add_right d h⟩
     else if _ : i.val = k then 0 else &⟨i.val - 1, by omega⟩
+
 private def substAtSucc (k d : ℕ) :
     Fin (k + 1 + d) → Language.arithmetic.Term (Empty ⊕ Fin (k + 1 + d)) :=
   fun i ↦ if i.val = k then (&⟨k, Nat.lt_add_right d (Nat.lt_succ_self k)⟩ + 1) else &i
@@ -347,6 +395,7 @@ private lemma substAtZero_lift (k d : ℕ) :
   · simp [substAtZero, show ¬ (k + 1 + d < k) by omega, show k + 1 + d ≠ k by omega]; rfl
   · simp only [Fin.snoc_castSucc, substAtZero, Fin.val_castSucc]; split_ifs <;> try rfl
     rw [zero_def, Constants.term, Term.relabel]; congr 1; ext s; exact Fin.elim0 s
+
 private lemma substAtSucc_lift (k d : ℕ) :
     Fin.snoc (fun i : Fin (k + 1 + d) ↦ (substAtSucc k d i).relabel (Sum.map id Fin.castSucc))
       (Term.var (Sum.inr (Fin.last (k + 1 + d)))) = substAtSucc k (d + 1) := by
@@ -356,11 +405,13 @@ private lemma substAtSucc_lift (k d : ℕ) :
   congr 1; funext r; fin_cases r; · rfl
   · change Term.relabel _ (Term.func oneFunc Fin.elim0) = Term.func oneFunc Fin.elim0
     rw [Term.relabel]; congr 1; ext s; exact Fin.elim0 s
+
 private lemma substLastZero_eq_substAtZero {k : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) :
     substLastZero φ = φ.substBound (substAtZero k 0) := by
   rw [substLastZero_def]; congr 1; ext i
   exact Fin.lastCases (by simp [substAtZero]) (fun j ↦ by simp [substAtZero, j.isLt]) i
+
 private lemma substLastSucc_eq_substAtSucc {k : ℕ}
     (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) :
     substLastSucc φ = φ.substBound (substAtSucc k 0) := by
@@ -577,15 +628,19 @@ private lemma leAtomCode_encode {k : ℕ} (t : Language.arithmetic.Term (Empty �
 
 private def extractExPair (c : ℕ) : ℕ :=
   c.unpair.2.unpair.1.unpair.2.unpair.2.unpair.1.unpair.2.unpair.1.unpair.2
+
 private def extractLeSnd (lhs : ℕ) : ℕ :=
   (Denumerable.ofNat (List ℕ) lhs.unpair.2.unpair.2.unpair.2)[1]?.getD 0
+
 private def bdExLeCode (k t inner : ℕ) : ℕ :=
   Language.exCode (Language.andCode (leAtomCode (Language.varCode (2 * k + 1)) t) inner)
+
 private def bdAllLeCode (k t rhs : ℕ) : ℕ :=
   Language.allCode (Language.impCode (leAtomCode (Language.varCode (2 * k + 1)) t) rhs)
 
 private lemma extractLeSnd_leAtomCode (a b : ℕ) : extractLeSnd (leAtomCode a b) = b := by
   simp [extractLeSnd, leAtomCode, Language.relCode_def]
+
 private lemma extractExPair_bdExLeCode (k t inner : ℕ) :
     extractExPair (bdExLeCode k t inner) = Nat.pair
       (leAtomCode (Language.varCode (2 * k + 1)) t)
@@ -598,22 +653,27 @@ private lemma primrec₂_leAtomCode : Primrec₂ leAtomCode :=
     (ComputableLanguage.encodeRel (L := Language.arithmetic) leSymb))).pair
     (Primrec.encode.comp (Primrec.list_cons.comp Primrec.fst
       (Primrec.list_cons.comp Primrec.snd (Primrec.const [])))))).to₂
+
 private lemma primrec_extractExPair : Primrec extractExPair := by
   unfold extractExPair
   have u1 := Primrec.fst.comp Primrec.unpair; have u2 := Primrec.snd.comp Primrec.unpair
   exact u2.comp (u1.comp (u2.comp (u1.comp (u2.comp (u2.comp (u1.comp u2))))))
+
 private lemma primrec_extractLeSnd : Primrec extractLeSnd := by
   unfold extractLeSnd; have u2 := Primrec.snd.comp Primrec.unpair
   exact Primrec.option_getD.comp (Primrec.list_getElem?.comp ((Primrec.ofNat (List ℕ)).comp
     (u2.comp (u2.comp u2))) (Primrec.const 1)) (Primrec.const 0)
+
 private lemma primrec_bdExLeCode : Primrec fun p : (ℕ × ℕ) × ℕ ↦ bdExLeCode p.1.1 p.1.2 p.2 :=
   Language.primrec_exCode.comp (Language.primrec₂_andCode.comp (primrec₂_leAtomCode.comp
     (Language.primrec_varCode.comp (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2)
       (Primrec.fst.comp Primrec.fst)))) (Primrec.snd.comp Primrec.fst)) Primrec.snd)
+
 private lemma primrec_bdAllLeCode : Primrec fun p : (ℕ × ℕ) × ℕ ↦ bdAllLeCode p.1.1 p.1.2 p.2 :=
   Language.primrec_allCode.comp (Language.primrec₂_impCode.comp (primrec₂_leAtomCode.comp
     (Language.primrec_varCode.comp (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2)
       (Primrec.fst.comp Primrec.fst)))) (Primrec.snd.comp Primrec.fst)) Primrec.snd)
+
 private lemma lt_bdExLeCode (k t inner : ℕ) : inner < bdExLeCode k t inner :=
   (Language.lt_impCode_left _ _).trans <| (Language.lt_impCode_right _ _).trans <|
   (Language.lt_impCode_left _ _).trans <| (Language.lt_impCode_left _ _).trans <|
@@ -623,6 +683,7 @@ private def d0LeAtom (tDec : ℕ × ℕ → Bool) (k c : ℕ) : Bool :=
   let args := Denumerable.ofNat (List ℕ) c.unpair.2.unpair.2.unpair.2
   decide (c = leAtomCode (args[0]?.getD 0) (args[1]?.getD 0)) &&
     tDec (k, args[0]?.getD 0) && tDec (k, args[1]?.getD 0)
+
 private lemma computable_d0LeAtom {tDec : ℕ × ℕ → Bool} (ht : Computable tDec) :
     Computable (fun p : ℕ × ℕ ↦ d0LeAtom tDec p.1 p.2) := by
   have hk := Computable.fst (α := ℕ) (β := ℕ); have hc := Computable.snd (α := ℕ) (β := ℕ)
@@ -661,6 +722,7 @@ termination_by c
 
 private def histAt (off : ℕ) (hist : List Bool) (k x : ℕ) : Bool :=
   hist[Nat.pair (2 * x + (k + off)) (k + off)]?.getD false
+
 private lemma computable_histAt (off : ℕ) :
     Computable (fun q : List Bool × (ℕ × ℕ) ↦ histAt off q.1 q.2.1 q.2.2) := by
   have hk := Computable.fst.comp (Computable.snd (α := List Bool) (β := ℕ × ℕ))
@@ -678,6 +740,7 @@ private def d0StepImp (tDec : ℕ × ℕ → Bool) (hist : List Bool) (k c : ℕ
   let ep := extractExPair c; let t := extractLeSnd ep.unpair.1
   let inner := ep.unpair.2.unpair.2.unpair.1
   hImp || (decide (c = bdExLeCode k t inner) && tDec (k, t) && histAt 1 hist k inner)
+
 private lemma computable_d0StepImp {tDec : ℕ × ℕ → Bool} (ht : Computable tDec) :
     Computable (fun q : List Bool × (ℕ × ℕ) ↦ d0StepImp tDec q.1 q.2.1 q.2.2) := by
   have hfst := Computable.fst (α := List Bool) (β := ℕ × ℕ)
@@ -703,6 +766,7 @@ private lemma computable_d0StepImp {tDec : ℕ × ℕ → Bool} (ht : Computable
 private def d0StepAll (tDec : ℕ × ℕ → Bool) (hist : List Bool) (k c : ℕ) : Bool :=
   let t := extractLeSnd c.unpair.2.unpair.2.unpair.1; let rhs := c.unpair.2.unpair.2.unpair.2
   decide (c = bdAllLeCode k t rhs) && tDec (k, t) && histAt 1 hist k rhs
+
 private lemma computable_d0StepAll {tDec : ℕ × ℕ → Bool} (ht : Computable tDec) :
     Computable (fun q : List Bool × (ℕ × ℕ) ↦ d0StepAll tDec q.1 q.2.1 q.2.2) := by
   have hfst := Computable.fst (α := List Bool) (β := ℕ × ℕ)
@@ -728,6 +792,7 @@ private def d0Step (tDec : ℕ × ℕ → Bool) (hist : List Bool) : Bool :=
     else if c.unpair.1 = 4 then d0StepAll tDec hist k c
     else false
   else false
+
 private lemma computable_d0Step {tDec : ℕ × ℕ → Bool} (ht : Computable tDec) :
     Computable (d0Step tDec) := by
   have hm := Computable.fst.comp (Computable.unpair.comp (Computable.list_length (α := Bool)))
@@ -939,6 +1004,7 @@ private lemma isD0Bool_iff {tDec : ℕ × ℕ → Bool}
 private def indCode (k cφ : ℕ) : ℕ :=
   (Language.allCode^[k]) (Language.impCode (Language.andCode (substAtFormulaCode false k cφ)
     (Language.allCode (Language.impCode cφ (substAtFormulaCode true k cφ)))) (Language.allCode cφ))
+
 private lemma primrec₂_indCode : Primrec₂ indCode := by
   have hBody : Primrec fun p : ℕ × ℕ ↦
       Language.impCode (Language.andCode (substAtFormulaCode false p.1 p.2)
@@ -951,6 +1017,7 @@ private lemma primrec₂_indCode : Primrec₂ indCode := by
       (Language.primrec_allCode.comp Primrec.snd)
   exact ((Primrec.nat_iterate Primrec.fst hBody
     (Language.primrec_allCode.comp Primrec.snd).to₂).of_eq fun _ ↦ rfl).to₂
+
 private lemma indCode_encode {k : ℕ} (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) :
     indCode k (Language.encodeBoundedFormula φ) =
       Language.encodeSentence (inductionSentence φ) := by
@@ -1016,6 +1083,7 @@ variable {M : Type*} [CommSemiring M] [LinearOrder M] [CompatibleArithmetic M] [
 private lemma one_le_of_pos_M {x : M} (hx : 0 < x) : (1 : M) ≤ x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   simpa only [zero_add] using Order.add_one_le_iff.mpr hx
+
 private lemma pos_of_ne_zero_M {x : M} (hx : x ≠ 0) : (0 : M) < x := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   exact lt_of_le_of_ne zero_le hx.symm
@@ -1068,6 +1136,7 @@ theorem existsUnique_divMod_of_models_iDelta0 {a b : M} (hb : 0 < b) :
 noncomputable def divM (a b : M) : M := by
   classical exact if h : 0 < b then (existsUnique_divMod_of_models_iDelta0 (a := a) h).choose.1
     else 0
+
 /-- Euclidean remainder `modM a b` in a model of `iDelta0Theory` (returning `a` when `b = 0`). -/
 noncomputable def modM (a b : M) : M := by
   classical exact if h : 0 < b then (existsUnique_divMod_of_models_iDelta0 (a := a) h).choose.2
@@ -1076,24 +1145,31 @@ noncomputable def modM (a b : M) : M := by
 theorem divMod_spec {a b : M} (hb : 0 < b) : modM a b < b ∧ a = b * divM a b + modM a b := by
   classical simp only [divM, modM]; split_ifs
   exact (existsUnique_divMod_of_models_iDelta0 (a := a) hb).choose_spec.1
+
 private theorem divMod_eq {a b q r : M} (hr : r < b) (hdiv : a = b * q + r) :
     (divM a b, modM a b) = (q, r) := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   have hb : 0 < b := lt_of_le_of_lt zero_le hr
   exact (existsUnique_divMod_of_models_iDelta0 (a := a) hb).unique (divMod_spec hb) ⟨hr, hdiv⟩
+
 theorem divM_eq {a b q r : M} (hr : r < b) (hdiv : a = b * q + r) : divM a b = q :=
   congrArg Prod.fst (divMod_eq hr hdiv)
+
 theorem modM_eq {a b q r : M} (hr : r < b) (hdiv : a = b * q + r) : modM a b = r :=
   congrArg Prod.snd (divMod_eq hr hdiv)
+
 theorem divM_of_lt {a b : M} (hab : a < b) : divM a b = 0 := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   exact divM_eq hab (by rw [mul_zero, zero_add])
+
 theorem modM_of_lt {a b : M} (hab : a < b) : modM a b = a := by
   obtain ⟨_, _, ⟨_⟩⟩ := models_paMinusTheory_iff.mp (inferInstance : M ⊨ paMinusTheory)
   exact modM_eq hab (by rw [mul_zero, zero_add])
+
 theorem divM_add_mul {a b k : M} (hb : 0 < b) : divM (a + b * k) b = divM a b + k := by
   obtain ⟨hr, hdiv⟩ := divMod_spec (a := a) hb
   exact divM_eq hr (by rw [mul_add, add_right_comm, ← hdiv])
+
 theorem modM_add_mul {a b k : M} (hb : 0 < b) : modM (a + b * k) b = modM a b := by
   obtain ⟨hr, hdiv⟩ := divMod_spec (a := a) hb
   exact modM_eq hr (by rw [mul_add, add_right_comm, ← hdiv])
@@ -1198,17 +1274,23 @@ theorem expGraphFormula_succ_iff (x y : M) :
 
 /-- Internal base-2 exponential function `pow2 x` (`2^x`) in any model of `iDelta0ExpTheory`. -/
 noncomputable def pow2 (x : M) : M := (existsUnique_expGraphFormula x).choose
+
 theorem pow2_def (x : M) : pow2 x = (existsUnique_expGraphFormula x).choose := rfl
+
 theorem pow2_spec (x : M) : expGraphFormula.Realize Empty.elim ![x, pow2 x] :=
   (existsUnique_expGraphFormula x).choose_spec.1
+
 @[grind =] theorem expGraphFormula_iff_eq_pow2 (x y : M) :
     expGraphFormula.Realize Empty.elim ![x, y] ↔ y = pow2 x :=
   ⟨fun h ↦ expGraphFormula_unique h (pow2_spec x), fun h ↦ h ▸ pow2_spec x⟩
+
 @[simp, grind =] theorem pow2_zero : pow2 (0 : M) = 1 :=
   (expGraphFormula_zero_iff (pow2 (0 : M))).mp (pow2_spec 0)
+
 theorem pow2_succ (x : M) : pow2 (x + 1) = pow2 x + pow2 x := by
   obtain ⟨z, hz, h⟩ := (expGraphFormula_succ_iff x (pow2 (x + 1))).mp (pow2_spec (x + 1))
   rw [(expGraphFormula_iff_eq_pow2 x z).mp hz] at h; exact h
+
 theorem pow2_succ_eq_two_mul (x : M) : pow2 (x + 1) = 2 * pow2 x := by rw [pow2_succ, two_mul]
 
 /-- Any witness `(c, d)` for `expWitnessFormula(x, pow2 x, c, d)` evaluates to `pow2 j` at `j ≤ x`.

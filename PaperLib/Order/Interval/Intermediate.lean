@@ -59,32 +59,41 @@ variable {α : Type*} [PartialOrder α] {a b x y : α}
 
 /-- `x` is strictly intermediate between `a` and `b` in a partial order (`a < x ∧ x < b`). -/
 def IsProperIntermediate (a b x : α) : Prop := a < x ∧ x < b
+
 /-- Definitional equality for `Order.IsProperIntermediate`. -/
 theorem isProperIntermediate_def (a b x : α) : IsProperIntermediate a b x = (a < x ∧ x < b) := rfl
+
 @[simp, grind =] theorem isProperIntermediate_iff : IsProperIntermediate a b x ↔ a < x ∧ x < b :=
   Iff.rfl
+
 /-- Bridge identifying `Order.IsProperIntermediate a b x` with membership in `Set.Ioo a b`. -/
 theorem isProperIntermediate_iff_mem_Ioo : IsProperIntermediate a b x ↔ x ∈ Set.Ioo a b := Iff.rfl
+
 /-- A proper intermediate element lies in `Set.Icc a b`. -/
 theorem IsProperIntermediate.mem_Icc (h : IsProperIntermediate a b x) : x ∈ Set.Icc a b :=
   ⟨h.1.le, h.2.le⟩
+
 /-- Existence of a proper intermediate element implies `a < b`. -/
 theorem IsProperIntermediate.lt_endpoints (h : IsProperIntermediate a b x) : a < b := h.1.trans h.2
 
 /-- `x` is a maximal proper intermediate element between `a` and `b`. -/
 def IsMaximalIntermediate (a b x : α) : Prop :=
   IsProperIntermediate a b x ∧ ∀ y : α, IsProperIntermediate a b y → x ≤ y → y = x
+
 /-- Definitional equality for `Order.IsMaximalIntermediate`. -/
 theorem isMaximalIntermediate_def (a b x : α) :
     IsMaximalIntermediate a b x =
       (IsProperIntermediate a b x ∧ ∀ y : α, IsProperIntermediate a b y → x ≤ y → y = x) := rfl
+
 @[grind =] theorem isMaximalIntermediate_iff :
     IsMaximalIntermediate a b x ↔ a < x ∧ x < b ∧ ∀ y : α, a < y → y < b → x ≤ y → y = x :=
   ⟨fun ⟨⟨hax, hxb⟩, hmax⟩ ↦ ⟨hax, hxb, fun y hay hyb hxy ↦ hmax y ⟨hay, hyb⟩ hxy⟩,
     fun ⟨hax, hxb, hmax⟩ ↦ ⟨⟨hax, hxb⟩, fun y ⟨hay, hyb⟩ hxy ↦ hmax y hay hyb hxy⟩⟩
+
 /-- A maximal intermediate element lies in `Set.Icc a b`. -/
 theorem IsMaximalIntermediate.mem_Icc (h : IsMaximalIntermediate a b x) : x ∈ Set.Icc a b :=
   h.1.mem_Icc
+
 /-- Any proper intermediate `y ≥ x` above a maximal intermediate `x` equals `x`. -/
 theorem IsMaximalIntermediate.eq_of_le (h : IsMaximalIntermediate a b x)
     (hy : IsProperIntermediate a b y) (hxy : x ≤ y) : y = x := h.2 y hy hxy
@@ -108,17 +117,21 @@ theorem isMaximalIntermediate_iff_covBy : IsMaximalIntermediate a b x ↔ a < x 
 /-- `x` is a minimal proper intermediate element between `a` and `b`. -/
 def IsMinimalIntermediate (a b x : α) : Prop :=
   IsProperIntermediate a b x ∧ ∀ y : α, IsProperIntermediate a b y → y ≤ x → y = x
+
 /-- Definitional equality for `Order.IsMinimalIntermediate`. -/
 theorem isMinimalIntermediate_def (a b x : α) :
     IsMinimalIntermediate a b x =
       (IsProperIntermediate a b x ∧ ∀ y : α, IsProperIntermediate a b y → y ≤ x → y = x) := rfl
+
 @[grind =] theorem isMinimalIntermediate_iff :
     IsMinimalIntermediate a b x ↔ a < x ∧ x < b ∧ ∀ y : α, a < y → y < b → y ≤ x → y = x :=
   ⟨fun ⟨⟨hax, hxb⟩, hmin⟩ ↦ ⟨hax, hxb, fun y hay hyb hyx ↦ hmin y ⟨hay, hyb⟩ hyx⟩,
     fun ⟨hax, hxb, hmin⟩ ↦ ⟨⟨hax, hxb⟩, fun y ⟨hay, hyb⟩ hyx ↦ hmin y hay hyb hyx⟩⟩
+
 /-- A minimal intermediate element lies in `Set.Icc a b`. -/
 theorem IsMinimalIntermediate.mem_Icc (h : IsMinimalIntermediate a b x) : x ∈ Set.Icc a b :=
   h.1.mem_Icc
+
 /-- Any proper intermediate `y ≤ x` below a minimal intermediate `x` equals `x`. -/
 theorem IsMinimalIntermediate.eq_of_ge (h : IsMinimalIntermediate a b x)
     (hy : IsProperIntermediate a b y) (hyx : y ≤ x) : y = x := h.2 y hy hyx
@@ -147,15 +160,18 @@ theorem IsMinimalIntermediate.eq_of_ge (h : IsMinimalIntermediate a b x)
 theorem isMaximalIntermediate_of_dual (h : IsMinimalIntermediate a b x) :
     IsMaximalIntermediate (OrderDual.toDual b) (OrderDual.toDual a) (OrderDual.toDual x) :=
   isMaximalIntermediate_toDual_iff.mpr h
+
 /-- Transfer from maximal intermediate elements in `α` to minimal intermediate elements in `αᵒᵈ`. -/
 theorem isMinimalIntermediate_of_dual (h : IsMaximalIntermediate a b x) :
     IsMinimalIntermediate (OrderDual.toDual b) (OrderDual.toDual a) (OrderDual.toDual x) :=
   isMinimalIntermediate_toDual_iff.mpr h
+
 @[simp, grind =] theorem isMaximalIntermediate_ofDual_iff {a b x : αᵒᵈ} :
     IsMaximalIntermediate (OrderDual.ofDual b) (OrderDual.ofDual a) (OrderDual.ofDual x) ↔
       IsMinimalIntermediate a b x :=
   (isMinimalIntermediate_toDual_iff (a := OrderDual.ofDual b) (b := OrderDual.ofDual a)
     (x := OrderDual.ofDual x)).symm
+
 @[simp, grind =] theorem isMinimalIntermediate_ofDual_iff {a b x : αᵒᵈ} :
     IsMinimalIntermediate (OrderDual.ofDual b) (OrderDual.ofDual a) (OrderDual.ofDual x) ↔
       IsMaximalIntermediate a b x :=
@@ -178,34 +194,45 @@ theorem isMinimalIntermediate_iff_covBy : IsMinimalIntermediate a b x ↔ a ⋖ 
 
 /-- The set of proper intermediate elements between `a` and `b`. -/
 def properIntermediateSet (a b : α) : Set α := {x | IsProperIntermediate a b x}
+
 theorem properIntermediateSet_def (a b : α) :
     properIntermediateSet a b = {x | IsProperIntermediate a b x} := rfl
+
 /-- `Order.properIntermediateSet a b` coincides with the open interval `Set.Ioo a b`. -/
 theorem properIntermediateSet_eq_Ioo (a b : α) : properIntermediateSet a b = Set.Ioo a b := rfl
+
 @[simp, grind =] theorem mem_properIntermediateSet :
     x ∈ properIntermediateSet a b ↔ a < x ∧ x < b := Iff.rfl
+
 theorem mem_properIntermediateSet_iff :
     x ∈ properIntermediateSet a b ↔ IsProperIntermediate a b x := Iff.rfl
+
 /-- `properIntermediateSet a b` is contained in `Set.Icc a b`. -/
 theorem properIntermediateSet_subset_Icc (a b : α) : properIntermediateSet a b ⊆ Set.Icc a b :=
   fun _ hx ↦ ⟨hx.1.le, hx.2.le⟩
 
 /-- The set of maximal proper intermediate elements between `a` and `b`. -/
 def maximalIntermediateSet (a b : α) : Set α := {x | IsMaximalIntermediate a b x}
+
 theorem maximalIntermediateSet_def (a b : α) :
     maximalIntermediateSet a b = {x | IsMaximalIntermediate a b x} := rfl
+
 @[simp, grind =] theorem mem_maximalIntermediateSet :
     x ∈ maximalIntermediateSet a b ↔ IsMaximalIntermediate a b x := Iff.rfl
+
 /-- Every maximal intermediate element is proper intermediate. -/
 theorem maximalIntermediateSet_subset_proper (a b : α) :
     maximalIntermediateSet a b ⊆ properIntermediateSet a b := fun _ hx ↦ hx.1
 
 /-- The set of minimal proper intermediate elements between `a` and `b`. -/
 def minimalIntermediateSet (a b : α) : Set α := {x | IsMinimalIntermediate a b x}
+
 theorem minimalIntermediateSet_def (a b : α) :
     minimalIntermediateSet a b = {x | IsMinimalIntermediate a b x} := rfl
+
 @[simp, grind =] theorem mem_minimalIntermediateSet :
     x ∈ minimalIntermediateSet a b ↔ IsMinimalIntermediate a b x := Iff.rfl
+
 /-- Every minimal intermediate element is proper intermediate. -/
 theorem minimalIntermediateSet_subset_proper (a b : α) :
     minimalIntermediateSet a b ⊆ properIntermediateSet a b := fun _ hx ↦ hx.1
@@ -304,8 +331,10 @@ theorem isMinimalIntermediate_map_iff (e : α ≃o β) {a b x : α} :
 def properIntermediateEquiv (e : α ≃o β) (a b : α) :
     properIntermediateSet a b ≃ properIntermediateSet (e a) (e b) :=
   e.toEquiv.subtypeEquiv fun _ ↦ (isProperIntermediate_map_iff e).symm
+
 @[simp, grind =] theorem properIntermediateEquiv_apply (e : α ≃o β) (a b : α)
     (x : properIntermediateSet a b) : (properIntermediateEquiv e a b x : β) = e x.1 := rfl
+
 @[simp, grind =] theorem properIntermediateEquiv_symm_apply (e : α ≃o β) (a b : α)
     (y : properIntermediateSet (e a) (e b)) :
     ((properIntermediateEquiv e a b).symm y : α) = e.symm y.1 := rfl
@@ -314,8 +343,10 @@ def properIntermediateEquiv (e : α ≃o β) (a b : α) :
 def maximalIntermediateEquiv (e : α ≃o β) (a b : α) :
     maximalIntermediateSet a b ≃ maximalIntermediateSet (e a) (e b) :=
   e.toEquiv.subtypeEquiv fun _ ↦ (isMaximalIntermediate_map_iff e).symm
+
 @[simp, grind =] theorem maximalIntermediateEquiv_apply (e : α ≃o β) (a b : α)
     (x : maximalIntermediateSet a b) : (maximalIntermediateEquiv e a b x : β) = e x.1 := rfl
+
 @[simp, grind =] theorem maximalIntermediateEquiv_symm_apply (e : α ≃o β) (a b : α)
     (y : maximalIntermediateSet (e a) (e b)) :
     ((maximalIntermediateEquiv e a b).symm y : α) = e.symm y.1 := rfl
@@ -324,8 +355,10 @@ def maximalIntermediateEquiv (e : α ≃o β) (a b : α) :
 def minimalIntermediateEquiv (e : α ≃o β) (a b : α) :
     minimalIntermediateSet a b ≃ minimalIntermediateSet (e a) (e b) :=
   e.toEquiv.subtypeEquiv fun _ ↦ (isMinimalIntermediate_map_iff e).symm
+
 @[simp, grind =] theorem minimalIntermediateEquiv_apply (e : α ≃o β) (a b : α)
     (x : minimalIntermediateSet a b) : (minimalIntermediateEquiv e a b x : β) = e x.1 := rfl
+
 @[simp, grind =] theorem minimalIntermediateEquiv_symm_apply (e : α ≃o β) (a b : α)
     (y : minimalIntermediateSet (e a) (e b)) :
     ((minimalIntermediateEquiv e a b).symm y : α) = e.symm y.1 := rfl
@@ -340,9 +373,11 @@ def maximalIntermediateEquivMinimalOfDualIso (e : α ≃o βᵒᵈ) (a b : α) :
       IsMinimalIntermediate (OrderDual.ofDual (e b)) (OrderDual.ofDual (e a))
         (OrderDual.ofDual (e x))
     rw [isMinimalIntermediate_ofDual_iff, isMaximalIntermediate_map_iff]
+
 @[simp, grind =] theorem maximalIntermediateEquivMinimalOfDualIso_apply (e : α ≃o βᵒᵈ) (a b : α)
     (x : maximalIntermediateSet a b) :
     (maximalIntermediateEquivMinimalOfDualIso e a b x : β) = OrderDual.ofDual (e x.1) := rfl
+
 @[simp, grind =] theorem maximalIntermediateEquivMinimalOfDualIso_symm_apply (e : α ≃o βᵒᵈ)
     (a b : α) (y : minimalIntermediateSet (OrderDual.ofDual (e b)) (OrderDual.ofDual (e a))) :
     ((maximalIntermediateEquivMinimalOfDualIso e a b).symm y : α) =
@@ -358,9 +393,11 @@ def minimalIntermediateEquivMaximalOfDualIso (e : α ≃o βᵒᵈ) (a b : α) :
       IsMaximalIntermediate (OrderDual.ofDual (e b)) (OrderDual.ofDual (e a))
         (OrderDual.ofDual (e x))
     rw [isMaximalIntermediate_ofDual_iff, isMinimalIntermediate_map_iff]
+
 @[simp, grind =] theorem minimalIntermediateEquivMaximalOfDualIso_apply (e : α ≃o βᵒᵈ) (a b : α)
     (x : minimalIntermediateSet a b) :
     (minimalIntermediateEquivMaximalOfDualIso e a b x : β) = OrderDual.ofDual (e x.1) := rfl
+
 @[simp, grind =] theorem minimalIntermediateEquivMaximalOfDualIso_symm_apply (e : α ≃o βᵒᵈ)
     (a b : α) (y : maximalIntermediateSet (OrderDual.ofDual (e b)) (OrderDual.ofDual (e a))) :
     ((minimalIntermediateEquivMaximalOfDualIso e a b).symm y : α) =
@@ -420,10 +457,12 @@ def properIntermediateEquivOfDualIsoIcc {a b : α} {c d : β}
     isProperIntermediate_of_dualIsoIcc e.dual.symm y.2⟩
   left_inv _ := Subtype.ext (by simp)
   right_inv _ := Subtype.ext (by simp)
+
 @[simp, grind =] theorem properIntermediateEquivOfDualIsoIcc_apply {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) (x : properIntermediateSet a b) :
     (properIntermediateEquivOfDualIsoIcc e x : β) =
       (OrderDual.ofDual (e ⟨x.1, x.2.mem_Icc⟩)).1 := rfl
+
 @[simp, grind =] theorem properIntermediateEquivOfDualIsoIcc_symm_apply {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) (y : properIntermediateSet c d) :
     ((properIntermediateEquivOfDualIsoIcc e).symm y : α) =
@@ -447,10 +486,12 @@ def maximalIntermediateEquivMinimal {a b : α} {c d : β}
     simpa [e.symm_apply_apply] using congrArg (fun t ↦ (e.symm t).1) heq⟩
   left_inv _ := Subtype.ext (by simp)
   right_inv _ := Subtype.ext (by simp)
+
 @[simp, grind =] theorem maximalIntermediateEquivMinimal_apply {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) (x : maximalIntermediateSet a b) :
     (maximalIntermediateEquivMinimal e x : β) =
       (OrderDual.ofDual (e ⟨x.1, x.2.mem_Icc⟩)).1 := rfl
+
 @[simp, grind =] theorem maximalIntermediateEquivMinimal_symm_apply {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) (y : minimalIntermediateSet c d) :
     ((maximalIntermediateEquivMinimal e).symm y : α) =
@@ -462,10 +503,12 @@ def minimalIntermediateEquivMaximal {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) :
     minimalIntermediateSet a b ≃ maximalIntermediateSet c d :=
   (maximalIntermediateEquivMinimal (e.dual.symm : Set.Icc c d ≃o (Set.Icc a b)ᵒᵈ)).symm
+
 @[simp, grind =] theorem minimalIntermediateEquivMaximal_apply {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) (x : minimalIntermediateSet a b) :
     (minimalIntermediateEquivMaximal e x : β) =
       (OrderDual.ofDual (e ⟨x.1, x.2.mem_Icc⟩)).1 := rfl
+
 @[simp, grind =] theorem minimalIntermediateEquivMaximal_symm_apply {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) (y : maximalIntermediateSet c d) :
     ((minimalIntermediateEquivMaximal e).symm y : α) =
@@ -475,21 +518,25 @@ def minimalIntermediateEquivMaximal {a b : α} {c d : β}
 theorem natCard_maximalIntermediateSet_congr (e : α ≃o β) (a b : α) :
     Nat.card (maximalIntermediateSet a b) = Nat.card (maximalIntermediateSet (e a) (e b)) :=
   Nat.card_congr (maximalIntermediateEquiv e a b)
+
 /-- Cardinality invariance of `minimalIntermediateSet` under `e : α ≃o β`. -/
 theorem natCard_minimalIntermediateSet_congr (e : α ≃o β) (a b : α) :
     Nat.card (minimalIntermediateSet a b) = Nat.card (minimalIntermediateSet (e a) (e b)) :=
   Nat.card_congr (minimalIntermediateEquiv e a b)
+
 /-- Cardinality equality induced by a global order anti-isomorphism `e : α ≃o βᵒᵈ`. -/
 theorem natCard_maximalIntermediateSet_eq_minimal_of_dualIso (e : α ≃o βᵒᵈ) (a b : α) :
     Nat.card (maximalIntermediateSet a b) =
       Nat.card (minimalIntermediateSet (OrderDual.ofDual (e b)) (OrderDual.ofDual (e a))) :=
   Nat.card_congr (maximalIntermediateEquivMinimalOfDualIso e a b)
+
 /-- Interval anti-isomorphism cardinality equality:
 `Nat.card (maximalIntermediateSet a b) = Nat.card (minimalIntermediateSet c d)`. -/
 theorem natCard_maximalIntermediateSet_eq_minimal {a b : α} {c d : β}
     (e : Set.Icc a b ≃o (Set.Icc c d)ᵒᵈ) :
     Nat.card (maximalIntermediateSet a b) = Nat.card (minimalIntermediateSet c d) :=
   Nat.card_congr (maximalIntermediateEquivMinimal e)
+
 /-- Dual interval anti-isomorphism cardinality equality:
 `Nat.card (minimalIntermediateSet a b) = Nat.card (maximalIntermediateSet c d)`. -/
 theorem natCard_minimalIntermediateSet_eq_maximal {a b : α} {c d : β}
@@ -572,25 +619,30 @@ variable {n : ℕ}
 
 /-- Down-set bitmask relation: `i ≤ j` iff bit `i` is set in `mask j`. -/
 def relOfMask (mask : Fin n → ℕ) (i j : Fin n) : Bool := (mask j).testBit i.val
+
 @[simp, grind =] theorem relOfMask_apply (mask : Fin n → ℕ) (i j : Fin n) :
     relOfMask mask i j = (mask j).testBit i.val := rfl
 
 /-- Underlying relation predicate `r x.val y.val = true`. -/
 def le {r : Fin n → Fin n → Bool} (x y : BitPoset r) : Prop := r x.val y.val = true
+
 @[simp, grind =] theorem le_def {r : Fin n → Fin n → Bool} (x y : BitPoset r) :
     BitPoset.le x y ↔ r x.val y.val = true := Iff.rfl
 
 /-- Canonical equivalence between `BitPoset r` and `Fin n`. -/
 def equivFin (r : Fin n → Fin n → Bool) : BitPoset r ≃ Fin n where
   toFun := BitPoset.val; invFun := BitPoset.mk; left_inv _ := rfl; right_inv _ := rfl
+
 @[simp, grind =] theorem equivFin_apply (r : Fin n → Fin n → Bool) (x : BitPoset r) :
     equivFin r x = x.val := rfl
+
 @[simp, grind =] theorem equivFin_symm_apply (r : Fin n → Fin n → Bool) (i : Fin n) :
     (equivFin r).symm i = ⟨i⟩ := rfl
 
 /-- `Fintype` instance on `BitPoset r` transported from `Fin n`. -/
 instance instFintype {r : Fin n → Fin n → Bool} : Fintype (BitPoset r) :=
   Fintype.ofEquiv (Fin n) (equivFin r).symm
+
 @[simp, grind =] theorem card_eq (r : Fin n → Fin n → Bool) : Fintype.card (BitPoset r) = n := by
   rw [Fintype.card_congr (equivFin r), Fintype.card_fin]
 
@@ -651,9 +703,11 @@ def lattice (r : Fin n → Fin n → Bool) (supOp infOp : Fin n → Fin n → Fi
 /-- Decidable covering test for `r`: `x < y` with no strictly intermediate `z`. -/
 def covers (r : Fin n → Fin n → Bool) (x y : Fin n) : Bool :=
   r x y && !r y x && decide (∀ z : Fin n, r x z = true → r z y = true → z = x ∨ z = y)
+
 theorem covers_def (r : Fin n → Fin n → Bool) (x y : Fin n) :
     covers r x y = (r x y && !r y x &&
       decide (∀ z : Fin n, r x z = true → r z y = true → z = x ∨ z = y)) := rfl
+
 @[simp, grind =] theorem covers_eq_true_iff (r : Fin n → Fin n → Bool) (x y : Fin n) :
     covers r x y = true ↔ r x y = true ∧ r y x = false ∧
       ∀ z : Fin n, r x z = true → r z y = true → z = x ∨ z = y := by simp [covers, and_assoc]
@@ -661,9 +715,11 @@ theorem covers_def (r : Fin n → Fin n → Bool) (x y : Fin n) :
 /-- Decidable `Finset` of maximal intermediate indices between `a` and `b`. -/
 def maximalIntermediateFinset (r : Fin n → Fin n → Bool) (a b : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun x ↦ r a x && !r x a && covers r x b
+
 theorem maximalIntermediateFinset_def (r : Fin n → Fin n → Bool) (a b : Fin n) :
     maximalIntermediateFinset r a b =
       Finset.univ.filter fun x ↦ r a x && !r x a && covers r x b := rfl
+
 @[simp, grind =] theorem mem_maximalIntermediateFinset (r : Fin n → Fin n → Bool) (a b x : Fin n) :
     x ∈ maximalIntermediateFinset r a b ↔
       r a x = true ∧ r x a = false ∧ covers r x b = true := by
@@ -672,9 +728,11 @@ theorem maximalIntermediateFinset_def (r : Fin n → Fin n → Bool) (a b : Fin 
 /-- Decidable `Finset` of minimal intermediate indices between `a` and `b`. -/
 def minimalIntermediateFinset (r : Fin n → Fin n → Bool) (a b : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun x ↦ covers r a x && r x b && !r b x
+
 theorem minimalIntermediateFinset_def (r : Fin n → Fin n → Bool) (a b : Fin n) :
     minimalIntermediateFinset r a b =
       Finset.univ.filter fun x ↦ covers r a x && r x b && !r b x := rfl
+
 @[simp, grind =] theorem mem_minimalIntermediateFinset (r : Fin n → Fin n → Bool) (a b x : Fin n) :
     x ∈ minimalIntermediateFinset r a b ↔
       covers r a x = true ∧ r x b = true ∧ r b x = false := by
@@ -717,6 +775,7 @@ def maximalIntermediateEquivFinset
     maximalIntermediateSet a b ≃ {x : Fin n // x ∈ maximalIntermediateFinset r a.val b.val} :=
   (equivFin r).subtypeEquiv fun x ↦
     (mem_maximalIntermediateFinset_iff_isMaximalIntermediate hle a b x).symm
+
 @[simp, grind =] theorem maximalIntermediateEquivFinset_apply
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r)
     (x : maximalIntermediateSet a b) :
@@ -728,6 +787,7 @@ def minimalIntermediateEquivFinset
     minimalIntermediateSet a b ≃ {x : Fin n // x ∈ minimalIntermediateFinset r a.val b.val} :=
   (equivFin r).subtypeEquiv fun x ↦
     (mem_minimalIntermediateFinset_iff_isMinimalIntermediate hle a b x).symm
+
 @[simp, grind =] theorem minimalIntermediateEquivFinset_apply
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r)
     (x : minimalIntermediateSet a b) :
@@ -739,30 +799,35 @@ theorem natCard_maximalIntermediateSet_eq_card_filter
     Nat.card (maximalIntermediateSet a b) = (maximalIntermediateFinset r a.val b.val).card := by
   rw [Nat.card_congr (maximalIntermediateEquivFinset hle a b), Nat.card_eq_fintype_card,
     Fintype.card_coe]
+
 /-- Computes `Nat.card (minimalIntermediateSet a b)` via `Finset.filter`. -/
 theorem natCard_minimalIntermediateSet_eq_card_filter
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r) :
     Nat.card (minimalIntermediateSet a b) = (minimalIntermediateFinset r a.val b.val).card := by
   rw [Nat.card_congr (minimalIntermediateEquivFinset hle a b), Nat.card_eq_fintype_card,
     Fintype.card_coe]
+
 /-- Computes `Fintype.card (maximalIntermediateSet a b)` via `Finset.filter`. -/
 theorem fintypeCard_maximalIntermediateSet_eq_card_filter
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r)
     [Fintype (maximalIntermediateSet a b)] :
     Fintype.card (maximalIntermediateSet a b) = (maximalIntermediateFinset r a.val b.val).card := by
   rw [Fintype.card_congr (maximalIntermediateEquivFinset hle a b), Fintype.card_coe]
+
 /-- Computes `Fintype.card (minimalIntermediateSet a b)` via `Finset.filter`. -/
 theorem fintypeCard_minimalIntermediateSet_eq_card_filter
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r)
     [Fintype (minimalIntermediateSet a b)] :
     Fintype.card (minimalIntermediateSet a b) = (minimalIntermediateFinset r a.val b.val).card := by
   rw [Fintype.card_congr (minimalIntermediateEquivFinset hle a b), Fintype.card_coe]
+
 /-- Bounded-order specialization computing `Nat.card (maximalIntermediateSet ⊥ ⊤)`. -/
 theorem natCard_maximalIntermediateSet_bot_top_eq [BoundedOrder (BitPoset r)]
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) :
     Nat.card (maximalIntermediateSet (⊥ : BitPoset r) ⊤) =
       (maximalIntermediateFinset r (⊥ : BitPoset r).val (⊤ : BitPoset r).val).card :=
   natCard_maximalIntermediateSet_eq_card_filter hle ⊥ ⊤
+
 /-- Bounded-order specialization computing `Nat.card (minimalIntermediateSet ⊥ ⊤)`. -/
 theorem natCard_minimalIntermediateSet_bot_top_eq [BoundedOrder (BitPoset r)]
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) :
@@ -776,9 +841,11 @@ end CompatiblePartialOrder
 relation `r` on `Fin n`. -/
 def properIntermediateFinset (r : Fin n → Fin n → Bool) (a b : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun x ↦ r a x && !r x a && r x b && !r b x
+
 theorem properIntermediateFinset_def (r : Fin n → Fin n → Bool) (a b : Fin n) :
     properIntermediateFinset r a b =
       Finset.univ.filter fun x ↦ r a x && !r x a && r x b && !r b x := rfl
+
 @[simp, grind =] theorem mem_properIntermediateFinset (r : Fin n → Fin n → Bool) (a b x : Fin n) :
     x ∈ properIntermediateFinset r a b ↔
       r a x = true ∧ r x a = false ∧ r x b = true ∧ r b x = false := by
@@ -788,6 +855,7 @@ theorem properIntermediateFinset_def (r : Fin n → Fin n → Bool) (a b : Fin n
 For topologically ordered finite lattices, this computes `i ⊔ j`. -/
 def supOpOfMask {n : ℕ} [NeZero n] (mask : Fin n → ℕ) (i j : Fin n) : Fin n :=
   ((List.finRange n).filter fun k ↦ relOfMask mask i k && relOfMask mask j k).headD 0
+
 theorem supOpOfMask_def {n : ℕ} [NeZero n] (mask : Fin n → ℕ) (i j : Fin n) :
     supOpOfMask mask i j =
       ((List.finRange n).filter fun k ↦ relOfMask mask i k && relOfMask mask j k).headD 0 := rfl
@@ -796,6 +864,7 @@ theorem supOpOfMask_def {n : ℕ} [NeZero n] (mask : Fin n → ℕ) (i j : Fin n
 For topologically ordered finite lattices, this computes `i ⊓ j`. -/
 def infOpOfMask {n : ℕ} [NeZero n] (mask : Fin n → ℕ) (i j : Fin n) : Fin n :=
   ((List.finRange n).reverse.filter fun k ↦ relOfMask mask k i && relOfMask mask k j).headD 0
+
 theorem infOpOfMask_def {n : ℕ} [NeZero n] (mask : Fin n → ℕ) (i j : Fin n) :
     infOpOfMask mask i j =
       ((List.finRange n).reverse.filter
@@ -859,10 +928,12 @@ def properIntermediateEquivFinset
     properIntermediateSet a b ≃ {x : Fin n // x ∈ properIntermediateFinset r a.val b.val} :=
   (equivFin r).subtypeEquiv fun x ↦
     (mem_properIntermediateFinset_iff_isProperIntermediate hle a b x).symm
+
 @[simp, grind =] theorem properIntermediateEquivFinset_apply
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r)
     (x : properIntermediateSet a b) : (properIntermediateEquivFinset hle a b x : Fin n) = x.1.val :=
   rfl
+
 @[simp, grind =] theorem properIntermediateEquivFinset_symm_apply
     (hle : ∀ u v : BitPoset r, u ≤ v ↔ r u.val v.val = true) (a b : BitPoset r)
     (y : {x : Fin n // x ∈ properIntermediateFinset r a.val b.val}) :
@@ -967,6 +1038,7 @@ theorem natCard_properIntermediateSet_setFin2 :
 /-- On `Fin 3`, the unique maximal intermediate element between `0` and `2` is `1`. -/
 theorem maximalIntermediateSet_fin3 : maximalIntermediateSet (0 : Fin 3) 2 = {1} := by
   ext x; rw [mem_maximalIntermediateSet, isMaximalIntermediate_iff]; fin_cases x <;> decide
+
 /-- On `Fin 3`, the unique minimal intermediate element between `0` and `2` is `1`. -/
 theorem minimalIntermediateSet_fin3 : minimalIntermediateSet (0 : Fin 3) 2 = {1} := by
   ext x; rw [mem_minimalIntermediateSet, isMinimalIntermediate_iff]; fin_cases x <;> decide
@@ -994,11 +1066,14 @@ namespace BitPoset
 
 /-- Down-set bitmask encoding of the 4-element diamond `M_2` (`0 < 1, 2 < 3`). -/
 def diamondMask (j : Fin 4) : ℕ := match j.val with | 0 => 1 | 1 => 3 | 2 => 5 | _ => 15
+
 /-- Boolean order relation of the 4-element diamond `M_2`. -/
 def diamondRel : Fin 4 → Fin 4 → Bool := relOfMask diamondMask
+
 /-- Explicit join operation on the 4-element diamond `M_2`. -/
 def diamondSup (i j : Fin 4) : Fin 4 :=
   if i = j then i else if i = 0 then j else if j = 0 then i else 3
+
 /-- Explicit meet operation on the 4-element diamond `M_2`. -/
 def diamondInf (i j : Fin 4) : Fin 4 :=
   if i = j then i else if i = 3 then j else if j = 3 then i else 0
@@ -1007,13 +1082,16 @@ def diamondInf (i j : Fin 4) : Fin 4 :=
 instance instLatticeDiamond : Lattice (BitPoset diamondRel) :=
   BitPoset.lattice diamondRel diamondSup diamondInf (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
 /-- `BoundedOrder` instance on the 4-element diamond `BitPoset diamondRel`. -/
 instance instBoundedOrderDiamond : BoundedOrder (BitPoset diamondRel) :=
   BitPoset.boundedOrder diamondRel (fun _ _ ↦ Iff.rfl) 0 3 (by decide) (by decide)
+
 /-- Decidable order relation on `BitPoset diamondRel`. -/
 instance instDecidableLEDiamond :
     DecidableRel ((· ≤ ·) : BitPoset diamondRel → BitPoset diamondRel → Prop) :=
   BitPoset.decidableLE diamondRel (fun _ _ ↦ Iff.rfl)
+
 /-- `BitPoset diamondRel` is nontrivial (`⟨0⟩ ≠ ⟨3⟩`). -/
 instance instNontrivialDiamond : Nontrivial (BitPoset diamondRel) := ⟨⟨⟨0⟩, ⟨3⟩, by decide⟩⟩
 
@@ -1021,6 +1099,7 @@ instance instNontrivialDiamond : Nontrivial (BitPoset diamondRel) := ⟨⟨⟨0�
 theorem natCard_maximalIntermediateSet_diamond :
     Nat.card (maximalIntermediateSet (⊥ : BitPoset diamondRel) ⊤) = 2 := by
   rw [natCard_maximalIntermediateSet_bot_top_eq (fun _ _ ↦ Iff.rfl)]; decide
+
 /-- In the 4-element `BitPoset` diamond, there are `2` minimal intermediate elements in `(⊥, ⊤)`. -/
 theorem natCard_minimalIntermediateSet_diamond :
     Nat.card (minimalIntermediateSet (⊥ : BitPoset diamondRel) ⊤) = 2 := by
@@ -1028,15 +1107,19 @@ theorem natCard_minimalIntermediateSet_diamond :
 
 /-- Down-set bitmask encoding of the 4-element crown poset (`0, 1 < 2, 3`). -/
 def crownMask (j : Fin 4) : ℕ := match j.val with | 0 => 1 | 1 => 2 | 2 => 7 | _ => 11
+
 /-- Boolean order relation of the 4-element crown poset (`0, 1 < 2, 3`). -/
 def crownRel : Fin 4 → Fin 4 → Bool := relOfMask crownMask
+
 /-- `PartialOrder` instance on the 4-element crown `BitPoset crownRel`. -/
 instance instPartialOrderCrown : PartialOrder (BitPoset crownRel) :=
   BitPoset.partialOrder crownRel (by decide) (by decide) (by decide)
+
 /-- Decidable order relation on `BitPoset crownRel`. -/
 instance instDecidableLECrown :
     DecidableRel ((· ≤ ·) : BitPoset crownRel → BitPoset crownRel → Prop) :=
   BitPoset.decidableLE crownRel (fun _ _ ↦ Iff.rfl)
+
 /-- `BitPoset crownRel` is nontrivial (`⟨0⟩ ≠ ⟨1⟩`). -/
 instance instNontrivialCrown : Nontrivial (BitPoset crownRel) := ⟨⟨⟨0⟩, ⟨1⟩, by decide⟩⟩
 

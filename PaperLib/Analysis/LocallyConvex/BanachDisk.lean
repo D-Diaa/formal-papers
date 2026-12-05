@@ -114,6 +114,7 @@ namespace IsBoundedDisk
 
 /-- A bounded disk is nonempty. -/
 theorem nonempty {B : Set E} (hB : IsBoundedDisk B) : B.Nonempty := ⟨0, hB.zero_mem⟩
+
 /-- A bounded disk is absolutely convex over `ℝ`. -/
 theorem absConvex {B : Set E} (hB : IsBoundedDisk B) : AbsConvex ℝ B := ⟨hB.balanced, hB.convex⟩
 
@@ -161,8 +162,10 @@ namespace IsClosedBoundedDisk
 
 /-- Underlying bounded disk of a closed bounded disk. -/
 theorem isBoundedDisk {B : Set E} (hB : IsClosedBoundedDisk B) : IsBoundedDisk B := hB.1
+
 /-- A closed bounded disk is nonempty. -/
 theorem nonempty {B : Set E} (hB : IsClosedBoundedDisk B) : B.Nonempty := hB.1.nonempty
+
 /-- A closed bounded disk is absolutely convex over `ℝ`. -/
 theorem absConvex {B : Set E} (hB : IsClosedBoundedDisk B) : AbsConvex ℝ B := hB.1.absConvex
 
@@ -219,14 +222,18 @@ namespace DiskSpan
 /-- Additive commutative group structure on `DiskSpan B`. -/
 instance instAddCommGroup (B : Set E) : AddCommGroup (DiskSpan B) :=
   inferInstanceAs (AddCommGroup ↥(Submodule.span ℝ B))
+
 /-- Real vector space structure on `DiskSpan B`. -/
 instance instModule (B : Set E) : Module ℝ (DiskSpan B) :=
   inferInstanceAs (Module ℝ ↥(Submodule.span ℝ B))
+
 /-- Canonical `ℝ`-linear equivalence between `DiskSpan B` and `↥(Submodule.span ℝ B)`. -/
 def equivSubmodule (B : Set E) : DiskSpan B ≃ₗ[ℝ] Submodule.span ℝ B :=
   LinearEquiv.refl ℝ ↥(Submodule.span ℝ B)
+
 /-- Coercion from `DiskSpan B` into the ambient vector space `E`. -/
 instance instCoeOut (B : Set E) : CoeOut (DiskSpan B) E := ⟨fun x ↦ (equivSubmodule B x : E)⟩
+
 /-- Algebraic linear inclusion `DiskSpan B →ₗ[ℝ] E`. -/
 def inclusionLinear (B : Set E) : DiskSpan B →ₗ[ℝ] E :=
   (Submodule.span ℝ B).subtype.comp (equivSubmodule B).toLinearMap
@@ -234,16 +241,21 @@ def inclusionLinear (B : Set E) : DiskSpan B →ₗ[ℝ] E :=
 /-- Evaluation of `DiskSpan.inclusionLinear B` as ambient coercion. -/
 @[simp, grind =] theorem inclusionLinear_apply (B : Set E) (x : DiskSpan B) :
     inclusionLinear B x = (x : E) := rfl
+
 /-- Coercion of `0 : DiskSpan B` to `E` is `0`. -/
 @[simp] theorem coe_zero (B : Set E) : ((0 : DiskSpan B) : E) = 0 := rfl
+
 /-- Coercion of a sum in `DiskSpan B` to `E`. -/
 @[simp] theorem coe_add (B : Set E) (x y : DiskSpan B) :
     ((x + y : DiskSpan B) : E) = (x : E) + (y : E) := rfl
+
 /-- Coercion of a negation in `DiskSpan B` to `E`. -/
 @[simp] theorem coe_neg (B : Set E) (x : DiskSpan B) : ((-x : DiskSpan B) : E) = -(x : E) := rfl
+
 /-- Coercion of a difference in `DiskSpan B` to `E`. -/
 @[simp] theorem coe_sub (B : Set E) (x y : DiskSpan B) :
     ((x - y : DiskSpan B) : E) = (x : E) - (y : E) := rfl
+
 /-- Coercion of a scalar multiple in `DiskSpan B` to `E`. -/
 @[simp] theorem coe_smul (B : Set E) (c : ℝ) (x : DiskSpan B) :
     ((c • x : DiskSpan B) : E) = c • (x : E) := rfl
@@ -495,6 +507,7 @@ class IsBanachDisk (B : Set E) : Prop extends IsBoundedDisk B where
 
 /-- Underlying bounded disk of a Banach disk. -/
 theorem IsBanachDisk.isBoundedDisk {B : Set E} (hB : IsBanachDisk B) : IsBoundedDisk B := hB.1
+
 /-- `DiskSpan B` is a `CompleteSpace` whenever `B` is a Banach disk. -/
 instance DiskSpan.instCompleteSpace (B : Set E) [hB : IsBanachDisk B] :
     CompleteSpace (DiskSpan B) := hB.2

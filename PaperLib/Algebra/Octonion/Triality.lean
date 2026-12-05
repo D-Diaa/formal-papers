@@ -286,10 +286,12 @@ theorem derivationToTrialityLieAlgebra_def (D : derivationLieAlgebra R (Octonion
 @[simp, grind =]
 theorem derivationToTrialityLieAlgebra_fst (D : derivationLieAlgebra R (Octonion R)) :
     (derivationToTrialityLieAlgebra R D).1.1 = (D : Module.End R (Octonion R)) := (rfl)
+
 /-- Second component of `derivationToTrialityLieAlgebra R D`. -/
 @[simp, grind =]
 theorem derivationToTrialityLieAlgebra_snd (D : derivationLieAlgebra R (Octonion R)) :
     (derivationToTrialityLieAlgebra R D).1.2.1 = (D : Module.End R (Octonion R)) := (rfl)
+
 /-- Third component of `derivationToTrialityLieAlgebra R D`. -/
 @[simp, grind =]
 theorem derivationToTrialityLieAlgebra_trd (D : derivationLieAlgebra R (Octonion R)) :
@@ -559,9 +561,11 @@ theorem moufangTrialityMid_def (a : Octonion R) (ha : a ∈ imaginary R) :
 /-- First slot of `moufangTrialityMid a ha` is `LinearMap.mulLeft R a`. -/
 @[simp, grind =] theorem moufangTrialityMid_fst (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityMid a ha).1.1 = LinearMap.mulLeft R a := (rfl)
+
 /-- Second slot of `moufangTrialityMid a ha` is `LinearMap.mulRight R a`. -/
 @[simp, grind =] theorem moufangTrialityMid_snd (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityMid a ha).1.2.1 = LinearMap.mulRight R a := (rfl)
+
 /-- Third slot of `moufangTrialityMid a ha` is `LinearMap.mulLeft R a + LinearMap.mulRight R a`. -/
 @[simp, grind =] theorem moufangTrialityMid_trd (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityMid a ha).1.2.2 = LinearMap.mulLeft R a + LinearMap.mulRight R a := (rfl)
@@ -582,9 +586,11 @@ theorem moufangTrialityLeft_def (a : Octonion R) (ha : a ∈ imaginary R) :
 /-- First slot of `moufangTrialityLeft a ha`. -/
 @[simp, grind =] theorem moufangTrialityLeft_fst (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityLeft a ha).1.1 = LinearMap.mulLeft R a + LinearMap.mulRight R a := (rfl)
+
 /-- Second slot of `moufangTrialityLeft a ha`. -/
 @[simp, grind =] theorem moufangTrialityLeft_snd (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityLeft a ha).1.2.1 = -LinearMap.mulLeft R a := (rfl)
+
 /-- Third slot of `moufangTrialityLeft a ha`. -/
 @[simp, grind =] theorem moufangTrialityLeft_trd (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityLeft a ha).1.2.2 = LinearMap.mulLeft R a := (rfl)
@@ -605,9 +611,11 @@ theorem moufangTrialityRight_def (a : Octonion R) (ha : a ∈ imaginary R) :
 /-- First slot of `moufangTrialityRight a ha`. -/
 @[simp, grind =] theorem moufangTrialityRight_fst (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityRight a ha).1.1 = -LinearMap.mulRight R a := (rfl)
+
 /-- Second slot of `moufangTrialityRight a ha`. -/
 @[simp, grind =] theorem moufangTrialityRight_snd (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityRight a ha).1.2.1 = LinearMap.mulLeft R a + LinearMap.mulRight R a := (rfl)
+
 /-- Third slot of `moufangTrialityRight a ha`. -/
 @[simp, grind =] theorem moufangTrialityRight_trd (a : Octonion R) (ha : a ∈ imaginary R) :
     (moufangTrialityRight a ha).1.2.2 = LinearMap.mulRight R a := (rfl)
@@ -866,9 +874,11 @@ theorem moufangAutotopyMid_def (u : Octonion R) (hu : norm u = 1) :
 /-- First slot of `moufangAutotopyMid u hu`. -/
 @[simp, grind =] theorem moufangAutotopyMid_fst (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyMid u hu).1.1 = mulLeftLinearEquiv u hu := (rfl)
+
 /-- Second slot of `moufangAutotopyMid u hu`. -/
 @[simp, grind =] theorem moufangAutotopyMid_snd (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyMid u hu).1.2.1 = mulRightLinearEquiv u hu := (rfl)
+
 /-- Third slot of `moufangAutotopyMid u hu`. -/
 @[simp, grind =] theorem moufangAutotopyMid_trd (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyMid u hu).1.2.2 = bimulLinearEquiv u hu := (rfl)
@@ -892,10 +902,12 @@ theorem moufangAutotopyLeft_def (u : Octonion R) (hu : norm u = 1) :
 /-- First slot of `moufangAutotopyLeft u hu`. -/
 @[simp, grind =] theorem moufangAutotopyLeft_fst (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyLeft u hu).1.1 = bimulLinearEquiv u hu := (rfl)
+
 /-- Second slot of `moufangAutotopyLeft u hu`. -/
 @[simp, grind =] theorem moufangAutotopyLeft_snd (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyLeft u hu).1.2.1 =
       mulLeftLinearEquiv (conj u) ((norm_conj u).trans hu) := (rfl)
+
 /-- Third slot of `moufangAutotopyLeft u hu`. -/
 @[simp, grind =] theorem moufangAutotopyLeft_trd (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyLeft u hu).1.2.2 = mulLeftLinearEquiv u hu := (rfl)
@@ -920,9 +932,11 @@ theorem moufangAutotopyRight_def (u : Octonion R) (hu : norm u = 1) :
 @[simp, grind =] theorem moufangAutotopyRight_fst (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyRight u hu).1.1 =
       mulRightLinearEquiv (conj u) ((norm_conj u).trans hu) := (rfl)
+
 /-- Second slot of `moufangAutotopyRight u hu`. -/
 @[simp, grind =] theorem moufangAutotopyRight_snd (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyRight u hu).1.2.1 = bimulLinearEquiv u hu := (rfl)
+
 /-- Third slot of `moufangAutotopyRight u hu`. -/
 @[simp, grind =] theorem moufangAutotopyRight_trd (u : Octonion R) (hu : norm u = 1) :
     (moufangAutotopyRight u hu).1.2.2 = mulRightLinearEquiv u hu := (rfl)

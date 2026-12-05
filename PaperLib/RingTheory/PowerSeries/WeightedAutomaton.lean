@@ -238,9 +238,11 @@ coefficient, ensuring local finiteness of path sums. -/
 def IsCycleProper {R : Type u} {V : Type v} [Semiring R] [Fintype V]
     (A : WeightedAutomaton R V) : Prop :=
   ∀ v : V, ∀ p : A.AutomatonPath v v, 0 < p.length → p.pathWeight.coeff 0 = 0
+
 theorem isCycleProper_def {R : Type u} {V : Type v} [Semiring R] [Fintype V]
     (A : WeightedAutomaton R V) : A.IsCycleProper ↔
       ∀ v : V, ∀ p : A.AutomatonPath v v, 0 < p.length → p.pathWeight.coeff 0 = 0 := Iff.rfl
+
 @[simp, grind =]
 theorem isCycleProper_iff {R : Type u} {V : Type v} [Semiring R] [Fintype V]
     (A : WeightedAutomaton R V) : A.IsCycleProper ↔
@@ -249,9 +251,11 @@ theorem isCycleProper_iff {R : Type u} {V : Type v} [Semiring R] [Fintype V]
 /-- A weighted automaton is *edge-proper* if every edge weight has zero constant coefficient. -/
 def IsEdgeProper {R : Type u} {V : Type v} [Semiring R] [Fintype V]
     (A : WeightedAutomaton R V) : Prop := ∀ e : A.Edge, (A.weight e).coeff 0 = 0
+
 theorem isEdgeProper_def {R : Type u} {V : Type v} [Semiring R] [Fintype V]
     (A : WeightedAutomaton R V) :
     A.IsEdgeProper ↔ ∀ e : A.Edge, (A.weight e).coeff 0 = 0 := Iff.rfl
+
 @[simp, grind =]
 theorem isEdgeProper_iff {R : Type u} {V : Type v} [Semiring R] [Fintype V]
     (A : WeightedAutomaton R V) :

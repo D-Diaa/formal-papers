@@ -90,6 +90,7 @@ section Definitions
 
 /-- Nonzero nonnegative weight cone `{w : Fin n → ℝ | (∀ i, 0 ≤ w i) ∧ 0 < ∑ i, w i}`. -/
 def weightCone (n : ℕ) : Set (Fin n → ℝ) := {w | (∀ i, 0 ≤ w i) ∧ 0 < ∑ i, w i}
+
 /-- Explicit definitional unfolding of `Real.weightCone`. -/
 theorem weightCone_def (n : ℕ) : weightCone n = {w | (∀ i, 0 ≤ w i) ∧ 0 < ∑ i, w i} := rfl
 
@@ -102,26 +103,31 @@ theorem mem_weightCone_iff_exists_pos {n : ℕ} {w : Fin n → ℝ} :
   refine ⟨fun ⟨h0, hp⟩ ↦ ⟨h0, ?_⟩, fun ⟨h0, i, hi⟩ ↦ ⟨h0, ?_⟩⟩
   · by_contra! hle; exact not_le_of_gt hp (Finset.sum_nonpos fun i _ ↦ hle i)
   · exact hi.trans_le (Finset.single_le_sum (fun j _ ↦ h0 j) (Finset.mem_univ i))
+
 /-- `w ∈ weightCone n` iff `w` is coordinatewise nonnegative and nonzero (`[0, ∞)^n \ {0}`). -/
 theorem mem_weightCone_iff_ne_zero {n : ℕ} {w : Fin n → ℝ} :
     w ∈ weightCone n ↔ (∀ i, 0 ≤ w i) ∧ w ≠ 0 := by
   rw [mem_weightCone_iff_exists_pos]
   refine ⟨fun ⟨h0, i, hi⟩ ↦ ⟨h0, fun h ↦ hi.ne' (congrFun h i)⟩, fun ⟨h0, hne⟩ ↦ ⟨h0, ?_⟩⟩
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hne; exact ⟨i, (h0 i).lt_of_ne' hi⟩
+
 /-- Any weight vector `w ∈ weightCone n` witnesses `0 < n`. -/
 theorem pos_of_mem_weightCone {n : ℕ} {w : Fin n → ℝ} (hw : w ∈ weightCone n) : 0 < n := by
   obtain ⟨-, i, -⟩ := mem_weightCone_iff_exists_pos.mp hw; exact i.pos
+
 /-- Constant positive weight `(fun _ ↦ c)` belongs to `weightCone n` for `0 < n` and `0 < c`. -/
 theorem const_mem_weightCone {n : ℕ} (hn : 0 < n) {c : ℝ} (hc : 0 < c) :
     (fun _ : Fin n ↦ c) ∈ weightCone n :=
   ⟨fun _ ↦ hc.le, by
     simpa only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul] using
       mul_pos (Nat.cast_pos.mpr hn) hc⟩
+
 /-- `weightCone n` is closed under scaling by positive reals `0 < c`. -/
 theorem smul_mem_weightCone {n : ℕ} {c : ℝ} (hc : 0 < c) {w : Fin n → ℝ} (hw : w ∈ weightCone n) :
     c • w ∈ weightCone n :=
   ⟨fun i ↦ mul_nonneg hc.le (hw.1 i), by
     simpa only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum] using mul_pos hc hw.2⟩
+
 /-- Nonemptiness of the positive-weight support `{i : Fin n | 0 < w i}` for `w ∈ weightCone n`. -/
 theorem filter_pos_nonempty_of_mem_weightCone {n : ℕ} {w : Fin n → ℝ} (hw : w ∈ weightCone n) :
     (Finset.univ.filter fun i : Fin n ↦ 0 < w i).Nonempty := by
@@ -133,6 +139,7 @@ variable {I : Set ℝ}
 /-- Unweighted `n`-variable generalized quasi-arithmetic mean `genInv f ((∑ i, f (x i)) / n)`. -/
 noncomputable def genQuasiArithMean [Nonempty I] (f : I → ℝ) (n : ℕ) (x : Fin n → I) : I :=
   genInv f ((∑ i : Fin n, f (x i)) / (n : ℝ))
+
 /-- Explicit definitional unfolding of `Real.genQuasiArithMean`. -/
 theorem genQuasiArithMean_def [Nonempty I] (f : I → ℝ) (n : ℕ) (x : Fin n → I) :
     genQuasiArithMean f n x = genInv f ((∑ i : Fin n, f (x i)) / (n : ℝ)) := rfl
@@ -142,6 +149,7 @@ theorem genQuasiArithMean_def [Nonempty I] (f : I → ℝ) (n : ℕ) (x : Fin n 
 noncomputable def weightedGenQuasiArithMean [Nonempty I] (f : I → ℝ) (n : ℕ)
     (x : Fin n → I) (w : Fin n → ℝ) : I :=
   genInv f ((∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i)
+
 /-- Explicit definitional unfolding of `Real.weightedGenQuasiArithMean`. -/
 theorem weightedGenQuasiArithMean_def [Nonempty I] (f : I → ℝ) (n : ℕ) (x : Fin n → I)
     (w : Fin n → ℝ) : weightedGenQuasiArithMean f n x w =
@@ -219,6 +227,7 @@ theorem genQuasiArithMean_eq_weightedGenQuasiArithMean_of_const_weights [Nonempt
   obtain ⟨-, i₀, hi₀⟩ := mem_weightCone_iff_exists_pos.mp hw
   rw [show w = fun _ ↦ w i₀ from funext fun i ↦ hconst i i₀,
     genQuasiArithMean_eq_weightedGenQuasiArithMean_const f (pos_of_mem_weightCone hw) x hi₀]
+
 /-- Positive weight homogeneity of `weightedGenQuasiArithMean` (`0 < c`). -/
 theorem weightedGenQuasiArithMean_smul [Nonempty I] (f : I → ℝ) {n : ℕ} (x : Fin n → I)
     {c : ℝ} (hc : 0 < c) (w : Fin n → ℝ) :
@@ -288,6 +297,7 @@ theorem genQuasiArithMean_eq_invFun [Nonempty I] [I.OrdConnected] {f : I → ℝ
     (hf : StrictMono f) (hfc : Continuous f) {n : ℕ} (hn : 0 < n) (x : Fin n → I) :
     genQuasiArithMean f n x = Function.invFun f ((∑ i : Fin n, f (x i)) / (n : ℝ)) :=
   genInv_eq_invFun hf (Continuous.convexHull_range_eq_range hfc ▸ avg_mem_convexHull_range f hn x)
+
 /-- Agreement of `weightedGenQuasiArithMean` with `Function.invFun f` for continuous `StrictMono f`.
 -/
 theorem weightedGenQuasiArithMean_eq_invFun [Nonempty I] [I.OrdConnected] {f : I → ℝ}
@@ -296,12 +306,14 @@ theorem weightedGenQuasiArithMean_eq_invFun [Nonempty I] [I.OrdConnected] {f : I
       Function.invFun f ((∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i) :=
   genInv_eq_invFun hf
     (Continuous.convexHull_range_eq_range hfc ▸ weightedAvg_mem_convexHull_range f x hw)
+
 /-- Right-inverse evaluation of `f` on `genQuasiArithMean` for continuous `StrictMono f`. -/
 theorem apply_genQuasiArithMean_of_continuous [Nonempty I] [I.OrdConnected] {f : I → ℝ}
     (hf : StrictMono f) (hfc : Continuous f) {n : ℕ} (hn : 0 < n) (x : Fin n → I) :
     f (genQuasiArithMean f n x) = (∑ i : Fin n, f (x i)) / (n : ℝ) :=
   apply_genInv_of_mem_range hf
     (Continuous.convexHull_range_eq_range hfc ▸ avg_mem_convexHull_range f hn x)
+
 /-- Right-inverse evaluation of `f` on `weightedGenQuasiArithMean` for continuous `StrictMono f`. -/
 theorem apply_weightedGenQuasiArithMean_of_continuous [Nonempty I] [I.OrdConnected] {f : I → ℝ}
     (hf : StrictMono f) (hfc : Continuous f) {n : ℕ} (x : Fin n → I) {w : Fin n → ℝ}
@@ -318,6 +330,7 @@ theorem inf'_le_genQuasiArithMean [Nonempty I] [I.OrdConnected] {f : I → ℝ} 
   obtain ⟨i, -, hi, -⟩ := exists_le_and_le_avg hn fun k ↦ f (x k)
   exact (Finset.inf'_le x (Finset.mem_univ i)).trans
     (le_genInv_of_le hf (avg_mem_convexHull_range f hn x) hi)
+
 /-- Upper internality bound `genQuasiArithMean f n x ≤ max_i x_i` (`StrictMono f`, `0 < n`). -/
 theorem genQuasiArithMean_le_sup' [Nonempty I] [I.OrdConnected] {f : I → ℝ} (hf : StrictMono f)
     {n : ℕ} (hn : 0 < n) (x : Fin n → I) : genQuasiArithMean f n x ≤
@@ -325,11 +338,13 @@ theorem genQuasiArithMean_le_sup' [Nonempty I] [I.OrdConnected] {f : I → ℝ} 
   obtain ⟨-, j, -, hj⟩ := exists_le_and_le_avg hn fun k ↦ f (x k)
   exact (genInv_le_of_le hf (avg_mem_convexHull_range f hn x) hj).trans
     (Finset.le_sup' x (Finset.mem_univ j))
+
 /-- Pointwise lower bound `a ≤ x i` (`0 < n`) implies `a ≤ genQuasiArithMean f n x`. -/
 theorem le_genQuasiArithMean_of_le [Nonempty I] [I.OrdConnected] {f : I → ℝ} (hf : StrictMono f)
     {n : ℕ} (hn : 0 < n) {a : I} {x : Fin n → I} (hx : ∀ i, a ≤ x i) :
     a ≤ genQuasiArithMean f n x :=
   ((Finset.le_inf'_iff _ _).mpr fun i _ ↦ hx i).trans (inf'_le_genQuasiArithMean hf hn x)
+
 /-- Pointwise upper bound `x i ≤ b` (`0 < n`) implies `genQuasiArithMean f n x ≤ b`. -/
 theorem genQuasiArithMean_le_of_le [Nonempty I] [I.OrdConnected] {f : I → ℝ} (hf : StrictMono f)
     {n : ℕ} (hn : 0 < n) {b : I} {x : Fin n → I} (hx : ∀ i, x i ≤ b) :
@@ -344,6 +359,7 @@ theorem inf'_pos_le_weightedGenQuasiArithMean [Nonempty I] [I.OrdConnected] {f :
   obtain ⟨i, -, ⟨hwi, hi⟩, -⟩ := exists_pos_le_and_le_weighted_avg hw fun k ↦ f (x k)
   exact (Finset.inf'_le x (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hwi⟩)).trans
     (le_genInv_of_le hf (weightedAvg_mem_convexHull_range f x hw) hi)
+
 /-- Positive-support upper bound `weightedGenQuasiArithMean f n x w ≤ max_{w i > 0} x_i`. -/
 theorem weightedGenQuasiArithMean_le_sup'_pos [Nonempty I] [I.OrdConnected] {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} (x : Fin n → I) {w : Fin n → ℝ} (hw : w ∈ weightCone n) :
@@ -352,12 +368,14 @@ theorem weightedGenQuasiArithMean_le_sup'_pos [Nonempty I] [I.OrdConnected] {f :
   obtain ⟨-, j, -, ⟨hwj, hj⟩⟩ := exists_pos_le_and_le_weighted_avg hw fun k ↦ f (x k)
   exact (genInv_le_of_le hf (weightedAvg_mem_convexHull_range f x hw) hj).trans
     (Finset.le_sup' x (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hwj⟩))
+
 /-- Lower bound `a ≤ x i` on `{i | 0 < w i}` implies `a ≤ weightedGenQuasiArithMean f n x w`. -/
 theorem le_weightedGenQuasiArithMean_of_le [Nonempty I] [I.OrdConnected] {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ} (hw : w ∈ weightCone n)
     {a : I} (hx : ∀ i, 0 < w i → a ≤ x i) : a ≤ weightedGenQuasiArithMean f n x w :=
   ((Finset.le_inf'_iff _ _).mpr fun i hi ↦ hx i (Finset.mem_filter.mp hi).2).trans
     (inf'_pos_le_weightedGenQuasiArithMean hf x hw)
+
 /-- Upper bound `x i ≤ b` on `{i | 0 < w i}` implies `weightedGenQuasiArithMean f n x w ≤ b`. -/
 theorem weightedGenQuasiArithMean_le_of_le [Nonempty I] [I.OrdConnected] {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ} (hw : w ∈ weightCone n)
@@ -371,6 +389,7 @@ theorem genQuasiArithMean_comp_equiv [Nonempty I] (f : I → ℝ) {m n : ℕ} (e
   have hmn : m = n := by simpa using Fintype.card_congr e
   subst hmn; rw [genQuasiArithMean_def, genQuasiArithMean_def]; congr 2
   exact Equiv.sum_comp e fun i ↦ f (x i)
+
 /-- Simultaneous tuple-and-weight reindexing symmetry of `weightedGenQuasiArithMean`. -/
 theorem weightedGenQuasiArithMean_comp_equiv [Nonempty I] (f : I → ℝ) {m n : ℕ}
     (e : Fin m ≃ Fin n) (x : Fin n → I) (w : Fin n → ℝ) :
@@ -386,6 +405,7 @@ theorem genQuasiArithMean_mono [Nonempty I] [I.OrdConnected] {f : I → ℝ} (hf
   monotoneOn_genInv hf (avg_mem_convexHull_range f hn x) (avg_mem_convexHull_range f hn y)
     (div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ hf.monotone (hxy i))
       (Nat.cast_nonneg n))
+
 /-- Coordinatewise monotonicity of `weightedGenQuasiArithMean` (`w ∈ weightCone n`). -/
 theorem weightedGenQuasiArithMean_mono [Nonempty I] [I.OrdConnected] {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {w : Fin n → ℝ} (hw : w ∈ weightCone n) {x y : Fin n → I}
@@ -405,6 +425,7 @@ theorem genQuasiArithMean_mem_convexHull_range_comp {J : Set ℝ} [Nonempty J] [
   obtain ⟨a, b, ha, hb⟩ := mem_convexHull_range_iff.mp hy
   exact mem_convexHull_range_iff.mpr ⟨a, b, Subtype.coe_le_coe.mpr (le_genInv_of_le hf hy_f ha),
     Subtype.coe_le_coe.mpr (genInv_le_of_le hf hy_f hb)⟩
+
 /-- Composition `genInv (Subtype.val ∘ g) (genQuasiArithMean f n (g ∘ x)) =
 genQuasiArithMean (f ∘ g) n x` (`0 < n`). -/
 theorem genInv_genQuasiArithMean_comp {J : Set ℝ} [Nonempty I] [I.OrdConnected]
@@ -435,21 +456,25 @@ theorem genQuasiArithMean_lt_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {
     (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I} :
     genQuasiArithMean f n x < z ↔ (∑ i : Fin n, f (x i)) / (n : ℝ) < lscEnvelope univ f z :=
   genInv_lt_iff hI hf (avg_mem_convexHull_range f hn x)
+
 /-- Weak upper bound `genQuasiArithMean f n x ≤ z ↔ (∑ i, f (x i)) / n ≤ uscEnvelope univ f z`. -/
 theorem genQuasiArithMean_le_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I} :
     genQuasiArithMean f n x ≤ z ↔ (∑ i : Fin n, f (x i)) / (n : ℝ) ≤ uscEnvelope univ f z :=
   genInv_le_iff hI hf (avg_mem_convexHull_range f hn x)
+
 /-- Strict lower bound `z < genQuasiArithMean f n x ↔ uscEnvelope univ f z < (∑ i, f (x i)) / n`. -/
 theorem lt_genQuasiArithMean_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I} :
     z < genQuasiArithMean f n x ↔ uscEnvelope univ f z < (∑ i : Fin n, f (x i)) / (n : ℝ) :=
   lt_genInv_iff hI hf (avg_mem_convexHull_range f hn x)
+
 /-- Weak lower bound `z ≤ genQuasiArithMean f n x ↔ lscEnvelope univ f z ≤ (∑ i, f (x i)) / n`. -/
 theorem le_genQuasiArithMean_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I} :
     z ≤ genQuasiArithMean f n x ↔ lscEnvelope univ f z ≤ (∑ i : Fin n, f (x i)) / (n : ℝ) :=
   le_genInv_iff hI hf (avg_mem_convexHull_range f hn x)
+
 /-- Equality characterization `genQuasiArithMean f n x = z` via `[lscEnvelope, uscEnvelope]`. -/
 theorem genQuasiArithMean_eq_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I} :
@@ -463,24 +488,28 @@ theorem weightedGenQuasiArithMean_lt_iff [Nonempty I] [I.OrdConnected] (hI : IsO
     weightedGenQuasiArithMean f n x w < z ↔
       (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i < lscEnvelope univ f z :=
   genInv_lt_iff hI hf (weightedAvg_mem_convexHull_range f x hw)
+
 /-- Weak upper bound for `weightedGenQuasiArithMean` via `uscEnvelope univ f z`. -/
 theorem weightedGenQuasiArithMean_le_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ} (hw : w ∈ weightCone n) {z : I} :
     weightedGenQuasiArithMean f n x w ≤ z ↔
       (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i ≤ uscEnvelope univ f z :=
   genInv_le_iff hI hf (weightedAvg_mem_convexHull_range f x hw)
+
 /-- Strict lower bound for `weightedGenQuasiArithMean` via `uscEnvelope univ f z`. -/
 theorem lt_weightedGenQuasiArithMean_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ} (hw : w ∈ weightCone n) {z : I} :
     z < weightedGenQuasiArithMean f n x w ↔
       uscEnvelope univ f z < (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i :=
   lt_genInv_iff hI hf (weightedAvg_mem_convexHull_range f x hw)
+
 /-- Weak lower bound for `weightedGenQuasiArithMean` via `lscEnvelope univ f z`. -/
 theorem le_weightedGenQuasiArithMean_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ} (hw : w ∈ weightCone n) {z : I} :
     z ≤ weightedGenQuasiArithMean f n x w ↔
       lscEnvelope univ f z ≤ (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i :=
   le_genInv_iff hI hf (weightedAvg_mem_convexHull_range f x hw)
+
 /-- Equality characterization `weightedGenQuasiArithMean f n x w = z` via envelopes. -/
 theorem weightedGenQuasiArithMean_eq_iff [Nonempty I] [I.OrdConnected] (hI : IsOpen I) {f : I → ℝ}
     (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ} (hw : w ∈ weightCone n) {z : I} :
@@ -495,18 +524,21 @@ theorem genQuasiArithMean_lt_iff_of_continuousAt [Nonempty I] [I.OrdConnected] (
     (hz : ContinuousAt f z) :
     genQuasiArithMean f n x < z ↔ (∑ i : Fin n, f (x i)) / (n : ℝ) < f z :=
   genInv_lt_iff_of_continuousAt hI hf hz (avg_mem_convexHull_range f hn x)
+
 /-- At a continuity point `z` of `f`, `genQuasiArithMean f n x ≤ z ↔ (∑ i, f (x i)) / n ≤ f z`. -/
 theorem genQuasiArithMean_le_iff_of_continuousAt [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
     {f : I → ℝ} (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I}
     (hz : ContinuousAt f z) :
     genQuasiArithMean f n x ≤ z ↔ (∑ i : Fin n, f (x i)) / (n : ℝ) ≤ f z :=
   genInv_le_iff_of_continuousAt hI hf hz (avg_mem_convexHull_range f hn x)
+
 /-- At a continuity point `z` of `f`, `z < genQuasiArithMean f n x ↔ f z < (∑ i, f (x i)) / n`. -/
 theorem lt_genQuasiArithMean_iff_of_continuousAt [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
     {f : I → ℝ} (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I}
     (hz : ContinuousAt f z) :
     z < genQuasiArithMean f n x ↔ f z < (∑ i : Fin n, f (x i)) / (n : ℝ) :=
   lt_genInv_iff_of_continuousAt hI hf hz (avg_mem_convexHull_range f hn x)
+
 /-- At a continuity point `z` of `f`, `z ≤ genQuasiArithMean f n x ↔ f z ≤ (∑ i, f (x i)) / n`. -/
 theorem le_genQuasiArithMean_iff_of_continuousAt [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
     {f : I → ℝ} (hf : StrictMono f) {n : ℕ} (hn : 0 < n) {x : Fin n → I} {z : I}
@@ -521,6 +553,7 @@ theorem weightedGenQuasiArithMean_lt_iff_of_continuousAt [Nonempty I] [I.OrdConn
     weightedGenQuasiArithMean f n x w < z ↔
       (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i < f z :=
   genInv_lt_iff_of_continuousAt hI hf hz (weightedAvg_mem_convexHull_range f x hw)
+
 /-- At a continuity point `z` of `f`, weak upper bound for `weightedGenQuasiArithMean`. -/
 theorem weightedGenQuasiArithMean_le_iff_of_continuousAt [Nonempty I] [I.OrdConnected]
     (hI : IsOpen I) {f : I → ℝ} (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ}
@@ -528,6 +561,7 @@ theorem weightedGenQuasiArithMean_le_iff_of_continuousAt [Nonempty I] [I.OrdConn
     weightedGenQuasiArithMean f n x w ≤ z ↔
       (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i ≤ f z :=
   genInv_le_iff_of_continuousAt hI hf hz (weightedAvg_mem_convexHull_range f x hw)
+
 /-- At a continuity point `z` of `f`, strict lower bound for `weightedGenQuasiArithMean`. -/
 theorem lt_weightedGenQuasiArithMean_iff_of_continuousAt [Nonempty I] [I.OrdConnected]
     (hI : IsOpen I) {f : I → ℝ} (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ}
@@ -535,6 +569,7 @@ theorem lt_weightedGenQuasiArithMean_iff_of_continuousAt [Nonempty I] [I.OrdConn
     z < weightedGenQuasiArithMean f n x w ↔
       f z < (∑ i : Fin n, w i * f (x i)) / ∑ i : Fin n, w i :=
   lt_genInv_iff_of_continuousAt hI hf hz (weightedAvg_mem_convexHull_range f x hw)
+
 /-- At a continuity point `z` of `f`, weak lower bound for `weightedGenQuasiArithMean`. -/
 theorem le_weightedGenQuasiArithMean_iff_of_continuousAt [Nonempty I] [I.OrdConnected]
     (hI : IsOpen I) {f : I → ℝ} (hf : StrictMono f) {n : ℕ} {x : Fin n → I} {w : Fin n → ℝ}
@@ -555,6 +590,7 @@ noncomputable def replicateFinVec {α : Type*} {n : ℕ} (k : Fin n → ℕ) (x 
     Fin (∑ i : Fin n, k i) → α :=
   fun j ↦ x ((Fintype.equivOfCardEq (by simp) :
     (Σ i : Fin n, Fin (k i)) ≃ Fin (∑ i : Fin n, k i)).symm j).1
+
 /-- Explicit definitional unfolding of `Real.replicateFinVec`. -/
 theorem replicateFinVec_def {α : Type*} {n : ℕ} (k : Fin n → ℕ) (x : Fin n → α) :
     replicateFinVec k x = fun j ↦ x ((Fintype.equivOfCardEq (by simp) :
@@ -583,6 +619,7 @@ theorem weightedGenQuasiArithMean_eq_of_nat_weights [Nonempty I] (f : I → ℝ)
 /-- Positive integer weight approximations `k_i^{(m)} = ⌊(m + 1) * w i⌋₊ + 1`. -/
 noncomputable def natWeightApprox {n : ℕ} (w : Fin n → ℝ) (m : ℕ) (i : Fin n) : ℕ :=
   ⌊(m + 1 : ℝ) * w i⌋₊ + 1
+
 /-- Explicit definitional unfolding of `Real.natWeightApprox`. -/
 theorem natWeightApprox_def {n : ℕ} (w : Fin n → ℝ) (m : ℕ) (i : Fin n) :
     natWeightApprox w m i = ⌊(m + 1 : ℝ) * w i⌋₊ + 1 := rfl
@@ -791,6 +828,7 @@ private lemma tendsto_nhdsLT_lscEnvelope_univ (hI : IsOpen I) {f : I → ℝ} (h
     exact hau.trans_le (hf hwu.le)
   · filter_upwards [self_mem_nhdsWithin] with w (hwx : w < x)
     exact (Monotone.le_lscEnvelope_univ_of_lt hf hwx).trans_lt hb
+
 private lemma tendsto_nhdsGT_uscEnvelope_univ (hI : IsOpen I) {f : I → ℝ} (hf : Monotone f)
     (x : I) : Tendsto f (𝓝[>] x) (𝓝 (uscEnvelope univ f x)) := by
   refine tendsto_order.mpr ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
@@ -809,16 +847,19 @@ private lemma pi_nhdsLT_eq_nhdsWithin {n : ℕ} (x : Fin n → I) :
   rw [show {u : Fin n → I | ∀ i, u i < x i} = Set.pi univ fun i ↦ Iio (x i) by ext; simp,
     nhdsWithin, nhds_pi, ← Filter.pi_principal]
   simp only [nhdsWithin, Filter.pi, Filter.comap_inf, iInf_inf_eq]
+
 private lemma pi_nhdsGT_eq_nhdsWithin {n : ℕ} (x : Fin n → I) :
     Filter.pi (fun i : Fin n ↦ 𝓝[>] (x i)) = 𝓝[{u : Fin n → I | ∀ i, x i < u i}] x := by
   rw [show {u : Fin n → I | ∀ i, x i < u i} = Set.pi univ fun i ↦ Ioi (x i) by ext; simp,
     nhdsWithin, nhds_pi, ← Filter.pi_principal]
   simp only [nhdsWithin, Filter.pi, Filter.comap_inf, iInf_inf_eq]
+
 private lemma nhdsWithin_lt_neBot [I.OrdConnected] (hI : IsOpen I) {n : ℕ} (x : Fin n → I) :
     (𝓝[{u : Fin n → I | ∀ i, u i < x i}] x).NeBot := by
   have : OrderTopology I := orderTopology_of_ordConnected
   have : NoMinOrder I := ⟨exists_lt_of_isOpen hI⟩
   rw [← pi_nhdsLT_eq_nhdsWithin]; exact Filter.pi_neBot.mpr fun i ↦ nhdsLT_neBot (x i)
+
 private lemma nhdsWithin_gt_neBot [I.OrdConnected] (hI : IsOpen I) {n : ℕ} (x : Fin n → I) :
     (𝓝[{u : Fin n → I | ∀ i, x i < u i}] x).NeBot := by
   have : OrderTopology I := orderTopology_of_ordConnected
@@ -848,6 +889,7 @@ theorem tendsto_genQuasiArithMean_nhdsLT [Nonempty I] [I.OrdConnected] (hI : IsO
   exact tendsto_genQuasiArithMean_of_tendsto hI hf
     (convexHull_range_lscEnvelope_univ hI hf.monotone) hn x fun i ↦
       (tendsto_nhdsLT_lscEnvelope_univ hI hf.monotone (x i)).comp (Filter.tendsto_eval_pi _ i)
+
 /-- Coordinatewise right limit `genQuasiArithMean f n u →
 genQuasiArithMean (uscEnvelope univ f) n x` (`0 < n`) on a nonempty open interval `I`. -/
 theorem tendsto_genQuasiArithMean_nhdsGT [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
@@ -859,6 +901,7 @@ theorem tendsto_genQuasiArithMean_nhdsGT [Nonempty I] [I.OrdConnected] (hI : IsO
   exact tendsto_genQuasiArithMean_of_tendsto hI hf
     (convexHull_range_uscEnvelope_univ hI hf.monotone) hn x fun i ↦
       (tendsto_nhdsGT_uscEnvelope_univ hI hf.monotone (x i)).comp (Filter.tendsto_eval_pi _ i)
+
 /-- Pointwise comparison `genQuasiArithMean f n ≤ genQuasiArithMean g n` (`0 < n`) on a nonempty
 open interval `I` transfers to the lower-envelope means. -/
 theorem genQuasiArithMean_lscEnvelope_le_of_le [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
@@ -868,6 +911,7 @@ theorem genQuasiArithMean_lscEnvelope_le_of_le [Nonempty I] [I.OrdConnected] (hI
   have : (𝓝[{u : Fin n → I | ∀ i, u i < x i}] x).NeBot := nhdsWithin_lt_neBot hI x
   exact le_of_tendsto_of_tendsto (tendsto_genQuasiArithMean_nhdsLT hI hf hn x)
     (tendsto_genQuasiArithMean_nhdsLT hI hg hn x) (Eventually.of_forall hfg)
+
 /-- Pointwise comparison `genQuasiArithMean f n ≤ genQuasiArithMean g n` (`0 < n`) on a nonempty
 open interval `I` transfers to the upper-envelope means. -/
 theorem genQuasiArithMean_uscEnvelope_le_of_le [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
@@ -888,6 +932,7 @@ theorem lowerSemicontinuousAt_of_genQuasiArithMean_le [Nonempty I] [I.OrdConnect
   rw [lowerSemicontinuousAt_iff_genQuasiArithMean_lt hI hf hn i]
   rw [lowerSemicontinuousAt_iff_genQuasiArithMean_lt hI hg hn i] at hgt
   exact fun s hst ↦ (hfg _).trans_lt (hgt s hst)
+
 /-- Páles–Pasteczka upper semicontinuity transfer: `genQuasiArithMean f n ≤ genQuasiArithMean g n`
 (`1 < n`) and `UpperSemicontinuousAt f t` imply `UpperSemicontinuousAt g t`. -/
 theorem upperSemicontinuousAt_of_genQuasiArithMean_le [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
@@ -898,6 +943,7 @@ theorem upperSemicontinuousAt_of_genQuasiArithMean_le [Nonempty I] [I.OrdConnect
   rw [upperSemicontinuousAt_iff_lt_genQuasiArithMean hI hg hn i]
   rw [upperSemicontinuousAt_iff_lt_genQuasiArithMean hI hf hn i] at hft
   exact fun s hts ↦ (hft s hts).trans_le (hfg _)
+
 /-- Páles–Pasteczka continuity equivalence: `genQuasiArithMean f n ≤ genQuasiArithMean g n`
 (`1 < n`) implies `ContinuousAt f t ↔ ContinuousAt g t`. -/
 theorem continuousAt_iff_of_genQuasiArithMean_le [Nonempty I] [I.OrdConnected] (hI : IsOpen I)
@@ -916,6 +962,7 @@ theorem continuousAt_iff_of_genQuasiArithMean_le [Nonempty I] [I.OrdConnected] (
     exact lowerSemicontinuousAt_of_genQuasiArithMean_le hI (StrictMono.uscEnvelope_univ hI hf)
       (StrictMono.uscEnvelope_univ hI hg) hn
       (genQuasiArithMean_uscEnvelope_le_of_le hI hf hg hn_pos hfg) hgt
+
 /-- Páles–Pasteczka continuity-set identity `{t : I | ContinuousAt f t} =
 {t : I | ContinuousAt g t}` from `genQuasiArithMean f n ≤ genQuasiArithMean g n` (`1 < n`). -/
 theorem setOf_continuousAt_eq_of_genQuasiArithMean_le [Nonempty I] [I.OrdConnected] (hI : IsOpen I)

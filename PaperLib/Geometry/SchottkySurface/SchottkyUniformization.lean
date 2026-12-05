@@ -126,12 +126,16 @@ lemma swap_def (d : LoxodromicGenerator) :
 
 @[simp, grind =] lemma swap_attractor (d : LoxodromicGenerator) :
     d.swap.attractor = d.repeller := by simp [swap_def]
+
 @[simp, grind =] lemma swap_repeller (d : LoxodromicGenerator) :
     d.swap.repeller = d.attractor := by simp [swap_def]
+
 @[simp, grind =] lemma swap_multiplier (d : LoxodromicGenerator) :
     d.swap.multiplier = d.multiplier := by simp [swap_def]
+
 @[simp, grind =] lemma swap_sqrtMultiplier (d : LoxodromicGenerator) :
     d.swap.sqrtMultiplier = d.sqrtMultiplier := by simp [swap_def]
+
 @[simp] lemma swap_swap (d : LoxodromicGenerator) : d.swap.swap = d := by ext <;> simp
 
 end LoxodromicGenerator
@@ -457,28 +461,33 @@ section SchottkyDisks
 
 /-- Open attracting Schottky disk $\{w \in \mathbb{C} \mid \|w - a\| < \|R\| \|w - b\|\}$. -/
 def schottkyOpenDisk (a b R w : ℂ) : Prop := ‖w - a‖ < ‖R‖ * ‖w - b‖
+
 @[simp, grind =] lemma schottkyOpenDisk_iff (a b R w : ℂ) :
     schottkyOpenDisk a b R w ↔ ‖w - a‖ < ‖R‖ * ‖w - b‖ := Iff.rfl
 
 /-- Closed attracting Schottky disk $\{w \in \mathbb{C} \mid \|w - a\| \le \|R\| \|w - b\|\}$. -/
 def schottkyClosedDisk (a b R w : ℂ) : Prop := ‖w - a‖ ≤ ‖R‖ * ‖w - b‖
+
 @[simp, grind =] lemma schottkyClosedDisk_iff (a b R w : ℂ) :
     schottkyClosedDisk a b R w ↔ ‖w - a‖ ≤ ‖R‖ * ‖w - b‖ := Iff.rfl
 
 /-- Schottky boundary circle $\{w \in \mathbb{C} \mid \|w - a\| = \|R\| \|w - b\|\}$. -/
 def schottkyCircle (a b R w : ℂ) : Prop := ‖w - a‖ = ‖R‖ * ‖w - b‖
+
 @[simp, grind =] lemma schottkyCircle_iff (a b R w : ℂ) :
     schottkyCircle a b R w ↔ ‖w - a‖ = ‖R‖ * ‖w - b‖ := Iff.rfl
 
 /-- Open repelling Schottky disk $\{w \in \mathbb{C} \mid \|w - b\| < \|R_{\mathrm{inv}}\|
 \|w - a\|\}$. -/
 def schottkyRepellingDisk (a b R_inv w : ℂ) : Prop := ‖w - b‖ < ‖R_inv‖ * ‖w - a‖
+
 @[simp, grind =] lemma schottkyRepellingDisk_iff (a b R_inv w : ℂ) :
     schottkyRepellingDisk a b R_inv w ↔ ‖w - b‖ < ‖R_inv‖ * ‖w - a‖ := Iff.rfl
 
 /-- Closed repelling Schottky disk $\{w \in \mathbb{C} \mid \|w - b\| \le \|R_{\mathrm{inv}}\|
 \|w - a\|\}$. -/
 def schottkyRepellingClosedDisk (a b R_inv w : ℂ) : Prop := ‖w - b‖ ≤ ‖R_inv‖ * ‖w - a‖
+
 @[simp, grind =] lemma schottkyRepellingClosedDisk_iff (a b R_inv w : ℂ) :
     schottkyRepellingClosedDisk a b R_inv w ↔ ‖w - b‖ ≤ ‖R_inv‖ * ‖w - a‖ := Iff.rfl
 

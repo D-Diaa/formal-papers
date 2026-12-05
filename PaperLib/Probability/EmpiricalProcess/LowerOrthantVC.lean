@@ -263,8 +263,10 @@ theorem HasVCDimLe.coveringNumber_empiricalL2_indicatorClass_le {α κ : Type*} 
 /-- Universal constant $24 \sqrt{2 \log(128 e)}$ governing the log-free Dudley–VC empirical
 discrepancy bound. -/
 def vcDudleyConst : ℝ := 24 * √(2 * Real.log (128 * Real.exp 1))
+
 /-- Definitional expansion of `vcDudleyConst`. -/
 lemma vcDudleyConst_def : vcDudleyConst = 24 * √(2 * Real.log (128 * Real.exp 1)) := rfl
+
 /-- Strict positivity of `vcDudleyConst`. -/
 theorem vcDudleyConst_pos : 0 < vcDudleyConst := by
   rw [vcDudleyConst_def]
@@ -604,30 +606,38 @@ section LowerOrthants
 /-- Closed lower orthant $(-\infty, t_0] \times \cdots \times (-\infty, t_{d-1}] \subseteq
 \mathbb{R}^d$ with upper corner $t : \mathrm{Fin}\,d \to \mathbb{R}$. -/
 def piLowerOrthant {d : ℕ} (t : Fin d → ℝ) : Set (Fin d → ℝ) := Set.univ.pi fun j ↦ Set.Iic (t j)
+
 /-- Definitional expansion of `piLowerOrthant`. -/
 lemma piLowerOrthant_def {d : ℕ} (t : Fin d → ℝ) :
     piLowerOrthant t = Set.univ.pi fun j ↦ Set.Iic (t j) := rfl
+
 /-- Coordinatewise membership characterization for `piLowerOrthant`. -/
 @[simp, grind =] theorem mem_piLowerOrthant_iff {d : ℕ} {t x : Fin d → ℝ} :
     x ∈ piLowerOrthant t ↔ ∀ j : Fin d, x j ≤ t j := by
   simp only [piLowerOrthant_def, Set.mem_univ_pi, Set.mem_Iic]
+
 /-- Every `piLowerOrthant t` is closed in `Fin d → ℝ`. -/
 theorem isClosed_piLowerOrthant {d : ℕ} (t : Fin d → ℝ) : IsClosed (piLowerOrthant t) :=
   isClosed_set_pi fun _ _ ↦ isClosed_Iic
+
 /-- Every `piLowerOrthant t` is Borel measurable in `Fin d → ℝ`. -/
 theorem measurableSet_piLowerOrthant {d : ℕ} (t : Fin d → ℝ) : MeasurableSet (piLowerOrthant t) :=
   (isClosed_piLowerOrthant t).measurableSet
+
 /-- In dimension $d = 0$, every lower orthant equals `Set.univ`. -/
 @[simp] theorem piLowerOrthant_zero_dim (t : Fin 0 → ℝ) : piLowerOrthant t = Set.univ := by
   ext x; simp
+
 /-- Every corner $t$ belongs to its own `piLowerOrthant t`. -/
 theorem self_mem_piLowerOrthant {d : ℕ} (t : Fin d → ℝ) : t ∈ piLowerOrthant t :=
   mem_piLowerOrthant_iff.mpr fun _ ↦ le_rfl
+
 /-- Coordinatewise monotonicity $s \le t \implies \mathrm{piLowerOrthant}(s) \subseteq
 \mathrm{piLowerOrthant}(t)$. -/
 theorem piLowerOrthant_mono {d : ℕ} {s t : Fin d → ℝ} (hst : s ≤ t) :
     piLowerOrthant s ⊆ piLowerOrthant t :=
   fun _ hx ↦ mem_piLowerOrthant_iff.mpr fun j ↦ (mem_piLowerOrthant_iff.mp hx j).trans (hst j)
+
 /-- Intersection of two lower orthants equals the lower orthant at the coordinatewise infimum. -/
 @[simp] theorem piLowerOrthant_inf {d : ℕ} (s t : Fin d → ℝ) :
     piLowerOrthant (s ⊓ t) = piLowerOrthant s ∩ piLowerOrthant t := by ext x; simp [forall_and]
@@ -635,20 +645,26 @@ theorem piLowerOrthant_mono {d : ℕ} {s t : Fin d → ℝ} (hst : s ≤ t) :
 /-- Family $\mathcal{O}_d := \{\mathrm{piLowerOrthant}(t) : t \in \mathbb{R}^d\}$ of all closed
 lower orthants in `Fin d → ℝ`. -/
 def lowerOrthants (d : ℕ) : Set (Set (Fin d → ℝ)) := Set.range (piLowerOrthant (d := d))
+
 /-- Definitional expansion of `lowerOrthants`. -/
 lemma lowerOrthants_def (d : ℕ) : lowerOrthants d = Set.range (piLowerOrthant (d := d)) := rfl
+
 /-- Membership characterization for `lowerOrthants d`. -/
 @[simp, grind =] theorem mem_lowerOrthants_iff {d : ℕ} {B : Set (Fin d → ℝ)} :
     B ∈ lowerOrthants d ↔ ∃ t : Fin d → ℝ, piLowerOrthant t = B := Iff.rfl
+
 /-- Every `piLowerOrthant t` belongs to `lowerOrthants d`. -/
 theorem piLowerOrthant_mem_lowerOrthants {d : ℕ} (t : Fin d → ℝ) :
     piLowerOrthant t ∈ lowerOrthants d := ⟨t, rfl⟩
+
 /-- `lowerOrthants d` is nonempty in every dimension $d \in \mathbb{N}$. -/
 theorem nonempty_lowerOrthants (d : ℕ) : (lowerOrthants d).Nonempty := ⟨piLowerOrthant 0, 0, rfl⟩
+
 /-- Every set in `lowerOrthants d` is Borel measurable. -/
 theorem measurableSet_of_mem_lowerOrthants {d : ℕ} {B : Set (Fin d → ℝ)}
     (hB : B ∈ lowerOrthants d) : MeasurableSet B := by
   obtain ⟨t, rfl⟩ := mem_lowerOrthants_iff.mp hB; exact measurableSet_piLowerOrthant t
+
 /-- In dimension $d = 0$, `lowerOrthants 0` consists solely of `Set.univ`. -/
 @[simp] theorem lowerOrthants_zero_dim : lowerOrthants 0 = {Set.univ} := by
   ext B; simp [mem_lowerOrthants_iff, eq_comm]
@@ -657,19 +673,25 @@ theorem measurableSet_of_mem_lowerOrthants {d : ℕ} {B : Set (Fin d → ℝ)}
 \mathbb{Q}^d\}$ of lower orthants with rational corners in `Fin d → ℝ`. -/
 def ratLowerOrthants (d : ℕ) : Set (Set (Fin d → ℝ)) :=
   Set.range fun q : Fin d → ℚ ↦ piLowerOrthant (fun j ↦ (q j : ℝ))
+
 /-- Definitional expansion of `ratLowerOrthants`. -/
 lemma ratLowerOrthants_def (d : ℕ) :
     ratLowerOrthants d = Set.range fun q : Fin d → ℚ ↦ piLowerOrthant (fun j ↦ (q j : ℝ)) := rfl
+
 /-- Membership characterization for `ratLowerOrthants d`. -/
 @[simp, grind =] theorem mem_ratLowerOrthants_iff {d : ℕ} {B : Set (Fin d → ℝ)} :
     B ∈ ratLowerOrthants d ↔ ∃ q : Fin d → ℚ, piLowerOrthant (fun j ↦ (q j : ℝ)) = B := Iff.rfl
+
 /-- `ratLowerOrthants d` is countable in every dimension $d \in \mathbb{N}$. -/
 theorem countable_ratLowerOrthants (d : ℕ) : (ratLowerOrthants d).Countable := Set.countable_range _
+
 /-- `ratLowerOrthants d` is a subfamily of `lowerOrthants d`. -/
 theorem ratLowerOrthants_subset_lowerOrthants (d : ℕ) :
     ratLowerOrthants d ⊆ lowerOrthants d := by rintro _ ⟨q, rfl⟩; exact ⟨fun j ↦ (q j : ℝ), rfl⟩
+
 /-- `ratLowerOrthants d` is nonempty in every dimension $d \in \mathbb{N}$. -/
 theorem nonempty_ratLowerOrthants (d : ℕ) : (ratLowerOrthants d).Nonempty := ⟨_, 0, rfl⟩
+
 /-- Every set in `ratLowerOrthants d` is Borel measurable. -/
 theorem measurableSet_of_mem_ratLowerOrthants {d : ℕ} {B : Set (Fin d → ℝ)}
     (hB : B ∈ ratLowerOrthants d) : MeasurableSet B :=
@@ -890,15 +912,18 @@ def lowerOrthantStarDiscrepancy {d : ℕ} {κ : Type*} [Fintype κ]
     (μ : Measure (Fin d → ℝ)) (x : κ → Fin d → ℝ) : ℝ :=
   ⨆ t : Fin d → ℝ,
     |empiricalExpectation x ((piLowerOrthant t).indicator 1) - μ.real (piLowerOrthant t)|
+
 /-- Definitional expansion of `lowerOrthantStarDiscrepancy`. -/
 lemma lowerOrthantStarDiscrepancy_def {d : ℕ} {κ : Type*} [Fintype κ]
     (μ : Measure (Fin d → ℝ)) (x : κ → Fin d → ℝ) :
     lowerOrthantStarDiscrepancy μ x = ⨆ t : Fin d → ℝ,
       |empiricalExpectation x ((piLowerOrthant t).indicator 1) - μ.real (piLowerOrthant t)| := rfl
+
 /-- `lowerOrthantStarDiscrepancy μ x` is unconditionally nonnegative. -/
 theorem lowerOrthantStarDiscrepancy_nonneg {d : ℕ} {κ : Type*} [Fintype κ]
     (μ : Measure (Fin d → ℝ)) (x : κ → Fin d → ℝ) :
     0 ≤ lowerOrthantStarDiscrepancy μ x := Real.iSup_nonneg fun _ ↦ abs_nonneg _
+
 /-- Reindexing a sample along an equivalence $e : \kappa' \simeq \kappa$ preserves
 `lowerOrthantStarDiscrepancy`. -/
 @[simp, grind =] theorem lowerOrthantStarDiscrepancy_comp_equiv {d : ℕ} {κ κ' : Type*}

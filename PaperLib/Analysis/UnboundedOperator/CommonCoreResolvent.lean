@@ -158,6 +158,7 @@ section FunctionalCalculus
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 private lemma i_im_ne_zero : Complex.I.im ≠ 0 := by simp
+
 private lemma neg_i_im_ne_zero : (-Complex.I).im ≠ 0 := by simp
 
 omit [CompleteSpace H] in
@@ -591,11 +592,15 @@ end SpectralInclusion
 section Witnesses
 
 private abbrev l2Nat : Type := lp (fun _ : ℕ ↦ ℂ) 2
+
 private def natDiagOp : l2Nat →ₗ.[ℂ] l2Nat := MeasureTheory.lpDiagonalOp (fun n : ℕ ↦ (n : ℂ))
+
 private def natTruncDiagOp (N : ℕ) : l2Nat →ₗ.[ℂ] l2Nat :=
   MeasureTheory.lpDiagonalOp (fun n : ℕ ↦ ((min n N : ℕ) : ℂ))
+
 private def natSpanCore : Submodule ℂ l2Nat :=
   Submodule.span ℂ (Set.range (fun n : ℕ ↦ lp.single (E := fun _ : ℕ ↦ ℂ) 2 n (1 : ℂ)))
+
 private lemma natSpanCore_le_domain (Λ : ℕ → ℂ) :
     natSpanCore ≤ (MeasureTheory.lpDiagonalOp Λ).domain :=
   Submodule.span_le.mpr (by rintro _ ⟨n, rfl⟩; exact MeasureTheory.lpDiagonalOp_single_mem Λ n 1)

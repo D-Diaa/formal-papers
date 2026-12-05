@@ -66,8 +66,10 @@ section CylinderOperators
 /-- Transverse torus average `x ↦ ∫_{y : UnitAddTorus (Fin m)} f (x, y)` on `ℝ × 𝕋^m`. -/
 @[expose] def cylinderTorusAverage {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) (x : ℝ) : ℝ :=
   ∫ y : UnitAddTorus (Fin m), f (x, y)
+
 theorem cylinderTorusAverage_def {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) :
     cylinderTorusAverage f = fun x ↦ ∫ y : UnitAddTorus (Fin m), f (x, y) := rfl
+
 @[simp, grind =]
 theorem cylinderTorusAverage_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) (x : ℝ) :
     cylinderTorusAverage f x = ∫ y : UnitAddTorus (Fin m), f (x, y) := rfl
@@ -76,8 +78,10 @@ theorem cylinderTorusAverage_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) �
 @[expose] def cylinderDerivLong {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ)
     (p : ℝ × UnitAddTorus (Fin m)) : ℝ :=
   deriv (fun s : ℝ ↦ f (s, p.2)) p.1
+
 theorem cylinderDerivLong_def {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) :
     cylinderDerivLong f = fun p ↦ deriv (fun s : ℝ ↦ f (s, p.2)) p.1 := rfl
+
 @[simp, grind =]
 theorem cylinderDerivLong_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ)
     (p : ℝ × UnitAddTorus (Fin m)) :
@@ -88,9 +92,11 @@ theorem cylinderDerivLong_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → �
 @[expose] def cylinderPartDeriv {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) (i : Fin m)
     (p : ℝ × UnitAddTorus (Fin m)) : ℝ :=
   TauCeti.UnitAddTorus.torusPartDeriv (fun y ↦ f (p.1, y)) i p.2
+
 theorem cylinderPartDeriv_def {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) (i : Fin m) :
     cylinderPartDeriv f i =
       fun p ↦ TauCeti.UnitAddTorus.torusPartDeriv (fun y ↦ f (p.1, y)) i p.2 := rfl
+
 @[simp, grind =]
 theorem cylinderPartDeriv_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) (i : Fin m)
     (p : ℝ × UnitAddTorus (Fin m)) :
@@ -101,9 +107,11 @@ theorem cylinderPartDeriv_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → �
 @[expose] def cylinderGradNormSq {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ)
     (p : ℝ × UnitAddTorus (Fin m)) : ℝ :=
   cylinderDerivLong f p ^ 2 + ∑ i : Fin m, cylinderPartDeriv f i p ^ 2
+
 theorem cylinderGradNormSq_def {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ) :
     cylinderGradNormSq f =
       fun p ↦ cylinderDerivLong f p ^ 2 + ∑ i : Fin m, cylinderPartDeriv f i p ^ 2 := rfl
+
 @[simp, grind =]
 theorem cylinderGradNormSq_apply {m : ℕ} (f : ℝ × UnitAddTorus (Fin m) → ℝ)
     (p : ℝ × UnitAddTorus (Fin m)) :

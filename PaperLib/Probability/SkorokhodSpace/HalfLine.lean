@@ -239,15 +239,20 @@ instance instFunLike : FunLike (SkorokhodSpace E) ℝ≥0 E where
   coe_injective f g h := by cases f; cases g; congr
 
 @[simp] lemma toFun_eq_coe (f : SkorokhodSpace E) : f.toFun = f := rfl
+
 @[simp] lemma coe_mk (f : ℝ≥0 → E) (hf : IsCadlag f) : ⇑(⟨f, hf⟩ : SkorokhodSpace E) = f := rfl
+
 @[ext] lemma ext {f g : SkorokhodSpace E} (h : ∀ t : ℝ≥0, f t = g t) : f = g :=
   DFunLike.ext f g h
+
 lemma isCadlag (f : SkorokhodSpace E) : IsCadlag f := f.isCadlag'
+
 lemma isRightContinuous (f : SkorokhodSpace E) : IsRightContinuous f :=
   f.isCadlag.isRightContinuous
 
 /-- Constant càdlàg path equal to `c` everywhere on $\mathbb{R}_{\ge 0}$. -/
 def const (c : E) : SkorokhodSpace E := ⟨fun _ ↦ c, IsCadlag.const⟩
+
 @[simp, grind =] lemma const_apply (c : E) (t : ℝ≥0) : const c t = c := rfl
 
 /-- `SkorokhodSpace E` is inhabited by the constant path at `default` whenever `E` is inhabited. -/
@@ -261,8 +266,10 @@ instance instNontrivial [Nontrivial E] : Nontrivial (SkorokhodSpace E) := by
 /-- Canonical inclusion of continuous paths $C(\mathbb{R}_{\ge 0}, E)$ into
 `SkorokhodSpace E`. -/
 def ofContinuous (f : C(ℝ≥0, E)) : SkorokhodSpace E := ⟨f, f.continuous.isCadlag⟩
+
 @[simp, grind =] lemma ofContinuous_apply (f : C(ℝ≥0, E)) (t : ℝ≥0) :
     ofContinuous f t = f t := rfl
+
 lemma coe_ofContinuous (f : C(ℝ≥0, E)) : ⇑(ofContinuous f) = ⇑f := rfl
 
 /-- Non-surjectivity witness: `SkorokhodSpace ℝ` strictly contains
@@ -292,31 +299,38 @@ theorem exists_not_continuous_skorokhodSpace : ∃ x : SkorokhodSpace ℝ, ¬ Co
 /-- Pushforward of a càdlàg path along a continuous map $g : E \to F$. -/
 def map (g : E → F) (hg : Continuous g) (f : SkorokhodSpace E) : SkorokhodSpace F :=
   ⟨g ∘ f, f.isCadlag.continuous_comp hg⟩
+
 @[simp, grind =] lemma map_apply (g : E → F) (hg : Continuous g) (f : SkorokhodSpace E)
     (t : ℝ≥0) : f.map g hg t = g (f t) := rfl
+
 @[simp] lemma map_id (f : SkorokhodSpace E) : f.map id continuous_id = f := rfl
+
 lemma map_comp (h : F → G) (hh : Continuous h) (g : E → F) (hg : Continuous g)
     (f : SkorokhodSpace E) : (f.map g hg).map h hh = f.map (h ∘ g) (hh.comp hg) := rfl
 
 /-- Pointwise zero element of `SkorokhodSpace E`. -/
 instance instZero [Zero E] : Zero (SkorokhodSpace E) := ⟨const 0⟩
+
 @[simp, grind =] lemma zero_apply [Zero E] (t : ℝ≥0) : (0 : SkorokhodSpace E) t = 0 := rfl
 
 /-- Pointwise addition on `SkorokhodSpace E` when addition on `E` is continuous. -/
 instance instAdd [Add E] [ContinuousAdd E] : Add (SkorokhodSpace E) :=
   ⟨fun f g ↦ ⟨fun t ↦ f t + g t, f.isCadlag.add g.isCadlag⟩⟩
+
 @[simp, grind =] lemma add_apply [Add E] [ContinuousAdd E] (f g : SkorokhodSpace E) (t : ℝ≥0) :
     (f + g) t = f t + g t := rfl
 
 /-- Pointwise negation on `SkorokhodSpace E` when negation on `E` is continuous. -/
 instance instNeg [Neg E] [ContinuousNeg E] : Neg (SkorokhodSpace E) :=
   ⟨fun f ↦ ⟨fun t ↦ -f t, f.isCadlag.continuous_comp continuous_neg⟩⟩
+
 @[simp, grind =] lemma neg_apply [Neg E] [ContinuousNeg E] (f : SkorokhodSpace E) (t : ℝ≥0) :
     (-f) t = -f t := rfl
 
 /-- Pointwise subtraction on `SkorokhodSpace E` when subtraction on `E` is continuous. -/
 instance instSub [Sub E] [ContinuousSub E] : Sub (SkorokhodSpace E) :=
   ⟨fun f g ↦ ⟨fun t ↦ f t - g t, f.isCadlag.sub g.isCadlag⟩⟩
+
 @[simp, grind =] lemma sub_apply [Sub E] [ContinuousSub E] (f g : SkorokhodSpace E) (t : ℝ≥0) :
     (f - g) t = f t - g t := rfl
 
@@ -324,6 +338,7 @@ instance instSub [Sub E] [ContinuousSub E] : Sub (SkorokhodSpace E) :=
 instance instSMul {R : Type*} [SMul R E] [ContinuousConstSMul R E] :
     SMul R (SkorokhodSpace E) :=
   ⟨fun c f ↦ ⟨fun t ↦ c • f t, f.isCadlag.const_smul c⟩⟩
+
 @[simp, grind =] lemma smul_apply {R : Type*} [SMul R E] [ContinuousConstSMul R E]
     (c : R) (f : SkorokhodSpace E) (t : ℝ≥0) : (c • f) t = c • f t := rfl
 
@@ -364,32 +379,38 @@ lemma isBounded_image_Iic (x : SkorokhodSpace E) (T : ℝ≥0) :
 /-- The supremum time distortion $\sup_{t \in [0, T]} |\gamma(t) - t|$ on $[0, T]$. -/
 noncomputable def timeDistortion (γ : TimeChange) (T : ℝ≥0) : ℝ :=
   ⨆ t : Iic T, |(γ t.1 : ℝ) - (t.1 : ℝ)|
+
 lemma timeDistortion_def (γ : TimeChange) (T : ℝ≥0) :
     timeDistortion γ T = ⨆ t : Iic T, |(γ t.1 : ℝ) - (t.1 : ℝ)| := rfl
 
 /-- The supremum distance $\sup_{t \in [0, T]} \mathrm{dist}(x(\gamma(t)), y(t))$ on $[0, T]$. -/
 noncomputable def distSupAt (x y : SkorokhodSpace E) (γ : TimeChange) (T : ℝ≥0) : ℝ :=
   ⨆ t : Iic T, dist (x (γ t.1)) (y t.1)
+
 lemma distSupAt_def (x y : SkorokhodSpace E) (γ : TimeChange) (T : ℝ≥0) :
     distSupAt x y γ T = ⨆ t : Iic T, dist (x (γ t.1)) (y t.1) := rfl
 
 /-- The Skorokhod $J_1$ cost of a time change $\gamma$ between `x` and `y` on $[0, T]$. -/
 noncomputable def skorokhodCostAt (x y : SkorokhodSpace E) (T : ℝ≥0) (γ : TimeChange) : ℝ :=
   max (timeDistortion γ T) (distSupAt x y γ T)
+
 lemma skorokhodCostAt_def (x y : SkorokhodSpace E) (T : ℝ≥0) (γ : TimeChange) :
     skorokhodCostAt x y T γ = max (timeDistortion γ T) (distSupAt x y γ T) := rfl
 
 /-- Basic entourage of the Skorokhod $J_1$ uniformity on $D([0, \infty), E)$. -/
 def skorokhodEntourage (T : ℝ≥0) (ε : ℝ) : Set (SkorokhodSpace E × SkorokhodSpace E) :=
   {p | ∃ γ : TimeChange, skorokhodCostAt p.1 p.2 T γ < ε}
+
 lemma skorokhodEntourage_def (T : ℝ≥0) (ε : ℝ) :
     skorokhodEntourage (E := E) T ε = {p | ∃ γ : TimeChange, skorokhodCostAt p.1 p.2 T γ < ε} :=
   rfl
+
 @[simp, grind =] lemma mem_skorokhodEntourage_iff {T : ℝ≥0} {ε : ℝ}
     {p : SkorokhodSpace E × SkorokhodSpace E} :
     p ∈ skorokhodEntourage T ε ↔ ∃ γ : TimeChange, skorokhodCostAt p.1 p.2 T γ < ε := Iff.rfl
 
 private instance instNonemptyIic (T : ℝ≥0) : Nonempty (Iic T) := ⟨⟨0, (zero_le : (0 : ℝ≥0) ≤ T)⟩⟩
+
 private instance instCompactSpaceIic (T : ℝ≥0) : CompactSpace (Iic T) := by
   refine isCompact_iff_compactSpace.mp ?_
   have hIic : Iic T = Icc 0 T := by ext x; simp
@@ -408,8 +429,10 @@ lemma abs_coe_sub_le_timeDistortion (γ : TimeChange) {T t : ℝ≥0} (ht : t �
 /-- The time distortion `timeDistortion γ T` is non-negative. -/
 lemma timeDistortion_nonneg (γ : TimeChange) (T : ℝ≥0) : 0 ≤ timeDistortion γ T :=
   (abs_nonneg _).trans (abs_coe_sub_le_timeDistortion γ (zero_le : (0 : ℝ≥0) ≤ T))
+
 lemma timeDistortion_le {γ : TimeChange} {T : ℝ≥0} {c : ℝ}
     (h : ∀ t ≤ T, |(γ t : ℝ) - (t : ℝ)| ≤ c) : timeDistortion γ T ≤ c := ciSup_le fun t ↦ h t.1 t.2
+
 @[simp] lemma timeDistortion_refl (T : ℝ≥0) : timeDistortion (OrderIso.refl ℝ≥0) T = 0 := by
   simp [timeDistortion]
 
@@ -433,25 +456,33 @@ lemma dist_le_distSupAt (x y : SkorokhodSpace E) (γ : TimeChange) {T t : ℝ≥
 lemma distSupAt_nonneg (x y : SkorokhodSpace E) (γ : TimeChange) (T : ℝ≥0) :
     0 ≤ distSupAt x y γ T :=
   dist_nonneg.trans (dist_le_distSupAt x y γ (zero_le : (0 : ℝ≥0) ≤ T))
+
 lemma distSupAt_le {x y : SkorokhodSpace E} {γ : TimeChange} {T : ℝ≥0} {c : ℝ}
     (h : ∀ t ≤ T, dist (x (γ t)) (y t) ≤ c) : distSupAt x y γ T ≤ c := ciSup_le fun t ↦ h t.1 t.2
+
 @[simp] lemma distSupAt_self_refl (x : SkorokhodSpace E) (T : ℝ≥0) :
     distSupAt x x (OrderIso.refl ℝ≥0) T = 0 := by simp [distSupAt]
 
 lemma timeDistortion_le_skorokhodCostAt (x y : SkorokhodSpace E) (T : ℝ≥0) (γ : TimeChange) :
     timeDistortion γ T ≤ skorokhodCostAt x y T γ := le_max_left _ _
+
 lemma distSupAt_le_skorokhodCostAt (x y : SkorokhodSpace E) (T : ℝ≥0) (γ : TimeChange) :
     distSupAt x y γ T ≤ skorokhodCostAt x y T γ := le_max_right _ _
+
 /-- The Skorokhod $J_1$ cost `skorokhodCostAt x y T γ` is non-negative. -/
 lemma skorokhodCostAt_nonneg (x y : SkorokhodSpace E) (T : ℝ≥0) (γ : TimeChange) :
     0 ≤ skorokhodCostAt x y T γ :=
   (timeDistortion_nonneg γ T).trans (timeDistortion_le_skorokhodCostAt x y T γ)
+
 @[simp] lemma skorokhodCostAt_self_refl (x : SkorokhodSpace E) (T : ℝ≥0) :
     skorokhodCostAt x x T (OrderIso.refl ℝ≥0) = 0 := by simp [skorokhodCostAt]
+
 lemma skorokhodCostAt_lt_iff {x y : SkorokhodSpace E} {T : ℝ≥0} {γ : TimeChange} {ε : ℝ} :
     skorokhodCostAt x y T γ < ε ↔ timeDistortion γ T < ε ∧ distSupAt x y γ T < ε := max_lt_iff
+
 lemma skorokhodCostAt_le_iff {x y : SkorokhodSpace E} {T : ℝ≥0} {γ : TimeChange} {c : ℝ} :
     skorokhodCostAt x y T γ ≤ c ↔ timeDistortion γ T ≤ c ∧ distSupAt x y γ T ≤ c := max_le_iff
+
 /-- Monotonicity of `skorokhodCostAt` in the time horizon $T$. -/
 lemma skorokhodCostAt_mono {T₁ T₂ : ℝ≥0} (hT : T₁ ≤ T₂) (x y : SkorokhodSpace E)
     (γ : TimeChange) : skorokhodCostAt x y T₁ γ ≤ skorokhodCostAt x y T₂ γ :=

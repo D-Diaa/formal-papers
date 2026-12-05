@@ -127,7 +127,9 @@ instance instFunLike : FunLike (AlmostHom A B) A B where
 theorem ext ⦃f g : AlmostHom A B⦄ (h : ∀ x : A, f x = g x) : f = g := DFunLike.ext f g h
 
 @[simp] theorem toFun_eq_coe (f : AlmostHom A B) : f.toFun = f := rfl
+
 @[simp] theorem coe_mk (f : A → B) (hf) : ⇑(mk f hf : AlmostHom A B) = f := rfl
+
 @[simp] theorem mk_coe (f : AlmostHom A B) (hf) : mk f hf = f := ext fun _ ↦ rfl
 
 /-- Injectivity of the coercion from `AlmostHom A B` to `A → B`. -/
@@ -206,6 +208,7 @@ instance instAdd : Add (AlmostHom A B) where
         simp only [Pi.add_apply]; abel }
 
 @[norm_cast] theorem coe_add (f g : AlmostHom A B) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] theorem add_apply (f g : AlmostHom A B) (x : A) : (f + g) x = f x + g x := rfl
 
 /-- Pointwise negation of almost-homomorphisms. -/
@@ -218,6 +221,7 @@ instance instNeg : Neg (AlmostHom A B) where
         exact ⟨_, f.sub_sub_mem_defectSet x y, by simp only [Pi.neg_apply]; abel⟩ }
 
 @[norm_cast] theorem coe_neg (f : AlmostHom A B) : ⇑(-f) = -⇑f := rfl
+
 @[simp] theorem neg_apply (f : AlmostHom A B) (x : A) : (-f) x = -f x := rfl
 
 /-- Pointwise subtraction of almost-homomorphisms. -/
@@ -232,6 +236,7 @@ instance instSub : Sub (AlmostHom A B) where
         simp only [Pi.sub_apply]; abel }
 
 @[norm_cast] theorem coe_sub (f g : AlmostHom A B) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] theorem sub_apply (f g : AlmostHom A B) (x : A) : (f - g) x = f x - g x := rfl
 
 /-- Pointwise natural scalar multiplication of almost-homomorphisms. -/
@@ -291,6 +296,7 @@ def id (A : Type*) [AddCommGroup A] : AlmostHom A A where
     (Set.finite_singleton (0 : A)).subset <| by rintro _ ⟨⟨x, y⟩, rfl⟩; simp
 
 theorem coe_id {A : Type*} [AddCommGroup A] : ⇑(AlmostHom.id A) = _root_.id := rfl
+
 @[simp] theorem id_apply {A : Type*} [AddCommGroup A] (x : A) : AlmostHom.id A x = x := rfl
 
 section Comp
@@ -325,10 +331,12 @@ theorem defectSet_comp_subset (g : AlmostHom B C) (f : AlmostHom A B) :
   change g (f (x + y)) - g (f x) - g (f y) = _; rw [hfab]; abel
 
 theorem coe_comp (g : AlmostHom B C) (f : AlmostHom A B) : ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp] theorem comp_apply (g : AlmostHom B C) (f : AlmostHom A B) (x : A) :
     g.comp f x = g (f x) := rfl
 
 @[simp] theorem id_comp (f : AlmostHom A B) : (AlmostHom.id B).comp f = f := ext fun _ ↦ rfl
+
 @[simp] theorem comp_id (f : AlmostHom A B) : f.comp (AlmostHom.id A) = f := ext fun _ ↦ rfl
 
 /-- Associativity of `AlmostHom.comp`. -/
@@ -370,8 +378,11 @@ def toAlmostHom : (A →+ B) →+ AlmostHom A B where
   map_add' _ _ := AlmostHom.ext fun _ ↦ rfl
 
 theorem coe_toAlmostHom (f : A →+ B) : ⇑(toAlmostHom f) = f := rfl
+
 @[simp] theorem toAlmostHom_apply (f : A →+ B) (x : A) : toAlmostHom f x = f x := rfl
+
 @[simp] theorem toAlmostHom_id : toAlmostHom (_root_.AddMonoidHom.id A) = AlmostHom.id A := rfl
+
 @[simp] theorem toAlmostHom_comp (g : B →+ C) (f : A →+ B) :
     toAlmostHom (g.comp f) = (toAlmostHom g).comp (toAlmostHom f) := rfl
 
@@ -623,6 +634,7 @@ theorem toQuasiHom_def :
 theorem toQuasiHom_apply (f : A →+ B) : toQuasiHom f = QuasiHom.mk (toAlmostHom f) := rfl
 
 @[simp] theorem toQuasiHom_id : toQuasiHom (_root_.AddMonoidHom.id A) = QuasiHom.id A := rfl
+
 @[simp] theorem toQuasiHom_comp (g : B →+ C) (f : A →+ B) :
     toQuasiHom (g.comp f) = QuasiHom.comp (toQuasiHom g) (toQuasiHom f) := rfl
 

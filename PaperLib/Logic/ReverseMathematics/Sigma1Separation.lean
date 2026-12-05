@@ -87,23 +87,34 @@ theorem isSeqPrefixM_mPair_seqPrefix {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 
 end ExpArith
 
 private def fv {n : ℕ} (i : ℕ) (h : i < n := by omega) : L2Term n := .var ⟨i, h⟩
+
 private theorem eval_fv {M : Type*} [ExpArith M] {n : ℕ} (i : ℕ) (h : i < n) (v : Fin n → M) :
     (fv i h).eval v = v ⟨i, h⟩ := rfl
+
 private theorem snoc_mk_lt {α : Type*} {m : ℕ} (v : Fin m → α) (x : α) {i : ℕ} {h : i < m + 1}
     (hi : i < m) : Fin.snoc (α := fun _ ↦ α) v x ⟨i, h⟩ = v ⟨i, hi⟩ := by
   have heq : (⟨i, h⟩ : Fin (m + 1)) = Fin.castSucc ⟨i, hi⟩ := rfl; rw [heq, Fin.snoc_castSucc]
+
 private theorem snoc_mk_last {α : Type*} {m : ℕ} (v : Fin m → α) (x : α) {h : m < m + 1} :
     Fin.snoc (α := fun _ ↦ α) v x ⟨m, h⟩ = x := by
   have heq : (⟨m, h⟩ : Fin (m + 1)) = Fin.last m := rfl; rw [heq, Fin.snoc_last]
+
 private def mapLast₂ {m n : ℕ} (h : m ≤ n) (a b : Fin n) : Fin (m + 2) → Fin n
   | ⟨j, _⟩ => if hjm : j < m then ⟨j, Nat.lt_of_lt_of_le hjm h⟩ else if j = m then a else b
+
 private def map₂ {n : ℕ} (a b : Fin n) : Fin 2 → Fin n | ⟨0, _⟩ => a | ⟨1, _⟩ => b
+
 private theorem map₂_0 {n : ℕ} (a b : Fin n) {h : 0 < 2} : map₂ a b ⟨0, h⟩ = a := rfl
+
 private theorem map₂_1 {n : ℕ} (a b : Fin n) {h : 1 < 2} : map₂ a b ⟨1, h⟩ = b := rfl
+
 private def map₃ {n : ℕ} (a b c : Fin n) : Fin 3 → Fin n
   | ⟨0, _⟩ => a | ⟨1, _⟩ => b | ⟨2, _⟩ => c
+
 private theorem map₃_0 {n : ℕ} (a b c : Fin n) {h : 0 < 3} : map₃ a b c ⟨0, h⟩ = a := rfl
+
 private theorem map₃_1 {n : ℕ} (a b c : Fin n) {h : 1 < 3} : map₃ a b c ⟨1, h⟩ = b := rfl
+
 private theorem map₃_2 {n : ℕ} (a b c : Fin n) {h : 2 < 3} : map₃ a b c ⟨2, h⟩ = c := rfl
 
 end Helpers

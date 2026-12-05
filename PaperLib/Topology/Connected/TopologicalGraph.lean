@@ -51,6 +51,7 @@ lemma isGraphDecomposition_def {n : ℕ} (e : Fin n → Set X) :
     IsGraphDecomposition e =
       ((⋃ i, e i) = univ ∧ (∀ i, IsArcSubset (e i)) ∧
         ∀ i j, i ≠ j → e i ∩ e j ⊆ subEndPoints (e i) ∩ subEndPoints (e j)) := rfl
+
 @[simp, grind =]
 lemma isGraphDecomposition_iff {n : ℕ} {e : Fin n → Set X} :
     IsGraphDecomposition e ↔
@@ -62,6 +63,7 @@ def graphVertexSet {n : ℕ} (e : Fin n → Set X) : Set X := ⋃ i, subEndPoint
 
 lemma graphVertexSet_def {n : ℕ} (e : Fin n → Set X) :
     graphVertexSet e = ⋃ i, subEndPoints (e i) := rfl
+
 @[simp, grind =]
 lemma mem_graphVertexSet_iff {n : ℕ} {e : Fin n → Set X} {x : X} :
     x ∈ graphVertexSet e ↔ ∃ i, x ∈ subEndPoints (e i) := mem_iUnion
@@ -78,6 +80,7 @@ lemma isTopologicalGraph_def :
     IsTopologicalGraph X =
       (CompactSpace X ∧ ConnectedSpace X ∧ T2Space X ∧
         ∃ (n : ℕ) (e : Fin n → Set X), IsGraphDecomposition e) := rfl
+
 @[simp, grind =]
 lemma isTopologicalGraph_iff :
     IsTopologicalGraph X ↔
@@ -321,6 +324,7 @@ lemma branchPoints_def :
     branchPoints X =
       {x : X | ¬ ∀ V ∈ nhds x, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ U ⊆ V ∧ (frontier U).encard ≤ 2} :=
   rfl
+
 @[simp, grind =]
 lemma mem_branchPoints_iff {x : X} :
     x ∈ branchPoints X ↔
@@ -804,6 +808,7 @@ variable (X) in
 lemma isTopologicalTree_def :
     IsTopologicalTree X =
       (IsTopologicalGraph X ∧ ∀ x y : X, x ≠ y → ∃! A : Set X, IsArcBetween A x y) := rfl
+
 @[simp, grind =]
 lemma isTopologicalTree_iff :
     IsTopologicalTree X ↔

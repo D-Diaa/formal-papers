@@ -492,10 +492,13 @@ private def cylRelToConeRedCohIso (n : ℕ) :
 
 private def cylInclHom : TopCat.of X ⟶ (mappingCylinderSourcePair f).snd :=
   TopCat.ofHom (MappingCylinder.inclHomeomorph f)
+
 private def cylInclSymmHom : (mappingCylinderSourcePair f).snd ⟶ TopCat.of X :=
   TopCat.ofHom (MappingCylinder.inclHomeomorph f).symm
+
 private def cylMkBaseHom : TopCat.of Y ⟶ (mappingCylinderSourcePair f).fst :=
   TopCat.ofHom (MappingCylinder.mkBase f)
+
 private def cylProjHom : (mappingCylinderSourcePair f).fst ⟶ TopCat.of Y :=
   TopCat.ofHom (MappingCylinder.proj f)
 

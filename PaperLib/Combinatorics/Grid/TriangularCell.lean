@@ -79,15 +79,22 @@ section TriangularLatticeEmbedding
 
 /-- First unit basis vector `(1, 0)` of the planar triangular lattice. -/
 def triBasisVec1 : EuclideanSpace ℝ (Fin 2) := !₂[1, 0]
+
 /-- Second unit basis vector `(-1 / 2, Real.sqrt 3 / 2)` of the planar triangular lattice. -/
 noncomputable def triBasisVec2 : EuclideanSpace ℝ (Fin 2) := !₂[-1 / 2, Real.sqrt 3 / 2]
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.triBasisVec1`. -/
 lemma triBasisVec1_def : triBasisVec1 = !₂[(1 : ℝ), 0] := by rfl
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.triBasisVec2`. -/
 lemma triBasisVec2_def : triBasisVec2 = !₂[-1 / 2, Real.sqrt 3 / 2] := by rfl
+
 @[simp, grind =] lemma triBasisVec1_apply_zero : triBasisVec1 0 = 1 := by rfl
+
 @[simp, grind =] lemma triBasisVec1_apply_one : triBasisVec1 1 = 0 := by rfl
+
 @[simp, grind =] lemma triBasisVec2_apply_zero : triBasisVec2 0 = -1 / 2 := by rfl
+
 @[simp, grind =] lemma triBasisVec2_apply_one : triBasisVec2 1 = Real.sqrt 3 / 2 := by rfl
 
 /-- The first lattice basis vector `triBasisVec1` has Euclidean norm $1$. -/
@@ -111,15 +118,19 @@ theorem inner_triBasisVec1_triBasisVec2 : inner ℝ triBasisVec1 triBasisVec2 = 
 `(x : ℝ) • triBasisVec1 + (y : ℝ) • triBasisVec2`. -/
 noncomputable def triLatticeEmbed (p : ℤ × ℤ) : EuclideanSpace ℝ (Fin 2) :=
   (p.1 : ℝ) • triBasisVec1 + (p.2 : ℝ) • triBasisVec2
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.triLatticeEmbed`. -/
 lemma triLatticeEmbed_def (p : ℤ × ℤ) :
     triLatticeEmbed p = (p.1 : ℝ) • triBasisVec1 + (p.2 : ℝ) • triBasisVec2 := by rfl
+
 @[simp, grind =] lemma triLatticeEmbed_zero : triLatticeEmbed 0 = 0 := by
   simp [triLatticeEmbed_def]
+
 /-- `triLatticeEmbed` is additive on `ℤ × ℤ`. -/
 lemma triLatticeEmbed_add (p q : ℤ × ℤ) :
     triLatticeEmbed (p + q) = triLatticeEmbed p + triLatticeEmbed q := by
   simp only [triLatticeEmbed_def, Prod.fst_add, Prod.snd_add, Int.cast_add, add_smul]; abel
+
 /-- `triLatticeEmbed` preserves differences on `ℤ × ℤ`. -/
 lemma triLatticeEmbed_sub (p q : ℤ × ℤ) :
     triLatticeEmbed (p - q) = triLatticeEmbed p - triLatticeEmbed q := by
@@ -151,17 +162,22 @@ noncomputable def triBasisEquiv : EuclideanSpace ℝ (Fin 2) ≃ₗ[ℝ] ℝ × 
 /-- Coordinate expansion of `PaperLib.Combinatorics.Grid.triBasisEquiv`. -/
 lemma triBasisEquiv_apply (p : EuclideanSpace ℝ (Fin 2)) :
     triBasisEquiv p = (p 0 + p 1 / Real.sqrt 3, 2 * p 1 / Real.sqrt 3) := by rfl
+
 @[simp, grind =] lemma triBasisEquiv_symm_apply (q : ℝ × ℝ) :
     triBasisEquiv.symm q = q.1 • triBasisVec1 + q.2 • triBasisVec2 := by rfl
+
 @[simp, grind =] lemma triBasisEquiv_triBasisVec1 : triBasisEquiv triBasisVec1 = (1, 0) := by
   ext <;> simp [triBasisEquiv_apply]
+
 @[simp, grind =] lemma triBasisEquiv_triBasisVec2 : triBasisEquiv triBasisVec2 = (0, 1) := by
   have hsqrt : Real.sqrt 3 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
   ext <;> simp only [triBasisEquiv_apply, triBasisVec2_apply_zero, triBasisVec2_apply_one] <;>
     field_simp [hsqrt]; ring
+
 /-- Evaluation of `triBasisEquiv` on `x • triBasisVec1 + y • triBasisVec2`. -/
 lemma triBasisEquiv_apply_basis (x y : ℝ) :
     triBasisEquiv (x • triBasisVec1 + y • triBasisVec2) = (x, y) := by simp
+
 @[simp, grind =] lemma triBasisEquiv_triLatticeEmbed (p : ℤ × ℤ) :
     triBasisEquiv (triLatticeEmbed p) = ((p.1 : ℝ), (p.2 : ℝ)) := by
   rw [triLatticeEmbed_def, triBasisEquiv_apply_basis]
@@ -265,12 +281,15 @@ instance instNontrivialTriCell : Nontrivial TriCell :=
 def TriCell.verts (t : TriCell) : Finset (ℤ × ℤ) := match t.orientation with
   | .up => {t.anchor, (t.anchor.1 + 1, t.anchor.2), (t.anchor.1 + 1, t.anchor.2 + 1)}
   | .down => {t.anchor, (t.anchor.1, t.anchor.2 + 1), (t.anchor.1 + 1, t.anchor.2 + 1)}
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.TriCell.verts`. -/
 lemma TriCell.verts_def (t : TriCell) : t.verts = match t.orientation with
     | .up => {t.anchor, (t.anchor.1 + 1, t.anchor.2), (t.anchor.1 + 1, t.anchor.2 + 1)}
     | .down => {t.anchor, (t.anchor.1, t.anchor.2 + 1), (t.anchor.1 + 1, t.anchor.2 + 1)} := by rfl
+
 @[simp, grind =] lemma TriCell.verts_up (p : ℤ × ℤ) :
     (⟨.up, p⟩ : TriCell).verts = {p, (p.1 + 1, p.2), (p.1 + 1, p.2 + 1)} := by rfl
+
 @[simp, grind =] lemma TriCell.verts_down (p : ℤ × ℤ) :
     (⟨.down, p⟩ : TriCell).verts = {p, (p.1, p.2 + 1), (p.1 + 1, p.2 + 1)} := by rfl
 
@@ -318,6 +337,7 @@ def TriCell.edges (t : TriCell) : Finset (Sym2 (ℤ × ℤ)) := match t.orientat
   | .down => {s(t.anchor, (t.anchor.1, t.anchor.2 + 1)),
       s((t.anchor.1, t.anchor.2 + 1), (t.anchor.1 + 1, t.anchor.2 + 1)),
       s(t.anchor, (t.anchor.1 + 1, t.anchor.2 + 1))}
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.TriCell.edges`. -/
 lemma TriCell.edges_def (t : TriCell) : t.edges = match t.orientation with
     | .up => {s(t.anchor, (t.anchor.1 + 1, t.anchor.2)),
@@ -326,9 +346,11 @@ lemma TriCell.edges_def (t : TriCell) : t.edges = match t.orientation with
     | .down => {s(t.anchor, (t.anchor.1, t.anchor.2 + 1)),
         s((t.anchor.1, t.anchor.2 + 1), (t.anchor.1 + 1, t.anchor.2 + 1)),
         s(t.anchor, (t.anchor.1 + 1, t.anchor.2 + 1))} := by rfl
+
 @[simp, grind =] lemma TriCell.edges_up (p : ℤ × ℤ) : (⟨.up, p⟩ : TriCell).edges =
     {s(p, (p.1 + 1, p.2)), s((p.1 + 1, p.2), (p.1 + 1, p.2 + 1)),
       s(p, (p.1 + 1, p.2 + 1))} := by rfl
+
 @[simp, grind =] lemma TriCell.edges_down (p : ℤ × ℤ) : (⟨.down, p⟩ : TriCell).edges =
     {s(p, (p.1, p.2 + 1)), s((p.1, p.2 + 1), (p.1 + 1, p.2 + 1)),
       s(p, (p.1 + 1, p.2 + 1))} := by rfl
@@ -370,16 +392,19 @@ noncomputable def TriCell.openInterior (t : TriCell) : Set (EuclideanSpace ℝ (
   {p | let (x, y) := triBasisEquiv p; let (a, b) := t.anchor
     (a : ℝ) < x ∧ x < a + 1 ∧ (b : ℝ) < y ∧ y < b + 1 ∧
       match t.orientation with | .up => y - b < x - a | .down => x - a < y - b}
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.TriCell.openInterior`. -/
 lemma TriCell.openInterior_def (t : TriCell) :
     t.openInterior = {p | let (x, y) := triBasisEquiv p; let (a, b) := t.anchor
       (a : ℝ) < x ∧ x < a + 1 ∧ (b : ℝ) < y ∧ y < b + 1 ∧
         match t.orientation with | .up => y - b < x - a | .down => x - a < y - b} := by rfl
+
 /-- Upward unit cell open-interior coordinate characterization. -/
 lemma TriCell.mem_openInterior_up {a b : ℤ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ (⟨.up, (a, b)⟩ : TriCell).openInterior ↔ (a : ℝ) < (triBasisEquiv p).1 ∧
       (triBasisEquiv p).1 < a + 1 ∧ (b : ℝ) < (triBasisEquiv p).2 ∧
       (triBasisEquiv p).2 < b + 1 ∧ (triBasisEquiv p).2 - b < (triBasisEquiv p).1 - a := Iff.rfl
+
 /-- Downward unit cell open-interior coordinate characterization. -/
 lemma TriCell.mem_openInterior_down {a b : ℤ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ (⟨.down, (a, b)⟩ : TriCell).openInterior ↔ (a : ℝ) < (triBasisEquiv p).1 ∧
@@ -436,9 +461,11 @@ theorem TriCell.openInterior_nonempty (t : TriCell) : t.openInterior.Nonempty :=
 /-- Closed Euclidean triangle of `t`, defined as the convex hull of its embedded vertices. -/
 noncomputable def TriCell.closedTriangle (t : TriCell) : Set (EuclideanSpace ℝ (Fin 2)) :=
   convexHull ℝ (triLatticeEmbed '' (t.verts : Set (ℤ × ℤ)))
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.TriCell.closedTriangle`. -/
 lemma TriCell.closedTriangle_def (t : TriCell) :
     t.closedTriangle = convexHull ℝ (triLatticeEmbed '' (t.verts : Set (ℤ × ℤ))) := by rfl
+
 /-- Every embedded vertex of `t` lies in `t.closedTriangle`. -/
 lemma TriCell.triLatticeEmbed_mem_closedTriangle {t : TriCell} {v : ℤ × ℤ} (hv : v ∈ t.verts) :
     triLatticeEmbed v ∈ t.closedTriangle := subset_convexHull ℝ _ ⟨v, hv, rfl⟩
@@ -487,14 +514,17 @@ def triDualGraph : SimpleGraph TriCell where
   Adj t₁ t₂ := t₁ ≠ t₂ ∧ ∃ e, e ∈ t₁.edges ∧ e ∈ t₂.edges
   symm := ⟨fun _ _ ⟨hne, e, h1, h2⟩ ↦ ⟨hne.symm, e, h2, h1⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.triDualGraph`. -/
 lemma triDualGraph_def :
     triDualGraph =
       { Adj := fun t₁ t₂ ↦ t₁ ≠ t₂ ∧ ∃ e, e ∈ t₁.edges ∧ e ∈ t₂.edges
         symm := ⟨fun _ _ ⟨hne, e, h1, h2⟩ ↦ ⟨hne.symm, e, h2, h1⟩⟩
         loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩ } := by rfl
+
 @[simp, grind =] lemma triDualGraph_adj {t₁ t₂ : TriCell} :
     triDualGraph.Adj t₁ t₂ ↔ t₁ ≠ t₂ ∧ ∃ e, e ∈ t₁.edges ∧ e ∈ t₂.edges := Iff.rfl
+
 /-- Decidable adjacency instance for the dual honeycomb graph `triDualGraph`. -/
 instance instDecidableRelTriDualGraphAdj : DecidableRel triDualGraph.Adj :=
   fun t₁ t₂ ↦ inferInstanceAs (Decidable (t₁ ≠ t₂ ∧ ∃ e ∈ t₁.edges, e ∈ t₂.edges))
@@ -505,14 +535,17 @@ def TriCell.neighbors (t : TriCell) : Finset TriCell := match t.orientation with
       ⟨.down, (t.anchor.1, t.anchor.2 - 1)⟩}
   | .down => {⟨.up, t.anchor⟩, ⟨.up, (t.anchor.1 - 1, t.anchor.2)⟩,
       ⟨.up, (t.anchor.1, t.anchor.2 + 1)⟩}
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.TriCell.neighbors`. -/
 lemma TriCell.neighbors_def (t : TriCell) : t.neighbors = match t.orientation with
     | .up => {⟨.down, t.anchor⟩, ⟨.down, (t.anchor.1 + 1, t.anchor.2)⟩,
         ⟨.down, (t.anchor.1, t.anchor.2 - 1)⟩}
     | .down => {⟨.up, t.anchor⟩, ⟨.up, (t.anchor.1 - 1, t.anchor.2)⟩,
         ⟨.up, (t.anchor.1, t.anchor.2 + 1)⟩} := by rfl
+
 @[simp, grind =] lemma TriCell.neighbors_up (p : ℤ × ℤ) : (⟨.up, p⟩ : TriCell).neighbors =
     {⟨.down, p⟩, ⟨.down, (p.1 + 1, p.2)⟩, ⟨.down, (p.1, p.2 - 1)⟩} := by rfl
+
 @[simp, grind =] lemma TriCell.neighbors_down (p : ℤ × ℤ) : (⟨.down, p⟩ : TriCell).neighbors =
     {⟨.up, p⟩, ⟨.up, (p.1 - 1, p.2)⟩, ⟨.up, (p.1, p.2 + 1)⟩} := by rfl
 
@@ -576,21 +609,26 @@ private lemma mem_edges_up_down_iff {a₁ b₁ a₂ b₂ : ℤ} :
 /-- Finite enumeration of the neighbor set of a cell `t` in `triDualGraph`. -/
 instance instFintypeTriDualGraphNeighborSet (t : TriCell) : Fintype (triDualGraph.neighborSet t) :=
   Fintype.ofFinset t.neighbors fun _ ↦ mem_triCell_neighbors
+
 @[simp] lemma triDualGraph_neighborFinset (t : TriCell) :
     triDualGraph.neighborFinset t = t.neighbors := by
   ext s; simp only [SimpleGraph.mem_neighborFinset, mem_triCell_neighbors]
+
 /-- Every cell in `triDualGraph` has degree $3$. -/
 @[simp] theorem triDualGraph_degree (t : TriCell) : triDualGraph.degree t = 3 := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree, triDualGraph_neighborFinset,
     card_triCell_neighbors]
+
 /-- The dual honeycomb graph `triDualGraph` is regular of degree $3$. -/
 theorem isRegularOfDegree_triDualGraph : triDualGraph.IsRegularOfDegree 3 := triDualGraph_degree
+
 /-- Adjacent cells in `triDualGraph` have opposite orientations. -/
 theorem triDualGraph_adj_orientation_ne {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     t₁.orientation ≠ t₂.orientation := by
   rw [← mem_triCell_neighbors] at h; rcases t₁ with ⟨o₁, ⟨a₁, b₁⟩⟩; cases o₁ <;>
   · simp only [TriCell.neighbors_up, TriCell.neighbors_down, Finset.mem_insert,
       Finset.mem_singleton] at h; rcases h with rfl | rfl | rfl <;> simp
+
 /-- Explicit bipartition of `triDualGraph` into `up` cells and `down` cells. -/
 theorem triDualGraph_isBipartiteWith : triDualGraph.IsBipartiteWith
     {t : TriCell | t.orientation = .up} {t : TriCell | t.orientation = .down} := by
@@ -600,6 +638,7 @@ theorem triDualGraph_isBipartiteWith : triDualGraph.IsBipartiteWith
     cases h1 : t₁.orientation <;> cases h2 : t₂.orientation
     exacts [(hne (h1.trans h2.symm)).elim, Or.inl ⟨rfl, rfl⟩, Or.inr ⟨rfl, rfl⟩,
       (hne (h1.trans h2.symm)).elim]
+
 /-- The dual honeycomb graph `triDualGraph` is bipartite. -/
 theorem triDualGraph_isBipartite : triDualGraph.IsBipartite :=
   triDualGraph_isBipartiteWith.isBipartite
@@ -638,6 +677,7 @@ theorem existsUnique_mem_edges_of_triDualGraph_adj {t₁ t₂ : TriCell}
   rcases t₁ with ⟨o₁, ⟨a₁, b₁⟩⟩; rcases t₂ with ⟨o₂, ⟨a₂, b₂⟩⟩; cases o₁ <;> cases o₂
   exacts [(hne rfl).elim, existsUnique_mem_edges_up h,
     by simpa only [and_comm] using existsUnique_mem_edges_up h.symm, (hne rfl).elim]
+
 /-- The unique lattice edge shared by two adjacent triangle cells `t₁` and `t₂`. -/
 def TriCell.sharedEdge (t₁ t₂ : TriCell) (h : triDualGraph.Adj t₁ t₂) : Sym2 (ℤ × ℤ) :=
   match h1 : t₁.orientation, h2 : t₂.orientation with
@@ -647,6 +687,7 @@ def TriCell.sharedEdge (t₁ t₂ : TriCell) (h : triDualGraph.Adj t₁ t₂) : 
     else if t₁.anchor = (a + 1, b) then s((a + 1, b), (a + 1, b + 1)) else s((a, b), (a + 1, b))
   | .up, .up => False.elim (triDualGraph_adj_orientation_ne h (h1.trans h2.symm))
   | .down, .down => False.elim (triDualGraph_adj_orientation_ne h (h1.trans h2.symm))
+
 private lemma TriCell.sharedEdge_mem_aux {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂)
     (ho1 : t₁.orientation = .up) :
     t₁.sharedEdge t₂ h ∈ t₁.edges ∧ t₁.sharedEdge t₂ h ∈ t₂.edges := by
@@ -657,12 +698,14 @@ private lemma TriCell.sharedEdge_mem_aux {t₁ t₂ : TriCell} (h : triDualGraph
   have h3 : (a, b - 1) ≠ (a + 1, b) := by simp
   rcases h with rfl | rfl | rfl <;>
     simp [TriCell.sharedEdge, h1, h2, h3, show b - 1 + 1 = b by omega]
+
 /-- `TriCell.sharedEdge` is symmetric in its two cell arguments. -/
 theorem TriCell.sharedEdge_symm {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     t₁.sharedEdge t₂ h = t₂.sharedEdge t₁ h.symm := by
   rcases t₁ with ⟨o₁, p₁⟩; rcases t₂ with ⟨o₂, p₂⟩; cases o₁ <;> cases o₂
   exacts [False.elim (triDualGraph_adj_orientation_ne h rfl), rfl, rfl,
     False.elim (triDualGraph_adj_orientation_ne h rfl)]
+
 /-- The shared edge `t₁.sharedEdge t₂ h` belongs to `t₁.edges`. -/
 theorem TriCell.sharedEdge_mem_left {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     t₁.sharedEdge t₂ h ∈ t₁.edges := by
@@ -672,15 +715,18 @@ theorem TriCell.sharedEdge_mem_left {t₁ t₂ : TriCell} (h : triDualGraph.Adj 
   · exact (TriCell.sharedEdge_mem_aux h h1).1
   · rw [TriCell.sharedEdge_symm]; exact (TriCell.sharedEdge_mem_aux h.symm h2).2
   · exact (hne (h1.trans h2.symm)).elim
+
 /-- The shared edge `t₁.sharedEdge t₂ h` belongs to `t₂.edges`. -/
 theorem TriCell.sharedEdge_mem_right {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     t₁.sharedEdge t₂ h ∈ t₂.edges := by
   rw [TriCell.sharedEdge_symm]; exact TriCell.sharedEdge_mem_left h.symm
+
 /-- Any edge belonging to both `t₁.edges` and `t₂.edges` equals `t₁.sharedEdge t₂ h`. -/
 theorem TriCell.sharedEdge_eq_of_mem {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂)
     {e : Sym2 (ℤ × ℤ)} (he1 : e ∈ t₁.edges) (he2 : e ∈ t₂.edges) : e = t₁.sharedEdge t₂ h :=
   (existsUnique_mem_edges_of_triDualGraph_adj h).unique ⟨he1, he2⟩
     ⟨TriCell.sharedEdge_mem_left h, TriCell.sharedEdge_mem_right h⟩
+
 /-- The edge intersection of two adjacent triangle cells is `{t₁.sharedEdge t₂ h}`. -/
 theorem TriCell.inter_edges_eq_singleton {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     t₁.edges ∩ t₂.edges = {t₁.sharedEdge t₂ h} := by
@@ -692,12 +738,14 @@ theorem TriCell.inter_edges_eq_singleton {t₁ t₂ : TriCell} (h : triDualGraph
     ⟨.up, (a, b)⟩ ⟨.down, (a, b)⟩ := by rw [← mem_triCell_neighbors]; simp) :
     TriCell.sharedEdge ⟨.up, (a, b)⟩ ⟨.down, (a, b)⟩ h = s((a, b), (a + 1, b + 1)) := by
   simp [TriCell.sharedEdge]
+
 @[simp, grind =] lemma TriCell.sharedEdge_up_down_right (a b : ℤ) (h : triDualGraph.Adj
     ⟨.up, (a, b)⟩ ⟨.down, (a + 1, b)⟩ := by rw [← mem_triCell_neighbors]; simp) :
     TriCell.sharedEdge ⟨.up, (a, b)⟩ ⟨.down, (a + 1, b)⟩ h =
       s((a + 1, b), (a + 1, b + 1)) := by
   have hne : (a + 1, b) ≠ (a, b) := by simp
   simp [TriCell.sharedEdge, hne]
+
 @[simp, grind =] lemma TriCell.sharedEdge_up_down_below (a b : ℤ) (h : triDualGraph.Adj
     ⟨.up, (a, b)⟩ ⟨.down, (a, b - 1)⟩ := by rw [← mem_triCell_neighbors]; simp) :
     TriCell.sharedEdge ⟨.up, (a, b)⟩ ⟨.down, (a, b - 1)⟩ h = s((a, b), (a + 1, b)) := by
@@ -724,6 +772,7 @@ inductive LozengeOrientation
 /-- Finite enumeration instance for the three `LozengeOrientation` values. -/
 instance instFintypeLozengeOrientation : Fintype LozengeOrientation :=
   ⟨{.leftTilted, .rightTilted, .vertical}, fun x ↦ by cases x <;> simp⟩
+
 /-- Orientation of the lozenge formed by an adjacent pair `(t₁, t₂)` in `triDualGraph`. -/
 def lozengeOrientation (t₁ t₂ : TriCell) (h : triDualGraph.Adj t₁ t₂) : LozengeOrientation :=
   match h1 : t₁.orientation, h2 : t₂.orientation with
@@ -733,27 +782,32 @@ def lozengeOrientation (t₁ t₂ : TriCell) (h : triDualGraph.Adj t₁ t₂) : 
     else if t₁.anchor = (t₂.anchor.1 + 1, t₂.anchor.2) then .rightTilted else .vertical
   | .up, .up => False.elim (triDualGraph_adj_orientation_ne h (h1.trans h2.symm))
   | .down, .down => False.elim (triDualGraph_adj_orientation_ne h (h1.trans h2.symm))
+
 /-- `lozengeOrientation` is symmetric in its two adjacent cells. -/
 theorem lozengeOrientation_symm {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     lozengeOrientation t₁ t₂ h = lozengeOrientation t₂ t₁ h.symm := by
   rcases t₁ with ⟨o₁, p₁⟩; rcases t₂ with ⟨o₂, p₂⟩; cases o₁ <;> cases o₂
   exacts [False.elim (triDualGraph_adj_orientation_ne h rfl), rfl, rfl,
     False.elim (triDualGraph_adj_orientation_ne h rfl)]
+
 @[simp, grind =] lemma lozengeOrientation_up_down_self (a b : ℤ) (h : triDualGraph.Adj
     ⟨.up, (a, b)⟩ ⟨.down, (a, b)⟩ := by rw [← mem_triCell_neighbors]; simp) :
     lozengeOrientation ⟨.up, (a, b)⟩ ⟨.down, (a, b)⟩ h = .leftTilted := by
   simp [lozengeOrientation]
+
 @[simp, grind =] lemma lozengeOrientation_up_down_right (a b : ℤ) (h : triDualGraph.Adj
     ⟨.up, (a, b)⟩ ⟨.down, (a + 1, b)⟩ := by rw [← mem_triCell_neighbors]; simp) :
     lozengeOrientation ⟨.up, (a, b)⟩ ⟨.down, (a + 1, b)⟩ h = .rightTilted := by
   have hne : (a + 1, b) ≠ (a, b) := by simp
   simp [lozengeOrientation, hne]
+
 @[simp, grind =] lemma lozengeOrientation_up_down_below (a b : ℤ) (h : triDualGraph.Adj
     ⟨.up, (a, b)⟩ ⟨.down, (a, b - 1)⟩ := by rw [← mem_triCell_neighbors]; simp) :
     lozengeOrientation ⟨.up, (a, b)⟩ ⟨.down, (a, b - 1)⟩ h = .vertical := by
   have h1 : (a, b - 1) ≠ (a, b) := by simp
   have h2 : (a, b - 1) ≠ (a + 1, b) := by simp
   simp [lozengeOrientation, h1, h2]
+
 private lemma lozengeOrientation_sharedEdge_up {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂)
     (ho1 : t₁.orientation = .up) :
     (lozengeOrientation t₁ t₂ h = .leftTilted ∧
@@ -770,6 +824,7 @@ private lemma lozengeOrientation_sharedEdge_up {t₁ t₂ : TriCell} (h : triDua
     exact ⟨lozengeOrientation_up_down_right a b, a, b, TriCell.sharedEdge_up_down_right a b⟩
   · right; right; refine ⟨lozengeOrientation_up_down_below a b, a, b - 1, ?_⟩
     rw [TriCell.sharedEdge_up_down_below, show b - 1 + 1 = b by omega]
+
 private lemma lozengeOrientation_sharedEdge_cases {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     (lozengeOrientation t₁ t₂ h = .leftTilted ∧
       ∃ a b : ℤ, t₁.sharedEdge t₂ h = s((a, b), (a + 1, b + 1))) ∨
@@ -784,11 +839,13 @@ private lemma lozengeOrientation_sharedEdge_cases {t₁ t₂ : TriCell} (h : tri
   · rw [lozengeOrientation_symm h, TriCell.sharedEdge_symm h]
     exact lozengeOrientation_sharedEdge_up h.symm h2
   · exact (hne (h1.trans h2.symm)).elim
+
 private lemma sharedEdge_dir_disjoint (a₁ b₁ a₂ b₂ : ℤ) :
     s((a₁, b₁), (a₁ + 1, b₁ + 1)) ≠ s((a₂ + 1, b₂), (a₂ + 1, b₂ + 1)) ∧
     s((a₁, b₁), (a₁ + 1, b₁ + 1)) ≠ s((a₂, b₂ + 1), (a₂ + 1, b₂ + 1)) ∧
     s((a₁ + 1, b₁), (a₁ + 1, b₁ + 1)) ≠ s((a₂, b₂ + 1), (a₂ + 1, b₂ + 1)) := by
   simp only [ne_eq, Sym2.eq, Sym2.rel_iff', Prod.mk.injEq, Prod.swap_prod_mk]; omega
+
 /-- A lozenge has orientation `leftTilted` iff its shared edge is `s((a, b), (a + 1, b + 1))`. -/
 theorem lozengeOrientation_eq_leftTilted_iff {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
     lozengeOrientation t₁ t₂ h = .leftTilted ↔
@@ -798,6 +855,7 @@ theorem lozengeOrientation_eq_leftTilted_iff {t₁ t₂ : TriCell} (h : triDualG
   simp only [ho, he, reduceCtorEq, true_iff, false_iff, not_exists]
   exacts [⟨a, b, rfl⟩, fun a' b' heq ↦ (sharedEdge_dir_disjoint a' b' a b).1 heq.symm,
     fun a' b' heq ↦ (sharedEdge_dir_disjoint a' b' a b).2.1 heq.symm]
+
 /-- A lozenge has orientation `rightTilted` iff its shared edge is
 `s((a + 1, b), (a + 1, b + 1))`. -/
 theorem lozengeOrientation_eq_rightTilted_iff {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
@@ -808,6 +866,7 @@ theorem lozengeOrientation_eq_rightTilted_iff {t₁ t₂ : TriCell} (h : triDual
   simp only [ho, he, reduceCtorEq, true_iff, false_iff, not_exists]
   exacts [fun a' b' heq ↦ (sharedEdge_dir_disjoint a b a' b').1 heq, ⟨a, b, rfl⟩,
     fun a' b' heq ↦ (sharedEdge_dir_disjoint a' b' a b).2.2 heq.symm]
+
 /-- A lozenge has orientation `vertical` iff its shared edge is
 `s((a, b + 1), (a + 1, b + 1))`. -/
 theorem lozengeOrientation_eq_vertical_iff {t₁ t₂ : TriCell} (h : triDualGraph.Adj t₁ t₂) :
@@ -818,22 +877,27 @@ theorem lozengeOrientation_eq_vertical_iff {t₁ t₂ : TriCell} (h : triDualGra
   simp only [ho, he, reduceCtorEq, true_iff, false_iff, not_exists]
   exacts [fun a' b' heq ↦ (sharedEdge_dir_disjoint a b a' b').2.1 heq,
     fun a' b' heq ↦ (sharedEdge_dir_disjoint a b a' b').2.2 heq, ⟨a, b, rfl⟩]
+
 /-- A finite set `L : Finset TriCell` is a lozenge if `L = {t₁, t₂}` for two adjacent triangle
 cells `t₁, t₂` in `triDualGraph`. -/
 def IsLozenge (L : Finset TriCell) : Prop :=
   ∃ t₁ t₂ : TriCell, triDualGraph.Adj t₁ t₂ ∧ L = {t₁, t₂}
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.IsLozenge`. -/
 lemma isLozenge_def (L : Finset TriCell) :
     IsLozenge L = ∃ t₁ t₂ : TriCell, triDualGraph.Adj t₁ t₂ ∧ L = {t₁, t₂} := by rfl
+
 @[grind =] lemma isLozenge_iff {L : Finset TriCell} :
     IsLozenge L ↔ ∃ t₁ t₂ : TriCell, triDualGraph.Adj t₁ t₂ ∧ L = {t₁, t₂} := Iff.rfl
 
 /-- Every lozenge is nonempty. -/
 theorem IsLozenge.nonempty {L : Finset TriCell} (hL : IsLozenge L) : L.Nonempty := by
   rcases hL with ⟨t₁, _, _, rfl⟩; exact ⟨t₁, Finset.mem_insert_self t₁ _⟩
+
 /-- Every lozenge has cardinality `2`. -/
 theorem IsLozenge.card_eq_two {L : Finset TriCell} (hL : IsLozenge L) : #L = 2 := by
   rcases hL with ⟨t₁, t₂, hadj, rfl⟩; exact Finset.card_pair hadj.ne
+
 /-- A pair `{t₁, t₂}` is a lozenge if and only if `t₁` and `t₂` are adjacent in `triDualGraph`. -/
 theorem isLozenge_pair_iff {t₁ t₂ : TriCell} :
     IsLozenge ({t₁, t₂} : Finset TriCell) ↔ triDualGraph.Adj t₁ t₂ := by
@@ -850,15 +914,18 @@ theorem isLozenge_pair_iff {t₁ t₂ : TriCell} :
     rw [h, Finset.pair_eq_singleton, Finset.card_singleton] at hcard; omega
   rcases h1 with rfl | rfl <;> rcases h2 with rfl | rfl
   exacts [(hne rfl).elim, hadj, hadj.symm, (hne rfl).elim]
+
 private lemma filter_orientation_pair_of_adj {t₁ t₂ : TriCell} (hadj : triDualGraph.Adj t₁ t₂)
     (o : TriOrientation) : #(({t₁, t₂} : Finset TriCell).filter fun t ↦ t.orientation = o) = 1 := by
   have hne_or := triDualGraph_adj_orientation_ne hadj
   cases h1 : t₁.orientation <;> cases h2 : t₂.orientation <;> cases o <;>
     simp_all [Finset.filter_insert, Finset.filter_singleton]
+
 /-- Every lozenge contains exactly one `up`-oriented triangle cell. -/
 theorem IsLozenge.card_up_eq_one {L : Finset TriCell} (hL : IsLozenge L) :
     #(L.filter fun t ↦ t.orientation = .up) = 1 := by
   rcases hL with ⟨t₁, t₂, hadj, rfl⟩; exact filter_orientation_pair_of_adj hadj .up
+
 /-- Every lozenge contains exactly one `down`-oriented triangle cell. -/
 theorem IsLozenge.card_down_eq_one {L : Finset TriCell} (hL : IsLozenge L) :
     #(L.filter fun t ↦ t.orientation = .down) = 1 := by
@@ -868,10 +935,12 @@ theorem IsLozenge.card_down_eq_one {L : Finset TriCell} (hL : IsLozenge L) :
 noncomputable def openEdgeSegment (e : Sym2 (ℤ × ℤ)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   Sym2.lift ⟨fun u v ↦ openSegment ℝ (triLatticeEmbed u) (triLatticeEmbed v),
     fun _ _ ↦ openSegment_symm ℝ _ _⟩ e
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.openEdgeSegment`. -/
 lemma openEdgeSegment_def (e : Sym2 (ℤ × ℤ)) :
     openEdgeSegment e = Sym2.lift ⟨fun u v ↦ openSegment ℝ (triLatticeEmbed u) (triLatticeEmbed v),
       fun _ _ ↦ openSegment_symm ℝ _ _⟩ e := by rfl
+
 @[simp, grind =] lemma openEdgeSegment_mk (u v : ℤ × ℤ) :
     openEdgeSegment s(u, v) = openSegment ℝ (triLatticeEmbed u) (triLatticeEmbed v) := by rfl
 
@@ -983,10 +1052,12 @@ union of cell interiors in `L` and open segments of edges shared by distinct cel
 noncomputable def openInterior (L : Finset TriCell) : Set (EuclideanSpace ℝ (Fin 2)) :=
   (⋃ t ∈ L, t.openInterior) ∪
     ⋃ t₁ ∈ L, ⋃ t₂ ∈ L, ⋃ (_ : t₁ ≠ t₂), ⋃ e ∈ t₁.edges ∩ t₂.edges, openEdgeSegment e
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.Grid.Lozenge.openInterior`. -/
 lemma openInterior_def (L : Finset TriCell) :
     openInterior L = (⋃ t ∈ L, t.openInterior) ∪
       ⋃ t₁ ∈ L, ⋃ t₂ ∈ L, ⋃ (_ : t₁ ≠ t₂), ⋃ e ∈ t₁.edges ∩ t₂.edges, openEdgeSegment e := by rfl
+
 /-- Membership characterization for `PaperLib.Combinatorics.Grid.Lozenge.openInterior`. -/
 theorem mem_openInterior {L : Finset TriCell} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ openInterior L ↔ (∃ t ∈ L, p ∈ t.openInterior) ∨
@@ -1079,9 +1150,11 @@ section LozengeTiling
 /-- A finite partition `P` of a finite triangle-cell region `R : Finset TriCell` is a lozenge
 tiling if every part `L ∈ P.parts` is a lozenge. -/
 def IsLozengeTiling {R : Finset TriCell} (P : Finpartition R) : Prop := ∀ L ∈ P.parts, IsLozenge L
+
 /-- Definitional unfolding of `PaperLib.Finpartition.IsLozengeTiling`. -/
 lemma isLozengeTiling_def {R : Finset TriCell} (P : Finpartition R) :
     IsLozengeTiling P = ∀ L ∈ P.parts, IsLozenge L := by rfl
+
 @[grind =] lemma isLozengeTiling_iff {R : Finset TriCell} {P : Finpartition R} :
     IsLozengeTiling P ↔ ∀ L ∈ P.parts, IsLozenge L := Iff.rfl
 
@@ -1091,6 +1164,7 @@ theorem IsLozengeTiling.even_card_region {R : Finset TriCell} {P : Finpartition 
   have hsum : ∑ L ∈ P.parts, #L = #R := P.sum_card_parts
   rw [Finset.sum_congr rfl fun L hL ↦ (hP L hL).card_eq_two, Finset.sum_const, smul_eq_mul] at hsum
   exact ⟨#P.parts, by omega⟩
+
 private lemma card_filter_orientation_eq_parts {R : Finset TriCell} {P : Finpartition R}
     (hP : IsLozengeTiling P) (o : TriOrientation) :
     #(R.filter fun t ↦ t.orientation = o) = #P.parts := by
@@ -1106,29 +1180,36 @@ private lemma card_filter_orientation_eq_parts {R : Finset TriCell} {P : Finpart
   have hpart : ∀ L ∈ P.parts, #(L.filter fun t ↦ t.orientation = o) = 1 := fun L hL ↦ by
     cases o <;> [exact (hP L hL).card_up_eq_one; exact (hP L hL).card_down_eq_one]
   rw [Finset.sum_congr rfl hpart, Finset.sum_const, smul_eq_mul, mul_one]
+
 /-- Any finite region admitting a lozenge tiling has equally many `up` and `down` triangles. -/
 theorem IsLozengeTiling.card_up_eq_card_down {R : Finset TriCell} {P : Finpartition R}
     (hP : IsLozengeTiling P) :
     #(R.filter fun t ↦ t.orientation = .up) = #(R.filter fun t ↦ t.orientation = .down) :=
   (card_filter_orientation_eq_parts hP .up).trans (card_filter_orientation_eq_parts hP .down).symm
+
 /-- The distinct lozenges of any `Finpartition R` have pairwise disjoint open Euclidean
 interiors. -/
 theorem pairwiseDisjoint_lozengeOpenInterior {R : Finset TriCell} (P : Finpartition R) :
     (P.parts : Set (Finset TriCell)).PairwiseDisjoint Lozenge.openInterior :=
   fun _ hL₁ _ hL₂ hne ↦ Lozenge.openInterior_disjoint_of_disjoint (P.disjoint hL₁ hL₂ hne)
+
 /-- The finite set of all lozenge tilings of a finite region `R : Finset TriCell`. -/
 noncomputable def lozengeTilings (R : Finset TriCell) : Finset (Finpartition R) :=
   @Finset.filter _ IsLozengeTiling (Classical.decPred _) Finset.univ
+
 /-- Definitional unfolding of `PaperLib.Finpartition.lozengeTilings`. -/
 lemma lozengeTilings_def (R : Finset TriCell) :
     lozengeTilings R = @Finset.filter _ IsLozengeTiling (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =] lemma mem_lozengeTilings {R : Finset TriCell} {P : Finpartition R} :
     P ∈ lozengeTilings R ↔ IsLozengeTiling P := by
   simp only [lozengeTilings_def, Finset.mem_filter, Finset.mem_univ, true_and]
+
 /-- A finite triangle-cell region of odd cardinality admits no lozenge tilings. -/
 theorem lozengeTilings_eq_empty_of_odd {R : Finset TriCell} (hR : Odd #R) : lozengeTilings R = ∅ :=
   Finset.eq_empty_iff_forall_notMem.mpr fun _ hP ↦ by
     rcases (mem_lozengeTilings.mp hP).even_card_region with ⟨m, hm⟩; rcases hR with ⟨k, hk⟩; omega
+
 /-- A finite triangle-cell region with unequal numbers of `up` and `down` triangles admits no
 lozenge tilings. -/
 theorem lozengeTilings_eq_empty_of_card_up_ne_card_down {R : Finset TriCell}
@@ -1150,20 +1231,24 @@ theorem isLozengeTiling_indiscrete_zero :
   refine ⟨_root_.Finpartition.indiscrete hne, fun L hL ↦ ?_⟩
   rw [_root_.Finpartition.indiscrete_parts, Finset.mem_singleton] at hL
   rw [hL, isLozenge_pair_iff, ← mem_triCell_neighbors]; simp
+
 /-- Positive witness: `lozengeTilings {up (0, 0), down (0, 0)}` is nonempty. -/
 theorem lozengeTilings_pair_zero_nonempty :
     (lozengeTilings ({⟨.up, (0, 0)⟩, ⟨.down, (0, 0)⟩} : Finset TriCell)).Nonempty := by
   rcases isLozengeTiling_indiscrete_zero with ⟨P, hP⟩; exact ⟨P, mem_lozengeTilings.mpr hP⟩
+
 /-- The $6$-cell unit hexagon surrounding lattice vertex `(0, 0)`. -/
 def unitHexagonCells : Finset TriCell :=
   {⟨.up, (0, 0)⟩, ⟨.down, (0, 0)⟩, ⟨.up, (-1, 0)⟩,
    ⟨.down, (-1, -1)⟩, ⟨.up, (-1, -1)⟩, ⟨.down, (0, -1)⟩}
+
 private def unitHexPartition (parts : Finset (Finset TriCell))
     (hdisj : ∀ A ∈ parts, ∀ B ∈ parts, A ≠ B → Disjoint A B)
     (hsup : parts.sup id = unitHexagonCells) (hbot : ⊥ ∉ parts) :
     Finpartition unitHexagonCells :=
   ⟨parts, Finset.supIndep_iff_pairwiseDisjoint.mpr fun A hA B hB hne ↦ hdisj A hA B hB hne,
     hsup, hbot⟩
+
 /-- Non-vacuity witness: the unit hexagon `unitHexagonCells` admits at least two distinct lozenge
 tilings. -/
 instance instNontrivialLozengeTilingUnitHexagon :
@@ -1193,15 +1278,18 @@ instance instNontrivialLozengeTilingUnitHexagon :
   have hmem : ({⟨.up, (0, 0)⟩, ⟨.down, (0, 0)⟩} : Finset TriCell) ∈ P₁.parts := by
     simp [P₁, unitHexPartition, parts₁]
   rw [hparts] at hmem; revert hmem; decide
+
 /-- Negative witness: the singleton triangle cell `{up (0, 0)}` admits no lozenge tilings. -/
 theorem lozengeTilings_singleton_up_zero :
     lozengeTilings ({⟨.up, (0, 0)⟩} : Finset TriCell) = ∅ :=
   lozengeTilings_eq_empty_of_odd ⟨0, by simp⟩
+
 /-- Negative witness: the unbalanced even-cardinality pair `{up (0, 0), up (1, 0)}` admits no
 lozenge tilings. -/
 theorem lozengeTilings_unbalanced_pair_up :
     lozengeTilings ({⟨.up, (0, 0)⟩, ⟨.up, (1, 0)⟩} : Finset TriCell) = ∅ :=
   lozengeTilings_eq_empty_of_card_up_ne_card_down (by decide)
+
 /-- Negative witness: the balanced but non-adjacent pair `{up (0, 0), down (2, 0)}` is not a
 lozenge. -/
 theorem not_isLozenge_nonadj_balanced_pair :

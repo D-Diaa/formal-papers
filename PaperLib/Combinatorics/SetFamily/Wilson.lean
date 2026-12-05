@@ -44,9 +44,11 @@ variable {α : Type*} {t : ℕ} {𝒜 : Set (Finset α)}
 /-- A family `𝒜` is *trivially `t`-intersecting* if some `t`-subset `T` lies in all `F ∈ 𝒜`. -/
 def IsTriviallyTIntersecting (t : ℕ) (𝒜 : Set (Finset α)) : Prop :=
   ∃ T : Finset α, #T = t ∧ ∀ ⦃F⦄, F ∈ 𝒜 → T ⊆ F
+
 /-- Definitional unfolding of `Set.IsTriviallyTIntersecting`. -/
 theorem isTriviallyTIntersecting_def (t : ℕ) (𝒜 : Set (Finset α)) :
     IsTriviallyTIntersecting t 𝒜 = (∃ T : Finset α, #T = t ∧ ∀ ⦃F⦄, F ∈ 𝒜 → T ⊆ F) := rfl
+
 @[grind =] theorem isTriviallyTIntersecting_iff :
     𝒜.IsTriviallyTIntersecting t ↔ ∃ T : Finset α, #T = t ∧ ∀ ⦃F⦄, F ∈ 𝒜 → T ⊆ F := Iff.rfl
 
@@ -91,10 +93,12 @@ theorem isTriviallyTIntersecting_coe_iff_le_card_inf {t : ℕ} {𝒜 : Finset (F
 `#(𝒜.inf id) < t`. -/
 def IsNontriviallyTIntersecting (t : ℕ) (𝒜 : Finset (Finset α)) : Prop :=
   (𝒜 : Set (Finset α)).IsTIntersecting t ∧ #(𝒜.inf id) < t
+
 /-- Definitional unfolding of `Finset.IsNontriviallyTIntersecting`. -/
 theorem isNontriviallyTIntersecting_def (t : ℕ) (𝒜 : Finset (Finset α)) :
     IsNontriviallyTIntersecting t 𝒜 =
       ((𝒜 : Set (Finset α)).IsTIntersecting t ∧ #(𝒜.inf id) < t) := rfl
+
 @[grind =] theorem isNontriviallyTIntersecting_iff {t : ℕ} {𝒜 : Finset (Finset α)} :
     𝒜.IsNontriviallyTIntersecting t ↔
       (𝒜 : Set (Finset α)).IsTIntersecting t ∧ #(𝒜.inf id) < t := Iff.rfl
@@ -129,9 +133,11 @@ theorem isNontriviallyTIntersecting_iff_card_inf'_lt {t : ℕ} {𝒜 : Finset (F
 /-- The `k`-uniform *trivial `t`-star* `{F ∈ univ.powersetCard k | T ⊆ F}`. -/
 def trivialIntersectingStar (T : Finset α) (k : ℕ) : Finset (Finset α) :=
   ((univ : Finset α).powersetCard k).filter (T ⊆ ·)
+
 /-- Definitional unfolding of `Finset.trivialIntersectingStar`. -/
 theorem trivialIntersectingStar_def (T : Finset α) (k : ℕ) :
     trivialIntersectingStar T k = ((univ : Finset α).powersetCard k).filter (T ⊆ ·) := rfl
+
 @[simp, grind =] theorem mem_trivialIntersectingStar {T : Finset α} {k : ℕ} {F : Finset α} :
     F ∈ trivialIntersectingStar T k ↔ #F = k ∧ T ⊆ F := by simp [trivialIntersectingStar_def]
 
@@ -205,9 +211,11 @@ private lemma threshold_decomp {t k : ℕ} (ht : 1 ≤ t) (htk : t < k) :
 noncomputable def sliceIndicator {α : Type*} [DecidableEq α] (k : ℕ)
     (ℱ : Finset (Finset α)) : Space α k :=
   WithLp.toLp 2 fun A ↦ if A.1 ∈ ℱ then (1 : ℝ) else 0
+
 /-- Definitional unfolding of `Johnson.sliceIndicator`. -/
 theorem sliceIndicator_def {α : Type*} [DecidableEq α] (k : ℕ) (ℱ : Finset (Finset α)) :
     sliceIndicator k ℱ = WithLp.toLp 2 fun A ↦ if A.1 ∈ ℱ then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =]
 theorem sliceIndicator_apply {α : Type*} [DecidableEq α] (k : ℕ) (ℱ : Finset (Finset α))
     (A : Slice α k) : sliceIndicator k ℱ A = if A.1 ∈ ℱ then (1 : ℝ) else 0 := rfl
@@ -216,6 +224,7 @@ theorem sliceIndicator_apply {α : Type*} [DecidableEq α] (k : ℕ) (ℱ : Fins
 noncomputable def wilsonCoeff (n k t r : ℕ) : ℝ :=
   (-1 : ℝ) ^ (t - 1 - r) *
     (((k - 1 - r).choose (t - 1 - r) : ℝ) / ((n - k - t + r).choose (k - t) : ℝ))
+
 /-- Definitional unfolding of `Johnson.wilsonCoeff`. -/
 theorem wilsonCoeff_def (n k t r : ℕ) :
     wilsonCoeff n k t r = (-1 : ℝ) ^ (t - 1 - r) *
@@ -225,6 +234,7 @@ theorem wilsonCoeff_def (n k t r : ℕ) :
 noncomputable def wilsonMu (n k t i : ℕ) : ℝ :=
   (-1 : ℝ) ^ i * ∑ r ∈ range t, wilsonCoeff n k t r *
     ((k - i).choose r : ℝ) * ((n - k - i + r).choose (k - i) : ℝ)
+
 /-- Definitional unfolding of `Johnson.wilsonMu`. -/
 theorem wilsonMu_def (n k t i : ℕ) :
     wilsonMu n k t i = (-1 : ℝ) ^ i * ∑ r ∈ range t, wilsonCoeff n k t r *
@@ -253,6 +263,7 @@ noncomputable def wilsonOp (k t : ℕ) : Space α k →ₗ[ℝ] Space α k where
   toFun v := ∑ r ∈ range t, wilsonCoeff (Fintype.card α) k t r • disjPairOp k r v
   map_add' _ _ := by simp only [map_add, smul_add, sum_add_distrib]
   map_smul' c _ := by simp only [map_smul, RingHom.id_apply, smul_sum, smul_comm c]
+
 /-- Definitional unfolding of `Johnson.wilsonOp`. -/
 theorem wilsonOp_def (k t : ℕ) (v : Space α k) :
     wilsonOp k t v = ∑ r ∈ range t, wilsonCoeff (Fintype.card α) k t r • disjPairOp k r v := rfl
@@ -792,9 +803,11 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- The Ahlswede–Khachatrian first family `{F ∈ univ.powersetCard k | t + 1 ≤ #(F ∩ X)}`. -/
 def akFirstFamily (X : Finset α) (t k : ℕ) : Finset (Finset α) :=
   ((univ : Finset α).powersetCard k).filter fun F ↦ t + 1 ≤ #(F ∩ X)
+
 /-- Definitional unfolding of `Finset.akFirstFamily`. -/
 theorem akFirstFamily_def (X : Finset α) (t k : ℕ) :
     akFirstFamily X t k = ((univ : Finset α).powersetCard k).filter fun F ↦ t + 1 ≤ #(F ∩ X) := rfl
+
 @[simp, grind =] theorem mem_akFirstFamily {X : Finset α} {t k : ℕ} {F : Finset α} :
     F ∈ akFirstFamily X t k ↔ #F = k ∧ t + 1 ≤ #(F ∩ X) := by simp [akFirstFamily_def]
 

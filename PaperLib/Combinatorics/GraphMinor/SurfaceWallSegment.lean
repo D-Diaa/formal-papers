@@ -28,12 +28,14 @@ vertical edges `{(i, j), (i + 1, j)}` with `i % 2 ≠ j % 2`. -/
     (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hc ↦ by rw [min_comm, hc]; exact h.2 hc.symm⟩⟩
   loopless := ⟨fun u h ↦ (rectGridGraph n (8 * n)).loopless.irrefl u h.1⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.elementaryWallSegment`. -/
 lemma elementaryWallSegment_def (n : ℕ) : elementaryWallSegment n =
     { Adj := fun u v ↦ (rectGridGraph n (8 * n)).Adj u v ∧
         (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2)
       symm := (elementaryWallSegment n).symm
       loopless := (elementaryWallSegment n).loopless } := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.elementaryWallSegment`. -/
 @[simp, grind =] lemma elementaryWallSegment_adj {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryWallSegment n).Adj u v ↔ (rectGridGraph n (8 * n)).Adj u v ∧
@@ -51,6 +53,7 @@ theorem isBipartite_elementaryWallSegment (n : ℕ) : (elementaryWallSegment n).
 /-- The $i$-th left boundary vertex `(i, 0)` of an elementary $n$-wall-segment. -/
 @[expose] def wallSegmentLeftBoundary (n : ℕ) (i : Fin n) : Fin n × Fin (8 * n) :=
   (i, ⟨0, by have := i.isLt; omega⟩)
+
 /-- Definitional unfolding of `Combinatorics.Grid.wallSegmentLeftBoundary`. -/
 lemma wallSegmentLeftBoundary_def (n : ℕ) (i : Fin n) :
     wallSegmentLeftBoundary n i = (i, ⟨0, by have := i.isLt; omega⟩) := rfl
@@ -58,6 +61,7 @@ lemma wallSegmentLeftBoundary_def (n : ℕ) (i : Fin n) :
 /-- The $i$-th right boundary vertex `(i, 8 * n - 1)` of an elementary $n$-wall-segment. -/
 @[expose] def wallSegmentRightBoundary (n : ℕ) (i : Fin n) : Fin n × Fin (8 * n) :=
   (i, ⟨8 * n - 1, by have := i.isLt; omega⟩)
+
 /-- Definitional unfolding of `Combinatorics.Grid.wallSegmentRightBoundary`. -/
 lemma wallSegmentRightBoundary_def (n : ℕ) (i : Fin n) :
     wallSegmentRightBoundary n i = (i, ⟨8 * n - 1, by have := i.isLt; omega⟩) := rfl
@@ -65,6 +69,7 @@ lemma wallSegmentRightBoundary_def (n : ℕ) (i : Fin n) :
 /-- The $j$-th top boundary vertex `(0, 2 * j + 1)` of an elementary $n$-wall-segment. -/
 @[expose] def wallSegmentTopBoundary (n : ℕ) (j : Fin (4 * n)) : Fin n × Fin (8 * n) :=
   (⟨0, by have := j.isLt; omega⟩, ⟨2 * j.1 + 1, by have := j.isLt; omega⟩)
+
 /-- Definitional unfolding of `Combinatorics.Grid.wallSegmentTopBoundary`. -/
 lemma wallSegmentTopBoundary_def (n : ℕ) (j : Fin (4 * n)) :
     wallSegmentTopBoundary n j =
@@ -78,6 +83,7 @@ with `(0, 6n - 1 - 2k)` and `(0, 2n + 2k + 1)` with `(0, 8n - 1 - 2k)` for `k : 
     (v.2.1 = 2 * k.1 + 1 ∧ u.2.1 = 6 * n - 1 - 2 * k.1) ∨
     (u.2.1 = 2 * n + 2 * k.1 + 1 ∧ v.2.1 = 8 * n - 1 - 2 * k.1) ∨
     (v.2.1 = 2 * n + 2 * k.1 + 1 ∧ u.2.1 = 8 * n - 1 - 2 * k.1)
+
 /-- Definitional unfolding of `Combinatorics.Grid.HandleSegmentEdge`. -/
 lemma handleSegmentEdge_def (n : ℕ) (u v : Fin n × Fin (8 * n)) :
     HandleSegmentEdge n u v = (u.1.1 = 0 ∧ v.1.1 = 0 ∧ ∃ k : Fin n,
@@ -85,6 +91,7 @@ lemma handleSegmentEdge_def (n : ℕ) (u v : Fin n × Fin (8 * n)) :
       (v.2.1 = 2 * k.1 + 1 ∧ u.2.1 = 6 * n - 1 - 2 * k.1) ∨
       (u.2.1 = 2 * n + 2 * k.1 + 1 ∧ v.2.1 = 8 * n - 1 - 2 * k.1) ∨
       (v.2.1 = 2 * n + 2 * k.1 + 1 ∧ u.2.1 = 8 * n - 1 - 2 * k.1)) := rfl
+
 /-- Characterization of `Combinatorics.Grid.HandleSegmentEdge`. -/
 @[simp, grind =] lemma handleSegmentEdge_iff {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     HandleSegmentEdge n u v ↔ u.1.1 = 0 ∧ v.1.1 = 0 ∧ ∃ k : Fin n,
@@ -105,11 +112,13 @@ lemma handleSegmentEdge_def (n : ℕ) (u v : Fin n × Fin (8 * n)) :
   loopless := ⟨fun u h ↦ h.elim (fun h' ↦ (elementaryWallSegment n).loopless.irrefl u h')
     (fun ⟨_, _, k, hk⟩ ↦ by
       have := k.isLt; rcases hk with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega)⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.elementaryHandleSegment`. -/
 lemma elementaryHandleSegment_def (n : ℕ) : elementaryHandleSegment n =
     { Adj := fun u v ↦ (elementaryWallSegment n).Adj u v ∨ HandleSegmentEdge n u v
       symm := (elementaryHandleSegment n).symm
       loopless := (elementaryHandleSegment n).loopless } := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.elementaryHandleSegment`. -/
 @[simp, grind =] lemma elementaryHandleSegment_adj {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryHandleSegment n).Adj u v ↔
@@ -125,11 +134,13 @@ theorem elementaryWallSegment_le_elementaryHandleSegment (n : ℕ) :
   u.1.1 = 0 ∧ v.1.1 = 0 ∧ ∃ k : Fin (2 * n),
     (u.2.1 = 2 * k.1 + 1 ∧ v.2.1 = 4 * n + 2 * k.1 + 1) ∨
     (v.2.1 = 2 * k.1 + 1 ∧ u.2.1 = 4 * n + 2 * k.1 + 1)
+
 /-- Definitional unfolding of `Combinatorics.Grid.CrosscapSegmentEdge`. -/
 lemma crosscapSegmentEdge_def (n : ℕ) (u v : Fin n × Fin (8 * n)) :
     CrosscapSegmentEdge n u v = (u.1.1 = 0 ∧ v.1.1 = 0 ∧ ∃ k : Fin (2 * n),
       (u.2.1 = 2 * k.1 + 1 ∧ v.2.1 = 4 * n + 2 * k.1 + 1) ∨
       (v.2.1 = 2 * k.1 + 1 ∧ u.2.1 = 4 * n + 2 * k.1 + 1)) := rfl
+
 /-- Characterization of `Combinatorics.Grid.CrosscapSegmentEdge`. -/
 @[simp, grind =] lemma crosscapSegmentEdge_iff {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     CrosscapSegmentEdge n u v ↔ u.1.1 = 0 ∧ v.1.1 = 0 ∧ ∃ k : Fin (2 * n),
@@ -143,11 +154,13 @@ lemma crosscapSegmentEdge_def (n : ℕ) (u v : Fin n × Fin (8 * n)) :
     (fun ⟨hu, hv, k, hk⟩ ↦ Or.inr ⟨hv, hu, k, hk.symm⟩)⟩
   loopless := ⟨fun u h ↦ h.elim (fun h' ↦ (elementaryWallSegment n).loopless.irrefl u h')
     (fun ⟨_, _, k, hk⟩ ↦ by have := k.isLt; rcases hk with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega)⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.elementaryCrosscapSegment`. -/
 lemma elementaryCrosscapSegment_def (n : ℕ) : elementaryCrosscapSegment n =
     { Adj := fun u v ↦ (elementaryWallSegment n).Adj u v ∨ CrosscapSegmentEdge n u v
       symm := (elementaryCrosscapSegment n).symm
       loopless := (elementaryCrosscapSegment n).loopless } := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.elementaryCrosscapSegment`. -/
 @[simp, grind =] lemma elementaryCrosscapSegment_adj {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryCrosscapSegment n).Adj u v ↔
@@ -244,6 +257,7 @@ union of base wall `W_0` (`Sum.inl`) and vortex annulus wall `W_1` (`Sum.inr`), 
       rcases h with h | ⟨_, h2⟩
       · exact (elementaryWallSegment n).loopless.irrefl u h
       · have := u.1.isLt; rcases h2 with ⟨h0, h1⟩ | ⟨h1, h0⟩ <;> omega⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.elementaryVortexSegment`. -/
 lemma elementaryVortexSegment_def (n : ℕ) : elementaryVortexSegment n =
     { Adj := fun x y ↦ match x, y with
@@ -254,18 +268,22 @@ lemma elementaryVortexSegment_def (n : ℕ) : elementaryVortexSegment n =
         | .inr u, .inl v => u.1.1 = 0 ∧ v.1.1 = 0 ∧ u.2 = v.2 ∧ u.2.1 % 2 = 1
       symm := (elementaryVortexSegment n).symm
       loopless := (elementaryVortexSegment n).loopless } := rfl
+
 /-- Adjacency in `W_0` of `elementaryVortexSegment n`. -/
 @[simp, grind =] lemma elementaryVortexSegment_adj_inl_inl {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryVortexSegment n).Adj (.inl u) (.inl v) ↔ (elementaryWallSegment n).Adj u v :=
   Iff.rfl
+
 /-- Adjacency in `W_1` of `elementaryVortexSegment n`. -/
 @[simp, grind =] lemma elementaryVortexSegment_adj_inr_inr {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryVortexSegment n).Adj (.inr u) (.inr v) ↔ (elementaryWallSegment n).Adj u v ∨
       (u.1 = v.1 ∧ ((u.2.1 = 0 ∧ v.2.1 = 8 * n - 1) ∨ (u.2.1 = 8 * n - 1 ∧ v.2.1 = 0))) := Iff.rfl
+
 /-- Adjacency from `W_0` to `W_1` in `elementaryVortexSegment n`. -/
 @[simp, grind =] lemma elementaryVortexSegment_adj_inl_inr {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryVortexSegment n).Adj (.inl u) (.inr v) ↔
       u.1.1 = 0 ∧ v.1.1 = 0 ∧ u.2 = v.2 ∧ u.2.1 % 2 = 1 := Iff.rfl
+
 /-- Adjacency from `W_1` to `W_0` in `elementaryVortexSegment n`. -/
 @[simp, grind =] lemma elementaryVortexSegment_adj_inr_inl {n : ℕ} {u v : Fin n × Fin (8 * n)} :
     (elementaryVortexSegment n).Adj (.inr u) (.inl v) ↔
@@ -312,6 +330,7 @@ inductive SegmentKind | wall | handle | crosscap | vortex deriving DecidableEq, 
   | .wall => Fin n × Fin (8 * n) | .handle => Fin n × Fin (8 * n)
   | .crosscap => Fin n × Fin (8 * n)
   | .vortex => (Fin n × Fin (8 * n)) ⊕ (Fin n × Fin (8 * n))
+
 /-- Definitional unfolding of `Combinatorics.Grid.SegmentVertex`. -/
 lemma segmentVertex_def (n : ℕ) (k : SegmentKind) : SegmentVertex n k = match k with
     | .wall => Fin n × Fin (8 * n) | .handle => Fin n × Fin (8 * n)
@@ -331,6 +350,7 @@ theorem segmentBaseVertex_injective (n : ℕ) (k : SegmentKind) :
 /-- Left boundary vertex of segment kind `k` at row `i`. -/
 @[expose] def segmentLeftBoundary (n : ℕ) (k : SegmentKind) (i : Fin n) : SegmentVertex n k :=
   segmentBaseVertex n k (wallSegmentLeftBoundary n i)
+
 /-- Definitional unfolding of `Combinatorics.Grid.segmentLeftBoundary`. -/
 lemma segmentLeftBoundary_def (n : ℕ) (k : SegmentKind) (i : Fin n) :
     segmentLeftBoundary n k i = segmentBaseVertex n k (wallSegmentLeftBoundary n i) := rfl
@@ -338,6 +358,7 @@ lemma segmentLeftBoundary_def (n : ℕ) (k : SegmentKind) (i : Fin n) :
 /-- Right boundary vertex of segment kind `k` at row `i`. -/
 @[expose] def segmentRightBoundary (n : ℕ) (k : SegmentKind) (i : Fin n) : SegmentVertex n k :=
   segmentBaseVertex n k (wallSegmentRightBoundary n i)
+
 /-- Definitional unfolding of `Combinatorics.Grid.segmentRightBoundary`. -/
 lemma segmentRightBoundary_def (n : ℕ) (k : SegmentKind) (i : Fin n) :
     segmentRightBoundary n k i = segmentBaseVertex n k (wallSegmentRightBoundary n i) := rfl
@@ -346,6 +367,7 @@ lemma segmentRightBoundary_def (n : ℕ) (k : SegmentKind) (i : Fin n) :
 @[expose] def segmentGraph (n : ℕ) : (k : SegmentKind) → SimpleGraph (SegmentVertex n k)
   | .wall => elementaryWallSegment n | .handle => elementaryHandleSegment n
   | .crosscap => elementaryCrosscapSegment n | .vortex => elementaryVortexSegment n
+
 /-- Definitional unfolding of `Combinatorics.Grid.segmentGraph`. -/
 lemma segmentGraph_def (n : ℕ) (k : SegmentKind) : segmentGraph n k = match k with
     | .wall => elementaryWallSegment n | .handle => elementaryHandleSegment n
@@ -360,6 +382,7 @@ theorem segmentGraph_adj_base {n : ℕ} (k : SegmentKind) {u v : Fin n × Fin (8
 /-- Vertex type of the cylindrical closure of a list `kinds` of elementary $n$-segments. -/
 @[expose] def CylindricalClosureVertex (n : ℕ) (kinds : List SegmentKind) : Type :=
   Σ idx : Fin kinds.length, SegmentVertex n (kinds.get idx)
+
 /-- Definitional unfolding of `Combinatorics.Grid.CylindricalClosureVertex`. -/
 lemma cylindricalClosureVertex_def (n : ℕ) (kinds : List SegmentKind) :
     CylindricalClosureVertex n kinds =
@@ -374,6 +397,7 @@ segment `(i + 1) % kinds.length`. -/
       v.2 = segmentLeftBoundary n (kinds.get v.1) r) ∨
     (u.1.1 = (v.1.1 + 1) % kinds.length ∧ v.2 = segmentRightBoundary n (kinds.get v.1) r ∧
       u.2 = segmentLeftBoundary n (kinds.get u.1) r)
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsClosureGlueEdge`. -/
 lemma isClosureGlueEdge_def (n : ℕ) (kinds : List SegmentKind)
     (u v : CylindricalClosureVertex n kinds) :
@@ -382,6 +406,7 @@ lemma isClosureGlueEdge_def (n : ℕ) (kinds : List SegmentKind)
         v.2 = segmentLeftBoundary n (kinds.get v.1) r) ∨
       (u.1.1 = (v.1.1 + 1) % kinds.length ∧ v.2 = segmentRightBoundary n (kinds.get v.1) r ∧
         u.2 = segmentLeftBoundary n (kinds.get u.1) r)) := rfl
+
 /-- Unfolding characterization of `Combinatorics.Grid.IsClosureGlueEdge`. -/
 @[simp, grind =] lemma isClosureGlueEdge_iff {n : ℕ} {kinds : List SegmentKind}
     {u v : CylindricalClosureVertex n kinds} :
@@ -410,12 +435,14 @@ lemma isClosureGlueEdge_def (n : ℕ) (kinds : List SegmentKind)
         simp only [wallSegmentRightBoundary, wallSegmentLeftBoundary] at hcol
         have := r.isLt; omega
       rcases hr with ⟨_, hR, hL⟩ | ⟨_, hR, hL⟩ <;> exact hne (hR.symm.trans hL)⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.cylindricalClosure`. -/
 lemma cylindricalClosure_def (n : ℕ) (kinds : List SegmentKind) : cylindricalClosure n kinds =
     { Adj := fun u v ↦ (∃ h : u.1 = v.1, (segmentGraph n (kinds.get v.1)).Adj (h ▸ u.2) v.2) ∨
         IsClosureGlueEdge n kinds u v
       symm := (cylindricalClosure n kinds).symm
       loopless := (cylindricalClosure n kinds).loopless } := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.cylindricalClosure`. -/
 @[simp, grind =] lemma cylindricalClosure_adj {n : ℕ} {kinds : List SegmentKind}
     {u v : CylindricalClosureVertex n kinds} :
@@ -427,10 +454,12 @@ lemma cylindricalClosure_def (n : ℕ) (kinds : List SegmentKind) : cylindricalC
 @[expose] def IsSurfaceWallKinds (kinds : List SegmentKind) (h c b : ℕ) : Prop :=
   kinds.count .wall = 1 ∧ kinds.count .handle = h ∧
     kinds.count .crosscap = c ∧ kinds.count .vortex = b
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsSurfaceWallKinds`. -/
 lemma isSurfaceWallKinds_def (kinds : List SegmentKind) (h c b : ℕ) :
     IsSurfaceWallKinds kinds h c b = (kinds.count .wall = 1 ∧ kinds.count .handle = h ∧
       kinds.count .crosscap = c ∧ kinds.count .vortex = b) := rfl
+
 /-- Unfolding characterization of `Combinatorics.Grid.IsSurfaceWallKinds`. -/
 @[simp, grind =] lemma isSurfaceWallKinds_iff {kinds : List SegmentKind} {h c b : ℕ} :
     IsSurfaceWallKinds kinds h c b ↔ kinds.count .wall = 1 ∧ kinds.count .handle = h ∧
@@ -439,6 +468,7 @@ lemma isSurfaceWallKinds_def (kinds : List SegmentKind) (h c b : ℕ) :
 /-- Canonical segment-kind list of signature `(h, c, b)`. -/
 @[expose] def canonicalSurfaceWallKinds (h c b : ℕ) : List SegmentKind :=
   [.wall] ++ List.replicate h .handle ++ List.replicate c .crosscap ++ List.replicate b .vortex
+
 /-- Definitional unfolding of `Combinatorics.Grid.canonicalSurfaceWallKinds`. -/
 lemma canonicalSurfaceWallKinds_def (h c b : ℕ) : canonicalSurfaceWallKinds h c b =
     [.wall] ++ List.replicate h .handle ++ List.replicate c .crosscap ++
@@ -453,9 +483,11 @@ theorem isSurfaceWallKinds_canonical (h c b : ℕ) :
 @[expose] def elementaryExtendedSurfaceWall (n h c b : ℕ) :
     SimpleGraph (CylindricalClosureVertex n (canonicalSurfaceWallKinds h c b)) :=
   cylindricalClosure n (canonicalSurfaceWallKinds h c b)
+
 /-- Definitional unfolding of `Combinatorics.Grid.elementaryExtendedSurfaceWall`. -/
 lemma elementaryExtendedSurfaceWall_def (n h c b : ℕ) : elementaryExtendedSurfaceWall n h c b =
     cylindricalClosure n (canonicalSurfaceWallKinds h c b) := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.elementaryExtendedSurfaceWall`. -/
 @[simp, grind =] lemma elementaryExtendedSurfaceWall_adj {n h c b : ℕ}
     {u v : CylindricalClosureVertex n (canonicalSurfaceWallKinds h c b)} :
@@ -509,6 +541,7 @@ theorem isBipartite_elementaryExtendedSurfaceWall_zero_handles_crosscaps (n b : 
     u = ⟨idx, segmentBaseVertex n (kinds.get idx) a⟩ ∧
     v = ⟨idx, segmentBaseVertex n (kinds.get idx) b⟩ ∧
     (elementaryWallSegment n).Adj a b) ∨ IsClosureGlueEdge n kinds u v
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsBaseWallEdge`. -/
 lemma isBaseWallEdge_def (n : ℕ) (kinds : List SegmentKind)
     (u v : CylindricalClosureVertex n kinds) :
@@ -522,6 +555,7 @@ lemma isBaseWallEdge_def (n : ℕ) (kinds : List SegmentKind)
     (u v : CylindricalClosureVertex n kinds) : Prop :=
   ∃ (x y : SegmentVertex n (kinds.get idx)),
     u = ⟨idx, x⟩ ∧ v = ⟨idx, y⟩ ∧ (segmentGraph n (kinds.get idx)).Adj x y
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsSegmentEdge`. -/
 lemma isSegmentEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (u v : CylindricalClosureVertex n kinds) :
@@ -534,6 +568,7 @@ lemma isSegmentEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.le
   ∃ (a b : Fin n × Fin (8 * n)),
     u = ⟨idx, segmentBaseVertex n (kinds.get idx) a⟩ ∧
     v = ⟨idx, segmentBaseVertex n (kinds.get idx) b⟩ ∧ (elementaryWallSegment n).Adj a b
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsSegmentBaseEdge`. -/
 lemma isSegmentBaseEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (u v : CylindricalClosureVertex n kinds) :
@@ -549,6 +584,7 @@ lemma isSegmentBaseEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kind
     v = ⟨idx, segmentBaseVertex n (kinds.get idx) b⟩ ∧
     ((kinds.get idx = .handle ∧ HandleSegmentEdge n a b) ∨
      (kinds.get idx = .crosscap ∧ CrosscapSegmentEdge n a b))
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsSegmentAttachmentEdge`. -/
 lemma isSegmentAttachmentEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (u v : CylindricalClosureVertex n kinds) :
@@ -562,6 +598,7 @@ lemma isSegmentAttachmentEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fi
 @[expose] def vortexNestVertex (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (hk : kinds.get idx = .vortex) (u : Fin n × Fin (8 * n)) : CylindricalClosureVertex n kinds :=
   ⟨idx, hk ▸ (Sum.inr u : SegmentVertex n .vortex)⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.vortexNestVertex`. -/
 lemma vortexNestVertex_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (hk : kinds.get idx = .vortex) (u : Fin n × Fin (8 * n)) :
@@ -591,6 +628,7 @@ theorem vortexNestStep_adj (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds
     (hk : kinds.get idx = .vortex) (r : Fin n) (u v : CylindricalClosureVertex n kinds) : Prop :=
   ∃ c₁ c₂ : Fin (8 * n), u = vortexNestVertex n kinds idx hk (r, c₁) ∧
     v = vortexNestVertex n kinds idx hk (r, c₂) ∧ (cylindricalClosure n kinds).Adj u v
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsVortexNestRowEdge`. -/
 lemma isVortexNestRowEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (hk : kinds.get idx = .vortex) (r : Fin n) (u v : CylindricalClosureVertex n kinds) :
@@ -604,6 +642,7 @@ lemma isVortexNestRowEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin ki
   ∃ c₁ c₂ : Fin (8 * n), u = ⟨idx, segmentBaseVertex n (kinds.get idx) (r, c₁)⟩ ∧
     v = ⟨idx, segmentBaseVertex n (kinds.get idx) (r, c₂)⟩ ∧
     (elementaryWallSegment n).Adj (r, c₁) (r, c₂)
+
 /-- Definitional unfolding of `Combinatorics.Grid.IsSegmentBaseRowEdge`. -/
 lemma isSegmentBaseRowEdge_def (n : ℕ) (kinds : List SegmentKind) (idx : Fin kinds.length)
     (r : Fin n) (u v : CylindricalClosureVertex n kinds) :

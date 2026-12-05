@@ -86,18 +86,23 @@ theorem dotPair_comm {R : Type*} [CommSemiring R] (d : ℕ) (x y : Fin d → R) 
 private lemma dotPair_add_left {R : Type*} [Semiring R] (d : ℕ) (x₁ x₂ y : Fin d → R) :
     dotPair d (x₁ + x₂) y = dotPair d x₁ y + dotPair d x₂ y := by
   simp_rw [dotPair, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 private lemma dotPair_add_right {R : Type*} [CommSemiring R] (d : ℕ) (x y₁ y₂ : Fin d → R) :
     dotPair d x (y₁ + y₂) = dotPair d x y₁ + dotPair d x y₂ := by
   rw [dotPair_comm, dotPair_add_left, dotPair_comm d y₁, dotPair_comm d y₂]
+
 private lemma dotPair_neg_left {R : Type*} [Ring R] (d : ℕ) (x y : Fin d → R) :
     dotPair d (-x) y = -dotPair d x y := by
   simp_rw [dotPair, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+
 private lemma dotPair_neg_right {R : Type*} [Ring R] (d : ℕ) (x y : Fin d → R) :
     dotPair d x (-y) = -dotPair d x y := by
   simp_rw [dotPair, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
 private lemma dotPair_sub_left {R : Type*} [Ring R] (d : ℕ) (x₁ x₂ y : Fin d → R) :
     dotPair d (x₁ - x₂) y = dotPair d x₁ y - dotPair d x₂ y := by
   rw [sub_eq_add_neg, dotPair_add_left, dotPair_neg_left, sub_eq_add_neg]
+
 private lemma dotPair_sub_right {R : Type*} [CommRing R] (d : ℕ) (x y₁ y₂ : Fin d → R) :
     dotPair d x (y₁ - y₂) = dotPair d x y₁ - dotPair d x y₂ := by
   rw [sub_eq_add_neg, dotPair_add_right, dotPair_neg_right, sub_eq_add_neg]
@@ -271,6 +276,7 @@ private noncomputable def latticeCosetChar {d : ℕ} {ψ : AddChar F ℂ} {c : �
     have hinv := psi_neg_dotPair_eq_of_diff hc_triv hb hdiff
     rw [AddChar.map_neg_eq_inv, AddChar.map_neg_eq_inv, inv_inj] at hinv
     exact hinv.symm
+
 private lemma latticeCosetChar_mk {d : ℕ} {ψ : AddChar F ℂ} {c : ℤ} (m : ℤ) {n : ℤ}
     (hc_triv : ∀ z ∈ TauCeti.valuationBall F c, ψ z = 1) {b : Fin d → F}
     (hb : b ∈ TauCeti.localLatticeBox F d (c - n)) (x : TauCeti.localLatticeBox F d m) :
@@ -328,6 +334,7 @@ private noncomputable def dualCosetChar {d : ℕ} {ψ : AddChar F ℂ} {c : ℤ}
       have h := (psi_neg_dotPair_eq_of_diff hc_triv hx_cm hdiff).symm
       rwa [dotPair_comm d x.1 b₁.1, dotPair_comm d x.1 b₂.1, ← dotPair_neg_left,
         ← dotPair_neg_left] at h)
+
 private lemma sum_dualCosetChar_eq_of_eq_zero {d : ℕ} {ψ : AddChar F ℂ} {c : ℤ} (m n : ℤ)
     (hc_triv : ∀ z ∈ TauCeti.valuationBall F c, ψ z = 1)
     {q : latticeCosetQuot F d m n} (hq : q = 0) :
@@ -338,6 +345,7 @@ private lemma sum_dualCosetChar_eq_of_eq_zero {d : ℕ} {ψ : AddChar F ℂ} {c 
     intro r; induction r using Quotient.inductionOn with | h b =>
     change ψ (dotPair d (-b.1) 0) = 1; rw [dotPair_zero_right, AddChar.map_zero_eq_one]
   simp_rw [h1, Finset.sum_const, Finset.card_univ, nsmul_one]
+
 private lemma sum_dualCosetChar_eq_zero_of_ne_zero {d : ℕ} {ψ : AddChar F ℂ} {c : ℤ} (m n : ℤ)
     (hc_triv : ∀ z ∈ TauCeti.valuationBall F c, ψ z = 1)
     (hc_nontriv : ∃ x₀ ∈ TauCeti.valuationBall F (c - 1), ψ x₀ ≠ 1)
@@ -358,6 +366,7 @@ private lemma sum_dualCosetChar_eq_zero_of_ne_zero {d : ℕ} {ψ : AddChar F ℂ
     rw [neg_neg] at hneg
     exact hq ((QuotientAddGroup.eq_zero_iff x).mpr hneg)
   exact sum_latticeCosetChar_eq_zero_of_notMem (c - n) hc_triv hc_nontriv _ hnot_mem
+
 private noncomputable def latticeIsotypicTerm {W : Type v} [AddCommGroup W] [Module ℂ W] {d : ℕ}
     (α : (Fin d → F) → W →ₗ[ℂ] W)
     (hα_add : ∀ a₁ a₂, α (a₁ + a₂) = (α a₁).comp (α a₂))
@@ -373,6 +382,7 @@ private noncomputable def latticeIsotypicTerm {W : Type v} [AddCommGroup W] [Mod
       have hαy : α y.1 w = α x.1 w := by
         rw [show y.1 = x.1 + (-x.1 + y.1) by abel, hα_add, LinearMap.comp_apply, hw _ hdiff]
       rw [hαy, psi_neg_dotPair_eq_of_diff hc_triv hb hdiff]
+
 private noncomputable def latticeIsotypicProj {W : Type v} [AddCommGroup W] [Module ℂ W] {d : ℕ}
     (α : (Fin d → F) → W →ₗ[ℂ] W)
     (hα_add : ∀ a₁ a₂, α (a₁ + a₂) = (α a₁).comp (α a₂))
@@ -382,6 +392,7 @@ private noncomputable def latticeIsotypicProj {W : Type v} [AddCommGroup W] [Mod
     {w : W} (hw : ∀ u ∈ TauCeti.localLatticeBox F d n, α u w = w) : W :=
   ((Fintype.card (latticeCosetQuot F d m n) : ℂ)⁻¹) •
     ∑ q : latticeCosetQuot F d m n, latticeIsotypicTerm α hα_add m hc_triv hb hw q
+
 private lemma latticeIsotypicProj_act {W : Type v} [AddCommGroup W] [Module ℂ W] {d : ℕ}
     (α : (Fin d → F) → W →ₗ[ℂ] W)
     (hα_add : ∀ a₁ a₂, α (a₁ + a₂) = (α a₁).comp (α a₂))

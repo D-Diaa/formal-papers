@@ -111,9 +111,11 @@ theorem ext {T S : HeckeCorrespondence C} (h : ∀ i : Fin (n + 1), T.op i = S.o
 
 /-- Injectivity of the degreewise operator family projection `HeckeCorrespondence.op`. -/
 theorem op_injective : Function.Injective (op (C := C)) := fun _ _ h ↦ ext (congrFun h)
+
 /-- The identity Hecke correspondence acting as `1` in every cohomological degree. -/
 def id (C : GradedHeckeCohomology.{u, v} K n) : HeckeCorrespondence C :=
   ⟨1, fun i ↦ Commute.one_left (C.frob i)⟩
+
 /-- Composition of two Hecke correspondences `(T.comp S).op i = T.op i * S.op i`. -/
 def comp (T S : HeckeCorrespondence C) : HeckeCorrespondence C :=
   ⟨T.op * S.op, fun i ↦ (T.comm i).mul_left (S.comm i)⟩
@@ -124,36 +126,47 @@ variable {C : GradedHeckeCohomology.{u, v} K n}
 /-- The zero Hecke correspondence acting as `0` in every cohomological degree. -/
 scoped instance instZeroHeckeCorrespondence : Zero (HeckeCorrespondence C) :=
   ⟨⟨0, fun i ↦ Commute.zero_left (C.frob i)⟩⟩
+
 /-- The multiplicative identity Hecke correspondence `1 = id C`. -/
 scoped instance instOneHeckeCorrespondence : One (HeckeCorrespondence C) :=
   ⟨HeckeCorrespondence.id C⟩
+
 /-- Degreewise addition of Hecke correspondences. -/
 scoped instance instAddHeckeCorrespondence : Add (HeckeCorrespondence C) :=
   ⟨fun T S ↦ ⟨T.op + S.op, fun i ↦ (T.comm i).add_left (S.comm i)⟩⟩
+
 /-- Degreewise negation of a Hecke correspondence. -/
 scoped instance instNegHeckeCorrespondence : Neg (HeckeCorrespondence C) :=
   ⟨fun T ↦ ⟨-T.op, fun i ↦ (T.comm i).neg_left⟩⟩
+
 /-- Degreewise subtraction of Hecke correspondences. -/
 scoped instance instSubHeckeCorrespondence : Sub (HeckeCorrespondence C) :=
   ⟨fun T S ↦ ⟨T.op - S.op, fun i ↦ (T.comm i).sub_left (S.comm i)⟩⟩
+
 /-- Degreewise multiplication (composition) of Hecke correspondences. -/
 scoped instance instMulHeckeCorrespondence : Mul (HeckeCorrespondence C) :=
   ⟨HeckeCorrespondence.comp⟩
+
 /-- Scalar multiplication by `c : K` on Hecke correspondences. -/
 scoped instance instSMulScalarHeckeCorrespondence : SMul K (HeckeCorrespondence C) :=
   ⟨fun c T ↦ ⟨c • T.op, fun i ↦ Commute.smul_left (T.comm i) c⟩⟩
+
 /-- Natural-number scalar multiplication on Hecke correspondences. -/
 scoped instance instSMulNatHeckeCorrespondence : SMul ℕ (HeckeCorrespondence C) :=
   ⟨fun m T ↦ ⟨m • T.op, fun i ↦ Commute.smul_left (T.comm i) m⟩⟩
+
 /-- Integer scalar multiplication on Hecke correspondences. -/
 scoped instance instSMulIntHeckeCorrespondence : SMul ℤ (HeckeCorrespondence C) :=
   ⟨fun m T ↦ ⟨m • T.op, fun i ↦ Commute.smul_left (T.comm i) m⟩⟩
+
 /-- Natural-number cast into `HeckeCorrespondence C`. -/
 scoped instance instNatCastHeckeCorrespondence : NatCast (HeckeCorrespondence C) :=
   ⟨fun m ↦ ⟨m, fun i ↦ Nat.cast_commute m (C.frob i)⟩⟩
+
 /-- Integer cast into `HeckeCorrespondence C`. -/
 scoped instance instIntCastHeckeCorrespondence : IntCast (HeckeCorrespondence C) :=
   ⟨fun m ↦ ⟨m, fun i ↦ Int.cast_commute m (C.frob i)⟩⟩
+
 /-- Natural-number powers of a Hecke correspondence. -/
 scoped instance instPowNatHeckeCorrespondence : Pow (HeckeCorrespondence C) ℕ :=
   ⟨fun T m ↦ ⟨T.op ^ m, fun i ↦ (T.comm i).pow_left m⟩⟩
@@ -163,19 +176,28 @@ namespace HeckeCorrespondence
 variable {C : GradedHeckeCohomology.{u, v} K n}
 
 @[scoped simp] theorem zero_op (i : Fin (n + 1)) : (0 : HeckeCorrespondence C).op i = 0 := rfl
+
 @[scoped simp] theorem one_op (i : Fin (n + 1)) : (1 : HeckeCorrespondence C).op i = 1 := rfl
+
 @[scoped simp] theorem id_eq_one : (id C : HeckeCorrespondence C) = 1 := rfl
+
 @[scoped simp] theorem add_op (T S : HeckeCorrespondence C) (i : Fin (n + 1)) :
     (T + S).op i = T.op i + S.op i := rfl
+
 @[scoped simp] theorem neg_op (T : HeckeCorrespondence C) (i : Fin (n + 1)) :
     (-T).op i = -T.op i := rfl
+
 @[scoped simp] theorem sub_op (T S : HeckeCorrespondence C) (i : Fin (n + 1)) :
     (T - S).op i = T.op i - S.op i := rfl
+
 @[scoped simp] theorem mul_op (T S : HeckeCorrespondence C) (i : Fin (n + 1)) :
     (T * S).op i = T.op i * S.op i := rfl
+
 @[scoped simp] theorem comp_eq_mul (T S : HeckeCorrespondence C) : T.comp S = T * S := rfl
+
 @[scoped simp] theorem smul_op (c : K) (T : HeckeCorrespondence C) (i : Fin (n + 1)) :
     (c • T).op i = c • T.op i := rfl
+
 @[scoped simp] theorem pow_op (T : HeckeCorrespondence C) (m : ℕ) (i : Fin (n + 1)) :
     (T ^ m).op i = (T.op i) ^ m := rfl
 end HeckeCorrespondence
@@ -186,11 +208,13 @@ variable {C : GradedHeckeCohomology.{u, v} K n}
 scoped instance instAddCommGroupHeckeCorrespondence : AddCommGroup (HeckeCorrespondence C) :=
   HeckeCorrespondence.op_injective.addCommGroup HeckeCorrespondence.op rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Unital associative ring structure on `HeckeCorrespondence C` under degreewise composition. -/
 scoped instance instRingHeckeCorrespondence : Ring (HeckeCorrespondence C) :=
   HeckeCorrespondence.op_injective.ring HeckeCorrespondence.op rfl rfl (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- `K`-module structure on `HeckeCorrespondence C`. -/
 scoped instance instModuleHeckeCorrespondence : Module K (HeckeCorrespondence C) :=
   Function.Injective.module K ⟨⟨HeckeCorrespondence.op, rfl⟩, fun _ _ ↦ rfl⟩

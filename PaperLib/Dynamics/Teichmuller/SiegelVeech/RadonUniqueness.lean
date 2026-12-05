@@ -36,41 +36,51 @@ section RadonUniqueness
 private lemma continuous_coord (i : Fin 2) :
     Continuous (fun v : EuclideanSpace ℝ (Fin 2) ↦ v.ofLp i) :=
   (continuous_apply i).comp (PiLp.continuous_ofLp 2 _)
+
 private noncomputable def sl2Rot (θ : ℝ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨Matrix.of fun i j : Fin 2 ↦ if i = 0 then (if j = 0 then Real.cos θ else -Real.sin θ)
     else (if j = 0 then Real.sin θ else Real.cos θ),
    by rw [Matrix.det_fin_two]; dsimp; linear_combination Real.cos_sq_add_sin_sq θ⟩
+
 private noncomputable def sl2Diag (a : ℝ) (ha : a ≠ 0) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then a else 0) else (if j = 0 then 0 else a⁻¹),
    by rw [Matrix.det_fin_two]; simp [mul_inv_cancel₀ ha]⟩
+
 private def sl2Shear (t : ℝ) : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   ⟨Matrix.of fun i j : Fin 2 ↦ if i = 0 then (if j = 0 then 1 else t) else (if j = 0 then 0 else 1),
    by rw [Matrix.det_fin_two]; norm_num⟩
+
 private noncomputable def sl2NegId : Matrix.SpecialLinearGroup (Fin 2) ℝ :=
   sl2Diag (-1) (by norm_num)
+
 private lemma fin2_ext {u v : EuclideanSpace ℝ (Fin 2)}
     (h0 : u.ofLp 0 = v.ofLp 0) (h1 : u.ofLp 1 = v.ofLp 1) : u = v := by
   ext i; fin_cases i <;> assumption
+
 private lemma sl2Rot_act (θ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     (sl2PlanarAct (sl2Rot θ) v).ofLp 0 = Real.cos θ * v.ofLp 0 - Real.sin θ * v.ofLp 1 ∧
       (sl2PlanarAct (sl2Rot θ) v).ofLp 1 = Real.sin θ * v.ofLp 0 + Real.cos θ * v.ofLp 1 := by
   rw [sl2PlanarAct_apply, sl2PlanarAct_apply]
   simp only [sl2Rot, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply]
   norm_num; ring
+
 private lemma sl2Diag_act (a : ℝ) (ha : a ≠ 0) (v : EuclideanSpace ℝ (Fin 2)) :
     (sl2PlanarAct (sl2Diag a ha) v).ofLp 0 = a * v.ofLp 0 ∧
       (sl2PlanarAct (sl2Diag a ha) v).ofLp 1 = a⁻¹ * v.ofLp 1 := by
   rw [sl2PlanarAct_apply, sl2PlanarAct_apply]
   simp [sl2Diag, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma sl2Shear_act (t : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     (sl2PlanarAct (sl2Shear t) v).ofLp 0 = v.ofLp 0 + t * v.ofLp 1 ∧
       (sl2PlanarAct (sl2Shear t) v).ofLp 1 = v.ofLp 1 := by
   rw [sl2PlanarAct_apply, sl2PlanarAct_apply]
   simp [sl2Shear, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma sl2NegId_act (v : EuclideanSpace ℝ (Fin 2)) : sl2PlanarAct sl2NegId v = -v := by
   have h := sl2Diag_act (-1) (by norm_num) v
   exact fin2_ext (by simpa [sl2NegId] using h.1) (by simpa [sl2NegId] using h.2)
+
 private lemma norm_sl2Rot_act (θ : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     ‖sl2PlanarAct (sl2Rot θ) v‖ = ‖v‖ := by
   have h := sl2Rot_act θ v
@@ -163,20 +173,26 @@ private lemma ambient_axis_measure_zero (σ : Measure (EuclideanSpace ℝ (Fin 2
 
 private noncomputable def planarProdMeasurableEquiv : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
   (MeasurableEquiv.finTwoArrow (α := ℝ)).symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
+
 private lemma measurePreserving_planarProdMeasurableEquiv :
     MeasurePreserving planarProdMeasurableEquiv (volume.prod volume) volume :=
   ((EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2)).symm).comp
     (MeasureTheory.volume_preserving_finTwoArrow ℝ).symm
+
 private noncomputable def upperParam (p : ℝ × ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![p.1 * Real.exp p.2, Real.exp p.2]
+
 private lemma continuous_upperParam : Continuous upperParam :=
   (PiLp.continuous_toLp 2 _).comp <| continuous_pi fun i ↦ by
     fin_cases i; · exact continuous_fst.mul (Real.continuous_exp.comp continuous_snd)
     · exact Real.continuous_exp.comp continuous_snd
+
 private noncomputable def upperInv (v : EuclideanSpace ℝ (Fin 2)) : ℝ × ℝ :=
   (v.ofLp 0 / v.ofLp 1, Real.log (v.ofLp 1))
+
 private lemma upperInv_upperParam (p : ℝ × ℝ) : upperInv (upperParam p) = p :=
   Prod.ext (mul_div_cancel_right₀ p.1 (Real.exp_ne_zero p.2)) (Real.log_exp p.2)
+
 private lemma upperParam_upperInv {v : EuclideanSpace ℝ (Fin 2)} (hv : 0 < v.ofLp 1) :
     upperParam (upperInv v) = v :=
   fin2_ext (by dsimp [upperParam, upperInv]; rw [Real.exp_log hv, div_mul_cancel₀ _ hv.ne'])
@@ -195,6 +211,7 @@ private lemma measurableEmbedding_upperParam : MeasurableEmbedding upperParam wh
         fun ⟨hv, hvS⟩ ↦ ⟨upperInv v, hvS, upperParam_upperInv hv⟩⟩
     rw [heq]
     exact ((isOpen_Ioi (a := (0 : ℝ))).preimage (continuous_coord 1)).measurableSet.inter (hm hS)
+
 private lemma volume_image_upperParam (c : ℝ≥0) {S : Set (ℝ × ℝ)} (hS : MeasurableSet S) :
     (volume.prod (volume.withDensity (fun t : ℝ ↦ ENNReal.ofReal ((c : ℝ) * Real.exp (2 * t))))) S =
       (c : ℝ≥0∞) * volume (upperParam '' S) := by
@@ -243,6 +260,7 @@ private lemma volume_image_upperParam (c : ℝ≥0) {S : Set (ℝ × ℝ)} (hS :
     pow_one, abs_of_pos (Real.exp_pos t), two_mul, Real.exp_add,
     ENNReal.ofReal_mul (NNReal.coe_nonneg c), ENNReal.ofReal_mul (Real.exp_nonneg t),
     ENNReal.ofReal_coe_nnreal]; ring
+
 private lemma shear_product_decomposition (μ : Measure (ℝ × ℝ)) [IsLocallyFiniteMeasure μ]
     (h_trans : ∀ u₀ : ℝ, μ.map (fun p : ℝ × ℝ ↦ (u₀ + p.1, p.2)) = μ) :
     ∃ ρ : Measure ℝ, IsLocallyFiniteMeasure ρ ∧ μ = volume.prod ρ := by
@@ -296,6 +314,7 @@ private lemma shear_product_decomposition (μ : Measure (ℝ × ℝ)) [IsLocally
     hmono_AB.measure_iUnion]
   conv_rhs => rw [hB_union, hmono_B.measure_iUnion, ENNReal.mul_iSup]
   exact iSup_congr fun N ↦ hrect_bdd _ N (hB.inter measurableSet_Icc) inter_subset_right
+
 private lemma upperHalfPlane_ambient_eq (σ : Measure (EuclideanSpace ℝ (Fin 2)))
     (h_radon : ∀ K : Set (EuclideanSpace ℝ (Fin 2)),
       K ⊆ ({0} : Set (EuclideanSpace ℝ (Fin 2)))ᶜ → IsCompact K → σ K < ⊤)

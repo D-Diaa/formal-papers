@@ -186,13 +186,17 @@ variable {r : ℕ} {V W : Type*}
 `tail : Fin (r - 1) → V` (vacuous when `r = 0`). -/
 def rootedIdx (i : V) (tail : Fin (r - 1) → V) : Fin r → V :=
   fun k ↦ if hk : k.1 = 0 then i else tail ⟨k.1 - 1, by omega⟩
+
 theorem rootedIdx_def (i : V) (tail : Fin (r - 1) → V) :
     rootedIdx i tail = fun k ↦ if hk : k.1 = 0 then i else tail ⟨k.1 - 1, by omega⟩ := rfl
+
 @[simp, grind =] theorem rootedIdx_apply (i : V) (tail : Fin (r - 1) → V) (k : Fin r) :
     rootedIdx i tail k = if hk : k.1 = 0 then i else tail ⟨k.1 - 1, by omega⟩ := rfl
+
 @[simp, grind =] theorem rootedIdx_succ {s : ℕ} (i : V) (tail : Fin s → V) :
     rootedIdx (r := s + 1) i tail = Fin.cons i tail :=
   funext fun k ↦ Fin.cases rfl (fun _ ↦ rfl) k
+
 @[simp] theorem comp_rootedIdx (f : W → V) (i : W) (tail : Fin (r - 1) → W) :
     f ∘ rootedIdx i tail = rootedIdx (f i) (f ∘ tail) := by
   funext k; simp only [Function.comp_apply, rootedIdx_apply]; split_ifs <;> rfl
@@ -231,6 +235,7 @@ theorem isEigenvalue_ofMatrix_iff {K : Type*} [Fintype V] [DecidableEq V] [Field
 noncomputable def algMultiplicity [Fintype V] [DecidableEq V]
     (A : Hypermatrix r V ℂ) (μ : ℂ) : ℕ :=
   A.charpoly.rootMultiplicity μ
+
 theorem algMultiplicity_def [Fintype V] [DecidableEq V]
     (A : Hypermatrix r V ℂ) (μ : ℂ) :
     A.algMultiplicity μ = A.charpoly.rootMultiplicity μ := rfl
@@ -240,6 +245,7 @@ principal complex `r`-th root `s ^ ((r : ℂ)⁻¹)`. -/
 noncomputable def orbitMultiplicity [Fintype V] [DecidableEq V]
     (A : Hypermatrix r V ℂ) (s : ℂ) : ℕ :=
   A.algMultiplicity (s ^ ((r : ℂ)⁻¹))
+
 theorem orbitMultiplicity_def [Fintype V] [DecidableEq V]
     (A : Hypermatrix r V ℂ) (s : ℂ) :
     A.orbitMultiplicity s = A.algMultiplicity (s ^ ((r : ℂ)⁻¹)) := rfl
@@ -248,6 +254,7 @@ theorem orbitMultiplicity_def [Fintype V] [DecidableEq V]
 noncomputable def spectralMoment [Fintype V] [DecidableEq V]
     (A : Hypermatrix r V ℂ) (d : ℕ) : ℂ :=
   (A.charpoly.roots.map (· ^ d)).sum
+
 theorem spectralMoment_def [Fintype V] [DecidableEq V]
     (A : Hypermatrix r V ℂ) (d : ℕ) :
     A.spectralMoment d = (A.charpoly.roots.map (· ^ d)).sum := rfl
@@ -270,6 +277,7 @@ def multiArcClosedWalkCount {V : Type*} [Fintype V] [DecidableEq V] (m : V → V
   if L = 0 then 0
   else Fintype.card { w : Fin (L + 1) → V //
     w 0 = w (Fin.last L) ∧ ∀ u v : V, #{t : Fin L | w t.castSucc = u ∧ w t.succ = v} = m u v }
+
 theorem multiArcClosedWalkCount_def {V : Type*} [Fintype V] [DecidableEq V] (m : V → V → ℕ) :
     multiArcClosedWalkCount m =
       let L := ∑ u : V, ∑ v : V, m u v
@@ -329,6 +337,7 @@ abbrev OrderedTupleFamily (n r d : ℕ) : Type :=
 def orderedTupleEntryProd {n r d : ℕ} {R : Type*} [CommMonoid R]
     (A : Hypermatrix r (Fin n) R) (f : OrderedTupleFamily n r d) : R :=
   ∏ j : Fin d, A (rootedIdx (f.1 j).1 (f.1 j).2)
+
 theorem orderedTupleEntryProd_def {n r d : ℕ} {R : Type*} [CommMonoid R]
     (A : Hypermatrix r (Fin n) R) (f : OrderedTupleFamily n r d) :
     orderedTupleEntryProd A f = ∏ j : Fin d, A (rootedIdx (f.1 j).1 (f.1 j).2) := rfl
@@ -336,6 +345,7 @@ theorem orderedTupleEntryProd_def {n r d : ℕ} {R : Type*} [CommMonoid R]
 /-- Multiplicity of arc `(u, v)` in the arc multiset `Θ(f)` of `f : OrderedTupleFamily n r d`. -/
 def orderedTupleArcMult {n r d : ℕ} (f : OrderedTupleFamily n r d) (u v : Fin n) : ℕ :=
   ∑ j : Fin d, if (f.1 j).1 = u then #{t : Fin (r - 1) | (f.1 j).2 t = v} else 0
+
 theorem orderedTupleArcMult_def {n r d : ℕ} (f : OrderedTupleFamily n r d) (u v : Fin n) :
     orderedTupleArcMult f u v =
       ∑ j : Fin d, if (f.1 j).1 = u then #{t : Fin (r - 1) | (f.1 j).2 t = v} else 0 := rfl
@@ -343,6 +353,7 @@ theorem orderedTupleArcMult_def {n r d : ℕ} (f : OrderedTupleFamily n r d) (u 
 /-- Arc-multiplicity factorial product `b(f) = ∏_{u, v} m_f(u, v)!`. -/
 def orderedTupleArcFactProd {n r d : ℕ} (f : OrderedTupleFamily n r d) : ℕ :=
   ∏ u : Fin n, ∏ v : Fin n, (orderedTupleArcMult f u v).factorial
+
 theorem orderedTupleArcFactProd_def {n r d : ℕ} (f : OrderedTupleFamily n r d) :
     orderedTupleArcFactProd f =
       ∏ u : Fin n, ∏ v : Fin n, (orderedTupleArcMult f u v).factorial := rfl
@@ -350,9 +361,11 @@ theorem orderedTupleArcFactProd_def {n r d : ℕ} (f : OrderedTupleFamily n r d)
 /-- Outdegree factorial product `c(f) = ∏_u (∑_v m_f(u, v))!`. -/
 def orderedTupleOutdegFactProd {n r d : ℕ} (f : OrderedTupleFamily n r d) : ℕ :=
   ∏ u : Fin n, (∑ v : Fin n, orderedTupleArcMult f u v).factorial
+
 theorem orderedTupleOutdegFactProd_def {n r d : ℕ} (f : OrderedTupleFamily n r d) :
     orderedTupleOutdegFactProd f =
       ∏ u : Fin n, (∑ v : Fin n, orderedTupleArcMult f u v).factorial := rfl
+
 /-- Strict positivity of `orderedTupleOutdegFactProd f` (`0 < c(f)`). -/
 theorem orderedTupleOutdegFactProd_pos {n r d : ℕ} (f : OrderedTupleFamily n r d) :
     0 < orderedTupleOutdegFactProd f :=
@@ -361,6 +374,7 @@ theorem orderedTupleOutdegFactProd_pos {n r d : ℕ} (f : OrderedTupleFamily n r
 /-- Number of Eulerian closed walks `|𝒲(f)|` using all arcs of `Θ(f)`. -/
 def orderedTupleWalkCount {n r d : ℕ} (f : OrderedTupleFamily n r d) : ℕ :=
   multiArcClosedWalkCount (orderedTupleArcMult f)
+
 theorem orderedTupleWalkCount_def {n r d : ℕ} (f : OrderedTupleFamily n r d) :
     orderedTupleWalkCount f = multiArcClosedWalkCount (orderedTupleArcMult f) := rfl
 
@@ -371,6 +385,7 @@ def orderedShaoQiHuSum {n r : ℕ} {K : Type*} [Semifield K]
   ∑ f : OrderedTupleFamily n r d,
     ((orderedTupleArcFactProd f : K) / (orderedTupleOutdegFactProd f : K)) *
       orderedTupleEntryProd A f * (orderedTupleWalkCount f : K)
+
 theorem orderedShaoQiHuSum_def {n r : ℕ} {K : Type*} [Semifield K]
     (A : Hypermatrix r (Fin n) K) (d : ℕ) :
     orderedShaoQiHuSum A d = ∑ f : OrderedTupleFamily n r d,
@@ -415,6 +430,7 @@ noncomputable instance instFintypeRootedTupleFamily (V : Type*) [Fintype V] (r d
 def rootedTupleEntryProd {V : Type*} [Fintype V] {r d : ℕ} {R : Type*} [CommMonoid R]
     (A : Hypermatrix r V R) (L : RootedTupleFamily V r d) : R :=
   ∏ v : V, ((L.1 v).map fun α ↦ A (rootedIdx v α)).prod
+
 theorem rootedTupleEntryProd_def {V : Type*} [Fintype V] {r d : ℕ} {R : Type*} [CommMonoid R]
     (A : Hypermatrix r V R) (L : RootedTupleFamily V r d) :
     rootedTupleEntryProd A L = ∏ v : V, ((L.1 v).map fun α ↦ A (rootedIdx v α)).prod := rfl
@@ -424,6 +440,7 @@ noncomputable def rootedTupleArcMult {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) (u v : V) : ℕ := by
   classical
   exact ((L.1 u).map fun α ↦ #{t : Fin (r - 1) | α t = v}).sum
+
 theorem rootedTupleArcMult_def {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) (u v : V) :
     rootedTupleArcMult L u v =
@@ -433,6 +450,7 @@ theorem rootedTupleArcMult_def {V : Type*} [Fintype V] {r d : ℕ}
 noncomputable def rootedTupleArcFactProd {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) : ℕ :=
   ∏ u : V, ∏ v : V, (rootedTupleArcMult L u v).factorial
+
 theorem rootedTupleArcFactProd_def {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) :
     rootedTupleArcFactProd L = ∏ u : V, ∏ v : V, (rootedTupleArcMult L u v).factorial := rfl
@@ -441,9 +459,11 @@ theorem rootedTupleArcFactProd_def {V : Type*} [Fintype V] {r d : ℕ}
 noncomputable def rootedTupleOutdegFactProd {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) : ℕ :=
   ∏ u : V, (∑ v : V, rootedTupleArcMult L u v).factorial
+
 theorem rootedTupleOutdegFactProd_def {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) :
     rootedTupleOutdegFactProd L = ∏ u : V, (∑ v : V, rootedTupleArcMult L u v).factorial := rfl
+
 /-- Strict positivity of `rootedTupleOutdegFactProd L`. -/
 theorem rootedTupleOutdegFactProd_pos {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) :
@@ -455,6 +475,7 @@ noncomputable def rootedTupleWalkCount {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) : ℕ := by
   classical
   exact multiArcClosedWalkCount (rootedTupleArcMult L)
+
 theorem rootedTupleWalkCount_def {V : Type*} [Fintype V] {r d : ℕ}
     (L : RootedTupleFamily V r d) :
     rootedTupleWalkCount L =
@@ -467,6 +488,7 @@ noncomputable def shaoQiHuTraceSum {r : ℕ} {V : Type*} [Fintype V] {K : Type*}
   ∑ L : RootedTupleFamily V r d,
     ((rootedTupleArcFactProd L : K) / (rootedTupleOutdegFactProd L : K)) *
       rootedTupleEntryProd A L * (rootedTupleWalkCount L : K)
+
 theorem shaoQiHuTraceSum_def {r : ℕ} {V : Type*} [Fintype V] {K : Type*} [Semifield K]
     (A : Hypermatrix r V K) (d : ℕ) :
     A.shaoQiHuTraceSum d = ∑ L : RootedTupleFamily V r d,

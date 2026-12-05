@@ -81,45 +81,57 @@ structure AtomicRule (α : Type u) where
 
 /-- Zero-premise atomic rule concluding `p : α`. -/
 def AtomicRule.axiom {α : Type u} (p : α) : AtomicRule α := ⟨p, []⟩
+
 /-- Definitional unfolding of `IntFormula.AtomicRule.axiom`. -/
 lemma AtomicRule.axiom_def {α : Type u} (p : α) : AtomicRule.axiom p = ⟨p, []⟩ := rfl
+
 /-- General atomic natural-deduction rule concluding `p : α` from `premises`. -/
 def AtomicRule.rule {α : Type u} (p : α) (premises : List (Set α × α)) : AtomicRule α :=
   ⟨p, premises⟩
+
 /-- Definitional unfolding of `IntFormula.AtomicRule.rule`. -/
 lemma AtomicRule.rule_def {α : Type u} (p : α) (premises : List (Set α × α)) :
     AtomicRule.rule p premises = ⟨p, premises⟩ := rfl
+
 /-- Conclusion atom of `AtomicRule.axiom p` is `p`. -/
 @[simp, grind =] lemma AtomicRule.concl_axiom {α : Type u} (p : α) :
     (AtomicRule.axiom p).concl = p := rfl
+
 /-- Premise list of `AtomicRule.axiom p` is `[]`. -/
 @[simp, grind =] lemma AtomicRule.premises_axiom {α : Type u} (p : α) :
     (AtomicRule.axiom p).premises = [] := rfl
+
 /-- Conclusion atom of `AtomicRule.rule p premises` is `p`. -/
 @[simp, grind =] lemma AtomicRule.concl_rule {α : Type u} (p : α)
     (premises : List (Set α × α)) : (AtomicRule.rule p premises).concl = p := rfl
+
 /-- Premise list of `AtomicRule.rule p premises` is `premises`. -/
 @[simp, grind =] lemma AtomicRule.premises_rule {α : Type u} (p : α)
     (premises : List (Set α × α)) : (AtomicRule.rule p premises).premises = premises := rfl
+
 /-- An atomic rule with empty premise list equals `AtomicRule.axiom p`. -/
 @[simp, grind =] lemma AtomicRule.rule_nil {α : Type u} (p : α) :
     AtomicRule.rule p [] = AtomicRule.axiom p := rfl
+
 /-- Injectivity of `AtomicRule.axiom`. -/
 @[simp, grind =] lemma AtomicRule.axiom_inj {α : Type u} {p q : α} :
     AtomicRule.axiom p = AtomicRule.axiom q ↔ p = q :=
   ⟨fun h ↦ congrArg AtomicRule.concl h, congrArg AtomicRule.axiom⟩
+
 /-- Injectivity of `AtomicRule.rule`. -/
 @[simp, grind =] lemma AtomicRule.rule_inj {α : Type u} {p q : α}
     {ps qs : List (Set α × α)} :
     AtomicRule.rule p ps = AtomicRule.rule q qs ↔ p = q ∧ ps = qs :=
   ⟨fun h ↦ ⟨congrArg AtomicRule.concl h, congrArg AtomicRule.premises h⟩,
     fun ⟨hp, hps⟩ ↦ by subst hp hps; rfl⟩
+
 /-- Equality characterization between `AtomicRule.axiom p` and `AtomicRule.rule q ps`. -/
 @[simp, grind =] lemma AtomicRule.axiom_eq_rule_iff {α : Type u} {p q : α}
     {ps : List (Set α × α)} :
     AtomicRule.axiom p = AtomicRule.rule q ps ↔ p = q ∧ ps = [] :=
   ⟨fun h ↦ ⟨congrArg AtomicRule.concl h, (congrArg AtomicRule.premises h).symm⟩,
     fun ⟨hp, hps⟩ ↦ by subst hp hps; rfl⟩
+
 /-- Equality characterization between `AtomicRule.rule p ps` and `AtomicRule.axiom q`. -/
 @[simp, grind =] lemma AtomicRule.rule_eq_axiom_iff {α : Type u} {p q : α}
     {ps : List (Set α × α)} :
@@ -277,12 +289,15 @@ lemma baseSupports_def (B : AtomicBase α) (φ : IntFormula α) :
 /-- Support of an atomic variable `var p` in `B` is atomic derivability `BaseDerives B ∅ p`. -/
 @[simp, grind =] lemma baseSupports_var (B : AtomicBase α) (p : α) :
     BaseSupports B (var p) ↔ BaseDerives B ∅ p := Iff.rfl
+
 /-- Support of falsum `bot` in `B` is atomic derivability `BaseDerives B ∅ p` for all `p : α`. -/
 @[simp, grind =] lemma baseSupports_bot (B : AtomicBase α) :
     BaseSupports B bot ↔ ∀ p : α, BaseDerives B ∅ p := Iff.rfl
+
 /-- Support of a conjunction `φ.and ψ` in `B` is support of both `φ` and `ψ` in `B`. -/
 @[simp, grind =] lemma baseSupports_and (B : AtomicBase α) (φ ψ : IntFormula α) :
     BaseSupports B (φ.and ψ) ↔ BaseSupports B φ ∧ BaseSupports B ψ := Iff.rfl
+
 /-- Support of a disjunction `φ.or ψ` in `B`. -/
 @[simp, grind =] lemma baseSupports_or (B : AtomicBase α) (φ ψ : IntFormula α) :
     BaseSupports B (φ.or ψ) ↔
@@ -290,17 +305,21 @@ lemma baseSupports_def (B : AtomicBase α) (φ : IntFormula α) :
         (∀ D : AtomicBase α, C ⊆ D → BaseSupports D φ → BaseSupports D (var p)) →
         (∀ D : AtomicBase α, C ⊆ D → BaseSupports D ψ → BaseSupports D (var p)) →
         BaseSupports C (var p) := Iff.rfl
+
 /-- Support of an implication `φ.imp ψ` in `B`. -/
 @[simp, grind =] lemma baseSupports_imp (B : AtomicBase α) (φ ψ : IntFormula α) :
     BaseSupports B (φ.imp ψ) ↔
       ∀ C : AtomicBase α, B ⊆ C → BaseSupports C φ → BaseSupports C ψ := Iff.rfl
+
 /-- Syntactic verum `top` is supported in every atomic base `B`. -/
 @[simp] theorem baseSupports_top (B : AtomicBase α) :
     BaseSupports B top := fun _ _ h ↦ h
+
 /-- Support characterization for syntactic negation `φ.neg`. -/
 @[simp, grind =] theorem baseSupports_neg (B : AtomicBase α) (φ : IntFormula α) :
     BaseSupports B φ.neg ↔
       ∀ C : AtomicBase α, B ⊆ C → BaseSupports C φ → BaseSupports C bot := Iff.rfl
+
 /-- Support characterization for syntactic bi-implication `φ.biimp ψ`. -/
 @[simp, grind =] theorem baseSupports_biimp (B : AtomicBase α) (φ ψ : IntFormula α) :
     BaseSupports B (φ.biimp ψ) ↔ BaseSupports B (φ.imp ψ) ∧ BaseSupports B (ψ.imp φ) := Iff.rfl
@@ -400,33 +419,41 @@ theorem BaseSupports.intro_or_right {B : AtomicBase α} {φ ψ : IntFormula α}
 /-- Context support `BaseSupportsCtx B Γ`: every formula `γ ∈ Γ` is supported in `B`. -/
 def BaseSupportsCtx (B : AtomicBase α) (Γ : Set (IntFormula α)) : Prop :=
   ∀ γ ∈ Γ, BaseSupports B γ
+
 /-- Definitional unfolding of `IntFormula.BaseSupportsCtx`. -/
 lemma baseSupportsCtx_def (B : AtomicBase α) (Γ : Set (IntFormula α)) :
     BaseSupportsCtx B Γ = ∀ γ ∈ Γ, BaseSupports B γ := rfl
+
 /-- Characterization of `IntFormula.BaseSupportsCtx B Γ`. -/
 @[grind =] theorem baseSupportsCtx_iff {B : AtomicBase α} {Γ : Set (IntFormula α)} :
     BaseSupportsCtx B Γ ↔ ∀ γ ∈ Γ, BaseSupports B γ := Iff.rfl
+
 /-- Every atomic base supports the empty context `∅`. -/
 @[simp, grind .] theorem baseSupportsCtx_empty (B : AtomicBase α) :
     BaseSupportsCtx B ∅ := fun _ h ↦ h.elim
+
 /-- Context support on `insert φ Γ` splits into `BaseSupports B φ` and `BaseSupportsCtx B Γ`. -/
 @[simp, grind =] theorem baseSupportsCtx_insert {B : AtomicBase α} {φ : IntFormula α}
     {Γ : Set (IntFormula α)} :
     BaseSupportsCtx B (insert φ Γ) ↔ BaseSupports B φ ∧ BaseSupportsCtx B Γ := by
   simp [BaseSupportsCtx]
+
 /-- Context support on a singleton `{φ}` reduces to `BaseSupports B φ`. -/
 @[simp, grind =] theorem baseSupportsCtx_singleton {B : AtomicBase α} {φ : IntFormula α} :
     BaseSupportsCtx B {φ} ↔ BaseSupports B φ := by
   simp [BaseSupportsCtx]
+
 /-- Context support on `Γ ∪ Δ` splits into `BaseSupportsCtx B Γ` and `BaseSupportsCtx B Δ`. -/
 @[simp, grind =] theorem baseSupportsCtx_union {B : AtomicBase α}
     {Γ Δ : Set (IntFormula α)} :
     BaseSupportsCtx B (Γ ∪ Δ) ↔ BaseSupportsCtx B Γ ∧ BaseSupportsCtx B Δ := by
   simp [BaseSupportsCtx, or_imp, forall_and]
+
 /-- Monotonicity of `BaseSupportsCtx` along base extensions `B ⊆ C`. -/
 theorem BaseSupportsCtx.mono_base {B C : AtomicBase α} (hBC : B ⊆ C)
     {Γ : Set (IntFormula α)} (h : BaseSupportsCtx B Γ) : BaseSupportsCtx C Γ :=
   fun γ hγ ↦ (h γ hγ).mono_base hBC
+
 /-- Antitonicity of `BaseSupportsCtx` in the context `Γ ⊆ Δ`. -/
 theorem BaseSupportsCtx.mono_left {B : AtomicBase α} {Γ Δ : Set (IntFormula α)}
     (hΓΔ : Γ ⊆ Δ) (h : BaseSupportsCtx B Δ) : BaseSupportsCtx B Γ :=
@@ -436,24 +463,29 @@ theorem BaseSupportsCtx.mono_left {B : AtomicBase α} {Γ Δ : Set (IntFormula �
 `C ⊇ B` supporting `Γ` also supports `φ`. -/
 def BaseEntailsIn (B : AtomicBase α) (Γ : Set (IntFormula α)) (φ : IntFormula α) : Prop :=
   ∀ C : AtomicBase α, B ⊆ C → BaseSupportsCtx C Γ → BaseSupports C φ
+
 /-- Definitional unfolding of `IntFormula.BaseEntailsIn`. -/
 lemma baseEntailsIn_def (B : AtomicBase α) (Γ : Set (IntFormula α)) (φ : IntFormula α) :
     BaseEntailsIn B Γ φ =
       ∀ C : AtomicBase α, B ⊆ C → BaseSupportsCtx C Γ → BaseSupports C φ := rfl
+
 /-- Characterization of `IntFormula.BaseEntailsIn B Γ φ`. -/
 @[grind =] theorem baseEntailsIn_iff {B : AtomicBase α} {Γ : Set (IntFormula α)}
     {φ : IntFormula α} :
     BaseEntailsIn B Γ φ ↔
       ∀ C : AtomicBase α, B ⊆ C → BaseSupportsCtx C Γ → BaseSupports C φ := Iff.rfl
+
 /-- Local entailment from `∅` in `B` reduces to `BaseSupports B φ`. -/
 @[simp, grind =] theorem baseEntailsIn_empty {B : AtomicBase α} {φ : IntFormula α} :
     BaseEntailsIn B ∅ φ ↔ BaseSupports B φ :=
   ⟨fun h ↦ h B Set.Subset.rfl (baseSupportsCtx_empty B), fun h _ hBC _ ↦ h.mono_base hBC⟩
+
 /-- Monotonicity of `BaseEntailsIn` along base extensions `B ⊆ C`. -/
 theorem BaseEntailsIn.mono_base {B C : AtomicBase α} (hBC : B ⊆ C)
     {Γ : Set (IntFormula α)} {φ : IntFormula α} (h : BaseEntailsIn B Γ φ) :
     BaseEntailsIn C Γ φ :=
   fun D hCD hΓ ↦ h D (hBC.trans hCD) hΓ
+
 /-- Semantic deduction theorem in a fixed base `B`. -/
 theorem baseEntailsIn_insert_iff {B : AtomicBase α} {φ ψ : IntFormula α}
     {Γ : Set (IntFormula α)} :
@@ -469,28 +501,35 @@ theorem baseEntailsIn_insert_iff {B : AtomicBase α} {φ ψ : IntFormula α}
 for every atomic base `B : AtomicBase α`. -/
 def BaseEntails (Γ : Set (IntFormula α)) (φ : IntFormula α) : Prop :=
   ∀ B : AtomicBase α, BaseEntailsIn B Γ φ
+
 /-- Definitional unfolding of `IntFormula.BaseEntails`. -/
 lemma baseEntails_def (Γ : Set (IntFormula α)) (φ : IntFormula α) :
     BaseEntails Γ φ = ∀ B : AtomicBase α, BaseEntailsIn B Γ φ := rfl
+
 /-- Characterization of `IntFormula.BaseEntails Γ φ`. -/
 @[grind =] theorem baseEntails_iff {Γ : Set (IntFormula α)} {φ : IntFormula α} :
     BaseEntails Γ φ ↔ ∀ B : AtomicBase α, BaseEntailsIn B Γ φ := Iff.rfl
+
 /-- Global base-extension entailment from `∅` holds iff every base supports `φ`. -/
 @[simp, grind =] theorem baseEntails_empty_iff {φ : IntFormula α} :
     BaseEntails ∅ φ ↔ ∀ B : AtomicBase α, BaseSupports B φ := by
   simp only [baseEntails_iff, baseEntailsIn_empty]
+
 /-- Semantic deduction theorem for `BaseEntails`. -/
 theorem baseEntails_insert_iff {φ ψ : IntFormula α} {Γ : Set (IntFormula α)} :
     BaseEntails (insert φ Γ) ψ ↔ BaseEntails Γ (φ.imp ψ) := by
   simp only [baseEntails_iff, baseEntailsIn_insert_iff]
+
 /-- Monotonicity (weakening) of `BaseEntails` under context inclusion `Γ ⊆ Δ`. -/
 theorem BaseEntails.mono {Γ Δ : Set (IntFormula α)} (hΓΔ : Γ ⊆ Δ) {φ : IntFormula α}
     (h : BaseEntails Γ φ) : BaseEntails Δ φ :=
   fun B C hBC hΔ ↦ h B C hBC (hΔ.mono_left hΓΔ)
+
 /-- Hypothesis rule for `BaseEntails`. -/
 theorem BaseEntails.hyp {Γ : Set (IntFormula α)} {φ : IntFormula α} (h : φ ∈ Γ) :
     BaseEntails Γ φ :=
   fun _ _ _ hΓ ↦ hΓ φ h
+
 /-- Modus ponens for `BaseEntails`. -/
 theorem BaseEntails.mp {Γ : Set (IntFormula α)} {φ ψ : IntFormula α}
     (h₁ : BaseEntails Γ (φ.imp ψ)) (h₂ : BaseEntails Γ φ) : BaseEntails Γ ψ :=
@@ -688,8 +727,10 @@ private def canonicalBase {α : Type u} (S : Finset (IntFormula α))
 
 private lemma forall_mem_singleton {β : Type*} {p : β → Prop} {x : β} (hx : p x) :
     ∀ y ∈ [x], p y := by simp [hx]
+
 private lemma forall_mem_pair {β : Type*} {p : β → Prop} {x y : β} (hx : p x) (hy : p y) :
     ∀ z ∈ [x, y], p z := by simp [hx, hy]
+
 private lemma forall_mem_triple {β : Type*} {p : β → Prop} {x y z : β}
     (hx : p x) (hy : p y) (hz : p z) : ∀ w ∈ [x, y, z], p w := by simp [hx, hy, hz]
 
@@ -698,6 +739,7 @@ private lemma subformula_mem_left {α : Type u} [DecidableEq α] {S : Finset (In
     (hsub : χ₁.subformulaFinset ∪ χ₂.subformulaFinset ⊆ ψ.subformulaFinset :=
       by exact Finset.subset_insert _ _) : χ₁ ∈ S :=
   hS ψ hψ (hsub (Finset.mem_union_left _ (self_mem_subformulaFinset χ₁)))
+
 private lemma subformula_mem_right {α : Type u} [DecidableEq α] {S : Finset (IntFormula α)}
     (hS : ∀ ψ ∈ S, ψ.subformulaFinset ⊆ S) {ψ χ₁ χ₂ : IntFormula α} (hψ : ψ ∈ S)
     (hsub : χ₁.subformulaFinset ∪ χ₂.subformulaFinset ⊆ ψ.subformulaFinset :=

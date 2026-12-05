@@ -668,8 +668,10 @@ theorem toSkewPowerSeries_injective :
 /-- Zero element of `MalcevNeumannSeries R S ω`. -/
 instance instZero : Zero (MalcevNeumannSeries R S ω) where
   zero := ofSkewPowerSeries 0
+
 /-- Default inhabitant `0` of `MalcevNeumannSeries R S ω`. -/
 instance instInhabited : Inhabited (MalcevNeumannSeries R S ω) := ⟨0⟩
+
 /-- Subsingleton structure when `R` is a subsingleton. -/
 instance instSubsingleton [Subsingleton R] : Subsingleton (MalcevNeumannSeries R S ω) :=
   toSkewPowerSeries_injective.subsingleton
@@ -696,13 +698,17 @@ noncomputable instance instNatCast : NatCast (MalcevNeumannSeries R S ω) where
   natCast n := ofSkewPowerSeries n
 
 @[simp, grind =] theorem coeff_zero (s : S) : (0 : MalcevNeumannSeries R S ω).coeff s = 0 := rfl
+
 @[simp, grind =] theorem coeff_add (f g : MalcevNeumannSeries R S ω) (s : S) :
     (f + g).coeff s = f.coeff s + g.coeff s := rfl
+
 @[simp, grind =] theorem coeff_nsmul (n : ℕ) (f : MalcevNeumannSeries R S ω) (s : S) :
     (n • f).coeff s = n • f.coeff s := rfl
+
 @[simp, grind =] theorem coeff_single_same (s : S) (r : R) :
     (single s r : MalcevNeumannSeries R S ω).coeff s = r :=
   SkewPowerSeries.coeff_single_same (ω := ω) s r
+
 @[simp, grind =] theorem coeff_single_of_ne {s t : S} (h : t ≠ s) (r : R) :
     (single s r : MalcevNeumannSeries R S ω).coeff t = 0 :=
   SkewPowerSeries.coeff_single_of_ne (ω := ω) h r
@@ -735,8 +741,10 @@ noncomputable instance instIntCast : IntCast (MalcevNeumannSeries R S ω) where
 
 @[simp, grind =] theorem coeff_neg (f : MalcevNeumannSeries R S ω) (s : S) :
     (-f).coeff s = -f.coeff s := rfl
+
 @[simp, grind =] theorem coeff_sub (f g : MalcevNeumannSeries R S ω) (s : S) :
     (f - g).coeff s = f.coeff s - g.coeff s := rfl
+
 @[simp, grind =] theorem coeff_zsmul (z : ℤ) (f : MalcevNeumannSeries R S ω) (s : S) :
     (z • f).coeff s = z • f.coeff s := rfl
 

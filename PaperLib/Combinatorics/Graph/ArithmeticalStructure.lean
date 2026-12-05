@@ -62,10 +62,12 @@ private lemma det_pos_of_posDef_int {V : Type*} [Fintype V] [DecidableEq V] {M :
   have hdet := ((posDef_map_intCast_field_iff (K := ℚ)).mp hpd).det_pos
   have heq : (M.map (Int.cast : ℤ → ℚ)).det = (M.det : ℚ) := ((Int.castRingHom ℚ).map_det M).symm
   rw [heq] at hdet; exact_mod_cast hdet
+
 private lemma isHermitian_map_intCast_of_isSymm {V K : Type*} [CommRing K] [StarRing K]
     [TrivialStar K] {M : Matrix V V ℤ} (hM : M.IsSymm) :
     (M.map (Int.cast : ℤ → K)).IsHermitian := by
   ext i j; simpa using congrArg (Int.cast : ℤ → K) (hM.apply i j)
+
 private lemma det_diag_sub_eq_submatrix_ne {R V : Type*} [CommRing R] [Fintype V] [DecidableEq V]
     (d : V → R) (B : Matrix V V R) (v₀ : V) :
     let val : {x // x ≠ v₀} → V := Subtype.val; let N := (Matrix.diagonal d - B).submatrix val val
@@ -83,42 +85,57 @@ variable {V W : Type*}
 /-- The generalized Laplacian `diag(a) - A` of an integer matrix `A` with diagonal weights `a`. -/
 def genLaplacian [DecidableEq V] (A : Matrix V V ℤ) (a : V → ℤ) : Matrix V V ℤ :=
   Matrix.diagonal a - A
+
 theorem genLaplacian_def [DecidableEq V] (A : Matrix V V ℤ) (a : V → ℤ) :
     genLaplacian A a = Matrix.diagonal a - A := (rfl)
+
 @[simp, grind =] theorem genLaplacian_apply [DecidableEq V] (A : Matrix V V ℤ) (a : V → ℤ)
     (u v : V) : genLaplacian A a u v = (if u = v then a u else 0) - A u v := by
   simp [genLaplacian_def, Matrix.diagonal_apply]
+
 theorem genLaplacian_apply_self [DecidableEq V] {A : Matrix V V ℤ} (hDiag : ∀ v, A v v = 0)
     (a : V → ℤ) (v : V) : genLaplacian A a v v = a v := by simp [hDiag v]
+
 theorem genLaplacian_apply_of_ne [DecidableEq V] (A : Matrix V V ℤ) (a : V → ℤ) {u v : V}
     (h : u ≠ v) : genLaplacian A a u v = -A u v := by simp [h]
+
 theorem genLaplacian_add [DecidableEq V] (A : Matrix V V ℤ) (a b : V → ℤ) :
     genLaplacian A (a + b) = genLaplacian A a + Matrix.diagonal b := by
   ext u v; by_cases h : u = v <;> simp [h]; ring
+
 theorem isSymm_genLaplacian [DecidableEq V] {A : Matrix V V ℤ} (hSymm : A.IsSymm) (a : V → ℤ) :
     (genLaplacian A a).IsSymm := (Matrix.isSymm_diagonal a).sub hSymm
+
 theorem genLaplacian_submatrix_equiv [DecidableEq V] [DecidableEq W] (A : Matrix V V ℤ)
     (a : V → ℤ) (e : V ≃ W) : (genLaplacian A a).submatrix e.symm e.symm =
       genLaplacian (A.submatrix e.symm e.symm) (a ∘ e.symm) := by
   ext u v; by_cases h : u = v <;> simp [h]
+
 @[simp] theorem genLaplacian_const_two [DecidableEq V] (A : Matrix V V ℤ) :
     genLaplacian A (fun _ ↦ 2) = A.cartanOfAdj := by ext u v; simp [cartanOfAdj_apply]
+
 theorem genLaplacian_offDiag_nonpos [DecidableEq V] {A : Matrix V V ℤ}
     (hNonneg : ∀ u v, 0 ≤ A u v) (a : V → ℤ) {u v : V} (h : u ≠ v) : genLaplacian A a u v ≤ 0 := by
   rw [genLaplacian_apply_of_ne A a h]; linarith [hNonneg u v]
+
 /-- The row-sum degree vector `v ↦ ∑ u, A v u` of an integer adjacency matrix `A`. -/
 def degreeVec [Fintype V] (A : Matrix V V ℤ) : V → ℤ := fun v ↦ ∑ u, A v u
+
 theorem degreeVec_def [Fintype V] (A : Matrix V V ℤ) : degreeVec A = fun v ↦ ∑ u, A v u := (rfl)
+
 @[simp, grind =] theorem degreeVec_apply [Fintype V] (A : Matrix V V ℤ) (v : V) :
     degreeVec A v = ∑ u, A v u := (rfl)
+
 theorem degreeVec_nonneg [Fintype V] {A : Matrix V V ℤ} (hNonneg : ∀ u v, 0 ≤ A u v) (v : V) :
     0 ≤ degreeVec A v := Finset.sum_nonneg fun u _ ↦ hNonneg v u
+
 private lemma exists_adj_of_connected_two_le_card [Fintype V] {A : Matrix V V ℤ}
     (hConn : A.adjSupportGraph.Connected) (hCard : 2 ≤ Fintype.card V) (v : V) :
     ∃ u : V, A.adjSupportGraph.Adj v u := by
   have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨w, hwv⟩ := exists_ne v; obtain ⟨p⟩ := hConn.preconnected v w
   cases p with | nil => exact absurd rfl hwv | @cons _ u _ hvu _ => exact ⟨u, hvu⟩
+
 theorem one_le_degreeVec_of_connected [Fintype V] {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (hCard : 2 ≤ Fintype.card V)
     (v : V) : 1 ≤ degreeVec A v := by
@@ -132,24 +149,32 @@ section GraphLaplacianAndCritPoly
 variable {V W : Type*} [Fintype V] [DecidableEq V]
 /-- The combinatorial graph Laplacian `diag(degreeVec A) - A`. -/
 def graphLaplacian (A : Matrix V V ℤ) : Matrix V V ℤ := genLaplacian A (degreeVec A)
+
 theorem graphLaplacian_def (A : Matrix V V ℤ) :
     graphLaplacian A = genLaplacian A (degreeVec A) := (rfl)
+
 @[simp, grind =] theorem graphLaplacian_apply (A : Matrix V V ℤ) (u v : V) :
     graphLaplacian A u v = (if u = v then ∑ w, A u w else 0) - A u v := by simp [graphLaplacian_def]
+
 theorem isSymm_graphLaplacian {A : Matrix V V ℤ} (hSymm : A.IsSymm) :
     (graphLaplacian A).IsSymm := isSymm_genLaplacian hSymm (degreeVec A)
+
 theorem graphLaplacian_mulVec_one (A : Matrix V V ℤ) : graphLaplacian A *ᵥ (fun _ ↦ 1) = 0 := by
   ext u; simp only [mulVec, dotProduct, graphLaplacian_apply, mul_one, Pi.zero_apply,
     Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, sub_self]
+
 /-- The critical (determinantal) polynomial `det(diag(X) - A) ∈ ℤ[X_v : v ∈ V]`. -/
 noncomputable def critPoly (A : Matrix V V ℤ) : MvPolynomial V ℤ :=
   (Matrix.diagonal (MvPolynomial.X (R := ℤ)) - A.map MvPolynomial.C).det
+
 theorem critPoly_def (A : Matrix V V ℤ) :
     critPoly A = (Matrix.diagonal (MvPolynomial.X (R := ℤ)) - A.map MvPolynomial.C).det := (rfl)
+
 /-- Evaluating `critPoly A` at `a : V → ℤ` yields `det(genLaplacian A a)`. -/
 @[simp, grind =] theorem eval_critPoly (A : Matrix V V ℤ) (a : V → ℤ) :
     MvPolynomial.eval a (critPoly A) = (genLaplacian A a).det := by
   rw [critPoly_def, RingHom.map_det]; congr 1; ext u v; by_cases h : u = v <;> simp [h]
+
 /-- Relabeling the vertices of `A` corresponds to renaming variables in `critPoly A`. -/
 theorem critPoly_submatrix_equiv [Fintype W] [DecidableEq W] (A : Matrix V V ℤ) (e : V ≃ W) :
     critPoly (A.submatrix e.symm e.symm) = MvPolynomial.rename e (critPoly A) := by
@@ -159,6 +184,7 @@ theorem critPoly_submatrix_equiv [Fintype W] [DecidableEq W] (A : Matrix V V ℤ
   rw [show MvPolynomial.rename e _ = _ from hmap, RingHom.mapMatrix_apply,
     ← det_submatrix_equiv_self e.symm]
   congr 1; ext u v; by_cases h : u = v <;> simp [h]
+
 /-- `critPoly A` has degree at most `1` in each individual variable `X v`. -/
 theorem degreeOf_critPoly_le_one (A : Matrix V V ℤ) (v : V) : (critPoly A).degreeOf v ≤ 1 := by
   let M := Matrix.diagonal (MvPolynomial.X (σ := V) (R := ℤ)) - A.map MvPolynomial.C
@@ -176,6 +202,7 @@ theorem degreeOf_critPoly_le_one (A : Matrix V V ℤ) (v : V) : (critPoly A).deg
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
   refine hsmul.trans ((MvPolynomial.degreeOf_prod_le v _ _).trans ?_)
   rw [Finset.sum_eq_single v (fun j _ hj ↦ hdeg_ne (σ j) j hj) (by simp)]; exact hdeg_self (σ v)
+
 /-- Bordered expansion of `critPoly A` linear in `X v₀`. -/
 theorem critPoly_eq_submatrix_ne_mul_sub (A : Matrix V V ℤ) (v₀ : V) :
     let val : {x // x ≠ v₀} → V := Subtype.val
@@ -183,12 +210,14 @@ theorem critPoly_eq_submatrix_ne_mul_sub (A : Matrix V V ℤ) (v₀ : V) :
     critPoly A = N.det * (X v₀ - C (A v₀ v₀)) -
       (fun j : {x // x ≠ v₀} ↦ C (A v₀ j.1)) ⬝ᵥ (N.adjugate *ᵥ fun i ↦ C (A i.1 v₀)) :=
   det_diag_sub_eq_submatrix_ne (MvPolynomial.X (R := ℤ)) (A.map MvPolynomial.C) v₀
+
 /-- Evaluated bordered expansion of `det(genLaplacian A a)` splitting off vertex `v₀`. -/
 theorem det_genLaplacian_eq_submatrix_ne_mul_sub (A : Matrix V V ℤ) (a : V → ℤ) (v₀ : V) :
     let val : {x // x ≠ v₀} → V := Subtype.val; let N := (genLaplacian A a).submatrix val val
     (genLaplacian A a).det = N.det * (a v₀ - A v₀ v₀) -
       (fun j : {x // x ≠ v₀} ↦ A v₀ j.1) ⬝ᵥ (N.adjugate *ᵥ fun i ↦ A i.1 v₀) :=
   det_diag_sub_eq_submatrix_ne a A v₀
+
 /-- Shifting `a v` by `k` changes `det(genLaplacian A a)` by `k * (genLaplacian A a).adjugate v v`.
 -/
 theorem det_genLaplacian_add_single (A : Matrix V V ℤ) (a : V → ℤ) (v : V) (k : ℤ) :
@@ -239,6 +268,7 @@ theorem two_mul_dotProduct_genLaplacian_mulVec_rat {A : Matrix V V ℤ} (hSymm :
     · exact Finset.sum_congr rfl fun j _ ↦ by by_cases hij : i = j <;> simp [hij] <;> ring
     · simp [Finset.sum_sub_distrib]
   rw [h1, h3, hlhs]; simp only [← Finset.mul_sum]; ring
+
 /-- A symmetric nonnegative generalized Laplacian with a strictly positive kernel vector is PSD. -/
 theorem posSemidef_genLaplacian_of_pos_kernel {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (a : V → ℤ) {R : V → ℤ} (hR : ∀ v, 0 < R v)
@@ -254,11 +284,13 @@ theorem posSemidef_genLaplacian_of_pos_kernel {A : Matrix V V ℤ} (hSymm : A.Is
       (by exact_mod_cast hNonneg i j) (by exact_mod_cast (hR i).le))
       (by exact_mod_cast (hR j).le)) (sq_nonneg _)
   linarith
+
 /-- The combinatorial graph Laplacian `graphLaplacian A` is PSD for symmetric nonnegative `A`. -/
 theorem posSemidef_graphLaplacian {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) : (graphLaplacian A).PosSemidef :=
   posSemidef_genLaplacian_of_pos_kernel hSymm hNonneg (degreeVec A)
     (fun _ ↦ Int.zero_lt_one) (graphLaplacian_mulVec_one A)
+
 theorem exists_smul_eq_of_dotProduct_mulVec_eq_zero_rat {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (a : V → ℤ) {R : V → ℤ}
     (hR : ∀ v, 0 < R v) (hker : genLaplacian A a *ᵥ R = 0) {x : V → ℚ}
@@ -285,6 +317,7 @@ theorem exists_smul_eq_of_dotProduct_mulVec_eq_zero_rat {A : Matrix V V ℤ} (hS
   obtain ⟨v₀⟩ := hConn.nonempty
   exact ⟨x v₀ / (R v₀ : ℚ), funext fun v ↦ by
     rw [hwalk (hConn.preconnected v₀ v).some, div_mul_cancel₀ _ (Int.cast_ne_zero.mpr (hR v).ne')]⟩
+
 theorem ker_genLaplacian_iff_zsmul {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (a : V → ℤ) {R : V → ℤ}
     (hR : ∀ v, 0 < R v) (hprim : Finset.univ.gcd (fun v ↦ (R v).natAbs) = 1)
@@ -306,6 +339,7 @@ theorem ker_genLaplacian_iff_zsmul {A : Matrix V V ℤ} (hSymm : A.IsSymm)
       rw [← Int.natAbs_mul, ← hmul, Int.natAbs_mul, Int.natAbs_natCast]; exact dvd_mul_right _ _)
   have hqint : q = (q.num : ℚ) := by rw [← Rat.num_div_den q, hden]; simp
   exact ⟨q.num, funext fun v ↦ by have hv := congrFun hq v; rw [hqint] at hv; exact_mod_cast hv⟩
+
 theorem posDef_submatrix_ne_genLaplacian_of_pos_kernel {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (a : V → ℤ) {R : V → ℤ}
     (hR : ∀ v, 0 < R v) (hker : genLaplacian A a *ᵥ R = 0) (v₀ : V) :
@@ -335,23 +369,28 @@ theorem posDef_submatrix_ne_genLaplacian_of_pos_kernel {A : Matrix V V ℤ} (hSy
   have hc0 : c = 0 := (mul_eq_zero.mp (by simpa [x] using (congrFun hc v₀).symm)).resolve_right
     (Int.cast_ne_zero.mpr (hR v₀).ne')
   ext i; simpa [x, i.2, hc0] using congrFun hc i.1
+
 theorem adjugate_diag_pos_of_pos_kernel {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (a : V → ℤ) {R : V → ℤ}
     (hR : ∀ v, 0 < R v) (hker : genLaplacian A a *ᵥ R = 0) (v : V) :
     0 < (genLaplacian A a).adjugate v v :=
   adjugate_apply_self_eq_det_submatrix_ne (genLaplacian A a) v ▸ det_pos_of_posDef_int
     (posDef_submatrix_ne_genLaplacian_of_pos_kernel hSymm hNonneg hConn a hR hker v)
+
 /-- An **arithmetical structure** on a finite multigraph with adjacency matrix `A` is a pair of
 positive integer vectors `(a, R)` with `gcd(R) = 1` and `(diag(a) - A) *ᵥ R = 0`. -/
 def IsArithmeticalStructure (A : Matrix V V ℤ) (a R : V → ℤ) : Prop :=
   (∀ v, 1 ≤ a v) ∧ (∀ v, 1 ≤ R v) ∧ Finset.univ.gcd (fun v ↦ (R v).natAbs) = 1 ∧
     genLaplacian A a *ᵥ R = 0
+
 theorem isArithmeticalStructure_def (A : Matrix V V ℤ) (a R : V → ℤ) :
     IsArithmeticalStructure A a R = ((∀ v, 1 ≤ a v) ∧ (∀ v, 1 ≤ R v) ∧
       Finset.univ.gcd (fun v ↦ (R v).natAbs) = 1 ∧ genLaplacian A a *ᵥ R = 0) := (rfl)
+
 @[simp, grind =] theorem isArithmeticalStructure_iff (A : Matrix V V ℤ) (a R : V → ℤ) :
     IsArithmeticalStructure A a R ↔ (∀ v, 1 ≤ a v) ∧ (∀ v, 1 ≤ R v) ∧
       Finset.univ.gcd (fun v ↦ (R v).natAbs) = 1 ∧ genLaplacian A a *ᵥ R = 0 := Iff.rfl
+
 theorem isArithmeticalStructure_submatrix_equiv_iff [Fintype W] [DecidableEq W]
     (A : Matrix V V ℤ) (a R : V → ℤ) (e : V ≃ W) :
     IsArithmeticalStructure (A.submatrix e.symm e.symm) (a ∘ e.symm) (R ∘ e.symm) ↔
@@ -372,6 +411,7 @@ theorem isArithmeticalStructure_submatrix_equiv_iff [Fintype W] [DecidableEq W]
       fun h ↦ funext fun w ↦ by rw [hl w, congrFun h (e.symm w)]; rfl⟩
   simp only [isArithmeticalStructure_iff, Function.comp_apply, hgcd, hker, e.symm.forall_congr_left]
   simp
+
 /-- Any arithmetical structure on a nonempty loopless multigraph forces at least `2` vertices. -/
 theorem IsArithmeticalStructure.two_le_card [Nonempty V] {A : Matrix V V ℤ}
     (hDiag : ∀ v, A v v = 0) {a R : V → ℤ} (h : IsArithmeticalStructure A a R) :
@@ -380,6 +420,7 @@ theorem IsArithmeticalStructure.two_le_card [Nonempty V] {A : Matrix V V ℤ}
   obtain ⟨v⟩ := ‹Nonempty V›; have hv := congrFun h.2.2.2 v
   rw [mulVec, dotProduct, Finset.sum_eq_single v (fun u _ hu ↦ absurd (Subsingleton.elim u v) hu)
     (by simp), genLaplacian_apply_self hDiag, Pi.zero_apply] at hv; nlinarith [h.1 v, h.2.1 v]
+
 /-- On a connected multigraph with `2 ≤ |V|`, `(degreeVec A, 1)` is an arithmetical structure. -/
 theorem isArithmeticalStructure_graphLaplacian {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (hCard : 2 ≤
@@ -389,33 +430,39 @@ theorem isArithmeticalStructure_graphLaplacian {A : Matrix V V ℤ} (hSymm : A.I
   ⟨one_le_degreeVec_of_connected hSymm hNonneg hConn hCard, fun _ ↦ le_refl 1, Nat.eq_one_of_dvd_one
     (Finset.gcd_dvd (f := fun _ : V ↦ ((1 : ℤ)).natAbs) (Finset.mem_univ v₀)),
     graphLaplacian_mulVec_one A⟩
+
 /-- **Lorenzini (1989):** `genLaplacian A a` is PSD for every arithmetical structure `(a, R)`. -/
 theorem IsArithmeticalStructure.posSemidef {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) {a R : V → ℤ} (h : IsArithmeticalStructure A a R) :
     (genLaplacian A a).PosSemidef :=
   posSemidef_genLaplacian_of_pos_kernel hSymm hNonneg a (fun v ↦ by linarith [h.2.1 v]) h.2.2.2
+
 theorem IsArithmeticalStructure.det_eq_zero [Nonempty V] {A : Matrix V V ℤ} {a R : V → ℤ}
     (h : IsArithmeticalStructure A a R) : (genLaplacian A a).det = 0 :=
   let ⟨v₀⟩ := ‹Nonempty V›
   exists_mulVec_eq_zero_iff.mp ⟨R, fun h0 ↦ by have := h.2.1 v₀; simp [h0] at this, h.2.2.2⟩
+
 theorem IsArithmeticalStructure.posDef_submatrix_ne {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a R : V → ℤ}
     (h : IsArithmeticalStructure A a R) (v₀ : V) :
     ((genLaplacian A a).submatrix (Subtype.val : {x // x ≠ v₀} → V) Subtype.val).PosDef :=
   posDef_submatrix_ne_genLaplacian_of_pos_kernel hSymm hNonneg hConn a
     (fun v ↦ by linarith [h.2.1 v]) h.2.2.2 v₀
+
 theorem IsArithmeticalStructure.adjugate_ne_zero {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a R : V → ℤ}
     (h : IsArithmeticalStructure A a R) : (genLaplacian A a).adjugate ≠ 0 := fun h0 ↦ by
   obtain ⟨v₀⟩ := hConn.nonempty
   have := adjugate_diag_pos_of_pos_kernel hSymm hNonneg hConn a
     (fun v ↦ by linarith [h.2.1 v]) h.2.2.2 v₀; simp [h0] at this
+
 theorem IsArithmeticalStructure.ker_eq_zsmul {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a R : V → ℤ}
     (h : IsArithmeticalStructure A a R) (z : V → ℤ) :
     genLaplacian A a *ᵥ z = 0 ↔ ∃ c : ℤ, z = c • R :=
   ker_genLaplacian_iff_zsmul hSymm hNonneg hConn a (fun v ↦ by linarith [h.2.1 v])
     h.2.2.1 h.2.2.2 z
+
 theorem IsArithmeticalStructure.ker_strict_sign {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a R : V → ℤ}
     (h : IsArithmeticalStructure A a R) {z : V → ℤ} (hz0 : z ≠ 0)
@@ -425,6 +472,7 @@ theorem IsArithmeticalStructure.ker_strict_sign {A : Matrix V V ℤ} (hSymm : A.
   · exact Or.inr fun v ↦ mul_neg_of_neg_of_pos hc (by linarith [h.2.1 v])
   · exact absurd (zero_smul ℤ R) hz0
   · exact Or.inl fun v ↦ mul_pos hc (by linarith [h.2.1 v])
+
 /-- **Lorenzini (1989), adjugate formula:** `M.adjugate = |Φ_M| • vecMulVec R R`. -/
 theorem IsArithmeticalStructure.adjugate_eq_natCard_intCriticalGroup_smul {A : Matrix V V ℤ}
     (hSymm : A.IsSymm) (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected)
@@ -433,6 +481,7 @@ theorem IsArithmeticalStructure.adjugate_eq_natCard_intCriticalGroup_smul {A : M
   have := hConn.nonempty
   adjugate_eq_natCard_intCriticalGroup_smul_vecMulVec (h.posSemidef hSymm hNonneg) h.det_eq_zero
     (h.adjugate_ne_zero hSymm hNonneg hConn) h.2.2.2 h.2.2.1
+
 omit [DecidableEq V] in
 private lemma eq_of_pos_primitive_smul [Nonempty V] {R₁ R₂ : V → ℤ} {c : ℤ}
     (h₁ : ∀ v, 0 < R₁ v) (h₂ : ∀ v, 0 < R₂ v)
@@ -444,6 +493,7 @@ private lemma eq_of_pos_primitive_smul [Nonempty V] {R₁ R₂ : V → ℤ} {c :
     rw [hc, show (fun v ↦ ((c • R₁) v).natAbs) = fun v ↦ c.natAbs * (R₁ v).natAbs by
       ext v; simp [Int.natAbs_mul], Finset.gcd_mul_left, hg₁, mul_one] at hg₂; simpa using hg₂
   rw [hc, show c = 1 by omega, one_smul]
+
 theorem IsArithmeticalStructure.unique_kernel {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a R₁ R₂ : V → ℤ}
     (h₁ : IsArithmeticalStructure A a R₁) (h₂ : IsArithmeticalStructure A a R₂) : R₁ = R₂ :=
@@ -507,6 +557,7 @@ theorem nonneg_of_posDef_genLaplacian_mulVec_nonneg {K : Type*} [Field K] [Linea
     have hpos := ((posDef_map_intCast_field_iff (K := K)).mp hpd).dotProduct_mulVec_pos hne
     rw [star_trivial] at hpos; linarith
   exact negPart_eq_zero.mp (by simpa using congrFun hxneg0 v)
+
 /-- **Plemmons [F15]:** `(M.map Int.cast)⁻¹` is strictly positive for connected PD `M`. -/
 theorem pos_inv_map_genLaplacian_of_posDef {K : Type*} [Field K] [LinearOrder K] [StarRing K]
     [StarOrderedRing K] {A : Matrix V V ℤ} (hSymm : A.IsSymm) (hNonneg : ∀ u v, 0 ≤ A u v)
@@ -523,6 +574,7 @@ theorem pos_inv_map_genLaplacian_of_posDef {K : Type*} [Field K] [LinearOrder K]
   exact forall_pos_of_nonneg_mulVec_nonneg hSymm hNonneg hConn a
     (nonneg_of_posDef_genLaplacian_mulVec_nonneg hSymm hNonneg hpd hMx_nn)
     (fun h0 ↦ by have := congrFun hMx j; simp [h0] at this) hMx_nn i
+
 /-- **Plemmons [F15]:** `M.adjugate` is entrywise strictly positive for connected PD `M`. -/
 theorem pos_adjugate_genLaplacian_of_posDef {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a : V → ℤ}
@@ -536,6 +588,7 @@ theorem pos_adjugate_genLaplacian_of_posDef {A : Matrix V V ℤ} (hSymm : A.IsSy
     simpa [MQ] using congrFun (congrFun ((Int.castRingHom ℚ).map_adjugate (genLaplacian A a)) i) j
   exact_mod_cast (hcast.symm ▸ hadj_eq ▸ mul_pos hdet
     (pos_inv_map_genLaplacian_of_posDef (K := ℚ) hSymm hNonneg hConn hpd i j) : (0 : ℚ) < _)
+
 /-- **Lorenzini (1989):** A connected singular PSD generalized Laplacian admits a unique strictly
 positive primitive integer kernel vector `R`. -/
 theorem existsUnique_pos_primitive_kernel_of_posSemidef_det_zero {A : Matrix V V ℤ}
@@ -590,6 +643,7 @@ theorem existsUnique_pos_primitive_kernel_of_posSemidef_det_zero {A : Matrix V V
     let ⟨c, hc⟩ := (ker_genLaplacian_iff_zsmul hSymm hNonneg hConn a hR_pos hR_prim hR_ker R').mp
       hR'_ker
     (eq_of_pos_primitive_smul hR_pos hR'_pos hR_prim hR'_prim hc).symm⟩
+
 theorem adjugate_eq_of_posSemidef_det_zero {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a : V → ℤ}
     (hpsd : (genLaplacian A a).PosSemidef) (hdet : (genLaplacian A a).det = 0) {R : V → ℤ}
@@ -601,6 +655,7 @@ theorem adjugate_eq_of_posSemidef_det_zero {A : Matrix V V ℤ} (hSymm : A.IsSym
   have hadj : (genLaplacian A a).adjugate ≠ 0 := fun h0 ↦ by
     have := adjugate_diag_pos_of_pos_kernel hSymm hNonneg hConn a hR hker v₀; simp [h0] at this
   exact ⟨hadj, adjugate_eq_natCard_intCriticalGroup_smul_vecMulVec hpsd hdet hadj hker hprim⟩
+
 theorem isArithmeticalStructure_of_posSemidef_det_zero {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (hCard : 2 ≤ Fintype.card V)
     {a : V → ℤ} (hpsd : (genLaplacian A a).PosSemidef) (hdet : (genLaplacian A a).det = 0) :
@@ -618,6 +673,7 @@ theorem isArithmeticalStructure_of_posSemidef_det_zero {A : Matrix V V ℤ} (hSy
     nlinarith [hR_pos v, show a v * R v = ∑ x, A v x * R x by omega]
   exact ⟨R, ⟨ha_pos, fun v ↦ by linarith [hR_pos v], hR_prim, hR_ker⟩,
     fun R' hR' ↦ huniq R' ⟨fun v ↦ by linarith [hR'.2.1 v], hR'.2.2.1, hR'.2.2.2⟩⟩
+
 /-- **Unified adjugate positivity:** every PSD `genLaplacian A a` on connected `A` has strictly
 positive adjugate entries. -/
 theorem pos_adjugate_genLaplacian_of_posSemidef {A : Matrix V V ℤ} (hSymm : A.IsSymm)
@@ -639,6 +695,7 @@ theorem posSemidef_genLaplacian_add_of_nonneg {V : Type*} [DecidableEq V] {A : M
     {a b : V → ℤ} (hpsd : (genLaplacian A a).PosSemidef) (hb : ∀ v, 0 ≤ b v) :
     (genLaplacian A (a + b)).PosSemidef := by
   rw [genLaplacian_add]; exact hpsd.add (posSemidef_diagonal_iff.mpr hb)
+
 theorem det_genLaplacian_le_of_add_nonneg {V : Type*} [Fintype V] [DecidableEq V]
     {A : Matrix V V ℤ} {a b : V → ℤ} (hpsd : (genLaplacian A a).PosSemidef) (hb : ∀ v, 0 ≤ b v) :
     (genLaplacian A a).det ≤ (genLaplacian A (a + b)).det := by
@@ -655,6 +712,7 @@ theorem det_genLaplacian_le_of_add_nonneg {V : Type*} [Fintype V] [DecidableEq V
       linarith [mul_nonneg (hb v) (hpsd_s.adjugate_diag_nonneg v)]
   rw [show b = ∑ w : V, g w by ext u; simp [g, Finset.sum_apply, Pi.single_apply]]
   exact haux Finset.univ
+
 /-- **Plemmons [A3]:** adding a nonzero nonnegative `b` strictly increases `det(genLaplacian A a)`.
 -/
 theorem det_genLaplacian_lt_of_add_nonneg_ne_zero {V : Type*} [Fintype V] [DecidableEq V]
@@ -672,6 +730,7 @@ theorem det_genLaplacian_lt_of_add_nonneg_ne_zero {V : Type*} [Fintype V] [Decid
   rw [hb_split, ← add_assoc]
   exact lt_of_lt_of_le h1_lt (det_genLaplacian_le_of_add_nonneg h1_psd fun u ↦ by
     by_cases h : u = v₀ <;> [simp [b', h]; simp [b', h, hb u]])
+
 /-- **Plemmons [A3]:** adding a nonzero nonnegative `b` makes PSD `genLaplacian A a` strictly PD. -/
 theorem posDef_genLaplacian_add_of_nonneg_ne_zero {V : Type*} [Finite V] [DecidableEq V]
     {A : Matrix V V ℤ} (hSymm : A.IsSymm) (hNonneg : ∀ u v, 0 ≤ A u v)
@@ -733,6 +792,7 @@ theorem existsUnique_min_pos_mulVec_ge {A : Matrix V V ℤ} (hSymm : A.IsSymm)
       ((Finset.inf'_le (fun v ↦ Rf v u) (mem_univ u)).trans (hRf_min u T hTS))
   exact ⟨Finset.univ.inf' huniv Rf, ⟨hZS, fun R hR1 hR2 ↦ hleZ R ⟨hR1, hR2⟩⟩,
     fun Z' ⟨hZ'S, hZ'min⟩ ↦ funext fun u ↦ le_antisymm (hZ'min _ hZS.1 hZS.2 u) (hleZ Z' hZ'S u)⟩
+
 /-- **Artin's fundamental vector (`c = 0`)**: unique minimal positive `Z` with `0 ≤ M *ᵥ Z`. -/
 theorem existsUnique_artin_fundamental_vector {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a : V → ℤ}
@@ -740,6 +800,7 @@ theorem existsUnique_artin_fundamental_vector {A : Matrix V V ℤ} (hSymm : A.Is
     ∃! Z : V → ℤ, ((∀ v, 1 ≤ Z v) ∧ ∀ v, 0 ≤ (genLaplacian A a *ᵥ Z) v) ∧
       ∀ R : V → ℤ, (∀ v, 1 ≤ R v) → (∀ v, 0 ≤ (genLaplacian A a *ᵥ R) v) → ∀ v, Z v ≤ R v :=
   existsUnique_min_pos_mulVec_ge hSymm hNonneg hConn hpd 0
+
 /-- **Strict positive Artin minimum (`c = 1`)**: unique minimal positive `Z` with `0 < M *ᵥ Z`. -/
 theorem existsUnique_min_pos_mulVec_pos {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) {a : V → ℤ}
@@ -748,6 +809,7 @@ theorem existsUnique_min_pos_mulVec_pos {A : Matrix V V ℤ} (hSymm : A.IsSymm)
       ∀ R : V → ℤ, (∀ v, 1 ≤ R v) → (∀ v, 0 < (genLaplacian A a *ᵥ R) v) → ∀ v, Z v ≤ R v := by
   simpa only [show ∀ x : ℤ, (1 : ℤ) ≤ x ↔ 0 < x by intro x; omega] using
     existsUnique_min_pos_mulVec_ge hSymm hNonneg hConn hpd (fun _ ↦ 1)
+
 theorem finite_genLaplacian_det_eq_of_lower_bound {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected) (m : V → ℤ) (w : ℤ) :
     {a : V → ℤ | (∀ v, m v ≤ a v) ∧ (genLaplacian A a).PosSemidef ∧
@@ -768,6 +830,7 @@ theorem finite_genLaplacian_det_eq_of_lower_bound {A : Matrix V V ℤ} (hSymm : 
   exact Set.Finite.of_finite_image (WellQuasiOrderedLE.finite_of_isAntichain hanti)
     fun a₁ ha₁ a₂ ha₂ heq ↦ funext fun v ↦ by
       have := ha₁.1 v; have := ha₂.1 v; have hv := congrFun heq v; dsimp [f] at hv; omega
+
 /-- **Leighton--Newman / Lorenzini finiteness:** only finitely many `a ≥ 1` give PSD
 `genLaplacian A a` of determinant `w`. -/
 theorem finite_genLaplacian_det_eq {A : Matrix V V ℤ} (hSymm : A.IsSymm)
@@ -775,12 +838,14 @@ theorem finite_genLaplacian_det_eq {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     {a : V → ℤ | (∀ v, 1 ≤ a v) ∧ (genLaplacian A a).PosSemidef ∧
       (genLaplacian A a).det = w}.Finite :=
   finite_genLaplacian_det_eq_of_lower_bound hSymm hNonneg hConn (fun _ ↦ 1) w
+
 theorem finite_genLaplacian_det_eq_of_diag_zero {A : Matrix V V ℤ} (hSymm : A.IsSymm)
     (hDiag : ∀ v, A v v = 0) (hNonneg : ∀ u v, 0 ≤ A u v) (hConn : A.adjSupportGraph.Connected)
     (w : ℤ) : {a : V → ℤ | (genLaplacian A a).PosSemidef ∧ (genLaplacian A a).det = w}.Finite :=
   (finite_genLaplacian_det_eq_of_lower_bound hSymm hNonneg hConn 0 w).subset fun a ⟨hpsd, hdet⟩ ↦
     ⟨fun v ↦ by have h := hpsd.diag_nonneg (i := v); rwa [genLaplacian_apply_self hDiag] at h,
       hpsd, hdet⟩
+
 /-- **Lorenzini (1989) finiteness theorem:** every finite connected multigraph admits only
 finitely many arithmetical structures `(a, R)`. -/
 theorem finite_isArithmeticalStructure {A : Matrix V V ℤ} (hSymm : A.IsSymm)
@@ -805,21 +870,27 @@ counting parallel edges between distinct vertices `u ≠ v`. -/
 noncomputable def adjMatrixInt (G : Graph α β) : Matrix V(G) V(G) ℤ :=
   fun u v ↦ @ite ℤ (u = v) (Classical.propDecidable _) 0
     ({e ∈ E(G) | G.IsLink e u.1 v.1}.ncard : ℤ)
+
 theorem adjMatrixInt_def (G : Graph α β) :
     G.adjMatrixInt = fun u v ↦ @ite ℤ (u = v) (Classical.propDecidable _) 0
       ({e ∈ E(G) | G.IsLink e u.1 v.1}.ncard : ℤ) := (rfl)
+
 @[simp, grind =] theorem adjMatrixInt_apply_self (G : Graph α β) (u : V(G)) :
     G.adjMatrixInt u u = 0 := by simp [adjMatrixInt_def]
+
 theorem adjMatrixInt_apply_of_ne (G : Graph α β) {u v : V(G)} (h : u ≠ v) :
     G.adjMatrixInt u v = ({e ∈ E(G) | G.IsLink e u.1 v.1}.ncard : ℤ) := by
   simp [adjMatrixInt_def, h]
+
 theorem isSymm_adjMatrixInt (G : Graph α β) : G.adjMatrixInt.IsSymm := by
   ext u v; by_cases huv : u = v <;> [ (subst huv; simp);
     (rw [transpose_apply, adjMatrixInt_apply_of_ne G (Ne.symm huv), adjMatrixInt_apply_of_ne G huv];
       congr 2; ext e; exact and_congr_right fun _ ↦ G.isLink_comm) ]
+
 theorem adjMatrixInt_nonneg (G : Graph α β) (u v : V(G)) : 0 ≤ G.adjMatrixInt u v := by
   by_cases huv : u = v <;>
     [ (subst huv; simp); (rw [adjMatrixInt_apply_of_ne G huv]; exact Nat.cast_nonneg _) ]
+
 theorem supportGraph_adjMatrixInt_eq_toSimpleGraph (G : Graph α β) [Finite E(G)] :
     G.adjMatrixInt.adjSupportGraph = G.toSimpleGraph := by
   ext u v; rw [Matrix.supportGraph_adj_of_isSymm G.isSymm_adjMatrixInt, Graph.toSimpleGraph_adj]
@@ -827,6 +898,7 @@ theorem supportGraph_adjMatrixInt_eq_toSimpleGraph (G : Graph α β) [Finite E(G
   have hfin : {e ∈ E(G) | G.IsLink e u.1 v.1}.Finite := (Set.toFinite E(G)).subset fun _ h ↦ h.1
   rw [adjMatrixInt_apply_of_ne G huv, Int.natCast_pos, Set.ncard_pos hfin]
   exact ⟨fun ⟨e, _, hl⟩ ↦ ⟨e, hl⟩, fun ⟨e, hl⟩ ↦ ⟨e, hl.edge_mem, hl⟩⟩
+
 theorem connected_supportGraph_adjMatrixInt_iff (G : Graph α β) [Finite E(G)] :
     G.adjMatrixInt.adjSupportGraph.Connected ↔ G.Connected := by
   rw [supportGraph_adjMatrixInt_eq_toSimpleGraph G, SimpleGraph.connected_iff,
@@ -849,6 +921,7 @@ theorem connected_supportGraph_adjMatrixInt_iff (G : Graph α β) [Finite E(G)] 
         · exact (SimpleGraph.Adj.reachable (show G.toSimpleGraph.Adj ⟨x, hx⟩ ⟨y, he.right_mem⟩ from
             ⟨fun h ↦ hxy (congrArg Subtype.val h), ⟨e, he⟩⟩)).trans (ih he.right_mem hz)
     exact hlift p u.2 v.2
+
 /-- `Matrix.graphLaplacian G.adjMatrixInt` agrees with `G.weightedLaplacian (fun _ ↦ (1 : ℤ))`. -/
 theorem graphLaplacian_adjMatrixInt_eq_weightedLaplacian [DecidableEq α] (G : Graph α β)
     [Fintype V(G)] [Finite E(G)] :
@@ -884,6 +957,7 @@ theorem graphLaplacian_adjMatrixInt_eq_weightedLaplacian [DecidableEq α] (G : G
   · simp only [Matrix.graphLaplacian_apply, huv, ↓reduceIte, zero_sub, adjMatrixInt_apply_of_ne G
       huv, weightedLaplacian_apply_of_ne G _ huv, finsum_mem_eq_finite_toFinset_sum _ hEfin,
       hcard_link u v]
+
 /-- **Kirchhoff's Matrix--Tree Theorem:** for connected finite `G`,
 `Nat.card (intCriticalGroup (graphLaplacian G.adjMatrixInt)) = G.spanningTreeCount`. -/
 theorem natCard_intCriticalGroup_graphLaplacian_eq_spanningTreeCount [DecidableEq α]
@@ -907,6 +981,7 @@ theorem natCard_intCriticalGroup_graphLaplacian_eq_spanningTreeCount [DecidableE
     rw [reducedLaplacian_def, show L = Matrix.graphLaplacian G.adjMatrixInt from rfl,
       G.graphLaplacian_adjMatrixInt_eq_weightedLaplacian]
   rw [hEq, G.det_reducedLaplacian_one v₀] at hsq; exact_mod_cast hsq.symm
+
 theorem natCard_intCriticalGroup_weightedLaplacian_one_eq_spanningTreeCount (G : Graph α β)
     [Fintype V(G)] [Finite E(G)] (hConn : G.Connected) :
     Nat.card (Matrix.intCriticalGroup (G.weightedLaplacian (fun _ ↦ (1 : ℤ)))) =
@@ -921,8 +996,10 @@ namespace Matrix
 section Witnesses
 /-- Adjacency matrix of the complete graph `K₃`. -/
 def completeThreeAdj : Matrix (Fin 3) (Fin 3) ℤ := Matrix.of ![![0, 1, 1], ![1, 0, 1], ![1, 1, 0]]
+
 theorem completeThreeAdj_def :
     completeThreeAdj = Matrix.of ![![0, 1, 1], ![1, 0, 1], ![1, 1, 0]] := (rfl)
+
 /-- Positive witness on `K₃`: `(![2, 2, 2], ![1, 1, 1])` is an arithmetical structure,
 `|Φ(L(K₃))| = 3`, and `G = Graph.ofSimpleGraph (⊤ : SimpleGraph (Fin 3))` has `3` spanning trees. -/
 theorem arithmeticalStructure_completeThree_witness :
@@ -973,9 +1050,12 @@ theorem arithmeticalStructure_completeThree_witness :
       (intCriticalGroupEquivSubmatrix e (Matrix.graphLaplacian G.adjMatrixInt)).toEquiv
     rw [hM, hcard] at hiso; omega
   exact ⟨hSymm, fun v ↦ by fin_cases v <;> rfl, hNonneg, hConn, hArith, hcard, htree⟩
+
 /-- Adjacency matrix of the path graph `A₂` on `2` vertices. -/
 def pathTwoAdj : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of ![![0, 1], ![1, 0]]
+
 theorem pathTwoAdj_def : pathTwoAdj = Matrix.of ![![0, 1], ![1, 0]] := (rfl)
+
 /-- Positive definite witness on `A₂`: `genLaplacian pathTwoAdj ![2, 2]` has `det = 3`, strictly
 positive adjugate `![![2, 1], ![1, 2]]`, and no arithmetical structure at `![2, 2]`. -/
 theorem genLaplacian_pathTwo_posDef_witness :
@@ -992,6 +1072,7 @@ theorem genLaplacian_pathTwo_posDef_witness :
     fun i j ↦ by rw [hadj]; fin_cases i <;> fin_cases j <;> decide, fun _ hR ↦ by
       have : M.det = 0 := hR.det_eq_zero
       have : M.det = 3 := hM ▸ cofactorCriticalGroup_nonsingular_cyclic_witness.2.1; omega⟩
+
 /-- Negative sharpness witness: on disconnected `0 : Matrix (Fin 2) (Fin 2) ℤ`,
 `genLaplacian 0 ![1, 1] = 1` is positive definite, yet `(adjugate 1) 0 1 = 0`. -/
 theorem genLaplacian_disconnected_adjugate_zero_witness :

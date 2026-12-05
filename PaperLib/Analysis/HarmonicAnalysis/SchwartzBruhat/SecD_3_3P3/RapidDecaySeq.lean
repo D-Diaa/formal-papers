@@ -416,9 +416,13 @@ instance instSMulInt : SMul ℤ (RapidDecaySeq Γ) where
       _ ≤ ‖(n : ℂ)‖ * max Ca 0 := by gcongr; exact (hCa γ).trans (le_max_left Ca 0)⟩
 
 @[simp] theorem zero_apply (γ : Γ) : (0 : RapidDecaySeq Γ) γ = 0 := rfl
+
 @[simp] theorem add_apply (a b : RapidDecaySeq Γ) (γ : Γ) : (a + b) γ = a γ + b γ := rfl
+
 @[simp] theorem neg_apply (a : RapidDecaySeq Γ) (γ : Γ) : (-a) γ = -(a γ) := rfl
+
 @[simp] theorem sub_apply (a b : RapidDecaySeq Γ) (γ : Γ) : (a - b) γ = a γ - b γ := rfl
+
 @[simp] theorem smul_apply {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
     (r : R) (a : RapidDecaySeq Γ) (γ : Γ) : (r • a) γ = r • a γ := rfl
 

@@ -105,6 +105,7 @@ theorem dehomogenize_squarefreeMonomial (R : Type*) [CommSemiring R] {n : ℕ}
     simp [TauCeti.dehomogenize_X]
   rw [hi1, one_mul, squarefreeMonomial_def, Finset.prod_filter]
   exact Finset.prod_congr rfl fun j _ ↦ by simp [TauCeti.dehomogenize_X]
+
 /-- `(stanleyReisnerIdeal R F).map (dehomogenize i) = stanleyReisnerIdeal R (contractNth i F)`. -/
 theorem map_dehomogenize_stanleyReisnerIdeal (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))) :
@@ -129,6 +130,7 @@ theorem map_dehomogenize_stanleyReisnerIdeal (R : Type*) [CommRing R] {n : ℕ}
       ext j; simp [S, Fin.succAbove_ne]
     rw [← hfilter, ← dehomogenize_squarefreeMonomial R i S]
     exact Ideal.subset_span ⟨squarefreeMonomial R S, ⟨S, hSF, rfl⟩, rfl⟩
+
 /-- `R`-algebra isomorphism `Away _ (stanleyReisnerVar R F i) ≃ₐ[R] R[contractNth i F]`. -/
 @[expose] noncomputable def stanleyReisnerAwayAlgEquiv (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))) :
@@ -142,6 +144,7 @@ theorem map_dehomogenize_stanleyReisnerIdeal (R : Type*) [CommRing R] {n : ℕ}
       (show (stanleyReisnerHomogeneousIdeal R F).toIdeal.map (TauCeti.dehomogenize i) =
         stanleyReisnerIdeal R (LowerSet.contractNth i F) from
         map_dehomogenize_stanleyReisnerIdeal R i F))
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.stanleyReisnerAwayAlgEquiv`. -/
 lemma stanleyReisnerAwayAlgEquiv_def (R : Type*) [CommRing R] {n : ℕ}
     (i : Fin (n + 1)) (F : _root_.LowerSet (Set (Fin (n + 1)))) :
@@ -152,11 +155,13 @@ lemma stanleyReisnerAwayAlgEquiv_def (R : Type*) [CommRing R] {n : ℕ}
           (show (stanleyReisnerHomogeneousIdeal R F).toIdeal.map (TauCeti.dehomogenize i) =
             stanleyReisnerIdeal R (LowerSet.contractNth i F) from
             map_dehomogenize_stanleyReisnerIdeal R i F)) := (rfl)
+
 private lemma subst_awayEquiv_mk {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
     {x y : A} (hxy : x = y) (e : Away 𝒜 y ≃ₐ[R] B) {m : ℕ} {a : A}
     (hx : x ∈ 𝒜 1) (ha : a ∈ 𝒜 (m • 1)) :
     (hxy.symm ▸ e) (Away.mk 𝒜 hx m a ha) = e (Away.mk 𝒜 (hxy ▸ hx) m a ha) := by subst hxy; rfl
+
 /-- `stanleyReisnerAwayAlgEquiv R i F` sends a homogeneous fraction of `Ideal.Quotient.mk _ p` to
 `stanleyReisnerMk R (LowerSet.contractNth i F) (TauCeti.dehomogenize i p)`. -/
 @[simp] theorem stanleyReisnerAwayAlgEquiv_mk (R : Type*) [CommRing R] {n : ℕ} (i : Fin (n + 1))
@@ -182,6 +187,7 @@ private lemma subst_awayEquiv_mk {R A B : Type*} [CommRing R] [CommRing A] [Comm
   refine (congrArg (Ideal.quotientEquivAlgOfEq R heq)
     (h1.trans ((stanleyReisnerHomogeneousIdeal R F).awayEquivDehomogenize_mk i hp))).trans ?_
   rw [Ideal.quotientEquivAlgOfEq_mk, stanleyReisnerMk_def, Ideal.Quotient.mkₐ_eq_mk]
+
 /-- `(stanleyReisnerAwayAlgEquiv R i F).symm` sends `stanleyReisnerVar R (contractNth i F) j` to
 the degree-`1` homogeneous fraction of `X (i.succAbove j)` over `stanleyReisnerVar R F i`. -/
 @[simp] theorem stanleyReisnerAwayAlgEquiv_symm_var (R : Type*) [CommRing R] {n : ℕ}
@@ -205,12 +211,14 @@ noncomputable def stanleyReisnerIicEmptyAlgEquiv (R : Type*) [CommRing R] (ι : 
   ((Ideal.quotientEquivAlgOfEq R (stanleyReisnerIdeal_Iic R (∅ : Set ι))).trans
     (quotientCoordVarIdealComplAlgEquiv R (∅ : Set ι))).trans
     (_root_.MvPolynomial.isEmptyAlgEquiv R ↥(∅ : Set ι))
+
 /-- Definitional unfolding of `PaperLib.MvPolynomial.stanleyReisnerIicEmptyAlgEquiv`. -/
 lemma stanleyReisnerIicEmptyAlgEquiv_def (R : Type*) [CommRing R] (ι : Type*) :
     stanleyReisnerIicEmptyAlgEquiv R ι =
       (((Ideal.quotientEquivAlgOfEq R (stanleyReisnerIdeal_Iic R (∅ : Set ι))).trans
         (quotientCoordVarIdealComplAlgEquiv R (∅ : Set ι))).trans
         (_root_.MvPolynomial.isEmptyAlgEquiv R ↥(∅ : Set ι))) := (rfl)
+
 /-- `stanleyReisnerIicEmptyAlgEquiv R ι` evaluates `stanleyReisnerMk R (LowerSet.Iic ∅) p` to
 `MvPolynomial.constantCoeff p`. -/
 @[simp, grind =] lemma stanleyReisnerIicEmptyAlgEquiv_mk (R : Type*) [CommRing R] (ι : Type*)
@@ -222,6 +230,7 @@ lemma stanleyReisnerIicEmptyAlgEquiv_def (R : Type*) [CommRing R] (ι : Type*) :
     stanleyReisnerMk_def, Ideal.Quotient.mkₐ_eq_mk, Ideal.quotientEquivAlgOfEq_mk,
     quotientCoordVarIdealComplAlgEquiv_mk, _root_.MvPolynomial.isEmptyAlgEquiv_apply,
     coeff_coordProj, Finsupp.mapDomain_zero]; rfl
+
 /-- `(stanleyReisnerIicEmptyAlgEquiv R ι).symm` maps `r : R` to `algebraMap R _ r`. -/
 @[simp, grind =] lemma stanleyReisnerIicEmptyAlgEquiv_symm_apply (R : Type*) [CommRing R]
     (ι : Type*) (r : R) :
@@ -249,6 +258,7 @@ section ChartIsoAndKrullDim
     (_root_.MvPolynomial.stanleyReisnerVar R F i)
     (MvPolynomial.stanleyReisnerVar_mem_quotientGrading R F i) one_pos ≪≫
     specIsoOfAlgEquiv (MvPolynomial.stanleyReisnerAwayAlgEquiv R i F)
+
 /-- Definitional unfolding of `PaperLib.AlgebraicGeometry.projStanleyReisnerChartIsoSpec`. -/
 lemma projStanleyReisnerChartIsoSpec_def (R : Type u) [CommRing R] {n : ℕ} (i : Fin (n + 1))
     (F : _root_.LowerSet (Set (Fin (n + 1)))) :
@@ -259,6 +269,7 @@ lemma projStanleyReisnerChartIsoSpec_def (R : Type u) [CommRing R] {n : ℕ} (i 
       (_root_.MvPolynomial.stanleyReisnerVar R F i)
       (MvPolynomial.stanleyReisnerVar_mem_quotientGrading R F i) one_pos ≪≫
       specIsoOfAlgEquiv (MvPolynomial.stanleyReisnerAwayAlgEquiv R i F) := (rfl)
+
 /-- Forward morphism of `projStanleyReisnerChartIsoSpec R i F` expressed as a composition of
 `Proj.basicOpenIsoSpec` and `Spec.map` of `(stanleyReisnerAwayAlgEquiv R i F).symm`. -/
 lemma projStanleyReisnerChartIsoSpec_hom (R : Type u) [CommRing R] {n : ℕ} (i : Fin (n + 1))
@@ -271,6 +282,7 @@ lemma projStanleyReisnerChartIsoSpec_hom (R : Type u) [CommRing R] {n : ℕ} (i 
         (MvPolynomial.stanleyReisnerVar_mem_quotientGrading R F i) one_pos).hom ≫
       Spec.map (CommRingCat.ofHom (MvPolynomial.stanleyReisnerAwayAlgEquiv R i F).symm.toRingHom) :=
   (rfl)
+
 /-- Inverse morphism of `projStanleyReisnerChartIsoSpec R i F` expressed as a composition of
 `Spec.map` of `stanleyReisnerAwayAlgEquiv R i F` and `(Proj.basicOpenIsoSpec ...).inv`. -/
 lemma projStanleyReisnerChartIsoSpec_inv (R : Type u) [CommRing R] {n : ℕ} (i : Fin (n + 1))
@@ -283,6 +295,7 @@ lemma projStanleyReisnerChartIsoSpec_inv (R : Type u) [CommRing R] {n : ℕ} (i 
         (_root_.MvPolynomial.stanleyReisnerVar R F i)
         (MvPolynomial.stanleyReisnerVar_mem_quotientGrading R F i) one_pos).inv :=
   (rfl)
+
 /-- `(projStanleyReisnerChartIsoSpec R i F).inv` commutes with the structural morphisms to
 `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -306,6 +319,7 @@ theorem projStanleyReisnerChartIsoSpec_inv_toSpecCoeff (R : Type u) [CommRing R]
   rw [projStanleyReisnerChartIsoSpec_inv, Category.assoc, h1, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp, stanleyReisnerToSpec_def]
   congr 2; exact RingHom.ext ((MvPolynomial.stanleyReisnerAwayAlgEquiv R i F).commutes)
+
 /-- `(projStanleyReisnerChartIsoSpec R i F).hom` commutes with the structural morphisms to
 `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -319,17 +333,20 @@ theorem projStanleyReisnerChartIsoSpec_hom_toSpec (R : Type u) [CommRing R] {n :
         (_root_.MvPolynomial.stanleyReisnerVar R F i)).ι ≫
       Proj.toSpecCoeff (MvPolynomial.stanleyReisnerHomogeneousIdeal R F).quotientGrading := by
   rw [← projStanleyReisnerChartIsoSpec_inv_toSpecCoeff, Iso.hom_inv_id_assoc]
+
 /-- General upper bound: `topologicalKrullDim (projStanleyReisner R F) + 1 ≤ ringKrullDim R[F]`. -/
 theorem topologicalKrullDim_projStanleyReisner_add_one_le (R : Type (max u v)) [CommRing R]
     {ι : Type v} (F : _root_.LowerSet (Set ι)) :
     topologicalKrullDim (projStanleyReisner R F) + 1 ≤
       ringKrullDim (_root_.MvPolynomial.StanleyReisnerRing R F) :=
   Proj.topologicalKrullDim_add_one_le_ringKrullDim _
+
 private lemma ncard_insert_image_succAbove {n : ℕ} (i : Fin (n + 1)) (T : Set (Fin n)) :
     (insert i (i.succAbove '' T)).ncard = T.ncard + 1 := by
   have hnot : i ∉ i.succAbove '' T := by rintro ⟨j, _, hj⟩; exact Fin.succAbove_ne i j hj
   rw [Set.ncard_insert_of_notMem hnot (Set.toFinite _),
     Set.ncard_image_of_injective T i.succAbove_right_injective]
+
 /-- Over a field `k`, `topologicalKrullDim (projStanleyReisner k F)` is `⨆` of `S.ncard - 1`. -/
 theorem topologicalKrullDim_projStanleyReisner_field (k : Type u) [Field k] {n : ℕ}
     (F : _root_.LowerSet (Set (Fin (n + 1)))) :
@@ -374,11 +391,13 @@ theorem topologicalKrullDim_projStanleyReisner_field (k : Type u) [Field k] {n :
       rw [hSeq, ncard_insert_image_succAbove, Nat.add_sub_cancel]
     exact le_iSup_of_le i (le_iSup₂_of_le T (LowerSet.mem_contractNth_iff.mpr (F.lower hsub hSF))
       (by rw [hcard]))
+
 /-- Positive witness on `Fin 3`: there exists a lower set with nonempty `projStanleyReisner R F`. -/
 theorem exists_nonempty_projStanleyReisner_fin_three (R : Type u) [CommRing R] [Nontrivial R] :
     ∃ F : _root_.LowerSet (Set (Fin 3)), Nonempty (projStanleyReisner R F) :=
   ⟨(⊥ : _root_.AbstractSimplicialComplex (Fin 3)).faceIdeal,
     AbstractSimplicialComplex.instNonemptyProjStanleyReisner _ R⟩
+
 /-- Negative witness on `Fin 3`: there exists `F ≠ ⊥` with empty `projStanleyReisner R F`. -/
 theorem exists_isEmpty_projStanleyReisner_fin_three (R : Type u) [CommRing R] [Nontrivial R] :
     ∃ F : _root_.LowerSet (Set (Fin 3)), F ≠ ⊥ ∧ IsEmpty (projStanleyReisner R F) := by
@@ -409,6 +428,7 @@ noncomputable def projStanleyReisnerChartIsoLink {n : ℕ}
     AlgebraicGeometry.specIsoOfAlgEquiv
       (Ideal.quotientEquivAlgOfEq R
         (congrArg (_root_.MvPolynomial.stanleyReisnerIdeal R) (faceIdeal_pullbackLink hi).symm))
+
 /-- Definitional unfolding of
 `PaperLib.PreAbstractSimplicialComplex.projStanleyReisnerChartIsoLink`. -/
 lemma projStanleyReisnerChartIsoLink_def {n : ℕ}
@@ -421,6 +441,7 @@ lemma projStanleyReisnerChartIsoLink_def {n : ℕ}
             (congrArg (_root_.MvPolynomial.stanleyReisnerIdeal R)
               (faceIdeal_pullbackLink hi).symm))) :=
   (rfl)
+
 /-- `(projStanleyReisnerChartIsoLink hi R).inv` commutes with the structural morphisms to
 `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -446,6 +467,7 @@ theorem projStanleyReisnerChartIsoLink_inv_toSpecCoeff {n : ℕ}
     algebraMap R (_root_.MvPolynomial.StanleyReisnerRing R (pullbackLink K i).faceIdeal) :=
     RingHom.ext e.commutes
   rw [hcomp]
+
 /-- `(projStanleyReisnerChartIsoLink hi R).hom` commutes with the structural morphisms to
 `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -462,6 +484,7 @@ theorem projStanleyReisnerChartIsoLink_hom_toSpec {n : ℕ}
         (MvPolynomial.stanleyReisnerHomogeneousIdeal R K.faceIdeal).quotientGrading :=
   by
   rw [← projStanleyReisnerChartIsoLink_inv_toSpecCoeff hi R, Iso.hom_inv_id_assoc]
+
 /-- Over a field `k`, `topologicalKrullDim (projStanleyReisner K k) = K.dimension`. -/
 theorem topologicalKrullDim_projStanleyReisner {n : ℕ}
     (K : _root_.PreAbstractSimplicialComplex (Fin (n + 1))) (k : Type u) [Field k] :
@@ -498,6 +521,7 @@ noncomputable def projStanleyReisnerChartIsoLink {n : ℕ}
           (PreAbstractSimplicialComplex.pullbackLink K.toPreAbstractSimplicialComplex i) R :=
   PreAbstractSimplicialComplex.projStanleyReisnerChartIsoLink
     (K.mem_toPreAbstractSimplicialComplex.mpr (K.singleton_mem i)) R
+
 /-- Definitional unfolding of
 `PaperLib.AbstractSimplicialComplex.projStanleyReisnerChartIsoLink`. -/
 lemma projStanleyReisnerChartIsoLink_def {n : ℕ}
@@ -506,6 +530,7 @@ lemma projStanleyReisnerChartIsoLink_def {n : ℕ}
     projStanleyReisnerChartIsoLink K i R =
       PreAbstractSimplicialComplex.projStanleyReisnerChartIsoLink
         (K.mem_toPreAbstractSimplicialComplex.mpr (K.singleton_mem i)) R := (rfl)
+
 /-- `(projStanleyReisnerChartIsoLink K i R).inv` commutes with the structural morphisms to
 `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -522,6 +547,7 @@ theorem projStanleyReisnerChartIsoLink_inv_toSpecCoeff {n : ℕ}
       (PreAbstractSimplicialComplex.pullbackLink K.toPreAbstractSimplicialComplex i).faceIdeal :=
   PreAbstractSimplicialComplex.projStanleyReisnerChartIsoLink_inv_toSpecCoeff
     (K.mem_toPreAbstractSimplicialComplex.mpr (K.singleton_mem i)) R
+
 /-- `(projStanleyReisnerChartIsoLink K i R).hom` commutes with the structural morphisms to
 `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -539,6 +565,7 @@ theorem projStanleyReisnerChartIsoLink_hom_toSpec {n : ℕ}
         (MvPolynomial.stanleyReisnerHomogeneousIdeal R K.faceIdeal).quotientGrading :=
   PreAbstractSimplicialComplex.projStanleyReisnerChartIsoLink_hom_toSpec
     (K.mem_toPreAbstractSimplicialComplex.mpr (K.singleton_mem i)) R
+
 /-- Over a field `k`, `topologicalKrullDim (projStanleyReisner K k) = K.dimension`. -/
 theorem topologicalKrullDim_projStanleyReisner {n : ℕ}
     (K : _root_.AbstractSimplicialComplex (Fin (n + 1))) (k : Type u) [Field k] :
@@ -557,6 +584,7 @@ section FinThreeWitnesses
     ← _root_.PreAbstractSimplicialComplex.faceIdeal_bot]
   congr 1; refine SetLike.ext fun σ ↦ ⟨fun hσ ↦ ?_, False.elim⟩
   rw [PreAbstractSimplicialComplex.mem_pullbackLink_iff, link_bot_singleton] at hσ; exact hσ
+
 /-- Dehomogenizing `(⊥ : AbstractSimplicialComplex (Fin 3)).stanleyReisnerIdeal R` at `i` gives
 `MvPolynomial.idealOfVars (Fin 2) R`. -/
 theorem map_dehomogenize_stanleyReisnerIdeal_bot_fin_three (R : Type*) [CommRing R] (i : Fin 3) :
@@ -566,6 +594,7 @@ theorem map_dehomogenize_stanleyReisnerIdeal_bot_fin_three (R : Type*) [CommRing
   rw [_root_.AbstractSimplicialComplex.stanleyReisnerIdeal_def,
     MvPolynomial.map_dehomogenize_stanleyReisnerIdeal, contractNth_faceIdeal_bot_fin_three,
     MvPolynomial.stanleyReisnerIdeal_Iic, Set.compl_empty, _root_.MvPolynomial.coordVarIdeal_univ]
+
 /-- Standard affine chart `D₊(xᵢ) ≅ Spec (.of R)` over `Spec (.of R)` for the three-point
 coordinate arrangement `projStanleyReisner (⊥ : AbstractSimplicialComplex (Fin 3)) R`. -/
 noncomputable def projStanleyReisnerChartBotFinThreeIsoSpec (R : Type u) [CommRing R] (i : Fin 3) :
@@ -584,6 +613,7 @@ noncomputable def projStanleyReisnerChartBotFinThreeIsoSpec (R : Type u) [CommRi
         (congrArg (_root_.MvPolynomial.stanleyReisnerIdeal R)
           (contractNth_faceIdeal_bot_fin_three i))).trans
         (MvPolynomial.stanleyReisnerIicEmptyAlgEquiv R (Fin 2)))
+
 /-- Definitional unfolding of
 `PaperLib.AbstractSimplicialComplex.projStanleyReisnerChartBotFinThreeIsoSpec`. -/
 lemma projStanleyReisnerChartBotFinThreeIsoSpec_def (R : Type u) [CommRing R] (i : Fin 3) :
@@ -595,6 +625,7 @@ lemma projStanleyReisnerChartBotFinThreeIsoSpec_def (R : Type u) [CommRing R] (i
             (congrArg (_root_.MvPolynomial.stanleyReisnerIdeal R)
               (contractNth_faceIdeal_bot_fin_three i))).trans
             (MvPolynomial.stanleyReisnerIicEmptyAlgEquiv R (Fin 2)))) := (rfl)
+
 /-- `(projStanleyReisnerChartBotFinThreeIsoSpec R i).inv` is a section of the structural
 morphism to `Spec (.of R)`. -/
 @[reassoc (attr := simp)]
@@ -624,6 +655,7 @@ theorem projStanleyReisnerChartBotFinThreeIsoSpec_inv_toSpecCoeff (R : Type u) [
         (LowerSet.contractNth i (⊥ : _root_.AbstractSimplicialComplex (Fin 3)).faceIdeal))) =
       RingHom.id R := RingHom.ext e.commutes
   rw [hcomp, CommRingCat.ofHom_id, Spec.map_id]
+
 /-- Pairwise empty chart overlaps `D₊(xᵢ) ⊓ D₊(xⱼ) = ⊥` (`i ≠ j`) in
 `projStanleyReisner (⊥ : AbstractSimplicialComplex (Fin 3)) R`. -/
 theorem basicOpen_inf_basicOpen_bot_fin_three_eq_bot (R : Type u) [CommRing R] {i j : Fin 3}
@@ -663,6 +695,7 @@ theorem basicOpen_inf_basicOpen_bot_fin_three_eq_bot (R : Type u) [CommRing R] {
   have hmul' : xᵢ * xⱼ = 0 := hmul
   exact (Proj.basicOpen_mul 𝒜 (f := xᵢ) (g := xⱼ)).symm.trans
     (hmul' ▸ Proj.basicOpen_zero 𝒜)
+
 /-- For `i ≠ j` in `Fin 3`, the standard charts `D₊(xᵢ)` and `D₊(xⱼ)` of
 `projStanleyReisner (⊥ : AbstractSimplicialComplex (Fin 3)) R` are disjoint. -/
 theorem disjoint_basicOpen_bot_fin_three (R : Type u) [CommRing R] {i j : Fin 3} (hij : i ≠ j) :
@@ -682,6 +715,7 @@ theorem disjoint_basicOpen_bot_fin_three (R : Type u) [CommRing R] {i j : Fin 3}
         (_root_.MvPolynomial.stanleyReisnerVar R
           (⊥ : _root_.AbstractSimplicialComplex (Fin 3)).faceIdeal j)) :=
   disjoint_iff.mpr (basicOpen_inf_basicOpen_bot_fin_three_eq_bot R hij)
+
 /-- Over a field `k`, `projStanleyReisner (⊥ : AbstractSimplicialComplex (Fin 3)) k` has dim `0`. -/
 @[simp] theorem topologicalKrullDim_projStanleyReisner_bot_fin_three (k : Type u) [Field k] :
     topologicalKrullDim
@@ -692,6 +726,7 @@ theorem disjoint_basicOpen_bot_fin_three (R : Type u) [CommRing R] {i j : Fin 3}
   simpa using _root_.PreAbstractSimplicialComplex.le_dimension
     (mem_toPreAbstractSimplicialComplex.mpr
       ((⊥ : _root_.AbstractSimplicialComplex (Fin 3)).singleton_mem 0))
+
 /-- Contracting `(simplexBoundaryUniv (Fin 3)).faceIdeal` gives `(simplexBoundaryUniv (Fin 2))`. -/
 theorem contractNth_faceIdeal_simplexBoundaryUniv_fin_three (i : Fin 3) :
     LowerSet.contractNth i (simplexBoundaryUniv (Fin 3)).faceIdeal =
@@ -709,6 +744,7 @@ theorem contractNth_faceIdeal_simplexBoundaryUniv_fin_three (i : Fin 3) :
     · rw [hxi]; exact Set.mem_insert i _
     · obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq hxi
       exact Set.mem_insert_of_mem i ⟨j, Set.mem_univ j, rfl⟩
+
 /-- Over `[CommSemiring R]`, `(simplexBoundaryUniv (Fin 2)).stanleyReisnerIdeal R` is spanned by
 `X 0 * X 1`. -/
 theorem stanleyReisnerIdeal_simplexBoundaryUniv_fin_two (R : Type*) [CommSemiring R] :
@@ -725,6 +761,7 @@ theorem stanleyReisnerIdeal_simplexBoundaryUniv_fin_two (R : Type*) [CommSemirin
       h ▸ ⟨Finset.univ_nonempty, fun hu ↦ (mem_simplexBoundaryUniv_iff.mp hu).2.ne rfl,
         fun _ hSne hSsub ↦ mem_simplexBoundaryUniv_iff.mpr ⟨hSne, hSsub⟩⟩⟩
   rw [hmin, Set.image_singleton, _root_.MvPolynomial.squarefreeMonomial_def, Fin.prod_univ_two]
+
 /-- Dehomogenizing `(simplexBoundaryUniv (Fin 3)).stanleyReisnerIdeal R` is `span {X 0 * X 1}`. -/
 theorem map_dehomogenize_stanleyReisnerIdeal_simplexBoundaryUniv_fin_three (R : Type*)
     [CommRing R] (i : Fin 3) :
@@ -736,6 +773,7 @@ theorem map_dehomogenize_stanleyReisnerIdeal_simplexBoundaryUniv_fin_three (R : 
     contractNth_faceIdeal_simplexBoundaryUniv_fin_three,
     ← _root_.AbstractSimplicialComplex.stanleyReisnerIdeal_def,
     stanleyReisnerIdeal_simplexBoundaryUniv_fin_two]
+
 /-- Standard affine chart isomorphism `D₊(xᵢ) ≅ Spec (R[Y₀, Y₁] ⧸ (Y₀ Y₁))` for the projective
 nodal triangle `projStanleyReisner (simplexBoundaryUniv (Fin 3)) R`. -/
 noncomputable def projStanleyReisnerChartSimplexBoundaryFinThreeIsoSpec (R : Type u) [CommRing R]
@@ -758,6 +796,7 @@ noncomputable def projStanleyReisnerChartSimplexBoundaryFinThreeIsoSpec (R : Typ
           (contractNth_faceIdeal_simplexBoundaryUniv_fin_three i)).trans
           ((stanleyReisnerIdeal_def _ R).symm.trans
             (stanleyReisnerIdeal_simplexBoundaryUniv_fin_two R))))
+
 /-- Definitional unfolding of
 `PaperLib.AbstractSimplicialComplex.projStanleyReisnerChartSimplexBoundaryFinThreeIsoSpec`. -/
 lemma projStanleyReisnerChartSimplexBoundaryFinThreeIsoSpec_def (R : Type u) [CommRing R]
@@ -771,6 +810,7 @@ lemma projStanleyReisnerChartSimplexBoundaryFinThreeIsoSpec_def (R : Type u) [Co
               (contractNth_faceIdeal_simplexBoundaryUniv_fin_three i)).trans
               ((stanleyReisnerIdeal_def _ R).symm.trans
                 (stanleyReisnerIdeal_simplexBoundaryUniv_fin_two R))))) := (rfl)
+
 /-- Over a field `k`, `projStanleyReisner (simplexBoundaryUniv (Fin 3)) k` has Krull dim `1`. -/
 @[simp] theorem topologicalKrullDim_projStanleyReisner_simplexBoundaryUniv_fin_three
     (k : Type u) [Field k] :
@@ -780,11 +820,13 @@ lemma projStanleyReisnerChartSimplexBoundaryFinThreeIsoSpec_def (R : Type u) [Co
     _root_.PreAbstractSimplicialComplex.dimension_simplexBoundary
       (by decide : 1 < (Finset.univ : Finset (Fin 3)).card)]
   simp
+
 /-- Witness: there exists `K : AbstractSimplicialComplex (Fin 3)` with projective Krull dim `0`. -/
 theorem exists_projStanleyReisner_dim_zero_fin_three (k : Type u) [Field k] :
     ∃ K : _root_.AbstractSimplicialComplex (Fin 3),
       topologicalKrullDim (projStanleyReisner K k) = 0 :=
   ⟨⊥, topologicalKrullDim_projStanleyReisner_bot_fin_three k⟩
+
 /-- Witness: there exists `K : AbstractSimplicialComplex (Fin 3)` with projective Krull dim `1`. -/
 theorem exists_projStanleyReisner_dim_one_fin_three (k : Type u) [Field k] :
     ∃ K : _root_.AbstractSimplicialComplex (Fin 3),

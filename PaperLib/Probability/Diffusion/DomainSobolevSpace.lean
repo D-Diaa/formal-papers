@@ -81,11 +81,17 @@ lemma DomainTestFn.val_injective :
   fun ⟨_⟩ ⟨_⟩ h ↦ congrArg DomainTestFn.mk h
 
 instance : Zero (DomainTestFn I Ω) := ⟨⟨0⟩⟩
+
 instance : Add (DomainTestFn I Ω) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance : Neg (DomainTestFn I Ω) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance : Sub (DomainTestFn I Ω) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 instance : SMul ℕ (DomainTestFn I Ω) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance : SMul ℤ (DomainTestFn I Ω) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance : SMul ℝ (DomainTestFn I Ω) := ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 instance : AddCommGroup (DomainTestFn I Ω) :=
@@ -104,6 +110,7 @@ def DomainPreH10 (Ω : Opens M) : Type _ := DomainTestFn I Ω
 
 instance (Ω : Opens M) : AddCommGroup (DomainPreH10 I Ω) :=
   inferInstanceAs (AddCommGroup (DomainTestFn I Ω))
+
 instance (Ω : Opens M) : Module ℝ (DomainPreH10 I Ω) :=
   inferInstanceAs (Module ℝ (DomainTestFn I Ω))
 
@@ -125,19 +132,27 @@ def DomainTestFn.toSmoothMap (u : DomainTestFn I Ω) : C^∞⟮I, M; ℝ⟯ := u
 @[simp] lemma DomainTestFn.coe_ofSmooth (f : C^∞⟮I, M; ℝ⟯) (hsupp : HasCompactSupport (f : M → ℝ))
     (htsupp : tsupport (f : M → ℝ) ⊆ (Ω : Set M)) :
     ⇑(DomainTestFn.ofSmooth (I := I) (Ω := Ω) f hsupp htsupp) = (f : M → ℝ) := (rfl)
+
 @[simp] lemma DomainTestFn.coe_toSmoothMap (u : DomainTestFn I Ω) :
     (u.toSmoothMap : M → ℝ) = (u : M → ℝ) := (rfl)
+
 @[simp] lemma DomainTestFn.coe_zero : ⇑(0 : DomainTestFn I Ω) = 0 := (rfl)
+
 @[simp] lemma DomainTestFn.coe_add (u v : DomainTestFn I Ω) : ⇑(u + v) = ⇑u + ⇑v := (rfl)
+
 @[simp] lemma DomainTestFn.coe_sub (u v : DomainTestFn I Ω) : ⇑(u - v) = ⇑u - ⇑v := (rfl)
+
 @[simp] lemma DomainTestFn.coe_smul (c : ℝ) (u : DomainTestFn I Ω) : ⇑(c • u) = c • ⇑u := (rfl)
 
 lemma DomainTestFn.contMDiff (u : DomainTestFn I Ω) : ContMDiff I 𝓘(ℝ) ∞ (u : M → ℝ) :=
   u.val.1.contMDiff
+
 lemma DomainTestFn.continuous (u : DomainTestFn I Ω) : Continuous (u : M → ℝ) :=
   u.contMDiff.continuous
+
 lemma DomainTestFn.hasCompactSupport (u : DomainTestFn I Ω) : HasCompactSupport (u : M → ℝ) :=
   u.val.2.1
+
 lemma DomainTestFn.tsupport_subset (u : DomainTestFn I Ω) : tsupport (u : M → ℝ) ⊆ (Ω : Set M) :=
   u.val.2.2
 
@@ -170,10 +185,12 @@ namespace DomainPreH10
 
 /-- Linear identification `DomainTestFn I Ω ≃ₗ[ℝ] DomainPreH10 I Ω`. -/
 def toPre : DomainTestFn I Ω ≃ₗ[ℝ] DomainPreH10 I Ω := LinearEquiv.refl ℝ _
+
 /-- Linear identification `DomainPreH10 I Ω ≃ₗ[ℝ] DomainTestFn I Ω`. -/
 def ofPre : DomainPreH10 I Ω ≃ₗ[ℝ] DomainTestFn I Ω := toPre.symm
 
 @[simp] lemma toPre_ofPre (u : DomainPreH10 I Ω) : toPre (ofPre u) = u := (rfl)
+
 @[simp] lemma ofPre_toPre (u : DomainTestFn I Ω) : ofPre (toPre u) = u := (rfl)
 
 variable [FiniteDimensional ℝ E] [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M]
@@ -209,6 +226,7 @@ abbrev preInner : PreInnerProductSpace.Core ℝ (DomainPreH10 I Ω) where
 
 instance : SeminormedAddCommGroup (DomainPreH10 I Ω) :=
   InnerProductSpace.Core.toSeminormedAddCommGroup (c := preInner)
+
 instance : InnerProductSpace ℝ (DomainPreH10 I Ω) :=
   InnerProductSpace.ofCore preInner
 
@@ -233,8 +251,10 @@ def DomainH10 (Ω : Opens M) : Type _ :=
 
 instance (Ω : Opens M) : NormedAddCommGroup (DomainH10 I Ω) :=
   inferInstanceAs (NormedAddCommGroup (UniformSpace.Completion (DomainPreH10 I Ω)))
+
 instance (Ω : Opens M) : InnerProductSpace ℝ (DomainH10 I Ω) :=
   inferInstanceAs (InnerProductSpace ℝ (UniformSpace.Completion (DomainPreH10 I Ω)))
+
 instance (Ω : Opens M) : CompleteSpace (DomainH10 I Ω) :=
   inferInstanceAs (CompleteSpace (UniformSpace.Completion (DomainPreH10 I Ω)))
 
@@ -366,8 +386,10 @@ def resolventForm (h : ℝ) : DomainH10 I Ω →L[ℝ] DomainH10 I Ω →L[ℝ] 
   massForm (I := I) (Ω := Ω) + (h / 2) • dirichletForm (I := I) (Ω := Ω)
 
 @[simp] lemma massForm_apply (w v : DomainH10 I Ω) : massForm w v = ⟪toLp w, toLp v⟫_ℝ := (rfl)
+
 @[simp] lemma dirichletForm_apply (w v : DomainH10 I Ω) :
     dirichletForm w v = ⟪w, v⟫_ℝ - ⟪toLp w, toLp v⟫_ℝ := (rfl)
+
 @[simp] lemma resolventForm_apply (h : ℝ) (w v : DomainH10 I Ω) :
     resolventForm h w v = massForm w v + (h / 2) * dirichletForm w v := by
   simp [resolventForm, add_apply, smul_apply, smul_eq_mul]

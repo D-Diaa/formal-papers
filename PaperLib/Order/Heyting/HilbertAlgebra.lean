@@ -145,9 +145,13 @@ theorem himp_trans_top' (x y z : A) : (x ⇨ y) ⇨ ((y ⇨ z) ⇨ (x ⇨ z)) = 
 def hilbertLe (x y : A) : Prop := x ⇨ y = ⊤
 
 theorem hilbertLe_def (x y : A) : hilbertLe x y = (x ⇨ y = ⊤) := by rfl
+
 @[simp, grind =] theorem hilbertLe_iff (x y : A) : hilbertLe x y ↔ x ⇨ y = ⊤ := by rfl
+
 theorem hilbertLe_refl (x : A) : hilbertLe x x := himp_self x
+
 theorem hilbertLe_top (x : A) : hilbertLe x ⊤ := himp_top x
+
 theorem hilbertLe_himp_right (x y : A) : hilbertLe x (y ⇨ x) := himp_self_right x y
 
 theorem hilbertLe_antisymm {x y : A} (hxy : hilbertLe x y) (hyx : hilbertLe y x) : x = y :=
@@ -311,7 +315,9 @@ theorem gc_inf_himp (a : B) : GaloisConnection (a ⊓ ·) (a ⇨ ·) := fun x y 
 theorem le_iff_himp_eq_top (x y : B) : x ≤ y ↔ x ⇨ y = ⊤ := (himp_eq_top_iff x y).symm
 
 @[simp, grind =] theorem himp_self (x : B) : x ⇨ x = ⊤ := (himp_eq_top_iff x x).mpr le_rfl
+
 @[simp, grind =] theorem himp_top (x : B) : x ⇨ ⊤ = ⊤ := (himp_eq_top_iff x ⊤).mpr le_top
+
 @[simp, grind =] theorem top_himp (x : B) : ⊤ ⇨ x = x :=
   eq_of_forall_le_iff fun w ↦ by rw [le_himp_iff, inf_top_eq]
 
@@ -398,8 +404,10 @@ def toHilbertAlgebra {B : Type*} [BrouwerianSemilattice B] : HilbertAlgebra B wh
 
 @[simp, grind =] theorem toHilbertAlgebra_top {B : Type*} [BrouwerianSemilattice B] :
     @Top.top B toHilbertAlgebra.toTop = (⊤ : B) := by rfl
+
 @[simp, grind =] theorem toHilbertAlgebra_himp {B : Type*} [BrouwerianSemilattice B] (x y : B) :
     @HImp.himp B toHilbertAlgebra.toHImp x y = x ⇨ y := by rfl
+
 @[grind =] theorem toHilbertAlgebra_hilbertLe_iff {B : Type*} [BrouwerianSemilattice B] (x y : B) :
     @HilbertAlgebra.hilbertLe B toHilbertAlgebra x y ↔ x ≤ y := himp_eq_top_iff x y
 
@@ -418,9 +426,11 @@ def ofGeneralizedHeytingAlgebra {H : Type*} [GeneralizedHeytingAlgebra H] :
 @[simp, grind =] theorem ofGeneralizedHeytingAlgebra_top {H : Type*}
     [GeneralizedHeytingAlgebra H] :
     @Top.top H ofGeneralizedHeytingAlgebra.toTop = (⊤ : H) := by rfl
+
 @[simp, grind =] theorem ofGeneralizedHeytingAlgebra_inf {H : Type*}
     [GeneralizedHeytingAlgebra H] (x y : H) :
     @Min.min H ofGeneralizedHeytingAlgebra.toMin x y = x ⊓ y := by rfl
+
 @[simp, grind =] theorem ofGeneralizedHeytingAlgebra_himp {H : Type*}
     [GeneralizedHeytingAlgebra H] (x y : H) :
     @HImp.himp H ofGeneralizedHeytingAlgebra.toHImp x y = x ⇨ y := by rfl
@@ -436,6 +446,7 @@ def HilbertAlgebra.ofGeneralizedHeytingAlgebra {H : Type*} [GeneralizedHeytingAl
 @[grind =] theorem HilbertAlgebra.ofGeneralizedHeytingAlgebra_top {H : Type*}
     [GeneralizedHeytingAlgebra H] :
     @Top.top H ofGeneralizedHeytingAlgebra.toTop = (⊤ : H) := by rfl
+
 @[grind =] theorem HilbertAlgebra.ofGeneralizedHeytingAlgebra_himp {H : Type*}
     [GeneralizedHeytingAlgebra H] (x y : H) :
     @HImp.himp H ofGeneralizedHeytingAlgebra.toHImp x y = x ⇨ y := by rfl
@@ -470,9 +481,12 @@ instance instPartialOrder : PartialOrder (HilbertFilter A) := .ofSetLike (Hilber
 
 @[simp] theorem mem_mk {S : Set A} {htop himp} {x : A} :
     x ∈ (⟨S, htop, himp⟩ : HilbertFilter A) ↔ x ∈ S := by rfl
+
 @[simp] theorem coe_mk {S : Set A} {htop himp} :
     ((⟨S, htop, himp⟩ : HilbertFilter A) : Set A) = S := by rfl
+
 @[ext] theorem ext {F G : HilbertFilter A} (h : ∀ x : A, x ∈ F ↔ x ∈ G) : F = G := SetLike.ext h
+
 @[simp] theorem top_mem (F : HilbertFilter A) : (⊤ : A) ∈ F := F.top_mem'
 
 theorem imp_mem (F : HilbertFilter A) {a b : A} (ha : a ∈ F) (hab : a ⇨ b ∈ F) : b ∈ F :=
@@ -500,10 +514,15 @@ instance instBot : Bot (HilbertFilter A) :=
     rw [Set.mem_singleton_iff] at ha hab ⊢; subst ha; rwa [HilbertAlgebra.top_himp] at hab⟩⟩
 
 @[simp, grind =] theorem mem_bot {x : A} : x ∈ (⊥ : HilbertFilter A) ↔ x = ⊤ := by rfl
+
 @[simp] theorem coe_bot : ((⊥ : HilbertFilter A) : Set A) = {⊤} := by rfl
+
 instance instTop : Top (HilbertFilter A) := ⟨⟨Set.univ, trivial, fun _ _ ↦ trivial⟩⟩
+
 @[simp] theorem mem_top (x : A) : x ∈ (⊤ : HilbertFilter A) := trivial
+
 @[simp] theorem coe_top : ((⊤ : HilbertFilter A) : Set A) = Set.univ := by rfl
+
 instance instInhabited : Inhabited (HilbertFilter A) := ⟨⊥⟩
 
 instance instMin : Min (HilbertFilter A) :=
@@ -534,6 +553,7 @@ instance instCompleteLattice : CompleteLattice (HilbertFilter A) where
 def closure (S : Set A) : HilbertFilter A := sInf {F : HilbertFilter A | S ⊆ F}
 
 theorem closure_def (S : Set A) : closure S = sInf {F : HilbertFilter A | S ⊆ F} := by rfl
+
 theorem subset_closure (S : Set A) : S ⊆ closure S := fun _ hx ↦ mem_sInf.mpr fun _ hF ↦ hF hx
 
 @[simp] theorem closure_le_iff {S : Set A} {F : HilbertFilter A} :
@@ -554,6 +574,7 @@ def principal (a : A) : HilbertFilter A where
   imp_mem' { _ y } hx hxy := (HilbertAlgebra.himp_himp_of_himp_eq_top hx y).symm.trans hxy
 
 @[simp, grind =] theorem mem_principal {a x : A} : x ∈ principal a ↔ a ⇨ x = ⊤ := by rfl
+
 theorem self_mem_principal (a : A) : a ∈ principal a := HilbertAlgebra.himp_self a
 
 @[simp] theorem principal_le_iff {a : A} {F : HilbertFilter A} : principal a ≤ F ↔ a ∈ F :=
@@ -669,9 +690,12 @@ instance instFunLike : FunLike (HilbertCongruence A) A (A → Prop) where
   DFunLike.coe_injective (funext₂ fun x y ↦ propext (h x y))
 
 protected theorem refl (c : HilbertCongruence A) (x : A) : c x x := c.toSetoid.refl' x
+
 protected theorem symm (c : HilbertCongruence A) {x y : A} (h : c x y) : c y x := c.toSetoid.symm' h
+
 protected theorem trans (c : HilbertCongruence A) {x y z : A} (h₁ : c x y) (h₂ : c y z) : c x z :=
   c.toSetoid.trans' h₁ h₂
+
 protected theorem himp_equiv (c : HilbertCongruence A) {x₁ x₂ y₁ y₂ : A}
     (hx : c x₁ x₂) (hy : c y₁ y₂) : c (x₁ ⇨ y₁) (x₂ ⇨ y₂) := c.himp_equiv' hx hy
 
@@ -682,13 +706,17 @@ instance instPartialOrder : PartialOrder (HilbertCongruence A) where
   le_antisymm _ _ h₁ h₂ := ext fun _ _ ↦ ⟨fun h ↦ h₁ h, fun h ↦ h₂ h⟩
 
 instance instBot : Bot (HilbertCongruence A) := ⟨⟨⊥, fun hx hy ↦ by rw [hx, hy]⟩⟩
+
 @[simp, grind =] theorem bot_rel {x y : A} : (⊥ : HilbertCongruence A) x y ↔ x = y := by rfl
+
 instance instTop : Top (HilbertCongruence A) := ⟨⟨⊤, fun _ _ ↦ trivial⟩⟩
+
 @[simp] theorem top_rel (x y : A) : (⊤ : HilbertCongruence A) x y := trivial
 
 instance instMin : Min (HilbertCongruence A) :=
   ⟨fun c d ↦ ⟨c.toSetoid ⊓ d.toSetoid,
     fun hx hy ↦ ⟨c.himp_equiv hx.1 hy.1, d.himp_equiv hx.2 hy.2⟩⟩⟩
+
 @[simp, grind =] theorem inf_rel {c d : HilbertCongruence A} {x y : A} :
     (c ⊓ d) x y ↔ c x y ∧ d x y := by rfl
 
@@ -698,6 +726,7 @@ instance instInfSet : InfSet (HilbertCongruence A) where
         ⟨fun x c _ ↦ c.refl x, fun h c hc ↦ c.symm (h c hc),
          fun h₁ h₂ c hc ↦ c.trans (h₁ c hc) (h₂ c hc)⟩⟩
       himp_equiv' := fun hx hy c hc ↦ c.himp_equiv (hx c hc) (hy c hc) }
+
 @[simp, grind =] theorem sInf_rel {S : Set (HilbertCongruence A)} {x y : A} :
     sInf S x y ↔ ∀ c ∈ S, c x y := by rfl
 
@@ -725,6 +754,7 @@ instance instQuotientHilbertAlgebra (c : HilbertCongruence A) :
 
 @[simp] theorem quotient_top (c : HilbertCongruence A) :
     (⊤ : Quotient c.toSetoid) = Quotient.mk c.toSetoid ⊤ := by rfl
+
 @[simp] theorem quotient_mk_himp (c : HilbertCongruence A) (x y : A) :
     Quotient.mk c.toSetoid x ⇨ Quotient.mk c.toSetoid y =
       Quotient.mk c.toSetoid (x ⇨ y) := by rfl
@@ -830,6 +860,7 @@ instance instFintype : Fintype ThreeVHilbert where
   complete := by rintro (_ | _ | _) <;> simp
 
 instance instNontrivial : Nontrivial ThreeVHilbert := ⟨.left, .top, by decide⟩
+
 instance instTop : Top ThreeVHilbert := ⟨.top⟩
 
 /-- Implication operation on `ThreeVHilbert`. -/
@@ -912,45 +943,53 @@ inductive BrouwerianZeroOp : ℕ → Type
 
 /-- Algebraic first-order language `(1, →)` of Hilbert algebras. -/
 @[expose] def hilbertLanguage : Language.{0, 0} := ⟨HilbertOp, fun _ ↦ Empty⟩
+
 instance instIsAlgebraicHilbertLanguage : hilbertLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
 
 /-- Algebraic first-order language `(1, 0, →)` of bounded Hilbert algebras. -/
 @[expose] def hilbertZeroLanguage : Language.{0, 0} := ⟨HilbertZeroOp, fun _ ↦ Empty⟩
+
 instance instIsAlgebraicHilbertZeroLanguage : hilbertZeroLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
 
 /-- Algebraic first-order language `(1, ∧, →)` of Brouwerian semilattices. -/
 @[expose] def brouwerianLanguage : Language.{0, 0} := ⟨BrouwerianOp, fun _ ↦ Empty⟩
+
 instance instIsAlgebraicBrouwerianLanguage : brouwerianLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
 
 /-- Algebraic first-order language `(1, 0, ∧, →)` of bounded Brouwerian semilattices. -/
 @[expose] def brouwerianZeroLanguage : Language.{0, 0} := ⟨BrouwerianZeroOp, fun _ ↦ Empty⟩
+
 instance instIsAlgebraicBrouwerianZeroLanguage : brouwerianZeroLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
 
 /-- Nullary constant term `1` in `hilbertLanguage`. -/
 def hilbertOneTerm {α : Type*} : hilbertLanguage.Term α :=
   Constants.term (HilbertOp.one : hilbertLanguage.Constants)
+
 theorem hilbertOneTerm_def (α : Type*) : (hilbertOneTerm : hilbertLanguage.Term α) =
     Constants.term (HilbertOp.one : hilbertLanguage.Constants) := by rfl
 
 /-- Binary implication term `t₁ → t₂` in `hilbertLanguage`. -/
 def hilbertImpTerm {α : Type*} (t₁ t₂ : hilbertLanguage.Term α) : hilbertLanguage.Term α :=
   Functions.apply₂ (HilbertOp.imp : hilbertLanguage.Functions 2) t₁ t₂
+
 theorem hilbertImpTerm_def {α : Type*} (t₁ t₂ : hilbertLanguage.Term α) : hilbertImpTerm t₁ t₂ =
     Functions.apply₂ (HilbertOp.imp : hilbertLanguage.Functions 2) t₁ t₂ := by rfl
 
 /-- Nullary constant term `1` in `hilbertZeroLanguage`. -/
 def hilbertZeroOneTerm {α : Type*} : hilbertZeroLanguage.Term α :=
   Constants.term (HilbertZeroOp.one : hilbertZeroLanguage.Constants)
+
 theorem hilbertZeroOneTerm_def (α : Type*) : (hilbertZeroOneTerm : hilbertZeroLanguage.Term α) =
     Constants.term (HilbertZeroOp.one : hilbertZeroLanguage.Constants) := by rfl
 
 /-- Nullary constant term `0` in `hilbertZeroLanguage`. -/
 def hilbertZeroTerm {α : Type*} : hilbertZeroLanguage.Term α :=
   Constants.term (HilbertZeroOp.zero : hilbertZeroLanguage.Constants)
+
 theorem hilbertZeroTerm_def (α : Type*) : (hilbertZeroTerm : hilbertZeroLanguage.Term α) =
     Constants.term (HilbertZeroOp.zero : hilbertZeroLanguage.Constants) := by rfl
 
@@ -958,6 +997,7 @@ theorem hilbertZeroTerm_def (α : Type*) : (hilbertZeroTerm : hilbertZeroLanguag
 def hilbertZeroImpTerm {α : Type*} (t₁ t₂ : hilbertZeroLanguage.Term α) :
     hilbertZeroLanguage.Term α :=
   Functions.apply₂ (HilbertZeroOp.imp : hilbertZeroLanguage.Functions 2) t₁ t₂
+
 theorem hilbertZeroImpTerm_def {α : Type*} (t₁ t₂ : hilbertZeroLanguage.Term α) :
     hilbertZeroImpTerm t₁ t₂ =
       Functions.apply₂ (HilbertZeroOp.imp : hilbertZeroLanguage.Functions 2) t₁ t₂ := by rfl
@@ -965,6 +1005,7 @@ theorem hilbertZeroImpTerm_def {α : Type*} (t₁ t₂ : hilbertZeroLanguage.Ter
 /-- Nullary constant term `1` in `brouwerianLanguage`. -/
 def brouwerianOneTerm {α : Type*} : brouwerianLanguage.Term α :=
   Constants.term (BrouwerianOp.one : brouwerianLanguage.Constants)
+
 theorem brouwerianOneTerm_def (α : Type*) : (brouwerianOneTerm : brouwerianLanguage.Term α) =
     Constants.term (BrouwerianOp.one : brouwerianLanguage.Constants) := by rfl
 
@@ -972,6 +1013,7 @@ theorem brouwerianOneTerm_def (α : Type*) : (brouwerianOneTerm : brouwerianLang
 def brouwerianInfTerm {α : Type*} (t₁ t₂ : brouwerianLanguage.Term α) :
     brouwerianLanguage.Term α :=
   Functions.apply₂ (BrouwerianOp.inf : brouwerianLanguage.Functions 2) t₁ t₂
+
 theorem brouwerianInfTerm_def {α : Type*} (t₁ t₂ : brouwerianLanguage.Term α) :
     brouwerianInfTerm t₁ t₂ =
       Functions.apply₂ (BrouwerianOp.inf : brouwerianLanguage.Functions 2) t₁ t₂ := by rfl
@@ -980,6 +1022,7 @@ theorem brouwerianInfTerm_def {α : Type*} (t₁ t₂ : brouwerianLanguage.Term 
 def brouwerianImpTerm {α : Type*} (t₁ t₂ : brouwerianLanguage.Term α) :
     brouwerianLanguage.Term α :=
   Functions.apply₂ (BrouwerianOp.imp : brouwerianLanguage.Functions 2) t₁ t₂
+
 theorem brouwerianImpTerm_def {α : Type*} (t₁ t₂ : brouwerianLanguage.Term α) :
     brouwerianImpTerm t₁ t₂ =
       Functions.apply₂ (BrouwerianOp.imp : brouwerianLanguage.Functions 2) t₁ t₂ := by rfl
@@ -987,6 +1030,7 @@ theorem brouwerianImpTerm_def {α : Type*} (t₁ t₂ : brouwerianLanguage.Term 
 /-- Nullary constant term `1` in `brouwerianZeroLanguage`. -/
 def brouwerianZeroOneTerm {α : Type*} : brouwerianZeroLanguage.Term α :=
   Constants.term (BrouwerianZeroOp.one : brouwerianZeroLanguage.Constants)
+
 theorem brouwerianZeroOneTerm_def (α : Type*) :
     (brouwerianZeroOneTerm : brouwerianZeroLanguage.Term α) =
       Constants.term (BrouwerianZeroOp.one : brouwerianZeroLanguage.Constants) := by rfl
@@ -994,6 +1038,7 @@ theorem brouwerianZeroOneTerm_def (α : Type*) :
 /-- Nullary constant term `0` in `brouwerianZeroLanguage`. -/
 def brouwerianZeroTerm {α : Type*} : brouwerianZeroLanguage.Term α :=
   Constants.term (BrouwerianZeroOp.zero : brouwerianZeroLanguage.Constants)
+
 theorem brouwerianZeroTerm_def (α : Type*) :
     (brouwerianZeroTerm : brouwerianZeroLanguage.Term α) =
       Constants.term (BrouwerianZeroOp.zero : brouwerianZeroLanguage.Constants) := by rfl
@@ -1002,6 +1047,7 @@ theorem brouwerianZeroTerm_def (α : Type*) :
 def brouwerianZeroInfTerm {α : Type*} (t₁ t₂ : brouwerianZeroLanguage.Term α) :
     brouwerianZeroLanguage.Term α :=
   Functions.apply₂ (BrouwerianZeroOp.inf : brouwerianZeroLanguage.Functions 2) t₁ t₂
+
 theorem brouwerianZeroInfTerm_def {α : Type*} (t₁ t₂ : brouwerianZeroLanguage.Term α) :
     brouwerianZeroInfTerm t₁ t₂ =
       Functions.apply₂ (BrouwerianZeroOp.inf : brouwerianZeroLanguage.Functions 2) t₁ t₂ := by rfl
@@ -1010,6 +1056,7 @@ theorem brouwerianZeroInfTerm_def {α : Type*} (t₁ t₂ : brouwerianZeroLangua
 def brouwerianZeroImpTerm {α : Type*} (t₁ t₂ : brouwerianZeroLanguage.Term α) :
     brouwerianZeroLanguage.Term α :=
   Functions.apply₂ (BrouwerianZeroOp.imp : brouwerianZeroLanguage.Functions 2) t₁ t₂
+
 theorem brouwerianZeroImpTerm_def {α : Type*} (t₁ t₂ : brouwerianZeroLanguage.Term α) :
     brouwerianZeroImpTerm t₁ t₂ =
       Functions.apply₂ (BrouwerianZeroOp.imp : brouwerianZeroLanguage.Functions 2) t₁ t₂ := by rfl

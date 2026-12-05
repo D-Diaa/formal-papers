@@ -53,15 +53,19 @@ variable {k : Type u} {G : Type v} {H : Type v'} {V : Type w} {V' : Type w₁}
 
 private noncomputable def chosenDegree (χ : TauCeti.irreducibleCharacters k G) : ℕ :=
   (TauCeti.mem_irreducibleCharacters_iff.mp χ.2).choose
+
 private noncomputable def chosenRep (χ : TauCeti.irreducibleCharacters k G) :
     Representation k G (Fin (chosenDegree χ) → k) :=
   (TauCeti.mem_irreducibleCharacters_iff.mp χ.2).choose_spec.choose
+
 private instance instIsIrreducibleChosenRep (χ : TauCeti.irreducibleCharacters k G) :
     (chosenRep χ).IsIrreducible :=
   (TauCeti.mem_irreducibleCharacters_iff.mp χ.2).choose_spec.choose_spec.1
+
 private lemma character_chosenRep (χ : TauCeti.irreducibleCharacters k G) :
     (chosenRep χ).character = χ.1 :=
   (TauCeti.mem_irreducibleCharacters_iff.mp χ.2).choose_spec.choose_spec.2
+
 @[instance_reducible] private noncomputable def invertibleCardOfCharZero [Finite G] [CharZero k] :
     Invertible (Nat.card G : k) := invertibleOfNonzero (Nat.cast_ne_zero.mpr Nat.card_pos.ne')
 
@@ -71,6 +75,7 @@ def trivialIrreducibleCharacter : TauCeti.irreducibleCharacters k G :=
   ⟨1, (funext fun g ↦ by rw [char_trivial, Module.finrank_self, Nat.cast_one]; rfl :
       (Representation.trivial k G k).character = 1) ▸
     TauCeti.character_mem_irreducibleCharacters (Representation.trivial k G k)⟩
+
 @[simp, grind =] theorem coe_trivialIrreducibleCharacter :
     (trivialIrreducibleCharacter k G : G → k) = 1 := by rfl
 
@@ -78,12 +83,15 @@ def trivialIrreducibleCharacter : TauCeti.irreducibleCharacters k G :=
 noncomputable def mckayMultiplicity (ρ : Representation k G V)
     (χ ψ : TauCeti.irreducibleCharacters k G) : ℕ :=
   Module.finrank k (IntertwiningMap (chosenRep ψ) (ρ.tprod (chosenRep χ)))
+
 /-- The **McKay matrix** of `ρ`, indexed by `TauCeti.irreducibleCharacters k G`. -/
 noncomputable def mckayMatrix (ρ : Representation k G V) :
     Matrix (TauCeti.irreducibleCharacters k G) (TauCeti.irreducibleCharacters k G) ℕ :=
   Matrix.of fun χ ψ ↦ ρ.mckayMultiplicity χ ψ
+
 theorem mckayMatrix_def (ρ : Representation k G V) :
     ρ.mckayMatrix = Matrix.of fun χ ψ ↦ ρ.mckayMultiplicity χ ψ := by rfl
+
 @[simp, grind =] theorem mckayMatrix_apply (ρ : Representation k G V)
     (χ ψ : TauCeti.irreducibleCharacters k G) :
     ρ.mckayMatrix χ ψ = ρ.mckayMultiplicity χ ψ := by rfl
@@ -99,6 +107,7 @@ theorem mckayMultiplicity_congr_equiv {ρ : Representation k G V} {ρ' : Represe
       right_inv _ := by ext; simp,
       map_add' _ _ := by ext; simp,
       map_smul' _ _ := by ext; simp }
+
 /-- Equivalent representations have equal McKay matrices. -/
 theorem mckayMatrix_congr_equiv {ρ : Representation k G V} {ρ' : Representation k G V'}
     (e : ρ.Equiv ρ') : ρ.mckayMatrix = ρ'.mckayMatrix :=
@@ -113,12 +122,14 @@ theorem cast_mckayMultiplicity_eq_sum [Fintype G] [CharZero k] [FiniteDimensiona
   rw [mckayMultiplicity, ← TauCeti.ClassFunction.characterPairing_ofCharacter_eq_finrank
     (ρ.tprod (chosenRep χ)) (chosenRep ψ), TauCeti.ClassFunction.characterPairing_ofCharacter]
   simp [char_tensor, character_chosenRep, mul_assoc]
+
 /-- `Fintype`-free finite-sum (`∑ᶠ`) character formula for `ρ.mckayMultiplicity χ ψ`. -/
 theorem cast_mckayMultiplicity_eq_finsum [Finite G] [CharZero k] [FiniteDimensional k V]
     (ρ : Representation k G V) (χ ψ : TauCeti.irreducibleCharacters k G) :
     (ρ.mckayMultiplicity χ ψ : k) =
       (Nat.card G : k)⁻¹ * ∑ᶠ g : G, ρ.character g * χ.1 g * ψ.1 g⁻¹ := by
   let _ := Fintype.ofFinite G; rw [finsum_eq_sum_of_fintype, cast_mckayMultiplicity_eq_sum]
+
 /-- Universe-polymorphic intertwiner-dimension characterization of `ρ.mckayMultiplicity`. -/
 theorem mckayMultiplicity_of_isIrreducible [Finite G] [CharZero k] [FiniteDimensional k V]
     {W₁ : Type w₁} {W₂ : Type w₂} [AddCommGroup W₁] [Module k W₁] [FiniteDimensional k W₁]
@@ -170,6 +181,7 @@ theorem mckayMultiplicity_eq_of_char_mul_eq_sum {ι : Type*} (s : Finset ι)
   · rw [ite_eq_left rfl, mul_one]
   · exact fun l hl hlj ↦ by rw [ite_eq_right fun hEq ↦ hlj (hc hl hj hEq), mul_zero]
   · exact fun hj' ↦ (hj' hj).elim
+
 /-- **Vanishing outside a character-decomposition support**. -/
 theorem mckayMultiplicity_eq_zero_of_char_mul_eq_sum {ι : Type*} (s : Finset ι)
     (ρ : Representation k G V) (χ ψ : TauCeti.irreducibleCharacters k G)
@@ -180,6 +192,7 @@ theorem mckayMultiplicity_eq_zero_of_char_mul_eq_sum {ι : Type*} (s : Finset ι
   refine Nat.cast_injective (R := k) ?_
   rw [cast_mckayMultiplicity_eq_sum_ite s ρ χ ψ hchar, Nat.cast_zero]
   exact Finset.sum_eq_zero fun l hl ↦ by rw [ite_eq_right (hψ l hl), mul_zero]
+
 /-- **Character-decomposition evaluation along an enumeration** of irreducible characters. -/
 theorem mckayMultiplicity_eq_of_equiv {ι : Type*} [Fintype ι] (ρ : Representation k G V)
     (e : ι ≃ TauCeti.irreducibleCharacters k G) {i : ι} {a : ι → ℕ}
@@ -188,6 +201,7 @@ theorem mckayMultiplicity_eq_of_equiv {ι : Type*} [Fintype ι] (ρ : Representa
   mckayMultiplicity_eq_of_char_mul_eq_sum Finset.univ ρ (e i) e.injective.injOn
     (fun g ↦ by simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using congrFun hchar g)
     (Finset.mem_univ j)
+
 /-- **Character-decomposition evaluation for pairwise inequivalent irreducibles**. -/
 theorem mckayMultiplicity_tprod_eq_of_pairwise {ι : Type*} {W₁ : Type w₁} {U : ι → Type w₂}
     [AddCommGroup W₁] [Module k W₁] [FiniteDimensional k W₁]
@@ -206,6 +220,7 @@ theorem mckayMultiplicity_tprod_eq_of_pairwise {ι : Type*} {W₁ : Type w₁} {
   refine mckayMultiplicity_eq_of_char_mul_eq_sum s ρ _ hc.injOn (fun g ↦ ?_) hj
   have hg := congrFun (char_tensor ρ σ₁ ▸ hchar) g
   simp only [Pi.mul_apply, Finset.sum_apply, nsmul_eq_mul] at hg; exact hg
+
 /-- **Full McKay matrix identification from a character table**. -/
 theorem mckayMatrix_submatrix_eq_of_char_mul_eq_sum {ι : Type*} [Fintype ι]
     (ρ : Representation k G V) (e : ι ≃ TauCeti.irreducibleCharacters k G) (M : Matrix ι ι ℕ)
@@ -227,6 +242,7 @@ private lemma comp_mem_irreducibleCharacters {G₁ G₂ : Type*} [Group G₁] [G
       exact Subrepresentation.ext (by simpa using congrArg Subrepresentation.toSubmodule h)⟩
   exact (funext fun h ↦ congrFun (character_chosenRep χ) (φ h) : σ'.character = χ.1 ∘ φ) ▸
     TauCeti.character_mem_irreducibleCharacters σ'
+
 variable (k) in
 /-- Equivalence of irreducible character sets induced by a group isomorphism `φ : H ≃* G`. -/
 def irreducibleCharactersCompMulEquiv (φ : H ≃* G) :
@@ -234,12 +250,15 @@ def irreducibleCharactersCompMulEquiv (φ : H ≃* G) :
   ⟨fun χ ↦ ⟨χ.1 ∘ φ, comp_mem_irreducibleCharacters φ χ⟩,
     fun ψ ↦ ⟨ψ.1 ∘ φ.symm, comp_mem_irreducibleCharacters φ.symm ψ⟩,
     fun _ ↦ Subtype.ext (funext fun _ ↦ by simp), fun _ ↦ Subtype.ext (funext fun _ ↦ by simp)⟩
+
 @[simp, grind =] theorem coe_irreducibleCharactersCompMulEquiv_apply (φ : H ≃* G)
     (χ : TauCeti.irreducibleCharacters k G) (h : H) :
     (irreducibleCharactersCompMulEquiv k φ χ).1 h = χ.1 (φ h) := by rfl
+
 @[simp, grind =] theorem coe_irreducibleCharactersCompMulEquiv_symm_apply (φ : H ≃* G)
     (ψ : TauCeti.irreducibleCharacters k H) (g : G) :
     ((irreducibleCharactersCompMulEquiv k φ).symm ψ).1 g = ψ.1 (φ.symm g) := by rfl
+
 /-- Restriction along a group isomorphism `φ : H ≃* G` preserves McKay multiplicities. -/
 theorem mckayMultiplicity_comp_mulEquiv [Finite G] [CharZero k] [FiniteDimensional k V]
     (ρ : Representation k G V) (φ : H ≃* G) (χ ψ : TauCeti.irreducibleCharacters k G) :
@@ -266,35 +285,47 @@ variable {k : Type u} {G : Type v} {H : Type v'} {V : Type w} {V' : Type w₁}
 
 /-- Distinguished vertex of `McKayQuiver ρ` corresponding to the trivial character `1 : G → k`. -/
 def trivialVertex (ρ : Representation k G V) : McKayQuiver ρ := ⟨trivialIrreducibleCharacter k G⟩
+
 @[simp, grind =] theorem char_trivialVertex (ρ : Representation k G V) :
     (trivialVertex ρ).char = trivialIrreducibleCharacter k G := by rfl
+
 /-- `McKayQuiver ρ` is inhabited by `trivialVertex ρ`. -/
 instance instInhabited (ρ : Representation k G V) : Inhabited (McKayQuiver ρ) := ⟨trivialVertex ρ⟩
+
 /-- Canonical vertex equivalence from `McKayQuiver ρ` to `TauCeti.irreducibleCharacters k G`. -/
 def equivIrreducibleCharacters (ρ : Representation k G V) :
     McKayQuiver ρ ≃ TauCeti.irreducibleCharacters k G := ⟨char, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equivIrreducibleCharacters_apply (ρ : Representation k G V)
     (u : McKayQuiver ρ) : equivIrreducibleCharacters ρ u = u.char := by rfl
+
 @[simp, grind =] theorem equivIrreducibleCharacters_symm_apply (ρ : Representation k G V)
     (χ : TauCeti.irreducibleCharacters k G) :
     (equivIrreducibleCharacters ρ).symm χ = ⟨χ⟩ := by rfl
+
 /-- `McKayQuiver ρ` is finite when `G` is finite, `k` is algebraically closed, and `|G| ∈ kˣ`. -/
 instance instFiniteOfInvertible [Finite G] [IsAlgClosed k] [Invertible (Nat.card G : k)]
     (ρ : Representation k G V) : Finite (McKayQuiver ρ) :=
   Finite.of_equiv _ (equivIrreducibleCharacters ρ).symm
+
 /-- `McKayQuiver ρ` is finite over any algebraically closed field of characteristic zero. -/
 instance instFinite [Finite G] [IsAlgClosed k] [CharZero k]
     (ρ : Representation k G V) : Finite (McKayQuiver ρ) := by
   let _ := invertibleCardOfCharZero (k := k) (G := G); exact inferInstance
+
 /-- Quiver structure on `McKayQuiver ρ` with `Fin (ρ.mckayMultiplicity u.char v.char)` arrows. -/
 noncomputable instance instQuiver (ρ : Representation k G V) : Quiver.{0} (McKayQuiver ρ) :=
   ⟨fun u v ↦ Fin (ρ.mckayMultiplicity u.char v.char)⟩
+
 theorem hom_def (ρ : Representation k G V) (u v : McKayQuiver ρ) :
     (u ⟶ v) = Fin (ρ.mckayMultiplicity u.char v.char) := by rfl
+
 @[simp, grind =] theorem nonempty_hom_iff (ρ : Representation k G V) (u v : McKayQuiver ρ) :
     Nonempty (u ⟶ v) ↔ 0 < ρ.mckayMultiplicity u.char v.char := Fin.pos_iff_nonempty.symm
+
 @[simp, grind =] theorem card_hom (ρ : Representation k G V) (u v : McKayQuiver ρ) :
     Nat.card (u ⟶ v) = ρ.mckayMultiplicity u.char v.char := Nat.card_fin _
+
 /-- Build `Quiver.Equiv (McKayQuiver ρ) ι` from vertex and arrow-multiplicity equivalences. -/
 noncomputable def quiverEquivOfEquiv {ι : Type*} [Quiver.{uq} ι] (ρ : Representation k G V)
     (e : ι ≃ TauCeti.irreducibleCharacters k G)
@@ -302,11 +333,13 @@ noncomputable def quiverEquivOfEquiv {ι : Type*} [Quiver.{uq} ι] (ρ : Represe
     Quiver.Equiv (McKayQuiver ρ) ι :=
   ⟨(equivIrreducibleCharacters ρ).trans e.symm,
     fun {u v} ↦ (finCongr (by simp)).trans (hHom (e.symm u.char) (e.symm v.char)).symm⟩
+
 /-- Canonical `Quiver.Equiv (McKayQuiver ρ) (McKayQuiver ρ')` induced by `ρ.Equiv ρ'`. -/
 noncomputable def quiverEquivOfRepEquiv {ρ : Representation k G V} {ρ' : Representation k G V'}
     (e : ρ.Equiv ρ') : Quiver.Equiv (McKayQuiver ρ) (McKayQuiver ρ') :=
   quiverEquivOfEquiv ρ (equivIrreducibleCharacters ρ') fun u v ↦
     finCongr (mckayMultiplicity_congr_equiv e.symm u.char v.char)
+
 /-- Canonical `Quiver.Equiv (McKayQuiver (ρ.comp φ.toMonoidHom)) (McKayQuiver ρ)` for `H ≃* G`. -/
 noncomputable def quiverEquivCompMulEquiv [Finite G] [CharZero k] [FiniteDimensional k V]
     (ρ : Representation k G V) (φ : H ≃* G) :
@@ -314,6 +347,7 @@ noncomputable def quiverEquivCompMulEquiv [Finite G] [CharZero k] [FiniteDimensi
   quiverEquivOfEquiv (ρ.comp φ.toMonoidHom)
     ((equivIrreducibleCharacters ρ).trans (irreducibleCharactersCompMulEquiv k φ))
     fun u v ↦ finCongr (mckayMultiplicity_comp_mulEquiv ρ φ u.char v.char).symm
+
 /-- Connectedness of the underlying graph of `McKayQuiver ρ` via `WeaklyConnectedComponent`. -/
 theorem connected_underlyingGraph_iff_subsingleton_weaklyConnectedComponent
     (ρ : Representation k G V) :
@@ -338,6 +372,7 @@ theorem mckayMultiplicity_symm_of_char_inv_eq [Finite G] [CharZero k] [FiniteDim
   rw [cast_mckayMultiplicity_eq_sum, cast_mckayMultiplicity_eq_sum]; congr 1
   exact Fintype.sum_equiv (Equiv.inv G) _ _ fun g ↦ by
     simp only [Equiv.inv_apply, inv_inv, hchar g]; ring
+
 /-- If `ρ.character g⁻¹ = ρ.character g` for all `g : G`, then `ρ.mckayMatrix` is symmetric. -/
 theorem isSymm_mckayMatrix_of_char_inv_eq [Finite G] [CharZero k] [FiniteDimensional k V]
     (ρ : Representation k G V) (hchar : ∀ g : G, ρ.character g⁻¹ = ρ.character g) :
@@ -372,6 +407,7 @@ theorem mckayMultiplicity_self_eq_zero_of_mem_center_neg [IsAlgClosed k] (h2 : (
       rw [neg_smul, neg_add_cancel]
     exact (smul_eq_zero.mp hsum).resolve_left (mul_ne_zero h2 hc0)⟩
   exact Module.finrank_zero_of_subsingleton
+
 /-- Every vertex of `McKayQuiver ρ` has no self-loops when a central element acts by `-1`. -/
 theorem McKayQuiver.isEmpty_hom_self_of_mem_center_neg [IsAlgClosed k] (h2 : (2 : k) ≠ 0)
     (ρ : Representation k G V) {z : G} (hz : z ∈ Subgroup.center G)
@@ -387,6 +423,7 @@ private lemma ker_eq_of_equiv {W₁ W₂ : Type*} [AddCommGroup W₁] [Module k 
   simp only [MonoidHom.mem_ker, Module.End.one_eq_id, LinearMap.ext_iff, LinearMap.id_apply]
   refine ⟨fun h w ↦ ?_, fun h v ↦ e.injective ((hex v).trans (h (e v)))⟩
   have hw := congrArg e (h (e.symm w)); rwa [hex (e.symm w), e.apply_symm_apply] at hw
+
 private lemma ker_le_chosenRep_of_mckayMultiplicity_pos [FiniteDimensional k V]
     (ρ : Representation k G V) {χ ψ : TauCeti.irreducibleCharacters k G}
     (hpos : 0 < ρ.mckayMultiplicity χ ψ) (hχ : ρ.ker ≤ (chosenRep χ).ker) :
@@ -453,6 +490,7 @@ private lemma mckayMultiplicity_tensorPower_succ (ρ : Representation k G V)
       (Nat.card G : k)⁻¹ * (ρ.character g * (ρ.character g ^ n * χ.1 g) * ψ.1 g⁻¹) by ring,
     hpt g, Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 /-- **Tensor-power path criterion**: a path of length `n` exists iff multiplicity is positive. -/
 theorem McKayQuiver.exists_path_length_eq_iff_mckayMultiplicity_tensorPower_pos
     (ρ : Representation k G V) (u v : McKayQuiver ρ) (n : ℕ) :
@@ -571,6 +609,7 @@ theorem cast_mckayMultiplicity_complex_eq_sum [Fintype G] (ρ : Representation �
       (Nat.card G : ℂ)⁻¹ * ∑ g : G, ρ.character g * χ.1 g * starRingEnd ℂ (ψ.1 g) := by
   rw [cast_mckayMultiplicity_eq_sum]; congr 1
   exact Finset.sum_congr rfl fun g _ ↦ by rw [← character_chosenRep ψ, conj_char (chosenRep ψ) g]
+
 /-- `Fintype`-free Hermitian character formula (`∑ᶠ`) for `ρ.mckayMultiplicity χ ψ` over `ℂ`. -/
 theorem cast_mckayMultiplicity_complex_eq_finsum [Finite G] (ρ : Representation ℂ G V)
     (χ ψ : TauCeti.irreducibleCharacters ℂ G) :
@@ -587,11 +626,13 @@ theorem mckayMultiplicity_symm_of_conj_char_eq (ρ : Representation ℂ G V)
     (χ ψ : TauCeti.irreducibleCharacters ℂ G) :
     ρ.mckayMultiplicity χ ψ = ρ.mckayMultiplicity ψ χ :=
   mckayMultiplicity_symm_of_char_inv_eq ρ (fun g ↦ (conj_char ρ g).symm.trans (hreal g)) χ ψ
+
 /-- Over `ℂ`, if `ρ` has a real-valued character, then `ρ.mckayMatrix` is symmetric. -/
 theorem isSymm_mckayMatrix_of_conj_char_eq (ρ : Representation ℂ G V)
     (hreal : ∀ g : G, starRingEnd ℂ (ρ.character g) = ρ.character g) :
     ρ.mckayMatrix.IsSymm :=
   Matrix.IsSymm.ext fun χ ψ ↦ mckayMultiplicity_symm_of_conj_char_eq ρ hreal ψ χ
+
 private lemma mckayMultiplicity_tensorPower_eq_finrank_linHom
     (ρ : Representation ℂ G V) (u v : McKayQuiver ρ) (n : ℕ) :
     (ρ.tensorPower n).mckayMultiplicity u.char v.char = Module.finrank ℂ
@@ -604,6 +645,7 @@ private lemma mckayMultiplicity_tensorPower_eq_finrank_linHom
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   simp [char_tensorPower, FDRep.char_tensorPower, FDRep.character_of, FDRep.character_ofShrink,
     char_linHom, character_chosenRep, mul_assoc]
+
 /-- If `ρ : Representation ℂ G V` is injective, then `McKayQuiver ρ` is strongly connected. -/
 theorem isStronglyConnected_mcKayQuiver_of_injective (ρ : Representation ℂ G V)
     (hρ : Function.Injective ρ) : Quiver.IsStronglyConnected (McKayQuiver ρ) := fun u v ↦ by
@@ -613,6 +655,7 @@ theorem isStronglyConnected_mcKayQuiver_of_injective (ρ : Representation ℂ G 
   rw [← mckayMultiplicity_tensorPower_eq_finrank_linHom ρ u v n] at hn
   exact ⟨((McKayQuiver.exists_path_length_eq_iff_mckayMultiplicity_tensorPower_pos ρ u v n).mpr
     hn).choose⟩
+
 /-- Positive-length strong connectivity of `McKayQuiver ρ` when `ρ` is injective and `V ≠ 0`. -/
 theorem isSStronglyConnected_mcKayQuiver_of_injective (ρ : Representation ℂ G V)
     (hρ : Function.Injective ρ) (hd : 0 < Module.finrank ℂ V) :
@@ -624,6 +667,7 @@ theorem isSStronglyConnected_mcKayQuiver_of_injective (ρ : Representation ℂ G
   obtain ⟨p, hp_len⟩ :=
     (McKayQuiver.exists_path_length_eq_iff_mckayMultiplicity_tensorPower_pos ρ u v n).mpr hn
   exact ⟨p, hp_len ▸ hn_pos⟩
+
 /-- **McKay's connectivity theorem**: the underlying McKay graph is connected iff faithful. -/
 theorem connected_underlyingGraph_mcKayQuiver_iff (ρ : Representation ℂ G V) :
     (TauCeti.Quiver.underlyingGraph (McKayQuiver ρ)).Connected ↔ Function.Injective ρ := by
@@ -632,11 +676,13 @@ theorem connected_underlyingGraph_mcKayQuiver_iff (ρ : Representation ℂ G V) 
   have hsc := (isStronglyConnected_mcKayQuiver_of_injective ρ hρ).isStronglyConnected_symmetrify
   exact ⟨fun c₁ c₂ ↦ Quotient.inductionOn₂ c₁ c₂ fun u v ↦
     (Quiver.WeaklyConnectedComponent.eq u v).mpr (hsc u v)⟩
+
 /-- Weak-component formulation of McKay's connectivity theorem. -/
 theorem subsingleton_weaklyConnectedComponent_mcKayQuiver_iff (ρ : Representation ℂ G V) :
     Subsingleton (Quiver.WeaklyConnectedComponent (McKayQuiver ρ)) ↔ Function.Injective ρ := by
   rw [← McKayQuiver.connected_underlyingGraph_iff_subsingleton_weaklyConnectedComponent,
     connected_underlyingGraph_mcKayQuiver_iff]
+
 /-- Strong-connectivity formulation of McKay's theorem: `IsStronglyConnected ↔ Injective ρ`. -/
 theorem isStronglyConnected_mcKayQuiver_iff (ρ : Representation ℂ G V) :
     Quiver.IsStronglyConnected (McKayQuiver ρ) ↔ Function.Injective ρ :=
@@ -644,6 +690,7 @@ theorem isStronglyConnected_mcKayQuiver_iff (ρ : Representation ℂ G V) :
     ⟨fun c₁ c₂ ↦ Quotient.inductionOn₂ c₁ c₂ fun u v ↦
       (Quiver.WeaklyConnectedComponent.eq u v).mpr (hsc.isStronglyConnected_symmetrify u v)⟩,
     isStronglyConnected_mcKayQuiver_of_injective ρ⟩
+
 /-- Positive-length strong connectivity characterization when `0 < Module.finrank ℂ V`. -/
 theorem isSStronglyConnected_mcKayQuiver_iff (ρ : Representation ℂ G V)
     (hd : 0 < Module.finrank ℂ V) :
@@ -693,9 +740,11 @@ noncomputable def externalTensorIrreducibleCharactersEquiv :
       refine ⟨(TauCeti.finEquivIrreducibleCharacters k G i,
           TauCeti.finEquivIrreducibleCharacters k H j), Subtype.ext (funext fun p ↦ ?_)⟩
       simpa [char_externalTensor, character_chosenRep] using (congrFun (char_iso e) p).symm
+
 @[simp, grind =] theorem coe_externalTensorIrreducibleCharactersEquiv_apply
     (q : TauCeti.irreducibleCharacters k G × TauCeti.irreducibleCharacters k H) (p : G × H) :
     (externalTensorIrreducibleCharactersEquiv k G H q).1 p = q.1.1 p.1 * q.2.1 p.2 := by rfl
+
 /-- **Multiplicativity of McKay multiplicities under external tensor product**. -/
 theorem mckayMultiplicity_externalTensor (ρ : Representation k G V) (σ : Representation k H W)
     (χ₁ χ₂ : TauCeti.irreducibleCharacters k G) (ψ₁ ψ₂ : TauCeti.irreducibleCharacters k H) :
@@ -712,6 +761,7 @@ theorem mckayMultiplicity_externalTensor (ρ : Representation k G V) (σ : Repre
       ρ.character g * σ.character h * (χ₁.1 g * ψ₁.1 h) * (χ₂.1 g⁻¹ * ψ₂.1 h⁻¹) =
         (ρ.character g * χ₁.1 g * χ₂.1 g⁻¹) * (σ.character h * ψ₁.1 h * ψ₂.1 h⁻¹) := by ring
   simp_rw [hterm, ← Finset.sum_mul_sum]; ring
+
 /-- **Kronecker product formula for McKay matrices** along external tensor classification. -/
 theorem mckayMatrix_externalTensor_submatrix (ρ : Representation k G V)
     (σ : Representation k H W) :

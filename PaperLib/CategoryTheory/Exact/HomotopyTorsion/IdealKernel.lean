@@ -108,9 +108,11 @@ variable {B : Type u} [Category.{v} B]
 `Z (f ≫ g)` factors uniquely through `k`. -/
 @[expose] def IsIdealKernel (Z : MorphismProperty B) {K X Y : B} (k : K ⟶ X) (g : X ⟶ Y) : Prop :=
   Z (k ≫ g) ∧ ∀ ⦃W : B⦄ (f : W ⟶ X), Z (f ≫ g) → ∃! f' : W ⟶ K, f' ≫ k = f
+
 lemma isIdealKernel_def (Z : MorphismProperty B) {K X Y : B} (k : K ⟶ X) (g : X ⟶ Y) :
     IsIdealKernel Z k g =
       (Z (k ≫ g) ∧ ∀ ⦃W : B⦄ (f : W ⟶ X), Z (f ≫ g) → ∃! f' : W ⟶ K, f' ≫ k = f) := rfl
+
 @[grind =] lemma isIdealKernel_iff (Z : MorphismProperty B) {K X Y : B} (k : K ⟶ X) (g : X ⟶ Y) :
     IsIdealKernel Z k g ↔
       Z (k ≫ g) ∧ ∀ ⦃W : B⦄ (f : W ⟶ X), Z (f ≫ g) → ∃! f' : W ⟶ K, f' ≫ k = f := Iff.rfl
@@ -119,9 +121,11 @@ lemma isIdealKernel_def (Z : MorphismProperty B) {K X Y : B} (k : K ⟶ X) (g : 
 `Z (g ≫ h)` factors uniquely through `c`. -/
 @[expose] def IsIdealCokernel (Z : MorphismProperty B) {X Y Q : B} (g : X ⟶ Y) (c : Y ⟶ Q) : Prop :=
   Z (g ≫ c) ∧ ∀ ⦃W : B⦄ (h : Y ⟶ W), Z (g ≫ h) → ∃! h' : Q ⟶ W, c ≫ h' = h
+
 lemma isIdealCokernel_def (Z : MorphismProperty B) {X Y Q : B} (g : X ⟶ Y) (c : Y ⟶ Q) :
     IsIdealCokernel Z g c =
       (Z (g ≫ c) ∧ ∀ ⦃W : B⦄ (h : Y ⟶ W), Z (g ≫ h) → ∃! h' : Q ⟶ W, c ≫ h' = h) := rfl
+
 @[grind =] lemma isIdealCokernel_iff (Z : MorphismProperty B) {X Y Q : B} (g : X ⟶ Y) (c : Y ⟶ Q) :
     IsIdealCokernel Z g c ↔
       Z (g ≫ c) ∧ ∀ ⦃W : B⦄ (h : Y ⟶ W), Z (g ≫ h) → ∃! h' : Q ⟶ W, c ≫ h' = h := Iff.rfl
@@ -132,6 +136,7 @@ variable {Z : MorphismProperty B} {K K₁ K₂ X Y : B} {k : K ⟶ X} {k₁ : K�
   {g : X ⟶ Y}
 
 lemma comp_mem (hk : IsIdealKernel Z k g) : Z (k ≫ g) := hk.1
+
 lemma existsUnique_lift (hk : IsIdealKernel Z k g) {W : B} (f : W ⟶ X) (hf : Z (f ≫ g)) :
     ∃! f' : W ⟶ K, f' ≫ k = f := hk.2 f hf
 
@@ -139,8 +144,10 @@ lemma existsUnique_lift (hk : IsIdealKernel Z k g) {W : B} (f : W ⟶ X) (hf : Z
 @[expose] noncomputable def lift (hk : IsIdealKernel Z k g) {W : B} (f : W ⟶ X)
     (hf : Z (f ≫ g)) : W ⟶ K :=
   (hk.existsUnique_lift f hf).choose
+
 @[reassoc (attr := simp)] lemma lift_comp (hk : IsIdealKernel Z k g) {W : B} (f : W ⟶ X)
     (hf : Z (f ≫ g)) : hk.lift f hf ≫ k = f := (hk.existsUnique_lift f hf).choose_spec.1
+
 lemma eq_lift (hk : IsIdealKernel Z k g) {W : B} {f : W ⟶ X} (hf : Z (f ≫ g)) {f' : W ⟶ K}
     (h : f' ≫ k = f) : f' = hk.lift f hf := (hk.existsUnique_lift f hf).choose_spec.2 f' h
 
@@ -153,12 +160,15 @@ lemma eq_lift (hk : IsIdealKernel Z k g) {W : B} {f : W ⟶ X} (hf : Z (f ≫ g)
     (hk₁.eq_lift hk₁.comp_mem (Category.id_comp k₁)).symm
   inv_hom_id := (hk₂.eq_lift hk₂.comp_mem (by simp)).trans
     (hk₂.eq_lift hk₂.comp_mem (Category.id_comp k₂)).symm
+
 @[reassoc (attr := simp)] lemma uniqueIso_hom_comp (hk₁ : IsIdealKernel Z k₁ g)
     (hk₂ : IsIdealKernel Z k₂ g) : (hk₁.uniqueIso hk₂).hom ≫ k₂ = k₁ :=
   hk₂.lift_comp k₁ hk₁.comp_mem
+
 @[reassoc (attr := simp)] lemma uniqueIso_inv_comp (hk₁ : IsIdealKernel Z k₁ g)
     (hk₂ : IsIdealKernel Z k₂ g) : (hk₁.uniqueIso hk₂).inv ≫ k₁ = k₂ :=
   hk₁.lift_comp k₂ hk₂.comp_mem
+
 lemma eq_uniqueIso_hom (hk₁ : IsIdealKernel Z k₁ g) (hk₂ : IsIdealKernel Z k₂ g) {u : K₁ ⟶ K₂}
     (hu : u ≫ k₂ = k₁) : u = (hk₁.uniqueIso hk₂).hom := hk₂.eq_lift hk₁.comp_mem hu
 end General
@@ -172,8 +182,10 @@ lemma hom_ext (hk : IsIdealKernel Z k g) {W : B} {f₁ f₂ : W ⟶ K} (h : f₁
     f₁ = f₂ := by
   have hz : Z ((f₁ ≫ k) ≫ g) := by rw [Category.assoc]; exact IsIdeal.precomp f₁ hk.comp_mem
   exact (hk.eq_lift hz rfl).trans (hk.eq_lift hz h.symm).symm
+
 /-- Every `Z`-ideal kernel for a two-sided ideal `Z` is a monomorphism. -/
 theorem mono (hk : IsIdealKernel Z k g) : Mono k := ⟨fun _ _ h ↦ hk.hom_ext h⟩
+
 /-- For a two-sided ideal `Z` and a `Z`-ideal kernel `k` of `g`, `Z g` holds iff `IsIso k`. -/
 theorem mem_iff_isIso (hk : IsIdealKernel Z k g) : Z g ↔ IsIso k := by
   refine ⟨fun hg ↦ ?_, fun _ ↦ ?_⟩
@@ -192,6 +204,7 @@ variable {Z : MorphismProperty B} {X Y Q Q₁ Q₂ : B} {g : X ⟶ Y} {c : Y ⟶
   {c₂ : Y ⟶ Q₂}
 
 lemma comp_mem (hc : IsIdealCokernel Z g c) : Z (g ≫ c) := hc.1
+
 lemma existsUnique_desc (hc : IsIdealCokernel Z g c) {W : B} (h : Y ⟶ W) (hh : Z (g ≫ h)) :
     ∃! h' : Q ⟶ W, c ≫ h' = h := hc.2 h hh
 
@@ -200,8 +213,10 @@ lemma existsUnique_desc (hc : IsIdealCokernel Z g c) {W : B} (h : Y ⟶ W) (hh :
 @[expose] noncomputable def desc (hc : IsIdealCokernel Z g c) {W : B} (h : Y ⟶ W)
     (hh : Z (g ≫ h)) : Q ⟶ W :=
   (hc.existsUnique_desc h hh).choose
+
 @[reassoc (attr := simp)] lemma comp_desc (hc : IsIdealCokernel Z g c) {W : B} (h : Y ⟶ W)
     (hh : Z (g ≫ h)) : c ≫ hc.desc h hh = h := (hc.existsUnique_desc h hh).choose_spec.1
+
 lemma eq_desc (hc : IsIdealCokernel Z g c) {W : B} {h : Y ⟶ W} (hh : Z (g ≫ h)) {h' : Q ⟶ W}
     (e : c ≫ h' = h) : h' = hc.desc h hh := (hc.existsUnique_desc h hh).choose_spec.2 h' e
 
@@ -214,12 +229,15 @@ lemma eq_desc (hc : IsIdealCokernel Z g c) {W : B} {h : Y ⟶ W} (hh : Z (g ≫ 
     (hc₁.eq_desc hc₁.comp_mem (Category.comp_id c₁)).symm
   inv_hom_id := (hc₂.eq_desc hc₂.comp_mem (by simp)).trans
     (hc₂.eq_desc hc₂.comp_mem (Category.comp_id c₂)).symm
+
 @[reassoc (attr := simp)] lemma comp_uniqueIso_hom (hc₁ : IsIdealCokernel Z g c₁)
     (hc₂ : IsIdealCokernel Z g c₂) : c₁ ≫ (hc₁.uniqueIso hc₂).hom = c₂ :=
   hc₁.comp_desc c₂ hc₂.comp_mem
+
 @[reassoc (attr := simp)] lemma comp_uniqueIso_inv (hc₁ : IsIdealCokernel Z g c₁)
     (hc₂ : IsIdealCokernel Z g c₂) : c₂ ≫ (hc₁.uniqueIso hc₂).inv = c₁ :=
   hc₂.comp_desc c₁ hc₁.comp_mem
+
 lemma eq_uniqueIso_hom (hc₁ : IsIdealCokernel Z g c₁) (hc₂ : IsIdealCokernel Z g c₂) {u : Q₁ ⟶ Q₂}
     (hu : c₁ ≫ u = c₂) : u = (hc₁.uniqueIso hc₂).hom := hc₁.eq_desc hc₂.comp_mem hu
 end General
@@ -233,8 +251,10 @@ lemma hom_ext (hc : IsIdealCokernel Z g c) {W : B} {h₁ h₂ : Q ⟶ W} (h : c 
     h₁ = h₂ := by
   have hz : Z (g ≫ c ≫ h₁) := by rw [← Category.assoc]; exact IsIdeal.postcomp hc.comp_mem h₁
   exact (hc.eq_desc hz rfl).trans (hc.eq_desc hz h.symm).symm
+
 /-- Every `Z`-ideal cokernel for a two-sided ideal `Z` is an epimorphism. -/
 theorem epi (hc : IsIdealCokernel Z g c) : Epi c := ⟨fun _ _ h ↦ hc.hom_ext h⟩
+
 /-- For a two-sided ideal `Z` and a `Z`-ideal cokernel `c` of `g`, `Z g` holds iff `IsIso c`. -/
 theorem mem_iff_isIso (hc : IsIdealCokernel Z g c) : Z g ↔ IsIso c := by
   refine ⟨fun hg ↦ ?_, fun _ ↦ ?_⟩
@@ -276,6 +296,7 @@ theorem isIdealCokernel_op_iff {K X Y : B} (k : K ⟶ X) (g : X ⟶ Y) :
     IsIdealKernel Z (𝟙 X) g ↔ Z g :=
   ⟨fun hk ↦ by simpa using hk.comp_mem, fun hg ↦
     ⟨by simpa using hg, fun _ f _ ↦ ⟨f, Category.comp_id f, fun _ hf' ↦ by simpa using hf'⟩⟩⟩
+
 @[simp] lemma isIdealCokernel_id_right_iff {X Y : B} (g : X ⟶ Y) :
     IsIdealCokernel Z g (𝟙 Y) ↔ Z g :=
   ⟨fun hc ↦ by simpa using hc.comp_mem, fun hg ↦
@@ -326,14 +347,17 @@ theorem isIdealCokernel_iso_comp_iff {X' X Y Q : B} (e : X' ≅ X) (g : X ⟶ Y)
 theorem isIdealKernel_id_of_isIso_left {K X Y : B} (k : K ⟶ X) [IsIso k] (g : X ⟶ Y) :
     IsIdealKernel Z k g ↔ IsIdealKernel Z (𝟙 X) g := by
   simpa using isIdealKernel_iso_comp_iff (asIso k) (𝟙 X) g
+
 /-- Replacing an isomorphic target morphism `g : X ⟶ Y` by `𝟙 X` in `IsIdealKernel`. -/
 theorem isIdealKernel_id_of_isIso_right {K X Y : B} (k : K ⟶ X) (g : X ⟶ Y) [IsIso g] :
     IsIdealKernel Z k g ↔ IsIdealKernel Z k (𝟙 X) := by
   simpa using isIdealKernel_comp_iso_iff k (𝟙 X) (asIso g)
+
 /-- Replacing an isomorphic source morphism `g : X ⟶ Y` by `𝟙 Y` in `IsIdealCokernel`. -/
 theorem isIdealCokernel_id_of_isIso_left {X Y Q : B} (g : X ⟶ Y) [IsIso g] (c : Y ⟶ Q) :
     IsIdealCokernel Z g c ↔ IsIdealCokernel Z (𝟙 Y) c := by
   simpa using isIdealCokernel_iso_comp_iff (asIso g) (𝟙 Y) c
+
 /-- Replacing an isomorphic cokernel leg `c : Y ⟶ Q` by `𝟙 Y`. -/
 theorem isIdealCokernel_id_of_isIso_right {X Y Q : B} (g : X ⟶ Y) (c : Y ⟶ Q) [IsIso c] :
     IsIdealCokernel Z g c ↔ IsIdealCokernel Z g (𝟙 Y) := by
@@ -345,8 +369,10 @@ end IsoAndOp
 of `f` and `f` is a `Z`-ideal cokernel of `t`. -/
 @[expose] def IsIdealExact (Z : MorphismProperty B) {K X Q : B} (t : K ⟶ X) (f : X ⟶ Q) : Prop :=
   IsIdealKernel Z t f ∧ IsIdealCokernel Z t f
+
 lemma isIdealExact_def (Z : MorphismProperty B) {K X Q : B} (t : K ⟶ X) (f : X ⟶ Q) :
     IsIdealExact Z t f = (IsIdealKernel Z t f ∧ IsIdealCokernel Z t f) := rfl
+
 @[grind =] lemma isIdealExact_iff (Z : MorphismProperty B) {K X Q : B} (t : K ⟶ X) (f : X ⟶ Q) :
     IsIdealExact Z t f ↔ IsIdealKernel Z t f ∧ IsIdealCokernel Z t f := Iff.rfl
 
@@ -354,23 +380,30 @@ namespace IsIdealExact
 variable {Z : MorphismProperty B} {K X Q : B} {t : K ⟶ X} {f : X ⟶ Q}
 
 lemma isIdealKernel (h : IsIdealExact Z t f) : IsIdealKernel Z t f := h.1
+
 lemma isIdealCokernel (h : IsIdealExact Z t f) : IsIdealCokernel Z t f := h.2
+
 lemma comp_mem (h : IsIdealExact Z t f) : Z (t ≫ f) := h.1.comp_mem
+
 lemma mono [IsIdeal Z] (h : IsIdealExact Z t f) : Mono t := h.1.mono
+
 lemma epi [IsIdeal Z] (h : IsIdealExact Z t f) : Epi f := h.2.epi
 
 /-- Transport `IsIdealExact` along an isomorphism on the left leg when `[IsIdeal Z]`. -/
 theorem of_iso_left [IsIdeal Z] {K' : B} (e : K' ≅ K) (h : IsIdealExact Z t f) :
     IsIdealExact Z (e.hom ≫ t) f :=
   ⟨(isIdealKernel_iso_comp_iff e t f).2 h.1, (isIdealCokernel_iso_comp_iff e t f).2 h.2⟩
+
 /-- Transport `IsIdealExact` along an isomorphism on the right leg when `[IsIdeal Z]`. -/
 theorem of_iso_right [IsIdeal Z] {Q' : B} (e : Q ≅ Q') (h : IsIdealExact Z t f) :
     IsIdealExact Z t (f ≫ e.hom) :=
   ⟨(isIdealKernel_comp_iso_iff t f e).2 h.1, (isIdealCokernel_comp_iso_iff t f e).2 h.2⟩
+
 /-- Replace an isomorphic left leg `t` by `𝟙 X` in `IsIdealExact`. -/
 theorem id_of_isIso_left [IsIdeal Z] [IsIso t] (h : IsIdealExact Z t f) :
     IsIdealExact Z (𝟙 X) f :=
   ⟨(isIdealKernel_id_of_isIso_left t f).1 h.1, (isIdealCokernel_id_of_isIso_left t f).1 h.2⟩
+
 /-- Replace an isomorphic right leg `f` by `𝟙 X` in `IsIdealExact`. -/
 theorem id_of_isIso_right [IsIdeal Z] [IsIso f] (h : IsIdealExact Z t f) :
     IsIdealExact Z t (𝟙 X) :=
@@ -400,12 +433,14 @@ namespace MorphismProperty
     (∀ X : B, ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X),
       T T_X ∧ F F_X ∧ IsIdealExact Z t f) ∧
     (∀ ⦃X Y : B⦄ (h : X ⟶ Y), T X → F Y → Z h)
+
 lemma isIdealTorsionTheory_def (Z : MorphismProperty B) (T F : ObjectProperty B) :
     IsIdealTorsionTheory Z T F =
       (T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
         (∀ X : B, ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X),
           T T_X ∧ F F_X ∧ IsIdealExact Z t f) ∧
         (∀ ⦃X Y : B⦄ (h : X ⟶ Y), T X → F Y → Z h)) := rfl
+
 @[grind =] lemma isIdealTorsionTheory_iff (Z : MorphismProperty B) (T F : ObjectProperty B) :
     IsIdealTorsionTheory Z T F ↔
       T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
@@ -421,8 +456,10 @@ torsion theory with respect to the closed ideal `ObjectProperty.idealOf (T ⊓ F
 factoring through shared objects in `T ⊓ F`. -/
 @[expose] def IsPretorsionTheory (T F : ObjectProperty B) : Prop :=
   MorphismProperty.IsIdealTorsionTheory (idealOf (T ⊓ F)) T F
+
 lemma isPretorsionTheory_def (T F : ObjectProperty B) :
     IsPretorsionTheory T F = MorphismProperty.IsIdealTorsionTheory (idealOf (T ⊓ F)) T F := rfl
+
 @[grind =] lemma isPretorsionTheory_iff (T F : ObjectProperty B) :
     IsPretorsionTheory T F ↔ MorphismProperty.IsIdealTorsionTheory (idealOf (T ⊓ F)) T F :=
   Iff.rfl
@@ -435,27 +472,36 @@ variable {Z : MorphismProperty B} {T F : ObjectProperty B} (hTF : IsIdealTorsion
 include hTF
 
 lemma isClosedUnderIsomorphisms_left : T.IsClosedUnderIsomorphisms := hTF.1
+
 lemma isClosedUnderIsomorphisms_right : F.IsClosedUnderIsomorphisms := hTF.2.1
+
 lemma exists_presentation (X : B) :
     ∃ (T_X F_X : B) (t : T_X ⟶ X) (f : X ⟶ F_X), T T_X ∧ F F_X ∧ IsIdealExact Z t f :=
   hTF.2.2.1 X
+
 lemma hom_mem {X Y : B} (h : X ⟶ Y) (hX : T X) (hY : F Y) : Z h := hTF.2.2.2 h hX hY
 
 /-- Chosen torsion object `T_X` in a `Z`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionObj (X : B) : B := (hTF.exists_presentation X).choose
+
 /-- Chosen torsion-free object `F_X` in a `Z`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionFreeObj (X : B) : B :=
   (hTF.exists_presentation X).choose_spec.choose
+
 /-- Chosen torsion leg `t_X : T_X ⟶ X` in a `Z`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionHom (X : B) : hTF.torsionObj X ⟶ X :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose
+
 /-- Chosen torsion-free leg `f_X : X ⟶ F_X` in a `Z`-exact `(T, F)`-presentation of `X`. -/
 @[expose] noncomputable def torsionFreeHom (X : B) : X ⟶ hTF.torsionFreeObj X :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose
+
 lemma torsionObj_mem (X : B) : T (hTF.torsionObj X) :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose_spec.1
+
 lemma torsionFreeObj_mem (X : B) : F (hTF.torsionFreeObj X) :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose_spec.2.1
+
 lemma isIdealExact_presentation (X : B) :
     IsIdealExact Z (hTF.torsionHom X) (hTF.torsionFreeHom X) :=
   (hTF.exists_presentation X).choose_spec.choose_spec.choose_spec.choose_spec.2.2
@@ -473,12 +519,15 @@ variable {X T₁ F₁ T₂ F₂ : B} {t₁ : T₁ ⟶ X} {f₁ : X ⟶ F₁} {t�
     (hex₁.1.eq_lift hex₁.comp_mem (Category.id_comp t₁)).symm
   inv_hom_id := (hex₂.1.eq_lift hex₂.comp_mem (by simp)).trans
     (hex₂.1.eq_lift hex₂.comp_mem (Category.id_comp t₂)).symm
+
 @[reassoc (attr := simp)] lemma uniqueIsoLeft_hom_comp :
     (hTF.uniqueIsoLeft hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).hom ≫ t₂ = t₁ :=
   hex₂.1.lift_comp t₁ (hTF.hom_mem (t₁ ≫ f₂) hT₁ hF₂)
+
 @[reassoc (attr := simp)] lemma uniqueIsoLeft_inv_comp :
     (hTF.uniqueIsoLeft hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).inv ≫ t₁ = t₂ :=
   hex₁.1.lift_comp t₂ (hTF.hom_mem (t₂ ≫ f₁) hT₂ hF₁)
+
 lemma eq_uniqueIsoLeft_hom {u : T₁ ⟶ T₂} (hu : u ≫ t₂ = t₁) :
     u = (hTF.uniqueIsoLeft hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).hom :=
   hex₂.1.eq_lift (hTF.hom_mem (t₁ ≫ f₂) hT₁ hF₂) hu
@@ -491,12 +540,15 @@ lemma eq_uniqueIsoLeft_hom {u : T₁ ⟶ T₂} (hu : u ≫ t₂ = t₁) :
     (hex₁.2.eq_desc hex₁.comp_mem (Category.comp_id f₁)).symm
   inv_hom_id := (hex₂.2.eq_desc hex₂.comp_mem (by simp)).trans
     (hex₂.2.eq_desc hex₂.comp_mem (Category.comp_id f₂)).symm
+
 @[reassoc (attr := simp)] lemma comp_uniqueIsoRight_hom :
     f₁ ≫ (hTF.uniqueIsoRight hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).hom = f₂ :=
   hex₁.2.comp_desc f₂ (hTF.hom_mem (t₁ ≫ f₂) hT₁ hF₂)
+
 @[reassoc (attr := simp)] lemma comp_uniqueIsoRight_inv :
     f₂ ≫ (hTF.uniqueIsoRight hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).inv = f₁ :=
   hex₂.2.comp_desc f₁ (hTF.hom_mem (t₂ ≫ f₁) hT₂ hF₁)
+
 lemma eq_uniqueIsoRight_hom {v : F₁ ⟶ F₂} (hv : f₁ ≫ v = f₂) :
     v = (hTF.uniqueIsoRight hT₁ hF₁ hex₁ hT₂ hF₂ hex₂).hom :=
   hex₁.2.eq_desc (hTF.hom_mem (t₁ ≫ f₂) hT₁ hF₂) hv
@@ -522,8 +574,10 @@ theorem right_tfae : List.TFAE [F X, IsIso f, Z t, ∀ ⦃W : B⦄ (h : W ⟶ X)
   tfae_have 3 → 2 := hex.2.mem_iff_isIso.1
   tfae_have 2 → 1 := fun _ ↦ F.prop_of_iso (asIso f).symm hF
   tfae_finish
+
 /-- For any `Z`-exact `(T, F)`-presentation `(T_X, t, f, F_X)` of `X`, `F X` iff `IsIso f`. -/
 theorem right_iff_isIso : F X ↔ IsIso f := (hTF.right_tfae hT hF hex).out 1 2
+
 /-- For any `Z`-exact `(T, F)`-presentation `(T_X, t, f, F_X)` of `X`, `F X` iff `Z t`. -/
 theorem right_iff_mem : F X ↔ Z t := (hTF.right_tfae hT hF hex).out 1 3
 
@@ -536,14 +590,17 @@ theorem left_tfae : List.TFAE [T X, IsIso t, Z f, ∀ ⦃W : B⦄ (h : X ⟶ W),
   tfae_have 3 → 2 := hex.1.mem_iff_isIso.1
   tfae_have 2 → 1 := fun _ ↦ T.prop_of_iso (asIso t) hT
   tfae_finish
+
 /-- For any `Z`-exact `(T, F)`-presentation `(T_X, t, f, F_X)` of `X`, `T X` iff `IsIso t`. -/
 theorem left_iff_isIso : T X ↔ IsIso t := (hTF.left_tfae hT hF hex).out 1 2
+
 /-- For any `Z`-exact `(T, F)`-presentation `(T_X, t, f, F_X)` of `X`, `T X` iff `Z f`. -/
 theorem left_iff_mem : T X ↔ Z f := (hTF.left_tfae hT hF hex).out 1 3
 
 /-- Canonical identity-right presentation `(T_X, t, 𝟙 X, X)` for `X ∈ F` from any presentation. -/
 theorem isIdealExact_id_right_of_mem (hFX : F X) : IsIdealExact Z t (𝟙 X) := by
   have := (hTF.right_iff_isIso hT hF hex).1 hFX; exact hex.id_of_isIso_right
+
 /-- Canonical identity-left presentation `(X, 𝟙 X, f, F_X)` for `X ∈ T` from any presentation. -/
 theorem isIdealExact_id_left_of_mem (hTX : T X) : IsIdealExact Z (𝟙 X) f := by
   have := (hTF.left_iff_isIso hT hF hex).1 hTX; exact hex.id_of_isIso_left
@@ -553,6 +610,7 @@ end PresentationChar
 theorem right_iff_forall_hom_mem (X : B) : F X ↔ ∀ ⦃W : B⦄ (h : W ⟶ X), T W → Z h :=
   (hTF.right_tfae (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
     (hTF.isIdealExact_presentation X)).out 1 4
+
 /-- In a `Z`-ideal torsion theory, `T X` iff every morphism from `X` to `F` belongs to `Z`. -/
 theorem left_iff_forall_hom_mem (X : B) : T X ↔ ∀ ⦃W : B⦄ (h : X ⟶ W), F W → Z h :=
   (hTF.left_tfae (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
@@ -562,6 +620,7 @@ theorem left_iff_forall_hom_mem (X : B) : T X ↔ ∀ ⦃W : B⦄ (h : X ⟶ W),
 theorem isStableUnderRetracts_left : T.IsStableUnderRetracts where
   of_retract r hY := (hTF.left_iff_forall_hom_mem _).2 fun _ h hFW ↦ by
     simpa [r.retract_assoc] using IsIdeal.precomp r.i (hTF.hom_mem (r.r ≫ h) hY hFW)
+
 /-- The torsion-free class `F` of a `Z`-ideal torsion theory is stable under retracts. -/
 theorem isStableUnderRetracts_right : F.IsStableUnderRetracts where
   of_retract r hY := (hTF.right_iff_forall_hom_mem _).2 fun _ h hTW ↦ by
@@ -572,6 +631,7 @@ theorem mem_inf_iff (X : B) : (T X ∧ F X) ↔ Z (𝟙 X) :=
   ⟨fun ⟨hTX, hFX⟩ ↦ hTF.hom_mem (𝟙 X) hTX hFX,
    fun hId ↦ ⟨(hTF.left_iff_forall_hom_mem X).2 fun _ h _ ↦ by simpa using IsIdeal.postcomp hId h,
      (hTF.right_iff_forall_hom_mem X).2 fun _ h _ ↦ by simpa using IsIdeal.precomp h hId⟩⟩
+
 /-- In any `Z`-ideal torsion theory (with `[IsIdeal Z]`), `T ⊓ F = trivialObj Z`. -/
 theorem inf_eq_trivialObj : T ⊓ F = trivialObj Z := by ext X; exact hTF.mem_inf_iff X
 
@@ -582,6 +642,7 @@ theorem exists_id_right_presentation {X : B} (hFX : F X) :
   ⟨hTF.torsionObj X, hTF.torsionHom X, hTF.torsionObj_mem X,
     hTF.isIdealExact_id_right_of_mem (hTF.torsionObj_mem X) (hTF.torsionFreeObj_mem X)
       (hTF.isIdealExact_presentation X) hFX⟩
+
 /-- Every `X ∈ T` admits a canonical `Z`-ideal-exact presentation `X ⟶ X ⟶ F_X` with left leg
 `𝟙 X`. -/
 theorem exists_id_left_presentation {X : B} (hTX : T X) :
@@ -630,6 +691,7 @@ theorem left_iff_trivialObj_right {X T_X F_X : B} {t : T_X ⟶ X} {f : X ⟶ F_X
 torsion theory, then `ObjectProperty.idealOf (T ⊓ F) = Z`. -/
 theorem idealOf_inf_eq : ObjectProperty.idealOf (T ⊓ F) = Z := by
   rw [hTF.inf_eq_trivialObj, IsClosedIdeal.idealOf_trivialObj_eq]
+
 /-- **`CorHTTpreTTbis` (pretorsion collapse)**: every `Z`-ideal torsion theory with respect to a
 closed ideal `Z` is a pretorsion theory. -/
 theorem isPretorsionTheory : ObjectProperty.IsPretorsionTheory T F := by
@@ -658,16 +720,20 @@ variable (B : Type u) [Category.{v} B]
 /-- The closed two-sided ideal of morphisms in `B` factoring through a zero object (requiring no
 choice of zero object in its definition). -/
 @[expose] def zeroIdeal : MorphismProperty B := ObjectProperty.idealOf (Limits.IsZero (C := B))
+
 lemma zeroIdeal_def : zeroIdeal B = ObjectProperty.idealOf (Limits.IsZero (C := B)) := rfl
+
 @[grind =] lemma zeroIdeal_iff {B : Type u} [Category.{v} B] {X Y : B} (f : X ⟶ Y) :
     zeroIdeal B f ↔ CategoryTheory.ObjectProperty.FactorsThrough (Limits.IsZero (C := B)) f :=
   Iff.rfl
 
 instance instIsClosedIdealZeroIdeal : IsClosedIdeal (zeroIdeal B) := by
   rw [zeroIdeal_def]; infer_instance
+
 /-- The `zeroIdeal`-trivial objects in any category `B` are precisely the zero objects. -/
 theorem trivialObj_zeroIdeal : trivialObj (zeroIdeal B) = Limits.IsZero (C := B) := by
   rw [zeroIdeal_def, ObjectProperty.trivialObj_idealOf_eq_self]
+
 /-- Pointwise characterization of `trivialObj (zeroIdeal B)`. -/
 theorem trivialObj_zeroIdeal_iff {B : Type u} [Category.{v} B] (X : B) :
     trivialObj (zeroIdeal B) X ↔ Limits.IsZero X := by rw [trivialObj_zeroIdeal]
@@ -716,6 +782,7 @@ theorem IsIdealKernel.isPseudoKernel {K X Y : B} {k : K ⟶ X} {g : X ⟶ Y}
     (hk : IsIdealKernel (zeroIdeal B) k g) : PaperLib.CategoryTheory.IsPseudoKernel k g := by
   obtain ⟨_, ⟨hl⟩⟩ := (isIdealKernel_zeroIdeal_iff k g).1 hk
   exact PaperLib.CategoryTheory.IsPseudoKernel.of_isLimit hl
+
 /-- Every `zeroIdeal`-cokernel in a pointed category is a pseudo-cokernel. -/
 theorem IsIdealCokernel.isPseudoCokernel {X Y Q : B} {g : X ⟶ Y} {c : Y ⟶ Q}
     (hc : IsIdealCokernel (zeroIdeal B) g c) : PaperLib.CategoryTheory.IsPseudoCokernel g c := by
@@ -787,6 +854,7 @@ theorem associatedIdeal_ofPrecoradical_unit {C : B ⥤ A} {U : A ⥤ B} (adj : C
   exact ⟨⟨U.map (C.map a ≫ adj.counit.app Z) ≫ b, by
     rw [Functor.map_comp, ← Category.assoc, ← Category.assoc, ← hnat, Category.assoc a,
       adj.right_triangle_components, Category.comp_id, hab]⟩⟩
+
 instance instIsClosedIdealOfPrecoradicalUnit {C : B ⥤ A} {U : A ⥤ B} (adj : C ⊣ U) :
     MorphismProperty.IsClosedIdeal
       (NullhomotopyStructure.ofPrecoradical adj.unit).associatedIdeal := by
@@ -803,6 +871,7 @@ theorem associatedIdeal_ofPreradical_counit {U : A ⥤ B} {D : B ⥤ A} (adj : U
   exact ⟨⟨a ≫ U.map (adj.unit.app Z ≫ D.map b), by
     rw [Functor.map_comp, Category.assoc, Category.assoc, hnat, ← Category.assoc (U.map _),
       adj.left_triangle_components, Category.id_comp, hab]⟩⟩
+
 instance instIsClosedIdealOfPreradicalCounit {U : A ⥤ B} {D : B ⥤ A} (adj : U ⊣ D) :
     MorphismProperty.IsClosedIdeal
       (NullhomotopyStructure.ofPreradical adj.counit).associatedIdeal := by
@@ -824,6 +893,7 @@ theorem isIso_map_of_isIdealCokernel {C : B ⥤ A} {U : A ⥤ B} (adj : C ⊣ U)
   have := hq.epi; have := Functor.preservesEpimorphisms_of_adjunction adj
   exact ⟨⟨r, hqr, (cancel_epi (C.map q)).1
     (by rw [← Category.assoc, hqr, Category.id_comp, Category.comp_id])⟩⟩
+
 /-- Essential-image form of `isIso_map_of_isIdealCokernel`: for `adj : C ⊣ U`, any
 `ObjectProperty.idealOf U.essImage`-cokernel `q` maps to an isomorphism `C.map q`. -/
 theorem isIso_map_of_isIdealCokernel_essImage {C : B ⥤ A} {U : A ⥤ B} (adj : C ⊣ U) {X Y Q : B}
@@ -848,6 +918,7 @@ theorem isIso_map_of_isIdealKernel {U : A ⥤ B} {D : B ⥤ A} (adj : U ⊣ D) {
   have := hk.mono; have := Functor.preservesMonomorphisms_of_adjunction adj
   exact ⟨⟨s, (cancel_mono (D.map k)).1
     (by rw [Category.assoc, hsk, Category.comp_id, Category.id_comp]), hsk⟩⟩
+
 /-- Essential-image form of `isIso_map_of_isIdealKernel`: for `adj : U ⊣ D`, any
 `ObjectProperty.idealOf U.essImage`-kernel `k` maps to an isomorphism `D.map k`. -/
 theorem isIso_map_of_isIdealKernel_essImage {U : A ⥤ B} {D : B ⥤ A} (adj : U ⊣ D) {K X Y : B}
@@ -870,12 +941,14 @@ theorem isIso_right_of_isIdealCokernel {x y qObj : CategoryTheory.Arrow A} {g : 
     IsIso q.right :=
   Adjunction.isIso_map_of_isIdealCokernel_essImage (rightFuncIdAdj A)
     (by rwa [← associatedIdeal_eq_essImage_idealOf])
+
 /-- Every `(Arrow.associatedIdeal A)`-ideal kernel `k` in `Arrow A` has invertible domain component
 `IsIso k.left`. -/
 theorem isIso_left_of_isIdealKernel {kObj x y : CategoryTheory.Arrow A} {k : kObj ⟶ x}
     {g : x ⟶ y} (hk : MorphismProperty.IsIdealKernel (associatedIdeal A) k g) : IsIso k.left :=
   Adjunction.isIso_map_of_isIdealKernel_essImage (idLeftFuncAdj A)
     (by rwa [← associatedIdeal_eq_essImage_idealOf])
+
 /-- In any `(Arrow.associatedIdeal A)`-exact pair `(t, f)` in `Arrow A`, both `t.left` and `f.right`
 are isomorphisms in `A`. -/
 theorem isIso_left_and_right_of_isIdealExact {kObj x qObj : CategoryTheory.Arrow A}
@@ -892,12 +965,16 @@ section Witnesses
 
 /-- Torsion class `{0, 1, 2}` on the `[Nontrivial]` preorder category `Fin 4`. -/
 @[expose] def finFourTorsion : ObjectProperty (Fin 4) := fun x ↦ x ≤ 2
+
 lemma finFourTorsion_def : finFourTorsion = fun x : Fin 4 ↦ x ≤ 2 := rfl
+
 @[simp, grind =] lemma finFourTorsion_iff (x : Fin 4) : finFourTorsion x ↔ x ≤ 2 := Iff.rfl
 
 /-- Torsion-free class `{1, 2, 3}` on the `[Nontrivial]` preorder category `Fin 4`. -/
 @[expose] def finFourTorsionFree : ObjectProperty (Fin 4) := fun x ↦ 1 ≤ x
+
 lemma finFourTorsionFree_def : finFourTorsionFree = fun x : Fin 4 ↦ 1 ≤ x := rfl
+
 @[simp, grind =] lemma finFourTorsionFree_iff (x : Fin 4) : finFourTorsionFree x ↔ 1 ≤ x := Iff.rfl
 
 private lemma finFourSharedIdeal_iff {x y : Fin 4} (g : x ⟶ y) :

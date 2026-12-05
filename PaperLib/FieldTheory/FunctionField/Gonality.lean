@@ -48,18 +48,23 @@ variable (k F : Type*) [Field k] [Field F] [Algebra k F]
 /-- `F / k` is *at most `d`-gonal* if some transcendental `x : F` has finite `[F : k(x)] ≤ d`. -/
 def HasGonalityAtMost (d : ℕ) : Prop :=
   ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F ≤ d
+
 /-- The *gonality* `γ(F / k)` of `F / k`, `0` when `F / k` is not a function field. -/
 def gonality : ℕ :=
   sInf {n : ℕ | ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F = n}
+
 /-- Definitional unfolding of `gonality`. -/
 theorem gonality_def : gonality k F = sInf {n : ℕ | ∃ x : F,
     Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F = n} := (rfl)
+
 /-- `F / k` is *separably at most `d`-gonal* if some separating `x : F` has `[F : k(x)] ≤ d`. -/
 def HasSeparableGonalityAtMost (d : ℕ) : Prop := ∃ x : F, Transcendental k x ∧
   FiniteDimensional k⟮x⟯ F ∧ Algebra.IsSeparable k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F ≤ d
+
 /-- The *separable gonality* `γ_sep(F / k)` of `F / k`, `0` when not separably generated. -/
 def separableGonality : ℕ := sInf {n : ℕ | ∃ x : F, Transcendental k x ∧
   FiniteDimensional k⟮x⟯ F ∧ Algebra.IsSeparable k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F = n}
+
 /-- Definitional unfolding of `separableGonality`. -/
 theorem separableGonality_def : separableGonality k F = sInf {n : ℕ | ∃ x : F, Transcendental k x ∧
     FiniteDimensional k⟮x⟯ F ∧ Algebra.IsSeparable k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F = n} := (rfl)
@@ -67,6 +72,7 @@ variable {k F}
 /-- Simp characterization of `HasGonalityAtMost k F d`. -/
 @[simp, grind =] theorem hasGonalityAtMost_iff {d : ℕ} : HasGonalityAtMost k F d ↔
     ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F ≤ d := (Iff.rfl)
+
 /-- Simp characterization of `HasSeparableGonalityAtMost k F d`. -/
 @[simp, grind =] theorem hasSeparableGonalityAtMost_iff {d : ℕ} :
     HasSeparableGonalityAtMost k F d ↔ ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧
@@ -78,27 +84,33 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 /-- Every `d` satisfying `HasGonalityAtMost k F d` satisfies `1 ≤ d`. -/
 theorem HasGonalityAtMost.one_le {d : ℕ} (hd : HasGonalityAtMost k F d) : 1 ≤ d := by
   obtain ⟨_, -, hfin, hle⟩ := hd; let _ := hfin; exact Module.finrank_pos.trans_le hle
+
 /-- Every separating parameter is a transcendental parameter. -/
 theorem HasSeparableGonalityAtMost.hasGonalityAtMost {d : ℕ}
     (hd : HasSeparableGonalityAtMost k F d) : HasGonalityAtMost k F d :=
   let ⟨x, hx, hfin, _, hle⟩ := hd; ⟨x, hx, hfin, hle⟩
+
 /-- Monotonicity of `HasGonalityAtMost` in the degree bound. -/
 theorem HasGonalityAtMost.mono {d₁ d₂ : ℕ} (hd : HasGonalityAtMost k F d₁) (h : d₁ ≤ d₂) :
     HasGonalityAtMost k F d₂ := let ⟨x, hx, hfin, hle⟩ := hd; ⟨x, hx, hfin, hle.trans h⟩
+
 /-- Monotonicity of `HasSeparableGonalityAtMost` in the degree bound. -/
 theorem HasSeparableGonalityAtMost.mono {d₁ d₂ : ℕ} (hd : HasSeparableGonalityAtMost k F d₁)
     (h : d₁ ≤ d₂) : HasSeparableGonalityAtMost k F d₂ :=
   let ⟨x, hx, hfin, hsep, hle⟩ := hd; ⟨x, hx, hfin, hsep, hle.trans h⟩
+
 /-- The defining degree set of `gonality k F` is nonempty iff `IsFunctionField k F`. -/
 theorem nonempty_gonalityDegreeSet_iff :
     {n : ℕ | ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧
       Module.finrank k⟮x⟯ F = n}.Nonempty ↔ IsFunctionField k F :=
   ⟨fun ⟨_, x, hx, hfin, _⟩ ↦ by let _ := hfin; exact .of_finiteDimensional_adjoin hx, fun hF ↦
     let ⟨x, hx⟩ := hF.exists_transcendental; ⟨_, x, hx, hF.finiteDimensional_adjoin hx, rfl⟩⟩
+
 /-- Every function field `F / k` admits `x : F` transcendental attaining `[F : k(x)] = γ(F / k)`. -/
 theorem exists_transcendental_finrank_eq_gonality (hF : IsFunctionField k F) :
     ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧
       Module.finrank k⟮x⟯ F = gonality k F := Nat.sInf_mem (nonempty_gonalityDegreeSet_iff.mpr hF)
+
 /-- `1 ≤ gonality k F` iff `F / k` is an algebraic function field of one variable. -/
 @[simp, grind =] theorem one_le_gonality_iff : 1 ≤ gonality k F ↔ IsFunctionField k F :=
   ⟨fun h1 ↦ by_contra fun h ↦ by
@@ -106,18 +118,22 @@ theorem exists_transcendental_finrank_eq_gonality (hF : IsFunctionField k F) :
       Nat.sInf_empty] at h1; omega,
   fun hF ↦ by obtain ⟨_, -, hf, heq⟩ := exists_transcendental_finrank_eq_gonality hF; let _ := hf
               exact heq ▸ Module.finrank_pos⟩
+
 /-- `gonality k F = 0` iff `F / k` is not an algebraic function field of one variable. -/
 @[simp, grind =] theorem gonality_eq_zero_iff : gonality k F = 0 ↔ ¬ IsFunctionField k F := by
   rw [← one_le_gonality_iff]; omega
+
 /-- In a function field `F / k`, `gonality k F ≤ Module.finrank k⟮y⟯ F` for transcendental `y`. -/
 theorem gonality_le_finrank (hF : IsFunctionField k F) {y : F} (hy : Transcendental k y) :
     gonality k F ≤ Module.finrank k⟮y⟯ F :=
   Nat.sInf_le ⟨y, hy, hF.finiteDimensional_adjoin hy, rfl⟩
+
 /-- For an algebraic function field `F / k`, `HasGonalityAtMost k F d ↔ gonality k F ≤ d`. -/
 theorem hasGonalityAtMost_iff_gonality_le (hF : IsFunctionField k F) {d : ℕ} :
     HasGonalityAtMost k F d ↔ gonality k F ≤ d :=
   ⟨fun ⟨_, hx, _, hle⟩ ↦ (gonality_le_finrank hF hx).trans hle, fun hle ↦
     let ⟨x, hx, hf, heq⟩ := exists_transcendental_finrank_eq_gonality hF; ⟨x, hx, hf, heq ▸ hle⟩⟩
+
 /-- `F / k` is a separably generated function field iff it has a finite separating parameter. -/
 theorem isFunctionField_and_isSeparablyGenerated_iff :
     (IsFunctionField k F ∧ Algebra.IsSeparablyGenerated k F) ↔
@@ -135,6 +151,7 @@ theorem isFunctionField_and_isSeparablyGenerated_iff :
       algebraicIndependent_singleton_iff ⟨x, rfl⟩, Subtype.range_val,
       ← IntermediateField.isAlgebraic_adjoin_iff_top]
     exact ⟨hx, Algebra.IsAlgebraic.of_finite k⟮x⟯ F⟩
+
 /-- Nonemptiness of the separating degree set iff `IsFunctionField k F` and separably generated. -/
 theorem nonempty_separableGonalityDegreeSet_iff :
     {n : ℕ | ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧
@@ -142,11 +159,13 @@ theorem nonempty_separableGonalityDegreeSet_iff :
       IsFunctionField k F ∧ Algebra.IsSeparablyGenerated k F := by
   rw [isFunctionField_and_isSeparablyGenerated_iff]
   exact ⟨fun ⟨_, x, hx, hf, hs, _⟩ ↦ ⟨x, hx, hf, hs⟩, fun ⟨x, hx, hf, hs⟩ ↦ ⟨_, x, hx, hf, hs, rfl⟩⟩
+
 /-- Attainment of `separableGonality k F` by a separating transcendental parameter. -/
 theorem exists_transcendental_isSeparable_finrank_eq_separableGonality (hF : IsFunctionField k F)
     [Algebra.IsSeparablyGenerated k F] : ∃ x : F, Transcendental k x ∧ FiniteDimensional k⟮x⟯ F ∧
       Algebra.IsSeparable k⟮x⟯ F ∧ Module.finrank k⟮x⟯ F = separableGonality k F :=
   Nat.sInf_mem (nonempty_separableGonalityDegreeSet_iff.mpr ⟨hF, inferInstance⟩)
+
 /-- `1 ≤ separableGonality k F` iff `F / k` is a separably generated function field. -/
 @[simp, grind =] theorem one_le_separableGonality_iff :
     1 ≤ separableGonality k F ↔ IsFunctionField k F ∧ Algebra.IsSeparablyGenerated k F :=
@@ -157,14 +176,17 @@ theorem exists_transcendental_isSeparable_finrank_eq_separableGonality (hF : IsF
   fun ⟨hF, _⟩ ↦ by
     obtain ⟨_, -, hf, -, heq⟩ := exists_transcendental_isSeparable_finrank_eq_separableGonality hF
     let _ := hf; exact heq ▸ Module.finrank_pos⟩
+
 /-- `separableGonality k F = 0` iff `F / k` is not a separably generated function field. -/
 @[simp, grind =] theorem separableGonality_eq_zero_iff :
     separableGonality k F = 0 ↔ ¬ (IsFunctionField k F ∧ Algebra.IsSeparablyGenerated k F) := by
   rw [← one_le_separableGonality_iff]; omega
+
 /-- In a function field `F / k`, `separableGonality k F ≤ [F : k(y)]` for separating `y : F`. -/
 theorem separableGonality_le_finrank (hF : IsFunctionField k F) {y : F} (hy : Transcendental k y)
     [Algebra.IsSeparable k⟮y⟯ F] : separableGonality k F ≤ Module.finrank k⟮y⟯ F :=
   Nat.sInf_le ⟨y, hy, hF.finiteDimensional_adjoin hy, inferInstance, rfl⟩
+
 /-- For a separably generated function field, `HasSeparableGonalityAtMost k F d ↔ γ_sep ≤ d`. -/
 theorem hasSeparableGonalityAtMost_iff_separableGonality_le (hF : IsFunctionField k F)
     [Algebra.IsSeparablyGenerated k F] {d : ℕ} :
@@ -172,6 +194,7 @@ theorem hasSeparableGonalityAtMost_iff_separableGonality_le (hF : IsFunctionFiel
   ⟨fun ⟨_, hx, _, hs, hle⟩ ↦ by let _ := hs; exact (separableGonality_le_finrank hF hx).trans hle,
     fun hle ↦ let ⟨x, hx, hf, hs, heq⟩ :=
       exists_transcendental_isSeparable_finrank_eq_separableGonality hF; ⟨x, hx, hf, hs, heq ▸ hle⟩⟩
+
 /-- Whenever `F / k` is separably generated, `gonality k F ≤ separableGonality k F`. -/
 theorem gonality_le_separableGonality [Algebra.IsSeparablyGenerated k F] :
     gonality k F ≤ separableGonality k F := by
@@ -179,6 +202,7 @@ theorem gonality_le_separableGonality [Algebra.IsSeparablyGenerated k F] :
   · obtain ⟨x, hx, _, _, heq⟩ := exists_transcendental_isSeparable_finrank_eq_separableGonality hF
     exact (gonality_le_finrank hF hx).trans heq.le
   · simp [gonality_eq_zero_iff.mpr hF]
+
 /-- In characteristic zero, `separableGonality k F = gonality k F` unconditionally. -/
 @[simp] theorem separableGonality_eq_gonality [CharZero k] :
     separableGonality k F = gonality k F := by
@@ -227,6 +251,7 @@ private lemma semilinear_adjoin_transfer {k k' F F' : Type*} [Field k] [Field k'
   exact ⟨hx', ⟨fun _ ↦ Module.Finite.of_equiv_equiv e τ he,
       fun _ ↦ Module.Finite.of_equiv_equiv e.symm τ.symm he'⟩,
     (Algebra.finrank_eq_of_equiv_equiv e τ he).symm, Algebra.IsSeparable.iff_of_equiv_equiv e τ he⟩
+
 /-- Semilinear field isomorphisms `(σ, τ)` intertwining `k → F` and `k' → F'` preserve gonality. -/
 theorem gonality_eq_of_ringEquiv {k k' F F' : Type*} [Field k] [Field k'] [Field F] [Field F']
     [Algebra k F] [Algebra k' F'] (σ : k ≃+* k') (τ : F ≃+* F')
@@ -239,6 +264,7 @@ theorem gonality_eq_of_ringEquiv {k k' F F' : Type*} [Field k] [Field k'] [Field
     exact ⟨τ.symm y, hx, hd.mp hf, hk.trans hr⟩
   · rintro ⟨x, hx, hf, hr⟩; obtain ⟨hx', hd, hk, -⟩ := semilinear_adjoin_transfer σ τ h hx
     exact ⟨τ x, hx', hd.mp hf, hk.trans hr⟩
+
 /-- Semilinear field isomorphisms `(σ, τ)` preserve separable gonality. -/
 theorem separableGonality_eq_of_ringEquiv {k k' F F' : Type*} [Field k] [Field k'] [Field F]
     [Field F'] [Algebra k F] [Algebra k' F'] (σ : k ≃+* k') (τ : F ≃+* F')
@@ -253,15 +279,18 @@ theorem separableGonality_eq_of_ringEquiv {k k' F F' : Type*} [Field k] [Field k
     fun ⟨x, hx, hf, hs, hr⟩ ↦ by
       obtain ⟨hx', hd, hk, hsp⟩ := semilinear_adjoin_transfer σ τ h hx
       exact ⟨τ x, hx', hd.mp hf, hsp.mp hs, hk.trans hr⟩⟩
+
 /-- Any `k`-algebra isomorphism `e : F ≃ₐ[k] F'` preserves gonality. -/
 theorem gonality_eq_of_algEquiv {k F F' : Type*} [Field k] [Field F] [Field F']
     [Algebra k F] [Algebra k F'] (e : F ≃ₐ[k] F') : gonality k F' = gonality k F :=
   gonality_eq_of_ringEquiv (RingEquiv.refl k) e.toRingEquiv fun c ↦ e.commutes c
+
 /-- Any `k`-algebra isomorphism `e : F ≃ₐ[k] F'` preserves separable gonality. -/
 theorem separableGonality_eq_of_algEquiv {k F F' : Type*} [Field k] [Field F] [Field F']
     [Algebra k F] [Algebra k F'] (e : F ≃ₐ[k] F') :
     separableGonality k F' = separableGonality k F :=
   separableGonality_eq_of_ringEquiv (RingEquiv.refl k) e.toRingEquiv fun c ↦ e.commutes c
+
 private lemma tower_adjoin_transfer {k E F : Type*} [Field k] [Field E] [Field F]
     [Algebra k E] [Algebra k F] [Algebra E F] [IsScalarTower k E F] [FiniteDimensional E F]
     {x : E} (hx : Transcendental k x) [FiniteDimensional k⟮x⟯ E] :
@@ -282,6 +311,7 @@ private lemma tower_adjoin_transfer {k E F : Type*} [Field k] [Field E] [Field F
       ← Module.finrank_mul_finrank k⟮x⟯ E F, Nat.mul_comm]
   · let _ := hEF; let _ := hkxE; have _ := Algebra.IsSeparable.trans k⟮x⟯ E F
     exact Algebra.IsSeparable.of_equiv_equiv e (RingEquiv.refl F) he
+
 /-- **Tower subextension bound for gonality**: if `F / E` is finite over `k` and `F / k` is a
 function field, then `E / k` is a function field and `γ(F / k) ≤ [F : E] * γ(E / k)`. -/
 theorem gonality_le_finrank_mul_gonality {k E F : Type*} [Field k] [Field E] [Field F]
@@ -292,6 +322,7 @@ theorem gonality_le_finrank_mul_gonality {k E F : Type*} [Field k] [Field E] [Fi
   obtain ⟨x, hx, hfinE, hrankE⟩ := exists_transcendental_finrank_eq_gonality hE
   let _ := hfinE; obtain ⟨hxF, hdegF, -⟩ := tower_adjoin_transfer (F := F) hx
   exact ⟨hE, (gonality_le_finrank hF hxF).trans (by rw [hdegF, hrankE])⟩
+
 /-- **Tower subextension bound for separable gonality**: for finite separable `F / E` over
 separably generated `E / k` with `IsFunctionField k F`, `γ_sep(F / k) ≤ [F : E] * γ_sep(E / k)`. -/
 theorem separableGonality_le_finrank_mul_separableGonality {k E F : Type*} [Field k] [Field E]
@@ -315,6 +346,7 @@ theorem one_le_degree_of_two_le_dim (hF : IsFunctionField k F) (hex : IsIntegral
   have hle := Divisor.dim_le_degree_add_finrank_of_riemannRochSpace_ne_bot hF
     ((Divisor.one_le_dim_iff_riemannRochSpace_ne_bot hF D).mp (by omega))
   rw [isIntegrallyClosedIn_iff_finrank_algebraicClosure_eq_one.mp hex] at hle; omega
+
 /-- **Divisorial `TFAE` for bounded gonality**: over an exact constant field, for `1 ≤ d`,
 `(1) gonality k F ≤ d`, `(2) ∃ D, D.degree ≤ d ∧ 2 ≤ D.dim`, and
 `(3) ∃ D ≥ 0, 1 ≤ D.degree ≤ d ∧ 2 ≤ D.dim` are equivalent. -/
@@ -341,15 +373,18 @@ theorem gonality_le_tfae (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn 
       (Divisor.finrank_adjoin_le_degree_of_mem_riemannRochSpace hF hBeff hxB).trans hBdeg
     exact (gonality_le_finrank hF hx).trans (by exact_mod_cast hrank_le)
   tfae_finish
+
 /-- Over an exact constant field and `1 ≤ d`, `γ ≤ d ↔ ∃ D, D.degree ≤ d ∧ 2 ≤ D.dim`. -/
 theorem gonality_le_iff_exists_divisor (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F)
     {d : ℕ} (hd : 1 ≤ d) : gonality k F ≤ d ↔ ∃ D : Divisor k F, D.degree ≤ d ∧ 2 ≤ D.dim :=
   (gonality_le_tfae hF hex hd).out 1 2
+
 /-- Over an exact constant field and `1 ≤ d`, `γ ≤ d ↔ ∃ D ≥ 0, 1 ≤ D.degree ≤ d ∧ 2 ≤ D.dim`. -/
 theorem gonality_le_iff_exists_effective_divisor (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) {d : ℕ} (hd : 1 ≤ d) : gonality k F ≤ d ↔
       ∃ D : Divisor k F, 0 ≤ D ∧ 1 ≤ D.degree ∧ D.degree ≤ d ∧ 2 ≤ D.dim :=
   (gonality_le_tfae hF hex hd).out 1 3
+
 /-- Over an exact constant field, `gonality k F` is attained by `D ≥ 0` with `2 ≤ D.dim`. -/
 theorem exists_divisor_two_le_dim_and_degree_eq_gonality (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) :
@@ -359,6 +394,7 @@ theorem exists_divisor_two_le_dim_and_degree_eq_gonality (hF : IsFunctionField k
   have hgon := (gonality_le_iff_exists_divisor hF hex (d := D.degree.toNat) (by omega)).mpr
     ⟨D, by omega, hdim⟩
   exact ⟨D, hDeff, hdim, by omega⟩
+
 /-- Over an exact constant field, `gonality k F` is the least degree among `D` with `2 ≤ D.dim`. -/
 theorem gonality_eq_sInf_degree (hF : IsFunctionField k F) (hex : IsIntegrallyClosedIn k F) :
     gonality k F = sInf {n : ℕ | ∃ D : Divisor k F, 2 ≤ D.dim ∧ D.degree = n} := by
@@ -367,6 +403,7 @@ theorem gonality_eq_sInf_degree (hF : IsFunctionField k F) (hex : IsIntegrallyCl
     (Nat.sInf_le ⟨D₀, hdim₀, hD₀eq⟩)
   exact (gonality_le_iff_exists_divisor hF hex
     (by have := one_le_degree_of_two_le_dim hF hex hdim; omega)).mpr ⟨D, hdeg.le, hdim⟩
+
 /-- **Place Riemann--Roch gonality bound**: `gonality k F ≤ (genus k F + 1) * P.degree`. -/
 theorem gonality_le_genus_add_one_mul_degree (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) (P : Place k F) :
@@ -381,6 +418,7 @@ theorem gonality_le_genus_add_one_mul_degree (hF : IsFunctionField k F)
   rw [hdeg] at hR; push_cast at hR
   exact (gonality_le_iff_exists_divisor hF hex (Nat.mul_pos (by omega) hP)).mpr
     ⟨D, hdeg.le, by omega⟩
+
 /-- **Degree-one Riemann--Roch bound**: `(∃ E, E.degree = 1) → gonality k F ≤ genus k F + 1`. -/
 theorem gonality_le_genus_add_one (hF : IsFunctionField k F)
     (hE : ∃ E : Divisor k F, E.degree = 1) : gonality k F ≤ genus k F + 1 := by
@@ -389,21 +427,25 @@ theorem gonality_le_genus_add_one (hF : IsFunctionField k F)
   have hdeg : D.degree = (genus k F + 1 : ℕ) := by rw [map_nsmul, hEdeg, nsmul_eq_mul, mul_one]
   have hR := Divisor.degree_add_one_sub_genus_le_dim hF D; rw [hdeg] at hR
   exact (gonality_le_iff_exists_divisor hF hex (by omega)).mpr ⟨D, hdeg.le, by omega⟩
+
 /-- Specialization of `gonality_le_genus_add_one` at a rational place `P.degree = 1`. -/
 theorem gonality_le_genus_add_one_of_place_degree_eq_one (hF : IsFunctionField k F)
     {P : Place k F} (hP : P.degree = 1) : gonality k F ≤ genus k F + 1 :=
   gonality_le_genus_add_one hF ⟨WeilDivisor.ofPoint P, by rw [Divisor.degree_ofPoint, hP]; rfl⟩
+
 /-- Over an exact constant field, `genus k F = 0` implies `gonality k F ≤ 2`. -/
 theorem gonality_le_two_of_genus_eq_zero (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) (hg : genus k F = 0) : gonality k F ≤ 2 := by
   obtain ⟨B, _, hdeg, hdim⟩ := exists_degree_eq_two_and_three_le_dim_of_genus_eq_zero hF hex hg
   exact (gonality_le_iff_exists_divisor hF hex (by omega)).mpr ⟨B, by omega, by omega⟩
+
 /-- Over an exact constant field, `2 ≤ genus k F` implies `gonality k F ≤ 2 * genus k F - 2`. -/
 theorem gonality_le_two_mul_genus_sub_two (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) (hg : 2 ≤ genus k F) : gonality k F ≤ 2 * genus k F - 2 := by
   obtain ⟨W, hW⟩ := exists_isRiemannRochDivisor hF hex
   have hdeg := hW.degree_eq hF hex; have hdim := hW.dim_eq hF hex
   exact (gonality_le_iff_exists_divisor hF hex (by omega)).mpr ⟨W, by omega, by omega⟩
+
 /-- Over an exact perfect constant field, `2 ≤ g` gives `γ(F / k) ≤ γ_sep(F / k) ≤ 2 g - 2`. -/
 theorem separableGonality_le_two_mul_genus_sub_two [PerfectField k] (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) (hg : 2 ≤ genus k F) :
@@ -412,6 +454,7 @@ theorem separableGonality_le_two_mul_genus_sub_two [PerfectField k] (hF : IsFunc
   obtain ⟨x, hx, hsep, hle⟩ := hF.exists_transcendental_and_isSeparable_adjoin_and_finrank_le hex hg
   let _ := hsep
   exact ⟨gonality_le_separableGonality, (separableGonality_le_finrank hF hx).trans hle⟩
+
 /-- **Constant-extension comparison bound for gonality**: `gonality k' F' ≤ gonality k F`. -/
 theorem gonality_le_of_linearDisjoint {k' F' : Type*} [Field k'] [Field F'] [Algebra k k']
     [Algebra k F'] [Algebra k' F'] [Algebra F F'] [IsScalarTower k k' F'] [IsScalarTower k F F']
@@ -422,6 +465,7 @@ theorem gonality_le_of_linearDisjoint {k' F' : Type*} [Field k'] [Field F'] [Alg
   obtain ⟨x, hx, hfin, hrank⟩ := exists_transcendental_finrank_eq_gonality hF; let _ := hfin
   exact ⟨hF', (gonality_le_finrank hF' (H.transcendental_algebraMap hx)).trans
     (by rw [finrank_over_adjoin_simple_eq_of_linearDisjoint H h x, hrank])⟩
+
 /-- **Constant-extension comparison bound for separable gonality**:
 `separableGonality k' F' ≤ separableGonality k F`. -/
 theorem separableGonality_le_of_linearDisjoint {k' F' : Type*} [Field k'] [Field F'] [Algebra k k']
@@ -447,6 +491,7 @@ section LowGonality
   have hle := gonality_le_finrank (IsFunctionField.ratFunc k) _root_.RatFunc.transcendental_X
   rw [_root_.RatFunc.adjoin_X, IntermediateField.finrank_top] at hle
   have hge := one_le_gonality_iff.mpr (IsFunctionField.ratFunc k); omega
+
 /-- The rational function field `RatFunc k` has separable gonality `1` over every field `k`. -/
 @[simp] theorem separableGonality_ratFunc (k : Type*) [Field k] :
     separableGonality k (_root_.RatFunc k) = 1 := by
@@ -491,17 +536,21 @@ theorem gonality_eq_one_tfae (hF : IsFunctionField k F) :
   tfae_have 4 → 3 := fun ⟨hg, hD⟩ ↦
     nonempty_algEquiv_ratFunc_of_genus_eq_zero_of_divisor_degree_eq_one hF hg hD
   tfae_finish
+
 /-- In an algebraic function field `F / k`, `gonality k F = 1 ↔ separableGonality k F = 1`. -/
 theorem gonality_eq_one_iff_separableGonality_eq_one (hF : IsFunctionField k F) :
     gonality k F = 1 ↔ separableGonality k F = 1 := (gonality_eq_one_tfae hF).out 1 2
+
 /-- In an algebraic function field `F / k`, `gonality k F = 1 ↔ Nonempty (F ≃ₐ[k] RatFunc k)`. -/
 theorem gonality_eq_one_iff_nonempty_algEquiv_ratFunc (hF : IsFunctionField k F) :
     gonality k F = 1 ↔ Nonempty (F ≃ₐ[k] _root_.RatFunc k) := (gonality_eq_one_tfae hF).out 1 3
+
 /-- In a function field `F / k`, `gonality k F = 1 ↔ genus k F = 0 ∧ ∃ D, D.degree = 1`. -/
 theorem gonality_eq_one_iff_genus_eq_zero_and_exists_divisor_degree_eq_one
     (hF : IsFunctionField k F) :
     gonality k F = 1 ↔ genus k F = 0 ∧ ∃ D : Divisor k F, D.degree = 1 :=
   (gonality_eq_one_tfae hF).out 1 4
+
 /-- Every algebraic function field of positive genus `1 ≤ genus k F` has `2 ≤ gonality k F`. -/
 theorem two_le_gonality_of_one_le_genus (hF : IsFunctionField k F) (hg : 1 ≤ genus k F) :
     2 ≤ gonality k F := by
@@ -509,6 +558,7 @@ theorem two_le_gonality_of_one_le_genus (hF : IsFunctionField k F) (hg : 1 ≤ g
   have hne : gonality k F ≠ 1 := fun h ↦ by
     have := ((gonality_eq_one_iff_genus_eq_zero_and_exists_divisor_degree_eq_one hF).mp h).1; omega
   omega
+
 /-- Every genus-zero function field over an exact constant field `k` with no rational place has
 exact gonality `gonality k F = 2`. -/
 theorem gonality_eq_two_of_genus_eq_zero_of_forall_degree_ne_one (hF : IsFunctionField k F)
@@ -520,6 +570,7 @@ theorem gonality_eq_two_of_genus_eq_zero_of_forall_degree_ne_one (hF : IsFunctio
     obtain ⟨P, hP⟩ := exists_place_degree_eq_one_of_genus_eq_zero_of_divisor_degree_eq_one hF hg hD
     exact hno P hP
   omega
+
 private lemma separableGonality_eq_two_of_gonality_eq_two (hF : IsFunctionField k F)
     (hgon : gonality k F = 2) (hsep : ∀ {x : F}, Transcendental k x → Module.finrank k⟮x⟯ F = 2 →
       Algebra.IsSeparable k⟮x⟯ F) : separableGonality k F = 2 := by
@@ -528,6 +579,7 @@ private lemma separableGonality_eq_two_of_gonality_eq_two (hF : IsFunctionField 
   let _ := (isFunctionField_and_isSeparablyGenerated_iff.mpr ⟨x, hx, hfin, inferInstance⟩).2
   exact le_antisymm ((separableGonality_le_finrank hF hx).trans hrank.le)
     (hgon ▸ gonality_le_separableGonality)
+
 /-- Away from characteristic `2`, every genus-zero function field over an exact constant field `k`
 with no rational place has `separableGonality k F = 2`. -/
 theorem separableGonality_eq_two_of_genus_eq_zero_of_forall_degree_ne_one (hF : IsFunctionField k F)
@@ -537,6 +589,7 @@ theorem separableGonality_eq_two_of_genus_eq_zero_of_forall_degree_ne_one (hF : 
     (gonality_eq_two_of_genus_eq_zero_of_forall_degree_ne_one hF hex hg hno) fun {x} _ hrank ↦
       Algebra.isSeparable_of_finrank_eq_two (fun h0 ↦ Ring.two_ne_zero hchar
         ((algebraMap k k⟮x⟯).injective (by rw [map_ofNat, h0, map_zero]))) hrank
+
 /-- Any pointless conic `x^2 + y^2 + 1 = 0` over `k` with `∀ a b : k, a^2 + b^2 + 1 ≠ 0` has
 `gonality k F = 2`. -/
 theorem gonality_eq_two_of_sq_add_sq_add_one_eq_zero [Algebra (_root_.RatFunc k) F]
@@ -550,6 +603,7 @@ theorem gonality_eq_two_of_sq_add_sq_add_one_eq_zero [Algebra (_root_.RatFunc k)
     (isIntegrallyClosedIn_of_sq_add_sq_add_one_eq_zero h2 hgen hy)
     (genus_eq_zero_of_sq_add_sq_add_one_eq_zero h2 hgen hy)
     (Place.degree_ne_one_of_sq_add_sq_add_one_eq_zero hk hy)
+
 /-- Any pointless conic `x^2 + y^2 + 1 = 0` over `k` with `∀ a b : k, a^2 + b^2 + 1 ≠ 0` has
 `separableGonality k F = 2`. -/
 theorem separableGonality_eq_two_of_sq_add_sq_add_one_eq_zero [Algebra (_root_.RatFunc k) F]
@@ -564,12 +618,14 @@ theorem separableGonality_eq_two_of_sq_add_sq_add_one_eq_zero [Algebra (_root_.R
     (fun hc ↦ h2 (by simpa [hc] using ringChar.Nat.cast_ringChar (R := k)))
     (genus_eq_zero_of_sq_add_sq_add_one_eq_zero h2 hgen hy)
     (Place.degree_ne_one_of_sq_add_sq_add_one_eq_zero hk hy)
+
 /-- **Elliptic gonality**: every elliptic function field `F / k` has `gonality k F = 2`. -/
 theorem IsEllipticFunctionField.gonality_eq_two (hF : IsFunctionField k F)
     (he : IsEllipticFunctionField k F) : gonality k F = 2 := by
   have hle : gonality k F ≤ 2 := by
     simpa [he.genus_eq_one] using gonality_le_genus_add_one hF he.exists_divisor_degree_eq_one
   have hge := two_le_gonality_of_one_le_genus hF (by rw [he.genus_eq_one]); omega
+
 private lemma isSeparable_of_finrank_eq_two_of_ringChar_or_perfectField
     (h : ringChar k ≠ 2 ∨ PerfectField k) (hg : genus k F ≠ 0) {x : F} (_hx : Transcendental k x)
     (hrank : Module.finrank k⟮x⟯ F = 2) : Algebra.IsSeparable k⟮x⟯ F :=
@@ -577,6 +633,7 @@ private lemma isSeparable_of_finrank_eq_two_of_ringChar_or_perfectField
       (fun h0 ↦ Ring.two_ne_zero hchar
         ((algebraMap k k⟮x⟯).injective (by rw [map_ofNat, h0, map_zero]))) hrank)
     fun _ ↦ isSeparable_adjoin_of_finrank_prime hg (hrank ▸ Nat.prime_two)
+
 /-- **Elliptic separable gonality**: when `ringChar k ≠ 2 ∨ PerfectField k`, every elliptic
 function field `F / k` has `separableGonality k F = 2`. -/
 theorem IsEllipticFunctionField.separableGonality_eq_two (hF : IsFunctionField k F)
@@ -584,6 +641,7 @@ theorem IsEllipticFunctionField.separableGonality_eq_two (hF : IsFunctionField k
     separableGonality k F = 2 :=
   separableGonality_eq_two_of_gonality_eq_two hF (he.gonality_eq_two hF)
     (isSeparable_of_finrank_eq_two_of_ringChar_or_perfectField h (by rw [he.genus_eq_one]; omega))
+
 /-- **Hyperelliptic characterization via separable gonality**: in a function field `F / k` of genus
 `2 ≤ genus k F`, `IsHyperellipticFunctionField k F ↔ separableGonality k F = 2`. -/
 theorem isHyperellipticFunctionField_iff_separableGonality_eq_two (hF : IsFunctionField k F)
@@ -598,6 +656,7 @@ theorem isHyperellipticFunctionField_iff_separableGonality_eq_two (hF : IsFuncti
     obtain ⟨x, hx, _, hsep, hrank⟩ :=
       exists_transcendental_isSeparable_finrank_eq_separableGonality hF
     exact ⟨hg, x, hx, hrank.trans hsep2, hsep⟩
+
 /-- **Hyperelliptic characterization via gonality**: in a function field `F / k` of genus `≥ 2`
 under `PerfectField k ∨ ringChar k ≠ 2`, `IsHyperellipticFunctionField k F ↔ gonality k F = 2`. -/
 theorem isHyperellipticFunctionField_iff_gonality_eq_two (hF : IsFunctionField k F)
@@ -609,11 +668,13 @@ theorem isHyperellipticFunctionField_iff_gonality_eq_two (hF : IsFunctionField k
   have _ : Algebra.IsSeparablyGenerated k F := (one_le_separableGonality_iff.mp (by omega)).2
   have hle := gonality_le_separableGonality (k := k) (F := F)
   have hge := two_le_gonality_of_one_le_genus hF (by omega); omega
+
 /-- Over an exact constant field, every function field of genus `2` has `gonality k F = 2`. -/
 theorem gonality_eq_two_of_genus_eq_two (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) (hg : genus k F = 2) : gonality k F = 2 :=
   le_antisymm (by simpa [hg] using gonality_le_two_mul_genus_sub_two hF hex (by omega))
     (two_le_gonality_of_one_le_genus hF (by omega))
+
 private lemma finrank_mul_self_eq_of_linearlyEquivalent (hF : IsFunctionField k F)
     {A B : Divisor k F} (hlin : (Place.orderSystem hF).LinearlyEquivalent A B) :
     Module.finrank k ((riemannRochSpace A * riemannRochSpace A : Submodule k F)) =
@@ -637,6 +698,7 @@ private lemma finrank_mul_self_eq_of_linearlyEquivalent (hF : IsFunctionField k 
       have hz0 : (z : F) ≠ 0 := Units.ne_zero z; field_simp
   rw [← hmap]
   exact (Submodule.equivMapOfInjective _ ((z * z).mulLeftLinearEquiv k F).injective _).finrank_eq
+
 /-- **Max Noether's quadratic canonical rank**: over an exact constant field, for `2 ≤ genus k F`,
 `Transcendental k t`, and `[F : k(t)] = 2`, every canonical `W` satisfies `(g - 1) • (t)_∞ ∼ W` and
 `dim_k(L(W) · L(W)) = 2 g - 1`. -/
@@ -664,6 +726,7 @@ theorem linearlyEquivalent_and_finrank_mul_self_canonical_of_finrank_eq_two
           t ^ ((k_idx : ℕ) - (genus k F - 1)), ⟨⟨(k_idx : ℕ) - (genus k F - 1), by omega⟩, rfl⟩,
           (pow_add _ _ _).symm.trans (congrArg (t ^ ·) (by omega))⟩
   rw [hmul₀, ht.finrank_span_range_pow]
+
 /-- Over an exact constant field, when `3 ≤ genus k F` and `[F : k(t)] = 2` for transcendental `t`,
 every canonical divisor `W` satisfies `dim_k(L(W)^2) < (2 • W).dim`. -/
 theorem finrank_mul_self_canonical_lt_dim_two_nsmul (hF : IsFunctionField k F)
@@ -697,8 +760,10 @@ theorem gonality_ratFunc_rat_and_self :
     gonality_eq_zero_iff.mpr fun hQ ↦
       let ⟨x, hx⟩ := hQ.exists_transcendental; hx (isAlgebraic_algebraMap x),
     fun ⟨x, hx, _⟩ ↦ hx (isAlgebraic_algebraMap x)⟩
+
 private def quadCurvePoly {k : Type*} [Field k] (f : k[X]) : (_root_.RatFunc k)[X] :=
   X ^ 2 - C (algebraMap k[X] (_root_.RatFunc k) f)
+
 private lemma root_quadCurvePoly_sq {k : Type*} [Field k] (f : k[X]) :
     (AdjoinRoot.root (quadCurvePoly f)) ^ 2 =
       algebraMap (_root_.RatFunc k) (AdjoinRoot (quadCurvePoly f))
@@ -711,6 +776,7 @@ private lemma root_quadCurvePoly_sq {k : Type*} [Field k] (f : k[X]) :
 namespace PointlessConicModel
 /-- Defining polynomial `Y^2 + (X^2 + 1)` over `k(X)` for the conic `x^2 + y^2 + 1 = 0`. -/
 def poly (k : Type*) [Field k] : (_root_.RatFunc k)[X] := quadCurvePoly (-(X ^ 2 + 1))
+
 private lemma irreducible_poly {k : Type*} [Field k] (hk : ∀ a b : k, a ^ 2 + b ^ 2 + 1 ≠ 0) :
     Irreducible (poly k) :=
   irreducible_X_pow_sub_C_of_prime Nat.prime_two fun r hr ↦ by
@@ -719,11 +785,14 @@ private lemma irreducible_poly {k : Type*} [Field k] (hk : ∀ a b : k, a ^ 2 + 
       linear_combination hr
     exact Place.degree_ne_one_of_sq_add_sq_add_one_eq_zero hk hxy (Place.infty k)
       (Place.degree_infty k)
+
 /-- Irreducibility instance for `PointlessConicModel.poly ℚ`. -/
 scoped instance instFactIrreduciblePoly : Fact (Irreducible (poly ℚ)) :=
   ⟨irreducible_poly fun _ _ ↦ by positivity⟩
+
 /-- Function field `AdjoinRoot (PointlessConicModel.poly k)` of `x^2 + y^2 + 1 = 0`. -/
 abbrev FunctionField (k : Type*) [Field k] : Type _ := AdjoinRoot (poly k)
+
 /-- Pointless conic `x^2 + y^2 + 1 = 0` over `ℚ`: genus `0` and `γ = γ_sep = 2`. -/
 theorem rat_witness :
     IsFunctionField ℚ (FunctionField ℚ) ∧ IsIntegrallyClosedIn ℚ (FunctionField ℚ) ∧
@@ -754,14 +823,17 @@ end PointlessConicModel
 namespace SepticHyperelliptic
 /-- Defining polynomial `Y^2 - (X^7 - 1)` over `k(X)` for the septic curve `y^2 = x^7 - 1`. -/
 def poly (k : Type*) [Field k] : (_root_.RatFunc k)[X] := quadCurvePoly (X ^ 7 - C 1)
+
 /-- Irreducibility instance for `SepticHyperelliptic.poly k`. -/
 scoped instance instFactIrreduciblePoly (k : Type*) [Field k] : Fact (Irreducible (poly k)) :=
   ⟨irreducible_X_pow_sub_C_of_prime Nat.prime_two fun b hb ↦ by
     have hord := congrArg (Place.infty k).ord hb
     simp only [Place.ord_pow, Place.ord_infty, _root_.RatFunc.intDegree_polynomial,
       natDegree_X_pow_sub_C] at hord; omega⟩
+
 /-- Function field `AdjoinRoot (SepticHyperelliptic.poly k)` of `y^2 = x^7 - 1`. -/
 abbrev FunctionField (k : Type*) [Field k] : Type _ := AdjoinRoot (poly k)
+
 /-- Hyperelliptic septic `y^2 = x^7 - 1` over `ℚ`: genus `3` and `γ = γ_sep = 2`. -/
 theorem rat_witness :
     IsFunctionField ℚ (FunctionField ℚ) ∧ IsIntegrallyClosedIn ℚ (FunctionField ℚ) ∧
@@ -792,6 +864,7 @@ end SepticHyperelliptic
 namespace KleinQuarticModel
 /-- Defining cubic `Y^3 + X^3 Y + X` over `ℚ(X)` for the Klein quartic `x^3 y + y^3 + x = 0`. -/
 def poly : (_root_.RatFunc ℚ)[X] := X ^ 3 + C (_root_.RatFunc.X ^ 3) * X + C _root_.RatFunc.X
+
 private lemma irreducible_and_natDegree_poly : Irreducible poly ∧ poly.natDegree = 3 := by
   let p : ℚ[X][X] := X ^ 3 + C (X ^ 3 : ℚ[X]) * X + C (X : ℚ[X])
   have hp_le : p.natDegree ≤ 3 := (natDegree_add_le _ _).trans (max_le
@@ -819,11 +892,14 @@ private lemma irreducible_and_natDegree_poly : Irreducible poly ∧ poly.natDegr
   exact ⟨(hmon.isPrimitive.irreducible_iff_irreducible_map_fraction_map
       (K := _root_.RatFunc ℚ)).mp (heis.irreducible hP hmon.isPrimitive (by omega)),
     (hmon.natDegree_map (algebraMap ℚ[X] (_root_.RatFunc ℚ))).trans hdeg⟩
+
 /-- Irreducibility instance for `KleinQuarticModel.poly`. -/
 scoped instance instFactIrreduciblePoly : Fact (Irreducible poly) :=
   ⟨irreducible_and_natDegree_poly.1⟩
+
 /-- Function field `AdjoinRoot KleinQuarticModel.poly` of `x^3 y + y^3 + x = 0` over `ℚ`. -/
 abbrev FunctionField : Type := AdjoinRoot poly
+
 /-- Klein quartic `x^3 y + y^3 + x = 0` over `ℚ`: genus `3`, quadratic canonical rank `6 ≠ 5`,
 non-hyperelliptic, and exact `gonality = separableGonality = 3`. -/
 theorem rat_witness :

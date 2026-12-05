@@ -44,10 +44,14 @@ namespace TauCeti
 section VectorLaplaceHelpers
 private noncomputable def expNegUnitInterval (u : ℝ≥0) : I :=
   ⟨Real.exp (-(u : ℝ)), ⟨Real.exp_nonneg _, Real.exp_le_one_iff.mpr (neg_nonpos.mpr u.coe_nonneg)⟩⟩
+
 private lemma coe_expNegUnitInterval (u : ℝ≥0) : (expNegUnitInterval u : ℝ) = Real.exp (-u) := rfl
+
 private lemma continuous_expNegUnitInterval : Continuous expNegUnitInterval :=
   Continuous.subtype_mk (by fun_prop) _
+
 private def bernsteinExpCoeff (m j r : ℕ) : ℝ := m.choose j * ((-1) ^ r * (m - j).choose r)
+
 private lemma bernstein_expNegUnitInterval_eq_sum (m : ℕ) (j : Fin (m + 1)) (u : ℝ≥0) :
     bernstein m j (expNegUnitInterval u) = ∑ r ∈ Finset.range (m - (j : ℕ) + 1),
       bernsteinExpCoeff m j r * Real.exp (-((((j : ℕ) + r : ℕ) : ℝ) * (u : ℝ))) := by
@@ -58,6 +62,7 @@ private lemma bernstein_expNegUnitInterval_eq_sum (m : ℕ) (j : Fin (m + 1)) (u
       Real.exp (-((((j : ℕ) + r : ℕ) : ℝ) * (u : ℝ))) := by
     rw [← pow_add, ← Real.exp_nat_mul]; congr 1; push_cast; ring
   rw [one_pow, mul_one, neg_eq_neg_one_mul (Real.exp _), mul_pow, ← hexp, bernsteinExpCoeff]; ring
+
 private lemma integral_bernsteinApproximation_expNegUnitInterval {Y : Type*}
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y] (μ : Measure ℝ≥0)
     [IsFiniteMeasure μ] (m : ℕ) (F : C(I, Y)) :
@@ -75,11 +80,13 @@ private lemma integral_bernsteinApproximation_expNegUnitInterval {Y : Type*}
         (continuous_const (y := F (bernstein.z j)))).aestronglyMeasurable
       (Eventually.of_forall fun _ ↦ (norm_smul _ _).trans_le
         (mul_le_mul_of_nonneg_right ((bernstein m j).norm_coe_le_norm _) (norm_nonneg _)))
+
 private lemma integrable_comp_expNegUnitInterval {Y : Type*} [NormedAddCommGroup Y]
     (μ : Measure ℝ≥0) [IsFiniteMeasure μ] (F : C(I, Y)) :
     Integrable (fun u : ℝ≥0 ↦ F (expNegUnitInterval u)) μ := (integrable_const ‖F‖).mono'
   (F.continuous.comp continuous_expNegUnitInterval).aestronglyMeasurable
   (Eventually.of_forall fun _ ↦ F.norm_coe_le_norm _)
+
 private lemma dist_integral_comp_expNegUnitInterval_le {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] (ρ : Measure ℝ≥0) [IsFiniteMeasure ρ] (F₁ F₂ : C(I, Y)) :
     dist (∫ u : ℝ≥0, F₁ (expNegUnitInterval u) ∂ρ) (∫ u : ℝ≥0, F₂ (expNegUnitInterval u) ∂ρ) ≤
@@ -90,6 +97,7 @@ private lemma dist_integral_comp_expNegUnitInterval_le {Y : Type*} [NormedAddCom
     (integrable_comp_expNegUnitInterval ρ (F₁ - F₂)).norm (integrable_const _)
     (Eventually.of_forall fun _ ↦ (F₁ - F₂).norm_coe_le_norm _)).trans ?_)
   simp only [integral_const, smul_eq_mul, le_rfl]
+
 private lemma tendsto_functional_comp_expNegUnitInterval {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] [CompleteSpace Y] {ι : Type*} {l : Filter ι} {μ : Measure ℝ≥0}
     [IsFiniteMeasure μ] {Λ : ι → C(I, Y) → Y} {a : ι → ℕ → ℝ}
@@ -122,6 +130,7 @@ private lemma tendsto_functional_comp_expNegUnitInterval {Y : Type*} [NormedAddC
         (mul_lt_mul_of_pos_left hm hC_pos).trans_eq (by field_simp)
   exact ((dist_triangle _ (Λ i B) _).trans (add_le_add le_rfl
     (dist_triangle _ (∫ u : ℝ≥0, B (expNegUnitInterval u) ∂μ) _))).trans_lt (by linarith)
+
 private lemma exists_exp_tail_measureReal_lt (μ : Measure ℝ≥0) [IsFiniteMeasure μ] {η : ℝ}
     (hη : 0 < η) : ∃ δ : ℝ, 0 < δ ∧ μ.real {u : ℝ≥0 | Real.exp (-(u : ℝ)) ≤ 2 * δ} < η := by
   let A : ℕ → Set ℝ≥0 := fun n ↦ {u : ℝ≥0 | Real.exp (-(u : ℝ)) ≤ (1 / 2 : ℝ) ^ (n + 1)}
@@ -143,9 +152,11 @@ private lemma exists_exp_tail_measureReal_lt (μ : Measure ℝ≥0) [IsFiniteMea
   obtain ⟨n, hn⟩ := (hlim_real.eventually (gt_mem_nhds hη)).exists
   exact ⟨(1 / 2 : ℝ) ^ (n + 2), by positivity, by
     simpa only [show 2 * (1 / 2 : ℝ) ^ (n + 2) = (1 / 2 : ℝ) ^ (n + 1) by ring, A] using hn⟩
+
 private noncomputable def tailCutoff (δ : ℝ) : C(I, ℝ) where
   toFun y := min 1 (max 0 ((2 * δ - (y : ℝ)) / δ))
   continuous_toFun := by fun_prop
+
 private lemma integral_tailCutoff_le_measureReal (μ : Measure ℝ≥0) [IsFiniteMeasure μ] {δ : ℝ}
     (hδ : 0 < δ) : ∫ u : ℝ≥0, tailCutoff δ (expNegUnitInterval u) ∂μ ≤
       μ.real {w : ℝ≥0 | Real.exp (-(w : ℝ)) ≤ 2 * δ} := by
@@ -160,12 +171,14 @@ private lemma integral_tailCutoff_le_measureReal (μ : Measure ℝ≥0) [IsFinit
     dsimp only [tailCutoff, ContinuousMap.coe_mk]
     rw [max_eq_left (div_nonpos_of_nonpos_of_nonneg (by rw [coe_expNegUnitInterval]; linarith)
       hδ.le), min_eq_right zero_le_one]
+
 private noncomputable def truncUnitIntervalMap {Y : Type*} [TopologicalSpace Y] {G : ℝ≥0 → Y}
     (hG : Continuous G) {δ : ℝ} (hδ : 0 < δ) : C(I, Y) where
   toFun y := G (Real.toNNReal (-Real.log (max (y : ℝ) δ)))
   continuous_toFun := hG.comp <| continuous_real_toNNReal.comp <| Continuous.neg <|
     Continuous.log (continuous_subtype_val.max continuous_const) fun _ ↦
       ne_of_gt (lt_of_lt_of_le hδ (le_max_right _ _))
+
 private lemma dist_integral_truncUnitIntervalMap_le {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] (ρ : Measure ℝ≥0) [IsFiniteMeasure ρ] {G : ℝ≥0 → Y} (hG : Continuous G)
     {M : ℝ} (hM_pos : 0 < M) (hG_bdd : ∀ u, ‖G u‖ ≤ M) {δ : ℝ} (hδ : 0 < δ) :
@@ -190,6 +203,7 @@ private lemma dist_integral_truncUnitIntervalMap_le {Y : Type*} [NormedAddCommGr
     rw [show tailCutoff δ (expNegUnitInterval u) = 1 from
       min_eq_left (le_trans h1 (le_max_right _ _)), mul_one]
     exact ((norm_sub_le _ _).trans (add_le_add (hG_bdd u) (hG_bdd _))).trans_eq (by ring)
+
 private lemma tendsto_functional_of_trunc {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {ι : Type*} {l : Filter ι} {μ : Measure ℝ≥0} [IsFiniteMeasure μ] {I_vec : ι → (ℝ≥0 → Y) → Y}
     {I_cut : ι → ℝ → ℝ}
@@ -219,6 +233,7 @@ private lemma tendsto_functional_of_trunc {Y : Type*} [NormedAddCommGroup Y] [No
         (mul_lt_mul_of_pos_left hχ_μ (by positivity)).trans_eq (by field_simp; ring)
   exact ((dist_triangle _ (I_vec i (fun u ↦ H (expNegUnitInterval u))) _).trans (add_le_add le_rfl
     (dist_triangle _ (∫ u : ℝ≥0, H (expNegUnitInterval u) ∂μ) _))).trans_lt (by linarith)
+
 private lemma tendsto_integral_comp_expNegUnitInterval {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] [CompleteSpace Y] {ι : Type*} {l : Filter ι} {μ : Measure ℝ≥0}
     [IsFiniteMeasure μ] {μs : ι → Measure ℝ≥0} [∀ i, IsFiniteMeasure (μs i)]
@@ -266,6 +281,7 @@ end VectorLaplaceContinuity
 /-- The subordinator measure `η_t^f` on `ℝ≥0`, representing `s ↦ exp (-t f(s))`. -/
 noncomputable def subordinatorMeasure (f : ℝ → ℝ) (t : ℝ≥0) : Measure ℝ≥0 :=
   bernsteinMeasure fun s : ℝ ↦ Real.exp (-((t : ℝ) * f s))
+
 /-- Definitional unfolding of `subordinatorMeasure`. -/
 theorem subordinatorMeasure_def (f : ℝ → ℝ) (t : ℝ≥0) :
     subordinatorMeasure f t = bernsteinMeasure fun s ↦ Real.exp (-((t : ℝ) * f s)) := by rfl
@@ -273,11 +289,13 @@ theorem subordinatorMeasure_def (f : ℝ → ℝ) (t : ℝ≥0) :
 /-- Every subordinator measure `subordinatorMeasure f t` is a finite Borel measure on `ℝ≥0`. -/
 instance isFiniteMeasure_subordinatorMeasure (f : ℝ → ℝ) (t : ℝ≥0) :
     IsFiniteMeasure (subordinatorMeasure f t) := by rw [subordinatorMeasure_def]; infer_instance
+
 /-- At `t = 0`, the subordinator measure is the Dirac mass `Measure.dirac 0`. -/
 @[simp, grind =] theorem subordinatorMeasure_zero (f : ℝ → ℝ) :
     subordinatorMeasure f 0 = Measure.dirac 0 := by
   simp only [subordinatorMeasure_def, NNReal.coe_zero, zero_mul, neg_zero, Real.exp_zero,
     bernsteinMeasure_one]
+
 /-- For the identity Bernstein function `s ↦ s`, the subordinator measure at `t : ℝ≥0` is the
 Dirac mass `Measure.dirac t`. -/
 @[simp, grind =] theorem subordinatorMeasure_id (t : ℝ≥0) :
@@ -295,25 +313,30 @@ private lemma isContinuousCompletelyMonotoneOnIoi_subordinatorKernel (hf : IsBer
 theorem representsLaplace_subordinatorMeasure (hf : IsBernsteinFunction f) (t : ℝ≥0) :
     RepresentsLaplace (subordinatorMeasure f t) (fun s : ℝ ↦ Real.exp (-((t : ℝ) * f s))) :=
   representsLaplace_bernsteinMeasure (hf.isContinuousCompletelyMonotoneOnIoi_subordinatorKernel t)
+
 /-- For `0 ≤ s`, `(ℒ η_t^f)(s) = exp (-t f(s))`. -/
 theorem laplaceTransform_subordinatorMeasure (hf : IsBernsteinFunction f) (t : ℝ≥0) {s : ℝ}
     (hs : 0 ≤ s) : laplaceTransform (subordinatorMeasure f t) s = Real.exp (-((t : ℝ) * f s)) :=
   ((hf.representsLaplace_subordinatorMeasure t).eq_laplaceTransform hs).symm
+
 /-- The total mass of `subordinatorMeasure f t` is `exp (-t f(0))`. -/
 theorem subordinatorMeasure_real_univ (hf : IsBernsteinFunction f) (t : ℝ≥0) :
     (subordinatorMeasure f t).real univ = Real.exp (-((t : ℝ) * f 0)) := by
   rw [subordinatorMeasure_def,
     bernsteinMeasure_real_univ (hf.isContinuousCompletelyMonotoneOnIoi_subordinatorKernel t)]
+
 /-- Every subordinator measure of a Bernstein function is sub-Markovian (`η_t^f([0, ∞)) ≤ 1`). -/
 theorem subordinatorMeasure_real_univ_le_one (hf : IsBernsteinFunction f) (t : ℝ≥0) :
     (subordinatorMeasure f t).real univ ≤ 1 := by
   rw [hf.subordinatorMeasure_real_univ t, Real.exp_le_one_iff, neg_nonpos]
   exact mul_nonneg t.coe_nonneg (hf.nonneg le_rfl)
+
 /-- For `0 < t`, `subordinatorMeasure f t` is a probability measure if and only if `f 0 = 0`. -/
 theorem isProbabilityMeasure_subordinatorMeasure_iff (hf : IsBernsteinFunction f) {t : ℝ≥0}
     (ht : 0 < t) : IsProbabilityMeasure (subordinatorMeasure f t) ↔ f 0 = 0 := by
   rw [isProbabilityMeasure_iff_real, hf.subordinatorMeasure_real_univ t, Real.exp_eq_one_iff,
     neg_eq_zero, mul_eq_zero]; exact or_iff_right (NNReal.coe_ne_zero.mpr ht.ne')
+
 /-- **Convolution semigroup property (`η_{s + t}^f = η_s^f ∗ η_t^f`).** -/
 theorem subordinatorMeasure_add (hf : IsBernsteinFunction f) (s t : ℝ≥0) :
     subordinatorMeasure f (s + t) = subordinatorMeasure f s ∗ subordinatorMeasure f t := by
@@ -321,6 +344,7 @@ theorem subordinatorMeasure_add (hf : IsBernsteinFunction f) (s t : ℝ≥0) :
     ← bernsteinMeasure_mul (hf.isContinuousCompletelyMonotoneOnIoi_subordinatorKernel s)
       (hf.isContinuousCompletelyMonotoneOnIoi_subordinatorKernel t)]
   congr 1; ext r; simp only [Pi.mul_apply, NNReal.coe_add, ← Real.exp_add]; congr 1; ring
+
 /-- Continuity of `t ↦ ∫ u, G u ∂(subordinatorMeasure f t)` for bounded continuous `G : ℝ≥0 → X`. -/
 theorem continuous_integral_subordinatorMeasure {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] [CompleteSpace X] (hf : IsBernsteinFunction f) {G : ℝ≥0 → X}
@@ -330,6 +354,7 @@ theorem continuous_integral_subordinatorMeasure {X : Type*} [NormedAddCommGroup 
     tendsto_integral_of_tendsto_laplaceTransform_natCast (fun k ↦ ?_) hG_cont hG_bdd
   simp_rw [hf.laplaceTransform_subordinatorMeasure _ (Nat.cast_nonneg k)]
   exact (Real.continuous_exp.comp ((continuous_subtype_val.mul continuous_const).neg)).continuousAt
+
 /-- **Iterated Laplace transform (`(ℒ η_t^{g ∘ f})(s) = ∫ (ℒ η_u^f)(s) dη_t^g`).** -/
 theorem laplaceTransform_subordinatorMeasure_comp (hf : IsBernsteinFunction f)
     (hg : IsBernsteinFunction g) (t : ℝ≥0) {s : ℝ} (hs : 0 ≤ s) :
@@ -339,6 +364,7 @@ theorem laplaceTransform_subordinatorMeasure_comp (hf : IsBernsteinFunction f)
     ← hg.laplaceTransform_subordinatorMeasure t (hf.nonneg hs), laplaceTransform_apply]
   refine integral_congr_ae (Eventually.of_forall fun u ↦ ?_)
   dsimp only; rw [hf.laplaceTransform_subordinatorMeasure u hs, mul_comm]
+
 private lemma integrable_subordinatorExpectation (hf : IsBernsteinFunction f) (μ : Measure ℝ≥0)
     [IsFiniteMeasure μ] {ψ : ℝ≥0 → ℝ} (hψ_cont : Continuous ψ) {M : ℝ} (hM : 0 ≤ M)
     (hψ_bdd : ∀ r, ‖ψ r‖ ≤ M) :
@@ -350,6 +376,7 @@ private lemma integrable_subordinatorExpectation (hf : IsBernsteinFunction f) (�
     ((integrable_const M).mono' hψ_cont.aestronglyMeasurable (Eventually.of_forall hψ_bdd)).norm
     (integrable_const M) (Eventually.of_forall hψ_bdd))).trans ?_
   simp only [integral_const, smul_eq_mul]; nlinarith [hf.subordinatorMeasure_real_univ_le_one u]
+
 private lemma integrable_comp_subordinatorExpectation (hf : IsBernsteinFunction f)
     (μ : Measure ℝ≥0) [IsFiniteMeasure μ] (F : C(I, ℝ)) :
     Integrable (fun u : ℝ≥0 ↦ ∫ r : ℝ≥0, F (expNegUnitInterval r) ∂(subordinatorMeasure f u)) μ :=
@@ -410,6 +437,7 @@ theorem integral_subordinatorMeasure_comp (hf : IsBernsteinFunction f) (hg : IsB
     (hIχ.const_mul _) (Eventually.of_forall fun _ ↦ ?_))
   dsimp only [Pi.sub_apply]; rw [← dist_eq_norm]
   exact dist_integral_truncUnitIntervalMap_le _ hφ_cont hM_pos hφ_M hδ
+
 /-- Bundled `BoundedContinuousFunction` specialization of `integral_subordinatorMeasure_comp`. -/
 theorem integral_boundedContinuousFunction_subordinatorMeasure_comp (hf : IsBernsteinFunction f)
     (hg : IsBernsteinFunction g) (t : ℝ≥0) (φ : ℝ≥0 →ᵇ ℝ) :
@@ -417,6 +445,7 @@ theorem integral_boundedContinuousFunction_subordinatorMeasure_comp (hf : IsBern
       ∫ u : ℝ≥0, (∫ r : ℝ≥0, φ r ∂(subordinatorMeasure f u)) ∂(subordinatorMeasure g t) :=
   hf.integral_subordinatorMeasure_comp hg t φ.continuous
     ⟨‖φ‖, fun u ↦ by simpa only [Real.norm_eq_abs] using φ.norm_coe_le_norm u⟩
+
 /-- **Narrow convergence at `t = 0`.** `∫ u, φ u ∂(subordinatorMeasure f t) → φ 0` as `t → 0`. -/
 theorem tendsto_integral_subordinatorMeasure_zero (hf : IsBernsteinFunction f) {φ : ℝ≥0 → ℝ}
     (hφ_cont : Continuous φ) (hφ_bdd : ∃ M : ℝ, ∀ u : ℝ≥0, |φ u| ≤ M) :
@@ -424,6 +453,7 @@ theorem tendsto_integral_subordinatorMeasure_zero (hf : IsBernsteinFunction f) {
   have hφ_bdd' : ∃ M : ℝ, ∀ u : ℝ≥0, ‖φ u‖ ≤ M := by simpa only [Real.norm_eq_abs] using hφ_bdd
   simpa only [subordinatorMeasure_zero, integral_dirac] using
     (hf.continuous_integral_subordinatorMeasure hφ_cont hφ_bdd').tendsto 0
+
 /-- Right-limit form on `ℝ` (`t → 0⁺`) of `tendsto_integral_subordinatorMeasure_zero`. -/
 theorem tendsto_integral_subordinatorMeasure_nhdsGT_zero (hf : IsBernsteinFunction f)
     {φ : ℝ≥0 → ℝ} (hφ_cont : Continuous φ) (hφ_bdd : ∃ M : ℝ, ∀ u : ℝ≥0, |φ u| ≤ M) :
@@ -449,6 +479,7 @@ theorem continuous_orbit (x : X) : Continuous fun u : ℝ≥0 ↦ S u x := by
     (S.toStronglyContinuousSemigroup.continuous_realOperator_apply x).comp continuous_subtype_val
   simpa only [StronglyContinuousSemigroup.realOperator_coe, toStronglyContinuousSemigroup_apply]
     using hc
+
 /-- Every orbit `u ↦ S u x` is Bochner integrable against any finite Borel measure on `ℝ≥0`. -/
 theorem integrable_orbit (x : X) (μ : Measure ℝ≥0) [IsFiniteMeasure μ] :
     Integrable (fun u : ℝ≥0 ↦ S u x) μ :=
@@ -468,9 +499,11 @@ noncomputable def subordinateOp (f : ℝ → ℝ) (t : ℝ≥0) : X →L[ℝ] X 
       (S.integrable_orbit x _).norm (integrable_const ‖x‖)
       (Eventually.of_forall fun u ↦ S.norm_apply_le u x))).trans ?_
     simp only [integral_const, smul_eq_mul, le_rfl]
+
 /-- Definitional unfolding of `ContractionSemigroup.subordinateOp`. -/
 theorem subordinateOp_def (f : ℝ → ℝ) (t : ℝ≥0) :
     ⇑(S.subordinateOp f t) = fun x : X ↦ ∫ u : ℝ≥0, S u x ∂(subordinatorMeasure f t) := by rfl
+
 /-- Pointwise evaluation of `ContractionSemigroup.subordinateOp` as a Bochner integral against
 `subordinatorMeasure f t`. -/
 @[simp, grind =] theorem subordinateOp_apply (f : ℝ → ℝ) (t : ℝ≥0) (x : X) :
@@ -480,11 +513,13 @@ theorem subordinateOp_def (f : ℝ → ℝ) (t : ℝ≥0) :
 theorem norm_subordinateOp_le_measureReal_univ (f : ℝ → ℝ) (t : ℝ≥0) :
     ‖S.subordinateOp f t‖ ≤ (subordinatorMeasure f t).real univ := by
   rw [subordinateOp]; exact LinearMap.mkContinuous_norm_le _ measureReal_nonneg _
+
 /-- At `t = 0`, `ContractionSemigroup.subordinateOp` equals the identity operator on `X`. -/
 @[simp, grind =] theorem subordinateOp_zero (f : ℝ → ℝ) :
     S.subordinateOp f 0 = ContinuousLinearMap.id ℝ X := by
   ext x; simp only [subordinateOp_apply, subordinatorMeasure_zero, integral_dirac,
     ContinuousLinearMap.id_apply]; exact S.toStronglyContinuousSemigroup.map_zero_apply x
+
 private theorem subordinateOp_add {f : ℝ → ℝ} (hf : IsBernsteinFunction f) (s t : ℝ≥0) :
     S.subordinateOp f (s + t) = (S.subordinateOp f s).comp (S.subordinateOp f t) := by
   ext x; simp only [ContinuousLinearMap.comp_apply, subordinateOp_apply]
@@ -498,6 +533,7 @@ private theorem subordinateOp_add {f : ℝ → ℝ} (hf : IsBernsteinFunction f)
   dsimp only; rw [← (S u).integral_comp_comm (S.integrable_orbit x (subordinatorMeasure f t))]
   exact integral_congr_ae (Eventually.of_forall fun v ↦
     S.toStronglyContinuousSemigroup.map_add_apply u v x)
+
 private theorem continuousAt_subordinateOp_zero {f : ℝ → ℝ} (hf : IsBernsteinFunction f) (x : X) :
     ContinuousAt (fun t : ℝ≥0 ↦ S.subordinateOp f t x) 0 := by
   simp_rw [subordinateOp_apply]
@@ -512,9 +548,11 @@ noncomputable def subordinate {f : ℝ → ℝ} (hf : IsBernsteinFunction f) : C
     continuousAt_zero' := S.continuousAt_subordinateOp_zero hf
     contracting := fun t ↦ (S.norm_subordinateOp_le_measureReal_univ f t).trans
       (hf.subordinatorMeasure_real_univ_le_one t) }
+
 /-- Evaluating `ContractionSemigroup.subordinate` at `t : ℝ≥0` recovers `S.subordinateOp f t`. -/
 @[simp, grind =] theorem subordinate_apply {f : ℝ → ℝ} (hf : IsBernsteinFunction f) (t : ℝ≥0) :
     S.subordinate hf t = S.subordinateOp f t := by rw [subordinate]; rfl
+
 /-- Pointwise Bochner integral formula for `ContractionSemigroup.subordinate`. -/
 theorem subordinate_apply_apply {f : ℝ → ℝ} (hf : IsBernsteinFunction f) (t : ℝ≥0) (x : X) :
     S.subordinate hf t x = ∫ u : ℝ≥0, S u x ∂(subordinatorMeasure f t) := by rfl
@@ -524,13 +562,16 @@ theorem norm_subordinate_le_exp {f : ℝ → ℝ} (hf : IsBernsteinFunction f) (
     ‖S.subordinate hf t‖ ≤ Real.exp (-((t : ℝ) * f 0)) := by
   rw [subordinate_apply, ← hf.subordinatorMeasure_real_univ t]
   exact S.norm_subordinateOp_le_measureReal_univ f t
+
 /-- Contraction bound `‖S_t^f‖ ≤ 1` for the subordinate semigroup. -/
 theorem norm_subordinate_le_one {f : ℝ → ℝ} (hf : IsBernsteinFunction f) (t : ℝ≥0) :
     ‖S.subordinate hf t‖ ≤ 1 := (S.subordinate hf).contracting t
+
 /-- **Identity functoriality (`S^{\mathrm{id}} = S`).** -/
 @[simp, grind =] theorem subordinate_id : S.subordinate isBernsteinFunction_id = S := by
   ext t x; simp only [subordinate_apply, subordinateOp_apply, subordinatorMeasure_id,
     integral_dirac]
+
 /-- **Iterated functoriality (`(S^f)^g = S^{g ∘ f}`).** -/
 @[simp, grind =] theorem subordinate_subordinate {f g : ℝ → ℝ} (hf : IsBernsteinFunction f)
     (hg : IsBernsteinFunction g) :
@@ -603,6 +644,7 @@ private lemma lintegral_Ioi_exp_neg_mul_eq {c : ℝ} (hc : 0 < c) :
   rw [show c⁻¹ = ∫ r : ℝ in Ioi 0, Real.exp (-(c * r)) by rw [h]; ring]
   exact (ofReal_integral_eq_lintegral_ofReal hint
     (Eventually.of_forall fun _ ↦ Real.exp_nonneg _)).symm
+
 private lemma sigmaFinite_of_isBernsteinLevyMeasure {ν : Measure ℝ≥0}
     (hν : IsBernsteinLevyMeasure ν) : SigmaFinite ν := by
   let S : ℕ → Set ℝ≥0 := fun n ↦ if n = 0 then {0} else {u : ℝ≥0 | (1 / (n : ℝ)) ≤ min 1 (u : ℝ)}
@@ -617,13 +659,17 @@ private lemma sigmaFinite_of_isBernsteinLevyMeasure {ν : Measure ℝ≥0}
       exact ⟨n + 1, by
         simpa only [S, Nat.succ_ne_zero, ↓reduceIte, Set.mem_ofPred_eq, Nat.cast_add,
           Nat.cast_one] using hn.le⟩
+
 private noncomputable abbrev phillipsWeight (u : ℝ≥0) : ℝ≥0∞ :=
   ENNReal.ofReal ((u : ℝ) / (1 + (u : ℝ)))
+
 private lemma phillipsWeight_le_one (u : ℝ≥0) : phillipsWeight u ≤ 1 :=
   ENNReal.ofReal_one ▸ ENNReal.ofReal_le_ofReal
     ((div_le_one (by positivity)).mpr (by linarith [u.coe_nonneg]))
+
 private noncomputable def phillipsMeasure (f : ℝ → ℝ) (h : ℝ) : Measure ℝ≥0 :=
   ENNReal.ofReal h⁻¹ • (subordinatorMeasure f h.toNNReal).withDensity phillipsWeight
+
 private instance isFiniteMeasure_phillipsMeasure (f : ℝ → ℝ) (h : ℝ) :
     IsFiniteMeasure (phillipsMeasure f h) := by
   have h1 : IsFiniteMeasure ((subordinatorMeasure f h.toNNReal).withDensity phillipsWeight) :=
@@ -631,6 +677,7 @@ private instance isFiniteMeasure_phillipsMeasure (f : ℝ → ℝ) (h : ℝ) :
       (by simp [measure_lt_top])))
   refine ⟨?_⟩; dsimp only [phillipsMeasure]; rw [smul_apply, smul_eq_mul]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
+
 private lemma isFiniteMeasure_withDensity_phillipsWeight {ν : Measure ℝ≥0}
     (hν : IsBernsteinLevyMeasure ν) : IsFiniteMeasure (ν.withDensity phillipsWeight) := by
   refine isFiniteMeasure_withDensity (ne_of_lt ((lintegral_mono fun u ↦ ENNReal.ofReal_le_ofReal
@@ -638,14 +685,17 @@ private lemma isFiniteMeasure_withDensity_phillipsWeight {ν : Measure ℝ≥0}
       (div_le_self u.coe_nonneg (by linarith [u.coe_nonneg])))).trans_lt ?_))
   rw [← ofReal_integral_eq_lintegral_ofReal hν.integrable_min_one
     (Eventually.of_forall fun u ↦ le_min zero_le_one u.coe_nonneg)]; exact ENNReal.ofReal_lt_top
+
 private noncomputable def phillipsLimitMeasure (b : ℝ) (ν : Measure ℝ≥0) : Measure ℝ≥0 :=
   ENNReal.ofReal b • Measure.dirac 0 + ν.withDensity phillipsWeight
+
 private lemma isFiniteMeasure_phillipsLimitMeasure (b : ℝ) {ν : Measure ℝ≥0}
     (hν : IsBernsteinLevyMeasure ν) : IsFiniteMeasure (phillipsLimitMeasure b ν) := by
   have h1 : IsFiniteMeasure (ENNReal.ofReal b • Measure.dirac (0 : ℝ≥0)) :=
     ⟨by simp [ENNReal.ofReal_lt_top]⟩
   have h2 := isFiniteMeasure_withDensity_phillipsWeight hν
   dsimp only [phillipsLimitMeasure]; infer_instance
+
 private lemma lintegral_withDensity_phillipsWeight_exp (ρ : Measure ℝ≥0) [SigmaFinite ρ] (k : ℕ) :
     ∫⁻ u : ℝ≥0, ENNReal.ofReal (Real.exp (-((k : ℝ) * (u : ℝ)))) ∂(ρ.withDensity phillipsWeight) =
       ∫⁻ r : ℝ in Ioi 0, ENNReal.ofReal (Real.exp (-r)) *
@@ -668,6 +718,7 @@ private lemma lintegral_withDensity_phillipsWeight_exp (ρ : Measure ℝ≥0) [S
       ← ENNReal.ofReal_mul (by positivity)]; congr 1; ring
   simp_rw [hstep]; rw [lintegral_lintegral_swap (by fun_prop)]
   exact setLIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ lintegral_const_mul _ (by fun_prop)
+
 private lemma lintegral_phillipsMeasure_exp_eq {f : ℝ → ℝ} (hf : IsBernsteinFunction f) {h : ℝ}
     (hh : 0 < h) (k : ℕ) :
     ∫⁻ u : ℝ≥0, ENNReal.ofReal (Real.exp (-((k : ℝ) * (u : ℝ)))) ∂(phillipsMeasure f h) =
@@ -696,6 +747,7 @@ private lemma lintegral_phillipsMeasure_exp_eq {f : ℝ → ℝ} (hf : IsBernste
       (hdf.const_mul h).neg).exp.deriv
   rw [← hmom, hd_exp, ← ENNReal.ofReal_mul (Real.exp_nonneg _),
     ← ENNReal.ofReal_mul (by positivity)]; congr 1; field_simp
+
 private lemma lintegral_phillipsLimitMeasure_exp_eq {f : ℝ → ℝ} {a b : ℝ} (hb : 0 ≤ b)
     {ν : Measure ℝ≥0} (hν : IsBernsteinLevyMeasure ν)
     (hf_eq : Set.EqOn f (bernsteinLevyKhintchineExponent a b ν) (Ici 0)) (k : ℕ) :
@@ -725,6 +777,7 @@ private lemma lintegral_phillipsLimitMeasure_exp_eq {f : ℝ → ℝ} {a b : ℝ
     (hf_eq.mono Ioi_subset_Ici_self).eventuallyEq_of_mem (isOpen_Ioi.mem_nhds hs_pos)
   rw [hev.deriv_eq, deriv_bernsteinLevyKhintchineExponent hν.integrable_min_one a b hs_pos]
   congr 1; ring
+
 private lemma tendsto_laplaceTransform_phillipsMeasure {f : ℝ → ℝ} (hf : IsBernsteinFunction f)
     {a b : ℝ} (hb : 0 ≤ b) {ν : Measure ℝ≥0} (hν : IsBernsteinLevyMeasure ν)
     (hf_eq : Set.EqOn f (bernsteinLevyKhintchineExponent a b ν) (Ici 0)) (k : ℕ) :
@@ -784,6 +837,7 @@ private noncomputable def phillipsKernel {x : X} (hx : x ∈ S.toStronglyContinu
     (u : ℝ≥0) : X :=
   if u = 0 then genApply S.toStronglyContinuousSemigroup hx
   else ((1 + (u : ℝ)) / (u : ℝ)) • (S u x - x)
+
 private lemma smul_phillipsKernel_eq {x : X} (hx : x ∈ S.toStronglyContinuousSemigroup.domain)
     (u : ℝ≥0) : ((u : ℝ) / (1 + (u : ℝ))) • S.phillipsKernel hx u = S u x - x := by
   dsimp only [phillipsKernel]; split_ifs with hu
@@ -793,6 +847,7 @@ private lemma smul_phillipsKernel_eq {x : X} (hx : x ∈ S.toStronglyContinuousS
     have h1_ne : 1 + (u : ℝ) ≠ 0 := by positivity
     rw [smul_smul, show (u : ℝ) / (1 + (u : ℝ)) * ((1 + (u : ℝ)) / (u : ℝ)) = 1 by field_simp,
       one_smul]
+
 private lemma integral_withDensity_phillipsWeight_kernel {x : X}
     (hx : x ∈ S.toStronglyContinuousSemigroup.domain) (ρ : Measure ℝ≥0) :
     ∫ u : ℝ≥0, S.phillipsKernel hx u ∂(ρ.withDensity phillipsWeight) =
@@ -843,6 +898,7 @@ theorem integrable_orbit_sub_of_isBernsteinLevyMeasure {ν : Measure ℝ≥0}
     (hν : IsBernsteinLevyMeasure ν) {x : X} (hx : x ∈ S.toStronglyContinuousSemigroup.domain) :
     Integrable (fun u : ℝ≥0 ↦ S u x - x) ν :=
   S.integrable_orbit_sub_of_integrable_min_one hν.integrable_min_one hx
+
 private lemma continuous_phillipsKernel {x : X} (hx : x ∈ S.toStronglyContinuousSemigroup.domain) :
     Continuous (S.phillipsKernel hx) := by
   refine continuous_iff_continuousAt.mpr fun u₀ ↦ ?_
@@ -869,6 +925,7 @@ private lemma continuous_phillipsKernel {x : X} (hx : x ∈ S.toStronglyContinuo
       ).congr_of_eventuallyEq ?_
     filter_upwards [isOpen_compl_singleton.mem_nhds hu₀] with u (hu : u ≠ 0)
     simp only [phillipsKernel, hu, ↓reduceIte]; rfl
+
 private lemma norm_phillipsKernel_le {x : X} (hx : x ∈ S.toStronglyContinuousSemigroup.domain)
     (u : ℝ≥0) :
     ‖S.phillipsKernel hx u‖ ≤ ‖genApply S.toStronglyContinuousSemigroup hx‖ + 2 * ‖x‖ := by
@@ -884,6 +941,7 @@ private lemma norm_phillipsKernel_le {x : X} (hx : x ∈ S.toStronglyContinuousS
           (mul_le_mul_of_nonneg_left (S.norm_orbit_sub_le_mul_generator hx u)
             (inv_nonneg.mpr hu_pos.le)) (norm_sub_le _ _)
       _ ≤ ‖Ax‖ + 2 * ‖x‖ := by rw [inv_mul_cancel_left₀ hu_pos.ne']; linarith [S.norm_apply_le u x]
+
 private lemma tendsto_subordinate_genQuot {f : ℝ → ℝ} (hf : IsBernsteinFunction f) {a b : ℝ}
     (hb : 0 ≤ b) {ν : Measure ℝ≥0} (hν : IsBernsteinLevyMeasure ν)
     (hf_eq : Set.EqOn f (bernsteinLevyKhintchineExponent a b ν) (Ici 0))
@@ -940,6 +998,7 @@ theorem mem_subordinate_domain {f : ℝ → ℝ} (hf : IsBernsteinFunction f) {x
   obtain ⟨a, b, ν, -, hb, hν, hf_eq⟩ := hf.exists_eqOn_bernsteinLevyKhintchineExponent
   exact ((S.subordinate hf).toStronglyContinuousSemigroup.mem_domain_iff_tendsto x).mpr
     ⟨_, S.tendsto_subordinate_genQuot hf hb hν hf_eq hx⟩
+
 /-- The generator domain `D(A)` of `S` is contained in `D(A^f)` for `S.subordinate hf`. -/
 theorem subordinate_domain_ge {f : ℝ → ℝ} (hf : IsBernsteinFunction f) :
     S.toStronglyContinuousSemigroup.domain ≤
@@ -960,6 +1019,7 @@ theorem generator_subordinate {f : ℝ → ℝ} (hf : IsBernsteinFunction f) {a 
         ⟨x, by rwa [StronglyContinuousSemigroup.generator_domain]⟩ + ∫ u : ℝ≥0, (S u x - x) ∂ν :=
   (S.subordinate hf).toStronglyContinuousSemigroup.generator_eq_of_tendsto
     (S.mem_subordinate_domain hf hx) (S.tendsto_subordinate_genQuot hf hb hν hf_eq hx)
+
 /-- Specialization of `generator_subordinate` to `bernsteinLevyKhintchineExponent a b ν`. -/
 theorem generator_subordinate_bernsteinLevyKhintchineExponent {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     {ν : Measure ℝ≥0} (hν : IsBernsteinLevyMeasure ν) {x : X}

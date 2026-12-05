@@ -4,12 +4,32 @@ public import PaperLib.Probability.JumpDirichletHeatKernel.JumpGreenTime
 public import PaperLib.Probability.JumpDirichletHeatKernel.JumpSmallTime
 
 /-!
-# Pointwise and Penalized Resolvents for Jump Dirichlet Kernels
+# Pointwise Whole-Space Resolvents for Jump Dirichlet Kernels
 
-Constructs the pointwise whole-space resolvent `pointwiseResolvent`, the Neumann-series penalized
-resolvent `penalizedResolvent` on a closed obstacle `F`, the open-domain pointwise resolvent
-`openResolvent`, and proves the strong convergence, exterior comparison, and $K$-killing limits
-required for Green balayage.
+Constructs the pointwise whole-space semigroup `pointwiseSemigroup` and $\lambda$-resolvent
+`pointwiseResolvent` for the canonical jump heat kernel `pCan`, establishes their basic
+measurability, boundedness, linearity, semigroup, and resolvent-identity properties, and connects
+`pointwiseResolvent` to the Green resolvent kernel and Green potential as $\lambda \to 0^+$.
+
+## Main definitions
+
+* `ProbabilityTheory.pointwiseSemigroup`: pointwise whole-space semigroup action $P_t f(x)$.
+* `ProbabilityTheory.pointwiseResolvent`: pointwise whole-space $\lambda$-resolvent
+  $R_\lambda f(x) = \int_0^\infty e^{-\lambda t} P_t f(x)\,dt$.
+
+## Main results
+
+* `ProbabilityTheory.pointwiseSemigroup_semigroup`: Chapman–Kolmogorov semigroup identity for
+  `pointwiseSemigroup`.
+* `ProbabilityTheory.pointwiseResolvent_remainder`: remainder formula splitting $R_\lambda f(x)$
+  at time $t > 0$.
+* `ProbabilityTheory.pointwiseResolvent_sub_add`: resolvent identity relating $R_\lambda$ and
+  $R_{\lambda + c}$.
+* `ProbabilityTheory.pointwiseResolvent_eq_integral_greenResolventKernel`: kernel representation
+  of `pointwiseResolvent` via `greenResolventKernel`.
+* `ProbabilityTheory.tendsto_pointwiseResolvent_zero`: convergence of `pointwiseResolvent` to
+  the Green potential as $\lambda \to 0^+$ in the transient regime for continuous compactly
+  supported functions.
 -/
 
 @[expose] public section

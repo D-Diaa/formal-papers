@@ -89,6 +89,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 section Helpers
 
 private lemma one_comp_eq (A : H →L[𝕜] H) : (1 : H →L[𝕜] H) ∘L A = A := one_mul A
+
 private lemma comp_one_eq (A : H →L[𝕜] H) : A ∘L (1 : H →L[𝕜] H) = A := mul_one A
 
 private lemma opNorm_pow_le (A : H →L[𝕜] H) (n : ℕ) : ‖A ^ n‖ ≤ ‖A‖ ^ n := by
@@ -161,6 +162,7 @@ theorem signedPow_def (T : H →L[𝕜] H) (m : ℤ) :
     signedPow T m = match m with | Int.ofNat n => T ^ n | Int.negSucc n => (T†) ^ (n + 1) := by rfl
 
 @[simp, grind =] theorem signedPow_zero (T : H →L[𝕜] H) : signedPow T 0 = 1 := by rfl
+
 @[simp, grind =] theorem signedPow_ofNat (T : H →L[𝕜] H) (m : ℕ) : signedPow T (m : ℤ) = T ^ m := by
   rfl
 

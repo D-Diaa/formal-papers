@@ -1170,16 +1170,22 @@ private structure AdaptedNormCopy (_ : RealNormBundle (V := V)) where
   val : V
 
 private instance instAdaptedZero (ν : RealNormBundle (V := V)) : Zero (AdaptedNormCopy ν) := ⟨⟨0⟩⟩
+
 private instance instAdaptedAdd (ν : RealNormBundle (V := V)) :
     Add (AdaptedNormCopy ν) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance instAdaptedNeg (ν : RealNormBundle (V := V)) :
     Neg (AdaptedNormCopy ν) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance instAdaptedSub (ν : RealNormBundle (V := V)) :
     Sub (AdaptedNormCopy ν) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance instAdaptedNSMul (ν : RealNormBundle (V := V)) :
     SMul ℕ (AdaptedNormCopy ν) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 private instance instAdaptedZSMul (ν : RealNormBundle (V := V)) :
     SMul ℤ (AdaptedNormCopy ν) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
+
 private instance instAdaptedRSMul (ν : RealNormBundle (V := V)) :
     SMul ℝ (AdaptedNormCopy ν) := ⟨fun c x ↦ ⟨c • x.val⟩⟩
 

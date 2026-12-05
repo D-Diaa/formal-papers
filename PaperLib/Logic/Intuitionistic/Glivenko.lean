@@ -65,6 +65,7 @@ def toRegularHeytingHom : HeytingHom H (Regular H) where
 /-- Pointwise evaluation of `Heyting.Regular.toRegularHeytingHom H` returns `toRegular a`. -/
 @[simp, grind =] lemma toRegularHeytingHom_apply (a : H) :
     toRegularHeytingHom H a = toRegular a := rfl
+
 /-- Underlying element in `H` of `Heyting.Regular.toRegularHeytingHom H a` is `aᶜᶜ`. -/
 @[norm_cast, grind =] lemma coe_toRegularHeytingHom_apply (a : H) :
     ((toRegularHeytingHom H a : Regular H) : H) = aᶜᶜ := rfl
@@ -136,22 +137,29 @@ def goedelGentzen : IntFormula P → IntFormula P
 
 /-- Gödel–Gentzen translation of an atomic variable `var p` is `¬¬(var p)`. -/
 @[simp, grind =] lemma goedelGentzen_var (p : P) : (var p).goedelGentzen = (var p).neg.neg := rfl
+
 /-- Gödel–Gentzen translation fixes falsum `bot`. -/
 @[simp, grind =] lemma goedelGentzen_bot : (bot : IntFormula P).goedelGentzen = bot := rfl
+
 /-- Gödel–Gentzen translation commutes with conjunction. -/
 @[simp, grind =] lemma goedelGentzen_and (φ ψ : IntFormula P) :
     (φ.and ψ).goedelGentzen = φ.goedelGentzen.and ψ.goedelGentzen := rfl
+
 /-- Gödel–Gentzen translation sends `φ.or ψ` to `¬(¬φ^GG ∧ ¬ψ^GG)`. -/
 @[simp, grind =] lemma goedelGentzen_or (φ ψ : IntFormula P) :
     (φ.or ψ).goedelGentzen = (φ.goedelGentzen.neg.and ψ.goedelGentzen.neg).neg := rfl
+
 /-- Gödel–Gentzen translation commutes with implication. -/
 @[simp, grind =] lemma goedelGentzen_imp (φ ψ : IntFormula P) :
     (φ.imp ψ).goedelGentzen = φ.goedelGentzen.imp ψ.goedelGentzen := rfl
+
 /-- Gödel–Gentzen translation fixes syntactic verum `top`. -/
 @[simp, grind =] lemma goedelGentzen_top : (top : IntFormula P).goedelGentzen = top := rfl
+
 /-- Gödel–Gentzen translation commutes with syntactic negation. -/
 @[simp, grind =] lemma goedelGentzen_neg (φ : IntFormula P) :
     φ.neg.goedelGentzen = φ.goedelGentzen.neg := rfl
+
 /-- Gödel–Gentzen translation commutes with syntactic bi-implication. -/
 @[simp, grind =] lemma goedelGentzen_biimp (φ ψ : IntFormula P) :
     (φ.biimp ψ).goedelGentzen = φ.goedelGentzen.biimp ψ.goedelGentzen := rfl
@@ -175,14 +183,18 @@ def kolmogorov : IntFormula P → IntFormula P
 
 /-- Kolmogorov translation of an atomic variable `var p` is `¬¬(var p)`. -/
 @[simp, grind =] lemma kolmogorov_var (p : P) : (var p).kolmogorov = (var p).neg.neg := rfl
+
 /-- Kolmogorov translation of falsum `bot` is `¬¬⊥`. -/
 @[simp, grind =] lemma kolmogorov_bot : (bot : IntFormula P).kolmogorov = bot.neg.neg := rfl
+
 /-- Kolmogorov translation of a conjunction wraps the conjunction of translations in `¬¬`. -/
 @[simp, grind =] lemma kolmogorov_and (φ ψ : IntFormula P) :
     (φ.and ψ).kolmogorov = (φ.kolmogorov.and ψ.kolmogorov).neg.neg := rfl
+
 /-- Kolmogorov translation of a disjunction wraps the disjunction of translations in `¬¬`. -/
 @[simp, grind =] lemma kolmogorov_or (φ ψ : IntFormula P) :
     (φ.or ψ).kolmogorov = (φ.kolmogorov.or ψ.kolmogorov).neg.neg := rfl
+
 /-- Kolmogorov translation of an implication wraps the implication of translations in `¬¬`. -/
 @[simp, grind =] lemma kolmogorov_imp (φ ψ : IntFormula P) :
     (φ.imp ψ).kolmogorov = (φ.kolmogorov.imp ψ.kolmogorov).neg.neg := rfl

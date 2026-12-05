@@ -38,18 +38,24 @@ open Descriptive Function MeasureTheory Set
 
 /-- Relational graph `{(y, x) : Y × X | y ∈ φ x}` of a partial equivalence `φ : PEquiv X Y`. -/
 def PEquiv.relGraph {X Y : Type*} (φ : PEquiv X Y) : Set (Y × X) := {p : Y × X | p.1 ∈ φ p.2}
+
 theorem PEquiv.relGraph_def {X Y : Type*} (φ : PEquiv X Y) :
     φ.relGraph = {p : Y × X | p.1 ∈ φ p.2} := rfl
+
 @[simp, grind =] theorem PEquiv.mem_relGraph {X Y : Type*} {φ : PEquiv X Y} {y : Y} {x : X} :
     (y, x) ∈ φ.relGraph ↔ y ∈ φ x := Iff.rfl
+
 @[simp, grind =] theorem PEquiv.relGraph_bot {X Y : Type*} : (⊥ : PEquiv X Y).relGraph = ∅ := by
   ext ⟨y, x⟩; simp [PEquiv.relGraph_def]
+
 /-- The relational graph of `φ.symm` is the swapped image of `φ.relGraph`. -/
 theorem PEquiv.relGraph_symm {X Y : Type*} (φ : PEquiv X Y) :
     φ.symm.relGraph = Prod.swap '' φ.relGraph := by ext ⟨x, y⟩; simp [PEquiv.mem_iff_mem φ]
+
 /-- Monotonicity of `PEquiv.relGraph` under `PEquiv` order inclusion. -/
 theorem PEquiv.relGraph_mono {X Y : Type*} {φ ψ : PEquiv X Y} (h : φ ≤ ψ) :
     φ.relGraph ⊆ ψ.relGraph := fun ⟨y, x⟩ hy ↦ PEquiv.le_def.mp h x y hy
+
 /-- The relational graph of `φ.toPEquiv` is the swapped image of `φ.source.graphOn φ`. -/
 theorem PartialEquiv.relGraph_toPEquiv {X Y : Type*} (φ : PartialEquiv X Y) :
     φ.toPEquiv.relGraph = Prod.swap '' φ.source.graphOn φ := by
@@ -64,32 +70,45 @@ section Pseudogroup
 variable {X : Type*} (G : SimpleGraph X)
 /-- Extended point-to-set graph distance `sInf (G.edist x '' A)` (`⊤` when `A = ∅`). -/
 noncomputable def infEdist (x : X) (A : Set X) : ℕ∞ := sInf (G.edist x '' A)
+
 theorem infEdist_def (x : X) (A : Set X) : G.infEdist x A = sInf (G.edist x '' A) := rfl
+
 @[simp, grind =] theorem infEdist_empty (x : X) : G.infEdist x ∅ = ⊤ := by simp [infEdist_def]
+
 @[simp, grind =] theorem infEdist_singleton (x y : X) : G.infEdist x {y} = G.edist x y := by
   simp [infEdist_def]
+
 /-- Point-to-set distance is bounded above by the distance to any element `y ∈ A`. -/
 theorem infEdist_le_edist {x y : X} {A : Set X} (hy : y ∈ A) : G.infEdist x A ≤ G.edist x y :=
   sInf_le (Set.mem_image_of_mem _ hy)
+
 /-- Every element `x ∈ A` has point-to-set distance `0` to `A`. -/
 theorem infEdist_eq_zero_of_mem {x : X} {A : Set X} (hx : x ∈ A) : G.infEdist x A = 0 :=
   le_antisymm ((G.infEdist_le_edist hx).trans_eq edist_self) zero_le
+
 /-- Antitonicity of `SimpleGraph.infEdist` in the target set. -/
 theorem infEdist_anti {x : X} {A B : Set X} (h : A ⊆ B) : G.infEdist x B ≤ G.infEdist x A :=
   sInf_le_sInf (Set.image_mono h)
+
 /-- Closed `k`-neighborhood `{x : X | G.infEdist x A ≤ k}` around `A : Set X` in `G`. -/
 def setMetricBall (k : ℕ) (A : Set X) : Set X := {x : X | G.infEdist x A ≤ k}
+
 theorem setMetricBall_def (k : ℕ) (A : Set X) :
     G.setMetricBall k A = {x : X | G.infEdist x A ≤ k} := rfl
+
 @[simp, grind =] theorem mem_setMetricBall {k : ℕ} {A : Set X} {x : X} :
     x ∈ G.setMetricBall k A ↔ G.infEdist x A ≤ k := Iff.rfl
+
 /-- A partial bijection `φ : PEquiv X X` has **bounded displacement** in `G` if there exists
 `k : ℕ` with `G.edist y x ≤ k` whenever `y ∈ φ x`. -/
 def IsBoundedPartialBij (φ : PEquiv X X) : Prop := ∃ k : ℕ, ∀ x y : X, y ∈ φ x → G.edist y x ≤ k
+
 theorem isBoundedPartialBij_def (φ : PEquiv X X) :
     G.IsBoundedPartialBij φ = (∃ k : ℕ, ∀ x y : X, y ∈ φ x → G.edist y x ≤ k) := rfl
+
 @[simp, grind =] theorem isBoundedPartialBij_iff {φ : PEquiv X X} :
     G.IsBoundedPartialBij φ ↔ ∃ k : ℕ, ∀ x y : X, y ∈ φ x → G.edist y x ≤ k := Iff.rfl
+
 /-- Characterization of bounded displacement via inclusion of `φ.relGraph` in some `G.distRelSet k`.
 -/
 theorem isBoundedPartialBij_iff_relGraph_subset_distRelSet {φ : PEquiv X X} :
@@ -97,6 +116,7 @@ theorem isBoundedPartialBij_iff_relGraph_subset_distRelSet {φ : PEquiv X X} :
   simp only [isBoundedPartialBij_iff, Set.subset_def, Prod.forall, PEquiv.mem_relGraph,
     mem_distRelSet]
   exact ⟨fun ⟨k, hk⟩ ↦ ⟨k, fun y x hyx ↦ hk x y hyx⟩, fun ⟨k, hk⟩ ↦ ⟨k, fun x y hyx ↦ hk y x hyx⟩⟩
+
 /-- Characterization of bounded displacement by finiteness of the supremum displacement over
 `φ.relGraph`. -/
 theorem isBoundedPartialBij_iff_iSup_lt_top {φ : PEquiv X X} :
@@ -106,13 +126,16 @@ theorem isBoundedPartialBij_iff_iSup_lt_top {φ : PEquiv X X} :
     fun hlt ↦ ?_⟩
   lift (⨆ p : φ.relGraph, G.edist p.1.1 p.1.2) to ℕ using hlt.ne with k hk
   exact ⟨k, fun x y hy ↦ hk ▸ le_iSup (fun p : φ.relGraph ↦ G.edist p.1.1 p.1.2) ⟨(y, x), hy⟩⟩
+
 /-- The empty partial equivalence `⊥ : PEquiv X X` has bounded displacement in `G`. -/
 theorem isBoundedPartialBij_bot : G.IsBoundedPartialBij ⊥ :=
   ⟨0, fun _ _ h ↦ False.elim (Option.not_mem_none _ h)⟩
+
 /-- The identity partial equivalence `PEquiv.refl X` has bounded displacement in `G`. -/
 theorem isBoundedPartialBij_refl : G.IsBoundedPartialBij (PEquiv.refl X) :=
   ⟨0, fun x y h ↦ by
     simp only [PEquiv.refl_apply, Option.mem_def, Option.some.injEq] at h; subst h; simp⟩
+
 /-- Every partial identity `PEquiv.ofSet s` has bounded displacement in `G`. -/
 theorem isBoundedPartialBij_ofSet (s : Set X) [DecidablePred (· ∈ s)] :
     G.IsBoundedPartialBij (PEquiv.ofSet s) :=
@@ -122,47 +145,60 @@ variable {G}
 theorem IsBoundedPartialBij.mono {φ ψ : PEquiv X X} (hle : ψ ≤ φ)
     (hφ : G.IsBoundedPartialBij φ) : G.IsBoundedPartialBij ψ :=
   let ⟨k, hk⟩ := hφ; ⟨k, fun x y hy ↦ hk x y (PEquiv.le_def.mp hle x y hy)⟩
+
 /-- Bounded displacement is preserved under inversion `PEquiv.symm`. -/
 theorem IsBoundedPartialBij.symm {φ : PEquiv X X} (hφ : G.IsBoundedPartialBij φ) :
     G.IsBoundedPartialBij φ.symm :=
   let ⟨k, hk⟩ := hφ; ⟨k, fun x y h ↦ edist_comm.trans_le (hk y x ((PEquiv.mem_iff_mem φ).mp h))⟩
+
 /-- Bounded displacement is preserved under composition `PEquiv.trans`. -/
 theorem IsBoundedPartialBij.trans {φ ψ : PEquiv X X} (hφ : G.IsBoundedPartialBij φ)
     (hψ : G.IsBoundedPartialBij ψ) : G.IsBoundedPartialBij (φ.trans ψ) := by
   obtain ⟨k₁, hk₁⟩ := hφ; obtain ⟨k₂, hk₂⟩ := hψ; refine ⟨k₂ + k₁, fun x z h ↦ ?_⟩
   obtain ⟨y, hy, hz⟩ := (PEquiv.mem_trans φ ψ x z).mp h
   exact G.edist_triangle.trans ((add_le_add (hk₂ y z hz) (hk₁ x y hy)).trans_eq (by norm_cast))
+
 variable (G) in
 /-- The **full pseudogroup** `G.fullPseudogroup : Set (PEquiv X X)` of partial bijections on `X`
 having bounded displacement in `G`. -/
 def fullPseudogroup : Set (PEquiv X X) := {φ : PEquiv X X | G.IsBoundedPartialBij φ}
+
 theorem fullPseudogroup_def (G : SimpleGraph X) :
     G.fullPseudogroup = {φ : PEquiv X X | G.IsBoundedPartialBij φ} := rfl
+
 @[simp, grind =] theorem mem_fullPseudogroup_iff {φ : PEquiv X X} :
     φ ∈ G.fullPseudogroup ↔ G.IsBoundedPartialBij φ := Iff.rfl
+
 /-- The empty partial equivalence `⊥ : PEquiv X X` belongs to `G.fullPseudogroup`. -/
 theorem bot_mem_fullPseudogroup (G : SimpleGraph X) : (⊥ : PEquiv X X) ∈ G.fullPseudogroup :=
   G.isBoundedPartialBij_bot
+
 /-- `PEquiv.refl X` belongs to `G.fullPseudogroup`. -/
 theorem refl_mem_fullPseudogroup (G : SimpleGraph X) : PEquiv.refl X ∈ G.fullPseudogroup :=
   G.isBoundedPartialBij_refl
+
 /-- Every partial identity `PEquiv.ofSet s` belongs to `G.fullPseudogroup`. -/
 theorem ofSet_mem_fullPseudogroup (G : SimpleGraph X) (s : Set X) [DecidablePred (· ∈ s)] :
     PEquiv.ofSet s ∈ G.fullPseudogroup := G.isBoundedPartialBij_ofSet s
+
 /-- `G.fullPseudogroup` is downward closed under restriction `ψ ≤ φ`. -/
 theorem mem_fullPseudogroup_of_le {φ ψ : PEquiv X X} (hle : ψ ≤ φ)
     (hφ : φ ∈ G.fullPseudogroup) : ψ ∈ G.fullPseudogroup := hφ.mono hle
+
 /-- `G.fullPseudogroup` is closed under inversion `PEquiv.symm`. -/
 theorem symm_mem_fullPseudogroup {φ : PEquiv X X} (hφ : φ ∈ G.fullPseudogroup) :
     φ.symm ∈ G.fullPseudogroup := hφ.symm
+
 /-- `G.fullPseudogroup` is closed under composition `PEquiv.trans`. -/
 theorem trans_mem_fullPseudogroup {φ ψ : PEquiv X X} (hφ : φ ∈ G.fullPseudogroup)
     (hψ : ψ ∈ G.fullPseudogroup) : φ.trans ψ ∈ G.fullPseudogroup := hφ.trans hψ
+
 /-- Every Borel partial bijection `φ : PartialEquiv X X` of `G` has displacement `≤ 1` in `G`. -/
 theorem IsBorelPartialBijection.isBoundedPartialBij_toPEquiv [MeasurableSpace X]
     {φ : PartialEquiv X X} (h : G.IsBorelPartialBijection φ) :
     G.IsBoundedPartialBij φ.toPEquiv :=
   ⟨1, fun _ _ hy ↦ (G.edist_le (Walk.cons (h.adj_of_mem_toPEquiv hy).symm .nil)).trans_eq (by simp)⟩
+
 /-- Every Borel partial bijection `φ : PartialEquiv X X` of `G` satisfies
 `φ.toPEquiv ∈ G.fullPseudogroup`. -/
 theorem IsBorelPartialBijection.toPEquiv_mem_fullPseudogroup [MeasurableSpace X]
@@ -181,34 +217,42 @@ def IsQuasiIsometryWith (l c : ℝ) (γ : X → Y) : Prop :=
     (∀ (x₁ x₂ : X) (d₁ d₂ : ℕ), G.edist x₁ x₂ = d₁ → G'.edist (γ x₁) (γ x₂) = d₂ →
       l⁻¹ * (d₁ : ℝ) - c ≤ (d₂ : ℝ) ∧ (d₂ : ℝ) ≤ l * (d₁ : ℝ) + c) ∧
     (⨆ y : Y, G'.infEdist y (Set.range γ)) < ⊤
+
 theorem isQuasiIsometryWith_def (G : SimpleGraph X) (G' : SimpleGraph Y) (l c : ℝ) (γ : X → Y) :
     G.IsQuasiIsometryWith G' l c γ =
       (1 ≤ l ∧ 0 ≤ c ∧ (∀ x₁ x₂ : X, G.edist x₁ x₂ < ⊤ ↔ G'.edist (γ x₁) (γ x₂) < ⊤) ∧
         (∀ (x₁ x₂ : X) (d₁ d₂ : ℕ), G.edist x₁ x₂ = d₁ → G'.edist (γ x₁) (γ x₂) = d₂ →
           l⁻¹ * (d₁ : ℝ) - c ≤ (d₂ : ℝ) ∧ (d₂ : ℝ) ≤ l * (d₁ : ℝ) + c) ∧
         (⨆ y : Y, G'.infEdist y (Set.range γ)) < ⊤) := rfl
+
 @[simp, grind =] theorem isQuasiIsometryWith_iff {l c : ℝ} {γ : X → Y} :
     G.IsQuasiIsometryWith G' l c γ ↔
       1 ≤ l ∧ 0 ≤ c ∧ (∀ x₁ x₂ : X, G.edist x₁ x₂ < ⊤ ↔ G'.edist (γ x₁) (γ x₂) < ⊤) ∧
         (∀ (x₁ x₂ : X) (d₁ d₂ : ℕ), G.edist x₁ x₂ = d₁ → G'.edist (γ x₁) (γ x₂) = d₂ →
           l⁻¹ * (d₁ : ℝ) - c ≤ (d₂ : ℝ) ∧ (d₂ : ℝ) ≤ l * (d₁ : ℝ) + c) ∧
         (⨆ y : Y, G'.infEdist y (Set.range γ)) < ⊤ := Iff.rfl
+
 variable (G G') in
 /-- A map `γ : X → Y` is a **quasi-isometry** (`G.IsQuasiIsometry G' γ`) if it is an
 `(l, c)`-quasi-isometry for some `l, c : ℝ`. -/
 def IsQuasiIsometry (γ : X → Y) : Prop := ∃ l c : ℝ, G.IsQuasiIsometryWith G' l c γ
+
 theorem isQuasiIsometry_def (G : SimpleGraph X) (G' : SimpleGraph Y) (γ : X → Y) :
     G.IsQuasiIsometry G' γ = (∃ l c : ℝ, G.IsQuasiIsometryWith G' l c γ) := rfl
+
 @[simp, grind =] theorem isQuasiIsometry_iff {γ : X → Y} :
     G.IsQuasiIsometry G' γ ↔ ∃ l c : ℝ, G.IsQuasiIsometryWith G' l c γ := Iff.rfl
+
 /-- Every quasi-isometry preserves and reflects membership in `SimpleGraph.equivRelSet`. -/
 theorem IsQuasiIsometry.mem_equivRelSet_iff {γ : X → Y} (hγ : G.IsQuasiIsometry G' γ)
     {x₁ x₂ : X} : (x₁, x₂) ∈ G.equivRelSet ↔ (γ x₁, γ x₂) ∈ G'.equivRelSet := by
   obtain ⟨_, _, _, _, hfin, _, _⟩ := hγ
   rw [mem_equivRelSet_iff_edist_lt_top, mem_equivRelSet_iff_edist_lt_top]; exact hfin x₁ x₂
+
 /-- Every quasi-isometry preserves and reflects graph reachability. -/
 theorem IsQuasiIsometry.reachable_iff {γ : X → Y} (hγ : G.IsQuasiIsometry G' γ) {x₁ x₂ : X} :
     G.Reachable x₁ x₂ ↔ G'.Reachable (γ x₁) (γ x₂) := hγ.mem_equivRelSet_iff
+
 variable (G G') in
 /-- Natural-number characterization of `G.IsQuasiIsometry G' γ` in `ℕ∞`. -/
 theorem isQuasiIsometry_iff_exists_nat {γ : X → Y} :
@@ -282,6 +326,7 @@ theorem isQuasiIsometry_iff_exists_nat {γ : X → Y} :
           (Nat.cast_nonneg C)).trans_eq (one_mul _)
       exact ⟨by linarith, h2_real⟩
     · obtain ⟨x, hx⟩ := hdense y; exact (G'.infEdist_le_edist (Set.mem_range_self x)).trans hx
+
 variable (G) in
 /-- The identity map is a `(1, 0)`-quasi-isometry on `G`. -/
 theorem isQuasiIsometryWith_id : G.IsQuasiIsometryWith G 1 0 id := by
@@ -289,27 +334,33 @@ theorem isQuasiIsometryWith_id : G.IsQuasiIsometryWith G 1 0 id := by
   · obtain rfl : d₁ = d₂ := ENat.natCast_inj.mp (hd₁.symm.trans hd₂); simp
   · refine (iSup_le fun y ↦ ?_).trans_lt (WithTop.coe_lt_top 0)
     rw [Set.range_id, G.infEdist_eq_zero_of_mem (Set.mem_univ y)]; exact zero_le
+
 variable (G) in
 /-- The identity map is a quasi-isometry on `G`. -/
 theorem isQuasiIsometry_id : G.IsQuasiIsometry G id := ⟨1, 0, G.isQuasiIsometryWith_id⟩
+
 /-- Classical coarse inverse `hγ.quasiIsoInv : Y → X` of a quasi-isometry `γ : (X, G) → (Y, G')`. -/
 noncomputable def IsQuasiIsometry.quasiIsoInv {γ : X → Y} (hγ : G.IsQuasiIsometry G' γ) (y : Y) :
     X :=
   @dite _ (y ∈ Set.range γ) (Classical.propDecidable _) (fun hy ↦ Classical.choose hy)
     (fun _ ↦ Classical.choose
       (((G.isQuasiIsometry_iff_exists_nat G').mp hγ).choose_spec.choose_spec.choose_spec.2.2.2.2 y))
+
 /-- On `Set.range γ`, `hγ.quasiIsoInv` is a right inverse of `γ`. -/
 theorem IsQuasiIsometry.gamma_quasiIsoInv_of_mem_range {γ : X → Y} (hγ : G.IsQuasiIsometry G' γ)
     {y : Y} (hy : y ∈ Set.range γ) : γ (hγ.quasiIsoInv y) = y := by
   dsimp [IsQuasiIsometry.quasiIsoInv]; split_ifs; exact Classical.choose_spec hy
+
 /-- For every `x : X`, `γ (hγ.quasiIsoInv (γ x)) = γ x`. -/
 theorem IsQuasiIsometry.gamma_quasiIsoInv_gamma {γ : X → Y} (hγ : G.IsQuasiIsometry G' γ)
     (x : X) : γ (hγ.quasiIsoInv (γ x)) = γ x :=
   hγ.gamma_quasiIsoInv_of_mem_range (Set.mem_range_self x)
+
 /-- For an injective quasi-isometry `γ`, `hγ.quasiIsoInv ∘ γ = id`. -/
 theorem IsQuasiIsometry.quasiIsoInv_comp_eq_id_of_injective {γ : X → Y}
     (hγ : G.IsQuasiIsometry G' γ) (hinj : Injective γ) : hγ.quasiIsoInv ∘ γ = id := by
   ext x; exact hinj (hγ.gamma_quasiIsoInv_gamma x)
+
 /-- The composition `γ ∘ hγ.quasiIsoInv` stays within uniformly bounded `G'`-distance of `id`. -/
 theorem IsQuasiIsometry.exists_edist_comp_quasiIsoInv_le {γ : X → Y}
     (hγ : G.IsQuasiIsometry G' γ) : ∃ R : ℕ, ∀ y : Y, G'.edist (γ (hγ.quasiIsoInv y)) y ≤ R := by
@@ -319,19 +370,23 @@ theorem IsQuasiIsometry.exists_edist_comp_quasiIsoInv_le {γ : X → Y}
   · rw [Classical.choose_spec hy, edist_self]; exact zero_le
   · exact edist_comm.trans_le
       (Classical.choose_spec (hnat.choose_spec.choose_spec.choose_spec.2.2.2.2 y))
+
 /-- The supremum displacement of `γ ∘ hγ.quasiIsoInv` from `id` in `G'` is finite. -/
 theorem IsQuasiIsometry.iSup_edist_comp_quasiIsoInv_lt_top {γ : X → Y}
     (hγ : G.IsQuasiIsometry G' γ) : (⨆ y : Y, G'.edist (γ (hγ.quasiIsoInv y)) y) < ⊤ :=
   let ⟨R, hR⟩ := hγ.exists_edist_comp_quasiIsoInv_le; (iSup_le hR).trans_lt (WithTop.coe_lt_top R)
+
 /-- The composition `hγ.quasiIsoInv ∘ γ` stays within uniformly bounded `G`-distance of `id`. -/
 theorem IsQuasiIsometry.exists_edist_quasiIsoInv_comp_le {γ : X → Y}
     (hγ : G.IsQuasiIsometry G' γ) : ∃ C : ℕ, ∀ x : X, G.edist (hγ.quasiIsoInv (γ x)) x ≤ C := by
   obtain ⟨L, C, _, _, _, hle₁, _, _⟩ := (G.isQuasiIsometry_iff_exists_nat G').mp hγ
   exact ⟨C, fun x ↦ by simpa [hγ.gamma_quasiIsoInv_gamma x] using hle₁ (hγ.quasiIsoInv (γ x)) x⟩
+
 /-- The supremum displacement of `hγ.quasiIsoInv ∘ γ` from `id` in `G` is finite. -/
 theorem IsQuasiIsometry.iSup_edist_quasiIsoInv_comp_lt_top {γ : X → Y}
     (hγ : G.IsQuasiIsometry G' γ) : (⨆ x : X, G.edist (hγ.quasiIsoInv (γ x)) x) < ⊤ :=
   let ⟨C, hC⟩ := hγ.exists_edist_quasiIsoInv_comp_le; (iSup_le hC).trans_lt (WithTop.coe_lt_top C)
+
 /-- The chosen coarse inverse `hγ.quasiIsoInv` of a quasi-isometry `γ` is a quasi-isometry. -/
 theorem IsQuasiIsometry.isQuasiIsometry_quasiIsoInv {γ : X → Y} (hγ : G.IsQuasiIsometry G' γ) :
     G'.IsQuasiIsometry G hγ.quasiIsoInv := by
@@ -374,6 +429,7 @@ theorem IsQuasiIsometry.isQuasiIsometry_quasiIsoInv {γ : X → Y} (hγ : G.IsQu
         have halg : (L : ℕ∞) * R + (L * G'.edist y₁ y₂ + L * R) + C =
             L * G'.edist y₁ y₂ + (L * R + L * R + C) := by abel
         rw [halg]; congr 1; norm_cast; ring
+
 /-- Every injective quasi-isometry is `l`-bi-Lipschitz for some `l ≥ 1`. -/
 theorem IsQuasiIsometry.exists_biLipschitz_of_injective {γ : X → Y}
     (hγ : G.IsQuasiIsometry G' γ) (hinj : Injective γ) :
@@ -393,6 +449,7 @@ theorem IsQuasiIsometry.exists_biLipschitz_of_injective {γ : X → Y}
       (hle₁ x₁ x₂),
     fun x₁ x₂ ↦ hstep (fun h ↦ G'.edist_eq_zero_iff.mpr (congrArg γ (G.edist_eq_zero_iff.mp h)))
       (hle₂ x₁ x₂)⟩
+
 /-- Composition of graph quasi-isometries. -/
 theorem IsQuasiIsometry.comp {γ : X → Y} {δ : Y → Z} (hδ : G'.IsQuasiIsometry G'' δ)
     (hγ : G.IsQuasiIsometry G' γ) : G.IsQuasiIsometry G'' (δ ∘ γ) := by
@@ -429,21 +486,26 @@ theorem IsQuasiIsometry.comp {γ : X → Y} {δ : Y → Z} (hδ : G'.IsQuasiIsom
       _ ≤ (R₂ : ℕ∞) + (L₂ * (R₁ : ℕ∞) + C₂) :=
         add_le_add le_rfl (add_le_add (mul_le_mul_right hx _) le_rfl)
       _ = ((R₂ + (L₂ * R₁ + C₂) : ℕ) : ℕ∞) := by norm_cast
+
 variable (G H) in
 /-- `H ≤ G` is a **coarsely embedded subgraph** of `G` (`G.IsCoarselyEmbeddedSubgraph H`) if
 `∀ k, ∃ l, H.distRelSet k ⊆ G.distRelSet l ∧ G.distRelSet k ∩ H.equivRelSet ⊆ H.distRelSet l`. -/
 def IsCoarselyEmbeddedSubgraph : Prop :=
   H ≤ G ∧ ∀ k : ℕ, ∃ l : ℕ,
     H.distRelSet k ⊆ G.distRelSet l ∧ G.distRelSet k ∩ H.equivRelSet ⊆ H.distRelSet l
+
 theorem isCoarselyEmbeddedSubgraph_def (G H : SimpleGraph X) :
     G.IsCoarselyEmbeddedSubgraph H = (H ≤ G ∧ ∀ k : ℕ, ∃ l : ℕ,
       H.distRelSet k ⊆ G.distRelSet l ∧ G.distRelSet k ∩ H.equivRelSet ⊆ H.distRelSet l) := rfl
+
 @[simp, grind =] theorem isCoarselyEmbeddedSubgraph_iff :
     G.IsCoarselyEmbeddedSubgraph H ↔ H ≤ G ∧ ∀ k : ℕ, ∃ l : ℕ,
       H.distRelSet k ⊆ G.distRelSet l ∧ G.distRelSet k ∩ H.equivRelSet ⊆ H.distRelSet l := Iff.rfl
+
 /-- Monotonicity of `SimpleGraph.distRelSet` with respect to subgraph inclusion `H ≤ G`. -/
 theorem distRelSet_subset_of_le (hle : H ≤ G) (k : ℕ) : H.distRelSet k ⊆ G.distRelSet k :=
   fun _ hp ↦ (edist_anti hle).trans hp
+
 /-- Simplified characterization of `SimpleGraph.IsCoarselyEmbeddedSubgraph` assuming `H ≤ G`. -/
 theorem isCoarselyEmbeddedSubgraph_iff_of_le (hle : H ≤ G) :
     G.IsCoarselyEmbeddedSubgraph H ↔
@@ -452,16 +514,19 @@ theorem isCoarselyEmbeddedSubgraph_iff_of_le (hle : H ≤ G) :
   refine ⟨fun h k ↦ let ⟨l, _, h₂⟩ := h k; ⟨l, h₂⟩, fun h k ↦ ?_⟩; obtain ⟨l, hl⟩ := h k
   exact ⟨max k l, (distRelSet_subset_of_le hle k).trans (G.distRelSet_mono (le_max_left k l)),
     hl.trans (H.distRelSet_mono (le_max_right k l))⟩
+
 variable (G) in
 /-- Every graph `G` is a coarsely embedded subgraph of itself. -/
 theorem isCoarselyEmbeddedSubgraph_refl : G.IsCoarselyEmbeddedSubgraph G :=
   ⟨le_rfl, fun k ↦ ⟨k, Set.Subset.rfl, Set.inter_subset_left⟩⟩
+
 variable (G) in
 /-- The empty graph `⊥` is a coarsely embedded subgraph of every graph `G`. -/
 theorem isCoarselyEmbeddedSubgraph_bot : G.IsCoarselyEmbeddedSubgraph ⊥ := by
   refine (isCoarselyEmbeddedSubgraph_iff_of_le bot_le).mpr fun _ ↦ ⟨0, ?_⟩
   rintro ⟨x, y⟩ ⟨_, hreach⟩; rw [mem_equivRelSet, reachable_bot] at hreach; subst hreach
   simp [distRelSet_zero]
+
 /-- Transitivity of `SimpleGraph.IsCoarselyEmbeddedSubgraph`. -/
 theorem IsCoarselyEmbeddedSubgraph.trans {K : SimpleGraph X}
     (hGH : G.IsCoarselyEmbeddedSubgraph H) (hHK : H.IsCoarselyEmbeddedSubgraph K) :
@@ -469,39 +534,50 @@ theorem IsCoarselyEmbeddedSubgraph.trans {K : SimpleGraph X}
   refine (isCoarselyEmbeddedSubgraph_iff_of_le (hHK.1.trans hGH.1)).mpr fun k ↦ ?_
   obtain ⟨l₁, _, h₁⟩ := hGH.2 k; obtain ⟨l₂, _, h₂⟩ := hHK.2 l₁
   exact ⟨l₂, fun _ ⟨hGk, hK⟩ ↦ h₂ ⟨h₁ ⟨hGk, equivRelSet_mono hHK.1 hK⟩, hK⟩⟩
+
 variable (G) in
 /-- Graphs `G` and `H` on `X` are **`l`-Lipschitz equivalent** (`G.AreLipschitzEquivalentWith l H`)
 if `1 ≤ l`, `H.adjSet ⊆ G.distRelSet l`, and `G.adjSet ⊆ H.distRelSet l`. -/
 def AreLipschitzEquivalentWith (l : ℕ) (H : SimpleGraph X) : Prop :=
   1 ≤ l ∧ H.adjSet ⊆ G.distRelSet l ∧ G.adjSet ⊆ H.distRelSet l
+
 theorem areLipschitzEquivalentWith_def (G : SimpleGraph X) (l : ℕ) (H : SimpleGraph X) :
     G.AreLipschitzEquivalentWith l H =
       (1 ≤ l ∧ H.adjSet ⊆ G.distRelSet l ∧ G.adjSet ⊆ H.distRelSet l) := rfl
+
 @[simp, grind =] theorem areLipschitzEquivalentWith_iff {l : ℕ} :
     G.AreLipschitzEquivalentWith l H ↔
       1 ≤ l ∧ H.adjSet ⊆ G.distRelSet l ∧ G.adjSet ⊆ H.distRelSet l := Iff.rfl
+
 variable (G H) in
 /-- Graphs `G` and `H` on `X` are **Lipschitz equivalent** (`G.AreLipschitzEquivalent H`) if they
 are `l`-Lipschitz equivalent for some `l : ℕ`. -/
 def AreLipschitzEquivalent : Prop := ∃ l : ℕ, G.AreLipschitzEquivalentWith l H
+
 theorem areLipschitzEquivalent_def (G H : SimpleGraph X) :
     G.AreLipschitzEquivalent H = (∃ l : ℕ, G.AreLipschitzEquivalentWith l H) := rfl
+
 @[simp, grind =] theorem areLipschitzEquivalent_iff :
     G.AreLipschitzEquivalent H ↔ ∃ l : ℕ, G.AreLipschitzEquivalentWith l H := Iff.rfl
+
 /-- Symmetry of `SimpleGraph.AreLipschitzEquivalentWith`. -/
 theorem AreLipschitzEquivalentWith.symm {l : ℕ} (h : G.AreLipschitzEquivalentWith l H) :
     H.AreLipschitzEquivalentWith l G := ⟨h.1, h.2.2, h.2.1⟩
+
 /-- Symmetry of `SimpleGraph.AreLipschitzEquivalent`. -/
 theorem AreLipschitzEquivalent.symm (h : G.AreLipschitzEquivalent H) :
     H.AreLipschitzEquivalent G := let ⟨l, hl⟩ := h; ⟨l, hl.symm⟩
+
 variable (G) in
 /-- Every graph `G` is `1`-Lipschitz equivalent to itself. -/
 theorem areLipschitzEquivalentWith_one_refl : G.AreLipschitzEquivalentWith 1 G := by
   refine ⟨le_rfl, ?_, ?_⟩ <;> (rw [distRelSet_one]; exact Set.subset_union_right)
+
 variable (G) in
 /-- Reflexivity of `SimpleGraph.AreLipschitzEquivalent`. -/
 theorem areLipschitzEquivalent_refl : G.AreLipschitzEquivalent G :=
   ⟨1, G.areLipschitzEquivalentWith_one_refl⟩
+
 /-- If every `H`-edge has `G`-distance at most `l` (`1 ≤ l`), then `G.edist x y ≤ l * H.edist x y`
 for all `x, y : X`. -/
 theorem edist_le_mul_of_adjSet_subset_distRelSet {l : ℕ} (hl : 1 ≤ l)
@@ -516,6 +592,7 @@ theorem edist_le_mul_of_adjSet_subset_distRelSet {l : ℕ} (hl : 1 ≤ l)
         _ ≤ l + l * (q.length : ℕ∞) := add_le_add (mem_distRelSet.mp (h (mem_adjSet.mpr hadj))) ih
         _ = l * (Walk.cons hadj q).length := by
           simp only [Walk.length_cons, Nat.cast_add, Nat.cast_one]; ring
+
 /-- `G` and `H` are Lipschitz equivalent iff `id : (X, H) → (X, G)` is a quasi-isometry. -/
 theorem areLipschitzEquivalent_iff_isQuasiIsometry_id :
     G.AreLipschitzEquivalent H ↔ H.IsQuasiIsometry G id := by
@@ -532,6 +609,7 @@ theorem areLipschitzEquivalent_iff_isQuasiIsometry_id :
     refine ⟨l, hl, ?_, ?_⟩
     · rintro ⟨x, y⟩ hadj; rw [mem_distRelSet]; simpa [edist_eq_one_iff_adj.mpr hadj] using hle₂ x y
     · rintro ⟨x, y⟩ hadj; rw [mem_distRelSet]; simpa [edist_eq_one_iff_adj.mpr hadj] using hle₁ x y
+
 /-- Transitivity of `SimpleGraph.AreLipschitzEquivalent`. -/
 theorem AreLipschitzEquivalent.trans {K : SimpleGraph X}
     (hGH : G.AreLipschitzEquivalent H) (hHK : H.AreLipschitzEquivalent K) :
@@ -548,39 +626,48 @@ def IsNatQuasiIsometryWith (l c r : ℕ) (γ : X → Y) : Prop :=
   1 ≤ l ∧ (∀ x₁ x₂ : X, G.edist x₁ x₂ ≤ (l : ℕ∞) * G'.edist (γ x₁) (γ x₂) + (c : ℕ∞)) ∧
     (∀ x₁ x₂ : X, G'.edist (γ x₁) (γ x₂) ≤ (l : ℕ∞) * G.edist x₁ x₂ + (c : ℕ∞)) ∧
     (∀ y : Y, ∃ x : X, G'.edist y (γ x) ≤ (r : ℕ∞))
+
 theorem isNatQuasiIsometryWith_def (l c r : ℕ) (γ : X → Y) :
     G.IsNatQuasiIsometryWith G' l c r γ = (1 ≤ l ∧
       (∀ x₁ x₂ : X, G.edist x₁ x₂ ≤ (l : ℕ∞) * G'.edist (γ x₁) (γ x₂) + (c : ℕ∞)) ∧
       (∀ x₁ x₂ : X, G'.edist (γ x₁) (γ x₂) ≤ (l : ℕ∞) * G.edist x₁ x₂ + (c : ℕ∞)) ∧
       (∀ y : Y, ∃ x : X, G'.edist y (γ x) ≤ (r : ℕ∞))) := rfl
+
 @[simp, grind =] theorem isNatQuasiIsometryWith_iff {l c r : ℕ} {γ : X → Y} :
     G.IsNatQuasiIsometryWith G' l c r γ ↔ 1 ≤ l ∧
       (∀ x₁ x₂ : X, G.edist x₁ x₂ ≤ (l : ℕ∞) * G'.edist (γ x₁) (γ x₂) + (c : ℕ∞)) ∧
       (∀ x₁ x₂ : X, G'.edist (γ x₁) (γ x₂) ≤ (l : ℕ∞) * G.edist x₁ x₂ + (c : ℕ∞)) ∧
       (∀ y : Y, ∃ x : X, G'.edist y (γ x) ≤ (r : ℕ∞)) := Iff.rfl
+
 /-- Closest-preimage set `{x : X | G'.edist y (γ x) = ⨅ z : X, G'.edist y (γ z)}` of `y : Y`. -/
 def closestPreimageSet (γ : X → Y) (y : Y) : Set X :=
   {x : X | G'.edist y (γ x) = ⨅ z : X, G'.edist y (γ z)}
+
 theorem closestPreimageSet_def (γ : X → Y) (y : Y) :
     G'.closestPreimageSet γ y = {x : X | G'.edist y (γ x) = ⨅ z : X, G'.edist y (γ z)} := rfl
 variable {G G'}
 @[simp, grind =] theorem mem_closestPreimageSet_iff {γ : X → Y} {y : Y} {x : X} :
     x ∈ G'.closestPreimageSet γ y ↔ G'.edist y (γ x) = ⨅ z : X, G'.edist y (γ z) := Iff.rfl
+
 /-- The multiplicative stretch constant of an `(l, c, r)`-quasi-isometry satisfies `1 ≤ l`. -/
 theorem IsNatQuasiIsometryWith.one_le {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) : 1 ≤ l := hγ.1
+
 /-- Lower coarse distance bound for a natural-number `(l, c, r)`-quasi-isometry. -/
 theorem IsNatQuasiIsometryWith.edist_le {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (x₁ x₂ : X) :
     G.edist x₁ x₂ ≤ (l : ℕ∞) * G'.edist (γ x₁) (γ x₂) + (c : ℕ∞) := hγ.2.1 x₁ x₂
+
 /-- Upper coarse distance bound for a natural-number `(l, c, r)`-quasi-isometry. -/
 theorem IsNatQuasiIsometryWith.edist_apply_le {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (x₁ x₂ : X) :
     G'.edist (γ x₁) (γ x₂) ≤ (l : ℕ∞) * G.edist x₁ x₂ + (c : ℕ∞) := hγ.2.2.1 x₁ x₂
+
 /-- Coarse surjectivity witness for a natural-number `(l, c, r)`-quasi-isometry. -/
 theorem IsNatQuasiIsometryWith.exists_edist_le {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (y : Y) :
     ∃ x : X, G'.edist y (γ x) ≤ (r : ℕ∞) := hγ.2.2.2 y
+
 /-- A natural-number `(l, c, r)`-quasi-isometry preserves and reflects finite graph distances. -/
 theorem IsNatQuasiIsometryWith.edist_lt_top_iff {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (x₁ x₂ : X) :
@@ -589,6 +676,7 @@ theorem IsNatQuasiIsometryWith.edist_lt_top_iff {l c r : ℕ} {γ : X → Y}
       ⟨WithTop.mul_lt_top (WithTop.coe_lt_top l) hx, WithTop.coe_lt_top c⟩),
     fun hy ↦ (hγ.edist_le x₁ x₂).trans_lt (WithTop.add_lt_top.mpr
       ⟨WithTop.mul_lt_top (WithTop.coe_lt_top l) hy, WithTop.coe_lt_top c⟩)⟩
+
 variable (G G') in
 /-- `G.IsQuasiIsometry G' γ` iff `G.IsNatQuasiIsometryWith G' l c r γ` for some `l, c, r : ℕ`. -/
 theorem isQuasiIsometry_iff_exists_isNatQuasiIsometryWith {γ : X → Y} :
@@ -597,10 +685,12 @@ theorem isQuasiIsometry_iff_exists_isNatQuasiIsometryWith {γ : X → Y} :
   exact ⟨fun ⟨l, c, r, hl, _, hle₁, hle₂, hdense⟩ ↦ ⟨l, c, r, hl, hle₁, hle₂, hdense⟩,
     fun ⟨l, c, r, hγ⟩ ↦ ⟨l, c, r, hγ.one_le, hγ.edist_lt_top_iff, hγ.edist_le,
       hγ.edist_apply_le, hγ.exists_edist_le⟩⟩
+
 /-- Every natural-number `(l, c, r)`-quasi-isometry is a `SimpleGraph.IsQuasiIsometry`. -/
 theorem IsNatQuasiIsometryWith.isQuasiIsometry {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) : G.IsQuasiIsometry G' γ :=
   (G.isQuasiIsometry_iff_exists_isNatQuasiIsometryWith G').mpr ⟨l, c, r, hγ⟩
+
 /-- If some `x : X` satisfies `G'.edist y (γ x) ≤ r`, then `G'.closestPreimageSet γ y` is nonempty.
 -/
 theorem nonempty_closestPreimageSet_of_edist_le {γ : X → Y} {y : Y} {r : ℕ}
@@ -618,18 +708,22 @@ theorem nonempty_closestPreimageSet_of_edist_le {γ : X → Y} {y : Y} {r : ℕ}
   have hiInf : (⨅ z : X, G'.edist y (γ z)) = ((Nat.find hex : ℕ) : ℕ∞) :=
     le_antisymm (hx₀ ▸ iInf_le (fun z : X ↦ G'.edist y (γ z)) x₀) (le_iInf hmin)
   exact ⟨x₀, by simp [closestPreimageSet_def, hx₀, hiInf]⟩
+
 /-- Existence of `x` with `G'.edist y (γ x) ≤ r` bounds the infimum distance by `r`. -/
 theorem iInf_edist_le_of_exists_edist_le {γ : X → Y} {y : Y} {r : ℕ}
     (h : ∃ x : X, G'.edist y (γ x) ≤ (r : ℕ∞)) : (⨅ z : X, G'.edist y (γ z)) ≤ (r : ℕ∞) :=
   let ⟨x₁, hx₁⟩ := h; (iInf_le (fun z : X ↦ G'.edist y (γ z)) x₁).trans hx₁
+
 /-- `G'.closestPreimageSet γ y` is nonempty for every `(l, c, r)`-quasi-isometry `γ`. -/
 theorem IsNatQuasiIsometryWith.nonempty_closestPreimageSet {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (y : Y) : (G'.closestPreimageSet γ y).Nonempty :=
   nonempty_closestPreimageSet_of_edist_le (hγ.exists_edist_le y)
+
 /-- For an `(l, c, r)`-quasi-isometry `γ`, `⨅ z, G'.edist y (γ z) ≤ r` for every `y : Y`. -/
 theorem IsNatQuasiIsometryWith.iInf_edist_le {l c r : ℕ} {γ : X → Y}
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (y : Y) : (⨅ z : X, G'.edist y (γ z)) ≤ (r : ℕ∞) :=
   iInf_edist_le_of_exists_edist_le (hγ.exists_edist_le y)
+
 private lemma edist_le_of_edist_apply_le {l c k : ℕ} {γ : X → Y}
     (h : ∀ x₁ x₂ : X, G.edist x₁ x₂ ≤ (l : ℕ∞) * G'.edist (γ x₁) (γ x₂) + (c : ℕ∞))
     {y : Y} {x₀ x : X} (hx₀ : G'.edist y (γ x₀) ≤ (k : ℕ∞)) (hx : G'.edist y (γ x) ≤ (k : ℕ∞)) :
@@ -643,6 +737,7 @@ private lemma edist_le_of_edist_apply_le {l c k : ℕ} {γ : X → Y}
     _ ≤ (l : ℕ∞) * ((2 * k : ℕ) : ℕ∞) + (c : ℕ∞) :=
       add_le_add_left (mul_le_mul_right htri (l : ℕ∞)) (c : ℕ∞)
     _ = ((2 * l * k + c : ℕ) : ℕ∞) := by norm_cast; ring
+
 /-- In a locally finite graph `G`, every `k`-ball preimage `{x | G'.edist y (γ x) ≤ k}` under an
 `(l, c, r)`-quasi-isometry is finite. -/
 theorem IsNatQuasiIsometryWith.finite_edist_preimage {l c r : ℕ} {γ : X → Y}
@@ -653,12 +748,14 @@ theorem IsNatQuasiIsometryWith.finite_edist_preimage {l c r : ℕ} {γ : X → Y
     exact (finite_edist_le_of_finite_neighborSet hfinX (2 * l * k + c) x₀).subset fun _ hx ↦
       edist_le_of_edist_apply_le hγ.edist_le hx₀ hx
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]; exact Set.finite_empty
+
 /-- In any locally finite graph `G`, `G'.closestPreimageSet γ y` is finite for every `y : Y`. -/
 theorem IsNatQuasiIsometryWith.finite_closestPreimageSet {l c r : ℕ} {γ : X → Y}
     (hfinX : ∀ x : X, (G.neighborSet x).Finite) (hγ : G.IsNatQuasiIsometryWith G' l c r γ)
     (y : Y) : (G'.closestPreimageSet γ y).Finite :=
   (hγ.finite_edist_preimage hfinX r y).subset fun _ hx ↦
     (mem_closestPreimageSet_iff.mp hx).trans_le (hγ.iInf_edist_le y)
+
 /-- Degree-`d_X` cardinality bound on `{x | G'.edist y (γ x) ≤ k}` for an
 `(l, c, r)`-quasi-isometry. -/
 theorem IsNatQuasiIsometryWith.encard_edist_preimage_le {d_X l c r : ℕ} {γ : X → Y}
@@ -671,6 +768,7 @@ theorem IsNatQuasiIsometryWith.encard_edist_preimage_le {d_X l c r : ℕ} {γ : 
       (G.encard_verticalSection_edist_le hdX (2 * l * k + c) x₀)
     rw [mem_verticalSection]; exact edist_le_of_edist_apply_le hγ.edist_le hx₀ hx
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, Set.encard_empty]; exact zero_le
+
 /-- Degree-`d_X` bound `(G'.closestPreimageSet γ y).encard ≤ (d_X + 1) ^ (2 * l * r + c + 1)`. -/
 theorem IsNatQuasiIsometryWith.encard_closestPreimageSet_le {d_X l c r : ℕ} {γ : X → Y}
     (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X) (hγ : G.IsNatQuasiIsometryWith G' l c r γ)
@@ -684,8 +782,10 @@ variable (G') in
 `BorelLE`-least element `borelMin (G'.closestPreimageSet γ y)`. -/
 noncomputable def borelQuasiIsoInv [StandardBorelSpace X] [Nonempty X] (γ : X → Y) (y : Y) : X :=
   borelMin (G'.closestPreimageSet γ y)
+
 theorem borelQuasiIsoInv_def [StandardBorelSpace X] [Nonempty X] (G' : SimpleGraph Y) (γ : X → Y)
     (y : Y) : G'.borelQuasiIsoInv γ y = borelMin (G'.closestPreimageSet γ y) := rfl
+
 /-- In a locally finite graph `G`, `G'.borelQuasiIsoInv γ y` belongs to
 `G'.closestPreimageSet γ y`. -/
 theorem IsNatQuasiIsometryWith.borelQuasiIsoInv_mem_closestPreimageSet_of_finite
@@ -693,6 +793,7 @@ theorem IsNatQuasiIsometryWith.borelQuasiIsoInv_mem_closestPreimageSet_of_finite
     (hfinX : ∀ x : X, (G.neighborSet x).Finite) (hγ : G.IsNatQuasiIsometryWith G' l c r γ)
     (y : Y) : G'.borelQuasiIsoInv γ y ∈ G'.closestPreimageSet γ y :=
   borelMin_mem (hγ.nonempty_closestPreimageSet y) (hγ.finite_closestPreimageSet hfinX y)
+
 /-- Bounded-degree form of `borelQuasiIsoInv_mem_closestPreimageSet_of_finite`. -/
 theorem IsNatQuasiIsometryWith.borelQuasiIsoInv_mem_closestPreimageSet [StandardBorelSpace X]
     [Nonempty X] {d_X l c r : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
@@ -700,6 +801,7 @@ theorem IsNatQuasiIsometryWith.borelQuasiIsoInv_mem_closestPreimageSet [Standard
     G'.borelQuasiIsoInv γ y ∈ G'.closestPreimageSet γ y :=
   hγ.borelQuasiIsoInv_mem_closestPreimageSet_of_finite
     (fun x ↦ Set.finite_of_encard_le_coe (hdX x)) y
+
 /-- In any locally finite graph `G`, `G'.edist y (γ (G'.borelQuasiIsoInv γ y)) ≤ r`. -/
 theorem IsNatQuasiIsometryWith.edist_apply_borelQuasiIsoInv_le_of_finite [StandardBorelSpace X]
     [Nonempty X] {l c r : ℕ} {γ : X → Y} (hfinX : ∀ x : X, (G.neighborSet x).Finite)
@@ -708,12 +810,14 @@ theorem IsNatQuasiIsometryWith.edist_apply_borelQuasiIsoInv_le_of_finite [Standa
   rw [mem_closestPreimageSet_iff.mp
     (hγ.borelQuasiIsoInv_mem_closestPreimageSet_of_finite hfinX y)]
   exact hγ.iInf_edist_le y
+
 /-- Bounded-degree form of `edist_apply_borelQuasiIsoInv_le_of_finite`. -/
 theorem IsNatQuasiIsometryWith.edist_apply_borelQuasiIsoInv_le [StandardBorelSpace X] [Nonempty X]
     {d_X l c r : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (y : Y) :
     G'.edist y (γ (G'.borelQuasiIsoInv γ y)) ≤ (r : ℕ∞) :=
   hγ.edist_apply_borelQuasiIsoInv_le_of_finite (fun x ↦ Set.finite_of_encard_le_coe (hdX x)) y
+
 /-- In a locally finite graph `G`, `G'.borelQuasiIsoInv γ y` is `BorelLE`-minimal in
 `G'.closestPreimageSet γ y`. -/
 theorem IsNatQuasiIsometryWith.borelLE_borelQuasiIsoInv_of_finite [StandardBorelSpace X]
@@ -721,12 +825,14 @@ theorem IsNatQuasiIsometryWith.borelLE_borelQuasiIsoInv_of_finite [StandardBorel
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) {y : Y} {x : X}
     (hx : x ∈ G'.closestPreimageSet γ y) : BorelLE (G'.borelQuasiIsoInv γ y) x :=
   borelLE_borelMin (hγ.nonempty_closestPreimageSet y) (hγ.finite_closestPreimageSet hfinX y) hx
+
 /-- Bounded-degree form of `borelLE_borelQuasiIsoInv_of_finite`. -/
 theorem IsNatQuasiIsometryWith.borelLE_borelQuasiIsoInv [StandardBorelSpace X] [Nonempty X]
     {d_X l c r : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) {y : Y} {x : X}
     (hx : x ∈ G'.closestPreimageSet γ y) : BorelLE (G'.borelQuasiIsoInv γ y) x :=
   hγ.borelLE_borelQuasiIsoInv_of_finite (fun z ↦ Set.finite_of_encard_le_coe (hdX z)) hx
+
 /-- In a locally finite graph `G`, `γ (G'.borelQuasiIsoInv γ (γ x)) = γ x` for every `x : X`. -/
 theorem IsNatQuasiIsometryWith.apply_borelQuasiIsoInv_apply_of_finite [StandardBorelSpace X]
     [Nonempty X] {l c r : ℕ} {γ : X → Y} (hfinX : ∀ x : X, (G.neighborSet x).Finite)
@@ -736,11 +842,13 @@ theorem IsNatQuasiIsometryWith.apply_borelQuasiIsoInv_apply_of_finite [StandardB
   have hle : G'.edist (γ x) (γ (G'.borelQuasiIsoInv γ (γ x))) ≤ 0 := by
     rw [hmem]; exact (iInf_le (fun z : X ↦ G'.edist (γ x) (γ z)) x).trans (by simp)
   exact (G'.edist_eq_zero_iff.mp (nonpos_iff_eq_zero.mp hle)).symm
+
 /-- Bounded-degree form of `apply_borelQuasiIsoInv_apply_of_finite`. -/
 theorem IsNatQuasiIsometryWith.apply_borelQuasiIsoInv_apply [StandardBorelSpace X] [Nonempty X]
     {d_X l c r : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (x : X) : γ (G'.borelQuasiIsoInv γ (γ x)) = γ x :=
   hγ.apply_borelQuasiIsoInv_apply_of_finite (fun z ↦ Set.finite_of_encard_le_coe (hdX z)) x
+
 /-- In any locally finite graph `G`, `G.edist (G'.borelQuasiIsoInv γ (γ x)) x ≤ c`. -/
 theorem IsNatQuasiIsometryWith.edist_borelQuasiIsoInv_apply_le_of_finite [StandardBorelSpace X]
     [Nonempty X] {l c r : ℕ} {γ : X → Y} (hfinX : ∀ x : X, (G.neighborSet x).Finite)
@@ -748,24 +856,28 @@ theorem IsNatQuasiIsometryWith.edist_borelQuasiIsoInv_apply_le_of_finite [Standa
     G.edist (G'.borelQuasiIsoInv γ (γ x)) x ≤ (c : ℕ∞) := by
   simpa [hγ.apply_borelQuasiIsoInv_apply_of_finite hfinX x] using
     hγ.edist_le (G'.borelQuasiIsoInv γ (γ x)) x
+
 /-- Bounded-degree form of `edist_borelQuasiIsoInv_apply_le_of_finite`. -/
 theorem IsNatQuasiIsometryWith.edist_borelQuasiIsoInv_apply_le [StandardBorelSpace X] [Nonempty X]
     {d_X l c r : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
     (hγ : G.IsNatQuasiIsometryWith G' l c r γ) (x : X) :
     G.edist (G'.borelQuasiIsoInv γ (γ x)) x ≤ (c : ℕ∞) :=
   hγ.edist_borelQuasiIsoInv_apply_le_of_finite (fun z ↦ Set.finite_of_encard_le_coe (hdX z)) x
+
 /-- For injective `γ` on a locally finite graph `G`, `G'.borelQuasiIsoInv γ ∘ γ = id`. -/
 theorem borelQuasiIsoInv_comp_self_of_injective_of_finite [StandardBorelSpace X] [Nonempty X]
     {γ : X → Y} (hfinX : ∀ x : X, (G.neighborSet x).Finite) (hγ : G.IsQuasiIsometry G' γ)
     (hinj : Injective γ) : G'.borelQuasiIsoInv γ ∘ γ = id := by
   rcases (G.isQuasiIsometry_iff_exists_isNatQuasiIsometryWith G').mp hγ with ⟨l, c, r, hγ⟩
   ext x; exact hinj (hγ.apply_borelQuasiIsoInv_apply_of_finite hfinX x)
+
 /-- Bounded-degree form of `borelQuasiIsoInv_comp_self_of_injective_of_finite`. -/
 theorem borelQuasiIsoInv_comp_self_of_injective [StandardBorelSpace X] [Nonempty X] {d_X : ℕ}
     {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X) (hγ : G.IsQuasiIsometry G' γ)
     (hinj : Injective γ) : G'.borelQuasiIsoInv γ ∘ γ = id :=
   borelQuasiIsoInv_comp_self_of_injective_of_finite
     (fun z ↦ Set.finite_of_encard_le_coe (hdX z)) hγ hinj
+
 /-- In any locally finite graph `G`, `G'.borelQuasiIsoInv γ` is an
 `(l, 2 * l * r + c + 2 * r, c)`-quasi-isometry `(Y, G') → (X, G)`. -/
 theorem IsNatQuasiIsometryWith.isNatQuasiIsometryWith_borelQuasiIsoInv_of_finite
@@ -805,6 +917,7 @@ theorem IsNatQuasiIsometryWith.isNatQuasiIsometryWith_borelQuasiIsoInv_of_finite
       _ ≤ (l : ℕ∞) * G'.edist y₁ y₂ + ((2 * l * r + c + 2 * r : ℕ) : ℕ∞) :=
         add_le_add_right (ENat.natCast_le_natCast.mpr (by omega)) _
   · exact ⟨γ x, G.edist_comm.trans_le (hγ.edist_borelQuasiIsoInv_apply_le_of_finite hfinX x)⟩
+
 /-- Bounded-degree form of `isNatQuasiIsometryWith_borelQuasiIsoInv_of_finite`. -/
 theorem IsNatQuasiIsometryWith.isNatQuasiIsometryWith_borelQuasiIsoInv [StandardBorelSpace X]
     [Nonempty X] {d_X l c r : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
@@ -812,6 +925,7 @@ theorem IsNatQuasiIsometryWith.isNatQuasiIsometryWith_borelQuasiIsoInv [Standard
     G'.IsNatQuasiIsometryWith G l (2 * l * r + c + 2 * r) c (G'.borelQuasiIsoInv γ) :=
   hγ.isNatQuasiIsometryWith_borelQuasiIsoInv_of_finite
     fun z ↦ Set.finite_of_encard_le_coe (hdX z)
+
 /-- In a locally finite graph `G`, `G'.borelQuasiIsoInv γ` is a quasi-isometry `(Y, G') → (X, G)`.
 -/
 theorem IsQuasiIsometry.isQuasiIsometry_borelQuasiIsoInv_of_finite [StandardBorelSpace X]
@@ -819,6 +933,7 @@ theorem IsQuasiIsometry.isQuasiIsometry_borelQuasiIsoInv_of_finite [StandardBore
     (hγ : G.IsQuasiIsometry G' γ) : G'.IsQuasiIsometry G (G'.borelQuasiIsoInv γ) := by
   rcases (G.isQuasiIsometry_iff_exists_isNatQuasiIsometryWith G').mp hγ with ⟨l, c, r, hγ_qi⟩
   exact (hγ_qi.isNatQuasiIsometryWith_borelQuasiIsoInv_of_finite hfinX).isQuasiIsometry
+
 /-- Bounded-degree form of `isQuasiIsometry_borelQuasiIsoInv_of_finite`. -/
 theorem IsQuasiIsometry.isQuasiIsometry_borelQuasiIsoInv [StandardBorelSpace X] [Nonempty X]
     {d_X : ℕ} {γ : X → Y} (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X)
@@ -829,16 +944,21 @@ variable (G G') in
 /-- A map `γ : X → Y` between measurable graphs is a **Borel quasi-isometry**
 (`G.IsBorelQuasiIsometry G' γ`) if `γ` is measurable and a quasi-isometry. -/
 def IsBorelQuasiIsometry (γ : X → Y) : Prop := Measurable γ ∧ G.IsQuasiIsometry G' γ
+
 theorem isBorelQuasiIsometry_def (G : SimpleGraph X) (G' : SimpleGraph Y) (γ : X → Y) :
     G.IsBorelQuasiIsometry G' γ = (Measurable γ ∧ G.IsQuasiIsometry G' γ) := rfl
+
 @[simp, grind =] theorem isBorelQuasiIsometry_iff {γ : X → Y} :
     G.IsBorelQuasiIsometry G' γ ↔ Measurable γ ∧ G.IsQuasiIsometry G' γ := Iff.rfl
+
 /-- Every Borel quasi-isometry is measurable. -/
 theorem IsBorelQuasiIsometry.measurable {γ : X → Y} (h : G.IsBorelQuasiIsometry G' γ) :
     Measurable γ := h.1
+
 /-- Every Borel quasi-isometry is a graph quasi-isometry. -/
 theorem IsBorelQuasiIsometry.isQuasiIsometry {γ : X → Y} (h : G.IsBorelQuasiIsometry G' γ) :
     G.IsQuasiIsometry G' γ := h.2
+
 /-- Composition of Borel quasi-isometries is a Borel quasi-isometry. -/
 theorem IsBorelQuasiIsometry.comp {Z : Type*} [MeasurableSpace Z] {G'' : SimpleGraph Z}
     {γ : X → Y} {δ : Y → Z} (hδ : G'.IsBorelQuasiIsometry G'' δ)
@@ -863,6 +983,7 @@ theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_le_of_isLocallyFinite {l
     obtain ⟨x₀, hx₀⟩ := nonempty_closestPreimageSet_of_edist_le (hγ.exists_edist_le y)
     exact ⟨x₀, (mem_closestPreimageSet_iff.mp hx₀).trans_le hle⟩
   rw [heq]; exact hQ_meas.fst_image_of_countable_verticalSection hQ_cnt
+
 /-- Level sets `{y | ⨅ z, G'.edist y (γ z) = k}` are measurable for locally finite `G` and locally
 finite Borel `G'`. -/
 theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_eq_coe_of_isLocallyFinite {l c r : ℕ}
@@ -888,6 +1009,7 @@ theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_eq_coe_of_isLocallyFinit
     rw [heq]
     exact (hγ.measurableSet_iInf_edist_le_of_isLocallyFinite hfinX hG' hγ_meas (k + 1)).diff
       (hγ.measurableSet_iInf_edist_le_of_isLocallyFinite hfinX hG' hγ_meas k)
+
 /-- For locally finite `G` and locally finite Borel `G'`,
 `{p : Y × X | p.2 ∈ G'.closestPreimageSet γ p.1}` is measurable in `Y × X`. -/
 theorem IsBorelQuasiIsometry.measurableSet_closestPreimageSet_uncurry_of_isLocallyFinite
@@ -913,6 +1035,7 @@ theorem IsBorelQuasiIsometry.measurableSet_closestPreimageSet_uncurry_of_isLocal
   · exact measurable_fst
       (hγ_qi.measurableSet_iInf_edist_eq_coe_of_isLocallyFinite hfinX hG' hγ_meas k.1)
   · exact (measurable_fst.prodMk (hγ_meas.comp measurable_snd)) (hG'.measurableSet_edist_eq k.1)
+
 /-- **Measurability of `borelQuasiIsoInv` for locally finite Borel graphs**: `G'.borelQuasiIsoInv γ`
 is measurable when `G` is locally finite, `G'` is locally finite Borel, and `X` is nonempty. -/
 theorem IsBorelQuasiIsometry.measurable_borelQuasiIsoInv_of_isLocallyFinite [Nonempty X]
@@ -952,6 +1075,7 @@ theorem IsBorelQuasiIsometry.measurable_borelQuasiIsoInv_of_isLocallyFinite [Non
       have hsub := Set.encard_le_one_iff_subsingleton.mp (by simpa using hMsec y)
       rw [hsub hmin_M hx']; exact borelLE_refl _).symm
   rw [heq]; exact hMm.measurable_borelSectionSelector hMsec
+
 /-- **Canonical Borel Coarse Inverse Theorem** (locally finite graphs): `G'.borelQuasiIsoInv γ`
 is a Borel quasi-isometry `(Y, G') → (X, G)` whenever `G` and `G'` are locally finite Borel graphs
 on standard Borel spaces with `[Nonempty X]`. -/
@@ -960,6 +1084,7 @@ theorem IsBorelQuasiIsometry.isBorelQuasiIsometry_borelQuasiIsoInv_of_isLocallyF
     (hγ : G.IsBorelQuasiIsometry G' γ) : G'.IsBorelQuasiIsometry G (G'.borelQuasiIsoInv γ) :=
   ⟨hγ.measurable_borelQuasiIsoInv_of_isLocallyFinite hG.finite_neighborSet hG',
     hγ.isQuasiIsometry.isQuasiIsometry_borelQuasiIsoInv_of_finite hG.finite_neighborSet⟩
+
 /-- Bounded-degree form of `measurableSet_iInf_edist_le_of_isLocallyFinite`. -/
 theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_le {d_X d_Y l c r : ℕ} {γ : X → Y}
     (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X) (hG' : G'.IsBorelGraph)
@@ -969,6 +1094,7 @@ theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_le {d_X d_Y l c r : ℕ}
   hγ.measurableSet_iInf_edist_le_of_isLocallyFinite
     (fun x ↦ Set.finite_of_encard_le_coe (hdX x))
     (hG'.isLocallyFiniteBorelGraph_of_hasBoundedDegree (hasBoundedDegree_iff.mpr hdY)) hγ_meas k
+
 /-- Bounded-degree form of `measurableSet_iInf_edist_eq_coe_of_isLocallyFinite`. -/
 theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_eq_coe {d_X d_Y l c r : ℕ} {γ : X → Y}
     (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X) (hG' : G'.IsBorelGraph)
@@ -978,6 +1104,7 @@ theorem IsNatQuasiIsometryWith.measurableSet_iInf_edist_eq_coe {d_X d_Y l c r : 
   hγ.measurableSet_iInf_edist_eq_coe_of_isLocallyFinite
     (fun x ↦ Set.finite_of_encard_le_coe (hdX x))
     (hG'.isLocallyFiniteBorelGraph_of_hasBoundedDegree (hasBoundedDegree_iff.mpr hdY)) hγ_meas k
+
 /-- Bounded-degree form of `measurableSet_closestPreimageSet_uncurry_of_isLocallyFinite`. -/
 theorem IsBorelQuasiIsometry.measurableSet_closestPreimageSet_uncurry {d_X d_Y : ℕ} {γ : X → Y}
     (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X) (hG' : G'.IsBorelGraph)
@@ -986,6 +1113,7 @@ theorem IsBorelQuasiIsometry.measurableSet_closestPreimageSet_uncurry {d_X d_Y :
   hγ.measurableSet_closestPreimageSet_uncurry_of_isLocallyFinite
     (fun x ↦ Set.finite_of_encard_le_coe (hdX x))
     (hG'.isLocallyFiniteBorelGraph_of_hasBoundedDegree (hasBoundedDegree_iff.mpr hdY))
+
 /-- Bounded-degree specialization of `measurable_borelQuasiIsoInv_of_isLocallyFinite`. -/
 theorem IsBorelQuasiIsometry.measurable_borelQuasiIsoInv [Nonempty X] {d_X d_Y : ℕ} {γ : X → Y}
     (hdX : ∀ x : X, (G.neighborSet x).encard ≤ d_X) (hG' : G'.IsBorelGraph)
@@ -994,6 +1122,7 @@ theorem IsBorelQuasiIsometry.measurable_borelQuasiIsoInv [Nonempty X] {d_X d_Y :
   hγ.measurable_borelQuasiIsoInv_of_isLocallyFinite
     (fun x ↦ Set.finite_of_encard_le_coe (hdX x))
     (hG'.isLocallyFiniteBorelGraph_of_hasBoundedDegree (hasBoundedDegree_iff.mpr hdY))
+
 /-- **Canonical Borel Coarse Inverse Theorem** (bounded-degree specialization):
 `G'.borelQuasiIsoInv γ` is a Borel quasi-isometry `(Y, G') → (X, G)`. -/
 theorem IsBorelQuasiIsometry.isBorelQuasiIsometry_borelQuasiIsoInv [Nonempty X] {d_X d_Y : ℕ}
@@ -1018,6 +1147,7 @@ theorem isBoundedPartialBij_swap_intSingleEdgeGraph :
   · by_cases hx1 : x = 1
     · subst hx1; exact (intSingleEdgeGraph.edist_le (Walk.cons hadj .nil)).trans_eq (by simp)
     · rw [Equiv.swap_apply_of_ne_of_ne hx0 hx1, edist_self]; exact zero_le
+
 /-- Negative `[Nontrivial]` witness for `SimpleGraph.IsBoundedPartialBij` on `ℤ`. -/
 theorem not_isBoundedPartialBij_swap_zero_two_intSingleEdgeGraph :
     ¬ intSingleEdgeGraph.IsBoundedPartialBij (Equiv.swap (0 : ℤ) 2).toPEquiv := by
@@ -1027,12 +1157,16 @@ theorem not_isBoundedPartialBij_swap_zero_two_intSingleEdgeGraph :
     rintro (h | ⟨h, _⟩ | ⟨h, _⟩) <;> omega
   rw [SimpleGraph.edist_eq_top_of_not_reachable hnr] at hle
   exact ENat.top_ne_natCast k (top_le_iff.mp hle).symm
+
 /-- Non-injective Borel map on `ℤ` collapsing `{0, 1}` to `0` and fixing all other integers. -/
 def intCollapseZeroOne (x : ℤ) : ℤ := if x = 1 then 0 else x
+
 @[simp, grind =] theorem intCollapseZeroOne_apply (x : ℤ) :
     intCollapseZeroOne x = if x = 1 then 0 else x := rfl
+
 /-- `Descriptive.intCollapseZeroOne` does not fix `1`. -/
 theorem intCollapseZeroOne_one_ne : intCollapseZeroOne 1 ≠ 1 := by decide
+
 /-- Positive `[Nontrivial]` witness for `SimpleGraph.IsNatQuasiIsometryWith` on `ℤ`. -/
 theorem isNatQuasiIsometryWith_intCollapseZeroOne :
     intSingleEdgeGraph.IsNatQuasiIsometryWith intSingleEdgeGraph 1 1 1 intCollapseZeroOne := by
@@ -1063,10 +1197,12 @@ theorem isNatQuasiIsometryWith_intCollapseZeroOne :
     · subst hy
       exact ⟨0, (intSingleEdgeGraph.edist_le (Walk.cons hadj01.symm .nil)).trans_eq (by simp)⟩
     · refine ⟨y, ?_⟩; simp [intCollapseZeroOne, hy]
+
 /-- `Descriptive.intCollapseZeroOne` is a quasi-isometry of `intSingleEdgeGraph`. -/
 theorem isQuasiIsometry_intCollapseZeroOne :
     intSingleEdgeGraph.IsQuasiIsometry intSingleEdgeGraph intCollapseZeroOne :=
   isNatQuasiIsometryWith_intCollapseZeroOne.isQuasiIsometry
+
 /-- Positive `[Nontrivial]` witness for `IsBorelQuasiIsometry` and `borelQuasiIsoInv` on `ℤ`. -/
 theorem isBorelQuasiIsometry_intCollapseZeroOne :
     intSingleEdgeGraph.IsBorelQuasiIsometry intSingleEdgeGraph intCollapseZeroOne ∧
@@ -1078,6 +1214,7 @@ theorem isBorelQuasiIsometry_intCollapseZeroOne :
     isBorelGraph_intSingleEdgeGraph.isLocallyFiniteBorelGraph_of_hasBoundedDegree
       hasBoundedDegree_intSingleEdgeGraph
   exact ⟨hqi, hqi.isBorelQuasiIsometry_borelQuasiIsoInv_of_isLocallyFinite hlf hlf⟩
+
 /-- Negative `[Nontrivial]` witness for `SimpleGraph.IsBorelQuasiIsometry` on `ℤ`. -/
 theorem not_isBorelQuasiIsometry_const_bot_int :
     ¬ (⊥ : SimpleGraph ℤ).IsBorelQuasiIsometry (⊥ : SimpleGraph ℤ) (fun _ ↦ 0) := fun h ↦ by
@@ -1085,29 +1222,37 @@ theorem not_isBorelQuasiIsometry_const_bot_int :
     h.isQuasiIsometry with ⟨_, _, r, -, -, -, hsurj⟩
   obtain ⟨_, hx⟩ := hsurj 1; rw [SimpleGraph.edist_eq_top_of_not_reachable (by simp)] at hx
   exact ENat.top_ne_natCast r (top_le_iff.mp hx).symm
+
 /-- Two-edge path graph on `ℤ` with edges `{0, 1}` and `{1, 2}`. -/
 def intPathTwoGraph : SimpleGraph ℤ where
   Adj x y := (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1)
   symm := ⟨by rintro x y (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp⟩
   loopless := ⟨by rintro x (⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩) <;> omega⟩
+
 theorem intPathTwoGraph_def (x y : ℤ) : intPathTwoGraph.Adj x y =
     ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1)) := rfl
+
 @[simp, grind =] theorem intPathTwoGraph_adj_iff {x y : ℤ} : intPathTwoGraph.Adj x y ↔
     (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) := Iff.rfl
+
 /-- Three-vertex triangle graph on `ℤ` with clique `{0, 1, 2}` and isolated vertices elsewhere. -/
 def intTriangleThreeGraph : SimpleGraph ℤ where
   Adj x y := x ≠ y ∧ (x = 0 ∨ x = 1 ∨ x = 2) ∧ (y = 0 ∨ y = 1 ∨ y = 2)
   symm := ⟨fun _ _ ⟨hne, hx, hy⟩ ↦ ⟨hne.symm, hy, hx⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
+
 theorem intTriangleThreeGraph_def (x y : ℤ) : intTriangleThreeGraph.Adj x y =
     (x ≠ y ∧ (x = 0 ∨ x = 1 ∨ x = 2) ∧ (y = 0 ∨ y = 1 ∨ y = 2)) := rfl
+
 @[simp, grind =] theorem intTriangleThreeGraph_adj_iff {x y : ℤ} :
     intTriangleThreeGraph.Adj x y ↔ x ≠ y ∧ (x = 0 ∨ x = 1 ∨ x = 2) ∧ (y = 0 ∨ y = 1 ∨ y = 2) :=
   Iff.rfl
+
 /-- `Descriptive.intPathTwoGraph` and `Descriptive.intTriangleThreeGraph` are distinct graphs. -/
 theorem intPathTwoGraph_ne_intTriangleThreeGraph : intPathTwoGraph ≠ intTriangleThreeGraph := by
   intro h; have hadj : intTriangleThreeGraph.Adj 0 2 := by simp
   rw [← h] at hadj; rcases hadj with ⟨_, h0⟩ | ⟨h0, _⟩ | ⟨h0, _⟩ | ⟨h0, _⟩ <;> omega
+
 /-- Positive proper-subgraph witness for `SimpleGraph.IsCoarselyEmbeddedSubgraph` on `ℤ`. -/
 theorem isCoarselyEmbeddedSubgraph_intSingleEdgeGraph_intTriangleThreeGraph :
     intTriangleThreeGraph.IsCoarselyEmbeddedSubgraph intSingleEdgeGraph := by
@@ -1118,10 +1263,12 @@ theorem isCoarselyEmbeddedSubgraph_intSingleEdgeGraph_intTriangleThreeGraph :
   rcases hr with rfl | hadj
   · simp
   · exact (intSingleEdgeGraph.edist_le (Walk.cons hadj .nil)).trans_eq (by simp)
+
 /-- Negative `[Nontrivial]` witness for `SimpleGraph.IsCoarselyEmbeddedSubgraph` on `ℤ`. -/
 theorem not_isCoarselyEmbeddedSubgraph_bot_intSingleEdgeGraph :
     ¬ (⊥ : SimpleGraph ℤ).IsCoarselyEmbeddedSubgraph intSingleEdgeGraph :=
   fun h ↦ h.1 (intSingleEdgeGraph_adj.mpr (Or.inl ⟨rfl, rfl⟩))
+
 /-- Positive non-equal witness for `SimpleGraph.AreLipschitzEquivalentWith` on `ℤ`. -/
 theorem areLipschitzEquivalentWith_intPathTwoGraph_intTriangleThreeGraph :
     intPathTwoGraph.AreLipschitzEquivalentWith 2 intTriangleThreeGraph := by
@@ -1137,10 +1284,12 @@ theorem areLipschitzEquivalentWith_intPathTwoGraph_intTriangleThreeGraph :
       absurd rfl hne, hstep (by simp), htwo (by simp) (by simp), hstep (by simp), absurd rfl hne]
   · rintro ⟨x, y⟩ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
       exact (intTriangleThreeGraph.edist_le (Walk.cons (by simp) .nil)).trans (by simp)
+
 /-- Positive non-equal witness for `SimpleGraph.AreLipschitzEquivalent` on `ℤ`. -/
 theorem areLipschitzEquivalent_intPathTwoGraph_intTriangleThreeGraph :
     intPathTwoGraph.AreLipschitzEquivalent intTriangleThreeGraph :=
   ⟨2, areLipschitzEquivalentWith_intPathTwoGraph_intTriangleThreeGraph⟩
+
 /-- Negative `[Nontrivial]` witness for `SimpleGraph.AreLipschitzEquivalent` on `ℤ`. -/
 theorem not_areLipschitzEquivalent_bot_intSingleEdgeGraph :
     ¬ (⊥ : SimpleGraph ℤ).AreLipschitzEquivalent intSingleEdgeGraph := fun ⟨l, hl⟩ ↦ by

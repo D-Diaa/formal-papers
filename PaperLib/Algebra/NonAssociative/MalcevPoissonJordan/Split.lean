@@ -78,14 +78,18 @@ def rootSpace (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) (α : Module.D
   add_mem' {u v} hu hv h := by rw [map_add, hu h, hv h, smul_add]
   zero_mem' h := by rw [map_zero, smul_zero]
   smul_mem' c {v} hv h := by rw [map_smul, hv h, smul_comm]
+
 theorem rootSpace_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) (α : Module.Dual K H) :
     (rootSpace B H α : Set P) = {v : P | ∀ h : H, B h v = α h • v} := by rfl
+
 theorem mem_rootSpace_iff {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     {α : Module.Dual K H} {v : P} : v ∈ rootSpace B H α ↔ ∀ h : H, B h v = α h • v := by rfl
+
 /-- Membership in `rootSpace B H 0` is centralizer membership for `H`. -/
 theorem mem_rootSpace_zero_iff {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P} {v : P} :
     v ∈ rootSpace B H 0 ↔ ∀ x ∈ H, B x v = 0 :=
   ⟨fun hv x hx ↦ by simpa using hv ⟨x, hx⟩, fun hv ⟨x, hx⟩ ↦ by simpa using hv x hx⟩
+
 /-- Every bracket-abelian submodule `H` lies inside `rootSpace B H 0`. -/
 theorem le_rootSpace_zero_of_lie_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     (hH : ∀ x ∈ H, ∀ y ∈ H, B x y = 0) : H ≤ rootSpace B H 0 :=
@@ -94,12 +98,16 @@ theorem le_rootSpace_zero_of_lie_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Su
 /-- The *root system* `Λ = {α ∈ H* | α ≠ 0 ∧ P_α ≠ ⊥}` of nonzero roots relative to `H`. -/
 @[expose] def rootSystem (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) : Set (Module.Dual K H) :=
   {α : Module.Dual K H | α ≠ 0 ∧ rootSpace B H α ≠ ⊥}
+
 theorem rootSystem_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     rootSystem B H = {α : Module.Dual K H | α ≠ 0 ∧ rootSpace B H α ≠ ⊥} := rfl
+
 @[simp, grind =] theorem mem_rootSystem_iff {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     {α : Module.Dual K H} : α ∈ rootSystem B H ↔ α ≠ 0 ∧ rootSpace B H α ≠ ⊥ := Iff.rfl
+
 theorem zero_notMem_rootSystem (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     (0 : Module.Dual K H) ∉ rootSystem B H := fun h ↦ h.1 rfl
+
 /-- Any nonzero functional outside `rootSystem B H` has trivial root space `rootSpace B H α = ⊥`. -/
 theorem rootSpace_eq_bot_of_notMem_rootSystem {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     {α : Module.Dual K H} (hα0 : α ≠ 0) (hα : α ∉ rootSystem B H) : rootSpace B H α = ⊥ := by
@@ -110,14 +118,18 @@ theorem rootSpace_eq_bot_of_notMem_rootSystem {B : P →ₗ[K] P →ₗ[K] P} {H
 @[expose] def IsMASA (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) : Prop :=
   (∀ x ∈ H, ∀ y ∈ H, B x y = 0) ∧
     ∀ S : Submodule K P, (∀ x ∈ S, ∀ y ∈ S, B x y = 0) → H ≤ S → S = H
+
 theorem isMASA_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     IsMASA B H = ((∀ x ∈ H, ∀ y ∈ H, B x y = 0) ∧
       ∀ S : Submodule K P, (∀ x ∈ S, ∀ y ∈ S, B x y = 0) → H ≤ S → S = H) := rfl
+
 theorem isMASA_iff {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P} :
     IsMASA B H ↔ (∀ x ∈ H, ∀ y ∈ H, B x y = 0) ∧
       ∀ S : Submodule K P, (∀ x ∈ S, ∀ y ∈ S, B x y = 0) → H ≤ S → S = H := Iff.rfl
+
 theorem IsMASA.lie_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P} (h : IsMASA B H)
     {x y : P} (hx : x ∈ H) (hy : y ∈ H) : B x y = 0 := h.1 x hx y hy
+
 theorem IsMASA.eq_of_lie_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P} (h : IsMASA B H)
     {S : Submodule K P} (hS : ∀ x ∈ S, ∀ y ∈ S, B x y = 0) (hHS : H ≤ S) : S = H := h.2 S hS hHS
 
@@ -126,13 +138,17 @@ theorem IsMASA.eq_of_lie_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule 
     Option (rootSystem B H) → Submodule K P
   | none => H
   | some α => rootSpace B H α.1
+
 theorem splitPiece_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P)
     (i : Option (rootSystem B H)) :
     splitPiece B H i = Option.casesOn i H fun α ↦ rootSpace B H α.1 := by cases i <;> rfl
+
 @[simp, grind =] theorem splitPiece_none (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     splitPiece B H none = H := rfl
+
 @[simp, grind =] theorem splitPiece_some (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P)
     (α : rootSystem B H) : splitPiece B H (some α) = rootSpace B H α.1 := rfl
+
 /-- The supremum of `splitPiece B H` equals `H ⊔ ⨆ α : rootSystem B H, rootSpace B H α.1`. -/
 theorem iSup_splitPiece (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     (⨆ i, splitPiece B H i) = H ⊔ ⨆ α : rootSystem B H, rootSpace B H α.1 := iSup_option _
@@ -143,21 +159,28 @@ variable {K P : Type*} [CommRing K] [NonUnitalNonAssocCommRing P] [Module K P]
 /-- A `K`-submodule `H ≤ P` is *MPJ-abelian* if `B x y = 0` and `x * y = 0` for all `x, y ∈ H`. -/
 @[expose] def IsAbelianSubmodule (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) : Prop :=
   ∀ x ∈ H, ∀ y ∈ H, B x y = 0 ∧ x * y = 0
+
 theorem isAbelianSubmodule_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     IsAbelianSubmodule B H = ∀ x ∈ H, ∀ y ∈ H, B x y = 0 ∧ x * y = 0 := rfl
+
 @[grind =] theorem isAbelianSubmodule_iff {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P} :
     IsAbelianSubmodule B H ↔ ∀ x ∈ H, ∀ y ∈ H, B x y = 0 ∧ x * y = 0 := Iff.rfl
+
 theorem IsAbelianSubmodule.lie_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     (h : IsAbelianSubmodule B H) {x y : P} (hx : x ∈ H) (hy : y ∈ H) : B x y = 0 := (h x hx y hy).1
+
 theorem IsAbelianSubmodule.mul_eq_zero {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     (h : IsAbelianSubmodule B H) {x y : P} (hx : x ∈ H) (hy : y ∈ H) : x * y = 0 := (h x hx y hy).2
+
 /-- Bundles an `IsAbelianSubmodule B H` as an `MPJSubalgebra K P B`. -/
 def IsAbelianSubmodule.toMPJSubalgebra {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     (h : IsAbelianSubmodule B H) : MPJSubalgebra K P B :=
   ⟨H, fun hx hy ↦ by rw [h.lie_eq_zero hx hy]; exact H.zero_mem,
     fun hx hy ↦ by rw [h.mul_eq_zero hx hy]; exact H.zero_mem⟩
+
 @[simp] theorem IsAbelianSubmodule.toMPJSubalgebra_toSubmodule {B : P →ₗ[K] P →ₗ[K] P}
     {H : Submodule K P} (h : IsAbelianSubmodule B H) : h.toMPJSubalgebra.toSubmodule = H := by rfl
+
 theorem IsAbelianSubmodule.isAbelian_toMPJSubalgebra {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     (h : IsAbelianSubmodule B H) : h.toMPJSubalgebra.IsAbelian := h
 end AbelianSubmoduleDefs
@@ -168,9 +191,11 @@ of `(P, B)`, and `splitPiece B H` is an internal direct sum decomposition of `P`
 @[expose] def IsSplitMalcev (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) : Prop :=
   LinearMap.IsMalcevBracket B ∧ IsMASA B H ∧ iSupIndep (splitPiece B H) ∧
     ⨆ i, splitPiece B H i = ⊤
+
 theorem isSplitMalcev_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) : IsSplitMalcev B H =
     (LinearMap.IsMalcevBracket B ∧ IsMASA B H ∧ iSupIndep (splitPiece B H) ∧
       ⨆ i, splitPiece B H i = ⊤) := rfl
+
 @[grind =] theorem isSplitMalcev_iff {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P} :
     IsSplitMalcev B H ↔
       LinearMap.IsMalcevBracket B ∧ IsMASA B H ∧ iSupIndep (splitPiece B H) ∧
@@ -185,6 +210,7 @@ the internal direct sum `H ⊕ ⨁_{α ∈ Λ} P_α`. -/
 @[expose] def IsSplitMPJ (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) : Prop :=
   LinearMap.IsMalcevPoissonJordan B ∧ IsAbelianSubmodule B H ∧ IsMASA B H ∧
     iSupIndep (splitPiece B H) ∧ ⨆ i, splitPiece B H i = ⊤
+
 theorem isSplitMPJ_def (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     IsSplitMPJ B H = (LinearMap.IsMalcevPoissonJordan B ∧ IsAbelianSubmodule B H ∧ IsMASA B H ∧
       iSupIndep (splitPiece B H) ∧ ⨆ i, splitPiece B H i = ⊤) := rfl
@@ -192,26 +218,35 @@ variable {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
 @[grind =] theorem isSplitMPJ_iff :
     IsSplitMPJ B H ↔ LinearMap.IsMalcevPoissonJordan B ∧ IsAbelianSubmodule B H ∧ IsMASA B H ∧
       iSupIndep (splitPiece B H) ∧ ⨆ i, splitPiece B H i = ⊤ := Iff.rfl
+
 theorem IsSplitMPJ.isMalcevPoissonJordan (h : IsSplitMPJ B H) :
     LinearMap.IsMalcevPoissonJordan B := h.1
+
 theorem IsSplitMPJ.isAbelianSubmodule (h : IsSplitMPJ B H) : IsAbelianSubmodule B H := h.2.1
+
 theorem IsSplitMPJ.isMASA (h : IsSplitMPJ B H) : IsMASA B H := h.2.2.1
+
 theorem IsSplitMPJ.iSupIndep_splitPiece (h : IsSplitMPJ B H) : iSupIndep (splitPiece B H) :=
   h.2.2.2.1
+
 theorem IsSplitMPJ.iSup_splitPiece_eq_top (h : IsSplitMPJ B H) : ⨆ i, splitPiece B H i = ⊤ :=
   h.2.2.2.2
+
 theorem IsSplitMPJ.sup_iSup_rootSpace_eq_top (h : IsSplitMPJ B H) :
     H ⊔ (⨆ α : rootSystem B H, rootSpace B H α.1) = ⊤ :=
   (iSup_splitPiece B H).symm.trans h.iSup_splitPiece_eq_top
+
 /-- Every split MPJ algebra has an underlying split Malcev structure `(P, B)`. -/
 theorem IsSplitMPJ.isSplitMalcev (h : IsSplitMPJ B H) : IsSplitMalcev B H :=
   ⟨h.isMalcevPoissonJordan.isMalcevBracket, h.isMASA, h.iSupIndep_splitPiece,
     h.iSup_splitPiece_eq_top⟩
+
 /-- Bridge from `IsSplitMPJ` to `DirectSum.IsInternal (splitPiece B H)`. -/
 theorem IsSplitMPJ.isInternal_splitPiece [DecidableEq (Option (rootSystem B H))]
     (h : IsSplitMPJ B H) : DirectSum.IsInternal (splitPiece B H) :=
   DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top h.iSupIndep_splitPiece
     h.iSup_splitPiece_eq_top
+
 /-- Constructs `IsSplitMPJ B H` from `DirectSum.IsInternal (splitPiece B H)`. -/
 theorem IsSplitMPJ.of_isInternal [DecidableEq (Option (rootSystem B H))]
     (hB : LinearMap.IsMalcevPoissonJordan B) (hH : IsAbelianSubmodule B H) (hMASA : IsMASA B H)
@@ -263,6 +298,7 @@ theorem iSupIndep_rootSpace (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) 
 
 private def rootMap (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     Option (rootSystem B H) → Module.Dual K H := Option.rec 0 Subtype.val
+
 private theorem rootMap_injective (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     Function.Injective (rootMap B H) := by
   intro i j hij; cases i <;> cases j
@@ -270,14 +306,17 @@ private theorem rootMap_injective (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule
   · rename_i β; exact False.elim (β.2.1 hij.symm)
   · rename_i α; exact False.elim (α.2.1 hij)
   · exact congrArg some (Subtype.ext hij)
+
 private theorem iSupIndep_rootSpace_rootMap (B : P →ₗ[K] P →ₗ[K] P) (H : Submodule K P) :
     iSupIndep fun i : Option (rootSystem B H) ↦ rootSpace B H (rootMap B H i) :=
   iSupIndep_rootSpace B H (rootMap_injective B H)
+
 /-- Whenever `B` vanishes on `H × H`, `splitPiece B H` is automatically independent. -/
 theorem iSupIndep_splitPiece {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
     (hH : ∀ x ∈ H, ∀ y ∈ H, B x y = 0) : iSupIndep (splitPiece B H) :=
   (iSupIndep_rootSpace_rootMap B H).mono (Option.rec (le_rootSpace_zero_of_lie_eq_zero hH)
     fun _ ↦ le_rfl)
+
 /-- **Zero-root space identity**: if `B` vanishes on `H × H` and `H ⊔ ⨆ α : rootSystem B H, P_α`
 spans `P`, then `rootSpace B H 0 = H`. -/
 theorem rootSpace_zero_eq {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
@@ -294,6 +333,7 @@ theorem rootSpace_zero_eq {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
       rootSpace B H (rootMap B H i)) (some α) (Option.some_ne_none α)
   have hu_eq := Submodule.disjoint_def.mp (iSupIndep_rootSpace_rootMap B H none) u hu0 (hle hu)
   simpa [hu_eq] using hh
+
 /-- **Automatic MASA property**: if `B` vanishes on `H × H` and `H ⊔ ⨆ α : rootSystem B H, P_α`
 spans `P`, then `H` is automatically a maximal abelian subalgebra of `(P, B)`. -/
 theorem isMASA_of_sup_iSup_eq_top {B : P →ₗ[K] P →ₗ[K] P} {H : Submodule K P}
@@ -314,6 +354,7 @@ theorem eq_H_of_isAbelian_mpjSubalgebra (hH : IsAbelianSubmodule B H)
     (hS : S.IsAbelian) (hHS : H ≤ S.toSubmodule) : S.toSubmodule = H :=
   (isMASA_of_sup_iSup_eq_top (fun _ hx _ hy ↦ hH.lie_eq_zero hx hy) htop).eq_of_lie_eq_zero
     (fun _ hx _ hy ↦ hS.lie_eq_zero hx hy) hHS
+
 /-- Constructs `IsSplitMPJ B H` from `PaperLib.LinearMap.IsMalcevPoissonJordan B`,
 `IsAbelianSubmodule B H`, and `H ⊔ ⨆ α : rootSystem B H, rootSpace B H α.1 = ⊤`. -/
 theorem IsSplitMPJ.of_sup_iSup_eq_top (hB : LinearMap.IsMalcevPoissonJordan B)
@@ -322,9 +363,11 @@ theorem IsSplitMPJ.of_sup_iSup_eq_top (hB : LinearMap.IsMalcevPoissonJordan B)
   have hH_lie : ∀ x ∈ H, ∀ y ∈ H, B x y = 0 := fun _ hx _ hy ↦ hH.lie_eq_zero hx hy
   ⟨hB, hH, isMASA_of_sup_iSup_eq_top hH_lie htop, MalcevPoissonJordan.iSupIndep_splitPiece hH_lie,
     (iSup_splitPiece B H).trans htop⟩
+
 /-- In any split MPJ algebra, `rootSpace B H 0 = H`. -/
 theorem IsSplitMPJ.rootSpace_zero_eq (h : IsSplitMPJ B H) : rootSpace B H 0 = H :=
   MalcevPoissonJordan.rootSpace_zero_eq h.isMASA.1 h.sup_iSup_rootSpace_eq_top
+
 /-- Every `α : Module.Dual K H` in a split MPJ algebra satisfies `α = 0` (`P_0 = H`),
 `α ∈ rootSystem B H`, or `rootSpace B H α = ⊥`. -/
 theorem IsSplitMPJ.rootSpace_trichotomy (h : IsSplitMPJ B H) (α : Module.Dual K H) :
@@ -366,6 +409,7 @@ theorem IsSplitMPJ.mul_mem_rootSpace_of_mem_H (hsplit : IsSplitMPJ B H)
     x * v ∈ rootSpace B H α := by
   simpa only [zero_add] using hsplit.isMalcevPoissonJordan.isLeibnizBracket.mul_mem_rootSpace
     (le_rootSpace_zero_of_lie_eq_zero hsplit.isMASA.1 hx) hv
+
 /-- If `u ∈ P_α` and `v ∈ P_β` satisfy `u * v ≠ 0` under a Leibniz bracket, then
 `α + β ∈ rootSystem B H` or `α + β = 0`. -/
 theorem add_mem_rootSystem_or_eq_zero_of_mul_ne_zero (hB : LinearMap.IsLeibnizBracket B)
@@ -438,6 +482,7 @@ theorem IsSplitMPJ.bracket_mem_rootSpace_of_ne (hsplit : IsSplitMPJ B H) {α β 
     rw [← lhs_eq, hsub, rhs_eq]
   simpa [_root_.LinearMap.add_apply, inv_smul_smul₀ (sub_ne_zero.mpr hk)] using
     congrArg ((β k - α k)⁻¹ • ·) hfactor
+
 /-- If `α ≠ β` and `B u v ≠ 0` for `u ∈ P_α`, `v ∈ P_β` in a split MPJ algebra with `2` invertible,
 then `α + β ∈ rootSystem B H` or `α + β = 0`. -/
 theorem IsSplitMPJ.add_mem_rootSystem_or_eq_zero_of_bracket_ne_zero (hsplit : IsSplitMPJ B H)
@@ -486,6 +531,7 @@ theorem IsSplitMPJ.bracket_mem_rootSpace_self (hsplit : IsSplitMPJ B H) {α : Mo
     exact (dual_eq_zero_or_eq_zero (P := P) hprod).elim
       (fun h2α ↦ Submodule.mem_sup_left (sub_eq_zero.mp h2α ▸ hf_root i))
       (fun hnegα ↦ Submodule.mem_sup_right (eq_neg_of_add_eq_zero_left hnegα ▸ hf_root i))
+
 /-- For `α ∈ rootSystem B H` with `2` invertible, `u, v ∈ P_α` and `B u v ≠ 0` imply
 `(2 : K) • α ∈ rootSystem B H` or `-α ∈ rootSystem B H`. -/
 theorem IsSplitMPJ.two_smul_mem_or_neg_mem_rootSystem_of_bracket_ne_zero
@@ -537,6 +583,7 @@ theorem IsSplitMPJ.mul_eq_zero_of_mem_H (hsplit : IsSplitMPJ B H) {x : P} (hx : 
     (Option.rec (fun _ ↦ hsplit.isAbelianSubmodule.mul_eq_zero hx)
       fun α _ ↦ hsplit.mul_eq_zero_of_mem_H_of_mem_rootSpace α.2 hx)
     (mul_zero x) fun _ _ hz₁ hz₂ ↦ by rw [mul_add, hz₁, hz₂, add_zero]
+
 /-- **Root-ambient product vanishing (`P_α * P = 0`)**: in a split MPJ algebra with `2` invertible,
 `u * y = 0` for all `α ∈ rootSystem B H`, `u ∈ rootSpace B H α`, and `y : P`. -/
 theorem IsSplitMPJ.mul_eq_zero_of_mem_rootSpace (hsplit : IsSplitMPJ B H) {α : Module.Dual K H}
@@ -548,6 +595,7 @@ theorem IsSplitMPJ.mul_eq_zero_of_mem_rootSpace (hsplit : IsSplitMPJ B H) {α : 
   rw [hsplit.mul_eq_zero_of_mem_H h₀.2 y, map_zero, hsplit.mul_eq_zero_of_mem_H h₀.2 (B u y),
     add_zero, hB.skew u h₀, mem_rootSpace_iff.mp hu h₀, neg_mul, smul_mul_assoc] at hleib
   exact (smul_eq_zero.mp (neg_eq_zero.mp hleib.symm)).resolve_left hh₀
+
 /-- **Jordan Product Collapse Theorem**: over any field `K` with `2` invertible, the Jordan
 multiplication of any split MPJ algebra vanishes identically (`x * y = 0` for all `x, y : P`). -/
 theorem IsSplitMPJ.mul_eq_zero (hsplit : IsSplitMPJ B H) (x y : P) : x * y = 0 :=
@@ -556,9 +604,11 @@ theorem IsSplitMPJ.mul_eq_zero (hsplit : IsSplitMPJ B H) (x y : P) : x * y = 0 :
     (Option.rec (fun _ hz ↦ hsplit.mul_eq_zero_of_mem_H hz y)
       fun α _ hz ↦ hsplit.mul_eq_zero_of_mem_rootSpace α.2 hz y)
     (zero_mul y) fun _ _ hz₁ hz₂ ↦ by rw [add_mul, hz₁, hz₂, add_zero]
+
 /-- Over any field `K` with `2` invertible, no split MPJ algebra is MPJ-simple (`¬ IsSimple B`). -/
 theorem IsSplitMPJ.not_isSimple (hsplit : IsSplitMPJ B H) : ¬ IsSimple B := by
   rintro ⟨-, ⟨x, y, hxy⟩, -⟩; exact hxy (hsplit.mul_eq_zero x y)
+
 /-- Because `x * y = 0` identically on a split MPJ algebra with `2` invertible, `IsMalcevSimple B`
 coincides with Malcev simplicity of `(P, B)`. -/
 theorem IsSplitMPJ.isMalcevSimple_iff_forall_submodule (hsplit : IsSplitMPJ B H) :
@@ -619,27 +669,39 @@ private theorem twoDim_splitMalcev {K P : Type*} [Field K] [AddCommGroup P] [Mod
 namespace CharTwoSplitWitness
 /-- Wraps a coordinate pair into `CharTwoSplitWitness`. -/
 @[expose] def of (x : ZMod 2 × ZMod 2) : CharTwoSplitWitness := x
+
 /-- Unwraps `CharTwoSplitWitness` to its coordinate pair `(h, v)`. -/
 @[expose] def val (x : CharTwoSplitWitness) : ZMod 2 × ZMod 2 := x
+
 @[simp, grind =] theorem val_of (x : ZMod 2 × ZMod 2) : (of x).val = x := rfl
+
 @[ext] theorem ext {x y : CharTwoSplitWitness} (h : x.val = y.val) : x = y := h
+
 /-- Default `Inhabited` instance on `CharTwoSplitWitness`. -/
 instance instInhabited : Inhabited CharTwoSplitWitness := ⟨of (0, 0)⟩
+
 /-- Underlying `AddCommGroup` structure on `CharTwoSplitWitness`. -/
 instance instAddCommGroup : AddCommGroup CharTwoSplitWitness :=
   inferInstanceAs (AddCommGroup (ZMod 2 × ZMod 2))
+
 /-- Underlying `Module (ZMod 2)` structure on `CharTwoSplitWitness`. -/
 instance instModule : Module (ZMod 2) CharTwoSplitWitness :=
   inferInstanceAs (Module (ZMod 2) (ZMod 2 × ZMod 2))
+
 @[simp, grind =] theorem zero_val : (0 : CharTwoSplitWitness).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : CharTwoSplitWitness) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem smul_val (r : ZMod 2) (x : CharTwoSplitWitness) :
     (r • x).val = r • x.val := rfl
+
 /-- Multiplication `x * y = of (0, x.val.1 * y.val.2 + x.val.2 * y.val.1)`. -/
 instance instMul : Mul CharTwoSplitWitness :=
   ⟨fun x y ↦ of (0, x.val.1 * y.val.2 + x.val.2 * y.val.1)⟩
+
 @[simp, grind =] theorem mul_val (x y : CharTwoSplitWitness) :
     (x * y).val = (0, x.val.1 * y.val.2 + x.val.2 * y.val.1) := rfl
+
 /-- Commutative non-unital non-associative ring structure on `CharTwoSplitWitness`. -/
 instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing CharTwoSplitWitness where
   left_distrib _ _ _ := ext <| Prod.ext (by simp) (by simp; ring)
@@ -647,17 +709,21 @@ instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing CharTwoSplitW
   zero_mul _ := ext <| Prod.ext (by simp) (by simp)
   mul_zero _ := ext <| Prod.ext (by simp) (by simp)
   mul_comm _ _ := ext <| Prod.ext (by simp) (by simp; ring)
+
 /-- `IsScalarTower` instance on `CharTwoSplitWitness` over `ZMod 2`. -/
 instance instIsScalarTower : IsScalarTower (ZMod 2) CharTwoSplitWitness CharTwoSplitWitness :=
   ⟨fun _ _ _ ↦ ext <| Prod.ext (by simp) (by simp; ring)⟩
+
 /-- `SMulCommClass` instance on `CharTwoSplitWitness` over `ZMod 2`. -/
 instance instSMulCommClass : SMulCommClass (ZMod 2) CharTwoSplitWitness CharTwoSplitWitness :=
   ⟨fun _ _ _ ↦ ext <| Prod.ext (by simp) (by simp; ring)⟩
+
 @[simp] theorem mul_self (x : CharTwoSplitWitness) : x * x = 0 :=
   have h2 : (2 : ZMod 2) = 0 := rfl
   ext <| Prod.ext rfl (by calc x.val.1 * x.val.2 + x.val.2 * x.val.1
       = (2 : ZMod 2) * (x.val.1 * x.val.2) := by ring
     _ = 0 := by rw [h2, zero_mul])
+
 /-- Because `x * x = 0`, `CharTwoSplitWitness` is a commutative Jordan `ZMod 2`-algebra. -/
 instance instIsCommJordan : IsCommJordan CharTwoSplitWitness := ⟨fun _ _ ↦ by simp⟩
 end CharTwoSplitWitness
@@ -670,8 +736,10 @@ def charTwoSplitBracket :
     (fun _ _ _ ↦ CharTwoSplitWitness.ext <| Prod.ext (by simp) (by simp; ring))
     (fun _ _ _ ↦ CharTwoSplitWitness.ext <| Prod.ext (by simp) (by simp; ring))
     fun _ _ _ ↦ CharTwoSplitWitness.ext <| Prod.ext (by simp) (by simp; ring)
+
 theorem charTwoSplitBracket_def (x y : CharTwoSplitWitness) :
     charTwoSplitBracket x y = .of (0, x.val.1 * y.val.2 - x.val.2 * y.val.1) := by rfl
+
 @[simp, grind =] theorem val_charTwoSplitBracket (x y : CharTwoSplitWitness) :
     (charTwoSplitBracket x y).val = (0, x.val.1 * y.val.2 - x.val.2 * y.val.1) := by rfl
 
@@ -681,7 +749,9 @@ def charTwoSplitH : Submodule (ZMod 2) CharTwoSplitWitness where
   add_mem' {a b} (ha : a.val.2 = 0) (hb : b.val.2 = 0) := by change (a + b).val.2 = 0; simp [ha, hb]
   zero_mem' := rfl
   smul_mem' r {a} (ha : a.val.2 = 0) := by change (r • a).val.2 = 0; simp [ha]
+
 theorem charTwoSplitH_def : (charTwoSplitH : Set CharTwoSplitWitness) = {x | x.val.2 = 0} := by rfl
+
 @[simp, grind =] theorem mem_charTwoSplitH_iff {x : CharTwoSplitWitness} :
     x ∈ charTwoSplitH ↔ x.val.2 = 0 := by rfl
 
@@ -731,10 +801,14 @@ namespace NonAbelianHProd
 variable {K : Type*}
 /-- Wraps a coordinate pair into `NonAbelianHProd K`. -/
 @[expose] def of (x : K × K) : NonAbelianHProd K := x
+
 /-- Unwraps `NonAbelianHProd K` to its coordinate pair `(h, v)`. -/
 @[expose] def val (x : NonAbelianHProd K) : K × K := x
+
 @[simp, grind =] theorem val_of (x : K × K) : (of x).val = x := rfl
+
 @[ext] theorem ext {x y : NonAbelianHProd K} (h : x.val = y.val) : x = y := h
+
 /-- Default `Inhabited` instance on `NonAbelianHProd K`. -/
 instance instInhabited [Zero K] : Inhabited (NonAbelianHProd K) := ⟨of (0, 0)⟩
 
@@ -743,16 +817,23 @@ variable [Field K]
 /-- Underlying `AddCommGroup` structure on `NonAbelianHProd K`. -/
 instance instAddCommGroup : AddCommGroup (NonAbelianHProd K) :=
   inferInstanceAs (AddCommGroup (K × K))
+
 /-- Underlying `Module K` structure on `NonAbelianHProd K`. -/
 instance instModule : Module K (NonAbelianHProd K) := inferInstanceAs (Module K (K × K))
+
 @[simp, grind =] theorem zero_val : (0 : NonAbelianHProd K).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : NonAbelianHProd K) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem smul_val (r : K) (x : NonAbelianHProd K) : (r • x).val = r • x.val := rfl
+
 /-- Peirce-type commutative product `of (x.val.1 * y.val.1, 2⁻¹ * (x.val.1 * y.val.2 + ...))`. -/
 instance instMul : Mul (NonAbelianHProd K) :=
   ⟨fun x y ↦ of (x.val.1 * y.val.1, (2 : K)⁻¹ * (x.val.1 * y.val.2 + x.val.2 * y.val.1))⟩
+
 @[simp, grind =] theorem mul_val (x y : NonAbelianHProd K) :
     (x * y).val = (x.val.1 * y.val.1, (2 : K)⁻¹ * (x.val.1 * y.val.2 + x.val.2 * y.val.1)) := rfl
+
 /-- Commutative non-unital non-associative ring structure on `NonAbelianHProd K`. -/
 instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing (NonAbelianHProd K) where
   left_distrib _ _ _ := ext <| Prod.ext (by simp only [mul_val, add_val, Prod.fst_add]; ring)
@@ -764,16 +845,19 @@ instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing (NonAbelianHP
   mul_zero _ := ext <| Prod.ext (by simp only [mul_val, zero_val, Prod.fst_zero]; ring)
     (by simp only [mul_val, zero_val, Prod.fst_zero, Prod.snd_zero]; ring)
   mul_comm _ _ := ext <| Prod.ext (by simp only [mul_val]; ring) (by simp only [mul_val]; ring)
+
 /-- `IsScalarTower K (NonAbelianHProd K) (NonAbelianHProd K)` instance. -/
 instance instIsScalarTower : IsScalarTower K (NonAbelianHProd K) (NonAbelianHProd K) := ⟨fun r x y ↦
   by change (r • x) * y = r • (x * y); exact ext <| Prod.ext
       (by simp only [mul_val, smul_val, Prod.smul_fst, smul_eq_mul]; ring)
       (by simp only [mul_val, smul_val, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring)⟩
+
 /-- `SMulCommClass K (NonAbelianHProd K) (NonAbelianHProd K)` instance. -/
 instance instSMulCommClass : SMulCommClass K (NonAbelianHProd K) (NonAbelianHProd K) := ⟨fun r x y ↦
   by change r • (x * y) = x * (r • y); exact ext <| Prod.ext
       (by simp only [mul_val, smul_val, Prod.smul_fst, smul_eq_mul]; ring)
       (by simp only [mul_val, smul_val, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring)⟩
+
 /-- Whenever `2` is invertible in `K`, `NonAbelianHProd K` is a commutative Jordan `K`-algebra. -/
 instance instIsCommJordan [Invertible (2 : K)] : IsCommJordan (NonAbelianHProd K) where
   lmul_comm_rmul_rmul x y := have h2 : (2 : K) ≠ 0 := Invertible.ne_zero (2 : K)
@@ -789,8 +873,10 @@ def nonAbelianHBracket (K : Type*) [Field K] :
     (fun _ _ _ ↦ NonAbelianHProd.ext <| Prod.ext (by simp) (by simp; ring))
     (fun _ _ _ ↦ NonAbelianHProd.ext <| Prod.ext (by simp) (by simp; ring))
     fun _ _ _ ↦ NonAbelianHProd.ext <| Prod.ext (by simp) (by simp; ring)
+
 theorem nonAbelianHBracket_def (K : Type*) [Field K] (x y : NonAbelianHProd K) :
     nonAbelianHBracket K x y = .of (0, x.val.1 * y.val.2 - x.val.2 * y.val.1) := by rfl
+
 @[simp, grind =] theorem val_nonAbelianHBracket (K : Type*) [Field K] (x y : NonAbelianHProd K) :
     (nonAbelianHBracket K x y).val = (0, x.val.1 * y.val.2 - x.val.2 * y.val.1) := by rfl
 
@@ -800,8 +886,10 @@ def nonAbelianHSubmodule (K : Type*) [Field K] : Submodule K (NonAbelianHProd K)
   add_mem' {a b} (ha : a.val.2 = 0) (hb : b.val.2 = 0) := by change (a + b).val.2 = 0; simp [ha, hb]
   zero_mem' := rfl
   smul_mem' r {a} (ha : a.val.2 = 0) := by change (r • a).val.2 = 0; simp [ha]
+
 theorem nonAbelianHSubmodule_def (K : Type*) [Field K] :
     (nonAbelianHSubmodule K : Set (NonAbelianHProd K)) = {x | x.val.2 = 0} := by rfl
+
 @[simp, grind =] theorem mem_nonAbelianHSubmodule_iff {K : Type*} [Field K]
     {x : NonAbelianHProd K} : x ∈ nonAbelianHSubmodule K ↔ x.val.2 = 0 := by rfl
 
@@ -852,6 +940,7 @@ variable {K P : Type*} [Field K] [AddCommGroup P] [Module K P] {B : P →ₗ[K] 
 theorem iSupIndep_inf_splitPiece (hH : ∀ x ∈ H, ∀ y ∈ H, B x y = 0) (W : Submodule K P) :
     iSupIndep fun i ↦ W ⊓ splitPiece B H i :=
   (iSupIndep_splitPiece hH).mono fun _ ↦ inf_le_right
+
 /-- **Weight-space decomposition of `ad_H`-invariant subspaces**: if `B` vanishes on `H × H`,
 `H ⊔ ⨆ α : rootSystem B H, P_α = ⊤`, and `W ≤ P` satisfies `∀ x ∈ H, ∀ w ∈ W, B x w ∈ W`, then
 `W = (W ⊓ H) ⊔ ⨆ α : rootSystem B H, (W ⊓ rootSpace B H α.1)`. -/
@@ -881,6 +970,7 @@ variable {K P : Type*} [Field K] [NonUnitalNonAssocCommRing P] [Module K P]
 theorem IsSplitMPJ.iSupIndep_ideal_inf_splitPiece (hsplit : IsSplitMPJ B H) (I : MPJIdeal K P B) :
     iSupIndep fun i ↦ I.toSubmodule ⊓ splitPiece B H i :=
   iSupIndep_inf_splitPiece hsplit.isMASA.1 I.toSubmodule
+
 /-- **Weight-space decomposition of MPJ ideals**: every MPJ ideal `I` of a split MPJ algebra
 decomposes as `(I ⊓ H) ⊔ ⨆ α : rootSystem B H, (I ⊓ rootSpace B H α.1)`. -/
 theorem IsSplitMPJ.ideal_eq_sup_iSup_inter_rootSpace (hsplit : IsSplitMPJ B H)
@@ -898,6 +988,7 @@ theorem IsSplitMPJ.center_le_H (hsplit : IsSplitMPJ B H) : (center B).toSubmodul
   rw [← hsplit.rootSpace_zero_eq]; intro z hz
   exact mem_rootSpace_zero_iff.mpr fun x _ ↦ by
     rw [hsplit.isMalcevPoissonJordan.skew x z, (mem_center_iff.mp hz x).1, neg_zero]
+
 /-- An MPJ ideal `I` of a split MPJ algebra satisfies `I ≤ H` if and only if `I ≤ center B`. -/
 theorem IsSplitMPJ.ideal_le_H_iff_le_center (hsplit : IsSplitMPJ B H) (I : MPJIdeal K P B) :
     I.toSubmodule ≤ H ↔ I ≤ center B := by
@@ -918,10 +1009,12 @@ theorem IsSplitMPJ.ideal_le_H_iff_le_center (hsplit : IsSplitMPJ B H) (I : MPJId
     exact ⟨Submodule.disjoint_def.mp hdisj _ (hIH (I.lie_mem_left hx)) hB_mem,
       Submodule.disjoint_def.mp hdisj _ (hIH (I.mul_mem_left hx))
         (hsplit.mul_mem_rootSpace_of_mem_H hxH hz)⟩
+
 /-- In a centerless split MPJ algebra (`center B = ⊥`), any MPJ ideal contained in `H` is `⊥`. -/
 theorem IsSplitMPJ.ideal_eq_bot_of_le_H (hsplit : IsSplitMPJ B H) (hcenter : center B = ⊥)
     {I : MPJIdeal K P B} (hIH : I.toSubmodule ≤ H) : I = ⊥ :=
   le_bot_iff.mp (hcenter ▸ (hsplit.ideal_le_H_iff_le_center I).mp hIH)
+
 /-- In a centerless split MPJ algebra (`center B = ⊥`), every nonzero MPJ ideal intersects at least
 one nonzero root space `rootSpace B H α` (`α ∈ rootSystem B H`) nontrivially. -/
 theorem IsSplitMPJ.exists_inter_rootSpace_ne_bot (hsplit : IsSplitMPJ B H) (hcenter : center B = ⊥)

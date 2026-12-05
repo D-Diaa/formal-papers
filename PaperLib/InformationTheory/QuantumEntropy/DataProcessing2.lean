@@ -847,10 +847,13 @@ end JointConvexity
 section DataProcessing
 
 private def boolSign {𝕜 : Type*} [Ring 𝕜] (b : Bool) : 𝕜 := if b then 1 else -1
+
 private lemma star_boolSign {𝕜 : Type*} [Ring 𝕜] [StarRing 𝕜] (b : Bool) :
     star (boolSign (𝕜 := 𝕜) b) = boolSign b := by cases b <;> simp [boolSign]
+
 private lemma boolSign_mul_self {𝕜 : Type*} [Ring 𝕜] (b : Bool) :
     boolSign (𝕜 := 𝕜) b * boolSign b = 1 := by cases b <;> simp [boolSign]
+
 private lemma boolSign_not {𝕜 : Type*} [Ring 𝕜] (b : Bool) :
     boolSign (𝕜 := 𝕜) (!b) = -boolSign b := by cases b <;> simp [boolSign]
 

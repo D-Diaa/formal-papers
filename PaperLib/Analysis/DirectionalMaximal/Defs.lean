@@ -87,11 +87,15 @@ noncomputable def perpVec (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-Real.sin θ, Real.cos θ]
 
 lemma dirVec_def (θ : ℝ) : dirVec θ = WithLp.toLp 2 ![Real.cos θ, Real.sin θ] := by rfl
+
 lemma perpVec_def (θ : ℝ) : perpVec θ = WithLp.toLp 2 ![-Real.sin θ, Real.cos θ] := by rfl
 
 @[simp, grind =] lemma dirVec_apply_zero (θ : ℝ) : dirVec θ 0 = Real.cos θ := by rfl
+
 @[simp, grind =] lemma dirVec_apply_one (θ : ℝ) : dirVec θ 1 = Real.sin θ := by rfl
+
 @[simp, grind =] lemma perpVec_apply_zero (θ : ℝ) : perpVec θ 0 = -Real.sin θ := by rfl
+
 @[simp, grind =] lemma perpVec_apply_one (θ : ℝ) : perpVec θ 1 = Real.cos θ := by rfl
 
 lemma inner_dirVec_eq (x : EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :

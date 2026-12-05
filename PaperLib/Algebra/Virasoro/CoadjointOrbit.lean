@@ -365,13 +365,19 @@ noncomputable instance instGroup : Group SmoothCircleDiffeo where
   inv_mul_cancel f := by exact SmoothCircleDiffeo.ext (funext fun x ↦ f.toHomeomorph_symm_apply x)
 
 @[simp] theorem coe_one : ⇑(1 : SmoothCircleDiffeo) = id := by rfl
+
 @[simp] theorem coe_mul (f g : SmoothCircleDiffeo) : ⇑(f * g) = ⇑f ∘ ⇑g := by rfl
+
 @[simp] theorem coe_inv (f : SmoothCircleDiffeo) : ⇑f⁻¹ = ⇑f.toHomeomorph.symm := by rfl
+
 @[simp, grind =] theorem one_apply (x : ℝ) : (1 : SmoothCircleDiffeo) x = x := by rfl
+
 @[simp, grind =] theorem mul_apply (f g : SmoothCircleDiffeo) (x : ℝ) : (f * g) x = f (g x) := by
   rfl
+
 @[grind =] theorem apply_inv_self (f : SmoothCircleDiffeo) (y : ℝ) : f (f⁻¹ y) = y := by
   rw [coe_inv]; exact f.apply_toHomeomorph_symm y
+
 @[simp, grind =] theorem inv_apply_self (f : SmoothCircleDiffeo) (x : ℝ) : f⁻¹ (f x) = x := by
   rw [coe_inv]; exact f.toHomeomorph_symm_apply x
 
@@ -629,15 +635,23 @@ instance instModule : Module ℝ SmoothCircleVect where
   zero_smul _ := by exact SmoothCircleVect.ext (funext fun _ ↦ zero_mul _)
 
 @[simp] theorem coe_add (ξ η : SmoothCircleVect) : ⇑(ξ + η) = ⇑ξ + ⇑η := by rfl
+
 @[simp] theorem coe_neg (ξ : SmoothCircleVect) : ⇑(-ξ) = -⇑ξ := by rfl
+
 @[simp] theorem coe_sub (ξ η : SmoothCircleVect) : ⇑(ξ - η) = ⇑ξ - ⇑η := by rfl
+
 @[simp] theorem coe_smul (r : ℝ) (ξ : SmoothCircleVect) : ⇑(r • ξ) = fun x ↦ r * ξ x := by rfl
+
 @[simp, grind =] theorem zero_apply (x : ℝ) : (0 : SmoothCircleVect) x = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (ξ η : SmoothCircleVect) (x : ℝ) : (ξ + η) x = ξ x + η x := by
   rfl
+
 @[simp, grind =] theorem neg_apply (ξ : SmoothCircleVect) (x : ℝ) : (-ξ) x = -ξ x := by rfl
+
 @[simp, grind =] theorem sub_apply (ξ η : SmoothCircleVect) (x : ℝ) : (ξ - η) x = ξ x - η x := by
   rfl
+
 @[simp, grind =] theorem smul_apply (r : ℝ) (ξ : SmoothCircleVect) (x : ℝ) :
     (r • ξ) x = r * ξ x := by rfl
 

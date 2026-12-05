@@ -59,8 +59,10 @@ private lemma update_mem_pi [DecidableEq ι] {D : ι → Set ℝ} {b : ι → �
 /-- Quasilinear single-parameter utility $v_i x_i(b) - p_i(b)$ of agent $i$. -/
 def singleParamUtility (x p : (ι → ℝ) → ι → ℝ) (v_i : ℝ) (b : ι → ℝ) (i : ι) : ℝ :=
   v_i * x b i - p b i
+
 theorem singleParamUtility_def (x p : (ι → ℝ) → ι → ℝ) (v_i : ℝ) (b : ι → ℝ) (i : ι) :
     singleParamUtility x p v_i b i = v_i * x b i - p b i := by rfl
+
 @[simp, grind =]
 theorem singleParamUtility_apply (x p : (ι → ℝ) → ι → ℝ) (v_i : ℝ) (b : ι → ℝ) (i : ι) :
     singleParamUtility x p v_i b i = v_i * x b i - p b i := by rfl
@@ -70,11 +72,13 @@ def IsSingleParamDSICOn (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ)
   classical exact ∀ i v_i, v_i ∈ D i → ∀ b, (∀ j, b j ∈ D j) → ∀ b'_i ∈ D i,
     singleParamUtility x p v_i (Function.update b i b'_i) i ≤
       singleParamUtility x p v_i (Function.update b i v_i) i
+
 theorem isSingleParamDSICOn_def [DecidableEq ι] (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) :
     IsSingleParamDSICOn x p D = (∀ i v_i, v_i ∈ D i → ∀ b, (∀ j, b j ∈ D j) → ∀ b'_i ∈ D i,
       singleParamUtility x p v_i (Function.update b i b'_i) i ≤
         singleParamUtility x p v_i (Function.update b i v_i) i) := by
   unfold IsSingleParamDSICOn; congr!
+
 @[grind =]
 theorem isSingleParamDSICOn_iff [DecidableEq ι] {x p : (ι → ℝ) → ι → ℝ} {D : ι → Set ℝ} :
     IsSingleParamDSICOn x p D ↔ ∀ i v_i, v_i ∈ D i → ∀ b, (∀ j, b j ∈ D j) → ∀ b'_i ∈ D i,
@@ -104,17 +108,20 @@ theorem IsSingleParamDSICOn.mono {x p : (ι → ℝ) → ι → ℝ} {D₁ D₂ 
 def IsSingleParamDSIC (x p : (ι → ℝ) → ι → ℝ) : Prop := by
   classical exact ∀ i v_i b b'_i, singleParamUtility x p v_i (Function.update b i b'_i) i ≤
     singleParamUtility x p v_i (Function.update b i v_i) i
+
 theorem isSingleParamDSIC_def [DecidableEq ι] (x p : (ι → ℝ) → ι → ℝ) :
     IsSingleParamDSIC x p = (∀ i v_i b b'_i,
       singleParamUtility x p v_i (Function.update b i b'_i) i ≤
         singleParamUtility x p v_i (Function.update b i v_i) i) := by
   unfold IsSingleParamDSIC; congr!
+
 @[grind =]
 theorem isSingleParamDSIC_iff [DecidableEq ι] {x p : (ι → ℝ) → ι → ℝ} :
     IsSingleParamDSIC x p ↔ ∀ i v_i b b'_i,
       singleParamUtility x p v_i (Function.update b i b'_i) i ≤
         singleParamUtility x p v_i (Function.update b i v_i) i :=
   Eq.to_iff (isSingleParamDSIC_def x p)
+
 @[simp]
 theorem isSingleParamDSICOn_univ_iff {x p : (ι → ℝ) → ι → ℝ} :
     IsSingleParamDSICOn x p (fun _ ↦ Set.univ) ↔ IsSingleParamDSIC x p := by
@@ -136,10 +143,12 @@ theorem IsSingleParamDSIC.isSingleParamDSICOn {x p : (ι → ℝ) → ι → ℝ
 def IsSingleParamExPostIROn (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) : Prop := by
   classical exact ∀ i v_i, v_i ∈ D i → ∀ b, (∀ j, b j ∈ D j) →
     0 ≤ singleParamUtility x p v_i (Function.update b i v_i) i
+
 theorem isSingleParamExPostIROn_def [DecidableEq ι] (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) :
     IsSingleParamExPostIROn x p D = (∀ i v_i, v_i ∈ D i → ∀ b, (∀ j, b j ∈ D j) →
       0 ≤ singleParamUtility x p v_i (Function.update b i v_i) i) := by
   unfold IsSingleParamExPostIROn; congr!
+
 @[grind =]
 theorem isSingleParamExPostIROn_iff [DecidableEq ι] {x p : (ι → ℝ) → ι → ℝ} {D : ι → Set ℝ} :
     IsSingleParamExPostIROn x p D ↔ ∀ i v_i, v_i ∈ D i → ∀ b, (∀ j, b j ∈ D j) →
@@ -166,15 +175,18 @@ theorem IsSingleParamExPostIROn.mono {x p : (ι → ℝ) → ι → ℝ} {D₁ D
 /-- Unrestricted ex-post individual rationality across $\mathbb{R}^\iota$. -/
 def IsSingleParamExPostIR (x p : (ι → ℝ) → ι → ℝ) : Prop := by
   classical exact ∀ i v_i b, 0 ≤ singleParamUtility x p v_i (Function.update b i v_i) i
+
 theorem isSingleParamExPostIR_def [DecidableEq ι] (x p : (ι → ℝ) → ι → ℝ) :
     IsSingleParamExPostIR x p =
       (∀ i v_i b, 0 ≤ singleParamUtility x p v_i (Function.update b i v_i) i) := by
   unfold IsSingleParamExPostIR; congr!
+
 @[grind =]
 theorem isSingleParamExPostIR_iff [DecidableEq ι] {x p : (ι → ℝ) → ι → ℝ} :
     IsSingleParamExPostIR x p ↔
       ∀ i v_i b, 0 ≤ singleParamUtility x p v_i (Function.update b i v_i) i :=
   Eq.to_iff (isSingleParamExPostIR_def x p)
+
 @[simp]
 theorem isSingleParamExPostIROn_univ_iff {x p : (ι → ℝ) → ι → ℝ} :
     IsSingleParamExPostIROn x p (fun _ ↦ Set.univ) ↔ IsSingleParamExPostIR x p := by
@@ -194,20 +206,26 @@ theorem IsSingleParamExPostIR.isSingleParamExPostIROn {x p : (ι → ℝ) → ι
 /-- Indicator allocation rule induced by a deterministic single-item winner rule $w$. -/
 noncomputable def singleItemAlloc (w : (ι → ℝ) → ι) (b : ι → ℝ) (i : ι) : ℝ := by
   classical exact if w b = i then 1 else 0
+
 theorem singleItemAlloc_def [DecidableEq ι] (w : (ι → ℝ) → ι) (b : ι → ℝ) (i : ι) :
     singleItemAlloc w b i = if w b = i then 1 else 0 := by unfold singleItemAlloc; congr!
+
 @[simp, grind =]
 theorem singleItemAlloc_apply [DecidableEq ι] (w : (ι → ℝ) → ι) (b : ι → ℝ) (i : ι) :
     singleItemAlloc w b i = if w b = i then 1 else 0 := singleItemAlloc_def w b i
+
 /-- Allocation value of `singleItemAlloc` when bidder `i` wins. -/
 theorem singleItemAlloc_of_eq {w : (ι → ℝ) → ι} {b : ι → ℝ} {i : ι} (h : w b = i) :
     singleItemAlloc w b i = 1 := by classical simp [singleItemAlloc_apply, h]
+
 /-- Allocation value of `singleItemAlloc` when bidder `i` loses. -/
 theorem singleItemAlloc_of_ne {w : (ι → ℝ) → ι} {b : ι → ℝ} {i : ι} (h : w b ≠ i) :
     singleItemAlloc w b i = 0 := by classical simp [singleItemAlloc_apply, h]
+
 /-- `singleItemAlloc` is everywhere nonnegative. -/
 theorem singleItemAlloc_nonneg (w : (ι → ℝ) → ι) (b : ι → ℝ) (i : ι) :
     0 ≤ singleItemAlloc w b i := by classical rw [singleItemAlloc_apply]; split_ifs <;> norm_num
+
 /-- `singleItemAlloc` is everywhere bounded above by `1`. -/
 theorem singleItemAlloc_le_one (w : (ι → ℝ) → ι) (b : ι → ℝ) (i : ι) :
     singleItemAlloc w b i ≤ 1 := by classical rw [singleItemAlloc_apply]; split_ifs <;> norm_num
@@ -253,8 +271,10 @@ structure SingleParamMechanism (ι : Type*) where
 /-- Single-item unit-demand feasibility: total allocation across bidders is at most `1`. -/
 def IsSingleItemFeasible {ι : Type*} [Fintype ι] (x : (ι → ℝ) → ι → ℝ) : Prop :=
   ∀ v, ∑ i, x v i ≤ 1
+
 theorem isSingleItemFeasible_def {ι : Type*} [Fintype ι] (x : (ι → ℝ) → ι → ℝ) :
     IsSingleItemFeasible x = (∀ v, ∑ i, x v i ≤ 1) := by rfl
+
 @[simp, grind =]
 theorem isSingleItemFeasible_iff {ι : Type*} [Fintype ι] {x : (ι → ℝ) → ι → ℝ} :
     IsSingleItemFeasible x ↔ ∀ v, ∑ i, x v i ≤ 1 := by rfl
@@ -272,6 +292,7 @@ theorem isSingleItemFeasible_singleItemAlloc {ι : Type*} [Fintype ι] (w : (ι 
 def singleItemSystem (ι : Type*) : LowerSet (Finset ι) where
   carrier := {S : Finset ι | S.card ≤ 1}
   lower' _ _ hST hT := (Finset.card_le_card hST).trans hT
+
 @[simp, grind =]
 theorem mem_singleItemSystem {ι : Type*} {S : Finset ι} :
     S ∈ singleItemSystem ι ↔ S.card ≤ 1 := by rfl
@@ -289,10 +310,12 @@ def IsDownwardClosedFeasible {ι : Type*} (ℱ : LowerSet (Finset ι)) (x : (ι 
     Prop := by
   classical exact ∀ v, (fun i ↦ x v i) ∈
     convexHull ℝ ((fun S i ↦ if i ∈ S then (1 : ℝ) else 0) '' (ℱ : Set (Finset ι)))
+
 theorem isDownwardClosedFeasible_def {ι : Type*} [DecidableEq ι] (ℱ : LowerSet (Finset ι))
     (x : (ι → ℝ) → ι → ℝ) : IsDownwardClosedFeasible ℱ x = (∀ v, (fun i ↦ x v i) ∈
       convexHull ℝ ((fun S i ↦ if i ∈ S then (1 : ℝ) else 0) '' (ℱ : Set (Finset ι)))) := by
   unfold IsDownwardClosedFeasible; congr!
+
 @[grind =]
 theorem isDownwardClosedFeasible_iff {ι : Type*} [DecidableEq ι] {ℱ : LowerSet (Finset ι)}
     {x : (ι → ℝ) → ι → ℝ} : IsDownwardClosedFeasible ℱ x ↔ ∀ v, (fun i ↦ x v i) ∈
@@ -382,10 +405,12 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def interimAlloc (μ : ι → Measure ℝ) (x : (ι → ℝ) → ι → ℝ)
     (i : ι) (v_i : ℝ) : ℝ := by
   classical exact ∫ b, x (Function.update b i v_i) i ∂Measure.pi μ
+
 theorem interimAlloc_def [DecidableEq ι] (μ : ι → Measure ℝ) (x : (ι → ℝ) → ι → ℝ)
     (i : ι) (v_i : ℝ) :
     interimAlloc μ x i v_i = ∫ b, x (Function.update b i v_i) i ∂Measure.pi μ := by
   unfold interimAlloc; congr!
+
 @[simp, grind =]
 theorem interimAlloc_apply [DecidableEq ι] (μ : ι → Measure ℝ) (x : (ι → ℝ) → ι → ℝ)
     (i : ι) (v_i : ℝ) :
@@ -396,10 +421,12 @@ theorem interimAlloc_apply [DecidableEq ι] (μ : ι → Measure ℝ) (x : (ι �
 noncomputable def interimPay (μ : ι → Measure ℝ) (p : (ι → ℝ) → ι → ℝ)
     (i : ι) (v_i : ℝ) : ℝ := by
   classical exact ∫ b, p (Function.update b i v_i) i ∂Measure.pi μ
+
 theorem interimPay_def [DecidableEq ι] (μ : ι → Measure ℝ) (p : (ι → ℝ) → ι → ℝ)
     (i : ι) (v_i : ℝ) :
     interimPay μ p i v_i = ∫ b, p (Function.update b i v_i) i ∂Measure.pi μ := by
   unfold interimPay; congr!
+
 @[simp, grind =]
 theorem interimPay_apply [DecidableEq ι] (μ : ι → Measure ℝ) (p : (ι → ℝ) → ι → ℝ)
     (i : ι) (v_i : ℝ) :
@@ -409,8 +436,10 @@ theorem interimPay_apply [DecidableEq ι] (μ : ι → Measure ℝ) (p : (ι →
 /-- Expected revenue $\sum_{i \in \iota} \mathbb{E}_b[p_i(b)]$ under `Measure.pi μ`. -/
 noncomputable def expectedRevenue (μ : ι → Measure ℝ) (p : (ι → ℝ) → ι → ℝ) : ℝ :=
   ∑ i : ι, ∫ b, p b i ∂Measure.pi μ
+
 theorem expectedRevenue_def (μ : ι → Measure ℝ) (p : (ι → ℝ) → ι → ℝ) :
     expectedRevenue μ p = ∑ i : ι, ∫ b, p b i ∂Measure.pi μ := by rfl
+
 @[simp, grind =]
 theorem expectedRevenue_apply (μ : ι → Measure ℝ) (p : (ι → ℝ) → ι → ℝ) :
     expectedRevenue μ p = ∑ i : ι, ∫ b, p b i ∂Measure.pi μ := by rfl
@@ -460,10 +489,12 @@ theorem expectedRevenue_eq_sum_interimPay (μ : ι → Measure ℝ) [∀ j, IsPr
 def IsBayesianICOn (μ : ι → Measure ℝ) (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) : Prop :=
   ∀ i v_i, v_i ∈ D i → ∀ b'_i ∈ D i, v_i * interimAlloc μ x i b'_i - interimPay μ p i b'_i ≤
     v_i * interimAlloc μ x i v_i - interimPay μ p i v_i
+
 theorem isBayesianICOn_def (μ : ι → Measure ℝ) (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) :
     IsBayesianICOn μ x p D = (∀ i v_i, v_i ∈ D i → ∀ b'_i ∈ D i,
       v_i * interimAlloc μ x i b'_i - interimPay μ p i b'_i ≤
         v_i * interimAlloc μ x i v_i - interimPay μ p i v_i) := by rfl
+
 @[simp, grind =]
 theorem isBayesianICOn_iff {μ : ι → Measure ℝ} {x p : (ι → ℝ) → ι → ℝ} {D : ι → Set ℝ} :
     IsBayesianICOn μ x p D ↔ ∀ i v_i, v_i ∈ D i → ∀ b'_i ∈ D i,
@@ -478,9 +509,11 @@ theorem IsBayesianICOn.mono {μ : ι → Measure ℝ} {x p : (ι → ℝ) → ι
 /-- Bayesian individual rationality (BIR) on the product domain $\prod_i D_i$. -/
 def IsBayesianIROn (μ : ι → Measure ℝ) (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) : Prop :=
   ∀ i v_i, v_i ∈ D i → 0 ≤ v_i * interimAlloc μ x i v_i - interimPay μ p i v_i
+
 theorem isBayesianIROn_def (μ : ι → Measure ℝ) (x p : (ι → ℝ) → ι → ℝ) (D : ι → Set ℝ) :
     IsBayesianIROn μ x p D = (∀ i v_i, v_i ∈ D i →
       0 ≤ v_i * interimAlloc μ x i v_i - interimPay μ p i v_i) := by rfl
+
 @[simp, grind =]
 theorem isBayesianIROn_iff {μ : ι → Measure ℝ} {x p : (ι → ℝ) → ι → ℝ} {D : ι → Set ℝ} :
     IsBayesianIROn μ x p D ↔ ∀ i v_i, v_i ∈ D i →
@@ -780,9 +813,11 @@ variable {ι : Type*} [LinearOrder ι]
 /-- Allocation rule of sequential posted pricing at reserve `p`. -/
 noncomputable def postedPriceAlloc (p : ℝ) (b : ι → ℝ) (i : ι) : ℝ :=
   Set.indicator {b' : ι → ℝ | p < b' i ∧ ∀ j < i, b' j ≤ p} (fun _ ↦ (1 : ℝ)) b
+
 theorem postedPriceAlloc_def (p : ℝ) (b : ι → ℝ) (i : ι) :
     postedPriceAlloc p b i =
       Set.indicator {b' : ι → ℝ | p < b' i ∧ ∀ j < i, b' j ≤ p} (fun _ ↦ (1 : ℝ)) b := by rfl
+
 @[simp, grind =]
 theorem postedPriceAlloc_apply (p : ℝ) (b : ι → ℝ) (i : ι) :
     postedPriceAlloc p b i =
@@ -791,14 +826,17 @@ theorem postedPriceAlloc_apply (p : ℝ) (b : ι → ℝ) (i : ι) :
 /-- Payment rule of the sequential posted-price mechanism at price `p`. -/
 noncomputable def postedPricePay (p : ℝ) (b : ι → ℝ) (i : ι) : ℝ :=
   p * postedPriceAlloc p b i
+
 theorem postedPricePay_def (p : ℝ) (b : ι → ℝ) (i : ι) :
     postedPricePay p b i = p * postedPriceAlloc p b i := by rfl
+
 @[simp, grind =]
 theorem postedPricePay_apply (p : ℝ) (b : ι → ℝ) (i : ι) :
     postedPricePay p b i = p * postedPriceAlloc p b i := by rfl
 
 private lemma postedPriceAlloc_of_win {p : ℝ} {b : ι → ℝ} {i : ι}
     (h : p < b i ∧ ∀ j < i, b j ≤ p) : postedPriceAlloc p b i = 1 := Set.indicator_of_mem h _
+
 private lemma postedPriceAlloc_of_lose {p : ℝ} {b : ι → ℝ} {i : ι}
     (h : ¬ (p < b i ∧ ∀ j < i, b j ≤ p)) : postedPriceAlloc p b i = 0 :=
   Set.indicator_of_notMem h _
@@ -812,9 +850,11 @@ noncomputable def postedPriceMech (p : ℝ) (hp : 0 ≤ p) : SingleParamMechanis
     rw [postedPriceAlloc_apply]
     exact Set.indicator_le' (fun _ _ ↦ le_rfl) (fun _ _ ↦ zero_le_one) b
   pay_nonneg _ _ := mul_nonneg hp (Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
+
 @[simp]
 theorem postedPriceMech_alloc (p : ℝ) (hp : 0 ≤ p) :
     (postedPriceMech (ι := ι) p hp).alloc = postedPriceAlloc p := by unfold postedPriceMech; rfl
+
 @[simp]
 theorem postedPriceMech_pay (p : ℝ) (hp : 0 ≤ p) :
     (postedPriceMech (ι := ι) p hp).pay = postedPricePay p := by unfold postedPriceMech; rfl

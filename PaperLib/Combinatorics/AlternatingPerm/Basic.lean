@@ -332,12 +332,16 @@ namespace Nat
 
 /-- Base evaluation $E_0 = 1$. -/
 @[simp, grind =] theorem eulerZigzag_zero : eulerZigzag 0 = 1 := by decide
+
 /-- Base evaluation $E_1 = 1$. -/
 @[simp, grind =] theorem eulerZigzag_one : eulerZigzag 1 = 1 := by decide
+
 /-- Initial evaluation $E_2 = 1$. -/
 @[simp, grind =] theorem eulerZigzag_two : eulerZigzag 2 = 1 := by decide
+
 /-- Initial evaluation $E_3 = 2$. -/
 @[simp, grind =] theorem eulerZigzag_three : eulerZigzag 3 = 2 := by decide
+
 /-- Initial evaluation $E_4 = 5$. -/
 @[simp, grind =] theorem eulerZigzag_four : eulerZigzag 4 = 5 := by decide
 

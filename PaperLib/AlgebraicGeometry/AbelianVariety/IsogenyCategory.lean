@@ -439,12 +439,16 @@ def prodBinaryBicone (A B : AbelianVariety K) :
 
 @[simp] theorem prodBinaryBicone_pt (A B : AbelianVariety K) :
     (prodBinaryBicone A B).pt = (toIsogenyCategory K).obj (AbelianVariety.prod A B) := rfl
+
 @[simp] theorem prodBinaryBicone_fst (A B : AbelianVariety K) :
     (prodBinaryBicone A B).fst = (toIsogenyCategory K).map (AbelianVariety.prod.fst A B) := rfl
+
 @[simp] theorem prodBinaryBicone_snd (A B : AbelianVariety K) :
     (prodBinaryBicone A B).snd = (toIsogenyCategory K).map (AbelianVariety.prod.snd A B) := rfl
+
 @[simp] theorem prodBinaryBicone_inl (A B : AbelianVariety K) :
     (prodBinaryBicone A B).inl = (toIsogenyCategory K).map (AbelianVariety.prod.inl A B) := rfl
+
 @[simp] theorem prodBinaryBicone_inr (A B : AbelianVariety K) :
     (prodBinaryBicone A B).inr = (toIsogenyCategory K).map (AbelianVariety.prod.inr A B) := rfl
 

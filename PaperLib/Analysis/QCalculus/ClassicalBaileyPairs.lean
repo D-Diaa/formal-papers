@@ -172,6 +172,7 @@ theorem deltaBaileyAlpha_def (a q : F) (r : ℕ) :
 
 @[simp, grind =] theorem deltaBaileyAlpha_zero (a q : F) : deltaBaileyAlpha a q 0 = 1 := by
   simp [deltaBaileyAlpha_def]
+
 @[simp, grind =] theorem deltaBaileyAlpha_succ (a q : F) (r : ℕ) :
     deltaBaileyAlpha a q (r + 1) =
       (-1 : F) ^ (r + 1) * q ^ ((r + 1) * r / 2) * (1 - a * q ^ (2 * (r + 1))) *
@@ -184,6 +185,7 @@ def deltaBaileyBeta (n : ℕ) : F := if n = 0 then 1 else 0
 theorem deltaBaileyBeta_def (n : ℕ) : deltaBaileyBeta (F := F) n = if n = 0 then 1 else 0 := rfl
 
 @[simp, grind =] theorem deltaBaileyBeta_zero : deltaBaileyBeta (F := F) 0 = 1 := rfl
+
 @[simp, grind =] theorem deltaBaileyBeta_succ (n : ℕ) : deltaBaileyBeta (F := F) (n + 1) = 0 := rfl
 
 private lemma deltaBailey_partial_sum {a q : F}
@@ -259,6 +261,7 @@ theorem pentagonalBaileyAlpha_def (a q : F) (r : ℕ) :
 
 @[simp, grind =] theorem pentagonalBaileyAlpha_zero (a q : F) :
     pentagonalBaileyAlpha a q 0 = 1 := by simp [pentagonalBaileyAlpha_def]
+
 @[simp, grind =] theorem pentagonalBaileyAlpha_succ (a q : F) (r : ℕ) :
     pentagonalBaileyAlpha a q (r + 1) =
       (-1 : F) ^ (r + 1) * a ^ (r + 1) * q ^ ((r + 1) * (3 * (r + 1) - 1) / 2) *
@@ -302,6 +305,7 @@ theorem eulerPentagonalAlpha_def (q : F) (r : ℕ) :
 
 @[simp, grind =] theorem eulerPentagonalAlpha_zero (q : F) :
     eulerPentagonalAlpha q 0 = 1 := by simp [eulerPentagonalAlpha_def]
+
 @[simp, grind =] theorem eulerPentagonalAlpha_succ (q : F) (r : ℕ) :
     eulerPentagonalAlpha q (r + 1) =
       (-1 : F) ^ (r + 1) * q ^ ((r + 1) * (3 * (r + 1) - 1) / 2) * (1 + q ^ (r + 1)) := by

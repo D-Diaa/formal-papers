@@ -53,7 +53,9 @@ section Primitives
 
 /-- Fixed-point set $\mathrm{Fix}(T) = \{x \mid x \in T(x)\}$ of a set-valued operator $T$. -/
 def setValuedFix {X : Type*} (T : X → Set X) : Set X := {x | x ∈ T x}
+
 lemma setValuedFix_def {X : Type*} (T : X → Set X) : setValuedFix T = {x | x ∈ T x} := by rfl
+
 @[simp, grind =] lemma mem_setValuedFix_iff {X : Type*} {T : X → Set X} {x : X} :
     x ∈ setValuedFix T ↔ x ∈ T x := by rfl
 
@@ -61,23 +63,29 @@ lemma setValuedFix_def {X : Type*} (T : X → Set X) : setValuedFix T = {x | x �
 of set-valued maps. -/
 def setValuedComp {X Y Z : Type*} (T₁ : Y → Set Z) (T₂ : X → Set Y) (x : X) : Set Z :=
   {z | ∃ y ∈ T₂ x, z ∈ T₁ y}
+
 lemma setValuedComp_def {X Y Z : Type*} (T₁ : Y → Set Z) (T₂ : X → Set Y) (x : X) :
     setValuedComp T₁ T₂ x = {z | ∃ y ∈ T₂ x, z ∈ T₁ y} := by rfl
+
 @[simp, grind =] lemma mem_setValuedComp_iff {X Y Z : Type*} {T₁ : Y → Set Z} {T₂ : X → Set Y}
     {x : X} {z : Z} : z ∈ setValuedComp T₁ T₂ x ↔ ∃ y ∈ T₂ x, z ∈ T₁ y := by rfl
 
 /-- Image $T(S) = \bigcup_{x \in S} T(x)$ of a subset $S$ under a set-valued map $T$. -/
 def setValuedImage {X Y : Type*} (T : X → Set Y) (S : Set X) : Set Y := ⋃ x ∈ S, T x
+
 lemma setValuedImage_def {X Y : Type*} (T : X → Set Y) (S : Set X) :
     setValuedImage T S = ⋃ x ∈ S, T x := by rfl
+
 @[simp, grind =] lemma mem_setValuedImage_iff {X Y : Type*} {T : X → Set Y} {S : Set X} {y : Y} :
     y ∈ setValuedImage T S ↔ ∃ x ∈ S, y ∈ T x := by simp [setValuedImage_def]
 
 /-- Set-valued residual $(\mathrm{Id} - T)(x) = \{v \mid \exists y \in T(x),\; v = x - y\}$. -/
 def setValuedResidual {G : Type*} [Sub G] (T : G → Set G) (x : G) : Set G :=
   {v | ∃ y ∈ T x, v = x - y}
+
 lemma setValuedResidual_def {G : Type*} [Sub G] (T : G → Set G) (x : G) :
     setValuedResidual T x = {v | ∃ y ∈ T x, v = x - y} := by rfl
+
 @[simp, grind =] lemma mem_setValuedResidual_iff {G : Type*} [Sub G] {T : G → Set G} {x v : G} :
     v ∈ setValuedResidual T x ↔ ∃ y ∈ T x, v = x - y := by rfl
 
@@ -98,9 +106,11 @@ lemma setOf_zero_mem_setValuedResidual {G : Type*} [AddGroup G] (T : G → Set G
 def IsLinearlyConvergentTo {X : Type*} [SeminormedAddCommGroup X] (u : ℕ → X) (xBar : X)
     (c : ℝ) : Prop :=
   ∃ γ > 0, ∀ k : ℕ, ‖u k - xBar‖ ≤ γ * c ^ k
+
 lemma isLinearlyConvergentTo_def {X : Type*} [SeminormedAddCommGroup X] (u : ℕ → X) (xBar : X)
     (c : ℝ) :
     IsLinearlyConvergentTo u xBar c = (∃ γ > 0, ∀ k : ℕ, ‖u k - xBar‖ ≤ γ * c ^ k) := by rfl
+
 @[simp, grind =] lemma isLinearlyConvergentTo_iff {X : Type*} [SeminormedAddCommGroup X]
     {u : ℕ → X} {xBar : X} {c : ℝ} :
     IsLinearlyConvergentTo u xBar c ↔ ∃ γ > 0, ∀ k : ℕ, ‖u k - xBar‖ ≤ γ * c ^ k := by rfl
@@ -135,11 +145,13 @@ def IsPointwiseAlmostAveragedAt (T : H → Set H) (y : H) (S : Set H) (ε α : �
   ∀ yPlus ∈ T y, ∀ z ∈ S, ∀ zPlus ∈ T z,
     ‖zPlus - yPlus‖ ^ 2 ≤
       (1 + ε) * ‖z - y‖ ^ 2 - ((1 - α) / α) * ‖(zPlus - z) - (yPlus - y)‖ ^ 2
+
 lemma isPointwiseAlmostAveragedAt_def (T : H → Set H) (y : H) (S : Set H) (ε α : ℝ) :
     IsPointwiseAlmostAveragedAt T y S ε α =
       ∀ yPlus ∈ T y, ∀ z ∈ S, ∀ zPlus ∈ T z,
         ‖zPlus - yPlus‖ ^ 2 ≤
           (1 + ε) * ‖z - y‖ ^ 2 - ((1 - α) / α) * ‖(zPlus - z) - (yPlus - y)‖ ^ 2 := by rfl
+
 @[simp, grind =] lemma isPointwiseAlmostAveragedAt_iff {T : H → Set H} {y : H} {S : Set H}
     {ε α : ℝ} :
     IsPointwiseAlmostAveragedAt T y S ε α ↔
@@ -150,16 +162,20 @@ lemma isPointwiseAlmostAveragedAt_def (T : H → Set H) (y : H) (S : Set H) (ε 
 /-- $(\varepsilon, \alpha)$-almost averagedness of $T$ on $S \subseteq H$. -/
 def IsAlmostAveragedOn (T : H → Set H) (S : Set H) (ε α : ℝ) : Prop :=
   ∀ y ∈ S, IsPointwiseAlmostAveragedAt T y S ε α
+
 lemma isAlmostAveragedOn_def (T : H → Set H) (S : Set H) (ε α : ℝ) :
     IsAlmostAveragedOn T S ε α = ∀ y ∈ S, IsPointwiseAlmostAveragedAt T y S ε α := by rfl
+
 @[simp, grind =] lemma isAlmostAveragedOn_iff {T : H → Set H} {S : Set H} {ε α : ℝ} :
     IsAlmostAveragedOn T S ε α ↔ ∀ y ∈ S, IsPointwiseAlmostAveragedAt T y S ε α := by rfl
 
 /-- $\alpha$-averagedness of $T$ on $S \subseteq H$, i.e.\ $(0, \alpha)$-almost averagedness. -/
 def IsSetValuedAveragedOn (T : H → Set H) (S : Set H) (α : ℝ) : Prop :=
   IsAlmostAveragedOn T S 0 α
+
 lemma isSetValuedAveragedOn_def (T : H → Set H) (S : Set H) (α : ℝ) :
     IsSetValuedAveragedOn T S α = IsAlmostAveragedOn T S 0 α := by rfl
+
 @[simp, grind =] lemma isSetValuedAveragedOn_iff {T : H → Set H} {S : Set H} {α : ℝ} :
     IsSetValuedAveragedOn T S α ↔ IsAlmostAveragedOn T S 0 α := by rfl
 
@@ -380,10 +396,12 @@ $\Lambda \subseteq X$ with modulus $\kappa$ (Dontchev and Rockafellar, 2014; Luk
 2018, Definition 2.5). -/
 def IsMetricallySubregularOn (Θ : X → Set Y) (U : Set X) (yHat : Y) (Λ : Set X) (κ : ℝ) : Prop :=
   ∀ x ∈ U ∩ Λ, κ * Metric.infDist x ({z | yHat ∈ Θ z} ∩ Λ) ≤ Metric.infDist yHat (Θ x)
+
 lemma isMetricallySubregularOn_def (Θ : X → Set Y) (U : Set X) (yHat : Y) (Λ : Set X) (κ : ℝ) :
     IsMetricallySubregularOn Θ U yHat Λ κ =
       ∀ x ∈ U ∩ Λ, κ * Metric.infDist x ({z | yHat ∈ Θ z} ∩ Λ) ≤ Metric.infDist yHat (Θ x) := by
   rfl
+
 @[simp, grind =] lemma isMetricallySubregularOn_iff {Θ : X → Set Y} {U : Set X} {yHat : Y}
     {Λ : Set X} {κ : ℝ} :
     IsMetricallySubregularOn Θ U yHat Λ κ ↔
@@ -400,9 +418,11 @@ theorem IsMetricallySubregularOn.mono_set {Θ : X → Set Y} {U₁ U₂ : Set X}
 modulus $\kappa$. -/
 def IsMetricallySubregularAt (Θ : X → Set Y) (xHat : X) (yHat : Y) (Λ : Set X) (κ : ℝ) : Prop :=
   yHat ∈ Θ xHat ∧ ∃ U ∈ 𝓝 xHat, IsMetricallySubregularOn Θ U yHat Λ κ
+
 lemma isMetricallySubregularAt_def (Θ : X → Set Y) (xHat : X) (yHat : Y) (Λ : Set X) (κ : ℝ) :
     IsMetricallySubregularAt Θ xHat yHat Λ κ =
       (yHat ∈ Θ xHat ∧ ∃ U ∈ 𝓝 xHat, IsMetricallySubregularOn Θ U yHat Λ κ) := by rfl
+
 @[simp, grind =] lemma isMetricallySubregularAt_iff {Θ : X → Set Y} {xHat : X} {yHat : Y}
     {Λ : Set X} {κ : ℝ} :
     IsMetricallySubregularAt Θ xHat yHat Λ κ ↔
@@ -712,8 +732,10 @@ section PlanarBenchmarks
 
 /-- The horizontal coordinate axis $\{(x_0, x_1) \in \mathbb{R}^2 \mid x_1 = 0\}$. -/
 def planarHorizontalAxis : Set (EuclideanSpace ℝ (Fin 2)) := {x | x 1 = 0}
+
 lemma planarHorizontalAxis_def :
     planarHorizontalAxis = {x : EuclideanSpace ℝ (Fin 2) | x 1 = 0} := by rfl
+
 @[simp, grind =] lemma mem_planarHorizontalAxis_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarHorizontalAxis ↔ x 1 = 0 := by rfl
 

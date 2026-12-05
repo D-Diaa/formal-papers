@@ -172,6 +172,7 @@ theorem radialLaguerreFun_eq_unit_rescaled {a : ℝ} (ha : 0 < a) {μ : ℝ} (h�
         rw [hpow]
 
 private def radialToX (a r : ℝ) : ℝ := a * r ^ 2
+
 private def xToRadial (a x : ℝ) : ℝ := Real.sqrt (x / a)
 
 private lemma measurable_radialToX (a : ℝ) : Measurable (radialToX a) := by

@@ -315,7 +315,9 @@ section Alternating5Example
   | 2 => ⟨Equiv.swap 0 2 * Equiv.swap 3 4, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩
 
 private def a5List0 : List (alternatingGroup (Fin 5)) := [1, a5Gen 0]
+
 private def a5List1 : List (alternatingGroup (Fin 5)) := [1, a5Gen 1]
+
 private def a5List2 : List (alternatingGroup (Fin 5)) := [1, a5Gen 2]
 
 private def a5List01 : List (alternatingGroup (Fin 5)) :=
@@ -654,12 +656,19 @@ private def a5Finset (S : Finset (Fin 3)) : Finset (alternatingGroup (Fin 5)) :=
   else Finset.univ
 
 private lemma a5Finset_e : a5Finset ∅ = {1} := by decide
+
 private lemma a5Finset_0 : a5Finset {0} = a5List0.toFinset := by decide
+
 private lemma a5Finset_1 : a5Finset {1} = a5List1.toFinset := by decide
+
 private lemma a5Finset_2 : a5Finset {2} = a5List2.toFinset := by decide
+
 private lemma a5Finset_01 : a5Finset {0, 1} = a5List01.toFinset := by decide
+
 private lemma a5Finset_02 : a5Finset {0, 2} = a5List02.toFinset := by decide
+
 private lemma a5Finset_12 : a5Finset {1, 2} = a5List12.toFinset := by decide
+
 private lemma a5Finset_012 : a5Finset {0, 1, 2} = Finset.univ := by decide
 
 private lemma a5_closed (S : Finset (Fin 3)) :

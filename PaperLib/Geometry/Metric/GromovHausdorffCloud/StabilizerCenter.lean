@@ -234,15 +234,18 @@ variable {X : Type u} {x₀ : X} {I : Type v}
 
 /-- Canonical left embedding `X → SimplexAttach x₀ I`. -/
 @[expose] def inl (x : X) : SimplexAttach x₀ I := ⟨Sum.inl x⟩
+
 /-- Canonical right embedding `I → SimplexAttach x₀ I`. -/
 @[expose] def inr (i : I) : SimplexAttach x₀ I := ⟨Sum.inr i⟩
 
 /-- Equational unfolding of `Metric.SimplexAttach.inl`. -/
 theorem inl_def (x : X) : (inl x : SimplexAttach x₀ I) = ⟨Sum.inl x⟩ := rfl
+
 /-- Equational unfolding of `Metric.SimplexAttach.inr`. -/
 theorem inr_def (i : I) : (inr i : SimplexAttach x₀ I) = ⟨Sum.inr i⟩ := rfl
 
 @[simp, grind =] theorem toSum_inl (x : X) : (inl x : SimplexAttach x₀ I).toSum = Sum.inl x := rfl
+
 @[simp, grind =] theorem toSum_inr (i : I) : (inr i : SimplexAttach x₀ I).toSum = Sum.inr i := rfl
 
 @[simp, grind =] theorem inl_inj {x y : X} :

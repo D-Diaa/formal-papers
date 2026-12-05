@@ -457,14 +457,13 @@ theorem norm_zeroInit_lowerHolder_le {E : Type*} [NormedAddCommGroup E] [NormedS
 
 end FluxAndInterpolation
 
-/-! ### Clamped chemotaxis slab predicate and expanded forcing operator -/
+/-! ### Expanded forcing operator for the clamped chemotaxis system -/
 
 section ClampedForcing
 
 variable {n : ℕ}
 
-/-- Parabolic `C^{2 + 1/2, 1 + 1/4}` solution predicate on `closure Ω × [a, b]` for the smoothly
-clamped quasilinear chemotaxis system with clamp parameters `(B_u, η, B_v)`. -/
+/-- Shorthand for `ParabolicC2HolderSpace (1 / 2 : ℝ≥0) (EuclideanSpace ℝ (Fin n)) ℝ hab`. -/
 @[expose] def IsClampedChemotaxisSlabSol (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (d₁ d₂ α B_u η B_v : ℝ) (Φ : ℝ → ℝ) (f g : ℝ → ℝ → ℝ) {a b : ℝ} {hab : a < b}
     (u v : ParabolicC2HolderSpace (1 / 2 : ℝ≥0) (EuclideanSpace ℝ (Fin n)) ℝ hab) : Prop :=

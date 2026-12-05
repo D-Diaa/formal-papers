@@ -106,6 +106,7 @@ theorem IsCoveringMap.t0Space_of_surjective [T0Space E] (hp : IsCoveringMap p)
   have hins_sub : Inseparable (⟨p e₁, hx₁⟩ : V) ⟨x₂, (hins.mem_open_iff hVo).mp hx₁⟩ :=
     IsInducing.subtypeVal.inseparable_iff.mp hins
   exact congrArg Subtype.val (h.symm.injective (hins_sub.map h.symm.continuous).eq)
+
 /-- For a surjective covering map `p : E → X`, `E` is $T_0$ iff `X` is $T_0$. -/
 theorem IsCoveringMap.t0Space_iff_of_surjective (hp : IsCoveringMap p) (hsurj : Surjective p) :
     T0Space E ↔ T0Space X := ⟨fun _ ↦ hp.t0Space_of_surjective hsurj, fun _ ↦ hp.t0Space⟩
@@ -128,6 +129,7 @@ theorem IsCoveringMap.t1Space_of_surjective [T1Space E] (hp : IsCoveringMap p)
   obtain ⟨W, hWo, hx₁W, hx₂W⟩ :=
     (hVo.isOpenEmbedding_subtypeVal.comp h.isOpenEmbedding).exists_isOpen_mem_notMem hx₂
   exact ⟨W, hWo, by simpa only [Function.comp_apply, hcomm ⟨e₁, he₁⟩] using hx₁W, hx₂W⟩
+
 /-- For a surjective covering map `p : E → X`, `E` is $T_1$ iff `X` is $T_1$. -/
 theorem IsCoveringMap.t1Space_iff_of_surjective (hp : IsCoveringMap p) (hsurj : Surjective p) :
     T1Space E ↔ T1Space X := ⟨fun _ ↦ hp.t1Space_of_surjective hsurj, fun _ ↦ hp.t1Space⟩
@@ -151,6 +153,7 @@ theorem IsCoveringMap.isLocallyHausdorff_of_surjective [IsLocallyHausdorff E]
     (IsLocallyHausdorff.of_isEmbedding h.symm.isEmbedding) (h ⟨e, he⟩)
   exact ⟨Subtype.val '' W, hVo.isOpenMap_subtype_val W hWo, ⟨h ⟨e, he⟩, hxW, hcomm ⟨e, he⟩⟩,
     (IsEmbedding.subtypeVal.homeomorphImage W).symm.isEmbedding.t2Space⟩
+
 /-- For a surjective covering map `p : E → X`, `E` is locally Hausdorff iff `X` is. -/
 theorem IsCoveringMap.isLocallyHausdorff_iff_of_surjective (hp : IsCoveringMap p)
     (hsurj : Surjective p) : IsLocallyHausdorff E ↔ IsLocallyHausdorff X :=
@@ -196,6 +199,7 @@ theorem IsCoveringMap.t3Space [T3Space X] (hp : IsCoveringMap p) : T3Space E :=
 /-- Every finite cover `p : E → X` out of a Hausdorff space has a Hausdorff base space. -/
 theorem TauCeti.IsFiniteCover.t2Space_of_domain [T2Space E] (hp : TauCeti.IsFiniteCover p) :
     T2Space X := (hp.isCoveringMap.isProperMap hp.finite_fiber).t2Space hp.surjective
+
 /-- For a finite cover `p : E → X`, `E` is Hausdorff iff `X` is Hausdorff. -/
 theorem TauCeti.IsFiniteCover.t2Space_iff (hp : TauCeti.IsFiniteCover p) :
     T2Space E ↔ T2Space X := ⟨fun _ ↦ hp.t2Space_of_domain, fun _ ↦ hp.isCoveringMap.t2Space⟩
@@ -203,6 +207,7 @@ theorem TauCeti.IsFiniteCover.t2Space_iff (hp : TauCeti.IsFiniteCover p) :
 /-- Every finite cover `p : E → X` out of a regular space has a regular base space. -/
 theorem TauCeti.IsFiniteCover.regularSpace_of_domain [RegularSpace E]
     (hp : TauCeti.IsFiniteCover p) : RegularSpace X := (hp.1.isProperMap hp.3).regularSpace hp.2
+
 /-- For a finite cover `p : E → X`, `E` is regular iff `X` is regular. -/
 theorem TauCeti.IsFiniteCover.regularSpace_iff (hp : TauCeti.IsFiniteCover p) :
     RegularSpace E ↔ RegularSpace X :=
@@ -211,6 +216,7 @@ theorem TauCeti.IsFiniteCover.regularSpace_iff (hp : TauCeti.IsFiniteCover p) :
 /-- Every finite cover `p : E → X` out of a $T_3$-space has a $T_3$ base space. -/
 theorem TauCeti.IsFiniteCover.t3Space_of_domain [T3Space E] (hp : TauCeti.IsFiniteCover p) :
     T3Space X := (hp.isCoveringMap.isProperMap hp.finite_fiber).t3Space hp.surjective
+
 /-- For a finite cover `p : E → X`, `E` is $T_3$ iff `X` is $T_3$. -/
 theorem TauCeti.IsFiniteCover.t3Space_iff (hp : TauCeti.IsFiniteCover p) :
     T3Space E ↔ T3Space X := ⟨fun _ ↦ hp.t3Space_of_domain, fun _ ↦ hp.isCoveringMap.t3Space⟩
@@ -218,6 +224,7 @@ theorem TauCeti.IsFiniteCover.t3Space_iff (hp : TauCeti.IsFiniteCover p) :
 /-- Every finite cover `p : E → X` out of a normal space has a normal base space. -/
 theorem TauCeti.IsFiniteCover.normalSpace_of_domain [NormalSpace E]
     (hp : TauCeti.IsFiniteCover p) : NormalSpace X := (hp.1.isProperMap hp.3).normalSpace hp.2
+
 /-- Every finite cover `p : E → X` out of a $T_4$-space has a $T_4$ base space. -/
 theorem TauCeti.IsFiniteCover.t4Space_of_domain [T4Space E] (hp : TauCeti.IsFiniteCover p) :
     T4Space X := (hp.isCoveringMap.isProperMap hp.finite_fiber).t4Space hp.surjective
@@ -236,6 +243,7 @@ theorem TauCeti.IsFiniteCover.compactSpace_of_base [CompactSpace X] (hp : TauCet
 theorem TauCeti.IsFiniteCover.compactSpace_of_domain [CompactSpace E]
     (hp : TauCeti.IsFiniteCover p) : CompactSpace X :=
   ⟨hp.2.range_eq ▸ isCompact_range hp.1.continuous⟩
+
 /-- For a finite cover `p : E → X`, `E` is compact iff `X` is compact. -/
 theorem TauCeti.IsFiniteCover.compactSpace_iff (hp : TauCeti.IsFiniteCover p) :
     CompactSpace E ↔ CompactSpace X :=
@@ -258,6 +266,7 @@ theorem IsCoveringMap.locallyConnectedSpace [LocallyConnectedSpace X] (hp : IsCo
 theorem IsCoveringMap.locallyConnectedSpace_of_surjective [LocallyConnectedSpace E]
     (hp : IsCoveringMap p) (hsurj : Surjective p) : LocallyConnectedSpace X :=
   (hp.isQuotientMap hsurj).isCoinducing.locallyConnectedSpace
+
 /-- For a surjective covering map `p : E → X`, `E` is locally connected iff `X` is. -/
 theorem IsCoveringMap.locallyConnectedSpace_iff_of_surjective (hp : IsCoveringMap p)
     (h : Surjective p) : LocallyConnectedSpace E ↔ LocallyConnectedSpace X :=
@@ -267,6 +276,7 @@ theorem IsCoveringMap.locallyConnectedSpace_iff_of_surjective (hp : IsCoveringMa
 theorem IsCoveringMap.locallyPathConnectedSpace_of_surjective [LocallyPathConnectedSpace E]
     (hp : IsCoveringMap p) (hsurj : Surjective p) : LocallyPathConnectedSpace X :=
   (hp.isQuotientMap hsurj).locallyPathConnectedSpace
+
 /-- For a surjective covering map `p : E → X`, `E` is locally path-connected iff `X` is. -/
 theorem IsCoveringMap.locallyPathConnectedSpace_iff_of_surjective (hp : IsCoveringMap p)
     (hsurj : Surjective p) : LocallyPathConnectedSpace E ↔ LocallyPathConnectedSpace X :=
@@ -301,6 +311,7 @@ theorem IsCoveringMap.locallyCompactSpace_of_surjective [LocallyCompactSpace E]
       local_compact_nhds (hp.continuous.continuousAt.preimage_mem_nhds hn)
     exact ⟨p '' K, hp.isLocalHomeomorph.map_nhds_eq e ▸ Filter.image_mem_map hK_nhds,
       image_subset_iff.mpr hKn, hKc.image hp.continuous⟩
+
 /-- For a surjective covering map `p : E → X`, `E` is locally compact iff `X` is. -/
 theorem IsCoveringMap.locallyCompactSpace_iff_of_surjective (hp : IsCoveringMap p)
     (hsurj : Surjective p) : LocallyCompactSpace E ↔ LocallyCompactSpace X :=
@@ -419,6 +430,7 @@ def prodMapFiberEquiv (f : E → X) (g : F → Y) (x : X) (y : Y) :
   invFun ef := ⟨(ef.1.1, ef.2.1), Prod.ext ef.1.2 ef.2.2⟩
   left_inv _ := Subtype.ext (Prod.ext rfl rfl)
   right_inv _ := Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)
+
 /-- Definitional formula for `prodMapFiberEquiv`. -/
 lemma prodMapFiberEquiv_def (f : E → X) (g : F → Y) (x : X) (y : Y) :
     prodMapFiberEquiv f g x y =
@@ -426,10 +438,12 @@ lemma prodMapFiberEquiv_def (f : E → X) (g : F → Y) (x : X) (y : Y) :
         invFun := fun ef ↦ ⟨(ef.1.1, ef.2.1), Prod.ext ef.1.2 ef.2.2⟩
         left_inv := fun _ ↦ Subtype.ext (Prod.ext rfl rfl)
         right_inv := fun _ ↦ Prod.ext (Subtype.ext rfl) (Subtype.ext rfl) } := rfl
+
 /-- Forward evaluation of `prodMapFiberEquiv`. -/
 @[simp, grind =] lemma prodMapFiberEquiv_apply (f : E → X) (g : F → Y) (x : X) (y : Y)
     (ef : Prod.map f g ⁻¹' {(x, y)}) : prodMapFiberEquiv f g x y ef =
       (⟨ef.1.1, (Prod.mk.inj ef.2).1⟩, ⟨ef.1.2, (Prod.mk.inj ef.2).2⟩) := rfl
+
 /-- Inverse evaluation of `prodMapFiberEquiv`. -/
 @[simp, grind =] lemma prodMapFiberEquiv_symm_apply (f : E → X) (g : F → Y) (x : X) (y : Y)
     (ef : f ⁻¹' {x} × g ⁻¹' {y}) :
@@ -443,6 +457,7 @@ def deckProdMapHom (f : E → X) (g : F → Y) : deck f × deck g →* deck (Pro
     ext ⟨e, z⟩ <;> [exact congrFun φ.1.2 e; exact congrFun φ.2.2 z]⟩
   map_one' := by ext ⟨_, _⟩ <;> rfl
   map_mul' _ _ := by ext ⟨_, _⟩ <;> rfl
+
 /-- Definitional formula for `deckProdMapHom`. -/
 lemma deckProdMapHom_def (f : E → X) (g : F → Y) :
     deckProdMapHom f g =
@@ -450,9 +465,11 @@ lemma deckProdMapHom_def (f : E → X) (g : F → Y) :
           ext ⟨e, z⟩ <;> [exact congrFun φ.1.2 e; exact congrFun φ.2.2 z]⟩
         map_one' := by ext ⟨_, _⟩ <;> rfl
         map_mul' := fun _ _ ↦ by ext ⟨_, _⟩ <;> rfl } := rfl
+
 /-- Coercion of `deckProdMapHom f g φ` to a self-homeomorphism of `E × F`. -/
 @[simp, grind =] lemma coe_deckProdMapHom_apply (f : E → X) (g : F → Y) (φ : deck f × deck g) :
     (deckProdMapHom f g φ : E × F ≃ₜ E × F) = (φ.1 : E ≃ₜ E).prodCongr (φ.2 : F ≃ₜ F) := rfl
+
 /-- Pointwise evaluation of `deckProdMapHom f g φ` on `E × F`. -/
 @[grind =] lemma deckProdMapHom_apply_apply (f : E → X) (g : F → Y) (φ : deck f × deck g)
     (ez : E × F) :
@@ -572,6 +589,7 @@ def sumMapInlFiberEquiv (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₁ : X�
   invFun e₁ := ⟨Sum.inl e₁.1, congrArg Sum.inl e₁.2⟩
   left_inv := fun ⟨s, hs⟩ ↦ by rcases s with _ | _ <;> [exact Subtype.ext rfl; cases hs]
   right_inv _ := Subtype.ext rfl
+
 /-- Definitional formula for `sumMapInlFiberEquiv`. -/
 lemma sumMapInlFiberEquiv_def (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₁ : X₁) :
     sumMapInlFiberEquiv f₁ f₂ x₁ =
@@ -580,10 +598,12 @@ lemma sumMapInlFiberEquiv_def (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x�
         invFun := fun e₁ ↦ ⟨Sum.inl e₁.1, congrArg Sum.inl e₁.2⟩
         left_inv := fun ⟨s, hs⟩ ↦ by rcases s with _ | _ <;> [exact Subtype.ext rfl; cases hs]
         right_inv := fun _ ↦ Subtype.ext rfl } := rfl
+
 /-- Forward evaluation of `sumMapInlFiberEquiv`. -/
 @[simp, grind =] lemma sumMapInlFiberEquiv_apply (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₁ : X₁) (e₁ : E₁)
     (he₁ : Sum.map f₁ f₂ (Sum.inl e₁) = Sum.inl x₁) :
     (sumMapInlFiberEquiv f₁ f₂ x₁ ⟨Sum.inl e₁, he₁⟩ : E₁) = e₁ := rfl
+
 /-- Inverse evaluation of `sumMapInlFiberEquiv`. -/
 @[simp, grind =] lemma sumMapInlFiberEquiv_symm_apply (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₁ : X₁)
     (e₁ : f₁ ⁻¹' {x₁}) : ((sumMapInlFiberEquiv f₁ f₂ x₁).symm e₁ : E₁ ⊕ E₂) = Sum.inl e₁.1 := rfl
@@ -596,6 +616,7 @@ def sumMapInrFiberEquiv (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₂ : X�
   invFun e₂ := ⟨Sum.inr e₂.1, congrArg Sum.inr e₂.2⟩
   left_inv := fun ⟨s, hs⟩ ↦ by rcases s with _ | _ <;> [cases hs; exact Subtype.ext rfl]
   right_inv _ := Subtype.ext rfl
+
 /-- Definitional formula for `sumMapInrFiberEquiv`. -/
 lemma sumMapInrFiberEquiv_def (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₂ : X₂) :
     sumMapInrFiberEquiv f₁ f₂ x₂ =
@@ -604,10 +625,12 @@ lemma sumMapInrFiberEquiv_def (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x�
         invFun := fun e₂ ↦ ⟨Sum.inr e₂.1, congrArg Sum.inr e₂.2⟩
         left_inv := fun ⟨s, hs⟩ ↦ by rcases s with _ | _ <;> [cases hs; exact Subtype.ext rfl]
         right_inv := fun _ ↦ Subtype.ext rfl } := rfl
+
 /-- Forward evaluation of `sumMapInrFiberEquiv`. -/
 @[simp, grind =] lemma sumMapInrFiberEquiv_apply (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₂ : X₂) (e₂ : E₂)
     (he₂ : Sum.map f₁ f₂ (Sum.inr e₂) = Sum.inr x₂) :
     (sumMapInrFiberEquiv f₁ f₂ x₂ ⟨Sum.inr e₂, he₂⟩ : E₂) = e₂ := rfl
+
 /-- Inverse evaluation of `sumMapInrFiberEquiv`. -/
 @[simp, grind =] lemma sumMapInrFiberEquiv_symm_apply (f₁ : E₁ → X₁) (f₂ : E₂ → X₂) (x₂ : X₂)
     (e₂ : f₂ ⁻¹' {x₂}) : ((sumMapInrFiberEquiv f₁ f₂ x₂).symm e₂ : E₁ ⊕ E₂) = Sum.inr e₂.1 := rfl
@@ -825,6 +848,7 @@ end PuncturedPlane
 /-- First coordinate of the hyperbolic `ℤ`-action on `PuncturedPlane`. -/
 @[simp, grind =] lemma puncturedPlane_smul_fst (n : ℤ) (v : PuncturedPlane) :
     (n • v).1.1 = (2 : ℝ) ^ n * v.1.1 := rfl
+
 /-- Second coordinate of the hyperbolic `ℤ`-action on `PuncturedPlane`. -/
 @[simp, grind =] lemma puncturedPlane_smul_snd (n : ℤ) (v : PuncturedPlane) :
     (n • v).1.2 = (2 : ℝ) ^ (-n) * v.1.2 := rfl
@@ -849,9 +873,11 @@ abbrev PuncturedPlaneQuotient : Type :=
 /-- Canonical orbit quotient projection `PuncturedPlane → PuncturedPlaneQuotient`. -/
 noncomputable def puncturedPlaneQuotientMk : PuncturedPlane → PuncturedPlaneQuotient :=
   Quotient.mk (MulAction.orbitRel (Multiplicative ℤ) PuncturedPlane)
+
 /-- Definitional formula for `puncturedPlaneQuotientMk`. -/
 lemma puncturedPlaneQuotientMk_def : puncturedPlaneQuotientMk =
     Quotient.mk (MulAction.orbitRel (Multiplicative ℤ) PuncturedPlane) := rfl
+
 /-- `puncturedPlaneQuotientMk` is invariant under the hyperbolic `ℤ`-action. -/
 @[simp, grind =] lemma puncturedPlaneQuotientMk_smul (n : ℤ) (v : PuncturedPlane) :
     puncturedPlaneQuotientMk (n • v) = puncturedPlaneQuotientMk v :=
@@ -887,6 +913,7 @@ theorem isQuotientCoveringMap_puncturedPlaneQuotient :
 /-- `puncturedPlaneQuotientMk : PuncturedPlane → PuncturedPlaneQuotient` is a covering map. -/
 theorem isCoveringMap_puncturedPlaneQuotient : IsCoveringMap puncturedPlaneQuotientMk :=
   isQuotientCoveringMap_puncturedPlaneQuotient.isCoveringMap
+
 /-- `puncturedPlaneQuotientMk` is surjective. -/
 theorem surjective_puncturedPlaneQuotientMk :
     Surjective puncturedPlaneQuotientMk := Quotient.mk_surjective
@@ -896,17 +923,20 @@ theorem surjective_puncturedPlaneQuotientMk :
 noncomputable def puncturedPlaneQuotientFiberEquivInt (v : PuncturedPlane) :
     puncturedPlaneQuotientMk ⁻¹' {puncturedPlaneQuotientMk v} ≃ ℤ :=
   (isQuotientCoveringMap_puncturedPlaneQuotient.fiberEquivGroup ⟨v, rfl⟩).trans Multiplicative.toAdd
+
 /-- Definitional formula for `puncturedPlaneQuotientFiberEquivInt`. -/
 lemma puncturedPlaneQuotientFiberEquivInt_def (v : PuncturedPlane) :
     puncturedPlaneQuotientFiberEquivInt v =
       (isQuotientCoveringMap_puncturedPlaneQuotient.fiberEquivGroup ⟨v, rfl⟩).trans
         Multiplicative.toAdd := rfl
+
 /-- Forward evaluation of `puncturedPlaneQuotientFiberEquivInt` on `n • v`. -/
 @[simp, grind =] lemma puncturedPlaneQuotientFiberEquivInt_apply_smul (v : PuncturedPlane) (n : ℤ) :
     puncturedPlaneQuotientFiberEquivInt v ⟨n • v, puncturedPlaneQuotientMk_smul n v⟩ = n :=
   Multiplicative.ofAdd.injective <|
     (isQuotientCoveringMap_puncturedPlaneQuotient.fiberEquivGroup_eq_iff ⟨v, rfl⟩ _
       (Multiplicative.ofAdd n)).mpr rfl
+
 /-- Inverse evaluation of `puncturedPlaneQuotientFiberEquivInt` sends `n` to `n • v`. -/
 @[simp, grind =] lemma coe_puncturedPlaneQuotientFiberEquivInt_symm_apply (v : PuncturedPlane)
     (n : ℤ) : ((puncturedPlaneQuotientFiberEquivInt v).symm n : PuncturedPlane) = n • v :=
@@ -918,6 +948,7 @@ theorem nonempty_puncturedPlaneQuotientFiberEquivInt (z : PuncturedPlaneQuotient
     Nonempty (puncturedPlaneQuotientMk ⁻¹' {z} ≃ ℤ) :=
   let ⟨v, hv⟩ := surjective_puncturedPlaneQuotientMk z
   hv ▸ ⟨puncturedPlaneQuotientFiberEquivInt v⟩
+
 /-- `PuncturedPlaneQuotient` is a $T_1$-space. -/
 theorem t1Space_puncturedPlaneQuotient : T1Space PuncturedPlaneQuotient :=
   isCoveringMap_puncturedPlaneQuotient.t1Space_of_surjective Quotient.mk_surjective
@@ -925,9 +956,11 @@ theorem t1Space_puncturedPlaneQuotient : T1Space PuncturedPlaneQuotient :=
 /-- `PuncturedPlaneQuotient` is locally Hausdorff. -/
 theorem isLocallyHausdorff_puncturedPlaneQuotient : IsLocallyHausdorff PuncturedPlaneQuotient :=
   isCoveringMap_puncturedPlaneQuotient.isLocallyHausdorff_of_surjective Quotient.mk_surjective
+
 /-- `PuncturedPlaneQuotient` is locally compact. -/
 theorem locallyCompactSpace_puncturedPlaneQuotient : LocallyCompactSpace PuncturedPlaneQuotient :=
   isCoveringMap_puncturedPlaneQuotient.locallyCompactSpace_of_surjective Quotient.mk_surjective
+
 /-- `PuncturedPlaneQuotient` is second-countable. -/
 theorem secondCountableTopology_puncturedPlaneQuotient :
     SecondCountableTopology PuncturedPlaneQuotient :=

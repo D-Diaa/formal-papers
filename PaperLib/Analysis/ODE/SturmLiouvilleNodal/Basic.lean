@@ -158,28 +158,35 @@ variable {q : ℝ → ℝ} {lam a b : ℝ} {y y' : ℝ → ℝ}
 
 /-- Endpoint ordering `a ≤ b` from `ODE.IsCaratheodorySLSolOn`. -/
 theorem IsCaratheodorySLSolOn.le (h : IsCaratheodorySLSolOn q lam a b y y') : a ≤ b := h.1
+
 /-- Integrability of the potential `q` on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.integrableOn_potential (h : IsCaratheodorySLSolOn q lam a b y y') :
     IntegrableOn q (Icc a b) := h.2.1
+
 /-- Continuity of `y` on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.continuousOn_left (h : IsCaratheodorySLSolOn q lam a b y y') :
     ContinuousOn y (Icc a b) := h.2.2.1
+
 /-- Continuity of `y'` on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.continuousOn_right (h : IsCaratheodorySLSolOn q lam a b y y') :
     ContinuousOn y' (Icc a b) := h.2.2.2.1
+
 /-- First Volterra integral equation `y x = y a + ∫ t in a..x, y' t` on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.eq_add_intervalIntegral_left
     (h : IsCaratheodorySLSolOn q lam a b y y') (x : ℝ) (hx : x ∈ Icc a b) :
     y x = y a + ∫ t in a..x, y' t := h.2.2.2.2.1 x hx
+
 /-- Second Volterra integral equation `y' x = y' a + ∫ t in a..x, (q t - lam) * y t` on
 `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.eq_add_intervalIntegral_right
     (h : IsCaratheodorySLSolOn q lam a b y y') (x : ℝ) (hx : x ∈ Icc a b) :
     y' x = y' a + ∫ t in a..x, (q t - lam) * y t := h.2.2.2.2.2 x hx
+
 /-- Integrability of `t ↦ q t - lam` on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.integrableOn_potential_sub
     (h : IsCaratheodorySLSolOn q lam a b y y') : IntegrableOn (fun t ↦ q t - lam) (Icc a b) :=
   h.integrableOn_potential.sub (integrableOn_const (hs := measure_Icc_lt_top.ne))
+
 /-- Integrability of `t ↦ (q t - lam) * y t` on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.integrableOn_rhs (h : IsCaratheodorySLSolOn q lam a b y y') :
     IntegrableOn (fun t ↦ (q t - lam) * y t) (Icc a b) :=
@@ -308,10 +315,12 @@ theorem IsCaratheodorySLSolOn.const_mul (h : IsCaratheodorySLSolOn q lam a b y y
     have hmul : (fun t ↦ (q t - lam) * (c * y t)) = fun t ↦ c * ((q t - lam) * y t) := by
       ext t; ring
     rw [hmul, intervalIntegral.integral_const_mul, h.eq_add_intervalIntegral_right x hx]; ring
+
 /-- Negation of a Carathéodory Sturm–Liouville solution. -/
 theorem IsCaratheodorySLSolOn.neg (h : IsCaratheodorySLSolOn q lam a b y y') :
     IsCaratheodorySLSolOn q lam a b (fun x ↦ -y x) (fun x ↦ -y' x) := by
   simpa only [neg_one_mul] using h.const_mul (-1)
+
 /-- Pointwise sum of two Carathéodory Sturm–Liouville solutions for `(q, lam)` on `[a, b]`. -/
 theorem IsCaratheodorySLSolOn.add {y₁ y₁' y₂ y₂' : ℝ → ℝ}
     (h₁ : IsCaratheodorySLSolOn q lam a b y₁ y₁') (h₂ : IsCaratheodorySLSolOn q lam a b y₂ y₂') :
@@ -331,37 +340,44 @@ theorem IsCaratheodorySLSolOn.add {y₁ y₁' y₂ y₂' : ℝ → ℝ}
         (intervalIntegrable_of_integrableOn_sub h₁.integrableOn_rhs ha hx)
         (intervalIntegrable_of_integrableOn_sub h₂.integrableOn_rhs ha hx),
       h₁.eq_add_intervalIntegral_right x hx, h₂.eq_add_intervalIntegral_right x hx]; ring
+
 /-- Pointwise difference of two Carathéodory Sturm–Liouville solutions on `[a, b]`. -/
 theorem IsCaratheodorySLSolOn.sub {y₁ y₁' y₂ y₂' : ℝ → ℝ}
     (h₁ : IsCaratheodorySLSolOn q lam a b y₁ y₁') (h₂ : IsCaratheodorySLSolOn q lam a b y₂ y₂') :
     IsCaratheodorySLSolOn q lam a b (fun x ↦ y₁ x - y₂ x) (fun x ↦ y₁' x - y₂' x) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- **Everywhere directional differentiability of `y`** on `Icc a b`. -/
 theorem IsCaratheodorySLSolOn.hasDerivWithinAt_left
     (h : IsCaratheodorySLSolOn q lam a b y y') {x : ℝ} (hx : x ∈ Icc a b) :
     HasDerivWithinAt y (y' x) (Icc a b) x :=
   ((hasDerivWithinAt_primitive_Icc h.le h.continuousOn_right hx).const_add (y a)).congr
     (fun u hu ↦ h.eq_add_intervalIntegral_left u hu) (h.eq_add_intervalIntegral_left x hx)
+
 /-- Absolute continuity of `y` on `[a, b]`. -/
 theorem IsCaratheodorySLSolOn.absolutelyContinuousOnInterval_left
     (h : IsCaratheodorySLSolOn q lam a b y y') : AbsolutelyContinuousOnInterval y a b :=
   ((absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral h.le
     h.continuousOn_right.integrableOn_Icc).mpr h.eq_add_intervalIntegral_left).1
+
 /-- Almost-everywhere differentiability `HasDerivAt y (y' x) x` on `[a, b]`. -/
 theorem IsCaratheodorySLSolOn.ae_hasDerivAt_left (h : IsCaratheodorySLSolOn q lam a b y y') :
     ∀ᵐ x ∂volume.restrict (Icc a b), HasDerivAt y (y' x) x :=
   ((absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral h.le
     h.continuousOn_right.integrableOn_Icc).mpr h.eq_add_intervalIntegral_left).2
+
 /-- Absolute continuity of `y'` on `[a, b]`. -/
 theorem IsCaratheodorySLSolOn.absolutelyContinuousOnInterval_right
     (h : IsCaratheodorySLSolOn q lam a b y y') : AbsolutelyContinuousOnInterval y' a b :=
   ((absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral h.le
     h.integrableOn_rhs).mpr h.eq_add_intervalIntegral_right).1
+
 /-- Almost-everywhere differential equation `HasDerivAt y' ((q x - lam) * y x) x` on `[a, b]`. -/
 theorem IsCaratheodorySLSolOn.ae_hasDerivAt_right (h : IsCaratheodorySLSolOn q lam a b y y') :
     ∀ᵐ x ∂volume.restrict (Icc a b), HasDerivAt y' ((q x - lam) * y x) x :=
   ((absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral h.le
     h.integrableOn_rhs).mpr h.eq_add_intervalIntegral_right).2
+
 /-- **AC-and-derivative characterization of `ODE.IsCaratheodorySLSolOn`**. -/
 theorem isCaratheodorySLSolOn_iff_absolutelyContinuousOnInterval :
     IsCaratheodorySLSolOn q lam a b y y' ↔
@@ -386,6 +402,7 @@ theorem isCaratheodorySLSolOn_iff_absolutelyContinuousOnInterval :
     (absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral hab
       (integrableOn_mul_continuousOn_Icc
         (hq.sub (integrableOn_const (hs := measure_Icc_lt_top.ne))) hy_cont)).mp ⟨hy'_ac, hy'_d⟩⟩
+
 /-- **Shift invariance**: adding `c : ℝ` to both `q` and `lam` preserves `IsCaratheodorySLSolOn`. -/
 theorem isCaratheodorySLSolOn_add_const_iff (c : ℝ) :
     IsCaratheodorySLSolOn (fun x ↦ q x + c) (lam + c) a b y y' ↔
@@ -542,22 +559,27 @@ private lemma slIVPPair_add_const (q : ℝ → ℝ) (lam c a b y₀ v₀ : ℝ) 
 initial data `(y(a), y'(a)) = (y₀, v₀)` (defaulting to `y₀` outside valid domain hypotheses). -/
 noncomputable def slIVPSol (q : ℝ → ℝ) (lam a b y₀ v₀ : ℝ) : ℝ → ℝ :=
   fun x ↦ (slIVPPair q lam a b y₀ v₀ x).1
+
 /-- Derivative component `y'` of `ODE.slIVPSol` with `(y(a), y'(a)) = (y₀, v₀)` (defaulting to `v₀`
 outside valid domain hypotheses). -/
 noncomputable def slIVPSolDeriv (q : ℝ → ℝ) (lam a b y₀ v₀ : ℝ) : ℝ → ℝ :=
   fun x ↦ (slIVPPair q lam a b y₀ v₀ x).2
+
 @[simp, grind =] theorem slIVPSol_initial (q : ℝ → ℝ) (lam a b y₀ v₀ : ℝ) :
     slIVPSol q lam a b y₀ v₀ a = y₀ := by
   classical simp only [slIVPSol, slIVPPair]; split_ifs with h <;>
     [simp [IsCaratheodoryLipschitzOn.forwardSol_initial]; rfl]
+
 @[simp, grind =] theorem slIVPSolDeriv_initial (q : ℝ → ℝ) (lam a b y₀ v₀ : ℝ) :
     slIVPSolDeriv q lam a b y₀ v₀ a = v₀ := by
   classical simp only [slIVPSolDeriv, slIVPPair]; split_ifs with h <;>
     [simp [IsCaratheodoryLipschitzOn.forwardSol_initial]; rfl]
+
 /-- Potential-spectral shift invariance of `ODE.slIVPSol`. -/
 @[simp] theorem slIVPSol_add_const (q : ℝ → ℝ) (lam c a b y₀ v₀ : ℝ) :
     slIVPSol (fun x ↦ q x + c) (lam + c) a b y₀ v₀ = slIVPSol q lam a b y₀ v₀ := by
   ext x; simp only [slIVPSol, slIVPPair_add_const]
+
 /-- Potential-spectral shift invariance of `ODE.slIVPSolDeriv`. -/
 @[simp] theorem slIVPSolDeriv_add_const (q : ℝ → ℝ) (lam c a b y₀ v₀ : ℝ) :
     slIVPSolDeriv (fun x ↦ q x + c) (lam + c) a b y₀ v₀ = slIVPSolDeriv q lam a b y₀ v₀ := by
@@ -599,27 +621,35 @@ theorem isCaratheodorySLSolOn_slIVPSol {q : ℝ → ℝ} {a b : ℝ}
 /-- Canonical Dirichlet sine-like fundamental solution `S` with `(S(a), S'(a)) = (0, 1)`. -/
 @[expose] noncomputable def slFundamentalS (q : ℝ → ℝ) (lam a b : ℝ) : ℝ → ℝ :=
   slIVPSol q lam a b 0 1
+
 /-- Derivative `S'` of `ODE.slFundamentalS` with `(S(a), S'(a)) = (0, 1)`. -/
 @[expose] noncomputable def slFundamentalSDeriv (q : ℝ → ℝ) (lam a b : ℝ) : ℝ → ℝ :=
   slIVPSolDeriv q lam a b 0 1
+
 /-- Definitional unfolding of `ODE.slFundamentalS`. -/
 theorem slFundamentalS_def (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalS q lam a b = slIVPSol q lam a b 0 1 := rfl
+
 /-- Definitional unfolding of `ODE.slFundamentalSDeriv`. -/
 theorem slFundamentalSDeriv_def (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalSDeriv q lam a b = slIVPSolDeriv q lam a b 0 1 := rfl
+
 @[simp, grind =] theorem slFundamentalS_initial (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalS q lam a b a = 0 := slIVPSol_initial q lam a b 0 1
+
 @[simp, grind =] theorem slFundamentalSDeriv_initial (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalSDeriv q lam a b a = 1 := slIVPSolDeriv_initial q lam a b 0 1
+
 /-- Potential-spectral shift invariance of `ODE.slFundamentalS`. -/
 @[simp] theorem slFundamentalS_add_const (q : ℝ → ℝ) (lam c a b : ℝ) :
     slFundamentalS (fun x ↦ q x + c) (lam + c) a b = slFundamentalS q lam a b :=
   slIVPSol_add_const q lam c a b 0 1
+
 /-- Potential-spectral shift invariance of `ODE.slFundamentalSDeriv`. -/
 @[simp] theorem slFundamentalSDeriv_add_const (q : ℝ → ℝ) (lam c a b : ℝ) :
     slFundamentalSDeriv (fun x ↦ q x + c) (lam + c) a b = slFundamentalSDeriv q lam a b :=
   slIVPSolDeriv_add_const q lam c a b 0 1
+
 /-- `(slFundamentalS, slFundamentalSDeriv)` solves `-y'' + q(x) y = lam * y` on `[a, b]`. -/
 theorem isCaratheodorySLSolOn_slFundamentalS {q : ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hq : IntegrableOn q (Icc a b)) (lam : ℝ) :
@@ -630,27 +660,35 @@ theorem isCaratheodorySLSolOn_slFundamentalS {q : ℝ → ℝ} {a b : ℝ}
 /-- Canonical Neumann cosine-like fundamental solution `C` with `(C(a), C'(a)) = (1, 0)`. -/
 @[expose] noncomputable def slFundamentalC (q : ℝ → ℝ) (lam a b : ℝ) : ℝ → ℝ :=
   slIVPSol q lam a b 1 0
+
 /-- Derivative `C'` of `ODE.slFundamentalC` with `(C(a), C'(a)) = (1, 0)`. -/
 @[expose] noncomputable def slFundamentalCDeriv (q : ℝ → ℝ) (lam a b : ℝ) : ℝ → ℝ :=
   slIVPSolDeriv q lam a b 1 0
+
 /-- Definitional unfolding of `ODE.slFundamentalC`. -/
 theorem slFundamentalC_def (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalC q lam a b = slIVPSol q lam a b 1 0 := rfl
+
 /-- Definitional unfolding of `ODE.slFundamentalCDeriv`. -/
 theorem slFundamentalCDeriv_def (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalCDeriv q lam a b = slIVPSolDeriv q lam a b 1 0 := rfl
+
 @[simp, grind =] theorem slFundamentalC_initial (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalC q lam a b a = 1 := slIVPSol_initial q lam a b 1 0
+
 @[simp, grind =] theorem slFundamentalCDeriv_initial (q : ℝ → ℝ) (lam a b : ℝ) :
     slFundamentalCDeriv q lam a b a = 0 := slIVPSolDeriv_initial q lam a b 1 0
+
 /-- Potential-spectral shift invariance of `ODE.slFundamentalC`. -/
 @[simp] theorem slFundamentalC_add_const (q : ℝ → ℝ) (lam c a b : ℝ) :
     slFundamentalC (fun x ↦ q x + c) (lam + c) a b = slFundamentalC q lam a b :=
   slIVPSol_add_const q lam c a b 1 0
+
 /-- Potential-spectral shift invariance of `ODE.slFundamentalCDeriv`. -/
 @[simp] theorem slFundamentalCDeriv_add_const (q : ℝ → ℝ) (lam c a b : ℝ) :
     slFundamentalCDeriv (fun x ↦ q x + c) (lam + c) a b = slFundamentalCDeriv q lam a b :=
   slIVPSolDeriv_add_const q lam c a b 1 0
+
 /-- `(slFundamentalC, slFundamentalCDeriv)` solves `-y'' + q(x) y = lam * y` on `[a, b]`. -/
 theorem isCaratheodorySLSolOn_slFundamentalC {q : ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hq : IntegrableOn q (Icc a b)) (lam : ℝ) :
@@ -807,6 +845,7 @@ theorem eqOn_zero_of_isCaratheodorySLSolOn {q y y' : ℝ → ℝ} {lam a b x₀ 
     EqOn y 0 (Icc a b) ∧ EqOn y' 0 (Icc a b) :=
   eqOn_of_isCaratheodorySLSolOn h (IsCaratheodorySLSolOn.zero h.le h.integrableOn_potential)
     hx₀ hy₀ hy₀'
+
 /-- **Zero simplicity**: any solution not identically zero on `Icc a b` has `y' x₀ ≠ 0` at every
 zero `y x₀ = 0`. -/
 theorem deriv_ne_zero_of_eq_zero_of_isCaratheodorySLSolOn {q y y' : ℝ → ℝ} {lam a b x₀ : ℝ}
@@ -815,6 +854,7 @@ theorem deriv_ne_zero_of_eq_zero_of_isCaratheodorySLSolOn {q y y' : ℝ → ℝ}
     y' x₀ ≠ 0 := fun hy₀' ↦ by
   obtain ⟨x, hx, hyx⟩ := hne
   exact hyx ((eqOn_zero_of_isCaratheodorySLSolOn h hx₀ hy₀ hy₀').1 hx)
+
 /-- **Fundamental basis representation**: `y = y(a) C + y'(a) S` and `y' = y(a) C' + y'(a) S'` on
 `Icc a b`. -/
 theorem eq_linear_comb_slFundamental {q y y' : ℝ → ℝ} {lam a b : ℝ}
@@ -828,6 +868,7 @@ theorem eq_linear_comb_slFundamental {q y y' : ℝ → ℝ} {lam a b : ℝ}
   have heq := eqOn_of_isCaratheodorySLSolOn h ((hC.const_mul (y a)).add (hS.const_mul (y' a)))
     (left_mem_Icc.mpr h.le) (by simp) (by simp)
   exact ⟨fun x hx ↦ heq.1 hx, fun x hx ↦ heq.2 hx⟩
+
 /-- Restriction invariance of `ODE.slIVPSol` and `ODE.slIVPSolDeriv` in the right endpoint. -/
 theorem slIVPSol_eq_of_le {q : ℝ → ℝ} {lam a b₁ b₂ y₀ v₀ : ℝ}
     (hab₁ : a ≤ b₁) (hb₁₂ : b₁ ≤ b₂) (hq : IntegrableOn q (Icc a b₂)) :
@@ -837,12 +878,14 @@ theorem slIVPSol_eq_of_le {q : ℝ → ℝ} {lam a b₁ b₂ y₀ v₀ : ℝ}
     (isCaratheodorySLSolOn_slIVPSol hab₁ (hq.mono_set (Icc_subset_Icc_right hb₁₂)) lam y₀ v₀)
     ((isCaratheodorySLSolOn_slIVPSol (hab₁.trans hb₁₂) hq lam y₀ v₀).mono_Icc le_rfl hab₁ hb₁₂)
     (left_mem_Icc.mpr hab₁) (by simp) (by simp)
+
 /-- Restriction invariance of `ODE.slFundamentalS` and `ODE.slFundamentalSDeriv` in `b`. -/
 theorem slFundamentalS_eq_of_le {q : ℝ → ℝ} {lam a b₁ b₂ : ℝ}
     (hab₁ : a ≤ b₁) (hb₁₂ : b₁ ≤ b₂) (hq : IntegrableOn q (Icc a b₂)) :
     EqOn (slFundamentalS q lam a b₁) (slFundamentalS q lam a b₂) (Icc a b₁) ∧
       EqOn (slFundamentalSDeriv q lam a b₁) (slFundamentalSDeriv q lam a b₂) (Icc a b₁) :=
   slIVPSol_eq_of_le hab₁ hb₁₂ hq
+
 /-- Restriction invariance of `ODE.slFundamentalC` and `ODE.slFundamentalCDeriv` in `b`. -/
 theorem slFundamentalC_eq_of_le {q : ℝ → ℝ} {lam a b₁ b₂ : ℝ}
     (hab₁ : a ≤ b₁) (hb₁₂ : b₁ ≤ b₂) (hq : IntegrableOn q (Icc a b₂)) :

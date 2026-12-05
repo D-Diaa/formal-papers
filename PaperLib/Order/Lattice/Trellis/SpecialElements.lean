@@ -70,41 +70,56 @@ variable {α : Type*} [LE α] {a : α}
 
 /-- An element `a` of a psoset is **right-transitive** if `a ≤ x` and `x ≤ y` imply `a ≤ y`. -/
 @[expose] def IsRightTransitive (a : α) : Prop := ∀ ⦃x y : α⦄, a ≤ x → x ≤ y → a ≤ y
+
 lemma isRightTransitive_iff : IsRightTransitive a ↔ ∀ ⦃x y : α⦄, a ≤ x → x ≤ y → a ≤ y := Iff.rfl
 
 /-- An element `a` of a psoset is **left-transitive** if `x ≤ y` and `y ≤ a` imply `x ≤ a`. -/
 @[expose] def IsLeftTransitive (a : α) : Prop := ∀ ⦃x y : α⦄, x ≤ y → y ≤ a → x ≤ a
+
 lemma isLeftTransitive_iff : IsLeftTransitive a ↔ ∀ ⦃x y : α⦄, x ≤ y → y ≤ a → x ≤ a := Iff.rfl
 
 /-- An element `a` of a psoset is **middle-transitive** if `x ≤ a` and `a ≤ y` imply `x ≤ y`. -/
 @[expose] def IsMiddleTransitive (a : α) : Prop := ∀ ⦃x y : α⦄, x ≤ a → a ≤ y → x ≤ y
+
 lemma isMiddleTransitive_iff : IsMiddleTransitive a ↔ ∀ ⦃x y : α⦄, x ≤ a → a ≤ y → x ≤ y := Iff.rfl
 
 /-- An element `a` of a psoset is **transitive** if it is right-, left-, and middle-transitive. -/
 @[expose] def IsTransitiveElem (a : α) : Prop :=
   IsRightTransitive a ∧ IsLeftTransitive a ∧ IsMiddleTransitive a
+
 lemma isTransitiveElem_iff :
     IsTransitiveElem a ↔ IsRightTransitive a ∧ IsLeftTransitive a ∧ IsMiddleTransitive a := Iff.rfl
+
 lemma IsTransitiveElem.isRightTransitive (ha : IsTransitiveElem a) : IsRightTransitive a := ha.1
+
 lemma IsTransitiveElem.isLeftTransitive (ha : IsTransitiveElem a) : IsLeftTransitive a := ha.2.1
+
 lemma IsTransitiveElem.isMiddleTransitive (ha : IsTransitiveElem a) : IsMiddleTransitive a := ha.2.2
 end ElemPredicates
 
 /-- The set `X^{\mathrm{rtr}}` of right-transitive elements of a psoset `α`. -/
 @[expose] def rightTransitiveSet (α : Type*) [LE α] : Set α := {a | IsRightTransitive a}
+
 lemma rightTransitiveSet_def (α : Type*) [LE α] :
     rightTransitiveSet α = {a | IsRightTransitive a} := rfl
+
 /-- The set `X^{\mathrm{ltr}}` of left-transitive elements of a psoset `α`. -/
 @[expose] def leftTransitiveSet (α : Type*) [LE α] : Set α := {a | IsLeftTransitive a}
+
 lemma leftTransitiveSet_def (α : Type*) [LE α] :
     leftTransitiveSet α = {a | IsLeftTransitive a} := rfl
+
 /-- The set `X^{\mathrm{mtr}}` of middle-transitive elements of a psoset `α`. -/
 @[expose] def middleTransitiveSet (α : Type*) [LE α] : Set α := {a | IsMiddleTransitive a}
+
 lemma middleTransitiveSet_def (α : Type*) [LE α] :
     middleTransitiveSet α = {a | IsMiddleTransitive a} := rfl
+
 /-- The set `X^{\mathrm{tr}}` of transitive elements of a psoset `α`. -/
 @[expose] def transitiveSet (α : Type*) [LE α] : Set α := {a | IsTransitiveElem a}
+
 lemma transitiveSet_def (α : Type*) [LE α] : transitiveSet α = {a | IsTransitiveElem a} := rfl
+
 lemma transitiveSet_eq_inter (α : Type*) [LE α] :
     transitiveSet α = rightTransitiveSet α ∩ (leftTransitiveSet α ∩ middleTransitiveSet α) := rfl
 
@@ -113,21 +128,27 @@ variable {α : Type*} [LE α] {s : Set α} {a b : α}
 
 @[simp, grind =] lemma mem_rightTransitiveSet :
     a ∈ rightTransitiveSet α ↔ IsRightTransitive a := Iff.rfl
+
 @[simp, grind =] lemma mem_leftTransitiveSet :
     a ∈ leftTransitiveSet α ↔ IsLeftTransitive a := Iff.rfl
+
 @[simp, grind =] lemma mem_middleTransitiveSet :
     a ∈ middleTransitiveSet α ↔ IsMiddleTransitive a := Iff.rfl
+
 @[simp, grind =] lemma mem_transitiveSet : a ∈ transitiveSet α ↔ IsTransitiveElem a := Iff.rfl
 
 @[simp] lemma isRightTransitive_toDual_iff :
     IsRightTransitive (OrderDual.toDual a) ↔ IsLeftTransitive a :=
   ⟨fun h _ _ hxy hya ↦ h hya hxy, fun h _ _ hay hyx ↦ h hyx hay⟩
+
 @[simp] lemma isLeftTransitive_toDual_iff :
     IsLeftTransitive (OrderDual.toDual a) ↔ IsRightTransitive a :=
   ⟨fun h _ _ hax hxy ↦ h hxy hax, fun h _ _ hyx hax ↦ h hax hyx⟩
+
 @[simp] lemma isMiddleTransitive_toDual_iff :
     IsMiddleTransitive (OrderDual.toDual a) ↔ IsMiddleTransitive a :=
   ⟨fun h _ _ hxa hay ↦ h hay hxa, fun h _ _ hay hxa ↦ h hxa hay⟩
+
 @[simp] lemma isTransitiveElem_toDual_iff :
     IsTransitiveElem (OrderDual.toDual a) ↔ IsTransitiveElem a := by
   simp only [IsTransitiveElem, isRightTransitive_toDual_iff, isLeftTransitive_toDual_iff,
@@ -185,6 +206,7 @@ theorem IsLeftTransitive.le_of_reach (ha : IsLeftTransitive a) (h : Reach x a) :
 
 lemma IsLeftTransitive.reach_iff_le (ha : IsLeftTransitive a) : Reach x a ↔ x ≤ a :=
   ⟨ha.le_of_reach, Reach.single⟩
+
 lemma IsLeftTransitive.reachIn_iff_le (ha : IsLeftTransitive a) (hxs : x ∈ s) (has : a ∈ s) :
     ReachIn s x a ↔ x ≤ a := ⟨fun h ↦ ha.le_of_reach h.reach, ReachIn.single hxs has⟩
 
@@ -220,12 +242,17 @@ variable {α : Type*} [LE α] [Bot α] [Top α] [BoundedPsoset α]
 
 @[simp] lemma isRightTransitive_bot : IsRightTransitive (⊥ : α) :=
   fun _ _ _ _ ↦ BoundedPsoset.bot_le _
+
 @[simp] lemma isLeftTransitive_top : IsLeftTransitive (⊤ : α) :=
   fun _ _ _ _ ↦ BoundedPsoset.le_top _
+
 lemma bot_mem_rightTransitiveSet : (⊥ : α) ∈ rightTransitiveSet α := isRightTransitive_bot
+
 lemma top_mem_leftTransitiveSet : (⊤ : α) ∈ leftTransitiveSet α := isLeftTransitive_top
+
 lemma isLUB_empty : IsLUB (∅ : Set α) (⊥ : α) :=
   ⟨fun _ h ↦ h.elim, fun b _ ↦ BoundedPsoset.bot_le b⟩
+
 lemma isGLB_empty : IsGLB (∅ : Set α) (⊤ : α) :=
   ⟨fun _ h ↦ h.elim, fun b _ ↦ BoundedPsoset.le_top b⟩
 end BoundedLE
@@ -242,22 +269,32 @@ theorem IsCoatom.isRightTransitive (ha : IsCoatom a) : IsRightTransitive a := fu
 
 @[simp] lemma isLeftTransitive_bot : IsLeftTransitive (⊥ : α) :=
   fun _ _ hxy hyb ↦ BoundedPsoset.le_bot_iff.mp hyb ▸ hxy
+
 @[simp] lemma isMiddleTransitive_bot : IsMiddleTransitive (⊥ : α) :=
   fun _ _ hxb _ ↦ BoundedPsoset.le_bot_iff.mp hxb ▸ BoundedPsoset.bot_le _
+
 @[simp] lemma isTransitiveElem_bot : IsTransitiveElem (⊥ : α) :=
   ⟨isRightTransitive_bot, isLeftTransitive_bot, isMiddleTransitive_bot⟩
+
 @[simp] lemma isRightTransitive_top : IsRightTransitive (⊤ : α) :=
   fun _ _ htx hxy ↦ BoundedPsoset.top_le_iff.mp htx ▸ hxy
+
 @[simp] lemma isMiddleTransitive_top : IsMiddleTransitive (⊤ : α) :=
   fun _ _ _ hty ↦ BoundedPsoset.top_le_iff.mp hty ▸ BoundedPsoset.le_top _
+
 @[simp] lemma isTransitiveElem_top : IsTransitiveElem (⊤ : α) :=
   ⟨isRightTransitive_top, isLeftTransitive_top, isMiddleTransitive_top⟩
 
 lemma bot_mem_leftTransitiveSet : (⊥ : α) ∈ leftTransitiveSet α := isLeftTransitive_bot
+
 lemma bot_mem_middleTransitiveSet : (⊥ : α) ∈ middleTransitiveSet α := isMiddleTransitive_bot
+
 lemma bot_mem_transitiveSet : (⊥ : α) ∈ transitiveSet α := isTransitiveElem_bot
+
 lemma top_mem_rightTransitiveSet : (⊤ : α) ∈ rightTransitiveSet α := isRightTransitive_top
+
 lemma top_mem_middleTransitiveSet : (⊤ : α) ∈ middleTransitiveSet α := isMiddleTransitive_top
+
 lemma top_mem_transitiveSet : (⊤ : α) ∈ transitiveSet α := isTransitiveElem_top
 end BoundedAndCoatoms
 
@@ -305,6 +342,7 @@ variable {α : Type*} [Min α] {a : α}
 /-- A 3-tuple `(x, y, z)` in a meet-semitrellis is **meet-associative** if
 `(x ⊓ y) ⊓ z = x ⊓ (y ⊓ z)`. -/
 @[expose] def IsMeetAssocTriple (x y z : α) : Prop := (x ⊓ y) ⊓ z = x ⊓ (y ⊓ z)
+
 lemma isMeetAssocTriple_iff {x y z : α} :
     IsMeetAssocTriple x y z ↔ (x ⊓ y) ⊓ z = x ⊓ (y ⊓ z) := Iff.rfl
 
@@ -312,20 +350,25 @@ lemma isMeetAssocTriple_iff {x y z : α} :
 is meet-associative. -/
 @[expose] def IsMeetAssocElem (a : α) : Prop :=
   ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsMeetAssocTriple x y z
+
 lemma isMeetAssocElem_def (a : α) :
     IsMeetAssocElem a ↔ ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsMeetAssocTriple x y z := Iff.rfl
 
 lemma IsMeetAssocElem.assoc_left (ha : IsMeetAssocElem a) (x y : α) :
     (a ⊓ x) ⊓ y = a ⊓ (x ⊓ y) := ha a x y (Or.inl rfl)
+
 lemma IsMeetAssocElem.assoc_mid (ha : IsMeetAssocElem a) (x y : α) :
     (x ⊓ a) ⊓ y = x ⊓ (a ⊓ y) := ha x a y (Or.inr (Or.inl rfl))
+
 lemma IsMeetAssocElem.assoc_right (ha : IsMeetAssocElem a) (x y : α) :
     (x ⊓ y) ⊓ a = x ⊓ (y ⊓ a) := ha x y a (Or.inr (Or.inr rfl))
 end MeetAssocDefs
 
 /-- The set `X^{\mathrm{m\text{-}ass}}` of meet-associative elements of `α`. -/
 @[expose] def meetAssocSet (α : Type*) [Min α] : Set α := {a | IsMeetAssocElem a}
+
 lemma meetAssocSet_def (α : Type*) [Min α] : meetAssocSet α = {a | IsMeetAssocElem a} := rfl
+
 @[simp, grind =] lemma mem_meetAssocSet {α : Type*} [Min α] {a : α} :
     a ∈ meetAssocSet α ↔ IsMeetAssocElem a := Iff.rfl
 
@@ -352,6 +395,7 @@ variable {α : Type*} [Max α] {a : α}
 /-- A 3-tuple `(x, y, z)` in a join-semitrellis is **join-associative** if
 `(x ⊔ y) ⊔ z = x ⊔ (y ⊔ z)`. -/
 @[expose] def IsJoinAssocTriple (x y z : α) : Prop := (x ⊔ y) ⊔ z = x ⊔ (y ⊔ z)
+
 lemma isJoinAssocTriple_iff {x y z : α} :
     IsJoinAssocTriple x y z ↔ (x ⊔ y) ⊔ z = x ⊔ (y ⊔ z) := Iff.rfl
 
@@ -359,25 +403,31 @@ lemma isJoinAssocTriple_iff {x y z : α} :
 is join-associative. -/
 @[expose] def IsJoinAssocElem (a : α) : Prop :=
   ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsJoinAssocTriple x y z
+
 lemma isJoinAssocElem_def (a : α) :
     IsJoinAssocElem a ↔ ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsJoinAssocTriple x y z := Iff.rfl
 
 @[simp] lemma isMeetAssocElem_toDual_iff :
     IsMeetAssocElem (OrderDual.toDual a) ↔ IsJoinAssocElem a := Iff.rfl
+
 @[simp] lemma isJoinAssocElem_toDual_iff {β : Type*} [Min β] {b : β} :
     IsJoinAssocElem (OrderDual.toDual b) ↔ IsMeetAssocElem b := Iff.rfl
 
 lemma IsJoinAssocElem.assoc_left (ha : IsJoinAssocElem a) (x y : α) :
     (a ⊔ x) ⊔ y = a ⊔ (x ⊔ y) := ha a x y (Or.inl rfl)
+
 lemma IsJoinAssocElem.assoc_mid (ha : IsJoinAssocElem a) (x y : α) :
     (x ⊔ a) ⊔ y = x ⊔ (a ⊔ y) := ha x a y (Or.inr (Or.inl rfl))
+
 lemma IsJoinAssocElem.assoc_right (ha : IsJoinAssocElem a) (x y : α) :
     (x ⊔ y) ⊔ a = x ⊔ (y ⊔ a) := ha x y a (Or.inr (Or.inr rfl))
 end JoinAssocDefs
 
 /-- The set `X^{\mathrm{j\text{-}ass}}` of join-associative elements of `α`. -/
 @[expose] def joinAssocSet (α : Type*) [Max α] : Set α := {a | IsJoinAssocElem a}
+
 lemma joinAssocSet_def (α : Type*) [Max α] : joinAssocSet α = {a | IsJoinAssocElem a} := rfl
+
 @[simp, grind =] lemma mem_joinAssocSet {α : Type*} [Max α] {a : α} :
     a ∈ joinAssocSet α ↔ IsJoinAssocElem a := Iff.rfl
 
@@ -394,18 +444,22 @@ variable {α : Type*} [Min α] [Max α] {a : α}
 
 /-- An element `a` of a trellis is **associative** if it is both meet- and join-associative. -/
 @[expose] def IsAssocElem (a : α) : Prop := IsMeetAssocElem a ∧ IsJoinAssocElem a
+
 lemma isAssocElem_iff : IsAssocElem a ↔ IsMeetAssocElem a ∧ IsJoinAssocElem a := Iff.rfl
+
 @[simp] lemma isAssocElem_toDual_iff : IsAssocElem (OrderDual.toDual a) ↔ IsAssocElem a := and_comm
 
 /-- A 3-tuple `(x, y, z)` in a trellis is **meet-distributive** if
 `(x ⊓ y) ⊔ z = (x ⊔ z) ⊓ (y ⊔ z)`. -/
 @[expose] def IsMeetDistribTriple (x y z : α) : Prop := (x ⊓ y) ⊔ z = (x ⊔ z) ⊓ (y ⊔ z)
+
 lemma isMeetDistribTriple_iff {x y z : α} :
     IsMeetDistribTriple x y z ↔ (x ⊓ y) ⊔ z = (x ⊔ z) ⊓ (y ⊔ z) := Iff.rfl
 
 /-- A 3-tuple `(x, y, z)` in a trellis is **join-distributive** if
 `(x ⊔ y) ⊓ z = (x ⊓ z) ⊔ (y ⊓ z)`. -/
 @[expose] def IsJoinDistribTriple (x y z : α) : Prop := (x ⊔ y) ⊓ z = (x ⊓ z) ⊔ (y ⊓ z)
+
 lemma isJoinDistribTriple_iff {x y z : α} :
     IsJoinDistribTriple x y z ↔ (x ⊔ y) ⊓ z = (x ⊓ z) ⊔ (y ⊓ z) := Iff.rfl
 
@@ -413,6 +467,7 @@ lemma isJoinDistribTriple_iff {x y z : α} :
 meet-distributive. -/
 @[expose] def IsMeetDistribElem (a : α) : Prop :=
   ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsMeetDistribTriple x y z
+
 lemma isMeetDistribElem_def (a : α) :
     IsMeetDistribElem a ↔ ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsMeetDistribTriple x y z :=
   Iff.rfl
@@ -421,18 +476,22 @@ lemma isMeetDistribElem_def (a : α) :
 join-distributive. -/
 @[expose] def IsJoinDistribElem (a : α) : Prop :=
   ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsJoinDistribTriple x y z
+
 lemma isJoinDistribElem_def (a : α) :
     IsJoinDistribElem a ↔ ∀ x y z : α, (a = x ∨ a = y ∨ a = z) → IsJoinDistribTriple x y z :=
   Iff.rfl
 
 @[simp] lemma isMeetDistribElem_toDual_iff :
     IsMeetDistribElem (OrderDual.toDual a) ↔ IsJoinDistribElem a := Iff.rfl
+
 @[simp] lemma isJoinDistribElem_toDual_iff :
     IsJoinDistribElem (OrderDual.toDual a) ↔ IsMeetDistribElem a := Iff.rfl
 
 /-- An element `a` of a trellis is **distributive** if it is meet- or join-distributive. -/
 @[expose] def IsDistribElem (a : α) : Prop := IsMeetDistribElem a ∨ IsJoinDistribElem a
+
 lemma isDistribElem_iff : IsDistribElem a ↔ IsMeetDistribElem a ∨ IsJoinDistribElem a := Iff.rfl
+
 @[simp] lemma isDistribElem_toDual_iff :
     IsDistribElem (OrderDual.toDual a) ↔ IsDistribElem a := or_comm
 end TrellisAssocAndDistribDefs
@@ -476,15 +535,20 @@ class IsDistributiveTrellis (α : Type*) [LE α] [LT α] [Min α] [Max α] [Trel
 
 /-- The set `X^{\mathrm{ass}}` of associative elements of a trellis `α`. -/
 @[expose] def assocSet (α : Type*) [Min α] [Max α] : Set α := {a | IsAssocElem a}
+
 lemma assocSet_def (α : Type*) [Min α] [Max α] : assocSet α = {a | IsAssocElem a} := rfl
+
 @[simp, grind =] lemma mem_assocSet {α : Type*} [Min α] [Max α] {a : α} :
     a ∈ assocSet α ↔ IsAssocElem a := Iff.rfl
+
 lemma assocSet_eq_inter (α : Type*) [Min α] [Max α] :
     assocSet α = meetAssocSet α ∩ joinAssocSet α := rfl
 
 /-- The set `X^{\mathrm{dis}}` of distributive elements of a trellis `α`. -/
 @[expose] def distribSet (α : Type*) [Min α] [Max α] : Set α := {a | IsDistribElem a}
+
 lemma distribSet_def (α : Type*) [Min α] [Max α] : distribSet α = {a | IsDistribElem a} := rfl
+
 @[simp, grind =] lemma mem_distribSet {α : Type*} [Min α] [Max α] {a : α} :
     a ∈ distribSet α ↔ IsDistribElem a := Iff.rfl
 
@@ -511,16 +575,22 @@ section BoundedMeet
 variable {α : Type*} [LE α] [LT α] [Min α] [MeetSemiTrellis α] [Bot α] [Top α] [BoundedPsoset α]
 @[simp] lemma isMeetAssocElem_bot : IsMeetAssocElem (⊥ : α) := by
   rw [isMeetAssocElem_iff]; intro _ _; simp
+
 @[simp] lemma isMeetAssocElem_top : IsMeetAssocElem (⊤ : α) := by
   rw [isMeetAssocElem_iff]; intro _ _; simp
+
 lemma bot_mem_meetAssocSet : (⊥ : α) ∈ meetAssocSet α := isMeetAssocElem_bot
+
 lemma top_mem_meetAssocSet : (⊤ : α) ∈ meetAssocSet α := isMeetAssocElem_top
+
 /-- `Bot` instance on `meetAssocSet α`. -/
 instance instBotMeetAssocSet : Bot (meetAssocSet α) :=
   BoundedPsoset.subtypeBot bot_mem_meetAssocSet
+
 /-- `Top` instance on `meetAssocSet α`. -/
 instance instTopMeetAssocSet : Top (meetAssocSet α) :=
   BoundedPsoset.subtypeTop top_mem_meetAssocSet
+
 /-- `BoundedPsoset` structure on `meetAssocSet α`. -/
 instance instBoundedPsosetMeetAssocSet : BoundedPsoset (meetAssocSet α) :=
   BoundedPsoset.subtype bot_mem_meetAssocSet top_mem_meetAssocSet
@@ -530,16 +600,22 @@ section BoundedJoin
 variable {α : Type*} [LE α] [LT α] [Max α] [JoinSemiTrellis α] [Bot α] [Top α] [BoundedPsoset α]
 @[simp] lemma isJoinAssocElem_bot : IsJoinAssocElem (⊥ : α) := by
   rw [isJoinAssocElem_iff]; intro _ _; simp
+
 @[simp] lemma isJoinAssocElem_top : IsJoinAssocElem (⊤ : α) := by
   rw [isJoinAssocElem_iff]; intro _ _; simp
+
 lemma bot_mem_joinAssocSet : (⊥ : α) ∈ joinAssocSet α := isJoinAssocElem_bot
+
 lemma top_mem_joinAssocSet : (⊤ : α) ∈ joinAssocSet α := isJoinAssocElem_top
+
 /-- `Bot` instance on `joinAssocSet α`. -/
 instance instBotJoinAssocSet : Bot (joinAssocSet α) :=
   BoundedPsoset.subtypeBot bot_mem_joinAssocSet
+
 /-- `Top` instance on `joinAssocSet α`. -/
 instance instTopJoinAssocSet : Top (joinAssocSet α) :=
   BoundedPsoset.subtypeTop top_mem_joinAssocSet
+
 /-- `BoundedPsoset` structure on `joinAssocSet α`. -/
 instance instBoundedPsosetJoinAssocSet : BoundedPsoset (joinAssocSet α) :=
   BoundedPsoset.subtype bot_mem_joinAssocSet top_mem_joinAssocSet
@@ -550,6 +626,7 @@ variable {α : Type*} [LE α] [Bot α] [Top α] [BoundedPsoset α]
 /-- `Bot` instance on `Psoset.rightTransitiveSet α`. -/
 instance instBotRightTransitiveSet : Bot (Psoset.rightTransitiveSet α) :=
   BoundedPsoset.subtypeBot Psoset.bot_mem_rightTransitiveSet
+
 /-- `Top` instance on `Psoset.leftTransitiveSet α`. -/
 instance instTopLeftTransitiveSet : Top (Psoset.leftTransitiveSet α) :=
   BoundedPsoset.subtypeTop Psoset.top_mem_leftTransitiveSet
@@ -560,30 +637,39 @@ variable {α : Type*} [LE α] [LT α] [Psoset α] [Bot α] [Top α] [BoundedPsos
 /-- `Top` instance on `Psoset.rightTransitiveSet α`. -/
 instance instTopRightTransitiveSet : Top (Psoset.rightTransitiveSet α) :=
   BoundedPsoset.subtypeTop Psoset.top_mem_rightTransitiveSet
+
 /-- `BoundedPsoset` structure on `Psoset.rightTransitiveSet α`. -/
 instance instBoundedPsosetRightTransitiveSet : BoundedPsoset (Psoset.rightTransitiveSet α) :=
   BoundedPsoset.subtype Psoset.bot_mem_rightTransitiveSet Psoset.top_mem_rightTransitiveSet
+
 /-- `Bot` instance on `Psoset.leftTransitiveSet α`. -/
 instance instBotLeftTransitiveSet : Bot (Psoset.leftTransitiveSet α) :=
   BoundedPsoset.subtypeBot Psoset.bot_mem_leftTransitiveSet
+
 /-- `BoundedPsoset` structure on `Psoset.leftTransitiveSet α`. -/
 instance instBoundedPsosetLeftTransitiveSet : BoundedPsoset (Psoset.leftTransitiveSet α) :=
   BoundedPsoset.subtype Psoset.bot_mem_leftTransitiveSet Psoset.top_mem_leftTransitiveSet
+
 /-- `Bot` instance on `Psoset.middleTransitiveSet α`. -/
 instance instBotMiddleTransitiveSet : Bot (Psoset.middleTransitiveSet α) :=
   BoundedPsoset.subtypeBot Psoset.bot_mem_middleTransitiveSet
+
 /-- `Top` instance on `Psoset.middleTransitiveSet α`. -/
 instance instTopMiddleTransitiveSet : Top (Psoset.middleTransitiveSet α) :=
   BoundedPsoset.subtypeTop Psoset.top_mem_middleTransitiveSet
+
 /-- `BoundedPsoset` structure on `Psoset.middleTransitiveSet α`. -/
 instance instBoundedPsosetMiddleTransitiveSet : BoundedPsoset (Psoset.middleTransitiveSet α) :=
   BoundedPsoset.subtype Psoset.bot_mem_middleTransitiveSet Psoset.top_mem_middleTransitiveSet
+
 /-- `Bot` instance on `Psoset.transitiveSet α`. -/
 instance instBotTransitiveSet : Bot (Psoset.transitiveSet α) :=
   BoundedPsoset.subtypeBot Psoset.bot_mem_transitiveSet
+
 /-- `Top` instance on `Psoset.transitiveSet α`. -/
 instance instTopTransitiveSet : Top (Psoset.transitiveSet α) :=
   BoundedPsoset.subtypeTop Psoset.top_mem_transitiveSet
+
 /-- `BoundedPsoset` structure on `Psoset.transitiveSet α`. -/
 instance instBoundedPsosetTransitiveSet : BoundedPsoset (Psoset.transitiveSet α) :=
   BoundedPsoset.subtype Psoset.bot_mem_transitiveSet Psoset.top_mem_transitiveSet
@@ -592,36 +678,53 @@ end BoundedPsosetSets
 section BoundedTrellisSets
 variable {α : Type*} [LE α] [LT α] [Min α] [Max α] [Trellis α] [Bot α] [Top α] [BoundedPsoset α]
 @[simp] lemma isAssocElem_bot : IsAssocElem (⊥ : α) := ⟨isMeetAssocElem_bot, isJoinAssocElem_bot⟩
+
 @[simp] lemma isAssocElem_top : IsAssocElem (⊤ : α) := ⟨isMeetAssocElem_top, isJoinAssocElem_top⟩
+
 lemma bot_mem_assocSet : (⊥ : α) ∈ assocSet α := isAssocElem_bot
+
 lemma top_mem_assocSet : (⊤ : α) ∈ assocSet α := isAssocElem_top
+
 @[simp] lemma isMeetDistribElem_bot : IsMeetDistribElem (⊥ : α) := by
   rw [isMeetDistribElem_iff]; refine ⟨fun _ _ ↦ ?_, fun _ _ ↦ ?_⟩ <;> simp
+
 @[simp] lemma isMeetDistribElem_top : IsMeetDistribElem (⊤ : α) := by
   rw [isMeetDistribElem_iff]; refine ⟨fun _ _ ↦ ?_, fun _ _ ↦ ?_⟩ <;> simp
+
 @[simp] lemma isJoinDistribElem_bot : IsJoinDistribElem (⊥ : α) :=
   isMeetDistribElem_toDual_iff.mp (isMeetDistribElem_top (α := OrderDual α))
+
 @[simp] lemma isJoinDistribElem_top : IsJoinDistribElem (⊤ : α) :=
   isMeetDistribElem_toDual_iff.mp (isMeetDistribElem_bot (α := OrderDual α))
+
 @[simp] lemma isDistribElem_bot : IsDistribElem (⊥ : α) := Or.inl isMeetDistribElem_bot
+
 @[simp] lemma isDistribElem_top : IsDistribElem (⊤ : α) := Or.inl isMeetDistribElem_top
+
 lemma bot_mem_distribSet : (⊥ : α) ∈ distribSet α := isDistribElem_bot
+
 lemma top_mem_distribSet : (⊤ : α) ∈ distribSet α := isDistribElem_top
+
 /-- `Bot` instance on `assocSet α`. -/
 instance instBotAssocSet : Bot (assocSet α) :=
   BoundedPsoset.subtypeBot bot_mem_assocSet
+
 /-- `Top` instance on `assocSet α`. -/
 instance instTopAssocSet : Top (assocSet α) :=
   BoundedPsoset.subtypeTop top_mem_assocSet
+
 /-- `BoundedPsoset` structure on `assocSet α`. -/
 instance instBoundedPsosetAssocSet : BoundedPsoset (assocSet α) :=
   BoundedPsoset.subtype bot_mem_assocSet top_mem_assocSet
+
 /-- `Bot` instance on `distribSet α`. -/
 instance instBotDistribSet : Bot (distribSet α) :=
   BoundedPsoset.subtypeBot bot_mem_distribSet
+
 /-- `Top` instance on `distribSet α`. -/
 instance instTopDistribSet : Top (distribSet α) :=
   BoundedPsoset.subtypeTop top_mem_distribSet
+
 /-- `BoundedPsoset` structure on `distribSet α`. -/
 instance instBoundedPsosetDistribSet : BoundedPsoset (distribSet α) :=
   BoundedPsoset.subtype bot_mem_distribSet top_mem_distribSet
@@ -744,6 +847,7 @@ theorem isMeetDistribElem_iff_isJoinDistribElem : IsMeetDistribElem a ↔ IsJoin
 
 lemma isDistribElem_iff_isMeetDistribElem : IsDistribElem a ↔ IsMeetDistribElem a := by
   rw [isDistribElem_iff, ← isMeetDistribElem_iff_isJoinDistribElem, or_self]
+
 lemma isDistribElem_iff_isJoinDistribElem : IsDistribElem a ↔ IsJoinDistribElem a := by
   rw [isDistribElem_iff_isMeetDistribElem, isMeetDistribElem_iff_isJoinDistribElem]
 
@@ -781,18 +885,25 @@ def IsDistributiveTrellis.toDistribLattice (α : Type*) [LE α] [LT α] [Min α]
 lemma distribSet_subset_assocSet (α : Type*) [LE α] [LT α] [Min α] [Max α] [Trellis α] :
     distribSet α ⊆ assocSet α :=
   fun _ ha ↦ ha.isAssocElem
+
 lemma assocSet_subset_meetAssocSet (α : Type*) [Min α] [Max α] : assocSet α ⊆ meetAssocSet α :=
   fun _ ha ↦ ha.1
+
 lemma assocSet_subset_joinAssocSet (α : Type*) [Min α] [Max α] : assocSet α ⊆ joinAssocSet α :=
   fun _ ha ↦ ha.2
+
 lemma meetAssocSet_subset_transitiveSet (α : Type*) [LE α] [LT α] [Min α] [MeetSemiTrellis α] :
     meetAssocSet α ⊆ Psoset.transitiveSet α := fun _ ha ↦ ha.isTransitiveElem
+
 lemma joinAssocSet_subset_transitiveSet (α : Type*) [LE α] [LT α] [Max α] [JoinSemiTrellis α] :
     joinAssocSet α ⊆ Psoset.transitiveSet α := fun _ ha ↦ ha.isTransitiveElem
+
 lemma transitiveSet_subset_rightTransitiveSet (α : Type*) [LE α] :
     Psoset.transitiveSet α ⊆ Psoset.rightTransitiveSet α := fun _ ha ↦ ha.1
+
 lemma transitiveSet_subset_leftTransitiveSet (α : Type*) [LE α] :
     Psoset.transitiveSet α ⊆ Psoset.leftTransitiveSet α := fun _ ha ↦ ha.2.1
+
 lemma transitiveSet_subset_middleTransitiveSet (α : Type*) [LE α] :
     Psoset.transitiveSet α ⊆ Psoset.middleTransitiveSet α := fun _ ha ↦ ha.2.2
 
@@ -804,21 +915,27 @@ namespace SixTrellis
 /-- Natural-number index of a `SixTrellis` element. -/
 @[expose] def toNat : SixTrellis → Nat
   | .bot => 0 | .a => 1 | .c => 2 | .d => 3 | .e => 4 | .top => 5
+
 /-- Computable decidable equality on `SixTrellis`. -/
 instance instDecidableEq : DecidableEq SixTrellis :=
   fun x y ↦ decidable_of_iff (x.toNat = y.toNat) (by cases x <;> cases y <;> simp [toNat])
+
 /-- Boolean-valued order relation on `SixTrellis`. -/
 @[expose] def leBool : SixTrellis → SixTrellis → Bool
   | .bot, _ | _, .top | .a, .a | .a, .c | .a, .e | .c, .c | .c, .d | .c, .e | .d, .d | .e, .e =>
     true
   | _, _ => false
+
 /-- Decidable `≤` relation on `SixTrellis`. -/
 instance instLE : LE SixTrellis := ⟨fun x y ↦ leBool x y = true⟩
+
 /-- Decidable `<` relation on `SixTrellis`. -/
 instance instLT : LT SixTrellis := ⟨fun x y ↦ x ≤ y ∧ x ≠ y⟩
+
 /-- `DecidableRel (· ≤ ·)` instance on `SixTrellis`. -/
 instance instDecidableLE : DecidableRel (α := SixTrellis) (· ≤ ·) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
+
 /-- Meet operation on `SixTrellis`. -/
 instance instMin : Min SixTrellis where
   min
@@ -826,12 +943,14 @@ instance instMin : Min SixTrellis where
     | .a, .a | .a, .c | .c, .a | .a, .e | .e, .a => .a
     | .c, .c | .c, .d | .d, .c | .c, .e | .e, .c | .d, .e | .e, .d => .c
     | .d, .d => .d | .e, .e => .e
+
 /-- Join operation on `SixTrellis`. -/
 instance instMax : Max SixTrellis where
   max
     | .top, _ | _, .top | .a, .d | .d, .a | .d, .e | .e, .d => .top | .bot, y => y | x, .bot => x
     | .a, .a => .a | .a, .c | .c, .a | .c, .c => .c | .c, .d | .d, .c | .d, .d => .d
     | .a, .e | .e, .a | .c, .e | .e, .c | .e, .e => .e
+
 /-- `Trellis` instance on `SixTrellis`. -/
 instance instTrellis : Trellis SixTrellis where
   le_refl x := by cases x <;> decide
@@ -843,6 +962,7 @@ instance instTrellis : Trellis SixTrellis where
   le_sup_left x y := by cases x <;> cases y <;> decide
   le_sup_right x y := by cases x <;> cases y <;> decide
   sup_le x y z hxz hyz := by cases x <;> cases y <;> cases z <;> simp_all [LE.le, leBool, max]
+
 /-- `SixTrellis.e` is transitive and join-associative yet not meet-associative. -/
 theorem isTransitiveElem_and_not_meetAssoc_e :
     Psoset.IsTransitiveElem SixTrellis.e ∧ IsJoinAssocElem SixTrellis.e ∧
@@ -861,25 +981,33 @@ inductive DiamondTrellis : Type | bot | a | b | c | top
 namespace DiamondTrellis
 /-- Natural-number index of a `DiamondTrellis` element. -/
 @[expose] def toNat : DiamondTrellis → Nat | .bot => 0 | .a => 1 | .b => 2 | .c => 3 | .top => 4
+
 /-- Computable decidable equality on `DiamondTrellis`. -/
 instance instDecidableEq : DecidableEq DiamondTrellis :=
   fun x y ↦ decidable_of_iff (x.toNat = y.toNat) (by cases x <;> cases y <;> simp [toNat])
+
 /-- Boolean-valued order relation on `DiamondTrellis`. -/
 @[expose] def leBool : DiamondTrellis → DiamondTrellis → Bool
   | .bot, _ | _, .top | .a, .a | .b, .b | .c, .c => true | _, _ => false
+
 /-- Decidable `≤` relation on `DiamondTrellis`. -/
 instance instLE : LE DiamondTrellis := ⟨fun x y ↦ leBool x y = true⟩
+
 /-- Decidable `<` relation on `DiamondTrellis`. -/
 instance instLT : LT DiamondTrellis := ⟨fun x y ↦ x ≤ y ∧ x ≠ y⟩
+
 /-- `DecidableRel (· ≤ ·)` instance on `DiamondTrellis`. -/
 instance instDecidableLE : DecidableRel (α := DiamondTrellis) (· ≤ ·) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
+
 /-- Meet operation on `DiamondTrellis`. -/
 instance instMin : Min DiamondTrellis where
   min | .top, y => y | x, .top => x | .a, .a => .a | .b, .b => .b | .c, .c => .c | _, _ => .bot
+
 /-- Join operation on `DiamondTrellis`. -/
 instance instMax : Max DiamondTrellis where
   max | .bot, y => y | x, .bot => x | .a, .a => .a | .b, .b => .b | .c, .c => .c | _, _ => .top
+
 /-- `Trellis` instance on `DiamondTrellis`. -/
 instance instTrellis : Trellis DiamondTrellis where
   le_refl x := by cases x <;> decide
@@ -891,6 +1019,7 @@ instance instTrellis : Trellis DiamondTrellis where
   le_sup_left x y := by cases x <;> cases y <;> decide
   le_sup_right x y := by cases x <;> cases y <;> decide
   sup_le x y z hxz hyz := by cases x <;> cases y <;> cases z <;> simp_all [LE.le, leBool, max]
+
 /-- `DiamondTrellis.a` is associative yet not distributive. -/
 theorem isAssocElem_and_not_distribElem_a :
     IsAssocElem DiamondTrellis.a ∧ ¬ IsDistribElem DiamondTrellis.a := by
@@ -986,6 +1115,7 @@ private lemma isMeetAssocElem_of_isTransitiveElem (ha : Psoset.IsTransitiveElem 
 
 lemma isMeetAssocElem_iff_isTransitiveElem : IsMeetAssocElem a ↔ Psoset.IsTransitiveElem a :=
   ⟨IsMeetAssocElem.isTransitiveElem, isMeetAssocElem_of_isTransitiveElem⟩
+
 lemma isJoinAssocElem_iff_isTransitiveElem : IsJoinAssocElem a ↔ Psoset.IsTransitiveElem a := by
   rw [← isMeetAssocElem_toDual_iff, isMeetAssocElem_iff_isTransitiveElem,
     Psoset.isTransitiveElem_toDual_iff]
@@ -998,12 +1128,16 @@ theorem isAssocElem_iff_isTransitiveElem : IsAssocElem a ↔ Psoset.IsTransitive
 
 lemma assocSet_eq_transitiveSet : assocSet α = Psoset.transitiveSet α :=
   Set.ext fun _ ↦ isAssocElem_iff_isTransitiveElem
+
 lemma meetAssocSet_eq_transitiveSet : meetAssocSet α = Psoset.transitiveSet α :=
   Set.ext fun _ ↦ isMeetAssocElem_iff_isTransitiveElem
+
 lemma joinAssocSet_eq_transitiveSet : joinAssocSet α = Psoset.transitiveSet α :=
   Set.ext fun _ ↦ isJoinAssocElem_iff_isTransitiveElem
+
 lemma assocSet_eq_meetAssocSet : assocSet α = meetAssocSet α :=
   assocSet_eq_transitiveSet.trans meetAssocSet_eq_transitiveSet.symm
+
 lemma meetAssocSet_eq_joinAssocSet : meetAssocSet α = joinAssocSet α :=
   meetAssocSet_eq_transitiveSet.trans joinAssocSet_eq_transitiveSet.symm
 end IsModularTrellis
@@ -1039,6 +1173,7 @@ private lemma isMeetAssocElem_of_isTransitiveElem (h : Psoset.IsPseudoChainType 
 lemma isMeetAssocElem_iff_isTransitiveElem (h : Psoset.IsPseudoChainType α) :
     IsMeetAssocElem a ↔ Psoset.IsTransitiveElem a :=
   ⟨IsMeetAssocElem.isTransitiveElem, h.isMeetAssocElem_of_isTransitiveElem⟩
+
 lemma meetAssocSet_eq_transitiveSet (h : Psoset.IsPseudoChainType α) :
     meetAssocSet α = Psoset.transitiveSet α :=
   Set.ext fun _ ↦ h.isMeetAssocElem_iff_isTransitiveElem
@@ -1052,6 +1187,7 @@ lemma isJoinAssocElem_iff_isTransitiveElem (h : Psoset.IsPseudoChainType α) :
   rw [← isMeetAssocElem_toDual_iff,
     (Psoset.isPseudoChainType_orderDual_iff.mpr h).isMeetAssocElem_iff_isTransitiveElem,
     Psoset.isTransitiveElem_toDual_iff]
+
 lemma joinAssocSet_eq_transitiveSet (h : Psoset.IsPseudoChainType α) :
     joinAssocSet α = Psoset.transitiveSet α :=
   Set.ext fun _ ↦ h.isJoinAssocElem_iff_isTransitiveElem
@@ -1069,8 +1205,10 @@ theorem isAssocElem_iff_isTransitiveElem (h : Psoset.IsPseudoChainType α) :
 
 lemma assocSet_eq_transitiveSet (h : Psoset.IsPseudoChainType α) :
     assocSet α = Psoset.transitiveSet α := Set.ext fun _ ↦ h.isAssocElem_iff_isTransitiveElem
+
 lemma assocSet_eq_meetAssocSet (h : Psoset.IsPseudoChainType α) : assocSet α = meetAssocSet α :=
   h.assocSet_eq_transitiveSet.trans h.meetAssocSet_eq_transitiveSet.symm
+
 lemma meetAssocSet_eq_joinAssocSet (h : Psoset.IsPseudoChainType α) :
     meetAssocSet α = joinAssocSet α :=
   h.meetAssocSet_eq_transitiveSet.trans h.joinAssocSet_eq_transitiveSet.symm

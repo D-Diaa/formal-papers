@@ -14,14 +14,15 @@ import PaperLib.AlgebraicGeometry.NonarchimedeanMongeAmpere.ModelMetricStability
 import TauCeti.RingTheory.Length
 
 /-!
-# Model Independence of Chambert–Loir Measures for Semipositive Model Metrics
+# Model Independence of Chambert–Loir Measures for Algebraic Semipositive Model Metrics
 
 Proves that `modelMeasureOfModel K h𝒳 ℒs` depends only on the tuple of induced continuous
 metrics `ms : ∀ i, ContinuousMetric K (Ls i)`, not on the choice of integral proper flat model
-`(𝒳, j)` or vertically nef model bundles `ℒs`. Extends the construction from algebraic
-semipositive model metrics (`algModelMeasure`) to all `ℚ`-semipositive model metrics
-(`semipositiveModelMeasure`), and establishes Axioms 1–5 (for rational log-norm twists), 7, and 8
-on `IsSemipositiveModelMetric`.
+`(𝒳, j)` or vertically nef model bundles `ℒs`. Constructs the canonical Chambert–Loir measure
+`algModelMeasure` for tuples of algebraic semipositive model metrics
+(`IsAlgebraicSemipositiveModelMetric`), and establishes its basic properties: permutation and
+isomorphism invariance, tensor-product coordinate additivity, total mass, invariance under constant
+log-norm twists, power scaling, Radon regularity, and special-fiber localization.
 -/
 
 @[expose] public section

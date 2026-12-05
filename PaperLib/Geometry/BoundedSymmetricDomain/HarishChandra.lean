@@ -91,6 +91,7 @@ theorem isBoxOrthogonal_comm (u v : E) : J.IsBoxOrthogonal u v ↔ J.IsBoxOrthog
       _ = starRingEnd ℂ (inner ℂ v (J.triple u u v)) := by rw [J.triple_symm v u u]
   rw [J.isBoxOrthogonal_iff, J.isBoxOrthogonal_iff, ← J.inner_triple_self_eq_zero_iff u v,
     ← J.inner_triple_self_eq_zero_iff v u, h, map_eq_zero]
+
 /-- Adjoint vanishing symmetry for box operators: `J.boxOp u v = 0 ↔ J.boxOp v u = 0`. -/
 theorem boxOp_eq_zero_comm (u v : E) : J.boxOp u v = 0 ↔ J.boxOp v u = 0 := by
   have imp (a b : E) (hab : J.boxOp a b = 0) : J.boxOp b a = 0 := by
@@ -99,6 +100,7 @@ theorem boxOp_eq_zero_comm (u v : E) : J.boxOp u v = 0 ↔ J.boxOp v u = 0 := by
       simpa only [boxOp_apply, LinearMap.zero_apply] using congr($hab (J.boxOp b a y))
     rw [boxOp_apply, ← J.inner_triple_left a b (J.triple b a y) y, h0, inner_zero_left]
   exact ⟨imp u v, imp v u⟩
+
 private lemma peirce_q_and_l_of_triple_self {e : E} (he : J.triple e e e = (2 : ℂ) • e) (w : E) :
     J.triple e (J.triple e w e) e = (2 : ℂ) • (J.boxOp e e (J.boxOp e e w) - J.boxOp e e w) ∧
     J.boxOp e e (J.triple e w e) = (2 : ℂ) • J.triple e w e := by
@@ -123,6 +125,7 @@ private lemma peirce_q_and_l_of_triple_self {e : E} (he : J.triple e e e = (2 : 
             J.triple e (J.boxOp e e w) e := by module
       _ = (3 : ℂ) • ((2 : ℂ) • J.triple e w e) := by rw [← hid3, hid2]; module
   exact ⟨hQQ, (smul_right_inj (by norm_num : (3 : ℂ) ≠ 0)).mp h3⟩
+
 private lemma peirce_cubic_of_triple_self {e : E} (he : J.triple e e e = (2 : ℂ) • e) (w : E) :
     J.boxOp e e (J.boxOp e e (J.boxOp e e w)) - (3 : ℂ) • J.boxOp e e (J.boxOp e e w) + (2 : ℂ) •
     J.boxOp e e w = 0 := by
@@ -134,6 +137,7 @@ private lemma peirce_cubic_of_triple_self {e : E} (he : J.triple e e e = (2 : �
         = (2 : ℂ) • (L (L (L w)) - L (L w)) - (2 : ℂ) • ((2 : ℂ) • (L (L w) - L w)) := by module
       _ = 0 := sub_eq_zero.mpr hLQ
   exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+
 /-- **Peirce zero-two operator vanishing**: if `e` is a unit tripotent of `J` and
 `J.IsBoxOrthogonal e v`, then `J.boxOp e v = 0`. -/
 theorem IsUnitTripotent.boxOp_eq_zero_of_isBoxOrthogonal {J : HermitianJordanTriple E} {e v : E}
@@ -201,10 +205,12 @@ theorem IsUnitTripotent.boxOp_eq_zero_of_isBoxOrthogonal {J : HermitianJordanTri
       _ = inner ℂ x (S (T x)) := by rw [← J.boxOp_apply]
       _ = 0 := by rw [hST, inner_zero_right]
   exact (inner_self_eq_zero (𝕜 := ℂ)).mp hinner
+
 /-- Symmetric companion to `boxOp_eq_zero_of_isBoxOrthogonal`: `J.boxOp v e = 0`. -/
 theorem IsUnitTripotent.boxOp_right_eq_zero_of_isBoxOrthogonal {J : HermitianJordanTriple E} {e v :
     E} (he : J.IsUnitTripotent e) (horth : J.IsBoxOrthogonal e v) : J.boxOp v e = 0 :=
   (boxOp_eq_zero_comm J e v).mp (IsUnitTripotent.boxOp_eq_zero_of_isBoxOrthogonal he horth)
+
 /-- **Spectral diagonalization of self-box operators** along pairwise box-orthogonal unit
 tripotents. -/
 theorem boxOp_sum_smul_self {ι : Type*} [Fintype ι] {e : ι → E} (he : ∀ i, J.IsUnitTripotent (e i))
@@ -219,6 +225,7 @@ theorem boxOp_sum_smul_self {ι : Type*} [Fintype ι] {e : ι → E} (he : ∀ i
   · rw [← J.boxOp_apply (e j) (e i) w,
       IsUnitTripotent.boxOp_eq_zero_of_isBoxOrthogonal (he j) (horth hji),
       LinearMap.zero_apply, smul_zero]
+
 /-- If `∑ i, c i • e i` is box-orthogonal to `w` along orthogonal unit tripotents `e`, then
 `J.IsBoxOrthogonal (e i) w` whenever `c i ≠ 0`. -/
 theorem isBoxOrthogonal_of_sum_smul {ι : Type*} [Fintype ι] {e : ι → E} (he : ∀ i,
@@ -256,6 +263,7 @@ private lemma orthonormal_norm_sum_real_smul_sq {E ι : Type*} [Fintype ι] [Nor
     simp [conj_ofReal, sq]
   rw [hsum, RCLike.re_eq_complex_re, re_sum]
   exact Finset.sum_congr rfl fun i _ ↦ ofReal_re (s i ^ 2)
+
 private lemma fderiv_neg_apply_of_even {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [NormedAddCommGroup W] [NormedSpace ℝ W] {f : V → W} (hf : ∀ z, f (-z) = f z) (z : V) : fderiv
     ℝ f (-z) = -fderiv ℝ f z := by
@@ -270,6 +278,7 @@ private lemma fderiv_neg_apply_of_even {V W : Type*} [NormedAddCommGroup V] [Nor
       ((show DifferentiableAt ℝ f (negL z) from hdz).comp z negL.differentiableAt
         ).congr_of_eventuallyEq (Eventually.of_forall fun w ↦ by simp [negL, hf])
     rw [fderiv_zero_of_not_differentiableAt hd', fderiv_zero_of_not_differentiableAt hd, neg_zero]
+
 /-- Reflection invariance of `TauCeti.leviForm` for globally even real-valued functions. -/
 theorem leviForm_neg_apply_of_even {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] {f : V → ℝ}
     (hf : ∀ z, f (-z) = f z) (z : V) : TauCeti.leviForm f (-z) = TauCeti.leviForm f z := by
@@ -288,6 +297,7 @@ theorem leviForm_neg_apply_of_even {V : Type*} [NormedAddCommGroup V] [NormedSpa
       rw [fderiv_zero_of_not_differentiableAt hd', fderiv_zero_of_not_differentiableAt hd]
   rw [TauCeti.leviForm_def, TauCeti.leviForm_def]
   change (fderiv ℝ g (-z)).toBilinForm.leviForm = (fderiv ℝ g z).toBilinForm.leviForm; rw [hg_even]
+
 /-- A Harish-Chandra bounded symmetric domain in `E`, packaging `jordan`, `domain`, `rank ≥ 1`,
 `genericNorm`, `peirceDim`, and transitive symmetries `symmetry` preserving `-log Re N(z, z)`. -/
 @[ext] structure HarishChandraDomain (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -363,30 +373,42 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
   (D : HarishChandraDomain E)
 /-- The genus `g(D) = p(D) + 2` of a Harish-Chandra domain `D`. -/
 def genus : ℕ := D.peirceDim + 2
+
 theorem genus_def : D.genus = D.peirceDim + 2 := by rfl
+
 @[simp] theorem two_le_genus : 2 ≤ D.genus := Nat.le_add_left 2 D.peirceDim
+
 /-- Canonical Kähler potential `-log Re N(z, z)` of `D`. -/
 noncomputable def kahlerPotential (z : E) : ℝ := -Real.log (D.genericNorm z z).re
+
 theorem kahlerPotential_def (z : E) : D.kahlerPotential z = -Real.log (D.genericNorm z z).re := by
   rfl
+
 @[simp] theorem kahlerPotential_zero : D.kahlerPotential 0 = 0 := by
   rw [kahlerPotential_def, D.isSesquiPolynomial_genericNorm.apply_zero_zero, one_re, Real.log_one,
     neg_zero]
+
 /-- Reflection invariance `D.kahlerPotential (-z) = D.kahlerPotential z`. -/
 theorem kahlerPotential_neg (z : E) : D.kahlerPotential (-z) = D.kahlerPotential z := by
   rw [kahlerPotential_def, kahlerPotential_def, D.genericNorm_neg]
+
 /-- `D.kahlerPotential` is real-smooth (`C^∞`) on `D.domain`. -/
 theorem contDiffOn_kahlerPotential : ContDiffOn ℝ ⊤ D.kahlerPotential D.domain := fun z hz ↦
   ((D.isSesquiPolynomial_genericNorm.contDiff_diag.contDiffAt.log
     (D.re_genericNorm_pos z hz).ne').neg).contDiffWithinAt
+
 /-- Canonical Kähler metric `TauCeti.leviForm D.kahlerPotential` of `D`. -/
 noncomputable def kahlerMetric : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ := TauCeti.leviForm D.kahlerPotential
+
 theorem kahlerMetric_def : D.kahlerMetric = TauCeti.leviForm D.kahlerPotential := by rfl
+
 @[simp] theorem kahlerMetric_zero (u v : E) : D.kahlerMetric 0 u v = inner ℂ u v :=
   D.leviForm_potential_zero u v
+
 /-- Global evenness `D.kahlerMetric (-z) = D.kahlerMetric z` for all `z : E`. -/
 theorem kahlerMetric_neg (z : E) : D.kahlerMetric (-z) = D.kahlerMetric z :=
   leviForm_neg_apply_of_even D.kahlerPotential_neg z
+
 /-- Entrywise `C^∞` smoothness of `z' ↦ D.kahlerMetric z' w v` at any `z ∈ D.domain`. -/
 theorem contDiffAt_kahlerMetric_apply {z : E} (hz : z ∈ D.domain) (w v : E) : ContDiffAt ℝ ⊤ (fun
     z' ↦ D.kahlerMetric z' w v) z := by
@@ -405,6 +427,7 @@ theorem contDiffAt_kahlerMetric_apply {z : E} (hz : z ∈ D.domain) (w v : E) : 
       rw [D.kahlerMetric_def, TauCeti.leviForm_def, LinearMap.BilinForm.leviForm_apply]; simp]
   exact (((hc w v).add (hc (I • w) (I • v))).add
     (((hc (I • w) v).sub (hc w (I • v))).const_smul I)).const_smul (4 : ℂ)⁻¹
+
 /-- Bijectivity of `fderiv ℂ (D.symmetry a) z` for `a, z ∈ D.domain`. -/
 theorem fderiv_symmetry_bijective {a z : E} (ha : a ∈ D.domain) (hz : z ∈ D.domain) : Bijective
     (fderiv ℂ (D.symmetry a) z) := by
@@ -417,6 +440,7 @@ theorem fderiv_symmetry_bijective {a z : E} (ha : a ∈ D.domain) (hz : z ∈ D.
     fderivEquivOfOpen_apply D.isOpen_domain D.isOpen_domain hbij.mapsTo hgD hleft hright hfd hgd
       hz v
   exact hcoe ▸ e.bijective
+
 /-- Strict positivity of the canonical Kähler metric on nonzero tangent vectors over `D.domain`. -/
 theorem re_kahlerMetric_pos {z v : E} (hz : z ∈ D.domain) (hv : v ≠ 0) : 0 < (D.kahlerMetric z v
     v).re := by
@@ -427,17 +451,20 @@ theorem re_kahlerMetric_pos {z v : E} (hz : z ∈ D.domain) (hv : v ≠ 0) : 0 <
     RCLike.ofReal_eq_complex_ofReal, ← ofReal_pow] at hiso
   rw [← hiso, ofReal_re]; exact sq_pos_of_pos (norm_pos_iff.mpr fun h0 ↦ hv <|
     (D.fderiv_symmetry_bijective hz hz).injective (h0.trans (map_zero _).symm))
+
 /-- `(D.kahlerPotential, D.kahlerMetric)` is a Kähler potential metric on `D.domain`. -/
 theorem isKahlerPotentialMetricOn : IsKahlerPotentialMetricOn D.kahlerPotential D.kahlerMetric
     D.domain :=
   isKahlerPotentialMetricOn_iff.mpr ⟨D.isOpen_domain, D.contDiffOn_kahlerPotential.of_le le_top,
     fun _ _ ↦ rfl, fun _ hz _ hv ↦ D.re_kahlerMetric_pos hz hv⟩
+
 /-- For every `a ∈ D.domain`, `D.symmetry a` is a holomorphic Kähler isometry of `D.domain`. -/
 theorem isHolomorphicIsometryOn_symmetry {a : E} (ha : a ∈ D.domain) : IsHolomorphicIsometryOn
     D.kahlerMetric D.kahlerMetric D.domain D.domain (D.symmetry a) := by
   obtain ⟨hfd, hbij, -⟩ := isBiholomorphicOn_iff.mp (D.isBiholomorphicOn_symmetry a ha)
   exact isHolomorphicIsometryOn_iff.mpr
     ⟨hbij.mapsTo, hfd, fun z hz u v ↦ D.leviForm_potential_symmetry a ha z hz u v⟩
+
 /-- On `D.domain`, `Re N(z, z) ≤ 1`. -/
 theorem re_genericNorm_le_one {z : E} (hz : z ∈ D.domain) : (D.genericNorm z z).re ≤ 1 := by
   obtain ⟨e, s, he, horth, hs_nn, hzeq, hzdom⟩ := D.exists_spectral_frame z
@@ -448,6 +475,7 @@ theorem re_genericNorm_le_one {z : E} (hz : z ∈ D.domain) : (D.genericNorm z z
   rw [hzeq, hgen, hprod, ofReal_re]
   exact Finset.prod_le_one₀ (fun i _ ↦ by nlinarith [hs_nn i, hs_lt i])
     (fun i _ ↦ by nlinarith [sq_nonneg (s i)])
+
 private lemma spectral_dic_of_triple_self {e : Fin D.rank → E} {s : Fin D.rank → ℝ} (he : ∀ i,
     D.jordan.IsUnitTripotent (e i)) (horth : Pairwise fun i j ↦ D.jordan.IsBoxOrthogonal (e i) (e
     j)) (hs_nn : ∀ i, 0 ≤ s i) (htrip : D.jordan.triple (∑ i, (s i : ℂ) • e i) (∑ i, (s i : ℂ) • e
@@ -469,6 +497,7 @@ private lemma spectral_dic_of_triple_self {e : Fin D.rank → E} {s : Fin D.rank
   · rcases mul_eq_zero.mp h1 with h1a | h1b
     · exact Or.inr (sub_eq_zero.mp h1a)
     · exact Or.inl (by linarith [hs_nn i])
+
 /-- Any nonzero vector `x : E` satisfying `{x, x, x} = 2 • x` has `1 ≤ ‖x‖ ^ 2`. -/
 theorem one_le_norm_sq_of_triple_self_eq_two_smul {x : E} (hx0 : x ≠ 0) (htrip : D.jordan.triple x
     x x = (2 : ℂ) • x) : 1 ≤ ‖x‖ ^ 2 := by
@@ -480,6 +509,7 @@ theorem one_le_norm_sq_of_triple_self_eq_two_smul {x : E} (hx0 : x ≠ 0) (htrip
     (D.spectral_dic_of_triple_self he horth hs_nn (hxeq ▸ htrip) i₀).resolve_left hi₀
   rw [hxeq, orthonormal_norm_sum_real_smul_sq hortho, show (1 : ℝ) = s i₀ ^ 2 by rw [hs1, one_pow]]
   exact Finset.single_le_sum (fun i _ ↦ sq_nonneg (s i)) (Finset.mem_univ i₀)
+
 /-- Every unit tripotent of `D.jordan` belongs to a maximal orthogonal unit-tripotent frame. -/
 theorem exists_frame_mem_of_isUnitTripotent {e₀ : E} (he₀ : D.jordan.IsUnitTripotent e₀) : ∃ (e :
     Fin D.rank → E) (i₀ : Fin D.rank), (∀ i, D.jordan.IsUnitTripotent (e i)) ∧ (∀ i j, i ≠ j →
@@ -502,6 +532,7 @@ theorem exists_frame_mem_of_isUnitTripotent {e₀ : E} (he₀ : D.jordan.IsUnitT
   refine ⟨e, i₀, he, horth, ?_⟩
   rw [heq, Finset.sum_eq_single i₀ (fun j _ hj ↦ by simp [hother hj])
     (fun h ↦ (h (Finset.mem_univ i₀)).elim), hi₀, ofReal_one, one_smul]
+
 /-- Every sub-unit linear combination of a maximal orthogonal unit-tripotent frame lies in
 `D.domain`. -/
 theorem sum_smul_mem_domain_of_isUnitTripotent {e : Fin D.rank → E} (he : ∀ i,
@@ -537,16 +568,19 @@ theorem sum_smul_mem_domain_of_isUnitTripotent {e : Fin D.rank → E} (he : ∀ 
   have h1 : (⟨1, right_mem_Icc.mpr zero_le_one⟩ : Set.Icc (0 : ℝ) 1) ∈ γ ⁻¹' D.domain := by
     rw [huniv]; trivial
   simpa [γ, z₀] using h1
+
 /-- Origin holomorphic bisectional curvature of `D` equals `-Re ⟨v, {u, u, v}⟩`. -/
 theorem kahlerBisectionalCurvature_zero (u v : E) : kahlerBisectionalCurvature D.kahlerMetric 0 u v
     = -(inner ℂ v (D.jordan.triple u u v)).re := by
   rw [kahlerBisectionalCurvature_at_origin D.kahlerMetric_neg]
   exact congrArg Neg.neg (D.re_leviForm_leviForm_potential_zero u v)
+
 /-- Every unit tripotent `e` of `D.jordan` has holomorphic sectional curvature `-2` at `0`. -/
 theorem kahlerBisectionalCurvature_zero_unitTripotent {e : E} (he : D.jordan.IsUnitTripotent e) :
     kahlerBisectionalCurvature D.kahlerMetric 0 e e = -2 := by
   rw [D.kahlerBisectionalCurvature_zero, he.triple_self, inner_smul_right,
     inner_self_eq_norm_sq_to_K, he.norm_eq_one]; norm_num
+
 /-- **Nonpositive holomorphic bisectional curvature**: `R_D(z; u, v) ≤ 0` on `D.domain`. -/
 theorem kahlerBisectionalCurvature_nonpos {z : E} (hz : z ∈ D.domain) (u v : E) :
     kahlerBisectionalCurvature D.kahlerMetric z u v ≤ 0 := by
@@ -556,6 +590,7 @@ theorem kahlerBisectionalCurvature_nonpos {z : E} (hz : z ∈ D.domain) (u v : E
   rw [D.symmetry_self z hz, D.kahlerBisectionalCurvature_zero] at heq
   linarith [D.jordan.re_inner_triple_self_nonneg (fderiv ℂ (D.symmetry z) z u)
     (fderiv ℂ (D.symmetry z) z v)]
+
 private lemma sum_sq_le_sq_sum_of_nonneg {ι : Type*} (s : Finset ι) {a : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤
     a i) : ∑ i ∈ s, a i ^ 2 ≤ (∑ i ∈ s, a i) ^ 2 := by
   classical
@@ -566,6 +601,7 @@ private lemma sum_sq_le_sq_sum_of_nonneg {ι : Type*} (s : Finset ι) {a : ι �
     have has : 0 ≤ ∑ i ∈ s, a i := Finset.sum_nonneg fun i hi ↦ ha i (Finset.mem_insert_of_mem hi)
     rw [Finset.sum_insert hx, Finset.sum_insert hx]
     nlinarith [ih fun i hi ↦ ha i (Finset.mem_insert_of_mem hi)]
+
 private lemma sq_sum_le_card_mul_sum_sq {r : ℕ} (a : Fin r → ℝ) : (∑ i, a i) ^ 2 ≤ (r : ℝ) * ∑ i, a
     i ^ 2 := by
   have hnn : 0 ≤ ∑ i : Fin r, ∑ j : Fin r, (a i - a j) ^ 2 :=
@@ -576,6 +612,7 @@ private lemma sq_sum_le_card_mul_sum_sq {r : ℕ} (a : Fin r → ℝ) : (∑ i, 
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc, ← Finset.mul_sum,
       ← Finset.sum_mul]; ring
   linarith
+
 private lemma exists_spectral_metric_and_curvature {z : E} (hz : z ∈ D.domain) (v : E) : ∃ s : Fin
     D.rank → ℝ, (D.kahlerMetric z v v).re = ∑ i, s i ^ 2 ∧ kahlerBisectionalCurvature
     D.kahlerMetric z v v = -2 * ∑ i, (s i ^ 2) ^ 2 := by
@@ -594,12 +631,14 @@ private lemma exists_spectral_metric_and_curvature {z : E} (hz : z ∈ D.domain)
       hweq, D.jordan.re_inner_triple_sum_self_of_isUnitTripotent he horth, Finset.mul_sum,
       ← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by simp [norm_real, sq_abs]; ring
+
 /-- **Lower holomorphic sectional curvature pinching bound**:
 `-2 * (g_D z v v).re ^ 2 ≤ R_D(z; v, v)` for all `z ∈ D.domain` and `v : E`. -/
 theorem neg_two_mul_sq_le_kahlerBisectionalCurvature_self {z : E} (hz : z ∈ D.domain) (v : E) : -2
     * (D.kahlerMetric z v v).re ^ 2 ≤ kahlerBisectionalCurvature D.kahlerMetric z v v := by
   obtain ⟨s, hgw, hcw⟩ := D.exists_spectral_metric_and_curvature hz v; rw [hgw, hcw]
   linarith [sum_sq_le_sq_sum_of_nonneg Finset.univ (a := fun i ↦ s i ^ 2) fun i _ ↦ sq_nonneg _]
+
 /-- **Upper holomorphic sectional curvature pinching bound**:
 `R_D(z; v, v) ≤ -(2 / D.rank) * (g_D z v v).re ^ 2` for all `z ∈ D.domain` and `v : E`. -/
 theorem kahlerBisectionalCurvature_self_le_neg_two_div_rank_mul_sq {z : E} (hz : z ∈ D.domain) (v :
@@ -611,6 +650,7 @@ theorem kahlerBisectionalCurvature_self_le_neg_two_div_rank_mul_sq {z : E} (hz :
   have hmul : (2 / (D.rank : ℝ)) * (∑ i, s i ^ 2) ^ 2 ≤ 2 * ∑ i, (s i ^ 2) ^ 2 := by
     rw [div_mul_eq_mul_div, div_le_iff₀ hr_pos]; linarith
   rw [hgw, hcw]; linarith
+
 /-- Joint-Peirce spin-element irreducibility of a Harish-Chandra domain `D`. -/
 def IsIrreducible : Prop := ∀ (e : Fin D.rank → E), (∀ i, D.jordan.IsUnitTripotent (e i)) →
     (∀ i j, i ≠ j → D.jordan.IsBoxOrthogonal (e i) (e j)) → ∀ i k : Fin D.rank, i ≠ k →
@@ -618,12 +658,14 @@ def IsIrreducible : Prop := ∀ (e : Fin D.rank → E), (∀ i, D.jordan.IsUnitT
         D.jordan.triple (e i) u (e k) = u ∧ D.jordan.triple (e i) u (e i) = 0 ∧
         D.jordan.triple (e k) u (e k) = 0 ∧ D.jordan.triple u u u = (2 : ℂ) • u ∧
         D.jordan.triple u (e i) u = (2 : ℂ) • e k ∧ D.jordan.triple u (e k) u = (2 : ℂ) • e i
+
 theorem isIrreducible_def : D.IsIrreducible = (∀ (e : Fin D.rank → E), (∀ i,
     D.jordan.IsUnitTripotent (e i)) → (∀ i j, i ≠ j → D.jordan.IsBoxOrthogonal (e i) (e j)) → ∀ i k
     : Fin D.rank, i ≠ k → ∃ u : E, D.jordan.triple (e i) (e i) u = u ∧ D.jordan.triple (e k) (e k)
     u = u ∧ D.jordan.triple (e i) u (e k) = u ∧ D.jordan.triple (e i) u (e i) = 0 ∧ D.jordan.triple
     (e k) u (e k) = 0 ∧ D.jordan.triple u u u = (2 : ℂ) • u ∧ D.jordan.triple u (e i) u = (2 : ℂ) •
     e k ∧ D.jordan.triple u (e k) u = (2 : ℂ) • e i) := by rfl
+
 @[grind =] theorem isIrreducible_iff : D.IsIrreducible ↔ ∀ (e : Fin D.rank → E), (∀ i,
     D.jordan.IsUnitTripotent (e i)) → (∀ i j, i ≠ j → D.jordan.IsBoxOrthogonal (e i) (e j)) → ∀ i k
     : Fin D.rank, i ≠ k → ∃ u : E, D.jordan.triple (e i) (e i) u = u ∧ D.jordan.triple (e k) (e k)
@@ -644,10 +686,12 @@ private lemma norm_det_sq_eq_det_gram {ι V : Type*} [Fintype ι] [DecidableEq �
       b.coe_toBasis_repr_apply, b.repr_apply_apply, b.sum_inner_mul_inner]
   rw [hgram, Matrix.det_mul, Matrix.det_conjTranspose, ← LinearMap.det_toMatrix b.toBasis L,
     Complex.star_def, mul_comm, Complex.mul_conj', ofReal_pow]
+
 private lemma unitBallPotential_eq_neg_log (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ
     E] : (fun z : E ↦ -Real.log (unitBallGenericNorm z z).re) = unitBallPotential := by
   ext z; simp [unitBallPotential_def, unitBallGenericNorm_def, inner_self_eq_norm_sq_to_K,
     ← ofReal_pow]
+
 /-- Classical Harish-Chandra bounded symmetric domain of `Metric.ball (0 : E) 1`. -/
 noncomputable def unitBallHarishChandraDomain (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] [Nontrivial E] : HarishChandraDomain E where
@@ -768,14 +812,19 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
   [Nontrivial E]
 @[simp] theorem unitBallHarishChandraDomain_jordan : (unitBallHarishChandraDomain E).jordan =
     unitBallJordanTriple E := by rfl
+
 @[simp] theorem unitBallHarishChandraDomain_domain : (unitBallHarishChandraDomain E).domain =
     Metric.ball 0 1 := by rfl
+
 @[simp] theorem unitBallHarishChandraDomain_rank : (unitBallHarishChandraDomain E).rank = 1 := by
   rfl
+
 @[simp] theorem unitBallHarishChandraDomain_genericNorm : (unitBallHarishChandraDomain
     E).genericNorm = unitBallGenericNorm := by rfl
+
 @[simp] theorem unitBallHarishChandraDomain_peirceDim : (unitBallHarishChandraDomain E).peirceDim =
     Module.finrank ℂ E - 1 := by rfl
+
 /-- Every Hilbert unit ball `unitBallHarishChandraDomain E` has rank `1` and is irreducible. -/
 theorem isIrreducible_unitBallHarishChandraDomain : (unitBallHarishChandraDomain E).IsIrreducible
     := by
@@ -787,16 +836,22 @@ noncomputable def unitDiskHarishChandraDomain : HarishChandraDomain ℂ :=
   { unitBallHarishChandraDomain ℂ with
     peirceDim := 0, norm_det_fderiv_symmetry_sq := fun a ha ↦ by
       simpa using (unitBallHarishChandraDomain ℂ).norm_det_fderiv_symmetry_sq a ha }
+
 @[simp] theorem unitDiskHarishChandraDomain_jordan : unitDiskHarishChandraDomain.jordan =
     unitBallJordanTriple ℂ := by simp [unitDiskHarishChandraDomain]
+
 @[simp] theorem unitDiskHarishChandraDomain_domain : unitDiskHarishChandraDomain.domain =
     Metric.ball (0 : ℂ) 1 := by simp [unitDiskHarishChandraDomain]
+
 @[simp] theorem unitDiskHarishChandraDomain_rank : unitDiskHarishChandraDomain.rank = 1 := by
   simp [unitDiskHarishChandraDomain]
+
 @[simp] theorem unitDiskHarishChandraDomain_genericNorm : unitDiskHarishChandraDomain.genericNorm =
     unitBallGenericNorm := by simp [unitDiskHarishChandraDomain]
+
 @[simp] theorem unitDiskHarishChandraDomain_peirceDim :
     unitDiskHarishChandraDomain.peirceDim = 0 := by rfl
+
 @[simp] theorem unitDiskHarishChandraDomain_genus : unitDiskHarishChandraDomain.genus = 2 := by
   rfl
 
@@ -806,16 +861,20 @@ section PiLpDomainSet
 /-- Coordinatewise product subset `{z : PiLp 2 E | ∀ j, z j ∈ U j}` in an `L²` direct sum. -/
 def piLpDomain {ι : Type*} {E : ι → Type*} (U : ∀ j, Set (E j)) : Set (PiLp 2 E) :=
   {z | ∀ j, z j ∈ U j}
+
 theorem piLpDomain_def {ι : Type*} {E : ι → Type*} (U : ∀ j, Set (E j)) : piLpDomain U = {z | ∀ j,
     z j ∈ U j} := by rfl
+
 @[grind =] theorem mem_piLpDomain_iff {ι : Type*} {E : ι → Type*} {U : ∀ j, Set (E j)} {z :
     PiLp 2 E} : z ∈ piLpDomain U ↔ ∀ j, z j ∈ U j := by rfl
+
 /-- Openness of `piLpDomain U` when `ι` is finite and each `U j` is open. -/
 theorem isOpen_piLpDomain {ι : Type*} [Finite ι] {E : ι → Type*} [∀ j, TopologicalSpace (E j)]
     {U : ∀ j, Set (E j)} (hU : ∀ j, IsOpen (U j)) : IsOpen (piLpDomain U) := by
   rw [show piLpDomain U = ⋂ j, {z : PiLp 2 E | z.ofLp j ∈ U j} by ext z; simp [mem_piLpDomain_iff]]
   exact isOpen_iInter_of_finite fun j ↦ (hU j).preimage ((continuous_apply j).comp
     (PiLp.continuous_ofLp 2 E))
+
 /-- Metric boundedness of `piLpDomain U` when `ι` is finite and each `U j` is bounded. -/
 theorem isBounded_piLpDomain {ι : Type*} [Finite ι] {E : ι → Type*} [∀ j, NormedAddCommGroup (E
     j)] {U : ∀ j, Set (E j)} (hU : ∀ j, Bornology.IsBounded (U j)) : Bornology.IsBounded
@@ -825,15 +884,18 @@ theorem isBounded_piLpDomain {ι : Type*} [Finite ι] {E : ι → Type*} [∀ j,
   rw [← Real.sqrt_sq (norm_nonneg z), PiLp.norm_sq_eq_of_L2 E z]
   exact Real.sqrt_le_sqrt (Finset.sum_le_sum fun j _ ↦
     pow_le_pow_left₀ (norm_nonneg _) (hC j (z j) (hz j)) 2)
+
 /-- Real convexity of `piLpDomain U` when each `U j` is convex. -/
 theorem convex_piLpDomain {ι : Type*} {E : ι → Type*} [∀ j, NormedAddCommGroup (E j)] [∀ j,
     NormedSpace ℝ (E j)] {U : ∀ j, Set (E j)} (hU : ∀ j, Convex ℝ (U j)) : Convex ℝ (piLpDomain U)
     := fun _ hx _ hy _ _ ha hb hab j ↦ hU j (hx j) (hy j) ha hb hab
+
 /-- Complex balancedness of `piLpDomain U` when each `U j` is balanced. -/
 theorem balanced_piLpDomain {ι : Type*} {E : ι → Type*} [∀ j, NormedAddCommGroup (E j)] [∀ j,
     NormedSpace ℂ (E j)] {U : ∀ j, Set (E j)} (hU : ∀ j, ∀ z ∈ U j, ∀ c : ℂ, ‖c‖ ≤ 1 → c • z ∈ U j)
     : ∀ z ∈ piLpDomain U, ∀ c : ℂ, ‖c‖ ≤ 1 → c • z ∈ piLpDomain U :=
   fun z hz c hc j ↦ hU j (z j) (hz j) c hc
+
 /-- Origin membership `0 ∈ piLpDomain U` when `0 ∈ U j` for every `j`. -/
 theorem zero_mem_piLpDomain {ι : Type*} {E : ι → Type*} [∀ j, NormedAddCommGroup (E j)] {U : ∀ j,
     Set (E j)} (hU : ∀ j, (0 : E j) ∈ U j) : (0 : PiLp 2 E) ∈ piLpDomain U :=
@@ -845,14 +907,18 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ j, NormedAddCommGroup
 /-- Weighted Kähler potential `∑ j, lam j * (D j).kahlerPotential (z j)` on `PiLp 2 E`. -/
 noncomputable def scaledProductPotential (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) (z :
     PiLp 2 E) : ℝ := ∑ j, lam j * (D j).kahlerPotential (z j)
+
 theorem scaledProductPotential_def (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) (z : PiLp 2
     E) : scaledProductPotential D lam z = ∑ j, lam j * (D j).kahlerPotential (z j) := by rfl
+
 @[simp] theorem scaledProductPotential_zero (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) :
     scaledProductPotential D lam 0 = 0 := by simp [scaledProductPotential_def]
+
 /-- Reflection invariance of `scaledProductPotential`. -/
 theorem scaledProductPotential_neg (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) (z : PiLp 2
     E) : scaledProductPotential D lam (-z) = scaledProductPotential D lam z :=
   Finset.sum_congr rfl fun j _ ↦ by rw [PiLp.neg_apply, (D j).kahlerPotential_neg]
+
 /-- Smoothness (`C^∞`) of `scaledProductPotential D lam` on `piLpDomain (fun j ↦ (D j).domain)`. -/
 theorem contDiffOn_scaledProductPotential (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) :
     ContDiffOn ℝ ⊤ (scaledProductPotential D lam) (piLpDomain fun j ↦ (D j).domain) :=
@@ -861,15 +927,19 @@ theorem contDiffOn_scaledProductPotential (D : ∀ j, HarishChandraDomain (E j))
       ((D j).contDiffOn_kahlerPotential.contDiffAt ((D j).isOpen_domain.mem_nhds (hz j)))
       (((PiLp.proj (𝕜 := ℂ) 2 E j).restrictScalars ℝ).contDiff.contDiffAt.of_le
         le_top)).contDiffWithinAt
+
 /-- Scaled product Kähler metric `TauCeti.leviForm (scaledProductPotential D lam)` on `PiLp 2 E`. -/
 noncomputable def scaledProductMetric (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) : PiLp 2 E
     → PiLp 2 E →ₗ⋆[ℂ] PiLp 2 E →ₗ[ℂ] ℂ := TauCeti.leviForm (scaledProductPotential D lam)
+
 theorem scaledProductMetric_def (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) :
     scaledProductMetric D lam = TauCeti.leviForm (scaledProductPotential D lam) := by rfl
+
 /-- Global evenness `scaledProductMetric D lam (-z) = scaledProductMetric D lam z`. -/
 theorem scaledProductMetric_neg (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) (z : PiLp 2 E) :
     scaledProductMetric D lam (-z) = scaledProductMetric D lam z :=
   leviForm_neg_apply_of_even (scaledProductPotential_neg D lam) z
+
 /-- Block-diagonal decomposition of `scaledProductMetric D lam` on `piLpDomain`. -/
 theorem scaledProductMetric_apply (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) {z : PiLp 2 E}
     (hz : z ∈ piLpDomain fun j ↦ (D j).domain) (u v : PiLp 2 E) : scaledProductMetric D lam z u v =
@@ -889,10 +959,12 @@ theorem scaledProductMetric_apply (D : ∀ j, HarishChandraDomain (E j)) (lam : 
     rw [TauCeti.leviForm_smul, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul,
       TauCeti.leviForm_comp_apply (hcd j) ((pr j).contDiff.contDiffAt.of_le le_top),
       (pr j).fderiv, (D j).kahlerMetric_def]; rfl
+
 @[simp] theorem scaledProductMetric_zero (D : ∀ j, HarishChandraDomain (E j)) (lam : ι → ℝ) (u v :
     PiLp 2 E) : scaledProductMetric D lam 0 u v = ∑ j, (lam j : ℂ) * inner ℂ (u j) (v j) := by
   rw [scaledProductMetric_apply D lam (zero_mem_piLpDomain fun j ↦ (D j).zero_mem_domain)]
   exact Finset.sum_congr rfl fun j _ ↦ by simp [(D j).kahlerMetric_zero]
+
 /-- Strict positivity of `scaledProductMetric D lam` when `∀ j, 0 < lam j`. -/
 theorem re_scaledProductMetric_pos (D : ∀ j, HarishChandraDomain (E j)) {lam : ι → ℝ} (hlam : ∀ j,
     0 < lam j) {z v : PiLp 2 E} (hz : z ∈ piLpDomain fun j ↦ (D j).domain) (hv : v ≠ 0) : 0 <
@@ -904,6 +976,7 @@ theorem re_scaledProductMetric_pos (D : ∀ j, HarishChandraDomain (E j)) {lam :
     by_cases hvj : v j = 0; · simp [hvj]
     · exact mul_nonneg (hlam j).le ((D j).re_kahlerMetric_pos (hz j) hvj).le
   · rw [re_ofReal_mul]; exact mul_pos (hlam j₀) ((D j₀).re_kahlerMetric_pos (hz j₀) hj₀)
+
 /-- `scaledProductMetric D lam` is a Kähler potential metric when `∀ j, 0 < lam j`. -/
 theorem isKahlerPotentialMetricOn_scaledProductMetric (D : ∀ j, HarishChandraDomain (E j)) {lam : ι
     → ℝ} (hlam : ∀ j, 0 < lam j) : IsKahlerPotentialMetricOn (scaledProductPotential D lam)
@@ -911,6 +984,7 @@ theorem isKahlerPotentialMetricOn_scaledProductMetric (D : ∀ j, HarishChandraD
   isKahlerPotentialMetricOn_iff.mpr ⟨isOpen_piLpDomain fun j ↦ (D j).isOpen_domain,
     (contDiffOn_scaledProductPotential D lam).of_le le_top, fun _ _ ↦ rfl,
     fun _ hz _ hv ↦ re_scaledProductMetric_pos D hlam hz hv⟩
+
 /-- Componentwise decoupling of `kahlerChristoffel` for `scaledProductMetric D lam`. -/
 theorem kahlerChristoffel_scaledProductMetric_apply (D : ∀ j, HarishChandraDomain (E j)) {lam : ι →
     ℝ} (hlam : ∀ j, 0 < lam j) {z : PiLp 2 E} (hz : z ∈ piLpDomain fun j ↦ (D j).domain) (u v :
@@ -959,6 +1033,7 @@ theorem kahlerChristoffel_scaledProductMetric_apply (D : ∀ j, HarishChandraDom
         kahlerChristoffel_spec (metricOp_injective_of_re_pos fun y hy ↦
           (D k).re_kahlerMetric_pos (hz k) hy) (fun wk ↦ hkd k wk) (u k) (w k)
   exact congrArg (fun x : PiLp 2 E ↦ x j) hΓ_eq.symm
+
 /-- Weighted sum decomposition of `kahlerBisectionalCurvature` on `scaledProductMetric D lam`. -/
 theorem kahlerBisectionalCurvature_scaledProductMetric (D : ∀ j, HarishChandraDomain (E j)) {lam :
     ι → ℝ} (hlam : ∀ j, 0 < lam j) {z : PiLp 2 E} (hz : z ∈ piLpDomain fun j ↦ (D j).domain) (u v :
@@ -984,6 +1059,7 @@ theorem kahlerBisectionalCurvature_scaledProductMetric (D : ∀ j, HarishChandra
     re_ofReal_mul, TauCeti.leviForm_comp_apply (hgj j) ((pr j).contDiff.contDiffAt.of_le le_top),
     (pr j).fderiv, re_ofReal_mul, kahlerChristoffel_scaledProductMetric_apply D hlam hz u v j,
     kahlerBisectionalCurvature_def]; dsimp only [g, pr]; rw [PiLp.proj_apply, PiLp.proj_apply]; ring
+
 /-- Origin bisectional curvature formula for `scaledProductMetric D lam`. -/
 theorem kahlerBisectionalCurvature_scaledProductMetric_zero (D : ∀ j, HarishChandraDomain (E j))
     {lam : ι → ℝ} (hlam : ∀ j, 0 < lam j) (u v : PiLp 2 E) : kahlerBisectionalCurvature
@@ -993,6 +1069,7 @@ theorem kahlerBisectionalCurvature_scaledProductMetric_zero (D : ∀ j, HarishCh
     (zero_mem_piLpDomain fun j ↦ (D j).zero_mem_domain), ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by
     simp [(D j).kahlerBisectionalCurvature_zero]
+
 /-- Nonpositivity of `kahlerBisectionalCurvature` on `scaledProductMetric D lam`. -/
 theorem kahlerBisectionalCurvature_scaledProductMetric_nonpos (D : ∀ j, HarishChandraDomain (E j))
     {lam : ι → ℝ} (hlam : ∀ j, 0 < lam j) {z : PiLp 2 E} (hz : z ∈ piLpDomain fun j ↦ (D j).domain)
@@ -1000,6 +1077,7 @@ theorem kahlerBisectionalCurvature_scaledProductMetric_nonpos (D : ∀ j, Harish
   rw [kahlerBisectionalCurvature_scaledProductMetric D hlam hz]
   exact Finset.sum_nonpos fun j _ ↦ mul_nonpos_of_nonneg_of_nonpos (hlam j).le
     ((D j).kahlerBisectionalCurvature_nonpos (hz j) (u j) (v j))
+
 /-- Vanishing of mixed bisectional curvature across distinct factor inclusions `j₁ ≠ j₂`. -/
 theorem kahlerBisectionalCurvature_scaledProductMetric_single_of_ne [DecidableEq ι] (D : ∀ j,
     HarishChandraDomain (E j)) {lam : ι → ℝ} (hlam : ∀ j, 0 < lam j) {z : PiLp 2 E} (hz : z ∈

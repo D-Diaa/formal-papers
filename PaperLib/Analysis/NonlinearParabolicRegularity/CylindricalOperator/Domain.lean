@@ -53,19 +53,24 @@ def axialCoord (x : EuclideanSpace ℝ (Fin n)) : ℝ := if h : 0 < n then x ⟨
 /-- Definitional equation for `axialCoord`. -/
 theorem axialCoord_def (x : EuclideanSpace ℝ (Fin n)) :
     axialCoord x = if h : 0 < n then x ⟨0, h⟩ else 0 := by rw [axialCoord]
+
 /-- In positive dimension `n`, `axialCoord x` equals the index-`0` entry `x ⟨0, hn⟩`. -/
 @[simp, grind =] theorem axialCoord_of_pos (hn : 0 < n) (x : EuclideanSpace ℝ (Fin n)) :
     axialCoord x = x ⟨0, hn⟩ := by rw [axialCoord_def]; simp [hn]
+
 /-- In dimension `0`, `axialCoord x` vanishes identically. -/
 @[simp, grind =] theorem axialCoord_zero_dim (x : EuclideanSpace ℝ (Fin 0)) :
     axialCoord x = 0 := by rw [axialCoord_def]; simp
+
 /-- The axial coordinate of the zero vector is `0`. -/
 @[simp] theorem axialCoord_zero : axialCoord (0 : EuclideanSpace ℝ (Fin n)) = 0 := by
   by_cases hn : 0 < n <;> simp [axialCoord_def, hn]
+
 /-- Additivity of `axialCoord`. -/
 theorem axialCoord_add (x y : EuclideanSpace ℝ (Fin n)) :
     axialCoord (x + y) = axialCoord x + axialCoord y := by
   by_cases hn : 0 < n <;> simp [axialCoord_def, hn]
+
 /-- Homogeneity of `axialCoord`. -/
 theorem axialCoord_smul (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     axialCoord (r • x) = r * axialCoord x := by by_cases hn : 0 < n <;> simp [axialCoord_def, hn]
@@ -79,20 +84,25 @@ theorem cylCrossProj_def (x : EuclideanSpace ℝ (Fin n)) :
     cylCrossProj x =
       if h : 0 < n then WithLp.toLp 2 (fun j : Fin (n - 1) ↦ x ⟨j.1 + 1, by omega⟩) else 0 := by
   rw [cylCrossProj]
+
 /-- In positive dimension `n`, the `j`-th entry of `cylCrossProj x` is `x ⟨j.1 + 1, _⟩`. -/
 @[simp, grind =] theorem cylCrossProj_apply (hn : 0 < n) (x : EuclideanSpace ℝ (Fin n))
     (j : Fin (n - 1)) : cylCrossProj x j = x ⟨j.1 + 1, by omega⟩ := by
   rw [cylCrossProj_def]; simp [hn]
+
 /-- In dimension `0`, `cylCrossProj x` vanishes identically. -/
 @[simp, grind =] theorem cylCrossProj_zero_dim (x : EuclideanSpace ℝ (Fin 0)) :
     cylCrossProj x = 0 := by rw [cylCrossProj_def]; simp
+
 /-- The cross-sectional projection of the zero vector is `0`. -/
 @[simp] theorem cylCrossProj_zero : cylCrossProj (0 : EuclideanSpace ℝ (Fin n)) = 0 := by
   ext j; by_cases hn : 0 < n <;> simp [cylCrossProj_def, hn]
+
 /-- Additivity of `cylCrossProj`. -/
 theorem cylCrossProj_add (x y : EuclideanSpace ℝ (Fin n)) :
     cylCrossProj (x + y) = cylCrossProj x + cylCrossProj y := by
   ext j; by_cases hn : 0 < n <;> simp [cylCrossProj_def, hn]
+
 /-- Homogeneity of `cylCrossProj`. -/
 theorem cylCrossProj_smul (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     cylCrossProj (r • x) = r • cylCrossProj x := by
@@ -110,43 +120,52 @@ theorem cylCoordInsert_def (y : EuclideanSpace ℝ (Fin (n - 1))) (s : ℝ) :
     cylCoordInsert y s = if h : 0 < n then
       WithLp.toLp 2 fun i : Fin n ↦ if hi : i.1 = 0 then s else y ⟨i.1 - 1, by omega⟩ else 0 := by
   rw [cylCoordInsert]
+
 /-- In dimension `0`, `cylCoordInsert y s` vanishes identically. -/
 @[simp, grind =] theorem cylCoordInsert_zero_dim (y : EuclideanSpace ℝ (Fin (0 - 1))) (s : ℝ) :
     cylCoordInsert (n := 0) y s = 0 := by rw [cylCoordInsert_def]; simp
+
 /-- In positive dimension `n`, the index-`0` entry of `cylCoordInsert y s` is `s`. -/
 @[simp, grind =] theorem cylCoordInsert_apply_zero (hn : 0 < n)
     (y : EuclideanSpace ℝ (Fin (n - 1))) (s : ℝ) : cylCoordInsert y s ⟨0, hn⟩ = s := by
   rw [cylCoordInsert_def]; simp [hn]
+
 /-- In positive dimension `n`, the `(j + 1)`-th entry of `cylCoordInsert y s` is `y j`. -/
 @[simp, grind =] theorem cylCoordInsert_apply_succ (hn : 0 < n)
     (y : EuclideanSpace ℝ (Fin (n - 1))) (s : ℝ) (j : Fin (n - 1)) :
     cylCoordInsert y s ⟨j.1 + 1, by omega⟩ = y j := by rw [cylCoordInsert_def]; simp [hn]
+
 /-- Recovering the axial coordinate from `cylCoordInsert y s` in positive dimension. -/
 @[grind =] theorem axialCoord_cylCoordInsert (hn : 0 < n)
     (y : EuclideanSpace ℝ (Fin (n - 1))) (s : ℝ) : axialCoord (cylCoordInsert y s) = s := by
   rw [axialCoord_of_pos hn, cylCoordInsert_apply_zero hn]
+
 /-- Recovering the cross-sectional component from `cylCoordInsert y s` in positive dimension. -/
 @[simp, grind =] theorem cylCrossProj_cylCoordInsert (hn : 0 < n)
     (y : EuclideanSpace ℝ (Fin (n - 1))) (s : ℝ) : cylCrossProj (cylCoordInsert y s) = y := by
   ext j; rw [cylCrossProj_apply hn, cylCoordInsert_apply_succ hn]
+
 /-- Reconstructing `x` from `cylCrossProj x` and `axialCoord x` in positive dimension. -/
 @[grind =] theorem cylCoordInsert_cylCrossProj_axialCoord (hn : 0 < n)
     (x : EuclideanSpace ℝ (Fin n)) : cylCoordInsert (cylCrossProj x) (axialCoord x) = x := by
   ext i; rcases fin_eq_zero_or_succ hn i with rfl | ⟨j, rfl⟩
   · rw [cylCoordInsert_apply_zero hn, axialCoord_of_pos hn]
   · rw [cylCoordInsert_apply_succ hn, cylCrossProj_apply hn]
+
 /-- Additivity of cylindrical coordinate insertion. -/
 theorem cylCoordInsert_add (y₁ y₂ : EuclideanSpace ℝ (Fin (n - 1))) (s₁ s₂ : ℝ) :
     cylCoordInsert (y₁ + y₂) (s₁ + s₂) = cylCoordInsert y₁ s₁ + cylCoordInsert y₂ s₂ := by
   by_cases hn : 0 < n
   · ext i; rcases fin_eq_zero_or_succ hn i with rfl | ⟨j, rfl⟩ <;> simp [hn]
   · simp [cylCoordInsert_def, hn]
+
 /-- Homogeneity of cylindrical coordinate insertion. -/
 theorem cylCoordInsert_smul (r : ℝ) (y : EuclideanSpace ℝ (Fin (n - 1))) (s : ℝ) :
     cylCoordInsert (r • y) (r * s) = r • cylCoordInsert y s := by
   by_cases hn : 0 < n
   · ext i; rcases fin_eq_zero_or_succ hn i with rfl | ⟨j, rfl⟩ <;> simp [hn]
   · simp [cylCoordInsert_def, hn]
+
 /-- Inserting zero cross-section and zero axial coordinate yields `0`. -/
 @[simp] theorem cylCoordInsert_zero :
     cylCoordInsert (0 : EuclideanSpace ℝ (Fin (n - 1))) (0 : ℝ) = 0 := by
@@ -178,6 +197,7 @@ def cylSplitEquiv (hn : 0 < n) :
 /-- Evaluation formula for the forward map of `cylSplitEquiv`. -/
 @[simp, grind =] theorem cylSplitEquiv_apply (hn : 0 < n) (x : EuclideanSpace ℝ (Fin n)) :
     cylSplitEquiv hn x = (cylCrossProj x, axialCoord x) := by rw [cylSplitEquiv]; rfl
+
 /-- Evaluation formula for the inverse map of `cylSplitEquiv`. -/
 @[simp, grind =] theorem cylSplitEquiv_symm_apply (hn : 0 < n)
     (p : EuclideanSpace ℝ (Fin (n - 1)) × ℝ) :
@@ -204,12 +224,14 @@ theorem continuous_axialCoord : Continuous (axialCoord (n := n)) := by
   · exact continuous_snd.comp (cylSplitEquiv hn).continuous
   · rw [show axialCoord (n := n) = fun _ ↦ 0 from funext fun _ ↦ by simp [axialCoord_def, hn]]
     exact continuous_const
+
 /-- Continuity of the cross-sectional projection `cylCrossProj`. -/
 theorem continuous_cylCrossProj : Continuous (cylCrossProj (n := n)) := by
   by_cases hn : 0 < n
   · exact continuous_fst.comp (cylSplitEquiv hn).continuous
   · rw [show cylCrossProj (n := n) = fun _ ↦ 0 from funext fun _ ↦ by simp [cylCrossProj_def, hn]]
     exact continuous_const
+
 /-- Joint continuity of cylindrical coordinate insertion `cylCoordInsert`. -/
 theorem continuous_cylCoordInsert : Continuous (Function.uncurry (cylCoordInsert (n := n))) := by
   by_cases hn : 0 < n
@@ -226,27 +248,35 @@ variable {n : ℕ}
 /-- Unbounded cylinder `D(Ω) = {x ∈ ℝⁿ | 0 < n ∧ cylCrossProj x ∈ Ω}` over `Ω ⊆ ℝⁿ⁻¹`. -/
 def cylDomain (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | 0 < n ∧ cylCrossProj x ∈ Ω}
+
 /-- Lateral boundary `Γ(Ω) = {x ∈ ℝⁿ | 0 < n ∧ cylCrossProj x ∈ frontier Ω}` over `Ω ⊆ ℝⁿ⁻¹`. -/
 def cylLateralBoundary (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) :
     Set (EuclideanSpace ℝ (Fin n)) := {x | 0 < n ∧ cylCrossProj x ∈ frontier Ω}
+
 /-- Axial slice `D_I(Ω) = {x ∈ D(Ω) | axialCoord x ∈ I}` of `cylDomain Ω` over `I ⊆ ℝ`. -/
 def cylSlice (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (I : Set ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := {x | x ∈ cylDomain Ω ∧ axialCoord x ∈ I}
+
 /-- Lateral boundary slice `Γ_I(Ω) = {x ∈ Γ(Ω) | axialCoord x ∈ I}` over `I ⊆ ℝ`. -/
 def cylLateralSlice (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (I : Set ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := {x | x ∈ cylLateralBoundary Ω ∧ axialCoord x ∈ I}
+
 /-- Truncated cylindrical slab `D_a^b(Ω) := cylSlice Ω (Ioo a b)`. -/
 def cylSlab (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (a b : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := cylSlice Ω (Ioo a b)
+
 /-- Left half-cylinder `D_{-∞}^a(Ω) := cylSlice Ω (Iio a)`. -/
 def cylLeftHalf (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (a : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := cylSlice Ω (Iio a)
+
 /-- Right half-cylinder `D_a^∞(Ω) := cylSlice Ω (Ioi a)`. -/
 def cylRightHalf (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (a : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := cylSlice Ω (Ioi a)
+
 /-- Cylindrical lift of a cross-sectional vector `ν' ∈ ℝⁿ⁻¹` with zero axial component. -/
 def cylLiftNormal (ν' : EuclideanSpace ℝ (Fin (n - 1))) : EuclideanSpace ℝ (Fin n) :=
   cylCoordInsert ν' 0
+
 /-- One-dimensional open cross-sectional interval `(a, b) ⊆ EuclideanSpace ℝ (Fin 1)`. -/
 def openCrossInterval (a b : ℝ) : Set (EuclideanSpace ℝ (Fin 1)) := {y | a < y 0 ∧ y 0 < b}
 
@@ -254,24 +284,32 @@ section CylDomainDefs
 variable (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (I : Set ℝ) (a b : ℝ)
 /-- Definitional equation for `cylDomain`. -/
 theorem cylDomain_def : cylDomain Ω = {x | 0 < n ∧ cylCrossProj x ∈ Ω} := by rw [cylDomain]
+
 /-- Definitional equation for `cylLateralBoundary`. -/
 theorem cylLateralBoundary_def :
     cylLateralBoundary Ω = {x | 0 < n ∧ cylCrossProj x ∈ frontier Ω} := by rw [cylLateralBoundary]
+
 /-- Definitional equation for `cylSlice`. -/
 theorem cylSlice_def : cylSlice Ω I = {x | x ∈ cylDomain Ω ∧ axialCoord x ∈ I} := by rw [cylSlice]
+
 /-- Definitional equation for `cylLateralSlice`. -/
 theorem cylLateralSlice_def :
     cylLateralSlice Ω I = {x | x ∈ cylLateralBoundary Ω ∧ axialCoord x ∈ I} := by
   rw [cylLateralSlice]
+
 /-- Definitional equation for `cylSlab`. -/
 theorem cylSlab_def : cylSlab Ω a b = cylSlice Ω (Ioo a b) := by rw [cylSlab]
+
 /-- Definitional equation for `cylLeftHalf`. -/
 theorem cylLeftHalf_def : cylLeftHalf Ω a = cylSlice Ω (Iio a) := by rw [cylLeftHalf]
+
 /-- Definitional equation for `cylRightHalf`. -/
 theorem cylRightHalf_def : cylRightHalf Ω a = cylSlice Ω (Ioi a) := by rw [cylRightHalf]
+
 /-- Definitional equation for `cylLiftNormal`. -/
 theorem cylLiftNormal_def (ν' : EuclideanSpace ℝ (Fin (n - 1))) :
     cylLiftNormal ν' = cylCoordInsert ν' 0 := by rw [cylLiftNormal]
+
 /-- Definitional equation for `openCrossInterval`. -/
 theorem openCrossInterval_def : openCrossInterval a b = {y | a < y 0 ∧ y 0 < b} := by
   rw [openCrossInterval]
@@ -283,29 +321,36 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} {I : Set ℝ} {a b : ℝ}
 /-- Membership characterization for the unbounded cylinder `cylDomain Ω`. -/
 @[simp, grind =] theorem mem_cylDomain_iff :
     x ∈ cylDomain Ω ↔ 0 < n ∧ cylCrossProj x ∈ Ω := by rw [cylDomain_def]; rfl
+
 /-- Membership characterization for the lateral boundary `cylLateralBoundary Ω`. -/
 @[simp, grind =] theorem mem_cylLateralBoundary_iff :
     x ∈ cylLateralBoundary Ω ↔ 0 < n ∧ cylCrossProj x ∈ frontier Ω := by
   rw [cylLateralBoundary_def]; rfl
+
 /-- Membership characterization for the axial slice `cylSlice Ω I`. -/
 @[simp, grind =] theorem mem_cylSlice_iff :
     x ∈ cylSlice Ω I ↔ x ∈ cylDomain Ω ∧ axialCoord x ∈ I := by rw [cylSlice_def]; rfl
+
 /-- Membership characterization for the lateral boundary slice `cylLateralSlice Ω I`. -/
 @[simp, grind =] theorem mem_cylLateralSlice_iff :
     x ∈ cylLateralSlice Ω I ↔ x ∈ cylLateralBoundary Ω ∧ axialCoord x ∈ I := by
   rw [cylLateralSlice_def]; rfl
+
 /-- Membership characterization for the cylindrical slab `cylSlab Ω a b`. -/
 @[simp, grind =] theorem mem_cylSlab_iff :
     x ∈ cylSlab Ω a b ↔ x ∈ cylDomain Ω ∧ a < axialCoord x ∧ axialCoord x < b := by
   rw [cylSlab_def, mem_cylSlice_iff, mem_Ioo]
+
 /-- Membership characterization for the left half-cylinder `cylLeftHalf Ω a`. -/
 @[simp, grind =] theorem mem_cylLeftHalf_iff :
     x ∈ cylLeftHalf Ω a ↔ x ∈ cylDomain Ω ∧ axialCoord x < a := by
   rw [cylLeftHalf_def, mem_cylSlice_iff, mem_Iio]
+
 /-- Membership characterization for the right half-cylinder `cylRightHalf Ω a`. -/
 @[simp, grind =] theorem mem_cylRightHalf_iff :
     x ∈ cylRightHalf Ω a ↔ x ∈ cylDomain Ω ∧ a < axialCoord x := by
   rw [cylRightHalf_def, mem_cylSlice_iff, mem_Ioi]
+
 /-- Membership characterization for the 1D cross-sectional interval `openCrossInterval a b`. -/
 @[simp, grind =] theorem mem_openCrossInterval_iff {y : EuclideanSpace ℝ (Fin 1)} :
     y ∈ openCrossInterval a b ↔ a < y 0 ∧ y 0 < b := by rw [openCrossInterval_def]; rfl
@@ -314,24 +359,29 @@ end SliceMemLemmas
 /-- In dimension `0`, `cylLiftNormal ν'` vanishes identically. -/
 @[simp, grind =] theorem cylLiftNormal_zero_dim (ν' : EuclideanSpace ℝ (Fin (0 - 1))) :
     cylLiftNormal (n := 0) ν' = 0 := by rw [cylLiftNormal_def, cylCoordInsert_zero_dim]
+
 /-- The axial coordinate of a lifted cross-sectional normal `cylLiftNormal ν'` is `0`. -/
 @[simp, grind =] theorem axialCoord_cylLiftNormal (ν' : EuclideanSpace ℝ (Fin (n - 1))) :
     axialCoord (cylLiftNormal ν') = 0 := by
   by_cases hn : 0 < n
   · rw [cylLiftNormal_def, axialCoord_cylCoordInsert hn]
   · simp [axialCoord_def, hn]
+
 /-- In positive dimension `n`, `cylCrossProj` recovers `ν'` from `cylLiftNormal ν'`. -/
 @[simp, grind =] theorem cylCrossProj_cylLiftNormal (hn : 0 < n)
     (ν' : EuclideanSpace ℝ (Fin (n - 1))) : cylCrossProj (cylLiftNormal ν') = ν' := by
   rw [cylLiftNormal_def, cylCrossProj_cylCoordInsert hn]
+
 /-- The Euclidean norm of `cylLiftNormal ν'` equals `‖ν'‖` in positive dimension. -/
 theorem norm_cylLiftNormal (hn : 0 < n) (ν' : EuclideanSpace ℝ (Fin (n - 1))) :
     ‖cylLiftNormal ν'‖ = ‖ν'‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
     (by rw [cylLiftNormal_def, norm_cylCoordInsert_sq hn]; ring)
+
 private lemma cylSlice_eq_split_preimage (hn : 0 < n)
     (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) (I : Set ℝ) :
     cylSlice Ω I = (cylSplitEquiv hn).toHomeomorph ⁻¹' (Ω ×ˢ I) := by ext x; simp [hn]
+
 private lemma cylDomain_eq_split_preimage (hn : 0 < n)
     (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) :
     cylDomain Ω = (cylSplitEquiv hn).toHomeomorph ⁻¹' (Ω ×ˢ univ) := by ext x; simp [hn]

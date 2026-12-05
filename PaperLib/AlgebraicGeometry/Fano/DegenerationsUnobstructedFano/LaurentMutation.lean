@@ -65,15 +65,19 @@ section ConstantTermAndSlices
 variable {R M : Type*} [Semiring R] [AddCommMonoid M]
 /-- The classical constant-term period sequence `π_f(n) = coeff_0(f^n)` of `f ∈ R[M]`. -/
 def constantTermPeriod (f : AddMonoidAlgebra R M) (n : ℕ) : R := (f ^ n).coeff 0
+
 /-- Definitional unfolding of `constantTermPeriod`. -/
 theorem constantTermPeriod_def (f : AddMonoidAlgebra R M) (n : ℕ) :
     constantTermPeriod f n = (f ^ n).coeff 0 := by rfl
+
 /-- The zeroth constant-term period `constantTermPeriod f 0` equals `1`. -/
 @[simp, grind =] theorem constantTermPeriod_zero (f : AddMonoidAlgebra R M) :
     constantTermPeriod f 0 = 1 := by simp [constantTermPeriod_def, one_def]
+
 /-- The first constant-term period `constantTermPeriod f 1` equals `f.coeff 0`. -/
 @[simp, grind =] theorem constantTermPeriod_one (f : AddMonoidAlgebra R M) :
     constantTermPeriod f 1 = f.coeff 0 := by simp [constantTermPeriod_def]
+
 /-- Every positive constant-term period (`n ≠ 0`) of `0 : AddMonoidAlgebra R M` vanishes. -/
 @[simp, grind =] theorem constantTermPeriod_zero_elem {n : ℕ} (hn : n ≠ 0) :
     constantTermPeriod (0 : AddMonoidAlgebra R M) n = 0 := by
@@ -82,25 +86,31 @@ theorem constantTermPeriod_def (f : AddMonoidAlgebra R M) (n : ℕ) :
 /-- The `k`-th `w`-weight slice `f_{[w = k]}` of `f : AddMonoidAlgebra R M` along `w : M →+ ℤ`. -/
 def weightSlice (w : M →+ ℤ) (k : ℤ) (f : AddMonoidAlgebra R M) : AddMonoidAlgebra R M :=
   ofCoeff (f.coeff.filter (fun m ↦ w m = k))
+
 /-- Definitional unfolding of `weightSlice` via `Finsupp.filter`. -/
 theorem weightSlice_def (w : M →+ ℤ) (k : ℤ) (f : AddMonoidAlgebra R M) :
     weightSlice w k f = ofCoeff (f.coeff.filter (fun m ↦ w m = k)) := by rfl
+
 /-- The `m`-th coefficient of `weightSlice w k f` is `f.coeff m` if `w m = k` and `0`
 otherwise. -/
 @[simp, grind =] theorem coeff_weightSlice (w : M →+ ℤ) (k : ℤ) (f : AddMonoidAlgebra R M)
     (m : M) : (weightSlice w k f).coeff m = if w m = k then f.coeff m else 0 := by
   simp [weightSlice_def, Finsupp.filter_apply]
+
 /-- The support of `weightSlice w k f` consists of elements of `f.coeff.support` of `w`-weight
 `k`. -/
 @[simp, grind =] theorem support_weightSlice (w : M →+ ℤ) (k : ℤ) (f : AddMonoidAlgebra R M) :
     (weightSlice w k f).coeff.support = {m ∈ f.coeff.support | w m = k} := by rfl
+
 /-- Every `w`-weight slice of `0 : AddMonoidAlgebra R M` is `0`. -/
 @[simp, grind =] theorem weightSlice_zero (w : M →+ ℤ) (k : ℤ) :
     weightSlice w k (0 : AddMonoidAlgebra R M) = 0 := by ext m; simp
+
 /-- Weight slicing distributes over addition in `AddMonoidAlgebra R M`. -/
 @[simp, grind =] theorem weightSlice_add (w : M →+ ℤ) (k : ℤ) (f g : AddMonoidAlgebra R M) :
     weightSlice w k (f + g) = weightSlice w k f + weightSlice w k g := by
   ext m; simp [ite_add_zero]
+
 /-- Weight slicing distributes over finite sums in `AddMonoidAlgebra R M`. -/
 theorem weightSlice_sum {ι : Type*} (w : M →+ ℤ) (k : ℤ) (s : Finset ι)
     (f : ι → AddMonoidAlgebra R M) :
@@ -109,6 +119,7 @@ theorem weightSlice_sum {ι : Type*} (w : M →+ ℤ) (k : ℤ) (s : Finset ι)
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- The `k`-th `w`-weight slice of `single m r` is `single m r` if `w m = k` and `0` otherwise. -/
 @[simp, grind =] theorem weightSlice_single (w : M →+ ℤ) (k : ℤ) (m : M) (r : R) :
     weightSlice w k (single m r) = if w m = k then single m r else 0 := by
@@ -117,6 +128,7 @@ theorem weightSlice_sum {ι : Type*} (w : M →+ ℤ) (k : ℤ) (s : Finset ι)
     by_cases hmx : m = x <;> [subst hmx; skip] <;> simp [*]
   · simp only [hmk, ↓reduceIte, coeff_weightSlice, coeff_zero, coeff_single, Finsupp.zero_apply]
     by_cases hmx : m = x <;> [subst hmx; skip] <;> simp [*]
+
 /-- Iterated `w`-weight slicing is idempotent for `l = k` and vanishes for `l ≠ k`. -/
 @[simp, grind =] theorem weightSlice_weightSlice (w : M →+ ℤ) (k l : ℤ)
     (f : AddMonoidAlgebra R M) :
@@ -127,21 +139,25 @@ theorem weightSlice_sum {ι : Type*} (w : M →+ ℤ) (k : ℤ) (s : Finset ι)
     by_cases hmk : w m = k
     · rw [ite_eq_left hmk, coeff_weightSlice, ite_eq_right fun h ↦ hlk (h.symm.trans hmk)]
     · exact ite_eq_right hmk
+
 /-- Weight-slice reflection: `f_{[-w = l]} = f_{[w = -l]}`. -/
 @[simp, grind =] theorem weightSlice_neg_hom (w : M →+ ℤ) (l : ℤ) (f : AddMonoidAlgebra R M) :
     weightSlice (-w) l f = weightSlice w (-l) f := by
   ext m; have heq : (-w m = l) ↔ (w m = -l) := by omega
   simp [heq]
+
 /-- If every element of `f.coeff.support` has `w`-weight `k`, then `weightSlice w k f = f`. -/
 theorem weightSlice_eq_self_of_supp_subset {w : M →+ ℤ} {k : ℤ} {f : AddMonoidAlgebra R M}
     (hf : ∀ m ∈ f.coeff.support, w m = k) : weightSlice w k f = f := by
   rw [← coeff_inj, weightSlice_def, coeff_ofCoeff, Finsupp.filter_eq_self_iff]
   exact fun m hm ↦ hf m (Finsupp.mem_support_iff.mpr hm)
+
 /-- If no element of `f.coeff.support` has `w`-weight `k`, then `weightSlice w k f = 0`. -/
 theorem weightSlice_eq_zero_of_supp_ne {w : M →+ ℤ} {k : ℤ} {f : AddMonoidAlgebra R M}
     (hf : ∀ m ∈ f.coeff.support, w m ≠ k) : weightSlice w k f = 0 := by
   rw [← coeff_inj, weightSlice_def, coeff_ofCoeff, coeff_zero, Finsupp.filter_eq_zero_iff]
   intro m hwm; by_contra hfm; exact hf m (Finsupp.mem_support_iff.mpr hfm) hwm
+
 /-- If `k` does not lie in `f.coeff.support.image w`, then `weightSlice w k f = 0`. -/
 theorem weightSlice_eq_zero_of_notMem_image {w : M →+ ℤ} {k : ℤ} {f : AddMonoidAlgebra R M}
     (hk : k ∉ f.coeff.support.image w) : weightSlice w k f = 0 :=
@@ -150,36 +166,44 @@ theorem weightSlice_eq_zero_of_notMem_image {w : M →+ ℤ} {k : ℤ} {f : AddM
 /-- Predicate stating that `h : AddMonoidAlgebra R M` is supported inside `ker w`. -/
 def HasWeightZero (w : M →+ ℤ) (h : AddMonoidAlgebra R M) : Prop :=
   ∀ m ∈ h.coeff.support, w m = 0
+
 /-- Unfolding characterization: `HasWeightZero w h` holds iff `w m = 0` on `h.coeff.support`. -/
 @[grind =] theorem hasWeightZero_iff (w : M →+ ℤ) (h : AddMonoidAlgebra R M) :
     HasWeightZero w h ↔ ∀ m ∈ h.coeff.support, w m = 0 := by exact Iff.rfl
+
 /-- `h` has `w`-weight zero if and only if `weightSlice w 0 h = h`. -/
 theorem hasWeightZero_iff_weightSlice_eq_self (w : M →+ ℤ) (h : AddMonoidAlgebra R M) :
     HasWeightZero w h ↔ weightSlice w 0 h = h := by
   rw [hasWeightZero_iff, ← coeff_inj, weightSlice_def, coeff_ofCoeff, Finsupp.filter_eq_self_iff]
   simp
+
 /-- The zero element `0 : AddMonoidAlgebra R M` has `w`-weight zero. -/
 @[simp] theorem hasWeightZero_zero (w : M →+ ℤ) : HasWeightZero w (0 : AddMonoidAlgebra R M) := by
   simp [hasWeightZero_iff]
+
 /-- The unit element `1 : AddMonoidAlgebra R M` has `w`-weight zero. -/
 @[simp] theorem hasWeightZero_one (w : M →+ ℤ) : HasWeightZero w (1 : AddMonoidAlgebra R M) := by
   intro m hm
   obtain rfl : m = 0 := Finset.mem_singleton.mp (support_coeff_one_subset hm)
   exact map_zero w
+
 /-- Having `(-w)`-weight zero is equivalent to having `w`-weight zero. -/
 @[simp, grind =] theorem hasWeightZero_neg_hom_iff (w : M →+ ℤ) (h : AddMonoidAlgebra R M) :
     HasWeightZero (-w) h ↔ HasWeightZero w h := by simp [hasWeightZero_iff]
+
 /-- Elements of `w`-weight zero are closed under addition. -/
 theorem HasWeightZero.add {w : M →+ ℤ} {h₁ h₂ : AddMonoidAlgebra R M}
     (hh₁ : HasWeightZero w h₁) (hh₂ : HasWeightZero w h₂) : HasWeightZero w (h₁ + h₂) := by
   classical
   exact fun m hm ↦ (Finset.mem_union.mp (Finsupp.support_add hm)).elim (hh₁ m) (hh₂ m)
+
 /-- A monomial `single a r` has `w`-weight zero whenever `w a = 0`. -/
 theorem HasWeightZero.single {w : M →+ ℤ} {a : M} (ha : w a = 0) (r : R) :
     HasWeightZero w (single a r : AddMonoidAlgebra R M) := by
   intro m hm
   obtain rfl : m = a := Finset.mem_singleton.mp (Finsupp.support_single_subset hm)
   exact ha
+
 private theorem supp_mul_weight {w : M →+ ℤ} {k₁ k₂ : ℤ} {f g : AddMonoidAlgebra R M}
     (hf : ∀ m ∈ f.coeff.support, w m = k₁) (hg : ∀ m ∈ g.coeff.support, w m = k₂) :
     ∀ m ∈ (f * g).coeff.support, w m = k₁ + k₂ := by
@@ -187,12 +211,14 @@ private theorem supp_mul_weight {w : M →+ ℤ} {k₁ k₂ : ℤ} {f g : AddMon
   intro m hm
   obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := Finset.mem_add.mp (support_coeff_mul_subset f g hm)
   rw [map_add, hf m₁ hm₁, hg m₂ hm₂]
+
 /-- Elements of `w`-weight zero are closed under multiplication. -/
 theorem HasWeightZero.mul {w : M →+ ℤ} {h₁ h₂ : AddMonoidAlgebra R M}
     (hh₁ : HasWeightZero w h₁) (hh₂ : HasWeightZero w h₂) :
     HasWeightZero w (h₁ * h₂) := by
   intro m hm
   simpa using supp_mul_weight hh₁ hh₂ m hm
+
 /-- Natural powers of an element of `w`-weight zero have `w`-weight zero. -/
 theorem HasWeightZero.pow {w : M →+ ℤ} {h : AddMonoidAlgebra R M} (hh : HasWeightZero w h) :
     ∀ r : ℕ, HasWeightZero w (h ^ r)
@@ -207,10 +233,12 @@ theorem sum_weightSlice_of_subset {w : M →+ ℤ} {f : AddMonoidAlgebra R M} {S
   · simp [hfm]
   · have hwm : w m ∈ S := hS (Finset.mem_image.mpr ⟨m, Finsupp.mem_support_iff.mpr hfm, rfl⟩)
     rw [Finset.sum_eq_single (w m) (fun k _ hk ↦ by simp [hk.symm]) (absurd hwm)]; simp
+
 /-- Every `f : AddMonoidAlgebra R M` decomposes as `∑ k ∈ f.coeff.support.image w, f_{[w = k]}`. -/
 theorem sum_weightSlice_eq_self (w : M →+ ℤ) (f : AddMonoidAlgebra R M) :
     ∑ k ∈ f.coeff.support.image w, weightSlice w k f = f :=
   sum_weightSlice_of_subset Finset.Subset.rfl
+
 /-- Cauchy convolution formula for `(f * g)_{[w = k]}` over weight supersets `Sf` and `Sg`. -/
 theorem weightSlice_mul_of_subset {w : M →+ ℤ} {f g : AddMonoidAlgebra R M}
     {Sf Sg : Finset ℤ} (hf : f.coeff.support.image w ⊆ Sf)
@@ -230,12 +258,14 @@ theorem weightSlice_mul_of_subset {w : M →+ ℤ} {f g : AddMonoidAlgebra R M}
   split_ifs with hpk
   · exact weightSlice_eq_self_of_supp_subset fun m hm ↦ (hp m hm).trans hpk
   · exact weightSlice_eq_zero_of_supp_ne fun m hm hmk ↦ hpk ((hp m hm).symm.trans hmk)
+
 /-- Cauchy convolution formula `(f * g)_{[w = k]} = ∑_{i + j = k} f_{[w = i]} * g_{[w = j]}`. -/
 theorem weightSlice_mul (w : M →+ ℤ) (f g : AddMonoidAlgebra R M) (k : ℤ) :
     weightSlice w k (f * g) =
       ∑ p ∈ (f.coeff.support.image w ×ˢ g.coeff.support.image w).filter (fun p ↦ p.1 + p.2 = k),
         weightSlice w p.1 f * weightSlice w p.2 g :=
   weightSlice_mul_of_subset Finset.Subset.rfl Finset.Subset.rfl k
+
 /-- Single-index Cauchy formula `(f * g)_{[w = k]} = ∑ i, f_{[w = i]} * g_{[w = k - i]}`. -/
 theorem weightSlice_mul_eq_sum_sub (w : M →+ ℤ) (f g : AddMonoidAlgebra R M) (k : ℤ) :
     weightSlice w k (f * g) =
@@ -251,6 +281,7 @@ theorem weightSlice_mul_eq_sum_sub (w : M →+ ℤ) (f g : AddMonoidAlgebra R M)
     simp only [Finset.mem_filter, Finset.mem_product] at hp
     obtain rfl : j = k - i := by omega
     exact ⟨i, hp.1.1, hne, rfl⟩
+
 /-- Zero-weight slice linearity: `(h * u)_{[w = k]} = h * u_{[w = k]}` when `HasWeightZero w h`. -/
 theorem HasWeightZero.weightSlice_mul {w : M →+ ℤ} {h : AddMonoidAlgebra R M}
     (hh : HasWeightZero w h) (u : AddMonoidAlgebra R M) (k : ℤ) :
@@ -276,9 +307,11 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M]
 theorem weightSlice_mem_gradeBy (w : M →+ ℤ) (k : ℤ) (f : AddMonoidAlgebra R M) :
     weightSlice w k f ∈ gradeBy R w k := by
   intro _ hm; exact (Finset.mem_filter.mp hm).2
+
 /-- `HasWeightZero w h` coincides with membership in `AddMonoidAlgebra.gradeBy R w 0`. -/
 @[grind =] theorem hasWeightZero_iff_mem_gradeBy (w : M →+ ℤ) (h : AddMonoidAlgebra R M) :
     HasWeightZero w h ↔ h ∈ gradeBy R w 0 := by exact Iff.rfl
+
 variable (R) in
 /-- Positive and negative witnesses for `HasWeightZero` on a nontrivial commutative semiring `R`. -/
 theorem exists_hasWeightZero_and_not_hasWeightZero [Nontrivial R] :
@@ -316,6 +349,7 @@ theorem weightSlice_eq_pow_mul_slice {w : M →+ ℤ} {h f : AddMonoidAlgebra R 
     have hkr : k = -((-k).toNat : ℤ) := by omega
     conv_lhs => rw [hkr]
     rw [c.slice_neg (-k).toNat hr1, ← hkr]
+
 /-- Uniform finite-sum formula `∑ k ∈ c.slice.support, h^{(-k).toNat} * c.slice k = f`. -/
 theorem sum_pow_mul_slice_eq_self {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (c : MutationPresentation w h f) :
@@ -329,6 +363,7 @@ theorem sum_pow_mul_slice_eq_self {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     _ = ∑ k ∈ S, weightSlice w k f :=
           Finset.sum_congr rfl fun k _ ↦ (c.weightSlice_eq_pow_mul_slice k).symm
     _ = f := sum_weightSlice_of_subset Finset.subset_union_left
+
 /-- Finite presentation expansion `f = ∑_{k ≥ 0} c_k + ∑_{k < 0} h^{(-k).toNat} c_k`. -/
 theorem sum_eq_self {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (c : MutationPresentation w h f) :
@@ -347,10 +382,12 @@ theorem sum_eq_self {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
 def algebraicMutation {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (c : MutationPresentation w h f) : AddMonoidAlgebra R M :=
   c.slice.sum fun k ck ↦ h ^ k.toNat * ck
+
 /-- Definitional unfolding of `MutationPresentation.algebraicMutation`. -/
 theorem algebraicMutation_def {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (c : MutationPresentation w h f) :
     c.algebraicMutation = c.slice.sum fun k ck ↦ h ^ k.toNat * ck := by rfl
+
 /-- Explicit decomposition `μ_{w, h}(c) = ∑_{k ≥ 1} h^k c_k + c_0 + ∑_{k < 0} c_k`. -/
 theorem algebraicMutation_eq_pos_add_zero_add_neg {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (c : MutationPresentation w h f) :
@@ -380,6 +417,7 @@ theorem algebraicMutation_eq_pos_add_zero_add_neg {w : M →+ ℤ} {h f : AddMon
       ext k; simp only [Finset.mem_filter, not_le]]
     exact Finset.sum_congr rfl fun k hk ↦ by
       rw [Int.toNat_of_nonpos (le_of_lt (Finset.mem_filter.mp hk).2), pow_zero, one_mul]
+
 /-- Unified `w`-weight slice formula `(μ_{w, h}(c))_{[w = k]} = h^{k.toNat} * c_k`. -/
 theorem weightSlice_algebraicMutation {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (hh : HasWeightZero w h) (c : MutationPresentation w h f) (k : ℤ) :
@@ -396,17 +434,20 @@ theorem weightSlice_algebraicMutation {w : M →+ ℤ} {h f : AddMonoidAlgebra R
       simpa using supp_mul_weight (hh.pow k.toNat) (c.supp_slice k) m hm
   · rw [Finsupp.notMem_support_iff.mp hks, mul_zero]
     exact Finset.sum_eq_zero fun j hj ↦ hne j fun heq ↦ hks (heq ▸ hj)
+
 /-- For `k ≥ 0`, `(c.algebraicMutation)_{[w = k]} = h^{k.toNat} * c_k`. -/
 theorem weightSlice_algebraicMutation_of_nonneg {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (hh : HasWeightZero w h) (c : MutationPresentation w h f) {k : ℤ} (hk : 0 ≤ k) :
     weightSlice w k c.algebraicMutation = h ^ k.toNat * c.slice k := by
   have hknat : ((k.toNat : ℕ) : ℤ) = k := Int.toNat_of_nonneg hk
   rw [← hknat, c.weightSlice_algebraicMutation hh (k.toNat : ℤ), Int.toNat_natCast]
+
 /-- For `r : ℕ`, `(c.algebraicMutation)_{[w = r]} = h^r * c_r`. -/
 @[simp, grind =] theorem weightSlice_algebraicMutation_natCast {w : M →+ ℤ}
     {h f : AddMonoidAlgebra R M} (hh : HasWeightZero w h) (c : MutationPresentation w h f)
     (r : ℕ) : weightSlice w (r : ℤ) c.algebraicMutation = h ^ r * c.slice (r : ℤ) := by
   simpa using c.weightSlice_algebraicMutation hh (r : ℤ)
+
 /-- For `k < 0`, `(c.algebraicMutation)_{[w = k]} = c_k`. -/
 theorem weightSlice_algebraicMutation_of_neg {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (hh : HasWeightZero w h) (c : MutationPresentation w h f) {k : ℤ} (hk : k < 0) :
@@ -430,10 +471,12 @@ def dual {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     rw [weightSlice_neg_hom, neg_neg, Finsupp.equivMapDomain_apply, Equiv.neg_symm,
       Equiv.neg_apply, neg_neg]
     simpa using c.weightSlice_algebraicMutation_of_nonneg hh (by omega : 0 ≤ (r : ℤ))
+
 /-- The `l`-th slice of the dual presentation `c.dual hh` equals `c.slice (-l)`. -/
 @[simp, grind =] theorem dual_slice_apply {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (hh : HasWeightZero w h) (c : MutationPresentation w h f) (l : ℤ) :
     (c.dual hh).slice l = c.slice (-l) := by simp [dual]
+
 /-- Involutive duality of algebraic Laurent mutations: `(c.dual hh).algebraicMutation = f`. -/
 @[simp, grind =] theorem algebraicMutation_dual {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (hh : HasWeightZero w h) (c : MutationPresentation w h f) :
@@ -467,10 +510,12 @@ theorem eq_of_mem_nonZeroDivisors {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     have hsub : h ^ r * (c₁.slice (-(r : ℤ)) - c₂.slice (-(r : ℤ))) = 0 := by
       rw [mul_sub, ← c₁.slice_neg r hr1, ← c₂.slice_neg r hr1, sub_self]
     exact sub_eq_zero.mp ((Submonoid.pow_mem _ hh r).1 _ hsub)
+
 /-- `Subsingleton` uniqueness of `(w, h)`-mutation presentations when `h` is a nonzerodivisor. -/
 theorem subsingleton_of_mem_nonZeroDivisors {w : M →+ ℤ} {h f : AddMonoidAlgebra R M}
     (hh : h ∈ nonZeroDivisors (AddMonoidAlgebra R M)) :
     Subsingleton (MutationPresentation w h f) := ⟨eq_of_mem_nonZeroDivisors hh⟩
+
 /-- Over an integral domain `R` and torsion-free abelian group `M`, any `h ≠ 0` gives unique
 `(w, h)`-mutation presentations. -/
 theorem eq_of_isDomain_of_ne_zero [IsDomain R] [IsAddTorsionFree M]
@@ -478,6 +523,7 @@ theorem eq_of_isDomain_of_ne_zero [IsDomain R] [IsAddTorsionFree M]
     (c₁ c₂ : MutationPresentation w h f) : c₁ = c₂ := by
   let _ : HasUniqueDiv M := IsAddTorsionFree.hasUniqueDiv
   exact eq_of_mem_nonZeroDivisors (mem_nonZeroDivisors_of_ne_zero hh) c₁ c₂
+
 /-- `Subsingleton` uniqueness of `(w, h)`-mutation presentations over an integral domain `R` and
 torsion-free abelian group `M` whenever `h ≠ 0`. -/
 theorem subsingleton_of_isDomain_of_ne_zero [IsDomain R] [IsAddTorsionFree M]
@@ -494,18 +540,23 @@ def shearAddEquiv (w : M →+ ℤ) {a : M} (ha : w a = 0) : M ≃+ M where
   left_inv m := by simp [ha]
   right_inv m := by simp [ha]
   map_add' m₁ m₂ := by simp only [map_add, add_zsmul]; abel
+
 /-- Evaluation formula for `shearAddEquiv w ha`: `τ_{w, a}(m) = m + w m • a`. -/
 @[simp, grind =] theorem shearAddEquiv_apply (w : M →+ ℤ) {a : M} (ha : w a = 0) (m : M) :
     shearAddEquiv w ha m = m + w m • a := by rfl
+
 /-- The inverse of `shearAddEquiv w ha` is the negated-direction shear `τ_{w, -a}`. -/
 @[simp, grind =] theorem shearAddEquiv_symm (w : M →+ ℤ) {a : M} (ha : w a = 0) :
     (shearAddEquiv w ha).symm = shearAddEquiv w (a := -a) (by simp [ha]) := by ext m; rfl
+
 /-- The shear automorphism along `a = 0` is the identity equivalence `AddEquiv.refl M`. -/
 @[simp, grind =] theorem shearAddEquiv_zero (w : M →+ ℤ) :
     shearAddEquiv w (map_zero w) = AddEquiv.refl M := by ext m; simp
+
 /-- The shear automorphism `shearAddEquiv w ha` preserves `w`-weights (`w (τ_{w, a} m) = w m`). -/
 theorem weight_shearAddEquiv (w : M →+ ℤ) {a : M} (ha : w a = 0) (m : M) :
     w (shearAddEquiv w ha m) = w m := by simp [ha]
+
 private theorem domCongr_shearAddEquiv_of_supp_eq {w : M →+ ℤ} {a : M} (ha : w a = 0)
     {u : AddMonoidAlgebra R M} {k : ℤ} (hu : ∀ m ∈ u.coeff.support, w m = k) :
     domCongr R R (shearAddEquiv w ha) u = single (k • a) 1 * u := by
@@ -549,10 +600,12 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M]
 /-- Every additive automorphism `α : M ≃+ M` preserves `coeff 0` under `domCongr`. -/
 theorem coeff_zero_domCongr (α : M ≃+ M) (f : AddMonoidAlgebra R M) :
     (domCongr R R α f).coeff 0 = f.coeff 0 := by rw [coeff_domCongr, map_zero]
+
 /-- Constant-term period invariance under additive group automorphisms `α : M ≃+ M`. -/
 @[simp, grind =] theorem constantTermPeriod_domCongr (α : M ≃+ M) (f : AddMonoidAlgebra R M)
     (n : ℕ) : constantTermPeriod (domCongr R R α f) n = constantTermPeriod f n := by
   rw [constantTermPeriod_def, ← map_pow, coeff_zero_domCongr, constantTermPeriod_def]
+
 private theorem supp_prod_weight {ι : Type*} {w : M →+ ℤ} (s : Finset ι) (d : ι → ℤ)
     (a : ι → AddMonoidAlgebra R M) (ha : ∀ i ∈ s, ∀ m ∈ (a i).coeff.support, w m = d i) :
     ∀ m ∈ (∏ i ∈ s, a i).coeff.support, w m = ∑ i ∈ s, d i := by
@@ -611,6 +664,7 @@ theorem MutationPresentation.weightSlice_zero_mul_pow_eq
     rw [show ∑ j : Fin n, (-p j).toNat = ∑ j : Fin n, (p j).toNat by omega]
   · rw [weightSlice_eq_zero_of_supp_ne fun m hm h0 ↦ hp0 ((hsupp_f m hm).symm.trans h0),
       weightSlice_eq_zero_of_supp_ne fun m hm h0 ↦ hp0 ((hsupp_g m hm).symm.trans h0)]
+
 /-- Constant-term period invariance under algebraic Laurent mutations:
 `constantTermPeriod f n = constantTermPeriod c.algebraicMutation n` for all `n : ℕ`. -/
 theorem MutationPresentation.constantTermPeriod_algebraicMutation
@@ -621,6 +675,7 @@ theorem MutationPresentation.constantTermPeriod_algebraicMutation
   rw [one_mul, one_mul] at hslice
   simpa [constantTermPeriod_def, coeff_weightSlice, map_zero] using
     congr_arg (fun p ↦ p.coeff 0) hslice
+
 /-- Coefficient-level form of mutation period invariance:
 `(f^n).coeff 0 = (c.algebraicMutation^n).coeff 0` for all `n : ℕ`. -/
 theorem MutationPresentation.coeff_zero_pow_algebraicMutation
@@ -637,13 +692,17 @@ def delPezzoWeightHom : (Fin 2 → ℤ) →+ ℤ where
   toFun m := m 0 - m 1
   map_zero' := by simp
   map_add' a b := by simp only [Pi.add_apply]; omega
+
 /-- Evaluation formula `delPezzoWeightHom m = m 0 - m 1`. -/
 @[simp, grind =] theorem delPezzoWeightHom_apply (m : Fin 2 → ℤ) :
     delPezzoWeightHom m = m 0 - m 1 := by rfl
+
 /-- Zero-weight slice factor `h = 1 + x y` (`1 + single ![1, 1] 1`) in `ℤ[ℤ²]`. -/
 def delPezzoSliceFactor : AddMonoidAlgebra ℤ (Fin 2 → ℤ) := 1 + single ![1, 1] 1
+
 /-- Definitional unfolding of `delPezzoSliceFactor`. -/
 theorem delPezzoSliceFactor_def : delPezzoSliceFactor = 1 + single ![1, 1] 1 := by rfl
+
 /-- The slice factor `delPezzoSliceFactor = 1 + x y` has `delPezzoWeightHom`-weight zero. -/
 theorem hasWeightZero_delPezzoSliceFactor :
     HasWeightZero delPezzoWeightHom delPezzoSliceFactor := by
@@ -654,20 +713,25 @@ theorem hasWeightZero_delPezzoSliceFactor :
 /-- The `ℙ¹ × ℙ¹` diamond mirror Laurent polynomial `f_⋄ = x + x⁻¹ + y + y⁻¹`. -/
 def diamondMirrorPoly : AddMonoidAlgebra ℤ (Fin 2 → ℤ) :=
   single ![1, 0] 1 + single ![-1, 0] 1 + single ![0, 1] 1 + single ![0, -1] 1
+
 /-- Definitional unfolding of `diamondMirrorPoly`. -/
 theorem diamondMirrorPoly_def :
     diamondMirrorPoly =
       single ![1, 0] 1 + single ![-1, 0] 1 + single ![0, 1] 1 + single ![0, -1] 1 := by rfl
+
 /-- The `ℙ(1, 1, 2)` triangular mirror Laurent polynomial `g_△ = x² y + 2 x + y⁻¹ + x⁻¹`. -/
 def weightedP112MirrorPoly : AddMonoidAlgebra ℤ (Fin 2 → ℤ) :=
   single ![2, 1] 1 + single ![1, 0] 2 + single ![0, -1] 1 + single ![-1, 0] 1
+
 /-- Definitional unfolding of `weightedP112MirrorPoly`. -/
 theorem weightedP112MirrorPoly_def :
     weightedP112MirrorPoly =
       single ![2, 1] 1 + single ![1, 0] 2 + single ![0, -1] 1 + single ![-1, 0] 1 := by rfl
+
 /-- The `ℙ²` mirror Laurent polynomial `f_{ℙ²} = x + y + x⁻¹ y⁻¹`. -/
 def p2MirrorPoly : AddMonoidAlgebra ℤ (Fin 2 → ℤ) :=
   single ![1, 0] 1 + single ![0, 1] 1 + single ![-1, -1] 1
+
 /-- Definitional unfolding of `p2MirrorPoly`. -/
 theorem p2MirrorPoly_def :
     p2MirrorPoly = single ![1, 0] 1 + single ![0, 1] 1 + single ![-1, -1] 1 := by rfl
@@ -713,15 +777,18 @@ def diamondMutationPresentation :
 @[simp, grind =] theorem diamondMutationPresentation_slice_one :
     diamondMutationPresentation.slice 1 = single ![1, 0] 1 + single ![0, -1] 1 := by
   simp [diamondMutationPresentation]
+
 /-- Weight-`(-1)` slice of `diamondMutationPresentation`: `x⁻¹`. -/
 @[simp, grind =] theorem diamondMutationPresentation_slice_neg_one :
     diamondMutationPresentation.slice (-1) = single ![-1, 0] 1 := by
   simp [diamondMutationPresentation]
+
 /-- Every slice of `diamondMutationPresentation` at weight `k ∉ {1, -1}` vanishes. -/
 @[simp, grind =] theorem diamondMutationPresentation_slice_of_ne {k : ℤ}
     (hk1 : k ≠ 1) (hkm1 : k ≠ -1) : diamondMutationPresentation.slice k = 0 := by
   simp only [diamondMutationPresentation, Finsupp.add_apply, Finsupp.single_apply]
   rw [ite_eq_right (Ne.symm hk1), ite_eq_right (Ne.symm hkm1), add_zero]
+
 /-- The algebraic mutation of `diamondMutationPresentation` along `(w, 1 + x y)` is
 `weightedP112MirrorPoly = x² y + 2 x + y⁻¹ + x⁻¹`. -/
 theorem algebraicMutation_diamondMutationPresentation :
@@ -740,6 +807,7 @@ theorem algebraicMutation_diamondMutationPresentation :
     show (single ![1, 0] 2 : AddMonoidAlgebra ℤ (Fin 2 → ℤ)) =
       single ![1, 0] 1 + single ![1, 0] 1 by rw [← single_add]; rfl]
   abel
+
 /-- Explicit Newton support of `diamondMirrorPoly`: `{![1, 0], ![-1, 0], ![0, 1], ![0, -1]}`. -/
 theorem support_diamondMirrorPoly :
     diamondMirrorPoly.coeff.support = {![1, 0], ![-1, 0], ![0, 1], ![0, -1]} := by
@@ -749,15 +817,18 @@ theorem support_diamondMirrorPoly :
   refine ⟨fun hm ↦ ?_, fun hm ↦ by rcases hm with rfl | rfl | rfl | rfl <;> decide⟩
   by_contra hnot; push Not at hnot
   simp [hnot.1.symm, hnot.2.1.symm, hnot.2.2.1.symm, hnot.2.2.2.symm] at hm
+
 /-- Negative witness for `HasWeightZero`: `diamondMirrorPoly` does not have
 `delPezzoWeightHom`-weight zero because `![1, 0]` lies in its support with weight `1 ≠ 0`. -/
 theorem not_hasWeightZero_diamondMirrorPoly :
     ¬ HasWeightZero delPezzoWeightHom diamondMirrorPoly := fun h ↦ by
   have h10 : delPezzoWeightHom ![1, 0] = 0 := h ![1, 0] (by rw [support_diamondMirrorPoly]; simp)
   simp at h10
+
 /-- The Newton support of `diamondMirrorPoly` has cardinality `4`. -/
 theorem card_support_diamondMirrorPoly : diamondMirrorPoly.coeff.support.card = 4 := by
   rw [support_diamondMirrorPoly]; decide
+
 /-- Every monomial in the Newton support of `diamondMirrorPoly` has coefficient `1`. -/
 theorem coeff_diamondMirrorPoly_of_mem_support {m : Fin 2 → ℤ}
     (hm : m ∈ diamondMirrorPoly.coeff.support) : diamondMirrorPoly.coeff m = 1 := by
@@ -766,6 +837,7 @@ theorem coeff_diamondMirrorPoly_of_mem_support {m : Fin 2 → ℤ}
   simp only [diamondMirrorPoly_def, coeff_add, Finsupp.add_apply, coeff_single,
     Finsupp.single_apply]
   rcases hm with rfl | rfl | rfl | rfl <;> decide
+
 /-- Explicit Newton support `{![2, 1], ![1, 0], ![0, -1], ![-1, 0]}` of
 `weightedP112MirrorPoly`. -/
 theorem support_weightedP112MirrorPoly :
@@ -776,27 +848,34 @@ theorem support_weightedP112MirrorPoly :
   refine ⟨fun hm ↦ ?_, fun hm ↦ by rcases hm with rfl | rfl | rfl | rfl <;> decide⟩
   by_contra hnot; push Not at hnot
   simp [hnot.1.symm, hnot.2.1.symm, hnot.2.2.1.symm, hnot.2.2.2.symm] at hm
+
 /-- The edge midpoint `![1, 0]` of `weightedP112MirrorPoly` carries binomial coefficient `2`. -/
 @[simp, grind =] theorem coeff_edgeMidpoint_weightedP112MirrorPoly :
     weightedP112MirrorPoly.coeff ![1, 0] = 2 := by
   simp only [weightedP112MirrorPoly_def, coeff_add, Finsupp.add_apply, coeff_single,
     Finsupp.single_apply]; decide
+
 /-- The three vertices `{![2, 1], ![0, -1], ![-1, 0]}` of the `ℙ(1, 1, 2)` Newton triangle. -/
 def weightedP112Vertices : Finset (Fin 2 → ℤ) := {![2, 1], ![0, -1], ![-1, 0]}
+
 /-- Definitional unfolding of `weightedP112Vertices`. -/
 theorem weightedP112Vertices_def : weightedP112Vertices = {![2, 1], ![0, -1], ![-1, 0]} := by rfl
+
 /-- The `ℙ(1, 1, 2)` Newton vertex set `weightedP112Vertices` has cardinality `3`. -/
 @[simp, grind =] theorem card_weightedP112Vertices : weightedP112Vertices.card = 3 := by
   rw [weightedP112Vertices_def]; decide
+
 private theorem intToRatVec_pair (a b : ℤ) :
     AlgebraicGeometry.intToRatVec 2 ![a, b] = ![(a : ℚ), (b : ℚ)] := by
   ext i; fin_cases i <;> simp
+
 /-- In `ℚ²`, `(1, 0)` is the exact midpoint of the vertices `(2, 1)` and `(0, -1)`. -/
 theorem midpoint_weightedP112Vertices :
     midpoint ℚ (AlgebraicGeometry.intToRatVec 2 ![2, 1])
       (AlgebraicGeometry.intToRatVec 2 ![0, -1]) =
       AlgebraicGeometry.intToRatVec 2 ![1, 0] := by
   ext i; fin_cases i <;> simp [midpoint_eq_smul_add, invOf_eq_inv]
+
 /-- The lattice point `(1, 0)` lies in the rational convex hull of `weightedP112Vertices`. -/
 theorem edgeMidpoint_mem_convexHull_weightedP112Vertices :
     AlgebraicGeometry.intToRatVec 2 ![1, 0] ∈
@@ -807,6 +886,7 @@ theorem edgeMidpoint_mem_convexHull_weightedP112Vertices :
     (s := AlgebraicGeometry.intToRatVec 2 '' (weightedP112Vertices : Set (Fin 2 → ℤ)))
     ⟨![2, 1], by simp [weightedP112Vertices_def], rfl⟩
     ⟨![0, -1], by simp [weightedP112Vertices_def], rfl⟩ (midpoint_mem_segment _ _)
+
 private theorem mem_extremePoints_finset_convexHull {s : Finset (Fin 2 → ℚ)} {x φ : Fin 2 → ℚ}
     (hxs : x ∈ s)
     (hstrict : ∀ y ∈ s, y ≠ x → φ 0 * y 0 + φ 1 * y 1 < φ 0 * x 0 + φ 1 * x 1) :
@@ -865,10 +945,12 @@ theorem convexHull_diamondMirrorPoly_eq_fanoDiamondPolytope :
       PaperLib.AlgebraicGeometry.fanoDiamondPolytope := by
   rw [support_diamondMirrorPoly, PaperLib.AlgebraicGeometry.fanoDiamondPolytope_def,
     _root_.AlgebraicGeometry.ratLatticePolytope_def]
+
 private theorem image_support_diamondMirrorPoly :
     AlgebraicGeometry.intToRatVec 2 '' (diamondMirrorPoly.coeff.support : Set (Fin 2 → ℤ)) =
       ({![1, 0], ![-1, 0], ![0, 1], ![0, -1]} : Set (Fin 2 → ℚ)) := by
   rw [support_diamondMirrorPoly]; simp [intToRatVec_pair]
+
 /-- Explicit `4`-vertex enumeration `{![1, 0], ![-1, 0], ![0, 1], ![0, -1]}` of the extreme points
 of the rational Newton polygon of `diamondMirrorPoly`. -/
 theorem extremePoints_convexHull_diamondMirrorPoly_eq :
@@ -883,6 +965,7 @@ theorem extremePoints_convexHull_diamondMirrorPoly_eq :
   simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton, V] at hx hy
   rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
     first | exact absurd rfl hne | norm_num
+
 /-- Every element of the `4`-point Newton support of `diamondMirrorPoly` is an extreme point of its
 rational Newton polygon `P_⋄`. -/
 theorem extremePoints_convexHull_diamondMirrorPoly :
@@ -931,12 +1014,16 @@ theorem constantTermPeriod_diamondMirrorPoly_eq_weightedP112MirrorPoly (n : ℕ)
   rw [← algebraicMutation_diamondMutationPresentation]
   exact diamondMutationPresentation.constantTermPeriod_algebraicMutation
     hasWeightZero_delPezzoSliceFactor n
+
 private theorem vec2_add (a b c d : ℤ) :
     (![a, b] : Fin 2 → ℤ) + ![c, d] = ![a + c, b + d] := by ext i; fin_cases i <;> rfl
+
 private theorem vec2_zero : (![0, 0] : Fin 2 → ℤ) = 0 := by ext i; fin_cases i <;> rfl
+
 private theorem single_two (m : Fin 2 → ℤ) :
     (single m 2 : AddMonoidAlgebra ℤ (Fin 2 → ℤ)) = single m 1 + single m 1 := by
   rw [← single_add]; rfl
+
 private theorem diamondMirrorPoly_sq :
     diamondMirrorPoly ^ 2 =
       single 0 4 + single ![2, 0] 1 + single ![-2, 0] 1 + single ![0, 2] 1 + single ![0, -2] 1 +
@@ -946,32 +1033,39 @@ private theorem diamondMirrorPoly_sq :
   rw [show (single 0 4 : AddMonoidAlgebra ℤ (Fin 2 → ℤ)) = single 0 2 + single 0 2 by
     rw [← single_add]; rfl]
   simp only [single_two]; abel
+
 private theorem p2MirrorPoly_sq :
     p2MirrorPoly ^ 2 = single ![2, 0] 1 + single ![0, 2] 1 + single ![-2, -2] 1 +
       single ![1, 1] 2 + single ![0, -1] 2 + single ![-1, 0] 2 := by
   simp only [p2MirrorPoly_def, sq, add_mul, mul_add, single_mul_single, vec2_add]; norm_num
   simp only [single_two]; abel
+
 /-- The constant term `coeff 0` of `diamondMirrorPoly` vanishes. -/
 @[simp, grind =] theorem coeff_zero_diamondMirrorPoly : diamondMirrorPoly.coeff 0 = 0 := by
   simp only [diamondMirrorPoly_def, coeff_add, Finsupp.add_apply, coeff_single,
     Finsupp.single_apply]; decide
+
 /-- Initial constant-term period `π_{f_⋄}(0) = 1`. -/
 theorem constantTermPeriod_diamondMirrorPoly_zero :
     constantTermPeriod diamondMirrorPoly 0 = 1 := constantTermPeriod_zero diamondMirrorPoly
+
 /-- First constant-term period `π_{f_⋄}(1) = 0`. -/
 theorem constantTermPeriod_diamondMirrorPoly_one :
     constantTermPeriod diamondMirrorPoly 1 = 0 := by simp
+
 /-- Second constant-term period `π_{f_⋄}(2) = 4`. -/
 @[simp, grind =] theorem constantTermPeriod_diamondMirrorPoly_two :
     constantTermPeriod diamondMirrorPoly 2 = 4 := by
   simp only [constantTermPeriod_def, diamondMirrorPoly_sq, coeff_add, Finsupp.add_apply,
     coeff_single, Finsupp.single_apply]; decide
+
 /-- Third constant-term period `π_{f_⋄}(3) = 0`. -/
 @[simp, grind =] theorem constantTermPeriod_diamondMirrorPoly_three :
     constantTermPeriod diamondMirrorPoly 3 = 0 := by
   rw [constantTermPeriod_def, pow_succ]; nth_rw 2 [diamondMirrorPoly_def]
   simp only [mul_add, coeff_add, Finsupp.add_apply, coeff_mul_single_apply, diamondMirrorPoly_sq,
     coeff_single, Finsupp.single_apply]; decide
+
 /-- Fourth constant-term period `π_{f_⋄}(4) = 36`. -/
 @[simp, grind =] theorem constantTermPeriod_diamondMirrorPoly_four :
     constantTermPeriod diamondMirrorPoly 4 = 36 := by
@@ -979,16 +1073,19 @@ theorem constantTermPeriod_diamondMirrorPoly_one :
   nth_rw 2 [diamondMirrorPoly_sq]
   simp only [mul_add, coeff_add, Finsupp.add_apply, coeff_mul_single_apply, diamondMirrorPoly_sq,
     coeff_single, Finsupp.single_apply]; decide
+
 /-- Third constant-term period `π_{f_{ℙ²}}(3) = 6` of the `ℙ²` mirror Laurent polynomial. -/
 @[simp, grind =] theorem constantTermPeriod_p2MirrorPoly_three :
     constantTermPeriod p2MirrorPoly 3 = 6 := by
   rw [constantTermPeriod_def, pow_succ]; nth_rw 2 [p2MirrorPoly_def]
   simp only [mul_add, coeff_add, Finsupp.add_apply, coeff_mul_single_apply, p2MirrorPoly_sq,
     coeff_single, Finsupp.single_apply]; decide
+
 /-- Strict third-period separation `π_{f_{ℙ²}}(3) = 6 ≠ 0 = π_{f_⋄}(3)`. -/
 theorem constantTermPeriod_p2MirrorPoly_three_ne_diamondMirrorPoly :
     constantTermPeriod p2MirrorPoly 3 ≠ constantTermPeriod diamondMirrorPoly 3 := by
   rw [constantTermPeriod_p2MirrorPoly_three, constantTermPeriod_diamondMirrorPoly_three]; decide
+
 /-- The classical constant-term period sequence of `p2MirrorPoly` is strictly distinct from that
 of `diamondMirrorPoly`. -/
 theorem constantTermPeriod_p2MirrorPoly_ne_diamondMirrorPoly :

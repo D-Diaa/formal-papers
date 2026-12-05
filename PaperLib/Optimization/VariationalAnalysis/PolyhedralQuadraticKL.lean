@@ -87,27 +87,35 @@ variable {ι E : Type*}
 
 /-- The finite pointwise infimum `x ↦ inf_{i ∈ I} Φ i x` over `I : Finset ι`. -/
 def erealFinsetInf (I : Finset ι) (Φ : ι → E → EReal) (x : E) : EReal := I.inf fun i ↦ Φ i x
+
 /-- Definitional unfolding of `VariationalAnalysis.erealFinsetInf`. -/
 theorem erealFinsetInf_def (I : Finset ι) (Φ : ι → E → EReal) (x : E) :
     erealFinsetInf I Φ x = I.inf fun i ↦ Φ i x := rfl
+
 @[simp, grind =] theorem erealFinsetInf_empty (Φ : ι → E → EReal) (x : E) :
     erealFinsetInf ∅ Φ x = ⊤ := Finset.inf_empty
+
 @[simp, grind =] theorem erealFinsetInf_singleton (i : ι) (Φ : ι → E → EReal) (x : E) :
     erealFinsetInf {i} Φ x = Φ i x := Finset.inf_singleton
+
 /-- Every member `i ∈ I` bounds `erealFinsetInf I Φ x` from above. -/
 theorem erealFinsetInf_le_of_mem {I : Finset ι} {Φ : ι → E → EReal} {i : ι} (hi : i ∈ I) (x : E) :
     erealFinsetInf I Φ x ≤ Φ i x := Finset.inf_le hi
+
 /-- Lower-bound characterization of `erealFinsetInf`. -/
 theorem le_erealFinsetInf_iff {I : Finset ι} {Φ : ι → E → EReal} {x : E} {a : EReal} :
     a ≤ erealFinsetInf I Φ x ↔ ∀ i ∈ I, a ≤ Φ i x := Finset.le_inf_iff
+
 /-- Attainment of `erealFinsetInf` on any nonempty finite index set `I`. -/
 theorem exists_mem_erealFinsetInf_eq {I : Finset ι} (hI : I.Nonempty) (Φ : ι → E → EReal) (x : E) :
     ∃ i ∈ I, Φ i x = erealFinsetInf I Φ x :=
   let ⟨i, hi, heq⟩ := Finset.exists_mem_eq_inf I hI fun j ↦ Φ j x; ⟨i, hi, heq.symm⟩
+
 /-- If `erealFinsetInf I Φ x ≠ ⊤`, then `I` is nonempty. -/
 theorem nonempty_of_erealFinsetInf_ne_top {I : Finset ι} {Φ : ι → E → EReal} {x : E}
     (h : erealFinsetInf I Φ x ≠ ⊤) : I.Nonempty :=
   Finset.nonempty_iff_ne_empty.2 fun h0 ↦ h (by simp [h0])
+
 /-- If `Φ i x ≠ ⊥` for every `i ∈ I`, then `erealFinsetInf I Φ x ≠ ⊥`. -/
 theorem erealFinsetInf_ne_bot {I : Finset ι} {Φ : ι → E → EReal} {x : E}
     (h : ∀ i ∈ I, Φ i x ≠ ⊥) : erealFinsetInf I Φ x ≠ ⊥ := by
@@ -118,17 +126,22 @@ theorem erealFinsetInf_ne_bot {I : Finset ι} {Φ : ι → E → EReal} {x : E}
 /-- The active minimizer index set `{i ∈ I | Φ i x = erealFinsetInf I Φ x}` at `x : E`. -/
 def erealActiveMinSet (I : Finset ι) (Φ : ι → E → EReal) (x : E) : Set ι :=
   {i ∈ (I : Set ι) | Φ i x = erealFinsetInf I Φ x}
+
 /-- Definitional unfolding of `VariationalAnalysis.erealActiveMinSet`. -/
 theorem erealActiveMinSet_def (I : Finset ι) (Φ : ι → E → EReal) (x : E) :
     erealActiveMinSet I Φ x = {i ∈ (I : Set ι) | Φ i x = erealFinsetInf I Φ x} := rfl
+
 @[simp, grind =] theorem mem_erealActiveMinSet_iff {I : Finset ι} {Φ : ι → E → EReal}
     {x : E} {i : ι} : i ∈ erealActiveMinSet I Φ x ↔ i ∈ I ∧ Φ i x = erealFinsetInf I Φ x := Iff.rfl
+
 /-- Every active index in `erealActiveMinSet I Φ x` belongs to `I`. -/
 theorem erealActiveMinSet_subset (I : Finset ι) (Φ : ι → E → EReal) (x : E) :
     erealActiveMinSet I Φ x ⊆ (I : Set ι) := fun _ h ↦ h.1
+
 /-- The active minimizer index set `erealActiveMinSet I Φ x` is finite. -/
 theorem finite_erealActiveMinSet (I : Finset ι) (Φ : ι → E → EReal) (x : E) :
     (erealActiveMinSet I Φ x).Finite := I.finite_toSet.subset (erealActiveMinSet_subset I Φ x)
+
 /-- Whenever `I` is nonempty, `erealActiveMinSet I Φ x` is nonempty at every `x : E`. -/
 theorem nonempty_erealActiveMinSet {I : Finset ι} (hI : I.Nonempty) (Φ : ι → E → EReal) (x : E) :
     (erealActiveMinSet I Φ x).Nonempty :=
@@ -306,9 +319,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The quadratic functional `x ↦ (1 / 2) * ⟪x, Q x⟫_ℝ + ⟪q₁, x⟫_ℝ + q₀`. -/
 def selfAdjointQuad (Q : E →L[ℝ] E) (q₁ : E) (q₀ : ℝ) (x : E) : ℝ :=
   (1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ + ⟪q₁, x⟫_ℝ + q₀
+
 /-- Definitional unfolding of `VariationalAnalysis.selfAdjointQuad`. -/
 theorem selfAdjointQuad_def (Q : E →L[ℝ] E) (q₁ : E) (q₀ : ℝ) (x : E) :
     selfAdjointQuad Q q₁ q₀ x = (1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ + ⟪q₁, x⟫_ℝ + q₀ := rfl
+
 @[simp, grind =] theorem selfAdjointQuad_zero (Q : E →L[ℝ] E) (q₁ : E) (q₀ : ℝ) :
     selfAdjointQuad Q q₁ q₀ 0 = q₀ := by simp [selfAdjointQuad]
 
@@ -380,10 +395,12 @@ variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def polyhedralActiveSlice (a : ι → E) (b : ι → ℝ) (J : Finset ι) :
     Set (WithLp 2 (E × EuclideanSpace ℝ J)) :=
   {p | (∀ i, ⟪a i, p.fst⟫_ℝ ≤ b i) ∧ (∀ j : J, ⟪a j.1, p.fst⟫_ℝ = b j.1) ∧ ∀ j : J, 0 ≤ p.snd j}
+
 /-- Definitional unfolding of `VariationalAnalysis.polyhedralActiveSlice`. -/
 theorem polyhedralActiveSlice_def (a : ι → E) (b : ι → ℝ) (J : Finset ι) :
     polyhedralActiveSlice a b J = {p | (∀ i, ⟪a i, p.fst⟫_ℝ ≤ b i) ∧
       (∀ j : J, ⟪a j.1, p.fst⟫_ℝ = b j.1) ∧ ∀ j : J, 0 ≤ p.snd j} := rfl
+
 @[simp, grind =] theorem mem_polyhedralActiveSlice_iff {a : ι → E} {b : ι → ℝ} {J : Finset ι}
     {p : WithLp 2 (E × EuclideanSpace ℝ J)} :
     p ∈ polyhedralActiveSlice a b J ↔ (∀ i, ⟪a i, p.fst⟫_ℝ ≤ b i) ∧
@@ -413,10 +430,12 @@ theorem isConvexPolyhedron_polyhedralActiveSlice [Finite ι] (a : ι → E) (b :
 def polyhedralKKTSlice (Q : E →L[ℝ] E) (q₁ : E) (a : ι → E) (b : ι → ℝ) (J : Finset ι) :
     Set (WithLp 2 (E × EuclideanSpace ℝ J)) :=
   {p ∈ polyhedralActiveSlice a b J | Q p.fst + ∑ j : J, p.snd j • a j.1 = -q₁}
+
 /-- Definitional unfolding of `VariationalAnalysis.polyhedralKKTSlice`. -/
 theorem polyhedralKKTSlice_def (Q : E →L[ℝ] E) (q₁ : E) (a : ι → E) (b : ι → ℝ) (J : Finset ι) :
     polyhedralKKTSlice Q q₁ a b J =
       {p ∈ polyhedralActiveSlice a b J | Q p.fst + ∑ j : J, p.snd j • a j.1 = -q₁} := rfl
+
 @[simp, grind =] theorem mem_polyhedralKKTSlice_iff {Q : E →L[ℝ] E} {q₁ : E} {a : ι → E}
     {b : ι → ℝ} {J : Finset ι} {p : WithLp 2 (E × EuclideanSpace ℝ J)} :
     p ∈ polyhedralKKTSlice Q q₁ a b J ↔

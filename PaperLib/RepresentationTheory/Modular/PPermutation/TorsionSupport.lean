@@ -56,18 +56,22 @@ section PPowerTorsion
 such that $p^n \cdot m = 0$ for all $m \in M$. -/
 def IsPPowerTorsionModule (p : ℕ) (M : Type*) [AddCommMonoid M] : Prop :=
   ∃ n : ℕ, ∀ m : M, (p ^ n) • m = 0
+
 /-- Unfolding equivalence for `MulAction.IsPPowerTorsionModule`. -/
 @[simp, grind =] lemma isPPowerTorsionModule_iff (p : ℕ) (M : Type*) [AddCommMonoid M] :
     IsPPowerTorsionModule p M ↔ ∃ n : ℕ, ∀ m : M, (p ^ n) • m = 0 := Iff.rfl
+
 /-- Additive equivalence preserves `MulAction.IsPPowerTorsionModule`. -/
 theorem isPPowerTorsionModule_congr {p : ℕ} {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
     (e : M ≃+ N) : IsPPowerTorsionModule p M ↔ IsPPowerTorsionModule p N :=
   ⟨fun ⟨n, hn⟩ ↦ ⟨n, fun y ↦ by rw [← e.apply_symm_apply y, ← map_nsmul, hn, map_zero]⟩,
     fun ⟨n, hn⟩ ↦ ⟨n, fun x ↦ e.injective (by rw [map_nsmul, hn, map_zero])⟩⟩
+
 /-- Submodules of uniformly $p$-power torsion modules are uniformly $p$-power torsion. -/
 theorem IsPPowerTorsionModule.submodule {p : ℕ} {R M : Type*} [Semiring R] [AddCommMonoid M]
     [Module R M] (hM : IsPPowerTorsionModule p M) (N : Submodule R M) :
     IsPPowerTorsionModule p N := let ⟨n, hn⟩ := hM; ⟨n, fun x ↦ Subtype.ext (hn x.1)⟩
+
 /-- Quotients of uniformly $p$-power torsion modules are uniformly $p$-power torsion. -/
 theorem IsPPowerTorsionModule.quotient {p : ℕ} {R M : Type*} [Ring R] [AddCommGroup M]
     [Module R M] (hM : IsPPowerTorsionModule p M) (N : Submodule R M) :
@@ -75,6 +79,7 @@ theorem IsPPowerTorsionModule.quotient {p : ℕ} {R M : Type*} [Ring R] [AddComm
   let ⟨n, hn⟩ := hM
   ⟨n, fun y ↦ Submodule.Quotient.induction_on N y fun x ↦ by
     rw [← Submodule.Quotient.mk_smul, hn x, Submodule.Quotient.mk_zero]⟩
+
 /-- Finite products of uniformly $p$-power torsion monoids are uniformly $p$-power torsion. -/
 theorem IsPPowerTorsionModule.pi {p : ℕ} {ι : Type*} [Finite ι] {M : ι → Type*}
     [∀ i, AddCommMonoid (M i)] (h : ∀ i, IsPPowerTorsionModule p (M i)) :
@@ -83,9 +88,11 @@ theorem IsPPowerTorsionModule.pi {p : ℕ} {ι : Type*} [Finite ι] {M : ι → 
   refine ⟨Finset.univ.sup n, fun f ↦ funext fun i ↦ ?_⟩
   rw [Pi.smul_apply, Pi.zero_apply, ← Nat.sub_add_cancel (Finset.le_sup (Finset.mem_univ i)),
     pow_add, mul_smul, hn i, smul_zero]
+
 /-- For any $p \in \mathbb{N}$, $\mathbb{Z}/p\mathbb{Z}$ is uniformly $p$-power torsion. -/
 theorem isPPowerTorsionModule_zmod (p : ℕ) : IsPPowerTorsionModule p (ZMod p) :=
   ⟨1, fun _ ↦ by simp [CharP.cast_eq_zero]⟩
+
 /-- For any prime $p$, $\mathbb{Z}$ is not uniformly $p$-power torsion. -/
 theorem not_isPPowerTorsionModule_int {p : ℕ} (hp : p.Prime) : ¬ IsPPowerTorsionModule p ℤ := by
   rintro ⟨n, hn⟩; have h1 := hn (1 : ℤ); rw [nsmul_one] at h1
@@ -98,22 +105,27 @@ g \cdot x \in N$. -/
 def IsGInvariantSubmodule (G : Type*) [Monoid G] {R M : Type*} [Semiring R] [AddCommMonoid M]
     [Module R M] [DistribMulAction G M] (N : Submodule R M) : Prop :=
   ∀ (g : G), ∀ x ∈ N, g • x ∈ N
+
 @[simp, grind =] lemma isGInvariantSubmodule_iff {G R M : Type*} [Monoid G] [Semiring R]
     [AddCommMonoid M] [Module R M] [DistribMulAction G M] {N : Submodule R M} :
     IsGInvariantSubmodule G N ↔ ∀ (g : G), ∀ x ∈ N, g • x ∈ N := Iff.rfl
+
 /-- The zero submodule $\bot \le M$ is $G$-invariant. -/
 theorem IsGInvariantSubmodule.bot {G R M : Type*} [Monoid G] [Semiring R] [AddCommMonoid M]
     [Module R M] [DistribMulAction G M] : IsGInvariantSubmodule G (⊥ : Submodule R M) := by
   intro g x hx; rw [Submodule.mem_bot] at hx ⊢; rw [hx, smul_zero]
+
 /-- The ambient submodule $\top \le M$ is $G$-invariant. -/
 theorem IsGInvariantSubmodule.top {G R M : Type*} [Monoid G] [Semiring R] [AddCommMonoid M]
     [Module R M] [DistribMulAction G M] : IsGInvariantSubmodule G (⊤ : Submodule R M) :=
   fun _ _ _ ↦ Submodule.mem_top
+
 /-- The intersection of two $G$-invariant submodules is $G$-invariant. -/
 theorem IsGInvariantSubmodule.inf {G R M : Type*} [Monoid G] [Semiring R] [AddCommMonoid M]
     [Module R M] [DistribMulAction G M] {N₁ N₂ : Submodule R M}
     (h₁ : IsGInvariantSubmodule G N₁) (h₂ : IsGInvariantSubmodule G N₂) :
     IsGInvariantSubmodule G (N₁ ⊓ N₂) := fun g x ⟨hx₁, hx₂⟩ ↦ ⟨h₁ g x hx₁, h₂ g x hx₂⟩
+
 /-- Restricted distributive $G$-action on a $G$-invariant submodule $N \le M$. -/
 @[instance_reducible]
 def IsGInvariantSubmodule.submoduleDistribMulAction {G R M : Type*} [Monoid G] [Semiring R]
@@ -124,6 +136,7 @@ def IsGInvariantSubmodule.submoduleDistribMulAction {G R M : Type*} [Monoid G] [
   mul_smul g₁ g₂ x := Subtype.ext (mul_smul g₁ g₂ x.1)
   smul_zero g := Subtype.ext (smul_zero g)
   smul_add g x₁ x₂ := Subtype.ext (smul_add g x₁.1 x₂.1)
+
 /-- Quotient distributive $G$-action on $M / N$ for a $G$-invariant submodule $N \le M$. -/
 @[instance_reducible]
 def IsGInvariantSubmodule.quotientDistribMulAction {G R M : Type*} [Group G] [Ring R]
@@ -137,6 +150,7 @@ def IsGInvariantSubmodule.quotientDistribMulAction {G R M : Type*} [Group G] [Ri
     (DistribMulAction.toAddMonoidEnd G M g) (hN g))
   smul_add g := map_add (QuotientAddGroup.map N.toAddSubgroup N.toAddSubgroup
     (DistribMulAction.toAddMonoidEnd G M g) (hN g))
+
 /-- Quotient $G$-action and $R$-scalar multiplication commute on $M / N$. -/
 theorem IsGInvariantSubmodule.quotient_smulCommClass {G R M : Type*} [Group G] [Ring R]
     [AddCommGroup M] [Module R M] [DistribMulAction G M] [SMulCommClass G R M]
@@ -193,6 +207,7 @@ theorem exists_ne_zero_mem_fixedPoints_of_prime_smul_eq_zero [Finite G] {p : ℕ
   obtain ⟨b, hb_fix, hb_ne⟩ := hG.exists_fixed_point_of_prime_dvd_card_of_fixed_point H hp_dvd
     (show (0 : H) ∈ fixedPoints G H from fun g ↦ Subtype.ext (smul_zero g))
   exact ⟨b.1, fun g ↦ congrArg Subtype.val (hb_fix g), fun h0 ↦ hb_ne (Subtype.ext h0.symm)⟩
+
 /-- If a finite $p$-group $G$ acts additively on $M$ and $0 \neq x \in M$ satisfies
 $p^n \cdot x = 0$, then $M$ contains a nonzero $G$-fixed element. -/
 theorem exists_ne_zero_mem_fixedPoints_of_prime_pow_smul_eq_zero [Finite G] {p : ℕ} (hp : p.Prime)
@@ -222,6 +237,7 @@ theorem fixedPointsSubmodule_ne_bot_of_isPPowerTorsionModule [Finite G] [Nontriv
   have hz_mem : z ∈ fixedPointsSubmodule R M (⊤ : Subgroup G) :=
     mem_fixedPointsSubmodule_iff.mpr fun g ↦ hz_fix g.1
   rw [hbot, Submodule.mem_bot] at hz_mem; exact hz_ne hz_mem
+
 /-- For any uniformly $p$-power torsion $R[G]$-module $M$ over a finite $p$-group $G$,
 $\mathrm{Supp}_R(M^G) = \mathrm{Supp}_R(M)$. -/
 theorem support_fixedPointsSubmodule_eq [Finite G] {p : ℕ} (hp : p.Prime) (hG : IsPGroup p G)
@@ -272,20 +288,25 @@ $\mathfrak{p} \in \mathrm{Supp}_R(M)$ and every $\mathfrak{q} \in \mathrm{Supp}_
 $\mathfrak{q} \le \mathfrak{p}$ satisfies $\mathfrak{p} \le \mathfrak{q}$. -/
 def IsMinimalSupportPrime (p : PrimeSpectrum R) : Prop :=
   p ∈ Module.support R M ∧ ∀ q ∈ Module.support R M, q ≤ p → p ≤ q
+
 @[simp, grind =] lemma isMinimalSupportPrime_iff (p : PrimeSpectrum R) :
     IsMinimalSupportPrime R M p ↔
       p ∈ Module.support R M ∧ ∀ q ∈ Module.support R M, q ≤ p → p ≤ q := Iff.rfl
+
 /-- Characterization of `MulAction.IsMinimalSupportPrime` via order-theoretic `Minimal`. -/
 theorem isMinimalSupportPrime_iff_minimal (p : PrimeSpectrum R) :
     IsMinimalSupportPrime R M p ↔ Minimal (· ∈ Module.support R M) p := Iff.rfl
+
 /-- Any prime $q \in \mathrm{Supp}_R(M)$ contained in a minimal support prime $p$ equals $p$. -/
 theorem IsMinimalSupportPrime.eq_of_le {p q : PrimeSpectrum R}
     (hp : IsMinimalSupportPrime R M p) (hq : q ∈ Module.support R M) (hle : q ≤ p) : q = p :=
   le_antisymm hle (hp.2 q hq hle)
+
 /-- Positive witness: $\bot \in \mathrm{Spec}(\mathbb{Z})$ is minimal in
 $\mathrm{Supp}_{\mathbb{Z}}(\mathbb{Z})$. -/
 theorem isMinimalSupportPrime_bot_int : IsMinimalSupportPrime ℤ ℤ ⊥ :=
   ⟨Module.mem_support_iff'.mpr ⟨(1 : ℤ), fun r hr h ↦ hr (by simpa using h)⟩, fun _ _ _ ↦ bot_le⟩
+
 /-- Negative witness: $\mathrm{Supp}_{\mathbb{Z}}(\mathbb{Z})$ has a non-minimal prime. -/
 theorem exists_mem_support_not_isMinimalSupportPrime_int :
     ∃ p : PrimeSpectrum ℤ, p ∈ Module.support ℤ ℤ ∧ ¬ IsMinimalSupportPrime ℤ ℤ p := by
@@ -296,13 +317,16 @@ theorem exists_mem_support_not_isMinimalSupportPrime_int :
   · have h2 : (2 : ℤ) ∈ (⊥ : Ideal ℤ) :=
       h.2 ⊥ isMinimalSupportPrime_bot_int.1 bot_le (Ideal.mem_span_singleton_self 2)
     simp at h2
+
 variable (R M) in
 /-- Localized composition length $\mathrm{length}_{R_{\mathfrak{p}}}(M_{\mathfrak{p}}) \in
 \mathbb{N}_\infty$. -/
 noncomputable def localizedLength (p : PrimeSpectrum R) : ℕ∞ :=
   Module.length (Localization.AtPrime p.asIdeal) (LocalizedModule p.asIdeal.primeCompl M)
+
 @[simp, grind =] lemma localizedLength_eq (p : PrimeSpectrum R) : localizedLength R M p =
     Module.length (Localization.AtPrime p.asIdeal) (LocalizedModule p.asIdeal.primeCompl M) := rfl
+
 /-- For a finitely generated module $M$ over a Noetherian commutative ring $R$ and any minimal
 prime $\mathfrak{p}$ of $\mathrm{Supp}_R(M)$, $\mathrm{length}_{R_{\mathfrak{p}}}(M_{\mathfrak{p}})
 < \infty$. -/
@@ -340,6 +364,7 @@ theorem localizedLength_lt_top_of_minimal_support [IsNoetherianRing R] [Module.F
   rw [localizedLength_eq,
     Module.length_eq_of_surjective (R := Rₚ ⧸ I) (S := Rₚ) (M := Mₚ) Ideal.Quotient.mk_surjective]
   exact Module.length_ne_top
+
 /-- If $\mathfrak{p} \in \mathrm{Supp}_R(N)$ and $M_{\mathfrak{p}}$ has finite length, then
 $\mathrm{length}_{R_{\mathfrak{p}}}((M / N)_{\mathfrak{p}}) <
 \mathrm{length}_{R_{\mathfrak{p}}}(M_{\mathfrak{p}})$. -/
@@ -355,6 +380,7 @@ theorem localizedLength_quotient_lt_of_mem_support (N : Submodule R M)
   have : Nontrivial (LocalizedModule S N) := Module.mem_support_iff.mp hpN
   rw [hadd]; exact ENat.lt_add_left (fun htop ↦ hfin.ne (by rw [hadd, htop, add_top]))
     Module.length_pos
+
 /-- Strict localized length decrease upon quotienting by $M^G$ at minimal support primes. -/
 theorem localizedLength_quotient_fixedPointsSubmodule_lt {G : Type*} [Group G]
     [DistribMulAction G M] [SMulCommClass G R M] [IsNoetherianRing R] [Module.Finite R M]
@@ -366,6 +392,7 @@ theorem localizedLength_quotient_fixedPointsSubmodule_lt {G : Type*} [Group G]
     rw [support_fixedPointsSubmodule_eq hp hG htors]; exact hmin.1
   exact localizedLength_quotient_lt_of_mem_support (fixedPointsSubmodule R M (⊤ : Subgroup G))
     hsupp (localizedLength_lt_top_of_minimal_support hmin)
+
 /-- Combined strict localized length decrease and finiteness at minimal primes of
 $\mathrm{Supp}_R(M)$. -/
 theorem localizedLength_quotient_fixedPointsSubmodule_lt_and_lt_top {G : Type*} [Group G]
@@ -401,6 +428,7 @@ theorem InTrivialActionThickClosure.isGInvariantSubmodule {F : Submodule R M}
   | step _ hle htriv _ =>
     intro g x hx; rw [(sub_add_cancel (g • x) x).symm]
     exact Submodule.add_mem _ (hle (htriv g x hx)) hx
+
 /-- Obstruction criterion for `MulAction.InTrivialActionThickClosure`. -/
 theorem InTrivialActionThickClosure.le_of_closed_step {P : Submodule R M}
     (hstep : ∀ (x : M), (∀ g : G, g • x - x ∈ P) → x ∈ P)
@@ -423,8 +451,10 @@ def trivialActionStepSubmodule (F : Submodule R M) : Submodule R M where
   smul_mem' r {a} ha g :=
     ((congrArg (· - r • a) (smul_comm g r a)).trans (smul_sub r (g • a) a).symm).symm ▸
       F.smul_mem r (ha g)
+
 @[simp, grind =] lemma mem_trivialActionStepSubmodule_iff {F : Submodule R M} {x : M} :
     x ∈ trivialActionStepSubmodule G F ↔ ∀ g : G, g • x - x ∈ F := Iff.rfl
+
 /-- Every $G$-invariant $R$-submodule of a uniformly $p$-power torsion Noetherian $R[G]$-module
 over a finite $p$-group $G$ belongs to `MulAction.InTrivialActionThickClosure`. -/
 theorem IsGInvariantSubmodule.inTrivialActionThickClosure_of_isPPowerTorsion [IsNoetherian R M]
@@ -463,6 +493,7 @@ theorem IsGInvariantSubmodule.inTrivialActionThickClosure_of_isPPowerTorsion [Is
       rw [heq]; exact F.sub_mem (hx (g * h)) (hx h)
     exact ih F' (lt_of_le_of_ne hFF' fun heq ↦ hm₁_not_F (heq ▸ hm₁_F')) inf_le_left
       (hN.inf hStep_inv) (InTrivialActionThickClosure.step hF hFF' fun g _ hx ↦ hx.2 g)
+
 /-- Specialization of `IsGInvariantSubmodule.inTrivialActionThickClosure_of_isPPowerTorsion` to
 finitely generated modules over Noetherian commutative rings. -/
 theorem IsGInvariantSubmodule.inTrivialActionThickClosure_of_isNoetherianRing
@@ -485,6 +516,7 @@ theorem not_isGInvariantSubmodule_range_single_perm_fin_two (R : Type*) [CommRin
     Equiv.swap_apply_right, Pi.single_eq_same,
     Pi.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0)] at h1
   exact zero_ne_one h1
+
 /-- Positive witness for `MulAction.InTrivialActionThickClosure` on $\mathrm{Fin}\,2 \to
 \mathbb{Z}/2\mathbb{Z}$ under $\mathfrak{S}_2$. -/
 theorem inTrivialActionThickClosure_top_perm_fin_two_zmod_two :
@@ -493,6 +525,7 @@ theorem inTrivialActionThickClosure_top_perm_fin_two_zmod_two :
   have hcard : Nat.card (Equiv.Perm (Fin 2)) = 2 ^ 1 := by rw [Nat.card_eq_fintype_card]; decide
   exact IsGInvariantSubmodule.top.inTrivialActionThickClosure_of_isNoetherianRing Nat.prime_two
     (IsPGroup.of_card hcard) (IsPPowerTorsionModule.pi fun _ ↦ isPPowerTorsionModule_zmod 2)
+
 /-- Negative witness for `MulAction.InTrivialActionThickClosure` on $\mathrm{Fin}\,2 \to
 \mathbb{Z}/3\mathbb{Z}$ under $\mathfrak{S}_2$. -/
 theorem not_inTrivialActionThickClosure_top_perm_fin_two_zmod_three :

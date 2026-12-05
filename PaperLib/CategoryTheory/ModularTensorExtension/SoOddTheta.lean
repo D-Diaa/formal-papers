@@ -7,14 +7,16 @@ module
 public import PaperLib.CategoryTheory.ModularTensorExtension.SoOddLift
 
 /-!
-# Type-$B_r$ Quasi-$R$-Matrix Factor $\Theta_{M, S}$ and Full Intertwining Theorem
+# Type-$B_r$ Quasi-$R$-Matrix Factor $\Theta_{M, S}$ and Swap-Diagonal Intertwining
 
-This file constructs the explicit rank-$r$ spinor quasi-$R$-matrix factor
+This file establishes Block-1 $q$-commutativity (`soOddB1Op_qComm_soOddB1Op`), constructs the
+explicit rank-$r$ spinor quasi-$R$-matrix factor
 $\Theta_{M, S} = \Theta^{(0)} \Theta^{(1)} \cdots \Theta^{(r-1)}$ on $M \otimes S$ (with
-$\Theta^{(i)} = 1 + \Delta^{(i)}$ and $(\Delta^{(i)})^2 = 0$), the diagonal weight factor
-`diagPlus` satisfying `diagPlus⁻¹ * Δ^{op}(X) * diagPlus = \widetilde{Δ}(X)`, and proves that
-$\Theta_{M, S}$ intertwines $\Delta(E_k), \Delta(F_k)$ with
-$\widetilde{\Delta}(E_k), \widetilde{\Delta}(F_k)$ for every $0 \le k < r$ under `SoOddQReg s`.
+$\Theta^{(i)} = 1 + \Delta^{(i)}$, $(\Delta^{(i)})^2 = 0$, explicit inverse `thetaMSInv`,
+rank-lift compatibility, base-change compatibility, and weight preservation), and defines the
+diagonal weight-pairing matrix `soOddDiagPlus` and swap-diagonal matrix `soOddSwapDiag`,
+proving that `soOddSwapDiag` intertwines the $S \otimes M$ action of $E_k, F_k$ with the
+twisted coproducts $\widetilde{\Delta}(E_k), \widetilde{\Delta}(F_k)$ (`soOddTdE`, `soOddTdF`).
 -/
 
 @[expose] public section
@@ -641,7 +643,7 @@ lemma thetaMS_wt {r : ℕ} {s : Rˣ} {ι : Type} [Fintype ι] [DecidableEq ι]
 
 end ThetaDefs
 
-/-! ### 3. Coproduct Shorthands, Diagonal Weight Factor `diagPlus`, and Rank-Lift Compatibility -/
+/-! ### 3. Coproduct Shorthands, `soOddDiagPlus`, `soOddSwapDiag`, and Rank-Lift Compatibility -/
 
 section CoproductAndDiag
 

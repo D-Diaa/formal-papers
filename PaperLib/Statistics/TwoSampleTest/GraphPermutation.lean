@@ -70,57 +70,75 @@ variable {N : ℕ}
 /-- Symmetrizes a weight matrix `W` via $\frac{1}{2}(W + W^{\mathsf{T}})$. -/
 def graphSymmetrize (W : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (2 : ℝ)⁻¹ • (W + W.transpose)
+
 /-- Definitional unfolding of `graphSymmetrize`. -/
 theorem graphSymmetrize_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphSymmetrize W = (2 : ℝ)⁻¹ • (W + W.transpose) := rfl
+
 /-- Entrywise evaluation of `graphSymmetrize`. -/
 @[simp, grind =] theorem graphSymmetrize_apply (W : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) :
     graphSymmetrize W i j = (2 : ℝ)⁻¹ * (W i j + W j i) := rfl
+
 /-- The symmetrized weight matrix `graphSymmetrize W` is always symmetric. -/
 @[simp] theorem isSymm_graphSymmetrize (W : Matrix (Fin N) (Fin N) ℝ) :
     (graphSymmetrize W).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, graphSymmetrize_apply, add_comm]
+
 /-- If `W` is already symmetric, `graphSymmetrize W = W`. -/
 theorem graphSymmetrize_eq_self {W : Matrix (Fin N) (Fin N) ℝ} (hW : W.IsSymm) :
     graphSymmetrize W = W := by ext i j; rw [graphSymmetrize_apply, ← hW.apply i j]; ring
+
 /-- A weight matrix `W` is hollow if all its diagonal entries vanish ($\forall i,\, W_{ii} = 0$). -/
 def IsHollowMatrix (W : Matrix (Fin N) (Fin N) ℝ) : Prop := ∀ i : Fin N, W i i = 0
+
 /-- Definitional unfolding of `IsHollowMatrix`. -/
 theorem isHollowMatrix_def (W : Matrix (Fin N) (Fin N) ℝ) :
     IsHollowMatrix W ↔ ∀ i : Fin N, W i i = 0 := Iff.rfl
+
 /-- Diagonal vanishing characterization of `IsHollowMatrix`. -/
 @[simp, grind =] theorem isHollowMatrix_iff (W : Matrix (Fin N) (Fin N) ℝ) :
     IsHollowMatrix W ↔ ∀ i : Fin N, W i i = 0 := Iff.rfl
+
 /-- Diagonal entries of a hollow matrix vanish. -/
 theorem IsHollowMatrix.apply_self {W : Matrix (Fin N) (Fin N) ℝ} (hW : IsHollowMatrix W)
     (i : Fin N) : W i i = 0 := hW i
+
 /-- Symmetrizing a hollow matrix preserves hollowness. -/
 theorem isHollowMatrix_graphSymmetrize {W : Matrix (Fin N) (Fin N) ℝ} (hW : IsHollowMatrix W) :
     IsHollowMatrix (graphSymmetrize W) := fun i ↦ by simp [hW i]
+
 /-- The $i$-th row sum $W_{i\cdot} = \sum_{j=1}^N W_{ij}$ of a weight matrix `W`. -/
 def graphRowSum (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ := ∑ j : Fin N, W i j
+
 /-- Definitional unfolding of `graphRowSum`. -/
 theorem graphRowSum_def (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     graphRowSum W i = ∑ j : Fin N, W i j := rfl
+
 /-- Pointwise evaluation of `graphRowSum`. -/
 @[simp, grind =] theorem graphRowSum_apply (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     graphRowSum W i = ∑ j : Fin N, W i j := rfl
+
 /-- For a symmetric matrix `W`, summing the $j$-th column equals `graphRowSum W j`. -/
 theorem sum_col_eq_graphRowSum {W : Matrix (Fin N) (Fin N) ℝ} (hW : W.IsSymm) (j : Fin N) :
     (∑ i : Fin N, W i j) = graphRowSum W j :=
   Finset.sum_congr rfl fun i _ ↦ by simpa using (hW.apply i j).symm
+
 /-- Total edge-weight sum $W_1 = \sum_{i=1}^N \sum_{j=1}^N W_{ij}$. -/
 def graphWeightSum1 (W : Matrix (Fin N) (Fin N) ℝ) : ℝ := ∑ i : Fin N, ∑ j : Fin N, W i j
+
 /-- Definitional unfolding of `graphWeightSum1`. -/
 theorem graphWeightSum1_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum1 W = ∑ i : Fin N, ∑ j : Fin N, W i j := rfl
+
 /-- Expresses `graphWeightSum1 W` as the sum of vertex row sums $\sum_i W_{i\cdot}$. -/
 theorem graphWeightSum1_eq_sum_graphRowSum (W : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum1 W = ∑ i : Fin N, graphRowSum W i := rfl
+
 /-- Transposing `W` preserves `graphWeightSum1`. -/
 @[simp] theorem graphWeightSum1_transpose (W : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum1 W.transpose = graphWeightSum1 W := by
   simpa [graphWeightSum1] using Finset.sum_comm
+
 /-- Symmetrizing `W` preserves `graphWeightSum1`. -/
 @[simp] theorem graphWeightSum1_graphSymmetrize (W : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum1 (graphSymmetrize W) = graphWeightSum1 W := by
@@ -128,64 +146,81 @@ theorem graphWeightSum1_eq_sum_graphRowSum (W : Matrix (Fin N) (Fin N) ℝ) :
   have htr : (∑ x : Fin N, ∑ y : Fin N, W y x) = ∑ x : Fin N, ∑ y : Fin N, W x y :=
     Finset.sum_comm
   rw [htr]; ring
+
 /-- Frobenius inner product $W_2(W, W') = \sum_{i=1}^N \sum_{j=1}^N W_{ij} W'_{ij}$. -/
 def graphWeightSum2 (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ∑ i : Fin N, ∑ j : Fin N, W i j * W' i j
+
 /-- Definitional unfolding of `graphWeightSum2`. -/
 theorem graphWeightSum2_def (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum2 W W' = ∑ i : Fin N, ∑ j : Fin N, W i j * W' i j := rfl
+
 /-- Symmetry of `graphWeightSum2`. -/
 theorem graphWeightSum2_comm (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum2 W W' = graphWeightSum2 W' W := by simp only [graphWeightSum2, mul_comm]
+
 /-- Shared-vertex two-edge weight sum $W_3(W, W') = \sum_{i,j,r=1}^N W_{ij} W'_{ir}$. -/
 def graphWeightSum3 (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ∑ i : Fin N, ∑ j : Fin N, ∑ r : Fin N, W i j * W' i r
+
 /-- Definitional unfolding of `graphWeightSum3`. -/
 theorem graphWeightSum3_def (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum3 W W' = ∑ i : Fin N, ∑ j : Fin N, ∑ r : Fin N, W i j * W' i r := rfl
+
 /-- Factorizes $W_3(W, W')$ into the inner product of row sums $\sum_i W_{i\cdot} W'_{i\cdot}$. -/
 theorem graphWeightSum3_eq_sum_mul_graphRowSum (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum3 W W' = ∑ i : Fin N, graphRowSum W i * graphRowSum W' i := by
   simp only [graphWeightSum3, graphRowSum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [Finset.mul_sum]
+
 /-- Symmetry of `graphWeightSum3`. -/
 theorem graphWeightSum3_comm (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphWeightSum3 W W' = graphWeightSum3 W' W := by
   simp only [graphWeightSum3_eq_sum_mul_graphRowSum, mul_comm]
+
 /-- Centered Frobenius weight invariant $\widetilde{W}_2 = W_2 - W_1(W)W_1(W')/(N(N-1))$. -/
 def graphCenteredWeight2 (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphWeightSum2 W W' - graphWeightSum1 W * graphWeightSum1 W' / ((N : ℝ) * ((N : ℝ) - 1))
+
 /-- Definitional unfolding of `graphCenteredWeight2`. -/
 theorem graphCenteredWeight2_def (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCenteredWeight2 W W' =
       graphWeightSum2 W W' - graphWeightSum1 W * graphWeightSum1 W' / ((N : ℝ) * ((N : ℝ) - 1)) :=
   rfl
+
 /-- Symmetry of `graphCenteredWeight2`. -/
 theorem graphCenteredWeight2_comm (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCenteredWeight2 W W' = graphCenteredWeight2 W' W := by
   rw [graphCenteredWeight2, graphCenteredWeight2, graphWeightSum2_comm,
     mul_comm (graphWeightSum1 W)]
+
 /-- Centered row-sum inner product invariant $\widetilde{W}_3 = W_3 - W_1(W)W_1(W')/N$. -/
 def graphCenteredWeight3 (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphWeightSum3 W W' - graphWeightSum1 W * graphWeightSum1 W' / (N : ℝ)
+
 /-- Definitional unfolding of `graphCenteredWeight3`. -/
 theorem graphCenteredWeight3_def (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCenteredWeight3 W W' =
       graphWeightSum3 W W' - graphWeightSum1 W * graphWeightSum1 W' / (N : ℝ) := rfl
+
 /-- Symmetry of `graphCenteredWeight3`. -/
 theorem graphCenteredWeight3_comm (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCenteredWeight3 W W' = graphCenteredWeight3 W' W := by
   rw [graphCenteredWeight3, graphCenteredWeight3, graphWeightSum3_comm,
     mul_comm (graphWeightSum1 W)]
+
 /-- Centered vertex row-sum vector $\widetilde{W}_{i\cdot} = W_{i\cdot} - W_1(W) / N$. -/
 def graphCenteredRowVec (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ :=
   graphRowSum W i - graphWeightSum1 W / (N : ℝ)
+
 /-- Definitional unfolding of `graphCenteredRowVec`. -/
 theorem graphCenteredRowVec_def (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     graphCenteredRowVec W i = graphRowSum W i - graphWeightSum1 W / (N : ℝ) := rfl
+
 /-- Pointwise evaluation of `graphCenteredRowVec`. -/
 @[simp, grind =] theorem graphCenteredRowVec_apply (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     graphCenteredRowVec W i = graphRowSum W i - graphWeightSum1 W / (N : ℝ) := rfl
+
 /-- The entries of `graphCenteredRowVec W` sum to zero for $N \ge 1$. -/
 theorem sum_graphCenteredRowVec_eq_zero (hN : 1 ≤ N) (W : Matrix (Fin N) (Fin N) ℝ) :
     (∑ i : Fin N, graphCenteredRowVec W i) = 0 := by
@@ -193,25 +228,30 @@ theorem sum_graphCenteredRowVec_eq_zero (hN : 1 ≤ N) (W : Matrix (Fin N) (Fin 
   simp only [graphCenteredRowVec_apply, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, ← graphWeightSum1_eq_sum_graphRowSum]
   rw [mul_div_cancel₀ _ hN0, sub_self]
+
 /-- Double-centered hollow edge-residual matrix $\widehat{\mathbf{W}}$. -/
 def graphDoubleCenteredMatrix (W : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0
     else W i j - graphWeightSum1 W / ((N : ℝ) * ((N : ℝ) - 1)) -
       (graphCenteredRowVec W i + graphCenteredRowVec W j) / ((N : ℝ) - 2)
+
 /-- Definitional unfolding of `graphDoubleCenteredMatrix`. -/
 theorem graphDoubleCenteredMatrix_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphDoubleCenteredMatrix W = Matrix.of fun i j ↦ if i = j then 0
       else W i j - graphWeightSum1 W / ((N : ℝ) * ((N : ℝ) - 1)) -
         (graphCenteredRowVec W i + graphCenteredRowVec W j) / ((N : ℝ) - 2) := rfl
+
 /-- Entrywise evaluation of `graphDoubleCenteredMatrix`. -/
 @[simp, grind =]
 theorem graphDoubleCenteredMatrix_apply (W : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) :
     graphDoubleCenteredMatrix W i j = if i = j then 0
       else W i j - graphWeightSum1 W / ((N : ℝ) * ((N : ℝ) - 1)) -
         (graphCenteredRowVec W i + graphCenteredRowVec W j) / ((N : ℝ) - 2) := rfl
+
 /-- Diagonal entries of `graphDoubleCenteredMatrix W` vanish. -/
 theorem graphDoubleCenteredMatrix_apply_self (W : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     graphDoubleCenteredMatrix W i i = 0 := by simp [graphDoubleCenteredMatrix]
+
 /-- Off-diagonal evaluation of `graphDoubleCenteredMatrix W`. -/
 theorem graphDoubleCenteredMatrix_apply_of_ne (W : Matrix (Fin N) (Fin N) ℝ) {i j : Fin N}
     (hij : i ≠ j) :
@@ -383,33 +423,42 @@ variable {N : ℕ}
 
 /-- Sample $X$ index finset $\{i \in \mathrm{Fin}\,N \mid i < m\}$. -/
 def graphSampleX (N m : ℕ) : Finset (Fin N) := Finset.univ.filter (fun i : Fin N ↦ i.1 < m)
+
 /-- Definitional unfolding of `graphSampleX`. -/
 theorem graphSampleX_def (N m : ℕ) :
     graphSampleX N m = Finset.univ.filter (fun i : Fin N ↦ i.1 < m) := rfl
+
 /-- Membership in `graphSampleX N m`. -/
 @[simp, grind =] theorem mem_graphSampleX_iff {N m : ℕ} {i : Fin N} :
     i ∈ graphSampleX N m ↔ i.1 < m := by simp [graphSampleX]
+
 /-- Sample $Y$ index finset $\{i \in \mathrm{Fin}\,N \mid m \le i\}$. -/
 def graphSampleY (N m : ℕ) : Finset (Fin N) := Finset.univ.filter (fun i : Fin N ↦ m ≤ i.1)
+
 /-- Definitional unfolding of `graphSampleY`. -/
 theorem graphSampleY_def (N m : ℕ) :
     graphSampleY N m = Finset.univ.filter (fun i : Fin N ↦ m ≤ i.1) := rfl
+
 /-- Membership in `graphSampleY N m`. -/
 @[simp, grind =] theorem mem_graphSampleY_iff {N m : ℕ} {i : Fin N} :
     i ∈ graphSampleY N m ↔ m ≤ i.1 := by simp [graphSampleY]
+
 /-- `graphSampleX N m` and `graphSampleY N m` are disjoint. -/
 theorem disjoint_graphSampleX_graphSampleY (N m : ℕ) :
     Disjoint (graphSampleX N m) (graphSampleY N m) := by
   rw [Finset.disjoint_left]; intro i hiX hiY
   rw [mem_graphSampleX_iff] at hiX; rw [mem_graphSampleY_iff] at hiY; omega
+
 private lemma ne_of_mem_graphSampleX_mem_graphSampleY {m : ℕ} {i k : Fin N}
     (hi : i ∈ graphSampleX N m) (hk : k ∈ graphSampleY N m) : i ≠ k :=
   Finset.disjoint_iff_ne.mp (disjoint_graphSampleX_graphSampleY N m) i hi k hk
+
 /-- `graphSampleX N m` and `graphSampleY N m` partition `Finset.univ`. -/
 theorem graphSampleX_union_graphSampleY (N m : ℕ) :
     graphSampleX N m ∪ graphSampleY N m = Finset.univ := by
   ext i; simp only [Finset.mem_union, mem_graphSampleX_iff, mem_graphSampleY_iff, Finset.mem_univ,
     iff_true]; omega
+
 /-- For $m \le N$, `#(graphSampleX N m) = m`. -/
 theorem card_graphSampleX {N m : ℕ} (hm : m ≤ N) : #(graphSampleX N m) = m := by
   have heq : graphSampleX N m = (Finset.univ : Finset (Fin m)).map (Fin.castLEEmb hm) := by
@@ -417,26 +466,32 @@ theorem card_graphSampleX {N m : ℕ} (hm : m ≤ N) : #(graphSampleX N m) = m :
       Fin.castLEEmb_apply]
     refine ⟨fun hi ↦ ⟨⟨i.1, hi⟩, Fin.ext rfl⟩, ?_⟩; rintro ⟨j, rfl⟩; exact j.2
   rw [heq, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+
 /-- For $m + n = N$, `#(graphSampleY N m) = n`. -/
 theorem card_graphSampleY {N m n : ℕ} (hmn : m + n = N) : #(graphSampleY N m) = n := by
   have hm : m ≤ N := by omega
   have hunion := congrArg Finset.card (graphSampleX_union_graphSampleY N m)
   rw [Finset.card_union_of_disjoint (disjoint_graphSampleX_graphSampleY N m),
     card_graphSampleX hm, Finset.card_univ, Fintype.card_fin] at hunion; omega
+
 /-- Within-sample-$X$ edge-weight sum
 $U_x(W, \sigma) = \sum_{i, j \in X} W_{\sigma(i)\sigma(j)}$. -/
 def graphStatX (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) : ℝ :=
   ∑ i ∈ graphSampleX N m, ∑ j ∈ graphSampleX N m, W (σ i) (σ j)
+
 /-- Definitional unfolding of `graphStatX`. -/
 theorem graphStatX_def (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) :
     graphStatX m W σ = ∑ i ∈ graphSampleX N m, ∑ j ∈ graphSampleX N m, W (σ i) (σ j) := rfl
+
 /-- Within-sample-$Y$ edge-weight sum
 $U_y(W, \sigma) = \sum_{i, j \in Y} W_{\sigma(i)\sigma(j)}$. -/
 def graphStatY (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) : ℝ :=
   ∑ i ∈ graphSampleY N m, ∑ j ∈ graphSampleY N m, W (σ i) (σ j)
+
 /-- Definitional unfolding of `graphStatY`. -/
 theorem graphStatY_def (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (σ : Equiv.Perm (Fin N)) :
     graphStatY m W σ = ∑ i ∈ graphSampleY N m, ∑ j ∈ graphSampleY N m, W (σ i) (σ j) := rfl
+
 private lemma sum_finset_graphSymmetrize (s : Finset (Fin N)) (W : Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
     (∑ i ∈ s, ∑ j ∈ s, graphSymmetrize W (σ i) (σ j)) = ∑ i ∈ s, ∑ j ∈ s, W (σ i) (σ j) := by
@@ -444,71 +499,88 @@ private lemma sum_finset_graphSymmetrize (s : Finset (Fin N)) (W : Matrix (Fin N
   have hcomm : (∑ i ∈ s, ∑ j ∈ s, W (σ j) (σ i)) = ∑ i ∈ s, ∑ j ∈ s, W (σ i) (σ j) :=
     Finset.sum_comm
   rw [hcomm]; ring
+
 /-- Replacing `W` with `graphSymmetrize W` leaves `graphStatX` unchanged. -/
 @[simp] theorem graphStatX_graphSymmetrize (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
     graphStatX m (graphSymmetrize W) σ = graphStatX m W σ :=
   sum_finset_graphSymmetrize (graphSampleX N m) W σ
+
 /-- Replacing `W` with `graphSymmetrize W` leaves `graphStatY` unchanged. -/
 @[simp] theorem graphStatY_graphSymmetrize (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
     graphStatY m (graphSymmetrize W) σ = graphStatY m W σ :=
   sum_finset_graphSymmetrize (graphSampleY N m) W σ
+
 /-- Exact permutation mean $\mu_x(W) = \frac{m(m - 1)}{N(N - 1)} W_1(W)$ of `graphStatX`. -/
 def graphMeanX (N m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ((m : ℝ) * ((m : ℝ) - 1)) / ((N : ℝ) * ((N : ℝ) - 1)) * graphWeightSum1 W
+
 /-- Definitional unfolding of `graphMeanX`. -/
 theorem graphMeanX_def (N m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMeanX N m W =
       ((m : ℝ) * ((m : ℝ) - 1)) / ((N : ℝ) * ((N : ℝ) - 1)) * graphWeightSum1 W := rfl
+
 /-- Exact permutation mean $\mu_y(W) = \frac{n(n - 1)}{N(N - 1)} W_1(W)$ of `graphStatY`. -/
 def graphMeanY (N n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ((n : ℝ) * ((n : ℝ) - 1)) / ((N : ℝ) * ((N : ℝ) - 1)) * graphWeightSum1 W
+
 /-- Definitional unfolding of `graphMeanY`. -/
 theorem graphMeanY_def (N n : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMeanY N n W =
       ((n : ℝ) * ((n : ℝ) - 1)) / ((N : ℝ) * ((N : ℝ) - 1)) * graphWeightSum1 W := rfl
+
 /-- Permutation covariance scale factor $C_{N,m,n} = \frac{2 m n}{N(N - 1)(N - 2)(N - 3)}$. -/
 def graphScaleC (N m n : ℕ) : ℝ :=
   2 * (m : ℝ) * (n : ℝ) / ((N : ℝ) * ((N : ℝ) - 1) * ((N : ℝ) - 2) * ((N : ℝ) - 3))
+
 /-- Definitional unfolding of `graphScaleC`. -/
 theorem graphScaleC_def (N m n : ℕ) :
     graphScaleC N m n = 2 * (m : ℝ) * (n : ℝ) /
       ((N : ℝ) * ((N : ℝ) - 1) * ((N : ℝ) - 2) * ((N : ℝ) - 3)) := rfl
+
 /-- Exact permutation covariance $\mathrm{Cov}(U_x(W), U_x(W'))$ between sample-$X$ statistics. -/
 def graphCovXX (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphScaleC N m n * ((m : ℝ) - 1) *
     (((n : ℝ) - 1) * graphCenteredWeight2 W W' + 2 * ((m : ℝ) - 2) * graphCenteredWeight3 W W')
+
 /-- Definitional unfolding of `graphCovXX`. -/
 theorem graphCovXX_def (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovXX N m n W W' = graphScaleC N m n * ((m : ℝ) - 1) *
       (((n : ℝ) - 1) * graphCenteredWeight2 W W' + 2 * ((m : ℝ) - 2) * graphCenteredWeight3 W W') :=
   rfl
+
 /-- Symmetry of `graphCovXX` in `(W, W')`. -/
 theorem graphCovXX_comm (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovXX N m n W W' = graphCovXX N m n W' W := by
   rw [graphCovXX, graphCovXX, graphCenteredWeight2_comm, graphCenteredWeight3_comm]
+
 /-- Exact permutation covariance $\mathrm{Cov}(U_y(W), U_y(W'))$ between sample-$Y$ statistics. -/
 def graphCovYY (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphScaleC N m n * ((n : ℝ) - 1) *
     (((m : ℝ) - 1) * graphCenteredWeight2 W W' + 2 * ((n : ℝ) - 2) * graphCenteredWeight3 W W')
+
 /-- Definitional unfolding of `graphCovYY`. -/
 theorem graphCovYY_def (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovYY N m n W W' = graphScaleC N m n * ((n : ℝ) - 1) *
       (((m : ℝ) - 1) * graphCenteredWeight2 W W' + 2 * ((n : ℝ) - 2) * graphCenteredWeight3 W W') :=
   rfl
+
 /-- Symmetry of `graphCovYY` in `(W, W')`. -/
 theorem graphCovYY_comm (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovYY N m n W W' = graphCovYY N m n W' W := by
   rw [graphCovYY, graphCovYY, graphCenteredWeight2_comm, graphCenteredWeight3_comm]
+
 /-- Exact permutation cross-covariance $\mathrm{Cov}(U_x(W), U_y(W'))$. -/
 def graphCovXY (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphScaleC N m n * ((m : ℝ) - 1) * ((n : ℝ) - 1) *
     (graphCenteredWeight2 W W' - 2 * graphCenteredWeight3 W W')
+
 /-- Definitional unfolding of `graphCovXY`. -/
 theorem graphCovXY_def (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovXY N m n W W' = graphScaleC N m n * ((m : ℝ) - 1) * ((n : ℝ) - 1) *
       (graphCenteredWeight2 W W' - 2 * graphCenteredWeight3 W W') := rfl
+
 /-- Symmetry of `graphCovXY` in `(W, W')`. -/
 theorem graphCovXY_comm (N m n : ℕ) (W W' : Matrix (Fin N) (Fin N) ℝ) :
     graphCovXY N m n W W' = graphCovXY N m n W' W := by

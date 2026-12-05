@@ -96,6 +96,7 @@ cardinality `Nat.card I`. -/
 
 theorem isUniqueLowerSetCard_def {P : Type*} [PartialOrder P] (I : LowerSet P) :
     IsUniqueLowerSetCard I = ∀ J : LowerSet P, Nat.card J = Nat.card I → J = I := rfl
+
 theorem isUniqueLowerSetCard_iff {P : Type*} [PartialOrder P] {I : LowerSet P} :
     IsUniqueLowerSetCard I ↔ ∀ J : LowerSet P, Nat.card J = Nat.card I → J = I := Iff.rfl
 
@@ -294,10 +295,13 @@ section IteratedOrdinalSum
 
 theorem isOrdinalCut_def {P : Type*} [LE P] (s : Set P) :
     IsOrdinalCut s = ∀ a ∈ s, ∀ b ∉ s, a ≤ b := rfl
+
 theorem isOrdinalCut_iff {P : Type*} [LE P] {s : Set P} :
     IsOrdinalCut s ↔ ∀ a ∈ s, ∀ b ∉ s, a ≤ b := Iff.rfl
+
 @[simp] theorem isOrdinalCut_empty (P : Type*) [LE P] :
     IsOrdinalCut (∅ : Set P) := fun _ ha ↦ ha.elim
+
 @[simp] theorem isOrdinalCut_univ (P : Type*) [LE P] :
     IsOrdinalCut (Set.univ : Set P) := fun _ _ _ hb ↦ (hb (Set.mem_univ _)).elim
 
@@ -654,12 +658,15 @@ private theorem orderIso_fin_val_eq {n₁ n₂ : ℕ} (θ : Fin n₁ ≃o Fin n�
 
 private def lexSndCast {ι : Type*} (Q : ι → Type*) {p : Σₗ i, Q i} {j : ι}
     (h : (ofLex p).1 = j) : Q j := h ▸ (ofLex p).2
+
 private lemma toLex_mk_lexSndCast {ι : Type*} (Q : ι → Type*) {p : Σₗ i, Q i} {j : ι}
     (h : (ofLex p).1 = j) : toLex ⟨j, lexSndCast Q h⟩ = p := by
   induction p using Lex.rec with | h p => rcases p with ⟨i, q⟩; dsimp at h; subst h; rfl
+
 private lemma toLex_mk_inj {ι : Type*} (Q : ι → Type*) {i : ι} {a b : Q i}
     (h : (toLex (⟨i, a⟩ : Sigma Q) : Σₗ k, Q k) = toLex ⟨i, b⟩) : a = b :=
   eq_of_heq (Sigma.mk.inj_iff.mp (toLex_inj.mp h)).2
+
 private lemma lexSndCast_le_iff {ι : Type*} [PartialOrder ι] (Q : ι → Type*) [∀ i, LE (Q i)]
     {p₁ p₂ : Σₗ i, Q i} {j : ι} (h₁ : (ofLex p₁).1 = j) (h₂ : (ofLex p₂).1 = j) :
     lexSndCast Q h₁ ≤ lexSndCast Q h₂ ↔ p₁ ≤ p₂ := by
@@ -668,6 +675,7 @@ private lemma lexSndCast_le_iff {ι : Type*} [PartialOrder ι] (Q : ι → Type*
     rw [sigma_toLex_mk_le_iff]
     exact ⟨fun h ↦ h.elim (fun hlt ↦ (lt_irrefl j hlt).elim) (·.2), fun h ↦ Or.inr ⟨rfl, h⟩⟩
   rw [toLex_mk_lexSndCast Q h₁, toLex_mk_lexSndCast Q h₂] at hlex; exact hlex.symm
+
 private lemma mem_eCut_iff {P : Type u} [LE P] {m : ℕ} (Q : Fin m → Type*) [∀ i, PartialOrder (Q i)]
     (hQ : ∀ i, Nonempty (Q i) ∧ ¬ IsOrdinalSumDecomposable (Q i))
     (e : P ≃o Σₗ i : Fin m, Q i) (k : Fin (m + 1)) (x : P) :
@@ -743,6 +751,7 @@ section CompConnectedComponents
 
 theorem comparableRel_def (P : Type*) [LE P] (x y : P) :
     ComparableRel P x y = (x ≤ y ∨ y ≤ x) := rfl
+
 theorem comparableRel_iff {P : Type*} [LE P] {x y : P} :
     ComparableRel P x y ↔ x ≤ y ∨ y ≤ x := Iff.rfl
 
@@ -753,18 +762,23 @@ theorem comparableRel_iff {P : Type*} [LE P] {x y : P} :
 
 theorem compConnected_def (P : Type*) [LE P] :
     CompConnected P = Relation.EqvGen (ComparableRel P) := rfl
+
 theorem compConnected_iff {P : Type*} [LE P] {x y : P} :
     CompConnected P x y ↔ Relation.EqvGen (ComparableRel P) x y := Iff.rfl
+
 /-- Comparability-connectedness is reflexive. -/
 theorem compConnected_refl {P : Type*} [LE P] (x : P) :
     CompConnected P x x := Relation.EqvGen.refl x
+
 /-- Comparability-connectedness is symmetric. -/
 theorem compConnected_symm {P : Type*} [LE P] {x y : P}
     (h : CompConnected P x y) : CompConnected P y x := Relation.EqvGen.symm x y h
+
 /-- Comparability-connectedness is transitive. -/
 theorem compConnected_trans {P : Type*} [LE P] {x y z : P}
     (hxy : CompConnected P x y) (hyz : CompConnected P y z) : CompConnected P x z :=
   Relation.EqvGen.trans x y z hxy hyz
+
 /-- Order-comparable elements are comparability-connected. -/
 theorem compConnected_of_le {P : Type*} [LE P] {x y : P} (h : x ≤ y) :
     CompConnected P x y := Relation.EqvGen.rel x y (Or.inl h)
@@ -788,8 +802,10 @@ theorem OrderIso.compConnected_iff {P Q : Type*} [LE P] [LE Q] (e : P ≃o Q) {x
 /-- Setoid induced by `PaperLib.Order.CompConnected P`. -/
 @[expose] def compSetoid (P : Type*) [LE P] : Setoid P :=
   Relation.EqvGen.setoid (ComparableRel P)
+
 /-- Type of comparability-connected components of `P`. -/
 @[expose] def CompComponent (P : Type*) [LE P] : Type _ := Quotient (compSetoid P)
+
 /-- Quotient projection of `x : P` onto its comparability-connected component. -/
 @[expose] def compComponentMk (P : Type*) [LE P] (x : P) : CompComponent P :=
   Quotient.mk (compSetoid P) x
@@ -797,6 +813,7 @@ theorem OrderIso.compConnected_iff {P Q : Type*} [LE P] [LE Q] (e : P ≃o Q) {x
 @[simp, grind =] theorem compComponentMk_eq_iff {P : Type*} [LE P] {x y : P} :
     compComponentMk P x = compComponentMk P y ↔ CompConnected P x y :=
   Quotient.eq (r := compSetoid P)
+
 /-- The quotient projection onto comparability-connected components is surjective. -/
 theorem compComponentMk_surjective (P : Type*) [LE P] :
     Function.Surjective (compComponentMk P) := Quotient.exists_rep
@@ -856,6 +873,7 @@ theorem isSumDecomposable_iff_exists_not_compConnected {P : Type*} [PartialOrder
 
 @[simp, grind =] theorem compComponentOrderIso_apply (P : Type*) [PartialOrder P] (x : P) :
     compComponentOrderIso P x = ⟨compComponentMk P x, ⟨x, rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem compComponentOrderIso_symm_apply (P : Type*) [PartialOrder P]
     (p : Σ c : CompComponent P, CompFiber P c) : (compComponentOrderIso P).symm p = p.2.1 := rfl
 
@@ -903,9 +921,11 @@ private theorem compConnected_sigma_iff {ι : Type*} {Q : ι → Type*} [∀ i, 
 
 private def sigmaSndCast {ι : Type*} (Q : ι → Type*) {p : Σ i, Q i} {j : ι}
     (h : p.1 = j) : Q j := h ▸ p.2
+
 private lemma mk_sigmaSndCast {ι : Type*} (Q : ι → Type*) {p : Σ i, Q i} {j : ι}
     (h : p.1 = j) : (⟨j, sigmaSndCast Q h⟩ : Σ i, Q i) = p := by
   rcases p with ⟨i, q⟩; dsimp only at h; subst h; rfl
+
 private lemma sigma_mk_inj {ι : Type*} (Q : ι → Type*) {i : ι} {a b : Q i}
     (h : (⟨i, a⟩ : Σ k, Q k) = ⟨i, b⟩) : a = b := eq_of_heq (Sigma.mk.inj_iff.mp h).2
 

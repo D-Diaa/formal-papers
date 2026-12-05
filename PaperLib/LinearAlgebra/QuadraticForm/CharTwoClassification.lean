@@ -69,14 +69,18 @@ variable (R : Type*) [CommRing R]
 /-- The standard characteristic-free hyperbolic plane `Q(x, y) = x * y` on `R × R`. -/
 def hyperbolicPlaneForm : QuadraticForm R (R × R) :=
   QuadraticMap.linMulLin (LinearMap.fst R R R) (LinearMap.snd R R R)
+
 /-- Definitional formula for `QuadraticForm.hyperbolicPlaneForm`. -/
 theorem hyperbolicPlaneForm_def : hyperbolicPlaneForm R =
     QuadraticMap.linMulLin (LinearMap.fst R R R) (LinearMap.snd R R R) := rfl
+
 @[simp, grind =] theorem hyperbolicPlaneForm_apply (x : R × R) :
     hyperbolicPlaneForm R x = x.1 * x.2 := rfl
+
 @[simp, grind =] theorem polar_hyperbolicPlaneForm (x y : R × R) :
     polar (hyperbolicPlaneForm R) x y = x.1 * y.2 + x.2 * y.1 := by
   simp only [polar, hyperbolicPlaneForm_apply, Prod.fst_add, Prod.snd_add]; ring
+
 @[grind =] theorem polarBilin_hyperbolicPlaneForm_apply (x y : R × R) :
     (hyperbolicPlaneForm R).polarBilin x y = x.1 * y.2 + x.2 * y.1 :=
   polar_hyperbolicPlaneForm R x y
@@ -106,8 +110,10 @@ def hyperbolicPlaneFormEquivDualProd :
     rw [LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul, mul_comm, ← smul_eq_mul,
       ← map_smul, smul_eq_mul, mul_one]) rfl
   map_app' p := by change (p.1 • (LinearMap.id : R →ₗ[R] R)) p.2 = _; simp
+
 @[simp, grind =] theorem hyperbolicPlaneFormEquivDualProd_apply (p : R × R) :
     hyperbolicPlaneFormEquivDualProd R p = (p.1 • LinearMap.id, p.2) := rfl
+
 @[simp, grind =] theorem hyperbolicPlaneFormEquivDualProd_symm_apply (q : Module.Dual R R × R) :
     (hyperbolicPlaneFormEquivDualProd R).symm q = (q.1 1, q.2) := rfl
 
@@ -117,8 +123,10 @@ def hyperbolicPlaneFormZModTwoEquiv :
     (hyperbolicPlaneForm (ZMod 2)).IsometryEquiv QuadraticMap.charTwoHyperbolicForm where
   toLinearEquiv := (LinearEquiv.finTwoArrow (ZMod 2) (ZMod 2)).symm
   map_app' p := by simp [charTwoHyperbolicForm_apply, hyperbolicPlaneForm_apply]
+
 @[simp, grind =] theorem hyperbolicPlaneFormZModTwoEquiv_apply (p : ZMod 2 × ZMod 2) :
     hyperbolicPlaneFormZModTwoEquiv p = ![p.1, p.2] := rfl
+
 @[simp, grind =] theorem hyperbolicPlaneFormZModTwoEquiv_symm_apply (x : Fin 2 → ZMod 2) :
     hyperbolicPlaneFormZModTwoEquiv.symm x = (x 0, x 1) := rfl
 
@@ -128,17 +136,21 @@ def hyperbolicSpace (n : ℕ) : QuadraticForm R ((Fin n → R) × (Fin n → R))
   ∑ i : Fin n,
     linMulLin ((LinearMap.proj i).comp (LinearMap.fst R (Fin n → R) (Fin n → R)))
       ((LinearMap.proj i).comp (LinearMap.snd R (Fin n → R) (Fin n → R)))
+
 /-- Definitional formula for `QuadraticForm.hyperbolicSpace`. -/
 theorem hyperbolicSpace_def (n : ℕ) : hyperbolicSpace R n = ∑ i : Fin n,
     linMulLin ((LinearMap.proj i).comp (LinearMap.fst R (Fin n → R) (Fin n → R)))
       ((LinearMap.proj i).comp (LinearMap.snd R (Fin n → R) (Fin n → R))) := rfl
+
 @[simp, grind =] theorem hyperbolicSpace_apply (n : ℕ) (x : (Fin n → R) × (Fin n → R)) :
     hyperbolicSpace R n x = ∑ i : Fin n, x.1 i * x.2 i := by simp [hyperbolicSpace]
+
 @[simp, grind =] theorem polar_hyperbolicSpace (n : ℕ) (x y : (Fin n → R) × (Fin n → R)) :
     polar (hyperbolicSpace R n) x y = ∑ i : Fin n, (x.1 i * y.2 i + x.2 i * y.1 i) := by
   simp only [polar, hyperbolicSpace_apply, Prod.fst_add, Prod.snd_add, Pi.add_apply,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 @[grind =] theorem polarBilin_hyperbolicSpace_apply (n : ℕ) (x y : (Fin n → R) × (Fin n → R)) :
     (hyperbolicSpace R n).polarBilin x y = ∑ i : Fin n, (x.1 i * y.2 i + x.2 i * y.1 i) :=
   polar_hyperbolicSpace R n x y
@@ -167,9 +179,11 @@ def hyperbolicSpaceEquivPi (n : ℕ) :
   toFun x i := (x.1 i, x.2 i); invFun y := (fun i ↦ (y i).1, fun i ↦ (y i).2)
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv _ := rfl; right_inv _ := rfl
   map_app' _ := by simp
+
 @[simp, grind =] theorem hyperbolicSpaceEquivPi_apply (n : ℕ)
     (x : (Fin n → R) × (Fin n → R)) (i : Fin n) :
     hyperbolicSpaceEquivPi R n x i = (x.1 i, x.2 i) := rfl
+
 @[simp, grind =] theorem hyperbolicSpaceEquivPi_symm_apply (n : ℕ) (y : Fin n → R × R) :
     (hyperbolicSpaceEquivPi R n).symm y = (fun i ↦ (y i).1, fun i ↦ (y i).2) := rfl
 
@@ -188,9 +202,11 @@ def hyperbolicSpaceEquivDualProd (n : ℕ) :
     conv_rhs => rw [hv]
     simp [Finset.sum_apply, map_sum, mul_comm]) rfl
   map_app' x := by simp [Finset.sum_apply]
+
 @[simp, grind =] theorem hyperbolicSpaceEquivDualProd_apply (n : ℕ)
     (x : (Fin n → R) × (Fin n → R)) :
     hyperbolicSpaceEquivDualProd R n x = (∑ i : Fin n, x.1 i • LinearMap.proj i, x.2) := rfl
+
 @[simp, grind =] theorem hyperbolicSpaceEquivDualProd_symm_apply (n : ℕ)
     (q : Module.Dual R (Fin n → R) × (Fin n → R)) :
     (hyperbolicSpaceEquivDualProd R n).symm q = (fun i ↦ q.1 (Pi.single i 1), q.2) := rfl
@@ -202,8 +218,10 @@ def hyperbolicSpace_zero_equiv :
   toFun _ := Fin.elim0; invFun _ := (Fin.elim0, Fin.elim0)
   map_add' _ _ := Subsingleton.elim _ _; map_smul' _ _ := Subsingleton.elim _ _
   left_inv _ := Subsingleton.elim _ _; right_inv _ := Subsingleton.elim _ _; map_app' _ := by simp
+
 @[simp, grind =] theorem hyperbolicSpace_zero_equiv_apply (x : (Fin 0 → R) × (Fin 0 → R)) :
     hyperbolicSpace_zero_equiv R x = Fin.elim0 := rfl
+
 @[simp, grind =] theorem hyperbolicSpace_zero_equiv_symm_apply (y : Fin 0 → R) :
     (hyperbolicSpace_zero_equiv R).symm y = (Fin.elim0, Fin.elim0) := rfl
 
@@ -214,9 +232,11 @@ def hyperbolicSpace_one_equiv_hyperbolicPlaneForm :
   toFun x := (x.1 0, x.2 0); invFun y := (fun _ ↦ y.1, fun _ ↦ y.2)
   map_add' _ _ := rfl; map_smul' _ _ := rfl; right_inv _ := rfl; map_app' _ := by simp
   left_inv x := Prod.ext (funext fun i ↦ by fin_cases i; rfl) (funext fun i ↦ by fin_cases i; rfl)
+
 @[simp, grind =] theorem hyperbolicSpace_one_equiv_hyperbolicPlaneForm_apply
     (x : (Fin 1 → R) × (Fin 1 → R)) :
     hyperbolicSpace_one_equiv_hyperbolicPlaneForm R x = (x.1 0, x.2 0) := rfl
+
 @[simp, grind =] theorem hyperbolicSpace_one_equiv_hyperbolicPlaneForm_symm_apply (y : R × R) :
     (hyperbolicSpace_one_equiv_hyperbolicPlaneForm R).symm y = (fun _ ↦ y.1, fun _ ↦ y.2) := rfl
 
@@ -237,9 +257,11 @@ def hyperbolicSpace_add_equiv (m n : ℕ) :
     (Prod.ext (funext fun _ ↦ by simp) (funext fun _ ↦ by simp))
   right_inv _ := Prod.ext Fin.append_castAdd_natAdd Fin.append_castAdd_natAdd
   map_app' _ := by simp [Fin.sum_univ_add]
+
 @[simp, grind =] theorem hyperbolicSpace_add_equiv_apply (m n : ℕ)
     (x : ((Fin m → R) × (Fin m → R)) × ((Fin n → R) × (Fin n → R))) :
     hyperbolicSpace_add_equiv R m n x = (Fin.append x.1.1 x.2.1, Fin.append x.1.2 x.2.2) := rfl
+
 @[simp, grind =] theorem hyperbolicSpace_add_equiv_symm_apply (m n : ℕ)
     (y : (Fin (m + n) → R) × (Fin (m + n) → R)) :
     (hyperbolicSpace_add_equiv R m n).symm y =
@@ -562,13 +584,16 @@ def arfOneFormOver (R : Type*) [CommRing R] : QuadraticForm R (R × R) :=
   linMulLin (LinearMap.fst R R R) (LinearMap.fst R R R) +
     linMulLin (LinearMap.fst R R R) (LinearMap.snd R R R) +
     linMulLin (LinearMap.snd R R R) (LinearMap.snd R R R)
+
 /-- Definitional formula for `QuadraticForm.arfOneFormOver`. -/
 theorem arfOneFormOver_def (R : Type*) [CommRing R] : arfOneFormOver R =
     linMulLin (LinearMap.fst R R R) (LinearMap.fst R R R) +
       linMulLin (LinearMap.fst R R R) (LinearMap.snd R R R) +
       linMulLin (LinearMap.snd R R R) (LinearMap.snd R R R) := rfl
+
 @[simp, grind =] theorem arfOneFormOver_apply {R : Type*} [CommRing R] (x : R × R) :
     arfOneFormOver R x = x.1 * x.1 + x.1 * x.2 + x.2 * x.2 := rfl
+
 @[simp, grind =] theorem polar_arfOneFormOver_of_charTwo {R : Type*} [CommRing R] [CharP R 2]
     (x y : R × R) : polar (arfOneFormOver R) x y = x.1 * y.2 + x.2 * y.1 := by
   simp only [polar, arfOneFormOver_apply, Prod.fst_add, Prod.snd_add]
@@ -587,8 +612,10 @@ theorem nondegenerate_polarBilin_arfOneFormOver_of_charTwo (R : Type*) [CommRing
 /-- The Arf-invariant-one anisotropic form `(x, y) ↦ x * x + x * y + y * y` on
 `ZMod 2 × ZMod 2`. -/
 def arfOneForm : QuadraticForm (ZMod 2) (ZMod 2 × ZMod 2) := arfOneFormOver (ZMod 2)
+
 /-- Definitional formula for `QuadraticForm.arfOneForm`. -/
 theorem arfOneForm_def : arfOneForm = arfOneFormOver (ZMod 2) := rfl
+
 @[simp, grind =] theorem arfOneForm_apply (x : ZMod 2 × ZMod 2) :
     arfOneForm x = x.1 * x.1 + x.1 * x.2 + x.2 * x.2 := rfl
 

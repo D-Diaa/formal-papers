@@ -68,6 +68,7 @@ def pellX (a : R) (k : ℕ) : R := (pellPair a k).1
 def pellY (a : R) (k : ℕ) : R := (pellPair a k).2
 
 @[simp] theorem pellX_zero (a : R) : pellX a 0 = 1 := by simp [pellX, pellPair]
+
 @[simp] theorem pellY_zero (a : R) : pellY a 0 = 0 := by simp [pellY, pellPair]
 
 @[simp] theorem pellX_succ (a : R) (k : ℕ) :
@@ -79,6 +80,7 @@ def pellY (a : R) (k : ℕ) : R := (pellPair a k).2
   simp [pellX, pellY, pellPair]
 
 theorem pellX_one (a : R) : pellX a 1 = a := by simp
+
 theorem pellY_one (a : R) : pellY a 1 = 1 := by simp
 
 theorem pellX_succ_succ (a : R) (k : ℕ) :

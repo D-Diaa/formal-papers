@@ -65,7 +65,9 @@ lemma negLogENNReal_def (a : ℝ≥0∞) :
     negLogENNReal a = if a = 0 then ⊤ else ENNReal.ofReal (-Real.log a.toReal) := rfl
 
 @[simp, grind =] lemma negLogENNReal_zero : negLogENNReal 0 = ⊤ := by simp [negLogENNReal_def]
+
 @[simp, grind =] lemma negLogENNReal_one : negLogENNReal 1 = 0 := by simp [negLogENNReal_def]
+
 @[simp, grind =] lemma negLogENNReal_top : negLogENNReal ⊤ = 0 := by simp [negLogENNReal_def]
 
 /-- Explicit formula for `PaperLib.MeasureTheory.negLogENNReal a` when `a ≠ 0`. -/

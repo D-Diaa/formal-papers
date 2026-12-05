@@ -54,6 +54,7 @@ theorem vdCorputConst_def (m : ℕ) : vdCorputConst m = (2 : ℝ) ^ (m + 1) - 2 
   dsimp only [vdCorputConst]
 
 @[simp] theorem vdCorputConst_zero : vdCorputConst 0 = 0 := by simp [vdCorputConst]
+
 @[simp] theorem vdCorputConst_one : vdCorputConst 1 = 2 := by norm_num [vdCorputConst]
 
 theorem vdCorputConst_succ (m : ℕ) : vdCorputConst (m + 1) = 2 + 2 * vdCorputConst m := by

@@ -53,6 +53,7 @@ private lemma ext_obj_additive (X : ModuleCat.{u} R) (i : ℕ) :
       isoExt_hom_naturality_right P i (f + g), isoExt_hom_naturality_right P i f,
       isoExt_hom_naturality_right P i g, (homComplexFunctor P.complex).map_add,
       HomologicalComplex.homologyMap_add, Preadditive.comp_add]
+
 private lemma ext_obj_linear (X : ModuleCat.{u} R) (i : ℕ) :
     have := ext_obj_additive X i; ((Ext R (ModuleCat.{u} R) i).obj (op X)).Linear R := by
   let : ((Ext R (ModuleCat.{u} R) i).obj (op X)).Additive := ext_obj_additive X i
@@ -70,6 +71,7 @@ private lemma ext_obj_linear (X : ModuleCat.{u} R) (i : ℕ) :
       Category.comp_id, hcyc, Linear.smul_comp, Category.id_comp]
   rw [← cancel_mono (P.isoExt i M).hom, isoExt_hom_naturality_right P i (r • 𝟙 M), hr, hhom,
     Linear.comp_smul, Category.comp_id, Linear.smul_comp, Category.id_comp]
+
 /-- `localCohomology I i` is an additive endofunctor on `ModuleCat.{u} R`. -/
 instance instAdditive (I : Ideal R) (i : ℕ) : (localCohomology I i).Additive where
   map_add {M N} f g := by
@@ -87,6 +89,7 @@ instance instAdditive (I : Ideal R) (i : ℕ) : (localCohomology I i).Additive w
       ((diagram (idealPowersDiagram I) i).obj t).map f ≫ _ +
         ((diagram (idealPowersDiagram I) i).obj t).map g ≫ _
     rw [Functor.map_add, Preadditive.add_comp]
+
 /-- `localCohomology I i` is an `R`-linear endofunctor on `ModuleCat.{u} R`. -/
 instance instLinear (I : Ideal R) (i : ℕ) : (localCohomology I i).Linear R := by
   refine (Functor.linear_iff _ _).mpr fun M r ↦ ?_
@@ -116,10 +119,12 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 instance instAdditivePowerTorsionFunctor : I.powerTorsionFunctor.Additive where
   map_add {M N} (f g : M ⟶ N) := ModuleCat.hom_ext <| LinearMap.ext fun (x : I.powerTorsion M) ↦
     Subtype.ext (LinearMap.add_apply f.hom g.hom x.1)
+
 /-- `Ideal.powerTorsionFunctor` is `R`-linear on `ModuleCat.{u} R`. -/
 instance instLinearPowerTorsionFunctor : I.powerTorsionFunctor.Linear R where
   map_smul {M N} (f : M ⟶ N) r := ModuleCat.hom_ext <| LinearMap.ext fun (x : I.powerTorsion M) ↦
     Subtype.ext (LinearMap.smul_apply r f.hom x.1)
+
 /-- `Ideal.powerTorsionFunctor` preserves all finite limits on `ModuleCat.{u} R`. -/
 noncomputable instance instPreservesFiniteLimitsPowerTorsionFunctor :
     PreservesFiniteLimits I.powerTorsionFunctor := by
@@ -155,22 +160,26 @@ theorem isZero_top (i : ℕ) (M : ModuleCat.{u} R) :
       | i + 1 => HomologicalComplex.isZero_single_obj_X _ 0 _ (i + 1) (by simp)
     obtain rfl : x = 0 := hPi.eq_of_src _ _; rfl
   exact hExt.eq_of_src _ _
+
 /-- Natural isomorphism `H^0_{(0)} ≅ 𝟭 (ModuleCat.{u} R)` for the zero ideal `⊥`. -/
 @[expose] noncomputable def zeroIsoIdOfBot :
     localCohomology (⊥ : Ideal R) 0 ≅ 𝟭 (ModuleCat.{u} R) :=
   zeroIsoPowerTorsionFunctor (⊥ : Ideal R) ≪≫ NatIso.ofComponents
     (fun M : ModuleCat.{u} R ↦ ((LinearEquiv.ofTop ((⊥ : Ideal R).powerTorsion M)
       (Ideal.powerTorsion_bot (R := R) M))).toModuleIso) (fun _ ↦ by ext _; rfl)
+
 /-- Equational unfolding of `localCohomology.zeroIsoIdOfBot`. -/
 theorem zeroIsoIdOfBot_def : zeroIsoIdOfBot (R := R) = zeroIsoPowerTorsionFunctor (⊥ : Ideal R) ≪≫
     NatIso.ofComponents (F := (⊥ : Ideal R).powerTorsionFunctor) (G := 𝟭 (ModuleCat.{u} R))
       (fun M : ModuleCat.{u} R ↦ ((LinearEquiv.ofTop ((⊥ : Ideal R).powerTorsion M)
         (Ideal.powerTorsion_bot (R := R) M))).toModuleIso) (fun _ ↦ by ext _; rfl) := rfl
+
 /-- Pointwise evaluation of `localCohomology.zeroIsoIdOfBot.hom.app M` via
 `localCohomology.zeroObjLinearEquiv`. -/
 @[simp] theorem zeroIsoIdOfBot_hom_app_apply (M : ModuleCat.{u} R)
     (z : (localCohomology (⊥ : Ideal R) 0).obj M) :
     dsimp% (zeroIsoIdOfBot.hom.app M) z = (zeroObjLinearEquiv (⊥ : Ideal R) M z : M) := rfl
+
 /-- Higher local cohomology `H^{i+1}_{(0)}(M)` at the zero ideal `⊥` vanishes for every `i ≥ 0`. -/
 theorem isZero_bot_succ (i : ℕ) (M : ModuleCat.{u} R) :
     IsZero ((localCohomology (⊥ : Ideal R) (i + 1)).obj M) := by
@@ -187,6 +196,7 @@ theorem isZero_bot_succ (i : ℕ) (M : ModuleCat.{u} R) :
   rw [Category.comp_id, Limits.comp_zero, ← colimit.w (D ⋙ (evaluation _ _).obj M) w]
   exact (congrArg (· ≫ _) ((isZero_Ext_succ_of_projective Xk M i).eq_of_tgt _ _)).trans
     Limits.zero_comp
+
 /-- **Vanishing under invertible radical scalar.** If `f ∈ I.radical` acts bijectively on `M`, then
 `H^i_I(M) = 0` in every degree `i ≥ 0`. -/
 theorem isZero_of_bijective_smul {I : Ideal R} {f : R} (hf : f ∈ I.radical)
@@ -209,11 +219,13 @@ theorem isZero_of_bijective_smul {I : Ideal R} {f : R} (hf : f ∈ I.radical)
   rw [ModuleCat.isZero_iff_subsingleton]; refine subsingleton_of_forall_eq 0 fun z ↦ ?_
   obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero I i M z
   exact hiter (k * n) z (hn (f ^ (k * n)) (by rw [pow_mul]; exact Ideal.pow_mem_pow hfk n))
+
 /-- Categorical `IsIso (f • 𝟙 M)` form of `localCohomology.isZero_of_bijective_smul`. -/
 theorem isZero_of_isUnit_smul {I : Ideal R} {f : R} (hf : f ∈ I.radical)
     (M : ModuleCat.{u} R) [IsIso (f • 𝟙 M)] (i : ℕ) : IsZero ((localCohomology I i).obj M) :=
   isZero_of_bijective_smul hf M
     ((ConcreteCategory.isIso_iff_bijective (f • 𝟙 M)).mp inferInstance) i
+
 /-- **Away localization vanishing.** For any `f ∈ I` and any `R`-module `N`, `H^i_I(N_f) = 0`. -/
 theorem isZero_localizedModule_away_of_mem {I : Ideal R} {f : R} (hf : f ∈ I)
     (N : Type u) [AddCommGroup N] [Module R N] (i : ℕ) :
@@ -221,6 +233,7 @@ theorem isZero_localizedModule_away_of_mem {I : Ideal R} {f : R} (hf : f ∈ I)
   isZero_of_bijective_smul (Ideal.le_radical hf) _
     ((Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units
       (LocalizedModule.mkLinearMap (Submonoid.powers f) N) ⟨f, Submonoid.mem_powers f⟩)) i
+
 /-- **Prime stalk vanishing outside `V(I)`.** For `¬ I ≤ p`, `H^i_I(N_p) = 0` for all `i ≥ 0`. -/
 theorem isZero_localizedModule_atPrime_of_not_le {I : Ideal R} (p : Ideal R) [p.IsPrime]
     (hp : ¬ I ≤ p) (N : Type u) [AddCommGroup N] [Module R N] (i : ℕ) :
@@ -229,6 +242,7 @@ theorem isZero_localizedModule_atPrime_of_not_le {I : Ideal R} (p : Ideal R) [p.
   exact isZero_of_bijective_smul (Ideal.le_radical hfI) _ ((Module.End.isUnit_iff _).mp
     (IsLocalizedModule.map_units (LocalizedModule.mkLinearMap p.primeCompl N)
       (⟨f, hfp⟩ : p.primeCompl))) i
+
 /-- **Support containment in `V(I)`.** `Module.support R (H^i_I(M)) ⊆ PrimeSpectrum.zeroLocus I`. -/
 theorem support_obj_subset_zeroLocus (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     Module.support R ((localCohomology I i).obj M) ⊆ PrimeSpectrum.zeroLocus (I : Set R) := by
@@ -243,27 +257,32 @@ variable {R : Type u} [CommRing R]
 private lemma mem_primaryComponent_obj (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R)
     (z : (localCohomology I i).obj M) : z ∈ I.primaryComponent ((localCohomology I i).obj M) := by
   rw [← Ideal.powerTorsion_eq_primaryComponent, powerTorsion_obj_eq_top]; exact Submodule.mem_top
+
 /-- Canonical `AdicCompletion I R`-module structure on `(localCohomology I i).obj M`. -/
 noncomputable instance instModuleAdicCompletionObj (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     Module (AdicCompletion I R) ((localCohomology I i).obj M) :=
   TauCeti.AdicCompletion.torsionModule fun _ ↦ by
     rw [← Ideal.powerTorsion_eq_primaryComponent, powerTorsion_obj_eq_top]; exact Submodule.mem_top
+
 /-- The `AdicCompletion I R`-action on `(localCohomology I i).obj M` extends the `R`-action. -/
 instance instIsScalarTowerAdicCompletionObj (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     IsScalarTower R (AdicCompletion I R) ((localCohomology I i).obj M) :=
   TauCeti.AdicCompletion.torsionModule_isScalarTower (mem_primaryComponent_obj I i M)
+
 /-- Residue evaluation formula for the canonical `AdicCompletion I R`-action on `H^i_I(M)`. -/
 theorem adicCompletion_smul_eq (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R)
     (a : AdicCompletion I R) (z : (localCohomology I i).obj M) {n : ℕ} (r : R)
     (hz : z ∈ Submodule.torsionBySet R ((localCohomology I i).obj M) ↑(I ^ n))
     (ha : AdicCompletion.evalₐ I n a = Ideal.Quotient.mk (I ^ n) r) : a • z = r • z :=
   AdicCompletion.torsion_smul_eq a (mem_primaryComponent_obj I i M) z r hz ha
+
 /-- Every induced map `(localCohomology I i).map g` is linear over `AdicCompletion I R`. -/
 @[simp] theorem map_adicCompletion_smul (I : Ideal R) (i : ℕ) {M N : ModuleCat.{u} R} (g : M ⟶ N)
     (a : AdicCompletion I R) (z : (localCohomology I i).obj M) :
     ((localCohomology I i).map g) (a • z) = a • ((localCohomology I i).map g) z :=
   LinearMap.map_adicCompletion_smul (mem_primaryComponent_obj I i M)
     (mem_primaryComponent_obj I i N) ((localCohomology I i).map g).hom a z
+
 /-- Every connecting homomorphism `localCohomology.δ I hS i` is linear over
 `AdicCompletion I R`. -/
 @[simp] theorem δ_adicCompletion_smul (I : Ideal R) {S : ShortComplex (ModuleCat.{u} R)}
@@ -278,16 +297,20 @@ section AcyclicResolutionHelpers
 variable {C : Type*} [Category* C] [Abelian C] (T : ℕ → C ⥤ C)
   (F : C ⥤ C) [F.Additive] [PreservesFiniteLimits F] (e₀ : T 0 ≅ F)
 private lemma up_next_nat (j : ℕ) : (ComplexShape.up ℕ).next j = j + 1 := by simp
+
 private noncomputable def cyclesEqIso (K : CochainComplex C ℕ) {a b : ℕ} (hab : a = b) :
     K.cycles a ≅ K.cycles b := hab ▸ Iso.refl _
+
 private lemma cyclesEqIso_naturality {K K' : CochainComplex C ℕ} (ψ : K ⟶ K') {a b : ℕ}
     (hab : a = b) : HomologicalComplex.cyclesMap ψ a ≫ (cyclesEqIso K' hab).hom =
       (cyclesEqIso K hab).hom ≫ HomologicalComplex.cyclesMap ψ b := by subst hab; simp [cyclesEqIso]
+
 omit [PreservesFiniteLimits F] in
 private lemma map_comp_d_eq_zero (K : CochainComplex C ℕ) (j : ℕ) {X : C}
     (u : X ⟶ K.X j) (hu : u ≫ K.d j (j + 1) = 0) :
     F.map u ≫ ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).d j (j + 1) = 0 := by
   change F.map u ≫ F.map (K.d j (j + 1)) = 0; rw [← F.map_comp, hu, F.map_zero]
+
 private lemma isIso_liftCyclesMapObj (K : CochainComplex C ℕ) (j : ℕ) {X : C} (u : X ⟶ K.X j)
     [Mono u] (hu : u ≫ K.d j (j + 1) = 0) (hu_ex : (ShortComplex.mk u (K.d j (j + 1)) hu).Exact) :
     IsIso (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).liftCycles (F.map u) (j + 1)
@@ -303,12 +326,14 @@ private lemma isIso_liftCyclesMapObj (K : CochainComplex C ℕ) (j : ℕ) {X : C
     rw [← cancel_mono (FK.iCycles j), HomologicalComplex.liftCycles_i]
     exact IsLimit.conePointUniqueUpToIso_hom_comp hLim hCyc WalkingParallelPair.zero
   rw [← he]; infer_instance
+
 private noncomputable def isoCyclesMapObj (K : CochainComplex C ℕ) (j : ℕ) {X : C} (u : X ⟶ K.X j)
     [Mono u] (hu : u ≫ K.d j (j + 1) = 0) (hu_ex : (ShortComplex.mk u (K.d j (j + 1)) hu).Exact) :
     F.obj X ≅ ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).cycles j :=
   have := isIso_liftCyclesMapObj F K j u hu hu_ex
   asIso (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).liftCycles (F.map u) (j + 1)
     (up_next_nat j) (map_comp_d_eq_zero F K j u hu))
+
 @[reassoc] private lemma isoCyclesMapObj_hom_iCycles (K : CochainComplex C ℕ) (j : ℕ) {X : C}
     (u : X ⟶ K.X j) [Mono u] (hu : u ≫ K.d j (j + 1) = 0)
     (hu_ex : (ShortComplex.mk u (K.d j (j + 1)) hu).Exact) :
@@ -316,6 +341,7 @@ private noncomputable def isoCyclesMapObj (K : CochainComplex C ℕ) (j : ℕ) {
       ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).iCycles j = F.map u :=
   ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).liftCycles_i (F.map u) (j + 1)
     (up_next_nat j) (map_comp_d_eq_zero F K j u hu)
+
 private lemma isoCyclesMapObj_naturality {X X' : C} (f : X ⟶ X') (j : ℕ)
     {K K' : CochainComplex C ℕ} (ψ : K ⟶ K') (u : X ⟶ K.X j) [Mono u] (hu : u ≫ K.d j (j + 1) = 0)
     (hu_ex : (ShortComplex.mk u (K.d j (j + 1)) hu).Exact) (u' : X' ⟶ K'.X j) [Mono u']
@@ -327,14 +353,17 @@ private lemma isoCyclesMapObj_naturality {X X' : C} (f : X ⟶ X') (j : ℕ)
   rw [← cancel_mono (FK'.iCycles j), Category.assoc, Category.assoc,
     HomologicalComplex.cyclesMap_i, isoCyclesMapObj_hom_iCycles, isoCyclesMapObj_hom_iCycles_assoc]
   change F.map f ≫ F.map u' = F.map u ≫ F.map (ψ.f j); rw [← F.map_comp, ← F.map_comp, comm]
+
 private lemma exact_iCycles_d (K : CochainComplex C ℕ) (j : ℕ) :
     (ShortComplex.mk (K.iCycles j) (K.d j (j + 1)) (K.iCycles_d j (j + 1))).Exact :=
   ShortComplex.exact_of_f_is_kernel _ (K.cyclesIsKernel j (j + 1) (up_next_nat j))
+
 private noncomputable def degreeZeroIso (K : CochainComplex C ℕ) {M : C} (η : M ⟶ K.X 0) [Mono η]
     (hη : η ≫ K.d 0 1 = 0) (hη_ex : (ShortComplex.mk η (K.d 0 1) hη).Exact) :
     (T 0).obj M ≅ ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).homology 0 :=
   e₀.app M ≪≫ isoCyclesMapObj F K 0 η hη hη_ex ≪≫
     CochainComplex.isoHomologyπ₀ ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K)
+
 private lemma degreeZeroIso_hom_naturality {M M' : C} (f : M ⟶ M')
     {K K' : CochainComplex C ℕ} (ψ : K ⟶ K') (η : M ⟶ K.X 0) [Mono η] (hη : η ≫ K.d 0 1 = 0)
     (hη_ex : (ShortComplex.mk η (K.d 0 1) hη).Exact) (η' : M' ⟶ K'.X 0) [Mono η']
@@ -357,6 +386,7 @@ private lemma degreeZeroIso_hom_naturality {M M' : C} (f : M ⟶ M')
       HomologicalComplex.homologyMap Fψ 0
   rw [← Category.assoc ((T 0).map f), e₀.hom.naturality f, Category.assoc,
     ← Category.assoc (F.map f), hcyc, Category.assoc, Category.assoc, Category.assoc, hπ]
+
 private lemma cokernel_desc_comp_eq_id {X₁ Y₁ Q₁ X₂ Y₂ Q₂ : C} {f₁ : X₁ ⟶ Y₁} {π₁ : Y₁ ⟶ Q₁}
     [Epi π₁] {w₁ : f₁ ≫ π₁ = 0} (hc₁ : IsColimit (CokernelCofork.ofπ π₁ w₁))
     {f₂ : X₂ ⟶ Y₂} {π₂ : Y₂ ⟶ Q₂} {w₂ : f₂ ≫ π₂ = 0}
@@ -370,6 +400,7 @@ private lemma cokernel_desc_comp_eq_id {X₁ Y₁ Q₁ X₂ Y₂ Q₂ : C} {f₁
     Cofork.IsColimit.π_desc hc₂
   rw [← cancel_epi π₁, ← Category.assoc, hd₁, Category.assoc, hd₂, ← Category.assoc g₁, hg,
     Category.id_comp, Category.comp_id]
+
 private noncomputable def mutualCokernelIso {X₁ Y₁ Q₁ X₂ Y₂ Q₂ : C}
     {f₁ : X₁ ⟶ Y₁} {π₁ : Y₁ ⟶ Q₁} [Epi π₁] {w₁ : f₁ ≫ π₁ = 0}
     (hc₁ : IsColimit (CokernelCofork.ofπ π₁ w₁)) {f₂ : X₂ ⟶ Y₂} {π₂ : Y₂ ⟶ Q₂} [Epi π₂]
@@ -393,6 +424,7 @@ private lemma inv_δ_naturality
   rw [← cancel_epi (asIso (δ hS₁ (k + 1))).hom, Iso.hom_inv_id_assoc,
     ← cancel_mono (asIso (δ hS₂ (k + 1))).hom, Category.assoc, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]; exact hδ_nat φ hS₁ hS₂ (k + 1)
+
 private lemma isIso_δ_succ [∀ i, (T i).Additive]
     {hgδ_zero : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ), (T i).map S.g ≫ δ hS i = 0}
     {hδf_zero : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ),
@@ -408,6 +440,7 @@ private lemma isIso_δ_succ [∀ i, (T i).Additive]
   have : Mono (δ hS (k + 1)) := (hex_gδ hS (k + 1)).mono_g (h1.eq_of_src _ _)
   have : Epi (δ hS (k + 1)) := (hex_δf hS (k + 1)).epi_f (h2.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi (δ hS (k + 1))
+
 private noncomputable def dimShiftCyclesIso [∀ i, (T i).Additive]
     {hgδ_zero : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ), (T i).map S.g ≫ δ hS i = 0}
     {hδf_zero : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ),
@@ -425,6 +458,7 @@ private noncomputable def dimShiftCyclesIso [∀ i, (T i).Additive]
       (hT (j + 1) m) (hT (j + 1) (m + 1))
     (asIso (δ (K.shortExact_resolution_succ hK j) (m + 1))).symm ≪≫
       dimShiftCyclesIso hex_gδ hex_δf K hK hT m (j + 1) ≪≫ (T 1).mapIso (cyclesEqIso K (by omega))
+
 private lemma dimShiftCyclesIso_hom_naturality [∀ i, (T i).Additive]
     {hgδ_zero : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ), (T i).map S.g ≫ δ hS i = 0}
     {hδf_zero : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ),
@@ -505,6 +539,7 @@ private noncomputable def degreeOneStepIso (K : CochainComplex C ℕ) (j : ℕ) 
   have h1 : FK.toCycles j (j + 1) ≫ eZ.inv = e₀.inv.app (K.X j) ≫ (T 0).map S.g := by
     rw [Iso.comp_inv_eq, Category.assoc, hcomm, Iso.inv_hom_id_app_assoc]
   rw [← Category.assoc, h1, Category.assoc, hgδ_zero, Limits.comp_zero]
+
 private lemma δ_comp_degreeOneStepIso_hom (K : CochainComplex C ℕ) (j : ℕ) {A : C} (u : A ⟶ K.X j)
     [Mono u] (hu : u ≫ K.d j (j + 1) = 0) (hu_ex : (ShortComplex.mk u (K.d j (j + 1)) hu).Exact)
     (hK_j : K.ExactAt (j + 1)) (hT_van : IsZero ((T 1).obj (K.X j))) :
@@ -517,6 +552,7 @@ private lemma δ_comp_degreeOneStepIso_hom (K : CochainComplex C ℕ) (j : ℕ) 
   have hS := K.shortExact_toCycles u hu hu_ex (by simp) hK_j
   have : Epi (δ hS 0) := (hex_δf hS 0).epi_f (hT_van.eq_of_tgt _ _)
   exact (Cofork.IsColimit.π_desc (hex_gδ hS 0).gIsCokernel).trans (Category.assoc _ _ _)
+
 private lemma degreeOneStepIso_hom_naturality
     (hδ_nat : ∀ {S₁ S₂ : ShortComplex C} (φ : S₁ ⟶ S₂) (hS₁ : S₁.ShortExact)
       (hS₂ : S₂.ShortExact) (i : ℕ), δ hS₁ i ≫ (T (i + 1)).map φ.τ₁ = (T i).map φ.τ₃ ≫ δ hS₂ i)
@@ -576,6 +612,7 @@ noncomputable def isoHomologyOfAcyclicResolution (K : CochainComplex C ℕ) {M :
       dimShiftCyclesIso T δ hex_gδ hex_δf K hK hT m 0 ≪≫ (T 1).mapIso (cyclesEqIso K (by omega)) ≪≫
       degreeOneStepIso T F e₀ δ hex_gδ hex_δf K (m + 1) (K.iCycles (m + 1))
         (K.iCycles_d (m + 1) (m + 2)) (exact_iCycles_d K (m + 1)) (hK (m + 1)) (hT (m + 1) 0)
+
 /-- **Naturality of `CochainComplex.isoHomologyOfAcyclicResolution`** along `(f, ψ)`. -/
 @[reassoc] theorem isoHomologyOfAcyclicResolution_hom_naturality
     (hδ_nat : ∀ {S₁ S₂ : ShortComplex C} (φ : S₁ ⟶ S₂) (hS₁ : S₁.ShortExact)
@@ -653,6 +690,7 @@ noncomputable def isoLocalCohomologyOfResolution (I : Ideal R)
     (localCohomology.zeroIsoPowerTorsionFunctor I) (fun hS k ↦ localCohomology.δ I hS k)
     (fun hS k ↦ localCohomology.exact_map_g_δ I hS k)
     (fun hS k ↦ localCohomology.exact_δ_map_f I hS k) η hη hη_ex hK hT i
+
 /-- **Naturality of `CochainComplex.isoLocalCohomologyOfResolution`** along resolution morphisms. -/
 @[reassoc] theorem isoLocalCohomologyOfResolution_hom_naturality (I : Ideal R)
     {M M' : ModuleCat.{u} R} (f : M ⟶ M') {K K' : CochainComplex (ModuleCat.{u} R) ℕ} (ψ : K ⟶ K')
@@ -682,6 +720,7 @@ noncomputable def isoLocalCohomologyObj {M : ModuleCat.{u} R} (J : InjectiveReso
         J.cocomplex).homology i :=
   J.cocomplex.isoLocalCohomologyOfResolution I J.ι₀ J.ι₀_comp_d J.exact_ι₀ J.cocomplex_exactAt_succ
     (fun j k ↦ localCohomology.isZero_succ_of_injective I k (J.cocomplex.X j)) i
+
 /-- **Naturality of `InjectiveResolution.isoLocalCohomologyObj`** along cochain lifts. -/
 @[reassoc] theorem isoLocalCohomologyObj_hom_naturality {M M' : ModuleCat.{u} R} (f : M ⟶ M')
     (J : InjectiveResolution M) (J' : InjectiveResolution M') (ψ : J.cocomplex ⟶ J'.cocomplex)
@@ -729,6 +768,7 @@ arbitrary commutative ring `R`: `H^i_I(-) ≅ R^i Γ_I(-)`. -/
         (eL.hom ≫ eR.inv) ≫ (I.powerTorsionFunctor.rightDerived i).map f
       rw [h2, ← Category.assoc ((localCohomology I i).map f), h1, Category.assoc, Category.assoc,
         Iso.inv_hom_id_assoc])
+
 /-- Equational characterization of `localCohomology.isoRightDerivedPowerTorsion` on objects. -/
 theorem isoRightDerivedPowerTorsion_hom_app (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     (isoRightDerivedPowerTorsion I i).hom.app M =
@@ -743,6 +783,7 @@ private lemma shortExact_submodule_mkQ {A : Type u} [AddCommGroup A] [Module R A
         (Submodule.Quotient.mk_eq_zero N).mpr x.2)).ShortExact :=
   ModuleCat.shortComplex_shortExact _
     (LinearMap.exact_subtype_mkQ N) (Submodule.injective_subtype N) (Submodule.mkQ_surjective N)
+
 private lemma exists_shortExact_injective_of_powerTorsion_eq_top [IsNoetherianRing R]
     (I : Ideal R) (M : ModuleCat.{u} R) (hM : I.powerTorsion M = ⊤) :
     ∃ (S : ShortComplex (ModuleCat.{u} R)), S.ShortExact ∧ Nonempty (M ≅ S.X₁) ∧
@@ -779,6 +820,7 @@ private lemma exists_shortExact_injective_of_powerTorsion_eq_top [IsNoetherianRi
       ((zeroObjLinearEquiv I E₀).apply_symm_apply ⟨y, hy_mem⟩))).trans hy
   exact ⟨S, shortExact_submodule_mkQ N, ⟨eM.toModuleIso⟩,
     Module.injective_object_of_injective_module R E₀_sub, hQ_pt, hsurj_g⟩
+
 /-- **Higher vanishing on `I`-power torsion modules over Noetherian rings.** If `R` is Noetherian
 and `I.powerTorsion M = ⊤`, then `H^{i+1}_I(M) = 0` for all `i ≥ 0`. -/
 theorem isZero_succ_of_powerTorsion_eq_top [IsNoetherianRing R] (I : Ideal R)
@@ -796,6 +838,7 @@ theorem isZero_succ_of_powerTorsion_eq_top [IsNoetherianRing R] (I : Ideal R)
     obtain ⟨S, hS, ⟨eM⟩, _, hQ_pt, -⟩ := exists_shortExact_injective_of_powerTorsion_eq_top I M hM
     exact ((exact_δ_map_f I hS (i + 1)).isZero_of_both_isZero (ih S.X₃ hQ_pt)
       (isZero_succ_of_injective I (i + 1) S.X₂)).of_iso ((localCohomology I (i + 2)).mapIso eM)
+
 /-- Over a Noetherian ring `R`, `H^0_I(M ⧸ Γ_I(M)) = 0` for every `R`-module `M`. -/
 theorem isZero_zero_quotient_powerTorsion [IsNoetherianRing R] (I : Ideal R)
     (M : Type u) [AddCommGroup M] [Module R M] :
@@ -807,6 +850,7 @@ theorem isZero_zero_quotient_powerTorsion [IsNoetherianRing R] (I : Ideal R)
     exact Ideal.primaryComponent_quotient_primaryComponent (IsNoetherian.noetherian I)
   have : Subsingleton (I.powerTorsion (M ⧸ I.powerTorsion M)) := hbot ▸ inferInstance
   exact (zeroObjLinearEquiv I (ModuleCat.of R (M ⧸ I.powerTorsion M))).toEquiv.subsingleton
+
 /-- Over a Noetherian ring `R`, `M → M ⧸ Γ_I(M)` induces an isomorphism `H^{i+1}_I(M) ⟶
 H^{i+1}_I(M ⧸ Γ_I(M))` in every degree `i ≥ 0`. -/
 theorem isIso_map_mkQ_powerTorsion_succ [IsNoetherianRing R] (I : Ideal R)
@@ -826,6 +870,7 @@ theorem isIso_map_mkQ_powerTorsion_succ [IsNoetherianRing R] (I : Ideal R)
   have : Epi ((localCohomology I (i + 1)).map S.g) := (exact_map_g_δ I hS (i + 1)).epi_f
     ((isZero_succ_of_powerTorsion_eq_top I S.X₁ hpt (i + 1)).eq_of_tgt _ _)
   exact isIso_of_mono_of_epi ((localCohomology I (i + 1)).map S.g)
+
 /-- Bundled isomorphism `H^{i+1}_I(M) ≅ H^{i+1}_I(M ⧸ Γ_I(M))` over `[IsNoetherianRing R]`. -/
 @[expose] noncomputable def quotientPowerTorsionIsoSucc [IsNoetherianRing R] (I : Ideal R)
     (M : Type u) [AddCommGroup M] [Module R M] (i : ℕ) :
@@ -833,17 +878,20 @@ theorem isIso_map_mkQ_powerTorsion_succ [IsNoetherianRing R] (I : Ideal R)
       (localCohomology I (i + 1)).obj (ModuleCat.of R (M ⧸ I.powerTorsion M)) :=
   have := isIso_map_mkQ_powerTorsion_succ I M i
   asIso ((localCohomology I (i + 1)).map (ModuleCat.ofHom (I.powerTorsion M).mkQ))
+
 /-- Forward morphism of `localCohomology.quotientPowerTorsionIsoSucc` is the map induced by
 `(I.powerTorsion M).mkQ`. -/
 @[simp] theorem quotientPowerTorsionIsoSucc_hom [IsNoetherianRing R] (I : Ideal R)
     (M : Type u) [AddCommGroup M] [Module R M] (i : ℕ) : (quotientPowerTorsionIsoSucc I M i).hom =
       (localCohomology I (i + 1)).map (ModuleCat.ofHom (I.powerTorsion M).mkQ) := rfl
+
 /-- Bundled `R`-linear equivalence `H^{i+1}_I(M) ≃ₗ[R] H^{i+1}_I(M ⧸ Γ_I(M))`. -/
 @[expose] noncomputable def quotientPowerTorsionSuccLinearEquiv [IsNoetherianRing R] (I : Ideal R)
     (M : Type u) [AddCommGroup M] [Module R M] (i : ℕ) :
     ((localCohomology I (i + 1)).obj (ModuleCat.of R M)) ≃ₗ[R]
       ((localCohomology I (i + 1)).obj (ModuleCat.of R (M ⧸ I.powerTorsion M))) :=
   (quotientPowerTorsionIsoSucc I M i).toLinearEquiv
+
 /-- Pointwise evaluation of `localCohomology.quotientPowerTorsionSuccLinearEquiv` agrees with the
 map induced by `(I.powerTorsion M).mkQ`. -/
 @[simp] theorem quotientPowerTorsionSuccLinearEquiv_apply [IsNoetherianRing R] (I : Ideal R)
@@ -851,6 +899,7 @@ map induced by `(I.powerTorsion M).mkQ`. -/
     (z : (localCohomology I (i + 1)).obj (ModuleCat.of R M)) :
     quotientPowerTorsionSuccLinearEquiv I M i z =
       ((localCohomology I (i + 1)).map (ModuleCat.ofHom (I.powerTorsion M).mkQ)) z := rfl
+
 /-- **Artinian higher vanishing.** If `I ≤ Ring.jacobson R` over `[IsArtinianRing R]`, then
 `H^{i+1}_I(M) = 0` for every `i ≥ 0` and every `R`-module `M`. -/
 theorem isZero_succ_of_le_jacobson_of_isArtinianRing [IsArtinianRing R] {I : Ideal R}
@@ -862,6 +911,7 @@ theorem isZero_succ_of_le_jacobson_of_isArtinianRing [IsArtinianRing R] {I : Ide
       rw [← Ideal.zero_eq_bot, ← hn]; exact Ideal.pow_right_mono hI n ha
     rw [Ideal.mem_bot.mp ha0, zero_smul]
   exact isZero_succ_of_powerTorsion_eq_top I M hpt i
+
 /-- Over an Artinian local ring `(R, 𝔪)`, if `I ≤ 𝔪`, then `H^{i+1}_I(M) = 0` for all `i ≥ 0`. -/
 theorem isZero_succ_of_le_maximalIdeal_of_isArtinianRing [IsLocalRing R] [IsArtinianRing R]
     {I : Ideal R} (hI : I ≤ IsLocalRing.maximalIdeal R) (i : ℕ) (M : ModuleCat.{u} R) :
@@ -876,6 +926,7 @@ theorem isZero_succ_span_two_quotient_four_int (i : ℕ) :
       (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)}))) :=
   isZero_succ_of_powerTorsion_eq_top (Ideal.span {(2 : ℤ)})
     (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)})) Ideal.powerTorsion_span_two_quotient_four_int i
+
 /-- Over `ℤ` at `(2)`, `H^i_{(2)}(ℚ) = 0` for all `i ≥ 0` (contrasting with
 `localCohomology.nontrivial_one_span_two_int` on `ℤ`). -/
 theorem isZero_span_two_rat (i : ℕ) :

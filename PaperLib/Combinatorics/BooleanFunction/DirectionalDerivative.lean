@@ -93,26 +93,35 @@ def zmod2SignInt (z : ZMod 2) : ℤ :=
   if z = 0 then 1 else -1
 
 lemma zmod2SignInt_def (z : ZMod 2) : zmod2SignInt z = if z = 0 then 1 else -1 := rfl
+
 @[simp, grind =] lemma zmod2SignInt_zero : zmod2SignInt 0 = 1 := rfl
+
 @[simp, grind =] lemma zmod2SignInt_one : zmod2SignInt 1 = -1 := by decide
+
 lemma zmod2SignInt_eq_one_or_neg_one (z : ZMod 2) : zmod2SignInt z = 1 ∨ zmod2SignInt z = -1 := by
   rcases zmod2_eq_zero_or_one z with rfl | rfl <;> simp
+
 /-- `BooleanFunction.zmod2SignInt` converts addition in `ZMod 2` into multiplication in `ℤ`. -/
 lemma zmod2SignInt_add (z₁ z₂ : ZMod 2) :
     zmod2SignInt (z₁ + z₂) = zmod2SignInt z₁ * zmod2SignInt z₂ := by
   fin_cases z₁ <;> fin_cases z₂ <;> decide
+
 @[simp, grind =] lemma zmod2SignInt_mul_self (z : ZMod 2) :
     zmod2SignInt z * zmod2SignInt z = 1 := by
   fin_cases z <;> decide
+
 @[simp, grind =] lemma zmod2SignInt_sq (z : ZMod 2) : (zmod2SignInt z) ^ 2 = 1 := by
   fin_cases z <;> decide
+
 @[simp, grind =] lemma abs_zmod2SignInt (z : ZMod 2) : |zmod2SignInt z| = 1 := by
   fin_cases z <;> decide
+
 /-- `BooleanFunction.zmod2SignInt` is injective. -/
 lemma zmod2SignInt_injective : Function.Injective zmod2SignInt := by
   intro z₁ z₂ h
   rcases zmod2_eq_zero_or_one z₁ with rfl | rfl <;>
     rcases zmod2_eq_zero_or_one z₂ with rfl | rfl <;> simp_all
+
 /-- Casting `BooleanFunction.zmod2SignInt` to `ℝ` recovers `BooleanFunction.zmod2Sign`. -/
 @[simp, grind =] lemma cast_zmod2SignInt (z : ZMod 2) :
     ((zmod2SignInt z : ℤ) : ℝ) = zmod2Sign z := by
@@ -283,6 +292,7 @@ def IsBalancedZMod2 {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
 
 lemma isBalancedZMod2_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsBalancedZMod2 f = (#{x : Fin n → ZMod 2 | f x = 0} = #{x : Fin n → ZMod 2 | f x = 1}) := rfl
+
 @[simp, grind =] lemma isBalancedZMod2_iff {n : ℕ} {f : (Fin n → ZMod 2) → ZMod 2} :
     IsBalancedZMod2 f ↔ #{x : Fin n → ZMod 2 | f x = 0} = #{x : Fin n → ZMod 2 | f x = 1} := Iff.rfl
 
@@ -293,6 +303,7 @@ def IsRegularFiber {α β : Type*} [Fintype α] [DecidableEq β] (r : ℕ) (φ :
 
 lemma isRegularFiber_def {α β : Type*} [Fintype α] [DecidableEq β] (r : ℕ) (φ : α → β) :
     IsRegularFiber r φ = ∀ b : β, #{a : α | φ a = b} = r := rfl
+
 @[simp, grind =] lemma isRegularFiber_iff {α β : Type*} [Fintype α] [DecidableEq β]
     {r : ℕ} {φ : α → β} :
     IsRegularFiber r φ ↔ ∀ b : β, #{a : α | φ a = b} = r := Iff.rfl
@@ -304,6 +315,7 @@ def IsBentZMod2 {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
 
 lemma isBentZMod2_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsBentZMod2 f = ∀ ω : Fin n → ZMod 2, (walshHadamardInt f ω) ^ 2 = (2 : ℤ) ^ n := rfl
+
 @[simp, grind =] lemma isBentZMod2_iff {n : ℕ} {f : (Fin n → ZMod 2) → ZMod 2} :
     IsBentZMod2 f ↔ ∀ ω : Fin n → ZMod 2, (walshHadamardInt f ω) ^ 2 = (2 : ℤ) ^ n := Iff.rfl
 
@@ -635,10 +647,14 @@ variable {V W : Type*} [AddCommGroup V]
 
 /-- Translation $\varphi^a(x) := \varphi(x + a)$ of a mapping $\varphi : V \to W$ by $a \in V$. -/
 def translateMap (a : V) (φ : V → W) (x : V) : W := φ (x + a)
+
 lemma translateMap_def (a : V) (φ : V → W) : translateMap a φ = fun x ↦ φ (x + a) := rfl
+
 lemma translateMap_apply (a : V) (φ : V → W) (x : V) : translateMap a φ x = φ (x + a) := rfl
+
 @[simp, grind =] lemma translateMap_zero (φ : V → W) : translateMap (0 : V) φ = φ := by
   ext x; simp [translateMap_apply]
+
 lemma translateMap_add (a b : V) (φ : V → W) :
     translateMap (a + b) φ = translateMap b (translateMap a φ) := by
   ext x; simp [translateMap_apply, add_assoc, add_comm a b]
@@ -650,12 +666,15 @@ variable {V W : Type*} [AddCommGroup V] [AddCommGroup W]
 /-- First-order directional derivative $D_a \varphi(x) := \varphi(x + a) + \varphi(x)$ of
 $\varphi : V \to W$ along $a \in V$. -/
 def firstDeriv (a : V) (φ : V → W) (x : V) : W := φ (x + a) + φ x
+
 lemma firstDeriv_def (a : V) (φ : V → W) : firstDeriv a φ = fun x ↦ φ (x + a) + φ x := rfl
+
 lemma firstDeriv_apply (a : V) (φ : V → W) (x : V) : firstDeriv a φ x = φ (x + a) + φ x := rfl
 
 /-- Second-order directional derivative $D_a D_b \varphi := D_a(D_b \varphi)$ of
 $\varphi : V \to W$ along directions $a, b \in V$. -/
 def secondDeriv (a b : V) (φ : V → W) : V → W := firstDeriv a (firstDeriv b φ)
+
 lemma secondDeriv_def (a b : V) (φ : V → W) : secondDeriv a b φ = firstDeriv a (firstDeriv b φ) :=
   rfl
 
@@ -683,16 +702,20 @@ lemma secondDeriv_add_right (a b : V) (φ ψ : V → W) :
 
 @[simp, grind =] lemma firstDeriv_zero_fun (a : V) : firstDeriv a (0 : V → W) = 0 := by
   ext x; simp [firstDeriv_apply]
+
 @[simp, grind =] lemma secondDeriv_zero_fun (a b : V) : secondDeriv a b (0 : V → W) = 0 := by
   simp [secondDeriv_def]
 
 /-- A vector $v \in V$ is a *constant-derivative direction* of $\varphi : V \to W$ if $D_v \varphi$
 is a constant map. -/
 def IsConstDerivDir (φ : V → W) (v : V) : Prop := ∃ w₀ : W, ∀ x : V, firstDeriv v φ x = w₀
+
 lemma isConstDerivDir_def (φ : V → W) (v : V) :
     IsConstDerivDir φ v = ∃ w₀ : W, ∀ x : V, firstDeriv v φ x = w₀ := rfl
+
 @[simp, grind =] lemma isConstDerivDir_iff {φ : V → W} {v : V} :
     IsConstDerivDir φ v ↔ ∃ w₀ : W, ∀ x : V, firstDeriv v φ x = w₀ := Iff.rfl
+
 lemma isConstDerivDir_iff_forall_eq_apply_zero (φ : V → W) (v : V) :
     IsConstDerivDir φ v ↔ ∀ x : V, firstDeriv v φ x = firstDeriv v φ 0 :=
   ⟨fun ⟨_w₀, hw₀⟩ x ↦ (hw₀ x).trans (hw₀ 0).symm, fun h ↦ ⟨firstDeriv v φ 0, h⟩⟩
@@ -700,17 +723,22 @@ lemma isConstDerivDir_iff_forall_eq_apply_zero (φ : V → W) (v : V) :
 /-- A vector $v \in V$ is a *(nonzero) linear structure* of $\varphi : V \to W$ if $v \ne 0$ and
 $D_v \varphi$ is constant. -/
 def IsLinearStructure (φ : V → W) (v : V) : Prop := v ≠ 0 ∧ IsConstDerivDir φ v
+
 lemma isLinearStructure_def (φ : V → W) (v : V) :
     IsLinearStructure φ v = (v ≠ 0 ∧ IsConstDerivDir φ v) := rfl
+
 @[simp, grind =] lemma isLinearStructure_iff {φ : V → W} {v : V} :
     IsLinearStructure φ v ↔ v ≠ 0 ∧ IsConstDerivDir φ v := Iff.rfl
 
 /-- Predicate asserting that $\varphi : V \to W$ has no nonzero linear structures. -/
 def HasNoNonzeroLinearStructures (φ : V → W) : Prop := ∀ v : V, v ≠ 0 → ¬ IsConstDerivDir φ v
+
 lemma hasNoNonzeroLinearStructures_def (φ : V → W) :
     HasNoNonzeroLinearStructures φ = ∀ v : V, v ≠ 0 → ¬ IsConstDerivDir φ v := rfl
+
 @[simp, grind =] lemma hasNoNonzeroLinearStructures_iff {φ : V → W} :
     HasNoNonzeroLinearStructures φ ↔ ∀ v : V, v ≠ 0 → ¬ IsConstDerivDir φ v := Iff.rfl
+
 lemma hasNoNonzeroLinearStructures_iff_forall_not_isLinearStructure (φ : V → W) :
     HasNoNonzeroLinearStructures φ ↔ ∀ v : V, ¬ IsLinearStructure φ v := by
   simp [HasNoNonzeroLinearStructures, IsLinearStructure]
@@ -722,13 +750,16 @@ variable {V W : Type*} [AddCommGroup V] [AddCommGroup W] [Module (ZMod 2) W]
 /-- Over an $\mathbb{F}_2$-vector space codomain, $D_0 \varphi = 0$. -/
 @[simp, grind =] lemma firstDeriv_zero (φ : V → W) : firstDeriv (0 : V) φ = 0 := by
   ext x; rw [firstDeriv_apply, add_zero, Pi.zero_apply, add_self_zmod2]
+
 /-- Over an $\mathbb{F}_2$-vector space codomain, $D_0 D_b \varphi = 0$. -/
 @[simp, grind =] lemma secondDeriv_zero_left (b : V) (φ : V → W) : secondDeriv (0 : V) b φ = 0 := by
   rw [secondDeriv_def, firstDeriv_zero]
+
 /-- Over an $\mathbb{F}_2$-vector space codomain, $D_a D_0 \varphi = 0$. -/
 @[simp, grind =] lemma secondDeriv_zero_right (a : V) (φ : V → W) :
     secondDeriv a (0 : V) φ = 0 := by
   rw [secondDeriv_def, firstDeriv_zero, firstDeriv_zero_fun]
+
 lemma firstDeriv_const (a : V) (w₀ : W) : firstDeriv a (fun _ : V ↦ w₀) = 0 := by
   ext x; rw [firstDeriv_apply, Pi.zero_apply, add_self_zmod2]
 
@@ -853,11 +884,13 @@ section AlgebraicDegree
 /-- Zhegalkin algebraic degree $\mathrm{deg}(g) \in \mathbb{N}$ of
 $g : \mathbb{F}_2^p \to \mathbb{F}_2$. -/
 noncomputable def algDeg {p : ℕ} (g : (Fin p → ZMod 2) → ZMod 2) : ℕ := (anfPoly g).totalDegree
+
 lemma algDeg_def {p : ℕ} (g : (Fin p → ZMod 2) → ZMod 2) : algDeg g = (anfPoly g).totalDegree := rfl
 
 /-- Vectorial algebraic degree $\mathrm{deg}(\psi) := \max_{i \in [q]} \mathrm{deg}(\psi_i)$. -/
 noncomputable def vecAlgDeg {p q : ℕ} (ψ : (Fin p → ZMod 2) → (Fin q → ZMod 2)) : ℕ :=
   Finset.univ.sup fun i : Fin q ↦ algDeg (fun x ↦ ψ x i)
+
 lemma vecAlgDeg_def {p q : ℕ} (ψ : (Fin p → ZMod 2) → (Fin q → ZMod 2)) :
     vecAlgDeg ψ = Finset.univ.sup fun i : Fin q ↦ algDeg (fun x ↦ ψ x i) := rfl
 
@@ -1266,8 +1299,10 @@ theorem IsEAEquivalent.isBentZMod2_iff {n : ℕ} {f g : (Fin n → ZMod 2) → Z
 \mathcal{C},\, f \sim_{\mathrm{EA}} g\}$ of a class $\mathcal{C} \subseteq \mathcal{B}_n$. -/
 def eaClosure {n : ℕ} (C : Set ((Fin n → ZMod 2) → ZMod 2)) :
     Set ((Fin n → ZMod 2) → ZMod 2) := {g | ∃ f ∈ C, IsEAEquivalent f g}
+
 lemma eaClosure_def {n : ℕ} (C : Set ((Fin n → ZMod 2) → ZMod 2)) :
     eaClosure C = {g | ∃ f ∈ C, IsEAEquivalent f g} := rfl
+
 @[simp, grind =] lemma mem_eaClosure_iff {n : ℕ} {C : Set ((Fin n → ZMod 2) → ZMod 2)}
     {g : (Fin n → ZMod 2) → ZMod 2} :
     g ∈ eaClosure C ↔ ∃ f ∈ C, IsEAEquivalent f g := Iff.rfl

@@ -266,6 +266,7 @@ instance instMul : Mul (CentralLocalization R S) where
         rw [hl, h₁, h₂, hr])
 
 theorem zero_def : (0 : CentralLocalization R S) = mk 0 1 := rfl
+
 theorem one_def : (1 : CentralLocalization R S) = mk 1 1 := rfl
 
 @[simp, grind =] theorem mk_zero (s : S) : mk (0 : R) s = 0 :=

@@ -53,7 +53,9 @@ structure WelfordState where
 theorem WelfordState.empty_def : WelfordState.empty = { count := 0, mean := 0, m2 := 0 } := rfl
 
 @[simp, grind =] theorem WelfordState.empty_count : WelfordState.empty.count = 0 := rfl
+
 @[simp, grind =] theorem WelfordState.empty_mean : WelfordState.empty.mean = 0 := rfl
+
 @[simp, grind =] theorem WelfordState.empty_m2 : WelfordState.empty.m2 = 0 := rfl
 
 /-- Single-pass Welford online update incorporating one new observation `v : ℝ`. -/

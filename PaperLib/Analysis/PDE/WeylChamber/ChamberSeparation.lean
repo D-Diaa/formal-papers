@@ -79,22 +79,29 @@ private theorem inner_pos_of_mem_span_nnreal_of_ne_zero {S : Set E} (hS : S.Fini
     0 < ⟪v, y⟫_ℝ :=
   (inner_nonneg_of_mem_span_nnreal (fun γ hγ ↦ (hy γ hγ).le) hv).lt_of_ne' fun h0 ↦
     hv0 (eq_zero_of_mem_span_nnreal_of_inner_eq_zero hS hy hv h0)
+
 /-- The facet `ℱ_α = closure (weylChamber R x₀) ∩ weylWall α`. -/
 def weylFacet (R : Set E) (x₀ α : E) : Set E :=
   closure (weylChamber R x₀) ∩ (weylWall α : Set E)
+
 theorem weylFacet_def (R : Set E) (x₀ α : E) :
     weylFacet R x₀ α = closure (weylChamber R x₀) ∩ (weylWall α : Set E) := rfl
+
 @[simp, grind =] theorem mem_weylFacet_iff {R : Set E} {x₀ α x : E} :
     x ∈ weylFacet R x₀ α ↔ x ∈ closure (weylChamber R x₀) ∧ ⟪x, α⟫_ℝ = 0 := by simp [weylFacet_def]
+
 /-- The relative interior `ℱ_α^∘ = {x ∈ H_α | ∀ β ∈ Σ \ {α}, 0 < ⟪x, β⟫}` of `weylFacet R x₀ α`. -/
 def weylFacetInterior (R : Set E) (x₀ α : E) : Set E :=
   {x ∈ (weylWall α : Set E) | ∀ β ∈ weylSimpleRoots R x₀, β ≠ α → 0 < ⟪x, β⟫_ℝ}
+
 theorem weylFacetInterior_def (R : Set E) (x₀ α : E) : weylFacetInterior R x₀ α =
     {x ∈ (weylWall α : Set E) | ∀ β ∈ weylSimpleRoots R x₀, β ≠ α → 0 < ⟪x, β⟫_ℝ} := rfl
+
 @[simp, grind =] theorem mem_weylFacetInterior_iff {R : Set E} {x₀ α x : E} :
     x ∈ weylFacetInterior R x₀ α ↔
       ⟪x, α⟫_ℝ = 0 ∧ ∀ β ∈ weylSimpleRoots R x₀, β ≠ α → 0 < ⟪x, β⟫_ℝ := by
   simp [weylFacetInterior_def]
+
 /-- Every point of `weylFacetInterior R x₀ α` belongs to `weylFacet R x₀ α`. -/
 theorem weylFacetInterior_subset_weylFacet {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) (α : E) :
@@ -102,6 +109,7 @@ theorem weylFacetInterior_subset_weylFacet {R : Set E} (hR : IsFiniteEuclideanRo
   rw [mem_weylFacetInterior_iff] at hx
   rw [mem_weylFacet_iff, mem_closure_weylChamber_iff_weylSimpleRoots hR hx₀]
   exact ⟨fun β hβ ↦ (eq_or_ne β α).elim (fun h ↦ h ▸ hx.1.ge) fun h ↦ (hx.2 β hβ h).le, hx.1⟩
+
 /-- For every simple root `α ∈ weylSimpleRoots R x₀`, `weylFacetInterior R x₀ α` is nonempty. -/
 theorem weylFacetInterior_nonempty {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) {α : E} (hα : α ∈ weylSimpleRoots R x₀) :
@@ -124,10 +132,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The inversion set `N(g) = {β ∈ posRoots R x₀ | -g β ∈ posRoots R x₀}`. -/
 def weylInversionSet (R : Set E) (x₀ : E) (g : E ≃ₗᵢ[ℝ] E) : Set E :=
   {β ∈ posRoots R x₀ | -g β ∈ posRoots R x₀}
+
 theorem weylInversionSet_def (R : Set E) (x₀ : E) (g : E ≃ₗᵢ[ℝ] E) :
     weylInversionSet R x₀ g = {β ∈ posRoots R x₀ | -g β ∈ posRoots R x₀} := rfl
+
 @[simp, grind =] theorem mem_weylInversionSet_iff {R : Set E} {x₀ : E} {g : E ≃ₗᵢ[ℝ] E} {β : E} :
     β ∈ weylInversionSet R x₀ g ↔ β ∈ posRoots R x₀ ∧ -g β ∈ posRoots R x₀ := Iff.rfl
+
 @[simp] theorem weylInversionSet_one (R : Set E) (x₀ : E) :
     weylInversionSet R x₀ (1 : E ≃ₗᵢ[ℝ] E) = ∅ := by
   ext β; simp only [mem_weylInversionSet_iff, LinearIsometryEquiv.coe_one, id_eq,
@@ -187,6 +198,7 @@ private theorem weylInversionSet_mul_weylReflection {R : Set E}
 def weylWordLength (R : Set E) (x₀ : E) (g : weylGroup R) : ℕ :=
   sInf {k : ℕ | ∃ l : List E, (∀ α ∈ l, α ∈ weylSimpleRoots R x₀) ∧ l.length = k ∧
     (l.map weylReflection).prod = g.1}
+
 theorem weylWordLength_def (R : Set E) (x₀ : E) (g : weylGroup R) :
     weylWordLength R x₀ g = sInf {k : ℕ | ∃ l : List E,
       (∀ α ∈ l, α ∈ weylSimpleRoots R x₀) ∧ l.length = k ∧
@@ -466,6 +478,7 @@ theorem inner_apply_lt_inner_of_mem_weylChamber {R : Set E}
     (sub_apply_mem_span_nnreal_weylSimpleRoots hR hx₀ (subset_closure hx) hg)
     (sub_apply_ne_zero_of_mem_weylChamber hR hx₀ hx hg hg1)
   rw [inner_sub_left] at hpos; linarith
+
 /-- Strict chamber separation (distance form): `‖x - y‖ < ‖g x - y‖` for `x, y ∈ C₊`, `g ≠ 1`. -/
 theorem norm_sub_lt_norm_apply_sub_of_mem_weylChamber {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R)
@@ -474,6 +487,7 @@ theorem norm_sub_lt_norm_apply_sub_of_mem_weylChamber {R : Set E}
   have hlt := inner_apply_lt_inner_of_mem_weylChamber hR hx₀ hx hy hg hg1
   exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _)
     (by rw [norm_sub_sq_real, norm_sub_sq_real, g.norm_map x]; linarith)
+
 /-- Nonstrict chamber separation (inner product form) on `closure (weylChamber R x₀)`. -/
 theorem inner_apply_le_inner_of_mem_closure_weylChamber {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R)
@@ -484,6 +498,7 @@ theorem inner_apply_le_inner_of_mem_closure_weylChamber {R : Set E}
       rw [real_inner_comm]; exact (mem_closure_weylChamber_iff_weylSimpleRoots hR hx₀).mp hy α hα)
     (sub_apply_mem_span_nnreal_weylSimpleRoots hR hx₀ hx hg)
   rw [inner_sub_left] at hnonneg; linarith
+
 /-- Nonstrict chamber separation (distance form) on `closure (weylChamber R x₀)`. -/
 theorem norm_sub_le_norm_apply_sub_of_mem_closure_weylChamber {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R)
@@ -492,6 +507,7 @@ theorem norm_sub_le_norm_apply_sub_of_mem_closure_weylChamber {R : Set E}
   have hle := inner_apply_le_inner_of_mem_closure_weylChamber hR hx₀ hx hy hg
   exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _)
     (by rw [norm_sub_sq_real, norm_sub_sq_real, g.norm_map x]; linarith)
+
 /-- Distinct Weyl group elements yield disjoint open chambers. -/
 theorem pairwise_disjoint_weylChamber {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) :
@@ -503,6 +519,7 @@ theorem pairwise_disjoint_weylChamber {R : Set E} (hR : IsFiniteEuclideanRootSys
   have hne1 : (h⁻¹ * g).1 ≠ 1 := fun h1 ↦ hne (inv_mul_eq_one.mp (Subtype.ext h1)).symm
   have hlt := norm_sub_lt_norm_apply_sub_of_mem_weylChamber hR hx₀ hx hy (h⁻¹ * g).2 hne1
   rw [hinv, sub_self, norm_zero] at hlt; exact not_lt_of_ge (norm_nonneg _) hlt
+
 /-- Every `x : E` lies in `g.1 '' closure (weylChamber R x₀)` for some `g : weylGroup R`. -/
 theorem iUnion_image_closure_weylChamber {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) :
@@ -530,6 +547,7 @@ theorem iUnion_image_closure_weylChamber {R : Set E} (hR : IsFiniteEuclideanRoot
     have := mul_nonneg (nonneg_of_mul_nonneg_left hprod_nonneg hα.1.2) hnorm_pos.le
     rwa [div_mul_cancel₀ _ hnorm_pos.ne'] at this
   rw [real_inner_comm]; exact nonneg_of_mul_nonneg_right hmul_nonneg (by norm_num : (0 : ℝ) < 2)
+
 /-- Strict fundamental domain uniqueness on `closure (weylChamber R x₀)`. -/
 theorem eq_of_mem_closure_weylChamber {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) {y : E} (hy : y ∈ closure (weylChamber R x₀))
@@ -548,6 +566,7 @@ theorem eq_of_mem_closure_weylChamber {R : Set E} (hR : IsFiniteEuclideanRootSys
   exact (sub_eq_zero.mp (eq_zero_of_mem_span_nnreal_of_inner_eq_zero
     (finite_weylSimpleRoots hR.finite x₀)
     (fun α hα ↦ (weylSimpleRoots_subset_posRoots hα).2) h1 h0)).symm
+
 /-- `(weylWallUnion R)ᶜ` is partitioned by the open Weyl chambers `g.1 '' weylChamber R x₀`. -/
 theorem compl_weylWallUnion_eq_iUnion_weylChamber {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) :
@@ -649,7 +668,9 @@ theorem stabilizer_eq_pair_of_mem_weylFacetInterior {R : Set E}
 
 /-- The trivial (Neumann) boundary sign character `weylSignTriv R : weylGroup R →* ℤˣ := 1`. -/
 def weylSignTriv (R : Set E) : weylGroup R →* ℤˣ := 1
+
 theorem weylSignTriv_def (R : Set E) : weylSignTriv R = 1 := rfl
+
 @[simp, grind =] theorem weylSignTriv_apply (R : Set E) (g : weylGroup R) :
     weylSignTriv R g = 1 := rfl
 
@@ -702,9 +723,11 @@ def weylSignDet (R : Set E) : weylGroup R →* ℤˣ where
 
 theorem weylSignDet_def (R : Set E) (g : weylGroup R) :
     weylSignDet R g = if LinearMap.det g.1.toLinearEquiv.toLinearMap = 1 then 1 else -1 := rfl
+
 @[simp] theorem coe_weylSignDet (R : Set E) (g : weylGroup R) :
     ((weylSignDet R g : ℤ) : ℝ) = LinearMap.det g.1.toLinearEquiv.toLinearMap := by
   rcases linearMap_det_isOneOrNegOne g.1 with h | h <;> simp [weylSignDet_def, h]; norm_num
+
 theorem weylSignDet_weylReflection {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {α : E} (hα : α ∈ R) :
     weylSignDet R ⟨weylReflection α, weylReflection_mem_weylGroup hα⟩ = -1 := by

@@ -54,8 +54,10 @@ section CoordinateSplitting
 /-- Joins horizontal $x_h \in \mathbb{R}^2$ and vertical $z \in \mathbb{R}$ into $\mathbb{R}^3$. -/
 def slabJoin (xh : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![xh 0, xh 1, z]
+
 /-- Horizontal projection $x \mapsto (x_0, x_1) \in \mathbb{R}^2$ on $\mathbb{R}^3$. -/
 def slabHoriz (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x 0, x 1]
+
 /-- Vertical projection $x \mapsto x_2 \in \mathbb{R}$ on $\mathbb{R}^3$. -/
 def slabVert (x : EuclideanSpace ℝ (Fin 3)) : ℝ := x 2
 
@@ -64,53 +66,74 @@ variable (c : ℝ) (xh xh₁ xh₂ : EuclideanSpace ℝ (Fin 2)) (z z₁ z₂ : 
   (x y : EuclideanSpace ℝ (Fin 3))
 /-- Definitional unfolding of `slabJoin`. -/
 theorem slabJoin_def : slabJoin xh z = WithLp.toLp 2 ![xh 0, xh 1, z] := rfl
+
 /-- Definitional unfolding of `slabHoriz`. -/
 theorem slabHoriz_def : slabHoriz x = WithLp.toLp 2 ![x 0, x 1] := rfl
+
 /-- Definitional unfolding of `slabVert`. -/
 theorem slabVert_def : slabVert x = x 2 := rfl
+
 /-- First horizontal coordinate of `slabJoin xh z`. -/
 @[simp, grind =] theorem slabJoin_apply_zero : slabJoin xh z 0 = xh 0 := rfl
+
 /-- Second horizontal coordinate of `slabJoin xh z`. -/
 @[simp, grind =] theorem slabJoin_apply_one : slabJoin xh z 1 = xh 1 := rfl
+
 /-- Vertical coordinate of `slabJoin xh z`. -/
 @[simp, grind =] theorem slabJoin_apply_two : slabJoin xh z 2 = z := rfl
+
 /-- First coordinate of `slabHoriz x`. -/
 @[simp, grind =] theorem slabHoriz_apply_zero : slabHoriz x 0 = x 0 := rfl
+
 /-- Second coordinate of `slabHoriz x`. -/
 @[simp, grind =] theorem slabHoriz_apply_one : slabHoriz x 1 = x 1 := rfl
+
 /-- Evaluation formula for `slabVert x`. -/
 theorem slabVert_apply : slabVert x = x 2 := rfl
+
 /-- Horizontal projection cancels `slabJoin`. -/
 @[simp, grind =] theorem slabHoriz_slabJoin : slabHoriz (slabJoin xh z) = xh := by
   ext i; fin_cases i <;> rfl
+
 /-- Vertical projection cancels `slabJoin`. -/
 @[simp, grind =] theorem slabVert_slabJoin : slabVert (slabJoin xh z) = z := rfl
+
 /-- Reconstructing $x \in \mathbb{R}^3$ from its horizontal and vertical projections. -/
 @[simp, grind =] theorem slabJoin_slabHoriz_slabVert :
     slabJoin (slabHoriz x) (slabVert x) = x := by ext i; fin_cases i <;> rfl
+
 /-- `slabJoin` sends $(0, 0)$ to $0 \in \mathbb{R}^3$. -/
 @[simp, grind =] theorem slabJoin_zero : slabJoin 0 0 = 0 := by ext i; fin_cases i <;> rfl
+
 /-- Additivity of `slabJoin` in both arguments. -/
 @[simp, grind =] theorem slabJoin_add :
     slabJoin (xh₁ + xh₂) (z₁ + z₂) = slabJoin xh₁ z₁ + slabJoin xh₂ z₂ := by
   ext i; fin_cases i <;> rfl
+
 /-- Scalar homogeneity of `slabJoin`. -/
 @[simp, grind =] theorem slabJoin_smul : slabJoin (c • xh) (c * z) = c • slabJoin xh z := by
   ext i; fin_cases i <;> rfl
+
 /-- Horizontal projection of $0 \in \mathbb{R}^3$ is $0 \in \mathbb{R}^2$. -/
 @[simp, grind =] theorem slabHoriz_zero : slabHoriz 0 = 0 := by ext i; fin_cases i <;> rfl
+
 /-- Vertical projection of $0 \in \mathbb{R}^3$ is $0 \in \mathbb{R}$. -/
 @[simp, grind =] theorem slabVert_zero : slabVert 0 = 0 := rfl
+
 /-- Additivity of `slabHoriz`. -/
 @[simp, grind =] theorem slabHoriz_add : slabHoriz (x + y) = slabHoriz x + slabHoriz y := by
   ext i; fin_cases i <;> rfl
+
 /-- Scalar homogeneity of `slabHoriz`. -/
 @[simp, grind =] theorem slabHoriz_smul : slabHoriz (c • x) = c • slabHoriz x := by
   ext i; fin_cases i <;> rfl
+
 /-- Additivity of `slabVert`. -/
 @[simp, grind =] theorem slabVert_add : slabVert (x + y) = slabVert x + slabVert y := rfl
+
 /-- Scalar homogeneity of `slabVert`. -/
 @[simp, grind =] theorem slabVert_smul : slabVert (c • x) = c * slabVert x := rfl
+
 /-- Pythagorean norm identity $\|\mathrm{slabJoin}(x_h, z)\|^2 = \|x_h\|^2 + z^2$. -/
 theorem norm_sq_slabJoin : ‖slabJoin xh z‖ ^ 2 = ‖xh‖ ^ 2 + z ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three, Fin.sum_univ_two]
@@ -162,18 +185,23 @@ def slabMeasurableEquiv : (EuclideanSpace ℝ (Fin 2) × ℝ) ≃ᵐ EuclideanSp
 /-- Forward evaluation formula for `slabLinearEquiv`. -/
 @[simp, grind =] theorem slabLinearEquiv_apply (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     slabLinearEquiv p = slabJoin p.1 p.2 := rfl
+
 /-- Inverse evaluation formula for `slabLinearEquiv`. -/
 @[simp, grind =] theorem slabLinearEquiv_symm_apply (x : EuclideanSpace ℝ (Fin 3)) :
     slabLinearEquiv.symm x = (slabHoriz x, slabVert x) := rfl
+
 /-- Forward evaluation formula for `slabHomeomorph`. -/
 @[simp, grind =] theorem slabHomeomorph_apply (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     slabHomeomorph p = slabJoin p.1 p.2 := rfl
+
 /-- Inverse evaluation formula for `slabHomeomorph`. -/
 @[simp, grind =] theorem slabHomeomorph_symm_apply (x : EuclideanSpace ℝ (Fin 3)) :
     slabHomeomorph.symm x = (slabHoriz x, slabVert x) := rfl
+
 /-- Forward evaluation formula for `slabMeasurableEquiv`. -/
 @[simp, grind =] theorem slabMeasurableEquiv_apply (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     slabMeasurableEquiv p = slabJoin p.1 p.2 := rfl
+
 /-- Inverse evaluation formula for `slabMeasurableEquiv`. -/
 @[simp, grind =] theorem slabMeasurableEquiv_symm_apply (x : EuclideanSpace ℝ (Fin 3)) :
     slabMeasurableEquiv.symm x = (slabHoriz x, slabVert x) := rfl
@@ -212,12 +240,15 @@ section CylindricalSlabs
 /-- Cylindrical slab $\Gamma \times (a, b) \subseteq \mathbb{R}^3$. -/
 def slabCyl (Γ : Set (EuclideanSpace ℝ (Fin 2))) (a b : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | slabHoriz x ∈ Γ ∧ slabVert x ∈ Ioo a b}
+
 /-- Upper horizontal boundary $\Gamma \times \{b\} \subseteq \mathbb{R}^3$. -/
 def cylTopBoundary (Γ : Set (EuclideanSpace ℝ (Fin 2))) (b : ℝ) :
     Set (EuclideanSpace ℝ (Fin 3)) := {x | slabHoriz x ∈ Γ ∧ slabVert x = b}
+
 /-- Lower horizontal boundary $\Gamma \times \{a\} \subseteq \mathbb{R}^3$. -/
 def cylBottomBoundary (Γ : Set (EuclideanSpace ℝ (Fin 2))) (a : ℝ) :
     Set (EuclideanSpace ℝ (Fin 3)) := {x | slabHoriz x ∈ Γ ∧ slabVert x = a}
+
 /-- Lateral vertical wall $\partial\Gamma \times [a, b] \subseteq \mathbb{R}^3$. -/
 def slabLateralBoundary (Γ : Set (EuclideanSpace ℝ (Fin 2))) (a b : ℝ) :
     Set (EuclideanSpace ℝ (Fin 3)) := {x | slabHoriz x ∈ frontier Γ ∧ slabVert x ∈ Icc a b}
@@ -226,28 +257,35 @@ section
 variable (Γ : Set (EuclideanSpace ℝ (Fin 2))) (a b : ℝ)
 /-- Definitional unfolding of `slabCyl`. -/
 theorem slabCyl_def : slabCyl Γ a b = {x | slabHoriz x ∈ Γ ∧ slabVert x ∈ Ioo a b} := rfl
+
 /-- Definitional unfolding of `cylTopBoundary`. -/
 theorem cylTopBoundary_def : cylTopBoundary Γ b = {x | slabHoriz x ∈ Γ ∧ slabVert x = b} := rfl
+
 /-- Definitional unfolding of `cylBottomBoundary`. -/
 theorem cylBottomBoundary_def :
     cylBottomBoundary Γ a = {x | slabHoriz x ∈ Γ ∧ slabVert x = a} := rfl
+
 /-- Definitional unfolding of `slabLateralBoundary`. -/
 theorem slabLateralBoundary_def :
     slabLateralBoundary Γ a b = {x | slabHoriz x ∈ frontier Γ ∧ slabVert x ∈ Icc a b} := rfl
+
 /-- The preimage of `slabCyl Γ a b` under `slabMeasurableEquiv` is the product `Γ ×ˢ Ioo a b`. -/
 theorem preimage_slabMeasurableEquiv_cylSlab :
     slabMeasurableEquiv ⁻¹' slabCyl Γ a b = Γ ×ˢ Ioo a b := by
   ext ⟨xh, z⟩
   simp only [mem_preimage, slabMeasurableEquiv_apply, slabCyl, mem_ofPred_eq, slabHoriz_slabJoin,
     slabVert_slabJoin, mem_prod]
+
 /-- Product volume formula $|\Gamma \times (a, b)| = |\Gamma| \cdot |(a, b)|$. -/
 theorem volume_cylSlab : volume (slabCyl Γ a b) = volume Γ * volume (Ioo a b) := by
   rw [← measurePreserving_slabMeasurableEquiv.measure_preimage_emb
     slabMeasurableEquiv.measurableEmbedding, preimage_slabMeasurableEquiv_cylSlab,
     Measure.prod_prod]
+
 /-- Disjointness of $\Gamma \times (a, b)$ from $\Gamma \times \{b\}$. -/
 theorem disjoint_cylSlab_cylTopBoundary : Disjoint (slabCyl Γ a b) (cylTopBoundary Γ b) :=
   disjoint_left.mpr fun _ hx htop ↦ by linarith [hx.2.2, htop.2]
+
 /-- Disjointness of $\Gamma \times (a, b)$ from $\Gamma \times \{a\}$. -/
 theorem disjoint_cylSlab_cylBottomBoundary : Disjoint (slabCyl Γ a b) (cylBottomBoundary Γ a) :=
   disjoint_left.mpr fun _ hx hbot ↦ by linarith [hx.2.1, hbot.2]
@@ -258,16 +296,20 @@ variable {Γ : Set (EuclideanSpace ℝ (Fin 2))} {a b : ℝ} {x : EuclideanSpace
 /-- Membership characterization for `slabCyl`. -/
 @[simp, grind =] theorem mem_cylSlab :
     x ∈ slabCyl Γ a b ↔ slabHoriz x ∈ Γ ∧ a < slabVert x ∧ slabVert x < b := Iff.rfl
+
 /-- Membership characterization for `cylTopBoundary`. -/
 @[simp, grind =] theorem mem_cylTopBoundary :
     x ∈ cylTopBoundary Γ b ↔ slabHoriz x ∈ Γ ∧ slabVert x = b := Iff.rfl
+
 /-- Membership characterization for `cylBottomBoundary`. -/
 @[simp, grind =] theorem mem_cylBottomBoundary :
     x ∈ cylBottomBoundary Γ a ↔ slabHoriz x ∈ Γ ∧ slabVert x = a := Iff.rfl
+
 /-- Membership characterization for `slabLateralBoundary`. -/
 @[simp, grind =] theorem mem_cylLateralBoundary :
     x ∈ slabLateralBoundary Γ a b ↔
       slabHoriz x ∈ frontier Γ ∧ a ≤ slabVert x ∧ slabVert x ≤ b := Iff.rfl
+
 /-- Membership of `slabJoin xh z` in `slabCyl Γ a b`. -/
 theorem slabJoin_mem_cylSlab {xh : EuclideanSpace ℝ (Fin 2)} {z : ℝ} :
     slabJoin xh z ∈ slabCyl Γ a b ↔ xh ∈ Γ ∧ a < z ∧ z < b := by
@@ -337,9 +379,11 @@ end
 /-- Open-set bundle for $\Gamma \times (a, b)$ over an open base $\Gamma$. -/
 def cylSlabOpens (Γ : Set (EuclideanSpace ℝ (Fin 2))) (hΓ : IsOpen Γ) (a b : ℝ) :
     TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3)) := ⟨slabCyl Γ a b, isOpen_cylSlab hΓ a b⟩
+
 /-- Coercion of `cylSlabOpens` to `Set` equals `slabCyl`. -/
 @[simp, grind =] theorem coe_cylSlabOpens (Γ : Set (EuclideanSpace ℝ (Fin 2))) (hΓ : IsOpen Γ)
     (a b : ℝ) : (cylSlabOpens Γ hΓ a b : Set (EuclideanSpace ℝ (Fin 3))) = slabCyl Γ a b := rfl
+
 /-- Membership characterization for `cylSlabOpens`. -/
 @[simp, grind =] theorem mem_cylSlabOpens {Γ : Set (EuclideanSpace ℝ (Fin 2))} {hΓ : IsOpen Γ}
     {a b : ℝ} {x : EuclideanSpace ℝ (Fin 3)} :
@@ -354,12 +398,15 @@ section PeriodicBoxes
 /-- Open horizontal rectangle $(0, L_1) \times (0, L_2) \subseteq \mathbb{R}^2$. -/
 def periodicRect (L₁ L₂ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {xh | xh 0 ∈ Ioo 0 L₁ ∧ xh 1 ∈ Ioo 0 L₂}
+
 /-- Extended open horizontal rectangle $(-L_1, 2L_1) \times (-L_2, 2L_2) \subseteq \mathbb{R}^2$. -/
 def extPeriodicRect (L₁ L₂ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {xh | xh 0 ∈ Ioo (-L₁) (2 * L₁) ∧ xh 1 ∈ Ioo (-L₂) (2 * L₂)}
+
 /-- Open symmetric periodic box $(0, L_1) \times (0, L_2) \times (-h, h) \subseteq \mathbb{R}^3$. -/
 def periodicBox (L₁ L₂ h : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   slabCyl (periodicRect L₁ L₂) (-h) h
+
 /-- Extended open periodic box
 $(-L_1, 2L_1) \times (-L_2, 2L_2) \times (-2h, 2h) \subseteq \mathbb{R}^3$. -/
 def extPeriodicBox (L₁ L₂ h : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
@@ -368,26 +415,33 @@ def extPeriodicBox (L₁ L₂ h : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
 /-- Definitional unfolding of `periodicRect`. -/
 theorem periodicRect_def (L₁ L₂ : ℝ) :
     periodicRect L₁ L₂ = {xh | xh 0 ∈ Ioo 0 L₁ ∧ xh 1 ∈ Ioo 0 L₂} := rfl
+
 /-- Definitional unfolding of `extPeriodicRect`. -/
 theorem extPeriodicRect_def (L₁ L₂ : ℝ) :
     extPeriodicRect L₁ L₂ = {xh | xh 0 ∈ Ioo (-L₁) (2 * L₁) ∧ xh 1 ∈ Ioo (-L₂) (2 * L₂)} := rfl
+
 /-- Definitional unfolding of `periodicBox`. -/
 theorem periodicBox_def (L₁ L₂ h : ℝ) :
     periodicBox L₁ L₂ h = slabCyl (periodicRect L₁ L₂) (-h) h := rfl
+
 /-- Definitional unfolding of `extPeriodicBox`. -/
 theorem extPeriodicBox_def (L₁ L₂ h : ℝ) :
     extPeriodicBox L₁ L₂ h = slabCyl (extPeriodicRect L₁ L₂) (-2 * h) (2 * h) := rfl
+
 /-- Membership characterization for `periodicRect`. -/
 @[simp, grind =] theorem mem_periodicRect {L₁ L₂ : ℝ} {xh : EuclideanSpace ℝ (Fin 2)} :
     xh ∈ periodicRect L₁ L₂ ↔ (0 < xh 0 ∧ xh 0 < L₁) ∧ (0 < xh 1 ∧ xh 1 < L₂) := Iff.rfl
+
 /-- Membership characterization for `extPeriodicRect`. -/
 @[simp, grind =] theorem mem_extPeriodicRect {L₁ L₂ : ℝ} {xh : EuclideanSpace ℝ (Fin 2)} :
     xh ∈ extPeriodicRect L₁ L₂ ↔
       (-L₁ < xh 0 ∧ xh 0 < 2 * L₁) ∧ (-L₂ < xh 1 ∧ xh 1 < 2 * L₂) := Iff.rfl
+
 /-- Membership characterization for `periodicBox`. -/
 @[simp, grind =] theorem mem_periodicBox {L₁ L₂ h : ℝ} {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ periodicBox L₁ L₂ h ↔
       ((0 < x 0 ∧ x 0 < L₁) ∧ (0 < x 1 ∧ x 1 < L₂)) ∧ (-h < x 2 ∧ x 2 < h) := Iff.rfl
+
 /-- Membership characterization for `extPeriodicBox`. -/
 @[simp, grind =] theorem mem_extPeriodicBox {L₁ L₂ h : ℝ} {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ extPeriodicBox L₁ L₂ h ↔
@@ -418,51 +472,66 @@ section
 variable (L₁ L₂ h : ℝ)
 /-- The fundamental horizontal rectangle `periodicRect L₁ L₂` is open in $\mathbb{R}^2$. -/
 theorem isOpen_periodicRect : IsOpen (periodicRect L₁ L₂) := isOpen_rect2D 0 L₁ 0 L₂
+
 /-- The fundamental horizontal rectangle `periodicRect L₁ L₂` is bounded in $\mathbb{R}^2$. -/
 theorem isBounded_periodicRect : Bornology.IsBounded (periodicRect L₁ L₂) :=
   isBounded_rect2D 0 L₁ 0 L₂
+
 /-- The extended horizontal rectangle `extPeriodicRect L₁ L₂` is open in $\mathbb{R}^2$. -/
 theorem isOpen_extPeriodicRect : IsOpen (extPeriodicRect L₁ L₂) :=
   isOpen_rect2D (-L₁) (2 * L₁) (-L₂) (2 * L₂)
+
 /-- The extended horizontal rectangle `extPeriodicRect L₁ L₂` is bounded in $\mathbb{R}^2$. -/
 theorem isBounded_extPeriodicRect : Bornology.IsBounded (extPeriodicRect L₁ L₂) :=
   isBounded_rect2D (-L₁) (2 * L₁) (-L₂) (2 * L₂)
+
 /-- The fundamental periodic box `periodicBox L₁ L₂ h` is open in $\mathbb{R}^3$. -/
 theorem isOpen_periodicBox : IsOpen (periodicBox L₁ L₂ h) :=
   isOpen_cylSlab (isOpen_periodicRect L₁ L₂) (-h) h
+
 /-- The fundamental periodic box `periodicBox L₁ L₂ h` is bounded in $\mathbb{R}^3$. -/
 theorem isBounded_periodicBox : Bornology.IsBounded (periodicBox L₁ L₂ h) :=
   isBounded_cylSlab (isBounded_periodicRect L₁ L₂) (-h) h
+
 /-- The fundamental periodic box `periodicBox L₁ L₂ h` has finite Lebesgue measure. -/
 theorem volume_periodicBox_lt_top : volume (periodicBox L₁ L₂ h) < ⊤ :=
   volume_cylSlab_lt_top (isBounded_periodicRect L₁ L₂) (-h) h
+
 /-- The extended periodic box `extPeriodicBox L₁ L₂ h` is open in $\mathbb{R}^3$. -/
 theorem isOpen_extPeriodicBox : IsOpen (extPeriodicBox L₁ L₂ h) :=
   isOpen_cylSlab (isOpen_extPeriodicRect L₁ L₂) (-2 * h) (2 * h)
+
 /-- The extended periodic box `extPeriodicBox L₁ L₂ h` is bounded in $\mathbb{R}^3$. -/
 theorem isBounded_extPeriodicBox : Bornology.IsBounded (extPeriodicBox L₁ L₂ h) :=
   isBounded_cylSlab (isBounded_extPeriodicRect L₁ L₂) (-2 * h) (2 * h)
+
 /-- The extended periodic box `extPeriodicBox L₁ L₂ h` has finite Lebesgue measure. -/
 theorem volume_extPeriodicBox_lt_top : volume (extPeriodicBox L₁ L₂ h) < ⊤ :=
   volume_cylSlab_lt_top (isBounded_extPeriodicRect L₁ L₂) (-2 * h) (2 * h)
+
 /-- Inclusion $(0, L_1) \times (0, L_2) \subseteq (-L_1, 2L_1) \times (-L_2, 2L_2)$. -/
 theorem periodicRect_subset_extPeriodicRect : periodicRect L₁ L₂ ⊆ extPeriodicRect L₁ L₂ :=
   fun _ hxh ↦ ⟨⟨by linarith [hxh.1.1, hxh.1.2], by linarith [hxh.1.1, hxh.1.2]⟩,
     ⟨by linarith [hxh.2.1, hxh.2.2], by linarith [hxh.2.1, hxh.2.2]⟩⟩
+
 /-- Inclusion of `periodicBox` inside `extPeriodicBox`. -/
 theorem periodicBox_subset_extPeriodicBox : periodicBox L₁ L₂ h ⊆ extPeriodicBox L₁ L₂ h :=
   fun _ hx ↦ ⟨⟨⟨by linarith [hx.1.1.1, hx.1.1.2], by linarith [hx.1.1.1, hx.1.1.2]⟩,
     ⟨by linarith [hx.1.2.1, hx.1.2.2], by linarith [hx.1.2.1, hx.1.2.2]⟩⟩,
     ⟨by linarith [hx.2.1, hx.2.2], by linarith [hx.2.1, hx.2.2]⟩⟩
+
 /-- Open-set bundle for `periodicBox`. -/
 def periodicBoxOpens : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3)) :=
   cylSlabOpens (periodicRect L₁ L₂) (isOpen_periodicRect L₁ L₂) (-h) h
+
 /-- Open-set bundle for `extPeriodicBox`. -/
 def extPeriodicBoxOpens : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3)) :=
   cylSlabOpens (extPeriodicRect L₁ L₂) (isOpen_extPeriodicRect L₁ L₂) (-2 * h) (2 * h)
+
 /-- Coercion of `periodicBoxOpens` to `Set` equals `periodicBox`. -/
 @[simp, grind =] theorem coe_periodicBoxOpens :
     (periodicBoxOpens L₁ L₂ h : Set (EuclideanSpace ℝ (Fin 3))) = periodicBox L₁ L₂ h := rfl
+
 /-- Coercion of `extPeriodicBoxOpens` to `Set` equals `extPeriodicBox`. -/
 @[simp, grind =] theorem coe_extPeriodicBoxOpens :
     (extPeriodicBoxOpens L₁ L₂ h : Set (EuclideanSpace ℝ (Fin 3))) = extPeriodicBox L₁ L₂ h := rfl
@@ -474,14 +543,17 @@ theorem nonempty_periodicRect {L₁ L₂ : ℝ} (hL₁ : 0 < L₁) (hL₂ : 0 < 
   ⟨WithLp.toLp 2 ![L₁ / 2, L₂ / 2], by
     simp only [mem_periodicRect, Matrix.cons_val_zero, Matrix.cons_val_one]
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩⟩
+
 /-- Nonemptiness of `extPeriodicRect L₁ L₂` for $L_1, L_2 > 0$. -/
 theorem nonempty_extPeriodicRect {L₁ L₂ : ℝ} (hL₁ : 0 < L₁) (hL₂ : 0 < L₂) :
     (extPeriodicRect L₁ L₂).Nonempty :=
   ⟨0, by simp only [mem_extPeriodicRect, PiLp.zero_apply]
          exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩⟩
+
 /-- Nonemptiness of `periodicBox L₁ L₂ h` for $L_1, L_2, h > 0$. -/
 theorem nonempty_periodicBox {L₁ L₂ h : ℝ} (hL₁ : 0 < L₁) (hL₂ : 0 < L₂) (hh : 0 < h) :
     (periodicBox L₁ L₂ h).Nonempty := nonempty_cylSlab (nonempty_periodicRect hL₁ hL₂) (by linarith)
+
 /-- Nonemptiness of `extPeriodicBox L₁ L₂ h` for $L_1, L_2, h > 0$. -/
 theorem nonempty_extPeriodicBox {L₁ L₂ h : ℝ} (hL₁ : 0 < L₁) (hL₂ : 0 < L₂) (hh : 0 < h) :
     (extPeriodicBox L₁ L₂ h).Nonempty :=
@@ -513,6 +585,7 @@ theorem isBoxPeriodic_def (L₁ L₂ h : ℝ) {E : Type*} (f : EuclideanSpace �
       ((∀ x, f (x + EuclideanSpace.single 0 L₁) = f x) ∧
        (∀ x, f (x + EuclideanSpace.single 1 L₂) = f x) ∧
        ∀ x, f (x + EuclideanSpace.single 2 (2 * h)) = f x) := rfl
+
 /-- Characterization of `IsBoxPeriodic` by translation invariance along each coordinate axis. -/
 @[simp, grind =] theorem isBoxPeriodic_iff {L₁ L₂ h : ℝ} {E : Type*}
     {f : EuclideanSpace ℝ (Fin 3) → E} :
@@ -520,6 +593,7 @@ theorem isBoxPeriodic_def (L₁ L₂ h : ℝ) {E : Type*} (f : EuclideanSpace �
       (∀ x, f (x + EuclideanSpace.single 0 L₁) = f x) ∧
       (∀ x, f (x + EuclideanSpace.single 1 L₂) = f x) ∧
       ∀ x, f (x + EuclideanSpace.single 2 (2 * h)) = f x := Iff.rfl
+
 /-- Every constant function on $\mathbb{R}^3$ is $(L_1, L_2, 2h)$-periodic. -/
 theorem isBoxPeriodic_const (L₁ L₂ h : ℝ) {E : Type*} (c : E) :
     IsBoxPeriodic L₁ L₂ h (fun _ ↦ c) := ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -531,15 +605,18 @@ theorem IsBoxPeriodic.add [Add E] (hf : IsBoxPeriodic L₁ L₂ h f) (hg : IsBox
     IsBoxPeriodic L₁ L₂ h (f + g) :=
   ⟨fun x ↦ congrArg₂ (· + ·) (hf.1 x) (hg.1 x), fun x ↦ congrArg₂ (· + ·) (hf.2.1 x) (hg.2.1 x),
    fun x ↦ congrArg₂ (· + ·) (hf.2.2 x) (hg.2.2 x)⟩
+
 /-- Difference of two $(L_1, L_2, 2h)$-periodic functions is $(L_1, L_2, 2h)$-periodic. -/
 theorem IsBoxPeriodic.sub [Sub E] (hf : IsBoxPeriodic L₁ L₂ h f) (hg : IsBoxPeriodic L₁ L₂ h g) :
     IsBoxPeriodic L₁ L₂ h (f - g) :=
   ⟨fun x ↦ congrArg₂ (· - ·) (hf.1 x) (hg.1 x), fun x ↦ congrArg₂ (· - ·) (hf.2.1 x) (hg.2.1 x),
    fun x ↦ congrArg₂ (· - ·) (hf.2.2 x) (hg.2.2 x)⟩
+
 /-- Negation of an $(L_1, L_2, 2h)$-periodic function is $(L_1, L_2, 2h)$-periodic. -/
 theorem IsBoxPeriodic.neg [Neg E] (hf : IsBoxPeriodic L₁ L₂ h f) : IsBoxPeriodic L₁ L₂ h (-f) :=
   ⟨fun x ↦ congrArg Neg.neg (hf.1 x), fun x ↦ congrArg Neg.neg (hf.2.1 x),
    fun x ↦ congrArg Neg.neg (hf.2.2 x)⟩
+
 /-- Scalar multiple of an $(L_1, L_2, 2h)$-periodic function is $(L_1, L_2, 2h)$-periodic. -/
 theorem IsBoxPeriodic.smul [SMul R E] (c : R) (hf : IsBoxPeriodic L₁ L₂ h f) :
     IsBoxPeriodic L₁ L₂ h (c • f) :=
@@ -581,18 +658,24 @@ section
 variable (x : EuclideanSpace ℝ (Fin 3))
 /-- Definitional unfolding of `vertReflect`. -/
 theorem vertReflect_def : vertReflect x = slabJoin (slabHoriz x) (-slabVert x) := rfl
+
 /-- Vertical reflection preserves the first horizontal coordinate. -/
 @[simp, grind =] theorem vertReflect_apply_zero : vertReflect x 0 = x 0 := rfl
+
 /-- Vertical reflection preserves the second horizontal coordinate. -/
 @[simp, grind =] theorem vertReflect_apply_one : vertReflect x 1 = x 1 := rfl
+
 /-- Vertical reflection negates the vertical coordinate. -/
 @[simp, grind =] theorem vertReflect_apply_two : vertReflect x 2 = -x 2 := rfl
+
 /-- Vertical reflection preserves `slabHoriz`. -/
 @[simp, grind =] theorem slabHoriz_vertReflect : slabHoriz (vertReflect x) = slabHoriz x :=
   slabHoriz_slabJoin (slabHoriz x) (-slabVert x)
+
 /-- Vertical reflection negates `slabVert`. -/
 @[simp, grind =] theorem slabVert_vertReflect : slabVert (vertReflect x) = -slabVert x :=
   slabVert_slabJoin (slabHoriz x) (-slabVert x)
+
 /-- Vertical reflection is an involution. -/
 @[simp, grind =] theorem vertReflect_vertReflect : vertReflect (vertReflect x) = x := by
   ext i; fin_cases i <;> simp
@@ -602,8 +685,10 @@ end
 @[simp, grind =] theorem vertReflect_slabJoin (xh : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     vertReflect (slabJoin xh z) = slabJoin xh (-z) := by
   simp only [vertReflect_def, slabHoriz_slabJoin, slabVert_slabJoin]
+
 /-- `vertReflect` is involutive as a function on $\mathbb{R}^3$. -/
 theorem vertReflect_involutive : Function.Involutive vertReflect := vertReflect_vertReflect
+
 /-- Vertical reflection fixes the origin $0 \in \mathbb{R}^3$. -/
 @[simp, grind =] theorem vertReflect_zero : vertReflect 0 = 0 := by ext i; fin_cases i <;> simp
 
@@ -643,6 +728,7 @@ theorem measurePreserving_vertReflect : MeasurePreserving vertReflect volume vol
 /-- Vertical evenness $f(x_0, x_1, -x_2) = f(x_0, x_1, x_2)$ on $\mathbb{R}^3$. -/
 def IsEvenInZ {E : Type*} (f : EuclideanSpace ℝ (Fin 3) → E) : Prop :=
   ∀ x, f (vertReflect x) = f x
+
 /-- Vertical oddness $f(x_0, x_1, -x_2) = -f(x_0, x_1, x_2)$ on $\mathbb{R}^3$. -/
 def IsOddInZ {E : Type*} [Neg E] (f : EuclideanSpace ℝ (Fin 3) → E) : Prop :=
   ∀ x, f (vertReflect x) = -f x
@@ -652,41 +738,55 @@ variable {R E : Type*} {f g : EuclideanSpace ℝ (Fin 3) → E}
 /-- Definitional unfolding of `IsEvenInZ`. -/
 theorem isEvenInZ_def (f : EuclideanSpace ℝ (Fin 3) → E) :
     IsEvenInZ f = ∀ x, f (vertReflect x) = f x := rfl
+
 /-- Characterization of `IsEvenInZ` by invariance under `vertReflect`. -/
 @[simp, grind =] theorem isEvenInZ_iff : IsEvenInZ f ↔ ∀ x, f (vertReflect x) = f x := Iff.rfl
+
 /-- Definitional unfolding of `IsOddInZ`. -/
 theorem isOddInZ_def [Neg E] (f : EuclideanSpace ℝ (Fin 3) → E) :
     IsOddInZ f = ∀ x, f (vertReflect x) = -f x := rfl
+
 /-- Characterization of `IsOddInZ` by anti-invariance under `vertReflect`. -/
 @[simp, grind =] theorem isOddInZ_iff [Neg E] :
     IsOddInZ f ↔ ∀ x, f (vertReflect x) = -f x := Iff.rfl
+
 /-- Every constant function on $\mathbb{R}^3$ is vertically even. -/
 theorem isEvenInZ_const (c : E) : IsEvenInZ (fun _ ↦ c) := fun _ ↦ rfl
+
 /-- The zero function on $\mathbb{R}^3$ is vertically even. -/
 theorem isEvenInZ_zero [Zero E] : IsEvenInZ (0 : EuclideanSpace ℝ (Fin 3) → E) := fun _ ↦ rfl
+
 /-- Sum of two vertically even functions is vertically even. -/
 theorem IsEvenInZ.add [Add E] (hf : IsEvenInZ f) (hg : IsEvenInZ g) : IsEvenInZ (f + g) :=
   fun x ↦ congrArg₂ (· + ·) (hf x) (hg x)
+
 /-- Difference of two vertically even functions is vertically even. -/
 theorem IsEvenInZ.sub [Sub E] (hf : IsEvenInZ f) (hg : IsEvenInZ g) : IsEvenInZ (f - g) :=
   fun x ↦ congrArg₂ (· - ·) (hf x) (hg x)
+
 /-- Negation of a vertically even function is vertically even. -/
 theorem IsEvenInZ.neg [Neg E] (hf : IsEvenInZ f) : IsEvenInZ (-f) :=
   fun x ↦ congrArg Neg.neg (hf x)
+
 /-- Scalar multiple of a vertically even function is vertically even. -/
 theorem IsEvenInZ.smul [SMul R E] (c : R) (hf : IsEvenInZ f) : IsEvenInZ (c • f) :=
   fun x ↦ congrArg (c • ·) (hf x)
+
 /-- The zero function on $\mathbb{R}^3$ is vertically odd. -/
 theorem isOddInZ_zero [AddGroup E] : IsOddInZ (0 : EuclideanSpace ℝ (Fin 3) → E) :=
   fun _ ↦ by simp
+
 /-- Sum of two vertically odd functions is vertically odd. -/
 theorem IsOddInZ.add [AddCommGroup E] (hf : IsOddInZ f) (hg : IsOddInZ g) : IsOddInZ (f + g) :=
   fun x ↦ by simp [hf x, hg x, add_comm]
+
 /-- Difference of two vertically odd functions is vertically odd. -/
 theorem IsOddInZ.sub [AddCommGroup E] (hf : IsOddInZ f) (hg : IsOddInZ g) : IsOddInZ (f - g) :=
   fun x ↦ by simp [hf x, hg x, sub_eq_add_neg, add_comm]
+
 /-- Negation of a vertically odd function is vertically odd. -/
 theorem IsOddInZ.neg [AddGroup E] (hf : IsOddInZ f) : IsOddInZ (-f) := fun x ↦ by simp [hf x]
+
 /-- Scalar multiple of a vertically odd function is vertically odd. -/
 theorem IsOddInZ.smul [AddGroup E] [DistribSMul R E] (c : R) (hf : IsOddInZ f) :
     IsOddInZ (c • f) := fun x ↦ by simp [hf x]
@@ -697,12 +797,15 @@ variable {f g : EuclideanSpace ℝ (Fin 3) → ℝ}
 /-- Product of two vertically even real-valued functions is vertically even. -/
 theorem IsEvenInZ.mul_even (hf : IsEvenInZ f) (hg : IsEvenInZ g) :
     IsEvenInZ (fun x ↦ f x * g x) := fun x ↦ by simp only [hf x, hg x]
+
 /-- Product of two vertically odd real-valued functions is vertically even. -/
 theorem IsOddInZ.mul_odd (hf : IsOddInZ f) (hg : IsOddInZ g) :
     IsEvenInZ (fun x ↦ f x * g x) := fun x ↦ by simp only [hf x, hg x, neg_mul_neg]
+
 /-- Product of a vertically even and a vertically odd real-valued function is vertically odd. -/
 theorem IsEvenInZ.mul_odd (hf : IsEvenInZ f) (hg : IsOddInZ g) :
     IsOddInZ (fun x ↦ f x * g x) := fun x ↦ by simp only [hf x, hg x, mul_neg]
+
 /-- Product of a vertically odd and a vertically even real-valued function is vertically odd. -/
 theorem IsOddInZ.mul_even (hf : IsOddInZ f) (hg : IsEvenInZ g) :
     IsOddInZ (fun x ↦ f x * g x) := fun x ↦ by simp only [hf x, hg x, neg_mul]
@@ -815,6 +918,7 @@ identity on $[0, T]$. -/
       ∀ t ∈ Icc 0 T, ∀ φ : EuclideanSpace ℝ (Fin 3) → ℝ, MemLp φ 2 (volume.restrict Ω) →
         IntegrableOn (fun s : ℝ ↦ ∫ x in Ω, dtU s x * φ x) (Icc 0 t) volume ∧
         (∫ x in Ω, (u t x - u 0 x) * φ x) = ∫ s in Icc 0 t, ∫ x in Ω, dtU s x * φ x := Iff.rfl
+
 /-- Characterization of `HasScalarWeakTimeDerivGlobal` by the integrated $L^2(\Omega)$ pairing
 identity on $[0, \infty)$. -/
 @[simp, grind =] theorem hasScalarWeakTimeDerivGlobal_iff :
@@ -822,16 +926,19 @@ identity on $[0, \infty)$. -/
       ∀ t : ℝ, 0 ≤ t → ∀ φ : EuclideanSpace ℝ (Fin 3) → ℝ, MemLp φ 2 (volume.restrict Ω) →
         IntegrableOn (fun s : ℝ ↦ ∫ x in Ω, dtU s x * φ x) (Icc 0 t) volume ∧
         (∫ x in Ω, (u t x - u 0 x) * φ x) = ∫ s in Icc 0 t, ∫ x in Ω, dtU s x * φ x := Iff.rfl
+
 /-- Restriction of a global scalar weak $L^2(\Omega)$ temporal derivative to any finite horizon
 $[0, T]$. -/
 theorem HasScalarWeakTimeDerivGlobal.on (h : HasScalarWeakTimeDerivGlobal Ω u dtU) (T : ℝ) :
     HasScalarWeakTimeDerivOn Ω T u dtU := fun t ht φ hφ ↦ h t ht.1 φ hφ
+
 /-- Equivalence between a global scalar weak time derivative and holding on every finite horizon
 $[0, T]$ with $T \ge 0$. -/
 theorem hasScalarWeakTimeDerivGlobal_iff_forall_on :
     HasScalarWeakTimeDerivGlobal Ω u dtU ↔
       ∀ T : ℝ, 0 ≤ T → HasScalarWeakTimeDerivOn Ω T u dtU :=
   ⟨fun h T _ ↦ h.on T, fun h t ht φ hφ ↦ h t ht t ⟨ht, le_rfl⟩ φ hφ⟩
+
 /-- Characterization of `HasHorizWeakTimeDerivOn` by the integrated $L^2(\Omega)^2$ pairing
 identity on $[0, T]$. -/
 @[simp, grind =] theorem hasHorizWeakTimeDerivOn_iff :
@@ -841,6 +948,7 @@ identity on $[0, T]$. -/
           IntegrableOn (fun s : ℝ ↦ ∫ x in Ω, ⟪dtUh s x, φ x⟫) (Icc 0 t) volume ∧
           (∫ x in Ω, ⟪uh t x - uh 0 x, φ x⟫) =
             ∫ s in Icc 0 t, ∫ x in Ω, ⟪dtUh s x, φ x⟫ := Iff.rfl
+
 /-- Characterization of `HasHorizWeakTimeDerivGlobal` by the integrated $L^2(\Omega)^2$ pairing
 identity on $[0, \infty)$. -/
 @[simp, grind =] theorem hasHorizWeakTimeDerivGlobal_iff :
@@ -850,10 +958,12 @@ identity on $[0, \infty)$. -/
           IntegrableOn (fun s : ℝ ↦ ∫ x in Ω, ⟪dtUh s x, φ x⟫) (Icc 0 t) volume ∧
           (∫ x in Ω, ⟪uh t x - uh 0 x, φ x⟫) =
             ∫ s in Icc 0 t, ∫ x in Ω, ⟪dtUh s x, φ x⟫ := Iff.rfl
+
 /-- Restriction of a global horizontal weak $L^2(\Omega)^2$ temporal derivative to any finite
 horizon $[0, T]$. -/
 theorem HasHorizWeakTimeDerivGlobal.on (h : HasHorizWeakTimeDerivGlobal Ω uh dtUh) (T : ℝ) :
     HasHorizWeakTimeDerivOn Ω T uh dtUh := fun t ht φ hφ ↦ h t ht.1 φ hφ
+
 /-- Equivalence between a global horizontal weak time derivative and holding on every finite
 horizon $[0, T]$ with $T \ge 0$. -/
 theorem hasHorizWeakTimeDerivGlobal_iff_forall_on :
@@ -904,6 +1014,7 @@ theorem hasScalarWeakTimeDerivGlobal_const (Ω : Set (EuclideanSpace ℝ (Fin 3)
     (u₀ : EuclideanSpace ℝ (Fin 3) → ℝ) : HasScalarWeakTimeDerivGlobal Ω (fun _ ↦ u₀) 0 := by
   intro t _ φ _; simp only [Pi.zero_apply, zero_mul, sub_self, integral_zero]
   exact ⟨integrableOn_const (hs := by simp [Real.volume_Icc]), trivial⟩
+
 /-- Every time-independent scalar profile has finite-horizon weak $L^2(\Omega)$ temporal
 derivative $0$ on $[0, T]$. -/
 theorem hasScalarWeakTimeDerivOn_const (Ω : Set (EuclideanSpace ℝ (Fin 3))) (T : ℝ)
@@ -917,6 +1028,7 @@ theorem hasHorizWeakTimeDerivGlobal_const (Ω : Set (EuclideanSpace ℝ (Fin 3))
     HasHorizWeakTimeDerivGlobal Ω (fun _ ↦ uh₀) 0 := by
   intro t _ φ _; simp only [Pi.zero_apply, inner_zero_left, sub_self, integral_zero]
   exact ⟨integrableOn_const (hs := by simp [Real.volume_Icc]), trivial⟩
+
 /-- Every time-independent horizontal profile has finite-horizon weak $L^2(\Omega)^2$ temporal
 derivative $0$ on $[0, T]$. -/
 theorem hasHorizWeakTimeDerivOn_const (Ω : Set (EuclideanSpace ℝ (Fin 3))) (T : ℝ)

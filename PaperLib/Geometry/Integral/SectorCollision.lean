@@ -583,6 +583,7 @@ private lemma abs_lineProjCoord_sub_angle_le (θ₁ θ₂ : ℝ) (u : ℂ) :
   refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg u)
   simpa only [Real.norm_eq_abs, abs_sub_comm] using
     Real.norm_exp_I_mul_ofReal_sub_one_le (x := θ₂ - θ₁)
+
 private lemma lineProjCoord_sub_arctan_div_orth_eq_zero (θ₀ : ℝ) {u : ℂ}
     (hu : lineProjCoord (θ₀ + Real.pi / 2) u ≠ 0) :
     lineProjCoord (θ₀ - Real.arctan

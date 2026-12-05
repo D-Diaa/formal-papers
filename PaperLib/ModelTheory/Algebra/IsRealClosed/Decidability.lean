@@ -104,6 +104,7 @@ def oringVarTerm {k : ℕ} (i : Fin k) :
   Term.var (Sum.inr i)
 
 private abbrev oringInlLHom : Language.ring →ᴸ Language.ring.sum Language.order := LHom.sumInl
+
 private abbrev oringInrLHom : Language.order →ᴸ Language.ring.sum Language.order := LHom.sumInr
 
 /-- Constant `0` as a term in `(Language.ring.sum Language.order).Term (Empty ⊕ Fin k)`. -/

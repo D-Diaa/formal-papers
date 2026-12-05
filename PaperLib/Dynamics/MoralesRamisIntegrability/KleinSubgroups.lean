@@ -37,6 +37,7 @@ namespace Dynamics
 section Sl2MatrixHelpers
 
 private abbrev SL2C := Matrix.SpecialLinearGroup (Fin 2) ℂ
+
 private abbrev Mat2C := Matrix (Fin 2) (Fin 2) ℂ
 
 /-- Cayley–Hamilton identity $A^2 - \mathrm{tr}(A) A + \det(A) I = 0$ for $2 \times 2$ complex

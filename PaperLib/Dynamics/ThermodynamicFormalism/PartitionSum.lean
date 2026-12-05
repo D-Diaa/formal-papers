@@ -452,22 +452,27 @@ theorem topologicalPressureInf_zero [UniformSpace X] (T : X → X) (F : Set X) :
 theorem netPartitionSum_antitone (T : X → X) (φ : X → ℝ) (F : Set X) (n : ℕ) :
     Antitone fun U : SetRel X X ↦ netPartitionSum T φ F U n :=
   fun _ _ hUV ↦ biSup_mono fun _ hs ↦ hs.of_entourage_subset hUV
+
 /-- Tightening the entourage `U` increases `spanPartitionSum T φ F U n`. -/
 theorem spanPartitionSum_antitone (T : X → X) (φ : X → ℝ) (F : Set X) (n : ℕ) :
     Antitone fun U : SetRel X X ↦ spanPartitionSum T φ F U n :=
   fun _ _ hUV ↦ biInf_mono fun _ hs ↦ hs.of_entourage_subset hUV
+
 /-- Tightening the entourage `U` increases `netPressureEntourage T φ F U`. -/
 theorem netPressureEntourage_antitone (T : X → X) (φ : X → ℝ) (F : Set X) :
     Antitone fun U : SetRel X X ↦ netPressureEntourage T φ F U :=
   fun _ _ hUV ↦ expGrowthSup_monotone fun n ↦ netPartitionSum_antitone T φ F n hUV
+
 /-- Tightening the entourage `U` increases `netPressureInfEntourage T φ F U`. -/
 theorem netPressureInfEntourage_antitone (T : X → X) (φ : X → ℝ) (F : Set X) :
     Antitone fun U : SetRel X X ↦ netPressureInfEntourage T φ F U :=
   fun _ _ hUV ↦ expGrowthInf_monotone fun n ↦ netPartitionSum_antitone T φ F n hUV
+
 /-- Tightening the entourage `U` increases `spanPressureEntourage T φ F U`. -/
 theorem spanPressureEntourage_antitone (T : X → X) (φ : X → ℝ) (F : Set X) :
     Antitone fun U : SetRel X X ↦ spanPressureEntourage T φ F U :=
   fun _ _ hUV ↦ expGrowthSup_monotone fun n ↦ spanPartitionSum_antitone T φ F n hUV
+
 /-- Tightening the entourage `U` increases `spanPressureInfEntourage T φ F U`. -/
 theorem spanPressureInfEntourage_antitone (T : X → X) (φ : X → ℝ) (F : Set X) :
     Antitone fun U : SetRel X X ↦ spanPressureInfEntourage T φ F U :=

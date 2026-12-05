@@ -94,14 +94,18 @@ instance instCoeFun : CoeFun (InteriorOperator α) (fun _ ↦ α → α) :=
 
 /-- Contractivity `I x ≤ x` of an interior operator. -/
 theorem le_self (x : α) : I x ≤ x := I.le_self' x
+
 /-- Idempotence `I (I x) = I x` of an interior operator. -/
 @[simp] theorem idem (x : α) : I (I x) = I x := I.idem' x
+
 /-- Meet-preservation `I (x ⊓ y) = I x ⊓ I y` of an interior operator. -/
 @[simp] theorem map_inf (x y : α) : I (x ⊓ y) = I x ⊓ I y := I.map_inf' x y
 
 /-- The **interior range** `R_I = Set.range I` of an interior operator `I`. -/
 @[expose] def range : Set α := Set.range I
+
 lemma range_def : I.range = Set.range I := rfl
+
 lemma apply_mem_range (x : α) : I x ∈ I.range := ⟨x, rfl⟩
 
 /-- Every element in the range of `I` is a fixed point of `I`. -/
@@ -162,8 +166,10 @@ variable {α : Type*} [LE α] [LT α] [Min α] [MeetSemiTrellis α] [Bot α] [To
   (I : InteriorOperator α)
 
 @[simp] theorem map_bot : I ⊥ = ⊥ := BoundedPsoset.le_bot_iff.mp (I.le_self ⊥)
+
 /-- `⊥` belongs to the range of every interior operator on a bounded meet-semitrellis. -/
 theorem bot_mem_range : (⊥ : α) ∈ I.range := ⟨⊥, I.map_bot⟩
+
 /-- `I ⊤` is the greatest element of `I.range`. -/
 theorem le_map_top_of_mem_range {x : α} (hx : x ∈ I.range) : x ≤ I ⊤ := by
   rcases hx with ⟨u, rfl⟩; exact I.mono (BoundedPsoset.le_top u)
@@ -185,6 +191,7 @@ on `α`. -/
 @[expose] def IsInteriorRange {α : Type*} [LE α] [LT α] [Min α] [MeetSemiTrellis α]
     (R : Set α) : Prop :=
   ∃ I : InteriorOperator α, I.range = R
+
 lemma isInteriorRange_iff {α : Type*} [LE α] [LT α] [Min α] [MeetSemiTrellis α] (R : Set α) :
     IsInteriorRange R ↔ ∃ I : InteriorOperator α, I.range = R := Iff.rfl
 

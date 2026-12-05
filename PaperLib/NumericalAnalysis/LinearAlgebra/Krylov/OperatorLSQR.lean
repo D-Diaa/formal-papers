@@ -376,25 +376,34 @@ theorem lsqrState_def (T : X →ₗ[ℝ] Y) (b : Y) :
 
 /-- The `k`-th Paige–Saunders LSQR iterate `x_k : X` for `(T, b)`. -/
 noncomputable def lsqrIterate (T : X →ₗ[ℝ] Y) (b : Y) (k : ℕ) : X := (T.lsqrState b k).1
+
 /-- Definitional projection formula for `LinearMap.lsqrIterate`. -/
 theorem lsqrIterate_def (T : X →ₗ[ℝ] Y) (b : Y) (k : ℕ) :
     T.lsqrIterate b k = (T.lsqrState b k).1 := by rfl
+
 @[simp, grind =] theorem lsqrIterate_zero (T : X →ₗ[ℝ] Y) (b : Y) :
     T.lsqrIterate b 0 = 0 := by rfl
 
 private noncomputable def lsqrZ (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : X := (T.lsqrState b i).2.1
+
 private noncomputable def lsqrPhiBar (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   (T.lsqrState b i).2.2.1
+
 private noncomputable def lsqrRhoBar (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   (T.lsqrState b i).2.2.2
+
 private noncomputable def lsqrRho (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   Real.sqrt (lsqrRhoBar T b i ^ 2 + T.gkbDelta b (i + 1) ^ 2)
+
 private noncomputable def lsqrCos (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   lsqrRhoBar T b i / lsqrRho T b i
+
 private noncomputable def lsqrSin (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   T.gkbDelta b (i + 1) / lsqrRho T b i
+
 private noncomputable def lsqrTheta (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   lsqrSin T b i * T.gkbGamma b (i + 1)
+
 private noncomputable def lsqrPhi (T : X →ₗ[ℝ] Y) (b : Y) (i : ℕ) : ℝ :=
   lsqrCos T b i * lsqrPhiBar T b i
 

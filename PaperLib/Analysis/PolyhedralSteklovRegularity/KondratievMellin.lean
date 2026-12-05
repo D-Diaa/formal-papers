@@ -298,6 +298,7 @@ theorem hasDerivAt_eulerHomogOp_of_contDiffOn {f : ℝ → ℂ}
   convert (hasDerivAt_id t).smul hdf_diff.hasDerivAt using 1
   · ext x; simp
   · simp
+
 /-- Second-order Euler homogeneity expansion `(ϑ² f)(t) = t² • f''(t) + t • f'(t)` on `(0, ∞)`. -/
 theorem eulerHomogOp_iterate_two_eq_of_contDiffOn {f : ℝ → ℂ}
     (hf : ContDiffOn ℝ 2 f (Ioi 0)) {t : ℝ} (ht : t ∈ Ioi 0) :
@@ -305,11 +306,13 @@ theorem eulerHomogOp_iterate_two_eq_of_contDiffOn {f : ℝ → ℂ}
   change eulerHomogOp (eulerHomogOp f) t = _
   rw [eulerHomogOp_apply, (hasDerivAt_eulerHomogOp_of_contDiffOn hf ht).deriv,
     smul_add, smul_smul, sq]
+
 /-- Pointwise recovery `t² • f''(t) = (ϑ² f)(t) - (ϑ f)(t)` on `(0, ∞)` for `f ∈ C²((0, ∞); ℂ)`. -/
 theorem sq_smul_deriv_deriv_eq_eulerHomogOp_sub {f : ℝ → ℂ} (hf : ContDiffOn ℝ 2 f (Ioi 0))
     {t : ℝ} (ht : t ∈ Ioi 0) :
     (t ^ 2 : ℝ) • deriv (deriv f) t = eulerHomogOp^[2] f t - eulerHomogOp f t := by
   rw [eulerHomogOp_iterate_two_eq_of_contDiffOn hf ht, eulerHomogOp_apply, add_sub_cancel_right]
+
 /-- Combined pointwise Euler--derivative bridge identities on `(0, ∞)` for `f ∈ C²((0, ∞); ℂ)`. -/
 theorem eulerHomogOp_identities_of_contDiffOn {f : ℝ → ℂ} (hf : ContDiffOn ℝ 2 f (Ioi 0))
     {t : ℝ} (ht : t ∈ Ioi 0) :
@@ -318,6 +321,7 @@ theorem eulerHomogOp_identities_of_contDiffOn {f : ℝ → ℂ} (hf : ContDiffOn
       (t ^ 2 : ℝ) • deriv (deriv f) t = eulerHomogOp^[2] f t - eulerHomogOp f t :=
   ⟨eulerHomogOp_apply f t, eulerHomogOp_iterate_two_eq_of_contDiffOn hf ht,
     sq_smul_deriv_deriv_eq_eulerHomogOp_sub hf ht⟩
+
 /-- **Equivalence of Kondratiev radial derivative membership and Euler homogeneity membership**:
 for `f ∈ C²((0, ∞); ℂ)`, `MemKondratievEuler f σ 2` holds iff `t ↦ (t ^ k : ℝ) • deriv^[k] f t`
 belongs to `Lp ℂ 2 (mellinMeasure σ)` for `k ∈ {0, 1, 2}`. -/
@@ -350,12 +354,15 @@ theorem memKondratievEuler_two_iff {f : ℝ → ℂ} {σ : ℝ} (hf : ContDiffOn
     · exact h0
     · exact h1
     · exact ((hd 2 (by simp)).add (hd 1 (by simp))).ae_eq hae_two.symm
+
 private lemma norm_add_sq_le_two_mul_add_sq (u v : ℂ) :
     ‖u + v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := by
   nlinarith [pow_le_pow_left₀ (norm_nonneg _) (norm_add_le u v) 2, sq_nonneg (‖u‖ - ‖v‖)]
+
 private lemma norm_sub_sq_le_two_mul_add_sq (u v : ℂ) :
     ‖u - v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := by
   simpa only [sub_eq_add_neg, norm_neg] using norm_add_sq_le_two_mul_add_sq u (-v)
+
 private lemma integral_norm_sq_le_two_mul_add {μ : Measure ℝ} {F G H : ℝ → ℂ}
     (hF : Integrable (fun t ↦ ‖F t‖ ^ 2) μ) (hG : Integrable (fun t ↦ ‖G t‖ ^ 2) μ)
     (hH : Integrable (fun t ↦ ‖H t‖ ^ 2) μ)
@@ -366,16 +373,19 @@ private lemma integral_norm_sq_le_two_mul_add {μ : Measure ℝ} {F G H : ℝ �
       integral_mono_ae hF ((hG.const_mul 2).add (hH.const_mul 2)) hpoint
     _ = 2 * (∫ t, ‖G t‖ ^ 2 ∂μ) + 2 * (∫ t, ‖H t‖ ^ 2 ∂μ) := by
       rw [integral_add (hG.const_mul 2) (hH.const_mul 2), integral_const_mul, integral_const_mul]
+
 private lemma sum_range_three_deriv_norm_sq (f : ℝ → ℂ) (σ : ℝ) :
     ∑ k ∈ Finset.range 3, (∫ t : ℝ, ‖(t ^ k : ℝ) • deriv^[k] f t‖ ^ 2 ∂mellinMeasure σ) =
       (∫ t : ℝ, ‖f t‖ ^ 2 ∂mellinMeasure σ) + (∫ t : ℝ, ‖eulerHomogOp f t‖ ^ 2 ∂mellinMeasure σ) +
         (∫ t : ℝ, ‖(t ^ 2 : ℝ) • deriv (deriv f) t‖ ^ 2 ∂mellinMeasure σ) := by
   simp [Finset.sum_range_succ, Function.iterate_succ_apply']
+
 private lemma kondratievEulerNormSq_two_expand (f : ℝ → ℂ) (σ : ℝ) :
     kondratievEulerNormSq f σ 2 =
       (∫ t : ℝ, ‖f t‖ ^ 2 ∂mellinMeasure σ) + (∫ t : ℝ, ‖eulerHomogOp f t‖ ^ 2 ∂mellinMeasure σ) +
         (∫ t : ℝ, ‖eulerHomogOp^[2] f t‖ ^ 2 ∂mellinMeasure σ) := by
   simp [kondratievEulerNormSq_succ, kondratievEulerNormSq_zero_right]
+
 /-- **Lower Kondratiev--Euler derivative bridge bound (`1 / 3` factor)**: for `f ∈ C²((0, ∞); ℂ)`
 satisfying `MemKondratievEuler f σ 2`, one-third of the sum of squared weighted radial derivative
 norms (`k ∈ {0, 1, 2}`) is at most `kondratievEulerNormSq f σ 2`. -/
@@ -397,6 +407,7 @@ theorem one_third_mul_sum_le_kondratievEulerNormSq_two {f : ℝ → ℂ} {σ : �
   rw [sum_range_three_deriv_norm_sq, kondratievEulerNormSq_two_expand]
   linarith [integral_nonneg (μ := mellinMeasure σ) fun t : ℝ ↦ sq_nonneg ‖f t‖,
     integral_nonneg (μ := mellinMeasure σ) fun t : ℝ ↦ sq_nonneg ‖eulerHomogOp^[2] f t‖]
+
 /-- **Upper Kondratiev--Euler derivative bridge bound (`3` factor)**: for `f ∈ C²((0, ∞); ℂ)`
 satisfying `MemKondratievEuler f σ 2`, `kondratievEulerNormSq f σ 2` is at most `3` times the sum
 of squared weighted radial derivative norms (`k ∈ {0, 1, 2}`). -/
@@ -490,6 +501,7 @@ theorem weighted_radial_hardy_interval_of_contDiffAt {a b α : ℝ} {f : ℝ →
     intervalIntegral.integral_const_mul, hftc, mul_zero, zero_add,
     show c ^ 2 = (2 * α + 1) ^ 2 / 4 by dsimp [c]; ring] at hint_le
   rw [div_mul_eq_mul_div, le_div_iff₀ (sq_pos_of_ne_zero hα)]; linarith
+
 /-- **Sharp weighted radial Hardy inequality on `[a, b] ⊂ (0, ∞)`**: for `0 < a < b`,
 `2 * α + 1 ≠ 0`, and `f ∈ C¹(ℝ; ℝ)` with `f a = f b = 0`, the `4 / (2 * α + 1) ^ 2` weighted
 radial Hardy bound holds on `a..b`. -/
@@ -499,6 +511,7 @@ theorem weighted_radial_hardy_interval {a b α : ℝ} {f : ℝ → ℝ}
     (∫ t : ℝ in a..b, t ^ (2 * α) * f t ^ 2) ≤
       (4 / (2 * α + 1) ^ 2) * ∫ t : ℝ in a..b, t ^ (2 * α + 2) * deriv f t ^ 2 :=
   weighted_radial_hardy_interval_of_contDiffAt ha hab.le hα (fun _ _ ↦ hf.contDiffAt) hfa hfb
+
 /-- **Sharp weighted radial Hardy inequality on `(0, ∞)`**: for `2 * α + 1 ≠ 0` and every
 compactly supported `f ∈ C_c¹((0, ∞); ℝ)` (`ContDiff ℝ 1 f`, `HasCompactSupport f`,
 `tsupport f ⊆ Set.Ioi 0`), the `4 / (2 * α + 1) ^ 2` weighted radial Hardy bound holds on
@@ -533,13 +546,17 @@ theorem weighted_radial_hardy_Ioi {α : ℝ} {f : ℝ → ℝ} (hα : 2 * α + 1
       intervalIntegral.integral_of_le hab.le]
   rw [h_eq_int (2 * α) f Subset.rfl, h_eq_int (2 * α + 2) (deriv f) tsupport_deriv_subset]
   exact weighted_radial_hardy_interval ha hab hα hf hfa hfb
+
 private noncomputable def unitLogBumpBase : ContDiffBump (0 : ℝ) :=
   ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private noncomputable def criticalLogBump (L : ℝ) (t : ℝ) : ℝ :=
   if 0 < t then unitLogBumpBase (Real.log t / L) else 0
+
 private lemma unitLogBumpBase_zero_of_one_le_abs {x : ℝ} (hx : 1 ≤ |x|) :
     unitLogBumpBase x = 0 := by
   apply unitLogBumpBase.zero_of_le_dist; simpa [unitLogBumpBase, Real.dist_eq] using hx
+
 private lemma criticalLogBump_eq_zero_of_le_exp_neg {L t : ℝ} (hL : 0 < L)
     (ht : t ≤ Real.exp (-L)) : criticalLogBump L t = 0 := by
   by_cases ht0 : 0 < t
@@ -548,6 +565,7 @@ private lemma criticalLogBump_eq_zero_of_le_exp_neg {L t : ℝ} (hL : 0 < L)
     simp only [criticalLogBump, ht0, ↓reduceIte]
     exact unitLogBumpBase_zero_of_one_le_abs (by rw [abs_of_neg (by linarith)]; linarith)
   · simp [criticalLogBump, ht0]
+
 private lemma criticalLogBump_eq_zero_of_exp_le {L t : ℝ} (hL : 0 < L)
     (ht : Real.exp L ≤ t) : criticalLogBump L t = 0 := by
   have ht0 : 0 < t := (Real.exp_pos L).trans_le ht
@@ -555,15 +573,18 @@ private lemma criticalLogBump_eq_zero_of_exp_le {L t : ℝ} (hL : 0 < L)
     (le_div_iff₀ hL).2 (by linarith [Real.log_le_log (Real.exp_pos L) ht, Real.log_exp L])
   simp only [criticalLogBump, ht0, ↓reduceIte]
   exact unitLogBumpBase_zero_of_one_le_abs (by rw [abs_of_pos (by linarith)]; exact hdiv)
+
 private lemma tsupport_criticalLogBump_subset {L : ℝ} (hL : 0 < L) :
     tsupport (criticalLogBump L) ⊆ Icc (Real.exp (-L)) (Real.exp L) :=
   closure_minimal (fun _ ht ↦
     ⟨le_of_not_gt fun h ↦ ht (criticalLogBump_eq_zero_of_le_exp_neg hL h.le),
     le_of_not_gt fun h ↦ ht (criticalLogBump_eq_zero_of_exp_le hL h.le)⟩) isClosed_Icc
+
 private lemma hasCompactSupport_criticalLogBump {L : ℝ} (hL : 0 < L) :
     HasCompactSupport (criticalLogBump L) :=
   .of_support_subset_isCompact isCompact_Icc
     (subset_closure.trans (tsupport_criticalLogBump_subset hL))
+
 private lemma contDiff_criticalLogBump {L : ℝ} (hL : 0 < L) :
     ContDiff ℝ ∞ (criticalLogBump L) := by
   rw [contDiff_iff_contDiffAt]; intro x
@@ -576,6 +597,7 @@ private lemma contDiff_criticalLogBump {L : ℝ} (hL : 0 < L) :
       filter_upwards [isOpen_Iio.mem_nhds (hx.trans_lt (Real.exp_pos (-L)))] with t ht
       exact criticalLogBump_eq_zero_of_le_exp_neg hL ht.le
     exact contDiffAt_const.congr_of_eventuallyEq hev
+
 private lemma deriv_criticalLogBump_of_pos {L t : ℝ} (ht : 0 < t) :
     deriv (criticalLogBump L) t = deriv unitLogBumpBase (Real.log t / L) * (t⁻¹ / L) := by
   have hev : criticalLogBump L =ᶠ[𝓝 t] fun x : ℝ ↦ unitLogBumpBase (Real.log x / L) := by
@@ -585,6 +607,7 @@ private lemma deriv_criticalLogBump_of_pos {L t : ℝ} (ht : 0 < t) :
     ((unitLogBumpBase.contDiff (n := 1)).differentiable one_ne_zero _).hasDerivAt
   rw [hev.deriv_eq]
   exact (hd_outer.comp t ((Real.hasDerivAt_log ht.ne').div_const L)).deriv
+
 private lemma integral_inv_mul_criticalLogBump_sq {L : ℝ} (hL : 0 < L) :
     (∫ t : ℝ in Ioi 0, t⁻¹ * criticalLogBump L t ^ 2) = L * ∫ w : ℝ, unitLogBumpBase w ^ 2 := by
   rw [← integral_comp_exp (fun t : ℝ ↦ t⁻¹ * criticalLogBump L t ^ 2)]
@@ -595,6 +618,7 @@ private lemma integral_inv_mul_criticalLogBump_sq {L : ℝ} (hL : 0 < L) :
     rw [← mul_assoc, mul_inv_cancel₀ hexp_pos.ne', one_mul]
   rw [hcongr, Measure.integral_comp_div (fun w : ℝ ↦ unitLogBumpBase w ^ 2) L,
     abs_of_pos hL, smul_eq_mul]
+
 private lemma integral_mul_deriv_criticalLogBump_sq {L : ℝ} (hL : 0 < L) :
     (∫ t : ℝ in Ioi 0, t * deriv (criticalLogBump L) t ^ 2) =
       L⁻¹ * ∫ w : ℝ, deriv unitLogBumpBase w ^ 2 := by
@@ -610,6 +634,7 @@ private lemma integral_mul_deriv_criticalLogBump_sq {L : ℝ} (hL : 0 < L) :
     Measure.integral_comp_div (fun w : ℝ ↦ deriv unitLogBumpBase w ^ 2) L,
     abs_of_pos hL, smul_eq_mul, ← mul_assoc, zpow_neg, zpow_two]
   congr 1; field_simp [hL.ne']
+
 private lemma one_le_integral_unitLogBumpBase_sq : 1 ≤ ∫ w : ℝ, unitLogBumpBase w ^ 2 := by
   have hint : Integrable (fun w : ℝ ↦ unitLogBumpBase w ^ 2) volume :=
     (unitLogBumpBase.continuous.pow 2).integrable_of_hasCompactSupport
@@ -624,6 +649,7 @@ private lemma one_le_integral_unitLogBumpBase_sq : 1 ≤ ∫ w : ℝ, unitLogBum
   have heq : (∫ w : ℝ in Ioc (-(1 / 2 : ℝ)) (1 / 2), unitLogBumpBase w ^ 2) = 1 := by
     rw [setIntegral_congr_fun measurableSet_Ioc hcongr]; simp; norm_num
   linarith
+
 /-- **Critical-line failure of the weighted radial Hardy inequality at `α = -1 / 2`**:
 for every `C ≥ 0`, there exists `f ∈ C_c^∞((0, ∞); ℝ)` violating the critical Hardy bound. -/
 theorem exists_gt_weighted_radial_hardy_critical (C : ℝ) (hC : 0 ≤ C) :
@@ -645,6 +671,7 @@ theorem exists_gt_weighted_radial_hardy_critical (C : ℝ) (hC : 0 ≤ C) :
   have h1 : C * (L⁻¹ * I₁) ≤ C * I₁ := by
     nlinarith [mul_le_mul_of_nonneg_left (inv_le_one_of_one_le₀ hL_ge) hCI₁]
   nlinarith [mul_le_mul_of_nonneg_left hI₀ hL_pos.le]
+
 /-- Negated uniform-constant form of the critical-line Hardy obstruction at `α = -1 / 2`. -/
 theorem not_exists_weighted_radial_hardy_critical :
     ¬ ∃ C ≥ (0 : ℝ), ∀ f : ℝ → ℝ, ContDiff ℝ ∞ f → HasCompactSupport f → tsupport f ⊆ Ioi 0 →
@@ -669,6 +696,7 @@ theorem norm_sq_mellinPencilSymbol (σ lam τ : ℝ) : ‖mellinPencilSymbol σ 
   have him : (mellinPencilSymbol σ lam τ).im = 2 * σ * τ := by
     rw [mellinPencilSymbol_apply, sq, sq]; simp [Complex.mul_im]; ring
   rw [Complex.sq_norm, Complex.normSq_apply, hre, him]; ring
+
 /-- Uniform vertical lower bound `|σ ^ 2 - lam ^ 2| ≤ ‖mellinPencilSymbol σ lam τ‖`. -/
 theorem abs_sub_sq_le_norm_mellinPencilSymbol (σ lam τ : ℝ) :
     |σ ^ 2 - lam ^ 2| ≤ ‖mellinPencilSymbol σ lam τ‖ := by
@@ -676,26 +704,31 @@ theorem abs_sub_sq_le_norm_mellinPencilSymbol (σ lam τ : ℝ) :
     rw [norm_sq_mellinPencilSymbol]
     linarith [show 0 ≤ 2 * (σ ^ 2 + lam ^ 2) * τ ^ 2 by positivity, show 0 ≤ τ ^ 4 by positivity]
   simpa only [Real.sqrt_sq_eq_abs, Real.sqrt_sq (norm_nonneg _)] using Real.sqrt_le_sqrt hsq
+
 /-- Attainment of `|σ ^ 2 - lam ^ 2|` at `τ = 0`. -/
 theorem norm_mellinPencilSymbol_zero (σ lam : ℝ) :
     ‖mellinPencilSymbol σ lam 0‖ = |σ ^ 2 - lam ^ 2| := by
   simpa only [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq_eq_abs] using
     congrArg Real.sqrt (by rw [norm_sq_mellinPencilSymbol]; ring :
       ‖mellinPencilSymbol σ lam 0‖ ^ 2 = (σ ^ 2 - lam ^ 2) ^ 2)
+
 /-- Exact infimum `sInf (Set.range fun τ ↦ ‖mellinPencilSymbol σ lam τ‖) = |σ ^ 2 - lam ^ 2|`. -/
 theorem sInf_norm_mellinPencilSymbol (σ lam : ℝ) :
     sInf (Set.range fun τ : ℝ ↦ ‖mellinPencilSymbol σ lam τ‖) = |σ ^ 2 - lam ^ 2| :=
   le_antisymm
     (csInf_le ⟨0, by rintro _ ⟨_, rfl⟩; exact norm_nonneg _⟩ ⟨0, norm_mellinPencilSymbol_zero _ _⟩)
     (le_csInf ⟨_, 0, rfl⟩ fun _ ⟨τ, hτ⟩ ↦ hτ ▸ abs_sub_sq_le_norm_mellinPencilSymbol σ lam τ)
+
 /-- Characterization of strict positivity of `mellinPencilGap σ lam`. -/
 theorem mellinPencilGap_pos_iff (σ lam : ℝ) : 0 < mellinPencilGap σ lam ↔ σ ^ 2 ≠ lam ^ 2 := by
   rw [mellinPencilGap_apply, lt_min_iff, lt_min_iff]
   exact ⟨fun h heq ↦ by simp [heq] at h, fun hne ↦ ⟨sq_pos_of_ne_zero (sub_ne_zero.2 hne),
     by by_contra hle; exact hne (by nlinarith [sq_nonneg σ, sq_nonneg lam]), zero_lt_one⟩⟩
+
 /-- Strict positivity `0 < mellinPencilGap σ lam` when `σ ^ 2 ≠ lam ^ 2`. -/
 theorem mellinPencilGap_pos {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2) : 0 < mellinPencilGap σ lam :=
   (mellinPencilGap_pos_iff σ lam).2 hσlam
+
 /-- Quantitative quadratic lower bound
 `mellinPencilGap σ lam * (1 + τ ^ 2) ^ 2 ≤ ‖mellinPencilSymbol σ lam τ‖ ^ 2`. -/
 theorem mellinPencilGap_mul_sq_le_norm_sq_mellinPencilSymbol (σ lam τ : ℝ) :
@@ -706,6 +739,7 @@ theorem mellinPencilGap_mul_sq_le_norm_sq_mellinPencilSymbol (σ lam τ : ℝ) :
   rw [norm_sq_mellinPencilSymbol]
   nlinarith [mul_le_mul_of_nonneg_right h2 (show 0 ≤ 2 * τ ^ 2 by positivity),
     mul_le_mul_of_nonneg_right h3 (show 0 ≤ τ ^ 4 by positivity)]
+
 /-- **Spectral-line ellipticity dichotomy**: `(∃ c > 0, ∀ τ, c * (1 + τ ^ 2) ≤ ‖p_{σ,λ}(τ)‖)` iff
 `σ ^ 2 ≠ lam ^ 2`. -/
 theorem exists_elliptic_bound_mellinPencilSymbol_iff (σ lam : ℝ) :
@@ -720,14 +754,17 @@ theorem exists_elliptic_bound_mellinPencilSymbol_iff (σ lam : ℝ) :
       exact mellinPencilGap_mul_sq_le_norm_sq_mellinPencilSymbol σ lam τ
     have hnn : 0 ≤ √(mellinPencilGap σ lam) * (1 + τ ^ 2) := by positivity
     simpa only [Real.sqrt_sq hnn, Real.sqrt_sq (norm_nonneg _)] using Real.sqrt_le_sqrt hsq
+
 private lemma mellinPencilSymbol_ne_zero {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2) (τ : ℝ) :
     mellinPencilSymbol σ lam τ ≠ 0 :=
   norm_pos_iff.1 ((abs_pos.2 (sub_ne_zero.2 hσlam)).trans_le
     (abs_sub_sq_le_norm_mellinPencilSymbol σ lam τ))
+
 private lemma norm_inv_mellinPencilSymbol_le {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2) (τ : ℝ) :
     ‖(mellinPencilSymbol σ lam τ)⁻¹‖ ≤ |σ ^ 2 - lam ^ 2|⁻¹ :=
   norm_inv (mellinPencilSymbol σ lam τ) ▸ inv_anti₀ (abs_pos.2 (sub_ne_zero.2 hσlam))
     (abs_sub_sq_le_norm_mellinPencilSymbol σ lam τ)
+
 private lemma memLp_inv_mellinPencilSymbol {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2) :
     MemLp (fun τ : ℝ ↦ (mellinPencilSymbol σ lam τ)⁻¹) ∞ mellinVerticalMeasure := by
   have hcont : Continuous (fun τ : ℝ ↦ (mellinPencilSymbol σ lam τ)⁻¹) := by
@@ -735,6 +772,7 @@ private lemma memLp_inv_mellinPencilSymbol {σ lam : ℝ} (hσlam : σ ^ 2 ≠ l
     rw [mellinPencilSymbol_def]; fun_prop
   exact memLp_top_of_bound hcont.measurable.aestronglyMeasurable |σ ^ 2 - lam ^ 2|⁻¹
     (.of_forall (norm_inv_mellinPencilSymbol_le hσlam))
+
 private lemma norm_toLp_inv_mellinPencilSymbol_le {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2) :
     ‖(memLp_inv_mellinPencilSymbol hσlam).toLp
       (fun τ : ℝ ↦ (mellinPencilSymbol σ lam τ)⁻¹)‖ ≤ |σ ^ 2 - lam ^ 2|⁻¹ := by
@@ -742,6 +780,7 @@ private lemma norm_toLp_inv_mellinPencilSymbol_le {σ lam : ℝ} (hσlam : σ ^ 
   rw [eLpNorm_exponent_top]
   · exact eLpNormEssSup_le_of_ae_bound (.of_forall (norm_inv_mellinPencilSymbol_le hσlam))
   · exact (memLp_inv_mellinPencilSymbol hσlam).aestronglyMeasurable
+
 /-- **Bounded Mellin--Plancherel resolvent operator** on `Lp ℂ 2 (mellinMeasure σ)` when
 `σ ^ 2 ≠ lam ^ 2`, conjugating vertical `L²` multiplication by `(mellinPencilSymbol σ lam τ)⁻¹`
 with `mellinPlancherelₗᵢ ℂ σ`. -/
@@ -751,6 +790,7 @@ noncomputable def mellinPencilResolventCLM (σ lam : ℝ) (hσlam : σ ^ 2 ≠ l
     Lp.multiplicationOperator ((memLp_inv_mellinPencilSymbol hσlam).toLp
       (fun τ : ℝ ↦ (mellinPencilSymbol σ lam τ)⁻¹)) ∘L
     (mellinPlancherelₗᵢ ℂ σ).toLinearIsometry.toContinuousLinearMap
+
 /-- Operator norm bound `‖mellinPencilResolventCLM σ lam hσlam‖ ≤ |σ ^ 2 - lam ^ 2|⁻¹`. -/
 theorem norm_mellinPencilResolventCLM_le {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2) :
     ‖mellinPencilResolventCLM σ lam hσlam‖ ≤ |σ ^ 2 - lam ^ 2|⁻¹ := by
@@ -765,6 +805,7 @@ theorem norm_mellinPencilResolventCLM_le {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam
     _ = ‖a‖ * ‖g‖ := by rw [(mellinPlancherelₗᵢ ℂ σ).norm_map]
     _ ≤ |σ ^ 2 - lam ^ 2|⁻¹ * ‖g‖ :=
         mul_le_mul_of_nonneg_right (norm_toLp_inv_mellinPencilSymbol_le hσlam) (norm_nonneg g)
+
 /-- Spectral multiplier action of `mellinPencilResolventCLM` under `mellinPlancherelₗᵢ ℂ σ`. -/
 theorem coeFn_mellinPlancherel_mellinPencilResolventCLM {σ lam : ℝ} (hσlam : σ ^ 2 ≠ lam ^ 2)
     (g : Lp ℂ 2 (mellinMeasure σ)) :
@@ -778,6 +819,7 @@ theorem coeFn_mellinPlancherel_mellinPencilResolventCLM {σ lam : ℝ} (hσlam :
   filter_upwards [Lp.multiplicationOperator_ae a (mellinPlancherelₗᵢ ℂ σ g),
     (memLp_inv_mellinPencilSymbol hσlam).coeFn_toLp] with τ hmul ha
   rw [hmul, ha, smul_eq_mul]
+
 /-- **Operational Mellin identity for the radial corner pencil**: along `Re s = σ`,
 `mellin (radialCornerPencil lam f) (σ + τ * I)` equals
 `mellinPencilSymbol σ lam τ * mellin f (σ + τ * I)`. -/
@@ -799,6 +841,7 @@ theorem mellin_radialCornerPencil_vertical {σ lam : ℝ} {f : ℝ → ℂ}
   rw [(hasMellin_sub (hconv_s 2 le_rfl) hm0.1).2, hm2, hm0.2, mellinPencilSymbol_apply,
     smul_eq_mul, Complex.real_smul]
   dsimp only [s]; push_cast; ring
+
 /-- **`Lp` left-inverse property of `mellinPencilResolventCLM`**: when `σ ^ 2 ≠ lam ^ 2` and
 `f ∈ C²((0, ∞); ℂ)` has Mellin-convergent Euler iterates (`k ≤ 2`) with `f` and
 `radialCornerPencil lam f` in `Lp ℂ 2 (mellinMeasure σ)`, `mellinPencilResolventCLM` recovers
@@ -818,6 +861,7 @@ theorem mellinPencilResolventCLM_radialCornerPencil {σ lam : ℝ} (hσlam : σ 
     coeFn_mellinPlancherelₗᵢ_toLp_mellinVerticalMeasure hf_conv hf] with τ hres hP_ae hf_ae
   rw [hres, hP_ae, hf_ae, mellin_radialCornerPencil_vertical hf_c2 hconv τ,
     inv_mul_cancel_left₀ (mellinPencilSymbol_ne_zero hσlam τ)]
+
 private lemma vertical_quadratic_poly_le (σ τ : ℝ) : 1 + (σ ^ 2 + τ ^ 2) + (σ ^ 2 + τ ^ 2) ^ 2 ≤
       (1 + 2 * max (σ ^ 2) 1 + 2 * max (σ ^ 4) 1) * (1 + τ ^ 2) ^ 2 := by
   let M₂ := max (σ ^ 2) 1; let M₄ := max (σ ^ 4) 1
@@ -833,6 +877,7 @@ private lemma vertical_quadratic_poly_le (σ τ : ℝ) : 1 + (σ ^ 2 + τ ^ 2) +
       (by nlinarith [sq_nonneg (τ ^ 2)] : τ ^ 4 ≤ M₄ * τ ^ 4)]
   change 1 + (σ ^ 2 + τ ^ 2) + (σ ^ 2 + τ ^ 2) ^ 2 ≤ (1 + 2 * M₂ + 2 * M₄) * (1 + τ ^ 2) ^ 2
   nlinarith [sq_nonneg τ]
+
 /-- **A priori Kondratiev--Mellin two-derivative elliptic shift estimate**: when `σ ^ 2 ≠ lam ^ 2`
 and `f ∈ C²((0, ∞); ℂ)` satisfies `MellinConvergent (eulerHomogOp^[k] f) σ` (`k ≤ 2`) and
 `MemKondratievEuler f σ 2`, `kondratievEulerNormSq f σ 2` is bounded by
@@ -945,6 +990,7 @@ private lemma memLp_pow_mul_exp_neg (n : ℕ) :
       = (((2 : ℝ) ^ (2 * n + 1))⁻¹ * (2 : ℝ) ^ (2 * n + 1)) *
           (t * (t ^ (n * 2) * Real.exp (-(2 * t)))) := by rw [pow_succ', mul_comm 2 n]; ring
     _ = t * (t ^ (n * 2) * Real.exp (-(2 * t))) := by rw [inv_mul_cancel₀ h2ne, one_mul]
+
 private lemma mellinConvergent_exp_neg_iterates :
     ∀ k ≤ 2, MellinConvergent (eulerHomogOp^[k] fun t : ℝ ↦ (Real.exp (-t) : ℂ)) (1 : ℝ) := by
   let g : ℝ → ℂ := fun t ↦ (Real.exp (-t) : ℂ)
@@ -973,6 +1019,7 @@ private lemma mellinConvergent_exp_neg_iterates :
       rw [eulerHomogOp_iterate_two_exp_neg, cpow_one,
         show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num, Complex.cpow_natCast, smul_eq_mul, smul_eq_mul]
       ring) measurableSet_Ioi
+
 /-- Positive non-vacuity witness: `t ↦ (Real.exp (-t) : ℂ)` satisfies `MemKondratievEuler · 1 2`. -/
 theorem memKondratievEuler_exp_neg :
     MemKondratievEuler (fun t : ℝ ↦ (Real.exp (-t) : ℂ)) 1 2 := by
@@ -982,6 +1029,7 @@ theorem memKondratievEuler_exp_neg :
       (.of_forall fun t ↦ by simpa using (eulerHomogOp_exp_neg t).symm)
   · exact ((memLp_pow_mul_exp_neg 2).sub (memLp_pow_mul_exp_neg 1)).ae_eq (.of_forall fun t ↦ by
       dsimp only [Pi.sub_apply]; rw [eulerHomogOp_iterate_two_exp_neg]; ring)
+
 /-- Concrete resolvent evaluation witness on `t ↦ (Real.exp (-t) : ℂ)` at `σ = 1, lam = 0`. -/
 theorem mellinPencilResolventCLM_exp_neg : let f : ℝ → ℂ := fun t ↦ (Real.exp (-t) : ℂ)
     let hf : MemLp f 2 (mellinMeasure 1) := memKondratievEuler_exp_neg.memLp 0 (by omega)
@@ -991,6 +1039,7 @@ theorem mellinPencilResolventCLM_exp_neg : let f : ℝ → ℂ := fun t ↦ (Rea
   mellinPencilResolventCLM_radialCornerPencil (by norm_num)
     (Complex.ofRealCLM.contDiff.comp (Real.contDiff_exp.comp contDiff_neg)).contDiffOn
     mellinConvergent_exp_neg_iterates _ _
+
 /-- Nonzero witness verifying nontrivial action of `MemKondratievEuler` and
 `mellinPencilResolventCLM` on `Lp ℂ 2 (mellinMeasure 1)`. -/
 theorem exists_memKondratievEuler_resolvent_ne_zero :
@@ -1007,9 +1056,11 @@ theorem exists_memKondratievEuler_resolvent_ne_zero :
     (hf.coeFn_toLp.symm.trans (hzero ▸ Lp.coeFn_zero ℂ 2 (mellinMeasure 1)))
   exact Complex.ofReal_ne_zero.2 (Real.exp_ne_zero (-1))
     (Measure.eqOn_open_of_ae_eq hae isOpen_Ioi (by fun_prop) continuousOn_const zero_lt_one)
+
 /-- Negative non-tautology witness: `fun _ ↦ 1` does not belong to `MemKondratievEuler · 1 2`. -/
 theorem not_memKondratievEuler_const_one : ¬ MemKondratievEuler (fun _ ↦ 1) 1 2 :=
   fun h ↦ not_memLp_two_mellinMeasure_const_one (h.memLp 0 (by omega))
+
 /-- Existential non-tautology witness for `MemKondratievEuler`. -/
 theorem exists_not_memKondratievEuler : ∃ f : ℝ → ℂ, ¬ MemKondratievEuler f 1 2 :=
   ⟨fun _ ↦ 1, not_memKondratievEuler_const_one⟩

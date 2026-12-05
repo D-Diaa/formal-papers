@@ -1146,10 +1146,12 @@ private noncomputable def decPowSuccEqZero (x : A.obj.left) :
 `x ≠ 0`). -/
 noncomputable def nilpotencyOrder (x : A.obj.left) (hx : x ∈ maximalIdeal A.obj.left) : ℕ :=
   @Nat.find _ (decPowSuccEqZero A x) (exists_pow_succ_eq_zero A hx)
+
 /-- `x ^ (nilpotencyOrder A x hx + 1) = 0`. -/
 @[simp, grind =] theorem pow_succ_nilpotencyOrder_eq_zero {x : A.obj.left}
     (hx : x ∈ maximalIdeal A.obj.left) : x ^ (nilpotencyOrder A x hx + 1) = 0 :=
   @Nat.find_spec _ (decPowSuccEqZero A x) (exists_pow_succ_eq_zero A hx)
+
 /-- `nilpotencyOrder A x hx = 0` if and only if `x = 0`. -/
 @[simp, grind =] theorem nilpotencyOrder_eq_zero_iff {x : A.obj.left}
     (hx : x ∈ maximalIdeal A.obj.left) : nilpotencyOrder A x hx = 0 ↔ x = 0 := by
@@ -1158,10 +1160,12 @@ noncomputable def nilpotencyOrder (x : A.obj.left) (hx : x ∈ maximalIdeal A.ob
   · subst hx0; exact Nat.le_zero.mp
       (@Nat.find_min' _ (decPowSuccEqZero A 0) (exists_pow_succ_eq_zero A hx) 0
         (pow_one (0 : A.obj.left)))
+
 /-- For nonzero `x ∈ maximalIdeal A.obj.left`, `0 < nilpotencyOrder A x hx`. -/
 theorem nilpotencyOrder_pos {x : A.obj.left} (hx : x ∈ maximalIdeal A.obj.left) (hx0 : x ≠ 0) :
     0 < nilpotencyOrder A x hx :=
   Nat.pos_of_ne_zero fun h0 ↦ hx0 ((nilpotencyOrder_eq_zero_iff A hx).mp h0)
+
 /-- For nonzero `x ∈ maximalIdeal A.obj.left`, `x ^ nilpotencyOrder A x hx ≠ 0`. -/
 theorem pow_nilpotencyOrder_ne_zero {x : A.obj.left} (hx : x ∈ maximalIdeal A.obj.left)
     (hx0 : x ≠ 0) : x ^ nilpotencyOrder A x hx ≠ 0 := by
@@ -1169,6 +1173,7 @@ theorem pow_nilpotencyOrder_ne_zero {x : A.obj.left} (hx : x ∈ maximalIdeal A.
   have hlt : nilpotencyOrder A x hx - 1 < nilpotencyOrder A x hx := Nat.sub_lt hpos Nat.one_pos
   have hmin := @Nat.find_min _ (decPowSuccEqZero A x) (exists_pow_succ_eq_zero A hx) _ hlt
   rwa [Nat.sub_add_cancel hpos] at hmin
+
 /-- Unique characterization of `nilpotencyOrder A x hx` for nonzero `x`. -/
 theorem nilpotencyOrder_unique {x : A.obj.left} (hx : x ∈ maximalIdeal A.obj.left) (hx0 : x ≠ 0)
     (r : ℕ) : r = nilpotencyOrder A x hx ↔ x ^ r ≠ 0 ∧ x ^ (r + 1) = 0 := by
@@ -1183,6 +1188,7 @@ private noncomputable def evalTruncAlgHom (m : ℕ) (x : A.obj.left) (hpow : x ^
     AdjoinRoot ((X : k[X]) ^ (m + 1)) →ₐ[k] A.obj.left :=
   AdjoinRoot.liftAlgHom ((X : k[X]) ^ (m + 1)) (Algebra.ofId k A.obj.left) x
     (by rw [Polynomial.eval₂_pow, Polynomial.eval₂_X, hpow])
+
 /-- Evaluation morphism `truncPolyArtin k m ⟶ A` in `ArtinLocalAlg k k` sending `X̄` to `x`. -/
 noncomputable def evalTruncArtin (m : ℕ) (x : A.obj.left) (hx : x ∈ maximalIdeal A.obj.left)
     (hpow : x ^ (m + 1) = 0) : truncPolyArtin k m ⟶ A := by
@@ -1193,6 +1199,7 @@ noncomputable def evalTruncArtin (m : ℕ) (x : A.obj.left) (hx : x ∈ maximalI
   exact ArtinLocalAlg.homMk' ((evalTruncAlgHom A m x hpow).comp (truncCarrierEquiv k m).toAlgHom)
     (AlgHom.ext fun u ↦ (DFunLike.congr_fun hψ₀ (truncCarrierEquiv k m u)).trans
       (augmentation_truncPolyArtin_apply k m u).symm)
+
 /-- `evalTruncArtin` maps `AdjoinRoot.root _` to `x`. -/
 @[simp, grind =] theorem evalTruncArtin_root (m : ℕ) (x : A.obj.left)
     (hx : x ∈ maximalIdeal A.obj.left) (hpow : x ^ (m + 1) = 0) :
@@ -1209,6 +1216,7 @@ namespace ArtinHasseSchmidt
 noncomputable def bracketHomOfPow (m : ℕ) (x : A.obj.left) (hx : x ∈ maximalIdeal A.obj.left)
     (hpow : x ^ (m + 1) = 0) : HasseSchmidtGroup k m R →* ArtinHasseSchmidt A R :=
   (mapArtinHom (evalTruncArtin A m x hx hpow)).comp equivHasseSchmidtGroup.symm.toMonoidHom
+
 /-- Explicit section formula for `bracketHomOfPow A m x hx hpow D`. -/
 @[grind =] theorem toSection_bracketHomOfPow (m : ℕ) (x : A.obj.left)
     (hx : x ∈ maximalIdeal A.obj.left) (hpow : x ^ (m + 1) = 0) (D : HasseSchmidtGroup k m R)
@@ -1227,17 +1235,20 @@ noncomputable def bracketHomOfPow (m : ℕ) (x : A.obj.left) (hx : x ∈ maximal
       ((truncCarrierEquiv k m).symm (AdjoinRoot.root ((X : k[X]) ^ (m + 1)))) = x :=
     evalTruncArtin_root A m x hx hpow
   rw [hrt]
+
 /-- Canonical bracket group homomorphism
 `D ↦ D⟨x⟩ : HasseSchmidtGroup k (nilpotencyOrder A x hx) R →* ArtinHasseSchmidt A R`. -/
 noncomputable def bracketHom (x : A.obj.left) (hx : x ∈ maximalIdeal A.obj.left) :
     HasseSchmidtGroup k (nilpotencyOrder A x hx) R →* ArtinHasseSchmidt A R :=
   bracketHomOfPow A (nilpotencyOrder A x hx) x hx (pow_succ_nilpotencyOrder_eq_zero A hx)
+
 /-- Explicit section formula `a ↦ ∑_{i=0}^{r(A,x)} x^i ⊗ D_i(a)` for `bracketHom A x hx D`. -/
 @[grind =] theorem toSection_bracketHom (x : A.obj.left) (hx : x ∈ maximalIdeal A.obj.left)
     (D : HasseSchmidtGroup k (nilpotencyOrder A x hx) R) (r : R) :
     (bracketHom A x hx D).toSection r =
       ∑ i : Fin (nilpotencyOrder A x hx + 1), (x ^ (i : ℕ)) ⊗ₜ[k] (D i r) :=
   toSection_bracketHomOfPow A _ x hx _ D r
+
 /-- Derivation bracket group homomorphism `Multiplicative (Derivation k R R) →* ArtinHasseSchmidt A
 R` for `t ∈ maximalIdeal A.obj.left` annihilated by `maximalIdeal A.obj.left`. -/
 noncomputable def derivBracketHom (t : A.obj.left) (ht : t ∈ maximalIdeal A.obj.left)
@@ -1254,6 +1265,7 @@ noncomputable def derivBracketHom (t : A.obj.left) (ht : t ∈ maximalIdeal A.ob
       (Additive.toMul (HasseSchmidtGroup.equivDerivation.symm
         (Multiplicative.toAdd d₁ + Multiplicative.toAdd d₂))) = _
     rw [_root_.map_add]; exact _root_.map_mul _ _ _
+
 /-- Explicit section formula `r ↦ 1 ⊗ r + t ⊗ d(r)` for `derivBracketHom`. -/
 @[grind =] theorem toSection_derivBracketHom (t : A.obj.left)
     (ht : t ∈ maximalIdeal A.obj.left) (ht_ann : ∀ m ∈ maximalIdeal A.obj.left, m * t = 0)

@@ -1036,11 +1036,14 @@ theorem sum_Icc_cohenRamanujanSum_sq {s k : ℕ} (hs : 1 ≤ s) (hk : 1 ≤ k) :
 
 private lemma jordanTotient_two_two : ArithmeticFunction.jordanTotient 2 2 = 3 := by
   rw [ArithmeticFunction.jordanTotient_apply_prime Nat.prime_two]; decide
+
 private lemma jordanTotient_two_three : ArithmeticFunction.jordanTotient 2 3 = 8 := by
   rw [ArithmeticFunction.jordanTotient_apply_prime Nat.prime_three]; decide
+
 private lemma jordanTotient_two_four : ArithmeticFunction.jordanTotient 2 4 = 12 := by
   rw [show (4 : ℕ) = 2 ^ 2 from rfl,
     ArithmeticFunction.jordanTotient_apply_prime_pow Nat.prime_two (by decide)]; decide
+
 private lemma jordanTotient_two_six : ArithmeticFunction.jordanTotient 2 6 = 24 := by
   rw [show (6 : ℕ) = 2 * 3 from rfl,
     (ArithmeticFunction.isMultiplicative_jordanTotient 2).map_mul_of_coprime (by decide),

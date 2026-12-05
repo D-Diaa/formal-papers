@@ -295,12 +295,17 @@ instance (K : PreAbstractSimplicialComplex α) : Group (SimplicialAut K) where
 namespace SimplicialAut
 
 lemma one_def : (1 : SimplicialAut K) = SimplicialEquiv.refl K := rfl
+
 lemma mul_def (f g : SimplicialAut K) : f * g = g.trans f := rfl
+
 lemma inv_def (f : SimplicialAut K) : f⁻¹ = f.symm := rfl
 
 @[simp, grind =] lemma one_apply (x : α) : (1 : SimplicialAut K) x = x := rfl
+
 @[simp, grind =] lemma mul_apply (f g : SimplicialAut K) (x : α) : (f * g) x = f (g x) := rfl
+
 @[simp] lemma inv_apply_self (f : SimplicialAut K) (x : α) : f⁻¹ (f x) = x := f.symm_apply_apply x
+
 @[simp] lemma apply_inv_self (f : SimplicialAut K) (x : α) : f (f⁻¹ x) = x := f.apply_symm_apply x
 
 /-- The pointwise stabilizer of a vertex subset `X` in `SimplicialAut K`. -/

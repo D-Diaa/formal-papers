@@ -520,6 +520,7 @@ private noncomputable def sharpLNat : ℕ → ℝ
   | n + 2 => ((20 - sharpCoeff (n + 1)) / 15) * sharpLNat (n + 1)
 
 private noncomputable def sharpL (i : ℤ) : ℝ := sharpLNat i.natAbs
+
 private noncomputable def sharpR (i : ℤ) : ℝ := (2 : ℝ)⁻¹ ^ i.natAbs
 
 private lemma sharpCoeff_bounds (n : ℕ) (hn : 1 ≤ n) :

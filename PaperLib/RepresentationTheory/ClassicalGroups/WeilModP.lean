@@ -323,13 +323,21 @@ private theorem inner_mul_unitChar {α β : Type*} [Fintype α] [Fintype β]
 end InnerProductBridge
 
 private abbrev ES (α : Type*) := EuclideanSpace ℂ α
+
 private abbrev Op (α : Type*) := ES α →L[ℂ] ES α
+
 private abbrev LM (α : Type*) := ES α →ₗ[ℂ] ES α
+
 private noncomputable abbrev UE (α : Type*) [Fintype α] := unitary (Op α)
+
 private abbrev Vp (p m : ℕ) := Fin m → ZMod p
+
 private abbrev V2p (p m : ℕ) := Fin m ⊕ Fin m → ZMod p
+
 private abbrev Ep (p m : ℕ) := ES (Vp p m)
+
 private abbrev Sp (m : ℕ) (R : Type*) [CommRing R] := Matrix.symplecticGroup (Fin m) R
+
 private abbrev M2 (m : ℕ) (R : Type*) := Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) R
 
 /-! ### Mod-`p` Weil representation via Schrödinger operators and parity determinant splitting -/
@@ -341,10 +349,13 @@ private theorem two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : 
     ((ZMod.natCast_eq_zero_iff 2 p).mp h2))
 
 private noncomputable def uLM {α : Type*} [Fintype α] (U : UE α) : LM α := (U : Op α).toLinearMap
+
 @[simp] private theorem uLM_apply {α : Type*} [Fintype α] (U : UE α) (f : ES α) :
     uLM U f = (U : Op α) f := rfl
+
 @[simp] private theorem uLM_mul {α : Type*} [Fintype α] (U₁ U₂ : UE α) :
     uLM (U₁ * U₂) = uLM U₁ ∘ₗ uLM U₂ := rfl
+
 @[simp] private theorem uLM_one {α : Type*} [Fintype α] : uLM (1 : UE α) = LinearMap.id := rfl
 
 /-- Linear Schrödinger operator `π₀(u, v)` on `EuclideanSpace ℂ (Fin m → ZMod p)`:
@@ -362,8 +373,10 @@ private noncomputable def parityLM (p m : ℕ) [Fact p.Prime] : Ep p m →ₗ[�
 
 private noncomputable def evenSubmodule (p m : ℕ) [Fact p.Prime] : Submodule ℂ (Ep p m) :=
   LinearMap.ker (parityLM p m - LinearMap.id)
+
 private noncomputable def oddSubmodule (p m : ℕ) [Fact p.Prime] : Submodule ℂ (Ep p m) :=
   LinearMap.ker (parityLM p m + LinearMap.id)
+
 private noncomputable def intertwinerIdAvg (p m : ℕ) [Fact p.Prime] (g : Sp m (ZMod p)) :
     LM (Vp p m) :=
   ∑ w : V2p p m, schrodingerLM p m ((g : Matrix _ _ _) *ᵥ w) ∘ₗ schrodingerLM p m (-w)
@@ -688,6 +701,7 @@ private theorem exists_unit_scalar_of_both_intertwine (hp : p ≠ 2) (g : Sp m (
   rw [smul_apply, norm_smul, hn U₁, hn U₂, mul_one] at h; exact ⟨ζ, h.symm, hmul⟩
 
 @[simp] private theorem parityLM_apply (f : Ep p m) (x : Vp p m) : parityLM p m f x = f (-x) := rfl
+
 private theorem parityLM_comp_self : parityLM p m ∘ₗ parityLM p m = LinearMap.id := by ext f x; simp
 
 private theorem parityLM_comp_schrodingerLM (w : V2p p m) :
@@ -702,6 +716,7 @@ private theorem parityLM_comp_schrodingerLM (w : V2p p m) :
 
 private theorem mem_evenSubmodule_iff {f : Ep p m} :
     f ∈ evenSubmodule p m ↔ parityLM p m f = f := by simp [evenSubmodule, sub_eq_zero]
+
 private theorem mem_oddSubmodule_iff {f : Ep p m} :
     f ∈ oddSubmodule p m ↔ parityLM p m f = -f := by simp [oddSubmodule, add_eq_zero_iff_eq_neg]
 

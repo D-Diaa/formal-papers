@@ -1112,11 +1112,17 @@ end PSCPeakAnalysis
 section Counterexamples
 
 @[reducible] private def cxFunc : ℕ → Type | 0 | 1 => Fin 2 | 2 => PUnit | _ => PEmpty
+
 @[reducible] private def cxRel : ℕ → Type | 2 => Fin 3 | _ => PEmpty
+
 @[reducible] private def cxLang : Language.{0, 0} := { Functions := cxFunc, Relations := cxRel }
+
 private def cxA : cxLang.Term ℕ := Term.func (l := 0) (0 : Fin 2) Fin.elim0
+
 private def cxB : cxLang.Term ℕ := Term.func (l := 0) (1 : Fin 2) Fin.elim0
+
 private def cxU (c : Fin 2) (t : cxLang.Term ℕ) : cxLang.Term ℕ := Term.func (l := 1) c ![t]
+
 private def cxBin (s t : cxLang.Term ℕ) : cxLang.Term ℕ := Term.func (l := 2) PUnit.unit ![s, t]
 
 private def mkCxEGTRS (eqs rls : Set (RewriteRule cxLang ℕ))
@@ -1170,9 +1176,13 @@ private lemma cx_single_eq_not_defined {R : EGTRS cxLang ℕ} {e₀ : RewriteRul
   · exact hr ((by have := congrArg RewriteRule.rhs h; simpa using this : e.lhs = e₀.rhs) ▸ hroot)
 
 private def colEq1 : RewriteRule cxLang ℕ := ⟨cxBin (Term.var 0) (Term.var 1), Term.var 0, []⟩
+
 private def colEq2 : RewriteRule cxLang ℕ := ⟨cxBin (Term.var 0) (Term.var 1), Term.var 1, []⟩
+
 private def colRule1 : RewriteRule cxLang ℕ := ⟨cxU 0 cxA, cxA, []⟩
+
 private def colRule2 : RewriteRule cxLang ℕ := ⟨cxU 1 cxA, cxA, []⟩
+
 private def colEGTRS : EGTRS cxLang ℕ :=
   mkCxEGTRS {colEq1, colEq2} {colRule1, colRule2} (by rintro r (rfl | rfl) ⟨_, hx⟩ <;> cases hx)
 
@@ -1225,6 +1235,7 @@ theorem exists_feasible_lccp_collapsing_counterexample :
       (fun _ h ↦ nomatch h)⟩
 
 private def nrEq : RewriteRule cxLang ℕ := ⟨cxU 0 (cxU 1 cxA), cxA, []⟩
+
 private def nrEGTRS : EGTRS cxLang ℕ :=
   mkCxEGTRS {nrEq} {colRule2} (by rintro r rfl ⟨_, hx⟩; cases hx)
 
@@ -1257,7 +1268,9 @@ theorem exists_feasible_nonRoot_elccp_counterexample :
 
 private def cvpEq : RewriteRule cxLang ℕ :=
   ⟨cxBin (Term.var 0) (Term.var 0), cxU 0 (Term.var 0), []⟩
+
 private def cvpRule : RewriteRule cxLang ℕ := ⟨cxA, cxB, []⟩
+
 private def cvpEGTRS : EGTRS cxLang ℕ :=
   mkCxEGTRS {cvpEq} {cvpRule} (by rintro r rfl ⟨_, hx⟩; cases hx)
 

@@ -41,8 +41,10 @@ lemma concPsi_def (h₁ : Φ₁.inDim = Ψ.outDim) (h₂ : Ψ.inDim = Φ₂.outD
 
 @[simp, grind =] lemma inDim_concPsi (h₁ : Φ₁.inDim = Ψ.outDim)
     (h₂ : Ψ.inDim = Φ₂.outDim) : (concPsi Φ₁ Ψ Φ₂ h₁ h₂).inDim = Φ₂.inDim := rfl
+
 @[simp, grind =] lemma outDim_concPsi (h₁ : Φ₁.inDim = Ψ.outDim)
     (h₂ : Ψ.inDim = Φ₂.outDim) : (concPsi Φ₁ Ψ Φ₂ h₁ h₂).outDim = Φ₁.outDim := rfl
+
 @[simp, grind =] lemma length_concPsi (h₁ : Φ₁.inDim = Ψ.outDim)
     (h₂ : Ψ.inDim = Φ₂.outDim) :
     (concPsi Φ₁ Ψ Φ₂ h₁ h₂).length = Φ₁.length + Ψ.length + Φ₂.length - 2 :=
@@ -127,8 +129,10 @@ def concRelu {d : ℕ} (Φ₁ Φ₂ : ANN) (h₁ : Φ₁.inDim = d) (h₂ : Φ�
 
 @[simp, grind =] lemma inDim_concRelu {d : ℕ} (Φ₁ Φ₂ : ANN) (h₁ : Φ₁.inDim = d)
     (h₂ : Φ₂.outDim = d) : (concRelu Φ₁ Φ₂ h₁ h₂).inDim = Φ₂.inDim := rfl
+
 @[simp, grind =] lemma outDim_concRelu {d : ℕ} (Φ₁ Φ₂ : ANN) (h₁ : Φ₁.inDim = d)
     (h₂ : Φ₂.outDim = d) : (concRelu Φ₁ Φ₂ h₁ h₂).outDim = Φ₁.outDim := rfl
+
 @[simp, grind =] lemma length_concRelu {d : ℕ} (Φ₁ Φ₂ : ANN) (h₁ : Φ₁.inDim = d)
     (h₂ : Φ₂.outDim = d) : (concRelu Φ₁ Φ₂ h₁ h₂).length = Φ₁.length + Φ₂.length := by
   have h := length_concPsi Φ₁ (idRelu d) Φ₂
@@ -188,9 +192,11 @@ def weightedBlockTerm {n d : ℕ} (hk : ℝ) (Φk : ANN)
 @[simp, grind =] lemma inDim_weightedBlockTerm {n d : ℕ} (hk : ℝ) (Φk : ANN)
     (Ak : Matrix (Fin d) (Fin (n * d)) ℝ) (hink : Φk.inDim = d) :
     (weightedBlockTerm hk Φk Ak hink).inDim = n * d := rfl
+
 @[simp, grind =] lemma outDim_weightedBlockTerm {n d : ℕ} (hk : ℝ) (Φk : ANN)
     (Ak : Matrix (Fin d) (Fin (n * d)) ℝ) (hink : Φk.inDim = d) :
     (weightedBlockTerm hk Φk Ak hink).outDim = Φk.outDim := rfl
+
 @[simp, grind =] lemma length_weightedBlockTerm {n d : ℕ} (hk : ℝ) (Φk : ANN)
     (Ak : Matrix (Fin d) (Fin (n * d)) ℝ) (hink : Φk.inDim = d) :
     (weightedBlockTerm hk Φk Ak hink).length = Φk.length := by
@@ -230,8 +236,10 @@ def weightedBlockSum : ANN :=
 
 @[simp, grind =] lemma inDim_weightedBlockSum :
     (weightedBlockSum L m d h Φ A hL hin hout).inDim = n * d := rfl
+
 @[simp, grind =] lemma outDim_weightedBlockSum :
     (weightedBlockSum L m d h Φ A hL hin hout).outDim = m := rfl
+
 @[simp, grind =] lemma length_weightedBlockSum (hpos : 1 ≤ L) :
     (weightedBlockSum L m d h Φ A hL hin hout).length = L :=
   length_sumSameLength L m (n * d) _ _ _ _ hpos
@@ -323,8 +331,10 @@ def weightedBlockSumCanonical : ANN :=
 
 @[simp, grind =] lemma inDim_weightedBlockSumCanonical :
     (weightedBlockSumCanonical L m d h Φ hL hin hout).inDim = n * d := rfl
+
 @[simp, grind =] lemma outDim_weightedBlockSumCanonical :
     (weightedBlockSumCanonical L m d h Φ hL hin hout).outDim = m := rfl
+
 @[simp, grind =] lemma length_weightedBlockSumCanonical (hpos : 1 ≤ L) :
     (weightedBlockSumCanonical L m d h Φ hL hin hout).length = L :=
   length_weightedBlockSum L m d h Φ (blockProjMatrix n d) hL hin hout hpos
@@ -469,6 +479,7 @@ variable {d : ℕ} (Φ₁ Φ₂ I : ANN)
 
 @[simp, grind =] lemma inDim_compSum :
     (compSum Φ₁ Φ₂ I hin₁ hout₁ hin₂ hout₂ hIin hIout).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_compSum :
     (compSum Φ₁ Φ₂ I hin₁ hout₁ hin₂ hout₂ hIin hIout).outDim = d := rfl
 
@@ -864,8 +875,10 @@ def compSumRelu : ANN :=
 
 @[simp, grind =] lemma inDim_compSumRelu :
     (compSumRelu Φ₁ Φ₂ hin₁ hout₁ hin₂ hout₂).inDim = d := rfl
+
 @[simp, grind =] lemma outDim_compSumRelu :
     (compSumRelu Φ₁ Φ₂ hin₁ hout₁ hin₂ hout₂).outDim = d := rfl
+
 @[simp, grind =] lemma length_compSumRelu :
     (compSumRelu Φ₁ Φ₂ hin₁ hout₁ hin₂ hout₂).length = Φ₁.length + Φ₂.length - 1 :=
   length_compSum Φ₁ Φ₂ (idRelu d) hin₁ hout₁ hin₂ hout₂

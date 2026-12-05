@@ -335,12 +335,16 @@ private def equivSetEquiv {V₁ : Type u} {V₂ : Type v} (e : V₁ ≃ V₂) (B
 
 theorem ofEquiv_components {V₁ : Type u} {V₂ : Type v} [PartialBooleanAlgebra V₁] (e : V₁ ≃ V₂) :
     (ofEquiv e).components = Set.image e '' components := by rfl
+
 theorem ofEquiv_le_iff {V₁ : Type u} {V₂ : Type v} [PartialBooleanAlgebra V₁] (e : V₁ ≃ V₂)
     (x y : V₂) : @LE.le V₂ (ofEquiv e).toLE x y ↔ e.symm x ≤ e.symm y := by exact Iff.rfl
+
 theorem ofEquiv_bot {V₁ : Type u} {V₂ : Type v} [PartialBooleanAlgebra V₁] (e : V₁ ≃ V₂) :
     @Bot.bot V₂ (ofEquiv e).toBot = e ⊥ := by rfl
+
 theorem ofEquiv_top {V₁ : Type u} {V₂ : Type v} [PartialBooleanAlgebra V₁] (e : V₁ ≃ V₂) :
     @Top.top V₂ (ofEquiv e).toTop = e ⊤ := by rfl
+
 theorem ofEquiv_compl {V₁ : Type u} {V₂ : Type v} [PartialBooleanAlgebra V₁] (e : V₁ ≃ V₂)
     (x : V₂) : @Compl.compl V₂ (ofEquiv e).toCompl x = e (e.symm x)ᶜ := by rfl
 
@@ -385,20 +389,30 @@ def Compatible (x y : V) : Prop := ∃ B ∈ components, x ∈ B ∧ y ∈ B
 scoped[PartialBooleanAlgebra] infixl:50 " ≃ₚ " => PartialBooleanAlgebra.Compatible
 
 lemma compatible_def (x y : V) : Compatible x y = ∃ B ∈ components, x ∈ B ∧ y ∈ B := by rfl
+
 theorem compatible_iff {x y : V} : Compatible x y ↔ ∃ B ∈ components, x ∈ B ∧ y ∈ B := Iff.rfl
+
 @[simp] theorem Compatible.refl (x : V) : Compatible x x :=
   let ⟨B, hB, hx⟩ := mem_component x; ⟨B, hB, hx, hx⟩
+
 instance instReflCompatible : Std.Refl (Compatible (V := V)) := ⟨Compatible.refl⟩
+
 theorem Compatible.symm {x y : V} (h : Compatible x y) : Compatible y x :=
   let ⟨B, hB, hx, hy⟩ := h; ⟨B, hB, hy, hx⟩
+
 theorem compatible_comm (x y : V) : Compatible x y ↔ Compatible y x :=
   ⟨Compatible.symm, Compatible.symm⟩
+
 instance instSymmCompatible : Std.Symm (Compatible (V := V)) := ⟨fun _ _ h ↦ h.symm⟩
+
 @[simp] theorem compatible_bot_left (x : V) : Compatible ⊥ x :=
   let ⟨B, hB, hx⟩ := mem_component x; ⟨B, hB, bot_mem hB, hx⟩
+
 @[simp] theorem compatible_bot_right (x : V) : Compatible x ⊥ := (compatible_bot_left x).symm
+
 @[simp] theorem compatible_top_left (x : V) : Compatible ⊤ x :=
   let ⟨B, hB, hx⟩ := mem_component x; ⟨B, hB, top_mem hB, hx⟩
+
 @[simp] theorem compatible_top_right (x : V) : Compatible x ⊤ := (compatible_top_left x).symm
 
 /-- Double complement `xᶜᶜ = x` in a partial Boolean algebra. -/
@@ -409,18 +423,24 @@ instance instSymmCompatible : Std.Symm (Compatible (V := V)) := ⟨fun _ _ h ↦
 
 @[simp, grind =] theorem compl_inj {x y : V} : xᶜ = yᶜ ↔ x = y :=
   ⟨fun h ↦ by simpa only [compl_compl] using congrArg Compl.compl h, congrArg Compl.compl⟩
+
 @[simp, grind =] theorem compatible_compl_right_iff (x y : V) :
     Compatible x yᶜ ↔ Compatible x y :=
   ⟨fun ⟨B, hB, hx, hy⟩ ↦ ⟨B, hB, hx, compl_compl y ▸ compl_mem hB hy⟩,
    fun ⟨B, hB, hx, hy⟩ ↦ ⟨B, hB, hx, compl_mem hB hy⟩⟩
+
 @[simp, grind =] theorem compatible_compl_left_iff (x y : V) :
     Compatible xᶜ y ↔ Compatible x y := by
   rw [compatible_comm, compatible_compl_right_iff, compatible_comm]
+
 theorem Compatible.compl_right {x y : V} (h : Compatible x y) : Compatible x yᶜ :=
   (compatible_compl_right_iff x y).mpr h
+
 theorem Compatible.compl_left {x y : V} (h : Compatible x y) : Compatible xᶜ y :=
   (compatible_compl_left_iff x y).mpr h
+
 theorem compatible_compl_self (x : V) : Compatible x xᶜ := (Compatible.refl x).compl_right
+
 theorem Compatible.of_le {x y : V} (h : x ≤ y) : Compatible x y := compatible_of_le h
 
 /-- Three pairwise compatible elements lie in a single Boolean component. -/
@@ -468,11 +488,14 @@ theorem compl_eq_component_compl {x : V} {B : Set V} (hB : B ∈ components) (hx
 theorem Compatible.inf_mem {x y : V} (h : Compatible x y)
     {B : Set V} (hB : B ∈ components) (hx : x ∈ B) (hy : y ∈ B) : h.inf ∈ B := by
   rw [h.inf_eq_component_inf hB hx hy]; exact (let _ := boolAlg B hB; (⟨x, hx⟩ ⊓ ⟨y, hy⟩ : B)).2
+
 theorem Compatible.sup_mem {x y : V} (h : Compatible x y)
     {B : Set V} (hB : B ∈ components) (hx : x ∈ B) (hy : y ∈ B) : h.sup ∈ B := by
   rw [h.sup_eq_component_sup hB hx hy]; exact (let _ := boolAlg B hB; (⟨x, hx⟩ ⊔ ⟨y, hy⟩ : B)).2
+
 theorem Compatible.inf_eq_of_compatible {x y : V} (h₁ h₂ : Compatible x y) : h₁.inf = h₂.inf := by
   have ⟨B, hB, hx, hy⟩ := h₂; rw [h₁.inf_eq_component_inf hB hx hy]
+
 theorem Compatible.sup_eq_of_compatible {x y : V} (h₁ h₂ : Compatible x y) : h₁.sup = h₂.sup := by
   have ⟨B, hB, hx, hy⟩ := h₂; rw [h₁.sup_eq_component_sup hB hx hy]
 
@@ -508,22 +531,31 @@ theorem Compatible.isLUB_sup {x y : V} (h : Compatible x y) : IsLUB {x, y} h.sup
 
 theorem Compatible.inf_le_left {x y : V} (h : Compatible x y) : h.inf ≤ x :=
   h.isGLB_inf.1 (Set.mem_insert x _)
+
 theorem Compatible.inf_le_right {x y : V} (h : Compatible x y) : h.inf ≤ y :=
   h.isGLB_inf.1 (Set.mem_insert_of_mem x rfl)
+
 theorem Compatible.le_inf {x y w : V} (h : Compatible x y) (hx : w ≤ x) (hy : w ≤ y) :
     w ≤ h.inf := h.isGLB_inf.2 (by rintro z (rfl | rfl) <;> assumption)
+
 theorem Compatible.le_sup_left {x y : V} (h : Compatible x y) : x ≤ h.sup :=
   h.isLUB_sup.1 (Set.mem_insert x _)
+
 theorem Compatible.le_sup_right {x y : V} (h : Compatible x y) : y ≤ h.sup :=
   h.isLUB_sup.1 (Set.mem_insert_of_mem x rfl)
+
 theorem Compatible.sup_le {x y w : V} (h : Compatible x y) (hx : x ≤ w) (hy : y ≤ w) :
     h.sup ≤ w := h.isLUB_sup.2 (by rintro z (rfl | rfl) <;> assumption)
+
 theorem Compatible.inf_comm {x y : V} (h : Compatible x y) : h.inf = h.symm.inf :=
   h.isGLB_inf.unique (Set.pair_comm x y ▸ h.symm.isGLB_inf)
+
 theorem Compatible.sup_comm {x y : V} (h : Compatible x y) : h.sup = h.symm.sup :=
   h.isLUB_sup.unique (Set.pair_comm x y ▸ h.symm.isLUB_sup)
+
 theorem Compatible.inf_eq_left_of_le {x y : V} (h : x ≤ y) : (Compatible.of_le h).inf = x :=
   le_antisymm (Compatible.of_le h).inf_le_left ((Compatible.of_le h).le_inf le_rfl h)
+
 theorem Compatible.sup_eq_right_of_le {x y : V} (h : x ≤ y) : (Compatible.of_le h).sup = y :=
   le_antisymm ((Compatible.of_le h).sup_le h le_rfl) (Compatible.of_le h).le_sup_right
 
@@ -547,17 +579,24 @@ theorem compl_anti {x y : V} (h : x ≤ y) : yᶜ ≤ xᶜ := by
   obtain ⟨B, hB, hx, hy⟩ := compatible_of_le h
   rw [compl_eq_component_compl hB hx, compl_eq_component_compl hB hy, ← coe_le_coe hB]
   let _ := boolAlg B hB; exact _root_.compl_le_compl ((coe_le_coe hB).mpr h)
+
 @[simp] theorem compl_le_compl_iff {x y : V} : xᶜ ≤ yᶜ ↔ y ≤ x :=
   ⟨fun h ↦ by simpa only [compl_compl] using compl_anti h, compl_anti⟩
+
 theorem le_compl_iff_le_compl {x y : V} : x ≤ yᶜ ↔ y ≤ xᶜ := by
   rw [← compl_le_compl_iff, compl_compl]
+
 theorem compl_le_iff_compl_le {x y : V} : xᶜ ≤ y ↔ yᶜ ≤ x := by
   rw [← compl_le_compl_iff, compl_compl]
+
 @[simp, grind =] theorem compl_bot : (⊥ : V)ᶜ = ⊤ :=
   top_le_iff.mp (by simpa only [compl_compl] using compl_anti (bot_le : ⊥ ≤ (⊤ : V)ᶜ))
+
 @[simp, grind =] theorem compl_top : (⊤ : V)ᶜ = ⊥ := by rw [← compl_bot, compl_compl]
+
 @[simp] theorem compl_eq_top {x : V} : xᶜ = ⊤ ↔ x = ⊥ := by
   rw [← compl_inj, compl_top, compl_compl]
+
 @[simp] theorem compl_eq_bot {x : V} : xᶜ = ⊥ ↔ x = ⊤ := by
   rw [← compl_inj, compl_bot, compl_compl]
 
@@ -579,6 +618,7 @@ theorem Compatible.compl_sup {x y : V} (h : Compatible x y) :
 
 theorem isGLB_compl (x : V) : IsGLB {x, xᶜ} ⊥ := by
   simpa only [Compatible.inf_compl_eq_bot] using (compatible_compl_self x).isGLB_inf
+
 theorem isLUB_compl (x : V) : IsLUB {x, xᶜ} ⊤ := by
   simpa only [Compatible.sup_compl_eq_top] using (compatible_compl_self x).isLUB_sup
 
@@ -586,10 +626,12 @@ theorem Compatible.compatible_inf_right {x y z : V} (hxy : Compatible x y)
     (hxz : Compatible x z) (hyz : Compatible y z) : Compatible x hyz.inf :=
   let ⟨B, hB, hx, hy, hz⟩ := exists_component_of_triple hxy hxz hyz
   ⟨B, hB, hx, hyz.inf_mem hB hy hz⟩
+
 theorem Compatible.compatible_sup_right {x y z : V} (hxy : Compatible x y)
     (hxz : Compatible x z) (hyz : Compatible y z) : Compatible x hyz.sup :=
   let ⟨B, hB, hx, hy, hz⟩ := exists_component_of_triple hxy hxz hyz
   ⟨B, hB, hx, hyz.sup_mem hB hy hz⟩
+
 theorem Compatible.compatible_inf_inf {x y z : V} (hxy : Compatible x y)
     (hxz : Compatible x z) (hyz : Compatible y z) : Compatible hxy.inf hxz.inf :=
   let ⟨B, hB, hx, hy, hz⟩ := exists_component_of_triple hxy hxz hyz
@@ -619,25 +661,38 @@ def Orthogonal (x y : V) : Prop := Compatible x y ∧ x ≤ yᶜ
 scoped[PartialBooleanAlgebra] infixl:50 " ⊥ₚ " => PartialBooleanAlgebra.Orthogonal
 
 lemma orthogonal_def (x y : V) : Orthogonal x y = (Compatible x y ∧ x ≤ yᶜ) := by rfl
+
 theorem orthogonal_iff {x y : V} : Orthogonal x y ↔ x ≤ yᶜ :=
   ⟨fun h ↦ h.2, fun h ↦ ⟨(compatible_compl_right_iff x y).mp (Compatible.of_le h), h⟩⟩
+
 theorem le_compl_of_orthogonal {x y : V} (h : Orthogonal x y) : x ≤ yᶜ := h.2
+
 theorem Orthogonal.symm {x y : V} (h : Orthogonal x y) : Orthogonal y x :=
   orthogonal_iff.mpr (le_compl_iff_le_compl.mp h.2)
+
 theorem orthogonal_comm (x y : V) : Orthogonal x y ↔ Orthogonal y x :=
   ⟨Orthogonal.symm, Orthogonal.symm⟩
+
 instance instSymmOrthogonal : Std.Symm (Orthogonal (V := V)) := ⟨fun _ _ h ↦ h.symm⟩
+
 @[simp] theorem orthogonal_bot_left (x : V) : Orthogonal ⊥ x := orthogonal_iff.mpr bot_le
+
 @[simp] theorem orthogonal_bot_right (x : V) : Orthogonal x ⊥ := (orthogonal_bot_left x).symm
+
 @[simp] theorem orthogonal_compl_self (x : V) : Orthogonal xᶜ x := orthogonal_iff.mpr le_rfl
+
 @[simp] theorem orthogonal_self_iff {x : V} : Orthogonal x x ↔ x = ⊥ := by
   rw [orthogonal_iff]; refine ⟨fun h ↦ le_bot_iff.mp ((isGLB_compl x).2 ?_), fun h ↦ h ▸ bot_le⟩
   rintro y (rfl | rfl) <;> [exact le_rfl; exact h]
+
 theorem Orthogonal.compatible {x y : V} (h : Orthogonal x y) : Compatible x y := h.1
+
 theorem Orthogonal.of_le_left {x x' y : V} (hxx' : x ≤ x') (h : Orthogonal x' y) :
     Orthogonal x y := orthogonal_iff.mpr (hxx'.trans h.2)
+
 theorem Orthogonal.of_le_right {x y y' : V} (hyy' : y ≤ y') (h : Orthogonal x y') :
     Orthogonal x y := (h.symm.of_le_left hyy').symm
+
 theorem Orthogonal.inf_eq_bot {x y : V} (h : Orthogonal x y) : h.compatible.inf = ⊥ :=
   le_bot_iff.mp <| (isGLB_compl y).2 <| by
     rintro z (rfl | rfl); exacts [h.compatible.inf_le_right, h.compatible.inf_le_left.trans h.2]
@@ -652,10 +707,12 @@ variable {V : Type u} [PartialBooleanAlgebra V]
 
 theorem compatible_compl_left_of_le {a b : V} (h : a ≤ b) : Compatible aᶜ b :=
   (compatible_compl_left_iff a b).mpr (Compatible.of_le h)
+
 theorem compatible_inf_compl_of_le {a b : V} (h : a ≤ b) :
     Compatible a (compatible_compl_left_of_le h).symm.inf :=
   (Compatible.of_le h).compatible_inf_right (compatible_compl_self a)
     (compatible_compl_left_of_le h).symm
+
 theorem orthogonal_inf_compl_of_le {a b : V} (h : a ≤ b) :
     Orthogonal a (compatible_compl_left_of_le h).symm.inf :=
   orthogonal_iff.mpr (le_compl_iff_le_compl.mp (compatible_compl_left_of_le h).symm.inf_le_right)
@@ -700,8 +757,10 @@ variable {V : Type u} [PartialBooleanAlgebra V]
 
 theorem toOrthoposet_le_iff {x y : V} :
     @LE.le V (toOrthoposet V).toLE x y ↔ x ≤ y := by exact Iff.rfl
+
 theorem toOrthoposet_compl (x : V) :
     @Compl.compl V (toOrthoposet V).toCompl x = xᶜ := by rfl
+
 theorem toOrthomodularPoset_toOrthoposet :
     (toOrthomodularPoset V).toOrthoposet = toOrthoposet V := by rfl
 
@@ -801,11 +860,14 @@ instance instEquivLike : EquivLike (PartialBooleanAlgebraIso V₁ V₂) V₁ V�
 
 @[ext] theorem ext {e₁ e₂ : PartialBooleanAlgebraIso V₁ V₂} (h : ∀ x : V₁, e₁ x = e₂ x) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem toEquiv_apply (e : PartialBooleanAlgebraIso V₁ V₂) (x : V₁) :
     e.toEquiv x = e x := by rfl
+
 theorem image_mem_components_iff (e : PartialBooleanAlgebraIso V₁ V₂) {B : Set V₁} :
     (e '' B) ∈ PartialBooleanAlgebra.components ↔ B ∈ PartialBooleanAlgebra.components :=
   e.image_mem_components_iff'
+
 theorem preimage_mem_components_iff (e : PartialBooleanAlgebraIso V₁ V₂) {B₂ : Set V₂} :
     (e ⁻¹' B₂) ∈ PartialBooleanAlgebra.components ↔ B₂ ∈ PartialBooleanAlgebra.components := by
   rw [← e.image_mem_components_iff (B := e ⁻¹' B₂),
@@ -823,6 +885,7 @@ theorem preimage_mem_components_iff (e : PartialBooleanAlgebraIso V₁ V₂) {B�
 /-- Global order isomorphism `V₁ ≃o V₂` induced by `e : PartialBooleanAlgebraIso V₁ V₂`. -/
 def toOrderIso (e : PartialBooleanAlgebraIso V₁ V₂) : V₁ ≃o V₂ where
   toEquiv := e.toEquiv; map_rel_iff' := e.map_le_map_iff
+
 @[simp, grind =] theorem toOrderIso_apply (e : PartialBooleanAlgebraIso V₁ V₂) (x : V₁) :
     e.toOrderIso x = e x := by rfl
 
@@ -844,8 +907,10 @@ def boolOrderIso (e : PartialBooleanAlgebraIso V₁ V₂) {B : Set V₁}
 @[simp, grind =] theorem coe_boolOrderIso (e : PartialBooleanAlgebraIso V₁ V₂) {B : Set V₁}
     (hB : B ∈ PartialBooleanAlgebra.components) (x : B) :
     ((e.boolOrderIso hB x : (e '' B)) : V₂) = e x := by rfl
+
 @[simp, grind =] theorem map_bot (e : PartialBooleanAlgebraIso V₁ V₂) : e ⊥ = ⊥ :=
   OrderIso.map_bot e.toOrderIso
+
 @[simp, grind =] theorem map_top (e : PartialBooleanAlgebraIso V₁ V₂) : e ⊤ = ⊤ :=
   OrderIso.map_top e.toOrderIso
 
@@ -895,8 +960,10 @@ def symm (e : PartialBooleanAlgebraIso V₁ V₂) : PartialBooleanAlgebraIso V�
 
 @[simp, grind =] theorem symm_apply_apply (e : PartialBooleanAlgebraIso V₁ V₂) (x : V₁) :
     e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : PartialBooleanAlgebraIso V₁ V₂) (y : V₂) :
     e (e.symm y) = y := e.right_inv y
+
 @[simp, grind =] theorem symm_symm (e : PartialBooleanAlgebraIso V₁ V₂) : e.symm.symm = e :=
   ext fun _ ↦ rfl
 
@@ -929,23 +996,28 @@ def ofOrderIso (e : V₁ ≃o V₂)
     (hc : ∀ {B : Set V₁},
       (e '' B) ∈ PartialBooleanAlgebra.components ↔ B ∈ PartialBooleanAlgebra.components)
     (x : V₁) : ofOrderIso e hc x = e x := by rfl
+
 @[simp, grind =] theorem map_compatible_iff (e : PartialBooleanAlgebraIso V₁ V₂) {x y : V₁} :
     PartialBooleanAlgebra.Compatible (e x) (e y) ↔ PartialBooleanAlgebra.Compatible x y :=
   ⟨fun ⟨B₂, hB₂, hx₂, hy₂⟩ ↦ ⟨e ⁻¹' B₂, e.preimage_mem_components_iff.mpr hB₂, hx₂, hy₂⟩,
    fun ⟨B₁, hB₁, hx₁, hy₁⟩ ↦ ⟨e '' B₁, e.image_mem_components_iff.mpr hB₁,
      Set.mem_image_of_mem e hx₁, Set.mem_image_of_mem e hy₁⟩⟩
+
 @[simp, grind =] theorem map_orthogonal_iff (e : PartialBooleanAlgebraIso V₁ V₂) {x y : V₁} :
     PartialBooleanAlgebra.Orthogonal (e x) (e y) ↔ PartialBooleanAlgebra.Orthogonal x y := by
   rw [PartialBooleanAlgebra.orthogonal_iff, PartialBooleanAlgebra.orthogonal_iff,
     ← e.map_compl, e.map_le_map_iff]
+
 theorem map_inf (e : PartialBooleanAlgebraIso V₁ V₂) {x y : V₁}
     (h : PartialBooleanAlgebra.Compatible x y) : e h.inf = (e.map_compatible_iff.mpr h).inf :=
   (by simpa [Set.image_pair] using e.toOrderIso.isGLB_image'.mpr h.isGLB_inf :
     IsGLB {e x, e y} (e h.inf)).unique (e.map_compatible_iff.mpr h).isGLB_inf
+
 theorem map_sup (e : PartialBooleanAlgebraIso V₁ V₂) {x y : V₁}
     (h : PartialBooleanAlgebra.Compatible x y) : e h.sup = (e.map_compatible_iff.mpr h).sup :=
   (by simpa [Set.image_pair] using e.toOrderIso.isLUB_image'.mpr h.isLUB_sup :
     IsLUB {e x, e y} (e h.sup)).unique (e.map_compatible_iff.mpr h).isLUB_sup
+
 @[simp, grind =] theorem map_isAtom_iff (e : PartialBooleanAlgebraIso V₁ V₂) {x : V₁} :
     IsAtom (e x) ↔ IsAtom x := e.toOrderIso.isAtom_iff x
 
@@ -992,20 +1064,27 @@ instance instFunLike : FunLike (TwoValuedHom V) V Bool where
   coe := toFun; coe_injective h₁ h₂ _ := by cases h₁; cases h₂; congr
 
 @[ext] theorem ext {f g : TwoValuedHom V} (h : ∀ x : V, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem map_top (f : TwoValuedHom V) : f ⊤ = true := f.map_top'
+
 @[simp, grind =] theorem map_compl (f : TwoValuedHom V) (x : V) : f xᶜ = !(f x) := f.map_compl' x
+
 @[simp, grind =] theorem map_bot (f : TwoValuedHom V) : f ⊥ = false := by
   rw [← compl_top, f.map_compl, f.map_top, Bool.not_true]
+
 @[simp, grind =] theorem map_sup (f : TwoValuedHom V) {x y : V} (h : Compatible x y) :
     f h.sup = (f x || f y) := f.map_sup' h
+
 @[simp, grind =] theorem map_inf (f : TwoValuedHom V) {x y : V} (h : Compatible x y) :
     f h.inf = (f x && f y) := by
   have heq : h.inf = h.compl_left.compl_right.supᶜ := by rw [← h.compl_inf, compl_compl]
   rw [heq, f.map_compl, f.map_sup, f.map_compl, f.map_compl, Bool.not_or,
     Bool.not_not, Bool.not_not]
+
 theorem map_mono (f : TwoValuedHom V) {x y : V} (h : x ≤ y) : f x ≤ f y := by
   have hsup : f (Compatible.of_le h).sup = f y := by rw [Compatible.sup_eq_right_of_le h]
   rw [f.map_sup] at hsup; cases hx : f x <;> cases hy : f y <;> simp_all
+
 theorem map_orthogonal (f : TwoValuedHom V) {x y : V} (h : Orthogonal x y) :
     (f x && f y) = false := by rw [← f.map_inf h.compatible, h.inf_eq_bot, f.map_bot]
 
@@ -1114,17 +1193,23 @@ all `BooleanSubalgebra B` carriers (exposed as a `def` to avoid orphan instances
 theorem ofBooleanAlgebra_components (B : Type u) [BooleanAlgebra B] [Nontrivial B] :
     (ofBooleanAlgebra B).components = {S : Set B | ∃ A : BooleanSubalgebra B, (A : Set B) = S} :=
   by rfl
+
 theorem ofBooleanAlgebra_le_iff {B : Type u} [BooleanAlgebra B] [Nontrivial B] (x y : B) :
     @LE.le B (ofBooleanAlgebra B).toLE x y ↔ x ≤ y := by exact Iff.rfl
+
 theorem ofBooleanAlgebra_bot (B : Type u) [BooleanAlgebra B] [Nontrivial B] :
     @Bot.bot B (ofBooleanAlgebra B).toBot = ⊥ := by rfl
+
 theorem ofBooleanAlgebra_top (B : Type u) [BooleanAlgebra B] [Nontrivial B] :
     @Top.top B (ofBooleanAlgebra B).toTop = ⊤ := by rfl
+
 theorem ofBooleanAlgebra_compl (B : Type u) [BooleanAlgebra B] [Nontrivial B] (x : B) :
     @Compl.compl B (ofBooleanAlgebra B).toCompl x = xᶜ := by rfl
+
 theorem ofBooleanAlgebra_compatible {B : Type u} [BooleanAlgebra B] [Nontrivial B] (x y : B) :
     @Compatible B (ofBooleanAlgebra B) x y :=
   ⟨(⊤ : BooleanSubalgebra B), ⟨⊤, rfl⟩, BooleanSubalgebra.mem_top, BooleanSubalgebra.mem_top⟩
+
 theorem ofBooleanAlgebra_orthogonal_iff {B : Type u} [BooleanAlgebra B] [Nontrivial B]
     (x y : B) : @Orthogonal B (ofBooleanAlgebra B) x y ↔ Disjoint x y := by
   let _ := ofBooleanAlgebra B; change Orthogonal x y ↔ Disjoint x y

@@ -80,12 +80,15 @@ section PermutableAndArithmetical
 /-- An `L`-structure `M` is *congruence-permutable* if every pair of congruences on `M` permutes. -/
 def IsCongruencePermutable (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   ∀ c d : L.Congruence M, c.Permutes d
+
 /-- Definitional unfolding of `IsCongruencePermutable L M`. -/
 theorem isCongruencePermutable_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsCongruencePermutable L M = ∀ c d : L.Congruence M, c.Permutes d := rfl
+
 /-- Pointwise characterization of `IsCongruencePermutable L M`. -/
 @[simp, grind =] theorem isCongruencePermutable_iff {L : Language.{u, v}} {M : Type w}
     [L.Structure M] : IsCongruencePermutable L M ↔ ∀ c d : L.Congruence M, c.Permutes d := Iff.rfl
+
 /-- Every congruence-permutable `L`-structure is congruence-modular. -/
 theorem IsCongruencePermutable.isCongruenceModular {L : Language.{u, v}} {M : Type w}
     [L.Structure M] (h : IsCongruencePermutable L M) : IsCongruenceModular L M := by
@@ -111,6 +114,7 @@ theorem IsCongruencePermutable.of_surjective {L : Language.{u, v}} {M : Type w} 
     (hM : IsCongruencePermutable L M) : IsCongruencePermutable L N :=
   fun c d ↦ Congruence.permutes_iff (c := c) (d := d) |>.mpr fun _ _ ↦
     ⟨relComp_swap_of_surjective hφ hM, relComp_swap_of_surjective hφ hM⟩
+
 /-- Congruence permutability is invariant under `L`-isomorphisms `e : M ≃[L] N`. -/
 theorem Equiv.isCongruencePermutable_iff {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) :
@@ -121,13 +125,16 @@ theorem Equiv.isCongruencePermutable_iff {L : Language.{u, v}} {M : Type w} {N :
 /-- A class `K` of bundled `L`-structures is *congruence-permutable* if every `A ∈ K` is. -/
 def IsCongruencePermutableClass {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ A ∈ K, IsCongruencePermutable L A
+
 /-- Definitional unfolding of `IsCongruencePermutableClass K`. -/
 theorem isCongruencePermutableClass_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     IsCongruencePermutableClass K = ∀ A ∈ K, IsCongruencePermutable L A := rfl
+
 /-- Pointwise characterization of `IsCongruencePermutableClass K` across members `A ∈ K`. -/
 @[simp, grind =] theorem isCongruencePermutableClass_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} :
     IsCongruencePermutableClass K ↔ ∀ A ∈ K, IsCongruencePermutable L A := Iff.rfl
+
 /-- Every congruence-permutable class of `L`-structures is congruence-modular. -/
 theorem IsCongruencePermutableClass.isCongruenceModularClass {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} (hK : IsCongruencePermutableClass K) :
@@ -137,22 +144,28 @@ theorem IsCongruencePermutableClass.isCongruenceModularClass {L : Language.{u, v
 congruence-distributive. -/
 def IsArithmetical (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   IsCongruencePermutable L M ∧ IsCongruenceDistributive L M
+
 /-- Definitional unfolding of `IsArithmetical L M`. -/
 theorem isArithmetical_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     IsArithmetical L M = (IsCongruencePermutable L M ∧ IsCongruenceDistributive L M) := rfl
+
 /-- Conjunction characterization of `IsArithmetical L M`. -/
 @[simp, grind =] theorem isArithmetical_iff {L : Language.{u, v}} {M : Type w} [L.Structure M] :
     IsArithmetical L M ↔ IsCongruencePermutable L M ∧ IsCongruenceDistributive L M := Iff.rfl
+
 /-- Extract congruence permutability from `IsArithmetical L M`. -/
 theorem IsArithmetical.isCongruencePermutable {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (h : IsArithmetical L M) : IsCongruencePermutable L M := h.1
+
 /-- Extract congruence distributivity from `IsArithmetical L M`. -/
 theorem IsArithmetical.isCongruenceDistributive {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (h : IsArithmetical L M) : IsCongruenceDistributive L M := h.2
+
 /-- Arithmeticity descends along surjective `L`-homomorphisms. -/
 theorem IsArithmetical.of_surjective {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] {φ : M →[L] N} (hφ : Function.Surjective φ)
     (hM : IsArithmetical L M) : IsArithmetical L N := ⟨hM.1.of_surjective hφ, hM.2.of_surjective hφ⟩
+
 /-- Arithmeticity is invariant under `L`-isomorphisms `e : M ≃[L] N`. -/
 theorem Equiv.isArithmetical_iff {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) : IsArithmetical L M ↔ IsArithmetical L N :=
@@ -162,13 +175,16 @@ theorem Equiv.isArithmetical_iff {L : Language.{u, v}} {M : Type w} {N : Type w'
 /-- A class `K` of bundled `L`-structures is *arithmetical* if every `A ∈ K` is arithmetical. -/
 def IsArithmeticalClass {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) : Prop :=
   ∀ A ∈ K, IsArithmetical L A
+
 /-- Definitional unfolding of `IsArithmeticalClass K`. -/
 theorem isArithmeticalClass_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) :
     IsArithmeticalClass K = ∀ A ∈ K, IsArithmetical L A := rfl
+
 /-- Pointwise characterization of `IsArithmeticalClass K` across members `A ∈ K`. -/
 @[simp, grind =] theorem isArithmeticalClass_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} : IsArithmeticalClass K ↔ ∀ A ∈ K, IsArithmetical L A :=
   Iff.rfl
+
 /-- Class-level splitting: `IsArithmeticalClass K` holds iff `K` is both congruence-permutable and
 congruence-distributive. -/
 theorem isArithmeticalClass_iff_permutable_and_distributive {L : Language.{u, v}}
@@ -176,10 +192,12 @@ theorem isArithmeticalClass_iff_permutable_and_distributive {L : Language.{u, v}
     IsArithmeticalClass K ↔ IsCongruencePermutableClass K ∧ IsCongruenceDistributiveClass K :=
   ⟨fun h ↦ ⟨fun A hA ↦ (h A hA).1, fun A hA ↦ (h A hA).2⟩,
    fun ⟨hp, hd⟩ A hA ↦ ⟨hp A hA, hd A hA⟩⟩
+
 /-- Extract `IsCongruencePermutableClass K` from `IsArithmeticalClass K`. -/
 theorem IsArithmeticalClass.isCongruencePermutableClass {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} (hK : IsArithmeticalClass K) :
     IsCongruencePermutableClass K := fun A hA ↦ (hK A hA).1
+
 /-- Extract `IsCongruenceDistributiveClass K` from `IsArithmeticalClass K`. -/
 theorem IsArithmeticalClass.isCongruenceDistributiveClass {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} (hK : IsArithmeticalClass K) :
@@ -198,22 +216,29 @@ private lemma satisfiesEquation_relabel_two_iff {L : Language.{u, v}} {M : Type 
   · have h₀ := satisfiesEquation_iff.mp h ![x, y]
     rwa [Term.realize_relabel, Term.realize_var] at h₀
   · rw [Term.realize_relabel, Term.realize_var, ← ht2 v]; exact h (v 0) (v 1)
+
 private lemma forall_finEqs_of_mem_classHSP {L : Language.{u, v}} {E : Set L.FinEquation}
     {K : Set (Bundled.{w} L.Structure)} (hK : ∀ A ∈ K, ∀ e ∈ E, SatisfiesEquation A e.2.1 e.2.2)
     {B : Bundled.{w} L.Structure} (hB : B ∈ classHSP K) :
     ∀ e ∈ E, SatisfiesEquation B e.2.1 e.2.2 := fun e he ↦
   mem_modelsFinEquations_iff.mp (classHSP_subset_modelsFinEquations_finEquationalTheory K hB)
     e (mem_finEquationalTheory_iff.mpr fun A hA ↦ hK A hA e he)
+
 private lemma comp_001 {M : Type w} (x y : M) :
     (![x, y] ∘ (![0, 0, 1] : Fin 3 → Fin 2)) = ![x, x, y] := funext fun j ↦ by fin_cases j <;> rfl
+
 private lemma comp_011 {M : Type w} (x y : M) :
     (![x, y] ∘ (![0, 1, 1] : Fin 3 → Fin 2)) = ![x, y, y] := funext fun j ↦ by fin_cases j <;> rfl
+
 private lemma comp_010 {M : Type w} (x y : M) :
     (![x, y] ∘ (![0, 1, 0] : Fin 3 → Fin 2)) = ![x, y, x] := funext fun j ↦ by fin_cases j <;> rfl
+
 private lemma comp_100 {M : Type w} (x y : M) :
     (![x, y] ∘ (![1, 0, 0] : Fin 3 → Fin 2)) = ![y, x, x] := funext fun j ↦ by fin_cases j <;> rfl
+
 private lemma comp_110 {M : Type w} (x y : M) :
     (![x, y] ∘ (![1, 1, 0] : Fin 3 → Fin 2)) = ![y, y, x] := funext fun j ↦ by fin_cases j <;> rfl
+
 private lemma eval_of_principal_freeAlgebra {L : Language.{u, v}}
     {K : Set (Bundled.{max u w} L.Structure)} {t₀ : L.Term (ULift.{max u w} (Fin 3))}
     {i j r : Fin 3}
@@ -243,22 +268,27 @@ section MaltsevTerms
 def IsMaltsevTermOn (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (p : L.Term (Fin 3)) : Prop :=
   ∀ x y : M, p.realize ![x, x, y] = y ∧ p.realize ![x, y, y] = x
+
 /-- Definitional unfolding of `IsMaltsevTermOn L M p`. -/
 theorem isMaltsevTermOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (p : L.Term (Fin 3)) :
     IsMaltsevTermOn L M p = ∀ x y : M, p.realize ![x, x, y] = y ∧ p.realize ![x, y, y] = x := rfl
+
 /-- Equational characterization of `IsMaltsevTermOn L M p`. -/
 @[simp, grind =] theorem isMaltsevTermOn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {p : L.Term (Fin 3)} :
     IsMaltsevTermOn L M p ↔ ∀ x y : M, p.realize ![x, x, y] = y ∧ p.realize ![x, y, y] = x :=
   Iff.rfl
+
 /-- `p : L.Term (Fin 3)` is a *Mal'cev term* across `K` if `IsMaltsevTermOn L A p` holds for every
 `A ∈ K`. -/
 def IsMaltsevTerm {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (p : L.Term (Fin 3)) : Prop := ∀ A ∈ K, IsMaltsevTermOn L A p
+
 /-- Definitional unfolding of `IsMaltsevTerm K p`. -/
 theorem isMaltsevTerm_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (p : L.Term (Fin 3)) : IsMaltsevTerm K p = ∀ A ∈ K, IsMaltsevTermOn L A p := rfl
+
 /-- Pointwise characterization of `IsMaltsevTerm K p` across members `A ∈ K`. -/
 @[simp, grind =] theorem isMaltsevTerm_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {p : L.Term (Fin 3)} :
@@ -266,6 +296,7 @@ theorem isMaltsevTerm_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structur
 
 private def maltsevFinEqs {L : Language.{u, v}} (p : L.Term (Fin 3)) : Set L.FinEquation :=
   {⟨2, p.relabel ![0, 0, 1], Term.var 1⟩, ⟨2, p.relabel ![0, 1, 1], Term.var 0⟩}
+
 private lemma isMaltsevTermOn_iff_finEqs {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {p : L.Term (Fin 3)} :
     IsMaltsevTermOn L M p ↔ ∀ e ∈ maltsevFinEqs p, SatisfiesEquation M e.2.1 e.2.2 := by
@@ -293,16 +324,19 @@ theorem of_surjective {N : Type w'} [L.Structure N] {φ : M →[L] N} (hφ : Fun
     (hp : IsMaltsevTermOn L M p) : IsMaltsevTermOn L N p :=
   isMaltsevTermOn_iff_finEqs.mpr fun e he ↦
     (isMaltsevTermOn_iff_finEqs.mp hp e he).of_surjective φ hφ
+
 /-- `IsMaltsevTermOn` restricts from `M` to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (hp : IsMaltsevTermOn L M p) :
     IsMaltsevTermOn L S p :=
   isMaltsevTermOn_iff_finEqs.mpr fun e he ↦
     S.subtype.satisfiesEquation (isMaltsevTermOn_iff_finEqs.mp hp e he)
+
 /-- Binary direct products preserve `IsMaltsevTermOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsMaltsevTermOn L M p)
     (hN : IsMaltsevTermOn L N p) : IsMaltsevTermOn L (M × N) p :=
   isMaltsevTermOn_iff_finEqs.mpr fun e he ↦
     (isMaltsevTermOn_iff_finEqs.mp hM e he).prod (isMaltsevTermOn_iff_finEqs.mp hN e he)
+
 private lemma relComp_swap (hp : IsMaltsevTermOn L M p) {c d : L.Congruence M} {x z : M}
     (h : c.relComp d x z) : d.relComp c x z := by
   rcases h with ⟨y, hxy, hyz⟩
@@ -313,6 +347,7 @@ private lemma relComp_swap (hp : IsMaltsevTermOn L M p) {c d : L.Congruence M} {
   · have hc := c.realize_term_equiv p (v₁ := ![x, y, z]) (v₂ := ![x, x, z]) fun j ↦ by
       fin_cases j; exacts [c.refl x, c.symm hxy, c.refl z]
     rwa [(hp x z).1] at hc
+
 /-- Every `L`-structure `M` admitting a Mal'cev term `p` is congruence-permutable. -/
 theorem isCongruencePermutable (hp : IsMaltsevTermOn L M p) : IsCongruencePermutable L M :=
   fun c d ↦ Congruence.permutes_iff (c := c) (d := d) |>.mpr fun _ _ ↦
@@ -325,12 +360,14 @@ theorem Equiv.isMaltsevTermOn_iff {L : Language.{u, v}} {M : Type w} {N : Type w
     IsMaltsevTermOn L M p ↔ IsMaltsevTermOn L N p :=
   ⟨IsMaltsevTermOn.of_surjective (φ := e.toHom) e.surjective,
    IsMaltsevTermOn.of_surjective (φ := e.symm.toHom) e.symm.surjective⟩
+
 /-- Every Mal'cev term for `K` persists equationally across `classHSP K`. -/
 theorem IsMaltsevTerm.isMaltsevTermOn_of_mem_classHSP {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {p : L.Term (Fin 3)} (hp : IsMaltsevTerm K p)
     {B : Bundled.{w} L.Structure} (hB : B ∈ classHSP K) : IsMaltsevTermOn L B p :=
   isMaltsevTermOn_iff_finEqs.mpr
     (forall_finEqs_of_mem_classHSP (fun A hA ↦ isMaltsevTermOn_iff_finEqs.mp (hp A hA)) hB)
+
 /-- **Mal'cev's Congruence Permutability Theorem**: over an algebraic language `L`, `classHSP K` is
 congruence-permutable if and only if `K` admits a Mal'cev term `p : L.Term (Fin 3)`. -/
 theorem isCongruencePermutableClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic]
@@ -352,6 +389,7 @@ theorem isCongruencePermutableClass_classHSP_iff {L : Language.{u, v}} [L.IsAlge
       (ν := ![x, x, y]) rfl
   · exact eval_of_principal_freeAlgebra (i := 1) (j := 2) (r := 0) (hp₀.symm ▸ β.symm hβw) hA
       (ν := ![x, y, y]) rfl
+
 /-- Mal'cev's congruence permutability characterization specialized to an equational variety `V`. -/
 theorem IsEquationalVariety.isCongruencePermutableClass_iff {L : Language.{u, v}} [L.IsAlgebraic]
     {V : Set (Bundled.{max u w} L.Structure)} (hV : IsEquationalVariety V) :
@@ -368,21 +406,26 @@ section MajorityAndPixley
 def IsMajorityTermOn (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (m : L.Term (Fin 3)) : Prop :=
   ∀ x y : M, m.realize ![x, x, y] = x ∧ m.realize ![x, y, x] = x ∧ m.realize ![y, x, x] = x
+
 /-- Definitional unfolding of `IsMajorityTermOn L M m`. -/
 theorem isMajorityTermOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (m : L.Term (Fin 3)) : IsMajorityTermOn L M m = ∀ x y : M,
       m.realize ![x, x, y] = x ∧ m.realize ![x, y, x] = x ∧ m.realize ![y, x, x] = x := rfl
+
 /-- Equational characterization of `IsMajorityTermOn L M m`. -/
 @[simp, grind =] theorem isMajorityTermOn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {m : L.Term (Fin 3)} : IsMajorityTermOn L M m ↔ ∀ x y : M,
       m.realize ![x, x, y] = x ∧ m.realize ![x, y, x] = x ∧ m.realize ![y, x, x] = x := Iff.rfl
+
 /-- `m : L.Term (Fin 3)` is a *majority term* across `K` if `IsMajorityTermOn L A m` holds for
 every `A ∈ K`. -/
 def IsMajorityTerm {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (m : L.Term (Fin 3)) : Prop := ∀ A ∈ K, IsMajorityTermOn L A m
+
 /-- Definitional unfolding of `IsMajorityTerm K m`. -/
 theorem isMajorityTerm_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (m : L.Term (Fin 3)) : IsMajorityTerm K m = ∀ A ∈ K, IsMajorityTermOn L A m := rfl
+
 /-- Pointwise characterization of `IsMajorityTerm K m` across members `A ∈ K`. -/
 @[simp, grind =] theorem isMajorityTerm_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {m : L.Term (Fin 3)} :
@@ -391,6 +434,7 @@ theorem isMajorityTerm_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structu
 private def majorityFinEqs {L : Language.{u, v}} (m : L.Term (Fin 3)) : Set L.FinEquation :=
   {⟨2, m.relabel ![0, 0, 1], Term.var 0⟩, ⟨2, m.relabel ![0, 1, 0], Term.var 0⟩,
    ⟨2, m.relabel ![1, 0, 0], Term.var 0⟩}
+
 private lemma isMajorityTermOn_iff_finEqs {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {m : L.Term (Fin 3)} :
     IsMajorityTermOn L M m ↔ ∀ e ∈ majorityFinEqs m, SatisfiesEquation M e.2.1 e.2.2 := by
@@ -414,10 +458,13 @@ def jonssonTermsOfMajority {L : Language.{u, v}} (m : L.Term (Fin 3)) : Fin 3 �
   | 0 => Term.var 0
   | 1 => m
   | 2 => Term.var 2
+
 @[simp, grind =] theorem jonssonTermsOfMajority_zero {L : Language.{u, v}} (m : L.Term (Fin 3)) :
     jonssonTermsOfMajority m 0 = Term.var 0 := rfl
+
 @[simp, grind =] theorem jonssonTermsOfMajority_one {L : Language.{u, v}} (m : L.Term (Fin 3)) :
     jonssonTermsOfMajority m 1 = m := rfl
+
 @[simp, grind =] theorem jonssonTermsOfMajority_two {L : Language.{u, v}} (m : L.Term (Fin 3)) :
     jonssonTermsOfMajority m 2 = Term.var 2 := rfl
 
@@ -434,16 +481,19 @@ theorem of_surjective {N : Type w'} [L.Structure N] {φ : M →[L] N} (hφ : Fun
     (hm : IsMajorityTermOn L M m) : IsMajorityTermOn L N m :=
   isMajorityTermOn_iff_finEqs.mpr fun e he ↦
     (isMajorityTermOn_iff_finEqs.mp hm e he).of_surjective φ hφ
+
 /-- `IsMajorityTermOn` restricts from `M` to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (hm : IsMajorityTermOn L M m) :
     IsMajorityTermOn L S m :=
   isMajorityTermOn_iff_finEqs.mpr fun e he ↦
     S.subtype.satisfiesEquation (isMajorityTermOn_iff_finEqs.mp hm e he)
+
 /-- Binary direct products preserve `IsMajorityTermOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsMajorityTermOn L M m)
     (hN : IsMajorityTermOn L N m) : IsMajorityTermOn L (M × N) m :=
   isMajorityTermOn_iff_finEqs.mpr fun e he ↦
     (isMajorityTermOn_iff_finEqs.mp hM e he).prod (isMajorityTermOn_iff_finEqs.mp hN e he)
+
 /-- Every majority term `m` on `M` induces the length-`2` Jónsson sequence
 `jonssonTermsOfMajority m`. -/
 theorem isJonssonTermSeqOn (hm : IsMajorityTermOn L M m) :
@@ -452,6 +502,7 @@ theorem isJonssonTermSeqOn (hm : IsMajorityTermOn L M m) :
   · fin_cases i; exacts [rfl, (hm x y).2.1, rfl]
   · fin_cases i; exacts [((hm x z).1).symm, (Nat.not_even_one hi).elim]
   · fin_cases i; exacts [(Nat.not_odd_zero hi).elim, (hm z x).2.2]
+
 /-- Every `L`-structure `M` admitting a majority term `m` is congruence-distributive. -/
 theorem isCongruenceDistributive (hm : IsMajorityTermOn L M m) : IsCongruenceDistributive L M :=
   hm.isJonssonTermSeqOn.isCongruenceDistributive
@@ -463,12 +514,14 @@ theorem Equiv.isMajorityTermOn_iff {L : Language.{u, v}} {M : Type w} {N : Type 
     IsMajorityTermOn L M m ↔ IsMajorityTermOn L N m :=
   ⟨IsMajorityTermOn.of_surjective (φ := e.toHom) e.surjective,
    IsMajorityTermOn.of_surjective (φ := e.symm.toHom) e.symm.surjective⟩
+
 /-- Every majority term for `K` persists equationally across `classHSP K`. -/
 theorem IsMajorityTerm.isMajorityTermOn_of_mem_classHSP {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {m : L.Term (Fin 3)} (hm : IsMajorityTerm K m)
     {B : Bundled.{w} L.Structure} (hB : B ∈ classHSP K) : IsMajorityTermOn L B m :=
   isMajorityTermOn_iff_finEqs.mpr
     (forall_finEqs_of_mem_classHSP (fun A hA ↦ isMajorityTermOn_iff_finEqs.mp (hm A hA)) hB)
+
 /-- Every majority term across `K` induces the length-`2` Jónsson term sequence across `K`. -/
 theorem IsMajorityTerm.isJonssonTermSeq {L : Language.{u, v}} {K : Set (Bundled.{w} L.Structure)}
     {m : L.Term (Fin 3)} (hm : IsMajorityTerm K m) :
@@ -479,21 +532,26 @@ theorem IsMajorityTerm.isJonssonTermSeq {L : Language.{u, v}} {K : Set (Bundled.
 def IsPixleyTermOn (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (t : L.Term (Fin 3)) : Prop :=
   ∀ x y : M, t.realize ![x, y, y] = x ∧ t.realize ![x, y, x] = x ∧ t.realize ![y, y, x] = x
+
 /-- Definitional unfolding of `IsPixleyTermOn L M t`. -/
 theorem isPixleyTermOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (t : L.Term (Fin 3)) : IsPixleyTermOn L M t = ∀ x y : M,
       t.realize ![x, y, y] = x ∧ t.realize ![x, y, x] = x ∧ t.realize ![y, y, x] = x := rfl
+
 /-- Equational characterization of `IsPixleyTermOn L M t`. -/
 @[simp, grind =] theorem isPixleyTermOn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {t : L.Term (Fin 3)} : IsPixleyTermOn L M t ↔ ∀ x y : M,
       t.realize ![x, y, y] = x ∧ t.realize ![x, y, x] = x ∧ t.realize ![y, y, x] = x := Iff.rfl
+
 /-- `t : L.Term (Fin 3)` is a *Pixley term* across `K` if `IsPixleyTermOn L A t` holds for every
 `A ∈ K`. -/
 def IsPixleyTerm {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (t : L.Term (Fin 3)) : Prop := ∀ A ∈ K, IsPixleyTermOn L A t
+
 /-- Definitional unfolding of `IsPixleyTerm K t`. -/
 theorem isPixleyTerm_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure))
     (t : L.Term (Fin 3)) : IsPixleyTerm K t = ∀ A ∈ K, IsPixleyTermOn L A t := rfl
+
 /-- Pointwise characterization of `IsPixleyTerm K t` across members `A ∈ K`. -/
 @[simp, grind =] theorem isPixleyTerm_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {t : L.Term (Fin 3)} :
@@ -502,6 +560,7 @@ theorem isPixleyTerm_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure
 private def pixleyFinEqs {L : Language.{u, v}} (t : L.Term (Fin 3)) : Set L.FinEquation :=
   {⟨2, t.relabel ![0, 1, 1], Term.var 0⟩, ⟨2, t.relabel ![0, 1, 0], Term.var 0⟩,
    ⟨2, t.relabel ![1, 1, 0], Term.var 0⟩}
+
 private lemma isPixleyTermOn_iff_finEqs {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {t : L.Term (Fin 3)} :
     IsPixleyTermOn L M t ↔ ∀ e ∈ pixleyFinEqs t, SatisfiesEquation M e.2.1 e.2.2 := by
@@ -523,9 +582,11 @@ private lemma isPixleyTermOn_iff_finEqs {L : Language.{u, v}} {M : Type w} [L.St
 /-- Derived majority term `t(x₀, t(x₀, x₁, x₂), x₂)` constructed from a Pixley term `t`. -/
 def majorityTermOfPixley {L : Language.{u, v}} (t : L.Term (Fin 3)) : L.Term (Fin 3) :=
   t.subst ![Term.var 0, t, Term.var 2]
+
 /-- Definitional unfolding of `majorityTermOfPixley t`. -/
 theorem majorityTermOfPixley_def {L : Language.{u, v}} (t : L.Term (Fin 3)) :
     majorityTermOfPixley t = t.subst ![Term.var 0, t, Term.var 2] := rfl
+
 @[simp, grind =] theorem realize_majorityTermOfPixley {L : Language.{u, v}} {M : Type w}
     [L.Structure M] (t : L.Term (Fin 3)) (v : Fin 3 → M) :
     (majorityTermOfPixley t).realize v = t.realize ![v 0, t.realize v, v 2] := by
@@ -535,9 +596,11 @@ theorem majorityTermOfPixley_def {L : Language.{u, v}} (t : L.Term (Fin 3)) :
 majority term `m`. -/
 def pixleyTermOfMaltsevMajority {L : Language.{u, v}} (p m : L.Term (Fin 3)) : L.Term (Fin 3) :=
   m.subst ![Term.var 0, p, Term.var 2]
+
 /-- Definitional unfolding of `pixleyTermOfMaltsevMajority p m`. -/
 theorem pixleyTermOfMaltsevMajority_def {L : Language.{u, v}} (p m : L.Term (Fin 3)) :
     pixleyTermOfMaltsevMajority p m = m.subst ![Term.var 0, p, Term.var 2] := rfl
+
 @[simp, grind =] theorem realize_pixleyTermOfMaltsevMajority {L : Language.{u, v}} {M : Type w}
     [L.Structure M] (p m : L.Term (Fin 3)) (v : Fin 3 → M) :
     (pixleyTermOfMaltsevMajority p m).realize v = m.realize ![v 0, p.realize v, v 2] := by
@@ -556,25 +619,30 @@ theorem of_surjective {N : Type w'} [L.Structure N] {φ : M →[L] N} (hφ : Fun
     (ht : IsPixleyTermOn L M t) : IsPixleyTermOn L N t :=
   isPixleyTermOn_iff_finEqs.mpr fun e he ↦
     (isPixleyTermOn_iff_finEqs.mp ht e he).of_surjective φ hφ
+
 /-- `IsPixleyTermOn` restricts from `M` to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (ht : IsPixleyTermOn L M t) :
     IsPixleyTermOn L S t :=
   isPixleyTermOn_iff_finEqs.mpr fun e he ↦
     S.subtype.satisfiesEquation (isPixleyTermOn_iff_finEqs.mp ht e he)
+
 /-- Binary direct products preserve `IsPixleyTermOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsPixleyTermOn L M t)
     (hN : IsPixleyTermOn L N t) : IsPixleyTermOn L (M × N) t :=
   isPixleyTermOn_iff_finEqs.mpr fun e he ↦
     (isPixleyTermOn_iff_finEqs.mp hM e he).prod (isPixleyTermOn_iff_finEqs.mp hN e he)
+
 /-- Every Pixley term `t` on `M` is also a Mal'cev term on `M`. -/
 theorem isMaltsevTermOn (ht : IsPixleyTermOn L M t) : IsMaltsevTermOn L M t :=
   fun x y ↦ ⟨(ht y x).2.2, (ht x y).1⟩
+
 /-- For any Pixley term `t` on `M`, `majorityTermOfPixley t` is a majority term on `M`. -/
 theorem isMajorityTermOn_majorityTermOfPixley (ht : IsPixleyTermOn L M t) :
     IsMajorityTermOn L M (majorityTermOfPixley t) := fun x y ↦ by
   simp only [realize_majorityTermOfPixley, Matrix.cons_val_zero, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
   exact ⟨by rw [(ht y x).2.2, (ht x y).1], (ht x _).2.1, by rw [(ht y x).1, (ht x y).2.2]⟩
+
 /-- Every `L`-structure `M` admitting a Pixley term `t` is arithmetical. -/
 theorem isArithmetical (ht : IsPixleyTermOn L M t) : IsArithmetical L M :=
   ⟨ht.isMaltsevTermOn.isCongruencePermutable,
@@ -587,22 +655,26 @@ theorem Equiv.isPixleyTermOn_iff {L : Language.{u, v}} {M : Type w} {N : Type w'
     IsPixleyTermOn L M t ↔ IsPixleyTermOn L N t :=
   ⟨IsPixleyTermOn.of_surjective (φ := e.toHom) e.surjective,
    IsPixleyTermOn.of_surjective (φ := e.symm.toHom) e.symm.surjective⟩
+
 /-- Every Pixley term for `K` persists equationally across `classHSP K`. -/
 theorem IsPixleyTerm.isPixleyTermOn_of_mem_classHSP {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {t : L.Term (Fin 3)} (ht : IsPixleyTerm K t)
     {B : Bundled.{w} L.Structure} (hB : B ∈ classHSP K) : IsPixleyTermOn L B t :=
   isPixleyTermOn_iff_finEqs.mpr
     (forall_finEqs_of_mem_classHSP (fun A hA ↦ isPixleyTermOn_iff_finEqs.mp (ht A hA)) hB)
+
 /-- Every Pixley term across `K` is a Mal'cev term across `K`. -/
 theorem IsPixleyTerm.isMaltsevTerm {L : Language.{u, v}} {K : Set (Bundled.{w} L.Structure)}
     {t : L.Term (Fin 3)} (ht : IsPixleyTerm K t) : IsMaltsevTerm K t :=
   fun A hA ↦ (ht A hA).isMaltsevTermOn
+
 /-- Every Pixley term `t` across `K` yields the majority term `majorityTermOfPixley t` across
 `K`. -/
 theorem IsPixleyTerm.isMajorityTerm_majorityTermOfPixley {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {t : L.Term (Fin 3)} (ht : IsPixleyTerm K t) :
     IsMajorityTerm K (majorityTermOfPixley t) :=
   fun A hA ↦ (ht A hA).isMajorityTermOn_majorityTermOfPixley
+
 /-- Combining a Mal'cev term `p` and a majority term `m` on `M` via
 `pixleyTermOfMaltsevMajority p m` yields a Pixley term on `M`. -/
 theorem isPixleyTermOn_pixleyTermOfMaltsevMajority {L : Language.{u, v}} {M : Type w}
@@ -612,6 +684,7 @@ theorem isPixleyTermOn_pixleyTermOfMaltsevMajority {L : Language.{u, v}} {M : Ty
     simp only [realize_pixleyTermOfMaltsevMajority, Matrix.cons_val_zero, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
     exact ⟨by rw [(hp x y).2, (hm x y).1], (hm x _).2.1, by rw [(hp y x).1, (hm x y).2.2]⟩
+
 /-- Combining a Mal'cev term `p` and a majority term `m` across `K` yields the Pixley term
 `pixleyTermOfMaltsevMajority p m` across `K`. -/
 theorem isPixleyTerm_pixleyTermOfMaltsevMajority {L : Language.{u, v}}
@@ -666,12 +739,14 @@ theorem isArithmeticalClass_classHSP_tfae {L : Language.{u, v}} [L.IsAlgebraic]
       ⟨(isCongruencePermutableClass_classHSP_iff K).mpr ⟨p, hp⟩,
        (isCongruenceDistributiveClass_classHSP_iff K).mpr ⟨n, d, hd⟩⟩
   tfae_finish
+
 /-- **Pixley's Arithmetical Variety Theorem (`classHSP` `↔` form)**: over an algebraic language `L`,
 `classHSP K` is arithmetical if and only if `K` admits a Pixley term `t : L.Term (Fin 3)`. -/
 theorem isArithmeticalClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic]
     (K : Set (Bundled.{max u w} L.Structure)) :
     IsArithmeticalClass (classHSP K) ↔ ∃ t : L.Term (Fin 3), IsPixleyTerm K t :=
   (isArithmeticalClass_classHSP_tfae K).out 1 4
+
 /-- **Pixley's Arithmetical Variety Theorem (`List.TFAE` form)** for an equational variety `V` over
 an algebraic language `L`. -/
 theorem IsEquationalVariety.isArithmeticalClass_tfae {L : Language.{u, v}} [L.IsAlgebraic]
@@ -684,6 +759,7 @@ theorem IsEquationalVariety.isArithmeticalClass_tfae {L : Language.{u, v}} [L.Is
        ∃ t, IsPixleyTerm V t] := by
   have h := isArithmeticalClass_classHSP_tfae V
   rwa [← isEquationalVariety_iff_eq_classHSP.mp hV] at h
+
 /-- **Pixley's Arithmetical Variety Theorem (`↔` form)** specialized to an equational variety
 `V`. -/
 theorem IsEquationalVariety.isArithmeticalClass_iff {L : Language.{u, v}} [L.IsAlgebraic]
@@ -698,29 +774,36 @@ section SeparationWitnesses
 /-- Ternary Mal'cev term `x₀ * (x₁ * x₂)` over `binLanguage` for `BoolXor`. -/
 def boolXorMaltsevTerm : binLanguage.Term (Fin 3) :=
   binMulTerm (Term.var 0) (binMulTerm (Term.var 1) (Term.var 2))
+
 /-- Definitional unfolding of `boolXorMaltsevTerm`. -/
 theorem boolXorMaltsevTerm_def :
     boolXorMaltsevTerm = binMulTerm (Term.var 0) (binMulTerm (Term.var 1) (Term.var 2)) := rfl
+
 /-- `boolXorMaltsevTerm` is a Mal'cev term on `BoolXor` over `binLanguage`. -/
 theorem isMaltsevTermOn_boolXor : IsMaltsevTermOn binLanguage BoolXor boolXorMaltsevTerm :=
   fun ⟨x⟩ ⟨y⟩ ↦
     ⟨BoolXor.ext <| (by decide : ∀ a b : Bool, (a != (a != b)) = b) x y,
      BoolXor.ext <| (by decide : ∀ a b : Bool, (a != (b != b)) = a) x y⟩
+
 /-- `BoolXor` over `binLanguage` is congruence-permutable. -/
 theorem isCongruencePermutable_boolXor : IsCongruencePermutable binLanguage BoolXor :=
   isMaltsevTermOn_boolXor.isCongruencePermutable
+
 /-- `BoolXor × BoolXor` over `binLanguage` is congruence-permutable. -/
 theorem isCongruencePermutable_boolXor_prod :
     IsCongruencePermutable binLanguage (BoolXor × BoolXor) :=
   (isMaltsevTermOn_boolXor.prod isMaltsevTermOn_boolXor).isCongruencePermutable
+
 /-- The variety `classHSP {Bundled.of BoolXor}` over `binLanguage` is congruence-permutable. -/
 theorem isCongruencePermutableClass_classHSP_boolXor :
     IsCongruencePermutableClass (classHSP {Bundled.of (c := binLanguage.Structure) BoolXor}) :=
   (isCongruencePermutableClass_classHSP_iff.{0, 0, 0} _).mpr
     ⟨boolXorMaltsevTerm, by rintro A rfl; exact isMaltsevTermOn_boolXor⟩
+
 /-- `BoolXor × BoolXor` over `binLanguage` is congruence-permutable but not arithmetical. -/
 theorem not_isArithmetical_boolXor_prod : ¬ IsArithmetical binLanguage (BoolXor × BoolXor) :=
   fun h ↦ not_isCongruenceDistributive_boolXor_prod h.isCongruenceDistributive
+
 /-- The variety `classHSP {Bundled.of BoolXor}` is not arithmetical. -/
 theorem not_isArithmeticalClass_classHSP_boolXor :
     ¬ IsArithmeticalClass (classHSP {Bundled.of (c := binLanguage.Structure) BoolXor}) :=
@@ -730,11 +813,13 @@ theorem not_isArithmeticalClass_classHSP_boolXor :
     not_isArithmetical_boolXor_prod
       (h (Bundled.of (c := binLanguage.Structure) (BoolXor × BoolXor))
         (prod_mem_classHSP hmem hmem))
+
 /-- `BoolXor` over `binLanguage` admits no majority term. -/
 theorem not_isMajorityTermOn_boolXor (m : binLanguage.Term (Fin 3)) :
     ¬ IsMajorityTermOn binLanguage BoolXor m :=
   fun hm ↦ not_isJonssonTermSeq_boolXor (jonssonTermsOfMajority m) (by
     rintro A rfl; exact hm.isJonssonTermSeqOn)
+
 /-- `BoolXor` over `binLanguage` admits no Pixley term. -/
 theorem not_isPixleyTermOn_boolXor (t : binLanguage.Term (Fin 3)) :
     ¬ IsPixleyTermOn binLanguage BoolXor t :=
@@ -745,20 +830,24 @@ def boolLatMajorityTerm : latLanguage.Term (Fin 3) :=
   latSupTerm
     (latSupTerm (latInfTerm (Term.var 0) (Term.var 1)) (latInfTerm (Term.var 1) (Term.var 2)))
     (latInfTerm (Term.var 2) (Term.var 0))
+
 /-- Definitional unfolding of `boolLatMajorityTerm`. -/
 theorem boolLatMajorityTerm_def :
     boolLatMajorityTerm = latSupTerm
       (latSupTerm (latInfTerm (Term.var 0) (Term.var 1)) (latInfTerm (Term.var 1) (Term.var 2)))
       (latInfTerm (Term.var 2) (Term.var 0)) := rfl
+
 /-- `boolLatMajorityTerm` is a majority term on `BoolLat` over `latLanguage`. -/
 theorem isMajorityTermOn_boolLat : IsMajorityTermOn latLanguage BoolLat boolLatMajorityTerm :=
   fun ⟨x⟩ ⟨y⟩ ↦
     ⟨BoolLat.ext <| (by decide : ∀ a b : Bool, (((a && a) || (a && b)) || (b && a)) = a) x y,
      BoolLat.ext <| (by decide : ∀ a b : Bool, (((a && b) || (b && a)) || (a && a)) = a) x y,
      BoolLat.ext <| (by decide : ∀ a b : Bool, (((b && a) || (a && a)) || (a && b)) = a) x y⟩
+
 /-- `BoolLat` over `latLanguage` is congruence-distributive via `boolLatMajorityTerm`. -/
 theorem isCongruenceDistributive_boolLat : IsCongruenceDistributive latLanguage BoolLat :=
   isMajorityTermOn_boolLat.isCongruenceDistributive
+
 private lemma boolLat_term_mono {α : Type*} (t : latLanguage.Term α) {u v : α → BoolLat}
     (huv : ∀ a, (u a).toBool = true → (v a).toBool = true) :
     (t.realize u).toBool = true → (t.realize v).toBool = true := by
@@ -771,6 +860,7 @@ private lemma boolLat_term_mono {α : Type*} (t : latLanguage.Term α) {u v : α
     · intro h; exact ((Bool.or_eq_true _ _).mp h).elim
         (fun h0 ↦ (Bool.or_eq_true _ _).mpr (.inl (ih 0 h0)))
         (fun h1 ↦ (Bool.or_eq_true _ _).mpr (.inr (ih 1 h1)))
+
 /-- `BoolLat` over `latLanguage` admits no Mal'cev term, as all `latLanguage`-terms are monotone. -/
 theorem not_isMaltsevTermOn_boolLat (p : latLanguage.Term (Fin 3)) :
     ¬ IsMaltsevTermOn latLanguage BoolLat p := fun hp ↦ by
@@ -781,16 +871,19 @@ theorem not_isMaltsevTermOn_boolLat (p : latLanguage.Term (Fin 3)) :
   rw [show p.realize u = ⟨true⟩ from (hp ⟨false⟩ ⟨true⟩).1,
       show p.realize v = ⟨false⟩ from (hp ⟨false⟩ ⟨true⟩).2] at hle
   exact Bool.false_ne_true (hle rfl)
+
 /-- `BoolLat` over `latLanguage` admits no Pixley term. -/
 theorem not_isPixleyTermOn_boolLat (t : latLanguage.Term (Fin 3)) :
     ¬ IsPixleyTermOn latLanguage BoolLat t :=
   fun ht ↦ not_isMaltsevTermOn_boolLat t ht.isMaltsevTermOn
+
 /-- The variety `classHSP {Bundled.of BoolLat}` over `latLanguage` is not congruence-permutable. -/
 theorem not_isCongruencePermutableClass_classHSP_boolLat :
     ¬ IsCongruencePermutableClass (classHSP {Bundled.of (c := latLanguage.Structure) BoolLat}) :=
   fun hperm ↦ by
     obtain ⟨p, hp⟩ := (isCongruencePermutableClass_classHSP_iff.{0, 0, 0} _).mp hperm
     exact not_isMaltsevTermOn_boolLat p (hp _ (Set.mem_singleton _))
+
 /-- The variety `classHSP {Bundled.of BoolLat}` over `latLanguage` is not arithmetical. -/
 theorem not_isArithmeticalClass_classHSP_boolLat :
     ¬ IsArithmeticalClass (classHSP {Bundled.of (c := latLanguage.Structure) BoolLat}) :=
@@ -806,13 +899,16 @@ def boolLatChain3 : latLanguage.Substructure (BoolLat × BoolLat) where
     · intro h; exact ((Bool.or_eq_true _ _).mp h).elim
         (fun h0 ↦ (Bool.or_eq_true _ _).mpr (.inl (hx 0 h0)))
         (fun h1 ↦ (Bool.or_eq_true _ _).mpr (.inr (hx 1 h1)))
+
 @[simp, grind =] theorem mem_boolLatChain3_iff {q : BoolLat × BoolLat} :
     q ∈ boolLatChain3 ↔ (q.1.toBool = true → q.2.toBool = true) := Iff.rfl
+
 /-- `boolLatChain3` over `latLanguage` is congruence-distributive. -/
 theorem isCongruenceDistributive_boolLatChain3 :
     IsCongruenceDistributive latLanguage boolLatChain3 :=
   ((isMajorityTermOn_boolLat.prod isMajorityTermOn_boolLat).restrictSubstructure
     (S := boolLatChain3)).isCongruenceDistributive
+
 /-- `boolLatChain3` over `latLanguage` is not congruence-permutable. -/
 theorem not_isCongruencePermutable_boolLatChain3 :
     ¬ IsCongruencePermutable latLanguage boolLatChain3 := fun hperm ↦ by
@@ -827,6 +923,7 @@ theorem not_isCongruencePermutable_boolLatChain3 :
   have hb : (⟨false⟩ : BoolLat) = ⟨b⟩ := (Congruence.ker_rel _).mp hc₂
   have ha : (⟨a⟩ : BoolLat) = ⟨true⟩ := (Congruence.ker_rel _).mp hc₁
   cases hb; cases ha; exact Bool.false_ne_true (hab rfl)
+
 /-- `boolLatChain3` over `latLanguage` is congruence-distributive but not arithmetical. -/
 theorem not_isArithmetical_boolLatChain3 : ¬ IsArithmetical latLanguage boolLatChain3 :=
   fun h ↦ not_isCongruencePermutable_boolLatChain3 h.isCongruencePermutable
@@ -835,13 +932,16 @@ theorem not_isArithmetical_boolLatChain3 : ¬ IsArithmetical latLanguage boolLat
 `Language.ring` structure. -/
 @[instance_reducible] local instance instCompatibleRingUliftZMod2Pixley :
     Ring.CompatibleRing (ULift.{w} (ZMod 2)) := Ring.compatibleRingOfRing (ULift.{w} (ZMod 2))
+
 /-- Ternary Pixley term `x₀ + (x₀ + x₂) * (x₁ + x₂)` over `Language.ring` for Boolean rings. -/
 def boolRingPixleyTerm : Language.ring.Term (Fin 3) :=
   Term.var 0 + (Term.var 0 + Term.var 2) * (Term.var 1 + Term.var 2)
+
 /-- Definitional unfolding of `boolRingPixleyTerm`. -/
 theorem boolRingPixleyTerm_def :
     boolRingPixleyTerm =
       Term.var 0 + (Term.var 0 + Term.var 2) * (Term.var 1 + Term.var 2) := rfl
+
 /-- `boolRingPixleyTerm` is a Pixley term on `ULift.{w} (ZMod 2)` over `Language.ring`. -/
 theorem isPixleyTermOn_uliftZMod2 :
     IsPixleyTermOn Language.ring (ULift.{w} (ZMod 2)) boolRingPixleyTerm :=
@@ -852,9 +952,11 @@ theorem isPixleyTermOn_uliftZMod2 :
     exact ⟨ULift.ext <| (by decide : ∀ a b : ZMod 2, a + (a + b) * (b + b) = a) x y,
       ULift.ext <| (by decide : ∀ a b : ZMod 2, a + (a + a) * (b + a) = a) x y,
       ULift.ext <| (by decide : ∀ a b : ZMod 2, b + (b + a) * (b + a) = a) x y⟩
+
 /-- `ULift.{w} (ZMod 2)` over `Language.ring` is arithmetical. -/
 theorem isArithmetical_uliftZMod2 : IsArithmetical Language.ring (ULift.{w} (ZMod 2)) :=
   isPixleyTermOn_uliftZMod2.isArithmetical
+
 /-- The Boolean-ring variety `classHSP {Bundled.of (ULift.{w} (ZMod 2))}` over `Language.ring` is
 arithmetical. -/
 theorem isArithmeticalClass_classHSP_uliftZMod2 :

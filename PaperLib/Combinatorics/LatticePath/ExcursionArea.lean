@@ -58,10 +58,14 @@ def delta : MotzkinStep → ℤ
   | .down => -1
 
 @[simp, grind =] theorem delta_up : delta .up = 1 := rfl
+
 @[simp, grind =] theorem delta_level : delta .level = 0 := rfl
+
 @[simp, grind =] theorem delta_down : delta .down = -1 := rfl
+
 @[simp, grind =] theorem delta_reverse (s : MotzkinStep) : s.reverse.delta = -s.delta := by
   cases s <;> simp
+
 @[simp] theorem delta_eq_zero_iff (s : MotzkinStep) : s.delta = 0 ↔ s = .level := by
   cases s <;> simp
 
@@ -241,6 +245,7 @@ def motzkinPathEquivStepSeq (n : ℕ) : MotzkinPath n 0 0 ≃ MotzkinStepSeq n w
 
 @[simp] theorem motzkinPathEquivStepSeq_apply (n : ℕ) (ω : MotzkinPath n 0 0) :
     (motzkinPathEquivStepSeq n ω).1 = fun i ↦ (ω.step i).delta := rfl
+
 @[simp] theorem motzkinPathEquivStepSeq_symm_apply (n : ℕ) (s : MotzkinStepSeq n) :
     (motzkinPathEquivStepSeq n).symm s = MotzkinPath.ofStepSeq s := rfl
 
@@ -288,6 +293,7 @@ def dyckPathEquivStepSeq (n : ℕ) : DyckPath (2 * n) 0 0 ≃ DyckStepSeq n wher
 
 @[simp] theorem dyckPathEquivStepSeq_apply (n : ℕ) (ω : DyckPath (2 * n) 0 0) :
     (dyckPathEquivStepSeq n ω).1 = fun i ↦ (ω.1.step i).delta := rfl
+
 @[simp] theorem dyckPathEquivStepSeq_symm_apply (n : ℕ) (s : DyckStepSeq n) :
     (dyckPathEquivStepSeq n).symm s = dyckPathOfStepSeq s := rfl
 
@@ -392,6 +398,7 @@ def dyckPathEquivDyckWord (n : ℕ) :
 
 @[simp] theorem dyckPathEquivDyckWord_apply (n : ℕ) (ω : DyckPath (2 * n) 0 0) :
     dyckPathEquivDyckWord n ω = dyckPathToDyckWord ω := rfl
+
 @[simp] theorem dyckPathEquivDyckWord_symm_apply (n : ℕ)
     (p : { p : DyckWord // p.semilength = n }) :
     (dyckPathEquivDyckWord n).symm p = dyckWordToDyckPath p := rfl
@@ -442,14 +449,18 @@ namespace MotzkinPath
 def cast {p p' j l : ℕ} (h : p = p') (ω : MotzkinPath p j l) : MotzkinPath p' j l := h ▸ ω
 
 @[simp] theorem cast_rfl {p j l : ℕ} (ω : MotzkinPath p j l) : ω.cast rfl = ω := rfl
+
 @[simp] theorem cast_cast {p p' p'' j l : ℕ} (h₁ : p = p') (h₂ : p' = p'')
     (ω : MotzkinPath p j l) : (ω.cast h₁).cast h₂ = ω.cast (h₁.trans h₂) := by
   subst h₁; subst h₂; rfl
+
 @[simp] theorem step_cast {p p' j l : ℕ} (h : p = p') (ω : MotzkinPath p j l) (i : Fin p') :
     (ω.cast h).step i = ω.step (Fin.cast h.symm i) := by subst h; rfl
+
 @[simp] theorem height_cast {p p' j l : ℕ} (h : p = p') (ω : MotzkinPath p j l)
     (t : Fin (p' + 1)) :
     (ω.cast h).height t = ω.height (Fin.cast (congrArg (· + 1) h.symm) t) := by subst h; rfl
+
 @[simp, grind =] theorem isDyck_cast_iff {p p' j l : ℕ} (h : p = p') (ω : MotzkinPath p j l) :
     (ω.cast h).IsDyck ↔ ω.IsDyck := by subst h; rfl
 
@@ -462,9 +473,11 @@ def append {p q j k l : ℕ} :
 
 @[simp] theorem append_nil_left {q k l : ℕ} (ω₂ : MotzkinPath q k l) :
     (nil k).append ω₂ = ω₂.cast (Nat.zero_add q).symm := rfl
+
 @[simp] theorem append_cons_left {p q j k m l : ℕ} (s : MotzkinStep)
     (hs : s.nextHeight? j = some k) (tail : MotzkinPath p k m) (ω₂ : MotzkinPath q m l) :
     (cons s hs tail).append ω₂ = (cons s hs (tail.append ω₂)).cast (Nat.succ_add p q).symm := rfl
+
 @[simp] theorem append_nil_right {p j l : ℕ} (ω : MotzkinPath p j l) : ω.append (nil l) = ω := by
   induction ω with | nil _ => rfl | cons _ _ _ ih => rw [append_cons_left, ih]; rfl
 
@@ -543,9 +556,11 @@ def liftHeight (d : ℕ) : ∀ {p j l : ℕ}, MotzkinPath p j l → MotzkinPath 
 @[simp, grind =] theorem step_liftHeight (d : ℕ) {p j l : ℕ} (ω : MotzkinPath p j l)
     (i : Fin p) : (ω.liftHeight d).step i = ω.step i := by
   induction ω with | nil _ => exact i.elim0 | cons _ _ _ ih => exact Fin.cases rfl ih i
+
 @[simp, grind =] theorem height_liftHeight (d : ℕ) {p j l : ℕ} (ω : MotzkinPath p j l)
     (t : Fin (p + 1)) : (ω.liftHeight d).height t = ω.height t + d := by
   induction ω with | nil _ => simp [liftHeight] | cons _ _ _ ih => exact Fin.cases rfl ih t
+
 @[simp, grind =] theorem isDyck_liftHeight_iff (d : ℕ) {p j l : ℕ} (ω : MotzkinPath p j l) :
     (ω.liftHeight d).IsDyck ↔ ω.IsDyck := by simp [isDyck_iff]
 
@@ -555,11 +570,13 @@ def liftHeight (d : ℕ) : ∀ {p j l : ℕ}, MotzkinPath p j l → MotzkinPath 
   | nil _ => exact i.elim0
   | cons _ _ _ ih =>
     exact Fin.cases (by rw [snoc_cons]; rfl) (fun i' ↦ by rw [snoc_cons]; exact ih hs i') i
+
 @[simp] theorem step_snoc_last {p j k l : ℕ} (ω : MotzkinPath p j k) (s : MotzkinStep)
     (hs : s.nextHeight? k = some l) : (ω.snoc s hs).step (Fin.last p) = s := by
   induction ω with
   | nil _ => rw [snoc_nil]; rfl
   | cons _ _ _ ih => rw [snoc_cons, ← Fin.succ_last, step_cons_succ]; exact ih hs
+
 @[simp] theorem height_snoc_castSucc {p j k l : ℕ} (ω : MotzkinPath p j k) (s : MotzkinStep)
     (hs : s.nextHeight? k = some l) (t : Fin (p + 1)) :
     (ω.snoc s hs).height t.castSucc = ω.height t := by
@@ -567,9 +584,11 @@ def liftHeight (d : ℕ) : ∀ {p j l : ℕ}, MotzkinPath p j l → MotzkinPath 
   | nil _ => rw [Fin.eq_zero t, snoc_nil]; rfl
   | cons _ _ _ ih =>
     exact Fin.cases (by rw [snoc_cons]; rfl) (fun t' ↦ by rw [snoc_cons]; exact ih hs t') t
+
 /-- Final height of `ω.snoc s hs`. -/
 theorem height_snoc_last {p j k l : ℕ} (ω : MotzkinPath p j k) (s : MotzkinStep)
     (hs : s.nextHeight? k = some l) : (ω.snoc s hs).height (Fin.last (p + 1)) = l := height_last _
+
 @[simp, grind =] theorem isDyck_snoc_iff {p j k l : ℕ} (ω : MotzkinPath p j k)
     (s : MotzkinStep) (hs : s.nextHeight? k = some l) :
     (ω.snoc s hs).IsDyck ↔ ω.IsDyck ∧ s ≠ .level := by
@@ -587,19 +606,25 @@ theorem elevate_def {p : ℕ} (ω : MotzkinPath p 0 0) :
       ((ω.liftHeight 1).snoc .down (MotzkinStep.nextHeight?_down_succ 0)) := rfl
 
 @[simp] theorem step_elevate_zero {p : ℕ} (ω : MotzkinPath p 0 0) : ω.elevate.step 0 = .up := rfl
+
 @[simp] theorem step_elevate_last {p : ℕ} (ω : MotzkinPath p 0 0) :
     ω.elevate.step (Fin.last (p + 1)) = .down := by
   rw [elevate_def, ← Fin.succ_last, step_cons_succ, step_snoc_last]
+
 @[simp] theorem step_elevate_succ_castSucc {p : ℕ} (ω : MotzkinPath p 0 0) (i : Fin p) :
     ω.elevate.step i.castSucc.succ = ω.step i := by
   rw [elevate_def, step_cons_succ, step_snoc_castSucc, step_liftHeight]
+
 @[simp] theorem height_elevate_zero {p : ℕ} (ω : MotzkinPath p 0 0) : ω.elevate.height 0 = 0 := rfl
+
 /-- Final height of `ω.elevate`. -/
 theorem height_elevate_last {p : ℕ} (ω : MotzkinPath p 0 0) :
     ω.elevate.height (Fin.last (p + 2)) = 0 := height_last _
+
 @[simp] theorem height_elevate_succ_castSucc {p : ℕ} (ω : MotzkinPath p 0 0)
     (t : Fin (p + 1)) : ω.elevate.height t.castSucc.succ = ω.height t + 1 := by
   rw [elevate_def, height_cons_succ, height_snoc_castSucc, height_liftHeight]
+
 @[simp, grind =] theorem isDyck_elevate_iff {p : ℕ} (ω : MotzkinPath p 0 0) :
     ω.elevate.IsDyck ↔ ω.IsDyck := by
   rw [elevate_def, isDyck_cons, isDyck_snoc_iff, isDyck_liftHeight_iff]; simp
@@ -662,9 +687,11 @@ def castHeight {p j₁ j₂ l₁ l₂ : ℕ} (hj : j₁ = j₂) (hl : l₁ = l�
 
 @[simp] theorem castHeight_rfl {p j l : ℕ} (ω : MotzkinPath p j l) :
     ω.castHeight rfl rfl = ω := rfl
+
 @[simp] theorem step_castHeight {p j₁ j₂ l₁ l₂ : ℕ} (hj : j₁ = j₂) (hl : l₁ = l₂)
     (ω : MotzkinPath p j₁ l₁) (i : Fin p) : (ω.castHeight hj hl).step i = ω.step i := by
   subst hj; subst hl; rfl
+
 @[simp] theorem height_castHeight {p j₁ j₂ l₁ l₂ : ℕ} (hj : j₁ = j₂) (hl : l₁ = l₂)
     (ω : MotzkinPath p j₁ l₁) (t : Fin (p + 1)) : (ω.castHeight hj hl).height t = ω.height t := by
   subst hj; subst hl; rfl
@@ -780,6 +807,7 @@ def motzkinFirstReturnFwd (n : ℕ) :
     (hs : MotzkinStep.nextHeight? 0 .level = some m) (tail : MotzkinPath n m 0) :
     motzkinFirstReturnFwd n (.cons .level hs tail) =
       Sum.inl (tail.castHeight (nextHeight?_level_inj hs).symm rfl) := rfl
+
 @[simp] theorem motzkinFirstReturnFwd_cons_up {n m : ℕ}
     (hs : MotzkinStep.nextHeight? 0 .up = some m) (tail : MotzkinPath n m 0) :
     motzkinFirstReturnFwd n (.cons .up hs tail) =
@@ -894,6 +922,7 @@ def motzkinFirstReturnEquiv (n : ℕ) :
 @[simp] theorem motzkinFirstReturnEquiv_symm_inl (n : ℕ) (tail : MotzkinPath n 0 0) :
     (motzkinFirstReturnEquiv n).symm (Sum.inl tail) =
       MotzkinPath.cons .level (MotzkinStep.nextHeight?_level 0) tail := rfl
+
 @[simp] theorem motzkinFirstReturnEquiv_symm_inr (n : ℕ) (k : Fin n) (ω₁ : MotzkinPath k.1 0 0)
     (ω₂ : MotzkinPath (n - 1 - k.1) 0 0) :
     (motzkinFirstReturnEquiv n).symm (Sum.inr ⟨k, ω₁, ω₂⟩) =
@@ -1035,15 +1064,19 @@ def area {p j l : ℕ} (ω : MotzkinPath p j l) : ℕ := ∑ t : Fin (p + 1), ω
 theorem area_def {p j l : ℕ} (ω : MotzkinPath p j l) : ω.area = ∑ t : Fin (p + 1), ω.height t := rfl
 
 @[simp, grind =] theorem area_nil (j : ℕ) : (nil j).area = j := by simp [area_def]
+
 @[simp, grind =] theorem area_cons {p j k l : ℕ} (s : MotzkinStep)
     (hs : s.nextHeight? j = some k) (tail : MotzkinPath p k l) :
     (cons s hs tail).area = j + tail.area := by simp [area_def, Fin.sum_univ_succ]
+
 @[simp, grind =] theorem area_snoc {p j k l : ℕ} (ω : MotzkinPath p j k) (s : MotzkinStep)
     (hs : s.nextHeight? k = some l) : (ω.snoc s hs).area = ω.area + l := by
   rw [area_def, Fin.sum_univ_castSucc, height_snoc_last]
   exact congrArg (· + l) (Finset.sum_congr rfl fun t _ ↦ height_snoc_castSucc ω s hs t)
+
 @[simp, grind =] theorem area_liftHeight (d : ℕ) {p j l : ℕ} (ω : MotzkinPath p j l) :
     (ω.liftHeight d).area = ω.area + (p + 1) * d := by simp [area_def, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem area_cast {p p' j l : ℕ} (h : p = p') (ω : MotzkinPath p j l) :
     (ω.cast h).area = ω.area := by subst h; rfl
 
@@ -1057,6 +1090,7 @@ theorem area_append {p q j k l : ℕ} (ω₁ : MotzkinPath p j k) (ω₂ : Motzk
 @[simp, grind =] theorem area_append_zero {p q : ℕ} (ω₁ : MotzkinPath p 0 0)
     (ω₂ : MotzkinPath q 0 0) : (ω₁.append ω₂).area = ω₁.area + ω₂.area := by
   simpa using area_append ω₁ ω₂
+
 @[simp, grind =] theorem area_elevate {p : ℕ} (ω : MotzkinPath p 0 0) :
     ω.elevate.area = ω.area + p + 1 := by
   rw [elevate_def, area_cons, area_snoc, area_liftHeight]; omega

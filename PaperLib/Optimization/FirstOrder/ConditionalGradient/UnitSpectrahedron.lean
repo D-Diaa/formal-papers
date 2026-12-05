@@ -102,6 +102,7 @@ open _root_.Matrix.SymmFrobenius
 /-- The *unit spectrahedron* $\{X \in \mathbb{S}^\iota : \mathrm{tr}(X) = 1,\, X \succeq 0\}$. -/
 def unitSpectrahedron (ι : Type*) [Fintype ι] : Set (SymmFrobenius ι) :=
   {X | X.toMatrix.trace = 1 ∧ X.toMatrix.PosSemidef}
+
 /-- Definitional carrier formula for `PaperLib.Matrix.SymmFrobenius.unitSpectrahedron`. -/
 lemma unitSpectrahedron_def (ι : Type*) [Fintype ι] :
     unitSpectrahedron ι = {X | X.toMatrix.trace = 1 ∧ X.toMatrix.PosSemidef} := (rfl)
@@ -111,50 +112,61 @@ variable {ι : Type*} [Fintype ι]
 
 @[simp, grind =] lemma mem_unitSpectrahedron_iff {X : SymmFrobenius ι} :
     X ∈ unitSpectrahedron ι ↔ X.toMatrix.trace = 1 ∧ X.toMatrix.PosSemidef := .rfl
+
 /-- Characterization of `unitSpectrahedron ι` as the unit-trace slice of `ProperCone.psdCone ι`. -/
 theorem mem_unitSpectrahedron_iff_mem_psdCone {X : SymmFrobenius ι} :
     X ∈ unitSpectrahedron ι ↔ X.toMatrix.trace = 1 ∧ X ∈ ProperCone.psdCone ι := .rfl
+
 /-- The unit spectrahedron `unitSpectrahedron ι` is convex in `Matrix.SymmFrobenius ι`. -/
 theorem convex_unitSpectrahedron : Convex ℝ (unitSpectrahedron ι) := by
   intro X hX Y hY a b ha hb hab
   refine ⟨?_, by rw [map_add, map_smul, map_smul]; exact (hX.2.smul ha).add (hY.2.smul hb)⟩
   rw [map_add, map_smul, map_smul, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, hX.1,
     hY.1, smul_eq_mul, smul_eq_mul, mul_one, mul_one, hab]
+
 /-- The unit spectrahedron `unitSpectrahedron ι` is closed in `Matrix.SymmFrobenius ι`. -/
 theorem isClosed_unitSpectrahedron : IsClosed (unitSpectrahedron ι) :=
   (isClosed_eq (LinearMap.continuous_of_finiteDimensional
     ((Matrix.traceLinearMap ι ℝ ℝ).comp toMatrix)) continuous_const).inter
     (ProperCone.psdCone ι).isClosed
+
 /-- Every `X ∈ unitSpectrahedron ι` satisfies `‖X‖ ^ 2 ≤ 1`. -/
 theorem norm_sq_le_one_of_mem_unitSpectrahedron {X : SymmFrobenius ι}
     (hX : X ∈ unitSpectrahedron ι) : ‖X‖ ^ 2 ≤ 1 := by
   rw [X.norm_sq_eq_trace_sq]; simpa [hX.1] using posSemidef_trace_mul_le_trace_mul_trace hX.2 hX.2
+
 /-- Every `X ∈ unitSpectrahedron ι` has Frobenius norm at most `1`. -/
 theorem norm_le_one_of_mem_unitSpectrahedron {X : SymmFrobenius ι} (hX : X ∈ unitSpectrahedron ι) :
     ‖X‖ ≤ 1 :=
   (sq_le_sq₀ (norm_nonneg X) zero_le_one).mp
     (by simpa using norm_sq_le_one_of_mem_unitSpectrahedron hX)
+
 /-- The unit spectrahedron `unitSpectrahedron ι` is bounded in `Matrix.SymmFrobenius ι`. -/
 theorem isBounded_unitSpectrahedron : Bornology.IsBounded (unitSpectrahedron ι) :=
   Metric.isBounded_iff_subset_closedBall 0 |>.mpr
     ⟨1, fun _ hX ↦ by simpa using norm_le_one_of_mem_unitSpectrahedron hX⟩
+
 /-- The unit spectrahedron `unitSpectrahedron ι` is compact in `Matrix.SymmFrobenius ι`. -/
 theorem isCompact_unitSpectrahedron : IsCompact (unitSpectrahedron ι) :=
   Metric.isCompact_of_isClosed_isBounded isClosed_unitSpectrahedron isBounded_unitSpectrahedron
+
 /-- Any two elements of `unitSpectrahedron ι` have nonnegative Frobenius inner product. -/
 theorem inner_nonneg_of_mem_unitSpectrahedron {X Y : SymmFrobenius ι}
     (hX : X ∈ unitSpectrahedron ι) (hY : Y ∈ unitSpectrahedron ι) : 0 ≤ inner ℝ X Y :=
   ProperCone.inner_nonneg_of_mem_psdCone hX.2 hY.2
+
 /-- Any two elements `X, Y ∈ unitSpectrahedron ι` satisfy `‖X - Y‖ ^ 2 ≤ 2`. -/
 theorem norm_sub_sq_le_two_of_mem_unitSpectrahedron {X Y : SymmFrobenius ι}
     (hX : X ∈ unitSpectrahedron ι) (hY : Y ∈ unitSpectrahedron ι) : ‖X - Y‖ ^ 2 ≤ 2 := by
   rw [norm_sub_sq_real]
   linarith [norm_sq_le_one_of_mem_unitSpectrahedron hX, norm_sq_le_one_of_mem_unitSpectrahedron hY,
     inner_nonneg_of_mem_unitSpectrahedron hX hY]
+
 /-- Frobenius diameter bound: any `X, Y ∈ unitSpectrahedron ι` satisfy `‖X - Y‖ ≤ √2`. -/
 theorem norm_sub_le_sqrt_two_of_mem_unitSpectrahedron {X Y : SymmFrobenius ι}
     (hX : X ∈ unitSpectrahedron ι) (hY : Y ∈ unitSpectrahedron ι) : ‖X - Y‖ ≤ √2 :=
   Real.le_sqrt_of_sq_le (norm_sub_sq_le_two_of_mem_unitSpectrahedron hX hY)
+
 /-- For every unit Euclidean vector `‖v‖ = 1`, `outerSelf v` belongs to `unitSpectrahedron ι`. -/
 theorem outerSelf_mem_unitSpectrahedron {v : EuclideanSpace ℝ ι} (hv : ‖v‖ = 1) :
     outerSelf v ∈ unitSpectrahedron ι := by
@@ -171,12 +183,15 @@ variable (ι : Type*) [Fintype ι]
 /-- The *uniform symmetric state* `(Fintype.card ι)⁻¹ • I` in `Matrix.SymmFrobenius ι`. -/
 noncomputable def uniformState [DecidableEq ι] : SymmFrobenius ι :=
   (Fintype.card ι : ℝ)⁻¹ • ofIsSymm 1 Matrix.isSymm_one
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.uniformState`. -/
 lemma uniformState_def [DecidableEq ι] :
     uniformState ι = (Fintype.card ι : ℝ)⁻¹ • ofIsSymm 1 Matrix.isSymm_one := (rfl)
+
 @[simp, grind =] lemma toMatrix_uniformState [DecidableEq ι] :
     (uniformState ι).toMatrix = (Fintype.card ι : ℝ)⁻¹ • (1 : Matrix ι ι ℝ) := by
   rw [uniformState_def, map_smul, toMatrix_ofIsSymm]
+
 /-- For nonempty finite `ι`, `uniformState ι` belongs to `unitSpectrahedron ι`. -/
 theorem uniformState_mem_unitSpectrahedron [DecidableEq ι] [Nonempty ι] :
     uniformState ι ∈ unitSpectrahedron ι := by
@@ -184,6 +199,7 @@ theorem uniformState_mem_unitSpectrahedron [DecidableEq ι] [Nonempty ι] :
   rw [mem_unitSpectrahedron_iff, toMatrix_uniformState]
   refine ⟨?_, Matrix.PosSemidef.one.smul (inv_nonneg.mpr (Nat.cast_nonneg _))⟩
   rw [Matrix.trace_smul, Matrix.trace_one, smul_eq_mul, inv_mul_cancel₀ hc]
+
 /-- For nonempty finite `ι`, `unitSpectrahedron ι` is nonempty. -/
 theorem unitSpectrahedron_nonempty [Nonempty ι] : (unitSpectrahedron ι).Nonempty := by
   classical exact ⟨uniformState ι, uniformState_mem_unitSpectrahedron ι⟩
@@ -197,33 +213,41 @@ def conjByOrthoCols (V : Matrix ι κ ℝ) (S : SymmFrobenius κ) : SymmFrobeniu
   ofIsSymm (V * S.toMatrix * Vᵀ) (by
     rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_mul,
       S.transpose_toMatrix, Matrix.mul_assoc])
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.conjByOrthoCols`. -/
 lemma conjByOrthoCols_def (V : Matrix ι κ ℝ) (S : SymmFrobenius κ) :
     conjByOrthoCols V S = ofIsSymm (V * S.toMatrix * Vᵀ) (by
       rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_mul,
         S.transpose_toMatrix, Matrix.mul_assoc]) := (rfl)
+
 @[simp, grind =] lemma toMatrix_conjByOrthoCols (V : Matrix ι κ ℝ) (S : SymmFrobenius κ) :
     (conjByOrthoCols V S).toMatrix = V * S.toMatrix * Vᵀ := toMatrix_ofIsSymm _ _
+
 @[simp] lemma conjByOrthoCols_zero (V : Matrix ι κ ℝ) :
     conjByOrthoCols V (0 : SymmFrobenius κ) = 0 := toMatrix_injective (by simp)
+
 /-- Additivity of `conjByOrthoCols V`. -/
 theorem conjByOrthoCols_add (V : Matrix ι κ ℝ) (S₁ S₂ : SymmFrobenius κ) :
     conjByOrthoCols V (S₁ + S₂) = conjByOrthoCols V S₁ + conjByOrthoCols V S₂ :=
   toMatrix_injective (by simp [Matrix.mul_add, Matrix.add_mul])
+
 /-- Subtraction compatibility of `conjByOrthoCols V`. -/
 theorem conjByOrthoCols_sub (V : Matrix ι κ ℝ) (S₁ S₂ : SymmFrobenius κ) :
     conjByOrthoCols V (S₁ - S₂) = conjByOrthoCols V S₁ - conjByOrthoCols V S₂ :=
   toMatrix_injective (by simp [Matrix.mul_sub, Matrix.sub_mul])
+
 /-- Scalar-multiplication compatibility of `conjByOrthoCols V`. -/
 theorem conjByOrthoCols_smul (V : Matrix ι κ ℝ) (r : ℝ) (S : SymmFrobenius κ) :
     conjByOrthoCols V (r • S) = r • conjByOrthoCols V S :=
   toMatrix_injective (by simp [Matrix.mul_smul, Matrix.smul_mul])
+
 /-- Composition of `conjByOrthoCols` along compatible matrices `U` and `V`. -/
 theorem conjByOrthoCols_conjByOrthoCols {μ : Type*} [Fintype μ]
     (U : Matrix ι κ ℝ) (V : Matrix κ μ ℝ) (S : SymmFrobenius μ) :
     conjByOrthoCols U (conjByOrthoCols V S) = conjByOrthoCols (U * V) S :=
   toMatrix_injective
     (by simp only [toMatrix_conjByOrthoCols, Matrix.transpose_mul, Matrix.mul_assoc])
+
 /-- When `Vᵀ * V = 1`, `conjByOrthoCols V` preserves the Frobenius inner product. -/
 theorem inner_conjByOrthoCols [Fintype ι] [DecidableEq κ] {V : Matrix ι κ ℝ} (hV : Vᵀ * V = 1)
     (S₁ S₂ : SymmFrobenius κ) :
@@ -235,11 +259,13 @@ theorem inner_conjByOrthoCols [Fintype ι] [DecidableEq κ] {V : Matrix ι κ �
         rw [hV, Matrix.mul_one, Matrix.mul_assoc V S₁.toMatrix S₂.toMatrix]
     _ = (Vᵀ * V * (S₁.toMatrix * S₂.toMatrix)).trace := Matrix.trace_mul_cycle _ _ _
     _ = (S₁.toMatrix * S₂.toMatrix).trace := by rw [hV, Matrix.one_mul]
+
 /-- When `Vᵀ * V = 1`, `conjByOrthoCols V` is a Frobenius isometry. -/
 theorem norm_conjByOrthoCols [Fintype ι] [DecidableEq κ] {V : Matrix ι κ ℝ} (hV : Vᵀ * V = 1)
     (S : SymmFrobenius κ) : ‖conjByOrthoCols V S‖ = ‖S‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
     (by rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq, inner_conjByOrthoCols hV])
+
 /-- Conjugation by a partial isometry (`Vᵀ * V = 1`) preserves membership in `unitSpectrahedron`. -/
 theorem conjByOrthoCols_mem_unitSpectrahedron [Fintype ι] [DecidableEq κ] {V : Matrix ι κ ℝ}
     (hV : Vᵀ * V = 1) {S : SymmFrobenius κ} (hS : S ∈ unitSpectrahedron κ) :
@@ -257,14 +283,17 @@ variable {n : ℕ}
 /-- Decreasingly ordered eigenvalues $\lambda_0(X) \ge \dots \ge \lambda_{n-1}(X)$ of `X`. -/
 noncomputable def sortedEig (X : SymmFrobenius (Fin n)) : Fin n → ℝ :=
   fun i ↦ X.isHermitian_toMatrix.eigenvalues₀ (Fin.cast (Fintype.card_fin n).symm i)
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.sortedEig`. -/
 lemma sortedEig_def (X : SymmFrobenius (Fin n)) :
     sortedEig X =
       fun i ↦ X.isHermitian_toMatrix.eigenvalues₀ (Fin.cast (Fintype.card_fin n).symm i) :=
   (rfl)
+
 /-- `sortedEig X` is antitone (nonincreasing) on `Fin n`. -/
 theorem sortedEig_antitone (X : SymmFrobenius (Fin n)) : Antitone (sortedEig X) :=
   fun _ _ hij ↦ X.isHermitian_toMatrix.eigenvalues₀_antitone hij
+
 /-- The sum of the ordered eigenvalues `sortedEig X` equals `X.toMatrix.trace`. -/
 theorem sum_sortedEig_eq_trace (X : SymmFrobenius (Fin n)) :
     ∑ i : Fin n, sortedEig X i = X.toMatrix.trace := by
@@ -276,16 +305,19 @@ theorem sum_sortedEig_eq_trace (X : SymmFrobenius (Fin n)) :
     ((Finset.sum_congr rfl fun k _ ↦
       (X.isHermitian_toMatrix.eigenvalues_apply_equivOfCardEq k).symm).trans
       ((e₂.sum_comp X.isHermitian_toMatrix.eigenvalues).trans htr.symm))
+
 /-- Every ordered eigenvalue of positive semidefinite `X` is nonnegative. -/
 theorem sortedEig_nonneg_of_posSemidef {X : SymmFrobenius (Fin n)} (hX : X.toMatrix.PosSemidef)
     (i : Fin n) : 0 ≤ sortedEig X i :=
   hX.eigenvalues₀_nonneg (Fin.cast (Fintype.card_fin n).symm i)
+
 /-- Every ordered eigenvalue of `X ∈ unitSpectrahedron (Fin n)` lies in `[0, 1]`. -/
 theorem sortedEig_mem_Icc_of_mem_unitSpectrahedron {X : SymmFrobenius (Fin n)}
     (hX : X ∈ unitSpectrahedron (Fin n)) (i : Fin n) : sortedEig X i ∈ Set.Icc 0 1 :=
   ⟨sortedEig_nonneg_of_posSemidef hX.2 i,
     (Finset.single_le_sum (fun j _ ↦ sortedEig_nonneg_of_posSemidef hX.2 j)
       (Finset.mem_univ i)).trans_eq ((sum_sortedEig_eq_trace X).trans hX.1)⟩
+
 /-- The matrix rank of `X.toMatrix` equals the number of nonzero entries of `sortedEig X`. -/
 theorem rank_eq_card_sortedEig_ne_zero (X : SymmFrobenius (Fin n)) :
     X.toMatrix.rank = Fintype.card {i : Fin n // sortedEig X i ≠ 0} := by
@@ -293,12 +325,14 @@ theorem rank_eq_card_sortedEig_ne_zero (X : SymmFrobenius (Fin n)) :
   rw [X.isHermitian_toMatrix.rank_eq_card_non_zero_eigenvalues₀]
   exact Fintype.card_congr
     (((Fin.castOrderIso (Fintype.card_fin n).symm).toEquiv.subtypeEquiv fun _ ↦ .rfl).symm)
+
 /-- For positive semidefinite `X`, `X.toMatrix.rank ≤ r` iff `sortedEig X i = 0` for `r ≤ i.1`. -/
 theorem rank_le_iff_sortedEig_eq_zero {X : SymmFrobenius (Fin n)} (hX : X.toMatrix.PosSemidef)
     (r : ℕ) : X.toMatrix.rank ≤ r ↔ ∀ i : Fin n, r ≤ i.1 → sortedEig X i = 0 := by
   rw [hX.rank_le_iff_eigenvalues₀_eq_zero r]
   exact ⟨fun h i hi ↦ h (Fin.cast (Fintype.card_fin n).symm i) hi,
     fun h j hj ↦ h (Fin.cast (Fintype.card_fin n) j) hj⟩
+
 /-- For any antitone diagonal tuple `d : Fin n → ℝ`, `sortedEig` of `Matrix.diagonal d` equals
 `d`. -/
 theorem sortedEig_diagonal_of_antitone {d : Fin n → ℝ} (hd : Antitone d) :
@@ -319,39 +353,48 @@ theorem sortedEig_diagonal_of_antitone {d : Fin n → ℝ} (hd : Antitone d) :
   have hget := congrArg (fun l : List ℝ ↦ l[i.1]?) hlist
   rw [List.getElem?_ofFn, List.getElem?_ofFn] at hget
   simp only [hi₀, i.2, ↓reduceDIte] at hget; exact Option.some.inj hget
+
 /-- Zero-extended ordered eigenvalues of `X : Matrix.SymmFrobenius (Fin n)` indexed by `ℕ`. -/
 noncomputable def sortedEigNat (X : SymmFrobenius (Fin n)) (k : ℕ) : ℝ :=
   if hk : k < n then sortedEig X ⟨k, hk⟩ else 0
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.sortedEigNat`. -/
 lemma sortedEigNat_def (X : SymmFrobenius (Fin n)) (k : ℕ) :
     sortedEigNat X k = if hk : k < n then sortedEig X ⟨k, hk⟩ else 0 := (rfl)
+
 @[simp, grind =] lemma sortedEigNat_of_lt (X : SymmFrobenius (Fin n)) {k : ℕ} (hk : k < n) :
     sortedEigNat X k = sortedEig X ⟨k, hk⟩ := by simp [sortedEigNat, hk]
+
 @[simp, grind =] lemma sortedEigNat_of_ge (X : SymmFrobenius (Fin n)) {k : ℕ} (hk : n ≤ k) :
     sortedEigNat X k = 0 := by simp [sortedEigNat, not_lt.mpr hk]
+
 /-- `sortedEigNat X` is antitone across indices `j ≤ k < n`. -/
 theorem sortedEigNat_antitone_lt (X : SymmFrobenius (Fin n)) {j k : ℕ} (hjk : j ≤ k) (hk : k < n) :
     sortedEigNat X k ≤ sortedEigNat X j := by
   rw [sortedEigNat_of_lt X hk, sortedEigNat_of_lt X (lt_of_le_of_lt hjk hk)]
   exact sortedEig_antitone X hjk
+
 /-- Nonnegativity of `sortedEigNat X k` for positive semidefinite `X` and all `k : ℕ`. -/
 theorem sortedEigNat_nonneg_of_posSemidef {X : SymmFrobenius (Fin n)} (hX : X.toMatrix.PosSemidef)
     (k : ℕ) : 0 ≤ sortedEigNat X k := by
   by_cases hk : k < n
   · rw [sortedEigNat_of_lt X hk]; exact sortedEig_nonneg_of_posSemidef hX ⟨k, hk⟩
   · simp [le_of_not_gt hk]
+
 /-- Global antitonicity of `sortedEigNat X : ℕ → ℝ` for positive semidefinite `X`. -/
 theorem sortedEigNat_antitone_of_posSemidef {X : SymmFrobenius (Fin n)}
     (hX : X.toMatrix.PosSemidef) : Antitone (sortedEigNat X) := fun j k hjk ↦ by
   by_cases hk : k < n
   · exact sortedEigNat_antitone_lt X hjk hk
   · rw [sortedEigNat_of_ge X (le_of_not_gt hk)]; exact sortedEigNat_nonneg_of_posSemidef hX j
+
 /-- For positive semidefinite `X` of rank at most `r`, `sortedEigNat X k = 0` for all `k ≥ r`. -/
 theorem sortedEigNat_eq_zero_of_rank_le {X : SymmFrobenius (Fin n)} (hX : X.toMatrix.PosSemidef)
     {r k : ℕ} (hr : X.toMatrix.rank ≤ r) (hk : r ≤ k) : sortedEigNat X k = 0 := by
   by_cases hkn : k < n
   · rw [sortedEigNat_of_lt X hkn]; exact (rank_le_iff_sortedEig_eq_zero hX r).mp hr ⟨k, hkn⟩ hk
   · exact sortedEigNat_of_ge X (le_of_not_gt hkn)
+
 /-- For positive semidefinite `X`, `0 < sortedEigNat X k` whenever `k < X.toMatrix.rank`. -/
 theorem sortedEigNat_pos_of_lt_rank {X : SymmFrobenius (Fin n)} (hX : X.toMatrix.PosSemidef)
     {k : ℕ} (hk : k < X.toMatrix.rank) : 0 < sortedEigNat X k := by
@@ -364,6 +407,7 @@ theorem sortedEigNat_pos_of_lt_rank {X : SymmFrobenius (Fin n)} (hX : X.toMatrix
   have hzero : ∀ i : Fin n, k ≤ i.1 → sortedEig X i = 0 := fun i hi ↦
     le_antisymm ((sortedEig_antitone X hi).trans_eq hk0) (sortedEig_nonneg_of_posSemidef hX i)
   exact not_le_of_gt hk ((rank_le_iff_sortedEig_eq_zero hX k).mpr hzero)
+
 /-- Harmonic spectral decay on `unitSpectrahedron (Fin n)`:
 `((k : ℝ) + 1) * sortedEigNat X k ≤ 1`. -/
 theorem mul_sortedEigNat_le_one_of_mem_unitSpectrahedron {X : SymmFrobenius (Fin n)}
@@ -378,6 +422,7 @@ theorem mul_sortedEigNat_le_one_of_mem_unitSpectrahedron {X : SymmFrobenius (Fin
           Finset.sum_le_univ_sum_of_nonneg fun i ↦ sortedEig_nonneg_of_posSemidef hX.2 i
       _ = 1 := (sum_sortedEig_eq_trace X).trans hX.1
   · simp [sortedEigNat_of_ge X (le_of_not_gt hk)]
+
 /-- Reciprocal form of harmonic spectral decay: `sortedEigNat X k ≤ ((k : ℝ) + 1)⁻¹`. -/
 theorem sortedEigNat_le_inv_of_mem_unitSpectrahedron {X : SymmFrobenius (Fin n)}
     (hX : X ∈ unitSpectrahedron (Fin n)) (k : ℕ) : sortedEigNat X k ≤ ((k : ℝ) + 1)⁻¹ := by
@@ -387,6 +432,7 @@ theorem sortedEigNat_le_inv_of_mem_unitSpectrahedron {X : SymmFrobenius (Fin n)}
         mul_le_mul_of_nonneg_left (mul_sortedEigNat_le_one_of_mem_unitSpectrahedron hX k)
           (inv_nonneg.mpr hk1.le)
     _ = ((k : ℝ) + 1)⁻¹ := mul_one _
+
 /-- **Hoffman–Wielandt inequality** on `Matrix.SymmFrobenius (Fin n)`:
 `∑ i, (sortedEig X i - sortedEig Y i) ^ 2 ≤ ‖X - Y‖ ^ 2`. -/
 theorem sum_sq_sortedEig_sub_le_norm_sq (X Y : SymmFrobenius (Fin n)) :
@@ -397,35 +443,43 @@ theorem sum_sq_sortedEig_sub_le_norm_sq (X Y : SymmFrobenius (Fin n)) :
   have hsum := (Fin.castOrderIso (Fintype.card_fin n).symm).toEquiv.sum_comp fun k ↦
     (X.isHermitian_toMatrix.eigenvalues₀ k - Y.isHermitian_toMatrix.eigenvalues₀ k) ^ 2
   exact hsum.trans_le (hhw.trans_eq (by rw [← map_sub]; rfl))
+
 /-- Euclidean `L²` norm form of Hoffman–Wielandt on `Matrix.SymmFrobenius (Fin n)`. -/
 theorem norm_toLp_sortedEig_sub_le (X Y : SymmFrobenius (Fin n)) :
     ‖WithLp.toLp 2 (sortedEig X - sortedEig Y)‖ ≤ ‖X - Y‖ := by
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [EuclideanSpace.norm_sq_eq]
   simpa only [Pi.sub_apply, Real.norm_eq_abs, sq_abs] using sum_sq_sortedEig_sub_le_norm_sq X Y
+
 /-- Pointwise Frobenius eigenvalue perturbation bound on `Matrix.SymmFrobenius (Fin n)`. -/
 theorem abs_sortedEig_sub_le_norm (X Y : SymmFrobenius (Fin n)) (i : Fin n) :
     |sortedEig X i - sortedEig Y i| ≤ ‖X - Y‖ :=
   (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).mp <| (sq_abs _).trans_le <|
     (Finset.single_le_sum (fun j _ ↦ sq_nonneg (sortedEig X j - sortedEig Y j))
       (Finset.mem_univ i)).trans (sum_sq_sortedEig_sub_le_norm_sq X Y)
+
 /-- Uniform `ℕ`-indexed Frobenius eigenvalue perturbation bound for all `k : ℕ`. -/
 theorem abs_sortedEigNat_sub_le_norm (X Y : SymmFrobenius (Fin n)) (k : ℕ) :
     |sortedEigNat X k - sortedEigNat Y k| ≤ ‖X - Y‖ := by
   by_cases hk : k < n
   · simpa only [sortedEigNat_of_lt _ hk] using abs_sortedEig_sub_le_norm X Y ⟨k, hk⟩
   · simp [sortedEigNat_of_ge _ (le_of_not_gt hk)]
+
 /-- Ascendingly ordered eigenvalues $\mu_0(G) \le \dots \le \mu_{n-1}(G)$ of `G`. -/
 noncomputable def sortedEigAsc (G : SymmFrobenius (Fin n)) : Fin n → ℝ := fun i ↦ sortedEig G i.rev
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.sortedEigAsc`. -/
 lemma sortedEigAsc_def (G : SymmFrobenius (Fin n)) :
     sortedEigAsc G = fun i ↦ sortedEig G i.rev :=
   (rfl)
+
 @[simp, grind =] lemma sortedEigAsc_apply (G : SymmFrobenius (Fin n)) (i : Fin n) :
     sortedEigAsc G i = sortedEig G i.rev := (rfl)
+
 /-- `sortedEigAsc G` is monotone (nondecreasing) on `Fin n`. -/
 theorem sortedEigAsc_monotone (G : SymmFrobenius (Fin n)) : Monotone (sortedEigAsc G) :=
   fun _ _ hij ↦ sortedEig_antitone G (Fin.rev_le_rev.mpr hij)
+
 /-- Reindexing identity `sortedEigAsc G j = sortedEigNat G (n - 1 - j.1)` for `j : Fin n`. -/
 theorem sortedEigAsc_eq_sortedEigNat (G : SymmFrobenius (Fin n)) (j : Fin n) :
     sortedEigAsc G j = sortedEigNat G (n - 1 - j.1) := by
@@ -436,13 +490,16 @@ theorem sortedEigAsc_eq_sortedEigNat (G : SymmFrobenius (Fin n)) (j : Fin n) :
 private noncomputable def ascPerm (n : ℕ) : Equiv.Perm (Fin n) :=
   Fin.revPerm.trans ((Fin.castOrderIso (Fintype.card_fin n).symm).toEquiv.trans
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n)))))
+
 private lemma eigenvalues_ascPerm (G : SymmFrobenius (Fin n)) (j : Fin n) :
     G.isHermitian_toMatrix.eigenvalues (ascPerm n j) = sortedEigAsc G j :=
   G.isHermitian_toMatrix.eigenvalues_apply_equivOfCardEq (Fin.cast (Fintype.card_fin n).symm j.rev)
+
 /-- Canonical orthogonal `n × n` matrix `eigVecAsc G` whose `j`-th column is a normalized
 eigenvector of `G.toMatrix` with eigenvalue `sortedEigAsc G j`. -/
 noncomputable def eigVecAsc (G : SymmFrobenius (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   (G.isHermitian_toMatrix.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ).submatrix id (ascPerm n)
+
 /-- Column orthonormality `(eigVecAsc G)ᵀ * eigVecAsc G = 1`. -/
 @[simp] theorem transpose_eigVecAsc_mul_self (G : SymmFrobenius (Fin n)) :
     (eigVecAsc G)ᵀ * eigVecAsc G = 1 := by
@@ -454,24 +511,29 @@ noncomputable def eigVecAsc (G : SymmFrobenius (Fin n)) : Matrix (Fin n) (Fin n)
   simpa only [eigVecAsc, U, Matrix.mul_apply, Matrix.transpose_apply, Matrix.submatrix_apply, id_eq,
     Matrix.one_apply, (ascPerm n).injective.eq_iff] using
     congrFun (congrFun hU (ascPerm n j)) (ascPerm n k)
+
 /-- Row orthonormality `eigVecAsc G * (eigVecAsc G)ᵀ = 1`. -/
 @[simp] theorem eigVecAsc_mul_transpose_self (G : SymmFrobenius (Fin n)) :
     eigVecAsc G * (eigVecAsc G)ᵀ = 1 := mul_eq_one_comm.mp (transpose_eigVecAsc_mul_self G)
+
 /-- `eigVecAsc G` belongs to the real orthogonal group `Matrix.orthogonalGroup (Fin n) ℝ`. -/
 theorem eigVecAsc_mem_orthogonalGroup (G : SymmFrobenius (Fin n)) :
     eigVecAsc G ∈ Matrix.orthogonalGroup (Fin n) ℝ :=
   (Matrix.mem_orthogonalGroup_iff (Fin n) ℝ).mpr (eigVecAsc_mul_transpose_self G)
+
 /-- The `j`-th column of `eigVecAsc G` is an eigenvector of `G.toMatrix` for `sortedEigAsc G j`. -/
 theorem toMatrix_mulVec_col_eigVecAsc (G : SymmFrobenius (Fin n)) (j : Fin n) :
     G.toMatrix *ᵥ (fun i ↦ eigVecAsc G i j) = sortedEigAsc G j • (fun i ↦ eigVecAsc G i j) := by
   simpa only [eigVecAsc, Matrix.submatrix_apply, id_eq, Matrix.IsHermitian.eigenvectorUnitary_apply,
     eigenvalues_ascPerm G j] using G.isHermitian_toMatrix.mulVec_eigenvectorBasis (ascPerm n j)
+
 /-- Matrix eigenvector identity
 `G.toMatrix * eigVecAsc G = eigVecAsc G * diagonal (sortedEigAsc G)`. -/
 theorem toMatrix_mul_eigVecAsc (G : SymmFrobenius (Fin n)) :
     G.toMatrix * eigVecAsc G = eigVecAsc G * Matrix.diagonal (sortedEigAsc G) := by
   ext i j; rw [Matrix.mul_diagonal]
   exact (congrFun (toMatrix_mulVec_col_eigVecAsc G j) i).trans (mul_comm _ _)
+
 /-- Canonical ascending orthogonal diagonalization
 `(eigVecAsc G)ᵀ * G.toMatrix * eigVecAsc G = Matrix.diagonal (sortedEigAsc G)`. -/
 theorem transpose_eigVecAsc_mul_toMatrix_mul (G : SymmFrobenius (Fin n)) :
@@ -647,6 +709,7 @@ theorem sortedEigAsc_dotProduct_le_trace_orthogonal_mul {a : Fin n → ℝ} (ha 
   rw [dotProduct, trace_orthogonal_conj_mul_diagonal]
   simpa only [Matrix.of_apply] using sum_mul_le_sum_doublyStochastic (sortedEigAsc_monotone G)
     ha (doublyStochastic_eigVecAsc_mul G hQ)
+
 /-- Frobenius inner-product form of the symmetric Fan–von Neumann trace inequality. -/
 theorem sortedEigAsc_dotProduct_le_inner_conjByOrthoCols_diagonal {a : Fin n → ℝ} (ha : Antitone a)
     {Q : Matrix (Fin n) (Fin n) ℝ} (hQ : Q ∈ Matrix.orthogonalGroup (Fin n) ℝ) :
@@ -661,6 +724,7 @@ theorem sortedEigAsc_dotProduct_le_inner_conjByOrthoCols_diagonal {a : Fin n →
     _ = (Qᵀ * G.toMatrix * Q * Matrix.diagonal a).trace := by
           rw [← Matrix.mul_assoc Qᵀ G.toMatrix _, ← Matrix.mul_assoc (Qᵀ * G.toMatrix) Q _]
   exact htr ▸ sortedEigAsc_dotProduct_le_trace_orthogonal_mul G ha hQ
+
 /-- Direct `ofIsSymm (Q * Matrix.diagonal a * Qᵀ)` Frobenius inner-product form of the symmetric
 Fan–von Neumann trace inequality. -/
 theorem sortedEigAsc_dotProduct_le_inner_ofIsSymm_diagonal {a : Fin n → ℝ} (ha : Antitone a)
@@ -671,6 +735,7 @@ theorem sortedEigAsc_dotProduct_le_inner_ofIsSymm_diagonal {a : Fin n → ℝ} (
     conjByOrthoCols Q (ofIsSymm (Matrix.diagonal a) (Matrix.isSymm_diagonal a)) from
     toMatrix_injective (by simp)]
   exact sortedEigAsc_dotProduct_le_inner_conjByOrthoCols_diagonal G ha hQ
+
 /-- Equality in the symmetric Fan–von Neumann trace inequality whenever
 `Qᵀ * G.toMatrix * Q = Matrix.diagonal (sortedEigAsc G)`. -/
 theorem trace_orthogonal_mul_eq_sortedEigAsc_dotProduct (a : Fin n → ℝ)
@@ -678,11 +743,13 @@ theorem trace_orthogonal_mul_eq_sortedEigAsc_dotProduct (a : Fin n → ℝ)
     (hdiag : Qᵀ * G.toMatrix * Q = Matrix.diagonal (sortedEigAsc G)) :
     (Qᵀ * G.toMatrix * Q * Matrix.diagonal a).trace = sortedEigAsc G ⬝ᵥ a := by
   rw [hdiag, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal, dotProduct]
+
 /-- Attainment of the symmetric Fan–von Neumann lower bound at `Q = eigVecAsc G`. -/
 @[simp] theorem trace_eigVecAsc_mul_eq_sortedEigAsc_dotProduct (a : Fin n → ℝ) :
     ((eigVecAsc G)ᵀ * G.toMatrix * eigVecAsc G * Matrix.diagonal a).trace =
       sortedEigAsc G ⬝ᵥ a :=
   trace_orthogonal_mul_eq_sortedEigAsc_dotProduct G a (transpose_eigVecAsc_mul_toMatrix_mul G)
+
 /-- Minimum-eigenvalue lower bound over the unit simplex and orthogonal group. -/
 theorem sortedEigAsc_zero_le_trace_orthogonal_mul_simplex (hn : 0 < n) {l : Fin n → ℝ}
     (hl_nn : ∀ i, 0 ≤ l i) (hl_sum : ∑ i : Fin n, l i = 1) {Q : Matrix (Fin n) (Fin n) ℝ}
@@ -713,24 +780,30 @@ eigenvectors of `G : Matrix.SymmFrobenius (Fin n)`. -/
 def IsBottomEigFrame (G : SymmFrobenius (Fin n)) (V : Matrix (Fin n) (Fin r) ℝ) : Prop :=
   r ≤ n ∧ Vᵀ * V = 1 ∧
     ∀ j : Fin r, G.toMatrix *ᵥ (fun i ↦ V i j) = sortedEigNat G (n - 1 - j.1) • (fun i ↦ V i j)
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.IsBottomEigFrame`. -/
 lemma isBottomEigFrame_def (G : SymmFrobenius (Fin n)) (V : Matrix (Fin n) (Fin r) ℝ) :
     IsBottomEigFrame G V = (r ≤ n ∧ Vᵀ * V = 1 ∧ ∀ j : Fin r,
       G.toMatrix *ᵥ (fun i ↦ V i j) = sortedEigNat G (n - 1 - j.1) • (fun i ↦ V i j)) := (rfl)
+
 @[grind =] lemma isBottomEigFrame_iff {G : SymmFrobenius (Fin n)}
     {V : Matrix (Fin n) (Fin r) ℝ} : IsBottomEigFrame G V ↔ r ≤ n ∧ Vᵀ * V = 1 ∧
       ∀ j : Fin r, G.toMatrix *ᵥ (fun i ↦ V i j) = sortedEigNat G (n - 1 - j.1) • (fun i ↦ V i j) :=
   .rfl
+
 /-- Canonical `n × r` matrix extracting the first `r` ascending eigenvectors of `eigVecAsc G`. -/
 noncomputable def bottomEigVectors (G : SymmFrobenius (Fin n)) (r : ℕ) : Matrix (Fin n) (Fin r) ℝ :=
   Matrix.of fun i j ↦ if hj : j.1 < n then eigVecAsc G i ⟨j.1, hj⟩ else 0
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.bottomEigVectors`. -/
 lemma bottomEigVectors_def (G : SymmFrobenius (Fin n)) (r : ℕ) :
     bottomEigVectors G r =
       Matrix.of fun i j ↦ if hj : j.1 < n then eigVecAsc G i ⟨j.1, hj⟩ else 0 := (rfl)
+
 @[simp, grind =] lemma bottomEigVectors_apply (G : SymmFrobenius (Fin n)) (r : ℕ)
     (i : Fin n) (j : Fin r) :
     bottomEigVectors G r i j = if hj : j.1 < n then eigVecAsc G i ⟨j.1, hj⟩ else 0 := (rfl)
+
 /-- When `r ≤ n`, `bottomEigVectors G r` is a valid `IsBottomEigFrame` for `G`. -/
 theorem isBottomEigFrame_bottomEigVectors (G : SymmFrobenius (Fin n)) (hr : r ≤ n) :
     IsBottomEigFrame G (bottomEigVectors G r) := by
@@ -742,30 +815,38 @@ theorem isBottomEigFrame_bottomEigVectors (G : SymmFrobenius (Fin n)) (hr : r �
   · have hj : j.1 < n := lt_of_lt_of_le j.2 hr
     simp only [bottomEigVectors_apply, hj, ↓reduceDIte, ← sortedEigAsc_eq_sortedEigNat G ⟨j.1, hj⟩]
     exact toMatrix_mulVec_col_eigVecAsc G ⟨j.1, hj⟩
+
 /-- Spectral face $\{V S V^\top : S \in \mathcal{S}_r\} \subseteq \mathbb{S}^n$ generated by `V`. -/
 def spectralFaceOfFrame (V : Matrix (Fin n) (Fin r) ℝ) : Set (SymmFrobenius (Fin n)) :=
   {W | ∃ S ∈ unitSpectrahedron (Fin r), W = conjByOrthoCols V S}
+
 /-- Definitional carrier formula for `PaperLib.Matrix.SymmFrobenius.spectralFaceOfFrame`. -/
 lemma spectralFaceOfFrame_def (V : Matrix (Fin n) (Fin r) ℝ) :
     spectralFaceOfFrame V = {W | ∃ S ∈ unitSpectrahedron (Fin r), W = conjByOrthoCols V S} := (rfl)
+
 @[grind =] lemma mem_spectralFaceOfFrame_iff {V : Matrix (Fin n) (Fin r) ℝ}
     {W : SymmFrobenius (Fin n)} :
     W ∈ spectralFaceOfFrame V ↔ ∃ S ∈ unitSpectrahedron (Fin r), W = conjByOrthoCols V S := .rfl
+
 /-- Canonical principal `r`-spectral face $\mathcal{C}_r(G)$ of
 `G : Matrix.SymmFrobenius (Fin n)`. -/
 noncomputable def spectralFaceSet (G : SymmFrobenius (Fin n)) (r : ℕ) :
     Set (SymmFrobenius (Fin n)) :=
   spectralFaceOfFrame (bottomEigVectors G r)
+
 /-- Definitional formula for `PaperLib.Matrix.SymmFrobenius.spectralFaceSet`. -/
 lemma spectralFaceSet_def (G : SymmFrobenius (Fin n)) (r : ℕ) :
     spectralFaceSet G r = spectralFaceOfFrame (bottomEigVectors G r) := (rfl)
+
 lemma mem_spectralFaceSet_iff {G W : SymmFrobenius (Fin n)} :
     W ∈ spectralFaceSet G r ↔
       ∃ S ∈ unitSpectrahedron (Fin r), W = conjByOrthoCols (bottomEigVectors G r) S := .rfl
+
 /-- Whenever `Vᵀ * V = 1`, `spectralFaceOfFrame V` is contained in `unitSpectrahedron (Fin n)`. -/
 theorem spectralFaceOfFrame_subset_unitSpectrahedron {V : Matrix (Fin n) (Fin r) ℝ}
     (hV : Vᵀ * V = 1) : spectralFaceOfFrame V ⊆ unitSpectrahedron (Fin n) := by
   rintro _ ⟨S, hS, rfl⟩; exact conjByOrthoCols_mem_unitSpectrahedron hV hS
+
 /-- Whenever `r ≤ n`, `spectralFaceSet G r` is contained in `unitSpectrahedron (Fin n)`. -/
 theorem spectralFaceSet_subset_unitSpectrahedron (G : SymmFrobenius (Fin n)) (hr : r ≤ n) :
     spectralFaceSet G r ⊆ unitSpectrahedron (Fin n) :=
@@ -774,23 +855,28 @@ theorem spectralFaceSet_subset_unitSpectrahedron (G : SymmFrobenius (Fin n)) (hr
 private def conjByOrthoColsLM (V : Matrix (Fin n) (Fin r) ℝ) :
     SymmFrobenius (Fin r) →ₗ[ℝ] SymmFrobenius (Fin n) :=
   ⟨⟨conjByOrthoCols V, conjByOrthoCols_add V⟩, conjByOrthoCols_smul V⟩
+
 private lemma spectralFaceOfFrame_eq_image (V : Matrix (Fin n) (Fin r) ℝ) :
     spectralFaceOfFrame V = conjByOrthoColsLM V '' unitSpectrahedron (Fin r) := by
   ext; simp [mem_spectralFaceOfFrame_iff, conjByOrthoColsLM, eq_comm]
+
 /-- `spectralFaceOfFrame V` is convex for every `V : Matrix (Fin n) (Fin r) ℝ`. -/
 theorem convex_spectralFaceOfFrame (V : Matrix (Fin n) (Fin r) ℝ) :
     Convex ℝ (spectralFaceOfFrame V) :=
   spectralFaceOfFrame_eq_image V ▸ convex_unitSpectrahedron.linear_image (conjByOrthoColsLM V)
+
 /-- `spectralFaceOfFrame V` is compact for every `V : Matrix (Fin n) (Fin r) ℝ`. -/
 theorem isCompact_spectralFaceOfFrame (V : Matrix (Fin n) (Fin r) ℝ) :
     IsCompact (spectralFaceOfFrame V) :=
   spectralFaceOfFrame_eq_image V ▸
     isCompact_unitSpectrahedron.image (LinearMap.continuous_of_finiteDimensional _)
+
 /-- For `1 ≤ r`, `spectralFaceOfFrame V` is nonempty. -/
 theorem spectralFaceOfFrame_nonempty (V : Matrix (Fin n) (Fin r) ℝ) (hr : 1 ≤ r) :
     (spectralFaceOfFrame V).Nonempty := by
   have : Nonempty (Fin r) := ⟨⟨0, hr⟩⟩
   obtain ⟨S, hS⟩ := unitSpectrahedron_nonempty (Fin r); exact ⟨conjByOrthoCols V S, S, hS, rfl⟩
+
 /-- **Frame invariance of principal spectral faces under a positive eigenvalue gap**: when
 `r < n` and `sortedEigNat G (n - r) < sortedEigNat G (n - 1 - r)`, every bottom eigenvector frame
 `V` satisfying `IsBottomEigFrame G V` satisfies `spectralFaceOfFrame V = spectralFaceSet G r`. -/
@@ -849,6 +935,7 @@ theorem spectralFaceOfFrame_eq_spectralFaceSet {G : SymmFrobenius (Fin n)}
 
 private def stdFrame (n r : ℕ) : Matrix (Fin n) (Fin r) ℝ :=
   Matrix.of fun a b ↦ if a.1 = b.1 then 1 else 0
+
 private lemma toMatrix_conjByOrthoCols_stdFrame (S : SymmFrobenius (Fin r)) (i k : Fin n) :
     (conjByOrthoCols (stdFrame n r) S).toMatrix i k =
       if hi : i.1 < r then if hk : k.1 < r then S.toMatrix ⟨i.1, hi⟩ ⟨k.1, hk⟩ else 0 else 0 := by
@@ -1090,6 +1177,7 @@ theorem exists_mem_spectralFaceSet_quad_growth (h1r : 1 ≤ r) (hrn : r < n)
   have hmul : (δ / 2) * ‖X - W‖ ^ 2 ≤ δ * τ := by
     rw [hiso]; linarith [mul_le_mul_of_nonneg_left hnormB (by positivity : 0 ≤ δ / 2)]
   rw [htr_id]; nlinarith
+
 /-- **Ding–Fei–Xu–Yang spectral-face quadratic growth** for any bottom eigenvector frame `V`. -/
 theorem exists_mem_spectralFaceOfFrame_quad_growth (h1r : 1 ≤ r) (hrn : r < n)
     (Y : SymmFrobenius (Fin n)) {δ : ℝ} (hδ0 : 0 < δ)
@@ -1099,6 +1187,7 @@ theorem exists_mem_spectralFaceOfFrame_quad_growth (h1r : 1 ≤ r) (hrn : r < n)
     ∃ W ∈ spectralFaceOfFrame V, (δ / 2) * ‖X - W‖ ^ 2 ≤ inner ℝ (X - W) Y := by
   rw [spectralFaceOfFrame_eq_spectralFaceSet hrn (by linarith) hV]
   exact exists_mem_spectralFaceSet_quad_growth h1r hrn Y hδ0 hδ hX
+
 /-- **Spectral-gap sharpness on `Fin 2`**: when `Y = I₂`, no `δ > 0` and no `2 × 1` orthonormal
 frame `V` satisfy the quadratic growth bound at `X = uniformState (Fin 2)`. -/
 theorem not_exists_mem_spectralFaceOfFrame_quad_growth_fin_two :
@@ -1190,6 +1279,7 @@ theorem apply_le_add_inner_gradient_add_div_norm_sq {C : Set E} (hC : Convex ℝ
       (fun t _ ↦ (hB_deriv t).continuousAt.continuousWithinAt)
       (fun t _ ↦ (hB_deriv t).hasDerivWithinAt) hbound (Set.right_mem_Icc.mpr zero_le_one)
     simpa [g, B] using hle
+
 /-- **First-order convexity inequality** on a Hilbert space: if `f : E → ℝ` is differentiable and
 convex on `C`, then `f x + inner ℝ (gradient f x) (y - x) ≤ f y` for all `x, y ∈ C`. -/
 theorem add_inner_gradient_le_of_convexOn {C : Set E} {f : E → ℝ} (hf : Differentiable ℝ f)
@@ -1198,12 +1288,15 @@ theorem add_inner_gradient_le_of_convexOn {C : Set E} {f : E → ℝ} (hf : Diff
   simpa only [InnerProductSpace.toDual_apply_apply, zero_div, zero_mul, add_zero] using
     (strongConvexOn_zero.mpr hconv).add_add_le_of_hasFDerivWithinAt hx hy
       (hf x).hasGradientAt.hasFDerivAt.hasFDerivWithinAt
+
 /-- The Hilbert-space *Frank–Wolfe duality gap* `sup_{y ∈ C} ⟪gradient f x, x - y⟫_ℝ`. -/
 noncomputable def frankWolfeGap (C : Set E) (f : E → ℝ) (x : E) : ℝ :=
   sSup ((fun y ↦ inner ℝ (gradient f x) (x - y)) '' C)
+
 /-- Definitional formula for `PaperLib.Optimization.frankWolfeGap`. -/
 lemma frankWolfeGap_def (C : Set E) (f : E → ℝ) (x : E) :
     frankWolfeGap C f x = sSup ((fun y ↦ inner ℝ (gradient f x) (x - y)) '' C) := (rfl)
+
 /-- On any bounded set `C : Set E`, the linearization image defining `frankWolfeGap C f x` is
 bounded above. -/
 theorem bddAbove_frankWolfeGap_image_of_isBounded {C : Set E} (hC : Bornology.IsBounded C)
@@ -1214,10 +1307,12 @@ theorem bddAbove_frankWolfeGap_image_of_isBounded {C : Set E} (hC : Bornology.Is
   calc inner ℝ (gradient f x) (x - y) ≤ ‖gradient f x‖ * ‖x - y‖ := real_inner_le_norm _ _
     _ ≤ ‖gradient f x‖ * (‖x‖ + ‖y‖) := mul_le_mul_of_nonneg_left (norm_sub_le x y) (norm_nonneg _)
     _ ≤ ‖gradient f x‖ * (‖x‖ + max R 0) := by gcongr
+
 /-- Every `y ∈ C` of a bounded set `C` gives a lower bound on `frankWolfeGap C f x`. -/
 theorem le_frankWolfeGap_of_isBounded {C : Set E} (hC : Bornology.IsBounded C) (f : E → ℝ)
     (x : E) {y : E} (hy : y ∈ C) : inner ℝ (gradient f x) (x - y) ≤ frankWolfeGap C f x :=
   le_csSup (bddAbove_frankWolfeGap_image_of_isBounded hC f x) (Set.mem_image_of_mem _ hy)
+
 /-- On a nonempty compact set `C`, the supremum defining `frankWolfeGap C f x` is attained. -/
 theorem exists_mem_eq_frankWolfeGap_of_isCompact {C : Set E} (hC : IsCompact C) (hne : C.Nonempty)
     (f : E → ℝ) (x : E) : ∃ s ∈ C, inner ℝ (gradient f x) (x - s) = frankWolfeGap C f x := by
@@ -1226,9 +1321,11 @@ theorem exists_mem_eq_frankWolfeGap_of_isCompact {C : Set E} (hC : IsCompact C) 
   obtain ⟨s, hsC, hsmax⟩ := hC.exists_isMaxOn hne hcont
   refine ⟨s, hsC, le_antisymm (le_frankWolfeGap_of_isBounded hC.isBounded f x hsC) ?_⟩
   rw [frankWolfeGap_def]; exact csSup_le (hne.image _) (by rintro _ ⟨y, hy, rfl⟩; exact hsmax hy)
+
 /-- At any feasible point `x ∈ C` of a compact set `C`, `0 ≤ frankWolfeGap C f x`. -/
 theorem frankWolfeGap_nonneg {C : Set E} (hC : IsCompact C) (f : E → ℝ) {x : E} (hx : x ∈ C) :
     0 ≤ frankWolfeGap C f x := by simpa using le_frankWolfeGap_of_isBounded hC.isBounded f x hx
+
 /-- **Frank–Wolfe primal suboptimality bound**: for compact `C`, differentiable convex `f`, and
 `x, y ∈ C`, `f x - f y ≤ frankWolfeGap C f x`. -/
 theorem sub_le_frankWolfeGap {C : Set E} (hC : IsCompact C) {f : E → ℝ} (hf : Differentiable ℝ f)
@@ -1238,12 +1335,14 @@ theorem sub_le_frankWolfeGap {C : Set E} (hC : IsCompact C) {f : E → ℝ} (hf 
   have h2 := le_frankWolfeGap_of_isBounded hC.isBounded f x hy
   linarith [show inner ℝ (gradient f x) (x - y) = -inner ℝ (gradient f x) (y - x) by
     rw [← inner_neg_right, neg_sub]]
+
 /-- **Frank–Wolfe suboptimality sandwich** at a constrained minimizer `xStar ∈ C`. -/
 theorem sub_le_frankWolfeGap_of_isMinOn {C : Set E} (hC : IsCompact C) {f : E → ℝ}
     (hf : Differentiable ℝ f) (hconv : ConvexOn ℝ C f) {x xStar : E} (hx : x ∈ C)
     (hxStar : xStar ∈ C) (hmin : IsMinOn f C xStar) :
     0 ≤ f x - f xStar ∧ f x - f xStar ≤ frankWolfeGap C f x :=
   ⟨sub_nonneg.mpr (hmin hx), sub_le_frankWolfeGap hC hf hconv hx hxStar⟩
+
 /-- First-order optimality characterization via `PaperLib.Optimization.frankWolfeGap` on compact
 convex `C`: at `x ∈ C`, `frankWolfeGap C f x = 0` holds if and only if `IsMinOn f C x`. -/
 theorem frankWolfeGap_eq_zero_iff_isMinOn {C : Set E} (hC : IsCompact C) {f : E → ℝ}

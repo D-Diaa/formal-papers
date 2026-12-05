@@ -50,11 +50,14 @@ def supportingHalfspace (f : StrongDual ℝ E) (c : ℝ) : Set E := {x | f x ≤
 
 theorem supportingHalfspace_def (f : StrongDual ℝ E) (c : ℝ) :
     f.supportingHalfspace c = {x | f x ≤ c} := rfl
+
 @[simp, grind =]
 theorem mem_supportingHalfspace_iff {f : StrongDual ℝ E} {c : ℝ} {x : E} :
     x ∈ f.supportingHalfspace c ↔ f x ≤ c := Iff.rfl
+
 theorem isClosed_supportingHalfspace (f : StrongDual ℝ E) (c : ℝ) :
     IsClosed (f.supportingHalfspace c) := isClosed_le f.continuous continuous_const
+
 theorem convex_supportingHalfspace (f : StrongDual ℝ E) (c : ℝ) :
     Convex ℝ (f.supportingHalfspace c) := (convex_Iic c).linear_preimage f.toLinearMap
 
@@ -114,17 +117,24 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 nonempty, compact, and a convex polyhedron (`TauCeti.IsConvexPolyhedron P`). -/
 def IsCompactPolyhedron (P : Set E) : Prop :=
   P.Nonempty ∧ IsCompact P ∧ TauCeti.IsConvexPolyhedron P
+
 theorem isCompactPolyhedron_def (P : Set E) :
     IsCompactPolyhedron P = (P.Nonempty ∧ IsCompact P ∧ TauCeti.IsConvexPolyhedron P) := rfl
+
 @[simp, grind =] theorem isCompactPolyhedron_iff {P : Set E} :
     IsCompactPolyhedron P ↔ P.Nonempty ∧ IsCompact P ∧ TauCeti.IsConvexPolyhedron P := Iff.rfl
+
 theorem IsCompactPolyhedron.nonempty {P : Set E} (hP : IsCompactPolyhedron P) : P.Nonempty := hP.1
+
 theorem IsCompactPolyhedron.isCompact {P : Set E} (hP : IsCompactPolyhedron P) : IsCompact P :=
   hP.2.1
+
 theorem IsCompactPolyhedron.isConvexPolyhedron {P : Set E} (hP : IsCompactPolyhedron P) :
     TauCeti.IsConvexPolyhedron P := hP.2.2
+
 theorem IsCompactPolyhedron.convex {P : Set E} (hP : IsCompactPolyhedron P) : Convex ℝ P :=
   hP.2.2.convex
+
 theorem IsCompactPolyhedron.isClosed {P : Set E} (hP : IsCompactPolyhedron P) : IsClosed P :=
   hP.2.2.isClosed
 
@@ -335,20 +345,27 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- **Affine dimension** `Module.finrank ℝ (vectorSpan ℝ P)` of a subset `P`. Under
 `[FiniteDimensional ℝ E]` this tracks the dimension of `affineSpan ℝ P`. -/
 noncomputable def affineDim (P : Set E) : ℕ := Module.finrank ℝ (vectorSpan ℝ P)
+
 theorem affineDim_def (P : Set E) : affineDim P = Module.finrank ℝ (vectorSpan ℝ P) := rfl
+
 theorem affineDim_eq_finrank_span_sub (P : Set E) :
     affineDim P = Module.finrank ℝ (Submodule.span ℝ {x : E | ∃ v ∈ P, ∃ w ∈ P, x = v - w}) := by
   rw [affineDim_def, vectorSpan_def]
   refine congr_arg (fun s : Set E ↦ Module.finrank ℝ (Submodule.span ℝ s)) ?_
   ext x; simp only [Set.mem_vsub, vsub_eq_sub, mem_ofPred_eq, eq_comm]
+
 theorem affineDim_eq_finrank_direction_affineSpan (P : Set E) :
     affineDim P = Module.finrank ℝ (affineSpan ℝ P).direction := by
   rw [affineDim_def, direction_affineSpan]
+
 @[simp] theorem affineDim_empty : affineDim (∅ : Set E) = 0 := by
   rw [affineDim_def, vectorSpan_empty, finrank_bot]
+
 @[simp] theorem affineDim_singleton (x : E) : affineDim ({x} : Set E) = 0 := by simp [affineDim]
+
 theorem affineDim_mono [FiniteDimensional ℝ E] {P Q : Set E} (h : P ⊆ Q) :
     affineDim P ≤ affineDim Q := Submodule.finrank_mono (vectorSpan_mono ℝ h)
+
 theorem affineDim_eq_zero_iff_subsingleton [FiniteDimensional ℝ E] {P : Set E} :
     affineDim P = 0 ↔ P.Subsingleton := by
   rw [affineDim_def, Submodule.finrank_eq_zero]
@@ -380,18 +397,23 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 
 /-- An **`i`-face** (`k`-face) of `P`: a nonempty face of `P` of affine dimension `i`. -/
 def IsKFace (P : Set E) (i : ℕ) (Q : Set E) : Prop := IsFace P Q ∧ Q.Nonempty ∧ affineDim Q = i
+
 theorem isKFace_def (P : Set E) (i : ℕ) (Q : Set E) :
     IsKFace P i Q = (IsFace P Q ∧ Q.Nonempty ∧ affineDim Q = i) := rfl
+
 @[simp, grind =] theorem isKFace_iff {P Q : Set E} {i : ℕ} :
     IsKFace P i Q ↔ IsFace P Q ∧ Q.Nonempty ∧ affineDim Q = i := Iff.rfl
 
 /-- A **facet** of `P`: a nonempty proper face with `affineDim Q + 1 = affineDim P`. -/
 def IsFacet (P Q : Set E) : Prop :=
   IsFace P Q ∧ Q.Nonempty ∧ Q ≠ P ∧ affineDim Q + 1 = affineDim P
+
 theorem isFacet_def (P Q : Set E) :
     IsFacet P Q = (IsFace P Q ∧ Q.Nonempty ∧ Q ≠ P ∧ affineDim Q + 1 = affineDim P) := rfl
+
 @[simp, grind =] theorem isFacet_iff {P Q : Set E} :
     IsFacet P Q ↔ IsFace P Q ∧ Q.Nonempty ∧ Q ≠ P ∧ affineDim Q + 1 = affineDim P := Iff.rfl
+
 theorem isFacet_iff_isKFace_sub_one {P Q : Set E} (hdim : 1 ≤ affineDim P) :
     IsFacet P Q ↔ IsKFace P (affineDim P - 1) Q :=
   ⟨fun ⟨hF, hne, _, hadd⟩ ↦ ⟨hF, hne, by omega⟩,
@@ -399,11 +421,14 @@ theorem isFacet_iff_isKFace_sub_one {P Q : Set E} (hdim : 1 ≤ affineDim P) :
 
 /-- An **edge** of `P`: a `1`-face of `P`. -/
 def IsEdge (P Q : Set E) : Prop := IsKFace P 1 Q
+
 theorem isEdge_def (P Q : Set E) : IsEdge P Q = IsKFace P 1 Q := rfl
+
 @[simp, grind =] theorem isEdge_iff {P Q : Set E} : IsEdge P Q ↔ IsKFace P 1 Q := Iff.rfl
 
 theorem IsFace.inter {P Q R : Set E} (hQ : IsFace P Q) (hR : IsFace P R) : IsFace P (Q ∩ R) :=
   IsExposed.inter hQ hR
+
 /-- The extreme points of a face `Q` of `P` are precisely the extreme points of `P` lying in `Q`. -/
 theorem IsFace.extremePoints_eq {P Q : Set E} (hQ : IsFace P Q) :
     Q.extremePoints ℝ = P.extremePoints ℝ ∩ Q := by
@@ -414,16 +439,19 @@ theorem IsFace.mem_left_of_open_combo {P F : Set E} (hF : IsFace P F)
     (hmem : (1 - t) • x + t • y ∈ F) : x ∈ F :=
   hF.isExtreme.left_mem_of_mem_openSegment hx hy hmem
     ⟨1 - t, t, sub_pos.mpr ht.2, ht.1, sub_add_cancel 1 t, rfl⟩
+
 theorem IsFace.mem_right_of_open_combo {P F : Set E} (hF : IsFace P F)
     {x y : E} (hx : x ∈ P) (hy : y ∈ P) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1)
     (hmem : (1 - t) • x + t • y ∈ F) : y ∈ F :=
   hF.isExtreme.right_mem_of_mem_openSegment hx hy hmem
     ⟨1 - t, t, sub_pos.mpr ht.2, ht.1, sub_add_cancel 1 t, rfl⟩
+
 theorem IsFace.mem_left_of_Ico_combo {P F : Set E} (hF : IsFace P F)
     {x y : E} (hx : x ∈ P) (hy : y ∈ P) {t : ℝ} (ht : t ∈ Ico (0 : ℝ) 1)
     (hmem : (1 - t) • x + t • y ∈ F) : x ∈ F :=
   (eq_or_lt_of_le ht.1).elim (fun h ↦ by simpa [← h] using hmem)
     (fun hp ↦ hF.mem_left_of_open_combo hx hy ⟨hp, ht.2⟩ hmem)
+
 theorem IsFace.mem_right_of_Ioc_combo {P F : Set E} (hF : IsFace P F)
     {x y : E} (hx : x ∈ P) (hy : y ∈ P) {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hmem : (1 - t) • x + t • y ∈ F) : y ∈ F :=
@@ -456,14 +484,20 @@ theorem IsCompactPolyhedron.of_isFace [T2Space E] {P Q : Set E}
 
 /-- The **minimal face** of `P` containing `x`: the intersection of all faces containing `x`. -/
 def minimalFace (P : Set E) (x : E) : Set E := ⋂₀ {F : Set E | IsFace P F ∧ x ∈ F}
+
 theorem minimalFace_def (P : Set E) (x : E) :
     minimalFace P x = ⋂₀ {F : Set E | IsFace P F ∧ x ∈ F} := rfl
+
 @[simp, grind =] theorem mem_minimalFace_iff {P : Set E} {x y : E} :
     y ∈ minimalFace P x ↔ ∀ F, IsFace P F → x ∈ F → y ∈ F := by simp [minimalFace]
+
 theorem mem_minimalFace (P : Set E) (x : E) : x ∈ minimalFace P x := fun _ h ↦ h.2
+
 theorem minimalFace_nonempty (P : Set E) (x : E) : (minimalFace P x).Nonempty := ⟨x, fun _ h ↦ h.2⟩
+
 theorem minimalFace_subset {P F : Set E} {x : E} (hF : IsFace P F) (hx : x ∈ F) :
     minimalFace P x ⊆ F := fun _ hy ↦ (mem_minimalFace_iff.mp hy) F hF hx
+
 theorem minimalFace_subset_self {P : Set E} {x : E} (hx : x ∈ P) : minimalFace P x ⊆ P :=
   minimalFace_subset (isFace_self P) hx
 

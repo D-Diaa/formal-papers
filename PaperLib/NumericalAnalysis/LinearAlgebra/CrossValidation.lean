@@ -71,33 +71,40 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n
 regularization parameter `lam : ℝ`. -/
 @[expose] noncomputable def dampedTikhonovMatrix (H : Matrix m n 𝕜) (lam : ℝ) : Matrix n m 𝕜 :=
   (Hᴴ * H + ((lam ^ 2 : ℝ) : 𝕜) • 1)⁻¹ * Hᴴ
+
 /-- Definitional formula for `Matrix.dampedTikhonovMatrix`. -/
 theorem dampedTikhonovMatrix_def (H : Matrix m n 𝕜) (lam : ℝ) :
     H.dampedTikhonovMatrix lam = (Hᴴ * H + ((lam ^ 2 : ℝ) : 𝕜) • 1)⁻¹ * Hᴴ := rfl
+
 /-- `H.dampedTikhonovMatrix lam` equals `H.tikhonovMatrix (lam ^ 2)`. -/
 theorem dampedTikhonovMatrix_eq_tikhonovMatrix (H : Matrix m n 𝕜) (lam : ℝ) :
     H.dampedTikhonovMatrix lam = H.tikhonovMatrix (lam ^ 2) := by
   rw [dampedTikhonovMatrix_def, tikhonovMatrix_def]
+
 /-- The squared-parameter Tikhonov operator of the zero matrix vanishes for every `lam : ℝ`. -/
 @[simp, grind =] theorem dampedTikhonovMatrix_zero_left (lam : ℝ) :
     (0 : Matrix m n 𝕜).dampedTikhonovMatrix lam = 0 := by
   rw [dampedTikhonovMatrix_eq_tikhonovMatrix, tikhonovMatrix_zero_matrix]
+
 /-- Evenness of the squared-parameter Tikhonov operator: replacing `lam` by `-lam` leaves
 `H.dampedTikhonovMatrix` unchanged. -/
 @[simp, grind =] theorem dampedTikhonovMatrix_neg (H : Matrix m n 𝕜) (lam : ℝ) :
     H.dampedTikhonovMatrix (-lam) = H.dampedTikhonovMatrix lam := by
   rw [dampedTikhonovMatrix_def, dampedTikhonovMatrix_def, neg_sq]
+
 /-- When `H.mulVec` is injective (full column rank), the undamped operator
 `H.dampedTikhonovMatrix 0` coincides with the Moore–Penrose pseudoinverse `H.pinv`. -/
 theorem dampedTikhonovMatrix_zero_of_mulVec_injective {H : Matrix m n 𝕜}
     (hH : Function.Injective H.mulVec) :
     H.dampedTikhonovMatrix 0 = H.pinv := by
   rw [dampedTikhonovMatrix_def, pinv_eq_of_mulVec_injective hH]; simp
+
 /-- For `lam ≠ 0`, the damped Gram matrix `Hᴴ * H + ((lam ^ 2 : ℝ) : 𝕜) • 1` is nonsingular. -/
 theorem isUnit_conjTranspose_mul_self_add_sq_smul_one (H : Matrix m n 𝕜) {lam : ℝ}
     (hlam : lam ≠ 0) :
     IsUnit (Hᴴ * H + ((lam ^ 2 : ℝ) : 𝕜) • 1) :=
   isUnit_conjTranspose_mul_self_add_smul_one H (sq_pos_of_ne_zero hlam)
+
 /-- As `lam → 0` through `𝓝[≠] 0`, `H.dampedTikhonovMatrix lam` converges to `H.pinv`. -/
 theorem tendsto_dampedTikhonovMatrix_nhdsWithin_ne_zero (H : Matrix m n 𝕜) :
     Tendsto (fun lam : ℝ ↦ H.dampedTikhonovMatrix lam) (𝓝[≠] 0) (𝓝 H.pinv) := by
@@ -121,6 +128,7 @@ theorem dampedTikhonovMatrix_eq_conjTranspose_mul_inv (H : Matrix m n 𝕜) {lam
     H.dampedTikhonovMatrix lam = Hᴴ * (H * Hᴴ + ((lam ^ 2 : ℝ) : 𝕜) • 1)⁻¹ := by
   rw [dampedTikhonovMatrix_eq_tikhonovMatrix]
   exact tikhonovMatrix_eq_conjTranspose_mul_inv H (sq_pos_of_ne_zero hlam)
+
 /-- **Exact quadratic excess identity for squared-parameter Tikhonov regularization.** For
 `lam ≠ 0` and `y_lam := (H.dampedTikhonovMatrix lam).toEuclideanLin d`, every
 `y : EuclideanSpace 𝕜 n` satisfies
@@ -139,6 +147,7 @@ theorem dampedTikhonovObjective_sub_dampedTikhonovMatrix (H : Matrix m n 𝕜)
   rw [tikhonovObjective_def, tikhonovObjective_def, ← dampedTikhonovMatrix_eq_tikhonovMatrix,
     norm_sub_rev (H.toEuclideanLin y) d, norm_sub_rev (H.toEuclideanLin y_lam) d] at hid
   exact hid
+
 /-- **Global optimality of `(H.dampedTikhonovMatrix lam).toEuclideanLin d`.** For `lam ≠ 0`,
 `y_lam = (H.dampedTikhonovMatrix lam).toEuclideanLin d` minimizes
 `y ↦ ‖d - H.toEuclideanLin y‖ ^ 2 + lam ^ 2 * ‖y‖ ^ 2` over `EuclideanSpace 𝕜 n`. -/
@@ -153,6 +162,7 @@ theorem isLeast_dampedTikhonovObjective (H : Matrix m n 𝕜) (d : EuclideanSpac
       fun y : EuclideanSpace 𝕜 n ↦ ‖d - H.toEuclideanLin y‖ ^ 2 + lam ^ 2 * ‖y‖ ^ 2 := by
     ext y; rw [tikhonovObjective_def, norm_sub_rev]
   rwa [hfun, ← dampedTikhonovMatrix_eq_tikhonovMatrix] at h
+
 /-- **Uniqueness of the damped Tikhonov minimizer.** For `lam ≠ 0`, a vector
 `y : EuclideanSpace 𝕜 n` attains the minimum of
 `y ↦ ‖d - H.toEuclideanLin y‖ ^ 2 + lam ^ 2 * ‖y‖ ^ 2` if and only if
@@ -166,12 +176,14 @@ theorem dampedTikhonovObjective_eq_iff (H : Matrix m n 𝕜) (d : EuclideanSpace
   simpa only [tikhonovObjective_def, norm_sub_rev _ d,
     ← dampedTikhonovMatrix_eq_tikhonovMatrix] using
     tikhonovObjective_eq_iff H d (sq_pos_of_ne_zero hlam) y
+
 /-- When `H.mulVec` is injective, `(H.dampedTikhonovMatrix 0).toEuclideanLin d` equals
 `H.pinv.toEuclideanLin d`. -/
 theorem dampedTikhonovMatrix_zero_toEuclideanLin_of_mulVec_injective {H : Matrix m n 𝕜}
     (hH : Function.Injective H.mulVec) (d : EuclideanSpace 𝕜 m) :
     (H.dampedTikhonovMatrix 0).toEuclideanLin d = H.pinv.toEuclideanLin d := by
   rw [dampedTikhonovMatrix_zero_of_mulVec_injective hH]
+
 /-- **Undamped full-column-rank least-squares optimality.** When `H.mulVec` is injective,
 `(H.dampedTikhonovMatrix 0).toEuclideanLin d` minimizes `y ↦ ‖d - H.toEuclideanLin y‖ ^ 2` over
 `EuclideanSpace 𝕜 n`. -/
@@ -184,6 +196,7 @@ theorem isLeast_norm_sub_sq_dampedTikhonovMatrix_zero {H : Matrix m n 𝕜}
   dsimp only
   rw [dampedTikhonovMatrix_zero_of_mulVec_injective hH, norm_sub_rev d, norm_sub_rev d]
   exact pow_le_pow_left₀ (norm_nonneg _) (isLeastSquaresSol_pinv H d y) 2
+
 /-- **Uniqueness of the undamped full-column-rank least-squares minimizer.** When `H.mulVec` is
 injective, a vector `y : EuclideanSpace 𝕜 n` attains the minimum squared residual
 `‖d - H.toEuclideanLin ((H.dampedTikhonovMatrix 0).toEuclideanLin d)‖ ^ 2` if and only if
@@ -203,6 +216,7 @@ theorem norm_sub_sq_eq_dampedTikhonovMatrix_zero_iff {H : Matrix m n 𝕜}
   have hmv : H.mulVec (y - H.pinv.toEuclideanLin d).ofLp = H.mulVec 0 := by
     simpa only [toLpLin_apply, WithLp.toLp_eq_zero, mulVec_zero] using hHy
   exact sub_eq_zero.mp ((WithLp.ofLp_injective 2) (hH hmv))
+
 /-- As `lam → 0` through `𝓝[≠] 0`, `(H.dampedTikhonovMatrix lam).toEuclideanLin d` converges to
 `H.pinv.toEuclideanLin d` in `EuclideanSpace 𝕜 n`. -/
 theorem tendsto_dampedTikhonovMatrix_toEuclideanLin_nhdsWithin_ne_zero (H : Matrix m n 𝕜)
@@ -228,16 +242,21 @@ variable {k : ℕ} {R : Type*} [Zero R]
 leading `k × k` block and a zero bottom row. -/
 @[expose] def tallDiag (σ : Fin k → R) : Matrix (Fin (k + 1)) (Fin k) R :=
   Matrix.of fun (i : Fin (k + 1)) (j : Fin k) ↦ if (i : ℕ) = (j : ℕ) then σ j else 0
+
 /-- Definitional formula for `Matrix.tallDiag`. -/
 theorem tallDiag_def (σ : Fin k → R) :
     tallDiag σ =
       Matrix.of fun (i : Fin (k + 1)) (j : Fin k) ↦ if (i : ℕ) = (j : ℕ) then σ j else 0 := rfl
+
 @[simp, grind =] theorem tallDiag_apply (σ : Fin k → R) (i : Fin (k + 1)) (j : Fin k) :
     tallDiag σ i j = if (i : ℕ) = (j : ℕ) then σ j else 0 := rfl
+
 @[simp, grind =] theorem tallDiag_zero : tallDiag (0 : Fin k → R) = 0 := by ext i j; simp
+
 /-- The `(j.castSucc, j)`-entry of `tallDiag σ` is `σ j`. -/
 theorem tallDiag_castSucc_self (σ : Fin k → R) (j : Fin k) :
     tallDiag σ j.castSucc j = σ j := by simp
+
 /-- Every entry in the last row `Fin.last k` of `tallDiag σ` vanishes. -/
 theorem tallDiag_last_left (σ : Fin k → R) (j : Fin k) :
     tallDiag σ (Fin.last k) j = 0 := by simp [ne_of_gt j.isLt]
@@ -339,6 +358,7 @@ a decomposition with `∀ i, 0 ≤ σ i`. -/
     (V : Matrix (Fin k) (Fin k) ℝ) : Prop :=
   U ∈ Matrix.orthogonalGroup (Fin (k + 1)) ℝ ∧
     V ∈ Matrix.orthogonalGroup (Fin k) ℝ ∧ H = U * tallDiag σ * Vᵀ
+
 /-- Definitional unfolding of `Matrix.IsTallFullSVD`. -/
 theorem isTallFullSVD_def {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) ℝ)
     (U : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (σ : Fin k → ℝ)
@@ -346,6 +366,7 @@ theorem isTallFullSVD_def {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) ℝ)
     H.IsTallFullSVD U σ V ↔
       U ∈ Matrix.orthogonalGroup (Fin (k + 1)) ℝ ∧
         V ∈ Matrix.orthogonalGroup (Fin k) ℝ ∧ H = U * tallDiag σ * Vᵀ := Iff.rfl
+
 /-- Characterization of `Matrix.IsTallFullSVD` in terms of orthogonal factors `U`, `V` and
 `H = U * tallDiag σ * Vᵀ`. -/
 theorem isTallFullSVD_iff {k : ℕ} {H : Matrix (Fin (k + 1)) (Fin k) ℝ}
@@ -354,6 +375,7 @@ theorem isTallFullSVD_iff {k : ℕ} {H : Matrix (Fin (k + 1)) (Fin k) ℝ}
     H.IsTallFullSVD U σ V ↔
       U ∈ Matrix.orthogonalGroup (Fin (k + 1)) ℝ ∧
         V ∈ Matrix.orthogonalGroup (Fin k) ℝ ∧ H = U * tallDiag σ * Vᵀ := Iff.rfl
+
 /-- **Canonical tall full SVD with operator singular values.** Every matrix
 `H : Matrix (Fin (k + 1)) (Fin k) ℝ` admits orthogonal matrices `U ∈ O(k + 1)` and `V ∈ O(k)` such
 that `H.IsTallFullSVD U (fun i ↦ (toEuclideanLin H).singularValues i) V`. -/
@@ -383,6 +405,7 @@ theorem exists_isTallFullSVD_singularValues {k : ℕ} (H : Matrix (Fin (k + 1)) 
     LinearMap.toMatrix_comp e.toBasis e.toBasis f.toBasis,
     LinearMap.toMatrix_comp e.toBasis f.toBasis f.toBasis,
     LinearMap.toMatrix_toLin, Matrix.mul_assoc] using hmat
+
 /-- **Existence of tall `(k + 1) × k` full singular value decompositions.** Every matrix
 `H : Matrix (Fin (k + 1)) (Fin k) ℝ` admits `U ∈ O(k + 1)`, nonnegative singular values
 `σ : Fin k → ℝ` (`∀ i, 0 ≤ σ i`), and `V ∈ O(k)` satisfying `H.IsTallFullSVD U σ V`. -/
@@ -390,6 +413,7 @@ theorem exists_isTallFullSVD {k : ℕ} (H : Matrix (Fin (k + 1)) (Fin k) ℝ) :
     ∃ U σ V, (∀ i, 0 ≤ σ i) ∧ H.IsTallFullSVD U σ V :=
   let ⟨U, V, h⟩ := H.exists_isTallFullSVD_singularValues
   ⟨U, _, V, fun i ↦ (toEuclideanLin H).singularValues_nonneg i, h⟩
+
 /-- Whenever `lam ≠ 0`, every denominator `σ i ^ 2 + lam ^ 2` is strictly positive and hence
 nonzero. -/
 theorem forall_sq_add_sq_ne_zero_of_ne_zero {ι : Type*} (σ : ι → ℝ) {lam : ℝ} (hlam : lam ≠ 0)
@@ -428,6 +452,7 @@ theorem transpose_mul_self_add_sq_smul_one_eq_of_isTallFullSVD
       V * diagonal (fun _ ↦ lam ^ 2) * Vᵀ := by
     rw [hd, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hVVt]
   rw [hgram, hshift, ← Matrix.add_mul, ← Matrix.mul_add, diagonal_add]
+
 /-- Under `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, the inverse damped Gram matrix
 is `V * diagonal (fun i ↦ (σ i ^ 2 + lam ^ 2)⁻¹) * Vᵀ`. -/
 theorem inv_transpose_mul_self_add_sq_smul_one_eq_of_isTallFullSVD
@@ -452,6 +477,7 @@ theorem inv_transpose_mul_self_add_sq_smul_one_eq_of_isTallFullSVD
             exact congrArg diagonal (funext fun i ↦ mul_inv_cancel₀ (hden i))
           rw [h1]
     _ = 1 := by rw [Matrix.mul_one, hVVt]
+
 /-- **Spectral Tikhonov operator factorization.** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`,
 `H.dampedTikhonovMatrix lam = V * diagonal (fun i ↦ (σ i ^ 2 + lam ^ 2)⁻¹) * (tallDiag σ)ᵀ * Uᵀ`. -/
@@ -468,6 +494,7 @@ theorem dampedTikhonovMatrix_eq_of_isTallFullSVD
           simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
     _ = V * diagonal (fun i ↦ (σ i ^ 2 + lam ^ 2)⁻¹) * (tallDiag σ)ᵀ * Uᵀ := by
           rw [hVtV, Matrix.mul_one]
+
 /-- **Spectral filter-factor vector action (`mulVec`).** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every `d : Fin (k + 1) → ℝ`,
 `(H.dampedTikhonovMatrix lam) *ᵥ d =
@@ -480,6 +507,7 @@ theorem dampedTikhonovMatrix_mulVec_of_isTallFullSVD
   rw [dampedTikhonovMatrix_eq_of_isTallFullSVD hH hden, ← mulVec_mulVec, ← mulVec_mulVec,
     ← mulVec_mulVec]
   congr 1; ext i; rw [mulVec_diagonal, transpose_tallDiag_mulVec]; ring
+
 /-- **Spectral filter-factor vector action (`toEuclideanLin`).** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every `d : EuclideanSpace ℝ (Fin (k + 1))`,
 `(H.dampedTikhonovMatrix lam).toEuclideanLin d =
@@ -492,6 +520,7 @@ theorem dampedTikhonovMatrix_toEuclideanLin_of_isTallFullSVD
       V.toEuclideanLin (WithLp.toLp 2 fun i ↦
         (σ i / (σ i ^ 2 + lam ^ 2)) * (Uᵀ *ᵥ d.ofLp) i.castSucc) :=
   (WithLp.ofLp_injective 2) (dampedTikhonovMatrix_mulVec_of_isTallFullSVD hH hden d.ofLp)
+
 /-- **Spectral factorization of the Tikhonov influence matrix `H * H.dampedTikhonovMatrix lam`.**
 Under `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`,
 `H * H.dampedTikhonovMatrix lam =
@@ -514,6 +543,7 @@ theorem mul_dampedTikhonovMatrix_eq_of_isTallFullSVD
           rw [tallDiag_mul_transpose_tallDiag]; congr 2
           refine congrArg diagonal (funext fun j ↦ Fin.lastCases (by simp) (fun i ↦ ?_) j)
           simp only [Fin.lastCases_castSucc]; ring
+
 /-- **Spectral factorization of the weighted residual influence matrix.** Under
 `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every weight `ω : ℝ`,
 `1 - ω • (H * H.dampedTikhonovMatrix lam) =
@@ -539,6 +569,7 @@ theorem one_sub_smul_mul_dampedTikhonovMatrix_eq_of_isTallFullSVD
   rw [← Matrix.sub_mul, ← Matrix.mul_sub, diagonal_sub]; congr 2
   refine congrArg diagonal (funext fun j ↦ Fin.lastCases (by simp) (fun i ↦ ?_) j)
   simp only [Fin.lastCases_castSucc]; have hi := hden i; field_simp [hi]; ring
+
 /-- **Spectral factorization of `1 - H * H.dampedTikhonovMatrix lam`.** Under
 `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`,
 `1 - H * H.dampedTikhonovMatrix lam =
@@ -549,6 +580,7 @@ theorem one_sub_mul_dampedTikhonovMatrix_eq_of_isTallFullSVD
       U * diagonal (Fin.lastCases 1 fun i ↦ lam ^ 2 / (σ i ^ 2 + lam ^ 2)) * Uᵀ := by
   simpa only [one_smul, sub_self, zero_mul, zero_add] using
     one_sub_smul_mul_dampedTikhonovMatrix_eq_of_isTallFullSVD hH hden 1
+
 /-- **Spectral Tikhonov residual norm squared identity.** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every `d : EuclideanSpace ℝ (Fin (k + 1))`,
 `‖(1 - H * H.dampedTikhonovMatrix lam).toEuclideanLin d‖ ^ 2 =
@@ -568,6 +600,7 @@ theorem norm_one_sub_mul_dampedTikhonovMatrix_toEuclideanLin_sq_of_isTallFullSVD
   rw [hcomp, norm_orthogonal_toEuclideanLin hH.1, EuclideanSpace.norm_sq_eq, Fin.sum_univ_castSucc]
   simp only [f, toLpLin_apply, WithLp.ofLp_toLp, mulVec_diagonal, Real.norm_eq_abs, sq_abs,
     Fin.lastCases_castSucc, Fin.lastCases_last, one_mul]
+
 /-- **Spectral residual norm squared for scaled first basis vectors `β • e_0`.** Under
 `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every `β : ℝ`,
 `‖(1 - H * H.dampedTikhonovMatrix lam).toEuclideanLin (β • EuclideanSpace.single 0 1)‖ ^ 2 =
@@ -585,6 +618,7 @@ theorem norm_one_sub_mul_dampedTikhonovMatrix_smul_single_zero_sq_of_isTallFullS
       (Uᵀ *ᵥ (EuclideanSpace.single (0 : Fin (k + 1)) (1 : ℝ)).ofLp) j = U 0 j := by
     rw [EuclideanSpace.single, PiLp.ofLp_single, mulVec_single_one]; rfl
   simp only [hcol]
+
 /-- **Spectral trace of the Tikhonov influence matrix.** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`,
 `Matrix.trace (H * H.dampedTikhonovMatrix lam) = ∑ i : Fin k, (σ i ^ 2 / (σ i ^ 2 + lam ^ 2))`. -/
@@ -594,6 +628,7 @@ theorem trace_mul_dampedTikhonovMatrix_of_isTallFullSVD
       ∑ i : Fin k, (σ i ^ 2 / (σ i ^ 2 + lam ^ 2)) := by
   rw [mul_dampedTikhonovMatrix_eq_of_isTallFullSVD hH hden, trace_orthogonal_conj hH.1,
     trace_diagonal, Fin.sum_univ_castSucc]; simp
+
 /-- **Complementary spectral trace formula for `H * H.dampedTikhonovMatrix lam`.** Under
 `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`,
 `Matrix.trace (H * H.dampedTikhonovMatrix lam) =
@@ -608,6 +643,7 @@ theorem trace_mul_dampedTikhonovMatrix_eq_sub_of_isTallFullSVD
     have hi := hden i; field_simp [hi]; ring
   simp only [hterm, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, mul_one]
+
 /-- **Weighted influence trace identity.** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every weight `ω : ℝ`,
 `Matrix.trace (1 - ω • (H * H.dampedTikhonovMatrix lam)) =
@@ -618,6 +654,7 @@ theorem trace_one_sub_smul_mul_dampedTikhonovMatrix_of_isTallFullSVD
       1 + ∑ i : Fin k, (((1 - ω) * σ i ^ 2 + lam ^ 2) / (σ i ^ 2 + lam ^ 2)) := by
   rw [one_sub_smul_mul_dampedTikhonovMatrix_eq_of_isTallFullSVD hH hden ω,
     trace_orthogonal_conj hH.1, trace_diagonal, Fin.sum_univ_castSucc]; simp [add_comm]
+
 /-- **Standard (`ω = 1`) residual influence trace identity.** Under `H.IsTallFullSVD U σ V` and
 `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`,
 `Matrix.trace (1 - H * H.dampedTikhonovMatrix lam) =
@@ -628,6 +665,7 @@ theorem trace_one_sub_mul_dampedTikhonovMatrix_of_isTallFullSVD
       1 + ∑ i : Fin k, (lam ^ 2 / (σ i ^ 2 + lam ^ 2)) := by
   simpa only [one_smul, sub_self, zero_mul, zero_add] using
     trace_one_sub_smul_mul_dampedTikhonovMatrix_of_isTallFullSVD hH hden 1
+
 /-- Under `H.IsTallFullSVD U σ V`, `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, and `ω ≤ 1`, the weighted
 influence trace is bounded below by `1`. -/
 theorem one_le_trace_one_sub_smul_mul_dampedTikhonovMatrix_of_isTallFullSVD
@@ -651,6 +689,7 @@ theorem one_le_trace_one_sub_smul_mul_dampedTikhonovMatrix {k : ℕ}
   obtain ⟨U, σ, V, -, hH⟩ := H.exists_isTallFullSVD
   exact one_le_trace_one_sub_smul_mul_dampedTikhonovMatrix_of_isTallFullSVD hH
     (forall_sq_add_sq_ne_zero_of_ne_zero σ hlam) hω
+
 /-- For every `H : Matrix (Fin (k + 1)) (Fin k) ℝ` and `lam ≠ 0`,
 `1 ≤ Matrix.trace (1 - H * H.dampedTikhonovMatrix lam)`. -/
 theorem one_le_trace_one_sub_mul_dampedTikhonovMatrix {k : ℕ}
@@ -658,12 +697,14 @@ theorem one_le_trace_one_sub_mul_dampedTikhonovMatrix {k : ℕ}
     1 ≤ Matrix.trace (1 - H * H.dampedTikhonovMatrix lam) := by
   simpa only [one_smul] using
     one_le_trace_one_sub_smul_mul_dampedTikhonovMatrix H hlam le_rfl
+
 /-- Strict positivity of the weighted influence trace for `lam ≠ 0` and `ω ≤ 1`, ensuring that the
 weighted GCV denominator never triggers division by zero. -/
 theorem trace_one_sub_smul_mul_dampedTikhonovMatrix_pos {k : ℕ}
     (H : Matrix (Fin (k + 1)) (Fin k) ℝ) {lam ω : ℝ} (hlam : lam ≠ 0) (hω : ω ≤ 1) :
     0 < Matrix.trace (1 - ω • (H * H.dampedTikhonovMatrix lam)) :=
   zero_lt_one.trans_le (one_le_trace_one_sub_smul_mul_dampedTikhonovMatrix H hlam hω)
+
 /-- Nonvanishing of the squared weighted influence trace denominator for `lam ≠ 0` and `ω ≤ 1`. -/
 theorem sq_trace_one_sub_smul_mul_dampedTikhonovMatrix_ne_zero {k : ℕ}
     (H : Matrix (Fin (k + 1)) (Fin k) ℝ) {lam ω : ℝ} (hlam : lam ≠ 0) (hω : ω ≤ 1) :
@@ -686,50 +727,63 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (ω lam : ℝ) : ℝ :=
   (Fintype.card n : ℝ) * ‖(1 - H * H.dampedTikhonovMatrix lam).toEuclideanLin d‖ ^ 2 /
     (Matrix.trace (1 - ω • (H * H.dampedTikhonovMatrix lam))) ^ 2
+
 /-- Definitional formula for `Matrix.weightedGCV`. -/
 theorem weightedGCV_def (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (ω lam : ℝ) :
     H.weightedGCV d ω lam =
       (Fintype.card n : ℝ) * ‖(1 - H * H.dampedTikhonovMatrix lam).toEuclideanLin d‖ ^ 2 /
         (Matrix.trace (1 - ω • (H * H.dampedTikhonovMatrix lam))) ^ 2 := rfl
+
 /-- The *standard generalized cross-validation* (GCV) functional `H.standardGCV d lam`, defined as
 `H.weightedGCV d 1 lam`. -/
 @[expose] noncomputable def standardGCV (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m)
     (lam : ℝ) : ℝ :=
   H.weightedGCV d 1 lam
+
 /-- Definitional formula for `Matrix.standardGCV`. -/
 theorem standardGCV_def (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (lam : ℝ) :
     H.standardGCV d lam = H.weightedGCV d 1 lam := rfl
+
 /-- At unit weight `ω = 1`, `Matrix.weightedGCV` reduces to `Matrix.standardGCV`. -/
 @[simp, grind =] theorem weightedGCV_one (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (lam : ℝ) :
     H.weightedGCV d 1 lam = H.standardGCV d lam := rfl
+
 /-- Expanded ratio formula for `Matrix.standardGCV`. -/
 theorem standardGCV_eq (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (lam : ℝ) :
     H.standardGCV d lam =
       (Fintype.card n : ℝ) * ‖(1 - H * H.dampedTikhonovMatrix lam).toEuclideanLin d‖ ^ 2 /
         (Matrix.trace (1 - H * H.dampedTikhonovMatrix lam)) ^ 2 := by
   rw [standardGCV_def, weightedGCV_def, one_smul]
+
 @[simp, grind =] theorem weightedGCV_zero_vec (H : Matrix m n ℝ) (ω lam : ℝ) :
     H.weightedGCV 0 ω lam = 0 := by simp [weightedGCV_def]
+
 @[simp, grind =] theorem standardGCV_zero_vec (H : Matrix m n ℝ) (lam : ℝ) :
     H.standardGCV 0 lam = 0 := by rw [standardGCV_def, weightedGCV_zero_vec]
+
 @[simp, grind =] theorem weightedGCV_neg_lam (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m)
     (ω lam : ℝ) :
     H.weightedGCV d ω (-lam) = H.weightedGCV d ω lam := by simp [weightedGCV_def]
+
 @[simp, grind =] theorem standardGCV_neg_lam (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (lam : ℝ) :
     H.standardGCV d (-lam) = H.standardGCV d lam := by
   rw [standardGCV_def, weightedGCV_neg_lam, standardGCV_def]
+
 /-- Quadratic homogeneity of `Matrix.weightedGCV` in the data vector `d`. -/
 theorem weightedGCV_smul_vec (H : Matrix m n ℝ) (c : ℝ) (d : EuclideanSpace ℝ m) (ω lam : ℝ) :
     H.weightedGCV (c • d) ω lam = c ^ 2 * H.weightedGCV d ω lam := by
   rw [weightedGCV_def, weightedGCV_def, map_smul, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   ring
+
 /-- Quadratic homogeneity of `Matrix.standardGCV` in the data vector `d`. -/
 theorem standardGCV_smul_vec (H : Matrix m n ℝ) (c : ℝ) (d : EuclideanSpace ℝ m) (lam : ℝ) :
     H.standardGCV (c • d) lam = c ^ 2 * H.standardGCV d lam :=
   H.weightedGCV_smul_vec c d 1 lam
+
 /-- `Matrix.weightedGCV` is nonnegative for all matrices, data vectors, weights, and parameters. -/
 theorem weightedGCV_nonneg (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (ω lam : ℝ) :
     0 ≤ H.weightedGCV d ω lam := by rw [weightedGCV_def]; positivity
+
 /-- `Matrix.standardGCV` is nonnegative for all matrices, data vectors, and parameters. -/
 theorem standardGCV_nonneg (H : Matrix m n ℝ) (d : EuclideanSpace ℝ m) (lam : ℝ) :
     0 ≤ H.standardGCV d lam :=
@@ -755,6 +809,7 @@ theorem weightedGCV_eq_of_isTallFullSVD
   rw [weightedGCV_def, Fintype.card_fin,
     norm_one_sub_mul_dampedTikhonovMatrix_toEuclideanLin_sq_of_isTallFullSVD hH hden d,
     trace_one_sub_smul_mul_dampedTikhonovMatrix_of_isTallFullSVD hH hden ω]
+
 /-- **Closed-form SVD formula for `Matrix.weightedGCV` on `β • e_0`.** Under
 `H.IsTallFullSVD U σ V` and `∀ i, σ i ^ 2 + lam ^ 2 ≠ 0`, for every `β ω : ℝ`,
 `H.weightedGCV (β • EuclideanSpace.single 0 1) ω lam` factors out `β ^ 2` and depends only on `σ`
@@ -768,6 +823,7 @@ theorem weightedGCV_smul_single_zero_eq_of_isTallFullSVD
   rw [weightedGCV_def, Fintype.card_fin,
     norm_one_sub_mul_dampedTikhonovMatrix_smul_single_zero_sq_of_isTallFullSVD hH hden β,
     trace_one_sub_smul_mul_dampedTikhonovMatrix_of_isTallFullSVD hH hden ω, ← mul_assoc]
+
 /-- **Closed-form SVD formula for `Matrix.standardGCV` on `(k + 1) × k` matrices.** -/
 theorem standardGCV_eq_of_isTallFullSVD
     (hH : H.IsTallFullSVD U σ V) {lam : ℝ} (hden : ∀ i : Fin k, σ i ^ 2 + lam ^ 2 ≠ 0)
@@ -778,6 +834,7 @@ theorem standardGCV_eq_of_isTallFullSVD
       (1 + ∑ i : Fin k, (lam ^ 2 / (σ i ^ 2 + lam ^ 2))) ^ 2 := by
   simpa only [standardGCV_def, sub_self, zero_mul, zero_add] using
     weightedGCV_eq_of_isTallFullSVD hH hden d 1
+
 /-- **Closed-form SVD formula for `Matrix.standardGCV` on `β • e_0`.** -/
 theorem standardGCV_smul_single_zero_eq_of_isTallFullSVD
     (hH : H.IsTallFullSVD U σ V) {lam : ℝ} (hden : ∀ i : Fin k, σ i ^ 2 + lam ^ 2 ≠ 0) (β : ℝ) :
@@ -832,6 +889,7 @@ theorem weightedGCV_pos {k : ℕ} (hk : 0 < k) (H : Matrix (Fin (k + 1)) (Fin k)
     rw [Fintype.card_fin]; exact Nat.cast_pos.mpr hk
   rw [weightedGCV_def]
   exact div_pos (mul_pos hk_pos hres_pos) htr_pos
+
 /-- **Intrinsic strict positivity of `Matrix.standardGCV` on `(k + 1) × k` matrices.** -/
 theorem standardGCV_pos {k : ℕ} (hk : 0 < k) (H : Matrix (Fin (k + 1)) (Fin k) ℝ)
     {d : EuclideanSpace ℝ (Fin (k + 1))} (hd : d ≠ 0) {lam : ℝ} (hlam : lam ≠ 0) :
@@ -848,6 +906,7 @@ section Witnesses
 theorem isTallFullSVD_fin_two_one_witness :
     (tallDiag ![(1 : ℝ)]).IsTallFullSVD 1 ![(1 : ℝ)] 1 :=
   ⟨Submonoid.one_mem _, Submonoid.one_mem _, by simp⟩
+
 /-- Explicit `Fin 2 × Fin 1` evaluation and strict positivity witness for `Matrix.standardGCV`:
 for `H = tallDiag ![1]`, `d = EuclideanSpace.single 0 1`, and `lam = 1`,
 `H.standardGCV d 1 = 1 / 9 > 0`. -/
@@ -863,6 +922,7 @@ theorem standardGCV_fin_two_one_witness :
     simp only [Nat.cast_one, Fin.sum_univ_one, Fin.castSucc_zero, Fin.last, Matrix.one_apply]
     norm_num
   exact ⟨heval, heval ▸ by norm_num⟩
+
 /-- Positive witness for `Matrix.IsTallFullSVD` on nontrivial `Fin 3 × Fin 2` spaces, with a
 non-identity left orthogonal factor `U` swapping the first two coordinates. -/
 theorem exists_isTallFullSVD_fin_three_two :
@@ -888,6 +948,7 @@ theorem exists_isTallFullSVD_fin_three_two :
     simp [U] at h00
   have hσ : ∀ i : Fin 2, 0 < σ i := fun i ↦ by fin_cases i <;> norm_num [σ]
   exact ⟨H, U, σ, 1, hH0, hU1, hσ, hU, Submonoid.one_mem _, by simp [H]⟩
+
 /-- Negative witnesses for `Matrix.IsTallFullSVD` on `Fin 3 × Fin 2`: both non-orthogonal factors
 (`U = 0`) and mismatched singular values with orthogonal factors (`U = 1`, `V = 1`, `σ = 0`) fail
 `Matrix.IsTallFullSVD`. -/
@@ -902,6 +963,7 @@ theorem exists_not_isTallFullSVD_fin_three_two :
   · have heq := h.2.2
     simp only [tallDiag_zero, Matrix.mul_zero, Matrix.zero_mul] at heq
     have h00 := congrArg (fun M : Matrix (Fin 3) (Fin 2) ℝ ↦ M 0 0) heq; simp at h00
+
 /-- Explicit `Fin 3 × Fin 2` rational evaluation and weight-separation witness for
 `Matrix.weightedGCV` and `Matrix.standardGCV`: for `H = tallDiag ![2, 1]`,
 `d = EuclideanSpace.single 0 1`, and `lam = 1`, `H.weightedGCV d (1 / 2) 1 = 32 / 2209`,
@@ -925,6 +987,7 @@ theorem weightedGCV_fin_three_two_witness :
     simp only [Nat.cast_ofNat, Fin.sum_univ_two, Fin.castSucc_zero, Fin.castSucc_one, Fin.last,
       Matrix.one_apply]; norm_num
   exact ⟨hw, hs, hw ▸ by norm_num, by rw [hw, hs]; norm_num⟩
+
 /-- Existential strict positivity witness `0 < H.weightedGCV d ω lam` on `Fin 3 × Fin 2`. -/
 theorem exists_weightedGCV_pos_fin_three_two :
     ∃ (H : Matrix (Fin 3) (Fin 2) ℝ) (d : EuclideanSpace ℝ (Fin 3)) (ω lam : ℝ),

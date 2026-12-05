@@ -65,6 +65,7 @@ private noncomputable def hDivTestFunctional (Omega : Opens Vec2) (φ : 𝓓(Ome
       (WithLp.fstL 2 ℝ _ _) +
     (innerSL ℝ (TauCeti.testFunctionLp (mu := volume) (Omega := Omega) 2 φ)).comp
       (WithLp.sndL 2 ℝ _ _)
+
 private lemma inner_gradientTestFunctionLp_eq_setIntegral {Omega : Opens Vec2}
     (φ : 𝓓(Omega, ℝ)) (τ : Lp Vec2 2 (volume.restrict (Omega : Set Vec2))) :
     ⟪TauCeti.gradientTestFunctionLp (mu := volume) (Omega := Omega) 2 φ, τ⟫_ℝ =
@@ -72,6 +73,7 @@ private lemma inner_gradientTestFunctionLp_eq_setIntegral {Omega : Opens Vec2}
   rw [L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [TauCeti.gradientTestFunctionLp_apply_ae (mu := volume) (Omega := Omega) 2 φ]
     with x hx; rw [hx, ← InnerProductSpace.toDual_apply_apply, toDual_gradient]
+
 private lemma inner_testFunctionLp_eq_setIntegral {Omega : Opens Vec2}
     (φ : 𝓓(Omega, ℝ)) (d : Lp ℝ 2 (volume.restrict (Omega : Set Vec2))) :
     ⟪TauCeti.testFunctionLp (mu := volume) (Omega := Omega) 2 φ, d⟫_ℝ =
@@ -79,6 +81,7 @@ private lemma inner_testFunctionLp_eq_setIntegral {Omega : Opens Vec2}
   rw [L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [TauCeti.testFunctionLp_apply_ae (mu := volume) (Omega := Omega) 2 φ] with x hx
   simp [hx, RCLike.inner_apply]
+
 private lemma hDivTestFunctional_apply {Omega : Opens Vec2} (φ : 𝓓(Omega, ℝ))
     (J : HDiv2DJet Omega) :
     hDivTestFunctional Omega φ J =
@@ -161,6 +164,7 @@ noncomputable def div : HDiv2D Omega →L[ℝ] Lp ℝ 2 (volume.restrict (Omega 
   (WithLp.sndL 2 ℝ _ _).comp (hDivSubmodule Omega).toSubmodule.subtypeL
 
 theorem val_def (τ : HDiv2D Omega) : val τ = τ.1.fst := by rfl
+
 theorem div_def (τ : HDiv2D Omega) : div τ = τ.1.snd := by rfl
 
 /-- Construct an element of `HDiv2D Omega` from `τ ∈ L²(Ω; ℝ²)`, `d ∈ L²(Ω)`, and weak IBP. -/
@@ -169,10 +173,12 @@ noncomputable def mk (τ : Lp Vec2 2 (volume.restrict (Omega : Set Vec2)))
     (h : ∀ φ : 𝓓(Omega, ℝ), ∫ x in (Omega : Set Vec2), (fderiv ℝ (φ : Vec2 → ℝ) x) (τ x) =
       -∫ x in (Omega : Set Vec2), d x * φ x) : HDiv2D Omega :=
   ⟨WithLp.toLp 2 (τ, d), mem_hDivSubmodule_iff.mpr h⟩
+
 @[simp, grind =] theorem val_mk (τ : Lp Vec2 2 (volume.restrict (Omega : Set Vec2)))
     (d : Lp ℝ 2 (volume.restrict (Omega : Set Vec2)))
     (h : ∀ φ : 𝓓(Omega, ℝ), ∫ x in (Omega : Set Vec2), (fderiv ℝ (φ : Vec2 → ℝ) x) (τ x) =
       -∫ x in (Omega : Set Vec2), d x * φ x) : val (mk τ d h) = τ := by rfl
+
 @[simp, grind =] theorem div_mk (τ : Lp Vec2 2 (volume.restrict (Omega : Set Vec2)))
     (d : Lp ℝ 2 (volume.restrict (Omega : Set Vec2)))
     (h : ∀ φ : 𝓓(Omega, ℝ), ∫ x in (Omega : Set Vec2), (fderiv ℝ (φ : Vec2 → ℝ) x) (τ x) =
@@ -265,12 +271,14 @@ noncomputable def gradHDiv2D (u : TauCeti.W1p volume Omega 2)
       change f x * TauCeti.W1p.value (TauCeti.W1p.ofTestFunctionₗ volume Omega 2 φ) x =
         -((-f : Lp ℝ 2 _) x * φ x); rw [hval, hneg, Pi.neg_apply]; ring
     exact hlhs.symm.trans ((hsol v).trans hrhs)
+
 @[simp, grind =] theorem val_gradHDiv2D (u : TauCeti.W1p volume Omega 2)
     (f : Lp ℝ 2 (volume.restrict (Omega : Set Vec2)))
     (hsol : ∀ v : TauCeti.W1p0 volume Omega 2, ∫ x in (Omega : Set Vec2),
       ⟪TauCeti.W1p.gradient u x, TauCeti.W1p.gradient (v : TauCeti.W1p volume Omega 2) x⟫_ℝ =
       ∫ x in (Omega : Set Vec2), f x * TauCeti.W1p.value (v : TauCeti.W1p volume Omega 2) x) :
     HDiv2D.val (gradHDiv2D u f hsol) = TauCeti.W1p.gradient u := by rfl
+
 @[simp, grind =] theorem div_gradHDiv2D (u : TauCeti.W1p volume Omega 2)
     (f : Lp ℝ 2 (volume.restrict (Omega : Set Vec2)))
     (hsol : ∀ v : TauCeti.W1p0 volume Omega 2, ∫ x in (Omega : Set Vec2),
@@ -296,11 +304,13 @@ noncomputable def gradHDiv2DOfDirichlet (u : TauCeti.W1p0 volume Omega 2)
   gradHDiv2D (u : TauCeti.W1p volume Omega 2) f fun v ↦ by
     have hv := (TauCeti.PDE.isWeakSolutionDirichlet_iff f u).mp hu v
     rwa [TauCeti.PDE.energyFormH1_one_zero_zero_eq_inner, L2.inner_def] at hv
+
 @[simp, grind =] theorem val_gradHDiv2DOfDirichlet (u : TauCeti.W1p0 volume Omega 2)
     (f : Lp ℝ 2 (volume.restrict (Omega : Set Vec2)))
     (hu : TauCeti.PDE.IsWeakSolutionDirichlet (fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0 f u) :
     HDiv2D.val (gradHDiv2DOfDirichlet u f hu) =
       TauCeti.W1p.gradient (u : TauCeti.W1p volume Omega 2) := by rfl
+
 @[simp, grind =] theorem div_gradHDiv2DOfDirichlet (u : TauCeti.W1p0 volume Omega 2)
     (f : Lp ℝ 2 (volume.restrict (Omega : Set Vec2)))
     (hu : TauCeti.PDE.IsWeakSolutionDirichlet (fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 0 f u) :
@@ -336,9 +346,11 @@ noncomputable def smulConstW1p (w : TauCeti.W1p volume Omega 2) (e : Vec2) : HDi
         filter_upwards [(innerSL ℝ e).coeFn_compLpL (TauCeti.W1p.gradient w)] with x hx
         rw [hx, innerSL_apply_apply, innerSL_apply_apply, real_inner_comm, smul_eq_mul, mul_comm]
       rw [h1, h2, hw]
+
 @[simp, grind =] theorem val_smulConstW1p (w : TauCeti.W1p volume Omega 2) (e : Vec2) :
     HDiv2D.val (smulConstW1p w e) = (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) e).compLpL 2
       (volume.restrict (Omega : Set Vec2)) (TauCeti.W1p.value w) := by rfl
+
 @[simp, grind =] theorem div_smulConstW1p (w : TauCeti.W1p volume Omega 2) (e : Vec2) :
     HDiv2D.div (smulConstW1p w e) =
       (innerSL ℝ e).compLpL 2 (volume.restrict (Omega : Set Vec2)) (TauCeti.W1p.gradient w) := by
@@ -362,8 +374,10 @@ theorem div_smulConstW1p_ae (w : TauCeti.W1p volume Omega 2) (e : Vec2) :
 `vec2 (w₀ x) (w₁ x)` and weak divergence `⟪∇w₀(x), vec2 1 0⟫ + ⟪∇w₁(x), vec2 0 1⟫`. -/
 noncomputable def ofCoordW1p (w₀ w₁ : TauCeti.W1p volume Omega 2) : HDiv2D Omega :=
   smulConstW1p w₀ (vec2 1 0) + smulConstW1p w₁ (vec2 0 1)
+
 theorem ofCoordW1p_def (w₀ w₁ : TauCeti.W1p volume Omega 2) :
     ofCoordW1p w₀ w₁ = smulConstW1p w₀ (vec2 1 0) + smulConstW1p w₁ (vec2 0 1) := by rfl
+
 @[simp, grind =] theorem val_ofCoordW1p (w₀ w₁ : TauCeti.W1p volume Omega 2) :
     HDiv2D.val (ofCoordW1p w₀ w₁) =
       (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (vec2 1 0)).compLpL 2
@@ -371,6 +385,7 @@ theorem ofCoordW1p_def (w₀ w₁ : TauCeti.W1p volume Omega 2) :
         (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (vec2 0 1)).compLpL 2
           (volume.restrict (Omega : Set Vec2)) (TauCeti.W1p.value w₁) := by
   rw [ofCoordW1p_def, map_add, val_smulConstW1p, val_smulConstW1p]
+
 @[simp, grind =] theorem div_ofCoordW1p (w₀ w₁ : TauCeti.W1p volume Omega 2) :
     HDiv2D.div (ofCoordW1p w₀ w₁) =
       (innerSL ℝ (vec2 1 0)).compLpL 2
@@ -408,9 +423,11 @@ theorem div_ofCoordW1p_ae (w₀ w₁ : TauCeti.W1p volume Omega 2) :
 
 @[simp] theorem ofCoordW1p_zero : ofCoordW1p (0 : TauCeti.W1p volume Omega 2) 0 = 0 := by
   apply HDiv2D.ext_val; simp [← TauCeti.W1p.valueL_apply]
+
 theorem ofCoordW1p_add (u₀ v₀ u₁ v₁ : TauCeti.W1p volume Omega 2) :
     ofCoordW1p (u₀ + v₀) (u₁ + v₁) = ofCoordW1p u₀ u₁ + ofCoordW1p v₀ v₁ := by
   apply HDiv2D.ext_val; simp only [map_add, val_ofCoordW1p, ← TauCeti.W1p.valueL_apply]; abel
+
 theorem ofCoordW1p_smul (c : ℝ) (w₀ w₁ : TauCeti.W1p volume Omega 2) :
     ofCoordW1p (c • w₀) (c • w₁) = c • ofCoordW1p w₀ w₁ := by
   apply HDiv2D.ext_val; simp [map_smul, val_ofCoordW1p, ← TauCeti.W1p.valueL_apply, smul_add]
@@ -427,10 +444,13 @@ noncomputable def evalVec2LM : (Fin 2 → MvPolynomial (Fin 2) ℝ) →ₗ[ℝ] 
   toFun P x := WithLp.toLp 2 fun i ↦ MvPolynomial.eval x.ofLp (P i)
   map_add' P Q := by ext x i; simp
   map_smul' c P := by ext x i; simp [MvPolynomial.smul_eq_C_mul]
+
 theorem evalVec2LM_def (P : Fin 2 → MvPolynomial (Fin 2) ℝ) :
     evalVec2LM P = fun x ↦ WithLp.toLp 2 fun i ↦ MvPolynomial.eval x.ofLp (P i) := by rfl
+
 theorem evalVec2LM_apply (P : Fin 2 → MvPolynomial (Fin 2) ℝ) (x : Vec2) :
     evalVec2LM P x = WithLp.toLp 2 fun i ↦ MvPolynomial.eval x.ofLp (P i) := by rfl
+
 @[simp, grind =] theorem evalVec2LM_apply_coord (P : Fin 2 → MvPolynomial (Fin 2) ℝ) (x : Vec2)
     (i : Fin 2) : evalVec2LM P x i = MvPolynomial.eval x.ofLp (P i) := by rfl
 
@@ -452,6 +472,7 @@ of vector fields whose Cartesian components belong to `Module.polyFunSubmodule V
 noncomputable def physicalBDMSpace (k : ℕ) : Submodule ℝ (Vec2 → Vec2) :=
   (Module.polyFunSubmodule Vec2 k).comap (coordVec2FunLM 0) ⊓
     (Module.polyFunSubmodule Vec2 k).comap (coordVec2FunLM 1)
+
 @[simp, grind =] theorem mem_physicalBDMSpace_iff {k : ℕ} {τ : Vec2 → Vec2} :
     τ ∈ physicalBDMSpace k ↔ (fun x ↦ τ x 0) ∈ Module.polyFunSubmodule Vec2 k ∧
       (fun x ↦ τ x 1) ∈ Module.polyFunSubmodule Vec2 k := Iff.rfl
@@ -483,8 +504,10 @@ theorem physicalBDMSpace_mono : Monotone physicalBDMSpace := fun _ _ hk _ hτ �
 the image of `FiniteElement.localRTSpace 2 k` under `evalVec2LM`. -/
 noncomputable def physicalRTSpace (k : ℕ) : Submodule ℝ (Vec2 → Vec2) :=
   (localRTSpace 2 k).map evalVec2LM
+
 theorem physicalRTSpace_def (k : ℕ) : physicalRTSpace k = (localRTSpace 2 k).map evalVec2LM := by
   rfl
+
 @[grind =] theorem mem_physicalRTSpace_iff {k : ℕ} {τ : Vec2 → Vec2} :
     τ ∈ physicalRTSpace k ↔ ∃ P ∈ localRTSpace 2 k, evalVec2LM P = τ := Submodule.mem_map
 
@@ -514,6 +537,7 @@ theorem physicalBDMSpace_lt_physicalRTSpace (k : ℕ) : physicalBDMSpace k < phy
 noncomputable def localRTSpaceEquivPhysicalRTSpace (k : ℕ) :
     localRTSpace 2 k ≃ₗ[ℝ] physicalRTSpace k :=
   (localRTSpace 2 k).equivMapOfInjective evalVec2LM evalVec2LM_injective
+
 @[simp, grind =] theorem coe_localRTSpaceEquivPhysicalRTSpace_apply {k : ℕ}
     (P : localRTSpace 2 k) :
     (localRTSpaceEquivPhysicalRTSpace k P : Vec2 → Vec2) = evalVec2LM P.1 := by rfl
@@ -525,9 +549,11 @@ private noncomputable def piRestrictTotalDegreeEquivLocalBDM (d k : ℕ) :
   invFun P i := ⟨P.1 i,
     (MvPolynomial.mem_restrictTotalDegree _ _ _).mpr (mem_localBDMSpace_iff.mp P.2 i)⟩
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 private lemma polyMulX_injective_fin_two : Function.Injective (polyMulX (d := 2)) := fun _ _ hpq ↦
   mul_right_cancel₀ (MvPolynomial.X_ne_zero (0 : Fin 2))
     (by simpa [polyMulX_apply] using congrFun hpq 0)
+
 private lemma disjoint_localBDMSpace_map_polyMulX_two (k : ℕ) :
     Disjoint (localBDMSpace 2 k)
       ((MvPolynomial.homogeneousSubmodule (Fin 2) ℝ k).map polyMulX) := by
@@ -545,17 +571,20 @@ private lemma disjoint_localBDMSpace_map_polyMulX_two (k : ℕ) :
         MvPolynomial.coeff_eq_zero_of_mem_restrictTotalDegree hv0 hdeg
     · exact hq.coeff_eq_zero hs
   simp [hq_zero]
+
 private lemma two_mul_choose_two_add_two (k : ℕ) : 2 * (k + 2).choose 2 = (k + 1) * (k + 2) := by
   induction k with
   | zero => decide
   | succ k ih =>
     rw [show k + 1 + 2 = (k + 2) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
       mul_add, ih]; ring
+
 private instance instFiniteDimensionalLocalBDMSpaceTwo (k : ℕ) :
     FiniteDimensional ℝ (localBDMSpace 2 k) := by
   let _ : FiniteDimensional ℝ (MvPolynomial.restrictTotalDegree (Fin 2) ℝ k) :=
     Module.Finite.of_basis (MvPolynomial.basisRestrictTotalDegree (Fin 2) ℝ k)
   exact Module.Finite.equiv (piRestrictTotalDegreeEquivLocalBDM 2 k)
+
 private lemma finrank_localBDMSpace_two (k : ℕ) :
     Module.finrank ℝ (localBDMSpace 2 k) = (k + 1) * (k + 2) := by
   let _ : FiniteDimensional ℝ (MvPolynomial.restrictTotalDegree (Fin 2) ℝ k) :=
@@ -696,17 +725,22 @@ theorem differentiable_of_mem_physicalRTSpace {k : ℕ} {τ : Vec2 → Vec2}
 /-- Classical coordinate-free divergence `div τ (x) = tr (Dτ(x))` on `Vec2`. -/
 noncomputable def divVec2 (τ : Vec2 → Vec2) (x : Vec2) : ℝ :=
   LinearMap.trace ℝ Vec2 (fderiv ℝ τ x : Vec2 →ₗ[ℝ] Vec2)
+
 theorem divVec2_def (τ : Vec2 → Vec2) (x : Vec2) :
     divVec2 τ x = LinearMap.trace ℝ Vec2 (fderiv ℝ τ x : Vec2 →ₗ[ℝ] Vec2) := by rfl
+
 @[simp] theorem divVec2_zero (x : Vec2) : divVec2 0 x = 0 := by simp [divVec2_def]
+
 theorem divVec2_add {τ₁ τ₂ : Vec2 → Vec2} {x : Vec2}
     (h₁ : DifferentiableAt ℝ τ₁ x) (h₂ : DifferentiableAt ℝ τ₂ x) :
     divVec2 (τ₁ + τ₂) x = divVec2 τ₁ x + divVec2 τ₂ x := by
   rw [divVec2_def, fderiv_add h₁ h₂, ContinuousLinearMap.toLinearMap_add, map_add]; rfl
+
 theorem divVec2_sub {τ₁ τ₂ : Vec2 → Vec2} {x : Vec2}
     (h₁ : DifferentiableAt ℝ τ₁ x) (h₂ : DifferentiableAt ℝ τ₂ x) :
     divVec2 (τ₁ - τ₂) x = divVec2 τ₁ x - divVec2 τ₂ x := by
   rw [divVec2_def, fderiv_sub h₁ h₂, ContinuousLinearMap.toLinearMap_sub, map_sub]; rfl
+
 @[simp] theorem divVec2_smul (c : ℝ) (τ : Vec2 → Vec2) (x : Vec2) :
     divVec2 (c • τ) x = c * divVec2 τ x := by
   rw [divVec2_def, fderiv_const_smul_field, Pi.smul_apply,
@@ -766,6 +800,7 @@ noncomputable def divVec2RTSpaceLM (k : ℕ) :
     divVec2_add (differentiable_of_mem_physicalRTSpace τ₁.2 x)
       (differentiable_of_mem_physicalRTSpace τ₂.2 x)
   map_smul' c τ := Subtype.ext <| funext fun x ↦ divVec2_smul c τ.1 x
+
 @[simp, grind =] theorem coe_divVec2RTSpaceLM_apply {k : ℕ} (τ : physicalRTSpace k) :
     (divVec2RTSpaceLM k τ : Vec2 → ℝ) = divVec2 τ.1 := by rfl
 
@@ -796,16 +831,21 @@ theorem det_linear_ne_zero (Φ : Vec2 ≃ᵃ[ℝ] Vec2) :
 `piolaPushVec2 Φ τ x = (det Φ.linear)⁻¹ • Φ.linear (τ (Φ.symm x))`. -/
 noncomputable def piolaPushVec2 (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (τ : Vec2 → Vec2) (x : Vec2) : Vec2 :=
   (LinearMap.det (Φ.linear : Vec2 →ₗ[ℝ] Vec2))⁻¹ • Φ.linear (τ (Φ.symm x))
+
 theorem piolaPushVec2_def (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (τ : Vec2 → Vec2) (x : Vec2) :
     piolaPushVec2 Φ τ x =
       (LinearMap.det (Φ.linear : Vec2 →ₗ[ℝ] Vec2))⁻¹ • Φ.linear (τ (Φ.symm x)) := by rfl
+
 @[simp] theorem piolaPushVec2_refl (τ : Vec2 → Vec2) :
     piolaPushVec2 (AffineEquiv.refl ℝ Vec2) τ = τ := by ext x i; simp [piolaPushVec2_def]
+
 @[simp] theorem piolaPushVec2_zero (Φ : Vec2 ≃ᵃ[ℝ] Vec2) : piolaPushVec2 Φ 0 = 0 := by
   ext x i; simp [piolaPushVec2_def]
+
 theorem piolaPushVec2_add (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (τ₁ τ₂ : Vec2 → Vec2) :
     piolaPushVec2 Φ (τ₁ + τ₂) = piolaPushVec2 Φ τ₁ + piolaPushVec2 Φ τ₂ := by
   ext x i; simp [piolaPushVec2_def, smul_add]
+
 theorem piolaPushVec2_smul (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (c : ℝ) (τ : Vec2 → Vec2) :
     piolaPushVec2 Φ (c • τ) = c • piolaPushVec2 Φ τ := by
   ext x i
@@ -825,6 +865,7 @@ theorem piolaPushVec2_trans (Φ₁ Φ₂ : Vec2 ≃ᵃ[ℝ] Vec2) (τ : Vec2 →
 @[simp] theorem piolaPushVec2_symm_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (τ : Vec2 → Vec2) :
     piolaPushVec2 Φ.symm (piolaPushVec2 Φ τ) = τ := by
   rw [← piolaPushVec2_trans, AffineEquiv.self_trans_symm, piolaPushVec2_refl]
+
 @[simp] theorem piolaPushVec2_apply_symm (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (τ : Vec2 → Vec2) :
     piolaPushVec2 Φ (piolaPushVec2 Φ.symm τ) = τ := by
   rw [← piolaPushVec2_trans, AffineEquiv.symm_trans_self, piolaPushVec2_refl]
@@ -893,9 +934,11 @@ noncomputable def piolaPushPhysicalRTEquiv (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ
   right_inv τ := Subtype.ext (piolaPushVec2_apply_symm Φ τ.1)
   map_add' τ₁ τ₂ := Subtype.ext (piolaPushVec2_add Φ τ₁.1 τ₂.1)
   map_smul' c τ := Subtype.ext (piolaPushVec2_smul Φ c τ.1)
+
 @[simp, grind =] theorem coe_piolaPushPhysicalRTEquiv_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ)
     (τ : physicalRTSpace k) :
     (piolaPushPhysicalRTEquiv Φ k τ : Vec2 → Vec2) = piolaPushVec2 Φ τ.1 := by rfl
+
 @[simp, grind =] theorem coe_piolaPushPhysicalRTEquiv_symm_apply (Φ : Vec2 ≃ᵃ[ℝ] Vec2) (k : ℕ)
     (τ : physicalRTSpace k) :
     ((piolaPushPhysicalRTEquiv Φ k).symm τ : Vec2 → Vec2) = piolaPushVec2 Φ.symm τ.1 := by rfl

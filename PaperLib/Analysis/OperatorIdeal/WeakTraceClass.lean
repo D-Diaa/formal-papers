@@ -296,10 +296,13 @@ theorem weakTraceENorm_le_iff {T : E →L[𝕜] F} {C : ℝ≥0∞} :
 
 @[simp] theorem weakTraceENorm_zero : (0 : E →L[𝕜] F).weakTraceENorm = 0 := by
   simp [weakTraceENorm_def]
+
 @[simp] theorem weakTraceNorm_zero : (0 : E →L[𝕜] F).weakTraceNorm = 0 := by
   simp [weakTraceNorm_def]
+
 theorem isWeakTraceClass_zero : (0 : E →L[𝕜] F).IsWeakTraceClass := by
   simp [isWeakTraceClass_iff]
+
 theorem weakTraceNorm_nonneg (T : E →L[𝕜] F) : 0 ≤ T.weakTraceNorm := ENNReal.toReal_nonneg
 
 theorem enorm_le_weakTraceENorm (T : E →L[𝕜] F) : ‖T‖ₑ ≤ T.weakTraceENorm := by
@@ -591,8 +594,10 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
 
 @[simp] theorem weakTraceENorm_adjoint (T : E →L[𝕜] F) : (T†).weakTraceENorm = T.weakTraceENorm :=
   by simp [weakTraceENorm_def]
+
 @[simp] theorem weakTraceNorm_adjoint (T : E →L[𝕜] F) : (T†).weakTraceNorm = T.weakTraceNorm := by
   simp [weakTraceNorm_def]
+
 theorem isWeakTraceClass_adjoint_iff (T : E →L[𝕜] F) :
     (T†).IsWeakTraceClass ↔ T.IsWeakTraceClass := by simp [isWeakTraceClass_iff]
 
@@ -676,6 +681,7 @@ theorem truncatedEnergy_def (T : E →L[𝕜] F) (τ : ℝ≥0) :
 
 @[simp] theorem truncatedEnergy_zero_op (τ : ℝ≥0) : (0 : E →L[𝕜] F).truncatedEnergy τ = 0 := by
   simp [truncatedEnergy_def]
+
 @[simp] theorem truncatedEnergy_zero_radius (T : E →L[𝕜] F) : T.truncatedEnergy 0 = 0 := by
   simp [truncatedEnergy_def]
 
@@ -694,6 +700,7 @@ theorem truncatedEnergy_ne_top_of_finiteDimensional [FiniteDimensional 𝕜 E] (
 @[simp] theorem truncatedEnergy_comp_linearIsometryEquiv (T : E →L[𝕜] F) (e : E' ≃ₗᵢ[𝕜] E)
     (τ : ℝ≥0) : (T ∘L e.toLinearIsometry.toContinuousLinearMap).truncatedEnergy τ =
       T.truncatedEnergy τ := by simp only [truncatedEnergy_def, singularValue_comp_lie_right]
+
 @[simp] theorem truncatedEnergy_linearIsometryEquiv_comp (T : E →L[𝕜] F) (f : F ≃ₗᵢ[𝕜] F')
     (τ : ℝ≥0) : (f.toLinearIsometry.toContinuousLinearMap ∘L T).truncatedEnergy τ =
       T.truncatedEnergy τ := by simp only [truncatedEnergy_def, singularValue_lie_comp_left]

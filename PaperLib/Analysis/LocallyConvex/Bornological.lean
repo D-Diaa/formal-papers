@@ -186,12 +186,16 @@ variable {𝕜 E : Type*} [SeminormedRing 𝕜] [PartialOrder 𝕜]
 
 /-- Every barrel is topologically closed. -/
 protected lemma isClosed (hT : IsBarrel 𝕜 T) : IsClosed T := hT.1
+
 /-- Every barrel is $\mathbb{R}$-absorbent. -/
 protected lemma absorbent (hT : IsBarrel 𝕜 T) : Absorbent ℝ T := hT.2.1
+
 /-- Every barrel is absolutely convex over $\mathbb{K}$. -/
 protected lemma absConvex (hT : IsBarrel 𝕜 T) : AbsConvex 𝕜 T := hT.2.2
+
 /-- Every barrel is balanced over $\mathbb{K}$. -/
 protected lemma balanced (hT : IsBarrel 𝕜 T) : Balanced 𝕜 T := hT.2.2.1
+
 /-- Every barrel is convex over $\mathbb{K}$. -/
 protected lemma convex (hT : IsBarrel 𝕜 T) : Convex 𝕜 T := hT.2.2.2
 
@@ -204,6 +208,7 @@ variable {𝕜 E : Type*} [SeminormedRing 𝕜] [PartialOrder 𝕜]
 
 /-- Every barrel contains `0`. -/
 protected lemma zero_mem (hT : IsBarrel 𝕜 T) : (0 : E) ∈ T := hT.absorbent.zero_mem
+
 /-- Every barrel is nonempty. -/
 protected lemma nonempty (hT : IsBarrel 𝕜 T) : T.Nonempty := ⟨0, hT.zero_mem⟩
 

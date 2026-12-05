@@ -78,21 +78,28 @@ namespace IsMarkovBranchingRates
 
 /-- Strict positivity of the per-particle death intensity $a_0 > 0$. -/
 theorem a_zero_pos {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : 0 < a 0 := ha.1
+
 /-- Nonnegativity of off-diagonal transformation intensities $a_j \ge 0$ for $j \ne 1$. -/
 theorem nonneg_of_ne_one {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) {j : ℕ} (hj : j ≠ 1) :
     0 ≤ a j := ha.2.1 j hj
+
 /-- Summability of $(a_j)_{j \in \mathbb{N}}$. -/
 theorem summable {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : Summable a := ha.2.2.1
+
 /-- Zero-sum conservation identity $\sum_{j = 0}^\infty a_j = 0$. -/
 theorem tsum_eq_zero {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : ∑' j : ℕ, a j = 0 := ha.2.2.2.1
+
 /-- Strict dominance $a_0 < -a_1$. -/
 theorem a_zero_lt_neg_a_one {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : a 0 < -a 1 := ha.2.2.2.2
+
 /-- Strict positivity of the total exit intensity $-a_1 > 0$. -/
 theorem neg_a_one_pos {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : 0 < -a 1 :=
   ha.a_zero_pos.trans ha.a_zero_lt_neg_a_one
+
 /-- Strict negativity of the diagonal intensity $a_1 < 0$. -/
 theorem a_one_lt_zero {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : a 1 < 0 :=
   neg_pos.mp ha.neg_a_one_pos
+
 /-- Absolute summability $\sum_{j = 0}^\infty |a_j| < \infty$. -/
 theorem summable_abs {a : ℕ → ℝ} (ha : IsMarkovBranchingRates a) : Summable (fun j : ℕ ↦ |a j|) :=
   ha.summable.abs
@@ -142,9 +149,11 @@ namespace HasFiniteBranchingMean
 /-- Underlying `IsMarkovBranchingRates` of a finite-mean branching rate sequence. -/
 theorem isMarkovBranchingRates {a : ℕ → ℝ} (ha : HasFiniteBranchingMean a) :
     IsMarkovBranchingRates a := ha.1
+
 /-- Summability of $(j a_j)_{j \in \mathbb{N}}$. -/
 theorem summable_mul {a : ℕ → ℝ} (ha : HasFiniteBranchingMean a) :
     Summable (fun j : ℕ ↦ (j : ℝ) * a j) := ha.2
+
 /-- Absolute summability $\sum_{j = 0}^\infty |j a_j| < \infty$. -/
 theorem summable_abs_mul {a : ℕ → ℝ} (ha : HasFiniteBranchingMean a) :
     Summable (fun j : ℕ ↦ |(j : ℝ) * a j|) := ha.2.abs
@@ -152,37 +161,46 @@ end HasFiniteBranchingMean
 
 /-- Infinitesimal net offspring mean $\mu = \sum_{j = 0}^\infty j a_j$. -/
 noncomputable def branchingMean (a : ℕ → ℝ) : ℝ := ∑' j : ℕ, (j : ℝ) * a j
+
 /-- Definitional unfolding of `ProbabilityTheory.branchingMean`. -/
 theorem branchingMean_def (a : ℕ → ℝ) : branchingMean a = ∑' j : ℕ, (j : ℝ) * a j := by rfl
 
 /-- Subcritical Markov branching intensity regime ($\mathrm{branchingMean}(a) < 0$). -/
 @[expose] def IsSubcriticalMBP (a : ℕ → ℝ) : Prop := HasFiniteBranchingMean a ∧ branchingMean a < 0
+
 /-- Definitional unfolding of `ProbabilityTheory.IsSubcriticalMBP`. -/
 theorem isSubcriticalMBP_def (a : ℕ → ℝ) :
     IsSubcriticalMBP a = (HasFiniteBranchingMean a ∧ branchingMean a < 0) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsSubcriticalMBP`. -/
 @[grind =]
 theorem isSubcriticalMBP_iff (a : ℕ → ℝ) :
     IsSubcriticalMBP a ↔ HasFiniteBranchingMean a ∧ branchingMean a < 0 := Iff.rfl
+
 /-- Underlying `HasFiniteBranchingMean` of a subcritical MBP rate sequence. -/
 theorem IsSubcriticalMBP.hasFiniteBranchingMean {a : ℕ → ℝ} (ha : IsSubcriticalMBP a) :
     HasFiniteBranchingMean a := ha.1
+
 /-- Strict negativity of `branchingMean` in the subcritical regime. -/
 theorem IsSubcriticalMBP.branchingMean_lt_zero {a : ℕ → ℝ} (ha : IsSubcriticalMBP a) :
     branchingMean a < 0 := ha.2
 
 /-- Critical Markov branching intensity regime ($\mathrm{branchingMean}(a) = 0$). -/
 @[expose] def IsCriticalMBP (a : ℕ → ℝ) : Prop := HasFiniteBranchingMean a ∧ branchingMean a = 0
+
 /-- Definitional unfolding of `ProbabilityTheory.IsCriticalMBP`. -/
 theorem isCriticalMBP_def (a : ℕ → ℝ) :
     IsCriticalMBP a = (HasFiniteBranchingMean a ∧ branchingMean a = 0) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsCriticalMBP`. -/
 @[grind =]
 theorem isCriticalMBP_iff (a : ℕ → ℝ) :
     IsCriticalMBP a ↔ HasFiniteBranchingMean a ∧ branchingMean a = 0 := Iff.rfl
+
 /-- Underlying `HasFiniteBranchingMean` of a critical MBP rate sequence. -/
 theorem IsCriticalMBP.hasFiniteBranchingMean {a : ℕ → ℝ} (ha : IsCriticalMBP a) :
     HasFiniteBranchingMean a := ha.1
+
 /-- Vanishing of `branchingMean` in the critical regime. -/
 theorem IsCriticalMBP.branchingMean_eq_zero {a : ℕ → ℝ} (ha : IsCriticalMBP a) :
     branchingMean a = 0 := ha.2
@@ -190,16 +208,20 @@ theorem IsCriticalMBP.branchingMean_eq_zero {a : ℕ → ℝ} (ha : IsCriticalMB
 /-- Supercritical Markov branching intensity regime ($0 < \mathrm{branchingMean}(a)$). -/
 @[expose] def IsSupercriticalMBP (a : ℕ → ℝ) : Prop :=
   HasFiniteBranchingMean a ∧ 0 < branchingMean a
+
 /-- Definitional unfolding of `ProbabilityTheory.IsSupercriticalMBP`. -/
 theorem isSupercriticalMBP_def (a : ℕ → ℝ) :
     IsSupercriticalMBP a = (HasFiniteBranchingMean a ∧ 0 < branchingMean a) := rfl
+
 /-- Characterization of `ProbabilityTheory.IsSupercriticalMBP`. -/
 @[grind =]
 theorem isSupercriticalMBP_iff (a : ℕ → ℝ) :
     IsSupercriticalMBP a ↔ HasFiniteBranchingMean a ∧ 0 < branchingMean a := Iff.rfl
+
 /-- Underlying `HasFiniteBranchingMean` of a supercritical MBP rate sequence. -/
 theorem IsSupercriticalMBP.hasFiniteBranchingMean {a : ℕ → ℝ} (ha : IsSupercriticalMBP a) :
     HasFiniteBranchingMean a := ha.1
+
 /-- Strict positivity of `branchingMean` in the supercritical regime. -/
 theorem IsSupercriticalMBP.branchingMean_pos {a : ℕ → ℝ} (ha : IsSupercriticalMBP a) :
     0 < branchingMean a := ha.2

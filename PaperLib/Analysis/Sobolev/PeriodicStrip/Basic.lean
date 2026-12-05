@@ -233,16 +233,21 @@ instance : SMul ℂ (DirichletStripSobolev k s) :=
     convert f.mem_l2.const_smul c using 1; ext η; simp only [Pi.smul_apply, smul_eq_mul]; ring⟩⟩
 
 instance : SMul ℕ (DirichletStripSobolev k s) := ⟨fun n f ↦ (n : ℂ) • f⟩
+
 instance : SMul ℤ (DirichletStripSobolev k s) := ⟨fun n f ↦ (n : ℂ) • f⟩
 
 @[simp] theorem zero_coeff (η : StripFourier.DirichletMode k) :
     (0 : DirichletStripSobolev k s).coeff η = 0 := by rfl
+
 @[simp] theorem add_coeff (f g : DirichletStripSobolev k s) (η : StripFourier.DirichletMode k) :
     (f + g).coeff η = f.coeff η + g.coeff η := by rfl
+
 @[simp] theorem neg_coeff (f : DirichletStripSobolev k s) (η : StripFourier.DirichletMode k) :
     (-f).coeff η = -f.coeff η := by rfl
+
 @[simp] theorem sub_coeff (f g : DirichletStripSobolev k s) (η : StripFourier.DirichletMode k) :
     (f - g).coeff η = f.coeff η - g.coeff η := by rfl
+
 @[simp] theorem smul_coeff (c : ℂ) (f : DirichletStripSobolev k s)
     (η : StripFourier.DirichletMode k) : (c • f).coeff η = c * f.coeff η := by rfl
 
@@ -297,6 +302,7 @@ noncomputable def toℓ2Equiv :
       mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (dirichletNormWeight_pos s η).ne'), one_mul]
 
 @[simp] theorem toℓ2Equiv_apply (f : DirichletStripSobolev k s) : toℓ2Equiv f = toℓ2 f := by rfl
+
 @[simp] theorem toℓ2Equiv_symm_apply (x : lp (fun _ : StripFourier.DirichletMode k ↦ ℂ) 2) :
     (toℓ2Equiv (k := k) (s := s)).symm x = ofℓ2 x := by rfl
 
@@ -311,6 +317,7 @@ noncomputable instance : InnerProductSpace ℂ (DirichletStripSobolev k s) :=
   InnerProductSpace.induced (toℓ2Equiv : DirichletStripSobolev k s ≃ₗ[ℂ] _)
 
 @[simp] theorem norm_toℓ2 (f : DirichletStripSobolev k s) : ‖toℓ2 f‖ = ‖f‖ := by rfl
+
 @[simp] theorem inner_toℓ2 (f g : DirichletStripSobolev k s) :
     ⟪toℓ2 f, toℓ2 g⟫_ℂ = ⟪f, g⟫_ℂ := by rfl
 
@@ -320,6 +327,7 @@ noncomputable def toℓ2ₗᵢ :
   { toℓ2Equiv with norm_map' := norm_toℓ2 }
 
 @[simp] theorem toℓ2ₗᵢ_apply (f : DirichletStripSobolev k s) : toℓ2ₗᵢ f = toℓ2 f := by rfl
+
 @[simp] theorem toℓ2ₗᵢ_symm_apply (x : lp (fun _ : StripFourier.DirichletMode k ↦ ℂ) 2) :
     (toℓ2ₗᵢ (k := k) (s := s)).symm x = ofℓ2 x := by rfl
 
@@ -543,16 +551,21 @@ instance : SMul ℂ (NeumannStripSobolev k s) :=
     convert f.mem_l2.const_smul c using 1; ext η; simp only [Pi.smul_apply, smul_eq_mul]; ring⟩⟩
 
 instance : SMul ℕ (NeumannStripSobolev k s) := ⟨fun n f ↦ (n : ℂ) • f⟩
+
 instance : SMul ℤ (NeumannStripSobolev k s) := ⟨fun n f ↦ (n : ℂ) • f⟩
 
 @[simp] theorem zero_coeff (η : StripFourier.NeumannMode k) :
     (0 : NeumannStripSobolev k s).coeff η = 0 := by rfl
+
 @[simp] theorem add_coeff (f g : NeumannStripSobolev k s) (η : StripFourier.NeumannMode k) :
     (f + g).coeff η = f.coeff η + g.coeff η := by rfl
+
 @[simp] theorem neg_coeff (f : NeumannStripSobolev k s) (η : StripFourier.NeumannMode k) :
     (-f).coeff η = -f.coeff η := by rfl
+
 @[simp] theorem sub_coeff (f g : NeumannStripSobolev k s) (η : StripFourier.NeumannMode k) :
     (f - g).coeff η = f.coeff η - g.coeff η := by rfl
+
 @[simp] theorem smul_coeff (c : ℂ) (f : NeumannStripSobolev k s)
     (η : StripFourier.NeumannMode k) : (c • f).coeff η = c * f.coeff η := by rfl
 
@@ -607,6 +620,7 @@ noncomputable def toℓ2Equiv :
       mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (neumannNormWeight_pos s η).ne'), one_mul]
 
 @[simp] theorem toℓ2Equiv_apply (g : NeumannStripSobolev k s) : toℓ2Equiv g = toℓ2 g := by rfl
+
 @[simp] theorem toℓ2Equiv_symm_apply (x : lp (fun _ : StripFourier.NeumannMode k ↦ ℂ) 2) :
     (toℓ2Equiv (k := k) (s := s)).symm x = ofℓ2 x := by rfl
 
@@ -621,6 +635,7 @@ noncomputable instance : InnerProductSpace ℂ (NeumannStripSobolev k s) :=
   InnerProductSpace.induced (toℓ2Equiv : NeumannStripSobolev k s ≃ₗ[ℂ] _)
 
 @[simp] theorem norm_toℓ2 (g : NeumannStripSobolev k s) : ‖toℓ2 g‖ = ‖g‖ := by rfl
+
 @[simp] theorem inner_toℓ2 (f g : NeumannStripSobolev k s) :
     ⟪toℓ2 f, toℓ2 g⟫_ℂ = ⟪f, g⟫_ℂ := by rfl
 
@@ -630,6 +645,7 @@ noncomputable def toℓ2ₗᵢ :
   { toℓ2Equiv with norm_map' := norm_toℓ2 }
 
 @[simp] theorem toℓ2ₗᵢ_apply (g : NeumannStripSobolev k s) : toℓ2ₗᵢ g = toℓ2 g := by rfl
+
 @[simp] theorem toℓ2ₗᵢ_symm_apply (x : lp (fun _ : StripFourier.NeumannMode k ↦ ℂ) 2) :
     (toℓ2ₗᵢ (k := k) (s := s)).symm x = ofℓ2 x := by rfl
 

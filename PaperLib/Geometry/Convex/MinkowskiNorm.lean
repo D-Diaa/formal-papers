@@ -102,27 +102,36 @@ variable {K : Set E}
 
 /-- A centered symmetric convex body is convex. -/
 theorem convex (hK : IsCenteredSymmetricConvexBody K) : Convex ℝ K := hK.1
+
 /-- A centered symmetric convex body is closed. -/
 theorem isClosed (hK : IsCenteredSymmetricConvexBody K) : IsClosed K := hK.2.1
+
 /-- A centered symmetric convex body is bounded. -/
 theorem isBounded (hK : IsCenteredSymmetricConvexBody K) : Bornology.IsBounded K := hK.2.2.1
+
 /-- The origin lies in the interior of a centered symmetric convex body. -/
 theorem zero_mem_interior (hK : IsCenteredSymmetricConvexBody K) : (0 : E) ∈ interior K :=
   hK.2.2.2.1
+
 /-- A centered symmetric convex body is centrally symmetric. -/
 theorem neg_mem (hK : IsCenteredSymmetricConvexBody K) {x : E} (hx : x ∈ K) : -x ∈ K :=
   hK.2.2.2.2 x hx
+
 /-- Membership in a centered symmetric convex body is invariant under negation. -/
 theorem neg_mem_iff (hK : IsCenteredSymmetricConvexBody K) {x : E} : -x ∈ K ↔ x ∈ K :=
   ⟨fun hx ↦ by simpa using hK.neg_mem hx, hK.neg_mem⟩
+
 /-- The origin belongs to a centered symmetric convex body. -/
 theorem zero_mem (hK : IsCenteredSymmetricConvexBody K) : (0 : E) ∈ K :=
   interior_subset hK.zero_mem_interior
+
 /-- A centered symmetric convex body is nonempty. -/
 theorem nonempty (hK : IsCenteredSymmetricConvexBody K) : K.Nonempty := ⟨0, hK.zero_mem⟩
+
 /-- A centered symmetric convex body is a neighborhood of the origin. -/
 theorem mem_nhds_zero (hK : IsCenteredSymmetricConvexBody K) : K ∈ 𝓝 (0 : E) :=
   mem_interior_iff_mem_nhds.mp hK.zero_mem_interior
+
 /-- A centered symmetric convex body is absorbent over `ℝ`. -/
 theorem absorbent (hK : IsCenteredSymmetricConvexBody K) : Absorbent ℝ K :=
   absorbent_nhds_zero hK.mem_nhds_zero
@@ -140,31 +149,39 @@ theorem balanced (hK : IsCenteredSymmetricConvexBody K) : Balanced ℝ K := by
 /-- A centered symmetric convex body is von Neumann bounded over `ℝ`. -/
 theorem isVonNBounded (hK : IsCenteredSymmetricConvexBody K) : Bornology.IsVonNBounded ℝ K :=
   (NormedSpace.isVonNBounded_iff ℝ).mpr hK.isBounded
+
 /-- The Minkowski gauge of a centered symmetric convex body is strictly positive away from `0`. -/
 theorem pos_gauge_of_ne_zero (hK : IsCenteredSymmetricConvexBody K) {x : E} (hx : x ≠ 0) :
     0 < gauge K x := (gauge_pos hK.absorbent hK.isVonNBounded).mpr hx
+
 /-- The Minkowski gauge of a centered symmetric convex body is positive iff `x ≠ 0`. -/
 theorem gauge_pos_iff (hK : IsCenteredSymmetricConvexBody K) {x : E} : 0 < gauge K x ↔ x ≠ 0 :=
   gauge_pos hK.absorbent hK.isVonNBounded
+
 /-- The Minkowski gauge of a centered symmetric convex body vanishes iff `x = 0`. -/
 theorem gauge_eq_zero_iff (hK : IsCenteredSymmetricConvexBody K) {x : E} : gauge K x = 0 ↔ x = 0 :=
   gauge_eq_zero hK.absorbent hK.isVonNBounded
+
 /-- A point lies in a centered symmetric convex body iff its Minkowski gauge is at most `1`. -/
 theorem mem_iff_gauge_le_one (hK : IsCenteredSymmetricConvexBody K) {x : E} :
     x ∈ K ↔ gauge K x ≤ 1 := by
   simpa [hK.isClosed.closure_eq] using
     (gauge_le_one_iff_mem_closure hK.convex hK.mem_nhds_zero).symm
+
 /-- A point lies in the frontier of a centered symmetric convex body iff its gauge equals `1`. -/
 theorem mem_frontier_iff_gauge_eq_one (hK : IsCenteredSymmetricConvexBody K) {x : E} :
     x ∈ frontier K ↔ gauge K x = 1 :=
   (gauge_eq_one_iff_mem_frontier hK.convex hK.mem_nhds_zero).symm
+
 /-- A point lies in the interior of a centered symmetric convex body iff its gauge is `< 1`. -/
 theorem mem_interior_iff_gauge_lt_one (hK : IsCenteredSymmetricConvexBody K) {x : E} :
     x ∈ interior K ↔ gauge K x < 1 :=
   (gauge_lt_one_iff_mem_interior hK.convex hK.mem_nhds_zero).symm
+
 /-- Subadditivity of the Minkowski gauge of a centered symmetric convex body. -/
 theorem gauge_add_le (hK : IsCenteredSymmetricConvexBody K) (x y : E) :
     gauge K (x + y) ≤ gauge K x + gauge K y := _root_.gauge_add_le hK.convex hK.absorbent x y
+
 /-- Absolute homogeneity of the Minkowski gauge of a centered symmetric convex body. -/
 theorem gauge_smul (hK : IsCenteredSymmetricConvexBody K) (r : ℝ) (x : E) :
     gauge K (r • x) = |r| * gauge K x := by
@@ -266,7 +283,9 @@ def toMinkowski (K : Set E) (hK : IsCenteredSymmetricConvexBody K) (x : E) :
 
 lemma toMinkowski_def (K : Set E) (hK : IsCenteredSymmetricConvexBody K) (x : E) :
     toMinkowski K hK x = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma ofMinkowski_toMinkowski (x : E) : (toMinkowski K hK x).ofMinkowski = x := rfl
+
 @[simp, grind =] lemma toMinkowski_ofMinkowski (x : MinkowskiNormedSpace K hK) :
     toMinkowski K hK x.ofMinkowski = x := rfl
 
@@ -298,20 +317,29 @@ instance instModule : Module ℝ (MinkowskiNormedSpace K hK) where
   zero_smul x := MinkowskiNormedSpace.ext (zero_smul ℝ x.ofMinkowski)
 
 @[simp, grind =] lemma ofMinkowski_zero : (0 : MinkowskiNormedSpace K hK).ofMinkowski = 0 := rfl
+
 @[simp, grind =] lemma ofMinkowski_add (x y : MinkowskiNormedSpace K hK) :
     (x + y).ofMinkowski = x.ofMinkowski + y.ofMinkowski := rfl
+
 @[simp, grind =] lemma ofMinkowski_neg (x : MinkowskiNormedSpace K hK) :
     (-x).ofMinkowski = -x.ofMinkowski := rfl
+
 @[simp, grind =] lemma ofMinkowski_sub (x y : MinkowskiNormedSpace K hK) :
     (x - y).ofMinkowski = x.ofMinkowski - y.ofMinkowski := rfl
+
 @[simp, grind =] lemma ofMinkowski_smul (r : ℝ) (x : MinkowskiNormedSpace K hK) :
     (r • x).ofMinkowski = r • x.ofMinkowski := rfl
+
 @[simp, grind =] lemma toMinkowski_zero : toMinkowski K hK 0 = 0 := rfl
+
 @[simp, grind =] lemma toMinkowski_add (x y : E) :
     toMinkowski K hK (x + y) = toMinkowski K hK x + toMinkowski K hK y := rfl
+
 @[simp, grind =] lemma toMinkowski_neg (x : E) : toMinkowski K hK (-x) = -toMinkowski K hK x := rfl
+
 @[simp, grind =] lemma toMinkowski_sub (x y : E) :
     toMinkowski K hK (x - y) = toMinkowski K hK x - toMinkowski K hK y := rfl
+
 @[simp, grind =] lemma toMinkowski_smul (r : ℝ) (x : E) :
     toMinkowski K hK (r • x) = r • toMinkowski K hK x := rfl
 
@@ -323,8 +351,10 @@ def linearEquiv (K : Set E) (hK : IsCenteredSymmetricConvexBody K) :
 
 lemma linearEquiv_def (K : Set E) (hK : IsCenteredSymmetricConvexBody K)
     (x : MinkowskiNormedSpace K hK) : linearEquiv K hK x = x.ofMinkowski := rfl
+
 @[simp, grind =] lemma linearEquiv_apply (x : MinkowskiNormedSpace K hK) :
     linearEquiv K hK x = x.ofMinkowski := rfl
+
 @[simp, grind =] lemma linearEquiv_symm_apply (x : E) :
     (linearEquiv K hK).symm x = toMinkowski K hK x := rfl
 
@@ -359,23 +389,28 @@ noncomputable instance instNormedSpace : NormedSpace ℝ (MinkowskiNormedSpace K
 theorem mem_closedBall_zero_one_iff {x : MinkowskiNormedSpace K hK} :
     x ∈ closedBall (0 : MinkowskiNormedSpace K hK) 1 ↔ x.ofMinkowski ∈ K := by
   rw [mem_closedBall_zero_iff, norm_eq_gauge, hK.mem_iff_gauge_le_one]
+
 /-- Membership in the unit sphere of `MinkowskiNormedSpace K hK` is membership in `frontier K`. -/
 theorem mem_sphere_zero_one_iff {x : MinkowskiNormedSpace K hK} :
     x ∈ sphere (0 : MinkowskiNormedSpace K hK) 1 ↔ x.ofMinkowski ∈ frontier K := by
   rw [mem_sphere_zero_iff_norm, norm_eq_gauge, hK.mem_frontier_iff_gauge_eq_one]
+
 /-- Membership in the open unit ball of `MinkowskiNormedSpace K hK` is membership in
 `interior K`. -/
 theorem mem_ball_zero_one_iff {x : MinkowskiNormedSpace K hK} :
     x ∈ ball (0 : MinkowskiNormedSpace K hK) 1 ↔ x.ofMinkowski ∈ interior K := by
   rw [mem_ball_zero_iff, norm_eq_gauge, hK.mem_interior_iff_gauge_lt_one]
+
 /-- The closed unit ball of `MinkowskiNormedSpace K hK` is the preimage of `K`. -/
 theorem closedBall_zero_one_eq :
     closedBall (0 : MinkowskiNormedSpace K hK) 1 = ofMinkowski ⁻¹' K :=
   Set.ext fun _ ↦ mem_closedBall_zero_one_iff
+
 /-- The unit sphere of `MinkowskiNormedSpace K hK` is the preimage of `frontier K`. -/
 theorem sphere_zero_one_eq :
     sphere (0 : MinkowskiNormedSpace K hK) 1 = ofMinkowski ⁻¹' frontier K :=
   Set.ext fun _ ↦ mem_sphere_zero_one_iff
+
 /-- The open unit ball of `MinkowskiNormedSpace K hK` is the preimage of `interior K`. -/
 theorem ball_zero_one_eq :
     ball (0 : MinkowskiNormedSpace K hK) 1 = ofMinkowski ⁻¹' interior K :=
@@ -398,10 +433,13 @@ noncomputable def continuousLinearEquiv (K : Set E) (hK : IsCenteredSymmetricCon
 
 lemma continuousLinearEquiv_def (K : Set E) (hK : IsCenteredSymmetricConvexBody K)
     (x : MinkowskiNormedSpace K hK) : continuousLinearEquiv K hK x = x.ofMinkowski := rfl
+
 @[simp, grind =] lemma continuousLinearEquiv_apply (x : MinkowskiNormedSpace K hK) :
     continuousLinearEquiv K hK x = x.ofMinkowski := rfl
+
 @[simp, grind =] lemma continuousLinearEquiv_symm_apply (x : E) :
     (continuousLinearEquiv K hK).symm x = toMinkowski K hK x := rfl
+
 @[simp] lemma toLinearEquiv_continuousLinearEquiv :
     (continuousLinearEquiv K hK).toLinearEquiv = linearEquiv K hK := rfl
 
@@ -419,9 +457,11 @@ noncomputable instance instCompleteSpace [CompleteSpace E] :
 /-- Finite-dimensionality transfers from `E` to `MinkowskiNormedSpace K hK`. -/
 instance instModuleFinite [Module.Finite ℝ E] : Module.Finite ℝ (MinkowskiNormedSpace K hK) :=
   Module.Finite.equiv (linearEquiv K hK).symm
+
 /-- Nontriviality transfers from `E` to `MinkowskiNormedSpace K hK`. -/
 instance instNontrivial [Nontrivial E] : Nontrivial (MinkowskiNormedSpace K hK) :=
   (linearEquiv K hK).symm.injective.nontrivial
+
 /-- The Minkowski normed space has the same `ℝ`-dimension as the ambient space `E`. -/
 @[simp] theorem finrank_eq : Module.finrank ℝ (MinkowskiNormedSpace K hK) = Module.finrank ℝ E :=
   (linearEquiv K hK).finrank_eq

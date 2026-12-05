@@ -42,6 +42,7 @@ open PaperLib.SymmetricFock
 universe u
 private abbrev OrthSub {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (v : E) :=
   ↥(Submodule.span ℂ ({v} : Set E))ᗮ
+
 private abbrev SqDom (E : Type u) [NormedAddCommGroup E] [InnerProductSpace ℂ E] :=
   ↥(numberOpSqrt (H := E)).domain
 
@@ -50,13 +51,16 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 private lemma inner_self_eq_one_of_norm_eq_one {v : E} (hv : ‖v‖ = 1) : ⟪v, v⟫_ℂ = 1 := by
   rw [inner_self_eq_norm_sq_to_K, hv]; simp
+
 private lemma mem_orth_singleton_iff (v w : E) :
     w ∈ (Submodule.span ℂ ({v} : Set E))ᗮ ↔ ⟪v, w⟫_ℂ = 0 :=
   Submodule.mem_orthogonal_singleton_iff_inner_right
+
 private lemma sub_inner_smul_mem_orth {v : E} (hv : ‖v‖ = 1) (x : E) :
     x - ⟪v, x⟫_ℂ • v ∈ (Submodule.span ℂ ({v} : Set E))ᗮ := by
   rw [mem_orth_singleton_iff, inner_sub_right, inner_smul_right,
     inner_self_eq_one_of_norm_eq_one hv, mul_one, sub_self]
+
 private def unitSplit (v : E) (hv : ‖v‖ = 1) : E ≃ₗᵢ[ℂ] WithLp 2 (ℂ × OrthSub v) where
   toFun x := WithLp.toLp 2 (⟪v, x⟫_ℂ, ⟨x - ⟪v, x⟫_ℂ • v, sub_inner_smul_mem_orth hv x⟩)
   invFun y := y.fst • v + (y.snd : E)
@@ -77,14 +81,17 @@ private def unitSplit (v : E) (hv : ‖v‖ = 1) : E ≃ₗᵢ[ℂ] WithLp 2 (�
         (mem_orth_singleton_iff v _).mp (sub_inner_smul_mem_orth hv x), mul_zero])
     rw [add_sub_cancel, ← sq, ← sq, ← sq, norm_smul, hv, mul_one] at hp
     rw [WithLp.prod_norm_sq_eq_of_L2]; exact hp.symm
+
 private lemma unitSplit_apply_self (v : E) (hv : ‖v‖ = 1) :
     unitSplit v hv v = WithLp.toLp 2 ((1 : ℂ), (0 : OrthSub v)) :=
   WithLp.ofLp_injective 2 <| Prod.ext (inner_self_eq_one_of_norm_eq_one hv) <| Subtype.ext <| by
     change v - ⟪v, v⟫_ℂ • v = 0; rw [inner_self_eq_one_of_norm_eq_one hv, one_smul, sub_self]
+
 private lemma unitSplit_apply_orth (v : E) (hv : ‖v‖ = 1) {w : E} (hw : ⟪v, w⟫_ℂ = 0) :
     unitSplit v hv w = WithLp.toLp 2 ((0 : ℂ), ⟨w, (mem_orth_singleton_iff v w).mpr hw⟩) :=
   WithLp.ofLp_injective 2 <| Prod.ext hw <| Subtype.ext <| by
     change w - ⟪v, w⟫_ℂ • v = w; rw [hw, zero_smul, sub_zero]
+
 private def unitSqueezer (v : E) (hv : ‖v‖ = 1) (r : ℝ) : SymFock E ≃ₗᵢ[ℂ] SymFock E :=
   ((symFockCongr (unitSplit v hv)).trans (directSumOneModeSqueezer r)).trans
     (symFockCongr (unitSplit v hv)).symm
@@ -109,6 +116,7 @@ variable {A B C D : Type*} [NormedAddCommGroup A] [InnerProductSpace ℂ A]
 private lemma symFockDirectSumTensorEquiv_expVec_pair (x : WithLp 2 (A × B)) :
     symFockDirectSumTensorEquiv (expVec x) = HilbertTensor.tmul ℂ (expVec x.fst) (expVec x.snd) :=
   symFockDirectSumTensorEquiv_expVec x.fst x.snd
+
 private def prodCongrL2 (U : A ≃ₗᵢ[ℂ] B) (V : C ≃ₗᵢ[ℂ] D) :
     WithLp 2 (A × C) ≃ₗᵢ[ℂ] WithLp 2 (B × D) where
   toFun x := WithLp.toLp 2 (U x.fst, V x.snd)
@@ -144,6 +152,7 @@ private lemma symFockDirectSumTensorEquiv_prodCongrL2_refl_symm (V : C ≃ₗᵢ
       LinearIsometryEquiv.ext fun _ ↦ rfl] using LinearIsometryEquiv.ext_iff.mp
     (symFockDirectSumTensorEquiv_prodCongrL2 (.refl ℂ A) V.symm)
     (symFockDirectSumTensorEquiv.symm T)
+
 private lemma congrIsometry_left_right_comm (U : A ≃ₗᵢ[ℂ] B) (V : C ≃ₗᵢ[ℂ] D)
     (Ξ : HilbertTensor ℂ A C) :
     HilbertTensor.congrIsometry (.refl ℂ B) V (HilbertTensor.congrIsometry U (.refl ℂ C) Ξ) =
@@ -152,6 +161,7 @@ private lemma congrIsometry_left_right_comm (U : A ≃ₗᵢ[ℂ] B) (V : C ≃�
     (HilbertTensor.congrIsometry U (.refl ℂ C)).trans (HilbertTensor.congrIsometry (.refl ℂ B) V)
       = (HilbertTensor.congrIsometry (.refl ℂ A) V).trans
         (HilbertTensor.congrIsometry U (.refl ℂ D))) Ξ
+
 private lemma congrIsometry_refl_comp (U : A ≃ₗᵢ[ℂ] B) (V : B ≃ₗᵢ[ℂ] C)
     (Ξ : HilbertTensor ℂ (SymFock ℂ) A) :
     HilbertTensor.congrIsometry (.refl ℂ (SymFock ℂ)) V
@@ -159,6 +169,7 @@ private lemma congrIsometry_refl_comp (U : A ≃ₗᵢ[ℂ] B) (V : B ≃ₗᵢ[
       HilbertTensor.congrIsometry (.refl ℂ (SymFock ℂ)) (U.trans V) Ξ := by
   simpa using LinearIsometryEquiv.ext_iff.mp
     (HilbertTensor.congrIsometry_trans (.refl ℂ (SymFock ℂ)) (.refl ℂ (SymFock ℂ)) U V) Ξ
+
 private def swapL2 : WithLp 2 (A × WithLp 2 (B × C)) ≃ₗᵢ[ℂ] WithLp 2 (B × WithLp 2 (A × C)) where
   toFun x := WithLp.toLp 2 (x.snd.fst, WithLp.toLp 2 (x.fst, x.snd.snd))
   invFun y := WithLp.toLp 2 (y.snd.fst, WithLp.toLp 2 (y.fst, y.snd.snd))
@@ -168,10 +179,12 @@ private def swapL2 : WithLp 2 (A × WithLp 2 (B × C)) ≃ₗᵢ[ℂ] WithLp 2 (
   right_inv _ := WithLp.ofLp_injective 2 <| Prod.ext rfl <| WithLp.ofLp_injective 2 rfl
   norm_map' x := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
     simp only [WithLp.prod_norm_sq_eq_of_L2]; dsimp; ring
+
 private def tensorSwapFirstTwo :
     HilbertTensor ℂ A (HilbertTensor ℂ B C) ≃ₗᵢ[ℂ] HilbertTensor ℂ B (HilbertTensor ℂ A C) :=
   ((HilbertTensor.assocIsometry ℂ A B C).symm.trans (HilbertTensor.congrIsometry
     (HilbertTensor.commIsometry ℂ A B) (.refl ℂ C))).trans (HilbertTensor.assocIsometry ℂ B A C)
+
 private lemma tensorSwapFirstTwo_tmul (a : A) (b : B) (c : C) :
     tensorSwapFirstTwo (HilbertTensor.tmul ℂ a (HilbertTensor.tmul ℂ b c)) =
       HilbertTensor.tmul ℂ b (HilbertTensor.tmul ℂ a c) := by simp [tensorSwapFirstTwo]
@@ -188,6 +201,7 @@ private lemma symFockCongr_prodCongrL2_refl_comm_directSum {H₁ H₂ : Type u}
   exact symFockDirectSumTensorEquiv.injective <| by rw [hpr,
     symFockDirectSumTensorEquiv_directSumOneModeSqueezer, congrIsometry_left_right_comm, ← hpr,
     ← symFockDirectSumTensorEquiv_directSumOneModeSqueezer]
+
 private lemma symFockCongr_conj_of_trans_eq {E₁ E₂ E₃ E₄ : Type u} [NormedAddCommGroup E₁]
     [InnerProductSpace ℂ E₁] [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂]
     [NormedAddCommGroup E₃] [InnerProductSpace ℂ E₃] [NormedAddCommGroup E₄]
@@ -217,6 +231,7 @@ private def orthCongr (U : E₁ ≃ₗᵢ[ℂ] E₂) (v : E₁) : OrthSub v ≃�
   left_inv _ := Subtype.ext (U.symm_apply_apply _)
   right_inv _ := Subtype.ext (U.apply_symm_apply _)
   norm_map' _ := U.norm_map _
+
 private lemma unitSqueezer_symFockCongr (U : E₁ ≃ₗᵢ[ℂ] E₂) (v : E₁) (hv : ‖v‖ = 1) (r : ℝ) :
     (symFockCongr U).symm.trans ((unitSqueezer v hv r).trans (symFockCongr U)) =
       unitSqueezer (U v) (by rw [U.norm_map, hv]) r :=
@@ -456,11 +471,13 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 private def unitTensorEquiv (v : E) (hv : ‖v‖ = 1) :
     SymFock E ≃ₗᵢ[ℂ] HilbertTensor ℂ (SymFock ℂ) (SymFock (OrthSub v)) :=
   (symFockCongr (unitSplit v hv)).trans symFockDirectSumTensorEquiv
+
 private lemma unitTensorEquiv_expVec_orth (v : E) (hv : ‖v‖ = 1) {u : E} (hu : ⟪v, u⟫_ℂ = 0) :
     unitTensorEquiv v hv (expVec u) = HilbertTensor.tmul ℂ (vacuum : SymFock ℂ)
       (expVec (⟨u, (mem_orth_singleton_iff v u).mpr hu⟩ : OrthSub v)) := by
   simp only [unitTensorEquiv, LinearIsometryEquiv.trans_apply, symFockCongr_expVec,
     unitSplit_apply_orth v hv hu, symFockDirectSumTensorEquiv_expVec, expVec_zero_vec]
+
 private lemma unitSqueezer_tensor_of_orth {v₁ v₂ : E} (hv₁ : ‖v₁‖ = 1) (hv₂ : ‖v₂‖ = 1)
     (h12 : ⟪v₁, v₂⟫_ℂ = 0) (r₂ : ℝ) (Ψ : SymFock E) :
     let v₂' : OrthSub v₁ := ⟨v₂, (mem_orth_singleton_iff v₁ v₂).mpr h12⟩
@@ -475,6 +492,7 @@ private lemma unitSqueezer_tensor_of_orth {v₁ v₂ : E} (hv₁ : ‖v₁‖ = 
       unitSqueezer a ha r₂ = unitSqueezer b hb r₂ := by subst h; rfl
   rw [hconj, he _ _ (unitSplit_apply_orth v₁ hv₁ h12)]
   exact symFockDirectSumTensorEquiv_unitSqueezer_inr v₂' hv₂ r₂ _
+
 private lemma unitSqueezer_comm {v₁ v₂ : E} (hv₁ : ‖v₁‖ = 1) (hv₂ : ‖v₂‖ = 1)
     (h12 : ⟪v₁, v₂⟫_ℂ = 0) (r₁ r₂ : ℝ) :
     (unitSqueezer v₁ hv₁ r₁).trans (unitSqueezer v₂ hv₂ r₂) =
@@ -484,6 +502,7 @@ private lemma unitSqueezer_comm {v₁ v₂ : E} (hv₁ : ‖v₁‖ = 1) (hv₂ 
     rw [unitSqueezer_tensor_of_orth hv₁ hv₂ h12 r₂, symFockDirectSumTensorEquiv_unitSqueezer,
       congrIsometry_left_right_comm, ← unitSqueezer_tensor_of_orth hv₁ hv₂ h12 r₂,
       ← symFockDirectSumTensorEquiv_unitSqueezer]
+
 private lemma unitSqueezer_symm_mem_numberOpSqrt_domain (v : E) (hv : ‖v‖ = 1) (r : ℝ)
     {Ψ : SymFock E} (hΨ : Ψ ∈ (numberOpSqrt (H := E)).domain) :
     (unitSqueezer v hv r).symm Ψ ∈ (numberOpSqrt (H := E)).domain := by
@@ -491,11 +510,14 @@ private lemma unitSqueezer_symm_mem_numberOpSqrt_domain (v : E) (hv : ‖v‖ = 
     LinearIsometryEquiv.trans_apply, symFockCongr_symm, symFockCongr_mem_numberOpSqrt_domain]
   exact directSumOneModeSqueezer_symm_mem_numberOpSqrt_domain r
     ((symFockCongr_mem_numberOpSqrt_domain _).mpr hΨ)
+
 private abbrev unitDom (v : E) (hv : ‖v‖ = 1) (r : ℝ) (Ψ : SqDom E) : SqDom E :=
   ⟨(unitSqueezer v hv r).symm Ψ.1, unitSqueezer_symm_mem_numberOpSqrt_domain v hv r Ψ.2⟩
+
 private lemma annihilOp_congr_all {v₁ v₂ : E} (hv : v₁ = v₂) {x₁ : SymFock E}
     (hx₁ : x₁ ∈ (annihilOp v₁).domain) (Φ₂ : SqDom E) (hx : x₁ = Φ₂.1) :
     annihilOp v₁ ⟨x₁, hx₁⟩ = annihilOp v₂ Φ₂ := by rcases Φ₂; subst hv hx; rfl
+
 private lemma unitSqueezer_op_conj (v : E) (hv : ‖v‖ = 1) (r : ℝ) (opE : E → SqDom E → SymFock E)
     (opW : WithLp 2 (ℂ × OrthSub v) → SqDom (WithLp 2 (ℂ × OrthSub v)) →
       SymFock (WithLp 2 (ℂ × OrthSub v)))
@@ -512,6 +534,7 @@ private lemma unitSqueezer_op_conj (v : E) (hv : ‖v‖ = 1) (r : ℝ) (opE : E
   exact U.injective <| (U.apply_symm_apply _).trans <| (congrArg (directSumOneModeSqueezer r)
     ((hop w _).trans (by subst hw; congr 1; exact Subtype.ext (by
       change U (U.symm _) = _; exact U.apply_symm_apply _)))).trans hrhs
+
 private lemma unitSqueezer_ops_self (v : E) (hv : ‖v‖ = 1) (r : ℝ) (Ψ : SqDom E) :
     unitSqueezer v hv r (annihilOp v (unitDom v hv r Ψ)) =
       ((Real.sqrt (1 + r ^ 2) : ℝ) : ℂ) • annihilOp v Ψ + (r : ℂ) • createOp v Ψ ∧
@@ -529,6 +552,7 @@ private lemma unitSqueezer_ops_self (v : E) (hv : ‖v‖ = 1) (r : ℝ) (Ψ : S
     unitSqueezer_op_conj v hv r (createOp · ·) (createOp · ·) (symFockCongr_createOp _)
       (unitSplit_apply_self v hv) Ψ _ ((directSumOneModeSqueezer_createOp_inl r Φ).trans
         (by rw [hUc, hUa, map_add, map_smul, map_smul]))⟩
+
 private lemma unitSqueezer_ops_orth (v : E) (hv : ‖v‖ = 1) (r : ℝ) {w : E} (hw : ⟪v, w⟫_ℂ = 0)
     (Ψ : SqDom E) : unitSqueezer v hv r (annihilOp w (unitDom v hv r Ψ)) = annihilOp w Ψ ∧
       unitSqueezer v hv r (createOp w (unitDom v hv r Ψ)) = createOp w Ψ := by
@@ -675,6 +699,7 @@ section DiagSqueezerFinset
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {ι : Type*}
 
 private structure ModeIso where equiv : SymFock H ≃ₗᵢ[ℂ] SymFock H
+
 private instance instMonoidModeIso : Monoid (ModeIso (H := H)) where
   one := ⟨.refl ℂ _⟩; mul a b := ⟨b.equiv.trans a.equiv⟩
   one_mul _ := congrArg ModeIso.mk (LinearIsometryEquiv.ext fun _ ↦ rfl)
@@ -747,6 +772,7 @@ theorem diagSqueezerFinset_symm_mem_numberOpSqrt_domain (b : HilbertBasis ι ℂ
 private abbrev diagDom (b : HilbertBasis ι ℂ H) (S : Finset ι) (s : ι → ℝ) (Ψ : SqDom H) :
     SqDom H :=
   ⟨(diagSqueezerFinset b S s).symm Ψ.1, diagSqueezerFinset_symm_mem_numberOpSqrt_domain b S s Ψ.2⟩
+
 private lemma diagSqueezerFinset_trans_op (b : HilbertBasis ι ℂ H) (s : ι → ℝ)
     {S₁ S₂ : Finset ι} {U₂ : SymFock H ≃ₗᵢ[ℂ] SymFock H}
     (hS : diagSqueezerFinset b S₁ s = (diagSqueezerFinset b S₂ s).trans U₂)
@@ -757,6 +783,7 @@ private lemma diagSqueezerFinset_trans_op (b : HilbertBasis ι ℂ H) (s : ι �
   have harg : diagDom b S₁ s Ψ = diagDom b S₂ s ⟨U₂.symm Ψ.1, hU₂ Ψ.2⟩ :=
     Subtype.ext <| by dsimp only; rw [hS, LinearIsometryEquiv.symm_trans]; rfl
   rw [harg, hS, LinearIsometryEquiv.trans_apply]; exact congrArg U₂ (h₂ ⟨U₂.symm Ψ.1, hU₂ Ψ.2⟩)
+
 private lemma diagSqueezerFinset_op_of_orth (b : HilbertBasis ι ℂ H) (S : Finset ι) (s : ι → ℝ)
     (op : SqDom H → SymFock H) (hop : ∀ i ∈ S, ∀ Ψ : SqDom H, modeSqueezer b i (s i)
       (op ⟨(modeSqueezer b i (s i)).symm Ψ.1,
@@ -893,15 +920,19 @@ theorem sinhFinsetOp_adjoint [CompleteSpace H] (b : HilbertBasis ι ℂ H) (S : 
 private lemma annihilOp_add_vec (f₁ f₂ : H) (Ψ : SqDom H) :
     annihilOp (f₁ + f₂) Ψ = annihilOp f₁ Ψ + annihilOp f₂ Ψ :=
   lp.ext <| funext fun n ↦ DFunLike.congr_fun (annihilSector_add_vec n f₁ f₂) (Ψ.1 (n + 1))
+
 private lemma annihilOp_smul_vec (c : ℂ) (f : H) (Ψ : SqDom H) :
     annihilOp (c • f) Ψ = starRingEnd ℂ c • annihilOp f Ψ :=
   lp.ext <| funext fun n ↦ DFunLike.congr_fun (annihilSector_smul_vec n c f) (Ψ.1 (n + 1))
+
 private lemma createOp_add_vec (f₁ f₂ : H) (Ψ : SqDom H) :
     createOp (f₁ + f₂) Ψ = createOp f₁ Ψ + createOp f₂ Ψ := lp.ext <| funext fun n ↦ by
   cases n <;> simp [createOp_apply_zero, createOp_apply_succ, createSector_add_vec]
+
 private lemma createOp_smul_vec (c : ℂ) (f : H) (Ψ : SqDom H) :
     createOp (c • f) Ψ = c • createOp f Ψ := lp.ext <| funext fun n ↦ by
   cases n <;> simp [createOp_apply_zero, createOp_apply_succ, createSector_smul_vec]
+
 private lemma op_sum_smul (op : H → SqDom H → SymFock H) (α : ℂ →+* ℂ)
     (hadd : ∀ f₁ f₂ Ψ, op (f₁ + f₂) Ψ = op f₁ Ψ + op f₂ Ψ)
     (hsmul : ∀ (c : ℂ) f Ψ, op (c • f) Ψ = α c • op f Ψ)
@@ -911,6 +942,7 @@ private lemma op_sum_smul (op : H → SqDom H → SymFock H) (α : ℂ →+* ℂ
   induction T using Finset.induction_on with
   | empty => simp [show op 0 Φ = 0 by rw [← zero_smul ℂ (0 : H), hsmul, map_zero, zero_smul]]
   | insert i T hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, hadd, hsmul, ih]
+
 private lemma coshFinsetOp_decomp (b : HilbertBasis ι ℂ H) (S : Finset ι) (s : ι → ℝ) (v : H) :
     let w := v - ∑ i ∈ S, ⟪b i, v⟫_ℂ • b i
     (∀ j ∈ S, ⟪b j, w⟫_ℂ = 0) ∧ v = w + ∑ i ∈ S, ⟪b i, v⟫_ℂ • b i ∧ coshFinsetOp b S s v =
@@ -924,6 +956,7 @@ private lemma coshFinsetOp_decomp (b : HilbertBasis ι ℂ H) (S : Finset ι) (s
     conv_lhs => arg 1; rw [(sub_add_cancel v (∑ i ∈ S, ⟪b i, v⟫_ℂ • b i)).symm]
     rw [add_assoc, ← Finset.sum_add_distrib]; congr 1; exact Finset.sum_congr rfl fun i _ ↦ by
       rw [smul_apply, rankOne_apply, smul_smul, ← add_smul]; congr 1; push_cast; ring
+
 private lemma diagSqueezerFinset_op_eq (b : HilbertBasis ι ℂ H) (S : Finset ι) (s : ι → ℝ)
     (op op' : H → SqDom H → SymFock H) (α : ℂ →+* ℂ) (hα : ∀ r : ℝ, α (r : ℂ) = (r : ℂ))
     (hadd : ∀ f₁ f₂ Ψ, op (f₁ + f₂) Ψ = op f₁ Ψ + op f₂ Ψ)
@@ -1031,6 +1064,7 @@ private def basisTensorMap (b : HilbertBasis ι ℂ H) (n : ℕ) :
     change ⟪b _, _ + _⟫_ℂ • _ = _; rw [inner_add_right, add_smul]; rfl
   map_smul' _ _ := LinearMap.ext fun _ ↦ lp.ext <| funext fun _ ↦ by
     change ⟪b _, _ • _⟫_ℂ • _ = _; rw [inner_smul_right, mul_smul]; rfl
+
 private lemma inner_basisTensorLift (b : HilbertBasis ι ℂ H) (n : ℕ)
     (x y : H ⊗[ℂ] TensorPow H n) :
     ⟪TensorProduct.lift (basisTensorMap b n) x,
@@ -1044,6 +1078,7 @@ private lemma inner_basisTensorLift (b : HilbertBasis ι ℂ H) (n : ℕ)
         change ⟪⟪b i, v₁⟫_ℂ • ψ₁, ⟪b i, v₂⟫_ℂ • ψ₂⟫_ℂ = (⟪v₁, b i⟫_ℂ * ⟪b i, v₂⟫_ℂ) * ⟪ψ₁, ψ₂⟫_ℂ
         rw [inner_smul_left, inner_smul_right, inner_conj_symm]; ring,
         tsum_mul_right, b.tsum_inner_mul_inner]
+
 private lemma tsum_ennreal_norm_sq_annihilSector_basis (b : HilbertBasis ι ℂ H) (n : ℕ)
     (ψ : SymSector H (n + 1)) :
     ∑' i : ι, ENNReal.ofReal (‖annihilSector n (b i) ψ‖ ^ 2) =
@@ -1075,6 +1110,7 @@ private lemma tsum_ennreal_norm_sq_annihilSector_basis (b : HilbertBasis ι ℂ 
   rw [← show ∑' i : ι, ‖annihilSector n (b i) ψ‖ ^ 2 = ((n : ℝ) + 1) * ‖ψ‖ ^ 2 from by
       rw [tsum_congr hnorm, tsum_mul_left, ← h2, hcb]; rfl, ENNReal.ofReal_tsum_of_nonneg
     (fun _ ↦ sq_nonneg _) ((hs.mul_left _).congr fun i ↦ (hnorm i).symm)]
+
 private lemma summable_add_one_pow_of_mem (k : ℕ) {Ψ : SymFock H}
     (hΨ : Ψ ∈ numberOpPowDomain k) : Summable (fun n : ℕ ↦ ((n : ℝ) + 1) ^ k * ‖Ψ n‖ ^ 2) := by
   have h0 : Summable fun n : ℕ ↦ ‖Ψ n‖ ^ 2 := by
@@ -1089,12 +1125,14 @@ private lemma summable_add_one_pow_of_mem (k : ℕ) {Ψ : SymFock H}
     · exact ((pow_le_pow_left₀ (by positivity) (by linarith [Nat.one_le_cast (α := ℝ).mpr hn])
         k).trans_eq (mul_pow 2 (n : ℝ) k)).trans (by gcongr; linarith)
   exact (mul_le_mul_of_nonneg_right hb (sq_nonneg ‖Ψ n‖)).trans_eq (by ring)
+
 private lemma summable_shift_moment (k : ℕ) {Ξ : SymFock H} (hΞ : Ξ ∈ numberOpPowDomain (k + 1)) :
     Summable fun m : ℕ ↦ ((m : ℝ) + 1) ^ k * (((m : ℝ) + 1) * ‖Ξ (m + 1)‖ ^ 2) :=
   Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun m ↦ by
     rw [← mul_assoc, ← pow_succ]; exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀
       (by positivity) (by push_cast; linarith) _) (sq_nonneg _))
     ((summable_nat_add_iff 1).mpr (summable_add_one_pow_of_mem (k + 1) hΞ))
+
 private lemma annihilOp_diagSqueezerFinset_of_mem (b : HilbertBasis ι ℂ H) (S : Finset ι)
     (s : ι → ℝ) {i : ι} (hi : i ∈ S) (Ψ : SqDom H) :
     annihilOp (b i) ⟨diagSqueezerFinset b S s Ψ.1,
@@ -1105,6 +1143,7 @@ private lemma annihilOp_diagSqueezerFinset_of_mem (b : HilbertBasis ι ℂ H) (S
   simp only [← diagSqueezerFinset_symm, LinearIsometryEquiv.apply_symm_apply,
     LinearIsometryEquiv.symm_symm, Pi.neg_apply, neg_sq, ofReal_neg, neg_smul, ← sub_eq_add_neg]
     at h; exact (annihilOp_congr_all rfl _ _ rfl).trans h
+
 private lemma tsum_ennreal_add_one_pow_annihilOp_basis (k : ℕ) (b : HilbertBasis ι ℂ H)
     {Φ : SymFock H} (hΦ1 : Φ ∈ (numberOpSqrt (H := H)).domain) :
     ∑' i : ι, ∑' m : ℕ, ENNReal.ofReal (((m : ℝ) + 1) ^ k * ‖annihilOp (b i) ⟨Φ, hΦ1⟩ m‖ ^ 2) =
@@ -1115,6 +1154,7 @@ private lemma tsum_ennreal_add_one_pow_annihilOp_basis (k : ℕ) (b : HilbertBas
         (‖annihilSector m (b i) (Φ (m + 1))‖ ^ 2) from funext fun _ ↦ ENNReal.ofReal_mul
       (by positivity), ENNReal.tsum_mul_left, tsum_ennreal_norm_sq_annihilSector_basis,
     ← ENNReal.ofReal_mul (by positivity)]
+
 private lemma annihilOp_basis_moment_step_le [DecidableEq ι] (k : ℕ) (b : HilbertBasis ι ℂ H)
     (S : Finset ι) (s : ι → ℝ) {M : ℝ} (hM_nn : 0 ≤ M) (hM : ∑ i ∈ S, s i ^ 2 ≤ M)
     {Ψ : SymFock H} (hΨ : Ψ ∈ numberOpPowDomain (k + 1))

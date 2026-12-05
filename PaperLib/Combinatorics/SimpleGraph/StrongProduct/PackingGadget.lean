@@ -259,9 +259,12 @@ theorem profile_def : τ.profile = (τ.I.card, τ.S.card, τ.X.card, τ.freeX.ca
   unfold profile; rfl
 
 @[simp, grind =] theorem profile_fst : τ.profile.1 = τ.I.card := by unfold profile; rfl
+
 @[simp, grind =] theorem profile_snd_fst : τ.profile.2.1 = τ.S.card := by unfold profile; rfl
+
 @[simp, grind =] theorem profile_snd_snd_fst : τ.profile.2.2.1 = τ.X.card := by
   unfold profile; rfl
+
 @[simp, grind =] theorem profile_snd_snd_snd : τ.profile.2.2.2 = τ.freeX.card := by
   unfold profile; rfl
 

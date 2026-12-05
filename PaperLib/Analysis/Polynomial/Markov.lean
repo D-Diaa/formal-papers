@@ -39,14 +39,17 @@ section Helpers
 private lemma degree_le_of_coeff_eq_zero {R : Type*} [Semiring R] {p : R[X]} {n : ℕ}
     (hdeg : ∀ k > n, p.coeff k = 0) : p.degree ≤ n :=
   (degree_le_iff_coeff_zero p n).mpr fun k hk ↦ hdeg k (WithBot.coe_lt_coe.mp hk)
+
 private lemma coeff_eq_zero_of_degree_le_nat {R : Type*} [Semiring R] {p : R[X]} {n : ℕ}
     (hdeg : p.degree ≤ n) : ∀ k > n, p.coeff k = 0 :=
   fun k hk ↦ (degree_le_iff_coeff_zero p n).mp hdeg k (WithBot.coe_lt_coe.mpr hk)
+
 private lemma eq_zero_of_forall_Icc_eval_eq_zero {p : ℝ[X]} {n : ℕ} (hdeg : p.degree ≤ n)
     (hz : ∀ x ∈ Set.Icc (-1 : ℝ) 1, p.eval x = 0) : p = 0 := by
   refine eq_zero_of_degree_lt_of_eval_index_eq_zero (Finset.range (n + 1))
     (Chebyshev.strictAntiOn_node n).injOn ?_ fun i _ ↦ hz _ Chebyshev.node_mem_Icc
   rw [Finset.card_range]; exact lt_of_le_of_lt hdeg (WithBot.coe_lt_coe.mpr n.lt_succ_self)
+
 private lemma iterate_derivative_comp_neg_X (p : ℝ[X]) (k : ℕ) :
     derivative^[k] (p.comp (-X)) = C ((-1 : ℝ) ^ k) * (derivative^[k] p).comp (-X) := by
   induction k generalizing p with
@@ -56,32 +59,40 @@ private lemma iterate_derivative_comp_neg_X (p : ℝ[X]) (k : ℕ) :
       rw [derivative_comp, derivative_neg, derivative_X]; ring
     rw [Function.iterate_succ_apply, h1, iterate_derivative_neg, ih p.derivative,
       Function.iterate_succ_apply, pow_succ', C_mul, C_neg, C_1]; ring
+
 private lemma eval_iterate_derivative_comp_neg_X (p : ℝ[X]) (k : ℕ) (x : ℝ) :
     (derivative^[k] (p.comp (-X))).eval x = (-1 : ℝ) ^ k * (derivative^[k] p).eval (-x) := by
   rw [iterate_derivative_comp_neg_X, eval_mul, eval_C, eval_comp, eval_neg, eval_X]
+
 private lemma chebyshev_T_comp_neg_X (n : ℕ) : (T ℝ n).comp (-X) = C ((-1 : ℝ) ^ n) * T ℝ n :=
   Polynomial.funext fun y ↦ by simp [eval_comp, Chebyshev.T_eval_neg]
+
 private lemma degree_comp_neg_X_le {q : ℝ[X]} {n : ℕ} (hq : q.degree ≤ n) :
     (q.comp (-X)).degree ≤ n := by
   by_cases hq0 : q = 0; · simp [hq0]
   rw [degree_eq_natDegree hq0] at hq
   exact degree_le_natDegree.trans ((WithBot.coe_le_coe.mpr (by simp [natDegree_comp])).trans hq)
+
 private lemma abs_eval_comp_neg_X_le {p : ℝ[X]} {M : ℝ}
     (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M) :
     ∀ u ∈ Set.Icc (-1 : ℝ) 1, |(p.comp (-X)).eval u| ≤ M := fun u hu ↦ by
   simpa [eval_comp] using hbnd (-u) ⟨by linarith [hu.2], by linarith [hu.1]⟩
+
 private lemma degree_C_inv_mul_le {p : ℝ[X]} {n : ℕ} (M : ℝ) (hdeg : p.degree ≤ n) :
     (C M⁻¹ * p).degree ≤ n := (degree_mul_le _ _).trans (by grw [degree_C_le, zero_add, hdeg])
+
 private lemma abs_eval_C_inv_mul_le_one {p : ℝ[X]} {M : ℝ} (hM : 0 < M)
     (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M) :
     ∀ u ∈ Set.Icc (-1 : ℝ) 1, |(C M⁻¹ * p).eval u| ≤ 1 := fun u hu ↦ by
   simp only [eval_mul, eval_C, abs_mul, abs_of_pos (inv_pos.mpr hM)]
   exact inv_mul_le_one_of_le₀ (hbnd u hu) hM.le
+
 private lemma exists_eq_C_add_C_mul_X {p : ℝ[X]} (hdeg : ∀ k > 1, p.coeff k = 0) :
     ∃ a b : ℝ, p = C a + C b * X := ⟨p.coeff 0, p.coeff 1, by
   ext (_ | _ | k); · simp
   · simp
   · simp [hdeg (k + 2) (by omega)]⟩
+
 private lemma affine_degree_one_bound {p : ℝ[X]} {M : ℝ}
     (hdeg : ∀ k > 1, p.coeff k = 0) (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M) (x : ℝ) :
     |p.derivative.eval x| ≤ M := by
@@ -91,8 +102,10 @@ private lemma affine_degree_one_bound {p : ℝ[X]} {M : ℝ}
     derivative_C, derivative_mul, derivative_X, zero_add, zero_mul] at h1 hm1 ⊢
   rw [show b = ((a + b) - (a + -b)) / 2 by ring, abs_div, show |(2 : ℝ)| = 2 by norm_num]
   linarith [abs_sub (a + b) (a + -b)]
+
 private noncomputable def affineRescale (a b : ℝ) (p : ℝ[X]) : ℝ[X] :=
   p.comp (C ((a + b) / 2) + C ((b - a) / 2) * X)
+
 private lemma coeff_affineRescale_eq_zero {a b : ℝ} {p : ℝ[X]} {n : ℕ}
     (hdeg : ∀ k > n, p.coeff k = 0) : ∀ k > n, (affineRescale a b p).coeff k = 0 := by
   refine coeff_eq_zero_of_degree_le_nat (degree_le_of_natDegree_le ?_)
@@ -100,28 +113,34 @@ private lemma coeff_affineRescale_eq_zero {a b : ℝ} {p : ℝ[X]} {n : ℕ}
     (natDegree_add_le _ _).trans (max_le (by simp) (natDegree_mul_le.trans (by simp)))
   have hp_nd : p.natDegree ≤ n := natDegree_le_iff_coeff_eq_zero.mpr hdeg
   exact natDegree_comp.trans_le (by nlinarith)
+
 private lemma eval_affineRescale (a b : ℝ) (p : ℝ[X]) (u : ℝ) :
     (affineRescale a b p).eval u = p.eval ((a + b) / 2 + (b - a) / 2 * u) := by
   simp [affineRescale, eval_comp]
+
 private lemma derivative_eval_affineRescale (a b : ℝ) (p : ℝ[X]) (u : ℝ) :
     (affineRescale a b p).derivative.eval u =
       (b - a) / 2 * p.derivative.eval ((a + b) / 2 + (b - a) / 2 * u) := by
   simp only [affineRescale, derivative_comp, derivative_add, derivative_C, derivative_mul,
     derivative_X, zero_add, mul_one, zero_mul, eval_mul, eval_comp, eval_add, eval_C, eval_X]
+
 private lemma abs_eval_affineRescale_le {a b M : ℝ} {p : ℝ[X]} (hab : a < b)
     (hbnd : ∀ s ∈ Set.Icc a b, |p.eval s| ≤ M) :
     ∀ u ∈ Set.Icc (-1 : ℝ) 1, |(affineRescale a b p).eval u| ≤ M := fun u hu ↦ by
   rw [eval_affineRescale]; exact hbnd _ ⟨by nlinarith [hu.1, hab], by nlinarith [hu.2, hab]⟩
+
 private lemma affine_inv_mem_Icc {a b t : ℝ} (hab : a < b) (ht : t ∈ Set.Icc a b) :
     (2 * t - (a + b)) / (b - a) ∈ Set.Icc (-1 : ℝ) 1 :=
   ⟨(le_div_iff₀ (sub_pos.mpr hab)).mpr (by linarith [ht.1]),
     (div_le_iff₀ (sub_pos.mpr hab)).mpr (by linarith [ht.2])⟩
+
 private lemma one_le_abs_affine_inv {c d t : ℝ} (hcd : c < d) (ht : t ∉ Set.Ioo c d) :
     1 ≤ |(2 * t - (c + d)) / (d - c)| := by
   have hdc : 0 < d - c := sub_pos.mpr hcd; rcases le_or_gt t c with htc | hct
   · exact le_abs.mpr (Or.inr (le_neg.mpr ((div_le_iff₀ hdc).mpr (by linarith))))
   · have hdt : d ≤ t := by by_contra! htd; exact ht ⟨hct, htd⟩
     exact le_abs.mpr (Or.inl ((le_div_iff₀ hdc).mpr (by linarith)))
+
 private lemma affine_eval_inv {a b : ℝ} (hab : a < b) (t : ℝ) :
     (a + b) / 2 + (b - a) / 2 * ((2 * t - (a + b)) / (b - a)) = t := by
   have : b - a ≠ 0 := (sub_pos.mpr hab).ne'; field_simp; ring
@@ -145,6 +164,7 @@ private lemma eval_div_derivative_prod_X_sub_C (s : Multiset ℂ) {z : ℂ} (hz 
     simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons]
     rw [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul,
       eval_add, eval_mul, eval_mul, eval_sub, eval_X, eval_C, ← ih hzs]; field_simp
+
 private lemma re_div_sub_le_half {z α : ℂ} (hz : ‖z‖ = 1) (hα : 1 < ‖α‖) :
     (z / (z - α)).re ≤ 1 / 2 := by
   have hns : 0 < Complex.normSq (z - α) :=
@@ -154,13 +174,17 @@ private lemma re_div_sub_le_half {z α : ℂ} (hz : ‖z‖ = 1) (hα : 1 < ‖�
     have hne := hns.ne'; field_simp [hne]; simp only [Complex.normSq_apply, Complex.sub_re,
       Complex.sub_im]; ring
   rw [hz] at hid; nlinarith [norm_nonneg α]
+
 private lemma re_multiset_sum (s : Multiset ℂ) : s.sum.re = (s.map Complex.re).sum :=
   Multiset.induction_on s (by simp) fun a t ih ↦ by simp [ih]
+
 private lemma mul_multiset_sum (c : ℂ) (s : Multiset ℂ) : c * s.sum = (s.map (c * ·)).sum :=
   Multiset.induction_on s (by simp) fun a t ih ↦ by simp [mul_add, ih]
+
 private lemma eval_map_ofReal (q : ℝ[X]) (y : ℝ) :
     (q.map (algebraMap ℝ ℂ)).eval (y : ℂ) = ((q.eval y : ℝ) : ℂ) :=
   q.induction_on (by simp) (fun r s hr hs ↦ by simp [hr, hs]) fun m a _ ↦ by simp
+
 private lemma norm_le_norm_two_mul_sub_of_re_le {w : ℂ} {m : ℝ} (hm : 0 ≤ m) (hre : w.re ≤ m) :
     ‖w‖ ≤ ‖(2 * m : ℂ) - w‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), ← Complex.normSq_eq_norm_sq,
@@ -168,6 +192,7 @@ private lemma norm_le_norm_two_mul_sub_of_re_le {w : ℂ} {m : ℝ} (hm : 0 ≤ 
   have : Complex.normSq ((2 * m : ℂ) - w) - Complex.normSq w = 4 * m * (m - w.re) := by
     simp [Complex.normSq_apply]; ring
   nlinarith
+
 private lemma unitCircle_log_deriv_bound {Q : ℂ[X]} {d : ℕ} (hd : Q.natDegree ≤ 2 * d)
     {M : ℝ} (hM : 0 < M) (hQ : ∀ w : ℂ, ‖w‖ = 1 → ‖Q.eval w‖ ≤ M)
     {z β : ℂ} (hz : ‖z‖ = 1) (hβ : 1 < ‖β‖) : ‖z * Q.derivative.eval z‖ ≤
@@ -212,8 +237,10 @@ private lemma unitCircle_log_deriv_bound {Q : ℂ[X]} {d : ℕ} (hd : Q.natDegre
     rw [← norm_mul]; congr 1; rw [sub_mul, div_mul_cancel₀ _ hGz, hG_deriv]
     simp only [G, eval_sub, eval_C]; push_cast; ring
   rwa [← norm_mul, div_mul_cancel₀ _ hGz, hrhs, hG_deriv] at hmul
+
 private noncomputable def unitCircleLift (n : ℕ) (p : ℝ[X]) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1), C (p.coeff k : ℂ) * X ^ (n - k) * (C (2⁻¹ : ℂ) * (X ^ 2 + 1)) ^ k
+
 private lemma unitCircleLift_props {p : ℝ[X]} {n : ℕ} (hdeg : ∀ k > n, p.coeff k = 0) :
     (unitCircleLift n p).natDegree ≤ 2 * n ∧ ∀ w : ℂ, (unitCircleLift n p).eval (exp (w * I)) =
       exp ((n : ℂ) * w * I) * (p.map (algebraMap ℝ ℂ)).eval (Complex.cos w) := by
@@ -244,6 +271,7 @@ private lemma unitCircleLift_props {p : ℝ[X]} {n : ℕ} (hdeg : ∀ k > n, p.c
     rw [mul_pow]; have hpow : ζ ^ (n - k) * ζ ^ k = ζ ^ n := by
       rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]
     linear_combination (p.coeff k : ℂ) * (Complex.cos w) ^ k * hpow
+
 /-- **Quadratic Szegő–Bernstein inequality on $[-1, 1]$**: if $p$ has degree at most $n$ and
 $|p| \le M$ on $[-1, 1]$, then $(1 - x^2)\,(p'(x))^2 + n^2\,(p(x))^2 \le n^2 M^2$ on $[-1, 1]$. -/
 theorem szego_bernstein_Icc {p : ℝ[X]} {n : ℕ} (hdeg : ∀ k > n, p.coeff k = 0)
@@ -331,6 +359,7 @@ theorem szego_bernstein_Icc {p : ℝ[X]} {n : ℕ} (hdeg : ∀ k > n, p.coeff k 
     rw [hV_sub, norm_mul, hω, mul_one, Complex.norm_real, Real.norm_eq_abs,
       abs_of_neg (by linarith)] at hb; linarith
   rw [← hA_sq, ← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hA_le 2
+
 /-- **Weighted algebraic Bernstein inequality on $[-1, 1]$**: if $p$ has degree at most $n$ and
 $|p| \le M$ on $[-1, 1]$, then $\sqrt{1 - x^2}\,|p'(x)| \le n M$ on $[-1, 1]$. -/
 theorem sqrt_one_sub_sq_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ}
@@ -340,6 +369,7 @@ theorem sqrt_one_sub_sq_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ}
   refine le_of_sq_le_sq ?_ (by positivity)
   rw [mul_pow, Real.sq_sqrt (by nlinarith [hx.1, hx.2]), sq_abs, mul_pow]
   linarith [szego_bernstein_Icc hdeg hbnd hx, sq_nonneg ((n : ℝ) * p.eval x)]
+
 /-- Interior division form of Bernstein's inequality: if $p$ has degree at most $n$ and
 $|p| \le M$ on $[-1, 1]$, then $|p'(x)| \le n M / \sqrt{1 - x^2}$ for $x \in (-1, 1)$. -/
 theorem abs_eval_derivative_le_div_sqrt_one_sub_sq {p : ℝ[X]} {n : ℕ}
@@ -347,6 +377,7 @@ theorem abs_eval_derivative_le_div_sqrt_one_sub_sq {p : ℝ[X]} {n : ℕ}
     {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) : |p.derivative.eval x| ≤ (n : ℝ) * M / √(1 - x ^ 2) := by
   rw [le_div_iff₀ (Real.sqrt_pos.mpr (by nlinarith [hx.1, hx.2])), mul_comm]
   exact sqrt_one_sub_sq_mul_abs_eval_derivative_le hdeg hbnd ⟨hx.1.le, hx.2.le⟩
+
 /-- `Polynomial.degree ≤ n` form of `Polynomial.szego_bernstein_Icc` ($|p| \le M$ on $[-1, 1]$). -/
 theorem szego_bernstein_Icc_of_degree_le {p : ℝ[X]} {n : ℕ} (hdeg : p.degree ≤ n)
     {M : ℝ} (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M)
@@ -354,11 +385,13 @@ theorem szego_bernstein_Icc_of_degree_le {p : ℝ[X]} {n : ℕ} (hdeg : p.degree
     (1 - x ^ 2) * (p.derivative.eval x) ^ 2 + (n : ℝ) ^ 2 * (p.eval x) ^ 2 ≤
       (n : ℝ) ^ 2 * M ^ 2 :=
   szego_bernstein_Icc (coeff_eq_zero_of_degree_le_nat hdeg) hbnd hx
+
 /-- `Polynomial.degree ≤ n` form of `sqrt_one_sub_sq_mul_abs_eval_derivative_le` ($|p| \le M$). -/
 theorem sqrt_one_sub_sq_mul_abs_eval_derivative_le_of_degree_le {p : ℝ[X]} {n : ℕ}
     (hdeg : p.degree ≤ n) {M : ℝ} (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M)
     {x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) : √(1 - x ^ 2) * |p.derivative.eval x| ≤ (n : ℝ) * M :=
   sqrt_one_sub_sq_mul_abs_eval_derivative_le (coeff_eq_zero_of_degree_le_nat hdeg) hbnd hx
+
 /-- **Quadratic Szegő–Bernstein inequality on $[a, b]$ ($a < b$)**: for $\deg p \le n$ and
 $|p| \le M$ on $[a, b]$, $(t - a)(b - t)\,(p'(t))^2 + n^2\,(p(t))^2 \le n^2 M^2$ on $[a, b]$. -/
 theorem szego_bernstein_interval {p : ℝ[X]} {n : ℕ} (hdeg : ∀ k > n, p.coeff k = 0)
@@ -372,6 +405,7 @@ theorem szego_bernstein_interval {p : ℝ[X]} {n : ℕ} (hdeg : ∀ k > n, p.coe
   rw [eval_affineRescale, derivative_eval_affineRescale, affine_eval_inv hab t] at hsb
   rwa [show (1 - x ^ 2) * ((b - a) / 2 * p.derivative.eval t) ^ 2 =
     (t - a) * (b - t) * (p.derivative.eval t) ^ 2 by simp only [x]; field_simp; ring] at hsb
+
 /-- **Weighted algebraic Bernstein inequality on $[a, b]$ ($a < b$)**: if $p$ has degree at most $n$
 and $|p| \le M$ on $[a, b]$, then $\sqrt{(t - a)(b - t)}\,|p'(t)| \le n M$ on $[a, b]$. -/
 theorem sqrt_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ}
@@ -393,6 +427,7 @@ theorem eval_one_iterate_derivative_T (n k : ℕ) : (derivative^[k] (T ℝ n)).e
       ∏ j ∈ Finset.range k, (((n : ℝ) ^ 2 - (j : ℝ) ^ 2) / (2 * (j : ℝ) + 1)) := by
   rw [Finset.prod_div_distrib]
   simpa using Chebyshev.iterate_derivative_T_eval_one_eq_div (𝔽 := ℝ) n k
+
 /-- Closed-form $k$-th derivative of $T_n$ at $-1$:
 $T_n^{(k)}(-1) = (-1)^{n + k} \prod_{j=0}^{k-1} \frac{n^2 - j^2}{2 j + 1}$. -/
 theorem eval_neg_one_iterate_derivative_T (n k : ℕ) : (derivative^[k] (T ℝ n)).eval (-1) =
@@ -404,14 +439,17 @@ theorem eval_neg_one_iterate_derivative_T (n k : ℕ) : (derivative^[k] (T ℝ n
   rw [← mul_assoc, ← mul_pow, show (-1 : ℝ) * -1 = 1 by norm_num, one_pow, one_mul,
     ← mul_assoc, ← pow_add, add_comm k n, eval_one_iterate_derivative_T] at hmul
   exact hmul
+
 /-- First derivative of $T_n$ at $1$: $T_n'(1) = n^2$. -/
 @[grind =] theorem eval_one_derivative_T (n : ℕ) :
     (T ℝ n).derivative.eval 1 = (n : ℝ) ^ 2 := by
   simpa using Chebyshev.derivative_T_eval_one (R := ℝ) n
+
 /-- First derivative of $T_n$ at $-1$: $T_n'(-1) = (-1)^{n + 1} n^2$. -/
 @[simp, grind =] theorem eval_neg_one_derivative_T (n : ℕ) :
     (T ℝ n).derivative.eval (-1) = (-1 : ℝ) ^ (n + 1) * (n : ℝ) ^ 2 := by
   simpa using eval_neg_one_iterate_derivative_T n 1
+
 /-- Uniform norm of $T_n^{(k)}$ on $[-1, 1]$ equals $T_n^{(k)}(1)$. -/
 theorem sSup_abs_iterate_derivative_T_Icc (n k : ℕ) :
     sSup ((fun x : ℝ ↦ |(derivative^[k] (T ℝ n)).eval x|) '' Set.Icc (-1) 1) =
@@ -423,6 +461,7 @@ theorem sSup_abs_iterate_derivative_T_Icc (n k : ℕ) :
     rintro _ ⟨x, hx, rfl⟩; exact Chebyshev.abs_iterate_derivative_T_real_le n k (abs_le.mpr hx)
   exact le_antisymm (csSup_le (Set.Nonempty.image _ ⟨1, by norm_num⟩) hub)
     (le_csSup ⟨_, hub⟩ ⟨1, by norm_num, abs_of_nonneg h1_nn⟩)
+
 /-- **Two-sided exterior Chebyshev derivative bound**: if `p.degree ≤ n` and $|p| \le M$ on
 $[-1, 1]$, then $|p^{(k)}(x)| \le |T_n^{(k)}(x)|\,M$ for all $k$ and $1 \le |x|$. -/
 theorem abs_eval_iterate_derivative_le_exterior {p : ℝ[X]} {n : ℕ} (hdeg : p.degree ≤ n)
@@ -458,6 +497,7 @@ theorem abs_eval_iterate_derivative_le_exterior {p : ℝ[X]} {n : ℕ} (hdeg : p
     simp only [q, iterate_derivative_C_mul, eval_mul, eval_C, abs_mul, abs_of_pos (inv_pos.mpr hM)]
     field_simp
   rwa [hlhs] at hmul
+
 /-- Coefficient-bound form of `Polynomial.abs_eval_iterate_derivative_le_exterior` for $p$ of
 degree at most $n$ with $|p| \le M$ on $[-1, 1]$ and $1 \le |x|$. -/
 theorem abs_eval_iterate_derivative_le_exterior_of_coeff_eq_zero {p : ℝ[X]} {n : ℕ}
@@ -465,6 +505,7 @@ theorem abs_eval_iterate_derivative_le_exterior_of_coeff_eq_zero {p : ℝ[X]} {n
     (k : ℕ) {x : ℝ} (hx : 1 ≤ |x|) :
     |(derivative^[k] p).eval x| ≤ |(derivative^[k] (T ℝ n)).eval x| * M :=
   abs_eval_iterate_derivative_le_exterior (degree_le_of_coeff_eq_zero hdeg) hbnd k hx
+
 /-- Right-endpoint bound $|p^{(k)}(1)| \le T_n^{(k)}(1)\,M$ (`p.degree ≤ n`, $|p| \le M$). -/
 theorem abs_eval_iterate_derivative_one_le {p : ℝ[X]} {n : ℕ} (hdeg : p.degree ≤ n)
     {M : ℝ} (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M) (k : ℕ) :
@@ -473,6 +514,7 @@ theorem abs_eval_iterate_derivative_one_le {p : ℝ[X]} {n : ℕ} (hdeg : p.degr
     (Chebyshev.abs_iterate_derivative_T_real_le n k (x := 1) (by norm_num))
   simpa [abs_of_nonneg h1] using
     abs_eval_iterate_derivative_le_exterior hdeg hbnd k (x := 1) (by norm_num)
+
 /-- Left-endpoint bound $|p^{(k)}(-1)| \le T_n^{(k)}(1)\,M$ (`p.degree ≤ n`, $|p| \le M$). -/
 theorem abs_eval_iterate_derivative_neg_one_le {p : ℝ[X]} {n : ℕ} (hdeg : p.degree ≤ n)
     {M : ℝ} (hbnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |p.eval u| ≤ M) (k : ℕ) :
@@ -545,6 +587,7 @@ private lemma collar_T_estimates {n : ℕ} (hn : 2 ≤ n) {x : ℝ}
   exact ⟨hT_eval ▸ Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hnθ_le⟩,
     pos_of_mul_pos_left (by rw [hT_deriv_sin]; positivity) hsin_pos.le, hode_pos,
     pos_of_mul_pos_right (by linarith) h1x2.le⟩
+
 private lemma collar_eval_derivative_T_lt_sq {n : ℕ} (hn : 2 ≤ n) {x : ℝ}
     (hx : x ∈ Set.Ico (cos (pi / (2 * n))) 1) : (T ℝ n).derivative.eval x < (n : ℝ) ^ 2 := by
   let q := (T ℝ n).derivative
@@ -555,6 +598,7 @@ private lemma collar_eval_derivative_T_lt_sq {n : ℕ} (hn : 2 ≤ n) {x : ℝ}
       (collar_T_estimates hn ⟨hx.1.trans hc.1.le, hc.2⟩).2.2.2
   have hsub_pos : 0 < 1 - x := sub_pos.mpr hx.2; rw [eq_div_iff hsub_pos.ne'] at hslope
   nlinarith [eval_one_derivative_T n, mul_pos hq'_pos hsub_pos]
+
 private lemma sq_sub_one_mul_derivative_T_eq_prod {n : ℕ} (hn : 1 ≤ n) :
     (X ^ 2 - 1) * (T ℝ n).derivative =
       C ((n : ℝ) * 2 ^ (n - 1)) * ∏ j ∈ Finset.range (n + 1), (X - C (node n j)) := by
@@ -587,6 +631,7 @@ private lemma sq_sub_one_mul_derivative_T_eq_prod {n : ℕ} (hn : 1 ≤ n) :
   · have hloc := (Chebyshev.isLocalExtr_T_real hi_pos hi_lt).deriv_eq_zero
     rw [Polynomial.deriv] at hloc
     change (T ℝ n).derivative.eval (node n i) = 0 at hloc; rw [hloc, mul_zero]
+
 private lemma collar_lagrange_basis_deriv_pos {n i : ℕ} (hn : 2 ≤ n) (hi : i ≤ n) {x : ℝ}
     (hx : x ∈ Set.Ico (cos (pi / (2 * n))) 1) : 0 < (-1 : ℝ) ^ i *
       (Lagrange.basis (Finset.range (n + 1)) (node n) i).derivative.eval x := by
@@ -651,6 +696,7 @@ private lemma collar_lagrange_basis_deriv_pos {n i : ℕ} (hn : 2 ≤ n) (hi : i
     linear_combination (n : ℝ) * 2 ^ (n - 1) * d * (x - v i) ^ 2 * L.derivative.eval x * hsq
   have hfac_nn : 0 ≤ (n : ℝ) * 2 ^ (n - 1) * ((-1 : ℝ) ^ i * d) * (x - v i) ^ 2 := (by positivity)
   exact pos_of_mul_pos_right (by linarith) hfac_nn
+
 private lemma sumNodes_basis_deriv_eq {n : ℕ} {r : ℝ[X]} (hr : r.degree ≤ n) (x : ℝ) : sumNodes n
       (fun i ↦ (Lagrange.basis (Finset.range (n + 1)) (node n) i).derivative.eval x) r =
       r.derivative.eval x := by
@@ -660,6 +706,7 @@ private lemma sumNodes_basis_deriv_eq {n : ℕ} {r : ℝ[X]} (hr : r.degree ≤ 
     Lagrange.interpolate_apply]
   rw [derivative_sum, eval_finsetSum, Chebyshev.sumNodes, ← Nat.range_succ_eq_Iic]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [derivative_C_mul, eval_mul, eval_C]
+
 /-- **Right-collar Chebyshev derivative majorant**: if $1 \le n$, $p$ has degree at most $n$, and
 $|p| \le M$ on $[-1, 1]$, then $|p'(x)| \le T_n'(x)\,M$ on $[\cos(\pi / (2 n)), 1]$. -/
 theorem abs_eval_derivative_le_T_collar {p : ℝ[X]} {n : ℕ} (hn : 1 ≤ n)
@@ -691,6 +738,7 @@ theorem abs_eval_derivative_le_T_collar {p : ℝ[X]} {n : ℕ} (hn : 1 ≤ n)
     simp only [q, derivative_C_mul, eval_mul, eval_C, abs_mul, abs_of_pos (inv_pos.mpr hM)]
     field_simp
   rwa [hlhs] at hmul
+
 /-- **Strict interior Markov inequality on $(-1, 1)$**: if $2 \le n$, $p$ has degree at most $n$,
 $0 < M$, and $|p| \le M$ on $[-1, 1]$, then $|p'(x)| < n^2 M$ for $x \in (-1, 1)$. -/
 theorem abs_eval_derivative_lt_sq_mul_of_mem_Ioo {p : ℝ[X]} {n : ℕ} (hn : 2 ≤ n)
@@ -729,6 +777,7 @@ theorem abs_eval_derivative_lt_sq_mul_of_mem_Ioo {p : ℝ[X]} {n : ℕ} (hn : 2 
         simpa using congrArg abs (eval_iterate_derivative_comp_neg_X p 1 (-x))
       exact (hr ▸ hcol).trans_lt
         (mul_lt_mul_of_pos_right (collar_eval_derivative_T_lt_sq hn hnx) hM)
+
 /-- **A. A. Markov's derivative inequality on $[-1, 1]$**: if $p$ has degree at most $n$ and
 $|p| \le M$ on $[-1, 1]$, then $|p'(x)| \le n^2 M$ on $[-1, 1]$. -/
 theorem abs_eval_derivative_le_sq_mul {p : ℝ[X]} {n : ℕ} (hdeg : ∀ j > n, p.coeff j = 0)
@@ -749,6 +798,7 @@ theorem abs_eval_derivative_le_sq_mul {p : ℝ[X]} {n : ℕ} (hdeg : ∀ j > n, 
       · have hb := abs_eval_iterate_derivative_one_le (degree_le_of_coeff_eq_zero hdeg) hbnd 1
         rw [Function.iterate_one, eval_one_derivative_T] at hb; exact_mod_cast hb
       · exact (abs_eval_derivative_lt_sq_mul_of_mem_Ioo (by omega) hdeg hM hbnd ⟨hx_gt, hx_lt⟩).le
+
 /-- Uniform-norm form of A. A. Markov's inequality for $p$ of degree at most $n$:
 $\|p'\|_{[-1, 1]} \le n^2 \|p\|_{[-1, 1]}$. -/
 theorem sSup_abs_eval_derivative_le_sq_mul_sSup {p : ℝ[X]} {n : ℕ} (hdeg : ∀ j > n, p.coeff j = 0) :
@@ -757,6 +807,7 @@ theorem sSup_abs_eval_derivative_le_sq_mul_sSup {p : ℝ[X]} {n : ℕ} (hdeg : �
   refine csSup_le (Set.Nonempty.image _ ⟨0, by norm_num⟩) fun _ ⟨x, hx, heq⟩ ↦ heq ▸
     abs_eval_derivative_le_sq_mul hdeg
       (fun u hu ↦ le_csSup (isCompact_Icc.image p.continuous.abs).bddAbove ⟨u, hu, rfl⟩) hx
+
 private lemma eq_or_eq_neg_T_of_abs_deriv_one {s : ℝ[X]} {n : ℕ} (hn : 1 ≤ n)
     (hs_deg : s.degree ≤ n) (hs_bnd : ∀ u ∈ Set.Icc (-1 : ℝ) 1, |s.eval u| ≤ 1)
     (hs1 : |s.derivative.eval 1| = (n : ℝ) ^ 2) : s = T ℝ n ∨ s = -T ℝ n := by
@@ -769,6 +820,7 @@ private lemma eq_or_eq_neg_T_of_abs_deriv_one {s : ℝ[X]} {n : ℕ} (hn : 1 ≤
     have hns_eq := (Chebyshev.eval_iterate_derivative_eq_iff_of_bounded zero_lt_one hn le_rfl
       (degree_neg s ▸ hs_deg) (fun u hu ↦ by rw [eval_neg, abs_neg]; exact hs_bnd u hu)).mp hns
     exact Or.inr (by linear_combination -hns_eq)
+
 /-- **Equality in A. A. Markov's inequality**: for $1 \le n$, $\deg p \le n$, $0 < M$, and
 $|p| \le M$ on $[-1, 1]$, $\|p'\|_{[-1, 1]} = n^2 M \iff p = M T_n \vee p = -M T_n$. -/
 theorem sSup_abs_eval_derivative_eq_sq_mul_iff {p : ℝ[X]} {n : ℕ} (hn : 1 ≤ n)
@@ -817,6 +869,7 @@ theorem sSup_abs_eval_derivative_eq_sq_mul_iff {p : ℝ[X]} {n : ℕ} (hn : 1 �
     refine le_csSup (isCompact_Icc.image p.derivative.continuous.abs).bddAbove ⟨1, by norm_num, ?_⟩
     rcases hp_or with rfl | rfl <;>
       simp [eval_one_derivative_T, abs_mul, abs_of_pos hM, mul_comm M]
+
 /-- **Iterated Markov derivative inequality**: for $\deg p \le n$ and $|p| \le M$ on $[-1, 1]$,
 $|p^{(k)}(x)| \le \bigl(\prod_{j=0}^{k-1} (n - j)^2\bigr)\,M$ on $[-1, 1]$. -/
 theorem abs_eval_iterate_derivative_le_prod_sq_mul {p : ℝ[X]} {n : ℕ}
@@ -837,6 +890,7 @@ theorem abs_eval_iterate_derivative_le_prod_sq_mul {p : ℝ[X]} {n : ℕ}
       refine (ih hdeg' fun u hu ↦ abs_eval_derivative_le_sq_mul hdeg hbnd hu).trans_eq ?_
       rw [Finset.prod_range_succ', ← mul_assoc]; exact congrArg (· * M) (congrArg₂ (· * ·)
         (Finset.prod_congr rfl fun j _ ↦ by push_cast; ring) (by simp))
+
 /-- **Affine A. A. Markov inequality on $[a, b]$ ($a < b$)**: if $p$ has degree at most $n$ and
 $|p| \le M$ on $[a, b]$, then $|p'(t)| \le \frac{2 n^2}{b - a}\,M$ on $[a, b]$. -/
 theorem abs_eval_derivative_le_two_mul_sq_div_sub_mul {p : ℝ[X]} {n : ℕ}
@@ -849,6 +903,7 @@ theorem abs_eval_derivative_le_two_mul_sq_div_sub_mul {p : ℝ[X]} {n : ℕ}
   rw [derivative_eval_affineRescale, affine_eval_inv hab t, abs_mul, abs_of_pos (half_pos hba)]
     at hmk
   rw [div_mul_eq_mul_div, le_div_iff₀ hba]; linarith
+
 private lemma eval_T_mono_Ici_one (n : ℕ) {u v : ℝ} (hu : 1 ≤ u) (huv : u ≤ v) :
     (T ℝ n).eval u ≤ (T ℝ n).eval v := by
   have hv : 1 ≤ v := hu.trans huv
@@ -858,6 +913,7 @@ private lemma eval_T_mono_Ici_one (n : ℕ) {u v : ℝ} (hu : 1 ≤ u) (huv : u 
   exact mul_le_mul_of_nonneg_left
     ((Real.arcosh_le_arcosh (zero_lt_one.trans_le hu) (zero_lt_one.trans_le hv)).mpr huv)
     (Nat.cast_nonneg' n)
+
 private lemma abs_eval_T_eq_eval_abs_of_one_le (n : ℕ) {u : ℝ} (hu : 1 ≤ |u|) :
     |(T ℝ n).eval u| = (T ℝ n).eval |u| := by
   rcases le_or_gt 0 u with hu0 | hu_neg
@@ -867,6 +923,7 @@ private lemma abs_eval_T_eq_eval_abs_of_one_le (n : ℕ) {u : ℝ} (hu : 1 ≤ |
       simpa [eval_comp] using congrArg (eval (-u)) (chebyshev_T_comp_neg_X n)
     rw [hneg, abs_mul, abs_neg_one_pow, one_mul, abs_of_neg hu_neg, abs_of_nonneg
       (zero_le_one.trans (Chebyshev.one_le_eval_T_real n (by rwa [abs_of_neg hu_neg] at hu)))]
+
 /-- **Pointwise Chebyshev–Remez exterior bound**: if $p$ has degree at most $n$, $c < d$, and
 $|p| \le M$ on $[c, d]$, then $|p(t)| \le |T_n((2 t - (c + d)) / (d - c))|\,M$ outside $(c, d)$. -/
 theorem abs_eval_le_abs_T_of_notMem_Ioo {p : ℝ[X]} {n : ℕ} (hdeg : ∀ j > n, p.coeff j = 0)
@@ -877,6 +934,7 @@ theorem abs_eval_le_abs_T_of_notMem_Ioo {p : ℝ[X]} {n : ℕ} (hdeg : ∀ j > n
     (coeff_affineRescale_eq_zero hdeg) (abs_eval_affineRescale_le hcd hbnd) 0
     (one_le_abs_affine_inv hcd ht)
   simpa [eval_affineRescale, affine_eval_inv hcd t] using hext
+
 /-- **Chebyshev–Remez subinterval amplification (pointwise)**: for $\deg p \le n$,
 $a \le c < d \le b$, and $|p| \le M$ on $[c, d]$, $|p(t)| \le T_n(2(b - a)/(d - c) - 1)\,M$. -/
 theorem abs_eval_le_T_subinterval_of_mem_Icc {p : ℝ[X]} {n : ℕ} (hdeg : ∀ j > n, p.coeff j = 0)
@@ -898,6 +956,7 @@ theorem abs_eval_le_T_subinterval_of_mem_Icc {p : ℝ[X]} {n : ℕ} (hdeg : ∀ 
     refine (abs_eval_le_abs_T_of_notMem_Ioo hdeg hcd hbnd h_in).trans ?_
     rw [abs_eval_T_eq_eval_abs_of_one_le n hu1]
     exact mul_le_mul_of_nonneg_right (eval_T_mono_Ici_one n hu1 huR) hM0
+
 /-- **Chebyshev–Remez subinterval amplification (supremum)**: for $\deg p \le n$,
 $a \le c < d \le b$, and $|p| \le M$ on $[c, d]$, $\|p\|_{[a, b]} \le T_n(2(b-a)/(d-c) - 1)\,M$. -/
 theorem sSup_abs_eval_Icc_le_T_mul_sSup_subinterval {p : ℝ[X]} {n : ℕ}
@@ -916,6 +975,7 @@ theorem sSup_abs_eval_derivative_T_two_eq_four :
     sSup ((fun x : ℝ ↦ |(T ℝ 2).derivative.eval x|) '' Set.Icc (-1) 1) = 4 := by
   have h := (sSup_abs_iterate_derivative_T_Icc 2 1).trans (eval_one_derivative_T 2)
   norm_num [Function.iterate_one] at h; exact h
+
 /-- Concrete strict-inequality witness at degree $2$: $\|(X^2)'\|_{[-1, 1]} = 2 < 4$. -/
 theorem sSup_abs_eval_derivative_X_sq_lt_four :
     sSup ((fun x : ℝ ↦ |(X ^ 2 : ℝ[X]).derivative.eval x|) '' Set.Icc (-1) 1) < 4 := by

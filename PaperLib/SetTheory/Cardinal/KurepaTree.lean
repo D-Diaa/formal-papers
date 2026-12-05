@@ -36,6 +36,7 @@ open Cardinal Ordinal
 private lemma isRegularCardinalOrder_ord_toType {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
     IsRegularCardinalOrder κ.ord.ToType :=
   ⟨by rw [Ordinal.type_toType, Ordinal.cof_toType, hκ.cof_ord]⟩
+
 private lemma aleph0_lt_cof_ord_toType {κ : Cardinal.{u}} (hκ₀ : ℵ₀ < κ) (hκ : κ.IsRegular) :
     ℵ₀ < Order.cof κ.ord.ToType := by rwa [Ordinal.cof_toType, hκ.cof_ord]
 namespace Order
@@ -46,21 +47,28 @@ variable {T : Type u} [PartialOrder T]
 tree chain meeting `treeLevel hT α` for every ordinal `α < κ.ord`. -/
 def IsCofinalBranch (hT : IsSetTheoreticTree T) (κ : Cardinal.{u}) (b : Set T) : Prop :=
   IsTreeChain b ∧ ∀ α < κ.ord, (b ∩ treeLevel hT α).Nonempty
+
 theorem isCofinalBranch_def (hT : IsSetTheoreticTree T) (κ : Cardinal.{u}) (b : Set T) :
     IsCofinalBranch hT κ b = (IsTreeChain b ∧ ∀ α < κ.ord, (b ∩ treeLevel hT α).Nonempty) := rfl
+
 @[simp, grind =] theorem isCofinalBranch_iff {hT : IsSetTheoreticTree T} {κ : Cardinal.{u}}
     {b : Set T} :
     IsCofinalBranch hT κ b ↔ IsTreeChain b ∧ ∀ α < κ.ord, (b ∩ treeLevel hT α).Nonempty := Iff.rfl
+
 theorem IsCofinalBranch.isTreeChain {hT : IsSetTheoreticTree T} {κ : Cardinal.{u}} {b : Set T}
     (hb : IsCofinalBranch hT κ b) : IsTreeChain b := hb.1
+
 theorem IsCofinalBranch.inter_treeLevel_nonempty {hT : IsSetTheoreticTree T} {κ : Cardinal.{u}}
     {b : Set T} (hb : IsCofinalBranch hT κ b) {α : Ordinal.{u}} (hα : α < κ.ord) :
     (b ∩ treeLevel hT α).Nonempty := hb.2 α hα
+
 /-- The set `{b : Set T | IsCofinalBranch hT κ b}` of all $\kappa$-cofinal branches of `T`. -/
 def cofinalBranches (hT : IsSetTheoreticTree T) (κ : Cardinal.{u}) : Set (Set T) :=
   {b : Set T | IsCofinalBranch hT κ b}
+
 theorem cofinalBranches_def (hT : IsSetTheoreticTree T) (κ : Cardinal.{u}) :
     cofinalBranches hT κ = {b : Set T | IsCofinalBranch hT κ b} := rfl
+
 @[simp, grind =] theorem mem_cofinalBranches_iff {hT : IsSetTheoreticTree T} {κ : Cardinal.{u}}
     {b : Set T} : b ∈ cofinalBranches hT κ ↔ IsCofinalBranch hT κ b := Iff.rfl
 
@@ -77,12 +85,14 @@ theorem IsCofinalBranch.image_orderIso (e : S ≃o T) {hS : IsSetTheoreticTree S
   · obtain ⟨s, hsb, hsα⟩ := hb.inter_treeLevel_nonempty hα
     exact ⟨e s, Set.mem_image_of_mem e hsb, by
       rw [mem_treeLevel_iff, treeHeight_orderIso_apply e hS hT s]; exact mem_treeLevel_iff.mp hsα⟩
+
 theorem isCofinalBranch_image_orderIso_iff (e : S ≃o T) (hS : IsSetTheoreticTree S)
     (hT : IsSetTheoreticTree T) {κ : Cardinal.{u}} {b : Set S} :
     IsCofinalBranch hT κ (e '' b) ↔ IsCofinalBranch hS κ b := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.image_orderIso e hT⟩
   have himg : e.symm '' (e '' b) = b := by rw [Set.image_image]; simp [e.symm_apply_apply]
   exact himg ▸ h.image_orderIso e.symm hS
+
 /-- An order isomorphism `e : S ≃o T` induces `cofinalBranches hS κ ≃ cofinalBranches hT κ`. -/
 def cofinalBranchesEquivOfOrderIso (e : S ≃o T) (hS : IsSetTheoreticTree S)
     (hT : IsSetTheoreticTree T) (κ : Cardinal.{u}) :
@@ -95,13 +105,16 @@ def cofinalBranchesEquivOfOrderIso (e : S ≃o T) (hS : IsSetTheoreticTree S)
     change e.symm '' (e '' b.1) = b.1; rw [Set.image_image]; simp [e.symm_apply_apply]
   right_inv c := Subtype.ext <| by
     change e '' (e.symm '' c.1) = c.1; rw [Set.image_image]; simp [e.apply_symm_apply]
+
 @[simp, grind =] theorem cofinalBranchesEquivOfOrderIso_apply (e : S ≃o T)
     (hS : IsSetTheoreticTree S) (hT : IsSetTheoreticTree T) (κ : Cardinal.{u})
     (b : cofinalBranches hS κ) : (cofinalBranchesEquivOfOrderIso e hS hT κ b).1 = e '' b.1 := rfl
+
 @[simp, grind =] theorem cofinalBranchesEquivOfOrderIso_symm_apply (e : S ≃o T)
     (hS : IsSetTheoreticTree S) (hT : IsSetTheoreticTree T) (κ : Cardinal.{u})
     (c : cofinalBranches hT κ) :
     ((cofinalBranchesEquivOfOrderIso e hS hT κ).symm c).1 = e.symm '' c.1 := rfl
+
 /-- Order-isomorphic set-theoretic trees have the same cardinal number of cofinal branches. -/
 theorem mk_cofinalBranches_congr (e : S ≃o T) (hS : IsSetTheoreticTree S)
     (hT : IsSetTheoreticTree T) (κ : Cardinal.{u}) :
@@ -119,27 +132,34 @@ theorem IsCofinalBranch.existsUnique_mem_treeLevel (hb : IsCofinalBranch hT κ b
   have hinc := hT.isTreeIncompatible_of_mem_treeLevel_ne hyα hxα hne
   exact (isTreeChain_iff.mp hb.isTreeChain hyb hxb hne).elim
     (isTreeIncompatible_iff.mp hinc).1 (isTreeIncompatible_iff.mp hinc).2
+
 /-- The unique node of a $\kappa$-cofinal branch `b` lying at level `α < κ.ord`. -/
 noncomputable def IsCofinalBranch.nodeAt (hb : IsCofinalBranch hT κ b) (α : Ordinal.{u})
     (hα : α < κ.ord) : T := (hb.existsUnique_mem_treeLevel hα).choose
+
 @[simp] theorem IsCofinalBranch.nodeAt_mem (hb : IsCofinalBranch hT κ b) (α : Ordinal.{u})
     (hα : α < κ.ord) : hb.nodeAt α hα ∈ b := (hb.existsUnique_mem_treeLevel hα).choose_spec.1.1
+
 theorem IsCofinalBranch.nodeAt_mem_treeLevel (hb : IsCofinalBranch hT κ b)
     (α : Ordinal.{u}) (hα : α < κ.ord) : hb.nodeAt α hα ∈ treeLevel hT α :=
   (hb.existsUnique_mem_treeLevel hα).choose_spec.1.2
+
 @[simp, grind =] theorem IsCofinalBranch.treeHeight_nodeAt (hb : IsCofinalBranch hT κ b)
     (α : Ordinal.{u}) (hα : α < κ.ord) : treeHeight hT (hb.nodeAt α hα) = α :=
   mem_treeLevel_iff.mp (hb.nodeAt_mem_treeLevel α hα)
+
 /-- Any element `x ∈ b` of height `α < κ.ord` equals `hb.nodeAt α hα`. -/
 theorem IsCofinalBranch.eq_nodeAt_of_mem (hb : IsCofinalBranch hT κ b) {α : Ordinal.{u}}
     (hα : α < κ.ord) {x : T} (hxb : x ∈ b) (hxα : treeHeight hT x = α) : x = hb.nodeAt α hα :=
   (hb.existsUnique_mem_treeLevel hα).choose_spec.2 x ⟨hxb, mem_treeLevel_iff.mpr hxα⟩
+
 /-- For `α < κ.ord`, `b ∩ treeLevel hT α` is the singleton `{hb.nodeAt α hα}`. -/
 theorem IsCofinalBranch.inter_treeLevel_eq_singleton (hb : IsCofinalBranch hT κ b)
     {α : Ordinal.{u}} (hα : α < κ.ord) : b ∩ treeLevel hT α = {hb.nodeAt α hα} := by
   ext x; simp only [Set.mem_inter_iff, mem_treeLevel_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨hxb, hxα⟩ ↦ hb.eq_nodeAt_of_mem hα hxb hxα,
     fun hEq ↦ hEq ▸ ⟨hb.nodeAt_mem α hα, hb.treeHeight_nodeAt α hα⟩⟩
+
 /-- Strict monotonicity of `IsCofinalBranch.nodeAt`: `α < β` implies `nodeAt α < nodeAt β`. -/
 theorem IsCofinalBranch.nodeAt_strictMono (hb : IsCofinalBranch hT κ b) {α β : Ordinal.{u}}
     (hα : α < κ.ord) (hβ : β < κ.ord) (hαβ : α < β) : hb.nodeAt α hα < hb.nodeAt β hβ := by
@@ -150,23 +170,27 @@ theorem IsCofinalBranch.nodeAt_strictMono (hb : IsCofinalBranch hT κ b) {α β 
   · exact lt_of_le_of_ne hle hne
   · exfalso; have hht := hT.treeHeight_le_of_le hge
     rw [hb.treeHeight_nodeAt β hβ, hb.treeHeight_nodeAt α hα] at hht; exact hαβ.not_ge hht
+
 /-- Monotonicity of `IsCofinalBranch.nodeAt`: `α ≤ β` implies `nodeAt α ≤ nodeAt β`. -/
 theorem IsCofinalBranch.nodeAt_mono (hb : IsCofinalBranch hT κ b) {α β : Ordinal.{u}}
     (hα : α < κ.ord) (hβ : β < κ.ord) (hαβ : α ≤ β) : hb.nodeAt α hα ≤ hb.nodeAt β hβ :=
   (eq_or_lt_of_le hαβ).elim (fun h ↦ by subst h; exact le_rfl) fun h ↦
     (hb.nodeAt_strictMono hα hβ h).le
+
 @[simp] theorem IsCofinalBranch.nodeAt_lt_nodeAt_iff (hb : IsCofinalBranch hT κ b)
     {α β : Ordinal.{u}} (hα : α < κ.ord) (hβ : β < κ.ord) :
     hb.nodeAt α hα < hb.nodeAt β hβ ↔ α < β :=
   ⟨fun h ↦ by
     have hht := hT.treeHeight_lt_of_lt h
     rwa [hb.treeHeight_nodeAt α hα, hb.treeHeight_nodeAt β hβ] at hht, hb.nodeAt_strictMono hα hβ⟩
+
 @[simp] theorem IsCofinalBranch.nodeAt_le_nodeAt_iff (hb : IsCofinalBranch hT κ b)
     {α β : Ordinal.{u}} (hα : α < κ.ord) (hβ : β < κ.ord) :
     hb.nodeAt α hα ≤ hb.nodeAt β hβ ↔ α ≤ β :=
   ⟨fun h ↦ by
     have hht := hT.treeHeight_le_of_le h
     rwa [hb.treeHeight_nodeAt α hα, hb.treeHeight_nodeAt β hβ] at hht, hb.nodeAt_mono hα hβ⟩
+
 @[simp] theorem IsCofinalBranch.nodeAt_inj (hb : IsCofinalBranch hT κ b) {α β : Ordinal.{u}}
     (hα : α < κ.ord) (hβ : β < κ.ord) : hb.nodeAt α hα = hb.nodeAt β hβ ↔ α = β :=
   ⟨fun h ↦ by rw [← hb.treeHeight_nodeAt α hα, ← hb.treeHeight_nodeAt β hβ, h],
@@ -182,6 +206,7 @@ theorem IsCofinalBranch.eq_setOf_nodeAt (h : IsKappaTree κ T) {b : Set T}
   ext x; refine ⟨fun hxb ↦ ⟨treeHeight h.isSetTheoreticTree x, h.treeHeight_lt x,
     (hb.eq_nodeAt_of_mem (h.treeHeight_lt x) hxb rfl).symm⟩, ?_⟩
   rintro ⟨α, hα, rfl⟩; exact hb.nodeAt_mem α hα
+
 /-- On a $\kappa$-tree, every $\kappa$-cofinal branch `b` is order-isomorphic to `κ.ord.ToType`. -/
 noncomputable def IsCofinalBranch.orderIsoToType (h : IsKappaTree κ T) {b : Set T}
     (hb : IsCofinalBranch h.isSetTheoreticTree κ b) : κ.ord.ToType ≃o b :=
@@ -199,10 +224,12 @@ noncomputable def IsCofinalBranch.orderIsoToType (h : IsKappaTree κ T) {b : Set
     map_rel_iff' := fun {i j} ↦
       (hb.nodeAt_le_nodeAt_iff (Ordinal.typein_lt_self i) (Ordinal.typein_lt_self j)).trans
         (Ordinal.typein (α := κ.ord.ToType) LT.lt).le_iff_le }
+
 /-- Every $\kappa$-cofinal branch on a $\kappa$-tree has cardinality `κ`. -/
 theorem IsCofinalBranch.mk_eq (h : IsKappaTree κ T) {b : Set T}
     (hb : IsCofinalBranch h.isSetTheoreticTree κ b) : #b = κ :=
   (Cardinal.mk_congr (hb.orderIsoToType h).toEquiv.symm).trans (Cardinal.mk_ord_toType κ)
+
 /-- Every $\kappa$-cofinal branch on a $\kappa$-tree is downward closed under `≤`. -/
 theorem IsCofinalBranch.mem_of_le (h : IsKappaTree κ T) {b : Set T}
     (hb : IsCofinalBranch h.isSetTheoreticTree κ b) {x y : T} (hx : x ∈ b) (hyx : y ≤ x) :
@@ -219,10 +246,12 @@ theorem IsCofinalBranch.mem_of_le (h : IsKappaTree κ T) {b : Set T}
     exact (hT.comparable_of_le_common hyx hzx).elim
       (isTreeIncompatible_iff.mp hinc).1 (isTreeIncompatible_iff.mp hinc).2
   exact hEq ▸ hb.nodeAt_mem (treeHeight hT y) hα
+
 /-- Every $\kappa$-cofinal branch on a $\kappa$-tree is a lower set (`IsLowerSet`). -/
 theorem IsCofinalBranch.isLowerSet (h : IsKappaTree κ T) {b : Set T}
     (hb : IsCofinalBranch h.isSetTheoreticTree κ b) : IsLowerSet b :=
   fun _ _ hyx hx ↦ hb.mem_of_le h hx hyx
+
 /-- Extensionality of $\kappa$-cofinal branches on a $\kappa$-tree via `nodeAt`. -/
 theorem IsCofinalBranch.ext_nodeAt (h : IsKappaTree κ T) {b₁ b₂ : Set T}
     (hb₁ : IsCofinalBranch h.isSetTheoreticTree κ b₁)
@@ -232,6 +261,7 @@ theorem IsCofinalBranch.ext_nodeAt (h : IsKappaTree κ T) {b₁ b₂ : Set T}
   rw [hb₁.eq_setOf_nodeAt h, hb₂.eq_setOf_nodeAt h]; ext x
   exact ⟨fun ⟨α, hα, hx⟩ ↦ ⟨α, hα, (heq α hα).symm.trans hx⟩,
     fun ⟨α, hα, hx⟩ ↦ ⟨α, hα, (heq α hα).trans hx⟩⟩
+
 /-- **Eventual divergence of distinct cofinal branches**: on a $\kappa$-tree `T`, any two distinct
 $\kappa$-cofinal branches `b₁ ≠ b₂` diverge at some level `β₀ < κ.ord` and remain distinct at every
 higher level `β ∈ [β₀, κ.ord)`. -/
@@ -259,53 +289,67 @@ at least $\aleph_2$. -/
 def IsKurepaTree (T : Type u) [PartialOrder T] : Prop :=
   ∃ h : IsOmega1Tree T, (∀ α < (Cardinal.aleph 1).ord, #(treeLevel h.isSetTheoreticTree α) ≤ ℵ₀) ∧
     Cardinal.aleph 2 ≤ #(cofinalBranches h.isSetTheoreticTree (Cardinal.aleph 1))
+
 theorem isKurepaTree_def (T : Type u) [PartialOrder T] :
     IsKurepaTree T = (∃ h : IsOmega1Tree T,
       (∀ α < (Cardinal.aleph 1).ord, #(treeLevel h.isSetTheoreticTree α) ≤ ℵ₀) ∧
       Cardinal.aleph 2 ≤ #(cofinalBranches h.isSetTheoreticTree (Cardinal.aleph 1))) := rfl
+
 @[simp, grind =] theorem isKurepaTree_iff {T : Type u} [PartialOrder T] :
     IsKurepaTree T ↔ ∃ h : IsOmega1Tree T,
       (∀ α < (Cardinal.aleph 1).ord, #(treeLevel h.isSetTheoreticTree α) ≤ ℵ₀) ∧
       Cardinal.aleph 2 ≤ #(cofinalBranches h.isSetTheoreticTree (Cardinal.aleph 1)) := Iff.rfl
+
 /-- **Kurepa's Hypothesis** (`KH`, Kurepa 1935; Silver 1971): there exists a Kurepa tree in
 universe `u`. Both `KH` and `¬ KH` are independent of ZFC (Solovay; Silver 1971), so this is kept
 strictly as a canonical `Prop` predicate. -/
 def KurepaHypothesis : Prop := ∃ (T : Type u) (_ : PartialOrder T), IsKurepaTree T
+
 theorem kurepaHypothesis_def :
     KurepaHypothesis.{u} = ∃ (T : Type u) (_ : PartialOrder T), IsKurepaTree T := rfl
+
 @[simp, grind =] theorem kurepaHypothesis_iff :
     KurepaHypothesis.{u} ↔ ∃ (T : Type u) (_ : PartialOrder T), IsKurepaTree T := Iff.rfl
+
 /-- A partial order `T` is a **slim $\kappa$-tree** if it is a $\kappa$-tree whose `β`-th level has
 cardinality at most `max β.card ℵ₀` for every `β < κ.ord`. -/
 def IsSlimKappaTree (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] : Prop :=
   ∃ h : IsKappaTree κ T, ∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) ≤ max β.card ℵ₀
+
 theorem isSlimKappaTree_def (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] :
     IsSlimKappaTree κ T = (∃ h : IsKappaTree κ T,
       ∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) ≤ max β.card ℵ₀) := rfl
+
 @[simp, grind =] theorem isSlimKappaTree_iff {κ : Cardinal.{u}} {T : Type u} [PartialOrder T] :
     IsSlimKappaTree κ T ↔ ∃ h : IsKappaTree κ T,
       ∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) ≤ max β.card ℵ₀ := Iff.rfl
+
 /-- A partial order `T` is a **slim $\kappa$-Kurepa tree** if it is a slim $\kappa$-tree whose set
 of $\kappa$-cofinal branches has cardinality at least `Order.succ κ` ($\kappa^+$). -/
 def IsSlimKurepaTree (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] : Prop :=
   ∃ h : IsKappaTree κ T, (∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) ≤ max β.card ℵ₀) ∧
     Order.succ κ ≤ #(cofinalBranches h.isSetTheoreticTree κ)
+
 theorem isSlimKurepaTree_def (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] :
     IsSlimKurepaTree κ T = (∃ h : IsKappaTree κ T,
       (∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) ≤ max β.card ℵ₀) ∧
       Order.succ κ ≤ #(cofinalBranches h.isSetTheoreticTree κ)) := rfl
+
 @[simp, grind =] theorem isSlimKurepaTree_iff {κ : Cardinal.{u}} {T : Type u} [PartialOrder T] :
     IsSlimKurepaTree κ T ↔ ∃ h : IsKappaTree κ T,
       (∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) ≤ max β.card ℵ₀) ∧
       Order.succ κ ≤ #(cofinalBranches h.isSetTheoreticTree κ) := Iff.rfl
+
 /-- A partial order `T` is a **very slim $\kappa$-tree** if it is a $\kappa$-tree whose infinite
 levels `ω ≤ β < κ.ord` satisfy `#(treeLevel _ β) < β.card`. -/
 def IsVerySlimKappaTree (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] : Prop :=
   ∃ h : IsKappaTree κ T,
     ∀ β : Ordinal.{u}, Ordinal.omega0 ≤ β → β < κ.ord → #(treeLevel h.isSetTheoreticTree β) < β.card
+
 theorem isVerySlimKappaTree_def (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] :
     IsVerySlimKappaTree κ T = (∃ h : IsKappaTree κ T, ∀ β : Ordinal.{u}, Ordinal.omega0 ≤ β →
       β < κ.ord → #(treeLevel h.isSetTheoreticTree β) < β.card) := rfl
+
 @[simp, grind =] theorem isVerySlimKappaTree_iff {κ : Cardinal.{u}} {T : Type u} [PartialOrder T] :
     IsVerySlimKappaTree κ T ↔ ∃ h : IsKappaTree κ T, ∀ β : Ordinal.{u}, Ordinal.omega0 ≤ β →
       β < κ.ord → #(treeLevel h.isSetTheoreticTree β) < β.card := Iff.rfl
@@ -313,29 +357,40 @@ theorem isVerySlimKappaTree_def (κ : Cardinal.{u}) (T : Type u) [PartialOrder T
 section TreeProjectionsAndEquiv
 variable {κ : Cardinal.{u}} {T : Type u} [PartialOrder T]
 theorem IsKurepaTree.isOmega1Tree (h : IsKurepaTree T) : IsOmega1Tree T := h.1
+
 theorem IsKurepaTree.mk_treeLevel_le_aleph0 (h : IsKurepaTree T) {α : Ordinal.{u}}
     (hα : α < (Cardinal.aleph 1).ord) :
     #(treeLevel h.isOmega1Tree.isSetTheoreticTree α) ≤ ℵ₀ := h.2.1 α hα
+
 theorem IsKurepaTree.aleph_two_le_mk_cofinalBranches (h : IsKurepaTree T) :
     Cardinal.aleph 2 ≤ #(cofinalBranches h.isOmega1Tree.isSetTheoreticTree (Cardinal.aleph 1)) :=
   h.2.2
+
 /-- Every Kurepa tree has total node cardinality exactly `ℵ₁`. -/
 theorem IsKurepaTree.mk_eq_aleph_one (h : IsKurepaTree T) : #T = Cardinal.aleph 1 :=
   h.isOmega1Tree.mk_eq_aleph_one fun α hα ↦
     Cardinal.mk_le_aleph0_iff.mp (h.mk_treeLevel_le_aleph0 (by simpa [Cardinal.ord_aleph] using hα))
+
 theorem IsSlimKappaTree.isKappaTree (h : IsSlimKappaTree κ T) : IsKappaTree κ T := h.1
+
 theorem IsSlimKappaTree.mk_treeLevel_le (h : IsSlimKappaTree κ T) {β : Ordinal.{u}}
     (hβ : β < κ.ord) : #(treeLevel h.isKappaTree.isSetTheoreticTree β) ≤ max β.card ℵ₀ :=
   h.2 β hβ
+
 theorem IsSlimKurepaTree.isKappaTree (h : IsSlimKurepaTree κ T) : IsKappaTree κ T := h.1
+
 theorem IsSlimKurepaTree.isSlimKappaTree (h : IsSlimKurepaTree κ T) : IsSlimKappaTree κ T :=
   ⟨h.1, h.2.1⟩
+
 theorem IsSlimKurepaTree.mk_treeLevel_le (h : IsSlimKurepaTree κ T) {β : Ordinal.{u}}
     (hβ : β < κ.ord) : #(treeLevel h.isKappaTree.isSetTheoreticTree β) ≤ max β.card ℵ₀ :=
   h.2.1 β hβ
+
 theorem IsSlimKurepaTree.succ_le_mk_cofinalBranches (h : IsSlimKurepaTree κ T) :
     Order.succ κ ≤ #(cofinalBranches h.isKappaTree.isSetTheoreticTree κ) := h.2.2
+
 theorem IsVerySlimKappaTree.isKappaTree (h : IsVerySlimKappaTree κ T) : IsKappaTree κ T := h.1
+
 theorem IsVerySlimKappaTree.mk_treeLevel_lt (h : IsVerySlimKappaTree κ T) {β : Ordinal.{u}}
     (hω : Ordinal.omega0 ≤ β) (hβ : β < κ.ord) :
     #(treeLevel h.isKappaTree.isSetTheoreticTree β) < β.card := h.2 β hω hβ
@@ -351,6 +406,7 @@ theorem isSlimKurepaTree_aleph_one_iff :
       ⟨isOmega1Tree_def T ▸ h, fun α hα ↦ hmax α hα ▸ hlev α hα, hsucc ▸ hbr⟩,
     fun ⟨h, hlev, hbr⟩ ↦
       ⟨isOmega1Tree_def T ▸ h, fun β hβ ↦ (hmax β hβ).symm ▸ hlev β hβ, hsucc.symm ▸ hbr⟩⟩
+
 /-- Order-isomorphic partial orders simultaneously satisfy `IsSlimKurepaTree κ`. -/
 theorem isSlimKurepaTree_iff_of_orderIso {S : Type u} [PartialOrder S] (e : S ≃o T) :
     IsSlimKurepaTree κ S ↔ IsSlimKurepaTree κ T := by
@@ -370,6 +426,7 @@ theorem isSlimKurepaTree_iff_of_orderIso {S : Type u} [PartialOrder S] (e : S �
           right_inv := fun x ↦ Subtype.ext (f.symm_apply_apply x.1) }).trans_le (hlev β hβ)
       · rwa [← mk_cofinalBranches_congr f hA.isSetTheoreticTree hB.isSetTheoreticTree κ]
   exact ⟨fwd e, fwd e.symm⟩
+
 /-- Order-isomorphic partial orders simultaneously satisfy `IsKurepaTree`. -/
 theorem isKurepaTree_iff_of_orderIso {S : Type u} [PartialOrder S] (e : S ≃o T) :
     IsKurepaTree S ↔ IsKurepaTree T := by
@@ -391,6 +448,7 @@ theorem mk_treeLevel_ord_toType {κ : Cardinal.{u}} {β : Ordinal.{u}} (hβ : β
     exact ⟨fun hx ↦ Ordinal.typein_injective LT.lt (hx.trans (Ordinal.typein_enum LT.lt hβ').symm),
       fun hx ↦ hx ▸ Ordinal.typein_enum LT.lt hβ'⟩
   rw [hEq, Cardinal.mk_singleton]
+
 /-- On `κ.ord.ToType`, `Set.univ` is the unique $\kappa$-cofinal branch. -/
 theorem cofinalBranches_ord_toType (κ : Cardinal.{u}) :
     cofinalBranches (isKappaTree_ord_toType κ).isSetTheoreticTree κ = {Set.univ} := by
@@ -402,28 +460,34 @@ theorem cofinalBranches_ord_toType (κ : Cardinal.{u}) :
   · subst hEq; refine ⟨isTreeChain_iff.mpr fun x _ y _ _ ↦ le_total x y, fun α hα ↦ ?_⟩
     obtain ⟨x, hx⟩ := (isKappaTree_ord_toType κ).treeLevel_nonempty hα
     exact ⟨x, Set.mem_univ x, hx⟩
+
 @[simp] theorem mk_cofinalBranches_ord_toType (κ : Cardinal.{u}) :
     #(cofinalBranches (isKappaTree_ord_toType κ).isSetTheoreticTree κ) = 1 := by
   rw [cofinalBranches_ord_toType, Cardinal.mk_singleton]
+
 /-- Positive witness: `κ.ord.ToType` is a slim $\kappa$-tree for every cardinal `κ`. -/
 theorem isSlimKappaTree_ord_toType (κ : Cardinal.{u}) : IsSlimKappaTree κ κ.ord.ToType :=
   ⟨isKappaTree_ord_toType κ, fun _ hβ ↦
     (mk_treeLevel_ord_toType hβ).trans_le (one_lt_aleph0.le.trans (le_max_right _ ℵ₀))⟩
+
 /-- Positive witness: `κ.ord.ToType` is a very slim $\kappa$-tree for every cardinal `κ`. -/
 theorem isVerySlimKappaTree_ord_toType (κ : Cardinal.{u}) :
     IsVerySlimKappaTree κ κ.ord.ToType :=
   ⟨isKappaTree_ord_toType κ, fun _ hω hβ ↦ (mk_treeLevel_ord_toType hβ).trans_lt <|
     one_lt_aleph0.trans_le (by simpa [Ordinal.card_omega0] using Ordinal.card_le_card hω)⟩
+
 /-- Negative witness: for `0 < κ`, `κ.ord.ToType` is not a slim $\kappa$-Kurepa tree. -/
 theorem not_isSlimKurepaTree_ord_toType {κ : Cardinal.{u}} (hκ : 0 < κ) :
     ¬ IsSlimKurepaTree κ κ.ord.ToType := fun h ↦
   (((Cardinal.one_le_iff_pos.mpr hκ).trans_lt (Order.lt_succ κ)).trans_le
     h.succ_le_mk_cofinalBranches).ne' (mk_cofinalBranches_ord_toType κ)
+
 /-- Negative witness: `(Cardinal.aleph 1).ord.ToType` is not a Kurepa tree. -/
 theorem not_isKurepaTree_aleph_one_ord_toType :
     ¬ IsKurepaTree (Cardinal.aleph.{u} 1).ord.ToType :=
   isSlimKurepaTree_aleph_one_iff.not.mp
     (not_isSlimKurepaTree_ord_toType (aleph0_pos.trans Cardinal.aleph0_lt_aleph_one))
+
 /-- Sharpness of `Ordinal.omega0 ≤ β` in `Order.IsVerySlimKappaTree`: for `0 < κ`, no $\kappa$-tree
 satisfies `#(treeLevel _ β) < β.card` for all `β < κ.ord`, since `(0 : Ordinal).card = 0`. -/
 theorem not_forall_mk_treeLevel_lt_card {κ : Cardinal.{u}} (hκ : 0 < κ) {T : Type u}
@@ -431,6 +495,7 @@ theorem not_forall_mk_treeLevel_lt_card {κ : Cardinal.{u}} (hκ : 0 < κ) {T : 
     ¬ ∀ β < κ.ord, #(treeLevel h.isSetTheoreticTree β) < β.card := fun hall ↦ by
   have hlt := hall 0 (Cardinal.ord_pos.mpr hκ); rw [Ordinal.card_zero] at hlt
   exact hlt.not_ge zero_le
+
 /-- The binary sequence tree `EndExtensionTree κ.ord.ToType (ULift.{u} Bool)` (${}^{<\kappa}2$ in
 universe `u`) is a $\kappa$-tree for every cardinal `κ`. -/
 theorem isKappaTree_endExtensionTree_ulift_bool (κ : Cardinal.{u}) :
@@ -443,6 +508,7 @@ theorem isKappaTree_endExtensionTree_ulift_bool (κ : Cardinal.{u}) :
       exact Ordinal.typein_enum LT.lt hα'⟩
   · rw [mem_treeLevel_iff, treeHeight_endExtensionTree_lift, Ordinal.lift_id] at hs
     exact (Ordinal.typein_lt_self s.len).ne hs
+
 /-- Level `β < κ.ord` of `EndExtensionTree κ.ord.ToType (ULift.{u} Bool)` has size `2 ^ β.card`. -/
 theorem mk_treeLevel_endExtensionTree_ulift_bool {κ : Cardinal.{u}} {β : Ordinal.{u}}
     (hβ : β < κ.ord) :
@@ -469,6 +535,7 @@ theorem mk_treeLevel_endExtensionTree_ulift_bool {κ : Cardinal.{u}} {β : Ordin
     _ = (2 : Cardinal.{u}) ^ β.card := by
           rw [Cardinal.mk_arrow, Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_uLift,
             Cardinal.mk_bool, Cardinal.lift_ofNat, hcard]
+
 /-- For infinite `κ` (`ℵ₀ ≤ κ`), full binary sequences `κ.ord.ToType → ULift.{u} Bool` correspond
 bijectively to $\kappa$-cofinal branches of `EndExtensionTree κ.ord.ToType (ULift.{u} Bool)`. -/
 noncomputable def cofinalBranchesEndExtensionTreeEquiv {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
@@ -528,6 +595,7 @@ noncomputable def cofinalBranchesEndExtensionTreeEquiv {κ : Cardinal.{u}} (hκ 
           ((len_nodeAt hb y).symm ▸ (exists_gt x).choose_spec)
       · exact (EndExtensionTree.val_eq_of_le (hb.nodeAt_mono _ _ (rk.le_iff_le.mpr hzy))
           ((len_nodeAt hb z).symm ▸ hx)).symm }
+
 /-- For `ℵ₀ ≤ κ`, `EndExtensionTree κ.ord.ToType (ULift.{u} Bool)` has `2 ^ κ` cofinal branches. -/
 theorem mk_cofinalBranches_endExtensionTree_ulift_bool {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) :
     #(cofinalBranches (isKappaTree_endExtensionTree_ulift_bool κ).isSetTheoreticTree κ) =
@@ -538,6 +606,7 @@ theorem mk_cofinalBranches_endExtensionTree_ulift_bool {κ : Cardinal.{u}} (hκ 
     _ = (2 : Cardinal.{u}) ^ κ := by
           rw [Cardinal.mk_arrow, Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_uLift,
             Cardinal.mk_bool, Cardinal.lift_ofNat, Cardinal.mk_ord_toType]
+
 /-- For `ℵ₀ < κ`, `EndExtensionTree κ.ord.ToType (ULift.{u} Bool)` is **not** a slim $\kappa$-tree.
 -/
 theorem not_isSlimKappaTree_endExtensionTree_ulift_bool {κ : Cardinal.{u}} (hκ : ℵ₀ < κ) :
@@ -556,6 +625,7 @@ private lemma succ_mul_succ_lt_of_succ_lt {θ κ : Cardinal.{u}} (hκ₀ : ℵ�
   rcases lt_or_ge (Order.succ θ) ℵ₀ with hfin | hinf
   · exact (Cardinal.mul_lt_aleph0 hfin hfin).trans hκ₀
   · rwa [Cardinal.mul_eq_self hinf]
+
 /-- **Stationary level separation for `< κ` cofinal branches**: on a $\kappa$-tree `T` over a
 regular uncountable cardinal `κ`, given `Order.succ θ < κ`, an injection
 `b : (Order.succ θ).ord.ToType → cofinalBranches h.isSetTheoreticTree κ`, and stationary
@@ -593,6 +663,7 @@ theorem IsKappaTree.exists_mem_stationary_nodeAt_injective {κ : Cardinal.{u}} (
     ((Ordinal.typein_enum LT.lt (hβ₀' p)).symm.trans_lt
       ((Ordinal.typein (α := κ.ord.ToType) LT.lt).lt_iff_lt.mpr hlt)).le
   exact hβ₀_ne p (Ordinal.typein LT.lt y) (Ordinal.typein_lt_self y) hβ_le hEq
+
 /-- **Garti–Shelah's bound on very slim $\kappa$-trees**: for every regular uncountable cardinal
 `κ` (`ℵ₀ < κ`, `κ.IsRegular`), every very slim $\kappa$-tree `T` has `< κ` cofinal branches. -/
 theorem IsVerySlimKappaTree.mk_cofinalBranches_lt {κ : Cardinal.{u}} (hκ₀ : ℵ₀ < κ)
@@ -651,12 +722,14 @@ theorem IsVerySlimKappaTree.mk_cofinalBranches_lt {κ : Cardinal.{u}} (hκ₀ : 
   have hg_inj : Function.Injective g := fun _ _ hij ↦ hy_inj (congrArg Subtype.val hij)
   exact (Order.lt_succ θ).not_ge <| (Cardinal.mk_ord_toType (Order.succ θ)).symm.trans_le
     ((Cardinal.mk_le_of_injective hg_inj).trans_eq (hθ_eq y hyS))
+
 /-- No very slim $\kappa$-tree over regular uncountable `κ` has `≥ Order.succ κ` cofinal branches.
 -/
 theorem IsVerySlimKappaTree.not_succ_le_mk_cofinalBranches {κ : Cardinal.{u}} (hκ₀ : ℵ₀ < κ)
     (hκ : κ.IsRegular) {T : Type u} [PartialOrder T] (h : IsVerySlimKappaTree κ T) :
     ¬ Order.succ κ ≤ #(cofinalBranches h.isKappaTree.isSetTheoreticTree κ) :=
   fun hle ↦ (h.mk_cofinalBranches_lt hκ₀ hκ).not_ge ((Order.le_succ κ).trans hle)
+
 /-- **Non-existence of very slim $\kappa$-Kurepa trees** over regular uncountable `κ`. -/
 theorem IsVerySlimKappaTree.not_isSlimKurepaTree {κ : Cardinal.{u}} (hκ₀ : ℵ₀ < κ)
     (hκ : κ.IsRegular) {T : Type u} [PartialOrder T] (h : IsVerySlimKappaTree κ T) :
@@ -704,6 +777,7 @@ theorem IsKurepaTree.exists_almostDisjoint_functions {T : Type u} [PartialOrder 
     rw [hcard]; exact Order.le_of_lt_succ <| by
       rw [Cardinal.succ_aleph0]; exact Cardinal.lt_ord.mp hβ₀_lt
   exact (Cardinal.mk_le_mk_of_subset hsub).trans hIio
+
 /-- Universe-lifted `ULift.{u} ℕ` formulation of `IsKurepaTree.exists_almostDisjoint_functions`. -/
 theorem IsKurepaTree.exists_almostDisjoint_functions_ulift {T : Type u} [PartialOrder T]
     (hK : IsKurepaTree T) :
@@ -712,6 +786,7 @@ theorem IsKurepaTree.exists_almostDisjoint_functions_ulift {T : Type u} [Partial
         #{β : (Cardinal.aleph.{u} 1).ord.ToType | f α₀ β = f α₁ β} ≤ ℵ₀ := by
   obtain ⟨f, hf⟩ := hK.exists_almostDisjoint_functions
   exact ⟨fun α β ↦ ULift.up (f α β), fun _ _ hne ↦ by simpa only [ULift.up.injEq] using hf _ _ hne⟩
+
 /-- Under `Order.KurepaHypothesis`, there exists an $\aleph_2$-indexed family of functions
 `(Cardinal.aleph 1).ord.ToType → ℕ` with countable agreement sets. -/
 theorem KurepaHypothesis.exists_almostDisjoint_functions (hKH : KurepaHypothesis.{u}) :
@@ -730,14 +805,18 @@ initial ordinal (`(Ordinal.typein LT.lt x).card.ord = Ordinal.typein LT.lt x`). 
 noncomputable def cofOmegaCardinals (κ : Cardinal.{u}) : Set κ.ord.ToType :=
   {x : κ.ord.ToType | x ∈ Cardinal.cofOmegaSet κ ∧
     (Ordinal.typein LT.lt x).card.ord = Ordinal.typein LT.lt x}
+
 theorem cofOmegaCardinals_def (κ : Cardinal.{u}) :
     cofOmegaCardinals κ = {x : κ.ord.ToType | x ∈ Cardinal.cofOmegaSet κ ∧
       (Ordinal.typein LT.lt x).card.ord = Ordinal.typein LT.lt x} := rfl
+
 @[simp, grind =] theorem mem_cofOmegaCardinals_iff {κ : Cardinal.{u}} {x : κ.ord.ToType} :
     x ∈ cofOmegaCardinals κ ↔
       x ∈ cofOmegaSet κ ∧ (Ordinal.typein LT.lt x).card.ord = Ordinal.typein LT.lt x := Iff.rfl
+
 theorem cofOmegaCardinals_subset_cofOmegaSet (κ : Cardinal.{u}) :
     cofOmegaCardinals κ ⊆ cofOmegaSet κ := fun _ hx ↦ hx.1
+
 /-- Every element `x ∈ Cardinal.cofOmegaSet κ` has ordinal rank at least `ω`. -/
 theorem omega0_le_typein_of_mem_cofOmegaSet {κ : Cardinal.{u}} {x : κ.ord.ToType}
     (hx : x ∈ cofOmegaSet κ) : Ordinal.omega0 ≤ Ordinal.typein LT.lt x := by
@@ -749,10 +828,12 @@ theorem omega0_le_typein_of_mem_cofOmegaSet {κ : Cardinal.{u}} {x : κ.ord.ToTy
     | succ m ih =>
       exact Order.succ_le_of_lt (ih.trans_lt (rk.lt_iff_lt.mpr (hf (Nat.lt_succ_self m))))
   exact Ordinal.omega0_le.mpr fun n ↦ (hnat n).trans (rk.le_iff_le.mpr (hflub.1 ⟨n, rfl⟩))
+
 /-- Every element `x ∈ Cardinal.cofOmegaCardinals κ` has ordinal rank at least `ω`. -/
 theorem omega0_le_typein_of_mem_cofOmegaCardinals {κ : Cardinal.{u}} {x : κ.ord.ToType}
     (hx : x ∈ cofOmegaCardinals κ) : Ordinal.omega0 ≤ Ordinal.typein LT.lt x :=
   omega0_le_typein_of_mem_cofOmegaSet hx.1
+
 /-- Every `x ∈ Cardinal.cofOmegaCardinals κ` satisfies `ℵ₀ ≤ (Ordinal.typein LT.lt x).card`. -/
 theorem aleph0_le_card_typein_of_mem_cofOmegaCardinals {κ : Cardinal.{u}} {x : κ.ord.ToType}
     (hx : x ∈ cofOmegaCardinals κ) : ℵ₀ ≤ (Ordinal.typein LT.lt x).card :=
@@ -813,10 +894,12 @@ theorem IsWeaklyInaccessible.isStationary_cofOmegaCardinals {κ : Cardinal.{u}}
   have hc3 : (rk (seq (n + 1))).card ≤ (rk x_star).card :=
     Ordinal.card_le_card (rk.le_iff_le.mpr (hlub.1 ⟨n + 1, rfl⟩))
   exact (hz_card ▸ (hc1.trans_lt (hc2.trans_le hc3))).false
+
 /-- Strongly inaccessible cardinals `κ` have `Cardinal.cofOmegaCardinals κ` stationary. -/
 theorem IsInaccessible.isStationary_cofOmegaCardinals {κ : Cardinal.{u}}
     (hκ : κ.IsInaccessible) : IsStationary (cofOmegaCardinals κ) :=
   hκ.isWeaklyInaccessible.isStationary_cofOmegaCardinals
+
 /-- **Sharpness of the limit-cardinal hypothesis**: `Cardinal.cofOmegaCardinals ℵ₁` is **not**
 stationary (every member has ordinal rank `ω`). -/
 theorem not_isStationary_cofOmegaCardinals_aleph_one :
@@ -923,6 +1006,7 @@ theorem IsSlimKurepaTree.exists_coloring_no_monochromatic_stationary {κ : Cardi
     exact hy_inj (congrArg Subtype.val (hemb_inj by_el (Subtype.ext hval)))
   exact (Order.lt_succ θ).not_ge
     ((Cardinal.mk_ord_toType (Order.succ θ)).symm.trans_le (Cardinal.mk_le_of_injective hψ_inj))
+
 /-- Total-domain formulation of `IsSlimKurepaTree.exists_coloring_no_monochromatic_stationary`:
 there exists `c : (Order.succ κ).ord.ToType → κ.ord.ToType → ℕ` admitting no monochromatic product
 `A × T_sub` with `typeLT A = κ.ord` and `T_sub ⊆ Cardinal.cofOmegaCardinals κ` stationary. -/

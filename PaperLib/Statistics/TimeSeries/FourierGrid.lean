@@ -46,24 +46,31 @@ section CenteredFourierGrid
 /-- Centered integer index set $\{-\lfloor (T-1)/2\rfloor, \dots, \lfloor T/2\rfloor\}$. -/
 def fourierGridIdx (T : ℕ) : Finset ℤ :=
   if T = 0 then ∅ else Finset.Icc (-(((T - 1) / 2 : ℕ) : ℤ)) (((T / 2 : ℕ) : ℤ))
+
 theorem fourierGridIdx_def (T : ℕ) : fourierGridIdx T =
     if T = 0 then ∅ else Finset.Icc (-(((T - 1) / 2 : ℕ) : ℤ)) (((T / 2 : ℕ) : ℤ)) := rfl
 
 /-- Centered angular Fourier frequency $\theta_{T,\ell} = 2\pi \ell / T$. -/
 noncomputable def angularFourierFreq (T : ℕ) (ℓ : ℤ) : ℝ := 2 * Real.pi * (ℓ : ℝ) / (T : ℝ)
+
 theorem angularFourierFreq_def (T : ℕ) (ℓ : ℤ) :
     angularFourierFreq T ℓ = 2 * Real.pi * (ℓ : ℝ) / (T : ℝ) := rfl
 
 /-- Centered angular Fourier frequency grid $\{\theta_{T,\ell} : \ell \in \mathcal{J}_T\}$. -/
 noncomputable def angularFourierGrid (T : ℕ) : Finset ℝ :=
   (fourierGridIdx T).image (angularFourierFreq T)
+
 theorem angularFourierGrid_def (T : ℕ) :
     angularFourierGrid T = (fourierGridIdx T).image (angularFourierFreq T) := rfl
+
 @[simp, grind =] theorem fourierGridIdx_zero : fourierGridIdx 0 = ∅ := by simp [fourierGridIdx_def]
+
 @[simp, grind =] theorem angularFourierGrid_zero : angularFourierGrid 0 = ∅ := by
   simp [angularFourierGrid_def]
+
 @[simp, grind =] theorem angularFourierFreq_zero_right (T : ℕ) : angularFourierFreq T 0 = 0 := by
   simp [angularFourierFreq_def]
+
 @[simp, grind =] theorem angularFourierFreq_neg (T : ℕ) (ℓ : ℤ) :
     angularFourierFreq T (-ℓ) = -angularFourierFreq T ℓ := by
   simp only [angularFourierFreq_def, Int.cast_neg]; ring
@@ -91,6 +98,7 @@ theorem angularFourierFreq_injective {T : ℕ} (hT : 1 ≤ T) :
 theorem mem_fourierGridIdx_iff {T : ℕ} (hT : 1 ≤ T) {ℓ : ℤ} :
     ℓ ∈ fourierGridIdx T ↔ -(T : ℤ) < 2 * ℓ ∧ 2 * ℓ ≤ (T : ℤ) := by
   rw [fourierGridIdx_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (by omega)), Finset.mem_Icc]; omega
+
 theorem angularFourierFreq_mem_Ioc {T : ℕ} (hT : 1 ≤ T) {ℓ : ℤ} (hℓ : ℓ ∈ fourierGridIdx T) :
     angularFourierFreq T ℓ ∈ Set.Ioc (-Real.pi) Real.pi := by
   rw [mem_fourierGridIdx_iff hT] at hℓ; have hT_pos : (0 : ℝ) < T := by exact_mod_cast hT
@@ -110,6 +118,7 @@ theorem mem_angularFourierGrid_iff {T : ℕ} (hT : 1 ≤ T) {θ : ℝ} :
     have h1 := (lt_div_iff₀ hT_pos).1 hθ_Ioc.1; have h2 := (div_le_iff₀ hT_pos).1 hθ_Ioc.2
     exact ⟨by exact_mod_cast (by nlinarith [Real.pi_pos] : -(T : ℝ) < 2 * (ℓ : ℝ)),
       by exact_mod_cast (by nlinarith [Real.pi_pos] : 2 * (ℓ : ℝ) ≤ (T : ℝ))⟩
+
 theorem zero_mem_angularFourierGrid {T : ℕ} (hT : 1 ≤ T) : (0 : ℝ) ∈ angularFourierGrid T :=
   (mem_angularFourierGrid_iff hT).2 ⟨⟨neg_lt_zero.mpr Real.pi_pos, Real.pi_pos.le⟩, 0, by simp⟩
 
@@ -124,6 +133,7 @@ theorem angularFourierGrid_sub_mem_two_pi_int_iff {T : ℕ} (hT : 1 ≤ T) {θ �
     ⟨by exact_mod_cast (by nlinarith [Real.pi_pos, hθI.1, hμI.2] : (-1 : ℝ) < m),
       by exact_mod_cast (by nlinarith [Real.pi_pos, hθI.2, hμI.1] : (m : ℝ) < 1)⟩
   rw [show m = 0 by omega, Int.cast_zero, mul_zero] at hm; exact sub_eq_zero.mp hm
+
 private lemma fourierGrid_int_eq_of_dvd {T : ℕ} {a b : ℤ}
     (ha : -(T : ℤ) < 2 * a ∧ 2 * a ≤ (T : ℤ))
     (hb : -(T : ℤ) < 2 * b ∧ 2 * b ≤ (T : ℤ)) (hdvd : (T : ℤ) ∣ a - b) : a = b := by
@@ -138,23 +148,29 @@ noncomputable def fourierGridIdxEquivZMod {T : ℕ} [NeZero T] : fourierGridIdx 
       ((mem_fourierGridIdx_iff hT).1 b.2)
       ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 (by rw [Int.cast_sub]; exact sub_eq_zero.mpr hab))
   Equiv.ofBijective _ ((Fintype.bijective_iff_injective_and_card _).2 ⟨hinj, by simp [ZMod.card]⟩)
+
 @[simp] theorem fourierGridIdxEquivZMod_apply {T : ℕ} [NeZero T] (ℓ : fourierGridIdx T) :
     fourierGridIdxEquivZMod ℓ = (ℓ.1 : ZMod T) := by simp [fourierGridIdxEquivZMod]
 
 /-- Canonical modular representative in $(-\pi, \pi]$ modulo $2\pi$. -/
 noncomputable def torusMod2Pi (x : ℝ) : ℝ := toIocMod Real.two_pi_pos (-Real.pi) x
+
 theorem torusMod2Pi_def (x : ℝ) : torusMod2Pi x = toIocMod Real.two_pi_pos (-Real.pi) x := rfl
+
 theorem torusMod2Pi_mem_Ioc (x : ℝ) : torusMod2Pi x ∈ Set.Ioc (-Real.pi) Real.pi := by
   simpa [torusMod2Pi_def, neg_add_eq_sub, two_mul] using
     toIocMod_mem_Ioc Real.two_pi_pos (-Real.pi) x
+
 theorem exists_int_sub_torusMod2Pi (x : ℝ) :
     ∃ m : ℤ, x - torusMod2Pi x = 2 * Real.pi * (m : ℝ) :=
   ⟨toIocDiv Real.two_pi_pos (-Real.pi) x, by
     rw [torusMod2Pi_def, self_sub_toIocMod, zsmul_eq_mul]; ring⟩
+
 @[simp] theorem torusMod2Pi_eq_self {x : ℝ} :
     torusMod2Pi x = x ↔ x ∈ Set.Ioc (-Real.pi) Real.pi := by
   simpa [torusMod2Pi_def, neg_add_eq_sub, two_mul] using
     (toIocMod_eq_self (hp := Real.two_pi_pos) (a := -Real.pi) (b := x))
+
 @[simp, grind =] theorem torusMod2Pi_add_two_pi_int (x : ℝ) (m : ℤ) :
     torusMod2Pi (x + 2 * Real.pi * (m : ℝ)) = torusMod2Pi x := by
   simpa [torusMod2Pi_def, zsmul_eq_mul, mul_comm (m : ℝ)] using
@@ -169,11 +185,13 @@ theorem torusMod2Pi_mem_angularFourierGrid {T : ℕ} (hT : 1 ≤ T) (ℓ : ℤ) 
   rw [show torusMod2Pi (angularFourierFreq T ℓ) = angularFourierFreq T ℓ - 2 * Real.pi * (m : ℝ)
     by linarith, angularFourierFreq_def, angularFourierFreq_def]
   push_cast; field_simp [hT_ne]
+
 theorem measurable_torusMod2Pi : Measurable torusMod2Pi := by
   rw [show torusMod2Pi = fun x : ℝ ↦
       Real.pi - Int.fract ((Real.pi - x) / (2 * Real.pi)) * (2 * Real.pi) by
     ext x; rw [torusMod2Pi_def, toIocMod_eq_sub_fract_mul Real.two_pi_pos (-Real.pi) x]; ring_nf]
   exact measurable_const.sub (((measurable_const.sub measurable_id).div_const _).fract.mul_const _)
+
 theorem ae_continuousAt_torusMod2Pi :
     ∀ᵐ x ∂((volume : Measure ℝ).restrict (Set.Icc (-Real.pi) Real.pi)),
       ContinuousAt torusMod2Pi x := by
@@ -195,25 +213,31 @@ section OneSidedDirichlet
 /-- One-sided Dirichlet kernel $\Delta_T(\theta) = \sum_{t = 1}^{T} e^{-i \theta t}$. -/
 noncomputable def oneSidedDirichlet (T : ℕ) (θ : ℝ) : ℂ :=
   ∑ t ∈ Finset.Icc 1 T, Complex.exp (-Complex.I * (θ : ℂ) * (t : ℂ))
+
 theorem oneSidedDirichlet_def (T : ℕ) (θ : ℝ) : oneSidedDirichlet T θ =
     ∑ t ∈ Finset.Icc 1 T, Complex.exp (-Complex.I * (θ : ℂ) * (t : ℂ)) := rfl
+
 @[simp, grind =] theorem oneSidedDirichlet_zero (θ : ℝ) : oneSidedDirichlet 0 θ = 0 := by
   simp [oneSidedDirichlet_def]
+
 @[simp, grind =] theorem oneSidedDirichlet_add_two_pi_int (T : ℕ) (θ : ℝ) (m : ℤ) :
     oneSidedDirichlet T (θ + 2 * Real.pi * (m : ℝ)) = oneSidedDirichlet T θ := by
   simp only [oneSidedDirichlet_def]; refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [show -Complex.I * ((θ + 2 * Real.pi * (m : ℝ) : ℝ) : ℂ) * (t : ℂ) =
       (-Complex.I * (θ : ℂ) * (t : ℂ)) + ((-(m * t) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by
     push_cast; ring, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
 @[simp, grind =] theorem conj_oneSidedDirichlet (T : ℕ) (θ : ℝ) :
     conj (oneSidedDirichlet T θ) = oneSidedDirichlet T (-θ) := by
   simp only [oneSidedDirichlet_def, map_sum]
   refine Finset.sum_congr rfl fun t _ ↦ ?_; rw [← Complex.exp_conj]; congr 1; simp
+
 theorem oneSidedDirichlet_of_mem_two_pi_int (T : ℕ) {θ : ℝ}
     (hθ : ∃ m : ℤ, θ = 2 * Real.pi * (m : ℝ)) : oneSidedDirichlet T θ = (T : ℂ) := by
   rcases hθ with ⟨m, rfl⟩
   rw [show 2 * Real.pi * (m : ℝ) = 0 + 2 * Real.pi * (m : ℝ) by ring,
     oneSidedDirichlet_add_two_pi_int, oneSidedDirichlet_def]; simp
+
 private lemma oneSidedDirichlet_eq_geom_sum (T : ℕ) (θ : ℝ) :
     let w : ℂ := Complex.exp (-Complex.I * (θ : ℂ))
     oneSidedDirichlet T θ = w * ∑ j ∈ Finset.range T, w ^ j := by
@@ -226,6 +250,7 @@ private lemma oneSidedDirichlet_eq_geom_sum (T : ℕ) (θ : ℝ) :
     (fun t ht ↦ by
       rw [Finset.mem_Icc] at ht; rw [← pow_succ', show t - 1 + 1 = t by omega]
       dsimp only [w]; rw [← Complex.exp_nat_mul]; congr 1; ring)
+
 private lemma one_sub_exp_neg_I_mul_eq (u : ℝ) :
     1 - Complex.exp (-Complex.I * ((2 * u : ℝ) : ℂ)) =
       2 * Complex.I * Complex.exp (-Complex.I * (u : ℂ)) * (Real.sin u : ℂ) := by
@@ -268,6 +293,7 @@ theorem oneSidedDirichlet_of_notMem_two_pi_int (T : ℕ) {θ : ℝ}
       mul_div_mul_comm, mul_div_mul_left _ _ (mul_ne_zero two_ne_zero Complex.I_ne_zero),
       ← mul_assoc]
     congr 1; rw [mul_div_assoc', ← Complex.exp_add, ← Complex.exp_sub]; congr 1; push_cast; ring
+
 theorem norm_oneSidedDirichlet_of_notMem_two_pi_int (T : ℕ) {θ : ℝ}
     (hθ : ¬ ∃ m : ℤ, θ = 2 * Real.pi * (m : ℝ)) :
     ‖oneSidedDirichlet T θ‖ = |Real.sin ((T : ℝ) * θ / 2)| / |Real.sin (θ / 2)| := by
@@ -276,6 +302,7 @@ theorem norm_oneSidedDirichlet_of_notMem_two_pi_int (T : ℕ) {θ : ℝ}
       ((-(((T : ℝ) + 1) * θ / 2) : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, one_mul, norm_div, Complex.norm_real, Complex.norm_real,
     Real.norm_eq_abs, Real.norm_eq_abs]
+
 theorem norm_oneSidedDirichlet_le (T : ℕ) {θ : ℝ}
     (hθ : ¬ ∃ m : ℤ, θ = 2 * Real.pi * (m : ℝ)) :
     ‖oneSidedDirichlet T θ‖ ≤ 1 / |Real.sin (θ / 2)| := by
@@ -338,11 +365,13 @@ theorem sum_angularFourierGrid_cexp {T : ℕ} (hT : 1 ≤ T) (s : ℤ) :
         ((-(((a : ℤ) + 1) * m) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by
       push_cast; field_simp [hT_c], Complex.exp_int_mul_two_pi_mul_I, one_mul]
   · simp [hdvd]
+
 theorem sum_angularFourierGrid_cexp_neg {T : ℕ} (hT : 1 ≤ T) (s : ℤ) :
     ∑ θ ∈ angularFourierGrid T, Complex.exp (-Complex.I * (θ : ℂ) * (s : ℂ)) =
       if (T : ℤ) ∣ s then (T : ℂ) else 0 := by
   have h := sum_angularFourierGrid_cexp hT (-s); simp only [Int.cast_neg, dvd_neg] at h
   convert h using 2 with θ; congr 1; ring
+
 theorem sum_angularFourierGrid_cexp_sub {T : ℕ} (hT : 1 ≤ T) (t s : ℤ) :
     ∑ θ ∈ angularFourierGrid T, Complex.exp (-Complex.I * (θ : ℂ) * ((t - s : ℤ) : ℂ)) =
       if (T : ℤ) ∣ (t - s) then (T : ℂ) else 0 :=
@@ -355,29 +384,37 @@ section SampleDFTAndPeriodogram
 /-- Unnormalized sample DFT $d_T(X; \theta) = \sum_{t = 1}^T X_t(\omega) e^{-i \theta t}$. -/
 noncomputable def sampleDFT {Ω : Type*} (T : ℕ) (X : ℤ → Ω → ℝ) (θ : ℝ) (ω : Ω) : ℂ :=
   ∑ t ∈ Finset.Icc 1 T, (X t ω : ℂ) * Complex.exp (-Complex.I * (θ : ℂ) * (t : ℂ))
+
 theorem sampleDFT_def {Ω : Type*} (T : ℕ) (X : ℤ → Ω → ℝ) (θ : ℝ) (ω : Ω) :
     sampleDFT T X θ ω =
       ∑ t ∈ Finset.Icc 1 T, (X t ω : ℂ) * Complex.exp (-Complex.I * (θ : ℂ) * (t : ℂ)) := rfl
+
 @[simp, grind =] theorem sampleDFT_zero {Ω : Type*} (X : ℤ → Ω → ℝ) (θ : ℝ) (ω : Ω) :
     sampleDFT 0 X θ ω = 0 := by simp [sampleDFT_def]
+
 @[simp, grind =] theorem sampleDFT_zero_process {Ω : Type*} (T : ℕ) (θ : ℝ) (ω : Ω) :
     sampleDFT T (fun _ _ ↦ (0 : ℝ)) θ ω = 0 := by simp [sampleDFT_def]
+
 @[simp, grind =] theorem sampleDFT_add_two_pi_int {Ω : Type*} (T : ℕ) (X : ℤ → Ω → ℝ)
     (θ : ℝ) (m : ℤ) (ω : Ω) : sampleDFT T X (θ + 2 * Real.pi * (m : ℝ)) ω = sampleDFT T X θ ω := by
   simp only [sampleDFT_def]; refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [show -Complex.I * ((θ + 2 * Real.pi * (m : ℝ) : ℝ) : ℂ) * (t : ℂ) =
       (-Complex.I * (θ : ℂ) * (t : ℂ)) + ((-(m * t) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by
     push_cast; ring, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
 @[simp, grind =] theorem conj_sampleDFT {Ω : Type*} (T : ℕ) (X : ℤ → Ω → ℝ) (θ : ℝ) (ω : Ω) :
     conj (sampleDFT T X θ ω) = sampleDFT T X (-θ) ω := by
   simp only [sampleDFT_def, map_sum, map_mul, Complex.conj_ofReal]
   refine Finset.sum_congr rfl fun t _ ↦ ?_; rw [← Complex.exp_conj]; congr 2; simp
+
 theorem sampleDFT_add {Ω : Type*} (T : ℕ) (X Y : ℤ → Ω → ℝ) (θ : ℝ) (ω : Ω) :
     sampleDFT T (fun t ω' ↦ X t ω' + Y t ω') θ ω = sampleDFT T X θ ω + sampleDFT T Y θ ω := by
   simp only [sampleDFT_def, Complex.ofReal_add, add_mul, Finset.sum_add_distrib]
+
 theorem sampleDFT_smul {Ω : Type*} (T : ℕ) (c : ℝ) (X : ℤ → Ω → ℝ) (θ : ℝ) (ω : Ω) :
     sampleDFT T (fun t ω' ↦ c * X t ω') θ ω = (c : ℂ) * sampleDFT T X θ ω := by
   simp only [sampleDFT_def, Complex.ofReal_mul, mul_assoc, ← Finset.mul_sum]
+
 theorem sampleDFT_const {Ω : Type*} (T : ℕ) (c : ℝ) (θ : ℝ) (ω : Ω) :
     sampleDFT T (fun _ _ ↦ c) θ ω = (c : ℂ) * oneSidedDirichlet T θ := by
   simp only [sampleDFT_def, oneSidedDirichlet_def, Finset.mul_sum]
@@ -393,6 +430,7 @@ theorem sampleDFT_sub_const {Ω : Type*} {T : ℕ} (hT : 1 ≤ T) (X : ℤ → �
   rw [show (fun t ω' ↦ X t ω' - c) = fun t ω' ↦ X t ω' + (-c) * 1 by ext; ring,
     sampleDFT_add, sampleDFT_smul, show (fun _ : ℤ ↦ fun _ : Ω ↦ (1 : ℝ)) = fun _ _ ↦ 1 from rfl,
     sampleDFT_const, oneSidedDirichlet_angularFourierFreq hT]; simp [hndvd]
+
 private lemma not_dvd_sub_of_mem_Icc {T u t : ℕ} (hu : u ∈ Finset.Icc 1 T)
     (ht : t ∈ Finset.Icc 1 T) (hut : u ≠ t) : ¬ (T : ℤ) ∣ ((u : ℤ) - (t : ℤ)) := by
   rw [Finset.mem_Icc] at hu ht; rintro ⟨k, hk⟩
@@ -448,14 +486,19 @@ theorem sampleDFT_plancherel {Ω : Type*} {T : ℕ} (hT : 1 ≤ T) (X : ℤ → 
 
 /-- Zero-sum augmentation $\{\theta\} = (\theta_1, \dots, \theta_k, -\sum_{j=1}^k \theta_j)$. -/
 def zeroSumAugment {k : ℕ} (θ : Fin k → ℝ) : Fin (k + 1) → ℝ := Fin.snoc θ (-∑ j : Fin k, θ j)
+
 theorem zeroSumAugment_def {k : ℕ} (θ : Fin k → ℝ) :
     zeroSumAugment θ = Fin.snoc θ (-∑ j : Fin k, θ j) := rfl
+
 @[simp, grind =] theorem zeroSumAugment_castSucc {k : ℕ} (θ : Fin k → ℝ) (j : Fin k) :
     zeroSumAugment θ j.castSucc = θ j := by simp [zeroSumAugment_def]
+
 @[simp, grind =] theorem zeroSumAugment_last {k : ℕ} (θ : Fin k → ℝ) :
     zeroSumAugment θ (Fin.last k) = -∑ j : Fin k, θ j := by simp [zeroSumAugment_def]
+
 @[simp, grind =] theorem sum_zeroSumAugment {k : ℕ} (θ : Fin k → ℝ) :
     ∑ j : Fin (k + 1), zeroSumAugment θ j = 0 := by rw [Fin.sum_univ_castSucc]; simp
+
 @[simp, grind =] theorem zeroSumAugment_neg {k : ℕ} (θ : Fin k → ℝ) :
     zeroSumAugment (-θ) = -zeroSumAugment θ := by
   ext j; refine Fin.lastCases ?_ (fun i ↦ ?_) j <;> simp [Finset.sum_neg_distrib]
@@ -465,9 +508,11 @@ $I_{T,k}(X; \theta) = T^{-1} \prod_{j=1}^{k+1} d_T(X; \{\theta\}_j)$. -/
 noncomputable def higherPeriodogram {Ω : Type*} (T k : ℕ) (X : ℤ → Ω → ℝ)
     (θ : Fin k → ℝ) (ω : Ω) : ℂ :=
   ((T : ℂ)⁻¹) * ∏ j : Fin (k + 1), sampleDFT T X (zeroSumAugment θ j) ω
+
 theorem higherPeriodogram_def {Ω : Type*} (T k : ℕ) (X : ℤ → Ω → ℝ) (θ : Fin k → ℝ) (ω : Ω) :
     higherPeriodogram T k X θ ω =
       ((T : ℂ)⁻¹) * ∏ j : Fin (k + 1), sampleDFT T X (zeroSumAugment θ j) ω := rfl
+
 theorem higherPeriodogram_eq_mul_last {Ω : Type*} (T k : ℕ) (X : ℤ → Ω → ℝ)
     (θ : Fin k → ℝ) (ω : Ω) :
     higherPeriodogram T k X θ ω =
@@ -475,6 +520,7 @@ theorem higherPeriodogram_eq_mul_last {Ω : Type*} (T k : ℕ) (X : ℤ → Ω �
         sampleDFT T X (-∑ j : Fin k, θ j) ω := by
   rw [higherPeriodogram_def, Fin.prod_univ_castSucc]
   simp only [zeroSumAugment_castSucc, zeroSumAugment_last]; ring
+
 @[simp, grind =] theorem conj_higherPeriodogram {Ω : Type*} (T k : ℕ) (X : ℤ → Ω → ℝ)
     (θ : Fin k → ℝ) (ω : Ω) :
     conj (higherPeriodogram T k X θ ω) = higherPeriodogram T k X (-θ) ω := by
@@ -484,24 +530,30 @@ theorem higherPeriodogram_eq_mul_last {Ω : Type*} (T k : ℕ) (X : ℤ → Ω �
 /-- Proper-submanifold non-resonance condition on $\mathbb{R}^k$. -/
 def isNonResonantFreq {k : ℕ} (θ : Fin k → ℝ) : Prop :=
   ∀ J : Finset (Fin k), J.Nonempty → ¬ ∃ m : ℤ, ∑ j ∈ J, θ j = 2 * Real.pi * (m : ℝ)
+
 theorem isNonResonantFreq_def {k : ℕ} (θ : Fin k → ℝ) : isNonResonantFreq θ ↔
     ∀ J : Finset (Fin k), J.Nonempty → ¬ ∃ m : ℤ, ∑ j ∈ J, θ j = 2 * Real.pi * (m : ℝ) := Iff.rfl
 
 /-- Classical $\{0, 1\}$-valued non-resonant frequency indicator $\Phi_k(\theta)$. -/
 noncomputable def nonResonantIndicator {k : ℕ} (θ : Fin k → ℝ) : ℝ := by
   classical exact if isNonResonantFreq θ then 1 else 0
+
 theorem nonResonantIndicator_def {k : ℕ} (θ : Fin k → ℝ) :
     nonResonantIndicator θ = by classical exact if isNonResonantFreq θ then 1 else 0 := rfl
+
 @[simp, grind =] theorem nonResonantIndicator_of_pos {k : ℕ} {θ : Fin k → ℝ}
     (hθ : isNonResonantFreq θ) : nonResonantIndicator θ = 1 := by
   classical simp [nonResonantIndicator_def, hθ]
+
 @[simp, grind =] theorem nonResonantIndicator_of_neg {k : ℕ} {θ : Fin k → ℝ}
     (hθ : ¬ isNonResonantFreq θ) : nonResonantIndicator θ = 0 := by
   classical simp [nonResonantIndicator_def, hθ]
+
 @[simp, grind =] theorem isNonResonantFreq_neg_iff {k : ℕ} (θ : Fin k → ℝ) :
     isNonResonantFreq (-θ) ↔ isNonResonantFreq θ := by
   simp only [isNonResonantFreq_def, Pi.neg_apply, Finset.sum_neg_distrib]
   constructor <;> intro h J hJ ⟨m, hm⟩ <;> exact h J hJ ⟨-m, by push_cast; linarith⟩
+
 @[simp, grind =] theorem nonResonantIndicator_neg {k : ℕ} (θ : Fin k → ℝ) :
     nonResonantIndicator (-θ) = nonResonantIndicator θ := by
   classical simp [nonResonantIndicator_def]
@@ -541,6 +593,7 @@ theorem isNonResonantFreq_iff_forall_proper_zeroSumAugment {k : ℕ} (θ : Fin k
       ⟨m, by simp [Finset.sum_map, emb, hm]⟩
     rcases Finset.mem_map.mp (hu ▸ Finset.mem_univ (Fin.last k)) with ⟨j, _, hj⟩
     exact (Fin.castSucc_lt_last j).ne hj
+
 private lemma card_grid_slice_le {k T : ℕ} (s : Finset (Fin k → ℝ)) (j₀ : Fin k)
     (hs : s ⊆ Fintype.piFinset fun _ : Fin k ↦ angularFourierGrid T)
     (hdet : ∀ x ∈ s, ∀ y ∈ s, (∀ j : Fin k, j ≠ j₀ → x j = y j) → x j₀ = y j₀) :
@@ -622,11 +675,14 @@ section TorusGridRiemannSums
 /-- Half-open multidimensional torus grid cell $\prod_{j=1}^k (x_j, x_j + 2\pi / T]$. -/
 def torusGridCell {k : ℕ} (T : ℕ) (x : Fin k → ℝ) : Set (Fin k → ℝ) :=
   {ω | ∀ j : Fin k, ω j ∈ Set.Ioc (x j) (x j + 2 * Real.pi / (T : ℝ))}
+
 theorem torusGridCell_def {k : ℕ} (T : ℕ) (x : Fin k → ℝ) : torusGridCell T x =
     {ω | ∀ j : Fin k, ω j ∈ Set.Ioc (x j) (x j + 2 * Real.pi / (T : ℝ))} := rfl
+
 theorem torusGridCell_eq_pi {k : ℕ} (T : ℕ) (x : Fin k → ℝ) :
     torusGridCell T x = Set.pi Set.univ (fun j ↦ Set.Ioc (x j) (x j + 2 * Real.pi / (T : ℝ))) := by
   ext ω; simp [torusGridCell_def, Set.mem_pi]
+
 theorem measurableSet_torusGridCell {k : ℕ} (T : ℕ) (x : Fin k → ℝ) :
     MeasurableSet (torusGridCell T x) := by
   rw [torusGridCell_eq_pi]; exact MeasurableSet.pi (Set.to_countable _) fun _ _ ↦ measurableSet_Ioc
@@ -636,10 +692,12 @@ noncomputable def torusStepApprox {E : Type*} [AddCommMonoid E] {k : ℕ} (T : �
     (g : (Fin k → ℝ) → E) (ω : Fin k → ℝ) : E := by
   classical exact ∑ x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T),
     if ω ∈ torusGridCell T x then g x else 0
+
 theorem torusStepApprox_def {E : Type*} [AddCommMonoid E] {k : ℕ} (T : ℕ)
     (g : (Fin k → ℝ) → E) (ω : Fin k → ℝ) : torusStepApprox T g ω = by
       classical exact ∑ x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T),
         if ω ∈ torusGridCell T x then g x else 0 := rfl
+
 private lemma disjoint_Ioc_angularFourierFreq {T : ℕ} (hT : 1 ≤ T) {a b : ℝ}
     (ha : a ∈ angularFourierGrid T) (hb : b ∈ angularFourierGrid T) (hab : a ≠ b) :
     Disjoint (Set.Ioc a (a + 2 * Real.pi / (T : ℝ))) (Set.Ioc b (b + 2 * Real.pi / (T : ℝ))) := by
@@ -673,18 +731,22 @@ theorem pairwiseDisjoint_torusGridCell {k T : ℕ} (hT : 1 ≤ T) :
   rw [torusGridCell_eq_pi, Measure.pi_pi]
   simp only [Real.volume_Ioc, add_sub_cancel_left, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin, ← ENNReal.ofReal_pow (by positivity : 0 ≤ 2 * Real.pi / (T : ℝ))]
+
 @[simp, grind =] theorem volumeReal_torusGridCell {k T : ℕ} (hT : 1 ≤ T) (x : Fin k → ℝ) :
     (Measure.pi (fun _ : Fin k ↦ (volume : Measure ℝ))).real (torusGridCell T x) =
       (2 * Real.pi / (T : ℝ)) ^ k := by
   rw [measureReal_def, volume_torusGridCell hT, ENNReal.toReal_ofReal (by positivity)]
+
 private def isInteriorGridPoint {k : ℕ} (T : ℕ) (x : Fin k → ℝ) : Prop :=
   ∀ j : Fin k, x j + 2 * Real.pi / (T : ℝ) ≤ Real.pi
+
 private lemma torusGridCell_subset_pi_Ioc_of_interior {k T : ℕ} (hT : 1 ≤ T)
     {x : Fin k → ℝ} (hx : x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T))
     (hint : isInteriorGridPoint T x) :
     torusGridCell T x ⊆ Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioc (-Real.pi) Real.pi) :=
   fun _ hω j _ ↦ ⟨(((mem_angularFourierGrid_iff hT).1
     ((Fintype.mem_piFinset.mp hx) j)).1).1.trans (hω j).1, (hω j).2.trans (hint j)⟩
+
 private lemma card_nonInterior_grid_le {k T : ℕ} (hT : 1 ≤ T) : by
     classical exact ((Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T)).filter
       (fun x ↦ ¬ isInteriorGridPoint T x)).card ≤ k * T ^ (k - 1) := by
@@ -709,6 +771,7 @@ private lemma card_nonInterior_grid_le {k T : ℕ} (hT : 1 ≤ T) : by
   exact (Finset.sum_le_sum fun j₀ _ ↦ card_grid_slice_le _ j₀ (Finset.filter_subset _ _)
     fun _ hx _ hy _ ↦ (Finset.mem_filter.mp hx).2.trans
       (Finset.mem_filter.mp hy).2.symm).trans_eq (by simp)
+
 private lemma exists_gridFreq_mem_Ioc {T : ℕ} (hT : 1 ≤ T) {ω : ℝ}
     (hω : ω ∈ Set.Ioc (-Real.pi + 2 * Real.pi / (T : ℝ)) Real.pi) :
     ∃ x ∈ angularFourierGrid T, ω ∈ Set.Ioc x (x + 2 * Real.pi / (T : ℝ)) := by
@@ -727,6 +790,7 @@ private lemma exists_gridFreq_mem_Ioc {T : ℕ} (hT : 1 ≤ T) {ω : ℝ}
     linarith [(div_le_iff₀ h2pi_pos).mp hceil1]
   exact ⟨angularFourierFreq T ℓ, (mem_angularFourierGrid_iff hT).2
     ⟨⟨by linarith [hω.1], hω_lt1.le.trans hω.2⟩, ℓ, rfl⟩, ⟨hω_lt1, hω_le2⟩⟩
+
 private lemma exists_unique_gridPoint_of_mem_interior {k T : ℕ} (hT : 1 ≤ T) {ω : Fin k → ℝ}
     (hω : ∀ j : Fin k, ω j ∈ Set.Ioc (-Real.pi + 2 * Real.pi / (T : ℝ)) Real.pi) :
     ∃! x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T), ω ∈ torusGridCell T x := by
@@ -734,6 +798,7 @@ private lemma exists_unique_gridPoint_of_mem_interior {k T : ℕ} (hT : 1 ≤ T)
   refine ⟨x, ⟨Fintype.mem_piFinset.mpr hx_mem, hx_Ioc⟩, fun y ⟨hy_mem, hy_cell⟩ ↦ by_contra fun h ↦
     (Set.disjoint_left.mp (pairwiseDisjoint_torusGridCell hT (Finset.mem_coe.mpr hy_mem)
       (Finset.mem_coe.mpr (Fintype.mem_piFinset.mpr hx_mem)) h)) hy_cell hx_Ioc⟩
+
 theorem torusStepApprox_eq_of_mem {E : Type*} [AddCommMonoid E] {k T : ℕ} (hT : 1 ≤ T)
     (g : (Fin k → ℝ) → E) {x : Fin k → ℝ}
     (hx : x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T))
@@ -743,6 +808,7 @@ theorem torusStepApprox_eq_of_mem {E : Type*} [AddCommMonoid E] {k T : ℕ} (hT 
     absurd hω <| Set.disjoint_left.mp (pairwiseDisjoint_torusGridCell hT (Finset.mem_coe.mpr hy)
       (Finset.mem_coe.mpr hx) hyx) hωy) (fun hnx ↦ absurd hx hnx)]
   simp [hω]
+
 theorem torusStepApprox_eq_zero_of_notMem {E : Type*} [AddCommMonoid E] {k T : ℕ}
     (g : (Fin k → ℝ) → E) {ω : Fin k → ℝ}
     (hω : ∀ x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T), ω ∉ torusGridCell T x) :
@@ -770,11 +836,13 @@ theorem torusStepApprox_norm_le {E : Type*} [NormedAddCommGroup E] {k : ℕ} (T 
       exact hg x fun j ↦ Set.Ioc_subset_Icc_self
         ((mem_angularFourierGrid_iff hT).1 ((Fintype.mem_piFinset.mp hx) j)).1
   · push Not at hmem; rw [torusStepApprox_eq_zero_of_notMem g hmem, norm_zero]; exact hB_nn
+
 private lemma torusStepApprox_eq_sum_indicator {E : Type*} [AddCommMonoid E] {k : ℕ} (T : ℕ)
     (g : (Fin k → ℝ) → E) : torusStepApprox T g = fun ω ↦
       ∑ x ∈ Fintype.piFinset (fun _ : Fin k ↦ angularFourierGrid T),
         (torusGridCell T x).indicator (fun _ ↦ g x) ω := by
   classical ext ω; simp [torusStepApprox_def, Set.indicator_apply]
+
 theorem stronglyMeasurable_torusStepApprox {E : Type*} [NormedAddCommGroup E]
     {k : ℕ} (T : ℕ) (g : (Fin k → ℝ) → E) : StronglyMeasurable (torusStepApprox T g) := by
   classical
@@ -784,12 +852,14 @@ theorem stronglyMeasurable_torusStepApprox {E : Type*} [NormedAddCommGroup E]
   exact Finset.stronglyMeasurable_sum _ fun x _ ↦
     (stronglyMeasurable_const : StronglyMeasurable fun _ : Fin k → ℝ ↦ g x).indicator
       (measurableSet_torusGridCell T x)
+
 private lemma measure_pi_Ioc_lt_top (k : ℕ) :
     Measure.pi (fun _ : Fin k ↦ (volume : Measure ℝ))
       (Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioc (-Real.pi) Real.pi)) < ∞ := by
   rw [Measure.pi_pi]; simp only [Real.volume_Ioc, sub_neg_eq_add, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin]
   exact ENNReal.pow_lt_top ENNReal.ofReal_lt_top
+
 private lemma integrable_indicator_torusGridCell {E : Type*} [NormedAddCommGroup E]
     {k T : ℕ} (hT : 1 ≤ T) (g : (Fin k → ℝ) → E) (x : Fin k → ℝ) :
     Integrable (fun ω ↦ (torusGridCell T x).indicator (fun _ ↦ g x) ω)
@@ -961,6 +1031,7 @@ theorem tendsto_angularFourierGrid_riemannSum (k : ℕ) (G : (Fin k → ℝ) →
         (k : ℝ) * (2 * Real.pi) ^ k * B / (T : ℝ) by ring]
     exact norm_setIntegral_torusStepApprox_sub_sum_le hT G hB_nn hG_bdd
   simpa only [zero_add, sub_add_cancel] using hdiff.add h_step_tendsto
+
 private lemma norm_sub_torusStepApprox_of_lip {k T : ℕ} (hT : 1 ≤ T)
     (f : (Fin k → ℝ) → ℂ) {Mf Lf : ℝ} (hLf_nn : 0 ≤ Lf)
     (hf_bdd : ∀ x : Fin k → ℝ, (∀ j : Fin k, x j ∈ Set.Icc (-Real.pi) Real.pi) → ‖f x‖ ≤ Mf)
@@ -988,6 +1059,7 @@ private lemma norm_sub_torusStepApprox_of_lip {k T : ℕ} (hT : 1 ≤ T)
   · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hint)]
     exact (norm_sub_le _ _).trans ((add_le_add (hf_bdd ω hω_Icc)
       (torusStepApprox_norm_le T f hMf_nn hf_bdd ω)).trans_eq (by ring))
+
 private lemma measureReal_torusBoundary_le (k T : ℕ) :
     (Measure.pi (fun _ : Fin k ↦ (volume : Measure ℝ))).real
       (Set.pi Set.univ (fun _ : Fin k ↦ Set.Ioc (-Real.pi) Real.pi) \
@@ -1027,6 +1099,7 @@ private lemma measureReal_torusBoundary_le (k T : ℕ) :
     ((Finset.sum_le_sum fun j₀ _ ↦ hBnd_meas j₀).trans_eq ?_))
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg k)]; congr 1; ring
+
 private lemma continuousOn_of_lip {k : ℕ} (f : (Fin k → ℝ) → ℂ) {Lf : ℝ} (hLf_nn : 0 ≤ Lf)
     (hf_lip : ∀ x y : Fin k → ℝ, (∀ j : Fin k, x j ∈ Set.Icc (-Real.pi) Real.pi) →
       (∀ j : Fin k, y j ∈ Set.Icc (-Real.pi) Real.pi) →

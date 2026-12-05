@@ -72,19 +72,24 @@ def compactificationRemainder (ι : X → Y) : Set Y := (Set.range ι)ᶜ
 
 theorem compactificationRemainder_def (ι : X → Y) :
     compactificationRemainder ι = (Set.range ι)ᶜ := rfl
+
 @[simp, grind =] theorem mem_compactificationRemainder_iff {ι : X → Y} {y : Y} :
     y ∈ compactificationRemainder ι ↔ y ∉ Set.range ι := Iff.rfl
+
 @[simp] theorem range_union_compactificationRemainder (ι : X → Y) :
     Set.range ι ∪ compactificationRemainder ι = Set.univ := Set.union_compl_self (Set.range ι)
+
 /-- The range of `ι` and its remainder `compactificationRemainder ι` are disjoint. -/
 theorem disjoint_range_compactificationRemainder (ι : X → Y) :
     Disjoint (Set.range ι) (compactificationRemainder ι) := disjoint_compl_right
+
 @[simp] theorem compl_compactificationRemainder (ι : X → Y) :
     (compactificationRemainder ι)ᶜ = Set.range ι := compl_compl (Set.range ι)
 
 /-- No point in the image of `ι` belongs to the remainder `compactificationRemainder ι`. -/
 theorem apply_notMem_compactificationRemainder (ι : X → Y) (x : X) :
     ι x ∉ compactificationRemainder ι := not_not.mpr (Set.mem_range_self x)
+
 @[simp] theorem compactificationRemainder_id : compactificationRemainder (id : X → X) = ∅ := by
   simp [compactificationRemainder_def]
 end RemainderDefs
@@ -98,6 +103,7 @@ def IsHausdorffCompactification (ι : X → Y) : Prop :=
 
 theorem isHausdorffCompactification_def (ι : X → Y) :
     IsHausdorffCompactification ι = (CompactSpace Y ∧ T2Space Y ∧ IsDenseEmbedding ι) := rfl
+
 @[simp, grind =] theorem isHausdorffCompactification_iff {ι : X → Y} :
     IsHausdorffCompactification ι ↔ CompactSpace Y ∧ T2Space Y ∧ IsDenseEmbedding ι := Iff.rfl
 
@@ -183,6 +189,7 @@ theorem continuous_emb (C : HausdorffCompactification X) : Continuous C.emb :=
 /-- The canonical embedding `C.emb` of a bundled Hausdorff compactification is injective. -/
 theorem injective_emb (C : HausdorffCompactification X) : Function.Injective C.emb :=
   C.isDenseEmbedding_emb.injective
+
 @[simp, grind =] theorem emb_inj (C : HausdorffCompactification X) {x₁ x₂ : X} :
     C.emb x₁ = C.emb x₂ ↔ x₁ = x₂ := C.injective_emb.eq_iff
 
@@ -192,13 +199,16 @@ theorem denseRange_emb (C : HausdorffCompactification X) : DenseRange C.emb :=
 
 /-- The *remainder* $\partial C = C \setminus C.\mathrm{emb}(X)$ of `C`. -/
 def remainder (C : HausdorffCompactification X) : Set C := compactificationRemainder C.emb
+
 theorem remainder_def (C : HausdorffCompactification X) : C.remainder = (Set.range C.emb)ᶜ := rfl
+
 @[simp, grind =] theorem mem_remainder_iff (C : HausdorffCompactification X) {y : C} :
     y ∈ C.remainder ↔ y ∉ Set.range C.emb := Iff.rfl
 
 /-- No embedded point `C.emb x` belongs to the remainder `C.remainder`. -/
 theorem emb_notMem_remainder (C : HausdorffCompactification X) (x : X) :
     C.emb x ∉ C.remainder := apply_notMem_compactificationRemainder C.emb x
+
 @[simp] theorem range_emb_union_remainder (C : HausdorffCompactification X) :
     Set.range C.emb ∪ C.remainder = Set.univ := range_union_compactificationRemainder C.emb
 
@@ -211,6 +221,7 @@ def ofIsHausdorffCompactification {Y : Type u} [TopologicalSpace Y] {ι : X → 
     (hι : IsHausdorffCompactification ι) : HausdorffCompactification X :=
   have := hι.compactSpace; have := hι.t2Space
   { carrier := Y, emb := ι, isDenseEmbedding_emb := hι.isDenseEmbedding }
+
 @[simp] theorem emb_ofIsHausdorffCompactification {Y : Type u} [TopologicalSpace Y] {ι : X → Y}
     (hι : IsHausdorffCompactification ι) : (ofIsHausdorffCompactification hι).emb = ι := rfl
 end BundledBasic
@@ -379,19 +390,24 @@ instance instContinuousMapClass : ContinuousMapClass (Hom C₁ C₂) C₁ C₂ w
   map_continuous f := f.toContinuousMap.continuous
 
 @[ext] theorem ext {f g : Hom C₁ C₂} (h : ∀ y : C₁, f y = g y) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem map_emb (f : Hom C₁ C₂) (x : X) : f (C₁.emb x) = C₂.emb x := f.map_emb' x
+
 @[simp] theorem comp_emb (f : Hom C₁ C₂) : (f : C₁ → C₂) ∘ C₁.emb = C₂.emb := funext f.map_emb
+
 /-- Every morphism of Hausdorff compactifications is continuous. -/
 @[continuity, fun_prop] protected theorem continuous (f : Hom C₁ C₂) : Continuous f :=
   f.toContinuousMap.continuous
 
 /-- The identity morphism on a Hausdorff compactification `C`. -/
 protected def id (C : HausdorffCompactification X) : Hom C C := ⟨ContinuousMap.id C, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem id_apply (C : HausdorffCompactification X) (y : C) : Hom.id C y = y := rfl
 
 /-- Composition of morphisms of Hausdorff compactifications. -/
 def comp (g : Hom C₂ C₃) (f : Hom C₁ C₂) : Hom C₁ C₃ :=
   ⟨g.toContinuousMap.comp f.toContinuousMap, fun x ↦ (congrArg g (f.map_emb x)).trans (g.map_emb x)⟩
+
 @[simp, grind =] theorem comp_apply (g : Hom C₂ C₃) (f : Hom C₁ C₂) (y : C₁) :
     g.comp f y = g (f y) := rfl
 
@@ -402,6 +418,7 @@ instance instSubsingleton : Subsingleton (Hom C₁ C₂) where
       C₂.isHausdorffCompactification_emb f.continuous g.continuous f.comp_emb g.comp_emb
 
 @[simp] theorem comp_id (f : Hom C₁ C₂) : f.comp (Hom.id C₁) = f := Subsingleton.elim _ _
+
 @[simp] theorem id_comp (f : Hom C₁ C₂) : (Hom.id C₂).comp f = f := Subsingleton.elim _ _
 
 /-- Every morphism of Hausdorff compactifications is surjective. -/
@@ -423,12 +440,15 @@ theorem isQuotientMap (f : Hom C₁ C₂) : Topology.IsQuotientMap f :=
 @[simp] theorem preimage_singleton_emb (f : Hom C₁ C₂) (x : X) : f ⁻¹' {C₂.emb x} = {C₁.emb x} :=
   C₁.isHausdorffCompactification_emb.preimage_singleton_apply_eq
     C₂.isHausdorffCompactification_emb f.continuous f.comp_emb x
+
 @[simp] theorem preimage_range_emb (f : Hom C₁ C₂) : f ⁻¹' Set.range C₂.emb = Set.range C₁.emb :=
   C₁.isHausdorffCompactification_emb.preimage_range_eq
     C₂.isHausdorffCompactification_emb f.continuous f.comp_emb
+
 @[simp] theorem preimage_remainder (f : Hom C₁ C₂) : f ⁻¹' C₂.remainder = C₁.remainder :=
   C₁.isHausdorffCompactification_emb.preimage_compactificationRemainder_eq
     C₂.isHausdorffCompactification_emb f.continuous f.comp_emb
+
 @[simp] theorem image_remainder (f : Hom C₁ C₂) : f '' C₁.remainder = C₂.remainder :=
   C₁.isHausdorffCompactification_emb.image_compactificationRemainder_eq
     C₂.isHausdorffCompactification_emb f.continuous f.comp_emb
@@ -486,11 +506,13 @@ instance instHomeomorphClass : HomeomorphClass (Equiv C₁ C₂) C₁ C₂ where
   inv_continuous e := e.toHomeomorph.continuous_symm
 
 @[ext] theorem ext {e₁ e₂ : Equiv C₁ C₂} (h : ∀ y : C₁, e₁ y = e₂ y) : e₁ = e₂ := DFunLike.ext _ _ h
+
 @[simp, grind =] theorem apply_emb (e : Equiv C₁ C₂) (x : X) : e (C₁.emb x) = C₂.emb x :=
   e.map_emb' x
 
 /-- Forgetful conversion of an equivalence of Hausdorff compactifications to a morphism. -/
 def toHom (e : Equiv C₁ C₂) : Hom C₁ C₂ := ⟨e.toHomeomorph, e.map_emb'⟩
+
 @[simp] theorem coe_toHom (e : Equiv C₁ C₂) : (e.toHom : C₁ → C₂) = e := rfl
 
 /-- The forgetful map `Equiv.toHom` from compactification equivalences to morphisms is injective. -/
@@ -504,6 +526,7 @@ instance instSubsingleton : Subsingleton (Equiv C₁ C₂) where
 /-- The identity equivalence on a Hausdorff compactification `C`. -/
 protected def refl (C : HausdorffCompactification X) : Equiv C C :=
   ⟨Homeomorph.refl C, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem refl_apply (C : HausdorffCompactification X) (y : C) :
     Equiv.refl C y = y := rfl
 
@@ -513,21 +536,27 @@ instance instInhabited (C : HausdorffCompactification X) : Inhabited (Equiv C C)
 
 @[simp] theorem toHom_refl (C : HausdorffCompactification X) :
     (Equiv.refl C).toHom = Hom.id C := Subsingleton.elim _ _
+
 @[simp] theorem toHomeomorph_refl (C : HausdorffCompactification X) :
     (Equiv.refl C).toHomeomorph = Homeomorph.refl C := rfl
 
 /-- Symmetric inverse of an equivalence of Hausdorff compactifications. -/
 protected def symm (e : Equiv C₁ C₂) : Equiv C₂ C₁ :=
   ⟨e.toHomeomorph.symm, fun x ↦ e.toHomeomorph.symm_apply_eq.mpr (e.apply_emb x).symm⟩
+
 /-- The inverse of a compactification equivalence sends `C₂.emb x` to `C₁.emb x`. -/
 @[grind =] theorem symm_apply_emb (e : Equiv C₁ C₂) (x : X) : e.symm (C₂.emb x) = C₁.emb x :=
   e.symm.map_emb' x
+
 @[simp] theorem symm_apply_apply (e : Equiv C₁ C₂) (y : C₁) : e.symm (e y) = y :=
   e.toHomeomorph.symm_apply_apply y
+
 @[simp] theorem apply_symm_apply (e : Equiv C₁ C₂) (y : C₂) : e (e.symm y) = y :=
   e.toHomeomorph.apply_symm_apply y
+
 @[simp] theorem toHomeomorph_symm (e : Equiv C₁ C₂) :
     e.symm.toHomeomorph = e.toHomeomorph.symm := rfl
+
 @[simp] theorem symm_symm (e : Equiv C₁ C₂) : e.symm.symm = e := Subsingleton.elim _ _
 
 /-- Symmetry `Equiv.symm : Equiv C₁ C₂ → Equiv C₂ C₁` is a bijection. -/
@@ -541,14 +570,19 @@ theorem symm_bijective : Function.Bijective (Equiv.symm : Equiv C₁ C₂ → Eq
 protected def trans (e₁ : Equiv C₁ C₂) (e₂ : Equiv C₂ C₃) : Equiv C₁ C₃ :=
   ⟨e₁.toHomeomorph.trans e₂.toHomeomorph,
     fun x ↦ (congrArg e₂ (e₁.apply_emb x)).trans (e₂.apply_emb x)⟩
+
 @[simp, grind =] theorem trans_apply (e₁ : Equiv C₁ C₂) (e₂ : Equiv C₂ C₃) (y : C₁) :
     e₁.trans e₂ y = e₂ (e₁ y) := rfl
+
 @[simp] theorem toHom_trans (e₁ : Equiv C₁ C₂) (e₂ : Equiv C₂ C₃) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := Subsingleton.elim _ _
+
 @[simp] theorem toHomeomorph_trans (e₁ : Equiv C₁ C₂) (e₂ : Equiv C₂ C₃) :
     (e₁.trans e₂).toHomeomorph = e₁.toHomeomorph.trans e₂.toHomeomorph := rfl
+
 @[simp] theorem refl_trans (e : Equiv C₁ C₂) :
     (Equiv.refl C₁).trans e = e := Subsingleton.elim _ _
+
 @[simp] theorem trans_refl (e : Equiv C₁ C₂) :
     e.trans (Equiv.refl C₂) = e := Subsingleton.elim _ _
 
@@ -559,8 +593,10 @@ theorem trans_assoc {C₄ : HausdorffCompactification X}
 
 @[simp] theorem self_trans_symm (e : Equiv C₁ C₂) : e.trans e.symm = Equiv.refl C₁ :=
   Subsingleton.elim _ _
+
 @[simp] theorem symm_trans_self (e : Equiv C₁ C₂) : e.symm.trans e = Equiv.refl C₂ :=
   Subsingleton.elim _ _
+
 @[simp] theorem symm_trans (e₁ : Equiv C₁ C₂) (e₂ : Equiv C₂ C₃) :
     (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := Subsingleton.elim _ _
 
@@ -576,16 +612,21 @@ def remainderHomeomorph (e : Equiv C₁ C₂) : C₁.remainder ≃ₜ C₂.remai
 /-- Definitional evaluation of `Equiv.remainderHomeomorph` in terms of `Hom.remainderMap`. -/
 theorem remainderHomeomorph_def (e : Equiv C₁ C₂) (y : C₁.remainder) :
     e.remainderHomeomorph y = e.toHom.remainderMap y := rfl
+
 @[simp, grind =] theorem coe_remainderHomeomorph_apply (e : Equiv C₁ C₂) (y : C₁.remainder) :
     (e.remainderHomeomorph y : C₂) = e y.1 := rfl
+
 @[simp, grind =] theorem coe_remainderHomeomorph_symm_apply (e : Equiv C₁ C₂)
     (y : C₂.remainder) : (e.remainderHomeomorph.symm y : C₁) = e.symm y.1 := rfl
+
 @[simp] theorem remainderHomeomorph_refl (C : HausdorffCompactification X) :
     (Equiv.refl C).remainderHomeomorph = Homeomorph.refl C.remainder :=
   Homeomorph.ext fun _ ↦ Subtype.ext rfl
+
 @[simp] theorem remainderHomeomorph_symm (e : Equiv C₁ C₂) :
     e.symm.remainderHomeomorph = e.remainderHomeomorph.symm :=
   Homeomorph.ext fun _ ↦ Subtype.ext rfl
+
 @[simp] theorem remainderHomeomorph_trans (e₁ : Equiv C₁ C₂) (e₂ : Equiv C₂ C₃) :
     (e₁.trans e₂).remainderHomeomorph =
       e₁.remainderHomeomorph.trans e₂.remainderHomeomorph :=
@@ -604,6 +645,7 @@ def equivOfHomOfHom {C₁ C₂ : HausdorffCompactification X}
 
 @[simp] theorem equivOfHomOfHom_apply {C₁ C₂ : HausdorffCompactification X}
     (f : Hom C₁ C₂) (g : Hom C₂ C₁) (y : C₁) : equivOfHomOfHom f g y = f y := rfl
+
 @[simp] theorem equivOfHomOfHom_symm_apply {C₁ C₂ : HausdorffCompactification X}
     (f : Hom C₁ C₂) (g : Hom C₂ C₁) (y : C₂) : (equivOfHomOfHom f g).symm y = g y := rfl
 
@@ -681,8 +723,10 @@ theorem isHausdorffCompactification_id : IsHausdorffCompactification (id : X →
 variable (X) in
 /-- The trivial bundled Hausdorff compactification $(X, \mathrm{id}_X)$ of a compact $T_2$ space. -/
 def HausdorffCompactification.id : HausdorffCompactification X := ⟨X, _root_.id, .id⟩
+
 @[simp, grind =] theorem HausdorffCompactification.emb_id_apply (x : X) :
     (HausdorffCompactification.id X).emb x = x := rfl
+
 @[simp] theorem HausdorffCompactification.remainder_id :
     (HausdorffCompactification.id X).remainder = ∅ := compactificationRemainder_id
 end IdCompactification
@@ -714,6 +758,7 @@ noncomputable def homeomorphOfCompactSpace (hι : IsHausdorffCompactification ι
 
 @[simp, grind =] theorem homeomorphOfCompactSpace_apply (hι : IsHausdorffCompactification ι)
     (x : X) : hι.homeomorphOfCompactSpace x = ι x := rfl
+
 @[simp] theorem homeomorphOfCompactSpace_symm_apply (hι : IsHausdorffCompactification ι) (x : X) :
     hι.homeomorphOfCompactSpace.symm (ι x) = x := hι.homeomorphOfCompactSpace.symm_apply_apply x
 end CompactRigidity
@@ -730,6 +775,7 @@ noncomputable def HausdorffCompactification.equivId (C : HausdorffCompactificati
 
 @[simp, grind =] theorem HausdorffCompactification.equivId_symm_apply
     (C : HausdorffCompactification X) (x : X) : C.equivId.symm x = C.emb x := rfl
+
 /-- The canonical equivalence `C.equivId` to `HausdorffCompactification.id X` sends `C.emb x` to
 `x`. -/
 @[grind =] theorem HausdorffCompactification.equivId_apply_emb
@@ -937,6 +983,7 @@ def traceNhdsSets {X : Type u} {Y : Type v} [TopologicalSpace Y] (ι : X → Y) 
 
 theorem traceNhdsSets_def {X : Type u} {Y : Type v} [TopologicalSpace Y] (ι : X → Y) (y : Y) :
     traceNhdsSets ι y = {S : Set X | ∃ U ∈ 𝓝 y, ι ⁻¹' U = S} := rfl
+
 @[simp, grind =] theorem mem_traceNhdsSets_iff {X : Type u} {Y : Type v} [TopologicalSpace Y]
     {ι : X → Y} {y : Y} {S : Set X} : S ∈ traceNhdsSets ι y ↔ ∃ U ∈ 𝓝 y, ι ⁻¹' U = S := Iff.rfl
 
@@ -1013,10 +1060,12 @@ noncomputable def toHausdorffCompactification (hι : IsHausdorffCompactification
 /-- Canonical homeomorphism `hι.toHausdorffCompactification ≃ₜ Y` commuting with `emb` and `ι`. -/
 noncomputable def toHausdorffCompactificationHomeomorph (hι : IsHausdorffCompactification ι) :
     hι.toHausdorffCompactification ≃ₜ Y := hι.isQuotientMap_stoneCechExtensionMap.homeomorph
+
 @[simp, grind =] theorem toHausdorffCompactificationHomeomorph_emb
     (hι : IsHausdorffCompactification ι) (x : X) :
     hι.toHausdorffCompactificationHomeomorph (hι.toHausdorffCompactification.emb x) = ι x :=
   hι.isQuotientMap_stoneCechExtensionMap.homeomorph.apply_symm_apply (ι x)
+
 @[simp] theorem toHausdorffCompactificationHomeomorph_symm_apply
     (hι : IsHausdorffCompactification ι) (x : X) :
     hι.toHausdorffCompactificationHomeomorph.symm (ι x) =

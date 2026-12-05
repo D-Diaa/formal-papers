@@ -56,19 +56,25 @@ private lemma two_mul_le_young {γ : ℝ} (hγ : 0 < γ) (a b : ℝ) :
   have hm := mul_le_mul_of_nonneg_left (sq_nonneg (γ * a - b)) (one_div_nonneg.2 hγ.le)
   linarith [show 1 / γ * (γ * a - b) ^ 2 = γ * a ^ 2 + (1 / γ) * b ^ 2 - 2 * (a * b) by
     field_simp; ring]
+
 /-! ### Part 1: Tight Inexact Gradient Descent on Strongly Convex Smooth Potentials -/
+
 /-- State-independent squared-norm gradient error coefficient `μ ^ 3 / (3 * L ^ 2)`. -/
 def inexactGdErrorCoeff (μ L : ℝ) : ℝ := μ ^ 3 / (3 * L ^ 2)
+
 /-- Defining formula for `PaperLib.Optimization.inexactGdErrorCoeff`. -/
 theorem inexactGdErrorCoeff_def (μ L : ℝ) :
     inexactGdErrorCoeff μ L = μ ^ 3 / (3 * L ^ 2) := by
   rw [inexactGdErrorCoeff]
+
 @[simp, grind =] theorem inexactGdErrorCoeff_zero_left (L : ℝ) : inexactGdErrorCoeff 0 L = 0 := by
   simp [inexactGdErrorCoeff_def]
+
 /-- Strict positivity `0 < inexactGdErrorCoeff μ L` whenever `0 < μ ≤ L`. -/
 theorem inexactGdErrorCoeff_pos {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) :
     0 < inexactGdErrorCoeff μ L := by
   have := hμ.trans_le hμL; rw [inexactGdErrorCoeff_def]; positivity
+
 /-- Exponential upper bound `(1 - q) * (1 - q / 2) ≤ exp (-3 * q / 2)` valid for all `q ≤ 1`. -/
 theorem one_sub_mul_one_sub_half_le_exp {q : ℝ} (hq1 : q ≤ 1) :
     (1 - q) * (1 - q / 2) ≤ Real.exp (-3 * q / 2) := by
@@ -80,27 +86,34 @@ section InexactGdIterDefs
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Single inexact gradient-descent step `x - (1 / L) • gHat` with step size `1 / L`. -/
 def inexactGdStep (L : ℝ) (gHat x : E) : E := x - (1 / L) • gHat
+
 /-- Defining formula for `PaperLib.Optimization.inexactGdStep`. -/
 theorem inexactGdStep_def (L : ℝ) (gHat x : E) :
     inexactGdStep L gHat x = x - (1 / L) • gHat := by
   rw [inexactGdStep]
+
 @[simp, grind =] theorem inexactGdStep_zero_grad (L : ℝ) (x : E) :
     inexactGdStep L 0 x = x := by simp [inexactGdStep_def]
+
 @[simp, grind =] theorem inexactGdStep_zero_lip (gHat x : E) :
     inexactGdStep 0 gHat x = x := by simp [inexactGdStep_def]
+
 /-- Iterate sequence of inexact gradient descent starting at `x₀` with step size `1 / L`. -/
 def inexactGdIter (L : ℝ) (gOracle : ℕ → E → E) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 =>
       inexactGdStep L (gOracle k (inexactGdIter L gOracle x₀ k)) (inexactGdIter L gOracle x₀ k)
+
 /-- Unfolding formula for `PaperLib.Optimization.inexactGdIter` at any step `k : ℕ`. -/
 theorem inexactGdIter_def (L : ℝ) (gOracle : ℕ → E → E) (x₀ : E) (k : ℕ) :
     inexactGdIter L gOracle x₀ k = if k = 0 then x₀ else
       inexactGdStep L (gOracle (k - 1) (inexactGdIter L gOracle x₀ (k - 1)))
         (inexactGdIter L gOracle x₀ (k - 1)) := by cases k <;> rfl
+
 @[simp, grind =] theorem inexactGdIter_zero (L : ℝ) (gOracle : ℕ → E → E) (x₀ : E) :
     inexactGdIter L gOracle x₀ 0 = x₀ := by
   rw [inexactGdIter]
+
 @[simp, grind =] theorem inexactGdIter_succ (L : ℝ) (gOracle : ℕ → E → E) (x₀ : E) (k : ℕ) :
     inexactGdIter L gOracle x₀ (k + 1) =
       inexactGdStep L (gOracle k (inexactGdIter L gOracle x₀ k))
@@ -117,6 +130,7 @@ private lemma hasFDerivAt_half_mul_norm_sub_sq (c : ℝ) (z u : E) :
   have hq : HasFDerivAt (fun w : E ↦ c / 2 * ‖w - z‖ ^ 2)
       ((c / 2) • (2 • innerSL ℝ (u - z))) u := by convert hnsq.const_smul (c / 2) using 1
   exact hq.congr_fderiv (by ext w; simp [nsmul_eq_mul]; ring)
+
 private lemma exactGdStep_eq_of_eq {μ : ℝ} {F : E → ℝ} {g : E → E} {xStar : E} (hμ : 0 < μ)
     (hconv : StrongConvexOn univ μ F) (hsmooth : TauCeti.HasLipschitzGrad μ F g)
     (hmin : IsMinOn F univ xStar) (x : E) : x - (1 / μ) • g x = xStar := by
@@ -125,11 +139,13 @@ private lemma exactGdStep_eq_of_eq {μ : ℝ} {F : E → ℝ} {g : E → E} {xSt
     (by rw [mul_one_div_cancel hμ.ne']) x xStar
   rwa [hsmooth.grad_eq_zero_of_isMin hmin, smul_zero, sub_zero, mul_one_div_cancel hμ.ne',
     sub_self, zero_mul, norm_le_zero_iff, sub_eq_zero] at hst
+
 /-- First-order optimality characterization on `Set.univ` for convex `L`-smooth potentials. -/
 theorem isMinOn_univ_iff_grad_eq_zero {L : ℝ} {F : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ F)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) {xStar : E} : IsMinOn F univ xStar ↔ g xStar = 0 :=
   ⟨hsmooth.grad_eq_zero_of_isMin, fun hg y _ ↦ by
     simpa [hg] using hconv.add_inner_le_of_hasFDerivAt (hsmooth.hasFDerivAt xStar) y⟩
+
 /-- Global minimizer existence and uniqueness (`0 < μ ≤ L`) via Banach fixed-point contraction. -/
 theorem existsUnique_isMinOn_of_strongConvexOn_of_hasLipschitzGrad [CompleteSpace E] {μ L : ℝ}
     {F : E → ℝ} {g : E → E} (hμ : 0 < μ) (hμL : μ ≤ L) (hconv : StrongConvexOn univ μ F)
@@ -155,6 +171,7 @@ theorem existsUnique_isMinOn_of_strongConvexOn_of_hasLipschitzGrad [CompleteSpac
   have hgrow := hconv.half_mul_norm_sub_sq_le_of_isMin hmin y
   have hle0 : F y - F xStar ≤ 0 := sub_nonpos.2 (hy (mem_univ xStar))
   nlinarith
+
 /-- Polyak–Łojasiewicz gradient dominance `2 * μ * (F x - F y) ≤ ‖g x‖ ^ 2` (`0 < μ`). -/
 theorem two_mul_sub_le_norm_grad_sq_of_strongConvexOn {μ : ℝ} {F : E → ℝ} {g : E → E} (hμ : 0 < μ)
     (hconv : StrongConvexOn univ μ F) (hd : ∀ z : E, HasFDerivAt F (innerSL ℝ (g z)) z) (x y : E) :
@@ -163,6 +180,7 @@ theorem two_mul_sub_le_norm_grad_sq_of_strongConvexOn {μ : ℝ} {F : E → ℝ}
   rw [norm_add_sq_real, norm_smul, Real.norm_of_nonneg hμ.le, real_inner_smul_right, mul_pow] at hsq
   linarith [mul_le_mul_of_nonneg_left (hconv.add_inner_add_half_le_of_hasFDerivAt (hd x) y)
     (show 0 ≤ 2 * μ by positivity)]
+
 /-- Quadratic descent upper bound for one inexact gradient step on an `L`-smooth potential. -/
 theorem apply_inexactGdStep_le {L : ℝ} {F : E → ℝ} {g : E → E} (hL : 0 < L)
     (hsmooth : TauCeti.HasLipschitzGrad L F g) (gHat x : E) : F (inexactGdStep L gHat x) ≤
@@ -176,6 +194,7 @@ theorem apply_inexactGdStep_le {L : ℝ} {F : E → ℝ} {g : E → E} (hL : 0 <
   linarith [show -(1 / L * (‖g x‖ ^ 2 + ⟪g x, e⟫)) +
     L / 2 * ((1 / L) ^ 2 * (‖g x‖ ^ 2 + 2 * ⟪g x, e⟫ + ‖e‖ ^ 2)) =
     -(1 / (2 * L) * ‖g x‖ ^ 2) + 1 / (2 * L) * ‖e‖ ^ 2 by field_simp; ring]
+
 /-- Standard one-step Polyak–Łojasiewicz contraction for inexact gradient descent. -/
 theorem inexactGdStep_sub_le {μ L : ℝ} {F : E → ℝ} {g : E → E} (hμ : 0 < μ) (hL : 0 < L)
     (hconv : StrongConvexOn univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -186,6 +205,7 @@ theorem inexactGdStep_sub_le {μ L : ℝ} {F : E → ℝ} {g : E → E} (hμ : 0
     (two_mul_sub_le_norm_grad_sq_of_strongConvexOn hμ hconv hsmooth.hasFDerivAt x xStar)
     (show 0 ≤ 1 / (2 * L) by positivity),
     show 1 / (2 * L) * (2 * μ * (F x - F xStar)) = μ / L * (F x - F xStar) by field_simp]
+
 /-- Unrolled `K`-step Polyak–Łojasiewicz bound under uniform gradient error `δ_err`. -/
 theorem inexactGdIter_sub_le {μ L δ_err : ℝ} {F : E → ℝ} {g : E → E} {gOracle : ℕ → E → E}
     {x₀ xStar : E} {K : ℕ} (hμ : 0 < μ) (hμL : μ ≤ L) (hconv : StrongConvexOn univ μ F)
@@ -216,6 +236,7 @@ theorem inexactGdIter_sub_le {μ L δ_err : ℝ} {F : E → ℝ} {g : E → E} {
         (1 - (1 - μ / L) ^ k) * (δ_err ^ 2 / (2 * μ))) + (μ / L) * (δ_err ^ 2 / (2 * μ)) =
         (1 - μ / L) ^ (k + 1) * (F x₀ - F xStar) +
           (1 - (1 - μ / L) ^ (k + 1)) * (δ_err ^ 2 / (2 * μ)) by ring]
+
 /-- Convexity and `(L - μ)`-smoothness of `u ↦ F u - μ / 2 * ‖u - xStar‖ ^ 2` (`0 < μ ≤ L`). -/
 theorem hasLipschitzGrad_sub_half_norm_sub_sq {μ L : ℝ} {F : E → ℝ} {g : E → E} (hμ : 0 < μ)
     (hμL : μ ≤ L) (hconv : StrongConvexOn univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -249,6 +270,7 @@ theorem hasLipschitzGrad_sub_half_norm_sub_sq {μ L : ℝ} {F : E → ℝ} {g : 
         mul_le_mul_of_nonneg_left hlip_sq (sub_nonneg.2 hμL)]
     exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (sub_nonneg.2 hμL) (norm_nonneg _))).1
       (le_of_mul_le_mul_left hmul hsum)
+
 /-- Exact `(1 - μ / L) ^ 2` suboptimality contraction of an exact gradient step (`0 < μ ≤ L`). -/
 theorem exactGdStep_sub_le_sq {μ L : ℝ} {F : E → ℝ} {g : E → E} {xStar : E} (hμ : 0 < μ)
     (hμL : μ ≤ L) (hconv : StrongConvexOn univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -303,6 +325,7 @@ theorem exactGdStep_sub_le_sq {μ L : ℝ} {F : E → ℝ} {g : E → E} {xStar 
           ((1 - q) * ⟪gT x₁, x - x₁⟫ + q * ⟪gT x₁, xStar - x₁⟫) := by dsimp only [fT]; ring
     linarith [show 0 ≤ 1 / (2 * L) * ‖gT x‖ ^ 2 by positivity,
       show 0 ≤ 1 / (2 * L) * ‖gT x₁‖ ^ 2 + q / (2 * (L - μ)) * ‖gT x₁‖ ^ 2 by positivity]
+
 /-- Strengthened `(1 - μ / L) * (1 - μ / (2 * L))` contraction for inexact GD (`0 < μ ≤ L`). -/
 theorem inexactGdStep_sub_le_strong {μ L : ℝ} {F : E → ℝ} {g : E → E} {xStar : E} (hμ : 0 < μ)
     (hμL : μ ≤ L) (hconv : StrongConvexOn univ μ F) (hsmooth : TauCeti.HasLipschitzGrad L F g)
@@ -348,6 +371,7 @@ theorem inexactGdStep_sub_le_strong {μ L : ℝ} {F : E → ℝ} {g : E → E} {
       at hmul_ex
     linarith [mul_le_mul_of_nonneg_right (by rw [div_le_div_iff₀ (by positivity) hμ]; nlinarith :
       (2 - q) / (2 * μ) ≤ 1 / μ) (sq_nonneg ‖e‖)]
+
 /-- Iteration complexity of inexact GD under tolerance `inexactGdErrorCoeff μ L * ε`. -/
 theorem inexactGdIter_sub_le_eps {μ L C₀ ε : ℝ} {F : E → ℝ} {g : E → E} {gOracle : ℕ → E → E}
     {x₀ xStar : E} (hμ : 0 < μ) (hμL : μ ≤ L) (hconv : StrongConvexOn univ μ F)
@@ -417,18 +441,24 @@ end InexactGradientDescent
 /-! ### Part 2: Catalyst Inexact Proximal-Point Acceleration -/
 /-- Inverse surrogate conditioning parameter `catalystQ μ κ = μ / (μ + κ)`. -/
 def catalystQ (μ κ : ℝ) : ℝ := μ / (μ + κ)
+
 /-- Defining formula for `PaperLib.Optimization.catalystQ`. -/
 theorem catalystQ_def (μ κ : ℝ) : catalystQ μ κ = μ / (μ + κ) := by rw [catalystQ]
+
 @[simp, grind =] theorem catalystQ_zero_left (κ : ℝ) : catalystQ 0 κ = 0 := by simp [catalystQ_def]
+
 /-- When `κ = 0` and `μ ≠ 0`, `catalystQ μ 0 = 1`. -/
 theorem catalystQ_zero_right {μ : ℝ} (hμ : μ ≠ 0) :
     catalystQ μ 0 = 1 := by rw [catalystQ_def, add_zero, div_self hμ]
+
 /-- Strict positivity `0 < catalystQ μ κ` for `0 < μ` and `0 ≤ κ`. -/
 theorem catalystQ_pos {μ κ : ℝ} (hμ : 0 < μ) (hκ : 0 ≤ κ) : 0 < catalystQ μ κ :=
   div_pos hμ (add_pos_of_pos_of_nonneg hμ hκ)
+
 /-- Upper bound `catalystQ μ κ ≤ 1` for `0 < μ` and `0 ≤ κ`. -/
 theorem catalystQ_le_one {μ κ : ℝ} (hμ : 0 < μ) (hκ : 0 ≤ κ) : catalystQ μ κ ≤ 1 := by
   rw [catalystQ_def, div_le_one (add_pos_of_pos_of_nonneg hμ hκ)]; linarith
+
 /-- For `0 < q ≤ 1`, `α = √q` uniquely solves `α ^ 2 = (1 - α) * (√q) ^ 2 + q * α` in `Ioc 0 1`. -/
 theorem catalystAlpha_fixedPoint_iff {q α : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) :
     (α ∈ Ioc 0 1 ∧ α ^ 2 = (1 - α) * Real.sqrt q ^ 2 + q * α) ↔ α = Real.sqrt q := by
@@ -436,39 +466,52 @@ theorem catalystAlpha_fixedPoint_iff {q α : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) :
   refine ⟨fun ⟨⟨hα0, _⟩, heq⟩ ↦ ?_, ?_⟩
   · rw [hsq] at heq; rw [← (by linear_combination heq : α ^ 2 = q), Real.sqrt_sq hα0.le]
   · rintro rfl; exact ⟨⟨Real.sqrt_pos.2 hq, Real.sqrt_le_one.2 hq1⟩, by rw [hsq]; ring⟩
+
 /-- Constant Catalyst extrapolation momentum `(1 - √q) / (1 + √q)`. -/
 def catalystBeta (q : ℝ) : ℝ := (1 - Real.sqrt q) / (1 + Real.sqrt q)
+
 /-- Defining formula for `PaperLib.Optimization.catalystBeta`. -/
 theorem catalystBeta_def (q : ℝ) :
     catalystBeta q = (1 - Real.sqrt q) / (1 + Real.sqrt q) := by
   rw [catalystBeta]
+
 @[simp, grind =] theorem catalystBeta_zero : catalystBeta 0 = 1 := by simp [catalystBeta_def]
+
 @[simp, grind =] theorem catalystBeta_one : catalystBeta 1 = 0 := by simp [catalystBeta_def]
+
 /-- Equivalence of `catalystBeta q` with `√q * (1 - √q) / (q + √q)` for `0 < q`. -/
 theorem catalystBeta_eq_mul_div {q : ℝ} (hq : 0 < q) :
     catalystBeta q = Real.sqrt q * (1 - Real.sqrt q) / (q + Real.sqrt q) := by
   rw [catalystBeta_def, div_eq_div_iff (by linarith [Real.sqrt_pos.2 hq]) (by positivity)]
   linear_combination -(1 - Real.sqrt q) * (Real.sq_sqrt hq.le)
+
 /-- Nonnegativity `0 ≤ catalystBeta q` for `q ≤ 1`. -/
 theorem catalystBeta_nonneg {q : ℝ} (hq1 : q ≤ 1) : 0 ≤ catalystBeta q :=
   div_nonneg (sub_nonneg.2 (Real.sqrt_le_one.2 hq1)) (by linarith [Real.sqrt_nonneg q])
+
 /-- Upper bound `catalystBeta q ≤ 1` for every `q : ℝ`. -/
 theorem catalystBeta_le_one (q : ℝ) : catalystBeta q ≤ 1 :=
   (div_le_one (by linarith [Real.sqrt_nonneg q])).2 (by linarith [Real.sqrt_nonneg q])
+
 /-- Surrogate condition number identity and `< 2` bound at `κ = L₁ - μ` (`0 < μ ≤ L₁`). -/
 theorem catalystSurrogate_condNum_eq_and_lt_two {μ L₁ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L₁) :
     (L₁ + (L₁ - μ)) / (μ + (L₁ - μ)) = (2 * L₁ - μ) / L₁ ∧ (2 * L₁ - μ) / L₁ < 2 :=
   ⟨by ring, by rw [div_lt_iff₀ (hμ.trans_le hμL)]; linarith⟩
+
 /-- Geometric Catalyst inner accuracy schedule `(1 / 9) * (1 - √q / 3) ^ j * Δ₀`. -/
 def catalystGeomEps (q Δ₀ : ℝ) (j : ℕ) : ℝ := (1 / 9) * (1 - Real.sqrt q / 3) ^ j * Δ₀
+
 /-- Defining formula for `PaperLib.Optimization.catalystGeomEps`. -/
 theorem catalystGeomEps_def (q Δ₀ : ℝ) (j : ℕ) :
     catalystGeomEps q Δ₀ j = (1 / 9) * (1 - Real.sqrt q / 3) ^ j * Δ₀ := by
   rw [catalystGeomEps]
+
 @[simp, grind =] theorem catalystGeomEps_zero_step (q Δ₀ : ℝ) :
     catalystGeomEps q Δ₀ 0 = (1 / 9) * Δ₀ := by simp [catalystGeomEps_def]
+
 @[simp, grind =] theorem catalystGeomEps_zero_gap (q : ℝ) (j : ℕ) :
     catalystGeomEps q 0 j = 0 := by simp [catalystGeomEps_def]
+
 /-- Nonnegativity `0 ≤ catalystGeomEps q Δ₀ j` for `q ≤ 1` and `0 ≤ Δ₀`. -/
 theorem catalystGeomEps_nonneg {q Δ₀ : ℝ} (hq1 : q ≤ 1) (hΔ₀ : 0 ≤ Δ₀) (j : ℕ) :
     0 ≤ catalystGeomEps q Δ₀ j := by
@@ -478,17 +521,22 @@ section CatalystSurrogateNorm
 variable {E : Type*} [NormedAddCommGroup E]
 /-- Quadratically regularized Catalyst proximal-point surrogate `F θ + κ / 2 * ‖θ - z‖ ^ 2`. -/
 def catalystSurrogate (κ : ℝ) (z : E) (F : E → ℝ) (θ : E) : ℝ := F θ + κ / 2 * ‖θ - z‖ ^ 2
+
 /-- Defining formula for `PaperLib.Optimization.catalystSurrogate`. -/
 theorem catalystSurrogate_def (κ : ℝ) (z : E) (F : E → ℝ) (θ : E) :
     catalystSurrogate κ z F θ = F θ + κ / 2 * ‖θ - z‖ ^ 2 := by
   rw [catalystSurrogate]
+
 @[simp, grind =] theorem catalystSurrogate_zero_reg (z : E) (F : E → ℝ) (θ : E) :
     catalystSurrogate 0 z F θ = F θ := by simp [catalystSurrogate_def]
+
 @[simp, grind =] theorem catalystSurrogate_self (κ : ℝ) (z : E) (F : E → ℝ) :
     catalystSurrogate κ z F z = F z := by simp [catalystSurrogate_def]
+
 /-- Catalyst property `(ℋ₂)`: `catalystSurrogate κ z F θ ≤ F θ + κ / 2 * ‖θ - z‖ ^ 2`. -/
 theorem catalystSurrogate_le (κ : ℝ) (z : E) (F : E → ℝ) (θ : E) :
     catalystSurrogate κ z F θ ≤ F θ + κ / 2 * ‖θ - z‖ ^ 2 := le_rfl
+
 /-- Lower bound `F θ ≤ catalystSurrogate κ z F θ` when `0 ≤ κ`. -/
 theorem le_catalystSurrogate {κ : ℝ} (hκ : 0 ≤ κ) (z : E) (F : E → ℝ) (θ : E) :
     F θ ≤ catalystSurrogate κ z F θ := by
@@ -500,18 +548,23 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 def catalystCenter (q : ℝ) (θ : ℕ → E) : ℕ → E
   | 0 => θ 0
   | k + 1 => θ (k + 1) + catalystBeta q • (θ (k + 1) - θ k)
+
 /-- Unfolding formula for `PaperLib.Optimization.catalystCenter` at any step `k : ℕ`. -/
 theorem catalystCenter_def (q : ℝ) (θ : ℕ → E) (k : ℕ) : catalystCenter q θ k =
     if k = 0 then θ 0 else θ k + catalystBeta q • (θ k - θ (k - 1)) := by cases k <;> rfl
+
 @[simp, grind =] theorem catalystCenter_zero (q : ℝ) (θ : ℕ → E) :
     catalystCenter q θ 0 = θ 0 := by
   rw [catalystCenter]
+
 @[simp, grind =] theorem catalystCenter_succ (q : ℝ) (θ : ℕ → E) (k : ℕ) :
     catalystCenter q θ (k + 1) = θ (k + 1) + catalystBeta q • (θ (k + 1) - θ k) := by
   rw [catalystCenter]
+
 private def catalystAuxSeq (q : ℝ) (θ : ℕ → E) : ℕ → E
   | 0 => θ 0
   | j + 1 => θ j + (1 / Real.sqrt q) • (θ (j + 1) - θ j)
+
 private lemma catalystCenter_eq_conv_auxSeq {q : ℝ} (hq : 0 < q) (θ : ℕ → E) (j : ℕ) :
     catalystCenter q θ j = (1 / (1 + Real.sqrt q)) • θ j +
       (Real.sqrt q / (1 + Real.sqrt q)) • catalystAuxSeq q θ j := by
@@ -546,6 +599,7 @@ theorem strongConvexOn_catalystSurrogate {μ : ℝ} {F : E → ℝ} (hconv : Str
   refine ((strongConvexOn_iff_convex.1 hconv).add hlin).congr fun θ _ ↦ ?_
   dsimp only [Pi.add_apply, catalystSurrogate]; simp only [neg_smul, neg_apply, smul_apply,
     innerSL_apply_apply, smul_eq_mul, norm_sub_sq_real, real_inner_comm z θ]; ring
+
 /-- `(L₁ + κ)`-smoothness of `catalystSurrogate κ z F` when `0 ≤ κ` and `F` is `L₁`-smooth. -/
 theorem hasLipschitzGrad_catalystSurrogate {L₁ κ : ℝ} {F : E → ℝ} {g : E → E}
     (hκ : 0 ≤ κ) (hsmooth : TauCeti.HasLipschitzGrad L₁ F g) (z : E) :
@@ -556,6 +610,7 @@ theorem hasLipschitzGrad_catalystSurrogate {L₁ κ : ℝ} {F : E → ℝ} {g : 
   · rw [show (g x + κ • (x - z)) - (g y + κ • (y - z)) = (g x - g y) + κ • (x - y) by module]
     have hnorm := norm_add_le (g x - g y) (κ • (x - y))
     rw [norm_smul, Real.norm_of_nonneg hκ] at hnorm; linarith [hsmooth.lipschitz x y]
+
 /-- Existence and uniqueness of the global minimizer of `catalystSurrogate κ z F` (`0 < μ ≤ L₁`). -/
 theorem existsUnique_isMinOn_catalystSurrogate [CompleteSpace E] {μ L₁ κ : ℝ} {F : E → ℝ}
     {g : E → E} (hμ : 0 < μ) (hμL : μ ≤ L₁) (hκ : 0 ≤ κ) (hconv : StrongConvexOn univ μ F)
@@ -564,9 +619,11 @@ theorem existsUnique_isMinOn_catalystSurrogate [CompleteSpace E] {μ L₁ κ : �
   existsUnique_isMinOn_of_strongConvexOn_of_hasLipschitzGrad (add_pos_of_pos_of_nonneg hμ hκ)
     (by linarith) (strongConvexOn_catalystSurrogate hconv κ z)
     (hasLipschitzGrad_catalystSurrogate hκ hsmooth z)
+
 private def catalystLyapunov (μ q : ℝ) (F : E → ℝ) (θ : ℕ → E) (θStar : E) (m : ℕ) : ℝ :=
   F (θ m) - F θStar + (1 - Real.sqrt q) / (1 - Real.sqrt q / 2) * (μ / 2) *
     ‖catalystAuxSeq q θ m - θStar‖ ^ 2
+
 private lemma catalystLyapunov_succ_le {μ κ ε : ℝ} {F : E → ℝ} {θ : ℕ → E} {θStar θStar_next : E}
     (hμ : 0 < μ) (hκ : 0 ≤ κ) (hconv : StrongConvexOn univ μ F) (hmin : IsMinOn F univ θStar)
     (hε : 0 ≤ ε) (m : ℕ)
@@ -657,6 +714,7 @@ private lemma catalystLyapunov_succ_le {μ κ ε : ℝ} {F : E → ℝ} {θ : �
     linarith [mul_le_mul_of_nonneg_left hv_err (show 0 ≤ 2 * (1 - α) / α by positivity),
       show 4 * (ε + ε / α) - (ε + 2 * (1 - α) / α * ε) = 5 * ε + 2 * (ε / α) by field_simp; ring,
       div_nonneg hε hα_pos.le]
+
 /-- Kulunchakov–Mairal outer suboptimality bound for Catalyst acceleration (`0 < μ`, `0 ≤ κ`). -/
 theorem catalyst_sub_opt_le {μ κ : ℝ} {F : E → ℝ} {θ : ℕ → E} {θStar : E} {εSeq : ℕ → ℝ} {k : ℕ}
     (hμ : 0 < μ) (hκ : 0 ≤ κ) (hconv : StrongConvexOn univ μ F) (hmin : IsMinOn F univ θStar)
@@ -708,6 +766,7 @@ theorem catalyst_sub_opt_le {μ κ : ℝ} {F : E → ℝ} {θ : ℕ → E} {θSt
   dsimp only [catalystLyapunov]
   change _ ≤ _ + (1 - α) / ρ * (μ / 2) * ‖catalystAuxSeq q θ k - θStar‖ ^ 2
   linarith [show 0 ≤ (1 - α) / ρ * (μ / 2) * ‖catalystAuxSeq q θ k - θStar‖ ^ 2 by positivity]
+
 /-- Warm-start surrogate suboptimality bound at Catalyst outer iteration `j ≥ 2`. -/
 theorem catalyst_warmStart_sub_le_of_two_le {μ κ q : ℝ} {F : E → ℝ} (θ : ℕ → E) {θStar : E} {j : ℕ}
     (hμ : 0 < μ) (hκ : 0 ≤ κ) (hq1 : q ≤ 1) (hconv : StrongConvexOn univ μ F)
@@ -743,6 +802,7 @@ theorem catalyst_warmStart_sub_le_of_two_le {μ κ q : ℝ} {F : E → ℝ} (θ 
     show κ / 2 * (2 * (2 / μ * (F (θ (j - 1)) - F θStar)) +
       2 * (2 / μ * (F (θ (j - 2)) - F θStar))) =
       (2 * κ / μ) * (F (θ (j - 1)) - F θStar) + (2 * κ / μ) * (F (θ (j - 2)) - F θStar) by ring]
+
 /-- Outer linear convergence rate of Catalyst under the geometric inner tolerance schedule. -/
 theorem catalyst_sub_opt_le_of_geomEps {μ κ : ℝ} {F : E → ℝ} {θ : ℕ → E} {θStar : E} {k : ℕ}
     (hμ : 0 < μ) (hκ : 0 ≤ κ) (hconv : StrongConvexOn univ μ F) (hmin : IsMinOn F univ θStar)
@@ -799,6 +859,7 @@ theorem catalyst_sub_opt_le_of_geomEps {μ κ : ℝ} {F : E → ℝ} {θ : ℕ �
     8 / 3 * ((1 + α) * ρ₃) * (ρ₃ ^ k - ρ₂ ^ k) by field_simp,
     show q * (8 / q * ρ₃ ^ k) = 8 * ρ₃ ^ k by field_simp]
   nlinarith [pow_nonneg hρ₂_pos.le k, pow_nonneg hρ₃_pos.le k, sub_nonneg.2 hpow_le]
+
 /-- Outer iteration complexity of Catalyst under the geometric tolerance schedule (`0 < ε`). -/
 theorem catalyst_sub_opt_le_eps_of_geomEps {μ κ ε : ℝ} {F : E → ℝ} {θ : ℕ → E} {θStar : E} {K : ℕ}
     (hμ : 0 < μ) (hκ : 0 ≤ κ) (hconv : StrongConvexOn univ μ F) (hmin : IsMinOn F univ θStar)
@@ -830,6 +891,7 @@ theorem catalyst_sub_opt_le_eps_of_geomEps {μ κ ε : ℝ} {F : E → ℝ} {θ 
       (mul_le_mul_of_nonneg_left hpow_exp (show 0 ≤ 8 / q by positivity)) hΔ₀
     have hq0 : q ≠ 0 := hq_pos.ne'; have hΔ0 : Δ₀ ≠ 0 := hΔ_pos.ne'; have hε0 : ε ≠ 0 := hε.ne'
     rw [show 8 / q * X⁻¹ * Δ₀ = ε by dsimp only [X]; field_simp] at hm2; exact hrate.trans hm2
+
 /-- Uniform `(540 / q ^ 2)` warm-start gap ratio under the geometric Catalyst schedule. -/
 theorem catalyst_warmStart_le_geomEps {μ κ : ℝ} {F : E → ℝ} {θ : ℕ → E} {θStar : E} {K j : ℕ}
     (hμ : 0 < μ) (hκ : 0 ≤ κ) (hconv : StrongConvexOn univ μ F) (hmin : IsMinOn F univ θStar)
@@ -892,6 +954,7 @@ theorem catalyst_warmStart_le_geomEps {μ κ : ℝ} {F : E → ℝ} {θ : ℕ �
       540 / q ^ 2 * (1 / 9 * ρ₃ ^ j * Δ₀)
     linarith [show 24 / q ^ 2 * ρ₃ ^ j * Δ₀ + 36 / q ^ 2 * ρ₃ ^ j * Δ₀ =
       540 / q ^ 2 * (1 / 9 * ρ₃ ^ j * Δ₀) by ring]
+
 /-- Sharpness witness: for `0 < κ`, the unsquared-norm variant fails `(μ + κ)`-strong convexity. -/
 theorem not_strongConvexOn_half_mul_norm_sq_add_norm_sub [Nontrivial E] (μ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     (z₀ : E) : ¬ StrongConvexOn univ (μ + κ) (fun θ : E ↦ μ / 2 * ‖θ‖ ^ 2 + κ / 2 * ‖θ - z₀‖) := by

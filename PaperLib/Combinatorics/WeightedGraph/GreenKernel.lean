@@ -1060,43 +1060,55 @@ noncomputable def meanExitTime (b : X → X → ℝ) (m : X → ℝ) (x : X) : �
 lemma dirichletMeanExitTimeFin_def (b : X → X → ℝ) (m : X → ℝ) (S : Finset X) (x : X) :
     dirichletMeanExitTimeFin b m S x =
       ∑ y ∈ S, dirichletGreenKernelFin b m S x y * ENNReal.ofReal (m y) := by rfl
+
 lemma dirichletMeanExitTimeFinReal_def (b : X → X → ℝ) (m : X → ℝ) (S : Finset X) (x : X) :
     dirichletMeanExitTimeFinReal b m S x = (dirichletMeanExitTimeFin b m S x).toReal := by rfl
+
 lemma dirichletMeanExitTime_def (b : X → X → ℝ) (m : X → ℝ) (U : Set X) (x : X) :
     dirichletMeanExitTime b m U x =
       ∑' y, dirichletGreenKernel b m U x y * ENNReal.ofReal (m y) := by rfl
+
 lemma meanExitTime_def (b : X → X → ℝ) (m : X → ℝ) (x : X) :
     meanExitTime b m x = ∑' y, greenKernel b m x y * ENNReal.ofReal (m y) := by rfl
+
 lemma meanExitTime_eq_dirichletMeanExitTime_univ (b : X → X → ℝ) (m : X → ℝ) (x : X) :
     meanExitTime b m x = dirichletMeanExitTime b m Set.univ x := by rfl
+
 lemma dirichletMeanExitTimeFinReal_nonneg (b : X → X → ℝ) (m : X → ℝ) (S : Finset X) (x : X) :
     0 ≤ dirichletMeanExitTimeFinReal b m S x := ENNReal.toReal_nonneg
+
 @[simp] lemma dirichletMeanExitTimeFin_of_notMem (b : X → X → ℝ) (m : X → ℝ) (S : Finset X)
     {x : X} (hx : x ∉ S) : dirichletMeanExitTimeFin b m S x = 0 := by
   simp [dirichletMeanExitTimeFin_def, dirichletGreenKernelFin_of_notMem_left b m S hx]
+
 @[simp] lemma dirichletMeanExitTimeFinReal_of_notMem (b : X → X → ℝ) (m : X → ℝ) (S : Finset X)
     {x : X} (hx : x ∉ S) : dirichletMeanExitTimeFinReal b m S x = 0 := by
   simp [dirichletMeanExitTimeFinReal_def, dirichletMeanExitTimeFin_of_notMem b m S hx]
+
 @[simp] lemma dirichletMeanExitTime_of_notMem (b : X → X → ℝ) (m : X → ℝ) (U : Set X)
     {x : X} (hx : x ∉ U) : dirichletMeanExitTime b m U x = 0 := by
   simp [dirichletMeanExitTime_def, dirichletGreenKernel_of_notMem_left b m U hx]
+
 theorem dirichletMeanExitTimeFin_mono (hb : IsGraphWeight b) (hm : ∀ z, 0 < m z)
     {S₁ S₂ : Finset X} (hsub : S₁ ⊆ S₂) (x : X) :
     dirichletMeanExitTimeFin b m S₁ x ≤ dirichletMeanExitTimeFin b m S₂ x := by
   simp only [dirichletMeanExitTimeFin_def]
   refine (Finset.sum_le_sum fun y _ ↦ ?_).trans (Finset.sum_le_sum_of_subset hsub)
   have := dirichletGreenKernelFin_mono hb hm hsub x y; gcongr
+
 theorem dirichletMeanExitTime_mono (hb : IsGraphWeight b) (hm : ∀ z, 0 < m z)
     {U V : Set X} (hUV : U ⊆ V) (x : X) :
     dirichletMeanExitTime b m U x ≤ dirichletMeanExitTime b m V x := by
   simp only [dirichletMeanExitTime_def]
   exact tsum_le_tsum fun y ↦ by have := dirichletGreenKernel_mono hb hm hUV x y; gcongr
+
 theorem dirichletMeanExitTimeFin_le_dirichletMeanExitTime (hb : IsGraphWeight b)
     (hm : ∀ z, 0 < m z) {U : Set X} {S : Finset X} (hSU : (S : Set X) ⊆ U) (x : X) :
     dirichletMeanExitTimeFin b m S x ≤ dirichletMeanExitTime b m U x := by
   rw [dirichletMeanExitTimeFin_def, dirichletMeanExitTime_def]
   refine (Finset.sum_le_sum fun y _ ↦ ?_).trans (sum_le_tsum S)
   have := dirichletGreenKernelFin_le_dirichletGreenKernel hb hm hSU x y; gcongr
+
 theorem dirichletMeanExitTime_le_meanExitTime (hb : IsGraphWeight b) (hm : ∀ z, 0 < m z)
     (U : Set X) (x : X) : dirichletMeanExitTime b m U x ≤ meanExitTime b m x :=
   dirichletMeanExitTime_mono hb hm (Set.subset_univ U) x

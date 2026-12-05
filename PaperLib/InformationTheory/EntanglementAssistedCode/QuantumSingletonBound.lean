@@ -606,6 +606,7 @@ theorem weylTraceSum_complement_of_detectsChannelErrors {Q ι : Type*} [Fintype 
   dsimp only at hPhi_Tc
   rw [hKL_sum, Complex.ofReal_mul, Complex.ofReal_natCast, hPsi, hPhi_Tc]
   ring
+
 /-- **Lai–Ashikhmin Quantum Singleton Bound (dimension form)**: for any subspace
 `C ≤ EAQuditSpace Q ι c` over `Q` (`1 < |Q|`) detecting all channel errors of weight `≤ d - 1`
 (`1 ≤ d`) in the regime `2 * (d - 1) ≤ Fintype.card ι`,

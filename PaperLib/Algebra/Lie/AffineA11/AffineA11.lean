@@ -99,24 +99,43 @@ instance instModule : Module ℂ Cartan where
   zero_smul _ := by ext <;> exact zero_mul _
 
 @[simp, grind =] theorem zero_lam0 : (0 : Cartan).lam0 = 0 := rfl
+
 @[simp, grind =] theorem zero_theta : (0 : Cartan).theta = 0 := rfl
+
 @[simp, grind =] theorem zero_alpha2 : (0 : Cartan).alpha2 = 0 := rfl
+
 @[simp, grind =] theorem zero_delta : (0 : Cartan).delta = 0 := rfl
+
 @[simp, grind =] theorem add_lam0 (u v : Cartan) : (u + v).lam0 = u.lam0 + v.lam0 := rfl
+
 @[simp, grind =] theorem add_theta (u v : Cartan) : (u + v).theta = u.theta + v.theta := rfl
+
 @[simp, grind =] theorem add_alpha2 (u v : Cartan) : (u + v).alpha2 = u.alpha2 + v.alpha2 := rfl
+
 @[simp, grind =] theorem add_delta (u v : Cartan) : (u + v).delta = u.delta + v.delta := rfl
+
 @[simp, grind =] theorem neg_lam0 (u : Cartan) : (-u).lam0 = -u.lam0 := rfl
+
 @[simp, grind =] theorem neg_theta (u : Cartan) : (-u).theta = -u.theta := rfl
+
 @[simp, grind =] theorem neg_alpha2 (u : Cartan) : (-u).alpha2 = -u.alpha2 := rfl
+
 @[simp, grind =] theorem neg_delta (u : Cartan) : (-u).delta = -u.delta := rfl
+
 @[simp, grind =] theorem sub_lam0 (u v : Cartan) : (u - v).lam0 = u.lam0 - v.lam0 := rfl
+
 @[simp, grind =] theorem sub_theta (u v : Cartan) : (u - v).theta = u.theta - v.theta := rfl
+
 @[simp, grind =] theorem sub_alpha2 (u v : Cartan) : (u - v).alpha2 = u.alpha2 - v.alpha2 := rfl
+
 @[simp, grind =] theorem sub_delta (u v : Cartan) : (u - v).delta = u.delta - v.delta := rfl
+
 @[simp, grind =] theorem smul_lam0 (r : ℂ) (u : Cartan) : (r • u).lam0 = r * u.lam0 := rfl
+
 @[simp, grind =] theorem smul_theta (r : ℂ) (u : Cartan) : (r • u).theta = r * u.theta := rfl
+
 @[simp, grind =] theorem smul_alpha2 (r : ℂ) (u : Cartan) : (r • u).alpha2 = r * u.alpha2 := rfl
+
 @[simp, grind =] theorem smul_delta (r : ℂ) (u : Cartan) : (r • u).delta = r * u.delta := rfl
 
 /-- Explicit `ℂ`-linear equivalence `Cartan ≃ₗ[ℂ] (Fin 4 → ℂ)`. -/
@@ -130,6 +149,7 @@ instance instModule : Module ℂ Cartan where
 
 @[simp, grind =] theorem equivFin4_apply (u : Cartan) :
     equivFin4 u = ![u.lam0, u.theta, u.alpha2, u.delta] := rfl
+
 @[simp, grind =] theorem equivFin4_symm_apply (f : Fin 4 → ℂ) :
     equivFin4.symm f = ⟨f 0, f 1, f 2, f 3⟩ := rfl
 
@@ -145,9 +165,13 @@ theorem finrank_eq_four : Module.finrank ℂ Cartan = 4 :=
 @[expose] def finitePart (u : Cartan) : Cartan := ⟨0, u.theta, u.alpha2, 0⟩
 
 theorem finitePart_def (u : Cartan) : finitePart u = ⟨0, u.theta, u.alpha2, 0⟩ := rfl
+
 @[simp, grind =] theorem finitePart_lam0 (u : Cartan) : u.finitePart.lam0 = 0 := rfl
+
 @[simp, grind =] theorem finitePart_theta (u : Cartan) : u.finitePart.theta = u.theta := rfl
+
 @[simp, grind =] theorem finitePart_alpha2 (u : Cartan) : u.finitePart.alpha2 = u.alpha2 := rfl
+
 @[simp, grind =] theorem finitePart_delta (u : Cartan) : u.finitePart.delta = 0 := rfl
 
 end Cartan
@@ -191,74 +215,128 @@ theorem bilinearForm_nondegenerate {u : Cartan} (h : ∀ v : Cartan, bilinearFor
 
 /-- The fundamental weight $\Lambda_0$. -/
 @[expose] def Lambda0 : Cartan := ⟨1, 0, 0, 0⟩
+
 /-- The highest finite root $\theta = \alpha_1 + \alpha_2 + \alpha_3$. -/
 @[expose] def theta : Cartan := ⟨0, 1, 0, 0⟩
+
 /-- The even finite simple root $\alpha_2$. -/
 @[expose] def alpha2 : Cartan := ⟨0, 0, 1, 0⟩
+
 /-- The primitive imaginary root $\delta$. -/
 @[expose] def delta : Cartan := ⟨0, 0, 0, 1⟩
+
 /-- The affine simple root $\alpha_0 = \delta - \theta$. -/
 @[expose] def alpha0 : Cartan := delta - theta
+
 /-- The odd finite simple root $\alpha_1 = \frac{1}{2}(\theta - \alpha_2)$. -/
 @[expose] noncomputable def alpha1 : Cartan := (1 / 2 : ℂ) • (theta - alpha2)
+
 /-- The odd finite simple root $\alpha_3 = \alpha_1$ in $\mathfrak{sl}(2\mid 2)/\mathbb{C}I$. -/
 @[expose] noncomputable def alpha3 : Cartan := alpha1
+
 /-- The Weyl vector $\rho = -\frac{1}{2}(\alpha_1 + \alpha_3)$. -/
 @[expose] noncomputable def rho : Cartan := -(1 / 2 : ℂ) • (alpha1 + alpha3)
+
 /-- The coroot $\alpha_2^\vee = -\alpha_2$. -/
 @[expose] def alpha2Coroot : Cartan := -alpha2
+
 /-- The QHR grading element $x_{\mathrm{QHR}} = \frac{1}{2}\theta$. -/
 @[expose] noncomputable def xQHR : Cartan := (1 / 2 : ℂ) • theta
+
 /-- The simple root tuple $(\alpha_0, \alpha_1, \alpha_2, \alpha_3)$ of $\widehat{A}(1,1)$. -/
 @[expose] noncomputable def simpleRoot : Fin 4 → Cartan := ![alpha0, alpha1, alpha2, alpha3]
 
 @[simp, grind =] theorem Lambda0_lam0 : Lambda0.lam0 = 1 := rfl
+
 @[simp, grind =] theorem Lambda0_theta : Lambda0.theta = 0 := rfl
+
 @[simp, grind =] theorem Lambda0_alpha2 : Lambda0.alpha2 = 0 := rfl
+
 @[simp, grind =] theorem Lambda0_delta : Lambda0.delta = 0 := rfl
+
 @[simp, grind =] theorem theta_lam0 : theta.lam0 = 0 := rfl
+
 @[simp, grind =] theorem theta_theta : theta.theta = 1 := rfl
+
 @[simp, grind =] theorem theta_alpha2 : theta.alpha2 = 0 := rfl
+
 @[simp, grind =] theorem theta_delta : theta.delta = 0 := rfl
+
 @[simp, grind =] theorem alpha2_lam0 : alpha2.lam0 = 0 := rfl
+
 @[simp, grind =] theorem alpha2_theta : alpha2.theta = 0 := rfl
+
 @[simp, grind =] theorem alpha2_alpha2 : alpha2.alpha2 = 1 := rfl
+
 @[simp, grind =] theorem alpha2_delta : alpha2.delta = 0 := rfl
+
 @[simp, grind =] theorem delta_lam0 : delta.lam0 = 0 := rfl
+
 @[simp, grind =] theorem delta_theta : delta.theta = 0 := rfl
+
 @[simp, grind =] theorem delta_alpha2 : delta.alpha2 = 0 := rfl
+
 @[simp, grind =] theorem delta_delta : delta.delta = 1 := rfl
+
 @[simp, grind =] theorem alpha0_lam0 : alpha0.lam0 = 0 := by simp [alpha0]
+
 @[simp, grind =] theorem alpha0_theta : alpha0.theta = -1 := by simp [alpha0]
+
 @[simp, grind =] theorem alpha0_alpha2 : alpha0.alpha2 = 0 := by simp [alpha0]
+
 @[simp, grind =] theorem alpha0_delta : alpha0.delta = 1 := by simp [alpha0]
+
 @[simp, grind =] theorem alpha1_lam0 : alpha1.lam0 = 0 := by simp [alpha1]
+
 @[simp, grind =] theorem alpha1_theta : alpha1.theta = 1 / 2 := by simp [alpha1]
+
 @[simp, grind =] theorem alpha1_alpha2 : alpha1.alpha2 = -(1 / 2 : ℂ) := by simp [alpha1]
+
 @[simp, grind =] theorem alpha1_delta : alpha1.delta = 0 := by simp [alpha1]
+
 @[simp, grind =] theorem alpha3_eq_alpha1 : alpha3 = alpha1 := rfl
+
 @[simp, grind =] theorem rho_lam0 : rho.lam0 = 0 := by simp [rho]
+
 @[simp, grind =] theorem rho_theta : rho.theta = -(1 / 2 : ℂ) := by simp [rho]; norm_num
+
 @[simp, grind =] theorem rho_alpha2 : rho.alpha2 = 1 / 2 := by simp [rho]; norm_num
+
 @[simp, grind =] theorem rho_delta : rho.delta = 0 := by simp [rho]
+
 @[simp, grind =] theorem alpha2Coroot_lam0 : alpha2Coroot.lam0 = 0 := by simp [alpha2Coroot]
+
 @[simp, grind =] theorem alpha2Coroot_theta : alpha2Coroot.theta = 0 := by simp [alpha2Coroot]
+
 @[simp, grind =] theorem alpha2Coroot_alpha2 : alpha2Coroot.alpha2 = -1 := by simp [alpha2Coroot]
+
 @[simp, grind =] theorem alpha2Coroot_delta : alpha2Coroot.delta = 0 := by simp [alpha2Coroot]
+
 @[simp, grind =] theorem xQHR_lam0 : xQHR.lam0 = 0 := by simp [xQHR]
+
 @[simp, grind =] theorem xQHR_theta : xQHR.theta = 1 / 2 := by simp [xQHR]
+
 @[simp, grind =] theorem xQHR_alpha2 : xQHR.alpha2 = 0 := by simp [xQHR]
+
 @[simp, grind =] theorem xQHR_delta : xQHR.delta = 0 := by simp [xQHR]
+
 @[simp, grind =] theorem simpleRoot_zero : simpleRoot 0 = alpha0 := rfl
+
 @[simp, grind =] theorem simpleRoot_one : simpleRoot 1 = alpha1 := rfl
+
 @[simp, grind =] theorem simpleRoot_two : simpleRoot 2 = alpha2 := rfl
+
 @[simp, grind =] theorem simpleRoot_three : simpleRoot 3 = alpha3 := rfl
+
 @[grind =] theorem bilinearForm_delta_left (u : Cartan) : bilinearForm delta u = u.lam0 := by
   simp
+
 @[grind =] theorem bilinearForm_delta_right (u : Cartan) :
     bilinearForm u delta = u.lam0 := by simp
+
 @[grind =] theorem bilinearForm_Lambda0_left (u : Cartan) :
     bilinearForm Lambda0 u = u.delta := by simp
+
 @[grind =] theorem bilinearForm_Lambda0_right (u : Cartan) :
     bilinearForm u Lambda0 = u.delta := by simp
 
@@ -459,12 +537,15 @@ $\mathfrak{sl}(2\mid 2)_{\mathrm{diag}} / \mathbb{C}I$. -/
 /-- The simple root functional $\alpha_1 = \varepsilon_1 - \delta_1$ on
 $\mathfrak{sl}(2\mid 2)_{\mathrm{diag}} / \mathbb{C}I$. -/
 @[expose] def sl22Root1 : (sl22Diag ⧸ sl22ScalarLine) →ₗ[ℂ] ℂ := sl22DiagDiff 0 2
+
 /-- The simple root functional $\alpha_2 = \delta_1 - \delta_2$ on
 $\mathfrak{sl}(2\mid 2)_{\mathrm{diag}} / \mathbb{C}I$. -/
 @[expose] def sl22Root2 : (sl22Diag ⧸ sl22ScalarLine) →ₗ[ℂ] ℂ := sl22DiagDiff 2 3
+
 /-- The simple root functional $\alpha_3 = \delta_2 - \varepsilon_2$ on
 $\mathfrak{sl}(2\mid 2)_{\mathrm{diag}} / \mathbb{C}I$. -/
 @[expose] def sl22Root3 : (sl22Diag ⧸ sl22ScalarLine) →ₗ[ℂ] ℂ := sl22DiagDiff 3 1
+
 /-- The highest root functional $\theta = \varepsilon_1 - \varepsilon_2$ on
 $\mathfrak{sl}(2\mid 2)_{\mathrm{diag}} / \mathbb{C}I$. -/
 @[expose] def sl22RootTheta : (sl22Diag ⧸ sl22ScalarLine) →ₗ[ℂ] ℂ := sl22DiagDiff 0 1
@@ -518,10 +599,13 @@ theorem finiteCoord_def (z₁ z₂ : ℂ) :
 
 @[simp, grind =] theorem finiteCoord_lam0 (z₁ z₂ : ℂ) : (finiteCoord z₁ z₂).lam0 = 0 := by
   simp [finiteCoord]
+
 @[simp, grind =] theorem finiteCoord_theta (z₁ z₂ : ℂ) :
     (finiteCoord z₁ z₂).theta = (z₂ - z₁) / 2 := by simp [finiteCoord]; ring
+
 @[simp, grind =] theorem finiteCoord_alpha2 (z₁ z₂ : ℂ) :
     (finiteCoord z₁ z₂).alpha2 = -(z₁ + z₂) / 2 := by simp [finiteCoord]; ring
+
 @[simp, grind =] theorem finiteCoord_delta (z₁ z₂ : ℂ) : (finiteCoord z₁ z₂).delta = 0 := by
   simp [finiteCoord]
 
@@ -536,32 +620,42 @@ theorem coord_def (τ z₁ z₂ t : ℂ) :
 
 @[simp, grind =] theorem coord_lam0 (τ z₁ z₂ t : ℂ) :
     (coord τ z₁ z₂ t).lam0 = 2 * (Real.pi : ℂ) * Complex.I * (-τ) := by simp [coord]
+
 @[simp, grind =] theorem coord_theta (τ z₁ z₂ t : ℂ) :
     (coord τ z₁ z₂ t).theta = 2 * (Real.pi : ℂ) * Complex.I * ((z₂ - z₁) / 2) := by simp [coord]
+
 @[simp, grind =] theorem coord_alpha2 (τ z₁ z₂ t : ℂ) :
     (coord τ z₁ z₂ t).alpha2 = 2 * (Real.pi : ℂ) * Complex.I * (-(z₁ + z₂) / 2) := by
   simp [coord]
+
 @[simp, grind =] theorem coord_delta (τ z₁ z₂ t : ℂ) :
     (coord τ z₁ z₂ t).delta = 2 * (Real.pi : ℂ) * Complex.I * t := by simp [coord]
 
 theorem bilinearForm_alpha1_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm alpha1 (coord τ z₁ z₂ t) = -2 * (Real.pi : ℂ) * Complex.I * z₁ := by simp; ring
+
 theorem bilinearForm_alpha3_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm alpha3 (coord τ z₁ z₂ t) = -2 * (Real.pi : ℂ) * Complex.I * z₁ := by simp; ring
+
 theorem bilinearForm_alpha1_add_alpha2_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm (alpha1 + alpha2) (coord τ z₁ z₂ t) =
       2 * (Real.pi : ℂ) * Complex.I * z₂ := by simp; ring
+
 theorem bilinearForm_alpha2_add_alpha3_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm (alpha2 + alpha3) (coord τ z₁ z₂ t) =
       2 * (Real.pi : ℂ) * Complex.I * z₂ := by simp; ring
+
 theorem bilinearForm_alpha2_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm alpha2 (coord τ z₁ z₂ t) = 2 * (Real.pi : ℂ) * Complex.I * (z₁ + z₂) := by
   simp; ring
+
 theorem bilinearForm_alpha1_add_two_alpha2_add_alpha3_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm (alpha1 + (2 : ℂ) • alpha2 + alpha3) (coord τ z₁ z₂ t) =
       4 * (Real.pi : ℂ) * Complex.I * z₂ := by simp; ring
+
 theorem bilinearForm_delta_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm delta (coord τ z₁ z₂ t) = -2 * (Real.pi : ℂ) * Complex.I * τ := by simp
+
 theorem bilinearForm_Lambda0_coord (τ z₁ z₂ t : ℂ) :
     bilinearForm Lambda0 (coord τ z₁ z₂ t) = 2 * (Real.pi : ℂ) * Complex.I * t := by simp
 
@@ -569,22 +663,27 @@ theorem exp_neg_alpha1_coord (τ z₁ z₂ t : ℂ) :
     Complex.exp (-bilinearForm alpha1 (coord τ z₁ z₂ t)) =
       Complex.exp (2 * (Real.pi : ℂ) * Complex.I * z₁) := by
   rw [bilinearForm_alpha1_coord]; congr 1; ring
+
 theorem exp_neg_alpha3_coord (τ z₁ z₂ t : ℂ) :
     Complex.exp (-bilinearForm alpha3 (coord τ z₁ z₂ t)) =
       Complex.exp (2 * (Real.pi : ℂ) * Complex.I * z₁) := by
   rw [bilinearForm_alpha3_coord]; congr 1; ring
+
 theorem exp_neg_alpha1_add_alpha2_coord (τ z₁ z₂ t : ℂ) :
     Complex.exp (-bilinearForm (alpha1 + alpha2) (coord τ z₁ z₂ t)) =
       Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * z₂) := by
   rw [bilinearForm_alpha1_add_alpha2_coord]; congr 1; ring
+
 theorem exp_neg_alpha2_add_alpha3_coord (τ z₁ z₂ t : ℂ) :
     Complex.exp (-bilinearForm (alpha2 + alpha3) (coord τ z₁ z₂ t)) =
       Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * z₂) := by
   rw [bilinearForm_alpha2_add_alpha3_coord]; congr 1; ring
+
 theorem exp_neg_alpha2_coord (τ z₁ z₂ t : ℂ) :
     Complex.exp (-bilinearForm alpha2 (coord τ z₁ z₂ t)) =
       Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (z₁ + z₂)) := by
   rw [bilinearForm_alpha2_coord]; congr 1; ring
+
 theorem exp_neg_alpha1_add_two_alpha2_add_alpha3_coord (τ z₁ z₂ t : ℂ) :
     Complex.exp (-bilinearForm (alpha1 + (2 : ℂ) • alpha2 + alpha3) (coord τ z₁ z₂ t)) =
       Complex.exp (-4 * (Real.pi : ℂ) * Complex.I * z₂) := by
@@ -639,11 +738,16 @@ theorem qhrCoord_eq_coord (τ z : ℂ) :
 
 @[simp, grind =] theorem rTheta_apply (u : Cartan) :
     rTheta u = ⟨u.lam0, -u.theta, u.alpha2, u.delta⟩ := rfl
+
 @[simp, grind =] theorem rAlpha2_apply (u : Cartan) :
     rAlpha2 u = ⟨u.lam0, u.theta, -u.alpha2, u.delta⟩ := rfl
+
 @[simp, grind =] theorem rTheta_symm : rTheta.symm = rTheta := rfl
+
 @[simp, grind =] theorem rAlpha2_symm : rAlpha2.symm = rAlpha2 := rfl
+
 @[grind =] theorem rTheta_rTheta (u : Cartan) : rTheta (rTheta u) = u := by ext <;> simp
+
 @[grind =] theorem rAlpha2_rAlpha2 (u : Cartan) : rAlpha2 (rAlpha2 u) = u := by ext <;> simp
 
 /-- `rTheta` equals the standard reflection along `theta`. -/
@@ -697,6 +801,7 @@ $(\alpha \mid \delta) = \alpha.\mathrm{lam0} = 0$. -/
 
 @[simp, grind =] theorem kacTrans_apply (α : Cartan) (hα : α.lam0 = 0) (v : Cartan) :
     kacTrans α hα v = kacTransMap α v := rfl
+
 @[simp, grind =] theorem kacTrans_symm (α : Cartan) (hα : α.lam0 = 0) :
     (kacTrans α hα).symm = kacTrans (-α) (by simp [hα]) := LinearEquiv.ext fun _ ↦ rfl
 
@@ -715,10 +820,13 @@ theorem kacTrans_add {α β : Cartan} (hα : α.lam0 = 0) (hβ : β.lam0 = 0) (v
 theorem kacTrans_smul_alpha2Coroot_Lambda0 (j : ℂ) :
     kacTrans (j • alpha2Coroot) (by simp) Lambda0 = Lambda0 - j • alpha2 + (j ^ 2) • delta := by
   ext <;> simp; ring
+
 theorem kacTrans_smul_alpha2Coroot_alpha1 (j : ℂ) :
     kacTrans (j • alpha2Coroot) (by simp) alpha1 = alpha1 + j • delta := by ext <;> simp
+
 theorem kacTrans_smul_alpha2Coroot_alpha3 (j : ℂ) :
     kacTrans (j • alpha2Coroot) (by simp) alpha3 = alpha3 + j • delta := by ext <;> simp
+
 theorem kacTrans_smul_alpha2Coroot_alpha2 (j : ℂ) :
     kacTrans (j • alpha2Coroot) (by simp) alpha2 = alpha2 - (2 * j) • delta := by
   ext <;> simp; ring
@@ -726,6 +834,7 @@ theorem kacTrans_smul_alpha2Coroot_alpha2 (j : ℂ) :
 /-- The $\rho$-shifted dot action `w . λ = w (λ + ρ) - ρ`. -/
 @[expose] noncomputable def dotAction (w : Cartan ≃ₗ[ℂ] Cartan) (u : Cartan) : Cartan :=
   w (u + rho) - rho
+
 theorem dotAction_def (w : Cartan ≃ₗ[ℂ] Cartan) (u : Cartan) :
     dotAction w u = w (u + rho) - rho := rfl
 
@@ -744,19 +853,26 @@ theorem w0_preserves_bilinearForm (u v : Cartan) :
 
 theorem w0_alpha0 : w0 alpha0 = alpha0 := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp
+
 theorem w0_alpha1 : w0 alpha1 = alpha1 + alpha2 - (1 / 2 : ℂ) • delta := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp; norm_num
+
 theorem w0_alpha2 : w0 alpha2 = -alpha2 + delta := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp
+
 theorem w0_alpha3 : w0 alpha3 = alpha2 + alpha3 - (1 / 2 : ℂ) • delta := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp; norm_num
+
 theorem w0_Lambda0 : w0 Lambda0 = Lambda0 - (1 / 2 : ℂ) • alpha2 + (1 / 4 : ℂ) • delta := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp; norm_num
+
 theorem w0_delta : w0 delta = delta := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp
+
 theorem w0_coord (τ z₁ z₂ t : ℂ) :
     w0 (coord τ z₁ z₂ t) = coord τ (-z₂ - τ / 2) (-z₁ - τ / 2) (t - (z₁ + z₂) / 2 - τ / 4) := by
   rw [w0_def, LinearEquiv.trans_apply]; ext <;> simp <;> ring
+
 theorem w0_symm_alpha0 : w0.symm alpha0 = alpha0 := w0.symm_apply_eq.mpr w0_alpha0.symm
 
 /-! ### 5. Integrable weights and atypicality -/
@@ -771,10 +887,13 @@ theorem integrableWeight_def (m m₂ : ℂ) :
 
 @[simp, grind =] theorem integrableWeight_lam0 (m m₂ : ℂ) :
     (integrableWeight m m₂).lam0 = -m := by simp [integrableWeight]
+
 @[simp, grind =] theorem integrableWeight_theta (m m₂ : ℂ) :
     (integrableWeight m m₂).theta = -(m₂ / 2) := by simp [integrableWeight]; ring
+
 @[simp, grind =] theorem integrableWeight_alpha2 (m m₂ : ℂ) :
     (integrableWeight m m₂).alpha2 = m₂ / 2 := by simp [integrableWeight]; ring
+
 @[simp, grind =] theorem integrableWeight_delta (m m₂ : ℂ) :
     (integrableWeight m m₂).delta = 0 := by simp [integrableWeight]
 
@@ -786,6 +905,7 @@ theorem integrableWeight_def (m m₂ : ℂ) :
 theorem isIntegrableAt_def (u α : Cartan) :
     IsIntegrableAt u α =
       (bilinearForm α α ≠ 0 ∧ ∃ n : ℕ, (n : ℂ) = 2 * bilinearForm u α / bilinearForm α α) := rfl
+
 theorem isIntegrableAt_iff {u α : Cartan} :
     IsIntegrableAt u α ↔
       bilinearForm α α ≠ 0 ∧ ∃ n : ℕ, (n : ℂ) = 2 * bilinearForm u α / bilinearForm α α :=
@@ -1088,12 +1208,16 @@ $h_\lambda^{\mathrm{tw}} = h_\lambda - \frac{1}{2} s_\lambda + \frac{c_{H(\lambd
   conformalWeight u - (1 / 2 : ℂ) * jCharge u + centralCharge u / 24
 
 theorem centralCharge_def (u : Cartan) : centralCharge u = -6 * (bilinearForm u delta + 1) := rfl
+
 theorem jCharge_def (u : Cartan) : jCharge u = -bilinearForm u alpha2 := rfl
+
 theorem jChargeTw_def (u : Cartan) : jChargeTw u = -bilinearForm (w0 u) alpha2 - 1 := rfl
+
 theorem conformalWeight_def (u : Cartan) :
     conformalWeight u =
       bilinearForm u.finitePart (u.finitePart + (2 : ℂ) • rho) / (2 * bilinearForm u delta) -
         bilinearForm u.finitePart xQHR := rfl
+
 theorem conformalWeightTw_def (u : Cartan) :
     conformalWeightTw u = conformalWeight u - (1 / 2 : ℂ) * jCharge u + centralCharge u / 24 :=
   rfl

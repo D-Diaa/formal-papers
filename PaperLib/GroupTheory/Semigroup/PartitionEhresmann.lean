@@ -62,17 +62,20 @@ variable {X : Type u}
 /-- The number of upper non-transversal blocks of `a : PartitionDiagram X`. -/
 noncomputable def ntu (a : PartitionDiagram X) : ℕ :=
   Nat.card (Quotient (a.ker.comap (Subtype.val : (a.domᶜ : Set X) → X)))
+
 lemma ntu_def (a : PartitionDiagram X) :
     a.ntu = Nat.card (Quotient (a.ker.comap (Subtype.val : (a.domᶜ : Set X) → X))) := rfl
 
 /-- The number of lower non-transversal blocks of `a : PartitionDiagram X`. -/
 noncomputable def ntd (a : PartitionDiagram X) : ℕ :=
   Nat.card (Quotient (a.coker.comap (Subtype.val : (a.codomᶜ : Set X) → X)))
+
 lemma ntd_def (a : PartitionDiagram X) :
     a.ntd = Nat.card (Quotient (a.coker.comap (Subtype.val : (a.codomᶜ : Set X) → X))) := rfl
 
 /-- Total non-transversal count $\mathrm{NT}(a) = \mathrm{NT}_u(a) + \mathrm{NT}_d(a)$. -/
 noncomputable def ntTotal (a : PartitionDiagram X) : ℕ := a.ntu + a.ntd
+
 lemma ntTotal_def (a : PartitionDiagram X) : a.ntTotal = a.ntu + a.ntd := rfl
 
 private lemma natCard_quotient_congr {s t : Set X} {r₁ r₂ : Setoid X}
@@ -82,17 +85,21 @@ private lemma natCard_quotient_congr {s t : Set X} {r₁ r₂ : Setoid X}
 
 @[simp] theorem ntu_star (a : PartitionDiagram X) : (star a).ntu = a.ntd :=
   natCard_quotient_congr (by rw [dom_star]) (ker_star a)
+
 @[simp] theorem ntd_star (a : PartitionDiagram X) : (star a).ntd = a.ntu := by
   simpa only [star_star] using (ntu_star (star a)).symm
+
 @[simp] theorem ntTotal_star (a : PartitionDiagram X) : (star a).ntTotal = a.ntTotal := by
   rw [ntTotal_def, ntTotal_def, ntu_star, ntd_star, add_comm]
 
 @[simp] theorem ntu_one (X : Type u) : (1 : PartitionDiagram X).ntu = 0 := by
   rw [ntu_def, dom_one, Set.compl_univ]
   exact Nat.card_eq_zero.mpr (Or.inl ⟨Quotient.ind fun x ↦ x.2⟩)
+
 @[simp] theorem ntd_one (X : Type u) : (1 : PartitionDiagram X).ntd = 0 := by
   rw [ntd_def, codom_one, Set.compl_univ]
   exact Nat.card_eq_zero.mpr (Or.inl ⟨Quotient.ind fun x ↦ x.2⟩)
+
 @[simp] theorem ntTotal_one (X : Type u) : (1 : PartitionDiagram X).ntTotal = 0 := by
   rw [ntTotal_def, ntu_one, ntd_one]
 
@@ -236,52 +243,66 @@ variable {X : Type u}
 /-- The rank-`r` $\mathcal{D}$-class
 $D(X, r) = \{a \in \mathcal{P}_X \mid \mathrm{rank}(a) = r\}$. -/
 def dClass (X : Type u) (r : ℕ) : Set (PartitionDiagram X) := {a | a.rank = r}
+
 lemma dClass_def (X : Type u) (r : ℕ) : dClass X r = {a | a.rank = r} := rfl
+
 @[simp, grind =] theorem mem_dClass_iff {a : PartitionDiagram X} {r : ℕ} :
     a ∈ dClass X r ↔ a.rank = r := Iff.rfl
 
 /-- The set $E(X, r)$ of rank-`r` idempotents in `PartitionDiagram X`. -/
 def eClass (X : Type u) (r : ℕ) : Set (PartitionDiagram X) :=
   {e | IsIdempotentElem e ∧ e.rank = r}
+
 lemma eClass_def (X : Type u) (r : ℕ) :
     eClass X r = {e | IsIdempotentElem e ∧ e.rank = r} := rfl
+
 @[simp, grind =] theorem mem_eClass_iff {e : PartitionDiagram X} {r : ℕ} :
     e ∈ eClass X r ↔ IsIdempotentElem e ∧ e.rank = r := Iff.rfl
 
 /-- The set $P(X, r)$ of rank-`r` projections in `PartitionDiagram X`. -/
 def pClass (X : Type u) (r : ℕ) : Set (PartitionDiagram X) :=
   {p | p ∈ RegularStarSemigroup.projections (PartitionDiagram X) ∧ p.rank = r}
+
 lemma pClass_def (X : Type u) (r : ℕ) :
     pClass X r = {p | p ∈ RegularStarSemigroup.projections (PartitionDiagram X) ∧ p.rank = r} := rfl
+
 @[simp, grind =] theorem mem_pClass_iff {p : PartitionDiagram X} {r : ℕ} :
     p ∈ pClass X r ↔
       p ∈ RegularStarSemigroup.projections (PartitionDiagram X) ∧ p.rank = r := Iff.rfl
 
 /-- Horizontal strip $D^k(X, r) = \{a \in D(X, r) \mid \mathrm{NT}_u(a) = k\}$. -/
 def dNtu (X : Type u) (r k : ℕ) : Set (PartitionDiagram X) := {a | a.rank = r ∧ a.ntu = k}
+
 lemma dNtu_def (X : Type u) (r k : ℕ) : dNtu X r k = {a | a.rank = r ∧ a.ntu = k} := rfl
+
 @[simp, grind =] theorem mem_dNtu_iff {a : PartitionDiagram X} {r k : ℕ} :
     a ∈ dNtu X r k ↔ a.rank = r ∧ a.ntu = k := Iff.rfl
 
 /-- Vertical strip $D_l(X, r) = \{a \in D(X, r) \mid \mathrm{NT}_d(a) = l\}$. -/
 def dNtd (X : Type u) (r l : ℕ) : Set (PartitionDiagram X) := {a | a.rank = r ∧ a.ntd = l}
+
 lemma dNtd_def (X : Type u) (r l : ℕ) : dNtd X r l = {a | a.rank = r ∧ a.ntd = l} := rfl
+
 @[simp, grind =] theorem mem_dNtd_iff {a : PartitionDiagram X} {r l : ℕ} :
     a ∈ dNtd X r l ↔ a.rank = r ∧ a.ntd = l := Iff.rfl
 
 /-- Non-transversal stratum $D^k_l(X, r) = D^k(X, r) \cap D_l(X, r)$. -/
 def dNtuNtd (X : Type u) (r k l : ℕ) : Set (PartitionDiagram X) :=
   {a | a.rank = r ∧ a.ntu = k ∧ a.ntd = l}
+
 lemma dNtuNtd_def (X : Type u) (r k l : ℕ) :
     dNtuNtd X r k l = {a | a.rank = r ∧ a.ntu = k ∧ a.ntd = l} := rfl
+
 @[simp, grind =] theorem mem_dNtuNtd_iff {a : PartitionDiagram X} {r k l : ℕ} :
     a ∈ dNtuNtd X r k l ↔ a.rank = r ∧ a.ntu = k ∧ a.ntd = l := Iff.rfl
 
 /-- Idempotent non-transversal stratum $E^k_l(X, r) = E(X, r) \cap D^k_l(X, r)$. -/
 def eNtuNtd (X : Type u) (r k l : ℕ) : Set (PartitionDiagram X) :=
   {e | IsIdempotentElem e ∧ e.rank = r ∧ e.ntu = k ∧ e.ntd = l}
+
 lemma eNtuNtd_def (X : Type u) (r k l : ℕ) :
     eNtuNtd X r k l = {e | IsIdempotentElem e ∧ e.rank = r ∧ e.ntu = k ∧ e.ntd = l} := rfl
+
 @[simp, grind =] theorem mem_eNtuNtd_iff {e : PartitionDiagram X} {r k l : ℕ} :
     e ∈ eNtuNtd X r k l ↔
       IsIdempotentElem e ∧ e.rank = r ∧ e.ntu = k ∧ e.ntd = l := Iff.rfl
@@ -289,9 +310,11 @@ lemma eNtuNtd_def (X : Type u) (r k l : ℕ) :
 /-- Projection stratum $P_k(X, r) = \{p \in P(X, r) \mid \mathrm{NT}_u(p) = k\}$. -/
 def pNtu (X : Type u) (r k : ℕ) : Set (PartitionDiagram X) :=
   {p | p ∈ RegularStarSemigroup.projections (PartitionDiagram X) ∧ p.rank = r ∧ p.ntu = k}
+
 lemma pNtu_def (X : Type u) (r k : ℕ) :
     pNtu X r k = {p | p ∈ RegularStarSemigroup.projections (PartitionDiagram X) ∧
       p.rank = r ∧ p.ntu = k} := rfl
+
 @[simp, grind =] theorem mem_pNtu_iff {p : PartitionDiagram X} {r k : ℕ} :
     p ∈ pNtu X r k ↔
       p ∈ RegularStarSemigroup.projections (PartitionDiagram X) ∧ p.rank = r ∧ p.ntu = k := Iff.rfl
@@ -560,6 +583,7 @@ variable {X : Type u}
 equivalence relation `σ : Setoid X`, whose blocks are $A \sqcup A'$ for each `σ`-class $A$. -/
 def projOfSetoid (σ : Setoid X) : PartitionDiagram X :=
   ⟨Setoid.ker (Quotient.mk σ ∘ Sum.elim id id)⟩
+
 lemma projOfSetoid_def (σ : Setoid X) :
     projOfSetoid σ = ⟨Setoid.ker (Quotient.mk σ ∘ Sum.elim id id)⟩ := rfl
 
@@ -568,14 +592,19 @@ lemma projOfSetoid_def (σ : Setoid X) :
 
 @[simp] theorem projOfSetoid_ker (σ : Setoid X) : (projOfSetoid σ).ker = σ :=
   Setoid.ext fun _ _ ↦ projOfSetoid_rel_iff
+
 @[simp] theorem projOfSetoid_coker (σ : Setoid X) : (projOfSetoid σ).coker = σ :=
   Setoid.ext fun _ _ ↦ projOfSetoid_rel_iff
+
 @[simp] theorem projOfSetoid_dom (σ : Setoid X) : (projOfSetoid σ).dom = Set.univ :=
   Set.eq_univ_iff_forall.mpr fun x ↦ ⟨x, projOfSetoid_rel_iff.mpr (σ.refl' x)⟩
+
 @[simp] theorem projOfSetoid_codom (σ : Setoid X) : (projOfSetoid σ).codom = Set.univ :=
   Set.eq_univ_iff_forall.mpr fun y ↦ ⟨y, projOfSetoid_rel_iff.mpr (σ.refl' y)⟩
+
 @[simp] theorem projOfSetoid_bot : projOfSetoid (⊥ : Setoid X) = 1 :=
   ext_rel_iff.mpr fun _ _ ↦ projOfSetoid_rel_iff.trans one_rel_iff.symm
+
 @[simp] theorem projOfSetoid_star (σ : Setoid X) : star (projOfSetoid σ) = projOfSetoid σ :=
   ext_rel_iff.mpr fun u v ↦ by
     rw [star_rel_iff, projOfSetoid_rel_iff, projOfSetoid_rel_iff]
@@ -600,6 +629,7 @@ theorem projOfSetoid_isIdempotentElem (σ : Setoid X) : IsIdempotentElem (projOf
 
 @[simp] theorem projOfSetoid_ntu [Finite X] (σ : Setoid X) : (projOfSetoid σ).ntu = 0 :=
   ntu_eq_zero_iff_dom_eq_univ.mpr (projOfSetoid_dom σ)
+
 @[simp] theorem projOfSetoid_ntd [Finite X] (σ : Setoid X) : (projOfSetoid σ).ntd = 0 :=
   ntd_eq_zero_iff_codom_eq_univ.mpr (projOfSetoid_codom σ)
 
@@ -673,42 +703,56 @@ theorem mul_projOfSetoid_eq_self_iff {a : PartitionDiagram X} {σ : Setoid X} :
 
 /-- The Ehresmann domain projection $D(a) = \mathrm{id}_{\ker(a)}$ of `a : PartitionDiagram X`. -/
 def ehresmannD (a : PartitionDiagram X) : PartitionDiagram X := projOfSetoid a.ker
+
 lemma ehresmannD_def (a : PartitionDiagram X) : a.ehresmannD = projOfSetoid a.ker := rfl
 
 /-- The Ehresmann range projection $R(a) = \mathrm{id}_{\mathrm{coker}(a)}$
 of `a : PartitionDiagram X`. -/
 def ehresmannR (a : PartitionDiagram X) : PartitionDiagram X := projOfSetoid a.coker
+
 lemma ehresmannR_def (a : PartitionDiagram X) : a.ehresmannR = projOfSetoid a.coker := rfl
 
 @[simp] theorem ehresmannD_ker (a : PartitionDiagram X) : a.ehresmannD.ker = a.ker :=
   projOfSetoid_ker a.ker
+
 @[simp] theorem ehresmannD_coker (a : PartitionDiagram X) : a.ehresmannD.coker = a.ker :=
   projOfSetoid_coker a.ker
+
 @[simp] theorem ehresmannD_dom (a : PartitionDiagram X) : a.ehresmannD.dom = Set.univ :=
   projOfSetoid_dom a.ker
+
 @[simp] theorem ehresmannD_codom (a : PartitionDiagram X) : a.ehresmannD.codom = Set.univ :=
   projOfSetoid_codom a.ker
+
 @[simp] theorem ehresmannD_star (a : PartitionDiagram X) : star a.ehresmannD = a.ehresmannD :=
   projOfSetoid_star a.ker
+
 theorem ehresmannD_mem_projections (a : PartitionDiagram X) :
     a.ehresmannD ∈ RegularStarSemigroup.projections (PartitionDiagram X) :=
   projOfSetoid_mem_projections a.ker
+
 theorem ehresmannD_isIdempotentElem (a : PartitionDiagram X) : IsIdempotentElem a.ehresmannD :=
   projOfSetoid_isIdempotentElem a.ker
 
 @[simp] theorem ehresmannR_ker (a : PartitionDiagram X) : a.ehresmannR.ker = a.coker :=
   projOfSetoid_ker a.coker
+
 @[simp] theorem ehresmannR_coker (a : PartitionDiagram X) : a.ehresmannR.coker = a.coker :=
   projOfSetoid_coker a.coker
+
 @[simp] theorem ehresmannR_dom (a : PartitionDiagram X) : a.ehresmannR.dom = Set.univ :=
   projOfSetoid_dom a.coker
+
 @[simp] theorem ehresmannR_codom (a : PartitionDiagram X) : a.ehresmannR.codom = Set.univ :=
   projOfSetoid_codom a.coker
+
 @[simp] theorem ehresmannR_star (a : PartitionDiagram X) : star a.ehresmannR = a.ehresmannR :=
   projOfSetoid_star a.coker
+
 theorem ehresmannR_mem_projections (a : PartitionDiagram X) :
     a.ehresmannR ∈ RegularStarSemigroup.projections (PartitionDiagram X) :=
   projOfSetoid_mem_projections a.coker
+
 theorem ehresmannR_isIdempotentElem (a : PartitionDiagram X) : IsIdempotentElem a.ehresmannR :=
   projOfSetoid_isIdempotentElem a.coker
 

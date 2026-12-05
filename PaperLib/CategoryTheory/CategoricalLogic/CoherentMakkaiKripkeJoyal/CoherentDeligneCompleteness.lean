@@ -67,15 +67,20 @@ variable {L : FirstOrder.Language.{u, v}}
 /-- Concatenates an `m`-tuple and an `n`-tuple into an `(m + n)`-tuple. -/
 @[expose] def joinVec {α : Type*} {m n : ℕ} (v : Fin m → α) (w : Fin n → α) : Fin (m + n) → α :=
   Fin.addCases (m := m) (n := n) v w
+
 @[simp] lemma joinVec_castAdd {α : Type*} {m n : ℕ} (v : Fin m → α) (w : Fin n → α)
     (i : Fin m) : joinVec v w (Fin.castAdd n i) = v i := Fin.addCases_left i
+
 @[simp] lemma joinVec_natAdd {α : Type*} {m n : ℕ} (v : Fin m → α) (w : Fin n → α)
     (j : Fin n) : joinVec v w (Fin.natAdd m j) = w j := Fin.addCases_right j
+
 lemma joinVec_lt {α : Type*} {m n : ℕ} (v : Fin m → α) (w : Fin n → α) (i : Fin (m + n))
     (h : (i : ℕ) < m) : joinVec v w i = v ⟨i, h⟩ := by simp [joinVec, Fin.addCases, h]; rfl
+
 lemma joinVec_ge {α : Type*} {m n : ℕ} (v : Fin m → α) (w : Fin n → α) (i : Fin (m + n))
     (h : m ≤ (i : ℕ)) : joinVec v w i = w ⟨i - m, Nat.sub_lt_left_of_lt_add h i.isLt⟩ := by
   simp [joinVec, Fin.addCases, Nat.not_lt.mpr h]; rfl
+
 lemma joinVec_ext {α : Type*} {m n : ℕ} {f g : Fin (m + n) → α}
     (hl : ∀ i, f (Fin.castAdd n i) = g (Fin.castAdd n i))
     (hr : ∀ j, f (Fin.natAdd m j) = g (Fin.natAdd m j)) : f = g :=
@@ -85,10 +90,13 @@ lemma joinVec_ext {α : Type*} {m n : ℕ} {f g : Fin (m + n) → α}
 @[expose] def liftSubst {m n : ℕ} (σ : Fin m → L.Term (Fin n)) :
     Fin (m + 1) → L.Term (Fin (n + 1)) :=
   Fin.snoc (fun i ↦ (σ i).relabel Fin.castSucc) (Term.var (Fin.last n))
+
 @[simp] lemma liftSubst_castSucc {m n : ℕ} (σ : Fin m → L.Term (Fin n)) (i : Fin m) :
     liftSubst σ i.castSucc = (σ i).relabel Fin.castSucc := Fin.snoc_castSucc _ _ _
+
 @[simp] lemma liftSubst_last {m n : ℕ} (σ : Fin m → L.Term (Fin n)) :
     liftSubst σ (Fin.last m) = Term.var (Fin.last n) := Fin.snoc_last _ _
+
 /-- Capture-avoiding parallel term substitution. -/
 @[expose] def subst : ∀ {m n : ℕ} (_σ : Fin m → L.Term (Fin n)),
     CoherentFormula L m → CoherentFormula L n
@@ -98,43 +106,58 @@ lemma joinVec_ext {α : Type*} {m n : ℕ} {f g : Fin (m + n) → α}
   | _, _, σ, .and φ ψ => .and (subst σ φ) (subst σ ψ)
   | _, _, σ, .or φ ψ => .or (subst σ φ) (subst σ ψ)
   | _, _, σ, .ex φ => .ex (subst (liftSubst σ) φ)
+
 @[simp] lemma subst_top {m n : ℕ} (σ : Fin m → L.Term (Fin n)) :
     subst σ (.top : CoherentFormula L m) = .top := rfl
+
 @[simp] lemma subst_bot {m n : ℕ} (σ : Fin m → L.Term (Fin n)) :
     subst σ (.bot : CoherentFormula L m) = .bot := rfl
+
 @[simp] lemma subst_eq {m n : ℕ} (σ : Fin m → L.Term (Fin n)) (t₁ t₂ : L.Term (Fin m)) :
     subst σ (.eq t₁ t₂) = .eq (t₁.subst σ) (t₂.subst σ) := rfl
+
 @[simp] lemma subst_rel {m n l : ℕ} (σ : Fin m → L.Term (Fin n)) (R : L.Relations l)
     (ts : Fin l → L.Term (Fin m)) :
     subst σ (.rel R ts) = .rel R (fun i ↦ (ts i).subst σ) := rfl
+
 @[simp] lemma subst_and {m n : ℕ} (σ : Fin m → L.Term (Fin n)) (φ ψ : CoherentFormula L m) :
     subst σ (.and φ ψ) = .and (subst σ φ) (subst σ ψ) := rfl
+
 @[simp] lemma subst_or {m n : ℕ} (σ : Fin m → L.Term (Fin n)) (φ ψ : CoherentFormula L m) :
     subst σ (.or φ ψ) = .or (subst σ φ) (subst σ ψ) := rfl
+
 @[simp] lemma subst_ex {m n : ℕ} (σ : Fin m → L.Term (Fin n)) (φ : CoherentFormula L (m + 1)) :
     subst σ (.ex φ) = .ex (subst (liftSubst σ) φ) := rfl
+
 /-- Relabels the free variables of a coherent formula along `ρ : Fin m → Fin n`. -/
 @[expose] def relabel {m n : ℕ} (ρ : Fin m → Fin n) (φ : CoherentFormula L m) :
     CoherentFormula L n := subst (Term.var ∘ ρ) φ
+
 lemma relabel_def {m n : ℕ} (ρ : Fin m → Fin n) (φ : CoherentFormula L m) :
     relabel ρ φ = subst (Term.var ∘ ρ) φ := rfl
+
 /-- Weakens a coherent formula in `n` variables to `n + 1` variables by inserting a fresh last
 variable. -/
 @[expose] def weaken {n : ℕ} (φ : CoherentFormula L n) : CoherentFormula L (n + 1) :=
   relabel Fin.castSucc φ
+
 lemma weaken_def {n : ℕ} (φ : CoherentFormula L n) : weaken φ = relabel Fin.castSucc φ := rfl
 
 private lemma term_subst_var {α : Type*} (t : L.Term α) : t.subst Term.var = t := by
   induction t with | var => rfl | func _ _ ih => simp [ih]
+
 private lemma term_relabel_eq_subst {α β : Type*} (ρ : α → β) (t : L.Term α) :
     t.relabel ρ = t.subst (Term.var ∘ ρ) := by
   induction t with | var => rfl | func _ _ ih => simp [ih]
+
 private lemma term_subst_subst {α β γ : Type*} (σ : α → L.Term β) (τ : β → L.Term γ)
     (t : L.Term α) : (t.subst σ).subst τ = t.subst (fun i ↦ (σ i).subst τ) := by
   induction t with | var => rfl | func _ _ ih => simp [ih]
+
 private lemma term_subst_relabel {α β γ : Type*} (ρ : α → β) (σ : β → L.Term γ)
     (t : L.Term α) : (t.relabel ρ).subst σ = t.subst (σ ∘ ρ) := by
   rw [term_relabel_eq_subst, term_subst_subst]; rfl
+
 private lemma term_relabel_subst {α β γ : Type*} (σ : α → L.Term β) (ρ : β → γ)
     (t : L.Term α) : (t.subst σ).relabel ρ = t.subst (fun i ↦ (σ i).relabel ρ) := by
   rw [term_relabel_eq_subst, term_subst_subst]; congr 1; funext i
@@ -143,6 +166,7 @@ private lemma term_relabel_subst {α β γ : Type*} (σ : α → L.Term β) (ρ 
 @[simp] lemma relabel_eq {m n : ℕ} (ρ : Fin m → Fin n) (t₁ t₂ : L.Term (Fin m)) :
     relabel ρ (.eq t₁ t₂) = .eq (t₁.relabel ρ) (t₂.relabel ρ) := by
   simp only [relabel, subst, term_relabel_eq_subst]
+
 @[simp] lemma relabel_rel {m n l : ℕ} (ρ : Fin m → Fin n) (R : L.Relations l)
     (ts : Fin l → L.Term (Fin m)) :
     relabel ρ (.rel R ts) = .rel R (fun i ↦ (ts i).relabel ρ) := by
@@ -155,6 +179,7 @@ private lemma term_relabel_subst {α β γ : Type*} (σ : α → L.Term β) (ρ 
       funext fun x ↦ Fin.lastCases (by simp [liftSubst]) (fun _ ↦ by simp [liftSubst]) x
     simp only [subst, h, ih]
   | _ => simp_all [subst, term_subst_var]
+
 @[simp] theorem subst_subst {m n k : ℕ} (σ : Fin m → L.Term (Fin n)) (τ : Fin n → L.Term (Fin k))
     (φ : CoherentFormula L m) : subst τ (subst σ φ) = subst (fun i ↦ (σ i).subst τ) φ := by
   induction φ generalizing n k with
@@ -162,10 +187,13 @@ private lemma term_relabel_subst {α β γ : Type*} (σ : α → L.Term β) (ρ 
     simp only [subst, ih]; congr 2; exact funext fun x ↦ Fin.lastCases (by simp [liftSubst])
       (fun _ ↦ by simp [liftSubst, term_subst_relabel, term_relabel_subst, Function.comp_def]) x
   | _ => simp_all [subst, term_subst_subst]
+
 @[simp] theorem relabel_id {n : ℕ} (φ : CoherentFormula L n) : relabel id φ = φ := subst_var φ
+
 @[simp] theorem relabel_relabel {m n k : ℕ} (ρ : Fin m → Fin n) (τ : Fin n → Fin k)
     (φ : CoherentFormula L m) : relabel τ (relabel ρ φ) = relabel (τ ∘ ρ) φ := by
   simp only [relabel, subst_subst]; rfl
+
 @[simp] lemma relabel_ex {m n : ℕ} (ρ : Fin m → Fin n) (φ : CoherentFormula L (m + 1)) :
     relabel ρ (.ex φ) = .ex (relabel (Fin.snoc (Fin.castSucc ∘ ρ) (Fin.last n)) φ) := by
   simp only [relabel, subst]; congr 2
@@ -175,43 +203,58 @@ private lemma term_relabel_subst {α β γ : Type*} (σ : α → L.Term β) (ρ 
 variables. -/
 @[expose] def exMany {m : ℕ} : ∀ k : ℕ, CoherentFormula L (m + k) → CoherentFormula L m
   | 0, φ => φ | k + 1, φ => exMany k (.ex φ)
+
 @[simp] lemma exMany_zero {m : ℕ} (φ : CoherentFormula L (m + 0)) : exMany 0 φ = φ := rfl
+
 @[simp] lemma exMany_succ {m k : ℕ} (φ : CoherentFormula L (m + (k + 1))) :
     exMany (k + 1) φ = exMany k (.ex φ) := rfl
+
 /-- Swaps the leading `m` indices with the trailing `n` indices in `Fin (m + n)`. -/
 @[expose] def swapAdd (m n : ℕ) : Fin (m + n) → Fin (n + m) :=
   joinVec (Fin.natAdd n) (Fin.castAdd m)
+
 @[simp] lemma swapAdd_castAdd (m n : ℕ) (i : Fin m) :
     swapAdd m n (Fin.castAdd n i) = Fin.natAdd n i :=
   joinVec_castAdd _ _ i
+
 @[simp] lemma swapAdd_natAdd (m n : ℕ) (j : Fin n) :
     swapAdd m n (Fin.natAdd m j) = Fin.castAdd m j :=
   joinVec_natAdd _ _ j
+
 /-- Existentially quantifies the leading `m` variables of a coherent formula in `m + n`
 variables. -/
 @[expose] def exManyLeft (m : ℕ) {n : ℕ} (φ : CoherentFormula L (m + n)) : CoherentFormula L n :=
   exMany m (relabel (swapAdd m n) φ)
+
 lemma exManyLeft_eq_exMany (m : ℕ) {n : ℕ} (φ : CoherentFormula L (m + n)) :
     exManyLeft m φ = exMany m (relabel (swapAdd m n) φ) := rfl
+
 /-- Finite conjunction of a `Fin k`-indexed family of coherent formulas. -/
 @[expose] def bigAnd {m : ℕ} : ∀ {k : ℕ}, (Fin k → CoherentFormula L m) → CoherentFormula L m
   | 0, _ => .top | _ + 1, f => .and (bigAnd (f ∘ Fin.castSucc)) (f (Fin.last _))
+
 @[simp] lemma bigAnd_zero {m : ℕ} (f : Fin 0 → CoherentFormula L m) : bigAnd f = .top := rfl
+
 @[simp] lemma bigAnd_succ {m k : ℕ} (f : Fin (k + 1) → CoherentFormula L m) :
     bigAnd f = .and (bigAnd (f ∘ Fin.castSucc)) (f (Fin.last k)) := rfl
+
 /-- Finite disjunction of a `Fin k`-indexed family of coherent formulas. -/
 @[expose] def bigOr {m : ℕ} : ∀ {k : ℕ}, (Fin k → CoherentFormula L m) → CoherentFormula L m
   | 0, _ => .bot | _ + 1, f => .or (bigOr (f ∘ Fin.castSucc)) (f (Fin.last _))
+
 @[simp] lemma bigOr_zero {m : ℕ} (f : Fin 0 → CoherentFormula L m) : bigOr f = .bot := rfl
+
 @[simp] lemma bigOr_succ {m k : ℕ} (f : Fin (k + 1) → CoherentFormula L m) :
     bigOr f = .or (bigOr (f ∘ Fin.castSucc)) (f (Fin.last k)) := rfl
 
 @[simp] lemma relabel_bigAnd {m n k : ℕ} (ρ : Fin m → Fin n) (f : Fin k → CoherentFormula L m) :
     relabel ρ (bigAnd f) = bigAnd (fun i ↦ relabel ρ (f i)) := by
   induction k with | zero => rfl | succ _ ih => exact congrArg₂ CoherentFormula.and (ih _) rfl
+
 @[simp] lemma relabel_bigOr {m n k : ℕ} (ρ : Fin m → Fin n) (f : Fin k → CoherentFormula L m) :
     relabel ρ (bigOr f) = bigOr (fun i ↦ relabel ρ (f i)) := by
   induction k with | zero => rfl | succ _ ih => exact congrArg₂ CoherentFormula.or (ih _) rfl
+
 @[simp] lemma subst_bigAnd {m n k : ℕ} (σ : Fin m → L.Term (Fin n))
     (f : Fin k → CoherentFormula L m) : subst σ (bigAnd f) = bigAnd (fun i ↦ subst σ (f i)) := by
   induction k with | zero => rfl | succ _ ih => simp [bigAnd, ih]; rfl
@@ -235,6 +278,7 @@ lemma exManyLeft_eq_exMany (m : ℕ) {n : ℕ} (φ : CoherentFormula L (m + n)) 
         Fin.snoc (fun i ↦ Term.realize v (σ i)) a from
       funext fun x ↦ Fin.lastCases (by simp [liftSubst]) (fun _ ↦ by simp [liftSubst]) x]
   | _ => simp_all [subst, Realize, Term.realize_subst]
+
 @[simp] theorem realize_relabel {M : Type w} [L.Structure M] {m n : ℕ} (ρ : Fin m → Fin n)
     (φ : CoherentFormula L m) (v : Fin n → M) :
     (relabel ρ φ).Realize v ↔ φ.Realize (v ∘ ρ) := by
@@ -268,12 +312,14 @@ private lemma joinVec_snoc {α : Type*} {m k : ℕ} (v : Fin m → α) (w : Fin 
       fun ⟨w, h⟩ ↦ ⟨w ∘ Fin.castSucc, w (Fin.last k), by
         rw [joinVec_snoc]; convert h using 2
         exact funext fun x ↦ Fin.lastCases (by simp) (fun _ ↦ by simp) x⟩⟩
+
 @[simp] theorem realize_exManyLeft {M : Type w} [L.Structure M] {m n : ℕ}
     (φ : CoherentFormula L (m + n)) (w : Fin n → M) :
     (exManyLeft m φ).Realize w ↔ ∃ v : Fin m → M, φ.Realize (joinVec v w) := by
   rw [exManyLeft, realize_exMany]; refine exists_congr fun v ↦ ?_; rw [realize_relabel]
   rw [show joinVec w v ∘ swapAdd m n = joinVec v w from
     joinVec_ext (fun _ ↦ by simp [swapAdd]) (fun _ ↦ by simp [swapAdd])]
+
 @[simp] theorem realize_bigAnd {M : Type w} [L.Structure M] {m k : ℕ}
     (f : Fin k → CoherentFormula L m) (v : Fin m → M) :
     (bigAnd f).Realize v ↔ ∀ i : Fin k, (f i).Realize v := by
@@ -281,6 +327,7 @@ private lemma joinVec_snoc {α : Type*} {m k : ℕ} (v : Fin m → α) (w : Fin 
   | zero => simp [bigAnd, Realize]
   | succ _ ih => simp only [bigAnd, Realize, ih, Function.comp_def]; exact
       ⟨fun ⟨h1, h2⟩ i ↦ Fin.lastCases h2 h1 i, fun h ↦ ⟨fun i ↦ h i.castSucc, h (Fin.last _)⟩⟩
+
 @[simp] theorem realize_bigOr {M : Type w} [L.Structure M] {m k : ℕ}
     (f : Fin k → CoherentFormula L m) (v : Fin m → M) :
     (bigOr f).Realize v ↔ ∃ i : Fin k, (f i).Realize v := by
@@ -353,6 +400,7 @@ variable {L : FirstOrder.Language.{u, v}}
 /-- Satisfaction of a coherent sequent in a classical `L`-structure `M`. -/
 def Satisfies (s : CoherentSequent L) (M : Type w) [L.Structure M] : Prop :=
   ∀ v : Fin s.arity → M, s.antecedent.Realize v → s.consequent.Realize v
+
 theorem satisfies_def (s : CoherentSequent L) (M : Type w) [L.Structure M] :
     s.Satisfies M ↔ ∀ v : Fin s.arity → M, s.antecedent.Realize v → s.consequent.Realize v :=
   Iff.rfl
@@ -363,6 +411,7 @@ variable {L : FirstOrder.Language.{u, v}}
 /-- Predicate expressing that an `L`-structure `M` is a classical model of the coherent
 theory `T`. -/
 def Model (T : CoherentTheory L) (M : Type w) [L.Structure M] : Prop := ∀ s ∈ T, s.Satisfies M
+
 theorem model_def (T : CoherentTheory L) (M : Type w) [L.Structure M] :
     T.Model M ↔ ∀ s ∈ T, s.Satisfies M := Iff.rfl
 end CoherentTheory
@@ -405,16 +454,21 @@ variable {L : FirstOrder.Language.{u, v}} {T : CoherentTheory L}
 theorem relabel {m n : ℕ} (ρ : Fin m → Fin n) {φ ψ : CoherentFormula L m}
     (h : CoherentProvable T φ ψ) : CoherentProvable T (φ.relabel ρ) (ψ.relabel ρ) :=
   subst (Term.var ∘ ρ) h
+
 theorem weaken {n : ℕ} {φ ψ : CoherentFormula L n} (h : CoherentProvable T φ ψ) :
     CoherentProvable T φ.weaken ψ.weaken := relabel Fin.castSucc h
+
 theorem and_mono {n : ℕ} {φ₁ φ₂ ψ₁ ψ₂ : CoherentFormula L n} (h₁ : CoherentProvable T φ₁ φ₂)
     (h₂ : CoherentProvable T ψ₁ ψ₂) : CoherentProvable T (.and φ₁ ψ₁) (.and φ₂ ψ₂) :=
   and_intro (trans (and_elim_left _ _) h₁) (trans (and_elim_right _ _) h₂)
+
 theorem and_comm {n : ℕ} (φ ψ : CoherentFormula L n) :
     CoherentProvable T (.and φ ψ) (.and ψ φ) := and_intro (and_elim_right _ _) (and_elim_left _ _)
+
 theorem or_mono {n : ℕ} {φ₁ φ₂ ψ₁ ψ₂ : CoherentFormula L n} (h₁ : CoherentProvable T φ₁ φ₂)
     (h₂ : CoherentProvable T ψ₁ ψ₂) : CoherentProvable T (.or φ₁ ψ₁) (.or φ₂ ψ₂) :=
   or_elim (trans h₁ (or_intro_left _ _)) (trans h₂ (or_intro_right _ _))
+
 theorem ex_weaken {n : ℕ} (φ : CoherentFormula L (n + 1)) :
     CoherentProvable T φ (CoherentFormula.ex φ).weaken := by
   let σ : Fin (n + 2) → L.Term (Fin (n + 1)) := Fin.snoc Term.var (Term.var (Fin.last n))
@@ -424,21 +478,27 @@ theorem ex_weaken {n : ℕ} (φ : CoherentFormula L (n + 1)) :
       Term.var := funext fun x ↦ Fin.lastCases (by simp [CoherentFormula.liftSubst, σ])
     (fun _ ↦ by simp [CoherentFormula.liftSubst, σ]) x
   rwa [CoherentFormula.subst_subst, hs, CoherentFormula.subst_var] at h
+
 theorem ex_mono {n : ℕ} {φ ψ : CoherentFormula L (n + 1)} (h : CoherentProvable T φ ψ) :
     CoherentProvable T (.ex φ) (.ex ψ) := ex_elim (trans h (ex_weaken ψ))
+
 theorem frobenius_right {n : ℕ} (ψ : CoherentFormula L n) (φ : CoherentFormula L (n + 1)) :
     CoherentProvable T (.and ψ (.ex φ)) (.ex (.and ψ.weaken φ)) :=
   trans (and_comm _ _) (trans (frobenius φ ψ) (ex_mono (and_comm _ _)))
+
 theorem eq_refl' {n : ℕ} (χ : CoherentFormula L n) (t : L.Term (Fin n)) :
     CoherentProvable T χ (.eq t t) := trans (top_intro χ) (eq_refl t)
+
 private lemma snoc_var_castSucc {n : ℕ} (t : L.Term (Fin n)) :
     Fin.snoc (Term.var : Fin n → L.Term (Fin n)) t ∘ Fin.castSucc = Term.var :=
   funext fun i ↦ Fin.snoc_castSucc _ _ i
+
 theorem eq_symm {n : ℕ} (t₁ t₂ : L.Term (Fin n)) : CoherentProvable T (.eq t₁ t₂) (.eq t₂ t₁) := by
   have he := eq_subst (T := T) t₁ t₂ (.eq (.var (Fin.last n)) (t₁.relabel Fin.castSucc))
   simp only [CoherentFormula.subst, Term.subst, Fin.snoc_last, CoherentFormula.term_subst_relabel,
     snoc_var_castSucc, CoherentFormula.term_subst_var] at he
   exact trans (and_intro (refl _) (eq_refl' _ t₁)) he
+
 theorem eq_trans {n : ℕ} (t₁ t₂ t₃ : L.Term (Fin n)) :
     CoherentProvable T (.and (.eq t₁ t₂) (.eq t₂ t₃)) (.eq t₁ t₃) := by
   have he := eq_subst (T := T) t₂ t₃ (.eq (t₁.relabel Fin.castSucc) (.var (Fin.last n)))
@@ -479,6 +539,7 @@ theorem exMany_mono {m k : ℕ} {φ ψ : CoherentFormula L (m + k)}
     (h : CoherentProvable T φ ψ) :
     CoherentProvable T (CoherentFormula.exMany k φ) (CoherentFormula.exMany k ψ) := by
   induction k with | zero => exact h | succ _ ih => exact ih (ex_mono h)
+
 theorem exMany_elim {m k : ℕ} {φ : CoherentFormula L (m + k)} {ψ : CoherentFormula L m}
     (h : CoherentProvable T φ (ψ.relabel (Fin.castAdd k))) :
     CoherentProvable T (CoherentFormula.exMany k φ) ψ := by
@@ -489,6 +550,7 @@ theorem exMany_elim {m k : ℕ} {φ : CoherentFormula L (m + k)} {ψ : CoherentF
     exact h
   | succ k ih =>
     refine ih (ex_elim ?_); rw [CoherentFormula.weaken, CoherentFormula.relabel_relabel]; exact h
+
 theorem exMany_intro {m k : ℕ} (σ : Fin k → L.Term (Fin m)) (φ : CoherentFormula L (m + k)) :
     CoherentProvable T (φ.subst (CoherentFormula.joinVec Term.var σ))
       (CoherentFormula.exMany k φ) := by
@@ -521,6 +583,7 @@ theorem exMany_intro {m k : ℕ} (σ : Fin k → L.Term (Fin m)) (φ : CoherentF
             show (Fin.natAdd m r.castSucc : Fin (m + k + 1)) = (Fin.natAdd m r).castSucc from
               Fin.ext (by simp), Fin.snoc_castSucc]; simp [Term.subst]
     rwa [heq] at h3
+
 theorem exMany_frobenius {m k : ℕ} (φ : CoherentFormula L (m + k)) (ψ : CoherentFormula L m) :
     CoherentProvable T (.and (CoherentFormula.exMany k φ) ψ)
       (CoherentFormula.exMany k (.and φ (ψ.relabel (Fin.castAdd k)))) := by
@@ -532,17 +595,20 @@ theorem exMany_frobenius {m k : ℕ} (φ : CoherentFormula L (m + k)) (ψ : Cohe
   | succ k ih =>
     refine trans (ih (.ex φ)) (exMany_mono (trans (frobenius φ _) (ex_mono ?_)))
     rw [CoherentFormula.weaken, CoherentFormula.relabel_relabel]; exact refl _
+
 theorem exMany_frobenius_right {m k : ℕ} (ψ : CoherentFormula L m)
     (φ : CoherentFormula L (m + k)) :
     CoherentProvable T (.and ψ (CoherentFormula.exMany k φ))
       (CoherentFormula.exMany k (.and (ψ.relabel (Fin.castAdd k)) φ)) :=
   trans (and_comm _ _) (trans (exMany_frobenius φ ψ) (exMany_mono (and_comm _ _)))
+
 theorem bigAnd_intro {m k : ℕ} {χ : CoherentFormula L m} {f : Fin k → CoherentFormula L m}
     (h : ∀ i : Fin k, CoherentProvable T χ (f i)) :
     CoherentProvable T χ (CoherentFormula.bigAnd f) := by
   induction k with
   | zero => exact top_intro χ
   | succ _ ih => exact and_intro (ih (fun i ↦ h i.castSucc)) (h (Fin.last _))
+
 theorem bigAnd_elim {m k : ℕ} (f : Fin k → CoherentFormula L m) (i : Fin k) :
     CoherentProvable T (CoherentFormula.bigAnd f) (f i) := by
   induction k with
@@ -550,6 +616,7 @@ theorem bigAnd_elim {m k : ℕ} (f : Fin k → CoherentFormula L m) (i : Fin k) 
   | succ _ ih =>
     exact Fin.lastCases (motive := fun j ↦ CoherentProvable T (CoherentFormula.bigAnd f) (f j))
       (and_elim_right _ _) (fun j ↦ trans (and_elim_left _ _) (ih (f ∘ Fin.castSucc) j)) i
+
 theorem bigOr_intro {m k : ℕ} (f : Fin k → CoherentFormula L m) (i : Fin k) :
     CoherentProvable T (f i) (CoherentFormula.bigOr f) := by
   induction k with
@@ -557,6 +624,7 @@ theorem bigOr_intro {m k : ℕ} (f : Fin k → CoherentFormula L m) (i : Fin k) 
   | succ _ ih =>
     exact Fin.lastCases (motive := fun j ↦ CoherentProvable T (f j) (CoherentFormula.bigOr f))
       (or_intro_right _ _) (fun j ↦ trans (ih (f ∘ Fin.castSucc) j) (or_intro_left _ _)) i
+
 theorem bigOr_elim {m k : ℕ} {f : Fin k → CoherentFormula L m} {χ : CoherentFormula L m}
     (h : ∀ i : Fin k, CoherentProvable T (f i) χ) :
     CoherentProvable T (CoherentFormula.bigOr f) χ := by
@@ -716,15 +784,18 @@ private lemma transfer_model {L : FirstOrder.Language.{u, v}} {T : CoherentTheor
 
 private def maxVar {L : FirstOrder.Language.{u, v}} : L.Term ℕ → ℕ
   | .var i => i + 1 | .func _ ts => Finset.univ.sup fun i ↦ maxVar (ts i)
+
 private def clipTerm {L : FirstOrder.Language.{u, v}} :
     ∀ {m : ℕ} (t : L.Term ℕ), maxVar t ≤ m → L.Term (Fin m)
   | _, .var i, h => .var ⟨i, h⟩
   | _, .func f ts, h => .func f fun i ↦
       clipTerm (ts i) (le_trans (Finset.le_sup (f := fun j ↦ maxVar (ts j)) (Finset.mem_univ i)) h)
+
 private lemma clipTerm_relabel {L : FirstOrder.Language.{u, v}} {m₁ m₂ : ℕ} (hle : m₁ ≤ m₂)
     (t : L.Term ℕ) (h : maxVar t ≤ m₁) :
     (clipTerm t h).relabel (Fin.castLE hle) = clipTerm t (le_trans h hle) := by
   induction t with | var _ => rfl | func _ _ ih => simp [clipTerm, ih]
+
 private lemma clipTerm_subst {L : FirstOrder.Language.{u, v}} {l m : ℕ} (t : L.Term (Fin l))
     (ts : Fin l → L.Term ℕ) (h : ∀ i, maxVar (ts i) ≤ m) :
     ∃ h' : maxVar (t.subst ts) ≤ m,

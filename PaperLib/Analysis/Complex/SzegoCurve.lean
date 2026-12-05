@@ -53,29 +53,38 @@ open scoped ENNReal NNReal
 
 /-- The Szegő map $z \mapsto z e^{1 - z}$ on $\mathbb{C}$. -/
 noncomputable def szegoMap (z : ℂ) : ℂ := z * Complex.exp (1 - z)
+
 theorem szegoMap_def (z : ℂ) : szegoMap z = z * Complex.exp (1 - z) := by rfl
+
 @[simp, grind =] theorem szegoMap_apply (z : ℂ) : szegoMap z = z * Complex.exp (1 - z) := by rfl
+
 /-- Modulus of the Szegő map: $\|z e^{1 - z}\| = \|z\| e^{1 - \mathrm{Re}\, z}$. -/
 theorem norm_szegoMap (z : ℂ) : ‖szegoMap z‖ = ‖z‖ * Real.exp (1 - z.re) := by
   rw [szegoMap_def, norm_mul, Complex.norm_exp, sub_re, one_re]
 
 /-- The Szegő curve $\Gamma_{\mathrm{Sz}} = \{z : \|z e^{1 - z}\| = 1,\ \|z\| \le 1\}$. -/
 def szegoCurve : Set ℂ := {z : ℂ | ‖z * Complex.exp (1 - z)‖ = 1 ∧ ‖z‖ ≤ 1}
+
 theorem szegoCurve_def : szegoCurve = {z : ℂ | ‖z * Complex.exp (1 - z)‖ = 1 ∧ ‖z‖ ≤ 1} := by rfl
+
 @[simp, grind =] theorem mem_szegoCurve_iff {z : ℂ} :
     z ∈ szegoCurve ↔ ‖z * Complex.exp (1 - z)‖ = 1 ∧ ‖z‖ ≤ 1 := by rfl
 
 /-- The bounded interior $D_{\mathrm{Sz}} = \{z : \|z\| \le 1,\ \|z e^{1 - z}\| < 1\}$. -/
 def szegoInterior : Set ℂ := {z : ℂ | ‖z‖ ≤ 1 ∧ ‖z * Complex.exp (1 - z)‖ < 1}
+
 theorem szegoInterior_def :
     szegoInterior = {z : ℂ | ‖z‖ ≤ 1 ∧ ‖z * Complex.exp (1 - z)‖ < 1} := by rfl
+
 @[simp, grind =] theorem mem_szegoInterior_iff {z : ℂ} :
     z ∈ szegoInterior ↔ ‖z‖ ≤ 1 ∧ ‖z * Complex.exp (1 - z)‖ < 1 := by rfl
 
 /-- The unbounded exterior $\Omega_{\mathrm{Sz}} = \{z : 1 < \|z\| \lor 1 < \|z e^{1 - z}\|\}$. -/
 def szegoExterior : Set ℂ := {z : ℂ | 1 < ‖z‖ ∨ 1 < ‖z * Complex.exp (1 - z)‖}
+
 theorem szegoExterior_def :
     szegoExterior = {z : ℂ | 1 < ‖z‖ ∨ 1 < ‖z * Complex.exp (1 - z)‖} := by rfl
+
 @[simp, grind =] theorem mem_szegoExterior_iff {z : ℂ} :
     z ∈ szegoExterior ↔ 1 < ‖z‖ ∨ 1 < ‖z * Complex.exp (1 - z)‖ := by rfl
 
@@ -101,16 +110,20 @@ theorem isOpen_szegoInterior : IsOpen szegoInterior := by
 
 /-- The origin lies in `Complex.szegoInterior`. -/
 theorem zero_mem_szegoInterior : (0 : ℂ) ∈ szegoInterior := by simp
+
 /-- `Complex.szegoExterior` is open in `ℂ`. -/
 theorem isOpen_szegoExterior : IsOpen szegoExterior :=
   (isOpen_lt continuous_const continuous_norm).union
     (isOpen_lt continuous_const continuous_norm_mul_exp)
+
 /-- `szegoInterior` and `szegoCurve` are disjoint. -/
 theorem disjoint_szegoInterior_szegoCurve : Disjoint szegoInterior szegoCurve :=
   Set.disjoint_left.mpr fun _ hzI hzC ↦ hzI.2.ne hzC.1
+
 /-- `szegoInterior` and `szegoExterior` are disjoint. -/
 theorem disjoint_szegoInterior_szegoExterior : Disjoint szegoInterior szegoExterior :=
   Set.disjoint_left.mpr fun _ hzI hzE ↦ hzE.elim (not_lt_of_ge hzI.1) (not_lt_of_ge hzI.2.le)
+
 /-- `szegoCurve` and `szegoExterior` are disjoint. -/
 theorem disjoint_szegoCurve_szegoExterior : Disjoint szegoCurve szegoExterior :=
   Set.disjoint_left.mpr fun _ hzC hzE ↦
@@ -131,10 +144,12 @@ theorem szegoInterior_union_szegoCurve_union_szegoExterior :
 theorem isClosed_szegoCurve : IsClosed szegoCurve :=
   (isClosed_eq continuous_norm_mul_exp continuous_const).inter
     (isClosed_le continuous_norm continuous_const)
+
 /-- `Complex.szegoCurve` is compact in `ℂ`. -/
 theorem isCompact_szegoCurve : IsCompact szegoCurve :=
   (isCompact_closedBall (0 : ℂ) 1).of_isClosed_subset isClosed_szegoCurve fun _ hz ↦
     Metric.mem_closedBall.mpr (by simpa using hz.2)
+
 /-- The origin does not belong to `Complex.szegoCurve`. -/
 theorem zero_notMem_szegoCurve : (0 : ℂ) ∉ szegoCurve := by simp
 
@@ -198,12 +213,15 @@ private lemma exists_szegoRadius (θ : ℝ) :
 
 /-- The polar radius $\rho(\theta) \in [e^{-2}, 1]$ of $\Gamma_{\mathrm{Sz}}$ at angle $\theta$. -/
 noncomputable def szegoRadius (θ : ℝ) : ℝ := (exists_szegoRadius θ).choose
+
 /-- Defining implicit equation of `Complex.szegoRadius`. -/
 theorem szegoRadius_spec (θ : ℝ) :
     szegoRadius θ * Real.exp (1 - szegoRadius θ * Real.cos θ) = 1 :=
   (exists_szegoRadius θ).choose_spec.2
+
 private lemma szegoRadius_mem_Icc_zero_one (θ : ℝ) : szegoRadius θ ∈ Set.Icc (0 : ℝ) 1 :=
   (exists_szegoRadius θ).choose_spec.1
+
 /-- Uniqueness of `Complex.szegoRadius` on $[0, 1]$. -/
 theorem eq_szegoRadius_of_mem_Icc {θ ρ : ℝ} (hρ : ρ ∈ Set.Icc (0 : ℝ) 1)
     (heq : ρ * Real.exp (1 - ρ * Real.cos θ) = 1) : ρ = szegoRadius θ :=
@@ -234,14 +252,17 @@ theorem log_szegoRadius (θ : ℝ) : Real.log (szegoRadius θ) = szegoRadius θ 
 /-- Evaluation of `Complex.szegoRadius` at `0`. -/
 @[simp, grind =] theorem szegoRadius_zero : szegoRadius 0 = 1 :=
   (eq_szegoRadius_of_mem_Icc ⟨zero_le_one, le_rfl⟩ (by simp)).symm
+
 /-- $2\pi$-periodicity of `Complex.szegoRadius`. -/
 theorem szegoRadius_add_two_pi (θ : ℝ) : szegoRadius (θ + 2 * Real.pi) = szegoRadius θ :=
   (eq_szegoRadius_of_mem_Icc (szegoRadius_mem_Icc_zero_one θ)
     (by simpa [Real.cos_add_two_pi] using szegoRadius_spec θ)).symm
+
 /-- Evenness of `Complex.szegoRadius`. -/
 @[simp, grind =] theorem szegoRadius_neg (θ : ℝ) : szegoRadius (-θ) = szegoRadius θ :=
   (eq_szegoRadius_of_mem_Icc (szegoRadius_mem_Icc_zero_one θ)
     (by simpa [Real.cos_neg] using szegoRadius_spec θ)).symm
+
 /-- Characterization of the corner point: $\rho(\theta) = 1 \iff \cos\theta = 1$. -/
 theorem szegoRadius_eq_one_iff {θ : ℝ} : szegoRadius θ = 1 ↔ Real.cos θ = 1 := by
   refine ⟨fun h ↦ ?_, fun h ↦ (eq_szegoRadius_of_mem_Icc ⟨zero_le_one, le_rfl⟩ (by simp [h])).symm⟩
@@ -427,32 +448,40 @@ theorem lipschitzWith_one_szegoRadius : LipschitzWith 1 szegoRadius := by
 /-- Polar parametrization $\gamma(\theta) = \rho(\theta) e^{\mathrm{i}\theta}$ of
 $\Gamma_{\mathrm{Sz}}$. -/
 noncomputable def szegoParam (θ : ℝ) : ℂ := (szegoRadius θ : ℂ) * Complex.exp (θ * Complex.I)
+
 theorem szegoParam_def (θ : ℝ) :
     szegoParam θ = (szegoRadius θ : ℂ) * Complex.exp (θ * Complex.I) := by rfl
+
 /-- Global continuity of `Complex.szegoParam`. -/
 theorem continuous_szegoParam : Continuous szegoParam :=
   (Complex.continuous_ofReal.comp continuous_szegoRadius).mul
     (Complex.continuous_exp.comp (Complex.continuous_ofReal.mul continuous_const))
+
 /-- Evaluation of `Complex.szegoParam` at `0`. -/
 @[simp, grind =] theorem szegoParam_zero : szegoParam 0 = 1 := by simp [szegoParam_def]
+
 /-- Modulus of `Complex.szegoParam`: $\|\gamma(\theta)\| = \rho(\theta)$. -/
 theorem norm_szegoParam (θ : ℝ) : ‖szegoParam θ‖ = szegoRadius θ := by
   rw [szegoParam_def, norm_mul, Complex.norm_real, Real.norm_of_nonneg (szegoRadius_pos θ).le,
     Complex.norm_exp_ofReal_mul_I, mul_one]
+
 /-- Real part of `Complex.szegoParam`: $\mathrm{Re}\,\gamma(\theta) = \rho(\theta)\cos\theta$. -/
 theorem szegoParam_re (θ : ℝ) : (szegoParam θ).re = szegoRadius θ * Real.cos θ := by
   rw [szegoParam_def, Complex.exp_mul_I, mul_add]
   simp [Complex.cos_ofReal_re, Complex.sin_ofReal_im]
+
 /-- Imaginary part of `Complex.szegoParam`:
 $\mathrm{Im}\,\gamma(\theta) = \rho(\theta)\sin\theta$. -/
 theorem szegoParam_im (θ : ℝ) : (szegoParam θ).im = szegoRadius θ * Real.sin θ := by
   rw [szegoParam_def, Complex.exp_mul_I, mul_add, ← mul_assoc]
   simp [Complex.cos_ofReal_im, Complex.sin_ofReal_re]
+
 /-- Every point `szegoParam θ` lies on `Complex.szegoCurve`. -/
 theorem szegoParam_mem_szegoCurve (θ : ℝ) : szegoParam θ ∈ szegoCurve := by
   rw [mem_szegoCurve_iff, norm_mul, Complex.norm_exp, sub_re, one_re, norm_szegoParam,
     szegoParam_re]
   exact ⟨szegoRadius_spec θ, (szegoRadius_mem_Icc θ).2⟩
+
 /-- Periodicity of `Complex.szegoParam` at $\pm \pi$. -/
 theorem szegoParam_neg_pi_eq_pi : szegoParam (-Real.pi) = szegoParam Real.pi := by
   have hrad : szegoRadius (-Real.pi) = szegoRadius Real.pi := by
@@ -625,13 +654,16 @@ theorem isPreconnected_szegoExterior : IsPreconnected szegoExterior := by
 
 /-- Monotone angular phase $\psi(\theta) = \theta - \rho(\theta)\sin\theta$. -/
 noncomputable def szegoPhase (θ : ℝ) : ℝ := θ - szegoRadius θ * Real.sin θ
+
 theorem szegoPhase_def (θ : ℝ) : szegoPhase θ = θ - szegoRadius θ * Real.sin θ := by rfl
+
 @[simp, grind =] theorem szegoPhase_apply (θ : ℝ) :
     szegoPhase θ = θ - szegoRadius θ * Real.sin θ := by rfl
 
 /-- Angular probability density of `Complex.szegoMeasure` on $(-\pi, \pi]$. -/
 noncomputable def szegoDensity (θ : ℝ) : ℝ :=
   if Real.cos θ = 1 then 0 else (2 * Real.pi)⁻¹ * (‖1 - szegoParam θ‖ ^ 2 / (1 - (szegoParam θ).re))
+
 theorem szegoDensity_def (θ : ℝ) : szegoDensity θ = if Real.cos θ = 1 then 0
     else (2 * Real.pi)⁻¹ * (‖1 - szegoParam θ‖ ^ 2 / (1 - (szegoParam θ).re)) := by rfl
 
@@ -760,10 +792,12 @@ noncomputable def szegoMeasure : ProbabilityMeasure ℂ :=
   ⟨szegoParamMeasure.map szegoParam, ⟨by
     rw [Measure.map_apply continuous_szegoParam.measurable MeasurableSet.univ]
     exact isProbabilityMeasure_szegoParamMeasure.measure_univ⟩⟩
+
 /-- Underlying Borel measure of `Complex.szegoMeasure`. -/
 theorem coe_szegoMeasure : (szegoMeasure : Measure ℂ) =
     ((volume.restrict (Set.Ioc (-Real.pi) Real.pi)).withDensity
       (fun θ ↦ ENNReal.ofReal (szegoDensity θ))).map szegoParam := by rfl
+
 /-- `Complex.szegoMeasure` assigns measure zero to $\Gamma_{\mathrm{Sz}}^c$. -/
 theorem szegoMeasure_compl_szegoCurve : (szegoMeasure : Measure ℂ) szegoCurveᶜ = 0 := by
   rw [coe_szegoMeasure, Measure.map_apply continuous_szegoParam.measurable
@@ -771,6 +805,7 @@ theorem szegoMeasure_compl_szegoCurve : (szegoMeasure : Measure ℂ) szegoCurve�
   have hemp : szegoParam ⁻¹' szegoCurveᶜ = ∅ :=
     Set.eq_empty_iff_forall_notMem.mpr fun θ hθ ↦ hθ (szegoParam_mem_szegoCurve θ)
   simp [hemp]
+
 /-- The closed support of `Complex.szegoMeasure` is contained in $\Gamma_{\mathrm{Sz}}$. -/
 theorem support_szegoMeasure_subset_szegoCurve :
     (szegoMeasure : Measure ℂ).support ⊆ szegoCurve := fun z hz ↦

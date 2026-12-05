@@ -1259,27 +1259,39 @@ theorem IsEP.cauchyDual {T : AdjointableEnd A E} (hT : IsEP T) :
 section ComplexWitnesses
 
 private local instance instPartialOrderComplex : PartialOrder ℂ := Complex.partialOrder
+
 private local instance instStarOrderedRingComplex : StarOrderedRing ℂ := RCLike.toStarOrderedRing
+
 private noncomputable local instance instNormedAddCommGroupComplex {J : Type} :
     NormedAddCommGroup (StandardModule ℂ J) := StandardModule.instNormedAddCommGroup
+
 private noncomputable local instance instNormedSpaceComplex {J : Type} :
     NormedSpace ℂ (StandardModule ℂ J) := StandardModule.instNormedSpaceComplex
+
 private noncomputable local instance instCStarModuleComplex {J : Type} :
     CStarModule ℂ (StandardModule ℂ J) := StandardModule.instCStarModule
+
 private local instance instCompleteSpaceComplex {J : Type} :
     CompleteSpace (StandardModule ℂ J) := StandardModule.instCompleteSpace
+
 private noncomputable local instance instZeroEndComplex {J : Type} :
     Zero (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instZero
+
 private noncomputable local instance instOneEndComplex {J : Type} :
     One (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instOne
+
 private noncomputable local instance instMulEndComplex {J : Type} :
     Mul (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instMul
+
 private noncomputable local instance instRingEndComplex {J : Type} :
     Ring (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instRing
+
 private noncomputable local instance instStarEndComplex {J : Type} :
     Star (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instStar
+
 private noncomputable local instance instStarRingEndComplex {J : Type} :
     StarRing (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instStarRing
+
 private noncomputable local instance instCStarRingEndComplex {J : Type} :
     CStarRing (AdjointableEnd ℂ (StandardModule ℂ J)) := AdjointableMap.instCStarRing
 

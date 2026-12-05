@@ -48,47 +48,62 @@ section ListPolyEngine
 
 /-- Kernel-transparent rational addition via `mkRat`. -/
 def ratAdd (a b : ℚ) : ℚ := mkRat (a.num * b.den + b.num * a.den) (a.den * b.den)
+
 /-- Kernel-transparent rational multiplication via `mkRat`. -/
 def ratMul (a b : ℚ) : ℚ := mkRat (a.num * b.num) (a.den * b.den)
+
 /-- Kernel-transparent rational division via `Rat.divInt`. -/
 def ratDiv (a b : ℚ) : ℚ := Rat.divInt (a.num * b.den) (a.den * b.num)
 
 private lemma ratAdd_eq (a b : ℚ) : ratAdd a b = a + b := (Rat.add_def' a b).symm
+
 private lemma ratMul_eq (a b : ℚ) : ratMul a b = a * b := (Rat.mul_eq_mkRat a b).symm
+
 private lemma ratDiv_eq (a b : ℚ) : ratDiv a b = a / b := (Rat.div_def' a b).symm
 
 /-- Realize a coefficient list `[a₀, a₁, …] : List ℚ` as $\sum_i a_i X^i \in \mathbb{Q}[X]$. -/
 noncomputable def ratListToPoly (l : List ℚ) : ℚ[X] := l.foldr (fun a p ↦ C a + X * p) 0
+
 /-- Realize a coefficient list `[a₀, a₁, …] : List ℤ` as $\sum_i a_i X^i \in \mathbb{Z}[X]$. -/
 noncomputable def intListToPoly (l : List ℤ) : ℤ[X] := l.foldr (fun a p ↦ C a + X * p) 0
+
 /-- Horner evaluation of a rational coefficient list `p : List ℚ` at `x : ℚ`. -/
 def polyEval (p : List ℚ) (x : ℚ) : ℚ := p.foldr (fun a acc ↦ ratAdd a (ratMul x acc)) 0
 
 @[simp, grind =] lemma ratListToPoly_nil : ratListToPoly [] = 0 := rfl
+
 @[simp, grind =] lemma ratListToPoly_cons (a : ℚ) (l : List ℚ) :
     ratListToPoly (a :: l) = C a + X * ratListToPoly l := rfl
+
 @[simp, grind =] lemma intListToPoly_nil : intListToPoly [] = 0 := rfl
+
 @[simp, grind =] lemma intListToPoly_cons (a : ℤ) (l : List ℤ) :
     intListToPoly (a :: l) = C a + X * intListToPoly l := rfl
+
 @[simp, grind =] lemma polyEval_nil (x : ℚ) : polyEval [] x = 0 := rfl
+
 @[simp, grind =] lemma polyEval_cons (a : ℚ) (l : List ℚ) (x : ℚ) :
     polyEval (a :: l) x = a + x * polyEval l x := by
   change ratAdd a (ratMul x (polyEval l x)) = _; rw [ratAdd_eq, ratMul_eq]
 
 private lemma ratListToPoly_eq_ofCoeffList (l : List ℚ) : ratListToPoly l = ofCoeffList l := by
   induction l with | nil => simp | cons _ _ ih => simp [ofCoeffList_cons, ih]
+
 private lemma intListToPoly_eq_ofCoeffList (l : List ℤ) : intListToPoly l = ofCoeffList l := by
   induction l with | nil => simp | cons _ _ ih => simp [ofCoeffList_cons, ih]
 
 @[simp, grind =] lemma coeff_ratListToPoly (l : List ℚ) (n : ℕ) :
     (ratListToPoly l).coeff n = l[n]?.getD 0 := by
   rw [ratListToPoly_eq_ofCoeffList, coeff_ofCoeffList, List.getD_eq_getElem?_getD]
+
 @[simp, grind =] lemma coeff_intListToPoly (l : List ℤ) (n : ℕ) :
     (intListToPoly l).coeff n = l[n]?.getD 0 := by
   rw [intListToPoly_eq_ofCoeffList, coeff_ofCoeffList, List.getD_eq_getElem?_getD]
+
 @[simp, grind =] lemma eval_ratListToPoly (l : List ℚ) (x : ℚ) :
     (ratListToPoly l).eval x = polyEval l x := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 @[simp] lemma intListToPoly_map_rat (l : List ℤ) :
     (intListToPoly l).map (Int.castRingHom ℚ) = ratListToPoly (l.map (Int.cast : ℤ → ℚ)) := by
   rw [intListToPoly_eq_ofCoeffList, ratListToPoly_eq_ofCoeffList, map_ofCoeffList]; rfl
@@ -102,6 +117,7 @@ def polyTrim : List ℚ → List ℚ
   | [] => [] | a :: l => match polyTrim l with | [] => if a == 0 then [] else [a] | t => a :: t
 
 @[simp, grind =] lemma polyTrim_nil : polyTrim [] = [] := rfl
+
 private lemma polyTrim_cons (a : ℚ) (l : List ℚ) : polyTrim (a :: l) =
     match polyTrim l with | [] => if a == 0 then [] else [a] | t => a :: t := rfl
 
@@ -162,13 +178,17 @@ private lemma polyTrim_polyTrim (p : List ℚ) : polyTrim (polyTrim p) = polyTri
 /-- Pointwise addition of rational coefficient lists. -/
 def polyAdd : List ℚ → List ℚ → List ℚ
   | [], q => q | p, [] => p | a :: p, b :: q => ratAdd a b :: polyAdd p q
+
 /-- Negation of a rational coefficient list. -/
 def polyNeg (p : List ℚ) : List ℚ := p.map (- ·)
+
 /-- Subtraction of rational coefficient lists. -/
 def polySub (p q : List ℚ) : List ℚ := polyAdd p (polyNeg q)
+
 /-- Multiplication of rational coefficient lists. -/
 def polyMul : List ℚ → List ℚ → List ℚ
   | [], _ => [] | a :: p, q => polyAdd (q.map (ratMul a)) (0 :: polyMul p q)
+
 /-- Formal derivative of a rational coefficient list. -/
 def polyDeriv : List ℚ → List ℚ
   | [] => [] | _ :: l => (l.zipIdx 1).map fun x ↦ ratMul (Rat.ofInt (x.2 : ℤ)) x.1
@@ -311,6 +331,7 @@ private lemma polyDivMod_spec (p q : List ℚ) :
 /-- Agreement of the quotient `(polyDivMod p q).1` with `/` in `ℚ[X]`. -/
 theorem ratListToPoly_polyDivMod_fst (p q : List ℚ) :
     ratListToPoly (polyDivMod p q).1 = ratListToPoly p / ratListToPoly q := (polyDivMod_spec p q).1
+
 /-- Agreement of the remainder `(polyDivMod p q).2` with `%` in `ℚ[X]`. -/
 theorem ratListToPoly_polyDivMod_snd (p q : List ℚ) :
     ratListToPoly (polyDivMod p q).2 = ratListToPoly p % ratListToPoly q := (polyDivMod_spec p q).2
@@ -457,6 +478,7 @@ private lemma signListVar_eq (l : List SignType) : signListVar l = List.signVari
 /-- Computable sign variations at $+\infty$ of a list of rational coefficient lists. -/
 def polySignVarTop (cs : List (List ℚ)) : ℕ :=
   signListVar (cs.map fun p ↦ ratSign ((polyTrim p).getLastD 0))
+
 /-- Computable sign variations at $-\infty$ of a list of rational coefficient lists. -/
 def polySignVarBot (cs : List (List ℚ)) : ℕ :=
   signListVar (cs.map fun p ↦

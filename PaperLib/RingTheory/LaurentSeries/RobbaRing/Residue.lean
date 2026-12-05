@@ -272,11 +272,14 @@ def logDeriv : AnnulusRing K r R →ₗ[K] AnnulusRing K r R where
 
 @[simp] theorem logDeriv_coeff (f : AnnulusRing K r R) (n : ℤ) :
     (logDeriv f).coeff n = (n : K) * f.coeff n := rfl
+
 @[simp] theorem logDeriv_monomial (m : ℤ) (c : K) :
     logDeriv (monomial m c : AnnulusRing K r R) = monomial m ((m : K) * c) := by
   ext n; by_cases h : n = m <;> simp [h]
+
 @[simp] theorem logDeriv_T : logDeriv (T : AnnulusRing K r R) = T := by
   ext n; by_cases h : n = 1 <;> simp [h]
+
 @[simp] theorem logDeriv_TInv : logDeriv (TInv : AnnulusRing K r R) = -TInv := by
   ext n; by_cases h : n = -1 <;> simp [h]
 
@@ -329,6 +332,7 @@ theorem resPairing_skew (f g : AnnulusRing K r R) : resPairing f g = -resPairing
 
 @[simp] theorem resPairing_algebraMap_right (f : AnnulusRing K r R) (c : K) :
     resPairing f (algebraMap K (AnnulusRing K r R) c) = 0 := by simp [resPairing_apply]
+
 @[simp] theorem resPairing_algebraMap_left (c : K) (g : AnnulusRing K r R) :
     resPairing (algebraMap K (AnnulusRing K r R) c) g = 0 := by
   rw [resPairing_skew, resPairing_algebraMap_right, neg_zero]
@@ -400,11 +404,14 @@ def logDeriv : RobbaRing K →ₗ[K] RobbaRing K where
 
 @[simp] theorem logDeriv_coeff (f : RobbaRing K) (n : ℤ) :
     (logDeriv f).coeff n = (n : K) * f.coeff n := rfl
+
 @[simp] theorem logDeriv_monomial (m : ℤ) (c : K) :
     logDeriv (monomial m c : RobbaRing K) = monomial m ((m : K) * c) := by
   ext n; by_cases h : n = m <;> simp [h]
+
 @[simp] theorem logDeriv_T : logDeriv (T : RobbaRing K) = T := by
   ext n; by_cases h : n = 1 <;> simp [h]
+
 @[simp] theorem logDeriv_TInv : logDeriv (TInv : RobbaRing K) = -TInv := by
   ext n; by_cases h : n = -1 <;> simp [h]
 
@@ -426,6 +433,7 @@ noncomputable def logAntideriv [CharZero K] : RobbaRing K →ₗ[K] RobbaRing K 
 
 @[simp] theorem logAntideriv_coeff [CharZero K] (f : RobbaRing K) (n : ℤ) :
     (logAntideriv f).coeff n = (n : K)⁻¹ * f.coeff n := rfl
+
 theorem logAntideriv_coeff_zero [CharZero K] (f : RobbaRing K) :
     (logAntideriv f).coeff 0 = 0 := by simp
 
@@ -447,6 +455,7 @@ noncomputable def logDerivZeroConstEquiv [CharZero K] :
 
 @[simp] theorem logDerivZeroConstEquiv_apply [CharZero K] (f : zeroConstSubmodule K) :
     (logDerivZeroConstEquiv f : RobbaRing K) = logDeriv f.1 := rfl
+
 @[simp] theorem logDerivZeroConstEquiv_symm_apply [CharZero K] (f : zeroConstSubmodule K) :
     (logDerivZeroConstEquiv.symm f : RobbaRing K) = logAntideriv f.1 := rfl
 
@@ -468,6 +477,7 @@ noncomputable def logDerivNegPartEquiv [CharZero K] :
 
 @[simp] theorem logDerivNegPartEquiv_apply [CharZero K] (f : negPartSubmodule K) :
     (logDerivNegPartEquiv f : RobbaRing K) = logDeriv f.1 := rfl
+
 @[simp] theorem logDerivNegPartEquiv_symm_apply [CharZero K] (f : negPartSubmodule K) :
     (logDerivNegPartEquiv.symm f : RobbaRing K) = logAntideriv f.1 := rfl
 
@@ -685,6 +695,7 @@ theorem resPairing_skew (f g : RobbaRing K) : resPairing f g = -resPairing g f :
 
 @[simp] theorem resPairing_algebraMap_right (f : RobbaRing K) (c : K) :
     resPairing f (algebraMap K (RobbaRing K) c) = 0 := by simp [resPairing_apply]
+
 @[simp] theorem resPairing_algebraMap_left (c : K) (g : RobbaRing K) :
     resPairing (algebraMap K (RobbaRing K) c) g = 0 := by
   rw [resPairing_skew, resPairing_algebraMap_right, neg_zero]

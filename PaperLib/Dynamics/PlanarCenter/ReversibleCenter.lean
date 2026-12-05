@@ -121,6 +121,7 @@ private noncomputable def scaleYCLE (c : ℝ) (hc : c ≠ 0) : (ℝ × ℝ) ≃L
 
 private lemma scaleYCLE_apply (c : ℝ) (hc : c ≠ 0) (q : ℝ × ℝ) :
     scaleYCLE c hc q = (q.1, c * q.2) := rfl
+
 private lemma scaleYCLE_symm_apply (c : ℝ) (hc : c ≠ 0) (q : ℝ × ℝ) :
     (scaleYCLE c hc).symm q = (q.1, c⁻¹ * q.2) := rfl
 
@@ -296,9 +297,12 @@ end InvolutionDiagonalization
 section SkewReversibleCenter
 
 private def sqSum (q : ℝ × ℝ) : ℝ := q.1 ^ 2 + q.2 ^ 2
+
 private lemma sqSum_nonneg (q : ℝ × ℝ) : 0 ≤ sqSum q := by unfold sqSum; positivity
+
 private lemma sqSum_planarFlipY (q : ℝ × ℝ) : sqSum (planarFlipY q) = sqSum q := by
   simp [sqSum, planarFlipY_apply]
+
 private lemma sqSum_pos_of_ne {q : ℝ × ℝ} (hq : q ≠ (0, 0)) : 0 < sqSum q := by
   unfold sqSum; by_contra hle; push Not at hle
   exact hq (Prod.ext (by nlinarith [sq_nonneg q.1, sq_nonneg q.2])

@@ -85,7 +85,9 @@ def listArcs : List V → List (V × V)
   | u :: v :: rest => (u, v) :: listArcs (v :: rest)
 
 @[simp] theorem listArcs_nil : listArcs ([] : List V) = [] := rfl
+
 @[simp] theorem listArcs_singleton (u : V) : listArcs [u] = [] := rfl
+
 @[simp] theorem listArcs_cons_cons (u v : V) (rest : List V) :
     listArcs (u :: v :: rest) = (u, v) :: listArcs (v :: rest) := rfl
 

@@ -466,7 +466,7 @@ lemma integral_spatialLinearInterp_rpow32_le {Ω : Type*} [MeasurableSpace Ω]
     exact mul_le_mul_of_nonneg_left h1 (by positivity)
   linarith
 
-/-- Uniform-in-`N` `L^{32}` spatial increment bound
+/-- Uniform-in-`N` `L^{32}` spatial increment bound for `spatialLinearInterp`,
 `∫ |I_N(U)(x₂) - I_N(U)(x₁)|^{32} ≤ C |x₂ - x₁|^8` for `x₁, x₂ ∈ [-K, K]`. -/
 lemma integral_spatialLinearInterp_space_rpow32_le {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {N : ℕ} (hN : 1 ≤ N) {U : ℤ → Ω → ℝ}

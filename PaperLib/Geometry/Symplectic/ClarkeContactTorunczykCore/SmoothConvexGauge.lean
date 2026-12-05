@@ -55,7 +55,9 @@ namespace PaperLib.SymplecticFloer.ClarkeContactTorunczykCore
 section HilbertGradient
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Phase (n : ℕ) := E n × E n
+
 private abbrev PhaseEuc (n : ℕ) := EuclideanSpace ℝ (Fin (n + n))
 
 private noncomputable def phaseEquiv (n : ℕ) : PhaseEuc n ≃L[ℝ] Phase n :=
@@ -273,51 +275,71 @@ variable {n : ℕ} (G : SmoothConvexGauge n)
 
 /-- The Minkowski gauge $j_K(z) = \inf \{t > 0 \mid z \in t K\}$. -/
 noncomputable def j : ℝ := gauge G.K z
+
 theorem j_def : G.j = gauge G.K := by rfl
+
 @[grind =] theorem j_apply : G.j z = gauge G.K z := by rfl
 
 /-- The quadratic Hamiltonian $H(z) = \frac{1}{2} j_K(z)^2$. -/
 noncomputable def H : ℝ := (1 / 2 : ℝ) * (G.j z) ^ 2
+
 theorem H_def : G.H = fun x ↦ (1 / 2 : ℝ) * (G.j x) ^ 2 := by rfl
+
 @[grind =] theorem H_apply : G.H z = (1 / 2 : ℝ) * (G.j z) ^ 2 := by rfl
 
 /-- The `symplecticInner`-gradient of `G.H`. -/
 noncomputable def gradH : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
   symplecticGrad G.H z
+
 theorem gradH_def : G.gradH = symplecticGrad G.H := by rfl
+
 @[grind =] theorem gradH_apply : G.gradH z = symplecticGrad G.H z := by rfl
 
 /-- The Legendre dual quadratic Hamiltonian $H^*(w) = \frac{1}{2} h_K(w)^2$. -/
 noncomputable def HStar : ℝ := (1 / 2 : ℝ) * (TauCeti.symplecticSupportFun G.K w) ^ 2
+
 theorem HStar_def :
     G.HStar = fun x ↦ (1 / 2 : ℝ) * (TauCeti.symplecticSupportFun G.K x) ^ 2 := by rfl
+
 @[grind =] theorem HStar_apply :
     G.HStar w = (1 / 2 : ℝ) * (TauCeti.symplecticSupportFun G.K w) ^ 2 := by rfl
 
 /-- The inverse of `G.gradH`, equal to the `symplecticInner`-gradient of `G.HStar`. -/
 noncomputable def gradHStar : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
   Function.invFun G.gradH w
+
 theorem gradHStar_def : G.gradHStar = Function.invFun G.gradH := by rfl
 
 theorem zero_mem_K : (0 : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ∈ G.K :=
   interior_subset G.zero_mem_interior_K
+
 theorem nonempty_K : G.K.Nonempty := ⟨0, G.zero_mem_K⟩
+
 theorem isBounded_K : Bornology.IsBounded G.K := G.isCompact_K.isBounded
+
 theorem isClosed_K : IsClosed G.K := G.isCompact_K.isClosed
+
 theorem absorbent_K : Absorbent ℝ G.K :=
   absorbent_nhds_zero (mem_interior_iff_mem_nhds.mp G.zero_mem_interior_K)
+
 theorem j_nonneg : 0 ≤ G.j z := by rw [j_apply]; exact gauge_nonneg z
+
 @[simp] theorem j_zero : G.j 0 = 0 := by rw [j_apply, gauge_zero]
+
 @[simp] theorem H_zero : G.H 0 = 0 := by rw [H_apply, j_zero]; norm_num
+
 @[simp] theorem HStar_zero : G.HStar 0 = 0 := by
   have h0 : TauCeti.symplecticSupportFun G.K 0 = 0 := by
     simpa using TauCeti.symplecticSupportFun_smul_right G.nonempty_K G.isBounded_K
       (le_refl (0 : ℝ)) (0 : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
   rw [HStar_apply, h0]; norm_num
+
 theorem j_smul {c : ℝ} (hc : 0 ≤ c) : G.j (c • z) = c * G.j z := by
   simpa [j_apply, smul_eq_mul] using gauge_smul_of_nonneg (s := G.K) hc z
+
 theorem j_add_le : G.j (z₁ + z₂) ≤ G.j z₁ + G.j z₂ := by
   simp only [j_apply]; exact gauge_add_le G.convex_K G.absorbent_K z₁ z₂
+
 theorem mem_K_iff : z ∈ G.K ↔ G.j z ≤ 1 :=
   mem_closed_convex_iff_gauge_le_one G.isClosed_K G.convex_K G.zero_mem_interior_K z
 
@@ -350,11 +372,15 @@ theorem continuous_j : Continuous G.j := by
 
 theorem contDiffAt_j {z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)} (hz : z ≠ 0) :
     ContDiffAt ℝ ∞ G.j z := G.j_def ▸ G.contDiffOn_gauge.contDiffAt (isOpen_ne.mem_nhds hz)
+
 theorem H_nonneg : 0 ≤ G.H z := by rw [H_apply]; positivity
+
 theorem H_smul {c : ℝ} (hc : 0 ≤ c) : G.H (c • z) = c ^ 2 * G.H z := by
   rw [H_apply, H_apply, G.j_smul z hc]; ring
+
 theorem contDiffOn_H : ContDiffOn ℝ ∞ G.H {x | x ≠ 0} := by
   rw [G.H_def, G.j_def]; exact contDiffOn_const.mul (G.contDiffOn_gauge.pow 2)
+
 theorem contDiffAt_H {z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)} (hz : z ≠ 0) :
     ContDiffAt ℝ ∞ G.H z := G.contDiffOn_H.contDiffAt (isOpen_ne.mem_nhds hz)
 
@@ -373,8 +399,10 @@ theorem hasFDerivAt_H_zero :
 theorem differentiable_H : Differentiable ℝ G.H := fun x ↦
   if hx : x = 0 then hx ▸ G.hasFDerivAt_H_zero.differentiableAt
   else (G.contDiffAt_H hx).differentiableAt (by simp)
+
 theorem hasFDerivAt_H : HasFDerivAt G.H (symplecticInnerCLM (G.gradH z)) z :=
   G.gradH_apply z ▸ hasFDerivAt_symplecticGrad (G.differentiable_H z)
+
 @[simp] theorem gradH_zero : G.gradH 0 = 0 := by
   rw [gradH_apply]; refine symplecticGrad_eq_of_hasFDerivAt ?_
   convert G.hasFDerivAt_H_zero using 1; exact ContinuousLinearMap.ext fun v ↦ by simp
@@ -648,8 +676,10 @@ theorem bijective_gradH : Bijective G.gradH := by
 
 @[simp] theorem gradH_gradHStar : G.gradH (G.gradHStar w) = w :=
   Function.rightInverse_invFun G.bijective_gradH.surjective w
+
 @[simp] theorem gradHStar_gradH : G.gradHStar (G.gradH z) = z :=
   Function.leftInverse_invFun G.bijective_gradH.injective z
+
 theorem gradHStar_smul {c : ℝ} (hc : 0 ≤ c) : G.gradHStar (c • w) = c • G.gradHStar w :=
   G.bijective_gradH.injective (by rw [G.gradH_gradHStar, G.gradH_smul _ hc, G.gradH_gradHStar])
 

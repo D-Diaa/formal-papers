@@ -42,60 +42,82 @@ variable {X : Type u} {Y : Type v} [MetricSpace X] [PseudoMetricSpace Y]
 /-- Extended `ℝ≥0∞`-valued variable-exponent Hölder seminorm of `f : X → Y` for `α : X → ℝ`. -/
 def eVarHolderSeminorm (α : X → ℝ) (f : X → Y) : ℝ≥0∞ :=
   ⨆ (x : X) (y : X) (_ : x ≠ y), ENNReal.ofReal (dist (f x) (f y) / dist x y ^ α x)
+
 /-- Global variable-exponent Hölder membership predicate for `α : X → ℝ` and `f : X → Y`. -/
 def MemVarHolder (α : X → ℝ) (f : X → Y) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ ⦃x y : X⦄, x ≠ y → dist (f x) (f y) ≤ C * dist x y ^ α x
+
 /-- `ℝ≥0`-valued variable-exponent Hölder seminorm (defaulting to `0` at `⊤`). -/
 def nnVarHolderSeminorm (α : X → ℝ) (f : X → Y) : ℝ≥0 := (eVarHolderSeminorm α f).toNNReal
+
 /-- Real-valued variable-exponent Hölder seminorm (defaulting to `0` at `⊤`). -/
 def varHolderSeminorm (α : X → ℝ) (f : X → Y) : ℝ := (nnVarHolderSeminorm α f : ℝ)
+
 /-- Explicit supremum formula for `eVarHolderSeminorm`. -/
 theorem eVarHolderSeminorm_def (α : X → ℝ) (f : X → Y) : eVarHolderSeminorm α f =
     ⨆ (x : X) (y : X) (_ : x ≠ y), ENNReal.ofReal (dist (f x) (f y) / dist x y ^ α x) := by rfl
+
 /-- Explicit existential characterization of `MemVarHolder`. -/
 theorem memVarHolder_def (α : X → ℝ) (f : X → Y) : MemVarHolder α f ↔
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ⦃x y : X⦄, x ≠ y → dist (f x) (f y) ≤ C * dist x y ^ α x := by rfl
+
 /-- Explicit formula for `nnVarHolderSeminorm`. -/
 theorem nnVarHolderSeminorm_def (α : X → ℝ) (f : X → Y) :
     nnVarHolderSeminorm α f = (eVarHolderSeminorm α f).toNNReal := by rfl
+
 /-- Explicit formula for `varHolderSeminorm`. -/
 theorem varHolderSeminorm_def (α : X → ℝ) (f : X → Y) :
     varHolderSeminorm α f = (nnVarHolderSeminorm α f : ℝ) := by rfl
+
 /-- The real variable-exponent Hölder seminorm is nonnegative. -/
 theorem varHolderSeminorm_nonneg (α : X → ℝ) (f : X → Y) : 0 ≤ varHolderSeminorm α f :=
   NNReal.coe_nonneg _
+
 @[simp, grind =] theorem eVarHolderSeminorm_const (α : X → ℝ) (c : Y) :
     eVarHolderSeminorm α (Function.const X c) = 0 := by simp [eVarHolderSeminorm_def]
+
 @[simp, grind =] theorem eVarHolderSeminorm_zero [Zero Y] (α : X → ℝ) :
     eVarHolderSeminorm α (0 : X → Y) = 0 := eVarHolderSeminorm_const α 0
+
 @[simp] theorem eVarHolderSeminorm_of_subsingleton [Subsingleton X] (α : X → ℝ) (f : X → Y) :
     eVarHolderSeminorm α f = 0 := by
   rw [eVarHolderSeminorm_def]; exact le_antisymm
     (iSup_le fun x ↦ iSup_le fun y ↦ iSup_le fun hxy ↦ (hxy (Subsingleton.elim x y)).elim) zero_le
+
 @[simp, grind =] theorem nnVarHolderSeminorm_const (α : X → ℝ) (c : Y) :
     nnVarHolderSeminorm α (Function.const X c) = 0 := by simp [nnVarHolderSeminorm_def]
+
 @[simp, grind =] theorem nnVarHolderSeminorm_zero [Zero Y] (α : X → ℝ) :
     nnVarHolderSeminorm α (0 : X → Y) = 0 := nnVarHolderSeminorm_const α 0
+
 @[simp] theorem nnVarHolderSeminorm_of_subsingleton [Subsingleton X] (α : X → ℝ) (f : X → Y) :
     nnVarHolderSeminorm α f = 0 := by simp [nnVarHolderSeminorm_def]
+
 @[simp, grind =] theorem varHolderSeminorm_const (α : X → ℝ) (c : Y) :
     varHolderSeminorm α (Function.const X c) = 0 := by simp [varHolderSeminorm_def]
+
 @[simp, grind =] theorem varHolderSeminorm_zero [Zero Y] (α : X → ℝ) :
     varHolderSeminorm α (0 : X → Y) = 0 := varHolderSeminorm_const α 0
+
 @[simp] theorem varHolderSeminorm_of_subsingleton [Subsingleton X] (α : X → ℝ) (f : X → Y) :
     varHolderSeminorm α f = 0 := by simp [varHolderSeminorm_def]
+
 @[simp] theorem memVarHolder_const (α : X → ℝ) (c : Y) : MemVarHolder α (Function.const X c) :=
   ⟨0, le_rfl, fun _ _ _ ↦ by simp⟩
+
 @[simp] theorem memVarHolder_zero [Zero Y] (α : X → ℝ) : MemVarHolder α (0 : X → Y) :=
   memVarHolder_const α 0
+
 @[simp] theorem memVarHolder_of_subsingleton [Subsingleton X] (α : X → ℝ) (f : X → Y) :
     MemVarHolder α f := ⟨0, le_rfl, fun x y hxy ↦ (hxy (Subsingleton.elim x y)).elim⟩
+
 /-- Upper bound on `eVarHolderSeminorm` from a pointwise difference-quotient bound. -/
 theorem eVarHolderSeminorm_le_of_forall {α : X → ℝ} {f : X → Y} {C : ℝ}
     (h : ∀ ⦃x y : X⦄, x ≠ y → dist (f x) (f y) ≤ C * dist x y ^ α x) :
     eVarHolderSeminorm α f ≤ ENNReal.ofReal C := by
   rw [eVarHolderSeminorm_def]; exact iSup_le fun x ↦ iSup_le fun y ↦ iSup_le fun hxy ↦
     ENNReal.ofReal_le_ofReal ((div_le_iff₀ (Real.rpow_pos_of_pos (dist_pos.2 hxy) (α x))).2 (h hxy))
+
 private theorem dist_le_varHolderSeminorm_of_lt_top {α : X → ℝ} {f : X → Y}
     (hlt : eVarHolderSeminorm α f < ⊤) {x y : X} (hxy : x ≠ y) :
     dist (f x) (f y) ≤ varHolderSeminorm α f * dist x y ^ α x := by
@@ -104,16 +126,19 @@ private theorem dist_le_varHolderSeminorm_of_lt_top {α : X → ℝ} {f : X → 
   rw [varHolderSeminorm_def, nnVarHolderSeminorm_def, ENNReal.ofReal_coe_nnreal,
     ENNReal.coe_toNNReal hlt.ne, eVarHolderSeminorm_def]
   exact le_iSup₂_of_le x y (le_iSup_of_le hxy le_rfl)
+
 /-- Membership in `MemVarHolder α` is equivalent to `eVarHolderSeminorm α f < ⊤`. -/
 theorem memVarHolder_iff_eVarHolderSeminorm_lt_top {α : X → ℝ} {f : X → Y} :
     MemVarHolder α f ↔ eVarHolderSeminorm α f < ⊤ :=
   ⟨fun ⟨_, _, hC⟩ ↦ (eVarHolderSeminorm_le_of_forall hC).trans_lt ENNReal.ofReal_lt_top,
     fun hlt ↦ ⟨varHolderSeminorm α f, varHolderSeminorm_nonneg α f, fun _ _ ↦
       dist_le_varHolderSeminorm_of_lt_top hlt⟩⟩
+
 /-- Variable-exponent Hölder bound `dist (f x) (f y) ≤ varHolderSeminorm α f * dist x y ^ α x`. -/
 theorem dist_le_varHolderSeminorm_mul_rpow {α : X → ℝ} {f : X → Y} (hf : MemVarHolder α f)
     {x y : X} (hxy : x ≠ y) : dist (f x) (f y) ≤ varHolderSeminorm α f * dist x y ^ α x :=
   dist_le_varHolderSeminorm_of_lt_top (memVarHolder_iff_eVarHolderSeminorm_lt_top.1 hf) hxy
+
 /-- Symmetrized variable-exponent Hölder bound with `min (dist x y ^ α x) (dist x y ^ α y)`. -/
 theorem dist_le_varHolderSeminorm_mul_min_rpow {α : X → ℝ} {f : X → Y} (hf : MemVarHolder α f)
     {x y : X} (hxy : x ≠ y) :
@@ -121,6 +146,7 @@ theorem dist_le_varHolderSeminorm_mul_min_rpow {α : X → ℝ} {f : X → Y} (h
   rw [mul_min_of_nonneg _ _ (varHolderSeminorm_nonneg α f)]
   exact le_min (dist_le_varHolderSeminorm_mul_rpow hf hxy)
     (by rw [dist_comm (f x), dist_comm x]; exact dist_le_varHolderSeminorm_mul_rpow hf hxy.symm)
+
 /-- Least-constant bound for `varHolderSeminorm` from pointwise bounds across `x ≠ y`. -/
 theorem varHolderSeminorm_le_of_forall {α : X → ℝ} {f : X → Y} {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ ⦃x y : X⦄, x ≠ y → dist (f x) (f y) ≤ C * dist x y ^ α x) :
@@ -130,22 +156,26 @@ theorem varHolderSeminorm_le_of_forall {α : X → ℝ} {f : X → Y} {C : ℝ} 
   rw [varHolderSeminorm_def, nnVarHolderSeminorm_def, ENNReal.ofReal_coe_nnreal,
     ENNReal.coe_toNNReal hlt.ne]
   exact eVarHolderSeminorm_le_of_forall h
+
 /-- Least-constant bound for `varHolderSeminorm` from symmetrized minimum-power bounds. -/
 theorem varHolderSeminorm_le_of_forall_min {α : X → ℝ} {f : X → Y} {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ ⦃x y : X⦄, x ≠ y → dist (f x) (f y) ≤ C * min (dist x y ^ α x) (dist x y ^ α y)) :
     varHolderSeminorm α f ≤ C :=
   varHolderSeminorm_le_of_forall hC fun _ _ hxy ↦
     (h hxy).trans (mul_le_mul_of_nonneg_left (min_le_left _ _) hC)
+
 /-- On a nontrivial metric space `X`, the set of real variable-exponent quotients is nonempty. -/
 theorem nonempty_varHolderQuotients [Nontrivial X] (α : X → ℝ) (f : X → Y) :
     {q : ℝ | ∃ x y : X, x ≠ y ∧ q = dist (f x) (f y) / dist x y ^ α x}.Nonempty :=
   let ⟨x, y, hxy⟩ := exists_pair_ne X; ⟨_, x, y, hxy, rfl⟩
+
 /-- When `MemVarHolder α f` holds, the set of real difference quotients is bounded above. -/
 theorem MemVarHolder.bddAbove_varHolderQuotients {α : X → ℝ} {f : X → Y} (hf : MemVarHolder α f) :
     BddAbove {q : ℝ | ∃ x y : X, x ≠ y ∧ q = dist (f x) (f y) / dist x y ^ α x} := by
   refine ⟨varHolderSeminorm α f, ?_⟩; rintro _ ⟨x, y, hxy, rfl⟩
   exact (div_le_iff₀ (Real.rpow_pos_of_pos (dist_pos.2 hxy) (α x))).2
     (dist_le_varHolderSeminorm_mul_rpow hf hxy)
+
 /-- Guarded `sSup` characterization of `varHolderSeminorm` on a nontrivial metric space `X`. -/
 theorem varHolderSeminorm_eq_sSup [Nontrivial X] {α : X → ℝ} {f : X → Y}
     (hf : MemVarHolder α f) : varHolderSeminorm α f =
@@ -160,15 +190,19 @@ theorem varHolderSeminorm_eq_sSup [Nontrivial X] {α : X → ℝ} {f : X → Y}
       (le_csSup hbdd ⟨x₀, y₀, hxy₀, rfl⟩))
     fun x y hxy ↦ (div_le_iff₀ (Real.rpow_pos_of_pos (dist_pos.2 hxy) (α x))).1
       (le_csSup hbdd ⟨x, y, hxy, rfl⟩)
+
 @[simp] theorem eVarHolderSeminorm_const_exp (α : ℝ≥0) (f : X → Y) :
     eVarHolderSeminorm (fun _ : X ↦ (α : ℝ)) f = eHolderNorm α f :=
   (eHolderNorm_eq_iSup_dist (r := α) (f := f)).symm
+
 @[simp] theorem nnVarHolderSeminorm_const_exp (α : ℝ≥0) (f : X → Y) :
     nnVarHolderSeminorm (fun _ : X ↦ (α : ℝ)) f = nnHolderNorm α f :=
   congrArg ENNReal.toNNReal (eVarHolderSeminorm_const_exp α f)
+
 @[simp] theorem varHolderSeminorm_const_exp (α : ℝ≥0) (f : X → Y) :
     varHolderSeminorm (fun _ : X ↦ (α : ℝ)) f = (nnHolderNorm α f : ℝ) :=
   congrArg NNReal.toReal (nnVarHolderSeminorm_const_exp α f)
+
 @[simp] theorem memVarHolder_const_exp_iff (α : ℝ≥0) (f : X → Y) :
     MemVarHolder (fun _ : X ↦ (α : ℝ)) f ↔ MemHolder α f := by
   rw [memVarHolder_iff_eVarHolderSeminorm_lt_top, eVarHolderSeminorm_const_exp, eHolderNorm_lt_top]
@@ -184,22 +218,27 @@ protected theorem MemVarHolder.add {α : X → ℝ} {f g : X → Y}
   let ⟨Cf, hCf0, hCf⟩ := hf; let ⟨Cg, hCg0, hCg⟩ := hg
   ⟨Cf + Cg, add_nonneg hCf0 hCg0, fun x y hxy ↦ (dist_add_add_le (f x) (g x) (f y) (g y)).trans
     ((add_le_add (hCf hxy) (hCg hxy)).trans_eq (add_mul Cf Cg _).symm)⟩
+
 /-- Closure of `MemVarHolder` under pointwise negation. -/
 protected theorem MemVarHolder.neg {α : X → ℝ} {f : X → Y} (hf : MemVarHolder α f) :
     MemVarHolder α (-f) :=
   let ⟨C, hC0, hC⟩ := hf; ⟨C, hC0, fun _ _ hxy ↦ by simpa [dist_neg_neg] using hC hxy⟩
+
 @[simp, grind =] theorem memVarHolder_neg_iff {α : X → ℝ} {f : X → Y} :
     MemVarHolder α (-f) ↔ MemVarHolder α f := ⟨fun h ↦ neg_neg f ▸ h.neg, MemVarHolder.neg⟩
+
 /-- Closure of `MemVarHolder` under pointwise subtraction. -/
 protected theorem MemVarHolder.sub {α : X → ℝ} {f g : X → Y}
     (hf : MemVarHolder α f) (hg : MemVarHolder α g) : MemVarHolder α (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 /-- Closure of `MemVarHolder` under scalar multiplication. -/
 protected theorem MemVarHolder.smul {𝕜 : Type*} [SeminormedRing 𝕜] [Module 𝕜 Y] [IsBoundedSMul 𝕜 Y]
     {α : X → ℝ} {f : X → Y} (c : 𝕜) (hf : MemVarHolder α f) : MemVarHolder α (c • f) :=
   let ⟨C, hC0, hC⟩ := hf
   ⟨‖c‖ * C, mul_nonneg (norm_nonneg c) hC0, fun x y hxy ↦ (dist_smul_le c (f x) (f y)).trans
     ((mul_le_mul_of_nonneg_left (hC hxy) (norm_nonneg c)).trans_eq (mul_assoc _ _ _).symm)⟩
+
 /-- Subadditivity of `eVarHolderSeminorm`. -/
 theorem eVarHolderSeminorm_add_le (α : X → ℝ) (f g : X → Y) :
     eVarHolderSeminorm α (f + g) ≤ eVarHolderSeminorm α f + eVarHolderSeminorm α g := by
@@ -210,6 +249,7 @@ theorem eVarHolderSeminorm_add_le (α : X → ℝ) (f g : X → Y) :
   rw [ENNReal.ofReal_add (div_nonneg dist_nonneg hpos.le) (div_nonneg dist_nonneg hpos.le)]
   exact add_le_add (le_iSup₂_of_le x y (le_iSup_of_le hxy le_rfl))
     (le_iSup₂_of_le x y (le_iSup_of_le hxy le_rfl))
+
 /-- Subadditivity of `varHolderSeminorm` for maps in `MemVarHolder α`. -/
 theorem varHolderSeminorm_add_le {α : X → ℝ} {f g : X → Y}
     (hf : MemVarHolder α f) (hg : MemVarHolder α g) :
@@ -219,13 +259,17 @@ theorem varHolderSeminorm_add_le {α : X → ℝ} {f g : X → Y}
       (dist_add_add_le (f x) (g x) (f y) (g y)).trans <|
         (add_le_add (dist_le_varHolderSeminorm_mul_rpow hf hxy)
           (dist_le_varHolderSeminorm_mul_rpow hg hxy)).trans_eq (add_mul _ _ _).symm
+
 @[simp, grind =] theorem eVarHolderSeminorm_neg (α : X → ℝ) (f : X → Y) :
     eVarHolderSeminorm α (-f) = eVarHolderSeminorm α f := by
   simp only [eVarHolderSeminorm_def, Pi.neg_apply, dist_neg_neg]
+
 @[simp, grind =] theorem nnVarHolderSeminorm_neg (α : X → ℝ) (f : X → Y) :
     nnVarHolderSeminorm α (-f) = nnVarHolderSeminorm α f := by simp [nnVarHolderSeminorm_def]
+
 @[simp, grind =] theorem varHolderSeminorm_neg (α : X → ℝ) (f : X → Y) :
     varHolderSeminorm α (-f) = varHolderSeminorm α f := by simp [varHolderSeminorm_def]
+
 /-- Subadditivity of `varHolderSeminorm` for differences of maps in `MemVarHolder α`. -/
 theorem varHolderSeminorm_sub_le {α : X → ℝ} {f g : X → Y}
     (hf : MemVarHolder α f) (hg : MemVarHolder α g) :
@@ -239,10 +283,12 @@ variable {𝕜 : Type*} [SeminormedRing 𝕜] [Module 𝕜 Y] [NormSMulClass �
   refine iSup_congr fun x ↦ iSup_congr fun y ↦ iSup_congr fun _ ↦ ?_
   rw [Pi.smul_apply, Pi.smul_apply, dist_smul₀, mul_div_assoc,
     ENNReal.ofReal_mul (norm_nonneg c), ← coe_nnNorm, ENNReal.ofReal_coe_nnreal]
+
 @[simp, grind =] theorem nnVarHolderSeminorm_smul (c : 𝕜) (α : X → ℝ) (f : X → Y) :
     nnVarHolderSeminorm α (c • f) = ‖c‖₊ * nnVarHolderSeminorm α f := by
   rw [nnVarHolderSeminorm_def, nnVarHolderSeminorm_def, eVarHolderSeminorm_smul,
     ENNReal.toNNReal_mul, ENNReal.toNNReal_coe]
+
 @[simp, grind =] theorem varHolderSeminorm_smul (c : 𝕜) (α : X → ℝ) (f : X → Y) :
     varHolderSeminorm α (c • f) = ‖c‖ * varHolderSeminorm α f := by simp [varHolderSeminorm_def]
 end SMul
@@ -262,6 +308,7 @@ theorem exists_mem_Ico_le_of_iSup_ofReal_div_lt_one {X : Type*} {α β : X → �
   · simpa using (ENNReal.toReal_lt_toReal he_top ENNReal.one_ne_top).2 hsup
   · rw [← ENNReal.toReal_ofReal (div_nonneg (hβ x) (hα x).le)]
     exact ENNReal.toReal_mono he_top (le_iSup (fun y ↦ ENNReal.ofReal (β y / α y)) x)
+
 /-- If `0 < α x`, `0 ≤ β x`, and `(⨆ x : X, ENNReal.ofReal (β x / α x)) < 1`, then `β x ≤ α x`. -/
 theorem le_of_iSup_ofReal_div_lt_one {X : Type*} {α β : X → ℝ}
     (hα : ∀ x, 0 < α x) (hβ : ∀ x, 0 ≤ β x)
@@ -276,6 +323,7 @@ def varHolderSubmodule {X : Type u} (α : X → ℝ) (Y : Type v) [MetricSpace X
   zero_mem' := memVarHolder_zero α
   add_mem' hf hg := hf.add hg
   smul_mem' c _ hf := hf.smul c
+
 @[simp, grind =] theorem mem_varHolderSubmodule_iff {X : Type u} {Y : Type v} {α : X → ℝ}
     [MetricSpace X] [NormedAddCommGroup Y] [NormedSpace ℝ Y] (f : X →ᵇ Y) :
     f ∈ varHolderSubmodule α Y ↔ MemVarHolder α (f : X → Y) := by rfl
@@ -294,66 +342,95 @@ section Basic
 variable {α : X → ℝ}
 /-- Coercion of a `VariableHolderSpace` element to a bare function `X → Y`. -/
 instance instCoeFun : CoeFun (VariableHolderSpace α Y) fun _ ↦ X → Y := ⟨fun f ↦ f.1.1⟩
+
 /-- The underlying bounded continuous function. -/
 def toBoundedContinuousFunction (f : VariableHolderSpace α Y) : X →ᵇ Y := f.1.1
+
 /-- Construct an element of `VariableHolderSpace α Y` from `f : X →ᵇ Y` and `MemVarHolder α f`. -/
 def ofBoundedContinuousFunction (f : X →ᵇ Y) (hf : MemVarHolder α (f : X → Y)) :
     VariableHolderSpace α Y := ⟨⟨f, hf⟩⟩
+
 @[simp, grind =] theorem toBoundedContinuousFunction_ofBoundedContinuousFunction (f : X →ᵇ Y)
     (hf : MemVarHolder α (f : X → Y)) :
     (ofBoundedContinuousFunction f hf).toBoundedContinuousFunction = f := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_apply (f : VariableHolderSpace α Y) (x : X) :
     f.toBoundedContinuousFunction x = f x := by rfl
+
 @[simp, grind =] theorem coe_toBoundedContinuousFunction (f : VariableHolderSpace α Y) :
     (f.toBoundedContinuousFunction : X → Y) = f := by rfl
+
 @[simp, grind =] theorem ofBoundedContinuousFunction_apply (f : X →ᵇ Y)
     (hf : MemVarHolder α (f : X → Y)) (x : X) : ofBoundedContinuousFunction f hf x = f x := by rfl
+
 /-- Every element of `VariableHolderSpace α Y` is continuous on `X`, even when `α x ≤ 0`. -/
 theorem continuous (f : VariableHolderSpace α Y) : Continuous (f : X → Y) :=
   f.toBoundedContinuousFunction.continuous
+
 /-- Every element of `VariableHolderSpace α Y` satisfies `MemVarHolder α`. -/
 theorem memVarHolder (f : VariableHolderSpace α Y) : MemVarHolder α (f : X → Y) :=
   f.toVarHolderSubmodule.2
+
 private theorem memVarHolder_bcf (f : VariableHolderSpace α Y) :
     MemVarHolder α (f.toBoundedContinuousFunction : X → Y) := f.toVarHolderSubmodule.2
+
 /-- Pointwise extensionality on `VariableHolderSpace α Y`. -/
 @[ext] theorem ext {f g : VariableHolderSpace α Y} (h : ∀ x, f x = g x) : f = g := by
   cases f; cases g; congr 1; apply Subtype.ext; ext x; exact h x
+
 /-- The forgetful map to `X →ᵇ Y` is injective. -/
 theorem toBoundedContinuousFunction_injective :
     Function.Injective (toBoundedContinuousFunction : VariableHolderSpace α Y → X →ᵇ Y) :=
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
+
 private theorem norm_apply_le_bcf (f : VariableHolderSpace α Y) (x : X) :
     ‖f x‖ ≤ ‖f.toBoundedContinuousFunction‖ := f.toBoundedContinuousFunction.norm_coe_le_norm x
 
 instance : Zero (VariableHolderSpace α Y) := ⟨⟨0⟩⟩
+
 instance : Add (VariableHolderSpace α Y) := ⟨fun f g ↦ ⟨f.1 + g.1⟩⟩
+
 instance : Neg (VariableHolderSpace α Y) := ⟨fun f ↦ ⟨-f.1⟩⟩
+
 instance : Sub (VariableHolderSpace α Y) := ⟨fun f g ↦ ⟨f.1 - g.1⟩⟩
+
 instance : SMul ℝ (VariableHolderSpace α Y) := ⟨fun c f ↦ ⟨c • f.1⟩⟩
+
 instance : SMul ℕ (VariableHolderSpace α Y) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
+
 instance : SMul ℤ (VariableHolderSpace α Y) := ⟨fun n f ↦ ⟨n • f.1⟩⟩
 
 section AlgSimp
 variable (f g : VariableHolderSpace α Y) (c : ℝ) (x : X) (n : ℕ) (m : ℤ)
 @[simp, grind =] theorem toBoundedContinuousFunction_zero :
     (0 : VariableHolderSpace α Y).toBoundedContinuousFunction = 0 := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_add : (f + g).toBoundedContinuousFunction =
     f.toBoundedContinuousFunction + g.toBoundedContinuousFunction := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_neg :
     (-f).toBoundedContinuousFunction = -f.toBoundedContinuousFunction := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_sub : (f - g).toBoundedContinuousFunction =
     f.toBoundedContinuousFunction - g.toBoundedContinuousFunction := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_smul :
     (c • f).toBoundedContinuousFunction = c • f.toBoundedContinuousFunction := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_nsmul :
     (n • f).toBoundedContinuousFunction = n • f.toBoundedContinuousFunction := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_zsmul :
     (m • f).toBoundedContinuousFunction = m • f.toBoundedContinuousFunction := by rfl
+
 @[simp, grind =] theorem zero_apply : (0 : VariableHolderSpace α Y) x = 0 := by rfl
+
 @[simp, grind =] theorem add_apply : (f + g) x = f x + g x := by rfl
+
 @[simp, grind =] theorem neg_apply : (-f) x = -f x := by rfl
+
 @[simp, grind =] theorem sub_apply : (f - g) x = f x - g x := by rfl
+
 @[simp, grind =] theorem smul_apply : (c • f) x = c • f x := by rfl
 end AlgSimp
 
@@ -362,17 +439,21 @@ instance : AddCommGroup (VariableHolderSpace α Y) :=
     toBoundedContinuousFunction_zero toBoundedContinuousFunction_add toBoundedContinuousFunction_neg
     toBoundedContinuousFunction_sub (fun f n ↦ toBoundedContinuousFunction_nsmul f n)
     (fun f m ↦ toBoundedContinuousFunction_zsmul f m)
+
 instance : Module ℝ (VariableHolderSpace α Y) :=
   Function.Injective.module ℝ
     ({ toFun := toBoundedContinuousFunction, map_zero' := toBoundedContinuousFunction_zero,
        map_add' := toBoundedContinuousFunction_add } : VariableHolderSpace α Y →+ (X →ᵇ Y))
     toBoundedContinuousFunction_injective fun c f ↦ toBoundedContinuousFunction_smul f c
+
 /-- The supremum-plus-seminorm norm `‖f‖_∞ + [f]_{α(·)}` on `VariableHolderSpace α Y`. -/
 instance instNorm : Norm (VariableHolderSpace α Y) where
   norm f := ‖f.toBoundedContinuousFunction‖ + varHolderSeminorm α (f : X → Y)
+
 /-- Explicit formula for the norm on `VariableHolderSpace α Y`. -/
 theorem norm_def (f : VariableHolderSpace α Y) :
     ‖f‖ = ‖f.toBoundedContinuousFunction‖ + varHolderSeminorm α (f : X → Y) := by rfl
+
 /-- Normed additive commutative group structure on `VariableHolderSpace α Y`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (VariableHolderSpace α Y) :=
   let core : NormedSpace.Core ℝ (VariableHolderSpace α Y) :=
@@ -396,6 +477,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (VariableHolderSpace α Y) 
           rw [norm_def] at hf; linarith [varHolderSeminorm_nonneg α (f : X → Y)]))
           (norm_nonneg (f x)) }
   NormedAddCommGroup.ofCore core
+
 /-- Real normed vector space structure on `VariableHolderSpace α Y`. -/
 instance instNormedSpace : NormedSpace ℝ (VariableHolderSpace α Y) where
   toModule := inferInstance
@@ -403,79 +485,103 @@ instance instNormedSpace : NormedSpace ℝ (VariableHolderSpace α Y) where
     rw [norm_def, norm_def, toBoundedContinuousFunction_smul,
       show ((c • f : VariableHolderSpace α Y) : X → Y) = c • (f : X → Y) from rfl,
       norm_smul, varHolderSeminorm_smul, ← mul_add]
+
 /-- The supremum norm is bounded by `‖f‖`. -/
 theorem norm_toBoundedContinuousFunction_le (f : VariableHolderSpace α Y) :
     ‖f.toBoundedContinuousFunction‖ ≤ ‖f‖ := le_add_of_nonneg_right (varHolderSeminorm_nonneg α f)
+
 /-- The variable-exponent Hölder seminorm is bounded by `‖f‖`. -/
 theorem varHolderSeminorm_le_norm (f : VariableHolderSpace α Y) :
     varHolderSeminorm α (f : X → Y) ≤ ‖f‖ :=
   le_add_of_nonneg_left (norm_nonneg f.toBoundedContinuousFunction)
+
 /-- Every point evaluation is bounded in norm by `‖f‖`. -/
 theorem norm_apply_le_norm (f : VariableHolderSpace α Y) (x : X) : ‖f x‖ ≤ ‖f‖ :=
   (norm_apply_le_bcf f x).trans f.norm_toBoundedContinuousFunction_le
+
 /-- Pointwise Hölder bound with `varHolderSeminorm α f` for `x ≠ y`. -/
 theorem dist_apply_le_varHolderSeminorm_mul_rpow (f : VariableHolderSpace α Y) {x y : X}
     (hxy : x ≠ y) : dist (f x) (f y) ≤ varHolderSeminorm α (f : X → Y) * dist x y ^ α x :=
   dist_le_varHolderSeminorm_mul_rpow f.memVarHolder hxy
+
 /-- Pointwise Hölder bound with `‖f‖` for `x ≠ y`. -/
 theorem dist_apply_le_norm_mul_rpow (f : VariableHolderSpace α Y) {x y : X} (hxy : x ≠ y) :
     dist (f x) (f y) ≤ ‖f‖ * dist x y ^ α x :=
   (f.dist_apply_le_varHolderSeminorm_mul_rpow hxy).trans
     (mul_le_mul_of_nonneg_right f.varHolderSeminorm_le_norm (Real.rpow_nonneg dist_nonneg _))
+
 /-- Symmetrized pointwise Hölder bound with `‖f‖` for `x ≠ y`. -/
 theorem dist_apply_le_norm_mul_min_rpow (f : VariableHolderSpace α Y) {x y : X} (hxy : x ≠ y) :
     dist (f x) (f y) ≤ ‖f‖ * min (dist x y ^ α x) (dist x y ^ α y) :=
   (dist_le_varHolderSeminorm_mul_min_rpow f.memVarHolder hxy).trans
     (mul_le_mul_of_nonneg_right f.varHolderSeminorm_le_norm
       (le_min (Real.rpow_nonneg dist_nonneg _) (Real.rpow_nonneg dist_nonneg _)))
+
 /-- A constant map viewed as an element of `VariableHolderSpace α Y`. -/
 def const (c : Y) : VariableHolderSpace α Y :=
   ofBoundedContinuousFunction (BoundedContinuousFunction.const X c) (memVarHolder_const α c)
+
 @[simp, grind =] theorem toBoundedContinuousFunction_const (c : Y) :
     (const (α := α) c).toBoundedContinuousFunction = BoundedContinuousFunction.const X c := by rfl
+
 @[simp, grind =] theorem const_apply (c : Y) (x : X) : const (α := α) c x = c := by rfl
+
 /-- The `VariableHolderSpace` norm of a constant is at most the norm of its value. -/
 theorem norm_const_le (c : Y) : ‖const (α := α) c‖ ≤ ‖c‖ := by
   rw [norm_def, show ((const (α := α) c : VariableHolderSpace α Y) : X → Y) =
       Function.const X c from rfl, varHolderSeminorm_const, add_zero,
     toBoundedContinuousFunction_const]
   exact BoundedContinuousFunction.norm_const_le c
+
 @[simp] theorem norm_const [Nonempty X] (c : Y) : ‖const (α := α) c‖ = ‖c‖ :=
   let ⟨x⟩ := ‹Nonempty X›
   le_antisymm (norm_const_le c) (by simpa using (const (α := α) c).norm_apply_le_norm x)
+
 @[simp, grind =] theorem const_zero : const (α := α) (0 : Y) = 0 := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem const_add (c d : Y) :
     const (α := α) (c + d) = const c + const d := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem const_smul (c : ℝ) (d : Y) :
     const (α := α) (c • d) = c • const d := ext fun _ ↦ rfl
+
 /-- Constant functions as a continuous `ℝ`-linear map `Y →L[ℝ] VariableHolderSpace α Y`. -/
 def constCLM : Y →L[ℝ] VariableHolderSpace α Y :=
   LinearMap.mkContinuous { toFun := const, map_add' := const_add, map_smul' := const_smul }
     1 fun c ↦ by simpa using norm_const_le (α := α) c
+
 @[simp, grind =] theorem constCLM_apply (c : Y) : constCLM (α := α) c = const c := by rfl
+
 /-- `constCLM` has operator norm at most `1`. -/
 theorem norm_constCLM_le_one : ‖constCLM (α := α) (Y := Y)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 /-- Forgetful inclusion `VariableHolderSpace α Y →L[ℝ] (X →ᵇ Y)` of operator norm at most `1`. -/
 def toBoundedContinuousFunctionCLM : VariableHolderSpace α Y →L[ℝ] (X →ᵇ Y) :=
   LinearMap.mkContinuous
     { toFun := toBoundedContinuousFunction, map_add' := toBoundedContinuousFunction_add,
       map_smul' := fun c f ↦ toBoundedContinuousFunction_smul f c }
     1 fun f ↦ by simpa using f.norm_toBoundedContinuousFunction_le
+
 @[simp, grind =] theorem toBoundedContinuousFunctionCLM_apply (f : VariableHolderSpace α Y) :
     toBoundedContinuousFunctionCLM f = f.toBoundedContinuousFunction := by rfl
+
 /-- Forgetting the variable-exponent Hölder seminorm has operator norm at most `1`. -/
 theorem norm_toBoundedContinuousFunctionCLM_le_one :
     ‖toBoundedContinuousFunctionCLM (α := α) (Y := Y)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 /-- Point evaluation at `x : X` as a continuous linear map on `VariableHolderSpace α Y`. -/
 def evalCLM (x : X) : VariableHolderSpace α Y →L[ℝ] Y :=
   (BoundedContinuousFunction.evalCLM ℝ x).comp toBoundedContinuousFunctionCLM
+
 @[simp, grind =] theorem evalCLM_apply (x : X) (f : VariableHolderSpace α Y) :
     evalCLM x f = f x := by rfl
+
 /-- Point evaluation at `x : X` has operator norm at most `1`. -/
 theorem norm_evalCLM_le_one (x : X) : ‖evalCLM (α := α) (Y := Y) x‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by simpa using f.norm_apply_le_norm x
+
 private theorem dist_sub_limit_le_of_tendsto {u : ℕ → VariableHolderSpace α Y} {F : X →ᵇ Y}
     (hF : Tendsto (fun n ↦ (u n).toBoundedContinuousFunction) atTop (𝓝 F))
     {N : ℕ} {C : ℝ} (hbound : ∀ n ≥ N, ‖u n - u N‖ ≤ C) {x y : X} (hxy : x ≠ y) :
@@ -488,6 +594,7 @@ private theorem dist_sub_limit_le_of_tendsto {u : ℕ → VariableHolderSpace α
     toBoundedContinuousFunction_apply, sub_apply] using
     ((u n - u N).dist_apply_le_norm_mul_rpow hxy).trans
       (mul_le_mul_of_nonneg_right (hbound n hn) (Real.rpow_nonneg dist_nonneg _))
+
 /-- Completeness: `VariableHolderSpace α Y` is a Banach space whenever `Y` is complete. -/
 instance instCompleteSpace [CompleteSpace Y] : CompleteSpace (VariableHolderSpace α Y) :=
   Metric.complete_of_cauchySeq_tendsto fun u hu ↦ by
@@ -538,15 +645,19 @@ def constLIE (α : ℝ≥0) : VariableHolderSpace (fun _ : X ↦ (α : ℝ)) Y �
     rw [HolderSpace.norm_def, norm_def,
       HolderSpace.toBoundedContinuousFunction_ofBoundedContinuousFunction,
       coe_toBoundedContinuousFunction, varHolderSeminorm_const_exp]
+
 @[simp] theorem constLIE_apply (α : ℝ≥0) (f : VariableHolderSpace (fun _ : X ↦ (α : ℝ)) Y)
     (x : X) : constLIE α f x = f x := by simp [constLIE]
+
 @[simp] theorem constLIE_symm_apply (α : ℝ≥0) (g : HolderSpace α X Y) (x : X) :
     (constLIE α).symm g x = g x := by
   change ofBoundedContinuousFunction g.toBoundedContinuousFunction _ x = g x; simp
+
 @[simp] theorem toBoundedContinuousFunction_constLIE (α : ℝ≥0)
     (f : VariableHolderSpace (fun _ : X ↦ (α : ℝ)) Y) :
     (constLIE α f).toBoundedContinuousFunction = f.toBoundedContinuousFunction := by
   simp [constLIE]
+
 @[simp] theorem toBoundedContinuousFunction_constLIE_symm (α : ℝ≥0) (g : HolderSpace α X Y) :
     ((constLIE α).symm g).toBoundedContinuousFunction = g.toBoundedContinuousFunction := by rfl
 
@@ -571,12 +682,14 @@ private theorem dist_le_add_two_mul_norm_mul_rpow (hβ0 : ∀ x, 0 ≤ β x) (h�
     have h2 := hosc.trans
       (le_mul_of_one_le_right (by positivity) (Real.one_le_rpow hd1.le (hβ0 x)))
     linarith [mul_nonneg hsem0 hrpow0]
+
 /-- Every `f : VariableHolderSpace α Y` satisfies `MemVarHolder β f` when `0 ≤ β x ≤ α x`. -/
 theorem memVarHolder_of_le (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) : MemVarHolder β (f : X → Y) :=
   ⟨varHolderSeminorm α (f : X → Y) + 2 * ‖f.toBoundedContinuousFunction‖,
     add_nonneg (varHolderSeminorm_nonneg α f) (mul_nonneg zero_le_two (norm_nonneg _)),
     fun _ _ hxy ↦ dist_le_add_two_mul_norm_mul_rpow hβ0 hβα f hxy⟩
+
 /-- Unbounded-domain scale-one seminorm bound `[f]_β ≤ [f]_α + 2 ‖f‖_∞` for `0 ≤ β x ≤ α x`. -/
 theorem varHolderSeminorm_le_add_two_mul_norm (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) : varHolderSeminorm β (f : X → Y) ≤
@@ -584,9 +697,11 @@ theorem varHolderSeminorm_le_add_two_mul_norm (hβ0 : ∀ x, 0 ≤ β x) (hβα 
   varHolderSeminorm_le_of_forall
     (add_nonneg (varHolderSeminorm_nonneg α f) (mul_nonneg zero_le_two (norm_nonneg _)))
     fun _ _ hxy ↦ dist_le_add_two_mul_norm_mul_rpow hβ0 hβα f hxy
+
 private theorem memVarHolder_bcf_of_le (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) : MemVarHolder β (f.toBoundedContinuousFunction : X → Y) := by
   rw [coe_toBoundedContinuousFunction]; exact f.memVarHolder_of_le hβ0 hβα
+
 private theorem norm_ofExponentLe_le (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) :
     ‖ofBoundedContinuousFunction f.toBoundedContinuousFunction
@@ -596,6 +711,7 @@ private theorem norm_ofExponentLe_le (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, 
       (memVarHolder_bcf_of_le hβ0 hβα f) : VariableHolderSpace β Y) : X → Y) = f := rfl
   rw [norm_def, norm_def f, toBoundedContinuousFunction_ofBoundedContinuousFunction, hcoe]
   linarith [norm_nonneg f.toBoundedContinuousFunction, varHolderSeminorm_nonneg α (f : X → Y)]
+
 /-- Continuous `ℝ`-linear exponent-lowering inclusion
 `VariableHolderSpace α Y →L[ℝ] VariableHolderSpace β Y` of norm at most `3` when `0 ≤ β ≤ α`. -/
 def ofExponentLeCLM (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x) :
@@ -605,35 +721,44 @@ def ofExponentLeCLM (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x) :
         (memVarHolder_bcf_of_le hβ0 hβα f)
       map_add' := fun _ _ ↦ ext fun _ ↦ rfl, map_smul' := fun _ _ ↦ ext fun _ ↦ rfl }
     3 (norm_ofExponentLe_le hβ0 hβα)
+
 @[simp, grind =] theorem ofExponentLeCLM_apply (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) (x : X) : ofExponentLeCLM hβ0 hβα f x = f x := by rfl
+
 @[simp, grind =] theorem toBoundedContinuousFunction_ofExponentLeCLM (hβ0 : ∀ x, 0 ≤ β x)
     (hβα : ∀ x, β x ≤ α x) (f : VariableHolderSpace α Y) :
     (ofExponentLeCLM hβ0 hβα f).toBoundedContinuousFunction = f.toBoundedContinuousFunction := by
   rfl
+
 /-- Coercion to `X → Y` commutes with `ofExponentLeCLM`. -/
 theorem coe_ofExponentLeCLM (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) : (ofExponentLeCLM hβ0 hβα f : X → Y) = f := by rfl
+
 /-- `ofExponentLeCLM` is injective. -/
 theorem ofExponentLeCLM_injective (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x) :
     Function.Injective (ofExponentLeCLM (Y := Y) hβ0 hβα) :=
   fun _ _ h ↦ ext fun x ↦ by simpa using congrArg (fun k : VariableHolderSpace β Y ↦ k x) h
+
 /-- `ofExponentLeCLM` has operator norm at most `3`. -/
 theorem norm_ofExponentLeCLM_le (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x) :
     ‖ofExponentLeCLM (Y := Y) hβ0 hβα‖ ≤ 3 :=
   LinearMap.mkContinuous_norm_le _ (by norm_num) _
+
 /-- Every `f : VariableHolderSpace α Y` satisfies `‖ofExponentLeCLM hβ0 hβα f‖ ≤ 3 * ‖f‖`. -/
 theorem norm_ofExponentLeCLM_apply_le (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x)
     (f : VariableHolderSpace α Y) : ‖ofExponentLeCLM hβ0 hβα f‖ ≤ 3 * ‖f‖ :=
   ((ofExponentLeCLM hβ0 hβα).le_opNorm f).trans
     (mul_le_mul_of_nonneg_right (norm_ofExponentLeCLM_le hβ0 hβα) (norm_nonneg f))
+
 @[simp] theorem ofExponentLeCLM_rfl (hα0 : ∀ x, 0 ≤ α x) :
     ofExponentLeCLM (Y := Y) hα0 (fun _ ↦ le_rfl) =
       ContinuousLinearMap.id ℝ (VariableHolderSpace α Y) := by ext; simp
+
 @[simp] theorem ofExponentLeCLM_comp (hγ0 : ∀ x, 0 ≤ γ x) (hγβ : ∀ x, γ x ≤ β x)
     (hβ0 : ∀ x, 0 ≤ β x) (hβα : ∀ x, β x ≤ α x) :
     (ofExponentLeCLM (Y := Y) hγ0 hγβ).comp (ofExponentLeCLM hβ0 hβα) =
       ofExponentLeCLM hγ0 (fun x ↦ (hγβ x).trans (hβα x)) := by ext; simp
+
 /-- **Multiplicative variable-exponent seminorm interpolation.** When `0 < α x`, `0 ≤ β x`, and
 `β x / α x ≤ θ` (`θ ∈ [0, 1]`), any `g` with `varHolderSeminorm α g ≤ M` (`1 ≤ M`) and
 `2 * ‖g.toBoundedContinuousFunction‖ ≤ 1` satisfies
@@ -678,6 +803,7 @@ theorem varHolderSeminorm_le_interpolate (hα : ∀ x, 0 < α x) (hβ : ∀ x, 0
               (mul_le_mul (Real.rpow_le_rpow_of_exponent_le hM1 htθ)
                 (Real.rpow_le_rpow_of_exponent_ge hS_pos hsup (sub_le_sub_left htθ 1))
                 (Real.rpow_nonneg hS0 _) (Real.rpow_nonneg hM0 _)) (Real.rpow_nonneg hd.le _)
+
 /-- **Uniform-gap sequential convergence in `VariableHolderSpace`.** Norm-bounded sequences in
 `VariableHolderSpace α Y` converging in `X →ᵇ Y` converge in `VariableHolderSpace β Y` whenever
 `(⨆ x : X, ENNReal.ofReal (β x / α x)) < 1` with `0 < α x` and `0 ≤ β x`. -/
@@ -733,6 +859,7 @@ theorem VariableHolderSpace.exists_nonconst_variableHolderSpace_real :
   rw [ofExponentLeCLM_apply, ofExponentLeCLM_apply, constLIE_symm_apply, constLIE_symm_apply,
     HolderSpace.ofBoundedContinuousFunction_apply, HolderSpace.ofBoundedContinuousFunction_apply]
   simp [sinBCF]
+
 private theorem not_memVarHolder_of_eq_rpow_near_zero {α : ℝ → ℝ} {f : ℝ → ℝ} {γ r : ℝ}
     (hr : 0 < r) (hγα : γ < α 0) (hf0 : f 0 = 0)
     (hfr : ∀ y, 0 < y → y ≤ r → f y = y ^ γ) : ¬ MemVarHolder α f := by
@@ -754,6 +881,7 @@ private theorem not_memVarHolder_of_eq_rpow_near_zero {α : ℝ → ℝ} {f : �
   have hstep : y ^ γ ≤ C / (C + 2) * y ^ γ :=
     hbound.trans ((mul_le_mul_of_nonneg_left hy_α hC0).trans_eq (by ring))
   nlinarith [mul_lt_mul_of_pos_right ((div_lt_one hC2).2 (by linarith) : C / (C + 2) < 1) hyγ_pos]
+
 private theorem exists_truncated_rpow_bcf {α : ℝ → ℝ} {γ r : ℝ}
     (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hr0 : 0 < r) (hr1 : r ≤ 1) (hγα : γ < α 0) :
     ∃ f : ℝ →ᵇ ℝ, HolderWith 1 ⟨γ, hγ0.le⟩ (f : ℝ → ℝ) ∧ (∀ x, ‖f x‖ ≤ 1) ∧
@@ -778,6 +906,7 @@ private theorem exists_truncated_rpow_bcf {α : ℝ → ℝ} {γ r : ℝ}
       rw [norm_zero, Real.zero_rpow hγ0.ne', min_eq_left (Real.rpow_nonneg hr0.le _)]
     · change min (‖y‖ ^ γ) (r ^ γ) = y ^ γ; rw [Real.norm_of_nonneg hy0.le]
       exact min_eq_left (Real.rpow_le_rpow hy0.le hyr hγ0.le)
+
 /-- **Scale separation via truncated `|x| ^ β 0` when `β` attains an upper bound at `0`.**
 Whenever `0 < β 0 < α 0`, `0 ≤ β x ≤ β 0`, and `β 0 ≤ 1`, a truncated cusp of exponent `β 0`
 belongs to `MemVarHolder β` on `ℝ` while failing `MemVarHolder α`. -/
@@ -793,6 +922,7 @@ theorem exists_memVarHolder_and_not_memVarHolder_of_le_at_zero {α β : ℝ → 
     ((VariableHolderSpace.constLIE γnn).symm fγ)
   have hgβ : (gβ : ℝ → ℝ) = f := funext fun x ↦ by simp [gβ, fγ]
   exact ⟨f, hgβ ▸ gβ.memVarHolder, hnot⟩
+
 /-- **Pointwise strict scale separation for variable exponents on `ℝ`.** If `0 ≤ β x ≤ 1` for all
 `x : ℝ`, `β` is continuous at `0`, and `β 0 < α 0`, there exists `f : ℝ →ᵇ ℝ` satisfying
 `MemVarHolder β f` and `¬ MemVarHolder α f`. -/
@@ -845,6 +975,7 @@ theorem exists_memVarHolder_and_not_memVarHolder {α β : ℝ → ℝ}
           _ = 2 / r * r := by field_simp [hr0.ne']
           _ ≤ 2 / r * dist x y ^ β x := mul_le_mul_of_nonneg_left hr_pow h2div.le
           _ ≤ (2 + 2 / r) * dist x y ^ β x := mul_le_mul_of_nonneg_right (by linarith) hrpow0
+
 /-- **Sharpness of continuity of `β` at `0` in pointwise scale separation.** For the discontinuous
 exponents `β x = if x = 0 then 1 / 4 else 3 / 4` and `α x = if x = 0 then 1 / 2 else 3 / 4`, one
 has `0 < β 0 < α 0 < 1` and `0 ≤ β x ≤ α x ≤ 1` everywhere, yet

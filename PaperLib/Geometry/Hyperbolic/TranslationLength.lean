@@ -59,14 +59,17 @@ namespace Metric.PoincareHalfSpace
 special unitary subgroup `SU(2) ≤ SL(2, ℂ)`. -/
 noncomputable def su2Subgroup : Subgroup (Matrix.SpecialLinearGroup (Fin 2) ℂ) :=
   MulAction.stabilizer (Matrix.SpecialLinearGroup (Fin 2) ℂ) quatOrigin
+
 /-- Definitional identification of `su2Subgroup` with the stabilizer of `quatOrigin`. -/
 theorem su2Subgroup_def :
     su2Subgroup = MulAction.stabilizer (Matrix.SpecialLinearGroup (Fin 2) ℂ) quatOrigin := (rfl)
+
 /-- Membership in `MulAction.stabilizer (SL(2, ℂ)) quatOrigin` is equivalent to lying in `SU(2)`. -/
 theorem mem_stabilizer_quatOrigin_iff {g : Matrix.SpecialLinearGroup (Fin 2) ℂ} :
     g ∈ MulAction.stabilizer (Matrix.SpecialLinearGroup (Fin 2) ℂ) quatOrigin ↔
       (g : Matrix (Fin 2) (Fin 2) ℂ) ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ :=
   smul_quatOrigin_eq_iff
+
 /-- An element of `SL(2, ℂ)` lies in `su2Subgroup` if and only if its matrix lies in `SU(2)`. -/
 @[simp, grind =] theorem mem_su2Subgroup_iff {g : Matrix.SpecialLinearGroup (Fin 2) ℂ} :
     g ∈ su2Subgroup ↔ (g : Matrix (Fin 2) (Fin 2) ℂ) ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ :=
@@ -97,21 +100,26 @@ noncomputable def quotientSU2Equiv :
 /-- On a coset representative `g ∈ SL(2, ℂ)`, `quotientSU2Equiv` evaluates to `g • quatOrigin`. -/
 @[simp, grind =] theorem quotientSU2Equiv_mk (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     quotientSU2Equiv (QuotientGroup.mk g) = g • quatOrigin := (rfl)
+
 /-- The inverse of `quotientSU2Equiv` sends `p` to the coset of the Borel matrix `borelSL2 p`. -/
 @[simp, grind =] theorem quotientSU2Equiv_symm_apply (p : PoincareHalfSpace ℂ) :
     quotientSU2Equiv.symm p = QuotientGroup.mk (borelSL2 p) := (rfl)
+
 /-- Evaluating `quotientSU2Equiv.symm` on an orbit point `g • quatOrigin` recovers the coset `g`. -/
 @[grind =] theorem quotientSU2Equiv_symm_smul_quatOrigin
     (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     quotientSU2Equiv.symm (g • quatOrigin) = QuotientGroup.mk g :=
   quotientSU2Equiv.symm_apply_eq.mpr rfl
+
 /-- `quotientSU2Equiv` sends the base coset `QuotientGroup.mk 1` to `quatOrigin`. -/
 @[grind =] theorem quotientSU2Equiv_mk_one :
     quotientSU2Equiv (QuotientGroup.mk 1) = quatOrigin := by simp
+
 /-- `quotientSU2Equiv.symm` sends `quatOrigin` to the base coset `QuotientGroup.mk 1`. -/
 @[grind =] theorem quotientSU2Equiv_symm_quatOrigin :
     quotientSU2Equiv.symm quatOrigin = QuotientGroup.mk 1 :=
   quotientSU2Equiv.symm_apply_eq.mpr quotientSU2Equiv_mk_one.symm
+
 /-- `quotientSU2Equiv` is left `SL(2, ℂ)`-equivariant. -/
 @[simp, grind =] theorem quotientSU2Equiv_smul (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (x : Matrix.SpecialLinearGroup (Fin 2) ℂ ⧸ su2Subgroup) :
@@ -126,22 +134,28 @@ noncomputable def quotientSU2Equiv :
 /-- Upper-triangular element `![![u, b], ![0, u⁻¹]] ∈ SL(2, ℂ)` for `u ∈ ℂˣ` and `b ∈ ℂ`. -/
 def upperTriangularSL2 (u : ℂˣ) (b : ℂ) : Matrix.SpecialLinearGroup (Fin 2) ℂ :=
   ⟨Matrix.of ![![(u : ℂ), b], ![0, ((u⁻¹ : ℂˣ) : ℂ)]], by rw [Matrix.det_fin_two_of]; simp⟩
+
 /-- Explicit underlying matrix of `upperTriangularSL2 u b`. -/
 theorem coe_upperTriangularSL2 (u : ℂˣ) (b : ℂ) :
     (upperTriangularSL2 u b : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.of ![![(u : ℂ), b], ![0, ((u⁻¹ : ℂˣ) : ℂ)]] := (rfl)
+
 /-- `(0, 0)`-entry of `upperTriangularSL2 u b`. -/
 @[simp, grind =] theorem upperTriangularSL2_apply_zero_zero (u : ℂˣ) (b : ℂ) :
     upperTriangularSL2 u b 0 0 = (u : ℂ) := (rfl)
+
 /-- `(0, 1)`-entry of `upperTriangularSL2 u b`. -/
 @[simp, grind =] theorem upperTriangularSL2_apply_zero_one (u : ℂˣ) (b : ℂ) :
     upperTriangularSL2 u b 0 1 = b := (rfl)
+
 /-- `(1, 0)`-entry of `upperTriangularSL2 u b`. -/
 @[simp, grind =] theorem upperTriangularSL2_apply_one_zero (u : ℂˣ) (b : ℂ) :
     upperTriangularSL2 u b 1 0 = 0 := (rfl)
+
 /-- `(1, 1)`-entry of `upperTriangularSL2 u b`. -/
 @[simp, grind =] theorem upperTriangularSL2_apply_one_one (u : ℂˣ) (b : ℂ) :
     upperTriangularSL2 u b 1 1 = ((u⁻¹ : ℂˣ) : ℂ) := (rfl)
+
 /-- Setting the off-diagonal entry of `upperTriangularSL2` to `0` recovers `diagSL2`. -/
 @[simp, grind =] theorem upperTriangularSL2_zero (u : ℂˣ) :
     upperTriangularSL2 u 0 = diagSL2 u := by ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -175,34 +189,42 @@ theorem upperTriangularSL2_smul_height (u : ℂˣ) (b : ℂ) (p : PoincareHalfSp
 on `Metric.PoincareHalfSpace ℂ`. -/
 noncomputable def translationLength (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) : ℝ :=
   sInf (Set.range fun p : PoincareHalfSpace ℂ ↦ dist p (g • p))
+
 /-- Explicit infimum definition of `Metric.PoincareHalfSpace.translationLength`. -/
 theorem translationLength_def (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     translationLength g = sInf (Set.range fun p : PoincareHalfSpace ℂ ↦ dist p (g • p)) := (rfl)
+
 /-- The displacement set `{dist p (g • p) | p ∈ Metric.PoincareHalfSpace ℂ}` is bounded below
 by `0`. -/
 theorem bddBelow_range_dist_smul (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     BddBelow (Set.range fun p : PoincareHalfSpace ℂ ↦ dist p (g • p)) :=
   ⟨0, by rintro _ ⟨p, rfl⟩; exact dist_nonneg⟩
+
 /-- Translation length is nonnegative for every `g ∈ SL(2, ℂ)`. -/
 theorem translationLength_nonneg (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     0 ≤ translationLength g :=
   le_csInf (Set.range_nonempty _) (by rintro _ ⟨p, rfl⟩; exact dist_nonneg)
+
 /-- For every point `p ∈ Metric.PoincareHalfSpace ℂ`, `translationLength g ≤ dist p (g • p)`. -/
 theorem translationLength_le_dist (g : Matrix.SpecialLinearGroup (Fin 2) ℂ)
     (p : PoincareHalfSpace ℂ) : translationLength g ≤ dist p (g • p) :=
   csInf_le (bddBelow_range_dist_smul g) ⟨p, rfl⟩
+
 /-- The identity matrix has translation length `0`. -/
 @[simp, grind =] theorem translationLength_one :
     translationLength (1 : Matrix.SpecialLinearGroup (Fin 2) ℂ) = 0 :=
   le_antisymm (by simpa using translationLength_le_dist 1 quatOrigin) (translationLength_nonneg 1)
+
 /-- Negating `g ∈ SL(2, ℂ)` leaves its translation length unchanged. -/
 @[simp, grind =] theorem translationLength_neg (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     translationLength (-g) = translationLength g := by simp only [translationLength_def, neg_smul]
+
 /-- Taking the inverse of `g ∈ SL(2, ℂ)` preserves its translation length. -/
 @[simp, grind =] theorem translationLength_inv (g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     translationLength g⁻¹ = translationLength g := by
   simp only [translationLength_def]; congr 2; funext p
   rw [← dist_smul g p (g⁻¹ • p), smul_inv_smul, dist_comm]
+
 /-- Translation length is invariant under conjugation in `SL(2, ℂ)`. -/
 @[simp, grind =] theorem translationLength_conj (h g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
     translationLength (h * g * h⁻¹) = translationLength g := by
@@ -578,10 +600,12 @@ local notation "∇" => leviCivitaConnection J (UpperHalfSpace E)
 noncomputable def verticalGeodesicCurve (x₀ : E) (h : ℝ) (hh : 0 < h) (c : ℝ) (t : ℝ) :
     UpperHalfSpace E :=
   mk (WithLp.toLp 2 (x₀, h * Real.exp (c * t))) (mul_pos hh (Real.exp_pos _))
+
 /-- Ambient Euclidean coordinates of `verticalGeodesicCurve`. -/
 @[simp, grind =] theorem coe_verticalGeodesicCurve (x₀ : E) (h : ℝ) (hh : 0 < h) (c t : ℝ) :
     (verticalGeodesicCurve x₀ h hh c t : P) = WithLp.toLp 2 (x₀, h * Real.exp (c * t)) :=
   coe_mk (WithLp.toLp 2 (x₀, h * Real.exp (c * t))) (mul_pos hh (Real.exp_pos _))
+
 /-- Height along `verticalGeodesicCurve` is `h * Real.exp (c * t)`. -/
 @[simp, grind =] theorem height_verticalGeodesicCurve (x₀ : E) (h : ℝ) (hh : 0 < h) (c t : ℝ) :
     height (verticalGeodesicCurve x₀ h hh c t) = h * Real.exp (c * t) :=
@@ -595,10 +619,12 @@ private lemma extChartAt_comp_eq_coe (x : UpperHalfSpace E) (γ : ℝ → UpperH
 /-- The upward unit vertical tangent vector `(0, height x)` at `x ∈ TauCeti.UpperHalfSpace E`. -/
 noncomputable def upwardUnitNormal (x : UpperHalfSpace E) : TangentSpace J x :=
   (tangentSpaceCastModel J x).symm (WithLp.toLp 2 ((0 : E), height x))
+
 /-- Explicit definition of `TauCeti.UpperHalfSpace.upwardUnitNormal`. -/
 theorem upwardUnitNormal_def (x : UpperHalfSpace E) :
     upwardUnitNormal x = (tangentSpaceCastModel J x).symm (WithLp.toLp 2 ((0 : E), height x)) :=
   (rfl)
+
 /-- Model-space coordinates of `upwardUnitNormal x` are `(0, height x)`. -/
 @[simp, grind =] theorem tangentSpaceCastModel_upwardUnitNormal (x : UpperHalfSpace E) :
     tangentSpaceCastModel J x (upwardUnitNormal x) = WithLp.toLp 2 ((0 : E), height x) :=
@@ -608,10 +634,12 @@ theorem upwardUnitNormal_def (x : UpperHalfSpace E) :
 `TauCeti.UpperHalfSpace E`. -/
 noncomputable def horocycleCurve (x₀ v : E) (h : ℝ) (hh : 0 < h) (t : ℝ) : UpperHalfSpace E :=
   mk (WithLp.toLp 2 (x₀ + t • v, h)) hh
+
 /-- Ambient Euclidean coordinates of `horocycleCurve`. -/
 @[simp, grind =] theorem coe_horocycleCurve (x₀ v : E) (h : ℝ) (hh : 0 < h) (t : ℝ) :
     (horocycleCurve x₀ v h hh t : P) = WithLp.toLp 2 (x₀ + t • v, h) :=
   coe_mk (WithLp.toLp 2 (x₀ + t • v, h)) hh
+
 /-- Height along `horocycleCurve` is identically `h`. -/
 @[simp, grind =] theorem height_horocycleCurve (x₀ v : E) (h : ℝ) (hh : 0 < h) (t : ℝ) :
     height (horocycleCurve x₀ v h hh t) = h :=

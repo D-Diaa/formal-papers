@@ -49,15 +49,19 @@ variable {U ι : Type*}
 dominates `fun i ↦ J uStar i - ε`. -/
 def IsEpsWeaklyEfficient (ε : ℝ) (S : Set U) (J : U → ι → ℝ) (uStar : U) : Prop :=
   uStar ∈ S ∧ ∀ u ∈ S, ¬ StronglyDominates (J u) (fun i ↦ J uStar i - ε)
+
 theorem isEpsWeaklyEfficient_def (ε : ℝ) (S : Set U) (J : U → ι → ℝ) (uStar : U) :
     IsEpsWeaklyEfficient ε S J uStar =
       (uStar ∈ S ∧ ∀ u ∈ S, ¬ StronglyDominates (J u) (fun i ↦ J uStar i - ε)) := rfl
+
 @[simp, grind =]
 theorem isEpsWeaklyEfficient_iff {ε : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U} :
     IsEpsWeaklyEfficient ε S J uStar ↔
       uStar ∈ S ∧ ∀ u ∈ S, ¬ StronglyDominates (J u) (fun i ↦ J uStar i - ε) := Iff.rfl
+
 theorem IsEpsWeaklyEfficient.mem {ε : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U}
     (h : IsEpsWeaklyEfficient ε S J uStar) : uStar ∈ S := h.1
+
 theorem IsEpsWeaklyEfficient.not_stronglyDominates {ε : ℝ} {S : Set U} {J : U → ι → ℝ}
     {uStar u : U} (h : IsEpsWeaklyEfficient ε S J uStar) (hu : u ∈ S) :
     ¬ StronglyDominates (J u) (fun i ↦ J uStar i - ε) := h.2 u hu
@@ -66,41 +70,50 @@ theorem IsEpsWeaklyEfficient.not_stronglyDominates {ε : ℝ} {S : Set U} {J : U
 theorem isEpsWeaklyEfficient_zero_iff {S : Set U} {J : U → ι → ℝ} {uStar : U} :
     IsEpsWeaklyEfficient 0 S J uStar ↔ IsWeaklyEfficient S J uStar := by
   simp only [isEpsWeaklyEfficient_iff, sub_zero, isWeaklyEfficient_iff]
+
 /-- Monotonicity of `IsEpsWeaklyEfficient` in the tolerance `ε`. -/
 theorem IsEpsWeaklyEfficient.mono {ε₁ ε₂ : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U}
     (h : IsEpsWeaklyEfficient ε₁ S J uStar) (hε : ε₁ ≤ ε₂) :
     IsEpsWeaklyEfficient ε₂ S J uStar :=
   ⟨h.mem, fun u hu hdom ↦ h.not_stronglyDominates hu fun i ↦ lt_of_lt_of_le (hdom i) (by linarith)⟩
+
 /-- Every weakly Pareto-efficient decision is `ε`-weakly Pareto efficient for `0 ≤ ε`. -/
 theorem IsWeaklyEfficient.isEpsWeaklyEfficient {ε : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U}
     (h : IsWeaklyEfficient S J uStar) (hε : 0 ≤ ε) : IsEpsWeaklyEfficient ε S J uStar :=
   (isEpsWeaklyEfficient_zero_iff.mpr h).mono hε
+
 /-- Coordinatewise non-strict inequality characterization of `IsEpsWeaklyEfficient`. -/
 theorem isEpsWeaklyEfficient_iff_exists_le {ε : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U} :
     IsEpsWeaklyEfficient ε S J uStar ↔ uStar ∈ S ∧ ∀ u ∈ S, ∃ i, J uStar i - ε ≤ J u i := by
   simp only [isEpsWeaklyEfficient_iff, stronglyDominates_iff, not_forall, not_lt]
+
 /-- Additive-shift form of `isEpsWeaklyEfficient_iff_exists_le`: `J uStar i ≤ J u i + ε`. -/
 theorem isEpsWeaklyEfficient_iff_exists_le_add {ε : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U} :
     IsEpsWeaklyEfficient ε S J uStar ↔ uStar ∈ S ∧ ∀ u ∈ S, ∃ i, J uStar i ≤ J u i + ε := by
   simp only [isEpsWeaklyEfficient_iff_exists_le, sub_le_iff_le_add]
+
 /-- Restriction of `IsEpsWeaklyEfficient` to a subset `S ⊆ T` containing `uStar`. -/
 theorem IsEpsWeaklyEfficient.of_subset {ε : ℝ} {S T : Set U} {J : U → ι → ℝ} {uStar : U}
     (hT : IsEpsWeaklyEfficient ε T J uStar) (hST : S ⊆ T) (huStar : uStar ∈ S) :
     IsEpsWeaklyEfficient ε S J uStar := ⟨huStar, fun _ hu ↦ hT.not_stronglyDominates (hST hu)⟩
+
 /-- An `ε`-minimizer of a single coordinate `J · i₀` on `S` is `ε`-weakly Pareto efficient. -/
 theorem isEpsWeaklyEfficient_of_sub_le_coord {ε : ℝ} {S : Set U} {J : U → ι → ℝ} {uStar : U}
     (i₀ : ι) (huStar : uStar ∈ S) (hmin : ∀ u ∈ S, J uStar i₀ - ε ≤ J u i₀) :
     IsEpsWeaklyEfficient ε S J uStar :=
   isEpsWeaklyEfficient_iff_exists_le.mpr ⟨huStar, fun u hu ↦ ⟨i₀, hmin u hu⟩⟩
+
 /-- Minimizing a single coordinate `J · i₀` on `S` implies `ε`-weak efficiency for `0 ≤ ε`. -/
 theorem isEpsWeaklyEfficient_of_isMinOn_coord {ε : ℝ} (hε : 0 ≤ ε) {S : Set U} {J : U → ι → ℝ}
     {uStar : U} (i₀ : ι) (huStar : uStar ∈ S) (hmin : IsMinOn (fun u ↦ J u i₀) S uStar) :
     IsEpsWeaklyEfficient ε S J uStar :=
   (isWeaklyEfficient_of_isMinOn_coord i₀ huStar hmin).isEpsWeaklyEfficient hε
+
 /-- Pullback of `IsEpsWeaklyEfficient` along a decision-space map `g : V → U`. -/
 theorem IsEpsWeaklyEfficient.preimage {V : Type*} (g : V → U) {ε : ℝ} {S : Set U}
     {J : U → ι → ℝ} {vStar : V} (h : IsEpsWeaklyEfficient ε S J (g vStar)) :
     IsEpsWeaklyEfficient ε (g ⁻¹' S) (J ∘ g) vStar := ⟨h.mem, fun _ hv ↦ h.not_stronglyDominates hv⟩
+
 /-- Invariance of `IsEpsWeaklyEfficient` under a criterion index bijection `e : κ ≃ ι`. -/
 theorem isEpsWeaklyEfficient_comp_right_equiv {κ : Type*} (e : κ ≃ ι) {ε : ℝ} {S : Set U}
     {J : U → ι → ℝ} {uStar : U} :
@@ -121,27 +134,35 @@ variable {U ι α : Type*}
 for every `u ∈ S`. -/
 def IsStronglyEfficient [LE α] (S : Set U) (J : U → ι → α) (uStar : U) : Prop :=
   uStar ∈ S ∧ ∀ u ∈ S, J uStar ≤ J u
+
 theorem isStronglyEfficient_def [LE α] (S : Set U) (J : U → ι → α) (uStar : U) :
     IsStronglyEfficient S J uStar = (uStar ∈ S ∧ ∀ u ∈ S, J uStar ≤ J u) := rfl
+
 @[simp, grind =]
 theorem isStronglyEfficient_iff [LE α] {S : Set U} {J : U → ι → α} {uStar : U} :
     IsStronglyEfficient S J uStar ↔ uStar ∈ S ∧ ∀ u ∈ S, J uStar ≤ J u := Iff.rfl
+
 theorem IsStronglyEfficient.mem [LE α] {S : Set U} {J : U → ι → α} {uStar : U}
     (h : IsStronglyEfficient S J uStar) : uStar ∈ S := h.1
+
 theorem IsStronglyEfficient.le [LE α] {S : Set U} {J : U → ι → α} {uStar u : U}
     (h : IsStronglyEfficient S J uStar) (hu : u ∈ S) : J uStar ≤ J u := h.2 u hu
+
 /-- Every strongly Pareto-efficient decision is Pareto efficient. -/
 theorem IsStronglyEfficient.isEfficient [Preorder α] {S : Set U} {J : U → ι → α} {uStar : U}
     (h : IsStronglyEfficient S J uStar) : IsEfficient S J uStar :=
   ⟨h.mem, fun _ hu hlt ↦ not_lt_of_ge (h.le hu) hlt⟩
+
 /-- On `[Nonempty ι]`, strong Pareto efficiency implies weak Pareto efficiency. -/
 theorem IsStronglyEfficient.isWeaklyEfficient [Preorder α] [Nonempty ι] {S : Set U}
     {J : U → ι → α} {uStar : U} (h : IsStronglyEfficient S J uStar) :
     IsWeaklyEfficient S J uStar := h.isEfficient.isWeaklyEfficient
+
 /-- Restriction of `IsStronglyEfficient` to a subset `S ⊆ T` containing `uStar`. -/
 theorem IsStronglyEfficient.of_subset [LE α] {S T : Set U} {J : U → ι → α} {uStar : U}
     (hT : IsStronglyEfficient T J uStar) (hST : S ⊆ T) (huStar : uStar ∈ S) :
     IsStronglyEfficient S J uStar := ⟨huStar, fun _ hu ↦ hT.le (hST hu)⟩
+
 /-- Strong Pareto efficiency is equivalent to feasibility and coordinatewise minimization. -/
 theorem isStronglyEfficient_iff_forall_isMinOn [Preorder α] {S : Set U} {J : U → ι → α}
     {uStar : U} :
@@ -173,13 +194,17 @@ section OrderCones
 
 /-- The nonnegative orthant cone `{y : ι → ℝ | ∀ i, 0 ≤ y i}`. -/
 def nonnegCone (ι : Type*) : Set (ι → ℝ) := {y | ∀ i, 0 ≤ y i}
+
 theorem nonnegCone_def (ι : Type*) : nonnegCone ι = {y | ∀ i, 0 ≤ y i} := rfl
+
 @[simp, grind =]
 theorem mem_nonnegCone_iff {ι : Type*} {y : ι → ℝ} : y ∈ nonnegCone ι ↔ ∀ i, 0 ≤ y i := Iff.rfl
 
 /-- The strictly positive orthant cone `{y : ι → ℝ | ∀ i, 0 < y i}`. -/
 def posCone (ι : Type*) : Set (ι → ℝ) := {y | ∀ i, 0 < y i}
+
 theorem posCone_def (ι : Type*) : posCone ι = {y | ∀ i, 0 < y i} := rfl
+
 @[simp, grind =]
 theorem mem_posCone_iff {ι : Type*} {y : ι → ℝ} : y ∈ posCone ι ↔ ∀ i, 0 < y i := Iff.rfl
 
@@ -204,30 +229,38 @@ variable {ι : Type*}
 
 /-- Lower set less order `A ⪯_l B`: every `b ∈ B` is bounded below by some `a ∈ A`. -/
 def SetLowerLe (A B : Set (ι → ℝ)) : Prop := ∀ b ∈ B, ∃ a ∈ A, a ≤ b
+
 theorem setLowerLe_def (A B : Set (ι → ℝ)) : SetLowerLe A B = (∀ b ∈ B, ∃ a ∈ A, a ≤ b) := rfl
+
 @[simp, grind =]
 theorem setLowerLe_iff {A B : Set (ι → ℝ)} : SetLowerLe A B ↔ ∀ b ∈ B, ∃ a ∈ A, a ≤ b := Iff.rfl
 
 /-- Strict lower set order `A ≺_l B`: every `b ∈ B` is strongly dominated by some `a ∈ A`. -/
 def SetLowerLt (A B : Set (ι → ℝ)) : Prop :=
   ∀ b ∈ B, ∃ a ∈ A, Multiobjective.StronglyDominates a b
+
 theorem setLowerLt_def (A B : Set (ι → ℝ)) :
     SetLowerLt A B = (∀ b ∈ B, ∃ a ∈ A, Multiobjective.StronglyDominates a b) := rfl
+
 @[simp, grind =]
 theorem setLowerLt_iff {A B : Set (ι → ℝ)} :
     SetLowerLt A B ↔ ∀ b ∈ B, ∃ a ∈ A, Multiobjective.StronglyDominates a b := Iff.rfl
 
 /-- Upper set less order `A ⪯_u B`: every `a ∈ A` is bounded above by some `b ∈ B`. -/
 def SetUpperLe (A B : Set (ι → ℝ)) : Prop := ∀ a ∈ A, ∃ b ∈ B, a ≤ b
+
 theorem setUpperLe_def (A B : Set (ι → ℝ)) : SetUpperLe A B = (∀ a ∈ A, ∃ b ∈ B, a ≤ b) := rfl
+
 @[simp, grind =]
 theorem setUpperLe_iff {A B : Set (ι → ℝ)} : SetUpperLe A B ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b := Iff.rfl
 
 /-- Strict upper set order `A ≺_u B`: every `a ∈ A` strongly dominates some `b ∈ B`. -/
 def SetUpperLt (A B : Set (ι → ℝ)) : Prop :=
   ∀ a ∈ A, ∃ b ∈ B, Multiobjective.StronglyDominates a b
+
 theorem setUpperLt_def (A B : Set (ι → ℝ)) :
     SetUpperLt A B = (∀ a ∈ A, ∃ b ∈ B, Multiobjective.StronglyDominates a b) := rfl
+
 @[simp, grind =]
 theorem setUpperLt_iff {A B : Set (ι → ℝ)} :
     SetUpperLt A B ↔ ∀ a ∈ A, ∃ b ∈ B, Multiobjective.StronglyDominates a b := Iff.rfl
@@ -269,58 +302,73 @@ theorem setUpperLt_iff_subset_sub_interior [Finite ι] {A B : Set (ι → ℝ)} 
   rw [interior_nonnegCone_eq_posCone, setUpperLt_iff_subset_sub_posCone]
 
 theorem setLowerLe_singleton_iff {y z : ι → ℝ} : SetLowerLe {y} {z} ↔ y ≤ z := by simp
+
 theorem setLowerLt_singleton_iff {y z : ι → ℝ} :
     SetLowerLt {y} {z} ↔ Multiobjective.StronglyDominates y z := by simp
+
 theorem setUpperLe_singleton_iff {y z : ι → ℝ} : SetUpperLe {y} {z} ↔ y ≤ z := by simp
+
 theorem setUpperLt_singleton_iff {y z : ι → ℝ} :
     SetUpperLt {y} {z} ↔ Multiobjective.StronglyDominates y z := by simp
 
 /-- Reflexivity of `SetLowerLe`. -/
 theorem SetLowerLe.refl (A : Set (ι → ℝ)) : SetLowerLe A A := fun b hb ↦ ⟨b, hb, le_rfl⟩
+
 /-- Transitivity of `SetLowerLe`. -/
 theorem SetLowerLe.trans {A B C : Set (ι → ℝ)} (hAB : SetLowerLe A B) (hBC : SetLowerLe B C) :
     SetLowerLe A C := fun c hc ↦
   let ⟨b, hb, hbc⟩ := hBC c hc; let ⟨a, ha, hab⟩ := hAB b hb; ⟨a, ha, hab.trans hbc⟩
+
 /-- Reflexivity of `SetUpperLe`. -/
 theorem SetUpperLe.refl (A : Set (ι → ℝ)) : SetUpperLe A A := fun a ha ↦ ⟨a, ha, le_rfl⟩
+
 /-- Transitivity of `SetUpperLe`. -/
 theorem SetUpperLe.trans {A B C : Set (ι → ℝ)} (hAB : SetUpperLe A B) (hBC : SetUpperLe B C) :
     SetUpperLe A C := fun a ha ↦
   let ⟨b, hb, hab⟩ := hAB a ha; let ⟨c, hc, hbc⟩ := hBC b hb; ⟨c, hc, hab.trans hbc⟩
+
 /-- Strict lower set dominance implies non-strict lower set dominance. -/
 theorem SetLowerLt.le {A B : Set (ι → ℝ)} (h : SetLowerLt A B) : SetLowerLe A B :=
   fun b hb ↦ let ⟨a, ha, hab⟩ := h b hb; ⟨a, ha, hab.le⟩
+
 /-- Transitivity of `SetLowerLt`. -/
 theorem SetLowerLt.trans {A B C : Set (ι → ℝ)} (hAB : SetLowerLt A B) (hBC : SetLowerLt B C) :
     SetLowerLt A C := fun c hc ↦
   let ⟨b, hb, hbc⟩ := hBC c hc; let ⟨a, ha, hab⟩ := hAB b hb; ⟨a, ha, hab.trans hbc⟩
+
 /-- Mixed transitivity: `SetLowerLt A B` and `SetLowerLe B C` imply `SetLowerLt A C`. -/
 theorem SetLowerLt.trans_le {A B C : Set (ι → ℝ)} (hAB : SetLowerLt A B)
     (hBC : SetLowerLe B C) : SetLowerLt A C := fun c hc ↦
   let ⟨b, hb, hbc⟩ := hBC c hc; let ⟨a, ha, hab⟩ := hAB b hb
   ⟨a, ha, fun i ↦ lt_of_lt_of_le (hab i) (hbc i)⟩
+
 /-- Mixed transitivity: `SetLowerLe A B` and `SetLowerLt B C` imply `SetLowerLt A C`. -/
 theorem SetLowerLt.le_trans {A B C : Set (ι → ℝ)} (hAB : SetLowerLe A B)
     (hBC : SetLowerLt B C) : SetLowerLt A C := fun c hc ↦
   let ⟨b, hb, hbc⟩ := hBC c hc; let ⟨a, ha, hab⟩ := hAB b hb
   ⟨a, ha, fun i ↦ lt_of_le_of_lt (hab i) (hbc i)⟩
+
 /-- Strict upper set dominance implies non-strict upper set dominance. -/
 theorem SetUpperLt.le {A B : Set (ι → ℝ)} (h : SetUpperLt A B) : SetUpperLe A B :=
   fun a ha ↦ let ⟨b, hb, hab⟩ := h a ha; ⟨b, hb, hab.le⟩
+
 /-- Transitivity of `SetUpperLt`. -/
 theorem SetUpperLt.trans {A B C : Set (ι → ℝ)} (hAB : SetUpperLt A B) (hBC : SetUpperLt B C) :
     SetUpperLt A C := fun a ha ↦
   let ⟨b, hb, hab⟩ := hAB a ha; let ⟨c, hc, hbc⟩ := hBC b hb; ⟨c, hc, hab.trans hbc⟩
+
 /-- Mixed transitivity: `SetUpperLt A B` and `SetUpperLe B C` imply `SetUpperLt A C`. -/
 theorem SetUpperLt.trans_le {A B C : Set (ι → ℝ)} (hAB : SetUpperLt A B)
     (hBC : SetUpperLe B C) : SetUpperLt A C := fun a ha ↦
   let ⟨b, hb, hab⟩ := hAB a ha; let ⟨c, hc, hbc⟩ := hBC b hb
   ⟨c, hc, fun i ↦ lt_of_lt_of_le (hab i) (hbc i)⟩
+
 /-- Mixed transitivity: `SetUpperLe A B` and `SetUpperLt B C` imply `SetUpperLt A C`. -/
 theorem SetUpperLt.le_trans {A B C : Set (ι → ℝ)} (hAB : SetUpperLe A B)
     (hBC : SetUpperLt B C) : SetUpperLt A C := fun a ha ↦
   let ⟨b, hb, hab⟩ := hAB a ha; let ⟨c, hc, hbc⟩ := hBC b hb
   ⟨c, hc, fun i ↦ lt_of_le_of_lt (hab i) (hbc i)⟩
+
 /-- Asymmetry of `SetLowerLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem SetLowerLt.asymm [Nonempty ι] {A B : Set (ι → ℝ)} (hc : IsCompact A)
     (hne : A.Nonempty) (hAB : SetLowerLt A B) : ¬ SetLowerLt B A := by
@@ -330,12 +378,15 @@ theorem SetLowerLt.asymm [Nonempty ι] {A B : Set (ι → ℝ)} (hc : IsCompact 
   obtain ⟨b, hb, hba₀⟩ := hBA a₀ ha₀
   obtain ⟨a₁, ha₁, ha₁b⟩ := hAB b hb
   exact absurd ((ha₁b i₀).trans (hba₀ i₀)) (not_lt_of_ge (hmin ha₁))
+
 /-- Symmetric form of `SetLowerLt.asymm` when `B` is compact and nonempty. -/
 theorem SetLowerLt.asymm_right [Nonempty ι] {A B : Set (ι → ℝ)} (hc : IsCompact B)
     (hne : B.Nonempty) (hAB : SetLowerLt A B) : ¬ SetLowerLt B A := fun hBA ↦ hBA.asymm hc hne hAB
+
 /-- Irreflexivity of `SetLowerLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem SetLowerLt.irrefl [Nonempty ι] {A : Set (ι → ℝ)} (hc : IsCompact A)
     (hne : A.Nonempty) : ¬ SetLowerLt A A := fun h ↦ h.asymm hc hne h
+
 /-- Asymmetry of `SetUpperLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem SetUpperLt.asymm [Nonempty ι] {A B : Set (ι → ℝ)} (hc : IsCompact A)
     (hne : A.Nonempty) (hAB : SetUpperLt A B) : ¬ SetUpperLt B A := by
@@ -345,9 +396,11 @@ theorem SetUpperLt.asymm [Nonempty ι] {A B : Set (ι → ℝ)} (hc : IsCompact 
   obtain ⟨b, hb, ha₀b⟩ := hAB a₀ ha₀
   obtain ⟨a₁, ha₁, hba₁⟩ := hBA b hb
   exact absurd ((ha₀b i₀).trans (hba₁ i₀)) (not_lt_of_ge (hmax ha₁))
+
 /-- Symmetric form of `SetUpperLt.asymm` when `B` is compact and nonempty. -/
 theorem SetUpperLt.asymm_right [Nonempty ι] {A B : Set (ι → ℝ)} (hc : IsCompact B)
     (hne : B.Nonempty) (hAB : SetUpperLt A B) : ¬ SetUpperLt B A := fun hBA ↦ hBA.asymm hc hne hAB
+
 /-- Irreflexivity of `SetUpperLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem SetUpperLt.irrefl [Nonempty ι] {A : Set (ι → ℝ)} (hc : IsCompact A)
     (hne : A.Nonempty) : ¬ SetUpperLt A A := fun h ↦ h.asymm hc hne h
@@ -364,15 +417,19 @@ variable {X ι : Type*}
 satisfies `SetLowerLt (F x) (F xBar)`. -/
 def IsSetLowerWeaklyEfficient (Ω : Set X) (F : X → Set (ι → ℝ)) (xBar : X) : Prop :=
   xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ SetLowerLt (F x) (F xBar)
+
 theorem isSetLowerWeaklyEfficient_def (Ω : Set X) (F : X → Set (ι → ℝ)) (xBar : X) :
     IsSetLowerWeaklyEfficient Ω F xBar = (xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ SetLowerLt (F x) (F xBar)) :=
   rfl
+
 @[simp, grind =]
 theorem isSetLowerWeaklyEfficient_iff {Ω : Set X} {F : X → Set (ι → ℝ)} {xBar : X} :
     IsSetLowerWeaklyEfficient Ω F xBar ↔ xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ SetLowerLt (F x) (F xBar) :=
   Iff.rfl
+
 theorem IsSetLowerWeaklyEfficient.mem {Ω : Set X} {F : X → Set (ι → ℝ)} {xBar : X}
     (h : IsSetLowerWeaklyEfficient Ω F xBar) : xBar ∈ Ω := h.1
+
 theorem IsSetLowerWeaklyEfficient.not_setLowerLt {Ω : Set X} {F : X → Set (ι → ℝ)} {xBar x : X}
     (h : IsSetLowerWeaklyEfficient Ω F xBar) (hx : x ∈ Ω) : ¬ SetLowerLt (F x) (F xBar) :=
   h.2 x hx
@@ -386,15 +443,19 @@ theorem IsSetLowerWeaklyEfficient.of_subset {Ω₁ Ω₂ : Set X} {F : X → Set
 satisfies `SetUpperLt (F x) (F xBar)`. -/
 def IsSetUpperWeaklyEfficient (Ω : Set X) (F : X → Set (ι → ℝ)) (xBar : X) : Prop :=
   xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ SetUpperLt (F x) (F xBar)
+
 theorem isSetUpperWeaklyEfficient_def (Ω : Set X) (F : X → Set (ι → ℝ)) (xBar : X) :
     IsSetUpperWeaklyEfficient Ω F xBar = (xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ SetUpperLt (F x) (F xBar)) :=
   rfl
+
 @[simp, grind =]
 theorem isSetUpperWeaklyEfficient_iff {Ω : Set X} {F : X → Set (ι → ℝ)} {xBar : X} :
     IsSetUpperWeaklyEfficient Ω F xBar ↔ xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ SetUpperLt (F x) (F xBar) :=
   Iff.rfl
+
 theorem IsSetUpperWeaklyEfficient.mem {Ω : Set X} {F : X → Set (ι → ℝ)} {xBar : X}
     (h : IsSetUpperWeaklyEfficient Ω F xBar) : xBar ∈ Ω := h.1
+
 theorem IsSetUpperWeaklyEfficient.not_setUpperLt {Ω : Set X} {F : X → Set (ι → ℝ)} {xBar x : X}
     (h : IsSetUpperWeaklyEfficient Ω F xBar) (hx : x ∈ Ω) : ¬ SetUpperLt (F x) (F xBar) :=
   h.2 x hx
@@ -403,31 +464,41 @@ theorem IsSetUpperWeaklyEfficient.not_setUpperLt {Ω : Set X} {F : X → Set (ι
 theorem IsSetUpperWeaklyEfficient.of_subset {Ω₁ Ω₂ : Set X} {F : X → Set (ι → ℝ)} {xBar : X}
     (h : IsSetUpperWeaklyEfficient Ω₂ F xBar) (hsub : Ω₁ ⊆ Ω₂) (hx : xBar ∈ Ω₁) :
     IsSetUpperWeaklyEfficient Ω₁ F xBar := ⟨hx, fun _ hx₁ ↦ h.not_setUpperLt (hsub hx₁)⟩
+
 /-- Set of all `l`-weakly efficient solutions of `F` on `Ω`. -/
 def wargminLower (Ω : Set X) (F : X → Set (ι → ℝ)) : Set X :=
   {x | IsSetLowerWeaklyEfficient Ω F x}
+
 theorem wargminLower_def (Ω : Set X) (F : X → Set (ι → ℝ)) :
     wargminLower Ω F = {x | IsSetLowerWeaklyEfficient Ω F x} := rfl
+
 @[simp, grind =]
 theorem mem_wargminLower_iff {Ω : Set X} {F : X → Set (ι → ℝ)} {x : X} :
     x ∈ wargminLower Ω F ↔ IsSetLowerWeaklyEfficient Ω F x := Iff.rfl
+
 theorem wargminLower_subset (Ω : Set X) (F : X → Set (ι → ℝ)) : wargminLower Ω F ⊆ Ω :=
   fun _ hx ↦ hx.mem
+
 /-- Set of all `u`-weakly efficient solutions of `F` on `Ω`. -/
 def wargminUpper (Ω : Set X) (F : X → Set (ι → ℝ)) : Set X :=
   {x | IsSetUpperWeaklyEfficient Ω F x}
+
 theorem wargminUpper_def (Ω : Set X) (F : X → Set (ι → ℝ)) :
     wargminUpper Ω F = {x | IsSetUpperWeaklyEfficient Ω F x} := rfl
+
 @[simp, grind =]
 theorem mem_wargminUpper_iff {Ω : Set X} {F : X → Set (ι → ℝ)} {x : X} :
     x ∈ wargminUpper Ω F ↔ IsSetUpperWeaklyEfficient Ω F x := Iff.rfl
+
 theorem wargminUpper_subset (Ω : Set X) (F : X → Set (ι → ℝ)) : wargminUpper Ω F ⊆ Ω :=
   fun _ hx ↦ hx.mem
+
 /-- Singleton-valued set optimization under `SetLowerLt` coincides with vector weak efficiency. -/
 theorem isSetLowerWeaklyEfficient_singleton_iff {Ω : Set X} {J : X → ι → ℝ} {xBar : X} :
     IsSetLowerWeaklyEfficient Ω (fun x ↦ {J x}) xBar ↔ Multiobjective.IsWeaklyEfficient Ω J xBar :=
   by simp only [isSetLowerWeaklyEfficient_iff, setLowerLt_singleton_iff,
     Multiobjective.isWeaklyEfficient_iff]
+
 /-- Singleton-valued set optimization under `SetUpperLt` coincides with vector weak efficiency. -/
 theorem isSetUpperWeaklyEfficient_singleton_iff {Ω : Set X} {J : X → ι → ℝ} {xBar : X} :
     IsSetUpperWeaklyEfficient Ω (fun x ↦ {J x}) xBar ↔ Multiobjective.IsWeaklyEfficient Ω J xBar :=
@@ -443,17 +514,22 @@ section ParetoMinimalAndExternalStability
 /-- The Pareto minimal subset `{y ∈ A | ∀ z ∈ A, z ≤ y → z = y}` of `A : Set (ι → ℝ)`. -/
 def paretoMinimalSet {ι : Type*} (A : Set (ι → ℝ)) : Set (ι → ℝ) :=
   {y ∈ A | ∀ z ∈ A, z ≤ y → z = y}
+
 theorem paretoMinimalSet_def {ι : Type*} (A : Set (ι → ℝ)) :
     paretoMinimalSet A = {y ∈ A | ∀ z ∈ A, z ≤ y → z = y} := rfl
+
 @[simp, grind =]
 theorem mem_paretoMinimalSet_iff {ι : Type*} {A : Set (ι → ℝ)} {y : ι → ℝ} :
     y ∈ paretoMinimalSet A ↔ y ∈ A ∧ ∀ z ∈ A, z ≤ y → z = y := Iff.rfl
+
 theorem paretoMinimalSet_subset {ι : Type*} (A : Set (ι → ℝ)) : paretoMinimalSet A ⊆ A :=
   fun _ hy ↦ hy.1
+
 /-- Membership in `paretoMinimalSet A` coincides with `Multiobjective.IsEfficient A id`. -/
 theorem mem_paretoMinimalSet_iff_isEfficient {ι : Type*} {A : Set (ι → ℝ)} {y : ι → ℝ} :
     y ∈ paretoMinimalSet A ↔ Multiobjective.IsEfficient A id y :=
   (Multiobjective.isEfficient_iff_eq_of_le (S := A) (J := id) (uStar := y)).symm
+
 /-- **Compact external stability**: for finite `ι` and compact `A : Set (ι → ℝ)`, every `y ∈ A`
 is bounded below by some Pareto minimal element `z ∈ paretoMinimalSet A`. -/
 theorem exists_mem_paretoMinimalSet_le_of_isCompact {ι : Type*} [Finite ι] {A : Set (ι → ℝ)}
@@ -479,19 +555,23 @@ theorem exists_mem_paretoMinimalSet_le_of_isCompact {ι : Type*} [Finite ι] {A 
     le_antisymm (by rw [Finset.sum_sub_distrib, sub_nonpos]; exact hsum) (Finset.sum_nonneg hnonneg)
   have hi := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hsum_zero i (Finset.mem_univ i)
   exact (sub_eq_zero.mp hi).symm
+
 /-- For finite `ι`, any nonempty compact set `A : Set (ι → ℝ)` has nonempty `paretoMinimalSet A`. -/
 theorem paretoMinimalSet_nonempty_of_isCompact {ι : Type*} [Finite ι] {A : Set (ι → ℝ)}
     (hA : IsCompact A) (hne : A.Nonempty) : (paretoMinimalSet A).Nonempty :=
   let ⟨_, hy⟩ := hne; let ⟨z, hz, _⟩ := exists_mem_paretoMinimalSet_le_of_isCompact hA hy; ⟨z, hz⟩
+
 /-- For finite `ι` and compact `A`, `paretoMinimalSet A` satisfies
 `SetLowerLe (paretoMinimalSet A) A`. -/
 theorem setLowerLe_paretoMinimalSet_of_isCompact {ι : Type*} [Finite ι] {A : Set (ι → ℝ)}
     (hA : IsCompact A) : SetLowerLe (paretoMinimalSet A) A :=
   fun _ hy ↦ exists_mem_paretoMinimalSet_le_of_isCompact hA hy
+
 /-- External stability inclusion for compact `A`: `A ⊆ paretoMinimalSet A + nonnegCone ι`. -/
 theorem subset_paretoMinimalSet_add_nonnegCone_of_isCompact {ι : Type*} [Finite ι] {A : Set (ι → ℝ)}
     (hA : IsCompact A) : A ⊆ paretoMinimalSet A + nonnegCone ι :=
   setLowerLe_iff_subset_add.mp (setLowerLe_paretoMinimalSet_of_isCompact hA)
+
 /-- For finite `ι` and compact `A`, lower set dominance from `paretoMinimalSet A` is equivalent
 to lower set dominance from `A`. -/
 theorem setLowerLe_paretoMinimalSet_iff_of_isCompact {ι : Type*} [Finite ι] {A B : Set (ι → ℝ)}
@@ -519,8 +599,10 @@ private lemma euclid_image_forall_exists_iff {ι : Type*} {R : (ι → ℝ) → 
 /-- Lower set less order on `Set (EuclideanSpace ℝ ι)`. -/
 def euclidSetLowerLe {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) : Prop :=
   ∀ b ∈ B, ∃ a ∈ A, a ≤ b
+
 theorem euclidSetLowerLe_def {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) :
     euclidSetLowerLe A B = (∀ b ∈ B, ∃ a ∈ A, a ≤ b) := rfl
+
 @[simp, grind =]
 theorem euclidSetLowerLe_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetLowerLe A B ↔ ∀ b ∈ B, ∃ a ∈ A, a ≤ b := Iff.rfl
@@ -528,9 +610,11 @@ theorem euclidSetLowerLe_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
 /-- Strict lower set order on `Set (EuclideanSpace ℝ ι)`. -/
 def euclidSetLowerLt {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) : Prop :=
   ∀ b ∈ B, ∃ a ∈ A, Multiobjective.StronglyDominates a.ofLp b.ofLp
+
 theorem euclidSetLowerLt_def {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) :
     euclidSetLowerLt A B =
       (∀ b ∈ B, ∃ a ∈ A, Multiobjective.StronglyDominates a.ofLp b.ofLp) := rfl
+
 @[simp, grind =]
 theorem euclidSetLowerLt_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetLowerLt A B ↔
@@ -539,8 +623,10 @@ theorem euclidSetLowerLt_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
 /-- Upper set less order on `Set (EuclideanSpace ℝ ι)`. -/
 def euclidSetUpperLe {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) : Prop :=
   ∀ a ∈ A, ∃ b ∈ B, a ≤ b
+
 theorem euclidSetUpperLe_def {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) :
     euclidSetUpperLe A B = (∀ a ∈ A, ∃ b ∈ B, a ≤ b) := rfl
+
 @[simp, grind =]
 theorem euclidSetUpperLe_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetUpperLe A B ↔ ∀ a ∈ A, ∃ b ∈ B, a ≤ b := Iff.rfl
@@ -548,9 +634,11 @@ theorem euclidSetUpperLe_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
 /-- Strict upper set order on `Set (EuclideanSpace ℝ ι)`. -/
 def euclidSetUpperLt {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) : Prop :=
   ∀ a ∈ A, ∃ b ∈ B, Multiobjective.StronglyDominates a.ofLp b.ofLp
+
 theorem euclidSetUpperLt_def {ι : Type*} (A B : Set (EuclideanSpace ℝ ι)) :
     euclidSetUpperLt A B =
       (∀ a ∈ A, ∃ b ∈ B, Multiobjective.StronglyDominates a.ofLp b.ofLp) := rfl
+
 @[simp, grind =]
 theorem euclidSetUpperLt_iff {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetUpperLt A B ↔
@@ -599,74 +687,89 @@ theorem euclidSetLowerLe_iff_setLowerLe_image {ι : Type*} {A B : Set (Euclidean
     euclidSetLowerLe A B ↔
       SetLowerLe ((WithLp.equiv 2 (ι → ℝ)) '' A) ((WithLp.equiv 2 (ι → ℝ)) '' B) :=
   euclid_image_forall_exists_iff (R := (· ≤ ·))
+
 /-- Bridge relating `euclidSetLowerLt` to `SetLowerLt` via `WithLp.equiv 2 (ι → ℝ)`. -/
 theorem euclidSetLowerLt_iff_setLowerLt_image {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetLowerLt A B ↔
       SetLowerLt ((WithLp.equiv 2 (ι → ℝ)) '' A) ((WithLp.equiv 2 (ι → ℝ)) '' B) :=
   euclid_image_forall_exists_iff (R := Multiobjective.StronglyDominates)
+
 /-- Bridge relating `euclidSetUpperLe` to `SetUpperLe` via `WithLp.equiv 2 (ι → ℝ)`. -/
 theorem euclidSetUpperLe_iff_setUpperLe_image {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetUpperLe A B ↔
       SetUpperLe ((WithLp.equiv 2 (ι → ℝ)) '' A) ((WithLp.equiv 2 (ι → ℝ)) '' B) :=
   euclid_image_forall_exists_iff (R := fun b a ↦ a ≤ b)
+
 /-- Bridge relating `euclidSetUpperLt` to `SetUpperLt` via `WithLp.equiv 2 (ι → ℝ)`. -/
 theorem euclidSetUpperLt_iff_setUpperLt_image {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)} :
     euclidSetUpperLt A B ↔
       SetUpperLt ((WithLp.equiv 2 (ι → ℝ)) '' A) ((WithLp.equiv 2 (ι → ℝ)) '' B) :=
   euclid_image_forall_exists_iff (R := fun b a ↦ Multiobjective.StronglyDominates a b)
+
 /-- Reflexivity of `euclidSetLowerLe`. -/
 theorem euclidSetLowerLe.refl {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
     euclidSetLowerLe A A := euclidSetLowerLe_iff_setLowerLe_image.mpr (SetLowerLe.refl _)
+
 /-- Transitivity of `euclidSetLowerLe`. -/
 theorem euclidSetLowerLe.trans {ι : Type*} {A B C : Set (EuclideanSpace ℝ ι)}
     (hAB : euclidSetLowerLe A B) (hBC : euclidSetLowerLe B C) : euclidSetLowerLe A C :=
   euclidSetLowerLe_iff_setLowerLe_image.mpr
     ((euclidSetLowerLe_iff_setLowerLe_image.mp hAB).trans
       (euclidSetLowerLe_iff_setLowerLe_image.mp hBC))
+
 /-- Reflexivity of `euclidSetUpperLe`. -/
 theorem euclidSetUpperLe.refl {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
     euclidSetUpperLe A A := euclidSetUpperLe_iff_setUpperLe_image.mpr (SetUpperLe.refl _)
+
 /-- Transitivity of `euclidSetUpperLe`. -/
 theorem euclidSetUpperLe.trans {ι : Type*} {A B C : Set (EuclideanSpace ℝ ι)}
     (hAB : euclidSetUpperLe A B) (hBC : euclidSetUpperLe B C) : euclidSetUpperLe A C :=
   euclidSetUpperLe_iff_setUpperLe_image.mpr
     ((euclidSetUpperLe_iff_setUpperLe_image.mp hAB).trans
       (euclidSetUpperLe_iff_setUpperLe_image.mp hBC))
+
 /-- Strict Euclidean lower set dominance implies non-strict Euclidean lower set dominance. -/
 theorem euclidSetLowerLt.le {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)}
     (h : euclidSetLowerLt A B) : euclidSetLowerLe A B :=
   euclidSetLowerLe_iff_setLowerLe_image.mpr (euclidSetLowerLt_iff_setLowerLt_image.mp h).le
+
 /-- Transitivity of `euclidSetLowerLt`. -/
 theorem euclidSetLowerLt.trans {ι : Type*} {A B C : Set (EuclideanSpace ℝ ι)}
     (hAB : euclidSetLowerLt A B) (hBC : euclidSetLowerLt B C) : euclidSetLowerLt A C :=
   euclidSetLowerLt_iff_setLowerLt_image.mpr
     ((euclidSetLowerLt_iff_setLowerLt_image.mp hAB).trans
       (euclidSetLowerLt_iff_setLowerLt_image.mp hBC))
+
 /-- Strict Euclidean upper set dominance implies non-strict Euclidean upper set dominance. -/
 theorem euclidSetUpperLt.le {ι : Type*} {A B : Set (EuclideanSpace ℝ ι)}
     (h : euclidSetUpperLt A B) : euclidSetUpperLe A B :=
   euclidSetUpperLe_iff_setUpperLe_image.mpr (euclidSetUpperLt_iff_setUpperLt_image.mp h).le
+
 /-- Transitivity of `euclidSetUpperLt`. -/
 theorem euclidSetUpperLt.trans {ι : Type*} {A B C : Set (EuclideanSpace ℝ ι)}
     (hAB : euclidSetUpperLt A B) (hBC : euclidSetUpperLt B C) : euclidSetUpperLt A C :=
   euclidSetUpperLt_iff_setUpperLt_image.mpr
     ((euclidSetUpperLt_iff_setUpperLt_image.mp hAB).trans
       (euclidSetUpperLt_iff_setUpperLt_image.mp hBC))
+
 /-- Asymmetry of `euclidSetLowerLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem euclidSetLowerLt.asymm {ι : Type*} [Nonempty ι] {A B : Set (EuclideanSpace ℝ ι)}
     (hc : IsCompact A) (hne : A.Nonempty) (hAB : euclidSetLowerLt A B) :
     ¬ euclidSetLowerLt B A := by
   rw [euclidSetLowerLt_iff_setLowerLt_image] at hAB ⊢
   exact hAB.asymm (hc.image (PiLp.homeomorph 2 fun _ : ι ↦ ℝ).continuous) (hne.image _)
+
 /-- Irreflexivity of `euclidSetLowerLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem euclidSetLowerLt.irrefl {ι : Type*} [Nonempty ι] {A : Set (EuclideanSpace ℝ ι)}
     (hc : IsCompact A) (hne : A.Nonempty) : ¬ euclidSetLowerLt A A := fun h ↦ h.asymm hc hne h
+
 /-- Asymmetry of `euclidSetUpperLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem euclidSetUpperLt.asymm {ι : Type*} [Nonempty ι] {A B : Set (EuclideanSpace ℝ ι)}
     (hc : IsCompact A) (hne : A.Nonempty) (hAB : euclidSetUpperLt A B) :
     ¬ euclidSetUpperLt B A := by
   rw [euclidSetUpperLt_iff_setUpperLt_image] at hAB ⊢
   exact hAB.asymm (hc.image (PiLp.homeomorph 2 fun _ : ι ↦ ℝ).continuous) (hne.image _)
+
 /-- Irreflexivity of `euclidSetUpperLt` for `[Nonempty ι]` and compact nonempty `A`. -/
 theorem euclidSetUpperLt.irrefl {ι : Type*} [Nonempty ι] {A : Set (EuclideanSpace ℝ ι)}
     (hc : IsCompact A) (hne : A.Nonempty) : ¬ euclidSetUpperLt A A := fun h ↦ h.asymm hc hne h
@@ -678,17 +781,21 @@ variable {X ι : Type*}
 /-- `xBar` is `l`-weakly efficient for `F : X → Set (EuclideanSpace ℝ ι)` on `Ω`. -/
 def IsEuclidSetLowerWeaklyEfficient (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) (xBar : X) :
     Prop := xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ euclidSetLowerLt (F x) (F xBar)
+
 theorem isEuclidSetLowerWeaklyEfficient_def (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι))
     (xBar : X) :
     IsEuclidSetLowerWeaklyEfficient Ω F xBar =
       (xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ euclidSetLowerLt (F x) (F xBar)) := rfl
+
 @[simp, grind =]
 theorem isEuclidSetLowerWeaklyEfficient_iff {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)}
     {xBar : X} :
     IsEuclidSetLowerWeaklyEfficient Ω F xBar ↔
       xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ euclidSetLowerLt (F x) (F xBar) := Iff.rfl
+
 theorem IsEuclidSetLowerWeaklyEfficient.mem {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)}
     {xBar : X} (h : IsEuclidSetLowerWeaklyEfficient Ω F xBar) : xBar ∈ Ω := h.1
+
 theorem IsEuclidSetLowerWeaklyEfficient.not_euclidSetLowerLt {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} {xBar x : X}
     (h : IsEuclidSetLowerWeaklyEfficient Ω F xBar) (hx : x ∈ Ω) :
@@ -700,6 +807,7 @@ theorem IsEuclidSetLowerWeaklyEfficient.of_subset {Ω₁ Ω₂ : Set X}
     (h : IsEuclidSetLowerWeaklyEfficient Ω₂ F xBar) (hsub : Ω₁ ⊆ Ω₂) (hx : xBar ∈ Ω₁) :
     IsEuclidSetLowerWeaklyEfficient Ω₁ F xBar :=
   ⟨hx, fun _ hx₁ ↦ h.not_euclidSetLowerLt (hsub hx₁)⟩
+
 /-- Bridge between `IsEuclidSetLowerWeaklyEfficient` and `IsSetLowerWeaklyEfficient`. -/
 theorem isEuclidSetLowerWeaklyEfficient_iff_isSetLowerWeaklyEfficient {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} {xBar : X} :
@@ -711,27 +819,33 @@ theorem isEuclidSetLowerWeaklyEfficient_iff_isSetLowerWeaklyEfficient {Ω : Set 
 /-- `xBar` is `u`-weakly efficient for `F : X → Set (EuclideanSpace ℝ ι)` on `Ω`. -/
 def IsEuclidSetUpperWeaklyEfficient (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) (xBar : X) :
     Prop := xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ euclidSetUpperLt (F x) (F xBar)
+
 theorem isEuclidSetUpperWeaklyEfficient_def (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι))
     (xBar : X) :
     IsEuclidSetUpperWeaklyEfficient Ω F xBar =
       (xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ euclidSetUpperLt (F x) (F xBar)) := rfl
+
 @[simp, grind =]
 theorem isEuclidSetUpperWeaklyEfficient_iff {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)}
     {xBar : X} :
     IsEuclidSetUpperWeaklyEfficient Ω F xBar ↔
       xBar ∈ Ω ∧ ∀ x ∈ Ω, ¬ euclidSetUpperLt (F x) (F xBar) := Iff.rfl
+
 theorem IsEuclidSetUpperWeaklyEfficient.mem {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)}
     {xBar : X} (h : IsEuclidSetUpperWeaklyEfficient Ω F xBar) : xBar ∈ Ω := h.1
+
 theorem IsEuclidSetUpperWeaklyEfficient.not_euclidSetUpperLt {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} {xBar x : X}
     (h : IsEuclidSetUpperWeaklyEfficient Ω F xBar) (hx : x ∈ Ω) :
     ¬ euclidSetUpperLt (F x) (F xBar) := h.2 x hx
+
 /-- Restriction of `IsEuclidSetUpperWeaklyEfficient` to a subset `Ω₁ ⊆ Ω₂` containing `xBar`. -/
 theorem IsEuclidSetUpperWeaklyEfficient.of_subset {Ω₁ Ω₂ : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} {xBar : X}
     (h : IsEuclidSetUpperWeaklyEfficient Ω₂ F xBar) (hsub : Ω₁ ⊆ Ω₂) (hx : xBar ∈ Ω₁) :
     IsEuclidSetUpperWeaklyEfficient Ω₁ F xBar :=
   ⟨hx, fun _ hx₁ ↦ h.not_euclidSetUpperLt (hsub hx₁)⟩
+
 /-- Bridge between `IsEuclidSetUpperWeaklyEfficient` and `IsSetUpperWeaklyEfficient`. -/
 theorem isEuclidSetUpperWeaklyEfficient_iff_isSetUpperWeaklyEfficient {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} {xBar : X} :
@@ -743,13 +857,17 @@ theorem isEuclidSetUpperWeaklyEfficient_iff_isSetUpperWeaklyEfficient {Ω : Set 
 /-- Set of all `l`-weakly efficient solutions of `F : X → Set (EuclideanSpace ℝ ι)` on `Ω`. -/
 def euclidWargminLower (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) : Set X :=
   {x | IsEuclidSetLowerWeaklyEfficient Ω F x}
+
 theorem euclidWargminLower_def (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) :
     euclidWargminLower Ω F = {x | IsEuclidSetLowerWeaklyEfficient Ω F x} := rfl
+
 @[simp, grind =]
 theorem mem_euclidWargminLower_iff {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)} {x : X} :
     x ∈ euclidWargminLower Ω F ↔ IsEuclidSetLowerWeaklyEfficient Ω F x := Iff.rfl
+
 theorem euclidWargminLower_subset (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) :
     euclidWargminLower Ω F ⊆ Ω := fun _ hx ↦ hx.mem
+
 /-- Bridge identifying `euclidWargminLower` with `wargminLower` under `WithLp.equiv 2 (ι → ℝ)`. -/
 theorem euclidWargminLower_eq_wargminLower (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) :
     euclidWargminLower Ω F = wargminLower Ω (fun x ↦ (WithLp.equiv 2 (ι → ℝ)) '' F x) := by
@@ -758,13 +876,17 @@ theorem euclidWargminLower_eq_wargminLower (Ω : Set X) (F : X → Set (Euclidea
 /-- Set of all `u`-weakly efficient solutions of `F : X → Set (EuclideanSpace ℝ ι)` on `Ω`. -/
 def euclidWargminUpper (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) : Set X :=
   {x | IsEuclidSetUpperWeaklyEfficient Ω F x}
+
 theorem euclidWargminUpper_def (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) :
     euclidWargminUpper Ω F = {x | IsEuclidSetUpperWeaklyEfficient Ω F x} := rfl
+
 @[simp, grind =]
 theorem mem_euclidWargminUpper_iff {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)} {x : X} :
     x ∈ euclidWargminUpper Ω F ↔ IsEuclidSetUpperWeaklyEfficient Ω F x := Iff.rfl
+
 theorem euclidWargminUpper_subset (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) :
     euclidWargminUpper Ω F ⊆ Ω := fun _ hx ↦ hx.mem
+
 /-- Bridge identifying `euclidWargminUpper` with `wargminUpper` under `WithLp.equiv 2 (ι → ℝ)`. -/
 theorem euclidWargminUpper_eq_wargminUpper (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι)) :
     euclidWargminUpper Ω F = wargminUpper Ω (fun x ↦ (WithLp.equiv 2 (ι → ℝ)) '' F x) := by
@@ -777,14 +899,18 @@ end EuclidWeakEfficiency
 def euclidParetoMinimalSet {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
     Set (EuclideanSpace ℝ ι) :=
   {y ∈ A | ∀ z ∈ A, z ≤ y → z = y}
+
 theorem euclidParetoMinimalSet_def {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
     euclidParetoMinimalSet A = {y ∈ A | ∀ z ∈ A, z ≤ y → z = y} := rfl
+
 @[simp, grind =]
 theorem mem_euclidParetoMinimalSet_iff {ι : Type*} {A : Set (EuclideanSpace ℝ ι)}
     {y : EuclideanSpace ℝ ι} :
     y ∈ euclidParetoMinimalSet A ↔ y ∈ A ∧ ∀ z ∈ A, z ≤ y → z = y := Iff.rfl
+
 theorem euclidParetoMinimalSet_subset {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
     euclidParetoMinimalSet A ⊆ A := fun _ hy ↦ hy.1
+
 /-- Bridge identifying the `WithLp.equiv 2 (ι → ℝ)` image of `euclidParetoMinimalSet A` with
 `paretoMinimalSet ((WithLp.equiv 2 (ι → ℝ)) '' A)`. -/
 theorem image_euclidParetoMinimalSet {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
@@ -800,12 +926,14 @@ theorem image_euclidParetoMinimalSet {ι : Type*} (A : Set (EuclideanSpace ℝ �
   · rintro ⟨⟨y, hyA, rfl⟩, hymin⟩
     refine ⟨y, ⟨hyA, fun z hzA hzy ↦ ?_⟩, rfl⟩
     exact (WithLp.equiv 2 (ι → ℝ)).injective (hymin z.ofLp ⟨z, hzA, rfl⟩ hzy)
+
 /-- `Set.ncard` preservation between `euclidParetoMinimalSet A` and `paretoMinimalSet`. -/
 theorem euclidParetoMinimalSet_ncard_eq {ι : Type*} (A : Set (EuclideanSpace ℝ ι)) :
     (euclidParetoMinimalSet A).ncard =
       (paretoMinimalSet ((WithLp.equiv 2 (ι → ℝ)) '' A)).ncard := by
   rw [← image_euclidParetoMinimalSet,
     Set.ncard_image_of_injective _ (WithLp.equiv 2 (ι → ℝ)).injective]
+
 /-- **Euclidean compact external stability**: for finite `ι` and compact
 `A : Set (EuclideanSpace ℝ ι)`, every `y ∈ A` lies above some `z ∈ euclidParetoMinimalSet A`. -/
 theorem exists_mem_euclidParetoMinimalSet_le_of_isCompact {ι : Type*} [Finite ι]
@@ -816,6 +944,7 @@ theorem exists_mem_euclidParetoMinimalSet_le_of_isCompact {ι : Type*} [Finite �
   obtain ⟨w, hw, hwy⟩ := exists_mem_paretoMinimalSet_le_of_isCompact hA' ⟨y, hy, rfl⟩
   rw [← image_euclidParetoMinimalSet] at hw
   obtain ⟨z, hz, rfl⟩ := hw; exact ⟨z, hz, hwy⟩
+
 /-- For finite `ι`, any nonempty compact `A : Set (EuclideanSpace ℝ ι)` has a nonempty
 `euclidParetoMinimalSet A`. -/
 theorem euclidParetoMinimalSet_nonempty_of_isCompact {ι : Type*} [Finite ι]
@@ -823,6 +952,7 @@ theorem euclidParetoMinimalSet_nonempty_of_isCompact {ι : Type*} [Finite ι]
     (euclidParetoMinimalSet A).Nonempty :=
   let ⟨_, hy⟩ := hne; let ⟨z, hz, _⟩ := exists_mem_euclidParetoMinimalSet_le_of_isCompact hA hy
   ⟨z, hz⟩
+
 /-- For finite `ι` and compact `A`, `euclidParetoMinimalSet A` satisfies
 `euclidSetLowerLe (euclidParetoMinimalSet A) A`. -/
 theorem euclidSetLowerLe_euclidParetoMinimalSet_of_isCompact {ι : Type*} [Finite ι]
@@ -843,6 +973,7 @@ theorem exists_setLowerLt_not_setUpperLt :
   · rcases hb with rfl; exact ⟨![0, 0], by simp, fun i ↦ by fin_cases i <;> norm_num⟩
   · obtain ⟨b, hb, hdom⟩ := h ![5, 5] (by simp)
     rcases hb with rfl; have h0 := hdom 0; norm_num at h0
+
 /-- Reverse separation witness: `SetUpperLt A B` holds while `SetLowerLt A B` fails. -/
 theorem exists_setUpperLt_not_setLowerLt :
     ∃ A B : Set (Fin 2 → ℝ), SetUpperLt A B ∧ ¬ SetLowerLt A B := by
@@ -850,6 +981,7 @@ theorem exists_setUpperLt_not_setLowerLt :
   · rcases ha with rfl; exact ⟨![2, 2], by simp, fun i ↦ by fin_cases i <;> norm_num⟩
   · obtain ⟨a, ha, hdom⟩ := h ![0, 0] (by simp)
     rcases ha with rfl; have h0 := hdom 0; norm_num at h0
+
 /-- Separation of set weak efficiency: `0` is `u`-weakly efficient yet not `l`-weakly efficient. -/
 theorem exists_isSetUpperWeaklyEfficient_not_lower :
     ∃ (Ω : Set (Fin 2)) (F : Fin 2 → Set (Fin 2 → ℝ)) (xBar : Fin 2),
@@ -864,6 +996,7 @@ theorem exists_isSetUpperWeaklyEfficient_not_lower :
   · refine h.not_setLowerLt (x := 1) trivial fun b hb ↦ ?_
     change b ∈ ({![1, 1]} : Set (Fin 2 → ℝ)) at hb
     rcases hb with rfl; exact ⟨![0, 0], by dsimp [F]; simp, fun i ↦ by fin_cases i <;> norm_num⟩
+
 /-- Reverse separation: `0` is `l`-weakly efficient yet not `u`-weakly efficient. -/
 theorem exists_isSetLowerWeaklyEfficient_not_upper :
     ∃ (Ω : Set (Fin 2)) (F : Fin 2 → Set (Fin 2 → ℝ)) (xBar : Fin 2),
@@ -879,18 +1012,21 @@ theorem exists_isSetLowerWeaklyEfficient_not_upper :
   · refine h.not_setUpperLt (x := 1) trivial fun a ha ↦ ?_
     change a ∈ ({![1, 1]} : Set (Fin 2 → ℝ)) at ha
     rcases ha with rfl; exact ⟨![2, 2], by dsimp [F]; simp, fun i ↦ by fin_cases i <;> norm_num⟩
+
 /-- Sharpness of `IsCompact` in `SetLowerLt.irrefl`: a nonempty bounded-below open orthant
 satisfies `SetLowerLt A A`. -/
 theorem exists_setLowerLt_self_nonempty : ∃ A : Set (Fin 2 → ℝ), A.Nonempty ∧ SetLowerLt A A := by
   refine ⟨{y | 0 < y 0 ∧ 0 < y 1}, ⟨![1, 1], by simp⟩, fun b hb ↦ ?_⟩
   exact ⟨fun i ↦ b i / 2, ⟨by linarith [hb.1], by linarith [hb.2]⟩,
     fun i ↦ by fin_cases i <;> dsimp <;> linarith [hb.1, hb.2]⟩
+
 /-- Sharpness of `IsCompact` in `SetUpperLt.irrefl`: a nonempty bounded-above open orthant
 satisfies `SetUpperLt A A`. -/
 theorem exists_setUpperLt_self_nonempty : ∃ A : Set (Fin 2 → ℝ), A.Nonempty ∧ SetUpperLt A A := by
   refine ⟨{y | y 0 < 0 ∧ y 1 < 0}, ⟨![-1, -1], by simp⟩, fun a ha ↦ ?_⟩
   exact ⟨fun i ↦ a i / 2, ⟨by linarith [ha.1], by linarith [ha.2]⟩,
     fun i ↦ by fin_cases i <;> dsimp <;> linarith [ha.1, ha.2]⟩
+
 /-- Strict separation of `Multiobjective.IsEpsWeaklyEfficient` from `IsWeaklyEfficient` and
 strict monotonicity in `ε` on `{v : Fin 2 → ℝ | 1 ≤ v 0 ∧ 1 ≤ v 1}`. -/
 theorem exists_isEpsWeaklyEfficient_not_isWeaklyEfficient :
@@ -905,6 +1041,7 @@ theorem exists_isEpsWeaklyEfficient_not_isWeaklyEfficient :
     have hv0 : 1 ≤ v 0 := hv.1; simp only [id_eq, Matrix.cons_val_zero]; linarith
   · exact fun h ↦ h.not_stronglyDominates (u := ![1, 1]) ⟨by norm_num, by norm_num⟩
       fun i ↦ by fin_cases i <;> norm_num
+
 /-- Explicit characterization of `paretoMinimalSet` on the nonconvex compact L-shaped subset
 `Set.Icc ![1, 0] ![2, 2] ∪ Set.Icc ![0, 1] ![2, 2] ⊆ Fin 2 → ℝ`. -/
 theorem exists_nonconvex_isCompact_paretoMinimalSet_eq :

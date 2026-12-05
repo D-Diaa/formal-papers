@@ -140,11 +140,15 @@ namespace SectionRing
 variable {C : CommAssocAlgebroid I F V}
 instance instAddCommGroup : AddCommGroup C.SectionRing :=
   inferInstanceAs (AddCommGroup Cₛ^∞⟮I; F, V⟯)
+
 instance instModuleReal : Module ℝ C.SectionRing := inferInstanceAs (Module ℝ Cₛ^∞⟮I; F, V⟯)
+
 instance instModuleContMDiffMap : Module C^∞⟮I, M; ℝ⟯ C.SectionRing :=
   inferInstanceAs (Module C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯)
+
 instance instIsScalarTowerReal : IsScalarTower ℝ C^∞⟮I, M; ℝ⟯ C.SectionRing :=
   inferInstanceAs (IsScalarTower ℝ C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯)
+
 instance instSMulCommClassReal : SMulCommClass ℝ C^∞⟮I, M; ℝ⟯ C.SectionRing :=
   inferInstanceAs (SMulCommClass ℝ C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯)
 end SectionRing
@@ -178,21 +182,25 @@ instance instNonUnitalCommRing : NonUnitalCommRing C.SectionRing where
   mul_comm X Y := by
     change C.sectionRingEquiv.symm (C.mul _ _) = C.sectionRingEquiv.symm (C.mul _ _)
     rw [C.mul_comm]
+
 instance instIsScalarTowerContMDiffMap :
     IsScalarTower C^∞⟮I, M; ℝ⟯ C.SectionRing C.SectionRing where
   smul_assoc f X Y := by
     change C.sectionRingEquiv.symm (C.mul (C.sectionRingEquiv (f • X)) _) = _
     rw [map_smul, C.mul_smul_left, map_smul]; rfl
+
 instance instSMulCommClassContMDiffMap :
     SMulCommClass C^∞⟮I, M; ℝ⟯ C.SectionRing C.SectionRing where
   smul_comm f X Y := by
     change _ = C.sectionRingEquiv.symm (C.mul _ (C.sectionRingEquiv (f • Y)))
     rw [map_smul, C.mul_smul_right, map_smul]; rfl
+
 instance instIsScalarTowerRealMul : IsScalarTower ℝ C.SectionRing C.SectionRing where
   smul_assoc c X Y := by
     change C.sectionRingEquiv.symm (C.mul (C.sectionRingEquiv (c • X)) _) = _
     rw [LinearMapClass.map_smul_of_tower C.sectionRingEquiv c, C.mul_const_smul_left,
       LinearMapClass.map_smul_of_tower C.sectionRingEquiv.symm c]; rfl
+
 instance instSMulCommClassRealMul : SMulCommClass ℝ C.SectionRing C.SectionRing where
   smul_comm c X Y := by
     change _ = C.sectionRingEquiv.symm (C.mul _ (C.sectionRingEquiv (c • Y)))

@@ -912,8 +912,10 @@ def smallCornerLatticeRect (d ℓ : ℕ) : LatticeRect d := ⟨ℓ, 0, fun _ ↦
 
 @[simp, grind =] theorem smallCornerLatticeRect_gridOrder (d ℓ : ℕ) :
     (smallCornerLatticeRect d ℓ).gridOrder = ℓ := by rfl
+
 @[simp, grind =] theorem smallCornerLatticeRect_lower (d ℓ : ℕ) :
     (smallCornerLatticeRect d ℓ).lower = 0 := by rfl
+
 @[simp, grind =] theorem smallCornerLatticeRect_upper (d ℓ : ℕ) :
     (smallCornerLatticeRect d ℓ).upper = fun _ ↦ 1 := by rfl
 
@@ -1016,19 +1018,23 @@ noncomputable def outerLatticeRect {d : ℕ} (ℓ : ℕ) (lower upper : Fin d �
 
 @[simp, grind =] theorem innerLatticeRect_gridOrder {d : ℕ} (ℓ : ℕ) (lower upper : Fin d → ℝ) :
     (innerLatticeRect ℓ lower upper).gridOrder = ℓ := by rfl
+
 @[simp, grind =] theorem innerLatticeRect_lower {d : ℕ} (ℓ : ℕ) (lower upper : Fin d → ℝ)
     (i : Fin d) :
     (innerLatticeRect ℓ lower upper).lower i =
       min ⌈(2 : ℝ) ^ ℓ * lower i⌉₊ ⌊(2 : ℝ) ^ ℓ * upper i⌋₊ := by rfl
+
 @[simp, grind =] theorem innerLatticeRect_upper {d : ℕ} (ℓ : ℕ) (lower upper : Fin d → ℝ)
     (i : Fin d) :
     (innerLatticeRect ℓ lower upper).upper i = ⌊(2 : ℝ) ^ ℓ * upper i⌋₊ := by rfl
 
 @[simp, grind =] theorem outerLatticeRect_gridOrder {d : ℕ} (ℓ : ℕ) (lower upper : Fin d → ℝ) :
     (outerLatticeRect ℓ lower upper).gridOrder = ℓ := by rfl
+
 @[simp, grind =] theorem outerLatticeRect_lower {d : ℕ} (ℓ : ℕ) (lower upper : Fin d → ℝ)
     (i : Fin d) :
     (outerLatticeRect ℓ lower upper).lower i = ⌊(2 : ℝ) ^ ℓ * lower i⌋₊ := by rfl
+
 @[simp, grind =] theorem outerLatticeRect_upper {d : ℕ} (ℓ : ℕ) (lower upper : Fin d → ℝ)
     (i : Fin d) :
     (outerLatticeRect ℓ lower upper).upper i = ⌈(2 : ℝ) ^ ℓ * upper i⌉₊ := by rfl

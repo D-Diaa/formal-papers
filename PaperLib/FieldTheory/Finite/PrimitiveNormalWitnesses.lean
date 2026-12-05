@@ -157,24 +157,33 @@ private structure Vec4 (p : ℕ) where
   deriving DecidableEq
 
 private def Vec4.one (p : ℕ) : Vec4 p := ⟨1, 0, 0, 0⟩
+
 private def Vec4.root (p : ℕ) : Vec4 p := ⟨0, 1, 0, 0⟩
+
 private def Vec4.add {p : ℕ} (a b : Vec4 p) : Vec4 p :=
   ⟨a.c0 + b.c0, a.c1 + b.c1, a.c2 + b.c2, a.c3 + b.c3⟩
+
 private def Vec4.smul {p : ℕ} (r : ZMod p) (a : Vec4 p) : Vec4 p :=
   ⟨r * a.c0, r * a.c1, r * a.c2, r * a.c3⟩
+
 private def Vec4.mulX {p : ℕ} (t a : Vec4 p) : Vec4 p :=
   ⟨a.c3 * t.c0, a.c0 + a.c3 * t.c1, a.c1 + a.c3 * t.c2, a.c2 + a.c3 * t.c3⟩
+
 private def Vec4.mul {p : ℕ} (t a b : Vec4 p) : Vec4 p :=
   let s3 := Vec4.smul a.c3 b
   let s2 := Vec4.add (Vec4.smul a.c2 b) (Vec4.mulX t s3)
   let s1 := Vec4.add (Vec4.smul a.c1 b) (Vec4.mulX t s2)
   Vec4.add (Vec4.smul a.c0 b) (Vec4.mulX t s1)
+
 private def Vec4.pow {p : ℕ} (t a : Vec4 p) (k : ℕ) : Vec4 p :=
   powBin (Vec4.one p) (Vec4.mul t) a 11 k
+
 private def Vec4.toFun {p : ℕ} (v : Vec4 p) : Fin 4 → ZMod p
   | 0 => v.c0 | 1 => v.c1 | 2 => v.c2 | 3 => v.c3
+
 private def Vec4.dot {p : ℕ} (a b : Vec4 p) : ZMod p :=
   a.c0 * b.c0 + a.c1 * b.c1 + a.c2 * b.c2 + a.c3 * b.c3
+
 private lemma Vec4.dot_eq_sum {p : ℕ} (a b : Vec4 p) :
     a.dot b = ∑ k : Fin 4, a.toFun k * b.toFun k := by rw [Fin.sum_univ_four]; rfl
 
@@ -185,25 +194,31 @@ private noncomputable def Vec4.eval {p : ℕ} {E : Type*} [Ring E] [Algebra (ZMo
 
 private lemma Vec4.eval_one {p : ℕ} {E : Type*} [Ring E] [Algebra (ZMod p) E] (α : E) :
     Vec4.eval α (Vec4.one p) = 1 := by simp [Vec4.eval, Vec4.one]
+
 private lemma Vec4.eval_root {p : ℕ} {E : Type*} [Ring E] [Algebra (ZMod p) E] (α : E) :
     Vec4.eval α (Vec4.root p) = α := by simp [Vec4.eval, Vec4.root]
+
 private lemma Vec4.eval_add {p : ℕ} {E : Type*} [Ring E] [Algebra (ZMod p) E]
     (α : E) (a b : Vec4 p) : Vec4.eval α (Vec4.add a b) = Vec4.eval α a + Vec4.eval α b := by
   simp only [Vec4.eval, Vec4.add, map_add, add_mul]; abel
+
 private lemma Vec4.eval_smul {p : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod p) E]
     (α : E) (r : ZMod p) (a : Vec4 p) :
     Vec4.eval α (Vec4.smul r a) = algebraMap (ZMod p) E r * Vec4.eval α a := by
   simp only [Vec4.eval, Vec4.smul, map_mul]; ring
+
 private lemma Vec4.eval_mulX {p : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod p) E]
     {α : E} {t : Vec4 p} (ht : α ^ 4 = Vec4.eval α t) (a : Vec4 p) :
     Vec4.eval α (Vec4.mulX t a) = α * Vec4.eval α a := by
   rw [Vec4.eval] at ht; simp only [Vec4.eval, Vec4.mulX, map_add, map_mul]
   linear_combination -algebraMap (ZMod p) E a.c3 * ht
+
 private lemma Vec4.eval_mul {p : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod p) E]
     {α : E} {t : Vec4 p} (ht : α ^ 4 = Vec4.eval α t) (a b : Vec4 p) :
     Vec4.eval α (Vec4.mul t a b) = Vec4.eval α a * Vec4.eval α b := by
   dsimp only [Vec4.mul]; simp only [Vec4.eval_add, Vec4.eval_smul, Vec4.eval_mulX ht]
   simp only [Vec4.eval]; ring
+
 private lemma Vec4.eval_pow {p : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod p) E]
     {α : E} {t : Vec4 p} (ht : α ^ 4 = Vec4.eval α t) (a : Vec4 p) {k : ℕ} (hk : k < 2 ^ 11) :
     Vec4.eval α (Vec4.pow t a k) = (Vec4.eval α a) ^ k :=
@@ -254,14 +269,19 @@ private structure Vec6 where
   deriving DecidableEq
 
 private def Vec6.one : Vec6 := ⟨1, 0, 0, 0, 0, 0⟩
+
 private def Vec6.root : Vec6 := ⟨0, 1, 0, 0, 0, 0⟩
+
 private def Vec6.add (a b : Vec6) : Vec6 :=
   ⟨a.c0 + b.c0, a.c1 + b.c1, a.c2 + b.c2, a.c3 + b.c3, a.c4 + b.c4, a.c5 + b.c5⟩
+
 private def Vec6.smul (r : ZMod 2) (a : Vec6) : Vec6 :=
   ⟨r * a.c0, r * a.c1, r * a.c2, r * a.c3, r * a.c4, r * a.c5⟩
+
 private def Vec6.mulX (t a : Vec6) : Vec6 :=
   ⟨a.c5 * t.c0, a.c0 + a.c5 * t.c1, a.c1 + a.c5 * t.c2,
    a.c2 + a.c5 * t.c3, a.c3 + a.c5 * t.c4, a.c4 + a.c5 * t.c5⟩
+
 private def Vec6.mul (t a b : Vec6) : Vec6 :=
   let s5 := Vec6.smul a.c5 b
   let s4 := Vec6.add (Vec6.smul a.c4 b) (Vec6.mulX t s5)
@@ -269,11 +289,15 @@ private def Vec6.mul (t a b : Vec6) : Vec6 :=
   let s2 := Vec6.add (Vec6.smul a.c2 b) (Vec6.mulX t s3)
   let s1 := Vec6.add (Vec6.smul a.c1 b) (Vec6.mulX t s2)
   Vec6.add (Vec6.smul a.c0 b) (Vec6.mulX t s1)
+
 private def Vec6.pow (t a : Vec6) (k : ℕ) : Vec6 := powBin Vec6.one (Vec6.mul t) a 11 k
+
 private def Vec6.toFun (v : Vec6) : Fin 6 → ZMod 2
   | 0 => v.c0 | 1 => v.c1 | 2 => v.c2 | 3 => v.c3 | 4 => v.c4 | 5 => v.c5
+
 private def Vec6.dot (a b : Vec6) : ZMod 2 :=
   a.c0 * b.c0 + a.c1 * b.c1 + a.c2 * b.c2 + a.c3 * b.c3 + a.c4 * b.c4 + a.c5 * b.c5
+
 private lemma Vec6.dot_eq_sum (a b : Vec6) :
     a.dot b = ∑ k : Fin 6, a.toFun k * b.toFun k := by rw [Fin.sum_univ_six]; rfl
 
@@ -285,25 +309,31 @@ private noncomputable def Vec6.eval {E : Type*} [Ring E] [Algebra (ZMod 2) E]
 
 private lemma Vec6.eval_one {E : Type*} [Ring E] [Algebra (ZMod 2) E] (α : E) :
     Vec6.eval α Vec6.one = 1 := by simp [Vec6.eval, Vec6.one]
+
 private lemma Vec6.eval_root {E : Type*} [Ring E] [Algebra (ZMod 2) E] (α : E) :
     Vec6.eval α Vec6.root = α := by simp [Vec6.eval, Vec6.root]
+
 private lemma Vec6.eval_add {E : Type*} [Ring E] [Algebra (ZMod 2) E] (α : E) (a b : Vec6) :
     Vec6.eval α (Vec6.add a b) = Vec6.eval α a + Vec6.eval α b := by
   simp only [Vec6.eval, Vec6.add, map_add, add_mul]; abel
+
 private lemma Vec6.eval_smul {E : Type*} [CommRing E] [Algebra (ZMod 2) E]
     (α : E) (r : ZMod 2) (a : Vec6) :
     Vec6.eval α (Vec6.smul r a) = algebraMap (ZMod 2) E r * Vec6.eval α a := by
   simp only [Vec6.eval, Vec6.smul, map_mul]; ring
+
 private lemma Vec6.eval_mulX {E : Type*} [CommRing E] [Algebra (ZMod 2) E]
     {α : E} {t : Vec6} (ht : α ^ 6 = Vec6.eval α t) (a : Vec6) :
     Vec6.eval α (Vec6.mulX t a) = α * Vec6.eval α a := by
   rw [Vec6.eval] at ht; simp only [Vec6.eval, Vec6.mulX, map_add, map_mul]
   linear_combination -algebraMap (ZMod 2) E a.c5 * ht
+
 private lemma Vec6.eval_mul {E : Type*} [CommRing E] [Algebra (ZMod 2) E]
     {α : E} {t : Vec6} (ht : α ^ 6 = Vec6.eval α t) (a b : Vec6) :
     Vec6.eval α (Vec6.mul t a b) = Vec6.eval α a * Vec6.eval α b := by
   dsimp only [Vec6.mul]; simp only [Vec6.eval_add, Vec6.eval_smul, Vec6.eval_mulX ht]
   simp only [Vec6.eval]; ring
+
 private lemma Vec6.eval_pow {E : Type*} [CommRing E] [Algebra (ZMod 2) E]
     {α : E} {t : Vec6} (ht : α ^ 6 = Vec6.eval α t) (a : Vec6) {k : ℕ} (hk : k < 2 ^ 11) :
     Vec6.eval α (Vec6.pow t a k) = (Vec6.eval α a) ^ k :=
@@ -564,10 +594,13 @@ end Helpers
 section CardFourFinrankThree
 
 private noncomputable def poly2 : (ZMod 2)[X] := X ^ 6 + X + 1
+
 private def tail2 : Vec6 := ⟨1, 1, 0, 0, 0, 0⟩
+
 private def dual2 : Fin 6 → Vec6 :=
   ![ ⟨1, 1, 0, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨1, 0, 0, 0, 1, 0⟩,
      ⟨0, 0, 1, 0, 0, 1⟩, ⟨1, 0, 1, 1, 0, 0⟩, ⟨0, 0, 0, 1, 0, 0⟩ ]
+
 private def basis2 : Fin 6 → Vec6 :=
   let w := tail2.pow Vec6.root 21
   let a4 := tail2.pow Vec6.root 4
@@ -575,19 +608,29 @@ private def basis2 : Fin 6 → Vec6 :=
   ![Vec6.root, tail2.mul w Vec6.root, a4, tail2.mul w a4, a16, tail2.mul w a16]
 
 private lemma zmod2_two_eq_zero : (2 : ZMod 2) = 0 := by decide
+
 private lemma zmod2_zero_or_one : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+
 private lemma zmod2_no_root : ∀ x : ZMod 2, x ^ 6 + x + 1 ≠ 0 := by decide
+
 private lemma zmod2_mul_one : ∀ a b : ZMod 2, a * b = 1 → a = 1 ∧ b = 1 := by decide
+
 private lemma zmod2_add_zero : ∀ a b : ZMod 2, a + b = 0 → b = a := by decide
+
 private lemma zmod2_no_deg2 : ∀ a₃ a₂ a₁ : ZMod 2,
     ¬ (1 + a₃ * a₃ + a₂ = 0 ∧ a₃ * 1 + a₂ * a₃ + a₁ = 0 ∧
       a₂ * 1 + a₁ * a₃ + 1 = 0 ∧ a₁ * 1 + 1 * a₃ = 1) := by decide
+
 private lemma zmod2_no_deg3 : ∀ a₂ a₁ b₁ : ZMod 2,
     ¬ (a₁ + b₁ + a₂ * a₂ = 0 ∧ 1 + 1 + a₂ * b₁ + a₁ * a₂ = 0 ∧
       a₂ * 1 + 1 * a₂ + a₁ * b₁ = 0 ∧ a₁ * 1 + 1 * b₁ = 1) := by decide
+
 private lemma poly2_pow63 : tail2.pow Vec6.root 63 = Vec6.one := by decide
+
 private lemma poly2_pow21_ne : tail2.pow Vec6.root 21 ≠ Vec6.one := by decide
+
 private lemma poly2_pow9_ne : tail2.pow Vec6.root 9 ≠ Vec6.one := by decide
+
 private lemma dual2_orth : ∀ i j : Fin 6,
     (dual2 j).dot (basis2 i) = if i = j then 1 else 0 := by decide
 
@@ -824,19 +867,28 @@ end CardFourFinrankThree
 section CardThreeFinrankFour
 
 private noncomputable def poly3 : (ZMod 3)[X] := X ^ 4 + X ^ 3 + 2
+
 private def tail3 : Vec4 3 := ⟨1, 0, 0, 2⟩
+
 private def dual3 : Fin 4 → Vec4 3 :=
   ![ ⟨2, 1, 2, 0⟩, ⟨2, 0, 1, 1⟩, ⟨2, 0, 2, 0⟩, ⟨2, 0, 0, 0⟩ ]
+
 private def basis3 : Fin 4 → Vec4 3 :=
   ![Vec4.root 3, tail3.pow (Vec4.root 3) 3, tail3.pow (Vec4.root 3) 9, tail3.pow (Vec4.root 3) 27]
 
 private lemma zmod3_three_eq_zero : (3 : ZMod 3) = 0 := by decide
+
 private lemma zmod3_no_root : ∀ x : ZMod 3, x ^ 4 + x ^ 3 + 2 ≠ 0 := by decide
+
 private lemma zmod3_no_quad : ∀ a₁ a₀ b₁ b₀ : ZMod 3,
     ¬ (a₁ + b₁ = 1 ∧ a₀ + b₀ + a₁ * b₁ = 0 ∧ a₁ * b₀ + a₀ * b₁ = 0 ∧ a₀ * b₀ = 2) := by decide
+
 private lemma poly3_pow80 : tail3.pow (Vec4.root 3) 80 = Vec4.one 3 := by decide
+
 private lemma poly3_pow40_ne : tail3.pow (Vec4.root 3) 40 ≠ Vec4.one 3 := by decide
+
 private lemma poly3_pow16_ne : tail3.pow (Vec4.root 3) 16 ≠ Vec4.one 3 := by decide
+
 private lemma dual3_orth : ∀ i j : Fin 4,
     (dual3 j).dot (basis3 i) = if i = j then 1 else 0 := by decide
 
@@ -894,23 +946,33 @@ end CardThreeFinrankFour
 section CardFiveFinrankFour
 
 private lemma zmod5_five_eq_zero : (5 : ZMod 5) = 0 := by decide
+
 private lemma zmod5_prime : Nat.Prime 5 := by decide
+
 private lemma zmod5_no_root : ∀ x : ZMod 5, x ^ 4 + 4 * x ^ 3 + x + 2 ≠ 0 := by decide
+
 private lemma zmod5_no_deg2 : ∀ a b : ZMod 5,
     ¬ (b * (-b - a * (4 - a)) = 2 ∧ a * (-b - a * (4 - a)) + b * (4 - a) = 1) := by decide
 
 private noncomputable def poly5 : (ZMod 5)[X] := X ^ 4 + 4 * X ^ 3 + X + 2
+
 private def tail5 : Vec4 5 := ⟨3, 4, 0, 1⟩
+
 private def dual5 : Fin 4 → Vec4 5 :=
   ![ ⟨1, 1, 2, 2⟩, ⟨1, 0, 3, 1⟩, ⟨1, 0, 1, 3⟩, ⟨1, 0, 0, 2⟩ ]
+
 private def basis5 : Fin 4 → Vec4 5 :=
   ![Vec4.root 5, tail5.pow (Vec4.root 5) 5, tail5.pow (Vec4.root 5) 25,
     tail5.pow (Vec4.root 5) 125]
 
 private lemma poly5_pow624 : tail5.pow (Vec4.root 5) 624 = Vec4.one 5 := by decide
+
 private lemma poly5_pow312_ne : tail5.pow (Vec4.root 5) 312 ≠ Vec4.one 5 := by decide
+
 private lemma poly5_pow208_ne : tail5.pow (Vec4.root 5) 208 ≠ Vec4.one 5 := by decide
+
 private lemma poly5_pow48_ne : tail5.pow (Vec4.root 5) 48 ≠ Vec4.one 5 := by decide
+
 private lemma dual5_orth : ∀ i j : Fin 4,
     (dual5 j).dot (basis5 i) = if i = j then 1 else 0 := by decide
 

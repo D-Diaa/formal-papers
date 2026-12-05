@@ -72,6 +72,7 @@ private theorem continuous_finset_sum_aux {ι α : Type*} [TopologicalSpace α]
   | insert a s ha ih =>
     simp only [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private theorem continuousOn_finset_sum_aux {ι α : Type*} [TopologicalSpace α]
     (s : Finset ι) (f : ι → α → ℝ) (T : Set α) (hf : ∀ i ∈ s, ContinuousOn (f i) T) :
     ContinuousOn (fun a ↦ ∑ i ∈ s, f i a) T := by
@@ -81,6 +82,7 @@ private theorem continuousOn_finset_sum_aux {ι α : Type*} [TopologicalSpace α
   | insert a s ha ih =>
     simp only [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private theorem tendsto_finset_sum_aux {ι α : Type*} {l : Filter α}
     (s : Finset ι) (f : ι → α → ℝ) (b : ι → ℝ)
     (hf : ∀ i ∈ s, Filter.Tendsto (f i) l (𝓝 (b i))) :
@@ -91,6 +93,7 @@ private theorem tendsto_finset_sum_aux {ι α : Type*} {l : Filter α}
   | insert a s ha ih =>
     simp only [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private theorem finset_prod_rpow_nonneg_aux {ι : Type*} (s : Finset ι)
     {f : ι → ℝ} (hf : ∀ i ∈ s, 0 ≤ f i) (r : ℝ) : (∏ i ∈ s, f i) ^ r = ∏ i ∈ s, (f i) ^ r := by
   classical
@@ -101,15 +104,18 @@ private theorem finset_prod_rpow_nonneg_aux {ι : Type*} (s : Finset ι)
       Real.mul_rpow (hf a (Finset.mem_insert_self a s))
         (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 private theorem sum_prod_eq_one_aux {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
     (P : α → ℝ) (hP : ∑ a : α, P a = 1) : ∑ c : ι → α, ∏ i : ι, P (c i) = 1 := by
   rw [(Fintype.prod_sum (fun (_ : ι) (a : α) ↦ P a)).symm]; exact Finset.prod_eq_one fun _ _ ↦ hP
+
 private theorem sum_indicator_eq_sum_eval {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
     (g : β → α) (f : α → β → ℝ) :
     ∑ a : α, ∑ b : β, (if g b = a then f a b else 0) = ∑ b : β, f (g b) b := by
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ ↦ ?_
   rw [Finset.sum_eq_single (g b) (fun _ _ ha ↦ by simp [Ne.symm ha])
     (fun h ↦ absurd (Finset.mem_univ _) h)]; simp
+
 private theorem prod_marginal_expectation {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
     (P : α → ℝ) (hP : ∑ a : α, P a = 1) (f : α → ℝ) (j : ι) :
     ∑ c : ι → α, (∏ i : ι, P (c i)) * f (c j) = ∑ a : α, P a * f a := by
@@ -129,9 +135,11 @@ private theorem prod_marginal_expectation {ι α : Type*} [Fintype ι] [Decidabl
 -- Self-contained DMC/block-code defs (ChannelCapacity.Defs fails on v4.36.0 via CoveringRate).
 /-- A discrete memoryless channel with input alphabet `X` and output alphabet `Y`. -/
 abbrev DiscreteMemorylessChannel (X Y : Type*) : Type _ := X → PMF Y
+
 /-- Output marginal distribution induced by input `p : PMF X` through channel `W`. -/
 abbrev dmcOutputPMF {X Y : Type*} (p : PMF X) (W : DiscreteMemorylessChannel X Y) : PMF Y :=
   p.bind W
+
 /-- Real-valued output marginal probability `(dmcOutputPMF p W y).toReal`. -/
 theorem toReal_dmcOutputPMF_apply {X Y : Type*} [Fintype X]
     (p : PMF X) (W : DiscreteMemorylessChannel X Y) (y : Y) :
@@ -144,11 +152,13 @@ variable {X Y : Type*} [Fintype X] [Fintype Y]
 /-- Mutual information $I(p, W)$ in nats for a finite discrete memoryless channel `W`. -/
 def channelMutualInfoNats (p : PMF X) (W : DiscreteMemorylessChannel X Y) : ℝ :=
   pmfShannonEntropyReal (dmcOutputPMF p W) - ∑ x : X, (p x).toReal * pmfShannonEntropyReal (W x)
+
 /-- Definitional unfolding of `channelMutualInfoNats`. -/
 theorem channelMutualInfoNats_def (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     channelMutualInfoNats p W =
       pmfShannonEntropyReal (dmcOutputPMF p W) -
         ∑ x : X, (p x).toReal * pmfShannonEntropyReal (W x) := by rfl
+
 /-- Sum-of-log-ratios formula for `channelMutualInfoNats`. -/
 theorem channelMutualInfoNats_eq_sum (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     channelMutualInfoNats p W = ∑ x : X, ∑ y : Y,
@@ -172,6 +182,7 @@ theorem channelMutualInfoNats_eq_sum (p : PMF X) (W : DiscreteMemorylessChannel 
         (fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) (Finset.mem_univ x))
     rw [Real.log_div hw_pos.ne' hq_pos.ne', Real.negMulLog]; ring
   · exact Finset.sum_comm
+
 /-- Upper bound `channelMutualInfoNats p W ≤ Real.log (Fintype.card Y)`. -/
 theorem channelMutualInfoNats_le_log_card (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     channelMutualInfoNats p W ≤ Real.log (Fintype.card Y) := by
@@ -180,23 +191,29 @@ theorem channelMutualInfoNats_le_log_card (p : PMF X) (W : DiscreteMemorylessCha
   have h2 : 0 ≤ ∑ x : X, (p x).toReal * pmfShannonEntropyReal (W x) :=
     Finset.sum_nonneg fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg (pmfShannonEntropyReal_nonneg _)
   linarith
+
 /-- Shannon channel capacity in nats: $\sup_{p \in \mathcal{P}(X)} I(p, W)$. -/
 def channelCapacityNats (W : DiscreteMemorylessChannel X Y) : ℝ :=
   sSup (Set.range fun p : PMF X ↦ channelMutualInfoNats p W)
+
 /-- Definitional unfolding of `channelCapacityNats`. -/
 theorem channelCapacityNats_def (W : DiscreteMemorylessChannel X Y) :
     channelCapacityNats W = sSup (Set.range fun p : PMF X ↦ channelMutualInfoNats p W) := by rfl
+
 /-- Set of capacity-achieving input distributions for channel `W`. -/
 def optimalInputPMFSet (W : DiscreteMemorylessChannel X Y) : Set (PMF X) :=
   {p : PMF X | channelMutualInfoNats p W = channelCapacityNats W}
+
 /-- Membership characterization for `optimalInputPMFSet`. -/
 @[simp] theorem mem_optimalInputPMFSet_iff {W : DiscreteMemorylessChannel X Y} {p : PMF X} :
     p ∈ optimalInputPMFSet W ↔ channelMutualInfoNats p W = channelCapacityNats W := by rfl
+
 /-- Every input distribution satisfies `channelMutualInfoNats p W ≤ channelCapacityNats W`. -/
 theorem channelMutualInfoNats_le_channelCapacityNats (p : PMF X)
     (W : DiscreteMemorylessChannel X Y) : channelMutualInfoNats p W ≤ channelCapacityNats W :=
   le_csSup ⟨Real.log (Fintype.card Y), by
     rintro _ ⟨q, rfl⟩; exact channelMutualInfoNats_le_log_card q W⟩ ⟨p, rfl⟩
+
 /-- Every finite DMC with nonempty input alphabet attains its capacity on `optimalInputPMFSet W`. -/
 theorem optimalInputPMFSet_nonempty [Nonempty X] (W : DiscreteMemorylessChannel X Y) :
     (optimalInputPMFSet W).Nonempty := by
@@ -241,27 +258,32 @@ def dmcExtend {X Y : Type*} [Fintype Y] (n : ℕ) (W : DiscreteMemorylessChannel
   fun x ↦ PMF.ofFintype (fun y : Fin n → Y ↦ ∏ i : Fin n, W (x i) (y i)) (by
     rw [(Fintype.prod_sum (fun (i : Fin n) (y : Y) ↦ W (x i) y)).symm]
     exact Finset.prod_eq_one fun i _ ↦ by simpa [tsum_fintype] using (W (x i)).tsum_coe)
+
 /-- Evaluation of `(dmcExtend n W x y).toReal` as a product of single-letter transitions. -/
 theorem toReal_dmcExtend_apply {X Y : Type*} [Fintype Y] (n : ℕ)
     (W : DiscreteMemorylessChannel X Y) (x : Fin n → X) (y : Fin n → Y) :
     (dmcExtend n W x y).toReal = ∏ i : Fin n, (W (x i) (y i)).toReal := by
   rw [dmcExtend, PMF.ofFintype_apply, ENNReal.toReal_prod]
+
 /-- Deterministic `(n, M)` block code over input alphabet `X` and output alphabet `Y`. -/
 structure ChannelBlockCode (X Y : Type*) (n M : ℕ) where
   /-- Codebook encoder mapping each message to a length-`n` input codeword. -/
   encoder : Fin M → (Fin n → X)
   /-- Deterministic decoder mapping each length-`n` received word to a message estimate. -/
   decoder : (Fin n → Y) → Fin M
+
 /-- Average block error probability of block code `C` over finite DMC `W`. -/
 def avgBlockError {X Y : Type*} [Fintype Y] {n M : ℕ}
     (W : DiscreteMemorylessChannel X Y) (C : ChannelBlockCode X Y n M) : ℝ :=
   (∑ m : Fin M, ∑ y : Fin n → Y,
     if C.decoder y ≠ m then (dmcExtend n W (C.encoder m) y).toReal else 0) / (M : ℝ)
+
 /-- Definitional unfolding of `avgBlockError`. -/
 theorem avgBlockError_def {X Y : Type*} [Fintype Y] {n M : ℕ}
     (W : DiscreteMemorylessChannel X Y) (C : ChannelBlockCode X Y n M) :
     avgBlockError W C = (∑ m : Fin M, ∑ y : Fin n → Y,
       if C.decoder y ≠ m then (dmcExtend n W (C.encoder m) y).toReal else 0) / (M : ℝ) := by rfl
+
 /-- `avgBlockError W C ≤ 1` for every code with `1 ≤ M`. -/
 theorem avgBlockError_le_one {X Y : Type*} [Fintype Y] {n M : ℕ} (hM : 1 ≤ M)
     (W : DiscreteMemorylessChannel X Y) (C : ChannelBlockCode X Y n M) : avgBlockError W C ≤ 1 := by
@@ -278,19 +300,23 @@ variable {X Y : Type*} [Fintype X] [Fintype Y]
 /-- Gallager's auxiliary error-exponent function $E_0(\rho, p, W)$ for a finite DMC `W`. -/
 def dmcGallagerE0 (ρ : ℝ) (p : PMF X) (W : DiscreteMemorylessChannel X Y) : ℝ :=
   -Real.log (∑ y : Y, (∑ x : X, (p x).toReal * (W x y).toReal ^ (1 / (1 + ρ))) ^ (1 + ρ))
+
 /-- Definitional unfolding of `dmcGallagerE0`. -/
 theorem dmcGallagerE0_def (ρ : ℝ) (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     dmcGallagerE0 ρ p W =
       -Real.log (∑ y : Y, (∑ x : X, (p x).toReal * (W x y).toReal ^ (1 / (1 + ρ))) ^ (1 + ρ)) := by
         rfl
+
 /-- Gallager's random coding error exponent $E_r(W, p, R) = \sup_{\rho \in [0, 1]} (E_0(\rho, p, W)
 - \rho R)$ at rate `R` (in nats per channel use). -/
 def gallagerRandomCodingExp (W : DiscreteMemorylessChannel X Y) (p : PMF X) (R : ℝ) : ℝ :=
   sSup {e : ℝ | ∃ ρ ∈ Set.Icc (0 : ℝ) 1, e = dmcGallagerE0 ρ p W - ρ * R}
+
 /-- Definitional unfolding of `gallagerRandomCodingExp`. -/
 theorem gallagerRandomCodingExp_def (W : DiscreteMemorylessChannel X Y) (p : PMF X) (R : ℝ) :
     gallagerRandomCodingExp W p R =
       sSup {e : ℝ | ∃ ρ ∈ Set.Icc (0 : ℝ) 1, e = dmcGallagerE0 ρ p W - ρ * R} := by rfl
+
 /-- At `ρ = 0`, `dmcGallagerE0 0 p W = 0`. -/
 @[simp] theorem dmcGallagerE0_zero (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     dmcGallagerE0 0 p W = 0 := by
@@ -299,6 +325,7 @@ theorem gallagerRandomCodingExp_def (W : DiscreteMemorylessChannel X Y) (p : PMF
     simp only [add_zero, div_one, Real.rpow_one]
     simp_rw [← toReal_dmcOutputPMF_apply]; exact PMF.sum_toReal_eq_one (dmcOutputPMF p W),
     Real.log_one, neg_zero]
+
 private theorem dmcGallagerSum_pos (ρ : ℝ) (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     0 < ∑ y : Y, (∑ x : X, (p x).toReal * (W x y).toReal ^ (1 / (1 + ρ))) ^ (1 + ρ) := by
   obtain ⟨x₀, hx₀⟩ := p.support_nonempty; obtain ⟨y₀, hy₀⟩ := (W x₀).support_nonempty
@@ -311,6 +338,7 @@ private theorem dmcGallagerSum_pos (ρ : ℝ) (p : PMF X) (W : DiscreteMemoryles
   exact (Real.rpow_pos_of_pos hinner _).trans_le (Finset.single_le_sum
     (f := fun y : Y ↦ (∑ x : X, (p x).toReal * (W x y).toReal ^ (1 / (1 + ρ))) ^ (1 + ρ))
     (fun y _ ↦ Real.rpow_nonneg (Finset.sum_nonneg fun x _ ↦ hnn y x) _) (Finset.mem_univ y₀))
+
 /-- For every `ρ ≥ 0`, `dmcGallagerE0 ρ p W ≥ 0` (by Jensen's inequality on `t ↦ t^(1 + ρ)`). -/
 theorem dmcGallagerE0_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) (p : PMF X) (W : DiscreteMemorylessChannel X Y) :
     0 ≤ dmcGallagerE0 ρ p W := by
@@ -327,6 +355,7 @@ theorem dmcGallagerE0_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) (p : PMF X) (W : Discre
     _ = ∑ y : Y, (dmcOutputPMF p W y).toReal :=
         Finset.sum_congr rfl fun y _ ↦ (toReal_dmcOutputPMF_apply p W y).symm
     _ = 1 := PMF.sum_toReal_eq_one _
+
 private theorem bddAbove_gallagerRandomCodingExp_set
     (W : DiscreteMemorylessChannel X Y) (p : PMF X) (R : ℝ) :
     BddAbove {e : ℝ | ∃ ρ ∈ Set.Icc (0 : ℝ) 1, e = dmcGallagerE0 ρ p W - ρ * R} := by
@@ -358,15 +387,18 @@ private theorem bddAbove_gallagerRandomCodingExp_set
   · linarith [mul_nonneg hρ.1 hR0, le_max_left (0 : ℝ) (-R)]
   · push Not at hR0
     linarith [mul_le_mul_of_nonneg_right hρ.2 (show 0 ≤ -R by linarith), le_max_right (0 : ℝ) (-R)]
+
 /-- Any `ρ ∈ [0, 1]` yields `dmcGallagerE0 ρ p W - ρ * R ≤ gallagerRandomCodingExp W p R`. -/
 theorem le_gallagerRandomCodingExp (W : DiscreteMemorylessChannel X Y) (p : PMF X) (R : ℝ)
     {ρ : ℝ} (hρ : ρ ∈ Set.Icc (0 : ℝ) 1) :
     dmcGallagerE0 ρ p W - ρ * R ≤ gallagerRandomCodingExp W p R :=
   le_csSup (bddAbove_gallagerRandomCodingExp_set W p R) ⟨ρ, hρ, rfl⟩
+
 /-- `gallagerRandomCodingExp W p R` is always nonnegative. -/
 theorem gallagerRandomCodingExp_nonneg (W : DiscreteMemorylessChannel X Y) (p : PMF X) (R : ℝ) :
     0 ≤ gallagerRandomCodingExp W p R := by
   simpa using le_gallagerRandomCodingExp W p R (ρ := 0) ⟨le_rfl, zero_le_one⟩
+
 /-- `gallagerRandomCodingExp W p R` is antitone in the rate `R`. -/
 theorem gallagerRandomCodingExp_anti (W : DiscreteMemorylessChannel X Y) (p : PMF X)
     {R₁ R₂ : ℝ} (hR : R₁ ≤ R₂) :
@@ -464,6 +496,7 @@ theorem hasDerivAt_dmcGallagerE0_zero (p : PMF X) (W : DiscreteMemorylessChannel
         Finset.sum_eq_zero fun x _ ↦ by rw [hnotSY y hy x, zero_mul],
         Finset.sum_comm, channelMutualInfoNats_eq_sum]
   exact hval ▸ hE0_local.congr_of_eventuallyEq hev
+
 private theorem gallager_ml_indicator_bound {M : ℕ} {ρ : ℝ}
     (hρ₀ : 0 ≤ ρ) (w : Fin M → ℝ) (hw : ∀ m, 0 ≤ w m) (m g : Fin M) (hg : w m ≤ w g) :
     (if g ≠ m then w m else 0) ≤
@@ -487,6 +520,7 @@ private theorem gallager_ml_indicator_bound {M : ℕ} {ρ : ℝ}
       _ ≤ _ := mul_le_mul_of_nonneg_left
           (Real.rpow_le_rpow (Real.rpow_nonneg hw_pos.le _) hle hρ₀) (Real.rpow_nonneg hw_pos.le _)
   · exact hrhs_nn
+
 private theorem gallager_codebook_step {α : Type*} [Fintype α] {M : ℕ} (hM : 1 ≤ M)
     {ρ : ℝ} (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1) (P : α → ℝ) (hP_nn : ∀ a, 0 ≤ P a)
     (hP_sum : ∑ a : α, P a = 1) (w : α → ℝ) (hw : ∀ a, 0 ≤ w a) (m : Fin M) :
@@ -538,6 +572,7 @@ private theorem gallager_codebook_step {α : Type*} [Fintype α] {M : ℕ} (hM :
           by_cases hA0 : ∑ a : α, P a * w a ^ s = 0
           · simp [hA0, Real.zero_rpow h1ρ.ne']
           · rw [Real.rpow_add (lt_of_le_of_ne hA_nn (Ne.symm hA0)), Real.rpow_one]; ring
+
 /-- **Finite-blocklength Gallager random coding bound** in terms of `dmcGallagerE0`. -/
 theorem exists_channelBlockCode_avgBlockError_le_dmcGallagerE0
     {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M) {ρ : ℝ} (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1)
@@ -615,6 +650,7 @@ theorem exists_channelBlockCode_avgBlockError_le_dmcGallagerE0
   rw [dmcGallagerE0_def, Real.rpow_def_of_pos hM_pos, ← Real.rpow_natCast G n,
     Real.rpow_def_of_pos (dmcGallagerSum_pos ρ p W), ← Real.exp_add]
   congr 1; field_simp [hn_pos.ne']; ring
+
 /-- **Shannon–Gallager Random Coding Theorem for Finite DMCs**: for any finite DMC `W` and rate
 `R < channelCapacityNats W` (in nats), there exists `p ∈ optimalInputPMFSet W` with
 `0 < gallagerRandomCodingExp W p R` such that every `(n, M)` with `Real.log M ≤ n * R` admits
@@ -681,25 +717,30 @@ variable {X Y : Type*} [Fintype Y]
 /-- Arimoto's strong-converse divergence sum $\sum_y W(y \mid x)^{1/(1-s)} q(y)^{-s/(1-s)}$. -/
 def arimotoDivSum (s : ℝ) (W : DiscreteMemorylessChannel X Y) (q : PMF Y) (x : X) : ℝ :=
   ∑ y : Y, (W x y).toReal ^ (1 / (1 - s)) * (q y).toReal ^ (-s / (1 - s))
+
 /-- Definitional unfolding of `arimotoDivSum`. -/
 theorem arimotoDivSum_def (s : ℝ) (W : DiscreteMemorylessChannel X Y) (q : PMF Y) (x : X) :
     arimotoDivSum s W q x =
       ∑ y : Y, (W x y).toReal ^ (1 / (1 - s)) * (q y).toReal ^ (-s / (1 - s)) := by rfl
+
 /-- `arimotoDivSum` is always nonnegative. -/
 theorem arimotoDivSum_nonneg (s : ℝ) (W : DiscreteMemorylessChannel X Y) (q : PMF Y) (x : X) :
     0 ≤ arimotoDivSum s W q x :=
   Finset.sum_nonneg fun _ _ ↦
     mul_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _) (Real.rpow_nonneg ENNReal.toReal_nonneg _)
+
 /-- At `s = 0`, `arimotoDivSum 0 W q x = 1`. -/
 @[simp] theorem arimotoDivSum_zero (W : DiscreteMemorylessChannel X Y) (q : PMF Y) (x : X) :
     arimotoDivSum 0 W q x = 1 := by
   rw [arimotoDivSum_def]
   simp only [sub_zero, div_one, neg_zero, Real.rpow_one, Real.rpow_zero, mul_one]
   exact PMF.sum_toReal_eq_one (W x)
+
 private theorem holderConjugate_arimoto {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     Real.HolderConjugate (1 / (1 - s)) (1 / s) := by
   have hs1 : 0 < 1 - s := sub_pos.mpr hs.2; rw [Real.holderConjugate_iff]
   exact ⟨(one_lt_div hs1).mpr (by linarith [hs.1]), by field_simp [hs.1.ne', hs1.ne']; ring⟩
+
 /-- For `s ∈ (0, 1)` and any `q` dominating `W x`, Hölder gives `1 ≤ arimotoDivSum s W q x`. -/
 theorem one_le_arimotoDivSum {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1)
     (W : DiscreteMemorylessChannel X Y) (q : PMF Y) (x : X)
@@ -727,17 +768,20 @@ theorem one_le_arimotoDivSum {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1)
   rw [hsum_fg, hf_pow, hg_pow, one_div_one_div, one_div_one_div, Real.one_rpow, mul_one] at hholder
   by_contra hlt; push Not at hlt
   linarith [(Real.rpow_lt_rpow (arimotoDivSum_nonneg s W q x) hlt hs1).trans_eq (Real.one_rpow _)]
+
 /-- Arimoto's strong-converse exponent $E_{sc}(W, R)$ at rate `R` (in nats per channel use). -/
 def arimotoExponent [Fintype X] [Nonempty X] (W : DiscreteMemorylessChannel X Y) (R : ℝ) : ℝ :=
   sSup {e : ℝ | e = 0 ∨ ∃ (s : ℝ) (q : PMF Y),
     s ∈ Set.Ioo (0 : ℝ) 1 ∧ (∀ x y, 0 < (W x y).toReal → 0 < (q y).toReal) ∧
     e = s * R - (1 - s) * Real.log (Finset.univ.sup' Finset.univ_nonempty (arimotoDivSum s W q))}
+
 /-- Definitional unfolding of `arimotoExponent`. -/
 theorem arimotoExponent_def [Fintype X] [Nonempty X] (W : DiscreteMemorylessChannel X Y) (R : ℝ) :
     arimotoExponent W R = sSup {e : ℝ | e = 0 ∨ ∃ (s : ℝ) (q : PMF Y),
       s ∈ Set.Ioo (0 : ℝ) 1 ∧ (∀ x y, 0 < (W x y).toReal → 0 < (q y).toReal) ∧
       e = s * R - (1 - s) *
         Real.log (Finset.univ.sup' Finset.univ_nonempty (arimotoDivSum s W q))} := by rfl
+
 private theorem bddAbove_arimotoExponent_set [Fintype X] [Nonempty X]
     (W : DiscreteMemorylessChannel X Y) (R : ℝ) :
     BddAbove {e : ℝ | e = 0 ∨ ∃ (s : ℝ) (q : PMF Y),
@@ -754,6 +798,7 @@ private theorem bddAbove_arimotoExponent_set [Fintype X] [Nonempty X]
   · linarith [(mul_le_of_le_one_left hR hs.2.le).trans (le_max_right 0 R)]
   · push Not at hR
     linarith [(mul_nonpos_of_nonneg_of_nonpos hs.1.le hR.le).trans (le_max_left 0 R)]
+
 /-- Any valid `(s, q)` yields a lower bound on `arimotoExponent W R`. -/
 theorem le_arimotoExponent [Fintype X] [Nonempty X] (W : DiscreteMemorylessChannel X Y) (R : ℝ)
     {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) {q : PMF Y}
@@ -761,10 +806,12 @@ theorem le_arimotoExponent [Fintype X] [Nonempty X] (W : DiscreteMemorylessChann
     s * R - (1 - s) * Real.log (Finset.univ.sup' Finset.univ_nonempty (arimotoDivSum s W q)) ≤
       arimotoExponent W R :=
   le_csSup (bddAbove_arimotoExponent_set W R) (Or.inr ⟨s, q, hs, hq, rfl⟩)
+
 /-- `arimotoExponent W R` is always nonnegative. -/
 theorem arimotoExponent_nonneg [Fintype X] [Nonempty X] (W : DiscreteMemorylessChannel X Y)
     (R : ℝ) : 0 ≤ arimotoExponent W R :=
   le_csSup (bddAbove_arimotoExponent_set W R) (Or.inl rfl)
+
 /-- `arimotoExponent W R` is monotone in the rate `R`. -/
 theorem arimotoExponent_mono [Fintype X] [Nonempty X] (W : DiscreteMemorylessChannel X Y)
     {R₁ R₂ : ℝ} (hR : R₁ ≤ R₂) : arimotoExponent W R₁ ≤ arimotoExponent W R₂ := by
@@ -772,6 +819,7 @@ theorem arimotoExponent_mono [Fintype X] [Nonempty X] (W : DiscreteMemorylessCha
   rintro e (rfl | ⟨s, q, hs, hq, rfl⟩); · exact arimotoExponent_nonneg W R₂
   exact (sub_le_sub_right (mul_le_mul_of_nonneg_left hR hs.1.le) _).trans
     (le_arimotoExponent W R₂ hs hq)
+
 private theorem mixture_quotient_bound [Fintype X]
     (W : DiscreteMemorylessChannel X Y) {pStar : PMF X} (hp : pStar ∈ optimalInputPMFSet W)
     (x₀ : X) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
@@ -810,6 +858,7 @@ private theorem mixture_quotient_bound [Fintype X]
       pmfShannonEntropyReal (dmcOutputPMF pStar W) - channelCapacityNats W := by
     rw [channelMutualInfoNats_def] at hstar; linarith
   rw [← Finset.sum_div]; exact (div_le_iff₀ ht0).mpr (by rw [hmix_sum, hstar_cond] at hle; linarith)
+
 /-- **Capacity-Achieving KKT Optimality Theorem**: for any finite DMC `W` and capacity-achieving
 input `pStar ∈ optimalInputPMFSet W` with `qStar = dmcOutputPMF pStar W`:
 1. `0 < (W x y).toReal → 0 < (qStar y).toReal`;
@@ -903,6 +952,7 @@ theorem klDiv_le_capacityNats_of_mem_optimalInputPMFSet [Fintype X]
     rw [Real.log_div hw_pos.ne' (hsupp x₀ y hw_pos).ne', Real.negMulLog]; dsimp only [w]; ring
   rw [hL_eq] at hlim_le
   change ∑ y : Y, w y * Real.log (w y / u y) ≤ channelCapacityNats W; linarith
+
 /-- **Arimoto's Finite-Blocklength Strong Converse Inequality (1973)**: for any finite DMC `W`,
 `s ∈ (0, 1)`, dominating `q`, `M ≥ 1`, and ANY `C : ChannelBlockCode X Y n M`,
 `1 - avgBlockError W C ≤ M^(-s) * (max_x arimotoDivSum s W q x)^(n * (1 - s))`. -/
@@ -998,6 +1048,7 @@ theorem one_sub_avgBlockError_le_arimoto [Fintype X] [Nonempty X]
         rw [Real.mul_rpow hM_pos.le (pow_nonneg hK_nn n), ← mul_assoc, ← Real.rpow_neg_one (M : ℝ),
           ← Real.rpow_add hM_pos, show (-1 : ℝ) + (1 - s) = -s by ring,
           ← Real.rpow_natCast K n, ← Real.rpow_mul hK_nn]
+
 /-- Derivative of `s ↦ (1 - s) * Real.log (arimotoDivSum s W q x)` at `s = 0` equals
 `D(W(· | x) ‖ q)` whenever `q` dominates `W x`. -/
 theorem hasDerivAt_arimoto_scaledLog_zero (W : DiscreteMemorylessChannel X Y) (q : PMF Y) (x : X)
@@ -1045,6 +1096,7 @@ theorem hasDerivAt_arimoto_scaledLog_zero (W : DiscreteMemorylessChannel X Y) (q
       rw [show w y = 0 from le_antisymm hy ENNReal.toReal_nonneg, zero_mul]
   convert h1s_d.mul hlog_d using 1
   rw [arimotoDivSum_zero, Real.log_one, sub_zero, mul_zero, zero_add, one_mul, hsum_eq]
+
 /-- **Arimoto's Strong Converse Theorem for Finite DMCs**: for every finite DMC `W` and rate
 `R > channelCapacityNats W` (in nats), `0 < arimotoExponent W R` and for every `n ≥ 1`, `M ≥ 1`
 with `n * R ≤ Real.log M`, and EVERY `C : ChannelBlockCode X Y n M`,
@@ -1118,6 +1170,7 @@ theorem arimoto_dmc_strongConverse_exponent [Fintype X] [Nonempty X]
           (by linarith [(Real.log_le_log hp_le hbd).trans_eq (Real.log_exp _)])
     rw [← Real.exp_log hp_le]
     exact Real.exp_le_exp.mpr (by linarith [(le_div_iff₀ hn_pos).mp hsup_le])
+
 /-- **Asymptotic Strong Converse for Finite DMCs**: for any sequence of block codes operating at
 rate `R > channelCapacityNats W` (in nats), `avgBlockError W (C n) → 1` as `n → ∞`. -/
 theorem tendsto_avgBlockError_one_of_gt_capacity [Fintype X] [Nonempty X]
@@ -1170,6 +1223,7 @@ theorem macWilliams_krawtchouk_identity
     rw [Nat.card_eq_fintype_card (α := 𝔽)] at hz
     simp only [Int.cast_mul, Int.cast_natCast, Int.cast_sum] at hz
     exact (eq_inv_mul_iff_mul_eq₀ hne).mpr hz
+
 /-- **Singleton, Plotkin, and Griesmer Bounds for Linear Codes**: every nonzero linear code
 `C : TauCeti.LinearCode 𝔽 ι` satisfies the Singleton, $q$-ary Plotkin, and Griesmer bounds. -/
 theorem linearCode_singleton_plotkin_griesmer_bounds
@@ -1191,17 +1245,20 @@ def sinkTransferMatrix {V R : Type*} [Fintype V] [CommSemiring R]
     (θ : RLNCVar c s M → R) (t : V) (wires : Fin M → Σ w : V, Fin (c w t)) :
     Matrix (Fin M) (Fin M) R :=
   Matrix.of fun m k ↦ rlncTransfer hc θ (wires k).1 t m (wires k).2
+
 /-- Definitional unfolding of `sinkTransferMatrix`. -/
 theorem sinkTransferMatrix_def {V R : Type*} [Fintype V] [CommSemiring R]
     {c : V → V → ℕ} {s : V} {M : ℕ} (hc : IsAcyclicCapacity c)
     (θ : RLNCVar c s M → R) (t : V) (wires : Fin M → Σ w : V, Fin (c w t)) :
     sinkTransferMatrix hc θ t wires =
       Matrix.of fun m k ↦ rlncTransfer hc θ (wires k).1 t m (wires k).2 := by rfl
+
 /-- Entrywise evaluation of `sinkTransferMatrix`. -/
 @[simp] theorem sinkTransferMatrix_apply {V R : Type*} [Fintype V] [CommSemiring R]
     {c : V → V → ℕ} {s : V} {M : ℕ} (hc : IsAcyclicCapacity c)
     (θ : RLNCVar c s M → R) (t : V) (wires : Fin M → Σ w : V, Fin (c w t)) (m k : Fin M) :
     sinkTransferMatrix hc θ t wires m k = rlncTransfer hc θ (wires k).1 t m (wires k).2 := by rfl
+
 /-- Applying the transpose of `sinkTransferMatrix` to a source vector `x : Fin M → R` reproduces
 the exact symbols received on the `M` selected incoming wires at sink `t`. -/
 theorem mulVec_transpose_sinkTransferMatrix {V R : Type*} [Fintype V] [CommSemiring R]
@@ -1212,6 +1269,7 @@ theorem mulVec_transpose_sinkTransferMatrix {V R : Type*} [Fintype V] [CommSemir
       evalEdgeMsg hc (rlncLocalScheme θ) x (wires k).1 t (wires k).2 := by
   rw [evalEdgeMsg_rlncLocalScheme_eq, Matrix.mulVec, dotProduct]
   exact Finset.sum_congr rfl fun m _ ↦ by simp [sinkTransferMatrix_apply, mul_comm]
+
 /-- **Koetter–Médard Algebraic Decoding Characterization**: over any field `F`, a linear network
 code `rlncLocalScheme θ` decodes at sink `t` iff there exist `M` incoming wires at `t` whose
 `sinkTransferMatrix` has unit determinant. -/
@@ -1264,6 +1322,7 @@ theorem decodesAt_rlncLocalScheme_iff_exists_isUnit_det_sinkTransferMatrix
   rw [show (sinkTransferMatrix hc θ t wires).col = fun k ↦ (e k).1 by
     ext k m; simpa [v, sinkTransferMatrix_apply, Matrix.col_apply] using congr_fun (hwires k) m]
   exact hs₀_li.comp e e.injective
+
 /-- **Ahlswede–Cai–Li–Yeung Linear Multicast Max-Flow Min-Cut Theorem (Koetter–Médard Form)**:
 over any finite field `F` with `T.card < Fintype.card F`, an acyclic capacitated network `(V, c)`
 admits a linear multicast code from `s` to `T` at rate `M` whose Koetter–Médard sink transfer
@@ -1288,11 +1347,13 @@ theorem ahlswedeLiYeung_linearMulticast_maxFlow
 def bscChannel (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) : DiscreteMemorylessChannel Bool Bool :=
   fun x ↦ PMF.ofFintype (fun y : Bool ↦ ENNReal.ofReal (if y = x then 1 - ε else ε)) (by
     cases x <;> simp [← ENNReal.ofReal_add, hε0, sub_nonneg.mpr hε1])
+
 /-- Real-valued transition probability of `bscChannel`. -/
 @[simp] theorem toReal_bscChannel_apply (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (x y : Bool) :
     (bscChannel ε hε0 hε1 x y).toReal = if y = x then 1 - ε else ε := by
   simp only [bscChannel, PMF.ofFintype_apply]
   split_ifs <;> [exact ENNReal.toReal_ofReal (sub_nonneg.mpr hε1); exact ENNReal.toReal_ofReal hε0]
+
 /-- Concrete non-vacuity witness on `BSC(1/4)`: its capacity in nats satisfies
 `0 < channelCapacityNats W < Real.log 2`, simultaneously activating both
 `shannonDMC_gallagerRandomCoding_exponent` and `arimoto_dmc_strongConverse_exponent`. -/
@@ -1352,6 +1413,7 @@ theorem witness_bsc_quarter_shannon_arimoto :
     exact hI ▸ channelMutualInfoNats_le_channelCapacityNats (PMF.uniformFintype Bool) W
   exact ⟨by linarith, by linarith, shannonDMC_gallagerRandomCoding_exponent W (by linarith),
     arimoto_dmc_strongConverse_exponent W (by linarith)⟩
+
 /-- Concrete non-vacuity and sharpness witness on the ternary `[4, 2, 3]_3` tetracode: it achieves
 simultaneous Singleton, Plotkin, and Griesmer equality while satisfying
 `macWilliams_krawtchouk_identity` and `linearCode_singleton_plotkin_griesmer_bounds`. -/
@@ -1377,6 +1439,7 @@ theorem witness_tetracode_macWilliams_bounds :
     TauCeti.plotkin_tetracode_eq.1, TauCeti.plotkin_tetracode_eq.2,
     TauCeti.griesmerBound_tetracode.2,
     (macWilliams_krawtchouk_identity (K := ℚ) TauCeti.tetracode).2⟩
+
 /-- Concrete non-vacuity and sharpness witness for `ahlswedeLiYeung_linearMulticast_maxFlow` on
 the butterfly network over `ZMod 3`. -/
 theorem witness_butterfly_ahlswedeLiYeung_zmod3 :

@@ -58,15 +58,23 @@ section Algebraic
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] {ν : Seminorm ℝ E}
 
 instance : Zero (WithNorm E ν) := ⟨⟨0⟩⟩
+
 instance : Add (WithNorm E ν) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (WithNorm E ν) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (WithNorm E ν) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℝ (WithNorm E ν) := ⟨fun c x ↦ ⟨c • x.val⟩⟩
 
 @[simp] theorem val_zero : (0 : WithNorm E ν).val = 0 := rfl
+
 @[simp] theorem val_add (x y : WithNorm E ν) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : WithNorm E ν) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : WithNorm E ν) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (x : WithNorm E ν) : (c • x).val = c • x.val := rfl
 
 instance : AddCommGroup (WithNorm E ν) where

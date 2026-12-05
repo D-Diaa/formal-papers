@@ -381,28 +381,39 @@ theorem ofTreeAlg_inj {x y : TreeAlg R (Module.Free.ChooseBasisIndex R V)} :
 
 /-- Inhabited instance on `FreePreLie R V`. -/
 instance instInhabited : Inhabited (FreePreLie R V) := ⟨⟨0⟩⟩
+
 /-- Zero element of `FreePreLie R V`. -/
 instance instZero : Zero (FreePreLie R V) := ⟨⟨0⟩⟩
+
 /-- Addition on `FreePreLie R V`. -/
 instance instAdd : Add (FreePreLie R V) := ⟨fun x y ↦ ⟨x.toTreeAlg + y.toTreeAlg⟩⟩
+
 /-- Negation on `FreePreLie R V`. -/
 instance instNeg : Neg (FreePreLie R V) := ⟨fun x ↦ ⟨-x.toTreeAlg⟩⟩
+
 /-- Subtraction on `FreePreLie R V`. -/
 instance instSub : Sub (FreePreLie R V) := ⟨fun x y ↦ ⟨x.toTreeAlg - y.toTreeAlg⟩⟩
+
 /-- Pointwise scalar multiplication on `FreePreLie R V`. -/
 instance instSMul {S : Type*} [SMulZeroClass S R] : SMul S (FreePreLie R V) :=
   ⟨fun a x ↦ ⟨a • x.toTreeAlg⟩⟩
+
 /-- Vertex-grafting multiplication on `FreePreLie R V`. -/
 instance instMul : Mul (FreePreLie R V) := ⟨fun x y ↦ ⟨x.toTreeAlg * y.toTreeAlg⟩⟩
 
 @[simp, grind =] theorem toTreeAlg_zero : (0 : FreePreLie R V).toTreeAlg = 0 := rfl
+
 @[simp, grind =] theorem toTreeAlg_add (x y : FreePreLie R V) :
     (x + y).toTreeAlg = x.toTreeAlg + y.toTreeAlg := rfl
+
 @[simp, grind =] theorem toTreeAlg_neg (x : FreePreLie R V) : (-x).toTreeAlg = -x.toTreeAlg := rfl
+
 @[simp, grind =] theorem toTreeAlg_sub (x y : FreePreLie R V) :
     (x - y).toTreeAlg = x.toTreeAlg - y.toTreeAlg := rfl
+
 @[simp, grind =] theorem toTreeAlg_smul {S : Type*} [SMulZeroClass S R] (a : S)
     (x : FreePreLie R V) : (a • x).toTreeAlg = a • x.toTreeAlg := rfl
+
 @[simp, grind =] theorem toTreeAlg_mul (x y : FreePreLie R V) :
     (x * y).toTreeAlg = x.toTreeAlg * y.toTreeAlg := rfl
 

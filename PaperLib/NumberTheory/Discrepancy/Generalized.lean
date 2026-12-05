@@ -85,16 +85,20 @@ theorem closedBox_def {d : ℕ} (a b : Fin d → ℝ) :
 theorem axisBox_subset_closedBox {d : ℕ} (a b : Fin d → ℝ) :
     axisBox a b ⊆ closedBox a b := fun _ hx ↦
   mem_closedBox.mpr fun i ↦ Set.Ico_subset_Icc_self (mem_axisBox.mp hx i)
+
 /-- If $0 \le a_i$ for all $i$, then `closedBox a b ⊆ nonnegOrthant d`. -/
 theorem closedBox_subset_nonnegOrthant {d : ℕ} {a b : Fin d → ℝ} (ha : ∀ i, 0 ≤ a i) :
     closedBox a b ⊆ nonnegOrthant d := fun _ hx ↦
   mem_nonnegOrthant.mpr fun i ↦ (ha i).trans (mem_closedBox.mp hx i).1
+
 /-- Every closed box `closedBox a b` is closed in $\mathbb{R}^d$. -/
 theorem isClosed_closedBox {d : ℕ} (a b : Fin d → ℝ) : IsClosed (closedBox a b) :=
   isClosed_set_pi fun _ _ ↦ isClosed_Icc
+
 /-- Every closed box `closedBox a b` is compact in $\mathbb{R}^d$. -/
 theorem isCompact_closedBox {d : ℕ} (a b : Fin d → ℝ) : IsCompact (closedBox a b) :=
   isCompact_univ_pi fun _ ↦ isCompact_Icc
+
 /-- Every closed box `closedBox a b` is bounded in $\mathbb{R}^d$. -/
 theorem isBounded_closedBox {d : ℕ} (a b : Fin d → ℝ) : Bornology.IsBounded (closedBox a b) :=
   (isCompact_closedBox a b).isBounded
@@ -281,6 +285,7 @@ theorem genStarDiscrepancy_le_one {d : ℕ} {A : Finset (Fin d → ℝ)} {Ω : S
     div_nonneg (Nat.cast_nonneg _) hApos.le
   exact abs_le.mpr ⟨by linarith,
     by linarith [div_nonneg (measureReal_nonneg (μ := volume) (s := Ω ∩ axisBox 0 a)) hVpos.le]⟩
+
 /-- Generalized star discrepancy is unchanged when replacing `closedBox a b` by `axisBox a b`. -/
 theorem genStarDiscrepancy_closedBox_eq_axisBox {d : ℕ} (A : Finset (Fin d → ℝ))
     (a b : Fin d → ℝ) :
@@ -293,6 +298,7 @@ theorem genStarDiscrepancy_closedBox_eq_axisBox {d : ℕ} (A : Finset (Fin d →
 /-- Affine scaling map $u \mapsto (a_i + (b_i - a_i) u_i)_{i}$ from $[0, 1]^d$ onto
 `closedBox a b`. -/
 def boxScale {d : ℕ} (a b u : Fin d → ℝ) : Fin d → ℝ := fun i ↦ a i + (b i - a i) * u i
+
 /-- Definitional expansion of `boxScale`. -/
 theorem boxScale_def {d : ℕ} (a b u : Fin d → ℝ) :
     boxScale a b u = fun i ↦ a i + (b i - a i) * u i := by rfl
@@ -305,6 +311,7 @@ theorem boxScale_def {d : ℕ} (a b u : Fin d → ℝ) :
 $[0, 1]^d$. -/
 noncomputable def boxUnscale {d : ℕ} (a b x : Fin d → ℝ) : Fin d → ℝ :=
   fun i ↦ (x i - a i) / (b i - a i)
+
 /-- Definitional expansion of `boxUnscale`. -/
 theorem boxUnscale_def {d : ℕ} (a b x : Fin d → ℝ) :
     boxUnscale a b x = fun i ↦ (x i - a i) / (b i - a i) := by rfl
@@ -327,10 +334,12 @@ theorem boxUnscale_def {d : ℕ} (a b x : Fin d → ℝ) :
 theorem boxScale_injective {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     Function.Injective (boxScale a b) := fun _ _ h ↦ by
   simpa [boxUnscale_boxScale hab] using congrArg (boxUnscale a b) h
+
 /-- Injectivity of `boxUnscale a b` when $a_i < b_i$ for all $i$. -/
 theorem boxUnscale_injective {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     Function.Injective (boxUnscale a b) := fun _ _ h ↦ by
   simpa [boxScale_boxUnscale hab] using congrArg (boxScale a b) h
+
 /-- Characterization of `boxScale a b u ∈ axisBox a b` when $a_i < b_i$ for all $i$. -/
 theorem boxScale_mem_axisBox_iff {d : ℕ} {a b u : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     boxScale a b u ∈ axisBox a b ↔ u ∈ unitCube d := by
@@ -338,6 +347,7 @@ theorem boxScale_mem_axisBox_iff {d : ℕ} {a b u : Fin d → ℝ} (hab : ∀ i,
   refine forall_congr' fun i ↦ ?_; have hpos : 0 < b i - a i := sub_pos.mpr (hab i)
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨nonneg_of_mul_nonneg_right (by linarith) hpos,
     (mul_lt_iff_lt_one_right hpos).mp (by linarith)⟩, fun ⟨_, _⟩ ↦ ⟨by nlinarith, by nlinarith⟩⟩
+
 /-- Characterization of `boxScale a b u ∈ closedBox a b` when $a_i < b_i$ for all $i$. -/
 theorem boxScale_mem_closedBox_iff {d : ℕ} {a b u : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     boxScale a b u ∈ closedBox a b ↔ u ∈ closedBox 0 1 := by
@@ -345,10 +355,12 @@ theorem boxScale_mem_closedBox_iff {d : ℕ} {a b u : Fin d → ℝ} (hab : ∀ 
   refine forall_congr' fun i ↦ ?_; have hpos : 0 < b i - a i := sub_pos.mpr (hab i)
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨nonneg_of_mul_nonneg_right (by linarith) hpos,
     (mul_le_iff_le_one_right hpos).mp (by linarith)⟩, fun ⟨_, _⟩ ↦ ⟨by nlinarith, by nlinarith⟩⟩
+
 /-- Characterization of `boxUnscale a b x ∈ unitCube d` when $a_i < b_i$ for all $i$. -/
 theorem boxUnscale_mem_unitCube_iff {d : ℕ} {a b x : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     boxUnscale a b x ∈ unitCube d ↔ x ∈ axisBox a b := by
   rw [← boxScale_mem_axisBox_iff hab, boxScale_boxUnscale hab]
+
 /-- Characterization of `boxUnscale a b x ∈ closedBox 0 1` when $a_i < b_i$ for all $i$. -/
 theorem boxUnscale_mem_closedBox_iff {d : ℕ} {a b x : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     boxUnscale a b x ∈ closedBox 0 1 ↔ x ∈ closedBox a b := by
@@ -738,6 +750,7 @@ theorem haltonSeq_injective {d : ℕ} (hd : 1 ≤ d) : Function.Injective (halto
 points of `haltonSeq d` into $[a, b]$. -/
 noncomputable def haltonBox {d : ℕ} (a b : Fin d → ℝ) (M : ℕ) : Finset (Fin d → ℝ) :=
   Finset.univ.image fun k : Fin M ↦ boxScale a b (seqPrefix (haltonSeq d) M k)
+
 /-- Definitional expansion of `haltonBox`. -/
 theorem haltonBox_def {d : ℕ} (a b : Fin d → ℝ) (M : ℕ) :
     haltonBox a b M =

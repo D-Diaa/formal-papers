@@ -52,6 +52,7 @@ theorem swapTwistedInvolution_involutive {θ : G ≃* G} (hθ : Function.Involut
 def splitNorm (θ : G ≃* G) (g : G × G) : G := g.1 * θ g.2
 
 theorem splitNorm_def (θ : G ≃* G) : splitNorm θ = fun g : G × G ↦ g.1 * θ g.2 := by rfl
+
 @[simp] theorem splitNorm_apply (θ : G ≃* G) (g₁ g₂ : G) :
     splitNorm θ (g₁, g₂) = g₁ * θ g₂ := by rfl
 
@@ -60,10 +61,13 @@ def swapTwistedConj (θ : G ≃* G) (x g : G × G) : G × G := x⁻¹ * g * swap
 
 theorem swapTwistedConj_def (θ : G ≃* G) :
     swapTwistedConj θ = fun x g : G × G ↦ x⁻¹ * g * swapTwistedInvolution θ x := by rfl
+
 @[simp] theorem swapTwistedConj_apply (θ : G ≃* G) (x₁ x₂ g₁ g₂ : G) :
     swapTwistedConj θ (x₁, x₂) (g₁, g₂) = (x₁⁻¹ * g₁ * θ x₂, x₂⁻¹ * g₂ * θ x₁) := by rfl
+
 @[simp] theorem swapTwistedConj_one (θ : G ≃* G) (g : G × G) : swapTwistedConj θ 1 g = g := by
   simp [swapTwistedConj]
+
 theorem swapTwistedConj_mul (θ : G ≃* G) (x y g : G × G) :
     swapTwistedConj θ (x * y) g = swapTwistedConj θ y (swapTwistedConj θ x g) := by
   simp [swapTwistedConj, mul_assoc]
@@ -244,12 +248,14 @@ theorem splitTwistedOrbitEval_eq_of_splitTwistedOrbitEquiv {θ : G ≃* G}
 
 /-- Pullback of a test function along `θ : G ≃* G`. -/
 def twistedTestFun (θ : G ≃* G) (φ : G → ℂ) : G → ℂ := fun z ↦ φ (θ z)
+
 @[simp] theorem twistedTestFun_apply (θ : G ≃* G) (φ : G → ℂ) (z : G) :
     twistedTestFun θ φ z = φ (θ z) := by rfl
 
 /-- Left group convolution `(φ₁ * φ₂)(w) = ∫ y, φ₁(y) * φ₂(y⁻¹ * w) ∂μG`. -/
 noncomputable def leftGroupConv [MeasurableSpace G] (μG : Measure G) (φ₁ φ₂ : G → ℂ) (w : G) :
     ℂ := ∫ y, φ₁ y * φ₂ (y⁻¹ * w) ∂μG
+
 @[simp] theorem leftGroupConv_apply [MeasurableSpace G] (μG : Measure G) (φ₁ φ₂ : G → ℂ) (w : G) :
     leftGroupConv μG φ₁ φ₂ w = ∫ y, φ₁ y * φ₂ (y⁻¹ * w) ∂μG := by rfl
 
@@ -334,6 +340,7 @@ def antiDiagGL (F : Type*) [CommRing F] (n : ℕ) : GL (Fin n) F :=
 
 @[simp] theorem antiDiagGL_inv (F : Type*) [CommRing F] (n : ℕ) :
     (antiDiagGL F n)⁻¹ = antiDiagGL F n := by rfl
+
 @[simp] theorem antiDiagGL_mul_self (F : Type*) [CommRing F] (n : ℕ) :
     antiDiagGL F n * antiDiagGL F n = 1 := by
   ext i j; exact congrFun (congrFun (antiDiagMatrix_mul_self F n) i) j
@@ -408,6 +415,7 @@ theorem gl_split_twisted_baseChange_matching (F : Type*) [CommRing F] (n : ℕ)
     μQ_tw μQ μG hmp (fun x ↦ φ₁ x) (fun x ↦ φ₂ x) hint
 
 private def perm3Swap : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+
 private def perm3Involution : Equiv.Perm (Fin 3) ≃* Equiv.Perm (Fin 3) := MulAut.conj perm3Swap
 
 private theorem perm3Involution_involutive : Function.Involutive perm3Involution := fun x ↦ by

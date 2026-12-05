@@ -43,21 +43,26 @@ variable {ι : Type*} (pre suf : List ι) (α β : ι)
 private lemma zero_ne_delVtx1 :
     (0 : Fin ((pre ++ [α, β] ++ suf).length + 1)) ≠ delVtx1 pre suf α β := fun h ↦ by
   have := congrArg Fin.val h; rw [Fin.val_zero, delVtx1_val] at this; omega
+
 private lemma delVtx0_ne_delVtx1 : delVtx0 pre suf α β ≠ delVtx1 pre suf α β := fun h ↦ by
   have := congrArg Fin.val h; rw [delVtx0_val, delVtx1_val] at this; omega
+
 private lemma delVtx2_ne_delVtx1 : delVtx2 pre suf α β ≠ delVtx1 pre suf α β := fun h ↦ by
   have := congrArg Fin.val h; rw [delVtx2_val, delVtx1_val] at this; omega
+
 private lemma last_ne_delVtx1 :
     Fin.last (pre ++ [α, β] ++ suf).length ≠ delVtx1 pre suf α β := fun h ↦ by
   have := congrArg Fin.val h
   rw [Fin.val_last, delVtx1_val] at this
   simp only [List.length_append, List.length_cons, List.length_nil] at this
   omega
+
 private lemma delEmbed_castSucc_ne_delVtx1 (t : Fin (pre ++ suf).length) :
     (delEmbed pre suf α β t).castSucc ≠ delVtx1 pre suf α β := fun h ↦ by
   have := congrArg Fin.val h
   rw [Fin.val_castSucc, delEmbed_val, delVtx1_val] at this
   split_ifs at this <;> omega
+
 private lemma delEmbed_succ_ne_delVtx1 (t : Fin (pre ++ suf).length) :
     (delEmbed pre suf α β t).succ ≠ delVtx1 pre suf α β := fun h ↦ by
   have := congrArg Fin.val h
@@ -74,12 +79,15 @@ private def setPairBool (bb : Fin (pre ++ [α, β] ++ suf).length → Bool) (b0 
 private lemma setPairBool_i0 (bb : Fin (pre ++ [α, β] ++ suf).length → Bool) (b0 b1 : Bool) :
     setPairBool pre suf α β bb b0 b1 (delIdx0 pre suf α β) = b0 := by
   simp [setPairBool, delIdx0_ne_delIdx1]
+
 private lemma setPairBool_i1 (bb : Fin (pre ++ [α, β] ++ suf).length → Bool) (b0 b1 : Bool) :
     setPairBool pre suf α β bb b0 b1 (delIdx1 pre suf α β) = b1 := by simp [setPairBool]
+
 private lemma setPairBool_embed (bb : Fin (pre ++ [α, β] ++ suf).length → Bool) (b0 b1 : Bool)
     (t : Fin (pre ++ suf).length) :
     setPairBool pre suf α β bb b0 b1 (delEmbed pre suf α β t) = bb (delEmbed pre suf α β t) := by
   simp [setPairBool, delEmbed_ne_idx0, delEmbed_ne_idx1]
+
 private lemma setPairBool_idem (bb : Fin (pre ++ [α, β] ++ suf).length → Bool)
     (b0 b1 c0 c1 : Bool) :
     setPairBool pre suf α β (setPairBool pre suf α β bb b0 b1) c0 c1 =
@@ -90,6 +98,7 @@ private lemma setPairBool_idem (bb : Fin (pre ++ [α, β] ++ suf).length → Boo
   · by_cases h1 : u = delIdx1 pre suf α β
     · subst h1; simp [setPairBool_i1]
     · obtain ⟨t, rfl⟩ := exists_delEmbed_of_ne pre suf α β h0 h1; simp [setPairBool_embed]
+
 private lemma setPairBool_eq_self (bb : Fin (pre ++ [α, β] ++ suf).length → Bool) :
     setPairBool pre suf α β bb (bb (delIdx0 pre suf α β)) (bb (delIdx1 pre suf α β)) = bb := by
   funext u
@@ -111,9 +120,11 @@ private lemma weylGroupToPerm_inv_ofIdx_mul_negRoot (u : P.weylGroup) (α : ι) 
     P.weylGroupToPerm (RootPairing.weylGroup.ofIdx P α * u)⁻¹ (negRoot P α) =
       P.weylGroupToPerm u⁻¹ α := by
   rw [weylGroupToPerm_negRoot, weylGroupToPerm_inv_ofIdx_mul, negRoot_negRoot]
+
 private lemma ofIdx_mul_ne_self [CharZero R] [NoZeroDivisors R] (α : ι) (u : P.weylGroup) :
     RootPairing.weylGroup.ofIdx P α * u ≠ u := fun h ↦
   RootPairing.weylGroup.ofIdx_ne_one P α (mul_right_cancel (h.trans (one_mul u).symm))
+
 private lemma ofIdx_mul_ofIdx_mul (α : ι) (u : P.weylGroup) :
     RootPairing.weylGroup.ofIdx P α * (RootPairing.weylGroup.ofIdx P α * u) = u := by
   rw [← mul_assoc, RootPairing.weylGroup.ofIdx_mul_self, one_mul]
@@ -149,25 +160,30 @@ private lemma delInvVtx_eq_of_ne {pre suf : List ι} {α : ι}
     {k : Fin ((pre ++ [α, negRoot P α] ++ suf).length + 1)}
     (hk : k ≠ delVtx1 pre suf α (negRoot P α)) : delInvVtx P ws k = ws k := by
   dsimp only [delInvVtx]; split_ifs <;> exact Function.update_of_ne hk _ _
+
 private lemma delInvVtx_v0 {pre suf : List ι} {α : ι}
     (ws : Fin ((pre ++ [α, negRoot P α] ++ suf).length + 1) → P.weylGroup) :
     delInvVtx P ws (delVtx0 pre suf α (negRoot P α)) = ws (delVtx0 pre suf α (negRoot P α)) :=
   delInvVtx_eq_of_ne P ws (delVtx0_ne_delVtx1 _ _ _ _)
+
 private lemma delInvVtx_v2 {pre suf : List ι} {α : ι}
     (ws : Fin ((pre ++ [α, negRoot P α] ++ suf).length + 1) → P.weylGroup) :
     delInvVtx P ws (delVtx2 pre suf α (negRoot P α)) = ws (delVtx2 pre suf α (negRoot P α)) :=
   delInvVtx_eq_of_ne P ws (delVtx2_ne_delVtx1 _ _ _ _)
+
 private lemma delInvVtx_v1_of_eq {pre suf : List ι} {α : ι}
     {ws : Fin ((pre ++ [α, negRoot P α] ++ suf).length + 1) → P.weylGroup}
     (h : ws (delVtx1 pre suf α (negRoot P α)) = ws (delVtx0 pre suf α (negRoot P α))) :
     delInvVtx P ws (delVtx1 pre suf α (negRoot P α)) =
       RootPairing.weylGroup.ofIdx P α * ws (delVtx0 pre suf α (negRoot P α)) := by
   dsimp only [delInvVtx]; rw [ite_eq_left h]; simp [setMidVtx]
+
 private lemma delInvVtx_v1_of_ne {pre suf : List ι} {α : ι}
     {ws : Fin ((pre ++ [α, negRoot P α] ++ suf).length + 1) → P.weylGroup}
     (h : ws (delVtx1 pre suf α (negRoot P α)) ≠ ws (delVtx0 pre suf α (negRoot P α))) :
     delInvVtx P ws (delVtx1 pre suf α (negRoot P α)) = ws (delVtx0 pre suf α (negRoot P α)) := by
   dsimp only [delInvVtx]; rw [ite_eq_right h]; simp [setMidVtx]
+
 private lemma delInvBool_embed [CharZero R] (b : P.Base) {pre suf : List ι} {α : ι}
     (ws : Fin ((pre ++ [α, negRoot P α] ++ suf).length + 1) → P.weylGroup)
     (bb : Fin (pre ++ [α, negRoot P α] ++ suf).length → Bool) (t : Fin (pre ++ suf).length) :
@@ -413,17 +429,21 @@ noncomputable def delInv (pre suf : List ι) (α : ι) (w : P.weylGroup) :
 private lemma delInv_fst {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _)) :
     (delInv P b pre suf α w d).1.1.1 = delInvVtx P d.1.1.1 := rfl
+
 private lemma delInv_snd {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _)) :
     (delInv P b pre suf α w d).1.1.2 = delInvBool P b d.1.1.1 d.1.1.2 := rfl
+
 private lemma delInv_v0 {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _)) :
     (delInv P b pre suf α w d).1.1.1 (delVtx0 pre suf α (negRoot P α)) =
       d.1.1.1 (delVtx0 pre suf α (negRoot P α)) := delInvVtx_v0 P d.1.1.1
+
 private lemma delInv_v2 {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _)) :
     (delInv P b pre suf α w d).1.1.1 (delVtx2 pre suf α (negRoot P α)) =
       d.1.1.1 (delVtx2 pre suf α (negRoot P α)) := delInvVtx_v2 P d.1.1.1
+
 private lemma delInv_v1_of_eq {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _))
     (h : d.1.1.1 (delVtx1 pre suf α (negRoot P α)) =
@@ -431,6 +451,7 @@ private lemma delInv_v1_of_eq {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (delInv P b pre suf α w d).1.1.1 (delVtx1 pre suf α (negRoot P α)) =
       RootPairing.weylGroup.ofIdx P α * d.1.1.1 (delVtx0 pre suf α (negRoot P α)) :=
   delInvVtx_v1_of_eq P h
+
 private lemma delInv_v1_of_ne {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _))
     (h : d.1.1.1 (delVtx1 pre suf α (negRoot P α)) ≠
@@ -438,10 +459,12 @@ private lemma delInv_v1_of_ne {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (delInv P b pre suf α w d).1.1.1 (delVtx1 pre suf α (negRoot P α)) =
       d.1.1.1 (delVtx0 pre suf α (negRoot P α)) :=
   delInvVtx_v1_of_ne P h
+
 private lemma delInv_zero {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _)) :
     (delInv P b pre suf α w d).1.1.1 0 = d.1.1.1 0 :=
   delInvVtx_eq_of_ne P d.1.1.1 (zero_ne_delVtx1 _ _ _ _)
+
 private lemma delInv_castSucc_embed {pre suf : List ι} {α : ι} {w : P.weylGroup}
     (d : ((delGoodSet P b pre suf α w)ᶜ : Set _)) (t : Fin (pre ++ suf).length) :
     (delInv P b pre suf α w d).1.1.1 (delEmbed pre suf α (negRoot P α) t).castSucc =

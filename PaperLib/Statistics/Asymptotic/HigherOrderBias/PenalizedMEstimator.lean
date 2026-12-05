@@ -1069,9 +1069,12 @@ end BahadurAndNormality
 section NonVacuityWitness
 
 private noncomputable def penWitnessA : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![2, 0], ![0, 3]]
+
 private noncomputable def penWitnessB : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![4, 0], ![0, 9]]
+
 private noncomputable def penWitnessRegMat (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![2 + t, 0], ![0, 3 + t]]
+
 private noncomputable def penWitnessRegMatInv (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(2 + t)⁻¹, 0], ![0, (3 + t)⁻¹]]
 

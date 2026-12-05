@@ -47,15 +47,18 @@ private lemma invol_pred_iff {P : MeshPattern → Prop} {f : MeshPattern → Mes
 @[expose] def reverseBoxEquiv (k : ℕ) :
     (Fin (k + 1) × Fin (k + 1)) ≃ (Fin (k + 1) × Fin (k + 1)) :=
   ⟨fun b ↦ (b.1.rev, b.2), fun b ↦ (b.1.rev, b.2), fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+
 /-- Vertical reflection `(x, y) ↦ (x, k - y)` on unit grid boxes in `{0, ..., k}²`. -/
 @[expose] def complementBoxEquiv (k : ℕ) :
     (Fin (k + 1) × Fin (k + 1)) ≃ (Fin (k + 1) × Fin (k + 1)) :=
   ⟨fun b ↦ (b.1, b.2.rev), fun b ↦ (b.1, b.2.rev), fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+
 /-- Half-turn rotation `(x, y) ↦ (k - x, k - y)` on unit grid boxes in `{0, ..., k}²`. -/
 @[expose] def revComplementBoxEquiv (k : ℕ) :
     (Fin (k + 1) × Fin (k + 1)) ≃ (Fin (k + 1) × Fin (k + 1)) :=
   ⟨fun b ↦ (b.1.rev, b.2.rev), fun b ↦ (b.1.rev, b.2.rev),
     fun ⟨_, _⟩ ↦ by simp, fun ⟨_, _⟩ ↦ by simp⟩
+
 /-- Diagonal transposition `(x, y) ↦ (y, x)` on unit grid boxes in `{0, ..., k}²`. -/
 @[expose] def invBoxEquiv (k : ℕ) :
     (Fin (k + 1) × Fin (k + 1)) ≃ (Fin (k + 1) × Fin (k + 1)) :=
@@ -63,31 +66,40 @@ private lemma invol_pred_iff {P : MeshPattern → Prop} {f : MeshPattern → Mes
 
 @[simp, grind =] theorem reverseBoxEquiv_apply (k : ℕ) (x y : Fin (k + 1)) :
     reverseBoxEquiv k (x, y) = (x.rev, y) := rfl
+
 @[simp, grind =] theorem complementBoxEquiv_apply (k : ℕ) (x y : Fin (k + 1)) :
     complementBoxEquiv k (x, y) = (x, y.rev) := rfl
+
 @[simp, grind =] theorem revComplementBoxEquiv_apply (k : ℕ) (x y : Fin (k + 1)) :
     revComplementBoxEquiv k (x, y) = (x.rev, y.rev) := rfl
+
 @[simp, grind =] theorem invBoxEquiv_apply (k : ℕ) (x y : Fin (k + 1)) :
     invBoxEquiv k (x, y) = (y, x) := rfl
 
 private lemma box_rev_rev (k : ℕ) (b : Fin (k + 1) × Fin (k + 1)) :
     reverseBoxEquiv k (reverseBoxEquiv k b) = b := (reverseBoxEquiv k).left_inv b
+
 private lemma box_comp_comp (k : ℕ) (b : Fin (k + 1) × Fin (k + 1)) :
     complementBoxEquiv k (complementBoxEquiv k b) = b := (complementBoxEquiv k).left_inv b
+
 private lemma box_rc_rc (k : ℕ) (b : Fin (k + 1) × Fin (k + 1)) :
     revComplementBoxEquiv k (revComplementBoxEquiv k b) = b :=
   (revComplementBoxEquiv k).left_inv b
+
 private lemma box_inv_inv (k : ℕ) (b : Fin (k + 1) × Fin (k + 1)) :
     invBoxEquiv k (invBoxEquiv k b) = b := (invBoxEquiv k).left_inv b
 
 /-- Reversal `p^r = (τ^r, R^r)` of a mesh pattern `p = (τ, R)`. -/
 @[expose] def reverse (p : MeshPattern) : MeshPattern :=
   ⟨p.pattern.reverse, p.shaded.map (reverseBoxEquiv p.pattern.size).toEmbedding⟩
+
 /-- Complement `p^c = (τ^c, R^c)` of a mesh pattern `p = (τ, R)`. -/
 @[expose] def complement (p : MeshPattern) : MeshPattern :=
   ⟨p.pattern.complement, p.shaded.map (complementBoxEquiv p.pattern.size).toEmbedding⟩
+
 /-- Reverse-complement `p^{rc} = (p^r)^c = (τ^{rc}, R^{rc})` of a mesh pattern `p = (τ, R)`. -/
 @[expose] def revComplement (p : MeshPattern) : MeshPattern := p.reverse.complement
+
 /-- Inverse `p^i = (τ⁻¹, R^i)` of a mesh pattern `p = (τ, R)`. -/
 @[expose] def inv (p : MeshPattern) : MeshPattern :=
   ⟨p.pattern.inv, p.shaded.map (invBoxEquiv p.pattern.size).toEmbedding⟩
@@ -98,15 +110,22 @@ variable (p : MeshPattern)
 theorem reverse_def :
     p.reverse = ⟨p.pattern.reverse, p.shaded.map (reverseBoxEquiv p.pattern.size).toEmbedding⟩ :=
   rfl
+
 theorem complement_def : p.complement =
     ⟨p.pattern.complement, p.shaded.map (complementBoxEquiv p.pattern.size).toEmbedding⟩ := rfl
+
 theorem revComplement_def : p.revComplement = p.reverse.complement := rfl
+
 theorem inv_def :
     p.inv = ⟨p.pattern.inv, p.shaded.map (invBoxEquiv p.pattern.size).toEmbedding⟩ := rfl
+
 @[simp, grind =] theorem pattern_reverse : p.reverse.pattern = p.pattern.reverse := rfl
+
 @[simp, grind =] theorem pattern_complement : p.complement.pattern = p.pattern.complement := rfl
+
 @[simp, grind =] theorem pattern_revComplement :
     p.revComplement.pattern = p.pattern.revComplement := rfl
+
 @[simp, grind =] theorem pattern_inv : p.inv.pattern = p.pattern.inv := rfl
 
 theorem shaded_revComplement :
@@ -120,11 +139,13 @@ theorem shaded_revComplement :
     b ∈ p.reverse.shaded ↔
       reverseBoxEquiv p.pattern.size (b.1.cast (by simp), b.2.cast (by simp)) ∈ p.shaded :=
   mem_map_boxInvol (reverseBoxEquiv p.pattern.size) (box_rev_rev _) p.shaded b
+
 @[simp, grind =] theorem mem_shaded_complement
     (b : Fin (p.complement.pattern.size + 1) × Fin (p.complement.pattern.size + 1)) :
     b ∈ p.complement.shaded ↔
       complementBoxEquiv p.pattern.size (b.1.cast (by simp), b.2.cast (by simp)) ∈ p.shaded :=
   mem_map_boxInvol (complementBoxEquiv p.pattern.size) (box_comp_comp _) p.shaded b
+
 @[simp, grind =] theorem mem_shaded_revComplement
     (b : Fin (p.revComplement.pattern.size + 1) × Fin (p.revComplement.pattern.size + 1)) :
     b ∈ p.revComplement.shaded ↔
@@ -135,11 +156,13 @@ theorem shaded_revComplement :
     (complementBoxEquiv p.pattern.size).toEmbedding ↔ _
   rw [Finset.map_map]
   exact mem_map_boxInvol (revComplementBoxEquiv p.pattern.size) (box_rc_rc _) p.shaded b'
+
 @[simp, grind =] theorem mem_shaded_inv
     (b : Fin (p.inv.pattern.size + 1) × Fin (p.inv.pattern.size + 1)) :
     b ∈ p.inv.shaded ↔
       invBoxEquiv p.pattern.size (b.1.cast (by simp), b.2.cast (by simp)) ∈ p.shaded :=
   mem_map_boxInvol (invBoxEquiv p.pattern.size) (box_inv_inv _) p.shaded b
+
 private lemma eq_of_boxInvol_invol {p₁ p₂ : MeshPattern} (hpat : p₁.pattern = p₂.pattern)
     (e : (Fin (p₂.pattern.size + 1) × Fin (p₂.pattern.size + 1)) ≃
       (Fin (p₂.pattern.size + 1) × Fin (p₂.pattern.size + 1))) (he : ∀ b, e (e b) = b)
@@ -152,12 +175,15 @@ private lemma eq_of_boxInvol_invol {p₁ p₂ : MeshPattern} (hpat : p₁.patter
       (x.cast (congrArg (·.size + 1) hpat), y.cast (congrArg (·.size + 1) hpat))
     exact (hsh b).trans ((mem_map_boxInvol e he _ b).trans
       ((mem_map_boxInvol e he _ (e b)).trans (by rw [he])))
+
 @[simp, grind =] theorem reverse_reverse : p.reverse.reverse = p :=
   eq_of_boxInvol_invol (PatternPerm.reverse_reverse p.pattern) (reverseBoxEquiv p.pattern.size)
     (box_rev_rev _) fun _ ↦ Iff.rfl
+
 @[simp, grind =] theorem complement_complement : p.complement.complement = p :=
   eq_of_boxInvol_invol (PatternPerm.complement_complement p.pattern)
     (complementBoxEquiv p.pattern.size) (box_comp_comp _) fun _ ↦ Iff.rfl
+
 theorem reverse_complement : p.reverse.complement = p.complement.reverse :=
   eq_of_pattern_eq (PatternPerm.reverse_complement p.pattern) fun x y ↦ by
     let k := p.pattern.size; let b : Fin (k + 1) × Fin (k + 1) := (x, y)
@@ -165,32 +191,42 @@ theorem reverse_complement : p.reverse.complement = p.complement.reverse :=
       (complementBoxEquiv k).toEmbedding ↔
       b ∈ (p.shaded.map (complementBoxEquiv k).toEmbedding).map (reverseBoxEquiv k).toEmbedding
     rw [Finset.map_map, Finset.map_map]; rfl
+
 @[simp, grind =] theorem revComplement_revComplement : p.revComplement.revComplement = p := by
   rw [revComplement_def, revComplement_def, reverse_complement, complement_complement,
     reverse_reverse]
+
 @[simp, grind =] theorem inv_inv : p.inv.inv = p :=
   eq_of_boxInvol_invol (PatternPerm.inv_inv p.pattern) (invBoxEquiv p.pattern.size)
     (box_inv_inv _) fun _ ↦ Iff.rfl
+
 theorem inv_reverse : p.reverse.inv = p.inv.complement :=
   eq_of_pattern_eq (PatternPerm.inv_reverse p.pattern) fun x y ↦ by
     let k := p.pattern.size; let b : Fin (k + 1) × Fin (k + 1) := (x, y)
     change b ∈ (p.shaded.map (reverseBoxEquiv k).toEmbedding).map (invBoxEquiv k).toEmbedding ↔
       b ∈ (p.shaded.map (invBoxEquiv k).toEmbedding).map (complementBoxEquiv k).toEmbedding
     rw [Finset.map_map, Finset.map_map]; rfl
+
 theorem inv_complement : p.complement.inv = p.inv.reverse := by
   have h := congrArg inv (inv_reverse p.inv); rw [inv_inv, inv_inv] at h; exact h.symm
+
 theorem inv_revComplement : p.revComplement.inv = p.inv.revComplement := by
   rw [revComplement_def, inv_complement, inv_reverse, ← reverse_complement, ← revComplement_def]
+
 @[simp, grind =] theorem reverse_classical (τ : PatternPerm) :
     (classical τ).reverse = classical τ.reverse := congrArg (mk τ.reverse) (Finset.map_empty _)
+
 @[simp, grind =] theorem complement_classical (τ : PatternPerm) :
     (classical τ).complement = classical τ.complement :=
   congrArg (mk τ.complement) (Finset.map_empty _)
+
 @[simp, grind =] theorem revComplement_classical (τ : PatternPerm) :
     (classical τ).revComplement = classical τ.revComplement := by
   rw [revComplement_def, reverse_classical, complement_classical, ← PatternPerm.revComplement_def]
+
 @[simp, grind =] theorem inv_classical (τ : PatternPerm) :
     (classical τ).inv = classical τ.inv := congrArg (mk τ.inv) (Finset.map_empty _)
+
 theorem isSymmetricShading_iff_shaded_inv : p.IsSymmetricShading ↔ p.inv.shaded = p.shaded := by
   change p.IsSymmetricShading ↔ p.shaded.map (invBoxEquiv p.pattern.size).toEmbedding = p.shaded
   refine ⟨fun hp ↦ ?_, fun heq ↦ ?_⟩
@@ -198,6 +234,7 @@ theorem isSymmetricShading_iff_shaded_inv : p.IsSymmetricShading ↔ p.inv.shade
     exact ⟨fun ⟨a, ha, h⟩ ↦ by rcases Prod.mk.inj h with ⟨rfl, rfl⟩; exact hp a.1 a.2 ha,
       fun hxy ↦ ⟨(y, x), hp x y hxy, rfl⟩⟩
   · rw [isSymmetricShading_def]; intro x y hxy; exact heq ▸ Finset.mem_map.mpr ⟨(x, y), hxy, rfl⟩
+
 theorem inv_eq_self_of_isSymmetricShading {q : MeshPattern} (hpat : q.pattern.inv = q.pattern)
     (hsym : q.IsSymmetricShading) : q.inv = q :=
   eq_of_pattern_eq hpat fun _ _ ↦ by
@@ -207,25 +244,30 @@ theorem inv_eq_self_of_isSymmetricShading {q : MeshPattern} (hpat : q.pattern.in
     p.inv.IsSymmetricShading ↔ p.IsSymmetricShading :=
   invol_pred_iff inv_inv (fun hp x y hxy ↦ by
     simp only [mem_shaded_inv, invBoxEquiv_apply] at hxy ⊢; exact hp (y.cast _) (x.cast _) hxy) p
+
 @[simp, grind =] theorem isSymmetricShading_revComplement_iff :
     p.revComplement.IsSymmetricShading ↔ p.IsSymmetricShading :=
   invol_pred_iff revComplement_revComplement (fun hp x y hxy ↦ by
     simp only [mem_shaded_revComplement, revComplementBoxEquiv_apply] at hxy ⊢
     exact hp (x.cast _).rev (y.cast _).rev hxy) p
+
 theorem isSymmetricShading_reverse_iff_complement :
     p.reverse.IsSymmetricShading ↔ p.complement.IsSymmetricShading := by
   rw [← isSymmetricShading_revComplement_iff p.reverse, revComplement_def, reverse_reverse]
+
 @[simp, grind =] theorem isMinusAntipodalShading_inv_iff :
     p.inv.IsMinusAntipodalShading ↔ p.IsMinusAntipodalShading :=
   invol_pred_iff inv_inv (fun hp x y hne ↦ by
     simp only [mem_shaded_inv, invBoxEquiv_apply]
     exact hp (y.cast _) (x.cast _) fun h ↦ hne (Fin.cast_injective _ h).symm) p
+
 @[simp, grind =] theorem isMinusAntipodalShading_revComplement_iff :
     p.revComplement.IsMinusAntipodalShading ↔ p.IsMinusAntipodalShading :=
   invol_pred_iff revComplement_revComplement (fun hp x y hne ↦ by
     simp only [mem_shaded_revComplement, revComplementBoxEquiv_apply]
     exact hp (x.cast _).rev (y.cast _).rev
       (Fin.rev_injective.ne fun h ↦ hne (Fin.cast_injective _ h))) p
+
 theorem isMinusAntipodalShading_reverse_iff_complement :
     p.reverse.IsMinusAntipodalShading ↔ p.complement.IsMinusAntipodalShading := by
   rw [← isMinusAntipodalShading_revComplement_iff p.reverse, revComplement_def, reverse_reverse]
@@ -248,8 +290,10 @@ def reverseOrderEmb {k n : ℕ} (e : Fin k ↪o Fin n) : Fin k ↪o Fin n :=
 
 @[simp, grind =] theorem reverseOrderEmb_apply {k n : ℕ} (e : Fin k ↪o Fin n) (t : Fin k) :
     reverseOrderEmb e t = (e t.rev).rev := by rfl
+
 @[simp, grind =] theorem reverseOrderEmb_reverseOrderEmb {k n : ℕ} (e : Fin k ↪o Fin n) :
     reverseOrderEmb (reverseOrderEmb e) = e := by ext t; simp
+
 @[grind =] theorem mem_map_reverseOrderEmb_iff {k n : ℕ} (e : Fin k ↪o Fin n) (q : Fin n) :
     q ∈ Finset.univ.map (reverseOrderEmb e).toEmbedding ↔
       q.rev ∈ Finset.univ.map e.toEmbedding := by
@@ -324,6 +368,7 @@ def invOrderEmb {n : ℕ} {τ : PatternPerm} (e : Fin τ.size ↪o Fin n) (ω : 
 @[simp, grind =] theorem invOrderEmb_apply {n : ℕ} {τ : PatternPerm} (e : Fin τ.size ↪o Fin n)
     (ω : Perm (Fin n)) (hiso : IsOrderIsomorphic (fun i ↦ ω (e i)) τ.perm) (r : Fin τ.size) :
     invOrderEmb e ω hiso r = ω (e (τ.perm.symm r)) := by rfl
+
 @[grind =] theorem mem_map_invOrderEmb_iff {n : ℕ} {τ : PatternPerm}
     (e : Fin τ.size ↪o Fin n) (ω : Perm (Fin n))
     (hiso : IsOrderIsomorphic (fun i ↦ ω (e i)) τ.perm) (q : Fin n) :
@@ -436,8 +481,10 @@ def meshEmbeddingReverseEquiv :
   right_inv g := MeshEmbedding.ext fun i ↦ by
     let i' : Fin p.reverse.pattern.size := i
     change (g i'.rev.rev).rev.rev = g i'; rw [Fin.rev_rev, Fin.rev_rev]
+
 @[grind =] theorem meshEmbeddingReverseEquiv_apply (f : MeshEmbedding p ω)
     (i : Fin p.pattern.size) : meshEmbeddingReverseEquiv p ω f i = (f i.rev).rev := by rfl
+
 /-- Canonical bijection between mesh embeddings of `(p, ω)` and
 `(p.complement, Fin.revPerm * ω)`. -/
 def meshEmbeddingComplementEquiv :
@@ -447,8 +494,10 @@ def meshEmbeddingComplementEquiv :
     (toComplementEmb g) g.toOrderEmbedding fun _ ↦ rfl
   left_inv _ := MeshEmbedding.ext fun _ ↦ rfl
   right_inv _ := MeshEmbedding.ext fun _ ↦ rfl
+
 @[grind =] theorem meshEmbeddingComplementEquiv_apply (f : MeshEmbedding p ω)
     (i : Fin p.pattern.size) : meshEmbeddingComplementEquiv p ω f i = f i := by rfl
+
 /-- Canonical bijection between mesh embeddings of `(p, ω)` and
 `(p.revComplement, Fin.revPerm * ω * Fin.revPerm)`. -/
 def meshEmbeddingRevComplementEquiv :
@@ -463,8 +512,10 @@ def meshEmbeddingRevComplementEquiv :
   right_inv g := MeshEmbedding.ext fun i ↦ by
     let i' : Fin p.revComplement.pattern.size := i
     change (g i'.rev.rev).rev.rev = g i'; rw [Fin.rev_rev, Fin.rev_rev]
+
 @[grind =] theorem meshEmbeddingRevComplementEquiv_apply (f : MeshEmbedding p ω)
     (i : Fin p.pattern.size) : meshEmbeddingRevComplementEquiv p ω f i = (f i.rev).rev := by rfl
+
 /-- Canonical bijection between mesh embeddings of `(p, ω)` and `(p.inv, ω⁻¹)`. -/
 def meshEmbeddingInvEquiv : MeshEmbedding p ω ≃ MeshEmbedding p.inv ω⁻¹ where
   toFun := toInvEmb
@@ -477,39 +528,52 @@ def meshEmbeddingInvEquiv : MeshEmbedding p ω ≃ MeshEmbedding p.inv ω⁻¹ w
     let r' : Fin p.pattern.size := r
     change ω (ω.symm (g (p.pattern.perm (p.pattern.perm.symm r')))) = g r'
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+
 @[grind =] theorem meshEmbeddingInvEquiv_apply (f : MeshEmbedding p ω) (r : Fin p.pattern.size) :
     meshEmbeddingInvEquiv p ω f r = ω (f (p.pattern.perm.symm r)) := by rfl
+
 @[simp, grind =] theorem meshCount_reverse :
     (ω * Fin.revPerm).meshCount p.reverse = ω.meshCount p :=
   (Fintype.card_congr (meshEmbeddingReverseEquiv p ω)).symm
+
 @[simp, grind =] theorem meshCount_complement :
     (Fin.revPerm * ω).meshCount p.complement = ω.meshCount p :=
   (Fintype.card_congr (meshEmbeddingComplementEquiv p ω)).symm
+
 @[simp, grind =] theorem meshCount_revComplement :
     (Fin.revPerm * ω * Fin.revPerm).meshCount p.revComplement = ω.meshCount p :=
   (Fintype.card_congr (meshEmbeddingRevComplementEquiv p ω)).symm
+
 @[simp, grind =] theorem meshCount_inv : ω⁻¹.meshCount p.inv = ω.meshCount p :=
   (Fintype.card_congr (meshEmbeddingInvEquiv p ω)).symm
+
 @[simp, grind =] theorem containsMesh_reverse_iff :
     (ω * Fin.revPerm).ContainsMesh p.reverse ↔ ω.ContainsMesh p :=
   (meshEmbeddingReverseEquiv p ω).nonempty_congr.symm
+
 @[simp, grind =] theorem containsMesh_complement_iff :
     (Fin.revPerm * ω).ContainsMesh p.complement ↔ ω.ContainsMesh p :=
   (meshEmbeddingComplementEquiv p ω).nonempty_congr.symm
+
 @[simp, grind =] theorem containsMesh_revComplement_iff :
     (Fin.revPerm * ω * Fin.revPerm).ContainsMesh p.revComplement ↔ ω.ContainsMesh p :=
   (meshEmbeddingRevComplementEquiv p ω).nonempty_congr.symm
+
 @[simp, grind =] theorem containsMesh_inv_iff : ω⁻¹.ContainsMesh p.inv ↔ ω.ContainsMesh p :=
   (meshEmbeddingInvEquiv p ω).nonempty_congr.symm
+
 @[grind =] theorem avoidsMesh_reverse_iff :
     (ω * Fin.revPerm).AvoidsMesh p.reverse ↔ ω.AvoidsMesh p :=
   not_congr (containsMesh_reverse_iff p ω)
+
 @[grind =] theorem avoidsMesh_complement_iff :
     (Fin.revPerm * ω).AvoidsMesh p.complement ↔ ω.AvoidsMesh p :=
   not_congr (containsMesh_complement_iff p ω)
+
 @[grind =] theorem avoidsMesh_revComplement_iff :
     (Fin.revPerm * ω * Fin.revPerm).AvoidsMesh p.revComplement ↔ ω.AvoidsMesh p :=
   not_congr (containsMesh_revComplement_iff p ω)
+
 @[grind =] theorem avoidsMesh_inv_iff : ω⁻¹.AvoidsMesh p.inv ↔ ω.AvoidsMesh p :=
   not_congr (containsMesh_inv_iff p ω)
 
@@ -520,8 +584,10 @@ namespace Combinatorics.MeshPattern
 
 private def reverseHostPerm (n : ℕ) : Equiv.Perm (Equiv.Perm (Fin n)) :=
   Function.Involutive.toPerm (fun ω : Equiv.Perm (Fin n) ↦ ω * Fin.revPerm) fun ω ↦ by ext x; simp
+
 private def complementHostPerm (n : ℕ) : Equiv.Perm (Equiv.Perm (Fin n)) :=
   Function.Involutive.toPerm (fun ω : Equiv.Perm (Fin n) ↦ Fin.revPerm * ω) fun ω ↦ by ext x; simp
+
 private def revComplementHostPerm (n : ℕ) : Equiv.Perm (Equiv.Perm (Fin n)) :=
   Function.Involutive.toPerm (fun ω : Equiv.Perm (Fin n) ↦ Fin.revPerm * ω * Fin.revPerm)
     fun ω ↦ by ext x; simp
@@ -532,14 +598,17 @@ variable (p q : MeshPattern)
 theorem sameJointDist_reverse : SameJointDist p q p.reverse q.reverse :=
   sameJointDist_of_equiv reverseHostPerm
     (fun _ ω ↦ Equiv.Perm.meshCount_reverse p ω) (fun _ ω ↦ Equiv.Perm.meshCount_reverse q ω)
+
 theorem sameJointDist_complement : SameJointDist p q p.complement q.complement :=
   sameJointDist_of_equiv complementHostPerm
     (fun _ ω ↦ Equiv.Perm.meshCount_complement p ω)
     (fun _ ω ↦ Equiv.Perm.meshCount_complement q ω)
+
 theorem sameJointDist_revComplement : SameJointDist p q p.revComplement q.revComplement :=
   sameJointDist_of_equiv revComplementHostPerm
     (fun _ ω ↦ Equiv.Perm.meshCount_revComplement p ω)
     (fun _ ω ↦ Equiv.Perm.meshCount_revComplement q ω)
+
 theorem sameJointDist_inv : SameJointDist p q p.inv q.inv :=
   sameJointDist_of_equiv (fun n ↦ Equiv.inv (Equiv.Perm (Fin n)))
     (fun _ ω ↦ Equiv.Perm.meshCount_inv p ω) (fun _ ω ↦ Equiv.Perm.meshCount_inv q ω)
@@ -547,68 +616,89 @@ theorem sameJointDist_inv : SameJointDist p q p.inv q.inv :=
 @[simp, grind =] theorem jointGenPoly_reverse (n : ℕ) :
     jointGenPoly p.reverse q.reverse n = jointGenPoly p q n :=
   (jointGenPoly_eq_of_sameJointDist (sameJointDist_reverse p q) n).symm
+
 @[simp, grind =] theorem jointGenPoly_complement (n : ℕ) :
     jointGenPoly p.complement q.complement n = jointGenPoly p q n :=
   (jointGenPoly_eq_of_sameJointDist (sameJointDist_complement p q) n).symm
+
 @[simp, grind =] theorem jointGenPoly_revComplement (n : ℕ) :
     jointGenPoly p.revComplement q.revComplement n = jointGenPoly p q n :=
   (jointGenPoly_eq_of_sameJointDist (sameJointDist_revComplement p q) n).symm
+
 @[simp, grind =] theorem jointGenPoly_inv (n : ℕ) :
     jointGenPoly p.inv q.inv n = jointGenPoly p q n :=
   (jointGenPoly_eq_of_sameJointDist (sameJointDist_inv p q) n).symm
+
 @[simp, grind =] theorem univarGenPoly_reverse (n : ℕ) :
     univarGenPoly p.reverse n = univarGenPoly p n :=
   (univarGenPoly_eq_of_isEquidistributed (sameJointDist_reverse p p).isEquidistributed_fst n).symm
+
 @[simp, grind =] theorem univarGenPoly_complement (n : ℕ) :
     univarGenPoly p.complement n = univarGenPoly p n :=
   (univarGenPoly_eq_of_isEquidistributed
     (sameJointDist_complement p p).isEquidistributed_fst n).symm
+
 @[simp, grind =] theorem univarGenPoly_revComplement (n : ℕ) :
     univarGenPoly p.revComplement n = univarGenPoly p n :=
   (univarGenPoly_eq_of_isEquidistributed
     (sameJointDist_revComplement p p).isEquidistributed_fst n).symm
+
 @[simp, grind =] theorem univarGenPoly_inv (n : ℕ) : univarGenPoly p.inv n = univarGenPoly p n :=
   (univarGenPoly_eq_of_isEquidistributed (sameJointDist_inv p p).isEquidistributed_fst n).symm
 
 theorem isJointEquidistributed_reverse : IsJointEquidistributed p p.reverse :=
   isJointEquidistributed_of_sameJointDist_swap
     (by simpa only [reverse_reverse] using sameJointDist_reverse p p.reverse)
+
 theorem isJointEquidistributed_complement : IsJointEquidistributed p p.complement :=
   isJointEquidistributed_of_sameJointDist_swap
     (by simpa only [complement_complement] using sameJointDist_complement p p.complement)
+
 theorem isJointEquidistributed_revComplement : IsJointEquidistributed p p.revComplement :=
   isJointEquidistributed_of_sameJointDist_swap
     (by simpa only [revComplement_revComplement] using
       sameJointDist_revComplement p p.revComplement)
+
 theorem isJointEquidistributed_inv : IsJointEquidistributed p p.inv :=
   isJointEquidistributed_of_sameJointDist_swap
     (by simpa only [inv_inv] using sameJointDist_inv p p.inv)
+
 theorem isEquidistributed_reverse : IsEquidistributed p p.reverse :=
   (isJointEquidistributed_reverse p).isEquidistributed
+
 theorem isEquidistributed_complement : IsEquidistributed p p.complement :=
   (isJointEquidistributed_complement p).isEquidistributed
+
 theorem isEquidistributed_revComplement : IsEquidistributed p p.revComplement :=
   (isJointEquidistributed_revComplement p).isEquidistributed
+
 theorem isEquidistributed_inv : IsEquidistributed p p.inv :=
   (isJointEquidistributed_inv p).isEquidistributed
+
 theorem isWilfEquivalent_reverse : IsWilfEquivalent p p.reverse :=
   (isEquidistributed_reverse p).isWilfEquivalent
+
 theorem isWilfEquivalent_complement : IsWilfEquivalent p p.complement :=
   (isEquidistributed_complement p).isWilfEquivalent
+
 theorem isWilfEquivalent_revComplement : IsWilfEquivalent p p.revComplement :=
   (isEquidistributed_revComplement p).isWilfEquivalent
+
 theorem isWilfEquivalent_inv : IsWilfEquivalent p p.inv :=
   (isEquidistributed_inv p).isWilfEquivalent
 
 @[simp, grind =] theorem isJointEquidistributed_reverse_iff :
     IsJointEquidistributed p.reverse q.reverse ↔ IsJointEquidistributed p q :=
   (sameJointDist_reverse p q).isJointEquidistributed_iff.symm
+
 @[simp, grind =] theorem isJointEquidistributed_complement_iff :
     IsJointEquidistributed p.complement q.complement ↔ IsJointEquidistributed p q :=
   (sameJointDist_complement p q).isJointEquidistributed_iff.symm
+
 @[simp, grind =] theorem isJointEquidistributed_revComplement_iff :
     IsJointEquidistributed p.revComplement q.revComplement ↔ IsJointEquidistributed p q :=
   (sameJointDist_revComplement p q).isJointEquidistributed_iff.symm
+
 @[simp, grind =] theorem isJointEquidistributed_inv_iff :
     IsJointEquidistributed p.inv q.inv ↔ IsJointEquidistributed p q :=
   (sameJointDist_inv p q).isJointEquidistributed_iff.symm
@@ -619,38 +709,46 @@ theorem isJointEquidistributed_complement_of_shaded_eq {p : MeshPattern}
     (hR : p.complement.shaded = p.shaded) :
     IsJointEquidistributed p ⟨p.pattern.complement, p.shaded⟩ := by
   rw [← hR]; exact isJointEquidistributed_complement p
+
 theorem isJointEquidistributed_reverse_of_shaded_eq {p : MeshPattern}
     (hR : p.reverse.shaded = p.shaded) :
     IsJointEquidistributed p ⟨p.pattern.reverse, p.shaded⟩ := by
   rw [← hR]; exact isJointEquidistributed_reverse p
+
 theorem isJointEquidistributed_revComplement_of_shaded_eq {p : MeshPattern}
     (hR : p.revComplement.shaded = p.shaded) :
     IsJointEquidistributed p ⟨p.pattern.revComplement, p.shaded⟩ := by
   rw [← hR]; exact isJointEquidistributed_revComplement p
+
 theorem isJointEquidistributed_of_complement_shaded (τ : PatternPerm)
     (R : Finset (Fin (τ.size + 1) × Fin (τ.size + 1)))
     (hR : R.map (complementBoxEquiv τ.size).toEmbedding = R) :
     IsJointEquidistributed ⟨τ, R⟩ ⟨τ.complement, R⟩ :=
   isJointEquidistributed_complement_of_shaded_eq (p := ⟨τ, R⟩) hR
+
 theorem isJointEquidistributed_of_reverse_shaded (τ : PatternPerm)
     (R : Finset (Fin (τ.size + 1) × Fin (τ.size + 1)))
     (hR : R.map (reverseBoxEquiv τ.size).toEmbedding = R) :
     IsJointEquidistributed ⟨τ, R⟩ ⟨τ.reverse, R⟩ :=
   isJointEquidistributed_reverse_of_shaded_eq (p := ⟨τ, R⟩) hR
+
 theorem isJointEquidistributed_of_revComplement_shaded (τ : PatternPerm)
     (R : Finset (Fin (τ.size + 1) × Fin (τ.size + 1)))
     (hR : R.map (revComplementBoxEquiv τ.size).toEmbedding = R) :
     IsJointEquidistributed ⟨τ, R⟩ ⟨τ.revComplement, R⟩ :=
   isJointEquidistributed_revComplement_of_shaded_eq (p := ⟨τ, R⟩)
     ((shaded_revComplement ⟨τ, R⟩).trans hR)
+
 theorem isJointEquidistributed_perm123_perm321_of_complement_shaded
     (R : Finset (Fin 4 × Fin 4)) (hR : R.map (complementBoxEquiv 3).toEmbedding = R) :
     IsJointEquidistributed ⟨PatternPerm.perm123, R⟩ ⟨PatternPerm.perm321, R⟩ :=
   isJointEquidistributed_of_complement_shaded PatternPerm.perm123 R hR
+
 theorem isJointEquidistributed_perm123_perm321_of_reverse_shaded
     (R : Finset (Fin 4 × Fin 4)) (hR : R.map (reverseBoxEquiv 3).toEmbedding = R) :
     IsJointEquidistributed ⟨PatternPerm.perm123, R⟩ ⟨PatternPerm.perm321, R⟩ :=
   isJointEquidistributed_of_reverse_shaded PatternPerm.perm123 R hR
+
 theorem isJointEquidistributed_inv_of_isSymmetricShading {p : MeshPattern}
     (hp : p.IsSymmetricShading) : IsJointEquidistributed p ⟨p.pattern.inv, p.shaded⟩ := by
   rw [← (isSymmetricShading_iff_shaded_inv p).mp hp]; exact isJointEquidistributed_inv p
@@ -658,12 +756,15 @@ theorem isJointEquidistributed_inv_of_isSymmetricShading {p : MeshPattern}
 /-- Symmetric `(123, R)` mesh pattern with lower-left corner shading `{0, 1, 2}² ∪ {(3, 3)}`. -/
 @[expose] def boxedLowerLeftCorner123 : MeshPattern := ofBoxes PatternPerm.perm123
   [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 3)] (by decide)
+
 /-- Symmetric `(321, R)` mesh pattern with lower-left corner shading `{0, 1, 2}² ∪ {(3, 3)}`. -/
 @[expose] def boxedLowerLeftCorner321 : MeshPattern := ofBoxes PatternPerm.perm321
   [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 3)] (by decide)
+
 /-- Symmetric `(123, R)` mesh pattern with upper-right corner shading `{(0, 0)} ∪ {1, 2, 3}²`. -/
 @[expose] def boxedUpperRightCorner123 : MeshPattern := ofBoxes PatternPerm.perm123
   [(0, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)] (by decide)
+
 /-- Symmetric `(321, R)` mesh pattern with upper-right corner shading `{(0, 0)} ∪ {1, 2, 3}²`. -/
 @[expose] def boxedUpperRightCorner321 : MeshPattern := ofBoxes PatternPerm.perm321
   [(0, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)] (by decide)
@@ -671,21 +772,28 @@ theorem isJointEquidistributed_inv_of_isSymmetricShading {p : MeshPattern}
 theorem boxedLowerLeftCorner123_def : boxedLowerLeftCorner123 = ofBoxes PatternPerm.perm123
     [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 3)]
     (by decide) := rfl
+
 theorem boxedLowerLeftCorner321_def : boxedLowerLeftCorner321 = ofBoxes PatternPerm.perm321
     [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 3)]
     (by decide) := rfl
+
 theorem boxedUpperRightCorner123_def : boxedUpperRightCorner123 = ofBoxes PatternPerm.perm123
     [(0, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]
     (by decide) := rfl
+
 theorem boxedUpperRightCorner321_def : boxedUpperRightCorner321 = ofBoxes PatternPerm.perm321
     [(0, 0), (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]
     (by decide) := rfl
+
 @[simp, grind =] theorem pattern_boxedLowerLeftCorner123 :
     boxedLowerLeftCorner123.pattern = PatternPerm.perm123 := rfl
+
 @[simp, grind =] theorem pattern_boxedLowerLeftCorner321 :
     boxedLowerLeftCorner321.pattern = PatternPerm.perm321 := rfl
+
 @[simp, grind =] theorem pattern_boxedUpperRightCorner123 :
     boxedUpperRightCorner123.pattern = PatternPerm.perm123 := rfl
+
 @[simp, grind =] theorem pattern_boxedUpperRightCorner321 :
     boxedUpperRightCorner321.pattern = PatternPerm.perm321 := rfl
 
@@ -693,12 +801,15 @@ theorem isSymmetricShading_boxedCorner :
     boxedLowerLeftCorner123.IsSymmetricShading ∧ boxedLowerLeftCorner321.IsSymmetricShading ∧
       boxedUpperRightCorner123.IsSymmetricShading ∧
       boxedUpperRightCorner321.IsSymmetricShading := by decide
+
 @[simp, grind =] theorem revComplement_boxedLowerLeftCorner123 :
     boxedLowerLeftCorner123.revComplement = boxedUpperRightCorner123 :=
   eq_of_pattern_eq PatternPerm.revComplement_perm123 (by decide)
+
 @[simp, grind =] theorem revComplement_boxedLowerLeftCorner321 :
     boxedLowerLeftCorner321.revComplement = boxedUpperRightCorner321 :=
   eq_of_pattern_eq PatternPerm.revComplement_perm321 (by decide)
+
 theorem sameJointDist_boxedLowerLeftCorner_boxedUpperRightCorner :
     SameJointDist boxedLowerLeftCorner123 boxedLowerLeftCorner321
       boxedUpperRightCorner123 boxedUpperRightCorner321 :=
@@ -716,14 +827,17 @@ def BoxedCornerJointConjecture : Prop :=
 theorem boxedCornerJointConjecture_def : BoxedCornerJointConjecture =
     (IsJointEquidistributed boxedLowerLeftCorner123 boxedLowerLeftCorner321 ∧
       IsJointEquidistributed boxedUpperRightCorner123 boxedUpperRightCorner321) := by rfl
+
 theorem boxedCornerJointConjecture_iff : BoxedCornerJointConjecture ↔
     IsJointEquidistributed boxedLowerLeftCorner123 boxedLowerLeftCorner321 ∧
       IsJointEquidistributed boxedUpperRightCorner123 boxedUpperRightCorner321 := Iff.rfl
+
 theorem boxedCornerJointConjecture_iff_lowerLeft :
     BoxedCornerJointConjecture ↔
       IsJointEquidistributed boxedLowerLeftCorner123 boxedLowerLeftCorner321 :=
   and_iff_left_of_imp
     sameJointDist_boxedLowerLeftCorner_boxedUpperRightCorner.isJointEquidistributed_iff.mp
+
 theorem BoxedCornerJointConjecture.isWilfEquivalent (h : BoxedCornerJointConjecture) :
     IsWilfEquivalent boxedLowerLeftCorner123 boxedLowerLeftCorner321 ∧
       IsWilfEquivalent boxedUpperRightCorner123 boxedUpperRightCorner321 :=

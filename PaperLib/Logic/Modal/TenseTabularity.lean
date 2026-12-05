@@ -191,13 +191,21 @@ theorem tabFormula_def :
 /-! ### Primitive Recursiveness of `tabFormula` -/
 
 private def encImp (a b : ℕ) : ℕ := Nat.pair 3 (Nat.pair a b)
+
 private def encAnd (a b : ℕ) : ℕ := Nat.pair 2 (Nat.pair a b)
+
 private def encBot : ℕ := Nat.pair 1 0
+
 private def encNeg (a : ℕ) : ℕ := encImp a encBot
+
 private def encTop : ℕ := encNeg encBot
+
 private def encOr (a b : ℕ) : ℕ := encImp (encNeg a) b
+
 private def encDia0 (a : ℕ) : ℕ := encNeg (Nat.pair 4 (encNeg a))
+
 private def encDia1 (a : ℕ) : ℕ := encNeg (Nat.pair 5 (encNeg a))
+
 private def encStepDia (a : ℕ) : ℕ := encOr a (encOr (encDia0 a) (encDia1 a))
 
 private def encIterStepDia (m a : ℕ) : ℕ :=
@@ -352,20 +360,28 @@ theorem tabFormula_mem_frameLogic {W : Type w} [Finite W] (R : W → W → Prop)
 
 private theorem norm_taut {L : Set (TenseFormula ℕ)} (hL : IsNormal L) {φ : TenseFormula ℕ}
     (ht : φ.IsPropTautology) : φ ∈ L := ((isNormal_iff L).mp hL).1 φ ht
+
 private theorem norm_K0 {L : Set (TenseFormula ℕ)} (hL : IsNormal L) : axiomK0 ∈ L :=
   ((isNormal_iff L).mp hL).2.1
+
 private theorem norm_K1 {L : Set (TenseFormula ℕ)} (hL : IsNormal L) : axiomK1 ∈ L :=
   ((isNormal_iff L).mp hL).2.2.1
+
 private theorem norm_T0 {L : Set (TenseFormula ℕ)} (hL : IsNormal L) : axiomT0 ∈ L :=
   ((isNormal_iff L).mp hL).2.2.2.1
+
 private theorem norm_T1 {L : Set (TenseFormula ℕ)} (hL : IsNormal L) : axiomT1 ∈ L :=
   ((isNormal_iff L).mp hL).2.2.2.2.1
+
 private theorem norm_mp {L : Set (TenseFormula ℕ)} (hL : IsNormal L) {φ ψ : TenseFormula ℕ}
     (h1 : φ.imp ψ ∈ L) (h2 : φ ∈ L) : ψ ∈ L := ((isNormal_iff L).mp hL).2.2.2.2.2.1 φ ψ h1 h2
+
 private theorem norm_nec0 {L : Set (TenseFormula ℕ)} (hL : IsNormal L) {φ : TenseFormula ℕ}
     (h : φ ∈ L) : φ.box0 ∈ L := ((isNormal_iff L).mp hL).2.2.2.2.2.2.1 φ h
+
 private theorem norm_nec1 {L : Set (TenseFormula ℕ)} (hL : IsNormal L) {φ : TenseFormula ℕ}
     (h : φ ∈ L) : φ.box1 ∈ L := ((isNormal_iff L).mp hL).2.2.2.2.2.2.2.1 φ h
+
 private theorem norm_subst {L : Set (TenseFormula ℕ)} (hL : IsNormal L) {φ : TenseFormula ℕ}
     (σ : ℕ → TenseFormula ℕ) (h : φ ∈ L) : φ.subst σ ∈ L :=
   ((isNormal_iff L).mp hL).2.2.2.2.2.2.2.2 φ σ h

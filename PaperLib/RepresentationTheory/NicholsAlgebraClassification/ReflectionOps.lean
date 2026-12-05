@@ -5,18 +5,16 @@ public import PaperLib.RepresentationTheory.NicholsAlgebraClassification.Reflect
 /-!
 # Reflected Braiding Operators on the Truncated Ore Extension
 
-This file constructs the algebraic data realizing the reflected Nichols algebra
-`NicholsAlgebra (valMatrix (reflectBraiding i (braidedCartanInt (valMatrix q) i) q))`
-as a quotient of `oreAlgebra q i N`:
+This file constructs the generator surjection, counit, and diagonal conjugation twists on the
+truncated Ore extension `oreAlgebra q i N` associated with the reflected braiding matrix
+`reflMatrix q i = reflectBraiding i (braidedCartanInt (valMatrix q) i) q`:
 
 1. **Generator surjection & counit**: `orePsi : FreeAlgebra K I →ₐ[K] oreAlgebra q i N`,
-   `orePsi_surjective`, and the multiplicative counit `oreCounit : oreAlgebra q i N →ₐ[K] K`.
-2. **Diagonal conjugation twists**: `oreConj` realizing `rowTwist Q' k` on `oreAlgebra q i N`.
-3. **Right skew-derivations as graded commutators**: `oreDeriv k f = f * Y_k - Y_k * oreConj k f`
-   for both `k = i` (via `coinvBraidedAdjoint` and a shifted row twist) and `k ≠ i` (via the
-   coproduct functional `phiK` and `deltaK`), intertwining `r3Rsd Q' k`.
-4. **Canonical quotient morphism**: `oreToReflected : oreAlgebra q i N →ₐ[K] NicholsAlgebra Q'`
-   via `nicholsRadical_maximal_right`, together with `oreToReflected_surjective`.
+   `orePsi_surjective`, and the multiplicative counit `oreCounit : oreAlgebra q i N →ₐ[K] K`
+   with `oreCounit_orePsi`.
+2. **Diagonal conjugation twists**: `coinvTwistOp`, `oreDiagTwist`, and `oreConj` on
+   `Module.End K (Fin N → coinvSubalg q i)`, intertwining `orePsiEnd` with
+   `rowTwist (valMatrix (reflMatrix q i)) k` (`oreConj_orePsiEnd`).
 -/
 
 @[expose] public section

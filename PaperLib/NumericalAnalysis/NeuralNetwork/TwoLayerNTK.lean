@@ -77,35 +77,51 @@ abbrev NetworkParam (d₀ d₁ d₂ : ℕ) : Type := PiLp 2 (fun _ : Fin d₁ �
 
 theorem HiddenParam.mk_def {d₀ : ℕ} (w : EuclideanSpace ℝ (Fin d₀)) (b : ℝ) :
     HiddenParam.mk w b = WithLp.toLp 2 (w, b) := by rfl
+
 theorem HiddenParam.weight_def {d₀ : ℕ} (ξ : HiddenParam d₀) : ξ.weight = ξ.ofLp.1 := by rfl
+
 theorem HiddenParam.bias_def {d₀ : ℕ} (ξ : HiddenParam d₀) : ξ.bias = ξ.ofLp.2 := by rfl
 
 @[simp] theorem HiddenParam.weight_mk {d₀ : ℕ} (w : EuclideanSpace ℝ (Fin d₀)) (b : ℝ) :
     (HiddenParam.mk w b).weight = w := by rfl
+
 @[simp] theorem HiddenParam.bias_mk {d₀ : ℕ} (w : EuclideanSpace ℝ (Fin d₀)) (b : ℝ) :
     (HiddenParam.mk w b).bias = b := by rfl
+
 @[simp] theorem HiddenParam.weight_toLp {d₀ : ℕ} (w : EuclideanSpace ℝ (Fin d₀)) (b : ℝ) :
     HiddenParam.weight (WithLp.toLp 2 (w, b)) = w := by rfl
+
 @[simp] theorem HiddenParam.bias_toLp {d₀ : ℕ} (w : EuclideanSpace ℝ (Fin d₀)) (b : ℝ) :
     HiddenParam.bias (WithLp.toLp 2 (w, b)) = b := by rfl
+
 @[simp] theorem HiddenParam.mk_weight_bias {d₀ : ℕ} (ξ : HiddenParam d₀) :
     HiddenParam.mk ξ.weight ξ.bias = ξ := by rfl
+
 @[simp] theorem HiddenParam.weight_zero (d₀ : ℕ) : (0 : HiddenParam d₀).weight = 0 := by rfl
+
 @[simp] theorem HiddenParam.bias_zero (d₀ : ℕ) : (0 : HiddenParam d₀).bias = 0 := by rfl
+
 @[simp] theorem HiddenParam.weight_add {d₀ : ℕ} (ξ₁ ξ₂ : HiddenParam d₀) :
     (ξ₁ + ξ₂).weight = ξ₁.weight + ξ₂.weight := by rfl
+
 @[simp] theorem HiddenParam.bias_add {d₀ : ℕ} (ξ₁ ξ₂ : HiddenParam d₀) :
     (ξ₁ + ξ₂).bias = ξ₁.bias + ξ₂.bias := by rfl
+
 @[simp] theorem HiddenParam.weight_sub {d₀ : ℕ} (ξ₁ ξ₂ : HiddenParam d₀) :
     (ξ₁ - ξ₂).weight = ξ₁.weight - ξ₂.weight := by rfl
+
 @[simp] theorem HiddenParam.bias_sub {d₀ : ℕ} (ξ₁ ξ₂ : HiddenParam d₀) :
     (ξ₁ - ξ₂).bias = ξ₁.bias - ξ₂.bias := by rfl
+
 @[simp] theorem HiddenParam.weight_neg {d₀ : ℕ} (ξ : HiddenParam d₀) :
     (-ξ).weight = -ξ.weight := by rfl
+
 @[simp] theorem HiddenParam.bias_neg {d₀ : ℕ} (ξ : HiddenParam d₀) :
     (-ξ).bias = -ξ.bias := by rfl
+
 @[simp] theorem HiddenParam.weight_smul {d₀ : ℕ} (c : ℝ) (ξ : HiddenParam d₀) :
     (c • ξ).weight = c • ξ.weight := by rfl
+
 @[simp] theorem HiddenParam.bias_smul {d₀ : ℕ} (c : ℝ) (ξ : HiddenParam d₀) :
     (c • ξ).bias = c * ξ.bias := by rfl
 
@@ -129,37 +145,53 @@ theorem HiddenParam.ext {d₀ : ℕ} {ξ₁ ξ₂ : HiddenParam d₀}
 
 theorem NeuronParam.mk_def {d₀ d₂ : ℕ} (ξ : HiddenParam d₀) (a : EuclideanSpace ℝ (Fin d₂)) :
     NeuronParam.mk ξ a = WithLp.toLp 2 (ξ, a) := by rfl
+
 theorem NeuronParam.hidden_def {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) : z.hidden = z.ofLp.1 := by rfl
+
 theorem NeuronParam.outWeight_def {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) :
     z.outWeight = z.ofLp.2 := by rfl
 
 @[simp] theorem NeuronParam.hidden_mk {d₀ d₂ : ℕ} (ξ : HiddenParam d₀)
     (a : EuclideanSpace ℝ (Fin d₂)) : (NeuronParam.mk ξ a).hidden = ξ := by rfl
+
 @[simp] theorem NeuronParam.outWeight_mk {d₀ d₂ : ℕ} (ξ : HiddenParam d₀)
     (a : EuclideanSpace ℝ (Fin d₂)) : (NeuronParam.mk ξ a).outWeight = a := by rfl
+
 @[simp] theorem NeuronParam.hidden_toLp {d₀ d₂ : ℕ} (ξ : HiddenParam d₀)
     (a : EuclideanSpace ℝ (Fin d₂)) : NeuronParam.hidden (WithLp.toLp 2 (ξ, a)) = ξ := by rfl
+
 @[simp] theorem NeuronParam.outWeight_toLp {d₀ d₂ : ℕ} (ξ : HiddenParam d₀)
     (a : EuclideanSpace ℝ (Fin d₂)) : NeuronParam.outWeight (WithLp.toLp 2 (ξ, a)) = a := by rfl
+
 @[simp] theorem NeuronParam.mk_hidden_outWeight {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) :
     NeuronParam.mk z.hidden z.outWeight = z := by rfl
+
 @[simp] theorem NeuronParam.hidden_zero (d₀ d₂ : ℕ) : (0 : NeuronParam d₀ d₂).hidden = 0 := by rfl
+
 @[simp] theorem NeuronParam.outWeight_zero (d₀ d₂ : ℕ) :
     (0 : NeuronParam d₀ d₂).outWeight = 0 := by rfl
+
 @[simp] theorem NeuronParam.hidden_add {d₀ d₂ : ℕ} (z₁ z₂ : NeuronParam d₀ d₂) :
     (z₁ + z₂).hidden = z₁.hidden + z₂.hidden := by rfl
+
 @[simp] theorem NeuronParam.outWeight_add {d₀ d₂ : ℕ} (z₁ z₂ : NeuronParam d₀ d₂) :
     (z₁ + z₂).outWeight = z₁.outWeight + z₂.outWeight := by rfl
+
 @[simp] theorem NeuronParam.hidden_sub {d₀ d₂ : ℕ} (z₁ z₂ : NeuronParam d₀ d₂) :
     (z₁ - z₂).hidden = z₁.hidden - z₂.hidden := by rfl
+
 @[simp] theorem NeuronParam.outWeight_sub {d₀ d₂ : ℕ} (z₁ z₂ : NeuronParam d₀ d₂) :
     (z₁ - z₂).outWeight = z₁.outWeight - z₂.outWeight := by rfl
+
 @[simp] theorem NeuronParam.hidden_neg {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) :
     (-z).hidden = -z.hidden := by rfl
+
 @[simp] theorem NeuronParam.outWeight_neg {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) :
     (-z).outWeight = -z.outWeight := by rfl
+
 @[simp] theorem NeuronParam.hidden_smul {d₀ d₂ : ℕ} (c : ℝ) (z : NeuronParam d₀ d₂) :
     (c • z).hidden = c • z.hidden := by rfl
+
 @[simp] theorem NeuronParam.outWeight_smul {d₀ d₂ : ℕ} (c : ℝ) (z : NeuronParam d₀ d₂) :
     (c • z).outWeight = c • z.outWeight := by rfl
 
@@ -194,6 +226,7 @@ theorem outWeightProj_def (d₀ d₂ : ℕ) :
 
 @[simp] theorem hiddenProj_apply {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) :
     hiddenProj d₀ d₂ z = z.hidden := by rfl
+
 @[simp] theorem outWeightProj_apply {d₀ d₂ : ℕ} (z : NeuronParam d₀ d₂) :
     outWeightProj d₀ d₂ z = z.outWeight := by rfl
 
@@ -348,9 +381,11 @@ theorem evalNetwork_def {d₀ d₁ d₂ : ℕ} (σ : ℝ → ℝ) (γ : ℝ) (θ
     (x : EuclideanSpace ℝ (Fin d₀)) :
     ridgeFunc σ γ ξ q x = σ (⟪ξ.weight, x⟫_ℝ + γ * ξ.bias) • EuclideanSpace.single q (1 : ℝ) := by
   rfl
+
 @[simp] theorem evalNeuron_apply {d₀ d₂ : ℕ} (σ : ℝ → ℝ) (γ : ℝ) (z : NeuronParam d₀ d₂)
     (x : EuclideanSpace ℝ (Fin d₀)) :
     evalNeuron σ γ z x = σ (⟪z.hidden.weight, x⟫_ℝ + γ * z.hidden.bias) • z.outWeight := by rfl
+
 @[simp] theorem evalNetwork_apply {d₀ d₁ d₂ : ℕ} (σ : ℝ → ℝ) (γ : ℝ) (θ : NetworkParam d₀ d₁ d₂)
     (x : EuclideanSpace ℝ (Fin d₀)) :
     evalNetwork σ γ θ x =
@@ -492,6 +527,7 @@ theorem gdIter_def (L : Θ → ℝ) (η : ℝ) (θ₀ : Θ) :
   ⟨rfl, fun _ ↦ rfl⟩
 
 @[simp] theorem gdIter_zero (L : Θ → ℝ) (η : ℝ) (θ₀ : Θ) : gdIter L η θ₀ 0 = θ₀ := by rfl
+
 @[simp] theorem gdIter_succ (L : Θ → ℝ) (η : ℝ) (θ₀ : Θ) (k : ℕ) :
     gdIter L η θ₀ (k + 1) = gdStep L η (gdIter L η θ₀ k) := by rfl
 
@@ -674,11 +710,13 @@ theorem populationOutputNTK_def {d₀ d₂ N : ℕ} (μ : Measure (NeuronParam d
 @[simp] theorem populationNTK_apply {d₀ d₂ N : ℕ} (μ : Measure (NeuronParam d₀ d₂))
     (h : Fin N → NeuronParam d₀ d₂ → ℝ) (i j : Fin N) :
     populationNTK μ h i j = ∫ z, ⟪gradient (h i) z, gradient (h j) z⟫_ℝ ∂μ := by rfl
+
 @[simp] theorem populationHiddenNTK_apply {d₀ d₂ N : ℕ} (μ : Measure (NeuronParam d₀ d₂))
     (h : Fin N → NeuronParam d₀ d₂ → ℝ) (i j : Fin N) :
     populationHiddenNTK μ h i j =
       ∫ z, ⟪hiddenProj d₀ d₂ (gradient (h i) z), hiddenProj d₀ d₂ (gradient (h j) z)⟫_ℝ ∂μ := by
   rfl
+
 @[simp] theorem populationOutputNTK_apply {d₀ d₂ N : ℕ} (μ : Measure (NeuronParam d₀ d₂))
     (f : Fin N → HiddenParam d₀ → EuclideanSpace ℝ (Fin d₂)) (i j : Fin N) :
     populationOutputNTK μ f i j = ∫ ξ, ⟪f i ξ, f j ξ⟫_ℝ ∂(hiddenMarginal μ) := by rfl

@@ -66,6 +66,7 @@ variable {V R : Type*} [Fintype V] [CommRing R]
 /-- Evaluates the pseudo-Boolean multilinear polynomial with subset-monomial coefficients
 `c : Finset V → R` at `x : V → R` via `∑ S : Finset V, c S * ∏ v ∈ S, x v`. -/
 def evalPseudoBoolean (c : Finset V → R) (x : V → R) : R := ∑ S : Finset V, c S * ∏ v ∈ S, x v
+
 /-- Definitional expansion of `evalPseudoBoolean`. -/
 theorem evalPseudoBoolean_def (c : Finset V → R) (x : V → R) :
     evalPseudoBoolean c x = ∑ S : Finset V, c S * ∏ v ∈ S, x v := rfl
@@ -130,6 +131,7 @@ variable {V R : Type*}
 `A` and `0` outside `A`. -/
 noncomputable def binaryIndicator [Zero R] [One R] (A : Finset V) : V → R := by
   classical exact fun v ↦ if v ∈ A then 1 else 0
+
 /-- Definitional expansion of `binaryIndicator` under explicit decidable equality on `V`. -/
 theorem binaryIndicator_def [DecidableEq V] [Zero R] [One R] (A : Finset V) :
     binaryIndicator (R := R) A = fun v ↦ if v ∈ A then 1 else 0 := by
@@ -138,9 +140,11 @@ theorem binaryIndicator_def [DecidableEq V] [Zero R] [One R] (A : Finset V) :
 /-- The subset indicator of the empty set is the zero vector. -/
 @[simp] theorem binaryIndicator_empty [Zero R] [One R] :
     binaryIndicator (∅ : Finset V) = (0 : V → R) := by ext v; simp [binaryIndicator]
+
 /-- `binaryIndicator A` evaluates to `1` at every `v ∈ A`. -/
 @[simp] theorem binaryIndicator_apply_of_mem [Zero R] [One R] {A : Finset V} {v : V}
     (hv : v ∈ A) : binaryIndicator (R := R) A v = 1 := by simp [binaryIndicator, hv]
+
 /-- `binaryIndicator A` evaluates to `0` at every `v ∉ A`. -/
 @[simp] theorem binaryIndicator_apply_of_notMem [Zero R] [One R] {A : Finset V} {v : V}
     (hv : v ∉ A) : binaryIndicator (R := R) A v = 0 := by simp [binaryIndicator, hv]
@@ -190,6 +194,7 @@ variable {V R : Type*}
 Boolean-lattice cluster term of `T ↦ f (binaryIndicator T)`. -/
 noncomputable def mobiusCoeffs [CommRing R] (f : (V → R) → R) (S : Finset V) : R :=
   PaperLib.Optimization.ManyBodyExpansion.clusterTerm (fun T ↦ f (binaryIndicator T)) S
+
 /-- Definitional expansion of `mobiusCoeffs`. -/
 theorem mobiusCoeffs_def [CommRing R] (f : (V → R) → R) (S : Finset V) :
     mobiusCoeffs f S =
@@ -250,9 +255,11 @@ variable {V R : Type*}
 greater than `d`. -/
 def IsOrderBounded [Zero R] (d : ℕ) (c : Finset V → R) : Prop :=
   ∀ S : Finset V, d < S.card → c S = 0
+
 /-- Definitional expansion of `IsOrderBounded`. -/
 theorem isOrderBounded_def [Zero R] (d : ℕ) (c : Finset V → R) :
     IsOrderBounded d c = (∀ S : Finset V, d < S.card → c S = 0) := rfl
+
 @[simp, grind =] lemma isOrderBounded_iff [Zero R] (d : ℕ) (c : Finset V → R) :
     IsOrderBounded d c ↔ ∀ S : Finset V, d < S.card → c S = 0 := Iff.rfl
 
@@ -260,20 +267,25 @@ theorem isOrderBounded_def [Zero R] (d : ℕ) (c : Finset V → R) :
 theorem IsOrderBounded.mono [Zero R] {d₁ d₂ : ℕ} {c : Finset V → R}
     (h : IsOrderBounded d₁ c) (hd : d₁ ≤ d₂) : IsOrderBounded d₂ c :=
   fun S hS ↦ h S (lt_of_le_of_lt hd hS)
+
 /-- The zero coefficient family is order-bounded at every degree `d`. -/
 theorem isOrderBounded_zero_coeffs [Zero R] (d : ℕ) : IsOrderBounded d (0 : Finset V → R) :=
   fun _ _ ↦ rfl
+
 /-- `IsOrderBounded d` is closed under addition of coefficient families. -/
 theorem IsOrderBounded.add [AddZeroClass R] {d : ℕ} {c₁ c₂ : Finset V → R}
     (h₁ : IsOrderBounded d c₁) (h₂ : IsOrderBounded d c₂) : IsOrderBounded d (c₁ + c₂) :=
   fun S hS ↦ by simp [h₁ S hS, h₂ S hS]
+
 /-- `IsOrderBounded d` is closed under negation of coefficient families. -/
 theorem IsOrderBounded.neg [SubtractionMonoid R] {d : ℕ} {c : Finset V → R}
     (h : IsOrderBounded d c) : IsOrderBounded d (-c) := fun S hS ↦ by simp [h S hS]
+
 /-- `IsOrderBounded d` is closed under subtraction of coefficient families. -/
 theorem IsOrderBounded.sub [SubtractionMonoid R] {d : ℕ} {c₁ c₂ : Finset V → R}
     (h₁ : IsOrderBounded d c₁) (h₂ : IsOrderBounded d c₂) : IsOrderBounded d (c₁ - c₂) :=
   fun S hS ↦ by simp [h₁ S hS, h₂ S hS]
+
 /-- `IsOrderBounded d` is closed under scalar multiplication. -/
 theorem IsOrderBounded.smul {M : Type*} [Zero R] [SMulZeroClass M R] {d : ℕ}
     {c : Finset V → R} (r : M) (h : IsOrderBounded d c) : IsOrderBounded d (r • c) :=
@@ -288,6 +300,7 @@ theorem isOrderBounded_card_univ [Fintype V] [Zero R] (c : Finset V → R) :
 `S` with `c S ≠ 0` (taking value `0` on the zero family). -/
 noncomputable def pseudoBooleanDeg [Fintype V] [Zero R] (c : Finset V → R) : ℕ := by
   classical exact (Finset.univ.filter (fun S : Finset V ↦ c S ≠ 0)).sup Finset.card
+
 /-- Definitional expansion of `pseudoBooleanDeg` under explicit decidable equality on `R`. -/
 theorem pseudoBooleanDeg_def [Fintype V] [Zero R] [DecidableEq R] (c : Finset V → R) :
     pseudoBooleanDeg c = (Finset.univ.filter (fun S : Finset V ↦ c S ≠ 0)).sup Finset.card := by
@@ -349,11 +362,13 @@ def IsHOBOMinSol [Fintype V] (c : Finset V → ℝ) (x : V → ℝ) : Prop :=
   PaperLib.UnitCommitment.IsBinaryVec x ∧
     ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' →
       evalPseudoBoolean c x ≤ evalPseudoBoolean c x'
+
 /-- Definitional expansion of `IsHOBOMinSol`. -/
 theorem isHOBOMinSol_def [Fintype V] (c : Finset V → ℝ) (x : V → ℝ) :
     IsHOBOMinSol c x = (PaperLib.UnitCommitment.IsBinaryVec x ∧
       ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' →
         evalPseudoBoolean c x ≤ evalPseudoBoolean c x') := rfl
+
 @[simp, grind =] lemma isHOBOMinSol_iff [Fintype V] (c : Finset V → ℝ) (x : V → ℝ) :
     IsHOBOMinSol c x ↔ PaperLib.UnitCommitment.IsBinaryVec x ∧
       ∀ x', PaperLib.UnitCommitment.IsBinaryVec x' →
@@ -363,6 +378,7 @@ theorem isHOBOMinSol_def [Fintype V] (c : Finset V → ℝ) (x : V → ℝ) :
 /-- Every HOBO minimizer is a binary vector. -/
 theorem IsHOBOMinSol.isBinaryVec [Fintype V] {c : Finset V → ℝ} {x : V → ℝ}
     (h : IsHOBOMinSol c x) : PaperLib.UnitCommitment.IsBinaryVec x := h.1
+
 /-- Every HOBO minimizer achieves objective value at most that of any binary vector. -/
 theorem IsHOBOMinSol.le_of_isBinaryVec [Fintype V] {c : Finset V → ℝ} {x x' : V → ℝ}
     (h : IsHOBOMinSol c x) (hx' : PaperLib.UnitCommitment.IsBinaryVec x') :
@@ -388,8 +404,10 @@ theorem exists_isHOBOMinSol [Fintype V] (c : Finset V → ℝ) : ∃ x, IsHOBOMi
 
 /-- Constant (`0`-body) offset `c ∅` of a pseudo-Boolean coefficient family `c : Finset V → R`. -/
 def hoboOffset (c : Finset V → R) : R := c ∅
+
 /-- Definitional expansion of `hoboOffset`. -/
 theorem hoboOffset_def (c : Finset V → R) : hoboOffset c = c ∅ := rfl
+
 @[simp, grind =] lemma hoboOffset_apply (c : Finset V → R) : hoboOffset c = c ∅ := rfl
 
 /-- The constant offset `hoboOffset c` equals `evalPseudoBoolean c 0`. -/
@@ -400,6 +418,7 @@ theorem hoboOffset_eq_eval_zero [Fintype V] [CommRing R] (c : Finset V → R) :
 all nonempty-subset coefficients. -/
 noncomputable def hoboZeroConst [Zero R] (c : Finset V → R) : Finset V → R := by
   classical exact fun S ↦ if S = ∅ then 0 else c S
+
 /-- Definitional expansion of `hoboZeroConst` under explicit decidable equality on `V`. -/
 theorem hoboZeroConst_def [DecidableEq V] [Zero R] (c : Finset V → R) :
     hoboZeroConst c = fun S ↦ if S = ∅ then 0 else c S := by
@@ -521,6 +540,7 @@ variable {V R : Type*} [CommRing R]
 coefficients by summing `p.coeff m` over all exponent functions `m ∈ p.support` with support `S`. -/
 noncomputable def mvPolyToPseudoBoolean (p : MvPolynomial V R) (S : Finset V) : R := by
   classical exact ∑ m ∈ p.support.filter (fun m ↦ m.support = S), p.coeff m
+
 /-- Definitional expansion of `mvPolyToPseudoBoolean` under explicit decidable equality on `V`. -/
 theorem mvPolyToPseudoBoolean_def [DecidableEq V] (p : MvPolynomial V R) (S : Finset V) :
     mvPolyToPseudoBoolean p S = ∑ m ∈ p.support.filter (fun m ↦ m.support = S), p.coeff m := by
@@ -809,9 +829,11 @@ private lemma evalPseudoBoolean_fin3_three_terms (a b c : ℝ) (x : Fin 3 → �
 
 /-- Coefficient family on `Fin 3` representing the pure cubic monomial `x₀ x₁ x₂`. -/
 def cubicFin3Coeffs : Finset (Fin 3) → ℝ := fun S ↦ if S = Finset.univ then 1 else 0
+
 /-- Definitional expansion of `cubicFin3Coeffs`. -/
 theorem cubicFin3Coeffs_def :
     cubicFin3Coeffs = fun S : Finset (Fin 3) ↦ if S = Finset.univ then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] lemma cubicFin3Coeffs_apply (S : Finset (Fin 3)) :
     cubicFin3Coeffs S = if S = Finset.univ then 1 else 0 := rfl
 
@@ -850,10 +872,12 @@ theorem isHOBOMinSol_zero_and_not_one_cubicFin3Coeffs :
 elsewhere). -/
 def benchmarkCubicFin3Coeffs : Finset (Fin 3) → ℝ :=
   fun S ↦ if S = {0} then 1 else if S = {0, 1} then 1 else if S = Finset.univ then -3 else 0
+
 theorem benchmarkCubicFin3Coeffs_def :
     benchmarkCubicFin3Coeffs = fun S : Finset (Fin 3) ↦
       if S = {0} then (1 : ℝ) else if S = {0, 1} then 1 else if S = Finset.univ then -3 else 0 :=
   rfl
+
 @[simp, grind =] lemma benchmarkCubicFin3Coeffs_apply (S : Finset (Fin 3)) :
     benchmarkCubicFin3Coeffs S =
       if S = {0} then 1 else if S = {0, 1} then 1 else if S = Finset.univ then -3 else 0 := rfl
@@ -902,6 +926,7 @@ theorem isHOBOMinSol_benchmarkCubicFin3Coeffs_iff (x : Fin 3 → ℝ) :
 degree-`3` monomial `cubicFin3Coeffs`. -/
 noncomputable def quarticFin3MvPoly : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 * MvPolynomial.X 2
+
 /-- Definitional expansion of `quarticFin3MvPoly`. -/
 theorem quarticFin3MvPoly_def : quarticFin3MvPoly =
     (MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 * MvPolynomial.X 2 : MvPolynomial (Fin 3) ℝ) := rfl
@@ -923,6 +948,7 @@ noncomputable def exampleDegFiveFin3MvPoly : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 0 ^ 4 + MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 -
     MvPolynomial.X 0 * MvPolynomial.X 1 ^ 3 + 2 * MvPolynomial.X 0 * MvPolynomial.X 1 ^ 2 -
     3 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 2 * MvPolynomial.X 2
+
 theorem exampleDegFiveFin3MvPoly_def : exampleDegFiveFin3MvPoly =
     (MvPolynomial.X 0 ^ 4 + MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 -
       MvPolynomial.X 0 * MvPolynomial.X 1 ^ 3 + 2 * MvPolynomial.X 0 * MvPolynomial.X 1 ^ 2 -
@@ -993,6 +1019,7 @@ theorem pseudoBooleanDeg_mvPolyToPseudoBoolean_exampleDegFiveFin3MvPoly :
 `{0, 1}^3`. -/
 noncomputable def exampleCollapseZeroFin3MvPoly : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 0 ^ 4 - MvPolynomial.X 0
+
 theorem exampleCollapseZeroFin3MvPoly_def : exampleCollapseZeroFin3MvPoly =
     (MvPolynomial.X 0 ^ 4 - MvPolynomial.X 0 : MvPolynomial (Fin 3) ℝ) := rfl
 

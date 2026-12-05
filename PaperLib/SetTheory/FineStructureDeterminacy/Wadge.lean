@@ -62,9 +62,11 @@ variable {A : Type*}
 implies `seqPrefix (f x) n = seqPrefix (f y) n` for all `x, y : ℕ → A` and `n : ℕ`. -/
 def IsCausalMap (f : (ℕ → A) → (ℕ → A)) : Prop :=
   ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x n = seqPrefix y n → seqPrefix (f x) n = seqPrefix (f y) n
+
 lemma isCausalMap_def (f : (ℕ → A) → (ℕ → A)) : IsCausalMap f =
     ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x n = seqPrefix y n →
       seqPrefix (f x) n = seqPrefix (f y) n := rfl
+
 @[simp, grind =] lemma isCausalMap_iff {f : (ℕ → A) → (ℕ → A)} : IsCausalMap f ↔
     ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x n = seqPrefix y n →
       seqPrefix (f x) n = seqPrefix (f y) n := Iff.rfl
@@ -78,9 +80,11 @@ lemma IsCausalMap.apply_congr {f : (ℕ → A) → (ℕ → A)} (hf : IsCausalMa
 def IsContractiveMap (f : (ℕ → A) → (ℕ → A)) : Prop :=
   ∀ ⦃x y : ℕ → A⦄ (n : ℕ),
     seqPrefix x n = seqPrefix y n → seqPrefix (f x) (n + 1) = seqPrefix (f y) (n + 1)
+
 lemma isContractiveMap_def (f : (ℕ → A) → (ℕ → A)) : IsContractiveMap f =
     ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x n = seqPrefix y n →
       seqPrefix (f x) (n + 1) = seqPrefix (f y) (n + 1) := rfl
+
 @[simp, grind =] lemma isContractiveMap_iff {f : (ℕ → A) → (ℕ → A)} : IsContractiveMap f ↔
     ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x n = seqPrefix y n →
       seqPrefix (f x) (n + 1) = seqPrefix (f y) (n + 1) := Iff.rfl
@@ -88,6 +92,7 @@ lemma isContractiveMap_def (f : (ℕ → A) → (ℕ → A)) : IsContractiveMap 
 lemma IsContractiveMap.apply_congr {f : (ℕ → A) → (ℕ → A)} (hf : IsContractiveMap f)
     {x y : ℕ → A} {n : ℕ} (h : seqPrefix x n = seqPrefix y n) : f x n = f y n := by
   simpa using congrArg (fun l ↦ l[n]?) (hf n h)
+
 lemma isContractiveMap_iff_forall_apply_congr {f : (ℕ → A) → (ℕ → A)} :
     IsContractiveMap f ↔
       ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x n = seqPrefix y n → f x n = f y n := by
@@ -95,6 +100,7 @@ lemma isContractiveMap_iff_forall_apply_congr {f : (ℕ → A) → (ℕ → A)} 
   refine List.ext_getElem (by simp) fun i hi₁ _ ↦ ?_
   rw [getElem_seqPrefix, getElem_seqPrefix]
   exact hf i (seqPrefix_eq_of_le (Nat.lt_succ_iff.mp (by simpa using hi₁)) h)
+
 lemma isCausalMap_iff_forall_apply_congr {f : (ℕ → A) → (ℕ → A)} :
     IsCausalMap f ↔
       ∀ ⦃x y : ℕ → A⦄ (n : ℕ), seqPrefix x (n + 1) = seqPrefix y (n + 1) → f x n = f y n := by
@@ -108,6 +114,7 @@ theorem IsContractiveMap.isCausalMap {f : (ℕ → A) → (ℕ → A)} (hf : IsC
     IsCausalMap f :=
   isCausalMap_iff_forall_apply_congr.mpr fun _ _ n h ↦
     hf.apply_congr (seqPrefix_eq_of_le (Nat.le_succ n) h)
+
 @[grind .] lemma isCausalMap_id : IsCausalMap (id : (ℕ → A) → (ℕ → A)) :=
   fun _ _ _ h ↦ h
 
@@ -126,28 +133,34 @@ lemma IsCausalMap.comp_isContractiveMap {g f : (ℕ → A) → (ℕ → A)} (hg 
 /-- `X` is **Lipschitz reducible** to `Y` (`X ≤_L Y`) if `f ⁻¹' Y = X` for some causal map `f`. -/
 def LipschitzReducible (X Y : Set (ℕ → A)) : Prop :=
   ∃ f : (ℕ → A) → (ℕ → A), IsCausalMap f ∧ f ⁻¹' Y = X
+
 lemma lipschitzReducible_def (X Y : Set (ℕ → A)) :
     LipschitzReducible X Y = ∃ f : (ℕ → A) → (ℕ → A), IsCausalMap f ∧ f ⁻¹' Y = X := rfl
+
 @[grind =] lemma lipschitzReducible_iff {X Y : Set (ℕ → A)} :
     LipschitzReducible X Y ↔ ∃ f : (ℕ → A) → (ℕ → A), IsCausalMap f ∧ f ⁻¹' Y = X := Iff.rfl
 
 /-- Strict Lipschitz reducibility `X <_L Y` (`X ≤_L Y ∧ ¬ Y ≤_L X`). -/
 def LipschitzStrictLT (X Y : Set (ℕ → A)) : Prop :=
   LipschitzReducible X Y ∧ ¬ LipschitzReducible Y X
+
 lemma lipschitzStrictLT_def (X Y : Set (ℕ → A)) :
     LipschitzStrictLT X Y = (LipschitzReducible X Y ∧ ¬ LipschitzReducible Y X) := rfl
+
 @[simp, grind =] lemma lipschitzStrictLT_iff {X Y : Set (ℕ → A)} :
     LipschitzStrictLT X Y ↔ LipschitzReducible X Y ∧ ¬ LipschitzReducible Y X := Iff.rfl
 
 /-- Mutual Lipschitz equivalence `X ≡_L Y` (`X ≤_L Y ∧ Y ≤_L X`). -/
 def LipschitzEquiv (X Y : Set (ℕ → A)) : Prop :=
   LipschitzReducible X Y ∧ LipschitzReducible Y X
+
 @[simp, grind =] lemma lipschitzEquiv_iff {X Y : Set (ℕ → A)} :
     LipschitzEquiv X Y ↔ LipschitzReducible X Y ∧ LipschitzReducible Y X := Iff.rfl
 
 /-- A set `X ⊆ (ℕ → A)` is **Lipschitz self-dual** if `X ≤_L Xᶜ`. -/
 def IsLipschitzSelfDual (X : Set (ℕ → A)) : Prop :=
   LipschitzReducible X Xᶜ
+
 @[simp, grind =] lemma isLipschitzSelfDual_iff {X : Set (ℕ → A)} :
     IsLipschitzSelfDual X ↔ LipschitzReducible X Xᶜ := Iff.rfl
 
@@ -215,28 +228,34 @@ theorem IsContractiveMap.continuous [DiscreteTopology A] {f : (ℕ → A) → (�
 /-- `X` is **Wadge reducible** to `Y` (`X ≤_W Y`) if `f ⁻¹' Y = X` for some continuous map `f`. -/
 def WadgeReducible (X Y : Set (ℕ → A)) : Prop :=
   ∃ f : (ℕ → A) → (ℕ → A), Continuous f ∧ f ⁻¹' Y = X
+
 lemma wadgeReducible_def (X Y : Set (ℕ → A)) :
     WadgeReducible X Y = ∃ f : (ℕ → A) → (ℕ → A), Continuous f ∧ f ⁻¹' Y = X := rfl
+
 @[grind =] lemma wadgeReducible_iff {X Y : Set (ℕ → A)} :
     WadgeReducible X Y ↔ ∃ f : (ℕ → A) → (ℕ → A), Continuous f ∧ f ⁻¹' Y = X := Iff.rfl
 
 /-- Strict Wadge reducibility `X <_W Y` (`X ≤_W Y ∧ ¬ Y ≤_W X`). -/
 def WadgeStrictLT (X Y : Set (ℕ → A)) : Prop :=
   WadgeReducible X Y ∧ ¬ WadgeReducible Y X
+
 lemma wadgeStrictLT_def (X Y : Set (ℕ → A)) :
     WadgeStrictLT X Y = (WadgeReducible X Y ∧ ¬ WadgeReducible Y X) := rfl
+
 @[simp, grind =] lemma wadgeStrictLT_iff {X Y : Set (ℕ → A)} :
     WadgeStrictLT X Y ↔ WadgeReducible X Y ∧ ¬ WadgeReducible Y X := Iff.rfl
 
 /-- Mutual Wadge equivalence `X ≡_W Y` (`X ≤_W Y ∧ Y ≤_W X`). -/
 def WadgeEquiv (X Y : Set (ℕ → A)) : Prop :=
   WadgeReducible X Y ∧ WadgeReducible Y X
+
 @[simp, grind =] lemma wadgeEquiv_iff {X Y : Set (ℕ → A)} :
     WadgeEquiv X Y ↔ WadgeReducible X Y ∧ WadgeReducible Y X := Iff.rfl
 
 /-- A set `X ⊆ (ℕ → A)` is **Wadge self-dual** if `X ≤_W Xᶜ`. -/
 def IsWadgeSelfDual (X : Set (ℕ → A)) : Prop :=
   WadgeReducible X Xᶜ
+
 @[simp, grind =] lemma isWadgeSelfDual_iff {X : Set (ℕ → A)} :
     IsWadgeSelfDual X ↔ WadgeReducible X Xᶜ := Iff.rfl
 
@@ -292,36 +311,48 @@ variable {A : Type*}
 
 /-- Even-coordinate subsequence `evenSubseq z k = z (2 * k)` of an infinite play `z : ℕ → A`. -/
 def evenSubseq (z : ℕ → A) (k : ℕ) : A := z (2 * k)
+
 lemma evenSubseq_def (z : ℕ → A) : evenSubseq z = fun k ↦ z (2 * k) := rfl
+
 @[simp, grind =] lemma evenSubseq_apply (z : ℕ → A) (k : ℕ) : evenSubseq z k = z (2 * k) := rfl
 
 /-- Odd-coordinate subsequence `oddSubseq z k = z (2 * k + 1)` of an infinite play `z : ℕ → A`. -/
 def oddSubseq (z : ℕ → A) (k : ℕ) : A := z (2 * k + 1)
+
 lemma oddSubseq_def (z : ℕ → A) : oddSubseq z = fun k ↦ z (2 * k + 1) := rfl
+
 @[simp, grind =] lemma oddSubseq_apply (z : ℕ → A) (k : ℕ) : oddSubseq z k = z (2 * k + 1) := rfl
 
 /-- Binary interleaving of two sequences `x, y : ℕ → A` placing `x k` at `2 * k` and `y k` at
 `2 * k + 1`. -/
 def interleaveSeq (x y : ℕ → A) (n : ℕ) : A :=
   if n % 2 = 0 then x (n / 2) else y (n / 2)
+
 lemma interleaveSeq_def (x y : ℕ → A) :
     interleaveSeq x y = fun n ↦ if n % 2 = 0 then x (n / 2) else y (n / 2) := rfl
+
 @[simp, grind =] lemma interleaveSeq_two_mul (x y : ℕ → A) (k : ℕ) :
     interleaveSeq x y (2 * k) = x k := by simp [interleaveSeq]
+
 @[simp, grind =] lemma interleaveSeq_two_mul_add_one (x y : ℕ → A) (k : ℕ) :
     interleaveSeq x y (2 * k + 1) = y k := by
   have hm : (2 * k + 1) % 2 = 1 := by omega
   have hd : (2 * k + 1) / 2 = k := by omega
   simp [interleaveSeq, hm, hd]
+
 @[simp, grind =] lemma evenSubseq_interleaveSeq (x y : ℕ → A) :
     evenSubseq (interleaveSeq x y) = x := funext fun k ↦ interleaveSeq_two_mul x y k
+
 @[simp, grind =] lemma oddSubseq_interleaveSeq (x y : ℕ → A) :
     oddSubseq (interleaveSeq x y) = y := funext fun k ↦ interleaveSeq_two_mul_add_one x y k
+
 @[simp, grind =] lemma interleaveSeq_evenSubseq_oddSubseq (z : ℕ → A) :
     interleaveSeq (evenSubseq z) (oddSubseq z) = z := by
   ext n; rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩ <;> simp
+
 @[simp, grind =] lemma evenSubseq_playAgainstTwo (τ : PlayerTwoStrategy A) (a : ℕ → A) :
     evenSubseq (playAgainstTwo τ a) = a := funext fun k ↦ playAgainstTwo_two_mul τ a k
+
 @[simp, grind =] lemma oddSubseq_playAgainstOne (σ : PlayerOneStrategy A) (b : ℕ → A) :
     oddSubseq (playAgainstOne σ b) = b := funext fun k ↦ playAgainstOne_two_mul_add_one σ b k
 
@@ -350,8 +381,10 @@ lemma interleaveSeq_def (x y : ℕ → A) :
 /-- The **Lipschitz comparison payoff** `L(X, Y) = {z | evenSubseq z ∈ X ↔ oddSubseq z ∉ Y}`. -/
 def lipschitzPayoff (X Y : Set (ℕ → A)) : Set (ℕ → A) :=
   {z : ℕ → A | evenSubseq z ∈ X ↔ oddSubseq z ∉ Y}
+
 lemma lipschitzPayoff_def (X Y : Set (ℕ → A)) :
     lipschitzPayoff X Y = {z : ℕ → A | evenSubseq z ∈ X ↔ oddSubseq z ∉ Y} := rfl
+
 @[simp, grind =] lemma mem_lipschitzPayoff_iff {X Y : Set (ℕ → A)} {z : ℕ → A} :
     z ∈ lipschitzPayoff X Y ↔ (evenSubseq z ∈ X ↔ oddSubseq z ∉ Y) := Iff.rfl
 
@@ -727,7 +760,9 @@ def baireClopenChain : ℕ → Set (ℕ → ℕ)
   | k + 1 =>
     {x : ℕ → ℕ | (x 0 = 0 ∧ (fun n ↦ x (n + 1)) ∈ baireClopenChain k) ∨
       (x 0 = 1 ∧ (fun n ↦ x (n + 1)) ∉ baireClopenChain k)}
+
 @[simp, grind =] lemma baireClopenChain_zero : baireClopenChain 0 = ∅ := rfl
+
 @[simp, grind =] lemma mem_baireClopenChain_succ_iff {k : ℕ} {x : ℕ → ℕ} :
     x ∈ baireClopenChain (k + 1) ↔
       (x 0 = 0 ∧ (fun n ↦ x (n + 1)) ∈ baireClopenChain k) ∨
@@ -736,6 +771,7 @@ def baireClopenChain : ℕ → Set (ℕ → ℕ)
 /-- Limit-level clopen subset `C_ω = {x : ℕ → ℕ | x (x 0 + 1) = 0}` on Baire space `ℕ → ℕ`. -/
 def baireClopenOmega : Set (ℕ → ℕ) :=
   {x : ℕ → ℕ | x (x 0 + 1) = 0}
+
 @[simp, grind =] lemma mem_baireClopenOmega_iff {x : ℕ → ℕ} :
     x ∈ baireClopenOmega ↔ x (x 0 + 1) = 0 := Iff.rfl
 

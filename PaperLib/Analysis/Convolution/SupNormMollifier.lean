@@ -69,7 +69,9 @@ section ShiftAndPerm
 
 /-- The all-ones vector $\mathbf{1}_\iota : \iota \to \mathbb{R}$. -/
 def onesVec (ι : Type*) : ι → ℝ := fun _ ↦ 1
+
 theorem onesVec_def (ι : Type*) : onesVec ι = fun _ ↦ 1 := by rfl
+
 @[simp, grind =] theorem onesVec_apply (ι : Type*) (i : ι) : onesVec ι i = 1 := by rfl
 
 /-- On a nonempty finite index type, the sup-norm of `onesVec ι` equals $1$. -/
@@ -85,8 +87,10 @@ theorem norm_onesVec_le {ι : Type*} [Fintype ι] : ‖onesVec ι‖ ≤ 1 :=
 $x : \iota \to \mathbb{R}$. -/
 def IsPermInvariant {ι : Type*} (f : (ι → ℝ) → ℝ) : Prop :=
   ∀ (π : Equiv.Perm ι) (x : ι → ℝ), f (x ∘ π) = f x
+
 theorem isPermInvariant_def {ι : Type*} (f : (ι → ℝ) → ℝ) :
     IsPermInvariant f ↔ ∀ (π : Equiv.Perm ι) (x : ι → ℝ), f (x ∘ π) = f x := Iff.rfl
+
 theorem isPermInvariant_iff {ι : Type*} {f : (ι → ℝ) → ℝ} :
     IsPermInvariant f ↔ ∀ (π : Equiv.Perm ι) (x : ι → ℝ), f (x ∘ π) = f x := Iff.rfl
 
@@ -98,8 +102,10 @@ theorem isPermInvariant_sum {ι : Type*} [Fintype ι] :
 $\iota \to \mathbb{R}$. -/
 def permCLM {ι : Type*} (π : Equiv.Perm ι) : (ι → ℝ) →L[ℝ] (ι → ℝ) :=
   ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.proj (π i)
+
 theorem permCLM_def {ι : Type*} (π : Equiv.Perm ι) :
     permCLM π = ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.proj (π i) := by rfl
+
 @[simp, grind =] theorem permCLM_apply {ι : Type*} (π : Equiv.Perm ι) (x : ι → ℝ) :
     permCLM π x = x ∘ π := by rfl
 
@@ -164,8 +170,10 @@ theorem fderiv_two_comp_perm_diag {ι : Type*} [Finite ι] (π : Equiv.Perm ι) 
 $x : \iota \to \mathbb{R}$ and $c \in \mathbb{R}$. -/
 def IsConstShiftEquivariant {ι : Type*} (f : (ι → ℝ) → ℝ) : Prop :=
   ∀ (x : ι → ℝ) (c : ℝ), f (x + c • onesVec ι) = f x + c
+
 theorem isConstShiftEquivariant_def {ι : Type*} (f : (ι → ℝ) → ℝ) :
     IsConstShiftEquivariant f ↔ ∀ (x : ι → ℝ) (c : ℝ), f (x + c • onesVec ι) = f x + c := Iff.rfl
+
 theorem isConstShiftEquivariant_iff {ι : Type*} {f : (ι → ℝ) → ℝ} :
     IsConstShiftEquivariant f ↔ ∀ (x : ι → ℝ) (c : ℝ), f (x + c • onesVec ι) = f x + c := Iff.rfl
 
@@ -213,15 +221,19 @@ variable {ι : Type*}
 /-- The $i$-th coordinate projection as a continuous linear functional
 $(\iota \to \mathbb{R}) \to_L \mathbb{R}$. -/
 def coordCLM (i : ι) : (ι → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
+
 theorem coordCLM_def (i : ι) : coordCLM i = ContinuousLinearMap.proj (R := ℝ) i := by rfl
+
 @[simp, grind =] theorem coordCLM_apply (i : ι) (x : ι → ℝ) : coordCLM i x = x i := by rfl
 
 /-- The $i$-th coordinate partial derivative $\partial_i f(x) = Df(x)(e_i)$ on
 $\iota \to \mathbb{R}$. -/
 def coordPartial [DecidableEq ι] (i : ι) (f : (ι → ℝ) → ℝ) (x : ι → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single i 1)
+
 theorem coordPartial_def [DecidableEq ι] (i : ι) (f : (ι → ℝ) → ℝ) :
     coordPartial i f = fun x ↦ fderiv ℝ f x (Pi.single i 1) := by rfl
+
 @[simp, grind =] theorem coordPartial_apply [DecidableEq ι] (i : ι) (f : (ι → ℝ) → ℝ)
     (x : ι → ℝ) : coordPartial i f x = fderiv ℝ f x (Pi.single i 1) := by rfl
 
@@ -229,9 +241,11 @@ theorem coordPartial_def [DecidableEq ι] (i : ι) (f : (ι → ℝ) → ℝ) :
 $\partial_i \partial_j f(x) = D^2 f(x)(e_i)(e_j)$ on $\iota \to \mathbb{R}$. -/
 def coordPartial2 [DecidableEq ι] (i j : ι) (f : (ι → ℝ) → ℝ) (x : ι → ℝ) : ℝ :=
   fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1)
+
 theorem coordPartial2_def [DecidableEq ι] (i j : ι) (f : (ι → ℝ) → ℝ) :
     coordPartial2 i j f = fun x ↦ fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
   rfl
+
 @[simp, grind =] theorem coordPartial2_apply [DecidableEq ι] (i j : ι) (f : (ι → ℝ) → ℝ)
     (x : ι → ℝ) : coordPartial2 i j f x = fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) :=
   by rfl
@@ -415,13 +429,16 @@ def bump1D (σ : ℝ) : ContDiffBump (0 : ℝ) where
   rOut := if 0 < σ then σ else 1
   rIn_pos := by split_ifs with h <;> linarith
   rIn_lt_rOut := by split_ifs with h <;> linarith
+
 theorem bump1D_def (σ : ℝ) :
     bump1D σ =
       { rIn := (if 0 < σ then σ else 1) / 2
         rOut := if 0 < σ then σ else 1
         rIn_pos := by split_ifs with h <;> linarith
         rIn_lt_rOut := by split_ifs with h <;> linarith } := by rfl
+
 @[simp, grind =] theorem bump1D_rOut (σ : ℝ) : (bump1D σ).rOut = if 0 < σ then σ else 1 := by rfl
+
 @[simp, grind =] theorem bump1D_rIn (σ : ℝ) :
     (bump1D σ).rIn = (if 0 < σ then σ else 1) / 2 := by rfl
 
@@ -430,7 +447,9 @@ theorem bump1D_rOut_of_pos {σ : ℝ} (hσ : 0 < σ) : (bump1D σ).rOut = σ := 
 
 /-- Unit-normalized one-dimensional smooth mollifier $\eta_{1,\sigma}$ on $\mathbb{R}$. -/
 def mollifier1D (σ : ℝ) : ℝ → ℝ := (bump1D σ).normed volume
+
 theorem mollifier1D_def (σ : ℝ) : mollifier1D σ = (bump1D σ).normed volume := by rfl
+
 @[simp, grind =] theorem mollifier1D_apply (σ t : ℝ) :
     mollifier1D σ t = (bump1D σ).normed volume t := by rfl
 
@@ -439,8 +458,10 @@ variable {ι : Type*} [Fintype ι]
 /-- Unit-normalized product smooth mollifier $\eta_\sigma(y) = \prod_i \eta_{1,\sigma}(y_i)$ on
 $\iota \to \mathbb{R}$. -/
 def prodMollifier (σ : ℝ) (y : ι → ℝ) : ℝ := ∏ i : ι, mollifier1D σ (y i)
+
 theorem prodMollifier_def (σ : ℝ) :
     prodMollifier (ι := ι) σ = fun y ↦ ∏ i : ι, mollifier1D σ (y i) := by rfl
+
 @[simp, grind =] theorem prodMollifier_apply (σ : ℝ) (y : ι → ℝ) :
     prodMollifier σ y = ∏ i : ι, mollifier1D σ (y i) := by rfl
 
@@ -527,8 +548,10 @@ variable {ι : Type*} [Fintype ι]
 convolution with `MeasureTheory.prodMollifier σ`. -/
 def supNormMollify (σ : ℝ) (f : (ι → ℝ) → ℝ) : (ι → ℝ) → ℝ :=
   prodMollifier σ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
+
 theorem supNormMollify_def (σ : ℝ) (f : (ι → ℝ) → ℝ) :
     supNormMollify σ f = prodMollifier σ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f := by rfl
+
 @[simp, grind =] theorem supNormMollify_apply (σ : ℝ) (f : (ι → ℝ) → ℝ) (x : ι → ℝ) :
     supNormMollify σ f x = ∫ y, prodMollifier σ y * f (x - y) := by rfl
 

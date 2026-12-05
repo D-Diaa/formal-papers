@@ -505,26 +505,38 @@ private abbrev CombineBodyState (n₁ n₂ : ℕ) : Type :=
 
 private abbrev csStep1 {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (0, q₁, q₂, dir)
+
 private abbrev csMark1 {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (1, q₁, q₂, dir)
+
 private abbrev csFind2 {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (2, q₁, q₂, dir)
+
 private abbrev csFind2Walk {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (3, q₁, q₂, dir)
+
 private abbrev csStep2 {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (4, q₁, q₂, dir)
+
 private abbrev csMark2 {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (5, q₁, q₂, dir)
+
 private abbrev csFind1 {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (6, q₁, q₂, dir)
+
 private abbrev csFind1Walk {n₁ n₂ : ℕ} (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) :
     CombineBodyState n₁ n₂ := .inl (7, q₁, q₂, dir)
+
 private abbrev csShift4 {n₁ n₂ : ℕ} (goRight : Bool) (k : Fin 4) (side isMark : Bool)
     (q₁ : Fin n₁) (q₂ : Fin n₂) (dir : Fin 3) : CombineBodyState n₁ n₂ :=
   .inr (.inl (goRight, k, side, isMark, q₁, q₂, dir))
+
 private abbrev csHaltOne {n₁ n₂ : ℕ} : CombineBodyState n₁ n₂ := .inr (.inr 0)
+
 private abbrev csHaltZero {n₁ n₂ : ℕ} : CombineBodyState n₁ n₂ := .inr (.inr 1)
+
 private abbrev csHaltOut {n₁ n₂ : ℕ} : CombineBodyState n₁ n₂ := .inr (.inr 2)
+
 private abbrev csLoop {n₁ n₂ : ℕ} : CombineBodyState n₁ n₂ := .inr (.inr 3)
 
 private noncomputable def combineBody {R : Type*} [Ring R] {N : ℕ} (M₁ M₂ : BSSMachine R N 0)
@@ -639,14 +651,20 @@ private def findState {n₁ n₂ : ℕ} (side walking : Bool) (q₁ : Fin n₁) 
     (dir : Fin 3) : CombineBodyState n₁ n₂ :=
   if side then (if walking then csFind2Walk q₁ q₂ dir else csFind2 q₁ q₂ dir)
   else (if walking then csFind1Walk q₁ q₂ dir else csFind1 q₁ q₂ dir)
+
 private def stepState {n₁ n₂ : ℕ} (side : Bool) (q₁ : Fin n₁) (q₂ : Fin n₂)
     (dir : Fin 3) : CombineBodyState n₁ n₂ :=
   if side then csStep2 q₁ q₂ dir else csStep1 q₁ q₂ dir
+
 private def startHead (side : Bool) (h₁ h₂ : ℤ) : ℤ := if side then h₁ else h₂
+
 private def targetHead (side : Bool) (h₁ h₂ : ℤ) : ℤ := if side then h₂ else h₁
+
 private def findTrack (side : Bool) : ℤ := if side then 3 else 1
+
 private def findGoRight (side : Bool) (dir : Fin 3) : Bool :=
   if side then decide (dir = 0) else decide (dir = 2)
+
 private def findDelta (side : Bool) (dir : Fin 3) : ℤ := if findGoRight side dir then 1 else -1
 
 private lemma combine_find {R : Type*} [Ring R] [LinearOrder R] (hnt : Nontrivial R) {N : ℕ}

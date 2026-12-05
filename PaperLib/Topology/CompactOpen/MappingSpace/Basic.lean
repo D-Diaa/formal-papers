@@ -157,11 +157,14 @@ variable {B X : Type*} [TopologicalSpace B] [TopologicalSpace X]
 variable (B) in
 /-- Canonical basepoint of `TauCeti.BasedMap B X b₀ x₀`: the constant map with value `x₀`. -/
 def const (b₀ : B) (x₀ : X) : TauCeti.BasedMap B X b₀ x₀ := ⟨_root_.ContinuousMap.const B x₀, rfl⟩
+
 /-- Definitional formula for `PaperLib.BasedMap.const`. -/
 theorem const_def (b₀ : B) (x₀ : X) :
     const B b₀ x₀ = ⟨_root_.ContinuousMap.const B x₀, rfl⟩ := (rfl)
+
 @[simp, grind =] theorem val_const (b₀ : B) (x₀ : X) :
     (const B b₀ x₀).1 = _root_.ContinuousMap.const B x₀ := (rfl)
+
 @[grind =] theorem const_apply (b₀ : B) (x₀ : X) (b : B) :
     (const B b₀ x₀).1 b = x₀ := (rfl)
 
@@ -204,9 +207,12 @@ section RealWitnesses
 
 /-- The identity map on `ℝ` viewed as an element of `TauCeti.BasedMap ℝ ℝ 0 0`. -/
 def idRealZero : TauCeti.BasedMap ℝ ℝ 0 0 := ⟨_root_.ContinuousMap.id ℝ, rfl⟩
+
 /-- Definitional formula for `PaperLib.BasedMap.idRealZero`. -/
 theorem idRealZero_def : idRealZero = ⟨_root_.ContinuousMap.id ℝ, rfl⟩ := (rfl)
+
 @[simp, grind =] theorem val_idRealZero : idRealZero.1 = _root_.ContinuousMap.id ℝ := (rfl)
+
 @[grind =] theorem idRealZero_apply (x : ℝ) : idRealZero.1 x = x := (rfl)
 
 /-- On `(ℝ, 0)`, `idRealZero` is distinct from `PaperLib.BasedMap.const ℝ 0 0`. -/
@@ -244,18 +250,22 @@ variable {B X Y Z : Type*} [TopologicalSpace B] [TopologicalSpace X] [Topologica
 def mapContinuousMap (g : C(X, Y)) (hg : g x₀ = y₀) :
     C(TauCeti.BasedMap B X b₀ x₀, TauCeti.BasedMap B Y b₀ y₀) :=
   ⟨TauCeti.BasedMap.map g hg, TauCeti.BasedMap.continuous_map g hg⟩
+
 /-- Definitional formula for `PaperLib.BasedMap.mapContinuousMap`. -/
 theorem mapContinuousMap_def (g : C(X, Y)) (hg : g x₀ = y₀) :
     mapContinuousMap (B := B) (b₀ := b₀) g hg =
       ⟨TauCeti.BasedMap.map g hg, TauCeti.BasedMap.continuous_map g hg⟩ := (rfl)
+
 @[simp, grind =] theorem mapContinuousMap_apply (g : C(X, Y)) (hg : g x₀ = y₀)
     (f : TauCeti.BasedMap B X b₀ x₀) :
     mapContinuousMap g hg f = TauCeti.BasedMap.map g hg f := (rfl)
+
 /-- Identity law for bundled pointed postcomposition `PaperLib.BasedMap.mapContinuousMap`. -/
 @[grind =] theorem mapContinuousMap_id :
     mapContinuousMap (B := B) (b₀ := b₀) (x₀ := x₀) (_root_.ContinuousMap.id X) rfl =
       _root_.ContinuousMap.id (TauCeti.BasedMap B X b₀ x₀) :=
   _root_.ContinuousMap.ext TauCeti.BasedMap.map_id
+
 /-- Functorial composition law for bundled pointed postcomposition
 `PaperLib.BasedMap.mapContinuousMap`. -/
 @[simp, grind =] theorem mapContinuousMap_comp (g₂ : C(Y, Z)) (hg₂ : g₂ y₀ = z₀)
@@ -273,23 +283,29 @@ variable {B B' B'' X Y : Type*} [TopologicalSpace B] [TopologicalSpace B']
 def precomp (h : C(B', B)) (hh : h b₀' = b₀) (f : TauCeti.BasedMap B X b₀ x₀) :
     TauCeti.BasedMap B' X b₀' x₀ :=
   ⟨f.1.comp h, by rw [_root_.ContinuousMap.comp_apply, hh, f.2]⟩
+
 /-- Definitional formula for `PaperLib.BasedMap.precomp`. -/
 theorem precomp_def (h : C(B', B)) (hh : h b₀' = b₀) (f : TauCeti.BasedMap B X b₀ x₀) :
     precomp h hh f = ⟨f.1.comp h, by rw [_root_.ContinuousMap.comp_apply, hh, f.2]⟩ := (rfl)
+
 @[simp, grind =] theorem val_precomp (h : C(B', B)) (hh : h b₀' = b₀)
     (f : TauCeti.BasedMap B X b₀ x₀) : (precomp h hh f).1 = f.1.comp h := (rfl)
+
 @[grind =] theorem precomp_apply (h : C(B', B)) (hh : h b₀' = b₀)
     (f : TauCeti.BasedMap B X b₀ x₀) (b' : B') : (precomp h hh f).1 b' = f.1 (h b') := (rfl)
+
 /-- Pointed precomposition with `ContinuousMap.id B` is the identity on
 `TauCeti.BasedMap B X b₀ x₀`. -/
 @[grind =] theorem precomp_id (f : TauCeti.BasedMap B X b₀ x₀) :
     precomp (_root_.ContinuousMap.id B) rfl f = f := by ext b; rfl
+
 /-- Contravariant composition law for pointed precomposition `PaperLib.BasedMap.precomp`. -/
 @[simp, grind =] theorem precomp_comp (h₁ : C(B', B)) (hh₁ : h₁ b₀' = b₀)
     (h₂ : C(B'', B')) (hh₂ : h₂ b₀'' = b₀') (f : TauCeti.BasedMap B X b₀ x₀) :
     precomp h₂ hh₂ (precomp h₁ hh₁ f) =
       precomp (h₁.comp h₂) (by rw [_root_.ContinuousMap.comp_apply, hh₂, hh₁]) f := by
   ext b''; rfl
+
 /-- Pointed precomposition maps `PaperLib.BasedMap.const B b₀ x₀` to
 `PaperLib.BasedMap.const B' b₀' x₀`. -/
 @[simp, grind =] theorem precomp_const (h : C(B', B)) (hh : h b₀' = b₀) :
@@ -311,18 +327,22 @@ theorem continuous_precomp (h : C(B', B)) (hh : h b₀' = b₀) :
 def precompContinuousMap (h : C(B', B)) (hh : h b₀' = b₀) :
     C(TauCeti.BasedMap B X b₀ x₀, TauCeti.BasedMap B' X b₀' x₀) :=
   ⟨precomp h hh, continuous_precomp h hh⟩
+
 /-- Definitional formula for `PaperLib.BasedMap.precompContinuousMap`. -/
 theorem precompContinuousMap_def (h : C(B', B)) (hh : h b₀' = b₀) :
     precompContinuousMap (X := X) (x₀ := x₀) h hh =
       ⟨precomp h hh, continuous_precomp h hh⟩ := (rfl)
+
 @[simp, grind =] theorem precompContinuousMap_apply (h : C(B', B)) (hh : h b₀' = b₀)
     (f : TauCeti.BasedMap B X b₀ x₀) : precompContinuousMap h hh f = precomp h hh f := (rfl)
+
 /-- Identity law for bundled pointed precomposition
 `PaperLib.BasedMap.precompContinuousMap`. -/
 @[simp, grind =] theorem precompContinuousMap_id :
     precompContinuousMap (X := X) (b₀ := b₀) (x₀ := x₀) (_root_.ContinuousMap.id B) rfl =
       _root_.ContinuousMap.id (TauCeti.BasedMap B X b₀ x₀) :=
   _root_.ContinuousMap.ext precomp_id
+
 /-- Contravariant composition law for `PaperLib.BasedMap.precompContinuousMap`. -/
 @[simp, grind =] theorem precompContinuousMap_comp (h₁ : C(B', B)) (hh₁ : h₁ b₀' = b₀)
     (h₂ : C(B'', B')) (hh₂ : h₂ b₀'' = b₀') :
@@ -359,25 +379,30 @@ def congrHomeomorph (φ : B ≃ₜ B') (hφ : φ b₀ = b₀') (ψ : X ≃ₜ Y)
   right_inv f := by ext b'; simp
   continuous_toFun := (TauCeti.BasedMap.continuous_map _ _).comp (continuous_precomp _ _)
   continuous_invFun := (TauCeti.BasedMap.continuous_map _ _).comp (continuous_precomp _ _)
+
 /-- Definitional formula for `PaperLib.BasedMap.congrHomeomorph`. -/
 theorem congrHomeomorph_def (φ : B ≃ₜ B') (hφ : φ b₀ = b₀') (ψ : X ≃ₜ Y)
     (hψ : ψ x₀ = y₀) (f : TauCeti.BasedMap B X b₀ x₀) :
     congrHomeomorph φ hφ ψ hψ f =
       TauCeti.BasedMap.map (ψ : C(X, Y)) hψ
         (precomp (φ.symm : C(B', B)) (φ.symm_apply_eq.mpr hφ.symm) f) := (rfl)
+
 @[simp, grind =] theorem congrHomeomorph_apply (φ : B ≃ₜ B') (hφ : φ b₀ = b₀')
     (ψ : X ≃ₜ Y) (hψ : ψ x₀ = y₀) (f : TauCeti.BasedMap B X b₀ x₀) (b' : B') :
     (congrHomeomorph φ hφ ψ hψ f).1 b' = ψ (f.1 (φ.symm b')) := by
   rw [congrHomeomorph_def]; simp
+
 /-- Pointwise evaluation formula for `(PaperLib.BasedMap.congrHomeomorph φ hφ ψ hψ).symm`. -/
 @[grind =] theorem congrHomeomorph_symm_apply (φ : B ≃ₜ B') (hφ : φ b₀ = b₀')
     (ψ : X ≃ₜ Y) (hψ : ψ x₀ = y₀) (f : TauCeti.BasedMap B' Y b₀' y₀) (b : B) :
     ((congrHomeomorph φ hφ ψ hψ).symm f).1 b = ψ.symm (f.1 (φ b)) := by
   change (TauCeti.BasedMap.map (ψ.symm : C(Y, X)) _ (precomp (φ : C(B, B')) hφ f)).1 b = _; simp
+
 /-- `PaperLib.BasedMap.congrHomeomorph` maps `const B b₀ x₀` to `const B' b₀' y₀`. -/
 @[simp, grind =] theorem congrHomeomorph_const (φ : B ≃ₜ B') (hφ : φ b₀ = b₀')
     (ψ : X ≃ₜ Y) (hψ : ψ x₀ = y₀) :
     congrHomeomorph φ hφ ψ hψ (const B b₀ x₀) = const B' b₀' y₀ := by ext b'; simp [hψ]
+
 /-- Identity homeomorphisms induce `Homeomorph.refl` on `TauCeti.BasedMap B X b₀ x₀`. -/
 @[grind =] theorem congrHomeomorph_refl :
     congrHomeomorph (_root_.Homeomorph.refl B) (rfl : _root_.Homeomorph.refl B b₀ = b₀)
@@ -385,6 +410,7 @@ theorem congrHomeomorph_def (φ : B ≃ₜ B') (hφ : φ b₀ = b₀') (ψ : X �
       _root_.Homeomorph.refl (TauCeti.BasedMap B X b₀ x₀) := by
   apply _root_.Homeomorph.ext; intro f; ext b
   exact congrHomeomorph_apply (_root_.Homeomorph.refl B) rfl (_root_.Homeomorph.refl X) rfl f b
+
 /-- Symmetry of `PaperLib.BasedMap.congrHomeomorph` inverts both factor homeomorphisms. -/
 @[simp, grind =] theorem congrHomeomorph_symm (φ : B ≃ₜ B') (hφ : φ b₀ = b₀')
     (ψ : X ≃ₜ Y) (hψ : ψ x₀ = y₀) :
@@ -392,6 +418,7 @@ theorem congrHomeomorph_def (φ : B ≃ₜ B') (hφ : φ b₀ = b₀') (ψ : X �
       congrHomeomorph φ.symm (φ.symm_apply_eq.mpr hφ.symm) ψ.symm
         (ψ.symm_apply_eq.mpr hψ.symm) := by
   apply _root_.Homeomorph.ext; intro f; ext b; simp [congrHomeomorph_symm_apply]
+
 /-- Transitivity of `PaperLib.BasedMap.congrHomeomorph` under composition of homeomorphisms. -/
 @[simp, grind =] theorem congrHomeomorph_trans (φ₁ : B ≃ₜ B') (hφ₁ : φ₁ b₀ = b₀')
     (ψ₁ : X ≃ₜ Y) (hψ₁ : ψ₁ x₀ = y₀) (φ₂ : B' ≃ₜ B'')
@@ -412,35 +439,47 @@ variable {A B X : Type*} [TopologicalSpace A] [TopologicalSpace B] [TopologicalS
 variable (A B) in
 /-- Left coproduct injection `Sum.inl : A → A ⊕ B` bundled as a continuous map. -/
 def inl : C(A, A ⊕ B) := ⟨Sum.inl, continuous_inl⟩
+
 variable (A B) in
 /-- Definitional formula for `PaperLib.ContinuousMap.inl`. -/
 theorem inl_def : inl A B = ⟨Sum.inl, continuous_inl⟩ := (rfl)
+
 @[simp, grind =] theorem coe_inl : ⇑(inl A B) = (Sum.inl : A → A ⊕ B) := (rfl)
+
 @[simp, grind =] theorem inl_apply (a : A) : inl A B a = Sum.inl a := (rfl)
 
 variable (A B) in
 /-- Right coproduct injection `Sum.inr : B → A ⊕ B` bundled as a continuous map. -/
 def inr : C(B, A ⊕ B) := ⟨Sum.inr, continuous_inr⟩
+
 variable (A B) in
 /-- Definitional formula for `PaperLib.ContinuousMap.inr`. -/
 theorem inr_def : inr A B = ⟨Sum.inr, continuous_inr⟩ := (rfl)
+
 @[simp, grind =] theorem coe_inr : ⇑(inr A B) = (Sum.inr : B → A ⊕ B) := (rfl)
+
 @[simp, grind =] theorem inr_apply (b : B) : inr A B b = Sum.inr b := (rfl)
 
 /-- Binary coproduct elimination `Sum.elim f g : A ⊕ B → X` bundled as a continuous map. -/
 def sumElim (f : C(A, X)) (g : C(B, X)) : C(A ⊕ B, X) :=
   ⟨Sum.elim f g, f.continuous.sumElim g.continuous⟩
+
 /-- Definitional formula for `PaperLib.ContinuousMap.sumElim`. -/
 theorem sumElim_def (f : C(A, X)) (g : C(B, X)) :
     sumElim f g = ⟨Sum.elim f g, f.continuous.sumElim g.continuous⟩ := (rfl)
+
 @[simp, grind =] theorem coe_sumElim (f : C(A, X)) (g : C(B, X)) :
     ⇑(sumElim f g) = Sum.elim f g := (rfl)
+
 @[simp, grind =] theorem sumElim_inl (f : C(A, X)) (g : C(B, X)) (a : A) :
     sumElim f g (Sum.inl a) = f a := (rfl)
+
 @[simp, grind =] theorem sumElim_inr (f : C(A, X)) (g : C(B, X)) (b : B) :
     sumElim f g (Sum.inr b) = g b := (rfl)
+
 @[simp, grind =] theorem sumElim_comp_inl (f : C(A, X)) (g : C(B, X)) :
     (sumElim f g).comp (inl A B) = f := by ext a; rfl
+
 @[simp, grind =] theorem sumElim_comp_inr (f : C(A, X)) (g : C(B, X)) :
     (sumElim f g).comp (inr A B) = g := by ext b; rfl
 end SumMaps
@@ -473,21 +512,26 @@ def sumContinuousMapProd (A B X : Type*) [TopologicalSpace A] [TopologicalSpace 
     rw [heq]
     exact (_root_.ContinuousMap.isOpen_setOfPred_mapsTo hKA hU).prod
       (_root_.ContinuousMap.isOpen_setOfPred_mapsTo hKB hU)
+
 /-- Definitional formula for `PaperLib.Homeomorph.sumContinuousMapProd`. -/
 theorem sumContinuousMapProd_def {A B X : Type*} [TopologicalSpace A] [TopologicalSpace B]
     [TopologicalSpace X] (f : C(A ⊕ B, X)) :
     sumContinuousMapProd A B X f =
       (f.comp (PaperLib.ContinuousMap.inl A B), f.comp (PaperLib.ContinuousMap.inr A B)) := (rfl)
+
 @[simp, grind =] theorem sumContinuousMapProd_apply_fst {A B X : Type*} [TopologicalSpace A]
     [TopologicalSpace B] [TopologicalSpace X] (f : C(A ⊕ B, X)) :
     (sumContinuousMapProd A B X f).1 = f.comp (PaperLib.ContinuousMap.inl A B) := (rfl)
+
 @[simp, grind =] theorem sumContinuousMapProd_apply_snd {A B X : Type*} [TopologicalSpace A]
     [TopologicalSpace B] [TopologicalSpace X] (f : C(A ⊕ B, X)) :
     (sumContinuousMapProd A B X f).2 = f.comp (PaperLib.ContinuousMap.inr A B) := (rfl)
+
 @[simp, grind =] theorem sumContinuousMapProd_symm_apply_inl {A B X : Type*}
     [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace X]
     (p : C(A, X) × C(B, X)) (a : A) :
     (sumContinuousMapProd A B X).symm p (Sum.inl a) = p.1 a := (rfl)
+
 @[simp, grind =] theorem sumContinuousMapProd_symm_apply_inr {A B X : Type*}
     [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace X]
     (p : C(A, X) × C(B, X)) (b : B) :
@@ -523,13 +567,16 @@ def sigmaContinuousMapPi {ι : Type*} (B : ι → Type*) (X : Type*)
     exact isOpen_set_pi t.finite_toSet fun i _ ↦
       _root_.ContinuousMap.isOpen_setOfPred_mapsTo
         (IsClosedEmbedding.sigmaMk.isCompact_preimage hK) hU
+
 /-- Definitional formula for `PaperLib.Homeomorph.sigmaContinuousMapPi`. -/
 theorem sigmaContinuousMapPi_def {ι : Type*} {B : ι → Type*} {X : Type*}
     [∀ i, TopologicalSpace (B i)] [TopologicalSpace X] (f : C(Σ i, B i, X)) (i : ι) :
     sigmaContinuousMapPi B X f i = f.comp (_root_.ContinuousMap.sigmaMk i) := (rfl)
+
 @[simp, grind =] theorem sigmaContinuousMapPi_apply {ι : Type*} {B : ι → Type*} {X : Type*}
     [∀ i, TopologicalSpace (B i)] [TopologicalSpace X] (f : C(Σ i, B i, X)) (i : ι) (b : B i) :
     sigmaContinuousMapPi B X f i b = f ⟨i, b⟩ := (rfl)
+
 @[simp, grind =] theorem sigmaContinuousMapPi_symm_apply {ι : Type*} {B : ι → Type*}
     {X : Type*} [∀ i, TopologicalSpace (B i)] [TopologicalSpace X]
     (p : ∀ i, C(B i, X)) (x : Σ i, B i) :
@@ -548,17 +595,21 @@ def continuousMapProd {B X Y : Type*} [TopologicalSpace B] [RegularSpace B]
     (_root_.ContinuousMap.continuous_postcomp _).prodMk
       (_root_.ContinuousMap.continuous_postcomp _)
   continuous_invFun := _root_.ContinuousMap.continuous_prodMk'
+
 /-- Definitional formula for `PaperLib.Homeomorph.continuousMapProd`. -/
 theorem continuousMapProd_def {B X Y : Type*} [TopologicalSpace B] [RegularSpace B]
     [TopologicalSpace X] [TopologicalSpace Y] (f : C(B, X × Y)) :
     continuousMapProd f = (_root_.ContinuousMap.fst.comp f, _root_.ContinuousMap.snd.comp f) :=
       (rfl)
+
 @[simp, grind =] theorem continuousMapProd_apply_fst {B X Y : Type*} [TopologicalSpace B]
     [RegularSpace B] [TopologicalSpace X] [TopologicalSpace Y] (f : C(B, X × Y)) :
     (continuousMapProd f).1 = _root_.ContinuousMap.fst.comp f := (rfl)
+
 @[simp, grind =] theorem continuousMapProd_apply_snd {B X Y : Type*} [TopologicalSpace B]
     [RegularSpace B] [TopologicalSpace X] [TopologicalSpace Y] (f : C(B, X × Y)) :
     (continuousMapProd f).2 = _root_.ContinuousMap.snd.comp f := (rfl)
+
 @[simp, grind =] theorem continuousMapProd_symm_apply {B X Y : Type*} [TopologicalSpace B]
     [RegularSpace B] [TopologicalSpace X] [TopologicalSpace Y]
     (p : C(B, X) × C(B, Y)) (b : B) : continuousMapProd.symm p b = (p.1 b, p.2 b) := (rfl)
@@ -591,21 +642,26 @@ def prodHomeomorph (b₀ : B) (x₀ : X) (y₀ : Y) :
       ((continuous_subtype_val.comp continuous_fst).prodMk
         (continuous_subtype_val.comp continuous_snd))).subtype_mk
       fun p ↦ Prod.ext p.1.2 p.2.2
+
 /-- Definitional formula for `PaperLib.BasedMap.prodHomeomorph`. -/
 theorem prodHomeomorph_def (b₀ : B) (x₀ : X) (y₀ : Y)
     (f : TauCeti.BasedMap B (X × Y) b₀ (x₀, y₀)) :
     prodHomeomorph b₀ x₀ y₀ f =
       (TauCeti.BasedMap.map _root_.ContinuousMap.fst rfl f,
         TauCeti.BasedMap.map _root_.ContinuousMap.snd rfl f) := (rfl)
+
 @[simp, grind =] theorem prodHomeomorph_apply_fst (b₀ : B) (x₀ : X) (y₀ : Y)
     (f : TauCeti.BasedMap B (X × Y) b₀ (x₀, y₀)) (b : B) :
     (prodHomeomorph b₀ x₀ y₀ f).1.1 b = (f.1 b).1 := by rw [prodHomeomorph_def]; simp
+
 @[simp, grind =] theorem prodHomeomorph_apply_snd (b₀ : B) (x₀ : X) (y₀ : Y)
     (f : TauCeti.BasedMap B (X × Y) b₀ (x₀, y₀)) (b : B) :
     (prodHomeomorph b₀ x₀ y₀ f).2.1 b = (f.1 b).2 := by rw [prodHomeomorph_def]; simp
+
 @[simp, grind =] theorem prodHomeomorph_symm_apply (b₀ : B) (x₀ : X) (y₀ : Y)
     (p : TauCeti.BasedMap B X b₀ x₀ × TauCeti.BasedMap B Y b₀ y₀) (b : B) :
     ((prodHomeomorph b₀ x₀ y₀).symm p).1 b = (p.1.1 b, p.2.1 b) := (rfl)
+
 @[simp, grind =] theorem prodHomeomorph_const (b₀ : B) (x₀ : X) (y₀ : Y) :
     prodHomeomorph b₀ x₀ y₀ (const B b₀ (x₀, y₀)) =
       (const B b₀ x₀, const B b₀ y₀) :=
@@ -669,22 +725,28 @@ variable (A) in
 def compLeftContinuousMap (g : C(X, Y)) : C(C(A, X), C(A, Y)) where
   toFun f := g.comp f
   continuous_toFun := _root_.ContinuousMap.continuous_postcomp g
+
 variable (A) in
 /-- Definitional formula for `PaperLib.ContinuousMap.compLeftContinuousMap`. -/
 theorem compLeftContinuousMap_def (g : C(X, Y)) :
     compLeftContinuousMap A g = ⟨fun f ↦ g.comp f, _root_.ContinuousMap.continuous_postcomp g⟩ :=
   (rfl)
+
 @[simp, grind =] theorem compLeftContinuousMap_apply (g : C(X, Y)) (f : C(A, X)) :
     compLeftContinuousMap A g f = g.comp f := (rfl)
+
 @[simp, grind =] theorem compLeftContinuousMap_id :
     compLeftContinuousMap A (_root_.ContinuousMap.id X) = _root_.ContinuousMap.id C(A, X) := by
   ext f a; rfl
+
 @[simp, grind =] theorem compLeftContinuousMap_comp (g₂ : C(Y, Z)) (g₁ : C(X, Y)) :
     (compLeftContinuousMap A g₂).comp (compLeftContinuousMap A g₁) =
       compLeftContinuousMap A (g₂.comp g₁) := by ext f a; rfl
+
 theorem compRightContinuousMap_id :
     _root_.ContinuousMap.compRightContinuousMap X (_root_.ContinuousMap.id A) =
       _root_.ContinuousMap.id C(A, X) := by ext f a; rfl
+
 theorem compRightContinuousMap_comp {B C : Type*} [TopologicalSpace B]
     [TopologicalSpace C] (h₁ : C(B, C)) (h₂ : C(A, B)) :
     (_root_.ContinuousMap.compRightContinuousMap X h₂).comp
@@ -707,10 +769,12 @@ def compLeftContinuousMap {g₀ g₁ : C(X, Y)} (G : g₀.Homotopy g₁) :
   continuous_toFun := continuous_postcomp_prod G.toContinuousMap
   map_zero_left f := by ext a; exact G.apply_zero (f a)
   map_one_left f := by ext a; exact G.apply_one (f a)
+
 /-- Definitional formula for `PaperLib.ContinuousMap.Homotopy.compLeftContinuousMap`. -/
 theorem compLeftContinuousMap_def {g₀ g₁ : C(X, Y)} (G : g₀.Homotopy g₁)
     (q : I × C(A, X)) :
     compLeftContinuousMap A G q = (G.toContinuousMap.curry q.1).comp q.2 := (rfl)
+
 @[simp, grind =] theorem compLeftContinuousMap_apply {g₀ g₁ : C(X, Y)} (G : g₀.Homotopy g₁)
     (q : I × C(A, X)) (a : A) : compLeftContinuousMap A G q a = G (q.1, q.2 a) := (rfl)
 
@@ -724,10 +788,12 @@ def compRightContinuousMap {h₀ h₁ : C(A, B)} (H : h₀.Homotopy h₁) :
   continuous_toFun := continuous_precomp_prod H.toContinuousMap
   map_zero_left f := by ext a; exact congrArg f (H.apply_zero a)
   map_one_left f := by ext a; exact congrArg f (H.apply_one a)
+
 /-- Definitional formula for `PaperLib.ContinuousMap.Homotopy.compRightContinuousMap`. -/
 theorem compRightContinuousMap_def {h₀ h₁ : C(A, B)} (H : h₀.Homotopy h₁)
     (q : I × C(B, X)) :
     compRightContinuousMap X H q = q.2.comp (H.toContinuousMap.curry q.1) := (rfl)
+
 @[simp, grind =] theorem compRightContinuousMap_apply {h₀ h₁ : C(A, B)} (H : h₀.Homotopy h₁)
     (q : I × C(B, X)) (a : A) : compRightContinuousMap X H q a = q.2 (H (q.1, a)) := (rfl)
 end UnbasedMappingSpace
@@ -800,15 +866,19 @@ def arrowCongr (φ : A ≃ₕ B) (ψ : X ≃ₕ Y) : C(A, X) ≃ₕ C(B, Y) wher
     rw [hcomp, ← hid]
     exact _root_.ContinuousMap.Homotopic.comp (Homotopic.compLeftContinuousMap B ψ.right_inv)
       (Homotopic.compRightContinuousMap Y φ.right_inv)
+
 /-- Forward-map formula for `PaperLib.ContinuousMap.HomotopyEquiv.arrowCongr`. -/
 theorem arrowCongr_def (φ : A ≃ₕ B) (ψ : X ≃ₕ Y) :
     (arrowCongr φ ψ).toFun =
       (compLeftContinuousMap B ψ.toFun).comp
         (_root_.ContinuousMap.compRightContinuousMap X φ.invFun) := (rfl)
+
 @[simp, grind =] theorem arrowCongr_apply (φ : A ≃ₕ B) (ψ : X ≃ₕ Y) (f : C(A, X))
     (b : B) : arrowCongr φ ψ f b = ψ (f (φ.symm b)) := (rfl)
+
 @[grind =] theorem arrowCongr_symm_apply (φ : A ≃ₕ B) (ψ : X ≃ₕ Y)
     (g : C(B, Y)) (a : A) : (arrowCongr φ ψ).symm g a = ψ.symm (g (φ a)) := (rfl)
+
 @[simp, grind =] theorem arrowCongr_symm (φ : A ≃ₕ B) (ψ : X ≃ₕ Y) :
     (arrowCongr φ ψ).symm = arrowCongr φ.symm ψ.symm := (rfl)
 
@@ -834,12 +904,15 @@ noncomputable def constContinuousMap [ContractibleSpace B] (b₀ : B) : X ≃ₕ
       ext f b; simp
     rw [hcomp, ← compRightContinuousMap_id]
     exact Homotopic.compRightContinuousMap X hid
+
 variable (B X) in
 /-- Forward-map formula for `PaperLib.ContinuousMap.HomotopyEquiv.constContinuousMap`. -/
 theorem constContinuousMap_def [ContractibleSpace B] (b₀ : B) :
     (constContinuousMap B X b₀).toFun = _root_.ContinuousMap.const' := (rfl)
+
 @[simp, grind =] theorem constContinuousMap_apply [ContractibleSpace B] (b₀ : B) (x : X) :
     constContinuousMap B X b₀ x = _root_.ContinuousMap.const B x := (rfl)
+
 @[simp, grind =] theorem constContinuousMap_symm_apply [ContractibleSpace B] (b₀ : B)
     (f : C(B, X)) : (constContinuousMap B X b₀).symm f = f b₀ := by
   change TauCeti.mappingSpaceEval b₀ f = f b₀; simp
@@ -871,12 +944,14 @@ def homotopyMapOfHomotopyRel {g₀ g₁ : C(X, Y)} (hg₀ : g₀ x₀ = y₀)
   prop' t f hf := by
     rw [Set.mem_singleton_iff] at hf; subst hf; ext a
     simpa [hg₀] using G.eq_fst t (Set.mem_singleton x₀)
+
 /-- Underlying-map formula for `PaperLib.BasedMap.homotopyMapOfHomotopyRel`. -/
 theorem homotopyMapOfHomotopyRel_def {g₀ g₁ : C(X, Y)} (hg₀ : g₀ x₀ = y₀)
     (hg₁ : g₁ x₀ = y₀) (G : g₀.HomotopyRel g₁ {x₀})
     (q : I × TauCeti.BasedMap A X a₀ x₀) :
     (homotopyMapOfHomotopyRel hg₀ hg₁ G q).1 =
       (G.toContinuousMap.curry q.1).comp q.2.1 := (rfl)
+
 @[simp, grind =] theorem homotopyMapOfHomotopyRel_apply {g₀ g₁ : C(X, Y)}
     (hg₀ : g₀ x₀ = y₀) (hg₁ : g₁ x₀ = y₀) (G : g₀.HomotopyRel g₁ {x₀})
     (q : I × TauCeti.BasedMap A X a₀ x₀) (a : A) :
@@ -915,12 +990,14 @@ def homotopyPrecompOfHomotopyRel {h₀ h₁ : C(A, B)} (hh₀ : h₀ a₀ = b₀
   map_zero_left f := by ext a; exact congrArg f.1 (H.apply_zero a)
   map_one_left f := by ext a; exact congrArg f.1 (H.apply_one a)
   prop' t f hf := by rw [Set.mem_singleton_iff] at hf; subst hf; ext a; simp
+
 /-- Underlying-map formula for `PaperLib.BasedMap.homotopyPrecompOfHomotopyRel`. -/
 theorem homotopyPrecompOfHomotopyRel_def {h₀ h₁ : C(A, B)} (hh₀ : h₀ a₀ = b₀)
     (hh₁ : h₁ a₀ = b₀) (H : h₀.HomotopyRel h₁ {a₀})
     (q : I × TauCeti.BasedMap B X b₀ x₀) :
     (homotopyPrecompOfHomotopyRel hh₀ hh₁ H q).1 =
       q.2.1.comp (H.toContinuousMap.curry q.1) := (rfl)
+
 @[simp, grind =] theorem homotopyPrecompOfHomotopyRel_apply {h₀ h₁ : C(A, B)}
     (hh₀ : h₀ a₀ = b₀) (hh₁ : h₁ a₀ = b₀) (H : h₀.HomotopyRel h₁ {a₀})
     (q : I × TauCeti.BasedMap B X b₀ x₀) (a : A) :
@@ -956,24 +1033,28 @@ def mapHomotopyEquiv (g : C(X, Y)) (g' : C(Y, X)) (hg : g x₀ = y₀) (hg' : g'
   right_inv := by
     rw [mapContinuousMap_comp, ← mapContinuousMap_id]
     exact homotopic_mapContinuousMap _ _ hr
+
 /-- Forward-map formula for `PaperLib.BasedMap.mapHomotopyEquiv`. -/
 theorem mapHomotopyEquiv_def (g : C(X, Y)) (g' : C(Y, X)) (hg : g x₀ = y₀)
     (hg' : g' y₀ = x₀) (hl : (g'.comp g).HomotopicRel (_root_.ContinuousMap.id X) {x₀})
     (hr : (g.comp g').HomotopicRel (_root_.ContinuousMap.id Y) {y₀}) :
     (mapHomotopyEquiv (B := B) (b₀ := b₀) g g' hg hg' hl hr).toFun =
       mapContinuousMap g hg := (rfl)
+
 @[simp, grind =] theorem mapHomotopyEquiv_apply (g : C(X, Y)) (g' : C(Y, X))
     (hg : g x₀ = y₀) (hg' : g' y₀ = x₀)
     (hl : (g'.comp g).HomotopicRel (_root_.ContinuousMap.id X) {x₀})
     (hr : (g.comp g').HomotopicRel (_root_.ContinuousMap.id Y) {y₀})
     (f : TauCeti.BasedMap B X b₀ x₀) :
     mapHomotopyEquiv g g' hg hg' hl hr f = TauCeti.BasedMap.map g hg f := (rfl)
+
 @[simp, grind =] theorem mapHomotopyEquiv_symm_apply (g : C(X, Y)) (g' : C(Y, X))
     (hg : g x₀ = y₀) (hg' : g' y₀ = x₀)
     (hl : (g'.comp g).HomotopicRel (_root_.ContinuousMap.id X) {x₀})
     (hr : (g.comp g').HomotopicRel (_root_.ContinuousMap.id Y) {y₀})
     (f : TauCeti.BasedMap B Y b₀ y₀) :
     (mapHomotopyEquiv g g' hg hg' hl hr).symm f = TauCeti.BasedMap.map g' hg' f := (rfl)
+
 /-- `PaperLib.BasedMap.mapHomotopyEquiv` maps `const B b₀ x₀` to `const B b₀ y₀`. -/
 @[grind =] theorem mapHomotopyEquiv_const (g : C(X, Y)) (g' : C(Y, X))
     (hg : g x₀ = y₀) (hg' : g' y₀ = x₀)
@@ -995,24 +1076,28 @@ def precompHomotopyEquiv (h : C(A, B)) (h' : C(B, A)) (hh : h a₀ = b₀) (hh' 
   right_inv := by
     rw [precompContinuousMap_comp, ← precompContinuousMap_id]
     exact homotopic_precompContinuousMap _ _ hl
+
 /-- Forward-map formula for `PaperLib.BasedMap.precompHomotopyEquiv`. -/
 theorem precompHomotopyEquiv_def (h : C(A, B)) (h' : C(B, A)) (hh : h a₀ = b₀)
     (hh' : h' b₀ = a₀) (hl : (h'.comp h).HomotopicRel (_root_.ContinuousMap.id A) {a₀})
     (hr : (h.comp h').HomotopicRel (_root_.ContinuousMap.id B) {b₀}) :
     (precompHomotopyEquiv (X := X) (x₀ := x₀) h h' hh hh' hl hr).toFun =
       precompContinuousMap h hh := (rfl)
+
 @[simp, grind =] theorem precompHomotopyEquiv_apply (h : C(A, B)) (h' : C(B, A))
     (hh : h a₀ = b₀) (hh' : h' b₀ = a₀)
     (hl : (h'.comp h).HomotopicRel (_root_.ContinuousMap.id A) {a₀})
     (hr : (h.comp h').HomotopicRel (_root_.ContinuousMap.id B) {b₀})
     (f : TauCeti.BasedMap B X b₀ x₀) :
     precompHomotopyEquiv h h' hh hh' hl hr f = precomp h hh f := (rfl)
+
 @[simp, grind =] theorem precompHomotopyEquiv_symm_apply (h : C(A, B)) (h' : C(B, A))
     (hh : h a₀ = b₀) (hh' : h' b₀ = a₀)
     (hl : (h'.comp h).HomotopicRel (_root_.ContinuousMap.id A) {a₀})
     (hr : (h.comp h').HomotopicRel (_root_.ContinuousMap.id B) {b₀})
     (f : TauCeti.BasedMap A X a₀ x₀) :
     (precompHomotopyEquiv h h' hh hh' hl hr).symm f = precomp h' hh' f := (rfl)
+
 /-- `PaperLib.BasedMap.precompHomotopyEquiv` maps `const B b₀ x₀` to `const A a₀ x₀`. -/
 @[grind =] theorem precompHomotopyEquiv_const (h : C(A, B)) (h' : C(B, A))
     (hh : h a₀ = b₀) (hh' : h' b₀ = a₀)

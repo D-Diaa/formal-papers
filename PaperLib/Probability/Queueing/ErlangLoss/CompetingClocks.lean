@@ -769,13 +769,16 @@ private theorem witness_prod_expMeasure_integral_min :
   rw [hint, hmgf]; norm_num
 
 private lemma witness_fin2_rates_pos (i : Fin 2) : 0 < (i : ℝ) + 1 := by fin_cases i <;> norm_num
+
 private lemma witness_fin2_rates_sum : (∑ i : Fin 2, ((i : ℝ) + 1)) = 3 := by
   rw [Fin.sum_univ_two]; norm_num
+
 private lemma witness_fin2_iIndepFun : iIndepFun (fun (i : Fin 2) (x : Fin 2 → ℝ) ↦ x i)
     (Measure.pi fun i : Fin 2 ↦ expMeasure ((i : ℝ) + 1)) := by
   have _ := fun i ↦ isProbabilityMeasure_expMeasure (witness_fin2_rates_pos i)
   exact iIndepFun_pi (μ := fun i : Fin 2 ↦ expMeasure ((i : ℝ) + 1))
     fun _ ↦ measurable_id.aemeasurable
+
 private lemma witness_fin2_hasLaw (i : Fin 2) :
     HasLaw (fun x : Fin 2 → ℝ ↦ x i) (expMeasure ((i : ℝ) + 1))
       (Measure.pi fun j : Fin 2 ↦ expMeasure ((j : ℝ) + 1)) := by

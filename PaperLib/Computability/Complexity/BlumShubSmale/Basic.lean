@@ -90,10 +90,13 @@ namespace BSSShiftDir
 
 /-- Integer displacement of the tape head (`-1` for `left`, `1` for `right`). -/
 @[expose] def delta : BSSShiftDir → ℤ | .left => -1 | .right => 1
+
 /-- Definitional unfolding lemma for `BSSShiftDir.delta`. -/
 lemma delta_def (d : BSSShiftDir) :
     d.delta = match d with | .left => -1 | .right => 1 := by cases d <;> rfl
+
 @[simp, grind =] lemma delta_left : BSSShiftDir.left.delta = -1 := rfl
+
 @[simp, grind =] lemma delta_right : BSSShiftDir.right.delta = 1 := rfl
 
 end BSSShiftDir
@@ -118,13 +121,18 @@ namespace BSSOp
 /-- Relative destination offset `dst : ℤ` modified by a `BSSOp`. -/
 @[expose] def dst {R : Type*} : BSSOp R → ℤ
   | .const d _ => d | .copy d _ => d | .add d _ _ => d | .sub d _ _ => d | .mul d _ _ => d
+
 @[simp, grind =] lemma dst_const {R : Type*} (d : ℤ) (c : R) : (BSSOp.const d c).dst = d := rfl
+
 @[simp, grind =] lemma dst_copy {R : Type*} (d s : ℤ) :
     (BSSOp.copy d s : BSSOp R).dst = d := rfl
+
 @[simp, grind =] lemma dst_add {R : Type*} (d s₁ s₂ : ℤ) :
     (BSSOp.add d s₁ s₂ : BSSOp R).dst = d := rfl
+
 @[simp, grind =] lemma dst_sub {R : Type*} (d s₁ s₂ : ℤ) :
     (BSSOp.sub d s₁ s₂ : BSSOp R).dst = d := rfl
+
 @[simp, grind =] lemma dst_mul {R : Type*} (d s₁ s₂ : ℤ) :
     (BSSOp.mul d s₁ s₂ : BSSOp R).dst = d := rfl
 
@@ -135,27 +143,36 @@ namespace BSSOp
   | .add _ src₁ src₂ => tape (head + src₁) + tape (head + src₂)
   | .sub _ src₁ src₂ => tape (head + src₁) - tape (head + src₂)
   | .mul _ src₁ src₂ => tape (head + src₁) * tape (head + src₂)
+
 @[simp, grind =] lemma value_const {R : Type*} [Ring R] (head d : ℤ) (c : R) (tape : ℤ → R) :
     (BSSOp.const d c).value head tape = c := rfl
+
 @[simp, grind =] lemma value_copy {R : Type*} [Ring R] (head d s : ℤ) (tape : ℤ → R) :
     (BSSOp.copy d s : BSSOp R).value head tape = tape (head + s) := rfl
+
 @[simp, grind =] lemma value_add {R : Type*} [Ring R] (head d s₁ s₂ : ℤ) (tape : ℤ → R) :
     (BSSOp.add d s₁ s₂ : BSSOp R).value head tape = tape (head + s₁) + tape (head + s₂) := rfl
+
 @[simp, grind =] lemma value_sub {R : Type*} [Ring R] (head d s₁ s₂ : ℤ) (tape : ℤ → R) :
     (BSSOp.sub d s₁ s₂ : BSSOp R).value head tape = tape (head + s₁) - tape (head + s₂) := rfl
+
 @[simp, grind =] lemma value_mul {R : Type*} [Ring R] (head d s₁ s₂ : ℤ) (tape : ℤ → R) :
     (BSSOp.mul d s₁ s₂ : BSSOp R).value head tape = tape (head + s₁) * tape (head + s₂) := rfl
 
 /-- Apply `op` at tape head `head` to `tape`, updating cell `head + op.dst` only. -/
 @[expose] def apply {R : Type*} [Ring R] (head : ℤ) (op : BSSOp R) (tape : ℤ → R) : ℤ → R :=
   fun i ↦ if i = head + op.dst then op.value head tape else tape i
+
 /-- Definitional unfolding lemma for `BSSOp.apply`. -/
 lemma apply_def {R : Type*} [Ring R] (head : ℤ) (op : BSSOp R) (tape : ℤ → R) (i : ℤ) :
     op.apply head tape i = if i = head + op.dst then op.value head tape else tape i := rfl
+
 @[simp, grind =] lemma apply_self {R : Type*} [Ring R] (head : ℤ) (op : BSSOp R) (tape : ℤ → R) :
     op.apply head tape (head + op.dst) = op.value head tape := ite_eq_left rfl
+
 @[simp, grind =] lemma apply_zero_self {R : Type*} [Ring R] (op : BSSOp R) (tape : ℤ → R) :
     op.apply 0 tape op.dst = op.value 0 tape := by simpa only [zero_add] using apply_self 0 op tape
+
 @[simp, grind =] lemma apply_of_ne {R : Type*} [Ring R] (head : ℤ) (op : BSSOp R) (tape : ℤ → R)
     {i : ℤ} (hi : i ≠ head + op.dst) : op.apply head tape i = tape i := ite_eq_right hi
 
@@ -206,15 +223,19 @@ section Semantics
 /-- Embed an input vector `x : Fin N → R` onto `ℤ → R` at `0, ..., N - 1`, padded by `0`. -/
 @[expose] def initTape {R : Type*} [Zero R] {N : ℕ} (x : Fin N → R) (i : ℤ) : R :=
   if h : 0 ≤ i ∧ i < (N : ℤ) then x ⟨i.toNat, by omega⟩ else 0
+
 /-- Definitional unfolding lemma for `initTape`. -/
 lemma initTape_def {R : Type*} [Zero R] {N : ℕ} (x : Fin N → R) (i : ℤ) :
     initTape x i = if h : 0 ≤ i ∧ i < (N : ℤ) then x ⟨i.toNat, by omega⟩ else 0 := rfl
+
 @[simp, grind =] lemma initTape_coe_fin {R : Type*} [Zero R] {N : ℕ} (x : Fin N → R)
     (j : Fin N) : initTape x (j.1 : ℤ) = x j := by
   rw [initTape_def, dite_eq_left ⟨Nat.cast_nonneg j.1, Int.ofNat_lt.mpr j.2⟩]
   simp
+
 @[simp, grind =] lemma initTape_of_lt_zero {R : Type*} [Zero R] {N : ℕ} (x : Fin N → R) {i : ℤ}
     (hi : i < 0) : initTape x i = 0 := dite_eq_right fun h ↦ absurd h.1 (not_le.mpr hi)
+
 @[simp, grind =] lemma initTape_of_ge {R : Type*} [Zero R] {N : ℕ} (x : Fin N → R) {i : ℤ}
     (hi : (N : ℤ) ≤ i) : initTape x i = 0 := dite_eq_right fun h ↦ absurd h.2 (not_lt.mpr hi)
 
@@ -224,10 +245,13 @@ namespace BSSMachine
 tape `initTape x`. -/
 @[expose] def initConfig {R : Type*} [Zero R] {N K : ℕ} (M : BSSMachine R N K) (x : Fin N → R) :
     BSSConfig R M.numNodes := ⟨M.start, 0, initTape x⟩
+
 @[simp, grind =] lemma initConfig_node {R : Type*} [Zero R] {N K : ℕ} (M : BSSMachine R N K)
     (x : Fin N → R) : (M.initConfig x).node = M.start := rfl
+
 @[simp, grind =] lemma initConfig_head {R : Type*} [Zero R] {N K : ℕ} (M : BSSMachine R N K)
     (x : Fin N → R) : (M.initConfig x).head = 0 := rfl
+
 @[simp, grind =] lemma initConfig_tape {R : Type*} [Zero R] {N K : ℕ} (M : BSSMachine R N K)
     (x : Fin N → R) : (M.initConfig x).tape = initTape x := rfl
 
@@ -250,22 +274,28 @@ variable {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ} (M : BSSMachine R N K)
   (cfg : BSSConfig R M.numNodes)
 lemma step_of_input {next : Fin M.numNodes} (h : M.nodes cfg.node = .input next) :
     M.step cfg = Sum.inr ⟨next, cfg.head, cfg.tape⟩ := by classical simp [step, h]
+
 lemma step_of_compute {op : BSSOp R} {next : Fin M.numNodes}
     (h : M.nodes cfg.node = .compute op next) :
     M.step cfg = Sum.inr ⟨next, cfg.head, op.apply cfg.head cfg.tape⟩ := by classical simp [step, h]
+
 lemma step_of_branch_lt {src : ℤ} {l e g : Fin M.numNodes}
     (h : M.nodes cfg.node = .branch src l e g) (hv : cfg.tape (cfg.head + src) < 0) :
     M.step cfg = Sum.inr ⟨l, cfg.head, cfg.tape⟩ := by classical simp [step, h, ite_eq_left hv]
+
 lemma step_of_branch_eq {src : ℤ} {l e g : Fin M.numNodes}
     (h : M.nodes cfg.node = .branch src l e g) (hv : cfg.tape (cfg.head + src) = 0) :
     M.step cfg = Sum.inr ⟨e, cfg.head, cfg.tape⟩ := by classical simp [step, h, hv]
+
 lemma step_of_branch_gt {src : ℤ} {l e g : Fin M.numNodes}
     (h : M.nodes cfg.node = .branch src l e g) (hv : 0 < cfg.tape (cfg.head + src)) :
     M.step cfg = Sum.inr ⟨g, cfg.head, cfg.tape⟩ := by
   classical simp [step, h, ite_eq_right (not_lt.mpr (le_of_lt hv)), ite_eq_right (ne_of_gt hv)]
+
 lemma step_of_shift {dir : BSSShiftDir} {next : Fin M.numNodes}
     (h : M.nodes cfg.node = .shift dir next) :
     M.step cfg = Sum.inr ⟨next, cfg.head + dir.delta, cfg.tape⟩ := by classical simp [step, h]
+
 lemma step_of_output (h : M.nodes cfg.node = .output) :
     M.step cfg = Sum.inl (fun j : Fin K ↦ cfg.tape (cfg.head + (j.1 : ℤ))) := by
   classical simp [step, h]
@@ -280,13 +310,16 @@ end StepLemmas
 
 @[simp, grind =] lemma runFrom_zero {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (M : BSSMachine R N K) (cfg : BSSConfig R M.numNodes) : M.runFrom 0 cfg = none := rfl
+
 lemma runFrom_succ {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ} (M : BSSMachine R N K)
     (n : ℕ) (cfg : BSSConfig R M.numNodes) :
     M.runFrom (n + 1) cfg =
       match M.step cfg with | .inl out => some out | .inr nextCfg => M.runFrom n nextCfg := rfl
+
 lemma runFrom_succ_of_step_inl {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (M : BSSMachine R N K) (n : ℕ) {cfg : BSSConfig R M.numNodes} {out : Fin K → R}
     (h : M.step cfg = .inl out) : M.runFrom (n + 1) cfg = some out := by rw [runFrom_succ, h]
+
 lemma runFrom_succ_of_step_inr {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (M : BSSMachine R N K) (n : ℕ) {cfg nextCfg : BSSConfig R M.numNodes}
     (h : M.step cfg = .inr nextCfg) : M.runFrom (n + 1) cfg = M.runFrom n nextCfg := by
@@ -296,6 +329,7 @@ lemma runFrom_succ_of_step_inr {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
 @[expose] noncomputable def runSteps {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (M : BSSMachine R N K) (n : ℕ) (x : Fin N → R) : Option (Fin K → R) :=
   M.runFrom n (M.initConfig x)
+
 /-- Definitional unfolding lemma for `BSSMachine.runSteps`. -/
 lemma runSteps_def {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ} (M : BSSMachine R N K)
     (n : ℕ) (x : Fin N → R) : M.runSteps n x = M.runFrom n (M.initConfig x) := rfl
@@ -343,6 +377,7 @@ theorem runSteps_unique {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ} (M : BS
 @[expose] noncomputable def eval {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (M : BSSMachine R N K) (x : Fin N → R) : Part (Fin K → R) :=
   M.evalFrom (M.initConfig x)
+
 /-- Definitional unfolding lemma for `BSSMachine.eval`. -/
 lemma eval_def {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ} (M : BSSMachine R N K)
     (x : Fin N → R) : M.eval x = M.evalFrom (M.initConfig x) := rfl
@@ -409,10 +444,12 @@ section ComputabilityPredicates
 BSS machine `M : BSSMachine R N K` whose evaluation agrees with `f` pointwise. -/
 @[expose] def IsBSSPartialComputable {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (f : (Fin N → R) →. (Fin K → R)) : Prop := ∃ M : BSSMachine R N K, ∀ x, M.eval x = f x
+
 /-- Definitional unfolding lemma for `IsBSSPartialComputable`. -/
 lemma isBSSPartialComputable_def {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (f : (Fin N → R) →. (Fin K → R)) :
     IsBSSPartialComputable f = ∃ M : BSSMachine R N K, ∀ x, M.eval x = f x := rfl
+
 @[grind =] theorem isBSSPartialComputable_iff {R : Type*} [Ring R] [LinearOrder R]
     {N K : ℕ} {f : (Fin N → R) →. (Fin K → R)} :
     IsBSSPartialComputable f ↔ ∃ M : BSSMachine R N K, ∀ x, M.eval x = f x := Iff.rfl
@@ -421,10 +458,12 @@ lemma isBSSPartialComputable_def {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ
 `M : BSSMachine R N K` halting on every `x` with output `f x`. -/
 @[expose] def IsBSSComputable {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (f : (Fin N → R) → (Fin K → R)) : Prop := ∃ M : BSSMachine R N K, ∀ x, f x ∈ M.eval x
+
 /-- Definitional unfolding lemma for `IsBSSComputable`. -/
 lemma isBSSComputable_def {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     (f : (Fin N → R) → (Fin K → R)) :
     IsBSSComputable f = ∃ M : BSSMachine R N K, ∀ x, f x ∈ M.eval x := rfl
+
 @[grind =] theorem isBSSComputable_iff {R : Type*} [Ring R] [LinearOrder R] {N K : ℕ}
     {f : (Fin N → R) → (Fin K → R)} :
     IsBSSComputable f ↔ ∃ M : BSSMachine R N K, ∀ x, f x ∈ M.eval x := Iff.rfl
@@ -442,11 +481,13 @@ outputting `1` on `A` and `0` on `Aᶜ`. -/
     (A : Set (Fin N → R)) : Prop :=
   ∃ M : BSSMachine R N 1,
     ∀ x, (fun _ : Fin 1 ↦ @ite R (x ∈ A) (Classical.propDecidable (x ∈ A)) 1 0) ∈ M.eval x
+
 /-- Definitional unfolding lemma for `IsBSSDecidable`. -/
 lemma isBSSDecidable_def {R : Type*} [Ring R] [LinearOrder R] {N : ℕ} (A : Set (Fin N → R)) :
     IsBSSDecidable A = ∃ M : BSSMachine R N 1,
       ∀ x, (fun _ : Fin 1 ↦ @ite R (x ∈ A) (Classical.propDecidable (x ∈ A)) 1 0) ∈ M.eval x :=
   rfl
+
 @[grind =] theorem isBSSDecidable_iff {R : Type*} [Ring R] [LinearOrder R] {N : ℕ}
     {A : Set (Fin N → R)} :
     IsBSSDecidable A ↔ ∃ M : BSSMachine R N 1,
@@ -472,10 +513,12 @@ theorem isBSSDecidable_iff_exists_eval {R : Type*} [Ring R] [LinearOrder R] {N :
 BSS machine `M : BSSMachine R N 0`. -/
 @[expose] def IsBSSSemidecidable {R : Type*} [Ring R] [LinearOrder R] {N : ℕ}
     (A : Set (Fin N → R)) : Prop := ∃ M : BSSMachine R N 0, ∀ x, (M.eval x).Dom ↔ x ∈ A
+
 /-- Definitional unfolding lemma for `IsBSSSemidecidable`. -/
 lemma isBSSSemidecidable_def {R : Type*} [Ring R] [LinearOrder R] {N : ℕ}
     (A : Set (Fin N → R)) :
     IsBSSSemidecidable A = ∃ M : BSSMachine R N 0, ∀ x, (M.eval x).Dom ↔ x ∈ A := rfl
+
 @[grind =] theorem isBSSSemidecidable_iff {R : Type*} [Ring R] [LinearOrder R] {N : ℕ}
     {A : Set (Fin N → R)} :
     IsBSSSemidecidable A ↔ ∃ M : BSSMachine R N 0, ∀ x, (M.eval x).Dom ↔ x ∈ A := Iff.rfl
@@ -485,11 +528,13 @@ under coordinate reindexing along `Fintype.equivFin ι` is BSS-decidable. -/
 @[expose] def IsBSSDecidableOn {R : Type*} [Ring R] [LinearOrder R] {ι : Type*} [Fintype ι]
     (A : Set (ι → R)) : Prop :=
   IsBSSDecidable ((fun y : Fin (Fintype.card ι) → R ↦ y ∘ Fintype.equivFin ι) ⁻¹' A)
+
 /-- Definitional unfolding lemma for `IsBSSDecidableOn`. -/
 lemma isBSSDecidableOn_def {R : Type*} [Ring R] [LinearOrder R] {ι : Type*} [Fintype ι]
     (A : Set (ι → R)) :
     IsBSSDecidableOn A =
       IsBSSDecidable ((fun y : Fin (Fintype.card ι) → R ↦ y ∘ Fintype.equivFin ι) ⁻¹' A) := rfl
+
 @[grind =] theorem isBSSDecidableOn_iff {R : Type*} [Ring R] [LinearOrder R] {ι : Type*}
     [Fintype ι] {A : Set (ι → R)} :
     IsBSSDecidableOn A ↔
@@ -500,12 +545,14 @@ under coordinate reindexing along `Fintype.equivFin ι` is BSS-semidecidable. -/
 @[expose] def IsBSSSemidecidableOn {R : Type*} [Ring R] [LinearOrder R] {ι : Type*} [Fintype ι]
     (A : Set (ι → R)) : Prop :=
   IsBSSSemidecidable ((fun y : Fin (Fintype.card ι) → R ↦ y ∘ Fintype.equivFin ι) ⁻¹' A)
+
 /-- Definitional unfolding lemma for `IsBSSSemidecidableOn`. -/
 lemma isBSSSemidecidableOn_def {R : Type*} [Ring R] [LinearOrder R] {ι : Type*} [Fintype ι]
     (A : Set (ι → R)) :
     IsBSSSemidecidableOn A =
       IsBSSSemidecidable ((fun y : Fin (Fintype.card ι) → R ↦ y ∘ Fintype.equivFin ι) ⁻¹' A) :=
   rfl
+
 @[grind =] theorem isBSSSemidecidableOn_iff {R : Type*} [Ring R] [LinearOrder R]
     {ι : Type*} [Fintype ι] {A : Set (ι → R)} :
     IsBSSSemidecidableOn A ↔

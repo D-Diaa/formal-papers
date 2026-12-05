@@ -75,6 +75,7 @@ theorem spectrum_conj_continuousLinearEquiv (e : E ≃L[𝕜] F) (T : E →L[�
       ((e : E →L[𝕜] F) ∘L (algebraMap 𝕜 (E →L[𝕜] E) μ - T) ∘L (e.symm : F →L[𝕜] E)) ∘L
       (e : E →L[𝕜] F) := by ext x; simp
   exact hback ▸ isUnit_conj_imp e.symm h
+
 /-- Conjugating a bounded endomorphism by a continuous linear equivalence preserves its Fredholm
 essential spectrum. -/
 theorem essentialSpectrum_conj_continuousLinearEquiv (e : E ≃L[𝕜] F) (T : E →L[𝕜] E) :
@@ -97,6 +98,7 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
 theorem spectrum_conj_linearIsometryEquiv (e : E ≃ₗᵢ[𝕜] F) (T : E →L[𝕜] E) :
     spectrum 𝕜 ((e : E →L[𝕜] F) ∘L T ∘L (e.symm : F →L[𝕜] E)) = spectrum 𝕜 T :=
   spectrum_conj_continuousLinearEquiv e.toContinuousLinearEquiv T
+
 /-- Conjugating a bounded endomorphism by a linear isometry equivalence preserves its essential
 spectrum. -/
 theorem essentialSpectrum_conj_linearIsometryEquiv (e : E ≃ₗᵢ[𝕜] F) (T : E →L[𝕜] E) :
@@ -111,6 +113,7 @@ private theorem essentialSpectrum_eq_empty_of_finiteDimensional [CompleteSpace �
     [FiniteDimensional 𝕜 E] (T : E →L[𝕜] E) : essentialSpectrum 𝕜 T = ∅ := by
   ext μ; simp only [mem_essentialSpectrum_iff, mem_empty_iff_false, iff_false, not_not]
   exact isFredholm_of_finiteDimensional _
+
 /-- On an infinite-dimensional real or complex Banach space, every compact operator has Fredholm
 essential spectrum equal to `{0}`. -/
 theorem essentialSpectrum_eq_singleton_zero_of_isCompactOperator [IsRCLikeNormedField 𝕜]
@@ -129,6 +132,7 @@ theorem essentialSpectrum_eq_singleton_zero_of_isCompactOperator [IsRCLikeNormed
         by ext x; change -((μ : 𝕜) • (-(μ⁻¹ • x))) = x; simp [smul_smul, mul_inv_cancel₀ hμ],
         by ext x; change -((μ⁻¹ : 𝕜) • (-(μ • x))) = x; simp [smul_smul, inv_mul_cancel₀ hμ]⟩, rfl⟩
     exact hu.isWeyl.isFredholm
+
 /-- On an infinite-dimensional real or complex Banach space, `0` lies in the spectrum of every
 compact operator. -/
 theorem zero_mem_spectrum_of_isCompactOperator_not_finiteDimensional [IsRCLikeNormedField 𝕜]
@@ -136,6 +140,7 @@ theorem zero_mem_spectrum_of_isCompactOperator_not_finiteDimensional [IsRCLikeNo
     (hK : IsCompactOperator K) : (0 : 𝕜) ∈ spectrum 𝕜 K :=
   essentialSpectrum_subset_spectrum K <| by
     rw [essentialSpectrum_eq_singleton_zero_of_isCompactOperator hE hK]; exact mem_singleton 0
+
 /-- For a compact operator on an infinite-dimensional real or complex Banach space,
 `spectrum 𝕜 K \ essentialSpectrum 𝕜 K` consists precisely of the nonzero eigenvalues of `K`. -/
 theorem mem_spectrum_diff_essentialSpectrum_of_isCompactOperator_iff [IsRCLikeNormedField 𝕜]
@@ -174,6 +179,7 @@ theorem exists_ne_zero_mem_spectrum_of_ne_zero {K : H →L[ℂ] H}
     rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; exact LinearMap.mem_ker.mpr (hzero i)
   have hcl := Submodule.topologicalClosure_minimal _ hker K.isClosed_ker
   rw [b.dense_span] at hcl; exact hcl (Submodule.mem_top (x := x))
+
 /-- For a compact self-adjoint operator `K` on an infinite-dimensional complex Hilbert space,
 `spectrum ℂ K \ essentialSpectrum ℂ K` is empty if and only if `K = 0`. -/
 theorem spectrum_diff_essentialSpectrum_eq_empty_iff_eq_zero
@@ -187,6 +193,7 @@ theorem spectrum_diff_essentialSpectrum_eq_empty_iff_eq_zero
   · subst h0
     have : Nontrivial H := not_subsingleton_iff_nontrivial.mp fun _ ↦ hH inferInstance
     simp [spectrum.zero_eq]
+
 /-- For a compact self-adjoint operator `K` on an infinite-dimensional complex Hilbert space,
 `spectrum ℂ K \ essentialSpectrum ℂ K` is nonempty if and only if `K ≠ 0`. -/
 theorem spectrum_diff_essentialSpectrum_nonempty_iff_ne_zero
@@ -195,6 +202,7 @@ theorem spectrum_diff_essentialSpectrum_nonempty_iff_ne_zero
     (spectrum ℂ K \ essentialSpectrum ℂ K).Nonempty ↔ K ≠ 0 := by
   rw [nonempty_iff_ne_empty, not_iff_not]
   exact spectrum_diff_essentialSpectrum_eq_empty_iff_eq_zero hH hK hsa
+
 /-- Every spectral value of a positive compact operator on a complex Hilbert space has nonnegative
 real part. -/
 theorem re_nonneg_of_mem_spectrum_of_isPositive {K : H →L[ℂ] H}
@@ -302,6 +310,7 @@ theorem mem_essentialSpectrum_diagonalCLM_iff (d : ℓ^∞(ι, 𝕜)) (μ : 𝕜
       rw [norm_sub_rev (u m - u n)] at h1
       have h2 := (norm_sub_le _ _).trans (add_le_add (hBT_bound m) (hBT_bound n)); linarith
     rw [dist_eq_norm] at hlt; change ‖K (u m) - K (u n)‖ < 1 / 2 at hlt; linarith
+
 /-- Characterization of `essentialSpectrum 𝕜 (lp.diagonalCLM d)` as accumulation points of
 `Set.range d` together with eigenvalues of infinite multiplicity. -/
 theorem mem_essentialSpectrum_diagonalCLM_iff_accPt_or_infinite (d : ℓ^∞(ι, 𝕜)) (μ : 𝕜) :
@@ -342,6 +351,7 @@ private lemma clm_apply_eq_zero_of_hilbertBasis {ι E F : Type*} [NormedAddCommG
     rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; exact LinearMap.mem_ker.mpr (hf i)
   have hcl := Submodule.topologicalClosure_minimal _ hker f.isClosed_ker
   rw [b.dense_span] at hcl; exact LinearMap.mem_ker.mp (hcl (Submodule.mem_top (x := x)))
+
 /-- Pure tensors `tmul 𝕜 (b₁ i) (b₂ j)` of two Hilbert bases form an orthonormal family in
 `HilbertTensor 𝕜 H₁ H₂`. -/
 theorem orthonormal_tmul_hilbertBasis (b₁ : HilbertBasis ι₁ 𝕜 H₁) (b₂ : HilbertBasis ι₂ 𝕜 H₂) :
@@ -355,6 +365,7 @@ theorem orthonormal_tmul_hilbertBasis (b₁ : HilbertBasis ι₁ 𝕜 H₁) (b�
   · simp [h1, h2, show p ≠ q from fun h ↦ h2 (congrArg Prod.snd h)]
   · simp [h1, show p ≠ q from fun h ↦ h1 (congrArg Prod.fst h)]
   · simp [h1, show p ≠ q from fun h ↦ h1 (congrArg Prod.fst h)]
+
 /-- The orthogonal complement of the span of pure tensors `tmul 𝕜 (b₁ i) (b₂ j)` is `⊥`. -/
 theorem orthogonal_span_tmul_hilbertBasis_eq_bot (b₁ : HilbertBasis ι₁ 𝕜 H₁)
     (b₂ : HilbertBasis ι₂ 𝕜 H₂) :
@@ -368,21 +379,25 @@ theorem orthogonal_span_tmul_hilbertBasis_eq_bot (b₁ : HilbertBasis ι₁ 𝕜
   refine ext_inner_tmul_right fun x y ↦ ?_; rw [inner_zero_left]
   simpa using clm_apply_eq_zero_of_hilbertBasis b₁ ((innerSL 𝕜 u).comp (tmulLeft 𝕜 y))
     (fun i ↦ by simpa using h1 i y) x
+
 /-- Product Hilbert basis `(i, j) ↦ tmul 𝕜 (b₁ i) (b₂ j)` of `HilbertTensor 𝕜 H₁ H₂`. -/
 noncomputable def tensorHilbertBasis (b₁ : HilbertBasis ι₁ 𝕜 H₁) (b₂ : HilbertBasis ι₂ 𝕜 H₂) :
     HilbertBasis (ι₁ × ι₂) 𝕜 (HilbertTensor 𝕜 H₁ H₂) :=
   HilbertBasis.mkOfOrthogonalEqBot (orthonormal_tmul_hilbertBasis b₁ b₂)
     (orthogonal_span_tmul_hilbertBasis_eq_bot b₁ b₂)
+
 /-- Definitional unfolding of `tensorHilbertBasis`. -/
 theorem tensorHilbertBasis_def (b₁ : HilbertBasis ι₁ 𝕜 H₁) (b₂ : HilbertBasis ι₂ 𝕜 H₂) :
     tensorHilbertBasis b₁ b₂ =
       HilbertBasis.mkOfOrthogonalEqBot (orthonormal_tmul_hilbertBasis b₁ b₂)
         (orthogonal_span_tmul_hilbertBasis_eq_bot b₁ b₂) := by rfl
+
 /-- Evaluation of `tensorHilbertBasis b₁ b₂` at `(i, j)` gives `tmul 𝕜 (b₁ i) (b₂ j)`. -/
 @[simp, grind =] theorem tensorHilbertBasis_apply (b₁ : HilbertBasis ι₁ 𝕜 H₁)
     (b₂ : HilbertBasis ι₂ 𝕜 H₂) (p : ι₁ × ι₂) :
     tensorHilbertBasis b₁ b₂ p = tmul 𝕜 (b₁ p.1) (b₂ p.2) := by
   rw [tensorHilbertBasis_def, HilbertBasis.coe_mkOfOrthogonalEqBot]
+
 /-- Coordinates of a pure tensor in `tensorHilbertBasis b₁ b₂` are products of factor
 coordinates. -/
 @[simp, grind =] theorem tensorHilbertBasis_repr_tmul (b₁ : HilbertBasis ι₁ 𝕜 H₁)
@@ -390,6 +405,7 @@ coordinates. -/
     (tensorHilbertBasis b₁ b₂).repr (tmul 𝕜 x y) p = b₁.repr x p.1 * b₂.repr y p.2 := by
   rw [HilbertBasis.repr_apply_apply, HilbertBasis.repr_apply_apply,
     HilbertBasis.repr_apply_apply, tensorHilbertBasis_apply, inner_tmul]
+
 /-- Applying `(tensorHilbertBasis b₁ b₂).repr.symm` to a single coordinate vector recovers
 `tmul 𝕜 (b₁ p.1) (b₂ p.2)`. -/
 theorem tensorHilbertBasis_repr_symm_single [DecidableEq ι₁] [DecidableEq ι₂]
@@ -408,6 +424,7 @@ private theorem finite_iff_finiteDimensional_of_hilbertBasis {ι H : Type*}
     Finite ι ↔ FiniteDimensional 𝕜 H := by
   refine ⟨fun _ ↦ ?_, fun _ ↦ b.orthonormal.linearIndependent.finite⟩
   have : Fintype ι := Fintype.ofFinite ι; exact Module.Finite.of_basis b.toOrthonormalBasis.toBasis
+
 /-- The completed Hilbert tensor product of two finite-dimensional Hilbert spaces is
 finite-dimensional. -/
 theorem finiteDimensional_of_finiteDimensional [FiniteDimensional 𝕜 H₁]
@@ -446,6 +463,7 @@ private lemma exists_hasFiniteRange_norm_sub_le_of_isCompactOperator {X Y : Type
       hmnorm.le
   exact hle_mk.trans (((W.mkQL.comp A).le_opNorm x).trans
     (mul_le_mul_of_nonneg_right hWnorm (norm_nonneg x)))
+
 /-- The completed tensor product of two finite-rank bounded operators has finite range. -/
 theorem hasFiniteRange_mapL {A : E₁ →L[𝕜] F₁} {B : E₂ →L[𝕜] F₂}
     (hA : LinearMap.HasFiniteRange (A : E₁ →ₗ[𝕜] F₁))
@@ -483,6 +501,7 @@ theorem hasFiniteRange_mapL {A : E₁ →L[𝕜] F₁} {B : E₂ →L[𝕜] F₂
       (LinearMap.range (mapL A B : HilbertTensor 𝕜 E₁ E₂ →ₗ[𝕜] HilbertTensor 𝕜 F₁ F₂)) :=
     Submodule.finiteDimensional_of_le hle
   exact Module.Finite.iff_fg.mp inferInstance
+
 /-- The completed tensor product `mapL A B` of two compact operators between inner product spaces
 over `ℝ` or `ℂ` is compact. -/
 theorem isCompactOperator_mapL {A : E₁ →L[𝕜] F₁} {B : E₂ →L[𝕜] F₂}
@@ -521,12 +540,14 @@ theorem isCompactOperator_mapL {A : E₁ →L[𝕜] F₁} {B : E₂ →L[𝕜] F
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   exact isCompactOperator_of_tendsto htend (Eventually.of_forall fun n ↦
     (hasFiniteRange_mapL (hR₁ n) (hR₂ n)).isCompactOperator)
+
 /-- If `A` is compact and `F₂` is finite-dimensional, then `mapL A B` is compact. -/
 theorem isCompactOperator_mapL_of_isCompactOperator_left_finiteDimensional
     [FiniteDimensional 𝕜 F₂] {A : E₁ →L[𝕜] F₁} (hA : IsCompactOperator A) (B : E₂ →L[𝕜] F₂) :
     IsCompactOperator (mapL A B) :=
   isCompactOperator_mapL hA (LinearMap.HasFiniteRange.isCompactOperator
     (Module.Finite.iff_fg.mp (inferInstance : Module.Finite 𝕜 (LinearMap.range (B : E₂ →ₗ[𝕜] F₂)))))
+
 /-- If `B` is compact and `F₁` is finite-dimensional, then `mapL A B` is compact. -/
 theorem isCompactOperator_mapL_of_isCompactOperator_right_finiteDimensional
     [FiniteDimensional 𝕜 F₁] (A : E₁ →L[𝕜] F₁) {B : E₂ →L[𝕜] F₂} (hB : IsCompactOperator B) :
@@ -546,30 +567,38 @@ variable {𝕜 H₁ H₂ : Type*} [RCLike 𝕜]
 noncomputable def tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     HilbertTensor 𝕜 H₁ H₂ →L[𝕜] HilbertTensor 𝕜 H₁ H₂ :=
   mapL K₁ (.id 𝕜 H₂) + mapL (.id 𝕜 H₁) K₂
+
 /-- Definitional unfolding of `tensorSumCLM`. -/
 theorem tensorSumCLM_def (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     tensorSumCLM K₁ K₂ = mapL K₁ (.id 𝕜 H₂) + mapL (.id 𝕜 H₁) K₂ := by rfl
+
 /-- Action of `tensorSumCLM K₁ K₂` on completed pure tensors. -/
 @[simp, grind =] theorem tensorSumCLM_tmul (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) (x : H₁)
     (y : H₂) : tensorSumCLM K₁ K₂ (tmul 𝕜 x y) = tmul 𝕜 (K₁ x) y + tmul 𝕜 x (K₂ y) := by
   simp [tensorSumCLM_def]
+
 /-- `tensorSumCLM 0 K₂` equals `mapL (.id 𝕜 H₁) K₂`. -/
 @[simp, grind =] theorem tensorSumCLM_zero_left (K₂ : H₂ →L[𝕜] H₂) :
     tensorSumCLM (0 : H₁ →L[𝕜] H₁) K₂ = mapL (.id 𝕜 H₁) K₂ := by simp [tensorSumCLM_def]
+
 /-- `tensorSumCLM K₁ 0` equals `mapL K₁ (.id 𝕜 H₂)`. -/
 @[simp, grind =] theorem tensorSumCLM_zero_right (K₁ : H₁ →L[𝕜] H₁) :
     tensorSumCLM K₁ (0 : H₂ →L[𝕜] H₂) = mapL K₁ (.id 𝕜 H₂) := by simp [tensorSumCLM_def]
+
 /-- `tensorSumCLM 0 0` is the zero operator. -/
 @[grind =] theorem tensorSumCLM_zero_zero :
     tensorSumCLM (0 : H₁ →L[𝕜] H₁) (0 : H₂ →L[𝕜] H₂) = 0 := by simp [tensorSumCLM_def]
+
 /-- Additivity of `tensorSumCLM` in both arguments simultaneously. -/
 theorem tensorSumCLM_add (A₁ B₁ : H₁ →L[𝕜] H₁) (A₂ B₂ : H₂ →L[𝕜] H₂) :
     tensorSumCLM (A₁ + B₁) (A₂ + B₂) = tensorSumCLM A₁ A₂ + tensorSumCLM B₁ B₂ :=
   hom_ext fun x y ↦ by simp [add_tmul, tmul_add]; abel
+
 /-- Scalar homogeneity of `tensorSumCLM`. -/
 theorem tensorSumCLM_smul (c : 𝕜) (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     tensorSumCLM (c • K₁) (c • K₂) = c • tensorSumCLM K₁ K₂ :=
   hom_ext fun x y ↦ by simp [smul_add]
+
 /-- Operator-norm triangle bound `‖tensorSumCLM K₁ K₂‖ ≤ ‖K₁‖ + ‖K₂‖`. -/
 theorem norm_tensorSumCLM_le (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     ‖tensorSumCLM K₁ K₂‖ ≤ ‖K₁‖ + ‖K₂‖ := by
@@ -579,15 +608,18 @@ theorem norm_tensorSumCLM_le (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[�
       ContinuousLinearMap.norm_id_le))
     ((norm_mapL_le _ K₂).trans (mul_le_of_le_one_left (norm_nonneg K₂)
       ContinuousLinearMap.norm_id_le))
+
 /-- The two summands `mapL K₁ (.id 𝕜 H₂)` and `mapL (.id 𝕜 H₁) K₂` commute. -/
 theorem commute_mapL_left_right (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     Commute (mapL K₁ (.id 𝕜 H₂)) (mapL (.id 𝕜 H₁) K₂) :=
   hom_ext fun x y ↦ by simp [ContinuousLinearMap.mul_def]
+
 /-- Inner product of `tensorSumCLM K₁ K₂` on completed pure tensors. -/
 theorem inner_tensorSumCLM_tmul (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) (x₁ x₂ : H₁) (y₁ y₂ : H₂) :
     ⟪tensorSumCLM K₁ K₂ (tmul 𝕜 x₁ y₁), tmul 𝕜 x₂ y₂⟫_𝕜 =
       ⟪K₁ x₁, x₂⟫_𝕜 * ⟪y₁, y₂⟫_𝕜 + ⟪x₁, x₂⟫_𝕜 * ⟪K₂ y₁, y₂⟫_𝕜 := by
   rw [tensorSumCLM_tmul, inner_add_left, inner_tmul, inner_tmul]
+
 /-- Flipping factors via `commIsometry` intertwines `tensorSumCLM K₁ K₂` and
 `tensorSumCLM K₂ K₁`. -/
 theorem commIsometry_comp_tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
@@ -596,6 +628,7 @@ theorem commIsometry_comp_tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H�
       tensorSumCLM K₂ K₁ ∘L
         (commIsometry 𝕜 H₁ H₂ : HilbertTensor 𝕜 H₁ H₂ →L[𝕜] HilbertTensor 𝕜 H₂ H₁) :=
   hom_ext fun x y ↦ by simp [add_comm]
+
 /-- Conjugating `tensorSumCLM K₁ K₂` by `commIsometry 𝕜 H₁ H₂` yields `tensorSumCLM K₂ K₁`. -/
 theorem commIsometry_conj_tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     (commIsometry 𝕜 H₁ H₂ : HilbertTensor 𝕜 H₁ H₂ →L[𝕜] HilbertTensor 𝕜 H₂ H₁) ∘L
@@ -603,6 +636,7 @@ theorem commIsometry_conj_tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H�
         ((commIsometry 𝕜 H₁ H₂).symm : HilbertTensor 𝕜 H₂ H₁ →L[𝕜] HilbertTensor 𝕜 H₁ H₂) =
       tensorSumCLM K₂ K₁ :=
   hom_ext fun y x ↦ by simp [add_comm]
+
 private lemma re_inner_mapL_id_right_nonneg {K₁ : H₁ →L[𝕜] H₁} (hK₁ : K₁.IsPositive)
     (u : HilbertTensor 𝕜 H₁ H₂) : 0 ≤ RCLike.re ⟪mapL K₁ (.id 𝕜 H₂) u, u⟫_𝕜 := by
   have hclosed : IsClosed {w : HilbertTensor 𝕜 H₁ H₂ |
@@ -658,6 +692,7 @@ private lemma re_inner_mapL_id_right_nonneg {K₁ : H₁ →L[𝕜] H₁} (hK₁
       rw [inner_tmul, horth, mul_zero]
     · intro hj; exact absurd (Finset.mem_univ j) hj
   simp_rw [hterm, map_sum]; exact Finset.sum_nonneg fun j _ ↦ hK₁.re_inner_nonneg_left (v j)
+
 /-- Tensoring a positive operator on the right with the identity yields a positive operator. -/
 theorem isPositive_mapL_id_right [CompleteSpace H₁] {K₁ : H₁ →L[𝕜] H₁} (hK₁ : K₁.IsPositive) :
     (mapL K₁ (.id 𝕜 H₂)).IsPositive := by
@@ -666,6 +701,7 @@ theorem isPositive_mapL_id_right [CompleteSpace H₁] {K₁ : H₁ →L[𝕜] H�
       hK₁.isSelfAdjoint.adjoint_eq],
     fun u ↦ by rw [ContinuousLinearMap.reApplyInnerSelf_apply]
                exact re_inner_mapL_id_right_nonneg hK₁ u⟩
+
 /-- Tensoring a positive operator on the left with the identity yields a positive operator. -/
 theorem isPositive_mapL_id_left [CompleteSpace H₂] {K₂ : H₂ →L[𝕜] H₂} (hK₂ : K₂.IsPositive) :
     (mapL (.id 𝕜 H₁) K₂).IsPositive := by
@@ -687,18 +723,22 @@ variable [CompleteSpace H₁] [CompleteSpace H₂]
 @[simp, grind =] theorem adjoint_tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     (tensorSumCLM K₁ K₂).adjoint = tensorSumCLM K₁.adjoint K₂.adjoint := by
   rw [tensorSumCLM_def, map_add, adjoint_mapL_id_right, adjoint_mapL_id_left, tensorSumCLM_def]
+
 /-- `star` compatibility of `tensorSumCLM K₁ K₂`. -/
 @[simp, grind =] theorem star_tensorSumCLM (K₁ : H₁ →L[𝕜] H₁) (K₂ : H₂ →L[𝕜] H₂) :
     star (tensorSumCLM K₁ K₂) = tensorSumCLM (star K₁) (star K₂) := by
   simp only [ContinuousLinearMap.star_eq_adjoint, adjoint_tensorSumCLM]
+
 /-- `tensorSumCLM K₁ K₂` is self-adjoint whenever `K₁` and `K₂` are self-adjoint. -/
 theorem isSelfAdjoint_tensorSumCLM {K₁ : H₁ →L[𝕜] H₁} {K₂ : H₂ →L[𝕜] H₂}
     (h₁ : IsSelfAdjoint K₁) (h₂ : IsSelfAdjoint K₂) : IsSelfAdjoint (tensorSumCLM K₁ K₂) := by
   rw [isSelfAdjoint_iff, star_tensorSumCLM, h₁.star_eq, h₂.star_eq]
+
 /-- The tensor sum `tensorSumCLM K₁ K₂` of two positive bounded operators is positive. -/
 theorem isPositive_tensorSumCLM {K₁ : H₁ →L[𝕜] H₁} {K₂ : H₂ →L[𝕜] H₂}
     (hK₁ : K₁.IsPositive) (hK₂ : K₂.IsPositive) : (tensorSumCLM K₁ K₂).IsPositive := by
   rw [tensorSumCLM_def]; exact (isPositive_mapL_id_right hK₁).add (isPositive_mapL_id_left hK₂)
+
 /-- Nonnegativity of `RCLike.re ⟪tensorSumCLM K₁ K₂ u, u⟫_𝕜` for positive `K₁` and `K₂`. -/
 theorem re_inner_tensorSumCLM_nonneg {K₁ : H₁ →L[𝕜] H₁} {K₂ : H₂ →L[𝕜] H₂}
     (hK₁ : K₁.IsPositive) (hK₂ : K₂.IsPositive) (u : HilbertTensor 𝕜 H₁ H₂) :
@@ -838,6 +878,7 @@ private lemma exists_tensorSum_diag_data {K₁ : H₁ →L[ℂ] H₁} {K₂ : H�
       rw [hd₁ p.1, hd₂ p.2, map_add, Complex.conj_ofReal, Complex.conj_ofReal]]
   congr 1; rw [← HilbertBasis.repr_apply_apply]
   exact congrArg (fun f : ℓ²(ι₁ × ι₂, ℂ) ↦ f p) (b.repr.apply_symm_apply x)
+
 /-- Joint diagonalization of `tensorSumCLM K₁ K₂` for compact self-adjoint `K₁` and `K₂`. -/
 theorem tensorSumCLM_conj_diagonal {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ] H₂}
     (hK₁ : IsCompactOperator K₁) (hsa₁ : IsSelfAdjoint K₁)
@@ -854,6 +895,7 @@ theorem tensorSumCLM_conj_diagonal {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →
     exists_tensorSum_diag_data hK₁ hsa₁ hK₂ hsa₂
   exact ⟨ι₁, ι₂, b₁, b₂, lam₁, lam₂, d, hK₁b, hK₂b,
     fun p ↦ by rw [hd p, hd₁ p.1, hd₂ p.2], hconj⟩
+
 /-- Exact spectrum of `tensorSumCLM K₁ K₂` for compact self-adjoint `K₁, K₂`:
 `σ(K₁ ⊗ id + id ⊗ K₂) = σ(K₁) + σ(K₂)`. -/
 theorem spectrum_tensorSumCLM {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ] H₂}
@@ -878,6 +920,7 @@ theorem spectrum_tensorSumCLM {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ
     exact closure_minimal (Set.image2_subset subset_closure subset_closure) hclosed
   · rw [← Set.image_prod, ← closure_prod_eq]
     exact (image_closure_subset_closure_image continuous_add).trans_eq (by rw [Set.image_prod])
+
 private lemma essentialSpectrum_tensorSumCLM_subset_union {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ] H₂}
     (hK₁ : IsCompactOperator K₁) (hsa₁ : IsSelfAdjoint K₁)
     (hK₂ : IsCompactOperator K₂) (hsa₂ : IsSelfAdjoint K₂) :
@@ -903,6 +946,7 @@ private lemma essentialSpectrum_tensorSumCLM_subset_union {K₁ : H₁ →L[ℂ]
       by change δ / 2 ≤ ‖d₂ j‖; linarith [hge₁ i, min_le_left δ₁ δ₂]⟩
   exact hμ (δ / 2) (half_pos hδ)
     (((hfin₁ (δ / 2) (half_pos hδ)).prod (hfin₂ (δ / 2) (half_pos hδ))).subset hsub)
+
 private lemma spectrum_left_subset_essentialSpectrum_tensorSumCLM
     (hH₂ : ¬ FiniteDimensional ℂ H₂) {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ] H₂}
     (hK₁ : IsCompactOperator K₁) (hsa₁ : IsSelfAdjoint K₁)
@@ -926,6 +970,7 @@ private lemma spectrum_left_subset_essentialSpectrum_tensorSumCLM
   rintro _ ⟨j, hj, rfl⟩; simp only [Set.mem_ofPred_eq, hd] at hj ⊢
   rw [show d₁ i₀ + d₂ j - μ = (d₁ i₀ - μ) + d₂ j by ring]
   exact (norm_add_le _ _).trans_lt (by linarith)
+
 /-- Essential spectrum in the infinite-infinite regime: `σ_e(T) = σ(K₁) ∪ σ(K₂)`. -/
 theorem essentialSpectrum_tensorSumCLM_of_not_finiteDimensional
     (hH₁ : ¬ FiniteDimensional ℂ H₁) (hH₂ : ¬ FiniteDimensional ℂ H₂)
@@ -938,6 +983,7 @@ theorem essentialSpectrum_tensorSumCLM_of_not_finiteDimensional
     union_subset (spectrum_left_subset_essentialSpectrum_tensorSumCLM hH₂ hK₁ hsa₁ hK₂ hsa₂) <|
       essentialSpectrum_tensorSumCLM_swap K₁ K₂ ▸
         spectrum_left_subset_essentialSpectrum_tensorSumCLM hH₁ hK₂ hsa₂ hK₁ hsa₁
+
 /-- Essential spectrum of `tensorSumCLM K₁ K₂` in the finite-finite regime is empty. -/
 theorem essentialSpectrum_tensorSumCLM_of_finiteDimensional
     [FiniteDimensional ℂ H₁] [FiniteDimensional ℂ H₂]
@@ -945,6 +991,7 @@ theorem essentialSpectrum_tensorSumCLM_of_finiteDimensional
     ContinuousLinearMap.essentialSpectrum ℂ (tensorSumCLM K₁ K₂) = ∅ := by
   have : FiniteDimensional ℂ (HilbertTensor ℂ H₁ H₂) := finiteDimensional_of_finiteDimensional
   exact ContinuousLinearMap.essentialSpectrum_eq_empty_of_finiteDimensional _
+
 /-- Essential spectrum when `H₁` is finite-dimensional and `H₂` is infinite-dimensional:
 `σ_e(tensorSumCLM K₁ K₂) = σ(K₁)`. -/
 theorem essentialSpectrum_tensorSumCLM_of_finiteDimensional_left
@@ -970,6 +1017,7 @@ theorem essentialSpectrum_tensorSumCLM_of_finiteDimensional_left
       by rw [show d₁ i - μ = (d₁ i + d₂ j - μ) - d₂ j by ring]; exact norm_sub_le _ _
     exact ⟨trivial, by change δ / 2 ≤ ‖d₂ j‖; linarith [hge i]⟩
   exact hμ (δ / 2) (half_pos hδ) ((Set.finite_univ.prod (hfin₂ (δ / 2) (half_pos hδ))).subset hsub)
+
 /-- Essential spectrum when `H₁` is infinite-dimensional and `H₂` is finite-dimensional:
 `σ_e(tensorSumCLM K₁ K₂) = σ(K₂)`. -/
 theorem essentialSpectrum_tensorSumCLM_of_finiteDimensional_right
@@ -979,6 +1027,7 @@ theorem essentialSpectrum_tensorSumCLM_of_finiteDimensional_right
     ContinuousLinearMap.essentialSpectrum ℂ (tensorSumCLM K₁ K₂) = spectrum ℂ K₂ := by
   rw [← essentialSpectrum_tensorSumCLM_swap K₁ K₂]
   exact essentialSpectrum_tensorSumCLM_of_finiteDimensional_left hH₁ hsa₂ hK₁ hsa₁
+
 /-- The spectrum of `tensorSumCLM K₁ K₂` is countable for compact self-adjoint `K₁` and `K₂`. -/
 theorem countable_spectrum_tensorSumCLM {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ] H₂}
     (hK₁ : IsCompactOperator K₁) (hsa₁ : IsSelfAdjoint K₁)
@@ -986,6 +1035,7 @@ theorem countable_spectrum_tensorSumCLM {K₁ : H₁ →L[ℂ] H₁} {K₂ : H�
     (spectrum ℂ (tensorSumCLM K₁ K₂)).Countable := by
   rw [spectrum_tensorSumCLM hK₁ hsa₁ hK₂ hsa₂, ← Set.image_prod]
   exact (hK₁.countable_spectrum.prod hK₂.countable_spectrum).image _
+
 /-- `essentialSpectrum ℂ (tensorSumCLM K₁ K₂)` is countable for compact self-adjoint `K₁, K₂`. -/
 theorem countable_essentialSpectrum_tensorSumCLM {K₁ : H₁ →L[ℂ] H₁} {K₂ : H₂ →L[ℂ] H₂}
     (hK₁ : IsCompactOperator K₁) (hsa₁ : IsSelfAdjoint K₁)
@@ -1012,6 +1062,7 @@ theorem spectrum_diff_essentialSpectrum_tensorSumCLM_eq_empty_of_zero_left
   rw [spectrum.zero_eq, image2_singleton_left,
     show (0 + · : ℂ → ℂ) = id from funext zero_add, image_id, Set.sdiff_eq_empty]
   exact subset_union_right
+
 /-- When `K₂ = 0` on infinite-dimensional `H₁, H₂`, `tensorSumCLM K₁ 0` has empty discrete
 spectrum. -/
 theorem spectrum_diff_essentialSpectrum_tensorSumCLM_eq_empty_of_zero_right
@@ -1043,6 +1094,7 @@ theorem mem_spectrum_diff_essentialSpectrum_tensorSumCLM_iff {μ : ℂ} :
     hsum.symm⟩
   · rw [mem_singleton_iff] at h0; rw [← hsum, h0, zero_add]; exact hμ₂
   · rw [mem_singleton_iff] at h0; rw [← hsum, h0, add_zero]; exact hμ₁
+
 /-- In the infinite-infinite regime, `(σ(K₁) \ {0}).encard + 1 ≤ (σ_e(tensorSumCLM K₁ K₂)).encard`
 for compact self-adjoint `K₁, K₂`. -/
 theorem encard_left_add_one_le_essentialSpectrum_tensorSumCLM :
@@ -1056,6 +1108,7 @@ theorem encard_left_add_one_le_essentialSpectrum_tensorSumCLM :
         (Set.encard_insert_of_notMem (by simp)).symm
     _ = (spectrum ℂ K₁).encard := by rw [Set.insert_sdiff_singleton, Set.insert_eq_of_mem h0]
     _ ≤ (spectrum ℂ K₁ ∪ spectrum ℂ K₂).encard := Set.encard_mono subset_union_left
+
 /-- In the infinite-infinite regime, `(σ(K₂) \ {0}).encard + 1 ≤ (σ_e(tensorSumCLM K₁ K₂)).encard`
 for compact self-adjoint `K₁, K₂`. -/
 theorem encard_right_add_one_le_essentialSpectrum_tensorSumCLM :
@@ -1063,6 +1116,7 @@ theorem encard_right_add_one_le_essentialSpectrum_tensorSumCLM :
       (ContinuousLinearMap.essentialSpectrum ℂ (tensorSumCLM K₁ K₂)).encard := by
   rw [← essentialSpectrum_tensorSumCLM_swap K₁ K₂]
   exact encard_left_add_one_le_essentialSpectrum_tensorSumCLM hH₂ hH₁ hK₂ hsa₂ hK₁ hsa₁
+
 /-- In the infinite-infinite regime for compact self-adjoint `K₁, K₂`,
 `(σ_e(tensorSumCLM K₁ K₂)).encard ≤ (σ(K₁) \ {0}).encard + (σ(K₂) \ {0}).encard + 1`. -/
 theorem encard_essentialSpectrum_tensorSumCLM_le :
@@ -1076,6 +1130,7 @@ theorem encard_essentialSpectrum_tensorSumCLM_le :
     · exact mem_insert_of_mem 0 (hμ.elim (fun h ↦ Or.inl ⟨h, h0⟩) (fun h ↦ Or.inr ⟨h, h0⟩))
   exact (Set.encard_mono hsub).trans ((Set.encard_insert_le _ _).trans
     (add_le_add_left (Set.encard_union_le _ _) 1))
+
 /-- In the infinite-infinite regime for compact self-adjoint `K₁, K₂`,
 `(σ(T) \ σ_e(T)).encard ≤ (σ(K₁) \ {0}).encard * (σ(K₂) \ {0}).encard`. -/
 theorem encard_discrete_tensorSumCLM_le :
@@ -1089,6 +1144,7 @@ theorem encard_discrete_tensorSumCLM_le :
     rw [mem_spectrum_diff_essentialSpectrum_tensorSumCLM_iff hH₁ hH₂ hK₁ hsa₁ hK₂ hsa₂] at hμ
     rcases hμ with ⟨_, μ₁, hμ₁, μ₂, hμ₂, rfl⟩; exact ⟨(μ₁, μ₂), ⟨hμ₁, hμ₂⟩, rfl⟩
   exact (Set.encard_mono hsub).trans ((Set.encard_image_le _ _).trans_eq Set.encard_prod)
+
 /-- In the infinite-infinite regime for compact self-adjoint `K₁, K₂`, `σ_e(tensorSumCLM K₁ K₂)`
 is finite iff both `σ(K₁) \ {0}` and `σ(K₂) \ {0}` are finite. -/
 theorem finite_essentialSpectrum_tensorSumCLM_iff :
@@ -1101,6 +1157,7 @@ theorem finite_essentialSpectrum_tensorSumCLM_iff :
       if h0 : x = 0 then Or.inr h0 else Or.inl ⟨hx, h0⟩
   · exact (h2.union (Set.finite_singleton 0)).subset fun x hx ↦
       if h0 : x = 0 then Or.inr h0 else Or.inl ⟨hx, h0⟩
+
 /-- In the infinite-infinite regime for compact self-adjoint `K₁, K₂`, `σ_e(tensorSumCLM K₁ K₂)`
 is infinite iff `σ(K₁) \ {0}` or `σ(K₂) \ {0}` is infinite. -/
 theorem infinite_essentialSpectrum_tensorSumCLM_iff :
@@ -1108,6 +1165,7 @@ theorem infinite_essentialSpectrum_tensorSumCLM_iff :
       (spectrum ℂ K₁ \ ({0} : Set ℂ)).Infinite ∨ (spectrum ℂ K₂ \ ({0} : Set ℂ)).Infinite := by
   rw [Set.Infinite, Set.Infinite, Set.Infinite, ← not_and_or, not_iff_not]
   exact finite_essentialSpectrum_tensorSumCLM_iff hH₁ hH₂ hK₁ hsa₁ hK₂ hsa₂
+
 private lemma infinite_discrete_of_infinite_left_ne_zero
     (hinf₁ : (spectrum ℂ K₁ \ ({0} : Set ℂ)).Infinite) (hK₂ne : K₂ ≠ 0) :
     (spectrum ℂ (tensorSumCLM K₁ K₂) \
@@ -1130,6 +1188,7 @@ private lemma infinite_discrete_of_infinite_left_ne_zero
     linarith
   exact ⟨fun hmem ↦ hnotF (hmem.elim (fun h ↦ Or.inl ⟨h, hnorm_ge⟩) (fun h ↦ Or.inr ⟨h, hnorm_ge⟩)),
     α, ⟨hα1, hα0⟩, β, ⟨hβ_spec, hβ0⟩, rfl⟩
+
 /-- Exact finiteness characterization of `σ(T) \ σ_e(T)` for `T = tensorSumCLM K₁ K₂` in the
 infinite-infinite regime, explicitly tracking the `K₁ = 0 ∨ K₂ = 0` degeneracy. -/
 theorem finite_spectrum_diff_essentialSpectrum_tensorSumCLM_iff :
@@ -1161,6 +1220,7 @@ theorem finite_spectrum_diff_essentialSpectrum_tensorSumCLM_iff :
     · exact ((h1.prod h2).image (fun p : ℂ × ℂ ↦ p.1 + p.2)).subset fun μ hμ ↦ by
         rw [mem_spectrum_diff_essentialSpectrum_tensorSumCLM_iff hH₁ hH₂ hK₁ hsa₁ hK₂ hsa₂] at hμ
         rcases hμ with ⟨_, μ₁, hμ₁, μ₂, hμ₂, rfl⟩; exact ⟨(μ₁, μ₂), ⟨hμ₁, hμ₂⟩, rfl⟩
+
 /-- In the infinite-infinite regime for nonzero compact self-adjoint `K₁, K₂`,
 `σ(T) \ σ_e(T)` is finite iff both `σ(K₁) \ {0}` and `σ(K₂) \ {0}` are finite. -/
 theorem finite_spectrum_diff_essentialSpectrum_tensorSumCLM_iff_of_ne_zero
@@ -1170,6 +1230,7 @@ theorem finite_spectrum_diff_essentialSpectrum_tensorSumCLM_iff_of_ne_zero
       (spectrum ℂ K₁ \ ({0} : Set ℂ)).Finite ∧ (spectrum ℂ K₂ \ ({0} : Set ℂ)).Finite := by
   rw [finite_spectrum_diff_essentialSpectrum_tensorSumCLM_iff hH₁ hH₂ hK₁ hsa₁ hK₂ hsa₂]
   simp [h1, h2]
+
 /-- In the infinite-infinite regime for nonzero compact self-adjoint `K₁, K₂`,
 `σ(T) \ σ_e(T)` is infinite iff `σ(K₁) \ {0}` or `σ(K₂) \ {0}` is infinite. -/
 theorem infinite_spectrum_diff_essentialSpectrum_tensorSumCLM_iff_of_ne_zero
@@ -1203,6 +1264,7 @@ theorem exists_gt_mem_spectrum_diff_essentialSpectrum_tensorSumCLM
       rcases essentialSpectrum_tensorSumCLM_subset_union hK₁ hsa₁ hK₂ hsa₂ hess with h1 | h2
       · have := hM₁max _ h1; simp only [Complex.ofReal_re] at this; linarith
       · have := hM₂max _ h2; simp only [Complex.ofReal_re] at this; linarith⟩
+
 /-- For nonzero positive compact `K₁, K₂`, `σ(tensorSumCLM K₁ K₂) \ σ_e(tensorSumCLM K₁ K₂)` is
 nonempty. -/
 theorem nonempty_spectrum_diff_essentialSpectrum_tensorSumCLM_of_isPositive
@@ -1237,12 +1299,15 @@ theorem not_finiteDimensional_lp_nat_complex : ¬ FiniteDimensional ℂ ℓ²(�
         · simp [lp.single_apply, hkm]
       simp_rw [h0]; exact tsum_zero
   have := hli.finite; exact _root_.not_finite ℕ
+
 private noncomputable def diagProjZero : ℓ²(ℕ, ℂ) →L[ℂ] ℓ²(ℕ, ℂ) :=
   lp.diagonalCLM (p := 2) (lp.single (E := fun _ : ℕ ↦ ℂ) ∞ 0 (1 : ℂ))
+
 private lemma isCompact_diagProjZero : IsCompactOperator diagProjZero := by
   refine lp.isCompactOperator_diagonalCLM _ ?_; rw [Nat.cofinite_eq_atTop]
   exact tendsto_atTop_of_eventually_const (i₀ := 1) fun n hn ↦ by
     simp [lp.single_apply, show n ≠ 0 by omega]
+
 private lemma isPositive_diagProjZero : diagProjZero.IsPositive := by
   rw [ContinuousLinearMap.isPositive_def']
   have hsym : (diagProjZero : ℓ²(ℕ, ℂ) →ₗ[ℂ] ℓ²(ℕ, ℂ)).IsSymmetric := fun x y ↦ by
@@ -1258,9 +1323,11 @@ private lemma isPositive_diagProjZero : diagProjZero.IsPositive := by
     · simp [diagProjZero, lp.single_apply, hn]
   simp_rw [hterm, tsum_ite_eq]
   rw [show RCLike.re ((‖x 0‖ ^ 2 : ℝ) : ℂ) = ‖x 0‖ ^ 2 from Complex.ofReal_re _]; exact sq_nonneg _
+
 private lemma diagProjZero_ne_zero : diagProjZero ≠ 0 := fun h ↦ by
   have h1 := congrArg (fun f : ℓ²(ℕ, ℂ) ↦ f 0) (DFunLike.congr_fun h (lp.single 2 0 (1 : ℂ)))
   simp [diagProjZero, lp.single_apply] at h1
+
 private lemma spectrum_diagProjZero : spectrum ℂ diagProjZero = {0, 1} := by
   rw [diagProjZero, lp.spectrum_diagonalCLM]
   have hrange : Set.range (lp.single (E := fun _ : ℕ ↦ ℂ) ∞ 0 (1 : ℂ) : ℕ → ℂ) = {0, 1} := by
@@ -1271,6 +1338,7 @@ private lemma spectrum_diagProjZero : spectrum ℂ diagProjZero = {0, 1} := by
     · subst h0; exact Or.inr (by simpa [lp.single_apply] using hn.symm)
     · exact Or.inl (by simpa [lp.single_apply, h0] using hn.symm)
   rw [hrange, (Set.toFinite _).isClosed.closure_eq]
+
 /-- Non-vacuity witness: on `ℓ²(ℕ, ℂ)`, a nonzero positive compact `K` with `2 ∈ σ(T) \ σ_e(T)`
 for `T = tensorSumCLM K K`. -/
 theorem exists_tensorSumCLM_nonempty_discreteSpectrum_witness :
@@ -1284,6 +1352,7 @@ theorem exists_tensorSumCLM_nonempty_discreteSpectrum_witness :
       not_finiteDimensional_lp_nat_complex isCompact_diagProjZero hsa isCompact_diagProjZero hsa,
     spectrum_diagProjZero]
   exact ⟨⟨1, by simp, 1, by simp, by norm_num⟩, by simp⟩
+
 /-- Sharpness witness for `K₁ = 0`: compact self-adjoint `K₂` on `ℓ²(ℕ, ℂ)` with infinite
 `σ(K₂) \ {0}` yet `σ(tensorSumCLM 0 K₂) \ σ_e(tensorSumCLM 0 K₂) = ∅`. -/
 theorem exists_tensorSumCLM_zero_left_infinite_witness :
@@ -1318,6 +1387,7 @@ theorem exists_tensorSumCLM_zero_left_infinite_witness :
   exact ⟨K₂, hK₂, hsa₂, hinf,
     spectrum_diff_essentialSpectrum_tensorSumCLM_eq_empty_of_zero_left
       not_finiteDimensional_lp_nat_complex not_finiteDimensional_lp_nat_complex hK₂ hsa₂⟩
+
 /-- Sharpness witness for positivity: nonzero compact self-adjoint `K₁ = P₀`, `K₂ = -P₀` on
 `ℓ²(ℕ, ℂ)` have `σ(tensorSumCLM K₁ K₂) \ σ_e(tensorSumCLM K₁ K₂) = ∅`. -/
 theorem exists_tensorSumCLM_opposite_sign_empty_witness :
@@ -1347,6 +1417,7 @@ theorem exists_tensorSumCLM_opposite_sign_empty_witness :
   simp only [mem_empty_iff_false, iff_false, not_and, not_not, mem_image2, mem_insert_iff,
     mem_singleton_iff, mem_union]
   rintro ⟨a, (rfl | rfl), b, (rfl | rfl), rfl⟩ <;> simp
+
 /-- Finite-dimensional non-vacuity witness on `EuclideanSpace ℂ (Fin 2)`. -/
 theorem essentialSpectrum_tensorSumCLM_euclidean_fin_two
     (K₁ K₂ : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) :

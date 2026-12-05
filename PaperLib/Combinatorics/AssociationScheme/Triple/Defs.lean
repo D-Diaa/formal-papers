@@ -65,10 +65,14 @@ section TriplePermutations
 
 /-- View a triple `(x, y, z) : Ω × Ω × Ω` as a `Fin 3`-indexed tuple `![x, y, z]`. -/
 def tripleAt {Ω : Type*} (t : Ω × Ω × Ω) : Fin 3 → Ω := ![t.1, t.2.1, t.2.2]
+
 lemma tripleAt_def {Ω : Type*} (t : Ω × Ω × Ω) :
     tripleAt t = ![t.1, t.2.1, t.2.2] := by rfl
+
 @[simp, grind =] lemma tripleAt_zero {Ω : Type*} (t : Ω × Ω × Ω) : tripleAt t 0 = t.1 := by rfl
+
 @[simp, grind =] lemma tripleAt_one {Ω : Type*} (t : Ω × Ω × Ω) : tripleAt t 1 = t.2.1 := by rfl
+
 @[simp, grind =] lemma tripleAt_two {Ω : Type*} (t : Ω × Ω × Ω) : tripleAt t 2 = t.2.2 := by rfl
 
 /-- `AssociationScheme.Triple.tripleAt` is injective on `Ω × Ω × Ω`. -/
@@ -82,18 +86,24 @@ lemma tripleAt_injective {Ω : Type*} : Function.Injective (@tripleAt Ω) := by
 /-- Right coordinate-permutation action of `σ : Equiv.Perm (Fin 3)` on `Ω × Ω × Ω`. -/
 def permuteTriple {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) : Ω × Ω × Ω :=
   (tripleAt t (σ 0), tripleAt t (σ 1), tripleAt t (σ 2))
+
 lemma permuteTriple_def {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) :
     permuteTriple σ t = (tripleAt t (σ 0), tripleAt t (σ 1), tripleAt t (σ 2)) := by rfl
+
 @[simp] lemma tripleAt_permuteTriple {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω)
     (k : Fin 3) : tripleAt (permuteTriple σ t) k = tripleAt t (σ k) := by fin_cases k <;> rfl
+
 @[simp] lemma permuteTriple_one {Ω : Type*} (t : Ω × Ω × Ω) : permuteTriple 1 t = t := by
   rcases t with ⟨x, y, z⟩; rfl
+
 @[simp] lemma permuteTriple_mul {Ω : Type*} (σ τ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) :
     permuteTriple (σ * τ) t = permuteTriple τ (permuteTriple σ t) := by
   apply tripleAt_injective; ext k; simp [Equiv.Perm.mul_apply]
+
 @[simp] lemma permuteTriple_symm_apply {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) :
     permuteTriple σ⁻¹ (permuteTriple σ t) = t := by
   rw [← permuteTriple_mul, mul_inv_cancel, permuteTriple_one]
+
 @[simp] lemma permuteTriple_apply_symm {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) :
     permuteTriple σ (permuteTriple σ⁻¹ t) = t := by
   rw [← permuteTriple_mul, inv_mul_cancel, permuteTriple_one]
@@ -114,12 +124,15 @@ def permuteTripleEquiv {Ω : Type*} (σ : Equiv.Perm (Fin 3)) : (Ω × Ω × Ω)
   invFun := permuteTriple σ⁻¹
   left_inv := permuteTriple_symm_apply σ
   right_inv := permuteTriple_apply_symm σ
+
 lemma permuteTripleEquiv_def {Ω : Type*} (σ : Equiv.Perm (Fin 3)) :
     permuteTripleEquiv (Ω := Ω) σ =
       ⟨permuteTriple σ, permuteTriple σ⁻¹, permuteTriple_symm_apply σ,
         permuteTriple_apply_symm σ⟩ := by rfl
+
 @[simp] lemma permuteTripleEquiv_apply {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) :
     permuteTripleEquiv σ t = permuteTriple σ t := by rfl
+
 @[simp] lemma permuteTripleEquiv_symm_apply {Ω : Type*} (σ : Equiv.Perm (Fin 3)) (t : Ω × Ω × Ω) :
     (permuteTripleEquiv σ).symm t = permuteTriple σ⁻¹ t := by rfl
 
@@ -137,9 +150,11 @@ variable {Ω ι : Type*}
 (x, w, z) \in R_j \land (x, y, w) \in R_k\}$. -/
 def commonSet (R : ι → Set (Ω × Ω × Ω)) (i j k : ι) (x y z : Ω) : Set Ω :=
   {w : Ω | (w, y, z) ∈ R i ∧ (x, w, z) ∈ R j ∧ (x, y, w) ∈ R k}
+
 lemma commonSet_def (R : ι → Set (Ω × Ω × Ω)) (i j k : ι) (x y z : Ω) :
     commonSet R i j k x y z = {w : Ω | (w, y, z) ∈ R i ∧ (x, w, z) ∈ R j ∧ (x, y, w) ∈ R k} := by
   rfl
+
 @[simp, grind =] lemma mem_commonSet_iff {R : ι → Set (Ω × Ω × Ω)} {i j k : ι} {x y z w : Ω} :
     w ∈ commonSet R i j k x y z ↔ (w, y, z) ∈ R i ∧ (x, w, z) ∈ R j ∧ (x, y, w) ∈ R k := by
   exact Iff.rfl
@@ -149,6 +164,7 @@ relation family $R$. -/
 noncomputable def valency (R : ι → Set (Ω × Ω × Ω)) (i : ι) : ℕ :=
   @dite _ (∃ p : Ω × Ω, p.1 ≠ p.2) (Classical.propDecidable _)
     (fun h ↦ Nat.card {w : Ω // (h.choose.1, h.choose.2, w) ∈ R i}) (fun _ ↦ 0)
+
 lemma valency_def (R : ι → Set (Ω × Ω × Ω)) (i : ι) :
     valency R i = @dite _ (∃ p : Ω × Ω, p.1 ≠ p.2) (Classical.propDecidable _)
       (fun h ↦ Nat.card {w : Ω // (h.choose.1, h.choose.2, w) ∈ R i}) (fun _ ↦ 0) := by rfl
@@ -158,6 +174,7 @@ lemma valency_def (R : ι → Set (Ω × Ω × Ω)) (i : ι) :
 noncomputable def intersectionNumber (R : ι → Set (Ω × Ω × Ω)) (i j k l : ι) : ℕ :=
   @dite _ (R l).Nonempty (Classical.propDecidable _)
     (fun h ↦ Nat.card (commonSet R i j k h.choose.1 h.choose.2.1 h.choose.2.2)) (fun _ ↦ 0)
+
 lemma intersectionNumber_def (R : ι → Set (Ω × Ω × Ω)) (i j k l : ι) :
     intersectionNumber R i j k l = @dite _ (R l).Nonempty (Classical.propDecidable _)
       (fun h ↦ Nat.card (commonSet R i j k h.choose.1 h.choose.2.1 h.choose.2.2))
@@ -196,8 +213,10 @@ section PrivateHelpers
 
 private lemma fin_val_one {m : ℕ} (hm : 4 ≤ m) : (1 : Fin (m + 1)).val = 1 :=
   Nat.mod_eq_of_lt (show 1 < m + 1 by omega)
+
 private lemma fin_val_two {m : ℕ} (hm : 4 ≤ m) : (2 : Fin (m + 1)).val = 2 :=
   Nat.mod_eq_of_lt (show 2 < m + 1 by omega)
+
 private lemma fin_val_three {m : ℕ} (hm : 4 ≤ m) : (3 : Fin (m + 1)).val = 3 :=
   Nat.mod_eq_of_lt (show 3 < m + 1 by omega)
 
@@ -262,63 +281,82 @@ variable {Ω : Type*} {m : ℕ} {R : Fin (m + 1) → Set (Ω × Ω × Ω)}
 
 /-- An association scheme on triples has at least $4$ nontrivial classes ($m \ge 4$). -/
 lemma four_le (hR : IsTripleAssociationScheme R) : 4 ≤ m := hR.1
+
 /-- The vertex set of an association scheme on triples has at least $3$ elements. -/
 lemma three_le_card (hR : IsTripleAssociationScheme R) : 3 ≤ Nat.card Ω := hR.2.1
+
 /-- The vertex set of an AST is finite (since `3 ≤ Nat.card Ω`). -/
 lemma finite (hR : IsTripleAssociationScheme R) : Finite Ω :=
   Nat.finite_of_card_ne_zero (by have := hR.three_le_card; omega)
+
 /-- The vertex set of an association scheme on triples contains three pairwise distinct elements. -/
 lemma exists_triple_ne (hR : IsTripleAssociationScheme R) :
     ∃ x y z : Ω, x ≠ y ∧ y ≠ z ∧ x ≠ z := exists_triple_ne_of_three_le_natCard hR.three_le_card
+
 /-- The vertex set of an association scheme on triples contains a pair of distinct elements. -/
 lemma exists_pair_ne (hR : IsTripleAssociationScheme R) : ∃ x y : Ω, x ≠ y :=
   let ⟨x, y, _, hxy, _, _⟩ := hR.exists_triple_ne; ⟨x, y, hxy⟩
+
 /-- The vertex set of an association scheme on triples is nonempty. -/
 lemma nonempty_vertex (hR : IsTripleAssociationScheme R) : Nonempty Ω :=
   let ⟨x, _, _⟩ := hR.exists_pair_ne; ⟨x⟩
+
 /-- The vertex set of an association scheme on triples is nontrivial. -/
 lemma nontrivial_vertex (hR : IsTripleAssociationScheme R) : Nontrivial Ω :=
   let ⟨x, y, hxy⟩ := hR.exists_pair_ne; ⟨⟨x, y, hxy⟩⟩
+
 /-- Every relation $R_i$ in an AST is nonempty. -/
 lemma nonempty (hR : IsTripleAssociationScheme R) (i : Fin (m + 1)) : (R i).Nonempty := hR.2.2.1 i
+
 /-- Every triple $(x, y, z) \in \Omega^3$ belongs to $R_i$ for a unique index $i$. -/
 lemma existsUnique (hR : IsTripleAssociationScheme R) (x y z : Ω) : ∃! i, (x, y, z) ∈ R i :=
   hR.2.2.2.1 x y z
+
 /-- Two relations of an AST containing the same triple must have equal indices. -/
 lemma eq_of_mem_of_mem (hR : IsTripleAssociationScheme R) {i j : Fin (m + 1)} {x y z : Ω}
     (hi : (x, y, z) ∈ R i) (hj : (x, y, z) ∈ R j) : i = j :=
   (hR.existsUnique x y z).unique hi hj
+
 /-- Every relation $R_i$ in an AST has a well-defined valency on pairs $x \ne y$. -/
 lemma exists_valency (hR : IsTripleAssociationScheme R) (i : Fin (m + 1)) :
     ∃ n : ℕ, ∀ x y, x ≠ y → Nat.card {w : Ω // (x, y, w) ∈ R i} = n := hR.2.2.2.2.1 i
+
 /-- Every quadruple $(i, j, k, \ell)$ in an AST has a well-defined intersection number on
 $R_\ell$. -/
 lemma exists_intersectionNumber (hR : IsTripleAssociationScheme R) (i j k l : Fin (m + 1)) :
     ∃ p : ℕ, ∀ x y z, (x, y, z) ∈ R l → Nat.card (commonSet R i j k x y z) = p :=
   hR.2.2.2.2.2.1 i j k l
+
 /-- Every relation $R_i$ is mapped to some $R_j$ under coordinate permutation by
 $\sigma \in S_3$. -/
 lemma exists_permuteTriple (hR : IsTripleAssociationScheme R) (i : Fin (m + 1))
     (σ : Equiv.Perm (Fin 3)) : ∃ j, R j = permuteTriple σ '' R i := hR.2.2.2.2.2.2.1 i σ
+
 /-- Explicit formula for the diagonal relation $R_0$. -/
 lemma zero_eq (hR : IsTripleAssociationScheme R) :
     R 0 = {t : Ω × Ω × Ω | t.1 = t.2.1 ∧ t.2.1 = t.2.2} := hR.2.2.2.2.2.2.2.1
+
 /-- Explicit formula for the degenerate relation $R_1$. -/
 lemma one_eq (hR : IsTripleAssociationScheme R) :
     R 1 = {t : Ω × Ω × Ω | t.2.1 = t.2.2 ∧ t.1 ≠ t.2.1} := hR.2.2.2.2.2.2.2.2.1
+
 /-- Explicit formula for the degenerate relation $R_2$. -/
 lemma two_eq (hR : IsTripleAssociationScheme R) :
     R 2 = {t : Ω × Ω × Ω | t.1 = t.2.2 ∧ t.1 ≠ t.2.1} := hR.2.2.2.2.2.2.2.2.2.1
+
 /-- Explicit formula for the degenerate relation $R_3$. -/
 lemma three_eq (hR : IsTripleAssociationScheme R) :
     R 3 = {t : Ω × Ω × Ω | t.1 = t.2.1 ∧ t.1 ≠ t.2.2} := hR.2.2.2.2.2.2.2.2.2.2
 
 lemma mem_zero_iff (hR : IsTripleAssociationScheme R) (x y z : Ω) :
     (x, y, z) ∈ R 0 ↔ x = y ∧ y = z := by rw [hR.zero_eq]; rfl
+
 lemma mem_one_iff (hR : IsTripleAssociationScheme R) (x y z : Ω) :
     (x, y, z) ∈ R 1 ↔ y = z ∧ x ≠ y := by rw [hR.one_eq]; rfl
+
 lemma mem_two_iff (hR : IsTripleAssociationScheme R) (x y z : Ω) :
     (x, y, z) ∈ R 2 ↔ x = z ∧ x ≠ y := by rw [hR.two_eq]; rfl
+
 lemma mem_three_iff (hR : IsTripleAssociationScheme R) (x y z : Ω) :
     (x, y, z) ∈ R 3 ↔ x = y ∧ x ≠ z := by rw [hR.three_eq]; rfl
 
@@ -618,14 +656,19 @@ lemma intersectionNumber_reindex {Ω : Type*} {m : ℕ}
 /-- Coordinatewise application of a vertex map `f : Ω → Ω'` to a triple in `Ω × Ω × Ω`. -/
 def mapTriple {Ω Ω' : Type*} (f : Ω → Ω') (t : Ω × Ω × Ω) : Ω' × Ω' × Ω' :=
   (f t.1, f t.2.1, f t.2.2)
+
 lemma mapTriple_def {Ω Ω' : Type*} (f : Ω → Ω') (t : Ω × Ω × Ω) :
     mapTriple f t = (f t.1, f t.2.1, f t.2.2) := by rfl
+
 @[simp] lemma mapTriple_apply {Ω Ω' : Type*} (f : Ω → Ω') (x y z : Ω) :
     mapTriple f (x, y, z) = (f x, f y, f z) := by rfl
+
 @[simp] lemma mapTriple_id {Ω : Type*} (t : Ω × Ω × Ω) : mapTriple id t = t := by
   rcases t with ⟨x, y, z⟩; rfl
+
 @[simp] lemma mapTriple_symm_apply {Ω Ω' : Type*} (e : Ω ≃ Ω') (t : Ω × Ω × Ω) :
     mapTriple e.symm (mapTriple e t) = t := by rcases t with ⟨x, y, z⟩; simp
+
 @[simp] lemma mapTriple_apply_symm {Ω Ω' : Type*} (e : Ω ≃ Ω') (t : Ω' × Ω' × Ω') :
     mapTriple e (mapTriple e.symm t) = t := by rcases t with ⟨x, y, z⟩; simp
 
@@ -639,11 +682,14 @@ private lemma tripleAt_mapTriple {Ω Ω' : Type*} (f : Ω → Ω') (t : Ω × Ω
 /-- Transport of a ternary relation family along a vertex bijection `e : Ω ≃ Ω'`. -/
 def transportRel {Ω Ω' ι : Type*} (e : Ω ≃ Ω') (R : ι → Set (Ω × Ω × Ω))
     (i : ι) : Set (Ω' × Ω' × Ω') := mapTriple e.symm ⁻¹' R i
+
 lemma transportRel_def {Ω Ω' ι : Type*} (e : Ω ≃ Ω') (R : ι → Set (Ω × Ω × Ω)) (i : ι) :
     transportRel e R i = mapTriple e.symm ⁻¹' R i := by rfl
+
 @[simp, grind =] lemma mem_transportRel_iff {Ω Ω' ι : Type*} (e : Ω ≃ Ω')
     (R : ι → Set (Ω × Ω × Ω)) (i : ι) (x y z : Ω') :
     (x, y, z) ∈ transportRel e R i ↔ (e.symm x, e.symm y, e.symm z) ∈ R i := by exact Iff.rfl
+
 @[simp] lemma transportRel_symm_transportRel {Ω Ω' ι : Type*} (e : Ω ≃ Ω')
     (R : ι → Set (Ω × Ω × Ω)) : transportRel e.symm (transportRel e R) = R := by
   ext i ⟨x, y, z⟩; simp
@@ -709,6 +755,7 @@ def trivialSchemeRel (Ω : Type*) : Fin 5 → Set (Ω × Ω × Ω)
   | 2 => {t | t.1 = t.2.2 ∧ t.1 ≠ t.2.1}
   | 3 => {t | t.1 = t.2.1 ∧ t.1 ≠ t.2.2}
   | 4 => {t | t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2}
+
 lemma trivialSchemeRel_def (Ω : Type*) (i : Fin 5) :
     trivialSchemeRel Ω i = match i with
       | 0 => {t | t.1 = t.2.1 ∧ t.2.1 = t.2.2}
@@ -716,14 +763,19 @@ lemma trivialSchemeRel_def (Ω : Type*) (i : Fin 5) :
       | 2 => {t | t.1 = t.2.2 ∧ t.1 ≠ t.2.1}
       | 3 => {t | t.1 = t.2.1 ∧ t.1 ≠ t.2.2}
       | 4 => {t | t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2} := by fin_cases i <;> rfl
+
 @[simp] lemma trivialSchemeRel_zero (Ω : Type*) :
     trivialSchemeRel Ω 0 = {t : Ω × Ω × Ω | t.1 = t.2.1 ∧ t.2.1 = t.2.2} := by rfl
+
 @[simp] lemma trivialSchemeRel_one (Ω : Type*) :
     trivialSchemeRel Ω 1 = {t : Ω × Ω × Ω | t.2.1 = t.2.2 ∧ t.1 ≠ t.2.1} := by rfl
+
 @[simp] lemma trivialSchemeRel_two (Ω : Type*) :
     trivialSchemeRel Ω 2 = {t : Ω × Ω × Ω | t.1 = t.2.2 ∧ t.1 ≠ t.2.1} := by rfl
+
 @[simp] lemma trivialSchemeRel_three (Ω : Type*) :
     trivialSchemeRel Ω 3 = {t : Ω × Ω × Ω | t.1 = t.2.1 ∧ t.1 ≠ t.2.2} := by rfl
+
 @[simp] lemma trivialSchemeRel_four (Ω : Type*) :
     trivialSchemeRel Ω 4 = {t : Ω × Ω × Ω | t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2} := by rfl
 

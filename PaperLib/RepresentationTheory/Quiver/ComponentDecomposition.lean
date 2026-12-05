@@ -61,9 +61,12 @@ variable {Q : Type u} [Quiver.{v} Q]
   {c : (TauCeti.Quiver.underlyingGraph Q).ConnectedComponent}
 
 instance instQuiver : Quiver.{v} (ComponentSubquiver Q c) where Hom u v := u.1 ⟶ v.1
+
 instance instFinite [Finite Q] : Finite (ComponentSubquiver Q c) := Subtype.finite
+
 instance instFiniteHom [∀ u v : Q, Finite (u ⟶ v)] (u v : ComponentSubquiver Q c) :
     Finite (u ⟶ v) := ‹∀ u v : Q, Finite (u ⟶ v)› u.1 v.1
+
 instance instNonempty : Nonempty (ComponentSubquiver Q c) :=
   let ⟨v, hv⟩ := c.nonempty_supp; ⟨⟨v, hv⟩⟩
 

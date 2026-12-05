@@ -36,6 +36,7 @@ open scoped ContDiff Distributions ENNReal NNReal InnerProductSpace
 section LocDefs
 
 private abbrev pQI (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private noncomputable abbrev e3I (k : Fin 3) : Euclid3 := EuclideanSpace.single k 1
 
 /-- Localized velocity field $\eta u$. -/

@@ -731,7 +731,9 @@ theorem sl2Four_not_isBulkInvariantPair_two_two :
   omega
 
 private lemma kqd2_unit_eq : (kitaevQuantumDouble 2).unit = (0, 0) := rfl
+
 private lemma kqd2_dual_eq (p : ZMod 2 × ZMod 2) : (kitaevQuantumDouble 2).dual p = -p := rfl
+
 private lemma kqd2_fusion_eq (a b c : ZMod 2 × ZMod 2) :
     (kitaevQuantumDouble 2).fusion a b c = if a + b = c then 1 else 0 := rfl
 
@@ -769,7 +771,9 @@ theorem kitaevQuantumDouble_two_not_isSpecialTriple_witness :
   decide
 
 private lemma fib_unit_eq : fibonacci.unit = false := rfl
+
 private lemma fib_dual_eq (b : Bool) : fibonacci.dual b = b := rfl
+
 private lemma fib_fusion_eq (a b c : Bool) :
     fibonacci.fusion a b c = match a, b, c with
       | false, false, false | false, true, true | true, false, true

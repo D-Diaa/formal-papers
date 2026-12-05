@@ -42,7 +42,9 @@ open LiebThirring
 namespace PaperLib.LiebThirring
 
 private abbrev R3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev L2 := Lp ℂ 2 (volume : Measure R3)
+
 private abbrev W12 := TauCeti.W12Complex (volume : Measure R3) ⊤
 
 private lemma ae_of_restrict_top {P : R3 → Prop}

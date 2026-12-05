@@ -244,6 +244,7 @@ theorem toAdd_combinatorialWord {S : Type*} [AddCommSemigroup S] (m : ℕ+)
 
 @[simp] theorem pnatSeqEquivNatSeq_apply {α : Type*} (f : ℕ+ → α) (n : ℕ) :
     pnatSeqEquivNatSeq α f n = f n.succPNat := rfl
+
 @[simp] theorem pnatSeqEquivNatSeq_symm_apply {α : Type*} (g : ℕ → α) (n : ℕ+) :
     (pnatSeqEquivNatSeq α).symm g n = g n.natPred := rfl
 
@@ -258,6 +259,7 @@ in `ℕ`. -/
 
 @[simp] theorem increasingTupleEquivNat_apply (m : ℕ+) (t : IncreasingTuple m) (i : Fin (m : ℕ)) :
     (increasingTupleEquivNat m t).1 i = (t i).natPred := rfl
+
 @[simp] theorem increasingTupleEquivNat_symm_apply (m : ℕ+)
     (u : { u : Fin (m : ℕ) → ℕ // StrictMono u }) (i : Fin (m : ℕ)) :
     (increasingTupleEquivNat m).symm u i = (u.1 i).succPNat := rfl

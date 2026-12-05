@@ -74,14 +74,19 @@ instance instLinearEquivClass : LinearEquivClass (SuperAlgEquiv R 𝒮 𝒯) R S
   map_smulₛₗ e r x := e.toLinearEquiv.map_smul r x
 
 @[simp] theorem toFun_eq_coe (e : SuperAlgEquiv R 𝒮 𝒯) : e.toFun = ⇑e := rfl
+
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : SuperAlgEquiv R 𝒮 𝒯) :
     ⇑(e : S ≃ₗ[R] T) = e := rfl
+
 @[simp, grind =] theorem map_mul (e : SuperAlgEquiv R 𝒮 𝒯) (x y : S) : e (x * y) = e x * e y :=
   e.map_mul' x y
+
 @[simp] theorem map_grading_iff (e : SuperAlgEquiv R 𝒮 𝒯) (i : ZMod 2) (x : S) :
     e x ∈ 𝒯 i ↔ x ∈ 𝒮 i := (e.map_grading' i x).symm
+
 theorem map_mem (e : SuperAlgEquiv R 𝒮 𝒯) {i : ZMod 2} {x : S} (hx : x ∈ 𝒮 i) : e x ∈ 𝒯 i :=
   (e.map_grading' i x).mp hx
+
 @[ext] theorem ext {e₁ e₂ : SuperAlgEquiv R 𝒮 𝒯} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
@@ -114,8 +119,10 @@ variable {𝒮 : ZMod 2 → Submodule R S} {𝒯 : ZMod 2 → Submodule R T} {�
 
 @[simp] theorem symm_apply_apply (e : SuperAlgEquiv R 𝒮 𝒯) (x : S) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : SuperAlgEquiv R 𝒮 𝒯) (y : T) : e (e.symm y) = y :=
   e.toLinearEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : SuperAlgEquiv R 𝒮 𝒯) : e.symm.symm = e := rfl
 
 /-- Composition of superalgebra equivalences. -/
@@ -233,18 +240,23 @@ namespace SuperalgebraB2
 variable {R : Type*}
 /-- Constructs `a • e + b • x` in `SuperalgebraB2 R`. -/
 def of (a b : R) : SuperalgebraB2 R := (a, b)
+
 /-- Even coordinate of an element of `SuperalgebraB2 R`. -/
 def fst (p : SuperalgebraB2 R) : R := p.1
+
 /-- Odd coordinate of an element of `SuperalgebraB2 R`. -/
 def snd (p : SuperalgebraB2 R) : R := p.2
 
 @[simp, grind =] theorem fst_of (a b : R) : fst (of a b) = a := rfl
+
 @[simp, grind =] theorem snd_of (a b : R) : snd (of a b) = b := rfl
+
 @[ext] theorem ext {p q : SuperalgebraB2 R} (h1 : p.fst = q.fst) (h2 : p.snd = q.snd) : p = q :=
   Prod.ext h1 h2
 
 /-- The canonical even basis element `e = (1, 0)` of `SuperalgebraB2 R`. -/
 def e (R : Type*) [CommRing R] : SuperalgebraB2 R := of 1 0
+
 /-- The canonical odd basis element `x = (0, 1)` of `SuperalgebraB2 R`. -/
 def x (R : Type*) [CommRing R] : SuperalgebraB2 R := of 0 1
 
@@ -263,14 +275,23 @@ instance instNontrivial [Nontrivial R] : Nontrivial (SuperalgebraB2 R) :=
   ⟨⟨e R, 0, fun h ↦ one_ne_zero (congrArg fst h)⟩⟩
 
 @[simp] theorem fst_zero : fst (0 : SuperalgebraB2 R) = 0 := rfl
+
 @[simp] theorem snd_zero : snd (0 : SuperalgebraB2 R) = 0 := rfl
+
 @[simp] theorem fst_add (p q : SuperalgebraB2 R) : fst (p + q) = fst p + fst q := rfl
+
 @[simp] theorem snd_add (p q : SuperalgebraB2 R) : snd (p + q) = snd p + snd q := rfl
+
 @[simp] theorem fst_neg (p : SuperalgebraB2 R) : fst (-p) = -fst p := rfl
+
 @[simp] theorem snd_neg (p : SuperalgebraB2 R) : snd (-p) = -snd p := rfl
+
 @[simp] theorem fst_sub (p q : SuperalgebraB2 R) : fst (p - q) = fst p - fst q := rfl
+
 @[simp] theorem snd_sub (p q : SuperalgebraB2 R) : snd (p - q) = snd p - snd q := rfl
+
 @[simp] theorem fst_smul (r : R) (p : SuperalgebraB2 R) : fst (r • p) = r * fst p := rfl
+
 @[simp] theorem snd_smul (r : R) (p : SuperalgebraB2 R) : snd (r • p) = r * snd p := rfl
 
 /-- Non-unital non-associative multiplication on `SuperalgebraB2 R` satisfying
@@ -288,11 +309,16 @@ instance instNonUnitalNonAssocRing : NonUnitalNonAssocRing (SuperalgebraB2 R) :=
     mul_zero := fun p ↦ ext (mul_zero _) (by change p.fst * 0 - p.snd * 0 = 0; ring) }
 
 @[simp, grind =] theorem fst_mul (p q : SuperalgebraB2 R) : fst (p * q) = snd p * snd q := rfl
+
 @[simp, grind =] theorem snd_mul (p q : SuperalgebraB2 R) :
     snd (p * q) = fst p * snd q - snd p * fst q := rfl
+
 @[simp] theorem e_mul_e : e R * e R = 0 := by ext <;> simp [e]
+
 @[simp] theorem e_mul_x : e R * x R = x R := by ext <;> simp [e, x]
+
 @[simp] theorem x_mul_e : x R * e R = -x R := by ext <;> simp [e, x]
+
 @[simp] theorem x_mul_x : x R * x R = e R := by ext <;> simp [e, x]
 
 /-- Left `R`-scalar compatibility for multiplication on `SuperalgebraB2 R`. -/
@@ -310,8 +336,10 @@ def b2Grading (R : Type*) [CommRing R] : ZMod 2 → Submodule R (SuperalgebraB2 
   Superalgebra.prodGrading R R R
 
 theorem b2Grading_def (R : Type*) [CommRing R] : b2Grading R = Superalgebra.prodGrading R R R := rfl
+
 @[simp, grind =] theorem mem_b2Grading_zero_iff {R : Type*} [CommRing R] {p : SuperalgebraB2 R} :
     p ∈ b2Grading R 0 ↔ p.snd = 0 := Superalgebra.mem_prodGrading_zero_iff R R R
+
 @[simp, grind =] theorem mem_b2Grading_one_iff {R : Type*} [CommRing R] {p : SuperalgebraB2 R} :
     p ∈ b2Grading R 1 ↔ p.fst = 0 := Superalgebra.mem_prodGrading_one_iff R R R
 

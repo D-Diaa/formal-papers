@@ -132,14 +132,18 @@ private lemma differentiableOn_gVec (j : Fin 3) :
 private abbrev ActTable := Fin 3 → ℤ × Fin 3
 
 private def actId : ActTable | 0 => (0, 0) | 1 => (0, 1) | 2 => (0, 2)
+
 private def actT : ActTable | 0 => (1, 0) | 1 => (1, 2) | 2 => (-2, 1)
+
 private def actTInv : ActTable | 0 => (-1, 0) | 1 => (2, 2) | 2 => (-1, 1)
+
 private def actS : ActTable | 0 => (-3, 1) | 1 => (3, 0) | 2 => (0, 2)
 
 private def actComp (A B : ActTable) : ActTable :=
   fun j ↦ ((A j).1 + (B (A j).2).1, (B (A j).2).2)
 
 private def actTPow : ℕ → ActTable | 0 => actId | k + 1 => actComp actT (actTPow k)
+
 private def actTInvPow : ℕ → ActTable | 0 => actId | k + 1 => actComp actTInv (actTInvPow k)
 
 private def GVecRel (A : ActTable) (z w : ℂ) : Prop :=
@@ -262,9 +266,13 @@ private noncomputable def schlaefliPhi (τ : ℍ) : ℂ :=
   ∏ idx : SchlaefliIdx, schlaefliComp idx τ
 
 private def swap12 : Fin 3 → Fin 3 | 0 => 0 | 1 => 2 | 2 => 1
+
 private def swap01 : Fin 3 → Fin 3 | 0 => 1 | 1 => 0 | 2 => 2
+
 private def swap02 : Fin 3 → Fin 3 | 0 => 2 | 1 => 1 | 2 => 0
+
 private def cycle120 : Fin 3 → Fin 3 | 0 => 1 | 1 => 2 | 2 => 0
+
 private def cycle201 : Fin 3 → Fin 3 | 0 => 2 | 1 => 0 | 2 => 1
 
 private def permTFun : SchlaefliIdx → SchlaefliIdx

@@ -42,43 +42,56 @@ section JackHooks
 /-- Arm length $a_\lambda(s) = \lambda_i - j - 1$ (0-indexed) of $s = (i, j)$ in $\lambda$. -/
 @[expose] def jackArm {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) : ℕ :=
   (YoungDiagram.ofPartition lam).armLength s
+
 /-- Definitional expansion of `TauCeti.jackArm`. -/
 theorem jackArm_def {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackArm lam s = (YoungDiagram.ofPartition lam).armLength s := rfl
+
 @[simp, grind =] theorem jackArm_apply {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackArm lam s = (YoungDiagram.ofPartition lam).rowLen s.1 - s.2 - 1 :=
   (YoungDiagram.ofPartition lam).armLength_def s
+
 /-- Leg length $l_\lambda(s) = \lambda'_j - i - 1$ (0-indexed) of $s = (i, j)$ in $\lambda$. -/
 @[expose] def jackLeg {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) : ℕ :=
   (YoungDiagram.ofPartition lam).legLength s
+
 /-- Definitional expansion of `TauCeti.jackLeg`. -/
 theorem jackLeg_def {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackLeg lam s = (YoungDiagram.ofPartition lam).legLength s := rfl
+
 @[simp, grind =] theorem jackLeg_apply {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackLeg lam s = (YoungDiagram.ofPartition lam).colLen s.2 - s.1 - 1 :=
   (YoungDiagram.ofPartition lam).legLength_def s
+
 /-- Leg length via the conjugate partition $\lambda'$: $l_\lambda(i, j) = \lambda'_j - i - 1$. -/
 theorem jackLeg_eq_conjugate_rowLen {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackLeg lam s = (YoungDiagram.ofPartition lam.conjugate).rowLen s.2 - s.1 - 1 := by
   rw [YoungDiagram.ofPartition_conjugate, YoungDiagram.rowLen_transpose, jackLeg_apply]
+
 /-- Lower Jack hook $h_*^\lambda(s; \theta) = a_\lambda(s) + \theta l_\lambda(s) + \theta$. -/
 @[expose] def jackLowerHook (θ : ℝ) {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) : ℝ :=
   (jackArm lam s : ℝ) + θ * (jackLeg lam s : ℝ) + θ
+
 /-- Definitional expansion of `TauCeti.jackLowerHook`. -/
 theorem jackLowerHook_def (θ : ℝ) {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackLowerHook θ lam s = (jackArm lam s : ℝ) + θ * (jackLeg lam s : ℝ) + θ := rfl
+
 @[simp, grind =] theorem jackLowerHook_apply (θ : ℝ) {n : ℕ} (lam : n.Partition)
     (s : ℕ × ℕ) :
     jackLowerHook θ lam s = (jackArm lam s : ℝ) + θ * (jackLeg lam s : ℝ) + θ := rfl
+
 /-- Upper Jack hook $h^*_\lambda(s; \theta) = a_\lambda(s) + \theta l_\lambda(s) + 1$. -/
 @[expose] def jackUpperHook (θ : ℝ) {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) : ℝ :=
   (jackArm lam s : ℝ) + θ * (jackLeg lam s : ℝ) + 1
+
 /-- Definitional expansion of `TauCeti.jackUpperHook`. -/
 theorem jackUpperHook_def (θ : ℝ) {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     jackUpperHook θ lam s = (jackArm lam s : ℝ) + θ * (jackLeg lam s : ℝ) + 1 := rfl
+
 @[simp, grind =] theorem jackUpperHook_apply (θ : ℝ) {n : ℕ} (lam : n.Partition)
     (s : ℕ × ℕ) :
     jackUpperHook θ lam s = (jackArm lam s : ℝ) + θ * (jackLeg lam s : ℝ) + 1 := rfl
+
 /-- Coordinate formula for `TauCeti.jackLowerHook` on $s \in \lambda$ via $\lambda, \lambda'$. -/
 theorem jackLowerHook_eq_rowLen_sub {θ : ℝ} {n : ℕ} (lam : n.Partition) {s : ℕ × ℕ}
     (hs : s ∈ (YoungDiagram.ofPartition lam).cells) :
@@ -90,6 +103,7 @@ theorem jackLowerHook_eq_rowLen_sub {θ : ℝ} {n : ℕ} (lam : n.Partition) {s 
     jackLeg_eq_conjugate_rowLen, YoungDiagram.ofPartition_conjugate, YoungDiagram.rowLen_transpose,
     Nat.cast_sub (by have := YoungDiagram.mem_iff_lt_colLen.mp hmem; omega),
     Nat.cast_sub (YoungDiagram.mem_iff_lt_colLen.mp hmem).le, Nat.cast_one]; ring
+
 /-- Coordinate formula for `TauCeti.jackUpperHook` on $s \in \lambda$ via $\lambda, \lambda'$. -/
 theorem jackUpperHook_eq_rowLen_sub {θ : ℝ} {n : ℕ} (lam : n.Partition) {s : ℕ × ℕ}
     (hs : s ∈ (YoungDiagram.ofPartition lam).cells) :
@@ -98,44 +112,54 @@ theorem jackUpperHook_eq_rowLen_sub {θ : ℝ} {n : ℕ} (lam : n.Partition) {s 
   rw [show jackUpperHook θ lam s = jackLowerHook θ lam s - θ + 1 by
     simp only [jackUpperHook_apply, jackLowerHook_apply]; ring,
     jackLowerHook_eq_rowLen_sub lam hs]; ring
+
 /-- Strict positivity of `TauCeti.jackLowerHook` when $\theta > 0$. -/
 theorem jackLowerHook_pos {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (lam : n.Partition) (s : ℕ × ℕ) :
     0 < jackLowerHook θ lam s := by
   rw [jackLowerHook_apply]; linarith [Nat.cast_nonneg (α := ℝ) (jackArm lam s),
     mul_nonneg hθ.le (Nat.cast_nonneg (α := ℝ) (jackLeg lam s))]
+
 /-- Strict positivity of `TauCeti.jackUpperHook` when $\theta \ge 0$. -/
 theorem jackUpperHook_pos {θ : ℝ} (hθ : 0 ≤ θ) {n : ℕ} (lam : n.Partition)
     (s : ℕ × ℕ) : 0 < jackUpperHook θ lam s := by
   rw [jackUpperHook_apply]; linarith [Nat.cast_nonneg (α := ℝ) (jackArm lam s),
     mul_nonneg hθ (Nat.cast_nonneg (α := ℝ) (jackLeg lam s))]
+
 /-- The **Jack hook ratio** (`j_lambda`):
 $j_\lambda(\theta) = \prod_{s \in \lambda} h^*_\lambda(s; \theta) / h_*^\lambda(s; \theta)$. -/
 @[expose] noncomputable def jackHookRatio (θ : ℝ) {n : ℕ} (lam : n.Partition) : ℝ :=
   ∏ s ∈ (YoungDiagram.ofPartition lam).cells, jackUpperHook θ lam s / jackLowerHook θ lam s
+
 /-- Definitional expansion of `TauCeti.jackHookRatio`. -/
 theorem jackHookRatio_def (θ : ℝ) {n : ℕ} (lam : n.Partition) :
     jackHookRatio θ lam = ∏ s ∈ (YoungDiagram.ofPartition lam).cells,
       jackUpperHook θ lam s / jackLowerHook θ lam s := rfl
+
 @[simp, grind =] theorem jackHookRatio_bot (θ : ℝ) (lam : (0 : ℕ).Partition) :
     jackHookRatio θ lam = 1 := by
   rw [jackHookRatio_def, Finset.card_eq_zero.mp (YoungDiagram.card_ofPartition lam),
     Finset.prod_empty]
+
 /-- Strict positivity of `TauCeti.jackHookRatio` when $\theta > 0$. -/
 theorem jackHookRatio_pos {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (lam : n.Partition) :
     0 < jackHookRatio θ lam :=
   Finset.prod_pos fun s _ ↦ div_pos (jackUpperHook_pos hθ.le lam s) (jackLowerHook_pos hθ lam s)
+
 /-- **Jack content product** $\prod_{(i, j) \in \lambda} (N\theta + j - \theta i)$ (0-indexed). -/
 @[expose] noncomputable def jackContentProd (N : ℕ) (θ : ℝ) {n : ℕ}
     (lam : n.Partition) : ℝ :=
   ∏ s ∈ (YoungDiagram.ofPartition lam).cells, ((N : ℝ) * θ + (s.2 : ℝ) - θ * (s.1 : ℝ))
+
 /-- Definitional expansion of `TauCeti.jackContentProd`. -/
 theorem jackContentProd_def (N : ℕ) (θ : ℝ) {n : ℕ} (lam : n.Partition) :
     jackContentProd N θ lam = ∏ s ∈ (YoungDiagram.ofPartition lam).cells,
       ((N : ℝ) * θ + (s.2 : ℝ) - θ * (s.1 : ℝ)) := rfl
+
 @[simp, grind =] theorem jackContentProd_bot (N : ℕ) (θ : ℝ) (lam : (0 : ℕ).Partition) :
     jackContentProd N θ lam = 1 := by
   rw [jackContentProd_def, Finset.card_eq_zero.mp (YoungDiagram.card_ofPartition lam),
     Finset.prod_empty]
+
 /-- Strict positivity of `TauCeti.jackContentProd` when $\ell(\lambda) \le N$ and $\theta > 0$. -/
 theorem jackContentProd_pos {N : ℕ} {θ : ℝ} (hθ : 0 < θ) {n : ℕ} {lam : n.Partition}
     (hcard : lam.parts.card ≤ N) : 0 < jackContentProd N θ lam := by
@@ -145,6 +169,7 @@ theorem jackContentProd_pos {N : ℕ} {θ : ℝ} (hθ : 0 < θ) {n : ℕ} {lam :
     exact YoungDiagram.lt_colLen_zero_of_mem ((YoungDiagram.mem_cells s).mp hs)
   have hiN : (s.1 : ℝ) + 1 ≤ (N : ℝ) := by exact_mod_cast lt_of_lt_of_le hi hcard
   nlinarith [Nat.cast_nonneg (α := ℝ) s.2]
+
 /-- Vanishing of `TauCeti.jackContentProd` when $\ell(\lambda) > N$. -/
 theorem jackContentProd_eq_zero_of_lt {N : ℕ} (θ : ℝ) {n : ℕ} {lam : n.Partition}
     (hlt : N < lam.parts.card) : jackContentProd N θ lam = 0 := by
@@ -161,49 +186,62 @@ section PrincipalEvaluation
 /-- Cells $(i, j) \in \mathrm{Fin}\, N \times \mathbb{N}$ with $j < \eta_i$ of $\eta$. -/
 @[expose] def compCells {N : ℕ} (η : Fin N → ℕ) : Finset (Fin N × ℕ) :=
   (univ : Finset (Fin N)).biUnion fun i ↦ (Finset.range (η i)).image fun j ↦ (i, j)
+
 @[simp, grind =] theorem mem_compCells_iff {N : ℕ} {η : Fin N → ℕ} {s : Fin N × ℕ} :
     s ∈ compCells η ↔ s.2 < η s.1 := by rcases s with ⟨i, j⟩; simp [compCells]
+
 /-- Arm length $a_\eta(i, j) = \eta_i - j - 1$ in the composition diagram of $\eta$. -/
 @[expose] def compArm {N : ℕ} (η : Fin N → ℕ) (s : Fin N × ℕ) : ℕ := η s.1 - s.2 - 1
+
 /-- Leg length $l_\eta(i, j) = \#\{r < i : j \le \eta_r < \eta_i\} +
 \#\{r > i : j < \eta_r \le \eta_i\}$ in the Knop–Sahi composition diagram of $\eta$. -/
 @[expose] def compLeg {N : ℕ} (η : Fin N → ℕ) (s : Fin N × ℕ) : ℕ :=
   #{r : Fin N | r < s.1 ∧ s.2 ≤ η r ∧ η r < η s.1} +
     #{r : Fin N | s.1 < r ∧ s.2 < η r ∧ η r ≤ η s.1}
+
 /-- Co-leg rank $l'_\eta(i) = \#\{r < i : \eta_i \le \eta_r\} + \#\{r > i : \eta_i < \eta_r\}$. -/
 @[expose] def compColeg {N : ℕ} (η : Fin N → ℕ) (i : Fin N) : ℕ :=
   #{r : Fin N | r < i ∧ η i ≤ η r} + #{r : Fin N | i < r ∧ η i < η r}
+
 private def compLegSet {N : ℕ} (η : Fin N → ℕ) (s : Fin N × ℕ) : Finset (Fin N) :=
   univ.filter fun r ↦
     (r < s.1 ∧ s.2 ≤ η r ∧ η r < η s.1) ∨ (s.1 < r ∧ s.2 < η r ∧ η r ≤ η s.1)
+
 private lemma compLeg_eq_card_compLegSet {N : ℕ} (η : Fin N → ℕ) (s : Fin N × ℕ) :
     compLeg η s = (compLegSet η s).card := by
   dsimp only [compLeg, compLegSet]
   rw [← Finset.card_union_of_disjoint (Finset.disjoint_left.mpr fun _ h1 h2 ↦
     lt_asymm (mem_filter.mp h1).2.1 (mem_filter.mp h2).2.1)]; congr 1; ext; simp
+
 private def compColegSet {N : ℕ} (η : Fin N → ℕ) (i : Fin N) : Finset (Fin N) :=
   univ.filter fun r ↦ (r < i ∧ η i ≤ η r) ∨ (i < r ∧ η i < η r)
+
 private lemma compColeg_eq_card_compColegSet {N : ℕ} (η : Fin N → ℕ) (i : Fin N) :
     compColeg η i = (compColegSet η i).card := by
   dsimp only [compColeg, compColegSet]
   rw [← Finset.card_union_of_disjoint (Finset.disjoint_left.mpr fun _ h1 h2 ↦
     lt_asymm (mem_filter.mp h1).2.1 (mem_filter.mp h2).2.1)]; congr 1; ext; simp
+
 /-- Closed-form Knop–Sahi product for $E_\eta(1^N; \theta)$. -/
 @[expose] noncomputable def nonsymmJackEvalProd (N : ℕ) (θ : ℝ) (η : Fin N → ℕ) : ℝ :=
   ∏ s ∈ compCells η, (((s.2 : ℝ) + 1) + θ * ((N - compColeg η s.1 : ℕ) : ℝ)) /
     (((compArm η s : ℝ) + 1) + θ * ((compLeg η s : ℝ) + 1))
+
 /-- Definitional expansion of `TauCeti.nonsymmJackEvalProd`. -/
 theorem nonsymmJackEvalProd_def (N : ℕ) (θ : ℝ) (η : Fin N → ℕ) :
     nonsymmJackEvalProd N θ η = ∏ s ∈ compCells η,
       (((s.2 : ℝ) + 1) + θ * ((N - compColeg η s.1 : ℕ) : ℝ)) /
         (((compArm η s : ℝ) + 1) + θ * ((compLeg η s : ℝ) + 1)) := rfl
+
 @[simp, grind =] theorem nonsymmJackEvalProd_zero (N : ℕ) (θ : ℝ) :
     nonsymmJackEvalProd N θ 0 = 1 := by
   rw [nonsymmJackEvalProd_def, show compCells (0 : Fin N → ℕ) = ∅ by ext; simp,
     Finset.prod_empty]
+
 private lemma cherednikEigenvalue_eq_sub_compColeg {N : ℕ} (θ : ℝ) (η : Fin N → ℕ)
     (i : Fin N) : cherednikEigenvalue θ η i = (η i : ℝ) - θ * (compColeg η i : ℝ) := by
   rw [cherednikEigenvalue_apply]; rfl
+
 /-- Strict positivity of `TauCeti.nonsymmJackEvalProd` for $\theta \ge 0$. -/
 theorem nonsymmJackEvalProd_pos {N : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) (η : Fin N → ℕ) :
     0 < nonsymmJackEvalProd N θ η :=
@@ -212,20 +250,24 @@ theorem nonsymmJackEvalProd_pos {N : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) (η : Fin 
           mul_nonneg hθ (Nat.cast_nonneg (α := ℝ) (N - compColeg η s.1))])
     (by linarith [Nat.cast_nonneg (α := ℝ) (compArm η s),
           mul_nonneg hθ (show (0 : ℝ) ≤ (compLeg η s : ℝ) + 1 by positivity)])
+
 /-- Evaluating `knopSahiPhi N f` at $(1, \dots, 1)$ leaves the value unchanged. -/
 @[grind =] theorem eval_one_knopSahiPhi {N : ℕ} [NeZero N] (f : MvPolynomial (Fin N) ℝ) :
     MvPolynomial.eval (fun _ : Fin N ↦ (1 : ℝ)) (knopSahiPhi N f) =
       MvPolynomial.eval (fun _ : Fin N ↦ (1 : ℝ)) f := by
   rw [knopSahiPhi_apply, eval_mul, eval_X, one_mul, eval_rename]; rfl
+
 /-- Evaluating `adjSwap i hi f` at $(1, \dots, 1)$ leaves the value unchanged. -/
 @[grind =] theorem eval_one_adjSwap {N : ℕ} (i : Fin N) (hi : i.1 + 1 < N)
     (f : MvPolynomial (Fin N) ℝ) :
     MvPolynomial.eval (fun _ : Fin N ↦ (1 : ℝ)) (adjSwap i hi f) =
       MvPolynomial.eval (fun _ : Fin N ↦ (1 : ℝ)) f := by
   rw [adjSwap_apply, swapVar_apply, eval_rename]; rfl
+
 private noncomputable def compRowProd {N : ℕ} (θ : ℝ) (η : Fin N → ℕ) (i : Fin N) : ℝ :=
   ∏ j ∈ Finset.range (η i), (((j : ℝ) + 1) + θ * ((N - compColeg η i : ℕ) : ℝ)) /
     (((compArm η (i, j) : ℝ) + 1) + θ * ((compLeg η (i, j) : ℝ) + 1))
+
 private lemma prod_compCells_eq {N : ℕ} (η : Fin N → ℕ) (f : Fin N × ℕ → ℝ) :
     ∏ s ∈ compCells η, f s = ∏ i : Fin N, ∏ j ∈ Finset.range (η i), f (i, j) := by
   rw [compCells, Finset.prod_biUnion]
@@ -234,26 +276,32 @@ private lemma prod_compCells_eq {N : ℕ} (η : Fin N → ℕ) (f : Fin N × ℕ
     simp only [Finset.mem_image] at hsa hsb
     obtain ⟨_, _, rfl⟩ := hsa; obtain ⟨_, _, h2⟩ := hsb
     exact hab (congrArg Prod.fst h2).symm
+
 private lemma nonsymmJackEvalProd_eq_prod_rows {N : ℕ} (θ : ℝ) (η : Fin N → ℕ) :
     nonsymmJackEvalProd N θ η = ∏ i : Fin N, compRowProd θ η i := prod_compCells_eq η _
+
 private lemma fin_sub_one_val_of_pos {N : ℕ} [NeZero N] {k : Fin N} (hk : 0 < k.1) :
     (k - 1).1 = k.1 - 1 := by
   have h1 : (1 : Fin N).1 = 1 := by
     rw [Fin.val_one']; exact Nat.mod_eq_of_lt (lt_of_le_of_lt hk k.isLt)
   rw [Fin.coe_sub_iff_le.mpr (Fin.le_def.mpr (by rw [h1]; omega)), h1]
+
 private lemma fin_add_one_val_of_lt_last {N : ℕ} [NeZero N] {k : Fin N} (hk : k.1 + 1 < N) :
     (k + 1).1 = k.1 + 1 := by
   have h1 : 1 < N := by omega
   rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt hk]
+
 private lemma fin_last_add_one {N : ℕ} [NeZero N] :
     (⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ : Fin N) + 1 = 0 := by
   ext; rcases eq_or_ne N 1 with rfl | hN; · simp
   rw [Fin.val_add, Fin.val_zero, Fin.val_one',
     Nat.mod_eq_of_lt (Nat.lt_of_le_of_ne (NeZero.pos N) hN.symm)]
   change (N - 1 + 1) % N = 0; rw [Nat.sub_add_cancel (NeZero.pos N), Nat.mod_self]
+
 private lemma fin_zero_sub_one {N : ℕ} [NeZero N] :
     (0 : Fin N) - 1 = ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ :=
   (eq_sub_iff_add_eq.mpr fin_last_add_one).symm
+
 private lemma compLeg_knopSahiComp_lt {N : ℕ} [NeZero N] (η : Fin N → ℕ)
     {i : Fin N} (hi : i.1 + 1 < N) (j : ℕ) :
     compLeg (knopSahiComp η) (i, j) = compLeg η (i + 1, j) := by
@@ -293,6 +341,7 @@ private lemma compLeg_knopSahiComp_lt {N : ℕ} [NeZero N] (η : Fin N → ℕ)
           have h := Fin.lt_def.mp hti; rw [hi1_val] at h; rw [ht1_val]; omega), h2⟩)
         fun ⟨hit, h2⟩ ↦ ⟨Fin.lt_def.mpr (by
           have h := Fin.lt_def.mp hit; rw [hi1_val] at h; rw [ht1_val]; omega), h2⟩
+
 private lemma compColeg_knopSahiComp_lt {N : ℕ} [NeZero N] (η : Fin N → ℕ)
     {i : Fin N} (hi : i.1 + 1 < N) : compColeg (knopSahiComp η) i = compColeg η (i + 1) := by
   have heig := cherednikEigenvalue_knopSahi_lt (1 : ℝ) η i hi
@@ -302,6 +351,7 @@ private lemma compColeg_knopSahiComp_lt {N : ℕ} [NeZero N] (η : Fin N → ℕ
   rw [hi1_eq, cherednikEigenvalue_eq_sub_compColeg, cherednikEigenvalue_eq_sub_compColeg,
     knopSahiComp_of_ne_last η hilast, one_mul, one_mul] at heig
   exact Nat.cast_injective (R := ℝ) (by linarith)
+
 private lemma compColeg_knopSahiComp_last {N : ℕ} [NeZero N] (η : Fin N → ℕ) :
     compColeg (knopSahiComp η) ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ =
       compColeg η 0 := by
@@ -309,6 +359,7 @@ private lemma compColeg_knopSahiComp_last {N : ℕ} [NeZero N] (η : Fin N → �
   rw [cherednikEigenvalue_eq_sub_compColeg, cherednikEigenvalue_eq_sub_compColeg,
     knopSahiComp_last, one_mul, one_mul, Nat.cast_add, Nat.cast_one] at heig
   exact Nat.cast_injective (R := ℝ) (by linarith)
+
 private lemma compLeg_knopSahiComp_last_succ {N : ℕ} [NeZero N] (η : Fin N → ℕ) (j : ℕ) :
     compLeg (knopSahiComp η) (⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩, j + 1) =
       compLeg η (0, j) := by
@@ -330,6 +381,7 @@ private lemma compLeg_knopSahiComp_last_succ {N : ℕ} [NeZero N] (η : Fin N �
       rw [fin_sub_one_val_of_pos ht.1]; change t.1 - 1 < N - 1; have := t.isLt; omega)
     rw [knopSahiComp_of_ne_last η ht1_lt.ne, sub_add_cancel]
     exact Or.inl ⟨ht1_lt, by omega, by omega⟩
+
 private lemma compLeg_knopSahiComp_last_zero {N : ℕ} [NeZero N] (η : Fin N → ℕ) :
     compLeg (knopSahiComp η) (⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩, 0) + 1 =
       N - compColeg η 0 := by
@@ -364,6 +416,7 @@ private lemma compLeg_knopSahiComp_last_zero {N : ℕ} [NeZero N] (η : Fin N �
     Finset.card_union_of_disjoint (Finset.disjoint_left.mpr fun _ h1 h2 ↦
       not_lt_of_ge (mem_filter.mp h1).2.2 (mem_filter.mp h2).2.2)] at hsum
   have := NeZero.pos N; omega
+
 /-- Invariance of `TauCeti.nonsymmJackEvalProd` under the Knop–Sahi shift `knopSahiComp`. -/
 theorem nonsymmJackEvalProd_knopSahiComp {N : ℕ} [NeZero N] {θ : ℝ} (hθ : 0 ≤ θ)
     (η : Fin N → ℕ) :
@@ -402,6 +455,7 @@ theorem nonsymmJackEvalProd_knopSahiComp {N : ℕ} [NeZero N] {θ : ℝ} (hθ : 
     exact Finset.prod_congr rfl fun j _ ↦ by
       rw [show compArm (knopSahiComp η) (i, j) = compArm η (i + 1, j) by
         simp [compArm, knopSahiComp_of_ne_last η hilast], compLeg_knopSahiComp_lt η hi_lt j]
+
 private lemma compColeg_adjSwap_of_ne {N : ℕ} (μ : Fin N → ℕ) (i : Fin N) (hi : i.1 + 1 < N)
     (hne : μ i ≠ μ ⟨i.1 + 1, hi⟩) (k : Fin N) :
     compColeg (μ ∘ Equiv.swap i ⟨i.1 + 1, hi⟩) k =
@@ -410,6 +464,7 @@ private lemma compColeg_adjSwap_of_ne {N : ℕ} (μ : Fin N → ℕ) (i : Fin N)
   rw [cherednikEigenvalue_eq_sub_compColeg, cherednikEigenvalue_eq_sub_compColeg,
     Function.comp_apply, one_mul, one_mul] at heig
   exact Nat.cast_injective (R := ℝ) (by linarith)
+
 private lemma compLeg_adjSwap_of_ne_row {N : ℕ} (μ : Fin N → ℕ) (i : Fin N)
     (hi : i.1 + 1 < N) {k : Fin N} (hki : k ≠ i) (hki' : k ≠ ⟨i.1 + 1, hi⟩) (j : ℕ) :
     compLeg (μ ∘ Equiv.swap i ⟨i.1 + 1, hi⟩) (k, j) = compLeg μ (k, j) := by
@@ -434,6 +489,7 @@ private lemma compLeg_adjSwap_of_ne_row {N : ℕ} (μ : Fin N → ℕ) (i : Fin 
     have hss : s (s t) = t := Equiv.swap_apply_self i i' t; rw [hss]
     exact ht.imp (fun h ↦ ⟨(hrel (s t)).1.mpr (hss.symm ▸ h.1), h.2⟩)
       fun h ↦ ⟨(hrel (s t)).2.mpr (hss.symm ▸ h.1), h.2⟩
+
 private lemma compLeg_adjSwap_shorter {N : ℕ} (μ : Fin N → ℕ) (i : Fin N) (hi : i.1 + 1 < N)
     (hlt : μ i < μ ⟨i.1 + 1, hi⟩) {j : ℕ} :
     compLeg (μ ∘ Equiv.swap i ⟨i.1 + 1, hi⟩) (⟨i.1 + 1, hi⟩, j) = compLeg μ (i, j) := by
@@ -467,6 +523,7 @@ private lemma compLeg_adjSwap_shorter {N : ℕ} (μ : Fin N → ℕ) (i : Fin N)
       have : i.1 < r.1 := hr1; have : r.1 ≠ i.1 + 1 := Fin.val_ne_of_ne hri'
       change i.1 + 1 < r.1; omega)
     simpa [s, Equiv.swap_apply_of_ne_of_ne hr1.ne' hri'] using And.intro hrgt' h2
+
 private lemma compLeg_adjSwap_longer {N : ℕ} (μ : Fin N → ℕ) (i : Fin N) (hi : i.1 + 1 < N)
     (hlt : μ i < μ ⟨i.1 + 1, hi⟩) (j : ℕ) :
     compLeg (μ ∘ Equiv.swap i ⟨i.1 + 1, hi⟩) (i, j) =
@@ -517,6 +574,7 @@ private lemma compLeg_adjSwap_longer {N : ℕ} (μ : Fin N → ℕ) (i : Fin N) 
       rw [Finset.erase_eq_of_notMem (fun h ↦ not_le_of_gt hjgt (mem_filter.mp h).2.2.1),
         Finset.erase_eq_of_notMem (fun h ↦ by
           have := (mem_filter.mp h).2.2.1; rw [hsi'] at this; omega)]
+
 private lemma compLeg_at_boundary_eq_sub_compColeg {N : ℕ} (μ : Fin N → ℕ) (i : Fin N)
     (hi : i.1 + 1 < N) (hlt : μ i < μ ⟨i.1 + 1, hi⟩) :
     (compLeg μ (⟨i.1 + 1, hi⟩, μ i) : ℤ) =
@@ -562,6 +620,7 @@ private lemma compLeg_at_boundary_eq_sub_compColeg {N : ℕ} (μ : Fin N → ℕ
       not_le_of_gt (mem_filter.mp hr1).2.2 (mem_filter.mp hr2).2.2.2)] at hc2
   change (compLeg μ (i', μ i) : ℤ) = (compColeg μ i : ℤ) - (compColeg μ i' : ℤ)
   dsimp only [compLeg, compColeg]; omega
+
 /-- Adjacent-swap ratio of `TauCeti.nonsymmJackEvalProd` when $\mu_i < \mu_{i+1}$. -/
 theorem nonsymmJackEvalProd_adjSwap_of_lt {N : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) (μ : Fin N → ℕ)
     (i : Fin N) (hi : i.1 + 1 < N) (hlt : μ i < μ ⟨i.1 + 1, hi⟩) :
@@ -632,6 +691,7 @@ theorem nonsymmJackEvalProd_adjSwap_of_lt {N : ℕ} {θ : ℝ} (hθ : 0 ≤ θ) 
     hsplit (compRowProd θ (μ ∘ s)), hsplit (compRowProd θ μ), hrow_longer, hrow_shorter,
     Finset.prod_congr rfl fun k hk ↦
       hrow_ne k (mem_erase.mp (mem_erase.mp hk).2).1 (mem_erase.mp hk).1]; ring
+
 private lemma eval_nonsymmJack_adjSwap_of_lt {N : ℕ} {θ : ℝ} (hθ : 0 < θ)
     (μ : Fin N → ℕ) (i : Fin N) (hi : i.1 + 1 < N) (hlt : μ i < μ ⟨i.1 + 1, hi⟩) :
     let i' : Fin N := ⟨i.1 + 1, hi⟩
@@ -686,6 +746,7 @@ private lemma eval_nonsymmJack_adjSwap_of_lt {N : ℕ} {θ : ℝ} (hθ : 0 < θ)
         coeff_nonsymmJack_self hθ μ, coeff_C_mul,
         coeff_nonsymmJack_eq_zero_of_not_compLe hθ μ hnot_comp, mul_zero, add_zero]
   rw [← hf_eq]; simp only [f, E, map_add, eval_one_adjSwap, map_mul, eval_C]; ring
+
 /-- **Knop–Sahi principal evaluation of nonsymmetric Jack polynomials**: for $\theta > 0$ and any
 $\eta : \mathrm{Fin}\, N \to \mathbb{N}$, $E_\eta(1^N; \theta)$ equals
 `nonsymmJackEvalProd N θ η`. -/
@@ -770,11 +831,13 @@ theorem eval_one_nonsymmJack_eq_prod {N : ℕ} {θ : ℝ} (hθ : 0 < θ) (η : F
         rw [show η = μ ∘ Equiv.swap i i' by ext; simp [μ],
           eval_nonsymmJack_adjSwap_of_lt hθ μ i hi hlt_μ, ih μ hlt_meas,
           nonsymmJackEvalProd_adjSwap_of_lt hθ.le μ i hi hlt_μ]
+
 /-- Symmetric principal evaluation product for antitone $\lambda : \mathrm{Fin}\, N \to
 \mathbb{N}$. -/
 @[expose] noncomputable def symmJackEvalProd (N : ℕ) (θ : ℝ) (lam : Fin N → ℕ) : ℝ :=
   ∏ s ∈ compCells lam, ((N : ℝ) * θ + (s.2 : ℝ) - θ * (s.1.1 : ℝ)) /
     ((compArm lam s : ℝ) + θ * (#{r : Fin N | s.1 < r ∧ s.2 < lam r} : ℝ) + θ)
+
 private lemma card_compOrbit_mul_card_stab {N : ℕ} (lam : Fin N → ℕ)
     (π : Equiv.Perm (Fin N)) :
     (compOrbit lam).card * #{σ : Equiv.Perm (Fin N) | lam ∘ ⇑σ = lam ∘ ⇑π} =
@@ -793,10 +856,12 @@ private lemma card_compOrbit_mul_card_stab {N : ℕ} (lam : Fin N → ℕ)
       ext k; exact (congrFun hσ (τ⁻¹ (π k))).trans (congrArg lam (τ.apply_symm_apply (π k)))
     · simp only [mem_filter, mem_univ, true_and] at hρ ⊢
       ext k; exact (congrFun hρ (π⁻¹ (τ k))).trans (congrArg lam (π.apply_symm_apply (τ k)))
+
 private lemma compSortDesc_revPerm {N : ℕ} {lam : Fin N → ℕ} (hlam : Antitone lam) :
     compSortDesc (lam ∘ ⇑Fin.revPerm) = lam := by
   rw [compSortDesc_eq_of_mem_compOrbit
     (compOrbit_comp_perm (self_mem_compOrbit lam) Fin.revPerm), compSortDesc_of_antitone hlam]
+
 private lemma coeff_nonsymmJack_rev_eq_zero_of_ne {N : ℕ} {θ : ℝ} (hθ : 0 < θ)
     {lam : Fin N → ℕ} (hlam : Antitone lam) {m : Fin N → ℕ}
     (hdom : compSortDesc m = lam) (hne : m ≠ lam ∘ ⇑Fin.revPerm) :
@@ -829,6 +894,7 @@ private lemma coeff_nonsymmJack_rev_eq_zero_of_ne {N : ℕ} {θ : ℝ} (hθ : 0 
         have hmk : m k = (lam ∘ ⇑Fin.revPerm) k := by simpa using hpre k hki₀
         exact mem_filter.mpr ⟨mem_univ _, hmk ▸ hklt_val⟩
     rw [Finset.card_insert_of_notMem (by simp [Sr, V]), hcard_eq] at hle_card; omega
+
 private lemma eval_one_jackPoly_eq_orbit_card_mul {N : ℕ} {θ : ℝ} (hθ : 0 < θ)
     {lam : Fin N → ℕ} (hlam : Antitone lam) :
     MvPolynomial.eval (fun _ : Fin N ↦ (1 : ℝ)) (jackPoly N θ lam) =
@@ -868,6 +934,7 @@ private lemma eval_one_jackPoly_eq_orbit_card_mul {N : ℕ} {θ : ℝ} (hθ : 0 
         field_simp [hfac_ne, hstab_ne] at hev ⊢; linarith
     _ = ((compOrbit lam).card : ℝ) * nonsymmJackEvalProd N θ η := by
         rw [← horb_cast, mul_div_cancel_right₀ _ hstab_ne]
+
 private lemma compColeg_sortDesc_eq_val {N : ℕ} (η : Fin N → ℕ) (k : Fin N) :
     compColeg η (Tuple.sortDesc η k) = k.1 := by
   let σ := Tuple.sortDesc η
@@ -900,6 +967,7 @@ private lemma compColeg_sortDesc_eq_val {N : ℕ} (η : Fin N → ℕ) (k : Fin 
       ext a; simp only [mem_image, mem_filter, mem_univ, true_and, mem_range, Fin.lt_def]
       exact ⟨fun ⟨_, hb, hab⟩ ↦ hab ▸ hb,
         fun ha ↦ ⟨⟨a, lt_trans ha k.isLt⟩, ha, rfl⟩⟩, Finset.card_range]
+
 private lemma compLeg_rev_sortDesc_zero {N : ℕ} {lam : Fin N → ℕ} (hlam : Antitone lam)
     (i : Fin N) (hpos : 0 < lam i) :
     compLeg (lam ∘ ⇑Fin.revPerm) (Tuple.sortDesc (lam ∘ ⇑Fin.revPerm) i, 0) + 1 =
@@ -930,6 +998,7 @@ private lemma compLeg_rev_sortDesc_zero {N : ℕ} {lam : Fin N → ℕ} (hlam : 
       all_goals first | exact not_le_of_gt h2 h4 | exact lt_asymm h1 h3 | exact not_lt_of_ge h2 h4),
       hcol, ← compLeg_eq_card_compLegSet] at hcards
   change compLeg η (σ i, 0) + 1 = N - i.1; have := i.isLt; omega
+
 private lemma compLeg_rev_sortDesc_succ {N : ℕ} {lam : Fin N → ℕ} (hlam : Antitone lam)
     (i : Fin N) {j : ℕ} (hjlt_i : j + 1 < lam i) :
     compLeg (lam ∘ ⇑Fin.revPerm) (Tuple.sortDesc (lam ∘ ⇑Fin.revPerm) i, j + 1) =
@@ -959,6 +1028,7 @@ private lemma compLeg_rev_sortDesc_succ {N : ℕ} {lam : Fin N → ℕ} (hlam : 
       by_contra hge; exact not_le_of_gt (by omega : η (σ t) < η (σ i)) (hmono (not_lt.mp hge))
     · exact Or.inr ⟨lt_of_le_of_ne (hdesc.2 ht.1.le (by rw [hval_t, hval_i, heq]))
         (σ.injective.ne ht.1.ne), by omega, by omega⟩
+
 private lemma card_stab_eq_prod {M : ℕ} {v : Fin M → ℕ} (hv : Antitone v) :
     #{σ : Equiv.Perm (Fin M) | v ∘ ⇑σ = v} =
       ∏ i : Fin M, #{t : Fin M | i ≤ t ∧ v t = v i} := by
@@ -1021,6 +1091,7 @@ private lemma card_stab_eq_prod {M : ℕ} {v : Fin M → ℕ} (hv : Antitone v) 
     have ht_ne0 : t ≠ 0 := fun h ↦ by subst h; exact absurd ht.1 (by simp)
     obtain ⟨m, rfl⟩ := Fin.eq_succ_of_ne_zero ht_ne0
     exact ⟨m, mem_filter.mpr ⟨mem_univ _, Fin.succ_le_succ_iff.mp ht.1, ht.2⟩, rfl⟩
+
 private lemma symmJackEvalProd_eq_orbit_mul_rev {N : ℕ} {θ : ℝ} (hθ : 0 < θ)
     {lam : Fin N → ℕ} (hlam : Antitone lam) :
     symmJackEvalProd N θ lam =
@@ -1141,6 +1212,7 @@ private lemma symmJackEvalProd_eq_orbit_mul_rev {N : ℕ} {θ : ℝ} (hθ : 0 < 
         ((compOrbit lam).card : ℝ) * (Stab0.card : ℝ) = (N.factorial : ℝ)),
       mul_div_cancel_right₀ _ hstab0_ne]
   rw [hP_rows, hE_rows, horb_prod]
+
 /-- **Principal evaluation of symmetric Jack polynomials** (tuple-indexed): for any $N \in
 \mathbb{N}$, $\theta > 0$, and antitone $\lambda : \mathrm{Fin}\, N \to \mathbb{N}$,
 $P_\lambda(1^N; \theta) = \mathrm{symmJackEvalProd}\, N\, \theta\, \lambda$. -/
@@ -1149,6 +1221,7 @@ theorem eval_one_jackPoly_eq_prod {N : ℕ} {θ : ℝ} (hθ : 0 < θ) {lam : Fin
     MvPolynomial.eval (fun _ : Fin N ↦ (1 : ℝ)) (jackPoly N θ lam) =
       symmJackEvalProd N θ lam := by
   rw [eval_one_jackPoly_eq_orbit_card_mul hθ hlam, symmJackEvalProd_eq_orbit_mul_rev hθ hlam]
+
 /-- **Principal evaluation of partition-indexed Jack polynomials** (`eqn:jack_evaluation`):
 for all $N \in \mathbb{N}$, $\theta > 0$, and $\lambda \vdash n$,
 $P_\lambda(1^N; \theta) = \prod_{s \in \lambda} (N\theta + s_2 - \theta s_1) /
@@ -1199,6 +1272,7 @@ theorem eval_one_jackPolyPart_eq_prod (N : ℕ) {θ : ℝ} (hθ : 0 < θ) {n : �
             Nat.card_Ico, jackLeg_apply]; dsimp; omega)
   · rw [jackPolyPart_of_lt θ (not_le.mp hcard), map_zero, Finset.prod_div_distrib,
       ← jackContentProd_def, jackContentProd_eq_zero_of_lt θ (not_le.mp hcard), zero_div]
+
 /-- Nonvanishing characterization: $P_\lambda(1^N; \theta) \ne 0 \iff \ell(\lambda) \le N$. -/
 theorem eval_one_jackPolyPart_ne_zero_iff {N : ℕ} {θ : ℝ} (hθ : 0 < θ) {n : ℕ}
     (lam : n.Partition) :
@@ -1227,6 +1301,7 @@ private lemma aeval_const_of_isHomogeneous {N n : ℕ} {P : MvPolynomial (Fin N)
     Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _)]
   simp only [one_pow, Finset.prod_const_one, mul_one]
   rw [Finset.prod_pow_eq_pow_sum, hdeg, mul_comm]
+
 private lemma tendsto_thomaSpec_uniform_pureAlpha {θ t : ℝ} (hθ : 0 < θ) (ht : 0 ≤ t)
     (x : SymmetricFunction ℝ) :
     Filter.Tendsto (fun m : ℕ ↦ thomaSpec θ
@@ -1281,6 +1356,7 @@ private lemma tendsto_thomaSpec_uniform_pureAlpha {θ t : ℝ} (hθ : 0 < θ) (h
            exact tendsto_const_nhds
   | add p q hp hq => simp only [map_add]; exact hp.add hq
   | mul_X p r ih => simp only [map_mul, psumAlgEquiv_apply, psumAlgHom_X]; exact ih.mul (hpsum r)
+
 /-- **Exact Plancherel specialization of symmetric Jack polynomials** (`eq:planch_1`):
 for all $\theta > 0$, $t \ge 0$, and $\lambda \vdash n$,
 $P_\lambda(\mathrm{Planch}(t/\theta); \theta) = \prod_{s \in \lambda} t /
@@ -1323,6 +1399,7 @@ theorem thomaSpec_plancherel_stableJackP {θ t : ℝ} (hθ : 0 < θ) (ht : 0 ≤
       Filter.atTop (nhds t) := by
     simpa using tendsto_const_nhds.add (hc_lim.mul_const ((s.2 : ℝ) - θ * (s.1 : ℝ)))
   exact hnum.div_const (jackLowerHook θ lam s)
+
 /-- Explicit `DirectSum.of` form of `thomaSpec_plancherel_stableJackP`. -/
 theorem thomaSpec_plancherel_of_stableJackP {θ t : ℝ} (hθ : 0 < θ) (ht : 0 ≤ t) {n : ℕ}
     (lam : n.Partition) :
@@ -1330,6 +1407,7 @@ theorem thomaSpec_plancherel_of_stableJackP {θ t : ℝ} (hθ : 0 < θ) (ht : 0 
         (DirectSum.of _ n (TauCeti.stableJackP hθ lam)) =
       ∏ s ∈ (YoungDiagram.ofPartition lam).cells, t / jackLowerHook θ lam s := by
   rw [← SymmetricFunction.stableJackP_def, thomaSpec_plancherel_stableJackP hθ ht lam]
+
 /-- Strict positivity of $P_\lambda(\mathrm{Planch}(t/\theta); \theta)$ for $t > 0, \theta > 0$. -/
 theorem thomaSpec_plancherel_stableJackP_pos {θ t : ℝ} (hθ : 0 < θ) (ht : 0 < t) {n : ℕ}
     (lam : n.Partition) :

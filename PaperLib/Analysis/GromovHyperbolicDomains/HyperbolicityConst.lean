@@ -65,8 +65,10 @@ def fourPointSum (x y z w : X) : Fin 3 → ℝ
 
 @[simp, grind =] lemma fourPointSum_zero (x y z w : X) :
     fourPointSum x y z w 0 = dist x y + dist z w := rfl
+
 @[simp, grind =] lemma fourPointSum_one (x y z w : X) :
     fourPointSum x y z w 1 = dist x z + dist y w := rfl
+
 @[simp, grind =] lemma fourPointSum_two (x y z w : X) :
     fourPointSum x y z w 2 = dist x w + dist y z := rfl
 

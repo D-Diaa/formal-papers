@@ -615,10 +615,13 @@ theorem phasePermEquiv_def :
 
 @[simp] theorem phasePermEquiv_apply_zero (i : Fin 2) :
     phasePermEquiv (i, 0) = Sum.inl i := by rfl
+
 @[simp] theorem phasePermEquiv_apply_one (i : Fin 2) :
     phasePermEquiv (i, 1) = Sum.inr i := by rfl
+
 @[simp] theorem phasePermEquiv_symm_inl (i : Fin 2) :
     phasePermEquiv.symm (Sum.inl i) = (i, 0) := by rfl
+
 @[simp] theorem phasePermEquiv_symm_inr (i : Fin 2) :
     phasePermEquiv.symm (Sum.inr i) = (i, 1) := by rfl
 
@@ -645,15 +648,22 @@ theorem finOneSumEquiv_def :
   ext ⟨x, a⟩; rcases x with i | i <;> fin_cases i <;> fin_cases a <;> rfl
 
 @[simp] theorem finOneSumEquiv_inl_zero : finOneSumEquiv (Sum.inl 0, 0) = Sum.inl 0 := by rfl
+
 @[simp] theorem finOneSumEquiv_inr_zero : finOneSumEquiv (Sum.inr 0, 0) = Sum.inl 1 := by rfl
+
 @[simp] theorem finOneSumEquiv_inl_one : finOneSumEquiv (Sum.inl 0, 1) = Sum.inr 0 := by rfl
+
 @[simp] theorem finOneSumEquiv_inr_one : finOneSumEquiv (Sum.inr 0, 1) = Sum.inr 1 := by rfl
+
 @[simp] theorem finOneSumEquiv_symm_inl_zero :
     finOneSumEquiv.symm (Sum.inl 0) = (Sum.inl 0, 0) := by rfl
+
 @[simp] theorem finOneSumEquiv_symm_inl_one :
     finOneSumEquiv.symm (Sum.inl 1) = (Sum.inr 0, 0) := by rfl
+
 @[simp] theorem finOneSumEquiv_symm_inr_zero :
     finOneSumEquiv.symm (Sum.inr 0) = (Sum.inl 0, 1) := by rfl
+
 @[simp] theorem finOneSumEquiv_symm_inr_one :
     finOneSumEquiv.symm (Sum.inr 1) = (Sum.inr 0, 1) := by rfl
 

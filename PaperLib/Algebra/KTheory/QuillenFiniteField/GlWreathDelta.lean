@@ -25,12 +25,12 @@ import TauCeti.Algebra.Homology.Monoidal.Cup
 import TauCeti.Algebra.Homology.Monoidal.Summand
 
 /-!
-# Coordinatewise Diagonal on `P_B` and Base Restriction of `P_0(v)`
+# Coordinatewise Diagonal on `P_B`
 
-Constructs the Koszul-signed tensor-power Alexander–Whitney diagonal `normBarPowDiag : P_B ⟶
-P_B ⊗ P_B` on `P_B = normBarPowResolution` and proves that for every prime `ℓ` and degree-`d`
-normalized bar cocycle `v`, the base restriction of `wreathPowerClass G ℓ 0 d v` satisfies
-`res_B^W(P_0(v)) = ∏_{i < ℓ} pr_i^*([v])` in `CohomologyRing (ZMod ℓ) (ZMod ℓ → G)`.
+Constructs the Koszul-signed tensor-power Alexander–Whitney diagonal
+`normBarPowDiag : P_B ⟶ P_B ⊗ P_B` on `P_B = normBarPowResolution k G ℓ`, establishes its
+formula on basis generators (`normBarPowDiag_f_single`), and proves that it preserves the
+augmentation (`normBarPowDiag_aug`).
 
 ## References
 

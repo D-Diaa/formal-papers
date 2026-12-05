@@ -101,15 +101,20 @@ private lemma gl_congruence_mul (P Q : GL m R) (A : Matrix m m R) :
 
 /-- Square matrices `A, B` are congruent over `R` if `P.val * A * P.valᵀ = B` for `P ∈ GL_m(R)`. -/
 def IsCongruent (A B : Matrix m m R) : Prop := ∃ P : GL m R, P.val * A * P.valᵀ = B
+
 theorem isCongruent_def {A B : Matrix m m R} :
     A.IsCongruent B ↔ ∃ P : GL m R, P.val * A * P.valᵀ = B := Iff.rfl
+
 @[simp, grind =] theorem isCongruent_iff {A B : Matrix m m R} :
     A.IsCongruent B ↔ ∃ P : GL m R, P.val * A * P.valᵀ = B := Iff.rfl
+
 /-- Matrix congruence is reflexive. -/
 theorem IsCongruent.refl (A : Matrix m m R) : A.IsCongruent A := ⟨1, by simp⟩
+
 /-- Matrix congruence is symmetric. -/
 theorem IsCongruent.symm {A B : Matrix m m R} (h : A.IsCongruent B) : B.IsCongruent A := by
   rcases h with ⟨P, rfl⟩; exact ⟨P⁻¹, by rw [← gl_congruence_mul P⁻¹ P A, inv_mul_cancel]; simp⟩
+
 /-- Matrix congruence is transitive. -/
 theorem IsCongruent.trans {A B C : Matrix m m R} (h₁ : A.IsCongruent B) (h₂ : B.IsCongruent C) :
     A.IsCongruent C := by
@@ -117,15 +122,20 @@ theorem IsCongruent.trans {A B C : Matrix m m R} (h₁ : A.IsCongruent B) (h₂ 
 
 /-- The congruence orbit `{B | A.IsCongruent B}` of `A : Matrix m m R` under `GL_m(R)`. -/
 def congruenceOrbit (A : Matrix m m R) : Set (Matrix m m R) := {B | A.IsCongruent B}
+
 theorem congruenceOrbit_def (A : Matrix m m R) : congruenceOrbit A = {B | A.IsCongruent B} := rfl
+
 @[simp, grind =] theorem mem_congruenceOrbit_iff {A B : Matrix m m R} :
     B ∈ congruenceOrbit A ↔ A.IsCongruent B := Iff.rfl
+
 /-- Every square matrix belongs to its own congruence orbit. -/
 theorem self_mem_congruenceOrbit (A : Matrix m m R) : A ∈ congruenceOrbit A := IsCongruent.refl A
+
 /-- Congruent matrices have identical congruence orbits. -/
 theorem congruenceOrbit_eq_of_isCongruent {A B : Matrix m m R} (h : A.IsCongruent B) :
     congruenceOrbit A = congruenceOrbit B := by
   ext C; exact ⟨fun hAC ↦ h.symm.trans hAC, fun hBC ↦ h.trans hBC⟩
+
 @[simp] theorem congruenceOrbit_zero :
     congruenceOrbit (0 : Matrix m m R) = {(0 : Matrix m m R)} := by ext B; simp [eq_comm]
 end CongruenceOrbit
@@ -139,9 +149,11 @@ def uncurryLinearEquiv (R : Type*) [Semiring R] (n : ℕ) :
   right_inv _ := funext fun ⟨_, _⟩ ↦ rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem uncurryLinearEquiv_apply (R : Type*) [Semiring R] (n : ℕ)
     (M : Matrix (Fin n) (Fin n) R) (p : Fin n × Fin n) : uncurryLinearEquiv R n M p = M p.1 p.2 :=
   rfl
+
 @[simp, grind =] theorem uncurryLinearEquiv_symm_apply (R : Type*) [Semiring R] (n : ℕ)
     (f : (Fin n × Fin n) → R) (i j : Fin n) : (uncurryLinearEquiv R n).symm f i j = f (i, j) := rfl
 
@@ -162,9 +174,11 @@ in the Zariski closure of the congruence orbit of `A`. -/
 def CongruenceDegeneratesTo (A B : Matrix (Fin n) (Fin n) K) : Prop :=
   uncurryLinearEquiv K n B ∈
     MvPolynomial.zariskiClosure K (uncurryLinearEquiv K n '' congruenceOrbit A)
+
 theorem congruenceDegeneratesTo_def {A B : Matrix (Fin n) (Fin n) K} :
     A.CongruenceDegeneratesTo B ↔ uncurryLinearEquiv K n B ∈
       MvPolynomial.zariskiClosure K (uncurryLinearEquiv K n '' congruenceOrbit A) := Iff.rfl
+
 /-- Polynomial characterization of matrix congruence degeneration. -/
 theorem congruenceDegeneratesTo_iff {A B : Matrix (Fin n) (Fin n) K} :
     A.CongruenceDegeneratesTo B ↔ ∀ p : MvPolynomial (Fin n × Fin n) K,
@@ -173,9 +187,11 @@ theorem congruenceDegeneratesTo_iff {A B : Matrix (Fin n) (Fin n) K} :
   rw [congruenceDegeneratesTo_def, MvPolynomial.mem_zariskiClosure_iff]
   refine ⟨fun h p hp ↦ h p ?_, fun h p hp ↦ h p fun P ↦ hp _ ⟨_, ⟨P, rfl⟩, rfl⟩⟩
   rintro _ ⟨_, ⟨P, rfl⟩, rfl⟩; exact hp P
+
 @[simp] theorem CongruenceDegeneratesTo.refl (A : Matrix (Fin n) (Fin n) K) :
     A.CongruenceDegeneratesTo A :=
   (MvPolynomial.zariskiClosure K).le_closure _ ⟨A, self_mem_congruenceOrbit A, rfl⟩
+
 /-- Congruent matrices degenerate to one another. -/
 theorem CongruenceDegeneratesTo.of_isCongruent {A B : Matrix (Fin n) (Fin n) K}
     (h : A.IsCongruent B) : A.CongruenceDegeneratesTo B :=
@@ -210,10 +226,12 @@ theorem congruenceDegeneratesTo_iff_zariskiClosure_subset {A B : Matrix (Fin n) 
   refine ⟨fun h ↦ ((MvPolynomial.zariskiClosure K).isClosed_closure _).closure_le_iff.mpr ?_,
     fun h ↦ h (CongruenceDegeneratesTo.refl B)⟩
   rintro _ ⟨_, ⟨P, rfl⟩, rfl⟩; exact congruenceCoordEquiv_mem_zariskiClosure P h
+
 /-- Congruence degeneration is transitive. -/
 theorem CongruenceDegeneratesTo.trans {A B C : Matrix (Fin n) (Fin n) K}
     (h₁ : A.CongruenceDegeneratesTo B) (h₂ : B.CongruenceDegeneratesTo C) :
     A.CongruenceDegeneratesTo C := (congruenceDegeneratesTo_iff_zariskiClosure_subset.mp h₁) h₂
+
 /-- Congruence degeneration depends only on the congruence classes of its arguments. -/
 theorem congruenceDegeneratesTo_congr {A A' B B' : Matrix (Fin n) (Fin n) K}
     (hA : A.IsCongruent A') (hB : B.IsCongruent B') :
@@ -222,10 +240,12 @@ theorem congruenceDegeneratesTo_congr {A A' B B' : Matrix (Fin n) (Fin n) K}
       (h.trans (CongruenceDegeneratesTo.of_isCongruent hB)),
    fun h ↦ (CongruenceDegeneratesTo.of_isCongruent hA).trans
       (h.trans (CongruenceDegeneratesTo.of_isCongruent hB.symm))⟩
+
 @[simp] theorem zero_congruenceDegeneratesTo_iff {B : Matrix (Fin n) (Fin n) K} :
     (0 : Matrix (Fin n) (Fin n) K).CongruenceDegeneratesTo B ↔ B = 0 := by
   refine ⟨fun h ↦ Matrix.ext fun i j ↦ ?_, by rintro rfl; exact CongruenceDegeneratesTo.refl 0⟩
   simpa using (congruenceDegeneratesTo_iff.mp h) (MvPolynomial.X (i, j)) fun P ↦ by simp
+
 /-- Over an infinite field `K`, every square matrix degenerates by congruence to `0`. -/
 theorem congruenceDegeneratesTo_zero [Infinite K] (A : Matrix (Fin n) (Fin n) K) :
     A.CongruenceDegeneratesTo 0 := by
@@ -292,36 +312,48 @@ instance instEquivLikeMultilinearAlgEquiv : EquivLike (MultilinearAlgEquiv μ₁
   left_inv e := e.toLinearEquiv.left_inv
   right_inv e := e.toLinearEquiv.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact LinearEquiv.coe_injective h
+
 /-- `LinearEquivClass` instance on `MultilinearAlgEquiv μ₁ μ₂`. -/
 instance instLinearEquivClassMultilinearAlgEquiv :
     LinearEquivClass (MultilinearAlgEquiv μ₁ μ₂) R V₁ V₂ where
   map_add e := e.toLinearEquiv.map_add
   map_smulₛₗ e := e.toLinearEquiv.map_smul
+
 @[simp] theorem toLinearEquiv_apply (e : MultilinearAlgEquiv μ₁ μ₂) (x : V₁) :
     e.toLinearEquiv x = e x := rfl
+
 @[ext] theorem ext {e₁ e₂ : MultilinearAlgEquiv μ₁ μ₂} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem map_multilinear (e : MultilinearAlgEquiv μ₁ μ₂) (v : Fin m → V₁) :
     e (μ₁ v) = μ₂ (fun i ↦ e (v i)) := e.map_multilinear' v
+
 /-- Identity `m`-ary multilinear algebra equivalence. -/
 def refl (μ : MultilinearMap (RingHom.id R) (fun _ : Fin m ↦ V₁) V₁) : MultilinearAlgEquiv μ μ :=
   ⟨LinearEquiv.refl R V₁, fun _ ↦ rfl⟩
+
 @[simp] theorem refl_apply (μ : MultilinearMap (RingHom.id R) (fun _ : Fin m ↦ V₁) V₁) (x : V₁) :
     refl μ x = x := rfl
+
 /-- Inverse of an `m`-ary multilinear algebra equivalence. -/
 def symm (e : MultilinearAlgEquiv μ₁ μ₂) : MultilinearAlgEquiv μ₂ μ₁ where
   toLinearEquiv := e.toLinearEquiv.symm
   map_multilinear' v := e.toLinearEquiv.injective <| by
     rw [e.toLinearEquiv.apply_symm_apply, toLinearEquiv_apply, map_multilinear]
     congr; ext i; exact (e.toLinearEquiv.apply_symm_apply (v i)).symm
+
 @[simp] theorem symm_apply_apply (e : MultilinearAlgEquiv μ₁ μ₂) (x : V₁) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : MultilinearAlgEquiv μ₁ μ₂) (y : V₂) : e (e.symm y) = y :=
   e.toLinearEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : MultilinearAlgEquiv μ₁ μ₂) : e.symm.symm = e := rfl
+
 /-- Composition of `m`-ary multilinear algebra equivalences. -/
 def trans (e₁₂ : MultilinearAlgEquiv μ₁ μ₂) (e₂₃ : MultilinearAlgEquiv μ₂ μ₃) :
     MultilinearAlgEquiv μ₁ μ₃ := ⟨e₁₂.toLinearEquiv.trans e₂₃.toLinearEquiv, fun _ ↦ by simp⟩
+
 @[simp] theorem trans_apply (e₁₂ : MultilinearAlgEquiv μ₁ μ₂) (e₂₃ : MultilinearAlgEquiv μ₂ μ₃)
     (x : V₁) : e₁₂.trans e₂₃ x = e₂₃ (e₁₂ x) := rfl
 end MultilinearAlgEquiv
@@ -353,9 +385,11 @@ def MultilinearAlgStruct.toMultilinearMap (c : MultilinearAlgStruct R m n) :
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun idx _ ↦ ?_
     rw [prod_update_coord, prod_update_coord, Pi.smul_apply, smul_eq_mul]; ring
+
 @[simp, grind =] theorem MultilinearAlgStruct.toMultilinearMap_apply
     (c : MultilinearAlgStruct R m n) (v : Fin m → (Fin n → R)) (k : Fin n) :
     c.toMultilinearMap v k = ∑ idx : Fin m → Fin n, (∏ r : Fin m, v r (idx r)) * c (idx, k) := rfl
+
 /-- Evaluating `c.toMultilinearMap` on standard basis vectors recovers `c (idx, k)`. -/
 theorem MultilinearAlgStruct.toMultilinearMap_single (c : MultilinearAlgStruct R m n)
     (idx : Fin m → Fin n) (k : Fin n) :
@@ -366,6 +400,7 @@ theorem MultilinearAlgStruct.toMultilinearMap_single (c : MultilinearAlgStruct R
     push Not at hnot; rcases hnot with ⟨r, hr⟩
     rw [Finset.prod_eq_zero (Finset.mem_univ r) (Pi.single_eq_of_ne hr 1), zero_mul]
   · intro h; exact (h (Finset.mem_univ idx)).elim
+
 /-- Two `m`-ary structure constant tensors induce the same multilinear map iff they are equal. -/
 theorem MultilinearAlgStruct.toMultilinearMap_ext_iff {c₁ c₂ : MultilinearAlgStruct R m n} :
     c₁.toMultilinearMap = c₂.toMultilinearMap ↔ c₁ = c₂ :=
@@ -396,12 +431,15 @@ def multilinearAlgStructEquiv :
     change (r • c).toMultilinearMap v k = r * c.toMultilinearMap v k
     simp only [MultilinearAlgStruct.toMultilinearMap_apply, Pi.smul_apply, smul_eq_mul,
       mul_left_comm, Finset.mul_sum]
+
 @[simp, grind =] theorem multilinearAlgStructEquiv_apply (c : MultilinearAlgStruct R m n) :
     multilinearAlgStructEquiv R m n c = c.toMultilinearMap := rfl
+
 @[simp, grind =] theorem multilinearAlgStructEquiv_symm_apply
     (M : MultilinearMap (RingHom.id R) (fun _ : Fin m ↦ (Fin n → R)) (Fin n → R))
     (p : (Fin m → Fin n) × Fin n) :
     (multilinearAlgStructEquiv R m n).symm M p = M (fun r ↦ Pi.single (p.1 r) 1) p.2 := rfl
+
 variable (R m n) in
 /-- Over `[StrongRankCondition R]`, `MultilinearAlgStruct R m n` has rank `n ^ (m + 1)`. -/
 theorem finrank_multilinearAlgStruct [StrongRankCondition R] :
@@ -417,11 +455,13 @@ def multilinearConjAction (g : GL (Fin n) R) (c : MultilinearAlgStruct R m n) :
     MultilinearAlgStruct R m n :=
   (multilinearAlgStructEquiv R m n).symm (g.val.mulVecLin.compMultilinearMap
     (c.toMultilinearMap.compLinearMap fun _ ↦ (g⁻¹).val.mulVecLin))
+
 @[simp, grind =] theorem multilinearConjAction_toMultilinearMap (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) (v : Fin m → (Fin n → R)) :
     (multilinearConjAction g c).toMultilinearMap v =
       g.val.mulVec (c.toMultilinearMap fun r ↦ (g⁻¹).val.mulVec (v r)) :=
   congrArg (fun M ↦ M v) ((multilinearAlgStructEquiv R m n).apply_symm_apply _)
+
 /-- Explicit coordinate formula for `multilinearConjAction g c`. -/
 theorem multilinearConjAction_apply (g : GL (Fin n) R) (c : MultilinearAlgStruct R m n)
     (idx : Fin m → Fin n) (k : Fin n) :
@@ -433,17 +473,21 @@ theorem multilinearConjAction_apply (g : GL (Fin n) R) (c : MultilinearAlgStruct
     multilinearConjAction_toMultilinearMap, Matrix.mulVec, dotProduct]
   simp only [MultilinearAlgStruct.toMultilinearMap_apply, hmul, Finset.mul_sum]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp, grind =] theorem multilinearConjAction_one (c : MultilinearAlgStruct R m n) :
     multilinearConjAction (1 : GL (Fin n) R) c = c := by
   rw [← MultilinearAlgStruct.toMultilinearMap_ext_iff]; exact MultilinearMap.ext fun _ ↦ by simp
+
 @[simp, grind =] theorem multilinearConjAction_mul (g₁ g₂ : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) :
     multilinearConjAction (g₁ * g₂) c = multilinearConjAction g₁ (multilinearConjAction g₂ c) := by
   rw [← MultilinearAlgStruct.toMultilinearMap_ext_iff]
   exact MultilinearMap.ext fun _ ↦ by simp [Matrix.mulVec_mulVec]
+
 @[simp] theorem multilinearConjAction_inv_multilinearConjAction (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) : multilinearConjAction g⁻¹ (multilinearConjAction g c) = c :=
   by rw [← multilinearConjAction_mul, inv_mul_cancel, multilinearConjAction_one]
+
 @[simp] theorem multilinearConjAction_multilinearConjAction_inv (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) : multilinearConjAction g (multilinearConjAction g⁻¹ c) = c :=
   by rw [← multilinearConjAction_mul, mul_inv_cancel, multilinearConjAction_one]
@@ -463,12 +507,15 @@ def multilinearConjActionLinearEquiv (g : GL (Fin n) R) :
     rw [← MultilinearAlgStruct.toMultilinearMap_ext_iff]; refine MultilinearMap.ext fun _ ↦ ?_
     have h := (multilinearAlgStructEquiv R m n).map_smul
     simp only [multilinearAlgStructEquiv_apply] at h; simp [h, Matrix.mulVec_smul]
+
 @[simp, grind =] theorem multilinearConjActionLinearEquiv_apply (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) :
     multilinearConjActionLinearEquiv g c = multilinearConjAction g c := rfl
+
 @[simp, grind =] theorem multilinearConjActionLinearEquiv_symm_apply (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) :
     (multilinearConjActionLinearEquiv g).symm c = multilinearConjAction g⁻¹ c := rfl
+
 @[simp, grind =] theorem multilinearConjAction_zero (g : GL (Fin n) R) :
     multilinearConjAction g (0 : MultilinearAlgStruct R m n) = 0 :=
   (multilinearConjActionLinearEquiv g).map_zero
@@ -491,14 +538,18 @@ def multilinearConjActionEquiv (g : GL (Fin n) R) (c : MultilinearAlgStruct R m 
 /-- The `GL_n(R)`-orbit of an `m`-ary structure constant tensor `c`. -/
 def multilinearOrbit (c : MultilinearAlgStruct R m n) : Set (MultilinearAlgStruct R m n) :=
   Set.range (fun g : GL (Fin n) R ↦ multilinearConjAction g c)
+
 @[simp, grind =] theorem mem_multilinearOrbit_iff {c₁ c₂ : MultilinearAlgStruct R m n} :
     c₂ ∈ multilinearOrbit c₁ ↔ ∃ g : GL (Fin n) R, multilinearConjAction g c₁ = c₂ := Iff.rfl
+
 /-- Every `m`-ary structure constant tensor belongs to its own `GL_n(R)`-orbit. -/
 theorem self_mem_multilinearOrbit (c : MultilinearAlgStruct R m n) : c ∈ multilinearOrbit c :=
   ⟨1, multilinearConjAction_one c⟩
+
 @[simp] theorem multilinearOrbit_zero :
     multilinearOrbit (0 : MultilinearAlgStruct R m n) = {(0 : MultilinearAlgStruct R m n)} := by
   ext c; simp [eq_comm]
+
 /-- Left action by `g ∈ GL_n(R)` maps `multilinearOrbit c` onto itself. -/
 theorem multilinearConjAction_image_multilinearOrbit (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) :
@@ -510,25 +561,31 @@ theorem multilinearConjAction_image_multilinearOrbit (g : GL (Fin n) R)
 
 /-- Two `m`-ary structure constant tensors `c₁, c₂` are isomorphic if `c₂ ∈ multilinearOrbit c₁`. -/
 def MultilinearIsomorphic (c₁ c₂ : MultilinearAlgStruct R m n) : Prop := c₂ ∈ multilinearOrbit c₁
+
 @[simp, grind =] theorem multilinearIsomorphic_iff {c₁ c₂ : MultilinearAlgStruct R m n} :
     MultilinearIsomorphic c₁ c₂ ↔ ∃ g : GL (Fin n) R, multilinearConjAction g c₁ = c₂ := Iff.rfl
+
 /-- Reflexivity of `MultilinearIsomorphic`. -/
 theorem MultilinearIsomorphic.refl (c : MultilinearAlgStruct R m n) : MultilinearIsomorphic c c :=
   self_mem_multilinearOrbit c
+
 /-- Symmetry of `MultilinearIsomorphic`. -/
 theorem MultilinearIsomorphic.symm {c₁ c₂ : MultilinearAlgStruct R m n}
     (h : MultilinearIsomorphic c₁ c₂) : MultilinearIsomorphic c₂ c₁ := by
   rcases h with ⟨g, rfl⟩; exact ⟨g⁻¹, multilinearConjAction_inv_multilinearConjAction g c₁⟩
+
 /-- Transitivity of `MultilinearIsomorphic`. -/
 theorem MultilinearIsomorphic.trans {c₁ c₂ c₃ : MultilinearAlgStruct R m n}
     (h₁₂ : MultilinearIsomorphic c₁ c₂) (h₂₃ : MultilinearIsomorphic c₂ c₃) :
     MultilinearIsomorphic c₁ c₃ := by
   rcases h₁₂ with ⟨g₁, rfl⟩; rcases h₂₃ with ⟨g₂, rfl⟩
   exact ⟨g₂ * g₁, multilinearConjAction_mul g₂ g₁ c₁⟩
+
 /-- Isomorphic `m`-ary structure constant tensors have identical `GL_n(R)`-orbits. -/
 theorem multilinearOrbit_eq_of_isomorphic {c₁ c₂ : MultilinearAlgStruct R m n}
     (h : MultilinearIsomorphic c₁ c₂) : multilinearOrbit c₁ = multilinearOrbit c₂ := by
   ext c; exact ⟨fun hc ↦ h.symm.trans hc, fun hc ↦ h.trans hc⟩
+
 /-- Two `m`-ary structure constant tensors lie in the same `GL_n(R)`-orbit iff their associated
 `m`-ary multilinear multiplications are isomorphic via `MultilinearAlgEquiv`. -/
 theorem multilinearIsomorphic_iff_nonempty_equiv {c₁ c₂ : MultilinearAlgStruct R m n} :
@@ -556,9 +613,11 @@ variable {K : Type*} [Field K] {m n : ℕ}
 /-- Tensor `c₁` degenerates to `c₂` over `K` if `c₂ ∈ zariskiClosure K (multilinearOrbit c₁)`. -/
 def MultilinearDegeneratesTo (c₁ c₂ : MultilinearAlgStruct K m n) : Prop :=
   c₂ ∈ MvPolynomial.zariskiClosure K (multilinearOrbit c₁)
+
 theorem multilinearDegeneratesTo_def {c₁ c₂ : MultilinearAlgStruct K m n} :
     MultilinearDegeneratesTo c₁ c₂ ↔ c₂ ∈ MvPolynomial.zariskiClosure K (multilinearOrbit c₁) :=
   Iff.rfl
+
 /-- Polynomial characterization of `m`-ary multilinear degeneration. -/
 theorem multilinearDegeneratesTo_iff {c₁ c₂ : MultilinearAlgStruct K m n} :
     MultilinearDegeneratesTo c₁ c₂ ↔ ∀ p : MvPolynomial ((Fin m → Fin n) × Fin n) K,
@@ -584,18 +643,22 @@ theorem multilinearDegeneratesTo_iff_zariskiClosure_subset {c₁ c₂ : Multilin
   refine ⟨fun h ↦ ((MvPolynomial.zariskiClosure K).isClosed_closure _).closure_le_iff.mpr ?_,
     fun h ↦ h ((MvPolynomial.zariskiClosure K).le_closure _ (self_mem_multilinearOrbit c₂))⟩
   rintro _ ⟨g, rfl⟩; exact multilinearConjAction_mem_zariskiClosure_orbit g h
+
 @[simp] theorem MultilinearDegeneratesTo.refl (c : MultilinearAlgStruct K m n) :
     MultilinearDegeneratesTo c c :=
   (MvPolynomial.zariskiClosure K).le_closure _ (self_mem_multilinearOrbit c)
+
 /-- Isomorphic `m`-ary structure constant tensors degenerate to one another. -/
 theorem MultilinearDegeneratesTo.of_isomorphic {c₁ c₂ : MultilinearAlgStruct K m n}
     (h : MultilinearIsomorphic c₁ c₂) : MultilinearDegeneratesTo c₁ c₂ :=
   (MvPolynomial.zariskiClosure K).le_closure _ h
+
 /-- `m`-ary multilinear degeneration is transitive. -/
 theorem MultilinearDegeneratesTo.trans {c₁ c₂ c₃ : MultilinearAlgStruct K m n}
     (h₁₂ : MultilinearDegeneratesTo c₁ c₂) (h₂₃ : MultilinearDegeneratesTo c₂ c₃) :
     MultilinearDegeneratesTo c₁ c₃ :=
   (multilinearDegeneratesTo_iff_zariskiClosure_subset.mp h₁₂) h₂₃
+
 /-- `m`-ary multilinear degeneration depends only on the `GL_n(K)`-isomorphism classes. -/
 theorem multilinearDegeneratesTo_congr {c₁ c₁' c₂ c₂' : MultilinearAlgStruct K m n}
     (h₁ : MultilinearIsomorphic c₁ c₁') (h₂ : MultilinearIsomorphic c₂ c₂') :
@@ -604,12 +667,14 @@ theorem multilinearDegeneratesTo_congr {c₁ c₁' c₂ c₂' : MultilinearAlgSt
       (h.trans (MultilinearDegeneratesTo.of_isomorphic h₂)),
    fun h ↦ (MultilinearDegeneratesTo.of_isomorphic h₁).trans
       (h.trans (MultilinearDegeneratesTo.of_isomorphic h₂.symm))⟩
+
 /-- Every `GL_n(K)`-invariant Zariski-closed subset is closed under degenerations. -/
 theorem MultilinearDegeneratesTo.mem_of_isZariskiClosed {V : Set (MultilinearAlgStruct K m n)}
     (hV : (MvPolynomial.zariskiClosure K).IsClosed V)
     (hinv : ∀ g : GL (Fin n) K, ∀ c ∈ V, multilinearConjAction g c ∈ V)
     {c₁ c₂ : MultilinearAlgStruct K m n} (h₁ : c₁ ∈ V) (hdeg : MultilinearDegeneratesTo c₁ c₂) :
     c₂ ∈ V := (hV.closure_le_iff.mpr fun _ hx ↦ by rcases hx with ⟨g, rfl⟩; exact hinv g c₁ h₁) hdeg
+
 @[simp] theorem zero_multilinearDegeneratesTo_iff {c : MultilinearAlgStruct K m n} :
     MultilinearDegeneratesTo (0 : MultilinearAlgStruct K m n) c ↔ c = 0 := by
   refine ⟨fun h ↦ funext fun p ↦ ?_, by rintro rfl; exact MultilinearDegeneratesTo.refl 0⟩
@@ -665,6 +730,7 @@ def alternatingMultilinearSubmodule : Submodule R (MultilinearAlgStruct R m n) w
     have h := (multilinearAlgStructEquiv R m n).map_smul r c
     simp only [multilinearAlgStructEquiv_apply] at h; rw [h]
     change r • c.toMultilinearMap v = 0; rw [hc v p q hpq hv, smul_zero]
+
 @[simp, grind =] theorem mem_alternatingMultilinearSubmodule_iff {c : MultilinearAlgStruct R m n} :
     c ∈ alternatingMultilinearSubmodule R m n ↔
       ∀ (v : Fin m → (Fin n → R)) (p q : Fin m), p ≠ q → v p = v q → c.toMultilinearMap v = 0 :=
@@ -687,10 +753,12 @@ def alternatingMultilinearSubmoduleEquiv :
     congrArg (fun M ↦ M v) ((multilinearAlgStructEquiv R m n).map_add c₁.1 c₂.1)
   map_smul' r c := AlternatingMap.ext fun v ↦
     congrArg (fun M ↦ M v) ((multilinearAlgStructEquiv R m n).map_smul r c.1)
+
 @[simp] theorem alternatingMultilinearSubmoduleEquiv_apply
     (c : alternatingMultilinearSubmodule R m n) (v : Fin m → (Fin n → R)) :
     alternatingMultilinearSubmoduleEquiv R m n c v =
       MultilinearAlgStruct.toMultilinearMap c.1 v := rfl
+
 @[simp] theorem alternatingMultilinearSubmoduleEquiv_symm_coe_toMultilinearMap
     (F : AlternatingMap R (Fin n → R) (Fin n → R) (Fin m)) :
     MultilinearAlgStruct.toMultilinearMap
@@ -707,6 +775,7 @@ theorem map_perm_of_mem_alternatingMultilinearSubmodule {c : MultilinearAlgStruc
   change F ((fun r ↦ Pi.single (idx r) 1) ∘ σ) k =
     (Equiv.Perm.sign σ • F (fun r ↦ Pi.single (idx r) 1)) k
   rw [F.map_perm]
+
 /-- An alternating `m`-ary structure constant tensor vanishes at every non-injective index tuple. -/
 theorem apply_eq_zero_of_not_injective_of_mem_alternatingMultilinearSubmodule
     {c : MultilinearAlgStruct R m n} (hc : c ∈ alternatingMultilinearSubmodule R m n)
@@ -714,6 +783,7 @@ theorem apply_eq_zero_of_not_injective_of_mem_alternatingMultilinearSubmodule
   rw [Function.Injective] at hni; push Not at hni; rcases hni with ⟨p, q, hpq_eq, hpq_ne⟩
   rw [← c.toMultilinearMap_single idx k,
     hc (fun r ↦ Pi.single (idx r) 1) p q hpq_ne (by simp [hpq_eq]), Pi.zero_apply]
+
 /-- `alternatingMultilinearSubmodule` is preserved and reflected by `multilinearConjAction`. -/
 theorem multilinearConjAction_mem_alternatingMultilinearSubmodule_iff (g : GL (Fin n) R)
     (c : MultilinearAlgStruct R m n) :
@@ -735,11 +805,14 @@ variable (K m n) in
 /-- The variety of `m`-ary alternating algebras on `K^n`. -/
 def alternatingMultilinearVariety : Set (MultilinearAlgStruct K m n) :=
   (alternatingMultilinearSubmodule K m n : Set (MultilinearAlgStruct K m n))
+
 variable (K m n) in
 theorem alternatingMultilinearVariety_def : alternatingMultilinearVariety K m n =
     (alternatingMultilinearSubmodule K m n : Set (MultilinearAlgStruct K m n)) := rfl
+
 @[simp, grind =] theorem mem_alternatingMultilinearVariety_iff {c : MultilinearAlgStruct K m n} :
     c ∈ alternatingMultilinearVariety K m n ↔ c ∈ alternatingMultilinearSubmodule K m n := Iff.rfl
+
 /-- `alternatingMultilinearVariety K m n` is `GL_n(K)`-invariant. -/
 theorem isInvariant_alternatingMultilinearVariety (g : GL (Fin n) K)
     (c : MultilinearAlgStruct K m n) :
@@ -774,6 +847,7 @@ theorem isZariskiClosed_alternatingMultilinearVariety :
       · change c.toMultilinearMap v k = 0; rw [hc v p q h.1 h.2, Pi.zero_apply]
       · rfl
   exact hker ▸ MvPolynomial.zariskiClosure_isClosed_ker u
+
 /-- `alternatingMultilinearVariety K m n` is closed under `MultilinearDegeneratesTo`. -/
 theorem MultilinearDegeneratesTo.mem_alternatingMultilinearVariety
     {c₁ c₂ : MultilinearAlgStruct K m n} (hc₁ : c₁ ∈ alternatingMultilinearVariety K m n)
@@ -794,6 +868,7 @@ def filippovMatrix :
   toFun c := Matrix.of fun i j ↦ (-1 : R) ^ (i : ℕ) * c (i.succAbove, j)
   map_add' _ _ := by ext i j; simp [mul_add]
   map_smul' _ _ := by ext i j; simp [mul_left_comm]
+
 @[simp, grind =] theorem filippovMatrix_apply
     (c : MultilinearAlgStruct R n (n + 1)) (i j : Fin (n + 1)) :
     filippovMatrix c i j = (-1 : R) ^ (i : ℕ) * c (i.succAbove, j) := rfl
@@ -813,6 +888,7 @@ def filippovFromMatrix :
             map_smul' := fun a x ↦ AlternatingMap.ext fun v ↦ smul_comm (d v) a x } :
             (Fin (n + 1) → R) →ₗ[R]
               AlternatingMap R (Fin (n + 1) → R) (Fin (n + 1) → R) (Fin n))).comp (LinearMap.proj i)
+
 theorem filippovFromMatrix_toMultilinearMap_apply
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (v : Fin n → (Fin (n + 1) → R)) (j : Fin (n + 1)) :
     (filippovFromMatrix M).toMultilinearMap v j = ∑ i : Fin (n + 1),
@@ -826,10 +902,12 @@ theorem filippovFromMatrix_toMultilinearMap_apply
   exact Finset.sum_congr rfl fun i _ ↦ by
     change (-1 : R) ^ (i : ℕ) * (Matrix.detRowAlternating (fun r ↦ v r ∘ i.succAbove) * M i j) = _
     rw [mul_assoc]; rfl
+
 /-- For every `(n + 1) × (n + 1)` matrix `M`, `filippovFromMatrix M` is alternating. -/
 theorem filippovFromMatrix_mem_alternating (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     filippovFromMatrix M ∈ alternatingMultilinearSubmodule R n (n + 1) := by
   dsimp only [filippovFromMatrix, LinearMap.comp_apply, Submodule.coe_subtype]; exact Subtype.prop _
+
 /-- `filippovMatrix` is a left inverse to `filippovFromMatrix`. -/
 @[simp, grind =] theorem filippovMatrix_filippovFromMatrix
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) : filippovMatrix (filippovFromMatrix M) = M := by
@@ -898,9 +976,11 @@ def filippovMatrixEquiv :
     (filippovFromMatrix.codRestrict _ filippovFromMatrix_mem_alternating)
     (LinearMap.ext filippovMatrix_filippovFromMatrix)
     (LinearMap.ext fun c ↦ Subtype.ext (filippovFromMatrix_filippovMatrix c.2))
+
 @[simp, grind =] theorem filippovMatrixEquiv_apply
     (c : alternatingMultilinearSubmodule R n (n + 1)) :
     filippovMatrixEquiv R n c = filippovMatrix c.1 := rfl
+
 @[simp, grind =] theorem filippovMatrixEquiv_symm_coe (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
     ((filippovMatrixEquiv R n).symm M).1 = filippovFromMatrix M := rfl
 
@@ -1056,6 +1136,7 @@ section Witnesses
 duality to the rank-`1` symmetric matrix `E_{0,0}`. -/
 def filippovRankOneWitness : MultilinearAlgStruct ℂ 3 4 :=
   filippovFromMatrix (Matrix.of fun i j : Fin 4 ↦ if i = 0 ∧ j = 0 then 1 else 0)
+
 /-- Concrete `4`-dimensional ternary (`n = 3`) alternating algebra over `ℂ` attached via Filippov
 duality to the rank-`2` skew-symmetric matrix `E_{0,1} - E_{1,0}`. -/
 def filippovSkewWitness : MultilinearAlgStruct ℂ 3 4 :=

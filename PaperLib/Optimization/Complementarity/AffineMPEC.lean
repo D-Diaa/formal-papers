@@ -490,8 +490,10 @@ end MPEC
 section Witness
 
 private abbrev R2Affine := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev proj2Aff (i : Fin 2) : StrongDual ℝ R2Affine :=
   EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma proj2Aff_apply (i : Fin 2) (x : R2Affine) : proj2Aff i x = x i := rfl
 
 /-- Witness on `EuclideanSpace ℝ (Fin 2)`: an affine MPEC failing `HasMPECMFCQ` at the origin

@@ -63,14 +63,17 @@ open TauCeti.LieModule.Cohomology hiding d d_d d_comp_d cochainComplex cohomolog
 private lemma neg_eq_self_charTwo {R : Type u} {N : Type*} [CommRing R] [CharP R 2]
     [AddCommGroup N] [Module R N] (z : N) : -z = z :=
   (neg_eq_iff_add_eq_zero).mpr (TauCeti.add_self_eq_zero_of_charTwo R z)
+
 private lemma sub_eq_add_charTwo {R : Type u} {N : Type*} [CommRing R] [CharP R 2]
     [AddCommGroup N] [Module R N] (x y : N) : x - y = x + y := by
   rw [sub_eq_add_neg, neg_eq_self_charTwo (R := R) y]
+
 private lemma neg_one_pow_zsmul_charTwo {R : Type u} {N : Type*} [CommRing R] [CharP R 2]
     [AddCommGroup N] [Module R N] (k : ℕ) (z : N) : (-1 : ℤ) ^ k • z = z := by
   rcases Nat.even_or_odd k with hk | hk
   · rw [hk.neg_one_pow, one_smul]
   · rw [hk.neg_one_pow, neg_one_zsmul, neg_eq_self_charTwo (R := R) z]
+
 private lemma curryLeft_d_succ_charTwo {R : Type u} {L : Type v} {M : Type w}
     [CommRing R] [CharP R 2] [LieRing L] [LieAlgebra R L]
     [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
@@ -78,18 +81,21 @@ private lemma curryLeft_d_succ_charTwo {R : Type u} {L : Type v} {M : Type w}
     (TauCeti.LieModule.Cohomology.d R L M (n + 1) ω).curryLeft x =
       ⁅x, ω⁆ + TauCeti.LieModule.Cohomology.d R L M n (ω.curryLeft x) := by
   rw [curryLeft_d_succ, sub_eq_add_charTwo (R := R)]
+
 private lemma curryLeft_lie_charTwo {R : Type u} {L : Type v} {M : Type w}
     [CommRing R] [CharP R 2] [LieRing L] [LieAlgebra R L]
     [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
     {n : ℕ} (x : L) (ω : L [⋀^Fin (n + 1)]→ₗ[R] M) (y : L) :
     ⁅x, ω⁆.curryLeft y = ⁅x, ω.curryLeft y⁆ + ω.curryLeft ⁅x, y⁆ := by
   rw [AlternatingMap.curryLeft_lie, sub_eq_add_charTwo (R := R)]
+
 private lemma alternating_swap_charTwo {R : Type u} {L : Type v} {M : Type w}
     [CommRing R] [CharP R 2] [AddCommGroup L] [Module R L] [AddCommGroup M] [Module R M]
     (φ : L [⋀^Fin 2]→ₗ[R] M) (x y : L) : φ ![y, x] = φ ![x, y] := by
   have hs := φ.map_swap ![y, x] (zero_ne_one' (Fin 2))
   rw [show ![y, x] ∘ Equiv.swap 0 1 = ![x, y] from funext fun i ↦ by fin_cases i <;> rfl,
     neg_eq_self_charTwo (R := R)] at hs; exact hs.symm
+
 private lemma d_one_apply_pair_charTwo {R : Type u} {L : Type v} {M : Type w}
     [CommRing R] [CharP R 2] [LieRing L] [LieAlgebra R L]
     [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
@@ -158,28 +164,40 @@ instance instModule : Module R (CochainGeTwo R L M m) :=
     (fun _ _ h ↦ CochainGeTwo.ext (congrArg Prod.fst h) (congrArg Prod.snd h)) (fun _ _ ↦ rfl)
 
 @[simp] theorem phi_zero : (0 : CochainGeTwo R L M m).phi = 0 := by rfl
+
 @[simp] theorem phi_add (c₁ c₂ : CochainGeTwo R L M m) : (c₁ + c₂).phi = c₁.phi + c₂.phi := by rfl
+
 @[simp] theorem phi_neg (c : CochainGeTwo R L M m) : (-c).phi = -c.phi := by rfl
+
 @[simp] theorem phi_sub (c₁ c₂ : CochainGeTwo R L M m) : (c₁ - c₂).phi = c₁.phi - c₂.phi := by rfl
+
 @[simp] theorem phi_smul (a : R) (c : CochainGeTwo R L M m) : (a • c).phi = a • c.phi := by rfl
+
 @[simp] theorem zero_omega (x : L) : (0 : CochainGeTwo R L M m).omega x = 0 := by rfl
+
 @[simp] theorem add_omega (c₁ c₂ : CochainGeTwo R L M m) (x : L) :
     (c₁ + c₂).omega x = c₁.omega x + c₂.omega x := by rfl
+
 @[simp] theorem neg_omega (c : CochainGeTwo R L M m) (x : L) : (-c).omega x = -c.omega x := by rfl
+
 @[simp] theorem sub_omega (c₁ c₂ : CochainGeTwo R L M m) (x : L) :
     (c₁ - c₂).omega x = c₁.omega x - c₂.omega x := by rfl
+
 @[simp] theorem smul_omega (a : R) (c : CochainGeTwo R L M m) (x : L) :
     (a • c).omega x = a • c.omega x := by rfl
 
 /-- Evaluation of `c.omega` at `0 : L` vanishes. -/
 @[simp] theorem omega_zero (c : CochainGeTwo R L M m) : c.omega 0 = 0 := by
   have h := c.omega_smul' 0 0; rwa [zero_smul, zero_pow (by decide : 2 ≠ 0), zero_smul] at h
+
 /-- Quadratic scaling of `c.omega`. -/
 @[simp] theorem omega_smul (c : CochainGeTwo R L M m) (r : R) (x : L) :
     c.omega (r • x) = r ^ 2 • c.omega x := c.omega_smul' r x
+
 /-- `c.omega (-x) = c.omega x` for every `c : CochainGeTwo R L M m`. -/
 @[simp] theorem omega_neg (c : CochainGeTwo R L M m) (x : L) : c.omega (-x) = c.omega x := by
   simpa using c.omega_smul' (-1) x
+
 /-- Twisted additivity of `c.omega`. -/
 @[simp] theorem omega_add (c : CochainGeTwo R L M m) (x y : L) :
     c.omega (x + y) = c.omega x + c.omega y + (c.phi.curryLeft x).curryLeft y := c.omega_add' x y
@@ -198,6 +216,7 @@ variable {R : Type u} {L : Type v} {M : Type w}
 /-- Definitional unfolding of `CochainGeTwo.phiHom`. -/
 theorem phiHom_def :
     phiHom R L M m = ⟨⟨CochainGeTwo.phi, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ := by rfl
+
 /-- Evaluation of `CochainGeTwo.phiHom`. -/
 @[simp] theorem coe_phi (c : CochainGeTwo R L M m) : phiHom R L M m c = c.phi := by rfl
 
@@ -205,11 +224,13 @@ theorem phiHom_def :
 theorem ext_zero {c₁ c₂ : CochainGeTwo R L M 0}
     (hphi : c₁.phi = c₂.phi) (homega : ∀ x : L, c₁.omega x ![] = c₂.omega x ![]) : c₁ = c₂ := by
   refine CochainGeTwo.ext hphi (funext fun x ↦ ?_); ext v; rw [Subsingleton.elim v ![], homega x]
+
 /-- Twisted additivity of `c.omega x ![]` at `m = 0`. -/
 theorem omega_add_empty (c : CochainGeTwo R L M 0) (x y : L) :
     c.omega (x + y) ![] = c.omega x ![] + c.omega y ![] + c.phi ![x, y] := by
   rw [omega_add, add_apply, add_apply, AlternatingMap.curryLeft_apply_apply,
     AlternatingMap.curryLeft_apply_apply]
+
 /-- Quadratic scaling of `c.omega x ![]` at `m = 0`. -/
 theorem omega_smul_empty (c : CochainGeTwo R L M 0) (r : R) (x : L) :
     c.omega (r • x) ![] = r ^ 2 • c.omega x ![] := by rw [omega_smul, smul_apply]
@@ -241,15 +262,19 @@ variable {R : Type u} {L : Type v} {M : Type w}
 /-- Definitional unfolding of `CochainGeTwo.twoEquiv`. -/
 theorem twoEquiv_def (c : CochainGeTwo R L M 0) :
     (twoEquiv R L M c).1 = (c.phi, fun x ↦ c.omega x ![]) := by rfl
+
 @[simp] theorem twoEquiv_apply_fst (c : CochainGeTwo R L M 0) :
     (twoEquiv R L M c).1.1 = c.phi := by rfl
+
 @[simp] theorem twoEquiv_apply_snd (c : CochainGeTwo R L M 0) (x : L) :
     (twoEquiv R L M c).1.2 x = c.omega x ![] := by rfl
+
 @[simp] theorem twoEquiv_symm_phi
     (p : { p : (L [⋀^Fin 2]→ₗ[R] M) × (L → M) //
       (∀ (c : R) (x : L), p.2 (c • x) = c ^ 2 • p.2 x) ∧
         (∀ x y : L, p.2 (x + y) = p.2 x + p.2 y + p.1 ![x, y]) }) :
     ((twoEquiv R L M).symm p).phi = p.1.1 := by rfl
+
 @[simp] theorem twoEquiv_symm_omega_empty
     (p : { p : (L [⋀^Fin 2]→ₗ[R] M) × (L → M) //
       (∀ (c : R) (x : L), p.2 (c • x) = c ^ 2 • p.2 x) ∧
@@ -289,18 +314,23 @@ instance instModuleCochain : (n : ℕ) → Module R (Cochain R L M n)
 /-- Linear equivalence identifying `Cochain R L M 0` with `L [⋀^Fin 0]→ₗ[R] M`. -/
 def cochainZeroEquiv : Cochain R L M 0 ≃ₗ[R] (L [⋀^Fin 0]→ₗ[R] M) :=
   LinearEquiv.refl R (L [⋀^Fin 0]→ₗ[R] M)
+
 /-- Definitional unfolding of `cochainZeroEquiv`. -/
 theorem cochainZeroEquiv_def :
     cochainZeroEquiv R L M = LinearEquiv.refl R (L [⋀^Fin 0]→ₗ[R] M) := by rfl
+
 /-- Linear equivalence identifying `Cochain R L M 1` with `L [⋀^Fin 1]→ₗ[R] M`. -/
 def cochainOneEquiv : Cochain R L M 1 ≃ₗ[R] (L [⋀^Fin 1]→ₗ[R] M) :=
   LinearEquiv.refl R (L [⋀^Fin 1]→ₗ[R] M)
+
 /-- Definitional unfolding of `cochainOneEquiv`. -/
 theorem cochainOneEquiv_def :
     cochainOneEquiv R L M = LinearEquiv.refl R (L [⋀^Fin 1]→ₗ[R] M) := by rfl
+
 /-- Linear equivalence identifying `Cochain R L M (m + 2)` with `CochainGeTwo R L M m`. -/
 def cochainGeTwoEquiv (m : ℕ) : Cochain R L M (m + 2) ≃ₗ[R] CochainGeTwo R L M m :=
   LinearEquiv.refl R (CochainGeTwo R L M m)
+
 /-- Definitional unfolding of `cochainGeTwoEquiv`. -/
 theorem cochainGeTwoEquiv_def (m : ℕ) :
     cochainGeTwoEquiv R L M m = LinearEquiv.refl R (CochainGeTwo R L M m) := by rfl
@@ -407,6 +437,7 @@ variable {R L M}
 
 @[simp] theorem delta_phi (m : ℕ) (c : CochainGeTwo R L M m) :
     (delta R L M m c).phi = TauCeti.LieModule.Cohomology.d R L M (m + 2) c.phi := by rfl
+
 @[simp] theorem delta_omega (m : ℕ) (c : CochainGeTwo R L M m) (x : L) :
     (delta R L M m c).omega x =
       ⁅x, c.phi.curryLeft x⁆ + c.phi.curryLeft (RestrictedLieAlgebra.pMap (R := R) (p := 2) x) +
@@ -525,8 +556,10 @@ def d : (n : ℕ) → Cochain R L M n →ₗ[R] Cochain R L M (n + 1)
   | 0 => TauCeti.LieModule.Cohomology.d R L M 0
   | 1 => dOne R L M
   | m + 2 => delta R L M m
+
 /-- Definitional unfolding of `d` in degree `0`. -/
 theorem d_zero_def : d R L M 0 = TauCeti.LieModule.Cohomology.d R L M 0 := by rfl
+
 /-- Definitional unfolding of `d` in degrees `m + 2`. -/
 theorem d_add_two_def (m : ℕ) : d R L M (m + 2) = delta R L M m := by rfl
 
@@ -535,20 +568,25 @@ variable {R L M}
 @[simp] theorem cochainOneEquiv_d_zero (c : Cochain R L M 0) :
     cochainOneEquiv R L M (d R L M 0 c) =
       TauCeti.LieModule.Cohomology.d R L M 0 (cochainZeroEquiv R L M c) := by rfl
+
 @[simp] theorem d_zero_cochainZeroEquiv_symm (φ : L [⋀^Fin 0]→ₗ[R] M) :
     d R L M 0 ((cochainZeroEquiv R L M).symm φ) =
       (cochainOneEquiv R L M).symm (TauCeti.LieModule.Cohomology.d R L M 0 φ) := by rfl
+
 @[simp] theorem cochainGeTwoEquiv_d_one_phi (c : Cochain R L M 1) :
     (cochainGeTwoEquiv R L M 0 (d R L M 1 c)).phi =
       TauCeti.LieModule.Cohomology.d R L M 1 (cochainOneEquiv R L M c) := by rfl
+
 @[simp] theorem cochainGeTwoEquiv_d_one_omega (c : Cochain R L M 1) (x : L) :
     (cochainGeTwoEquiv R L M 0 (d R L M 1 c)).omega x =
       AlternatingMap.constOfIsEmpty R L (Fin 0)
         ((cochainOneEquiv R L M c) ![RestrictedLieAlgebra.pMap (R := R) (p := 2) x] +
           ⁅x, (cochainOneEquiv R L M c) ![x]⁆) := by rfl
+
 @[simp] theorem cochainGeTwoEquiv_d_add_two (m : ℕ) (c : Cochain R L M (m + 2)) :
     cochainGeTwoEquiv R L M (m + 1) (d R L M (m + 2) c) =
       delta R L M m (cochainGeTwoEquiv R L M m c) := by rfl
+
 @[simp] theorem d_add_two_cochainGeTwoEquiv_symm (m : ℕ) (c : CochainGeTwo R L M m) :
     d R L M (m + 2) ((cochainGeTwoEquiv R L M m).symm c) =
       (cochainGeTwoEquiv R L M (m + 1)).symm (delta R L M m c) := by rfl
@@ -625,8 +663,10 @@ variable (R : Type u) (L : Type v) (M : Type w)
 
 /-- The `R`-submodule of restricted `n`-cocycles `LinearMap.ker (d R L M n)`. -/
 noncomputable def cocycle (n : ℕ) : Submodule R (Cochain R L M n) := LinearMap.ker (d R L M n)
+
 /-- Definitional unfolding of `cocycle`. -/
 theorem cocycle_def (n : ℕ) : cocycle R L M n = LinearMap.ker (d R L M n) := by rfl
+
 variable {R L M} in
 @[simp] theorem mem_cocycle_iff {n : ℕ} (c : Cochain R L M n) :
     c ∈ cocycle R L M n ↔ d R L M n c = 0 := LinearMap.mem_ker
@@ -674,23 +714,28 @@ in `CochainComplex (ModuleCat R) ℕ`. -/
   CochainComplex.of (fun n ↦ ModuleCat.of R (Cochain R L M n))
     (fun n ↦ ModuleCat.ofHom (d R L M n)) fun n ↦ by
       rw [← ModuleCat.ofHom_comp, d_comp_d, ModuleCat.ofHom_zero]
+
 /-- Definitional unfolding of `cochainComplex`. -/
 theorem cochainComplex_def :
     cochainComplex R L M = CochainComplex.of (fun n ↦ ModuleCat.of R (Cochain R L M n))
       (fun n ↦ ModuleCat.ofHom (d R L M n)) fun n ↦ by
         rw [← ModuleCat.ofHom_comp, d_comp_d, ModuleCat.ofHom_zero] := by rfl
+
 @[simp] theorem cochainComplex_X (n : ℕ) :
     (cochainComplex R L M).X n = ModuleCat.of R (Cochain R L M n) := by rfl
+
 @[simp] theorem cochainComplex_d_succ (n : ℕ) :
     (cochainComplex R L M).d n (n + 1) = ModuleCat.ofHom (d R L M n) := by simp [cochainComplex]
 
 /-- The differential `d R L M n` restricted in codomain to `cocycle R L M (n + 1)`. -/
 noncomputable def dCocycle (n : ℕ) : Cochain R L M n →ₗ[R] cocycle R L M (n + 1) :=
   (d R L M n).codRestrict (cocycle R L M (n + 1)) fun c ↦ by rw [mem_cocycle_iff, d_d]
+
 /-- Definitional unfolding of `dCocycle`. -/
 theorem dCocycle_def (n : ℕ) :
     dCocycle R L M n = (d R L M n).codRestrict (cocycle R L M (n + 1)) fun c ↦ by
       rw [mem_cocycle_iff, d_d] := by rfl
+
 @[simp] theorem coe_dCocycle {n : ℕ} (c : Cochain R L M n) :
     (dCocycle R L M n c : Cochain R L M (n + 1)) = d R L M n c := by rfl
 
@@ -698,14 +743,18 @@ theorem dCocycle_def (n : ℕ) :
 noncomputable def coboundary : (n : ℕ) → Submodule R (cocycle R L M n)
   | 0 => ⊥
   | k + 1 => LinearMap.range (dCocycle R L M k)
+
 /-- Definitional unfolding of `coboundary` in degree `0`. -/
 theorem coboundary_zero_def : coboundary R L M 0 = ⊥ := by rfl
+
 /-- Definitional unfolding of `coboundary` in degree `k + 1`. -/
 theorem coboundary_succ_def (k : ℕ) :
     coboundary R L M (k + 1) = LinearMap.range (dCocycle R L M k) := by rfl
+
 variable {R L M} in
 @[simp] theorem mem_coboundary_zero_iff {c : cocycle R L M 0} :
     c ∈ coboundary R L M 0 ↔ c = 0 := Submodule.mem_bot R
+
 variable {R L M} in
 @[simp] theorem mem_coboundary_succ_iff {k : ℕ} {c : cocycle R L M (k + 1)} :
     c ∈ coboundary R L M (k + 1) ↔ ∃ b : Cochain R L M k, d R L M k b = c.1 := by
@@ -714,33 +763,41 @@ variable {R L M} in
 /-- The degree-`n` characteristic-`2` restricted Lie cohomology
 `cocycle R L M n ⧸ coboundary R L M n`. -/
 abbrev cohomology (n : ℕ) := cocycle R L M n ⧸ coboundary R L M n
+
 /-- Canonical quotient map from restricted `n`-cocycles to `cohomology R L M n`. -/
 noncomputable def cohomologyMk (n : ℕ) : cocycle R L M n →ₗ[R] cohomology R L M n :=
   (coboundary R L M n).mkQ
+
 /-- Definitional unfolding of `cohomologyMk`. -/
 theorem cohomologyMk_def (n : ℕ) : cohomologyMk R L M n = (coboundary R L M n).mkQ := by rfl
+
 /-- Every cohomology class is represented by a restricted cocycle. -/
 theorem cohomologyMk_surjective (n : ℕ) : Function.Surjective (cohomologyMk R L M n) :=
   (coboundary R L M n).mkQ_surjective
+
 variable {R L M} in
 /-- A restricted `n`-cocycle vanishes in `cohomology R L M n` iff it is a coboundary. -/
 @[simp] theorem cohomologyMk_eq_zero_iff {n : ℕ} (c : cocycle R L M n) :
     cohomologyMk R L M n c = 0 ↔ c ∈ coboundary R L M n :=
   Submodule.Quotient.mk_eq_zero _
+
 variable {R L M} in
 /-- A restricted `0`-cocycle vanishes in `cohomology R L M 0` iff it is zero. -/
 theorem cohomologyMk_zero_eq_zero_iff (c : cocycle R L M 0) :
     cohomologyMk R L M 0 c = 0 ↔ c = 0 :=
   (cohomologyMk_eq_zero_iff c).trans mem_coboundary_zero_iff
+
 variable {R L M} in
 /-- A restricted `(k + 1)`-cocycle vanishes in `cohomology R L M (k + 1)` iff it is `d k b`. -/
 theorem cohomologyMk_succ_eq_zero_iff {k : ℕ} (c : cocycle R L M (k + 1)) :
     cohomologyMk R L M (k + 1) c = 0 ↔ ∃ b : Cochain R L M k, d R L M k b = c.1 :=
   (cohomologyMk_eq_zero_iff c).trans mem_coboundary_succ_iff
+
 /-- Every `(k + 1)`-coboundary vanishes in `cohomology R L M (k + 1)`. -/
 @[simp] theorem cohomologyMk_d (k : ℕ) (b : Cochain R L M k) :
     cohomologyMk R L M (k + 1) (dCocycle R L M k b) = 0 :=
   (cohomologyMk_eq_zero_iff _).mpr (by rw [mem_coboundary_succ_iff]; exact ⟨b, rfl⟩)
+
 variable {R L M} in
 /-- Extensionality for `R`-linear maps out of `cohomology R L M n`. -/
 theorem cohomology_hom_ext {N : Type*} [AddCommGroup N] [Module R N] {n : ℕ}
@@ -748,11 +805,13 @@ theorem cohomology_hom_ext {N : Type*} [AddCommGroup N] [Module R N] {n : ℕ}
     (h : ∀ c : cocycle R L M n, g₁ (cohomologyMk R L M n c) = g₂ (cohomologyMk R L M n c)) :
     g₁ = g₂ :=
   LinearMap.ext fun q ↦ let ⟨c, hc⟩ := cohomologyMk_surjective R L M n q; hc ▸ h c
+
 /-- Universal descent of an `R`-linear map on `cocycle R L M n` vanishing on `coboundary`. -/
 noncomputable def cohomologyLift {N : Type*} [AddCommGroup N] [Module R N] (n : ℕ)
     (f : cocycle R L M n →ₗ[R] N) (hf : ∀ c ∈ coboundary R L M n, f c = 0) :
     cohomology R L M n →ₗ[R] N :=
   (coboundary R L M n).liftQ f fun c hc ↦ LinearMap.mem_ker.mpr (hf c hc)
+
 @[simp] theorem cohomologyLift_mk {N : Type*} [AddCommGroup N] [Module R N] (n : ℕ)
     (f : cocycle R L M n →ₗ[R] N) (hf : ∀ c ∈ coboundary R L M n, f c = 0)
     (c : cocycle R L M n) : cohomologyLift R L M n f hf (cohomologyMk R L M n c) = f c := by rfl
@@ -761,26 +820,32 @@ section HomologyIso
 open CategoryTheory
 private noncomputable def ambientCoboundary (n : ℕ) : Submodule R (Cochain R L M n) :=
   (coboundary R L M n).map (cocycle R L M n).subtype
+
 private lemma ambientCoboundary_succ (k : ℕ) :
     ambientCoboundary R L M (k + 1) = LinearMap.range (d R L M k) := by
   ext z; simp only [ambientCoboundary, Submodule.mem_map, Submodule.coe_subtype,
     mem_coboundary_succ_iff, LinearMap.mem_range]
   exact ⟨fun ⟨_, ⟨b, hb⟩, hc⟩ ↦ ⟨b, hc ▸ hb⟩, fun ⟨b, hb⟩ ↦ ⟨dCocycle R L M k b, ⟨b, rfl⟩, hb⟩⟩
+
 private noncomputable def cochainComplexXIso (n : ℕ) :
     (cochainComplex R L M).X n ≅ ModuleCat.of R (Cochain R L M n) := Iso.refl _
+
 private lemma complex_d_delta (i : ℕ) :
     (cochainComplex R L M).d i (i + 1) ≫ (cochainComplexXIso R L M (i + 1)).hom =
       (cochainComplexXIso R L M i).hom ≫ ModuleCat.ofHom (d R L M i) := by
   simp [cochainComplex, cochainComplexXIso]
+
 private lemma complex_d_inv_eq_zero_iff (k : ℕ) (z : Cochain R L M k) :
     z ∈ cocycle R L M k ↔
       (cochainComplex R L M).d k (k + 1) ((cochainComplexXIso R L M k).inv z) = 0 :=
   (mem_cocycle_iff z).trans
     ((cochainComplex R L M).moduleCat_d_inv_eq_zero_iff (d R L M) (complex_d_delta R L M) z).symm
+
 private noncomputable def cohomologyClassMap (n : ℕ) :
     cocycle R L M n →ₗ[R] (cochainComplex R L M).homology n :=
   (cochainComplex R L M).moduleCatCohomologyClassOfIso (Cochain R L M) (cocycle R L M)
     (cochainComplexXIso R L M) (complex_d_inv_eq_zero_iff R L M) n
+
 private lemma cohomologyClassMap_eq_zero_iff (n : ℕ) (c : cocycle R L M n) :
     cohomologyClassMap R L M n c = 0 ↔ c ∈ coboundary R L M n := by
   refine ((cochainComplex R L M).moduleCatCohomologyClassOfIso_eq_zero_iff (Cochain R L M)
@@ -791,6 +856,7 @@ private lemma cohomologyClassMap_eq_zero_iff (n : ℕ) (c : cocycle R L M n) :
       (ambientCoboundary_succ R L M)) n c).trans ?_
   simp only [ambientCoboundary, Submodule.mem_map, Submodule.coe_subtype, Subtype.coe_inj,
     exists_eq_right]
+
 private noncomputable def cohomologyLinearEquiv (n : ℕ) :
     cohomology R L M n ≃ₗ[R] (cochainComplex R L M).homology n :=
   LinearEquiv.ofBijective (cohomologyLift R L M n (cohomologyClassMap R L M n)
@@ -984,6 +1050,7 @@ private def centralExtensionPMap (c : Cochain R L M 2)
   let p := (LieAlgebra.ofProd (toClassicalTwoCocycle c hφ)).symm v
   LieAlgebra.ofProd (toClassicalTwoCocycle c hφ)
     (RestrictedLieAlgebra.pMap (R := R) (p := 2) p.1, (cochainGeTwoEquiv R L M 0 c).omega p.1 ![])
+
 private lemma centralExtensionPMap_smul (c : Cochain R L M 2)
     (hφ : TauCeti.LieModule.Cohomology.d R L M 2 (cochainGeTwoEquiv R L M 0 c).phi = 0) (r : R)
     (v : LieAlgebra.ofTwoCocycle (toClassicalTwoCocycle c hφ)) :
@@ -1062,25 +1129,32 @@ namespace CentralExtension
 variable (c : cocycle R L M 2)
 noncomputable instance instAddCommGroup : AddCommGroup (CentralExtension c) :=
   inferInstanceAs (AddCommGroup (LieAlgebra.ofTwoCocycle _))
+
 noncomputable instance instModule : Module R (CentralExtension c) :=
   inferInstanceAs (Module R (LieAlgebra.ofTwoCocycle _))
+
 noncomputable instance instLieRing : LieRing (CentralExtension c) :=
   inferInstanceAs (LieRing (LieAlgebra.ofTwoCocycle _))
+
 noncomputable instance instLieAlgebra : LieAlgebra R (CentralExtension c) :=
   inferInstanceAs (LieAlgebra R (LieAlgebra.ofTwoCocycle _))
+
 /-- Canonical `RestrictedLieAlgebra R 2` structure on `CentralExtension c`. -/
 noncomputable instance instRestrictedLieAlgebra : RestrictedLieAlgebra R 2 (CentralExtension c) :=
   Classical.choose
     ((isRestricted_centralExtension_iff c.1 ((cocycle_two_iff c.1).mp c.2).1).mp c.2)
+
 /-- Product-coordinate equivalence `L × M ≃ CentralExtension c`. -/
 def ofProd : (L × M) ≃ CentralExtension c :=
   LieAlgebra.ofProd (toClassicalTwoCocycle c.1 ((cocycle_two_iff c.1).mp c.2).1)
+
 @[simp] theorem pMap_ofProd (x : L) (m : M) :
     RestrictedLieAlgebra.pMap (R := R) (p := 2) (ofProd c (x, m)) =
       ofProd c (RestrictedLieAlgebra.pMap (R := R) (p := 2) x,
         (cochainGeTwoEquiv R L M 0 c.1).omega x ![]) :=
   Classical.choose_spec
     ((isRestricted_centralExtension_iff c.1 ((cocycle_two_iff c.1).mp c.2).1).mp c.2) x m
+
 /-- Canonical projection `CentralExtension c → L` as a restricted Lie homomorphism. -/
 def proj : RestrictedLieHom R 2 (CentralExtension c) L where
   toLieHom := LieAlgebra.ofTwoCocycle.proj _
@@ -1089,8 +1163,10 @@ def proj : RestrictedLieHom R 2 (CentralExtension c) L where
     have hp (a : L) (b : M) : LieAlgebra.ofTwoCocycle.proj _ (ofProd c (a, b)) = a :=
       LieAlgebra.ofTwoCocycle.proj_apply _ _
     exact (hp _ _).trans (congrArg _ (hp x m).symm)
+
 @[simp] theorem proj_ofProd (x : L) (m : M) : proj c (ofProd c (x, m)) = x :=
   LieAlgebra.ofTwoCocycle.proj_apply _ _
+
 /-- The projection `CentralExtension.proj c` is a central extension. -/
 theorem isCentralExtension : (proj c : CentralExtension c →ₗ⁅R⁆ L).IsCentralExtension :=
   LieHom.isCentralExtension_ofTwoCocycle_proj _
@@ -1103,6 +1179,7 @@ namespace scalarCentralExtension
 variable (c : cocycle R L (TrivialLieModule R L R) 2)
 /-- The central element `K = (0, 1)` of `scalarCentralExtension c`. -/
 def centralElement : scalarCentralExtension c := LieAlgebra.ofTwoCocycle.centralElement _
+
 @[simp] theorem pMap_centralElement :
     RestrictedLieAlgebra.pMap (R := R) (p := 2) (centralElement c) = 0 := by
   have hce : centralElement c =
@@ -1110,9 +1187,11 @@ def centralElement : scalarCentralExtension c := LieAlgebra.ofTwoCocycle.central
     (LieAlgebra.ofProd _).symm.injective (LieAlgebra.ofTwoCocycle.ofProd_symm_centralElement _)
   rw [hce, CentralExtension.pMap_ofProd, RestrictedLieAlgebra.pMap_zero, CochainGeTwo.omega_zero,
     zero_apply]; exact LieAlgebra.of_zero _
+
 theorem centralElement_mem_center :
     centralElement c ∈ LieAlgebra.center R (scalarCentralExtension c) :=
   LieAlgebra.ofTwoCocycle.centralElement_mem_center _
+
 theorem centralElement_ne_zero [Nontrivial R] : centralElement c ≠ 0 :=
   LieAlgebra.ofTwoCocycle.centralElement_ne_zero _
 end scalarCentralExtension
@@ -1124,6 +1203,7 @@ end CentralExtensions
 section Witnesses
 
 private lemma zmod2_sq (r : ZMod 2) : r ^ 2 = r := by fin_cases r <;> rfl
+
 private lemma zmod2_two : (2 : ZMod 2) = 0 := rfl
 
 @[ext] private structure TwoVec (b : Bool) : Type where
@@ -1133,8 +1213,10 @@ private lemma zmod2_two : (2 : ZMod 2) = 0 := rfl
 namespace TwoVec
 
 private def toProd {b : Bool} (u : TwoVec b) : ZMod 2 × ZMod 2 := (u.fst, u.snd)
+
 private lemma toProd_inj {b : Bool} : Function.Injective (@toProd b) :=
   fun _ _ h ↦ TwoVec.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
+
 @[instance_reducible] private def addCommGroup (b : Bool) : AddCommGroup (TwoVec b) :=
   let _ : Zero (TwoVec b) := ⟨⟨0, 0⟩⟩
   let _ : Add (TwoVec b) := ⟨fun a c ↦ ⟨a.fst + c.fst, a.snd + c.snd⟩⟩
@@ -1144,8 +1226,10 @@ private lemma toProd_inj {b : Bool} : Function.Injective (@toProd b) :=
   let _ : SMul ℤ (TwoVec b) := ⟨fun k a ↦ ⟨k • a.fst, k • a.snd⟩⟩
   toProd_inj.addCommGroup toProd rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 @[instance_reducible] private def bracket (b : Bool) : Bracket (TwoVec b) (TwoVec b) :=
   ⟨fun u v ↦ if b then ⟨0, u.fst * v.snd + u.snd * v.fst⟩ else ⟨0, 0⟩⟩
+
 private instance instLieRing (b : Bool) : LieRing (TwoVec b) :=
   let _ := addCommGroup b; let _ := bracket b
   { toAddCommGroup := addCommGroup b, toBracket := bracket b
@@ -1165,10 +1249,12 @@ private instance instLieRing (b : Bool) : LieRing (TwoVec b) :=
         change x.fst * (y.fst * z.snd + y.snd * z.fst) + x.snd * 0 =
           0 * z.snd + (x.fst * y.snd + x.snd * y.fst) * z.fst +
           (y.fst * (x.fst * z.snd + x.snd * z.fst) + y.snd * 0); ring_nf; simp [zmod2_two])] }
+
 @[instance_reducible] private def module (b : Bool) : Module (ZMod 2) (TwoVec b) :=
   let _ : SMul (ZMod 2) (TwoVec b) := ⟨fun r a ↦ ⟨r * a.fst, r * a.snd⟩⟩
   toProd_inj.module (ZMod 2) { toFun := toProd, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ ↦ rfl)
+
 private instance instLieAlgebra (b : Bool) : LieAlgebra (ZMod 2) (TwoVec b) :=
   let _ := module b
   { toModule := module b
@@ -1176,14 +1262,22 @@ private instance instLieAlgebra (b : Bool) : LieAlgebra (ZMod 2) (TwoVec b) :=
       cases b <;> [rfl; exact ext rfl (by
         change x.fst * (r * y.snd) + x.snd * (r * y.fst) =
           r * (x.fst * y.snd + x.snd * y.fst); ring)] }
+
 private lemma add_fst {b : Bool} (a c : TwoVec b) : (a + c).fst = a.fst + c.fst := rfl
+
 private lemma add_snd {b : Bool} (a c : TwoVec b) : (a + c).snd = a.snd + c.snd := rfl
+
 private lemma smul_fst {b : Bool} (r : ZMod 2) (a : TwoVec b) : (r • a).fst = r * a.fst := rfl
+
 private lemma smul_snd {b : Bool} (r : ZMod 2) (a : TwoVec b) : (r • a).snd = r * a.snd := rfl
+
 private lemma aff_bracket_fst (u v : TwoVec true) : ⁅u, v⁆.fst = 0 := rfl
+
 private lemma aff_bracket_snd (u v : TwoVec true) :
     ⁅u, v⁆.snd = u.fst * v.snd + u.snd * v.fst := rfl
+
 private instance instIsLieAbelian : IsLieAbelian (TwoVec false) := ⟨fun _ _ ↦ rfl⟩
+
 private instance instRestrictedAff : RestrictedLieAlgebra (ZMod 2) 2 (TwoVec true) :=
   RestrictedLieAlgebra.ofPMap (ZMod 2) 2 (TwoVec true) (fun u ↦ ⟨u.fst, u.fst * u.snd⟩)
     (fun r u ↦ ext (by rw [smul_fst, smul_fst, zmod2_sq])
@@ -1199,20 +1293,31 @@ private instance instRestrictedAff : RestrictedLieAlgebra (ZMod 2) 2 (TwoVec tru
       rw [LieAlgebra.jacobsonSum_two_eq_lie h2]
       exact ext (by simp [add_fst, aff_bracket_fst])
         (by simp [add_fst, add_snd, aff_bracket_snd]; ring))
+
 private instance instRestrictedAb : RestrictedLieAlgebra (ZMod 2) 2 (TwoVec false) :=
   RestrictedLieAlgebra.ofSemilinear (ZMod 2) 2 (TwoVec false) (fun u ↦ ⟨u.snd, 0⟩)
     (fun _ _ ↦ ext rfl rfl) (fun r u ↦ ext (by rw [smul_fst, smul_snd, zmod2_sq]) rfl)
+
 private lemma aff_pMap_eq (u : TwoVec true) :
     RestrictedLieAlgebra.pMap (R := ZMod 2) (p := 2) u = ⟨u.fst, u.fst * u.snd⟩ := rfl
+
 private lemma ab_pMap_eq (u : TwoVec false) :
     RestrictedLieAlgebra.pMap (R := ZMod 2) (p := 2) u = ⟨u.snd, 0⟩ := rfl
+
 private def H : TwoVec true := ⟨1, 0⟩
+
 private def X : TwoVec true := ⟨0, 1⟩
+
 private lemma lie_H_X : ⁅H, X⁆ = X := ext rfl (by decide)
+
 private lemma X_ne_zero : X ≠ 0 := fun h ↦ absurd (congrArg TwoVec.snd h) (by decide)
+
 private def p₁ (b : Bool) : TwoVec b →ₗ[ZMod 2] ZMod 2 := ⟨⟨TwoVec.fst, add_fst⟩, smul_fst⟩
+
 private lemma p₁_apply {b : Bool} (u : TwoVec b) : p₁ b u = u.fst := rfl
+
 private def p₂ (b : Bool) : TwoVec b →ₗ[ZMod 2] ZMod 2 := ⟨⟨TwoVec.snd, add_snd⟩, smul_snd⟩
+
 private lemma p₂_apply {b : Bool} (u : TwoVec b) : p₂ b u = u.snd := rfl
 end TwoVec
 
@@ -1239,6 +1344,7 @@ private noncomputable def sympDegTwo {L : Type} [LieRing L] [LieAlgebra (ZMod 2)
         rw [show φ ![u, v] = e.symm (p₁ u * p₂ v + p₂ u * p₁ v) from
           twoCochainEquiv_symm_apply _ ![u, v], e.apply_symm_apply]
       simp [hadd, hphi]⟩)
+
 private lemma sympDegTwo_phi {L : Type} [LieRing L] [LieAlgebra (ZMod 2) L]
     {p₁ p₂ : L →ₗ[ZMod 2] ZMod 2} {ωf : L → ZMod 2}
     {hsm : ∀ (r : ZMod 2) (u : L), ωf (r • u) = r ^ 2 • ωf u}
@@ -1250,6 +1356,7 @@ private lemma sympDegTwo_phi {L : Type} [LieRing L] [LieAlgebra (ZMod 2) L]
   dsimp [sympDegTwo]
   rw [LinearEquiv.apply_symm_apply, CochainGeTwo.twoEquiv_symm_phi, twoCochainEquiv_symm_apply]
   exact (TrivialLieModule.equiv (ZMod 2) L (ZMod 2)).apply_symm_apply _
+
 private lemma sympDegTwo_omega {L : Type} [LieRing L] [LieAlgebra (ZMod 2) L]
     {p₁ p₂ : L →ₗ[ZMod 2] ZMod 2} {ωf : L → ZMod 2}
     {hsm : ∀ (r : ZMod 2) (u : L), ωf (r • u) = r ^ 2 • ωf u}

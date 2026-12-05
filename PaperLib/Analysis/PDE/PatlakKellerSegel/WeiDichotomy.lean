@@ -79,6 +79,7 @@ megatheorem wei_twod_pks_dichotomy
         ∫ x : EuclideanSpace ℝ (Fin 2), n t x = ∫ x : EuclideanSpace ℝ (Fin 2), n₀ x)
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev μ2 : Measure (E2 × E2) := volume.prod volume
 
 private lemma ae_nonneg_mul_prod {f : E2 → ℝ} (hf : 0 ≤ᵐ[volume] f) :

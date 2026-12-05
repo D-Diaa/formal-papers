@@ -68,12 +68,14 @@ def mul : PolarizedSign → PolarizedSign → PolarizedSign
 
 /-- Default `Inhabited` structure on `PolarizedSign` with basepoint `orthogonal`. -/
 scoped instance instInhabitedPolarizedSign : Inhabited PolarizedSign := ⟨.orthogonal⟩
+
 /-- Finite enumeration `{orthogonal, symplectic}` of `PolarizedSign`. -/
 scoped instance instFintypePolarizedSign : Fintype PolarizedSign where
   elems := {.orthogonal, .symplectic}
   complete
     | .orthogonal => by simp
     | .symplectic => by simp
+
 /-- Abelian group structure of order `2` on `PolarizedSign` with identity `orthogonal`. -/
 scoped instance instCommGroupPolarizedSign : CommGroup PolarizedSign where
   one := .orthogonal
@@ -96,32 +98,43 @@ scoped instance instCommGroupPolarizedSign : CommGroup PolarizedSign where
     | .orthogonal, .symplectic => rfl
     | .symplectic, .orthogonal => rfl
     | .symplectic, .symplectic => rfl
+
 /-- The identity element of `PolarizedSign` is `orthogonal`. -/
 theorem one_eq_orthogonal : (1 : PolarizedSign) = .orthogonal := rfl
+
 /-- Distinctness `symplectic ≠ orthogonal`. -/
 theorem symplectic_ne_orthogonal : PolarizedSign.symplectic ≠ .orthogonal :=
   PolarizedSign.noConfusion
+
 /-- Product `orthogonal * orthogonal = orthogonal`. -/
 theorem orthogonal_mul_orthogonal : PolarizedSign.orthogonal * .orthogonal = .orthogonal := rfl
+
 /-- Product `orthogonal * symplectic = symplectic`. -/
 theorem orthogonal_mul_symplectic : PolarizedSign.orthogonal * .symplectic = .symplectic := rfl
+
 /-- Product `symplectic * orthogonal = symplectic`. -/
 theorem symplectic_mul_orthogonal : PolarizedSign.symplectic * .orthogonal = .symplectic := rfl
+
 /-- Product `symplectic * symplectic = orthogonal`. -/
 theorem symplectic_mul_symplectic : PolarizedSign.symplectic * .symplectic = .orthogonal := rfl
+
 /-- Every polarized sign squares to `1` under group multiplication. -/
 theorem mul_self_eq_one : ∀ s : PolarizedSign, s * s = 1
   | .orthogonal => rfl
   | .symplectic => rfl
+
 /-- Exponent-two identity `s ^ 2 = 1` in `PolarizedSign`. -/
 theorem sq_eq_one (s : PolarizedSign) : s ^ 2 = 1 := by
   rw [sq]
   exact mul_self_eq_one s
+
 /-- Every element of `PolarizedSign` has multiplicative order dividing `2`. -/
 theorem orderOf_dvd_two (s : PolarizedSign) : orderOf s ∣ 2 :=
   orderOf_dvd_of_pow_eq_one (sq_eq_one s)
+
 /-- Multiplicative order of `orthogonal` is `1`. -/
 theorem orderOf_orthogonal : orderOf PolarizedSign.orthogonal = 1 := orderOf_one
+
 /-- Multiplicative order of `symplectic` is `2`. -/
 theorem orderOf_symplectic : orderOf PolarizedSign.symplectic = 2 :=
   orderOf_eq_prime (sq_eq_one .symplectic) symplectic_ne_orthogonal
@@ -169,8 +182,10 @@ def pairingScalar (s : PolarizedSign) (R : Type*) [CommRing R] : Rˣ :=
 
 @[simp] theorem pairingScalar_orthogonal (R : Type*) [CommRing R] :
     pairingScalar .orthogonal R = 1 := rfl
+
 @[simp] theorem pairingScalar_symplectic (R : Type*) [CommRing R] :
     pairingScalar .symplectic R = -1 := rfl
+
 /-- Evaluation of `pairingScalar` at `1 : PolarizedSign`. -/
 theorem pairingScalar_one (R : Type*) [CommRing R] : pairingScalar 1 R = 1 := rfl
 
@@ -190,18 +205,22 @@ theorem pairingScalar_inv : ∀ (s : PolarizedSign) (R : Type*) [CommRing R],
     (pairingScalar s R)⁻¹ = pairingScalar s R
   | .orthogonal, _, _ => by simp
   | .symplectic, _, _ => Units.ext (by simp)
+
 /-- Square identity `pairingScalar s R ^ 2 = 1` in `Rˣ`. -/
 theorem pairingScalar_sq (s : PolarizedSign) (R : Type*) [CommRing R] :
     pairingScalar s R ^ 2 = 1 := by
   rw [sq, ← pairingScalar_mul, PolarizedSign.mul_self_eq_one, pairingScalar_one]
+
 /-- Underlying ring-element square `(pairingScalar s R : R) * (pairingScalar s R : R) = 1`. -/
 theorem val_pairingScalar_mul_self : ∀ (s : PolarizedSign) (R : Type*) [CommRing R],
     (pairingScalar s R : R) * (pairingScalar s R : R) = 1
   | .orthogonal, _, _ => by simp
   | .symplectic, _, _ => by simp
+
 /-- Bundled multiplicative homomorphism `PolarizedSign →* Rˣ`. -/
 def pairingScalarHom (R : Type*) [CommRing R] : PolarizedSign →* Rˣ :=
   ⟨⟨fun s ↦ pairingScalar s R, pairingScalar_one R⟩, fun s₁ s₂ ↦ pairingScalar_mul s₁ s₂ R⟩
+
 @[simp] theorem pairingScalarHom_apply (R : Type*) [CommRing R] (s : PolarizedSign) :
     pairingScalarHom R s = pairingScalar s R := rfl
 
@@ -227,20 +246,25 @@ theorem pairingScalar_eq_of_two_eq_zero {R : Type*} [CommRing R] (h2 : (2 : R) =
 /-- CHT disconnected-group multiplier sign `ν(r(c)) = -κ` (`-1` for `orthogonal`, `+1` for
 `symplectic`). -/
 def chtMultiplierSign (s : PolarizedSign) (R : Type*) [CommRing R] : Rˣ := -pairingScalar s R
+
 @[simp] theorem chtMultiplierSign_orthogonal (R : Type*) [CommRing R] :
     chtMultiplierSign .orthogonal R = -1 := rfl
+
 @[simp] theorem chtMultiplierSign_symplectic (R : Type*) [CommRing R] :
     chtMultiplierSign .symplectic R = 1 := neg_neg 1
+
 /-- Self-inverseness of `chtMultiplierSign s R` in `Rˣ`. -/
 theorem chtMultiplierSign_inv : ∀ (s : PolarizedSign) (R : Type*) [CommRing R],
     (chtMultiplierSign s R)⁻¹ = chtMultiplierSign s R
   | .orthogonal, _, _ => Units.ext (by simp)
   | .symplectic, _, _ => by simp
+
 /-- Square identity `chtMultiplierSign s R ^ 2 = 1` in `Rˣ`. -/
 theorem chtMultiplierSign_sq (s : PolarizedSign) (R : Type*) [CommRing R] :
     chtMultiplierSign s R ^ 2 = 1 := by
   rw [chtMultiplierSign, neg_sq]
   exact pairingScalar_sq s R
+
 /-- Anti-multiplicative CHT multiplier tensor identity. -/
 theorem chtMultiplierSign_mul (s₁ s₂ : PolarizedSign) (R : Type*) [CommRing R] :
     chtMultiplierSign (s₁ * s₂) R = -(chtMultiplierSign s₁ R * chtMultiplierSign s₂ R) := by
@@ -372,11 +396,13 @@ def kroneckerGL (n₁ n₂ : ℕ) (R : Type*) [CommRing R] :
 @[scoped simp] theorem val_kroneckerGL {n₁ n₂ : ℕ} {R : Type*} [CommRing R]
     (g₁ : Matrix.GeneralLinearGroup (Fin n₁) R) (g₂ : Matrix.GeneralLinearGroup (Fin n₂) R) :
     (kroneckerGL n₁ n₂ R (g₁, g₂)).1 = kroneckerMatrix g₁.1 g₂.1 := rfl
+
 /-- Explicit inverse compatibility `(kroneckerGL (g₁, g₂))⁻¹ = kroneckerGL (g₁⁻¹, g₂⁻¹)`. -/
 theorem kroneckerGL_inv {n₁ n₂ : ℕ} {R : Type*} [CommRing R]
     (g₁ : Matrix.GeneralLinearGroup (Fin n₁) R) (g₂ : Matrix.GeneralLinearGroup (Fin n₂) R) :
     (kroneckerGL n₁ n₂ R (g₁, g₂))⁻¹ = kroneckerGL n₁ n₂ R (g₁⁻¹, g₂⁻¹) :=
   ((kroneckerGL n₁ n₂ R).map_inv (g₁, g₂)).symm
+
 /-- Determinant of `kroneckerGL n₁ n₂ R (g₁, g₂)` in `Rˣ`. -/
 theorem det_kroneckerGL {n₁ n₂ : ℕ} {R : Type*} [CommRing R]
     (g₁ : Matrix.GeneralLinearGroup (Fin n₁) R) (g₂ : Matrix.GeneralLinearGroup (Fin n₂) R) :
@@ -384,6 +410,7 @@ theorem det_kroneckerGL {n₁ n₂ : ℕ} {R : Type*} [CommRing R]
       Matrix.GeneralLinearGroup.det g₁ ^ n₂ * Matrix.GeneralLinearGroup.det g₂ ^ n₁ := by
   ext
   simp [det_kroneckerMatrix]
+
 /-- Scalar compatibility of `kroneckerGL` on `Matrix.GeneralLinearGroup.scalar`. -/
 theorem kroneckerGL_scalar {n₁ n₂ : ℕ} {R : Type*} [CommRing R] (u₁ u₂ : Rˣ) :
     kroneckerGL n₁ n₂ R
@@ -472,11 +499,14 @@ def tensor {n₁ n₂ : ℕ} (D₁ : PolarizedMatrixRep Δ τ R n₁) (D₂ : Po
 @[scoped simp] theorem tensor_rep_apply {n₁ n₂ : ℕ} (D₁ : PolarizedMatrixRep Δ τ R n₁)
     (D₂ : PolarizedMatrixRep Δ τ R n₂) (δ : Δ) :
     (D₁.tensor D₂).rep δ = kroneckerGL n₁ n₂ R (D₁.rep δ, D₂.rep δ) := rfl
+
 @[simp] theorem tensor_mult {n₁ n₂ : ℕ} (D₁ : PolarizedMatrixRep Δ τ R n₁)
     (D₂ : PolarizedMatrixRep Δ τ R n₂) : (D₁.tensor D₂).mult = D₁.mult * D₂.mult := rfl
+
 @[simp] theorem tensor_form {n₁ n₂ : ℕ} (D₁ : PolarizedMatrixRep Δ τ R n₁)
     (D₂ : PolarizedMatrixRep Δ τ R n₂) :
     (D₁.tensor D₂).form = kroneckerGL n₁ n₂ R (D₁.form, D₂.form) := rfl
+
 @[simp] theorem tensor_sign {n₁ n₂ : ℕ} (D₁ : PolarizedMatrixRep Δ τ R n₁)
     (D₂ : PolarizedMatrixRep Δ τ R n₂) : (D₁.tensor D₂).sign = D₁.sign * D₂.sign := rfl
 
@@ -492,6 +522,7 @@ theorem tensor_sign_symplectic_symplectic {n₁ n₂ : ℕ}
   have htr := (D₁.tensor D₂).transpose_form
   rw [hs, pairingScalar_orthogonal, Units.val_one, one_smul] at htr
   exact ⟨hs, htr, by rw [hs, chtMultiplierSign_orthogonal]⟩
+
 /-- Tensoring an orthogonal and a symplectic representation produces a symplectic one. -/
 theorem tensor_sign_orthogonal_symplectic {n₁ n₂ : ℕ}
     (D₁ : PolarizedMatrixRep Δ τ R n₁) (D₂ : PolarizedMatrixRep Δ τ R n₂)
@@ -504,6 +535,7 @@ theorem tensor_sign_orthogonal_symplectic {n₁ n₂ : ℕ}
   have htr := (D₁.tensor D₂).transpose_form
   rw [hs, pairingScalar_symplectic, Units.val_neg, Units.val_one, neg_one_smul] at htr
   exact ⟨hs, htr, by rw [hs, chtMultiplierSign_symplectic]⟩
+
 /-- Tensoring a symplectic and an orthogonal representation produces a symplectic one. -/
 theorem tensor_sign_symplectic_orthogonal {n₁ n₂ : ℕ}
     (D₁ : PolarizedMatrixRep Δ τ R n₁) (D₂ : PolarizedMatrixRep Δ τ R n₂)
@@ -516,6 +548,7 @@ theorem tensor_sign_symplectic_orthogonal {n₁ n₂ : ℕ}
   have htr := (D₁.tensor D₂).transpose_form
   rw [hs, pairingScalar_symplectic, Units.val_neg, Units.val_one, neg_one_smul] at htr
   exact ⟨hs, htr, by rw [hs, chtMultiplierSign_symplectic]⟩
+
 /-- Tensoring two orthogonal representations produces an orthogonal representation. -/
 theorem tensor_sign_orthogonal_orthogonal {n₁ n₂ : ℕ}
     (D₁ : PolarizedMatrixRep Δ τ R n₁) (D₂ : PolarizedMatrixRep Δ τ R n₂)
@@ -528,6 +561,7 @@ theorem tensor_sign_orthogonal_orthogonal {n₁ n₂ : ℕ}
   have htr := (D₁.tensor D₂).transpose_form
   rw [hs, pairingScalar_orthogonal, Units.val_one, one_smul] at htr
   exact ⟨hs, htr, by rw [hs, chtMultiplierSign_orthogonal]⟩
+
 /-- Anti-multiplicative CHT multiplier sign law on Kronecker tensor products. -/
 theorem chtMultiplierSign_tensor_sign {n₁ n₂ : ℕ}
     (D₁ : PolarizedMatrixRep Δ τ R n₁) (D₂ : PolarizedMatrixRep Δ τ R n₂) :
@@ -651,8 +685,11 @@ def dual (D : PolarizedMatrixRep Δ τ R n) : PolarizedMatrixRep Δ τ R n where
 
 @[scoped simp] theorem dual_rep_apply (D : PolarizedMatrixRep Δ τ R n) (δ : Δ) :
     D.dual.rep δ = contragredientGL n R (D.rep δ) := rfl
+
 @[simp] theorem dual_mult (D : PolarizedMatrixRep Δ τ R n) : D.dual.mult = D.mult⁻¹ := rfl
+
 @[simp] theorem dual_form (D : PolarizedMatrixRep Δ τ R n) : D.dual.form = D.form⁻¹ := rfl
+
 @[simp] theorem dual_sign (D : PolarizedMatrixRep Δ τ R n) : D.dual.sign = D.sign := rfl
 
 /-- Double-contragredient duality `D.dual.dual = D`. -/
@@ -676,10 +713,13 @@ def twist (D : PolarizedMatrixRep Δ τ R n) (ψ : Δ →* Rˣ) : PolarizedMatri
 
 @[scoped simp] theorem twist_rep_apply (D : PolarizedMatrixRep Δ τ R n) (ψ : Δ →* Rˣ) (δ : Δ) :
     (D.twist ψ).rep δ = Matrix.GeneralLinearGroup.scalar (Fin n) (ψ δ) * D.rep δ := rfl
+
 @[scoped simp] theorem twist_mult_apply (D : PolarizedMatrixRep Δ τ R n) (ψ : Δ →* Rˣ) (δ : Δ) :
     (D.twist ψ).mult δ = ψ δ * ψ (τ δ) * D.mult δ := rfl
+
 @[simp] theorem twist_form (D : PolarizedMatrixRep Δ τ R n) (ψ : Δ →* Rˣ) :
     (D.twist ψ).form = D.form := rfl
+
 @[simp] theorem twist_sign (D : PolarizedMatrixRep Δ τ R n) (ψ : Δ →* Rˣ) :
     (D.twist ψ).sign = D.sign := rfl
 
@@ -941,24 +981,30 @@ theorem trace_sym2Matrix {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R)
 def sym2MatrixMonoidHom (R : Type*) [CommRing R] :
     Matrix (Fin 2) (Fin 2) R →* Matrix (Fin 3) (Fin 3) R :=
   ⟨⟨sym2Matrix, sym2Matrix_one R⟩, sym2Matrix_mul⟩
+
 /-- Explicit `GL₂(R) →* GL₃(R)` symmetric-square group homomorphism. -/
 def sym2GL2Hom (R : Type*) [CommRing R] :
     Matrix.GeneralLinearGroup (Fin 2) R →* Matrix.GeneralLinearGroup (Fin 3) R :=
   Units.map (sym2MatrixMonoidHom R)
+
 @[scoped simp] theorem val_sym2GL2Hom {R : Type*} [CommRing R]
     (g : Matrix.GeneralLinearGroup (Fin 2) R) : (sym2GL2Hom R g).1 = sym2Matrix g.1 := rfl
+
 /-- Determinant compatibility `det (sym2GL2Hom R g) = (det g) ^ 3` in `Rˣ`. -/
 theorem det_sym2GL2Hom {R : Type*} [CommRing R] (g : Matrix.GeneralLinearGroup (Fin 2) R) :
     Matrix.GeneralLinearGroup.det (sym2GL2Hom R g) = Matrix.GeneralLinearGroup.det g ^ 3 := by
   ext
   simp [det_sym2Matrix]
+
 /-- Symmetric pairing matrix `B_{Sym²} = ![![0, 0, 2], ![0, -1, 0], ![2, 0, 0]]`. -/
 def sym2FormMatrix (R : Type*) [CommRing R] : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of ![![0, 0, 2], ![0, -1, 0], ![2, 0, 0]]
+
 /-- Exact symmetry `(sym2FormMatrix R)ᵀ = sym2FormMatrix R`. -/
 theorem transpose_sym2FormMatrix (R : Type*) [CommRing R] :
     (sym2FormMatrix R).transpose = sym2FormMatrix R :=
   matrix_fin3_ext rfl rfl rfl rfl rfl rfl rfl rfl rfl
+
 /-- Determinant `(sym2FormMatrix R).det = 4` over any commutative ring `R`. -/
 theorem det_sym2FormMatrix (R : Type*) [CommRing R] : (sym2FormMatrix R).det = 4 := by
   rw [Matrix.det_fin_three]
@@ -1143,6 +1189,7 @@ def sym2Polarized (D : PolarizedMatrixRep Δ τ K 2)
 @[simp] theorem sym2Polarized_sign (D : PolarizedMatrixRep Δ τ K 2)
     (h2 : (2 : K) ≠ 0) (hsign : D.sign = .symplectic) :
     (D.sym2Polarized h2 hsign).sign = .orthogonal := rfl
+
 @[scoped simp] theorem sym2Polarized_rep_apply (D : PolarizedMatrixRep Δ τ K 2)
     (h2 : (2 : K) ≠ 0) (hsign : D.sign = .symplectic) (δ : Δ) :
     (D.sym2Polarized h2 hsign).rep δ = sym2GL2Hom K (D.rep δ) := rfl
@@ -1233,24 +1280,31 @@ def signedDiagOrthogonalPolarized (R : Type*) [CommRing R] :
 /-- Concrete `0`-hypothesis `2`-dimensional **orthogonal** polarized representation over `ℚ`. -/
 def ratOrthogonalRep : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 2 :=
   signedDiagOrthogonalPolarized ℚ
+
 /-- Concrete `0`-hypothesis `2`-dimensional **symplectic** polarized representation over `ℚ`. -/
 def ratSymplecticRep : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 2 :=
   gl2SymplecticPolarized (signedDiagGL2 ℚ)
+
 /-- Concrete `0`-hypothesis `4`-dimensional `orthogonal ⊗ orthogonal` witness over `ℚ`. -/
 def ratTensorOrthOrth : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 4 :=
   ratOrthogonalRep.tensor ratOrthogonalRep
+
 /-- Concrete `0`-hypothesis `4`-dimensional `orthogonal ⊗ symplectic` witness over `ℚ`. -/
 def ratTensorOrthSymp : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 4 :=
   ratOrthogonalRep.tensor ratSymplecticRep
+
 /-- Concrete `0`-hypothesis `4`-dimensional `symplectic ⊗ orthogonal` witness over `ℚ`. -/
 def ratTensorSympOrth : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 4 :=
   ratSymplecticRep.tensor ratOrthogonalRep
+
 /-- Concrete `0`-hypothesis `4`-dimensional `symplectic ⊗ symplectic` witness over `ℚ`. -/
 def ratTensorSympSymp : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 4 :=
   ratSymplecticRep.tensor ratSymplecticRep
+
 /-- Concrete `0`-hypothesis `3`-dimensional orthogonal `Sym²` witness over `ℚ`. -/
 def ratSym2Witness : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 3 :=
   ratSymplecticRep.sym2Polarized two_ne_zero rfl
+
 /-- Concrete `0`-hypothesis `1`-dimensional orthogonal `Λ²` witness over `ℚ`. -/
 def ratExt2Witness : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 1 :=
   ratSymplecticRep.ext2Polarized two_ne_zero rfl
@@ -1258,24 +1312,31 @@ def ratExt2Witness : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℚ 1 :=
 /-- Concrete `0`-hypothesis `2`-dimensional **orthogonal** polarized representation over `ℂ`. -/
 noncomputable def complexOrthogonalRep : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 2 :=
   signedDiagOrthogonalPolarized ℂ
+
 /-- Concrete `0`-hypothesis `2`-dimensional **symplectic** polarized representation over `ℂ`. -/
 noncomputable def complexSymplecticRep : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 2 :=
   gl2SymplecticPolarized (signedDiagGL2 ℂ)
+
 /-- Concrete `0`-hypothesis `4`-dimensional `orthogonal ⊗ orthogonal` witness over `ℂ`. -/
 noncomputable def complexTensorOrthOrth : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 4 :=
   complexOrthogonalRep.tensor complexOrthogonalRep
+
 /-- Concrete `0`-hypothesis `4`-dimensional `orthogonal ⊗ symplectic` witness over `ℂ`. -/
 noncomputable def complexTensorOrthSymp : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 4 :=
   complexOrthogonalRep.tensor complexSymplecticRep
+
 /-- Concrete `0`-hypothesis `4`-dimensional `symplectic ⊗ orthogonal` witness over `ℂ`. -/
 noncomputable def complexTensorSympOrth : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 4 :=
   complexSymplecticRep.tensor complexOrthogonalRep
+
 /-- Concrete `0`-hypothesis `4`-dimensional `symplectic ⊗ symplectic` witness over `ℂ`. -/
 noncomputable def complexTensorSympSymp : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 4 :=
   complexSymplecticRep.tensor complexSymplecticRep
+
 /-- Concrete `0`-hypothesis `3`-dimensional orthogonal `Sym²` witness over `ℂ`. -/
 noncomputable def complexSym2Witness : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 3 :=
   complexSymplecticRep.sym2Polarized two_ne_zero rfl
+
 /-- Concrete `0`-hypothesis `1`-dimensional orthogonal `Λ²` witness over `ℂ`. -/
 noncomputable def complexExt2Witness : PolarizedMatrixRep ℤˣ (MulEquiv.refl ℤˣ) ℂ 1 :=
   complexSymplecticRep.ext2Polarized two_ne_zero rfl
@@ -1341,14 +1402,17 @@ theorem det_sym2FormMatrix_eq_zero_of_two_eq_zero {R : Type*} [CommRing R] (h2 :
     (sym2FormMatrix R).det = 0 := by
   rw [det_sym2FormMatrix]
   linear_combination 2 * h2
+
 /-- Over `ZMod 2`, `(sym2FormMatrix (ZMod 2)).det = 0`. -/
 theorem det_sym2FormMatrix_zmod2 : (sym2FormMatrix (ZMod 2)).det = 0 :=
   det_sym2FormMatrix_eq_zero_of_two_eq_zero (by decide)
+
 /-- Sharpness of `(2 : K) ≠ 0` in `sym2FormGL` and `sym2Polarized`: over `ZMod 2`,
 `sym2FormMatrix (ZMod 2)` has non-unit determinant. -/
 theorem not_isUnit_det_sym2FormMatrix_zmod2 : ¬ IsUnit (sym2FormMatrix (ZMod 2)).det := by
   rw [det_sym2FormMatrix_zmod2]
   exact not_isUnit_zero
+
 /-- Sharpness of `(2 : R) ≠ 0` in `pairingScalarHom_injective`: over `ZMod 2`, the symplectic
 and orthogonal pairing scalars coincide. -/
 theorem pairingScalar_zmod2_collapse :

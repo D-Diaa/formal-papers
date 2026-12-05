@@ -72,38 +72,49 @@ continuous on `Icc a b` admitting a weak line derivative on `Ioo a b` belonging 
 def IsInH2Interval (a b : ℝ) (w : ℝ → ℂ) : Prop :=
   ContinuousOn w (Icc a b) ∧
     ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧ IsInH1Interval a b w'
+
 theorem isInH2Interval_def (a b : ℝ) (w : ℝ → ℂ) :
     IsInH2Interval a b w = (ContinuousOn w (Icc a b) ∧
       ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
         IsInH1Interval a b w') := by rfl
+
 @[simp, grind =] theorem isInH2Interval_iff :
     IsInH2Interval a b w ↔ ContinuousOn w (Icc a b) ∧
       ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
         IsInH1Interval a b w' := by rfl
 
 theorem IsInH2Interval.continuousOn (hw : IsInH2Interval a b w) : ContinuousOn w (Icc a b) := hw.1
+
 /-- Embedding `H²(a, b; ℂ) ⊆ H¹(a, b; ℂ)`. -/
 theorem IsInH2Interval.isInH1Interval (hw : IsInH2Interval a b w) : IsInH1Interval a b w := by
   obtain ⟨w', hwd, hw1⟩ := hw.2
   exact isInH1Interval_iff.2 ⟨hw.1, w', hwd, isInL2Interval_iff.1 hw1.isInL2Interval⟩
+
 /-- Embedding `H²(a, b; ℂ) ⊆ L²(a, b; ℂ)`. -/
 theorem IsInH2Interval.isInL2Interval (hw : IsInH2Interval a b w) : IsInL2Interval a b w :=
   hw.isInH1Interval.isInL2Interval
+
 theorem isInH2Interval_zero (a b : ℝ) : IsInH2Interval a b 0 :=
   ⟨continuousOn_const, 0, hasWeakLineDerivOn_zero, isInH1Interval_zero a b⟩
+
 theorem isInH2Interval_const (a b : ℝ) (c : ℂ) : IsInH2Interval a b (fun _ ↦ c) :=
   ⟨continuousOn_const, 0, hasWeakLineDerivOn_const c, isInH1Interval_zero a b⟩
+
 theorem IsInH2Interval.add : IsInH2Interval a b u → IsInH2Interval a b v →
     IsInH2Interval a b (u + v)
   | ⟨hcu, u', hwu, hu1⟩, ⟨hcv, v', hwv, hv1⟩ => ⟨hcu.add hcv, u' + v', hwu.add hwv, hu1.add hv1⟩
+
 theorem IsInH2Interval.neg : IsInH2Interval a b u → IsInH2Interval a b (-u)
   | ⟨hcu, u', hwu, hu1⟩ => ⟨hcu.neg, -u', hwu.neg, hu1.neg⟩
+
 theorem IsInH2Interval.sub : IsInH2Interval a b u → IsInH2Interval a b v →
     IsInH2Interval a b (u - v)
   | ⟨hcu, u', hwu, hu1⟩, ⟨hcv, v', hwv, hv1⟩ => ⟨hcu.sub hcv, u' - v', hwu.sub hwv, hu1.sub hv1⟩
+
 theorem IsInH2Interval.const_smul : IsInH2Interval a b u → (c : ℂ) → IsInH2Interval a b (c • u)
   | ⟨hcu, u', hwu, hu1⟩, c =>
       ⟨hcu.const_smul c, c • u', hwu.clm_comp (mulLeftCLM c), hu1.const_smul c⟩
+
 /-- `H²(a, b; ℂ)` is closed under pointwise complex conjugation. -/
 theorem IsInH2Interval.star : IsInH2Interval a b u →
     IsInH2Interval a b (fun y ↦ Star.star (u y))
@@ -116,8 +127,10 @@ def h2IntervalSubmodule (a b : ℝ) : Submodule ℂ (ℝ → ℂ) where
   zero_mem' := isInH2Interval_zero a b
   add_mem' := fun hu hv ↦ hu.add hv
   smul_mem' := fun c _ hu ↦ hu.const_smul c
+
 theorem h2IntervalSubmodule_def (a b : ℝ) :
     (h2IntervalSubmodule a b : Set (ℝ → ℂ)) = {w | IsInH2Interval a b w} := by rfl
+
 @[simp, grind =] theorem mem_h2IntervalSubmodule_iff :
     w ∈ h2IntervalSubmodule a b ↔ IsInH2Interval a b w := by rfl
 
@@ -126,39 +139,51 @@ continuous on `Icc a b` admitting a weak line derivative on `Ioo a b` belonging 
 def IsInH3Interval (a b : ℝ) (w : ℝ → ℂ) : Prop :=
   ContinuousOn w (Icc a b) ∧
     ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧ IsInH2Interval a b w'
+
 theorem isInH3Interval_def (a b : ℝ) (w : ℝ → ℂ) :
     IsInH3Interval a b w = (ContinuousOn w (Icc a b) ∧
       ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
         IsInH2Interval a b w') := by rfl
+
 @[simp, grind =] theorem isInH3Interval_iff :
     IsInH3Interval a b w ↔ ContinuousOn w (Icc a b) ∧
       ∃ w' : ℝ → ℂ, HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w w' 1 ∧
         IsInH2Interval a b w' := by rfl
 
 theorem IsInH3Interval.continuousOn (hw : IsInH3Interval a b w) : ContinuousOn w (Icc a b) := hw.1
+
 /-- Embedding `H³(a, b; ℂ) ⊆ H²(a, b; ℂ)`. -/
 theorem IsInH3Interval.isInH2Interval (hw : IsInH3Interval a b w) : IsInH2Interval a b w := by
   obtain ⟨w', hwd, hw2⟩ := hw.2
   exact ⟨hw.1, w', hwd, hw2.isInH1Interval⟩
+
 theorem IsInH3Interval.isInH1Interval (hw : IsInH3Interval a b w) : IsInH1Interval a b w :=
   hw.isInH2Interval.isInH1Interval
+
 theorem IsInH3Interval.isInL2Interval (hw : IsInH3Interval a b w) : IsInL2Interval a b w :=
   hw.isInH2Interval.isInL2Interval
+
 theorem isInH3Interval_zero (a b : ℝ) : IsInH3Interval a b 0 :=
   ⟨continuousOn_const, 0, hasWeakLineDerivOn_zero, isInH2Interval_zero a b⟩
+
 theorem isInH3Interval_const (a b : ℝ) (c : ℂ) : IsInH3Interval a b (fun _ ↦ c) :=
   ⟨continuousOn_const, 0, hasWeakLineDerivOn_const c, isInH2Interval_zero a b⟩
+
 theorem IsInH3Interval.add : IsInH3Interval a b u → IsInH3Interval a b v →
     IsInH3Interval a b (u + v)
   | ⟨hcu, u', hwu, hu2⟩, ⟨hcv, v', hwv, hv2⟩ => ⟨hcu.add hcv, u' + v', hwu.add hwv, hu2.add hv2⟩
+
 theorem IsInH3Interval.neg : IsInH3Interval a b u → IsInH3Interval a b (-u)
   | ⟨hcu, u', hwu, hu2⟩ => ⟨hcu.neg, -u', hwu.neg, hu2.neg⟩
+
 theorem IsInH3Interval.sub : IsInH3Interval a b u → IsInH3Interval a b v →
     IsInH3Interval a b (u - v)
   | ⟨hcu, u', hwu, hu2⟩, ⟨hcv, v', hwv, hv2⟩ => ⟨hcu.sub hcv, u' - v', hwu.sub hwv, hu2.sub hv2⟩
+
 theorem IsInH3Interval.const_smul : IsInH3Interval a b u → (c : ℂ) → IsInH3Interval a b (c • u)
   | ⟨hcu, u', hwu, hu2⟩, c =>
       ⟨hcu.const_smul c, c • u', hwu.clm_comp (mulLeftCLM c), hu2.const_smul c⟩
+
 /-- `H³(a, b; ℂ)` is closed under pointwise complex conjugation. -/
 theorem IsInH3Interval.star : IsInH3Interval a b u →
     IsInH3Interval a b (fun y ↦ Star.star (u y))
@@ -171,8 +196,10 @@ def h3IntervalSubmodule (a b : ℝ) : Submodule ℂ (ℝ → ℂ) where
   zero_mem' := isInH3Interval_zero a b
   add_mem' := fun hu hv ↦ hu.add hv
   smul_mem' := fun c _ hu ↦ hu.const_smul c
+
 theorem h3IntervalSubmodule_def (a b : ℝ) :
     (h3IntervalSubmodule a b : Set (ℝ → ℂ)) = {w | IsInH3Interval a b w} := by rfl
+
 @[simp, grind =] theorem mem_h3IntervalSubmodule_iff :
     w ∈ h3IntervalSubmodule a b ↔ IsInH3Interval a b w := by rfl
 
@@ -219,16 +246,21 @@ theorem isInH3Interval_of_contDiff (hw : ContDiff ℝ 3 w) : IsInH3Interval a b 
 /-- Canonical `H¹(a, b; ℂ)` representative of the weak first derivative of `w ∈ H²(a, b; ℂ)`. -/
 def IsInH2Interval.derivRep (hw : IsInH2Interval a b w) : ℝ → ℂ :=
   Classical.choose (isInH2Interval_iff.1 hw).2
+
 theorem IsInH2Interval.derivRep_def (hw : IsInH2Interval a b w) :
     hw.derivRep = Classical.choose (isInH2Interval_iff.1 hw).2 := by rfl
+
 theorem IsInH2Interval.hasWeakLineDerivOn_derivRep (hw : IsInH2Interval a b w) :
     HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w hw.derivRep 1 :=
   (Classical.choose_spec (isInH2Interval_iff.1 hw).2).1
+
 theorem IsInH2Interval.isInH1Interval_derivRep (hw : IsInH2Interval a b w) :
     IsInH1Interval a b hw.derivRep :=
   (Classical.choose_spec (isInH2Interval_iff.1 hw).2).2
+
 theorem IsInH2Interval.continuousOn_derivRep (hw : IsInH2Interval a b w) :
     ContinuousOn hw.derivRep (Icc a b) := hw.isInH1Interval_derivRep.continuousOn
+
 /-- `hw.derivRep` agrees almost everywhere on `Ioo a b` with the classical derivative `deriv w`. -/
 theorem IsInH2Interval.derivRep_ae_eq_deriv (hw : IsInH2Interval a b w) :
     hw.derivRep =ᵐ[volume.restrict (Ioo a b)] deriv w :=
@@ -321,11 +353,14 @@ theorem IsInH2Interval.contDiffOn (hab : a < b) (hw : IsInH2Interval a b w) :
 /-- Canonical `H²(a, b; ℂ)` representative of the weak first derivative of `w ∈ H³(a, b; ℂ)`. -/
 def IsInH3Interval.derivRep (hw : IsInH3Interval a b w) : ℝ → ℂ :=
   Classical.choose (isInH3Interval_iff.1 hw).2
+
 theorem IsInH3Interval.derivRep_def (hw : IsInH3Interval a b w) :
     hw.derivRep = Classical.choose (isInH3Interval_iff.1 hw).2 := by rfl
+
 theorem IsInH3Interval.hasWeakLineDerivOn_derivRep (hw : IsInH3Interval a b w) :
     HasWeakLineDerivOn volume ⟨Ioo a b, isOpen_Ioo⟩ w hw.derivRep 1 :=
   (Classical.choose_spec (isInH3Interval_iff.1 hw).2).1
+
 theorem IsInH3Interval.isInH2Interval_derivRep (hw : IsInH3Interval a b w) :
     IsInH2Interval a b hw.derivRep :=
   (Classical.choose_spec (isInH3Interval_iff.1 hw).2).2
@@ -434,11 +469,13 @@ private def mkLpRepresentativeSubmodule (a b : ℝ) (P : Submodule ℂ (ℝ → 
 admitting a representative in `H¹(a, b; ℂ)`. -/
 def h1IntervalLpSubmodule (a b : ℝ) : Submodule ℂ (Lp ℂ 2 (volume.restrict (Ioo a b))) :=
   mkLpRepresentativeSubmodule a b (h1IntervalSubmodule a b)
+
 theorem h1IntervalLpSubmodule_def (a b : ℝ) :
     (h1IntervalLpSubmodule a b : Set (Lp ℂ 2 (volume.restrict (Ioo a b)))) =
       {u : Lp ℂ 2 (volume.restrict (Ioo a b)) |
         ∃ w, IsInH1Interval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w} := by
   ext u; simp [h1IntervalLpSubmodule, mkLpRepresentativeSubmodule]
+
 @[simp, grind =] theorem mem_h1IntervalLpSubmodule_iff :
     u ∈ h1IntervalLpSubmodule a b ↔
       ∃ w, IsInH1Interval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w := by
@@ -448,11 +485,13 @@ theorem h1IntervalLpSubmodule_def (a b : ℝ) :
 admitting a representative in `H₀¹(a, b; ℂ)`. -/
 def h1ZeroIntervalLpSubmodule (a b : ℝ) : Submodule ℂ (Lp ℂ 2 (volume.restrict (Ioo a b))) :=
   mkLpRepresentativeSubmodule a b (h1ZeroIntervalSubmodule a b)
+
 theorem h1ZeroIntervalLpSubmodule_def (a b : ℝ) :
     (h1ZeroIntervalLpSubmodule a b : Set (Lp ℂ 2 (volume.restrict (Ioo a b)))) =
       {u : Lp ℂ 2 (volume.restrict (Ioo a b)) |
         ∃ w, IsInH1ZeroInterval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w} := by
   ext u; simp [h1ZeroIntervalLpSubmodule, mkLpRepresentativeSubmodule]
+
 @[simp, grind =] theorem mem_h1ZeroIntervalLpSubmodule_iff :
     u ∈ h1ZeroIntervalLpSubmodule a b ↔
       ∃ w, IsInH1ZeroInterval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w := by
@@ -462,11 +501,13 @@ theorem h1ZeroIntervalLpSubmodule_def (a b : ℝ) :
 admitting a representative in `H²(a, b; ℂ)`. -/
 def h2IntervalLpSubmodule (a b : ℝ) : Submodule ℂ (Lp ℂ 2 (volume.restrict (Ioo a b))) :=
   mkLpRepresentativeSubmodule a b (h2IntervalSubmodule a b)
+
 theorem h2IntervalLpSubmodule_def (a b : ℝ) :
     (h2IntervalLpSubmodule a b : Set (Lp ℂ 2 (volume.restrict (Ioo a b)))) =
       {u : Lp ℂ 2 (volume.restrict (Ioo a b)) |
         ∃ w, IsInH2Interval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w} := by
   ext u; simp [h2IntervalLpSubmodule, mkLpRepresentativeSubmodule]
+
 @[simp, grind =] theorem mem_h2IntervalLpSubmodule_iff :
     u ∈ h2IntervalLpSubmodule a b ↔
       ∃ w, IsInH2Interval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w := by
@@ -476,11 +517,13 @@ theorem h2IntervalLpSubmodule_def (a b : ℝ) :
 admitting a representative in `H³(a, b; ℂ)`. -/
 def h3IntervalLpSubmodule (a b : ℝ) : Submodule ℂ (Lp ℂ 2 (volume.restrict (Ioo a b))) :=
   mkLpRepresentativeSubmodule a b (h3IntervalSubmodule a b)
+
 theorem h3IntervalLpSubmodule_def (a b : ℝ) :
     (h3IntervalLpSubmodule a b : Set (Lp ℂ 2 (volume.restrict (Ioo a b)))) =
       {u : Lp ℂ 2 (volume.restrict (Ioo a b)) |
         ∃ w, IsInH3Interval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w} := by
   ext u; simp [h3IntervalLpSubmodule, mkLpRepresentativeSubmodule]
+
 @[simp, grind =] theorem mem_h3IntervalLpSubmodule_iff :
     u ∈ h3IntervalLpSubmodule a b ↔
       ∃ w, IsInH3Interval a b w ∧ (u : ℝ → ℂ) =ᵐ[volume.restrict (Ioo a b)] w := by
@@ -490,9 +533,11 @@ theorem h3IntervalLpSubmodule_def (a b : ℝ) :
 `Lp ℂ 2 (volume.restrict (Ioo a b))`. -/
 def h2DirichletLpSubmodule (a b : ℝ) : Submodule ℂ (Lp ℂ 2 (volume.restrict (Ioo a b))) :=
   h2IntervalLpSubmodule a b ⊓ h1ZeroIntervalLpSubmodule a b
+
 theorem h2DirichletLpSubmodule_def (a b : ℝ) :
     h2DirichletLpSubmodule a b = h2IntervalLpSubmodule a b ⊓ h1ZeroIntervalLpSubmodule a b := by
   rfl
+
 @[simp, grind =] theorem mem_h2DirichletLpSubmodule_iff :
     u ∈ h2DirichletLpSubmodule a b ↔
       u ∈ h2IntervalLpSubmodule a b ∧ u ∈ h1ZeroIntervalLpSubmodule a b := by rfl
@@ -500,20 +545,26 @@ theorem h2DirichletLpSubmodule_def (a b : ℝ) :
 theorem h3IntervalLpSubmodule_le_h2IntervalLpSubmodule (a b : ℝ) :
     h3IntervalLpSubmodule a b ≤ h2IntervalLpSubmodule a b := fun _ ⟨w, hw, hae⟩ ↦
   ⟨w, (mem_h3IntervalSubmodule_iff.1 hw).isInH2Interval, hae⟩
+
 theorem h2IntervalLpSubmodule_le_h1IntervalLpSubmodule (a b : ℝ) :
     h2IntervalLpSubmodule a b ≤ h1IntervalLpSubmodule a b := fun _ ⟨w, hw, hae⟩ ↦
   ⟨w, mem_h1IntervalSubmodule_iff.2 (mem_h2IntervalSubmodule_iff.1 hw).isInH1Interval, hae⟩
+
 theorem h3IntervalLpSubmodule_le_h1IntervalLpSubmodule (a b : ℝ) :
     h3IntervalLpSubmodule a b ≤ h1IntervalLpSubmodule a b :=
   (h3IntervalLpSubmodule_le_h2IntervalLpSubmodule a b).trans
     (h2IntervalLpSubmodule_le_h1IntervalLpSubmodule a b)
+
 theorem h2DirichletLpSubmodule_le_h2IntervalLpSubmodule (a b : ℝ) :
     h2DirichletLpSubmodule a b ≤ h2IntervalLpSubmodule a b := inf_le_left
+
 theorem h2DirichletLpSubmodule_le_h1ZeroIntervalLpSubmodule (a b : ℝ) :
     h2DirichletLpSubmodule a b ≤ h1ZeroIntervalLpSubmodule a b := inf_le_right
+
 theorem h1ZeroIntervalLpSubmodule_le_h1IntervalLpSubmodule (a b : ℝ) :
     h1ZeroIntervalLpSubmodule a b ≤ h1IntervalLpSubmodule a b := fun _ ⟨w, hw, hae⟩ ↦
   ⟨w, mem_h1IntervalSubmodule_iff.2 (mem_h1ZeroIntervalSubmodule_iff.1 hw).isInH1Interval, hae⟩
+
 theorem h2DirichletLpSubmodule_le_h1IntervalLpSubmodule (a b : ℝ) :
     h2DirichletLpSubmodule a b ≤ h1IntervalLpSubmodule a b :=
   (h2DirichletLpSubmodule_le_h1ZeroIntervalLpSubmodule a b).trans
@@ -822,7 +873,9 @@ theorem toLp_intervalArch_ne_zero {a b : ℝ} (hab : a < b) :
 /-- Symmetric piecewise-linear tent function `x ↦ ((max (1 / 2 - |x - 1 / 2|) 0 : ℝ) : ℂ)` on
 `[0, 1]`, witnessing `H₀¹(0, 1; ℂ) \ H²(0, 1; ℂ)`. -/
 def unitTent (x : ℝ) : ℂ := ((max (1 / 2 - |x - 1 / 2|) 0 : ℝ) : ℂ)
+
 theorem unitTent_def (x : ℝ) : unitTent x = ((max (1 / 2 - |x - 1 / 2|) 0 : ℝ) : ℂ) := by rfl
+
 @[simp, grind =] theorem unitTent_apply (x : ℝ) :
     unitTent x = ((max (1 / 2 - |x - 1 / 2|) 0 : ℝ) : ℂ) := by rfl
 

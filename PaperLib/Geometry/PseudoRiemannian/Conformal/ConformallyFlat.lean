@@ -131,6 +131,7 @@ private lemma IsLocalIsometry.exists_mpullback_section (hf : g₁.IsLocalIsometr
   obtain ⟨X, hX, hXu⟩ := exists_contMDiff_section_eq J F ∞ (df x u)
   exact ⟨X, hX, hX.mpullback_vectorField hf.contMDiff hf.isInvertible_mfderiv (by simp), hXu,
     by rw [VectorField.mpullback_apply, hXu, (hf.isInvertible_mfderiv x).inverse_apply_self]⟩
+
 private lemma IsLocalIsometry.mfderiv_curvatureTensor (hf : g₁.IsLocalIsometry g₂ f) (x : M)
     (u v w : TangentSpace I x) : df x (g₁.leviCivitaConnection.curvatureTensor x u v w) =
       g₂.leviCivitaConnection.curvatureTensor (f x) (df x u) (df x v) (df x w) := by
@@ -156,6 +157,7 @@ private lemma IsLocalIsometry.mfderiv_curvatureTensor (hf : g₁.IsLocalIsometry
       (md (c₂.contMDiff_apply hX (by simpa using hZ)) (f x)),
     hf.mfderiv_apply_mpullback_of_isLeviCivitaConnection h₁ h₂ (md hZ (f x)),
     hf.mfderiv_apply_mpullback, hf.mfderiv_apply_mpullback, hf.mfderiv_apply_mpullback]
+
 private lemma IsLocalIsometry.curvatureTensor_eq_zero_iff (hf : g₁.IsLocalIsometry g₂ f) (x : M) :
     g₁.leviCivitaConnection.curvatureTensor x = 0 ↔
       g₂.leviCivitaConnection.curvatureTensor (f x) = 0 := by
@@ -163,6 +165,7 @@ private lemma IsLocalIsometry.curvatureTensor_eq_zero_iff (hf : g₁.IsLocalIsom
   exact ⟨fun h ↦ by ext u v w; rw [← e.apply_symm_apply u, ← e.apply_symm_apply v,
       ← e.apply_symm_apply w, ← hmf, ← hmf, ← hmf, ← hf.mfderiv_curvatureTensor x, h]; simp,
     fun h ↦ by ext u v w; apply e.injective; rw [← hmf, hf.mfderiv_curvatureTensor x, h]; simp⟩
+
 private lemma IsLocalIsometry.schoutenTensor_apply (hf : g₁.IsLocalIsometry g₂ f) (x : M)
     (u v : TangentSpace I x) : g₁.schoutenTensor g₁.leviCivitaConnection x u v =
       g₂.schoutenTensor g₂.leviCivitaConnection (f x) (df x u) (df x v) := by
@@ -180,12 +183,14 @@ private lemma IsLocalIsometry.schoutenTensor_apply (hf : g₁.IsLocalIsometry g�
     (LinearMap.BilinForm.metricTrace_isometry (g₁.nondegenerate x) (g₂.nondegenerate (f x))
       (c₂.ricciTensor (f x)) e.toLinearEquiv fun a b ↦ by
         simpa [hmf] using hf.apply_mfderiv x a b).symm, ← hmf, ← hmf, hf.apply_mfderiv x]
+
 private lemma IsLocalIsometry.weylTensor_apply (hf : g₁.IsLocalIsometry g₂ f) (x : M)
     (u v w z : TangentSpace I x) : g₁.weylTensor g₁.leviCivitaConnection x u v w z =
       g₂.weylTensor g₂.leviCivitaConnection (f x) (df x u) (df x v) (df x w) (df x z) := by
   simp only [ContMDiffNondegenerateMetric.weylTensor_apply, riemannTensor_apply,
     kulkarniNomizu_apply, ContinuousLinearMap.toBilinForm_apply, ← hf.apply_mfderiv x,
     hf.mfderiv_curvatureTensor x, hf.schoutenTensor_apply x]
+
 private lemma IsLocalIsometry.cottonTensor_apply (hf : g₁.IsLocalIsometry g₂ f) (x : M)
     (u v w : TangentSpace I x) : g₁.cottonTensor g₁.leviCivitaConnection x u v w =
       g₂.cottonTensor g₂.leviCivitaConnection (f x) (df x u) (df x v) (df x w) := by
@@ -549,6 +554,7 @@ private lemma contDiff_modelMetricCLM (g : Mmetric) : ContDiff ℝ ∞ (gm g) :=
       (contMDiff_vectorSpace_iff_contDiff (n := ∞)).2 contDiff_const
     contMDiff_iff_contDiff.1 fun y ↦
       (contMDiffAt_totalSpace_iff.1 ((g.contMDiff y).clm_bundle_apply₂ (hC a y) (hC b y))).2
+
 private lemma leviCivitaConnection_model_space_eq_christoffel (g : Mmetric) {V : E → E} {x : E}
     (hV : DifferentiableAt ℝ V x) (u : E) :
     τ x (g.leviCivitaConnection (fun y ↦ (τ y).symm (V y)) x ((τ x).symm u)) =
@@ -588,18 +594,21 @@ private lemma leviCivitaConnection_model_space_eq_christoffel (g : Mmetric) {V :
   change gm g x lhs w' - gm g x rhs w' = 0; change 2 * gm g x lhs w' = _ at hk
   have hcomm : gm g x u (fderiv ℝ V x w') = gm g x (fderiv ℝ V x w') u := g.apply_comm x _ _
   rw [hrhs] at *; rw [hcomm] at hk; linarith
+
 private def flatteningSystemField (g : Mmetric) (p : E × ℝ × (E →L[ℝ] ℝ)) :
     E →L[ℝ] ℝ × (E →L[ℝ] ℝ) :=
   let P : E →L[ℝ] E →L[ℝ] ℝ := (g.schoutenTensor g.leviCivitaConnection p.1 :
     E →ₗ[ℝ] E →ₗ[ℝ] ℝ).toContinuousBilinearMap
   p.2.2.prod (ContinuousLinearMap.compL ℝ E E ℝ p.2.2 ∘L Γm (gm g) p.1 + P +
     p.2.2.smulRight p.2.2 - ((1 / 2 : ℝ) * p.2.2 ((gm g p.1).inverse p.2.2)) • gm g p.1)
+
 private lemma flatteningSystemField_apply_snd (g : Mmetric) (p : E × ℝ × (E →L[ℝ] ℝ)) (u v : E) :
     (flatteningSystemField g p u).2 v = p.2.2 (Γm (gm g) p.1 u v) +
       g.schoutenTensor g.leviCivitaConnection p.1 ((τ p.1).symm u) ((τ p.1).symm v) +
       p.2.2 u * p.2.2 v - (1 / 2 : ℝ) * p.2.2 ((gm g p.1).inverse p.2.2) * gm g p.1 u v := by
   simp only [flatteningSystemField, ContinuousLinearMap.prod_apply, _root_.sub_apply,
     _root_.add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul]; rfl
+
 private lemma flatteningSystemField_apply_snd_comm (g : Mmetric) (p : E × ℝ × (E →L[ℝ] ℝ))
     (u v : E) : (flatteningSystemField g p u).2 v = (flatteningSystemField g p v).2 u := by
   have hlc := g.isLeviCivitaConnection_leviCivitaConnection
@@ -607,6 +616,7 @@ private lemma flatteningSystemField_apply_snd_comm (g : Mmetric) (p : E × ℝ �
   rw [flatteningSystemField_apply_snd, flatteningSystemField_apply_snd,
     christoffelSecondKind_comm (g := gm g) (Eventually.of_forall fun z ↦ g.symm z) u v,
     hlc.isMetricCompatible.schoutenTensor_comm hlc.torsion p.1, hgc]; ring
+
 private lemma contDiff_flatteningSystemField (g : Mmetric) :
     ContDiff ℝ ∞ (flatteningSystemField g) := by
   have hg := contDiff_modelMetricCLM g
@@ -636,6 +646,7 @@ private lemma contDiff_flatteningSystemField (g : Mmetric) :
       contDiff_const)).add ((hα.clm_apply contDiff_const).mul
         (hα.clm_apply contDiff_const))).sub ((contDiff_const.mul (hα.clm_apply hsh)).mul
           (((hg.comp contDiff_fst).clm_apply contDiff_const).clm_apply contDiff_const))
+
 private lemma hom_trivial_fderiv_model_space (g : Mmetric) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (y u v : E) : g.leviCivitaConnection.hom (CovariantDerivative.trivial ℝ) (mvfderiv 𝓘(ℝ, E) φ) y
         ((τ y).symm v) ((τ y).symm u) -
@@ -675,6 +686,7 @@ private lemma hom_trivial_fderiv_model_space (g : Mmetric) {φ : E → ℝ} (hφ
   have hg_uv : g y ((τ y).symm u) ((τ y).symm v) = gm g y u v := rfl
   rw [hhom, hmv1, hmvy, conformalFlatteningBilin_apply, flatteningSystemField_apply_snd,
     hmvy u, hmvy v, hsharp, hmvy, hg_uv]; ring
+
 private lemma isFrobeniusIntegrableAt_flatteningSystemField (g : Mmetric)
     (hn : 3 ≤ Module.finrank ℝ E) {y : E} (hW : g.weylTensor g.leviCivitaConnection y = 0)
     (hC : g.cottonTensor g.leviCivitaConnection y = 0) (q : ℝ × (E →L[ℝ] ℝ)) :
@@ -871,10 +883,12 @@ private def warpedBilinCLM (x : E3) : E3 →L[ℝ] E3 →L[ℝ] ℝ :=
   Real.exp (2 * x 1) • (EuclideanSpace.proj 0).smulRight (EuclideanSpace.proj 0) +
     (EuclideanSpace.proj 1).smulRight (EuclideanSpace.proj 1) -
     Real.exp (-2 * x 1) • (EuclideanSpace.proj 2).smulRight (EuclideanSpace.proj 2)
+
 private lemma warpedBilinCLM_apply (x u v : E3) : warpedBilinCLM x u v =
     Real.exp (2 * x 1) * (u 0 * v 0) + u 1 * v 1 - Real.exp (-2 * x 1) * (u 2 * v 2) := by
   simp only [warpedBilinCLM, _root_.sub_apply, _root_.add_apply, smul_apply,
     ContinuousLinearMap.smulRight_apply, EuclideanSpace.coe_proj, smul_eq_mul]
+
 private lemma warpedBilinCLM_nondeg (x : E3) : (warpedBilinCLM x).toBilinForm.Nondegenerate := by
   have hs : ∀ u : E3, (∀ v, (warpedBilinCLM x).toBilinForm u v = 0) → u = 0 := fun u hu ↦ by
     have h0 := hu (b3 0); have h1 := hu (b3 1); have h2 := hu (b3 2)
@@ -924,10 +938,12 @@ theorem lorentzWarpedMetric3_apply (x u v : E3) : lorentzWarpedMetric3 x u v =
 private def warpedGamma (x u v : E3) : E3 :=
   (u 0 * v 1 + u 1 * v 0) • b3 0 + (-Real.exp (2 * x 1) * (u 0 * v 0) - Real.exp (-2 * x 1) *
     (u 2 * v 2)) • b3 1 + (-(u 2 * v 1 + u 1 * v 2)) • b3 2
+
 private lemma hasFDerivAt_exp_proj1 (c : ℝ) (x : E3) :
     HasFDerivAt (fun y : E3 ↦ Real.exp (c * y 1))
       (Real.exp (c * x 1) • (c • (EuclideanSpace.proj 1 : E3 →L[ℝ] ℝ))) x :=
   ((EuclideanSpace.proj 1 : E3 →L[ℝ] ℝ).hasFDerivAt.const_mul c).exp
+
 private lemma lorentzWarpedMetric3_lc_apply {V : E3 → E3} {x : E3} (hV : DifferentiableAt ℝ V x)
     (u : E3) : τ3 x (lorentzWarpedMetric3.leviCivitaConnection (fun y ↦ (τ3 y).symm (V y)) x
       ((τ3 x).symm u)) = fderiv ℝ V x u + warpedGamma x u (V x) := by
@@ -958,6 +974,7 @@ private lemma lorentzWarpedMetric3_lc_apply {V : E3 → E3} {x : E3} (hV : Diffe
     simp only [warpedGamma, warpedBilinCLM_apply, PiLp.add_apply, PiLp.smul_apply,
       EuclideanSpace.basisFun_apply, smul_eq_mul]; norm_num; ring
   change warpedBilinCLM x _ w = _ at h2; linarith
+
 private lemma lorentzWarpedMetric3_schoutenTensor_basis (x : E3) (j k : Fin 3) :
     lorentzWarpedMetric3.schoutenTensor lorentzWarpedMetric3.leviCivitaConnection x
         ((τ3 x).symm (b3 j)) ((τ3 x).symm (b3 k)) =

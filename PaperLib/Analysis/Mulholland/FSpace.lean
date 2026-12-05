@@ -620,18 +620,25 @@ variable [AddCommGroup X]
 
 /-- Wrapping `0` yields `0`. -/
 @[simp] theorem of_zero : of 𝕜 (0 : X) = 0 := rfl
+
 /-- Unwrapping `0` yields `0`. -/
 @[simp] theorem toVec_zero : (0 : BanachEnvelopePre 𝕜 X).toVec = 0 := rfl
+
 /-- Wrapping commutes with addition. -/
 @[simp] theorem of_add (x y : X) : of 𝕜 (x + y) = of 𝕜 x + of 𝕜 y := rfl
+
 /-- Unwrapping commutes with addition. -/
 @[simp] theorem toVec_add (x y : BanachEnvelopePre 𝕜 X) : (x + y).toVec = x.toVec + y.toVec := rfl
+
 /-- Wrapping commutes with negation. -/
 @[simp] theorem of_neg (x : X) : of 𝕜 (-x) = -of 𝕜 x := rfl
+
 /-- Unwrapping commutes with negation. -/
 @[simp] theorem toVec_neg (x : BanachEnvelopePre 𝕜 X) : (-x).toVec = -x.toVec := rfl
+
 /-- Wrapping commutes with subtraction. -/
 @[simp] theorem of_sub (x y : X) : of 𝕜 (x - y) = of 𝕜 x - of 𝕜 y := rfl
+
 /-- Unwrapping commutes with subtraction. -/
 @[simp] theorem toVec_sub (x y : BanachEnvelopePre 𝕜 X) : (x - y).toVec = x.toVec - y.toVec := rfl
 

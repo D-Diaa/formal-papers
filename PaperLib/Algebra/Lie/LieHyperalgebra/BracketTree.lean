@@ -811,6 +811,7 @@ lemma relL_def (x y : L) :
 
 /-- The fundamental Lie equivalence relation `relLStar F` (transitive closure of `relL F`). -/
 @[expose] def relLStar : L → L → Prop := Relation.TransGen (relL F)
+
 lemma relLStar_def : relLStar F (L := L) = Relation.TransGen (relL F) := rfl
 
 /-- The parameterized one-step permutation relation `relPerm F P x y`: `x` belongs to a finite
@@ -834,17 +835,20 @@ lemma relPerm_def (P : L → Prop) (x y : L) :
 
 /-- The transitive closure `relPermStar F P` of `relPerm F P`. -/
 @[expose] def relPermStar (P : L → Prop) : L → L → Prop := Relation.TransGen (relPerm F P)
+
 lemma relPermStar_def (P : L → Prop) :
     relPermStar F (L := L) P = Relation.TransGen (relPerm F P) := rfl
 
 /-- The one-step fundamental abelianization relation `relA F`, permitting arbitrary permutations on
 all leaves (`P := fun _ ↦ True`). -/
 @[expose] def relA : L → L → Prop := relPerm F (fun _ ↦ True)
+
 lemma relA_def : relA F (L := L) = relPerm F (fun _ ↦ True) := rfl
 
 /-- The fundamental abelianization equivalence relation `relAStar F` (transitive closure of
 `relA F`). -/
 @[expose] def relAStar : L → L → Prop := Relation.TransGen (relA F)
+
 lemma relAStar_def : relAStar F (L := L) = Relation.TransGen (relA F) := rfl
 
 /-- `relAStar F` coincides definitionally with `relPermStar F (fun _ ↦ True)`. -/
@@ -926,14 +930,18 @@ theorem relPermStar_mono {P₁ P₂ : L → Prop} (hP : ∀ z, P₁ z → P₂ z
 
 /-- `relA F` is reflexive. -/
 theorem relA_refl (x : L) : relA F x x := relPerm_refl F (fun _ ↦ True) x
+
 /-- `relA F` is symmetric. -/
 theorem relA_symm {x y : L} (h : relA F x y) : relA F y x := relPerm_symm F h
+
 /-- `relAStar F` is an equivalence relation on `L`. -/
 theorem relAStar_equivalence : Equivalence (relAStar F (L := L)) :=
   relPermStar_equivalence F (fun _ ↦ True)
+
 /-- `relL F` refines `relA F`. -/
 theorem relL_le_relA {x y : L} (h : relL F x y) : relA F x y :=
   relL_le_relPerm F (fun _ ↦ True) h
+
 /-- `relLStar F` refines `relAStar F`. -/
 theorem relLStar_le_relAStar {x y : L} (h : relLStar F x y) : relAStar F x y :=
   relLStar_le_relPermStar F (fun _ ↦ True) h

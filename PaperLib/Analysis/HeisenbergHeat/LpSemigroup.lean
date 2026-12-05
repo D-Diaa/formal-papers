@@ -64,9 +64,11 @@ section KernelAndContractivity
 private instance instSigmaFiniteVolume (n : ℕ) :
     SigmaFinite (volume : Measure (HeisenbergGroupN n)) :=
   haarMeasure_eq_volume (n := n) ▸ inferInstance
+
 private instance instIsHaarMeasureVolume (n : ℕ) :
     (volume : Measure (HeisenbergGroupN n)).IsHaarMeasure :=
   haarMeasure_eq_volume (n := n) ▸ inferInstance
+
 private instance instRegularVolume (n : ℕ) : (volume : Measure (HeisenbergGroupN n)).Regular :=
   haarMeasure_eq_volume (n := n) ▸ inferInstance
 
@@ -75,6 +77,7 @@ variable {n : ℕ}
 private theorem measurePreserving_inv_mul_right (η : HeisenbergGroupN n) :
     MeasurePreserving (fun ζ : HeisenbergGroupN n ↦ ζ⁻¹ * η) volume volume :=
   (measurePreserving_mul_right volume η).comp (Measure.measurePreserving_inv volume)
+
 private theorem measurePreserving_mul_inv_left (η : HeisenbergGroupN n) :
     MeasurePreserving (fun ζ : HeisenbergGroupN n ↦ η * ζ⁻¹) volume volume :=
   (measurePreserving_mul_left volume η).comp (Measure.measurePreserving_inv volume)
@@ -86,6 +89,7 @@ private theorem continuous_dilation_uncurry :
   exact homeomorphProd.symm.continuous.comp ((continuous_fst.smul (continuous_fst.comp hc)).prodMk
     ((continuous_fst.smul (continuous_fst.comp hc2)).prodMk
       (((continuous_pow 2).comp continuous_fst).mul (continuous_snd.comp hc2))))
+
 private theorem continuous_dilation (r : ℝ) :
     Continuous (dilation r : HeisenbergGroupN n → HeisenbergGroupN n) :=
   continuous_dilation_uncurry.comp (continuous_const.prodMk continuous_id)

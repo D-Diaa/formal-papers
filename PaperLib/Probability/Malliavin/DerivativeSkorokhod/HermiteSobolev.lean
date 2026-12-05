@@ -217,6 +217,7 @@ private lemma injective_update_succ {ι : Type*} [DecidableEq ι] (i : ι) :
   funext j; by_cases hj : j = i
   · subst hj; exact Nat.succ.inj (by simpa only [Function.update_self] using congrFun h j)
   · simpa only [Function.update_of_ne hj] using congrFun h j
+
 private lemma eq_zero_of_notMem_range_update_succ {ι : Type*} [DecidableEq ι] (i : ι) {a : ι → ℕ}
     (ha : a ∉ Set.range (fun b : ι → ℕ ↦ Function.update b i (b i + 1))) : a i = 0 := by
   by_contra h0; apply ha; refine ⟨Function.update a i (a i - 1), ?_⟩
@@ -412,6 +413,7 @@ theorem HasMalliavinDerivative.summable_degree_mul_norm_sq {F : Lp ℝ 2 γ^[ι]
     Summable (fun a : ι → ℕ ↦
       (∑ i : ι, (a i : ℝ)) * ‖(TauCeti.gaussianHermitePiBasis ℝ ι).repr F a‖ ^ 2) :=
   (hasSum_degree_mul_norm_sq hFG).summable
+
 /-- Spectral Dirichlet-energy identity $\sum_i \|G_i\|_2^2 = \sum_a (\sum_i a_i) |\hat{F}(a)|^2$. -/
 theorem HasMalliavinDerivative.sum_norm_sq_eq_tsum {F : Lp ℝ 2 γ^[ι]} {G : ι → Lp ℝ 2 γ^[ι]}
     (hFG : HasMalliavinDerivative F G) :

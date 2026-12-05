@@ -147,9 +147,11 @@ def intBoxEquivBoxDiagram {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   ⟨fun μ ↦ ⟨μ.1, fitsInBox_iff.mpr ⟨by have := μ.2.1; omega, by have := μ.2.2; omega⟩⟩,
    fun ν ↦ ⟨ν.1, ⟨by have := ν.colLen_zero_le; omega, by have := ν.rowLen_le 0; omega⟩⟩,
    fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem intBoxEquivBoxDiagram_apply_val {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (μ : {μ : YoungDiagram // (μ.colLen 0 : ℤ) ≤ b ∧ (μ.rowLen 0 : ℤ) ≤ a}) :
     (intBoxEquivBoxDiagram ha hb μ).1 = μ.1 := (rfl)
+
 @[simp, grind =] theorem intBoxEquivBoxDiagram_symm_apply_val {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (ν : BoxDiagram b.toNat a.toNat) : ((intBoxEquivBoxDiagram ha hb).symm ν).1 = ν.1 := (rfl)
 
@@ -233,28 +235,34 @@ theorem invQPochSeries_def (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d) (m 
   unfold invQPochSeries; split_ifs with hm
   · exact expand_invOfUnit_qPochhammer_X_self R hd m.toNat
   · rfl
+
 @[simp, grind =] theorem invQPochSeries_of_neg (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d)
     {m : ℤ} (hm : m < 0) : invQPochSeries R d hd m = 0 := by
   rw [invQPochSeries_def, ite_eq_right (not_le.mpr hm)]
+
 /-- Evaluation of `PowerSeries.invQPochSeries` at nonnegative `m : ℤ`. -/
 theorem invQPochSeries_of_nonneg (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d) {m : ℤ}
     (hm : 0 ≤ m) : invQPochSeries R d hd m =
       (TauCeti.qPochhammer (X ^ d : R⟦X⟧) (X ^ d : R⟦X⟧) m.toNat).invOfUnit 1 := by
   rw [invQPochSeries_def, ite_eq_left hm]
+
 @[simp, grind =] theorem invQPochSeries_natCast (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d)
     (n : ℕ) : invQPochSeries R d hd (n : ℤ) =
       (TauCeti.qPochhammer (X ^ d : R⟦X⟧) (X ^ d : R⟦X⟧) n).invOfUnit 1 := by
   simp [invQPochSeries_def]
+
 @[simp, grind =] theorem invQPochSeries_zero (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d) :
     invQPochSeries R d hd 0 = 1 := by
   have h : (1 : R⟦X⟧) * (1 : R⟦X⟧).invOfUnit 1 = 1 := mul_invOfUnit 1 1 (by simp)
   rw [one_mul] at h; simpa [h] using invQPochSeries_natCast R d hd 0
+
 /-- For `0 ≤ m`, multiplying `(X^d; X^d)_{m.toNat}` by `invQPochSeries R d hd m` yields `1`. -/
 theorem qPochhammer_mul_invQPochSeries (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d) {m : ℤ}
     (hm : 0 ≤ m) :
     TauCeti.qPochhammer (X ^ d : R⟦X⟧) (X ^ d : R⟦X⟧) m.toNat * invQPochSeries R d hd m = 1 := by
   rw [invQPochSeries_of_nonneg R d hd hm]
   exact mul_invOfUnit _ 1 (constantCoeff_qPochhammer_X_pow_self R hd m.toNat)
+
 /-- Commuted inverse identity `invQPochSeries R d hd m * (X^d; X^d)_{m.toNat} = 1` for `0 ≤ m`. -/
 theorem invQPochSeries_mul_qPochhammer (R : Type*) [CommRing R] (d : ℕ) (hd : 1 ≤ d) {m : ℤ}
     (hm : 0 ≤ m) :
@@ -585,12 +593,14 @@ with `‖q‖ < 1`. -/
 theorem summable_pow_card_colLen_le {q : ℂ} (hq : ‖q‖ < 1) (B : ℤ) :
     Summable (fun μ : {μ : YoungDiagram // (μ.colLen 0 : ℤ) ≤ B} ↦ q ^ μ.1.card) :=
   (summable_norm_pow_card_colLen_le hq B).of_norm
+
 /-- Absolute summability of `q ^ μ.1.card` over Young diagrams with `(μ.rowLen 0 : ℤ) ≤ B` for
 `q : ℂ` with `‖q‖ < 1`. -/
 theorem summable_norm_pow_card_rowLen_le {q : ℂ} (hq : ‖q‖ < 1) (B : ℤ) :
     Summable (fun μ : {μ : YoungDiagram // (μ.rowLen 0 : ℤ) ≤ B} ↦ ‖q ^ μ.1.card‖) :=
   ((transposeRowLeColLeEquiv B).summable_iff.mpr
     (summable_norm_pow_card_colLen_le hq B)).congr fun _ ↦ by simp [transposeRowLeColLeEquiv]
+
 /-- Summability of `q ^ μ.1.card` over Young diagrams with `(μ.rowLen 0 : ℤ) ≤ B` for `q : ℂ`
 with `‖q‖ < 1`. -/
 theorem summable_pow_card_rowLen_le {q : ℂ} (hq : ‖q‖ < 1) (B : ℤ) :
@@ -678,12 +688,15 @@ def selfConjBoundedEquivPowerset (L : ℕ) :
     have hbot := transpose_eq_self_iff_frobeniusTop_eq_frobeniusBot.mp μ.2.1
     simpa [← hbot] using ofFrobeniusSets_frobenius μ.1
   right_inv A := Subtype.ext (frobeniusTop_ofFrobeniusSets A.1 A.1 rfl)
+
 @[simp, grind =] theorem selfConjBoundedEquivPowerset_apply_val (L : ℕ)
     (μ : {μ : YoungDiagram // μ.transpose = μ ∧ μ.colLen 0 ≤ L}) :
     (selfConjBoundedEquivPowerset L μ).1 = μ.1.frobeniusTop := (rfl)
+
 @[simp, grind =] theorem selfConjBoundedEquivPowerset_symm_apply_val (L : ℕ)
     (A : {A : Finset ℕ // A ∈ Finset.powerset (Finset.range L)}) :
     ((selfConjBoundedEquivPowerset L).symm A).1 = ofFrobeniusSets A.1 A.1 rfl := (rfl)
+
 /-- Finite-type instance on `{μ : YoungDiagram // μ.transpose = μ ∧ μ.colLen 0 ≤ L}`. -/
 instance instFintypeSelfConjBounded (L : ℕ) :
     Fintype {μ : YoungDiagram // μ.transpose = μ ∧ μ.colLen 0 ≤ L} :=
@@ -702,8 +715,10 @@ theorem card_eq_sum_odd (L : ℕ) (μ : {μ : YoungDiagram // μ.transpose = μ 
 private theorem oddStrict_anti (A : Finset ℕ) :
     Antitone (fun r : Fin A.card ↦ 2 * betaDescElem A r + 1) := fun _ _ hij ↦
   Nat.add_le_add_right (Nat.mul_le_mul_left 2 ((strictAnti_betaDescElem A).antitone hij)) 1
+
 private def oddStrictOfFinset (A : Finset ℕ) : YoungDiagram :=
   ofRowLensFin (fun r : Fin A.card ↦ 2 * betaDescElem A r + 1) (oddStrict_anti A)
+
 private theorem rowLen_oddStrictOfFinset_of_lt (A : Finset ℕ) {i : ℕ} (hi : i < A.card) :
     (oddStrictOfFinset A).rowLen i = 2 * betaDescElem A ⟨i, hi⟩ + 1 :=
   rowLen_ofRowLensFin _ (oddStrict_anti A) ⟨i, hi⟩
@@ -786,17 +801,20 @@ def selfConjBoundedEquivOddDistinct (L : ℕ) :
       {ν : YoungDiagram // ν.IsStrictPartition ∧
         ∀ i < ν.colLen 0, Odd (ν.rowLen i) ∧ (ν.rowLen i : ℤ) ≤ 2 * (L : ℤ) - 1} :=
   (selfConjBoundedEquivPowerset L).trans (powersetRangeEquivOddDistinct L)
+
 @[simp, grind =] theorem card_selfConjBoundedEquivOddDistinct (L : ℕ)
     (μ : {μ : YoungDiagram // μ.transpose = μ ∧ μ.colLen 0 ≤ L}) :
     (selfConjBoundedEquivOddDistinct L μ).1.card = μ.1.card := by
   rw [selfConjBoundedEquivOddDistinct, Equiv.trans_apply, card_eq_sum_odd L μ]
   exact card_oddStrictOfFinset _
+
 @[simp, grind =] theorem card_selfConjBoundedEquivOddDistinct_symm (L : ℕ)
     (ν : {ν : YoungDiagram // ν.IsStrictPartition ∧
       ∀ i < ν.colLen 0, Odd (ν.rowLen i) ∧ (ν.rowLen i : ℤ) ≤ 2 * (L : ℤ) - 1}) :
     ((selfConjBoundedEquivOddDistinct L).symm ν).1.card = ν.1.card := by
   have h := card_selfConjBoundedEquivOddDistinct L ((selfConjBoundedEquivOddDistinct L).symm ν)
   rw [Equiv.apply_symm_apply] at h; exact h.symm
+
 /-- Finite-type instance on strict Young diagrams into odd parts at most `2 * L - 1`. -/
 instance instFintypeOddDistinctBounded (L : ℕ) :
     Fintype {ν : YoungDiagram // ν.IsStrictPartition ∧
@@ -899,14 +917,17 @@ namespace YoungDiagram
 theorem repeatRows_anti (t : ℕ) (ν : YoungDiagram) :
     Antitone (fun i : Fin (t * ν.colLen 0) ↦ ν.rowLen (i.val / t)) :=
   fun _ _ hij ↦ ν.rowLen_anti _ _ (Nat.div_le_div_right hij)
+
 /-- **Row repetition** `t ⋆ ν` on a Young diagram `ν`: repeats each row of `ν` consecutively `t`
 times (`⊥` when `t = 0`). -/
 def repeatRows (t : ℕ) (ν : YoungDiagram) : YoungDiagram :=
   ofRowLensFin (fun i : Fin (t * ν.colLen 0) ↦ ν.rowLen (i.val / t)) (repeatRows_anti t ν)
+
 /-- Unfolds `YoungDiagram.repeatRows`. -/
 theorem repeatRows_def (t : ℕ) (ν : YoungDiagram) : repeatRows t ν =
     ofRowLensFin (fun i : Fin (t * ν.colLen 0) ↦ ν.rowLen (i.val / t)) (repeatRows_anti t ν) :=
   (rfl)
+
 /-- Row lengths of `repeatRows t ν`: `0` when `t = 0`, and `ν.rowLen (i / t)` otherwise. -/
 @[simp, grind =] theorem rowLen_repeatRows (t : ℕ) (ν : YoungDiagram) (i : ℕ) :
     (repeatRows t ν).rowLen i = if t = 0 then 0 else ν.rowLen (i / t) := by
@@ -917,16 +938,21 @@ theorem repeatRows_def (t : ℕ) (ν : YoungDiagram) : repeatRows t ν =
     · rw [rowLen_ofRowLensFin_eq_zero_of_le _ _ (Nat.not_lt.mp hi),
         rowLen_eq_zero_of_colLen_le ((Nat.le_div_iff_mul_le ht).mpr
           (by rw [mul_comm]; exact Nat.not_lt.mp hi))]
+
 /-- For `1 ≤ t`, the top row length of `repeatRows t ν` equals `ν.rowLen 0`. -/
 theorem rowLen_zero_repeatRows {t : ℕ} (ht : 1 ≤ t) (ν : YoungDiagram) :
     (repeatRows t ν).rowLen 0 = ν.rowLen 0 := by
   rw [rowLen_repeatRows, ite_eq_right (Nat.ne_of_gt ht), Nat.zero_div]
+
 @[simp, grind =] theorem repeatRows_zero (ν : YoungDiagram) : repeatRows 0 ν = ⊥ :=
   rowLen_injective (funext fun i ↦ by simp)
+
 @[simp, grind =] theorem repeatRows_one (ν : YoungDiagram) : repeatRows 1 ν = ν :=
   rowLen_injective (funext fun i ↦ by simp)
+
 @[simp, grind =] theorem repeatRows_bot (t : ℕ) : repeatRows t ⊥ = ⊥ :=
   rowLen_injective (funext fun i ↦ by simp)
+
 /-- Column lengths of `repeatRows t ν` scale by `t`. -/
 @[simp, grind =] theorem colLen_repeatRows (t : ℕ) (ν : YoungDiagram) (j : ℕ) :
     (repeatRows t ν).colLen j = t * ν.colLen j := eq_of_forall_lt_iff fun i ↦ by
@@ -934,6 +960,7 @@ theorem rowLen_zero_repeatRows {t : ℕ} (ht : 1 ≤ t) (ν : YoungDiagram) :
   rcases Nat.eq_zero_or_pos t with rfl | ht; · simp
   rw [ite_eq_right ht.ne', ← mem_iff_lt_rowLen, mem_iff_lt_colLen, mul_comm,
     Nat.div_lt_iff_lt_mul ht]
+
 /-- Total cell count of `repeatRows t ν`: `(repeatRows t ν).card = t * ν.card`. -/
 @[simp, grind =] theorem card_repeatRows (t : ℕ) (ν : YoungDiagram) :
     (repeatRows t ν).card = t * ν.card := by
@@ -944,6 +971,7 @@ theorem rowLen_zero_repeatRows {t : ℕ} (ht : 1 ≤ t) (ν : YoungDiagram) :
   rw [rowLen_zero_repeatRows ht, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [rowLen_transpose, rowLen_transpose, colLen_repeatRows]
+
 /-- Row multiplicities of `repeatRows t ν` scale by `t` for every `m : ℕ`. -/
 @[simp, grind =] theorem rowMult_repeatRows (t : ℕ) (ν : YoungDiagram) (m : ℕ) :
     (repeatRows t ν).rowMult m = t * ν.rowMult m := by
@@ -955,11 +983,14 @@ theorem rowLen_zero_repeatRows {t : ℕ} (ht : 1 ≤ t) (ν : YoungDiagram) :
 /-- Predicate on a Young diagram `μ` asserting that every positive part size `m ≥ 1` has
 multiplicity strictly less than `t`. -/
 def IsBoundedRowMult (t : ℕ) (μ : YoungDiagram) : Prop := ∀ m ≥ 1, μ.rowMult m < t
+
 /-- Unfolds `YoungDiagram.IsBoundedRowMult`. -/
 theorem isBoundedRowMult_def (t : ℕ) (μ : YoungDiagram) :
     μ.IsBoundedRowMult t = (∀ m ≥ 1, μ.rowMult m < t) := (rfl)
+
 @[simp, grind =] theorem isBoundedRowMult_iff {t : ℕ} {μ : YoungDiagram} :
     μ.IsBoundedRowMult t ↔ ∀ m ≥ 1, μ.rowMult m < t := Iff.rfl
+
 /-- Constructive decidability of `YoungDiagram.IsBoundedRowMult`. -/
 instance instDecidableIsBoundedRowMult (t : ℕ) (μ : YoungDiagram) :
     Decidable (μ.IsBoundedRowMult t) :=
@@ -974,6 +1005,7 @@ instance instDecidableIsBoundedRowMult (t : ℕ) (μ : YoungDiagram) :
 /-- For `1 ≤ t`, the empty Young diagram `⊥` satisfies `IsBoundedRowMult t`. -/
 theorem isBoundedRowMult_bot {t : ℕ} (ht : 1 ≤ t) : (⊥ : YoungDiagram).IsBoundedRowMult t :=
   fun _ _ ↦ by rw [rowMult_bot]; omega
+
 /-- Positive non-vacuity witness for `YoungDiagram.IsBoundedRowMult` when `1 ≤ t`. -/
 theorem exists_isBoundedRowMult {t : ℕ} (ht : 1 ≤ t) :
     ∃ μ : YoungDiagram, μ.IsBoundedRowMult t := ⟨⊥, isBoundedRowMult_bot ht⟩
@@ -993,11 +1025,13 @@ theorem not_isBoundedRowMult_repeatRows_horizontal_one (t : ℕ) :
   have h1 := h 1 le_rfl
   rw [rowMult_repeatRows, rowMult_horizontal_of_pos le_rfl 1, ite_eq_left rfl, mul_one] at h1
   exact lt_irrefl t h1
+
 /-- Combined positive/negative witness: for `1 ≤ t`, `⊥` satisfies `IsBoundedRowMult t` whereas
 `repeatRows t (horizontal 1)` does not. -/
 theorem isBoundedRowMult_bot_and_not_repeatRows {t : ℕ} (ht : 1 ≤ t) :
     (⊥ : YoungDiagram).IsBoundedRowMult t ∧ ¬ (repeatRows t (horizontal 1)).IsBoundedRowMult t :=
   ⟨isBoundedRowMult_bot ht, not_isBoundedRowMult_repeatRows_horizontal_one t⟩
+
 /-- Negative non-vacuity witness for `YoungDiagram.IsBoundedRowMult` for every `t : ℕ`. -/
 theorem exists_not_isBoundedRowMult (t : ℕ) : ∃ μ : YoungDiagram, ¬ μ.IsBoundedRowMult t :=
   ⟨repeatRows t (horizontal 1), not_isBoundedRowMult_repeatRows_horizontal_one t⟩
@@ -1037,6 +1071,7 @@ instance instFiniteBoundedRowMult (t M : ℕ) :
 private def ofRowMultBounded : ℕ → (ℕ → ℕ) → YoungDiagram
   | 0, _ => ⊥
   | M + 1, c => joinParts (repeatRows (c (M + 1)) (horizontal (M + 1))) (ofRowMultBounded M c)
+
 private theorem rowMult_ofRowMultBounded (M : ℕ) (c : ℕ → ℕ) (k : ℕ) :
     (ofRowMultBounded M c).rowMult k = if 1 ≤ k ∧ k ≤ M then c k else 0 := by
   induction M with
@@ -1050,6 +1085,7 @@ private theorem rowMult_ofRowMultBounded (M : ℕ) (c : ℕ → ℕ) (k : ℕ) :
     · rw [ite_eq_right hkeq, mul_zero, zero_add]; by_cases hkM : 1 ≤ k ∧ k ≤ M
       · rw [ite_eq_left hkM, ite_eq_left ⟨hkM.1, by omega⟩]
       · rw [ite_eq_right hkM, ite_eq_right (fun h ↦ hkM ⟨h.1, by omega⟩)]
+
 private theorem rowLen_zero_ofRowMultBounded_le (M : ℕ) (c : ℕ → ℕ) :
     (ofRowMultBounded M c).rowLen 0 ≤ M :=
   rowLen_zero_le_iff_forall_rowMult_eq_zero.mpr fun m hm ↦ by
@@ -1092,10 +1128,12 @@ def rowMultDivModEquiv (t : ℕ) (ht : 1 ≤ t) (M : ℕ) :
       · rw [ite_eq_left hk, Nat.mul_add_mod, Nat.mod_eq_of_lt (μ₂.2.2 k hk.1)]
       · rcases Nat.eq_zero_or_pos k with rfl | _; · simp
         rw [ite_eq_right hk, rowLen_zero_le_iff_forall_rowMult_eq_zero.mp μ₂.2.1 k (by omega)])
+
 @[simp, grind =] theorem rowMultDivModEquiv_symm_apply_val (t : ℕ) (ht : 1 ≤ t) (M : ℕ)
     (p : {ν : YoungDiagram // ν.rowLen 0 ≤ M} ×
       {μ₂ : YoungDiagram // μ₂.rowLen 0 ≤ M ∧ μ₂.IsBoundedRowMult t}) :
     ((rowMultDivModEquiv t ht M).symm p).1 = joinParts (repeatRows t p.1.1) p.2.1 := (rfl)
+
 @[simp, grind =] theorem rowMult_fst_rowMultDivModEquiv (t : ℕ) (ht : 1 ≤ t) (M : ℕ)
     (μ : {μ : YoungDiagram // μ.rowLen 0 ≤ M}) (m : ℕ) :
     (rowMultDivModEquiv t ht M μ).1.1.rowMult m = μ.1.rowMult m / t := by
@@ -1103,6 +1141,7 @@ def rowMultDivModEquiv (t : ℕ) (ht : 1 ≤ t) (M : ℕ) :
   rw [rowMult_ofRowMultBounded]; split_ifs with hm; · rfl
   rcases Nat.eq_zero_or_pos m with rfl | hpos; · simp
   rw [rowLen_zero_le_iff_forall_rowMult_eq_zero.mp μ.2 m (by omega), Nat.zero_div]
+
 @[simp, grind =] theorem rowMult_snd_rowMultDivModEquiv (t : ℕ) (ht : 1 ≤ t) (M : ℕ)
     (μ : {μ : YoungDiagram // μ.rowLen 0 ≤ M}) (m : ℕ) :
     (rowMultDivModEquiv t ht M μ).2.1.rowMult m = μ.1.rowMult m % t := by

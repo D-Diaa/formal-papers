@@ -184,14 +184,19 @@ instance instSMulComplex : SMul ℂ (DiskMeasureBergmanSpace p w) where
 instance instSMulReal : SMul ℝ (DiskMeasureBergmanSpace p w) where smul c f := (c : ℂ) • f
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskMeasureBergmanSpace p w) z = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (f g : DiskMeasureBergmanSpace p w) (z : ℂ) :
     (f + g) z = f z + g z := by rfl
+
 @[simp, grind =] theorem neg_apply (f : DiskMeasureBergmanSpace p w) (z : ℂ) :
     (-f) z = -f z := by rfl
+
 @[simp, grind =] theorem sub_apply (f g : DiskMeasureBergmanSpace p w) (z : ℂ) :
     (f - g) z = f z - g z := by rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : DiskMeasureBergmanSpace p w) (z : ℂ) :
     (c • f) z = c * f z := by rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : DiskMeasureBergmanSpace p w) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by rfl
 
@@ -256,10 +261,13 @@ theorem toHarmonic_injective :
 
 @[simp] theorem toHarmonic_zero : (0 : DiskMeasureBergmanSpace p w).toHarmonic = 0 := by
   ext z _; simp
+
 @[simp] theorem toHarmonic_add (f g : DiskMeasureBergmanSpace p w) :
     (f + g).toHarmonic = f.toHarmonic + g.toHarmonic := by ext z _; simp
+
 @[simp] theorem toHarmonic_sub (f g : DiskMeasureBergmanSpace p w) :
     (f - g).toHarmonic = f.toHarmonic - g.toHarmonic := by ext z _; simp
+
 @[simp] theorem toHarmonic_smul (c : ℂ) (f : DiskMeasureBergmanSpace p w) :
     (c • f).toHarmonic = c • f.toHarmonic := by ext z _; simp
 

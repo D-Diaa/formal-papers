@@ -108,14 +108,17 @@ def toInternalGraph : Graph V G.Edge where
 /-- The vertex set of `G.toInternalGraph` is `Set.univ`. -/
 @[simp, grind =] theorem toInternalGraph_vertexSet : V(G.toInternalGraph) = Set.univ := by
   exact Set.ext fun _ ↦ Iff.rfl
+
 /-- The edge set of `G.toInternalGraph` is `{e | G.IsInternalEdge e}`. -/
 @[simp, grind =] theorem toInternalGraph_edgeSet :
     E(G.toInternalGraph) = {e | G.IsInternalEdge e} := by exact Set.ext fun _ ↦ Iff.rfl
+
 /-- Characterization of links in `G.toInternalGraph`. -/
 theorem toInternalGraph_isLink (e : G.Edge) (u v : V) :
     G.toInternalGraph.IsLink e u v ↔
       ∃ h, G.toEdge h = e ∧ G.IsInternalHalfEdge h ∧ G.src h = u ∧ G.src (G.inv h) = v := by
   rfl
+
 /-- Characterization of adjacency in `G.toInternalGraph`. -/
 theorem toInternalGraph_adj (u v : V) :
     G.toInternalGraph.Adj u v ↔
@@ -194,8 +197,10 @@ def toOrdinaryGraph : Graph (V ⊕ {h : H // G.IsTail h}) G.Edge where
 
 /-- The vertex set of `G.toOrdinaryGraph` is `Set.univ`. -/
 @[simp, grind =] theorem toOrdinaryGraph_vertexSet : V(G.toOrdinaryGraph) = Set.univ := by rfl
+
 /-- The edge set of `G.toOrdinaryGraph` is `Set.univ`. -/
 @[simp, grind =] theorem toOrdinaryGraph_edgeSet : E(G.toOrdinaryGraph) = Set.univ := by rfl
+
 /-- Characterization of links in `G.toOrdinaryGraph`. -/
 theorem toOrdinaryGraph_isLink (e : G.Edge) (x y : V ⊕ {h : H // G.IsTail h}) :
     G.toOrdinaryGraph.IsLink e x y ↔
@@ -205,10 +210,12 @@ theorem toOrdinaryGraph_isLink (e : G.Edge) (x y : V ⊕ {h : H // G.IsTail h}) 
         ((x = Sum.inl (G.src h) ∧ y = Sum.inr ⟨h, ht⟩) ∨
          (x = Sum.inr ⟨h, ht⟩ ∧ y = Sum.inl (G.src h)))) := by
   rfl
+
 /-- Every internal half-edge `h` yields an internal link in `G.toOrdinaryGraph`. -/
 theorem toOrdinaryGraph_isLink_internal {h : H} (hi : G.IsInternalHalfEdge h) :
     G.toOrdinaryGraph.IsLink (G.toEdge h) (Sum.inl (G.src h)) (Sum.inl (G.src (G.inv h))) := by
   exact Or.inl ⟨h, rfl, hi, rfl, rfl⟩
+
 /-- Every boundary tail `h` links `Sum.inl (G.src h)` to its leaf `Sum.inr ⟨h, ht⟩`. -/
 theorem toOrdinaryGraph_isLink_tail {h : H} (ht : G.IsTail h) :
     G.toOrdinaryGraph.IsLink (G.toEdge h) (Sum.inl (G.src h)) (Sum.inr ⟨h, ht⟩) := by
@@ -256,6 +263,7 @@ variable {V H : Type*} (G : TailGraph V H)
 /-- The first Betti (loop) number `|E_int| - |V| + 1` of a finite tail graph. -/
 def firstBetti [Fintype V] [Fintype H] [DecidableEq H] : ℤ :=
   (Fintype.card {e : G.Edge // G.IsInternalEdge e} : ℤ) - Fintype.card V + 1
+
 /-- Definitional characterization of `TailGraph.firstBetti`. -/
 theorem firstBetti_def [Fintype V] [Fintype H] [DecidableEq H] :
     G.firstBetti = (Fintype.card {e : G.Edge // G.IsInternalEdge e} : ℤ) - Fintype.card V + 1 := by
@@ -335,9 +343,11 @@ theorem finrank_ker_incidenceBoundary_eq_firstBetti
 /-- A finite tail graph is *one-loop* if it is connected and has first Betti number `1`. -/
 def IsOneLoop [Fintype V] [Fintype H] [DecidableEq H] : Prop :=
   G.IsConnected ∧ G.firstBetti = 1
+
 /-- Characterization of `TailGraph.IsOneLoop`. -/
 theorem isOneLoop_iff [Fintype V] [Fintype H] [DecidableEq H] :
     G.IsOneLoop ↔ G.IsConnected ∧ G.firstBetti = 1 := by rfl
+
 /-- A finite tail graph is one-loop iff it is connected and `|E_int| = |V|`. -/
 theorem isOneLoop_iff_card_internalEdge_eq_card_vert
     [Fintype V] [Fintype H] [DecidableEq H] :
@@ -350,10 +360,12 @@ theorem isOneLoop_iff_card_internalEdge_eq_card_vert
 connected, not a forest, and bridge-free. -/
 def IsOnePI : Prop :=
   G.toInternalGraph.Connected ∧ ¬ G.toInternalGraph.IsForest ∧ ∀ e, ¬ G.toInternalGraph.IsBridge e
+
 /-- Characterization of `TailGraph.IsOnePI`. -/
 theorem isOnePI_iff :
     G.IsOnePI ↔ G.toInternalGraph.Connected ∧ ¬ G.toInternalGraph.IsForest ∧
       ∀ e, ¬ G.toInternalGraph.IsBridge e := by rfl
+
 /-- Constructs `G.IsOnePI` from connectedness, non-acyclicity, and absence of bridges. -/
 theorem isOnePI_of_connected_not_forest_no_bridge (hconn : G.IsConnected)
     (hnf : ¬ G.toInternalGraph.IsForest) (hnb : ∀ e, ¬ G.toInternalGraph.IsBridge e) :
@@ -363,10 +375,12 @@ variable {G}
 /-- Every 1PI tail graph is connected. -/
 theorem IsOnePI.isConnected (h : G.IsOnePI) : G.IsConnected := by
   exact G.toInternalGraph_connected_iff.mp h.1
+
 /-- Every 1PI tail graph contains at least one internal edge. -/
 theorem IsOnePI.exists_internalEdge (h : G.IsOnePI) : ∃ e : G.Edge, G.IsInternalEdge e := by
   by_contra hno; push Not at hno
   exact h.2.1 (Graph.isForest_iff_forall_isBridge.mpr fun e he ↦ (hno e he).elim)
+
 /-- The internal multigraph of a 1PI tail graph is never a tree. -/
 theorem IsOnePI.not_isTree (h : G.IsOnePI) : ¬ G.toInternalGraph.IsTree := by
   exact fun htree ↦ h.2.1 htree.isForest
@@ -462,6 +476,7 @@ namespace Iso
 /-- The identity isomorphism on a tail graph. -/
 @[refl] def refl (G : TailGraph V₁ H₁) : G.Iso G where
   equivV := Equiv.refl V₁; equivH := Equiv.refl H₁; map_src _ := rfl; map_inv _ := rfl
+
 /-- The inverse of a tail-graph isomorphism. -/
 @[symm] def symm {G₁ : TailGraph V₁ H₁} {G₂ : TailGraph V₂ H₂} (φ : G₁.Iso G₂) : G₂.Iso G₁ where
   equivV := φ.equivV.symm; equivH := φ.equivH.symm
@@ -469,6 +484,7 @@ namespace Iso
     (by rw [Equiv.apply_symm_apply, ← φ.map_src, Equiv.apply_symm_apply])
   map_inv h := φ.equivH.injective
     (by rw [Equiv.apply_symm_apply, φ.map_inv, Equiv.apply_symm_apply])
+
 /-- Composition of tail-graph isomorphisms. -/
 @[trans] def trans {G₁ : TailGraph V₁ H₁} {G₂ : TailGraph V₂ H₂} {G₃ : TailGraph V₃ H₃}
     (φ : G₁.Iso G₂) (ψ : G₂.Iso G₃) : G₁.Iso G₃ where
@@ -492,17 +508,21 @@ def edgeEquiv (φ : G₁.Iso G₂) : G₁.Edge ≃ G₂.Edge where
 /-- Evaluation of `edgeEquiv` on `G₁.toEdge h`. -/
 @[simp, grind =] theorem edgeEquiv_toEdge (φ : G₁.Iso G₂) (h : H₁) :
     φ.edgeEquiv (G₁.toEdge h) = G₂.toEdge (φ.equivH h) := by simp [edgeEquiv]
+
 /-- Evaluation of `edgeEquiv.symm` on `G₂.toEdge h`. -/
 @[simp, grind =] theorem edgeEquiv_symm_toEdge (φ : G₁.Iso G₂) (h : H₂) :
     φ.edgeEquiv.symm (G₂.toEdge h) = G₁.toEdge (φ.equivH.symm h) := by simp [edgeEquiv]
+
 /-- Tail-graph isomorphisms preserve and reflect boundary tails. -/
 @[grind =] theorem map_isTail_iff (φ : G₁.Iso G₂) (h : H₁) :
     G₂.IsTail (φ.equivH h) ↔ G₁.IsTail h := by
   simp only [isTail_iff, ← φ.map_inv, Equiv.apply_eq_iff_eq]
+
 /-- Tail-graph isomorphisms preserve and reflect internal half-edges. -/
 @[grind =] theorem map_isInternalHalfEdge_iff (φ : G₁.Iso G₂) (h : H₁) :
     G₂.IsInternalHalfEdge (φ.equivH h) ↔ G₁.IsInternalHalfEdge h := by
   simp only [← not_isTail_iff, φ.map_isTail_iff]
+
 /-- Tail-graph isomorphisms preserve and reflect internal edges. -/
 @[simp] theorem map_isInternalEdge_iff (φ : G₁.Iso G₂) (e : G₁.Edge) :
     G₂.IsInternalEdge (φ.edgeEquiv e) ↔ G₁.IsInternalEdge e := by
@@ -522,6 +542,7 @@ def internalEdgeEquiv (φ : G₁.Iso G₂) :
 @[simp, grind =] theorem internalEdgeEquiv_apply_coe (φ : G₁.Iso G₂)
     (e : {e : G₁.Edge // G₁.IsInternalEdge e}) :
     (φ.internalEdgeEquiv e).1 = φ.edgeEquiv e.1 := by rfl
+
 /-- Coercion of `φ.internalEdgeEquiv.symm e` equals `φ.edgeEquiv.symm e.1`. -/
 @[simp, grind =] theorem internalEdgeEquiv_symm_apply_coe (φ : G₁.Iso G₂)
     (e : {e : G₂.Edge // G₂.IsInternalEdge e}) :
@@ -554,14 +575,17 @@ def toInternalGraphIso (φ : G₁.Iso G₂) : G₁.toInternalGraph.Iso G₂.toIn
 @[simp, grind =] theorem toInternalGraphIso_vertexEquiv_apply (φ : G₁.Iso G₂)
     (v : V(G₁.toInternalGraph)) :
     (φ.toInternalGraphIso.vertexEquiv v).1 = φ.equivV v.1 := by rfl
+
 /-- Coercion of `φ.toInternalGraphIso.vertexEquiv.symm v` equals `φ.equivV.symm v.1`. -/
 @[simp, grind =] theorem toInternalGraphIso_vertexEquiv_symm_apply (φ : G₁.Iso G₂)
     (v : V(G₂.toInternalGraph)) :
     (φ.toInternalGraphIso.vertexEquiv.symm v).1 = φ.equivV.symm v.1 := by rfl
+
 /-- Coercion of `φ.toInternalGraphIso.edgeEquiv e` equals `φ.edgeEquiv e.1`. -/
 @[simp, grind =] theorem toInternalGraphIso_edgeEquiv_apply (φ : G₁.Iso G₂)
     (e : E(G₁.toInternalGraph)) :
     (φ.toInternalGraphIso.edgeEquiv e).1 = φ.edgeEquiv e.1 := by rfl
+
 /-- Coercion of `φ.toInternalGraphIso.edgeEquiv.symm e` equals `φ.edgeEquiv.symm e.1`. -/
 @[simp, grind =] theorem toInternalGraphIso_edgeEquiv_symm_apply (φ : G₁.Iso G₂)
     (e : E(G₂.toInternalGraph)) :
@@ -571,6 +595,7 @@ def toInternalGraphIso (φ : G₁.Iso G₂) : G₁.toInternalGraph.Iso G₂.toIn
 theorem isConnected_iff (φ : G₁.Iso G₂) : G₁.IsConnected ↔ G₂.IsConnected := by
   rw [← G₁.toInternalGraph_connected_iff, ← G₂.toInternalGraph_connected_iff]
   exact φ.toInternalGraphIso.connected_iff.symm
+
 /-- Tail-graph isomorphisms preserve and reflect `IsOnePI`. -/
 theorem isOnePI_iff (φ : G₁.Iso G₂) : G₁.IsOnePI ↔ G₂.IsOnePI := by
   rw [G₁.isOnePI_iff, G₂.isOnePI_iff]
@@ -581,12 +606,14 @@ theorem isOnePI_iff (φ : G₁.Iso G₂) : G₁.IsOnePI ↔ G₂.IsOnePI := by
         (by rw [Equiv.apply_symm_apply]; exact hb₂)),
        fun h e₁ hb₁ ↦ h _ ((φ.toInternalGraphIso.isBridge_edgeEquiv_iff
           ⟨e₁, hb₁.mem_edgeSet⟩).mpr hb₁)⟩)
+
 /-- Tail-graph isomorphisms preserve the first Betti number. -/
 theorem firstBetti_eq [Fintype V₁] [Fintype H₁] [DecidableEq H₁]
     [Fintype V₂] [Fintype H₂] [DecidableEq H₂] (φ : G₁.Iso G₂) :
     G₁.firstBetti = G₂.firstBetti := by
   rw [G₁.firstBetti_def, G₂.firstBetti_def, Fintype.card_congr φ.internalEdgeEquiv,
     Fintype.card_congr φ.equivV]
+
 /-- Tail-graph isomorphisms preserve and reflect the one-loop property. -/
 theorem isOneLoop_iff [Fintype V₁] [Fintype H₁] [DecidableEq H₁]
     [Fintype V₂] [Fintype H₂] [DecidableEq H₂] (φ : G₁.Iso G₂) :
@@ -606,31 +633,42 @@ variable {V H : Type*} (R : RibbonTailGraph V H)
 
 /-- The face permutation `R.rot * R.inv` tracing boundary faces of `R`. -/
 @[expose] def facePerm : Equiv.Perm H := R.rot * R.inv
+
 /-- Definitional characterization of `RibbonTailGraph.facePerm`. -/
 theorem facePerm_def : R.facePerm = R.rot * R.inv := rfl
+
 /-- Applying `R.facePerm` to `h` yields `R.rot (R.inv h)`. -/
 @[simp, grind =] theorem facePerm_apply (h : H) : R.facePerm h = R.rot (R.inv h) := rfl
+
 /-- The type of boundary faces (orbits of `R.facePerm`) of `R`. -/
 @[expose] def Face : Type _ := Quotient (Equiv.Perm.SameCycle.setoid R.facePerm)
+
 /-- Computable finiteness of `R.Face`. -/
 instance instFintypeFace [Fintype H] [DecidableEq H] : Fintype R.Face :=
   @Quotient.fintype _ _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle R.facePerm)))
+
 /-- Computable decidable equality on `R.Face`. -/
 instance instDecidableEqFace [Fintype H] [DecidableEq H] : DecidableEq R.Face :=
   @Quotient.decidableEq _ _ (inferInstanceAs (DecidableRel (Equiv.Perm.SameCycle R.facePerm)))
+
 /-- The boundary face containing a half-edge `h`. -/
 @[expose] def faceOf (h : H) : R.Face := Quotient.mk (Equiv.Perm.SameCycle.setoid R.facePerm) h
+
 /-- Definitional characterization of `RibbonTailGraph.faceOf`. -/
 theorem faceOf_def (h : H) :
     R.faceOf h = Quotient.mk (Equiv.Perm.SameCycle.setoid R.facePerm) h := rfl
+
 /-- Every face of `R` is represented by at least one half-edge. -/
 theorem faceOf_surjective : Function.Surjective R.faceOf := Quotient.mk_surjective
+
 /-- Stepping along `R.rot (R.inv h)` preserves the face of a half-edge. -/
 @[simp] theorem faceOf_rot_inv (h : H) : R.faceOf (R.rot (R.inv h)) = R.faceOf h :=
   Quotient.sound (Equiv.Perm.sameCycle_apply_left.mpr (Equiv.Perm.SameCycle.refl R.facePerm h))
+
 /-- Stepping along `R.facePerm` preserves the face of a half-edge. -/
 @[grind =] theorem faceOf_facePerm (h : H) : R.faceOf (R.facePerm h) = R.faceOf h :=
   R.faceOf_rot_inv h
+
 /-- Two half-edges lie on the same face iff they lie in the same cycle of `R.facePerm`. -/
 theorem faceOf_eq_iff {h₁ h₂ : H} : R.faceOf h₁ = R.faceOf h₂ ↔ R.facePerm.SameCycle h₁ h₂ :=
   Quotient.eq
@@ -638,18 +676,23 @@ theorem faceOf_eq_iff {h₁ h₂ : H} : R.faceOf h₁ = R.faceOf h₂ ↔ R.face
 /-- The degree (number of half-edges) of a boundary face `f : R.Face`. -/
 def faceDegree [Fintype H] [DecidableEq H] (f : R.Face) : ℕ :=
   Fintype.card {h : H // R.faceOf h = f}
+
 /-- Definitional characterization of `RibbonTailGraph.faceDegree`. -/
 theorem faceDegree_def [Fintype H] [DecidableEq H] (f : R.Face) :
     R.faceDegree f = Fintype.card {h : H // R.faceOf h = f} := by rfl
+
 /-- Every boundary face has strictly positive degree. -/
 theorem faceDegree_pos [Fintype H] [DecidableEq H] (f : R.Face) : 0 < R.faceDegree f := by
   obtain ⟨h, rfl⟩ := R.faceOf_surjective f; exact Fintype.card_pos_iff.mpr ⟨⟨h, rfl⟩⟩
+
 /-- Every boundary face has degree at least `1`. -/
 theorem one_le_faceDegree [Fintype H] [DecidableEq H] (f : R.Face) : 1 ≤ R.faceDegree f :=
   Nat.one_le_of_lt (R.faceDegree_pos f)
+
 /-- Nonzero instance for `R.faceDegree f`. -/
 instance instNeZeroFaceDegree [Fintype H] [DecidableEq H] (f : R.Face) :
     NeZero (R.faceDegree f) := ⟨(R.faceDegree_pos f).ne'⟩
+
 /-- The degree of `R.faceOf h` equals the minimal period of `h` under `R.facePerm`. -/
 theorem faceDegree_faceOf_eq_minimalPeriod [Fintype H] [DecidableEq H] (h : H) :
     R.faceDegree (R.faceOf h) = Function.minimalPeriod R.facePerm h := by
@@ -657,6 +700,7 @@ theorem faceDegree_faceOf_eq_minimalPeriod [Fintype H] [DecidableEq H] (h : H) :
     Nat.card_congr
       (Equiv.subtypeEquivRight fun x ↦ R.faceOf_eq_iff.trans Equiv.Perm.sameCycle_comm),
     ← Set.ncard_ofPred, R.facePerm.ncard_setOf_sameCycle h]
+
 /-- Iterating `R.facePerm` `R.faceDegree (R.faceOf h)` times returns `h`. -/
 @[simp] theorem facePerm_pow_faceDegree [Fintype H] [DecidableEq H] (h : H) :
     (R.facePerm ^ R.faceDegree (R.faceOf h)) h = h := by
@@ -678,10 +722,12 @@ noncomputable def faceCycleEquiv [Fintype H] [DecidableEq H] (h₀ : H) :
           simpa [Equiv.Perm.coe_pow] using congrArg Subtype.val hij
         exact Fin.ext (Function.iterate_injOn_Iio_minimalPeriod (hdeg ▸ i.2) (hdeg ▸ j.2) hval),
        by rw [Fintype.card_fin, faceDegree_def]⟩)
+
 /-- Evaluation of `R.faceCycleEquiv h₀` at `i`. -/
 @[simp, grind =] theorem faceCycleEquiv_apply_val [Fintype H] [DecidableEq H] (h₀ : H)
     (i : Fin (R.faceDegree (R.faceOf h₀))) :
     (R.faceCycleEquiv h₀ i).1 = (R.facePerm ^ i.1) h₀ := by rfl
+
 /-- Advancing the cyclic index by `1` in `R.faceCycleEquiv h₀` applies `R.facePerm`. -/
 theorem faceCycleEquiv_add_one [Fintype H] [DecidableEq H] (h₀ : H)
     (i : Fin (R.faceDegree (R.faceOf h₀))) :
@@ -690,6 +736,7 @@ theorem faceCycleEquiv_add_one [Fintype H] [DecidableEq H] (h₀ : H)
   have h1 : (i + 1).1 = (i.1 + 1) % Function.minimalPeriod R.facePerm h₀ := by
     rw [← R.faceDegree_faceOf_eq_minimalPeriod, Fin.val_add, Fin.val_one']; simp
   rw [h1, Function.iterate_mod_minimalPeriod_eq, Function.iterate_succ_apply']
+
 /-- The sum of all face degrees equals `Fintype.card H`. -/
 theorem sum_faceDegree [Fintype H] [DecidableEq H] :
     ∑ f : R.Face, R.faceDegree f = Fintype.card H := by
@@ -698,26 +745,34 @@ theorem sum_faceDegree [Fintype H] [DecidableEq H] :
 
 /-- A face `f : R.Face` is *broken* if it contains at least one boundary tail. -/
 @[expose] def IsBrokenFace (f : R.Face) : Prop := ∃ h, R.IsTail h ∧ R.faceOf h = f
+
 /-- Characterization of `RibbonTailGraph.IsBrokenFace`. -/
 theorem isBrokenFace_iff (f : R.Face) : R.IsBrokenFace f ↔ ∃ h, R.IsTail h ∧ R.faceOf h = f :=
   Iff.rfl
+
 /-- Any boundary tail makes its incident face broken. -/
 theorem isBrokenFace_faceOf_of_isTail {h : H} (ht : R.IsTail h) :
     R.IsBrokenFace (R.faceOf h) := ⟨h, ht, rfl⟩
+
 /-- Decidability of `R.IsBrokenFace`. -/
 instance instDecidablePredIsBrokenFace [Fintype H] [DecidableEq H] :
     DecidablePred R.IsBrokenFace := fun _ ↦ Fintype.decidableExistsFintype
+
 /-- A face `f : R.Face` is *unbroken* if it contains no boundary tail. -/
 @[expose] def IsUnbrokenFace (f : R.Face) : Prop := ¬ R.IsBrokenFace f
+
 /-- Characterization of `RibbonTailGraph.IsUnbrokenFace`. -/
 theorem isUnbrokenFace_iff (f : R.Face) : R.IsUnbrokenFace f ↔ ¬ R.IsBrokenFace f := Iff.rfl
+
 /-- Decidability of `R.IsUnbrokenFace`. -/
 instance instDecidablePredIsUnbrokenFace [Fintype H] [DecidableEq H] :
     DecidablePred R.IsUnbrokenFace := fun f ↦ inferInstanceAs (Decidable (¬ R.IsBrokenFace f))
+
 /-- A face is unbroken if none of its incident half-edges is a boundary tail. -/
 theorem isUnbrokenFace_of_forall_not_isTail {f : R.Face}
     (hf : ∀ h, R.faceOf h = f → ¬ R.IsTail h) : R.IsUnbrokenFace f :=
   fun ⟨h, ht, heq⟩ ↦ hf h heq ht
+
 /-- Characterization of `R.IsUnbrokenFace` via universal quantification over half-edges. -/
 theorem isUnbrokenFace_iff_forall_not_isTail (f : R.Face) :
     R.IsUnbrokenFace f ↔ ∀ h, R.faceOf h = f → ¬ R.IsTail h :=
@@ -726,11 +781,13 @@ theorem isUnbrokenFace_iff_forall_not_isTail (f : R.Face) :
 /-- The ribbon Euler characteristic `|V| - |E_int| + |Face|` of a finite ribbon tail graph. -/
 def eulerChar [Fintype V] [Fintype H] [DecidableEq H] : ℤ :=
   (Fintype.card V : ℤ) - Fintype.card {e : R.Edge // R.IsInternalEdge e} + Fintype.card R.Face
+
 /-- Definitional characterization of `RibbonTailGraph.eulerChar`. -/
 theorem eulerChar_def [Fintype V] [Fintype H] [DecidableEq H] :
     R.eulerChar =
       (Fintype.card V : ℤ) - Fintype.card {e : R.Edge // R.IsInternalEdge e} +
         Fintype.card R.Face := by rfl
+
 /-- Relation `eulerChar + firstBetti = |Face| + 1`. -/
 theorem eulerChar_add_firstBetti [Fintype V] [Fintype H] [DecidableEq H] :
     R.eulerChar + R.toTailGraph.firstBetti = (Fintype.card R.Face : ℤ) + 1 := by
@@ -746,13 +803,16 @@ variable {V H : Type*} (R : RibbonTailGraph V H)
 /-- The cyclic list of half-edges along the face of `h`. -/
 def orbitList [Fintype H] [DecidableEq H] (h : H) : List H :=
   List.ofFn fun i : Fin (R.faceDegree (R.faceOf h)) ↦ (R.facePerm ^ i.1) h
+
 /-- Definitional characterization of `RibbonTailGraph.orbitList`. -/
 theorem orbitList_def [Fintype H] [DecidableEq H] (h : H) :
     R.orbitList h =
       List.ofFn fun i : Fin (R.faceDegree (R.faceOf h)) ↦ (R.facePerm ^ i.1) h := by rfl
+
 /-- The length of `R.orbitList h` equals `R.faceDegree (R.faceOf h)`. -/
 @[simp, grind =] theorem length_orbitList [Fintype H] [DecidableEq H] (h : H) :
     (R.orbitList h).length = R.faceDegree (R.faceOf h) := by rw [orbitList_def, List.length_ofFn]
+
 /-- Membership in `R.orbitList h` characterizes half-edges lying on `R.faceOf h`. -/
 theorem mem_orbitList_iff [Fintype H] [DecidableEq H] (h x : H) :
     x ∈ R.orbitList h ↔ R.faceOf x = R.faceOf h := by
@@ -760,6 +820,7 @@ theorem mem_orbitList_iff [Fintype H] [DecidableEq H] (h x : H) :
   refine ⟨fun ⟨i, hi⟩ ↦ hi ▸ (R.faceCycleEquiv h i).2, fun hx ↦ ?_⟩
   exact ⟨(R.faceCycleEquiv h).symm ⟨x, hx⟩,
     congrArg Subtype.val ((R.faceCycleEquiv h).apply_symm_apply ⟨x, hx⟩)⟩
+
 /-- `R.orbitList h` contains no duplicate half-edges. -/
 theorem orbitList_nodup [Fintype H] [DecidableEq H] (h : H) : (R.orbitList h).Nodup := by
   rw [orbitList_def, List.nodup_ofFn]
@@ -806,11 +867,13 @@ def brokenFaceCycle [Fintype H] [DecidableEq H] {α : Type*} (color : H → α) 
       exact Cycle.coe_eq_coe.mpr
         ((hfilt _ _ _ (R.orbitList_isRotated_of_sameCycle hsame)).map color))
     f
+
 /-- Evaluation of `brokenFaceCycle` on `R.faceOf h`. -/
 @[simp] theorem brokenFaceCycle_faceOf [Fintype H] [DecidableEq H] {α : Type*} (color : H → α)
     (h : H) :
     R.brokenFaceCycle color (R.faceOf h) =
       (((R.orbitList h).filter (fun x ↦ decide (R.inv x = x))).map color : Cycle α) := by rfl
+
 /-- An unbroken face carries the empty cyclic boundary word `Cycle.nil`. -/
 theorem brokenFaceCycle_of_isUnbroken [Fintype H] [DecidableEq H] {α : Type*}
     {f : R.Face} (hf : R.IsUnbrokenFace f) (color : H → α) :
@@ -818,6 +881,7 @@ theorem brokenFaceCycle_of_isUnbroken [Fintype H] [DecidableEq H] {α : Type*}
   obtain ⟨h, rfl⟩ := R.faceOf_surjective f
   rw [brokenFaceCycle_faceOf, Cycle.coe_eq_nil, List.map_eq_nil_iff, List.filter_eq_nil_iff]
   exact fun x hx hdec ↦ hf ⟨x, of_decide_eq_true hdec, (R.mem_orbitList_iff h x).mp hx⟩
+
 /-- A face has empty cyclic boundary word iff it is unbroken. -/
 theorem brokenFaceCycle_eq_nil_iff [Fintype H] [DecidableEq H] {α : Type*}
     (color : H → α) (f : R.Face) :
@@ -832,16 +896,19 @@ theorem brokenFaceCycle_eq_nil_iff [Fintype H] [DecidableEq H] {α : Type*}
 def externalLegMultiset [Fintype H] [DecidableEq H] {α : Type*} (color : H → α) :
     Multiset (Cycle α) :=
   (Finset.univ.filter (fun f : R.Face ↦ R.IsBrokenFace f)).val.map (R.brokenFaceCycle color)
+
 /-- Definitional characterization of `RibbonTailGraph.externalLegMultiset`. -/
 theorem externalLegMultiset_def [Fintype H] [DecidableEq H] {α : Type*} (color : H → α) :
     R.externalLegMultiset color =
       (Finset.univ.filter (fun f : R.Face ↦ R.IsBrokenFace f)).val.map
         (R.brokenFaceCycle color) := by rfl
+
 /-- The cardinality of `R.externalLegMultiset color` equals the number of broken faces. -/
 theorem card_externalLegMultiset [Fintype H] [DecidableEq H] {α : Type*} (color : H → α) :
     (R.externalLegMultiset color).card =
       (Finset.univ.filter (fun f : R.Face ↦ R.IsBrokenFace f)).card := by
   rw [externalLegMultiset_def, Multiset.card_map, Finset.card_def]
+
 /-- Membership characterization for `R.externalLegMultiset color`. -/
 theorem mem_externalLegMultiset_iff [Fintype H] [DecidableEq H] {α : Type*}
     (color : H → α) (c : Cycle α) :
@@ -849,6 +916,7 @@ theorem mem_externalLegMultiset_iff [Fintype H] [DecidableEq H] {α : Type*}
       ∃ f : R.Face, R.IsBrokenFace f ∧ R.brokenFaceCycle color f = c := by
   simp only [externalLegMultiset_def, Multiset.mem_map, Finset.mem_val, Finset.mem_filter,
     Finset.mem_univ, true_and]
+
 /-- A ribbon tail graph without tails has empty external-leg multiset. -/
 theorem externalLegMultiset_eq_zero_of_forall_not_isTail [Fintype H] [DecidableEq H]
     {α : Type*} (color : H → α) (hvac : ∀ h, ¬ R.IsTail h) :
@@ -874,6 +942,7 @@ namespace Iso
 /-- The identity isomorphism on a ribbon tail graph. -/
 @[refl] def refl (R : RibbonTailGraph V₁ H₁) : R.Iso R where
   toIso := TailGraph.Iso.refl R.toTailGraph; map_rot _ := rfl
+
 /-- The inverse of a ribbon-tail-graph isomorphism. -/
 @[symm] def symm {R₁ : RibbonTailGraph V₁ H₁} {R₂ : RibbonTailGraph V₂ H₂} (φ : R₁.Iso R₂) :
     R₂.Iso R₁ where
@@ -881,6 +950,7 @@ namespace Iso
   map_rot h := φ.equivH.injective (by
     change φ.equivH (φ.equivH.symm (R₂.rot h)) = φ.equivH (R₁.rot (φ.equivH.symm h))
     rw [Equiv.apply_symm_apply, φ.map_rot, Equiv.apply_symm_apply])
+
 /-- Composition of ribbon-tail-graph isomorphisms. -/
 @[trans] def trans {R₁ : RibbonTailGraph V₁ H₁} {R₂ : RibbonTailGraph V₂ H₂}
     {R₃ : RibbonTailGraph V₃ H₃} (φ : R₁.Iso R₂) (ψ : R₂.Iso R₃) : R₁.Iso R₃ where
@@ -891,55 +961,70 @@ variable {R₁ : RibbonTailGraph V₁ H₁} {R₂ : RibbonTailGraph V₂ H₂}
 
 /-- The induced equivalence on edge sets. -/
 def edgeEquiv (φ : R₁.Iso R₂) : R₁.Edge ≃ R₂.Edge := φ.toIso.edgeEquiv
+
 /-- Evaluation of `edgeEquiv` on `R₁.toEdge h`. -/
 @[simp, grind =] theorem edgeEquiv_toEdge (φ : R₁.Iso R₂) (h : H₁) :
     φ.edgeEquiv (R₁.toEdge h) = R₂.toEdge (φ.equivH h) := by simp [edgeEquiv]
+
 /-- Evaluation of `edgeEquiv.symm` on `R₂.toEdge h`. -/
 @[simp, grind =] theorem edgeEquiv_symm_toEdge (φ : R₁.Iso R₂) (h : H₂) :
     φ.edgeEquiv.symm (R₂.toEdge h) = R₁.toEdge (φ.equivH.symm h) := by simp [edgeEquiv]
+
 /-- The induced equivalence on internal edges. -/
 def internalEdgeEquiv (φ : R₁.Iso R₂) :
     {e : R₁.Edge // R₁.IsInternalEdge e} ≃ {e : R₂.Edge // R₂.IsInternalEdge e} :=
   φ.toIso.internalEdgeEquiv
+
 /-- Coercion of `φ.internalEdgeEquiv e` equals `φ.edgeEquiv e.1`. -/
 @[simp, grind =] theorem internalEdgeEquiv_apply_coe (φ : R₁.Iso R₂)
     (e : {e : R₁.Edge // R₁.IsInternalEdge e}) :
     (φ.internalEdgeEquiv e).1 = φ.edgeEquiv e.1 := by rfl
+
 /-- Coercion of `φ.internalEdgeEquiv.symm e` equals `φ.edgeEquiv.symm e.1`. -/
 @[simp, grind =] theorem internalEdgeEquiv_symm_apply_coe (φ : R₁.Iso R₂)
     (e : {e : R₂.Edge // R₂.IsInternalEdge e}) :
     (φ.internalEdgeEquiv.symm e).1 = φ.edgeEquiv.symm e.1 := by rfl
+
 /-- A ribbon-tail-graph isomorphism intertwines `facePerm`. -/
 @[grind =] theorem map_facePerm (φ : R₁.Iso R₂) (h : H₁) :
     φ.equivH (R₁.facePerm h) = R₂.facePerm (φ.equivH h) := by
   simp only [facePerm_apply, φ.map_inv, φ.map_rot]
+
 /-- Conjugating `R₁.facePerm` by `φ.equivH` yields `R₂.facePerm`. -/
 theorem permCongr_facePerm (φ : R₁.Iso R₂) :
     φ.equivH.permCongr R₁.facePerm = R₂.facePerm := by
   ext h; rw [Equiv.permCongr_apply, φ.map_facePerm, Equiv.apply_symm_apply]
+
 /-- The induced bijection on boundary faces. -/
 def faceEquiv (φ : R₁.Iso R₂) : R₁.Face ≃ R₂.Face :=
   Quotient.congr φ.equivH fun _ _ ↦ by
     rw [← φ.permCongr_facePerm]; exact (Equiv.Perm.sameCycle_permCongr R₁.facePerm φ.equivH).symm
+
 /-- `faceEquiv` maps `R₁.faceOf h` to `R₂.faceOf (φ.equivH h)`. -/
 @[simp] theorem faceEquiv_faceOf (φ : R₁.Iso R₂) (h : H₁) :
     φ.faceEquiv (R₁.faceOf h) = R₂.faceOf (φ.equivH h) := by rfl
+
 /-- `faceEquiv.symm` maps `R₂.faceOf h` to `R₁.faceOf (φ.equivH.symm h)`. -/
 @[simp] theorem faceEquiv_symm_faceOf (φ : R₁.Iso R₂) (h : H₂) :
     φ.faceEquiv.symm (R₂.faceOf h) = R₁.faceOf (φ.equivH.symm h) := by rfl
+
 /-- Ribbon-tail-graph isomorphisms preserve connectedness. -/
 theorem isConnected_iff (φ : R₁.Iso R₂) : R₁.IsConnected ↔ R₂.IsConnected :=
   φ.toIso.isConnected_iff
+
 /-- Ribbon-tail-graph isomorphisms preserve `IsOnePI`. -/
 theorem isOnePI_iff (φ : R₁.Iso R₂) : R₁.IsOnePI ↔ R₂.IsOnePI := φ.toIso.isOnePI_iff
+
 /-- Ribbon-tail-graph isomorphisms preserve the first Betti number. -/
 theorem firstBetti_eq [Fintype V₁] [Fintype H₁] [DecidableEq H₁]
     [Fintype V₂] [Fintype H₂] [DecidableEq H₂] (φ : R₁.Iso R₂) :
     R₁.toTailGraph.firstBetti = R₂.toTailGraph.firstBetti := φ.toIso.firstBetti_eq
+
 /-- Ribbon-tail-graph isomorphisms preserve the one-loop property. -/
 theorem isOneLoop_iff [Fintype V₁] [Fintype H₁] [DecidableEq H₁]
     [Fintype V₂] [Fintype H₂] [DecidableEq H₂] (φ : R₁.Iso R₂) :
     R₁.toTailGraph.IsOneLoop ↔ R₂.toTailGraph.IsOneLoop := φ.toIso.isOneLoop_iff
+
 /-- Ribbon-tail-graph isomorphisms preserve the Euler characteristic. -/
 theorem eulerChar_eq [Fintype V₁] [Fintype H₁] [DecidableEq H₁]
     [Fintype V₂] [Fintype H₂] [DecidableEq H₂] (φ : R₁.Iso R₂) :
@@ -957,10 +1042,12 @@ theorem eulerChar_eq [Fintype V₁] [Fintype H₁] [DecidableEq H₁]
     · rw [Equiv.apply_symm_apply]; exact ht₂
     · rw [faceEquiv_faceOf, Equiv.apply_symm_apply]; exact hf₂
   · rintro ⟨h₁, ht₁, rfl⟩; exact ⟨φ.equivH h₁, (φ.toIso.map_isTail_iff h₁).mpr ht₁, rfl⟩
+
 /-- Ribbon-tail-graph isomorphisms preserve and reflect unbroken faces. -/
 @[simp] theorem isUnbrokenFace_iff (φ : R₁.Iso R₂) (f : R₁.Face) :
     R₂.IsUnbrokenFace (φ.faceEquiv f) ↔ R₁.IsUnbrokenFace f := by
   rw [RibbonTailGraph.isUnbrokenFace_iff, RibbonTailGraph.isUnbrokenFace_iff, φ.isBrokenFace_iff]
+
 /-- Ribbon-tail-graph isomorphisms preserve face degrees. -/
 theorem faceDegree_faceEquiv [Fintype H₁] [DecidableEq H₁] [Fintype H₂] [DecidableEq H₂]
     (φ : R₁.Iso R₂) (f : R₁.Face) : R₂.faceDegree (φ.faceEquiv f) = R₁.faceDegree f := by
@@ -1031,12 +1118,15 @@ variable {V : Type*} {H : Type u} [Fintype H] [DecidableEq H] (R : RibbonTailGra
   D := H; fintypeD := inferInstance; decidableEqD := inferInstance
   rot := R.rot; edgeRev := R.inv
   isPerfectMatching_edgeRev := TauCeti.isPerfectMatching_iff.mpr ⟨R.inv_inv, hvac⟩
+
 /-- The vertex rotation of `R.toTauCetiRibbonGraph hvac` is `R.rot`. -/
 theorem toTauCetiRibbonGraph_rot (hvac : ∀ h, R.inv h ≠ h) :
     (R.toTauCetiRibbonGraph hvac).rot = R.rot := rfl
+
 /-- The edge reversal of `R.toTauCetiRibbonGraph hvac` is `R.inv`. -/
 theorem toTauCetiRibbonGraph_edgeRev (hvac : ∀ h, R.inv h ≠ h) :
     (R.toTauCetiRibbonGraph hvac).edgeRev = R.inv := rfl
+
 /-- Conjugating `R.facePerm⁻¹` by `R.inv` yields `(R.toTauCetiRibbonGraph hvac).facePerm`. -/
 theorem permCongr_facePerm_inv_toTauCetiRibbonGraph (hvac : ∀ h, R.inv h ≠ h) :
     R.inv.permCongr R.facePerm⁻¹ = (R.toTauCetiRibbonGraph hvac).facePerm := by
@@ -1044,6 +1134,7 @@ theorem permCongr_facePerm_inv_toTauCetiRibbonGraph (hvac : ∀ h, R.inv h ≠ h
   change R.inv.permCongr R.facePerm⁻¹ = R.rot⁻¹ * R.inv
   rw [R.facePerm_def, Equiv.permCongr_eq_mul, R.inv_inv_eq, mul_inv_rev, R.inv_inv_eq,
     ← mul_assoc, R.inv_mul_self, one_mul]
+
 /-- Canonical bijection between `R.Face` and `(R.toTauCetiRibbonGraph hvac).Face`. -/
 def faceEquivToTauCetiRibbonGraph (hvac : ∀ h, R.inv h ≠ h) :
     R.Face ≃ (R.toTauCetiRibbonGraph hvac).Face :=
@@ -1052,10 +1143,12 @@ def faceEquivToTauCetiRibbonGraph (hvac : ∀ h, R.inv h ≠ h) :
         R.facePerm⁻¹.SameCycle x y := Equiv.Perm.sameCycle_permCongr R.facePerm⁻¹ R.inv
     rw [R.permCongr_facePerm_inv_toTauCetiRibbonGraph hvac] at hconj
     exact Equiv.Perm.sameCycle_inv.symm.trans hconj.symm
+
 /-- `faceEquivToTauCetiRibbonGraph` sends `R.faceOf h` to `faceOf (R.inv h)`. -/
 @[simp] theorem faceEquivToTauCetiRibbonGraph_faceOf (hvac : ∀ h, R.inv h ≠ h) (h : H) :
     R.faceEquivToTauCetiRibbonGraph hvac (R.faceOf h) =
       (R.toTauCetiRibbonGraph hvac).faceOf (R.inv h) := by rfl
+
 /-- `faceEquivToTauCetiRibbonGraph.symm` sends `faceOf h` to `R.faceOf (R.inv h)`. -/
 @[simp] theorem faceEquivToTauCetiRibbonGraph_symm_faceOf
     (hvac : ∀ h, R.inv h ≠ h) (h : H) :
@@ -1063,6 +1156,7 @@ def faceEquivToTauCetiRibbonGraph (hvac : ∀ h, R.inv h ≠ h) :
       ((R.toTauCetiRibbonGraph hvac).faceOf h) = R.faceOf (R.inv h) := by
   change R.faceOf (R.inv.symm h) = R.faceOf (R.inv h)
   rw [R.inv_symm_eq]
+
 /-- When `R.src` is surjective, `V` is in bijection with
 `(R.toTauCetiRibbonGraph hvac).Vertex`. -/
 noncomputable def vertexEquivToTauCetiRibbonGraph (hvac : ∀ h, R.inv h ≠ h)
@@ -1149,9 +1243,11 @@ private theorem card_internalEdge_of_card_tail {V : Type*} {n : ℕ}
 theorem firstBetti_threeTailStar : threeTailStar.toTailGraph.firstBetti = 0 := by
   have hE := card_internalEdge_of_card_tail threeTailStar (t := 3) (by decide)
   rw [TailGraph.firstBetti_def, hE, Fintype.card_fin]; norm_num
+
 /-- `threeTailStar` is not 1PI. -/
 theorem not_isOnePI_threeTailStar : ¬ threeTailStar.IsOnePI := fun h ↦ by
   obtain ⟨_, h', _, hi⟩ := h.exists_internalEdge; fin_cases h' <;> exact absurd rfl hi
+
 /-- `threeTailStar` has `1` face and Euler characteristic `2`. -/
 theorem eulerChar_threeTailStar : threeTailStar.eulerChar = 2 := by
   have hE := card_internalEdge_of_card_tail threeTailStar (t := 3) (by decide)
@@ -1160,6 +1256,7 @@ theorem eulerChar_threeTailStar : threeTailStar.eulerChar = 2 := by
     obtain ⟨h, rfl⟩ := threeTailStar.faceOf_surjective f; rw [faceOf_eq_iff]
     fin_cases h; exacts [Equiv.Perm.SameCycle.refl _ _, ⟨2, by decide⟩, ⟨1, by decide⟩]
   rw [eulerChar_def, hE, hF, Fintype.card_fin]; norm_num
+
 /-- Every face of `threeTailStar` is broken. -/
 theorem isBrokenFace_threeTailStar (f : threeTailStar.Face) : threeTailStar.IsBrokenFace f := by
   obtain ⟨h, rfl⟩ := threeTailStar.faceOf_surjective f
@@ -1169,11 +1266,13 @@ theorem isBrokenFace_threeTailStar (f : threeTailStar.Face) : threeTailStar.IsBr
 theorem firstBetti_oneHoledTorusRibbon : oneHoledTorusRibbon.toTailGraph.firstBetti = 1 := by
   have hE := card_internalEdge_of_card_tail oneHoledTorusRibbon (t := 1) (by decide)
   rw [TailGraph.firstBetti_def, hE, Fintype.card_fin]; norm_num
+
 /-- `oneHoledTorusRibbon` is one-loop. -/
 theorem isOneLoop_oneHoledTorusRibbon : oneHoledTorusRibbon.toTailGraph.IsOneLoop := by
   refine ⟨oneHoledTorusRibbon.toTailGraph.isConnected_iff.mpr ⟨⟨0⟩, fun u v ↦ ?_⟩,
     firstBetti_oneHoledTorusRibbon⟩
   fin_cases u; fin_cases v; exact Relation.ReflTransGen.refl
+
 /-- `oneHoledTorusRibbon` is 1PI (a single vertex with one self-loop). -/
 theorem isOnePI_oneHoledTorusRibbon : oneHoledTorusRibbon.IsOnePI := by
   refine TailGraph.isOnePI_of_connected_not_forest_no_bridge _
@@ -1186,6 +1285,7 @@ theorem isOnePI_oneHoledTorusRibbon : oneHoledTorusRibbon.IsOnePI := by
     have hloop : oneHoledTorusRibbon.toInternalGraph.IsLoopAt
         (oneHoledTorusRibbon.toEdge 0) 0 := ⟨0, rfl, by decide, rfl, rfl⟩
     rw [h0] at hb; exact hloop.not_isBridge hb
+
 /-- `oneHoledTorusRibbon` has `2` faces and Euler characteristic `2`. -/
 theorem eulerChar_oneHoledTorusRibbon : oneHoledTorusRibbon.eulerChar = 2 := by
   have hE := card_internalEdge_of_card_tail oneHoledTorusRibbon (t := 1) (by decide)
@@ -1202,10 +1302,12 @@ theorem eulerChar_oneHoledTorusRibbon : oneHoledTorusRibbon.eulerChar = 2 := by
         Or.inr (Equiv.Perm.SameCycle.refl _ _), Or.inl ⟨1, by decide⟩]
     rw [← Finset.card_univ, ← huniv, Finset.card_pair h01]
   rw [eulerChar_def, hE, hF, Fintype.card_fin]; norm_num
+
 /-- `oneHoledTorusRibbon.faceOf 2` is broken (by tail `2`). -/
 theorem isBrokenFace_oneHoledTorusRibbon :
     oneHoledTorusRibbon.IsBrokenFace (oneHoledTorusRibbon.faceOf 2) :=
   oneHoledTorusRibbon.isBrokenFace_faceOf_of_isTail (by decide)
+
 /-- `oneHoledTorusRibbon.faceOf 1` is unbroken. -/
 theorem isUnbrokenFace_oneHoledTorusRibbon :
     oneHoledTorusRibbon.IsUnbrokenFace (oneHoledTorusRibbon.faceOf 1) := by
@@ -1219,10 +1321,12 @@ theorem isUnbrokenFace_oneHoledTorusRibbon :
 theorem firstBetti_fourHoledSphereRibbon : fourHoledSphereRibbon.toTailGraph.firstBetti = 0 := by
   have hE := card_internalEdge_of_card_tail fourHoledSphereRibbon (t := 4) (by decide)
   rw [TailGraph.firstBetti_def, hE, Fintype.card_fin]; norm_num
+
 /-- `fourHoledSphereRibbon` is not 1PI (its unique internal edge is a bridge). -/
 theorem not_isOnePI_fourHoledSphereRibbon : ¬ fourHoledSphereRibbon.IsOnePI := fun h ↦ by
   have hgt := h.card_internalEdge_gt_one_of_two_vert (Fintype.card_fin 2)
   have hE := card_internalEdge_of_card_tail fourHoledSphereRibbon (t := 4) (by decide); omega
+
 /-- `fourHoledSphereRibbon` has `1` broken face and Euler characteristic `2`. -/
 theorem eulerChar_fourHoledSphereRibbon : fourHoledSphereRibbon.eulerChar = 2 := by
   have hE := card_internalEdge_of_card_tail fourHoledSphereRibbon (t := 4) (by decide)
@@ -1232,6 +1336,7 @@ theorem eulerChar_fourHoledSphereRibbon : fourHoledSphereRibbon.eulerChar = 2 :=
     fin_cases h; exacts [Equiv.Perm.SameCycle.refl _ _, ⟨5, by decide⟩, ⟨4, by decide⟩,
       ⟨1, by decide⟩, ⟨3, by decide⟩, ⟨2, by decide⟩]
   rw [eulerChar_def, hE, hF, Fintype.card_fin]; norm_num
+
 /-- The single face of `fourHoledSphereRibbon` is broken. -/
 theorem isBrokenFace_fourHoledSphereRibbon (f : fourHoledSphereRibbon.Face) :
     fourHoledSphereRibbon.IsBrokenFace f := by
@@ -1245,6 +1350,7 @@ theorem isBrokenFace_fourHoledSphereRibbon (f : fourHoledSphereRibbon.Face) :
 theorem firstBetti_dumbbellRibbon : dumbbellRibbon.toTailGraph.firstBetti = 2 := by
   have hE := card_internalEdge_of_card_tail dumbbellRibbon (t := 0) (by decide)
   rw [TailGraph.firstBetti_def, hE, Fintype.card_fin]; norm_num
+
 /-- `dumbbellRibbon` is not 1PI (its waist edge `(2,3)` is a bridge). -/
 theorem not_isOnePI_dumbbellRibbon : ¬ dumbbellRibbon.IsOnePI := by
   intro h
@@ -1267,11 +1373,13 @@ theorem not_isOnePI_dumbbellRibbon : ¬ dumbbellRibbon.IsOnePI := by
     rw [← hcut]
     exact dumbbellRibbon.toInternalGraph.not_reachable_deleteEdges_edgeCut rfl (by decide)
   exact h.2.2 (dumbbellRibbon.toEdge 2) (hlink.isBridge_iff_not_reachable_deleteEdges.mpr hnr)
+
 /-- `dumbbellRibbon` is tail-free (every face is unbroken). -/
 theorem isUnbrokenFace_dumbbellRibbon (f : dumbbellRibbon.Face) :
     dumbbellRibbon.IsUnbrokenFace f :=
   dumbbellRibbon.isUnbrokenFace_of_forall_not_isTail fun h _ ht ↦ by
     fin_cases h <;> exact absurd ht (by decide)
+
 /-- `dumbbellRibbon` has `3` faces and Euler characteristic `2`. -/
 theorem eulerChar_dumbbellRibbon : dumbbellRibbon.eulerChar = 2 := by
   have h15 : dumbbellRibbon.faceOf 1 ≠ dumbbellRibbon.faceOf 5 := fun h ↦
@@ -1307,6 +1415,7 @@ and `(1,4)` link vertex `0` to vertex `1`, with boundary tails `2` and `5`. -/
   rot := fin6PairRot
   src_rot := by decide
   sameCycle_of_src_eq := fin6PairRot_sameCycle
+
 /-- `bubbleTwoTailRibbon` is connected, 1PI, and one-loop. -/
 theorem isOnePI_and_isOneLoop_bubbleTwoTailRibbon :
     bubbleTwoTailRibbon.IsOnePI ∧ bubbleTwoTailRibbon.toTailGraph.IsOneLoop := by

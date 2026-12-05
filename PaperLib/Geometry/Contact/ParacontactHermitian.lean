@@ -133,10 +133,13 @@ theorem η_ne_zero [Nontrivial A] (S : ParacontactHermitian A L) : S.η ≠ 0 :=
 
 @[grind =] theorem g_ξ_ξ (S : ParacontactHermitian A L) : S.g S.ξ S.ξ = -1 := by
   rw [S.g_ξ, S.η_ξ]
+
 @[simp, grind =] theorem g_ξ_left (S : ParacontactHermitian A L) (v : L) : S.g S.ξ v = S.η v := by
   rw [S.g_symm, S.g_ξ]
+
 @[grind =] theorem g_I_ξ (S : ParacontactHermitian A L) (u : L) : S.g (S.I u) S.ξ = 0 := by
   rw [S.g_ξ, S.η_I]
+
 @[grind =] theorem g_ξ_I (S : ParacontactHermitian A L) (v : L) : S.g S.ξ (S.I v) = 0 := by
   rw [S.g_ξ_left, S.η_I]
 
@@ -149,19 +152,27 @@ theorem g_I_I_of_ker (S : ParacontactHermitian A L) {u v : L}
 
 /-- The horizontal projection `horizProj v = v + η(v) • ξ` (`= I (I v)`) onto `ker η`. -/
 def horizProj (S : ParacontactHermitian A L) : L →ₗ[A] L := S.I ∘ₗ S.I
+
 theorem horizProj_def (S : ParacontactHermitian A L) : S.horizProj = S.I ∘ₗ S.I := rfl
+
 theorem horizProj_eq_I_I (S : ParacontactHermitian A L) (v : L) :
     S.horizProj v = S.I (S.I v) := rfl
+
 @[grind =] theorem horizProj_apply (S : ParacontactHermitian A L) (v : L) :
     S.horizProj v = v + S.η v • S.ξ := S.I_apply_I v
+
 @[simp, grind =] theorem η_horizProj (S : ParacontactHermitian A L) (v : L) :
     S.η (S.horizProj v) = 0 := by rw [horizProj_eq_I_I, S.η_I]
+
 @[simp, grind =] theorem horizProj_ξ (S : ParacontactHermitian A L) :
     S.horizProj S.ξ = 0 := by rw [horizProj_eq_I_I, S.I_ξ, map_zero]
+
 @[simp, grind =] theorem horizProj_I (S : ParacontactHermitian A L) (v : L) :
     S.horizProj (S.I v) = S.I v := S.I_apply_I_I v
+
 @[simp, grind =] theorem I_horizProj (S : ParacontactHermitian A L) (v : L) :
     S.I (S.horizProj v) = S.I v := S.I_apply_I_I v
+
 @[simp, grind =] theorem horizProj_horizProj (S : ParacontactHermitian A L) (v : L) :
     S.horizProj (S.horizProj v) = S.horizProj v := by
   rw [horizProj_apply, S.η_horizProj, zero_smul, add_zero]
@@ -178,12 +189,15 @@ theorem g_horizProj_left (S : ParacontactHermitian A L) (u v : L) :
     S.g (S.horizProj u) v = S.g u v + S.η u * S.η v := by
   rw [horizProj_apply, map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, S.g_ξ_left,
     smul_eq_mul]
+
 theorem g_horizProj_right (S : ParacontactHermitian A L) (u v : L) :
     S.g u (S.horizProj v) = S.g u v + S.η u * S.η v := by
   rw [S.g_symm, S.g_horizProj_left, S.g_symm, mul_comm]
+
 theorem g_horizProj_horizProj (S : ParacontactHermitian A L) (u v : L) :
     S.g (S.horizProj u) (S.horizProj v) = S.g u v + S.η u * S.η v := by
   rw [S.g_horizProj_left, S.η_horizProj, mul_zero, add_zero, S.g_horizProj_right]
+
 @[simp, grind =] theorem g_horizProj_I (S : ParacontactHermitian A L) (u v : L) :
     S.g (S.horizProj u) (S.I v) = S.g u (S.I v) := by
   rw [S.g_horizProj_left, S.η_I, mul_zero, add_zero]
@@ -192,16 +206,22 @@ theorem g_horizProj_horizProj (S : ParacontactHermitian A L) (u v : L) :
 
 /-- The fundamental bilinear `2`-form `ω(u, v) = g(I u, v)`. -/
 def ω (S : ParacontactHermitian A L) : LinearMap.BilinForm A L := S.g ∘ₗ S.I
+
 theorem ω_def (S : ParacontactHermitian A L) : S.ω = S.g ∘ₗ S.I := rfl
+
 @[grind =] theorem ω_apply (S : ParacontactHermitian A L) (u v : L) :
     S.ω u v = S.g (S.I u) v := rfl
+
 @[simp, grind =] theorem ω_ξ_left (S : ParacontactHermitian A L) (v : L) :
     S.ω S.ξ v = 0 := by rw [ω_apply, S.I_ξ, map_zero, LinearMap.zero_apply]
+
 @[simp, grind =] theorem ω_ξ_right (S : ParacontactHermitian A L) (u : L) :
     S.ω u S.ξ = 0 := S.g_I_ξ u
+
 @[simp, grind =] theorem ω_I_left (S : ParacontactHermitian A L) (u v : L) :
     S.ω (S.I u) v = S.g u v + S.η u * S.η v := by
   rw [ω_apply, ← horizProj_eq_I_I, S.g_horizProj_left]
+
 @[simp, grind =] theorem ω_I_right (S : ParacontactHermitian A L) (u v : L) :
     S.ω u (S.I v) = -S.g u v - S.η u * S.η v := S.g_I_I u v
 
@@ -234,18 +254,24 @@ theorem isAlt_ω [Invertible (2 : A)] (S : ParacontactHermitian A L) : S.ω.IsAl
 /-- The Cartan exterior derivative `extDerivEta u v = ⁅u, η v⁆ - ⁅v, η u⁆ - η ⁅u, v⁆`. -/
 def extDerivEta (S : ParacontactHermitian A L) (u v : L) : A :=
   ⁅u, S.η v⁆ - ⁅v, S.η u⁆ - S.η ⁅u, v⁆
+
 theorem extDerivEta_def (S : ParacontactHermitian A L) (u v : L) :
     S.extDerivEta u v = ⁅u, S.η v⁆ - ⁅v, S.η u⁆ - S.η ⁅u, v⁆ := rfl
+
 /-- Fundamental contact identity `dη(u, v) = 2 * ω(u, v)`. -/
 theorem extDerivEta_eq_two_mul_ω (S : ParacontactHermitian A L) (u v : L) :
     S.extDerivEta u v = 2 * S.ω u v := S.dη_eq u v
+
 @[simp, grind =] theorem extDerivEta_self (S : ParacontactHermitian A L) (u : L) :
     S.extDerivEta u u = 0 := by rw [extDerivEta_def, lie_self, map_zero, sub_self, sub_zero]
+
 theorem extDerivEta_skew (S : ParacontactHermitian A L) (u v : L) :
     S.extDerivEta u v = -S.extDerivEta v u := by
   rw [extDerivEta_def, extDerivEta_def, ← lie_skew v u, map_neg]; ring
+
 @[simp, grind =] theorem extDerivEta_ξ_left (S : ParacontactHermitian A L) (v : L) :
     S.extDerivEta S.ξ v = 0 := by rw [extDerivEta_eq_two_mul_ω, S.ω_ξ_left, mul_zero]
+
 @[simp, grind =] theorem extDerivEta_ξ_right (S : ParacontactHermitian A L) (u : L) :
     S.extDerivEta u S.ξ = 0 := by rw [extDerivEta_eq_two_mul_ω, S.ω_ξ_right, mul_zero]
 
@@ -280,8 +306,10 @@ theorem η_lie_I_add_lie_I (S : ParacontactHermitian A L) {X Y : L}
 
 /-- The exterior derivative `dη` bundled as an `A`-bilinear form `2 • ω`. -/
 def extDerivEtaBilin (S : ParacontactHermitian A L) : LinearMap.BilinForm A L := (2 : A) • S.ω
+
 theorem extDerivEtaBilin_def (S : ParacontactHermitian A L) :
     S.extDerivEtaBilin = (2 : A) • S.ω := rfl
+
 @[simp, grind =] theorem extDerivEtaBilin_apply (S : ParacontactHermitian A L) (u v : L) :
     S.extDerivEtaBilin u v = S.extDerivEta u v := (S.extDerivEta_eq_two_mul_ω u v).symm
 
@@ -324,6 +352,7 @@ theorem η_lie_ξ_of_ker [LieRinehartRing A L] (S : ParacontactHermitian A L)
 /-- The contact `1`-form `η` viewed as a `1`-cochain `L [⋀^Fin 1]→ₗ[A] A`. -/
 def etaForm (S : ParacontactHermitian A L) : L [⋀^Fin 1]→ₗ[A] A :=
   AlternatingMap.ofSubsingleton A L A (0 : Fin 1) S.η
+
 @[simp, grind =] theorem etaForm_apply (S : ParacontactHermitian A L) (v : Fin 1 → L) :
     S.etaForm v = S.η (v 0) := rfl
 
@@ -352,8 +381,10 @@ def toParacontactStructure (S : ParacontactHermitian ℝ L) : ParacontactStructu
 
 @[simp, grind =] theorem toParacontactStructure_φ (S : ParacontactHermitian ℝ L) :
     S.toParacontactStructure.φ = S.I := rfl
+
 @[simp, grind =] theorem toParacontactStructure_ξ (S : ParacontactHermitian ℝ L) :
     S.toParacontactStructure.ξ = S.ξ := rfl
+
 @[simp, grind =] theorem toParacontactStructure_η (S : ParacontactHermitian ℝ L) :
     S.toParacontactStructure.η = -S.η := rfl
 
@@ -390,7 +421,9 @@ variable {A L : Type*} [CommRing A] [LieRing L] [Module A L] [LieRingModule L A]
 
 /-- The horizontal distribution `ℍ = ker η` as an `A`-submodule of `L`. -/
 def kerEta (S : ParacontactHermitian A L) : Submodule A L := LinearMap.ker S.η
+
 theorem kerEta_def (S : ParacontactHermitian A L) : S.kerEta = LinearMap.ker S.η := rfl
+
 @[simp, grind =] theorem mem_kerEta (S : ParacontactHermitian A L) {v : L} :
     v ∈ S.kerEta ↔ S.η v = 0 := Iff.rfl
 
@@ -410,14 +443,19 @@ def minusEigen (S : ParacontactHermitian A L) : Submodule A L where
 
 @[simp, grind =] theorem mem_plusEigen (S : ParacontactHermitian A L) {v : L} :
     v ∈ S.plusEigen ↔ S.η v = 0 ∧ S.I v = v := Iff.rfl
+
 @[simp, grind =] theorem mem_minusEigen (S : ParacontactHermitian A L) {v : L} :
     v ∈ S.minusEigen ↔ S.η v = 0 ∧ S.I v = -v := Iff.rfl
+
 theorem plusEigen_le_kerEta (S : ParacontactHermitian A L) : S.plusEigen ≤ S.kerEta :=
   fun _ hv ↦ hv.1
+
 theorem minusEigen_le_kerEta (S : ParacontactHermitian A L) : S.minusEigen ≤ S.kerEta :=
   fun _ hv ↦ hv.1
+
 theorem mem_plusEigen_iff_I_eq (S : ParacontactHermitian A L) {v : L} :
     v ∈ S.plusEigen ↔ S.I v = v := ⟨fun h ↦ h.2, fun h ↦ ⟨by rw [← h, S.η_I], h⟩⟩
+
 theorem mem_minusEigen_iff_I_eq_neg (S : ParacontactHermitian A L) {v : L} :
     v ∈ S.minusEigen ↔ S.I v = -v :=
   ⟨fun h ↦ h.2, fun h ↦ ⟨by rw [← neg_neg v, ← h, map_neg, S.η_I, neg_zero], h⟩⟩
@@ -477,6 +515,7 @@ theorem g_eq_zero_of_mem_minusEigen [Invertible (2 : A)] (S : ParacontactHermiti
 /-- Horizontal Nijenhuis tensor `nijenhuis X Y = ⁅I X, I Y⁆ + ⁅X, Y⁆ - I ⁅I X, Y⁆ - I ⁅X, I Y⁆`. -/
 def nijenhuis (S : ParacontactHermitian A L) (X Y : L) : L :=
   ⁅S.I X, S.I Y⁆ + ⁅X, Y⁆ - S.I ⁅S.I X, Y⁆ - S.I ⁅X, S.I Y⁆
+
 theorem nijenhuis_def (S : ParacontactHermitian A L) (X Y : L) :
     S.nijenhuis X Y = ⁅S.I X, S.I Y⁆ + ⁅X, Y⁆ - S.I ⁅S.I X, Y⁆ - S.I ⁅X, S.I Y⁆ := rfl
 
@@ -484,6 +523,7 @@ theorem nijenhuis_def (S : ParacontactHermitian A L) (X Y : L) :
 I ⁅X, I Y⁆`. -/
 def nijenhuisEnd (S : ParacontactHermitian A L) (X Y : L) : L :=
   ⁅S.I X, S.I Y⁆ + S.I (S.I ⁅X, Y⁆) - S.I ⁅S.I X, Y⁆ - S.I ⁅X, S.I Y⁆
+
 theorem nijenhuisEnd_def (S : ParacontactHermitian A L) (X Y : L) :
     S.nijenhuisEnd X Y = ⁅S.I X, S.I Y⁆ + S.I (S.I ⁅X, Y⁆) - S.I ⁅S.I X, Y⁆ - S.I ⁅X, S.I Y⁆ :=
   rfl
@@ -503,26 +543,33 @@ theorem nijenhuisEnd_add_extDerivEta_smul_ξ (S : ParacontactHermitian A L) {X Y
 @[simp, grind =] theorem nijenhuis_self (S : ParacontactHermitian A L) (X : L) :
     S.nijenhuis X X = 0 := by
   rw [nijenhuis_def, lie_self, lie_self, ← lie_skew (S.I X) X, map_neg]; abel
+
 theorem nijenhuis_skew (S : ParacontactHermitian A L) (X Y : L) :
     S.nijenhuis Y X = -S.nijenhuis X Y := by
   rw [nijenhuis_def, nijenhuis_def, ← lie_skew (S.I X) (S.I Y), ← lie_skew X Y,
     ← lie_skew (S.I X) Y, ← lie_skew X (S.I Y), map_neg, map_neg]; abel
+
 theorem nijenhuis_add_left (S : ParacontactHermitian A L) (X₁ X₂ Y : L) :
     S.nijenhuis (X₁ + X₂) Y = S.nijenhuis X₁ Y + S.nijenhuis X₂ Y := by
   simp only [nijenhuis_def, map_add, add_lie]; abel
+
 theorem nijenhuis_add_right (S : ParacontactHermitian A L) (X Y₁ Y₂ : L) :
     S.nijenhuis X (Y₁ + Y₂) = S.nijenhuis X Y₁ + S.nijenhuis X Y₂ := by
   simp only [nijenhuis_def, map_add, lie_add]; abel
+
 @[simp, grind =] theorem nijenhuisEnd_self (S : ParacontactHermitian A L) (X : L) :
     S.nijenhuisEnd X X = 0 := by
   rw [S.nijenhuisEnd_eq_nijenhuis_add, S.nijenhuis_self, lie_self, map_zero, zero_smul, add_zero]
+
 theorem nijenhuisEnd_skew (S : ParacontactHermitian A L) (X Y : L) :
     S.nijenhuisEnd Y X = -S.nijenhuisEnd X Y := by
   rw [S.nijenhuisEnd_eq_nijenhuis_add, S.nijenhuisEnd_eq_nijenhuis_add, S.nijenhuis_skew,
     ← lie_skew X Y, map_neg, neg_smul]; abel
+
 theorem nijenhuisEnd_add_left (S : ParacontactHermitian A L) (X₁ X₂ Y : L) :
     S.nijenhuisEnd (X₁ + X₂) Y = S.nijenhuisEnd X₁ Y + S.nijenhuisEnd X₂ Y := by
   simp only [nijenhuisEnd_def, map_add, add_lie]; abel
+
 theorem nijenhuisEnd_add_right (S : ParacontactHermitian A L) (X Y₁ Y₂ : L) :
     S.nijenhuisEnd X (Y₁ + Y₂) = S.nijenhuisEnd X Y₁ + S.nijenhuisEnd X Y₂ := by
   simp only [nijenhuisEnd_def, map_add, lie_add]; abel
@@ -585,6 +632,7 @@ theorem nijenhuisEnd_ξ_left (S : ParacontactHermitian A L) (v : L) :
 def IsIntegrable (S : ParacontactHermitian A L) : Prop :=
   (∀ X ∈ S.plusEigen, ∀ Y ∈ S.plusEigen, ⁅X, Y⁆ ∈ S.plusEigen) ∧
     (∀ X ∈ S.minusEigen, ∀ Y ∈ S.minusEigen, ⁅X, Y⁆ ∈ S.minusEigen)
+
 theorem isIntegrable_def (S : ParacontactHermitian A L) :
     S.IsIntegrable ↔
       (∀ X ∈ S.plusEigen, ∀ Y ∈ S.plusEigen, ⁅X, Y⁆ ∈ S.plusEigen) ∧
@@ -594,13 +642,16 @@ private theorem nijenhuis_of_plus_plus (S : ParacontactHermitian A L) {u v : L}
     (hu : u ∈ S.plusEigen) (hv : v ∈ S.plusEigen) :
     S.nijenhuis u v = (2 : A) • (⁅u, v⁆ - S.I ⁅u, v⁆) := by
   rw [nijenhuis_def, hu.2, hv.2, two_smul]; abel
+
 private theorem nijenhuis_of_minus_minus (S : ParacontactHermitian A L) {u v : L}
     (hu : u ∈ S.minusEigen) (hv : v ∈ S.minusEigen) :
     S.nijenhuis u v = (2 : A) • (⁅u, v⁆ + S.I ⁅u, v⁆) := by
   simp only [nijenhuis_def, hu.2, hv.2, neg_lie, lie_neg, neg_neg, map_neg, two_smul]; abel
+
 private theorem nijenhuis_of_plus_minus (S : ParacontactHermitian A L) {u v : L}
     (hu : u ∈ S.plusEigen) (hv : v ∈ S.minusEigen) : S.nijenhuis u v = 0 := by
   rw [nijenhuis_def, hu.2, hv.2, lie_neg, map_neg]; abel
+
 private theorem nijenhuis_of_minus_plus (S : ParacontactHermitian A L) {u v : L}
     (hu : u ∈ S.minusEigen) (hv : v ∈ S.plusEigen) : S.nijenhuis u v = 0 := by
   rw [S.nijenhuis_skew, S.nijenhuis_of_plus_minus hv hu, neg_zero]
@@ -710,17 +761,23 @@ attribute [simp, grind =] AdaptedFrame.sign_sq AdaptedFrame.η_e AdaptedFrame.g_
 
 @[grind =] theorem η_Ie (F : AdaptedFrame S n) (i : Fin n) :
     S.η (S.I (F.e i)) = 0 := S.η_I (F.e i)
+
 @[simp, grind =] theorem g_Ie_e (F : AdaptedFrame S n) (i j : Fin n) :
     S.g (S.I (F.e i)) (F.e j) = 0 := by rw [S.g_symm, F.g_e_Ie]
+
 theorem g_Ie_Ie (F : AdaptedFrame S n) (i j : Fin n) :
     S.g (S.I (F.e i)) (S.I (F.e j)) = if i = j then -F.sign i else 0 := by
   rw [S.g_I_I_of_ker (F.η_e i) (F.η_e j), F.g_e_e]; split_ifs <;> simp
+
 @[simp, grind =] theorem g_e_self (F : AdaptedFrame S n) (i : Fin n) :
     S.g (F.e i) (F.e i) = F.sign i := by simp [F.g_e_e]
+
 @[simp, grind =] theorem g_Ie_self (F : AdaptedFrame S n) (i : Fin n) :
     S.g (S.I (F.e i)) (S.I (F.e i)) = -F.sign i := by simp [F.g_Ie_Ie]
+
 @[simp, grind =] theorem horizProj_e (F : AdaptedFrame S n) (i : Fin n) :
     S.horizProj (F.e i) = F.e i := S.horizProj_eq_self_iff.mpr (F.η_e i)
+
 @[grind =] theorem I_I_e (F : AdaptedFrame S n) (i : Fin n) :
     S.I (S.I (F.e i)) = F.e i := F.horizProj_e i
 
@@ -763,6 +820,7 @@ theorem nondegenerate_ω_restrict (F : AdaptedFrame S n) :
 /-- Horizontal metric trace `∑ i, sign i * (B (e i) (e i) - B (I (e i)) (I (e i)))`. -/
 def horizTrace (F : AdaptedFrame S n) (B : L → L → A) : A :=
   ∑ i : Fin n, F.sign i * (B (F.e i) (F.e i) - B (S.I (F.e i)) (S.I (F.e i)))
+
 theorem horizTrace_def (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizTrace B =
       ∑ i : Fin n, F.sign i * (B (F.e i) (F.e i) - B (S.I (F.e i)) (S.I (F.e i))) := rfl
@@ -778,6 +836,7 @@ theorem horizTrace_eq_sum_g (F : AdaptedFrame S n) (B : L → L → A) :
 /-- Horizontal symplectic trace `∑ i, sign i * (B (e i) (I (e i)) - B (I (e i)) (e i))`. -/
 def horizSympTrace (F : AdaptedFrame S n) (B : L → L → A) : A :=
   ∑ i : Fin n, F.sign i * (B (F.e i) (S.I (F.e i)) - B (S.I (F.e i)) (F.e i))
+
 theorem horizSympTrace_def (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizSympTrace B =
       ∑ i : Fin n, F.sign i * (B (F.e i) (S.I (F.e i)) - B (S.I (F.e i)) (F.e i)) := rfl
@@ -796,32 +855,40 @@ theorem horizSympTrace_eq_sum_g (F : AdaptedFrame S n) (B : L → L → A) :
 
 @[simp] theorem horizTrace_zero (F : AdaptedFrame S n) : F.horizTrace (fun _ _ ↦ 0) = 0 := by
   simp [horizTrace_def]
+
 @[simp] theorem horizTrace_add (F : AdaptedFrame S n) (B₁ B₂ : L → L → A) :
     F.horizTrace (fun X Y ↦ B₁ X Y + B₂ X Y) = F.horizTrace B₁ + F.horizTrace B₂ := by
   rw [horizTrace_def, horizTrace_def, horizTrace_def, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem horizTrace_neg (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizTrace (fun X Y ↦ -B X Y) = -F.horizTrace B := by
   rw [horizTrace_def, horizTrace_def, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem horizTrace_sub (F : AdaptedFrame S n) (B₁ B₂ : L → L → A) :
     F.horizTrace (fun X Y ↦ B₁ X Y - B₂ X Y) = F.horizTrace B₁ - F.horizTrace B₂ := by
   rw [horizTrace_def, horizTrace_def, horizTrace_def, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem horizTrace_mul_left (F : AdaptedFrame S n) (c : A) (B : L → L → A) :
     F.horizTrace (fun X Y ↦ c * B X Y) = c * F.horizTrace B := by
   rw [horizTrace_def, horizTrace_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem horizTrace_swap (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizTrace (fun X Y ↦ B Y X) = F.horizTrace B := rfl
+
 @[simp] theorem horizTrace_I_I (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizTrace (fun X Y ↦ B (S.I X) (S.I Y)) = -F.horizTrace B := by
   rw [horizTrace_def, horizTrace_def, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [F.I_I_e]; ring
+
 @[simp] theorem horizSympTrace_I_I (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizSympTrace (fun X Y ↦ B (S.I X) (S.I Y)) = -F.horizSympTrace B := by
   rw [horizSympTrace_def, horizSympTrace_def, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [F.I_I_e]; ring
+
 theorem horizSympTrace_swap (F : AdaptedFrame S n) (B : L → L → A) :
     F.horizSympTrace (fun X Y ↦ B Y X) = -F.horizSympTrace B := by
   rw [horizSympTrace_def, horizSympTrace_def, ← Finset.sum_neg_distrib]
@@ -893,6 +960,7 @@ theorem two_mul_horizSympTrace_eq_zero_of_symm (F : AdaptedFrame S n) {B : L →
 `horizGrad α = ∑ i, sign i • (α (e i) • e i - α (I (e i)) • I (e i))`. -/
 def horizGrad (F : AdaptedFrame S n) (α : L →ₗ[A] A) : L :=
   ∑ i : Fin n, F.sign i • (α (F.e i) • F.e i - α (S.I (F.e i)) • S.I (F.e i))
+
 theorem horizGrad_def (F : AdaptedFrame S n) (α : L →ₗ[A] A) :
     F.horizGrad α =
       ∑ i : Fin n, F.sign i • (α (F.e i) • F.e i - α (S.I (F.e i)) • S.I (F.e i)) := rfl
@@ -918,21 +986,26 @@ def dFun [LieRinehartRing A L] (u : A) : L →ₗ[A] A where
   map_add' X Y := add_lie X Y u
   map_smul' a X := by
     simp only [RingHom.id_apply, smul_eq_mul]; exact LieRinehartRing.lie_smul_eq_mul a u X
+
 @[simp, grind =] theorem dFun_apply [LieRinehartRing A L] (u : A) (X : L) :
     dFun (A := A) (L := L) u X = ⁅X, u⁆ := rfl
 
 /-- Horizontal gradient `∇_H u` of a scalar function `u : A` via the Lie–Rinehart anchor. -/
 def gradOfFn [LieRinehartRing A L] (F : AdaptedFrame S n) (u : A) : L := F.horizGrad (dFun u)
+
 theorem gradOfFn_def [LieRinehartRing A L] (F : AdaptedFrame S n) (u : A) :
     F.gradOfFn u = F.horizGrad (dFun u) := rfl
+
 @[simp, grind =] theorem η_gradOfFn [LieRinehartRing A L] (F : AdaptedFrame S n) (u : A) :
     S.η (F.gradOfFn u) = 0 := F.η_horizGrad (dFun u)
+
 @[simp, grind =] theorem g_gradOfFn [LieRinehartRing A L] (F : AdaptedFrame S n) (u : A) (v : L) :
     S.g (F.gradOfFn u) v = ⁅S.horizProj v, u⁆ := F.g_horizGrad (dFun u) v
 
 /-- Squared horizontal norm `|α|_H² = ∑ i, sign i * (α (e i)² - α (I (e i))²)` of a `1`-form. -/
 def horizNormSq (F : AdaptedFrame S n) (α : L →ₗ[A] A) : A :=
   ∑ i : Fin n, F.sign i * (α (F.e i) * α (F.e i) - α (S.I (F.e i)) * α (S.I (F.e i)))
+
 theorem horizNormSq_def (F : AdaptedFrame S n) (α : L →ₗ[A] A) :
     F.horizNormSq α =
       ∑ i : Fin n, F.sign i * (α (F.e i) * α (F.e i) - α (S.I (F.e i)) * α (S.I (F.e i))) := rfl
@@ -1108,17 +1181,23 @@ def toPi (κ : ℝ) : UnimodularParacontactAlgebra κ ≃ (Fin 3 → ℝ) where
 
 /-- Additive group structure on `UnimodularParacontactAlgebra κ`. -/
 instance instAddCommGroup : AddCommGroup (UnimodularParacontactAlgebra κ) := (toPi κ).addCommGroup
+
 /-- Real vector space structure on `UnimodularParacontactAlgebra κ`. -/
 instance instModule : Module ℝ (UnimodularParacontactAlgebra κ) :=
   AddEquiv.module ℝ ⟨toPi κ, fun _ _ ↦ rfl⟩
+
 @[simp] private theorem coord_zero (i : Fin 3) :
     (0 : UnimodularParacontactAlgebra κ).coord i = 0 := rfl
+
 @[simp] private theorem coord_add (a b : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (a + b).coord i = a.coord i + b.coord i := rfl
+
 @[simp] private theorem coord_neg (a : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (-a).coord i = -a.coord i := rfl
+
 @[simp] private theorem coord_sub (a b : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (a - b).coord i = a.coord i - b.coord i := rfl
+
 @[simp] private theorem coord_smul (r : ℝ) (a : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (r • a).coord i = r * a.coord i := rfl
 
@@ -1131,6 +1210,7 @@ instance instLieRing : LieRing (UnimodularParacontactAlgebra κ) where
   lie_add _ _ _ := by ext i; fin_cases i <;> simp <;> ring
   lie_self _ := by ext i; fin_cases i <;> simp [mul_comm]
   leibniz_lie _ _ _ := by ext i; fin_cases i <;> simp <;> ring
+
 @[simp] private theorem coord_lie (a b : UnimodularParacontactAlgebra κ) :
     ⁅a, b⁆.coord = ![κ * (a.coord 2 * b.coord 0 - a.coord 0 * b.coord 2),
       -κ * (a.coord 2 * b.coord 1 - a.coord 1 * b.coord 2),
@@ -1139,23 +1219,29 @@ instance instLieRing : LieRing (UnimodularParacontactAlgebra κ) where
 /-- Real Lie algebra structure on `UnimodularParacontactAlgebra κ`. -/
 instance instLieAlgebra : LieAlgebra ℝ (UnimodularParacontactAlgebra κ) where
   lie_smul _ _ _ := by ext i; fin_cases i <;> simp <;> ring
+
 /-- Zero anchor action of `UnimodularParacontactAlgebra κ` on `ℝ`. -/
 instance instLieRingModule : LieRingModule (UnimodularParacontactAlgebra κ) ℝ where
   bracket _ _ := 0
   add_lie _ _ _ := (add_zero 0).symm
   lie_add _ _ _ := (add_zero 0).symm
   leibniz_lie _ _ _ := (add_zero 0).symm
+
 @[simp] private theorem lie_real (a : UnimodularParacontactAlgebra κ) (r : ℝ) : ⁅a, r⁆ = 0 := rfl
+
 /-- Trivial `ℝ`-linear Lie module action on `ℝ`. -/
 instance instLieModule : LieModule ℝ (UnimodularParacontactAlgebra κ) ℝ where
   smul_lie _ _ _ := (smul_zero _).symm; lie_smul _ _ _ := (smul_zero _).symm
+
 /-- Trivial-anchor `LieRinehartRing` instance on `UnimodularParacontactAlgebra κ`. -/
 instance instLieRinehartRing : LieRinehartRing ℝ (UnimodularParacontactAlgebra κ) where
   lie_smul_eq_mul' a _ _ := (mul_zero a).symm
   leibniz_mul_right' _ _ _ := by simp
   leibniz_smul_right' _ _ _ := by ext i; fin_cases i <;> simp
+
 /-- Trivial-anchor `LieRinehartAlgebra` instance on `UnimodularParacontactAlgebra κ`. -/
 instance instLieRinehartAlgebra : LieRinehartAlgebra ℝ ℝ (UnimodularParacontactAlgebra κ) where
+
 /-- `UnimodularParacontactAlgebra κ` is nontrivial (`ξ ≠ 0`). -/
 instance instNontrivial : Nontrivial (UnimodularParacontactAlgebra κ) :=
   ⟨⟨⟨![0, 0, 1]⟩, 0, fun h ↦
@@ -1241,17 +1327,23 @@ def toPi : NilpotentParacontactAlgebra ≃ (Fin 5 → ℝ) where
 
 /-- Additive group structure on `NilpotentParacontactAlgebra`. -/
 instance instAddCommGroup : AddCommGroup NilpotentParacontactAlgebra := toPi.addCommGroup
+
 /-- Real vector space structure on `NilpotentParacontactAlgebra`. -/
 instance instModule : Module ℝ NilpotentParacontactAlgebra :=
   AddEquiv.module ℝ ⟨toPi, fun _ _ ↦ rfl⟩
+
 @[simp] private theorem coord_zero (i : Fin 5) :
     (0 : NilpotentParacontactAlgebra).coord i = 0 := rfl
+
 @[simp] private theorem coord_add (u v : NilpotentParacontactAlgebra) (i : Fin 5) :
     (u + v).coord i = u.coord i + v.coord i := rfl
+
 @[simp] private theorem coord_neg (u : NilpotentParacontactAlgebra) (i : Fin 5) :
     (-u).coord i = -u.coord i := rfl
+
 @[simp] private theorem coord_sub (u v : NilpotentParacontactAlgebra) (i : Fin 5) :
     (u - v).coord i = u.coord i - v.coord i := rfl
+
 @[simp] private theorem coord_smul (r : ℝ) (u : NilpotentParacontactAlgebra) (i : Fin 5) :
     (r • u).coord i = r * u.coord i := rfl
 
@@ -1264,6 +1356,7 @@ instance instLieRing : LieRing NilpotentParacontactAlgebra where
   lie_add _ _ _ := by ext i; fin_cases i <;> simp <;> ring
   lie_self _ := by ext i; fin_cases i <;> simp [mul_comm]
   leibniz_lie _ _ _ := by ext i; fin_cases i <;> simp; ring
+
 @[simp] private theorem coord_lie (u v : NilpotentParacontactAlgebra) :
     ⁅u, v⁆.coord = ![0, 0, u.coord 0 * v.coord 1 - u.coord 1 * v.coord 0, 0,
       2 * (u.coord 0 * v.coord 2 - u.coord 2 * v.coord 0 +
@@ -1272,23 +1365,29 @@ instance instLieRing : LieRing NilpotentParacontactAlgebra where
 /-- Real Lie algebra structure on `NilpotentParacontactAlgebra`. -/
 instance instLieAlgebra : LieAlgebra ℝ NilpotentParacontactAlgebra where
   lie_smul _ _ _ := by ext i; fin_cases i <;> simp <;> ring
+
 /-- Zero anchor action of `NilpotentParacontactAlgebra` on `ℝ`. -/
 instance instLieRingModule : LieRingModule NilpotentParacontactAlgebra ℝ where
   bracket _ _ := 0
   add_lie _ _ _ := (add_zero 0).symm
   lie_add _ _ _ := (add_zero 0).symm
   leibniz_lie _ _ _ := (add_zero 0).symm
+
 @[simp] private theorem lie_real (u : NilpotentParacontactAlgebra) (r : ℝ) : ⁅u, r⁆ = 0 := rfl
+
 /-- Trivial `ℝ`-linear Lie module action on `ℝ`. -/
 instance instLieModule : LieModule ℝ NilpotentParacontactAlgebra ℝ where
   smul_lie _ _ _ := (smul_zero _).symm; lie_smul _ _ _ := (smul_zero _).symm
+
 /-- Trivial-anchor `LieRinehartRing` instance on `NilpotentParacontactAlgebra`. -/
 instance instLieRinehartRing : LieRinehartRing ℝ NilpotentParacontactAlgebra where
   lie_smul_eq_mul' a _ _ := (mul_zero a).symm
   leibniz_mul_right' _ _ _ := by simp
   leibniz_smul_right' _ _ _ := by ext i; fin_cases i <;> simp
+
 /-- Trivial-anchor `LieRinehartAlgebra` instance on `NilpotentParacontactAlgebra`. -/
 instance instLieRinehartAlgebra : LieRinehartAlgebra ℝ ℝ NilpotentParacontactAlgebra where
+
 /-- `NilpotentParacontactAlgebra` is nontrivial (`ξ ≠ 0`). -/
 instance instNontrivial : Nontrivial NilpotentParacontactAlgebra :=
   ⟨⟨⟨![0, 0, 0, 0, 1]⟩, 0, fun h ↦

@@ -57,10 +57,12 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] [Module Kᵐᵒ�
 variable (K M) in
 private def zeroFstIdeal : Ideal (TrivSqZeroExt K M) :=
   RingHom.ker (fstHom K K M).toRingHom
+
 private theorem le_zeroFstIdeal_of_ne_top {I : Ideal (TrivSqZeroExt K M)} (hI : I ≠ ⊤) :
     I ≤ zeroFstIdeal K M := fun x hx ↦ by
   change x.fst = 0; by_contra hfst
   exact hI (I.eq_top_of_isUnit_mem hx (isUnit_iff_isUnit_fst.mpr (IsUnit.mk0 x.fst hfst)))
+
 private theorem isCoatom_zeroFstIdeal : IsCoatom (zeroFstIdeal K M) := by
   refine ⟨fun htop ↦ ?_, fun J hJ ↦ ?_⟩
   · exact one_ne_zero (α := K) (show (1 : TrivSqZeroExt K M) ∈ zeroFstIdeal K M from
@@ -77,6 +79,7 @@ theorem jacobson_eq_ker_fstHom :
   rcases eq_or_lt_of_le (le_zeroFstIdeal_of_ne_top hJ.1) with rfl | hlt
   · exact le_rfl
   · exact absurd (hJ.2 _ hlt) isCoatom_zeroFstIdeal.1
+
 private def inrIdeal (W : Submodule K M) : Ideal (TrivSqZeroExt K M) where
   carrier := {x | x.fst = 0 ∧ x.snd ∈ W}
   add_mem' ha hb := ⟨by simp [ha.1, hb.1], W.add_mem ha.2 hb.2⟩
@@ -85,8 +88,10 @@ private def inrIdeal (W : Submodule K M) : Ideal (TrivSqZeroExt K M) where
     change (r * x).snd ∈ W
     rw [snd_mul, hx.1, MulOpposite.op_zero, zero_smul, add_zero]
     exact W.smul_mem r.fst hx.2⟩
+
 private theorem mem_inrIdeal_iff {W : Submodule K M} {x : TrivSqZeroExt K M} :
     x ∈ inrIdeal W ↔ x.fst = 0 ∧ x.snd ∈ W := Iff.rfl
+
 private def sndSubmodule (I : Ideal (TrivSqZeroExt K M)) : Submodule K M where
   carrier := {m | (inr m : TrivSqZeroExt K M) ∈ I}
   add_mem' ha hb := by change inr (_ + _) ∈ I; rw [inr_add]; exact I.add_mem ha hb
@@ -94,8 +99,10 @@ private def sndSubmodule (I : Ideal (TrivSqZeroExt K M)) : Submodule K M where
   smul_mem' c {m} hm := by
     have hmul : (inl c : TrivSqZeroExt K M) * inr m = inr (c • m) := by ext <;> simp
     simpa [hmul] using I.mul_mem_left (inl c) hm
+
 private instance instRingHomSurjectiveFstHom :
     RingHomSurjective (fstHom K K M).toRingHom := ⟨fun c ↦ ⟨inl c, rfl⟩⟩
+
 private def sndLinear {I : Ideal (TrivSqZeroExt K M)} (hI : I ≤ zeroFstIdeal K M) :
     ↥I →ₛₗ[(fstHom K K M).toRingHom] ↥(sndSubmodule I) where
   toFun x := ⟨x.1.snd, by
@@ -105,10 +112,12 @@ private def sndLinear {I : Ideal (TrivSqZeroExt K M)} (hI : I ≤ zeroFstIdeal K
   map_add' _ _ := rfl
   map_smul' r x := Subtype.ext (by
     change (r * x.1).snd = r.fst • x.1.snd; simp [snd_mul, show x.1.fst = 0 from hI x.2])
+
 private theorem sndLinear_bijective {I : Ideal (TrivSqZeroExt K M)} (hI : I ≤ zeroFstIdeal K M) :
     Function.Bijective (sndLinear hI) :=
   ⟨fun x y hxy ↦ Subtype.ext (TrivSqZeroExt.ext ((hI x.2).trans (hI y.2).symm)
     (congrArg Subtype.val hxy)), fun m ↦ ⟨⟨inr m.1, m.2⟩, Subtype.ext rfl⟩⟩
+
 private theorem isUniserial_inrIdeal_iff (W : Submodule K M) :
     Module.IsUniserial (TrivSqZeroExt K M) ↥(inrIdeal W) ↔ Module.IsUniserial K ↥W := by
   have hle : inrIdeal W ≤ zeroFstIdeal K M := fun _ hx ↦ hx.1
@@ -118,9 +127,11 @@ private theorem isUniserial_inrIdeal_iff (W : Submodule K M) :
 variable (K) in
 private abbrev lineIdeal (v : M) : Ideal (TrivSqZeroExt K M) :=
   inrIdeal (Submodule.span K ({v} : Set M))
+
 private theorem isUniserial_lineIdeal (v : M) :
     Module.IsUniserial (TrivSqZeroExt K M) ↥(lineIdeal K v) :=
   (isUniserial_inrIdeal_iff _).mpr (isUniserial_span_singleton v)
+
 private theorem iSup_lineIdeal_eq_jacobson {m : ℕ} (v : Fin m → M)
     (hspan : ∀ x : M, x ∈ ⨆ i, Submodule.span K ({v i} : Set M)) :
     (⨆ i, lineIdeal K (v i)) = Module.jacobson (TrivSqZeroExt K M) (TrivSqZeroExt K M) := by
@@ -131,6 +142,7 @@ private theorem iSup_lineIdeal_eq_jacobson {m : ℕ} (v : Fin m → M)
     iSup_le fun i y hy ↦ Submodule.mem_iSup_of_mem i (mem_inrIdeal_iff.mpr ⟨rfl, hy⟩)
   have hx_eq : (inr x.snd : TrivSqZeroExt K M) = x := by ext <;> simp [hxfst]
   exact hx_eq ▸ hle (hspan x.snd)
+
 private theorem lineIdeal_inf_eq_bot {u w : M}
     (hdisj : Submodule.span K ({u} : Set M) ⊓ Submodule.span K ({w} : Set M) = ⊥) :
     lineIdeal K u ⊓ lineIdeal K w = ⊥ := by
@@ -376,6 +388,7 @@ noncomputable def biserialRel : pathAlgebra ℚ BiserialQuiverVertex :=
   open BiserialQuiverArrow in
   ofPath ⟨.v1, .v3, (Quiver.Hom.toPath alpha).comp (Quiver.Hom.toPath gamma)⟩ -
     ofPath ⟨.v1, .v3, (Quiver.Hom.toPath beta).comp (Quiver.Hom.toPath gamma')⟩
+
 /-- Definitional unfolding of `Ring.biserialRel`. -/
 lemma biserialRel_def : biserialRel =
     ofPath ⟨.v1, .v3, (Quiver.Hom.toPath BiserialQuiverArrow.alpha).comp
@@ -400,9 +413,11 @@ private noncomputable abbrev mkQ : pathAlgebra ℚ BiserialQuiverVertex →+* Bi
 /-- Image `ē_v` of the vertex idempotent `e_v` in `BiserialBoundQuiverAlg`. -/
 noncomputable def vertexIdem (v : BiserialQuiverVertex) : BiserialBoundQuiverAlg :=
   Ideal.Quotient.mk biserialRelIdeal (vertexIdempotent ℚ v)
+
 /-- Definitional unfolding of `Ring.BiserialBoundQuiverAlg.vertexIdem`. -/
 lemma vertexIdem_def (v : BiserialQuiverVertex) :
     vertexIdem v = Ideal.Quotient.mk biserialRelIdeal (vertexIdempotent ℚ v) := by rfl
+
 private theorem vertexIdem_eq_mkQ (v : BiserialQuiverVertex) :
     vertexIdem v = mkQ (vertexIdempotent ℚ v) := rfl
 

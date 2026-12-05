@@ -48,6 +48,7 @@ open scoped ENNReal NNReal Real
 noncomputable def bekolleBonamiMaximal (Ω : Set ℂ) (f : ℂ → ℝ≥0∞) (z : ℂ) : ℝ≥0∞ :=
   ⨆ (a : ℝ) (len : ℝ) (_ : 0 < len) (_ : len ≤ 1) (_ : z ∈ carlesonSquare a len),
     (diskArea (carlesonSquare a len))⁻¹ * ∫⁻ u in carlesonSquare a len ∩ Ω, f u ∂diskArea
+
 lemma bekolleBonamiMaximal_def (Ω : Set ℂ) (f : ℂ → ℝ≥0∞) (z : ℂ) :
     bekolleBonamiMaximal Ω f z =
       ⨆ (a : ℝ) (len : ℝ) (_ : 0 < len) (_ : len ≤ 1) (_ : z ∈ carlesonSquare a len),
@@ -61,6 +62,7 @@ noncomputable def bekolleBonamiChar (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥
     ((diskArea (carlesonSquare a len))⁻¹ * ∫⁻ z in carlesonSquare a len ∩ Ω, w z ∂diskArea) *
       ((diskArea (carlesonSquare a len))⁻¹ *
         ∫⁻ ζ in carlesonSquare a len ∩ Ω, w ζ ^ (-1 / (p - 1)) ∂diskArea) ^ (p - 1)
+
 lemma bekolleBonamiChar_def (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
     bekolleBonamiChar Ω p w =
       ⨆ (a : ℝ) (len : ℝ) (_ : 0 < len) (_ : len ≤ 1),
@@ -71,6 +73,7 @@ lemma bekolleBonamiChar_def (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
 /-- The continuous/restricted Békollé–Bonami $B_{1,\Omega}$ characteristic $[w]_{B_{1,\Omega}}$. -/
 noncomputable def bekolleBonamiB1Char (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : ℝ≥0∞ :=
   sInf {C : ℝ≥0∞ | ∀ᵐ z ∂diskArea.restrict Ω, bekolleBonamiMaximal Ω w z ≤ C * w z}
+
 lemma bekolleBonamiB1Char_def (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     bekolleBonamiB1Char Ω w =
       sInf {C : ℝ≥0∞ | ∀ᵐ z ∂diskArea.restrict Ω, bekolleBonamiMaximal Ω w z ≤ C * w z} := rfl
@@ -79,9 +82,11 @@ lemma bekolleBonamiB1Char_def (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
 def IsBekolleBonamiBp (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) : Prop :=
   1 < p ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
     ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧ bekolleBonamiChar Ω p w < ∞
+
 lemma isBekolleBonamiBp_def (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
     IsBekolleBonamiBp Ω p w = (1 < p ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
       ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧ bekolleBonamiChar Ω p w < ∞) := rfl
+
 @[simp, grind =] lemma isBekolleBonamiBp_iff {Ω : Set ℂ} {p : ℝ} {w : ℂ → ℝ≥0∞} :
     IsBekolleBonamiBp Ω p w ↔ 1 < p ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
       ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧ bekolleBonamiChar Ω p w < ∞ := Iff.rfl
@@ -90,10 +95,12 @@ lemma isBekolleBonamiBp_def (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
 def IsBekolleBonamiB1 (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop :=
   (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧ ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧
     ∃ C : ℝ≥0, ∀ᵐ z ∂diskArea.restrict Ω, bekolleBonamiMaximal Ω w z ≤ C * w z
+
 lemma isBekolleBonamiB1_def (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     IsBekolleBonamiB1 Ω w =
       ((∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧ ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧
         ∃ C : ℝ≥0, ∀ᵐ z ∂diskArea.restrict Ω, bekolleBonamiMaximal Ω w z ≤ C * w z) := rfl
+
 @[simp, grind =] lemma isBekolleBonamiB1_iff {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     IsBekolleBonamiB1 Ω w ↔
       (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧ ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧
@@ -102,11 +109,14 @@ lemma isBekolleBonamiB1_def (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
 /-- Unified continuous/restricted Békollé–Bonami predicate $w \in B_{p,\Omega}$ (`1 ≤ p`). -/
 def IsBekolleBonami (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) : Prop :=
   1 ≤ p ∧ (if p = 1 then IsBekolleBonamiB1 Ω w else IsBekolleBonamiBp Ω p w)
+
 lemma isBekolleBonami_def (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
     IsBekolleBonami Ω p w =
       (1 ≤ p ∧ (if p = 1 then IsBekolleBonamiB1 Ω w else IsBekolleBonamiBp Ω p w)) := rfl
+
 @[simp, grind =] lemma isBekolleBonami_one_iff {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     IsBekolleBonami Ω 1 w ↔ IsBekolleBonamiB1 Ω w := by simp [isBekolleBonami_def]
+
 lemma isBekolleBonami_of_one_lt_iff {Ω : Set ℂ} {p : ℝ} (hp : 1 < p) {w : ℂ → ℝ≥0∞} :
     IsBekolleBonami Ω p w ↔ IsBekolleBonamiBp Ω p w := by simp [isBekolleBonami_def, hp.le, hp.ne']
 
@@ -114,6 +124,7 @@ lemma isBekolleBonami_of_one_lt_iff {Ω : Set ℂ} {p : ℝ} (hp : 1 < p) {w : �
 noncomputable def dyadicBekolleBonamiMaximal (α : ℝ) (Ω : Set ℂ) (f : ℂ → ℝ≥0∞) (z : ℂ) : ℝ≥0∞ :=
   ⨆ (n : ℕ) (k : ℕ) (_ : k < 2 ^ n) (_ : z ∈ dyadicSquare α n k ∩ Ω),
     (diskArea (dyadicSquare α n k))⁻¹ * ∫⁻ u in dyadicSquare α n k ∩ Ω, f u ∂diskArea
+
 lemma dyadicBekolleBonamiMaximal_def (α : ℝ) (Ω : Set ℂ) (f : ℂ → ℝ≥0∞) (z : ℂ) :
     dyadicBekolleBonamiMaximal α Ω f z =
       ⨆ (n : ℕ) (k : ℕ) (_ : k < 2 ^ n) (_ : z ∈ dyadicSquare α n k ∩ Ω),
@@ -127,6 +138,7 @@ noncomputable def dyadicBekolleBonamiChar (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w
     ((diskArea (dyadicSquare α n k))⁻¹ * ∫⁻ z in dyadicSquare α n k ∩ Ω, w z ∂diskArea) *
       ((diskArea (dyadicSquare α n k))⁻¹ *
         ∫⁻ ζ in dyadicSquare α n k ∩ Ω, w ζ ^ (-1 / (p - 1)) ∂diskArea) ^ (p - 1)
+
 lemma dyadicBekolleBonamiChar_def (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
     dyadicBekolleBonamiChar α Ω p w =
       ⨆ (n : ℕ) (k : ℕ) (_ : k < 2 ^ n),
@@ -184,6 +196,7 @@ theorem dyadicBekolleBonamiChar_dual (α : ℝ) (Ω : Set ℂ) {p : ℝ} (hp : 1
 /-- The restricted dyadic Békollé–Bonami $B_{1,\mathcal{D}(\alpha),\Omega}$ characteristic. -/
 noncomputable def dyadicBekolleBonamiB1Char (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : ℝ≥0∞ :=
   sInf {C : ℝ≥0∞ | ∀ᵐ z ∂diskArea.restrict Ω, dyadicBekolleBonamiMaximal α Ω w z ≤ C * w z}
+
 lemma dyadicBekolleBonamiB1Char_def (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     dyadicBekolleBonamiB1Char α Ω w =
       sInf {C : ℝ≥0∞ | ∀ᵐ z ∂diskArea.restrict Ω,
@@ -193,10 +206,12 @@ lemma dyadicBekolleBonamiB1Char_def (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ�
 def IsDyadicBekolleBonamiBp (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) : Prop :=
   1 < p ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
     ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧ dyadicBekolleBonamiChar α Ω p w < ∞
+
 lemma isDyadicBekolleBonamiBp_def (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
     IsDyadicBekolleBonamiBp α Ω p w =
       (1 < p ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
         ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧ dyadicBekolleBonamiChar α Ω p w < ∞) := rfl
+
 @[simp, grind =] lemma isDyadicBekolleBonamiBp_iff {α : ℝ} {Ω : Set ℂ} {p : ℝ} {w : ℂ → ℝ≥0∞} :
     IsDyadicBekolleBonamiBp α Ω p w ↔
       1 < p ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
@@ -206,10 +221,12 @@ lemma isDyadicBekolleBonamiBp_def (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w : ℂ �
 def IsDyadicBekolleBonamiB1 (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop :=
   (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧ ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧
     ∃ C : ℝ≥0, ∀ᵐ z ∂diskArea.restrict Ω, dyadicBekolleBonamiMaximal α Ω w z ≤ C * w z
+
 lemma isDyadicBekolleBonamiB1_def (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     IsDyadicBekolleBonamiB1 α Ω w =
       ((∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧ ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧
         ∃ C : ℝ≥0, ∀ᵐ z ∂diskArea.restrict Ω, dyadicBekolleBonamiMaximal α Ω w z ≤ C * w z) := rfl
+
 @[simp, grind =] lemma isDyadicBekolleBonamiB1_iff {α : ℝ} {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     IsDyadicBekolleBonamiB1 α Ω w ↔
       (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧ ∫⁻ z in Ω, w z ∂diskArea < ∞ ∧
@@ -227,12 +244,15 @@ theorem IsDyadicBekolleBonamiB1.dyadicBekolleBonamiB1Char_lt_top {α : ℝ} {Ω 
 (`1 ≤ p`). -/
 def IsDyadicBekolleBonami (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) : Prop :=
   1 ≤ p ∧ (if p = 1 then IsDyadicBekolleBonamiB1 α Ω w else IsDyadicBekolleBonamiBp α Ω p w)
+
 lemma isDyadicBekolleBonami_def (α : ℝ) (Ω : Set ℂ) (p : ℝ) (w : ℂ → ℝ≥0∞) :
     IsDyadicBekolleBonami α Ω p w = (1 ≤ p ∧ (if p = 1 then IsDyadicBekolleBonamiB1 α Ω w
       else IsDyadicBekolleBonamiBp α Ω p w)) := rfl
+
 @[simp, grind =] lemma isDyadicBekolleBonami_one_iff {α : ℝ} {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     IsDyadicBekolleBonami α Ω 1 w ↔ IsDyadicBekolleBonamiB1 α Ω w := by
   simp [isDyadicBekolleBonami_def]
+
 lemma isDyadicBekolleBonami_of_one_lt_iff {α : ℝ} {Ω : Set ℂ} {p : ℝ} (hp : 1 < p)
     {w : ℂ → ℝ≥0∞} : IsDyadicBekolleBonami α Ω p w ↔ IsDyadicBekolleBonamiBp α Ω p w := by
   simp [isDyadicBekolleBonami_def, hp.le, hp.ne']
@@ -265,11 +285,13 @@ def HasBddHypOscOnWith (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) : Prop 
   0 ≤ L ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
     ∀ z ∈ Ω ∩ ball (0 : ℂ) 1, ∀ ζ ∈ Ω ∩ ball (0 : ℂ) 1,
       |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤ L * (1 + TauCeti.hyperbolicDist z ζ)
+
 lemma hasBddHypOscOnWith_def (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) :
     HasBddHypOscOnWith Ω L w = (0 ≤ L ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
       ∀ z ∈ Ω ∩ ball (0 : ℂ) 1, ∀ ζ ∈ Ω ∩ ball (0 : ℂ) 1,
         |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤
           L * (1 + TauCeti.hyperbolicDist z ζ)) := rfl
+
 @[simp, grind =] lemma hasBddHypOscOnWith_iff {Ω : Set ℂ} {L : ℝ} {w : ℂ → ℝ≥0∞} :
     HasBddHypOscOnWith Ω L w ↔ 0 ≤ L ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
       ∀ z ∈ Ω ∩ ball (0 : ℂ) 1, ∀ ζ ∈ Ω ∩ ball (0 : ℂ) 1,
@@ -278,8 +300,10 @@ lemma hasBddHypOscOnWith_def (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) :
 
 /-- Qualitative pointwise bounded hyperbolic oscillation on `Ω`. -/
 def HasBddHypOscOn (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop := ∃ L : ℝ, HasBddHypOscOnWith Ω L w
+
 lemma hasBddHypOscOn_def (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     HasBddHypOscOn Ω w = ∃ L : ℝ, HasBddHypOscOnWith Ω L w := rfl
+
 @[simp, grind =] lemma hasBddHypOscOn_iff {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     HasBddHypOscOn Ω w ↔ ∃ L : ℝ, HasBddHypOscOnWith Ω L w := Iff.rfl
 
@@ -288,11 +312,13 @@ def HasAEBddHypOscOnWith (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) : Pro
   0 ≤ L ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
     ∀ᵐ z ∂diskArea.restrict Ω, ∀ᵐ ζ ∂diskArea.restrict Ω,
       |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤ L * (1 + TauCeti.hyperbolicDist z ζ)
+
 lemma hasAEBddHypOscOnWith_def (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) :
     HasAEBddHypOscOnWith Ω L w = (0 ≤ L ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
       ∀ᵐ z ∂diskArea.restrict Ω, ∀ᵐ ζ ∂diskArea.restrict Ω,
         |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤
           L * (1 + TauCeti.hyperbolicDist z ζ)) := rfl
+
 @[simp, grind =] lemma hasAEBddHypOscOnWith_iff {Ω : Set ℂ} {L : ℝ} {w : ℂ → ℝ≥0∞} :
     HasAEBddHypOscOnWith Ω L w ↔ 0 ≤ L ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
       ∀ᵐ z ∂diskArea.restrict Ω, ∀ᵐ ζ ∂diskArea.restrict Ω,
@@ -301,8 +327,10 @@ lemma hasAEBddHypOscOnWith_def (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞)
 
 /-- Qualitative almost-everywhere bounded hyperbolic oscillation on `Ω`. -/
 def HasAEBddHypOscOn (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop := ∃ L : ℝ, HasAEBddHypOscOnWith Ω L w
+
 lemma hasAEBddHypOscOn_def (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     HasAEBddHypOscOn Ω w = ∃ L : ℝ, HasAEBddHypOscOnWith Ω L w := rfl
+
 @[simp, grind =] lemma hasAEBddHypOscOn_iff {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     HasAEBddHypOscOn Ω w ↔ ∃ L : ℝ, HasAEBddHypOscOnWith Ω L w := Iff.rfl
 
@@ -311,12 +339,14 @@ def HasDyadicBddHypOscOnWith (α : ℝ) (Ω : Set ℂ) (L : ℝ) (w : ℂ → �
   0 ≤ L ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
     ∀ z ∈ Ω ∩ ball (0 : ℂ) 1, ∀ ζ ∈ Ω ∩ ball (0 : ℂ) 1,
       |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤ L * (1 + dyadicHyperbolicDist α z ζ)
+
 lemma hasDyadicBddHypOscOnWith_def (α : ℝ) (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) :
     HasDyadicBddHypOscOnWith α Ω L w =
       (0 ≤ L ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
         ∀ z ∈ Ω ∩ ball (0 : ℂ) 1, ∀ ζ ∈ Ω ∩ ball (0 : ℂ) 1,
           |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤
             L * (1 + dyadicHyperbolicDist α z ζ)) := rfl
+
 @[simp, grind =] lemma hasDyadicBddHypOscOnWith_iff {α : ℝ} {Ω : Set ℂ} {L : ℝ} {w : ℂ → ℝ≥0∞} :
     HasDyadicBddHypOscOnWith α Ω L w ↔
       0 ≤ L ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
@@ -327,8 +357,10 @@ lemma hasDyadicBddHypOscOnWith_def (α : ℝ) (Ω : Set ℂ) (L : ℝ) (w : ℂ 
 /-- Qualitative pointwise dyadic bounded hyperbolic oscillation on `Ω`. -/
 def HasDyadicBddHypOscOn (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop :=
   ∃ L : ℝ, HasDyadicBddHypOscOnWith α Ω L w
+
 lemma hasDyadicBddHypOscOn_def (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     HasDyadicBddHypOscOn α Ω w = ∃ L : ℝ, HasDyadicBddHypOscOnWith α Ω L w := rfl
+
 @[simp, grind =] lemma hasDyadicBddHypOscOn_iff {α : ℝ} {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     HasDyadicBddHypOscOn α Ω w ↔ ∃ L : ℝ, HasDyadicBddHypOscOnWith α Ω L w := Iff.rfl
 
@@ -337,12 +369,14 @@ def HasAEDyadicBddHypOscOnWith (α : ℝ) (Ω : Set ℂ) (L : ℝ) (w : ℂ → 
   0 ≤ L ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
     ∀ᵐ z ∂diskArea.restrict Ω, ∀ᵐ ζ ∂diskArea.restrict Ω,
       |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤ L * (1 + dyadicHyperbolicDist α z ζ)
+
 lemma hasAEDyadicBddHypOscOnWith_def (α : ℝ) (Ω : Set ℂ) (L : ℝ) (w : ℂ → ℝ≥0∞) :
     HasAEDyadicBddHypOscOnWith α Ω L w =
       (0 ≤ L ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
         ∀ᵐ z ∂diskArea.restrict Ω, ∀ᵐ ζ ∂diskArea.restrict Ω,
           |Real.log (w z).toReal - Real.log (w ζ).toReal| ≤
             L * (1 + dyadicHyperbolicDist α z ζ)) := rfl
+
 @[simp, grind =] lemma hasAEDyadicBddHypOscOnWith_iff {α : ℝ} {Ω : Set ℂ} {L : ℝ} {w : ℂ → ℝ≥0∞} :
     HasAEDyadicBddHypOscOnWith α Ω L w ↔
       0 ≤ L ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
@@ -353,8 +387,10 @@ lemma hasAEDyadicBddHypOscOnWith_def (α : ℝ) (Ω : Set ℂ) (L : ℝ) (w : �
 /-- Qualitative almost-everywhere dyadic bounded hyperbolic oscillation on `Ω`. -/
 def HasAEDyadicBddHypOscOn (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop :=
   ∃ L : ℝ, HasAEDyadicBddHypOscOnWith α Ω L w
+
 lemma hasAEDyadicBddHypOscOn_def (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     HasAEDyadicBddHypOscOn α Ω w = ∃ L : ℝ, HasAEDyadicBddHypOscOnWith α Ω L w := rfl
+
 @[simp, grind =] lemma hasAEDyadicBddHypOscOn_iff {α : ℝ} {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     HasAEDyadicBddHypOscOn α Ω w ↔ ∃ L : ℝ, HasAEDyadicBddHypOscOnWith α Ω L w := Iff.rfl
 
@@ -365,12 +401,14 @@ def IsAlmostConstOnTopHalvesWith (α : ℝ) (Ω : Set ℂ) (C : ℝ≥0) (w : �
     ∀ (n k : ℕ), k < 2 ^ n →
       ∀ᵐ z ∂diskArea.restrict (dyadicTopHalf α (3 / 4) n k ∩ Ω),
         ∀ᵐ ζ ∂diskArea.restrict (dyadicTopHalf α (3 / 4) n k ∩ Ω), w z ≤ C * w ζ
+
 lemma isAlmostConstOnTopHalvesWith_def (α : ℝ) (Ω : Set ℂ) (C : ℝ≥0) (w : ℂ → ℝ≥0∞) :
     IsAlmostConstOnTopHalvesWith α Ω C w =
       (1 ≤ C ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
         ∀ (n k : ℕ), k < 2 ^ n →
           ∀ᵐ z ∂diskArea.restrict (dyadicTopHalf α (3 / 4) n k ∩ Ω),
             ∀ᵐ ζ ∂diskArea.restrict (dyadicTopHalf α (3 / 4) n k ∩ Ω), w z ≤ C * w ζ) := rfl
+
 @[simp, grind =] lemma isAlmostConstOnTopHalvesWith_iff {α : ℝ} {Ω : Set ℂ} {C : ℝ≥0}
     {w : ℂ → ℝ≥0∞} : IsAlmostConstOnTopHalvesWith α Ω C w ↔
       1 ≤ C ∧ (∀ᵐ z ∂diskArea.restrict Ω, 0 < w z ∧ w z < ∞) ∧
@@ -381,8 +419,10 @@ lemma isAlmostConstOnTopHalvesWith_def (α : ℝ) (Ω : Set ℂ) (C : ℝ≥0) (
 /-- Qualitative almost-everywhere almost-constancy of `w` on dyadic `3 / 4`-top halves on `Ω`. -/
 def IsAlmostConstOnTopHalves (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) : Prop :=
   ∃ C : ℝ≥0, IsAlmostConstOnTopHalvesWith α Ω C w
+
 lemma isAlmostConstOnTopHalves_def (α : ℝ) (Ω : Set ℂ) (w : ℂ → ℝ≥0∞) :
     IsAlmostConstOnTopHalves α Ω w = ∃ C : ℝ≥0, IsAlmostConstOnTopHalvesWith α Ω C w := rfl
+
 @[simp, grind =] lemma isAlmostConstOnTopHalves_iff {α : ℝ} {Ω : Set ℂ} {w : ℂ → ℝ≥0∞} :
     IsAlmostConstOnTopHalves α Ω w ↔ ∃ C : ℝ≥0, IsAlmostConstOnTopHalvesWith α Ω C w := Iff.rfl
 
@@ -393,12 +433,14 @@ def IsPointwiseAlmostConstOnTopHalvesWith (α : ℝ) (Ω : Set ℂ) (C : ℝ≥0
     ∀ (n k : ℕ), k < 2 ^ n →
       ∀ z ∈ dyadicTopHalf α (3 / 4) n k ∩ Ω,
         ∀ ζ ∈ dyadicTopHalf α (3 / 4) n k ∩ Ω, w z ≤ C * w ζ
+
 lemma isPointwiseAlmostConstOnTopHalvesWith_def (α : ℝ) (Ω : Set ℂ) (C : ℝ≥0) (w : ℂ → ℝ≥0∞) :
     IsPointwiseAlmostConstOnTopHalvesWith α Ω C w =
       (1 ≤ C ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧
         ∀ (n k : ℕ), k < 2 ^ n →
           ∀ z ∈ dyadicTopHalf α (3 / 4) n k ∩ Ω,
             ∀ ζ ∈ dyadicTopHalf α (3 / 4) n k ∩ Ω, w z ≤ C * w ζ) := rfl
+
 @[simp, grind =] lemma isPointwiseAlmostConstOnTopHalvesWith_iff {α : ℝ} {Ω : Set ℂ} {C : ℝ≥0}
     {w : ℂ → ℝ≥0∞} : IsPointwiseAlmostConstOnTopHalvesWith α Ω C w ↔
       1 ≤ C ∧ (∀ z ∈ Ω ∩ ball (0 : ℂ) 1, 0 < w z ∧ w z < ∞) ∧

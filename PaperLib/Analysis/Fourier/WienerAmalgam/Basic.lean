@@ -102,33 +102,42 @@ def wienerAmalgamTwoNorm (v : ℝ → ℝ) (f : ℝ → E) : ℝ :=
 /-- Definitional unfolding of `localSup`. -/
 theorem localSup_def (f : ℝ → E) (l : ℤ) :
     localSup f l = sSup ((fun x : ℝ ↦ ‖f (x + (l : ℝ))‖) '' Set.Icc (0 : ℝ) 1) := by rfl
+
 /-- Definitional unfolding of `MemWienerAmalgam₁`. -/
 theorem memWienerAmalgam₁_def (f : ℝ → E) :
     MemWienerAmalgam₁ f = (Continuous f ∧ Summable (localSup f)) := by rfl
+
 @[simp, grind =] theorem memWienerAmalgam₁_iff {f : ℝ → E} :
     MemWienerAmalgam₁ f ↔ Continuous f ∧ Summable (localSup f) := Iff.rfl
+
 /-- Definitional unfolding of `wienerAmalgamOneNorm`. -/
 theorem wienerAmalgamOneNorm_def (f : ℝ → E) :
     wienerAmalgamOneNorm f = ∑' l : ℤ, localSup f l := by rfl
+
 /-- Definitional unfolding of `MemWeightedWienerAmalgam₂`. -/
 theorem memWeightedWienerAmalgam₂_def (v : ℝ → ℝ) (f : ℝ → E) :
     MemWeightedWienerAmalgam₂ v f =
       (Continuous f ∧ Summable (fun l : ℤ ↦ localSup f l ^ 2 * |v (l : ℝ)| ^ 2)) := by rfl
+
 @[simp, grind =] theorem memWeightedWienerAmalgam₂_iff {v : ℝ → ℝ} {f : ℝ → E} :
     MemWeightedWienerAmalgam₂ v f ↔
       Continuous f ∧ Summable (fun l : ℤ ↦ localSup f l ^ 2 * |v (l : ℝ)| ^ 2) := Iff.rfl
+
 /-- Definitional unfolding of `wienerAmalgamTwoNorm`. -/
 theorem wienerAmalgamTwoNorm_def (v : ℝ → ℝ) (f : ℝ → E) :
     wienerAmalgamTwoNorm v f = Real.sqrt (∑' l : ℤ, localSup f l ^ 2 * |v (l : ℝ)| ^ 2) := by rfl
 
 /-- Continuity projection from `MemWienerAmalgam₁`. -/
 theorem MemWienerAmalgam₁.continuous {f : ℝ → E} (hf : MemWienerAmalgam₁ f) : Continuous f := hf.1
+
 /-- Slice summability projection from `MemWienerAmalgam₁`. -/
 theorem MemWienerAmalgam₁.summable_localSup {f : ℝ → E} (hf : MemWienerAmalgam₁ f) :
     Summable (localSup f) := hf.2
+
 /-- Continuity projection from `MemWeightedWienerAmalgam₂`. -/
 theorem MemWeightedWienerAmalgam₂.continuous {v : ℝ → ℝ} {f : ℝ → E}
     (hf : MemWeightedWienerAmalgam₂ v f) : Continuous f := hf.1
+
 /-- Weighted square-slice summability projection from `MemWeightedWienerAmalgam₂`. -/
 theorem MemWeightedWienerAmalgam₂.summable {v : ℝ → ℝ} {f : ℝ → E}
     (hf : MemWeightedWienerAmalgam₂ v f) :
@@ -143,14 +152,19 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [SeminormedAddCommGroup F]
 /-- Pointwise norm equality preserves `localSup` at every integer slice. -/
 theorem localSup_congr_norm {f : ℝ → E} {g : ℝ → F} (h : ∀ x : ℝ, ‖f x‖ = ‖g x‖) (l : ℤ) :
     localSup f l = localSup g l := by simp only [localSup_def, h]
+
 @[simp] theorem localSup_norm (f : ℝ → E) (l : ℤ) :
     localSup (fun x : ℝ ↦ ‖f x‖) l = localSup f l := localSup_congr_norm (fun _ ↦ norm_norm _) l
+
 @[simp, grind =] theorem localSup_zero (l : ℤ) : localSup (0 : ℝ → E) l = 0 := by
   have hne : (Set.Icc (0 : ℝ) 1).Nonempty := nonempty_Icc.mpr zero_le_one
   simp [localSup_def, hne.image_const]
+
 theorem localSup_zero_fun (l : ℤ) : localSup (fun _ : ℝ ↦ (0 : E)) l = 0 := localSup_zero l
+
 @[simp, grind =] theorem localSup_neg (f : ℝ → E) (l : ℤ) : localSup (-f) l = localSup f l :=
   localSup_congr_norm (fun x ↦ norm_neg (f x)) l
+
 @[simp] theorem localSup_neg_apply (f : ℝ → E) (l : ℤ) :
     localSup (fun x : ℝ ↦ -f x) l = localSup f l := localSup_neg f l
 
@@ -163,6 +177,7 @@ variable {𝕜 : Type*} [NormedDivisionRing 𝕜] [Module 𝕜 E] [NormSMulClass
   simp only [Pi.smul_apply, norm_smul, mem_image, Set.mem_smul_set, smul_eq_mul]
   exact ⟨by rintro ⟨x, hx, rfl⟩; exact ⟨‖f (x + (l : ℝ))‖, ⟨x, hx, rfl⟩, rfl⟩,
     by rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x, hx, rfl⟩⟩
+
 theorem localSup_const_smul_apply (c : 𝕜) (f : ℝ → E) (l : ℤ) :
     localSup (fun x : ℝ ↦ c • f x) l = ‖c‖ * localSup f l := localSup_const_smul c f l
 end ConstSMul
@@ -285,9 +300,11 @@ theorem wienerAmalgamOneNorm_nonneg (f : ℝ → E) : 0 ≤ wienerAmalgamOneNorm
 
 theorem wienerAmalgamOneNorm_neg_apply (f : ℝ → E) :
     wienerAmalgamOneNorm (fun x : ℝ ↦ -f x) = wienerAmalgamOneNorm f := wienerAmalgamOneNorm_neg f
+
 @[simp] theorem wienerAmalgamOneNorm_conj (f : ℝ → ℂ) :
     wienerAmalgamOneNorm (fun x : ℝ ↦ (starRingEnd ℂ) (f x)) = wienerAmalgamOneNorm f := by
   simp [wienerAmalgamOneNorm_def]
+
 /-- Spatial reflection preserves `wienerAmalgamOneNorm` isometrically. -/
 @[simp] theorem wienerAmalgamOneNorm_comp_neg (f : ℝ → E) :
     wienerAmalgamOneNorm (fun x : ℝ ↦ f (-x)) = wienerAmalgamOneNorm f := by
@@ -301,31 +318,37 @@ theorem MemWienerAmalgam₁.zero : MemWienerAmalgam₁ (0 : ℝ → E) := by
   refine ⟨continuous_zero, ?_⟩
   have h : localSup (0 : ℝ → E) = 0 := funext localSup_zero
   rw [h]; exact summable_zero
+
 /-- Pointwise norm domination by a $W(\mathcal{C}, \ell^1)$ function implies membership for any
 continuous map. -/
 theorem MemWienerAmalgam₁.mono_norm {f : ℝ → E} {g : ℝ → F} (hg : MemWienerAmalgam₁ g)
     (hf : Continuous f) (hfg : ∀ x : ℝ, ‖f x‖ ≤ ‖g x‖) : MemWienerAmalgam₁ f :=
   ⟨hf, Summable.of_nonneg_of_le (localSup_nonneg f) (localSup_mono_norm hf hg.1 hfg) hg.2⟩
+
 /-- Negation preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.neg {f : ℝ → E} (hf : MemWienerAmalgam₁ f) : MemWienerAmalgam₁ (-f) := by
   refine ⟨hf.1.neg, ?_⟩
   have h : localSup (-f) = localSup f := funext (localSup_neg f)
   rw [h]; exact hf.2
+
 /-- Addition preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.add {f g : ℝ → E} (hf : MemWienerAmalgam₁ f)
     (hg : MemWienerAmalgam₁ g) : MemWienerAmalgam₁ (f + g) :=
   ⟨hf.1.add hg.1, Summable.of_nonneg_of_le (localSup_nonneg (f + g))
     (localSup_add_le hf.1 hg.1) (hf.2.add hg.2)⟩
+
 /-- Subtraction preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.sub {f g : ℝ → E} (hf : MemWienerAmalgam₁ f)
     (hg : MemWienerAmalgam₁ g) : MemWienerAmalgam₁ (f - g) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Complex conjugation preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; \mathbb{C})$. -/
 theorem MemWienerAmalgam₁.conj {f : ℝ → ℂ} (hf : MemWienerAmalgam₁ f) :
     MemWienerAmalgam₁ (fun x : ℝ ↦ (starRingEnd ℂ) (f x)) := by
   refine ⟨Complex.continuous_conj.comp hf.1, ?_⟩
   have h : localSup (fun x : ℝ ↦ (starRingEnd ℂ) (f x)) = localSup f := funext (localSup_conj f)
   rw [h]; exact hf.2
+
 /-- Spatial reflection `x ↦ f (-x)` preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.comp_neg {f : ℝ → E} (hf : MemWienerAmalgam₁ f) :
     MemWienerAmalgam₁ (fun x : ℝ ↦ f (-x)) := by
@@ -336,6 +359,7 @@ theorem MemWienerAmalgam₁.comp_neg {f : ℝ → E} (hf : MemWienerAmalgam₁ f
   have heq : localSup (fun x : ℝ ↦ f (-x)) = fun l : ℤ ↦ localSup f (e l) :=
     funext (localSup_comp_neg f)
   rwa [heq]
+
 /-- Right translation `x ↦ f (x + a)` preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.comp_add_right {f : ℝ → E} (hf : MemWienerAmalgam₁ f) (a : ℝ) :
     MemWienerAmalgam₁ (fun x : ℝ ↦ f (x + a)) := by
@@ -348,10 +372,12 @@ theorem MemWienerAmalgam₁.comp_add_right {f : ℝ → E} (hf : MemWienerAmalga
   exact ⟨hf.1.comp (continuous_id.add continuous_const),
     Summable.of_nonneg_of_le (localSup_nonneg _) (localSup_comp_add_right_le hf.1 a)
       (hs1.add hs2)⟩
+
 /-- Left translation `x ↦ f (a + x)` preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.comp_add_left {f : ℝ → E} (hf : MemWienerAmalgam₁ f) (a : ℝ) :
     MemWienerAmalgam₁ (fun x : ℝ ↦ f (a + x)) := by
   simpa only [add_comm a] using MemWienerAmalgam₁.comp_add_right hf a
+
 /-- Right subtraction `x ↦ f (x - a)` preserves $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem MemWienerAmalgam₁.comp_sub_right {f : ℝ → E} (hf : MemWienerAmalgam₁ f) (a : ℝ) :
     MemWienerAmalgam₁ (fun x : ℝ ↦ f (x - a)) := by
@@ -364,6 +390,7 @@ theorem wienerAmalgamOneNorm_add_le {f g : ℝ → E} (hf : MemWienerAmalgam₁ 
   rw [wienerAmalgamOneNorm_def, wienerAmalgamOneNorm_def, wienerAmalgamOneNorm_def,
     ← hf.2.tsum_add hg.2]
   exact (hf.add hg).2.tsum_le_tsum (localSup_add_le hf.1 hg.1) (hf.2.add hg.2)
+
 /-- Subtraction triangle inequality for `wienerAmalgamOneNorm` on
 $W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$. -/
 theorem wienerAmalgamOneNorm_sub_le {f g : ℝ → E} (hf : MemWienerAmalgam₁ f)
@@ -371,6 +398,7 @@ theorem wienerAmalgamOneNorm_sub_le {f g : ℝ → E} (hf : MemWienerAmalgam₁ 
     wienerAmalgamOneNorm (f - g) ≤ wienerAmalgamOneNorm f + wienerAmalgamOneNorm g := by
   simpa only [sub_eq_add_neg, wienerAmalgamOneNorm_neg] using
     wienerAmalgamOneNorm_add_le hf hg.neg
+
 /-- Quantitative translation bound $\lVert f(\cdot + a) \rVert_{W(\mathcal{C}, \ell^1)} \le
 2 \lVert f \rVert_{W(\mathcal{C}, \ell^1)}$. -/
 theorem wienerAmalgamOneNorm_comp_add_right_le {f : ℝ → E} (hf : MemWienerAmalgam₁ f) (a : ℝ) :
@@ -399,13 +427,17 @@ theorem wienerAmalgamOneNorm_comp_add_right_le {f : ℝ → E} (hf : MemWienerAm
 /-- The weighted Wiener amalgam seminorm `wienerAmalgamTwoNorm v f` is nonnegative. -/
 theorem wienerAmalgamTwoNorm_nonneg (v : ℝ → ℝ) (f : ℝ → E) : 0 ≤ wienerAmalgamTwoNorm v f :=
   Real.sqrt_nonneg _
+
 @[simp, grind =] theorem wienerAmalgamTwoNorm_zero (v : ℝ → ℝ) :
     wienerAmalgamTwoNorm v (0 : ℝ → E) = 0 := by simp [wienerAmalgamTwoNorm_def]
+
 @[simp, grind =] theorem wienerAmalgamTwoNorm_neg (v : ℝ → ℝ) (f : ℝ → E) :
     wienerAmalgamTwoNorm v (-f) = wienerAmalgamTwoNorm v f := by simp [wienerAmalgamTwoNorm_def]
+
 theorem wienerAmalgamTwoNorm_neg_apply (v : ℝ → ℝ) (f : ℝ → E) :
     wienerAmalgamTwoNorm v (fun x : ℝ ↦ -f x) = wienerAmalgamTwoNorm v f :=
   wienerAmalgamTwoNorm_neg v f
+
 @[simp] theorem wienerAmalgamTwoNorm_conj (v : ℝ → ℝ) (f : ℝ → ℂ) :
     wienerAmalgamTwoNorm v (fun x : ℝ ↦ (starRingEnd ℂ) (f x)) = wienerAmalgamTwoNorm v f := by
   simp [wienerAmalgamTwoNorm_def]
@@ -414,6 +446,7 @@ theorem wienerAmalgamTwoNorm_neg_apply (v : ℝ → ℝ) (f : ℝ → E) :
 theorem MemWeightedWienerAmalgam₂.zero (v : ℝ → ℝ) :
     MemWeightedWienerAmalgam₂ v (0 : ℝ → E) :=
   ⟨continuous_zero, by simp_rw [localSup_zero, zero_pow two_ne_zero, zero_mul]; exact summable_zero⟩
+
 /-- Pointwise norm domination preserves $W(\mathcal{C}, \ell^2_v)$ for continuous maps. -/
 theorem MemWeightedWienerAmalgam₂.mono_norm {v : ℝ → ℝ} {f : ℝ → E} {g : ℝ → F}
     (hg : MemWeightedWienerAmalgam₂ v g) (hf : Continuous f) (hfg : ∀ x : ℝ, ‖f x‖ ≤ ‖g x‖) :
@@ -422,10 +455,12 @@ theorem MemWeightedWienerAmalgam₂.mono_norm {v : ℝ → ℝ} {f : ℝ → E} 
   have hle := localSup_mono_norm hf hg.1 hfg l
   have h0 := localSup_nonneg f l
   gcongr
+
 /-- Negation preserves $W(\mathcal{C}, \ell^2_v)(\mathbb{R}; E)$. -/
 theorem MemWeightedWienerAmalgam₂.neg {v : ℝ → ℝ} {f : ℝ → E}
     (hf : MemWeightedWienerAmalgam₂ v f) : MemWeightedWienerAmalgam₂ v (-f) := by
   refine ⟨hf.1.neg, ?_⟩; simp_rw [localSup_neg]; exact hf.2
+
 /-- Addition preserves $W(\mathcal{C}, \ell^2_v)(\mathbb{R}; E)$. -/
 theorem MemWeightedWienerAmalgam₂.add {v : ℝ → ℝ} {f g : ℝ → E}
     (hf : MemWeightedWienerAmalgam₂ v f) (hg : MemWeightedWienerAmalgam₂ v g) :
@@ -443,11 +478,13 @@ theorem MemWeightedWienerAmalgam₂.add {v : ℝ → ℝ} {f g : ℝ → E}
         ≤ 2 * (localSup f l ^ 2 + localSup g l ^ 2) * |v (l : ℝ)| ^ 2 :=
           mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
     _ = 2 * (localSup f l ^ 2 * |v (l : ℝ)| ^ 2 + localSup g l ^ 2 * |v (l : ℝ)| ^ 2) := by ring
+
 /-- Subtraction preserves $W(\mathcal{C}, \ell^2_v)(\mathbb{R}; E)$. -/
 theorem MemWeightedWienerAmalgam₂.sub {v : ℝ → ℝ} {f g : ℝ → E}
     (hf : MemWeightedWienerAmalgam₂ v f) (hg : MemWeightedWienerAmalgam₂ v g) :
     MemWeightedWienerAmalgam₂ v (f - g) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Complex conjugation preserves $W(\mathcal{C}, \ell^2_v)(\mathbb{R}; \mathbb{C})$. -/
 theorem MemWeightedWienerAmalgam₂.conj {v : ℝ → ℝ} {f : ℝ → ℂ}
     (hf : MemWeightedWienerAmalgam₂ v f) :
@@ -550,9 +587,11 @@ def wienerAmalgamOneSubmodule (𝕜 M : Type*) [NormedDivisionRing 𝕜] [Semino
   zero_mem' := MemWienerAmalgam₁.zero
   add_mem' hf hg := hf.add hg
   smul_mem' c _ hf := hf.const_smul c
+
 @[simp] theorem mem_wienerAmalgamOneSubmodule_iff {𝕜 M : Type*} [NormedDivisionRing 𝕜]
     [SeminormedAddCommGroup M] [Module 𝕜 M] [NormSMulClass 𝕜 M] {f : ℝ → M} :
     f ∈ wienerAmalgamOneSubmodule 𝕜 M ↔ MemWienerAmalgam₁ f := by rfl
+
 /-- $W(\mathcal{C}, \ell^2_v)(\mathbb{R}; M)$ packaged as a `𝕜`-submodule of `ℝ → M`. -/
 def weightedWienerAmalgamTwoSubmodule (𝕜 M : Type*) [NormedDivisionRing 𝕜]
     [SeminormedAddCommGroup M] [Module 𝕜 M] [NormSMulClass 𝕜 M] (v : ℝ → ℝ) :
@@ -561,6 +600,7 @@ def weightedWienerAmalgamTwoSubmodule (𝕜 M : Type*) [NormedDivisionRing 𝕜]
   zero_mem' := MemWeightedWienerAmalgam₂.zero v
   add_mem' hf hg := hf.add hg
   smul_mem' c _ hf := hf.const_smul c
+
 @[simp] theorem mem_weightedWienerAmalgamTwoSubmodule_iff {𝕜 M : Type*} [NormedDivisionRing 𝕜]
     [SeminormedAddCommGroup M] [Module 𝕜 M] [NormSMulClass 𝕜 M] {v : ℝ → ℝ} {f : ℝ → M} :
     f ∈ weightedWienerAmalgamTwoSubmodule 𝕜 M v ↔ MemWeightedWienerAmalgam₂ v f := by rfl
@@ -577,6 +617,7 @@ $\lVert f(x) \rVert \le \lVert f \rVert_{W(\mathcal{C}, \ell^1)}$ for all $x \in
 theorem norm_le_wienerAmalgamOneNorm {f : ℝ → E} (hf : MemWienerAmalgam₁ f) (x : ℝ) :
     ‖f x‖ ≤ wienerAmalgamOneNorm f :=
   (norm_le_localSup_floor hf.1 x).trans (hf.2.le_tsum ⌊x⌋ (fun l _ ↦ localSup_nonneg f l))
+
 /-- Norm faithfulness on normed targets: for $f \in W(\mathcal{C}, \ell^1)(\mathbb{R}; G)$,
 `wienerAmalgamOneNorm f = 0` holds if and only if `f = 0`. -/
 theorem wienerAmalgamOneNorm_eq_zero_iff {G : Type*} [NormedAddCommGroup G] {f : ℝ → G}
@@ -786,22 +827,26 @@ and any basepoint `x : ℝ`, `j ↦ ‖f (x + h * j)‖` is summable on `ℤ`. -
 theorem summable_norm_add_mul_intCast {f : ℝ → E} (hf : MemWienerAmalgam₁ f) {h : ℝ}
     (hh : 0 < h) (x : ℝ) : Summable (fun j : ℤ ↦ ‖f (x + h * (j : ℝ))‖) :=
   summable_of_sum_le (fun _ ↦ norm_nonneg _) (sum_shifted_sample_finset_le hf hh x)
+
 /-- Uniform shifted regular grid bound $\sum_{j \in \mathbb{Z}} \lVert f(x + h j) \rVert \le
 \lceil h^{-1} \rceil \lVert f \rVert_{W(\mathcal{C}, \ell^1)}$ for all `x : ℝ` and `h > 0`. -/
 theorem tsum_norm_add_mul_intCast_le {f : ℝ → E} (hf : MemWienerAmalgam₁ f) {h : ℝ}
     (hh : 0 < h) (x : ℝ) :
     (∑' j : ℤ, ‖f (x + h * (j : ℝ))‖) ≤ (⌈h⁻¹⌉₊ : ℝ) * wienerAmalgamOneNorm f :=
   (summable_norm_add_mul_intCast hf hh x).tsum_le_of_sum_le (sum_shifted_sample_finset_le hf hh x)
+
 /-- Regular grid summability: for $f \in W(\mathcal{C}, \ell^1)(\mathbb{R}; E)$ and `h > 0`,
 `j ↦ ‖f (h * j)‖` is summable on `ℤ`. -/
 theorem summable_norm_sample {f : ℝ → E} (hf : MemWienerAmalgam₁ f) {h : ℝ} (hh : 0 < h) :
     Summable (fun j : ℤ ↦ ‖f (h * (j : ℝ))‖) := by
   simpa only [zero_add] using summable_norm_add_mul_intCast hf hh 0
+
 /-- Uniform regular grid-sampling bound $\sum_{j \in \mathbb{Z}} \lVert f(h j) \rVert \le
 \lceil h^{-1} \rceil \lVert f \rVert_{W(\mathcal{C}, \ell^1)}$. -/
 theorem tsum_norm_sample_le {f : ℝ → E} (hf : MemWienerAmalgam₁ f) {h : ℝ} (hh : 0 < h) :
     (∑' j : ℤ, ‖f (h * (j : ℝ))‖) ≤ (⌈h⁻¹⌉₊ : ℝ) * wienerAmalgamOneNorm f := by
   simpa only [zero_add] using tsum_norm_add_mul_intCast_le hf hh 0
+
 /-- Scaled Riemann-sum grid bound $h \sum_{j \in \mathbb{Z}} \lVert f(h j) \rVert \le
 (1 + h) \lVert f \rVert_{W(\mathcal{C}, \ell^1)}$ for `h > 0`. -/
 theorem mul_tsum_norm_sample_le {f : ℝ → E} (hf : MemWienerAmalgam₁ f) {h : ℝ} (hh : 0 < h) :

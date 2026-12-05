@@ -71,14 +71,17 @@ extending domains to any `m : M` and codomains to any `n : N`. -/
 @[expose] def IsBackAndForthSystem (S : Set (M ≃ₚ[L] N)) : Prop :=
   S.Nonempty ∧ (∀ f ∈ S, ∀ m : M, ∃ g ∈ S, m ∈ g.dom ∧ f ≤ g) ∧
     (∀ f ∈ S, ∀ n : N, ∃ g ∈ S, n ∈ g.cod ∧ f ≤ g)
+
 /-- Definitional unfolding of `IsBackAndForthSystem`. -/
 theorem isBackAndForthSystem_def (S : Set (M ≃ₚ[L] N)) : IsBackAndForthSystem S =
     (S.Nonempty ∧ (∀ f ∈ S, ∀ m : M, ∃ g ∈ S, m ∈ g.dom ∧ f ≤ g) ∧
       (∀ f ∈ S, ∀ n : N, ∃ g ∈ S, n ∈ g.cod ∧ f ≤ g)) := rfl
+
 /-- Characterization of `IsBackAndForthSystem`. -/
 @[simp, grind =] theorem isBackAndForthSystem_iff (S : Set (M ≃ₚ[L] N)) :
     IsBackAndForthSystem S ↔ S.Nonempty ∧ (∀ f ∈ S, ∀ m : M, ∃ g ∈ S, m ∈ g.dom ∧ f ≤ g) ∧
       (∀ f ∈ S, ∀ n : N, ∃ g ∈ S, n ∈ g.cod ∧ f ≤ g) := Iff.rfl
+
 /-- Symmetry of a back-and-forth system by inverting its partial `L`-isomorphisms. -/
 theorem IsBackAndForthSystem.symm {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForthSystem S) :
     IsBackAndForthSystem {g : N ≃ₚ[L] M | g.symm ∈ S} :=
@@ -87,6 +90,7 @@ theorem IsBackAndForthSystem.symm {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForth
      ⟨f.symm, (PartialEquiv.symm_symm f).symm ▸ hf, hn, PartialEquiv.symm_le_iff.mp h⟩,
    fun g hg m ↦ let ⟨f, hf, hm, h⟩ := hS.2.1 g.symm hg m
      ⟨f.symm, (PartialEquiv.symm_symm f).symm ▸ hf, hm, PartialEquiv.symm_le_iff.mp h⟩⟩
+
 /-- Every `L`-isomorphism `e : M ≃[L] N` induces a canonical back-and-forth system. -/
 theorem isBackAndForthSystem_ofEquiv (e : M ≃[L] N) :
     IsBackAndForthSystem {f : M ≃ₚ[L] N | f ≤ e.toEmbedding.toPartialEquiv} :=
@@ -99,6 +103,7 @@ theorem isBackAndForthSystem_ofEquiv (e : M ≃[L] N) :
    fun f hf n ↦ ⟨F.codRestrict (hcod.symm ▸ le_top), F.codRestrict_le _,
      mem_of_le_of_mem le_sup_left (Substructure.subset_closure (Set.mem_singleton n)),
      PartialEquiv.le_codRestrict f F le_sup_right _ hf⟩⟩
+
 /-- A back-and-forth system restricts to finitely generated partial equivalences witnessing
 `TauCeti.PotentialIso`. -/
 theorem IsBackAndForthSystem.toPotentialIso {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForthSystem S) :
@@ -119,6 +124,7 @@ theorem IsBackAndForthSystem.toPotentialIso {S : Set (M ≃ₚ[L] N)} (hS : IsBa
         ((Substructure.fg_closure_singleton n).sup (g.1.dom_fg_iff_cod_fg.mp g.2))⟩,
       ⟨f', hf', f'.codRestrict_le hA⟩, mem_of_le_of_mem le_sup_left (Substructure.subset_closure
         (Set.mem_singleton n)), PartialEquiv.le_codRestrict g.1 f' le_sup_right hA (hgf.trans hff')⟩
+
 /-- Existence of a back-and-forth system is equivalent to `TauCeti.PotentialIso`. -/
 theorem exists_isBackAndForthSystem_iff_potentialIso :
     (∃ S : Set (M ≃ₚ[L] N), IsBackAndForthSystem S) ↔ TauCeti.PotentialIso (L := L) M N :=
@@ -129,21 +135,25 @@ theorem exists_isBackAndForthSystem_iff_potentialIso :
         let ⟨g, hg, hm, h'⟩ := hforth f hf m; ⟨g.1, ⟨g, hg, rfl⟩, hm, hfeq ▸ h'⟩,
       fun _ ⟨f, hf, hfeq⟩ n ↦
         let ⟨g, hg, hn, h'⟩ := hback f hf n; ⟨g.1, ⟨g, hg, rfl⟩, hn, hfeq ▸ h'⟩⟩⟩
+
 /-- Any back-and-forth system between countably generated `L`-structures yields an isomorphism. -/
 theorem IsBackAndForthSystem.nonempty_equiv_of_cg (hM : Structure.CG L M) (hN : Structure.CG L N)
     {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForthSystem S) : Nonempty (M ≃[L] N) :=
   hS.toPotentialIso.nonempty_equiv_of_cg hM hN
+
 private noncomputable def bfChain {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForthSystem S)
     (eM : ℕ → M) (eN : ℕ → N) : ℕ → {f : M ≃ₚ[L] N // f ∈ S}
   | 0 => ⟨hS.1.some, hS.1.some_mem⟩
   | k + 1 => let cur := bfChain hS eM eN k; let hm := (hS.2.1 cur.1 cur.2 (eM k)).choose_spec
     ⟨(hS.2.2 _ hm.1 (eN k)).choose, (hS.2.2 _ hm.1 (eN k)).choose_spec.1⟩
+
 private lemma bfChain_step {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForthSystem S)
     (eM : ℕ → M) (eN : ℕ → N) (k : ℕ) : (bfChain hS eM eN k).1 ≤ (bfChain hS eM eN (k + 1)).1 ∧
       eM k ∈ (bfChain hS eM eN (k + 1)).1.dom ∧ eN k ∈ (bfChain hS eM eN (k + 1)).1.cod := by
   dsimp only [bfChain]; set cur := bfChain hS eM eN k
   have hm := (hS.2.1 cur.1 cur.2 (eM k)).choose_spec; have hn := (hS.2.2 _ hm.1 (eN k)).choose_spec
   exact ⟨hm.2.2.trans hn.2.2, PartialEquiv.dom_le_dom hn.2.2 hm.2.1, hn.2.1⟩
+
 /-- Any back-and-forth system between countable `L`-structures yields a global `L`-isomorphism
 via a monotone chain of partial `L`-isomorphisms and `DirectLimit.partialEquivLimit`. -/
 theorem IsBackAndForthSystem.nonempty_equiv_of_countable [Countable M] [Countable N]
@@ -166,6 +176,7 @@ theorem IsBackAndForthSystem.nonempty_equiv_of_countable [Countable M] [Countabl
   · have : IsEmpty M := not_nonempty_iff.mp hM; have : IsEmpty N := not_nonempty_iff.mp hN
     obtain ⟨f₀, _⟩ := hS.1; exact ⟨f₀.toEquivOfEqTop
       (Substructure.ext fun m ↦ isEmptyElim m) (Substructure.ext fun n' ↦ isEmptyElim n')⟩
+
 /-- **Fraïssé–Karp Countable Back-and-Forth Theorem**: every `IsBackAndForthSystem` between
 countable `L`-structures yields `M ≃[L] N` and elementary equivalence `M ≅[L] N`. -/
 theorem backForthSystem_partialIso_countableElemEq [Countable M] [Countable N]
@@ -178,6 +189,7 @@ theorem IsBackAndForthSystem.abstractLogic_equiv_of_hasKarpProperty
     {ℒ : AbstractLogic.{u, v, w, s}} [ℒ.HasKarpProperty] {L : Language.{u, v}} {M N : Type w}
     [L.Structure M] [L.Structure N] {S : Set (M ≃ₚ[L] N)} (hS : IsBackAndForthSystem S) :
     ℒ.Equiv (L := L) M N := AbstractLogic.HasKarpProperty.equiv_of_potentialIso hS.toPotentialIso
+
 /-- Over a finite relational language, existence of a depth-`k` `IsFiniteBackAndForthSeq` is
 equivalent to rank-`k` first-order equivalence `BoundedRankEquiv`. -/
 theorem exists_isFiniteBackAndForthSeq_iff_boundedRankEquiv {L : Language.{u, v}}
@@ -187,6 +199,7 @@ theorem exists_isFiniteBackAndForthSeq_iff_boundedRankEquiv {L : Language.{u, v}
       ↔ L.BoundedRankEquiv k (Fin.elim0 : Fin 0 → M) (Fin.elim0 : Fin 0 → N) :=
   (bfEquiv_iff_exists_isFiniteBackAndForthSeq (L := L)).symm.trans
     ((ehrenfeucht_fraisse_tfae k (Fin.elim0 : Fin 0 → M) (Fin.elim0 : Fin 0 → N)).out 1 3)
+
 /-- Over a finite relational language, existence of depth-`k` finite back-and-forth sequences for
 every `k : ℕ` characterizes elementary equivalence `M ≅[L] N`. -/
 theorem forall_isFiniteBackAndForthSeq_iff_elementarilyEquivalent {L : Language.{u, v}}
@@ -196,6 +209,7 @@ theorem forall_isFiniteBackAndForthSeq_iff_elementarilyEquivalent {L : Language.
       IsFiniteBackAndForthSeq (k : Ordinal.{0}) P) ↔ (M ≅[L] N) := by
   simp_rw [exists_isFiniteBackAndForthSeq_iff_boundedRankEquiv]
   exact forall_boundedRankEquiv_elim0_iff_elementarilyEquivalent
+
 /-- Non-degenerate countable back-and-forth, finite-rank, and infinite-signature witnesses. -/
 theorem exists_nontrivial_backForthSystem_and_rank_separations :
     let _ : Language.empty.Structure (ULift.{w} ℕ) := Language.emptyStructure
@@ -236,6 +250,7 @@ theorem abstractLogic_regular_closure_summary (ℒ : AbstractLogic.{u, v, w, s})
       ℒ.HasRelativization :=
   ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance⟩
+
 /-- **Lindström's First Theorem (Countable-Compactness Form)**: for every regular abstract logic `ℒ`
 with finite occurrence, expressive equivalence to `firstOrder` is equivalent to countable
 compactness plus countable DLS, and no strict extension satisfies both. -/
@@ -247,6 +262,7 @@ theorem lindstromFirstTheorem_compactLowenheim_isFO (ℒ : AbstractLogic.{u, v, 
         ¬ (ℒ.IsCountablyCompact ∧ ℒ.HasCountableDLS)) :=
   ⟨AbstractLogic.expressivelyEquiv_firstOrder_iff_isCountablyCompact_and_hasCountableDLS,
     fun h ↦ AbstractLogic.not_isCountablyCompact_and_hasCountableDLS_of_expressivelyLt h⟩
+
 /-- **Lindström's First Theorem (Full-Compactness Form)**: over `Type (max u v w)`, expressive
 equivalence of a regular finite-occurrence logic `ℒ` to `firstOrder` is equivalent to full
 compactness plus `HasCountableDLS`, and no strict extension satisfies both. -/
@@ -258,6 +274,7 @@ theorem lindstromFirstTheorem_fullCompactness (ℒ : AbstractLogic.{u, v, max u 
         ¬ (ℒ.IsCompact ∧ ℒ.HasCountableDLS)) :=
   ⟨AbstractLogic.expressivelyEquiv_firstOrder_iff_isCompact_and_hasCountableDLS,
     fun h ↦ AbstractLogic.not_isCompact_and_hasCountableDLS_of_expressivelyLt h⟩
+
 /-- Four-way Karp equivalence for Lindström's First Theorem. -/
 theorem lindstromFirstTheorem_karp_tfae (ℒ : AbstractLogic.{u, v, w, s})
     [ℒ.IsRegular] [ℒ.HasFiniteOccurrence] :
@@ -265,6 +282,7 @@ theorem lindstromFirstTheorem_karp_tfae (ℒ : AbstractLogic.{u, v, w, s})
        ℒ.ExpressivelyLe AbstractLogic.firstOrder.{u, v, w},
        ℒ.IsCountablyCompact ∧ ℒ.HasCountableDLS, ℒ.IsCountablyCompact ∧ ℒ.HasKarpProperty] :=
   AbstractLogic.lindstrom_first_countable_tfae ℒ
+
 /-- The finite-even-cardinality logic `evenFinite` satisfies `HasCountableDLS`. -/
 theorem evenFinite_hasCountableDLS : (AbstractLogic.evenFinite.{u, v, w}).HasCountableDLS where
   exists_countable_model {L} _ _ φ hsat := by
@@ -282,6 +300,7 @@ theorem evenFinite_hasCountableDLS : (AbstractLogic.evenFinite.{u, v, w}).HasCou
     | notEvenFin => exact ⟨ULift.{w} PUnit, inferInstance, inferInstance, inferInstance,
         (AbstractLogic.evenFinite_realize _ .notEvenFin).mpr fun ⟨_, k, hk⟩ ↦ by
           simp only [Nat.card_unique] at hk; omega⟩
+
 open AbstractLogic in
 /-- Sharpness witnesses across `firstOrder`, `omega1`, `cardLogic (aleph 1)`, and `evenFinite`. -/
 theorem lindstromFirst_sharpness_witnesses :
@@ -336,12 +355,15 @@ variable {ℒ : AbstractLogic.{0, 0, 0, s}} {L : Language.{0, 0}} [ComputableLan
 /-- The predicate of Gödel codes of `ℒ`-valid sentences with respect to `E`. -/
 @[expose] def validCodes : ℕ → Prop :=
   fun c ↦ ∃ φ : ℒ.Sentence L, ℒ.Entails (∅ : ℒ.Theory L) φ ∧ E.code φ = c
+
 /-- Definitional unfolding of `EffectiveValidityCoding.validCodes`. -/
 theorem validCodes_def :
     E.validCodes = fun c ↦ ∃ φ : ℒ.Sentence L, ℒ.Entails (∅ : ℒ.Theory L) φ ∧ E.code φ = c := rfl
+
 /-- Membership characterization for `EffectiveValidityCoding.validCodes`. -/
 @[simp, grind =] theorem validCodes_iff (c : ℕ) :
     E.validCodes c ↔ ∃ φ : ℒ.Sentence L, ℒ.Entails (∅ : ℒ.Theory L) φ ∧ E.code φ = c := Iff.rfl
+
 /-- An encoded sentence `φ` has its code in `E.validCodes` iff `φ` is `ℒ`-valid. -/
 theorem validCodes_code_iff (φ : ℒ.Sentence L) :
     E.validCodes (E.code φ) ↔ ℒ.Entails (∅ : ℒ.Theory L) φ :=
@@ -353,16 +375,19 @@ class HasREValidities (ℒ : AbstractLogic.{0, 0, 0, s}) : Prop where
   /-- Every finite computable signature admits an effective validity coding. -/ effective_coding :
     ∀ (L : Language.{0, 0}) [Finite (Σ n, L.Functions n)] [Finite (Σ n, L.Relations n)]
       [ComputableLanguage L], Nonempty (EffectiveValidityCoding ℒ L)
+
 /-- Characterization of `HasREValidities`. -/
 @[simp, grind =] theorem hasREValidities_iff (ℒ : AbstractLogic.{0, 0, 0, s}) :
     HasREValidities ℒ ↔ ∀ (L : Language.{0, 0}) [Finite (Σ n, L.Functions n)]
       [Finite (Σ n, L.Relations n)] [ComputableLanguage L],
       Nonempty (EffectiveValidityCoding ℒ L) := ⟨fun h ↦ h.effective_coding, fun h ↦ ⟨h⟩⟩
+
 /-- Definitional unfolding of `HasREValidities`. -/
 theorem hasREValidities_def (ℒ : AbstractLogic.{0, 0, 0, s}) : HasREValidities ℒ =
     (∀ (L : Language.{0, 0}) [Finite (Σ n, L.Functions n)] [Finite (Σ n, L.Relations n)]
       [ComputableLanguage L], Nonempty (EffectiveValidityCoding ℒ L)) :=
   propext (hasREValidities_iff ℒ)
+
 /-- `firstOrder`-validity over nonempty structures coincides with Hilbert provability from `∅`. -/
 theorem firstOrder_entails_empty_iff_provable {L : Language.{0, 0}} (σ : L.Sentence) :
     (AbstractLogic.firstOrder.{0, 0, 0}).Entails (∅ : (AbstractLogic.firstOrder).Theory L) σ ↔
@@ -370,6 +395,7 @@ theorem firstOrder_entails_empty_iff_provable {L : Language.{0, 0}} (σ : L.Sent
   rw [Theory.provable_iff_models (∅ : L.Theory) σ, Theory.models_sentence_iff]
   exact ⟨fun h M ↦ h M.Carrier (fun _ hmem ↦ False.elim (Set.notMem_empty _ hmem)),
     fun h M _ _ _ ↦ h (Theory.ModelType.of (∅ : L.Theory) M)⟩
+
 /-- Canonical `EffectiveValidityCoding` for `AbstractLogic.firstOrder.{0, 0, 0}`. -/
 @[expose] def firstOrderEffectiveValidityCoding (L : Language.{0, 0}) [ComputableLanguage L] :
     EffectiveValidityCoding AbstractLogic.firstOrder.{0, 0, 0} L where
@@ -385,52 +411,73 @@ theorem firstOrder_entails_empty_iff_provable {L : Language.{0, 0}} (σ : L.Sent
       (Theory.IsRE.of_finite Set.finite_empty)).of_eq fun c ↦
         exists_congr fun σ ↦ and_congr_left fun _ ↦ ?_
     rw [← Theory.provable_iff_models (∅ : L.Theory) σ, ← firstOrder_entails_empty_iff_provable σ]
+
 /-- Non-vacuity witness: `AbstractLogic.firstOrder.{0, 0, 0}` satisfies `HasREValidities`. -/
 instance instHasREValiditiesFirstOrder : HasREValidities AbstractLogic.firstOrder.{0, 0, 0} where
   effective_coding L _ _ _ := ⟨firstOrderEffectiveValidityCoding L⟩
+
 private inductive SecExtraRel : ℕ → Type
   | domPred : SecExtraRel 1 | ordLe : SecExtraRel 2 | leftPred : SecExtraRel 1
   | rightPred : SecExtraRel 1 | idxPred : SecExtraRel 1 | atDepth : SecExtraRel 2
   | graphRel : SecExtraRel 3
+
 private def secLang (L₀ : Language.{0, 0}) : Language.{0, 0} :=
   ⟨fun n ↦ L₀.Functions n ⊕ L₀.Functions n,
    fun n ↦ ((L₀.Relations n ⊕ L₀.Relations n) ⊕ ArithRel n) ⊕ SecExtraRel n⟩
+
 private def secInl (L₀ : Language.{0, 0}) : L₀ →ᴸ secLang L₀ :=
   ⟨fun _ ↦ .inl, fun _ ↦ .inl ∘ .inl ∘ .inl⟩
+
 private def secInr (L₀ : Language.{0, 0}) : L₀ →ᴸ secLang L₀ :=
   ⟨fun _ ↦ .inr, fun _ ↦ .inl ∘ .inl ∘ .inr⟩
+
 private noncomputable def secArith (L₀ : Language.{0, 0}) : arithRelLang →ᴸ secLang L₀ :=
   ⟨fun _ ↦ Empty.elim, fun _ ↦ .inl ∘ .inr⟩
 section SecHelper
 variable (L₀ : Language.{0, 0})
 private abbrev secDomPred : (secLang L₀).Relations 1 := .inr .domPred
+
 private abbrev secOrdLe : (secLang L₀).Relations 2 := .inr .ordLe
+
 private abbrev secLeftPred : (secLang L₀).Relations 1 := .inr .leftPred
+
 private abbrev secRightPred : (secLang L₀).Relations 1 := .inr .rightPred
+
 private abbrev secIdxPred : (secLang L₀).Relations 1 := .inr .idxPred
+
 private abbrev secAtDepth : (secLang L₀).Relations 2 := .inr .atDepth
+
 private abbrev secGraphRel : (secLang L₀).Relations 3 := .inr .graphRel
 end SecHelper
 private abbrev IsDom (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (d : W) :=
   Structure.RelMap (secDomPred L₀) ![d]
+
 private abbrev OrdLe (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (a b : W) :=
   Structure.RelMap (secOrdLe L₀) ![a, b]
+
 private abbrev IsLeft (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (x : W) :=
   Structure.RelMap (secLeftPred L₀) ![x]
+
 private abbrev IsRight (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (y : W) :=
   Structure.RelMap (secRightPred L₀) ![y]
+
 private abbrev IsIdx (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (s : W) :=
   Structure.RelMap (secIdxPred L₀) ![s]
+
 private abbrev AtDepth (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (s d : W) :=
   Structure.RelMap (secAtDepth L₀) ![s, d]
+
 private abbrev InGraph (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (s x y : W) :=
   Structure.RelMap (secGraphRel L₀) ![s, x, y]
+
 private abbrev IsImmPred (L₀ : Language.{0, 0}) {W : Type} [(secLang L₀).Structure W] (p x : W) :=
   IsDom L₀ p ∧ IsDom L₀ x ∧ OrdLe L₀ p x ∧ p ≠ x ∧
     ∀ w : W, IsDom L₀ w → OrdLe L₀ p w → p ≠ w → OrdLe L₀ x w
+
 private instance instFiniteFunctionsSecLang {L₀ : Language.{0, 0}} [Finite (Σ n, L₀.Functions n)] :
     Finite (Σ n, (secLang L₀).Functions n) :=
   Finite.of_equiv _ (Equiv.sigmaSumDistrib L₀.Functions L₀.Functions).symm
+
 private instance instFiniteRelationsSecLang {L₀ : Language.{0, 0}} [Finite (Σ n, L₀.Relations n)] :
     Finite (Σ n, (secLang L₀).Relations n) :=
   have : Finite (Σ n, ArithRel n) := Finite.of_surjective (![⟨1, .zero⟩, ⟨2, .le⟩, ⟨3, .add⟩,
@@ -445,16 +492,19 @@ private instance instFiniteRelationsSecLang {L₀ : Language.{0, 0}} [Finite (Σ
   have : Finite (Σ n, (L₀.Relations n ⊕ L₀.Relations n) ⊕ ArithRel n) :=
     Finite.of_equiv _ (Equiv.sigmaSumDistrib _ _).symm
   Finite.of_equiv _ (Equiv.sigmaSumDistrib _ _).symm
+
 private lemma realize_rel2 {L' : Language.{0, 0}} {W : Type} [L'.Structure W] (R : L'.Relations 2)
     {n : ℕ} (t₀ t₁ : L'.Term (Empty ⊕ Fin n)) (v : Empty → W) (xs : Fin n → W) :
     (R.boundedFormula ![t₀, t₁]).Realize v xs ↔
       Structure.RelMap R ![t₀.realize (Sum.elim v xs), t₁.realize (Sum.elim v xs)] :=
   BoundedFormula.realize_rel.trans (Eq.to_iff (congrArg _ (funext fun i ↦ by fin_cases i <;> rfl)))
+
 private lemma realize_rel3 {L' : Language.{0, 0}} {W : Type} [L'.Structure W] (R : L'.Relations 3)
     {n : ℕ} (t₀ t₁ t₂ : L'.Term (Empty ⊕ Fin n)) (v : Empty → W) (xs : Fin n → W) :
     (R.boundedFormula ![t₀, t₁, t₂]).Realize v xs ↔ Structure.RelMap R
       ![t₀.realize (Sum.elim v xs), t₁.realize (Sum.elim v xs), t₂.realize (Sum.elim v xs)] :=
   BoundedFormula.realize_rel.trans (Eq.to_iff (congrArg _ (funext fun i ↦ by fin_cases i <;> rfl)))
+
 private def secImmPredF (L₀ : Language.{0, 0}) {n : ℕ} (p x : Fin n) :
     (secLang L₀).BoundedFormula Empty n :=
   (secDomPred L₀).boundedFormula₁ (&p) ⊓ ((secDomPred L₀).boundedFormula₁ (&x) ⊓
@@ -462,6 +512,7 @@ private def secImmPredF (L₀ : Language.{0, 0}) {n : ℕ} (p x : Fin n) :
       (((secDomPred L₀).boundedFormula₁ (&(Fin.last n)) ⊓ (secOrdLe L₀).boundedFormula
           ![&p.castSucc, &(Fin.last n)] ⊓ ∼((&p.castSucc).bdEqual (&(Fin.last n)))).imp
         ((secOrdLe L₀).boundedFormula ![&x.castSucc, &(Fin.last n)])).all)))
+
 private def secOrderSentence (L₀ : Language.{0, 0}) : (secLang L₀).Sentence :=
   let dom {n : ℕ} (i : Fin n) := (secDomPred L₀).boundedFormula₁ (&i)
   let le {n : ℕ} (i j : Fin n) := (secOrdLe L₀).boundedFormula ![&i, &j]
@@ -470,6 +521,7 @@ private def secOrderSentence (L₀ : Language.{0, 0}) : (secLang L₀).Sentence 
       (((dom 0 ⊓ dom 1).imp (le 0 1 ⊔ le 1 0)).all.all ⊓
         ((dom 0 ⊓ ((dom 1).imp (le 0 1)).all).ex ⊓
           ((dom 0).imp (((dom 1).imp (le 0 1)).all ⊔ (secImmPredF L₀ 1 0).ex)).all))))
+
 private noncomputable def secMapFunsFormula (L₀ : Language.{0, 0})
     [Finite (Σ l, L₀.Functions l)] : (secLang L₀).BoundedFormula Empty 1 :=
   BoundedFormula.iInf fun s : Σ m, L₀.Functions m ↦
@@ -484,6 +536,7 @@ private noncomputable def secMapFunsFormula (L₀ : Language.{0, 0})
             (&(Fin.natAdd (1 + s.1 + s.1) 0))).iff
           ((Term.func ((secInr L₀).onFunction s.2) (fun i ↦ &(vy i))).bdEqual
             (&(Fin.natAdd (1 + s.1 + s.1) 1)))))))
+
 private noncomputable def secMapRelsFormula (L₀ : Language.{0, 0})
     [Finite (Σ l, L₀.Relations l)] : (secLang L₀).BoundedFormula Empty 1 :=
   BoundedFormula.iInf fun s : Σ m, L₀.Relations m ↦
@@ -494,6 +547,7 @@ private noncomputable def secMapRelsFormula (L₀ : Language.{0, 0})
         ((((secInl L₀).onRelation s.2).boundedFormula
             (fun i ↦ &(Fin.castAdd s.1 (Fin.natAdd 1 i)))).iff
           (((secInr L₀).onRelation s.2).boundedFormula (fun i ↦ &(Fin.natAdd (1 + s.1) i))))))
+
 private noncomputable def secBFSentence (L₀ : Language.{0, 0})
     [Finite (Σ l, L₀.Functions l)] [Finite (Σ l, L₀.Relations l)] : (secLang L₀).Sentence :=
   let idx {n : ℕ} (i : Fin n) := (secIdxPred L₀).boundedFormula₁ (&i)
@@ -514,6 +568,7 @@ private noncomputable def secBFSentence (L₀ : Language.{0, 0})
             (((gr 0 5 6).imp (gr 4 5 6)).all.all ⊓ (rf 5 ⊓ gr 4 3 5).ex))).ex)).all.all.all.all ⊓
           ((idx 0 ⊓ (ad 0 1 ⊓ (secImmPredF L₀ 2 1 ⊓ rf 3))).imp ((idx 4 ⊓ (ad 4 2 ⊓
             (((gr 0 5 6).imp (gr 4 5 6)).all.all ⊓ (lf 5 ⊓ gr 4 5 3).ex))).ex)).all.all.all.all)))))
+
 private lemma realize_secImmPredF {L₀ : Language.{0, 0}} {W : Type} [(secLang L₀).Structure W]
     {n : ℕ} (p x : Fin n) (v : Empty → W) (xs : Fin n → W) :
     (secImmPredF L₀ p x).Realize v xs ↔ IsImmPred L₀ (xs p) (xs x) := by
@@ -521,11 +576,13 @@ private lemma realize_secImmPredF {L₀ : Language.{0, 0}} {W : Type} [(secLang 
     BoundedFormula.realize_imp, BoundedFormula.realize_not, BoundedFormula.realize_bdEqual,
     BoundedFormula.realize_rel₁, realize_rel2, Function.comp_apply, Term.realize_var, Sum.elim_inr,
     Fin.snoc_castSucc, Fin.snoc_last, and_imp]
+
 private lemma snoc_at {W : Type w} {n : ℕ} (v : Fin n → W) (a : W) (i : Fin (n + 1)) :
     Fin.snoc (α := fun _ ↦ W) v a i = if h : i.1 < n then v ⟨i.1, h⟩ else a := by
   split_ifs with h
   · exact Fin.snoc_castSucc (α := fun _ ↦ W) a v ⟨i.1, h⟩
   · rw [show i = Fin.last n from Fin.ext (by rw [Fin.val_last]; omega), Fin.snoc_last]
+
 private lemma realize_secBFSentence_iff {L₀ : Language.{0, 0}} [Finite (Σ l, L₀.Functions l)]
     [Finite (Σ l, L₀.Relations l)] {W : Type} [(secLang L₀).Structure W] :
     W ⊨ secBFSentence L₀ ↔
@@ -585,19 +642,23 @@ private lemma realize_secBFSentence_iff {L₀ : Language.{0, 0}} [Finite (Σ l, 
     from rfl, show (4 : Fin 6).1 = 4 from rfl, show (5 : Fin 6).1 = 5 from rfl,
     show (4 : Fin 7).1 = 4 from rfl, show (5 : Fin 7).1 = 5 from rfl, show (6 : Fin 7).1 = 6
     from rfl, Nat.lt_irrefl, Nat.zero_lt_succ, Nat.succ_lt_succ_iff, dite_true, dite_false, and_imp]
+
 private def secLeftSub {L₀ : Language.{0, 0}} [Finite (Σ l, L₀.Functions l)]
     [Finite (Σ l, L₀.Relations l)] {W : Type} [(secLang L₀).Structure W]
     (hW : W ⊨ secBFSentence L₀) : @Substructure L₀ W ((secInl L₀).reduct W) :=
   let _ := (secInl L₀).reduct W
   ⟨{w | IsLeft L₀ w}, fun {_} f xs hxs ↦ (realize_secBFSentence_iff.mp hW).2.1.2 f xs hxs⟩
+
 private def secRightSub {L₀ : Language.{0, 0}} [Finite (Σ l, L₀.Functions l)]
     [Finite (Σ l, L₀.Relations l)] {W : Type} [(secLang L₀).Structure W]
     (hW : W ⊨ secBFSentence L₀) : @Substructure L₀ W ((secInr L₀).reduct W) :=
   let _ := (secInr L₀).reduct W
   ⟨{w | IsRight L₀ w}, fun {_} f ys hys ↦ (realize_secBFSentence_iff.mp hW).2.2.1.2 f ys hys⟩
+
 private noncomputable def secDomSub {L₀ : Language.{0, 0}} {W : Type} [(secLang L₀).Structure W] :
     @Substructure arithRelLang W ((secArith L₀).reduct W) :=
   let _ := (secArith L₀).reduct W; ⟨{w | IsDom L₀ w}, fun {_} f ↦ f.elim⟩
+
 private lemma secDom_infinite_chain {L₀ : Language.{0, 0}} [Finite (Σ l, L₀.Functions l)]
     [Finite (Σ l, L₀.Relations l)] {W : Type} [(secLang L₀).Structure W]
     (hW : W ⊨ secBFSentence L₀) (hinf : Infinite (secDomSub (L₀ := L₀) (W := W))) :
@@ -628,6 +689,7 @@ private lemma secDom_infinite_chain {L₀ : Language.{0, 0}} [Finite (Σ l, L₀
   let seq : ℕ → {x : D // ∀ k : ℕ, ¬ Reach k x} := Nat.rec ⟨mD, hm_nr⟩ fun _ c ↦
     ⟨(hstep c.1 c.2).choose, (hstep c.1 c.2).choose_spec.2⟩
   exact ⟨s₀, fun m ↦ (seq m).1.1, hs₀, had₀, fun m ↦ (hstep (seq m).1 (seq m).2).choose_spec.1⟩
+
 private lemma potentialIso_secLeftSub_secRightSub_of_infinite {L₀ : Language.{0, 0}}
     [Finite (Σ l, L₀.Functions l)] [Finite (Σ l, L₀.Relations l)]
     {W : Type} [(secLang L₀).Structure W] (hW : W ⊨ secBFSentence L₀)
@@ -671,16 +733,20 @@ private lemma potentialIso_secLeftSub_secRightSub_of_infinite {L₀ : Language.{
       hback hs had (hchain m) (L₀.ofGraphExpanded y).2
     exact ⟨L₀.toGraphExpanded (⟨xW, hxL⟩ : M'), m + 1, t, ht, htd,
       Fin.lastCases (by simpa using htxy) (fun j ↦ by simpa using hsub _ _ (hab j))⟩
+
 private def SecIdxType (L₀ : Language.{0, 0}) (U V : Type) [L₀.Structure U] [L₀.Structure V]
     (K : ℕ) : Type :=
   Σ n : Fin (K + 1), {p : (Fin n.1 → U) × (Fin n.1 → V) // TauCeti.BFEquiv (L := L₀.graphLanguage)
     ((K - n.1 : ℕ) : Ordinal.{0}) n.1 (L₀.toGraphExpanded ∘ p.1) (L₀.toGraphExpanded ∘ p.2)}
+
 private def secEvalU {L₀ : Language.{0, 0}} {U V D : Type} [L₀.Structure U] [L₀.Structure V]
     {K : ℕ} (u₀ : U) : (((U ⊕ V) ⊕ D) ⊕ SecIdxType L₀ U V K) → U
   | .inl (.inl (.inl u)) => u | _ => u₀
+
 private def secEvalV {L₀ : Language.{0, 0}} {U V D : Type} [L₀.Structure U] [L₀.Structure V]
     {K : ℕ} (v₀ : V) : (((U ⊕ V) ⊕ D) ⊕ SecIdxType L₀ U V K) → V
   | .inl (.inl (.inr v)) => v | _ => v₀
+
 @[instance_reducible]
 private noncomputable def secModelStructure {L₀ : Language.{0, 0}} (U V D : Type)
     [L₀.Structure U] [L₀.Structure V] [arithRelLang.Structure D]
@@ -707,6 +773,7 @@ private noncomputable def secModelStructure {L₀ : Language.{0, 0}} (U V D : Ty
     | .inr .graphRel => fun ws ↦ ∃ (s : SecIdxType L₀ U V K) (i : Fin s.1.1),
       ws 0 = .inr s ∧ ws 1 = .inl (.inl (.inl (s.2.1.1 i))) ∧
         ws 2 = .inl (.inl (.inr (s.2.1.2 i)))
+
 private lemma secModel_unpack {L₀ : Language.{0, 0}} {U V D : Type}
     [L₀.Structure U] [L₀.Structure V] [arithRelLang.Structure D]
     {u₀ : U} {v₀ : V} {K : ℕ} {eD : Fin (K + 1) ≃ D} (s : SecIdxType L₀ U V K) {m : ℕ}
@@ -723,8 +790,10 @@ private lemma secModel_unpack {L₀ : Language.{0, 0}} {U V D : Type}
       Sum.inr.inj hss; exact ⟨j, hxs, hys⟩
   choose g hxs' hys' using hpair; exact ⟨g, hxs', hys',
     funext fun i ↦ by simp [secEvalU, hxs' i], funext fun i ↦ by simp [secEvalV, hys' i]⟩
+
 private lemma inl_inr_inj {α β γ : Type*} {x y : γ}
     (h : (Sum.inl (Sum.inr x) : (α ⊕ γ) ⊕ β) = .inl (.inr y)) : x = y := Sum.inr.inj (Sum.inl.inj h)
+
 private lemma secModel_step_bf {L₀ : Language.{0, 0}} {U V D : Type}
     [L₀.Structure U] [L₀.Structure V] [arithRelLang.Structure D]
     {u₀ : U} {v₀ : V} {K : ℕ} {eD : Fin (K + 1) ≃ D}
@@ -751,6 +820,7 @@ private lemma secModel_step_bf {L₀ : Language.{0, 0}} {U V D : Type}
   have hj_val : j.1 = K - s.1.1 :=
     (congrArg Fin.val (eD.injective (inl_inr_inj (hd_eq.symm.trans hj)))).symm
   exact ⟨i, hi, by omega, by omega, by simpa [← hj_val, ← hk_eq, Nat.cast_succ] using s.2.2⟩
+
 private lemma secModel_realize_secBFSentence {L₀ : Language.{0, 0}}
     [Finite (Σ l, L₀.Functions l)] [Finite (Σ l, L₀.Relations l)]
     {U V D : Type} [L₀.Structure U] [L₀.Structure V] [arithRelLang.Structure D]
@@ -860,6 +930,7 @@ private lemma secModel_realize_secBFSentence {L₀ : Language.{0, 0}}
     obtain ⟨t, ht, htd, hsub, hxy⟩ := hext s hi hi_val hlt (L₀.ofGraphExpanded x_gr) y
       (by rw [Fin.comp_snoc, Fin.comp_snoc, L₀.toGraphExpanded_ofGraphExpanded]; exact hx)
     exact ⟨t, ht, htd, hsub, _, ⟨_, rfl⟩, hxy⟩
+
 private theorem exists_secLang_model_of_bfEquiv {L₀ : Language.{0, 0}}
     [Finite (Σ l, L₀.Functions l)] [Finite (Σ l, L₀.Relations l)]
     {U V D : Type} [L₀.Structure U] [L₀.Structure V] [Nonempty U] [Nonempty V]
@@ -899,6 +970,7 @@ private theorem exists_secLang_model_of_bfEquiv {L₀ : Language.{0, 0}}
       (fun _ _ ↦ rfl) (fun _ ys ↦ ⟨(·.2), fun h ↦ ⟨fun i ↦ ⟨ys i, rfl⟩, h⟩⟩)⟩,
     ⟨injSubEquiv (secArith L₀) (Sum.inl ∘ Sum.inr) (Sum.inl_injective.comp Sum.inr_injective)
       (secDomSub (L₀ := L₀) (W := W)) (fun _ ↦ Iff.rfl) (fun f ↦ f.elim) hD_rel⟩⟩
+
 private def relativizeArithCell (dCode c0 c1 c2 c3 e2 : ℕ) (hist : List (List ℕ)) (c : ℕ) : ℕ :=
   let k := hist.length - c; let b := c.unpair.2
   let r := if b.unpair.1 = 1 then c0 else if b.unpair.1 = 2 then c1
@@ -909,11 +981,13 @@ private def relativizeArithCell (dCode c0 c1 c2 c3 e2 : ℕ) (hist : List (List 
     ((hist.getD (k + b.unpair.2) []).getD b.unpair.2 0)
   else if c.unpair.1 = 4 then allCode (impCode (relCode 1 dCode
     (Encodable.encode [varCode (2 * k + 1)])) ((hist.getD (k + 1 + b) []).getD b 0)) else c
+
 private def relativizeArithTable (dCode c0 c1 c2 c3 e2 s : ℕ) : List ℕ :=
   (List.range (s + 1)).map (relativizeArithCell dCode c0 c1 c2 c3 e2
     ((List.range s).attach.map fun i ↦ relativizeArithTable dCode c0 c1 c2 c3 e2 i.1))
 termination_by s
 decreasing_by exact List.mem_range.mp i.2
+
 private lemma relativizeArithTable_eq (dCode c0 c1 c2 c3 e2 s : ℕ) :
     relativizeArithTable dCode c0 c1 c2 c3 e2 s = (List.range (s + 1)).map (relativizeArithCell
       dCode c0 c1 c2 c3 e2 ((List.range s).map (relativizeArithTable dCode c0 c1 c2 c3 e2))) := by
@@ -921,8 +995,10 @@ private lemma relativizeArithTable_eq (dCode c0 c1 c2 c3 e2 s : ℕ) :
   rw [show ((List.range s).attach.map fun i ↦ relativizeArithTable dCode c0 c1 c2 c3 e2 i.1) =
     (List.range s).map (relativizeArithTable dCode c0 c1 c2 c3 e2) from List.ext_getElem
       (by simp) fun _ _ _ ↦ by simp]
+
 private def relativizeArithCode (dCode c0 c1 c2 c3 e2 k c : ℕ) : ℕ :=
   (relativizeArithTable dCode c0 c1 c2 c3 e2 (k + c)).getD c 0
+
 open Primrec (fst snd unpair const ite eq pair nat_add nat_sub nat_mul succ
   list_length list_getD list_cons list_map list_range option_some nat_strong_rec encode) in
 private lemma primrec_relativizeArithTable (dCode c0 c1 c2 c3 e2 : ℕ) :
@@ -948,6 +1024,7 @@ private lemma primrec_relativizeArithTable (dCode c0 c1 c2 c3 e2 : ℕ) :
     ((option_some.comp (list_map (list_range.comp (succ.comp list_length)) hcell)).comp snd).to₂
       fun _ s ↦ by dsimp only; rw [relativizeArithTable_eq]; simp only [List.length_map,
         List.length_range]).comp (const ()) .id
+
 private lemma relativizeArithCode_unfold (dCode c0 c1 c2 c3 e2 k c : ℕ) :
     relativizeArithCode dCode c0 c1 c2 c3 e2 k c = let b := c.unpair.2
       let r := if b.unpair.1 = 1 then c0 else if b.unpair.1 = 2 then c1
@@ -976,18 +1053,22 @@ private lemma relativizeArithCode_unfold (dCode c0 c1 c2 c3 e2 k c : ℕ) :
     rw [Nat.unpair_pair, ← htag, Nat.pair_unpair] at this
     simp [List.getD_eq_getElem?_getD, List.getElem?_map,
       List.getElem?_range (show k + 1 + c.unpair.2 < k + c by omega)]
+
 private lemma arithTerm_relativize_unchanged {L₀ : Language.{0, 0}}
     [ComputableLanguage (secLang L₀)] {k : ℕ} (t : arithRelLang.Term (Empty ⊕ Fin k)) :
     encodeTerm ((lhomFromWithUnaryPred (secArith L₀) (secDomPred L₀)).onTerm
       ((lhomWithUnaryPred arithRelLang).onTerm t)) = encodeTerm t := by
   induction t with | var _ => rfl | func f _ => exact f.elim
+
 private noncomputable def secRelArith (L₀ : Language.{0, 0}) [ComputableLanguage (secLang L₀)]
     (k c : ℕ) : ℕ :=
   relativizeArithCode (encodeRel (secDomPred L₀)) (encodeRel ((secArith L₀).onRelation .zero))
     (encodeRel ((secArith L₀).onRelation .le)) (encodeRel ((secArith L₀).onRelation .add))
     (encodeRel ((secArith L₀).onRelation .mul)) (encodeRel (L := arithRelLang) ArithRel.add) k c
+
 private lemma pair_unpair_eq {a b c : ℕ} (h : c = Nat.pair a b) : c.unpair = (a, b) :=
   h ▸ Nat.unpair_pair a b
+
 private lemma secRelArith_encodeBoundedFormula {L₀ : Language.{0, 0}}
     [ComputableLanguage (secLang L₀)] : ∀ {k : ℕ} (φ : arithRelLang.BoundedFormula Empty k),
       secRelArith L₀ k (encodeBoundedFormula φ) = encodeBoundedFormula
@@ -1023,6 +1104,7 @@ private lemma secRelArith_encodeBoundedFormula {L₀ : Language.{0, 0}}
     simp only [LHom.onBoundedFormula, encodeBoundedFormula_all, encodeBoundedFormula_imp,
       Relations.boundedFormula, encodeBoundedFormula_rel, lhomFromWithUnaryPred_onRelation_inr]
     congr 4
+
 /-- **Lindström's Second Characterization Theorem**: every regular abstract logic
 `ℒ : AbstractLogic.{0, 0, 0, s}` satisfying finite occurrence, countable DLS, and recursively
 enumerable validities (`HasREValidities`) is expressively equivalent to `firstOrder.{0, 0, 0}`. -/
@@ -1134,6 +1216,7 @@ theorem lindstromSecondTheorem_reValiditiesLowenheim_isFO (ℒ : AbstractLogic.{
         (h PUnit (AbstractLogic.modelsTheory_empty ℒ PUnit))))
   exact not_rePred_finitelyValidCodes_arithRelLang
     (REPred.of_manyOneReducible hred E.rePred_validCodes)
+
 /-- **Maximality of `FO` under R.E. Validities and $\mathrm{DLS}_{\aleph_0}$**: no strict
 regular finite-occurrence extension of `AbstractLogic.firstOrder.{0, 0, 0}` satisfies both
 `HasREValidities` and `HasCountableDLS`. -/
@@ -1160,6 +1243,7 @@ inductive ProdBoolFormula (L : Language.{u, v}) (α : Type uα) (n : ℕ) : Type
     and : ProdBoolFormula L α n → ProdBoolFormula L α n → ProdBoolFormula L α n
   | /-- Propositional disjunction. -/
     or : ProdBoolFormula L α n → ProdBoolFormula L α n → ProdBoolFormula L α n
+
 /-- Boolean combinations of coordinate first-order `L`-sentences for binary direct products. -/
 abbrev ProdBoolSentence (L : Language.{u, v}) : Type (max u v) := ProdBoolFormula L Empty 0
 namespace ProdBoolFormula
@@ -1177,14 +1261,20 @@ variable {L : Language.{u, v}} {α : Type uα} {n : ℕ} {M₁ : Type w₁} {M�
   (v₂ : α → M₂) (xs₂ : Fin n → M₂)
 @[simp] theorem eval_left (φ : L.BoundedFormula α n) :
     (left φ).Eval v₁ xs₁ v₂ xs₂ ↔ φ.Realize v₁ xs₁ := Iff.rfl
+
 @[simp] theorem eval_right (ψ : L.BoundedFormula α n) :
     (right ψ).Eval v₁ xs₁ v₂ xs₂ ↔ ψ.Realize v₂ xs₂ := Iff.rfl
+
 @[simp] theorem eval_top : (top : ProdBoolFormula L α n).Eval v₁ xs₁ v₂ xs₂ ↔ True := Iff.rfl
+
 @[simp] theorem eval_bot : (bot : ProdBoolFormula L α n).Eval v₁ xs₁ v₂ xs₂ ↔ False := Iff.rfl
+
 @[simp] theorem eval_neg (B : ProdBoolFormula L α n) :
     B.neg.Eval v₁ xs₁ v₂ xs₂ ↔ ¬ B.Eval v₁ xs₁ v₂ xs₂ := Iff.rfl
+
 @[simp] theorem eval_and (B₁ B₂ : ProdBoolFormula L α n) :
     (B₁.and B₂).Eval v₁ xs₁ v₂ xs₂ ↔ B₁.Eval v₁ xs₁ v₂ xs₂ ∧ B₂.Eval v₁ xs₁ v₂ xs₂ := Iff.rfl
+
 @[simp] theorem eval_or (B₁ B₂ : ProdBoolFormula L α n) :
     (B₁.or B₂).Eval v₁ xs₁ v₂ xs₂ ↔ B₁.Eval v₁ xs₁ v₂ xs₂ ∨ B₂.Eval v₁ xs₁ v₂ xs₂ := Iff.rfl
 end EvalSimp
@@ -1195,6 +1285,7 @@ namespace ProdBoolSentence
     [L.Structure M₁] [L.Structure M₂] (B : ProdBoolSentence L) : Prop :=
   ProdBoolFormula.Eval (Empty.elim : Empty → M₁) (Fin.elim0 : Fin 0 → M₁)
     (Empty.elim : Empty → M₂) (Fin.elim0 : Fin 0 → M₂) B
+
 /-- Definitional unfolding of `ProdBoolSentence.Eval`. -/
 theorem eval_def {L : Language.{u, v}} (M₁ : Type w₁) (M₂ : Type w₂)
     [L.Structure M₁] [L.Structure M₂] (B : ProdBoolSentence L) :
@@ -1205,14 +1296,20 @@ variable {L : Language.{u, v}} (M₁ : Type w₁) (M₂ : Type w₂) [L.Structur
 @[simp] theorem eval_left (φ : L.Sentence) : Eval M₁ M₂ (ProdBoolFormula.left φ) ↔ M₁ ⊨ φ := by
   simp only [Eval, ProdBoolFormula.eval_left, Sentence.Realize, Formula.Realize,
     Subsingleton.elim (default : Empty → M₁) Empty.elim, Subsingleton.elim _ Fin.elim0]
+
 @[simp] theorem eval_right (ψ : L.Sentence) : Eval M₁ M₂ (ProdBoolFormula.right ψ) ↔ M₂ ⊨ ψ := by
   simp only [Eval, ProdBoolFormula.eval_right, Sentence.Realize, Formula.Realize,
     Subsingleton.elim (default : Empty → M₂) Empty.elim, Subsingleton.elim _ Fin.elim0]
+
 @[simp] theorem eval_top : Eval M₁ M₂ (ProdBoolFormula.top : ProdBoolSentence L) ↔ True := Iff.rfl
+
 @[simp] theorem eval_bot : Eval M₁ M₂ (ProdBoolFormula.bot : ProdBoolSentence L) ↔ False := Iff.rfl
+
 @[simp] theorem eval_neg (B : ProdBoolSentence L) : Eval M₁ M₂ B.neg ↔ ¬ Eval M₁ M₂ B := Iff.rfl
+
 @[simp] theorem eval_and (B₁ B₂ : ProdBoolSentence L) :
     Eval M₁ M₂ (B₁.and B₂) ↔ Eval M₁ M₂ B₁ ∧ Eval M₁ M₂ B₂ := Iff.rfl
+
 @[simp] theorem eval_or (B₁ B₂ : ProdBoolSentence L) :
     Eval M₁ M₂ (B₁.or B₂) ↔ Eval M₁ M₂ B₁ ∨ Eval M₁ M₂ B₂ := Iff.rfl
 end SentenceSimp
@@ -1221,6 +1318,7 @@ private def cnfDisj {L : Language.{u, v}} {α : Type uα} {n : ℕ}
     (L₁ L₂ : List (L.BoundedFormula α n × L.BoundedFormula α n)) :
     List (L.BoundedFormula α n × L.BoundedFormula α n) :=
   L₁.flatMap fun c₁ ↦ L₂.map fun c₂ ↦ (c₁.1 ⊔ c₂.1, c₁.2 ⊔ c₂.2)
+
 private def prodBoolToDualCNF {L : Language.{u, v}} {α : Type uα} {n : ℕ} :
     Bool → ProdBoolFormula L α n → List (L.BoundedFormula α n × L.BoundedFormula α n)
   | false, .left φ => [(φ, ⊥)] | true, .left φ => [(∼φ, ⊥)]
@@ -1231,6 +1329,7 @@ private def prodBoolToDualCNF {L : Language.{u, v}} {α : Type uα} {n : ℕ} :
   | true, .and B₁ B₂ => cnfDisj (prodBoolToDualCNF true B₁) (prodBoolToDualCNF true B₂)
   | false, .or B₁ B₂ => cnfDisj (prodBoolToDualCNF false B₁) (prodBoolToDualCNF false B₂)
   | true, .or B₁ B₂ => prodBoolToDualCNF true B₁ ++ prodBoolToDualCNF true B₂
+
 private lemma eval_cnfDisj {L : Language.{u, v}} {α : Type uα} {n : ℕ}
     {M₁ : Type w₁} {M₂ : Type w₂} [L.Structure M₁] [L.Structure M₂] (v₁ : α → M₁)
     (xs₁ : Fin n → M₁) (v₂ : α → M₂) (xs₂ : Fin n → M₂)
@@ -1244,6 +1343,7 @@ private lemma eval_cnfDisj {L : Language.{u, v}} {α : Type uα} {n : ℕ}
     have hd := h _ c₁ hc₁ c₂ hc₂ rfl; simp only [BoundedFormula.realize_sup] at hd; tauto
   · intro h _ c₁ hc₁ c₂ hc₂ rfl; simp only [BoundedFormula.realize_sup]
     exact h.elim (fun h₁ ↦ (h₁ c₁ hc₁).imp .inl .inl) (fun h₂ ↦ (h₂ c₂ hc₂).imp .inr .inr)
+
 private lemma eval_prodBoolToDualCNF {L : Language.{u, v}} {α : Type uα} {n : ℕ}
     {M₁ : Type w₁} {M₂ : Type w₂} [L.Structure M₁] [L.Structure M₂]
     (v₁ : α → M₁) (xs₁ : Fin n → M₁) (v₂ : α → M₂) (xs₂ : Fin n → M₂) :
@@ -1262,9 +1362,11 @@ private lemma eval_prodBoolToDualCNF {L : Language.{u, v}} {α : Type uα} {n : 
       eval_prodBoolToDualCNF _ _ _ _ false, Bool.false_eq_true, ↓reduceIte]; rfl
   | true, .or B₁ B₂ => by simp only [prodBoolToDualCNF, List.mem_append, or_imp, forall_and,
       eval_prodBoolToDualCNF _ _ _ _ true, ↓reduceIte, ProdBoolFormula.eval_or, not_or]
+
 private def prodBoolAllOfCNF {L : Language.{u, v}} {α : Type uα} {n : ℕ} :
     List (L.BoundedFormula α (n + 1) × L.BoundedFormula α (n + 1)) → ProdBoolFormula L α n
   | [] => .top | c :: cs => .and (.or (.left c.1.all) (.right c.2.all)) (prodBoolAllOfCNF cs)
+
 private lemma eval_prodBoolAllOfCNF {L : Language.{u, v}} {α : Type uα} {n : ℕ}
     {M₁ : Type w₁} {M₂ : Type w₂} [L.Structure M₁] [L.Structure M₂]
     (v₁ : α → M₁) (xs₁ : Fin n → M₁) (v₂ : α → M₂) (xs₂ : Fin n → M₂) :
@@ -1276,11 +1378,13 @@ private lemma eval_prodBoolAllOfCNF {L : Language.{u, v}} {α : Type uα} {n : �
   | c :: cs => by simp only [prodBoolAllOfCNF, ProdBoolFormula.eval_and, ProdBoolFormula.eval_or,
       ProdBoolFormula.eval_left, ProdBoolFormula.eval_right, BoundedFormula.realize_all,
       List.mem_cons, forall_eq_or_imp, eval_prodBoolAllOfCNF v₁ xs₁ v₂ xs₂ cs]
+
 private lemma forall_prod_or_iff {M₁ : Type w₁} {M₂ : Type w₂} (P : M₁ → Prop) (Q : M₂ → Prop) :
     (∀ x₁ : M₁, ∀ x₂ : M₂, P x₁ ∨ Q x₂) ↔ (∀ x₁ : M₁, P x₁) ∨ (∀ x₂ : M₂, Q x₂) := by
   refine ⟨fun h ↦ ?_, fun h x₁ x₂ ↦ h.elim (fun h₁ ↦ .inl (h₁ x₁)) (fun h₂ ↦ .inr (h₂ x₂))⟩
   by_cases h₁ : ∀ x₁ : M₁, P x₁; · exact .inl h₁
   push Not at h₁; obtain ⟨x₁, hx₁⟩ := h₁; exact .inr fun x₂ ↦ (h x₁ x₂).resolve_left hx₁
+
 private def prodDecomp {L : Language.{u, v}} {α : Type uα} :
     ∀ {n : ℕ}, L.BoundedFormula α n → ProdBoolFormula L α n
   | _, .falsum => .bot
@@ -1288,6 +1392,7 @@ private def prodDecomp {L : Language.{u, v}} {α : Type uα} :
   | _, .rel R ts => .and (.left (BoundedFormula.rel R ts)) (.right (BoundedFormula.rel R ts))
   | _, .imp φ₁ φ₂ => .or (.neg (prodDecomp φ₁)) (prodDecomp φ₂)
   | _, .all ψ => prodBoolAllOfCNF (prodBoolToDualCNF false (prodDecomp ψ))
+
 private lemma prodDecomp_realize {L : Language.{u, v}} {α : Type uα} :
     ∀ {n : ℕ} (φ : L.BoundedFormula α n) {M₁ : Type w₁} {M₂ : Type w₂}
       [L.Structure M₁] [L.Structure M₂] (v : α → M₁ × M₂) (xs : Fin n → M₁ × M₂),
@@ -1311,6 +1416,7 @@ private lemma prodDecomp_realize {L : Language.{u, v}} {α : Type uα} :
       exact (eval_prodBoolToDualCNF _ _ _ _ false (prodDecomp ψ)).symm
     rw [hstep]; exact ⟨fun h c hc ↦ (forall_prod_or_iff _ _).mp fun x₁ x₂ ↦ h x₁ x₂ c hc,
       fun h x₁ x₂ c hc ↦ ((forall_prod_or_iff _ _).mpr (h c hc)) x₁ x₂⟩
+
 private lemma realize_prod_sentence {L : Language.{u, v}} (φ : L.Sentence)
     (M₁ : Type w₁) (M₂ : Type w₂) [L.Structure M₁] [L.Structure M₂] :
     (M₁ × M₂) ⊨ φ ↔ ProdBoolSentence.Eval M₁ M₂ (prodDecomp φ) := by
@@ -1320,6 +1426,7 @@ private lemma realize_prod_sentence {L : Language.{u, v}} (φ : L.Sentence)
     Subsingleton.elim (Prod.fst ∘ (default : Fin 0 → M₁ × M₂)) Fin.elim0,
     Subsingleton.elim (Prod.snd ∘ (default : Empty → M₁ × M₂)) Empty.elim,
     Subsingleton.elim (Prod.snd ∘ (default : Fin 0 → M₁ × M₂)) Fin.elim0]
+
 /-- **Feferman–Vaught Reduction for Bounded Formulas on Binary Products**: every bounded
 first-order formula `φ : L.BoundedFormula α n` decomposes into a single `ProdBoolFormula L α n`
 uniformly across all pairs `(M₁, M₂)` (with no `[Nonempty]` assumptions). -/
@@ -1329,6 +1436,7 @@ theorem fefermanVaught_finiteProduct_boundedFormula {L : Language.{u, v}} {α : 
         (v : α → M₁ × M₂) (xs : Fin n → M₁ × M₂),
         φ.Realize v xs ↔ B.Eval (Prod.fst ∘ v) (Prod.fst ∘ xs) (Prod.snd ∘ v) (Prod.snd ∘ xs) :=
   ⟨prodDecomp φ, fun v xs ↦ prodDecomp_realize φ v xs⟩
+
 /-- **Feferman–Vaught Theorem for Finite Direct Products**: every first-order `L`-sentence `φ` is
 equivalent on `M₁ × M₂` to a uniform Boolean combination `B : ProdBoolSentence L` of coordinate
 sentences on `M₁` and `M₂` across all `L`-structures `M₁, M₂` in independent universes. -/
@@ -1336,6 +1444,7 @@ theorem fefermanVaught_finiteProduct_foDecomposition {L : Language.{u, v}} (φ :
     ∃ B : ProdBoolSentence L, ∀ {M₁ : Type w₁} {M₂ : Type w₂} [L.Structure M₁] [L.Structure M₂],
       (M₁ × M₂) ⊨ φ ↔ B.Eval M₁ M₂ :=
   ⟨prodDecomp φ, fun {M₁ M₂} _ _ ↦ realize_prod_sentence φ M₁ M₂⟩
+
 /-- Elementary equivalence is a congruence for binary direct products across independent
 universes. -/
 theorem elementarilyEquivalent_prod_congr {L : Language.{u, v}}
@@ -1349,6 +1458,7 @@ theorem elementarilyEquivalent_prod_congr {L : Language.{u, v}}
   | right ψ => simp [(Language.elementarilyEquivalent_iff.mp h₂) ψ]
   | top => simp | bot => simp | neg _ ih => simp [ih]
   | and _ _ ih₁ ih₂ => simp [ih₁, ih₂] | or _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 /-- Connection between `M₁ × M₂` and `BoundedFormula.fefermanVaught` via `Equiv.prodEquivPiBool`. -/
 theorem fefermanVaught_prod_determining_via_piBool {L : Language.{u, v}} (φ : L.Sentence) :
     ∃ (m : ℕ) (θ : Fin m → L.Sentence) (P : (Fin m → Set Bool) → Prop),
@@ -1359,6 +1469,7 @@ theorem fefermanVaught_prod_determining_via_piBool {L : Language.{u, v}} (φ : L
   rw [StrongHomClass.realize_sentence (Equiv.prodEquivPiBool (L := L) (M := M₁) (N := M₂)) φ]
   simpa only [Sentence.Realize, Formula.Realize, Unique.eq_default] using
     hP (fun b ↦ bif b then M₁ else M₂) default default
+
 /-- Concrete product separation and non-vacuity witnesses in `Language.ring`. -/
 theorem fefermanVaught_prod_separation_witnesses :
     let _ := FirstOrder.Ring.compatibleRingOfRing (ZMod 2)

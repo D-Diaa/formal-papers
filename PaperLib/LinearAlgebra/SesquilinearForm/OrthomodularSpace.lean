@@ -41,12 +41,16 @@ def IsAnisotropic (h : StarHermitianForm K H) : Prop := ∀ x : H, h x x = 0 →
 
 lemma isAnisotropic_def (h : StarHermitianForm K H) :
     IsAnisotropic h = (∀ x : H, h x x = 0 → x = 0) := rfl
+
 @[grind =] theorem isAnisotropic_iff (h : StarHermitianForm K H) :
     IsAnisotropic h ↔ ∀ x : H, h x x = 0 → x = 0 := Iff.rfl
+
 theorem IsAnisotropic.self_ne_zero {h : StarHermitianForm K H} (han : IsAnisotropic h)
     {x : H} (hx : x ≠ 0) : h x x ≠ 0 := fun h0 ↦ hx (han x h0)
+
 theorem IsAnisotropic.eq_zero_of_forall_apply_eq_zero {h : StarHermitianForm K H}
     (han : IsAnisotropic h) {x : H} (H0 : ∀ y : H, h x y = 0) : x = 0 := han x (H0 x)
+
 theorem isAnisotropic_neg_iff (h : StarHermitianForm K H) : IsAnisotropic (-h) ↔ IsAnisotropic h :=
   by simp only [isAnisotropic_iff, StarHermitianForm.neg_apply, neg_eq_zero]
 
@@ -58,31 +62,41 @@ def perpSubmodule (h : StarHermitianForm K H) (S : Set H) : Submodule Kᵐᵒᵖ
 
 lemma perpSubmodule_def (h : StarHermitianForm K H) (S : Set H) :
     (perpSubmodule h S : Set H) = {x : H | ∀ y ∈ S, h x y = 0} := rfl
+
 @[simp, grind =] theorem mem_perpSubmodule_iff (h : StarHermitianForm K H) (S : Set H) {x : H} :
     x ∈ perpSubmodule h S ↔ ∀ y ∈ S, h x y = 0 := Iff.rfl
+
 theorem perpSubmodule_anti (h : StarHermitianForm K H) {S T : Set H} (hsub : S ⊆ T) :
     perpSubmodule h T ≤ perpSubmodule h S := fun _ hx y hy ↦ hx y (hsub hy)
+
 theorem subset_perpSubmodule_perpSubmodule (h : StarHermitianForm K H) (S : Set H) :
     S ⊆ (perpSubmodule h (perpSubmodule h S : Set H) : Set H) :=
   fun _ hx _ hy ↦ (apply_eq_zero_comm h).mp (hy _ hx)
+
 theorem le_perpSubmodule_perpSubmodule (h : StarHermitianForm K H) (M : Submodule Kᵐᵒᵖ H) :
     M ≤ perpSubmodule h (perpSubmodule h (M : Set H) : Set H) :=
   subset_perpSubmodule_perpSubmodule h (M : Set H)
+
 @[simp] theorem perpSubmodule_perpSubmodule_perpSubmodule (h : StarHermitianForm K H) (S : Set H) :
     perpSubmodule h (perpSubmodule h (perpSubmodule h S : Set H) : Set H) = perpSubmodule h S :=
   le_antisymm (perpSubmodule_anti h (subset_perpSubmodule_perpSubmodule h S))
     (subset_perpSubmodule_perpSubmodule h _)
+
 @[simp] theorem perpSubmodule_empty (h : StarHermitianForm K H) :
     perpSubmodule h (∅ : Set H) = ⊤ := by ext; simp
+
 theorem perpSubmodule_bot (h : StarHermitianForm K H) :
     perpSubmodule h ((⊥ : Submodule Kᵐᵒᵖ H) : Set H) = ⊤ := by ext; simp
+
 theorem perpSubmodule_univ_of_isAnisotropic {h : StarHermitianForm K H} (han : IsAnisotropic h) :
     perpSubmodule h (Set.univ : Set H) = ⊥ := by
   ext x; simp only [mem_perpSubmodule_iff, Set.mem_univ, forall_true_left, Submodule.mem_bot]
   exact ⟨han.eq_zero_of_forall_apply_eq_zero, fun hx y ↦ by rw [hx, h.zero_left]⟩
+
 theorem perpSubmodule_union (h : StarHermitianForm K H) (S T : Set H) :
     perpSubmodule h (S ∪ T) = perpSubmodule h S ⊓ perpSubmodule h T := by
   ext; simp [or_imp, forall_and]
+
 theorem perpSubmodule_sup (h : StarHermitianForm K H) (M N : Submodule Kᵐᵒᵖ H) :
     perpSubmodule h ((M ⊔ N : Submodule Kᵐᵒᵖ H) : Set H) =
       perpSubmodule h (M : Set H) ⊓ perpSubmodule h (N : Set H) := by
@@ -98,13 +112,17 @@ def IsClosedSubmodule (h : StarHermitianForm K H) (M : Submodule Kᵐᵒᵖ H) :
 
 lemma isClosedSubmodule_def (h : StarHermitianForm K H) (M : Submodule Kᵐᵒᵖ H) :
     IsClosedSubmodule h M = (perpSubmodule h (perpSubmodule h (M : Set H) : Set H) = M) := rfl
+
 @[grind =] theorem isClosedSubmodule_iff (h : StarHermitianForm K H) (M : Submodule Kᵐᵒᵖ H) :
     IsClosedSubmodule h M ↔ perpSubmodule h (perpSubmodule h (M : Set H) : Set H) = M := Iff.rfl
+
 theorem isClosedSubmodule_perpSubmodule (h : StarHermitianForm K H) (S : Set H) :
     IsClosedSubmodule h (perpSubmodule h S) := perpSubmodule_perpSubmodule_perpSubmodule h S
+
 theorem isClosedSubmodule_top (h : StarHermitianForm K H) :
     IsClosedSubmodule h (⊤ : Submodule Kᵐᵒᵖ H) :=
   perpSubmodule_empty h ▸ isClosedSubmodule_perpSubmodule h ∅
+
 theorem isClosedSubmodule_bot_of_isAnisotropic {h : StarHermitianForm K H} (han : IsAnisotropic h) :
     IsClosedSubmodule h (⊥ : Submodule Kᵐᵒᵖ H) :=
   perpSubmodule_univ_of_isAnisotropic han ▸ isClosedSubmodule_perpSubmodule h Set.univ
@@ -132,11 +150,14 @@ def IsOrthomodular (h : StarHermitianForm K H) : Prop :=
 
 lemma isOrthomodular_def (h : StarHermitianForm K H) : IsOrthomodular h = (IsAnisotropic h ∧
     ∀ M : Submodule Kᵐᵒᵖ H, IsClosedSubmodule h M → M ⊔ perpSubmodule h (M : Set H) = ⊤) := rfl
+
 @[grind =] theorem isOrthomodular_iff (h : StarHermitianForm K H) : IsOrthomodular h ↔
     IsAnisotropic h ∧ ∀ M : Submodule Kᵐᵒᵖ H, IsClosedSubmodule h M →
       M ⊔ perpSubmodule h (M : Set H) = ⊤ := Iff.rfl
+
 theorem IsOrthomodular.isAnisotropic {h : StarHermitianForm K H} (hom : IsOrthomodular h) :
     IsAnisotropic h := hom.1
+
 theorem IsOrthomodular.sup_perp_eq_top {h : StarHermitianForm K H} (hom : IsOrthomodular h)
     {M : Submodule Kᵐᵒᵖ H} (hM : IsClosedSubmodule h M) :
     M ⊔ perpSubmodule h (M : Set H) = ⊤ := hom.2 M hM
@@ -162,25 +183,34 @@ variable {h : StarHermitianForm K H} {han : IsAnisotropic h}
 theorem toSubmodule_injective :
     Function.Injective (toSubmodule : ClosedSubspace h han → Submodule Kᵐᵒᵖ H)
   | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 instance instSetLike : SetLike (ClosedSubspace h han) H where
   coe M := M.toSubmodule; coe_injective _ _ hEq := toSubmodule_injective (SetLike.coe_injective hEq)
+
 @[ext] theorem ext {M N : ClosedSubspace h han} (H0 : ∀ x : H, x ∈ M ↔ x ∈ N) : M = N :=
   SetLike.ext H0
+
 @[simp] theorem mem_toSubmodule_iff (M : ClosedSubspace h han) (x : H) :
     x ∈ M.toSubmodule ↔ x ∈ M := Iff.rfl
+
 @[simp] theorem coe_toSubmodule (M : ClosedSubspace h han) :
     ((M.toSubmodule : Submodule Kᵐᵒᵖ H) : Set H) = M := rfl
+
 @[simp] theorem perpSubmodule_perpSubmodule (M : ClosedSubspace h han) :
     perpSubmodule h (perpSubmodule h (M : Set H) : Set H) = M.toSubmodule := M.isClosed'
+
 theorem isClosedSubmodule (M : ClosedSubspace h han) :
     IsClosedSubmodule h M.toSubmodule := M.isClosed'
 
 /-- Orthocomplement of a closed subspace `M : ClosedSubspace h han`. -/
 def complOp (M : ClosedSubspace h han) : ClosedSubspace h han :=
   ⟨perpSubmodule h (M : Set H), isClosedSubmodule_perpSubmodule h (M : Set H)⟩
+
 instance instCompl : Compl (ClosedSubspace h han) := ⟨complOp⟩
+
 @[simp] theorem toSubmodule_compl (M : ClosedSubspace h han) :
     (Mᶜ).toSubmodule = perpSubmodule h (M : Set H) := rfl
+
 @[simp, grind =] theorem mem_compl_iff (M : ClosedSubspace h han) {x : H} :
     x ∈ Mᶜ ↔ ∀ y ∈ M, h x y = 0 := Iff.rfl
 
@@ -188,17 +218,22 @@ variable (h han) in
 /-- Orthoclosure `S ↦ S⊥⊥` sending `S : Set H` to the least `ClosedSubspace` containing `S`. -/
 def closure (S : Set H) : ClosedSubspace h han :=
   ⟨perpSubmodule h (perpSubmodule h S : Set H), isClosedSubmodule_perpSubmodule h _⟩
+
 lemma closure_def (S : Set H) : closure h han S =
     ⟨perpSubmodule h (perpSubmodule h S : Set H), isClosedSubmodule_perpSubmodule h _⟩ := rfl
+
 @[simp] theorem toSubmodule_closure (S : Set H) :
     (closure h han S).toSubmodule = perpSubmodule h (perpSubmodule h S : Set H) := rfl
+
 theorem subset_closure (S : Set H) : S ⊆ (closure h han S : Set H) :=
   subset_perpSubmodule_perpSubmodule h S
+
 theorem closure_le_toSubmodule_iff {S : Set H} {M : ClosedSubspace h han} :
     (closure h han S).toSubmodule ≤ M.toSubmodule ↔ S ⊆ (M : Set H) :=
   ⟨fun hsub ↦ (subset_closure S).trans hsub, fun hsub ↦ by
     rw [toSubmodule_closure, ← M.perpSubmodule_perpSubmodule]
     exact perpSubmodule_anti h (SetLike.coe_subset_coe.mpr (perpSubmodule_anti h hsub))⟩
+
 theorem closure_mem (M : ClosedSubspace h han) : closure h han (M : Set H) = M :=
   toSubmodule_injective M.perpSubmodule_perpSubmodule
 
@@ -224,19 +259,28 @@ instance instCompleteLattice : CompleteLattice (ClosedSubspace h han) where
        by rintro _ ⟨M, hM, rfl⟩; exact hN hM⟩
 
 instance instIsConcreteLE : IsConcreteLE (ClosedSubspace h han) H := ⟨Iff.rfl⟩
+
 @[simp] theorem toSubmodule_bot : (⊥ : ClosedSubspace h han).toSubmodule = ⊥ := rfl
+
 @[simp] theorem toSubmodule_top : (⊤ : ClosedSubspace h han).toSubmodule = ⊤ := rfl
+
 @[simp] theorem toSubmodule_inf (M N : ClosedSubspace h han) :
     (M ⊓ N).toSubmodule = M.toSubmodule ⊓ N.toSubmodule := rfl
+
 @[simp] theorem toSubmodule_sup (M N : ClosedSubspace h han) :
     (M ⊔ N).toSubmodule = perpSubmodule h (perpSubmodule h ((M : Set H) ∪ N) : Set H) := rfl
+
 @[simp] theorem mem_bot_iff {x : H} : x ∈ (⊥ : ClosedSubspace h han) ↔ x = 0 := Iff.rfl
+
 @[simp] theorem mem_top_iff {x : H} : x ∈ (⊤ : ClosedSubspace h han) ↔ True := by
   change x ∈ (⊤ : Submodule Kᵐᵒᵖ H) ↔ True; simp
+
 @[simp] theorem mem_inf_iff {M N : ClosedSubspace h han} {x : H} :
     x ∈ M ⊓ N ↔ x ∈ M ∧ x ∈ N := Iff.rfl
+
 theorem closure_le_iff {S : Set H} {M : ClosedSubspace h han} :
     closure h han S ≤ M ↔ S ⊆ (M : Set H) := closure_le_toSubmodule_iff
+
 theorem le_iff_toSubmodule_le {M N : ClosedSubspace h han} :
     M ≤ N ↔ M.toSubmodule ≤ N.toSubmodule := Iff.rfl
 
@@ -293,15 +337,19 @@ variable {h : StarHermitianForm K H} (hom : IsOrthomodular h)
 
 @[simp] theorem IsOrthomodular.orthoProj_mem (x : H) : hom.orthoProj M x ∈ M :=
   M.toSubmodule.projection_apply_mem (hom.isCompl_compl M) x
+
 @[simp] theorem IsOrthomodular.orthoProj_apply_of_mem {x : H} (hx : x ∈ M) :
     hom.orthoProj M x = x := M.toSubmodule.projection_apply_of_mem_left (hom.isCompl_compl M) hx
+
 @[simp] theorem IsOrthomodular.orthoProj_apply_of_mem_compl {x : H} (hx : x ∈ Mᶜ) :
     hom.orthoProj M x = 0 := M.toSubmodule.projection_apply_of_mem_right (hom.isCompl_compl M) hx
+
 theorem IsOrthomodular.sub_orthoProj_mem_compl (x : H) : x - hom.orthoProj M x ∈ Mᶜ := by
   have hc := (hom.isCompl_compl M).symm
   rw [show x - hom.orthoProj M x = (Mᶜ).toSubmodule.projection M.toSubmodule hc x from
     sub_eq_of_eq_add (Submodule.projection_add_projection_eq_self hc x).symm]
   exact (Mᶜ).toSubmodule.projection_apply_mem hc x
+
 @[simp] theorem IsOrthomodular.orthoProj_eq_zero_iff {x : H} : hom.orthoProj M x = 0 ↔ x ∈ Mᶜ :=
   ⟨fun hx ↦ by have hm := hom.sub_orthoProj_mem_compl M x; rwa [hx, sub_zero] at hm,
     hom.orthoProj_apply_of_mem_compl M⟩
@@ -321,6 +369,7 @@ theorem IsOrthomodular.orthoProj_self_adjoint (x y : H) :
 theorem IsOrthomodular.orthoProj_perp_iff (x y : H) :
     h (hom.orthoProj M x) y = 0 ↔ h x (hom.orthoProj M y) = 0 := by
   rw [hom.orthoProj_self_adjoint M x y]
+
 theorem IsOrthomodular.orthoProj_idem (x : H) :
     hom.orthoProj M (hom.orthoProj M x) = hom.orthoProj M x :=
   hom.orthoProj_apply_of_mem M (hom.orthoProj_mem M x)
@@ -390,15 +439,20 @@ variable (h han) in
 /-- The closed subspace `Kᵐᵒᵖ ∙ x` generated by a single vector `x : H`. -/
 def spanSingleton (x : H) : ClosedSubspace h han :=
   ⟨Kᵐᵒᵖ ∙ x, isClosedSubmodule_span_singleton han x⟩
+
 lemma spanSingleton_def (x : H) :
     spanSingleton h han x = ⟨Kᵐᵒᵖ ∙ x, isClosedSubmodule_span_singleton han x⟩ := rfl
+
 @[simp] theorem toSubmodule_spanSingleton (x : H) :
     (spanSingleton h han x).toSubmodule = Kᵐᵒᵖ ∙ x := rfl
+
 theorem spanSingleton_le_iff {x : H} {M : ClosedSubspace h han} :
     spanSingleton h han x ≤ M ↔ x ∈ M := Submodule.span_singleton_le_iff_mem x M.toSubmodule
+
 theorem mem_spanSingleton_iff {x y : H} : y ∈ spanSingleton h han x ↔ ∃ a : K, op a • x = y := by
   change y ∈ Kᵐᵒᵖ ∙ x ↔ _; rw [Submodule.mem_span_singleton]
   exact ⟨fun ⟨a, ha⟩ ↦ ⟨a.unop, by simpa only [op_unop] using ha⟩, fun ⟨a, ha⟩ ↦ ⟨op a, ha⟩⟩
+
 theorem spanSingleton_eq_bot_iff {x : H} : spanSingleton h han x = ⊥ ↔ x = 0 := by
   rw [← toSubmodule_injective.eq_iff, toSubmodule_spanSingleton, toSubmodule_bot,
     Submodule.span_singleton_eq_bot]
@@ -508,9 +562,12 @@ variable {h : StarHermitianForm K H} {han : IsAnisotropic h}
 variable (h han) in
 /-- Construct a point in `Projective h han` from a nonzero vector `x : H`. -/
 def mk (x : H) (hx : x ≠ 0) : Projective h han := ⟨Projectivization.mk Kᵐᵒᵖ x hx⟩
+
 lemma mk_def (x : H) (hx : x ≠ 0) : mk h han x hx = ⟨Projectivization.mk Kᵐᵒᵖ x hx⟩ := rfl
+
 @[simp] theorem submodule_mk (x : H) (hx : x ≠ 0) :
     (mk h han x hx).pt.submodule = Kᵐᵒᵖ ∙ x := Projectivization.submodule_mk x hx
+
 theorem mk_submodule_le_iff (x : H) (hx : x ≠ 0) (M : Submodule Kᵐᵒᵖ H) :
     (mk h han x hx).pt.submodule ≤ M ↔ x ∈ M := by
   rw [submodule_mk, Submodule.span_singleton_le_iff_mem]
@@ -542,11 +599,14 @@ instance instOrthoset : Orthoset (Projective h han) where
 
 theorem mk_rep (p : Projective h han) : mk h han p.pt.rep p.pt.rep_ne_zero = p := by
   ext1; exact p.pt.mk_rep
+
 theorem perp_iff_rep {p q : Projective h han} : p ⊥ₒ q ↔ h p.pt.rep q.pt.rep = 0 := by
   simpa only [mk_rep] using
     perp_mk_iff (h := h) (han := han) p.pt.rep_ne_zero q.pt.rep_ne_zero
+
 theorem perp_iff_submodule {p q : Projective h han} :
     p ⊥ₒ q ↔ ∀ u ∈ p.pt.submodule, ∀ v ∈ q.pt.submodule, h u v = 0 := Iff.rfl
+
 instance instNonempty [Nontrivial H] : Nonempty (Projective h han) :=
   let ⟨x, hx⟩ := exists_ne (0 : H); ⟨mk h han x hx⟩
 

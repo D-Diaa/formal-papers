@@ -12,36 +12,30 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 
 /-!
-# Endoscopic Hecke Polynomials, Hodge–Tate Weight Shifts, and Polarized Peeling
+# Endoscopic Hecke Coefficient Reciprocity and Polarized Peeling
 
-This module develops the algebraic, combinatorial, and representation-theoretic foundations of the
-canonical Shin / Morel / Chenevier–Harris even-rank-to-odd-rank unitary endoscopic transfer
-`U(n) × U(1) → U(n + 1)` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This module develops algebraic and representation-theoretic ingredients for the unitary endoscopic
+transfer `U(n) × U(1) → U(n + 1)`:
 
-1. **Section 1 (Endoscopic Hecke Polynomials, Reciprocity & Weight Shifts)**:
-   * `endoscopicParity_odd`, `rescaledHeckeCoeff`, `endoscopicAdjoinHecke`,
-     `eichlerShimuraHeckePoly_rescaledHeckeCoeff`,
-     `eichlerShimuraHeckePoly_endoscopicAdjoinHecke`,
-     `eichlerShimuraHeckePoly_endoscopicAdjoin_rescaled`, `endoscopicAdjoinHecke_conjugateDual`:
-     rescaled and rank-1-adjoined Eichler–Shimura Hecke coefficients multiplying the polynomial by
-     `scaleRoots a` and `X - C b` while preserving conjugate-dual reciprocity when `a * a_bar = q`
-     and `b * b_bar = q ^ n`.
-   * `shiftedJumps`, `endoscopicAdjoinJumps`, `endoscopicWeight`, `twistShift`, `adjoinJump`,
-     `twistShift_add_conjugate`, `adjoinJump_add_conjugate`, `adjoinJump_ne_of_ne`,
-     `jumps_endoscopicWeight`, `adjoinJump_notMem_shifted_jumps`: explicit odd-rank `Weight E`
-     realizing `(jumps κ n σ).map (· + twistShift c σ) + {adjoinJump}` unconditionally with
-     automatic regularity and conjugate symmetry.
-2. **Section 2 (Direct-Sum Polarized Block-Diagonal Peeling & Frobenius Extraction)**:
-   * `scalarCharRep`, `twistRep_eq_twistByChar`, `twistRep_inv_cancel`, `twistRep_cancel_inv`,
-     `isConjugateSelfDual_twistRep`, `isConjugateSelfDual_untwistRep`,
-     `isConjugateSelfDual_scalarCharRep_iff`, `isConjugateSelfDual_directSumRep`,
-     `isConjugateSelfDual_peel_of_coprime_charpoly`: conjugate-self-dual character twisting,
-     untwisting, and automatic block-diagonalization of any polarization `J` on `directSumRep ρ₁ ρ₂`
-     from coprime characteristic polynomials at a single element `s`.
-   * `evenRank_peel_charpoly_trace_det_of_coprime`, `evenRank_polarized_peel_of_coprime`: peels
-     `X - C b` via `SeedFrobeniusMatch.charpoly_trace_det_endoscopic_split_of_coprime` and untwists
-     by `ψ⁻¹`, recovering exact rank-`n` charpoly, trace, determinant, induced polarization
-     `J_even`, and conjugate-place reciprocity.
+## Main definitions and results
+
+1. **Section 1 (Endoscopic Hecke Coefficients & Reciprocity)**:
+   * `endoscopicParity_odd`: parity shift from even rank `n` to odd rank `n + 1`.
+   * `rescaledHeckeCoeff`, `endoscopicAdjoinHecke`: rescaled and rank-1-adjoined Hecke coefficient
+     sequences.
+   * `endoscopicAdjoinHecke_conjugateDual`: preservation of conjugate-self-dual Hecke reciprocity
+     `T (n + 1) * T_bar j = T (n + 1 - j)` when `a * a_bar = q` and `b * b_bar = q ^ n`.
+2. **Section 2 (Direct-Sum Polarized Block-Diagonal Peeling)**:
+   * `scalarCharRep`, `trace_scalarCharRep`, `det_scalarCharRep`, `charpoly_scalarCharRep`:
+     rank-1 scalar matrix representations and their trace, determinant, and characteristic
+     polynomial.
+   * `twistRep_inv_cancel`, `twistRep_cancel_inv`, `isConjugateSelfDual_twistRep`,
+     `isConjugateSelfDual_untwistRep`, `isConjugateSelfDual_scalarCharRep_iff`,
+     `isConjugateSelfDual_directSumRep`: conjugate-self-dual character twisting, untwisting,
+     rank-1 characterization, and block-diagonal direct-sum assembly.
+   * `isConjugateSelfDual_peel_of_coprime_charpoly`: automatic block-diagonalization of a
+     polarization `J` on `directSumRep ρ₁ ρ₂` into polarizations on each summand from coprime
+     characteristic polynomials at a single element `s`.
 
 ## References
 
@@ -65,7 +59,7 @@ open Matrix _root_.Polynomial Finset
 open PaperLib
 open PaperLib.GaloisLatticeReduction PaperLib.Transfer
 
-/-! ## Section 1: Endoscopic `U(n) × U(1) → U(n + 1)` Hecke Polynomials, Weights & Jumps -/
+/-! ## Section 1: Endoscopic `U(n) × U(1) → U(n + 1)` Hecke Coefficients & Reciprocity -/
 
 section EndoscopicHeckeAndWeights
 
@@ -217,7 +211,7 @@ end EndoscopicWeightCombinatorics
 
 end EndoscopicHeckeAndWeights
 
-/-! ## Section 2: Direct-Sum Polarized Block-Diagonal Peeling & Frobenius Extraction -/
+/-! ## Section 2: Direct-Sum Polarized Block-Diagonal Peeling -/
 
 section DirectSumAndPolarizedDescent
 

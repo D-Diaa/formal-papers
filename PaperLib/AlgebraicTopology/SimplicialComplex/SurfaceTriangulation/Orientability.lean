@@ -75,6 +75,7 @@ def IsCombinatoriallyOrientable (K : AbstractSimplicialComplex ι) : Prop :=
     (∀ a b c d : ι, a ≠ b → a ≠ c → b ≠ c → a ≠ d → b ≠ d → c ≠ d →
       (∃ σ ∈ K, (σ : Set ι) = {a, b, c}) → (∃ τ ∈ K, (τ : Set ι) = {a, b, d}) →
       o a b c ≠ o a b d)
+
 theorem isCombinatoriallyOrientable_def (K : AbstractSimplicialComplex ι) :
     K.IsCombinatoriallyOrientable ↔
       ∃ o : ι → ι → ι → Bool,
@@ -83,6 +84,7 @@ theorem isCombinatoriallyOrientable_def (K : AbstractSimplicialComplex ι) :
         (∀ a b c d : ι, a ≠ b → a ≠ c → b ≠ c → a ≠ d → b ≠ d → c ≠ d →
           (∃ σ ∈ K, (σ : Set ι) = {a, b, c}) → (∃ τ ∈ K, (τ : Set ι) = {a, b, d}) →
           o a b c ≠ o a b d) := by rfl
+
 @[simp, grind =]
 theorem isCombinatoriallyOrientable_iff :
     K.IsCombinatoriallyOrientable ↔
@@ -178,6 +180,7 @@ private lemma boundary_apply_interior_edge [LinearOrder ι]
   exact hmap.trans (by ring)
 
 private def boolSign (b : Bool) : ℤ := if b then 1 else -1
+
 private def invParity [LinearOrder ι] (a b c : ι) : Bool :=
   xor (xor (decide (b < a)) (decide (c < a))) (decide (c < b))
 
@@ -396,12 +399,15 @@ variable {ι κ : Type*} {K : AbstractSimplicialComplex ι} {L : AbstractSimplic
 /-- A combinatorial sphere triangulation: closed, orientable, with $\chi(K) = 2$. -/
 def IsSphereTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsClosedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 2
+
 theorem isSphereTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsSphereTriangulation ↔
       K.IsClosedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 2 := by rfl
+
 @[simp, grind =]
 theorem isSphereTriangulation_iff : K.IsSphereTriangulation ↔
     K.IsClosedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 2 := by rfl
+
 theorem isSphereTriangulation_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsSphereTriangulation ↔ K.IsSphereTriangulation := by
@@ -412,12 +418,15 @@ theorem isSphereTriangulation_iff_of_simplicialEquiv
 /-- A combinatorial disk triangulation: once-punctured, orientable, with $\chi(K) = 1$. -/
 def IsDiskTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsOncePuncturedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 1
+
 theorem isDiskTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsDiskTriangulation ↔ K.IsOncePuncturedSurfaceTriangulation ∧
       K.IsCombinatoriallyOrientable ∧ K.eulerChar = 1 := by rfl
+
 @[simp, grind =]
 theorem isDiskTriangulation_iff : K.IsDiskTriangulation ↔ K.IsOncePuncturedSurfaceTriangulation ∧
     K.IsCombinatoriallyOrientable ∧ K.eulerChar = 1 := by rfl
+
 theorem isDiskTriangulation_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsDiskTriangulation ↔ K.IsDiskTriangulation := by
@@ -428,12 +437,15 @@ theorem isDiskTriangulation_iff_of_simplicialEquiv
 /-- A combinatorial real projective plane triangulation: closed, non-orientable, $\chi = 1$. -/
 def IsProjectivePlaneTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 1
+
 theorem isProjectivePlaneTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsProjectivePlaneTriangulation ↔
       K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 1 := by rfl
+
 @[simp, grind =]
 theorem isProjectivePlaneTriangulation_iff : K.IsProjectivePlaneTriangulation ↔
     K.IsClosedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 1 := by rfl
+
 theorem isProjectivePlaneTriangulation_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsProjectivePlaneTriangulation ↔ K.IsProjectivePlaneTriangulation := by
@@ -444,13 +456,16 @@ theorem isProjectivePlaneTriangulation_iff_of_simplicialEquiv
 /-- A combinatorial Möbius band triangulation: once-punctured, non-orientable, $\chi = 0$. -/
 def IsMobiusBandTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsOncePuncturedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0
+
 theorem isMobiusBandTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsMobiusBandTriangulation ↔ K.IsOncePuncturedSurfaceTriangulation ∧
       ¬ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 := by rfl
+
 @[simp, grind =]
 theorem isMobiusBandTriangulation_iff : K.IsMobiusBandTriangulation ↔
     K.IsOncePuncturedSurfaceTriangulation ∧ ¬ K.IsCombinatoriallyOrientable ∧
       K.eulerChar = 0 := by rfl
+
 theorem isMobiusBandTriangulation_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsMobiusBandTriangulation ↔ K.IsMobiusBandTriangulation := by
@@ -461,12 +476,15 @@ theorem isMobiusBandTriangulation_iff_of_simplicialEquiv
 /-- A combinatorial torus triangulation: closed, orientable, with $\chi(K) = 0$. -/
 def IsTorusTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsClosedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0
+
 theorem isTorusTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsTorusTriangulation ↔
       K.IsClosedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 := by rfl
+
 @[simp, grind =]
 theorem isTorusTriangulation_iff : K.IsTorusTriangulation ↔
     K.IsClosedSurfaceTriangulation ∧ K.IsCombinatoriallyOrientable ∧ K.eulerChar = 0 := by rfl
+
 theorem isTorusTriangulation_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsTorusTriangulation ↔ K.IsTorusTriangulation := by

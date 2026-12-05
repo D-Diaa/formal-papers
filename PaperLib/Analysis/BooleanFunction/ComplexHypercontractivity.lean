@@ -705,9 +705,11 @@ second-order condition for $L^p \to L^q$ contractivity of $T_z$ if for all $w \i
 $(q - 2)(\mathrm{Re}(wz))^2 + \|wz\|^2 \le (p - 2)(\mathrm{Re}\, w)^2 + \|w\|^2$. -/
 def IsWeisslerQuadraticBound (p q : ℝ) (z : ℂ) : Prop :=
   ∀ w : ℂ, (q - 2) * (w * z).re ^ 2 + ‖w * z‖ ^ 2 ≤ (p - 2) * w.re ^ 2 + ‖w‖ ^ 2
+
 lemma isWeisslerQuadraticBound_def (p q : ℝ) (z : ℂ) :
     IsWeisslerQuadraticBound p q z =
       (∀ w : ℂ, (q - 2) * (w * z).re ^ 2 + ‖w * z‖ ^ 2 ≤ (p - 2) * w.re ^ 2 + ‖w‖ ^ 2) := rfl
+
 @[simp, grind =] lemma isWeisslerQuadraticBound_iff {p q : ℝ} {z : ℂ} :
     IsWeisslerQuadraticBound p q z ↔
       ∀ w : ℂ, (q - 2) * (w * z).re ^ 2 + ‖w * z‖ ^ 2 ≤ (p - 2) * w.re ^ 2 + ‖w‖ ^ 2 := Iff.rfl
@@ -840,10 +842,12 @@ def WeisslerConjecture (p q : ℝ) : Prop :=
   ∀ z : ℂ, ‖z‖ ≤ 1 →
     ((∀ (n : ℕ) (f : Ω[Fin n] → ℂ), cubeLpNormC q (complexNoiseOp z f) ≤ cubeLpNormC p f) ↔
       IsWeisslerQuadraticBound p q z)
+
 lemma weisslerConjecture_def (p q : ℝ) :
     WeisslerConjecture p q = (∀ z : ℂ, ‖z‖ ≤ 1 →
       ((∀ (n : ℕ) (f : Ω[Fin n] → ℂ), cubeLpNormC q (complexNoiseOp z f) ≤ cubeLpNormC p f) ↔
         IsWeisslerQuadraticBound p q z)) := rfl
+
 @[simp, grind =] lemma weisslerConjecture_iff {p q : ℝ} :
     WeisslerConjecture p q ↔ ∀ z : ℂ, ‖z‖ ≤ 1 →
       ((∀ (n : ℕ) (f : Ω[Fin n] → ℂ), cubeLpNormC q (complexNoiseOp z f) ≤ cubeLpNormC p f) ↔

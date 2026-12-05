@@ -176,10 +176,13 @@ over `A : Set ℕ`. -/
 @[expose]
 def closedSpanSeq (e : ℕ → X) (A : Set ℕ) : ClosedSubmodule 𝕜 X :=
   (Submodule.span 𝕜 (e '' A)).closure
+
 theorem closedSpanSeq_def (e : ℕ → X) (A : Set ℕ) :
     closedSpanSeq 𝕜 e A = (Submodule.span 𝕜 (e '' A)).closure := rfl
+
 @[simp, grind =] theorem coe_closedSpanSeq (e : ℕ → X) (A : Set ℕ) :
     (closedSpanSeq 𝕜 e A : Set X) = closure (Submodule.span 𝕜 (e '' A) : Set X) := rfl
+
 @[simp, grind =] theorem toSubmodule_closedSpanSeq (e : ℕ → X) (A : Set ℕ) :
     (closedSpanSeq 𝕜 e A).toSubmodule = (Submodule.span 𝕜 (e '' A)).topologicalClosure := rfl
 
@@ -196,8 +199,10 @@ variable (𝕜) in
 @[expose]
 def closedSpanCantor (e : ℕ → X) (x : ℕ → Bool) : ClosedSubmodule 𝕜 X :=
   closedSpanSeq 𝕜 e {n : ℕ | x n = true}
+
 theorem closedSpanCantor_def (e : ℕ → X) :
     closedSpanCantor 𝕜 e = fun x ↦ closedSpanSeq 𝕜 e {n : ℕ | x n = true} := rfl
+
 @[simp, grind =] theorem closedSpanCantor_apply (e : ℕ → X) (x : ℕ → Bool) :
     closedSpanCantor 𝕜 e x = closedSpanSeq 𝕜 e {n : ℕ | x n = true} := rfl
 
@@ -264,14 +269,19 @@ variable {𝕜 X : Type*} [Semiring 𝕜] [AddCommMonoid X] [TopologicalSpace X]
 a continuous `𝕜`-linear equivalence `Y ≃L[𝕜] Z`. -/
 @[expose]
 def IsomorphicRel (Y Z : ClosedSubmodule 𝕜 X) : Prop := Nonempty (Y ≃L[𝕜] Z)
+
 theorem isomorphicRel_def (Y Z : ClosedSubmodule 𝕜 X) :
     IsomorphicRel Y Z = Nonempty (Y ≃L[𝕜] Z) := rfl
+
 @[simp, grind =] theorem isomorphicRel_iff {Y Z : ClosedSubmodule 𝕜 X} :
     IsomorphicRel Y Z ↔ Nonempty (Y ≃L[𝕜] Z) := Iff.rfl
+
 @[refl] theorem isomorphicRel_refl (Y : ClosedSubmodule 𝕜 X) : IsomorphicRel Y Y :=
   ⟨ContinuousLinearEquiv.refl 𝕜 Y⟩
+
 @[symm] theorem isomorphicRel_symm {Y Z : ClosedSubmodule 𝕜 X} (h : IsomorphicRel Y Z) :
     IsomorphicRel Z Y := let ⟨T⟩ := h; ⟨T.symm⟩
+
 @[trans] theorem isomorphicRel_trans {Y Z W : ClosedSubmodule 𝕜 X}
     (h₁ : IsomorphicRel Y Z) (h₂ : IsomorphicRel Z W) : IsomorphicRel Y W :=
   let ⟨T₁⟩ := h₁; let ⟨T₂⟩ := h₂; ⟨T₁.trans T₂⟩

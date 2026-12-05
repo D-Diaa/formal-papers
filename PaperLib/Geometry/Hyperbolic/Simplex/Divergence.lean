@@ -124,6 +124,7 @@ private lemma intOn_const_simplex (n : ℕ) (c : ℝ) :
   integrableOn_const (hs := (isCompact_stdSimplexSet n).measure_lt_top.ne)
 
 private lemma eta_fin2 (u : Fin 2 → ℝ) : ![u 0, u 1] = u := by ext i; fin_cases i <;> rfl
+
 private lemma eta_fin3 (u : Fin 3 → ℝ) : ![u 0, u 1, u 2] = u := by ext i; fin_cases i <;> rfl
 
 private lemma mem_stdSimplexSet_two_iff (x y : ℝ) :

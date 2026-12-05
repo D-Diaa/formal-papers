@@ -46,12 +46,15 @@ theorem card_symmDiff_eq_one_iff {A B : Finset α} :
     #(symmDiff A B) = 1 ↔ ∃ x : α, B = symmDiff A {x} := by
   rw [card_eq_one]; exact ⟨fun ⟨x, hx⟩ ↦ ⟨x, by rw [← hx, symmDiff_symmDiff_cancel_left]⟩,
     fun ⟨x, hB⟩ ↦ ⟨x, by rw [hB, symmDiff_symmDiff_cancel_left]⟩⟩
+
 /-- Symmetric difference with `{x}` deletes `x` when `x ∈ A`. -/
 theorem symmDiff_singleton_of_mem {A : Finset α} {x : α} (hx : x ∈ A) :
     symmDiff A {x} = A.erase x := by ext y; by_cases hy : y = x <;> simp [mem_symmDiff, hy, hx]
+
 /-- Symmetric difference with `{x}` inserts `x` when `x ∉ A`. -/
 theorem symmDiff_singleton_of_notMem {A : Finset α} {x : α} (hx : x ∉ A) :
     symmDiff A {x} = insert x A := by ext y; by_cases hy : y = x <;> simp [mem_symmDiff, hy, hx]
+
 private lemma card_symmDiff_erase_self {A : Finset α} {x : α} (hx : x ∈ A) :
     #(symmDiff (A.erase x) A) = 1 := by
   rw [symmDiff_comm, card_symmDiff_eq_one_iff]; exact ⟨x, (symmDiff_singleton_of_mem hx).symm⟩
@@ -62,43 +65,57 @@ variable {α β : Type*} [DecidableEq α] [Fintype α]
 /-- The closed neighborhood `N[𝒜]` of `𝒜` in the Boolean cube `Finset α`. -/
 def cubeClosedNhd (𝒜 : Finset (Finset α)) : Finset (Finset α) :=
   univ.filter fun B ↦ B ∈ 𝒜 ∨ ∃ A ∈ 𝒜, #(symmDiff A B) = 1
+
 theorem cubeClosedNhd_def (𝒜 : Finset (Finset α)) :
     cubeClosedNhd 𝒜 = univ.filter fun B ↦ B ∈ 𝒜 ∨ ∃ A ∈ 𝒜, #(symmDiff A B) = 1 := rfl
+
 @[simp, grind =] theorem mem_cubeClosedNhd {𝒜 : Finset (Finset α)} {B : Finset α} :
     B ∈ cubeClosedNhd 𝒜 ↔ B ∈ 𝒜 ∨ ∃ A ∈ 𝒜, #(symmDiff A B) = 1 := by simp [cubeClosedNhd_def]
+
 /-- Every family `𝒜` is contained in its Boolean-cube closed neighborhood. -/
 theorem subset_cubeClosedNhd (𝒜 : Finset (Finset α)) : 𝒜 ⊆ cubeClosedNhd 𝒜 :=
   fun _ hB ↦ mem_cubeClosedNhd.mpr (Or.inl hB)
+
 /-- Monotonicity of `Finset.cubeClosedNhd` with respect to family inclusion. -/
 theorem cubeClosedNhd_mono {𝒜 ℬ : Finset (Finset α)} (h : 𝒜 ⊆ ℬ) :
     cubeClosedNhd 𝒜 ⊆ cubeClosedNhd ℬ := fun _ hB ↦
   mem_cubeClosedNhd.mpr <| (mem_cubeClosedNhd.mp hB).elim (Or.inl ∘ @h _)
     fun ⟨A, hA, hd⟩ ↦ Or.inr ⟨A, h hA, hd⟩
+
 @[simp] theorem cubeClosedNhd_empty : cubeClosedNhd (∅ : Finset (Finset α)) = ∅ := by ext B; simp
+
 /-- `Finset.cubeClosedNhd` distributes over binary union. -/
 theorem cubeClosedNhd_union (𝒜 ℬ : Finset (Finset α)) :
     cubeClosedNhd (𝒜 ∪ ℬ) = cubeClosedNhd 𝒜 ∪ cubeClosedNhd ℬ := by
   ext B; simp only [mem_cubeClosedNhd, mem_union, or_and_right, exists_or]; exact or_or_or_comm
+
 /-- The external vertex boundary `∂_V 𝒜 = cubeClosedNhd 𝒜 \ 𝒜` in the Boolean cube. -/
 def cubeVertexBoundary (𝒜 : Finset (Finset α)) : Finset (Finset α) := cubeClosedNhd 𝒜 \ 𝒜
+
 theorem cubeVertexBoundary_def (𝒜 : Finset (Finset α)) :
     cubeVertexBoundary 𝒜 = cubeClosedNhd 𝒜 \ 𝒜 := rfl
+
 @[simp, grind =] theorem mem_cubeVertexBoundary {𝒜 : Finset (Finset α)} {B : Finset α} :
     B ∈ cubeVertexBoundary 𝒜 ↔ (∃ A ∈ 𝒜, #(symmDiff A B) = 1) ∧ B ∉ 𝒜 := by
   rw [cubeVertexBoundary_def, mem_sdiff, mem_cubeClosedNhd]; tauto
+
 @[simp] theorem cubeVertexBoundary_empty : cubeVertexBoundary (∅ : Finset (Finset α)) = ∅ := by
   ext B; simp
+
 /-- `𝒜` and `cubeVertexBoundary 𝒜` are disjoint. -/
 theorem disjoint_cubeVertexBoundary (𝒜 : Finset (Finset α)) : Disjoint 𝒜 (cubeVertexBoundary 𝒜) :=
   cubeVertexBoundary_def 𝒜 ▸ disjoint_sdiff_self_right
+
 /-- Disjoint union decomposition `𝒜 ∪ cubeVertexBoundary 𝒜 = cubeClosedNhd 𝒜`. -/
 theorem union_cubeVertexBoundary (𝒜 : Finset (Finset α)) :
     𝒜 ∪ cubeVertexBoundary 𝒜 = cubeClosedNhd 𝒜 :=
   cubeVertexBoundary_def 𝒜 ▸ union_sdiff_of_subset (subset_cubeClosedNhd 𝒜)
+
 /-- Cardinality decomposition `#𝒜 + #(cubeVertexBoundary 𝒜) = #(cubeClosedNhd 𝒜)`. -/
 theorem card_add_card_cubeVertexBoundary (𝒜 : Finset (Finset α)) :
     #𝒜 + #(cubeVertexBoundary 𝒜) = #(cubeClosedNhd 𝒜) := by
   rw [← card_union_of_disjoint (disjoint_cubeVertexBoundary 𝒜), union_cubeVertexBoundary]
+
 /-- `Finset.cubeClosedNhd` commutes with ground-type equivalences via `Equiv.finsetCongr`. -/
 theorem cubeClosedNhd_map_finsetCongr [DecidableEq β] [Fintype β] (e : α ≃ β)
     (𝒜 : Finset (Finset α)) : cubeClosedNhd (𝒜.map e.finsetCongr.toEmbedding) =
@@ -110,28 +127,35 @@ theorem cubeClosedNhd_map_finsetCongr [DecidableEq β] [Fintype β] (e : α ≃ 
       ext y; simp [mem_symmDiff]]; simp [Equiv.finsetCongr_apply]
   simp only [mem_cubeClosedNhd, mem_map, Equiv.coe_toEmbedding, e.finsetCongr.injective.eq_iff,
     exists_eq_right, exists_exists_and_eq_and, hsymm]
+
 /-- `Finset.cubeVertexBoundary` commutes with ground-type equivalences via `Equiv.finsetCongr`. -/
 theorem cubeVertexBoundary_map_finsetCongr [DecidableEq β] [Fintype β] (e : α ≃ β)
     (𝒜 : Finset (Finset α)) : cubeVertexBoundary (𝒜.map e.finsetCongr.toEmbedding) =
       (cubeVertexBoundary 𝒜).map e.finsetCongr.toEmbedding := by
   rw [cubeVertexBoundary_def, cubeVertexBoundary_def, cubeClosedNhd_map_finsetCongr, map_sdiff]
+
 /-- Characteristic-function equivalence `Finset α ≃ (α → Bool)` (`fun s i ↦ decide (i ∈ s)`). -/
 def boolIndicatorEquiv : Finset α ≃ (α → Bool) where
   toFun s i := decide (i ∈ s)
   invFun f := univ.filter fun i ↦ f i = true
   left_inv s := by ext i; simp
   right_inv f := by ext i; simp
+
 theorem boolIndicatorEquiv_def (s : Finset α) :
     boolIndicatorEquiv s = fun i ↦ decide (i ∈ s) := rfl
+
 @[simp, grind =] theorem boolIndicatorEquiv_apply (s : Finset α) (i : α) :
     boolIndicatorEquiv s i = decide (i ∈ s) := rfl
+
 @[simp, grind =] theorem boolIndicatorEquiv_symm_apply (f : α → Bool) :
     boolIndicatorEquiv.symm f = univ.filter fun i ↦ f i = true := rfl
+
 @[simp] theorem hammingDist_boolIndicatorEquiv (A B : Finset α) :
     hammingDist (boolIndicatorEquiv A) (boolIndicatorEquiv B) = #(symmDiff A B) := by
   rw [hammingDist]; congr 1; ext i
   simp only [mem_filter, mem_univ, true_and, boolIndicatorEquiv_apply, ne_eq, decide_eq_decide,
     mem_symmDiff]; tauto
+
 /-- Adjacency in `SimpleGraph.indexedHypercubeGraph α` under `boolIndicatorEquiv` is
 equivalent to `#(symmDiff A B) = 1`. -/
 @[grind =] theorem indexedHypercubeGraph_adj_boolIndicatorEquiv (A B : Finset α) :
@@ -139,6 +163,7 @@ equivalent to `#(symmDiff A B) = 1`. -/
       #(symmDiff A B) = 1 := by
   rw [SimpleGraph.indexedHypercubeGraph_eq_hammingGraph,
     SimpleGraph.hammingGraph_adj_iff_hammingDist_eq_one, hammingDist_boolIndicatorEquiv]
+
 /-- The exterior vertex boundary of `boolIndicatorEquiv '' 𝒜` in
 `SimpleGraph.indexedHypercubeGraph α` has cardinality `#(cubeVertexBoundary 𝒜)`. -/
 theorem ncard_extBoundarySet_indexedHypercubeGraph_boolIndicatorEquiv (𝒜 : Finset (Finset α)) :
@@ -160,10 +185,13 @@ section SimplicialOrder
 variable {α β : Type*} [LinearOrder α]
 /-- The simplicial (Hales--Jewett) strict linear order: `#A < #B ∨ (#A = #B ∧ lexLt A B)`. -/
 def simplicialLt (A B : Finset α) : Prop := #A < #B ∨ (#A = #B ∧ lexLt A B)
+
 theorem simplicialLt_def (A B : Finset α) :
     simplicialLt A B = (#A < #B ∨ (#A = #B ∧ lexLt A B)) := rfl
+
 @[grind =] theorem simplicialLt_iff {A B : Finset α} :
     simplicialLt A B ↔ #A < #B ∨ (#A = #B ∧ lexLt A B) := Iff.rfl
+
 /-- Decidability of `Finset.simplicialLt`. -/
 @[instance_reducible]
 def decidableRelSimplicialLt : DecidableRel (simplicialLt : Finset α → Finset α → Prop) :=
@@ -172,8 +200,10 @@ attribute [instance] decidableRelSimplicialLt
 /-- Irreflexivity of `Finset.simplicialLt`. -/
 theorem simplicialLt_irrefl (A : Finset α) : ¬ simplicialLt A A :=
   fun h ↦ h.elim (lt_irrefl _) fun ⟨_, hlex⟩ ↦ lexLt_irrefl A hlex
+
 /-- `Std.Irrefl` instance for `Finset.simplicialLt`. -/
 instance instIrreflSimplicialLt : Std.Irrefl (simplicialLt (α := α)) := ⟨simplicialLt_irrefl⟩
+
 /-- Transitivity of `Finset.simplicialLt`. -/
 theorem simplicialLt_trans {A B C : Finset α} (hAB : simplicialLt A B) (hBC : simplicialLt B C) :
     simplicialLt A C := by
@@ -182,14 +212,18 @@ theorem simplicialLt_trans {A B C : Finset α} (hAB : simplicialLt A B) (hBC : s
   · exact Or.inl (heq₂ ▸ hlt₁)
   · exact Or.inl (heq₁.symm ▸ hlt₂)
   · exact Or.inr ⟨heq₁.trans heq₂, lexLt_trans hlex₁ hlex₂⟩
+
 /-- `IsTrans` instance for `Finset.simplicialLt`. -/
 instance instIsTransSimplicialLt : IsTrans (Finset α) simplicialLt :=
   ⟨fun _ _ _ ↦ simplicialLt_trans⟩
+
 /-- Asymmetry of `Finset.simplicialLt`. -/
 theorem simplicialLt_asymm {A B : Finset α} (h : simplicialLt A B) : ¬ simplicialLt B A :=
   fun hBA ↦ simplicialLt_irrefl A (simplicialLt_trans h hBA)
+
 /-- `Std.Asymm` instance for `Finset.simplicialLt`. -/
 instance instAsymmSimplicialLt : Std.Asymm (simplicialLt (α := α)) := ⟨fun _ _ ↦ simplicialLt_asymm⟩
+
 /-- Trichotomy of `Finset.simplicialLt`. -/
 theorem simplicialLt_trichotomous (A B : Finset α) :
     simplicialLt A B ∨ A = B ∨ simplicialLt B A :=
@@ -197,13 +231,16 @@ theorem simplicialLt_trichotomous (A B : Finset α) :
     (fun heq ↦ (lexLt_trichotomous A B).elim (fun hAB ↦ Or.inl (Or.inr ⟨heq, hAB⟩)) fun h' ↦
       h'.elim (Or.inr ∘ Or.inl) fun hBA ↦ Or.inr (Or.inr (Or.inr ⟨heq.symm, hBA⟩)))
     (Or.inr ∘ Or.inr ∘ Or.inl)
+
 /-- `Std.Trichotomous` instance for `Finset.simplicialLt`. -/
 instance instTrichotomousSimplicialLt :
     Std.Trichotomous (simplicialLt : Finset α → Finset α → Prop) where
   trichotomous A B hAB hBA := (simplicialLt_trichotomous A B).elim (fun h ↦ (hAB h).elim)
     fun h ↦ h.elim id fun h' ↦ (hBA h').elim
+
 /-- `IsStrictTotalOrder` instance for `Finset.simplicialLt`. -/
 instance instIsStrictTotalOrderSimplicialLt : IsStrictTotalOrder (Finset α) simplicialLt where
+
 /-- Order embeddings preserve and reflect `Finset.lexLt`. -/
 theorem lexLt_map_orderEmbedding [LinearOrder β] (f : α ↪o β) {A B : Finset α} :
     lexLt (A.map f.toEmbedding) (B.map f.toEmbedding) ↔ lexLt A B := by
@@ -219,19 +256,25 @@ theorem lexLt_map_orderEmbedding [LinearOrder β] (f : α ↪o β) {A B : Finset
   · exact hAB
   · exact (lexLt_irrefl _ h).elim
   · exact (lexLt_asymm h (hfwd hBA)).elim
+
 /-- Order embeddings preserve and reflect `Finset.simplicialLt`. -/
 theorem simplicialLt_map_orderEmbedding [LinearOrder β] (f : α ↪o β) {A B : Finset α} :
     simplicialLt (A.map f.toEmbedding) (B.map f.toEmbedding) ↔ simplicialLt A B := by
   simp only [simplicialLt_iff, card_map, lexLt_map_orderEmbedding]
+
 /-- Downward closure of a finite set family under `Finset.simplicialLt`. -/
 def IsSimplicialInitSeg (𝒜 : Finset (Finset α)) : Prop :=
   ∀ ⦃A B⦄, B ∈ 𝒜 → simplicialLt A B → A ∈ 𝒜
+
 theorem isSimplicialInitSeg_def (𝒜 : Finset (Finset α)) :
     IsSimplicialInitSeg 𝒜 = ∀ ⦃A B⦄, B ∈ 𝒜 → simplicialLt A B → A ∈ 𝒜 := rfl
+
 @[grind =] theorem isSimplicialInitSeg_iff {𝒜 : Finset (Finset α)} :
     IsSimplicialInitSeg 𝒜 ↔ ∀ ⦃A B⦄, B ∈ 𝒜 → simplicialLt A B → A ∈ 𝒜 := Iff.rfl
+
 @[simp] theorem isSimplicialInitSeg_empty : IsSimplicialInitSeg (∅ : Finset (Finset α)) :=
   fun _ _ hB ↦ (notMem_empty _ hB).elim
+
 /-- Any two simplicial initial segments over the same linearly ordered type are comparable. -/
 theorem IsSimplicialInitSeg.total {ℐ 𝒥 : Finset (Finset α)}
     (hℐ : IsSimplicialInitSeg ℐ) (h𝒥 : IsSimplicialInitSeg 𝒥) : ℐ ⊆ 𝒥 ∨ 𝒥 ⊆ ℐ := by
@@ -241,16 +284,19 @@ theorem IsSimplicialInitSeg.total {ℐ 𝒥 : Finset (Finset α)}
   · exact hA.2 (h𝒥 hB.1 hAB)
   · exact hB.2 hA.1
   · exact hB.2 (hℐ hA.1 hBA)
+
 /-- Two simplicial initial segments of equal cardinality are equal. -/
 theorem IsSimplicialInitSeg.eq_of_card_eq {ℐ 𝒥 : Finset (Finset α)}
     (hℐ : IsSimplicialInitSeg ℐ) (h𝒥 : IsSimplicialInitSeg 𝒥) (hcard : #ℐ = #𝒥) : ℐ = 𝒥 :=
   (hℐ.total h𝒥).elim (fun h ↦ eq_of_subset_of_card_le h hcard.ge)
     fun h ↦ (eq_of_subset_of_card_le h hcard.le).symm
+
 /-- Binary unions of simplicial initial segments are simplicial initial segments. -/
 theorem IsSimplicialInitSeg.union {ℐ 𝒥 : Finset (Finset α)}
     (hℐ : IsSimplicialInitSeg ℐ) (h𝒥 : IsSimplicialInitSeg 𝒥) : IsSimplicialInitSeg (ℐ ∪ 𝒥) :=
   fun _ _ hB hlt ↦ (mem_union.mp hB).elim (fun h ↦ mem_union_left _ (hℐ h hlt))
     fun h ↦ mem_union_right _ (h𝒥 h hlt)
+
 /-- For two simplicial initial segments `ℐ` and `𝒥`, `#(ℐ ∪ 𝒥) = max #ℐ #𝒥`. -/
 theorem IsSimplicialInitSeg.card_union {ℐ 𝒥 : Finset (Finset α)}
     (hℐ : IsSimplicialInitSeg ℐ) (h𝒥 : IsSimplicialInitSeg 𝒥) : #(ℐ ∪ 𝒥) = max #ℐ #𝒥 :=
@@ -262,14 +308,17 @@ section SimplicialRank
 variable {α : Type*} [Fintype α] [LinearOrder α]
 /-- The simplicial rank of `A : Finset α`, counting subsets strictly below `A` in `simplicialLt`. -/
 def simplicialRank (A : Finset α) : ℕ := #(univ.filter fun B : Finset α ↦ simplicialLt B A)
+
 theorem simplicialRank_def (A : Finset α) :
     simplicialRank A = #(univ.filter fun B : Finset α ↦ simplicialLt B A) := rfl
+
 /-- Every `A : Finset α` satisfies `simplicialRank A < 2 ^ Fintype.card α`. -/
 theorem simplicialRank_lt_two_pow (A : Finset α) : simplicialRank A < 2 ^ Fintype.card α := by
   have hssub : (univ.filter fun B : Finset α ↦ simplicialLt B A) ⊂ univ :=
     (ssubset_iff_of_subset (filter_subset _ _)).mpr
       ⟨A, mem_univ A, fun h ↦ simplicialLt_irrefl A (mem_filter.mp h).2⟩
   exact (card_lt_card hssub).trans_eq (by simp)
+
 /-- `simplicialLt A B` holds if and only if `simplicialRank A < simplicialRank B`. -/
 theorem simplicialLt_iff_simplicialRank_lt {A B : Finset α} :
     simplicialLt A B ↔ simplicialRank A < simplicialRank B := by
@@ -281,11 +330,13 @@ theorem simplicialLt_iff_simplicialRank_lt {A B : Finset α} :
   · exact hAB
   · exact (lt_irrefl _ hlt).elim
   · exact (lt_asymm hlt (hmono hBA)).elim
+
 /-- `Finset.simplicialRank` is injective on `Finset α`. -/
 theorem simplicialRank_injective : Function.Injective (simplicialRank (α := α)) := fun A B heq ↦
   (simplicialLt_trichotomous A B).elim
     (fun hAB ↦ ((simplicialLt_iff_simplicialRank_lt.mp hAB).ne heq).elim) fun h ↦
     h.elim id fun hBA ↦ ((simplicialLt_iff_simplicialRank_lt.mp hBA).ne' heq).elim
+
 /-- The image of `Finset.simplicialRank` over all subsets of `α` is `range (2 ^ Fintype.card α)`. -/
 theorem image_simplicialRank_univ :
     (univ : Finset (Finset α)).image simplicialRank = range (2 ^ Fintype.card α) :=
@@ -294,6 +345,7 @@ theorem image_simplicialRank_univ :
       rcases mem_image.mp hk with ⟨A, -, rfl⟩; exact mem_range.mpr (simplicialRank_lt_two_pow A))
     (by rw [card_image_of_injective _ simplicialRank_injective, card_range, card_univ,
       Fintype.card_finset])
+
 /-- Bijection `Finset α ≃ Fin (2 ^ Fintype.card α)` induced by `Finset.simplicialRank`. -/
 noncomputable def simplicialRankEquiv : Finset α ≃ Fin (2 ^ Fintype.card α) :=
   Equiv.ofBijective (fun A ↦ ⟨simplicialRank A, simplicialRank_lt_two_pow A⟩)
@@ -301,8 +353,10 @@ noncomputable def simplicialRankEquiv : Finset α ≃ Fin (2 ^ Fintype.card α) 
       have hk_mem : k ∈ (univ : Finset (Finset α)).image simplicialRank := by
         rw [image_simplicialRank_univ]; exact mem_range.mpr hk
       rcases mem_image.mp hk_mem with ⟨A, -, rfl⟩; exact ⟨A, rfl⟩⟩
+
 @[simp] theorem coe_simplicialRankEquiv (A : Finset α) :
     (simplicialRankEquiv A : ℕ) = simplicialRank A := rfl
+
 @[simp] theorem simplicialRankEquiv_lt_iff {A B : Finset α} :
     simplicialRankEquiv A < simplicialRankEquiv B ↔ simplicialLt A B :=
   simplicialLt_iff_simplicialRank_lt.symm
@@ -312,11 +366,15 @@ section SimplicialInitSegFin
 /-- The canonical simplicial initial segment `𝒮(n, N)` on `Fin n`. -/
 def simplicialInitSeg (n N : ℕ) : Finset (Finset (Fin n)) :=
   univ.filter fun A ↦ simplicialRank A < N
+
 theorem simplicialInitSeg_def (n N : ℕ) :
     simplicialInitSeg n N = univ.filter fun A ↦ simplicialRank A < N := rfl
+
 @[simp, grind =] theorem mem_simplicialInitSeg {n N : ℕ} {A : Finset (Fin n)} :
     A ∈ simplicialInitSeg n N ↔ simplicialRank A < N := by simp [simplicialInitSeg_def]
+
 @[simp] theorem simplicialInitSeg_zero (n : ℕ) : simplicialInitSeg n 0 = ∅ := by ext A; simp
+
 /-- Exact cardinality of `simplicialInitSeg n N`: `#(simplicialInitSeg n N) = min N (2 ^ n)`. -/
 @[simp] theorem card_simplicialInitSeg (n N : ℕ) : #(simplicialInitSeg n N) = min N (2 ^ n) := by
   have himg : (simplicialInitSeg n N).image simplicialRank = range (min N (2 ^ n)) := by
@@ -327,28 +385,34 @@ theorem simplicialInitSeg_def (n N : ℕ) :
       rw [image_simplicialRank_univ]; simpa using hk2
     rcases mem_image.mp hk_mem with ⟨A, -, rfl⟩; exact ⟨A, hkN, rfl⟩
   rw [← card_image_of_injective _ simplicialRank_injective, himg, card_range]
+
 /-- When `N ≤ 2 ^ n`, `#(simplicialInitSeg n N) = N`. -/
 theorem card_simplicialInitSeg_of_le {n N : ℕ} (hN : N ≤ 2 ^ n) : #(simplicialInitSeg n N) = N := by
   rw [card_simplicialInitSeg, min_eq_left hN]
+
 /-- Every `simplicialInitSeg n N` is a simplicial initial segment. -/
 theorem isSimplicialInitSeg_simplicialInitSeg (n N : ℕ) :
     IsSimplicialInitSeg (simplicialInitSeg n N) := fun _ _ hB hAB ↦
   mem_simplicialInitSeg.mpr
     ((simplicialLt_iff_simplicialRank_lt.mp hAB).trans (mem_simplicialInitSeg.mp hB))
+
 /-- `𝒜` is a simplicial initial segment on `Fin n` iff `𝒜 = simplicialInitSeg n #𝒜`. -/
 theorem isSimplicialInitSeg_iff_eq_simplicialInitSeg {n : ℕ} {𝒜 : Finset (Finset (Fin n))} :
     IsSimplicialInitSeg 𝒜 ↔ 𝒜 = simplicialInitSeg n #𝒜 :=
   ⟨fun h𝒜 ↦ h𝒜.eq_of_card_eq (isSimplicialInitSeg_simplicialInitSeg n #𝒜)
     (card_simplicialInitSeg_of_le ((card_le_univ 𝒜).trans_eq (by simp))).symm,
     fun heq ↦ heq ▸ isSimplicialInitSeg_simplicialInitSeg n #𝒜⟩
+
 /-- Monotonicity of `simplicialInitSeg n N` in `N`. -/
 theorem simplicialInitSeg_mono {n M N : ℕ} (h : M ≤ N) :
     simplicialInitSeg n M ⊆ simplicialInitSeg n N := fun _ hA ↦
   mem_simplicialInitSeg.mpr ((mem_simplicialInitSeg.mp hA).trans_le h)
+
 /-- Union of canonical simplicial initial segments on `Fin n`. -/
 theorem simplicialInitSeg_union (n M N : ℕ) :
     simplicialInitSeg n M ∪ simplicialInitSeg n N = simplicialInitSeg n (max M N) := by
   ext A; simp [lt_max_iff]
+
 /-- If `𝒜` is not a simplicial initial segment, replacing `𝒜` by `simplicialInitSeg n #𝒜` strictly
 decreases `∑ A ∈ 𝒜, g A` for any `simplicialLt`-strictly monotone `g`. -/
 theorem sum_simplicialInitSeg_lt_of_not_isSimplicialInitSeg {n : ℕ}
@@ -377,6 +441,7 @@ theorem sum_simplicialInitSeg_lt_of_not_isSimplicialInitSeg {n : ℕ}
   rw [← sdiff_union_inter ℐ 𝒜, sum_union (disjoint_sdiff_inter ℐ 𝒜)]
   conv_rhs => rw [← sdiff_union_inter 𝒜 ℐ, sum_union (disjoint_sdiff_inter 𝒜 ℐ), inter_comm 𝒜 ℐ]
   exact Nat.add_lt_add_right (lt_of_mul_lt_mul_left' (by rwa [← hL, ← hR])) _
+
 /-- Replacing `𝒜` by `simplicialInitSeg n #𝒜` does not increase `∑ A ∈ 𝒜, g A` for any function
 `g` strictly monotone with respect to `simplicialLt`. -/
 theorem sum_simplicialInitSeg_le_of_strictMono {n : ℕ} (𝒜 : Finset (Finset (Fin n)))
@@ -448,43 +513,56 @@ variable {n : ℕ}
 /-- The `i`-in coordinate slice `{B : Finset (Fin n) | insert i (B.map i.succAboveEmb) ∈ 𝒜}`. -/
 def inSlice (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) : Finset (Finset (Fin n)) :=
   univ.filter fun B ↦ insert i (B.map i.succAboveEmb) ∈ 𝒜
+
 theorem inSlice_def (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     inSlice i 𝒜 = univ.filter fun B ↦ insert i (B.map i.succAboveEmb) ∈ 𝒜 := rfl
+
 @[simp, grind =] theorem mem_inSlice {i : Fin (n + 1)} {𝒜 : Finset (Finset (Fin (n + 1)))}
     {B : Finset (Fin n)} :
     B ∈ inSlice i 𝒜 ↔ insert i (B.map i.succAboveEmb) ∈ 𝒜 := by simp [inSlice_def]
+
 /-- The `i`-out coordinate slice `{B : Finset (Fin n) | B.map i.succAboveEmb ∈ 𝒜}`. -/
 def outSlice (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) : Finset (Finset (Fin n)) :=
   univ.filter fun B ↦ B.map i.succAboveEmb ∈ 𝒜
+
 theorem outSlice_def (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     outSlice i 𝒜 = univ.filter fun B ↦ B.map i.succAboveEmb ∈ 𝒜 := rfl
+
 @[simp, grind =] theorem mem_outSlice {i : Fin (n + 1)} {𝒜 : Finset (Finset (Fin (n + 1)))}
     {B : Finset (Fin n)} : B ∈ outSlice i 𝒜 ↔ B.map i.succAboveEmb ∈ 𝒜 := by simp [outSlice_def]
+
 /-- Reconstructs a set family on `Fin (n + 1)` from its `i`-in slice `ℬ₁` and `i`-out slice `ℬ₂`. -/
 def fromSlices (i : Fin (n + 1)) (ℬ₁ ℬ₂ : Finset (Finset (Fin n))) :
     Finset (Finset (Fin (n + 1))) :=
   (ℬ₁.image fun B ↦ insert i (B.map i.succAboveEmb)) ∪ (ℬ₂.image fun B ↦ B.map i.succAboveEmb)
+
 theorem fromSlices_def (i : Fin (n + 1)) (ℬ₁ ℬ₂ : Finset (Finset (Fin n))) :
     fromSlices i ℬ₁ ℬ₂ = (ℬ₁.image fun B ↦ insert i (B.map i.succAboveEmb)) ∪
       (ℬ₂.image fun B ↦ B.map i.succAboveEmb) := rfl
+
 private def projSlice (i : Fin (n + 1)) (A : Finset (Fin (n + 1))) : Finset (Fin n) :=
   univ.filter fun j ↦ i.succAbove j ∈ A
+
 private lemma map_succAboveEmb_projSlice (i : Fin (n + 1)) (A : Finset (Fin (n + 1))) :
     (projSlice i A).map i.succAboveEmb = A.erase i := by
   ext x; simp only [projSlice, mem_map, mem_filter, mem_univ, true_and, Fin.succAboveEmb_apply,
     mem_erase]
   exact ⟨fun ⟨j, hjA, hjx⟩ ↦ hjx ▸ ⟨Fin.succAbove_ne i j, hjA⟩,
     fun ⟨hxi, hxA⟩ ↦ let ⟨j, hj⟩ := Fin.exists_succAbove_eq hxi; ⟨j, hj ▸ hxA, hj⟩⟩
+
 private lemma notMem_map_succAboveEmb (i : Fin (n + 1)) (B : Finset (Fin n)) :
     i ∉ B.map i.succAboveEmb := by simp [Fin.succAbove_ne]
+
 private lemma map_succAboveEmb_injective (i : Fin (n + 1)) :
     Function.Injective (fun B : Finset (Fin n) ↦ B.map i.succAboveEmb) := fun B₁ B₂ h ↦ by
   ext j; simpa [Fin.succAbove_right_inj] using Finset.ext_iff.mp h (i.succAbove j)
+
 private lemma insert_map_succAboveEmb_injective (i : Fin (n + 1)) :
     Function.Injective (fun B : Finset (Fin n) ↦ insert i (B.map i.succAboveEmb)) :=
   fun _ _ h ↦ map_succAboveEmb_injective i <| by
     simpa only [erase_insert (notMem_map_succAboveEmb i _)] using
       congrArg (fun S : Finset (Fin (n + 1)) ↦ S.erase i) h
+
 @[simp] theorem fromSlices_inSlice_outSlice (i : Fin (n + 1))
     (𝒜 : Finset (Finset (Fin (n + 1)))) : fromSlices i (inSlice i 𝒜) (outSlice i 𝒜) = 𝒜 := by
   ext A; simp only [fromSlices_def, mem_union, mem_image, mem_inSlice, mem_outSlice]
@@ -494,6 +572,7 @@ private lemma insert_map_succAboveEmb_injective (i : Fin (n + 1)) :
       by rw [map_succAboveEmb_projSlice, insert_erase hi]⟩
   · exact Or.inr ⟨projSlice i A, by rwa [map_succAboveEmb_projSlice, erase_eq_of_notMem hi],
       by rw [map_succAboveEmb_projSlice, erase_eq_of_notMem hi]⟩
+
 @[simp] theorem inSlice_fromSlices (i : Fin (n + 1)) (ℬ₁ ℬ₂ : Finset (Finset (Fin n))) :
     inSlice i (fromSlices i ℬ₁ ℬ₂) = ℬ₁ := by
   ext B; simp only [mem_inSlice, fromSlices_def, mem_union, mem_image,
@@ -501,6 +580,7 @@ private lemma insert_map_succAboveEmb_injective (i : Fin (n + 1)) :
   refine ⟨?_, Or.inl⟩; rintro (hB | ⟨C, -, hC⟩)
   · exact hB
   · exact (notMem_map_succAboveEmb i C (hC ▸ mem_insert_self i _)).elim
+
 @[simp] theorem outSlice_fromSlices (i : Fin (n + 1)) (ℬ₁ ℬ₂ : Finset (Finset (Fin n))) :
     outSlice i (fromSlices i ℬ₁ ℬ₂) = ℬ₂ := by
   ext B; simp only [mem_outSlice, fromSlices_def, mem_union, mem_image,
@@ -508,6 +588,7 @@ private lemma insert_map_succAboveEmb_injective (i : Fin (n + 1)) :
   refine ⟨?_, Or.inr⟩; rintro (⟨_, -, hC⟩ | hB)
   · exact (notMem_map_succAboveEmb i B (hC ▸ mem_insert_self i _)).elim
   · exact hB
+
 @[simp] theorem card_fromSlices (i : Fin (n + 1)) (ℬ₁ ℬ₂ : Finset (Finset (Fin n))) :
     #(fromSlices i ℬ₁ ℬ₂) = #ℬ₁ + #ℬ₂ := by
   rw [fromSlices_def, card_union_of_disjoint,
@@ -516,13 +597,16 @@ private lemma insert_map_succAboveEmb_injective (i : Fin (n + 1)) :
   refine disjoint_left.mpr fun _ h1 h2 ↦ ?_
   rcases mem_image.mp h1 with ⟨_, -, rfl⟩; rcases mem_image.mp h2 with ⟨B₂, -, h2'⟩
   exact notMem_map_succAboveEmb i B₂ (h2' ▸ mem_insert_self i _)
+
 /-- Slice cardinality partition `#(inSlice i 𝒜) + #(outSlice i 𝒜) = #𝒜`. -/
 theorem card_inSlice_add_card_outSlice (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     #(inSlice i 𝒜) + #(outSlice i 𝒜) = #𝒜 := by
   rw [← card_fromSlices i, fromSlices_inSlice_outSlice]
+
 @[simp] theorem simplicialLt_map_succAboveEmb (i : Fin (n + 1)) {B C : Finset (Fin n)} :
     simplicialLt (B.map i.succAboveEmb) (C.map i.succAboveEmb) ↔ simplicialLt B C :=
   simplicialLt_map_orderEmbedding i.succAboveOrderEmb
+
 @[simp] theorem simplicialLt_insert_map_succAboveEmb (i : Fin (n + 1)) {B C : Finset (Fin n)} :
     simplicialLt (insert i (B.map i.succAboveEmb)) (insert i (C.map i.succAboveEmb)) ↔
       simplicialLt B C := by
@@ -540,10 +624,12 @@ theorem card_inSlice_add_card_outSlice (i : Fin (n + 1)) (𝒜 : Finset (Finset 
   rw [simplicialLt_iff, card_insert_of_notMem (notMem_map_succAboveEmb i B),
     card_insert_of_notMem (notMem_map_succAboveEmb i C), Nat.add_lt_add_iff_right,
     Nat.add_right_cancel_iff, hlex, ← simplicialLt_iff, simplicialLt_map_succAboveEmb]
+
 private lemma symmDiff_insert_left_of_notMem {α : Type*} [DecidableEq α] {i : α} {A B : Finset α}
     (hiA : i ∉ A) (hiB : i ∉ B) : symmDiff (insert i A) (insert i B) = symmDiff A B := by
   ext x; by_cases hxi : x = i; · subst hxi; simp [mem_symmDiff, hiA, hiB]
   · simp [mem_symmDiff, hxi]
+
 private lemma symmDiff_map_succAboveEmb (i : Fin (n + 1)) (B C : Finset (Fin n)) :
     symmDiff (B.map i.succAboveEmb) (C.map i.succAboveEmb) =
       (symmDiff B C).map i.succAboveEmb := by
@@ -552,6 +638,7 @@ private lemma symmDiff_map_succAboveEmb (i : Fin (n + 1)) (B C : Finset (Fin n))
   rintro (⟨⟨j, hjB, rfl⟩, hC⟩ | ⟨⟨j, hjC, rfl⟩, hB⟩)
   · exact ⟨j, Or.inl ⟨hjB, fun h ↦ hC ⟨j, h, rfl⟩⟩, rfl⟩
   · exact ⟨j, Or.inr ⟨hjC, fun h ↦ hB ⟨j, h, rfl⟩⟩, rfl⟩
+
 /-- Slice identity `inSlice i (cubeClosedNhd 𝒜) = cubeClosedNhd (inSlice i 𝒜) ∪ outSlice i 𝒜`. -/
 theorem inSlice_cubeClosedNhd (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     inSlice i (cubeClosedNhd 𝒜) = cubeClosedNhd (inSlice i 𝒜) ∪ outSlice i 𝒜 := by
@@ -578,6 +665,7 @@ theorem inSlice_cubeClosedNhd (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n +
         (notMem_map_succAboveEmb i B), symmDiff_map_succAboveEmb, card_map]
     · exact Or.inr ⟨B.map i.succAboveEmb, hB_out, card_symmDiff_eq_one_iff.mpr
         ⟨i, (symmDiff_singleton_of_notMem (notMem_map_succAboveEmb i B)).symm⟩⟩
+
 /-- Slice identity `outSlice i (cubeClosedNhd 𝒜) = cubeClosedNhd (outSlice i 𝒜) ∪ inSlice i 𝒜`. -/
 theorem outSlice_cubeClosedNhd (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     outSlice i (cubeClosedNhd 𝒜) = cubeClosedNhd (outSlice i 𝒜) ∪ inSlice i 𝒜 := by
@@ -598,20 +686,24 @@ theorem outSlice_cubeClosedNhd (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n 
     · refine Or.inr ⟨insert i (B.map i.succAboveEmb), hB_in, card_symmDiff_eq_one_iff.mpr ⟨i, ?_⟩⟩
       rw [symmDiff_singleton_of_mem (mem_insert_self i _),
         erase_insert (notMem_map_succAboveEmb i B)]
+
 /-- Compresses the `i`-in and `i`-out coordinate slices of `𝒜` on `Fin (n + 1)` to canonical
 simplicial initial segments on `Fin n`. -/
 def sliceCompress (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     Finset (Finset (Fin (n + 1))) :=
   fromSlices i (simplicialInitSeg n #(inSlice i 𝒜)) (simplicialInitSeg n #(outSlice i 𝒜))
+
 theorem sliceCompress_def (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     sliceCompress i 𝒜 = fromSlices i (simplicialInitSeg n #(inSlice i 𝒜))
       (simplicialInitSeg n #(outSlice i 𝒜)) := rfl
+
 /-- Slice compression preserves family cardinality: `#(sliceCompress i 𝒜) = #𝒜`. -/
 @[simp] theorem card_sliceCompress (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1)))) :
     #(sliceCompress i 𝒜) = #𝒜 := by
   have hcard : ∀ 𝒮 : Finset (Finset (Fin n)), #(simplicialInitSeg n #𝒮) = #𝒮 :=
     fun 𝒮 ↦ card_simplicialInitSeg_of_le ((card_le_univ 𝒮).trans_eq (by simp))
   rw [sliceCompress_def, card_fromSlices, hcard, hcard, card_inSlice_add_card_outSlice]
+
 /-- Under the dimension-`n` closed-neighborhood inequality, `sliceCompress i 𝒜` does not increase
 `#(cubeClosedNhd 𝒜)`. -/
 theorem card_cubeClosedNhd_sliceCompress_le (i : Fin (n + 1)) (𝒜 : Finset (Finset (Fin (n + 1))))
@@ -632,6 +724,7 @@ theorem card_cubeClosedNhd_sliceCompress_le (i : Fin (n + 1)) (𝒜 : Finset (Fi
     outSlice_cubeClosedNhd, inSlice_fromSlices, outSlice_fromSlices, inSlice_cubeClosedNhd,
     outSlice_cubeClosedNhd]
   exact Nat.add_le_add (hbound _ _) (hbound _ _)
+
 /-- Slice compression strictly decreases `∑ A ∈ 𝒜, simplicialRank A` whenever either coordinate
 slice in direction `i` is not a simplicial initial segment. -/
 theorem sum_simplicialRank_sliceCompress_lt {i : Fin (n + 1)} {𝒜 : Finset (Finset (Fin (n + 1)))}
@@ -660,6 +753,7 @@ theorem sum_simplicialRank_sliceCompress_lt {i : Fin (n + 1)} {𝒜 : Finset (Fi
     fun h2 ↦ add_lt_add_of_le_of_lt
       (sum_simplicialInitSeg_le_of_strictMono (inSlice i 𝒜) @hm₁)
       (sum_simplicialInitSeg_lt_of_not_isSimplicialInitSeg h2 @hm₂)
+
 /-- If all `i`-in and `i`-out coordinate slices of `𝒜` are simplicial initial segments, then any
 inversion `X ∉ 𝒜`, `Y ∈ 𝒜`, `simplicialLt X Y` forces `Y = Xᶜ`. -/
 theorem eq_compl_of_all_slices {n : ℕ} {𝒜 : Finset (Finset (Fin (n + 1)))}
@@ -681,6 +775,7 @@ theorem eq_compl_of_all_slices {n : ℕ} {𝒜 : Finset (Finset (Fin (n + 1)))}
       rw [map_succAboveEmb_projSlice, erase_eq_of_notMem hiY]
     exact hX (hX' ▸ mem_outSlice.mp (hout i (mem_outSlice.mpr (hY'.symm ▸ hY))
       (by rwa [← hX', ← hY', simplicialLt_map_succAboveEmb] at hXY)))
+
 /-- If `𝒜` is not a simplicial initial segment while all its coordinate slices are, then `𝒜`
 differs from `simplicialInitSeg (n + 1) #𝒜` by a unique adjacent antipodal swap `(X₀, X₀ᶜ)`. -/
 theorem existsUnique_antipodal_swap_of_all_slices {n : ℕ} {𝒜 : Finset (Finset (Fin (n + 1)))}
@@ -728,6 +823,7 @@ theorem existsUnique_antipodal_swap_of_all_slices {n : ℕ} {𝒜 : Finset (Fins
   · exact (hX₁ (h𝒮_sub (mem_filter.mpr ⟨mem_univ X₁, hlt⟩))).elim
   · rfl
   · exact compl_involutive.injective (hinv hX₀ hX₁c (simplicialLt_trans hgt hX₁lt))
+
 private lemma cubeClosedNhd_singleton_subset_of_witness {m : ℕ}
     {X₀ : Finset (Fin m)} {𝒜 : Finset (Finset (Fin m))} {y : Fin m} (hy : y ∈ X₀)
     (herase : ∀ x ∈ X₀, X₀.erase x ∈ 𝒜) (hins : ∀ x ∉ X₀, (insert x X₀).erase y ∈ 𝒜) :
@@ -741,6 +837,7 @@ private lemma cubeClosedNhd_singleton_subset_of_witness {m : ℕ}
     · rw [symmDiff_singleton_of_notMem hxX₀]
       exact mem_cubeClosedNhd.mpr (Or.inr ⟨(insert x X₀).erase y, hins x hxX₀,
         card_symmDiff_erase_self (mem_insert_of_mem hy)⟩)
+
 /-- If `𝒜` is not a simplicial initial segment while all its coordinate slices are, then
 `cubeClosedNhd (simplicialInitSeg (n + 1) #𝒜) ⊆ cubeClosedNhd 𝒜`. -/
 theorem cubeClosedNhd_simplicialInitSeg_subset_of_all_slices {n : ℕ}
@@ -854,6 +951,7 @@ theorem card_cubeClosedNhd_simplicialInitSeg_le {n : ℕ} (𝒜 : Finset (Finset
         · push Not at hslice; exact card_le_card
             (cubeClosedNhd_simplicialInitSeg_subset_of_all_slices
               (fun i ↦ (hslice i).1) (fun i ↦ (hslice i).2) hinit)
+
 /-- **Harper's Vertex-Isoperimetric Theorem** (vertex-boundary form on `Fin n`). -/
 theorem card_cubeVertexBoundary_simplicialInitSeg_le {n : ℕ} (𝒜 : Finset (Finset (Fin n))) :
     #(cubeVertexBoundary (simplicialInitSeg n #𝒜)) ≤ #(cubeVertexBoundary 𝒜) := by
@@ -862,12 +960,14 @@ theorem card_cubeVertexBoundary_simplicialInitSeg_le {n : ℕ} (𝒜 : Finset (F
   have h1 := card_add_card_cubeVertexBoundary (simplicialInitSeg n #𝒜)
   have h2 := card_add_card_cubeVertexBoundary 𝒜; have := card_cubeClosedNhd_simplicialInitSeg_le 𝒜
   omega
+
 /-- **Harper's Vertex-Isoperimetric Theorem** (closed-neighborhood form on `[Fintype α]`). -/
 theorem card_cubeClosedNhd_simplicialInitSeg_card_le {α : Type*} [Fintype α] [DecidableEq α]
     (𝒜 : Finset (Finset α)) :
     #(cubeClosedNhd (simplicialInitSeg (Fintype.card α) #𝒜)) ≤ #(cubeClosedNhd 𝒜) := by
   simpa [cubeClosedNhd_map_finsetCongr] using card_cubeClosedNhd_simplicialInitSeg_le
     (𝒜.map (Fintype.equivFin α).finsetCongr.toEmbedding)
+
 /-- **Harper's Vertex-Isoperimetric Theorem** (vertex-boundary form on `[Fintype α]`). -/
 theorem card_cubeVertexBoundary_simplicialInitSeg_card_le {α : Type*} [Fintype α] [DecidableEq α]
     (𝒜 : Finset (Finset α)) :
@@ -890,6 +990,7 @@ private lemma card_filter_card_le_fin (n r : ℕ) :
   · refine sum_congr rfl fun j _ ↦ ?_; rw [card_powersetCard, card_univ, Fintype.card_fin]
   · intro i _ j _ hij; exact disjoint_left.mpr fun _ hAi hAj ↦
       hij ((mem_powersetCard_univ.mp hAi).symm.trans (mem_powersetCard_univ.mp hAj))
+
 /-- `simplicialInitSeg n (∑_{j ≤ r} C(n, j))` is the Hamming ball of radius `r` on `Fin n`. -/
 theorem simplicialInitSeg_sum_choose (n r : ℕ) :
     simplicialInitSeg n (∑ j ∈ range (r + 1), n.choose j) =
@@ -898,6 +999,7 @@ theorem simplicialInitSeg_sum_choose (n r : ℕ) :
     fun A B hB hAB ↦ mem_filter.mpr ⟨mem_univ A,
       (hAB.elim Nat.le_of_lt fun ⟨heq, _⟩ ↦ heq.le).trans (mem_filter.mp hB).2⟩
   rw [← card_filter_card_le_fin n r, ← isSimplicialInitSeg_iff_eq_simplicialInitSeg.mp hinit]
+
 /-- Closed neighborhood of the radius-`r` Hamming ball on `Fin n` is the radius-`(r + 1)` ball. -/
 theorem cubeClosedNhd_filter_card_le (n r : ℕ) :
     cubeClosedNhd (univ.filter fun A : Finset (Fin n) ↦ #A ≤ r) =
@@ -913,6 +1015,7 @@ theorem cubeClosedNhd_filter_card_le (n r : ℕ) :
     · exact Or.inl hBr
     · obtain ⟨x, hxB⟩ := card_pos.mp (by omega : 0 < #B)
       refine Or.inr ⟨B.erase x, ?_, card_symmDiff_erase_self hxB⟩; rw [card_erase_of_mem hxB]; omega
+
 /-- Vertex-boundary cardinality of the Hamming ball `simplicialInitSeg n (∑_{j ≤ r} C(n, j))`. -/
 theorem card_cubeVertexBoundary_simplicialInitSeg_sum_choose (n r : ℕ) :
     #(cubeVertexBoundary (simplicialInitSeg n (∑ j ∈ range (r + 1), n.choose j))) =
@@ -921,6 +1024,7 @@ theorem card_cubeVertexBoundary_simplicialInitSeg_sum_choose (n r : ℕ) :
   have h1 := card_add_card_cubeVertexBoundary (univ.filter fun A : Finset (Fin n) ↦ #A ≤ r)
   rw [cubeClosedNhd_filter_card_le, card_filter_card_le_fin, card_filter_card_le_fin,
     show r + 1 + 1 = (r + 1) + 1 from rfl, sum_range_succ _ (r + 1)] at h1; omega
+
 /-- **Hamming-Ball Closed-Neighborhood Bound**: if `∑_{j ≤ r} C(|α|, j) ≤ #𝒜`, then
 `∑_{j ≤ r + 1} C(|α|, j) ≤ #(cubeClosedNhd 𝒜)`. -/
 theorem sum_choose_le_card_cubeClosedNhd {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ}
@@ -930,6 +1034,7 @@ theorem sum_choose_le_card_cubeClosedNhd {α : Type*} [Fintype α] [DecidableEq 
     ← simplicialInitSeg_sum_choose]
   exact (card_le_card (cubeClosedNhd_mono (simplicialInitSeg_mono h𝒜))).trans
     (card_cubeClosedNhd_simplicialInitSeg_card_le 𝒜)
+
 /-- **Hamming-Ball Vertex-Boundary Bound**: if `#𝒜 = ∑_{j ≤ r} C(|α|, j)`, then
 `(|α|).choose (r + 1) ≤ #(cubeVertexBoundary 𝒜)`. -/
 theorem choose_succ_le_card_cubeVertexBoundary {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ}
@@ -937,6 +1042,7 @@ theorem choose_succ_le_card_cubeVertexBoundary {α : Type*} [Fintype α] [Decida
     (Fintype.card α).choose (r + 1) ≤ #(cubeVertexBoundary 𝒜) := by
   simpa [h𝒜, card_cubeVertexBoundary_simplicialInitSeg_sum_choose] using
     card_cubeVertexBoundary_simplicialInitSeg_card_le 𝒜
+
 private lemma card_odd_hammingBall (d : ℕ) :
     #(univ.filter fun A : Finset (Fin (2 * d + 1)) ↦ #A ≤ d) = 2 ^ (2 * d) := by
   set ℬ : Finset (Finset (Fin (2 * d + 1))) := univ.filter fun A ↦ #A ≤ d
@@ -950,6 +1056,7 @@ private lemma card_odd_hammingBall (d : ℕ) :
   change #ℬ + #(univ.filter fun A : Finset (Fin (2 * d + 1)) ↦ ¬ #A ≤ d) = _ at hp
   rw [hnot, card_image_of_injective _ compl_involutive.injective, card_univ, Fintype.card_finset,
     Fintype.card_fin, pow_succ'] at hp; omega
+
 private lemma card_cubeVertexBoundary_even_half_succ (d : ℕ) :
     #(cubeVertexBoundary (simplicialInitSeg (2 * d + 2) (2 ^ (2 * d + 1)))) =
       (2 * d + 2).choose (d + 1) := by
@@ -991,6 +1098,7 @@ private lemma card_cubeVertexBoundary_even_half_succ (d : ℕ) :
   rw [show 2 * d + 1 - d = d + 1 by omega] at hsym
   change #(cubeVertexBoundary (simplicialInitSeg ((2 * d + 1) + 1) (2 ^ (2 * d + 1)))) =
     (2 * d + 2).choose (d + 1); rw [hℐ_eq]; omega
+
 /-- Exact half-cube vertex-boundary evaluation on `Fin n` (`1 ≤ n`). -/
 theorem card_cubeVertexBoundary_simplicialInitSeg_half {n : ℕ} (hn : 1 ≤ n) :
     #(cubeVertexBoundary (simplicialInitSeg n (2 ^ (n - 1)))) = n.choose (n / 2) := by
@@ -1002,6 +1110,7 @@ theorem card_cubeVertexBoundary_simplicialInitSeg_half {n : ℕ} (hn : 1 ≤ n) 
       card_cubeVertexBoundary_simplicialInitSeg_sum_choose, show (2 * k + 1) / 2 = k by omega]
     simpa [show 2 * k + 1 - k = k + 1 by omega] using
       Nat.choose_symm (hk := (by omega : k ≤ 2 * k + 1))
+
 /-- **Exact Half-Cube Vertex-Isoperimetric Theorem**: if `1 ≤ |α|` and `#𝒜 = 2 ^ (|α| - 1)`, then
 `(|α|).choose (|α| / 2) ≤ #(cubeVertexBoundary 𝒜)`. -/
 theorem choose_half_le_card_cubeVertexBoundary {α : Type*} [Fintype α] [DecidableEq α]
@@ -1026,6 +1135,7 @@ theorem exists_harper_attainment_and_subcube_strict_fin_three :
   intro h; have hm : ({0, 1} : Finset (Fin 3)) ∈ ({∅, {0}, {1}, {0, 1}} : Finset _) := by decide
   have h2 := h hm (by decide : simplicialLt ({2} : Finset (Fin 3)) ({0, 1} : Finset (Fin 3)))
   revert h2; decide
+
 /-- Attainment by `simplicialInitSeg 4 8` (`∂ = 6`) vs `3`-subcube (`∂ = 8`) on `Fin 4`. -/
 theorem exists_harper_attainment_and_subcube_strict_fin_four :
     let ℐ : Finset (Finset (Fin 4)) := simplicialInitSeg 4 8

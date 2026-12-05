@@ -59,20 +59,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 
 /-- The vector mean $E(\eta) = \int x\,\mathrm{d}\eta(x)$ on a real normed space $E$. -/
 def measureMean (η : Measure E) : E := ∫ x, x ∂η
+
 /-- Unfolding definition of `measureMean`. -/
 theorem measureMean_def (η : Measure E) : measureMean η = ∫ x, x ∂η := by rfl
+
 /-- The mean of the zero measure is $0$. -/
 @[simp, grind =] theorem measureMean_zero : measureMean (0 : Measure E) = 0 := by
   rw [measureMean_def, integral_zero_measure]
+
 /-- The mean of `Measure.dirac a` equals $a$ in a complete real normed space. -/
 @[simp, grind =] theorem measureMean_dirac [MeasurableSingletonClass E] [CompleteSpace E] (a : E) :
     measureMean (Measure.dirac a) = a := by rw [measureMean_def, integral_dirac]
+
 /-- Scaling a measure by $c \in [0, \infty]$ scales its mean by $c_{\mathbb{R}}$. -/
 theorem measureMean_smul (c : ℝ≥0∞) (η : Measure E) :
     measureMean (c • η) = c.toReal • measureMean η := integral_smul_measure _ c
+
 /-- Norm bound $\|E(\eta)\| \le \int \|x\|\,\mathrm{d}\eta(x)$ for `measureMean`. -/
 theorem norm_measureMean_le_integral_norm (η : Measure E) :
     ‖measureMean η‖ ≤ ∫ x, ‖x‖ ∂η := norm_integral_le_integral_norm id
+
 /-- Continuous linear equivariance of `measureMean` into a second-countable Banach space $F$:
 $E(\eta \circ L^{-1}) = L(E(\eta))$ for integrable $\eta$. -/
 theorem measureMean_map_continuousLinearMap {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -86,15 +92,19 @@ theorem measureMean_map_continuousLinearMap {F : Type*} [NormedAddCommGroup F] [
 
 /-- The scalar variance $V(\eta) = \int \|x - E(\eta)\|^2\,\mathrm{d}\eta(x)$ on a normed space. -/
 def measureVariance (η : Measure E) : ℝ := ∫ x, ‖x - measureMean η‖ ^ 2 ∂η
+
 /-- Unfolding definition of `measureVariance`. -/
 theorem measureVariance_def (η : Measure E) :
     measureVariance η = ∫ x, ‖x - measureMean η‖ ^ 2 ∂η := by rfl
+
 /-- For every measure $\eta$, `measureVariance η` is nonnegative. -/
 theorem measureVariance_nonneg (η : Measure E) : 0 ≤ measureVariance η :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- The variance of the zero measure is $0$. -/
 @[simp, grind =] theorem measureVariance_zero : measureVariance (0 : Measure E) = 0 := by
   rw [measureVariance_def, integral_zero_measure]
+
 /-- The variance of `Measure.dirac a` is $0$ in a complete real normed space. -/
 @[simp, grind =] theorem measureVariance_dirac [MeasurableSingletonClass E] [CompleteSpace E]
     (a : E) : measureVariance (Measure.dirac a) = 0 := by
@@ -183,6 +193,7 @@ variable {E : Type*} [SeminormedAddCommGroup E] [MeasurableSpace E]
 $\eta_r = \eta|_{\overline{B}(0, r)} + \eta(\overline{B}(0, r)^{\mathrm{c}})\,\delta_0$. -/
 def truncClosedBallMeasure (η : Measure E) (r : ℝ) : Measure E :=
   η.restrict (Metric.closedBall 0 r) + η (Metric.closedBall 0 r)ᶜ • Measure.dirac 0
+
 /-- Unfolding definition of `truncClosedBallMeasure`. -/
 theorem truncClosedBallMeasure_def (η : Measure E) (r : ℝ) :
     truncClosedBallMeasure η r =
@@ -194,6 +205,7 @@ theorem truncClosedBallMeasure_apply_eq [OpensMeasurableSpace E] (η : Measure E
       η (s ∩ Metric.closedBall 0 r) + η (Metric.closedBall 0 r)ᶜ * Measure.dirac 0 s := by
   rw [truncClosedBallMeasure_def, _root_.add_apply,
     Measure.restrict_apply' measurableSet_closedBall, _root_.smul_apply, smul_eq_mul]
+
 /-- Measurable-set evaluation formula
 $\eta_r(s) = \eta(s \cap \overline{B}(0, r)) +
 \eta(\overline{B}(0, r)^{\mathrm{c}})\,\mathbf{1}_s(0)$. -/
@@ -202,6 +214,7 @@ $\eta_r(s) = \eta(s \cap \overline{B}(0, r)) +
     truncClosedBallMeasure η r s =
       η (s ∩ Metric.closedBall 0 r) + η (Metric.closedBall 0 r)ᶜ * s.indicator 1 0 := by
   rw [truncClosedBallMeasure_apply_eq, Measure.dirac_apply' 0 hs]
+
 /-- Real-valued measurable-set evaluation formula for finite measures. -/
 theorem truncClosedBallMeasure_real_apply [OpensMeasurableSpace E] (η : Measure E)
     [IsFiniteMeasure η] (r : ℝ) {s : Set E} (hs : MeasurableSet s) :
@@ -212,9 +225,11 @@ theorem truncClosedBallMeasure_real_apply [OpensMeasurableSpace E] (η : Measure
   by_cases h0 : (0 : E) ∈ s
   · simp [h0, measureReal_def, ENNReal.toReal_add (measure_ne_top η _) (measure_ne_top η _)]
   · simp [h0, measureReal_def]
+
 /-- Truncating the zero measure at any radius $r$ yields the zero measure. -/
 @[simp, grind =] theorem truncClosedBallMeasure_zero_measure (r : ℝ) :
     truncClosedBallMeasure (0 : Measure E) r = 0 := by rw [truncClosedBallMeasure_def]; simp
+
 /-- Finite-measure instance for `truncClosedBallMeasure η r`. -/
 instance instIsFiniteMeasureTruncClosedBallMeasure [OpensMeasurableSpace E] (η : Measure E)
     [IsFiniteMeasure η] (r : ℝ) : IsFiniteMeasure (truncClosedBallMeasure η r) where
@@ -222,6 +237,7 @@ instance instIsFiniteMeasureTruncClosedBallMeasure [OpensMeasurableSpace E] (η 
     rw [truncClosedBallMeasure_apply η r MeasurableSet.univ]
     simp only [univ_inter, mem_univ, indicator_of_mem, Pi.one_apply, mul_one]
     rw [measure_add_measure_compl measurableSet_closedBall]; exact measure_lt_top η univ
+
 /-- Probability-measure instance for `truncClosedBallMeasure η r`. -/
 instance instIsProbabilityMeasureTruncClosedBallMeasure [OpensMeasurableSpace E] (η : Measure E)
     [IsProbabilityMeasure η] (r : ℝ) : IsProbabilityMeasure (truncClosedBallMeasure η r) where
@@ -248,12 +264,14 @@ theorem truncClosedBallMeasure_eq_map [OpensMeasurableSpace E] (η : Measure E) 
         dist_zero_right]
       by_cases hx : ‖x‖ ≤ r <;> simp [hx, h0]
     rw [hpre, indicator_of_notMem h0, mul_zero, add_zero]
+
 /-- For $r \ge 0$, `truncClosedBallMeasure η r` assigns measure $0$ outside $\overline{B}(0, r)$. -/
 theorem truncClosedBallMeasure_compl_closedBall_eq_zero [OpensMeasurableSpace E] (η : Measure E)
     {r : ℝ} (hr : 0 ≤ r) : truncClosedBallMeasure η r (Metric.closedBall 0 r)ᶜ = 0 := by
   have h0 : (0 : E) ∉ (Metric.closedBall 0 r)ᶜ := by simp [hr]
   rw [truncClosedBallMeasure_apply η r measurableSet_closedBall.compl, compl_inter_self,
     measure_empty, indicator_of_notMem h0, mul_zero, add_zero]
+
 /-- Change-of-variables formula $\int f(x)\,\mathrm{d}\eta_r(x) =
 \int f(\mathrm{truncClosedBall}_r(x))\,\mathrm{d}\eta(x)$. -/
 theorem integral_truncClosedBallMeasure [OpensMeasurableSpace E] {F : Type*}
@@ -262,6 +280,7 @@ theorem integral_truncClosedBallMeasure [OpensMeasurableSpace E] {F : Type*}
     (∫ x, f x ∂truncClosedBallMeasure η r) = ∫ x, f (truncClosedBall r x) ∂η := by
   rw [truncClosedBallMeasure_eq_map] at hf ⊢
   exact integral_map (measurable_truncClosedBall r).aemeasurable hf
+
 /-- Second-moment bridge $\int \|x\|^2\,\mathrm{d}\eta_r(x) =
 \int_{\overline{B}(0, r)} \|x\|^2\,\mathrm{d}\eta(x)$. -/
 theorem integral_norm_sq_truncClosedBallMeasure [OpensMeasurableSpace E] (η : Measure E) (r : ℝ) :
@@ -281,17 +300,20 @@ theorem truncClosedBallMeasure_eq_self_of_compl_eq_zero {η : Measure E} {r : �
     (h : η (Metric.closedBall 0 r)ᶜ = 0) : truncClosedBallMeasure η r = η := by
   rw [truncClosedBallMeasure_def, h, zero_smul, add_zero]
   exact Measure.restrict_eq_self_of_ae_mem (mem_ae_iff.mpr h)
+
 /-- For $r \ge 0$, $\eta_r = \eta$ iff $\eta(\overline{B}(0, r)^{\mathrm{c}}) = 0$. -/
 theorem truncClosedBallMeasure_eq_self_iff [OpensMeasurableSpace E] {η : Measure E} {r : ℝ}
     (hr : 0 ≤ r) : truncClosedBallMeasure η r = η ↔ η (Metric.closedBall 0 r)ᶜ = 0 :=
   ⟨fun heq ↦ heq ▸ truncClosedBallMeasure_compl_closedBall_eq_zero η hr,
     truncClosedBallMeasure_eq_self_of_compl_eq_zero⟩
+
 /-- If $\eta(s^{\mathrm{c}}) = 0$ and every $x \in s$ has $\|x\| \le r$, then $\eta_r = \eta$. -/
 theorem truncClosedBallMeasure_eq_self_of_support_subset {η : Measure E} {s : Set E} {r : ℝ}
     (hs : η sᶜ = 0) (hr : ∀ x ∈ s, ‖x‖ ≤ r) : truncClosedBallMeasure η r = η :=
   truncClosedBallMeasure_eq_self_of_compl_eq_zero <|
     measure_mono_null (t := sᶜ) (fun x hx hxs ↦
       hx (by simpa [Metric.mem_closedBall, dist_zero_right] using hr x hxs)) hs
+
 /-- If every $a \in A$ has $\|a\| \le r$, then `truncClosedBallMeasure` fixes `uniformOn A`. -/
 theorem truncClosedBallMeasure_uniformOn_finset_eq_self [MeasurableSingletonClass E] {A : Finset E}
     {r : ℝ} (hr : ∀ a ∈ A, ‖a‖ ≤ r) :
@@ -315,19 +337,23 @@ theorem memLp_id_truncClosedBallMeasure (η : Measure E) [IsFiniteMeasure η] (r
   rw [truncClosedBallMeasure_eq_map, memLp_map_measure_iff continuous_id.aestronglyMeasurable
     (measurable_truncClosedBall r).aemeasurable]
   exact memLp_truncClosedBall_comp aemeasurable_id r p
+
 /-- Bochner integrability of `id` against `truncClosedBallMeasure η r` for finite $\eta$. -/
 theorem integrable_id_truncClosedBallMeasure (η : Measure E) [IsFiniteMeasure η] (r : ℝ) :
     Integrable id (truncClosedBallMeasure η r) :=
   (memLp_id_truncClosedBallMeasure η r 1).integrable le_rfl
+
 /-- The vector mean $E(\eta_r)$ equals $\int \mathrm{truncClosedBall}_r(x)\,\mathrm{d}\eta(x)$. -/
 theorem measureMean_truncClosedBallMeasure [NormedSpace ℝ E] (η : Measure E) (r : ℝ) :
     measureMean (truncClosedBallMeasure η r) = ∫ x, truncClosedBall r x ∂η :=
   integral_truncClosedBallMeasure η r continuous_id.aestronglyMeasurable
+
 /-- Set-integral representation $E(\eta_r) = \int_{\overline{B}(0, r)} x\,\mathrm{d}\eta(x)$. -/
 theorem measureMean_truncClosedBallMeasure_eq_setIntegral [NormedSpace ℝ E] (η : Measure E)
     (r : ℝ) : measureMean (truncClosedBallMeasure η r) = ∫ x in Metric.closedBall 0 r, x ∂η := by
   rw [measureMean_truncClosedBallMeasure]; simp_rw [truncClosedBall_eq_indicator]
   rw [integral_indicator measurableSet_closedBall]; rfl
+
 /-- Variance representation $V(\eta_r) = \int \|\mathrm{truncClosedBall}_r(x) -
 \int \mathrm{truncClosedBall}_r\,\mathrm{d}\eta\|^2\,\mathrm{d}\eta(x)$. -/
 theorem measureVariance_truncClosedBallMeasure [NormedSpace ℝ E] (η : Measure E) (r : ℝ) :
@@ -541,6 +567,7 @@ variable {d : ℕ}
 
 private def symTwoPoint (a : EuclideanSpace ℝ (Fin d)) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (2⁻¹ : ℝ≥0∞) • Measure.dirac (-a) + (2⁻¹ : ℝ≥0∞) • Measure.dirac a
+
 private instance instIsProbabilityMeasureSymTwoPoint (a : EuclideanSpace ℝ (Fin d)) :
     IsProbabilityMeasure (symTwoPoint a) where
   measure_univ := by
@@ -548,24 +575,29 @@ private instance instIsProbabilityMeasureSymTwoPoint (a : EuclideanSpace ℝ (Fi
       Measure.dirac_apply' _ MeasurableSet.univ, indicator_of_mem (mem_univ _), Pi.one_apply,
       mul_one]
     exact ENNReal.inv_two_add_inv_two
+
 private lemma integral_symTwoPoint {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] (a : EuclideanSpace ℝ (Fin d)) (f : EuclideanSpace ℝ (Fin d) → F) :
     ∫ x, f x ∂symTwoPoint a = (2⁻¹ : ℝ) • f (-a) + (2⁻¹ : ℝ) • f a := by
   rw [symTwoPoint, integral_add_measure ((integrable_dirac (by simp)).smul_measure (by simp))
     ((integrable_dirac (by simp)).smul_measure (by simp)), integral_smul_measure,
     integral_smul_measure, integral_dirac, integral_dirac]; simp
+
 private lemma measureMean_symTwoPoint (a : EuclideanSpace ℝ (Fin d)) :
     measureMean (symTwoPoint a) = 0 := by
   rw [measureMean_def, integral_symTwoPoint, smul_neg, neg_add_cancel]
+
 private lemma measureVariance_symTwoPoint (a : EuclideanSpace ℝ (Fin d)) :
     measureVariance (symTwoPoint a) = ‖a‖ ^ 2 := by
   rw [measureVariance_def, measureMean_symTwoPoint]
   simp only [sub_zero]; rw [integral_symTwoPoint]; simp only [norm_neg, smul_eq_mul]; ring
+
 private lemma symTwoPoint_compl_closedBall_eq_zero {a : EuclideanSpace ℝ (Fin d)} {r : ℝ}
     (ha : ‖a‖ ≤ r) : symTwoPoint a (Metric.closedBall 0 r)ᶜ = 0 := by
   have h1 : -a ∉ (Metric.closedBall 0 r)ᶜ := by simp [Metric.mem_closedBall, dist_zero_right, ha]
   have h2 : a ∉ (Metric.closedBall 0 r)ᶜ := by simp [Metric.mem_closedBall, dist_zero_right, ha]
   simp [symTwoPoint, Measure.dirac_apply' _ measurableSet_closedBall.compl, h1, h2]
+
 private lemma symTwoPoint_compl_closedBall_eq_one {a : EuclideanSpace ℝ (Fin d)} {r : ℝ}
     (ha : r < ‖a‖) : (symTwoPoint a).real (Metric.closedBall 0 r)ᶜ = 1 := by
   have h1 : -a ∈ (Metric.closedBall 0 r)ᶜ := by simp [Metric.mem_closedBall, dist_zero_right, ha]

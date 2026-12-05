@@ -96,7 +96,9 @@ namespace Computability
 open Weihrauch
 
 private abbrev BallList := List (ℕ × (ℕ × ℕ))
+
 private abbrev BallCode := Option BallList
+
 private abbrev encodeRat (q : ℚ) : ℕ := @Encodable.encode ℚ Primcodable.toEncodable q
 
 private lemma ofNat_encodeRat (q : ℚ) : Denumerable.ofNat ℚ (encodeRat q) = q :=

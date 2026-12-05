@@ -327,6 +327,7 @@ instance instPartialOrder : PartialOrder (A →ₚ[ℂ] ℂ) where
   le_antisymm ψ φ h₁ h₂ := toLinearMap_injective <|
     LinearMap.ext_on (CStarAlgebra.span_nonneg (A := A)) (f := ψ.toLinearMap) (g := φ.toLinearMap)
       fun a ha ↦ le_antisymm (h₁ a ha) (h₂ a ha)
+
 /-- Domination order characterization on `A →ₚ[ℂ] ℂ`: `ψ ≤ φ` if and only if `ψ a ≤ φ a` for
 every positive element `a ≥ 0`. -/
 @[simp, grind =] theorem le_iff {ψ φ : A →ₚ[ℂ] ℂ} : ψ ≤ φ ↔ ∀ a : A, 0 ≤ a → ψ a ≤ φ a := Iff.rfl
@@ -334,11 +335,14 @@ every positive element `a ≥ 0`. -/
 /-- View a positive linear functional `ω : A →ₚ[ℂ] ℂ` as an element of `WeakDual ℂ A`. -/
 noncomputable def toWeakDual (ω : A →ₚ[ℂ] ℂ) : WeakDual ℂ A :=
   StrongDual.toWeakDual (PositiveContinuousLinearMap.ofClass ω : A →L[ℂ] ℂ)
+
 /-- Definitional unfolding of `PositiveLinearMap.toWeakDual`. -/
 theorem toWeakDual_def (ω : A →ₚ[ℂ] ℂ) :
     ω.toWeakDual = StrongDual.toWeakDual (PositiveContinuousLinearMap.ofClass ω : A →L[ℂ] ℂ) := rfl
+
 /-- Evaluation formula for `PositiveLinearMap.toWeakDual`. -/
 @[simp, grind =] theorem toWeakDual_apply (ω : A →ₚ[ℂ] ℂ) (a : A) : ω.toWeakDual a = ω a := rfl
+
 /-- Viewing positive linear functionals in `WeakDual ℂ A` is injective. -/
 theorem toWeakDual_injective : Function.Injective (toWeakDual : (A →ₚ[ℂ] ℂ) → WeakDual ℂ A) :=
   fun _ _ h ↦ ext fun a ↦ DFunLike.congr_fun h a
@@ -371,11 +375,13 @@ noncomputable def gnsRadonNikodymFunctional (φ : A →ₚ[ℂ] ℂ) (T : φ.GNS
       change 0 ≤ ⟪φ.gnsVector, T (φ.gnsStarAlgHom (star b * b) φ.gnsVector)⟫_ℂ
       rw [inner_gnsRadonNikodym_self hcomm b]
       exact (ContinuousLinearMap.nonneg_iff_isPositive.mp hT0).inner_nonneg_right _
+
 /-- Definitional function formula for `PositiveLinearMap.gnsRadonNikodymFunctional`. -/
 theorem gnsRadonNikodymFunctional_def (φ : A →ₚ[ℂ] ℂ) (T : φ.GNS →L[ℂ] φ.GNS)
     (hcomm : T ∈ φ.gnsStarAlgHom.toNonUnitalStarAlgHom.commutant) (hT0 : 0 ≤ T) :
     (φ.gnsRadonNikodymFunctional T hcomm hT0 : A → ℂ) =
       fun a ↦ ⟪φ.gnsVector, T (φ.gnsStarAlgHom a φ.gnsVector)⟫_ℂ := rfl
+
 /-- Pointwise evaluation formula for `PositiveLinearMap.gnsRadonNikodymFunctional`. -/
 @[simp, grind =] theorem gnsRadonNikodymFunctional_apply (φ : A →ₚ[ℂ] ℂ) (T : φ.GNS →L[ℂ] φ.GNS)
     (hcomm : T ∈ φ.gnsStarAlgHom.toNonUnitalStarAlgHom.commutant) (hT0 : 0 ≤ T) (a : A) :
@@ -423,6 +429,7 @@ theorem gnsRadonNikodymFunctional_le_iff (φ : A →ₚ[ℂ] ℂ) {T₁ T₂ : �
     rw [← sub_nonneg, gnsRadonNikodymFunctional_apply, gnsRadonNikodymFunctional_apply,
       ← inner_sub_right, ← sub_apply, inner_gnsRadonNikodym_self (sub_mem hcomm₂ hcomm₁) b]
     exact (ContinuousLinearMap.nonneg_iff_isPositive.mp (sub_nonneg.mpr hle)).inner_nonneg_right _
+
 private lemma norm_toPreGNS_le_of_le {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) (a : A) :
     ‖ψ.toPreGNS a‖ ≤ ‖φ.toPreGNS a‖ := by
   have hsq : (‖ψ.toPreGNS a‖ ^ 2 : ℂ) ≤ (‖φ.toPreGNS a‖ ^ 2 : ℂ) := by
@@ -437,15 +444,18 @@ extending $[a]_\varphi \mapsto [a]_\psi$ when $\psi \le \varphi$. -/
 noncomputable def gnsIntertwinerOfLe {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) : φ.GNS →L[ℂ] ψ.GNS :=
   (LinearMap.mkContinuous (ψ.toPreGNS.toLinearMap.comp φ.ofPreGNS.toLinearMap) 1 fun x ↦ by
     simpa [one_mul] using norm_toPreGNS_le_of_le h (φ.ofPreGNS x)).completion
+
 /-- Definitional unfolding of `PositiveLinearMap.gnsIntertwinerOfLe`. -/
 theorem gnsIntertwinerOfLe_def {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
     gnsIntertwinerOfLe h =
       (LinearMap.mkContinuous (ψ.toPreGNS.toLinearMap.comp φ.ofPreGNS.toLinearMap) 1 fun x ↦ by
         simpa [one_mul] using norm_toPreGNS_le_of_le h (φ.ofPreGNS x)).completion := rfl
+
 /-- Action of `PositiveLinearMap.gnsIntertwinerOfLe h` on pre-GNS classes `[a]_φ ↦ [a]_ψ`. -/
 @[simp, grind =] theorem gnsIntertwinerOfLe_coe {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) (a : A) :
     gnsIntertwinerOfLe h (φ.toPreGNS a : φ.GNS) = (ψ.toPreGNS a : ψ.GNS) := by
   simp [gnsIntertwinerOfLe_def]
+
 /-- The canonical GNS intertwiner $J : \mathcal{H}_\varphi \to \mathcal{H}_\psi$ is a
 contraction. -/
 theorem norm_gnsIntertwinerOfLe_le_one {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
@@ -457,6 +467,7 @@ theorem norm_gnsIntertwinerOfLe_le_one {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ �
   rw [toGNS_apply, gnsIntertwinerOfLe_coe, UniformSpace.Completion.norm_coe,
     UniformSpace.Completion.norm_coe]
   exact norm_toPreGNS_le_of_le h a
+
 /-- `gnsIntertwinerOfLe h` intertwines the GNS representations of $\varphi$ and $\psi$. -/
 theorem gnsIntertwinerOfLe_intertwines {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) (a : A) :
     gnsIntertwinerOfLe h ∘L φ.gnsStarAlgHom a = ψ.gnsStarAlgHom a ∘L gnsIntertwinerOfLe h :=
@@ -467,9 +478,11 @@ theorem gnsIntertwinerOfLe_intertwines {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ �
 positive linear functional $\psi \le \varphi$. -/
 noncomputable def gnsRadonNikodymOp {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) : φ.GNS →L[ℂ] φ.GNS :=
   (gnsIntertwinerOfLe h).adjoint ∘L gnsIntertwinerOfLe h
+
 /-- Definitional unfolding of `PositiveLinearMap.gnsRadonNikodymOp`. -/
 theorem gnsRadonNikodymOp_def {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
     gnsRadonNikodymOp h = (gnsIntertwinerOfLe h).adjoint ∘L gnsIntertwinerOfLe h := rfl
+
 /-- The GNS Radon–Nikodym operator $J^\dagger J$ belongs to the commutant $\pi_\varphi(A)'$. -/
 theorem gnsRadonNikodymOp_mem_commutant {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
     gnsRadonNikodymOp h ∈ φ.gnsStarAlgHom.toNonUnitalStarAlgHom.commutant := by
@@ -491,6 +504,7 @@ theorem gnsRadonNikodymOp_mem_commutant {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ 
       ← map_star, star_star, ContinuousLinearMap.comp_assoc]
   change (J.adjoint ∘L J) ∘L φ.gnsStarAlgHom a = φ.gnsStarAlgHom a ∘L (J.adjoint ∘L J)
   rw [ContinuousLinearMap.comp_assoc]; exact ((h1.trans h2).trans h3).trans h4
+
 /-- The GNS Radon–Nikodym operator $J^\dagger J$ is positive ($0 \le J^\dagger J$). -/
 theorem gnsRadonNikodymOp_nonneg {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
     0 ≤ gnsRadonNikodymOp h := by
@@ -502,6 +516,7 @@ theorem gnsRadonNikodymOp_nonneg {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
   rw [hin]
   change (((‖J x‖ ^ 2 : ℝ) : ℂ).re : ℂ) = ((‖J x‖ ^ 2 : ℝ) : ℂ) ∧ 0 ≤ ((‖J x‖ ^ 2 : ℝ) : ℂ).re
   rw [Complex.ofReal_re]; exact ⟨rfl, sq_nonneg _⟩
+
 /-- The GNS Radon–Nikodym operator satisfies $J^\dagger J \le 1$. -/
 theorem gnsRadonNikodymOp_le_one {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
     gnsRadonNikodymOp h ≤ 1 := by
@@ -513,6 +528,7 @@ theorem gnsRadonNikodymOp_le_one {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
     _ = ‖gnsIntertwinerOfLe h‖ * ‖gnsIntertwinerOfLe h‖ := by rw [LinearIsometryEquiv.norm_map]
     _ ≤ 1 * 1 := mul_le_mul hJ hJ (norm_nonneg (gnsIntertwinerOfLe h)) zero_le_one
     _ = 1 := one_mul 1
+
 /-- Evaluating `gnsRadonNikodymFunctional` on `gnsRadonNikodymOp h` recovers the dominated
 functional `ψ`. -/
 @[simp] theorem gnsRadonNikodymFunctional_op {ψ φ : A →ₚ[ℂ] ℂ} (h : ψ ≤ φ) :
@@ -544,12 +560,14 @@ noncomputable def gnsRadonNikodymOrderIso (φ : A →ₚ[ℂ] ℂ) :
     ((φ.gnsRadonNikodymFunctional_le_iff T.2.1 T.2.2.1 _ _).mp (gnsRadonNikodymFunctional_op _).ge)
   right_inv ψ := Subtype.ext (gnsRadonNikodymFunctional_op ψ.2)
   map_rel_iff' {T₁ T₂} := φ.gnsRadonNikodymFunctional_le_iff T₁.2.1 T₁.2.2.1 T₂.2.1 T₂.2.2.1
+
 /-- Pointwise evaluation formula for `PositiveLinearMap.gnsRadonNikodymOrderIso`. -/
 @[simp] theorem gnsRadonNikodymOrderIso_apply (φ : A →ₚ[ℂ] ℂ)
     (T : {T : φ.GNS →L[ℂ] φ.GNS //
       T ∈ φ.gnsStarAlgHom.toNonUnitalStarAlgHom.commutant ∧ 0 ≤ T ∧ T ≤ 1}) (a : A) :
     ((φ.gnsRadonNikodymOrderIso T : {ψ : A →ₚ[ℂ] ℂ // ψ ≤ φ}) : A →ₚ[ℂ] ℂ) a =
       ⟪φ.gnsVector, T.1 (φ.gnsStarAlgHom a φ.gnsVector)⟫_ℂ := rfl
+
 /-- Underlying commutant operator of `PositiveLinearMap.gnsRadonNikodymOrderIso.symm ψ`. -/
 @[simp] theorem gnsRadonNikodymOrderIso_symm_apply (φ : A →ₚ[ℂ] ℂ)
     (ψ : {ψ : A →ₚ[ℂ] ℂ // ψ ≤ φ}) :
@@ -557,6 +575,7 @@ noncomputable def gnsRadonNikodymOrderIso (φ : A →ₚ[ℂ] ℂ) :
       {T : φ.GNS →L[ℂ] φ.GNS //
         T ∈ φ.gnsStarAlgHom.toNonUnitalStarAlgHom.commutant ∧ 0 ≤ T ∧ T ≤ 1}) :
       φ.GNS →L[ℂ] φ.GNS) = gnsRadonNikodymOp ψ.2 := rfl
+
 private lemma inner_proj_self_eq_norm_sq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {P : H →L[ℂ] H} (hproj : IsStarProjection P) (v : H) :
     ⟪v, P v⟫_ℂ = ((‖P v‖ ^ 2 : ℝ) : ℂ) := by
@@ -720,12 +739,15 @@ variable {B : Type*} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing
 noncomputable def stateToPositiveLinearMap (φ : WeakDual ℂ B) (hφ : φ ∈ stateSpace B) :
     B →ₚ[ℂ] ℂ :=
   PositiveLinearMap.mk₀ (toStrongDual φ).toLinearMap fun _ ha ↦ map_nonneg_of_mem_stateSpace hφ ha
+
 /-- Definitional equation for the underlying function of `stateToPositiveLinearMap`. -/
 theorem stateToPositiveLinearMap_def (φ : WeakDual ℂ B) (hφ : φ ∈ stateSpace B) :
     (stateToPositiveLinearMap φ hφ : B → ℂ) = φ := rfl
+
 /-- Evaluating `stateToPositiveLinearMap φ hφ` at `a` agrees with `φ a`. -/
 @[simp, grind =] theorem stateToPositiveLinearMap_apply (φ : WeakDual ℂ B)
     (hφ : φ ∈ stateSpace B) (a : B) : stateToPositiveLinearMap φ hφ a = φ a := rfl
+
 /-- Passing `stateToPositiveLinearMap φ hφ` back to `WeakDual ℂ B` recovers `φ`. -/
 @[simp] theorem toWeakDual_stateToPositiveLinearMap (φ : WeakDual ℂ B) (hφ : φ ∈ stateSpace B) :
     (stateToPositiveLinearMap φ hφ).toWeakDual = φ := DFunLike.ext _ _ fun _ ↦ rfl
@@ -859,11 +881,13 @@ noncomputable def gelfandNaimarkRep :
     rw [ContinuousLinearMap.star_eq_adjoint,
       lp.adjoint_mapCLM _ (norm_nonneg a) _ (norm_nonneg a) hstar]
     ext ξ ω; simp [← ContinuousLinearMap.star_eq_adjoint, map_star]
+
 /-- Definitional formula for the universal Gelfand–Naimark representation `gelfandNaimarkRep`. -/
 theorem gelfandNaimarkRep_def (a : A) :
     gelfandNaimarkRep A a =
       lp.mapCLM 2 (fun ω : StateIndex A ↦ ω.1.gnsNonUnitalStarAlgHom a) (norm_nonneg a)
         (fun ω ↦ NonUnitalStarAlgHom.norm_apply_le ω.1.gnsNonUnitalStarAlgHom a) := rfl
+
 /-- Coordinatewise action of `gelfandNaimarkRep A a` on a vector `ξ : UniversalGNSSpace A`. -/
 @[simp, grind =] theorem gelfandNaimarkRep_apply (a : A) (ξ : UniversalGNSSpace A)
     (ω : StateIndex A) :
@@ -899,6 +923,7 @@ theorem injective_gelfandNaimarkRep : Function.Injective (gelfandNaimarkRep A) :
 `gelfandNaimarkRep A` is an isometry. -/
 theorem isometry_gelfandNaimarkRep : Isometry (gelfandNaimarkRep A) :=
   NonUnitalStarAlgHom.isometry (gelfandNaimarkRep A) (injective_gelfandNaimarkRep A)
+
 /-- The universal Gelfand–Naimark representation preserves norms. -/
 @[simp] theorem norm_gelfandNaimarkRep (a : A) : ‖gelfandNaimarkRep A a‖ = ‖a‖ :=
   NonUnitalStarAlgHom.norm_map (gelfandNaimarkRep A) (injective_gelfandNaimarkRep A) a
@@ -922,9 +947,11 @@ noncomputable def unitalGelfandNaimarkRep :
     simp only [Algebra.algebraMap_eq_smul_one, map_smul, smul_apply, one_apply_eq_self]
     exact congrArg (c • ·) (congr($(ω.1.gnsStarAlgHom.map_one) (ξ ω)))
   map_star' := (gelfandNaimarkRep A).map_star'
+
 /-- Underlying non-unital $\ast$-algebra homomorphism of `unitalGelfandNaimarkRep A`. -/
 theorem unitalGelfandNaimarkRep_def :
     (unitalGelfandNaimarkRep A).toNonUnitalStarAlgHom = gelfandNaimarkRep A := rfl
+
 /-- Coordinatewise action of `unitalGelfandNaimarkRep A a` on `ξ : UniversalGNSSpace A`. -/
 @[simp, grind =] theorem unitalGelfandNaimarkRep_apply (a : A) (ξ : UniversalGNSSpace A)
     (ω : StateIndex A) :
@@ -937,6 +964,7 @@ theorem injective_unitalGelfandNaimarkRep : Function.Injective (unitalGelfandNai
 /-- The unital universal Gelfand–Naimark representation is an isometry. -/
 theorem isometry_unitalGelfandNaimarkRep : Isometry (unitalGelfandNaimarkRep A) :=
   isometry_gelfandNaimarkRep A
+
 /-- The unital universal Gelfand–Naimark representation preserves norms. -/
 @[simp] theorem norm_unitalGelfandNaimarkRep (a : A) : ‖unitalGelfandNaimarkRep A a‖ = ‖a‖ :=
   norm_gelfandNaimarkRep A a

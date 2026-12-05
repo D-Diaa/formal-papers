@@ -97,6 +97,7 @@ variable {V : Type*}
 private noncomputable def signedFiber {p n : ℕ} (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) (i : ZMod p) : Finset V := by
   classical exact (Finset.univ.filter (fun k : Fin n ↦ X.1 k = some i)).map emb
+
 private lemma mem_signedFiber_iff {p n : ℕ} (emb : Fin n ↪ V) (X : ZMod.SignedPoset p n)
     (i : ZMod p) (v : V) :
     v ∈ signedFiber emb X i ↔ ∃ k : Fin n, X.1 k = some i ∧ emb k = v := by
@@ -142,6 +143,7 @@ private lemma signedFiber_signedPosetShift {p n : ℕ} (emb : Fin n ↪ V) (g : 
     Option.map_eq_some_iff]
   exact ⟨fun ⟨k, ⟨a, hka, hga⟩, hvk⟩ ↦ ⟨k, eq_sub_of_add_eq' hga ▸ hka, hvk⟩,
     fun ⟨k, hk, hvk⟩ ↦ ⟨k, ⟨j - g, hk, add_sub_cancel _ _⟩, hvk⟩⟩
+
 private lemma signedFiber_signedPosetShift_add {p n : ℕ} (emb : Fin n ↪ V) (g : ZMod p)
     (X : ZMod.SignedPoset p n) (i : ZMod p) :
     signedFiber emb (ZMod.signedPosetShift g X) (g + i) = signedFiber emb X i := by
@@ -157,10 +159,12 @@ private lemma unique_signedFiber_of_subset {p n : ℕ} (emb : Fin n ↪ V)
 private noncomputable def edgeSign {p n : ℕ} (emb : Fin n ↪ V) (e : Set V)
     (X : ZMod.SignedPoset p n) : ZMod p := by
   classical exact if h : ∃ i : ZMod p, e ⊆ (signedFiber emb X i : Set V) then h.choose else 0
+
 private lemma subset_signedFiber_edgeSign {p n : ℕ} (emb : Fin n ↪ V) {e : Set V}
     {X : ZMod.SignedPoset p n} (hex : ∃ i : ZMod p, e ⊆ (signedFiber emb X i : Set V)) :
     e ⊆ (signedFiber emb X (edgeSign emb e X) : Set V) := by
   classical rw [edgeSign, dite_eq_left hex]; exact hex.choose_spec
+
 private lemma edgeSign_signedPosetShift {p n : ℕ} (emb : Fin n ↪ V) (g : ZMod p) {e : Set V}
     (hne : e.Nonempty) {X : ZMod.SignedPoset p n}
     (hex : ∃ i : ZMod p, e ⊆ (signedFiber emb X i : Set V)) :
@@ -174,6 +178,7 @@ private noncomputable def signedMu {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) : ℕ :=
   (Finset.univ.image (fun i : ZMod p ↦ (signedFiber emb X i).card)).min'
     (Finset.univ_nonempty.image _)
+
 private lemma signedMu_le_card {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) (i : ZMod p) :
     signedMu emb X ≤ (signedFiber emb X i).card :=
@@ -182,6 +187,7 @@ private lemma signedMu_le_card {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
 private noncomputable def signedBigB {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) : Finset (ZMod p) :=
   Finset.univ.filter (fun i : ZMod p ↦ signedMu emb X + 1 ≤ (signedFiber emb X i).card)
+
 private lemma card_signedBigB_lt {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) : (signedBigB emb X).card < p := by
   obtain ⟨i₀, -, hi₀⟩ := Finset.mem_image.mp (Finset.min'_mem
@@ -196,6 +202,7 @@ private lemma card_signedBigB_lt {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
 private noncomputable def signedEEq {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) : ℕ :=
   ∑ i : ZMod p, min ((signedFiber emb X i).card) (signedMu emb X + 1)
+
 private lemma signedEEq_eq_mul_add_card {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) :
     signedEEq emb X = p * signedMu emb X + (signedBigB emb X).card := by
@@ -205,6 +212,7 @@ private lemma signedEEq_eq_mul_add_card {p n : ℕ} [NeZero p] (emb : Fin n ↪ 
     by_cases hi : i ∈ signedBigB emb X <;> simp only [hi, ↓reduceIte] <;>
       simp only [signedBigB, Finset.mem_filter, Finset.mem_univ, true_and] at hi <;> omega
   simp [signedEEq, hterm, Finset.sum_add_distrib, ZMod.card]
+
 private lemma one_le_signedEEq {p n : ℕ} [NeZero p] (emb : Fin n ↪ V)
     (X : ZMod.SignedPoset p n) : 1 ≤ signedEEq emb X := by
   obtain ⟨k₀, hk₀⟩ := X.2
@@ -227,6 +235,7 @@ private lemma signedMu_signedPosetShift {p n : ℕ} [NeZero p] (emb : Fin n ↪ 
     exact ⟨fun ⟨j, hj⟩ ↦ ⟨j - g, by rwa [signedFiber_signedPosetShift] at hj⟩,
       fun ⟨i, hi⟩ ↦ ⟨g + i, by rwa [signedFiber_signedPosetShift_add]⟩⟩
   simp only [signedMu, himg]
+
 private lemma signedBigB_signedPosetShift {p n : ℕ} [NeZero p] (emb : Fin n ↪ V) (g : ZMod p)
     (X : ZMod.SignedPoset p n) :
     signedBigB emb (ZMod.signedPosetShift g X) =
@@ -235,6 +244,7 @@ private lemma signedBigB_signedPosetShift {p n : ℕ} [NeZero p] (emb : Fin n �
     true_and, Finset.mem_map, Function.Embedding.coeFn_mk]
   refine ⟨fun hj ↦ ⟨j - g, by rwa [signedFiber_signedPosetShift] at hj, add_sub_cancel _ _⟩, ?_⟩
   rintro ⟨i, hi, rfl⟩; rwa [signedFiber_signedPosetShift_add]
+
 private lemma signedEEq_signedPosetShift {p n : ℕ} [NeZero p] (emb : Fin n ↪ V) (g : ZMod p)
     (X : ZMod.SignedPoset p n) :
     signedEEq emb (ZMod.signedPosetShift g X) = signedEEq emb X := by
@@ -289,6 +299,7 @@ private noncomputable def caseOneSign {p n : ℕ} [Fact p.Prime] (emb : Fin n �
     (X : ZMod.SignedPoset p n) : ZMod p :=
   if (signedBigB emb X).card = 0 then firstSign X
   else ((signedBigB emb X).card : ZMod p)⁻¹ * ∑ i ∈ signedBigB emb X, i
+
 private lemma caseOneSign_signedPosetShift {p n : ℕ} [Fact p.Prime] (emb : Fin n ↪ V)
     (g : ZMod p) (X : ZMod.SignedPoset p n) :
     caseOneSign emb (ZMod.signedPosetShift g X) = g + caseOneSign emb X := by
@@ -300,6 +311,7 @@ private lemma caseOneSign_signedPosetShift {p n : ℕ} [Fact p.Prime] (emb : Fin
       (ZMod.natCast_eq_zero_iff _ _).not.mpr
         (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero h0) (card_signedBigB_lt emb X))
     rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_add, inv_mul_cancel_left₀ hr_ne]
+
 private lemma caseOneSign_eq_of_signedLe_of_signedEEq_eq {p n : ℕ} [Fact p.Prime]
     (emb : Fin n ↪ V) {X Y : ZMod.SignedPoset p n} (hXY : ZMod.SignedLe X.1 Y.1)
     (heq : signedEEq emb X = signedEEq emb Y) :

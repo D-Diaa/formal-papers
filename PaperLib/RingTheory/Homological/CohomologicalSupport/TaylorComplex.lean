@@ -291,15 +291,19 @@ section MonomialExponents
 
 theorem monomialVal_def {Q ι : Type*} [CommMonoid Q] [Fintype ι] (x : ι → Q) (α : ι → ℕ) :
     monomialVal x α = ∏ v : ι, x v ^ α v := rfl
+
 @[simp, grind =] theorem monomialVal_zero {Q ι : Type*} [CommMonoid Q] [Fintype ι] (x : ι → Q) :
     monomialVal x 0 = 1 := by simp [monomialVal_def]
+
 @[simp, grind =] theorem monomialVal_add {Q ι : Type*} [CommMonoid Q] [Fintype ι] (x : ι → Q)
     (α β : ι → ℕ) : monomialVal x (α + β) = monomialVal x α * monomialVal x β := by
   simp [monomialVal_def, pow_add, Finset.prod_mul_distrib]
+
 /-- Applying a monoid homomorphism commutes with `monomialVal`. -/
 theorem map_monomialVal {Q S ι : Type*} [CommMonoid Q] [CommMonoid S] [Fintype ι]
     (φ : Q →* S) (x : ι → Q) (α : ι → ℕ) : φ (monomialVal x α) = monomialVal (φ ∘ x) α := by
   simp [monomialVal_def]
+
 /-- Every monomial `monomialVal x α` in a permutably weakly regular family is `Q`-regular. -/
 theorem IsPermutableWeaklyRegular.isSMulRegular_monomialVal {Q ι : Type*} [CommRing Q]
     [Fintype ι] {x : ι → Q} (hx : IsPermutableWeaklyRegular Q x) (α : ι → ℕ) :
@@ -307,16 +311,22 @@ theorem IsPermutableWeaklyRegular.isSMulRegular_monomialVal {Q ι : Type*} [Comm
 
 /-- Pointwise LCM exponent `σ.sup e : ι → ℕ` of a subset `σ ⊆ Fin n`. -/
 @[expose] def lcmExp {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (σ : Finset (Fin n)) : ι → ℕ := σ.sup e
+
 theorem lcmExp_def {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (σ : Finset (Fin n)) :
     lcmExp e σ = σ.sup e := rfl
+
 @[simp, grind =] theorem lcmExp_empty {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) :
     lcmExp e ∅ = 0 := rfl
+
 @[simp, grind =] theorem lcmExp_singleton {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (i : Fin n) :
     lcmExp e {i} = e i := Finset.sup_singleton
+
 @[simp, grind =] theorem lcmExp_insert {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (i : Fin n)
     (σ : Finset (Fin n)) : lcmExp e (insert i σ) = e i ⊔ lcmExp e σ := Finset.sup_insert
+
 @[simp, grind =] theorem lcmExp_union {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ)
     (τ σ : Finset (Fin n)) : lcmExp e (τ ∪ σ) = lcmExp e τ ⊔ lcmExp e σ := Finset.sup_union
+
 /-- Inclusion of index subsets induces componentwise inequality of LCM exponents. -/
 theorem lcmExp_mono {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) {τ σ : Finset (Fin n)}
     (h : τ ⊆ σ) : lcmExp e τ ≤ lcmExp e σ := Finset.sup_mono h
@@ -324,26 +334,33 @@ theorem lcmExp_mono {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) {τ σ : F
 /-- Quotient exponent `lcmExp e σ - lcmExp e τ` for `τ ⊆ σ`. -/
 @[expose] def quotExp {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (σ τ : Finset (Fin n)) : ι → ℕ :=
   lcmExp e σ - lcmExp e τ
+
 theorem quotExp_def {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (σ τ : Finset (Fin n)) :
     quotExp e σ τ = lcmExp e σ - lcmExp e τ := rfl
+
 @[simp, grind =] theorem quotExp_self {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ)
     (σ : Finset (Fin n)) : quotExp e σ σ = 0 := by ext v; simp [quotExp_def]
+
 @[simp, grind =] theorem quotExp_empty_right {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ)
     (σ : Finset (Fin n)) : quotExp e σ ∅ = lcmExp e σ := by ext v; simp [quotExp_def]
+
 /-- Exact additive cancellation `lcmExp e τ + quotExp e σ τ = lcmExp e σ` for `τ ⊆ σ`. -/
 theorem lcmExp_add_quotExp {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) {τ σ : Finset (Fin n)}
     (h : τ ⊆ σ) : lcmExp e τ + quotExp e σ τ = lcmExp e σ := by
   ext v; exact add_tsub_cancel_of_le (lcmExp_mono e h v)
+
 /-- Monomial factorization `f_τ * (f_σ / f_τ) = f_σ` for `τ ⊆ σ`. -/
 theorem monomialVal_lcmExp_mul_quotExp {Q ι : Type*} [CommMonoid Q] [Fintype ι] {n : ℕ}
     (x : ι → Q) (e : Fin n → ι → ℕ) {τ σ : Finset (Fin n)} (h : τ ⊆ σ) :
     monomialVal x (lcmExp e τ) * monomialVal x (quotExp e σ τ) = monomialVal x (lcmExp e σ) := by
   rw [← monomialVal_add, lcmExp_add_quotExp e h]
+
 /-- Cocycle additivity `quotExp e τ ρ + quotExp e σ τ = quotExp e σ ρ` for `ρ ⊆ τ ⊆ σ`. -/
 theorem quotExp_add_quotExp {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) {ρ τ σ : Finset (Fin n)}
     (h₁ : ρ ⊆ τ) (h₂ : τ ⊆ σ) : quotExp e τ ρ + quotExp e σ τ = quotExp e σ ρ := by
   ext v; simp only [Pi.add_apply, quotExp_def, Pi.sub_apply]
   rw [add_comm]; exact Nat.sub_add_sub_cancel (lcmExp_mono e h₂ v) (lcmExp_mono e h₁ v)
+
 /-- Pair-singleton quotient exponent `quotExp e {i, j} {j} = e i - e j`. -/
 theorem quotExp_pair_singleton {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (i j : Fin n) :
     quotExp e {i, j} {j} = e i - e j := by
@@ -351,15 +368,20 @@ theorem quotExp_pair_singleton {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ)
 
 /-- Pointwise GCD exponent `α ⊓ β` of two exponent vectors `α, β : ι → ℕ`. -/
 @[expose] def gcdExp {ι : Type*} (α β : ι → ℕ) : ι → ℕ := α ⊓ β
+
 theorem gcdExp_def {ι : Type*} (α β : ι → ℕ) : gcdExp α β = α ⊓ β := rfl
+
 @[simp, grind =] theorem gcdExp_zero_left {ι : Type*} (β : ι → ℕ) : gcdExp 0 β = 0 := by
   ext v; simp [gcdExp_def]
+
 @[simp, grind =] theorem gcdExp_zero_right {ι : Type*} (α : ι → ℕ) : gcdExp α 0 = 0 := by
   ext v; simp [gcdExp_def]
+
 /-- Pointwise GCD-LCM identity `e_τ + e_σ = gcdExp e_τ e_σ + e_{τ ∪ σ}`. -/
 theorem lcmExp_add_lcmExp {n : ℕ} {ι : Type*} (e : Fin n → ι → ℕ) (τ σ : Finset (Fin n)) :
     lcmExp e τ + lcmExp e σ = gcdExp (lcmExp e τ) (lcmExp e σ) + lcmExp e (τ ∪ σ) := by
   ext v; simp only [Pi.add_apply, gcdExp_def, lcmExp_union, Pi.inf_apply, Pi.sup_apply]; omega
+
 /-- Monomial GCD-LCM product identity `f_τ * f_σ = x^(e_τ ⊓ e_σ) * f_{τ ∪ σ}`. -/
 theorem monomialVal_lcmExp_mul_lcmExp {Q ι : Type*} [CommMonoid Q] [Fintype ι] {n : ℕ}
     (x : ι → Q) (e : Fin n → ι → ℕ) (τ σ : Finset (Fin n)) :
@@ -370,20 +392,26 @@ theorem monomialVal_lcmExp_mul_lcmExp {Q ι : Type*} [CommMonoid Q] [Fintype ι]
 /-- Taylor complex sign `(-1) ^ |{j ∈ σ | j < i}|`. -/
 @[expose] def taylorSign {n : ℕ} (σ : Finset (Fin n)) (i : Fin n) : ℤ :=
   (-1) ^ (σ.filter (· < i)).card
+
 theorem taylorSign_def {n : ℕ} (σ : Finset (Fin n)) (i : Fin n) :
     taylorSign σ i = (-1) ^ (σ.filter (· < i)).card := rfl
+
 @[simp, grind =] theorem taylorSign_empty {n : ℕ} (i : Fin n) :
     taylorSign ∅ i = 1 := by simp [taylorSign_def]
+
 @[simp, grind =] theorem taylorSign_singleton {n : ℕ} (i : Fin n) :
     taylorSign {i} i = 1 := by simp [taylorSign_def, Finset.filter_singleton]
+
 @[simp, grind =] theorem taylorSign_insert_self {n : ℕ} (σ : Finset (Fin n)) (i : Fin n) :
     taylorSign (insert i σ) i = taylorSign σ i := by simp [taylorSign_def, Finset.filter_insert]
+
 /-- Erasing an index `i > j` leaves `taylorSign σ j` unchanged. -/
 theorem taylorSign_erase_of_lt {n : ℕ} {σ : Finset (Fin n)} {i j : Fin n} (hji : j < i) :
     taylorSign (σ.erase i) j = taylorSign σ j := by
   simp only [taylorSign_def]; congr 2; ext k
   simp only [Finset.mem_filter, Finset.mem_erase, and_congr_left_iff]
   exact fun hkj ↦ and_iff_right (lt_trans hkj hji).ne
+
 /-- Erasing an element `j ∈ σ` with `j < i` negates `taylorSign σ i`. -/
 theorem taylorSign_erase_of_gt {n : ℕ} {σ : Finset (Fin n)} {i j : Fin n} (hj : j ∈ σ)
     (hji : j < i) : taylorSign (σ.erase j) i = - taylorSign σ i := by
@@ -391,11 +419,13 @@ theorem taylorSign_erase_of_gt {n : ℕ} {σ : Finset (Fin n)} {i j : Fin n} (hj
   have hf : (σ.erase j).filter (· < i) = (σ.filter (· < i)).erase j := by
     ext k; simp only [Finset.mem_filter, Finset.mem_erase]; tauto
   rw [hf, ← Finset.card_erase_add_one (Finset.mem_filter.mpr ⟨hj, hji⟩), pow_succ]; ring
+
 /-- Inserting a fresh element `i ∉ σ` with `i < j` negates `taylorSign σ j`. -/
 theorem taylorSign_insert_of_lt {n : ℕ} {σ : Finset (Fin n)} {i j : Fin n} (hi : i ∉ σ)
     (hij : i < j) : taylorSign (insert i σ) j = - taylorSign σ j := by
   simp only [taylorSign_def, Finset.filter_insert, hij, ↓reduceIte]
   rw [Finset.card_insert_of_notMem (by simp [hi]), pow_succ]; ring
+
 /-- Inserting an index `i > j` leaves `taylorSign σ j` unchanged. -/
 theorem taylorSign_insert_of_gt {n : ℕ} {σ : Finset (Fin n)} {i j : Fin n} (hji : j < i) :
     taylorSign (insert i σ) j = taylorSign σ j := by
@@ -634,25 +664,31 @@ theorem taylorDiff_degree_zero_image_eq {Q ι : Type*} [CommRing Q] [Fintype ι]
       Submodule.Quotient.mk ((taylorGradeZeroEquiv Q n).symm q) := rfl
 
 private def splitZero {n : ℕ} (τ : Finset (Fin n)) : Finset (Fin (n + 1)) := τ.map Fin.castSuccEmb
+
 private def splitOne {n : ℕ} (τ : Finset (Fin n)) : Finset (Fin (n + 1)) :=
   insert (Fin.last n) (splitZero τ)
+
 private noncomputable def projFin {n : ℕ} (σ : Finset (Fin (n + 1))) : Finset (Fin n) :=
   σ.preimage Fin.castSuccEmb Fin.castSuccEmb.injective.injOn
 
 private lemma projFin_splitZero {n : ℕ} (τ : Finset (Fin n)) : projFin (splitZero τ) = τ := by
   ext j; simp [projFin, splitZero]
+
 private lemma projFin_splitOne {n : ℕ} (τ : Finset (Fin n)) : projFin (splitOne τ) = τ := by
   ext j; simp [projFin, splitOne, splitZero, Fin.castSucc_ne_last]
+
 private lemma splitZero_projFin {n : ℕ} {σ : Finset (Fin (n + 1))} (h : Fin.last n ∉ σ) :
     splitZero (projFin σ) = σ := by
   ext i; rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
   · simp [projFin, splitZero]
   · simp [h, splitZero, Fin.castSucc_ne_last]
+
 private lemma splitOne_projFin {n : ℕ} {σ : Finset (Fin (n + 1))} (h : Fin.last n ∈ σ) :
     splitOne (projFin σ) = σ := by
   ext i; rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
   · simp [projFin, splitOne, splitZero, Fin.castSucc_ne_last]
   · simp [h, splitOne]
+
 private lemma card_splitOne {n : ℕ} (τ : Finset (Fin n)) : (splitOne τ).card = τ.card + 1 := by
   rw [splitOne, Finset.card_insert_of_notMem (by simp [splitZero, Fin.castSucc_ne_last]),
     splitZero, Finset.card_map]

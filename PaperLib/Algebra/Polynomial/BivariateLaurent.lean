@@ -769,8 +769,11 @@ theorem evalOneOne_def : evalOneOne (S := S) = evalTwo (RingHom.id S) 1 1 := by 
 
 @[simp, grind =] theorem evalOneOne_C_C (s : S) : evalOneOne (C (C s)) = s := by
   simp [evalOneOne_def]
+
 @[simp, grind =] theorem evalOneOne_varX : evalOneOne (varX S) = 1 := by simp [evalOneOne_def]
+
 @[simp, grind =] theorem evalOneOne_varY : evalOneOne (varY S) = 1 := by simp [evalOneOne_def]
+
 @[simp, grind =] theorem evalOneOne_monomial (l m : ℤ) : evalOneOne (monomial S l m) = 1 := by
   simp [evalOneOne_def]
 

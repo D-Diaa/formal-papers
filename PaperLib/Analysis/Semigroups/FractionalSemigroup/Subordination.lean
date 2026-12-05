@@ -111,9 +111,11 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 /-- Uniform operator-norm boundedness $\sup_{t \ge 0} \|S(t)\| < \infty$ of a $C_0$-semigroup. -/
 def IsUniformlyBounded (S : StronglyContinuousSemigroup X) : Prop :=
   ∃ M : ℝ, ∀ t : ℝ≥0, ‖S t‖ ≤ M
+
 /-- Unfolding equivalence for `StronglyContinuousSemigroup.IsUniformlyBounded`. -/
 @[grind =] theorem isUniformlyBounded_iff {S : StronglyContinuousSemigroup X} :
     IsUniformlyBounded S ↔ ∃ M : ℝ, ∀ t : ℝ≥0, ‖S t‖ ≤ M := Iff.rfl
+
 /-- Constructs `IsUniformlyBounded` from an explicit global operator-norm bound `M`. -/
 theorem IsUniformlyBounded.of_norm_le {S : StronglyContinuousSemigroup X} {M : ℝ}
     (hM : ∀ t : ℝ≥0, ‖S t‖ ≤ M) : IsUniformlyBounded S := ⟨M, hM⟩
@@ -127,6 +129,7 @@ theorem IsUniformlyBounded.hilbertAdjoint {S : StronglyContinuousSemigroup H}
     (hS : IsUniformlyBounded S) : IsUniformlyBounded S.hilbertAdjoint := by
   obtain ⟨M, hM⟩ := hS
   exact ⟨M, fun t ↦ by rw [S.norm_hilbertAdjoint_apply]; exact hM t⟩
+
 /-- `S.hilbertAdjoint` is uniformly bounded if and only if `S` is uniformly bounded. -/
 theorem isUniformlyBounded_hilbertAdjoint_iff {S : StronglyContinuousSemigroup H} :
     IsUniformlyBounded S.hilbertAdjoint ↔ IsUniformlyBounded S :=
@@ -303,6 +306,7 @@ lemma subordinatedResolvent_def (S : StronglyContinuousSemigroup X) (α t : ℝ)
       else if α = 1 ∧ 0 ≤ t then S (Real.toNNReal t) x else 0 := by
   classical
   dsimp only [subordinatedResolvent]; split_ifs <;> rfl
+
 /-- Pointwise definitional formula for `StronglyContinuousSemigroup.subordinatedKernel`. -/
 lemma subordinatedKernel_def (S : StronglyContinuousSemigroup X) (α t : ℝ) (x : X) :
     subordinatedKernel S α t x = by
@@ -315,6 +319,7 @@ lemma subordinatedKernel_def (S : StronglyContinuousSemigroup X) (α t : ℝ) (x
       else if α = 1 ∧ 0 ≤ t then S (Real.toNNReal t) x else 0 := by
   classical
   dsimp only [subordinatedKernel]; split_ifs <;> rfl
+
 /-- Operator-level definitional formula for `StronglyContinuousSemigroup.rlPropagator`. -/
 lemma rlPropagator_def (S : StronglyContinuousSemigroup X) (α t : ℝ) :
     rlPropagator S α t = by
@@ -322,36 +327,43 @@ lemma rlPropagator_def (S : StronglyContinuousSemigroup X) (α t : ℝ) :
       exact if 0 < α ∧ α ≤ 1 ∧ 0 < t then (t ^ (α - 1)) • subordinatedKernel S α t
       else if α = 1 ∧ t = 0 then ContinuousLinearMap.id ℝ X else 0 := by
   rw [rlPropagator]
+
 /-- `subordinatedResolvent S α t` vanishes for $t < 0$. -/
 @[simp] theorem subordinatedResolvent_of_lt_zero (S : StronglyContinuousSemigroup X) (α : ℝ)
     {t : ℝ} (ht : t < 0) : subordinatedResolvent S α t = 0 := by
   classical
   ext x; rw [subordinatedResolvent_def S]; simp [not_le.mpr ht]
+
 /-- `subordinatedKernel S α t` vanishes for $t < 0$. -/
 @[simp] theorem subordinatedKernel_of_lt_zero (S : StronglyContinuousSemigroup X) (α : ℝ) {t : ℝ}
     (ht : t < 0) : subordinatedKernel S α t = 0 := by
   classical
   ext x; rw [subordinatedKernel_def S]; simp [not_le.mpr ht]
+
 /-- `rlPropagator S α t` vanishes for $t < 0$. -/
 @[simp] theorem rlPropagator_of_lt_zero (S : StronglyContinuousSemigroup X) (α : ℝ) {t : ℝ}
     (ht : t < 0) : rlPropagator S α t = 0 := by
   classical
   rw [rlPropagator_def S]; simp [ht.not_gt, ht.ne]
+
 /-- At $\alpha = 1$ and $t \ge 0$, `subordinatedResolvent S 1 t` recovers `S (Real.toNNReal t)`. -/
 @[simp] theorem subordinatedResolvent_one_eq (S : StronglyContinuousSemigroup X) {t : ℝ}
     (ht : 0 ≤ t) : subordinatedResolvent S 1 t = S (Real.toNNReal t) := by
   classical
   ext x; rw [subordinatedResolvent_def S]; simp [ht]
+
 /-- At $\alpha = 1$ and $t \ge 0$, `subordinatedKernel S 1 t` recovers `S (Real.toNNReal t)`. -/
 @[simp] theorem subordinatedKernel_one_eq (S : StronglyContinuousSemigroup X) {t : ℝ}
     (ht : 0 ≤ t) : subordinatedKernel S 1 t = S (Real.toNNReal t) := by
   classical
   ext x; rw [subordinatedKernel_def S]; simp [ht]
+
 /-- At $(\alpha, t) = (1, 0)$, `rlPropagator S 1 0 = ContinuousLinearMap.id ℝ X`. -/
 @[simp, grind =] theorem rlPropagator_one_zero (S : StronglyContinuousSemigroup X) :
     rlPropagator S 1 0 = ContinuousLinearMap.id ℝ X := by
   classical
   rw [rlPropagator_def S]; simp
+
 /-- For $\alpha \in (0, 1]$ and $t > 0$, `rlPropagator S α t = (t ^ (α - 1)) •
 subordinatedKernel S α t`. -/
 @[simp] theorem rlPropagator_of_pos (S : StronglyContinuousSemigroup X) {α t : ℝ} (hα0 : 0 < α)
@@ -359,6 +371,7 @@ subordinatedKernel S α t`. -/
     rlPropagator S α t = (t ^ (α - 1)) • subordinatedKernel S α t := by
   classical
   rw [rlPropagator_def S, ite_eq_left ⟨hα0, hα1, ht⟩]
+
 /-- At $\alpha = 1$ and $t \ge 0$, `rlPropagator S 1 t` recovers `S (Real.toNNReal t)`. -/
 theorem rlPropagator_one_eq (S : StronglyContinuousSemigroup X) {t : ℝ} (ht : 0 ≤ t) :
     rlPropagator S 1 t = S (Real.toNNReal t) := by
@@ -366,6 +379,7 @@ theorem rlPropagator_one_eq (S : StronglyContinuousSemigroup X) {t : ℝ} (ht : 
   · simp
   · rw [rlPropagator_of_pos S zero_lt_one le_rfl ht_pos, sub_self, Real.rpow_zero, one_smul,
       subordinatedKernel_one_eq S ht]
+
 /-- Rescaling `rlPropagator S α t` by $t^{1 - \alpha}$ recovers `subordinatedKernel S α t` for
 $\alpha \in (0, 1]$ and $t > 0$. -/
 theorem rpow_one_sub_smul_rlPropagator (S : StronglyContinuousSemigroup X) {α t : ℝ}
@@ -373,6 +387,7 @@ theorem rpow_one_sub_smul_rlPropagator (S : StronglyContinuousSemigroup X) {α t
     (t ^ (1 - α)) • rlPropagator S α t = subordinatedKernel S α t := by
   rw [rlPropagator_of_pos S hα0 hα1 ht, smul_smul, ← Real.rpow_add ht, sub_add_sub_cancel,
     sub_self, Real.rpow_zero, one_smul]
+
 /-- Mainardi–Wright integral evaluation of `subordinatedResolvent S α t x` for $\alpha \in (0, 1)$
 and $t \ge 0$ when `IsUniformlyBounded S`. -/
 theorem subordinatedResolvent_apply_of_lt_one {S : StronglyContinuousSemigroup X}
@@ -381,6 +396,7 @@ theorem subordinatedResolvent_apply_of_lt_one {S : StronglyContinuousSemigroup X
       ∫ θ in Ioi (0 : ℝ), mainardiWrightDensity α θ • S (Real.toNNReal (t ^ α * θ)) x := by
   classical
   rw [subordinatedResolvent_def S, ite_eq_left ⟨hα0, hα1, ht⟩, ite_eq_left hS]
+
 /-- Mainardi–Wright integral evaluation of `subordinatedKernel S α t x` for $\alpha \in (0, 1)$ and
 $t \ge 0$ when `IsUniformlyBounded S`. -/
 theorem subordinatedKernel_apply_of_lt_one {S : StronglyContinuousSemigroup X}
@@ -487,6 +503,7 @@ theorem norm_subordinatedResolvent_le {S : StronglyContinuousSemigroup X} {M α 
     exact ((S _).le_opNorm x).trans (mul_le_mul_of_nonneg_right (hM _) (norm_nonneg x))
   · rw [subordinatedResolvent_apply_of_lt_one ⟨M, hM⟩ hα0 hlt ht x]
     exact norm_integral_mw_smul_orbit_le hM hα0 hlt t x
+
 /-- Uniform operator-norm bound $\|\mathcal{K}_\alpha(t)\| \le M / \Gamma(\alpha)$ for
 $\alpha \in (0, 1]$ and $t \ge 0$ whenever $\sup_{s \ge 0} \|S(s)\| \le M$. -/
 theorem norm_subordinatedKernel_le {S : StronglyContinuousSemigroup X} {M α t : ℝ}
@@ -500,6 +517,7 @@ theorem norm_subordinatedKernel_le {S : StronglyContinuousSemigroup X} {M α t :
     exact ((S _).le_opNorm x).trans (mul_le_mul_of_nonneg_right (hM _) (norm_nonneg x))
   · rw [subordinatedKernel_apply_of_lt_one ⟨M, hM⟩ hα0 hlt ht x]
     exact norm_alpha_smul_integral_id_mw_smul_orbit_le hM hα0 hlt t x
+
 /-- Singular operator-norm bound $\|\mathcal{P}_\alpha(t)\| \le (M / \Gamma(\alpha)) t^{\alpha - 1}$
 for $\alpha \in (0, 1]$ and $t > 0$ whenever $\sup_{s \ge 0} \|S(s)\| \le M$. -/
 theorem norm_rlPropagator_le {S : StronglyContinuousSemigroup X} {M α t : ℝ}
@@ -509,6 +527,7 @@ theorem norm_rlPropagator_le {S : StronglyContinuousSemigroup X} {M α t : ℝ}
     Real.norm_of_nonneg (Real.rpow_pos_of_pos ht _).le, mul_comm]
   exact mul_le_mul_of_nonneg_right (norm_subordinatedKernel_le hM hα0 hα1 ht.le)
     (Real.rpow_pos_of_pos ht _).le
+
 /-- Strong continuity of $t \mapsto \mathcal{S}_\alpha(t) x$ on $[0, \infty)$ for
 $\alpha \in (0, 1]$ under `IsUniformlyBounded S`. -/
 theorem continuousOn_subordinatedResolvent_apply {S : StronglyContinuousSemigroup X}
@@ -571,6 +590,7 @@ theorem continuousOn_rlPropagator_apply {S : StronglyContinuousSemigroup X}
       fun t ht ↦ Or.inl (mem_Ioi.mp ht).ne').smul
       ((continuousOn_subordinatedKernel_apply hS hα0 hα1 x).mono Ioi_subset_Ici_self)
   exact hc.congr fun t ht ↦ by rw [rlPropagator_of_pos S hα0 hα1 (mem_Ioi.mp ht), smul_apply]
+
 /-- Weighted initial trace $\lim_{t \to 0^+} \Gamma(\alpha) t^{1 - \alpha} \mathcal{P}_\alpha(t) x
 = x$ for $\alpha \in (0, 1]$ under `IsUniformlyBounded S`. -/
 theorem tendsto_gamma_mul_rpow_smul_rlPropagator_zero {S : StronglyContinuousSemigroup X}
@@ -590,6 +610,7 @@ theorem tendsto_gamma_mul_rpow_smul_rlPropagator_zero {S : StronglyContinuousSem
   filter_upwards [self_mem_nhdsWithin] with t ht
   rw [← smul_apply, ← rpow_one_sub_smul_rlPropagator S hα0 hα1 (mem_Ioi.mp ht),
     smul_apply, smul_apply, smul_smul]
+
 /-- Bounded intertwiner commutation for `subordinatedResolvent`: if `L ∘ S(s) = T(s) ∘ L` for all
 $s \ge 0$ between uniformly bounded $C_0$-semigroups, then `L ∘ subordinatedResolvent S α t =
 subordinatedResolvent T α t ∘ L` for all $\alpha, t \in \mathbb{R}$. -/
@@ -612,6 +633,7 @@ theorem intertwine_subordinatedResolvent {Y : Type*} [NormedAddCommGroup Y] [Nor
       exact DFunLike.congr_fun (hL _) x
     · classical
       rw [subordinatedResolvent_def S, subordinatedResolvent_def T]; simp [h1, h2]
+
 /-- Bounded intertwiner commutation for `subordinatedKernel`. -/
 theorem intertwine_subordinatedKernel {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [CompleteSpace Y] {S : StronglyContinuousSemigroup X} {T : StronglyContinuousSemigroup Y}
@@ -633,6 +655,7 @@ theorem intertwine_subordinatedKernel {Y : Type*} [NormedAddCommGroup Y] [Normed
       exact DFunLike.congr_fun (hL _) x
     · classical
       rw [subordinatedKernel_def S, subordinatedKernel_def T]; simp [h1, h2]
+
 /-- Bounded intertwiner commutation for `rlPropagator`. -/
 theorem intertwine_rlPropagator {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [CompleteSpace Y] {S : StronglyContinuousSemigroup X} {T : StronglyContinuousSemigroup Y}
@@ -646,6 +669,7 @@ theorem intertwine_rlPropagator {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 
       intertwine_subordinatedKernel hS hT L hL α t]
   · ext x; simp
   · ext x; simp
+
 /-- Mittag-Leffler eigenvector formula $\mathcal{S}_\alpha(t) e = E_{\alpha, 1}(-\lambda t^\alpha)
 e$ for $\alpha \in (0, 1]$, $\lambda \ge 0$, and $t \ge 0$. -/
 theorem subordinatedResolvent_eigenvector {S : StronglyContinuousSemigroup X}
@@ -667,6 +691,7 @@ theorem subordinatedResolvent_eigenvector {S : StronglyContinuousSemigroup X}
     rw [hcongr, integral_smul_const,
       integral_exp_neg_mul_mainardiWrightDensity hα0 hlt
         (mul_nonneg hlam (Real.rpow_nonneg ht α)), neg_mul]
+
 /-- Mittag-Leffler eigenvector formula $\mathcal{K}_\alpha(t) e = E_{\alpha, \alpha}(-\lambda
 t^\alpha) e$ for $\alpha \in (0, 1]$, $\lambda \ge 0$, and $t \ge 0$. -/
 theorem subordinatedKernel_eigenvector {S : StronglyContinuousSemigroup X}
@@ -689,6 +714,7 @@ theorem subordinatedKernel_eigenvector {S : StronglyContinuousSemigroup X}
     rw [hcongr, integral_smul_const, smul_smul,
       alpha_mul_integral_id_mul_exp_neg_mul_mainardiWrightDensity hα0 hlt
         (mul_nonneg hlam (Real.rpow_nonneg ht α)), neg_mul]
+
 /-- Mittag-Leffler eigenvector formula $\mathcal{P}_\alpha(t) e = t^{\alpha - 1}
 E_{\alpha, \alpha}(-\lambda t^\alpha) e$ for $\alpha \in (0, 1]$, $\lambda \ge 0$, and $t > 0$. -/
 theorem rlPropagator_eigenvector {S : StronglyContinuousSemigroup X}
@@ -708,6 +734,7 @@ private lemma inner_integral_smul_eq {w : ℝ → ℝ} {f : ℝ → H}
   rw [← InnerProductSpace.toDual_apply_apply]
   exact hx.symm.trans (setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ by
     simp [InnerProductSpace.toDual_apply_apply])
+
 /-- Hilbert-space adjoint compatibility $(\mathcal{S}_\alpha^S(t))^* =
 \mathcal{S}_\alpha^{S^\dagger}(t)$ for all $\alpha, t \in \mathbb{R}$. -/
 @[simp] theorem adjoint_subordinatedResolvent (S : StronglyContinuousSemigroup H) (α t : ℝ) :
@@ -727,6 +754,7 @@ private lemma inner_integral_smul_eq {w : ℝ → ℝ} {f : ℝ → H}
   · simp
   · rw [S.hilbertAdjoint_apply, ContinuousLinearMap.adjoint_inner_left]
   · simp
+
 /-- Hilbert-space adjoint compatibility $(\mathcal{K}_\alpha^S(t))^* =
 \mathcal{K}_\alpha^{S^\dagger}(t)$ for all $\alpha, t \in \mathbb{R}$. -/
 @[simp] theorem adjoint_subordinatedKernel (S : StronglyContinuousSemigroup H) (α t : ℝ) :
@@ -748,6 +776,7 @@ private lemma inner_integral_smul_eq {w : ℝ → ℝ} {f : ℝ → H}
   · simp
   · rw [S.hilbertAdjoint_apply, ContinuousLinearMap.adjoint_inner_left]
   · simp
+
 /-- Hilbert-space adjoint compatibility $(\mathcal{P}_\alpha^S(t))^* =
 \mathcal{P}_\alpha^{S^\dagger}(t)$ for all $\alpha, t \in \mathbb{R}$. -/
 @[simp] theorem adjoint_rlPropagator (S : StronglyContinuousSemigroup H) (α t : ℝ) :

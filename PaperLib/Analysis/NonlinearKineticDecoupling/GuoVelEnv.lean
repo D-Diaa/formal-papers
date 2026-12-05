@@ -8,14 +8,12 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoVelMom
 
 /-!
-# Fourth Velocity Moments and Dominating Envelopes for Smooth Duhamel PDE Solutions
+# Fourth Velocity Moments and Weighted PDE RHS Integrability for Smooth Duhamel Solutions
 
 1. Monotone convergence (`K → ∞`) from `velTruncPhaseNormSq_uniform_gronwall` to obtain
    uniform-in-time and spacetime `(1 + ‖v‖) ^ 4` moments for `phasePartialDeriv α β (h t)`.
 2. Spacetime `(1 + ‖v‖) ^ 2` weighted `L²` integrability of
    `phasePartialDeriv α β (guoPdeRhs ...)`.
-3. Time-uniform `L²(ℝ^d)` dominating envelopes `M(v)` via FTC + torus Sobolev embedding and
-   assembly of `IsGuoApproxPdeSolOn d γ b (thetaR γ R) T h`.
 -/
 
 @[expose] public section

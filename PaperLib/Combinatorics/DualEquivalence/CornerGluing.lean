@@ -84,7 +84,9 @@ variable {n : ℕ} {hn : 6 ≤ n} {μ : YoungDiagram} {hcard : μ.card = n}
 variable {T : StandardYoungTableau μ}
 
 private abbrev d2 (P : Top3 hn hcard T) : YoungDiagram := YoungDiagram.erase μ P.c3
+
 private abbrev d1 (P : Top3 hn hcard T) : YoungDiagram := YoungDiagram.erase P.d2 P.c2
+
 private abbrev d0 (P : Top3 hn hcard T) : YoungDiagram := YoungDiagram.erase P.d1 P.c1
 
 private theorem d2_card (P : Top3 hn hcard T) : P.d2.card = n - 1 := by

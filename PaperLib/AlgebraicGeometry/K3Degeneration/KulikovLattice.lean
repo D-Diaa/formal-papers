@@ -98,8 +98,10 @@ theorem hasMonodromyNilpotencyIndex_def (N : Module.End R V) (t : KulikovType) :
 
 @[simp, grind =] theorem hasMonodromyNilpotencyIndex_typeI (N : Module.End R V) :
     HasMonodromyNilpotencyIndex N .typeI ↔ N = 0 := Iff.rfl
+
 @[simp, grind =] theorem hasMonodromyNilpotencyIndex_typeII (N : Module.End R V) :
     HasMonodromyNilpotencyIndex N .typeII ↔ N ≠ 0 ∧ N ^ 2 = 0 := Iff.rfl
+
 @[simp, grind =] theorem hasMonodromyNilpotencyIndex_typeIII (N : Module.End R V) :
     HasMonodromyNilpotencyIndex N .typeIII ↔ N ^ 2 ≠ 0 ∧ N ^ 3 = 0 := Iff.rfl
 
@@ -134,6 +136,7 @@ def jordanTypeIIEnd (R : Type*) [Semiring R] : Module.End R (Fin 3 → R) where
   toFun v i := if i = 0 then v 1 else 0
   map_add' u v := by ext i; by_cases h : i = 0 <;> simp [h]
   map_smul' r v := by ext i; by_cases h : i = 0 <;> simp [h]
+
 @[simp, grind =] theorem jordanTypeIIEnd_apply (R : Type*) [Semiring R] (v : Fin 3 → R)
     (i : Fin 3) : jordanTypeIIEnd R v i = if i = 0 then v 1 else 0 := by
   dsimp [jordanTypeIIEnd]
@@ -144,14 +147,18 @@ def jordanTypeIIIEnd (R : Type*) [Semiring R] : Module.End R (Fin 3 → R) where
   toFun v i := match i with | ⟨0, _⟩ => v 1 | ⟨1, _⟩ => v 2 | ⟨2, _⟩ => 0
   map_add' u v := by ext i; fin_cases i <;> simp
   map_smul' r v := by ext i; fin_cases i <;> simp
+
 /-- Definitional unfolding of `jordanTypeIIIEnd`. -/
 theorem jordanTypeIIIEnd_def (R : Type*) [Semiring R] (v : Fin 3 → R) (i : Fin 3) :
     jordanTypeIIIEnd R v i = match i with | ⟨0, _⟩ => v 1 | ⟨1, _⟩ => v 2 | ⟨2, _⟩ => 0 := by
   dsimp [jordanTypeIIIEnd]; rfl
+
 @[simp, grind =] theorem jordanTypeIIIEnd_apply_zero (R : Type*) [Semiring R] (v : Fin 3 → R) :
     jordanTypeIIIEnd R v 0 = v 1 := by dsimp [jordanTypeIIIEnd]
+
 @[simp, grind =] theorem jordanTypeIIIEnd_apply_one (R : Type*) [Semiring R] (v : Fin 3 → R) :
     jordanTypeIIIEnd R v 1 = v 2 := by dsimp [jordanTypeIIIEnd]
+
 @[simp, grind =] theorem jordanTypeIIIEnd_apply_two (R : Type*) [Semiring R] (v : Fin 3 → R) :
     jordanTypeIIIEnd R v 2 = 0 := by dsimp [jordanTypeIIIEnd]
 
@@ -192,19 +199,24 @@ instance : Fintype DoubleCurveKind where
 $D = V_1 \cap V_2$ with self-intersections $d_1 = (D^2)_{V_1}$, $d_2 = (D^2)_{V_2}$ and $t$
 triple points. -/
 def SatisfiesTriplePointFormula (d₁ d₂ : ℤ) (t : ℕ) : Prop := d₁ + d₂ + (t : ℤ) = 0
+
 theorem satisfiesTriplePointFormula_def (d₁ d₂ : ℤ) (t : ℕ) :
     SatisfiesTriplePointFormula d₁ d₂ t = (d₁ + d₂ + (t : ℤ) = 0) := by
   rw [SatisfiesTriplePointFormula]
+
 @[simp, grind =] theorem satisfiesTriplePointFormula_iff {d₁ d₂ : ℤ} {t : ℕ} :
     SatisfiesTriplePointFormula d₁ d₂ t ↔ d₁ + d₂ + (t : ℤ) = 0 := Iff.rfl
+
 /-- Symmetry of the triple point formula in the two component self-intersections. -/
 theorem satisfiesTriplePointFormula_comm (d₁ d₂ : ℤ) (t : ℕ) :
     SatisfiesTriplePointFormula d₁ d₂ t ↔ SatisfiesTriplePointFormula d₂ d₁ t := by
   simp only [satisfiesTriplePointFormula_iff]; omega
+
 /-- Directed symmetry of `SatisfiesTriplePointFormula`. -/
 theorem SatisfiesTriplePointFormula.symm {d₁ d₂ : ℤ} {t : ℕ}
     (h : SatisfiesTriplePointFormula d₁ d₂ t) : SatisfiesTriplePointFormula d₂ d₁ t :=
   (satisfiesTriplePointFormula_comm d₁ d₂ t).mp h
+
 /-- Without triple points ($t = 0$), the triple point formula reduces to $d_1 + d_2 = 0$. -/
 theorem satisfiesTriplePointFormula_zero_iff (d₁ d₂ : ℤ) :
     SatisfiesTriplePointFormula d₁ d₂ 0 ↔ d₁ + d₂ = 0 := by
@@ -213,10 +225,13 @@ theorem satisfiesTriplePointFormula_zero_iff (d₁ d₂ : ℤ) :
 /-- The **$(*)$-curve self-intersection relation** $d_1 + d_2 = -2$, characterizing a smooth
 rational double curve in a Type III Kulikov degeneration (incident to $t = 2$ triple points). -/
 def IsStarCurveSelfInt (d₁ d₂ : ℤ) : Prop := d₁ + d₂ = -2
+
 theorem isStarCurveSelfInt_def (d₁ d₂ : ℤ) : IsStarCurveSelfInt d₁ d₂ = (d₁ + d₂ = -2) := by
   rw [IsStarCurveSelfInt]
+
 @[simp, grind =] theorem isStarCurveSelfInt_iff {d₁ d₂ : ℤ} :
     IsStarCurveSelfInt d₁ d₂ ↔ d₁ + d₂ = -2 := Iff.rfl
+
 /-- A pair $(d_1, d_2)$ satisfies `IsStarCurveSelfInt` iff it satisfies Persson's triple point
 formula with $t = 2$ triple points. -/
 theorem isStarCurveSelfInt_iff_satisfiesTriplePointFormula_two (d₁ d₂ : ℤ) :
@@ -226,15 +241,19 @@ theorem isStarCurveSelfInt_iff_satisfiesTriplePointFormula_two (d₁ d₂ : ℤ)
 /-- Effect of an elementary modification on the pair of double-curve self-intersections:
 $(d_1, d_2) \mapsto (d_1 + 1, d_2 - 1)$. -/
 def elementaryModificationSelfInt (d₁ d₂ : ℤ) : ℤ × ℤ := (d₁ + 1, d₂ - 1)
+
 theorem elementaryModificationSelfInt_def (d₁ d₂ : ℤ) :
     elementaryModificationSelfInt d₁ d₂ = (d₁ + 1, d₂ - 1) := by
   rw [elementaryModificationSelfInt]
+
 @[simp, grind =] theorem elementaryModificationSelfInt_fst (d₁ d₂ : ℤ) :
     (elementaryModificationSelfInt d₁ d₂).1 = d₁ + 1 := by
   rw [elementaryModificationSelfInt_def]
+
 @[simp, grind =] theorem elementaryModificationSelfInt_snd (d₁ d₂ : ℤ) :
     (elementaryModificationSelfInt d₁ d₂).2 = d₂ - 1 := by
   rw [elementaryModificationSelfInt_def]
+
 /-- Elementary modification preserves the triple point formula for every triple-point count `t`. -/
 theorem satisfiesTriplePointFormula_elementaryModificationSelfInt_iff (d₁ d₂ : ℤ) (t : ℕ) :
     SatisfiesTriplePointFormula (elementaryModificationSelfInt d₁ d₂).1
@@ -242,6 +261,7 @@ theorem satisfiesTriplePointFormula_elementaryModificationSelfInt_iff (d₁ d₂
       SatisfiesTriplePointFormula d₁ d₂ t := by
   simp only [satisfiesTriplePointFormula_iff, elementaryModificationSelfInt_fst,
     elementaryModificationSelfInt_snd]; omega
+
 /-- Elementary modification preserves the $(*)$-curve self-intersection relation. -/
 theorem isStarCurveSelfInt_elementaryModificationSelfInt_iff (d₁ d₂ : ℤ) :
     IsStarCurveSelfInt (elementaryModificationSelfInt d₁ d₂).1
@@ -263,10 +283,12 @@ standard pairing $-\sum_{i=1}^b x_i y_i$ on `Fin b → R`. -/
 def blownUpRuledForm (e₀ : R) (b : ℕ) : LinearMap.BilinForm R ((R × R) × (Fin b → R)) :=
   (ProjectiveBundle.ruledIntersectBilinForm e₀).prod
     (Matrix.toBilin' (-1 : Matrix (Fin b) (Fin b) R))
+
 theorem blownUpRuledForm_def (e₀ : R) (b : ℕ) :
     blownUpRuledForm e₀ b =
       (ProjectiveBundle.ruledIntersectBilinForm e₀).prod
         (Matrix.toBilin' (-1 : Matrix (Fin b) (Fin b) R)) := by rw [blownUpRuledForm]
+
 @[simp, grind =] theorem blownUpRuledForm_apply (e₀ : R) (b : ℕ) (x y : (R × R) × (Fin b → R)) :
     blownUpRuledForm e₀ b x y =
       ProjectiveBundle.ruledIntersectBilinForm e₀ x.1 y.1 - ∑ i : Fin b, x.2 i * y.2 i := by
@@ -290,34 +312,43 @@ theorem blownUpRuledForm_self_eq (e₀ : R) (b : ℕ) (a c : R) (m : Fin b → R
 
 /-- Pullback of the minimal section class $C_0 = ((1, 0), 0)$ in the blown-up ruled lattice. -/
 def blownUpSectionClass {b : ℕ} : (R × R) × (Fin b → R) := (ProjectiveBundle.ruledSectionClass, 0)
+
 theorem blownUpSectionClass_def {b : ℕ} :
     (blownUpSectionClass : (R × R) × (Fin b → R)) =
       (ProjectiveBundle.ruledSectionClass, 0) := by
   rw [blownUpSectionClass]
+
 @[simp, grind =] theorem blownUpSectionClass_fst {b : ℕ} :
     (blownUpSectionClass : (R × R) × (Fin b → R)).1 = ProjectiveBundle.ruledSectionClass := by
   rw [blownUpSectionClass_def]
+
 @[simp, grind =] theorem blownUpSectionClass_snd {b : ℕ} :
     (blownUpSectionClass : (R × R) × (Fin b → R)).2 = 0 := by rw [blownUpSectionClass_def]
 
 /-- Pullback of the ruling fibre class $f = ((0, 1), 0)$ in the blown-up ruled lattice. -/
 def blownUpFibreClass {b : ℕ} : (R × R) × (Fin b → R) := (ProjectiveBundle.ruledFibreClass, 0)
+
 theorem blownUpFibreClass_def {b : ℕ} :
     (blownUpFibreClass : (R × R) × (Fin b → R)) = (ProjectiveBundle.ruledFibreClass, 0) := by
   rw [blownUpFibreClass]
+
 @[simp, grind =] theorem blownUpFibreClass_fst {b : ℕ} :
     (blownUpFibreClass : (R × R) × (Fin b → R)).1 = ProjectiveBundle.ruledFibreClass := by
   rw [blownUpFibreClass_def]
+
 @[simp, grind =] theorem blownUpFibreClass_snd {b : ℕ} :
     (blownUpFibreClass : (R × R) × (Fin b → R)).2 = 0 := by rw [blownUpFibreClass_def]
 
 /-- The `i`-th exceptional divisor class $E_i = ((0, 0), e_i)$ in the blown-up ruled lattice. -/
 def blownUpExcepClass {b : ℕ} (i : Fin b) : (R × R) × (Fin b → R) := (0, Pi.single i 1)
+
 theorem blownUpExcepClass_def {b : ℕ} (i : Fin b) :
     (blownUpExcepClass i : (R × R) × (Fin b → R)) = (0, Pi.single i 1) := by
   rw [blownUpExcepClass]
+
 @[simp, grind =] theorem blownUpExcepClass_fst {b : ℕ} (i : Fin b) :
     (blownUpExcepClass i : (R × R) × (Fin b → R)).1 = 0 := by rw [blownUpExcepClass_def]
+
 @[simp, grind =] theorem blownUpExcepClass_snd {b : ℕ} (i : Fin b) :
     (blownUpExcepClass i : (R × R) × (Fin b → R)).2 = Pi.single i 1 := by
   rw [blownUpExcepClass_def]
@@ -325,10 +356,13 @@ theorem blownUpExcepClass_def {b : ℕ} (i : Fin b) :
 /-- Canonical class $K_V = -2 C_0 - e_0 f + \sum_{i=1}^b E_i$ of an elliptic ruled surface blown
 up at `b` points. -/
 def ellipticRuledCanonical (e₀ : R) (b : ℕ) : (R × R) × (Fin b → R) := ((-2, -e₀), fun _ ↦ 1)
+
 theorem ellipticRuledCanonical_def (e₀ : R) (b : ℕ) :
     ellipticRuledCanonical e₀ b = ((-2, -e₀), fun _ ↦ 1) := by rw [ellipticRuledCanonical]
+
 @[simp, grind =] theorem ellipticRuledCanonical_fst (e₀ : R) (b : ℕ) :
     (ellipticRuledCanonical e₀ b).1 = (-2, -e₀) := by rw [ellipticRuledCanonical_def]
+
 @[simp, grind =] theorem ellipticRuledCanonical_snd (e₀ : R) (b : ℕ) :
     (ellipticRuledCanonical e₀ b).2 = fun _ ↦ 1 := by rw [ellipticRuledCanonical_def]
 
@@ -336,10 +370,13 @@ theorem ellipticRuledCanonical_def (e₀ : R) (b : ℕ) :
 blown up at `b` points. -/
 def rationalRuledCanonical (e₀ : R) (b : ℕ) : (R × R) × (Fin b → R) :=
   ((-2, -(e₀ + 2)), fun _ ↦ 1)
+
 theorem rationalRuledCanonical_def (e₀ : R) (b : ℕ) :
     rationalRuledCanonical e₀ b = ((-2, -(e₀ + 2)), fun _ ↦ 1) := by rw [rationalRuledCanonical]
+
 @[simp, grind =] theorem rationalRuledCanonical_fst (e₀ : R) (b : ℕ) :
     (rationalRuledCanonical e₀ b).1 = (-2, -(e₀ + 2)) := by rw [rationalRuledCanonical_def]
+
 @[simp, grind =] theorem rationalRuledCanonical_snd (e₀ : R) (b : ℕ) :
     (rationalRuledCanonical e₀ b).2 = fun _ ↦ 1 := by rw [rationalRuledCanonical_def]
 
@@ -369,21 +406,28 @@ theorem blownUpRuledForm_nondegenerate (e₀ : R) (b : ℕ) :
 
 @[grind =] theorem blownUpRuledForm_section_self (e₀ : R) (b : ℕ) :
     blownUpRuledForm e₀ b blownUpSectionClass blownUpSectionClass = -e₀ := by simp
+
 @[grind =] theorem blownUpRuledForm_section_fibre (e₀ : R) (b : ℕ) :
     blownUpRuledForm e₀ b blownUpSectionClass blownUpFibreClass = 1 := by simp
+
 @[grind =] theorem blownUpRuledForm_fibre_self (e₀ : R) (b : ℕ) :
     blownUpRuledForm e₀ b blownUpFibreClass blownUpFibreClass = 0 := by simp
+
 @[grind =] theorem blownUpRuledForm_excep_self (e₀ : R) {b : ℕ} (i : Fin b) :
     blownUpRuledForm e₀ b (blownUpExcepClass i) (blownUpExcepClass i) = -1 := by
   rw [blownUpRuledForm_excep_right]; simp
+
 /-- Distinct exceptional divisors are orthogonal: $E_i \cdot E_j = 0$ for $i \ne j$. -/
 theorem blownUpRuledForm_excep_ne (e₀ : R) {b : ℕ} {i j : Fin b} (hij : i ≠ j) :
     blownUpRuledForm e₀ b (blownUpExcepClass i) (blownUpExcepClass j) = 0 := by
   rw [blownUpRuledForm_excep_right]; simp [Pi.single_eq_of_ne hij.symm]
+
 @[grind =] theorem blownUpRuledForm_section_excep (e₀ : R) {b : ℕ} (i : Fin b) :
     blownUpRuledForm e₀ b blownUpSectionClass (blownUpExcepClass i) = 0 := by simp
+
 @[grind =] theorem blownUpRuledForm_fibre_excep (e₀ : R) {b : ℕ} (i : Fin b) :
     blownUpRuledForm e₀ b blownUpFibreClass (blownUpExcepClass i) = 0 := by simp
+
 @[grind =] theorem blownUpRuledForm_fibre_right (e₀ : R) (b : ℕ) (H : (R × R) × (Fin b → R)) :
     blownUpRuledForm e₀ b H blownUpFibreClass = H.1.1 := by simp
 
@@ -395,14 +439,17 @@ $K_V^2 = -b$. -/
   rw [ellipticRuledCanonical_def, blownUpRuledForm_self_eq]
   simp only [one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
   ring
+
 /-- Canonical pairing with the fibre on a blown-up elliptic ruled surface: $K_V \cdot f = -2$. -/
 @[grind =] theorem blownUpRuledForm_ellipticCanonical_fibre (e₀ : R) (b : ℕ) :
     blownUpRuledForm e₀ b (ellipticRuledCanonical e₀ b) blownUpFibreClass = -2 := by simp
+
 /-- Canonical pairing with each exceptional curve on a blown-up elliptic ruled surface:
 $K_V \cdot E_i = -1$. -/
 @[grind =] theorem blownUpRuledForm_ellipticCanonical_excep (e₀ : R) {b : ℕ} (i : Fin b) :
     blownUpRuledForm e₀ b (ellipticRuledCanonical e₀ b) (blownUpExcepClass i) = -1 := by
   rw [blownUpRuledForm_excep_right]; simp
+
 /-- Canonical pairing with the minimal section on a blown-up elliptic ruled surface:
 $K_V \cdot C_0 = e_0$. -/
 @[grind =] theorem blownUpRuledForm_ellipticCanonical_section (e₀ : R) (b : ℕ) :
@@ -412,6 +459,7 @@ $K_V \cdot C_0 = e_0$. -/
     ProjectiveBundle.ruledIntersectBilinForm_apply, ProjectiveBundle.ruledSectionClass_fst,
     ProjectiveBundle.ruledSectionClass_snd, Pi.zero_apply, mul_zero, Finset.sum_const_zero,
     sub_zero]; ring
+
 /-- Genus-$1$ adjunction for the minimal section on a blown-up elliptic ruled surface:
 $(K_V + C_0) \cdot C_0 = 0$. -/
 theorem blownUpRuledForm_ellipticCanonical_adjunction_section (e₀ : R) (b : ℕ) :
@@ -419,6 +467,7 @@ theorem blownUpRuledForm_ellipticCanonical_adjunction_section (e₀ : R) (b : �
       blownUpSectionClass = 0 := by
   simp only [map_add, LinearMap.add_apply, blownUpRuledForm_ellipticCanonical_section,
     blownUpRuledForm_section_self, add_neg_cancel]
+
 /-- Each exceptional curve $E_i$ is a Castelnuovo $(-1)$-class on a blown-up elliptic ruled
 surface. -/
 theorem isMinusOneClass_blownUpExcepClass_elliptic (e₀ : R) {b : ℕ} (i : Fin b) :
@@ -435,11 +484,14 @@ $K_V^2 = 8 - b$. -/
   rw [rationalRuledCanonical_def, blownUpRuledForm_self_eq]
   simp only [one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
   ring
+
 @[grind =] theorem blownUpRuledForm_rationalCanonical_fibre (e₀ : R) (b : ℕ) :
     blownUpRuledForm e₀ b (rationalRuledCanonical e₀ b) blownUpFibreClass = -2 := by simp
+
 @[grind =] theorem blownUpRuledForm_rationalCanonical_excep (e₀ : R) {b : ℕ} (i : Fin b) :
     blownUpRuledForm e₀ b (rationalRuledCanonical e₀ b) (blownUpExcepClass i) = -1 := by
   rw [blownUpRuledForm_excep_right]; simp
+
 /-- Each exceptional curve $E_i$ is a Castelnuovo $(-1)$-class on a blown-up rational ruled
 surface. -/
 theorem isMinusOneClass_blownUpExcepClass_rational (e₀ : R) {b : ℕ} (i : Fin b) :
@@ -560,24 +612,29 @@ adjacent pairs $|i - j| = 1$, and $0$ elsewhere. -/
 def chainAIntersectionMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℚ :=
   Matrix.of fun i j ↦
     if i = j then -2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then 1 else 0
+
 theorem chainAIntersectionMatrix_def (n : ℕ) :
     chainAIntersectionMatrix n =
       Matrix.of fun i j ↦
         if i = j then -2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then 1 else 0 := by
   rw [chainAIntersectionMatrix]
+
 @[simp, grind =] theorem chainAIntersectionMatrix_diag (n : ℕ) (i : Fin n) :
     chainAIntersectionMatrix n i i = -2 := by simp [chainAIntersectionMatrix]
+
 /-- Adjacent super-diagonal entries `i.val + 1 = j.val` of `chainAIntersectionMatrix n` equal `1`.
 -/
 theorem chainAIntersectionMatrix_of_add_one_eq {n : ℕ} {i j : Fin n} (h : i.val + 1 = j.val) :
     chainAIntersectionMatrix n i j = 1 := by
   have hne : i ≠ j := fun heq ↦ by omega
   simp [chainAIntersectionMatrix, hne, h]
+
 /-- Adjacent sub-diagonal entries `j.val + 1 = i.val` of `chainAIntersectionMatrix n` equal `1`. -/
 theorem chainAIntersectionMatrix_of_eq_add_one {n : ℕ} {i j : Fin n} (h : j.val + 1 = i.val) :
     chainAIntersectionMatrix n i j = 1 := by
   have hne : i ≠ j := fun heq ↦ by omega
   simp [chainAIntersectionMatrix, hne, h]
+
 /-- Non-adjacent distinct entries of `chainAIntersectionMatrix n` equal `0`. -/
 theorem chainAIntersectionMatrix_of_not_adj {n : ℕ} {i j : Fin n} (hne : i ≠ j)
     (h1 : i.val + 1 ≠ j.val) (h2 : j.val + 1 ≠ i.val) :
@@ -730,9 +787,11 @@ theorem isNegDefOn_chainAIntersectionMatrix (n : ℕ) :
 /-- For every `n : ℕ`, `chainAIntersectionMatrix n` is invertible in `Matrix (Fin n) (Fin n) ℚ`. -/
 theorem isUnit_chainAIntersectionMatrix (n : ℕ) : IsUnit (chainAIntersectionMatrix n) :=
   (isNegDefOn_chainAIntersectionMatrix n).isUnit
+
 /-- For every `n : ℕ`, `chainAIntersectionMatrix n` has nonzero determinant. -/
 theorem det_chainAIntersectionMatrix_ne_zero (n : ℕ) : (chainAIntersectionMatrix n).det ≠ 0 :=
   (isNegDefOn_chainAIntersectionMatrix n).det_ne_zero
+
 /-- By Kollár–Mori inverse nonpositivity and chain connectedness, every entry of the inverse
 `(chainAIntersectionMatrix n)⁻¹` is strictly negative. -/
 theorem inv_chainAIntersectionMatrix_apply_neg (n : ℕ) (i j : Fin n) :

@@ -71,14 +71,17 @@ theorem jumpGenerator_indicator_singleton (q : S → S → ℝ) (x y : S) :
   · simp
   · intro z _ hzy; simp [Set.indicator_of_notMem (Set.notMem_singleton_iff.mpr hzy)]
   · intro hy; exact absurd (Finset.mem_univ y) hy
+
 private lemma jumpRateMatrix_zero_entry (x y : S) : jumpRateMatrix (0 : S → S → ℝ) x y = 0 := by
   classical rw [jumpRateMatrix_def]; split_ifs <;> simp
+
 private lemma jumpRateMatrix_add_entry (q₁ q₂ : S → S → ℝ) (x y : S) :
     jumpRateMatrix (q₁ + q₂) x y = jumpRateMatrix q₁ x y + jumpRateMatrix q₂ x y := by
   classical
   rw [jumpRateMatrix_def, jumpRateMatrix_def, jumpRateMatrix_def]
   split_ifs; · simp only [Pi.add_apply, Finset.sum_add_distrib, neg_add]
   · rfl
+
 private lemma jumpRateMatrix_smul_entry (c : ℝ) (q : S → S → ℝ) (x y : S) :
     jumpRateMatrix (c • q) x y = c * jumpRateMatrix q x y := by
   classical
@@ -93,13 +96,16 @@ variable {S : Type*} [Fintype S] [MeasurableSpace S]
 $p_t(y) = \sum_{x \in S} \mu_0(\{x\})(P_t^q \mathbf{1}_{\{y\}})(x)$. -/
 def jumpLawDensity (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) (y : S) : ℝ :=
   ∑ x : S, μ₀.real {x} * jumpSemigroup q t (Set.indicator {y} 1) x
+
 /-- Definitional expansion of `ProbabilityTheory.jumpLawDensity`. -/
 theorem jumpLawDensity_def (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) :
     jumpLawDensity q μ₀ t =
       fun y ↦ ∑ x : S, μ₀.real {x} * jumpSemigroup q t (Set.indicator {y} 1) x := rfl
+
 @[grind =] theorem jumpLawDensity_apply (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) (y : S) :
     jumpLawDensity q μ₀ t y =
       ∑ x : S, μ₀.real {x} * jumpSemigroup q t (Set.indicator {y} 1) x := rfl
+
 /-- At time $t = 0$, `ProbabilityTheory.jumpLawDensity` recovers $\mu_0(\{y\})$. -/
 @[simp] theorem jumpLawDensity_zero (q : S → S → ℝ) (μ₀ : Measure S) (y : S) :
     jumpLawDensity q μ₀ 0 y = μ₀.real {y} := by
@@ -108,11 +114,13 @@ theorem jumpLawDensity_def (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) :
   · simp
   · intro x _ hxy; simp [Set.indicator_of_notMem (Set.notMem_singleton_iff.mpr hxy)]
   · intro hy; exact absurd (Finset.mem_univ y) hy
+
 /-- Under `HasNonnegOffDiag q` and $0 \le t$, `ProbabilityTheory.jumpLawDensity` is nonnegative. -/
 theorem jumpLawDensity_nonneg {q : S → S → ℝ} (hq : HasNonnegOffDiag q) (μ₀ : Measure S)
     {t : ℝ} (ht : 0 ≤ t) (y : S) : 0 ≤ jumpLawDensity q μ₀ t y :=
   Finset.sum_nonneg fun x _ ↦ mul_nonneg measureReal_nonneg <|
     jumpSemigroup_nonneg hq ht (fun z ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) z) x
+
 /-- Pairing $f$ against `jumpLawDensity q μ₀ t` equals pairing `jumpSemigroup q t f` against
 $\mu_0(\{x\})$. -/
 theorem sum_jumpLawDensity_mul (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) (f : S → ℝ) :
@@ -138,6 +146,7 @@ theorem sum_jumpLawDensity_mul (q : S → S → ℝ) (μ₀ : Measure S) (t : �
             rw [map_sum, Finset.sum_apply]
             exact Finset.sum_congr rfl fun _ _ ↦ by rw [map_smul, Pi.smul_apply, smul_eq_mul]
           rw [← hlin, hdecomp]
+
 /-- **Kolmogorov forward ODE** for `ProbabilityTheory.jumpLawDensity`: for all $t \in \mathbb{R}$
 and $y \in S$, $\frac{\mathrm{d}}{\mathrm{d}t} p_t(y) = \sum_{x \in S} p_t(x)\, Q_q(x, y)$. -/
 theorem hasDerivAt_jumpLawDensity (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) (y : S) :
@@ -150,24 +159,29 @@ theorem hasDerivAt_jumpLawDensity (q : S → S → ℝ) (μ₀ : Measure S) (t :
   refine h1.congr_deriv ?_
   rw [← sum_jumpLawDensity_mul q μ₀ t (jumpGenerator q (Set.indicator {y} 1))]
   exact Finset.sum_congr rfl fun x _ ↦ by rw [jumpGenerator_indicator_singleton]
+
 /-- Continuity of the atomic density trajectory $t \mapsto p_t(y)$. -/
 theorem continuous_jumpLawDensity (q : S → S → ℝ) (μ₀ : Measure S) (y : S) :
     Continuous (fun t ↦ jumpLawDensity q μ₀ t y) :=
   continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_jumpLawDensity q μ₀ t y).continuousAt
+
 /-- Time-evolved law $\mu_t = \sum_{y \in S} \mathrm{ofReal}(p_t(y)) \delta_y$ of a finite-state
 Markov jump process. -/
 def jumpLaw (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) : Measure S :=
   Measure.sum fun y : S ↦ ENNReal.ofReal (jumpLawDensity q μ₀ t y) • Measure.dirac y
+
 /-- Definitional expansion of `ProbabilityTheory.jumpLaw`. -/
 theorem jumpLaw_def (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) :
     jumpLaw q μ₀ t =
       Measure.sum fun y : S ↦ ENNReal.ofReal (jumpLawDensity q μ₀ t y) • Measure.dirac y := rfl
+
 theorem jumpLaw_apply (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) {s : Set S}
     (hs : MeasurableSet s) :
     jumpLaw q μ₀ t s =
       ∑ y : S, ENNReal.ofReal (jumpLawDensity q μ₀ t y) * Measure.dirac y s := by
   rw [jumpLaw_def, Measure.sum_apply _ hs, tsum_fintype]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [smul_apply, smul_eq_mul]
+
 /-- `ProbabilityTheory.jumpLaw q μ₀ t` is always a finite measure on a finite state space. -/
 instance instIsFiniteMeasureJumpLaw (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) :
     IsFiniteMeasure (jumpLaw q μ₀ t) := by
@@ -182,14 +196,17 @@ private theorem sum_measureReal_singleton (μ : Measure S) [IsFiniteMeasure μ] 
     ∑ x : S, μ.real {x} = μ.real Set.univ := by
   simpa only [integral_const, smul_eq_mul, mul_one] using
     (integral_fintype (μ := μ) (f := fun _ : S ↦ (1 : ℝ)) Integrable.of_finite).symm
+
 /-- Total-mass conservation: $\sum_{y \in S} p_t(y) = \mu_0(S)$ for any finite $\mu_0$. -/
 theorem sum_jumpLawDensity (q : S → S → ℝ) (μ₀ : Measure S) [IsFiniteMeasure μ₀] (t : ℝ) :
     ∑ y : S, jumpLawDensity q μ₀ t y = μ₀.real Set.univ := by
   have h := sum_jumpLawDensity_mul q μ₀ t (fun _ ↦ 1)
   simp only [mul_one, jumpSemigroup_const] at h; rw [h, sum_measureReal_singleton]
+
 /-- Total-mass normalization $\sum_{y \in S} p_t(y) = 1$ for any probability measure $\mu_0$. -/
 theorem sum_jumpLawDensity_eq_one (q : S → S → ℝ) (μ₀ : Measure S) [IsProbabilityMeasure μ₀]
     (t : ℝ) : ∑ y : S, jumpLawDensity q μ₀ t y = 1 := by rw [sum_jumpLawDensity, probReal_univ]
+
 @[simp, grind =] theorem jumpLaw_singleton (q : S → S → ℝ) (μ₀ : Measure S) (t : ℝ) (y : S) :
     jumpLaw q μ₀ t {y} = ENNReal.ofReal (jumpLawDensity q μ₀ t y) := by
   rw [jumpLaw_apply q μ₀ t (measurableSet_singleton y), Finset.sum_eq_single y]
@@ -198,17 +215,20 @@ theorem sum_jumpLawDensity_eq_one (q : S → S → ℝ) (μ₀ : Measure S) [IsP
     simp [Measure.dirac_apply' _ (measurableSet_singleton y),
       Set.indicator_of_notMem (Set.notMem_singleton_iff.mpr hxy)]
   · intro hy; exact absurd (Finset.mem_univ y) hy
+
 /-- At time $t = 0$, `ProbabilityTheory.jumpLaw q μ₀ 0` equals $\mu_0$ for any finite $\mu_0$. -/
 @[simp] theorem jumpLaw_zero (q : S → S → ℝ) (μ₀ : Measure S) [IsFiniteMeasure μ₀] :
     jumpLaw q μ₀ 0 = μ₀ :=
   Measure.ext_of_singleton fun y ↦ by
     rw [jumpLaw_singleton, jumpLawDensity_zero, measureReal_def,
       ENNReal.ofReal_toReal (measure_ne_top μ₀ {y})]
+
 /-- Real singleton mass of `jumpLaw` equals `jumpLawDensity` for `HasNonnegOffDiag q`, $0 \le t$. -/
 theorem jumpLaw_real_singleton {q : S → S → ℝ} (hq : HasNonnegOffDiag q) (μ₀ : Measure S)
     {t : ℝ} (ht : 0 ≤ t) (y : S) :
     (jumpLaw q μ₀ t).real {y} = jumpLawDensity q μ₀ t y := by
   rw [measureReal_def, jumpLaw_singleton, ENNReal.toReal_ofReal (jumpLawDensity_nonneg hq μ₀ ht y)]
+
 /-- Under `HasNonnegOffDiag q`, `[IsProbabilityMeasure μ₀]`, and $0 \le t$,
 `ProbabilityTheory.jumpLaw q μ₀ t` is a probability measure. -/
 theorem isProbabilityMeasure_jumpLaw {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -219,6 +239,7 @@ theorem isProbabilityMeasure_jumpLaw {q : S → S → ℝ} (hq : HasNonnegOffDia
       ∑ y : S, ENNReal.ofReal (jumpLawDensity q μ₀ t y) := Finset.sum_congr rfl fun _ _ ↦ by simp
   rw [hsimp, ← ENNReal.ofReal_sum_of_nonneg (fun y _ ↦ jumpLawDensity_nonneg hq μ₀ ht y),
     sum_jumpLawDensity_eq_one q μ₀ t, ENNReal.ofReal_one]
+
 /-- Expectation duality $\int_S f\,\mathrm{d}\mu_t = \int_S (P_t^q f)\,\mathrm{d}\mu_0$
 for $0 \le t$. -/
 theorem integral_jumpLaw_eq_integral_jumpSemigroup {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -236,33 +257,41 @@ variable {S : Type*}
 positive-rate jumps $x = z_0 \to \dots \to z_k = y$ with $q(z_i, z_{i+1}) > 0$. -/
 def IsJumpReachable (q : S → S → ℝ) (x y : S) : Prop :=
   Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < q u v) x y
+
 /-- Definitional expansion of `ProbabilityTheory.IsJumpReachable`. -/
 theorem isJumpReachable_def (q : S → S → ℝ) (x y : S) :
     IsJumpReachable q x y = Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < q u v) x y := rfl
+
 @[simp, grind =] theorem isJumpReachable_iff {q : S → S → ℝ} {x y : S} :
     IsJumpReachable q x y ↔ Relation.ReflTransGen (fun u v ↦ u ≠ v ∧ 0 < q u v) x y := Iff.rfl
+
 /-- Reflexivity of `ProbabilityTheory.IsJumpReachable`. -/
 theorem IsJumpReachable.refl (q : S → S → ℝ) (x : S) : IsJumpReachable q x x :=
   Relation.ReflTransGen.refl
+
 /-- A single positive off-diagonal jump witnesses `ProbabilityTheory.IsJumpReachable`. -/
 theorem IsJumpReachable.single {q : S → S → ℝ} {x y : S} (hxy : x ≠ y) (hq : 0 < q x y) :
     IsJumpReachable q x y := Relation.ReflTransGen.single ⟨hxy, hq⟩
+
 /-- Transitivity of `ProbabilityTheory.IsJumpReachable`. -/
 theorem IsJumpReachable.trans {q : S → S → ℝ} {x y z : S}
     (hxy : IsJumpReachable q x y) (hyz : IsJumpReachable q y z) : IsJumpReachable q x z :=
   Relation.ReflTransGen.trans hxy hyz
+
 /-- `ProbabilityTheory.IsJumpReachable` depends only on the off-diagonal entries of $q$. -/
 theorem IsJumpReachable.congr_offDiag {q₁ q₂ : S → S → ℝ}
     (hq : ∀ ⦃u v : S⦄, u ≠ v → q₁ u v = q₂ u v) {x y : S} (h : IsJumpReachable q₁ x y) :
     IsJumpReachable q₂ x y :=
   Relation.ReflTransGen.head_induction_on h (IsJumpReachable.refl q₂ y)
     fun huv _ ih ↦ (IsJumpReachable.single huv.1 (hq huv.1 ▸ huv.2)).trans ih
+
 /-- Positive witness for `ProbabilityTheory.IsJumpReachable` on any nontrivial state space. -/
 theorem exists_isJumpReachable [Nontrivial S] :
     ∃ (q : S → S → ℝ) (x y : S), x ≠ y ∧ HasNonnegOffDiag q ∧ IsJumpReachable q x y := by
   obtain ⟨x, y, hxy⟩ := exists_pair_ne S
   exact ⟨fun _ _ ↦ 1, x, y, hxy, hasNonnegOffDiag_const_one,
     IsJumpReachable.single hxy zero_lt_one⟩
+
 /-- Negative witness for `ProbabilityTheory.IsJumpReachable` on any nontrivial state space. -/
 theorem exists_not_isJumpReachable [Nontrivial S] :
     ∃ (q : S → S → ℝ) (x y : S), x ≠ y ∧ HasNonnegOffDiag q ∧ ¬ IsJumpReachable q x y := by
@@ -306,6 +335,7 @@ theorem exists_unifStepCLM_pow_indicator_pos {q : S → S → ℝ} (hq : HasNonn
       (Finset.mem_erase.mpr ⟨huv.1.symm, Finset.mem_univ v⟩)
   rw [hsplit]
   exact add_pos_of_nonneg_of_pos hdiag (mul_pos (inv_pos.mpr (unifClockRate_pos q)) hsum_pos)
+
 /-- If $y$ is jump-reachable from $x$ under `HasNonnegOffDiag q`, then
 $(P_t^q \mathbf{1}_{\{y\}})(x) > 0$ for every $t > 0$. -/
 theorem jumpSemigroup_indicator_pos_of_isJumpReachable {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -325,6 +355,7 @@ theorem jumpSemigroup_indicator_pos_of_isJumpReachable {q : S → S → ℝ} (hq
       (Nat.cast_pos.mpr (Nat.factorial_pos k)))) hk
   exact lt_of_lt_of_le hk_pos
     (le_hasSum (hasSum_jumpSemigroup_unif q t (Set.indicator {y} 1) x) k fun n _ ↦ hterm_nn n)
+
 /-- Pointwise strict positivity of `jumpLawDensity` at $t > 0$ whenever $y$ is jump-reachable from
 some state charged by $\mu_0$. -/
 theorem jumpLawDensity_pos_of_exists_reachable [MeasurableSpace S] {q : S → S → ℝ}
@@ -336,6 +367,7 @@ theorem jumpLawDensity_pos_of_exists_reachable [MeasurableSpace S] {q : S → S 
   exact lt_of_lt_of_le hpos <| Finset.single_le_sum (fun z _ ↦ mul_nonneg measureReal_nonneg <|
     jumpSemigroup_nonneg hq ht.le (fun w ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) w) z)
     (Finset.mem_univ x)
+
 /-- Under irreducibility ($\forall x\, y,\, \mathrm{IsJumpReachable}\, q\, x\, y$), any initial
 probability measure evolves to a strictly positive density at every state for all $t > 0$. -/
 theorem jumpLawDensity_pos_of_reachable [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -360,10 +392,12 @@ private lemma mul_log_div_add_sub_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
       rw [Real.log_div hb.ne' ha_pos.ne', Real.log_div ha_pos.ne' hb.ne']; ring
     have hrhs : a * (b / a - 1) = b - a := by field_simp [ha_pos.ne']
     rw [hneg, mul_neg, hrhs] at hmul; linarith
+
 private lemma mul_log_div_eq_mul_log_sub {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
     a * Real.log (a / b) = a * Real.log a - a * Real.log b := by
   rcases ha.eq_or_lt with rfl | ha_pos; · simp
   · rw [Real.log_div ha_pos.ne' hb.ne', mul_sub]
+
 /-- Real-valued finite-space relative entropy formula for finite measures with strictly positive
 reference weights, including the finite-measure mass correction. -/
 theorem toReal_klDiv_eq_sum_log_singleton {μ ν : Measure S} [IsFiniteMeasure μ]
@@ -380,6 +414,7 @@ theorem toReal_klDiv_eq_sum_log_singleton {μ ν : Measure S} [IsFiniteMeasure �
     rw [← sum_measureReal_singleton ν, ← sum_measureReal_singleton μ,
       ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   rw [hsum]; exact Finset.sum_nonneg fun x _ ↦ mul_log_div_add_sub_nonneg measureReal_nonneg (hν x)
+
 /-- Real-valued finite-space relative entropy formula for probability measures when the reference
 measure charges every state strictly. -/
 theorem toReal_klDiv_prob_eq_sum_log_singleton {μ ν : Measure S} [IsProbabilityMeasure μ]
@@ -387,6 +422,7 @@ theorem toReal_klDiv_prob_eq_sum_log_singleton {μ ν : Measure S} [IsProbabilit
     (InformationTheory.klDiv μ ν).toReal =
       ∑ x : S, μ.real {x} * Real.log (μ.real {x} / ν.real {x}) := by
   rw [toReal_klDiv_eq_sum_log_singleton hν, probReal_univ, probReal_univ, add_sub_cancel_right]
+
 /-- Continuity of $t \mapsto D_{\mathrm{KL}}(\mu_t \| \nu_t)$ on $[0, \tau]$ whenever $\nu_t$ has
 continuous strictly positive atomic weights on $[0, \tau]$ (even if $\mu_0$ has vanishing atoms). -/
 theorem continuousOn_toReal_klDiv_jumpLaw {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -429,45 +465,56 @@ $(L_\nu^* f)(x) = \sum_{y \in S} \frac{\nu(\{y\})}{\nu(\{x\})} Q_q(y, x) f(y)$ o
 for an arbitrary reference measure $\nu$ (without requiring jump invariance). -/
 def jumpAdjointOp (ν : Measure S) (q : S → S → ℝ) (f : S → ℝ) (x : S) : ℝ :=
   ∑ y : S, (ν.real {y} / ν.real {x}) * jumpRateMatrix q y x * f y
+
 /-- Definitional expansion of `ProbabilityTheory.jumpAdjointOp`. -/
 theorem jumpAdjointOp_def (ν : Measure S) (q : S → S → ℝ) (f : S → ℝ) :
     jumpAdjointOp ν q f =
       fun x ↦ ∑ y : S, (ν.real {y} / ν.real {x}) * jumpRateMatrix q y x * f y := rfl
+
 @[simp, grind =] theorem jumpAdjointOp_apply (ν : Measure S) (q : S → S → ℝ) (f : S → ℝ) (x : S) :
     jumpAdjointOp ν q f x =
       ∑ y : S, (ν.real {y} / ν.real {x}) * jumpRateMatrix q y x * f y := rfl
+
 /-- Action of `ProbabilityTheory.jumpAdjointOp` on the constant observable $1$. -/
 theorem jumpAdjointOp_const_one (ν : Measure S) (q : S → S → ℝ) (x : S) :
     jumpAdjointOp ν q (fun _ ↦ 1) x =
       ∑ y : S, (ν.real {y} / ν.real {x}) * jumpRateMatrix q y x := by simp [jumpAdjointOp_apply]
+
 /-- `ProbabilityTheory.jumpAdjointOp` maps the zero observable to zero. -/
 theorem jumpAdjointOp_zero (ν : Measure S) (q : S → S → ℝ) : jumpAdjointOp ν q 0 = 0 := by
   ext x; simp
+
 /-- Additivity of `ProbabilityTheory.jumpAdjointOp` in the observable argument. -/
 theorem jumpAdjointOp_add (ν : Measure S) (q : S → S → ℝ) (f g : S → ℝ) :
     jumpAdjointOp ν q (f + g) = jumpAdjointOp ν q f + jumpAdjointOp ν q g := by
   ext x; simp only [jumpAdjointOp_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Negation equivariance of `ProbabilityTheory.jumpAdjointOp` in the observable argument. -/
 theorem jumpAdjointOp_neg (ν : Measure S) (q : S → S → ℝ) (f : S → ℝ) :
     jumpAdjointOp ν q (-f) = -jumpAdjointOp ν q f := by
   ext x; simp only [jumpAdjointOp_apply, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
 /-- Subtraction linearity of `ProbabilityTheory.jumpAdjointOp` in the observable argument. -/
 theorem jumpAdjointOp_sub (ν : Measure S) (q : S → S → ℝ) (f g : S → ℝ) :
     jumpAdjointOp ν q (f - g) = jumpAdjointOp ν q f - jumpAdjointOp ν q g := by
   rw [sub_eq_add_neg, jumpAdjointOp_add, jumpAdjointOp_neg, sub_eq_add_neg]
+
 /-- Scalar homogeneity of `ProbabilityTheory.jumpAdjointOp` in the observable argument. -/
 theorem jumpAdjointOp_smul (ν : Measure S) (q : S → S → ℝ) (c : ℝ) (f : S → ℝ) :
     jumpAdjointOp ν q (c • f) = c • jumpAdjointOp ν q f := by
   ext x; simpa [Finset.mul_sum] using Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- The zero rate kernel induces the zero `ProbabilityTheory.jumpAdjointOp`. -/
 theorem jumpAdjointOp_zero_left (ν : Measure S) (f : S → ℝ) :
     jumpAdjointOp ν (0 : S → S → ℝ) f = 0 := by
   ext x; simp [jumpAdjointOp_apply, jumpRateMatrix_zero_entry]
+
 /-- Additivity of `ProbabilityTheory.jumpAdjointOp` in the rate kernel $q$. -/
 theorem jumpAdjointOp_add_left (ν : Measure S) (q₁ q₂ : S → S → ℝ) (f : S → ℝ) :
     jumpAdjointOp ν (q₁ + q₂) f = jumpAdjointOp ν q₁ f + jumpAdjointOp ν q₂ f := by
   ext x; simp only [jumpAdjointOp_apply, Pi.add_apply, jumpRateMatrix_add_entry]
   rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Scalar homogeneity of `ProbabilityTheory.jumpAdjointOp` in the rate kernel $q$. -/
 theorem jumpAdjointOp_smul_left (ν : Measure S) (c : ℝ) (q : S → S → ℝ) (f : S → ℝ) :
     jumpAdjointOp ν (c • q) f = c • jumpAdjointOp ν q f := by
@@ -497,6 +544,7 @@ theorem integral_mul_jumpGenerator_eq_integral_jumpAdjointOp_mul
           rw [jumpAdjointOp_apply, Finset.sum_mul, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ ↦ by
             have hx : ν.real {x} ≠ 0 := (hν x).ne'; field_simp [hx]
+
 /-- For any full-support finite reference measure $\nu$ and any $f$,
 $\int_S (L_\nu^* f)\,\mathrm{d}\nu = 0$. -/
 theorem integral_jumpAdjointOp_eq_zero {ν : Measure S} [IsFiniteMeasure ν]
@@ -504,11 +552,13 @@ theorem integral_jumpAdjointOp_eq_zero {ν : Measure S} [IsFiniteMeasure ν]
     ∫ x, jumpAdjointOp ν q f x ∂ν = 0 := by
   simpa [jumpGenerator_const_apply] using
     (integral_mul_jumpGenerator_eq_integral_jumpAdjointOp_mul hν q f (fun _ ↦ 1)).symm
+
 /-- The non-invariance drift $L_\nu^* 1$ always has zero mean under $\nu$. -/
 theorem integral_jumpAdjointOp_const_one_eq_zero {ν : Measure S} [IsFiniteMeasure ν]
     (hν : ∀ x : S, 0 < ν.real {x}) (q : S → S → ℝ) :
     ∫ x, jumpAdjointOp ν q (fun _ ↦ 1) x ∂ν = 0 :=
   integral_jumpAdjointOp_eq_zero hν q (fun _ ↦ 1)
+
 /-- Under jump invariance `IsJumpInvariant ν q`, the drift $L_\nu^* 1$ vanishes identically. -/
 theorem jumpAdjointOp_const_one_eq_zero_of_isJumpInvariant {ν : Measure S} [IsFiniteMeasure ν]
     (hν : ∀ x : S, 0 < ν.real {x}) {q : S → S → ℝ} (hinv : IsJumpInvariant ν q) :
@@ -523,6 +573,7 @@ theorem jumpAdjointOp_const_one_eq_zero_of_isJumpInvariant {ν : Measure S} [IsF
       have hx : ν.real {x} ≠ 0 := (hν x).ne'; field_simp [hx]
     rw [hrewrite]; exact hvec
   exact (mul_eq_zero.mp hmul).resolve_left (hν x).ne'
+
 /-- Under `HasNonnegOffDiag q` and `IsJumpInvariant ν q`, `jumpAdjointOp ν q` coincides with
 `jumpGenerator (adjointJumpRate ν q)`. -/
 theorem jumpAdjointOp_eq_jumpGenerator_adjointJumpRate {ν : Measure S} [IsFiniteMeasure ν]
@@ -572,6 +623,7 @@ theorem mul_log_div_le_sub_sq_sqrt {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     _ ≤ 2 * a * (u - 1) := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hu) (by positivity)
     _ = 2 * (a * u) - 2 * a := by ring
     _ = (b - a) - (Real.sqrt b - Real.sqrt a) ^ 2 := by rw [hprod, hsq_rhs]
+
 /-- Pointwise jump-generator logarithmic carré du champ inequality: for `HasNonnegOffDiag q` and
 $h : S \to (0, \infty)$,
 $h(x) (L_q \log h)(x) \le (L_q h)(x) - 2 \Gamma_{L_q}(\sqrt{h}, \sqrt{h})(x)$. -/
@@ -628,6 +680,7 @@ theorem yau_entropy_production_le {q : S → S → ℝ} (hq : HasNonnegOffDiag q
       (∫ x, f x * jumpAdjointOp ν q (fun _ ↦ 1) x ∂ν) - (∫ x, f x * (ν' x / ν.real {x}) ∂ν) := by
     simp_rw [mul_sub]; exact integral_sub Integrable.of_finite Integrable.of_finite
   linarith
+
 /-- Exact time derivative of $t \mapsto D_{\mathrm{KL}}(\mu_t \| \nu_t)$ at $t > 0$ where
 $\mu_t$ and $\nu_t$ charge every state strictly and $\nu_t$ is atomwise differentiable. -/
 theorem hasDerivAt_toReal_klDiv_jumpLaw {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
@@ -699,6 +752,7 @@ theorem hasDerivAt_toReal_klDiv_jumpLaw {q : S → S → ℝ} (hq : HasNonnegOff
     simp only [smul_eq_mul]; rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun x _ ↦ by rw [hp_eq_νf x]; ring
   exact (hderiv_g.congr_deriv hderiv_eq).congr_of_eventuallyEq heq
+
 /-- **Yau's relative entropy inequality**: at any time $t > 0$ where $\mu_t$ and $\nu_t$ are
 strictly positive and $\nu_t$ is atomwise differentiable, the derivative $D$ of
 $D_{\mathrm{KL}}(\mu_t \| \nu_t)$ satisfies
@@ -722,6 +776,7 @@ theorem hasDerivAt_toReal_klDiv_jumpLaw_le {q : S → S → ℝ} (hq : HasNonneg
     dsimp only [f]; rw [jumpLaw_real_singleton hq μ₀ ht.le x]; exact div_pos (hp_pos x) (hν_pos x)
   exact ⟨_, hasDerivAt_toReal_klDiv_jumpLaw hq hν_prob ht hp_pos hν_pos hν_deriv,
     yau_entropy_production_le hq hν_pos hf_pos ν'⟩
+
 /-- `deriv` form of Yau's relative entropy inequality. -/
 theorem deriv_toReal_klDiv_jumpLaw_le {q : S → S → ℝ} (hq : HasNonnegOffDiag q)
     {μ₀ : Measure S} [IsProbabilityMeasure μ₀]
@@ -738,6 +793,7 @@ theorem deriv_toReal_klDiv_jumpLaw_le {q : S → S → ℝ} (hq : HasNonnegOffDi
   intro f
   obtain ⟨D, hD, hle⟩ := hasDerivAt_toReal_klDiv_jumpLaw_le hq hν_prob ht hp_pos hν_pos hν_deriv
   rwa [hD.deriv]
+
 /-- Stationary-reference specialization of Yau's inequality: for a jump-invariant full-support
 probability measure $\nu$, the entropy derivative is at most
 $-2 \int \Gamma_{L_q}(\sqrt{f}, \sqrt{f})\,\mathrm{d}\nu \le 0$. -/
@@ -817,6 +873,7 @@ theorem toReal_klDiv_jumpLaw_le_of_yau_gronwall (q : S → S → ℝ) (μ₀ : M
   calc H t = H t * Real.exp (-(A * t)) * Real.exp (A * t) := by
         rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
     _ ≤ (H 0 + B * t) * Real.exp (A * t) := mul_le_mul_of_nonneg_right hle (Real.exp_pos _).le
+
 /-- End-to-end Yau–Grönwall relative entropy bound combining continuity on $[0, \tau]$, Yau's
 entropy production inequality on $(0, \tau)$, and Grönwall integration. -/
 theorem toReal_klDiv_jumpLaw_le_of_yau_bound [MeasurableSingletonClass S]
@@ -865,23 +922,29 @@ section BoolFlipWitness
 /-- Two-state symmetric flip rate kernel on `Bool` with $q(\mathrm{true}, \mathrm{false}) =
 q(\mathrm{false}, \mathrm{true}) = 1$. -/
 def boolFlipRate (x y : Bool) : ℝ := if x ≠ y then 1 else 0
+
 /-- Definitional expansion of `ProbabilityTheory.boolFlipRate`. -/
 theorem boolFlipRate_def : boolFlipRate = fun x y : Bool ↦ if x ≠ y then 1 else 0 := rfl
+
 @[simp, grind =] theorem boolFlipRate_apply (x y : Bool) :
     boolFlipRate x y = if x ≠ y then 1 else 0 := rfl
+
 /-- `ProbabilityTheory.boolFlipRate` has nonnegative off-diagonal entries. -/
 theorem hasNonnegOffDiag_boolFlipRate : HasNonnegOffDiag boolFlipRate :=
   fun _ _ hxy ↦ by simp [boolFlipRate, hxy]
+
 /-- Every pair of states on `Bool` is jump-reachable under `ProbabilityTheory.boolFlipRate`. -/
 theorem isJumpReachable_boolFlipRate (x y : Bool) : IsJumpReachable boolFlipRate x y := by
   by_cases hxy : x = y
   · subst hxy; exact IsJumpReachable.refl boolFlipRate x
   · exact IsJumpReachable.single hxy (by simp [boolFlipRate, hxy])
+
 /-- Under `ProbabilityTheory.boolFlipRate`, any initial probability measure on `Bool` has strictly
 positive density at both states for every $t > 0$. -/
 theorem jumpLawDensity_boolFlipRate_pos {μ₀ : Measure Bool} [IsProbabilityMeasure μ₀]
     {t : ℝ} (ht : 0 < t) (y : Bool) : 0 < jumpLawDensity boolFlipRate μ₀ t y :=
   jumpLawDensity_pos_of_reachable hasNonnegOffDiag_boolFlipRate ht isJumpReachable_boolFlipRate y
+
 /-- Separating witness for non-invariant `ProbabilityTheory.jumpAdjointOp`: on `Bool` with
 `boolFlipRate` and asymmetric full-support law $\nu = \frac{1}{3}\delta_{\mathrm{false}} +
 \frac{2}{3}\delta_{\mathrm{true}}$, $(L_\nu^* 1)(\mathrm{false}) = 1 \ne 0$ while
@@ -910,6 +973,7 @@ theorem exists_jumpAdjointOp_const_one_ne_zero_bool :
     rw [jumpAdjointOp_const_one, Fintype.sum_bool, hQ_tf, hQ_ff, hν_true, hν_false]; norm_num
   exact ⟨ν, hprob, hν_pos, by rw [hval]; norm_num,
     integral_jumpAdjointOp_const_one_eq_zero hν_pos boolFlipRate⟩
+
 /-- Active end-to-end Yau relative entropy witness on `Bool`: starting from
 $\delta_{\mathrm{false}}$ under `boolFlipRate` with uniform invariant reference
 $\nu = \frac{1}{2}(\delta_{\mathrm{false}} + \delta_{\mathrm{true}})$, $\mu_t$ has strictly

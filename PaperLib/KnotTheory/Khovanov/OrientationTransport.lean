@@ -62,14 +62,17 @@ theorem ResolutionEquiv.card_crossing_eq {n₁ n₂ : ℕ} {P₁ : PDCode n₁} 
 @[simp] theorem positiveCrossingCount_rotateCrossing (D : OrientedPDCode n) (c : Fin n) :
     (D.rotateCrossing c).positiveCrossingCount = D.positiveCrossingCount := by
   simp [positiveCrossingCount_def]
+
 /-- Rotating the starting slot of crossing `c` preserves `negativeCrossingCount`. -/
 @[simp] theorem negativeCrossingCount_rotateCrossing (D : OrientedPDCode n) (c : Fin n) :
     (D.rotateCrossing c).negativeCrossingCount = D.negativeCrossingCount := by
   simp [negativeCrossingCount_def]
+
 /-- Adjoining an oriented crossing-free circle preserves `positiveCrossingCount`. -/
 @[simp] theorem positiveCrossingCount_adjoinCircle (D : OrientedPDCode n) (o : Bool) :
     (D.adjoinCircle o).positiveCrossingCount = D.positiveCrossingCount := by
   simp [positiveCrossingCount_def]
+
 /-- Adjoining an oriented crossing-free circle preserves `negativeCrossingCount`. -/
 @[simp] theorem negativeCrossingCount_adjoinCircle (D : OrientedPDCode n) (o : Bool) :
     (D.adjoinCircle o).negativeCrossingCount = D.negativeCrossingCount := by
@@ -88,15 +91,18 @@ theorem negativeCrossingShift_def (D₁ : OrientedPDCode n₁) (D₂ : OrientedP
 /-- The negative-crossing shift from a diagram to itself vanishes. -/
 @[simp, grind =] theorem negativeCrossingShift_self (D : OrientedPDCode n) :
     negativeCrossingShift D D = 0 := sub_self _
+
 /-- Swapping the two diagrams negates `negativeCrossingShift`. -/
 theorem negativeCrossingShift_swap (D₁ : OrientedPDCode n₁) (D₂ : OrientedPDCode n₂) :
     negativeCrossingShift D₂ D₁ = -negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def, neg_sub]
+
 /-- Cocycle additivity of `negativeCrossingShift` across three oriented diagrams. -/
 @[simp] theorem negativeCrossingShift_add (D₁ : OrientedPDCode n₁) (D₂ : OrientedPDCode n₂)
     (D₃ : OrientedPDCode n₃) :
     negativeCrossingShift D₁ D₂ + negativeCrossingShift D₂ D₃ = negativeCrossingShift D₁ D₃ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def, negativeCrossingShift_def]; ring
+
 /-- The negative-crossing shift vanishes iff `n₋(D₁) = n₋(D₂)`. -/
 theorem negativeCrossingShift_eq_zero_iff (D₁ : OrientedPDCode n₁) (D₂ : OrientedPDCode n₂) :
     negativeCrossingShift D₁ D₂ = 0 ↔
@@ -109,39 +115,46 @@ theorem negativeCrossingShift_eq_zero_iff (D₁ : OrientedPDCode n₁) (D₂ : O
     negativeCrossingShift (D₁.relabel half cross) D₂ = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def,
     OrientedPDCode.negativeCrossingCount_relabel]
+
 /-- Relabelling the target diagram leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_relabel_right {m : ℕ} (D₁ : OrientedPDCode n₁)
     (D₂ : OrientedPDCode n) (half : Fin (4 * n) ≃ Fin (4 * m)) (cross : Fin n ≃ Fin m) :
     negativeCrossingShift D₁ (D₂.relabel half cross) = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def,
     OrientedPDCode.negativeCrossingCount_relabel]
+
 /-- Rotating a crossing in the source diagram leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_rotateCrossing_left (D₁ : OrientedPDCode n) (c : Fin n)
     (D₂ : OrientedPDCode n₂) :
     negativeCrossingShift (D₁.rotateCrossing c) D₂ = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def, negativeCrossingCount_rotateCrossing]
+
 /-- Rotating a crossing in the target diagram leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_rotateCrossing_right (D₁ : OrientedPDCode n₁)
     (D₂ : OrientedPDCode n) (c : Fin n) :
     negativeCrossingShift D₁ (D₂.rotateCrossing c) = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def, negativeCrossingCount_rotateCrossing]
+
 /-- Reversing all orientations of the source diagram leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_reverse_left (D₁ : OrientedPDCode n₁)
     (D₂ : OrientedPDCode n₂) :
     negativeCrossingShift D₁.reverse D₂ = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def,
     OrientedPDCode.negativeCrossingCount_reverse]
+
 /-- Reversing all orientations of the target diagram leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_reverse_right (D₁ : OrientedPDCode n₁)
     (D₂ : OrientedPDCode n₂) :
     negativeCrossingShift D₁ D₂.reverse = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def,
     OrientedPDCode.negativeCrossingCount_reverse]
+
 /-- Adjoining a crossing-free circle to the source leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_adjoinCircle_left (D₁ : OrientedPDCode n₁) (o : Bool)
     (D₂ : OrientedPDCode n₂) :
     negativeCrossingShift (D₁.adjoinCircle o) D₂ = negativeCrossingShift D₁ D₂ := by
   rw [negativeCrossingShift_def, negativeCrossingShift_def, negativeCrossingCount_adjoinCircle]
+
 /-- Adjoining a crossing-free circle to the target leaves `negativeCrossingShift` unchanged. -/
 @[simp] theorem negativeCrossingShift_adjoinCircle_right (D₁ : OrientedPDCode n₁)
     (D₂ : OrientedPDCode n₂) (o : Bool) :
@@ -166,6 +179,7 @@ theorem writhe_sub_writhe_eq_two_mul_negativeCrossingShift (D₁ D₂ : Oriented
     D₁.writhe - D₂.writhe = 2 * negativeCrossingShift D₁ D₂ := by
   rw [writhe_eq_crossing_sub_two_mul_negativeCrossingCount D₁,
     writhe_eq_crossing_sub_two_mul_negativeCrossingCount D₂, negativeCrossingShift_def]; ring
+
 /-- Writhe–crossing balance across any resolution equivalence between `D₁` and `D₂`. -/
 theorem writhe_sub_writhe_eq_two_mul_negativeCrossingShift_of_resolutionEquiv
     {D₁ : OrientedPDCode n₁} {D₂ : OrientedPDCode n₂}
@@ -178,16 +192,19 @@ theorem writhe_sub_writhe_eq_two_mul_negativeCrossingShift_of_resolutionEquiv
 theorem writhe_eq_iff_negativeCrossingShift_eq_zero (D₁ D₂ : OrientedPDCode n) :
     D₁.writhe = D₂.writhe ↔ negativeCrossingShift D₁ D₂ = 0 := by
   have := writhe_sub_writhe_eq_two_mul_negativeCrossingShift D₁ D₂; omega
+
 /-- Two `n`-crossing oriented diagrams have equal writhe iff `n₋(D₁) = n₋(D₂)`. -/
 theorem writhe_eq_iff_negativeCrossingCount_eq (D₁ D₂ : OrientedPDCode n) :
     D₁.writhe = D₂.writhe ↔ D₁.negativeCrossingCount = D₂.negativeCrossingCount := by
   rw [writhe_eq_iff_negativeCrossingShift_eq_zero, negativeCrossingShift_eq_zero_iff]
+
 /-- For `n`-crossing oriented diagrams, `n₋(D₁) = n₋(D₂)` holds iff `n₊(D₁) = n₊(D₂)`. -/
 theorem negativeCrossingCount_eq_iff_positiveCrossingCount_eq (D₁ D₂ : OrientedPDCode n) :
     D₁.negativeCrossingCount = D₂.negativeCrossingCount ↔
       D₁.positiveCrossingCount = D₂.positiveCrossingCount := by
   have := D₁.positiveCrossingCount_add_negativeCrossingCount
   have := D₂.positiveCrossingCount_add_negativeCrossingCount; omega
+
 /-- Two `n`-crossing oriented diagrams have equal writhe iff `n₊(D₁) = n₊(D₂)`. -/
 theorem writhe_eq_iff_positiveCrossingCount_eq (D₁ D₂ : OrientedPDCode n) :
     D₁.writhe = D₂.writhe ↔ D₁.positiveCrossingCount = D₂.positiveCrossingCount := by
@@ -207,6 +224,7 @@ theorem cochain_height_sub_negativeCrossingShift
     (D₁ : OrientedPDCode n₁) (D₂ : OrientedPDCode n₂) (i : ℤ) :
     (i - negativeCrossingShift D₁ D₂) + D₂.negativeCrossingCount =
       i + D₁.negativeCrossingCount := by rw [negativeCrossingShift_def]; ring
+
 /-- **Bracket quantum-degree alignment** (`\label{lem:khovanov-writhe-negative-shift}`):
 `(j - 3 Δn₋) - n₊(D₂) + 2 n₋(D₂) = j - n₊(D₁) + 2 n₋(D₁)`. -/
 theorem bracket_quantum_degree_sub_three_mul_negativeCrossingShift
@@ -308,6 +326,7 @@ def khovanovHomologyShiftTransportLinearEquiv (hD₁ : D₁.toPDCode.IsPlanar)
       (i - negativeCrossingShift D₁ D₂) (j - 3 * negativeCrossingShift D₁ D₂)) :
     (khovanovHomologyShiftTransportLinearEquiv hD₁ hD₂ E R i j).symm x =
       (khovanovHomologyShiftTransportIso hD₁ hD₂ E R i j).inv x := (rfl)
+
 /-- Equality of Khovanov cohomology `R`-ranks (`Module.finrank`) under `(-Δn₋, -3 Δn₋)` shift. -/
 theorem finrank_khovanovHomology_eq_of_resolutionEquiv (hD₁ : D₁.toPDCode.IsPlanar)
     (hD₂ : D₂.toPDCode.IsPlanar) (E : D₁.toPDCode.ResolutionEquiv D₂.toPDCode)
@@ -543,6 +562,7 @@ theorem trans_khovanovHomologyIsoOfNegEq (hD₁ : D₁.toPDCode.IsPlanar) (hD₂
   dsimp only [khovanovHomologyIsoOfNegEq]
   rw [trans_khovanovComplexIsoOfNegEq hD₁ hD₂ hD₃ E F hneg₁₂ hneg₂₃ R, Pi.isoApp_trans,
     Functor.mapIso_trans]
+
 /-- Inverse law for `khovanovHomologyIsoOfNegEq`
 (`\label{thm:khovanov-resolution-equiv-transport}`). -/
 theorem symm_khovanovHomologyIsoOfNegEq (hD₁ : D₁.toPDCode.IsPlanar) (hD₂ : D₂.toPDCode.IsPlanar)

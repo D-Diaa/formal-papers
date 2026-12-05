@@ -675,7 +675,7 @@ private lemma push_through_resolvent_complex {p n : ℕ}
       _ = 1 + z • M₁⁻¹ := by rw [hM₁_inv, Matrix.mul_one]
   rw [hYY, sub_add_cancel_left, neg_smul]
 
-/-- **Shifted-bulk Woodbury identity**: for every PSD `A`, `r ≤ p`, `0 < n`, and `z ∈ ℂ⁺`,
+/-- **Shifted-bulk Woodbury identity**: for every PSD `A`, `r ≤ p`, and `z ∈ ℂ⁺`,
 `(1 + W_r(z)) * (-z • U₁ᵀ R_{B₁}(z) U₁) = 1`. -/
 theorem one_add_secW_mul_shiftedBulkResolvent {p r n : ℕ}
     {A : Matrix (Fin p) (Fin p) ℝ} (hA : A.PosSemidef) (hrp : r ≤ p)

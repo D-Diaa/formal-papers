@@ -68,8 +68,10 @@ theorem regTreeParent_def {k : ℕ} (v : RegTreeVert k) :
 
 @[simp, grind =] theorem regTreeParent_none (k : ℕ) :
     regTreeParent (none : RegTreeVert k) = none := rfl
+
 @[simp, grind =] theorem regTreeParent_some_nil {k : ℕ} (i : Fin k) :
     regTreeParent (some (i, ([] : List (Fin (k - 1))))) = some none := rfl
+
 @[simp, grind =] theorem regTreeParent_some_cons {k : ℕ} (i : Fin k) (c : Fin (k - 1))
     (l : List (Fin (k - 1))) : regTreeParent (some (i, c :: l)) = some (some (i, l)) := rfl
 
@@ -83,6 +85,7 @@ theorem regTreeDepth_def {k : ℕ} (v : RegTreeVert k) :
   cases v <;> rfl
 
 @[simp, grind =] theorem regTreeDepth_none (k : ℕ) : regTreeDepth (none : RegTreeVert k) = 0 := rfl
+
 @[simp, grind =] theorem regTreeDepth_some {k : ℕ} (i : Fin k) (l : List (Fin (k - 1))) :
     regTreeDepth (some (i, l)) = l.length + 1 := rfl
 
@@ -100,6 +103,7 @@ theorem regTreeDepth_of_regTreeParent_eq_some {k : ℕ} {u v : RegTreeVert k}
 
 theorem regTreeGraph_def (k : ℕ) :
     (regTreeGraph k).Adj = fun u v ↦ regTreeParent v = some u ∨ regTreeParent u = some v := rfl
+
 @[simp, grind =] theorem regTreeGraph_adj {k : ℕ} {u v : RegTreeVert k} :
     (regTreeGraph k).Adj u v ↔ regTreeParent v = some u ∨ regTreeParent u = some v := Iff.rfl
 
@@ -228,10 +232,13 @@ theorem regTreeWalkCount_def (ℓ d k : ℕ) :
   cases ℓ <;> cases d <;> rfl
 
 @[simp, grind =] theorem regTreeWalkCount_zero_zero (k : ℕ) : regTreeWalkCount 0 0 k = 1 := rfl
+
 @[simp, grind =] theorem regTreeWalkCount_zero_succ (d k : ℕ) :
     regTreeWalkCount 0 (d + 1) k = 0 := rfl
+
 @[simp, grind =] theorem regTreeWalkCount_succ_zero (ℓ k : ℕ) :
     regTreeWalkCount (ℓ + 1) 0 k = k * regTreeWalkCount ℓ 1 k := rfl
+
 @[simp, grind =] theorem regTreeWalkCount_succ_succ (ℓ d k : ℕ) :
     regTreeWalkCount (ℓ + 1) (d + 1) k =
       regTreeWalkCount ℓ d k + (k - 1) * regTreeWalkCount ℓ (d + 2) k := rfl
@@ -241,8 +248,10 @@ theorem regTreeWalkCount_def (ℓ d k : ℕ) :
 
 theorem cycleFreeClosedWalkCount_def (ℓ k : ℕ) :
     cycleFreeClosedWalkCount ℓ k = regTreeWalkCount ℓ 0 k := rfl
+
 @[simp, grind =] theorem cycleFreeClosedWalkCount_zero (k : ℕ) :
     cycleFreeClosedWalkCount 0 k = 1 := rfl
+
 @[simp, grind =] theorem cycleFreeClosedWalkCount_succ (ℓ k : ℕ) :
     cycleFreeClosedWalkCount (ℓ + 1) k = k * regTreeWalkCount ℓ 1 k := rfl
 

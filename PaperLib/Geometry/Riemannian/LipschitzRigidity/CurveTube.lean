@@ -72,28 +72,35 @@ section UnitBallVolume
 /-- The real Lebesgue volume `ω_k` of the open unit ball in `EuclideanSpace ℝ (Fin k)`. -/
 @[expose] def euclideanUnitBallVolume (k : ℕ) : ℝ :=
   (volume (ball (0 : EuclideanSpace ℝ (Fin k)) 1)).toReal
+
 /-- Definitional unfolding of `MeasureTheory.euclideanUnitBallVolume`. -/
 theorem euclideanUnitBallVolume_def (k : ℕ) :
     euclideanUnitBallVolume k = (volume (ball (0 : EuclideanSpace ℝ (Fin k)) 1)).toReal := rfl
+
 /-- Gamma-function formula `ω_k = π^(k / 2) / Γ(k / 2 + 1)` for `euclideanUnitBallVolume`. -/
 theorem euclideanUnitBallVolume_eq_pi_rpow_div_Gamma (k : ℕ) :
     euclideanUnitBallVolume k = Real.pi ^ ((k : ℝ) / 2) / Real.Gamma ((k : ℝ) / 2 + 1) := by
   rw [euclideanUnitBallVolume_def, ← Measure.real_def, volume_real_unitBall,
     finrank_euclideanSpace_fin]
+
 @[simp, grind =] theorem euclideanUnitBallVolume_zero : euclideanUnitBallVolume 0 = 1 := by
   simp [euclideanUnitBallVolume_eq_pi_rpow_div_Gamma]
+
 @[simp, grind =] theorem euclideanUnitBallVolume_one : euclideanUnitBallVolume 1 = 2 := by
   rw [euclideanUnitBallVolume_eq_pi_rpow_div_Gamma, Nat.cast_one,
     Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq, ← Real.sqrt_eq_rpow]
   field_simp [Real.sqrt_ne_zero'.mpr Real.pi_pos]
+
 @[simp, grind =] theorem euclideanUnitBallVolume_two : euclideanUnitBallVolume 2 = Real.pi := by
   rw [euclideanUnitBallVolume_eq_pi_rpow_div_Gamma, Nat.cast_ofNat,
     show (2 : ℝ) / 2 = 1 by norm_num, Real.rpow_one,
     show (1 : ℝ) + 1 = ((1 : ℕ) : ℝ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]; simp
+
 /-- In every dimension `k : ℕ`, `euclideanUnitBallVolume k` is strictly positive. -/
 theorem euclideanUnitBallVolume_pos (k : ℕ) : 0 < euclideanUnitBallVolume k := by
   rw [euclideanUnitBallVolume_eq_pi_rpow_div_Gamma]
   exact div_pos (Real.rpow_pos_of_pos Real.pi_pos _) (Real.Gamma_pos_of_pos (by positivity))
+
 /-- Extended volume of an open ball of radius `r > 0` in a `k`-dimensional inner product space. -/
 theorem volume_ball_eq_ofReal_euclideanUnitBallVolume_mul_pow
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
@@ -107,6 +114,7 @@ theorem volume_ball_eq_ofReal_euclideanUnitBallVolume_mul_pow
       measure_ball_lt_top.ne, volume_real_unitBall,
       ← euclideanUnitBallVolume_eq_pi_rpow_div_Gamma, ← ENNReal.ofReal_mul (pow_nonneg hr.le _),
       mul_comm]
+
 /-- Real volume of an open ball of radius `r > 0` in a `k`-dimensional inner product space. -/
 theorem volume_toReal_ball_eq_euclideanUnitBallVolume_mul_pow
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
@@ -125,6 +133,7 @@ private theorem preimage_add_neg_thickening {V : Type*} [NormedAddCommGroup V]
   ext x; simp only [mem_preimage, mem_thickening_iff, mem_image, exists_exists_and_eq_and]
   exact exists_congr fun z ↦ and_congr_right fun _ ↦ by
     rw [dist_eq_norm, dist_eq_norm, show x - (z + v₁) = x + -v₁ - z by abel]
+
 private theorem segment_image_eq_smul_Icc {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {v₁ v₂ : V} (hne : v₁ ≠ v₂) : (fun t : ℝ ↦ (1 - t) • v₁ + t • v₂) '' Icc (0 : ℝ) 1 =
       (· + v₁) '' ((fun s : ℝ ↦ s • (‖v₂ - v₁‖⁻¹ • (v₂ - v₁))) '' Icc 0 ‖v₂ - v₁‖) := by
@@ -145,6 +154,7 @@ private theorem dist_add_smul_lt_iff {u : V} (hu : ‖u‖ = 1) {r : ℝ} (hr : 
     ← norm_add_smul_sq u hu y (s - a)]
   exact ⟨fun h ↦ sq_lt_sq.mpr (by rwa [abs_of_nonneg (norm_nonneg _), abs_of_pos hr]),
     lt_of_pow_lt_pow_left₀ 2 hr.le⟩
+
 private theorem section_ray_thickening_neg {u : V} (hu : ‖u‖ = 1) {d r s : ℝ}
     (hd : 0 < d) (hr : 0 < r) (hs : s < 0) :
     {y : (ℝ ∙ u)ᗮ | (y : V) + s • u ∈ thickening r ((· • u) '' Icc 0 d)} =
@@ -152,6 +162,7 @@ private theorem section_ray_thickening_neg {u : V} (hu : ‖u‖ = 1) {d r s : �
   ext y; simp only [mem_ofPred_eq, mem_thickening_iff, mem_image, mem_Icc,
     exists_exists_and_eq_and, mem_ball, ← zero_smul ℝ u, dist_add_smul_lt_iff hu hr, sub_zero]
   exact ⟨fun ⟨a, ⟨ha0, _⟩, h⟩ ↦ by nlinarith, fun h ↦ ⟨0, ⟨le_rfl, hd.le⟩, by simpa using h⟩⟩
+
 private theorem section_ray_thickening_mid {u : V} (hu : ‖u‖ = 1) {d r s : ℝ}
     (hr : 0 < r) (hs : s ∈ Icc 0 d) :
     {y : (ℝ ∙ u)ᗮ | (y : V) + s • u ∈ thickening r ((· • u) '' Icc 0 d)} =
@@ -162,6 +173,7 @@ private theorem section_ray_thickening_mid {u : V} (hu : ‖u‖ = 1) {d r s : �
     lt_of_pow_lt_pow_left₀ 2 hr.le (by nlinarith [sq_nonneg (s - a)]), fun hy ↦ ⟨s, hs, ?_⟩⟩
   have : ‖y‖ ^ 2 < r ^ 2 := sq_lt_sq.mpr (by rwa [abs_of_nonneg (norm_nonneg _), abs_of_pos hr])
   linarith
+
 private theorem section_ray_thickening_pos {u : V} (hu : ‖u‖ = 1) {d r s : ℝ}
     (hd : 0 < d) (hr : 0 < r) (hs : d < s) :
     {y : (ℝ ∙ u)ᗮ | (y : V) + s • u ∈ thickening r ((· • u) '' Icc 0 d)} =
@@ -231,6 +243,7 @@ theorem volume_thickening_segment_image_Icc {n : ℕ} (hdim : finrank ℝ V = n)
       volume_ball_eq_ofReal_euclideanUnitBallVolume_mul_pow hdim 0 hr, ← ENNReal.ofReal_add
         (mul_nonneg (mul_nonneg hd.le (euclideanUnitBallVolume_pos _).le) (pow_nonneg hr.le _))
         (mul_nonneg (euclideanUnitBallVolume_pos _).le (pow_nonneg hr.le _))]
+
 /-- **Exact tube volume around a Euclidean straight segment** (real-valued `.toReal` form). -/
 theorem volume_toReal_thickening_segment_image_Icc {n : ℕ} (hdim : finrank ℝ V = n)
     (hn : 1 ≤ n) (v₁ v₂ : V) {r : ℝ} (hr : 0 < r) :
@@ -241,6 +254,7 @@ theorem volume_toReal_thickening_segment_image_Icc {n : ℕ} (hdim : finrank ℝ
     (euclideanUnitBallVolume_pos (n - 1)).le) (pow_nonneg hr.le (n - 1))
   rw [volume_thickening_segment_image_Icc hdim hn v₁ v₂ hr, ENNReal.toReal_ofReal
     (add_nonneg h1 (mul_nonneg (euclideanUnitBallVolume_pos n).le (pow_nonneg hr.le n)))]
+
 /-- Exact straight-segment tube volume on `EuclideanSpace ℝ (Fin n)` (`1 ≤ n`). -/
 theorem volume_toReal_thickening_segment_euclideanSpace {n : ℕ} (hn : 1 ≤ n)
     (v₁ v₂ : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) :
@@ -249,6 +263,7 @@ theorem volume_toReal_thickening_segment_euclideanSpace {n : ℕ} (hn : 1 ≤ n)
         euclideanUnitBallVolume n * r ^ n :=
   volume_toReal_thickening_segment_image_Icc (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := n)) hn
     v₁ v₂ hr
+
 /-- **Connected-curve tube volume lower bound** (`ℝ≥0∞` form): any continuous curve `c : ℝ → V` on
 `[0, 1]` from `v₁` to `v₂` has `r`-thickening volume at least that of the straight segment. -/
 theorem volume_thickening_segment_le_of_continuousOn {v₁ v₂ : V} {c : ℝ → V}
@@ -302,6 +317,7 @@ theorem volume_thickening_segment_le_of_continuousOn {v₁ v₂ : V} {c : ℝ �
           ⟨1, ⟨zero_le_one, le_rfl⟩, by simp [c₀, hc1, u, smul_smul, hd.ne']⟩, ?_⟩
         rw [dist_eq_norm, show (y : V) + s • u - d • u = (y : V) + (s - d) • u by
           rw [sub_smul]; abel]; exact mem_ball_zero_iff.mp hy
+
 /-- **Connected-curve tube volume lower bound** (real-valued `.toReal` form). -/
 theorem volume_toReal_thickening_segment_le_of_continuousOn {v₁ v₂ : V} {c : ℝ → V}
     (hc : ContinuousOn c (Icc 0 1)) (hc0 : c 0 = v₁) (hc1 : c 1 = v₂) {r : ℝ} (hr : 0 < r) :
@@ -360,6 +376,7 @@ private theorem volume_toReal_biUnion_thickening_polygonal_le {n : ℕ}
     have hAm_eq := volume_toReal_thickening_segment_image_Icc hdim hn (p m) (p (m + 1)) hr
     rw [show (⋃ k ∈ Finset.range (m + 1), A k) = U ∪ A m by ext z; simp [U, Finset.range_add_one,
       or_comm], Finset.sum_range_succ]; linarith
+
 /-- **Exact non-asymptotic tube volume upper bound for Lipschitz curves**: for `1 ≤ n`,
 `LipschitzOnWith K α (Icc 0 1)`, and `ρ > 0`, `(volume (thickening ρ (α '' Icc 0 1))).toReal ≤ K *
 ω_{n-1} * ρ^(n-1) + ω_n * ρ^n`. -/
@@ -420,6 +437,7 @@ theorem volume_toReal_thickening_image_Icc_le_of_lipschitzOnWith {n : ℕ}
       ((tendsto_const_nhds (x := (K : ℝ))).div_atTop tendsto_natCast_atTop_atTop)
   exact ge_of_tendsto (((htend_rm.pow (n - 1)).const_mul _).add ((htend_rm.pow n).const_mul _))
     ((eventually_ge_atTop 1).mono hstep)
+
 /-- **Thin-tube volume asymptotic upper bound for Lipschitz curves** (`𝓝[>] 0` filter form). -/
 theorem eventually_volume_toReal_thickening_le_of_lipschitzOnWith {n : ℕ}
     (hdim : finrank ℝ V = n) (hn : 1 ≤ n) {K : ℝ≥0} {α : ℝ → V}
@@ -434,6 +452,7 @@ theorem eventually_volume_toReal_thickening_le_of_lipschitzOnWith {n : ℕ}
   have hmul : euclideanUnitBallVolume n * ρ ≤ ε * euclideanUnitBallVolume (n - 1) := by
     linarith [(lt_div_iff₀ hωn).mp hρδ]
   rw [hpow] at hle; nlinarith [pow_pos hρ0 (n - 1)]
+
 /-- **Thin-tube `limsup` bound for Lipschitz curves**, bundled with `IsBoundedUnder` and
 `IsCoboundedUnder` witnesses on `𝓝[>] (0 : ℝ)`. -/
 theorem limsup_volume_toReal_thickening_div_le_of_lipschitzOnWith {n : ℕ}
@@ -460,6 +479,7 @@ theorem limsup_volume_toReal_thickening_div_le_of_lipschitzOnWith {n : ℕ}
     IsCoboundedUnder.of_frequently_ge hpos_ev.frequently
   exact ⟨⟨(K : ℝ) + 1, eventually_map.mpr (hev_le one_pos)⟩, hcobdd,
     le_of_forall_pos_le_add fun ε hε ↦ limsup_le_of_le hcobdd (hev_le hε)⟩
+
 /-- **Thin-tube volume asymptotic upper bound for `C^k` (`k ≥ 1`, e.g. `C^2`) curves** of speed
 bounded by `K` on `[0, 1]`. -/
 theorem eventually_volume_toReal_thickening_le_of_contDiffOn {n : ℕ} (hdim : finrank ℝ V = n)
@@ -470,6 +490,7 @@ theorem eventually_volume_toReal_thickening_le_of_contDiffOn {n : ℕ} (hdim : f
       (K + ε) * euclideanUnitBallVolume (n - 1) * ρ ^ (n - 1) :=
   eventually_volume_toReal_thickening_le_of_lipschitzOnWith hdim hn
     (lipschitzOnWith_of_contDiffOn_norm_derivWithin_le hk hK hα hderiv) hε
+
 /-- **Thin-tube `limsup` bound for `C^2` constant-speed curves** (`‖derivWithin α _ t‖ = Λ`). -/
 theorem limsup_volume_toReal_thickening_div_le_of_contDiffOn_const_speed {n : ℕ}
     (hdim : finrank ℝ V = n) (hn : 1 ≤ n) {Λ : ℝ} {α : ℝ → V} (hα : ContDiffOn ℝ 2 α (Icc 0 1))
@@ -510,6 +531,7 @@ private theorem subsingleton_of_finrank_zero_of_connected {E : Type*} [NormedAdd
   have huniv : ({x₀} : Set M) = univ := hclopen.eq_univ ⟨x₀, mem_singleton x₀⟩
   exact ⟨fun a b ↦ (mem_singleton_iff.mp (huniv ▸ mem_univ a)).trans
     (mem_singleton_iff.mp (huniv ▸ mem_univ b)).symm⟩
+
 private theorem norm_sub_le_of_thickening_volume_ineq {n : ℕ} (hn : 1 ≤ n)
     {c_E α_E : ℝ → EuclideanSpace ℝ (Fin n)} (hc_E : ContinuousOn c_E (Icc 0 1)) {K_α : ℝ≥0}
     (hα_lip : LipschitzOnWith K_α α_E (Icc 0 1)) {c L r_max : ℝ} (hc : 1 < c) (hL : 0 < L)
@@ -887,6 +909,7 @@ theorem lipschitzWith_symm_of_riemannianVolume_le {n : ℕ} (hdimM : finrank ℝ
     exact ge_of_tendsto htend_c (Eventually.mono self_mem_nhdsWithin fun c (hc : 1 < c) ↦
       dist_le_mul_of_locally_lipschitz (I := J) f.symm.continuous
         (exists_ball_dist_symm_le_of_riemannianVolume_le hn_pos hdimM hdimN hL f hf hvol hc) p q)
+
 /-- Dimension-equality form of `lipschitzWith_symm_of_riemannianVolume_le`. -/
 theorem lipschitzWith_symm_of_finrank_eq_of_riemannianVolume_le
     (hdim : finrank ℝ E_M = finrank ℝ E_N) {L : ℝ≥0} (hL : 1 ≤ L) (f : M ≃ₜ N)
@@ -894,6 +917,7 @@ theorem lipschitzWith_symm_of_finrank_eq_of_riemannianVolume_le
     (hvol : ∀ U : Set M, IsOpen U → riemannianVolume I M U ≤ riemannianVolume J N (f '' U)) :
     LipschitzWith (L ^ (finrank ℝ E_M - 1)) f.symm :=
   lipschitzWith_symm_of_riemannianVolume_le rfl hdim.symm hL f hf hvol
+
 /-- **Metric-isometry rigidity of `1`-Lipschitz volume-non-shrinking homeomorphisms** between
 connected compact boundaryless smooth Riemannian manifolds of equal dimension. -/
 theorem isometry_of_lipschitzWith_one_of_riemannianVolume_le (hdim : finrank ℝ E_M = finrank ℝ E_N)

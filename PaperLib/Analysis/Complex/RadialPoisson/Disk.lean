@@ -293,6 +293,7 @@ lemma memDiskRadial_const (c : ℂ) : MemDiskRadial (fun _ : closedUnitDisk ↦ 
     closedDiskZeroExtend_of_mem _ (ball_subset_closedBall hz)
 
 lemma memDiskRadial_zero : MemDiskRadial (0 : closedUnitDisk → ℂ) := memDiskRadial_const 0
+
 lemma memDiskRadial_one : MemDiskRadial (1 : closedUnitDisk → ℂ) := memDiskRadial_const 1
 
 lemma MemDiskRadial.add {f g : closedUnitDisk → ℂ} (hf : MemDiskRadial f) (hg : MemDiskRadial g) :

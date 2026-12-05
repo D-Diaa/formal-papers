@@ -262,6 +262,7 @@ noncomputable instance instOne : One (TensorSemiring k R) :=
   ⟨diagTensor k 1⟩
 
 noncomputable instance instAdd : Add (TensorSemiring k R) := ⟨add⟩
+
 noncomputable instance instMul : Mul (TensorSemiring k R) := ⟨mul⟩
 
 omit [NoZeroDivisors R] [Nontrivial R] in

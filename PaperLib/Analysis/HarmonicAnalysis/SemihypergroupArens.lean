@@ -307,12 +307,15 @@ theorem norm_leftIntrovert_le (ω : StrongDual ℂ (AP hprob)) (f : AP hprob) :
 
 @[simp] theorem leftIntrovert_zero_fn (f : AP hprob) :
     leftIntrovert hprob (0 : StrongDual ℂ (AP hprob)) f = 0 := by apply Subtype.ext; ext; simp
+
 @[simp] theorem leftIntrovert_add_fn (n₁ n₂ : StrongDual ℂ (AP hprob)) (f : AP hprob) :
     leftIntrovert hprob (n₁ + n₂) f =
       leftIntrovert hprob n₁ f + leftIntrovert hprob n₂ f := by
   apply Subtype.ext; ext; simp
+
 @[simp] theorem leftIntrovert_smul_fn (c : ℂ) (n : StrongDual ℂ (AP hprob)) (f : AP hprob) :
     leftIntrovert hprob (c • n) f = c • leftIntrovert hprob n f := by apply Subtype.ext; ext; simp
+
 @[simp] theorem leftIntrovert_map_add (n : StrongDual ℂ (AP hprob)) (f g : AP hprob) :
     leftIntrovert hprob n (f + g) = leftIntrovert hprob n f + leftIntrovert hprob n g := by
   apply Subtype.ext; ext x
@@ -321,6 +324,7 @@ theorem norm_leftIntrovert_le (ω : StrongDual ℂ (AP hprob)) (f : AP hprob) :
       ((leftIntrovert hprob n g : AP hprob) : K →ᵇ ℂ) x
   rw [leftIntrovert_apply, leftIntrovert_apply, leftIntrovert_apply, ← map_add]
   exact congrArg n (Subtype.ext (leftTranslate_add hprob x f.1 g.1))
+
 @[simp] theorem leftIntrovert_map_smul (n : StrongDual ℂ (AP hprob)) (c : ℂ) (f : AP hprob) :
     leftIntrovert hprob n (c • f) = c • leftIntrovert hprob n f := by
   apply Subtype.ext; ext x
@@ -382,12 +386,15 @@ theorem norm_rightIntrovert_le (m : StrongDual ℂ (AP hprob)) (f : AP hprob) :
 
 @[simp] theorem rightIntrovert_zero_fn (f : AP hprob) :
     rightIntrovert hprob (0 : StrongDual ℂ (AP hprob)) f = 0 := by apply Subtype.ext; ext; simp
+
 @[simp] theorem rightIntrovert_add_fn (p₁ p₂ : StrongDual ℂ (AP hprob)) (f : AP hprob) :
     rightIntrovert hprob (p₁ + p₂) f =
       rightIntrovert hprob p₁ f + rightIntrovert hprob p₂ f := by
   apply Subtype.ext; ext; simp
+
 @[simp] theorem rightIntrovert_smul_fn (c : ℂ) (p : StrongDual ℂ (AP hprob)) (f : AP hprob) :
     rightIntrovert hprob (c • p) f = c • rightIntrovert hprob p f := by apply Subtype.ext; ext; simp
+
 @[simp] theorem rightIntrovert_map_add (m : StrongDual ℂ (AP hprob)) (f g : AP hprob) :
     rightIntrovert hprob m (f + g) = rightIntrovert hprob m f + rightIntrovert hprob m g := by
   apply Subtype.ext; ext x
@@ -396,6 +403,7 @@ theorem norm_rightIntrovert_le (m : StrongDual ℂ (AP hprob)) (f : AP hprob) :
       ((rightIntrovert hprob m g : AP hprob) : K →ᵇ ℂ) x
   rw [rightIntrovert_apply, rightIntrovert_apply, rightIntrovert_apply, ← map_add]
   exact congrArg m (Subtype.ext (rightTranslate_add hprob x f.1 g.1))
+
 @[simp] theorem rightIntrovert_map_smul (m : StrongDual ℂ (AP hprob)) (c : ℂ) (f : AP hprob) :
     rightIntrovert hprob m (c • f) = c • rightIntrovert hprob m f := by
   apply Subtype.ext; ext x

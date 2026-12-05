@@ -52,6 +52,7 @@ def comp (I₂ : L₂.CoordinateInterpretation M₂ M₃ d₂) (I₁ : L₁.Coor
       (fun j : Fin d₂ ↦ I₁.interpFun (fun i : Fin d₁ ↦ x (finProdFinEquiv (j, i)))) ∈ I₂.domain}
   interpFun x := I₂.interpFun (fun j : Fin d₂ ↦
     I₁.interpFun (fun i : Fin d₁ ↦ x (finProdFinEquiv (j, i))))
+
 /-- Definitional unfolding of `CoordinateInterpretation.comp`. -/
 lemma comp_def (I₂ : L₂.CoordinateInterpretation M₂ M₃ d₂)
     (I₁ : L₁.CoordinateInterpretation M₁ M₂ d₁) :
@@ -62,6 +63,7 @@ lemma comp_def (I₂ : L₂.CoordinateInterpretation M₂ M₃ d₂)
               I₂.domain}
         interpFun := fun x ↦ I₂.interpFun (fun j : Fin d₂ ↦
           I₁.interpFun (fun i : Fin d₁ ↦ x (finProdFinEquiv (j, i)))) } := rfl
+
 /-- Membership in the domain of `I₂.comp I₁` holds iff each block lies in `I₁.domain` and the
 tuple of `I₁.interpFun` images lies in `I₂.domain`. -/
 @[grind =] lemma mem_comp_domain_iff (I₂ : L₂.CoordinateInterpretation M₂ M₃ d₂)
@@ -70,12 +72,14 @@ tuple of `I₁.interpFun` images lies in `I₂.domain`. -/
       (∀ j : Fin d₂, (fun i : Fin d₁ ↦ x (finProdFinEquiv (j, i))) ∈ I₁.domain) ∧
         (fun j : Fin d₂ ↦ I₁.interpFun (fun i : Fin d₁ ↦ x (finProdFinEquiv (j, i)))) ∈
           I₂.domain := Iff.rfl
+
 /-- Evaluating `(I₂.comp I₁).interpFun` applies `I₁.interpFun` to each block and then
 `I₂.interpFun`. -/
 @[simp, grind =] lemma comp_interpFun (I₂ : L₂.CoordinateInterpretation M₂ M₃ d₂)
     (I₁ : L₁.CoordinateInterpretation M₁ M₂ d₁) (x : Fin (d₂ * d₁) → M₁) :
     (I₂.comp I₁).interpFun x = I₂.interpFun (fun j : Fin d₂ ↦
       I₁.interpFun (fun i : Fin d₁ ↦ x (finProdFinEquiv (j, i)))) := rfl
+
 /-- If `I₂` and `I₁` are surjective on their domains, then their composite coordinate
 interpretation `I₂.comp I₁` is surjective on its domain. -/
 theorem IsSurjectiveOnDomain.comp {I₂ : L₂.CoordinateInterpretation M₂ M₃ d₂}
@@ -106,6 +110,7 @@ def comp (I₂ : L₂.SyntacticInterpretation L₃) (I₁ : L₁.SyntacticInterp
   eqFormula := I₁.translateFormula false I₂.eqFormula
   funFormula f := I₁.translateFormula false (I₂.funFormula f)
   relFormula R := I₁.translateFormula false (I₂.relFormula R)
+
 /-- Definitional unfolding of `SyntacticInterpretation.comp`. -/
 lemma comp_def (I₂ : L₂.SyntacticInterpretation L₃) (I₁ : L₁.SyntacticInterpretation L₂) :
     I₂.comp I₁ =
@@ -113,19 +118,23 @@ lemma comp_def (I₂ : L₂.SyntacticInterpretation L₃) (I₁ : L₁.Syntactic
         eqFormula := I₁.translateFormula false I₂.eqFormula
         funFormula := fun f ↦ I₁.translateFormula false (I₂.funFormula f)
         relFormula := fun R ↦ I₁.translateFormula false (I₂.relFormula R) } := rfl
+
 /-- The domain formula of `I₂.comp I₁` conjoins `I₁.domFormula` with the translated domain formula
 of `I₂`. -/
 @[simp, grind =] lemma comp_domFormula (I₂ : L₂.SyntacticInterpretation L₃)
     (I₁ : L₁.SyntacticInterpretation L₂) :
     (I₂.comp I₁).domFormula = I₁.domFormula ⊓ I₁.translateFormula false I₂.domFormula := rfl
+
 /-- The equality formula of `I₂.comp I₁` is the `I₁`-translation of `I₂.eqFormula`. -/
 @[simp, grind =] lemma comp_eqFormula (I₂ : L₂.SyntacticInterpretation L₃)
     (I₁ : L₁.SyntacticInterpretation L₂) :
     (I₂.comp I₁).eqFormula = I₁.translateFormula false I₂.eqFormula := rfl
+
 /-- Each function-graph formula of `I₂.comp I₁` is the `I₁`-translation of `I₂.funFormula f`. -/
 @[simp, grind =] lemma comp_funFormula (I₂ : L₂.SyntacticInterpretation L₃)
     (I₁ : L₁.SyntacticInterpretation L₂) {m : ℕ} (f : L₃.Functions m) :
     (I₂.comp I₁).funFormula f = I₁.translateFormula false (I₂.funFormula f) := rfl
+
 /-- Each relation formula of `I₂.comp I₁` is the `I₁`-translation of `I₂.relFormula R`. -/
 @[simp, grind =] lemma comp_relFormula (I₂ : L₂.SyntacticInterpretation L₃)
     (I₁ : L₁.SyntacticInterpretation L₂) {m : ℕ} (R : L₃.Relations m) :
@@ -144,12 +153,14 @@ theorem mem_comp_domSet_iff (I₂ : L₂.SyntacticInterpretation L₃)
   refine and_congr_right fun ha ↦ ?_
   rw [I₁.realize_translateFormula_iff h₁ I₂.domFormula false (fun _ ↦ ha) (fun i ↦ i.elim0),
     Subsingleton.elim (π₁ ∘ (default : Fin 0 → M₁)) default, mem_domSet_iff]; rfl
+
 /-- Under `hI : I.Interprets M₁ M₂ π`, the complete $L_2$-theory of $M_2$ equals the preimage of
 the complete $L_1$-theory of $M_1$ under `I.translateSentence`. -/
 theorem Interprets.completeTheory_eq_preimage {I : L₁.SyntacticInterpretation L₂} {π : M₁ → M₂}
     (hI : I.Interprets M₁ M₂ π) :
     L₂.completeTheory M₂ = I.translateSentence ⁻¹' L₁.completeTheory M₁ := by
   ext σ; simp only [Set.mem_preimage, mem_completeTheory, I.realize_translateSentence_iff hI]
+
 /-- Elementary equivalence transfer along a syntactic interpretation: if $M_1 \equiv M_1'$ as
 $L_1$-structures and `I : L₁.SyntacticInterpretation L₂` interprets both $M_2$ in $M_1$ along `π`
 and $M_2'$ in $M_1'$ along `π'`, then $M_2 \equiv M_2'$ as $L_2$-structures. -/
@@ -162,6 +173,7 @@ theorem Interprets.elementarilyEquivalent {M₁' : Type*} [L₁.Structure M₁']
   rw [elementarilyEquivalent_iff] at hM ⊢; intro σ
   rw [← I.realize_translateSentence_iff hI σ, hM (I.translateSentence σ),
     I.realize_translateSentence_iff hI' σ]
+
 /-- Elementary equivalence transfer to the interpreted quotient $L_2$-structures in elementarily
 equivalent $L_1$-structures $M_1 \equiv M_1'$. -/
 theorem Interprets.elementarilyEquivalent_quotient {M₁' : Type*} [L₁.Structure M₁']
@@ -257,6 +269,7 @@ theorem Interprets.comp {I₂ : L₂.SyntacticInterpretation L₃} {I₁ : L₁.
     rw [comp_relFormula, I₁.realize_translateFormula_iff h₁ (I₂.relFormula R) false
       hzs₁ (fun i ↦ i.elim0), Subsingleton.elim (π₁ ∘ (default : Fin 0 → M₁)) default]
     exact h₂.relFormula_iff R (π₁ ∘ zs) hzs₂
+
 /-- Under `h₂ : I₂.Interprets M₂ M₃ π₂` and `h₁ : I₁.Interprets M₁ M₂ π₁`, translating a bounded
 $L_3$-formula `φ` along `I₂.comp I₁` is semantically equivalent on `(I₂.comp I₁).domSet M₁` to
 iterated translation along `I₂` followed by `I₁`. -/
@@ -277,6 +290,7 @@ theorem realize_comp_translateFormula_iff {α : Type*} {k : ℕ}
   rw [(I₂.comp I₁).realize_translateFormula_iff (h₂.comp h₁) φ b hv hxs,
     I₁.realize_translateFormula_iff h₁ (I₂.translateFormula b φ) b hv₁ hxs₁,
     I₂.realize_translateFormula_iff h₂ φ b hv₂ hxs₂]; rfl
+
 /-- Under `h₂ : I₂.Interprets M₂ M₃ π₂` and `h₁ : I₁.Interprets M₁ M₂ π₁`, translating an
 $L_3$-sentence `σ` along `I₂.comp I₁` is semantically equivalent in $M_1$ to iterated sentence
 translation `I₁.translateSentence (I₂.translateSentence σ)`. -/
@@ -327,6 +341,7 @@ theorem CoordinateInterpretation.exists_nontrivial_isDeltaToDeltaInterpretation_
     h₂, h₁, h₂.comp h₁⟩
   intro hinj
   exact absurd (congrFun (@hinj (fun _ ↦ 0) (Fin.cases 0 (fun _ ↦ 1)) rfl) 1) (by decide)
+
 /-- Non-vacuity witness for `SyntacticInterpretation.comp` and
 `SyntacticInterpretation.Interprets.comp` on nontrivial rings with a non-injective composite
 projection. -/
@@ -377,6 +392,7 @@ def toSyntacticInterpretationD (I : L.SyntacticInterpretation L') :
   eqFormula := BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) I.eqFormula
   funFormula f := BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) (I.funFormula f)
   relFormula R := BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) (I.relFormula R)
+
 /-- Definitional unfolding of `I.toSyntacticInterpretationD`. -/
 lemma toSyntacticInterpretationD_def (I : L.SyntacticInterpretation L') :
     I.toSyntacticInterpretationD =
@@ -385,20 +401,24 @@ lemma toSyntacticInterpretationD_def (I : L.SyntacticInterpretation L') :
         funFormula := fun f ↦ BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) (I.funFormula f)
         relFormula := fun R ↦
           BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) (I.relFormula R) } := rfl
+
 /-- The domain formula of `I.toSyntacticInterpretationD` is `I.domFormula`. -/
 @[simp, grind =] lemma toSyntacticInterpretationD_domFormula (I : L.SyntacticInterpretation L') :
     I.toSyntacticInterpretationD.domFormula = I.domFormula := rfl
+
 /-- The equality formula of `I.toSyntacticInterpretationD` relabels `I.eqFormula` to
 `Fin 2 × Fin 1`. -/
 @[simp, grind =] lemma toSyntacticInterpretationD_eqFormula (I : L.SyntacticInterpretation L') :
     I.toSyntacticInterpretationD.eqFormula =
       BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) I.eqFormula := rfl
+
 /-- Each function-graph formula of `I.toSyntacticInterpretationD` relabels `I.funFormula f` to
 `(Fin m ⊕ Fin 1) × Fin 1`. -/
 @[simp, grind =] lemma toSyntacticInterpretationD_funFormula (I : L.SyntacticInterpretation L')
     {m : ℕ} (f : L'.Functions m) :
     I.toSyntacticInterpretationD.funFormula f =
       BoundedFormula.relabelVars (fun i ↦ Sum.inl (i, 0)) (I.funFormula f) := rfl
+
 /-- Each relation formula of `I.toSyntacticInterpretationD` relabels `I.relFormula R` to
 `Fin m × Fin 1`. -/
 @[simp, grind =] lemma toSyntacticInterpretationD_relFormula (I : L.SyntacticInterpretation L')
@@ -413,13 +433,16 @@ namespace SyntacticInterpretationD
 /-- The domain subset $D(M) \subseteq M^d$ defined by `I.domFormula` in an $L$-structure $M$. -/
 def domSet (I : L.SyntacticInterpretationD L' d) (M : Type w) [L.Structure M] : Set (Fin d → M) :=
   {a : Fin d → M | I.domFormula.Realize a default}
+
 /-- Definitional unfolding of `SyntacticInterpretationD.domSet`. -/
 lemma domSet_def (I : L.SyntacticInterpretationD L' d) (M : Type w) [L.Structure M] :
     I.domSet M = {a : Fin d → M | I.domFormula.Realize a default} := rfl
+
 /-- Membership `a ∈ I.domSet M` holds iff `I.domFormula` holds at `a`. -/
 @[simp, grind =] lemma mem_domSet_iff {M : Type w} [L.Structure M]
     (I : L.SyntacticInterpretationD L' d) (a : Fin d → M) :
     a ∈ I.domSet M ↔ I.domFormula.Realize a default := Iff.rfl
+
 /-- The domain set of a literal `SyntacticInterpretationD` constructor is the realization set of
 its `domFormula`. -/
 @[simp, grind =] lemma mk_domSet (domFormula : L.BoundedFormula (Fin d) 0)
@@ -431,20 +454,24 @@ its `domFormula`. -/
        funFormula := funFormula, relFormula := relFormula } :
       L.SyntacticInterpretationD L' d).domSet M =
       {a : Fin d → M | domFormula.Realize a default} := rfl
+
 /-- The $d$-dimensional coordinate interpretation `L.CoordinateInterpretation M N d` associated to
 `I : L.SyntacticInterpretationD L' d` and a coordinate projection `π : (Fin d → M) → N`. -/
 def toCoordinateInterpretation (I : L.SyntacticInterpretationD L' d) (M : Type w) [L.Structure M]
     (π : (Fin d → M) → N) : L.CoordinateInterpretation M N d where
   domain := I.domSet M
   interpFun := π
+
 /-- Definitional unfolding of `SyntacticInterpretationD.toCoordinateInterpretation`. -/
 lemma toCoordinateInterpretation_def (I : L.SyntacticInterpretationD L' d)
     (M : Type w) [L.Structure M] (π : (Fin d → M) → N) :
     I.toCoordinateInterpretation M π = ⟨I.domSet M, π⟩ := rfl
+
 /-- The domain of `I.toCoordinateInterpretation M π` is `I.domSet M`. -/
 @[simp, grind =] lemma toCoordinateInterpretation_domain (I : L.SyntacticInterpretationD L' d)
     (M : Type w) [L.Structure M] (π : (Fin d → M) → N) :
     (I.toCoordinateInterpretation M π).domain = I.domSet M := rfl
+
 /-- The coordinate projection of `I.toCoordinateInterpretation M π` is `π`. -/
 @[simp, grind =] lemma toCoordinateInterpretation_interpFun (I : L.SyntacticInterpretationD L' d)
     (M : Type w) [L.Structure M] (π : (Fin d → M) → N) :
@@ -460,6 +487,7 @@ theorem mem_toSyntacticInterpretationD_domSet_iff {M : Type w} [L.Structure M]
   rw [SyntacticInterpretationD.mem_domSet_iff, mem_domSet_iff,
     toSyntacticInterpretationD_domFormula]
   exact ⟨fun h ↦ ha ▸ h, fun h ↦ ha.symm ▸ h⟩
+
 /-- The coordinate interpretation of `I.toSyntacticInterpretationD` coincides with
 `I.toCoordinateInterpretation`. -/
 @[simp]
@@ -513,33 +541,39 @@ relations on `I.domSet M`. -/
         (∀ i, zs i ∈ I.domSet M) →
           ((I.relFormula R).Realize (Function.uncurry zs) default ↔
             Structure.RelMap R (π ∘ zs))) := Iff.rfl
+
 /-- Surjectivity of `π` on `I.domSet M` from `I.Interprets M N π`. -/
 lemma Interprets.surjOn_dom {I : L.SyntacticInterpretationD L' d} {π : (Fin d → M) → N}
     (hI : I.Interprets M N π) (b : N) : ∃ a ∈ I.domSet M, π a = b := hI.1 b
+
 /-- Equality-kernel equivalence on `I.domSet M` from `I.Interprets M N π`. -/
 lemma Interprets.eqFormula_iff {I : L.SyntacticInterpretationD L' d} {π : (Fin d → M) → N}
     (hI : I.Interprets M N π) {a₁ a₂ : Fin d → M}
     (ha₁ : a₁ ∈ I.domSet M) (ha₂ : a₂ ∈ I.domSet M) :
     I.eqFormula.Realize (Function.uncurry (Fin.cases a₁ (fun _ ↦ a₂))) default ↔ π a₁ = π a₂ :=
   hI.2.1 ha₁ ha₂
+
 /-- Function-graph equivalence on `I.domSet M` from `I.Interprets M N π`. -/
 lemma Interprets.funFormula_iff {I : L.SyntacticInterpretationD L' d} {π : (Fin d → M) → N}
     (hI : I.Interprets M N π) {m : ℕ} (f : L'.Functions m) (zs : Fin m → Fin d → M) (y : Fin d → M)
     (hzs : ∀ i, zs i ∈ I.domSet M) (hy : y ∈ I.domSet M) :
     (I.funFormula f).Realize (Function.uncurry (Sum.elim zs (fun _ ↦ y))) default ↔
       Structure.funMap f (π ∘ zs) = π y := hI.2.2.1 f zs y hzs hy
+
 /-- Relation equivalence on `I.domSet M` from `I.Interprets M N π`. -/
 lemma Interprets.relFormula_iff {I : L.SyntacticInterpretationD L' d} {π : (Fin d → M) → N}
     (hI : I.Interprets M N π) {m : ℕ} (R : L'.Relations m) (zs : Fin m → Fin d → M)
     (hzs : ∀ i, zs i ∈ I.domSet M) :
     (I.relFormula R).Realize (Function.uncurry zs) default ↔ Structure.RelMap R (π ∘ zs) :=
   hI.2.2.2 R zs hzs
+
 /-- Under `I.Interprets M N π`, the associated $d$-dimensional `CoordinateInterpretation` is
 surjective on its domain. -/
 theorem Interprets.isSurjectiveOnDomain {I : L.SyntacticInterpretationD L' d} {π : (Fin d → M) → N}
     (hI : I.Interprets M N π) :
     (I.toCoordinateInterpretation M π).IsSurjectiveOnDomain := by
   rw [CoordinateInterpretation.isSurjectiveOnDomain_iff]; simpa using hI.surjOn_dom
+
 /-- On a nonempty target structure $N$, any $d$-dimensional syntactic interpretation with
 `domFormula = ⊥` cannot interpret $N$ inside $M^d$ along any coordinate map `π : (Fin d → M) → N`.
 -/
@@ -607,6 +641,7 @@ theorem exists_nontrivial_interprets :
   refine ⟨M, N, hM, hN, instM, instN, I.toSyntacticInterpretationD, fun x ↦ π₀ (x 0), ?_,
     hI.interprets_toSyntacticInterpretationD⟩
   intro hinj; exact hπ₀ fun a b hab ↦ congrFun (@hinj (fun _ ↦ a) (fun _ ↦ b) hab) 0
+
 /-- Negative non-tautology witness for `SyntacticInterpretationD.Interprets` on the nontrivial ring
 carrier `ℤ`. -/
 theorem exists_nontrivial_not_interprets :
@@ -638,6 +673,7 @@ def ofLHom (g : L →ᴸ L') : L'.SyntacticInterpretation L where
     Term.func (g.onFunction f) (fun i ↦ Term.var (Sum.inl (Sum.inl i))) ='
       Term.var (Sum.inl (Sum.inr 0))
   relFormula R := Relations.boundedFormula (g.onRelation R) (fun i ↦ Term.var (Sum.inl i))
+
 /-- Definitional unfolding of `SyntacticInterpretation.ofLHom`. -/
 lemma ofLHom_def (g : L →ᴸ L') :
     ofLHom g =
@@ -648,27 +684,34 @@ lemma ofLHom_def (g : L →ᴸ L') :
             Term.var (Sum.inl (Sum.inr 0))
         relFormula := fun R ↦
           Relations.boundedFormula (g.onRelation R) (fun i ↦ Term.var (Sum.inl i)) } := rfl
+
 /-- The domain formula of `ofLHom g` is `⊤`. -/
 @[simp, grind =] lemma ofLHom_domFormula (g : L →ᴸ L') : (ofLHom g).domFormula = ⊤ := rfl
+
 /-- The equality formula of `ofLHom g` is syntactic equality of free variables `0` and `1`. -/
 @[simp, grind =] lemma ofLHom_eqFormula (g : L →ᴸ L') :
     (ofLHom g).eqFormula = (Term.var (Sum.inl 0) =' Term.var (Sum.inl 1)) := rfl
+
 /-- Each function-graph formula of `ofLHom g` applies `g.onFunction f` to the input variables. -/
 @[simp, grind =] lemma ofLHom_funFormula (g : L →ᴸ L') {m : ℕ} (f : L.Functions m) :
     (ofLHom g).funFormula f =
       (Term.func (g.onFunction f) (fun i ↦ Term.var (Sum.inl (Sum.inl i))) ='
         Term.var (Sum.inl (Sum.inr 0))) := rfl
+
 /-- Each relation formula of `ofLHom g` applies `g.onRelation R` to the free variables. -/
 @[simp, grind =] lemma ofLHom_relFormula (g : L →ᴸ L') {m : ℕ} (R : L.Relations m) :
     (ofLHom g).relFormula R =
       Relations.boundedFormula (g.onRelation R) (fun i ↦ Term.var (Sum.inl i)) := rfl
+
 /-- The interpreted domain of `ofLHom g` in any `L'`-structure `M` is `Set.univ`. -/
 @[simp, grind =] lemma ofLHom_domSet (g : L →ᴸ L') (M : Type w) [L'.Structure M] :
     (ofLHom g).domSet M = Set.univ := by ext; simp
+
 /-- For the identity language homomorphism `LHom.id L`, `SyntacticInterpretation.ofLHom` coincides
 with `SyntacticInterpretation.id L`. -/
 @[simp, grind =]
 theorem ofLHom_id : ofLHom (LHom.id L) = SyntacticInterpretation.id L := by ext <;> simp
+
 /-- For any language homomorphism `g : L →ᴸ L'`, the syntactic interpretation
 `SyntacticInterpretation.ofLHom g` is quantifier-free (`IsQF`). -/
 theorem isQF_ofLHom (g : L →ᴸ L') : (SyntacticInterpretation.ofLHom g).IsQF := by
@@ -677,6 +720,7 @@ theorem isQF_ofLHom (g : L →ᴸ L') : (SyntacticInterpretation.ofLHom g).IsQF 
     by rw [ofLHom_eqFormula]; exact BoundedFormula.IsQF.of_isAtomic (IsAtomic.equal _ _),
     fun _ ↦ by rw [ofLHom_funFormula]; exact BoundedFormula.IsQF.of_isAtomic (IsAtomic.equal _ _),
     fun _ ↦ by rw [ofLHom_relFormula]; exact BoundedFormula.IsQF.of_isAtomic (IsAtomic.rel _ _)⟩
+
 /-- When an $L'$-structure $M$ is an expansion of an $L$-structure along `g : L →ᴸ L'`
 (`[g.IsExpansionOn M]`), `SyntacticInterpretation.ofLHom g` interprets the $L$-reduct $M$ inside
 the $L'$-structure $M$ along the identity map `_root_.id : M → M`. -/
@@ -690,6 +734,7 @@ theorem interprets_ofLHom (g : L →ᴸ L') (M : Type w)
         Fin.cases_zero, id_eq]; rfl,
     fun _ _ _ _ _ ↦ by simp [ofLHom_funFormula, Term.realize],
     fun _ _ _ ↦ by simp [ofLHom_relFormula]⟩
+
 /-- For any language homomorphism `g : L →ᴸ L'` and expansion `[g.IsExpansionOn M]`, the canonical
 reduct interpretation `SyntacticInterpretation.ofLHom g` induces a $\Sigma_{n+1}$-to-$\Sigma_{n+1}$
 coordinate interpretation from $L'$ to $L$ on $M$. -/

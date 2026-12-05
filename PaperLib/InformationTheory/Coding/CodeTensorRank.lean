@@ -64,6 +64,7 @@ if `X` is mode-one nondegenerate and its first slice space equals `C`. -/
 def IsGeneratorTensor {F ι₀ m n : Type*} [Field F] [Fintype ι₀]
     (C : Submodule F (Matrix m n F)) (X : ι₀ → Matrix m n F) : Prop :=
   PiTensorProduct.IsModeOneNondegenerate F X ∧ PiTensorProduct.firstSliceSpace F X = C
+
 /-- Logical characterization of `RankMetric.IsGeneratorTensor`. -/
 @[simp, grind =] theorem isGeneratorTensor_iff {F ι₀ m n : Type*} [Field F] [Fintype ι₀]
     {C : Submodule F (Matrix m n F)} {X : ι₀ → Matrix m n F} :
@@ -141,6 +142,7 @@ noncomputable def codeTensorRank {F : Type v} [Field F] {m n : Type u} [Fintype 
     (C : Submodule F (Matrix m n F)) : ℕ :=
   PiTensorProduct.sliceTensorRank F
     (fun l : ULift.{u} (Fin (Module.finrank F C)) ↦ (Module.finBasis F C l.down : Matrix m n F))
+
 /-- Unfolding definition of `RankMetric.codeTensorRank`. -/
 theorem codeTensorRank_def {F : Type v} [Field F] {m n : Type u} [Fintype m] [Fintype n]
     (C : Submodule F (Matrix m n F)) :
@@ -447,6 +449,7 @@ and $\mathrm{trk}(C) = \dim_F C + d(C) - 1$ (Byrne--Neri--Ravagnani--Sheekey 201
 def IsMTR {F : Type v} [Field F] {m n : Type u} [Fintype m] [Fintype n]
     (C : Submodule F (Matrix m n F)) : Prop :=
   C ≠ ⊥ ∧ codeTensorRank C = Module.finrank F C + minRankDist (C : Set (Matrix m n F)) - 1
+
 /-- Logical characterization of `RankMetric.IsMTR`. -/
 @[simp, grind =] theorem isMTR_iff {F : Type v} [Field F] {m n : Type u} [Fintype m] [Fintype n]
     {C : Submodule F (Matrix m n F)} :

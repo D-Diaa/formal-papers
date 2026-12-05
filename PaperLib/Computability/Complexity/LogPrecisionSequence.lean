@@ -300,7 +300,7 @@ applied to initial sequence state `H0`. -/
     evalLayers layers n H0 =
       layers (Fin.last D) n (evalLayers (fun ℓ ↦ layers ℓ.castSucc) n H0) := by rfl
 
-/-- A sequence-to-sequence layer family `F` is uniformly computable in `TC0` if there exist
+/-- A sequence-to-sequence layer family `F` is computable in non-uniform `TC0` if there exist
 constant-depth polynomial-size threshold circuits over `Fin n × Fin d × Fin (p n)` computing
 every output bit `(F n H) i c k`. -/
 @[expose] def SeqLayerInTC0 {d : ℕ} {p : ℕ → ℕ}
@@ -367,7 +367,7 @@ theorem SeqLayerInTC0.comp {d : ℕ} {p : ℕ → ℕ} (hp : IsLogPrecision p)
       ext t; exact hEF n H t.1 t.2.1 t.2.2
     rw [hfun, hEG]
 
-/-- Uniform `TC0` closure for `D`-fold composition of `SeqLayerInTC0` layer families. -/
+/-- Non-uniform `TC0` closure for `D`-fold composition of `SeqLayerInTC0` layer families. -/
 theorem evalLayers_seqLayerInTC0 {D d : ℕ} {p : ℕ → ℕ} (hp : IsLogPrecision p)
     (layers : Fin D → ∀ n, SeqState n d (p n) → SeqState n d (p n))
     (hLayers : ∀ ℓ, SeqLayerInTC0 (layers ℓ)) :
@@ -379,8 +379,8 @@ theorem evalLayers_seqLayerInTC0 {D d : ℕ} {p : ℕ → ℕ} (hp : IsLogPrecis
     simpa only [evalLayers_succ] using hprev.comp hp (hLayers (Fin.last D))
 
 /-- Any sequence model consisting of a position-wise input embedding, `D` `SeqLayerInTC0` layers,
-and a position-wise readout at a designated position computes a language in `Computability.InTC0`
-whenever `p` is a log-precision schedule. -/
+and a position-wise readout at a designated position computes a language in non-uniform `TC0`
+(`Computability.InTC0`) whenever `p` is a log-precision schedule. -/
 theorem inTC0_of_seqLayers {D d : ℕ} {p : ℕ → ℕ} (hp : IsLogPrecision p)
     (embed : ∀ n, Fin n → Bool → TokenState d (p n))
     (layers : Fin D → ∀ n, SeqState n d (p n) → SeqState n d (p n))
@@ -692,7 +692,7 @@ private lemma bitVecToInt_mul_nat {w : ℕ} (s : Bool) (a : ℕ) (v : Fin w → 
       if s then -((a * bitVecToNat v : ℕ) : ℤ) else ((a * bitVecToNat v : ℕ) : ℤ) := by
   cases s <;> simp [bitVecToInt_def, Nat.cast_mul, mul_neg]
 
-/-- Every log-precision attention layer is uniformly realizable in `TC0` (`SeqLayerInTC0`). -/
+/-- Every log-precision attention layer is realizable in non-uniform `TC0` (`SeqLayerInTC0`). -/
 theorem logPrecisionAttnLayer_seqLayerInTC0 {d h : ℕ} {p pw pv : ℕ → ℕ}
     (hp : IsLogPrecision p) (hpw : IsLogPrecision pw) (hpv : IsLogPrecision pv)
     (L : LogPrecisionAttnLayer d h p pw pv) : SeqLayerInTC0 L.eval := by
@@ -957,7 +957,7 @@ theorem logPrecisionAttnLayer_seqLayerInTC0 {d h : ℕ} {p pw pv : ℕ → ℕ}
     · ext c' k'; rw [eval_inputCircuit]
     · ext ℓ c' k'; exact hheadE ℓ c' k'
 
-/-- Fixed-depth log-precision softmax transformers are uniformly computable in `TC0`. -/
+/-- Fixed-depth log-precision softmax transformers are computable in non-uniform `TC0`. -/
 theorem logPrecisionTransformer_inTC0 {D d h : ℕ} {p pw pv : ℕ → ℕ}
     (hp : IsLogPrecision p) (hpw : IsLogPrecision pw) (hpv : IsLogPrecision pv)
     (T : LogPrecisionTransformer D d h p pw pv) : InTC0 T.eval := by

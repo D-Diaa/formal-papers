@@ -96,6 +96,7 @@ private lemma measurable_finset_sup' {f : ℕ → α → ℝ} (hf : ∀ j, Measu
     · simp_rw [Finset.sup'_cons ht]; exact (hf a).sup (ih ht)
 
 private def ratNonnegSeq (n : ℕ) : ℝ := ((Nat.unpair n).1 : ℝ) / ((Nat.unpair n).2 + 1 : ℝ)
+
 private lemma ratNonnegSeq_nonneg (n : ℕ) : 0 ≤ ratNonnegSeq n := by
   dsimp [ratNonnegSeq]; positivity
 
@@ -275,6 +276,7 @@ def OrliczSpace.orliczPairing :
 @[simp, grind =] theorem OrliczSpace.orliczPairing_apply (u : OrliczSpace E Φ μ)
     (v : OrliczSpace E (nComplement Φ) μ) :
     OrliczSpace.orliczPairing u v = ∫ x, ⟪u x, v x⟫ ∂μ := rfl
+
 /-- Operator norm bound for `orliczPairing`. -/
 theorem OrliczSpace.norm_orliczPairing_le (u : OrliczSpace E Φ μ)
     (v : OrliczSpace E (nComplement Φ) μ) :
@@ -286,9 +288,11 @@ def OrliczSpace.orliczClosurePairing :
   (ContinuousLinearMap.compL ℝ (orliczClosure E (nComplement Φ) μ)
     (OrliczSpace E (nComplement Φ) μ) ℝ).flip (orliczClosure E (nComplement Φ) μ).subtypeL
     |>.comp OrliczSpace.orliczPairing
+
 @[simp, grind =] theorem OrliczSpace.orliczClosurePairing_apply (u : OrliczSpace E Φ μ)
     (v : orliczClosure E (nComplement Φ) μ) :
     OrliczSpace.orliczClosurePairing u v = ∫ x, ⟪u x, v.1 x⟫ ∂μ := rfl
+
 /-- Operator norm bound `‖orliczClosurePairing u‖ ≤ 2 ‖u‖`. -/
 theorem OrliczSpace.norm_orliczClosurePairing_le (u : OrliczSpace E Φ μ) :
     ‖OrliczSpace.orliczClosurePairing u‖ ≤ 2 * ‖u‖ :=

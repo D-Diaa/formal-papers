@@ -74,11 +74,14 @@ private theorem filter_Icc_succ_of_not_holds {P : ℕ → Prop} [DecidablePred P
 
 private theorem not_mem_filter_Icc_succ (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
     n + 1 ∉ (Finset.Icc 1 n).filter P := by simp
+
 /-- Number $c^+(N) = \lfloor N / 2 \rfloor$ of even cyclotomic indices in $\{1, \dots, N\}$. -/
 def evenLayerCount (N : ℕ) : ℕ := N / 2
+
 /-- Number $c^-(N) = \lfloor (N + 1) / 2 \rfloor$ of odd cyclotomic indices in
 $\{1, \dots, N\}$. -/
 def oddLayerCount (N : ℕ) : ℕ := (N + 1) / 2
+
 /-- The even and odd cyclotomic layer counts partition $\{1, \dots, N\}$ and satisfy the $h = 1/2$
 half-logarithmic gauge bounds $2 c^+(N) \le N \le 2 c^+(N) + 1$ and $N \le 2 c^-(N) \le N + 1$. -/
 theorem evenAndOddLayerCount_partition_and_gauge (N : ℕ) :
@@ -87,6 +90,7 @@ theorem evenAndOddLayerCount_partition_and_gauge (N : ℕ) :
       N ≤ 2 * oddLayerCount N := by
   simp only [evenLayerCount, oddLayerCount]
   omega
+
 /-- Cardinalities of the even and odd subsets of $\{1, \dots, N\}$ equal `evenLayerCount N` and
 `oddLayerCount N`. -/
 theorem card_filter_even_and_odd_Icc (N : ℕ) :
@@ -108,15 +112,18 @@ theorem card_filter_even_and_odd_Icc (N : ℕ) :
       obtain ⟨k, hk⟩ := ho
       simp only [evenLayerCount, oddLayerCount]
       omega
+
 /-- Shifted prime-power cyclotomic polynomial $\Phi_{p^n}(1 + X) \in R[X]$ over a commutative
 ring $R$. -/
 noncomputable def cyclotomicStepPoly (p : ℕ) (R : Type*) [CommRing R] (n : ℕ) : R[X] :=
   (Polynomial.cyclotomic (p ^ n) R).comp (Polynomial.X + 1)
+
 /-- At level $0$, $\Phi_{p^0}(1 + X) = X$. -/
 @[scoped simp]
 theorem cyclotomicStepPoly_zero (p : ℕ) (R : Type*) [CommRing R] :
     cyclotomicStepPoly p R 0 = Polynomial.X := by
   simp [cyclotomicStepPoly]
+
 private theorem map_cyclotomicStepPoly_any (p : ℕ) {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (n : ℕ) :
     (cyclotomicStepPoly p R n).map f = cyclotomicStepPoly p S n := by
@@ -132,6 +139,7 @@ private theorem monic_cyclotomicStepPoly_any (p : ℕ) (R : Type*) [CommRing R] 
           decide)
   rw [← map_cyclotomicStepPoly_any p (Int.castRingHom R) n]
   exact hmonZ.map (Int.castRingHom R)
+
 /-- Ring-homomorphism naturality, monicity, and degree $\varphi(p^n)$ of $\Phi_{p^n}(1 + X)$. -/
 theorem monic_map_and_degree_cyclotomicStepPoly (p : ℕ) {R S : Type*} [CommRing R] [CommRing S]
     [Nontrivial R] (f : R →+* S) (n : ℕ) :
@@ -145,6 +153,7 @@ theorem monic_map_and_degree_cyclotomicStepPoly (p : ℕ) {R S : Type*} [CommRin
     Polynomial.degree_eq_natDegree hmonZ.ne_zero, cyclotomicStepPoly, hX1,
     Polynomial.natDegree_comp, Polynomial.natDegree_cyclotomic, Polynomial.natDegree_X_add_C,
     mul_one]
+
 /-- Guarded geometric-sum expansion $\Phi_{p^n}(1 + X) = \sum_{j=0}^{p-1} (1 + X)^{j p^{n-1}}$ for
 $n \ge 1$. -/
 theorem cyclotomicStepPoly_eq_geom_sum (p : ℕ) [hp : Fact p.Prime] (R : Type*) [CommRing R]
@@ -155,12 +164,14 @@ theorem cyclotomicStepPoly_eq_geom_sum (p : ℕ) [hp : Fact p.Prime] (R : Type*)
   rw [show 1 + k = k + 1 by omega, Nat.add_sub_cancel, cyclotomicStepPoly,
     Polynomial.cyclotomic_prime_pow_eq_geom_sum hp.out]
   simp [← pow_mul, add_comm, mul_comm]
+
 /-- Evaluating $\Phi_{p^{n+1}}(1 + X)$ at $X = 0$ yields $p$. -/
 @[scoped simp]
 theorem eval_zero_cyclotomicStepPoly_succ (p : ℕ) [Fact p.Prime] (R : Type*) [CommRing R]
     (n : ℕ) :
     Polynomial.eval 0 (cyclotomicStepPoly p R (n + 1)) = (p : R) := by
   simp [cyclotomicStepPoly, Polynomial.eval_comp, Polynomial.eval_one_cyclotomic_prime_pow]
+
 /-- Constant-term evaluation $\Phi_{p^n}(1) = p$, constant-term divisibility by $p$, and
 telescoping identity $((1 + X)^{p^{n-1}} - 1)\Phi_{p^n}(1 + X) = (1 + X)^{p^n} - 1$ for
 $n \ge 1$. -/
@@ -177,6 +188,7 @@ theorem cyclotomicStepPoly_eval_zero_and_telescope (p : ℕ) [Fact p.Prime] (R :
   have h := congr_arg (·.comp (Polynomial.X + 1 : R[X]))
     (Polynomial.cyclotomic_prime_pow_mul_X_pow_sub_one R p k)
   simpa [cyclotomicStepPoly, Polynomial.mul_comp, add_comm, mul_comm] using h
+
 /-- Cyclotomic root evaluation of $\Phi_{p^n}(1 + X)$: vanishes at $\zeta - 1$ when $\zeta$ is a
 primitive $p^n$-th root of unity in a domain $R$, and evaluates to $p$ whenever $\zeta^{p^m} = 1$
 with $m < n$. -/
@@ -199,18 +211,22 @@ theorem eval_sub_one_cyclotomicStepPoly_roots (p : ℕ) [hp : Fact p.Prime]
       rw [Polynomial.coe_evalRingHom, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_one,
         Polynomial.eval_X, add_sub_cancel, mul_comm, pow_mul, hpow, one_pow]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_one]
+
 /-- Integral normalized even-level Pollack product
 $\widetilde{G}_N^+(X) = \prod_{1 \le m \le N,\, 2 \mid m} \Phi_{p^m}(1 + X) \in R[X]$. -/
 noncomputable def tildePlusPoly (p : ℕ) (R : Type*) [CommRing R] (N : ℕ) : R[X] :=
   ∏ m ∈ (Finset.Icc 1 N).filter Even, cyclotomicStepPoly p R m
+
 /-- Integral normalized odd-level Pollack product
 $\widetilde{G}_N^-(X) = \prod_{1 \le m \le N,\, 2 \nmid m} \Phi_{p^m}(1 + X) \in R[X]$. -/
 noncomputable def tildeMinusPoly (p : ℕ) (R : Type*) [CommRing R] (N : ℕ) : R[X] :=
   ∏ m ∈ (Finset.Icc 1 N).filter Odd, cyclotomicStepPoly p R m
+
 /-- Boundary value $\widetilde{G}_0^+(X) = 1$. -/
 @[scoped simp]
 theorem tildePlusPoly_zero (p : ℕ) (R : Type*) [CommRing R] : tildePlusPoly p R 0 = 1 := by
   simp [tildePlusPoly]
+
 /-- Boundary value $\widetilde{G}_0^-(X) = 1$. -/
 @[scoped simp]
 theorem tildeMinusPoly_zero (p : ℕ) (R : Type*) [CommRing R] : tildeMinusPoly p R 0 = 1 := by
@@ -231,6 +247,7 @@ private theorem tildePoly_succ_odd (p : ℕ) (R : Type*) [CommRing R] {n : ℕ} 
       filter_Icc_succ_of_not_holds (Nat.not_even_iff_odd.mpr ho)],
     by rw [tildeMinusPoly, tildeMinusPoly, filter_Icc_succ_of_holds ho,
       Finset.prod_insert (not_mem_filter_Icc_succ Odd n), mul_comm]⟩
+
 /-- Monicity and ring-homomorphism naturality of $\widetilde{G}_N^+(X)$ and $\widetilde{G}_N^-(X)$
 over any commutative ring $R$. -/
 theorem monic_and_map_tildePoly (p : ℕ) {R S : Type*} [CommRing R] [CommRing S]
@@ -242,6 +259,7 @@ theorem monic_and_map_tildePoly (p : ℕ) {R S : Type*} [CommRing R] [CommRing S
     Polynomial.monic_prod_of_monic _ _ fun m _ ↦ monic_cyclotomicStepPoly_any p R m,
     by simp [tildePlusPoly, Polynomial.map_prod, map_cyclotomicStepPoly_any],
     by simp [tildeMinusPoly, Polynomial.map_prod, map_cyclotomicStepPoly_any]⟩
+
 /-- Constant-term evaluations $\widetilde{G}_N^+(0) = p^{c^+(N)}$ and
 $\widetilde{G}_N^-(0) = p^{c^-(N)}$ over any commutative ring $R$. -/
 theorem eval_zero_tildePlusAndMinusPoly (p : ℕ) [Fact p.Prime] (R : Type*) [CommRing R]
@@ -261,6 +279,7 @@ theorem eval_zero_tildePlusAndMinusPoly (p : ℕ) [Fact p.Prime] (R : Type*) [Co
       (cyclotomicStepPoly_eval_zero_and_telescope p R
         (Finset.mem_Icc.mp (Finset.mem_filter.mp hm).1).1).1
     rw [Finset.prod_congr rfl ht, Finset.prod_const, (card_filter_even_and_odd_Icc N).2]
+
 /-- Parity-interleaving factorization
 $\widetilde{G}_N^+(X) \cdot \widetilde{G}_N^-(X) \cdot X = (1 + X)^{p^N} - 1$ over any commutative
 ring $R$. -/
@@ -305,6 +324,7 @@ private theorem bezout_of_mul_eq_one_add_X_pow_sub_one {R : Type*} [CommRing R] 
             rw [← pow_add, show 1 + (M - 1) = M by omega]
   rw [hexp] at hderiv
   linear_combination hderiv
+
 /-- Whenever $p$ is invertible in $R$, the even and odd integral products $\widetilde{G}_N^+(X)$
 and $\widetilde{G}_N^-(X)$ are coprime in $R[X]$. -/
 theorem isCoprime_tildePlusPoly_tildeMinusPoly (p : ℕ) [hp : Fact p.Prime]
@@ -328,20 +348,25 @@ theorem isCoprime_tildePlusPoly_tildeMinusPoly (p : ℕ) [hp : Fact p.Prime]
       (tildePlusPoly p R N * u1 + tildeMinusPoly p R N * Polynomial.X * u2) *
         Polynomial.C (↑v⁻¹ : R) by ring,
     hbez, ← Polynomial.C_mul, ← hv, v.mul_inv, Polynomial.C_1]
+
 /-- Pollack's truncated rational plus half-logarithm
 $G_N^+(X) = \prod_{1 \le m \le N,\, 2 \mid m} p^{-1} \Phi_{p^m}(1 + X) \in K[X]$. -/
 noncomputable def pollackPlusPoly (p : ℕ) (K : Type*) [Field K] (N : ℕ) : K[X] :=
   ∏ m ∈ (Finset.Icc 1 N).filter Even, Polynomial.C (p : K)⁻¹ * cyclotomicStepPoly p K m
+
 /-- Pollack's truncated rational minus half-logarithm
 $G_N^-(X) = \prod_{1 \le m \le N,\, 2 \nmid m} p^{-1} \Phi_{p^m}(1 + X) \in K[X]$. -/
 noncomputable def pollackMinusPoly (p : ℕ) (K : Type*) [Field K] (N : ℕ) : K[X] :=
   ∏ m ∈ (Finset.Icc 1 N).filter Odd, Polynomial.C (p : K)⁻¹ * cyclotomicStepPoly p K m
+
 /-- Formal power-series image of $G_N^+(X)$ in $K⟦X⟧$. -/
 noncomputable def pollackPlusSeries (p : ℕ) (K : Type*) [Field K] (N : ℕ) : K⟦X⟧ :=
   ((pollackPlusPoly p K N : K[X]) : K⟦X⟧)
+
 /-- Formal power-series image of $G_N^-(X)$ in $K⟦X⟧$. -/
 noncomputable def pollackMinusSeries (p : ℕ) (K : Type*) [Field K] (N : ℕ) : K⟦X⟧ :=
   ((pollackMinusPoly p K N : K[X]) : K⟦X⟧)
+
 /-- Scaling relation $G_N^\pm(X) = p^{-c^\pm(N)} \widetilde{G}_N^\pm(X)$ in $K[X]$. -/
 theorem pollackPlusAndMinusPoly_eq_scale_tilde (p : ℕ) (K : Type*) [Field K] (N : ℕ) :
     pollackPlusPoly p K N = Polynomial.C (((p : K) ^ evenLayerCount N)⁻¹) * tildePlusPoly p K N ∧
@@ -351,6 +376,7 @@ theorem pollackPlusAndMinusPoly_eq_scale_tilde (p : ℕ) (K : Type*) [Field K] (
       (card_filter_even_and_odd_Icc N).1, ← map_pow, inv_pow],
     by rw [pollackMinusPoly, tildeMinusPoly, Finset.prod_mul_distrib, Finset.prod_const,
       (card_filter_even_and_odd_Icc N).2, ← map_pow, inv_pow]⟩
+
 /-- Over a characteristic-zero field $K$, $G_N^+(0) = 1$. -/
 @[scoped simp]
 theorem eval_zero_pollackPlusPoly (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Field K] [CharZero K]
@@ -358,6 +384,7 @@ theorem eval_zero_pollackPlusPoly (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Fie
   rw [(pollackPlusAndMinusPoly_eq_scale_tilde p K N).1, Polynomial.eval_mul, Polynomial.eval_C,
     (eval_zero_tildePlusAndMinusPoly p K N).1,
     inv_mul_cancel₀ (pow_ne_zero _ (Nat.cast_ne_zero.mpr hp.out.ne_zero))]
+
 /-- Over a characteristic-zero field $K$, $G_N^-(0) = 1$. -/
 @[scoped simp]
 theorem eval_zero_pollackMinusPoly (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Field K] [CharZero K]
@@ -365,18 +392,21 @@ theorem eval_zero_pollackMinusPoly (p : ℕ) [hp : Fact p.Prime] (K : Type*) [Fi
   rw [(pollackPlusAndMinusPoly_eq_scale_tilde p K N).2, Polynomial.eval_mul, Polynomial.eval_C,
     (eval_zero_tildePlusAndMinusPoly p K N).2,
     inv_mul_cancel₀ (pow_ne_zero _ (Nat.cast_ne_zero.mpr hp.out.ne_zero))]
+
 /-- Over a characteristic-zero field $K$, the formal series $G_N^+(X)$ has constant term $1$. -/
 @[scoped simp]
 theorem constantCoeff_pollackPlusSeries (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] [CharZero K]
     (N : ℕ) : PowerSeries.constantCoeff (pollackPlusSeries p K N) = 1 := by
   rw [pollackPlusSeries, Polynomial.constantCoeff_coe, Polynomial.coeff_zero_eq_eval_zero,
     eval_zero_pollackPlusPoly]
+
 /-- Over a characteristic-zero field $K$, the formal series $G_N^-(X)$ has constant term $1$. -/
 @[scoped simp]
 theorem constantCoeff_pollackMinusSeries (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] [CharZero K]
     (N : ℕ) : PowerSeries.constantCoeff (pollackMinusSeries p K N) = 1 := by
   rw [pollackMinusSeries, Polynomial.constantCoeff_coe, Polynomial.coeff_zero_eq_eval_zero,
     eval_zero_pollackMinusPoly]
+
 /-- Over a characteristic-zero field $K$, $G_N^\pm(X)$ are units in $K⟦X⟧$ and coprime in
 $K[X]$. -/
 theorem isUnit_pollackSeries_and_isCoprime_poly (p : ℕ) [hp : Fact p.Prime]
@@ -405,6 +435,7 @@ theorem isUnit_pollackSeries_and_isCoprime_poly (p : ℕ) [hp : Fact p.Prime]
       a * (Polynomial.C ((p : K) ^ evenLayerCount N) * pollackPlusPoly p K N) +
         b * (Polynomial.C ((p : K) ^ oddLayerCount N) * pollackMinusPoly p K N) by ring,
     hP, hM, hab]
+
 /-- Disjoint cyclotomic zero sets at even and odd levels $1 \le m \le N$: at a primitive $p^m$-th
 root $\zeta$, $G_N^+(\zeta - 1) = 0 \ne G_N^-(\zeta - 1)$ for $m$ even, while
 $G_N^-(\zeta - 1) = 0 \ne G_N^+(\zeta - 1)$ for $m$ odd. -/
@@ -438,6 +469,7 @@ theorem eval_sub_one_pollackPoly_disjoint_parity (p : ℕ) [Fact p.Prime]
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_one, hzP, hzM,
       mul_zero, add_zero] at hev
     exact zero_ne_one hev
+
 /-- Rational $p$-adic half-logarithmic valuation law: the leading coefficients of $G_N^+(X)$ and
 $G_N^-(X)$ over $\mathbb{Q}$ have $p$-adic valuations $-c^+(N)$ and $-c^-(N)$, and clearing
 $p^{c^\pm(N)}$ lands in $\mathbb{Z}[X]$. -/
@@ -473,17 +505,22 @@ structure SupersingularHeckePair (K : Type*) [Field K] where
   alphaUnit : Kˣ
   /-- Second invertible Hecke root $\beta \in K^\times$. -/
   betaUnit : Kˣ
+
 /-- Underlying field element $\alpha \in K$ of a `SupersingularHeckePair`. -/
 def heckeAlpha {K : Type*} [Field K] (H : SupersingularHeckePair K) : K := (H.alphaUnit : K)
+
 /-- Underlying field element $\beta \in K$ of a `SupersingularHeckePair`. -/
 def heckeBeta {K : Type*} [Field K] (H : SupersingularHeckePair K) : K := (H.betaUnit : K)
+
 /-- Weight-$2$, $a_p = 0$, trivial-Nebentypus Hecke polynomial $X^2 + p \in K[X]$. -/
 noncomputable def heckeCharPoly {K : Type*} [Field K] (H : SupersingularHeckePair K) : K[X] :=
   Polynomial.X ^ 2 + Polynomial.C (H.prime : K)
+
 /-- Supersingular condition at odd prime $p$: $\beta = -\alpha$ and $\alpha^2 + p = 0$. -/
 def IsSupersingularHeckePair {K : Type*} [Field K] (H : SupersingularHeckePair K) : Prop :=
   Nat.Prime H.prime ∧ Odd H.prime ∧
     (H.betaUnit : K) = -(H.alphaUnit : K) ∧ (H.alphaUnit : K) ^ 2 + (H.prime : K) = 0
+
 /-- Vieta laws $\alpha + \beta = 0$, $\alpha \beta = p$, and $(X - \alpha)(X - \beta) = X^2 + p$. -/
 theorem supersingular_vieta_and_charPoly {K : Type*} [Field K] {H : SupersingularHeckePair K}
     (hH : IsSupersingularHeckePair H) :
@@ -504,6 +541,7 @@ theorem supersingular_vieta_and_charPoly {K : Type*} [Field K] {H : Supersingula
       ring
     rw [hpoly, ha2, map_neg, sub_neg_eq_add]
   · simp [heckeCharPoly, hsq]
+
 /-- Companion root evaluation $\mathrm{eval}_\beta(X^2 + p) = 0$ and square identity
 $\beta^2 = -p$. -/
 theorem eval_heckeBeta_heckeCharPoly {K : Type*} [Field K] {H : SupersingularHeckePair K}
@@ -515,6 +553,7 @@ theorem eval_heckeBeta_heckeCharPoly {K : Type*} [Field K] {H : SupersingularHec
     rw [heckeBeta, hbeta, neg_sq]
     exact eq_neg_of_add_eq_zero_left hsq
   exact ⟨hb2, by simp [heckeCharPoly, hb2]⟩
+
 /-- Half-slope valuation law: for any additive valuation $v : K^\times \to \mathbb{Q}$ satisfying
 $v(u w) = v(u) + v(w)$, $v(-1) = 0$, and $v(p) = 1$, a supersingular Hecke pair satisfies
 $v(\alpha) = 1/2$, $v(\beta) = 1/2$, and $v(\alpha^{-n}) = -n/2$. -/
@@ -551,6 +590,7 @@ theorem supersingular_half_valuation_slope {K : Type*} [Field K] {H : Supersingu
     rw [pow_succ, hmul, ih, vinv]
     push_cast
     ring
+
 /-- Even-exponent inverse-power symmetry: when $n$ is even, $\alpha^{-n} + \beta^{-n} =
 2 \alpha^{-n}$ and $\alpha^{-n} - \beta^{-n} = 0$. -/
 theorem supersingular_inv_pow_of_even {K : Type*} [Field K] {H : SupersingularHeckePair K}
@@ -563,6 +603,7 @@ theorem supersingular_inv_pow_of_even {K : Type*} [Field K] {H : SupersingularHe
     rw [heckeBeta, heckeAlpha, hbeta, inv_neg, ← two_mul, pow_mul, neg_sq, ← pow_mul]
   rw [hpow]
   exact ⟨by ring, sub_self _⟩
+
 /-- Odd-exponent inverse-power alternation: when $n$ is odd, $\alpha^{-n} + \beta^{-n} = 0$ and
 $\alpha^{-n} - \beta^{-n} = 2 \alpha^{-n}$. -/
 theorem supersingular_inv_pow_of_odd {K : Type*} [Field K] {H : SupersingularHeckePair K}
@@ -576,8 +617,10 @@ theorem supersingular_inv_pow_of_odd {K : Type*} [Field K] {H : SupersingularHec
       mul_neg, ← pow_mul, ← pow_succ]
   rw [hpow]
   exact ⟨add_neg_cancel _, by ring⟩
+
 /-- Mazur-Tate-Teitelbaum Euler multiplier $(1 - u^{-1})^2$ at the trivial character ($X = 0$). -/
 def mttTrivialMultiplier {K : Type*} [Field K] (u : Kˣ) : K := (1 - ((u : K))⁻¹) ^ 2
+
 /-- Symmetric and antisymmetric combinations of the conductor-$0$ MTT multipliers:
 $(1 - \alpha^{-1})^2 + (1 - \beta^{-1})^2 = 2 (1 - p^{-1})$ and
 $(1 - \alpha^{-1})^2 - (1 - \beta^{-1})^2 = 2 \alpha \cdot (2 p^{-1})$. -/
@@ -605,10 +648,12 @@ theorem mttTrivialMultiplier_sum_and_diff {K : Type*} [Field K] [CharZero K]
       _ = 2 * (H.alphaUnit : K) * (2 * (H.prime : K)⁻¹) := by
             rw [hainv]
             ring
+
 /-- Amice-Velu / Mazur-Tate-Teitelbaum interpolation value $\alpha^{-(r+1)} c_r$ at a character of
 $\Gamma = 1 + p\mathbb{Z}_p$ of exact order $p^r$ ($r \ge 1$, Dirichlet conductor $p^{r+1}$). -/
 def mttGammaLayerEval {K : Type*} [Field K] (u : Kˣ) (r : ℕ) (gaussAlgVal : K) : K :=
   ((u : K))⁻¹ ^ (r + 1) * gaussAlgVal
+
 /-- Supersingular MTT parity vanishing law across $\Gamma$-layers: at odd $\Gamma$-level $r$ (even
 conductor exponent $r + 1$), $L_\alpha$ and $L_\beta$ agree; at even $\Gamma$-level $r$ (odd
 conductor exponent $r + 1$), $L_\alpha + L_\beta = 0$. -/
@@ -626,7 +671,7 @@ theorem mttGammaLayerEval_parity_vanishing {K : Type*} [Field K]
 
 end SupersingularHeckeSymmetry
 
-/-! ### 3. Pollack's Theorem 5.1 Unique Plus and Minus Decomposition -/
+/-! ### 3. Truncated Polynomial and Formal Power-Series Signed Decomposition -/
 
 section PollackTheoremFiveOne
 
@@ -708,6 +753,7 @@ private theorem prod_filter_dvd_of_roots (p : ℕ) [hp : Fact p.Prime] {P : ℕ 
     simp [Polynomial.map_prod, map_cyclotomicStepPoly_any]
   rw [Polynomial.map_zero, Polynomial.map_modByMonic (algebraMap R E) hmonR, hmap]
   exact (Polynomial.modByMonic_eq_zero_iff_dvd hmonE).mpr hdvd_E
+
 /-- Integral divisibility by $\widetilde{G}_N^+(X)$ and $\widetilde{G}_N^-(X)$ over any commutative
 ring $R$ injecting into a characteristic-zero cyclotomic extension $E/R$. -/
 theorem tildePlusAndMinusPoly_dvd_of_parity_roots (p : ℕ) [Fact p.Prime]
@@ -720,6 +766,7 @@ theorem tildePlusAndMinusPoly_dvd_of_parity_roots (p : ℕ) [Fact p.Prime]
       ∀ ξ : E, IsPrimitiveRoot ξ (p ^ m) → Polynomial.aeval (ξ - 1) g = 0) :
     tildePlusPoly p R N ∣ f ∧ tildeMinusPoly p R N ∣ g :=
   ⟨prod_filter_dvd_of_roots p hinj hζ hEven, prod_filter_dvd_of_roots p hinj hζ hOdd⟩
+
 /-- Supersingular cyclotomic parity vanishing predicate up to truncation level $N$ in an extension
 field $E/K$: $L_\alpha + L_\beta$ vanishes at $\xi - 1$ for even-order roots $\xi$ ($2 \mid m$),
 and $L_\alpha - L_\beta$ vanishes at $\xi - 1$ for odd-order roots $\xi$ ($2 \nmid m$). -/
@@ -731,6 +778,7 @@ def HasCyclotomicParityVanishing {K : Type*} [Field K] (H : SupersingularHeckePa
     (∀ m : ℕ, 1 ≤ m → m ≤ N → Odd m →
       ∀ ξ : E, IsPrimitiveRoot ξ (H.prime ^ m) →
         Polynomial.aeval (ξ - 1) Lα = Polynomial.aeval (ξ - 1) Lβ)
+
 /-- Concrete level-$N$ Pollack signed decomposition over a field $K$. -/
 structure PollackSignedDecomposition (K : Type*) [Field K] where
   /-- Underlying supersingular Hecke root pair $(p, \alpha, \beta)$. -/
@@ -741,20 +789,24 @@ structure PollackSignedDecomposition (K : Type*) [Field K] where
   plusPart : K[X]
   /-- Signed minus polynomial component $L_N^-(X) \in K[X]$. -/
   minusPart : K[X]
+
 /-- Reconstructed $\alpha$-branch $L_N^+(X) G_N^+(X) + \alpha L_N^-(X) G_N^-(X) \in K[X]$. -/
 noncomputable def reconstructAlphaPoly {K : Type*} [Field K]
     (D : PollackSignedDecomposition K) : K[X] :=
   D.plusPart * pollackPlusPoly D.hecke.prime K D.level +
     Polynomial.C (heckeAlpha D.hecke) * (D.minusPart * pollackMinusPoly D.hecke.prime K D.level)
+
 /-- Reconstructed $\beta$-branch $L_N^+(X) G_N^+(X) - \alpha L_N^-(X) G_N^-(X) \in K[X]$. -/
 noncomputable def reconstructBetaPoly {K : Type*} [Field K]
     (D : PollackSignedDecomposition K) : K[X] :=
   D.plusPart * pollackPlusPoly D.hecke.prime K D.level -
     Polynomial.C (heckeAlpha D.hecke) * (D.minusPart * pollackMinusPoly D.hecke.prime K D.level)
+
 /-- Predicate stating that `D` is a supersingular Pollack splitting of $(L_\alpha, L_\beta)$. -/
 def IsPollackSplittingOf {K : Type*} [Field K] (D : PollackSignedDecomposition K)
     (Lα Lβ : K[X]) : Prop :=
   IsSupersingularHeckePair D.hecke ∧ reconstructAlphaPoly D = Lα ∧ reconstructBetaPoly D = Lβ
+
 /-- Pollack's explicit inversion formulas $L_N^+ G_N^+ = \frac{1}{2}(L_\alpha + L_\beta)$ and
 $L_N^- G_N^- = (2\alpha)^{-1}(L_\alpha - L_\beta)$. -/
 theorem pollack_inversion_formulas {K : Type*} [Field K] [CharZero K]
@@ -777,6 +829,7 @@ theorem pollack_inversion_formulas {K : Type*} [Field K] [CharZero K]
         simp only [reconstructAlphaPoly, reconstructBetaPoly, Polynomial.C_mul, map_ofNat]
         ring, ← mul_assoc, ← Polynomial.C_mul,
       inv_mul_cancel₀ (mul_ne_zero h2 ha), Polynomial.C_1, one_mul]
+
 /-- Extraction of $(L_N^+, L_N^-)$ via monic division by $\widetilde{G}_N^\pm(X)$. -/
 noncomputable def extractPollackDecomposition {K : Type*} [Field K]
     (H : SupersingularHeckePair K) (N : ℕ) (Lα Lβ : K[X]) : PollackSignedDecomposition K :=
@@ -785,6 +838,7 @@ noncomputable def extractPollackDecomposition {K : Type*} [Field K]
       ((Lα + Lβ) /ₘ tildePlusPoly H.prime K N)
     minusPart := Polynomial.C ((H.prime : K) ^ oddLayerCount N * (2 * heckeAlpha H)⁻¹) *
       ((Lα - Lβ) /ₘ tildeMinusPoly H.prime K N) }
+
 /-- Necessity of cyclotomic parity vanishing: every Pollack splitting `D` of $(L_\alpha, L_\beta)$
 satisfies `HasCyclotomicParityVanishing` in any characteristic-zero extension $E/K$. -/
 theorem hasCyclotomicParityVanishing_of_splitting {K E : Type*} [Field K]
@@ -825,11 +879,12 @@ theorem hasCyclotomicParityVanishing_of_splitting {K E : Type*} [Field K]
       simpa using hz
     rw [map_sub, map_mul, map_mul, map_mul, hzM, mul_zero, mul_zero] at hev
     exact hev
-/-- Pollack's Theorem 5.1 existence and exact divisibility at truncation level $N$: if $(L_\alpha,
-L_\beta)$ satisfies `HasCyclotomicParityVanishing H N E Lα Lβ` where $E/K$ contains a primitive
+
+/-- Truncated polynomial splitting and exact divisibility at level $N$: if $(L_\alpha, L_\beta)$
+in $K[X]$ satisfies `HasCyclotomicParityVanishing H N E Lα Lβ` where $E/K$ contains a primitive
 $p^N$-th root of unity, then $\widetilde{G}_N^+ \mid (L_\alpha + L_\beta)$,
-$\widetilde{G}_N^- \mid (L_\alpha - L_\beta)$, and `extractPollackDecomposition H N Lα Lβ` splits
-$(L_\alpha, L_\beta)$. -/
+$\widetilde{G}_N^- \mid (L_\alpha - L_\beta)$, and `extractPollackDecomposition H N Lα Lβ` is a
+level-$N$ polynomial Pollack splitting of $(L_\alpha, L_\beta)$. -/
 theorem pollack_splitting_of_cyclotomicParityVanishing {K E : Type*} [Field K] [CharZero K]
     [Field E] [CharZero E] [Algebra K E] {H : SupersingularHeckePair K}
     (hH : IsSupersingularHeckePair H) {N : ℕ} {ζ : E} (hζ : IsPrimitiveRoot ζ (H.prime ^ N))
@@ -904,6 +959,7 @@ theorem pollack_splitting_of_cyclotomicParityVanishing {K E : Type*} [Field K] [
       (Polynomial.C (2 : K)⁻¹ * Polynomial.C (2 : K)) * Lβ by
       simp only [map_ofNat]
       ring, hC2, one_mul]
+
 /-- Uniqueness of Pollack's splitting over integral domains: in any integral domain $R$ where
 $2 \ne 0$, $\alpha \ne 0$, and $g^+, g^- \ne 0$, the signed components $(q^+, q^-)$ are unique. -/
 theorem pollack_domain_uniqueness {R : Type*} [CommRing R] [IsDomain R] (h2 : (2 : R) ≠ 0)
@@ -915,9 +971,10 @@ theorem pollack_domain_uniqueness {R : Type*} [CommRing R] [IsDomain R] (h2 : (2
   have hdiff : (2 * α * gMinus) * (q1m - q2m) = 0 := by linear_combination hA - hB
   exact ⟨sub_eq_zero.mp ((mul_eq_zero.mp hsum).resolve_left (mul_ne_zero h2 hgP)),
     sub_eq_zero.mp ((mul_eq_zero.mp hdiff).resolve_left (mul_ne_zero (mul_ne_zero h2 hα) hgM))⟩
-/-- Full Theorem 5.1 existence, uniqueness, and biconditional characterization at level $N$:
-$(L_\alpha, L_\beta)$ admits a Pollack splitting of level $N$ if and only if it satisfies
-`HasCyclotomicParityVanishing H N E Lα Lβ`, and the splitting is unique. -/
+
+/-- Existence, uniqueness, and biconditional characterization of level-$N$ polynomial splittings:
+a pair $(L_\alpha, L_\beta)$ in $K[X]$ admits a unique level-$N$ Pollack polynomial splitting if
+and only if it satisfies `HasCyclotomicParityVanishing H N E Lα Lβ`. -/
 theorem existsUnique_pollackSplitting_iff_parityVanishing {K E : Type*} [Field K] [CharZero K]
     [Field E] [CharZero E] [Algebra K E] {H : SupersingularHeckePair K}
     (hH : IsSupersingularHeckePair H) {N : ℕ} {ζ : E} (hζ : IsPrimitiveRoot ζ (H.prime ^ N))
@@ -942,7 +999,9 @@ theorem existsUnique_pollackSplitting_iff_parityVanishing {K E : Type*} [Field K
     (Polynomial.C_ne_zero.mpr H.alphaUnit.ne_zero) hgP0 hgM0
     (hq.2.1.trans hex.2.1.symm) (hq.2.2.trans hex.2.2.symm)
   exact Prod.ext huniq.1 huniq.2
-/-- Formal power-series Pollack linear equivalence on $K⟦X⟧ \times K⟦X⟧$. -/
+
+/-- Formal $K$-linear equivalence on $K⟦X⟧ \times K⟦X⟧$ induced by a `SupersingularHeckePair`
+and any pair of units `logPlus`, `logMinus` in $K⟦X⟧^\times$. -/
 noncomputable def pollackSeriesEquiv {K : Type*} [Field K] [CharZero K]
     (H : SupersingularHeckePair K) (logPlus logMinus : K⟦X⟧ˣ) :
     (K⟦X⟧ × K⟦X⟧) ≃ₗ[K] (K⟦X⟧ × K⟦X⟧) where
@@ -1000,6 +1059,7 @@ noncomputable def pollackSeriesEquiv {K : Type*} [Field K] [CharZero K]
         rw [hA, hB, ← smul_sub, show (L.1 + L.2) - (L.1 - L.2) = (2 : K) • L.2 by
           rw [two_smul]
           abel, inv_smul_smul₀ h2])
+
 /-- Explicit round-trip and inversion identities for `pollackSeriesEquiv` on
 $K⟦X⟧ \times K⟦X⟧$. -/
 theorem pollackSeriesEquiv_apply_and_symm {K : Type*} [Field K] [CharZero K]
@@ -1015,8 +1075,10 @@ theorem pollackSeriesEquiv_apply_and_symm {K : Type*} [Field K] [CharZero K]
     rw [mul_assoc, Units.inv_mul, mul_one]
   · change (((2 * heckeAlpha H)⁻¹ • (Lα - Lβ)) * (↑logMinus⁻¹ : K⟦X⟧)) * (logMinus : K⟦X⟧) = _
     rw [mul_assoc, Units.inv_mul, mul_one]
-/-- Existence and uniqueness of Pollack's formal power-series splitting in $K⟦X⟧$ for any formal
-half-logarithms normalized by $\mathrm{log}^\pm(0) = 1$, together with explicit inversion. -/
+
+/-- Existence and uniqueness of the formal power-series splitting in $K⟦X⟧$ for any pair of formal
+power series `logPlus`, `logMinus` with constant term $1$ (with no boundedness or analytic
+half-logarithm hypothesis). -/
 theorem existsUnique_pollack_series_splitting {K : Type*} [Field K] [CharZero K]
     (H : SupersingularHeckePair K) {logPlus logMinus : K⟦X⟧}
     (hcP : PowerSeries.constantCoeff logPlus = 1)
@@ -1046,6 +1108,7 @@ theorem existsUnique_pollack_series_splitting {K : Type*} [Field K] [CharZero K]
   · apply e.injective
     rw [e.apply_symm_apply]
     exact Prod.ext ((he_fst P).trans hP.1.symm) ((he_snd P).trans hP.2.symm)
+
 /-- Conductor-$0$ specialization formulas at $X = 0$ ($\mathrm{log}_p^\pm(0) = 1$): if
 $(L_\alpha(0), L_\beta(0)) = ((1 - \alpha^{-1})^2 L^{\mathrm{alg}},
 (1 - \beta^{-1})^2 L^{\mathrm{alg}})$, then Pollack's signed components evaluate at $X = 0$ to the

@@ -1123,7 +1123,7 @@ theorem exists_lifted_periodic_orientationPreserving {E M : Type*}
 
 end DeckAndPeriodic
 
-/-! ### 3. Global leaf intersection under Hausdorffness of the unstable leaf space -/
+/-! ### 3. Leaf-order trichotomy under Hausdorffness and openness of unstable saturations -/
 
 section GlobalIntersectionOfHausdorff
 

@@ -776,7 +776,9 @@ theorem poincare_scalarPotential_of_vecCurl_eq_zero {U : Set Vec3}
 
 /-- Closed coordinate box $\prod_{i=0}^2 [a_i, b_i] \subseteq \mathbb{R}^3$. -/
 def boxSet (a b : Fin 3 → ℝ) : Set Vec3 := {x | ∀ i, x i ∈ Set.Icc (a i) (b i)}
+
 lemma boxSet_def (a b : Fin 3 → ℝ) : boxSet a b = {x | ∀ i, x i ∈ Set.Icc (a i) (b i)} := rfl
+
 @[simp, grind =] lemma mem_boxSet_iff {a b : Fin 3 → ℝ} {x : Vec3} :
     x ∈ boxSet a b ↔ ∀ i, x i ∈ Set.Icc (a i) (b i) := Iff.rfl
 

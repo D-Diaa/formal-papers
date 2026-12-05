@@ -336,8 +336,11 @@ private theorem charP_quadraticAlgebra_hmw {p : ℕ} {R : Type*} [CommRing R] [C
   exact CharP.cast_eq_zero_iff R p n
 
 local instance instFactPrimeThreeKatz : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instCharPFq9Katz : CharP Fq9Carrier 3 := charP_quadraticAlgebra_hmw 2 0
+
 local instance instFactPrimeFiveKatz : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instCharPFq25Katz : CharP Fq25Carrier 5 := charP_quadraticAlgebra_hmw 2 0
 
 /-- **Strict Weight Separation over $\mathbb{F}_9$**:
@@ -846,6 +849,7 @@ $\mathbb{Z}/6\mathbb{Z}$ Sharpness -/
 section ModPrimePowWitnesses
 
 local instance instFactPrimeThreeMod : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveMod : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Explicit $2 \times 2$ ordinary lift over $\mathbb{Z}/9\mathbb{Z}$ reducing modulo $3$ to
@@ -1063,6 +1067,7 @@ theorem unitaryTotalHasseInv_legendre_inert (p : ℕ) [Fact p.Prime] {R : Type*}
   rw [unitaryTotalHasseInv_frob_transpose, plusHasseInv_def, legendreHasseMatrix_det]
 
 local instance instFactPrimeFiveStrata : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instCharPFq25Strata : CharP Fq25Carrier 5 := by
   refine ⟨fun n ↦ ?_⟩
   have hcast : (n : Fq25Carrier) = QuadraticAlgebra.C (n : ZMod 5) := by

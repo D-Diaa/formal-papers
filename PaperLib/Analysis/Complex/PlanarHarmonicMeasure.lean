@@ -48,12 +48,14 @@ namespace Complex
 /-- Harmonic measure of `E ⊆ ℂ` on `ball (0 : ℂ) 1` via the Poisson integral of `E.indicator 1`. -/
 noncomputable def unitDiskHarmonicMeasure (z : ℂ) (E : Set ℂ) : ℝ :=
   TauCeti.planarPoissonIntegral (E.indicator 1) 0 1 z
+
 theorem unitDiskHarmonicMeasure_def (z : ℂ) (E : Set ℂ) :
     unitDiskHarmonicMeasure z E = TauCeti.planarPoissonIntegral (E.indicator 1) 0 1 z := by rfl
 
 /-- Harmonic measure of the empty set is identically zero. -/
 @[simp] theorem unitDiskHarmonicMeasure_empty (z : ℂ) : unitDiskHarmonicMeasure z ∅ = 0 := by
   rw [unitDiskHarmonicMeasure_def, Set.indicator_empty]; exact TauCeti.planarPoissonIntegral_zero ..
+
 /-- Harmonic measure of `Set.univ` equals `1` on `Metric.ball 0 1`. -/
 @[simp] theorem unitDiskHarmonicMeasure_univ {z : ℂ} (hz : z ∈ ball 0 1) :
     unitDiskHarmonicMeasure z univ = 1 := by
@@ -72,9 +74,11 @@ theorem unitDiskHarmonicMeasure_congr_sphere {E₁ E₂ : Set ℂ} (z : ℂ)
   by_cases hE₁ : ζ ∈ E₁
   · rw [indicator_of_mem hE₁, indicator_of_mem (hiff.mp hE₁)]
   · rw [indicator_of_notMem hE₁, indicator_of_notMem (mt hiff.mpr hE₁)]
+
 @[simp] theorem unitDiskHarmonicMeasure_inter_sphere (z : ℂ) (E : Set ℂ) :
     unitDiskHarmonicMeasure z (E ∩ sphere 0 1) = unitDiskHarmonicMeasure z E :=
   unitDiskHarmonicMeasure_congr_sphere z ((inter_assoc E _ _).trans (by simp))
+
 /-- Harmonic measure of the full unit circle equals `1` on `Metric.ball 0 1`. -/
 @[simp] theorem unitDiskHarmonicMeasure_sphere {z : ℂ} (hz : z ∈ ball 0 1) :
     unitDiskHarmonicMeasure z (sphere 0 1) = 1 := by
@@ -86,6 +90,7 @@ theorem unitDiskHarmonicMeasure_nonneg {z : ℂ} (hz : z ∈ ball 0 1) (E : Set 
     0 ≤ unitDiskHarmonicMeasure z E :=
   TauCeti.planarPoissonIntegral_nonneg (by simpa using hz) fun ζ _ ↦
     indicator_nonneg (fun _ _ ↦ zero_le_one) ζ
+
 /-- Harmonic measure of a circle-integrable set is at most `1` on `Metric.ball 0 1`. -/
 theorem unitDiskHarmonicMeasure_le_one {E : Set ℂ} {z : ℂ}
     (hE : CircleIntegrable (E.indicator (1 : ℂ → ℝ)) 0 1) (hz : z ∈ ball 0 1) :
@@ -94,6 +99,7 @@ theorem unitDiskHarmonicMeasure_le_one {E : Set ℂ} {z : ℂ}
     Set.indicator_univ]
   exact TauCeti.planarPoissonIntegral_mono hE (circleIntegrable_const 1 0 1) (by simpa using hz)
     fun ζ _ ↦ indicator_le_self' (fun _ _ ↦ zero_le_one) ζ
+
 /-- Monotonicity of unit-disk harmonic measure for circle-integrable sets on `Metric.ball 0 1`. -/
 theorem unitDiskHarmonicMeasure_mono {E₁ E₂ : Set ℂ} {z : ℂ}
     (hE₁ : CircleIntegrable (E₁.indicator (1 : ℂ → ℝ)) 0 1)
@@ -102,6 +108,7 @@ theorem unitDiskHarmonicMeasure_mono {E₁ E₂ : Set ℂ} {z : ℂ}
     unitDiskHarmonicMeasure z E₁ ≤ unitDiskHarmonicMeasure z E₂ :=
   TauCeti.planarPoissonIntegral_mono hE₁ hE₂ (by simpa using hz) fun ζ _ ↦
     indicator_le_indicator_of_subset hsub (fun _ ↦ zero_le_one) ζ
+
 /-- Complementarity `ω(z, Eᶜ, 𝔻) = 1 - ω(z, E, 𝔻)` on `ball 0 1` for circle-integrable `E`. -/
 theorem unitDiskHarmonicMeasure_compl {E : Set ℂ} {z : ℂ}
     (hE : CircleIntegrable (E.indicator (1 : ℂ → ℝ)) 0 1) (hz : z ∈ ball 0 1) :
@@ -116,6 +123,7 @@ theorem unitDiskHarmonicMeasure_compl {E : Set ℂ} {z : ℂ}
     exact (by ext ζ; simp [Set.indicator_compl] : E.indicator (1 : ℂ → ℝ) + Eᶜ.indicator 1 =
       fun _ ↦ 1) ▸ TauCeti.planarPoissonIntegral_const (by simpa using hz) 1
   linarith
+
 /-- For circle-integrable `E`, `z ↦ unitDiskHarmonicMeasure z E` is harmonic on `ball 0 1`. -/
 theorem harmonicOnNhd_unitDiskHarmonicMeasure {E : Set ℂ}
     (hE : CircleIntegrable (E.indicator (1 : ℂ → ℝ)) 0 1) :
@@ -195,15 +203,19 @@ theorem unitDiskHarmonicMeasure_le_of_dist_ge {E : Set ℂ} {z : ℂ} {δ : ℝ}
 
 /-- The open half-circle of `sphere 0 1` on the positive imaginary side of `±τ`. -/
 def upperHalfCircle (τ : ℂ) : Set ℂ := {ζ ∈ sphere (0 : ℂ) 1 | 0 < (ζ / τ).im}
+
 theorem upperHalfCircle_def (τ : ℂ) :
     upperHalfCircle τ = {ζ ∈ sphere (0 : ℂ) 1 | 0 < (ζ / τ).im} := by rfl
+
 @[simp, grind =] theorem mem_upperHalfCircle_iff {τ ζ : ℂ} :
     ζ ∈ upperHalfCircle τ ↔ ζ ∈ sphere (0 : ℂ) 1 ∧ 0 < (ζ / τ).im := by rfl
 
 /-- The open half-circle of `sphere 0 1` on the negative imaginary side of `±τ`. -/
 def lowerHalfCircle (τ : ℂ) : Set ℂ := {ζ ∈ sphere (0 : ℂ) 1 | (ζ / τ).im < 0}
+
 theorem lowerHalfCircle_def (τ : ℂ) :
     lowerHalfCircle τ = {ζ ∈ sphere (0 : ℂ) 1 | (ζ / τ).im < 0} := by rfl
+
 @[simp, grind =] theorem mem_lowerHalfCircle_iff {τ ζ : ℂ} :
     ζ ∈ lowerHalfCircle τ ↔ ζ ∈ sphere (0 : ℂ) 1 ∧ (ζ / τ).im < 0 := by rfl
 
@@ -242,6 +254,7 @@ theorem disjoint_upperHalfCircle_lowerHalfCircle (τ : ℂ) :
 
 @[simp] theorem upperHalfCircle_neg (τ : ℂ) : upperHalfCircle (-τ) = lowerHalfCircle τ := by
   ext ζ; simp [div_neg]
+
 @[simp] theorem lowerHalfCircle_neg (τ : ℂ) : lowerHalfCircle (-τ) = upperHalfCircle τ := by
   ext ζ; simp [div_neg]
 
@@ -268,6 +281,7 @@ theorem image_mul_lowerHalfCircle_one {τ : ℂ} (hτ : ‖τ‖ = 1) :
       by simpa using hwim⟩,
     fun ⟨hζs, hζim⟩ ↦ ⟨conj ζ, ⟨by simpa using mem_sphere_zero_iff_norm.mp hζs,
       by simpa using hζim⟩, conj_conj ζ⟩⟩
+
 @[simp] theorem image_conj_lowerHalfCircle_one :
     conj '' lowerHalfCircle 1 = upperHalfCircle 1 := by
   rw [← image_conj_upperHalfCircle_one, image_image]; simp
@@ -291,12 +305,15 @@ private lemma image_exp_Ioo_upperHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) :
 /-- For `‖τ‖ = 1`, `upperHalfCircle τ` is connected. -/
 theorem isConnected_upperHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) : IsConnected (upperHalfCircle τ) :=
   image_exp_Ioo_upperHalfCircle hτ ▸ (isConnected_Ioo Real.pi_pos).image _ (by fun_prop)
+
 /-- For `‖τ‖ = 1`, `lowerHalfCircle τ` is connected. -/
 theorem isConnected_lowerHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) : IsConnected (lowerHalfCircle τ) :=
   upperHalfCircle_neg τ ▸ isConnected_upperHalfCircle (by simpa using hτ)
+
 /-- For `‖τ‖ = 1`, `upperHalfCircle τ` is nonempty. -/
 theorem upperHalfCircle_nonempty {τ : ℂ} (hτ : ‖τ‖ = 1) : (upperHalfCircle τ).Nonempty :=
   (isConnected_upperHalfCircle hτ).nonempty
+
 /-- For `‖τ‖ = 1`, `lowerHalfCircle τ` is nonempty. -/
 theorem lowerHalfCircle_nonempty {τ : ℂ} (hτ : ‖τ‖ = 1) : (lowerHalfCircle τ).Nonempty :=
   (isConnected_lowerHalfCircle hτ).nonempty
@@ -375,11 +392,13 @@ private lemma circleIntegrable_indicator_of_measurableSet {E : Set ℂ} (hE : Me
   rw [circleIntegrable_def]; refine (intervalIntegrable_const (c := (1 : ℝ))).mono_fun'
     (((measurable_const.indicator hE).comp (measurable_circleMap 0 1)).aestronglyMeasurable)
     (Eventually.of_forall fun θ ↦ by by_cases h : circleMap 0 1 θ ∈ E <;> simp [h])
+
 /-- The indicator of `upperHalfCircle τ` is circle-integrable on the unit circle for all `τ : ℂ`. -/
 @[simp, fun_prop] theorem circleIntegrable_indicator_upperHalfCircle (τ : ℂ) :
     CircleIntegrable ((upperHalfCircle τ).indicator (1 : ℂ → ℝ)) 0 1 :=
   circleIntegrable_indicator_of_measurableSet <| isClosed_sphere.measurableSet.inter
     (isOpen_lt continuous_const (continuous_im.comp (continuous_id.div_const τ))).measurableSet
+
 /-- The indicator of `lowerHalfCircle τ` is circle-integrable on the unit circle for all `τ : ℂ`. -/
 @[simp, fun_prop] theorem circleIntegrable_indicator_lowerHalfCircle (τ : ℂ) :
     CircleIntegrable ((lowerHalfCircle τ).indicator (1 : ℂ → ℝ)) 0 1 :=
@@ -401,6 +420,7 @@ private lemma poissonKernel_circleMap_le_of_mem_Ioo {z : ℂ} (hz : z ∈ ball 0
   rw [Real.norm_of_nonneg hK_nonneg]
   refine hKle.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg _))
   simp only [sub_zero]; nlinarith [norm_nonneg z, hr.2, hr_pos]
+
 private lemma tendsto_poissonKernel_radial_mul {z : ℂ} (hz : z ∈ ball 0 1) {f : ℝ → ℝ → ℝ}
     {g : ℝ → ℝ} {C : ℝ}
     (hf_meas : ∀ r ∈ Ioo ((‖z‖ + 1) / 2) 1,
@@ -439,6 +459,7 @@ private lemma tendsto_poissonKernel_radial_mul {z : ℂ} (hz : z ∈ ball 0 1) {
 /-! ### Part 4: Closed-Form Cayley Argument Formulas on `Metric.ball 0 1` -/
 
 private noncomputable def cayleyUpper (w : ℂ) : ℂ := I * ((1 + w) / (1 - w))
+
 private lemma cayleyUpper_re_im (w : ℂ) : (cayleyUpper w).re = -2 * w.im / ‖1 - w‖ ^ 2 ∧
     (cayleyUpper w).im = (1 - ‖w‖ ^ 2) / ‖1 - w‖ ^ 2 := by
   simp only [cayleyUpper, mul_re, mul_im, I_re, I_im, zero_mul, one_mul, zero_sub, zero_add,
@@ -446,10 +467,12 @@ private lemma cayleyUpper_re_im (w : ℂ) : (cayleyUpper w).re = -2 * w.im / ‖
   have hnorm : w.re * w.re + w.im * w.im = ‖w‖ ^ 2 := by
     simpa [Complex.normSq_apply] using normSq_eq_norm_sq w
   exact ⟨by rw [← sub_div, ← neg_div]; congr 1; ring, by rw [← add_div]; congr 1; linarith⟩
+
 private lemma cayleyUpper_im_pos {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) : 0 < (cayleyUpper w).im := by
   have h1w : 1 - w ≠ 0 := fun h0 ↦ by simp [(sub_eq_zero.mp h0).symm] at hw
   rw [(cayleyUpper_re_im w).2]; exact div_pos
     (by nlinarith [mem_ball_zero_iff.mp hw, norm_nonneg w]) (sq_pos_of_pos (norm_pos_iff.mpr h1w))
+
 private lemma harmonicOnNhd_cayleyUpper_arg_div_pi :
     HarmonicOnNhd (fun w : ℂ ↦ (cayleyUpper w).arg / Real.pi) (ball 0 1) := by
   have h1w : ∀ w ∈ ball (0 : ℂ) 1, 1 - w ≠ 0 := fun w hw h0 ↦ by
@@ -461,6 +484,7 @@ private lemma harmonicOnNhd_cayleyUpper_arg_div_pi :
   have h_im : HarmonicOnNhd (fun w ↦ (cayleyUpper w).arg) (ball 0 1) := fun w hw ↦ by
     simpa only [log_im] using (h_log w hw).harmonicAt_im
   simpa only [div_eq_inv_mul, Pi.smul_def, smul_eq_mul] using h_im.const_smul (c := Real.pi⁻¹)
+
 private lemma tendsto_cayleyUpper_arg_div_pi_radial {θ : ℝ}
     (h1 : circleMap 0 1 θ ≠ 1) (hn1 : circleMap 0 1 θ ≠ -1) :
     Tendsto (fun r : ℝ ↦ (cayleyUpper (circleMap 0 r θ)).arg / Real.pi) (𝓝[<] 1)
@@ -493,6 +517,7 @@ private lemma tendsto_cayleyUpper_arg_div_pi_radial {θ : ℝ}
     have harg0 : (cayleyUpper ζ).arg = 0 := arg_eq_zero_iff.mpr ⟨hre_pos.le, huζ_im⟩
     have hc := (continuousAt_arg (mem_slitPlane_iff.mpr (Or.inl hre_pos))).tendsto.comp hlim_u
     rw [harg0] at hc; simpa using hc.div_const Real.pi
+
 private lemma unitDiskHarmonicMeasure_upperHalfCircle_one {z : ℂ} (hz : z ∈ ball 0 1) :
     unitDiskHarmonicMeasure z (upperHalfCircle 1) = (cayleyUpper z).arg / Real.pi := by
   let v : ℂ → ℝ := fun w ↦ (cayleyUpper w).arg / Real.pi
@@ -522,6 +547,7 @@ private lemma unitDiskHarmonicMeasure_upperHalfCircle_one {z : ℂ} (hz : z ∈ 
     (harmonicOnNhd_cayleyUpper_arg_div_pi.mono
       (closedBall_subset_ball hr.2)).circleAverage_poissonKernel_smul (mem_ball_zero_iff.mpr hr.1)
   exact tendsto_nhds_unique hlim_avg (tendsto_const_nhds.congr' hev_eq.symm)
+
 /-- **Cayley argument formula for the upper open half-circle** on `Metric.ball 0 1`. -/
 theorem unitDiskHarmonicMeasure_upperHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) {z : ℂ}
     (hz : z ∈ ball 0 1) :
@@ -533,6 +559,7 @@ theorem unitDiskHarmonicMeasure_upperHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) 
   rw [unitDiskHarmonicMeasure_upperHalfCircle_one hzτ]
   have hfrac : (1 + z / τ) / (1 - z / τ) = (τ + z) / (τ - z) := by field_simp [hτ0]
   simp only [cayleyUpper, mul_div_cancel₀ z hτ0, hfrac]
+
 /-- **Cayley argument formula for the lower open half-circle** on `Metric.ball 0 1`. -/
 theorem unitDiskHarmonicMeasure_lowerHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) {z : ℂ}
     (hz : z ∈ ball 0 1) : unitDiskHarmonicMeasure z (lowerHalfCircle τ) =
@@ -554,7 +581,9 @@ theorem unitDiskHarmonicMeasure_lowerHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) 
       arg_conj, ite_eq_right hne_pi]; ring
   have hfrac : (1 + w) / (1 - w) = (τ + τ * w) / (τ - τ * w) := by field_simp [hτ0]
   rw [harg_eq, sub_div, div_self Real.pi_ne_zero]; simp only [cayleyUpper, hfrac]
+
 /-! ### Part 5: Metric Closer-Subarc Characterization -/
+
 private lemma infDist_upper_lt_lower_of_im_pos {w : ℂ} (hw : 0 < w.im) :
     infDist w (upperHalfCircle 1) < infDist w (lowerHalfCircle 1) := by
   have hw0 : w ≠ 0 := fun h0 ↦ hw.ne' (by simp [h0])
@@ -590,6 +619,7 @@ private lemma infDist_upper_lt_lower_of_im_pos {w : ℂ} (hw : 0 < w.im) :
       rw [dist_eq_norm, ← normSq_eq_norm_sq]; simp [Complex.normSq_apply, sq]
     exact Real.sqrt_le_iff.mpr ⟨dist_nonneg, by nlinarith [mul_neg_of_pos_of_neg hw hζ_im]⟩
   exact (infDist_le_dist_of_mem hζ₀_mem).trans_lt ((hdist_ζ₀ ▸ hlt_c).trans_le hc_le_inf)
+
 private lemma infDist_upperHalfCircle_one_lt_iff {w : ℂ} :
     infDist w (upperHalfCircle 1) < infDist w (lowerHalfCircle 1) ↔ 0 < w.im := by
   have hconj_iso : Isometry (conj : ℂ → ℂ) :=
@@ -614,6 +644,7 @@ theorem infDist_upperHalfCircle_lt_lowerHalfCircle_iff {τ : ℂ} (hτ : ‖τ�
   rw [← image_mul_upperHalfCircle_one hτ, ← image_mul_lowerHalfCircle_one hτ,
     ← mul_div_cancel₀ z hτ0, infDist_image hiso, infDist_image hiso, mul_div_cancel₀ z hτ0]
   exact infDist_upperHalfCircle_one_lt_iff
+
 /-- Closer-subarc criterion for `lowerHalfCircle τ` (`‖τ‖ = 1`). -/
 theorem infDist_lowerHalfCircle_lt_upperHalfCircle_iff {τ : ℂ} (hτ : ‖τ‖ = 1) {z : ℂ} :
     infDist z (lowerHalfCircle τ) < infDist z (upperHalfCircle τ) ↔ (z / τ).im < 0 := by
@@ -655,6 +686,7 @@ theorem unitDiskHarmonicMeasure_eq_min_of_infDist_lt {τ : ℂ} {E₁ E₂ : Set
 /-! ### Part 6: Sub-Poisson & Super-Poisson Barrier Comparison Principles -/
 private noncomputable def poissonDiskExt (g : ℂ → ℝ) (r : ℝ) (w : ℂ) : ℝ :=
   if ‖w‖ < r then TauCeti.planarPoissonIntegral g 0 r w else g w
+
 private lemma harmonicOnNhd_and_continuousOn_poissonDiskExt {g : ℂ → ℝ} {r : ℝ} (hr : 0 < r)
     (hg : ContinuousOn g (closedBall 0 r)) : HarmonicOnNhd (poissonDiskExt g r) (ball 0 r) ∧
       ContinuousOn (poissonDiskExt g r) (closedBall 0 r) := by
@@ -679,6 +711,7 @@ private lemma harmonicOnNhd_and_continuousOn_poissonDiskExt {g : ℂ → ℝ} {r
       nhdsWithin_mono _ (habs.symm ▸ inter_subset_right)).congr' <|
       eventually_of_mem self_mem_nhdsWithin fun _ hw ↦
         (ite_eq_left (mem_ball_zero_iff.mp hw.2)).symm
+
 /-- **Concentric sub-Poisson comparison on positivity support** on `Metric.ball 0 1`. -/
 theorem le_planarPoissonIntegral_of_nonneg_harmonicAt_pos {v : ℂ → ℝ}
     (hv_cont : ContinuousOn v (ball 0 1)) (hv_nonneg : ∀ w ∈ ball (0 : ℂ) 1, 0 ≤ v w)
@@ -867,12 +900,14 @@ theorem unitDiskHarmonicMeasure_le_of_le_one_harmonicAt_lt_one_radial {v : ℂ �
   have hτ0 : τ ≠ 0 := fun h ↦ by simp [h] at hτ
   rw [unitDiskHarmonicMeasure_upperHalfCircle hτ (mem_ball_self zero_lt_one), add_zero, sub_zero,
     div_self hτ0, mul_one, arg_I]; field_simp [Real.pi_ne_zero]
+
 /-- At `0`, any open half-circle `lowerHalfCircle τ` (`‖τ‖ = 1`) has harmonic measure `1 / 2`. -/
 @[simp] theorem unitDiskHarmonicMeasure_zero_lowerHalfCircle {τ : ℂ} (hτ : ‖τ‖ = 1) :
     unitDiskHarmonicMeasure 0 (lowerHalfCircle τ) = 1 / 2 := by
   rw [unitDiskHarmonicMeasure_lowerHalfCircle hτ (mem_ball_self zero_lt_one)]
   have h := unitDiskHarmonicMeasure_zero_upperHalfCircle hτ
   rw [unitDiskHarmonicMeasure_upperHalfCircle hτ (mem_ball_self zero_lt_one)] at h; linarith
+
 /-- Strict interior witness: `1 / 2 < unitDiskHarmonicMeasure (I / 2) (upperHalfCircle 1)`. -/
 theorem one_half_lt_unitDiskHarmonicMeasure_I_div_two_upperHalfCircle :
     1 / 2 < unitDiskHarmonicMeasure (I / 2) (upperHalfCircle 1) := by

@@ -148,6 +148,7 @@ theorem oscillationOperator_def (Idx : Set ℕ) (J : ℕ) (seq : Fin (J + 1) →
 noncomputable def oscillationFunctional {X : Type*} (Idx : Set ℕ) (J : ℕ)
     (seq : Fin (J + 1) → ℕ) (A : ℕ → X → ℂ) (x : X) : ℝ≥0∞ :=
   oscillationOperator Idx J seq (fun N ↦ A N x)
+
 @[simp, grind =] theorem oscillationFunctional_apply {X : Type*} (Idx : Set ℕ) (J : ℕ)
     (seq : Fin (J + 1) → ℕ) (A : ℕ → X → ℂ) (x : X) :
     oscillationFunctional Idx J seq A x = oscillationOperator Idx J seq (fun N ↦ A N x) := rfl
@@ -160,12 +161,14 @@ def IsJumpChain (Idx : Set ℕ) (lam : ℝ) (a : ℕ → ℂ) (J : ℕ)
     (s t : Fin J → ℕ) : Prop :=
   (∀ j : Fin J, s j ∈ Idx ∧ t j ∈ Idx) ∧ (∀ j : Fin J, s j < t j) ∧
     (∀ i j : Fin J, i < j → t i ≤ s j) ∧ (∀ j : Fin J, lam < ‖a (t j) - a (s j)‖)
+
 theorem isJumpChain_def (Idx : Set ℕ) (lam : ℝ) (a : ℕ → ℂ) (J : ℕ)
     (s t : Fin J → ℕ) :
     IsJumpChain Idx lam a J s t =
       ((∀ j : Fin J, s j ∈ Idx ∧ t j ∈ Idx) ∧ (∀ j : Fin J, s j < t j) ∧
         (∀ i j : Fin J, i < j → t i ≤ s j) ∧
         (∀ j : Fin J, lam < ‖a (t j) - a (s j)‖)) := rfl
+
 @[simp, grind =] theorem isJumpChain_iff (Idx : Set ℕ) (lam : ℝ) (a : ℕ → ℂ) (J : ℕ)
     (s t : Fin J → ℕ) :
     IsJumpChain Idx lam a J s t ↔
@@ -197,6 +200,7 @@ the supremum of all $J \ge 1$ admitting a $\lambda$-jump chain in $\mathbb{I}$. 
 noncomputable def jumpCountingFunction (Idx : Set ℕ) (lam : ℝ) (a : ℕ → ℂ) : ℕ∞ :=
   ⨆ (J : ℕ) (_ : 1 ≤ J) (s : Fin J → ℕ) (t : Fin J → ℕ)
     (_ : IsJumpChain Idx lam a J s t), (J : ℕ∞)
+
 theorem jumpCountingFunction_def (Idx : Set ℕ) (lam : ℝ) (a : ℕ → ℂ) :
     jumpCountingFunction Idx lam a =
       ⨆ (J : ℕ) (_ : 1 ≤ J) (s : Fin J → ℕ) (t : Fin J → ℕ)
@@ -206,6 +210,7 @@ theorem jumpCountingFunction_def (Idx : Set ℕ) (lam : ℝ) (a : ℕ → ℂ) :
 noncomputable def jumpCountingFunctional {X : Type*} (Idx : Set ℕ) (lam : ℝ)
     (A : ℕ → X → ℂ) (x : X) : ℕ∞ :=
   jumpCountingFunction Idx lam (fun N ↦ A N x)
+
 @[simp, grind =] theorem jumpCountingFunctional_apply {X : Type*} (Idx : Set ℕ) (lam : ℝ)
     (A : ℕ → X → ℂ) (x : X) :
     jumpCountingFunctional Idx lam A x = jumpCountingFunction Idx lam (fun N ↦ A N x) := rfl
@@ -213,6 +218,7 @@ noncomputable def jumpCountingFunctional {X : Type*} (Idx : Set ℕ) (lam : ℝ)
 /-- Extended-real maximal supremum $\sup_{N \in \mathbb{I}} \lvert a_N \rvert \in [0, \infty]$. -/
 noncomputable def maximalSupSeminorm (Idx : Set ℕ) (a : ℕ → ℂ) : ℝ≥0∞ :=
   ⨆ (N : ℕ) (_ : N ∈ Idx), ENNReal.ofReal ‖a N‖
+
 theorem maximalSupSeminorm_def (Idx : Set ℕ) (a : ℕ → ℂ) :
     maximalSupSeminorm Idx a = ⨆ (N : ℕ) (_ : N ∈ Idx), ENNReal.ofReal ‖a N‖ := rfl
 
@@ -221,6 +227,7 @@ theorem maximalSupSeminorm_def (Idx : Set ℕ) (a : ℕ → ℂ) :
 noncomputable def maximalSupFunctional {X : Type*} (Idx : Set ℕ)
     (A : ℕ → X → ℂ) (x : X) : ℝ≥0∞ :=
   maximalSupSeminorm Idx (fun N ↦ A N x)
+
 @[simp, grind =] theorem maximalSupFunctional_apply {X : Type*} (Idx : Set ℕ)
     (A : ℕ → X → ℂ) (x : X) :
     maximalSupFunctional Idx A x = maximalSupSeminorm Idx (fun N ↦ A N x) := rfl

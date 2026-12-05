@@ -89,44 +89,55 @@ variable (K : Type*) {σ : Type*} [Field K]
 
 /-- The affine *coordinate ring* `K[X] = MvPolynomial σ K ⧸ vanishingIdeal K X`. -/
 abbrev CoordinateRing (X : Set (σ → K)) : Type _ := MvPolynomial σ K ⧸ vanishingIdeal K X
+
 /-- Pointwise evaluation `K[X] →ₐ[K] K` at `x : X`. -/
 @[expose] noncomputable def coordEval (X : Set (σ → K)) (x : X) : CoordinateRing K X →ₐ[K] K :=
   Ideal.Quotient.liftₐ (vanishingIdeal K X) (aeval x.1) fun _ hp ↦
     mem_vanishingIdeal_iff.mp hp x.1 x.2
+
 /-- Definitional formula for `MvPolynomial.coordEval`. -/
 theorem coordEval_def (X : Set (σ → K)) (x : X) :
     coordEval K X x = Ideal.Quotient.liftₐ (vanishingIdeal K X) (aeval x.1) fun _ hp ↦
       mem_vanishingIdeal_iff.mp hp x.1 x.2 := rfl
+
 /-- Evaluation of a polynomial class in `CoordinateRing K X` at `x : X`. -/
 @[simp, grind =]
 theorem coordEval_mk (X : Set (σ → K)) (x : X) (p : MvPolynomial σ K) :
     coordEval K X x (Ideal.Quotient.mk (vanishingIdeal K X) p) = eval x.1 p := by
   simp [coordEval_def]
+
 /-- `MvPolynomial.coordEval K X x` is surjective onto `K`. -/
 theorem coordEval_surjective (X : Set (σ → K)) (x : X) : Function.Surjective (coordEval K X x) :=
   fun c ↦ ⟨Ideal.Quotient.mk (vanishingIdeal K X) (C c), by simp⟩
+
 /-- The maximal ideal `𝔪_x = ker (coordEval K X x)` of `CoordinateRing K X` at `x : X`. -/
 @[expose] noncomputable def coordMaximalIdeal (X : Set (σ → K)) (x : X) :
     Ideal (CoordinateRing K X) := RingHom.ker (coordEval K X x).toRingHom
+
 /-- Definitional formula for `MvPolynomial.coordMaximalIdeal`. -/
 theorem coordMaximalIdeal_def (X : Set (σ → K)) (x : X) :
     coordMaximalIdeal K X x = RingHom.ker (coordEval K X x).toRingHom := rfl
+
 /-- Membership characterization for `MvPolynomial.coordMaximalIdeal`. -/
 @[simp, grind =]
 theorem mem_coordMaximalIdeal_iff {X : Set (σ → K)} {x : X} {a : CoordinateRing K X} :
     a ∈ coordMaximalIdeal K X x ↔ coordEval K X x a = 0 := Iff.rfl
+
 /-- Membership characterization for a polynomial class in `MvPolynomial.coordMaximalIdeal`. -/
 theorem mk_mem_coordMaximalIdeal_iff {X : Set (σ → K)} {x : X} {p : MvPolynomial σ K} :
     Ideal.Quotient.mk (vanishingIdeal K X) p ∈ coordMaximalIdeal K X x ↔ eval x.1 p = 0 := by
   rw [mem_coordMaximalIdeal_iff, coordEval_mk]
+
 /-- `coordMaximalIdeal K X x` is a maximal ideal of `CoordinateRing K X`. -/
 instance isMaximal_coordMaximalIdeal (X : Set (σ → K)) (x : X) :
     (coordMaximalIdeal K X x).IsMaximal :=
   RingHom.ker_isMaximal_of_surjective _ (coordEval_surjective K X x)
+
 /-- For `x : X`, `vanishingIdeal K X ≤ pointVanishingIdeal x.1`. -/
 theorem vanishingIdeal_le_pointVanishingIdeal (X : Set (σ → K)) (x : X) :
     vanishingIdeal K X ≤ pointVanishingIdeal x.1 := fun _ hp ↦ by
   rw [mem_pointVanishingIdeal_iff, ← aeval_eq_eval]; exact mem_vanishingIdeal_iff.mp hp x.1 x.2
+
 /-- `coordMaximalIdeal K X x` equals `(pointVanishingIdeal x.1).map (Ideal.Quotient.mk _)`. -/
 theorem coordMaximalIdeal_eq_map_pointVanishingIdeal (X : Set (σ → K)) (x : X) :
     coordMaximalIdeal K X x =
@@ -134,41 +145,52 @@ theorem coordMaximalIdeal_eq_map_pointVanishingIdeal (X : Set (σ → K)) (x : X
   ext a; obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
   rw [mk_mem_coordMaximalIdeal_iff, ← Ideal.mem_comap,
     Ideal.comap_map_mk (vanishingIdeal_le_pointVanishingIdeal K X x), mem_pointVanishingIdeal_iff]
+
 /-- Pointwise evaluation `R(U) →ₐ[K] K` on the regular function ring at `x : U`. -/
 @[expose] def regularEval (U : Set (σ → K)) (x : U) : RegularFunctionRing K U →ₐ[K] K where
   toFun f := f.1 x
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 /-- Definitional formula for the underlying map of `MvPolynomial.regularEval`. -/
 theorem regularEval_def (U : Set (σ → K)) (x : U) :
     ⇑(regularEval K U x) = fun f : RegularFunctionRing K U ↦ f.1 x := rfl
+
 /-- Action of `MvPolynomial.regularEval` on a regular function. -/
 @[simp, grind =]
 theorem regularEval_apply (U : Set (σ → K)) (x : U) (f : RegularFunctionRing K U) :
     regularEval K U x f = f.1 x := rfl
+
 /-- `MvPolynomial.regularEval K U x` is surjective onto `K`. -/
 theorem regularEval_surjective (U : Set (σ → K)) (x : U) :
     Function.Surjective (regularEval K U x) :=
   fun c ↦ ⟨algebraMap K (RegularFunctionRing K U) c, rfl⟩
+
 /-- The maximal ideal `𝔫_x = ker (regularEval K U x)` of `RegularFunctionRing K U` at `x : U`. -/
 @[expose] def regularMaximalIdeal (U : Set (σ → K)) (x : U) : Ideal (RegularFunctionRing K U) :=
   RingHom.ker (regularEval K U x).toRingHom
+
 /-- Definitional formula for `MvPolynomial.regularMaximalIdeal`. -/
 theorem regularMaximalIdeal_def (U : Set (σ → K)) (x : U) :
     regularMaximalIdeal K U x = RingHom.ker (regularEval K U x).toRingHom := rfl
+
 /-- Membership characterization for `MvPolynomial.regularMaximalIdeal`. -/
 @[simp, grind =]
 theorem mem_regularMaximalIdeal_iff {U : Set (σ → K)} {x : U} {f : RegularFunctionRing K U} :
     f ∈ regularMaximalIdeal K U x ↔ f.1 x = 0 := Iff.rfl
+
 /-- `regularMaximalIdeal K U x` is a maximal ideal of `RegularFunctionRing K U`. -/
 instance isMaximal_regularMaximalIdeal (U : Set (σ → K)) (x : U) :
     (regularMaximalIdeal K U x).IsMaximal :=
   RingHom.ker_isMaximal_of_surjective _ (regularEval_surjective K U x)
+
 /-- The coordinate-ring stalk localization `K[X]_{𝔪_x}` at `x : X`. -/
 abbrev coordStalk (X : Set (σ → K)) (x : X) : Type _ :=
   Localization.AtPrime (coordMaximalIdeal K X x)
+
 /-- The regular-function stalk localization `R(U)_{𝔫_x}` at `x : U`. -/
 abbrev regularStalk (U : Set (σ → K)) (x : U) : Type _ :=
   Localization.AtPrime (regularMaximalIdeal K U x)
+
 /-- The canonical `K`-algebra homomorphism `K[X] →ₐ[K] R(U)` restricting polynomials to `U ⊆ X`. -/
 @[expose] noncomputable def coordToRegular {U X : Set (σ → K)} (hUX : U ⊆ X) :
     CoordinateRing K X →ₐ[K] RegularFunctionRing K U :=
@@ -181,15 +203,18 @@ abbrev regularStalk (U : Set (σ → K)) (x : U) : Type _ :=
       commutes' := fun _ ↦ Subtype.ext (funext fun _ ↦ by simp) }
     fun _ hp ↦ Subtype.ext <| funext fun y ↦ by
       simpa [aeval_eq_eval] using mem_vanishingIdeal_iff.mp hp y.1 (hUX y.2)
+
 /-- Evaluation of `MvPolynomial.coordToRegular` on a polynomial class. -/
 @[simp, grind =]
 theorem coordToRegular_mk_apply {U X : Set (σ → K)} (hUX : U ⊆ X) (p : MvPolynomial σ K) (y : U) :
     (coordToRegular K hUX (Ideal.Quotient.mk (vanishingIdeal K X) p)).1 y = eval y.1 p := rfl
+
 /-- `coordToRegular` intertwines `regularEval` and `coordEval`. -/
 theorem regularEval_coordToRegular {U X : Set (σ → K)} (hUX : U ⊆ X) (x : U)
     (a : CoordinateRing K X) :
     regularEval K U x (coordToRegular K hUX a) = coordEval K X ⟨x.1, hUX x.2⟩ a := by
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a; simp
+
 /-- Canonical `K`-algebra homomorphism `coordStalk K X ⟨x.1, hUX x.2⟩ →ₐ[K] regularStalk K U x`. -/
 noncomputable def coordStalkToRegularStalk {U X : Set (σ → K)} (hUX : U ⊆ X) (x : U) :
     coordStalk K X ⟨x.1, hUX x.2⟩ →ₐ[K] regularStalk K U x :=
@@ -198,6 +223,7 @@ noncomputable def coordStalkToRegularStalk {U X : Set (σ → K)} (hUX : U ⊆ X
     (T := (regularMaximalIdeal K U x).primeCompl) fun a ha ↦ by
       change (coordToRegular K hUX a).1 x ≠ 0
       rw [← regularEval_apply, regularEval_coordToRegular]; exact ha
+
 /-- Action of `MvPolynomial.coordStalkToRegularStalk` on `algebraMap`. -/
 @[simp, grind =]
 theorem coordStalkToRegularStalk_algebraMap {U X : Set (σ → K)} (hUX : U ⊆ X) (x : U)
@@ -307,14 +333,17 @@ theorem coordStalkEquivRegularStalkOpen_algebraMap {U X : Set (σ → K)}
     coordStalkEquivRegularStalkOpen hU x (algebraMap (CoordinateRing K X) _ a) =
       algebraMap (RegularFunctionRing K U) _ (coordToRegular K hU.subset a) :=
   coordStalkToRegularStalk_algebraMap K hU.subset x a
+
 /-- Canonical local `K`-algebra isomorphism `K[X]_{𝔪_x} ≃ₐ[K] R(X)_x`. -/
 @[expose] noncomputable def coordStalkEquivRegularStalk (X : Set (σ → K)) (x : X) :
     coordStalk K X x ≃ₐ[K] regularStalk K X x :=
   coordStalkEquivRegularStalkOpen (isZariskiOpenIn_self X) x
+
 /-- Definitional formula for `MvPolynomial.coordStalkEquivRegularStalk`. -/
 theorem coordStalkEquivRegularStalk_def (X : Set (σ → K)) (x : X) :
     coordStalkEquivRegularStalk X x =
       coordStalkEquivRegularStalkOpen (isZariskiOpenIn_self X) x := rfl
+
 /-- Action of `MvPolynomial.coordStalkEquivRegularStalk` on `algebraMap`. -/
 @[simp, grind =]
 theorem coordStalkEquivRegularStalk_algebraMap (X : Set (σ → K)) (x : X)
@@ -322,12 +351,14 @@ theorem coordStalkEquivRegularStalk_algebraMap (X : Set (σ → K)) (x : X)
     coordStalkEquivRegularStalk X x (algebraMap (CoordinateRing K X) _ a) =
       algebraMap (RegularFunctionRing K X) _ (coordToRegular K Subset.rfl a) :=
   coordStalkEquivRegularStalkOpen_algebraMap (isZariskiOpenIn_self X) x a
+
 /-- For a Zariski-open subset `U ⊆ X` and `x : U`, `R(X)_x ≃ₐ[K] R(U)_x`. -/
 noncomputable def regularStalkEquivRegularStalkOpen {U X : Set (σ → K)}
     (hU : IsZariskiOpenIn U X) (x : U) :
     regularStalk K X ⟨x.1, hU.subset x.2⟩ ≃ₐ[K] regularStalk K U x :=
   (coordStalkEquivRegularStalk X ⟨x.1, hU.subset x.2⟩).symm.trans
     (coordStalkEquivRegularStalkOpen hU x)
+
 /-- Canonical `K`-algebra isomorphism `ResidueField (coordStalk K X x) ≃ₐ[K] K`. -/
 noncomputable def coordStalkResidueFieldEquiv (X : Set (σ → K)) (x : X) :
     IsLocalRing.ResidueField (coordStalk K X x) ≃ₐ[K] K := by
@@ -344,6 +375,7 @@ noncomputable def coordStalkResidueFieldEquiv (X : Set (σ → K)) (x : X) :
     IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective _ hev_surj)
   exact (Ideal.quotientEquivAlgOfEq K hker.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective hev_surj)
+
 /-- The residue field of `coordStalk K X x` is formally smooth over `K`. -/
 theorem formallySmooth_residueField_coordStalk (X : Set (σ → K)) (x : X) :
     Algebra.FormallySmooth K (IsLocalRing.ResidueField (coordStalk K X x)) :=
@@ -376,18 +408,22 @@ variable (K) in
 /-- A point `x : X` is *nonsingular* in `X` if `R(X)_x` is a regular local ring. -/
 @[expose] def IsNonsingularAt (X : Set (σ → K)) (x : X) : Prop :=
   IsRegularLocalRing (regularStalk K X x)
+
 variable (K) in
 /-- Definitional formula for `MvPolynomial.IsNonsingularAt`. -/
 theorem isNonsingularAt_def (X : Set (σ → K)) (x : X) :
     IsNonsingularAt K X x = IsRegularLocalRing (regularStalk K X x) := rfl
+
 /-- Characterization of `MvPolynomial.IsNonsingularAt` via `regularStalk`. -/
 @[grind =]
 theorem isNonsingularAt_iff {X : Set (σ → K)} {x : X} :
     IsNonsingularAt K X x ↔ IsRegularLocalRing (regularStalk K X x) := Iff.rfl
+
 /-- `x : X` is nonsingular iff `K[X]_{𝔪_x}` is a regular local ring. -/
 theorem isNonsingularAt_iff_isRegularLocalRing_coordStalk {X : Set (σ → K)} {x : X} :
     IsNonsingularAt K X x ↔ IsRegularLocalRing (coordStalk K X x) :=
   (isRegularLocalRing_iff_of_ringEquiv (coordStalkEquivRegularStalk X x).toRingEquiv).symm
+
 /-- `x : X` is nonsingular iff the quotient of `Localization.AtPrime (pointVanishingIdeal x.1)` by
 the extended vanishing ideal of `X` is a regular local ring. -/
 theorem isNonsingularAt_iff_isRegularLocalRing_quotient_localization {X : Set (σ → K)} {x : X} :
@@ -398,64 +434,79 @@ theorem isNonsingularAt_iff_isRegularLocalRing_quotient_localization {X : Set (�
             (algebraMap (MvPolynomial σ K) (Localization.AtPrime (pointVanishingIdeal x.1)))) :=
   isNonsingularAt_iff_isRegularLocalRing_coordStalk.trans
     (isRegularLocalRing_iff_of_ringEquiv (coordStalkRingEquivQuotientLocalization X x))
+
 variable (K) in
 /-- A subset `X : Set (σ → K)` is *nonsingular* if every point `x : X` is nonsingular in `X`. -/
 @[expose] def IsNonsingular (X : Set (σ → K)) : Prop := ∀ x : X, IsNonsingularAt K X x
+
 variable (K) in
 /-- Definitional formula for `MvPolynomial.IsNonsingular`. -/
 theorem isNonsingular_def (X : Set (σ → K)) :
     IsNonsingular K X = ∀ x : X, IsNonsingularAt K X x := rfl
+
 /-- Pointwise characterization of `MvPolynomial.IsNonsingular`. -/
 @[grind =]
 theorem isNonsingular_iff {X : Set (σ → K)} :
     IsNonsingular K X ↔ ∀ x : X, IsNonsingularAt K X x := Iff.rfl
+
 variable (K) in
 /-- A subset `U ⊆ X` is a *nonsingular Zariski-open subset of `X`* if `U` is Zariski-open in `X`
 and every point of `U` is nonsingular in `X`. -/
 @[expose] def IsNonsingularOpen (U X : Set (σ → K)) : Prop :=
   IsZariskiOpenIn U X ∧ ∀ x : X, x.1 ∈ U → IsNonsingularAt K X x
+
 variable (K) in
 /-- Definitional formula for `MvPolynomial.IsNonsingularOpen`. -/
 theorem isNonsingularOpen_def (U X : Set (σ → K)) :
     IsNonsingularOpen K U X =
       (IsZariskiOpenIn U X ∧ ∀ x : X, x.1 ∈ U → IsNonsingularAt K X x) := rfl
+
 /-- Characterization of `MvPolynomial.IsNonsingularOpen`. -/
 @[grind =]
 theorem isNonsingularOpen_iff {U X : Set (σ → K)} :
     IsNonsingularOpen K U X ↔
       IsZariskiOpenIn U X ∧ ∀ x : X, x.1 ∈ U → IsNonsingularAt K X x := Iff.rfl
+
 /-- A nonsingular open subset `U` of `X` is Zariski-open in `X`. -/
 theorem IsNonsingularOpen.isZariskiOpenIn {U X : Set (σ → K)} (hU : IsNonsingularOpen K U X) :
     IsZariskiOpenIn U X := hU.1
+
 /-- A nonsingular open subset `U` of `X` is contained in `X`. -/
 theorem IsNonsingularOpen.subset {U X : Set (σ → K)} (hU : IsNonsingularOpen K U X) : U ⊆ X :=
   hU.1.subset
+
 /-- Every point `x : U` of a nonsingular open subset `U` of `X` is nonsingular in `X`. -/
 theorem IsNonsingularOpen.isNonsingularAt {U X : Set (σ → K)} (hU : IsNonsingularOpen K U X)
     (x : U) : IsNonsingularAt K X ⟨x.1, hU.subset x.2⟩ := hU.2 ⟨x.1, hU.subset x.2⟩ x.2
+
 /-- Every Zariski-open subset of a nonsingular set `X` is a nonsingular open subset of `X`. -/
 theorem IsNonsingular.isNonsingularOpen {U X : Set (σ → K)} (hX : IsNonsingular K X)
     (hU : IsZariskiOpenIn U X) : IsNonsingularOpen K U X := ⟨hU, fun x _ ↦ hX x⟩
+
 /-- `X` is a nonsingular open subset of itself iff `X` is nonsingular. -/
 @[simp]
 theorem isNonsingularOpen_self_iff {X : Set (σ → K)} :
     IsNonsingularOpen K X X ↔ IsNonsingular K X :=
   ⟨fun h x ↦ h.2 x x.2, fun h ↦ h.isNonsingularOpen (isZariskiOpenIn_self X)⟩
+
 /-- For a Zariski-open `U ⊆ X` and `x : U`, `x` is nonsingular in `X` iff `R(U)_x` is regular. -/
 theorem isNonsingularAt_iff_isRegularLocalRing_regularStalk_of_isZariskiOpenIn {U X : Set (σ → K)}
     (hU : IsZariskiOpenIn U X) (x : U) :
     IsNonsingularAt K X ⟨x.1, hU.subset x.2⟩ ↔ IsRegularLocalRing (regularStalk K U x) :=
   isRegularLocalRing_iff_of_ringEquiv (regularStalkEquivRegularStalkOpen hU x).toRingEquiv
+
 /-- Every Zariski-open subset `U ⊆ X` of a nonsingular set `X` has regular stalks `R(U)_x`. -/
 theorem isRegularLocalRing_regularStalk_of_isZariskiOpenIn {U X : Set (σ → K)}
     (hU : IsZariskiOpenIn U X) (hX : IsNonsingular K X) (x : U) :
     IsRegularLocalRing (regularStalk K U x) :=
   (isNonsingularAt_iff_isRegularLocalRing_regularStalk_of_isZariskiOpenIn hU x).mp
     (hX ⟨x.1, hU.subset x.2⟩)
+
 variable (K) in
 /-- The local Krull dimension `dim (K[X]_{𝔪_x}) : ℕ` of `X` at `x : X`. -/
 @[expose] noncomputable def localKrullDim (X : Set (σ → K)) (x : X) : ℕ :=
   ((ringKrullDim (coordStalk K X x)).unbotD 0).toNat
+
 variable (K) in
 /-- Definitional formula for `MvPolynomial.localKrullDim`. -/
 theorem localKrullDim_def (X : Set (σ → K)) (x : X) :
@@ -478,16 +529,19 @@ theorem ringKrullDim_coordStalk_eq_localKrullDim [Finite σ] (X : Set (σ → K)
     (WithBot.coe_le_coe.mp (ha ▸ ringKrullDim_coordStalk_le_natCard X x)) (ENat.natCast_lt_top _)
   obtain ⟨n, rfl⟩ := ENat.ne_top_iff_exists.mp halt.ne
   rw [localKrullDim_def, ← ha]; simp
+
 /-- When `σ` is finite, `ringKrullDim (regularStalk K X x)` equals `localKrullDim K X x`. -/
 theorem ringKrullDim_regularStalk_eq_localKrullDim [Finite σ] (X : Set (σ → K)) (x : X) :
     ringKrullDim (regularStalk K X x) = localKrullDim K X x := by
   rw [← ringKrullDim_eq_of_ringEquiv (coordStalkEquivRegularStalk X x).toRingEquiv,
     ringKrullDim_coordStalk_eq_localKrullDim]
+
 /-- When `σ` is finite, `localKrullDim K X x ≤ Fintype.card σ`. -/
 theorem localKrullDim_le_card [Fintype σ] (X : Set (σ → K)) (x : X) :
     localKrullDim K X x ≤ Fintype.card σ := by
   have hle := ringKrullDim_coordStalk_le_natCard X x
   rw [ringKrullDim_coordStalk_eq_localKrullDim, Nat.card_eq_fintype_card] at hle; exact_mod_cast hle
+
 /-- At a nonsingular point `x : X`, the coordinate stalk `coordStalk K X x` is an integral
 domain. -/
 theorem IsNonsingularAt.isDomain_coordStalk {X : Set (σ → K)} {x : X}
@@ -807,11 +861,13 @@ variable {K σ τ : Type*} [Field K]
     (hF : IsRegularMap F) : RegularFunctionRing K V →ₐ[K] RegularFunctionRing K U where
   toFun g := ⟨g.1 ∘ F, g.2.comp_isRegularMap hF⟩
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 /-- Action of `MvPolynomial.regularPullback` at a point `x : U`. -/
 @[simp, grind =]
 theorem regularPullback_apply {U : Set (σ → K)} {V : Set (τ → K)} {F : U → V}
     (hF : IsRegularMap F) (g : RegularFunctionRing K V) (x : U) :
     (regularPullback hF g).1 x = g.1 (F x) := rfl
+
 /-- Induced local `K`-algebra homomorphism `R(V)_y →ₐ[K] R(U)_x` along `F : U → V` (`F x = y`). -/
 noncomputable def regularStalkPullback {U : Set (σ → K)} {V : Set (τ → K)} {F : U → V}
     (hF : IsRegularMap F) (x : U) {y : V} (hy : F x = y) :
@@ -820,6 +876,7 @@ noncomputable def regularStalkPullback {U : Set (σ → K)} {V : Set (τ → K)}
     (M := (regularMaximalIdeal K V y).primeCompl)
     (T := (regularMaximalIdeal K U x).primeCompl)
     fun g hg ↦ by simpa [Ideal.primeCompl, hy] using hg
+
 /-- Action of `MvPolynomial.regularStalkPullback` on `algebraMap`. -/
 @[simp, grind =]
 theorem regularStalkPullback_algebraMap {U : Set (σ → K)} {V : Set (τ → K)} {F : U → V}
@@ -827,6 +884,7 @@ theorem regularStalkPullback_algebraMap {U : Set (σ → K)} {V : Set (τ → K)
     regularStalkPullback hF x hy (algebraMap (RegularFunctionRing K V) _ g) =
       algebraMap (RegularFunctionRing K U) _ (regularPullback hF g) :=
   localizationMapAlgHom_algebraMap _ _ g
+
 /-- Contravariant functoriality of `MvPolynomial.regularStalkPullback` under composition. -/
 theorem regularStalkPullback_comp {μ : Type*} {U : Set (σ → K)} {V : Set (τ → K)}
     {W : Set (μ → K)} {F : U → V} {G : V → W} (hF : IsRegularMap F) (hG : IsRegularMap G)
@@ -835,6 +893,7 @@ theorem regularStalkPullback_comp {μ : Type*} {U : Set (σ → K)} {V : Set (τ
       regularStalkPullback (hG.comp hF) x (by rw [Function.comp_apply, hy, hz]) :=
   localization_algHom_ext (regularMaximalIdeal K W z).primeCompl fun g ↦ by
     simp only [AlgHom.comp_apply, regularStalkPullback_algebraMap]; rfl
+
 /-- If `r ∘ i = id` for regular maps `i : U → V` and `r : V → U`, the induced stalk homomorphisms
 compose to `AlgHom.id`. -/
 theorem regularStalkPullback_comp_of_leftInverse {U : Set (σ → K)} {V : Set (τ → K)}
@@ -846,6 +905,7 @@ theorem regularStalkPullback_comp_of_leftInverse {U : Set (σ → K)} {V : Set (
   localization_algHom_ext (regularMaximalIdeal K U x).primeCompl fun g ↦ by
     simp only [AlgHom.comp_apply, regularStalkPullback_algebraMap, AlgHom.id_apply]
     exact congrArg (algebraMap _ _) (Subtype.ext (funext fun u ↦ congrArg g.1 (congrFun hri u)))
+
 /-- A biregular bijection between `U` and `V` induces `R(V)_{i x} ≃ₐ[K] R(U)_x`. -/
 noncomputable def regularStalkEquivOfBiregular {U : Set (σ → K)} {V : Set (τ → K)}
     {i : U → V} {r : V → U} (hi : IsRegularMap i) (hr : IsRegularMap r)
@@ -857,6 +917,7 @@ noncomputable def regularStalkEquivOfBiregular {U : Set (σ → K)} {V : Set (τ
     (localization_algHom_ext (regularMaximalIdeal K V (i x)).primeCompl fun g ↦ by
       simp only [AlgHom.comp_apply, regularStalkPullback_algebraMap, AlgHom.id_apply]
       exact congrArg (algebraMap _ _) (Subtype.ext (funext fun v ↦ congrArg g.1 (congrFun hir v))))
+
 /-- Pointwise invariance of `IsNonsingularAt` under a biregular bijection between open subsets. -/
 theorem isNonsingularAt_iff_of_biregular_open {U X : Set (σ → K)} {V Y : Set (τ → K)}
     (hU : IsZariskiOpenIn U X) (hV : IsZariskiOpenIn V Y) {i : U → V} {r : V → U}
@@ -867,6 +928,7 @@ theorem isNonsingularAt_iff_of_biregular_open {U X : Set (σ → K)} {V Y : Set 
     isNonsingularAt_iff_isRegularLocalRing_regularStalk_of_isZariskiOpenIn hV (i x)]
   exact (isRegularLocalRing_iff_of_ringEquiv
     (regularStalkEquivOfBiregular hi hr hri hir x).toRingEquiv).symm
+
 /-- Invariance of `localKrullDim` under a biregular bijection between Zariski-open subsets. -/
 theorem localKrullDim_eq_of_biregular_open {U X : Set (σ → K)} {V Y : Set (τ → K)}
     (hU : IsZariskiOpenIn U X) (hV : IsZariskiOpenIn V Y) {i : U → V} {r : V → U}
@@ -877,6 +939,7 @@ theorem localKrullDim_eq_of_biregular_open {U X : Set (σ → K)} {V Y : Set (τ
       ((regularStalkEquivOfBiregular hi hr hri hir x).symm.trans
         (coordStalkEquivRegularStalkOpen hV (i x)).symm)
   simp only [localKrullDim_def, ringKrullDim_eq_of_ringEquiv e.toRingEquiv]
+
 /-- Pointwise invariance of `IsNonsingularAt` under a biregular bijection. -/
 theorem isNonsingularAt_iff_of_biregular {X : Set (σ → K)} {Y : Set (τ → K)}
     {i : X → Y} {r : Y → X} (hi : IsRegularMap i) (hr : IsRegularMap r)
@@ -884,6 +947,7 @@ theorem isNonsingularAt_iff_of_biregular {X : Set (σ → K)} {Y : Set (τ → K
     IsNonsingularAt K X x ↔ IsNonsingularAt K Y (i x) :=
   isNonsingularAt_iff_of_biregular_open (isZariskiOpenIn_self X) (isZariskiOpenIn_self Y)
     hi hr hri hir x
+
 /-- Global invariance of `IsNonsingular` under a biregular bijection. -/
 theorem isNonsingular_iff_of_biregular {X : Set (σ → K)} {Y : Set (τ → K)}
     {i : X → Y} {r : Y → X} (hi : IsRegularMap i) (hr : IsRegularMap r)
@@ -892,6 +956,7 @@ theorem isNonsingular_iff_of_biregular {X : Set (σ → K)} {Y : Set (τ → K)}
       have hy : i (r y) = y := congrFun hir y
       rw [← hy]; exact (isNonsingularAt_iff_of_biregular hi hr hri hir (r y)).mp (hX (r y)),
     fun hY x ↦ (isNonsingularAt_iff_of_biregular hi hr hri hir x).mpr (hY (i x))⟩
+
 /-- Invariance of `localKrullDim` under a biregular bijection. -/
 theorem localKrullDim_eq_of_biregular {X : Set (σ → K)} {Y : Set (τ → K)}
     {i : X → Y} {r : Y → X} (hi : IsRegularMap i) (hr : IsRegularMap r)
@@ -914,11 +979,13 @@ theorem isNonsingularAt_preimage_comp_equiv_iff (e : σ ≃ τ) (X : Set (σ →
     IsNonsingularAt K ((· ∘ e) ⁻¹' X) x ↔ IsNonsingularAt K X ⟨x.1 ∘ e, x.2⟩ :=
   let ⟨hi, hr, hri, hir⟩ := preimage_comp_equiv_biregular (K := K) e X
   isNonsingularAt_iff_of_biregular hi hr hri hir x
+
 /-- Global invariance of `IsNonsingular` under coordinate reindexing `e : σ ≃ τ`. -/
 theorem isNonsingular_preimage_comp_equiv_iff (e : σ ≃ τ) (X : Set (σ → K)) :
     IsNonsingular K ((· ∘ e) ⁻¹' X) ↔ IsNonsingular K X :=
   let ⟨hi, hr, hri, hir⟩ := preimage_comp_equiv_biregular (K := K) e X
   isNonsingular_iff_of_biregular hi hr hri hir
+
 /-- Invariance of `localKrullDim` under coordinate reindexing `e : σ ≃ τ`. -/
 theorem localKrullDim_preimage_comp_equiv (e : σ ≃ τ) (X : Set (σ → K)) (x : (· ∘ e) ⁻¹' X) :
     localKrullDim K ((· ∘ e) ⁻¹' X) x = localKrullDim K X ⟨x.1 ∘ e, x.2⟩ :=

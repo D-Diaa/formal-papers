@@ -67,8 +67,10 @@ namespace Cart
 
 /-- Construct a `Cart` object from `k : ℕ` and an open subset `U ⊆ EuclideanSpace ℝ (Fin k)`. -/
 abbrev of (k : ℕ) (U : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin k))) : Cart := ⟨k, U⟩
+
 /-- Full Euclidean space `EuclideanSpace ℝ (Fin k)` viewed as an object of `Cart`. -/
 abbrev univ (k : ℕ) : Cart := ⟨k, ⊤⟩
+
 /-- Equivalence identifying `Cart` with `(k : ℕ) × TopologicalSpace.Opens (EuclideanSpace ℝ (Fin
 k))`.
 -/
@@ -99,20 +101,27 @@ instance instConcreteCategory :
 
 /-- Convert a morphism in `Cart` back into a `DSmoothMap`. -/
 abbrev Hom.hom {U V : Cart} (f : Hom U V) := ConcreteCategory.hom (C := Cart) f
+
 /-- Typecheck a `DSmoothMap U.opens V.opens` as a morphism in `Cart`. -/
 abbrev ofHom {U V : Cart} (f : DSmoothMap U.opens V.opens) : U ⟶ V :=
   ConcreteCategory.ofHom (C := Cart) f
 
 @[simp] theorem hom_id {U : Cart} : (𝟙 U : U ⟶ U).hom = DSmoothMap.id U.opens := rfl
+
 @[simp] theorem hom_comp {U V W : Cart} (f : U ⟶ V) (g : V ⟶ W) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[ext] theorem hom_ext {U V : Cart} {f g : U ⟶ V} (hf : f.hom = g.hom) : f = g := Hom.ext hf
+
 /-- Pointwise extensionality for morphisms in `Cart`. -/
 theorem hom_ext_apply {U V : Cart} {f g : U ⟶ V} (w : ∀ x : U.opens, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[simp] theorem ofHom_id {U : Cart} : ofHom (DSmoothMap.id U.opens) = 𝟙 U := rfl
+
 @[simp] theorem ofHom_comp {U V W : Cart} (f : DSmoothMap U.opens V.opens)
     (g : DSmoothMap V.opens W.opens) : ofHom (g.comp f) = ofHom f ≫ ofHom g := rfl
+
 @[simp] theorem ofHom_apply {U V : Cart} (f : DSmoothMap U.opens V.opens) (x : U.opens) :
     (ofHom f) x = f x := rfl
 
@@ -230,8 +239,10 @@ instance instConcreteCategory : ConcreteCategory.{0} (PlotCat X) HomSubtype wher
   ofHom f := ⟨Cart.ofHom f.1, f.2⟩
 
 @[simp] theorem hom'_id (p : PlotCat X) : (𝟙 p : p ⟶ p).hom' = 𝟙 p.dom := rfl
+
 @[simp] theorem hom'_comp {p q r : PlotCat X} (f : p ⟶ q) (g : q ⟶ r) :
     (f ≫ g).hom' = f.hom' ≫ g.hom' := rfl
+
 @[simp] theorem eqToHom_hom' {p q : PlotCat X} (h : p = q) :
     (eqToHom h).hom' = eqToHom (congrArg PlotCat.dom h) := by subst h; rfl
 
@@ -255,6 +266,7 @@ def _root_.Diffeology.plotDomainFunctor (X : Type u) [DiffeologicalSpace X] : Pl
 
 @[simp] theorem _root_.Diffeology.plotDomainFunctor_obj {X : Type u} [DiffeologicalSpace X]
     (p : PlotCat X) : (plotDomainFunctor X).obj p = p.dom := rfl
+
 @[simp] theorem _root_.Diffeology.plotDomainFunctor_map {X : Type u} [DiffeologicalSpace X]
     {p q : PlotCat X} (f : p ⟶ q) : (plotDomainFunctor X).map f = f.hom' := rfl
 
@@ -267,9 +279,11 @@ def postcomp {X : Type u} {Y : Type v} [DiffeologicalSpace X] [DiffeologicalSpac
 @[simp] theorem postcomp_obj {X : Type u} {Y : Type v} [DiffeologicalSpace X]
     [DiffeologicalSpace Y] (f : DSmoothMap X Y) (p : PlotCat X) :
     (postcomp f).obj p = ⟨p.dom, f.comp p.map⟩ := rfl
+
 @[simp] theorem postcomp_map_hom' {X : Type u} {Y : Type v} [DiffeologicalSpace X]
     [DiffeologicalSpace Y] (f : DSmoothMap X Y) {p q : PlotCat X} (g : p ⟶ q) :
     ((postcomp f).map g).hom' = g.hom' := rfl
+
 /-- Postcomposition commutes strictly with `plotDomainFunctor`. -/
 theorem postcomp_comp_plotDomainFunctor {X : Type u} {Y : Type v} [DiffeologicalSpace X]
     [DiffeologicalSpace Y] (f : DSmoothMap X Y) :
@@ -313,8 +327,10 @@ instance instCategory : Category.{0, u} (EqualizerPlotCat V V₁ V₂) where
     by rw [Cart.hom_comp, ← DSmoothMap.comp_assoc, g.comm_snd, f.comm_snd]⟩
 
 @[simp] theorem hom'_id (p : EqualizerPlotCat V V₁ V₂) : (𝟙 p : p ⟶ p).hom' = 𝟙 p.dom := rfl
+
 @[simp] theorem hom'_comp {p q r : EqualizerPlotCat V V₁ V₂} (f : p ⟶ q) (g : q ⟶ r) :
     (f ≫ g).hom' = f.hom' ≫ g.hom' := rfl
+
 @[simp] theorem eqToHom_hom' {p q : EqualizerPlotCat V V₁ V₂} (h : p = q) :
     (eqToHom h).hom' = eqToHom (congrArg EqualizerPlotCat.dom h) := by subst h; rfl
 
@@ -356,8 +372,10 @@ def domProjRight : PlotCat V₁ × PlotCat V₂ ⥤ Cart :=
 
 private lemma prod_comp_fst {C D : Type*} [Category C] [Category D] {x y z : C × D}
     (f : x ⟶ y) (g : y ⟶ z) : (f ≫ g).1 = f.1 ≫ g.1 := rfl
+
 private lemma eqToHom_prod_fst {C D : Type*} [Category C] [Category D] {x y : C × D} (h : x = y) :
     (eqToHom h).1 = eqToHom (congrArg Prod.fst h) := by subst h; rfl
+
 private lemma prod_eqToHom_comp_eq {C D : Type*} [Category C] [Category D] {x y x' y' : C × D}
     (hx : x = x') (hy : y = y') (f : x ⟶ y) (g : x' ⟶ y')
     (h1 : f.1 = eqToHom (congrArg Prod.fst hx) ≫ g.1 ≫ eqToHom (congrArg Prod.fst hy).symm)
@@ -572,8 +590,10 @@ def addPlotFunctor : EqualizerPlotCat V V₁ V₂ ⥤ PlotCat V where
 
 @[simp] theorem addPlotFunctor_obj (p : EqualizerPlotCat V V₁ V₂) :
     (addPlotFunctor V V₁ V₂).obj p = ⟨p.dom, p.sumMap V V₁ V₂⟩ := rfl
+
 @[simp] theorem addPlotFunctor_map_hom' {p q : EqualizerPlotCat V V₁ V₂} (f : p ⟶ q) :
     ((addPlotFunctor V V₁ V₂).map f).hom' = f.hom' := rfl
+
 /-- `addPlotFunctor` intertwines the domain forgetful functors into `Cart`. -/
 theorem addPlotFunctor_comp_plotDomainFunctor :
     addPlotFunctor V V₁ V₂ ⋙ plotDomainFunctor V =

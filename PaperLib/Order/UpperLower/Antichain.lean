@@ -98,11 +98,14 @@ instance instSetLike : SetLike (Antichain α) α where
 
 /-- Extensionality for bundled antichains via membership. -/
 @[ext] theorem ext {A B : Antichain α} (h : ∀ a, a ∈ A ↔ a ∈ B) : A = B := SetLike.ext h
+
 /-- The carrier field of a bundled antichain coincides with its set coercion. -/
 @[simp] lemma carrier_eq_coe (A : Antichain α) : A.carrier = (A : Set α) := rfl
+
 /-- Coercion of a constructed bundled antichain recovers its underlying set. -/
 @[simp, norm_cast]
 lemma coe_mk (s : Set α) (hs : IsAntichain (· ≤ ·) s) : ((⟨s, hs⟩ : Antichain α) : Set α) = s := rfl
+
 /-- Membership in a constructed bundled antichain agrees with membership in its underlying set. -/
 @[simp, grind =] lemma mem_mk {s : Set α} (hs : IsAntichain (· ≤ ·) s) {a : α} :
     a ∈ (⟨s, hs⟩ : Antichain α) ↔ a ∈ s := Iff.rfl
@@ -119,8 +122,10 @@ def singleton (a : α) : Antichain α := ⟨{a}, IsAntichain.singleton⟩
 
 /-- Definitional unfolding of `Order.Antichain.singleton`. -/
 lemma singleton_def (a : α) : singleton a = ⟨{a}, IsAntichain.singleton⟩ := rfl
+
 /-- The underlying set of `Order.Antichain.singleton a` is `{a}`. -/
 @[simp, norm_cast, grind =] lemma coe_singleton (a : α) : (singleton a : Set α) = {a} := rfl
+
 /-- Membership criterion for `Order.Antichain.singleton`. -/
 @[simp, grind =] lemma mem_singleton_iff {a b : α} : a ∈ singleton b ↔ a = b := Iff.rfl
 
@@ -149,17 +154,22 @@ lemma dual_def : (dual : Antichain α ≃ Antichain αᵒᵈ) =
 /-- Underlying set of `Order.Antichain.dual A`. -/
 @[simp, norm_cast, grind =]
 lemma coe_dual (A : Antichain α) : (dual A : Set αᵒᵈ) = ofDual ⁻¹' (A : Set α) := rfl
+
 /-- Underlying set of `Order.Antichain.dual.symm A`. -/
 @[simp, norm_cast, grind =]
 lemma coe_dual_symm (A : Antichain αᵒᵈ) : (dual.symm A : Set α) = toDual ⁻¹' (A : Set αᵒᵈ) := rfl
+
 /-- Membership criterion for `Order.Antichain.dual A`. -/
 @[simp, grind =] lemma mem_dual_iff {A : Antichain α} {x : αᵒᵈ} : x ∈ dual A ↔ ofDual x ∈ A :=
   Iff.rfl
+
 /-- Membership criterion for `Order.Antichain.dual.symm A`. -/
 @[simp, grind =] lemma mem_dual_symm_iff {A : Antichain αᵒᵈ} {x : α} :
     x ∈ dual.symm A ↔ toDual x ∈ A := Iff.rfl
+
 /-- Action of `Order.Antichain.dual` on a singleton antichain. -/
 @[simp] lemma dual_singleton (a : α) : dual (singleton a) = singleton (toDual a) := rfl
+
 /-- Action of `Order.Antichain.dual.symm` on a singleton antichain. -/
 @[simp] lemma dual_symm_singleton (a : αᵒᵈ) : dual.symm (singleton a) = singleton (ofDual a) := rfl
 
@@ -181,25 +191,32 @@ lemma map_def (e : α ≃o β) : map e =
 /-- Underlying set of `Order.Antichain.map e A`. -/
 @[simp, norm_cast, grind =]
 lemma coe_map (e : α ≃o β) (A : Antichain α) : (map e A : Set β) = e '' (A : Set α) := rfl
+
 /-- Underlying set of `(Order.Antichain.map e).symm B`. -/
 @[simp, norm_cast, grind =]
 lemma coe_map_symm (e : α ≃o β) (B : Antichain β) : (map e).symm B = e ⁻¹' (B : Set β) := rfl
+
 /-- Membership criterion for `Order.Antichain.map e A`. -/
 @[simp, grind =] lemma mem_map_iff {e : α ≃o β} {A : Antichain α} {b : β} :
     b ∈ map e A ↔ e.symm b ∈ A :=
   ⟨fun ⟨a, ha, hab⟩ ↦ hab ▸ (e.symm_apply_apply a).symm ▸ ha,
     fun hb ↦ ⟨e.symm b, hb, e.apply_symm_apply b⟩⟩
+
 /-- Membership criterion for `(Order.Antichain.map e).symm B`. -/
 @[grind =] lemma mem_map_symm_iff {e : α ≃o β} {B : Antichain β} {a : α} :
     a ∈ (map e).symm B ↔ e a ∈ B := Iff.rfl
+
 /-- The inverse of `Order.Antichain.map e` equals `Order.Antichain.map e.symm`. -/
 @[simp] lemma map_symm (e : α ≃o β) : (map e).symm = map e.symm := by
   ext B a; simp [mem_map_symm_iff]
+
 /-- Functoriality of `Order.Antichain.map` on the identity order isomorphism. -/
 @[simp] lemma map_refl : map (OrderIso.refl α) = Equiv.refl (Antichain α) := by ext A a; simp
+
 /-- Functoriality of `Order.Antichain.map` on compositions of order isomorphisms. -/
 @[simp] lemma map_trans (e₁ : α ≃o β) (e₂ : β ≃o γ) :
     map (e₁.trans e₂) = (map e₁).trans (map e₂) := by ext A c; simp
+
 /-- Action of `Order.Antichain.map e` on a singleton antichain. -/
 @[simp] lemma map_singleton (e : α ≃o β) (a : α) : map e (singleton a) = singleton (e a) := by
   ext b; simp [OrderIso.symm_apply_eq]
@@ -237,23 +254,31 @@ instance instInhabited : Inhabited (Antichain α) := ⟨⊥⟩
 
 /-- Definitional unfolding of the bottom element `⊥ : Order.Antichain α`. -/
 lemma bot_def : (⊥ : Antichain α) = ⟨∅, IsAntichain.empty⟩ := rfl
+
 /-- The underlying set of `⊥ : Order.Antichain α` is empty. -/
 @[simp, norm_cast, grind =] lemma coe_bot : ((⊥ : Antichain α) : Set α) = ∅ := rfl
+
 /-- No element belongs to `⊥ : Order.Antichain α`. -/
 @[simp] lemma notMem_bot {a : α} : a ∉ (⊥ : Antichain α) := id
+
 /-- An antichain's underlying set is empty if and only if it equals `⊥`. -/
 @[simp] lemma coe_eq_empty {A : Antichain α} : (A : Set α) = ∅ ↔ A = ⊥ := by
   rw [← coe_bot, SetLike.coe_set_eq]
+
 /-- An antichain's underlying set is nonempty if and only if it is not `⊥`. -/
 @[simp] lemma coe_nonempty {A : Antichain α} : (A : Set α).Nonempty ↔ A ≠ ⊥ :=
   Set.nonempty_iff_ne_empty.trans coe_eq_empty.not
+
 /-- Every singleton antichain is nonzero (`≠ ⊥`). -/
 @[simp] lemma singleton_ne_bot (a : α) : singleton a ≠ ⊥ :=
   coe_nonempty.mp (Set.singleton_nonempty a)
+
 /-- `Order.Antichain.dual` maps `⊥` to `⊥`. -/
 @[simp] lemma dual_bot : dual (⊥ : Antichain α) = ⊥ := rfl
+
 /-- `Order.Antichain.dual.symm` maps `⊥` to `⊥`. -/
 @[simp] lemma dual_symm_bot : dual.symm (⊥ : Antichain αᵒᵈ) = ⊥ := rfl
+
 /-- `Order.Antichain.map e` maps `⊥` to `⊥`. -/
 @[simp] lemma map_bot (e : α ≃o β) : map e (⊥ : Antichain α) = ⊥ := by ext b; simp
 
@@ -269,6 +294,7 @@ theorem lowerClosure_le_lowerClosure_iff {A B : Antichain α} :
 /-- Domination criterion for a singleton antichain `singleton a ≤ B`. -/
 @[simp, grind =] lemma singleton_le_iff {a : α} {B : Antichain α} :
     singleton a ≤ B ↔ ∃ b ∈ B, a ≤ b := by simp [le_iff]
+
 /-- Domination between singleton antichains reduces to the underlying order. -/
 @[grind =] lemma singleton_le_singleton_iff {a b : α} :
     singleton a ≤ singleton b ↔ a ≤ b := by simp
@@ -287,17 +313,22 @@ def mapOrderIso (e : α ≃o β) : Antichain α ≃o Antichain β where
 
 /-- Definitional unfolding of `Order.Antichain.mapOrderIso`. -/
 lemma mapOrderIso_def (e : α ≃o β) : (mapOrderIso e).toEquiv = map e := rfl
+
 /-- Evaluation of `Order.Antichain.mapOrderIso e` agrees with `Order.Antichain.map e`. -/
 @[simp] lemma mapOrderIso_apply (e : α ≃o β) (A : Antichain α) : mapOrderIso e A = map e A := rfl
+
 /-- Evaluation of `(Order.Antichain.mapOrderIso e).symm` agrees with `(map e).symm`. -/
 @[simp] lemma mapOrderIso_symm_apply (e : α ≃o β) (B : Antichain β) :
     (mapOrderIso e).symm B = (map e).symm B := rfl
+
 /-- The inverse of `Order.Antichain.mapOrderIso e` is `mapOrderIso e.symm`. -/
 @[simp] lemma mapOrderIso_symm (e : α ≃o β) : (mapOrderIso e).symm = mapOrderIso e.symm := by
   ext B a; simp
+
 /-- Functoriality of `Order.Antichain.mapOrderIso` on the identity order isomorphism. -/
 @[simp] lemma mapOrderIso_refl : mapOrderIso (OrderIso.refl α) = OrderIso.refl (Antichain α) := by
   ext A a; simp
+
 /-- Functoriality of `Order.Antichain.mapOrderIso` on compositions of order isomorphisms. -/
 @[simp] lemma mapOrderIso_trans (e₁ : α ≃o β) (e₂ : β ≃o γ) :
     mapOrderIso (e₁.trans e₂) = (mapOrderIso e₁).trans (mapOrderIso e₂) := by ext A c; simp
@@ -367,17 +398,21 @@ def lowerClosureEmbedding : Antichain α ↪o LowerSet α where
 lemma lowerClosureEmbedding_def : (lowerClosureEmbedding : Antichain α ↪o LowerSet α) =
     ⟨⟨fun A ↦ lowerClosure (A : Set α), lowerClosure_injective⟩,
       lowerClosure_le_lowerClosure_iff⟩ := rfl
+
 /-- Evaluation of `Order.Antichain.lowerClosureEmbedding` at `A`. -/
 @[simp, grind =] lemma lowerClosureEmbedding_apply (A : Antichain α) :
     lowerClosureEmbedding A = lowerClosure (A : Set α) := rfl
+
 /-- Two antichains have equal lower closures if and only if they are equal. -/
 @[simp] lemma lowerClosure_eq_lowerClosure_iff {A B : Antichain α} :
     lowerClosure (A : Set α) = lowerClosure (B : Set α) ↔ A = B :=
   lowerClosure_injective.eq_iff
+
 /-- Strict order on lower closures of antichains agrees with strict domination on antichains. -/
 @[simp] lemma lowerClosure_lt_lowerClosure_iff {A B : Antichain α} :
     lowerClosure (A : Set α) < lowerClosure (B : Set α) ↔ A < B :=
   lowerClosureEmbedding.lt_iff_lt
+
 /-- The lower closure of an antichain is `⊥` if and only if the antichain is `⊥`. -/
 lemma lowerClosure_eq_bot_iff {A : Antichain α} : lowerClosure (A : Set α) = ⊥ ↔ A = ⊥ := by
   rw [← lowerClosure_empty, ← coe_bot, lowerClosure_eq_lowerClosure_iff]
@@ -390,9 +425,11 @@ instance instMax : Max (Antichain α) where
 /-- Definitional unfolding of the binary join `A ⊔ B` on `Order.Antichain α`. -/
 lemma sup_def (A B : Antichain α) :
     A ⊔ B = ⟨{x : α | Maximal (· ∈ (A : Set α) ∪ B) x}, setOfPred_maximal_antichain _⟩ := rfl
+
 /-- Underlying set of the binary join `A ⊔ B` on `Order.Antichain α`. -/
 @[norm_cast, grind =] lemma coe_sup (A B : Antichain α) :
     ((A ⊔ B : Antichain α) : Set α) = {x : α | Maximal (· ∈ (A : Set α) ∪ B) x} := rfl
+
 /-- Membership criterion for the binary join `A ⊔ B` on `Order.Antichain α`. -/
 @[simp, grind =] lemma mem_sup_iff {A B : Antichain α} {x : α} :
     x ∈ A ⊔ B ↔ Maximal (· ∈ (A : Set α) ∪ B) x := Iff.rfl
@@ -546,16 +583,20 @@ def maximalAntichain (I : LowerSet α) : Order.Antichain α :=
 /-- Definitional unfolding of `LowerSet.maximalAntichain`. -/
 lemma maximalAntichain_def (I : LowerSet α) :
     I.maximalAntichain = ⟨{x : α | Maximal (· ∈ I) x}, setOfPred_maximal_antichain _⟩ := rfl
+
 /-- Underlying set of `LowerSet.maximalAntichain I`. -/
 @[norm_cast, grind =] lemma coe_maximalAntichain (I : LowerSet α) :
     (I.maximalAntichain : Set α) = {x : α | Maximal (· ∈ I) x} := rfl
+
 /-- Membership criterion for `LowerSet.maximalAntichain I`. -/
 @[simp, grind =] lemma mem_maximalAntichain_iff {I : LowerSet α} {x : α} :
     x ∈ I.maximalAntichain ↔ Maximal (· ∈ I) x := Iff.rfl
+
 /-- The lower closure of `I.maximalAntichain` is contained in `I`. -/
 lemma lowerClosure_maximalAntichain_le (I : LowerSet α) :
     lowerClosure (I.maximalAntichain : Set α) ≤ I :=
   lowerClosure_le.mpr (setOfPred_maximal_subset _)
+
 /-- The maximal antichain of the empty lower set `⊥` is `⊥`. -/
 @[simp] lemma maximalAntichain_bot : (⊥ : LowerSet α).maximalAntichain = ⊥ := by ext x; simp
 
@@ -615,16 +656,20 @@ def minimalAntichain (U : UpperSet α) : Order.Antichain α :=
 /-- Definitional unfolding of `UpperSet.minimalAntichain`. -/
 lemma minimalAntichain_def (U : UpperSet α) :
     U.minimalAntichain = ⟨{x : α | Minimal (· ∈ U) x}, setOfPred_minimal_antichain _⟩ := rfl
+
 /-- Underlying set of `UpperSet.minimalAntichain U`. -/
 @[norm_cast, grind =] lemma coe_minimalAntichain (U : UpperSet α) :
     (U.minimalAntichain : Set α) = {x : α | Minimal (· ∈ U) x} := rfl
+
 /-- Membership criterion for `UpperSet.minimalAntichain U`. -/
 @[simp, grind =] lemma mem_minimalAntichain_iff {U : UpperSet α} {x : α} :
     x ∈ U.minimalAntichain ↔ Minimal (· ∈ U) x := Iff.rfl
+
 /-- `U` contains the upper closure of `U.minimalAntichain` (under reverse inclusion). -/
 lemma le_upperClosure_minimalAntichain (U : UpperSet α) :
     U ≤ upperClosure (U.minimalAntichain : Set α) :=
   le_upperClosure.mpr (setOfPred_minimal_subset _)
+
 /-- The minimal antichain of the empty upper set `⊤` is `⊥`. -/
 @[simp] lemma minimalAntichain_top : (⊤ : UpperSet α).minimalAntichain = ⊥ := by ext x; simp
 
@@ -672,9 +717,11 @@ def minimalAntichainEquiv : UpperSet α ≃ Order.Antichain α where
 lemma minimalAntichainEquiv_def : (minimalAntichainEquiv : UpperSet α ≃ Order.Antichain α) =
     ⟨minimalAntichain, fun A ↦ upperClosure (A : Set α),
       upperClosure_minimalAntichain, minimalAntichain_upperClosure⟩ := rfl
+
 /-- Evaluation of `UpperSet.minimalAntichainEquiv` at `U`. -/
 @[simp, grind =] lemma minimalAntichainEquiv_apply (U : UpperSet α) :
     minimalAntichainEquiv U = U.minimalAntichain := rfl
+
 /-- Evaluation of `UpperSet.minimalAntichainEquiv.symm` at `A`. -/
 @[simp, grind =] lemma minimalAntichainEquiv_symm_apply (A : Order.Antichain α) :
     minimalAntichainEquiv.symm A = upperClosure (A : Set α) := rfl
@@ -705,9 +752,11 @@ lemma lowerClosureOrderIso_def : (lowerClosureOrderIso : Antichain α ≃o Lower
     ⟨⟨fun A ↦ lowerClosure (A : Set α), LowerSet.maximalAntichain,
       LowerSet.maximalAntichain_lowerClosure, LowerSet.lowerClosure_maximalAntichain⟩,
       lowerClosure_le_lowerClosure_iff⟩ := rfl
+
 /-- Evaluation of `Order.Antichain.lowerClosureOrderIso` at `A`. -/
 @[simp, grind =] lemma lowerClosureOrderIso_apply (A : Antichain α) :
     lowerClosureOrderIso A = lowerClosure (A : Set α) := rfl
+
 /-- Evaluation of `Order.Antichain.lowerClosureOrderIso.symm` at `I`. -/
 @[simp, grind =] lemma lowerClosureOrderIso_symm_apply (I : LowerSet α) :
     (lowerClosureOrderIso (α := α)).symm I = I.maximalAntichain := rfl
@@ -721,9 +770,11 @@ def upperSetComplOrderIso : Antichain α ≃o UpperSet α :=
 /-- Definitional unfolding of `Order.Antichain.upperSetComplOrderIso`. -/
 lemma upperSetComplOrderIso_def : (upperSetComplOrderIso : Antichain α ≃o UpperSet α) =
     lowerClosureOrderIso.trans upperSetIsoLowerSet.symm := rfl
+
 /-- Evaluation of `Order.Antichain.upperSetComplOrderIso` at `A`. -/
 @[simp, grind =] lemma upperSetComplOrderIso_apply (A : Antichain α) :
     upperSetComplOrderIso A = (lowerClosure (A : Set α)).compl := rfl
+
 /-- Evaluation of `Order.Antichain.upperSetComplOrderIso.symm` at `U`. -/
 @[simp, grind =] lemma upperSetComplOrderIso_symm_apply (U : UpperSet α) :
     (upperSetComplOrderIso (α := α)).symm U = U.compl.maximalAntichain := rfl
@@ -736,9 +787,11 @@ instance instTop : Top (Antichain α) where
 /-- The lower closure of `⊤ : Order.Antichain α` is `⊤ : LowerSet α`. -/
 @[simp] lemma lowerClosure_top : lowerClosure ((⊤ : Antichain α) : Set α) = ⊤ :=
   LowerSet.lowerClosure_maximalAntichain ⊤
+
 /-- Underlying set of `⊤ : Order.Antichain α` is `{x | IsMax x}`. -/
 @[norm_cast, grind =] lemma coe_top : ((⊤ : Antichain α) : Set α) = {x : α | IsMax x} := by
   rw [← maximal_mem_lowerClosure (⊤ : Antichain α), lowerClosure_top]; ext x; simp
+
 /-- Membership in `⊤ : Order.Antichain α` characterizes maximal elements of `α`. -/
 @[simp, grind =] lemma mem_top_iff {x : α} : x ∈ (⊤ : Antichain α) ↔ IsMax x := by
   rw [← SetLike.mem_coe, coe_top, Set.mem_ofPred_eq]
@@ -753,6 +806,7 @@ instance instMin : Min (Antichain α) where
     lowerClosure ((A ⊓ B : Antichain α) : Set α) =
       lowerClosure (A : Set α) ⊓ lowerClosure (B : Set α) :=
   LowerSet.lowerClosure_maximalAntichain _
+
 /-- Underlying set of the binary meet `A ⊓ B` on `Order.Antichain α`. -/
 @[norm_cast, grind =] lemma coe_inf (A B : Antichain α) :
     ((A ⊓ B : Antichain α) : Set α) =
@@ -768,6 +822,7 @@ instance instSupSet : SupSet (Antichain α) where
 @[simp] lemma lowerClosure_sSup (S : Set (Antichain α)) :
     lowerClosure ((sSup S : Antichain α) : Set α) = ⨆ A ∈ S, lowerClosure (A : Set α) :=
   LowerSet.lowerClosure_maximalAntichain _
+
 /-- Underlying set of the arbitrary supremum `sSup S` on `Order.Antichain α`. -/
 @[norm_cast, grind =] lemma coe_sSup (S : Set (Antichain α)) :
     ((sSup S : Antichain α) : Set α) =
@@ -784,6 +839,7 @@ instance instInfSet : InfSet (Antichain α) where
 @[simp] lemma lowerClosure_sInf (S : Set (Antichain α)) :
     lowerClosure ((sInf S : Antichain α) : Set α) = ⨅ A ∈ S, lowerClosure (A : Set α) :=
   LowerSet.lowerClosure_maximalAntichain _
+
 /-- Underlying set of the arbitrary infimum `sInf S` on `Order.Antichain α`. -/
 @[norm_cast, grind =] lemma coe_sInf (S : Set (Antichain α)) :
     ((sInf S : Antichain α) : Set α) =
@@ -810,6 +866,7 @@ instance instCompletelyDistribLattice : CompletelyDistribLattice (Antichain α) 
 @[simp] lemma lowerClosure_iSup {ι : Sort*} (f : ι → Antichain α) :
     lowerClosure ((⨆ i, f i : Antichain α) : Set α) = ⨆ i, lowerClosure (f i : Set α) := by
   rw [iSup, lowerClosure_sSup, iSup_range]
+
 /-- Lower closure preserves indexed infima on `Order.Antichain α` under `[WellFoundedGT α]`. -/
 @[simp] lemma lowerClosure_iInf {ι : Sort*} (f : ι → Antichain α) :
     lowerClosure ((⨅ i, f i : Antichain α) : Set α) = ⨅ i, lowerClosure (f i : Set α) := by
@@ -847,9 +904,11 @@ def dualUpperClosureOrderIso : (Antichain αᵒᵈ)ᵒᵈ ≃o UpperSet α where
 /-- Evaluation of `Order.Antichain.dualUpperClosureOrderIso` at `A`. -/
 @[simp, grind =] lemma dualUpperClosureOrderIso_apply (A : (Antichain αᵒᵈ)ᵒᵈ) :
     dualUpperClosureOrderIso A = upperClosure (dual.symm (ofDual A) : Set α) := rfl
+
 /-- Action of `Order.Antichain.dualUpperClosureOrderIso` on `toDual (dual A)`. -/
 @[grind =] lemma dualUpperClosureOrderIso_toDual_dual (A : Antichain α) :
     dualUpperClosureOrderIso (toDual (dual A)) = upperClosure (A : Set α) := rfl
+
 /-- Evaluation of `Order.Antichain.dualUpperClosureOrderIso.symm` at `U`. -/
 @[simp, grind =] lemma dualUpperClosureOrderIso_symm_apply (U : UpperSet α) :
     (dualUpperClosureOrderIso (α := α)).symm U = toDual (dual U.minimalAntichain) := rfl

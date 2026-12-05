@@ -141,7 +141,9 @@ private lemma betaAiryForm_interval_eq_of_eqOn (β : ℝ) (b : ℝ → ℝ) {C :
 /-! ### Smooth cosine IMS localization partition of unity -/
 
 private def imsWindow (t : ℝ) : ℝ := Real.cos (Real.pi / 2 * max (-1) (min t 1))
+
 private def imsChi (j : ℕ) (x : ℝ) : ℝ := imsWindow (x - (j : ℝ))
+
 private def imsChiDeriv (j : ℕ) (x : ℝ) : ℝ :=
   if (j : ℝ) - 1 < x ∧ x < (j : ℝ) + 1 then
     -(Real.pi / 2) * Real.sin (Real.pi / 2 * (x - (j : ℝ))) else 0
@@ -512,6 +514,7 @@ private lemma ims_localization_exists_block (β : ℝ) (b : ℝ → ℝ) {C : �
 /-! ### Piecewise-linear Brownian interpolant, IBP, and Keller block reduction -/
 
 private def pwlNode (A B : ℝ) (m k : ℕ) : ℝ := A + (k : ℝ) / (m : ℝ) * (B - A)
+
 private def pwlStep (A B : ℝ) (m : ℕ) : ℝ := (B - A) / (m : ℝ)
 
 private lemma pwlStep_pos {A B : ℝ} (hAB : A < B) {m : ℕ} (hm : 0 < m) : 0 < pwlStep A B m :=

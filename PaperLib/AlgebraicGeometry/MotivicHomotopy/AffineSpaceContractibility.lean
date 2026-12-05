@@ -57,6 +57,7 @@ theorem eq_toBase {X : SmoothOver S} (f : X ⟶ base S) : f = toBase X :=
   (isTerminalBase S).hom_ext f (toBase X)
 
 @[simp] theorem toBase_base (S : Scheme.{u}) : toBase (base S) = 𝟙 (base S) := (eq_toBase _).symm
+
 @[simp] theorem comp_toBase {X Y : SmoothOver S} (f : X ⟶ Y) : f ≫ toBase Y = toBase X :=
   eq_toBase _
 

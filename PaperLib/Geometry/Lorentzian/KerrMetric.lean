@@ -42,35 +42,42 @@ namespace Lorentzian
 local notation "E4" => EuclideanSpace ℝ (Fin 4)
 
 private def proj4 (i : Fin 4) : E4 →L[ℝ] ℝ := EuclideanSpace.proj i
+
 private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> decide
 
 /-! ### 1. Domain, Orientation, and Parameter Functions -/
 
 /-- Auxiliary polar coordinate `ρ(z) = n₀ + a₀ * z 2`. -/
 @[expose] def kerrNUTRho (a₀ n₀ : ℝ) (z : E4) : ℝ := n₀ + a₀ * z 2
+
 theorem kerrNUTRho_def (a₀ n₀ : ℝ) (z : E4) : kerrNUTRho a₀ n₀ z = n₀ + a₀ * z 2 := by rfl
 
 /-- Radial-polar conformal function `Σ(z) = z 1 ^ 2 + (n₀ + a₀ * z 2) ^ 2`. -/
 @[expose] def kerrNUTSigma (a₀ n₀ : ℝ) (z : E4) : ℝ := z 1 ^ 2 + kerrNUTRho a₀ n₀ z ^ 2
+
 theorem kerrNUTSigma_def (a₀ n₀ : ℝ) (z : E4) :
     kerrNUTSigma a₀ n₀ z = z 1 ^ 2 + kerrNUTRho a₀ n₀ z ^ 2 := by rfl
 
 /-- Horizon polynomial `Δ(z) = z 1 ^ 2 - 2 * M₀ * z 1 + a₀ ^ 2 - n₀ ^ 2`. -/
 @[expose] def kerrNUTDelta (M₀ a₀ n₀ : ℝ) (z : E4) : ℝ := z 1 ^ 2 - 2 * M₀ * z 1 + a₀ ^ 2 - n₀ ^ 2
+
 theorem kerrNUTDelta_def (M₀ a₀ n₀ : ℝ) (z : E4) :
     kerrNUTDelta M₀ a₀ n₀ z = z 1 ^ 2 - 2 * M₀ * z 1 + a₀ ^ 2 - n₀ ^ 2 := by rfl
 
 /-- Angular polynomial `P(z) = 1 - z 2 ^ 2`. -/
 @[expose] def kerrNUTP (z : E4) : ℝ := 1 - z 2 ^ 2
+
 theorem kerrNUTP_def (z : E4) : kerrNUTP z = 1 - z 2 ^ 2 := by rfl
 
 /-- Frame-dragging potential `A(z) = a₀ * P(z) - 2 * n₀ * z 2`. -/
 @[expose] def kerrNUTA (a₀ n₀ : ℝ) (z : E4) : ℝ := a₀ * kerrNUTP z - 2 * n₀ * z 2
+
 theorem kerrNUTA_def (a₀ n₀ : ℝ) (z : E4) :
     kerrNUTA a₀ n₀ z = a₀ * kerrNUTP z - 2 * n₀ * z 2 := by rfl
 
 /-- Radial-parameter polynomial `B(z) = z 1 ^ 2 + a₀ ^ 2 + n₀ ^ 2`. -/
 @[expose] def kerrNUTB (a₀ n₀ : ℝ) (z : E4) : ℝ := z 1 ^ 2 + a₀ ^ 2 + n₀ ^ 2
+
 theorem kerrNUTB_def (a₀ n₀ : ℝ) (z : E4) :
     kerrNUTB a₀ n₀ z = z 1 ^ 2 + a₀ ^ 2 + n₀ ^ 2 := by rfl
 
@@ -125,22 +132,28 @@ theorem kerrNUTOrientation_def (a₀ n₀ : ℝ) :
 /-- Positivity of `kerrNUTSigma a₀ n₀ z` on `kerrNUTDomain a₀ n₀`. -/
 theorem kerrNUTSigma_pos {a₀ n₀ : ℝ} {z : E4} (hz : z ∈ kerrNUTDomain a₀ n₀) :
     0 < kerrNUTSigma a₀ n₀ z := hz.2.2
+
 /-- Non-vanishing of `kerrNUTSigma a₀ n₀ z` on `kerrNUTDomain a₀ n₀`. -/
 theorem kerrNUTSigma_ne_zero {a₀ n₀ : ℝ} {z : E4} (hz : z ∈ kerrNUTDomain a₀ n₀) :
     kerrNUTSigma a₀ n₀ z ≠ 0 := (kerrNUTSigma_pos hz).ne'
+
 /-- Positivity of `kerrNUTP z` on `kerrNUTDomain a₀ n₀`. -/
 theorem kerrNUTP_pos {a₀ n₀ : ℝ} {z : E4} (hz : z ∈ kerrNUTDomain a₀ n₀) : 0 < kerrNUTP z := by
   rw [kerrNUTP_def, show 1 - z 2 ^ 2 = (1 - z 2) * (1 + z 2) by ring]
   exact mul_pos (sub_pos.mpr hz.2.1) (by linarith [hz.1])
+
 /-- Non-vanishing of `kerrNUTP z` on `kerrNUTDomain a₀ n₀`. -/
 theorem kerrNUTP_ne_zero {a₀ n₀ : ℝ} {z : E4} (hz : z ∈ kerrNUTDomain a₀ n₀) :
     kerrNUTP z ≠ 0 := (kerrNUTP_pos hz).ne'
 
 private lemma sig_val_pos {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     0 < kerrNUTSigma a₀ n₀ x.1 := x.2.2.2
+
 private lemma sig_val_ne {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     kerrNUTSigma a₀ n₀ x.1 ≠ 0 := (sig_val_pos x).ne'
+
 private lemma P_val_pos {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) : 0 < kerrNUTP x.1 := kerrNUTP_pos x.2
+
 private lemma P_val_ne {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) : kerrNUTP x.1 ≠ 0 := (P_val_pos x).ne'
 
 /-! ### 2. Smooth Ingoing Kerr--NUT Metric and Rational Frame -/

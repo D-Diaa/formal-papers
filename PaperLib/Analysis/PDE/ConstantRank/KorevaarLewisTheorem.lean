@@ -112,9 +112,13 @@ theorem korevaarLewisCondition_iff_convexOn_inv {n : ℕ}
 /-! ### 2. Private calculus, Finset, and symmetry helpers -/
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev eVec {n : ℕ} (i : Fin n) : Euc n := EuclideanSpace.single i (1 : ℝ)
+
 private abbrev goodSet (n k : ℕ) : Finset (Fin n) := Finset.univ.filter fun j : Fin n ↦ j.val < k
+
 private abbrev badSet (n k : ℕ) : Finset (Fin n) := Finset.univ.filter fun i : Fin n ↦ k ≤ i.val
+
 private theorem norm_eVec {n : ℕ} (i : Fin n) : ‖eVec i‖ = 1 := by simp [eVec]
 
 private theorem tendsto_smul_eVec {n : ℕ} (m : Fin n) :

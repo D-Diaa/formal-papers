@@ -80,16 +80,21 @@ variable {f : H → ℝ} {P : Set H} {v v' μ μ' : ℝ}
 
 /-- Positivity of `μ`. -/
 theorem pos (h : HasSublevelQuadraticGrowthOn f P v μ) : 0 < μ := h.1
+
 /-- Convexity of `P`. -/
 theorem convex (h : HasSublevelQuadraticGrowthOn f P v μ) : Convex ℝ P := h.2.1
+
 /-- Closedness of `P`. -/
 theorem isClosed (h : HasSublevelQuadraticGrowthOn f P v μ) : IsClosed P := h.2.2.1
+
 /-- Existence of a global minimizer on `P`. -/
 theorem exists_minimizer (h : HasSublevelQuadraticGrowthOn f P v μ) :
     ∃ xStar ∈ P, ∀ y ∈ P, f xStar ≤ f y := h.2.2.2.1
+
 /-- Nonemptiness of `P`. -/
 theorem nonempty (h : HasSublevelQuadraticGrowthOn f P v μ) : P.Nonempty :=
   let ⟨xStar, hxStar, _⟩ := h.exists_minimizer; ⟨xStar, hxStar⟩
+
 /-- Sublevel quadratic growth witness for `z ∈ P` with `f z ≤ v`. -/
 theorem exists_isMinOn_of_le (h : HasSublevelQuadraticGrowthOn f P v μ) {z : H} (hz : z ∈ P)
     (hfz : f z ≤ v) :

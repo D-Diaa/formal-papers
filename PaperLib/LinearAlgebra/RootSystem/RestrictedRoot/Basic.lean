@@ -1090,10 +1090,13 @@ def negAut : P.Aut where
 
 lemma negAut_weightEquiv_apply (x : M) : P.negAut.weightEquiv x = -x := by
   change (-LinearMap.id : M →ₗ[R] M) x = -x; simp
+
 lemma negAut_coweightEquiv_apply (y : N) : P.negAut.coweightEquiv y = -y := by
   change (-LinearMap.id : N →ₗ[R] N) y = -y; simp
+
 @[simp] lemma negAut_indexEquiv_apply (i : ι) :
     P.negAut.indexEquiv i = P.reflectionPerm i i := (rfl)
+
 @[simp] lemma negAut_sq : P.negAut ^ 2 = 1 := by
   refine Equiv.weightHom_injective P <| LinearEquiv.ext fun x ↦ ?_
   change P.negAut.weightEquiv (P.negAut.weightEquiv x) = x
@@ -1107,7 +1110,9 @@ theorem commute_negAut (g : P.Aut) : Commute P.negAut g := by
 
 /-- `σ ∈ P.Aut` is a **root involution** when `σ ^ 2 = 1`. -/
 def IsRootInvolution (σ : P.Aut) : Prop := σ ^ 2 = 1
+
 lemma isRootInvolution_def (σ : P.Aut) : P.IsRootInvolution σ ↔ σ ^ 2 = 1 := (Iff.rfl)
+
 @[simp] lemma isRootInvolution_iff {σ : P.Aut} : P.IsRootInvolution σ ↔ σ ^ 2 = 1 := (Iff.rfl)
 
 lemma IsRootInvolution.inv_eq {P : RootPairing ι R M N} {σ : P.Aut} (h : P.IsRootInvolution σ) :
@@ -1134,19 +1139,24 @@ lemma IsRootInvolution.coweightEquiv_coroot {P : RootPairing ι R M N} {σ : P.A
 /-- A root involution `σ` is **normal** when `αᵢ + α_{σ(i)} ∉ range P.root` for every `i : ι`. -/
 def IsNormalInvolution (σ : P.Aut) : Prop :=
   P.IsRootInvolution σ ∧ ∀ i : ι, P.root i + P.root (σ.indexEquiv i) ∉ range P.root
+
 lemma isNormalInvolution_def (σ : P.Aut) :
     P.IsNormalInvolution σ ↔
       P.IsRootInvolution σ ∧ ∀ i : ι, P.root i + P.root (σ.indexEquiv i) ∉ range P.root := (Iff.rfl)
 
 /-- Root indices fixed by `σ`: `I^σ = {i | σ(i) = i}`. -/
 def fixedRoots (σ : P.Aut) : Set ι := {i | σ.indexEquiv i = i}
+
 lemma fixedRoots_def (σ : P.Aut) : P.fixedRoots σ = {i | σ.indexEquiv i = i} := (rfl)
+
 @[simp] lemma mem_fixedRoots {σ : P.Aut} {i : ι} : i ∈ P.fixedRoots σ ↔ σ.indexEquiv i = i :=
   (Iff.rfl)
 
 /-- Root indices moved by `σ`: `I \ I^σ = {i | σ(i) ≠ i}`. -/
 def nonFixedRoots (σ : P.Aut) : Set ι := {i | σ.indexEquiv i ≠ i}
+
 lemma nonFixedRoots_def (σ : P.Aut) : P.nonFixedRoots σ = {i | σ.indexEquiv i ≠ i} := (rfl)
+
 @[simp] lemma mem_nonFixedRoots {σ : P.Aut} {i : ι} : i ∈ P.nonFixedRoots σ ↔ σ.indexEquiv i ≠ i :=
   (Iff.rfl)
 
@@ -1161,6 +1171,7 @@ lemma disjoint_fixedRoots_nonFixedRoots (σ : P.Aut) :
 /-- Anti-fixed weight submodule `M^{-σ} = {x ∈ M | σ(x) = -x}`. -/
 def antiFixedWeightSubmodule (σ : P.Aut) : Submodule R M :=
   LinearMap.ker (LinearMap.id + σ.weightEquiv.toLinearMap)
+
 @[simp] lemma mem_antiFixedWeightSubmodule {σ : P.Aut} {x : M} :
     x ∈ P.antiFixedWeightSubmodule σ ↔ σ.weightEquiv x = -x := by
   simp only [antiFixedWeightSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply,
@@ -1169,6 +1180,7 @@ def antiFixedWeightSubmodule (σ : P.Aut) : Submodule R M :=
 /-- Anti-fixed coweight submodule `N^{-σ} = {y ∈ N | σ^∨(y) = -y}`. -/
 def antiFixedCoweightSubmodule (σ : P.Aut) : Submodule R N :=
   LinearMap.ker (LinearMap.id + σ.coweightEquiv.toLinearMap)
+
 @[simp] lemma mem_antiFixedCoweightSubmodule {σ : P.Aut} {y : N} :
     y ∈ P.antiFixedCoweightSubmodule σ ↔ σ.coweightEquiv y = -y := by
   simp only [antiFixedCoweightSubmodule, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply,
@@ -1176,34 +1188,41 @@ def antiFixedCoweightSubmodule (σ : P.Aut) : Submodule R N :=
 
 /-- Restricted weight map `x ↦ x - σ(x)`. -/
 def restrictedWeightMap (σ : P.Aut) : M →ₗ[R] M := LinearMap.id - σ.weightEquiv.toLinearMap
+
 @[simp] lemma restrictedWeightMap_apply (σ : P.Aut) (x : M) :
     P.restrictedWeightMap σ x = x - σ.weightEquiv x := (rfl)
 
 /-- Half-projection `x ↦ (1/2)(x - σ(x))` onto `M^{-σ}` when `2` is invertible in `R`. -/
 def halfRestrictedWeightMap [Invertible (2 : R)] (σ : P.Aut) : M →ₗ[R] M :=
   ⅟(2 : R) • P.restrictedWeightMap σ
+
 lemma halfRestrictedWeightMap_def [Invertible (2 : R)] (σ : P.Aut) :
     P.halfRestrictedWeightMap σ = ⅟(2 : R) • P.restrictedWeightMap σ := (rfl)
+
 @[simp] lemma two_smul_halfRestrictedWeightMap [Invertible (2 : R)] (σ : P.Aut) (x : M) :
     (2 : R) • P.halfRestrictedWeightMap σ x = P.restrictedWeightMap σ x := by
   simp [halfRestrictedWeightMap, smul_smul]
 
 /-- The **restricted root** `ᾱᵢ = αᵢ - α_{σ(i)}`. -/
 def restrictedRoot (σ : P.Aut) (i : ι) : M := P.root i - P.root (σ.indexEquiv i)
+
 lemma restrictedRoot_def (σ : P.Aut) (i : ι) :
     P.restrictedRoot σ i = P.root i - P.root (σ.indexEquiv i) := (rfl)
 
 /-- Half-projected restricted root `(1/2)(αᵢ - α_{σ(i)})` when `2` is invertible in `R`. -/
 def halfRestrictedRoot [Invertible (2 : R)] (σ : P.Aut) (i : ι) : M :=
   ⅟(2 : R) • P.restrictedRoot σ i
+
 lemma halfRestrictedRoot_def [Invertible (2 : R)] (σ : P.Aut) (i : ι) :
     P.halfRestrictedRoot σ i = ⅟(2 : R) • P.restrictedRoot σ i := (rfl)
+
 @[simp] lemma two_smul_halfRestrictedRoot [Invertible (2 : R)] (σ : P.Aut) (i : ι) :
     (2 : R) • P.halfRestrictedRoot σ i = P.restrictedRoot σ i := by
   simp [halfRestrictedRoot, smul_smul]
 
 /-- The **restricted root set** `Φ̄ = {ᾱᵢ | i ∈ I \ I^σ}`. -/
 def restrictedRootSet (σ : P.Aut) : Set M := P.restrictedRoot σ '' P.nonFixedRoots σ
+
 lemma restrictedRootSet_def (σ : P.Aut) :
     P.restrictedRootSet σ = P.restrictedRoot σ '' P.nonFixedRoots σ := (rfl)
 
@@ -1257,6 +1276,7 @@ variable {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGrou
 /-- The **restricted coroot** `ᾱᵢ^∨ = (2 - ⟨αᵢ, α_{σ(i)}^∨⟩)⁻¹ • (αᵢ^∨ - α_{σ(i)}^∨)`. -/
 def restrictedCoroot (σ : P.Aut) (i : ι) : N :=
   (2 - P.pairing i (σ.indexEquiv i))⁻¹ • (P.coroot i - P.coroot (σ.indexEquiv i))
+
 lemma restrictedCoroot_def (σ : P.Aut) (i : ι) :
     P.restrictedCoroot σ i =
       (2 - P.pairing i (σ.indexEquiv i))⁻¹ • (P.coroot i - P.coroot (σ.indexEquiv i)) := (rfl)
@@ -1266,6 +1286,7 @@ and `ᾱᵢ^∨` otherwise. -/
 def unmultipliableRestrictedCoroot [P.IsCrystallographic] (σ : P.Aut) (i : ι) : N :=
   if P.pairingIn ℤ i (σ.indexEquiv i) = 1 then (2 : K)⁻¹ • P.restrictedCoroot σ i
   else P.restrictedCoroot σ i
+
 lemma unmultipliableRestrictedCoroot_def [P.IsCrystallographic] (σ : P.Aut) (i : ι) :
     P.unmultipliableRestrictedCoroot σ i =
       if P.pairingIn ℤ i (σ.indexEquiv i) = 1 then (2 : K)⁻¹ • P.restrictedCoroot σ i

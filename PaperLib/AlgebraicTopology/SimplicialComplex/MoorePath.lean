@@ -43,15 +43,20 @@ def intervalComplex (m : ℕ) : PreAbstractSimplicialComplex (Fin (m + 1)) where
   faces := {σ | σ.Nonempty ∧ ∀ a ∈ σ, ∀ b ∈ σ, (a : ℕ) ≤ (b : ℕ) + 1 ∧ (b : ℕ) ≤ (a : ℕ) + 1}
   isRelLowerSet_faces := fun {_} ⟨hne, h⟩ ↦
     ⟨hne, fun _ hτσ hτ ↦ ⟨hτ, fun _ ha _ hb ↦ h _ (hτσ ha) _ (hτσ hb)⟩⟩
+
 theorem intervalComplex_def (m : ℕ) : (intervalComplex m).faces = {σ : Finset (Fin (m + 1)) |
     σ.Nonempty ∧ ∀ a ∈ σ, ∀ b ∈ σ, (a : ℕ) ≤ (b : ℕ) + 1 ∧ (b : ℕ) ≤ (a : ℕ) + 1} := rfl
+
 @[simp, grind =] theorem mem_intervalComplex {m : ℕ} {σ : Finset (Fin (m + 1))} :
     σ ∈ intervalComplex m ↔
       σ.Nonempty ∧ ∀ a ∈ σ, ∀ b ∈ σ, (a : ℕ) ≤ (b : ℕ) + 1 ∧ (b : ℕ) ≤ (a : ℕ) + 1 := Iff.rfl
+
 @[simp] theorem intervalComplex_vertices (m : ℕ) : (intervalComplex m).vertices = Set.univ := by
   ext i; simp [mem_vertices]
+
 /-- Every simplicial interval `I_m` is finite. -/
 theorem isFinite_intervalComplex (m : ℕ) : (intervalComplex m).IsFinite := isFinite_of_finite _
+
 /-- Every consecutive pair `{i, i + 1}` is a face of `intervalComplex m`. -/
 theorem intervalComplex_step_mem {m : ℕ} (i : Fin m) :
     ({i.castSucc, i.succ} : Finset (Fin (m + 1))) ∈ intervalComplex m := by
@@ -65,12 +70,16 @@ def intLineComplex : PreAbstractSimplicialComplex ℤ where
   faces := {σ | σ.Nonempty ∧ ∀ a ∈ σ, ∀ b ∈ σ, |a - b| ≤ 1}
   isRelLowerSet_faces := fun {_} ⟨hne, h⟩ ↦
     ⟨hne, fun _ hτσ hτ ↦ ⟨hτ, fun _ ha _ hb ↦ h _ (hτσ ha) _ (hτσ hb)⟩⟩
+
 theorem intLineComplex_def :
     intLineComplex.faces = {σ : Finset ℤ | σ.Nonempty ∧ ∀ a ∈ σ, ∀ b ∈ σ, |a - b| ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_intLineComplex {σ : Finset ℤ} :
     σ ∈ intLineComplex ↔ σ.Nonempty ∧ ∀ a ∈ σ, ∀ b ∈ σ, |a - b| ≤ 1 := Iff.rfl
+
 @[simp] theorem intLineComplex_vertices : intLineComplex.vertices = Set.univ := by
   ext z; simp [mem_vertices]
+
 /-- Every consecutive integer pair `{z, z + 1}` is a face of `intLineComplex`. -/
 theorem intLineComplex_step_mem (z : ℤ) : ({z, z + 1} : Finset ℤ) ∈ intLineComplex := by
   refine ⟨Finset.insert_nonempty _ _, fun a ha b hb ↦ ?_⟩
@@ -156,6 +165,7 @@ def IsSimplicialFiniteFibration (p : SimplicialMap E B) : Prop :=
 /-- Every simplicial fibration is a simplicial finite-fibration. -/
 theorem IsSimplicialFibration.isSimplicialFiniteFibration (hp : p.IsSimplicialFibration.{w}) :
     p.IsSimplicialFiniteFibration.{w} := fun γ _ M _ m f H h0 ↦ hp γ M m f H h0
+
 /-- The identity simplicial map on any complex is a simplicial fibration. -/
 theorem isSimplicialFibration_id (K : PreAbstractSimplicialComplex α) :
     (id K).IsSimplicialFibration.{w} :=
@@ -183,6 +193,7 @@ theorem IsSimplicialFibration.pullbackFst (hp : p.IsSimplicialFibration.{w})
     (g : SimplicialMap K' B) :
     (PreAbstractSimplicialComplex.pullbackFst g p).IsSimplicialFibration.{w} :=
   fun γ _ M ↦ pullbackFst_lift g p (hp γ M)
+
 /-- Simplicial finite-fibrations are stable under categorical pullback. -/
 theorem IsSimplicialFiniteFibration.pullbackFst (hp : p.IsSimplicialFiniteFibration.{w})
     (g : SimplicialMap K' B) :
@@ -205,12 +216,14 @@ theorem IsSimplicialFibration.hasHomotopySectionOn_iff_hasStrictSectionOn
     (hp : p.IsSimplicialFibration.{v}) (hΩ : Ω ≤ B) :
     p.HasHomotopySectionOn hΩ ↔ p.HasStrictSectionOn hΩ :=
   ⟨fun h ↦ hasStrictSectionOn_of_homotopy_lift h (hp β Ω), HasStrictSectionOn.hasHomotopySectionOn⟩
+
 /-- For a simplicial fibration, homotopy and strict simplicial sectional categories coincide. -/
 theorem IsSimplicialFibration.simplicialHsecatENat_eq_simplicialSecatENat
     (hp : p.IsSimplicialFibration.{v}) : p.simplicialHsecatENat = p.simplicialSecatENat :=
   le_antisymm p.simplicialHsecatENat_le_simplicialSecatENat <|
     le_iInf₂ fun _ ⟨Ω, hΩ, hcov, hsec⟩ ↦ simplicialSecatENat_le_iff.mpr
       ⟨Ω, hΩ, hcov, fun i ↦ (hp.hasHomotopySectionOn_iff_hasStrictSectionOn (hΩ i)).mp (hsec i)⟩
+
 /-- For a simplicial finite-fibration, homotopy sections and strict sections coincide on every
 finite subcomplex. -/
 theorem IsSimplicialFiniteFibration.hasHomotopySectionOn_iff_hasStrictSectionOn
@@ -218,6 +231,7 @@ theorem IsSimplicialFiniteFibration.hasHomotopySectionOn_iff_hasStrictSectionOn
     p.HasHomotopySectionOn hΩ ↔ p.HasStrictSectionOn hΩ :=
   ⟨fun h ↦ hasStrictSectionOn_of_homotopy_lift h (hp β Ω hfin),
     HasStrictSectionOn.hasHomotopySectionOn⟩
+
 /-- For a simplicial finite-fibration over a finite base, homotopy and strict simplicial sectional
 categories coincide. -/
 theorem IsSimplicialFiniteFibration.simplicialHsecatENat_eq_simplicialSecatENat
@@ -263,41 +277,57 @@ instance instFunLike : FunLike (MoorePath K) ℤ α where
 noncomputable instance instDecidableEq : DecidableEq (MoorePath K) := Classical.decEq _
 
 @[simp] theorem coe_mk (f : ℤ → α) (hs hc) : ⇑(MoorePath.mk f hs hc : MoorePath K) = f := rfl
+
 @[simp] theorem toFun_eq_coe (γ : MoorePath K) : γ.toFun = ⇑γ := rfl
+
 /-- A chosen stabilization bound `n : ℕ` beyond which `γ` is constant on `(-∞, -n]` and `[n, ∞)`. -/
 noncomputable def constBound (γ : MoorePath K) : ℕ := Classical.choose γ.exists_const
+
 theorem constBound_left (γ : MoorePath K) (z : ℤ) (hz : z ≤ -(γ.constBound : ℤ)) :
     γ z = γ (-(γ.constBound : ℤ)) := (Classical.choose_spec γ.exists_const).1 z hz
+
 theorem constBound_right (γ : MoorePath K) (z : ℤ) (hz : (γ.constBound : ℤ) ≤ z) :
     γ z = γ (γ.constBound : ℤ) := (Classical.choose_spec γ.exists_const).2 z hz
+
 /-- Every value of a Moore path in `K` is an active vertex of `K`. -/
 theorem apply_mem_vertices (γ : MoorePath K) (z : ℤ) : γ z ∈ K.vertices :=
   mem_vertices_of_mem (γ.step_mem z) (Finset.mem_insert_self _ _)
+
 /-- The initial (left-stabilized) vertex of a Moore path. -/
 noncomputable def initVertex (γ : MoorePath K) : α := γ (-(γ.constBound : ℤ))
+
 /-- The terminal (right-stabilized) vertex of a Moore path. -/
 noncomputable def termVertex (γ : MoorePath K) : α := γ (γ.constBound : ℤ)
+
 theorem initVertex_def (γ : MoorePath K) : γ.initVertex = γ (-(γ.constBound : ℤ)) := rfl
+
 theorem termVertex_def (γ : MoorePath K) : γ.termVertex = γ (γ.constBound : ℤ) := rfl
+
 /-- Any left-constant limit value of a Moore path equals its initial vertex. -/
 theorem initVertex_eq_of_const_le {γ : MoorePath K} {a : ℤ} {v : α} (h : ∀ z ≤ a, γ z = v) :
     γ.initVertex = v :=
   (γ.constBound_left _ (min_le_right a (-(γ.constBound : ℤ)))).symm.trans (h _ (min_le_left _ _))
+
 /-- Any right-constant limit value of a Moore path equals its terminal vertex. -/
 theorem termVertex_eq_of_const_ge {γ : MoorePath K} {b : ℤ} {v : α} (h : ∀ z, b ≤ z → γ z = v) :
     γ.termVertex = v :=
   (γ.constBound_right _ (le_max_right b (γ.constBound : ℤ))).symm.trans (h _ (le_max_left _ _))
+
 theorem initVertex_mem_vertices (γ : MoorePath K) : γ.initVertex ∈ K.vertices :=
   γ.apply_mem_vertices _
+
 theorem termVertex_mem_vertices (γ : MoorePath K) : γ.termVertex ∈ K.vertices :=
   γ.apply_mem_vertices _
 
 /-- The constant Moore path at an active vertex `v` of `K`. -/
 def const (v : α) (hv : ({v} : Finset α) ∈ K) : MoorePath K :=
   ⟨fun _ ↦ v, fun _ ↦ by simpa using hv, ⟨0, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 @[simp] theorem const_apply (v : α) (hv : ({v} : Finset α) ∈ K) (z : ℤ) : const v hv z = v := rfl
+
 @[simp] theorem initVertex_const (v : α) (hv : ({v} : Finset α) ∈ K) :
     (const v hv).initVertex = v := initVertex_eq_of_const_le (a := 0) fun _ _ ↦ rfl
+
 @[simp] theorem termVertex_const (v : α) (hv : ({v} : Finset α) ∈ K) :
     (const v hv).termVertex = v := termVertex_eq_of_const_ge (b := 0) fun _ _ ↦ rfl
 
@@ -311,11 +341,15 @@ def reverse (γ : MoorePath K) : MoorePath K where
     obtain ⟨n, hl, hr⟩ := γ.exists_const
     exact ⟨n, fun z hz ↦ by simpa using hr (-z) (by omega),
       fun z hz ↦ by simpa using hl (-z) (by omega)⟩
+
 @[simp] theorem reverse_apply (γ : MoorePath K) (z : ℤ) : γ.reverse z = γ (-z) := rfl
+
 @[simp] theorem reverse_reverse (γ : MoorePath K) : γ.reverse.reverse = γ :=
   DFunLike.ext _ _ fun z ↦ by simp
+
 @[simp] theorem initVertex_reverse (γ : MoorePath K) : γ.reverse.initVertex = γ.termVertex :=
   initVertex_eq_of_const_le (a := -(γ.constBound : ℤ)) fun z hz ↦ γ.constBound_right (-z) (by omega)
+
 @[simp] theorem termVertex_reverse (γ : MoorePath K) : γ.reverse.termVertex = γ.initVertex :=
   termVertex_eq_of_const_ge (b := (γ.constBound : ℤ)) fun z hz ↦ γ.constBound_left (-z) (by omega)
 
@@ -344,11 +378,13 @@ noncomputable def concat (γ₁ γ₂ : MoorePath K) (h : γ₁.termVertex = γ�
         show ¬ (((γ₁.constBound + 2 * γ₂.constBound + 1 : ℕ) : ℤ) ≤ γ₁.constBound) by omega,
         ↓reduceIte]
       exact (γ₂.constBound_right _ (by omega)).trans (γ₂.constBound_right _ (by omega)).symm
+
 @[simp] theorem initVertex_concat (γ₁ γ₂ : MoorePath K) (h : γ₁.termVertex = γ₂.initVertex) :
     (concat γ₁ γ₂ h).initVertex = γ₁.initVertex :=
   initVertex_eq_of_const_le (a := -(γ₁.constBound : ℤ)) fun z hz ↦ by
     change (if z ≤ (γ₁.constBound : ℤ) then γ₁ z else _) = _
     simp only [show z ≤ (γ₁.constBound : ℤ) by omega, ↓reduceIte]; exact γ₁.constBound_left z hz
+
 @[simp] theorem termVertex_concat (γ₁ γ₂ : MoorePath K) (h : γ₁.termVertex = γ₂.initVertex) :
     (concat γ₁ γ₂ h).termVertex = γ₂.termVertex :=
   termVertex_eq_of_const_ge (b := (γ₁.constBound + 2 * γ₂.constBound + 1 : ℕ)) fun z hz ↦ by
@@ -367,11 +403,14 @@ def moorePathComplex (K : PreAbstractSimplicialComplex α) :
     ⟨hne, fun _ hτσ hτ ↦ ⟨hτ, fun z ↦ (K.isRelLowerSet_faces (h z)).2
       (Finset.union_subset_union (Finset.image_subset_image hτσ) (Finset.image_subset_image hτσ))
       ((hτ.image _).mono Finset.subset_union_left)⟩⟩
+
 theorem moorePathComplex_def (K : PreAbstractSimplicialComplex α) : (moorePathComplex K).faces =
     {σ | σ.Nonempty ∧ ∀ z : ℤ, σ.image (fun γ ↦ γ z) ∪ σ.image (fun γ ↦ γ (z + 1)) ∈ K} := rfl
+
 @[simp, grind =] theorem mem_moorePathComplex {K : PreAbstractSimplicialComplex α}
     {σ : Finset (MoorePath K)} : σ ∈ moorePathComplex K ↔
       σ.Nonempty ∧ ∀ z : ℤ, σ.image (fun γ ↦ γ z) ∪ σ.image (fun γ ↦ γ (z + 1)) ∈ K := Iff.rfl
+
 @[simp] theorem vertices_moorePathComplex (K : PreAbstractSimplicialComplex α) :
     (moorePathComplex K).vertices = Set.univ := by
   ext γ; refine ⟨fun _ ↦ trivial, fun _ ↦ ⟨Finset.singleton_nonempty γ, fun z ↦ ?_⟩⟩
@@ -389,6 +428,7 @@ noncomputable def mooreInitMap (K : PreAbstractSimplicialComplex α) :
     convert moorePathComplex_eval_mem hσ (-((σ.sup MoorePath.constBound : ℕ) : ℤ)) using 1
     exact Finset.image_congr fun γ hγ ↦ (γ.constBound_left _
       (by have := Finset.le_sup (f := MoorePath.constBound) hγ; omega)).symm⟩
+
 /-- The terminal-vertex projection `ω₁ : PK → K` on the Moore path complex. -/
 noncomputable def mooreTermMap (K : PreAbstractSimplicialComplex α) :
     SimplicialMap (moorePathComplex K) K :=
@@ -396,14 +436,18 @@ noncomputable def mooreTermMap (K : PreAbstractSimplicialComplex α) :
     convert moorePathComplex_eval_mem hσ ((σ.sup MoorePath.constBound : ℕ) : ℤ) using 1
     exact Finset.image_congr fun γ hγ ↦ (γ.constBound_right _
       (by have := Finset.le_sup (f := MoorePath.constBound) hγ; omega)).symm⟩
+
 /-- The joint endpoint projection `p = (α₁, ω₁) : PK → K.categoricalProd K`. -/
 noncomputable def mooreEndpointProj (K : PreAbstractSimplicialComplex α) :
     SimplicialMap (moorePathComplex K) (K.categoricalProd K) :=
   SimplicialMap.prodMk (mooreInitMap K) (mooreTermMap K)
+
 @[simp] theorem mooreInitMap_apply (K : PreAbstractSimplicialComplex α) (γ : MoorePath K) :
     mooreInitMap K γ = γ.initVertex := rfl
+
 @[simp] theorem mooreTermMap_apply (K : PreAbstractSimplicialComplex α) (γ : MoorePath K) :
     mooreTermMap K γ = γ.termVertex := rfl
+
 @[simp] theorem mooreEndpointProj_apply (K : PreAbstractSimplicialComplex α) (γ : MoorePath K) :
     mooreEndpointProj K γ = (γ.initVertex, γ.termVertex) := rfl
 
@@ -422,18 +466,22 @@ noncomputable def mooreConstMap (K : PreAbstractSimplicialComplex α) (hK : K.ve
         rw [Finset.image_image]; conv_rhs => rw [← Finset.image_id (s := σ)]
         exact Finset.image_congr fun v hv ↦ by simp [mem_vertices_of_mem hσ hv]
       rw [heq z, heq (z + 1), Finset.union_idempotent]; exact hσ⟩⟩
+
 theorem mooreConstMap_apply_of_mem_vertices {K : PreAbstractSimplicialComplex α}
     (hK : K.vertices.Nonempty) {v : α} (hv : v ∈ K.vertices) :
     mooreConstMap K hK v = MoorePath.const v (mem_vertices.mp hv) := by
   change @dite _ (v ∈ K.vertices) (Classical.propDecidable _) _ _ = _; simp [hv]
+
 theorem eqOn_mooreInitMap_comp_mooreConstMap {K : PreAbstractSimplicialComplex α}
     (hK : K.vertices.Nonempty) :
     Set.EqOn ((mooreInitMap K).comp (mooreConstMap K hK)) (SimplicialMap.id K) K.vertices :=
   fun _ hv ↦ by simp [mooreConstMap_apply_of_mem_vertices hK hv]
+
 theorem eqOn_mooreTermMap_comp_mooreConstMap {K : PreAbstractSimplicialComplex α}
     (hK : K.vertices.Nonempty) :
     Set.EqOn ((mooreTermMap K).comp (mooreConstMap K hK)) (SimplicialMap.id K) K.vertices :=
   fun _ hv ↦ by simp [mooreConstMap_apply_of_mem_vertices hK hv]
+
 theorem eqOn_mooreEndpointProj_comp_mooreConstMap {K : PreAbstractSimplicialComplex α}
     (hK : K.vertices.Nonempty) :
     Set.EqOn ((mooreEndpointProj K).comp (mooreConstMap K hK)) (SimplicialMap.diag K) K.vertices :=
@@ -586,10 +634,12 @@ def ArePHomotopic (f g : SimplicialMap K L) : Prop :=
   K = ⊥ ∨ ∃ H : SimplicialMap K (moorePathComplex L),
     Set.EqOn ((mooreInitMap L).comp H) f K.vertices ∧
     Set.EqOn ((mooreTermMap L).comp H) g K.vertices
+
 theorem arePHomotopic_iff {f g : SimplicialMap K L} : ArePHomotopic f g ↔
     K = ⊥ ∨ ∃ H : SimplicialMap K (moorePathComplex L),
       Set.EqOn ((mooreInitMap L).comp H) f K.vertices ∧
       Set.EqOn ((mooreTermMap L).comp H) g K.vertices := Iff.rfl
+
 @[simp] theorem arePHomotopic_bot (f g : SimplicialMap (⊥ : PreAbstractSimplicialComplex α) L) :
     ArePHomotopic f g := Or.inl rfl
 
@@ -610,13 +660,16 @@ def mapMoorePath [DecidableEq γ] {P : PreAbstractSimplicialComplex γ}
   exists_const := by
     obtain ⟨n, hl, hr⟩ := γ₀.exists_const
     exact ⟨n, fun z hz ↦ congrArg h (hl z hz), fun z hz ↦ congrArg h (hr z hz)⟩
+
 @[simp] theorem mapMoorePath_apply [DecidableEq γ] {P : PreAbstractSimplicialComplex γ}
     (h : SimplicialMap L P) (γ₀ : MoorePath L) (z : ℤ) : mapMoorePath h γ₀ z = h (γ₀ z) := rfl
+
 @[simp] theorem initVertex_mapMoorePath [DecidableEq γ] {P : PreAbstractSimplicialComplex γ}
     (h : SimplicialMap L P) (γ₀ : MoorePath L) :
     (mapMoorePath h γ₀).initVertex = h γ₀.initVertex :=
   MoorePath.initVertex_eq_of_const_le (a := -(γ₀.constBound : ℤ)) fun z hz ↦
     congrArg h (γ₀.constBound_left z hz)
+
 @[simp] theorem termVertex_mapMoorePath [DecidableEq γ] {P : PreAbstractSimplicialComplex γ}
     (h : SimplicialMap L P) (γ₀ : MoorePath L) :
     (mapMoorePath h γ₀).termVertex = h γ₀.termVertex :=
@@ -752,13 +805,16 @@ two-sided inverse up to path-homotopy. -/
 def IsPHomotopyEquiv [DecidableEq α] (f : SimplicialMap K L) : Prop :=
   ∃ g : SimplicialMap L K, ArePHomotopic (g.comp f) (SimplicialMap.id K) ∧
     ArePHomotopic (f.comp g) (SimplicialMap.id L)
+
 theorem isPHomotopyEquiv_iff [DecidableEq α] {f : SimplicialMap K L} : IsPHomotopyEquiv f ↔
     ∃ g : SimplicialMap L K, ArePHomotopic (g.comp f) (SimplicialMap.id K) ∧
       ArePHomotopic (f.comp g) (SimplicialMap.id L) := Iff.rfl
+
 theorem isPHomotopyEquiv_id [DecidableEq α] (K : PreAbstractSimplicialComplex α) :
     IsPHomotopyEquiv (SimplicialMap.id K) :=
   ⟨SimplicialMap.id K, by simpa using ArePHomotopic.refl (SimplicialMap.id K),
     by simpa using ArePHomotopic.refl (SimplicialMap.id K)⟩
+
 /-- Between finite complexes, p-homotopy equivalence coincides with strong homotopy equivalence. -/
 theorem isPHomotopyEquiv_iff_isStrongHomotopyEquiv [DecidableEq α] (hK : K.IsFinite)
     (hL : L.IsFinite) {f : SimplicialMap K L} : IsPHomotopyEquiv f ↔ IsStrongHomotopyEquiv f := by
@@ -769,12 +825,16 @@ theorem isPHomotopyEquiv_iff_isStrongHomotopyEquiv [DecidableEq α] (hK : K.IsFi
 them. -/
 def SamePHomotopyType [DecidableEq α] (K : PreAbstractSimplicialComplex α)
     (L : PreAbstractSimplicialComplex β) : Prop := ∃ f : SimplicialMap K L, IsPHomotopyEquiv f
+
 theorem samePHomotopyType_iff [DecidableEq α] :
     SamePHomotopyType K L ↔ ∃ f : SimplicialMap K L, IsPHomotopyEquiv f := Iff.rfl
+
 theorem samePHomotopyType_refl [DecidableEq α] (K : PreAbstractSimplicialComplex α) :
     SamePHomotopyType K K := ⟨SimplicialMap.id K, isPHomotopyEquiv_id K⟩
+
 theorem SamePHomotopyType.symm [DecidableEq α] (h : SamePHomotopyType K L) :
     SamePHomotopyType L K := by obtain ⟨f, g, hgf, hfg⟩ := h; exact ⟨g, f, hfg, hgf⟩
+
 theorem SamePHomotopyType.trans [DecidableEq α] [DecidableEq γ]
     {P : PreAbstractSimplicialComplex γ} (hK : K.IsFinite) (hP : P.IsFinite)
     (h₁ : SamePHomotopyType K L) (h₂ : SamePHomotopyType L P) : SamePHomotopyType K P := by
@@ -838,14 +898,18 @@ def basedMoorePathComplex (K : PreAbstractSimplicialComplex α) (v₀ : α) :
   isRelLowerSet_faces := fun {_} ⟨hσ, hinit⟩ ↦
     ⟨((moorePathComplex K).isRelLowerSet_faces hσ).1, fun _ hτσ hτ ↦
       ⟨((moorePathComplex K).isRelLowerSet_faces hσ).2 hτσ hτ, fun _ hγ ↦ hinit _ (hτσ hγ)⟩⟩
+
 theorem basedMoorePathComplex_def (K : PreAbstractSimplicialComplex α) (v₀ : α) :
     (basedMoorePathComplex K v₀).faces =
       {σ | σ ∈ moorePathComplex K ∧ ∀ γ ∈ σ, γ.initVertex = v₀} := rfl
+
 @[simp, grind =] theorem mem_basedMoorePathComplex {v₀ : α} {σ : Finset (MoorePath K)} :
     σ ∈ basedMoorePathComplex K v₀ ↔
       σ ∈ moorePathComplex K ∧ ∀ γ ∈ σ, γ.initVertex = v₀ := Iff.rfl
+
 theorem basedMoorePathComplex_le_moorePathComplex (K : PreAbstractSimplicialComplex α) (v₀ : α) :
     basedMoorePathComplex K v₀ ≤ moorePathComplex K := fun _ hσ ↦ hσ.1
+
 @[simp] theorem vertices_basedMoorePathComplex (K : PreAbstractSimplicialComplex α) (v₀ : α) :
     (basedMoorePathComplex K v₀).vertices = {γ | γ.initVertex = v₀} := by
   ext γ; simp [mem_vertices, mem_basedMoorePathComplex, ← mem_vertices (K := moorePathComplex K)]
@@ -854,6 +918,7 @@ theorem basedMoorePathComplex_le_moorePathComplex (K : PreAbstractSimplicialComp
 noncomputable def basedMooreTermMap (K : PreAbstractSimplicialComplex α) (v₀ : α) :
     SimplicialMap (basedMoorePathComplex K v₀) K :=
   (mooreTermMap K).domainRestrict (basedMoorePathComplex_le_moorePathComplex K v₀)
+
 @[simp] theorem basedMooreTermMap_apply (K : PreAbstractSimplicialComplex α) (v₀ : α)
     (γ : MoorePath K) : basedMooreTermMap K v₀ γ = γ.termVertex := by simp [basedMooreTermMap]
 
@@ -939,22 +1004,30 @@ namespace SimplicialMap
 /-- A simplicial map `f : SimplicialMap K K'` maps `L` into `L'` when `L.map f ≤ L'`. -/
 def MapsSubcomplex (f : SimplicialMap K K') (L : PreAbstractSimplicialComplex α)
     (L' : PreAbstractSimplicialComplex α') : Prop := L.map f ≤ L'
+
 theorem mapsSubcomplex_def (f : SimplicialMap K K') (L : PreAbstractSimplicialComplex α)
     (L' : PreAbstractSimplicialComplex α') : f.MapsSubcomplex L L' ↔ L.map f ≤ L' := Iff.rfl
+
 theorem mapsSubcomplex_iff :
     f.MapsSubcomplex L L' ↔ ∀ ⦃σ : Finset α⦄, σ ∈ L → σ.image f ∈ L' := SimplicialMap.map_le_iff f
+
 theorem MapsSubcomplex.map_face (h : f.MapsSubcomplex L L') {σ : Finset α} (hσ : σ ∈ L) :
     σ.image f ∈ L' := mapsSubcomplex_iff.mp h hσ
+
 theorem MapsSubcomplex.map_mem_vertices (h : f.MapsSubcomplex L L') {v : α} (hv : v ∈ L.vertices) :
     f v ∈ L'.vertices := by simpa [mem_vertices] using h.map_face hv
+
 theorem MapsSubcomplex.id [DecidableEq α] (K L : PreAbstractSimplicialComplex α) :
     (SimplicialMap.id K).MapsSubcomplex L L := mapsSubcomplex_iff.mpr fun _ hσ ↦ by simpa using hσ
+
 theorem MapsSubcomplex.comp {g : SimplicialMap K' K''} (hg : g.MapsSubcomplex L' L'')
     (hf : f.MapsSubcomplex L L') : (g.comp f).MapsSubcomplex L L'' :=
   mapsSubcomplex_iff.mpr fun _ hσ ↦ by simpa [Finset.image_image] using hg.map_face (hf.map_face hσ)
+
 /-- Restriction of a pair map `f : SimplicialMap K K'` to the subcomplexes `L → L'`. -/
 def restrictSubcomplex (f : SimplicialMap K K') (h : f.MapsSubcomplex L L') : SimplicialMap L L' :=
   SimplicialMap.ofMapLE f h
+
 @[simp] theorem restrictSubcomplex_apply (f : SimplicialMap K K') (h : f.MapsSubcomplex L L')
     (x : α) : f.restrictSubcomplex h x = f x := congrFun (SimplicialMap.coe_ofMapLE f h) x
 
@@ -966,22 +1039,28 @@ def AreContiguousPair (L : PreAbstractSimplicialComplex α) (L' : PreAbstractSim
     (f g : SimplicialMap K K') : Prop :=
   f.MapsSubcomplex L L' ∧ g.MapsSubcomplex L L' ∧ AreContiguous f g ∧
     ∀ ⦃σ : Finset α⦄, σ ∈ L → σ.image f ∪ σ.image g ∈ L'
+
 theorem areContiguousPair_iff : AreContiguousPair L L' f g ↔
     f.MapsSubcomplex L L' ∧ g.MapsSubcomplex L L' ∧ AreContiguous f g ∧
       ∀ ⦃σ : Finset α⦄, σ ∈ L → σ.image f ∪ σ.image g ∈ L' := Iff.rfl
+
 theorem AreContiguousPair.refl (hf : f.MapsSubcomplex L L') : AreContiguousPair L L' f f :=
   ⟨hf, hf, .refl f, fun _ hσ ↦ by simpa using hf.map_face hσ⟩
+
 theorem AreContiguousPair.symm (h : AreContiguousPair L L' f g) : AreContiguousPair L L' g f :=
   ⟨h.2.1, h.1, h.2.2.1.symm, fun _ hσ ↦ by rw [Finset.union_comm]; exact h.2.2.2 hσ⟩
+
 theorem AreContiguousPair.comp_left {h : SimplicialMap K' K''} (hh : h.MapsSubcomplex L' L'')
     (hfg : AreContiguousPair L L' f g) : AreContiguousPair L L'' (h.comp f) (h.comp g) :=
   ⟨hh.comp hfg.1, hh.comp hfg.2.1, hfg.2.2.1.comp_left h, fun _ hσ ↦ by
     simpa [Finset.image_union, Finset.image_image] using hh.map_face (hfg.2.2.2 hσ)⟩
+
 theorem AreContiguousPair.comp_right {g₁ g₂ : SimplicialMap K' K''}
     (hg : AreContiguousPair L' L'' g₁ g₂) (hf : f.MapsSubcomplex L L') :
     AreContiguousPair L L'' (g₁.comp f) (g₂.comp f) :=
   ⟨hg.1.comp hf, hg.2.1.comp hf, hg.2.2.1.comp_right f, fun _ hσ ↦ by
     simpa [Finset.image_image] using hg.2.2.2 (hf.map_face hσ)⟩
+
 theorem AreContiguousPair.restrict (h : AreContiguousPair L L' f g) :
     AreContiguous (f.restrictSubcomplex h.1) (g.restrictSubcomplex h.2.1) := fun _ hσ ↦ by
   rw [show ⇑(f.restrictSubcomplex h.1) = ⇑f from SimplicialMap.coe_ofMapLE f h.1,
@@ -993,41 +1072,53 @@ when `f` maps `L` into `L'` and `f` is linked to `g` by a finite chain of pair-c
 def SameContiguityClassPair (L : PreAbstractSimplicialComplex α)
     (L' : PreAbstractSimplicialComplex α') (f g : SimplicialMap K K') : Prop :=
   f.MapsSubcomplex L L' ∧ Relation.ReflTransGen (AreContiguousPair L L') f g
+
 theorem sameContiguityClassPair_def : SameContiguityClassPair L L' f g ↔
     f.MapsSubcomplex L L' ∧ Relation.ReflTransGen (AreContiguousPair L L') f g := Iff.rfl
+
 theorem SameContiguityClassPair.mapsSubcomplex_left (h : SameContiguityClassPair L L' f g) :
     f.MapsSubcomplex L L' := h.1
+
 theorem SameContiguityClassPair.mapsSubcomplex_right (h : SameContiguityClassPair L L' f g) :
     g.MapsSubcomplex L L' := by
   rcases h with ⟨hf, hrt⟩
   induction hrt with | refl => exact hf | tail _ hbc _ => exact hbc.2.1
+
 theorem SameContiguityClassPair.refl (hf : f.MapsSubcomplex L L') :
     SameContiguityClassPair L L' f f := ⟨hf, .refl⟩
+
 theorem SameContiguityClassPair.of_areContiguousPair (h : AreContiguousPair L L' f g) :
     SameContiguityClassPair L L' f g := ⟨h.1, .single h⟩
+
 theorem SameContiguityClassPair.trans {h : SimplicialMap K K'}
     (h₁ : SameContiguityClassPair L L' f g) (h₂ : SameContiguityClassPair L L' g h) :
     SameContiguityClassPair L L' f h := ⟨h₁.1, h₁.2.trans h₂.2⟩
+
 theorem SameContiguityClassPair.symm (h : SameContiguityClassPair L L' f g) :
     SameContiguityClassPair L L' g f :=
   ⟨h.mapsSubcomplex_right, reflTransGen_symm (fun _ _ ↦ AreContiguousPair.symm) h.2⟩
+
 theorem SameContiguityClassPair.comp_left {h : SimplicialMap K' K''} (hh : h.MapsSubcomplex L' L'')
     (hfg : SameContiguityClassPair L L' f g) :
     SameContiguityClassPair L L'' (h.comp f) (h.comp g) :=
   ⟨hh.comp hfg.1, Relation.ReflTransGen.lift (fun k : SimplicialMap K K' ↦ h.comp k)
     (fun _ _ hab ↦ hab.comp_left hh) _ _ hfg.2⟩
+
 theorem SameContiguityClassPair.comp_right {g₁ g₂ : SimplicialMap K' K''}
     (hg : SameContiguityClassPair L' L'' g₁ g₂) (hf : f.MapsSubcomplex L L') :
     SameContiguityClassPair L L'' (g₁.comp f) (g₂.comp f) :=
   ⟨hg.1.comp hf, Relation.ReflTransGen.lift (fun g : SimplicialMap K' K'' ↦ g.comp f)
     (fun _ _ hab ↦ hab.comp_right hf) _ _ hg.2⟩
+
 theorem SameContiguityClassPair.comp {g₁ g₂ : SimplicialMap K' K''}
     (hg : SameContiguityClassPair L' L'' g₁ g₂) (hf : SameContiguityClassPair L L' f g) :
     SameContiguityClassPair L L'' (g₁.comp f) (g₂.comp g) :=
   (hf.comp_left hg.1).trans (hg.comp_right hf.mapsSubcomplex_right)
+
 theorem SameContiguityClassPair.sameContiguityClass (h : SameContiguityClassPair L L' f g) :
     SameContiguityClass f g :=
   Relation.ReflTransGen.lift _root_.id (fun _ _ hab ↦ hab.2.2.1) _ _ h.2
+
 theorem SameContiguityClassPair.restrict_sameContiguityClass
     (h : SameContiguityClassPair L L' f g) :
     SameContiguityClass (f.restrictSubcomplex h.mapsSubcomplex_left)
@@ -1044,16 +1135,19 @@ def IsStrongHomotopyEquivPair [DecidableEq α] (L : PreAbstractSimplicialComplex
   f.MapsSubcomplex L L' ∧ ∃ g : SimplicialMap K' K, g.MapsSubcomplex L' L ∧
     SameContiguityClassPair L L (g.comp f) (SimplicialMap.id K) ∧
     SameContiguityClassPair L' L' (f.comp g) (SimplicialMap.id K')
+
 theorem isStrongHomotopyEquivPair_iff [DecidableEq α] :
     IsStrongHomotopyEquivPair L L' f ↔ f.MapsSubcomplex L L' ∧
       ∃ g : SimplicialMap K' K, g.MapsSubcomplex L' L ∧
         SameContiguityClassPair L L (g.comp f) (SimplicialMap.id K) ∧
         SameContiguityClassPair L' L' (f.comp g) (SimplicialMap.id K') := Iff.rfl
+
 theorem isStrongHomotopyEquivPair_id [DecidableEq α] (K L : PreAbstractSimplicialComplex α) :
     IsStrongHomotopyEquivPair L L (SimplicialMap.id K) :=
   ⟨SimplicialMap.MapsSubcomplex.id K L, SimplicialMap.id K, SimplicialMap.MapsSubcomplex.id K L,
     by simpa using SameContiguityClassPair.refl (SimplicialMap.MapsSubcomplex.id K L),
     by simpa using SameContiguityClassPair.refl (SimplicialMap.MapsSubcomplex.id K L)⟩
+
 theorem IsStrongHomotopyEquivPair.comp [DecidableEq α] {g : SimplicialMap K' K''}
     (hg : IsStrongHomotopyEquivPair L' L'' g) (hf : IsStrongHomotopyEquivPair L L' f) :
     IsStrongHomotopyEquivPair L L'' (g.comp f) := by
@@ -1065,9 +1159,11 @@ theorem IsStrongHomotopyEquivPair.comp [DecidableEq α] {g : SimplicialMap K' K'
     (show SameContiguityClassPair L'' L'' _ (g.comp ((SimplicialMap.id K').comp g')) by
       simpa [SimplicialMap.comp_assoc] using (hff'₂.comp_right hg'sub).comp_left hgsub).trans
       (by simpa using hgg'₂)⟩
+
 theorem IsStrongHomotopyEquivPair.isStrongHomotopyEquiv [DecidableEq α]
     (hf : IsStrongHomotopyEquivPair L L' f) : IsStrongHomotopyEquiv f := by
   obtain ⟨_, g, _, hgf, hfg⟩ := hf; exact ⟨g, hgf.sameContiguityClass, hfg.sameContiguityClass⟩
+
 theorem IsStrongHomotopyEquivPair.restrict_isStrongHomotopyEquiv [DecidableEq α]
     (hf : IsStrongHomotopyEquivPair L L' f) :
     IsStrongHomotopyEquiv (f.restrictSubcomplex hf.1) := by
@@ -1081,20 +1177,26 @@ is a strong homotopy equivalence of pairs between them. -/
 def SameStrongHomotopyTypePair [DecidableEq α] (K L : PreAbstractSimplicialComplex α)
     (K' L' : PreAbstractSimplicialComplex α') : Prop :=
   ∃ f : SimplicialMap K K', IsStrongHomotopyEquivPair L L' f
+
 theorem sameStrongHomotopyTypePair_iff [DecidableEq α] : SameStrongHomotopyTypePair K L K' L' ↔
     ∃ f : SimplicialMap K K', IsStrongHomotopyEquivPair L L' f := Iff.rfl
+
 theorem sameStrongHomotopyTypePair_refl [DecidableEq α] (K L : PreAbstractSimplicialComplex α) :
     SameStrongHomotopyTypePair K L K L := ⟨SimplicialMap.id K, isStrongHomotopyEquivPair_id K L⟩
+
 theorem SameStrongHomotopyTypePair.symm [DecidableEq α] (h : SameStrongHomotopyTypePair K L K' L') :
     SameStrongHomotopyTypePair K' L' K L := by
   obtain ⟨f, hfsub, g, hgsub, hgf, hfg⟩ := h; exact ⟨g, hgsub, f, hfsub, hfg, hgf⟩
+
 theorem SameStrongHomotopyTypePair.trans [DecidableEq α]
     (h₁ : SameStrongHomotopyTypePair K L K' L') (h₂ : SameStrongHomotopyTypePair K' L' K'' L'') :
     SameStrongHomotopyTypePair K L K'' L'' := by
   obtain ⟨f, hf⟩ := h₁; obtain ⟨g, hg⟩ := h₂; exact ⟨g.comp f, hg.comp hf⟩
+
 theorem SameStrongHomotopyTypePair.sameStrongHomotopyType_ambient [DecidableEq α]
     (h : SameStrongHomotopyTypePair K L K' L') : SameStrongHomotopyType K K' := by
   obtain ⟨f, hf⟩ := h; exact ⟨f, hf.isStrongHomotopyEquiv⟩
+
 theorem SameStrongHomotopyTypePair.sameStrongHomotopyType_subcomplex [DecidableEq α]
     (h : SameStrongHomotopyTypePair K L K' L') : SameStrongHomotopyType L L' := by
   obtain ⟨f, hf⟩ := h; exact ⟨f.restrictSubcomplex hf.1, hf.restrict_isStrongHomotopyEquiv⟩
@@ -1109,6 +1211,7 @@ section Witnesses
 theorem isSimplicialFibration_id_simplex_univ_fin_two :
     (SimplicialMap.id (simplex (Finset.univ : Finset (Fin 2)))).IsSimplicialFibration.{0} :=
   SimplicialMap.isSimplicialFibration_id _
+
 /-- The constant map at `0` on `Δ¹` (`Fin 2`) is not a simplicial finite-fibration. -/
 theorem not_isSimplicialFiniteFibration_const_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
@@ -1119,12 +1222,14 @@ theorem not_isSimplicialFiniteFibration_const_simplex_univ_fin_two :
   rw [simplicialHsecatENat_const_simplex_univ_fin_two,
     simplicialSecatENat_const_simplex_univ_fin_two] at heq
   exact absurd heq (by decide)
+
 /-- The constant maps at `0` and `1` on `Δ¹` (`Fin 2`) are path-homotopic. -/
 theorem arePHomotopic_const_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
     ArePHomotopic (SimplicialMap.const K K 0 (singleton_mem_simplex.mpr (Finset.mem_univ 0)))
       (SimplicialMap.const K K 1 (singleton_mem_simplex.mpr (Finset.mem_univ 1))) :=
   sameContiguityClass_const_simplex_univ_fin_two.arePHomotopic
+
 /-- The constant maps at `0` and `1` on the discrete two-point complex are not path-homotopic. -/
 theorem not_arePHomotopic_const_simplexBoundary_fin_two :
     let D := simplexBoundary (Finset.univ : Finset (Fin 2))
@@ -1132,6 +1237,7 @@ theorem not_arePHomotopic_const_simplexBoundary_fin_two :
       (SimplicialMap.const D D 1 (singleton_mem_simplexBoundary_univ_fin_two 1)) := fun h ↦
   not_sameContiguityClass_const_simplexBoundary_fin_two
     ((arePHomotopic_iff_sameContiguityClass (isFinite_of_finite _)).mp h)
+
 /-- The pair `(Δ¹, {0})` on `Fin 2` has the same pair strong homotopy type as `({0}, {0})`. -/
 theorem sameStrongHomotopyTypePair_simplex_ofVertex_fin_two :
     SameStrongHomotopyTypePair (simplex (Finset.univ : Finset (Fin 2))) (ofVertex (0 : Fin 2))
@@ -1152,6 +1258,7 @@ theorem sameStrongHomotopyTypePair_simplex_ofVertex_fin_two :
   rw [show g.comp f = SimplicialMap.const K K 0 h0K from DFunLike.ext _ _ fun _ ↦ by simp [f, g]]
   exact (AreContiguous.of_isCone (isCone_simplex (Finset.mem_univ (0 : Fin 2)))
     (SimplicialMap.id K)).symm
+
 /-- The pair `(Δ¹, ∂Δ¹)` on `Fin 2` does not have the same pair strong homotopy type as
 `(Δ¹, {0})`. -/
 theorem not_sameStrongHomotopyTypePair_simplex_boundary_fin_two :

@@ -70,24 +70,30 @@ private lemma integral_finset_sum_aux {α ι E : Type*} [MeasurableSpace α] {μ
       funext fun x ↦ Finset.sum_insert ha
     refine ⟨hfun ▸ ha_int.add hs_ih.1, ?_⟩
     rw [hfun, integral_add ha_int hs_ih.1, hs_ih.2, Finset.sum_insert ha]
+
 private lemma vel_norm_sq_eq_sum {d l : ℕ} (z : PhaseSpace d l) (u : EuclideanSpace ℝ (Fin d)) :
     ‖z.1 - u‖ ^ 2 = ∑ i : Fin d, (z.1 i - u i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [PiLp.sub_apply]
+
 private lemma eta_norm_sq_eq_sum {d l : ℕ} (z : PhaseSpace d l) :
     ‖z.2‖ ^ 2 = ∑ j : Fin l, z.2 j ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   exact Finset.sum_congr rfl fun j _ ↦ by simp [Real.norm_eq_abs, sq_abs]
+
 private lemma coord_abs_le_vel {d l : ℕ} (z : PhaseSpace d l) (i : Fin d) : |z.1 i| ≤ ‖z.1‖ := by
   simpa [Real.norm_eq_abs] using PiLp.norm_apply_le z.1 i
+
 private lemma coord_abs_le_eta {d l : ℕ} (z : PhaseSpace d l) (j : Fin l) : |z.2 j| ≤ ‖z.2‖ := by
   simpa [Real.norm_eq_abs] using PiLp.norm_apply_le z.2 j
+
 private lemma integrable_mul_coord_pow {d l : ℕ} {g : PhaseSpace d l → ℝ} (hg : Integrable g)
     {w : PhaseSpace d l → ℝ} (hw : Continuous w) {bound : PhaseSpace d l → ℝ}
     (hb_int : Integrable bound) (hb : ∀ z, |w z * g z| ≤ |bound z|) :
     Integrable (fun z ↦ w z * g z) :=
   hb_int.norm.mono' (hw.aestronglyMeasurable.mul hg.aestronglyMeasurable)
     (Filter.Eventually.of_forall fun z ↦ by simpa [Real.norm_eq_abs] using hb z)
+
 private lemma integral_norm_sq_div_mass {E : Type*} [NormedAddCommGroup E] {d l : ℕ}
     {m : ℝ} (hm : 0 < m) {φ : PhaseSpace d l → E} {f : PhaseSpace d l → ℝ} {rhs : ℝ}
     (heq : ∫ z, m * ‖φ z‖ ^ 2 * f z = rhs) : ∫ z, ‖φ z‖ ^ 2 * f z = rhs / m := by
@@ -548,25 +554,30 @@ private lemma IsVelEntropyRegular.diffVel {d l : ℕ} {f : PhaseSpace d l → �
     (hf : IsVelEntropyRegular f) (z : PhaseSpace d l) :
     DifferentiableAt ℝ (fun v ↦ f (v, z.2)) z.1 :=
   (hf.fpRegular.contDiffVel z).differentiableAt (by decide)
+
 private lemma IsVelEntropyRegular.diffDerivVel {d l : ℕ} {f : PhaseSpace d l → ℝ}
     (hf : IsVelEntropyRegular f) (i : Fin d) (z : PhaseSpace d l) :
     DifferentiableAt ℝ (fun v ↦ coordDerivVel f i (v, z.2)) z.1 :=
   ((((hf.fpRegular.contDiffVel z).fderiv_right (m := 1) (by decide)).differentiableAt
     (by decide)).clm_apply (differentiableAt_const _)).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun v ↦ (coordDerivVel_def f i (v, z.2)).symm)
+
 private lemma IsEtaEntropyRegular.diffEta {d l : ℕ} {f : PhaseSpace d l → ℝ}
     (hf : IsEtaEntropyRegular f) (z : PhaseSpace d l) :
     DifferentiableAt ℝ (fun η ↦ f (z.1, η)) z.2 :=
   (hf.fpRegular.contDiffEta z).differentiableAt (by decide)
+
 private lemma IsEtaEntropyRegular.diffDerivEta {d l : ℕ} {f : PhaseSpace d l → ℝ}
     (hf : IsEtaEntropyRegular f) (j : Fin l) (z : PhaseSpace d l) :
     DifferentiableAt ℝ (fun η ↦ coordDerivEta f j (z.1, η)) z.2 :=
   ((((hf.fpRegular.contDiffEta z).fderiv_right (m := 1) (by decide)).differentiableAt
     (by decide)).clm_apply (differentiableAt_const _)).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun η ↦ (coordDerivEta_def f j (z.1, η)).symm)
+
 private lemma IsVelEntropyRegular.integrable_base {d l : ℕ} {f : PhaseSpace d l → ℝ}
     (hf : IsVelEntropyRegular f) : Integrable f := by
   simpa using hf.fpRegular.integrable_mul 0 0 (by decide) (by decide)
+
 private lemma IsVelEntropyRegular.integrable_vel_coord {d l : ℕ} {f : PhaseSpace d l → ℝ}
     (hf : IsVelEntropyRegular f) (i : Fin d) : Integrable (fun z ↦ z.1 i * f z) :=
   integrable_mul_coord_pow (w := fun z : PhaseSpace d l ↦ z.1 i) hf.integrable_base
@@ -574,6 +585,7 @@ private lemma IsVelEntropyRegular.integrable_vel_coord {d l : ℕ} {f : PhaseSpa
     (by simpa using hf.fpRegular.integrable_mul 1 0 (by decide) (by decide)) fun z ↦ by
       rw [abs_mul, abs_mul, abs_of_nonneg (norm_nonneg z.1), abs_of_pos (hf.pos z)]
       exact mul_le_mul_of_nonneg_right (coord_abs_le_vel z i) (hf.pos z).le
+
 private lemma IsVelEntropyRegular.integral_coord_sub_mul_deriv {d l : ℕ}
     {f : PhaseSpace d l → ℝ} (hf : IsVelEntropyRegular f) (u' : EuclideanSpace ℝ (Fin d))
     (i : Fin d) :
@@ -596,9 +608,11 @@ private lemma IsVelEntropyRegular.integral_coord_sub_mul_deriv {d l : ℕ}
     (by simpa [coordDerivVel_coord_sub] using hf.integrable_base) hfg' hfg
     (fun _ ↦ (EuclideanSpace.proj (𝕜 := ℝ) i).differentiableAt.sub_const _) hf.diffVel
   simp only [coordDerivVel_coord_sub, ite_true, one_mul] at hibp; exact ⟨hfg', hibp⟩
+
 private lemma IsEtaEntropyRegular.integrable_base {d l : ℕ} {f : PhaseSpace d l → ℝ}
     (hf : IsEtaEntropyRegular f) : Integrable f := by
   simpa using hf.fpRegular.integrable_mul 0 0 (by decide) (by decide)
+
 private lemma IsEtaEntropyRegular.integral_coord_mul_deriv {d l : ℕ}
     {f : PhaseSpace d l → ℝ} (hf : IsEtaEntropyRegular f) (j : Fin l) :
     Integrable (fun z ↦ z.2 j * coordDerivEta f j z) ∧
@@ -1325,6 +1339,7 @@ private lemma fisher_lb_of_cramerRao {k n m T I : ℝ} (hk : 0 < k) (hn : 0 < n)
   have h1 : k ^ 2 * n ^ 2 * m ≤ k * n * (I * T) :=
     (mul_le_mul_of_nonneg_right hcr hm.le).trans_eq (by field_simp [hm.ne'])
   exact le_of_mul_le_mul_left (by linarith) (mul_pos hk hn)
+
 private lemma vel_dissipation_le_coupling {d l : ℕ} (hd : 0 < d) {n m : ℝ} (hn : 0 < n)
     (hm : 0 < m) (u : EuclideanSpace ℝ (Fin d)) {Λ T_t : ℝ} (hΛ : 0 < Λ) (hTt : 0 < T_t)
     {f : PhaseSpace d l → ℝ} (hfv : IsVelEntropyRegular f) (hn_eq : ∫ z, f z = n)
@@ -1337,6 +1352,7 @@ private lemma vel_dissipation_le_coupling {d l : ℕ} (hd : 0 < d) {n m : ℝ} (
   rw [show (Λ / m) * ((d : ℝ) * n * m / T_t) = (d : ℝ) * n * (Λ / T_t) by
     field_simp [hm.ne', hTt.ne']] at hmul
   rw [integral_fpVelOp_mul_log u (Λ / m) hfv, hn_eq]; linarith
+
 private lemma eta_dissipation_le_coupling {d l : ℕ} (hl : 0 < l) {n m : ℝ} (hn : 0 < n)
     (hm : 0 < m) {Θ T_r : ℝ} (hΘ : 0 < Θ) (hTr : 0 < T_r)
     {f : PhaseSpace d l → ℝ} (hfη : IsEtaEntropyRegular f) (hn_eq : ∫ z, f z = n)
@@ -1453,6 +1469,7 @@ theorem polyatomic_one_species_dissipation_le_zero {d l : ℕ} (hd : 0 < d) {n m
         Real.log (maxwellian d l n m u Λ Θ z)) ≤ 0 :=
   (polyatomic_one_species_dissipation_aux hd hn hm u hΛ hTt hΘr hbal hT hfv hfη
     hn_eq hTt_eq hTr_eq).1
+
 /-- Exact equilibrium characterization for `polyatomic_one_species_dissipation_le_zero`:
 the total dissipation vanishes if and only if `f = maxwellian d l n m u Λ Θ` and (when `l ≠ 0`)
 `Λ = Θ = T_t = T_r`. -/

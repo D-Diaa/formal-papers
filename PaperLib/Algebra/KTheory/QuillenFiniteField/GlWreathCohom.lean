@@ -1114,8 +1114,8 @@ theorem cyclicDiagPairs_two_odd_odd (a b : ℕ) (ha : ¬ Even a) (hb : ¬ Even b
     cyclicDiagPairs 2 a b = [(1, cyclicGrpGen 2)] := by
   unfold cyclicDiagPairs; rw [ite_eq_right ha, ite_eq_right hb]
   decide
-/-- Image of a basis element `⟨i, q', x⟩ ∈ (P_D)_n` under the equivariant diagonal chain map
-`Φ : P_D ⟶ res_D(P_W)`, built from `cyclicDiagPairs` and `normBarSteenrod`. -/
+/-- Equivariant diagonal formula on a basis element `⟨i, q', x⟩ ∈ (P_D)_n`, built from
+`cyclicDiagPairs` and `normBarSteenrod` toward the diagonal map `P_D ⟶ res_D(P_W)`. -/
 @[expose] def wreathDiagTerm (G : Type) (ℓ : ℕ) [NeZero ℓ] (n : ℕ)
     (b : CyclicTensorB (NormBar k G) ℓ n) :
     CyclicTensorB ((NormBar k G).pow ℓ) ℓ n →₀ k :=

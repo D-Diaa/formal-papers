@@ -161,10 +161,15 @@ private structure RealView (𝕜 X : Type*) where
   val : X
 
 private instance {𝕜 X : Type*} [Zero X] : Zero (RealView 𝕜 X) := ⟨⟨0⟩⟩
+
 private instance {𝕜 X : Type*} [Add X] : Add (RealView 𝕜 X) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance {𝕜 X : Type*} [Neg X] : Neg (RealView 𝕜 X) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance {𝕜 X : Type*} [Sub X] : Sub (RealView 𝕜 X) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance {𝕜 X : Type*} [SMul ℕ X] : SMul ℕ (RealView 𝕜 X) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 private instance {𝕜 X : Type*} [SMul ℤ X] : SMul ℤ (RealView 𝕜 X) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
 
 private instance {𝕜 X : Type*} [AddCommGroup X] : AddCommGroup (RealView 𝕜 X) where

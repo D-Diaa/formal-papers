@@ -18,28 +18,27 @@ import TauCeti.NumberTheory.ClassFieldTheory.Global.AdmissibleModulus.Ramificati
 import TauCeti.RingTheory.Ideal.LiesOver
 
 /-!
-# Universe-Polymorphic CM Fixed-Field Descent and Exact Period-Height Realization
+# Universe-Polymorphic CM Fixed-Field Descent and Quotient Artin Reciprocity
 
 Bridges universe-polymorphic finite abelian CM extensions `{K E : Type u}` containing an imaginary
-quadratic subfield `K` (`NumberField.discr K < 0`) to `Type 0` Kronecker–Weber Artin reciprocity and
-canonical `CmPeriodBasis` covolumes:
+quadratic subfield `K` (`NumberField.discr K < 0`) to `Type 0` Kronecker–Weber Artin reciprocity:
 
 1. **CM Quotient Half-Degree and Universe-`0` Fixed-Field Descent**: proves
    `two_mul_cmSubgroupQuotientDegree_eq_card_quotient` and
    `exists_fixedField_typeZero_cm_descent`, descending `IntermediateField.fixedField H_sub` for
    `H_sub ≤ cmInflatedSubgroup ιK` to a `Type 0` abelian CM number field `L₀` with
    `2 * d = Module.finrank ℚ L₀` and `|discr L₀| ∣ |discr E|`.
-2. **Quotient Artin Frobenius Compatibility and Exact Normalized Period Height**: proves
-   `exists_quotient_artin_hom_of_cm_descent` and `exists_quotient_artin_hom_of_cm_descent`.
+2. **Quotient Artin Frobenius Compatibility**: proves `exists_quotient_artin_hom_of_cm_descent`,
+   constructing a surjective Artin homomorphism from `(ZMod cond)ˣ` onto `(E ≃ₐ[ℚ] E) ⧸ H_sub`
+   compatible with complex conjugation and Frobenius–inertia cosets.
 
 ## Main declarations
 
 In `namespace PaperLib.NumberTheory.ShimuraVariety.UnitaryShimura.ImaginaryCmDescent`:
 
-* `two_mul_cmSubgroupQuotientDegree_eq_card_quotient`,
-  `exists_fixedField_typeZero_cm_descent`.
-* `exists_quotient_artin_hom_of_cm_descent`,
-  `exists_quotient_artin_hom_of_cm_descent`.
+* `two_mul_cmSubgroupQuotientDegree_eq_card_quotient`
+* `exists_fixedField_typeZero_cm_descent`
+* `exists_quotient_artin_hom_of_cm_descent`
 -/
 
 public section
@@ -242,7 +241,7 @@ theorem exists_fixedField_typeZero_cm_descent.{u}
       exact hx x
     rwa [IntermediateField.fixingSubgroup_fixedField H_sub] at hiff_L
 
-/-! ### 2. Quotient Artin Frobenius Compatibility and Exact Normalized Period Height -/
+/-! ### 2. Quotient Artin Frobenius Compatibility -/
 
 private theorem isArithFrobAt_of_coset_one {E : Type*} [Field E] [NumberField E] {p : ℕ}
     {σ : E ≃ₐ[ℚ] E} (hcoset : isPrimePowFrobeniusCoset E p 1 σ) :

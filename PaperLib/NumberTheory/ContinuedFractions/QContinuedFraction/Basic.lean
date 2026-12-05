@@ -382,9 +382,12 @@ lemma qNegCFNum_def (c : List ℕ) : qNegCFNum c = (qNegCFPair c).1 := rfl
 lemma qNegCFDen_def (c : List ℕ) : qNegCFDen c = (qNegCFPair c).2 := rfl
 
 @[simp, grind =] lemma qNegCFNum_nil : qNegCFNum [] = 0 := rfl
+
 @[simp, grind =] lemma qNegCFDen_nil : qNegCFDen [] = 1 := rfl
+
 @[simp, grind =] lemma qNegCFNum_singleton (c : ℕ) :
     qNegCFNum [c] = polyQInt ℤ c := rfl
+
 @[simp, grind =] lemma qNegCFDen_singleton (c : ℕ) : qNegCFDen [c] = 1 := rfl
 
 @[simp, grind =] lemma qNegCFNum_cons_cons (c b : ℕ) (rest : List ℕ) :
@@ -677,9 +680,12 @@ lemma normalizeEven_def (l : List ℕ) :
   rcases l with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, rest⟩⟩⟩⟩ <;> rfl
 
 @[simp, grind =] lemma normalizeEven_nil : normalizeEven [] = [] := rfl
+
 @[simp, grind =] lemma normalizeEven_singleton_one : normalizeEven [1] = [1] := by
   simp [normalizeEven]
+
 @[simp, grind =] lemma normalizeEven_pair (a b : ℕ) : normalizeEven [a, b] = [a, b] := rfl
+
 @[simp, grind =] lemma normalizeEven_triple_one (a b : ℕ) :
     normalizeEven [a, b, 1] = [a, b + 1] := by simp [normalizeEven]
 
@@ -805,6 +811,7 @@ lemma incHead_def (l : List ℕ) :
   cases l <;> rfl
 
 @[simp, grind =] lemma incHead_nil : incHead [] = [] := rfl
+
 @[simp, grind =] lemma incHead_cons (x : ℕ) (xs : List ℕ) : incHead (x :: xs) = (x + 1) :: xs :=
   rfl
 
@@ -829,7 +836,9 @@ lemma toNegEven_def (l : List ℕ) :
   rcases l with _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩ <;> rfl
 
 @[simp, grind =] lemma toNegEven_nil : toNegEven [] = [] := rfl
+
 @[simp, grind =] lemma toNegEven_singleton (a : ℕ) : toNegEven [a] = [a] := rfl
+
 @[simp, grind =] lemma toNegEven_pair (a b : ℕ) :
     toNegEven [a, b] = (a + 1) :: List.replicate (b - 1) 2 := rfl
 
@@ -845,7 +854,9 @@ list (mapping `[1] ↦ [1]` and normalizing all other positive lists to even len
 
 /-- Defining equation for `PaperLib.GenContFract.regToNeg`. -/
 lemma regToNeg_def (a : List ℕ) : regToNeg a = toNegEven (normalizeEven a) := rfl
+
 @[simp, grind =] lemma regToNeg_nil : regToNeg [] = [] := rfl
+
 @[simp, grind =] lemma regToNeg_singleton_one : regToNeg [1] = [1] := rfl
 
 /-- `PaperLib.GenContFract.toNegEven a` is nonempty for any nonempty even-length list `a`. -/

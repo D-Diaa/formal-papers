@@ -922,22 +922,29 @@ private lemma dist_uniquePath_getVert_eq {V : Type*} {T : SimpleGraph V} (hTree 
 
 private lemma isTree_branch (q : ℕ) : (regularTreeBranchGraph q).IsTree :=
   isTree_regularTreeGraph (q + 1)
+
 private abbrev BranchRayCode (q : ℕ) : Type := Fin (q + 1) × (ℕ → Fin q)
+
 private def branchCodePrefix {q : ℕ} (seq : ℕ → Fin q) : ℕ → List (Fin q)
   | 0 => [] | n + 1 => seq n :: branchCodePrefix seq n
+
 private lemma length_branchCodePrefix {q : ℕ} (seq : ℕ → Fin q) (n : ℕ) :
     (branchCodePrefix seq n).length = n := by
   induction n with | zero => rfl | succ n ih => simp [branchCodePrefix, ih]
+
 private def branchCodeVertex {q : ℕ} (p : BranchRayCode q) : ℕ → RegularTreeBranch q
   | 0 => .base | n + 1 => .branch p.1 (branchCodePrefix p.2 n)
+
 private lemma isDownray_branchCodeVertex {q : ℕ} (p : BranchRayCode q) :
     (isTree_branch q).IsDownray .base (branchCodeVertex p) := by
   refine ⟨rfl, fun n ↦ (isTree_branch q).isChild_iff_adj_and_dist_eq.mpr ?_⟩
   cases n <;> simp [branchCodeVertex, regularTreeBranchGraph_adj,
     dist_base_regularTreeBranchGraph_eq_depth, branchCodePrefix, length_branchCodePrefix]
+
 private def branchCodeToBoundary {q : ℕ} (p : BranchRayCode q) :
     TreeBoundary (regularTreeBranchGraph q) :=
   Quotient.mk (geodesicRaySetoid _) (isDownray_branchCodeVertex p).toGeodesicRay
+
 private lemma rayFrom_branchCodeToBoundary {q : ℕ} (p : BranchRayCode q) :
     rayFrom (regularTreeBranchGraph q) .base (branchCodeToBoundary p) =
       (isDownray_branchCodeVertex p).toGeodesicRay :=
@@ -1012,6 +1019,7 @@ private lemma branchCodeToBoundary_bijective (q : ℕ) :
         exacts [(rayFrom_zero (isTree_branch q) .base ω).symm, (hray_n n).symm]
       rw [← quotient_mk_rayFrom (regularTreeBranchGraph q) .base (branchCodeToBoundary (j, seq)),
         hray_eq, quotient_mk_rayFrom]
+
 private noncomputable def branchCodeEquiv (q : ℕ) :
     BranchRayCode q ≃ TreeBoundary (regularTreeBranchGraph q) :=
   Equiv.ofBijective _ (branchCodeToBoundary_bijective q)
@@ -1131,8 +1139,10 @@ private lemma measurable_branchCodeEquiv (q : ℕ) : Measurable (branchCodeEquiv
 
 private noncomputable def uniformFinMeasure (n : ℕ) : Measure (Fin n) :=
   ((n : ℝ≥0∞)⁻¹) • Measure.count
+
 private lemma uniformFinMeasure_singleton (n : ℕ) (i : Fin n) :
     uniformFinMeasure n {i} = (n : ℝ≥0∞)⁻¹ := by simp [uniformFinMeasure]
+
 private lemma isProbabilityMeasure_uniformFinMeasure {n : ℕ} (hn : 0 < n) :
     IsProbabilityMeasure (uniformFinMeasure n) :=
   ⟨by simp only [uniformFinMeasure, smul_apply, smul_eq_mul, Measure.count_univ,
@@ -1141,6 +1151,7 @@ private lemma isProbabilityMeasure_uniformFinMeasure {n : ℕ} (hn : 0 < n) :
 
 private noncomputable def branchCodeMeasure (q : ℕ) : Measure (BranchRayCode q) :=
   (uniformFinMeasure (q + 1)).prod (Measure.infinitePi fun _ : ℕ ↦ uniformFinMeasure q)
+
 private lemma isProbabilityMeasure_branchCodeMeasure {q : ℕ} (hq : 1 ≤ q) :
     IsProbabilityMeasure (branchCodeMeasure q) := by
   let hprob₁ := isProbabilityMeasure_uniformFinMeasure (n := q + 1) (by omega)
@@ -1150,6 +1161,7 @@ private lemma isProbabilityMeasure_branchCodeMeasure {q : ℕ} (hq : 1 ≤ q) :
 private noncomputable def regularBranchHarmonicMeasure (q : ℕ) :
     Measure (TreeBoundary (regularTreeBranchGraph q)) :=
   (branchCodeMeasure q).map (branchCodeEquiv q)
+
 private lemma isProbabilityMeasure_regularBranchHarmonicMeasure {q : ℕ} (hq : 1 ≤ q) :
     IsProbabilityMeasure (regularBranchHarmonicMeasure q) := by
   let hprob := isProbabilityMeasure_branchCodeMeasure hq

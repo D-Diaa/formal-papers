@@ -485,22 +485,37 @@ section AlgSimp
 variable (u v : PeriodicC1 T E) (c t : ℝ) (n : ℕ) (m : ℤ)
 
 @[simp] theorem toFun_zero : (0 : PeriodicC1 T E).toFun = 0 := rfl
+
 @[simp] theorem toFun_add : (u + v).toFun = u.toFun + v.toFun := rfl
+
 @[simp] theorem toFun_neg : (-u).toFun = -u.toFun := rfl
+
 @[simp] theorem toFun_sub : (u - v).toFun = u.toFun - v.toFun := rfl
+
 @[simp] theorem toFun_smul : (c • u).toFun = c • u.toFun := rfl
+
 @[simp] theorem toFun_nsmul : (n • u).toFun = n • u.toFun := rfl
+
 @[simp] theorem toFun_zsmul : (m • u).toFun = m • u.toFun := rfl
+
 @[simp] theorem derivFun_zero : (0 : PeriodicC1 T E).derivFun = 0 := rfl
+
 @[simp] theorem derivFun_add : (u + v).derivFun = u.derivFun + v.derivFun := rfl
+
 @[simp] theorem derivFun_neg : (-u).derivFun = -u.derivFun := rfl
+
 @[simp] theorem derivFun_sub : (u - v).derivFun = u.derivFun - v.derivFun := rfl
+
 @[simp] theorem derivFun_smul : (c • u).derivFun = c • u.derivFun := rfl
 
 @[simp, grind =] theorem zero_apply : (0 : PeriodicC1 T E) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply : (u + v) t = u t + v t := rfl
+
 @[simp, grind =] theorem neg_apply : (-u) t = -u t := rfl
+
 @[simp, grind =] theorem sub_apply : (u - v) t = u t - v t := rfl
+
 @[simp, grind =] theorem smul_apply : (c • u) t = c • u t := rfl
 
 end AlgSimp

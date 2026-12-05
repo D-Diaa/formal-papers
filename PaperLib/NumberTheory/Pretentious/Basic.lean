@@ -59,17 +59,23 @@ at `0`. -/
 noncomputable def archTwist (t : ℝ) : ArithmeticFunction ℂ where
   toFun n := if n = 0 then 0 else (n : ℂ) ^ (Complex.I * t)
   map_zero' := ite_eq_left rfl
+
 theorem archTwist_def (t : ℝ) (n : ℕ) :
     archTwist t n = if n = 0 then 0 else (n : ℂ) ^ (Complex.I * t) := rfl
+
 @[simp]
 theorem archTwist_apply_of_ne_zero (t : ℝ) {n : ℕ} (hn : n ≠ 0) :
     archTwist t n = (n : ℂ) ^ (Complex.I * t) := ite_eq_right hn
+
 theorem archTwist_zero (t : ℝ) : archTwist t 0 = 0 := rfl
+
 /-- `Pretentious.archTwist t` maps `1` to `1`. -/
 theorem archTwist_one (t : ℝ) : archTwist t 1 = 1 := by simp [archTwist_apply_of_ne_zero]
+
 @[simp]
 theorem archTwist_zero_param : archTwist 0 = (ArithmeticFunction.zeta : ArithmeticFunction ℂ) := by
   ext n; by_cases hn : n = 0 <;> simp [archTwist_apply_of_ne_zero, hn]
+
 /-- For every `t : ℝ`, `Pretentious.archTwist t` is completely multiplicative. -/
 theorem isCompletelyMultiplicative_archTwist (t : ℝ) :
     (archTwist t).IsCompletelyMultiplicative := by
@@ -79,15 +85,18 @@ theorem isCompletelyMultiplicative_archTwist (t : ℝ) :
     archTwist_apply_of_ne_zero t hn, Nat.cast_mul]
   simpa only [Complex.ofReal_natCast] using
     Complex.mul_cpow_ofReal_nonneg (Nat.cast_nonneg m) (Nat.cast_nonneg n) (Complex.I * t)
+
 /-- At every nonzero `n : ℕ`, `Pretentious.archTwist t n` has norm `1`. -/
 theorem norm_archTwist_of_ne_zero (t : ℝ) {n : ℕ} (hn : n ≠ 0) : ‖archTwist t n‖ = 1 := by
   rw [archTwist_apply_of_ne_zero t hn, Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hn)]
   simp
+
 /-- Every value of `Pretentious.archTwist` has norm at most `1`. -/
 theorem norm_archTwist_le_one (t : ℝ) (n : ℕ) : ‖archTwist t n‖ ≤ 1 := by
   by_cases hn : n = 0
   · subst hn; simp
   · rw [norm_archTwist_of_ne_zero t hn]
+
 /-- Additivity of `Pretentious.archTwist` in the real parameter `t`. -/
 theorem archTwist_add (s t : ℝ) (n : ℕ) :
     archTwist (s + t) n = archTwist s n * archTwist t n := by
@@ -96,6 +105,7 @@ theorem archTwist_add (s t : ℝ) (n : ℕ) :
   · rw [archTwist_apply_of_ne_zero _ hn, archTwist_apply_of_ne_zero _ hn,
       archTwist_apply_of_ne_zero _ hn, Complex.ofReal_add, mul_add,
       Complex.cpow_add _ _ (Nat.cast_ne_zero.mpr hn)]
+
 /-- Negating the real parameter conjugates `Pretentious.archTwist`. -/
 theorem archTwist_neg (t : ℝ) (n : ℕ) : archTwist (-t) n = starRingEnd ℂ (archTwist t n) := by
   by_cases hn : n = 0
@@ -106,6 +116,7 @@ theorem archTwist_neg (t : ℝ) (n : ℕ) : archTwist (-t) n = starRingEnd ℂ (
       exact Real.pi_ne_zero.symm
     have hconj := Complex.cpow_conj (n : ℂ) (Complex.I * (t : ℂ)) harg
     rw [map_natCast] at hconj; rw [← hconj]; congr 1; simp [Complex.conj_ofReal]
+
 @[simp]
 theorem star_archTwist (t : ℝ) (n : ℕ) :
     starRingEnd ℂ (archTwist t n) = archTwist (-t) n := (archTwist_neg t n).symm
@@ -116,17 +127,22 @@ noncomputable def dirichletTwist {m : ℕ} (χ : DirichletCharacter ℂ m) (t : 
     ArithmeticFunction ℂ where
   toFun n := if n = 0 then 0 else χ (n : ZMod m) * (n : ℂ) ^ (Complex.I * t)
   map_zero' := ite_eq_left rfl
+
 theorem dirichletTwist_def {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ) (n : ℕ) :
     dirichletTwist χ t n = if n = 0 then 0 else χ (n : ZMod m) * (n : ℂ) ^ (Complex.I * t) := rfl
+
 @[simp]
 theorem dirichletTwist_apply_of_ne_zero {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ)
     {n : ℕ} (hn : n ≠ 0) :
     dirichletTwist χ t n = χ (n : ZMod m) * (n : ℂ) ^ (Complex.I * t) := ite_eq_right hn
+
 theorem dirichletTwist_zero {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ) :
     dirichletTwist χ t 0 = 0 := rfl
+
 /-- `Pretentious.dirichletTwist χ t` maps `1` to `1`. -/
 theorem dirichletTwist_one {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ) :
     dirichletTwist χ t 1 = 1 := by simp [dirichletTwist_apply_of_ne_zero]
+
 /-- `Pretentious.dirichletTwist χ t` is the pointwise product of `χ` and `archTwist t`. -/
 theorem dirichletTwist_eq_pmul {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ) :
     dirichletTwist χ t =
@@ -135,12 +151,14 @@ theorem dirichletTwist_eq_pmul {m : ℕ} (χ : DirichletCharacter ℂ m) (t : �
   · subst hn; simp
   · rw [ArithmeticFunction.pmul_apply, dirichletTwist_apply_of_ne_zero χ t hn,
       archTwist_apply_of_ne_zero t hn, ← χ.apply_eq_toArithmeticFunction_apply hn]
+
 @[simp]
 theorem dirichletTwist_zero_param {m : ℕ} (χ : DirichletCharacter ℂ m) :
     dirichletTwist χ 0 = toArithmeticFunction (fun n : ℕ ↦ χ (n : ZMod m)) := by
   ext n; by_cases hn : n = 0
   · subst hn; simp [toArithmeticFunction]
   · simp [dirichletTwist_apply_of_ne_zero, toArithmeticFunction, hn]
+
 /-- For every Dirichlet character `χ` and `t : ℝ`, `dirichletTwist χ t` is completely
 multiplicative. -/
 theorem isCompletelyMultiplicative_dirichletTwist {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ) :
@@ -148,6 +166,7 @@ theorem isCompletelyMultiplicative_dirichletTwist {m : ℕ} (χ : DirichletChara
   rw [dirichletTwist_eq_pmul]
   exact χ.isCompletelyMultiplicative_toArithmeticFunction.pmul
     (isCompletelyMultiplicative_archTwist t)
+
 /-- Every value of `Pretentious.dirichletTwist` has norm at most `1`. -/
 theorem norm_dirichletTwist_le_one {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ) (n : ℕ) :
     ‖dirichletTwist χ t n‖ ≤ 1 := by
@@ -156,6 +175,7 @@ theorem norm_dirichletTwist_le_one {m : ℕ} (χ : DirichletCharacter ℂ m) (t 
   · rw [dirichletTwist_apply_of_ne_zero χ t hn, norm_mul, ← archTwist_apply_of_ne_zero t hn,
       norm_archTwist_of_ne_zero t hn, mul_one]
     exact χ.norm_le_one (n : ZMod m)
+
 /-- For every nonzero `n` coprime to `m`, `dirichletTwist χ t n` has norm `1`. -/
 theorem norm_dirichletTwist_eq_one_of_coprime {m : ℕ} (χ : DirichletCharacter ℂ m) (t : ℝ)
     {n : ℕ} (hn : n ≠ 0) (hcop : n.Coprime m) : ‖dirichletTwist χ t n‖ = 1 := by
@@ -167,6 +187,7 @@ theorem norm_dirichletTwist_eq_one_of_coprime {m : ℕ} (χ : DirichletCharacter
       subst hn1; exact isUnit_one
     · have : NeZero m := ⟨hm⟩; exact (ZMod.isUnit_iff_coprime n m).mpr hcop
   simpa only [IsUnit.unit_spec] using χ.unit_norm_eq_one hunit.unit
+
 /-- Lifting `χ₀` from level `d` to `q` (`d ∣ q`) preserves `dirichletTwist` on arguments coprime
 to `q`. -/
 theorem dirichletTwist_changeLevel_eq_of_coprime {d q : ℕ} (hd : d ∣ q)
@@ -179,6 +200,7 @@ theorem dirichletTwist_changeLevel_eq_of_coprime {d q : ℕ} (hd : d ∣ q)
       simpa using DirichletCharacter.changeLevel_eq_cast_of_dvd' χ₀ hd
         (Nat.isCoprime_iff_coprime.mpr hcop)
     rw [heq]
+
 /-- A Dirichlet character `χ` modulo `q` and its primitive character induce the same
 `dirichletTwist` on arguments coprime to `q`. -/
 theorem dirichletTwist_primitiveCharacter_eq_of_coprime {q : ℕ} (χ : DirichletCharacter ℂ q)
@@ -196,18 +218,23 @@ section PretentiousDistance
 
 private lemma mul_le_one_of_le_one {a b : ℝ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) :
     a * b ≤ 1 := by simpa only [mul_one] using mul_le_mul ha hb hb0 zero_le_one
+
 private lemma norm_mul_conj_le_one {u v : ℂ} (hu : ‖u‖ ≤ 1) (hv : ‖v‖ ≤ 1) :
     ‖u * starRingEnd ℂ v‖ ≤ 1 := by
   rw [norm_mul, Complex.norm_conj]; exact mul_le_one_of_le_one hu (norm_nonneg _) hv
+
 private lemma re_mul_conj_comm (u v : ℂ) :
     (u * starRingEnd ℂ v).re = (v * starRingEnd ℂ u).re := by
   have h : starRingEnd ℂ (u * starRingEnd ℂ v) = v * starRingEnd ℂ u := by simp [mul_comm]
   rw [← h, Complex.conj_re]
+
 private lemma re_mul_conj_self_eq_one {z : ℂ} (hz : ‖z‖ = 1) : (z * starRingEnd ℂ z).re = 1 := by
   rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq, hz, one_pow]
+
 private lemma one_sub_re_mul_conj_nonneg {u v : ℂ} (hu : ‖u‖ ≤ 1) (hv : ‖v‖ ≤ 1) :
     0 ≤ 1 - (u * starRingEnd ℂ v).re := by
   linarith [(Complex.re_le_norm _).trans (norm_mul_conj_le_one hu hv)]
+
 private lemma one_sub_re_mul_conj_le_two {u v : ℂ} (hu : ‖u‖ ≤ 1) (hv : ‖v‖ ≤ 1) :
     1 - (u * starRingEnd ℂ v).re ≤ 2 := by
   linarith [(abs_le.mp ((Complex.abs_re_le_norm _).trans (norm_mul_conj_le_one hu hv))).1]
@@ -215,8 +242,10 @@ private lemma one_sub_re_mul_conj_le_two {u v : ℂ} (hu : ‖u‖ ≤ 1) (hv : 
 /-- The finite set of primes $p$ satisfying $y < p \le x$. -/
 noncomputable def primesInRange (y x : ℝ) : Finset ℕ :=
   (Finset.Icc 1 ⌊x⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ y < (p : ℝ))
+
 theorem primesInRange_def (y x : ℝ) :
     primesInRange y x = (Finset.Icc 1 ⌊x⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ y < (p : ℝ)) := rfl
+
 @[simp]
 theorem mem_primesInRange {y x : ℝ} {p : ℕ} :
     p ∈ primesInRange y x ↔ p.Prime ∧ y < (p : ℝ) ∧ (p : ℝ) ≤ x := by
@@ -227,17 +256,20 @@ theorem mem_primesInRange {y x : ℝ} {p : ℕ} :
       by_contra hx; push Not at hx; rw [Nat.floor_of_nonpos hx.le] at hpx; omega
     exact (Nat.le_floor_iff hx0).mp hpx
   · exact (Nat.le_floor_iff ((Nat.cast_nonneg p).trans hpx)).mpr hpx
+
 /-- Since every prime is at least `2`, `primesInRange 0 x = primesInRange 1 x`. -/
 theorem primesInRange_zero_eq_one (x : ℝ) : primesInRange 0 x = primesInRange 1 x := by
   ext p; simp only [mem_primesInRange]
   refine and_congr_right fun hp ↦ and_congr_left fun _ ↦ ?_
   have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.one_lt
   exact ⟨fun _ ↦ hp1, fun _ ↦ zero_lt_one.trans hp1⟩
+
 /-- `Pretentious.primesInRange y x` is antitone in `y` and monotone in `x`. -/
 theorem primesInRange_subset_primesInRange {y₁ y₂ x₁ x₂ : ℝ} (hy : y₂ ≤ y₁) (hx : x₁ ≤ x₂) :
     primesInRange y₁ x₁ ⊆ primesInRange y₂ x₂ := fun _ hp ↦ by
   rcases mem_primesInRange.mp hp with ⟨hprime, hpy, hpx⟩
   exact mem_primesInRange.mpr ⟨hprime, hy.trans_lt hpy, hpx.trans hx⟩
+
 /-- Splitting `Pretentious.primesInRange y x` at an intermediate cutoff `z ∈ [y, x]`. -/
 theorem primesInRange_union_primesInRange {y z x : ℝ} (hyz : y ≤ z) (hzx : z ≤ x) :
     primesInRange y z ∪ primesInRange z x = primesInRange y x := by
@@ -249,6 +281,7 @@ theorem primesInRange_union_primesInRange {y z x : ℝ} (hyz : y ≤ z) (hzx : z
   · rcases le_or_gt (p : ℝ) z with hpz | hpz
     · exact Or.inl ⟨hp, hpy, hpz⟩
     · exact Or.inr ⟨hp, hpz, hpx⟩
+
 /-- The prime ranges `(y, z]` and `(z, x]` are disjoint. -/
 theorem disjoint_primesInRange (y z x : ℝ) : Disjoint (primesInRange y z) (primesInRange z x) :=
   Finset.disjoint_left.mpr fun _ h1 h2 ↦
@@ -258,24 +291,33 @@ theorem disjoint_primesInRange (y z x : ℝ) : Disjoint (primesInRange y z) (pri
 $\mathbb{D}^2(f, g; y, x) = \sum_{y < p \le x} \frac{1 - \mathrm{Re}(f(p)\overline{g(p)})}{p}$. -/
 noncomputable def distanceSqOn (f g : ℕ → ℂ) (y x : ℝ) : ℝ :=
   ∑ p ∈ primesInRange y x, (1 - (f p * starRingEnd ℂ (g p)).re) / (p : ℝ)
+
 theorem distanceSqOn_def (f g : ℕ → ℂ) (y x : ℝ) :
     distanceSqOn f g y x =
       ∑ p ∈ primesInRange y x, (1 - (f p * starRingEnd ℂ (g p)).re) / (p : ℝ) := rfl
+
 /-- The Granville–Soundararajan pretentious distance
 $\mathbb{D}(f, g; y, x) = \sqrt{\mathbb{D}^2(f, g; y, x)}$. -/
 noncomputable def distanceOn (f g : ℕ → ℂ) (y x : ℝ) : ℝ := Real.sqrt (distanceSqOn f g y x)
+
 theorem distanceOn_def (f g : ℕ → ℂ) (y x : ℝ) :
     distanceOn f g y x = Real.sqrt (distanceSqOn f g y x) := rfl
+
 /-- The squared pretentious distance up to $x$: $\mathbb{D}^2(f, g; 0, x)$. -/
 noncomputable def distanceSq (f g : ℕ → ℂ) (x : ℝ) : ℝ := distanceSqOn f g 0 x
+
 theorem distanceSq_def (f g : ℕ → ℂ) (x : ℝ) : distanceSq f g x = distanceSqOn f g 0 x := rfl
+
 /-- The pretentious distance up to $x$: $\mathbb{D}(f, g; 0, x)$. -/
 noncomputable def distance (f g : ℕ → ℂ) (x : ℝ) : ℝ := distanceOn f g 0 x
+
 theorem distance_def (f g : ℕ → ℂ) (x : ℝ) : distance f g x = distanceOn f g 0 x := rfl
+
 /-- `distanceSq f g x` agrees with `distanceSqOn f g 1 x` since all primes are at least `2`. -/
 theorem distanceSq_eq_distanceSqOn_one (f g : ℕ → ℂ) (x : ℝ) :
     distanceSq f g x = distanceSqOn f g 1 x := by
   simp only [distanceSq, distanceSqOn, primesInRange_zero_eq_one]
+
 /-- `distance f g x` agrees with `distanceOn f g 1 x` since all primes are at least `2`. -/
 theorem distance_eq_distanceOn_one (f g : ℕ → ℂ) (x : ℝ) :
     distance f g x = distanceOn f g 1 x := by
@@ -286,14 +328,17 @@ theorem distance_eq_distanceOn_one (f g : ℕ → ℂ) (x : ℝ) :
 `Nat.Primes`. -/
 def IsPretentious (f g : ℕ → ℂ) : Prop :=
   Summable (fun p : Nat.Primes ↦ (1 - (f p.1 * starRingEnd ℂ (g p.1)).re) / (p.1 : ℝ))
+
 theorem isPretentious_def (f g : ℕ → ℂ) :
     IsPretentious f g =
       Summable (fun p : Nat.Primes ↦ (1 - (f p.1 * starRingEnd ℂ (g p.1)).re) / (p.1 : ℝ)) := rfl
+
 @[simp]
 theorem isPretentious_iff (f g : ℕ → ℂ) :
     IsPretentious f g ↔
       Summable (fun p : Nat.Primes ↦ (1 - (f p.1 * starRingEnd ℂ (g p.1)).re) / (p.1 : ℝ)) :=
   Iff.rfl
+
 /-- `IsPretentious f g` is equivalent to summability over `ℕ` extended by `0` on non-primes. -/
 theorem isPretentious_iff_summable_ite (f g : ℕ → ℂ) :
     IsPretentious f g ↔
@@ -306,42 +351,52 @@ theorem isPretentious_iff_summable_ite (f g : ℕ → ℂ) :
 theorem distanceSqOn_self_of_norm_eq_one {f : ℕ → ℂ} {y x : ℝ}
     (hf : ∀ p ∈ primesInRange y x, ‖f p‖ = 1) : distanceSqOn f f y x = 0 :=
   Finset.sum_eq_zero fun p hp ↦ by rw [re_mul_conj_self_eq_one (hf p hp), sub_self, zero_div]
+
 /-- If `‖f p‖ = 1` on `primesInRange y x`, then `distanceOn f f y x = 0`. -/
 theorem distanceOn_self_of_norm_eq_one {f : ℕ → ℂ} {y x : ℝ}
     (hf : ∀ p ∈ primesInRange y x, ‖f p‖ = 1) : distanceOn f f y x = 0 := by
   rw [distanceOn, distanceSqOn_self_of_norm_eq_one hf, Real.sqrt_zero]
+
 /-- Symmetry of `Pretentious.distanceSqOn`. -/
 theorem distanceSqOn_symm (f g : ℕ → ℂ) (y x : ℝ) : distanceSqOn f g y x = distanceSqOn g f y x :=
   Finset.sum_congr rfl fun _ _ ↦ by rw [re_mul_conj_comm]
+
 /-- Symmetry of `Pretentious.distanceOn`. -/
 theorem distanceOn_symm (f g : ℕ → ℂ) (y x : ℝ) : distanceOn f g y x = distanceOn g f y x := by
   rw [distanceOn, distanceOn, distanceSqOn_symm]
+
 /-- Nonnegativity of `Pretentious.distanceSqOn` on `1`-bounded functions. -/
 theorem distanceSqOn_nonneg {f g : ℕ → ℂ} {y x : ℝ}
     (hf : ∀ p ∈ primesInRange y x, ‖f p‖ ≤ 1) (hg : ∀ p ∈ primesInRange y x, ‖g p‖ ≤ 1) :
     0 ≤ distanceSqOn f g y x :=
   Finset.sum_nonneg fun p hp ↦
     div_nonneg (one_sub_re_mul_conj_nonneg (hf p hp) (hg p hp)) (Nat.cast_nonneg p)
+
 /-- `Pretentious.distanceOn` is always nonnegative. -/
 theorem distanceOn_nonneg (f g : ℕ → ℂ) (y x : ℝ) : 0 ≤ distanceOn f g y x := Real.sqrt_nonneg _
+
 /-- `Pretentious.distance` is always nonnegative. -/
 theorem distance_nonneg (f g : ℕ → ℂ) (x : ℝ) : 0 ≤ distance f g x := Real.sqrt_nonneg _
+
 /-- Squaring `Pretentious.distanceOn` recovers `Pretentious.distanceSqOn` on `1`-bounded
 functions. -/
 theorem sq_distanceOn {f g : ℕ → ℂ} {y x : ℝ}
     (hf : ∀ p ∈ primesInRange y x, ‖f p‖ ≤ 1) (hg : ∀ p ∈ primesInRange y x, ‖g p‖ ≤ 1) :
     (distanceOn f g y x) ^ 2 = distanceSqOn f g y x := Real.sq_sqrt (distanceSqOn_nonneg hf hg)
+
 /-- `Pretentious.distanceSqOn` is antitone in `y` and monotone in `x` on `1`-bounded functions. -/
 theorem distanceSqOn_mono {f g : ℕ → ℂ} {y₁ y₂ x₁ x₂ : ℝ} (hy : y₂ ≤ y₁) (hx : x₁ ≤ x₂)
     (hf : ∀ p ∈ primesInRange y₂ x₂, ‖f p‖ ≤ 1) (hg : ∀ p ∈ primesInRange y₂ x₂, ‖g p‖ ≤ 1) :
     distanceSqOn f g y₁ x₁ ≤ distanceSqOn f g y₂ x₂ :=
   Finset.sum_le_sum_of_subset_of_nonneg (primesInRange_subset_primesInRange hy hx) fun p hp _ ↦
     div_nonneg (one_sub_re_mul_conj_nonneg (hf p hp) (hg p hp)) (Nat.cast_nonneg p)
+
 /-- `Pretentious.distanceOn` is antitone in `y` and monotone in `x` on `1`-bounded functions. -/
 theorem distanceOn_mono {f g : ℕ → ℂ} {y₁ y₂ x₁ x₂ : ℝ} (hy : y₂ ≤ y₁) (hx : x₁ ≤ x₂)
     (hf : ∀ p ∈ primesInRange y₂ x₂, ‖f p‖ ≤ 1) (hg : ∀ p ∈ primesInRange y₂ x₂, ‖g p‖ ≤ 1) :
     distanceOn f g y₁ x₁ ≤ distanceOn f g y₂ x₂ :=
   Real.sqrt_le_sqrt (distanceSqOn_mono hy hx hf hg)
+
 /-- Additivity of `Pretentious.distanceSqOn` under splitting `(y, x]` at `z ∈ [y, x]`. -/
 theorem distanceSqOn_split (f g : ℕ → ℂ) {y z x : ℝ} (hyz : y ≤ z) (hzx : z ≤ x) :
     distanceSqOn f g y z + distanceSqOn f g z x = distanceSqOn f g y x := by
@@ -354,6 +409,7 @@ private lemma primeTerm_nonneg {f g : ℕ → ℂ}
   split_ifs with hn
   · exact div_nonneg (one_sub_re_mul_conj_nonneg (hf n hn) (hg n hn)) (Nat.cast_nonneg n)
   · exact le_rfl
+
 private lemma distanceSq_natCast_eq_sum_range (f g : ℕ → ℂ) (N : ℕ) :
     distanceSq f g (N : ℝ) = ∑ n ∈ Finset.range (N + 1),
       if n.Prime then (1 - (f n * starRingEnd ℂ (g n)).re) / (n : ℝ) else 0 := by
@@ -381,6 +437,7 @@ theorem isPretentious_iff_bddAbove_distanceSq {f g : ℕ → ℂ}
     refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.le_succ N))
       fun n _ _ ↦ primeTerm_nonneg hf hg n).trans ?_
     rw [← distanceSq_natCast_eq_sum_range]; exact hB ⟨(N : ℝ), rfl⟩
+
 /-- On functions `1`-bounded on primes, `IsPretentious f g` holds iff `distance f g x` is bounded
 above over `x : ℝ`. -/
 theorem isPretentious_iff_bddAbove_distance {f g : ℕ → ℂ}
@@ -393,9 +450,11 @@ theorem isPretentious_iff_bddAbove_distance {f g : ℕ → ℂ}
   rw [distanceSq, ← sq_distanceOn (fun p hp ↦ hf p (mem_primesInRange.mp hp).1)
     (fun p hp ↦ hg p (mem_primesInRange.mp hp).1)]
   exact pow_le_pow_left₀ (distance_nonneg f g x) ((hB ⟨x, rfl⟩).trans (le_max_left B 0)) 2
+
 /-- Symmetry of `Pretentious.IsPretentious`. -/
 theorem isPretentious_symm {f g : ℕ → ℂ} (h : IsPretentious f g) : IsPretentious g f :=
   h.congr fun _ ↦ by rw [re_mul_conj_comm]
+
 /-- Uniform tail smallness of `Pretentious.distanceOn` under `IsPretentious f g`. -/
 theorem exists_distanceOn_le_of_isPretentious {f g : ℕ → ℂ}
     (hf : ∀ p : ℕ, p.Prime → ‖f p‖ ≤ 1) (hg : ∀ p : ℕ, p.Prime → ‖g p‖ ≤ 1)
@@ -420,6 +479,7 @@ theorem exists_distanceOn_le_of_isPretentious {f g : ℕ → ℂ}
     rw [hS_eq, ← Finset.sum_union hdisj]
     exact hsum.sum_le_tsum _ fun n _ ↦ primeTerm_nonneg hf hg n
   exact (Real.sqrt_le_sqrt (by linarith)).trans_eq (Real.sqrt_sq hδ.le)
+
 /-- If `f` and `g` are `1`-bounded on primes and `IsPretentious f g`, then `distanceOn f g y x`
 tends to `0` as `y → ∞`, uniformly in `x : ℝ`. -/
 theorem tendsto_distanceOn_zero_of_isPretentious {f g : ℕ → ℂ}
@@ -548,12 +608,14 @@ theorem distanceOn_triangle {f g h : ℕ → ℂ} {y x : ℝ}
   distanceOn_le_add_of_pointwise (fun p hp ↦ ⟨hf p hp, hg p hp⟩) (fun p hp ↦ ⟨hg p hp, hh p hp⟩)
     (fun p hp ↦ ⟨hf p hp, hh p hp⟩) fun p hp ↦
       sqrt_one_sub_re_mul_conj_le (hf p hp) (hg p hp) (hh p hp)
+
 /-- **Granville–Soundararajan triangle inequality** up to `x`:
 $\mathbb{D}(f, h; x) \le \mathbb{D}(f, g; x) + \mathbb{D}(g, h; x)$. -/
 theorem distance_triangle {f g h : ℕ → ℂ} {x : ℝ}
     (hf : ∀ p ∈ primesInRange 0 x, ‖f p‖ ≤ 1) (hg : ∀ p ∈ primesInRange 0 x, ‖g p‖ ≤ 1)
     (hh : ∀ p ∈ primesInRange 0 x, ‖h p‖ ≤ 1) :
     distance f h x ≤ distance f g x + distance g h x := distanceOn_triangle hf hg hh
+
 /-- Transitivity of `Pretentious.IsPretentious` on functions `1`-bounded on primes. -/
 theorem isPretentious_trans {f g h : ℕ → ℂ}
     (hf : ∀ p : ℕ, p.Prime → ‖f p‖ ≤ 1) (hg : ∀ p : ℕ, p.Prime → ‖g p‖ ≤ 1)
@@ -616,6 +678,7 @@ theorem distanceOn_mul_le {f₁ f₂ g₁ g₂ : ℕ → ℂ} {y x : ℝ}
   rw [hfac]
   exact sqrt_one_sub_re_mul_le (norm_mul_conj_le_one (hf₁ p hp) (hg₁ p hp))
     (norm_mul_conj_le_one (hf₂ p hp) (hg₂ p hp))
+
 /-- Multiplicative subadditivity of pretentious distance from `1`:
 $\mathbb{D}(1, f g; y, x) \le \mathbb{D}(1, f; y, x) + \mathbb{D}(1, g; y, x)$. -/
 theorem distanceOn_one_mul_le {f g : ℕ → ℂ} {y x : ℝ}
@@ -624,6 +687,7 @@ theorem distanceOn_one_mul_le {f g : ℕ → ℂ} {y x : ℝ}
       distanceOn (fun _ ↦ 1) f y x + distanceOn (fun _ ↦ 1) g y x := by
   simpa only [mul_one] using distanceOn_mul_le (f₁ := fun _ ↦ 1) (f₂ := fun _ ↦ 1)
     (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) hf hg
+
 /-- Power inequality for pretentious distance from `1` on `(y, x]`:
 $\mathbb{D}(1, g^k; y, x) \le k \cdot \mathbb{D}(1, g; y, x)$. -/
 theorem distanceOn_one_pow_le {g : ℕ → ℂ} {y x : ℝ}
@@ -638,6 +702,7 @@ theorem distanceOn_one_pow_le {g : ℕ → ℂ} {y x : ℝ}
       rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) (hg p hp)
     have hstep := distanceOn_one_mul_le hpow hg
     simp_rw [pow_succ]; push_cast; linarith
+
 /-- Power inequality for pretentious distance from `1` up to `x`:
 $\mathbb{D}(1, g^k; x) \le k \cdot \mathbb{D}(1, g; x)$. -/
 theorem distance_one_pow_le {g : ℕ → ℂ} {x : ℝ}
@@ -684,6 +749,7 @@ theorem distanceSqOn_dirichletTwist_changeLevel_sub_le {d q : ℕ} (hq : q ≠ 0
       (norm_mul_conj_le_one (hf p hp) (norm_dirichletTwist_le_one χ₀ t p))) (Nat.cast_nonneg p)
   · rw [dirichletTwist_changeLevel_eq_of_coprime hd χ₀ t (hprime.coprime_iff_not_dvd.mpr hpq),
       sub_self, abs_zero]
+
 /-- Lifting `χ₀` from level `d` to `q` (`d ∣ q`) decreases `distanceSqOn` by at most a factor of
 `2`. -/
 theorem distanceSqOn_dirichletTwist_changeLevel_le {d q : ℕ} (hd : d ∣ q)
@@ -702,6 +768,7 @@ theorem distanceSqOn_dirichletTwist_changeLevel_le {d q : ℕ} (hd : d ∣ q)
     exact one_sub_re_mul_conj_le_two (hf p hp) (norm_dirichletTwist_le_one χ₀ t p)
   · rw [dirichletTwist_changeLevel_eq_of_coprime hd χ₀ t (hprime.coprime_iff_not_dvd.mpr hpq)]
     linarith [one_sub_re_mul_conj_nonneg (hf p hp) (norm_dirichletTwist_le_one χ₀ t p)]
+
 /-- Passing from `χ` to `χ.primitiveCharacter` increases `distanceSqOn` by at most a factor of
 `2`. -/
 theorem distanceSqOn_dirichletTwist_primitiveCharacter_le {q : ℕ} (χ : DirichletCharacter ℂ q)
@@ -710,6 +777,7 @@ theorem distanceSqOn_dirichletTwist_primitiveCharacter_le {q : ℕ} (χ : Dirich
       2 * distanceSqOn f (dirichletTwist χ t) y x := by
   simpa only [DirichletCharacter.changeLevel_primitiveCharacter] using
     distanceSqOn_dirichletTwist_changeLevel_le χ.conductor_dvd_level χ.primitiveCharacter t hf
+
 /-- Passing from `χ` to `χ.primitiveCharacter` increases `distanceOn` by at most a factor of
 `√2`. -/
 theorem distanceOn_dirichletTwist_primitiveCharacter_le {q : ℕ} (χ : DirichletCharacter ℂ q)
@@ -733,6 +801,7 @@ theorem isPretentious_iff_of_eq_of_not_dvd {f g₁ g₂ : ℕ → ℂ} {q : ℕ}
   · have hpq : p ∣ q := by by_contra hnot; exact hp (by rw [heq p hprime hnot])
     exact Nat.mem_primeFactors.mpr ⟨hprime, hpq, hq⟩
   · exact (hp rfl).elim
+
 /-- For `d ∣ q` with `q ≠ 0`, pretentiousness to `dirichletTwist (changeLevel hd χ₀) t` is
 equivalent to pretentiousness to `dirichletTwist χ₀ t`. -/
 theorem isPretentious_dirichletTwist_changeLevel_iff {d q : ℕ} (hq : q ≠ 0) (hd : d ∣ q)
@@ -741,6 +810,7 @@ theorem isPretentious_dirichletTwist_changeLevel_iff {d q : ℕ} (hq : q ≠ 0) 
       IsPretentious f (dirichletTwist χ₀ t) :=
   isPretentious_iff_of_eq_of_not_dvd hq fun _ hp hpq ↦
     dirichletTwist_changeLevel_eq_of_coprime hd χ₀ t (hp.coprime_iff_not_dvd.mpr hpq)
+
 /-- For `q ≠ 0` and any `χ : DirichletCharacter ℂ q`, `IsPretentious f (dirichletTwist χ t)` is
 equivalent to `IsPretentious f (dirichletTwist χ.primitiveCharacter t)`. -/
 theorem isPretentious_dirichletTwist_primitiveCharacter_iff {q : ℕ} (hq : q ≠ 0)
@@ -769,6 +839,7 @@ theorem not_summable_norm_of_isPretentious {f g : ℕ → ℂ}
   have hsplit : 1 / (p.1 : ℝ) = (1 - ‖f p.1‖) / (p.1 : ℝ) + ‖f p.1‖ / (p.1 : ℝ) := by ring
   change 1 / (p.1 : ℝ) ≤ (1 - (f p.1 * starRingEnd ℂ (g p.1)).re) / (p.1 : ℝ) + ‖f p.1‖
   linarith [div_le_self (norm_nonneg (f p.1)) hp1]
+
 /-- If `f` is pretentious to a function `g` with `‖g p‖ ≤ 1` on primes, then for every `B : ℝ`
 there exists `H ≥ 1` such that $B \le \sum_{j=1}^H \|f(j)\|$. -/
 theorem exists_sum_Icc_norm_ge_of_isPretentious {f g : ℕ → ℂ}
@@ -799,14 +870,17 @@ $\sum_{1 \le n \le x} \frac{f(n) \overline{f(n + h)}}{n}$ of $f : \mathbb{N} \to
 shift $h \in \mathbb{N}$ up to $x \in \mathbb{R}$. -/
 noncomputable def logCorrelationSum (f : ℕ → ℂ) (h : ℕ) (x : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n * starRingEnd ℂ (f (n + h)) / (n : ℂ)
+
 theorem logCorrelationSum_def (f : ℕ → ℂ) (h : ℕ) (x : ℝ) :
     logCorrelationSum f h x =
       ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n * starRingEnd ℂ (f (n + h)) / (n : ℂ) := rfl
+
 @[simp]
 theorem logCorrelationSum_of_lt_one (f : ℕ → ℂ) (h : ℕ) {x : ℝ} (hx : x < 1) :
     logCorrelationSum f h x = 0 := by
   have hfl : ⌊x⌋₊ = 0 := Nat.floor_eq_zero.mpr hx
   simp [logCorrelationSum, hfl]
+
 /-- Trivial harmonic upper bound on `‖logCorrelationSum f h x‖` when `f` is `1`-bounded. -/
 theorem norm_logCorrelationSum_le {f : ℕ → ℂ} (hf : ∀ n : ℕ, ‖f n‖ ≤ 1) (h : ℕ) (x : ℝ) :
     ‖logCorrelationSum f h x‖ ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (1 : ℝ) / n := by
@@ -823,12 +897,14 @@ section Witnesses
 /-- Non-vacuity witness for `Pretentious.IsPretentious`: `1` is pretentious to itself. -/
 theorem isPretentious_one_one : IsPretentious (fun _ : ℕ ↦ 1) (fun _ : ℕ ↦ 1) :=
   summable_zero.congr fun _ ↦ by simp
+
 /-- Non-tautology witness for `Pretentious.IsPretentious`: `1` is not pretentious to `-1`, since
 $\sum_p \frac{2}{p} = \infty$. -/
 theorem not_isPretentious_one_neg_one : ¬ IsPretentious (fun _ : ℕ ↦ 1) (fun _ : ℕ ↦ -1) := by
   intro h
   refine Nat.Primes.not_summable_one_div ((h.mul_left (1 / 2 : ℝ)).congr fun p ↦ ?_)
   simp only [one_mul, map_neg, map_one, Complex.neg_re, Complex.one_re, sub_neg_eq_add]; ring
+
 /-- Every Archimedean twist `Pretentious.archTwist t` is pretentious to itself. -/
 theorem isPretentious_archTwist_self (t : ℝ) : IsPretentious (archTwist t) (archTwist t) :=
   summable_zero.congr fun p ↦ by

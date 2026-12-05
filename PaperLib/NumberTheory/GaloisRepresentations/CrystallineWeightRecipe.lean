@@ -100,9 +100,11 @@ variable {K : Type u} [Field K] {I : Type v}
 /-- Additive commutative group instance on the $\tau$-fiber of an `EmbeddingFilteredPhiModule`. -/
 scoped instance instAddCommGroupSpace (M : EmbeddingFilteredPhiModule.{u, v, w} K I) (τ : I) :
     AddCommGroup (M.space τ) := M.addCommGroupSpace τ
+
 /-- $K$-module instance on the $\tau$-fiber of an `EmbeddingFilteredPhiModule`. -/
 scoped instance instModuleSpace (M : EmbeddingFilteredPhiModule.{u, v, w} K I) (τ : I) :
     Module K (M.space τ) := M.moduleSpace τ
+
 /-- `FiniteDimensional` instance on the $\tau$-fiber of an `EmbeddingFilteredPhiModule`. -/
 scoped instance instFiniteDimensionalSpace (M : EmbeddingFilteredPhiModule.{u, v, w} K I) (τ : I) :
     FiniteDimensional K (M.space τ) := M.finiteDimensionalSpace τ
@@ -115,12 +117,14 @@ variable {K : Type u} [Field K] {I : Type v} (M : EmbeddingFilteredPhiModule.{u,
 theorem finrank_sigma (τ : I) :
     Module.finrank K (M.space (M.sigma τ)) = Module.finrank K (M.space τ) :=
   (M.phi τ).symm.finrank_eq
+
 /-- Fiber $K$-dimension is constant along forward $\mathbb{N}$-powers of Frobenius $\sigma$. -/
 theorem finrank_sigma_pow (k : ℕ) (τ : I) :
     Module.finrank K (M.space ((M.sigma ^ k) τ)) = Module.finrank K (M.space τ) := by
   induction k generalizing τ with
   | zero => rfl
   | succ k ih => rw [pow_succ', Equiv.Perm.mul_apply, M.finrank_sigma, ih]
+
 /-- Fiber $K$-dimension is constant along full $\mathbb{Z}$-orbits of Frobenius $\sigma$. -/
 theorem finrank_sigma_zpow (m : ℤ) (τ : I) :
     Module.finrank K (M.space ((M.sigma ^ m) τ)) = Module.finrank K (M.space τ) := by
@@ -131,11 +135,14 @@ theorem finrank_sigma_zpow (m : ℤ) (τ : I) :
     have hpow := M.finrank_sigma_pow (k + 1) (((M.sigma ^ (k + 1))⁻¹) τ)
     rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply] at hpow
     exact hpow.symm
+
 /-- Associated graded piece $\mathrm{fil}_\tau(n) / \mathrm{fil}_\tau(n + 1)$ at $\tau \in I$. -/
 abbrev gradedPiece (τ : I) (n : ℤ) : Type w :=
   (M.fil τ n) ⧸ ((M.fil τ (n + 1)).comap (M.fil τ n).subtype)
+
 /-- Graded jump multiplicity $\mathrm{grDim}_\tau(n)$ of the filtration at $\tau \in I$. -/
 noncomputable def grDim (τ : I) (n : ℤ) : ℕ := Module.finrank K (M.gradedPiece τ n)
+
 /-- Stepwise rank identity $\dim_K \mathrm{fil}_\tau(n + 1) + \mathrm{grDim}_\tau(n) =
 \dim_K \mathrm{fil}_\tau(n)$. -/
 theorem finrank_fil_succ_add_grDim (τ : I) (n : ℤ) :
@@ -147,23 +154,27 @@ theorem finrank_fil_succ_add_grDim (τ : I) (n : ℤ) :
     ((M.fil τ (n + 1)).comap (M.fil τ n).subtype)
   rw [Submodule.map_comap_subtype, inf_eq_right.mpr (M.fil_antitone τ (by omega))] at hmap
   rwa [← hmap] at hquot
+
 /-- Difference formula $\mathrm{grDim}_\tau(n) = \dim_K \mathrm{fil}_\tau(n) -
 \dim_K \mathrm{fil}_\tau(n + 1)$. -/
 theorem grDim_eq_sub (τ : I) (n : ℤ) :
     M.grDim τ n = Module.finrank K (M.fil τ n) - Module.finrank K (M.fil τ (n + 1)) :=
   eq_tsub_of_add_eq (by rw [add_comm, M.finrank_fil_succ_add_grDim τ n])
+
 /-- Graded jump multiplicity vanishes strictly below any exhausting step $a$. -/
 theorem grDim_eq_zero_of_lt_top {τ : I} {a n : ℤ} (ha : M.fil τ a = ⊤) (hn : n < a) :
     M.grDim τ n = 0 := by
   have h1 : M.fil τ n = ⊤ := top_unique (ha ▸ M.fil_antitone τ (le_of_lt hn))
   have h2 : M.fil τ (n + 1) = ⊤ := top_unique (ha ▸ M.fil_antitone τ (by omega))
   rw [M.grDim_eq_sub τ n, h1, h2, tsub_self]
+
 /-- Graded jump multiplicity vanishes at and above any separating step $b$. -/
 theorem grDim_eq_zero_of_ge_bot {τ : I} {b n : ℤ} (hb : M.fil τ b = ⊥) (hn : b ≤ n) :
     M.grDim τ n = 0 := by
   have h1 : M.fil τ n = ⊥ := bot_unique (hb ▸ M.fil_antitone τ hn)
   have h2 : M.fil τ (n + 1) = ⊥ := bot_unique (hb ▸ M.fil_antitone τ (by omega))
   rw [M.grDim_eq_sub τ n, h1, h2, tsub_self]
+
 /-- Telescoping dimension identity over any finite interval $[a, b) \subseteq \mathbb{Z}$
 ($a \le b$). -/
 theorem sum_Ico_grDim_add_finrank (τ : I) {a b : ℤ} (hab : a ≤ b) :
@@ -186,6 +197,7 @@ theorem sum_Ico_grDim_add_finrank (τ : I) {a b : ℤ} (hab : a ≤ b) :
       add_comm (M.grDim τ (a + (k : ℤ))) (∑ x ∈ Finset.Ico a (a + (k : ℤ)), M.grDim τ x),
       add_assoc, add_comm (M.grDim τ (a + (k : ℤ))),
       M.finrank_fil_succ_add_grDim τ (a + (k : ℤ)), ih (by omega)]
+
 /-- **Telescoping Dimension Identity**: whenever $\mathrm{fil}_\tau(a) = \top$ and
 $\mathrm{fil}_\tau(b) = \bot$, $\sum_{n \in \mathrm{Ico}\,a\,b} \mathrm{grDim}_\tau(n) =
 \dim_K D_\tau$. -/
@@ -198,10 +210,12 @@ theorem sum_Ico_grDim_eq_finrank (τ : I) {a b : ℤ} (ha : M.fil τ a = ⊤) (h
     have hbot : (⊤ : Submodule K (M.space τ)) = ⊥ :=
       le_bot_iff.mp (ha ▸ hb ▸ M.fil_antitone τ (le_of_lt hba))
     rw [← finrank_top (R := K) (M := M.space τ), hbot, finrank_bot]
+
 /-- Finite support `Finset ℤ` of Hodge–Tate jump weights at $\tau$ ($\mathrm{grDim}_\tau > 0$). -/
 noncomputable def hodgeTateJumpSet (τ : I) : Finset ℤ :=
   (Finset.Ico (Classical.choose (M.exists_fil_top τ))
     (Classical.choose (M.exists_fil_bot τ))).filter (fun n ↦ 0 < M.grDim τ n)
+
 /-- Membership in `hodgeTateJumpSet τ` holds if and only if $\mathrm{grDim}_\tau(n) > 0$. -/
 @[scoped simp]
 theorem mem_hodgeTateJumpSet (τ : I) (n : ℤ) : n ∈ M.hodgeTateJumpSet τ ↔ 0 < M.grDim τ n := by
@@ -213,6 +227,7 @@ theorem mem_hodgeTateJumpSet (τ : I) (n : ℤ) : n ∈ M.hodgeTateJumpSet τ �
   · have hz := M.grDim_eq_zero_of_ge_bot
       (Classical.choose_spec (M.exists_fil_bot τ)) (not_lt.mp hge)
     omega
+
 /-- Any stabilization pair $\mathrm{fil}_\tau(a) = \top$, $\mathrm{fil}_\tau(b) = \bot$ encloses
 `hodgeTateJumpSet τ` inside $\mathrm{Ico}\,a\,b$. -/
 theorem hodgeTateJumpSet_subset_Ico (τ : I) {a b : ℤ} (ha : M.fil τ a = ⊤) (hb : M.fil τ b = ⊥) :
@@ -224,6 +239,7 @@ theorem hodgeTateJumpSet_subset_Ico (τ : I) {a b : ℤ} (ha : M.fil τ a = ⊤)
     omega
   · have hz := M.grDim_eq_zero_of_ge_bot hb (not_lt.mp hge)
     omega
+
 /-- Summing $\mathrm{grDim}_\tau(n)$ over `hodgeTateJumpSet τ` recovers $\dim_K D_\tau$. -/
 theorem sum_hodgeTateJumpSet_grDim (τ : I) :
     ∑ n ∈ M.hodgeTateJumpSet τ, M.grDim τ n = Module.finrank K (M.space τ) := by
@@ -232,19 +248,24 @@ theorem sum_hodgeTateJumpSet_grDim (τ : I) :
   rw [← M.sum_Ico_grDim_eq_finrank τ ha hb]
   refine Finset.sum_subset (M.hodgeTateJumpSet_subset_Ico τ ha hb) fun n _ hn ↦ ?_
   rwa [mem_hodgeTateJumpSet, not_lt, Nat.le_zero] at hn
+
 /-- Hodge–Tate regularity at $\tau \in I$: every graded piece has dimension at most $1$. -/
 def IsRegularAt (τ : I) : Prop := ∀ n : ℤ, M.grDim τ n ≤ 1
+
 /-- Global Hodge–Tate regularity across all embeddings $\tau \in I$. -/
 def IsHodgeTateRegular : Prop := ∀ τ : I, M.IsRegularAt τ
+
 /-- The number of distinct Hodge–Tate jump weights at $\tau$ never exceeds $\dim_K D_\tau$. -/
 theorem card_hodgeTateJumpSet_le_finrank (τ : I) :
     (M.hodgeTateJumpSet τ).card ≤ Module.finrank K (M.space τ) := by
   rw [← M.sum_hodgeTateJumpSet_grDim τ, Finset.card_eq_sum_ones]
   exact Finset.sum_le_sum fun n hn ↦ (M.mem_hodgeTateJumpSet τ n).mp hn
+
 /-- The **Hodge polygon endpoint** $t_H(\tau) = \sum_{n \in \mathrm{HT}_\tau} n \cdot
 \mathrm{grDim}_\tau(n) \in \mathbb{Z}$. -/
 noncomputable def hodgeEndpoint (τ : I) : ℤ :=
   ∑ n ∈ M.hodgeTateJumpSet τ, n * (M.grDim τ n : ℤ)
+
 /-- Evaluation of $t_H(\tau)$ over any stabilization interval $\mathrm{Ico}\,a\,b$. -/
 theorem hodgeEndpoint_eq_sum_Ico (τ : I) {a b : ℤ} (ha : M.fil τ a = ⊤) (hb : M.fil τ b = ⊥) :
     M.hodgeEndpoint τ = ∑ n ∈ Finset.Ico a b, n * (M.grDim τ n : ℤ) := by
@@ -252,12 +273,15 @@ theorem hodgeEndpoint_eq_sum_Ico (τ : I) {a b : ℤ} (ha : M.fil τ a = ⊤) (h
   refine Finset.sum_subset (M.hodgeTateJumpSet_subset_Ico τ ha hb) fun n _ hn ↦ ?_
   rw [mem_hodgeTateJumpSet, not_lt, Nat.le_zero] at hn
   rw [hn, Nat.cast_zero, mul_zero]
+
 /-- `[a, b)` is a valid filtration stabilization window at $\tau$. -/
 def HasFiltrationWindow (τ : I) (a b : ℤ) : Prop := a ≤ b ∧ M.fil τ a = ⊤ ∧ M.fil τ b = ⊥
+
 /-- Fontaine–Laffaille length condition for parameter $p \in \mathbb{N}$: every $\tau \in I$ admits
 a stabilization window $[a, b)$ of width $b - a \le p - 1$. -/
 def IsFontaineLaffailleOfLength (p : ℕ) : Prop :=
   ∀ τ : I, ∃ a b : ℤ, M.HasFiltrationWindow τ a b ∧ b - a ≤ (p : ℤ) - 1
+
 /-- **Tate-shifted** filtered $\varphi$-module $M[m]$ with $\mathrm{fil}_{M[m], \tau}(n) =
 \mathrm{fil}_{M, \tau}(n + m)$. -/
 def tateShift (m : ℤ) : EmbeddingFilteredPhiModule.{u, v, w} K I where
@@ -270,6 +294,7 @@ def tateShift (m : ℤ) : EmbeddingFilteredPhiModule.{u, v, w} K I where
     ⟨a - m, by simpa [sub_add_cancel] using ha⟩
   exists_fil_bot τ := let ⟨b, hb⟩ := M.exists_fil_bot τ
     ⟨b - m, by simpa [sub_add_cancel] using hb⟩
+
 /-- Graded jump multiplicity of `M.tateShift m` equals $\mathrm{grDim}_\tau(n + m)$. -/
 @[scoped simp]
 theorem grDim_tateShift (m : ℤ) (τ : I) (n : ℤ) :
@@ -278,22 +303,26 @@ theorem grDim_tateShift (m : ℤ) (τ : I) (n : ℤ) :
   change Module.finrank K (M.fil τ (n + m)) - Module.finrank K (M.fil τ (n + 1 + m)) =
     Module.finrank K (M.fil τ (n + m)) - Module.finrank K (M.fil τ (n + m + 1))
   rw [show n + 1 + m = n + m + 1 by omega]
+
 /-- Membership in the jump set of `M.tateShift m`. -/
 @[scoped simp]
 theorem mem_hodgeTateJumpSet_tateShift (m : ℤ) (τ : I) (n : ℤ) :
     n ∈ (M.tateShift m).hodgeTateJumpSet τ ↔ n + m ∈ M.hodgeTateJumpSet τ := by
   rw [mem_hodgeTateJumpSet, grDim_tateShift, mem_hodgeTateJumpSet]
+
 /-- Tate shift by $m$ translates every Hodge–Tate jump weight by $-m$. -/
 theorem hodgeTateJumpSet_tateShift (m : ℤ) (τ : I) :
     (M.tateShift m).hodgeTateJumpSet τ = (M.hodgeTateJumpSet τ).image (fun w ↦ w - m) := by
   ext n
   rw [mem_hodgeTateJumpSet_tateShift, Finset.mem_image]
   exact ⟨fun h ↦ ⟨n + m, h, by omega⟩, fun ⟨w, hw, hw_eq⟩ ↦ hw_eq ▸ by simpa using hw⟩
+
 /-- Tate shifting preserves and reflects Hodge–Tate regularity at $\tau$. -/
 @[scoped simp]
 theorem isRegularAt_tateShift_iff (m : ℤ) (τ : I) :
     (M.tateShift m).IsRegularAt τ ↔ M.IsRegularAt τ :=
   ⟨fun h n ↦ by simpa [grDim_tateShift] using h (n - m), fun h n ↦ by simpa using h (n + m)⟩
+
 /-- Hodge endpoint under Tate shift: $t_H(M[m], \tau) = t_H(M, \tau) - m \cdot \dim_K D_\tau$. -/
 theorem hodgeEndpoint_tateShift (m : ℤ) (τ : I) :
     (M.tateShift m).hodgeEndpoint τ =
@@ -311,6 +340,7 @@ theorem hodgeEndpoint_tateShift (m : ℤ) (τ : I) :
     ring
   rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Nat.cast_sum, M.sum_hodgeTateJumpSet_grDim τ]
+
 /-- **Contragredient dual** filtered $\varphi$-module $M^\vee$ on `Module.Dual K (M.space τ)` with
 orthogonal-annihilator filtration $\mathrm{fil}^\vee_\tau(n) = (\mathrm{fil}_\tau(1 - n))^\perp$. -/
 noncomputable def dual : EmbeddingFilteredPhiModule.{u, v, max u w} K I where
@@ -325,11 +355,13 @@ noncomputable def dual : EmbeddingFilteredPhiModule.{u, v, max u w} K I where
     ⟨1 - b, by simp [hb]⟩
   exists_fil_bot τ := let ⟨a, ha⟩ := M.exists_fil_top τ
     ⟨1 - a, by simp [ha]⟩
+
 /-- Dual fiber dimension agrees with primal fiber dimension at every embedding $\tau$. -/
 @[scoped simp]
 theorem finrank_dual_space (τ : I) :
     Module.finrank K (M.dual.space τ) = Module.finrank K (M.space τ) :=
   Subspace.dual_finrank_eq
+
 /-- Graded jump multiplicity of the contragredient dual reflects weights:
 $\mathrm{grDim}_{M^\vee, \tau}(n) = \mathrm{grDim}_{M, \tau}(-n)$. -/
 @[scoped simp]
@@ -343,21 +375,25 @@ theorem grDim_dual (τ : I) (n : ℤ) : M.dual.grDim τ n = M.grDim τ (-n) := b
   rw [show 1 - (n + 1) = -n by omega, show -n + 1 = 1 - n by omega]
   have hle := Submodule.finrank_mono (M.fil_antitone τ (show -n ≤ 1 - n by omega))
   omega
+
 /-- Membership in `M.dual.hodgeTateJumpSet τ` negates weights. -/
 @[scoped simp]
 theorem mem_hodgeTateJumpSet_dual (τ : I) (n : ℤ) :
     n ∈ M.dual.hodgeTateJumpSet τ ↔ -n ∈ M.hodgeTateJumpSet τ := by
   rw [mem_hodgeTateJumpSet, grDim_dual, mem_hodgeTateJumpSet]
+
 /-- Jump set of `M.dual` is the negation image of `M.hodgeTateJumpSet τ`. -/
 theorem hodgeTateJumpSet_dual (τ : I) :
     M.dual.hodgeTateJumpSet τ = (M.hodgeTateJumpSet τ).image (fun w ↦ -w) := by
   ext n
   rw [mem_hodgeTateJumpSet_dual, Finset.mem_image]
   exact ⟨fun h ↦ ⟨-n, h, by omega⟩, fun ⟨w, hw, hw_eq⟩ ↦ hw_eq ▸ by simpa using hw⟩
+
 /-- Contragredient duality preserves and reflects Hodge–Tate regularity at $\tau$. -/
 @[scoped simp]
 theorem isRegularAt_dual_iff (τ : I) : M.dual.IsRegularAt τ ↔ M.IsRegularAt τ :=
   ⟨fun h n ↦ by simpa [grDim_dual] using h (-n), fun h n ↦ by simpa using h (-n)⟩
+
 /-- Contragredient duality negates the Hodge endpoint: $t_H(M^\vee, \tau) = -t_H(M, \tau)$. -/
 theorem hodgeEndpoint_dual (τ : I) : M.dual.hodgeEndpoint τ = -M.hodgeEndpoint τ := by
   unfold hodgeEndpoint
@@ -367,21 +403,25 @@ theorem hodgeEndpoint_dual (τ : I) : M.dual.hodgeEndpoint τ = -M.hodgeEndpoint
     rw [grDim_dual, neg_neg]
     ring
   rw [Finset.sum_congr rfl hterm, Finset.sum_neg_distrib]
+
 /-- **$(1 - n)$-shifted contragredient** $(M^\vee)[1 - n]$, modeling $\rho^\vee \otimes
 \varepsilon_\ell^{1 - n}$. -/
 noncomputable def dualShift (n : ℕ) : EmbeddingFilteredPhiModule.{u, v, max u w} K I :=
   M.dual.tateShift (1 - (n : ℤ))
+
 /-- Graded jump multiplicity of `M.dualShift n` reflects weights via $k \mapsto (n - 1) - k$. -/
 @[scoped simp]
 theorem grDim_dualShift (n : ℕ) (τ : I) (k : ℤ) :
     (M.dualShift n).grDim τ k = M.grDim τ ((n : ℤ) - 1 - k) := by
   rw [dualShift, grDim_tateShift, grDim_dual, show -(k + (1 - (n : ℤ))) = (n : ℤ) - 1 - k by omega]
+
 /-- Jump-set membership for `M.dualShift n`: $k \in \mathrm{HT}_{(M^\vee)[1-n], \tau}$ iff
 $(n - 1) - k \in \mathrm{HT}_{M, \tau}$. -/
 @[scoped simp]
 theorem mem_hodgeTateJumpSet_dualShift (n : ℕ) (τ : I) (k : ℤ) :
     k ∈ (M.dualShift n).hodgeTateJumpSet τ ↔ (n : ℤ) - 1 - k ∈ M.hodgeTateJumpSet τ := by
   rw [mem_hodgeTateJumpSet, grDim_dualShift, mem_hodgeTateJumpSet]
+
 /-- Dualizing and shifting by $1 - n$ reflects `hodgeTateJumpSet τ` via $h \mapsto (n - 1) - h$. -/
 theorem hodgeTateJumpSet_dualShift (n : ℕ) (τ : I) :
     (M.dualShift n).hodgeTateJumpSet τ =
@@ -390,11 +430,13 @@ theorem hodgeTateJumpSet_dualShift (n : ℕ) (τ : I) :
   rw [mem_hodgeTateJumpSet_dualShift, Finset.mem_image]
   refine ⟨fun hk ↦ ⟨(n : ℤ) - 1 - k, hk, by omega⟩, fun ⟨h, hh, hh_eq⟩ ↦ ?_⟩
   rwa [← hh_eq, show (n : ℤ) - 1 - ((n : ℤ) - 1 - h) = h by omega]
+
 /-- `M.dualShift n` is Hodge–Tate regular at $\tau$ if and only if $M$ is. -/
 @[scoped simp]
 theorem isRegularAt_dualShift_iff (n : ℕ) (τ : I) :
     (M.dualShift n).IsRegularAt τ ↔ M.IsRegularAt τ := by
   rw [dualShift, isRegularAt_tateShift_iff, isRegularAt_dual_iff]
+
 /-- Hodge endpoint of `M.dualShift n`: $t_H((M^\vee)[1 - n], \tau) = (n - 1) \dim_K D_\tau -
 t_H(M, \tau)$. -/
 theorem hodgeEndpoint_dualShift (n : ℕ) (τ : I) :
@@ -413,6 +455,7 @@ theorem grDim_eq_one_of_mem_of_isRegularAt {τ : I} (hreg : M.IsRegularAt τ) {n
   have hpos := (M.mem_hodgeTateJumpSet τ n).mp hn
   have hle := hreg n
   omega
+
 /-- **Regularity–Cardinality Equivalence**: `#(hodgeTateJumpSet τ) = finrank K (D_τ)` iff
 `M.IsRegularAt τ`. -/
 theorem card_hodgeTateJumpSet_eq_finrank_iff (M : EmbeddingFilteredPhiModule.{u, v, w} K I)
@@ -426,12 +469,14 @@ theorem card_hodgeTateJumpSet_eq_finrank_iff (M : EmbeddingFilteredPhiModule.{u,
   · omega
   · have h1 := heq n ((M.mem_hodgeTateJumpSet τ n).mpr hpos)
     omega
+
 /-- When $M$ is regular at $\tau$, $t_H(\tau)$ is the unweighted sum of `hodgeTateJumpSet τ`. -/
 theorem hodgeEndpoint_of_isRegularAt {τ : I} (hreg : M.IsRegularAt τ) :
     M.hodgeEndpoint τ = ∑ n ∈ M.hodgeTateJumpSet τ, n := by
   unfold hodgeEndpoint
   refine Finset.sum_congr rfl fun n hn ↦ ?_
   rw [M.grDim_eq_one_of_mem_of_isRegularAt hreg hn, Nat.cast_one, mul_one]
+
 /-- Any two jumps $w_1, w_2 \in \mathrm{HT}_\tau$ force $w_2 - w_1 + 1 \le b - a$ on every
 stabilization window $[a, b)$. -/
 theorem window_length_lower_bound {τ : I} {w₁ w₂ a b : ℤ} (hw₁ : w₁ ∈ M.hodgeTateJumpSet τ)
@@ -440,6 +485,7 @@ theorem window_length_lower_bound {τ : I} {w₁ w₂ a b : ℤ} (hw₁ : w₁ �
   have h₁ := Finset.mem_Ico.mp (M.hodgeTateJumpSet_subset_Ico τ hwin.2.1 hwin.2.2 hw₁)
   have h₂ := Finset.mem_Ico.mp (M.hodgeTateJumpSet_subset_Ico τ hwin.2.1 hwin.2.2 hw₂)
   omega
+
 /-- A stabilization window $[a, b)$ shifts to $[a - m, b - m)$ under `M.tateShift m`. -/
 theorem hasFiltrationWindow_tateShift {τ : I} {a b : ℤ} (hwin : M.HasFiltrationWindow τ a b)
     (m : ℤ) : (M.tateShift m).HasFiltrationWindow τ (a - m) (b - m) := by
@@ -449,15 +495,18 @@ theorem hasFiltrationWindow_tateShift {τ : I} {a b : ℤ} (hwin : M.HasFiltrati
     simpa [sub_add_cancel] using hwin.2.1
   · change M.fil τ (b - m + m) = ⊥
     simpa [sub_add_cancel] using hwin.2.2
+
 /-- Global Hodge–Tate regularity is preserved under arbitrary Tate shifts $M[m]$. -/
 theorem IsHodgeTateRegular.tateShift (hreg : M.IsHodgeTateRegular) (m : ℤ) :
     (M.tateShift m).IsHodgeTateRegular := fun τ ↦ (M.isRegularAt_tateShift_iff m τ).mpr (hreg τ)
+
 /-- **Fontaine–Laffaille Tate-Shift Invariance**: `IsFontaineLaffailleOfLength p` is preserved
 under arbitrary Tate shifts $M[m]$. -/
 theorem IsFontaineLaffailleOfLength.tateShift {p : ℕ} (hfl : M.IsFontaineLaffailleOfLength p)
     (m : ℤ) : (M.tateShift m).IsFontaineLaffailleOfLength p := fun τ ↦
   let ⟨a, b, hwin, hlen⟩ := hfl τ
   ⟨a - m, b - m, M.hasFiltrationWindow_tateShift hwin m, by omega⟩
+
 /-- A stabilization window $[a, b)$ dualizes to $[1 - b, 1 - a)$ of identical width $b - a$. -/
 theorem hasFiltrationWindow_dual {τ : I} {a b : ℤ} (hwin : M.HasFiltrationWindow τ a b) :
     M.dual.HasFiltrationWindow τ (1 - b) (1 - a) := by
@@ -467,9 +516,11 @@ theorem hasFiltrationWindow_dual {τ : I} {a b : ℤ} (hwin : M.HasFiltrationWin
     rw [show 1 - (1 - b) = b by omega, hwin.2.2, Submodule.dualAnnihilator_bot]
   · change (M.fil τ (1 - (1 - a))).dualAnnihilator = ⊥
     rw [show 1 - (1 - a) = a by omega, hwin.2.1, Submodule.dualAnnihilator_top]
+
 /-- Global Hodge–Tate regularity is preserved under orthogonal-annihilator duality $M^\vee$. -/
 theorem IsHodgeTateRegular.dual (hreg : M.IsHodgeTateRegular) :
     M.dual.IsHodgeTateRegular := fun τ ↦ (M.isRegularAt_dual_iff τ).mpr (hreg τ)
+
 /-- **Fontaine–Laffaille Contragredient Dual Invariance**: `IsFontaineLaffailleOfLength p` is
 preserved under orthogonal-annihilator duality $M^\vee$. -/
 theorem IsFontaineLaffailleOfLength.dual {p : ℕ} (hfl : M.IsFontaineLaffailleOfLength p) :
@@ -487,31 +538,37 @@ open scoped EmbeddingFilteredPhiModule
 
 /-- **Harris–Taylor $\rho$-shifted Hodge–Tate weight recipe** $h_i = v_i + (n - 1 - i)$. -/
 def htRecipe (n : ℕ) (v : Fin n → ℤ) (i : Fin n) : ℤ := v i + (n : ℤ) - 1 - (i : ℤ)
+
 /-- Agreement of `htRecipe` with natural-number shift `((n - 1 - i : ℕ) : ℤ)`. -/
 theorem htRecipe_eq_add_nat_sub (n : ℕ) (v : Fin n → ℤ) (i : Fin n) :
     htRecipe n v i = v i + ((n - 1 - (i : ℕ) : ℕ) : ℤ) := by
   have hi : (i : ℕ) < n := i.isLt
   unfold htRecipe
   omega
+
 /-- Inverse weight recipe recovering $v_i = h_i - (n - 1 - i)$ on `Fin n → ℤ`. -/
 def invHtRecipe (n : ℕ) (h : Fin n → ℤ) (i : Fin n) : ℤ := h i - (n : ℤ) + 1 + (i : ℤ)
+
 /-- Left inverse identity `invHtRecipe n (htRecipe n v) = v`. -/
 @[scoped simp]
 theorem invHtRecipe_htRecipe (n : ℕ) (v : Fin n → ℤ) : invHtRecipe n (htRecipe n v) = v := by
   ext i
   unfold invHtRecipe htRecipe
   ring
+
 /-- Right inverse identity `htRecipe n (invHtRecipe n h) = h`. -/
 @[scoped simp]
 theorem htRecipe_invHtRecipe (n : ℕ) (h : Fin n → ℤ) : htRecipe n (invHtRecipe n h) = h := by
   ext i
   unfold htRecipe invHtRecipe
   ring
+
 /-- Pairwise difference of Hodge–Tate recipe weights: $h_i - h_j = (v_i - v_j) + (j - i)$. -/
 theorem htRecipe_sub_htRecipe (n : ℕ) (v : Fin n → ℤ) (i j : Fin n) :
     htRecipe n v i - htRecipe n v j = (v i - v j) + ((j : ℤ) - (i : ℤ)) := by
   unfold htRecipe
   ring
+
 /-- Consecutive Hodge–Tate gap identity $h_k - h_{k + 1} = (v_k - v_{k + 1}) + 1$ ($k + 1 < n$). -/
 theorem htRecipe_consec_gap {n : ℕ} (v : Fin n → ℤ) {k : ℕ} (hk : k + 1 < n) :
     htRecipe n v ⟨k, Nat.lt_of_succ_lt hk⟩ - htRecipe n v ⟨k + 1, hk⟩ =
@@ -519,6 +576,7 @@ theorem htRecipe_consec_gap {n : ℕ} (v : Fin n → ℤ) {k : ℕ} (hk : k + 1 
   rw [htRecipe_sub_htRecipe]
   push_cast
   ring
+
 /-- Every dominant (`Antitone`) vector $v$ has consecutive Hodge–Tate gaps at least $1$. -/
 theorem one_le_htRecipe_consec_gap {n : ℕ} {v : Fin n → ℤ} (hv : Antitone v) {k : ℕ}
     (hk : k + 1 < n) :
@@ -526,6 +584,7 @@ theorem one_le_htRecipe_consec_gap {n : ℕ} {v : Fin n → ℤ} (hv : Antitone 
   rw [htRecipe_consec_gap v hk]
   have hle : v ⟨k + 1, hk⟩ ≤ v ⟨k, Nat.lt_of_succ_lt hk⟩ := hv (Fin.mk_le_mk.mpr (Nat.le_succ k))
   omega
+
 /-- **Fundamental Dominance–Regularity Equivalence**: `StrictAnti (htRecipe n v) ↔ Antitone v`. -/
 theorem strictAnti_htRecipe_iff_antitone (n : ℕ) (v : Fin n → ℤ) :
     StrictAnti (htRecipe n v) ↔ Antitone v := by
@@ -552,10 +611,12 @@ theorem strictAnti_htRecipe_iff_antitone (n : ℕ) (v : Fin n → ℤ) :
     have hlt_nat : (i : ℕ) < (j : ℕ) := hij
     unfold htRecipe
     omega
+
 /-- Dual dominance–regularity equivalence for `invHtRecipe`. -/
 theorem antitone_invHtRecipe_iff_strictAnti (n : ℕ) (h : Fin n → ℤ) :
     Antitone (invHtRecipe n h) ↔ StrictAnti h := by
   rw [← strictAnti_htRecipe_iff_antitone n (invHtRecipe n h), htRecipe_invHtRecipe]
+
 /-- Bijection between weakly decreasing highest-weight vectors and strictly decreasing Hodge–Tate
 vectors in rank $n$. -/
 def dominantToRegularEquiv (n : ℕ) :
@@ -564,13 +625,16 @@ def dominantToRegularEquiv (n : ℕ) :
   invFun h := ⟨invHtRecipe n h.1, (antitone_invHtRecipe_iff_strictAnti n h.1).mpr h.2⟩
   left_inv v := Subtype.ext (invHtRecipe_htRecipe n v.1)
   right_inv h := Subtype.ext (htRecipe_invHtRecipe n h.1)
+
 /-- Strictly decreasing enumeration of an $n$-element integer set $S \subseteq \mathbb{Z}$. -/
 def sortedDescOfCardEq {n : ℕ} (S : Finset ℤ) (hS : S.card = n) (i : Fin n) : ℤ :=
   S.orderEmbOfFin hS (Fin.rev i)
+
 /-- `sortedDescOfCardEq S hS` is strictly decreasing (`StrictAnti`). -/
 theorem strictAnti_sortedDescOfCardEq {n : ℕ} (S : Finset ℤ) (hS : S.card = n) :
     StrictAnti (sortedDescOfCardEq S hS) :=
   fun _ _ hij ↦ (S.orderEmbOfFin hS).strictMono (Fin.rev_lt_rev.mpr hij)
+
 /-- The image of `sortedDescOfCardEq S hS` over `Fin n` recovers $S$. -/
 theorem image_sortedDescOfCardEq {n : ℕ} (S : Finset ℤ) (hS : S.card = n) :
     Finset.image (sortedDescOfCardEq S hS) Finset.univ = S := by
@@ -580,6 +644,7 @@ theorem image_sortedDescOfCardEq {n : ℕ} (S : Finset ℤ) (hS : S.card = n) :
     rw [← Finset.mem_coe, ← Finset.range_orderEmbOfFin S hS, Set.mem_range]
   rw [← hmem_iff]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨Fin.rev i, hi⟩, fun ⟨j, hj⟩ ↦ ⟨Fin.rev j, by simpa using hj⟩⟩
+
 /-- Any two strictly decreasing vectors $f, g : \mathrm{Fin}\,n \to \mathbb{Z}$ with equal `Finset`
 image coincide. -/
 theorem eq_of_strictAnti_of_image_eq {n : ℕ} {f g : Fin n → ℤ} (hf : StrictAnti f)
@@ -601,6 +666,7 @@ theorem eq_of_strictAnti_of_image_eq {n : ℕ} {f g : Fin n → ℤ} (hf : Stric
     (Finset.orderEmbOfFin_unique hcard hg_mem hg_mono).symm
   ext i
   simpa only [Fin.rev_rev] using congrFun hrev_eq (Fin.rev i)
+
 /-- Sorting the image of a strictly decreasing vector $h : \mathrm{Fin}\,n \to \mathbb{Z}$ recovers
 $h$. -/
 theorem sortedDescOfCardEq_image {n : ℕ} {h : Fin n → ℤ} (hh : StrictAnti h)
@@ -609,6 +675,7 @@ theorem sortedDescOfCardEq_image {n : ℕ} {h : Fin n → ℤ} (hh : StrictAnti 
   eq_of_strictAnti_of_image_eq
     (strictAnti_sortedDescOfCardEq (Finset.image h Finset.univ) hcard) hh
     (image_sortedDescOfCardEq (Finset.image h Finset.univ) hcard)
+
 /-- Bijection between strictly decreasing Hodge–Tate vectors and $n$-element subsets of
 $\mathbb{Z}$. -/
 def regularWeightsSetEquiv (n : ℕ) :
@@ -618,11 +685,13 @@ def regularWeightsSetEquiv (n : ℕ) :
   invFun S := ⟨sortedDescOfCardEq S.1 S.2, strictAnti_sortedDescOfCardEq S.1 S.2⟩
   left_inv h := Subtype.ext (sortedDescOfCardEq_image h.2 _)
   right_inv S := Subtype.ext (image_sortedDescOfCardEq S.1 S.2)
+
 /-- Composite equivalence between dominant highest-weight vectors of rank $n$ and $n$-element
 subsets of $\mathbb{Z}$. -/
 def dominantToJumpSetEquiv (n : ℕ) :
     { v : Fin n → ℤ // Antitone v } ≃ { S : Finset ℤ // S.card = n } :=
   (dominantToRegularEquiv n).trans (regularWeightsSetEquiv n)
+
 /-- Sum of the $\rho$-shift terms over `Fin n`: $\sum_i (n - 1 - i) = n(n - 1) / 2$. -/
 theorem sum_rho_shift_eq (n : ℕ) :
     ∑ i : Fin n, ((n : ℤ) - 1 - (i : ℤ)) = ((n * (n - 1) / 2 : ℕ) : ℤ) := by
@@ -658,6 +727,7 @@ theorem sum_rho_shift_eq (n : ℕ) :
       linarith
   rw [hdiv]
   linarith
+
 /-- Total weight sum of `htRecipe n v` equals $\sum_i v_i + n(n - 1) / 2$. -/
 theorem sum_htRecipe_eq (n : ℕ) (v : Fin n → ℤ) :
     ∑ i : Fin n, htRecipe n v i = (∑ i : Fin n, v i) + ((n * (n - 1) / 2 : ℕ) : ℤ) := by
@@ -675,17 +745,20 @@ section RealizationFunctor
 noncomputable def basisWeightFiltration (K : Type u) [Field K] (n : ℕ) (h : Fin n → ℤ) (k : ℤ) :
     Submodule K (Fin n → K) :=
   Submodule.span K ((Pi.basisFun K (Fin n)) '' {j : Fin n | k ≤ h j})
+
 /-- Coordinate characterization: $x \in \mathrm{Fil}^k$ iff $x_j = 0$ whenever $h_j < k$. -/
 theorem mem_basisWeightFiltration_iff {K : Type u} [Field K] {n : ℕ} {h : Fin n → ℤ} {k : ℤ}
     {x : Fin n → K} :
     x ∈ basisWeightFiltration K n h k ↔ ∀ j : Fin n, h j < k → x j = 0 := by
   rw [basisWeightFiltration, (Pi.basisFun K (Fin n)).mem_span_image]
   simp only [Finsupp.support_subset_iff, Pi.basisFun_repr, Set.mem_ofPred_eq, not_le]
+
 /-- `basisWeightFiltration K n h` is decreasing (`Antitone`). -/
 theorem basisWeightFiltration_antitone (K : Type u) [Field K] (n : ℕ) (h : Fin n → ℤ) :
     Antitone (basisWeightFiltration K n h) := fun _ _ hab _ hx ↦
   mem_basisWeightFiltration_iff.mpr fun j hj ↦
     mem_basisWeightFiltration_iff.mp hx j (lt_of_lt_of_le hj hab)
+
 /-- Canonical $K$-linear equivalence identifying `basisWeightFiltration K n h k` with functions on
 `{j : Fin n // k ≤ h j}`. -/
 noncomputable def basisWeightFiltrationEquiv (K : Type u) [Field K] (n : ℕ) (h : Fin n → ℤ)
@@ -721,12 +794,14 @@ noncomputable def basisWeightFiltrationEquiv (K : Type u) [Field K] (n : ℕ) (h
     split_ifs with hj
     · rfl
     · exact ((mem_basisWeightFiltration_iff.mp x.2) j (not_le.mp hj)).symm
+
 /-- Exact $K$-dimension of `basisWeightFiltration K n h k`. -/
 theorem finrank_basisWeightFiltration (K : Type u) [Field K] (n : ℕ) (h : Fin n → ℤ) (k : ℤ) :
     Module.finrank K (basisWeightFiltration K n h k) =
       (Finset.univ.filter (fun j : Fin n ↦ k ≤ h j)).card := by
   rw [← (basisWeightFiltrationEquiv K n h k).finrank_eq,
     Module.finrank_eq_card_basis (Pi.basisFun K {j : Fin n // k ≤ h j}), Fintype.card_subtype]
+
 /-- Concrete filtered $\varphi$-module on $\mathrm{Fin}\,n \to K$ realizing a weight family $h$. -/
 noncomputable def realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) (h : I → Fin n → ℤ) : EmbeddingFilteredPhiModule.{u, v, u} K I where
@@ -758,6 +833,7 @@ noncomputable def realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : Type
       ext j
       have hle := Finset.le_sup' (h τ) (Finset.mem_univ j)
       exact hx j (by omega)
+
 /-- `grDim τ k` of `realizeWeightFamily` counts indices $j$ with $h_{\tau, j} = k$. -/
 @[scoped simp]
 theorem grDim_realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : Type v)
@@ -777,6 +853,7 @@ theorem grDim_realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : Type v)
   ext j
   simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and]
   omega
+
 /-- The Hodge–Tate jump set of `realizeWeightFamily` at $\tau$ is $\{h_{\tau, j} \mid j\}$. -/
 @[scoped simp]
 theorem hodgeTateJumpSet_realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : Type v)
@@ -785,6 +862,7 @@ theorem hodgeTateJumpSet_realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I
   ext k
   rw [EmbeddingFilteredPhiModule.mem_hodgeTateJumpSet, grDim_realizeWeightFamily,
     Finset.card_pos, Finset.filter_nonempty_iff, Finset.mem_image]
+
 /-- `realizeWeightFamily` is Hodge–Tate regular at $\tau$ if and only if $h_\tau$ is injective. -/
 theorem isRegularAt_realizeWeightFamily_iff (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) (h : I → Fin n → ℤ) (τ : I) :
@@ -793,6 +871,7 @@ theorem isRegularAt_realizeWeightFamily_iff (K : Type u) [Field K] (n : ℕ) (I 
   simp only [grDim_realizeWeightFamily, Finset.card_le_one_iff, Finset.mem_filter,
     Finset.mem_univ, true_and]
   exact ⟨fun hle i j hij ↦ hle (h τ j) hij rfl, fun hinj _ _ _ hi hj ↦ hinj (hi.trans hj.symm)⟩
+
 /-- Hodge endpoint of `realizeWeightFamily` at $\tau$ equals $\sum_j h_{\tau, j}$. -/
 theorem hodgeEndpoint_realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) (h : I → Fin n → ℤ) (τ : I) :
@@ -805,14 +884,17 @@ theorem hodgeEndpoint_realizeWeightFamily (K : Type u) [Field K] (n : ℕ) (I : 
     (fun j (hj : j ∈ Finset.univ.filter (fun j : Fin n ↦ h τ j = k)) ↦
       (Finset.mem_filter.mp hj).2),
     Finset.sum_const, nsmul_eq_mul, mul_comm]
+
 /-- **Fontaine–Laffaille / Crystalline Realization Functor** over $K$ for highest weights $a$. -/
 noncomputable def realizeHarishChandraRecipe (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) (a : I → Fin n → ℤ) : EmbeddingFilteredPhiModule.{u, v, u} K I :=
   realizeWeightFamily K n I sigma (fun τ ↦ htRecipe n (a τ))
+
 /-- Rational **Fontaine–Laffaille / Crystalline Realization Functor** on `Fin n → ℚ`. -/
 noncomputable abbrev realizeHarishChandraRat (n : ℕ) (I : Type v) (sigma : Equiv.Perm I)
     (a : I → Fin n → ℤ) : EmbeddingFilteredPhiModule.{0, v, 0} ℚ I :=
   realizeHarishChandraRecipe ℚ n I sigma a
+
 /-- Jump set of `realizeHarishChandraRecipe` equals `Finset.image (htRecipe n (a τ))` on `univ`. -/
 @[scoped simp]
 theorem hodgeTateJumpSet_realizeHarishChandraRecipe (K : Type u) [Field K] (n : ℕ) (I : Type v)
@@ -820,23 +902,27 @@ theorem hodgeTateJumpSet_realizeHarishChandraRecipe (K : Type u) [Field K] (n : 
     (realizeHarishChandraRecipe K n I sigma a).hodgeTateJumpSet τ =
       Finset.image (htRecipe n (a τ)) Finset.univ :=
   hodgeTateJumpSet_realizeWeightFamily K n I sigma (fun τ' ↦ htRecipe n (a τ')) τ
+
 /-- Dominance `Antitone (a τ)` implies Hodge–Tate regularity at $\tau$. -/
 theorem isRegularAt_realizeHarishChandraRecipe (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) {a : I → Fin n → ℤ} {τ : I} (ha : Antitone (a τ)) :
     (realizeHarishChandraRecipe K n I sigma a).IsRegularAt τ :=
   (isRegularAt_realizeWeightFamily_iff K n I sigma (fun τ' ↦ htRecipe n (a τ')) τ).mpr
     ((strictAnti_htRecipe_iff_antitone n (a τ)).mpr ha).injective
+
 /-- Global dominance `∀ τ, Antitone (a τ)` yields global Hodge–Tate regularity. -/
 theorem isHodgeTateRegular_realizeHarishChandraRecipe (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) {a : I → Fin n → ℤ} (ha : ∀ τ : I, Antitone (a τ)) :
     (realizeHarishChandraRecipe K n I sigma a).IsHodgeTateRegular :=
   fun τ ↦ isRegularAt_realizeHarishChandraRecipe K n I sigma (ha τ)
+
 /-- Hodge endpoint formula $t_H(\tau) = \sum_i a_{\tau, i} + n(n - 1) / 2$. -/
 theorem hodgeEndpoint_realizeHarishChandraRecipe (K : Type u) [Field K] (n : ℕ) (I : Type v)
     (sigma : Equiv.Perm I) (a : I → Fin n → ℤ) (τ : I) :
     (realizeHarishChandraRecipe K n I sigma a).hodgeEndpoint τ =
       (∑ i : Fin n, a τ i) + ((n * (n - 1) / 2 : ℕ) : ℤ) := by
   rw [realizeHarishChandraRecipe, hodgeEndpoint_realizeWeightFamily, sum_htRecipe_eq]
+
 /-- **Fontaine–Laffaille Admissibility Criterion** in positive rank $n + 1$: if
 $a_{\tau, 0} - a_{\tau, n} + (n + 1) \le p - 1$ for all $\tau \in I$, then
 `realizeHarishChandraRecipe` satisfies `IsFontaineLaffailleOfLength p`. -/
@@ -895,6 +981,7 @@ variable {I : Type v} {sigma : Equiv.Perm I}
 @[scoped simp]
 theorem conj_conj (C : CMInvolution I sigma) (τ : I) : C.conj (C.conj τ) = τ :=
   C.conj_involutive τ
+
 /-- Any finite index set admitting a fixed-point-free CM involution has even cardinality. -/
 theorem even_card [Fintype I] (C : CMInvolution I sigma) : Even (Fintype.card I) := by
   classical
@@ -923,6 +1010,7 @@ theorem even_card [Fintype I] (C : CMInvolution I sigma) : Even (Fintype.card I)
         rw [← C.conj_conj z, hcz_x]
       obtain ⟨m, hm⟩ := ih ((s.erase x).erase (C.conj x)).card (by omega) _ rfl hclosed₂
       exact ⟨m + 1, by omega⟩
+
 /-- Exact CM pair-summation formula: if $f(c(\tau)) + f(\tau) = K_0$ on $I$, then
 $\sum_{\tau \in I} f(\tau) = (|I| / 2) \cdot K_0$. -/
 theorem sum_eq_half_card_mul [Fintype I] (C : CMInvolution I sigma) {f : I → ℤ} {K₀ : ℤ}
@@ -955,11 +1043,13 @@ theorem htRecipe_add_htRecipe_rev (n : ℕ) (u v : Fin n → ℤ) (i : Fin n) :
   unfold htRecipe
   rw [Fin.val_rev]
   omega
+
 /-- Equivalence between $h'_i + h_{\mathrm{rev}(i)} = n - 1$ and $u_i + v_{\mathrm{rev}(i)} = 0$. -/
 theorem htRecipe_rev_sum_iff_weight_duality (n : ℕ) (u v : Fin n → ℤ) (i : Fin n) :
     htRecipe n u i + htRecipe n v (Fin.rev i) = (n : ℤ) - 1 ↔ u i + v (Fin.rev i) = 0 := by
   rw [htRecipe_add_htRecipe_rev]
   omega
+
 /-- **Harris–Taylor Reflected Jump-Set Criterion**: for dominant $u, v$, $\mathrm{HT}(u) =
 \{(n - 1) - h \mid h \in \mathrm{HT}(v)\}$ iff $h'_i + h_{\mathrm{rev}(i)} = n - 1$ for all $i$. -/
 theorem htImage_eq_reflected_iff_htRecipe_rev_sum (n : ℕ) {u v : Fin n → ℤ} (hu : Antitone u)
@@ -991,6 +1081,7 @@ theorem htImage_eq_reflected_iff_htRecipe_rev_sum (n : ℕ) {u v : Fin n → ℤ
       dsimp only [g]
       omega
     rw [hfg]
+
 /-- **Harris–Taylor Conjugate Self-Dual Weight Theorem**: for dominant $a : I \to \mathrm{Fin}\,n
 \to \mathbb{Z}$, $\mathrm{HT}_{c(\tau)} = \mathrm{HT}_{(M^\vee)[1-n], \tau}$ iff
 $a_{c(\tau), i} + a_{\tau, \mathrm{rev}(i)} = 0$ for all $i \in \mathrm{Fin}\,n$. -/
@@ -1004,15 +1095,18 @@ theorem hodgeTateJumpSet_conj_eq_dualShift_iff_pureWeightZero {K : Type u} [Fiel
     hodgeTateJumpSet_realizeHarishChandraRecipe, hodgeTateJumpSet_realizeHarishChandraRecipe,
     htImage_eq_reflected_iff_htRecipe_rev_sum n (ha (C.conj τ)) (ha τ)]
   exact forall_congr' fun i ↦ htRecipe_rev_sum_iff_weight_duality n (a (C.conj τ)) (a τ) i
+
 /-- Pure weight-$0$ **conjugate self-dual** dominant highest-weight family across $C$. -/
 def IsPureConjugateSelfDual {I : Type v} {sigma : Equiv.Perm I} (n : ℕ)
     (C : CMInvolution I sigma) (a : I → Fin n → ℤ) : Prop :=
   (∀ τ : I, Antitone (a τ)) ∧ ∀ τ : I, ∀ i : Fin n, a (C.conj τ) i + a τ (Fin.rev i) = 0
+
 /-- Canonical extension of $v : \mathrm{Fin}\,n \to \mathbb{Z}$ on `Fin 2` via
 $a_1(i) = -v(\mathrm{Fin.rev}\,i)$. -/
 def extendPolarizedWeights (n : ℕ) (v : Fin n → ℤ) : Fin 2 → Fin n → ℤ
   | 0 => v
   | 1 => fun i ↦ -v (Fin.rev i)
+
 /-- For any dominant $v$, `extendPolarizedWeights n v` satisfies `IsPureConjugateSelfDual n C`. -/
 theorem isPureConjugateSelfDual_extendPolarizedWeights (n : ℕ) {sigma : Equiv.Perm (Fin 2)}
     (C : CMInvolution (Fin 2) sigma) {v : Fin n → ℤ} (hv : Antitone v) :
@@ -1043,14 +1137,17 @@ variable {K : Type u} [Field K] {I : Type v} {sigma : Equiv.Perm I} {n : ℕ}
   {C : CMInvolution I sigma} {a : I → Fin n → ℤ}
 /-- Every fiber weight vector of a `IsPureConjugateSelfDual` family is weakly decreasing. -/
 theorem antitone (hcsd : IsPureConjugateSelfDual n C a) (τ : I) : Antitone (a τ) := hcsd.1 τ
+
 /-- Weight-zero conjugate self-duality $a_{c(\tau), i} + a_{\tau, \mathrm{rev}(i)} = 0$. -/
 theorem conj_add_rev_eq_zero (hcsd : IsPureConjugateSelfDual n C a) (τ : I) (i : Fin n) :
     a (C.conj τ) i + a τ (Fin.rev i) = 0 := hcsd.2 τ i
+
 /-- Sum of highest weights cancels across every CM-conjugate embedding pair $(\tau, c(\tau))$. -/
 theorem sum_conj_add_sum_eq_zero (hcsd : IsPureConjugateSelfDual n C a) (τ : I) :
     (∑ i : Fin n, a (C.conj τ) i) + (∑ i : Fin n, a τ i) = 0 := by
   rw [← Equiv.sum_comp Fin.revPerm (a τ), ← Finset.sum_add_distrib]
   exact Finset.sum_eq_zero fun i _ ↦ hcsd.2 τ i
+
 /-- **CM Pair Hodge-Endpoint Identity**: $t_H(c(\tau)) + t_H(\tau) = n(n - 1)$. -/
 theorem hodgeEndpoint_conj_add (hcsd : IsPureConjugateSelfDual n C a) (τ : I) :
     (realizeHarishChandraRecipe K n I sigma a).hodgeEndpoint (C.conj τ) +
@@ -1072,6 +1169,7 @@ theorem hodgeEndpoint_conj_add (hcsd : IsPureConjugateSelfDual n C a) (τ : I) :
       linarith
   rw [hdiv]
   linarith
+
 /-- **Global CM Hodge-Endpoint Identity**: $\sum_\tau t_H(\tau) = (|I| / 2) \cdot n(n - 1)$. -/
 theorem sum_univ_hodgeEndpoint [Fintype I] (hcsd : IsPureConjugateSelfDual n C a) :
     ∑ τ : I, (realizeHarishChandraRecipe K n I sigma a).hodgeEndpoint τ =
@@ -1092,6 +1190,7 @@ def quadraticCMInvolution : CMInvolution (Fin 2) (Equiv.swap 0 1) where
     all_goals decide
   conj_ne_self := by decide
   commute_sigma := Commute.refl (Equiv.swap 0 1)
+
 /-- Ground CM involution producer 2: Klein $4$-group action on `Fin 4`. -/
 def quarticCMInvolution : CMInvolution (Fin 4) (Equiv.swap 0 2 * Equiv.swap 1 3) where
   conj := Equiv.swap 0 1 * Equiv.swap 2 3
@@ -1103,24 +1202,30 @@ def quarticCMInvolution : CMInvolution (Fin 4) (Equiv.swap 0 2 * Equiv.swap 1 3)
     ext τ
     fin_cases τ
     all_goals decide
+
 /-- Trivial cohomological highest-weight family $a_{\tau, i} = 0$ in rank $n$. -/
 def trivialCohomologicalWeights (n : ℕ) (I : Type v) : I → Fin n → ℤ := fun _ _ ↦ 0
+
 /-- `trivialCohomologicalWeights n I` is pure conjugate self-dual for every CM involution $C$. -/
 theorem isPureConjugateSelfDual_trivialCohomologicalWeights {I : Type v} {sigma : Equiv.Perm I}
     (n : ℕ) (C : CMInvolution I sigma) :
     IsPureConjugateSelfDual n C (trivialCohomologicalWeights n I) :=
   ⟨fun _ _ _ _ ↦ le_rfl, fun _ _ ↦ by simp [trivialCohomologicalWeights]⟩
+
 /-- Ground filtered $\varphi$-module producer 1: rank-$2$ rational module for $a = 0$. -/
 noncomputable def trivialRankTwoRatModule : EmbeddingFilteredPhiModule ℚ (Fin 2) :=
   realizeHarishChandraRat 2 (Fin 2) (Equiv.swap 0 1) (trivialCohomologicalWeights 2 (Fin 2))
+
 /-- `trivialRankTwoRatModule` is Hodge–Tate regular at each embedding $\tau \in \mathrm{Fin}\,2$. -/
 theorem isRegularAt_trivialRankTwoRatModule (τ : Fin 2) :
     trivialRankTwoRatModule.IsRegularAt τ :=
   isRegularAt_realizeHarishChandraRecipe ℚ 2 (Fin 2) (Equiv.swap 0 1) (fun _ _ _ ↦ le_rfl)
+
 /-- `trivialRankTwoRatModule` is Hodge–Tate regular at both embeddings. -/
 theorem isHodgeTateRegular_trivialRankTwoRatModule :
     trivialRankTwoRatModule.IsHodgeTateRegular :=
   isRegularAt_trivialRankTwoRatModule
+
 /-- `trivialRankTwoRatModule` has canonical stabilization window $[0, 2)$ at every $\tau$. -/
 theorem hasFiltrationWindow_trivialRankTwoRatModule (τ : Fin 2) :
     trivialRankTwoRatModule.HasFiltrationWindow τ 0 2 := by
@@ -1138,6 +1243,7 @@ theorem hasFiltrationWindow_trivialRankTwoRatModule (τ : Fin 2) :
     fin_cases j
     · exact hx' 0 (by decide)
     · exact hx' 1 (by decide)
+
 /-- Every embedding of `trivialRankTwoRatModule` has Hodge–Tate jump set $\{0, 1\}$. -/
 theorem hodgeTateJumpSet_trivialRankTwoRatModule (τ : Fin 2) :
     trivialRankTwoRatModule.hodgeTateJumpSet τ = ({0, 1} : Finset ℤ) := by
@@ -1148,6 +1254,7 @@ theorem hodgeTateJumpSet_trivialRankTwoRatModule (τ : Fin 2) :
     trivialCohomologicalWeights, htRecipe, Fin.val_zero, Fin.val_one, Finset.mem_insert,
     Finset.mem_singleton]
   omega
+
 /-- Each embedding of `trivialRankTwoRatModule` has endpoint $1$, and the global sum is $2$. -/
 theorem hodgeEndpoint_trivialRankTwoRatModule :
     (∀ τ : Fin 2, trivialRankTwoRatModule.hodgeEndpoint τ = 1) ∧
@@ -1158,6 +1265,7 @@ theorem hodgeEndpoint_trivialRankTwoRatModule :
   · have hcsd := isPureConjugateSelfDual_trivialCohomologicalWeights 2 quadraticCMInvolution
     simpa [trivialRankTwoRatModule, realizeHarishChandraRat] using
       hcsd.sum_univ_hodgeEndpoint (K := ℚ)
+
 /-- `trivialRankTwoRatModule` satisfies `IsFontaineLaffailleOfLength p` for every $p \ge 3$. -/
 theorem isFontaineLaffaille_trivialRankTwoRatModule {p : ℕ} (hp : 3 ≤ p) :
     trivialRankTwoRatModule.IsFontaineLaffailleOfLength p :=
@@ -1165,26 +1273,32 @@ theorem isFontaineLaffaille_trivialRankTwoRatModule {p : ℕ} (hp : 3 ≤ p) :
     (fun _ _ _ _ ↦ le_rfl) fun _ ↦ by
       simp only [trivialCohomologicalWeights]
       omega
+
 /-- Asymmetric polarized highest weights $a_0 = (2, 0, -1)$, $a_1 = (1, 0, -2)$ in rank $3$. -/
 def polarizedRankThreeWeights : Fin 2 → Fin 3 → ℤ := extendPolarizedWeights 3 ![2, 0, -1]
+
 /-- `polarizedRankThreeWeights` is dominant and pure conjugate self-dual across
 `quadraticCMInvolution`. -/
 theorem isPureConjugateSelfDual_polarizedRankThreeWeights :
     IsPureConjugateSelfDual 3 quadraticCMInvolution polarizedRankThreeWeights :=
   isPureConjugateSelfDual_extendPolarizedWeights 3 quadraticCMInvolution (by decide)
+
 /-- Ground filtered $\varphi$-module producer 2: rank-$3$ rational module for $a_0 = (2, 0, -1)$
 and $a_1 = (1, 0, -2)$. -/
 noncomputable def polarizedRankThreeRatModule : EmbeddingFilteredPhiModule ℚ (Fin 2) :=
   realizeHarishChandraRat 3 (Fin 2) (Equiv.swap 0 1) polarizedRankThreeWeights
+
 /-- `polarizedRankThreeRatModule` is regular at each embedding $\tau \in \mathrm{Fin}\,2$. -/
 theorem isRegularAt_polarizedRankThreeRatModule (τ : Fin 2) :
     polarizedRankThreeRatModule.IsRegularAt τ :=
   isRegularAt_realizeHarishChandraRecipe ℚ 3 (Fin 2) (Equiv.swap 0 1)
     (isPureConjugateSelfDual_polarizedRankThreeWeights.1 τ)
+
 /-- `polarizedRankThreeRatModule` is Hodge–Tate regular across `Fin 2`. -/
 theorem isHodgeTateRegular_polarizedRankThreeRatModule :
     polarizedRankThreeRatModule.IsHodgeTateRegular :=
   isRegularAt_polarizedRankThreeRatModule
+
 /-- `polarizedRankThreeRatModule` has stabilization window $[-1, 5)$ at embedding $0$. -/
 theorem hasFiltrationWindow_polarizedRankThreeRatModule_zero :
     polarizedRankThreeRatModule.HasFiltrationWindow 0 (-1) 5 := by
@@ -1204,6 +1318,7 @@ theorem hasFiltrationWindow_polarizedRankThreeRatModule_zero :
     · exact hx' 0 (by decide)
     · exact hx' 1 (by decide)
     · exact hx' 2 (by decide)
+
 /-- At embedding $0$, `polarizedRankThreeRatModule` has regular jump set $\{4, 1, -1\}$. -/
 theorem hodgeTateJumpSet_polarizedRankThreeRatModule_zero :
     polarizedRankThreeRatModule.hodgeTateJumpSet 0 = ({4, 1, -1} : Finset ℤ) := by
@@ -1214,6 +1329,7 @@ theorem hodgeTateJumpSet_polarizedRankThreeRatModule_zero :
     or_false, Finset.mem_insert, Finset.mem_singleton]
   change (4 : ℤ) = w ∨ (1 : ℤ) = w ∨ (-1 : ℤ) = w ↔ w = 4 ∨ w = 1 ∨ w = -1
   omega
+
 /-- At conjugate embedding $1$, `polarizedRankThreeRatModule` has jump set $\{3, 1, -2\}$. -/
 theorem hodgeTateJumpSet_polarizedRankThreeRatModule_one :
     polarizedRankThreeRatModule.hodgeTateJumpSet 1 = ({3, 1, -2} : Finset ℤ) := by
@@ -1224,6 +1340,7 @@ theorem hodgeTateJumpSet_polarizedRankThreeRatModule_one :
     or_false, Finset.mem_insert, Finset.mem_singleton]
   change (3 : ℤ) = w ∨ (1 : ℤ) = w ∨ (-2 : ℤ) = w ↔ w = 3 ∨ w = 1 ∨ w = -2
   omega
+
 /-- Asymmetric CM Hodge endpoints $t_H(0) = 4$, $t_H(1) = 2$, and pair sum $4 + 2 = 6$. -/
 theorem hodgeEndpoint_polarizedRankThreeRatModule_pair :
     polarizedRankThreeRatModule.hodgeEndpoint 0 = 4 ∧
@@ -1239,6 +1356,7 @@ theorem hodgeEndpoint_polarizedRankThreeRatModule_pair :
       hodgeEndpoint_realizeHarishChandraRecipe, Fin.sum_univ_three]
     rfl
   exact ⟨h0, h1, by omega⟩
+
 /-- `polarizedRankThreeRatModule` satisfies `IsFontaineLaffailleOfLength p` for every $p \ge 7$. -/
 theorem isFontaineLaffaille_polarizedRankThreeRatModule {p : ℕ} (hp : 7 ≤ p) :
     polarizedRankThreeRatModule.IsFontaineLaffailleOfLength p := by
@@ -1254,17 +1372,21 @@ theorem isFontaineLaffaille_polarizedRankThreeRatModule {p : ℕ} (hp : 7 ≤ p)
 
 /-- Non-dominant rank-$2$ weight vector $a_\tau = (0, 1)$, violating `Antitone`. -/
 def nonDominantRankTwoWeights : Fin 2 → Fin 2 → ℤ := fun _ ↦ ![0, 1]
+
 /-- `nonDominantRankTwoWeights` fails weak dominance at embedding $0$. -/
 theorem not_antitone_nonDominantRankTwoWeights : ¬ Antitone (nonDominantRankTwoWeights 0) := by
   decide
+
 /-- Concrete rational filtered $\varphi$-module attached to $a = (0, 1)$ colliding at $w = 1$. -/
 noncomputable def collidingRankTwoRatModule : EmbeddingFilteredPhiModule ℚ (Fin 2) :=
   realizeHarishChandraRat 2 (Fin 2) 1 nonDominantRankTwoWeights
+
 /-- Sharpness counterexample A1: dropping dominance causes $\mathrm{grDim}_0(1) = 2$. -/
 theorem grDim_collidingRankTwoRatModule_one : collidingRankTwoRatModule.grDim 0 1 = 2 := by
   rw [collidingRankTwoRatModule, realizeHarishChandraRat, realizeHarishChandraRecipe,
     grDim_realizeWeightFamily]
   decide
+
 /-- Sharpness counterexample A2: `collidingRankTwoRatModule` collapses `hodgeTateJumpSet 0` to
 $\{1\}$ of cardinality $1 < 2 = \dim_{\mathbb{Q}}(\mathrm{Fin}\,2 \to \mathbb{Q})$. -/
 theorem hodgeTateJumpSet_collidingRankTwoRatModule :
@@ -1285,6 +1407,7 @@ theorem hodgeTateJumpSet_collidingRankTwoRatModule :
   change 1 < Module.finrank ℚ (Fin 2 → ℚ)
   rw [Module.finrank_eq_card_basis (Pi.basisFun ℚ (Fin 2)), Fintype.card_fin]
   omega
+
 /-- Sharpness counterexample A3: `collidingRankTwoRatModule` fails regularity at $0$ and
 globally. -/
 theorem not_isRegularAt_collidingRankTwoRatModule :
@@ -1294,6 +1417,7 @@ theorem not_isRegularAt_collidingRankTwoRatModule :
     rw [grDim_collidingRankTwoRatModule_one] at hle
     omega
   exact ⟨hnot0, fun hreg ↦ hnot0 (hreg 0)⟩
+
 /-- Sharpness counterexample B1: in odd rank $2m + 1$, no $h : \mathrm{Fin}\,(2m + 1) \to
 \mathbb{Z}$ satisfies $h_i + h_{\mathrm{rev}(i)} = s$ for an odd shift $s \in \mathbb{Z}$. -/
 theorem no_fixed_point_selfDual_of_odd_shift (m : ℕ) {s : ℤ} (hs : Odd s) :
@@ -1307,6 +1431,7 @@ theorem no_fixed_point_selfDual_of_odd_shift (m : ℕ) {s : ℤ} (hs : Odd s) :
   rw [hrev_mid] at hmid
   obtain ⟨k, rfl⟩ := hs
   omega
+
 /-- Sharpness counterexample B2: in rank $n = 2$ ($n - 1 = 1$ odd), under $c = 1$ the dominant
 weight $v = (1, 0)$ violates reflected self-duality, while extending across `(0 1)`. -/
 theorem fixed_point_rank_two_selfDual_obstruction :
@@ -1320,6 +1445,7 @@ theorem fixed_point_rank_two_selfDual_obstruction :
   have hsum := (htImage_eq_reflected_iff_htRecipe_rev_sum 2 hant hant).mp heq 0
   revert hsum
   decide
+
 /-- Sharpness counterexample C1: `trivialRankTwoRatModule` fails `IsFontaineLaffailleOfLength 2`. -/
 theorem not_isFontaineLaffaille_trivialRankTwoRatModule_two :
     ¬ trivialRankTwoRatModule.IsFontaineLaffailleOfLength 2 := fun hfl ↦ by
@@ -1330,6 +1456,7 @@ theorem not_isFontaineLaffaille_trivialRankTwoRatModule_two :
     (hodgeTateJumpSet_trivialRankTwoRatModule 0).symm ▸ (by decide)
   have hlow := trivialRankTwoRatModule.window_length_lower_bound h0 h1 hwin
   omega
+
 /-- Sharpness counterexample C2: `polarizedRankThreeRatModule` fails
 `IsFontaineLaffailleOfLength 6`. -/
 theorem not_isFontaineLaffaille_polarizedRankThreeRatModule_six :

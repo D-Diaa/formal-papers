@@ -616,9 +616,12 @@ instance instLeftBrace : LeftBrace IntSign where
     by_cases hx : Even x.val <;> simp only [hx, ↓reduceIte] <;> omega
 
 @[simp, grind =] theorem val_add (a b : IntSign) : (a + b).val = a.val + b.val := rfl
+
 @[simp, grind =] theorem val_neg (a : IntSign) : (-a).val = -a.val := rfl
+
 @[simp, grind =] theorem val_mul (a b : IntSign) :
     (a * b).val = a.val + if Even a.val then b.val else -b.val := rfl
+
 @[grind =] theorem val_lambdaFun (a b : IntSign) :
     (SkewLeftBrace.lambdaFun a b).val = if Even a.val then b.val else -b.val := by
   change (-a + a * b).val = _; rw [val_add, val_neg, val_mul, neg_add_cancel_left]

@@ -11,16 +11,15 @@ import TauCeti.Topology.Circle.AddCircle
 /-!
 # Three-Arc Hexagonal Domains and `ZMod 2` Dual-Cut Potentials
 
-This module develops the combinatorial separation theory needed for Smirnov's color-switching
-bijection on a hexagonal Jordan domain `D`:
+This module develops three-arc corner configurations and `ZMod 2` dual-potential theory on a
+hexagonal Jordan domain `D`:
 1. `IsThreeArcCorners` and its cyclic rotation `IsThreeArcCorners.rot`, together with the
-   6-edge CCW cycle `faceEdge` around every triangular face `f : ℤ × ℤ`.
-2. Simply-connected `ZMod 2` cohomology vanishing (`exists_dualPotential_of_even_face_deg`):
-   every symmetric dual-edge cocycle `C : HexDirEdge → ZMod 2` with vanishing face sums on `D`
-   is the coboundary of a unique potential `ψ : HexVertex → ZMod 2` with `ψ e₀.1 = 0`.
-3. The dual-separation event `sepEvent`, exact potential characterization
-   `dualSep_iff_potential_eq_one`, connectedness of `{ψ = 1}`, the oriented crossing lemma
-   `oriented_crossing_potential`, and exact boundary values on `arcA` and `arcC`.
+   6-edge CCW cycle `faceEdge` around every triangular face `f : ℤ × ℤ` and dual-graph
+   connectivity (`inDomStep_connected`) on `domVerts D`.
+2. Simply-connected `ZMod 2` cohomology vanishing (`exists_dualPotential_of_even_face_deg` and
+   `dualPotential_unique`): every symmetric dual-edge cocycle `C : HexDirEdge → ZMod 2` with
+   vanishing face sums on `D` is the coboundary of a potential `ψ : HexVertex → ZMod 2` with
+   `ψ e₀.1 = 0`, unique on `domVerts D`.
 -/
 
 @[expose] public section

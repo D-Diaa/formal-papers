@@ -45,12 +45,14 @@ private lemma extend_perm_step (σ : Equiv.Perm α) (S : Finset α) (a b : α)
     ∃ τ : Equiv.Perm α, (∀ x ∈ S, τ x = σ x) ∧ τ a = b := by
   classical exact ⟨σ.trans (Equiv.swap (σ a) b), fun x hx ↦
     Equiv.swap_apply_of_ne_of_ne (fun h ↦ ha (σ.injective h ▸ hx)) (hb x hx), by simp⟩
+
 private lemma exists_perm_two (i₁ i₂ j₁ j₂ : α) (hi : i₁ ≠ i₂) (hj : j₁ ≠ j₂) :
     ∃ π : Equiv.Perm α, π i₁ = j₁ ∧ π i₂ = j₂ := by
   classical
   obtain ⟨τ, hk, h₂⟩ := extend_perm_step (Equiv.swap i₁ j₁) {i₁} i₂ j₂ (by simp [hi.symm])
     fun x hx ↦ by rw [Finset.mem_singleton.mp hx, Equiv.swap_apply_left]; exact hj
   exact ⟨τ, (hk i₁ (by simp)).trans (Equiv.swap_apply_left i₁ j₁), h₂⟩
+
 private lemma exists_perm_three (a₁ a₂ i c₁ c₂ c₃ : α) (ha : a₁ ≠ a₂) (hi₁ : i ≠ a₁)
     (hi₂ : i ≠ a₂) (hc₁₂ : c₁ ≠ c₂) (hc₁₃ : c₁ ≠ c₃) (hc₂₃ : c₂ ≠ c₃) :
     ∃ π : Equiv.Perm α, π a₁ = c₁ ∧ π a₂ = c₂ ∧ π i = c₃ := by
@@ -60,13 +62,18 @@ private lemma exists_perm_three (a₁ a₂ i c₁ c₂ c₃ : α) (ha : a₁ ≠
     rcases Finset.mem_insert.mp hx with rfl | hx <;>
       [skip; rw [Finset.mem_singleton.mp hx]] <;> simp [h₁, h₂, hc₁₃, hc₂₃]
   exact ⟨σ₃, (hk a₁ (by simp)).trans h₁, (hk a₂ (by simp)).trans h₂, h₃⟩
+
 /-- The point-evaluation coset $\{\pi \in \mathrm{Perm}(\alpha) \mid \pi(i) = j\}$. -/
 def permCoset (i j : α) : Set (Equiv.Perm α) := {π | π i = j}
+
 lemma permCoset_def (i j : α) : permCoset i j = {π : Equiv.Perm α | π i = j} := by rfl
+
 @[simp, grind =] lemma mem_permCoset_iff {i j : α} {π : Equiv.Perm α} :
     π ∈ permCoset i j ↔ π i = j := by rfl
+
 theorem permCoset_nonempty (i j : α) : (permCoset i j).Nonempty := by
   classical exact ⟨Equiv.swap i j, Equiv.swap_apply_left i j⟩
+
 /-- Distinct point-evaluation cosets are disjoint iff they share a row or share a column. -/
 theorem disjoint_permCoset_iff {p q : α × α} (hpq : p ≠ q) :
     Disjoint (permCoset p.1 p.2) (permCoset q.1 q.2) ↔ p.1 = q.1 ∨ p.2 = q.2 := by
@@ -77,32 +84,45 @@ theorem disjoint_permCoset_iff {p q : α × α} (hpq : p ≠ q) :
     · exact Prod.ext h₁ ((mem_permCoset_iff.mp hπp).symm.trans (h₁ ▸ mem_permCoset_iff.mp hπq))
     · exact Prod.ext (π.injective ((mem_permCoset_iff.mp hπp).trans
         (h₂.trans (mem_permCoset_iff.mp hπq).symm))) h₂
+
 theorem not_disjoint_permCoset_iff {p q : α × α} :
     (p ≠ q ∧ ¬ Disjoint (permCoset p.1 p.2) (permCoset q.1 q.2)) ↔ p.1 ≠ q.1 ∧ p.2 ≠ q.2 := by
   by_cases hpq : p = q <;> [subst hpq; skip] <;> simp [*, disjoint_permCoset_iff, not_or]
+
 /-- The $\{0, 1\}$-valued coordinate indicator $x_{ij}(\pi) := \mathbf{1}_{\pi(i) = j}$. -/
 def permCoord (i j : α) (π : Equiv.Perm α) : ℝ := by classical exact if π i = j then 1 else 0
+
 lemma permCoord_def (i j : α) : permCoord i j =
     fun π : Equiv.Perm α ↦ by classical exact if π i = j then 1 else 0 := by rfl
+
 @[grind =] lemma permCoord_apply (i j : α) (π : Equiv.Perm α) :
     permCoord i j π = by classical exact if π i = j then 1 else 0 := by rfl
+
 lemma permCoord_of_eq {i j : α} {π : Equiv.Perm α} (h : π i = j) : permCoord i j π = 1 := by
   classical simp [permCoord_apply, h]
+
 lemma permCoord_of_ne {i j : α} {π : Equiv.Perm α} (h : π i ≠ j) : permCoord i j π = 0 := by
   classical simp [permCoord_apply, h]
+
 @[simp, grind =] lemma permCoord_apply_self (i : α) (π : Equiv.Perm α) :
     permCoord i (π i) π = 1 := permCoord_of_eq rfl
+
 theorem isBooleanValued_permCoord (i j : α) : IsBooleanValued (permCoord i j) := fun π ↦ by
   rw [permCoord_apply]; split_ifs <;> [exact Or.inr rfl; exact Or.inl rfl]
+
 @[simp, grind =] theorem permCoord_sq (i j : α) (π : Equiv.Perm α) :
     permCoord i j π ^ 2 = permCoord i j π := (isBooleanValued_permCoord i j).sq_eq_self π
+
 theorem permCoord_symm (i j : α) (π : Equiv.Perm α) : permCoord i j π.symm = permCoord j i π := by
   classical simp [permCoord_apply, π.symm_apply_eq, eq_comm]
+
 @[simp] theorem sum_permCoord_right [Fintype α] (i : α) (π : Equiv.Perm α) :
     ∑ j : α, permCoord i j π = 1 := by classical simp [permCoord_apply]
+
 @[simp] theorem sum_permCoord_left [Fintype α] (j : α) (π : Equiv.Perm α) :
     ∑ i : α, permCoord i j π = 1 := by
   simp_rw [← permCoord_symm j _ π]; exact sum_permCoord_right j π.symm
+
 private lemma sum_mul_permCoord_right [Fintype α] (c : α → ℝ) (i : α) (π : Equiv.Perm α) :
     ∑ j : α, c j * permCoord i j π = c (π i) := by classical simp [permCoord_apply]
 end CosetsAndCoords
@@ -112,39 +132,53 @@ section ExpectationAndMoments
 variable {α : Type*} [Fintype α]
 private lemma card_perm_pos_real : (0 : ℝ) < (Fintype.card (Equiv.Perm α) : ℝ) :=
   let _ : Nonempty (Equiv.Perm α) := ⟨1⟩; Nat.cast_pos.mpr Fintype.card_pos
+
 /-- Uniform expectation $\mathbb{E}_{\pi}[f(\pi)]$ on the finite symmetric group. -/
 def symExpect (f : Equiv.Perm α → ℝ) : ℝ :=
   (∑ π : Equiv.Perm α, f π) / (Fintype.card (Equiv.Perm α) : ℝ)
+
 lemma symExpect_def : symExpect (α := α) =
     fun f ↦ (∑ π : Equiv.Perm α, f π) / (Fintype.card (Equiv.Perm α) : ℝ) := by rfl
+
 lemma symExpect_apply (f : Equiv.Perm α → ℝ) :
     symExpect f = (∑ π : Equiv.Perm α, f π) / (Fintype.card (Equiv.Perm α) : ℝ) := by rfl
+
 @[simp] lemma symExpect_const (c : ℝ) : symExpect (fun _ : Equiv.Perm α ↦ c) = c := by
   rw [symExpect_apply, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_div_cancel_left₀ c card_perm_pos_real.ne']
+
 @[simp] lemma symExpect_zero : symExpect (0 : Equiv.Perm α → ℝ) = 0 := symExpect_const 0
+
 lemma symExpect_add (f g : Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ f π + g π) = symExpect f + symExpect g := by
   simp only [symExpect_apply, Finset.sum_add_distrib, add_div]
+
 lemma symExpect_sub (f g : Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ f π - g π) = symExpect f - symExpect g := by
   simp only [symExpect_apply, Finset.sum_sub_distrib, sub_div]
+
 lemma symExpect_smul (c : ℝ) (f : Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ c * f π) = c * symExpect f := by
   simp only [symExpect_apply, ← Finset.mul_sum, mul_div_assoc]
+
 @[simp] lemma symExpect_neg (f : Equiv.Perm α → ℝ) : symExpect (fun π ↦ -f π) = -symExpect f := by
   simp only [symExpect_apply, Finset.sum_neg_distrib, neg_div]
+
 lemma symExpect_sum {ι : Type*} (s : Finset ι) (f : ι → Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ ∑ i ∈ s, f i π) = ∑ i ∈ s, symExpect (f i) := by
   simp only [symExpect_apply, div_eq_mul_inv, ← Finset.sum_mul]; rw [Finset.sum_comm]
+
 lemma symExpect_nonneg {f : Equiv.Perm α → ℝ} (hf : ∀ π, 0 ≤ f π) : 0 ≤ symExpect f :=
   div_nonneg (Finset.sum_nonneg fun π _ ↦ hf π) card_perm_pos_real.le
+
 lemma symExpect_mono {f g : Equiv.Perm α → ℝ} (hfg : ∀ π, f π ≤ g π) :
     symExpect f ≤ symExpect g :=
   div_le_div_of_nonneg_right (Finset.sum_le_sum fun π _ ↦ hfg π) card_perm_pos_real.le
+
 lemma abs_symExpect_le (f : Equiv.Perm α → ℝ) : |symExpect f| ≤ symExpect (fun π ↦ |f π|) := by
   rw [symExpect_apply, symExpect_apply, abs_div, abs_of_pos card_perm_pos_real]
   exact div_le_div_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) card_perm_pos_real.le
+
 /-- Second-moment inequality $(\mathbb{E}[f])^2 \le \mathbb{E}[f^2]$ on `Equiv.Perm α`. -/
 theorem sq_symExpect_le_symExpect_sq (f : Equiv.Perm α → ℝ) :
     symExpect f ^ 2 ≤ symExpect (fun π ↦ f π ^ 2) := by
@@ -153,51 +187,69 @@ theorem sq_symExpect_le_symExpect_sq (f : Equiv.Perm α → ℝ) :
     (f π ^ 2 - 2 * symExpect f * f π) + symExpect f ^ 2 by ext π; ring,
     symExpect_add, symExpect_sub, symExpect_const] at h0
   linarith [symExpect_smul (2 * symExpect f) f]
+
 theorem symExpect_comp_equiv (e : Equiv.Perm α ≃ Equiv.Perm α) (f : Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ f (e π)) = symExpect f := by
   rw [symExpect_apply, symExpect_apply, Fintype.sum_equiv e _ f fun _ ↦ rfl]
+
 lemma symExpect_inv (f : Equiv.Perm α → ℝ) : symExpect (fun π ↦ f π⁻¹) = symExpect f :=
   symExpect_comp_equiv (Equiv.inv (Equiv.Perm α)) f
+
 lemma symExpect_mul_left (σ : Equiv.Perm α) (f : Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ f (σ * π)) = symExpect f := symExpect_comp_equiv (Equiv.mulLeft σ) f
+
 lemma symExpect_mul_right (σ : Equiv.Perm α) (f : Equiv.Perm α → ℝ) :
     symExpect (fun π ↦ f (π * σ)) = symExpect f := symExpect_comp_equiv (Equiv.mulRight σ) f
+
 /-- Uniform probability $\mathbb{P}_{\pi}[P(\pi)] := \mathbb{E}_{\pi}[\mathbf{1}_{P(\pi)}]$. -/
 def symProb (P : Equiv.Perm α → Prop) : ℝ :=
   symExpect (fun π ↦ by classical exact if P π then 1 else 0)
+
 lemma symProb_def (P : Equiv.Perm α → Prop) :
     symProb P = symExpect (fun π ↦ by classical exact if P π then 1 else 0) := by rfl
+
 lemma symProb_eq_card_filter_div (P : Equiv.Perm α → Prop) [DecidablePred P] :
     symProb P = ((Finset.univ.filter P).card : ℝ) / (Fintype.card (Equiv.Perm α) : ℝ) := by
   rw [symProb_def, symExpect_apply]; congr 1; rw [Finset.card_filter, Nat.cast_sum]
   exact (Finset.sum_congr rfl fun π _ ↦ by by_cases h : P π <;> simp [h]).symm
+
 @[simp] lemma symProb_false : symProb (fun _ : Equiv.Perm α ↦ False) = 0 := by simp [symProb_def]
+
 @[simp] lemma symProb_true : symProb (fun _ : Equiv.Perm α ↦ True) = 1 := by simp [symProb_def]
+
 lemma symProb_nonneg (P : Equiv.Perm α → Prop) : 0 ≤ symProb P :=
   symExpect_nonneg fun _ ↦ by split_ifs <;> norm_num
+
 lemma symProb_le_one (P : Equiv.Perm α → Prop) : symProb P ≤ 1 :=
   (symExpect_mono (g := fun _ ↦ 1) fun _ ↦ by split_ifs <;> norm_num).trans_eq (symExpect_const 1)
+
 lemma symProb_mono {P Q : Equiv.Perm α → Prop} (h : ∀ π, P π → Q π) : symProb P ≤ symProb Q :=
   symExpect_mono fun π ↦ by by_cases hp : P π <;> [simp [hp, h π hp]; split_ifs <;> norm_num]
+
 lemma symProb_or_le (P Q : Equiv.Perm α → Prop) :
     symProb (fun π ↦ P π ∨ Q π) ≤ symProb P + symProb Q := by
   rw [symProb_def, symProb_def, symProb_def, ← symExpect_add]
   exact symExpect_mono fun π ↦ by by_cases hp : P π <;> by_cases hq : Q π <;> simp [hp, hq]
+
 lemma symProb_not (P : Equiv.Perm α → Prop) : symProb (fun π ↦ ¬ P π) = 1 - symProb P := by
   rw [symProb_def, symProb_def, ← symExpect_const (α := α) 1, ← symExpect_sub]
   congr 1; ext π; by_cases hp : P π <;> simp [hp]
+
 theorem symProb_comp_equiv (e : Equiv.Perm α ≃ Equiv.Perm α) (P : Equiv.Perm α → Prop) :
     symProb (fun π ↦ P (e π)) = symProb P := by
   rw [symProb_def, symProb_def]
   exact symExpect_comp_equiv e (fun π ↦ by classical exact if P π then 1 else 0)
+
 theorem IsBooleanValued.symExpect_eq_symProb_eq_one {f : Equiv.Perm α → ℝ}
     (hf : IsBooleanValued f) : symExpect f = symProb (fun π ↦ f π = 1) := by
   rw [symProb_def]; congr 1; ext π; rcases isBooleanValued_iff.mp hf π with h | h <;> simp [h]
+
 theorem IsBooleanValued.symExpect_sub_sq_eq_symProb_ne {f g : Equiv.Perm α → ℝ}
     (hf : IsBooleanValued f) (hg : IsBooleanValued g) :
     symExpect (fun π ↦ (f π - g π) ^ 2) = symProb (fun π ↦ f π ≠ g π) := by
   rw [symProb_def]; congr 1; ext π; rcases isBooleanValued_iff.mp hf π with h | h <;>
     rcases isBooleanValued_iff.mp hg π with g | g <;> simp [h, g]
+
 /-- Exact first moment $\mathbb{E}_{\pi}[x_{ij}(\pi)] = 1 / |\alpha|$ on a nonempty finite set. -/
 theorem symExpect_permCoord (i j : α) :
     symExpect (permCoord i j) = 1 / (Fintype.card α : ℝ) := by
@@ -211,18 +263,22 @@ theorem symExpect_permCoord (i j : α) :
   have hcard : (Fintype.card α : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Fintype.card_pos_iff.mpr ⟨i⟩).ne'
   exact eq_div_of_mul_eq hcard (by linarith)
+
 theorem symProb_apply_eq (i j : α) :
     symProb (fun π : Equiv.Perm α ↦ π i = j) = 1 / (Fintype.card α : ℝ) := symExpect_permCoord i j
+
 theorem symExpect_permCoord_mul_eq_zero_of_same_row {i j₁ j₂ : α} (hj : j₁ ≠ j₂) :
     symExpect (fun π ↦ permCoord i j₁ π * permCoord i j₂ π) = 0 := by
   convert symExpect_zero (α := α) with π
   by_cases h : π i = j₁ <;> [simp [permCoord_of_eq h, permCoord_of_ne (h ▸ hj)];
     simp [permCoord_of_ne h]]
+
 theorem symExpect_permCoord_mul_eq_zero_of_same_col {i₁ i₂ j : α} (hi : i₁ ≠ i₂) :
     symExpect (fun π ↦ permCoord i₁ j π * permCoord i₂ j π) = 0 := by
   convert symExpect_zero (α := α) with π
   by_cases h : π i₁ = j <;> [simp [permCoord_of_eq h, permCoord_of_ne fun h' ↦
     hi (π.injective (h.trans h'.symm))]; simp [permCoord_of_ne h]]
+
 /-- Exact second moment $\mathbb{E}[x_{i_1 j_1} x_{i_2 j_2}] = 1 / (|\alpha|(|\alpha| - 1))$. -/
 theorem symExpect_permCoord_mul_of_ne {i₁ i₂ j₁ j₂ : α} (hi : i₁ ≠ i₂) (hj : j₁ ≠ j₂) :
     symExpect (fun π ↦ permCoord i₁ j₁ π * permCoord i₂ j₂ π) =
@@ -243,6 +299,7 @@ theorem symExpect_permCoord_mul_of_ne {i₁ i₂ j₁ j₂ : α} (hi : i₁ ≠ 
     Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hsum
   have hgt : (1 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.one_lt_card_iff.mpr ⟨_, _, hi⟩
   exact eq_div_of_mul_eq (by nlinarith) (by nlinarith)
+
 theorem symProb_apply_eq_and_apply_eq {i₁ i₂ j₁ j₂ : α} (hi : i₁ ≠ i₂) (hj : j₁ ≠ j₂) :
     symProb (fun π : Equiv.Perm α ↦ π i₁ = j₁ ∧ π i₂ = j₂) =
       1 / ((Fintype.card α : ℝ) * ((Fintype.card α : ℝ) - 1)) := by
@@ -258,37 +315,48 @@ variable {α : Type*}
 def HasPermDegreeLE (d : ℕ) (f : Equiv.Perm α → ℝ) : Prop :=
   ∃ p : MvPolynomial (α × α) ℝ, p.totalDegree ≤ d ∧
     ∀ π : Equiv.Perm α, f π = MvPolynomial.eval (fun ij : α × α ↦ permCoord ij.1 ij.2 π) p
+
 lemma hasPermDegreeLE_def (d : ℕ) (f : Equiv.Perm α → ℝ) : HasPermDegreeLE d f =
     (∃ p : MvPolynomial (α × α) ℝ, p.totalDegree ≤ d ∧
       ∀ π : Equiv.Perm α, f π = MvPolynomial.eval (fun ij ↦ permCoord ij.1 ij.2 π) p) := by rfl
+
 lemma hasPermDegreeLE_iff {d : ℕ} {f : Equiv.Perm α → ℝ} : HasPermDegreeLE d f ↔
     ∃ p : MvPolynomial (α × α) ℝ, p.totalDegree ≤ d ∧
       ∀ π : Equiv.Perm α, f π = MvPolynomial.eval (fun ij ↦ permCoord ij.1 ij.2 π) p := by rfl
+
 lemma hasPermDegreeLE_const (d : ℕ) (c : ℝ) : HasPermDegreeLE d (fun _ : Equiv.Perm α ↦ c) :=
   ⟨MvPolynomial.C c, by simp, fun _ ↦ by simp⟩
+
 lemma HasPermDegreeLE.add {d : ℕ} {f g : Equiv.Perm α → ℝ} (hf : HasPermDegreeLE d f)
     (hg : HasPermDegreeLE d g) : HasPermDegreeLE d (fun π ↦ f π + g π) :=
   let ⟨p, hp, hfp⟩ := hf; let ⟨q, hq, hgq⟩ := hg
   ⟨p + q, (MvPolynomial.totalDegree_add p q).trans (max_le hp hq), fun π ↦ by simp [hfp π, hgq π]⟩
+
 lemma HasPermDegreeLE.smul {d : ℕ} (c : ℝ) {f : Equiv.Perm α → ℝ} (hf : HasPermDegreeLE d f) :
     HasPermDegreeLE d (fun π ↦ c * f π) :=
   let ⟨p, hp, hfp⟩ := hf; ⟨MvPolynomial.C c * p,
     (MvPolynomial.totalDegree_mul _ _).trans (by simp [hp]), fun π ↦ by simp [hfp π]⟩
+
 lemma HasPermDegreeLE.neg {d : ℕ} {f : Equiv.Perm α → ℝ} (hf : HasPermDegreeLE d f) :
     HasPermDegreeLE d (fun π ↦ -f π) := by simpa using hf.smul (-1)
+
 lemma HasPermDegreeLE.sub {d : ℕ} {f g : Equiv.Perm α → ℝ} (hf : HasPermDegreeLE d f)
     (hg : HasPermDegreeLE d g) : HasPermDegreeLE d (fun π ↦ f π - g π) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 lemma HasPermDegreeLE.mul {d₁ d₂ : ℕ} {f g : Equiv.Perm α → ℝ} (hf : HasPermDegreeLE d₁ f)
     (hg : HasPermDegreeLE d₂ g) : HasPermDegreeLE (d₁ + d₂) (fun π ↦ f π * g π) :=
   let ⟨p, hp, hfp⟩ := hf; let ⟨q, hq, hgq⟩ := hg
   ⟨p * q, (MvPolynomial.totalDegree_mul p q).trans (Nat.add_le_add hp hq),
     fun π ↦ by simp [hfp π, hgq π]⟩
+
 lemma HasPermDegreeLE.mono {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂) {f : Equiv.Perm α → ℝ}
     (hf : HasPermDegreeLE d₁ f) : HasPermDegreeLE d₂ f :=
   let ⟨p, hp, hfp⟩ := hf; ⟨p, hp.trans hd, hfp⟩
+
 lemma hasPermDegreeLE_one_permCoord (i j : α) : HasPermDegreeLE 1 (permCoord i j) :=
   ⟨MvPolynomial.X (i, j), by simp, fun _ ↦ by simp⟩
+
 /-- Functions of permutation polynomial degree $0$ are precisely the constants. -/
 theorem hasPermDegreeLE_zero_iff {f : Equiv.Perm α → ℝ} :
     HasPermDegreeLE 0 f ↔ ∃ c : ℝ, ∀ π, f π = c := by
@@ -296,46 +364,59 @@ theorem hasPermDegreeLE_zero_iff {f : Equiv.Perm α → ℝ} :
     fun ⟨c, hc⟩ ↦ ⟨MvPolynomial.C c, by simp, fun π ↦ by simp [hc π]⟩⟩
   have hp0 := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_le_zero hp)
   refine ⟨p.coeff 0, fun π ↦ (hfp π).trans ?_⟩; conv_lhs => rw [hp0]; exact MvPolynomial.eval_C _
+
 /-- Predicate asserting $f(\pi) = \sum_{i, j \in \alpha} c_{ij}\,x_{ij}(\pi)$ on permutations. -/
 def IsPermLinear [Fintype α] (f : Equiv.Perm α → ℝ) : Prop :=
   ∃ c : α → α → ℝ, ∀ π : Equiv.Perm α, f π = ∑ i : α, ∑ j : α, c i j * permCoord i j π
+
 lemma isPermLinear_def [Fintype α] (f : Equiv.Perm α → ℝ) : IsPermLinear f =
     (∃ c : α → α → ℝ, ∀ π, f π = ∑ i : α, ∑ j : α, c i j * permCoord i j π) := by rfl
+
 lemma isPermLinear_iff [Fintype α] {f : Equiv.Perm α → ℝ} : IsPermLinear f ↔
     ∃ c : α → α → ℝ, ∀ π, f π = ∑ i : α, ∑ j : α, c i j * permCoord i j π := by rfl
+
 lemma isPermLinear_const [Fintype α] [Nonempty α] (c₀ : ℝ) :
     IsPermLinear (fun _ : Equiv.Perm α ↦ c₀) := by
   classical
   obtain ⟨i₀⟩ := ‹Nonempty α›
   exact ⟨fun i _ ↦ if i = i₀ then c₀ else 0, fun _ ↦ by simp [← Finset.mul_sum]⟩
+
 lemma IsPermLinear.add [Fintype α] {f g : Equiv.Perm α → ℝ} (hf : IsPermLinear f)
     (hg : IsPermLinear g) : IsPermLinear (fun π ↦ f π + g π) :=
   let ⟨c₁, hc₁⟩ := hf; let ⟨c₂, hc₂⟩ := hg; ⟨fun i j ↦ c₁ i j + c₂ i j,
     fun π ↦ by simp_rw [add_mul, Finset.sum_add_distrib, ← hc₁ π, ← hc₂ π]⟩
+
 lemma IsPermLinear.smul [Fintype α] (a : ℝ) {f : Equiv.Perm α → ℝ} (hf : IsPermLinear f) :
     IsPermLinear (fun π ↦ a * f π) :=
   let ⟨c, hc⟩ := hf
   ⟨fun i j ↦ a * c i j, fun π ↦ by simp_rw [mul_assoc, ← Finset.mul_sum, ← hc π]⟩
+
 lemma IsPermLinear.neg [Fintype α] {f : Equiv.Perm α → ℝ} (hf : IsPermLinear f) :
     IsPermLinear (fun π ↦ -f π) := by simpa using hf.smul (-1)
+
 lemma IsPermLinear.sub [Fintype α] {f g : Equiv.Perm α → ℝ} (hf : IsPermLinear f)
     (hg : IsPermLinear g) : IsPermLinear (fun π ↦ f π - g π) := by
   simpa [sub_eq_add_neg] using hf.add hg.neg
+
 lemma IsPermLinear.one_sub [Fintype α] [Nonempty α] {f : Equiv.Perm α → ℝ} (hf : IsPermLinear f) :
     IsPermLinear (fun π ↦ 1 - f π) := (isPermLinear_const 1).sub hf
+
 lemma isPermLinear_permCoord [Fintype α] (i₀ j₀ : α) : IsPermLinear (permCoord i₀ j₀) := by
   classical
   refine ⟨fun i j ↦ if i = i₀ ∧ j = j₀ then 1 else 0, fun π ↦ ?_⟩
   rw [Finset.sum_eq_single i₀ (fun _ _ hi ↦ by simp [hi]) fun h ↦ absurd (by simp) h]; simp
+
 lemma IsPermLinear.comp_symm [Fintype α] {f : Equiv.Perm α → ℝ} (hf : IsPermLinear f) :
     IsPermLinear (fun π ↦ f π.symm) :=
   let ⟨c, hc⟩ := hf; ⟨fun i j ↦ c j i, fun π ↦ (hc π.symm).trans <| Finset.sum_comm.trans <|
     Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [permCoord_symm]⟩
+
 lemma IsPermLinear.comp_trans_left [Fintype α] (σ : Equiv.Perm α) {f : Equiv.Perm α → ℝ}
     (hf : IsPermLinear f) : IsPermLinear (fun π ↦ f (σ.trans π)) := by
   rcases hf with ⟨c, hc⟩; refine ⟨fun i j ↦ c (σ.symm i) j, fun π ↦ (hc (σ.trans π)).trans ?_⟩
   exact Fintype.sum_equiv σ _ _ fun _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
     simp only [Equiv.symm_apply_apply]; rfl
+
 lemma IsPermLinear.comp_trans_right [Fintype α] (σ : Equiv.Perm α) {f : Equiv.Perm α → ℝ}
     (hf : IsPermLinear f) : IsPermLinear (fun π ↦ f (π.trans σ)) := by
   rcases hf with ⟨c, hc⟩; refine ⟨fun i j ↦ c i (σ j), fun π ↦ (hc (π.trans σ)).trans ?_⟩
@@ -343,12 +424,14 @@ lemma IsPermLinear.comp_trans_right [Fintype α] (σ : Equiv.Perm α) {f : Equiv
   simp only [Equiv.apply_symm_apply]; congr 1; by_cases h : π i = σ.symm j
   · rw [permCoord_of_eq (by simp [h]), permCoord_of_eq h]
   · rw [permCoord_of_ne (π := π.trans σ) (mt σ.eq_symm_apply.mpr h), permCoord_of_ne h]
+
 theorem isPermLinear_iff_affine [Fintype α] [Nonempty α] {f : Equiv.Perm α → ℝ} :
     IsPermLinear f ↔
       ∃ (c₀ : ℝ) (c : α → α → ℝ), ∀ π, f π = c₀ + ∑ i : α, ∑ j : α, c i j * permCoord i j π := by
   refine ⟨fun ⟨c, hc⟩ ↦ ⟨0, c, fun π ↦ by simp [hc π]⟩, fun ⟨c₀, c, hc⟩ ↦ ?_⟩
   rcases (isPermLinear_const c₀).add ⟨c, fun _ ↦ rfl⟩ with ⟨c', hc'⟩
   exact ⟨c', fun π ↦ (hc π).trans (hc' π)⟩
+
 private lemma isPermLinear_sum [Fintype α] [Nonempty α] {ι : Type*} (s : Finset ι)
     (g : ι → Equiv.Perm α → ℝ) (hg : ∀ i ∈ s, IsPermLinear (g i)) :
     IsPermLinear (fun π ↦ ∑ i ∈ s, g i π) := by
@@ -358,6 +441,7 @@ private lemma isPermLinear_sum [Fintype α] [Nonempty α] {ι : Type*} (s : Fins
   | @insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]; exact (hg a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))
+
 theorem isPermLinear_iff_hasPermDegreeLE_one [Fintype α] [Nonempty α] {f : Equiv.Perm α → ℝ} :
     IsPermLinear f ↔ HasPermDegreeLE 1 f := by
   classical
@@ -383,18 +467,23 @@ theorem isPermLinear_iff_hasPermDegreeLE_one [Fintype α] [Nonempty α] {f : Equ
           (isPermLinear_permCoord ij.1 ij.2).smul (p.coeff (Finsupp.single ij 1))
   rcases isPermLinear_sum p.support _ hmono with ⟨c, hc⟩
   refine ⟨c, fun π ↦ (hfp π).trans ?_⟩; conv_lhs => rw [p.as_sum]; rw [map_sum]; exact hc π
+
 /-- Predicate asserting $f$ is $\{0, 1\}$-valued and depends on $\pi(i)$ or $\pi^{-1}(j)$. -/
 def IsPermDictator (f : Equiv.Perm α → ℝ) : Prop :=
   IsBooleanValued f ∧ ((∃ i : α, ∀ π₁ π₂ : Equiv.Perm α, π₁ i = π₂ i → f π₁ = f π₂) ∨
     (∃ j : α, ∀ π₁ π₂ : Equiv.Perm α, π₁.symm j = π₂.symm j → f π₁ = f π₂))
+
 lemma isPermDictator_def (f : Equiv.Perm α → ℝ) : IsPermDictator f = (IsBooleanValued f ∧
     ((∃ i : α, ∀ π₁ π₂ : Equiv.Perm α, π₁ i = π₂ i → f π₁ = f π₂) ∨
       (∃ j : α, ∀ π₁ π₂ : Equiv.Perm α, π₁.symm j = π₂.symm j → f π₁ = f π₂))) := by rfl
+
 lemma isPermDictator_iff {f : Equiv.Perm α → ℝ} : IsPermDictator f ↔ IsBooleanValued f ∧
     ((∃ i : α, ∀ π₁ π₂ : Equiv.Perm α, π₁ i = π₂ i → f π₁ = f π₂) ∨
       (∃ j : α, ∀ π₁ π₂ : Equiv.Perm α, π₁.symm j = π₂.symm j → f π₁ = f π₂)) := by rfl
+
 lemma IsPermDictator.isBooleanValued {f : Equiv.Perm α → ℝ} (hf : IsPermDictator f) :
     IsBooleanValued f := hf.1
+
 lemma IsPermDictator.one_sub {f : Equiv.Perm α → ℝ} (hf : IsPermDictator f) :
     IsPermDictator (fun π ↦ 1 - f π) := by
   refine ⟨isBooleanValued_iff.mpr fun π ↦ ?_,
@@ -402,27 +491,34 @@ lemma IsPermDictator.one_sub {f : Equiv.Perm α → ℝ} (hf : IsPermDictator f)
       fun ⟨j, hj⟩ ↦ ⟨j, fun π₁ π₂ h ↦ by dsimp only; rw [hj π₁ π₂ h]⟩⟩
   rcases isBooleanValued_iff.mp hf.1 π with h | h <;>
     [exact Or.inr (by norm_num [h]); exact Or.inl (by norm_num [h])]
+
 lemma isPermDictator_zero [Nonempty α] : IsPermDictator (0 : Equiv.Perm α → ℝ) :=
   let ⟨i⟩ := ‹Nonempty α›; ⟨isBooleanValued_zero, Or.inl ⟨i, fun _ _ _ ↦ rfl⟩⟩
+
 lemma isPermDictator_one [Nonempty α] : IsPermDictator (1 : Equiv.Perm α → ℝ) :=
   let ⟨i⟩ := ‹Nonempty α›; ⟨isBooleanValued_one, Or.inl ⟨i, fun _ _ _ ↦ rfl⟩⟩
+
 lemma isPermDictator_permCoord (i j : α) : IsPermDictator (permCoord i j) :=
   ⟨isBooleanValued_permCoord i j, Or.inl ⟨i, fun _ _ h ↦ by classical simp [permCoord_apply, h]⟩⟩
+
 lemma IsPermDictator.comp_symm {f : Equiv.Perm α → ℝ} (hf : IsPermDictator f) :
     IsPermDictator (fun π ↦ f π.symm) :=
   ⟨isBooleanValued_iff.mpr fun π ↦ isBooleanValued_iff.mp hf.1 π.symm,
     hf.2.elim (fun ⟨i, hi⟩ ↦ Or.inr ⟨i, fun π₁ π₂ h ↦ hi π₁.symm π₂.symm h⟩)
       fun ⟨j, hj⟩ ↦ Or.inl ⟨j, fun π₁ π₂ h ↦ hj π₁.symm π₂.symm h⟩⟩
+
 lemma IsPermDictator.comp_trans_left (σ : Equiv.Perm α) {f : Equiv.Perm α → ℝ}
     (hf : IsPermDictator f) : IsPermDictator (fun π ↦ f (σ.trans π)) :=
   ⟨isBooleanValued_iff.mpr fun π ↦ isBooleanValued_iff.mp hf.1 (σ.trans π),
     hf.2.elim (fun ⟨i, hi⟩ ↦ Or.inl ⟨σ i, fun π₁ π₂ h ↦ hi (σ.trans π₁) (σ.trans π₂) h⟩)
       fun ⟨j, hj⟩ ↦ Or.inr ⟨j, fun π₁ π₂ h ↦ hj (σ.trans π₁) (σ.trans π₂) (by simp [h])⟩⟩
+
 lemma IsPermDictator.comp_trans_right (σ : Equiv.Perm α) {f : Equiv.Perm α → ℝ}
     (hf : IsPermDictator f) : IsPermDictator (fun π ↦ f (π.trans σ)) :=
   ⟨isBooleanValued_iff.mpr fun π ↦ isBooleanValued_iff.mp hf.1 (π.trans σ),
     hf.2.elim (fun ⟨i, hi⟩ ↦ Or.inl ⟨i, fun π₁ π₂ h ↦ hi (π₁.trans σ) (π₂.trans σ) (by simp [h])⟩)
       fun ⟨j, hj⟩ ↦ Or.inr ⟨σ.symm j, fun π₁ π₂ h ↦ hj (π₁.trans σ) (π₂.trans σ) h⟩⟩
+
 theorem IsPermDictator.isPermLinear [Fintype α] {f : Equiv.Perm α → ℝ}
     (hf : IsPermDictator f) : IsPermLinear f := by
   classical
@@ -435,6 +531,7 @@ theorem IsPermDictator.isPermLinear [Fintype α] {f : Equiv.Perm α → ℝ}
     exact hi₀ π _ (Equiv.swap_apply_left i₀ (π i₀)).symm
   exact hf.2.elim hrow fun ⟨j₀, hj₀⟩ ↦
     (hrow (g := fun π ↦ f π.symm) ⟨j₀, fun π₁ π₂ h ↦ hj₀ π₁.symm π₂.symm h⟩).comp_symm
+
 private lemma row_or_col_of_pairwise [Nonempty α] (𝒞 : Finset (α × α))
     (hp : ∀ p ∈ 𝒞, ∀ q ∈ 𝒞, p ≠ q → p.1 = q.1 ∨ p.2 = q.2) :
     (∃ i₀ : α, ∀ p ∈ 𝒞, p.1 = i₀) ∨ (∃ j₀ : α, ∀ p ∈ 𝒞, p.2 = j₀) := by
@@ -444,6 +541,7 @@ private lemma row_or_col_of_pairwise [Nonempty α] (𝒞 : Finset (α × α))
   have hpr₁ : p.1 = r.1 := (hp p hp𝒞 r hr𝒞 fun e ↦ hrp₂ (e ▸ rfl)).resolve_right hrp₂.symm
   exact (hp q hq𝒞 r hr𝒞 fun e ↦ hqp₁ (by rw [e, hpr₁])).elim
     (fun hqr₁ ↦ hqp₁ (hqr₁.trans hpr₁.symm)) fun hqr₂ ↦ hrp₂ (hqr₂.symm.trans hpq₂.symm)
+
 theorem isPermDictator_iff_disjoint_coset_sum [Finite α] [Nonempty α] {f : Equiv.Perm α → ℝ} :
     IsPermDictator f ↔ ∃ 𝒞 : Finset (α × α),
       (𝒞 : Set (α × α)).Pairwise (fun p q ↦ Disjoint (permCoset p.1 p.2) (permCoset q.1 q.2)) ∧
@@ -502,8 +600,10 @@ section EllisFriedgutPilpel
 variable {α : Type*}
 private def permDiff (c : α → α → ℝ) (i₁ i₂ j₁ j₂ : α) : ℝ :=
   c i₁ j₁ + c i₂ j₂ - c i₁ j₂ - c i₂ j₁
+
 private lemma permDiff_comm (c : α → α → ℝ) (i₁ i₂ j₁ j₂ : α) :
     permDiff c i₂ i₁ j₂ j₁ = permDiff c i₁ i₂ j₁ j₂ := by simp only [permDiff]; ring
+
 private lemma swap_sub_eq_permDiff [Fintype α] [DecidableEq α] (c : α → α → ℝ)
     {f : Equiv.Perm α → ℝ} (hc : ∀ π : Equiv.Perm α, f π = ∑ i : α, c i (π i))
     (π : Equiv.Perm α) {i₁ i₂ : α} (hi : i₁ ≠ i₂) :
@@ -513,6 +613,7 @@ private lemma swap_sub_eq_permDiff [Fintype α] [DecidableEq α] (c : α → α 
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hmem
       simp [Equiv.swap_apply_of_ne_of_ne hmem.1 hmem.2], Finset.sum_pair hi]
   simp only [Equiv.trans_apply, Equiv.swap_apply_left, Equiv.swap_apply_right, permDiff]; ring
+
 private lemma eq_swap_sub_permDiff [Fintype α] [DecidableEq α] (c : α → α → ℝ)
     {f : Equiv.Perm α → ℝ} (hc : ∀ π : Equiv.Perm α, f π = ∑ i : α, c i (π i))
     (π : Equiv.Perm α) {x y : α} (hxy : x ≠ y) :
@@ -520,6 +621,7 @@ private lemma eq_swap_sub_permDiff [Fintype α] [DecidableEq α] (c : α → α 
   let π' := (Equiv.swap x y).trans π; have hsub := swap_sub_eq_permDiff c hc π' hxy
   have hinv : (Equiv.swap x y).trans π' = π := by ext z; simp [π']
   rw [show π' x = π y by simp [π'], show π' y = π x by simp [π'], hinv] at hsub; linarith
+
 private lemma eq_of_swap_invariant_on [Finite α] [DecidableEq α] {p : α → Prop}
     {f : Equiv.Perm α → ℝ}
     (hswap : ∀ (π : Equiv.Perm α) {x y : α}, p x → p y → x ≠ y → f (π * Equiv.swap x y) = f π)
@@ -537,8 +639,10 @@ private lemma eq_of_swap_invariant_on [Finite α] [DecidableEq α] {p : α → P
   have hge := Equiv.Perm.ofSubtype_subtypePerm (f := g) hg_mem fun x hne ↦
     by_contra fun hx ↦ hne (hg_fix x hx)
   exact (show f π₁ = f (π₂ * g) by simp [g]).trans (hge ▸ hsub _)
+
 private lemma symm_ne_of_apply_ne (π : Equiv.Perm α) {a b : α} (h : π a ≠ b) : π.symm b ≠ a :=
   fun e ↦ h (by simpa using (congrArg π e).symm)
+
 private lemma coset_row_formulas [Fintype α] {f : Equiv.Perm α → ℝ}
     (hb : IsBooleanValued f) (c : α → α → ℝ) (hc : ∀ π, f π = ∑ i, c i (π i))
     {a₁ a₂ b₁ b₂ : α} (ha : a₁ ≠ a₂) (hb_ne : b₁ ≠ b₂) (hd1 : permDiff c a₁ a₂ b₁ b₂ = 1) :
@@ -567,6 +671,7 @@ private lemma coset_row_formulas [Fintype α] {f : Equiv.Perm α → ℝ}
     have hf' := h21 ((Equiv.swap a₂ (π.symm b₁)).trans π)
       (by rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne ha hi₁.symm, h₁]) (by simp)
     rwa [hf', π.apply_symm_apply, zero_sub] at heq
+
 private lemma abpq_factor [Fintype α] {f : Equiv.Perm α → ℝ}
     (hb : IsBooleanValued f) (c : α → α → ℝ) (hc : ∀ π, f π = ∑ i, c i (π i))
     {a₁ a₂ b₁ b₂ i j : α} (ha : a₁ ≠ a₂) (hb_ne : b₁ ≠ b₂) (hd1 : permDiff c a₁ a₂ b₁ b₂ = 1)
@@ -599,6 +704,7 @@ private lemma abpq_factor [Fintype α] {f : Equiv.Perm α → ℝ}
         simp only [permDiff]; ring]
   rcases hA with gA | gA <;> rcases hB with gB | gB <;> rcases hP with gP | gP <;>
     rcases hQ with gQ | gQ <;> first | linarith | (rw [gA, gB, gP, gQ]; norm_num)
+
 private lemma dictator_of_u_eq_one [Fintype α] {f : Equiv.Perm α → ℝ}
     (hb : IsBooleanValued f) (c : α → α → ℝ) (hc : ∀ π, f π = ∑ i, c i (π i))
     {a₁ a₂ b₁ b₂ : α} (ha : a₁ ≠ a₂) (hb_ne : b₁ ≠ b₂) (hd1 : permDiff c a₁ a₂ b₁ b₂ = 1)
@@ -622,6 +728,7 @@ private lemma dictator_of_u_eq_one [Fintype α] {f : Equiv.Perm α → ℝ}
       permDiff c a₂ y b₂ (π y) - permDiff c a₂ y b₂ (π x) -
         permDiff c a₂ x b₂ (π y) + permDiff c a₂ x b₂ (π x)).trans (by simp [hB0 hx, hB0 hy])
   change f ((Equiv.swap x y).trans π) = f π; linarith
+
 private lemma dictator_of_u_const [Fintype α] {f : Equiv.Perm α → ℝ}
     (hb : IsBooleanValued f) (c : α → α → ℝ) (hc : ∀ π, f π = ∑ i, c i (π i))
     {a₁ a₂ b₁ b₂ : α} (ha : a₁ ≠ a₂) (hb_ne : b₁ ≠ b₂) (hd1 : permDiff c a₁ a₂ b₁ b₂ = 1)
@@ -633,6 +740,7 @@ private lemma dictator_of_u_const [Fintype α] {f : Equiv.Perm α → ℝ}
     fun i hi₂ hi₁ ↦ (by simp only [permDiff]; ring :
       permDiff c a₂ i b₂ b₁ = permDiff c a₁ a₂ b₁ b₂ - permDiff c a₁ i b₁ b₂).trans
       (by rw [hd1, hu0 i hi₁ hi₂]; norm_num)
+
 /-- **Ellis–Friedgut–Pilpel Theorem**: every $\{0, 1\}$-valued linear combination of coordinate
 indicators on a nonempty finite symmetric group `Equiv.Perm α` is a permutation dictator. -/
 theorem ellis_friedgut_pilpel [Fintype α] [Nonempty α] {f : Equiv.Perm α → ℝ}
@@ -717,9 +825,11 @@ theorem ellis_friedgut_pilpel [Fintype α] [Nonempty α] {f : Equiv.Perm α → 
       rcases (F hi₁a₁ hi₁a₂ hj₀₁ hj₀₂).2.1 with hv0 | hv1
       · exact Or.inr fun j hj₁ hj₂ ↦ (hv_eq j).trans ((hv_all j j₀ hj₁ hj₂ hj₀₁ hj₀₂).trans hv0)
       · exact Or.inl fun j hj₁ hj₂ ↦ (hv_eq j).trans ((hv_all j j₀ hj₁ hj₂ hj₀₁ hj₀₂).trans hv1)
+
 theorem isPermDictator_iff_isBooleanValued_and_isPermLinear [Fintype α] [Nonempty α]
     {f : Equiv.Perm α → ℝ} : IsPermDictator f ↔ IsBooleanValued f ∧ IsPermLinear f :=
   ⟨fun hf ↦ ⟨hf.isBooleanValued, hf.isPermLinear⟩, fun ⟨hb, hl⟩ ↦ ellis_friedgut_pilpel hb hl⟩
+
 /-- `IsPermDictator f` iff `IsBooleanValued f ∧ HasPermDegreeLE 1 f` on nonempty finite `α`. -/
 theorem isPermDictator_iff_isBooleanValued_and_hasPermDegreeLE_one [Finite α] [Nonempty α]
     {f : Equiv.Perm α → ℝ} : IsPermDictator f ↔ IsBooleanValued f ∧ HasPermDegreeLE 1 f := by
@@ -738,22 +848,28 @@ def KindlerSafraPermConjecture (d : ℕ) : Prop :=
     (∃ g, HasPermDegreeLE d g ∧ symExpect (fun π ↦ (f π - g π) ^ 2) ≤ ε) →
     1 / 3 ≤ symExpect f → symExpect f ≤ 2 / 3 →
     ∃ h, IsBooleanValued h ∧ HasPermDegreeLE d h ∧ symExpect (fun π ↦ (f π - h π) ^ 2) ≤ C * ε
+
 lemma kindlerSafraPermConjecture_def (d : ℕ) : KindlerSafraPermConjecture d =
     (∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) [NeZero n] (f : Equiv.Perm (Fin n) → ℝ) (ε : ℝ),
       IsBooleanValued f → (∃ g, HasPermDegreeLE d g ∧ symExpect (fun π ↦ (f π - g π) ^ 2) ≤ ε) →
       1 / 3 ≤ symExpect f → symExpect f ≤ 2 / 3 → ∃ h, IsBooleanValued h ∧ HasPermDegreeLE d h ∧
         symExpect (fun π ↦ (f π - h π) ^ 2) ≤ C * ε) := by rfl
+
 lemma kindlerSafraPermConjecture_iff {d : ℕ} : KindlerSafraPermConjecture d ↔
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) [NeZero n] (f : Equiv.Perm (Fin n) → ℝ) (ε : ℝ),
       IsBooleanValued f → (∃ g, HasPermDegreeLE d g ∧ symExpect (fun π ↦ (f π - g π) ^ 2) ≤ ε) →
       1 / 3 ≤ symExpect f → symExpect f ≤ 2 / 3 → ∃ h, IsBooleanValued h ∧ HasPermDegreeLE d h ∧
         symExpect (fun π ↦ (f π - h π) ^ 2) ≤ C * ε := by rfl
+
 /-- Full Kindler–Safra conjecture asserting `KindlerSafraPermConjecture d` for all $d$. -/
 def KindlerSafraPermConjectureFull : Prop := ∀ d : ℕ, KindlerSafraPermConjecture d
+
 lemma kindlerSafraPermConjectureFull_def :
     KindlerSafraPermConjectureFull = ∀ d : ℕ, KindlerSafraPermConjecture d := by rfl
+
 lemma kindlerSafraPermConjectureFull_iff :
     KindlerSafraPermConjectureFull ↔ ∀ d : ℕ, KindlerSafraPermConjecture d := by rfl
+
 /-- Unconditional degree-zero Kindler–Safra stability on the symmetric group with $C = 3$. -/
 theorem kindlerSafraPermConjecture_zero : KindlerSafraPermConjecture 0 := by
   refine ⟨3, by norm_num, fun n _ f ε hf ⟨g, hg0, hgε⟩ hlo hhi ↦ ?_⟩
@@ -766,6 +882,7 @@ theorem kindlerSafraPermConjecture_zero : KindlerSafraPermConjecture 0 := by
       ext π; rw [hc π]; linear_combination hf.sq_eq_self π,
       symExpect_add, symExpect_smul, symExpect_const]
   rw [hf0]; nlinarith [hfg, sq_nonneg (c - symExpect f)]
+
 /-- Explicit degree-two $\{0, 1\}$-valued non-dictator $x_{00}(\pi)\,x_{11}(\pi)$ on `Fin 4`. -/
 theorem exists_degree_two_boolean_not_dictator :
     ∃ f : Equiv.Perm (Fin 4) → ℝ,

@@ -135,9 +135,11 @@ theorem etdMoment_def (m : ℕ) (τ L : ℝ) :
 
 /-- Zeroth rescaled moment at $L = 0$: $M_0(\tau, 0) = \tau$. -/
 theorem etdMoment_zero_zero_linear (τ : ℝ) : etdMoment 0 τ 0 = τ := by simp
+
 /-- First rescaled moment at $L = 0$: $M_1(\tau, 0) = \tau / 2$. -/
 theorem etdMoment_one_zero_linear (τ : ℝ) : etdMoment 1 τ 0 = τ / 2 := by
   rw [etdMoment_zero_linear]; norm_num
+
 /-- Second rescaled moment at $L = 0$: $M_2(\tau, 0) = \tau / 3$. -/
 theorem etdMoment_two_zero_linear (τ : ℝ) : etdMoment 2 τ 0 = τ / 3 := by
   rw [etdMoment_zero_linear]; norm_num
@@ -173,10 +175,12 @@ theorem etdMoment_zero_of_ne_zero {τ L : ℝ} (hL : L ≠ 0) :
 theorem etdMoment_succ_of_ne_zero (m : ℕ) {τ L : ℝ} (hτ : τ ≠ 0) (hL : L ≠ 0) :
     etdMoment (m + 1) τ L = -(τ - ((m : ℝ) + 1) * etdMoment m τ L) / (L * τ) :=
   (eq_div_iff (mul_ne_zero hL hτ)).mpr (by linarith [mul_etdMoment_succ_add m τ L])
+
 /-- Explicit quotient formula for $M_1(\tau, L)$ when $\tau \ne 0$ and $L \ne 0$. -/
 theorem etdMoment_one_of_ne_zero {τ L : ℝ} (hτ : τ ≠ 0) (hL : L ≠ 0) :
     etdMoment 1 τ L = -(τ - etdMoment 0 τ L) / (L * τ) := by
   simpa using etdMoment_succ_of_ne_zero 0 hτ hL
+
 /-- Explicit quotient formula for $M_2(\tau, L)$ when $\tau \ne 0$ and $L \ne 0$. -/
 theorem etdMoment_two_of_ne_zero {τ L : ℝ} (hτ : τ ≠ 0) (hL : L ≠ 0) :
     etdMoment 2 τ L = -(τ - 2 * etdMoment 1 τ L) / (L * τ) := by
@@ -291,6 +295,7 @@ $W_j(t_0, t_1, L; \mathbf{s}) = \int_{t_0}^{t_1} e^{(t_1 - t) L}\,\ell_j(t)\,dt$
 noncomputable def etdLagrangeWeight {r : ℕ} (t₀ t₁ L : ℝ) (nodes : Fin (r + 1) → ℝ)
     (j : Fin (r + 1)) : ℝ :=
   ∫ t in t₀..t₁, Real.exp ((t₁ - t) * L) * (Lagrange.basis Finset.univ nodes j).eval t
+
 /-- Definitional formula for `etdLagrangeWeight`. -/
 theorem etdLagrangeWeight_def {r : ℕ} (t₀ t₁ L : ℝ) (nodes : Fin (r + 1) → ℝ) (j : Fin (r + 1)) :
     etdLagrangeWeight t₀ t₁ L nodes j =
@@ -301,6 +306,7 @@ theorem etdLagrangeWeight_def {r : ℕ} (t₀ t₁ L : ℝ) (nodes : Fin (r + 1)
 noncomputable def lagrangeQuadWeight {r : ℕ} (t₀ t₁ : ℝ) (nodes : Fin (r + 1) → ℝ)
     (j : Fin (r + 1)) : ℝ :=
   ∫ t in t₀..t₁, (Lagrange.basis Finset.univ nodes j).eval t
+
 /-- Definitional formula for `lagrangeQuadWeight`. -/
 theorem lagrangeQuadWeight_def {r : ℕ} (t₀ t₁ : ℝ) (nodes : Fin (r + 1) → ℝ) (j : Fin (r + 1)) :
     lagrangeQuadWeight t₀ t₁ nodes j =
@@ -310,8 +316,10 @@ theorem lagrangeQuadWeight_def {r : ℕ} (t₀ t₁ : ℝ) (nodes : Fin (r + 1) 
     (nodes : Fin (r + 1) → ℝ) (j : Fin (r + 1)) :
     etdLagrangeWeight t₀ t₁ 0 nodes j = lagrangeQuadWeight t₀ t₁ nodes j := by
   simp [etdLagrangeWeight, lagrangeQuadWeight]
+
 @[simp, grind =] theorem etdLagrangeWeight_self {r : ℕ} (t₀ L : ℝ) (nodes : Fin (r + 1) → ℝ)
     (j : Fin (r + 1)) : etdLagrangeWeight t₀ t₀ L nodes j = 0 := by simp [etdLagrangeWeight]
+
 @[simp, grind =] theorem lagrangeQuadWeight_self {r : ℕ} (t₀ : ℝ) (nodes : Fin (r + 1) → ℝ)
     (j : Fin (r + 1)) : lagrangeQuadWeight t₀ t₀ nodes j = 0 := by simp [lagrangeQuadWeight]
 
@@ -377,9 +385,12 @@ theorem sum_lagrangeQuadWeight {r : ℕ} (t₀ t₁ : ℝ) {nodes : Fin (r + 1) 
 /-- Canonical implicit 1-node ($r = 0$, order 1) stencil $(t_n + \tau_1)$. -/
 @[expose]
 def etdAMNodes0 (tₙ τ₁ : ℝ) : Fin 1 → ℝ := ![tₙ + τ₁]
+
 /-- Definitional formula for `etdAMNodes0`. -/
 theorem etdAMNodes0_def (tₙ τ₁ : ℝ) : etdAMNodes0 tₙ τ₁ = ![tₙ + τ₁] := rfl
+
 @[simp, grind =] theorem etdAMNodes0_zero (tₙ τ₁ : ℝ) : etdAMNodes0 tₙ τ₁ 0 = tₙ + τ₁ := rfl
+
 /-- Unconditional injectivity of the 1-node stencil `etdAMNodes0`. -/
 theorem etdAMNodes0_injective (tₙ τ₁ : ℝ) : Function.Injective (etdAMNodes0 tₙ τ₁) :=
   fun i j _ ↦ Subsingleton.elim i j
@@ -387,10 +398,14 @@ theorem etdAMNodes0_injective (tₙ τ₁ : ℝ) : Function.Injective (etdAMNode
 /-- Canonical implicit 2-node ($r = 1$, order 2) stencil $(t_n + \tau_1, t_n)$. -/
 @[expose]
 def etdAMNodes1 (tₙ τ₁ : ℝ) : Fin 2 → ℝ := ![tₙ + τ₁, tₙ]
+
 /-- Definitional formula for `etdAMNodes1`. -/
 theorem etdAMNodes1_def (tₙ τ₁ : ℝ) : etdAMNodes1 tₙ τ₁ = ![tₙ + τ₁, tₙ] := rfl
+
 @[simp, grind =] theorem etdAMNodes1_zero (tₙ τ₁ : ℝ) : etdAMNodes1 tₙ τ₁ 0 = tₙ + τ₁ := rfl
+
 @[simp, grind =] theorem etdAMNodes1_one (tₙ τ₁ : ℝ) : etdAMNodes1 tₙ τ₁ 1 = tₙ := rfl
+
 /-- Injectivity of `etdAMNodes1` whenever $\tau_1 \ne 0$. -/
 theorem etdAMNodes1_injective (tₙ : ℝ) {τ₁ : ℝ} (hτ₁ : τ₁ ≠ 0) :
     Function.Injective (etdAMNodes1 tₙ τ₁) := by
@@ -400,11 +415,16 @@ theorem etdAMNodes1_injective (tₙ : ℝ) {τ₁ : ℝ} (hτ₁ : τ₁ ≠ 0) 
 $(t_n + \tau_1, t_n, t_n - \tau_0)$. -/
 @[expose]
 def etdAMNodes2 (tₙ τ₀ τ₁ : ℝ) : Fin 3 → ℝ := ![tₙ + τ₁, tₙ, tₙ - τ₀]
+
 /-- Definitional formula for `etdAMNodes2`. -/
 theorem etdAMNodes2_def (tₙ τ₀ τ₁ : ℝ) : etdAMNodes2 tₙ τ₀ τ₁ = ![tₙ + τ₁, tₙ, tₙ - τ₀] := rfl
+
 @[simp, grind =] theorem etdAMNodes2_zero (tₙ τ₀ τ₁ : ℝ) : etdAMNodes2 tₙ τ₀ τ₁ 0 = tₙ + τ₁ := rfl
+
 @[simp, grind =] theorem etdAMNodes2_one (tₙ τ₀ τ₁ : ℝ) : etdAMNodes2 tₙ τ₀ τ₁ 1 = tₙ := rfl
+
 @[simp, grind =] theorem etdAMNodes2_two (tₙ τ₀ τ₁ : ℝ) : etdAMNodes2 tₙ τ₀ τ₁ 2 = tₙ - τ₀ := rfl
+
 /-- Injectivity of `etdAMNodes2` for positive step sizes $\tau_0 > 0$ and $\tau_1 > 0$. -/
 theorem etdAMNodes2_injective (tₙ : ℝ) {τ₀ τ₁ : ℝ} (hτ₀ : 0 < τ₀) (hτ₁ : 0 < τ₁) :
     Function.Injective (etdAMNodes2 tₙ τ₀ τ₁) := by
@@ -570,6 +590,7 @@ theorem lagrangeQuadWeight_etdAMNodes2_one (tₙ : ℝ) {τ₀ τ₁ : ℝ} (hτ
 theorem etdLagrangeWeight_etdAMNodes0_pos (tₙ : ℝ) {τ₁ : ℝ} (hτ₁ : 0 < τ₁) (L : ℝ) (j : Fin 1) :
     0 < etdLagrangeWeight tₙ (tₙ + τ₁) L (etdAMNodes0 tₙ τ₁) j := by
   rw [Subsingleton.elim j 0, etdLagrangeWeight_etdAMNodes0_zero]; exact etdMoment_pos 0 hτ₁ L
+
 /-- Strict positivity of classical AM1 ($r = 0$) weights for $\tau_1 > 0$. -/
 theorem lagrangeQuadWeight_etdAMNodes0_pos (tₙ : ℝ) {τ₁ : ℝ} (hτ₁ : 0 < τ₁) (j : Fin 1) :
     0 < lagrangeQuadWeight tₙ (tₙ + τ₁) (etdAMNodes0 tₙ τ₁) j := by
@@ -584,6 +605,7 @@ theorem etdLagrangeWeight_etdAMNodes1_pos (tₙ : ℝ) {τ₁ : ℝ} (hτ₁ : 0
   · change 0 < etdLagrangeWeight tₙ (tₙ + τ₁) L (etdAMNodes1 tₙ τ₁) 1
     rw [etdLagrangeWeight_etdAMNodes1_one tₙ hτ₁.ne' L]
     exact sub_pos.mpr (etdMoment_succ_lt 0 hτ₁ L)
+
 /-- Strict positivity of all classical AM2 ($r = 1$) weights for $\tau_1 > 0$. -/
 theorem lagrangeQuadWeight_etdAMNodes1_pos (tₙ : ℝ) {τ₁ : ℝ} (hτ₁ : 0 < τ₁) (j : Fin 2) :
     0 < lagrangeQuadWeight tₙ (tₙ + τ₁) (etdAMNodes1 tₙ τ₁) j := by
@@ -594,6 +616,7 @@ theorem etdLagrangeWeight_etdAMNodes2_zero_pos (tₙ : ℝ) {τ₀ τ₁ : ℝ} 
     (hτ₁ : 0 < τ₁) (L : ℝ) : 0 < etdLagrangeWeight tₙ (tₙ + τ₁) L (etdAMNodes2 tₙ τ₀ τ₁) 0 := by
   rw [etdLagrangeWeight_etdAMNodes2_zero tₙ hτ₀ hτ₁ L]
   have hm1 := etdMoment_pos 1 hτ₁ L; have hm2 := etdMoment_pos 2 hτ₁ L; positivity
+
 /-- Strict positivity of the $j = 0$ ($t_{n+1}$) classical AM3 ($r = 2$) weight. -/
 theorem lagrangeQuadWeight_etdAMNodes2_zero_pos (tₙ : ℝ) {τ₀ τ₁ : ℝ} (hτ₀ : 0 < τ₀)
     (hτ₁ : 0 < τ₁) : 0 < lagrangeQuadWeight tₙ (tₙ + τ₁) (etdAMNodes2 tₙ τ₀ τ₁) 0 := by
@@ -605,6 +628,7 @@ theorem etdLagrangeWeight_etdAMNodes2_one_pos (tₙ : ℝ) {τ₀ τ₁ : ℝ} (
   rw [etdLagrangeWeight_etdAMNodes2_one tₙ hτ₀ hτ₁ L]
   have hd0 := sub_pos.mpr (etdMoment_succ_lt 0 hτ₁ L)
   have hd1 := sub_pos.mpr (etdMoment_succ_lt 1 hτ₁ L); positivity
+
 /-- Strict positivity of the $j = 1$ ($t_n$) classical AM3 ($r = 2$) weight. -/
 theorem lagrangeQuadWeight_etdAMNodes2_one_pos (tₙ : ℝ) {τ₀ τ₁ : ℝ} (hτ₀ : 0 < τ₀)
     (hτ₁ : 0 < τ₁) : 0 < lagrangeQuadWeight tₙ (tₙ + τ₁) (etdAMNodes2 tₙ τ₀ τ₁) 1 := by
@@ -615,6 +639,7 @@ theorem etdLagrangeWeight_etdAMNodes2_two_neg (tₙ : ℝ) {τ₀ τ₁ : ℝ} (
     (hτ₁ : 0 < τ₁) (L : ℝ) : etdLagrangeWeight tₙ (tₙ + τ₁) L (etdAMNodes2 tₙ τ₀ τ₁) 2 < 0 := by
   rw [etdLagrangeWeight_etdAMNodes2_two tₙ hτ₀ hτ₁ L, neg_mul, neg_lt_zero]
   have hd1 := sub_pos.mpr (etdMoment_succ_lt 1 hτ₁ L); positivity
+
 /-- Strict negativity of the $j = 2$ ($t_{n-1}$) tail classical AM3 ($r = 2$) weight. -/
 theorem lagrangeQuadWeight_etdAMNodes2_two_neg (tₙ : ℝ) {τ₀ τ₁ : ℝ} (hτ₀ : 0 < τ₀)
     (hτ₁ : 0 < τ₁) : lagrangeQuadWeight tₙ (tₙ + τ₁) (etdAMNodes2 tₙ τ₀ τ₁) 2 < 0 := by
@@ -636,12 +661,15 @@ majorizing $\sum_{j=0}^r |\ell_j(t)|$ uniformly for all $t \in [a, b]$ when $s_k
 @[expose]
 noncomputable def etdLagrangeLebesgueBound {r : ℕ} (a b : ℝ) (nodes : Fin (r + 1) → ℝ) : ℝ :=
   ∑ j : Fin (r + 1), ∏ k ∈ Finset.univ.erase j, ((b - a) / |nodes j - nodes k|)
+
 /-- Definitional formula for `etdLagrangeLebesgueBound`. -/
 theorem etdLagrangeLebesgueBound_def {r : ℕ} (a b : ℝ) (nodes : Fin (r + 1) → ℝ) :
     etdLagrangeLebesgueBound a b nodes =
       ∑ j : Fin (r + 1), ∏ k ∈ Finset.univ.erase j, ((b - a) / |nodes j - nodes k|) := rfl
+
 @[simp, grind =] theorem etdLagrangeLebesgueBound_fin_one (a b : ℝ) (nodes : Fin 1 → ℝ) :
     etdLagrangeLebesgueBound a b nodes = 1 := by simp [etdLagrangeLebesgueBound]
+
 /-- Nonnegativity of `etdLagrangeLebesgueBound` whenever $a \le b$. -/
 theorem etdLagrangeLebesgueBound_nonneg {r : ℕ} {a b : ℝ} (hab : a ≤ b)
     (nodes : Fin (r + 1) → ℝ) : 0 ≤ etdLagrangeLebesgueBound a b nodes :=

@@ -592,6 +592,7 @@ private lemma abs_prod_sub_prod_le :
 
 private def openGridCell (M : ℕ) (i j : Fin M) : Set (ℝ × ℝ) :=
   Set.Ioo ((i : ℝ) / M) (((i : ℝ) + 1) / M) ×ˢ Set.Ioo ((j : ℝ) / M) (((j : ℝ) + 1) / M)
+
 private lemma disjoint_Ioo_grid {M : ℕ} (hM : 0 < M) {i j : Fin M} (hij : i ≠ j) :
     Disjoint (Set.Ioo ((i : ℝ) / M) (((i : ℝ) + 1) / M))
       (Set.Ioo ((j : ℝ) / M) (((j : ℝ) + 1) / M)) := by
@@ -602,6 +603,7 @@ private lemma disjoint_Ioo_grid {M : ℕ} (hM : 0 < M) {i j : Fin M} (hij : i �
       (by exact_mod_cast Nat.succ_le_of_lt hlt) hM_pos.le]
   · linarith [ht2.2, ht1.1, div_le_div_of_nonneg_right (a := (j : ℝ) + 1) (b := (i : ℝ))
       (by exact_mod_cast Nat.succ_le_of_lt hlt) hM_pos.le]
+
 private lemma disjoint_openGridCell {M : ℕ} (hM : 0 < M) {p q : Fin M × Fin M} (hpq : p ≠ q) :
     Disjoint (openGridCell M p.1 p.2) (openGridCell M q.1 q.2) := by
   rcases ne_or_eq p.1 q.1 with h1 | h1
@@ -609,6 +611,7 @@ private lemma disjoint_openGridCell {M : ℕ} (hM : 0 < M) {p q : Fin M × Fin M
       Set.disjoint_left.mp (disjoint_Ioo_grid hM h1) ha.1 hb.1
   · exact Set.disjoint_left.mpr fun _ ha hb ↦
       Set.disjoint_left.mp (disjoint_Ioo_grid hM fun h2 ↦ hpq (Prod.ext h1 h2)) ha.2 hb.2
+
 private lemma ae_mem_iUnion_Ioo_grid {M : ℕ} (hM : 0 < M) :
     ∀ᵐ t ∂unitUniformMeasure, t ∈ ⋃ i : Fin M, Set.Ioo ((i : ℝ) / M) (((i : ℝ) + 1) / M) := by
   have hM_pos : (0 : ℝ) < M := Nat.cast_pos.mpr hM
@@ -624,6 +627,7 @@ private lemma ae_mem_iUnion_Ioo_grid {M : ℕ} (hM : 0 < M) :
     lt_of_le_of_ne ((div_le_iff₀ hM_pos).mpr (Nat.floor_le h0))
       (hne _ (Finset.mem_range.mpr (Nat.lt_succ_of_lt hk_lt))).symm,
     (lt_div_iff₀ hM_pos).mpr (Nat.lt_floor_add_one _)⟩
+
 private lemma abs_measureReal_openGridCell_sub_le_cutDist (μ ν : Permuton) {M : ℕ} (hM : 0 < M)
     (i j : Fin M) :
     |μ.toMeasure.real (openGridCell M i j) - ν.toMeasure.real (openGridCell M i j)| ≤
@@ -645,8 +649,10 @@ private lemma abs_measureReal_openGridCell_sub_le_cutDist (μ ν : Permuton) {M 
     (div_nonneg (Nat.cast_nonneg _) hM_pos.le)
     (div_le_div_of_nonneg_right (by linarith) hM_pos.le)
     ((div_le_one hM_pos).mpr (by exact_mod_cast Nat.succ_le_of_lt j.isLt))
+
 private def IsOffDiagGrid {k M : ℕ} (I : Fin k → Fin M × Fin M) : Prop :=
   Function.Injective (fun r ↦ (I r).1) ∧ Function.Injective (fun r ↦ (I r).2)
+
 private lemma grid_coord_lt_iff {M : ℕ} (hM : 0 < M) {i j : Fin M} {x y : ℝ}
     (hx : x ∈ Set.Ioo ((i : ℝ) / M) (((i : ℝ) + 1) / M))
     (hy : y ∈ Set.Ioo ((j : ℝ) / M) (((j : ℝ) + 1) / M)) (hij : i = j → x = y) :
@@ -1038,6 +1044,7 @@ private lemma sum_rankWeight_patternDensity_eq (μ : Permuton) (n : ℕ) (u v : 
     (Finset.univ.filter fun j : Fin n ↦ (z j.succ).1 < (z 0).1).card < a ∧
       (Finset.univ.filter fun j : Fin n ↦ (z j.succ).2 < (z 0).2).card < b
   rw [hdrop z Prod.fst, hdrop z Prod.snd]
+
 private lemma chebyshev_empirical_lt (μ : Permuton) (coord : ℝ × ℝ → ℝ)
     (hcoord_meas : Measurable coord)
     (hcoord_unif : Measure.map coord μ.toMeasure = unitUniformMeasure)
@@ -1131,6 +1138,7 @@ private lemma chebyshev_empirical_lt (μ : Permuton) (coord : ℝ × ℝ → ℝ
     ext w; simp only [Set.mem_ofPred_eq, A, hS_eq]
   rw [hset]
   exact (le_div_iff₀ (pow_pos hδ 2)).mpr (by linarith)
+
 private lemma tendsto_sum_rankWeight_patternDensity (μ : Permuton) (u v : ℝ) :
     Tendsto (fun n : ℕ ↦ ∑ π ∈ PatternPerm.permsOfSize (n + 1),
         rankWeight n u v π * μ.patternDensity π)

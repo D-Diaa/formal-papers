@@ -59,10 +59,13 @@ instance instDecidableRelGenBookGraphAdj (r k : ℕ) : DecidableRel (genBookGrap
 
 @[simp, grind =] theorem genBookGraph_adj_inl {r k : ℕ} {u v : Fin r} :
     (genBookGraph r k).Adj (.inl u) (.inl v) ↔ u ≠ v := Iff.rfl
+
 @[simp, grind =] theorem genBookGraph_adj_inr {r k : ℕ} {u v : Fin k} :
     (genBookGraph r k).Adj (.inr u) (.inr v) ↔ False := Iff.rfl
+
 @[simp, grind .] theorem genBookGraph_adj_inl_inr {r k : ℕ} (u : Fin r) (v : Fin k) :
     (genBookGraph r k).Adj (.inl u) (.inr v) := trivial
+
 @[simp, grind .] theorem genBookGraph_adj_inr_inl {r k : ℕ} (v : Fin k) (u : Fin r) :
     (genBookGraph r k).Adj (.inr v) (.inl u) := trivial
 
@@ -78,10 +81,13 @@ instance instDecidableRelBookGraphAdj (k : ℕ) : DecidableRel (bookGraph k).Adj
 
 @[simp, grind =] theorem bookGraph_adj_inl {k : ℕ} {u v : Fin 2} :
     (bookGraph k).Adj (.inl u) (.inl v) ↔ u ≠ v := Iff.rfl
+
 @[simp, grind =] theorem bookGraph_adj_inr {k : ℕ} {u v : Fin k} :
     (bookGraph k).Adj (.inr u) (.inr v) ↔ False := Iff.rfl
+
 @[simp, grind .] theorem bookGraph_adj_inl_inr {k : ℕ} (u : Fin 2) (v : Fin k) :
     (bookGraph k).Adj (.inl u) (.inr v) := trivial
+
 @[simp, grind .] theorem bookGraph_adj_inr_inl {k : ℕ} (v : Fin k) (u : Fin 2) :
     (bookGraph k).Adj (.inr v) (.inl u) := trivial
 

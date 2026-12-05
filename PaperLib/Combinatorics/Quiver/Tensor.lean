@@ -90,6 +90,7 @@ instance instCoeFun : CoeFun (FixedHom Q₁ Q₂)
 /-- Defining equation for `FixedHom.apply`. -/
 theorem apply_def (f : FixedHom Q₁ Q₂) {a b : V} (e : @Quiver.Hom V Q₁ a b) :
     f e = f.toFun e := rfl
+
 @[simp] theorem mk_apply (g : ∀ ⦃a b : V⦄, @Quiver.Hom V Q₁ a b → @Quiver.Hom V Q₂ a b)
     {a b : V} (e : @Quiver.Hom V Q₁ a b) : (FixedHom.mk g) e = g e := rfl
 
@@ -100,21 +101,29 @@ theorem ext_iff' {f g : FixedHom Q₁ Q₂} :
 
 /-- The identity fixed-vertex morphism on a quiver `Q`. -/
 def id (Q : Quiver.{v} V) : FixedHom Q Q := ⟨fun _ _ e ↦ e⟩
+
 /-- Defining equation for `FixedHom.id`. -/
 theorem id_def (Q : Quiver.{v} V) : id Q = ⟨fun _ _ e ↦ e⟩ := rfl
+
 @[simp, grind =] theorem id_apply {a b : V} (e : @Quiver.Hom V Q a b) : (id Q) e = e := rfl
+
 /-- Default inhabited fixed-vertex morphism given by `FixedHom.id Q`. -/
 instance (Q : Quiver.{v} V) : Inhabited (FixedHom Q Q) := ⟨id Q⟩
 
 /-- Composition of fixed-vertex quiver morphisms (`(g.comp f) e = g (f e)`). -/
 def comp (g : FixedHom Q₂ Q₃) (f : FixedHom Q₁ Q₂) : FixedHom Q₁ Q₃ := ⟨fun _ _ e ↦ g (f e)⟩
+
 /-- Defining equation for `FixedHom.comp`. -/
 theorem comp_def (g : FixedHom Q₂ Q₃) (f : FixedHom Q₁ Q₂) :
     g.comp f = ⟨fun _ _ e ↦ g (f e)⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (g : FixedHom Q₂ Q₃) (f : FixedHom Q₁ Q₂) {a b : V}
     (e : @Quiver.Hom V Q₁ a b) : (g.comp f) e = g (f e) := rfl
+
 @[simp] theorem id_comp (f : FixedHom Q₁ Q₂) : (id Q₂).comp f = f := by ext a b e; rfl
+
 @[simp] theorem comp_id (f : FixedHom Q₁ Q₂) : f.comp (id Q₁) = f := by ext a b e; rfl
+
 theorem comp_assoc (h : FixedHom Q₃ Q₄) (g : FixedHom Q₂ Q₃) (f : FixedHom Q₁ Q₂) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext a b e; rfl
 
@@ -126,11 +135,15 @@ def toPrefunctor (f : FixedHom Q₁ Q₂) : @Prefunctor V Q₁ V Q₂ :=
 /-- Defining equation for `FixedHom.toPrefunctor`. -/
 theorem toPrefunctor_def (f : FixedHom Q₁ Q₂) :
     f.toPrefunctor = @Prefunctor.mk V Q₁ V Q₂ _root_.id (fun {_ _} e ↦ f e) := rfl
+
 @[simp, grind =] theorem toPrefunctor_obj (f : FixedHom Q₁ Q₂) (a : V) :
     @Prefunctor.obj V Q₁ V Q₂ f.toPrefunctor a = a := rfl
+
 @[simp, grind =] theorem toPrefunctor_map (f : FixedHom Q₁ Q₂) {a b : V}
     (e : @Quiver.Hom V Q₁ a b) : @Prefunctor.map V Q₁ V Q₂ f.toPrefunctor a b e = f e := rfl
+
 theorem toPrefunctor_id : (id Q).toPrefunctor = @Prefunctor.id V Q := rfl
+
 theorem toPrefunctor_comp (g : FixedHom Q₂ Q₃) (f : FixedHom Q₁ Q₂) :
     (g.comp f).toPrefunctor =
       @Prefunctor.comp V Q₁ V Q₂ V Q₃ f.toPrefunctor g.toPrefunctor := rfl
@@ -158,6 +171,7 @@ def equivPrefunctor :
 
 @[simp, grind =] theorem equivPrefunctor_apply (f : FixedHom Q₁ Q₂) :
     (equivPrefunctor f).1 = f.toPrefunctor := rfl
+
 @[simp, grind =] theorem equivPrefunctor_symm_apply
     (φ : { φ : @Prefunctor V Q₁ V Q₂ // @Prefunctor.obj V Q₁ V Q₂ φ = _root_.id }) {a b : V}
     (e : @Quiver.Hom V Q₁ a b) :
@@ -231,10 +245,13 @@ theorem ext_toHom {e₁ e₂ : FixedEquiv Q₁ Q₂} (h : e₁.toHom = e₂.toHo
 
 @[simp, grind =] theorem invHom_toHom (e : FixedEquiv Q₁ Q₂) {a b : V}
     (x : @Quiver.Hom V Q₁ a b) : e.invHom (e.toHom x) = x := e.left_inv x
+
 @[simp, grind =] theorem toHom_invHom (e : FixedEquiv Q₁ Q₂) {a b : V}
     (y : @Quiver.Hom V Q₂ a b) : e.toHom (e.invHom y) = y := e.right_inv y
+
 @[simp] theorem invHom_comp_toHom (e : FixedEquiv Q₁ Q₂) :
     e.invHom.comp e.toHom = FixedHom.id Q₁ := by ext a b x; exact e.left_inv x
+
 @[simp] theorem toHom_comp_invHom (e : FixedEquiv Q₁ Q₂) :
     e.toHom.comp e.invHom = FixedHom.id Q₂ := by ext a b y; exact e.right_inv y
 
@@ -245,7 +262,9 @@ def refl (Q : Quiver.{v} V) : FixedEquiv Q Q where
 
 /-- Default inhabited fixed-vertex equivalence given by `FixedEquiv.refl Q`. -/
 instance (Q : Quiver.{v} V) : Inhabited (FixedEquiv Q Q) := ⟨refl Q⟩
+
 @[simp] theorem refl_toHom (Q : Quiver.{v} V) : (refl Q).toHom = FixedHom.id Q := rfl
+
 @[simp] theorem refl_invHom (Q : Quiver.{v} V) : (refl Q).invHom = FixedHom.id Q := rfl
 
 /-- The symmetric inverse of a fixed-vertex equivalence. -/
@@ -253,7 +272,9 @@ def symm (e : FixedEquiv Q₁ Q₂) : FixedEquiv Q₂ Q₁ where
   toHom := e.invHom; invHom := e.toHom; left_inv := e.right_inv; right_inv := e.left_inv
 
 @[simp] theorem symm_toHom (e : FixedEquiv Q₁ Q₂) : e.symm.toHom = e.invHom := rfl
+
 @[simp] theorem symm_invHom (e : FixedEquiv Q₁ Q₂) : e.symm.invHom = e.toHom := rfl
+
 @[simp] theorem symm_symm (e : FixedEquiv Q₁ Q₂) : e.symm.symm = e := rfl
 
 /-- Transitive composition of fixed-vertex equivalences (`e₁.trans e₂` applies `e₁` then `e₂`). -/
@@ -264,14 +285,20 @@ def trans (e₁ : FixedEquiv Q₁ Q₂) (e₂ : FixedEquiv Q₂ Q₃) : FixedEqu
 
 @[simp] theorem trans_toHom (e₁ : FixedEquiv Q₁ Q₂) (e₂ : FixedEquiv Q₂ Q₃) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := rfl
+
 @[simp] theorem trans_invHom (e₁ : FixedEquiv Q₁ Q₂) (e₂ : FixedEquiv Q₂ Q₃) :
     (e₁.trans e₂).invHom = e₁.invHom.comp e₂.invHom := rfl
+
 @[simp] theorem refl_trans (e : FixedEquiv Q₁ Q₂) : (refl Q₁).trans e = e := ext_toHom (by simp)
+
 @[simp] theorem trans_refl (e : FixedEquiv Q₁ Q₂) : e.trans (refl Q₂) = e := ext_toHom (by simp)
+
 @[simp] theorem symm_trans_self (e : FixedEquiv Q₁ Q₂) : e.symm.trans e = refl Q₂ :=
   ext_toHom (by simp)
+
 @[simp] theorem self_trans_symm (e : FixedEquiv Q₁ Q₂) : e.trans e.symm = refl Q₁ :=
   ext_toHom (by simp)
+
 theorem trans_assoc (e₁ : FixedEquiv Q₁ Q₂) (e₂ : FixedEquiv Q₂ Q₃) (e₃ : FixedEquiv Q₃ Q₄) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := ext_toHom (FixedHom.comp_assoc _ _ _)
 
@@ -282,6 +309,7 @@ def homEquiv (e : FixedEquiv Q₁ Q₂) (a b : V) : @Quiver.Hom V Q₁ a b ≃ @
 
 @[simp, grind =] theorem homEquiv_apply (e : FixedEquiv Q₁ Q₂) {a b : V}
     (x : @Quiver.Hom V Q₁ a b) : e.homEquiv a b x = e.toHom x := rfl
+
 @[simp, grind =] theorem homEquiv_symm_apply (e : FixedEquiv Q₁ Q₂) {a b : V}
     (y : @Quiver.Hom V Q₂ a b) : (e.homEquiv a b).symm y = e.invHom y := rfl
 
@@ -318,6 +346,7 @@ def equivTotalMap (Q : Type u₁) [Quiver.{v₁} Q] (R : Type u₂) [Quiver.{v�
 
 @[simp, grind =] theorem equivTotalMap_apply_fst (φ : Q ⥤q R) :
     (equivTotalMap Q R φ).1.1 = φ.obj := rfl
+
 @[simp, grind =] theorem equivTotalMap_apply_snd (φ : Q ⥤q R) :
     (equivTotalMap Q R φ).1.2 = φ.mapTotal := rfl
 
@@ -368,6 +397,7 @@ def equivSigma (Q₁ : Quiver.{v₁} V) (Q₂ : Quiver.{v₂} V) (a c : V) :
 
 @[simp, grind =] theorem equivSigma_apply (t : TensorHom Q₁ Q₂ a c) :
     equivSigma Q₁ Q₂ a c t = ⟨t.mid, t.fst, t.snd⟩ := rfl
+
 @[simp, grind =] theorem equivSigma_symm_apply
     (s : Σ b : V, @Quiver.Hom V Q₁ a b × @Quiver.Hom V Q₂ b c) :
     (equivSigma Q₁ Q₂ a c).symm s = ⟨s.1, s.2.1, s.2.2⟩ := rfl
@@ -380,6 +410,7 @@ end TensorHom
 @[instance_reducible]
 def tensor {V : Type u} (Q₁ : Quiver.{v₁} V) (Q₂ : Quiver.{v₂} V) : Quiver.{max u v₁ v₂} V :=
   ⟨fun a c ↦ TensorHom Q₁ Q₂ a c⟩
+
 theorem tensor_def {V : Type u} (Q₁ : Quiver.{v₁} V) (Q₂ : Quiver.{v₂} V) :
     tensor Q₁ Q₂ = ⟨fun a c ↦ TensorHom Q₁ Q₂ a c⟩ := rfl
 
@@ -397,10 +428,13 @@ def tensorMap (f : FixedHom Q₁ R₁) (g : FixedHom Q₂ R₂) :
 
 theorem tensorMap_def (f : FixedHom Q₁ R₁) (g : FixedHom Q₂ R₂) :
     f.tensorMap g = ⟨fun _ _ t ↦ ⟨t.mid, f t.fst, g t.snd⟩⟩ := rfl
+
 @[simp, grind =] theorem tensorMap_apply (f : FixedHom Q₁ R₁) (g : FixedHom Q₂ R₂) {a c : V}
     (t : TensorHom Q₁ Q₂ a c) : (f.tensorMap g) t = ⟨t.mid, f t.fst, g t.snd⟩ := rfl
+
 @[simp] theorem tensorMap_id : (id Q₁).tensorMap (id Q₂) = id (tensor Q₁ Q₂) := by
   ext a c t; rfl
+
 theorem tensorMap_comp {S₁ : Quiver.{w} V} {S₂ : Quiver.{v} V}
     (f₂ : FixedHom R₁ S₁) (f₁ : FixedHom Q₁ R₁) (g₂ : FixedHom R₂ S₂) (g₁ : FixedHom Q₂ R₂) :
     (f₂.comp f₁).tensorMap (g₂.comp g₁) = (f₂.tensorMap g₂).comp (f₁.tensorMap g₁) := by
@@ -427,12 +461,16 @@ def tensorCongr (e₁ : FixedEquiv Q₁ R₁) (e₂ : FixedEquiv Q₂ R₂) :
 
 @[simp] theorem tensorCongr_toHom (e₁ : FixedEquiv Q₁ R₁) (e₂ : FixedEquiv Q₂ R₂) :
     (e₁.tensorCongr e₂).toHom = e₁.toHom.tensorMap e₂.toHom := rfl
+
 @[simp] theorem tensorCongr_invHom (e₁ : FixedEquiv Q₁ R₁) (e₂ : FixedEquiv Q₂ R₂) :
     (e₁.tensorCongr e₂).invHom = e₁.invHom.tensorMap e₂.invHom := rfl
+
 @[simp] theorem tensorCongr_refl :
     tensorCongr (refl Q₁) (refl Q₂) = refl (tensor Q₁ Q₂) := ext_toHom FixedHom.tensorMap_id
+
 @[simp] theorem tensorCongr_symm (e₁ : FixedEquiv Q₁ R₁) (e₂ : FixedEquiv Q₂ R₂) :
     (e₁.tensorCongr e₂).symm = e₁.symm.tensorCongr e₂.symm := rfl
+
 theorem tensorCongr_trans {S₁ : Quiver.{w} V} {S₂ : Quiver.{v} V}
     (e₁ : FixedEquiv Q₁ R₁) (f₁ : FixedEquiv R₁ S₁)
     (e₂ : FixedEquiv Q₂ R₂) (f₂ : FixedEquiv R₂ S₂) :
@@ -455,6 +493,7 @@ def tensorAssoc {V : Type u} (Q₁ : Quiver.{v₁} V) (Q₂ : Quiver.{v₂} V) (
 @[simp, grind =] theorem tensorAssoc_apply {V : Type u} (Q₁ : Quiver.{v₁} V) (Q₂ : Quiver.{v₂} V)
     (Q₃ : Quiver.{v₃} V) {a d : V} (t : TensorHom (tensor Q₁ Q₂) Q₃ a d) :
     (tensorAssoc Q₁ Q₂ Q₃).toHom t = ⟨t.fst.mid, t.fst.fst, ⟨t.mid, t.fst.snd, t.snd⟩⟩ := rfl
+
 @[simp, grind =] theorem tensorAssoc_symm_apply {V : Type u} (Q₁ : Quiver.{v₁} V)
     (Q₂ : Quiver.{v₂} V) (Q₃ : Quiver.{v₃} V) {a d : V} (t : TensorHom Q₁ (tensor Q₂ Q₃) a d) :
     (tensorAssoc Q₁ Q₂ Q₃).invHom t = ⟨t.snd.mid, ⟨t.mid, t.fst, t.snd.fst⟩, t.snd.snd⟩ := rfl
@@ -462,6 +501,7 @@ def tensorAssoc {V : Type u} (Q₁ : Quiver.{v₁} V) (Q₂ : Quiver.{v₂} V) (
 /-- The identity (unit) quiver on `V`, with a unique arrow `a ⟶ a` for each vertex. -/
 @[instance_reducible]
 def idQuiver (V : Type u) : Quiver.{0} V := ⟨fun a b ↦ PLift (a = b)⟩
+
 theorem idQuiver_def (V : Type u) : idQuiver V = ⟨fun a b ↦ PLift (a = b)⟩ := rfl
 
 /-- Left unit equivalence `idQuiver V ⊗_V Q ≃_V Q`. -/
@@ -474,6 +514,7 @@ def tensorIdLeft {V : Type u} (Q : Quiver.{v} V) : FixedEquiv (tensor (idQuiver 
 @[simp, grind =] theorem tensorIdLeft_apply {V : Type u} (Q : Quiver.{v} V) {a c : V}
     (t : TensorHom (idQuiver V) Q a c) :
     (tensorIdLeft Q).toHom t = @Quiver.homOfEq V Q t.mid c a c t.snd t.fst.down.symm rfl := rfl
+
 @[simp, grind =] theorem tensorIdLeft_symm_apply {V : Type u} (Q : Quiver.{v} V) {a c : V}
     (e : @Quiver.Hom V Q a c) : (tensorIdLeft Q).invHom e = ⟨a, ⟨rfl⟩, e⟩ := rfl
 
@@ -487,6 +528,7 @@ def tensorIdRight {V : Type u} (Q : Quiver.{v} V) : FixedEquiv (tensor Q (idQuiv
 @[simp, grind =] theorem tensorIdRight_apply {V : Type u} (Q : Quiver.{v} V) {a c : V}
     (t : TensorHom Q (idQuiver V) a c) :
     (tensorIdRight Q).toHom t = @Quiver.homOfEq V Q a t.mid a c t.fst rfl t.snd.down := rfl
+
 @[simp, grind =] theorem tensorIdRight_symm_apply {V : Type u} (Q : Quiver.{v} V) {a c : V}
     (e : @Quiver.Hom V Q a c) : (tensorIdRight Q).invHom e = ⟨c, e, ⟨rfl⟩⟩ := rfl
 
@@ -494,6 +536,7 @@ def tensorIdRight {V : Type u} (Q : Quiver.{v} V) : FixedEquiv (tensor Q (idQuiv
 @[instance_reducible]
 def uliftQuiver {V : Type u} (Q : Quiver.{v} V) : Quiver.{max v w} V :=
   ⟨fun a b ↦ ULift.{w} (@Quiver.Hom V Q a b)⟩
+
 theorem uliftQuiver_def {V : Type u} (Q : Quiver.{v} V) :
     uliftQuiver.{u, v, w} Q = ⟨fun a b ↦ ULift.{w} (@Quiver.Hom V Q a b)⟩ := rfl
 
@@ -507,6 +550,7 @@ def uliftQuiverEquiv {V : Type u} (Q : Quiver.{v} V) : FixedEquiv (uliftQuiver.{
 @[simp, grind =] theorem uliftQuiverEquiv_apply {V : Type u} (Q : Quiver.{v} V) {a b : V}
     (e : @Quiver.Hom V (uliftQuiver.{u, v, w} Q) a b) :
     (uliftQuiverEquiv Q).toHom e = e.down := rfl
+
 @[simp, grind =] theorem uliftQuiverEquiv_symm_apply {V : Type u} (Q : Quiver.{v} V) {a b : V}
     (e : @Quiver.Hom V Q a b) : (uliftQuiverEquiv Q).invHom e = ⟨e⟩ := rfl
 
@@ -533,6 +577,7 @@ def pathOneEquivHom {V : Type u} [Q : Quiver.{v} V] (a b : V) :
 
 @[simp, grind =] theorem pathOneEquivHom_toPath {V : Type u} [Q : Quiver.{v} V] {a b : V}
     (e : a ⟶ b) : pathOneEquivHom a b ⟨e.toPath, Path.length_toPath e⟩ = e := rfl
+
 @[simp, grind =] theorem pathOneEquivHom_symm_apply {V : Type u} [Q : Quiver.{v} V] {a b : V}
     (e : a ⟶ b) : (pathOneEquivHom a b).symm e = ⟨e.toPath, Path.length_toPath e⟩ := rfl
 
@@ -560,6 +605,7 @@ def pathTwoEquivTensorHom {V : Type u} [Q : Quiver.{v} V] (a c : V) :
 @[simp, grind =] theorem pathTwoEquivTensorHom_cons {V : Type u} [Q : Quiver.{v} V] {a b c : V}
     (e₁ : a ⟶ b) (e₂ : b ⟶ c) :
     pathTwoEquivTensorHom a c ⟨e₁.toPath.cons e₂, rfl⟩ = ⟨b, e₁, e₂⟩ := rfl
+
 @[simp, grind =] theorem pathTwoEquivTensorHom_symm_apply {V : Type u} [Q : Quiver.{v} V]
     {a c : V} (t : TensorHom Q Q a c) :
     (pathTwoEquivTensorHom a c).symm t = ⟨t.fst.toPath.cons t.snd, rfl⟩ := rfl
@@ -568,6 +614,7 @@ def pathTwoEquivTensorHom {V : Type u} [Q : Quiver.{v} V] (a c : V) :
 @[instance_reducible]
 def lengthQuiver (V : Type u) [Q : Quiver.{v} V] (n : ℕ) : Quiver.{max u v} V :=
   ⟨fun a b ↦ { p : Path a b // p.length = n }⟩
+
 theorem lengthQuiver_def (V : Type u) [Q : Quiver.{v} V] (n : ℕ) :
     lengthQuiver V n = ⟨fun a b ↦ { p : Path a b // p.length = n }⟩ := rfl
 
@@ -614,14 +661,17 @@ def tensorPow {V : Type u} (Q : Quiver.{v} V) : ℕ → Quiver.{max u v} V
 
 theorem tensorPow_zero {V : Type u} (Q : Quiver.{v} V) :
     tensorPow Q 0 = uliftQuiver.{u, 0, max u v} (idQuiver V) := rfl
+
 theorem tensorPow_one {V : Type u} (Q : Quiver.{v} V) :
     tensorPow Q 1 = uliftQuiver.{u, v, u} Q := rfl
+
 theorem tensorPow_succ_succ {V : Type u} (Q : Quiver.{v} V) (n : ℕ) :
     tensorPow Q (n + 2) = tensor (tensorPow Q (n + 1)) Q := rfl
 
 /-- `tensorPow Q 0` is equivalent over `V` to `idQuiver V`. -/
 def tensorPowZeroEquiv {V : Type u} (Q : Quiver.{v} V) :
     FixedEquiv (tensorPow Q 0) (idQuiver V) := uliftQuiverEquiv (idQuiver V)
+
 /-- `tensorPow Q 1` is equivalent over `V` to `Q`. -/
 def tensorPowOneEquiv {V : Type u} (Q : Quiver.{v} V) :
     FixedEquiv (tensorPow Q 1) Q := uliftQuiverEquiv Q
@@ -669,11 +719,14 @@ def symmetrifyTotalEquiv (V : Type u) [Quiver.{v} V] :
 
 @[simp, grind =] theorem symmetrifyTotalEquiv_apply_toPos {V : Type u} [Quiver.{v} V] {a b : V}
     (e : a ⟶ b) : symmetrifyTotalEquiv V ⟨a, b, Hom.toPos e⟩ = Sum.inl ⟨a, b, e⟩ := rfl
+
 @[simp, grind =] theorem symmetrifyTotalEquiv_apply_toNeg {V : Type u} [Quiver.{v} V] {a b : V}
     (e : b ⟶ a) : symmetrifyTotalEquiv V ⟨a, b, Hom.toNeg e⟩ = Sum.inr ⟨b, a, e⟩ := rfl
+
 @[simp, grind =] theorem symmetrifyTotalEquiv_symm_inl {V : Type u} [Quiver.{v} V]
     (t : Quiver.Total V) :
     (symmetrifyTotalEquiv V).symm (Sum.inl t) = ⟨t.left, t.right, Hom.toPos t.hom⟩ := rfl
+
 @[simp, grind =] theorem symmetrifyTotalEquiv_symm_inr {V : Type u} [Quiver.{v} V]
     (t : Quiver.Total V) :
     (symmetrifyTotalEquiv V).symm (Sum.inr t) = ⟨t.right, t.left, Hom.toNeg t.hom⟩ := rfl
@@ -709,10 +762,13 @@ attribute [instance] IsSchurian.subsingleton_hom
 lemma isSchurian_def (V : Type u) [Quiver.{v} V] :
     IsSchurian V ↔ ∀ a b : V, Subsingleton (a ⟶ b) :=
   ⟨fun h ↦ h.subsingleton_hom, fun h ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isSchurian_iff (V : Type u) [Quiver.{v} V] :
     IsSchurian V ↔ ∀ a b : V, Subsingleton (a ⟶ b) := isSchurian_def V
+
 theorem isSchurian_iff_isThin (V : Type u) [Quiver.{v} V] : IsSchurian V ↔ IsThin V :=
   isSchurian_iff V
+
 /-- In a Schurian quiver, any two parallel arrows `e₁, e₂ : a ⟶ b` are equal. -/
 theorem IsSchurian.hom_eq {V : Type u} [Quiver.{v} V] [IsSchurian V] {a b : V}
     (e₁ e₂ : a ⟶ b) : e₁ = e₂ := Subsingleton.elim e₁ e₂
@@ -749,6 +805,7 @@ class IsCompleteOfDegree (V : Type u) [Quiver.{v} V] (κ : Cardinal.{v}) : Prop 
 lemma isCompleteOfDegree_def (V : Type u) [Quiver.{v} V] (κ : Cardinal.{v}) :
     IsCompleteOfDegree V κ ↔ ∀ a b : V, Cardinal.mk (a ⟶ b) = κ :=
   ⟨fun h ↦ h.mk_hom_eq, fun h ↦ ⟨h⟩⟩
+
 @[simp, grind =] theorem isCompleteOfDegree_iff (V : Type u) [Quiver.{v} V] (κ : Cardinal.{v}) :
     IsCompleteOfDegree V κ ↔ ∀ a b : V, Cardinal.mk (a ⟶ b) = κ :=
   isCompleteOfDegree_def V κ
@@ -804,6 +861,7 @@ class IsCompleteOne (V : Type u) [Quiver.{v} V] : Prop where
 lemma isCompleteOne_def (V : Type u) [Quiver.{v} V] :
     IsCompleteOne V ↔ (∀ a b : V, Nonempty (a ⟶ b)) ∧ (∀ a b : V, Subsingleton (a ⟶ b)) :=
   ⟨fun h ↦ ⟨h.1, h.2⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
+
 @[simp, grind =] theorem isCompleteOne_iff (V : Type u) [Quiver.{v} V] :
     IsCompleteOne V ↔ ∀ a b : V, Nonempty (a ⟶ b) ∧ Subsingleton (a ⟶ b) :=
   ⟨fun h a b ↦ ⟨h.1 a b, h.2 a b⟩, fun h ↦ ⟨fun a b ↦ (h a b).1, fun a b ↦ (h a b).2⟩⟩
@@ -894,6 +952,7 @@ instance instQuiver : Quiver.{0} StepTwoQuiver where
 
 /-- `StepTwoQuiver` is nontrivial (`fst ≠ snd`). -/
 instance instNontrivial : Nontrivial StepTwoQuiver := ⟨⟨.fst, .snd, StepTwoQuiver.noConfusion⟩⟩
+
 /-- `StepTwoQuiver` is finite with two vertices. -/
 instance instFintype : Fintype StepTwoQuiver := ⟨{.fst, .snd}, fun x ↦ by cases x <;> simp⟩
 
@@ -912,9 +971,12 @@ end StepTwoQuiver
 
 theorem nontrivial_codiscreteBool : Nontrivial (CategoryTheory.Codiscrete Bool) :=
   ⟨⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg CategoryTheory.Codiscrete.as h)⟩⟩
+
 theorem isCompleteOne_codiscreteBool : IsCompleteOne (CategoryTheory.Codiscrete Bool) :=
   inferInstance
+
 theorem isSchurian_codiscreteBool : IsSchurian (CategoryTheory.Codiscrete Bool) := inferInstance
+
 theorem isCompleteOfDegree_codiscreteBool : IsCompleteOfDegree (CategoryTheory.Codiscrete Bool) 1 :=
   isCompleteOfDegree_codiscrete Bool
 

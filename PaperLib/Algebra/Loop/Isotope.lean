@@ -200,6 +200,7 @@ def equiv (a b : L) : PrincipalIsotope a b ≃ L where
   right_inv _ := rfl
 
 @[simp, grind =] theorem equiv_apply (x : PrincipalIsotope a b) : equiv a b x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : L) : (equiv a b).symm x = ⟨x⟩ := rfl
 
 instance instNontrivial [Nontrivial L] : Nontrivial (PrincipalIsotope a b) :=
@@ -242,10 +243,13 @@ instance instLoop : Loop (PrincipalIsotope a b) where
     rw [Quasigroup.mul_rdiv_cancel, Quasigroup.rdiv_mul_cancel]
 
 @[simp, grind =] theorem one_val : (1 : PrincipalIsotope a b).val = b * a := rfl
+
 @[simp, grind =] theorem mul_val (x y : PrincipalIsotope a b) :
     (x * y).val = Quasigroup.rdiv x.val a * Quasigroup.ldiv b y.val := rfl
+
 @[simp, grind =] theorem ldiv_val (x y : PrincipalIsotope a b) :
     (Quasigroup.ldiv x y).val = b * Quasigroup.ldiv (Quasigroup.rdiv x.val a) y.val := rfl
+
 @[simp, grind =] theorem rdiv_val (x y : PrincipalIsotope a b) :
     (Quasigroup.rdiv x y).val = Quasigroup.rdiv x.val (Quasigroup.ldiv b y.val) * a := rfl
 
@@ -265,6 +269,7 @@ def equivSelfOneOne : PrincipalIsotope (1 : L) (1 : L) ≃* L where
 
 @[simp, grind =] theorem equivSelfOneOne_apply (x : PrincipalIsotope (1 : L) (1 : L)) :
     equivSelfOneOne x = x.val := rfl
+
 @[simp, grind =] theorem equivSelfOneOne_symm_apply (x : L) :
     equivSelfOneOne.symm x = ⟨x⟩ := rfl
 
@@ -290,6 +295,7 @@ def mulOppositeRightEquiv (b : L) :
 @[simp, grind =] theorem mulOppositeRightEquiv_apply (b : L)
     (x : MulOpposite (PrincipalIsotope (1 : L) b)) :
     mulOppositeRightEquiv b x = ⟨MulOpposite.op x.unop.val⟩ := rfl
+
 @[simp, grind =] theorem mulOppositeRightEquiv_symm_apply (b : L)
     (x : PrincipalIsotope (MulOpposite.op b) (1 : MulOpposite L)) :
     (mulOppositeRightEquiv b).symm x = MulOpposite.op ⟨x.val.unop⟩ := rfl

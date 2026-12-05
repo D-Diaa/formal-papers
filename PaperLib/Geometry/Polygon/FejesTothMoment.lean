@@ -76,21 +76,28 @@ private lemma hasDerivAt_tan_eq_one_add_sq {γ : ℝ} (hγ : γ ∈ Ioo (-(π / 
 /-! ### Section 3: Geometric Evaluation on Regular Polygons and Fejes Tóth's Inequality -/
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev o₂ := stdPlaneOrientation
+
 private def rightTriSet (h a b : ℝ) : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ p.1 ≤ h ∧ p.1 * a ≤ p.2 ∧ p.2 ≤ p.1 * b}
+
 private lemma isClosed_rightTriSet (h a b : ℝ) : IsClosed (rightTriSet h a b) := by
   rw [show rightTriSet h a b = {p : ℝ × ℝ | 0 ≤ p.1} ∩ ({p | p.1 ≤ h} ∩ ({p | p.1 * a ≤ p.2} ∩ {p |
     p.2 ≤ p.1 * b})) by ext p; rfl]; exact (isClosed_le continuous_const continuous_fst).inter <|
     (isClosed_le continuous_fst continuous_const).inter <| (isClosed_le (continuous_fst.mul
     continuous_const) continuous_snd).inter (isClosed_le continuous_snd (continuous_fst.mul
     continuous_const))
+
 private noncomputable def eProdE2 : E2 ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans MeasurableEquiv.finTwoArrow
+
 private lemma eProdE2_apply (x : E2) : eProdE2 x = (x 0, x 1) := rfl
+
 private lemma measurePreserving_eProdE2 : MeasurePreserving eProdE2 volume (volume.prod volume) :=
   (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2)).trans
   (volume_preserving_finTwoArrow ℝ)
+
 private lemma preimage_eProdE2_rightTriSet {h a b : ℝ} (hh : 0 < h) (hab : a ≤ b) :
     eProdE2 ⁻¹' rightTriSet h a b = convexHull ℝ ({0, !₂[h, h * a], !₂[h, h * b]} : Set E2) := by
   let S : Set E2 := {0, !₂[h, h * a], !₂[h, h * b]}; apply Subset.antisymm
@@ -125,6 +132,7 @@ private lemma preimage_eProdE2_rightTriSet {h a b : ℝ} (hh : 0 < h) (hab : a �
         0 * a ≤ y 1 ∧ y 1 ≤ y 0 * b at hy; change 0 ≤ u * x 0 + v * y 0 ∧ u * x 0 + v * y 0 ≤ h ∧
         (u * x 0 + v * y 0) * a ≤ u * x 1 + v * y 1 ∧ u * x 1 + v * y 1 ≤ (u * x 0 + v * y 0) * b
       exact ⟨by nlinarith, by nlinarith, by nlinarith, by nlinarith⟩
+
 private lemma setIntegral_norm_rpow_rightTri {r h a b : ℝ} (hr : 0 ≤ r) (hh : 0 < h) (hab : a ≤ b)
     : ∫ x in convexHull ℝ ({0, !₂[h, h * a], !₂[h, h * b]} : Set E2), ‖x‖ ^ r = (h ^ (r + 2) / (r +
     2)) * ∫ s in a..b, (1 + s ^ 2) ^ (r / 2) := by
@@ -172,6 +180,7 @@ private lemma setIntegral_norm_rpow_rightTri {r h a b : ℝ} (hr : 0 ≤ r) (hh 
     filter_upwards [hnh] with x hx hmem using hin x ⟨hmem.1, lt_of_le_of_ne hmem.2 hx⟩)
   rw [intervalIntegral.integral_congr_ae hae, intervalIntegral.integral_mul_const, integral_rpow
     (Or.inl (by linarith)), show r + 1 + 1 = r + 2 by ring, zero_rpow (by linarith), sub_zero]
+
 private noncomputable def rotE2 (c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
     E2 ≃ₗᵢ[ℝ] E2 where
   toFun x := !₂[c * x 0 + s * x 1, -s * x 0 + c * x 1]
@@ -190,7 +199,9 @@ private noncomputable def rotE2 (c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
     rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]; simp only [Fin.sum_univ_two, Fin.isValue,
       Real.norm_eq_abs, sq_abs]; change sqrt ((c * x 0 + s * x 1) ^ 2 + (-s * x 0 + c * x 1) ^ 2) =
       sqrt (x 0 ^ 2 + x 1 ^ 2); congr 1; linear_combination (x 0 ^ 2 + x 1 ^ 2) * hcs
+
 private noncomputable def toComplexE2 (v : E2) : ℂ := ⟨v 0, v 1⟩
+
 private lemma sector_eval_of_areaForm_pos {r : ℝ} (hr : 0 < r) {p q : E2} (hpq : 0 < o₂.areaForm p
     q) : ∃ h > 0, ∃ a b : ℝ, a < b ∧ volume.real (convexHull ℝ ({0, p, q} : Set E2)) = (1 / 2) * h
     ^ 2 * (b - a) ∧ (1 / 2) * h ^ 2 * (b - a) = (1 / 2) * o₂.areaForm p q ∧ arctan b - arctan a =
@@ -248,6 +259,7 @@ private lemma sector_eval_of_areaForm_pos {r : ℝ} (hr : 0 < r) {p q : E2} (hpq
     rw [hquot, Complex.arg_div_of_re_pos (by simp) (by simp), harg_1 b, harg_1 a]
   exact ⟨h, hh, a, b, hab, hvol, by rw [hba]; dsimp [h]; field_simp [hh.ne', hL.ne'], harg,
     hmomp_nn r hr.le⟩
+
 private lemma sector_symmetrization_nonneg {r a b : ℝ} (hr : 0 < r) (hab : a ≤ b) (hsum : 0 ≤ a +
     b) : 0 ≤ ∫ s in a..b, (2 * s - (a + b)) * (1 + s ^ 2) ^ (r / 2) := by
   let f : ℝ → ℝ := fun s ↦ (2 * s - (a + b)) * (1 + s ^ 2) ^ (r / 2)
@@ -267,6 +279,7 @@ private lemma sector_symmetrization_nonneg {r a b : ℝ} (hr : 0 < r) (hab : a �
       (by nlinarith [mul_nonneg hpos hsum]) (by positivity)))
   · exact mul_nonneg_of_nonpos_of_nonpos hneg (sub_nonpos.mpr (rpow_le_rpow (by positivity)
       (by nlinarith [mul_nonpos_of_nonpos_of_nonneg hneg hsum]) (by positivity)))
+
 private lemma integral_symm_rpow_eq_momentAuxJ (r t : ℝ) :
     ∫ s in (-t)..t, (1 + s ^ 2) ^ (r / 2) = 2 * t * momentAuxJ r t := by
   let g : ℝ → ℝ := fun s ↦ (1 + s ^ 2) ^ (r / 2)
@@ -279,6 +292,7 @@ private lemma integral_symm_rpow_eq_momentAuxJ (r t : ℝ) :
     exact hn.symm.trans (intervalIntegral.integral_congr fun s _ ↦ by dsimp [g]; ring_nf)
   change ∫ s in (-t)..t, g s = 2 * t * momentAuxJ r t
   rw [← hsp, hl, ← two_mul, mul_assoc, momentAuxJ_mul_eq_integral]
+
 private lemma sector_moment_ge_isosceles {r h a b : ℝ} (hr : 0 < r) (hh : 0 < h) (hab : a < b) :
     let u := (1 / 2) * h ^ 2 * (b - a); let γ := (arctan b - arctan a) / 2
     (γ / π) * regularMoment r (π * u / γ) (π / γ) ≤
@@ -419,17 +433,20 @@ private lemma sector_moment_ge_isosceles {r h a b : ℝ} (hr : 0 < r) (hh : 0 < 
   rw [hFψ₀, show (h ^ (r + 2) / (r + 2)) * (b - a) ^ (r / 2 + 1) * ((∫ s in a..b, g_int s) * (b -
     a) ^ (-(r / 2 + 1))) = (h ^ (r + 2) / (r + 2)) * (∫ s in a..b, g_int s) * ((b - a) ^ (r / 2 +
     1) * (b - a) ^ (-(r / 2 + 1))) by ring, ← rpow_add hba_pos, add_neg_cancel, rpow_zero, mul_one]
+
 private lemma hull_map_vaddConst {n : ℕ} (poly : Polygon E2 n) (c : E2) : (poly.map
     (AffineEquiv.vaddConst ℝ c).toAffineMap).hull ℝ = (· + -c) ⁻¹' poly.hull ℝ := by
   rw [hull_map]; ext x; simp only [mem_image, AffineEquiv.coe_toAffineMap,
     AffineEquiv.vaddConst_apply, vadd_eq_add, mem_preimage]
   exact ⟨fun ⟨y, hy, hcy⟩ ↦ by convert hy using 1; rw [← hcy]; abel, fun hx ↦ ⟨x + -c, hx, by abel⟩⟩
+
 private lemma isCompact_convexHull_triple (a b c : E2) : IsCompact (convexHull ℝ ({a, b, c} : Set
     E2)) := (by have hrng : range ![a, b, c] = ({a, b, c} : Set _) := (by
                   ext x; simp only [mem_range, Fin.exists_fin_succ, Fin.exists_fin_zero,
                     Matrix.cons_val_zero, Matrix.cons_val_succ, mem_insert_iff, mem_singleton_iff,
                     or_false]; tauto); simpa [hull_def, vertexSet_def, hrng] using (Polygon.mk ![a,
                   b, c]).isCompact_hull)
+
 private lemma origin_fan_decomp {n : ℕ} (hn : 3 ≤ n)
     {poly : Polygon E2 n}
     (h : poly.IsStrictlyPosConvex o₂)
@@ -533,6 +550,7 @@ private lemma origin_fan_decomp {n : ℕ} (hn : 3 ≤ n)
       (fun i _ ↦ (hmeas i).nullMeasurableSet)
       (hun_fin ▸ hf_cont.continuousOn.integrableOn_compact hK_comp))
   exact ⟨hpos, hvol_sum, hint⟩
+
 /-- Exact geometric evaluation: the central `r`-th moment of the regular `n`-gon of area `a`
 equals `Polygon.regularMoment r a n`. -/
 theorem setIntegral_norm_rpow_hull_regularOfInradius {n : ℕ} (hn : 3 ≤ n) {r a : ℝ} (hr : 0 < r)
@@ -627,6 +645,7 @@ theorem setIntegral_norm_rpow_hull_regularOfInradius {n : ℕ} (hn : 3 ≤ n) {r
     + 1) * ((n : ℝ) * t) ^ (-(r / 2 + 1)) / (r + 2)) * (2 * t * momentAuxJ r t)) = (2 / (r + 2)) *
     a ^ (r / 2 + 1) * (((n : ℝ) * t) * ((n : ℝ) * t) ^ (-(r / 2 + 1))) * momentAuxJ r t by ring,
     hnt_pow]; field_simp [(by positivity : (r + 2 : ℝ) ≠ 0), (by positivity : (r / 2 + 1 : ℝ) ≠ 0)]
+
 private lemma sum_arg_origin_fan_eq_two_pi {n : ℕ} (hn : 3 ≤ n) {poly : Polygon E2 n} (h :
     poly.IsStrictlyPosConvex o₂) (h0 : (0 : E2) ∈ interior (poly.hull ℝ)) (hpos : ∀ i : Fin n, 0 <
     o₂.areaForm (poly i) (poly (finRotate n i))) : ∑ i : Fin n, Complex.arg (toComplexE2 (poly
@@ -740,6 +759,7 @@ private lemma sum_arg_origin_fan_eq_two_pi {n : ℕ} (hn : 3 ≤ n) {poly : Poly
   have hΔ_star : Δ i_star = 2 * π := (hΔ_dichot i_star).resolve_left hi_star; rw [hsum_eq,
     Finset.sum_eq_single i_star (fun j _ hj ↦ (hΔ_dichot j).resolve_right fun h2 ↦ hj (huniq j
     i_star h2 hΔ_star)) (fun h ↦ absurd (Finset.mem_univ _) h), hΔ_star]
+
 /-- **Fejes Tóth's moment inequality**: for any strictly positively convex planar `n`-gon (`n ≥ 3`),
 exponent `r > 0`, and point `c ∈ ℝ²`, the `r`-th power moment of `poly.hull ℝ` about `c` is at
 least `Polygon.regularMoment r (volume.real (poly.hull ℝ)) n`. -/

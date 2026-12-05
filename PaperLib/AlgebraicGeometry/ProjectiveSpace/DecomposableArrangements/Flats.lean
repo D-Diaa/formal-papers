@@ -567,8 +567,11 @@ section Witnesses
 variable {K : Type*} [Field K]
 
 private def coordZero : Module.Dual K (Fin 2 → K) := LinearMap.proj (0 : Fin 2)
+
 private def coordOne : Module.Dual K (Fin 2 → K) := LinearMap.proj (1 : Fin 2)
+
 private def coordSum : Module.Dual K (Fin 2 → K) := coordZero + coordOne
+
 private def basisVec (j : Fin 2) : Fin 2 → K := fun i ↦ if i = j then (1 : K) else 0
 
 private lemma ne_zero_of_eval_one {α : Module.Dual K (Fin 2 → K)} {v : Fin 2 → K}

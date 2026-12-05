@@ -71,12 +71,15 @@ def rankOneCarrierEquiv (a : ℤ) : ℤ ≃ₗ[ℤ] rankOne a where
     dsimp only; rw [← hz, Rat.num_intCast]
   map_add' _ _ := Subtype.ext (by push_cast; rfl)
   map_smul' _ _ := Subtype.ext (by simp)
+
 /-- The coercion of `rankOneCarrierEquiv a k` to `ℚ` is `(k : ℚ)`. -/
 @[simp, grind =] theorem coe_rankOneCarrierEquiv_apply (a k : ℤ) :
     ((rankOneCarrierEquiv a k : rankOne a) : ℚ) = (k : ℚ) := rfl
+
 /-- The inverse `(rankOneCarrierEquiv a).symm` sends `w : rankOne a` to `(w : ℚ).num`. -/
 @[simp, grind =] theorem rankOneCarrierEquiv_symm_apply (a : ℤ) (w : rankOne a) :
     (rankOneCarrierEquiv a).symm w = (w : ℚ).num := rfl
+
 /-- Under `rankOneCarrierEquiv a`, the integral bilinear form on `rankOne a` evaluates to
 `a * k * l`. -/
 @[simp, grind =] theorem integralForm_rankOneCarrierEquiv (a k l : ℤ) :
@@ -86,41 +89,53 @@ def rankOneCarrierEquiv (a : ℤ) : ℤ ≃ₗ[ℤ] rankOne a where
 /-- The **degree-$2d$ hyperbolic polarization vector** $h_d := e_0 + d e_1 = (1, d) \in U$. -/
 noncomputable def hyperbolicPolVec (d : ℤ) : hyperbolicPlane :=
   hyperbolicPlaneBasis 0 + d • hyperbolicPlaneBasis 1
+
 /-- Definitional expansion of `hyperbolicPolVec d` in the standard hyperbolic plane basis. -/
 theorem hyperbolicPolVec_def (d : ℤ) :
     hyperbolicPolVec d = hyperbolicPlaneBasis 0 + d • hyperbolicPlaneBasis 1 := rfl
+
 /-- The **orthogonal primitive companion vector** $w_d := e_0 - d e_1 = (1, -d) \in U$. -/
 noncomputable def hyperbolicOrthoVec (d : ℤ) : hyperbolicPlane :=
   hyperbolicPlaneBasis 0 - d • hyperbolicPlaneBasis 1
+
 /-- Definitional expansion of `hyperbolicOrthoVec d` in the standard hyperbolic plane basis. -/
 theorem hyperbolicOrthoVec_def (d : ℤ) :
     hyperbolicOrthoVec d = hyperbolicPlaneBasis 0 - d • hyperbolicPlaneBasis 1 := rfl
+
 /-- The ambient `Fin 2 → ℚ` coordinate vector of `hyperbolicPolVec d` is `![1, (d : ℚ)]`. -/
 @[simp, grind =] theorem coe_hyperbolicPolVec (d : ℤ) :
     (hyperbolicPolVec d : Fin 2 → ℚ) = ![1, (d : ℚ)] := by
   ext i; fin_cases i <;> simp [hyperbolicPolVec]
+
 /-- The ambient `Fin 2 → ℚ` coordinate vector of `hyperbolicOrthoVec d` is `![1, -(d : ℚ)]`. -/
 @[simp, grind =] theorem coe_hyperbolicOrthoVec (d : ℤ) :
     (hyperbolicOrthoVec d : Fin 2 → ℚ) = ![1, -(d : ℚ)] := by
   ext i; fin_cases i <;> simp [hyperbolicOrthoVec]
+
 /-- The `0`-th coordinate of `hyperbolicPolVec d` in `hyperbolicPlaneBasis` is `1`. -/
 @[simp, grind =] theorem hyperbolicPlaneBasis_repr_hyperbolicPolVec_zero (d : ℤ) :
     hyperbolicPlaneBasis.repr (hyperbolicPolVec d) 0 = 1 := by simp [hyperbolicPolVec]
+
 /-- The `1`-st coordinate of `hyperbolicPolVec d` in `hyperbolicPlaneBasis` is `d`. -/
 @[simp, grind =] theorem hyperbolicPlaneBasis_repr_hyperbolicPolVec_one (d : ℤ) :
     hyperbolicPlaneBasis.repr (hyperbolicPolVec d) 1 = d := by simp [hyperbolicPolVec]
+
 /-- The `0`-th coordinate of `hyperbolicOrthoVec d` in `hyperbolicPlaneBasis` is `1`. -/
 @[simp, grind =] theorem hyperbolicPlaneBasis_repr_hyperbolicOrthoVec_zero (d : ℤ) :
     hyperbolicPlaneBasis.repr (hyperbolicOrthoVec d) 0 = 1 := by simp [hyperbolicOrthoVec]
+
 /-- The `1`-st coordinate of `hyperbolicOrthoVec d` in `hyperbolicPlaneBasis` is `-d`. -/
 @[simp, grind =] theorem hyperbolicPlaneBasis_repr_hyperbolicOrthoVec_one (d : ℤ) :
     hyperbolicPlaneBasis.repr (hyperbolicOrthoVec d) 1 = -d := by simp [hyperbolicOrthoVec]
+
 /-- The polarization vector `hyperbolicPolVec d` is nonzero in $U$ for every $d \in \mathbb{Z}$. -/
 theorem hyperbolicPolVec_ne_zero (d : ℤ) : hyperbolicPolVec d ≠ 0 := fun h0 ↦ by
   have h := congrArg (fun v ↦ hyperbolicPlaneBasis.repr v 0) h0; simp at h
+
 /-- The companion vector `hyperbolicOrthoVec d` is nonzero in $U$ for every $d \in \mathbb{Z}$. -/
 theorem hyperbolicOrthoVec_ne_zero (d : ℤ) : hyperbolicOrthoVec d ≠ 0 := fun h0 ↦ by
   have h := congrArg (fun v ↦ hyperbolicPlaneBasis.repr v 0) h0; simp at h
+
 private lemma integralForm_hyperbolicPlane_linearCombination (a b c e : ℤ) :
     hyperbolicPlane.integralForm
       (a • hyperbolicPlaneBasis 0 + b • hyperbolicPlaneBasis 1)
@@ -159,14 +174,17 @@ private lemma integralForm_hyperbolicPlane_linearCombination (a b c e : ℤ) :
   have h := integralForm_hyperbolicPlane_linearCombination 1 (-d) 1 (-d)
   simp only [one_smul, neg_smul, ← sub_eq_add_neg] at h
   rw [hyperbolicOrthoVec, h]; ring
+
 /-- The bilinear self-pairing of `hyperbolicOrthoVec d` in the hyperbolic plane $U$ is $-2 d$. -/
 @[simp, grind =] theorem integralForm_hyperbolicOrthoVec_self (d : ℤ) :
     hyperbolicPlane.integralForm (hyperbolicOrthoVec d) (hyperbolicOrthoVec d) = -2 * d := by
   rw [← hyperbolicPlane.integralNorm_apply, integralNorm_hyperbolicOrthoVec]
+
 /-- Orthogonality $(h_d, w_d)_U = 0$ between $h_d = (1, d)$ and $w_d = (1, -d)$ in $U$. -/
 @[simp, grind =] theorem integralForm_hyperbolicPolVec_hyperbolicOrthoVec (d : ℤ) :
     hyperbolicPlane.integralForm (hyperbolicPolVec d) (hyperbolicOrthoVec d) = 0 := by
   simp [hyperbolicOrthoVec]
+
 /-- Symmetrized orthogonality $(w_d, h_d)_U = 0$ between $w_d$ and $h_d$ in $U$. -/
 @[simp, grind =] theorem integralForm_hyperbolicOrthoVec_hyperbolicPolVec (d : ℤ) :
     hyperbolicPlane.integralForm (hyperbolicOrthoVec d) (hyperbolicPolVec d) = 0 := by
@@ -177,16 +195,19 @@ theorem dvd_of_zsmul_eq_zsmul_hyperbolicPolVec {d n m : ℤ} {x : hyperbolicPlan
     (h : n • x = m • hyperbolicPolVec d) : n ∣ m :=
   ⟨hyperbolicPlaneBasis.repr x 0, by
     simpa [mul_comm] using (congrArg (fun v ↦ hyperbolicPlaneBasis.repr v 0) h).symm⟩
+
 /-- If $n \cdot x = h_d$ in $U$, then $n$ is a unit of $\mathbb{Z}$. -/
 theorem isUnit_of_zsmul_eq_hyperbolicPolVec {d n : ℤ} {x : hyperbolicPlane}
     (h : n • x = hyperbolicPolVec d) : IsUnit n :=
   isUnit_of_dvd_one
     (dvd_of_zsmul_eq_zsmul_hyperbolicPolVec (m := 1) (by simpa only [one_smul] using h))
+
 /-- **Primitivity of $w_d$ in $U$**: whenever $n \cdot x = m \cdot w_d$ in $U$, $n$ divides $m$. -/
 theorem dvd_of_zsmul_eq_zsmul_hyperbolicOrthoVec {d n m : ℤ} {x : hyperbolicPlane}
     (h : n • x = m • hyperbolicOrthoVec d) : n ∣ m :=
   ⟨hyperbolicPlaneBasis.repr x 0, by
     simpa [mul_comm] using (congrArg (fun v ↦ hyperbolicPlaneBasis.repr v 0) h).symm⟩
+
 /-- If $n \cdot x = w_d$ in $U$, then $n$ is a unit of $\mathbb{Z}$. -/
 theorem isUnit_of_zsmul_eq_hyperbolicOrthoVec {d n : ℤ} {x : hyperbolicPlane}
     (h : n • x = hyperbolicOrthoVec d) : IsUnit n :=
@@ -230,10 +251,12 @@ noncomputable def hyperbolicPrimitiveSubmoduleEquiv (d : ℤ) :
     dsimp only; rw [hk]; simp
   map_add' k l := Subtype.ext (add_smul k l _)
   map_smul' _ _ := Subtype.ext (by simp [mul_smul])
+
 /-- As an element of $U$, `hyperbolicPrimitiveSubmoduleEquiv d k` equals
 `k • hyperbolicOrthoVec d`. -/
 @[simp, grind =] theorem coe_hyperbolicPrimitiveSubmoduleEquiv_apply (d k : ℤ) :
     (hyperbolicPrimitiveSubmoduleEquiv d k : hyperbolicPlane) = k • hyperbolicOrthoVec d := rfl
+
 /-- The inverse of `hyperbolicPrimitiveSubmoduleEquiv d` extracts the `0`-th basis coordinate. -/
 @[simp, grind =] theorem hyperbolicPrimitiveSubmoduleEquiv_symm_apply (d : ℤ)
     (u : hyperbolicPlane.integralForm.primitiveSubmodule (hyperbolicPolVec d)) :
@@ -263,6 +286,7 @@ noncomputable def hyperbolicPrimitiveLatticeIsometry (d : ℤ) :
         coe_hyperbolicPrimitiveSubmoduleEquiv_apply, map_zsmul, map_zsmul,
         LinearMap.smul_apply, smul_eq_mul, smul_eq_mul, integralForm_hyperbolicOrthoVec_self]
       ring)
+
 /-- Explicit formula for the carrier equivalence of `hyperbolicPrimitiveLatticeIsometry d`. -/
 @[simp, grind =] theorem carrierEquiv_hyperbolicPrimitiveLatticeIsometry (d : ℤ) :
     (hyperbolicPrimitiveLatticeIsometry d).carrierEquiv =
@@ -286,52 +310,65 @@ private lemma isIndefinite_of_sigPos_of_sigNeg {V : Type*} [AddCommGroup V] [Mod
 of signature $(2, 0, 18)$ inside $\Lambda_{\mathrm{K3}}$. -/
 noncomputable def polarizedK3UnimodularBlock :=
   hyperbolicPlaneTwo.orthogonalSum negativeE₈PairLattice
+
 /-- Definitional expansion of `polarizedK3UnimodularBlock` as
 $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$. -/
 theorem polarizedK3UnimodularBlock_def :
     polarizedK3UnimodularBlock = hyperbolicPlaneTwo.orthogonalSum negativeE₈PairLattice := rfl
+
 /-- The companion block $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is nondegenerate. -/
 instance instIsNondegeneratePolarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.IsNondegenerate :=
   instIsNondegenerateOrthogonalSum hyperbolicPlaneTwo negativeE₈PairLattice
+
 /-- The companion block $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is even. -/
 theorem isEven_polarizedK3UnimodularBlock : polarizedK3UnimodularBlock.IsEven :=
   (isEven_orthogonalSum_iff _ _).mpr ⟨isEven_hyperbolicPlaneTwo, isEven_negativeE₈PairLattice⟩
+
 /-- The `ℤ`-rank of the companion block $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `20`. -/
 @[simp, grind =] theorem finrank_polarizedK3UnimodularBlock :
     Module.finrank ℤ polarizedK3UnimodularBlock = 20 := by
   rw [polarizedK3UnimodularBlock_def, finrank_orthogonalSum, finrank_hyperbolicPlaneTwo,
     finrank_negativeE₈PairLattice]
+
 /-- The signed determinant of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `1`. -/
 @[simp, grind =] theorem determinant_polarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.determinant = 1 := by simp [polarizedK3UnimodularBlock_def]
+
 /-- The nonnegative discriminant of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `1`. -/
 @[simp, grind =] theorem discriminant_polarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.discriminant = 1 := by simp [polarizedK3UnimodularBlock_def]
+
 /-- The companion block $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is unimodular. -/
 theorem isUnimodular_polarizedK3UnimodularBlock : polarizedK3UnimodularBlock.IsUnimodular :=
   polarizedK3UnimodularBlock.isUnimodular_iff_discriminant_eq_one.mpr
     discriminant_polarizedK3UnimodularBlock
+
 /-- Because $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is unimodular, its discriminant group is
 trivial. -/
 instance instSubsingletonPolarizedK3UnimodularBlockDiscriminant :
     Subsingleton polarizedK3UnimodularBlock.DiscriminantGroup :=
   polarizedK3UnimodularBlock.isUnimodular_iff_subsingleton_discriminantGroup.mp
     isUnimodular_polarizedK3UnimodularBlock
+
 /-- The positive signature index $n_+$ of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `2`. -/
 @[simp, grind =] theorem sigPos_polarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.sigPos = 2 := by simp [polarizedK3UnimodularBlock_def]
+
 /-- The nullity index $n_0$ of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `0`. -/
 @[simp, grind =] theorem sigNull_polarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.sigNull = 0 := by simp [polarizedK3UnimodularBlock_def]
+
 /-- The negative signature index $n_-$ of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `18`. -/
 @[simp, grind =] theorem sigNeg_polarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.sigNeg = 18 := by simp [polarizedK3UnimodularBlock_def]
+
 /-- The signature of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is `(2, 0, 18)`. -/
 @[grind =] theorem signature_polarizedK3UnimodularBlock :
     polarizedK3UnimodularBlock.signature = (2, 0, 18) :=
   Prod.ext sigPos_polarizedK3UnimodularBlock
     (Prod.ext sigNull_polarizedK3UnimodularBlock sigNeg_polarizedK3UnimodularBlock)
+
 /-- The carrier of $U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}$ is nontrivial. -/
 instance instNontrivialPolarizedK3UnimodularBlock : Nontrivial polarizedK3UnimodularBlock :=
   Module.nontrivial_of_finrank_pos (R := ℤ) (by rw [finrank_polarizedK3UnimodularBlock]; decide)
@@ -340,6 +377,7 @@ instance instNontrivialPolarizedK3UnimodularBlock : Nontrivial polarizedK3Unimod
 $\Lambda_{2d} := \langle -2d \rangle \oplus \bigl(U^{\oplus 2} \oplus E_8(-1)^{\oplus 2}\bigr)$. -/
 noncomputable def polarizedK3Lattice (d : ℤ) :=
   (rankOne (-2 * d)).orthogonalSum polarizedK3UnimodularBlock
+
 /-- Definitional expansion of `polarizedK3Lattice d` as $\langle -2d \rangle \oplus M_0$. -/
 theorem polarizedK3Lattice_def (d : ℤ) :
     polarizedK3Lattice d = (rankOne (-2 * d)).orthogonalSum polarizedK3UnimodularBlock := rfl
@@ -369,12 +407,14 @@ $h_{d, \mathrm{K3}} := ((h_d, 0), 0) \in \Lambda_{\mathrm{K3}}$. -/
 noncomputable def k3PolVec (d : ℤ) : k3Lattice :=
   orthogonalSumInl hyperbolicPlaneThree negativeE₈PairLattice
     (orthogonalSumInl hyperbolicPlane hyperbolicPlaneTwo (hyperbolicPolVec d))
+
 /-- Definitional expansion of `k3PolVec d` via orthogonal-sum inclusions into
 $\Lambda_{\mathrm{K3}}$. -/
 theorem k3PolVec_def (d : ℤ) :
     k3PolVec d =
       orthogonalSumInl hyperbolicPlaneThree negativeE₈PairLattice
         (orthogonalSumInl hyperbolicPlane hyperbolicPlaneTwo (hyperbolicPolVec d)) := rfl
+
 /-- Ambient rational coordinates of the canonical K3 polarization vector `k3PolVec d`. -/
 @[simp, grind =] theorem coe_k3PolVec (d : ℤ) :
     (k3PolVec d :
@@ -406,20 +446,24 @@ theorem k3PolVec_ne_zero (d : ℤ) : k3PolVec d ≠ 0 := fun h0 ↦ by
   have h := congrArg (fun z ↦ (k3SplitEquiv z).1) h0
   rw [k3SplitEquiv_k3PolVec, map_zero, Prod.fst_zero] at h
   exact hyperbolicPolVec_ne_zero d h
+
 /-- The self-intersection norm of $h_{d, \mathrm{K3}}$ in $\Lambda_{\mathrm{K3}}$ is $2 d$. -/
 @[simp, grind =] theorem integralNorm_k3PolVec (d : ℤ) :
     k3Lattice.integralNorm (k3PolVec d) = 2 * d := by
   rw [k3Lattice.integralNorm_apply, integralForm_k3Lattice_eq_k3SplitEquiv,
     k3SplitEquiv_k3PolVec, map_zero, add_zero,
     ← hyperbolicPlane.integralNorm_apply, integralNorm_hyperbolicPolVec]
+
 /-- The bilinear self-pairing of `k3PolVec d` in $\Lambda_{\mathrm{K3}}$ is $2 d$. -/
 @[simp, grind =] theorem integralForm_k3PolVec_self (d : ℤ) :
     k3Lattice.integralForm (k3PolVec d) (k3PolVec d) = 2 * d := by
   rw [← k3Lattice.integralNorm_apply, integralNorm_k3PolVec]
+
 /-- For $d > 0$, `k3PolVec d` is a degree-$2 d$ polarization class of `k3Lattice.integralForm`. -/
 theorem isPolarizationClass_k3PolVec {d : ℤ} (hd : 0 < d) :
     k3Lattice.integralForm.IsPolarizationClass (k3PolVec d) d :=
   LinearMap.BilinForm.isPolarizationClass_iff.mpr ⟨hd, integralForm_k3PolVec_self d⟩
+
 /-- **Primitivity of $h_{d, \mathrm{K3}}$ in $\Lambda_{\mathrm{K3}}$**: whenever
 $n \cdot x = m \cdot h_{d, \mathrm{K3}}$ in $\Lambda_{\mathrm{K3}}$, $n$ divides $m$. -/
 theorem dvd_of_zsmul_eq_zsmul_k3PolVec {d n m : ℤ} {x : k3Lattice}
@@ -427,6 +471,7 @@ theorem dvd_of_zsmul_eq_zsmul_k3PolVec {d n m : ℤ} {x : k3Lattice}
   have h1 := congrArg (fun z ↦ (k3SplitEquiv z).1) h
   rw [map_zsmul, map_zsmul, k3SplitEquiv_k3PolVec] at h1
   exact dvd_of_zsmul_eq_zsmul_hyperbolicPolVec h1
+
 /-- If $n \cdot x = h_{d, \mathrm{K3}}$ in $\Lambda_{\mathrm{K3}}$, then $n$ is a unit. -/
 theorem isUnit_of_zsmul_eq_k3PolVec {d n : ℤ} {x : k3Lattice}
     (h : n • x = k3PolVec d) : IsUnit n :=
@@ -518,6 +563,7 @@ noncomputable def k3PrimitiveLatticeIsometry (d : ℤ) :
     (by
       exact integralForm_restrict_equiv_aux (k3PrimitiveSubmoduleEquiv d)
         (integralForm_k3PrimitiveSubmoduleEquiv d))
+
 /-- Explicit formula for the carrier equivalence of `k3PrimitiveLatticeIsometry d`. -/
 @[simp, grind =] theorem carrierEquiv_k3PrimitiveLatticeIsometry (d : ℤ) :
     (k3PrimitiveLatticeIsometry d).carrierEquiv =
@@ -529,27 +575,33 @@ theorem isEven_polarizedK3Lattice (d : ℤ) : (polarizedK3Lattice d).IsEven :=
   (isEven_orthogonalSum_iff _ _).mpr
     ⟨by simpa only [neg_mul, two_mul, neg_add] using isEven_rankOne_two_mul (-d),
       isEven_polarizedK3UnimodularBlock⟩
+
 /-- The `ℤ`-rank of the primitive polarized K3 lattice $\Lambda_{2d}$ is `21` for every
 $d \in \mathbb{Z}$. -/
 @[simp] theorem finrank_polarizedK3Lattice (d : ℤ) :
     Module.finrank ℤ (polarizedK3Lattice d) = 21 := by
   rw [polarizedK3Lattice_def, finrank_orthogonalSum, finrank_rankOne,
     finrank_polarizedK3UnimodularBlock]
+
 /-- The signed determinant of $\Lambda_{2d}$ is $-2 d$. -/
 @[simp, grind =] theorem determinant_polarizedK3Lattice (d : ℤ) :
     (polarizedK3Lattice d).determinant = -2 * d := by simp [polarizedK3Lattice_def]
+
 /-- The nonnegative discriminant of $\Lambda_{2d}$ is $2 |d|$. -/
 @[simp, grind =] theorem discriminant_polarizedK3Lattice (d : ℤ) :
     (polarizedK3Lattice d).discriminant = 2 * d.natAbs := by
   rw [polarizedK3Lattice_def, discriminant_orthogonalSum, rankOne_discriminant,
     discriminant_polarizedK3UnimodularBlock, mul_one, Int.natAbs_mul]; rfl
+
 /-- The carrier of $\Lambda_{2d}$ is nontrivial for every $d \in \mathbb{Z}$. -/
 instance instNontrivialPolarizedK3Lattice (d : ℤ) : Nontrivial (polarizedK3Lattice d) :=
   Module.nontrivial_of_finrank_pos (R := ℤ) (by rw [finrank_polarizedK3Lattice]; decide)
+
 /-- The model primitive polarized K3 lattice $\Lambda_{2d}$ is never unimodular ($2 |d| \neq 1$). -/
 theorem not_isUnimodular_polarizedK3Lattice (d : ℤ) : ¬ (polarizedK3Lattice d).IsUnimodular := by
   rw [(polarizedK3Lattice d).isUnimodular_iff_discriminant_eq_one, discriminant_polarizedK3Lattice]
   omega
+
 /-- The `Nat.card` of the Nikulin discriminant group $A_{\Lambda_{2d}}$ equals $2 |d|$. -/
 theorem natCard_polarizedK3Lattice_discriminantGroup (d : ℤ) :
     Nat.card (polarizedK3Lattice d).DiscriminantGroup = 2 * d.natAbs := by
@@ -557,12 +609,14 @@ theorem natCard_polarizedK3Lattice_discriminantGroup (d : ℤ) :
     Nat.card_congr ((rankOne (-2 * d)).discriminantGroupOrthogonalSumEquiv
       polarizedK3UnimodularBlock).toEquiv,
     Nat.card_prod, natCard_rankOne_discriminantGroup, Nat.card_unique, mul_one, Int.natAbs_mul]; rfl
+
 /-- For $d > 0$, the positive signature index $n_+(\Lambda_{2d})$ equals `2`. -/
 theorem sigPos_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     (polarizedK3Lattice d).sigPos = 2 := by
   have h1 : (rankOne (-2 * d)).sigPos = 0 :=
     congrArg Prod.fst (rankOne_signature_of_neg (a := -2 * d) (by omega))
   rw [polarizedK3Lattice_def, sigPos_orthogonalSum, h1, sigPos_polarizedK3UnimodularBlock, zero_add]
+
 /-- For $d > 0$, the nullity index $n_0(\Lambda_{2d})$ equals `0`. -/
 theorem sigNull_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     (polarizedK3Lattice d).sigNull = 0 := by
@@ -570,22 +624,26 @@ theorem sigNull_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     congrArg (Prod.fst ∘ Prod.snd) (rankOne_signature_of_neg (a := -2 * d) (by omega))
   rw [polarizedK3Lattice_def, sigNull_orthogonalSum, h1, sigNull_polarizedK3UnimodularBlock,
     zero_add]
+
 /-- For $d > 0$, the negative signature index $n_-(\Lambda_{2d})$ equals `19`. -/
 theorem sigNeg_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     (polarizedK3Lattice d).sigNeg = 19 := by
   have h1 : (rankOne (-2 * d)).sigNeg = 1 :=
     congrArg (Prod.snd ∘ Prod.snd) (rankOne_signature_of_neg (a := -2 * d) (by omega))
   rw [polarizedK3Lattice_def, sigNeg_orthogonalSum, h1, sigNeg_polarizedK3UnimodularBlock]
+
 /-- For $d > 0$, the signature $(n_+, n_0, n_-)$ of $\Lambda_{2d}$ is `(2, 0, 19)`. -/
 theorem signature_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     (polarizedK3Lattice d).signature = (2, 0, 19) :=
   Prod.ext (sigPos_polarizedK3Lattice hd)
     (Prod.ext (sigNull_polarizedK3Lattice hd) (sigNeg_polarizedK3Lattice hd))
+
 /-- For $d > 0$, the primitive polarized K3 lattice $\Lambda_{2d}$ is indefinite. -/
 theorem isIndefinite_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     (polarizedK3Lattice d).IsIndefinite :=
   isIndefinite_of_sigPos_of_sigNeg
     (by rw [sigPos_polarizedK3Lattice hd]; decide) (by rw [sigNeg_polarizedK3Lattice hd]; decide)
+
 /-- For $d > 0$, the Hirzebruch signature $n_+ - n_-$ of $\Lambda_{2d}$ is `2 - 19 = -17`. -/
 theorem hirzebruchSignature_polarizedK3Lattice {d : ℤ} (hd : 0 < d) :
     ((polarizedK3Lattice d).sigPos : ℤ) - (polarizedK3Lattice d).sigNeg = -17 := by
@@ -618,11 +676,13 @@ group of $\Lambda_{2d}$, supported on `rankOneClass (-2 * d)` and `0` on the uni
 noncomputable def polarizedK3DiscGen : (polarizedK3Lattice d).DiscriminantGroup :=
   ((rankOne (-2 * d)).discriminantGroupOrthogonalSumEquiv polarizedK3UnimodularBlock).symm
     (rankOneClass (-2 * d), 0)
+
 /-- Definitional expansion of the distinguished discriminant generator `polarizedK3DiscGen d`. -/
 theorem polarizedK3DiscGen_def :
     polarizedK3DiscGen d =
       ((rankOne (-2 * d)).discriminantGroupOrthogonalSumEquiv polarizedK3UnimodularBlock).symm
         (rankOneClass (-2 * d), 0) := rfl
+
 /-- Under the orthogonal-sum discriminant splitting, `polarizedK3DiscGen d` maps to
 `(rankOneClass (-2 * d), 0)`. -/
 @[simp, grind =] theorem discriminantGroupOrthogonalSumEquiv_polarizedK3DiscGen :
@@ -645,6 +705,7 @@ noncomputable def polarizedK3DiscEquiv :
     ((rankOneDiscriminantEquiv (-2 * d)).trans
       (Eq.ndrec (motive := fun k ↦ ZMod (-2 * d).natAbs ≃+ ZMod k)
         (AddEquiv.refl (ZMod (-2 * d).natAbs)) (by exact natAbs_neg_two_mul_eq d)))
+
 /-- `polarizedK3DiscEquiv d` sends the distinguished generator $\gamma_d$ to `1`. -/
 @[simp, grind =] theorem polarizedK3DiscEquiv_polarizedK3DiscGen :
     polarizedK3DiscEquiv d (polarizedK3DiscGen d) = 1 := by
@@ -661,6 +722,7 @@ noncomputable def polarizedK3DiscEquiv :
   rw [heq]
   dsimp only
   rw [rankOneDiscriminantEquiv_rankOneClass, zmod_eq_rec_one]
+
 /-- `polarizedK3DiscEquiv d` maps $k \cdot \gamma_d$ to $(k : \mathrm{ZMod}(2 |d|))$. -/
 @[simp, grind =] theorem polarizedK3DiscEquiv_zsmul_polarizedK3DiscGen (k : ℤ) :
     polarizedK3DiscEquiv d (k • polarizedK3DiscGen d) = (k : ZMod (2 * d.natAbs)) := by
@@ -717,6 +779,7 @@ $b_{\Lambda_{2d}}(k \gamma_d, l \gamma_d) = -\frac{k l}{2 d} \bmod \mathbb{Z}$. 
   rw [(rankOne (-2 * d)).discriminantBilinearModule_pairing, map_zero, add_zero,
     discriminantPairing_zsmul_rankOneClass]
   congr 1; push_cast; field_simp
+
 /-- Self-pairing of the generator $\gamma_d \in A_{\Lambda_{2d}}$:
 $b_{\Lambda_{2d}}(\gamma_d, \gamma_d) = -\frac{1}{2 d} \bmod \mathbb{Z}$. -/
 @[simp, grind =] theorem discriminantPairing_polarizedK3DiscGen_self :
@@ -753,6 +816,7 @@ $q_{\Lambda_{2d}}(k \gamma_d) = -\frac{k^2}{4 d} \bmod \mathbb{Z}$. -/
   rw [(rankOne (-2 * d)).discriminantQuadraticModule_quadratic hL,
     QuadraticMap.map_zero, add_zero, discriminantQuadraticMap_zsmul_rankOneClass (-2 * d) hev k]
   congr 1; push_cast; field_simp; ring
+
 /-- Half-norm quadratic value of the generator $\gamma_d \in A_{\Lambda_{2d}}$:
 $q_{\Lambda_{2d}}(\gamma_d) = -\frac{1}{4 d} \bmod \mathbb{Z}$. -/
 @[simp, grind =] theorem discriminantQuadraticMap_polarizedK3DiscGen :

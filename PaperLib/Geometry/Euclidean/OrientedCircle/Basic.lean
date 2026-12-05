@@ -88,8 +88,11 @@ def c (C : OrientedCircle) : ℝ := (C.toLorentz.1).2 1
 def d (C : OrientedCircle) : ℝ := (C.toLorentz.1).1 - (C.toLorentz.1).2 2
 
 theorem a_def (C : OrientedCircle) : C.a = (C.toLorentz.1).1 + (C.toLorentz.1).2 2 := by rfl
+
 theorem b_def (C : OrientedCircle) : C.b = (C.toLorentz.1).2 0 := by rfl
+
 theorem c_def (C : OrientedCircle) : C.c = (C.toLorentz.1).2 1 := by rfl
+
 theorem d_def (C : OrientedCircle) : C.d = (C.toLorentz.1).1 - (C.toLorentz.1).2 2 := by rfl
 
 @[simp, grind =]
@@ -176,8 +179,11 @@ theorem neg_toLorentz_val (C : OrientedCircle) :
 
 @[simp, grind =] theorem neg_a (C : OrientedCircle) : (-C).a = -C.a := by
   rw [a_def, a_def, neg_toLorentz_val]; dsimp; ring
+
 @[simp, grind =] theorem neg_b (C : OrientedCircle) : (-C).b = -C.b := by rfl
+
 @[simp, grind =] theorem neg_c (C : OrientedCircle) : (-C).c = -C.c := by rfl
+
 @[simp, grind =] theorem neg_d (C : OrientedCircle) : (-C).d = -C.d := by
   rw [d_def, d_def, neg_toLorentz_val]; dsimp; ring
 
@@ -616,8 +622,11 @@ def unitCircle : OrientedCircle :=
   mkCoeffs 1 0 0 (-1) (by norm_num)
 
 @[simp] theorem unitCircle_a : unitCircle.a = 1 := mkCoeffs_a ..
+
 @[simp] theorem unitCircle_b : unitCircle.b = 0 := mkCoeffs_b ..
+
 @[simp] theorem unitCircle_c : unitCircle.c = 0 := mkCoeffs_c ..
+
 @[simp] theorem unitCircle_d : unitCircle.d = -1 := mkCoeffs_d ..
 
 /-- Oriented `x`-axis directed toward positive `x`. -/
@@ -625,8 +634,11 @@ def xAxis : OrientedCircle :=
   mkCoeffs 0 0 (-1) 0 (by norm_num)
 
 @[simp] theorem xAxis_a : xAxis.a = 0 := mkCoeffs_a ..
+
 @[simp] theorem xAxis_b : xAxis.b = 0 := mkCoeffs_b ..
+
 @[simp] theorem xAxis_c : xAxis.c = -1 := mkCoeffs_c ..
+
 @[simp] theorem xAxis_d : xAxis.d = 0 := mkCoeffs_d ..
 
 end OrientedCircle

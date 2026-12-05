@@ -213,29 +213,35 @@ theorem exactL2Proj_mem (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p 
     (w : TauCeti.HodgeL2 o hpq) : exactL2Proj o hpq w ∈ exactL2Submodule o hpq :=
   let _ := hasOrthogonalProjection_exactL2Submodule o hpq
   (exactL2Submodule o hpq).starProjection_apply_mem w
+
 /-- Residual `w - exactL2Proj o hpq w` is orthogonal to `exactL2Submodule o hpq`. -/
 theorem sub_exactL2Proj_mem_orthogonal (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     w - exactL2Proj o hpq w ∈ (exactL2Submodule o hpq)ᗮ :=
   let _ := hasOrthogonalProjection_exactL2Submodule o hpq
   (exactL2Submodule o hpq).sub_starProjection_mem_orthogonal w
+
 theorem exactL2Proj_eq_self_iff (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : exactL2Proj o hpq w = w ↔ w ∈ exactL2Submodule o hpq :=
   let _ := hasOrthogonalProjection_exactL2Submodule o hpq
   (exactL2Submodule o hpq).starProjection_eq_self_iff
+
 @[simp] theorem exactL2Proj_exactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     exactL2Proj o hpq (exactL2Proj o hpq w) = exactL2Proj o hpq w :=
   (exactL2Proj_eq_self_iff o hpq _).2 (exactL2Proj_mem o hpq w)
+
 theorem exactL2Proj_eq_zero_iff (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : exactL2Proj o hpq w = 0 ↔ w ∈ (exactL2Submodule o hpq)ᗮ :=
   let _ := hasOrthogonalProjection_exactL2Submodule o hpq
   (exactL2Submodule o hpq).starProjection_apply_eq_zero_iff
+
 /-- `exactL2Proj` is norm-nonincreasing. -/
 theorem norm_exactL2Proj_le (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : ‖exactL2Proj o hpq w‖ ≤ ‖w‖ :=
   let _ := hasOrthogonalProjection_exactL2Submodule o hpq
   (exactL2Submodule o hpq).norm_starProjection_apply_le w
+
 /-- Self-adjointness of `exactL2Proj`. -/
 theorem inner_exactL2Proj_left (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (u v : TauCeti.HodgeL2 o hpq) : ⟪exactL2Proj o hpq u, v⟫ = ⟪u, exactL2Proj o hpq v⟫ :=
@@ -247,29 +253,35 @@ theorem coexactL2Proj_mem (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : 
     (w : TauCeti.HodgeL2 o hpq) : coexactL2Proj o hpq w ∈ coexactL2Submodule o hpq :=
   let _ := hasOrthogonalProjection_coexactL2Submodule o hpq
   (coexactL2Submodule o hpq).starProjection_apply_mem w
+
 /-- Residual `w - coexactL2Proj o hpq w` is orthogonal to `coexactL2Submodule o hpq`. -/
 theorem sub_coexactL2Proj_mem_orthogonal (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     w - coexactL2Proj o hpq w ∈ (coexactL2Submodule o hpq)ᗮ :=
   let _ := hasOrthogonalProjection_coexactL2Submodule o hpq
   (coexactL2Submodule o hpq).sub_starProjection_mem_orthogonal w
+
 theorem coexactL2Proj_eq_self_iff (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : coexactL2Proj o hpq w = w ↔ w ∈ coexactL2Submodule o hpq :=
   let _ := hasOrthogonalProjection_coexactL2Submodule o hpq
   (coexactL2Submodule o hpq).starProjection_eq_self_iff
+
 @[simp] theorem coexactL2Proj_coexactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     coexactL2Proj o hpq (coexactL2Proj o hpq w) = coexactL2Proj o hpq w :=
   (coexactL2Proj_eq_self_iff o hpq _).2 (coexactL2Proj_mem o hpq w)
+
 theorem coexactL2Proj_eq_zero_iff (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : coexactL2Proj o hpq w = 0 ↔ w ∈ (coexactL2Submodule o hpq)ᗮ :=
   let _ := hasOrthogonalProjection_coexactL2Submodule o hpq
   (coexactL2Submodule o hpq).starProjection_apply_eq_zero_iff
+
 /-- `coexactL2Proj` is norm-nonincreasing. -/
 theorem norm_coexactL2Proj_le (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : ‖coexactL2Proj o hpq w‖ ≤ ‖w‖ :=
   let _ := hasOrthogonalProjection_coexactL2Submodule o hpq
   (coexactL2Submodule o hpq).norm_starProjection_apply_le w
+
 /-- Self-adjointness of `coexactL2Proj`. -/
 theorem inner_coexactL2Proj_left (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (u v : TauCeti.HodgeL2 o hpq) : ⟪coexactL2Proj o hpq u, v⟫ = ⟪u, coexactL2Proj o hpq v⟫ :=
@@ -318,31 +330,37 @@ theorem harmonicL2Proj_mem (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq :
     (w : TauCeti.HodgeL2 o hpq) : harmonicL2Proj o hpq w ∈ harmonicL2Submodule o hpq :=
   let _ := hasOrthogonalProjection_harmonicL2Submodule o hpq
   (harmonicL2Submodule o hpq).starProjection_apply_mem w
+
 /-- Residual `w - harmonicL2Proj o hpq w` is orthogonal to `harmonicL2Submodule o hpq`. -/
 theorem sub_harmonicL2Proj_mem_orthogonal (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     w - harmonicL2Proj o hpq w ∈ (harmonicL2Submodule o hpq)ᗮ :=
   let _ := hasOrthogonalProjection_harmonicL2Submodule o hpq
   (harmonicL2Submodule o hpq).sub_starProjection_mem_orthogonal w
+
 theorem harmonicL2Proj_eq_self_iff (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     harmonicL2Proj o hpq w = w ↔ w ∈ harmonicL2Submodule o hpq :=
   let _ := hasOrthogonalProjection_harmonicL2Submodule o hpq
   (harmonicL2Submodule o hpq).starProjection_eq_self_iff
+
 @[simp] theorem harmonicL2Proj_harmonicL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     harmonicL2Proj o hpq (harmonicL2Proj o hpq w) = harmonicL2Proj o hpq w :=
   (harmonicL2Proj_eq_self_iff o hpq _).2 (harmonicL2Proj_mem o hpq w)
+
 theorem harmonicL2Proj_eq_zero_iff (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     harmonicL2Proj o hpq w = 0 ↔ w ∈ (harmonicL2Submodule o hpq)ᗮ :=
   let _ := hasOrthogonalProjection_harmonicL2Submodule o hpq
   (harmonicL2Submodule o hpq).starProjection_apply_eq_zero_iff
+
 /-- `harmonicL2Proj` is norm-nonincreasing. -/
 theorem norm_harmonicL2Proj_le (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (w : TauCeti.HodgeL2 o hpq) : ‖harmonicL2Proj o hpq w‖ ≤ ‖w‖ :=
   let _ := hasOrthogonalProjection_harmonicL2Submodule o hpq
   (harmonicL2Submodule o hpq).norm_starProjection_apply_le w
+
 /-- Self-adjointness of `harmonicL2Proj`. -/
 theorem inner_harmonicL2Proj_left (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (u v : TauCeti.HodgeL2 o hpq) :
@@ -421,12 +439,14 @@ theorem isOrtho_harmonicL2Submodule_exactL2Submodule
     harmonicL2Submodule o hpq ⟂ exactL2Submodule o hpq :=
   Submodule.isOrtho_iff_inner_eq.2 fun _ hu _ hv ↦
     inner_eq_zero_of_mem_harmonic_of_mem_exact o hpq hu hv
+
 /-- Submodule orthogonality `harmonicL2Submodule o hpq ⟂ coexactL2Submodule o hpq`. -/
 theorem isOrtho_harmonicL2Submodule_coexactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
     harmonicL2Submodule o hpq ⟂ coexactL2Submodule o hpq :=
   Submodule.isOrtho_iff_inner_eq.2 fun _ hu _ hv ↦
     inner_eq_zero_of_mem_harmonic_of_mem_coexact o hpq hu hv
+
 /-- Submodule orthogonality `exactL2Submodule o hpq ⟂ coexactL2Submodule o hpq`. -/
 theorem isOrtho_exactL2Submodule_coexactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
@@ -439,11 +459,13 @@ theorem disjoint_harmonicL2Submodule_exactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
     Disjoint (harmonicL2Submodule o hpq) (exactL2Submodule o hpq) :=
   (isOrtho_harmonicL2Submodule_exactL2Submodule o hpq).disjoint
+
 /-- Disjointness of `harmonicL2Submodule o hpq` and `coexactL2Submodule o hpq`. -/
 theorem disjoint_harmonicL2Submodule_coexactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
     Disjoint (harmonicL2Submodule o hpq) (coexactL2Submodule o hpq) :=
   (isOrtho_harmonicL2Submodule_coexactL2Submodule o hpq).disjoint
+
 /-- Disjointness of `exactL2Submodule o hpq` and `coexactL2Submodule o hpq`. -/
 theorem disjoint_exactL2Submodule_coexactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
@@ -455,26 +477,31 @@ theorem disjoint_exactL2Submodule_coexactL2Submodule
     exactL2Proj o hpq (coexactL2Proj o hpq w) = 0 :=
   (exactL2Proj_eq_zero_iff o hpq _).2 <|
     (isOrtho_exactL2Submodule_coexactL2Submodule o hpq).symm.le (coexactL2Proj_mem o hpq w)
+
 @[simp] theorem exactL2Proj_harmonicL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     exactL2Proj o hpq (harmonicL2Proj o hpq w) = 0 :=
   (exactL2Proj_eq_zero_iff o hpq _).2 <|
     (isOrtho_harmonicL2Submodule_exactL2Submodule o hpq).le (harmonicL2Proj_mem o hpq w)
+
 @[simp] theorem coexactL2Proj_exactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     coexactL2Proj o hpq (exactL2Proj o hpq w) = 0 :=
   (coexactL2Proj_eq_zero_iff o hpq _).2 <|
     (isOrtho_exactL2Submodule_coexactL2Submodule o hpq).le (exactL2Proj_mem o hpq w)
+
 @[simp] theorem coexactL2Proj_harmonicL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     coexactL2Proj o hpq (harmonicL2Proj o hpq w) = 0 :=
   (coexactL2Proj_eq_zero_iff o hpq _).2 <|
     (isOrtho_harmonicL2Submodule_coexactL2Submodule o hpq).le (harmonicL2Proj_mem o hpq w)
+
 @[simp] theorem harmonicL2Proj_exactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     harmonicL2Proj o hpq (exactL2Proj o hpq w) = 0 :=
   (harmonicL2Proj_eq_zero_iff o hpq _).2 <|
     (isOrtho_harmonicL2Submodule_exactL2Submodule o hpq).symm.le (exactL2Proj_mem o hpq w)
+
 @[simp] theorem harmonicL2Proj_coexactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (w : TauCeti.HodgeL2 o hpq) :
     harmonicL2Proj o hpq (coexactL2Proj o hpq w) = 0 :=
@@ -628,12 +655,14 @@ theorem exactL2Proj_toH (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p 
     exactL2Proj o hpq (TauCeti.toH o hpq α) = TauCeti.toH o hpq
       (TauCeti.hodgeExactProj o hpq (TauCeti.hodgeDecomposition_sup_eq_top o hpq) α) :=
   (l2Hodge_components_toH o hpq α).1.symm
+
 /-- Compatibility of `coexactL2Proj` with `TauCeti.hodgeCoexactProj`. -/
 theorem coexactL2Proj_toH (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (α : TauCeti.SmoothForm I M ℝ p) :
     coexactL2Proj o hpq (TauCeti.toH o hpq α) = TauCeti.toH o hpq
       (TauCeti.hodgeCoexactProj o hpq (TauCeti.hodgeDecomposition_sup_eq_top o hpq) α) :=
   (l2Hodge_components_toH o hpq α).2.1.symm
+
 /-- Compatibility of `harmonicL2Proj` with `TauCeti.hodgeHarmonicProj`. -/
 theorem harmonicL2Proj_toH (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m)
     (α : TauCeti.SmoothForm I M ℝ p) :
@@ -701,6 +730,7 @@ theorem isClosed_exactL2Submodule_sup_harmonicL2Submodule
       Submodule ℝ (TauCeti.HodgeL2 o hpq)) : Set (TauCeti.HodgeL2 o hpq)) :=
   (orthogonal_coexactL2Submodule_eq_exact_sup_harmonic o hpq) ▸
     (coexactL2Submodule o hpq).isClosed_orthogonal
+
 /-- `coexactL2Submodule o hpq ⊔ harmonicL2Submodule o hpq` is closed. -/
 theorem isClosed_coexactL2Submodule_sup_harmonicL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
@@ -708,6 +738,7 @@ theorem isClosed_coexactL2Submodule_sup_harmonicL2Submodule
       Submodule ℝ (TauCeti.HodgeL2 o hpq)) : Set (TauCeti.HodgeL2 o hpq)) :=
   (orthogonal_exactL2Submodule_eq_coexact_sup_harmonic o hpq) ▸
     (exactL2Submodule o hpq).isClosed_orthogonal
+
 /-- `exactL2Submodule o hpq ⊔ coexactL2Submodule o hpq` is closed. -/
 theorem isClosed_exactL2Submodule_sup_coexactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) :
@@ -793,6 +824,7 @@ theorem map_hodgeStarL2_exactL2Submodule
   rw [exactL2Submodule_def, coexactL2Submodule_def, map_topologicalClosure_linearIsometryEquiv,
     ← Submodule.map_comp, comp_hodgeStarL2_toH, Submodule.map_comp,
     TauCeti.SmoothForm.map_hodgeStar_exactForms o hpq hqp]
+
 /-- The Hilbert Hodge star maps `coexactL2Submodule o hpq` onto `exactL2Submodule o hqp`. -/
 theorem map_hodgeStarL2_coexactL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) (hqp : q + p = m) :
@@ -801,6 +833,7 @@ theorem map_hodgeStarL2_coexactL2Submodule
   rw [coexactL2Submodule_def, exactL2Submodule_def, map_topologicalClosure_linearIsometryEquiv,
     ← Submodule.map_comp, comp_hodgeStarL2_toH, Submodule.map_comp,
     TauCeti.SmoothForm.map_hodgeStar_coexactForms o hpq]
+
 /-- The Hilbert Hodge star maps `harmonicL2Submodule o hpq` onto `harmonicL2Submodule o hqp`. -/
 theorem map_hodgeStarL2_harmonicL2Submodule
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) (hqp : q + p = m) :
@@ -825,12 +858,14 @@ theorem hodgeStarL2_mem_coexactL2Submodule_iff
     hodgeStarL2 o hpq hqp w ∈ coexactL2Submodule o hqp ↔ w ∈ exactL2Submodule o hpq := by
   rw [← map_hodgeStarL2_exactL2Submodule o hpq hqp, Submodule.mem_map]
   exact ⟨fun ⟨_, hu, h⟩ ↦ (hodgeStarL2 o hpq hqp).injective h ▸ hu, fun h ↦ ⟨w, h, rfl⟩⟩
+
 theorem hodgeStarL2_mem_exactL2Submodule_iff
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) (hqp : q + p = m)
     (w : TauCeti.HodgeL2 o hpq) :
     hodgeStarL2 o hpq hqp w ∈ exactL2Submodule o hqp ↔ w ∈ coexactL2Submodule o hpq := by
   rw [← map_hodgeStarL2_coexactL2Submodule o hpq hqp, Submodule.mem_map]
   exact ⟨fun ⟨_, hu, h⟩ ↦ (hodgeStarL2 o hpq hqp).injective h ▸ hu, fun h ↦ ⟨w, h, rfl⟩⟩
+
 theorem hodgeStarL2_mem_harmonicL2Submodule_iff
     (o : TauCeti.Manifold.Orientation I M (Fin m)) (hpq : p + q = m) (hqp : q + p = m)
     (w : TauCeti.HodgeL2 o hpq) :
@@ -864,12 +899,14 @@ theorem hodgeStarL2_harmonicL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m)
     hodgeStarL2 o hpq hqp (harmonicL2Proj o hpq w) =
       harmonicL2Proj o hqp (hodgeStarL2 o hpq hqp w) :=
   (l2Hodge_components_hodgeStarL2 o hpq hqp w).2.2
+
 /-- `hodgeStarL2` maps `exactL2Proj` to `coexactL2Proj`. -/
 theorem hodgeStarL2_exactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (hqp : q + p = m) (w : TauCeti.HodgeL2 o hpq) :
     hodgeStarL2 o hpq hqp (exactL2Proj o hpq w) =
       coexactL2Proj o hqp (hodgeStarL2 o hpq hqp w) :=
   (l2Hodge_components_hodgeStarL2 o hpq hqp w).2.1
+
 /-- `hodgeStarL2` maps `coexactL2Proj` to `exactL2Proj`. -/
 theorem hodgeStarL2_coexactL2Proj (o : TauCeti.Manifold.Orientation I M (Fin m))
     (hpq : p + q = m) (hqp : q + p = m) (w : TauCeti.HodgeL2 o hpq) :

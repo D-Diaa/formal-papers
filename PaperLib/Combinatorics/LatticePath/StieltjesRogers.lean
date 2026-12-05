@@ -60,6 +60,7 @@ paths `(0, 0) → (n, k)` with up-weight `1`, level-weight `γ i`, and down-weig
 `i ≥ 1` (`y' + 1 ↦ β (y' + 1)`, `β 0` dummy). -/
 def jacobiRogersPoly [CommSemiring R] (β γ : ℕ → R) (n k : ℕ) : R :=
   motzkinWeightSum γ (fun y ↦ match y with | 0 => 0 | y' + 1 => β (y' + 1)) n 0 k
+
 theorem jacobiRogersPoly_def [CommSemiring R] (β γ : ℕ → R) (n k : ℕ) : jacobiRogersPoly β γ n k =
     motzkinWeightSum γ (fun y ↦ match y with | 0 => 0 | y' + 1 => β (y' + 1)) n 0 k := (rfl)
 
@@ -68,6 +69,7 @@ paths `(0, 0) → (2n, 2k)` with down-weight `α i` at height `i ≥ 1` (`α 0` 
 def stieltjesRogersPoly [CommSemiring R] (α : ℕ → R) (n k : ℕ) : R :=
   motzkinWeightSum (fun _ ↦ 0) (fun y ↦ match y with | 0 => 0 | y' + 1 => α (y' + 1))
     (2 * n) 0 (2 * k)
+
 theorem stieltjesRogersPoly_def [CommSemiring R] (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersPoly α n k = motzkinWeightSum (fun _ ↦ 0)
       (fun y ↦ match y with | 0 => 0 | y' + 1 => α (y' + 1)) (2 * n) 0 (2 * k) := (rfl)
@@ -77,6 +79,7 @@ paths `(0, 0) → (2n + 1, 2k + 1)` with down-weight `α i` at height `i ≥ 1` 
 def stieltjesRogersSecondPoly [CommSemiring R] (α : ℕ → R) (n k : ℕ) : R :=
   motzkinWeightSum (fun _ ↦ 0) (fun y ↦ match y with | 0 => 0 | y' + 1 => α (y' + 1))
     (2 * n + 1) 0 (2 * k + 1)
+
 theorem stieltjesRogersSecondPoly_def [CommSemiring R] (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersSecondPoly α n k = motzkinWeightSum (fun _ ↦ 0)
       (fun y ↦ match y with | 0 => 0 | y' + 1 => α (y' + 1)) (2 * n + 1) 0 (2 * k + 1) := (rfl)
@@ -84,9 +87,11 @@ theorem stieltjesRogersSecondPoly_def [CommSemiring R] (α : ℕ → R) (n k : �
 private lemma jacobiRogersPoly_eq_motzkin [CommSemiring R] (β γ : ℕ → R) (n k : ℕ) :
     jacobiRogersPoly β γ n k = motzkinWeightSum γ β n 0 k := by
   rw [jacobiRogersPoly_def]; apply motzkinWeightSum_congr_succ; intro; rfl
+
 private lemma stieltjesRogersPoly_eq_motzkin [CommSemiring R] (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersPoly α n k = motzkinWeightSum (fun _ ↦ 0) α (2 * n) 0 (2 * k) := by
   rw [stieltjesRogersPoly_def]; apply motzkinWeightSum_congr_succ; intro; rfl
+
 private lemma stieltjesRogersSecondPoly_eq_motzkin [CommSemiring R] (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersSecondPoly α n k =
       motzkinWeightSum (fun _ ↦ 0) α (2 * n + 1) 0 (2 * k + 1) := by
@@ -97,31 +102,39 @@ variable [CommSemiring R]
 @[simp, grind =] theorem jacobiRogersPoly_zero (β γ : ℕ → R) (k : ℕ) :
     jacobiRogersPoly β γ 0 k = if k = 0 then 1 else 0 := by
   rw [jacobiRogersPoly_eq_motzkin, motzkinWeightSum_zero]; simp [eq_comm]
+
 @[simp, grind =] theorem stieltjesRogersPoly_zero (α : ℕ → R) (k : ℕ) :
     stieltjesRogersPoly α 0 k = if k = 0 then 1 else 0 := by
   rw [stieltjesRogersPoly_eq_motzkin, mul_zero, motzkinWeightSum_zero]; simp [eq_comm]
+
 @[simp, grind =] theorem stieltjesRogersSecondPoly_zero (α : ℕ → R) (k : ℕ) :
     stieltjesRogersSecondPoly α 0 k = if k = 0 then 1 else 0 := by
   rw [stieltjesRogersSecondPoly_eq_motzkin, mul_zero, zero_add]; by_cases hk : k = 0
   · subst hk; simpa using motzkinWeightSum_add_self (fun _ ↦ (0 : R)) α 1 0
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hk]
     exact motzkinWeightSum_eq_zero_of_lt _ _ (by omega)
+
 theorem jacobiRogersPoly_eq_zero_of_lt (β γ : ℕ → R) {n k : ℕ} (h : n < k) :
     jacobiRogersPoly β γ n k = 0 := by
   rw [jacobiRogersPoly_eq_motzkin]; exact motzkinWeightSum_eq_zero_of_lt _ _ (by omega)
+
 theorem stieltjesRogersPoly_eq_zero_of_lt (α : ℕ → R) {n k : ℕ} (h : n < k) :
     stieltjesRogersPoly α n k = 0 := by
   rw [stieltjesRogersPoly_eq_motzkin]; exact motzkinWeightSum_eq_zero_of_lt _ _ (by omega)
+
 theorem stieltjesRogersSecondPoly_eq_zero_of_lt (α : ℕ → R) {n k : ℕ} (h : n < k) :
     stieltjesRogersSecondPoly α n k = 0 := by
   rw [stieltjesRogersSecondPoly_eq_motzkin]; exact motzkinWeightSum_eq_zero_of_lt _ _ (by omega)
+
 @[simp, grind =] theorem jacobiRogersPoly_self (β γ : ℕ → R) (n : ℕ) :
     jacobiRogersPoly β γ n n = 1 := by
   rw [jacobiRogersPoly_eq_motzkin]; simpa using motzkinWeightSum_add_self γ β n 0
+
 @[simp, grind =] theorem stieltjesRogersPoly_self (α : ℕ → R) (n : ℕ) :
     stieltjesRogersPoly α n n = 1 := by
   rw [stieltjesRogersPoly_eq_motzkin]
   simpa using motzkinWeightSum_add_self (fun _ ↦ (0 : R)) α (2 * n) 0
+
 @[simp, grind =] theorem stieltjesRogersSecondPoly_self (α : ℕ → R) (n : ℕ) :
     stieltjesRogersSecondPoly α n n = 1 := by
   rw [stieltjesRogersSecondPoly_eq_motzkin]
@@ -131,20 +144,24 @@ theorem jacobiRogersPoly_succ_zero (β γ : ℕ → R) (n : ℕ) :
     jacobiRogersPoly β γ (n + 1) 0 =
       γ 0 * jacobiRogersPoly β γ n 0 + β 1 * jacobiRogersPoly β γ n 1 := by
   simp only [jacobiRogersPoly_eq_motzkin]; rw [motzkinWeightSum_succ_right, zero_add]
+
 theorem jacobiRogersPoly_succ_succ (β γ : ℕ → R) (n k : ℕ) :
     jacobiRogersPoly β γ (n + 1) (k + 1) = jacobiRogersPoly β γ n k +
       γ (k + 1) * jacobiRogersPoly β γ n (k + 1) +
       β (k + 2) * jacobiRogersPoly β γ n (k + 2) := by
   simp only [jacobiRogersPoly_eq_motzkin]; rw [motzkinWeightSum_succ_right]
+
 theorem stieltjesRogersSecondPoly_eq (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersSecondPoly α n k =
       stieltjesRogersPoly α n k + α (2 * k + 2) * stieltjesRogersPoly α n (k + 1) := by
   simp only [stieltjesRogersSecondPoly_eq_motzkin, stieltjesRogersPoly_eq_motzkin]
   rw [motzkinWeightSum_succ_right]; simp [show 2 * (k + 1) = 2 * k + 2 by omega]
+
 theorem stieltjesRogersPoly_succ_zero (α : ℕ → R) (n : ℕ) :
     stieltjesRogersPoly α (n + 1) 0 = α 1 * stieltjesRogersSecondPoly α n 0 := by
   simp only [stieltjesRogersPoly_eq_motzkin, stieltjesRogersSecondPoly_eq_motzkin]
   rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, motzkinWeightSum_succ_right]; simp
+
 theorem stieltjesRogersPoly_succ_succ (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersPoly α (n + 1) (k + 1) = stieltjesRogersSecondPoly α n k +
       α (2 * k + 3) * stieltjesRogersSecondPoly α n (k + 1) := by
@@ -236,16 +253,19 @@ theorem motzkinGeneratingSeries_coeff_eq_jacobiRogersPoly [CommRing R] (β γ : 
       jacobiRogersPoly β γ n 0 := by
   rw [coeff_motzkinGeneratingSeries, jacobiRogersPoly_def]; apply motzkinWeightSum_congr_succ
   intro; rfl
+
 theorem dyckGeneratingSeries_coeff_eq_stieltjesRogersPoly [CommRing R] (α : ℕ → R) (n : ℕ) :
     PowerSeries.coeff n (dyckGeneratingSeries (fun k ↦ α (k + 1))) =
       stieltjesRogersPoly α n 0 := by
   rw [coeff_dyckGeneratingSeries, stieltjesRogersPoly_def, mul_zero]
   apply motzkinWeightSum_congr_succ; intro; rfl
+
 theorem jFraction_eq_mk_jacobiRogersPoly [CommRing R] (β γ : ℕ → R) :
     PaperLib.PowerSeries.jFraction γ (fun k ↦ β (k + 1)) =
       PowerSeries.mk (fun n ↦ jacobiRogersPoly β γ n 0) := by
   rw [← motzkinGeneratingSeries_eq_jFraction]; ext n
   rw [PowerSeries.coeff_mk, motzkinGeneratingSeries_coeff_eq_jacobiRogersPoly]
+
 theorem sFraction_eq_mk_stieltjesRogersPoly [CommRing R] (α : ℕ → R) :
     PaperLib.PowerSeries.sFraction (fun k ↦ α (k + 1)) =
       PowerSeries.mk (fun n ↦ stieltjesRogersPoly α n 0) := by
@@ -341,32 +361,40 @@ variable {R : Type*} [CommSemiring R]
 
 /-- Semi-infinite unit lower triangular matrix `(J_{n, k})`. -/
 def jacobiRogersMatrix (β γ : ℕ → R) : ℕ → ℕ → R := fun n k ↦ jacobiRogersPoly β γ n k
+
 theorem jacobiRogersMatrix_def (β γ : ℕ → R) :
     jacobiRogersMatrix β γ = fun n k ↦ jacobiRogersPoly β γ n k := (rfl)
+
 @[simp, grind =] theorem jacobiRogersMatrix_apply (β γ : ℕ → R) (n k : ℕ) :
     jacobiRogersMatrix β γ n k = jacobiRogersPoly β γ n k := (rfl)
 
 /-- Semi-infinite unit lower triangular matrix `(S_{n, k})`. -/
 def stieltjesRogersMatrix (α : ℕ → R) : ℕ → ℕ → R := fun n k ↦ stieltjesRogersPoly α n k
+
 theorem stieltjesRogersMatrix_def (α : ℕ → R) :
     stieltjesRogersMatrix α = fun n k ↦ stieltjesRogersPoly α n k := (rfl)
+
 @[simp, grind =] theorem stieltjesRogersMatrix_apply (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersMatrix α n k = stieltjesRogersPoly α n k := (rfl)
 
 /-- Semi-infinite unit lower triangular matrix `(S'_{n, k})`. -/
 def stieltjesRogersSecondMatrix (α : ℕ → R) : ℕ → ℕ → R :=
   fun n k ↦ stieltjesRogersSecondPoly α n k
+
 theorem stieltjesRogersSecondMatrix_def (α : ℕ → R) :
     stieltjesRogersSecondMatrix α = fun n k ↦ stieltjesRogersSecondPoly α n k := (rfl)
+
 @[simp, grind =] theorem stieltjesRogersSecondMatrix_apply (α : ℕ → R) (n k : ℕ) :
     stieltjesRogersSecondMatrix α n k = stieltjesRogersSecondPoly α n k := (rfl)
 
 theorem isInfUnitLowerTriangular_jacobiRogersMatrix (β γ : ℕ → R) :
     Matrix.IsInfUnitLowerTriangular (jacobiRogersMatrix β γ) :=
   ⟨fun _ _ h ↦ jacobiRogersPoly_eq_zero_of_lt β γ h, fun i ↦ jacobiRogersPoly_self β γ i⟩
+
 theorem isInfUnitLowerTriangular_stieltjesRogersMatrix (α : ℕ → R) :
     Matrix.IsInfUnitLowerTriangular (stieltjesRogersMatrix α) :=
   ⟨fun _ _ h ↦ stieltjesRogersPoly_eq_zero_of_lt α h, fun i ↦ stieltjesRogersPoly_self α i⟩
+
 theorem isInfUnitLowerTriangular_stieltjesRogersSecondMatrix (α : ℕ → R) :
     Matrix.IsInfUnitLowerTriangular (stieltjesRogersSecondMatrix α) :=
   ⟨fun _ _ h ↦ stieltjesRogersSecondPoly_eq_zero_of_lt α h,
@@ -491,8 +519,10 @@ decreasing_by exact (Finset.mem_Ico.mp k.2).2
 
 private lemma infUnitLowerInv_of_lt (L : ℕ → ℕ → R) {i j : ℕ} (h : i < j) :
     infUnitLowerInv L i j = 0 := by rw [infUnitLowerInv]; simp only [h, ↓reduceIte]
+
 private lemma infUnitLowerInv_diag (L : ℕ → ℕ → R) (i : ℕ) :
     infUnitLowerInv L i i = 1 := by rw [infUnitLowerInv]; simp only [lt_irrefl i, ↓reduceIte]
+
 private lemma infUnitLowerInv_of_gt (L : ℕ → ℕ → R) {i j : ℕ} (h : j < i) :
     infUnitLowerInv L i j = -∑ k ∈ Finset.Ico j i, L i k * infUnitLowerInv L k j := by
   rw [infUnitLowerInv]; simp only [show ¬ i < j by omega, show ¬ i = j by omega, ↓reduceIte,
@@ -654,9 +684,11 @@ variable {R : Type*} [CommRing R]
 noncomputable def bivariateProdSum (d : ℕ → R) (F : ℕ → R⟦X⟧) : MvPowerSeries (Fin 2) R :=
   fun e ↦ ∑ k ∈ Finset.range (min (e 0) (e 1) + 1),
     d k * PowerSeries.coeff (e 0) (F k) * PowerSeries.coeff (e 1) (F k)
+
 theorem bivariateProdSum_def (d : ℕ → R) (F : ℕ → R⟦X⟧) :
     bivariateProdSum d F = fun e ↦ ∑ k ∈ Finset.range (min (e 0) (e 1) + 1),
       d k * PowerSeries.coeff (e 0) (F k) * PowerSeries.coeff (e 1) (F k) := (rfl)
+
 @[simp, grind =] theorem coeff_bivariateProdSum (d : ℕ → R) (F : ℕ → R⟦X⟧) (e : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff e (bivariateProdSum d F) = ∑ k ∈ Finset.range (min (e 0) (e 1) + 1),
       d k * PowerSeries.coeff (e 0) (F k) * PowerSeries.coeff (e 1) (F k) := (rfl)
@@ -699,11 +731,14 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 /-- Exponential generating series `egfSeries a = ∑_n a_n X^n / n!` in `R⟦X⟧`. -/
 noncomputable def egfSeries (a : ℕ → R) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) * a n
+
 theorem egfSeries_def (a : ℕ → R) :
     egfSeries a = PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) * a n := (rfl)
+
 @[simp, grind =] theorem coeff_egfSeries (a : ℕ → R) (n : ℕ) :
     PowerSeries.coeff n (egfSeries a) = algebraMap ℚ R (1 / (n.factorial : ℚ)) * a n :=
   PowerSeries.coeff_mk n _
+
 @[simp, grind =] theorem constantCoeff_egfSeries (a : ℕ → R) :
     PowerSeries.constantCoeff (egfSeries a) = a 0 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_egfSeries]; simp

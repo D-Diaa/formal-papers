@@ -47,11 +47,13 @@ private lemma sum_fin_two_pow_succ {M : Type*} [AddCommMonoid M] (n : ℕ)
   refine Finset.sum_congr rfl fun k _ ↦ ?_; rw [Fin.sum_univ_two]; congr 1
   · congr 1; ext; simp [finProdFinEquiv]
   · congr 1; ext; simp [finProdFinEquiv]; omega
+
 private lemma sum_fin_two_pow_cast (n : ℕ) :
     ∑ k : Fin (2 ^ n), ((k : ℕ) : ℝ) = (2 : ℝ) ^ n * ((2 : ℝ) ^ n - 1) / 2 := by
   have h := congrArg (Nat.cast : ℕ → ℝ) (Finset.sum_range_id_mul_two (2 ^ n))
   rw [← Fin.sum_univ_eq_sum_range (fun k ↦ k) (2 ^ n)] at h
   push_cast [Nat.cast_sub (Nat.one_le_two_pow (n := n))] at h; linarith
+
 /-- **Exact midpoint refinement step formula for `RoughPath.dyadicItoStepTwo`**. -/
 theorem dyadicItoStepTwo_succ_sub {Ω ι : Type*} (n : ℕ) (X : ℝ≥0 → Ω → ι → ℝ)
     (s t : ℝ≥0) (ω : Ω) (i j : ι) :
@@ -83,6 +85,7 @@ private lemma integral_mul_sub_eq_zero_of_le {B : ℝ≥0 → Ω → ℝ} (hB : 
     ((hmeas d).sub (hmeas c)).aestronglyMeasurable,
     integral_sub (hB.integrable_eval d) (hB.integrable_eval c),
     hB.integral_eval d, hB.integral_eval c, sub_zero, mul_zero]
+
 private lemma integral_sq_add_two_mul {u v : Ω → ℝ} (hu : MemLp u 2 P) (hv : MemLp v 2 P)
     (hc : ℝ) : ∫ ω, ((u ω) ^ 2 + (v ω) ^ 2 + hc * (u ω * v ω)) ∂P =
       (∫ ω, (u ω) ^ 2 ∂P) + (∫ ω, (v ω) ^ 2 ∂P) + hc * ∫ ω, u ω * v ω ∂P := by
@@ -91,6 +94,7 @@ private lemma integral_sq_add_two_mul {u v : Ω → ℝ} (hu : MemLp u 2 P) (hv 
   have huv : Integrable (fun ω ↦ u ω * v ω) P := hu.integrable_mul hv
   have hu2v2 : Integrable (fun ω ↦ (u ω) ^ 2 + (v ω) ^ 2) P := hu2.add hv2
   rw [integral_add hu2v2 (huv.const_mul hc), integral_add hu2 hv2, integral_const_mul]
+
 private lemma integral_mul_sub_of_memLp {u v : Ω → ℝ} (hu : MemLp u 2 P) (hv : MemLp v 2 P) :
     ∫ ω, u ω * (v ω - u ω) ∂P =
       (1 / 2 : ℝ) * ((∫ ω, (v ω) ^ 2 ∂P) - (∫ ω, (u ω) ^ 2 ∂P) - ∫ ω, (v ω - u ω) ^ 2 ∂P) := by
@@ -100,6 +104,7 @@ private lemma integral_mul_sub_of_memLp {u v : Ω → ℝ} (hu : MemLp u 2 P) (h
   rw [integral_congr_ae (.of_forall fun ω ↦ show u ω * (v ω - u ω) =
       (1 / 2 : ℝ) * (((v ω) ^ 2 - (u ω) ^ 2) - (v ω - u ω) ^ 2) by ring),
     integral_const_mul, integral_sub hdiff hvu2, integral_sub hv2 hu2]
+
 private lemma integral_finsetSum_sq_of_orthogonal {α : Type*} (s : Finset α) {f : α → Ω → ℝ}
     (hf : ∀ a ∈ s, MemLp (f a) 2 P) (horth : ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ∫ ω, f a ω * f b ω ∂P = 0) :
     ∫ ω, (∑ a ∈ s, f a ω) ^ 2 ∂P = ∑ a ∈ s, ∫ ω, (f a ω) ^ 2 ∂P := by
@@ -110,6 +115,7 @@ private lemma integral_finsetSum_sq_of_orthogonal {α : Type*} (s : Finset α) {
       fun a ha b hb hab ↦ by
         simpa only [real_inner_eq_re_inner, RCLike.inner_apply, conj_trivial, RCLike.re_to_real]
           using horth b hb a ha hab.symm
+
 private lemma integral_finsetSum_mul_finsetSum_eq_zero {α β : Type*} (s : Finset α) (t : Finset β)
     {f : α → Ω → ℝ} {g : β → Ω → ℝ} (hf : ∀ a ∈ s, MemLp (f a) 2 P)
     (hg : ∀ b ∈ t, MemLp (g b) 2 P) (horth : ∀ a ∈ s, ∀ b ∈ t, ∫ ω, f a ω * g b ω ∂P = 0) :
@@ -121,14 +127,17 @@ private lemma integral_finsetSum_mul_finsetSum_eq_zero {α β : Type*} (s : Fins
   exact (integral_congr_ae (.of_forall fun ω ↦ Finset.mul_sum t (g · ω) (f a ω))).trans
     ((integral_finsetSum t fun b hb ↦ (hf a ha).integrable_mul (hg b hb)).trans
       (Finset.sum_eq_zero fun b hb ↦ horth a ha b hb))
+
 private lemma tendsto_inv_two_pow : Tendsto (fun n : ℕ ↦ ((2 : ℝ) ^ n)⁻¹) atTop (𝓝 0) := by
   simpa only [inv_pow] using tendsto_pow_atTop_nhds_zero_of_lt_one
     (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num : (2 : ℝ)⁻¹ < 1)
+
 private noncomputable def itoMidpointTerm (p : ℕ) (X : ℝ≥0 → Ω → ι → ℝ) (s t : ℝ≥0)
     (i j : ι) (k : Fin (2 ^ p)) (ω : Ω) : ℝ :=
   (X (nnrealDyadicNode (p + 1) s t ⟨2 * k.1 + 1, by have := k.2; rw [pow_succ]; omega⟩) ω i -
     X (nnrealDyadicNode p s t k.castSucc) ω i) * (X (nnrealDyadicNode p s t k.succ) ω j -
     X (nnrealDyadicNode (p + 1) s t ⟨2 * k.1 + 1, by have := k.2; rw [pow_succ]; omega⟩) ω j)
+
 private lemma exists_lp_limit_of_cauchy {f : ℕ → Ω → ℝ} (hf : ∀ n, MemLp (f n) 2 P) {C : ℝ}
     (hC : 0 ≤ C) (hmom : ∀ n, ∫ ω, (f n ω) ^ 2 ∂P = (1 - ((2 : ℝ) ^ n)⁻¹) * C)
     (hdiff : ∀ n m, n ≤ m → ∫ ω, (f m ω - f n ω) ^ 2 ∂P = (((2 : ℝ) ^ n)⁻¹ - ((2 : ℝ) ^ m)⁻¹) * C) :
@@ -156,6 +165,7 @@ private lemma exists_lp_limit_of_cauchy {f : ℕ → Ω → ℝ} (hf : ∀ n, Me
   have hrhs : Tendsto (fun n : ℕ ↦ (1 - ((2 : ℝ) ^ n)⁻¹) * C) atTop (𝓝 C) := by
     simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub tendsto_inv_two_pow).mul_const C
   exact ⟨L, hL, tendsto_nhds_unique ((hL.norm).pow 2) (by simpa only [hseq] using hrhs)⟩
+
 private lemma memLp_two_mul_of_four {u v : Ω → ℝ} (hu : MemLp u 4 P) (hv : MemLp v 4 P) :
     MemLp (fun ω ↦ u ω * v ω) 2 P := by
   have hdom : Integrable (fun ω ↦ (1 / 2 : ℝ) * (‖u ω‖ ^ 4 + ‖v ω‖ ^ 4)) P :=
@@ -198,6 +208,7 @@ private lemma integral_cross_rect_eq_zero (hmeas : ∀ t i, Measurable (fun ω �
   · rw [integral_mul_sub_eq_zero_of_le (hW j) (fun t ↦ hmeas t j) h1 h2 h3, mul_zero]
   · rw [integral_congr_ae (.of_forall fun _ ↦ mul_comm (X d₁ _ j - X c₁ _ j) _),
       integral_mul_sub_eq_zero_of_le (hW j) (fun t ↦ hmeas t j) h1 h2 h3, mul_zero]
+
 private lemma integral_cross_swap_eq_zero (hmeas : ∀ t i, Measurable (fun ω ↦ X t ω i))
     (hindep : iIndepFun (fun i ω t ↦ X t ω i) P) {i j : ι} (hij : i ≠ j)
     {a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : ℝ≥0}
@@ -207,6 +218,7 @@ private lemma integral_cross_swap_eq_zero (hmeas : ∀ t i, Measurable (fun ω �
          ((X b₂ ω j - X a₂ ω j) * (X d₂ ω i - X c₂ ω i)) ∂P = 0 := by
   simpa only [mul_comm (X b₂ _ j - X a₂ _ j)] using
     integral_cross_rect_eq_zero hW hmeas hindep hij h
+
 private lemma memLp_two_mul_sub_of_ne (hindep : iIndepFun (fun i ω t ↦ X t ω i) P)
     {i j : ι} (hij : i ≠ j) {a b c d : ℝ≥0} (hab : a ≤ b) (hcd : c ≤ d) :
     MemLp (fun ω ↦ (X b ω i - X a ω i) * (X d ω j - X c ω j)) 2 P ∧
@@ -228,25 +240,30 @@ private lemma memLp_two_mul_sub_of_ne (hindep : iIndepFun (fun i ω t ↦ X t ω
     hind.integral_fun_mul_eq_mul_integral hfi.integrable_sq.aestronglyMeasurable
       hfj.integrable_sq.aestronglyMeasurable,
     (hW i).integral_sq_sub_of_le hab, (hW j).integral_sq_sub_of_le hcd]
+
 private lemma memLp_four_sub (a b : ℝ≥0) (i : ι) : MemLp (fun ω ↦ X b ω i - X a ω i) 4 P :=
   ((hW i).hasLaw_sub b a).memLp (memLp_id_gaussianReal' 4 (by norm_num))
+
 /-- **$L^2(\mathbb{P})$-integrability of off-diagonal `RoughPath.dyadicItoStepTwo`**. -/
 theorem memLp_dyadicItoStepTwo (hindep : iIndepFun (fun i ω t ↦ X t ω i) P) (n : ℕ) (s t : ℝ≥0)
     {i j : ι} (hij : i ≠ j) : MemLp (fun ω ↦ dyadicItoStepTwo n X s t ω i j) 2 P :=
   memLp_finsetSum Finset.univ fun k _ ↦
     (memLp_two_mul_sub_of_ne hW hindep hij (le_nnrealDyadicNode n s t k.castSucc)
       (monotone_nnrealDyadicNode n s t (Fin.castSucc_le_succ k))).1
+
 /-- **$L^2(\mathbb{P})$-integrability of off-diagonal `RoughPath.dyadicLevyArea`**. -/
 theorem memLp_dyadicLevyArea (hindep : iIndepFun (fun i ω t ↦ X t ω i) P) (n : ℕ) (s t : ℝ≥0)
     {i j : ι} (hij : i ≠ j) : MemLp (fun ω ↦ dyadicLevyArea n X s t ω i j) 2 P := by
   rw [funext fun ω ↦ dyadicLevyArea_eq_sub_dyadicItoStepTwo n X s t ω i j]
   exact ((memLp_dyadicItoStepTwo hW hindep n s t hij).sub
     (memLp_dyadicItoStepTwo hW hindep n s t hij.symm)).const_mul (1 / 2 : ℝ)
+
 /-- **Entrywise $L^2(\mathbb{P})$-integrability of `RoughPath.dyadicItoStepTwo`** for all $i, j$. -/
 theorem memLp_dyadicItoStepTwo_all (n : ℕ) (s t : ℝ≥0) (i j : ι) :
     MemLp (fun ω ↦ dyadicItoStepTwo n X s t ω i j) 2 P := memLp_finsetSum Finset.univ fun k _ ↦
     memLp_two_mul_of_four (memLp_four_sub hW s (nnrealDyadicNode n s t k.castSucc) i)
       (memLp_four_sub hW (nnrealDyadicNode n s t k.castSucc) (nnrealDyadicNode n s t k.succ) j)
+
 /-- **Entrywise $L^2(\mathbb{P})$-integrability of `RoughPath.dyadicStratStepTwo`** for all
 coordinates $i, j$. -/
 theorem memLp_dyadicStratStepTwo_all (n : ℕ) (s t : ℝ≥0) (i j : ι) :
@@ -256,16 +273,19 @@ theorem memLp_dyadicStratStepTwo_all (n : ℕ) (s t : ℝ≥0) (i j : ι) :
         ((memLp_four_sub hW (nnrealDyadicNode n s t k.castSucc)
           (nnrealDyadicNode n s t k.succ) i).const_mul (1 / 2 : ℝ)))
       (memLp_four_sub hW (nnrealDyadicNode n s t k.castSucc) (nnrealDyadicNode n s t k.succ) j)
+
 private lemma memLp_stratDiag (s t : ℝ≥0) (i : ι) :
     MemLp (fun ω ↦ (1 / 2 : ℝ) * (X t ω i - X s ω i) ^ 2) 2 P := by
   simpa only [sq] using
     (memLp_two_mul_of_four (memLp_four_sub hW s t i) (memLp_four_sub hW s t i)).const_mul
       (1 / 2 : ℝ)
+
 private lemma memLp_itoDiag (s t : ℝ≥0) (i : ι) :
     MemLp (fun ω ↦ (1 / 2 : ℝ) * (X t ω i - X s ω i) ^ 2 -
       (1 / 2 : ℝ) * ((t : ℝ) - (s : ℝ))) 2 P := by
   have : IsProbabilityMeasure P := ((hW i).hasLaw_eval 0).isProbabilityMeasure
   exact (memLp_stratDiag hW s t i).sub (memLp_const _)
+
 /-- **Wong–Zakai diagonal mean-square covariation error** for $s \le t$. -/
 theorem integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo_diag (n : ℕ) {s t : ℝ≥0} (hst : s ≤ t)
     (i : ι) : ∫ ω, (dyadicStratStepTwo n X s t ω i i - dyadicItoStepTwo n X s t ω i i -
@@ -281,6 +301,7 @@ theorem integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo_diag (n : ℕ) {s t 
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_pow, Nat.cast_ofNat]
   have h2 : (2 : ℝ) ^ n ≠ 0 := pow_ne_zero n two_ne_zero; field_simp [h2]; ring
+
 /-- **Wong–Zakai diagonal Itô $L^2(\mathbb{P})$ convergence** for $s \le t$. -/
 theorem tendsto_integral_sq_dyadicItoStepTwo_diag {s t : ℝ≥0} (hst : s ≤ t) (i : ι) :
     Tendsto (fun n : ℕ ↦ ∫ ω, (dyadicItoStepTwo n X s t ω i i -
@@ -294,6 +315,7 @@ theorem tendsto_integral_sq_dyadicItoStepTwo_diag {s t : ℝ≥0} (hst : s ≤ t
       dsimp only; rw [dyadicStratStepTwo_diag n X hst ω i]; ring)
   simp_rw [heq]
   simpa using (tendsto_inv_two_pow.const_mul (1 / 2 : ℝ)).mul_const (((t : ℝ) - (s : ℝ)) ^ 2)
+
 private lemma memLp_and_sq_itoMidpointTerm (hindep : iIndepFun (fun i ω t ↦ X t ω i) P) (p : ℕ)
     {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) (k : Fin (2 ^ p)) :
     MemLp (itoMidpointTerm p X s t i j k) 2 P ∧ ∫ ω, (itoMidpointTerm p X s t i j k ω) ^ 2 ∂P =
@@ -337,6 +359,7 @@ theorem integral_dyadicItoStepTwo_eq_zero (n : ℕ) (s t : ℝ≥0) {i j : ι} (
     (((hmeas _ j).sub (hmeas _ j)).aestronglyMeasurable),
     integral_sub ((hW j).integrable_eval _) ((hW j).integrable_eval _),
     (hW j).integral_eval, (hW j).integral_eval, sub_zero, mul_zero]
+
 /-- **Centering of off-diagonal `RoughPath.dyadicLevyArea`**. -/
 theorem integral_dyadicLevyArea_eq_zero (n : ℕ) (s t : ℝ≥0) {i j : ι} (hij : i ≠ j) :
     ∫ ω, dyadicLevyArea n X s t ω i j ∂P = 0 := by
@@ -347,6 +370,7 @@ theorem integral_dyadicLevyArea_eq_zero (n : ℕ) (s t : ℝ≥0) {i j : ι} (hi
       ((memLp_dyadicItoStepTwo hW hindep n s t hij.symm).integrable one_le_two),
     integral_dyadicItoStepTwo_eq_zero hW hmeas hindep n s t hij,
     integral_dyadicItoStepTwo_eq_zero hW hmeas hindep n s t hij.symm, sub_self, mul_zero]
+
 /-- **Exact second moment of off-diagonal `RoughPath.dyadicItoStepTwo`** ($s \le t$, $i \ne j$). -/
 theorem integral_sq_dyadicItoStepTwo (n : ℕ) {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ∫ ω, (dyadicItoStepTwo n X s t ω i j) ^ 2 ∂P =
@@ -368,6 +392,7 @@ theorem integral_sq_dyadicItoStepTwo (n : ℕ) {s t : ℝ≥0} (hst : s ≤ t) {
       (fun hgt ↦ integral_cross_rect_eq_zero hW hmeas hindep hij (Or.inr <| Or.inr <| Or.inr
         ⟨hmono (Fin.castSucc_le_succ l), hmono (Fin.succ_le_castSucc_iff.mpr hgt),
          hmono (Fin.castSucc_le_succ k)⟩))
+
 /-- **Exact $L^2(\mathbb{P})$ Cauchy difference for off-diagonal `RoughPath.dyadicItoStepTwo`**. -/
 theorem integral_sq_dyadicItoStepTwo_sub {n m : ℕ} (hnm : n ≤ m) {s t : ℝ≥0} (hst : s ≤ t)
     {i j : ι} (hij : i ≠ j) :
@@ -424,6 +449,7 @@ theorem integral_sq_dyadicItoStepTwo_sub {n m : ℕ} (hnm : n ≤ m) {s t : ℝ�
         rw [integral_congr_ae (.of_forall fun _ ↦ mul_comm _ _)]; exact hlt_zero hgt),
     Finset.sum_congr rfl fun p _ ↦ hstep p, ← Finset.sum_mul,
     Finset.sum_Ico_sub (fun p ↦ -(((2 : ℝ) ^ p)⁻¹)) hnm]; ring
+
 /-- **Refinement $L^2(\mathbb{P})$-orthogonality for off-diagonal `RoughPath.dyadicItoStepTwo`**. -/
 theorem integral_dyadicItoStepTwo_mul_sub_eq_zero {n m : ℕ} (hnm : n ≤ m) {s t : ℝ≥0} (hst : s ≤ t)
     {i j : ι} (hij : i ≠ j) : ∫ ω, dyadicItoStepTwo n X s t ω i j *
@@ -433,6 +459,7 @@ theorem integral_dyadicItoStepTwo_mul_sub_eq_zero {n m : ℕ} (hnm : n ≤ m) {s
     integral_sq_dyadicItoStepTwo hW hmeas hindep m hst hij,
     integral_sq_dyadicItoStepTwo hW hmeas hindep n hst hij,
     integral_sq_dyadicItoStepTwo_sub hW hmeas hindep hnm hst hij]; ring
+
 /-- **Transpose orthogonality of off-diagonal `RoughPath.dyadicItoStepTwo`** for $i \ne j$. -/
 theorem integral_dyadicItoStepTwo_mul_swap_eq_zero (n : ℕ) (s t : ℝ≥0) {i j : ι} (hij : i ≠ j) :
     ∫ ω, dyadicItoStepTwo n X s t ω i j * dyadicItoStepTwo n X s t ω j i ∂P = 0 := by
@@ -449,6 +476,7 @@ theorem integral_dyadicItoStepTwo_mul_swap_eq_zero (n : ℕ) (s t : ℝ≥0) {i 
       (fun hlk ↦ integral_cross_swap_eq_zero hW hmeas hindep hij (Or.inr <| Or.inr <| Or.inr
         ⟨le_nnrealDyadicNode n s t l.castSucc,
          hmono (Fin.castSucc_le_castSucc_iff.mpr hlk.le), hmono (Fin.castSucc_le_succ k)⟩))
+
 private lemma integral_diff_dyadicItoStepTwo_mul_swap_eq_zero {n m : ℕ} (hnm : n ≤ m)
     {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ∫ ω, (dyadicItoStepTwo m X s t ω i j - dyadicItoStepTwo n X s t ω i j) *
@@ -497,6 +525,7 @@ private lemma integral_diff_dyadicItoStepTwo_mul_swap_eq_zero {n m : ℕ} (hnm :
         ⟨hp (Fin.mk_le_mk.mpr (by omega)), hp (Fin.mk_le_mk.mpr (by omega)),
          hp (Fin.mk_le_mk.mpr (by omega))⟩))
   · rw [integral_congr_ae (.of_forall fun _ ↦ mul_comm _ _)]; exact hlt hij.symm hqp r k
+
 /-- **Exact second moment of off-diagonal `RoughPath.dyadicLevyArea`** ($s \le t$, $i \ne j$). -/
 theorem integral_sq_dyadicLevyArea (n : ℕ) {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ∫ ω, (dyadicLevyArea n X s t ω i j) ^ 2 ∂P =
@@ -510,6 +539,7 @@ theorem integral_sq_dyadicLevyArea (n : ℕ) {s t : ℝ≥0} (hst : s ≤ t) {i 
     integral_sq_dyadicItoStepTwo hW hmeas hindep n hst hij,
     integral_sq_dyadicItoStepTwo hW hmeas hindep n hst hij.symm,
     integral_dyadicItoStepTwo_mul_swap_eq_zero hW hmeas hindep n s t hij]; ring
+
 /-- **Exact $L^2(\mathbb{P})$ Cauchy difference for off-diagonal `RoughPath.dyadicLevyArea`**. -/
 theorem integral_sq_dyadicLevyArea_sub {n m : ℕ} (hnm : n ≤ m) {s t : ℝ≥0} (hst : s ≤ t)
     {i j : ι} (hij : i ≠ j) :
@@ -529,6 +559,7 @@ theorem integral_sq_dyadicLevyArea_sub {n m : ℕ} (hnm : n ≤ m) {s t : ℝ≥
     integral_sq_dyadicItoStepTwo_sub hW hmeas hindep hnm hst hij,
     integral_sq_dyadicItoStepTwo_sub hW hmeas hindep hnm hst hij.symm,
     integral_diff_dyadicItoStepTwo_mul_swap_eq_zero hW hmeas hindep hnm hst hij]; ring
+
 /-- **Refinement $L^2(\mathbb{P})$-orthogonality for off-diagonal `RoughPath.dyadicLevyArea`**. -/
 theorem integral_dyadicLevyArea_mul_sub_eq_zero {n m : ℕ} (hnm : n ≤ m) {s t : ℝ≥0} (hst : s ≤ t)
     {i j : ι} (hij : i ≠ j) : ∫ ω, dyadicLevyArea n X s t ω i j *
@@ -538,6 +569,7 @@ theorem integral_dyadicLevyArea_mul_sub_eq_zero {n m : ℕ} (hnm : n ≤ m) {s t
     integral_sq_dyadicLevyArea hW hmeas hindep m hst hij,
     integral_sq_dyadicLevyArea hW hmeas hindep n hst hij,
     integral_sq_dyadicLevyArea_sub hW hmeas hindep hnm hst hij]; ring
+
 private lemma exists_itoOffDiagStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ∃ L : Lp ℝ 2 P, Tendsto (fun n ↦ (memLp_dyadicItoStepTwo hW hindep n s t hij).toLp
       (fun ω ↦ dyadicItoStepTwo n X s t ω i j)) atTop (𝓝 L) ∧
@@ -545,19 +577,23 @@ private lemma exists_itoOffDiagStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) {i j : 
   exists_lp_limit_of_cauchy (fun n ↦ memLp_dyadicItoStepTwo hW hindep n s t hij) (by positivity)
     (fun n ↦ by rw [integral_sq_dyadicItoStepTwo hW hmeas hindep n hst hij]; ring)
     (fun n m hnm ↦ by rw [integral_sq_dyadicItoStepTwo_sub hW hmeas hindep hnm hst hij]; ring)
+
 /-- **Limiting off-diagonal Itô step-two element in `Lp ℝ 2 P`**. -/
 noncomputable def itoOffDiagStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     Lp ℝ 2 P := (exists_itoOffDiagStepTwoLp hW hmeas hindep hst hij).choose
+
 /-- **$L^2(\mathbb{P})$ convergence of off-diagonal `RoughPath.dyadicItoStepTwo`**. -/
 theorem tendsto_toLp_dyadicItoStepTwo {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     Tendsto (fun n ↦ (memLp_dyadicItoStepTwo hW hindep n s t hij).toLp
       (fun ω ↦ dyadicItoStepTwo n X s t ω i j)) atTop
       (𝓝 (itoOffDiagStepTwoLp hW hmeas hindep hst hij)) :=
   (exists_itoOffDiagStepTwoLp hW hmeas hindep hst hij).choose_spec.1
+
 /-- **Exact squared $L^2(\mathbb{P})$ norm of `RoughPath.itoOffDiagStepTwoLp`**. -/
 theorem norm_sq_itoOffDiagStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ‖itoOffDiagStepTwoLp hW hmeas hindep hst hij‖ ^ 2 = (1 / 2 : ℝ) * ((t : ℝ) - (s : ℝ)) ^ 2 :=
   (exists_itoOffDiagStepTwoLp hW hmeas hindep hst hij).choose_spec.2
+
 /-- **Exact $L^2(\mathbb{P})$ norm of `RoughPath.itoOffDiagStepTwoLp`**. -/
 @[simp] theorem norm_itoOffDiagStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ‖itoOffDiagStepTwoLp hW hmeas hindep hst hij‖ = ((t : ℝ) - (s : ℝ)) / √2 := by
@@ -566,6 +602,7 @@ theorem norm_sq_itoOffDiagStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (
     rw [div_pow, Real.sq_sqrt zero_le_two]; ring] at hsq
   rwa [sq_eq_sq₀ (norm_nonneg _)
     (div_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hst)) (Real.sqrt_nonneg 2))] at hsq
+
 private lemma exists_levyAreaOffDiagLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ∃ L : Lp ℝ 2 P, Tendsto (fun n ↦ (memLp_dyadicLevyArea hW hindep n s t hij).toLp
       (fun ω ↦ dyadicLevyArea n X s t ω i j)) atTop (𝓝 L) ∧
@@ -573,19 +610,23 @@ private lemma exists_levyAreaOffDiagLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι
   exists_lp_limit_of_cauchy (fun n ↦ memLp_dyadicLevyArea hW hindep n s t hij) (by positivity)
     (fun n ↦ by rw [integral_sq_dyadicLevyArea hW hmeas hindep n hst hij]; ring)
     (fun n m hnm ↦ by rw [integral_sq_dyadicLevyArea_sub hW hmeas hindep hnm hst hij]; ring)
+
 /-- **Limiting off-diagonal Brownian Lévy area in `Lp ℝ 2 P`**. -/
 noncomputable def levyAreaOffDiagLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     Lp ℝ 2 P := (exists_levyAreaOffDiagLp hW hmeas hindep hst hij).choose
+
 /-- **$L^2(\mathbb{P})$ convergence of off-diagonal `RoughPath.dyadicLevyArea`**. -/
 theorem tendsto_toLp_dyadicLevyArea {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     Tendsto (fun n ↦ (memLp_dyadicLevyArea hW hindep n s t hij).toLp
       (fun ω ↦ dyadicLevyArea n X s t ω i j)) atTop
       (𝓝 (levyAreaOffDiagLp hW hmeas hindep hst hij)) :=
   (exists_levyAreaOffDiagLp hW hmeas hindep hst hij).choose_spec.1
+
 /-- **Exact squared $L^2(\mathbb{P})$ norm of `RoughPath.levyAreaOffDiagLp`**. -/
 theorem norm_sq_levyAreaOffDiagLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ‖levyAreaOffDiagLp hW hmeas hindep hst hij‖ ^ 2 = (1 / 4 : ℝ) * ((t : ℝ) - (s : ℝ)) ^ 2 :=
   (exists_levyAreaOffDiagLp hW hmeas hindep hst hij).choose_spec.2
+
 /-- **Exact $L^2(\mathbb{P})$ norm of `RoughPath.levyAreaOffDiagLp`**. -/
 @[simp] theorem norm_levyAreaOffDiagLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     ‖levyAreaOffDiagLp hW hmeas hindep hst hij‖ = ((t : ℝ) - (s : ℝ)) / 2 := by
@@ -593,6 +634,7 @@ theorem norm_sq_levyAreaOffDiagLp {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hi
   rw [show (1 / 4 : ℝ) * ((t : ℝ) - (s : ℝ)) ^ 2 = (((t : ℝ) - (s : ℝ)) / 2) ^ 2 by ring] at hsq
   rwa [sq_eq_sq₀ (norm_nonneg _)
     (div_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hst)) zero_le_two)] at hsq
+
 /-- **Wong–Zakai off-diagonal mean-square covariation error** for $s \le t$ and $i \ne j$. -/
 theorem integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo_offDiag (n : ℕ) {s t : ℝ≥0}
     (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
@@ -618,6 +660,7 @@ theorem integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo_offDiag (n : ℕ) {s
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_pow, Nat.cast_ofNat]
   have h2 : (2 : ℝ) ^ n ≠ 0 := pow_ne_zero n two_ne_zero; field_simp [h2]
+
 /-- **Unified Wong–Zakai mean-square covariation error** across all $(i, j)$ for $s \le t$. -/
 theorem integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo (n : ℕ) {s t : ℝ≥0} (hst : s ≤ t)
     (i j : ι) : ∫ ω, (dyadicStratStepTwo n X s t ω i j - dyadicItoStepTwo n X s t ω i j -
@@ -629,6 +672,7 @@ theorem integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo (n : ℕ) {s t : ℝ
     exact integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo_diag hW n hst i
   · simp only [hij, ↓reduceIte, sub_zero]
     exact integral_sq_dyadicStratStepTwo_sub_dyadicItoStepTwo_offDiag hW hmeas hindep n hst hij
+
 /-- **Wong–Zakai off-diagonal Stratonovich $L^2(\mathbb{P})$ convergence** ($s \le t$). -/
 theorem tendsto_toLp_dyadicStratStepTwo_offDiag {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     Tendsto (fun n ↦ (memLp_dyadicStratStepTwo_all hW n s t i j).toLp
@@ -655,26 +699,31 @@ theorem tendsto_toLp_dyadicStratStepTwo_offDiag {s t : ℝ≥0} (hst : s ≤ t) 
       (Real.continuous_sqrt.tendsto 0).comp hsq
   simpa only [u, v, add_sub_cancel, add_zero] using
     (tendsto_toLp_dyadicItoStepTwo hW hmeas hindep hst hij).add hdiff
+
 /-- **Limiting entrywise Itô step-two element in `Lp ℝ 2 P`** across all $(i, j)$ for $s \le t$. -/
 noncomputable def itoStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) (i j : ι) : Lp ℝ 2 P := by classical
   exact if hij : i = j then (memLp_itoDiag hW s t i).toLp
       (fun ω ↦ (1 / 2 : ℝ) * (X t ω i - X s ω i) ^ 2 - (1 / 2 : ℝ) * ((t : ℝ) - (s : ℝ)))
     else itoOffDiagStepTwoLp hW hmeas hindep hst hij
+
 /-- **Limiting entrywise Stratonovich step-two element in `Lp ℝ 2 P`** across all $(i, j)$. -/
 noncomputable def stratStepTwoLp {s t : ℝ≥0} (hst : s ≤ t) (i j : ι) : Lp ℝ 2 P := by classical
   exact if hij : i = j then
       (memLp_stratDiag hW s t i).toLp (fun ω ↦ (1 / 2 : ℝ) * (X t ω i - X s ω i) ^ 2)
     else itoOffDiagStepTwoLp hW hmeas hindep hst hij
+
 /-- Off-diagonal agreement of `RoughPath.itoStepTwoLp` with `RoughPath.itoOffDiagStepTwoLp`. -/
 theorem itoStepTwoLp_of_ne {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     itoStepTwoLp hW hmeas hindep hst i j = itoOffDiagStepTwoLp hW hmeas hindep hst hij := by
   classical
   dsimp only [itoStepTwoLp]; simp only [hij, ↓reduceDIte]
+
 /-- Off-diagonal agreement of `RoughPath.stratStepTwoLp` with `RoughPath.itoOffDiagStepTwoLp`. -/
 theorem stratStepTwoLp_of_ne {s t : ℝ≥0} (hst : s ≤ t) {i j : ι} (hij : i ≠ j) :
     stratStepTwoLp hW hmeas hindep hst i j = itoOffDiagStepTwoLp hW hmeas hindep hst hij := by
   classical
   dsimp only [stratStepTwoLp]; simp only [hij, ↓reduceDIte]
+
 /-- Diagonal almost-everywhere characterization of `RoughPath.itoStepTwoLp`. -/
 theorem coeFn_itoStepTwoLp_diag {s t : ℝ≥0} (hst : s ≤ t) (i : ι) :
     (itoStepTwoLp hW hmeas hindep hst i i : Ω → ℝ) =ᵐ[P]
@@ -684,6 +733,7 @@ theorem coeFn_itoStepTwoLp_diag {s t : ℝ≥0} (hst : s ≤ t) (i : ι) :
       (fun ω ↦ (1 / 2 : ℝ) * (X t ω i - X s ω i) ^ 2 - (1 / 2 : ℝ) * ((t : ℝ) - (s : ℝ))) := by
     dsimp only [itoStepTwoLp]; simp only [↓reduceDIte]
   rw [heq]; exact (memLp_itoDiag hW s t i).coeFn_toLp
+
 /-- Diagonal almost-everywhere characterization of `RoughPath.stratStepTwoLp`. -/
 theorem coeFn_stratStepTwoLp_diag {s t : ℝ≥0} (hst : s ≤ t) (i : ι) :
     (stratStepTwoLp hW hmeas hindep hst i i : Ω → ℝ) =ᵐ[P]
@@ -692,6 +742,7 @@ theorem coeFn_stratStepTwoLp_diag {s t : ℝ≥0} (hst : s ≤ t) (i : ι) :
       (memLp_stratDiag hW s t i).toLp (fun ω ↦ (1 / 2 : ℝ) * (X t ω i - X s ω i) ^ 2) := by
     dsimp only [stratStepTwoLp]; simp only [↓reduceDIte]
   rw [heq]; exact (memLp_stratDiag hW s t i).coeFn_toLp
+
 /-- **Entrywise Itô $L^2(\mathbb{P})$ convergence** across all $(i, j)$ for $s \le t$. -/
 theorem tendsto_toLp_dyadicItoStepTwo_all {s t : ℝ≥0} (hst : s ≤ t) (i j : ι) :
     Tendsto (fun n ↦ (memLp_dyadicItoStepTwo_all hW n s t i j).toLp
@@ -717,6 +768,7 @@ theorem tendsto_toLp_dyadicItoStepTwo_all {s t : ℝ≥0} (hst : s ≤ t) (i j :
       (Real.continuous_sqrt.tendsto 0).comp hsq
   · exact itoStepTwoLp_of_ne hW hmeas hindep hst hij ▸
       tendsto_toLp_dyadicItoStepTwo hW hmeas hindep hst hij
+
 /-- **Entrywise Wong–Zakai Stratonovich $L^2(\mathbb{P})$ convergence** across all $(i, j)$. -/
 theorem tendsto_toLp_dyadicStratStepTwo_all {s t : ℝ≥0} (hst : s ≤ t) (i j : ι) :
     Tendsto (fun n ↦ (memLp_dyadicStratStepTwo_all hW n s t i j).toLp
@@ -731,6 +783,7 @@ theorem tendsto_toLp_dyadicStratStepTwo_all {s t : ℝ≥0} (hst : s ≤ t) (i j
     simp_rw [hconst]; exact tendsto_const_nhds
   · rw [stratStepTwoLp_of_ne hW hmeas hindep hst hij]
     exact tendsto_toLp_dyadicStratStepTwo_offDiag hW hmeas hindep hst hij
+
 /-- **Wong–Zakai Stratonovich–Itô drift identity in `Lp ℝ 2 P`** across all $(i, j)$ for $s \le t$:
 $\mathbb{W}^{\mathrm{Strat}}_{i j}(s, t) = \mathbb{W}^{\mathrm{It\hat{o}}}_{i j}(s, t) +
 \frac{1}{2}(t - s)\,\delta_{i j}$. -/
@@ -765,16 +818,21 @@ private lemma hasLaw_gaussianReal_of_tendsto_L2 {Ω : Type*} {mΩ : MeasurableSp
     ((continuous_const.gaussianReal continuous_id).tendsto v₀).comp hv
   exact ⟨(Lp.stronglyMeasurable G).aemeasurable, by
     simpa using congrArg ProbabilityMeasure.toMeasure (tendsto_nhds_unique h1 h2)⟩
+
 private noncomputable abbrev stdGaussSeqMeasure : Measure (ℕ → ℝ) :=
   Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1
+
 private lemma hasLaw_eval_stdGaussSeqMeasure (n : ℕ) :
     HasLaw (fun ω : ℕ → ℝ ↦ ω n) (gaussianReal 0 1) stdGaussSeqMeasure :=
   ⟨(measurable_pi_apply n).aemeasurable, Measure.infinitePi_map_eval _ n⟩
+
 private noncomputable def stdGaussCoordL2 (n : ℕ) : Lp ℝ 2 stdGaussSeqMeasure :=
   (hasLaw_eval_stdGaussSeqMeasure n).hasGaussianLaw.memLp_two.toLp fun ω ↦ ω n
+
 private lemma coeFn_stdGaussCoordL2 (n : ℕ) :
     (stdGaussCoordL2 n : (ℕ → ℝ) → ℝ) =ᵐ[stdGaussSeqMeasure] fun ω ↦ ω n :=
   (hasLaw_eval_stdGaussSeqMeasure n).hasGaussianLaw.memLp_two.coeFn_toLp
+
 private lemma orthonormal_stdGaussCoordL2 : Orthonormal ℝ stdGaussCoordL2 := by
   rw [orthonormal_iff_ite]; intro i j; rw [L2.inner_def]
   have hc : ∫ ω, inner ℝ (stdGaussCoordL2 i ω) (stdGaussCoordL2 j ω) ∂stdGaussSeqMeasure =
@@ -791,10 +849,12 @@ private lemma orthonormal_stdGaussCoordL2 : Orthonormal ℝ stdGaussCoordL2 := b
         _).indepFun hij).integral_fun_mul_eq_mul_integral
         (measurable_pi_apply i).aestronglyMeasurable (measurable_pi_apply j).aestronglyMeasurable,
       (hasLaw_eval_stdGaussSeqMeasure i).integral_eq, integral_id_gaussianReal, zero_mul]
+
 private noncomputable def wienerChaosMap :
     Lp ℝ 2 (volume : Measure ℝ) →ₗᵢ[ℝ] Lp ℝ 2 stdGaussSeqMeasure :=
   orthonormal_stdGaussCoordL2.orthogonalFamily.linearIsometry.comp
     (hermiteHilbertBasis ℝ).repr.toLinearIsometry
+
 private lemma hasLaw_wienerChaosMap (f : Lp ℝ 2 (volume : Measure ℝ)) :
     HasLaw (wienerChaosMap f : (ℕ → ℝ) → ℝ) (gaussianReal 0 (‖f‖ ^ 2).toNNReal)
       stdGaussSeqMeasure := by
@@ -836,10 +896,13 @@ private lemma hasLaw_wienerChaosMap (f : Lp ℝ 2 (volume : Measure ℝ)) :
         variance_id_gaussianReal, NNReal.coe_one, mul_one]
   exact (HasLaw.mk (by rw [hraw.map_eq_gaussianReal, hmean, hvar])
     (aemeasurable := hraw.aemeasurable)).congr hae
+
 private lemma volume_Ioc_ne_top (t : ℝ≥0) : (volume : Measure ℝ) (Ioc (0 : ℝ) t) ≠ ∞ := by
   rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top
+
 private noncomputable def indIocLp (t : ℝ≥0) : Lp ℝ 2 (volume : Measure ℝ) :=
   indicatorConstLp 2 measurableSet_Ioc (volume_Ioc_ne_top t) (1 : ℝ)
+
 private lemma isPreBrownianReal_wienerChaos :
     IsPreBrownianReal (fun t ω ↦ (wienerChaosMap (indIocLp t) : (ℕ → ℝ) → ℝ) ω)
       stdGaussSeqMeasure := by
@@ -883,6 +946,7 @@ private lemma isPreBrownianReal_wienerChaos :
       Set.Ioc_inter_Ioc, max_self, Measure.real_def, Real.volume_Ioc, sub_zero,
       ENNReal.toReal_ofReal (le_min s.coe_nonneg t.coe_nonneg),
       min_eq_left (NNReal.coe_le_coe.mpr hst)]
+
 /-- **Active non-vacuity witness**: a measurable two-dimensional independent pre-Brownian process
 whose level-$1$ planar Lévy area on $[0, 1]$ has second moment $\frac{1}{8}$. -/
 theorem exists_two_dim_independent_preBrownian_witness :

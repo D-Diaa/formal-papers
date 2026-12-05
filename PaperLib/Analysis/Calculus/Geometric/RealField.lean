@@ -72,39 +72,58 @@ theorem toReal_injective : Function.Injective toReal := by
 
 /-- Geometric zero `0_G = 1`. -/
 instance : Zero GeomReal := ⟨mk 1 zero_lt_one⟩
+
 /-- Geometric one `1_G = exp 1`. -/
 instance : One GeomReal := ⟨mk (Real.exp 1) (Real.exp_pos 1)⟩
+
 /-- Geometric addition `x ⊕ y = x * y`. -/
 instance : Add GeomReal := ⟨fun x y ↦ mk (x.val * y.val) (mul_pos x.pos y.pos)⟩
+
 /-- Geometric negation `⊖ x = x⁻¹`. -/
 instance : Neg GeomReal := ⟨fun x ↦ mk x.val⁻¹ (inv_pos.2 x.pos)⟩
+
 /-- Geometric subtraction `x ⊖ y = x / y`. -/
 instance : Sub GeomReal := ⟨fun x y ↦ mk (x.val / y.val) (div_pos x.pos y.pos)⟩
+
 /-- Geometric multiplication `x ⊙ y = exp (log x * log y)`. -/
 instance : Mul GeomReal :=
   ⟨fun x y ↦ mk (Real.exp (Real.log x.val * Real.log y.val)) (Real.exp_pos _)⟩
+
 /-- Geometric multiplicative inverse `x⁻¹_G = exp ((log x)⁻¹)`. -/
 instance : Inv GeomReal := ⟨fun x ↦ mk (Real.exp (Real.log x.val)⁻¹) (Real.exp_pos _)⟩
 
 @[simp] theorem val_mk (v : ℝ) (hv : 0 < v) : (mk v hv).val = v := rfl
+
 @[simp] theorem val_zero : (0 : GeomReal).val = 1 := rfl
+
 @[simp] theorem val_one : (1 : GeomReal).val = Real.exp 1 := rfl
+
 @[simp] theorem val_add (x y : GeomReal) : (x + y).val = x.val * y.val := rfl
+
 @[simp] theorem val_neg (x : GeomReal) : (-x).val = x.val⁻¹ := rfl
+
 @[simp] theorem val_sub (x y : GeomReal) : (x - y).val = x.val / y.val := rfl
+
 @[simp] theorem val_mul (x y : GeomReal) :
     (x * y).val = Real.exp (Real.log x.val * Real.log y.val) := rfl
+
 @[simp] theorem val_inv (x : GeomReal) : (x⁻¹).val = Real.exp (Real.log x.val)⁻¹ := rfl
 
 @[simp] theorem toReal_zero : (0 : GeomReal).toReal = 0 := by simp [toReal_def]
+
 @[simp] theorem toReal_one : (1 : GeomReal).toReal = 1 := by simp [toReal_def]
+
 @[simp] theorem toReal_add (x y : GeomReal) : (x + y).toReal = x.toReal + y.toReal := by
   simp [toReal_def, Real.log_mul x.pos.ne' y.pos.ne']
+
 @[simp] theorem toReal_neg (x : GeomReal) : (-x).toReal = -x.toReal := by simp [toReal_def]
+
 @[simp] theorem toReal_sub (x y : GeomReal) : (x - y).toReal = x.toReal - y.toReal := by
   simp [toReal_def, Real.log_div x.pos.ne' y.pos.ne']
+
 @[simp] theorem toReal_mul (x y : GeomReal) : (x * y).toReal = x.toReal * y.toReal := by
   simp [toReal_def]
+
 @[simp] theorem toReal_inv (x : GeomReal) : (x⁻¹).toReal = (x.toReal)⁻¹ := by simp [toReal_def]
 
 private lemma val_exp_toReal (x : GeomReal) : Real.exp x.toReal = x.val :=
@@ -164,6 +183,7 @@ instance : LinearOrder GeomReal :=
   LinearOrder.lift' GeomReal.val val_injective
 
 @[simp] theorem val_le_val {x y : GeomReal} : x.val ≤ y.val ↔ x ≤ y := Iff.rfl
+
 @[simp] theorem val_lt_val {x y : GeomReal} : x.val < y.val ↔ x < y := Iff.rfl
 
 @[simp]
@@ -189,7 +209,9 @@ def ofReal : ℝ →+*o GeomReal where
   monotone' _ _ h := Real.exp_le_exp.2 h
 
 @[simp] theorem val_ofReal (r : ℝ) : (ofReal r).val = Real.exp r := rfl
+
 @[simp] theorem toReal_ofReal (r : ℝ) : (ofReal r).toReal = r := by simp [toReal_def]
+
 @[simp] theorem ofReal_toReal (x : GeomReal) : ofReal x.toReal = x := by
   ext; simp [val_exp_toReal]
 
@@ -208,6 +230,7 @@ def expOrderRingIso : ℝ ≃+*o GeomReal where
   map_le_map_iff' := Real.exp_le_exp
 
 @[simp] theorem expOrderRingIso_apply (r : ℝ) : expOrderRingIso r = ofReal r := rfl
+
 @[simp] theorem expOrderRingIso_symm_apply (x : GeomReal) : expOrderRingIso.symm x = x.toReal := rfl
 
 /-- Geometric real scalar multiplication `(r : ℝ) • x = ⟨x.val ^ r, _⟩`. -/
@@ -232,8 +255,10 @@ instance : Algebra ℝ GeomReal where
 instance : Norm GeomReal := ⟨fun x ↦ |Real.log x.val|⟩
 
 @[simp] theorem norm_def_log (x : GeomReal) : ‖x‖ = |Real.log x.val| := rfl
+
 /-- Express the norm on `GeomReal` as `|x.toReal|`. -/
 theorem norm_eq_abs_toReal (x : GeomReal) : ‖x‖ = |x.toReal| := rfl
+
 /-- The geometric norm of `ofReal r` equals `|r|`. -/
 theorem norm_ofReal (r : ℝ) : ‖ofReal r‖ = |r| := by simp
 
@@ -285,6 +310,7 @@ def expHomeo : ℝ ≃ₜ GeomReal where
     exact fun ε hε ↦ ⟨ε, hε, fun {y} h ↦ h⟩
 
 @[simp] theorem expHomeo_apply (r : ℝ) : expHomeo r = ofReal r := rfl
+
 @[simp] theorem expHomeo_symm_apply (x : GeomReal) : expHomeo.symm x = x.toReal := rfl
 
 /-- `GeomReal.ofReal` is an isometry `ℝ → GeomReal`. -/

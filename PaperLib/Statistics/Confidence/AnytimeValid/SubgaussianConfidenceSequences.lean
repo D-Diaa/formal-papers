@@ -197,6 +197,7 @@ theorem isEProcess_subgaussianExpSupermartingale
         | ℱ n] ≤ᵐ[P] 1) :
     IsEProcess (subgaussianExpSupermartingale S V lam) ℱ P :=
   (isTestSupermartingale_subgaussianExpSupermartingale hS_adp hV_adp hS0 hV0 hint hcond).isEProcess
+
 private lemma stronglyAdapted_finset_sum_prev {ℱ : Filtration ℕ mΩ} {Y : ℕ → Ω → ℝ}
     (hY : ∀ n, StronglyMeasurable[ℱ (n + 1)] (Y n)) :
     StronglyAdapted ℱ fun m ω ↦ ∑ k ∈ Finset.range m, Y k ω := fun _ ↦
@@ -298,8 +299,10 @@ private lemma measurableSet_pos_interval_cs {m : MeasurableSpace Ω} {f g r : Ω
     MeasurableSet[m] ({ω | 0 < g ω}ᶜ ∪ {ω | |f ω / g ω - c| ≤ r ω}) :=
   (measurableSet_lt measurable_const hg).compl.union
     (measurableSet_le (continuous_abs.measurable.comp ((hf.div hg).sub measurable_const)) hr)
+
 private lemma mem_Icc_sub_add_iff {a b r : ℝ} : a ∈ Set.Icc (b - r) (b + r) ↔ |b - a| ≤ r := by
   rw [Set.mem_Icc, abs_sub_le_iff]; constructor <;> intro ⟨h1, h2⟩ <;> constructor <;> linarith
+
 /-- Robbins' normal-mixture process
 `M_τ(n, ω) = √(τ / (V n ω + τ)) * exp ((S n ω) ^ 2 / (2 * (V n ω + τ)))`,
 obtained by mixing `subgaussianExpSupermartingale S V lam` over `lam ~ N(0, 1 / τ)`. -/
@@ -333,8 +336,10 @@ theorem gaussianMixtureProcess_nonneg (S V : ℕ → Ω → ℝ) (τ : ℝ) (n :
 
 private noncomputable def invPrecisionNNReal (τ : ℝ) (hτ : 0 < τ) : ℝ≥0 :=
   ⟨τ⁻¹, inv_nonneg.mpr hτ.le⟩
+
 private lemma invPrecisionNNReal_ne_zero {τ : ℝ} (hτ : 0 < τ) : invPrecisionNNReal τ hτ ≠ 0 :=
   fun h ↦ (inv_pos.mpr hτ).ne' (congrArg NNReal.toReal h)
+
 private lemma gaussian_mixture_integrand_eq {s v τ : ℝ} (hτ : 0 < τ) (hv : 0 ≤ v) (lam : ℝ) :
     gaussianPDFReal 0 (invPrecisionNNReal τ hτ) lam * Real.exp (lam * s - lam ^ 2 / 2 * v) =
       ((Real.sqrt (2 * Real.pi * (1 / τ)))⁻¹ * Real.exp (s ^ 2 / (2 * (v + τ)))) *
@@ -351,6 +356,7 @@ private lemma gaussian_mixture_integrand_eq {s v τ : ℝ} (hτ : 0 < τ) (hv : 
           Real.exp (-((v + τ) / 2) * (lam - s / (v + τ)) ^ 2) := by
     rw [← Real.exp_add, ← Real.exp_add]; congr 1; field_simp [hvt, hτ.ne']; ring
   rw [one_div, mul_assoc, hexp, ← mul_assoc]
+
 private lemma integrable_subgaussianExp_gaussianReal {s v τ : ℝ} (hτ : 0 < τ) (hv : 0 ≤ v) :
     Integrable (fun lam : ℝ ↦ Real.exp (lam * s - lam ^ 2 / 2 * v))
       (gaussianReal 0 (invPrecisionNNReal τ hτ)) := by
@@ -408,6 +414,7 @@ theorem gaussianMixtureProcess_eq_mixtureProcess (S V : ℕ → Ω → ℝ) {τ 
   rw [← ofReal_integral_eq_lintegral_ofReal hint hnn,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn),
     gaussianMixtureProcess_eq_integral S V hτ hV]; rfl
+
 private lemma measurable_uncurry_subgaussianExpSupermartingale
     {ℱ : Filtration ℕ mΩ} {P : Measure Ω} {S V : ℕ → Ω → ℝ}
     (hM : ∀ lam : ℝ, IsTestSupermartingale (subgaussianExpSupermartingale S V lam) ℱ P) (n : ℕ) :
@@ -528,6 +535,7 @@ theorem mem_gaussianMixtureMeanCS_iff {S_obs V : ℕ → Ω → ℝ} {τ α : �
   split_ifs with hV
   · simpa only [hV, true_implies] using mem_Icc_sub_add_iff
   · simp [hV]
+
 private lemma gaussianMixtureProcess_ge_of_notMem {S_obs V : ℕ → Ω → ℝ} {τ α θ : ℝ}
     {t : ℕ} {ω : Ω} (hτ : 0 < τ) (hα : 0 < α) (hα1 : α ≤ 1)
     (hnot : θ ∉ gaussianMixtureMeanCS S_obs V τ α t ω) :
@@ -707,6 +715,7 @@ theorem mem_stitchedLILConfidenceSeq_iff {S_obs V : ℕ → Ω → ℝ} {α : �
   split_ifs with hV
   · simpa only [hV, true_implies] using mem_Icc_sub_add_iff
   · simp [hV]
+
 private lemma measurable_stitchedLog {m : MeasurableSpace Ω} {f : Ω → ℝ}
     (hf : Measurable[m] f) (β : ℝ) : Measurable[m] (fun ω ↦ stitchedLog (f ω) β) := by
   simp_rw [stitchedLog_def]; exact (Real.measurable_log.comp
@@ -1114,11 +1123,13 @@ private def iidNaturalFiltration (α : Type*) [mα : MeasurableSpace α] :
   seq n := ⨆ (k : ℕ) (_ : k < n), MeasurableSpace.comap (fun ω : ℕ → α ↦ ω k) mα
   mono' _ _ hij := biSup_mono fun _ hk ↦ lt_of_lt_of_le hk hij
   le' _ := iSup₂_le fun k _ ↦ Measurable.comap_le (measurable_pi_apply k)
+
 private lemma stronglyMeasurable_eval_iidNaturalFiltration {α : Type*} [MeasurableSpace α]
     {f : α → ℝ} (hf : Measurable f) (n : ℕ) :
     StronglyMeasurable[iidNaturalFiltration α (n + 1)] (fun ω : ℕ → α ↦ f (ω n)) :=
   (hf.comp ((comap_measurable (fun ω : ℕ → α ↦ ω n)).mono
     (le_iSup₂_of_le n (Nat.lt_succ_self n) le_rfl) le_rfl)).stronglyMeasurable
+
 private lemma condExp_eval_infinitePi {α : Type*} [mα : MeasurableSpace α]
     (ν : Measure α) [IsProbabilityMeasure ν] {f : α → ℝ} (hf : Measurable f) (n : ℕ) :
     (Measure.infinitePi (fun _ : ℕ ↦ ν))[fun ω : ℕ → α ↦ f (ω n) | iidNaturalFiltration α n]
@@ -1141,6 +1152,7 @@ private lemma condExp_eval_infinitePi {α : Type*} [mα : MeasurableSpace α]
       integral_map (measurable_pi_apply n).aemeasurable hf.aestronglyMeasurable]
   filter_upwards [hce] with ω hω
   exact hω.trans hint_eq
+
 private lemma infinitePi_const_ne {α : Type*} [mα : MeasurableSpace α]
     {ν₁ ν₂ : Measure α} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (s : Set α) (hne : ν₁ s ≠ ν₂ s) :
@@ -1153,9 +1165,11 @@ private lemma infinitePi_const_ne {α : Type*} [mα : MeasurableSpace α]
 
 private noncomputable def rademacherMeasure (θ : ℝ) : Measure ℝ :=
   bernoulliMeasure (θ + 1) (θ - 1) ⟨1 / 2, by norm_num⟩
+
 private instance instIsProbabilityMeasureRademacher (θ : ℝ) :
     IsProbabilityMeasure (rademacherMeasure θ) := by
   dsimp only [rademacherMeasure]; infer_instance
+
 private lemma rademacher_infinitePi_ne : Measure.infinitePi (fun _ : ℕ ↦ rademacherMeasure 0) ≠
       Measure.infinitePi (fun _ : ℕ ↦ rademacherMeasure 1) := by
   refine infinitePi_const_ne {1} (fun h ↦ ?_)
@@ -1165,6 +1179,7 @@ private lemma rademacher_infinitePi_ne : Measure.infinitePi (fun _ : ℕ ↦ rad
     bernoulliMeasure_apply_of_notMem_of_notMem _ (measurableSet_singleton 1) (by norm_num)
       (by norm_num)] at h
   have hreal := congrArg ENNReal.toReal h; norm_num at hreal
+
 private lemma isTestSupermartingale_rademacher (θ lam : ℝ) : IsTestSupermartingale
       (subgaussianExpSupermartingale
         (fun t ω ↦ (∑ k ∈ Finset.range t, ω k) - θ * (t : ℝ)) (fun t _ ↦ (t : ℝ)) lam)
@@ -1248,26 +1263,31 @@ theorem exists_nontrivial_stitched_iteratedLog_confidenceSequence :
 
 private noncomputable def bernoulliBoolMeasure (θ : Set.Icc (0 : ℝ) 1) : Measure Bool :=
   bernoulliMeasure true false θ
+
 private instance instIsProbabilityMeasureBernoulliBool (θ : Set.Icc (0 : ℝ) 1) :
     IsProbabilityMeasure (bernoulliBoolMeasure θ) := by
   dsimp only [bernoulliBoolMeasure]; infer_instance
+
 private lemma bernoulliBool_infinitePi_ne :
     Measure.infinitePi (fun _ : ℕ ↦ bernoulliBoolMeasure ⟨0, by norm_num⟩) ≠
       Measure.infinitePi (fun _ : ℕ ↦ bernoulliBoolMeasure ⟨1, by norm_num⟩) := by
   refine infinitePi_const_ne {true} (fun h ↦ ?_)
   simp only [bernoulliBoolMeasure, bernoulliMeasure_apply _ (measurableSet_singleton true)] at h
   norm_num at h
+
 private lemma bernoulliBool_X_meas (n : ℕ) :
     StronglyMeasurable[iidNaturalFiltration Bool (n + 1)]
       (fun ω : ℕ → Bool ↦ if ω n then (1 : ℝ) else 0) :=
   stronglyMeasurable_eval_iidNaturalFiltration
     (f := fun b : Bool ↦ if b then (1 : ℝ) else 0) Measurable.of_discrete n
+
 private lemma bernoulliBool_X_int (θ : Set.Icc (0 : ℝ) 1) (n : ℕ) :
     Integrable (fun ω : ℕ → Bool ↦ if ω n then (1 : ℝ) else 0)
       (Measure.infinitePi (fun _ : ℕ ↦ bernoulliBoolMeasure θ)) :=
   (integrable_const (1 : ℝ)).mono'
     ((bernoulliBool_X_meas n).mono ((iidNaturalFiltration Bool).le (n + 1))).aestronglyMeasurable
     (Eventually.of_forall fun ω ↦ by split_ifs <;> norm_num)
+
 private lemma bernoulliBool_condExp (θ : Set.Icc (0 : ℝ) 1) (n : ℕ) :
     (Measure.infinitePi (fun _ : ℕ ↦ bernoulliBoolMeasure θ))[
       fun ω : ℕ → Bool ↦ if ω n then (1 : ℝ) else 0 | iidNaturalFiltration Bool n]

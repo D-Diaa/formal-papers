@@ -48,34 +48,44 @@ variable {k : ℕ} {V α : Type*}
 permutations `σ : Equiv.Perm (Fin k)`. -/
 def IsSymmetricTupleFun (w : (Fin k → V) → α) : Prop :=
   ∀ (x : Fin k → V) (σ : Equiv.Perm (Fin k)), w (x ∘ σ) = w x
+
 lemma isSymmetricTupleFun_def (w : (Fin k → V) → α) :
     IsSymmetricTupleFun w ↔ ∀ (x : Fin k → V) (σ : Equiv.Perm (Fin k)), w (x ∘ σ) = w x := by rfl
+
 /-- Characterization of `IsSymmetricTupleFun` by coordinate-permutation invariance. -/
 @[grind =] theorem isSymmetricTupleFun_iff (w : (Fin k → V) → α) :
     IsSymmetricTupleFun w ↔ ∀ (x : Fin k → V) (σ : Equiv.Perm (Fin k)), w (x ∘ σ) = w x := by rfl
+
 /-- Applying a coordinate permutation preserves a symmetric `k`-tuple function. -/
 theorem IsSymmetricTupleFun.comp_perm {w : (Fin k → V) → α} (hw : IsSymmetricTupleFun w)
     (x : Fin k → V) (σ : Equiv.Perm (Fin k)) : w (x ∘ σ) = w x := hw x σ
+
 /-- Every constant `k`-tuple function is symmetric. -/
 @[simp] theorem isSymmetricTupleFun_const (c : α) : IsSymmetricTupleFun (fun _ : Fin k → V ↦ c) :=
   fun _ _ ↦ rfl
+
 /-- The zero `k`-tuple function is symmetric. -/
 @[simp] theorem isSymmetricTupleFun_zero [Zero α] : IsSymmetricTupleFun (0 : (Fin k → V) → α) :=
   fun _ _ ↦ rfl
+
 /-- Pointwise negation preserves `IsSymmetricTupleFun`. -/
 theorem IsSymmetricTupleFun.neg [Neg α] {w : (Fin k → V) → α} (hw : IsSymmetricTupleFun w) :
     IsSymmetricTupleFun (-w) := fun x σ ↦ congrArg Neg.neg (hw x σ)
+
 /-- Pointwise addition preserves `IsSymmetricTupleFun`. -/
 theorem IsSymmetricTupleFun.add [Add α] {w₁ w₂ : (Fin k → V) → α} (hw₁ : IsSymmetricTupleFun w₁)
     (hw₂ : IsSymmetricTupleFun w₂) : IsSymmetricTupleFun (w₁ + w₂) :=
   fun x σ ↦ congrArg₂ (· + ·) (hw₁ x σ) (hw₂ x σ)
+
 /-- Pointwise subtraction preserves `IsSymmetricTupleFun`. -/
 theorem IsSymmetricTupleFun.sub [Sub α] {w₁ w₂ : (Fin k → V) → α} (hw₁ : IsSymmetricTupleFun w₁)
     (hw₂ : IsSymmetricTupleFun w₂) : IsSymmetricTupleFun (w₁ - w₂) :=
   fun x σ ↦ congrArg₂ (· - ·) (hw₁ x σ) (hw₂ x σ)
+
 /-- Subtracting a constant from a symmetric `k`-tuple function yields a symmetric function. -/
 theorem IsSymmetricTupleFun.sub_const [Sub α] {w : (Fin k → V) → α} (hw : IsSymmetricTupleFun w)
     (c : α) : IsSymmetricTupleFun (fun x ↦ w x - c) := hw.sub (isSymmetricTupleFun_const c)
+
 /-- Pointwise scalar multiplication preserves `IsSymmetricTupleFun`. -/
 theorem IsSymmetricTupleFun.smul {R : Type*} [SMul R α] (c : R) {w : (Fin k → V) → α}
     (hw : IsSymmetricTupleFun w) : IsSymmetricTupleFun (c • w) :=
@@ -97,57 +107,78 @@ variable {k : ℕ} {V : Type*}
 /-- Membership in `H.edgeSet` is preserved under coordinate permutations. -/
 theorem isSymm (H : SymUniform k V) {x : Fin k → V} (hx : x ∈ H.edgeSet)
     (σ : Equiv.Perm (Fin k)) : (x ∘ σ) ∈ H.edgeSet := H.isSymm' hx σ
+
 @[simp, grind =] theorem mem_comp_perm_iff (H : SymUniform k V) (x : Fin k → V)
     (σ : Equiv.Perm (Fin k)) : x ∘ σ ∈ H.edgeSet ↔ x ∈ H.edgeSet := by
   refine ⟨fun h ↦ ?_, fun h ↦ H.isSymm h σ⟩
   have h' := H.isSymm h σ.symm; have heq : (x ∘ σ) ∘ σ.symm = x := by funext i; simp
   rwa [heq] at h'
+
 /-- The empty symmetric `k`-uniform tuple hypergraph on `V`. -/
 def empty (k : ℕ) (V : Type*) : SymUniform k V := ⟨∅, fun _ hx _ ↦ hx.elim⟩
+
 lemma empty_def (k : ℕ) (V : Type*) : empty k V = ⟨∅, fun _ hx _ ↦ hx.elim⟩ := by rfl
+
 @[simp, grind =] theorem edgeSet_empty : (empty k V).edgeSet = ∅ := by rfl
+
 /-- The complete symmetric `k`-uniform tuple hypergraph on `V`, containing every `k`-tuple. -/
 def complete (k : ℕ) (V : Type*) : SymUniform k V := ⟨Set.univ, fun _ _ _ ↦ trivial⟩
+
 lemma complete_def (k : ℕ) (V : Type*) : complete k V = ⟨Set.univ, fun _ _ _ ↦ trivial⟩ := by rfl
+
 @[simp, grind =] theorem edgeSet_complete : (complete k V).edgeSet = Set.univ := by rfl
+
 /-- The `{0, 1}`-valued edge indicator of a symmetric `k`-uniform tuple hypergraph `H`. -/
 noncomputable def indicator (H : SymUniform k V) : (Fin k → V) → ℝ := by
   classical exact fun x ↦ if x ∈ H.edgeSet then 1 else 0
+
 lemma indicator_def (H : SymUniform k V) (x : Fin k → V) :
     H.indicator x = (by classical exact if x ∈ H.edgeSet then 1 else 0) := by rfl
+
 @[simp, grind =] theorem indicator_of_mem {H : SymUniform k V} {x : Fin k → V}
     (hx : x ∈ H.edgeSet) : H.indicator x = 1 := by classical simp [indicator_def, hx]
+
 @[simp, grind =] theorem indicator_of_notMem {H : SymUniform k V} {x : Fin k → V}
     (hx : x ∉ H.edgeSet) : H.indicator x = 0 := by classical simp [indicator_def, hx]
+
 /-- The edge indicator of the empty symmetric `k`-uniform tuple hypergraph is identically `0`. -/
 theorem indicator_empty (x : Fin k → V) : (empty k V).indicator x = 0 :=
   indicator_of_notMem (by simp)
+
 /-- The edge indicator of the complete symmetric `k`-uniform tuple hypergraph is identically `1`. -/
 theorem indicator_complete (x : Fin k → V) : (complete k V).indicator x = 1 :=
   indicator_of_mem (by simp)
+
 /-- The edge indicator of `H` is nonnegative. -/
 theorem indicator_nonneg (H : SymUniform k V) (x : Fin k → V) : 0 ≤ H.indicator x := by
   classical
   rw [indicator_def]; split_ifs <;> norm_num
+
 /-- The edge indicator of `H` is at most `1`. -/
 theorem indicator_le_one (H : SymUniform k V) (x : Fin k → V) : H.indicator x ≤ 1 := by
   classical
   rw [indicator_def]; split_ifs <;> norm_num
+
 /-- The edge indicator of `H` takes values in `[0, 1]`. -/
 theorem indicator_mem_Icc (H : SymUniform k V) (x : Fin k → V) : H.indicator x ∈ Set.Icc 0 1 :=
   ⟨H.indicator_nonneg x, H.indicator_le_one x⟩
+
 /-- The edge indicator of a symmetric `k`-uniform tuple hypergraph is a symmetric tuple function. -/
 theorem isSymmetricTupleFun_indicator (H : SymUniform k V) : IsSymmetricTupleFun H.indicator := by
   intro x σ; by_cases hx : x ∈ H.edgeSet
   · rw [indicator_of_mem hx, indicator_of_mem ((H.mem_comp_perm_iff x σ).mpr hx)]
   · rw [indicator_of_notMem hx, indicator_of_notMem (mt (H.mem_comp_perm_iff x σ).mp hx)]
+
 /-- Shifting a `{0, 1}`-valued indicator by `δ ∈ [0, 1]` stays within `[-1, 1]`. -/
 theorem abs_indicator_sub_le_one (H : SymUniform k V) {δ : ℝ} (hδ : δ ∈ Set.Icc 0 1)
     (x : Fin k → V) : |H.indicator x - δ| ≤ 1 :=
   abs_le.mpr ⟨by linarith [H.indicator_nonneg x, hδ.2], by linarith [H.indicator_le_one x, hδ.1]⟩
+
 /-- The directed-tuple edge count `|E(H)|` of a symmetric `k`-uniform tuple hypergraph. -/
 noncomputable def edgeCount (H : SymUniform k V) : ℕ := Nat.card H.edgeSet
+
 lemma edgeCount_def (H : SymUniform k V) : H.edgeCount = Nat.card H.edgeSet := by rfl
+
 @[simp] theorem edgeCount_empty : (empty k V).edgeCount = 0 := by simp [edgeCount_def]
 end Basic
 
@@ -156,25 +187,34 @@ variable {k : ℕ} {V : Type*} [Fintype V]
 
 /-- The vertex count `|V|` of a symmetric `k`-uniform tuple hypergraph on a finite type `V`. -/
 def vertexCount : SymUniform k V → ℕ := fun _ ↦ Fintype.card V
+
 lemma vertexCount_def (H : SymUniform k V) : H.vertexCount = Fintype.card V := by rfl
+
 @[simp, grind =] theorem vertexCount_eq_card (H : SymUniform k V) :
     H.vertexCount = Fintype.card V := by rfl
+
 @[simp] theorem edgeCount_complete : (complete k V).edgeCount = Fintype.card V ^ k := by
   simp [edgeCount_def, Nat.card_eq_fintype_card]
+
 /-- A symmetric `k`-uniform tuple hypergraph on `V` has at most `|V| ^ k` tuple edges. -/
 theorem edgeCount_le (H : SymUniform k V) : H.edgeCount ≤ Fintype.card V ^ k := by
   classical
   rw [edgeCount_def, Nat.card_eq_fintype_card, Fintype.card_ofFinset]
   exact (card_filter_le univ _).trans_eq (by simp)
+
 /-- The tuple edge density `e(H) / |V| ^ k` of `H` on a finite vertex type `V`. -/
 noncomputable def edgeDensity (H : SymUniform k V) : ℝ :=
   (H.edgeCount : ℝ) / ((Fintype.card V : ℝ) ^ k)
+
 lemma edgeDensity_def (H : SymUniform k V) :
     H.edgeDensity = (H.edgeCount : ℝ) / ((Fintype.card V : ℝ) ^ k) := by rfl
+
 @[simp] theorem edgeDensity_empty : (empty k V).edgeDensity = 0 := by simp [edgeDensity_def]
+
 @[simp] theorem edgeDensity_complete [Nonempty V] : (complete k V).edgeDensity = 1 := by
   rw [edgeDensity_def, edgeCount_complete, Nat.cast_pow]
   exact div_self (pow_ne_zero k (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
+
 /-- The tuple edge density equals the uniform expectation of `H.indicator` over `Fin k → V`. -/
 theorem edgeDensity_eq_expect_indicator (H : SymUniform k V) :
     H.edgeDensity = 𝔼 x : Fin k → V, H.indicator x := by
@@ -183,24 +223,30 @@ theorem edgeDensity_eq_expect_indicator (H : SymUniform k V) :
   have hsum : (∑ x : Fin k → V, H.indicator x) = (Nat.card H.edgeSet : ℝ) := by
     simp_rw [indicator_def]; rw [sum_boole, Nat.card_eq_fintype_card, Fintype.card_ofFinset]
   rw [hsum, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
+
 /-- The tuple edge density is nonnegative. -/
 theorem edgeDensity_nonneg (H : SymUniform k V) : 0 ≤ H.edgeDensity := by
   rw [edgeDensity_def]; positivity
+
 /-- The tuple edge density is at most `1`. -/
 theorem edgeDensity_le_one (H : SymUniform k V) : H.edgeDensity ≤ 1 := by
   rw [edgeDensity_def]; exact div_le_one_of_le₀ (by exact_mod_cast H.edgeCount_le) (by positivity)
+
 /-- The tuple edge density lies in `[0, 1]`. -/
 theorem edgeDensity_mem_Icc (H : SymUniform k V) : H.edgeDensity ∈ Set.Icc 0 1 :=
   ⟨H.edgeDensity_nonneg, H.edgeDensity_le_one⟩
+
 /-- On a nonempty finite vertex type, `H.indicator - H.edgeDensity` has expectation `0`. -/
 @[simp] theorem expect_indicator_sub_edgeDensity [Nonempty V] (H : SymUniform k V) :
     (𝔼 x : Fin k → V, (H.indicator x - H.edgeDensity)) = 0 := by
   rw [Finset.expect_sub_distrib, ← H.edgeDensity_eq_expect_indicator, Fintype.expect_const,
     sub_self]
+
 /-- The centered edge indicator of `H` is a symmetric tuple function. -/
 theorem isSymmetricTupleFun_indicator_sub_edgeDensity (H : SymUniform k V) :
     IsSymmetricTupleFun (fun x ↦ H.indicator x - H.edgeDensity) :=
   H.isSymmetricTupleFun_indicator.sub_const H.edgeDensity
+
 /-- The centered edge indicator of `H` has absolute value at most `1` pointwise. -/
 theorem abs_indicator_sub_edgeDensity_le_one (H : SymUniform k V) (x : Fin k → V) :
     |H.indicator x - H.edgeDensity| ≤ 1 := H.abs_indicator_sub_le_one H.edgeDensity_mem_Icc x
@@ -224,13 +270,16 @@ def toSymUniform (H : UniformHypergraph k V) : Hypergraph.SymUniform k V where
       ext v; simp only [mem_image, mem_univ, true_and, Function.comp_apply]
       exact ⟨fun ⟨i, hi⟩ ↦ ⟨σ i, hi⟩, fun ⟨j, hj⟩ ↦ ⟨σ.symm j, by simpa using hj⟩⟩
     rw [himg]; exact hx.2
+
 lemma toSymUniform_def (H : UniformHypergraph k V) :
     H.toSymUniform.edgeSet = {x : Fin k → V | Function.Injective x ∧
       by classical exact Finset.univ.image x ∈ H.edges} := by rfl
+
 @[simp, grind =] theorem mem_edgeSet_toSymUniform_iff [DecidableEq V] {H : UniformHypergraph k V}
     {x : Fin k → V} :
     x ∈ H.toSymUniform.edgeSet ↔ Function.Injective x ∧ Finset.univ.image x ∈ H.edges := by
   rw [toSymUniform_def, Set.mem_ofPred_eq]; convert Iff.rfl
+
 /-- A `k`-tuple `x` lies in `H.toSymUniform.edgeSet` iff `Finset.univ.image x ∈ H.edges`. -/
 theorem mem_edgeSet_toSymUniform_iff_image_mem [DecidableEq V] {H : UniformHypergraph k V}
     {x : Fin k → V} : x ∈ H.toSymUniform.edgeSet ↔ Finset.univ.image x ∈ H.edges := by
@@ -239,6 +288,7 @@ theorem mem_edgeSet_toSymUniform_iff_image_mem [DecidableEq V] {H : UniformHyper
     rw [H.edge_card _ hmem, card_univ, Fintype.card_fin]
   have hinjOn : Set.InjOn x (Finset.univ : Finset (Fin k)) := Finset.card_image_iff.mp hcard
   rwa [Finset.coe_univ, Set.injOn_univ] at hinjOn
+
 /-- Each unordered `k`-edge of `H` contributes `k!` ordered injective tuples to `H.toSymUniform`. -/
 theorem edgeCount_toSymUniform [Finite V] (H : UniformHypergraph k V) :
     H.toSymUniform.edgeCount = k.factorial * #H.edges := by
@@ -272,9 +322,11 @@ variable {k : ℕ} {U U' V : Type*}
 /-- Evaluates a `k`-tuple weight `w : (Fin k → V) → ℝ` on the restriction of `ϕ : U → V` to `e`. -/
 noncomputable def evalOnFinset (w : (Fin k → V) → ℝ) (e : Finset U) (ϕ : U → V) : ℝ := by
   classical exact if h : Nonempty (Fin k ≃ ↥e) then w (fun i ↦ ϕ (h.some i)) else 0
+
 lemma evalOnFinset_def (w : (Fin k → V) → ℝ) (e : Finset U) (ϕ : U → V) :
     evalOnFinset w e ϕ = (by
       classical exact if h : Nonempty (Fin k ≃ ↥e) then w (fun i ↦ ϕ (h.some i)) else 0) := by rfl
+
 /-- For symmetric `w`, `evalOnFinset w e ϕ` agrees with `w (ϕ ∘ α)` for every `α : Fin k ≃ ↥e`. -/
 theorem evalOnFinset_eq_of_equiv {w : (Fin k → V) → ℝ} (hw : IsSymmetricTupleFun w)
     {e : Finset U} (α : Fin k ≃ ↥e) (ϕ : U → V) : evalOnFinset w e ϕ = w (fun i ↦ ϕ (α i)) := by
@@ -284,13 +336,16 @@ theorem evalOnFinset_eq_of_equiv {w : (Fin k → V) → ℝ} (hw : IsSymmetricTu
   have hcomp : (fun i ↦ ϕ (hne.some i)) ∘ (α.trans hne.some.symm) = fun i ↦ ϕ (α i) := by
     funext i; simp
   rw [← hcomp, hw.comp_perm]
+
 private lemma nonempty_equiv_of_card_eq {e : Finset U} (he : #e = k) : Nonempty (Fin k ≃ ↥e) :=
   ⟨(Fintype.equivFinOfCardEq (by simp [he])).symm⟩
+
 /-- Evaluating a constant tuple function on a `k`-element finset returns that constant. -/
 theorem evalOnFinset_const_of_card_eq {e : Finset U} (he : #e = k) (c : ℝ) (ϕ : U → V) :
     evalOnFinset (fun _ : Fin k → V ↦ c) e ϕ = c := by
   obtain ⟨α⟩ := nonempty_equiv_of_card_eq he
   exact evalOnFinset_eq_of_equiv (isSymmetricTupleFun_const c) α ϕ
+
 /-- On `#e = k`, `evalOnFinset G.toSymUniform.indicator e ϕ` indicates `e.image ϕ ∈ G.edges`. -/
 theorem evalOnFinset_indicator_toSymUniform [DecidableEq V] {G : TauCeti.UniformHypergraph k V}
     {e : Finset U} (he : #e = k) (ϕ : U → V) :
@@ -306,24 +361,29 @@ theorem evalOnFinset_indicator_toSymUniform [DecidableEq V] {G : TauCeti.Uniform
       (TauCeti.UniformHypergraph.mem_edgeSet_toSymUniform_iff_image_mem.mpr (himg.symm ▸ hmem))
   · exact SymUniform.indicator_of_notMem fun hx ↦ hmem
       (himg ▸ TauCeti.UniformHypergraph.mem_edgeSet_toSymUniform_iff_image_mem.mp hx)
+
 /-- The weighted homomorphism density `t(F, w) = 𝔼 ϕ : U → V, ∏ e ∈ F.edges, w(ϕ|_e)`. -/
 noncomputable def weightedHomDensity [Fintype U] [Fintype V]
     (F : TauCeti.UniformHypergraph k U) (w : (Fin k → V) → ℝ) : ℝ := by
   classical exact 𝔼 ϕ : U → V, ∏ e ∈ F.edges, evalOnFinset w e ϕ
+
 lemma weightedHomDensity_def [Fintype U] [Fintype V]
     (F : TauCeti.UniformHypergraph k U) (w : (Fin k → V) → ℝ) :
     weightedHomDensity F w =
       (by classical exact 𝔼 ϕ : U → V, ∏ e ∈ F.edges, evalOnFinset w e ϕ) := by rfl
+
 /-- Explicit expectation formula for `weightedHomDensity` when `[DecidableEq U]` is in scope. -/
 theorem weightedHomDensity_eq_expect [Fintype U] [DecidableEq U] [Fintype V]
     (F : TauCeti.UniformHypergraph k U) (w : (Fin k → V) → ℝ) :
     weightedHomDensity F w = 𝔼 ϕ : U → V, ∏ e ∈ F.edges, evalOnFinset w e ϕ := by
   rw [weightedHomDensity_def]; congr!
+
 @[simp] theorem weightedHomDensity_empty [Fintype U] [Fintype V] [Nonempty V]
     (w : (Fin k → V) → ℝ) : weightedHomDensity (TauCeti.UniformHypergraph.empty k U) w = 1 := by
   classical
   rw [weightedHomDensity_eq_expect, TauCeti.UniformHypergraph.edges_empty]
   simp only [Finset.prod_empty]; exact Fintype.expect_one
+
 @[simp] theorem weightedHomDensity_const [Fintype U] [Fintype V] [Nonempty V]
     (F : TauCeti.UniformHypergraph k U) (c : ℝ) :
     weightedHomDensity F (fun _ : Fin k → V ↦ c) = c ^ #F.edges := by
@@ -334,6 +394,7 @@ theorem weightedHomDensity_eq_expect [Fintype U] [DecidableEq U] [Fintype V]
     rw [Finset.prod_congr rfl fun e he ↦ evalOnFinset_const_of_card_eq (F.edge_card e he) c ϕ,
       Finset.prod_const]
   simp_rw [hprod]; exact Fintype.expect_const (c ^ #F.edges)
+
 /-- Invariance of `weightedHomDensity` under pattern vertex relabelling `e : U ≃ U'`. -/
 theorem weightedHomDensity_mapEquiv [Fintype U] [Fintype U'] [Fintype V] (e : U ≃ U')
     (F : TauCeti.UniformHypergraph k U) {w : (Fin k → V) → ℝ} (hw : IsSymmetricTupleFun w) :
@@ -352,12 +413,15 @@ theorem weightedHomDensity_mapEquiv [Fintype U] [Fintype U'] [Fintype V] (e : U 
       right_inv := fun v ↦ Subtype.ext (e.apply_symm_apply v.1) }
   change evalOnFinset w (s.map e.toEmbedding) ϕ' = _
   rw [evalOnFinset_eq_of_equiv hw β ϕ', evalOnFinset_eq_of_equiv hw α]; rfl
+
 /-- The homomorphism density `t(F, H) = t(F, H.indicator)` of a pattern `F` in `H`. -/
 noncomputable def SymUniform.homDensity [Fintype U] [Fintype V]
     (F : TauCeti.UniformHypergraph k U) (H : SymUniform k V) : ℝ := weightedHomDensity F H.indicator
+
 lemma SymUniform.homDensity_def [Fintype U] [Fintype V]
     (F : TauCeti.UniformHypergraph k U) (H : SymUniform k V) :
     H.homDensity F = weightedHomDensity F H.indicator := by rfl
+
 /-- Homomorphism density in a symmetric tuple hypergraph is nonnegative. -/
 theorem SymUniform.homDensity_nonneg [Fintype U] [Fintype V]
     (F : TauCeti.UniformHypergraph k U) (H : SymUniform k V) : 0 ≤ H.homDensity F := by
@@ -365,6 +429,7 @@ theorem SymUniform.homDensity_nonneg [Fintype U] [Fintype V]
   rw [SymUniform.homDensity_def, weightedHomDensity_eq_expect]
   refine Finset.expect_nonneg fun ϕ _ ↦ Finset.prod_nonneg fun e _ ↦ ?_
   rw [evalOnFinset_def]; split_ifs <;> [exact H.indicator_nonneg _; exact le_rfl]
+
 /-- Homomorphism density in a symmetric tuple hypergraph is at most `1`. -/
 theorem SymUniform.homDensity_le_one [Fintype U] [Fintype V] [Nonempty V]
     (F : TauCeti.UniformHypergraph k U) (H : SymUniform k V) : H.homDensity F ≤ 1 := by
@@ -374,13 +439,16 @@ theorem SymUniform.homDensity_le_one [Fintype U] [Fintype V] [Nonempty V]
     Finset.prod_le_one₀ (fun e _ ↦ ?_) (fun e _ ↦ ?_)
   · rw [evalOnFinset_def]; split_ifs <;> [exact H.indicator_nonneg _; exact le_rfl]
   · rw [evalOnFinset_def]; split_ifs <;> [exact H.indicator_le_one _; exact zero_le_one]
+
 @[simp] theorem SymUniform.homDensity_empty [Fintype U] [Fintype V] [Nonempty V]
     (H : SymUniform k V) : H.homDensity (TauCeti.UniformHypergraph.empty k U) = 1 :=
   weightedHomDensity_empty H.indicator
+
 @[simp] theorem SymUniform.homDensity_mapEquiv [Fintype U] [Fintype U'] [Fintype V] (e : U ≃ U')
     (F : TauCeti.UniformHypergraph k U) (H : SymUniform k V) :
     H.homDensity (F.mapEquiv e) = H.homDensity F :=
   weightedHomDensity_mapEquiv e F H.isSymmetricTupleFun_indicator
+
 /-- For a simple `k`-uniform host `G`, `G.toSymUniform.homDensity F = (F.homDensity G : ℝ)`. -/
 theorem SymUniform.homDensity_toSymUniform [Fintype U] [DecidableEq U] [Fintype V] [DecidableEq V]
     (F : TauCeti.UniformHypergraph k U) (G : TauCeti.UniformHypergraph k V) :
@@ -398,6 +466,7 @@ theorem SymUniform.homDensity_toSymUniform [Fintype U] [DecidableEq U] [Fintype 
         simpa [TauCeti.UniformHypergraph.isHom_iff] using hhom
       exact Finset.prod_eq_zero he (by simp [hnot])
   simp_rw [hprod]; rw [Finset.sum_boole, Fintype.card_fun]; push_cast; rfl
+
 private lemma pow_le_descFactorial_add_choose_two :
     ∀ {m : ℕ}, 1 ≤ m → ∀ n : ℕ, n ^ m ≤ n.descFactorial m + m.choose 2 * n ^ (m - 1)
   | 1, _, n => by simp
@@ -421,6 +490,7 @@ private lemma pow_le_descFactorial_add_choose_two :
           _ ≤ n.descFactorial (m + 2) + (m + 1).choose 2 * n ^ (m + 1) +
                 (m + 1) * n ^ (m + 1) := Nat.add_le_add_right (Nat.add_le_add_left hrem _) _
           _ = n.descFactorial (m + 2) + (m + 2).choose 2 * n ^ (m + 1) := by rw [hc]; ring
+
 /-- Comparing injective homomorphism counts `F.injHomCount G` with `G.toSymUniform.homDensity F *
 |V| ^ |U|` incurs at most the diagonal collision error `(|U|.choose 2) * |V| ^ (|U| - 1)`. -/
 theorem abs_injHomCount_sub_homDensity_mul_pow_le [Fintype U] [Fintype V] [DecidableEq V]
@@ -470,39 +540,47 @@ private noncomputable def cutCyl (d : ℕ)
     (S : ∀ B : {B : Finset (Fin k) // B.card = d}, Set (↥B.1 → V)) (x : Fin k → V) : ℝ :=
   ∏ B : {B : Finset (Fin k) // B.card = d},
     by classical exact if (fun j : ↥B.1 ↦ x j.1) ∈ S B then (1 : ℝ) else 0
+
 /-- The `d`-cut norm `‖f‖_{□^k_d}` of `f : (Fin k → V) → ℝ`: the maximum over all families
 `(S_B)_{B ∈ ([k] choose d)}` of `|𝔼 x : Fin k → V, f x * ∏ B, 1_{S_B}(x|_B)|`. -/
 noncomputable def cutNorm (d : ℕ) (f : (Fin k → V) → ℝ) : ℝ :=
   sSup (Set.range fun S : (∀ B : {B : Finset (Fin k) // B.card = d}, Set (↥B.1 → V)) ↦
     |𝔼 x : Fin k → V, f x * ∏ B : {B : Finset (Fin k) // B.card = d},
       by classical exact if (fun j : ↥B.1 ↦ x j.1) ∈ S B then (1 : ℝ) else 0|)
+
 lemma cutNorm_def (d : ℕ) (f : (Fin k → V) → ℝ) :
     cutNorm d f = sSup (Set.range fun S : (∀ B : {B : Finset (Fin k) // B.card = d},
       Set (↥B.1 → V)) ↦ |𝔼 x : Fin k → V, f x * ∏ B : {B : Finset (Fin k) // B.card = d},
         by classical exact if (fun j : ↥B.1 ↦ x j.1) ∈ S B then (1 : ℝ) else 0|) := by rfl
+
 /-- Every `{0, 1}`-indicator cylinder expectation is bounded above by `cutNorm d f`. -/
 theorem le_cutNorm (d : ℕ) (f : (Fin k → V) → ℝ)
     (S : ∀ B : {B : Finset (Fin k) // B.card = d}, Set (↥B.1 → V)) :
     |𝔼 x : Fin k → V, f x * ∏ B : {B : Finset (Fin k) // B.card = d},
         by classical exact if (fun j : ↥B.1 ↦ x j.1) ∈ S B then (1 : ℝ) else 0| ≤
       cutNorm d f := le_csSup (Set.finite_range _).bddAbove ⟨S, rfl⟩
+
 /-- The `d`-cut norm is nonnegative. -/
 theorem cutNorm_nonneg (d : ℕ) (f : (Fin k → V) → ℝ) : 0 ≤ cutNorm d f :=
   (abs_nonneg _).trans (le_cutNorm d f (fun _ ↦ ∅))
+
 /-- Upper-bound characterization of `cutNorm d f`. -/
 @[grind =] theorem cutNorm_le_iff (d : ℕ) (f : (Fin k → V) → ℝ) {M : ℝ} :
     cutNorm d f ≤ M ↔ ∀ S : (∀ B : {B : Finset (Fin k) // B.card = d}, Set (↥B.1 → V)),
       |𝔼 x : Fin k → V, f x * ∏ B : {B : Finset (Fin k) // B.card = d},
           by classical exact if (fun j : ↥B.1 ↦ x j.1) ∈ S B then (1 : ℝ) else 0| ≤ M :=
   (csSup_le_iff (Set.finite_range _).bddAbove (Set.range_nonempty _)).trans Set.forall_mem_range
+
 /-- Attainment of `cutNorm d f` on a finite vertex type `V`. -/
 theorem exists_eq_cutNorm (d : ℕ) (f : (Fin k → V) → ℝ) :
     ∃ S : (∀ B : {B : Finset (Fin k) // B.card = d}, Set (↥B.1 → V)),
       |𝔼 x : Fin k → V, f x * ∏ B : {B : Finset (Fin k) // B.card = d},
           by classical exact if (fun j : ↥B.1 ↦ x j.1) ∈ S B then (1 : ℝ) else 0| =
         cutNorm d f := (Set.range_nonempty _).csSup_mem (Set.finite_range _)
+
 @[simp] theorem cutNorm_zero (d : ℕ) : cutNorm d (0 : (Fin k → V) → ℝ) = 0 :=
   le_antisymm ((cutNorm_le_iff d 0).mpr fun _ ↦ by simp) (cutNorm_nonneg d 0)
+
 @[simp] theorem cutNorm_neg (d : ℕ) (f : (Fin k → V) → ℝ) : cutNorm d (-f) = cutNorm d f := by
   have haux (g : (Fin k → V) → ℝ) : cutNorm d (-g) ≤ cutNorm d g := by
     rw [cutNorm_le_iff]; intro S; change |𝔼 x : Fin k → V, (-g) x * cutCyl d S x| ≤ cutNorm d g
@@ -510,6 +588,7 @@ theorem exists_eq_cutNorm (d : ℕ) (f : (Fin k → V) → ℝ) :
       by simp_rw [Pi.neg_apply, neg_mul, Finset.expect_neg_distrib]
     rw [heq, abs_neg]; exact le_cutNorm d g S
   exact le_antisymm (haux f) (by simpa using haux (-f))
+
 /-- Positive homogeneity of the `d`-cut norm under real scalar multiplication. -/
 theorem cutNorm_smul (d : ℕ) (c : ℝ) (f : (Fin k → V) → ℝ) :
     cutNorm d (c • f) = |c| * cutNorm d f := by
@@ -522,6 +601,7 @@ theorem cutNorm_smul (d : ℕ) (c : ℝ) (f : (Fin k → V) → ℝ) :
   · obtain ⟨S, hS⟩ := exists_eq_cutNorm d f
     have hS' : |𝔼 x : Fin k → V, f x * cutCyl d S x| = cutNorm d f := hS
     rw [← hS', ← abs_mul, ← hsc S]; exact le_cutNorm d (c • f) S
+
 /-- Subadditivity (triangle inequality) of the `d`-cut norm. -/
 theorem cutNorm_add_le (d : ℕ) (f g : (Fin k → V) → ℝ) :
     cutNorm d (f + g) ≤ cutNorm d f + cutNorm d g := by
@@ -531,6 +611,7 @@ theorem cutNorm_add_le (d : ℕ) (f g : (Fin k → V) → ℝ) :
       (𝔼 x : Fin k → V, f x * cutCyl d S x) + (𝔼 x : Fin k → V, g x * cutCyl d S x) := by
     simp_rw [Pi.add_apply, add_mul, Finset.expect_add_distrib]
   rw [heq]; exact (abs_add_le _ _).trans (add_le_add (le_cutNorm d f S) (le_cutNorm d g S))
+
 private lemma indicator_bounding_sum {ι : Type*} [Fintype ι] (u c : ι → ℝ)
     (hu : ∀ z, u z ∈ Set.Icc 0 1) {M : ℝ}
     (hpos : |∑ z : ι, (if z ∈ {w | 0 ≤ c w} then (1 : ℝ) else 0) * c z| ≤ M)
@@ -545,6 +626,7 @@ private lemma indicator_bounding_sum {ι : Type*} [Fintype ι] (u c : ι → ℝ
       Finset.sum_le_sum fun z _ ↦ by
         have hz := hu z; simp only [Set.mem_ofPred_eq]; split_ifs <;> nlinarith [hz.1, hz.2]
     linarith [(abs_le.mp hpos).2]
+
 /-- Multilinear `[0, 1]`-rounding bound: testing `f` against any `[0, 1]`-valued family
 `(u_B)_{B ∈ ([k] choose d)}` never exceeds `cutNorm d f`. -/
 theorem abs_expect_mul_prod_Icc_zero_one_le_cutNorm (d : ℕ) (f : (Fin k → V) → ℝ)
@@ -604,6 +686,7 @@ theorem abs_expect_mul_prod_Icc_zero_one_le_cutNorm (d : ℕ) (f : (Fin k → V)
         v B (fun j ↦ x j.1)) = ∑ z : ↥B₀.1 → V, v B₀ z * c z := by
       simpa [Function.update_eq_self] using hlin (v B₀)
     rw [hcur]; exact indicator_bounding_sum (v B₀) c (hv01 B₀) (hupd _) (hupd _)
+
 /-- `[-1, 1]`-decomposition bound: testing `f` against any `[-1, 1]`-valued family
 `(h_B)_{B ∈ ([k] choose d)}` is bounded by `2 ^ (k.choose d) * cutNorm d f`. -/
 theorem abs_expect_mul_prod_abs_le_one_le_two_pow_mul_cutNorm (d : ℕ) (f : (Fin k → V) → ℝ)
@@ -651,6 +734,7 @@ theorem abs_expect_mul_prod_abs_le_one_le_two_pow_mul_cutNorm (d : ℕ) (f : (Fi
   refine (Finset.sum_le_sum fun σ _ ↦ hterm σ).trans ?_
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, hcardB,
     nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
+
 /-- Order monotonicity of the cut norm: `cutNorm d f ≤ cutNorm d' f` for `d ≤ d' ≤ k`. -/
 theorem cutNorm_mono {d d' : ℕ} (hdd' : d ≤ d') (hd'k : d' ≤ k) (f : (Fin k → V) → ℝ) :
     cutNorm d f ≤ cutNorm d' f := by
@@ -688,6 +772,7 @@ theorem cutNorm_mono {d d' : ℕ} (hdd' : d ≤ d') (hd'k : d' ≤ k) (f : (Fin 
       convert h1.trans h2.symm
   change |𝔼 x : Fin k → V, f x * cutCyl d S x| ≤ cutNorm d' f
   simp_rw [hprod]; exact le_cutNorm d' f T
+
 /-- Pointwise `L^∞` bound on the `d`-cut norm on a nonempty finite vertex type. -/
 theorem cutNorm_le_of_abs_le [Nonempty V] (d : ℕ) {f : (Fin k → V) → ℝ} {M : ℝ}
     (hf : ∀ x, |f x| ≤ M) : cutNorm d f ≤ M := by
@@ -705,32 +790,42 @@ namespace SymUniform
 /-- The `d`-discrepancy `disc_d(H) = ‖H.indicator - H.edgeDensity‖_{□^k_d}` of `H`. -/
 noncomputable def discrepancy (d : ℕ) (H : SymUniform k V) : ℝ :=
   cutNorm d (fun x ↦ H.indicator x - H.edgeDensity)
+
 lemma discrepancy_def (d : ℕ) (H : SymUniform k V) :
     H.discrepancy d = cutNorm d (fun x ↦ H.indicator x - H.edgeDensity) := by rfl
+
 /-- Order-`d` quasirandomness predicate `disc_d(H) ≤ ε`. -/
 def IsQuasirandomOfOrder (d : ℕ) (ε : ℝ) (H : SymUniform k V) : Prop := H.discrepancy d ≤ ε
+
 lemma isQuasirandomOfOrder_def (d : ℕ) (ε : ℝ) (H : SymUniform k V) :
     H.IsQuasirandomOfOrder d ε ↔ H.discrepancy d ≤ ε := by rfl
+
 @[simp, grind =] theorem isQuasirandomOfOrder_iff (d : ℕ) (ε : ℝ) (H : SymUniform k V) :
     H.IsQuasirandomOfOrder d ε ↔ H.discrepancy d ≤ ε := by rfl
+
 /-- The `d`-discrepancy is nonnegative. -/
 theorem discrepancy_nonneg (d : ℕ) (H : SymUniform k V) : 0 ≤ H.discrepancy d := cutNorm_nonneg d _
+
 /-- Order monotonicity of discrepancy: `H.discrepancy d ≤ H.discrepancy d'` for `d ≤ d' ≤ k`. -/
 theorem discrepancy_mono {d d' : ℕ} (hdd' : d ≤ d') (hd'k : d' ≤ k) (H : SymUniform k V) :
     H.discrepancy d ≤ H.discrepancy d' := cutNorm_mono hdd' hd'k _
+
 /-- On a nonempty finite vertex type, `H.discrepancy d ≤ 1`. -/
 theorem discrepancy_le_one [Nonempty V] (d : ℕ) (H : SymUniform k V) : H.discrepancy d ≤ 1 :=
   cutNorm_le_of_abs_le d H.abs_indicator_sub_edgeDensity_le_one
+
 @[simp] theorem discrepancy_empty (d : ℕ) : (empty k V).discrepancy d = 0 := by
   rw [discrepancy_def]
   have hzero : (fun x : Fin k → V ↦ (empty k V).indicator x - (empty k V).edgeDensity) = 0 := by
     funext x; simp
   rw [hzero, cutNorm_zero]
+
 @[simp] theorem discrepancy_complete [Nonempty V] (d : ℕ) : (complete k V).discrepancy d = 0 := by
   rw [discrepancy_def]
   have hzero : (fun x : Fin k → V ↦ (complete k V).indicator x -
       (complete k V).edgeDensity) = 0 := by funext x; simp
   rw [hzero, cutNorm_zero]
+
 /-- Monotonicity of `IsQuasirandomOfOrder` in order and tolerance. -/
 theorem IsQuasirandomOfOrder.mono {d d' : ℕ} {ε ε' : ℝ} {H : SymUniform k V}
     (h : H.IsQuasirandomOfOrder d' ε) (hdd' : d ≤ d') (hd'k : d' ≤ k) (hε : ε ≤ ε') :
@@ -753,12 +848,16 @@ variable {k : ℕ} {V : Type*}
 /-- The `ω`-selected tuple `x^{(ω)}_i = if ω i then x₁ i else x₀ i`. -/
 def octTuple (x₀ x₁ : Fin k → V) (ω : Fin k → Bool) : Fin k → V :=
   fun i ↦ if ω i then x₁ i else x₀ i
+
 lemma octTuple_def (x₀ x₁ : Fin k → V) (ω : Fin k → Bool) :
     octTuple x₀ x₁ ω = fun i ↦ if ω i then x₁ i else x₀ i := by rfl
+
 @[simp, grind =] theorem octTuple_apply (x₀ x₁ : Fin k → V) (ω : Fin k → Bool) (i : Fin k) :
     octTuple x₀ x₁ ω i = if ω i then x₁ i else x₀ i := by rfl
+
 @[simp] theorem octTuple_const_false (x₀ x₁ : Fin k → V) :
     octTuple x₀ x₁ (fun _ ↦ false) = x₀ := by funext i; simp
+
 @[simp] theorem octTuple_const_true (x₀ x₁ : Fin k → V) :
     octTuple x₀ x₁ (fun _ ↦ true) = x₁ := by funext i; simp
 
@@ -767,19 +866,26 @@ variable [Fintype V]
 /-- The octahedral generalized inner product `⟨(f_ω)_{ω ∈ {0, 1}^k}⟩_{Oct^k}` on `V^k`. -/
 noncomputable def octInner (f : (Fin k → Bool) → (Fin k → V) → ℝ) : ℝ :=
   𝔼 x₀ : Fin k → V, 𝔼 x₁ : Fin k → V, ∏ ω : Fin k → Bool, f ω (octTuple x₀ x₁ ω)
+
 lemma octInner_def (f : (Fin k → Bool) → (Fin k → V) → ℝ) : octInner f =
     𝔼 x₀ : Fin k → V, 𝔼 x₁ : Fin k → V, ∏ ω : Fin k → Bool, f ω (octTuple x₀ x₁ ω) := by rfl
+
 /-- Diagonal evaluation `⟨f, …, f⟩_{Oct^k}` of the octahedral generalized inner product. -/
 noncomputable def octDiag (f : (Fin k → V) → ℝ) : ℝ := octInner (fun _ ↦ f)
+
 lemma octDiag_def (f : (Fin k → V) → ℝ) : octDiag f = octInner (fun _ ↦ f) := by rfl
+
 /-- The Gowers octahedral norm `‖f‖_{Oct^k} = ⟨f, …, f⟩_{Oct^k}^{1 / 2^k}`. -/
 noncomputable def octNorm (f : (Fin k → V) → ℝ) : ℝ := (octDiag f) ^ ((1 : ℝ) / (2 ^ k : ℝ))
+
 lemma octNorm_def (f : (Fin k → V) → ℝ) :
     octNorm f = (octDiag f) ^ ((1 : ℝ) / (2 ^ k : ℝ)) := by rfl
+
 private noncomputable def octFiber (j : Fin k) (b : Bool) (f : (Fin k → Bool) → (Fin k → V) → ℝ)
     (y : ({i : Fin k // i ≠ j} → V) × ({i : Fin k // i ≠ j} → V)) : ℝ :=
   𝔼 v : V, ∏ τ : {i : Fin k // i ≠ j} → Bool, f ((splitFun j Bool).symm (b, τ))
     ((splitFun j V).symm (v, fun i ↦ if τ i then y.2 i else y.1 i))
+
 private lemma octInner_eq_expect_octFiber_mul (j : Fin k) (f : (Fin k → Bool) → (Fin k → V) → ℝ) :
     octInner f = 𝔼 y : ({i : Fin k // i ≠ j} → V) × ({i : Fin k // i ≠ j} → V),
       octFiber j false f y * octFiber j true f y := by
@@ -805,6 +911,7 @@ private lemma octInner_eq_expect_octFiber_mul (j : Fin k) (f : (Fin k → Bool) 
   refine Finset.expect_congr rfl fun y _ ↦ ?_
   rw [← Finset.univ_product_univ, Finset.expect_product]; dsimp only
   rw [← Fintype.expect_mul_expect]; rfl
+
 private lemma octFiber_update (j : Fin k) (b b' : Bool) (f : (Fin k → Bool) → (Fin k → V) → ℝ)
     (y : ({i : Fin k // i ≠ j} → V) × ({i : Fin k // i ≠ j} → V)) :
     octFiber j b' (fun ω ↦ f (Function.update ω j b)) y = octFiber j b f y := by
@@ -813,11 +920,13 @@ private lemma octFiber_update (j : Fin k) (b b' : Bool) (f : (Fin k → Bool) �
       Function.update ((splitFun j Bool).symm (b', τ)) j b = (splitFun j Bool).symm (b, τ) :=
     funext fun i ↦ by by_cases hij : i = j <;> simp [splitFun, hij]
   rw [hupd]
+
 private lemma octInner_update_nonneg (j : Fin k) (b : Bool)
     (f : (Fin k → Bool) → (Fin k → V) → ℝ) :
     0 ≤ octInner (fun ω ↦ f (Function.update ω j b)) := by
   rw [octInner_eq_expect_octFiber_mul j]; refine Finset.expect_nonneg fun y _ ↦ ?_
   rw [octFiber_update, octFiber_update]; exact mul_self_nonneg _
+
 private lemma octInner_sq_le_mul_update (j : Fin k) (f : (Fin k → Bool) → (Fin k → V) → ℝ) :
     (octInner f) ^ 2 ≤ octInner (fun ω ↦ f (Function.update ω j false)) *
       octInner (fun ω ↦ f (Function.update ω j true)) := by
@@ -825,17 +934,21 @@ private lemma octInner_sq_le_mul_update (j : Fin k) (f : (Fin k → Bool) → (F
     octInner_eq_expect_octFiber_mul j (fun ω ↦ f (Function.update ω j false)),
     octInner_eq_expect_octFiber_mul j (fun ω ↦ f (Function.update ω j true))]
   simp_rw [octFiber_update, ← sq]; exact Finset.expect_mul_sq_le_sq_mul_sq Finset.univ _ _
+
 /-- For `1 ≤ k`, `octDiag f = ⟨f, …, f⟩_{Oct^k}` is nonnegative. -/
 theorem octDiag_nonneg (hk : 1 ≤ k) (f : (Fin k → V) → ℝ) : 0 ≤ octDiag f := by
   rw [octDiag_def]; exact octInner_update_nonneg ⟨0, hk⟩ false (fun _ ↦ f)
+
 /-- For `1 ≤ k`, `octNorm f` is nonnegative. -/
 theorem octNorm_nonneg (hk : 1 ≤ k) (f : (Fin k → V) → ℝ) : 0 ≤ octNorm f :=
   Real.rpow_nonneg (octDiag_nonneg hk f) _
+
 /-- Raising `octNorm f` to the `2 ^ k`-th power recovers `octDiag f` when `1 ≤ k`. -/
 @[simp] theorem octNorm_pow_two_pow (hk : 1 ≤ k) (f : (Fin k → V) → ℝ) :
     (octNorm f) ^ (2 ^ k) = octDiag f := by
   rw [octNorm_def, one_div, ← Nat.cast_ofNat, ← Nat.cast_pow]
   exact Real.rpow_inv_natCast_pow (octDiag_nonneg hk f) (pow_ne_zero k two_ne_zero)
+
 /-- Polynomial-power Gowers–Cauchy–Schwarz inequality: `|octInner f| ^ (2 ^ k) ≤ ∏ ω, octDiag (f ω)`
 for `1 ≤ k`. -/
 theorem abs_octInner_pow_two_pow_le_prod_octDiag (hk : 1 ≤ k)
@@ -918,6 +1031,7 @@ theorem abs_octInner_pow_two_pow_le_prod_octDiag (hk : 1 ≤ k)
           _ = (∏ ω : Fin k → Bool, octDiag (g ω)) ^ 2 := by rw [hpart, mul_pow]
       exact le_of_pow_le_pow_left₀ two_ne_zero
         (Finset.prod_nonneg fun _ _ ↦ octDiag_nonneg hk _) hsq_le
+
 /-- **Gowers–Cauchy–Schwarz inequality** (modulus form) for the octahedral inner product. -/
 theorem abs_octInner_le_prod_octNorm (hk : 1 ≤ k) (f : (Fin k → Bool) → (Fin k → V) → ℝ) :
     |octInner f| ≤ ∏ ω : Fin k → Bool, octNorm (f ω) := by
@@ -926,10 +1040,12 @@ theorem abs_octInner_le_prod_octNorm (hk : 1 ≤ k) (f : (Fin k → Bool) → (F
     exact abs_octInner_pow_two_pow_le_prod_octDiag hk f
   exact le_of_pow_le_pow_left₀ (pow_ne_zero k two_ne_zero)
     (Finset.prod_nonneg fun ω _ ↦ octNorm_nonneg hk (f ω)) hpow
+
 /-- **Gowers–Cauchy–Schwarz inequality** for the octahedral inner product. -/
 theorem octInner_le_prod_octNorm (hk : 1 ≤ k) (f : (Fin k → Bool) → (Fin k → V) → ℝ) :
     octInner f ≤ ∏ ω : Fin k → Bool, octNorm (f ω) :=
   (le_abs_self _).trans (abs_octInner_le_prod_octNorm hk f)
+
 /-- Subadditivity (Minkowski / triangle inequality) of the Gowers octahedral norm for `1 ≤ k`. -/
 theorem octNorm_add_le (hk : 1 ≤ k) (f g : (Fin k → V) → ℝ) :
     octNorm (f + g) ≤ octNorm f + octNorm g := by
@@ -950,6 +1066,7 @@ theorem octNorm_add_le (hk : 1 ≤ k) (f g : (Fin k → V) → ℝ) :
       Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
   exact le_of_pow_le_pow_left₀ (pow_ne_zero k two_ne_zero)
     (add_nonneg (octNorm_nonneg hk f) (octNorm_nonneg hk g)) hpow
+
 /-- Positive homogeneity of the Gowers octahedral norm for `1 ≤ k`. -/
 theorem octNorm_smul (hk : 1 ≤ k) (c : ℝ) (f : (Fin k → V) → ℝ) :
     octNorm (c • f) = |c| * octNorm f := by
@@ -965,10 +1082,13 @@ theorem octNorm_smul (hk : 1 ≤ k) (c : ℝ) (f : (Fin k → V) → ℝ) :
     rw [octNorm_pow_two_pow hk, hdiag, mul_pow, octNorm_pow_two_pow hk]
   exact (pow_left_inj₀ (octNorm_nonneg hk _)
     (mul_nonneg (abs_nonneg c) (octNorm_nonneg hk f)) (pow_ne_zero k two_ne_zero)).mp hpow
+
 @[simp] theorem octNorm_zero (hk : 1 ≤ k) : octNorm (0 : (Fin k → V) → ℝ) = 0 := by
   simpa using octNorm_smul hk 0 (0 : (Fin k → V) → ℝ)
+
 @[simp] theorem octNorm_neg (hk : 1 ≤ k) (f : (Fin k → V) → ℝ) : octNorm (-f) = octNorm f := by
   simpa using octNorm_smul hk (-1) f
+
 /-- Pointwise `L^∞` bound on `octNorm`: if `|f x| ≤ M` everywhere, then `octNorm f ≤ M`. -/
 theorem octNorm_le_of_abs_le (hk : 1 ≤ k) [Nonempty V] {f : (Fin k → V) → ℝ} {M : ℝ}
     (hf : ∀ x, |f x| ≤ M) : octNorm f ≤ M := by
@@ -983,6 +1103,7 @@ theorem octNorm_le_of_abs_le (hk : 1 ≤ k) [Nonempty V] {f : (Fin k → V) → 
         Fintype.card_bool])
   rw [← octNorm_pow_two_pow hk] at hdiag
   exact le_of_pow_le_pow_left₀ (pow_ne_zero k two_ne_zero) hM hdiag
+
 /-- At `k = 1`, `octNorm f` reduces to `|𝔼 x, f x|`. -/
 theorem octNorm_one_eq_abs_expect {W : Type*} [Fintype W] (f : (Fin 1 → W) → ℝ) :
     octNorm f = |𝔼 x : Fin 1 → W, f x| := by
@@ -999,6 +1120,7 @@ theorem octNorm_one_eq_abs_expect {W : Type*} [Fintype W] (f : (Fin 1 → W) →
   have hpow : (octNorm f) ^ (2 ^ 1) = |𝔼 x : Fin 1 → W, f x| ^ (2 ^ 1) := by
     rw [octNorm_pow_two_pow le_rfl, pow_one, hdiag]
   exact (pow_left_inj₀ (octNorm_nonneg le_rfl f) (abs_nonneg _) (by norm_num)).mp hpow
+
 /-- Point separation of the Gowers octahedral norm for `2 ≤ k`: `octNorm f = 0 ↔ f = 0`. -/
 @[simp, grind =] theorem octNorm_eq_zero_iff (hk : 2 ≤ k) [Nonempty V] (f : (Fin k → V) → ℝ) :
     octNorm f = 0 ↔ f = 0 := by
@@ -1049,6 +1171,7 @@ theorem octNorm_one_eq_abs_expect {W : Type*} [Fintype W] (f : (Fin 1 → W) →
     pow_ne_zero k (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
   exact abs_eq_zero.mp
     ((div_eq_zero_iff.mp (le_antisymm habs (by positivity))).resolve_right hpow_ne)
+
 /-- **Cut-to-octahedral norm bound**: for `2 ≤ k`, `cutNorm (k - 1) f ≤ octNorm f`. -/
 theorem cutNorm_pred_le_octNorm (hk : 2 ≤ k) (f : (Fin k → V) → ℝ) :
     cutNorm (k - 1) f ≤ octNorm f := by
@@ -1130,14 +1253,17 @@ section SquashedOctahedron
 def squashedOctEdge (k d : ℕ) (ω : Fin d → Bool) : Finset ((Fin d × Bool) ⊕ Fin (k - d)) :=
   (Finset.univ.image fun i : Fin d ↦ (Sum.inl (i, ω i) : (Fin d × Bool) ⊕ Fin (k - d))) ∪
     Finset.univ.image (Sum.inr : Fin (k - d) → (Fin d × Bool) ⊕ Fin (k - d))
+
 lemma squashedOctEdge_def (k d : ℕ) (ω : Fin d → Bool) :
     squashedOctEdge k d ω =
       (Finset.univ.image fun i : Fin d ↦ (Sum.inl (i, ω i) : (Fin d × Bool) ⊕ Fin (k - d))) ∪
         Finset.univ.image (Sum.inr : Fin (k - d) → (Fin d × Bool) ⊕ Fin (k - d)) := by rfl
+
 @[simp, grind =] theorem mem_squashedOctEdge_iff {k d : ℕ} {ω : Fin d → Bool}
     {v : (Fin d × Bool) ⊕ Fin (k - d)} : v ∈ squashedOctEdge k d ω ↔
       (∃ i : Fin d, Sum.inl (i, ω i) = v) ∨ ∃ j : Fin (k - d), Sum.inr j = v := by
   simp [squashedOctEdge_def]
+
 /-- Every hyperedge `squashedOctEdge k d ω` has cardinality `k` when `d ≤ k`. -/
 @[simp] theorem card_squashedOctEdge {k d : ℕ} (hdk : d ≤ k) (ω : Fin d → Bool) :
     #(squashedOctEdge k d ω) = k := by
@@ -1150,6 +1276,7 @@ lemma squashedOctEdge_def (k d : ℕ) (ω : Fin d → Bool) :
   · rw [Finset.disjoint_left]; rintro v hv₁ hv₂
     rcases Finset.mem_image.mp hv₁ with ⟨_, _, rfl⟩
     rcases Finset.mem_image.mp hv₂ with ⟨_, _, hj⟩; simp at hj
+
 /-- Distinct `ω ∈ {0, 1} ^ d` determine distinct hyperedges `squashedOctEdge k d ω`. -/
 theorem squashedOctEdge_injective (k d : ℕ) : Function.Injective (squashedOctEdge k d) := by
   intro ω₁ ω₂ h; funext i
@@ -1159,18 +1286,22 @@ theorem squashedOctEdge_injective (k d : ℕ) : Function.Injective (squashedOctE
   · simp only [Sum.inl.injEq, Prod.mk.injEq] at hi'
     exact hi'.2.symm.trans (congrArg ω₂ hi'.1)
   · simp at hj
+
 /-- The squashed octahedron `Oct_d^{(k)}` on `(Fin d × Bool) ⊕ Fin (k - d)` with `2 ^ d` edges. -/
 def squashedOctahedron (k d : ℕ) (hdk : d ≤ k) :
     UniformHypergraph k ((Fin d × Bool) ⊕ Fin (k - d)) where
   edges := Finset.univ.image (squashedOctEdge k d)
   edge_card e he := by
     rcases Finset.mem_image.mp he with ⟨ω, _, rfl⟩; exact card_squashedOctEdge hdk ω
+
 lemma squashedOctahedron_def (k d : ℕ) (hdk : d ≤ k) :
     (squashedOctahedron k d hdk).edges = Finset.univ.image (squashedOctEdge k d) := by rfl
+
 @[simp, grind =] theorem mem_edges_squashedOctahedron_iff {k d : ℕ} {hdk : d ≤ k}
     {e : Finset ((Fin d × Bool) ⊕ Fin (k - d))} :
     e ∈ (squashedOctahedron k d hdk).edges ↔ ∃ ω : Fin d → Bool, squashedOctEdge k d ω = e := by
   simp [squashedOctahedron_def]
+
 /-- The squashed octahedron `Oct_d^{(k)}` has `2 ^ d` hyperedges. -/
 @[simp] theorem card_edges_squashedOctahedron (k d : ℕ) (hdk : d ≤ k) :
     #(squashedOctahedron k d hdk).edges = 2 ^ d := by
@@ -1189,11 +1320,13 @@ noncomputable def deviation (d : ℕ) (hdk : d ≤ k) (H : SymUniform k V) : ℝ
     (H.indicator (fun i : Fin k ↦
       if h : (i : ℕ) < d then (if ω ⟨i, h⟩ then x₁ ⟨i, h⟩ else x₀ ⟨i, h⟩)
       else y ⟨(i : ℕ) - d, by omega⟩) - H.edgeDensity)
+
 lemma deviation_def (d : ℕ) (hdk : d ≤ k) (H : SymUniform k V) :
     H.deviation d hdk = 𝔼 x₀ : Fin d → V, 𝔼 x₁ : Fin d → V, 𝔼 y : Fin (k - d) → V,
       ∏ ω : Fin d → Bool, (H.indicator (fun i : Fin k ↦
         if h : (i : ℕ) < d then (if ω ⟨i, h⟩ then x₁ ⟨i, h⟩ else x₀ ⟨i, h⟩)
         else y ⟨(i : ℕ) - d, by omega⟩) - H.edgeDensity) := by rfl
+
 /-- For `1 ≤ d ≤ k`, the `d`-deviation `H.deviation d hdk` is nonnegative. -/
 theorem deviation_nonneg {d : ℕ} (hd : 1 ≤ d) (hdk : d ≤ k) (H : SymUniform k V) :
     0 ≤ H.deviation d hdk := by
@@ -1203,6 +1336,7 @@ theorem deviation_nonneg {d : ℕ} (hd : 1 ≤ d) (hdk : d ≤ k) (H : SymUnifor
   exact Finset.expect_nonneg fun y _ ↦ octDiag_nonneg hd fun z : Fin d → V ↦
     H.indicator (fun i : Fin k ↦
       if h : (i : ℕ) < d then z ⟨i, h⟩ else y ⟨(i : ℕ) - d, by omega⟩) - H.edgeDensity
+
 /-- On a nonempty finite vertex type, `H.deviation d hdk ≤ 1`. -/
 theorem deviation_le_one [Nonempty V] {d : ℕ} (hdk : d ≤ k) (H : SymUniform k V) :
     H.deviation d hdk ≤ 1 := by
@@ -1213,6 +1347,7 @@ theorem deviation_le_one [Nonempty V] {d : ℕ} (hdk : d ≤ k) (H : SymUniform 
   rw [Finset.abs_prod]
   exact Finset.prod_le_one₀ (fun _ _ ↦ abs_nonneg _) fun _ _ ↦
     H.abs_indicator_sub_edgeDensity_le_one _
+
 /-- Homomorphism-density representation `dev_d(H) = t(Oct_d^{(k)}, H - δ(H))`. -/
 theorem deviation_eq_weightedHomDensity_squashedOctahedron {d : ℕ} (hdk : d ≤ k)
     (H : SymUniform k V) :

@@ -52,6 +52,7 @@ namespace ProbabilityTheory
 /-! ### Belinschi–Bercovici subordination and free additive convolution -/
 
 private def uhpCayley (v : ℂ) : ℂ := (v - I) / (v + I)
+
 private def discCayley (ζ : ℂ) : ℂ := I * (1 + ζ) / (1 - ζ)
 
 private lemma diffOn_uhpCayley : DifferentiableOn ℂ uhpCayley UpperHalfPlane.upperHalfPlaneSet :=

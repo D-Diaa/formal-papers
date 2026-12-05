@@ -38,77 +38,102 @@ variable {M : ℕ}
 /-- Affine scaling coefficient $a_i := (p_{i+1} - p_i) / (p_M - p_0)$ of the $i$-th subinterval. -/
 noncomputable def fifScaleCoeff (p : Fin (M + 1) → ℝ) (i : Fin M) : ℝ :=
   (p i.succ - p i.castSucc) / (p (Fin.last M) - p 0)
+
 lemma fifScaleCoeff_def (p : Fin (M + 1) → ℝ) :
     fifScaleCoeff p = fun i ↦ (p i.succ - p i.castSucc) / (p (Fin.last M) - p 0) := rfl
+
 @[simp, grind =] lemma fifScaleCoeff_apply (p : Fin (M + 1) → ℝ) (i : Fin M) :
     fifScaleCoeff p i = (p i.succ - p i.castSucc) / (p (Fin.last M) - p 0) := rfl
+
 /-- Affine translation coefficient $b_i := p_i - a_i p_0$ of the $i$-th subinterval map. -/
 noncomputable def fifShiftCoeff (p : Fin (M + 1) → ℝ) (i : Fin M) : ℝ :=
   p i.castSucc - fifScaleCoeff p i * p 0
+
 lemma fifShiftCoeff_def (p : Fin (M + 1) → ℝ) :
     fifShiftCoeff p = fun i ↦ p i.castSucc - fifScaleCoeff p i * p 0 := rfl
+
 @[simp, grind =] lemma fifShiftCoeff_apply (p : Fin (M + 1) → ℝ) (i : Fin M) :
     fifShiftCoeff p i = p i.castSucc - fifScaleCoeff p i * p 0 := rfl
+
 /-- Affine subinterval map $S_i(t) := a_i t + b_i$ sending $[p_0, p_M]$ onto $[p_i, p_{i+1}]$. -/
 noncomputable def fifSubMap (p : Fin (M + 1) → ℝ) (i : Fin M) (t : ℝ) : ℝ :=
   fifScaleCoeff p i * t + fifShiftCoeff p i
+
 lemma fifSubMap_def (p : Fin (M + 1) → ℝ) (i : Fin M) :
     fifSubMap p i = fun t ↦ fifScaleCoeff p i * t + fifShiftCoeff p i := rfl
+
 lemma fifSubMap_apply (p : Fin (M + 1) → ℝ) (i : Fin M) (t : ℝ) :
     fifSubMap p i t = fifScaleCoeff p i * t + fifShiftCoeff p i := rfl
+
 @[fun_prop] lemma continuous_fifSubMap (p : Fin (M + 1) → ℝ) (i : Fin M) :
     Continuous (fifSubMap p i) := by rw [fifSubMap_def]; fun_prop
+
 /-- Inverse affine subinterval map $S_i^{-1}(x) := p_0 + (x - p_i) / a_i$. -/
 noncomputable def fifSubInvMap (p : Fin (M + 1) → ℝ) (i : Fin M) (x : ℝ) : ℝ :=
   p 0 + (x - p i.castSucc) / fifScaleCoeff p i
+
 lemma fifSubInvMap_def (p : Fin (M + 1) → ℝ) (i : Fin M) :
     fifSubInvMap p i = fun x ↦ p 0 + (x - p i.castSucc) / fifScaleCoeff p i := rfl
+
 lemma fifSubInvMap_apply (p : Fin (M + 1) → ℝ) (i : Fin M) (x : ℝ) :
     fifSubInvMap p i x = p 0 + (x - p i.castSucc) / fifScaleCoeff p i := rfl
+
 @[fun_prop] lemma continuous_fifSubInvMap (p : Fin (M + 1) → ℝ) (i : Fin M) :
     Continuous (fifSubInvMap p i) := by rw [fifSubInvMap_def]; fun_prop
+
 /-- Boundary linear interpolant $q_0 + \frac{q_M - q_0}{p_M - p_0}(x - p_0)$ joining $(p_0, q_0)$
 and $(p_M, q_M)$. -/
 noncomputable def fifBoundaryInterp (p q : Fin (M + 1) → ℝ) (x : ℝ) : ℝ :=
   q 0 + (q (Fin.last M) - q 0) / (p (Fin.last M) - p 0) * (x - p 0)
+
 lemma fifBoundaryInterp_def (p q : Fin (M + 1) → ℝ) :
     fifBoundaryInterp p q =
       fun x ↦ q 0 + (q (Fin.last M) - q 0) / (p (Fin.last M) - p 0) * (x - p 0) := rfl
+
 lemma fifBoundaryInterp_apply (p q : Fin (M + 1) → ℝ) (x : ℝ) :
     fifBoundaryInterp p q x =
       q 0 + (q (Fin.last M) - q 0) / (p (Fin.last M) - p 0) * (x - p 0) := rfl
+
 @[fun_prop] lemma continuous_fifBoundaryInterp (p q : Fin (M + 1) → ℝ) :
     Continuous (fifBoundaryInterp p q) := by rw [fifBoundaryInterp_def]; fun_prop
+
 /-- Endpoint join-up condition $\alpha_i q_0 + V_i(p_0) = q_i$ and
 $\alpha_i q_M + V_i(p_M) = q_{i+1}$ for all $i \in \mathrm{Fin}\,M$. -/
 def IsFIFEndpointJoined (p q : Fin (M + 1) → ℝ) (α : Fin M → ℝ) (V : Fin M → ℝ → ℝ) : Prop :=
   (∀ i : Fin M, α i * q 0 + V i (p 0) = q i.castSucc) ∧
   (∀ i : Fin M, α i * q (Fin.last M) + V i (p (Fin.last M)) = q i.succ)
+
 lemma isFIFEndpointJoined_def (p q : Fin (M + 1) → ℝ) (α : Fin M → ℝ) (V : Fin M → ℝ → ℝ) :
     IsFIFEndpointJoined p q α V =
       ((∀ i : Fin M, α i * q 0 + V i (p 0) = q i.castSucc) ∧
         (∀ i : Fin M, α i * q (Fin.last M) + V i (p (Fin.last M)) = q i.succ)) := rfl
+
 @[simp, grind =] lemma isFIFEndpointJoined_iff {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
     {V : Fin M → ℝ → ℝ} :
     IsFIFEndpointJoined p q α V ↔
       (∀ i : Fin M, α i * q 0 + V i (p 0) = q i.castSucc) ∧
       (∀ i : Fin M, α i * q (Fin.last M) + V i (p (Fin.last M)) = q i.succ) := Iff.rfl
+
 lemma IsFIFEndpointJoined.left_eq {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ} {V : Fin M → ℝ → ℝ}
     (h : IsFIFEndpointJoined p q α V) (i : Fin M) : α i * q 0 + V i (p 0) = q i.castSucc := h.1 i
+
 lemma IsFIFEndpointJoined.right_eq {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ} {V : Fin M → ℝ → ℝ}
     (h : IsFIFEndpointJoined p q α V) (i : Fin M) :
     α i * q (Fin.last M) + V i (p (Fin.last M)) = q i.succ := h.2 i
+
 /-- Positive two-subinterval witness on $[0, 2]$ ($M = 2$) with $\alpha_i = 1 / 2$ and
 $V_i(t) = i$. -/
 theorem isFIFEndpointJoined_twoSubinterval :
     IsFIFEndpointJoined (fun k : Fin 3 ↦ (k : ℝ)) (fun k : Fin 3 ↦ (k : ℝ))
       (fun _ : Fin 2 ↦ (1 / 2 : ℝ)) (fun (i : Fin 2) (_ : ℝ) ↦ (i : ℝ)) := by
   refine ⟨fun i ↦ by simp [Fin.val_castSucc], fun i ↦ ?_⟩; fin_cases i <;> norm_num [Fin.last]
+
 /-- Negative two-subinterval witness on $[0, 2]$ ($M = 2$) with $\alpha_i = 2$ and $V_i(t) = i$. -/
 theorem not_isFIFEndpointJoined_twoSubinterval_expanding :
     ¬ IsFIFEndpointJoined (fun k : Fin 3 ↦ (k : ℝ)) (fun k : Fin 3 ↦ (k : ℝ))
         (fun _ : Fin 2 ↦ (2 : ℝ)) (fun (i : Fin 2) (_ : ℝ) ↦ (i : ℝ)) := fun h ↦ by
   have h0 := h.right_eq 0; norm_num [Fin.last] at h0
+
 /-- Joint non-vacuity witness on $[0, 2]$ ($M = 2$) satisfying `StrictMono p`,
 `Dynamics.IsRBVerticallyContractive α`, continuity of $V_i$, and `Dynamics.IsFIFEndpointJoined`. -/
 theorem exists_isFIFEndpointJoined_and_contractive :
@@ -119,6 +144,7 @@ theorem exists_isFIFEndpointJoined_and_contractive :
   ⟨fun k ↦ (k : ℝ), fun k ↦ (k : ℝ), fun _ ↦ 1 / 2, fun i _ ↦ (i : ℝ),
     fun _ _ hij ↦ Nat.cast_lt.mpr hij, isRBVerticallyContractive_rbTwoBranch,
     fun _ ↦ continuousOn_const, isFIFEndpointJoined_twoSubinterval⟩
+
 /-- Negative witness on $[0, 2]$ ($M = 2$) failing both `Dynamics.IsRBVerticallyContractive` and
 `Dynamics.IsFIFEndpointJoined`. -/
 theorem exists_not_isFIFEndpointJoined_and_not_contractive :
@@ -142,13 +168,16 @@ variable {M : ℕ}
 theorem fifScaleCoeff_pos {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     0 < fifScaleCoeff p i :=
   div_pos (sub_pos.mpr (hp i.castSucc_lt_succ)) (sub_pos.mpr (hp (Fin.lt_def.mpr i.pos)))
+
 /-- For strictly increasing nodes $p$, every scaling coefficient `Dynamics.fifScaleCoeff p i` is
 nonzero. -/
 lemma fifScaleCoeff_ne_zero {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     fifScaleCoeff p i ≠ 0 := (fifScaleCoeff_pos hp i).ne'
+
 /-- Left endpoint identity $S_i(p_0) = p_i$ for `Dynamics.fifSubMap`. -/
 @[simp, grind =] theorem fifSubMap_zero (p : Fin (M + 1) → ℝ) (i : Fin M) :
     fifSubMap p i (p 0) = p i.castSucc := by rw [fifSubMap_apply, fifShiftCoeff_apply]; ring
+
 /-- Right endpoint identity $S_i(p_M) = p_{i+1}$ for `Dynamics.fifSubMap` under `StrictMono p`. -/
 theorem fifSubMap_last {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     fifSubMap p i (p (Fin.last M)) = p i.succ := by
@@ -159,6 +188,7 @@ theorem fifSubMap_last {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M)
       p i.castSucc + (p i.succ - p i.castSucc) / (p (Fin.last M) - p 0) * (p (Fin.last M) - p 0) :=
     by ring
   rw [hring, div_mul_cancel₀ _ hne]; ring
+
 /-- Pointwise left-inverse identity $S_i^{-1}(S_i(t)) = t$ under `StrictMono p`. -/
 theorem fifSubInvMap_fifSubMap {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) (t : ℝ) :
     fifSubInvMap p i (fifSubMap p i t) = t := by
@@ -167,6 +197,7 @@ theorem fifSubInvMap_fifSubMap {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i 
   have hsub : fifScaleCoeff p i * t + (p i.castSucc - fifScaleCoeff p i * p 0) - p i.castSucc =
       fifScaleCoeff p i * (t - p 0) := by ring
   rw [hsub, mul_div_cancel_left₀ _ ha]; ring
+
 /-- Pointwise right-inverse identity $S_i(S_i^{-1}(x)) = x$ under `StrictMono p`. -/
 theorem fifSubMap_fifSubInvMap {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) (x : ℝ) :
     fifSubMap p i (fifSubInvMap p i x) = x := by
@@ -176,19 +207,24 @@ theorem fifSubMap_fifSubInvMap {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i 
       (p i.castSucc - fifScaleCoeff p i * p 0) =
       p i.castSucc + fifScaleCoeff p i * ((x - p i.castSucc) / fifScaleCoeff p i) := by ring
   rw [hring, mul_div_cancel₀ _ ha]; ring
+
 /-- Functional left-inverse identity $S_i^{-1} \circ S_i = \mathrm{id}_{\mathbb{R}}$. -/
 theorem fifSubInvMap_comp_fifSubMap {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     fifSubInvMap p i ∘ fifSubMap p i = id := funext (fifSubInvMap_fifSubMap hp i)
+
 /-- Functional right-inverse identity $S_i \circ S_i^{-1} = \mathrm{id}_{\mathbb{R}}$. -/
 theorem fifSubMap_comp_fifSubInvMap {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     fifSubMap p i ∘ fifSubInvMap p i = id := funext (fifSubMap_fifSubInvMap hp i)
+
 /-- Left subinterval endpoint evaluation $S_i^{-1}(p_i) = p_0$. -/
 @[simp, grind =] theorem fifSubInvMap_castSucc (p : Fin (M + 1) → ℝ) (i : Fin M) :
     fifSubInvMap p i (p i.castSucc) = p 0 := by simp [fifSubInvMap_apply]
+
 /-- Right subinterval endpoint evaluation $S_i^{-1}(p_{i+1}) = p_M$ under `StrictMono p`. -/
 theorem fifSubInvMap_succ {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     fifSubInvMap p i (p i.succ) = p (Fin.last M) := by
   rw [← fifSubMap_last hp i, fifSubInvMap_fifSubMap hp i]
+
 private lemma fifSubMap_mem_Icc {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) {t : ℝ}
     (ht : t ∈ Icc (p 0) (p (Fin.last M))) : fifSubMap p i t ∈ Icc (p i.castSucc) (p i.succ) := by
   have ha : 0 ≤ fifScaleCoeff p i := (fifScaleCoeff_pos hp i).le
@@ -196,6 +232,7 @@ private lemma fifSubMap_mem_Icc {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i
              linarith [mul_le_mul_of_nonneg_left ht.1 ha],
     by rw [← fifSubMap_last hp i, fifSubMap_apply, fifSubMap_apply]
        linarith [mul_le_mul_of_nonneg_left ht.2 ha]⟩
+
 private lemma fifSubInvMap_mem_Icc {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) {x : ℝ}
     (hx : x ∈ Icc (p i.castSucc) (p i.succ)) : fifSubInvMap p i x ∈ Icc (p 0) (p (Fin.last M)) := by
   have ha : 0 ≤ fifScaleCoeff p i := (fifScaleCoeff_pos hp i).le
@@ -205,12 +242,14 @@ private lemma fifSubInvMap_mem_Icc {p : Fin (M + 1) → ℝ} (hp : StrictMono p)
   refine ⟨by rw [fifSubInvMap_apply]; linarith [div_nonneg (sub_nonneg.mpr hx.1) ha], ?_⟩
   exact (show fifSubInvMap p i x ≤ fifSubInvMap p i (p i.succ) by
     rw [fifSubInvMap_apply, fifSubInvMap_apply]; linarith).trans_eq (fifSubInvMap_succ hp i)
+
 /-- Exact subinterval image identity $S_i([p_0, p_M]) = [p_i, p_{i+1}]$ under `StrictMono p`. -/
 theorem image_fifSubMap_Icc {p : Fin (M + 1) → ℝ} (hp : StrictMono p) (i : Fin M) :
     fifSubMap p i '' Icc (p 0) (p (Fin.last M)) = Icc (p i.castSucc) (p i.succ) := by
   refine Subset.antisymm ?_ fun x hx ↦
     ⟨fifSubInvMap p i x, fifSubInvMap_mem_Icc hp i hx, fifSubMap_fifSubInvMap hp i x⟩
   rintro _ ⟨t, ht, rfl⟩; exact fifSubMap_mem_Icc hp i ht
+
 /-- For $M \ge 1$ and monotone nodes $p_0 \le \dots \le p_M$, $\bigcup_i [p_i, p_{i+1}] =
 [p_0, p_M]$. -/
 theorem iUnion_Icc_eq_Icc [NeZero M] {p : Fin (M + 1) → ℝ} (hp : Monotone p) :
@@ -218,26 +257,31 @@ theorem iUnion_Icc_eq_Icc [NeZero M] {p : Fin (M + 1) → ℝ} (hp : Monotone p)
   Subset.antisymm (iUnion_subset fun _ ↦
       Icc_subset_Icc (hp (Fin.zero_le _)) (hp (Fin.le_last _)))
     fun _ hx ↦ mem_iUnion.mpr (TauCeti.exists_mem_Icc_castSucc_succ p (NeZero.ne M) hx)
+
 /-- Left boundary evaluation $L_{\mathrm{lin}}(p_0) = q_0$ of `Dynamics.fifBoundaryInterp`. -/
 @[simp, grind =] theorem fifBoundaryInterp_zero (p q : Fin (M + 1) → ℝ) :
     fifBoundaryInterp p q (p 0) = q 0 := by simp [fifBoundaryInterp_apply]
+
 /-- Right boundary evaluation $L_{\mathrm{lin}}(p_M) = q_M$ of `Dynamics.fifBoundaryInterp`. -/
 theorem fifBoundaryInterp_last [NeZero M] {p : Fin (M + 1) → ℝ} (hp : StrictMono p)
     (q : Fin (M + 1) → ℝ) : fifBoundaryInterp p q (p (Fin.last M)) = q (Fin.last M) := by
   have hne : p (Fin.last M) - p 0 ≠ 0 := (sub_pos.mpr (hp (Fin.lt_def.mpr (NeZero.pos M)))).ne'
   rw [fifBoundaryInterp_apply, div_mul_cancel₀ _ hne, add_sub_cancel]
+
 private lemma rbBranch_fifSubInvMap_castSucc {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
     {V : Fin M → ℝ → ℝ} (hjoin : IsFIFEndpointJoined p q α V) (i : Fin M) {ψ : ℝ → ℝ}
     (h0 : ψ (p 0) = q 0) :
     rbBranch (fifSubInvMap p i) (α i) (V i) ψ (p i.castSucc) = q i.castSucc := by
   simp only [rbBranch_apply, rbVerticalMap_apply, fifSubInvMap_castSucc, h0, smul_eq_mul]
   exact hjoin.left_eq i
+
 private lemma rbBranch_fifSubInvMap_succ {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
     {V : Fin M → ℝ → ℝ} (hp : StrictMono p) (hjoin : IsFIFEndpointJoined p q α V) (i : Fin M)
     {ψ : ℝ → ℝ} (hM : ψ (p (Fin.last M)) = q (Fin.last M)) :
     rbBranch (fifSubInvMap p i) (α i) (V i) ψ (p i.succ) = q i.succ := by
   simp only [rbBranch_apply, rbVerticalMap_apply, fifSubInvMap_succ hp i, hM, smul_eq_mul]
   exact hjoin.right_eq i
+
 private lemma rbBranch_fifSubInvMap_overlap {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
     {V : Fin M → ℝ → ℝ} (hp : StrictMono p) (hjoin : IsFIFEndpointJoined p q α V) {ψ : ℝ → ℝ}
     (h0 : ψ (p 0) = q 0) (hM : ψ (p (Fin.last M)) = q (Fin.last M)) {i j : Fin M} {x : ℝ}
@@ -258,6 +302,7 @@ private lemma rbBranch_fifSubInvMap_overlap {p q : Fin (M + 1) → ℝ} {α : Fi
   · exact hlt hij hi hj
   · rfl
   · exact (hlt hji hj hi).symm
+
 /-- Read–Bajraktarević compatibility bridge for Barnsley's univariate scheme on $[p_0, p_M]$. -/
 theorem isRBCompatible_univariateFIF [NeZero M] {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
     {V : Fin M → ℝ → ℝ} (hp : StrictMono p)
@@ -289,6 +334,7 @@ theorem isRBCompatible_univariateFIF [NeZero M] {p q : Fin (M + 1) → ℝ} {α 
     · have hp_eq : p i.succ = p (Fin.last M) := le_antisymm (hp.monotone (Fin.le_last _)) hi.2
       rw [← hp_eq, rbBranch_fifSubInvMap_succ hp hjoin i hM, hp_eq, hp.injective hp_eq,
         fifBoundaryInterp_last hp q]
+
 /-- On $[p_i, p_{i+1}]$, `Dynamics.rbOperator` agrees with the $i$-th branch when
 $\psi(p_0) = q_0$ and $\psi(p_M) = q_M$. -/
 theorem rbOperator_univariateFIF_eq_rbBranch {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
@@ -301,6 +347,7 @@ theorem rbOperator_univariateFIF_eq_rbBranch {p q : Fin (M + 1) → ℝ} {α : F
   refine Set.piecewiseCover_of_mem (fun _ _ _ hj hk ↦ ?_) ((image_fifSubMap_Icc hp i).symm ▸ hx)
   rw [image_fifSubMap_Icc hp] at hj hk
   exact rbBranch_fifSubInvMap_overlap hp hjoin h0 hM hj hk
+
 /-- Evaluating `Dynamics.rbOperator` at $S_i(t)$ ($t \in [p_0, p_M]$) yields
 $\alpha_i \psi(t) + V_i(t)$ when $\psi(p_0) = q_0$ and $\psi(p_M) = q_M$. -/
 theorem rbOperator_univariateFIF_fifSubMap {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
@@ -311,6 +358,7 @@ theorem rbOperator_univariateFIF_fifSubMap {p q : Fin (M + 1) → ℝ} {α : Fin
         (fifSubMap p i t) = α i * ψ t + V i t := by
   rw [rbOperator_univariateFIF_eq_rbBranch hp hjoin h0 hM (fifSubMap_mem_Icc hp i ht)]
   simp [fifSubInvMap_fifSubMap hp i t]
+
 /-- Node interpolation: when $\psi(p_0) = q_0$ and $\psi(p_M) = q_M$, $(K\psi)(p_k) = q_k$ for all
 $k \in \{0, \dots, M\}$. -/
 theorem rbOperator_univariateFIF_node [NeZero M] {p q : Fin (M + 1) → ℝ} {α : Fin M → ℝ}
@@ -344,12 +392,14 @@ noncomputable def univariateFIF (x : ℝ) : ℝ :=
   ((isRBCompatible_univariateFIF hp hV hjoin).fixedPoint hα).1
     ⟨min (max x (p 0)) (p (Fin.last M)),
       le_min (le_max_right x (p 0)) (hp.monotone (Fin.zero_le _)), min_le_right _ _⟩
+
 lemma univariateFIF_def (x : ℝ) :
     univariateFIF hp hα hV hjoin x =
       ((isRBCompatible_univariateFIF hp hV hjoin).fixedPoint hα).1
         ⟨min (max x (p 0)) (p (Fin.last M)),
           le_min (le_max_right x (p 0)) (hp.monotone (Fin.zero_le _)),
           min_le_right _ _⟩ := rfl
+
 /-- On $[p_0, p_M]$, `Dynamics.univariateFIF` agrees with `Dynamics.IsRBCompatible.fif`. -/
 theorem univariateFIF_eq_fif {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last M))) :
     univariateFIF hp hα hV hjoin x = (isRBCompatible_univariateFIF hp hV hjoin).fif hα x := by
@@ -359,22 +409,27 @@ theorem univariateFIF_eq_fif {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last M))) :
     ext; simp [max_eq_left hx.1, min_eq_left hx.2]
   rw [univariateFIF_def, hclamp,
     ← (isRBCompatible_univariateFIF hp hV hjoin).fif_eq_fixedPoint hα hx]
+
 /-- Global continuity of `Dynamics.univariateFIF` on $\mathbb{R}$. -/
 @[fun_prop] theorem continuous_univariateFIF : Continuous (univariateFIF hp hα hV hjoin) :=
   ((isRBCompatible_univariateFIF hp hV hjoin).fixedPoint hα).1.continuous.comp
     (((continuous_id.max continuous_const).min continuous_const).subtype_mk _)
+
 /-- Continuity of `Dynamics.univariateFIF` on $[p_0, p_M]$. -/
 theorem continuousOn_univariateFIF :
     ContinuousOn (univariateFIF hp hα hV hjoin) (Icc (p 0) (p (Fin.last M))) :=
   (continuous_univariateFIF hp hα hV hjoin).continuousOn
+
 private lemma univariateFIF_zero_eq : univariateFIF hp hα hV hjoin (p 0) = q 0 := by
   rw [univariateFIF_eq_fif hp hα hV hjoin (left_mem_Icc.mpr (hp.monotone (Fin.zero_le _))),
     (isRBCompatible_univariateFIF hp hV hjoin).fif_interp hα (Or.inl rfl), fifBoundaryInterp_zero]
+
 private lemma univariateFIF_last_eq :
     univariateFIF hp hα hV hjoin (p (Fin.last M)) = q (Fin.last M) := by
   rw [univariateFIF_eq_fif hp hα hV hjoin (right_mem_Icc.mpr (hp.monotone (Fin.zero_le _))),
     (isRBCompatible_univariateFIF hp hV hjoin).fif_interp hα (Or.inr rfl),
     fifBoundaryInterp_last hp q]
+
 /-- On $[p_0, p_M]$, `Dynamics.univariateFIF` is a fixed point of `Dynamics.rbOperator`. -/
 theorem rbOperator_univariateFIF_eq {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last M))) :
     rbOperator (Icc (p 0) (p (Fin.last M))) (fifSubMap p) (fifSubInvMap p) α V
@@ -385,6 +440,7 @@ theorem rbOperator_univariateFIF_eq {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last
     (isRBCompatible_univariateFIF hp hV hjoin).fif_eq_on_subdomain hα i
       ((image_fifSubMap_Icc hp i).symm ▸ hi)]
   simp [univariateFIF_eq_fif hp hα hV hjoin (fifSubInvMap_mem_Icc hp i hi)]
+
 /-- Node interpolation: `Dynamics.univariateFIF` matches $\psi(p_k) = q_k$ for all $k$. -/
 @[simp] theorem univariateFIF_node (k : Fin (M + 1)) :
     univariateFIF hp hα hV hjoin (p k) = q k := by
@@ -392,6 +448,7 @@ theorem rbOperator_univariateFIF_eq {x : ℝ} (hx : x ∈ Icc (p 0) (p (Fin.last
       ⟨hp.monotone (Fin.zero_le k), hp.monotone (Fin.le_last k)⟩,
     rbOperator_univariateFIF_node hp hjoin (univariateFIF_zero_eq hp hα hV hjoin)
       (univariateFIF_last_eq hp hα hV hjoin) k]
+
 /-- Domain functional equation $\psi(S_i(t)) = \alpha_i \psi(t) + V_i(t)$ for $t \in [p_0, p_M]$. -/
 theorem univariateFIF_fifSubMap_eq (i : Fin M) {t : ℝ} (ht : t ∈ Icc (p 0) (p (Fin.last M))) :
     univariateFIF hp hα hV hjoin (fifSubMap p i t) =
@@ -401,6 +458,7 @@ theorem univariateFIF_fifSubMap_eq (i : Fin M) {t : ℝ} (ht : t ∈ Icc (p 0) (
     univariateFIF_eq_fif hp hα hV hjoin ht]
   simpa only [smul_eq_mul] using
     (isRBCompatible_univariateFIF hp hV hjoin).fif_domainMap_eq hα i ht
+
 /-- Subinterval functional equation $\psi(x) = \alpha_i \psi(S_i^{-1}(x)) + V_i(S_i^{-1}(x))$ for
 $x \in [p_i, p_{i+1}]$. -/
 theorem univariateFIF_eq_on_Icc (i : Fin M) {x : ℝ} (hx : x ∈ Icc (p i.castSucc) (p i.succ)) :
@@ -413,6 +471,7 @@ theorem univariateFIF_eq_on_Icc (i : Fin M) {x : ℝ} (hx : x ∈ Icc (p i.castS
     univariateFIF_eq_fif hp hα hV hjoin (fifSubInvMap_mem_Icc hp i hx)]
   simpa only [smul_eq_mul] using
     (isRBCompatible_univariateFIF hp hV hjoin).fif_eq_on_subdomain hα i hx_sub
+
 /-- Boundary-free uniqueness on $[p_0, p_M]$: any $\phi$ continuous on $[p_0, p_M]$ satisfying
 $\phi(S_i(t)) = \alpha_i \phi(t) + V_i(t)$ on $[p_0, p_M]$ agrees with `Dynamics.univariateFIF`. -/
 theorem eqOn_univariateFIF_of_functional_eq {φ : ℝ → ℝ}
@@ -445,6 +504,7 @@ theorem eqOn_univariateFIF_of_functional_eq {φ : ℝ → ℝ}
     · exact h0.trans (fifBoundaryInterp_zero p q).symm
     · exact hM.trans (fifBoundaryInterp_last hp q).symm
   exact fun x hx ↦ (heq_rb hx).trans (univariateFIF_eq_fif hp hα hV hjoin hx).symm
+
 /-- Characterization of `Dynamics.univariateFIF` on $[p_0, p_M]$ among maps continuous on
 $[p_0, p_M]$ by $\phi(S_i(t)) = \alpha_i \phi(t) + V_i(t)$ alone. -/
 theorem eqOn_univariateFIF_iff {φ : ℝ → ℝ} (hφ : ContinuousOn φ (Icc (p 0) (p (Fin.last M)))) :
@@ -454,30 +514,37 @@ theorem eqOn_univariateFIF_iff {φ : ℝ → ℝ} (hφ : ContinuousOn φ (Icc (p
   refine ⟨fun heq i t ht ↦ ?_, eqOn_univariateFIF_of_functional_eq hp hα hV hjoin hφ⟩
   rw [heq ((isRBCompatible_univariateFIF hp hV hjoin).domainMap_mem_domain i ht), heq ht,
     univariateFIF_fifSubMap_eq hp hα hV hjoin i ht]
+
 /-- Planar graph $G_1 := \{(t, \psi(t)) \mid t \in [p_0, p_M]\} \subseteq \mathbb{R} \times
 \mathbb{R}$ of `Dynamics.univariateFIF`. -/
 noncomputable def univariateFIFGraph : Set (ℝ × ℝ) :=
   (fun t : ℝ ↦ (t, univariateFIF hp hα hV hjoin t)) '' Icc (p 0) (p (Fin.last M))
+
 lemma univariateFIFGraph_def :
     univariateFIFGraph hp hα hV hjoin =
       (fun t : ℝ ↦ (t, univariateFIF hp hα hV hjoin t)) '' Icc (p 0) (p (Fin.last M)) := rfl
+
 @[simp, grind =] lemma mem_univariateFIFGraph_iff {u : ℝ × ℝ} :
     u ∈ univariateFIFGraph hp hα hV hjoin ↔
       ∃ t ∈ Icc (p 0) (p (Fin.last M)), (t, univariateFIF hp hα hV hjoin t) = u :=
   mem_image _ _ _
+
 private lemma univariateFIFGraph_eq_fifGraph :
     univariateFIFGraph hp hα hV hjoin =
       (isRBCompatible_univariateFIF hp hV hjoin).fifGraph hα := by
   rw [univariateFIFGraph_def, (isRBCompatible_univariateFIF hp hV hjoin).fifGraph_def hα]
   exact image_congr fun _ ht ↦ Prod.ext rfl (univariateFIF_eq_fif hp hα hV hjoin ht)
+
 /-- Compactness of `Dynamics.univariateFIFGraph` in $\mathbb{R} \times \mathbb{R}$. -/
 theorem isCompact_univariateFIFGraph : IsCompact (univariateFIFGraph hp hα hV hjoin) :=
   univariateFIFGraph_eq_fifGraph hp hα hV hjoin ▸
     (isRBCompatible_univariateFIF hp hV hjoin).isCompact_fifGraph hα
+
 /-- Nonemptiness of `Dynamics.univariateFIFGraph`. -/
 theorem nonempty_univariateFIFGraph : (univariateFIFGraph hp hα hV hjoin).Nonempty :=
   univariateFIFGraph_eq_fifGraph hp hα hV hjoin ▸
     (isRBCompatible_univariateFIF hp hV hjoin).nonempty_fifGraph hα
+
 /-- Self-referential planar union invariance $\bigcup_{i \in \mathrm{Fin}\,M} w_i(G_1) = G_1$. -/
 theorem iUnion_rbSkewMap_univariateFIFGraph_eq :
     (⋃ i : Fin M,
@@ -485,22 +552,27 @@ theorem iUnion_rbSkewMap_univariateFIFGraph_eq :
       univariateFIFGraph hp hα hV hjoin := by
   rw [univariateFIFGraph_eq_fifGraph]
   exact (isRBCompatible_univariateFIF hp hV hjoin).iUnion_rbSkewMap_fifGraph_eq hα
+
 /-- Compact planar graph `Dynamics.univariateFIFGraph` bundled in
 `TopologicalSpace.NonemptyCompacts (ℝ × ℝ)`. -/
 noncomputable def univariateGraphCompacts : NonemptyCompacts (ℝ × ℝ) :=
   ⟨⟨univariateFIFGraph hp hα hV hjoin, isCompact_univariateFIFGraph hp hα hV hjoin⟩,
     nonempty_univariateFIFGraph hp hα hV hjoin⟩
+
 lemma univariateGraphCompacts_def :
     univariateGraphCompacts hp hα hV hjoin =
       ⟨⟨univariateFIFGraph hp hα hV hjoin, isCompact_univariateFIFGraph hp hα hV hjoin⟩,
         nonempty_univariateFIFGraph hp hα hV hjoin⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_univariateGraphCompacts :
     (univariateGraphCompacts hp hα hV hjoin : Set (ℝ × ℝ)) =
       univariateFIFGraph hp hα hV hjoin := rfl
+
 private lemma univariateGraphCompacts_eq_graphCompacts :
     univariateGraphCompacts hp hα hV hjoin =
       (isRBCompatible_univariateFIF hp hV hjoin).graphCompacts hα :=
   NonemptyCompacts.ext (univariateFIFGraph_eq_fifGraph hp hα hV hjoin)
+
 /-- Whenever a hyperbolic IFS $w$ on $\mathbb{R} \times \mathbb{R}$ agrees pointwise with
 `Dynamics.rbSkewMap (fifSubMap p i) (α i) (V i)`, `Dynamics.univariateGraphCompacts` equals
 `hw.attractor`. -/
@@ -509,25 +581,30 @@ theorem univariateGraphCompacts_eq_attractor {w : Fin M → ℝ × ℝ → ℝ �
     univariateGraphCompacts hp hα hV hjoin = hw.attractor :=
   univariateGraphCompacts_eq_graphCompacts hp hα hV hjoin ▸
     (isRBCompatible_univariateFIF hp hV hjoin).graphCompacts_eq_attractor hα hw_eq hw
+
 /-- When `fun i ↦ rbSkewMap (fifSubMap p i) (α i) (V i)` is hyperbolic on
 $\mathbb{R} \times \mathbb{R}$, its attractor equals `Dynamics.univariateGraphCompacts`. -/
 theorem attractor_univariateFIF_eq
     (hw : IsHyperbolicIFS (fun i ↦ rbSkewMap (fifSubMap p i) (α i) (V i))) :
     hw.attractor = univariateGraphCompacts hp hα hV hjoin :=
   (univariateGraphCompacts_eq_attractor hp hα hV hjoin (fun _ _ ↦ rfl) hw).symm
+
 /-- Compact planar graph `Dynamics.univariateFIFGraph` lifted to
 `Dynamics.WeightedSkewProd ℝ ℝ θ` for $\theta > 0$. -/
 noncomputable def univariateWeightedGraphCompacts (θ : ℝ) [Fact (0 < θ)] :
     NonemptyCompacts (WeightedSkewProd ℝ ℝ θ) :=
   (univariateGraphCompacts hp hα hV hjoin).map (WeightedSkewProd.homeomorphProd ℝ ℝ θ).symm
     (WeightedSkewProd.homeomorphProd ℝ ℝ θ).symm.continuous
+
 lemma univariateWeightedGraphCompacts_def (θ : ℝ) [Fact (0 < θ)] :
     univariateWeightedGraphCompacts hp hα hV hjoin θ =
       (univariateGraphCompacts hp hα hV hjoin).map (WeightedSkewProd.homeomorphProd ℝ ℝ θ).symm
         (WeightedSkewProd.homeomorphProd ℝ ℝ θ).symm.continuous := rfl
+
 @[simp, norm_cast, grind =] lemma coe_univariateWeightedGraphCompacts (θ : ℝ) [Fact (0 < θ)] :
     (univariateWeightedGraphCompacts hp hα hV hjoin θ : Set (WeightedSkewProd ℝ ℝ θ)) =
       WeightedSkewProd.ofProd '' univariateFIFGraph hp hα hV hjoin := rfl
+
 /-- Whenever a hyperbolic IFS $w$ on `Dynamics.WeightedSkewProd ℝ ℝ θ` ($\theta > 0$) agrees
 pointwise with `Dynamics.rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i)`, its attractor equals
 `Dynamics.univariateWeightedGraphCompacts`. -/
@@ -539,6 +616,7 @@ theorem univariateWeightedGraphCompacts_eq_attractor {θ : ℝ} [Fact (0 < θ)]
   rw [univariateWeightedGraphCompacts_def, univariateGraphCompacts_eq_graphCompacts]
   exact (isRBCompatible_univariateFIF hp hV hjoin).map_symm_graphCompacts_eq_attractor hα
     (WeightedSkewProd.homeomorphProd ℝ ℝ θ) (fun i u ↦ by simp [hw_eq i u]) hw
+
 /-- When `fun i ↦ rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i)` is hyperbolic on
 `Dynamics.WeightedSkewProd ℝ ℝ θ`, its attractor equals
 `Dynamics.univariateWeightedGraphCompacts`. -/
@@ -546,6 +624,7 @@ theorem attractor_weightedUnivariateFIF_eq {θ : ℝ} [Fact (0 < θ)]
     (hw : IsHyperbolicIFS (fun i ↦ rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i))) :
     hw.attractor = univariateWeightedGraphCompacts hp hα hV hjoin θ :=
   (univariateWeightedGraphCompacts_eq_attractor hp hα hV hjoin (fun _ _ ↦ rfl) hw).symm
+
 /-- Projecting the attractor of any hyperbolic IFS on `Dynamics.WeightedSkewProd ℝ ℝ θ` agreeing
 with `Dynamics.rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i)` recovers
 `Dynamics.univariateFIFGraph`. -/
@@ -558,6 +637,7 @@ theorem toProd_image_attractor_eq_univariateFIFGraph {θ : ℝ} [Fact (0 < θ)]
   univariateFIFGraph_eq_fifGraph hp hα hV hjoin ▸
     (isRBCompatible_univariateFIF hp hV hjoin).image_attractor_eq_fifGraph hα
       (WeightedSkewProd.homeomorphProd ℝ ℝ θ) (fun i u ↦ by simp [hw_eq i u]) hw
+
 /-- When `fun i ↦ rbWeightedSkewMap θ (fifSubMap p i) (α i) (V i)` is hyperbolic on
 `Dynamics.WeightedSkewProd ℝ ℝ θ`, projecting its attractor recovers
 `Dynamics.univariateFIFGraph`. -/

@@ -66,10 +66,12 @@ section CyclicPresentation
 private noncomputable def frobeniusQuotNormalVec (F E : Type*) [Field F] [Fintype F] [Field E]
     [Finite E] [Algebra F E] : E :=
   (exists_isNormalElement F E).choose
+
 private lemma frobeniusQuotNormalVec_spec (F E : Type*) [Field F] [Fintype F] [Field E]
     [Finite E] [Algebra F E] :
     (frobeniusLinearMap F E).IsCyclicVector (frobeniusQuotNormalVec F E) :=
   (isNormalElement_iff_isCyclicVector F).mp (exists_isNormalElement F E).choose_spec
+
 private noncomputable def frobeniusQuotEquiv (F E : Type*) [Field F] [Fintype F] [Field E]
     [Finite E] [Algebra F E] :
     (F[X] ⧸ Ideal.span {(X ^ Module.finrank F E - 1 : F[X])}) ≃ₗ[F] E :=
@@ -79,6 +81,7 @@ private noncomputable def frobeniusQuotEquiv (F E : Type*) [Field F] [Fintype F]
     (by rw [minpoly_frobeniusLinearMap])).restrictScalars F).trans
       ((hv.aevalQuotientEquiv.restrictScalars F).trans
         (Module.AEval'.of (frobeniusLinearMap F E)).symm)
+
 private lemma frobeniusQuotEquiv_mk (F E : Type*) [Field F] [Fintype F] [Field E] [Finite E]
     [Algebra F E] (p : F[X]) :
     frobeniusQuotEquiv F E (Ideal.Quotient.mk (Ideal.span {(X ^ Module.finrank F E - 1 : F[X])})
@@ -88,18 +91,21 @@ private lemma frobeniusQuotEquiv_mk (F E : Type*) [Field F] [Fintype F] [Field E
     (hv.aevalQuotientEquiv (Ideal.Quotient.mk (Ideal.span {minpoly F (frobeniusLinearMap F E)}) p))
     = Polynomial.aeval (frobeniusLinearMap F E) p (frobeniusQuotNormalVec F E)
   rw [hv.aevalQuotientEquiv_mk, LinearEquiv.symm_apply_apply]
+
 private lemma aeval_frobeniusLinearMap_normalVec_eq_zero_iff (F E : Type*) [Field F] [Fintype F]
     [Field E] [Finite E] [Algebra F E] (p : F[X]) :
     Polynomial.aeval (frobeniusLinearMap F E) p (frobeniusQuotNormalVec F E) = 0 ↔
       (X ^ Module.finrank F E - 1 : F[X]) ∣ p := by
   rw [← frobeniusQuotEquiv_mk, LinearEquiv.map_eq_zero_iff]
   exact Ideal.Quotient.eq_zero_iff_mem.trans Ideal.mem_span_singleton
+
 private lemma aeval_frobeniusLinearMap_mul (F E : Type*) [Field F] [Fintype F] [Field E]
     [Algebra F E] (p q : F[X]) (a : E) :
     Polynomial.aeval (frobeniusLinearMap F E) (p * q) a =
       Polynomial.aeval (frobeniusLinearMap F E) p
         (Polynomial.aeval (frobeniusLinearMap F E) q a) := by
   rw [map_mul, mul_apply_eq_comp]
+
 private lemma mul_divByMonic_eq_of_dvd {F : Type*} [Field F] {P g : F[X]} (hg_mon : g.Monic)
     (hg_dvd : g ∣ P) : g * (P /ₘ g) = P := by
   have h := modByMonic_add_div P g
@@ -464,6 +470,7 @@ theorem range_frobeniusLinearMap_eq_setOf_fqOrder_dvd {F E : Type*} [Field F] [F
     obtain ⟨r, hr⟩ := (normalize_associated f).dvd_iff_dvd_left.mp hfm_dvd_p
     refine ⟨Polynomial.aeval (frobeniusLinearMap F E) r (frobeniusQuotNormalVec F E), ?_⟩
     rw [← aeval_frobeniusLinearMap_mul, ← hr, hp]
+
 /-- Pairwise disjointness of `{α : E | fqOrder F α = (X ^ Module.finrank F E - 1) /ₘ g}` as `g`
 ranges over `(X ^ Module.finrank F E - 1 : F[X]).monicDivisors`. -/
 theorem pairwiseDisjoint_setOf_fqOrder_eq_divByMonic {F E : Type*} [Field F] [Finite F] [Field E]
@@ -482,6 +489,7 @@ theorem pairwiseDisjoint_setOf_fqOrder_eq_divByMonic {F E : Type*} [Field F] [Fi
   have hPg₂ : g₂ * (P /ₘ g₂) = P := mul_divByMonic_eq_of_dvd hg₂.1 hg₂.2
   apply mul_right_cancel₀ (right_ne_zero_of_mul (hPg₁ ▸ hP0))
   rw [hPg₁, hdiv, hPg₂]
+
 /-- **Disjoint Union Decomposition of Frobenius Range Fibers**: for `f ∣ X ^ [E : F] - 1`,
 `{a : E | fqOrder F a ∣ (X ^ [E : F] - 1) /ₘ normalize f}` equals the union of
 `{α : E | fqOrder F α = (X ^ [E : F] - 1) /ₘ g}` over all monic divisors `g` of
@@ -529,6 +537,7 @@ theorem setOf_fqOrder_dvd_divByMonic_eq_biUnion {F E : Type*} [Field F] [Finite 
       _ = g * (P /ₘ g) := by rw [← hk]
       _ = P := hP_g
       _ = normalize f * (P /ₘ normalize f) := hP_fm.symm
+
 /-- **Cardinality of Frobenius Operator Range**: for `f ∣ X ^ Module.finrank F E - 1`, the range
 of `Polynomial.aeval (frobeniusLinearMap F E) f` has cardinality
 `Nat.card F ^ (Module.finrank F E - f.natDegree)`. -/

@@ -16,42 +16,31 @@ import PaperLib.Topology.GeometricManifolds.MostowRigidityProof
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Pullback
 
 /-!
-# Mostow Rigidity and the Gabai–Meyerhoff–Milley Minimum-Volume Weeks Manifold Megatheorems
+# Mostow Rigidity
 
-Canonical missing-pillar megatheorem declarations for George Mostow's strong rigidity theorem for
-closed hyperbolic manifolds of dimension at least three (`TauCeti.MostowRigidity`, Mostow 1968,
-1973; Prasad 1973; Ratcliffe Theorem 11.8.5) and the Gabai–Meyerhoff–Milley theorem identifying the
-Weeks manifold as the unique closed orientable hyperbolic 3-manifold of minimum volume
-(`TauCeti.GabaiMeyerhoffMilleyTheorem`, Gabai–Meyerhoff–Milley 2009; Milley 2009; Kirby Problem
-3.60), together with:
+Formalization of George Mostow's strong rigidity theorem for closed hyperbolic manifolds of
+dimension at least three (`TauCeti.MostowRigidity`; Mostow 1968, 1973; Prasad 1973; Ratcliffe
+Theorem 11.8.5), together with:
 
-1. Unmarked (under standard Lean axioms) pullback bridges, base-case witnesses, and
-   hypothesis-sharpness
-   counterexamples:
+1. Pullback bridges, base-case witnesses, and hypothesis-failure examples:
    - pullback of a bundled `HyperbolicMetric` along a smooth diffeomorphism `Φ : M ≃ₘ^∞⟮I, J⟯ N`,
      the induced `RiemannianIsometry`, and preservation of `hypVolumeOfMetric`;
-   - reflexive self-isometry of every `HyperbolicMetric`, conformal uniqueness and Gauß–Bonnet area
-     of hyperbolic metrics on closed surfaces in dimension `2`, the explicit complete hyperbolic
-     3-manifold `UpperHalfSpace (EuclideanSpace ℝ (Fin 2))` with nontrivial similarity
-     self-isometries, vanishing of `hypVolumeOfMetric` on empty manifolds, and nonnegativity and
-     strict positivity of hyperbolic volume on compact manifolds;
-   - sharpness counterexamples refuting the dimension (`3 ≤ finrank`), compactness
+   - reflexive self-isometry of every `HyperbolicMetric`, conformal uniqueness and area of
+     hyperbolic metrics on closed surfaces in dimension `2`, the complete hyperbolic 3-manifold
+     `UpperHalfSpace (EuclideanSpace ℝ (Fin 2))` with nontrivial similarity self-isometries,
+     vanishing of `hypVolumeOfMetric` on empty manifolds, and nonnegativity and strict positivity
+     of hyperbolic volume on compact manifolds;
+   - examples violating the dimension (`3 ≤ finrank`), compactness
      (`UpperHalfSpace (EuclideanSpace ℝ (Fin 2))`), and connectedness (`Bool × S³`) hypotheses.
-2. Canonical published `megatheorem` pillars:
-   - `TauCeti.mostow_rigidity`;
-   - `TauCeti.gabai_meyerhoff_milley_weeks_min_volume`.
-3. Tagged `@[megatheorem_corollary]` consequences:
+2. Mostow's strong rigidity theorem (`TauCeti.mostow_rigidity`).
+3. Consequences of Mostow rigidity:
    - fixed-manifold Mostow rigidity, pairwise isometry of hyperbolic metrics, metric-independence
      and diffeomorphism invariance of `hypVolume`, and promotion of diffeomorphisms between closed
-     hyperbolic manifolds of dimension at least three to Riemannian isometries;
-   - existence of a closed hyperbolic Weeks 3-manifold, metric-level and metric-independent
-     minimum-volume inequalities and uniqueness of the Weeks manifold, strict volume excess for
-     non-Weeks closed orientable hyperbolic 3-manifolds, and the combined Gabai–Meyerhoff–Milley +
-     Agol theorem that the Weeks manifold is both virtually Haken and virtually fibered.
+     hyperbolic manifolds of dimension at least three to Riemannian isometries.
 
 ## Main declarations
 
-- **Under standard Lean axioms, pullback bridges & base-case witnesses**:
+- **Pullback bridges & base-case witnesses**:
   `TauCeti.hyperbolicMetricPullback`,
   `TauCeti.hyperbolicMetricPullback_metric`,
   `TauCeti.hyperbolicMetricPullbackIsometry`,
@@ -66,27 +55,20 @@ Weeks manifold as the unique closed orientable hyperbolic 3-manifold of minimum 
   `TauCeti.hypVolume_nonneg_witness`,
   `TauCeti.hypVolumeOfMetric_pos`,
   `TauCeti.hypVolume_pos`.
-- **Under standard Lean axioms, hypothesis-sharpness counterexamples**:
+- **Hypothesis-failure examples**:
   `TauCeti.not_three_le_finrank_euclideanSpace_two`,
   `TauCeti.not_compactSpace_upperHalfSpace_three`,
   `TauCeti.not_connectedSpace_bool_prod_of_nonempty`,
   `TauCeti.not_connectedSpace_bool_prod_sphere_three_mostow`.
-- **Canonical `megatheorem` pillars**:
-  `TauCeti.mostow_rigidity`, `TauCeti.gabai_meyerhoff_milley_weeks_min_volume`.
-- **`@[megatheorem_corollary]` consequences**:
+- **Main theorem**:
+  `TauCeti.mostow_rigidity`.
+- **Corollaries of Mostow rigidity**:
   `TauCeti.mostow_isMostowRigid`,
   `TauCeti.mostow_nonempty_isometry`,
   `TauCeti.mostow_hypVolumeOfMetric_eq`,
   `TauCeti.mostow_hypVolume_eq_hypVolumeOfMetric`,
   `TauCeti.mostow_hypVolume_eq_of_diffeomorph`,
-  `TauCeti.mostow_exists_riemannianIsometry_of_diffeomorph`,
-  `TauCeti.weeks_exists_closed_hyperbolic`,
-  `TauCeti.weeks_hypVolumeOfMetric_le`,
-  `TauCeti.weeks_nonempty_homeomorph_of_hypVolumeOfMetric_eq`,
-  `TauCeti.weeks_hypVolume_le`,
-  `TauCeti.weeks_nonempty_homeomorph_of_hypVolume_eq`,
-  `TauCeti.weeks_hypVolume_lt_of_isEmpty_homeomorph`,
-  `TauCeti.weeks_exists_virtuallyHaken_and_virtuallyFibered`.
+  `TauCeti.mostow_exists_riemannianIsometry_of_diffeomorph`.
 -/
 
 public section
@@ -98,7 +80,7 @@ universe uE uH uM u
 
 namespace TauCeti
 
-/-! ### 1. standard Lean axioms Pullback Bridges & Base-Case Witnesses -/
+/-! ### 1. Pullback Bridges, Base-Case Witnesses, and Hypothesis Examples -/
 
 section PullbackBridge
 
@@ -344,9 +326,8 @@ end BaseCaseWitnesses
 
 section SharpnessCounterexamples
 
-/-- **Dimension sharpness (`dim = 2 < 3`)**: the Euclidean plane `EuclideanSpace ℝ (Fin 2)` has
-real dimension `2`, violating the `3 ≤ Module.finrank ℝ E` hypothesis of Mostow rigidity (where
-closed hyperbolic surfaces admit nontrivial Teichmüller deformations). -/
+/-- The Euclidean plane `EuclideanSpace ℝ (Fin 2)` has real dimension `2`, so it does not satisfy
+the `3 ≤ Module.finrank ℝ E` hypothesis of Mostow rigidity. -/
 theorem not_three_le_finrank_euclideanSpace_two :
     ¬ 3 ≤ Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) := by
   simp
@@ -386,9 +367,7 @@ theorem not_connectedSpace_bool_prod_of_nonempty (X : Type*) [TopologicalSpace X
   · have hfalse : (false : Bool) ∈ ({true} : Set Bool) := hUniv ▸ Set.mem_univ false
     exact Bool.false_ne_true (Set.mem_singleton_iff.mp hfalse)
 
-/-- **Connectedness sharpness (`Bool × S³`)**: the disconnected compact 3-manifold `Bool × S³`
-fails the `ConnectedSpace` hypothesis of Mostow rigidity and the Gabai–Meyerhoff–Milley Weeks
-minimum-volume theorem. -/
+/-- The two-copy product `Bool × S³` fails the `ConnectedSpace` hypothesis of Mostow rigidity. -/
 theorem not_connectedSpace_bool_prod_sphere_three_mostow :
     ¬ ConnectedSpace (Bool × sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by
   have _ : Nonempty (sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
@@ -397,7 +376,7 @@ theorem not_connectedSpace_bool_prod_sphere_three_mostow :
 
 end SharpnessCounterexamples
 
-/-! ### 2. Canonical Mostow Rigidity and Gabai–Meyerhoff–Milley Megatheorems -/
+/-! ### 2. Mostow Rigidity Theorem -/
 
 section Megatheorems
 
@@ -502,7 +481,7 @@ theorem mostow_exists_riemannianIsometry_of_diffeomorph
 
 end MostowCorollaries
 
-/-! ### 4. Corollaries of Gabai–Meyerhoff–Milley (and Combined Mostow / Agol Consequences) -/
+/-! ### 4. Weeks Manifold Section Variables -/
 
 section WeeksCorollaries
 

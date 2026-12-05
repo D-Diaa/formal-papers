@@ -60,14 +60,17 @@ variable {K κ : Type*} [Field K]
 /-- Projective hypersurface locus `V_+(f) ⊆ ℙ K (κ → K)` via `Projectivization.zeroLocus`. -/
 def hypersurfaceLocus (f : MvPolynomial κ K) : Set (ℙ K (κ → K)) :=
   Projectivization.zeroLocus (fun _ : Unit ↦ f)
+
 /-- Definitional unfolding of `MvPolynomial.hypersurfaceLocus`. -/
 theorem hypersurfaceLocus_def (f : MvPolynomial κ K) :
     f.hypersurfaceLocus = Projectivization.zeroLocus (fun _ : Unit ↦ f) := by rfl
+
 /-- Membership characterization of `MvPolynomial.hypersurfaceLocus`. -/
 @[simp, grind =]
 theorem mem_hypersurfaceLocus_iff {f : MvPolynomial κ K} {p : ℙ K (κ → K)} :
     p ∈ f.hypersurfaceLocus ↔ ∀ v ∈ p.submodule, eval v f = 0 := by
   simp only [hypersurfaceLocus_def, Projectivization.mem_zeroLocus_iff, Unique.forall_iff]
+
 /-- Homogeneous-coordinate membership criterion for `MvPolynomial.hypersurfaceLocus`. -/
 theorem mk_mem_hypersurfaceLocus_iff {d : ℕ} {f : MvPolynomial κ K} (hf : f.IsHomogeneous d)
     (v : κ → K) (hv : v ≠ 0) :
@@ -75,12 +78,14 @@ theorem mk_mem_hypersurfaceLocus_iff {d : ℕ} {f : MvPolynomial κ K} (hf : f.I
   rw [hypersurfaceLocus_def,
     Projectivization.mk_mem_zeroLocus_iff (d := fun _ : Unit ↦ d) (fun _ ↦ hf)]
   exact Unique.forall_iff
+
 /-- Representative evaluation criterion for `MvPolynomial.hypersurfaceLocus`. -/
 theorem mem_hypersurfaceLocus_iff_eval_rep {d : ℕ} {f : MvPolynomial κ K}
     (hf : f.IsHomogeneous d) (p : ℙ K (κ → K)) :
     p ∈ f.hypersurfaceLocus ↔ eval p.rep f = 0 := by
   conv_lhs => rw [← p.mk_rep]
   exact mk_mem_hypersurfaceLocus_iff hf p.rep p.rep_ne_zero
+
 /-- Over `ℂ` on `Fin N`, `hypersurfaceLocus` agrees with `TauCeti.complexProjectiveZeroLocus`. -/
 theorem hypersurfaceLocus_eq_complexProjectiveZeroLocus {N : ℕ} (f : MvPolynomial (Fin N) ℂ) :
     f.hypersurfaceLocus = TauCeti.complexProjectiveZeroLocus (fun _ : Unit ↦ f) :=
@@ -101,22 +106,27 @@ variable {K κ : Type*} [Field K]
 homogeneous of degree `d` and some `pderiv i f` is nonzero at every nonzero zero `v` of `f`. -/
 def IsSmoothHypersurfaceForm (d : ℕ) (f : MvPolynomial κ K) : Prop :=
   f.IsHomogeneous d ∧ ∀ v : κ → K, v ≠ 0 → eval v f = 0 → ∃ i : κ, eval v (pderiv i f) ≠ 0
+
 /-- Definitional unfolding of `MvPolynomial.IsSmoothHypersurfaceForm`. -/
 theorem isSmoothHypersurfaceForm_def (d : ℕ) (f : MvPolynomial κ K) :
     IsSmoothHypersurfaceForm d f = (f.IsHomogeneous d ∧
       ∀ v : κ → K, v ≠ 0 → eval v f = 0 → ∃ i : κ, eval v (pderiv i f) ≠ 0) := by rfl
+
 /-- Unfolding equivalence for `MvPolynomial.IsSmoothHypersurfaceForm`. -/
 @[simp, grind =]
 theorem isSmoothHypersurfaceForm_iff {d : ℕ} {f : MvPolynomial κ K} :
     IsSmoothHypersurfaceForm d f ↔ f.IsHomogeneous d ∧
       ∀ v : κ → K, v ≠ 0 → eval v f = 0 → ∃ i : κ, eval v (pderiv i f) ≠ 0 := by rfl
+
 /-- Degree-`d` homogeneity projection of `IsSmoothHypersurfaceForm`. -/
 theorem IsSmoothHypersurfaceForm.isHomogeneous {d : ℕ} {f : MvPolynomial κ K}
     (hf : IsSmoothHypersurfaceForm d f) : f.IsHomogeneous d := hf.1
+
 /-- Nonvanishing-gradient projection of `IsSmoothHypersurfaceForm`. -/
 theorem IsSmoothHypersurfaceForm.exists_pderiv_ne_zero {d : ℕ} {f : MvPolynomial κ K}
     (hf : IsSmoothHypersurfaceForm d f) {v : κ → K} (hv : v ≠ 0) (hfv : eval v f = 0) :
     ∃ i : κ, eval v (pderiv i f) ≠ 0 := hf.2 v hv hfv
+
 /-- Over nonempty `κ`, a smooth projective hypersurface equation cannot be identically zero. -/
 theorem IsSmoothHypersurfaceForm.ne_zero [Nonempty κ] {d : ℕ} {f : MvPolynomial κ K}
     (hf : IsSmoothHypersurfaceForm d f) : f ≠ 0 := by
@@ -124,6 +134,7 @@ theorem IsSmoothHypersurfaceForm.ne_zero [Nonempty κ] {d : ℕ} {f : MvPolynomi
   obtain ⟨i, hi⟩ := hf.exists_pderiv_ne_zero
     (fun h ↦ one_ne_zero (congrFun h i₀) : (fun _ : κ ↦ (1 : K)) ≠ 0) (map_zero _)
   exact hi (by simp)
+
 /-- Smoothness is invariant under coordinate reindexing along `e : κ ≃ κ'`. -/
 theorem IsSmoothHypersurfaceForm.rename_iff {κ' : Type*} (e : κ ≃ κ') {d : ℕ}
     {f : MvPolynomial κ K} :
@@ -143,6 +154,7 @@ theorem IsSmoothHypersurfaceForm.rename_iff {κ' : Type*} (e : κ ≃ κ') {d : 
       (fun h0 ↦ hw <| _root_.funext fun j ↦ by simpa using congrFun h0 (e.symm j))
       (by rwa [eval_rename] at hfw)
     exact ⟨e i, by simpa [hpderiv] using hi⟩
+
 /-- Over finite `κ` with `(d : K) ≠ 0`, smoothness is equivalent to degree-`d` homogeneity plus
 nonvanishing of the gradient at every nonzero `v : κ → K`. -/
 theorem isSmoothHypersurfaceForm_iff_forall_exists_pderiv_ne_zero [Finite κ] {d : ℕ}
@@ -199,16 +211,20 @@ variable {R : Type*} [CommSemiring R]
 /-- The degree-`d` Fermat polynomial `∑ i : Fin n, (X i) ^ d` in `MvPolynomial (Fin n) R`. -/
 noncomputable def fermatPoly (d n : ℕ) : MvPolynomial (Fin n) R :=
   ∑ i : Fin n, (X i : MvPolynomial (Fin n) R) ^ d
+
 /-- Definitional unfolding of `MvPolynomial.fermatPoly`. -/
 theorem fermatPoly_def (d n : ℕ) :
     fermatPoly (R := R) d n = ∑ i : Fin n, (X i : MvPolynomial (Fin n) R) ^ d := by rfl
+
 /-- Evaluation of the Fermat polynomial `fermatPoly d n` at `v`. -/
 @[simp, grind =]
 theorem eval_fermatPoly (d n : ℕ) (v : Fin n → R) :
     eval v (fermatPoly (R := R) d n) = ∑ i : Fin n, v i ^ d := by simp [fermatPoly_def]
+
 /-- `fermatPoly d n` is homogeneous of degree `d`. -/
 theorem isHomogeneous_fermatPoly (d n : ℕ) : (fermatPoly (R := R) d n).IsHomogeneous d :=
   IsHomogeneous.sum _ _ _ fun i _ ↦ isHomogeneous_X_pow i d
+
 /-- Partial derivative of `fermatPoly d n` with respect to `i`. -/
 @[simp, grind =]
 theorem pderiv_fermatPoly (d n : ℕ) (i : Fin n) :
@@ -219,6 +235,7 @@ theorem pderiv_fermatPoly (d n : ℕ) (i : Fin n) :
   · rw [pderiv_pow, pderiv_X_self, mul_one]
   · intro j _ hji; rw [pderiv_pow, pderiv_X, Pi.single_eq_of_ne hji, mul_zero]
   · exact fun hi ↦ (hi (Finset.mem_univ i)).elim
+
 /-- Over any field `K` with `(d : K) ≠ 0`, `fermatPoly d n` is smooth of degree `d`. -/
 theorem isSmoothHypersurfaceForm_fermatPoly {K : Type*} [Field K] {d n : ℕ} (hd : (d : K) ≠ 0) :
     IsSmoothHypersurfaceForm d (fermatPoly (R := K) d n) := by
@@ -244,23 +261,28 @@ private theorem pderiv_rename_eq_zero_of_not_mem {σ τ : Type*} (f : σ → τ)
 /-- The degree-`d` Fermat cone polynomial `rename some g + (X none) ^ d` over `Option ι`. -/
 noncomputable def fermatConePoly (d : ℕ) (g : MvPolynomial ι R) : MvPolynomial (Option ι) R :=
   rename some g + (X none : MvPolynomial (Option ι) R) ^ d
+
 /-- Definitional unfolding of `MvPolynomial.fermatConePoly`. -/
 theorem fermatConePoly_def (d : ℕ) (g : MvPolynomial ι R) :
     fermatConePoly d g = rename some g + (X none : MvPolynomial (Option ι) R) ^ d := by rfl
+
 /-- Evaluation of `fermatConePoly d g` at `v : Option ι → R`. -/
 @[simp, grind =]
 theorem eval_fermatConePoly (d : ℕ) (g : MvPolynomial ι R) (v : Option ι → R) :
     eval v (fermatConePoly d g) = eval (v ∘ some) g + (v none) ^ d := by
   simp [fermatConePoly_def, eval_rename]
+
 /-- Homogeneity of `fermatConePoly d g`. -/
 theorem isHomogeneous_fermatConePoly {d : ℕ} {g : MvPolynomial ι R} (hg : g.IsHomogeneous d) :
     (fermatConePoly d g).IsHomogeneous d := hg.rename_isHomogeneous.add (isHomogeneous_X_pow none d)
+
 /-- Partial derivative of `fermatConePoly d g` along an original coordinate `some i`. -/
 @[simp, grind =]
 theorem pderiv_fermatConePoly_some (d : ℕ) (g : MvPolynomial ι R) (i : ι) :
     pderiv (some i) (fermatConePoly d g) = rename some (pderiv i g) := by
   rw [fermatConePoly_def, map_add, pderiv_rename (Option.some_injective ι), pderiv_pow,
     pderiv_X_of_ne (by simp), mul_zero, add_zero]
+
 /-- Partial derivative of `fermatConePoly d g` along the cone coordinate `none`. -/
 @[simp, grind =]
 theorem pderiv_fermatConePoly_none (d : ℕ) (g : MvPolynomial ι R) :
@@ -273,9 +295,11 @@ theorem pderiv_fermatConePoly_none (d : ℕ) (g : MvPolynomial ι R) :
 noncomputable def splitHypersurfacePoly (g₁ : MvPolynomial ι₁ R)
     (g₂ : MvPolynomial ι₂ R) : MvPolynomial (ι₁ ⊕ ι₂) R :=
   rename Sum.inl g₁ + rename Sum.inr g₂
+
 /-- Definitional unfolding of `MvPolynomial.splitHypersurfacePoly`. -/
 theorem splitHypersurfacePoly_def (g₁ : MvPolynomial ι₁ R) (g₂ : MvPolynomial ι₂ R) :
     splitHypersurfacePoly g₁ g₂ = rename Sum.inl g₁ + rename Sum.inr g₂ := by rfl
+
 /-- Evaluation of `splitHypersurfacePoly g₁ g₂` at `v : ι₁ ⊕ ι₂ → R`. -/
 @[simp, grind =]
 theorem eval_splitHypersurfacePoly (g₁ : MvPolynomial ι₁ R) (g₂ : MvPolynomial ι₂ R)
@@ -283,11 +307,13 @@ theorem eval_splitHypersurfacePoly (g₁ : MvPolynomial ι₁ R) (g₂ : MvPolyn
     eval v (splitHypersurfacePoly g₁ g₂) =
       eval (v ∘ Sum.inl) g₁ + eval (v ∘ Sum.inr) g₂ := by
   simp [splitHypersurfacePoly_def, eval_rename]
+
 /-- Homogeneity of `splitHypersurfacePoly g₁ g₂`. -/
 theorem isHomogeneous_splitHypersurfacePoly {d : ℕ} {g₁ : MvPolynomial ι₁ R}
     {g₂ : MvPolynomial ι₂ R} (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d) :
     (splitHypersurfacePoly g₁ g₂).IsHomogeneous d :=
   h₁.rename_isHomogeneous.add h₂.rename_isHomogeneous
+
 /-- Partial derivative of `splitHypersurfacePoly g₁ g₂` along `Sum.inl i`. -/
 @[simp, grind =]
 theorem pderiv_splitHypersurfacePoly_inl (g₁ : MvPolynomial ι₁ R) (g₂ : MvPolynomial ι₂ R)
@@ -295,6 +321,7 @@ theorem pderiv_splitHypersurfacePoly_inl (g₁ : MvPolynomial ι₁ R) (g₂ : M
     pderiv (Sum.inl i) (splitHypersurfacePoly g₁ g₂) = rename Sum.inl (pderiv i g₁) := by
   rw [splitHypersurfacePoly_def, map_add, pderiv_rename Sum.inl_injective,
     pderiv_rename_eq_zero_of_not_mem Sum.inr g₂ (fun _ ↦ Sum.inr_ne_inl), add_zero]
+
 /-- Partial derivative of `splitHypersurfacePoly g₁ g₂` along `Sum.inr j`. -/
 @[simp, grind =]
 theorem pderiv_splitHypersurfacePoly_inr (g₁ : MvPolynomial ι₁ R) (g₂ : MvPolynomial ι₂ R)
@@ -316,6 +343,7 @@ theorem isHomogeneous_right_of_splitHypersurfacePoly (h₁ : g₁.IsHomogeneous 
     (by rw [splitHypersurfacePoly_def, add_sub_cancel_left] :
       rename Sum.inr g₂ = splitHypersurfacePoly g₁ g₂ - rename Sum.inl g₁) ▸
       hsplit.sub h₁.rename_isHomogeneous
+
 /-- Automatic homogeneity of the left summand in `splitHypersurfacePoly g₁ g₂`. -/
 theorem isHomogeneous_left_of_splitHypersurfacePoly (h₂ : g₂.IsHomogeneous d)
     (hsplit : (splitHypersurfacePoly g₁ g₂).IsHomogeneous d) : g₁.IsHomogeneous d :=
@@ -342,6 +370,7 @@ theorem isSmoothHypersurfaceForm_fermatConePoly (hd : (d : K) ≠ 0)
     exact ⟨some i, by rwa [pderiv_fermatConePoly_some, eval_rename]⟩
   · exact ⟨none, by rw [pderiv_fermatConePoly_none, map_mul, map_natCast, map_pow, eval_X]
                     exact mul_ne_zero hd (pow_ne_zero _ hnone)⟩
+
 /-- For `2 ≤ d` with `(d : K) ≠ 0`, `fermatConePoly d g` is smooth iff `g` is smooth. -/
 theorem isSmoothHypersurfaceForm_fermatConePoly_iff (hd2 : 2 ≤ d) (hd : (d : K) ≠ 0) :
     IsSmoothHypersurfaceForm d (fermatConePoly d g) ↔ IsSmoothHypersurfaceForm d g := by
@@ -364,6 +393,7 @@ theorem isSmoothHypersurfaceForm_fermatConePoly_iff (hd2 : 2 ≤ d) (hd : (d : K
       show w none = 0 from rfl, zero_pow (by omega : d - 1 ≠ 0), mul_zero] at hj
     exact (hj rfl).elim
   | some i => rw [pderiv_fermatConePoly_some, eval_rename] at hj; exact ⟨i, hj⟩
+
 /-- Base smoothness of the left summand for `2 ≤ d`. -/
 theorem isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly (hd2 : 2 ≤ d)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -381,6 +411,7 @@ theorem isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly (hd2 : 2 ≤ d)
   | inr j =>
     rw [pderiv_splitHypersurfacePoly_inr, eval_rename] at hk
     exact (hk (eval_zero_of_isHomogeneous (h₂.pderiv (i := j)) (by omega))).elim
+
 /-- Base smoothness of the right summand for `2 ≤ d`. -/
 theorem isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly (hd2 : 2 ≤ d)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -392,6 +423,7 @@ theorem isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly (hd2 : 2 ≤ d)
       rename_rename, add_comm]; rfl
   rw [← hcomm, IsSmoothHypersurfaceForm.rename_iff (Equiv.sumComm ι₂ ι₁)] at hsplit
   exact isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly hd2 h₂ h₁ hsplit
+
 /-- Sharp base smoothness of the left summand for all `1 ≤ d` under `g₁ ≠ 0`. -/
 theorem isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly_of_ne_zero (hd : 1 ≤ d)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -400,6 +432,7 @@ theorem isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly_of_ne_zero (hd : 
   by_cases hd1 : d = 1
   · subst hd1; exact isSmoothHypersurfaceForm_of_isHomogeneous_one h₁ hg₁
   · exact isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly (by omega) h₁ h₂ hsplit
+
 /-- Sharp base smoothness of the right summand for all `1 ≤ d` under `g₂ ≠ 0`. -/
 theorem isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly_of_ne_zero (hd : 1 ≤ d)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -408,16 +441,19 @@ theorem isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly_of_ne_zero (hd :
   by_cases hd1 : d = 1
   · subst hd1; exact isSmoothHypersurfaceForm_of_isHomogeneous_one h₂ hg₂
   · exact isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly (by omega) h₁ h₂ hsplit
+
 /-- Automatic nonvanishing of the left summand for `2 ≤ d` on nonempty `ι₁`. -/
 theorem left_ne_zero_of_isSmoothHypersurfaceForm_splitHypersurfacePoly [Nonempty ι₁]
     (hd2 : 2 ≤ d) (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
     (hsplit : IsSmoothHypersurfaceForm d (splitHypersurfacePoly g₁ g₂)) : g₁ ≠ 0 :=
   (isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly hd2 h₁ h₂ hsplit).ne_zero
+
 /-- Automatic nonvanishing of the right summand for `2 ≤ d` on nonempty `ι₂`. -/
 theorem right_ne_zero_of_isSmoothHypersurfaceForm_splitHypersurfacePoly [Nonempty ι₂]
     (hd2 : 2 ≤ d) (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
     (hsplit : IsSmoothHypersurfaceForm d (splitHypersurfacePoly g₁ g₂)) : g₂ ≠ 0 :=
   (isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly hd2 h₁ h₂ hsplit).ne_zero
+
 /-- Combining two smooth degree-`d` hypersurfaces on finite variable sets yields a smooth split
 hypersurface when `(d : K) ≠ 0`. -/
 theorem isSmoothHypersurfaceForm_splitHypersurfacePoly [Finite ι₁] [Finite ι₂]
@@ -433,6 +469,7 @@ theorem isSmoothHypersurfaceForm_splitHypersurfacePoly [Finite ι₁] [Finite ι
     exact ⟨Sum.inr j, by rwa [pderiv_splitHypersurfacePoly_inr, eval_rename]⟩
   · obtain ⟨i, hi⟩ := h₁.2 (v ∘ Sum.inl) hv₁
     exact ⟨Sum.inl i, by rwa [pderiv_splitHypersurfacePoly_inl, eval_rename]⟩
+
 /-- For `2 ≤ d`, `(d : K) ≠ 0`, and homogeneous `g₁, g₂` on finite variable sets,
 `splitHypersurfacePoly g₁ g₂` is smooth iff both `g₁` and `g₂` are smooth. -/
 theorem isSmoothHypersurfaceForm_splitHypersurfacePoly_iff [Finite ι₁] [Finite ι₂]
@@ -459,27 +496,33 @@ variable {R : Type*} [CommSemiring R] {m m₁ m₂ : ℕ}
 noncomputable def fermatConeFinPoly (d : ℕ) (g : MvPolynomial (Fin m) R) :
     MvPolynomial (Fin (m + 1)) R :=
   rename Fin.castSucc g + (X (Fin.last m) : MvPolynomial (Fin (m + 1)) R) ^ d
+
 /-- Definitional unfolding of `MvPolynomial.fermatConeFinPoly`. -/
 theorem fermatConeFinPoly_def (d : ℕ) (g : MvPolynomial (Fin m) R) : fermatConeFinPoly d g =
     rename Fin.castSucc g + (X (Fin.last m) : MvPolynomial (Fin (m + 1)) R) ^ d := by rfl
+
 private theorem rename_optionFinEquiv_fermatConePoly (d : ℕ) (g : MvPolynomial (Fin m) R) :
     rename (optionFinEquiv m) (fermatConePoly d g) = fermatConeFinPoly d g := by
   rw [fermatConePoly_def, fermatConeFinPoly_def, map_add, rename_rename, map_pow, rename_X]; rfl
+
 /-- Evaluation of `fermatConeFinPoly d g` at `v : Fin (m + 1) → R`. -/
 @[simp, grind =]
 theorem eval_fermatConeFinPoly (d : ℕ) (g : MvPolynomial (Fin m) R) (v : Fin (m + 1) → R) :
     eval v (fermatConeFinPoly d g) = eval (Fin.init v) g + (v (Fin.last m)) ^ d := by
   rw [fermatConeFinPoly_def, map_add, eval_rename, map_pow, eval_X]; rfl
+
 /-- Homogeneity of `fermatConeFinPoly d g`. -/
 theorem isHomogeneous_fermatConeFinPoly {d : ℕ} {g : MvPolynomial (Fin m) R}
     (hg : g.IsHomogeneous d) : (fermatConeFinPoly d g).IsHomogeneous d :=
   hg.rename_isHomogeneous.add (isHomogeneous_X_pow (Fin.last m) d)
+
 /-- Partial derivative of `fermatConeFinPoly d g` along `i.castSucc`. -/
 @[simp, grind =]
 theorem pderiv_fermatConeFinPoly_castSucc (d : ℕ) (g : MvPolynomial (Fin m) R) (i : Fin m) :
     pderiv i.castSucc (fermatConeFinPoly d g) = rename Fin.castSucc (pderiv i g) := by
   rw [fermatConeFinPoly_def, map_add, pderiv_rename (Fin.castSucc_injective m), pderiv_pow,
     pderiv_X_of_ne (Fin.castSucc_ne_last i).symm, mul_zero, add_zero]
+
 /-- Partial derivative of `fermatConeFinPoly d g` along the last coordinate. -/
 @[simp, grind =]
 theorem pderiv_fermatConeFinPoly_last (d : ℕ) (g : MvPolynomial (Fin m) R) :
@@ -493,10 +536,12 @@ theorem pderiv_fermatConeFinPoly_last (d : ℕ) (g : MvPolynomial (Fin m) R) :
 noncomputable def splitHypersurfaceFinPoly (g₁ : MvPolynomial (Fin m₁) R)
     (g₂ : MvPolynomial (Fin m₂) R) : MvPolynomial (Fin (m₁ + m₂)) R :=
   rename finSumFinEquiv (splitHypersurfacePoly g₁ g₂)
+
 /-- Definitional unfolding of `MvPolynomial.splitHypersurfaceFinPoly`. -/
 theorem splitHypersurfaceFinPoly_def (g₁ : MvPolynomial (Fin m₁) R)
     (g₂ : MvPolynomial (Fin m₂) R) :
     splitHypersurfaceFinPoly g₁ g₂ = rename finSumFinEquiv (splitHypersurfacePoly g₁ g₂) := by rfl
+
 /-- Evaluation of `splitHypersurfaceFinPoly g₁ g₂` at `v : Fin (m₁ + m₂) → R`. -/
 @[simp, grind =]
 theorem eval_splitHypersurfaceFinPoly (g₁ : MvPolynomial (Fin m₁) R)
@@ -504,6 +549,7 @@ theorem eval_splitHypersurfaceFinPoly (g₁ : MvPolynomial (Fin m₁) R)
     eval v (splitHypersurfaceFinPoly g₁ g₂) =
       eval (fun i ↦ v (Fin.castAdd m₂ i)) g₁ + eval (fun j ↦ v (Fin.natAdd m₁ j)) g₂ := by
   rw [splitHypersurfaceFinPoly_def, eval_rename, eval_splitHypersurfacePoly]; rfl
+
 /-- Evaluation of `splitHypersurfaceFinPoly g₁ g₂` on concatenated vectors `Fin.append v₁ v₂`. -/
 theorem eval_append_splitHypersurfaceFinPoly (g₁ : MvPolynomial (Fin m₁) R)
     (g₂ : MvPolynomial (Fin m₂) R) (v₁ : Fin m₁ → R) (v₂ : Fin m₂ → R) :
@@ -511,11 +557,13 @@ theorem eval_append_splitHypersurfaceFinPoly (g₁ : MvPolynomial (Fin m₁) R)
   rw [eval_splitHypersurfaceFinPoly, show (fun i ↦ Fin.append v₁ v₂ (Fin.castAdd m₂ i)) = v₁ from
     _root_.funext (Fin.append_left v₁ v₂), show (fun j ↦ Fin.append v₁ v₂ (Fin.natAdd m₁ j)) = v₂
     from _root_.funext (Fin.append_right v₁ v₂)]
+
 /-- Homogeneity of `splitHypersurfaceFinPoly g₁ g₂`. -/
 theorem isHomogeneous_splitHypersurfaceFinPoly {d : ℕ} {g₁ : MvPolynomial (Fin m₁) R}
     {g₂ : MvPolynomial (Fin m₂) R} (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d) :
     (splitHypersurfaceFinPoly g₁ g₂).IsHomogeneous d :=
   (isHomogeneous_splitHypersurfacePoly h₁ h₂).rename_isHomogeneous
+
 /-- Partial derivative of `splitHypersurfaceFinPoly g₁ g₂` along `Fin.castAdd m₂ i`. -/
 @[simp, grind =]
 theorem pderiv_splitHypersurfaceFinPoly_castAdd (g₁ : MvPolynomial (Fin m₁) R)
@@ -524,6 +572,7 @@ theorem pderiv_splitHypersurfaceFinPoly_castAdd (g₁ : MvPolynomial (Fin m₁) 
       rename (Fin.castAdd m₂) (pderiv i g₁) := by
   rw [splitHypersurfaceFinPoly_def, show Fin.castAdd m₂ i = finSumFinEquiv (Sum.inl i) from rfl,
     pderiv_rename finSumFinEquiv.injective, pderiv_splitHypersurfacePoly_inl, rename_rename]; rfl
+
 /-- Partial derivative of `splitHypersurfaceFinPoly g₁ g₂` along `Fin.natAdd m₁ j`. -/
 @[simp, grind =]
 theorem pderiv_splitHypersurfaceFinPoly_natAdd (g₁ : MvPolynomial (Fin m₁) R)
@@ -541,6 +590,7 @@ theorem isHomogeneous_right_of_splitHypersurfaceFinPoly {R : Type*} [CommRing R]
     (hsplit : (splitHypersurfaceFinPoly g₁ g₂).IsHomogeneous d) : g₂.IsHomogeneous d :=
   isHomogeneous_right_of_splitHypersurfacePoly h₁ <|
     (IsHomogeneous.rename_isHomogeneous_iff finSumFinEquiv.injective).mp hsplit
+
 /-- Automatic homogeneity of the left summand in `splitHypersurfaceFinPoly`. -/
 theorem isHomogeneous_left_of_splitHypersurfaceFinPoly {R : Type*} [CommRing R] {d m₁ m₂ : ℕ}
     {g₁ : MvPolynomial (Fin m₁) R} {g₂ : MvPolynomial (Fin m₂) R} (h₂ : g₂.IsHomogeneous d)
@@ -556,11 +606,13 @@ theorem isSmoothHypersurfaceForm_fermatConeFinPoly (hd : (d : K) ≠ 0)
     (hg : IsSmoothHypersurfaceForm d g) : IsSmoothHypersurfaceForm d (fermatConeFinPoly d g) := by
   rw [← rename_optionFinEquiv_fermatConePoly, IsSmoothHypersurfaceForm.rename_iff]
   exact isSmoothHypersurfaceForm_fermatConePoly hd hg
+
 /-- For `2 ≤ d` with `(d : K) ≠ 0`, `fermatConeFinPoly d g` is smooth iff `g` is smooth. -/
 theorem isSmoothHypersurfaceForm_fermatConeFinPoly_iff (hd2 : 2 ≤ d) (hd : (d : K) ≠ 0) :
     IsSmoothHypersurfaceForm d (fermatConeFinPoly d g) ↔ IsSmoothHypersurfaceForm d g := by
   rw [← rename_optionFinEquiv_fermatConePoly, IsSmoothHypersurfaceForm.rename_iff]
   exact isSmoothHypersurfaceForm_fermatConePoly_iff hd2 hd
+
 /-- Sharp left-summand smoothness for `splitHypersurfaceFinPoly` at `1 ≤ d` if `g₁ ≠ 0`. -/
 theorem isSmoothHypersurfaceForm_left_of_splitHypersurfaceFinPoly_of_ne_zero (hd : 1 ≤ d)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -568,6 +620,7 @@ theorem isSmoothHypersurfaceForm_left_of_splitHypersurfaceFinPoly_of_ne_zero (hd
     IsSmoothHypersurfaceForm d g₁ :=
   isSmoothHypersurfaceForm_left_of_splitHypersurfacePoly_of_ne_zero hd h₁ h₂
     ((IsSmoothHypersurfaceForm.rename_iff finSumFinEquiv).mp hsplit) hg₁
+
 /-- Sharp right-summand smoothness for `splitHypersurfaceFinPoly` at `1 ≤ d` if `g₂ ≠ 0`. -/
 theorem isSmoothHypersurfaceForm_right_of_splitHypersurfaceFinPoly_of_ne_zero (hd : 1 ≤ d)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -575,6 +628,7 @@ theorem isSmoothHypersurfaceForm_right_of_splitHypersurfaceFinPoly_of_ne_zero (h
     IsSmoothHypersurfaceForm d g₂ :=
   isSmoothHypersurfaceForm_right_of_splitHypersurfacePoly_of_ne_zero hd h₁ h₂
     ((IsSmoothHypersurfaceForm.rename_iff finSumFinEquiv).mp hsplit) hg₂
+
 /-- For `2 ≤ d` with `(d : K) ≠ 0`, `splitHypersurfaceFinPoly g₁ g₂` is smooth iff `g₁, g₂`
 are smooth. -/
 theorem isSmoothHypersurfaceForm_splitHypersurfaceFinPoly_iff (hd2 : 2 ≤ d) (hd : (d : K) ≠ 0)
@@ -583,6 +637,7 @@ theorem isSmoothHypersurfaceForm_splitHypersurfaceFinPoly_iff (hd2 : 2 ≤ d) (h
       IsSmoothHypersurfaceForm d g₁ ∧ IsSmoothHypersurfaceForm d g₂ := by
   rw [splitHypersurfaceFinPoly_def, IsSmoothHypersurfaceForm.rename_iff]
   exact isSmoothHypersurfaceForm_splitHypersurfacePoly_iff hd2 hd h₁ h₂
+
 /-- For `2 ≤ d`, `(d : K) ≠ 0`, split smoothness implies smoothness of `fermatConeFinPoly d g₁`. -/
 theorem isSmoothHypersurfaceForm_fermatConeFinPoly_left_of_split (hd2 : 2 ≤ d) (hd : (d : K) ≠ 0)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -590,6 +645,7 @@ theorem isSmoothHypersurfaceForm_fermatConeFinPoly_left_of_split (hd2 : 2 ≤ d)
     IsSmoothHypersurfaceForm d (fermatConeFinPoly d g₁) :=
   isSmoothHypersurfaceForm_fermatConeFinPoly hd
     ((isSmoothHypersurfaceForm_splitHypersurfaceFinPoly_iff hd2 hd h₁ h₂).mp hsplit).1
+
 /-- For `2 ≤ d`, `(d : K) ≠ 0`, split smoothness implies smoothness of `fermatConeFinPoly d g₂`. -/
 theorem isSmoothHypersurfaceForm_fermatConeFinPoly_right_of_split (hd2 : 2 ≤ d) (hd : (d : K) ≠ 0)
     (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
@@ -619,31 +675,40 @@ private theorem ne_zero_of_pow_eq_neg_one {d : ℕ} (hd : 1 ≤ d) {ζ : K} (hζ
     ζ ≠ 0 := by
   rintro rfl; rw [zero_pow (by omega : d ≠ 0)] at hζ
   exact one_ne_zero (neg_eq_zero.mp hζ.symm)
+
 private theorem finSnoc_ne_zero_of_left {m : ℕ} {u : Fin m → K} (hu : u ≠ 0) (c : K) :
     (Fin.snoc u c : Fin (m + 1) → K) ≠ 0 :=
   fun h0 ↦ hu <| _root_.funext fun i ↦ by simpa using congrFun h0 i.castSucc
+
 private theorem finSnoc_ne_zero_of_right {m : ℕ} (u : Fin m → K) {c : K} (hc : c ≠ 0) :
     (Fin.snoc u c : Fin (m + 1) → K) ≠ 0 := fun h0 ↦ hc (by simpa using congrFun h0 (Fin.last m))
+
 private theorem finAppend_ne_zero_of_left {m₁ m₂ : ℕ} {u₁ : Fin m₁ → K} (hu₁ : u₁ ≠ 0)
     (u₂ : Fin m₂ → K) : Fin.append u₁ u₂ ≠ 0 := fun h0 ↦ hu₁ <| _root_.funext fun i ↦ by
   simpa [Fin.append_left] using congrFun h0 (Fin.castAdd m₂ i)
+
 private theorem finAppend_ne_zero_of_right {m₁ m₂ : ℕ} (u₁ : Fin m₁ → K) {u₂ : Fin m₂ → K}
     (hu₂ : u₂ ≠ 0) : Fin.append u₁ u₂ ≠ 0 := fun h0 ↦ hu₂ <| _root_.funext fun j ↦ by
   simpa [Fin.append_right] using congrFun h0 (Fin.natAdd m₁ j)
+
 private theorem finAppend_smul {m₁ m₂ : ℕ} (c : K) (u₁ : Fin m₁ → K) (u₂ : Fin m₂ → K) :
     c • Fin.append u₁ u₂ = Fin.append (c • u₁) (c • u₂) := _root_.funext fun k ↦
   Fin.addCases (fun i ↦ by simp [Fin.append_left]) (fun j ↦ by simp [Fin.append_right]) k
+
 private theorem finAppend_zero_zero {m₁ m₂ : ℕ} :
     Fin.append (0 : Fin m₁ → K) (0 : Fin m₂ → K) = 0 := _root_.funext fun k ↦
   Fin.addCases (fun i ↦ by simp [Fin.append_left]) (fun j ↦ by simp [Fin.append_right]) k
+
 private theorem mk_eq_of_smul_rep {n : ℕ} {v : Fin n → K} (hv : v ≠ 0) {q : ℙ K (Fin n → K)}
     {c : K} (hc : c ≠ 0) (heq : v = c • q.rep) : Projectivization.mk K v hv = q := by
   conv_rhs => rw [← q.mk_rep]
   exact (Projectivization.mk_eq_mk_iff _ _ _ _ _).mpr ⟨Units.mk0 c hc, heq.symm⟩
+
 private theorem rep_last_eq_zero_iff {m : ℕ} {v : Fin (m + 1) → K} (hv : v ≠ 0) :
     (Projectivization.mk K v hv).rep (Fin.last m) = 0 ↔ v (Fin.last m) = 0 := by
   obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep K v hv
   rw [← ha, Units.smul_def, Pi.smul_apply, smul_eq_mul, mul_eq_zero, or_iff_right a.ne_zero]
+
 private theorem finInit_rep_ne_zero {d m : ℕ} (hd : 1 ≤ d) {g : MvPolynomial (Fin m) K}
     (hg : g.IsHomogeneous d) {p : ℙ K (Fin (m + 1) → K)}
     (hp : p ∈ (fermatConeFinPoly d g).hypersurfaceLocus) : Fin.init p.rep ≠ 0 := by
@@ -652,6 +717,7 @@ private theorem finInit_rep_ne_zero {d m : ℕ} (hd : 1 ≤ d) {g : MvPolynomial
   rw [eval_fermatConeFinPoly, hinit, eval_zero_of_isHomogeneous hg (by omega), zero_add] at hvf
   apply p.rep_ne_zero; rw [← Fin.snoc_init_self p.rep, hinit, eq_zero_of_pow_eq_zero hvf]
   exact _root_.funext fun i ↦ Fin.lastCases (by simp) (fun j ↦ by simp) i
+
 private theorem eval_shioda_append_eq_zero {d m₁ m₂ : ℕ} {g₁ : MvPolynomial (Fin m₁) K}
     {g₂ : MvPolynomial (Fin m₂) K} (h₁ : g₁.IsHomogeneous d) (h₂ : g₂.IsHomogeneous d)
     {ζ : K} (hζ : ζ ^ d = -1) {v₁ : Fin (m₁ + 1) → K} {v₂ : Fin (m₂ + 1) → K}
@@ -664,6 +730,7 @@ private theorem eval_shioda_append_eq_zero {d m₁ m₂ : ℕ} {g₁ : MvPolynom
     eq_neg_of_add_eq_zero_left hv₁, eq_neg_of_add_eq_zero_left hv₂, mul_pow, hζ]
   have hpow : (s * v₂ (Fin.last m₂)) ^ d = (t * v₁ (Fin.last m₁)) ^ d := congrArg (· ^ d) hrel
   rw [mul_pow, mul_pow] at hpow; linear_combination hpow
+
 private theorem mk_snoc_init_eq {m : ℕ} (p : ℙ K (Fin (m + 1) → K))
     (hlast : p.rep (Fin.last m) = 0) (hinit : Fin.init p.rep ≠ 0) :
     Projectivization.mk K (Fin.snoc (Projectivization.mk K (Fin.init p.rep) hinit).rep 0)
@@ -672,6 +739,7 @@ private theorem mk_snoc_init_eq {m : ℕ} (p : ℙ K (Fin (m + 1) → K))
   obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep K (Fin.init p.rep) hinit
   refine mk_eq_of_smul_rep _ a.ne_zero (_root_.funext fun i ↦ Fin.lastCases (by simp [hlast])
     (fun j ↦ by simpa [Fin.init, Units.smul_def] using (congrFun ha j).symm) i)
+
 private theorem mk_init_snoc_eq {m : ℕ} (q : ℙ K (Fin m → K))
     (hinit : Fin.init (Projectivization.mk K (Fin.snoc q.rep (0 : K) : Fin (m + 1) → K)
       (finSnoc_ne_zero_of_left q.rep_ne_zero 0)).rep ≠ 0) :
@@ -691,12 +759,14 @@ noncomputable def shiodaFinCenter (d : ℕ) (g₁ : MvPolynomial (Fin m₁) K)
   {p | p.1 ∈ (fermatConeFinPoly d g₁).hypersurfaceLocus ∧
        p.2 ∈ (fermatConeFinPoly d g₂).hypersurfaceLocus ∧
        p.1.rep (Fin.last m₁) = 0 ∧ p.2.rep (Fin.last m₂) = 0}
+
 /-- Definitional unfolding of `MvPolynomial.shiodaFinCenter`. -/
 theorem shiodaFinCenter_def (d : ℕ) (g₁ : MvPolynomial (Fin m₁) K)
     (g₂ : MvPolynomial (Fin m₂) K) :
     shiodaFinCenter d g₁ g₂ = {p | p.1 ∈ (fermatConeFinPoly d g₁).hypersurfaceLocus ∧
       p.2 ∈ (fermatConeFinPoly d g₂).hypersurfaceLocus ∧
       p.1.rep (Fin.last m₁) = 0 ∧ p.2.rep (Fin.last m₂) = 0} := by rfl
+
 /-- Membership characterization of `MvPolynomial.shiodaFinCenter`. -/
 @[grind =]
 theorem mem_shiodaFinCenter_iff {d : ℕ} {g₁ : MvPolynomial (Fin m₁) K}
@@ -757,11 +827,13 @@ noncomputable def shiodaFinDomain (d : ℕ) (g₁ : MvPolynomial (Fin m₁) K)
     (g₂ : MvPolynomial (Fin m₂) K) : Set (ℙ K (Fin (m₁ + 1) → K) × ℙ K (Fin (m₂ + 1) → K)) :=
   ((fermatConeFinPoly d g₁).hypersurfaceLocus ×ˢ
     (fermatConeFinPoly d g₂).hypersurfaceLocus) \ shiodaFinCenter d g₁ g₂
+
 /-- Definitional unfolding of `MvPolynomial.shiodaFinDomain`. -/
 theorem shiodaFinDomain_def (d : ℕ) (g₁ : MvPolynomial (Fin m₁) K)
     (g₂ : MvPolynomial (Fin m₂) K) : shiodaFinDomain d g₁ g₂ =
       ((fermatConeFinPoly d g₁).hypersurfaceLocus ×ˢ
         (fermatConeFinPoly d g₂).hypersurfaceLocus) \ shiodaFinCenter d g₁ g₂ := by rfl
+
 /-- Membership characterization for `MvPolynomial.shiodaFinDomain`. -/
 theorem mem_shiodaFinDomain_iff {p : ℙ K (Fin (m₁ + 1) → K) × ℙ K (Fin (m₂ + 1) → K)} :
     p ∈ shiodaFinDomain d g₁ g₂ ↔ p.1 ∈ (fermatConeFinPoly d g₁).hypersurfaceLocus ∧
@@ -816,9 +888,11 @@ theorem shiodaFinRationalMap_mk (hd : 1 ≤ d) (h₁ : g₁.IsHomogeneous d)
 noncomputable def shiodaFinOpenSlice (g₁ : MvPolynomial (Fin m₁) K)
     (g₂ : MvPolynomial (Fin m₂) K) : Set ↥(splitHypersurfaceFinPoly g₁ g₂).hypersurfaceLocus :=
   {q | eval (fun i ↦ q.1.rep (Fin.castAdd m₂ i)) g₁ ≠ 0}
+
 /-- Definitional unfolding of `MvPolynomial.shiodaFinOpenSlice`. -/
 theorem shiodaFinOpenSlice_def (g₁ : MvPolynomial (Fin m₁) K) (g₂ : MvPolynomial (Fin m₂) K) :
     shiodaFinOpenSlice g₁ g₂ = {q | eval (fun i ↦ q.1.rep (Fin.castAdd m₂ i)) g₁ ≠ 0} := by rfl
+
 /-- Membership characterization of `MvPolynomial.shiodaFinOpenSlice`. -/
 @[simp, grind =]
 theorem mem_shiodaFinOpenSlice_iff {q : ↥(splitHypersurfaceFinPoly g₁ g₂).hypersurfaceLocus} :
@@ -904,6 +978,7 @@ inside `(X₁ × X₂) × Z`. -/
       s * b.1.2.rep (Fin.last m₂) = t * b.1.1.rep (Fin.last m₁) ∧
       b.2 = Projectivization.mk K
         (Fin.append (t • Fin.init b.1.1.rep) ((ζ * s) • Fin.init b.1.2.rep)) hne}
+
 /-- Definitional unfolding of `MvPolynomial.shiodaFinBlowupLocus`. -/
 theorem shiodaFinBlowupLocus_def (d : ℕ) (g₁ : MvPolynomial (Fin m₁) K)
     (g₂ : MvPolynomial (Fin m₂) K) (ζ : K) : shiodaFinBlowupLocus d g₁ g₂ ζ =
@@ -923,6 +998,7 @@ abbrev ShiodaFinBlowup (d : ℕ) (g₁ : MvPolynomial (Fin m₁) K)
 /-- The blowdown projection `ShiodaFinBlowup d g₁ g₂ ζ → ℙ^{m₁} × ℙ^{m₂}`. -/
 def shiodaFinBlowdown (b : ShiodaFinBlowup d g₁ g₂ ζ) :
     ℙ K (Fin (m₁ + 1) → K) × ℙ K (Fin (m₂ + 1) → K) := b.1.1
+
 /-- Definitional unfolding of `MvPolynomial.shiodaFinBlowdown`. -/
 @[simp, grind =]
 theorem shiodaFinBlowdown_def (b : ShiodaFinBlowup d g₁ g₂ ζ) :
@@ -931,9 +1007,11 @@ theorem shiodaFinBlowdown_def (b : ShiodaFinBlowup d g₁ g₂ ζ) :
 /-- Resolved morphism `ShiodaFinBlowup d g₁ g₂ ζ → Z` extending `shiodaFinRationalMap`. -/
 def shiodaFinResolvedMap (b : ShiodaFinBlowup d g₁ g₂ ζ) :
     ↥(splitHypersurfaceFinPoly g₁ g₂).hypersurfaceLocus := ⟨b.1.2, b.2.2.2.1⟩
+
 /-- Definitional unfolding of `MvPolynomial.shiodaFinResolvedMap`. -/
 theorem shiodaFinResolvedMap_def (b : ShiodaFinBlowup d g₁ g₂ ζ) :
     shiodaFinResolvedMap b = ⟨b.1.2, b.2.2.2.1⟩ := by rfl
+
 /-- Underlying projective point of `MvPolynomial.shiodaFinResolvedMap`. -/
 @[simp, grind =]
 theorem shiodaFinResolvedMap_coe (b : ShiodaFinBlowup d g₁ g₂ ζ) :
@@ -1215,12 +1293,14 @@ variable {K : Type*} [Field K]
 
 private noncomputable def dehomogUni (h : MvPolynomial (Fin 2) K) : Polynomial K :=
   aeval ![Polynomial.X, (1 : Polynomial K)] h
+
 private theorem eval_dehomogUni (h : MvPolynomial (Fin 2) K) (t : K) :
     (dehomogUni h).eval t = eval ![t, (1 : K)] h :=
   RingHom.congr_fun (MvPolynomial.ringHom_ext (fun _ ↦ by simp)
     (fun i ↦ by fin_cases i <;> simp) :
     (Polynomial.evalRingHom t).comp (aeval ![Polynomial.X, (1 : Polynomial K)]).toRingHom =
       eval ![t, (1 : K)]) h
+
 private theorem derivative_dehomogUni (h : MvPolynomial (Fin 2) K) :
     (dehomogUni h).derivative = dehomogUni (pderiv 0 h) := by
   induction h using MvPolynomial.induction_on with
@@ -1232,6 +1312,7 @@ private theorem derivative_dehomogUni (h : MvPolynomial (Fin 2) K) :
         Polynomial.derivative_X, mul_one, pderiv_mul, pderiv_X_self, map_add]
       exact congrArg (· * Polynomial.X + dehomogUni p) hp
     · simpa [dehomogUni, pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0)] using hp
+
 private theorem coeff_dehomogUni_eq_sum (h : MvPolynomial (Fin 2) K) (k : ℕ) :
     (dehomogUni h).coeff k = ∑ s ∈ h.support, if s 0 = k then h.coeff s else 0 := by
   classical
@@ -1242,15 +1323,18 @@ private theorem coeff_dehomogUni_eq_sum (h : MvPolynomial (Fin 2) K) (k : ℕ) :
   change (aeval ![Polynomial.X, (1 : Polynomial K)] (monomial s (h.coeff s))).coeff k = _
   rw [aeval_monomial, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two]
   simp [Polynomial.C_mul_X_pow_eq_monomial, Finsupp.single_apply]
+
 private theorem sum_fin_two_of_isHomogeneous {d : ℕ} {h : MvPolynomial (Fin 2) K}
     (hh : h.IsHomogeneous d) {s : Fin 2 →₀ ℕ} (hs : s ∈ h.support) : s 0 + s 1 = d := by
   simpa [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_two] using
     hh (mem_support_iff.mp hs)
+
 private theorem coeff_dehomogUni_of_gt {d : ℕ} {h : MvPolynomial (Fin 2) K}
     (hh : h.IsHomogeneous d) {k : ℕ} (hk : d < k) : (dehomogUni h).coeff k = 0 := by
   rw [coeff_dehomogUni_eq_sum]
   exact Finset.sum_eq_zero fun s hs ↦ by
     have := sum_fin_two_of_isHomogeneous hh hs; split_ifs <;> [omega; rfl]
+
 private theorem coeff_dehomogUni_top {d : ℕ} {h : MvPolynomial (Fin 2) K}
     (hh : h.IsHomogeneous d) : (dehomogUni h).coeff d = eval ![(1 : K), 0] h := by
   rw [coeff_dehomogUni_eq_sum]; conv_rhs => rw [h.as_sum]
@@ -1261,6 +1345,7 @@ private theorem coeff_dehomogUni_top {d : ℕ} {h : MvPolynomial (Fin 2) K}
   split_ifs with h0
   · rw [show s 1 = 0 by omega, pow_zero, mul_one]
   · rw [zero_pow (by omega : s 1 ≠ 0), mul_zero]
+
 private theorem coeff_dehomogUni_sub_one {d : ℕ} (hd : 1 ≤ d) {h : MvPolynomial (Fin 2) K}
     (hh : h.IsHomogeneous d) : (dehomogUni h).coeff (d - 1) = eval ![(1 : K), 0] (pderiv 1 h) := by
   rw [coeff_dehomogUni_eq_sum]; conv_rhs => rw [h.as_sum]
@@ -1273,6 +1358,7 @@ private theorem coeff_dehomogUni_sub_one {d : ℕ} (hd : 1 ≤ d) {h : MvPolynom
   split_ifs with h0
   · simp [show s 1 = 1 by omega]
   · by_cases hs10 : s 1 = 0 <;> [simp [hs10]; rw [zero_pow (by omega : s 1 - 1 ≠ 0), mul_zero]]
+
 private theorem card_toFinset_roots_dehomogUni [DecidableEq K] [IsAlgClosed K] {d : ℕ}
     {h : MvPolynomial (Fin 2) K} (hh : IsSmoothHypersurfaceForm d h) (hP : dehomogUni h ≠ 0) :
     (dehomogUni h).roots.toFinset.card = (dehomogUni h).natDegree := by
@@ -1294,6 +1380,7 @@ private theorem card_toFinset_roots_dehomogUni [DecidableEq K] [IsAlgClosed K] {
     fin_cases i <;> [exact hi hp0; exact hi heul]
   rw [Multiset.toFinset_card_of_nodup hnodup,
     ← Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits (dehomogUni h))]
+
 private noncomputable def affineRootsEquiv [DecidableEq K] {d : ℕ} {h : MvPolynomial (Fin 2) K}
     (hh : h.IsHomogeneous d) (hP : dehomogUni h ≠ 0) :
     ↥(dehomogUni h).roots.toFinset ≃ {q : ↥h.hypersurfaceLocus // q.1.rep 1 ≠ 0} :=

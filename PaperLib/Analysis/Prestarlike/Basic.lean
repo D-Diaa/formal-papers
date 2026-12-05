@@ -35,6 +35,7 @@ open scoped ENNReal Nat NNReal
 namespace Complex
 private lemma eball_zero_one_eq_ball : Metric.eball (0 : ℂ) 1 = Metric.ball (0 : ℂ) 1 := by
   simpa using (Metric.eball_ofReal (x := (0 : ℂ)) (ε := 1))
+
 private lemma dslope_congr_on {Ω : Set ℂ} (hΩ : IsOpen Ω) (h0 : (0 : ℂ) ∈ Ω) {f₁ f₂ : ℂ → ℂ}
     (heq : Set.EqOn f₁ f₂ Ω) : Set.EqOn (dslope f₁ 0) (dslope f₂ 0) Ω := fun z hz ↦ by
   by_cases hz0 : z = 0
@@ -43,14 +44,18 @@ private lemma dslope_congr_on {Ω : Set ℂ} (hΩ : IsOpen Ω) (h0 : (0 : ℂ) �
 
 /-- The slit-at-one domain $\mathbb{\Lambda} = \mathbb{C} \setminus [1, \infty)$. -/
 def slitPlaneOne : Set ℂ := {z : ℂ | z.im ≠ 0 ∨ z.re < 1}
+
 theorem slitPlaneOne_def : slitPlaneOne = {z : ℂ | z.im ≠ 0 ∨ z.re < 1} := rfl
+
 @[simp, grind =] theorem mem_slitPlaneOne_iff {z : ℂ} :
     z ∈ slitPlaneOne ↔ z.im ≠ 0 ∨ z.re < 1 := Iff.rfl
+
 /-- `1 - z` lies in `Complex.slitPlane` if and only if `z ∈ Complex.slitPlaneOne`. -/
 @[simp, grind =] theorem one_sub_mem_slitPlane_iff {z : ℂ} :
     1 - z ∈ slitPlane ↔ z ∈ slitPlaneOne := by
   rw [mem_slitPlane_iff, mem_slitPlaneOne_iff]
   simp only [sub_re, one_re, sub_im, one_im, zero_sub, neg_ne_zero, sub_pos, or_comm]
+
 /-- `Complex.slitPlaneOne` is the complement in `ℂ` of the real ray `[1, ∞)`. -/
 theorem slitPlaneOne_eq_compl_Ici :
     slitPlaneOne = ((fun x : ℝ ↦ (x : ℂ)) '' Set.Ici (1 : ℝ))ᶜ := by
@@ -60,18 +65,23 @@ theorem slitPlaneOne_eq_compl_Ici :
   · by_cases him : z.im = 0
     · exact Or.inr (lt_of_not_ge fun hge ↦ h ⟨z.re, hge, Complex.ext rfl (by simp [him])⟩)
     · exact Or.inl him
+
 /-- `Complex.slitPlaneOne` is an open subset of `ℂ`. -/
 theorem isOpen_slitPlaneOne : IsOpen slitPlaneOne := by
   rw [show slitPlaneOne = (fun z : ℂ ↦ 1 - z) ⁻¹' slitPlane from
     Set.ext fun _ ↦ one_sub_mem_slitPlane_iff.symm]
   exact isOpen_slitPlane.preimage (continuous_const.sub continuous_id)
+
 /-- The origin `0` belongs to `Complex.slitPlaneOne`. -/
 theorem zero_mem_slitPlaneOne : (0 : ℂ) ∈ slitPlaneOne := Or.inr (by norm_num)
+
 /-- The branch point `1` does not belong to `Complex.slitPlaneOne`. -/
 theorem not_mem_slitPlaneOne_one : (1 : ℂ) ∉ slitPlaneOne := by simp [mem_slitPlaneOne_iff]
+
 /-- The open unit disc `Metric.ball (0 : ℂ) 1` is contained in `Complex.slitPlaneOne`. -/
 theorem ball_zero_one_subset_slitPlaneOne : Metric.ball (0 : ℂ) 1 ⊆ slitPlaneOne :=
   fun z hz ↦ Or.inr ((re_le_norm z).trans_lt (mem_ball_zero_iff.mp hz))
+
 /-- `Complex.slitPlaneOne` is star-convex with respect to `0`. -/
 theorem starConvex_zero_slitPlaneOne : StarConvex ℝ (0 : ℂ) slitPlaneOne := by
   intro z hz a b ha hb hab
@@ -80,6 +90,7 @@ theorem starConvex_zero_slitPlaneOne : StarConvex ℝ (0 : ℂ) slitPlaneOne := 
   rcases eq_or_lt_of_le hb with rfl | hbpos
   · exact Or.inr (by norm_num)
   · exact hz.imp (mul_ne_zero hbpos.ne') fun _ ↦ by nlinarith
+
 /-- `Complex.slitPlaneOne` is a connected subset of `ℂ`. -/
 theorem isConnected_slitPlaneOne : IsConnected slitPlaneOne :=
   (starConvex_zero_slitPlaneOne.isPathConnected zero_mem_slitPlaneOne).isConnected
@@ -88,42 +99,53 @@ theorem isConnected_slitPlaneOne : IsConnected slitPlaneOne :=
 `f 0 = 0` and `deriv f 0 = 1`. -/
 def IsNormalizedHolomorphicOn (Ω : Set ℂ) (f : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ f Ω ∧ f 0 = 0 ∧ deriv f 0 = 1
+
 theorem isNormalizedHolomorphicOn_def {Ω : Set ℂ} {f : ℂ → ℂ} :
     IsNormalizedHolomorphicOn Ω f ↔ DifferentiableOn ℂ f Ω ∧ f 0 = 0 ∧ deriv f 0 = 1 := Iff.rfl
+
 @[simp, grind =] theorem isNormalizedHolomorphicOn_iff {Ω : Set ℂ} {f : ℂ → ℂ} :
     IsNormalizedHolomorphicOn Ω f ↔ DifferentiableOn ℂ f Ω ∧ f 0 = 0 ∧ deriv f 0 = 1 := Iff.rfl
+
 /-- Monotonicity of `Complex.IsNormalizedHolomorphicOn` under domain restriction. -/
 theorem IsNormalizedHolomorphicOn.mono {Ω Ω' : Set ℂ} {f : ℂ → ℂ}
     (hf : IsNormalizedHolomorphicOn Ω f) (hsub : Ω' ⊆ Ω) : IsNormalizedHolomorphicOn Ω' f :=
   ⟨hf.1.mono hsub, hf.2⟩
+
 /-- Congruence of `Complex.IsNormalizedHolomorphicOn` on an open neighborhood of `0`. -/
 theorem IsNormalizedHolomorphicOn.congr {Ω : Set ℂ} (hΩ : IsOpen Ω) (h0 : (0 : ℂ) ∈ Ω)
     {f₁ f₂ : ℂ → ℂ} (hf : IsNormalizedHolomorphicOn Ω f₁) (heq : Set.EqOn f₁ f₂ Ω) :
     IsNormalizedHolomorphicOn Ω f₂ :=
   ⟨hf.1.congr heq.symm, (heq h0).symm.trans hf.2.1,
     (heq.eventuallyEq_of_mem (hΩ.mem_nhds h0)).deriv_eq.symm.trans hf.2.2⟩
+
 /-- On `Metric.ball 0 1`, `IsNormalizedHolomorphicOn` coincides with `IsNormalizedAnalytic`. -/
 theorem isNormalizedHolomorphicOn_ball_iff {f : ℂ → ℂ} :
     IsNormalizedHolomorphicOn (Metric.ball 0 1) f ↔ IsNormalizedAnalytic f := by
   rw [isNormalizedHolomorphicOn_iff, isNormalizedAnalytic_iff]
+
 /-- The identity map belongs to `Complex.IsNormalizedHolomorphicOn Ω` for every `Ω`. -/
 theorem isNormalizedHolomorphicOn_id (Ω : Set ℂ) : IsNormalizedHolomorphicOn Ω id :=
   ⟨differentiableOn_id, rfl, deriv_id 0⟩
 
 /-- The `n`-th Taylor coefficient `f^{(n)}(0) / n!` of `f : ℂ → ℂ` at the origin. -/
 def taylorCoeffZero (f : ℂ → ℂ) (n : ℕ) : ℂ := iteratedDeriv n f 0 / (n.factorial : ℂ)
+
 theorem taylorCoeffZero_def (f : ℂ → ℂ) (n : ℕ) :
     taylorCoeffZero f n = iteratedDeriv n f 0 / (n.factorial : ℂ) := rfl
+
 @[simp] theorem taylorCoeffZero_zero (f : ℂ → ℂ) : taylorCoeffZero f 0 = f 0 := by
   simp [taylorCoeffZero_def]
+
 @[simp] theorem taylorCoeffZero_one (f : ℂ → ℂ) : taylorCoeffZero f 1 = deriv f 0 := by
   simp [taylorCoeffZero_def]
+
 /-- Convergent Taylor series of a holomorphic function on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasSum_taylorCoeffZero_mul_pow {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     HasSum (fun n : ℕ ↦ taylorCoeffZero f n * z ^ n) (f z) :=
   (hasSum_taylorSeries_on_ball hf hz).congr_fun fun _ ↦ by
     simp only [taylorCoeffZero_def, sub_zero, smul_eq_mul, div_eq_inv_mul]; ring
+
 private lemma le_radius_ofScalars_of_forall_summable {a : ℕ → ℂ}
     (ha : ∀ z ∈ Metric.ball (0 : ℂ) 1, Summable (fun n : ℕ ↦ a n * z ^ n)) :
     (1 : ℝ≥0∞) ≤ (FormalMultilinearSeries.ofScalars ℂ a).radius := by
@@ -137,6 +159,7 @@ private lemma le_radius_ofScalars_of_forall_summable {a : ℕ → ℂ}
     simpa [FormalMultilinearSeries.ofScalars_norm, norm_mul, norm_pow, norm_real,
       Real.norm_of_nonneg ρ.coe_nonneg, Real.norm_of_nonneg (norm_nonneg _)] using
       mem_closedBall_zero_iff.mp (hC ⟨n, rfl⟩)
+
 private lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {f : ℂ → ℂ} {a : ℕ → ℂ}
     (hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasSum (fun n : ℕ ↦ a n * z ^ n) (f z)) :
     HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℂ a) 0 1 where
@@ -146,11 +169,13 @@ private lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {f : ℂ → ℂ} {a : �
     rw [eball_zero_one_eq_ball] at hy; rw [zero_add]
     exact (hsum y hy).congr_fun fun n ↦ by
       rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+
 /-- Scalar power series representation of any holomorphic `f` on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasFPowerSeriesOnBall_taylorCoeffZero {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) :
     HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℂ (taylorCoeffZero f)) 0 1 :=
   hasFPowerSeriesOnBall_ofScalars_of_hasSum fun _ hz ↦ hasSum_taylorCoeffZero_mul_pow hf hz
+
 /-- Uniqueness of Taylor coefficients on `Metric.ball (0 : ℂ) 1`. -/
 theorem taylorCoeffZero_eq_of_hasSum_on_ball {f : ℂ → ℂ} {a : ℕ → ℂ}
     (hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasSum (fun n : ℕ ↦ a n * z ^ n) (f z)) (n : ℕ) :
@@ -166,13 +191,17 @@ theorem taylorCoeffZero_eq_of_hasSum_on_ball {f : ℂ → ℂ} {a : ℕ → ℂ}
 /-- The Hadamard (coefficientwise) product `f ⊙ g` of `f, g : ℂ → ℂ`. -/
 def hadamardProd (f g : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∑' n : ℕ, taylorCoeffZero f n * taylorCoeffZero g n * z ^ n
+
 theorem hadamardProd_def (f g : ℂ → ℂ) :
     hadamardProd f g = fun z ↦ ∑' n : ℕ, taylorCoeffZero f n * taylorCoeffZero g n * z ^ n := rfl
+
 @[simp, grind =] theorem hadamardProd_apply (f g : ℂ → ℂ) (z : ℂ) :
     hadamardProd f g z = ∑' n : ℕ, taylorCoeffZero f n * taylorCoeffZero g n * z ^ n := rfl
+
 /-- Commutativity of the Hadamard product. -/
 theorem hadamardProd_comm (f g : ℂ → ℂ) : hadamardProd f g = hadamardProd g f := by
   ext z; simp only [hadamardProd_apply]; congr 1 with n; ring
+
 private lemma radius_ofScalars_mul_ge_one {a b : ℕ → ℂ}
     (ha : (1 : ℝ≥0∞) ≤ (FormalMultilinearSeries.ofScalars ℂ a).radius)
     (hb : (1 : ℝ≥0∞) ≤ (FormalMultilinearSeries.ofScalars ℂ b).radius) :
@@ -194,6 +223,7 @@ private lemma radius_ofScalars_mul_ge_one {a b : ℕ → ℂ}
       = (‖a n‖ * (r' : ℝ) ^ n) * (‖b n‖ * (r' : ℝ) ^ n) := by rw [norm_mul, hsq, mul_pow]; ring
     _ ≤ C₁ * C₂ := mul_le_mul h1 h2 (mul_nonneg (norm_nonneg _) (pow_nonneg r'.coe_nonneg n))
         ((mul_nonneg (norm_nonneg _) (pow_nonneg r'.coe_nonneg n)).trans h1)
+
 /-- Formal power series of `hadamardProd f g` on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasFPowerSeriesOnBall_hadamardProd {f g : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) :
@@ -207,6 +237,7 @@ theorem hasFPowerSeriesOnBall_hadamardProd {f g : ℂ → ℂ}
     (zero_lt_one.trans_le hrad)).mono zero_lt_one hrad).congr fun z _ ↦ ?_
   change FormalMultilinearSeries.ofScalarsSum (E := ℂ) c z = hadamardProd f g z
   rw [FormalMultilinearSeries.ofScalars_sum_eq, hadamardProd_apply]; rfl
+
 /-- Convergent Hadamard series on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasSum_hadamardProd {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
@@ -215,27 +246,32 @@ theorem hasSum_hadamardProd {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Me
   rw [← eball_zero_one_eq_ball] at hz
   have hs := (hasFPowerSeriesOnBall_hadamardProd hf hg).hasSum hz; rw [zero_add] at hs
   exact hs.congr_fun fun n ↦ by rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+
 /-- `hadamardProd f g` is analytic on `Metric.ball (0 : ℂ) 1` for holomorphic `f, g`. -/
 theorem analyticOnNhd_hadamardProd {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) :
     AnalyticOnNhd ℂ (hadamardProd f g) (Metric.ball 0 1) := by
   rw [← eball_zero_one_eq_ball]; exact (hasFPowerSeriesOnBall_hadamardProd hf hg).analyticOnNhd
+
 /-- `hadamardProd f g` is complex differentiable on `Metric.ball (0 : ℂ) 1`. -/
 theorem differentiableOn_hadamardProd {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) :
     DifferentiableOn ℂ (hadamardProd f g) (Metric.ball 0 1) :=
   (analyticOnNhd_hadamardProd hf hg).differentiableOn
+
 /-- Coefficient multiplicativity of `hadamardProd` on `Metric.ball (0 : ℂ) 1`. -/
 theorem taylorCoeffZero_hadamardProd {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) (n : ℕ) :
     taylorCoeffZero (hadamardProd f g) n = taylorCoeffZero f n * taylorCoeffZero g n :=
   taylorCoeffZero_eq_of_hasSum_on_ball (fun _ hz ↦ hasSum_hadamardProd hf hg hz) n
+
 /-- Associativity of `hadamardProd` for holomorphic functions on `Metric.ball (0 : ℂ) 1`. -/
 theorem hadamardProd_assoc {f g h : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) (hh : DifferentiableOn ℂ h (Metric.ball 0 1)) :
     hadamardProd (hadamardProd f g) h = hadamardProd f (hadamardProd g h) := by
   ext z; simp only [hadamardProd_apply, taylorCoeffZero_hadamardProd hf hg,
     taylorCoeffZero_hadamardProd hg hh]; congr 1 with n; ring
+
 /-- Closure of `IsNormalizedHolomorphicOn (Metric.ball 0 1)` under `hadamardProd`. -/
 theorem IsNormalizedHolomorphicOn.hadamardProd {f g : ℂ → ℂ}
     (hf : IsNormalizedHolomorphicOn (Metric.ball 0 1) f)
@@ -247,12 +283,16 @@ theorem IsNormalizedHolomorphicOn.hadamardProd {f g : ℂ → ℂ}
 
 /-- The binomial extremal function $b_a(z) = z (1 - z)^{-a}$ for $a \in \mathbb{R}$. -/
 def ruscheweyhKernel (a : ℝ) (z : ℂ) : ℂ := z * (1 - z) ^ (-(a : ℂ))
+
 theorem ruscheweyhKernel_def (a : ℝ) :
     ruscheweyhKernel a = fun z ↦ z * (1 - z) ^ (-(a : ℂ)) := rfl
+
 @[simp, grind =] theorem ruscheweyhKernel_apply (a : ℝ) (z : ℂ) :
     ruscheweyhKernel a z = z * (1 - z) ^ (-(a : ℂ)) := rfl
+
 theorem ruscheweyhKernel_zero (a : ℝ) : ruscheweyhKernel a 0 = 0 := by
   simp [ruscheweyhKernel_apply]
+
 /-- `Complex.ruscheweyhKernel a` is normalized holomorphic on `Complex.slitPlaneOne`. -/
 theorem isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhKernel (a : ℝ) :
     IsNormalizedHolomorphicOn slitPlaneOne (ruscheweyhKernel a) := by
@@ -264,10 +304,12 @@ theorem isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhKernel (a : ℝ) :
       (hsub.cpow_const (one_sub_mem_slitPlane_iff.mpr hz))).congr_deriv (by ring)
   exact ⟨fun _ hz ↦ (hd _ hz).differentiableAt.differentiableWithinAt, ruscheweyhKernel_zero a,
     by simpa using (hd 0 zero_mem_slitPlaneOne).deriv⟩
+
 /-- `Complex.ruscheweyhKernel a` is normalized holomorphic on `Metric.ball (0 : ℂ) 1`. -/
 theorem isNormalizedHolomorphicOn_ball_ruscheweyhKernel (a : ℝ) :
     IsNormalizedHolomorphicOn (Metric.ball 0 1) (ruscheweyhKernel a) :=
   (isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhKernel a).mono ball_zero_one_subset_slitPlaneOne
+
 private lemma ring_choose_eq_ascPochhammer_div_factorial (a : ℝ) (n : ℕ) :
     Ring.choose ((a : ℂ) + n - 1) n =
       (((ascPochhammer ℝ n).eval a / (n.factorial : ℝ) : ℝ) : ℂ) := by
@@ -284,6 +326,7 @@ private lemma ring_choose_eq_ascPochhammer_div_factorial (a : ℝ) (n : ℕ) :
         ascPochhammer_succ_eval]; push_cast; ring
   rw [ofReal_div, ofReal_natCast, eq_div_iff (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)),
     mul_comm, ← nsmul_eq_mul, ← Ring.descPochhammer_eq_factorial_smul_choose, hdesc]
+
 /-- Binomial series expansion of `(1 - z) ^ (-a)` on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasSum_one_sub_cpow_neg (a : ℝ) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     HasSum (fun n : ℕ ↦ (((ascPochhammer ℝ n).eval a / (n.factorial : ℝ) : ℝ) : ℂ) * z ^ n)
@@ -292,20 +335,24 @@ theorem hasSum_one_sub_cpow_neg (a : ℝ) {z : ℂ} (hz : z ∈ Metric.ball (0 :
   have h := (one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero (a : ℂ)).hasSum hz
   simp only [FormalMultilinearSeries.ofScalars_apply_eq, zero_add, one_div, ← cpow_neg] at h
   exact h.congr_fun fun n ↦ by rw [ring_choose_eq_ascPochhammer_div_factorial, smul_eq_mul]
+
 /-- Binomial series for `Complex.ruscheweyhKernel a` on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasSum_ruscheweyhKernel (a : ℝ) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     HasSum (fun n : ℕ ↦ (((ascPochhammer ℝ n).eval a / (n.factorial : ℝ) : ℝ) : ℂ) * z ^ (n + 1))
       (ruscheweyhKernel a z) :=
   ((hasSum_one_sub_cpow_neg a hz).mul_left z).congr_fun fun n ↦ by rw [pow_succ]; ring
+
 /-- Vanishing `0`-th Taylor coefficient of `Complex.ruscheweyhKernel a`. -/
 theorem taylorCoeffZero_ruscheweyhKernel_zero (a : ℝ) :
     taylorCoeffZero (ruscheweyhKernel a) 0 = 0 := by simp [taylorCoeffZero_zero]
+
 private lemma taylorCoeffZero_succ_of_hasSum_shift {f : ℂ → ℂ} {c : ℕ → ℂ}
     (hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasSum (fun n : ℕ ↦ c n * z ^ (n + 1)) (f z)) (n : ℕ) :
     taylorCoeffZero f (n + 1) = c n := by
   let a : ℕ → ℂ := fun k ↦ match k with | 0 => 0 | m + 1 => c m
   exact taylorCoeffZero_eq_of_hasSum_on_ball (a := a) (fun z hz ↦
     (hasSum_nat_add_iff' (f := fun k ↦ a k * z ^ k) 1).mp (by simpa [a] using hsum z hz)) (n + 1)
+
 /-- The `(n + 1)`-th Taylor coefficient at `0` of `Complex.ruscheweyhKernel a`. -/
 @[simp] theorem taylorCoeffZero_ruscheweyhKernel_succ (a : ℝ) (n : ℕ) :
     taylorCoeffZero (ruscheweyhKernel a) (n + 1) =
@@ -314,14 +361,18 @@ private lemma taylorCoeffZero_succ_of_hasSum_shift {f : ℂ → ℂ} {c : ℕ �
 
 /-- The Ruscheweyh convolution operator $\Delta^a f = b_a \odot f$ of real order `a`. -/
 def ruscheweyhOp (a : ℝ) (f : ℂ → ℂ) : ℂ → ℂ := hadamardProd (ruscheweyhKernel a) f
+
 theorem ruscheweyhOp_def (a : ℝ) (f : ℂ → ℂ) :
     ruscheweyhOp a f = hadamardProd (ruscheweyhKernel a) f := rfl
+
 @[simp, grind =] theorem ruscheweyhOp_apply (a : ℝ) (f : ℂ → ℂ) (z : ℂ) :
     ruscheweyhOp a f z = hadamardProd (ruscheweyhKernel a) f z := rfl
+
 private lemma ruscheweyhOp_congr (a : ℝ) {f₁ f₂ : ℂ → ℂ} (h : f₁ =ᶠ[𝓝 (0 : ℂ)] f₂) :
     ruscheweyhOp a f₁ = ruscheweyhOp a f₂ := by
   ext z; simp only [ruscheweyhOp_apply, hadamardProd_apply]; congr 1 with n
   rw [taylorCoeffZero_def f₁, taylorCoeffZero_def f₂, h.iteratedDeriv_eq]
+
 /-- Series representation of `Complex.ruscheweyhOp a f` on `Metric.ball (0 : ℂ) 1`. -/
 theorem hasSum_ruscheweyhOp (a : ℝ) {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
@@ -331,16 +382,19 @@ theorem hasSum_ruscheweyhOp (a : ℝ) {f : ℂ → ℂ} (hf : DifferentiableOn �
   rw [← hasSum_nat_add_iff' 1] at h
   simpa [Finset.sum_range_one, taylorCoeffZero_ruscheweyhKernel_zero,
     taylorCoeffZero_ruscheweyhKernel_succ] using h
+
 /-- `Complex.ruscheweyhOp a f` is analytic on `Metric.ball (0 : ℂ) 1` for holomorphic `f`. -/
 theorem analyticOnNhd_ruscheweyhOp (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) :
     AnalyticOnNhd ℂ (ruscheweyhOp a f) (Metric.ball 0 1) :=
   analyticOnNhd_hadamardProd (isNormalizedHolomorphicOn_ball_ruscheweyhKernel a).1 hf
+
 /-- `Complex.ruscheweyhOp a f` is complex differentiable on `Metric.ball (0 : ℂ) 1`. -/
 theorem differentiableOn_ruscheweyhOp (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) :
     DifferentiableOn ℂ (ruscheweyhOp a f) (Metric.ball 0 1) :=
   (analyticOnNhd_ruscheweyhOp a hf).differentiableOn
+
 /-- Vanishing `0`-th Taylor coefficient of `Complex.ruscheweyhOp a f` for holomorphic `f`. -/
 theorem taylorCoeffZero_ruscheweyhOp_zero (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) :
@@ -348,6 +402,7 @@ theorem taylorCoeffZero_ruscheweyhOp_zero (a : ℝ) {f : ℂ → ℂ}
   rw [ruscheweyhOp_def, taylorCoeffZero_hadamardProd
     (isNormalizedHolomorphicOn_ball_ruscheweyhKernel a).1 hf,
     taylorCoeffZero_ruscheweyhKernel_zero, zero_mul]
+
 /-- The `(n + 1)`-th Taylor coefficient at `0` of `Complex.ruscheweyhOp a f`. -/
 theorem taylorCoeffZero_ruscheweyhOp_succ (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) (n : ℕ) :
@@ -356,11 +411,13 @@ theorem taylorCoeffZero_ruscheweyhOp_succ (a : ℝ) {f : ℂ → ℂ}
         taylorCoeffZero f (n + 1) := by
   rw [ruscheweyhOp_def, taylorCoeffZero_hadamardProd
     (isNormalizedHolomorphicOn_ball_ruscheweyhKernel a).1 hf, taylorCoeffZero_ruscheweyhKernel_succ]
+
 /-- `Complex.IsNormalizedHolomorphicOn (Metric.ball 0 1)` is preserved by `ruscheweyhOp a`. -/
 theorem IsNormalizedHolomorphicOn.ruscheweyhOp (a : ℝ) {f : ℂ → ℂ}
     (hf : IsNormalizedHolomorphicOn (Metric.ball 0 1) f) :
     IsNormalizedHolomorphicOn (Metric.ball 0 1) (ruscheweyhOp a f) :=
   (isNormalizedHolomorphicOn_ball_ruscheweyhKernel a).hadamardProd hf
+
 /-- Special case `a = 1`: `ruscheweyhOp 1 f` agrees with `f` on `Metric.ball 0 1` when `f 0 = 0`. -/
 theorem ruscheweyhOp_one_eqOn {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hf0 : f 0 = 0) : Set.EqOn (ruscheweyhOp 1 f) f (Metric.ball 0 1) := fun z hz ↦ by
@@ -369,6 +426,7 @@ theorem ruscheweyhOp_one_eqOn {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Me
   exact (hasSum_ruscheweyhOp 1 hf hz).unique (h2.congr_fun fun n ↦ by
     rw [ascPochhammer_eval_one, div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)),
       ofReal_one, one_mul])
+
 private lemma ascPochhammer_eval_two_div_factorial (n : ℕ) :
     (ascPochhammer ℝ n).eval (2 : ℝ) / (n.factorial : ℝ) = ((n + 1 : ℕ) : ℝ) := by
   have hpoch : (ascPochhammer ℝ n).eval (2 : ℝ) = ((n + 1).factorial : ℝ) := by
@@ -377,6 +435,7 @@ private lemma ascPochhammer_eval_two_div_factorial (n : ℕ) :
     | succ n ih => rw [ascPochhammer_succ_eval, ih, Nat.factorial_succ (n + 1)]; push_cast; ring
   rw [hpoch, Nat.factorial_succ, Nat.cast_mul,
     mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
+
 /-- Special case `a = 2`: `ruscheweyhOp 2 f` agrees with `z ↦ z * deriv f z` on `Metric.ball 0 1`.
 -/
 theorem ruscheweyhOp_two_eqOn {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) :
@@ -391,6 +450,7 @@ theorem ruscheweyhOp_two_eqOn {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Me
       (z * deriv f z) := (hsum_d.mul_left z).congr_fun fun _ ↦ by rw [pow_succ]; ring
   exact (hasSum_ruscheweyhOp 2 hf hz).unique (hmul.congr_fun fun n ↦ by
     rw [ascPochhammer_eval_two_div_factorial, ofReal_natCast])
+
 /-- `Complex.ruscheweyhOp a` commutes with `hadamardProd` on `Metric.ball (0 : ℂ) 1`. -/
 theorem ruscheweyhOp_hadamardProd_eqOn (a : ℝ) {f g : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) :
@@ -398,6 +458,7 @@ theorem ruscheweyhOp_hadamardProd_eqOn (a : ℝ) {f g : ℂ → ℂ}
       (Metric.ball 0 1) := fun _ _ ↦ by
   rw [ruscheweyhOp_apply, ruscheweyhOp_def,
     hadamardProd_assoc (isNormalizedHolomorphicOn_ball_ruscheweyhKernel a).1 hf hg]
+
 /-- Differential recurrence for `Complex.ruscheweyhOp` on `Metric.ball (0 : ℂ) 1`. -/
 theorem ruscheweyhOp_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
@@ -422,6 +483,7 @@ theorem ruscheweyhOp_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
     field_simp [hc, show (n.factorial : ℝ) ≠ 0 from Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)]
     linarith [ascPochhammer_succ_eval n c]
   rw [hdiv]; push_cast; field_simp [ofReal_ne_zero.mpr hc]; ring
+
 /-- Quotient identity for `Complex.ruscheweyhOp` where `ruscheweyhOp c f z ≠ 0`. -/
 theorem ruscheweyhOp_add_one_div_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1)
@@ -429,6 +491,7 @@ theorem ruscheweyhOp_add_one_div_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
     ruscheweyhOp (c + 1) f z / ruscheweyhOp c f z =
       1 + (c : ℂ)⁻¹ * (z * deriv (ruscheweyhOp c f) z / ruscheweyhOp c f z - 1) := by
   rw [ruscheweyhOp_add_one_eq hc hf hz]; field_simp [hne]
+
 /-- Difference-quotient form of the Ruscheweyh differential recurrence on `Metric.ball (0 : ℂ) 1`.
 -/
 theorem dslope_ruscheweyhOp_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
@@ -459,6 +522,7 @@ theorem dslope_ruscheweyhOp_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ
       ruscheweyhOp_add_one_eq hc hf hz, hprod.deriv, dslope_of_ne _ hz0, slope_def_field, hg0,
       sub_zero, sub_zero]
     field_simp [hz0]; ring
+
 private lemma hasSum_integral_coef_mul_pow (ν : Measure ℝ) [IsFiniteMeasure ν]
     (hν : ∀ᵐ y ∂ν, y ∈ Set.Icc (0 : ℝ) 1) {b : ℕ → ℂ} {z : ℂ}
     (hb : Summable (fun n : ℕ ↦ ‖b n‖ * ‖z‖ ^ n)) :
@@ -484,6 +548,7 @@ private lemma hasSum_integral_coef_mul_pow (ν : Measure ℝ) [IsFiniteMeasure �
       (hb.mul_left (ν.real Set.univ))
   exact (hasSum_integral_of_summable_integral_norm hint hsum_int).congr_fun fun n ↦ by
     rw [hsplit n, integral_const_mul]
+
 /-- Action of `Complex.ruscheweyhOp` on Cauchy–Stieltjes geometric kernels supported in `[0, 1]`.
 -/
 theorem ruscheweyhOp_integral_geometric (ν : Measure ℝ) [IsFiniteMeasure ν]
@@ -526,11 +591,14 @@ theorem ruscheweyhOp_integral_geometric (ν : Measure ℝ) [IsFiniteMeasure ν]
 
 /-- The normalized logarithmic derivative `1 + z * (dslope f 0)'(z) / (dslope f 0)(z)` of `f`. -/
 def logDerivNormalized (f : ℂ → ℂ) (z : ℂ) : ℂ := 1 + z * deriv (dslope f 0) z / dslope f 0 z
+
 theorem logDerivNormalized_def (f : ℂ → ℂ) (z : ℂ) :
     logDerivNormalized f z = 1 + z * deriv (dslope f 0) z / dslope f 0 z := rfl
+
 /-- At `z = 0`, `Complex.logDerivNormalized f 0 = 1`. -/
 @[simp] theorem logDerivNormalized_zero (f : ℂ → ℂ) : logDerivNormalized f 0 = 1 := by
   simp [logDerivNormalized_def]
+
 /-- Away from `0`, `logDerivNormalized f z = z * deriv f z / f z` when `f 0 = 0` and `f z ≠ 0`. -/
 theorem logDerivNormalized_eq_mul_deriv_div {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z)
     (hf0 : f 0 = 0) (hz : z ≠ 0) (hfz : f z ≠ 0) :
@@ -541,12 +609,14 @@ theorem logDerivNormalized_eq_mul_deriv_div {f : ℂ → ℂ} {z : ℂ} (hf : Di
   rw [logDerivNormalized_def, hev.deriv_eq, (hf.hasDerivAt.fun_div (hasDerivAt_id' z) hz).deriv,
     mul_one, dslope_of_ne _ hz, slope_def_field, hf0, sub_zero, sub_zero]
   field_simp [hz, hfz]; ring
+
 /-- `Complex.logDerivNormalized f` is complex differentiable where `dslope f 0` is nonzero. -/
 theorem differentiableOn_logDerivNormalized {Ω : Set ℂ} (hΩ : IsOpen Ω) (h0 : (0 : ℂ) ∈ Ω)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f Ω) (hne : ∀ z ∈ Ω, dslope f 0 z ≠ 0) :
     DifferentiableOn ℂ (logDerivNormalized f) Ω := by
   have hd := (differentiableOn_dslope (hΩ.mem_nhds h0)).mpr hf
   exact (differentiableOn_const (1 : ℂ)).add ((differentiableOn_id.mul (hd.deriv hΩ)).div hd hne)
+
 private lemma logDerivNormalized_congr {Ω : Set ℂ} (hΩ : IsOpen Ω) (h0 : (0 : ℂ) ∈ Ω)
     {f₁ f₂ : ℂ → ℂ} (heq : Set.EqOn f₁ f₂ Ω) {z : ℂ} (hz : z ∈ Ω) :
     logDerivNormalized f₁ z = logDerivNormalized f₂ z := by
@@ -559,17 +629,21 @@ def IsStarlikeOfOrder (α : ℝ) (f : ℂ → ℂ) : Prop :=
   IsNormalizedHolomorphicOn (Metric.ball 0 1) f ∧
     (∀ z ∈ Metric.ball (0 : ℂ) 1, dslope f 0 z ≠ 0) ∧
     ∀ z ∈ Metric.ball (0 : ℂ) 1, α < (logDerivNormalized f z).re
+
 theorem isStarlikeOfOrder_def {α : ℝ} {f : ℂ → ℂ} :
     IsStarlikeOfOrder α f ↔ IsNormalizedHolomorphicOn (Metric.ball 0 1) f ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, dslope f 0 z ≠ 0) ∧
       ∀ z ∈ Metric.ball (0 : ℂ) 1, α < (logDerivNormalized f z).re := Iff.rfl
+
 @[simp, grind =] theorem isStarlikeOfOrder_iff {α : ℝ} {f : ℂ → ℂ} :
     IsStarlikeOfOrder α f ↔ IsNormalizedHolomorphicOn (Metric.ball 0 1) f ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, dslope f 0 z ≠ 0) ∧
       ∀ z ∈ Metric.ball (0 : ℂ) 1, α < (logDerivNormalized f z).re := Iff.rfl
+
 /-- Every `f ∈ IsStarlikeOfOrder α` forces `α < 1` via evaluation at `0`. -/
 theorem IsStarlikeOfOrder.lt_one {α : ℝ} {f : ℂ → ℂ} (hf : IsStarlikeOfOrder α f) : α < 1 := by
   simpa [logDerivNormalized_zero] using hf.2.2 0 (mem_ball_self one_pos)
+
 /-- Congruence of `Complex.IsStarlikeOfOrder` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsStarlikeOfOrder.congr {α : ℝ} {f₁ f₂ : ℂ → ℂ} (hf : IsStarlikeOfOrder α f₁)
     (heq : Set.EqOn f₁ f₂ (Metric.ball 0 1)) : IsStarlikeOfOrder α f₂ := by
@@ -577,6 +651,7 @@ theorem IsStarlikeOfOrder.congr {α : ℝ} {f₁ f₂ : ℂ → ℂ} (hf : IsSta
   exact ⟨hf.1.congr isOpen_ball h0 heq,
     fun z hz ↦ dslope_congr_on isOpen_ball h0 heq hz ▸ hf.2.1 z hz,
     fun z hz ↦ logDerivNormalized_congr isOpen_ball h0 heq hz ▸ hf.2.2 z hz⟩
+
 /-- Every starlike function of order `α` yields a normalized Carathéodory function. -/
 theorem IsStarlikeOfOrder.isNormalizedCaratheodory {α : ℝ} {f : ℂ → ℂ}
     (hf : IsStarlikeOfOrder α f) :
@@ -590,6 +665,7 @@ theorem IsStarlikeOfOrder.isNormalizedCaratheodory {α : ℝ} {f : ℂ → ℂ}
     exact div_nonneg (sub_nonneg.mpr (hf.2.2 z hz).le) h1α.le
   · simp only [logDerivNormalized_zero, ofReal_sub, ofReal_one]
     exact div_self (by exact_mod_cast h1α.ne')
+
 /-- Carathéodory characterization of `Complex.IsStarlikeOfOrder` for `α < 1`. -/
 theorem isStarlikeOfOrder_iff_isNormalizedCaratheodory {α : ℝ} (hα : α < 1) {f : ℂ → ℂ} :
     IsStarlikeOfOrder α f ↔
@@ -607,21 +683,26 @@ theorem isStarlikeOfOrder_iff_isNormalizedCaratheodory {α : ℝ} (hα : α < 1)
 def IsPrestarlikeOfOrder (α : ℝ) (f : ℂ → ℂ) : Prop :=
   IsNormalizedHolomorphicOn (Metric.ball 0 1) f ∧
     IsStarlikeOfOrder α (ruscheweyhOp (2 * (1 - α)) f)
+
 theorem isPrestarlikeOfOrder_def {α : ℝ} {f : ℂ → ℂ} :
     IsPrestarlikeOfOrder α f ↔ IsNormalizedHolomorphicOn (Metric.ball 0 1) f ∧
       IsStarlikeOfOrder α (ruscheweyhOp (2 * (1 - α)) f) := Iff.rfl
+
 @[simp, grind =] theorem isPrestarlikeOfOrder_iff {α : ℝ} {f : ℂ → ℂ} :
     IsPrestarlikeOfOrder α f ↔ IsNormalizedHolomorphicOn (Metric.ball 0 1) f ∧
       IsStarlikeOfOrder α (ruscheweyhOp (2 * (1 - α)) f) := Iff.rfl
+
 /-- Every `f ∈ IsPrestarlikeOfOrder α` forces `α < 1`. -/
 theorem IsPrestarlikeOfOrder.lt_one {α : ℝ} {f : ℂ → ℂ} (hf : IsPrestarlikeOfOrder α f) :
     α < 1 := hf.2.lt_one
+
 /-- Congruence of `Complex.IsPrestarlikeOfOrder` on `Metric.ball (0 : ℂ) 1`. -/
 theorem IsPrestarlikeOfOrder.congr {α : ℝ} {f₁ f₂ : ℂ → ℂ} (hf : IsPrestarlikeOfOrder α f₁)
     (heq : Set.EqOn f₁ f₂ (Metric.ball 0 1)) : IsPrestarlikeOfOrder α f₂ :=
   ⟨hf.1.congr isOpen_ball (mem_ball_self one_pos) heq,
     ruscheweyhOp_congr (2 * (1 - α))
       (heq.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self one_pos))) ▸ hf.2⟩
+
 /-- At order `α = 1 / 2`, prestarlike functions coincide with starlike functions of order `1 / 2`.
 -/
 theorem isPrestarlikeOfOrder_half_iff {f : ℂ → ℂ} :
@@ -633,12 +714,16 @@ theorem isPrestarlikeOfOrder_half_iff {f : ℂ → ℂ} :
 
 /-- The Möbius map $\omega_{\gamma, t}(z) = \gamma z / (1 - t z)$. -/
 def universalMoebius (γ : ℂ) (t : ℝ) (z : ℂ) : ℂ := γ * z / (1 - (t : ℂ) * z)
+
 theorem universalMoebius_def (γ : ℂ) (t : ℝ) :
     universalMoebius γ t = fun z ↦ γ * z / (1 - (t : ℂ) * z) := rfl
+
 @[simp, grind =] theorem universalMoebius_apply (γ : ℂ) (t : ℝ) (z : ℂ) :
     universalMoebius γ t z = γ * z / (1 - (t : ℂ) * z) := rfl
+
 theorem universalMoebius_zero (γ : ℂ) (t : ℝ) : universalMoebius γ t 0 = 0 := by
   simp [universalMoebius_apply]
+
 /-- Complex differentiability of `universalMoebius γ t` on `Metric.ball 0 1` for `t ∈ Icc 0 1`. -/
 theorem differentiableOn_universalMoebius (γ : ℂ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     DifferentiableOn ℂ (universalMoebius γ t) (Metric.ball 0 1) :=
@@ -648,6 +733,7 @@ theorem differentiableOn_universalMoebius (γ : ℂ) {t : ℝ} (ht : t ∈ Set.I
         rw [norm_mul, norm_real, Real.norm_of_nonneg ht.1]
         exact (mul_le_of_le_one_left (norm_nonneg z) ht.2).trans_lt
           (mem_ball_zero_iff.mp hz))).ne_zero
+
 /-- For `t ∈ Set.Icc (0 : ℝ) 1` and `‖γ + t‖ ≤ 1`, `universalMoebius γ t` maps `Metric.ball 0 1`
 into `Complex.slitPlaneOne`. -/
 theorem mapsTo_universalMoebius_slitPlaneOne {γ : ℂ} {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
@@ -673,6 +759,7 @@ theorem mapsTo_universalMoebius_slitPlaneOne {γ : ℂ} {t : ℝ} (ht : t ∈ Se
       _ = r := by ring
   have hneq := congrArg norm hmul
   rw [norm_mul, norm_real, Real.norm_of_nonneg hrpos.le] at hneq; nlinarith [norm_nonneg z]
+
 /-- Normalized Möbius pullback of `f ∈ IsNormalizedHolomorphicOn slitPlaneOne`. -/
 theorem IsNormalizedHolomorphicOn.comp_universalMoebius {f : ℂ → ℂ}
     (hf : IsNormalizedHolomorphicOn slitPlaneOne f) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
@@ -699,22 +786,27 @@ def IsUniversallyPrestarlikeOfOrder (α : ℝ) (f : ℂ → ℂ) : Prop :=
   IsNormalizedHolomorphicOn slitPlaneOne f ∧
     ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ γ : ℂ, γ ≠ 0 → ‖γ + (t : ℂ)‖ ≤ 1 →
       IsPrestarlikeOfOrder α (fun z ↦ γ⁻¹ * f (universalMoebius γ t z))
+
 theorem isUniversallyPrestarlikeOfOrder_def {α : ℝ} {f : ℂ → ℂ} :
     IsUniversallyPrestarlikeOfOrder α f ↔ IsNormalizedHolomorphicOn slitPlaneOne f ∧
       ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ γ : ℂ, γ ≠ 0 → ‖γ + (t : ℂ)‖ ≤ 1 →
         IsPrestarlikeOfOrder α (fun z ↦ γ⁻¹ * f (universalMoebius γ t z)) := Iff.rfl
+
 @[simp, grind =] theorem isUniversallyPrestarlikeOfOrder_iff {α : ℝ} {f : ℂ → ℂ} :
     IsUniversallyPrestarlikeOfOrder α f ↔ IsNormalizedHolomorphicOn slitPlaneOne f ∧
       ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ γ : ℂ, γ ≠ 0 → ‖γ + (t : ℂ)‖ ≤ 1 →
         IsPrestarlikeOfOrder α (fun z ↦ γ⁻¹ * f (universalMoebius γ t z)) := Iff.rfl
+
 /-- Specialization at `t = 0, γ = 1`: universally prestarlike functions are prestarlike. -/
 theorem IsUniversallyPrestarlikeOfOrder.isPrestarlikeOfOrder {α : ℝ} {f : ℂ → ℂ}
     (hf : IsUniversallyPrestarlikeOfOrder α f) : IsPrestarlikeOfOrder α f :=
   (hf.2 0 ⟨le_rfl, zero_le_one⟩ 1 one_ne_zero (by simp)).congr fun _ _ ↦ by
     simp [universalMoebius_apply]
+
 /-- Every `f ∈ IsUniversallyPrestarlikeOfOrder α` forces `α < 1`. -/
 theorem IsUniversallyPrestarlikeOfOrder.lt_one {α : ℝ} {f : ℂ → ℂ}
     (hf : IsUniversallyPrestarlikeOfOrder α f) : α < 1 := hf.isPrestarlikeOfOrder.lt_one
+
 private lemma isPrestarlikeOfOrder_div_one_sub_mul {α : ℝ} (hα : α < 1) {w : ℂ} (hw : ‖w‖ ≤ 1) :
     IsPrestarlikeOfOrder α (fun z : ℂ ↦ z / (1 - w * z)) ∧
       IsStarlikeOfOrder α (fun z : ℂ ↦ z * (1 - w * z) ^ (-((2 * (1 - α) : ℝ) : ℂ))) := by
@@ -778,22 +870,27 @@ private lemma isPrestarlikeOfOrder_div_one_sub_mul {α : ℝ} (hα : α < 1) {w 
   exact ((hasSum_ruscheweyhOp c hg_diff hz).unique
     (((hasSum_one_sub_cpow_neg c (mem_ball_zero_iff.mpr (hwz z hz))).mul_left z).congr_fun
       fun n ↦ by rw [taylorCoeffZero_succ_of_hasSum_shift hg_sum n, mul_pow, pow_succ]; ring)).symm
+
 /-- Positive witness: `id` is starlike of every order `α < 1`. -/
 theorem isStarlikeOfOrder_id {α : ℝ} (hα : α < 1) : IsStarlikeOfOrder α id :=
   (isPrestarlikeOfOrder_div_one_sub_mul hα (w := 0) (by norm_num)).2.congr fun _ _ ↦ by simp
+
 /-- Positive witness: `ruscheweyhKernel (2 * (1 - α))` is starlike of order `α` for `α < 1`. -/
 theorem isStarlikeOfOrder_ruscheweyhKernel {α : ℝ} (hα : α < 1) :
     IsStarlikeOfOrder α (ruscheweyhKernel (2 * (1 - α))) :=
   (isPrestarlikeOfOrder_div_one_sub_mul hα (w := 1) (by norm_num)).2.congr fun _ _ ↦ by
     simp [ruscheweyhKernel_apply]
+
 /-- Positive witness: `id` is prestarlike of every order `α < 1`. -/
 theorem isPrestarlikeOfOrder_id {α : ℝ} (hα : α < 1) : IsPrestarlikeOfOrder α id :=
   (isPrestarlikeOfOrder_div_one_sub_mul hα (w := 0) (by norm_num)).1.congr fun _ _ ↦ by simp
+
 /-- Positive witness: `ruscheweyhKernel 1` is prestarlike of every order `α < 1`. -/
 theorem isPrestarlikeOfOrder_ruscheweyhKernel_one {α : ℝ} (hα : α < 1) :
     IsPrestarlikeOfOrder α (ruscheweyhKernel 1) :=
   (isPrestarlikeOfOrder_div_one_sub_mul hα (w := 1) (by norm_num)).1.congr fun _ _ ↦ by
     simp [ruscheweyhKernel_apply, div_eq_mul_inv, cpow_neg_one]
+
 /-- Positive witness: `id` is universally prestarlike of every order `α < 1`. -/
 theorem isUniversallyPrestarlikeOfOrder_id {α : ℝ} (hα : α < 1) :
     IsUniversallyPrestarlikeOfOrder α id := by
@@ -801,6 +898,7 @@ theorem isUniversallyPrestarlikeOfOrder_id {α : ℝ} (hα : α < 1) :
   have htw : ‖(t : ℂ)‖ ≤ 1 := by rw [norm_real, Real.norm_of_nonneg ht.1]; exact ht.2
   exact (isPrestarlikeOfOrder_div_one_sub_mul hα htw).1.congr fun z _ ↦ by
     simp only [id_eq, universalMoebius_apply]; field_simp [hγ]
+
 /-- Positive witness: `ruscheweyhKernel 1` is universally prestarlike of every order `α < 1`. -/
 theorem isUniversallyPrestarlikeOfOrder_ruscheweyhKernel_one {α : ℝ} (hα : α < 1) :
     IsUniversallyPrestarlikeOfOrder α (ruscheweyhKernel 1) := by
@@ -815,11 +913,13 @@ theorem isUniversallyPrestarlikeOfOrder_ruscheweyhKernel_one {α : ℝ} (hα : �
   dsimp only [ruscheweyhKernel_apply, universalMoebius_apply]
   rw [ofReal_one, cpow_neg_one, ← div_eq_mul_inv, hsub_eq, div_div_div_cancel_right₀ hden1,
     ← mul_div_assoc, inv_mul_cancel_left₀ hγ]
+
 /-- Negative witness: `z ↦ z + 2 * z ^ 2` is not starlike of any order `α : ℝ`. -/
 theorem not_isStarlikeOfOrder_add_two_mul_sq (α : ℝ) :
     ¬ IsStarlikeOfOrder α (fun z : ℂ ↦ z + 2 * z ^ 2) := fun hs ↦ by
   have hne := hs.2.1 (-1 / 2) (by rw [mem_ball_zero_iff]; norm_num)
   rw [dslope_of_ne _ (by norm_num), slope_def_field] at hne; exact hne (by ring)
+
 /-- Negative witness: `z ↦ z + 2 * z ^ 2` is not prestarlike of any order `α : ℝ`. -/
 theorem not_isPrestarlikeOfOrder_add_two_mul_sq (α : ℝ) :
     ¬ IsPrestarlikeOfOrder α (fun z : ℂ ↦ z + 2 * z ^ 2) := by
@@ -878,6 +978,7 @@ theorem not_isPrestarlikeOfOrder_add_two_mul_sq (α : ℝ) :
     rw [hval, ofReal_re, show α = 1 - c / 2 by dsimp [c]; ring] at hlt
     have hcontra : c / (1 - c) < c / 2 := by linarith
     rw [div_lt_div_iff₀ (sub_pos.mpr hc1) two_pos] at hcontra; nlinarith
+
 /-- Negative witness: `z ↦ z + 2 * z ^ 2` is not universally prestarlike of any order `α : ℝ`. -/
 theorem not_isUniversallyPrestarlikeOfOrder_add_two_mul_sq (α : ℝ) :
     ¬ IsUniversallyPrestarlikeOfOrder α (fun z : ℂ ↦ z + 2 * z ^ 2) := fun h ↦

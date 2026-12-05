@@ -60,6 +60,7 @@ noncomputable def tubeCayleyInv {n : ℕ} (w : Fin n → ℂ) : Fin n → ℂ :=
   fun i ↦ cayleyDisc (w i)
 
 theorem cayleyUHP_def (z : ℂ) : cayleyUHP z = (Complex.I - z) / (Complex.I + z) := rfl
+
 theorem cayleyDisc_def (w : ℂ) : cayleyDisc w = Complex.I * (1 - w) / (1 + w) := rfl
 
 @[simp] theorem tubeCayley_apply {n : ℕ} (z : Fin n → ℂ) (i : Fin n) :

@@ -92,23 +92,29 @@ def torusTranslation (a : AddAction.orbitRel.Quotient L E) :
 
 theorem torusTranslation_def (a : AddAction.orbitRel.Quotient L E) :
     (torusTranslation (𝕜 := 𝕜) (n := n) L a).toEquiv = Equiv.addRight a := rfl
+
 @[simp, grind =] theorem torusTranslation_apply (a x : AddAction.orbitRel.Quotient L E) :
     torusTranslation (𝕜 := 𝕜) (n := n) L a x = x + a := rfl
+
 /-- Evaluation of the inverse of `TauCeti.torusTranslation` at a point. -/
 @[grind =] theorem torusTranslation_symm_apply (a x : AddAction.orbitRel.Quotient L E) :
     (torusTranslation (𝕜 := 𝕜) (n := n) L a).symm x = x - a :=
   (sub_eq_add_neg x a).symm
+
 /-- Compatibility of `TauCeti.torusTranslation` with the canonical `AddAction` on the torus. -/
 theorem torusTranslation_eq_vadd (a x : AddAction.orbitRel.Quotient L E) :
     torusTranslation (𝕜 := 𝕜) (n := n) L a x = a +ᵥ x := add_comm x a
+
 @[simp] theorem torusTranslation_zero :
     torusTranslation (𝕜 := 𝕜) (n := n) L 0 = Diffeomorph.refl 𝓘(𝕜, E) _ n := by
   ext x; simp
+
 @[simp] theorem torusTranslation_add (a b : AddAction.orbitRel.Quotient L E) :
     torusTranslation (𝕜 := 𝕜) (n := n) L (a + b) =
       (torusTranslation (𝕜 := 𝕜) (n := n) L a).trans
         (torusTranslation (𝕜 := 𝕜) (n := n) L b) := by
   ext x; simp [add_assoc]
+
 @[simp] theorem torusTranslation_symm (a : AddAction.orbitRel.Quotient L E) :
     (torusTranslation (𝕜 := 𝕜) (n := n) L a).symm =
       torusTranslation (𝕜 := 𝕜) (n := n) L (-a) := by
@@ -682,11 +688,14 @@ def localTriv (i : I) : {p : TwistedTorusBundle U a hcoc // proj p ∈ U i} ≃ 
 
 @[simp, grind =] theorem localTriv_mk (i j : I) (y : U j) (t : A) (hp : (y : Y) ∈ U i) :
     localTriv (hcoc := hcoc) i ⟨mk j y t, hp⟩ = (⟨y.1, hp⟩, t + a j i) := rfl
+
 @[simp, grind =] theorem localTriv_symm_apply (i : I) (y : U i) (t : A) :
     (localTriv (hcoc := hcoc) i).symm (y, t) = ⟨mk i y t, y.2⟩ := rfl
+
 @[simp, grind =] theorem localTriv_fst (i : I)
     (p : {p : TwistedTorusBundle U a hcoc // proj p ∈ U i}) :
     ((localTriv i p).1 : Y) = proj p.1 := rfl
+
 @[simp, grind =] theorem localTriv_vadd (i : I) (t₀ : A) (p : TwistedTorusBundle U a hcoc)
     (hp : proj p ∈ U i) :
     localTriv i ⟨t₀ +ᵥ p, by simpa using hp⟩ =
@@ -739,14 +748,17 @@ def pullbackEquiv {W : Type*} (hcoc : IsConstantCocycle U a) (u : W → Y) :
 @[simp, grind =] theorem pullbackEquiv_mk {W : Type*} (hcoc : IsConstantCocycle U a) (u : W → Y)
     (i : I) (w : u ⁻¹' U i) (t : A) :
     pullbackEquiv hcoc u (mk i w t) = ⟨(w.1, mk i ⟨u w.1, w.2⟩ t), rfl⟩ := rfl
+
 @[simp, grind =] theorem pullbackEquiv_symm_mk {W : Type*} (hcoc : IsConstantCocycle U a)
     (u : W → Y) (w : W) (i : I) (y : U i) (t : A) (h : u w = (y : Y)) :
     (pullbackEquiv hcoc u).symm ⟨(w, mk i y t), h⟩ =
       mk i ⟨w, show u w ∈ U i from h.symm ▸ y.2⟩ t := rfl
+
 @[simp, grind =] theorem pullbackEquiv_fst {W : Type*} (hcoc : IsConstantCocycle U a) (u : W → Y)
     (q : TwistedTorusBundle (fun i ↦ u ⁻¹' U i) a (hcoc.pullback u)) :
     (pullbackEquiv hcoc u q).1.1 = proj q := by
   induction q using inductionOn with | h i w t => rfl
+
 @[simp, grind =] theorem pullbackEquiv_vadd {W : Type*} (hcoc : IsConstantCocycle U a) (u : W → Y)
     (t₀ : A) (q : TwistedTorusBundle (fun i ↦ u ⁻¹' U i) a (hcoc.pullback u)) :
     (pullbackEquiv hcoc u (t₀ +ᵥ q)).1 =

@@ -179,21 +179,26 @@ variable {K : Type*} [CommRing K]
 noncomputable abbrev ι (γ : Kˣ) (a : LaurentPolynomial K) :
     LaurentPolynomial K →ₐ[K] QuantumGWA K γ a :=
   GeneralizedWeylAlgebra.ι (LaurentPolynomial.rescaleAlgEquiv K γ) a
+
 /-- Positive degree-$1$ generator $x \in K[t^{\pm 1}](\sigma_\gamma, a)$. -/
 noncomputable abbrev x (γ : Kˣ) (a : LaurentPolynomial K) : QuantumGWA K γ a :=
   GeneralizedWeylAlgebra.x (LaurentPolynomial.rescaleAlgEquiv K γ) a
+
 /-- Negative degree-$(-1)$ generator $y \in K[t^{\pm 1}](\sigma_\gamma, a)$. -/
 noncomputable abbrev y (γ : Kˣ) (a : LaurentPolynomial K) : QuantumGWA K γ a :=
   GeneralizedWeylAlgebra.y (LaurentPolynomial.rescaleAlgEquiv K γ) a
+
 /-- Signed generator powers $v_n \in K[t^{\pm 1}](\sigma_\gamma, a)$ ($x^n$ for $n \ge 0$,
 $y^{-n}$ for $n < 0$). -/
 noncomputable abbrev genPow (γ : Kˣ) (a : LaurentPolynomial K) (n : ℤ) : QuantumGWA K γ a :=
   GeneralizedWeylAlgebra.genPow (LaurentPolynomial.rescaleAlgEquiv K γ) a n
+
 /-- Left $K[t^{\pm 1}]$-module normal-form basis $\{v_n \mid n \in \mathbb{Z}\}$ of
 `QuantumGWA K γ a`. -/
 noncomputable abbrev leftBasis (γ : Kˣ) (a : LaurentPolynomial K) :
     Module.Basis ℤ (LaurentPolynomial K) (QuantumGWA K γ a) :=
   GeneralizedWeylAlgebra.leftBasis (LaurentPolynomial.rescaleAlgEquiv K γ) a
+
 /-- Universal $K$-algebra homomorphism out of `QuantumGWA K γ a` associated to a GWA triple. -/
 noncomputable abbrev lift {γ : Kˣ} {a : LaurentPolynomial K} {A : Type*} [Ring A] [Algebra K A]
     {f : LaurentPolynomial K →ₐ[K] A} {u v : A}
@@ -204,12 +209,14 @@ noncomputable abbrev lift {γ : Kˣ} {a : LaurentPolynomial K} {A : Type*} [Ring
 /-- Distinguished Laurent variable $t := \iota(T) \in K[t^{\pm 1}](\sigma_\gamma, a)$. -/
 noncomputable def t (γ : Kˣ) (a : LaurentPolynomial K) : QuantumGWA K γ a :=
   ι γ a (LaurentPolynomial.T 1)
+
 /-- Definitional unfolding of `QuantumGWA.t`. -/
 theorem t_def (γ : Kˣ) (a : LaurentPolynomial K) : t γ a = ι γ a (LaurentPolynomial.T 1) := by rfl
 
 /-- Inverse Laurent variable $t^{-1} := \iota(T^{-1}) \in K[t^{\pm 1}](\sigma_\gamma, a)$. -/
 noncomputable def tInv (γ : Kˣ) (a : LaurentPolynomial K) : QuantumGWA K γ a :=
   ι γ a (LaurentPolynomial.T (-1))
+
 /-- Definitional unfolding of `QuantumGWA.tInv`. -/
 theorem tInv_def (γ : Kˣ) (a : LaurentPolynomial K) :
     tInv γ a = ι γ a (LaurentPolynomial.T (-1)) := by rfl
@@ -220,6 +227,7 @@ variable {γ : Kˣ} {a : LaurentPolynomial K}
 @[simp, grind =] theorem t_mul_tInv : t γ a * tInv γ a = 1 := by
   rw [t_def, tInv_def, ← map_mul, ← LaurentPolynomial.T_add, add_neg_cancel,
     LaurentPolynomial.T_zero, map_one]
+
 @[simp, grind =] theorem tInv_mul_t : tInv γ a * t γ a = 1 := by
   rw [t_def, tInv_def, ← map_mul, ← LaurentPolynomial.T_add, neg_add_cancel,
     LaurentPolynomial.T_zero, map_one]
@@ -232,7 +240,9 @@ noncomputable def tUnit : (QuantumGWA K γ a)ˣ :=
 
 /-- Underlying value of `QuantumGWA.tUnit`. -/
 theorem tUnit_def : (tUnit γ a : QuantumGWA K γ a) = t γ a := by rfl
+
 @[simp, grind =] theorem val_tUnit : (tUnit γ a : QuantumGWA K γ a) = t γ a := by rfl
+
 @[simp, grind =] theorem val_inv_tUnit : (↑(tUnit γ a)⁻¹ : QuantumGWA K γ a) = tInv γ a := by rfl
 
 /-- Integer powers of `QuantumGWA.tUnit` embed the Laurent monomials $T^m$. -/
@@ -436,21 +446,27 @@ variable {γ : Kˣ} {a : LaurentPolynomial K}
 @[grind =] theorem scalarDerivation_ι_mul_genPow (c : K) (p : LaurentPolynomial K) (n : ℤ) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (ι γ a p * genPow γ a n) =
       (n • c) • (ι γ a p * genPow γ a n) := scalarDerivationEnd_ι_mul_genPow γ a c p n
+
 @[simp, grind =] theorem scalarDerivation_genPow (c : K) (n : ℤ) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (genPow γ a n) =
       (n • c) • genPow γ a n := by simpa using scalarDerivation_ι_mul_genPow (γ := γ) (a := a) c 1 n
+
 @[simp, grind =] theorem scalarDerivation_ι (c : K) (p : LaurentPolynomial K) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (ι γ a p) = 0 := by
   simpa using scalarDerivation_ι_mul_genPow (γ := γ) (a := a) c p 0
+
 @[simp, grind =] theorem scalarDerivation_t (c : K) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (t γ a) = 0 :=
   scalarDerivation_ι c (LaurentPolynomial.T 1)
+
 @[simp, grind =] theorem scalarDerivation_tInv (c : K) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (tInv γ a) = 0 :=
   scalarDerivation_ι c (LaurentPolynomial.T (-1))
+
 @[simp, grind =] theorem scalarDerivation_x (c : K) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (x γ a) = c • x γ a := by
   simpa using scalarDerivation_genPow (γ := γ) (a := a) c 1
+
 @[simp, grind =] theorem scalarDerivation_y (c : K) :
     (scalarDerivation γ a c : Module.End K (QuantumGWA K γ a)) (y γ a) = -(c • y γ a) := by
   simpa using scalarDerivation_genPow (γ := γ) (a := a) c (-1)
@@ -1132,6 +1148,7 @@ variable {γ : Kˣ}
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (ι γ 1 p * genPow γ 1 n) =
       ι γ 1 (LaurentPolynomial.T 1 * LaurentPolynomial.derivative p) * genPow γ 1 n :=
   torusLogTDerivationEnd_ι_mul_genPow γ p n
+
 @[simp, grind =] theorem torusLogTDerivation_ι (p : LaurentPolynomial K) :
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (ι γ 1 p) =
       ι γ 1 (LaurentPolynomial.T 1 * LaurentPolynomial.derivative p) := by
@@ -1150,17 +1167,21 @@ theorem torusLogTDerivation_T_mul_genPow (m n : ℤ) :
 @[simp, grind =] theorem torusLogTDerivation_t :
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (t γ 1) = t γ 1 := by
   rw [t_def, torusLogTDerivation_ι, LaurentPolynomial.derivative_T]; simp
+
 @[simp, grind =] theorem torusLogTDerivation_tInv :
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (tInv γ 1) = -tInv γ 1 := by
   rw [tInv_def, torusLogTDerivation_ι, LaurentPolynomial.derivative_T, Int.cast_neg, Int.cast_one,
     neg_one_mul, LaurentPolynomial.T_mul, neg_mul, ← LaurentPolynomial.T_add, sub_add_cancel,
     map_neg]
+
 @[simp, grind =] theorem torusLogTDerivation_genPow (n : ℤ) :
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (genPow γ 1 n) = 0 := by
   simpa using torusLogTDerivation_ι_mul_genPow (γ := γ) 1 n
+
 @[simp, grind =] theorem torusLogTDerivation_x :
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (x γ 1) = 0 := by
   simpa using torusLogTDerivation_genPow (γ := γ) 1
+
 @[simp, grind =] theorem torusLogTDerivation_y :
     (torusLogTDerivation γ : Module.End K (QuantumGWA K γ 1)) (y γ 1) = 0 := by
   simpa using torusLogTDerivation_genPow (γ := γ) (-1)

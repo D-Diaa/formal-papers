@@ -384,7 +384,7 @@ noncomputable def starOpen {V : Type*} {G : SimpleGraph V} (M : SimpleGraph.Plan
       q ≠ Quotient.mk _ d_out ∧ isTriIncident M v q}, openTri M c q) ∪
   (⋃ e ∈ {e : G.Dart | M.SameFace d_out e ∧ isCapIncident v e}, openCap c e)
 
-/-- Open star neighborhood of vertex `v` formed by `starOpen`, the center `c v`, and all open
+/-- Star neighborhood of vertex `v` formed by `starOpen`, the center `c v`, and all open
 skeleton segments incident to `v`. -/
 noncomputable def starRegion {V : Type*} {G : SimpleGraph V} (M : SimpleGraph.PlanarMap G)
     (d_out : G.Dart) (c : V → ℂ) (v : V) : Set ℂ :=

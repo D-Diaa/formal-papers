@@ -56,20 +56,27 @@ instance (priority := 100) toResiduatedLattice : ResiduatedLattice L where
 
 /-- In a commutative residuated lattice, left division `ldiv x z` coincides with `x ⇨ z`. -/
 @[simp, grind =] lemma ldiv_eq_himp (x z : L) : ldiv x z = x ⇨ z := by rfl
+
 /-- In a commutative residuated lattice, right division `rdiv z y` coincides with `y ⇨ z`. -/
 @[simp, grind =] lemma rdiv_eq_himp (z y : L) : rdiv z y = y ⇨ z := by rfl
+
 /-- Left modus ponens `x * (x ⇨ z) ≤ z` in a commutative residuated lattice. -/
 theorem mul_himp_le (x z : L) : x * (x ⇨ z) ≤ z := mul_le_iff_le_himp.mpr le_rfl
+
 /-- Right modus ponens `(x ⇨ z) * x ≤ z` in a commutative residuated lattice. -/
 theorem himp_mul_le (x z : L) : (x ⇨ z) * x ≤ z := mul_comm (x ⇨ z) x ▸ mul_himp_le x z
+
 /-- Unit inequality `y ≤ x ⇨ (x * y)` for commutative residuation. -/
 theorem le_himp_mul (x y : L) : y ≤ x ⇨ (x * y) := mul_le_iff_le_himp.mp le_rfl
+
 /-- Left identity law `1 ⇨ x = x` in a commutative residuated lattice. -/
 @[simp, grind =] theorem one_himp (x : L) : (1 : L) ⇨ x = x :=
   le_antisymm (by simpa using mul_himp_le 1 x) (by simpa using le_himp_mul 1 x)
+
 /-- Characterization of `x ≤ y` via `1 ≤ x ⇨ y` in a commutative residuated lattice. -/
 @[simp, grind =] theorem one_le_himp_iff {x y : L} : 1 ≤ x ⇨ y ↔ x ≤ y := by
   rw [← mul_le_iff_le_himp, mul_one]
+
 /-- Reflexivity inequality `1 ≤ x ⇨ x` in a commutative residuated lattice. -/
 theorem himp_self_ge_one (x : L) : 1 ≤ x ⇨ x := one_le_himp_iff.mpr le_rfl
 
@@ -81,97 +88,132 @@ variable {L : Type*} [ResiduatedLattice L]
 
 /-- Left multiplication `(x * ·)` and left division `ldiv x` form a Galois connection. -/
 theorem gc_mul_ldiv (x : L) : GaloisConnection (x * ·) (ldiv x) := galoisConnection_mul_left x
+
 /-- Right multiplication `(· * y)` and right division `(rdiv · y)` form a Galois connection. -/
 theorem gc_mul_rdiv (y : L) : GaloisConnection (· * y) (rdiv · y) := galoisConnection_mul_right y
+
 /-- Left multiplication in a residuated lattice is order-preserving. -/
 instance instMulLeftMono : MulLeftMono L := ⟨fun x _ _ h ↦ (gc_mul_ldiv x).monotone_l h⟩
+
 /-- Right multiplication in a residuated lattice is order-preserving. -/
 instance instMulRightMono : MulRightMono L := ⟨fun y _ _ h ↦ (gc_mul_rdiv y).monotone_l h⟩
+
 /-- Monotonicity of multiplication in both arguments in a residuated lattice. -/
 theorem mul_mono {w x y z : L} (hwx : w ≤ x) (hyz : y ≤ z) : w * y ≤ x * z :=
   ((gc_mul_rdiv y).monotone_l hwx).trans ((gc_mul_ldiv x).monotone_l hyz)
+
 /-- The monoid unit lies below every self-left-residual `ldiv x x`. -/
 theorem ldiv_self_ge_one (x : L) : 1 ≤ ldiv x x := one_le_ldiv_iff.mpr le_rfl
+
 /-- The monoid unit lies below every self-right-residual `rdiv x x`. -/
 theorem rdiv_self_ge_one (x : L) : 1 ≤ rdiv x x := one_le_rdiv_iff.mpr le_rfl
 
 /-- Left bi-residuation `x ⇔ y := ldiv x y ⊓ ldiv y x` in a residuated lattice. -/
 def biresid (x y : L) : L := ldiv x y ⊓ ldiv y x
+
 /-- Definitional unfolding of `ResiduatedLattice.biresid`. -/
 theorem biresid_def (x y : L) : biresid x y = ldiv x y ⊓ ldiv y x := by rfl
+
 /-- Symmetry of left bi-residuation. -/
 theorem biresid_comm (x y : L) : biresid x y = biresid y x := inf_comm _ _
+
 /-- Characterization of `x = y` via `1 ≤ biresid x y`. -/
 @[simp, grind =] theorem one_le_biresid_iff {x y : L} : 1 ≤ biresid x y ↔ x = y := by
   rw [biresid_def, le_inf_iff, one_le_ldiv_iff, one_le_ldiv_iff, le_antisymm_iff]
+
 /-- Reflexivity inequality `1 ≤ biresid x x`. -/
 theorem one_le_biresid_self (x : L) : 1 ≤ biresid x x := one_le_biresid_iff.mpr rfl
+
 /-- Truncating `biresid x x` at `1` yields `1`. -/
 theorem biresid_self_inf_one (x : L) : biresid x x ⊓ 1 = 1 :=
   inf_eq_right.mpr (one_le_biresid_self x)
+
 /-- Left cancellation inequality `x * biresid x y ≤ y`. -/
 theorem mul_biresid_le_right (x y : L) : x * biresid x y ≤ y :=
   (mul_mono le_rfl inf_le_left).trans (mul_ldiv_le x y)
+
 /-- Symmetric cancellation inequality `y * biresid x y ≤ x`. -/
 theorem mul_biresid_le_left (x y : L) : y * biresid x y ≤ x :=
   (mul_mono le_rfl inf_le_right).trans (mul_ldiv_le y x)
 
 /-- Negative-cone truncation `negTrunc x := x ⊓ 1` in a residuated lattice. -/
 def negTrunc (x : L) : L := x ⊓ 1
+
 /-- Definitional unfolding of `ResiduatedLattice.negTrunc`. -/
 theorem negTrunc_def (x : L) : negTrunc x = x ⊓ 1 := by rfl
+
 /-- Negative-cone truncation fixes the monoid identity `1`. -/
 @[simp, grind =] theorem negTrunc_one : negTrunc (1 : L) = 1 := inf_idem 1
+
 /-- Negative-cone truncation is idempotent. -/
 @[simp, grind =] theorem negTrunc_idem (x : L) : negTrunc (negTrunc x) = negTrunc x := by
   simp [negTrunc_def]
+
 /-- Negative-cone truncation `negTrunc x` lies below `x`. -/
 theorem negTrunc_le_self (x : L) : negTrunc x ≤ x := inf_le_left
+
 /-- Negative-cone truncation `negTrunc x` lies below `1`. -/
 theorem negTrunc_le_one (x : L) : negTrunc x ≤ 1 := inf_le_right
+
 /-- Characterization of `negTrunc x = x` as `x ≤ 1`. -/
 @[simp] theorem negTrunc_eq_self_iff {x : L} : negTrunc x = x ↔ x ≤ 1 := inf_eq_left
+
 /-- Characterization of `negTrunc x = 1` as `1 ≤ x`. -/
 @[simp] theorem negTrunc_eq_one_iff {x : L} : negTrunc x = 1 ↔ 1 ≤ x := inf_eq_right
+
 /-- Negative-cone truncation distributes over binary meets. -/
 @[simp, grind =] theorem negTrunc_inf (x y : L) : negTrunc (x ⊓ y) = negTrunc x ⊓ negTrunc y := by
   simp [negTrunc_def, inf_inf_distrib_right]
+
 /-- Negative-cone truncation is order-preserving. -/
 theorem negTrunc_mono : Monotone (negTrunc : L → L) := fun _ _ h ↦ inf_le_inf_right 1 h
 
 /-- Left truncated conjugate `leftConj a x := ldiv a (x * a) ⊓ 1`. -/
 def leftConj (a x : L) : L := ldiv a (x * a) ⊓ 1
+
 /-- Right truncated conjugate `rightConj a x := rdiv (a * x) a ⊓ 1`. -/
 def rightConj (a x : L) : L := rdiv (a * x) a ⊓ 1
+
 /-- Definitional unfolding of `ResiduatedLattice.leftConj`. -/
 theorem leftConj_def (a x : L) : leftConj a x = ldiv a (x * a) ⊓ 1 := by rfl
+
 /-- Definitional unfolding of `ResiduatedLattice.rightConj`. -/
 theorem rightConj_def (a x : L) : rightConj a x = rdiv (a * x) a ⊓ 1 := by rfl
+
 /-- Left truncated conjugation fixes `1`. -/
 @[simp, grind =] theorem leftConj_one_right (a : L) : leftConj a 1 = 1 := by
   rw [leftConj_def, one_mul]; exact inf_eq_right.mpr (ldiv_self_ge_one a)
+
 /-- Left truncated conjugation by `1` is negative-cone truncation `x ⊓ 1`. -/
 @[simp, grind =] theorem leftConj_one_left (x : L) : leftConj 1 x = x ⊓ 1 := by
   rw [leftConj_def, mul_one, ldiv_one_left]
+
 /-- Right truncated conjugation fixes `1`. -/
 @[simp, grind =] theorem rightConj_one_right (a : L) : rightConj a 1 = 1 := by
   rw [rightConj_def, mul_one]; exact inf_eq_right.mpr (rdiv_self_ge_one a)
+
 /-- Right truncated conjugation by `1` is negative-cone truncation `x ⊓ 1`. -/
 @[simp, grind =] theorem rightConj_one_left (x : L) : rightConj 1 x = x ⊓ 1 := by
   rw [rightConj_def, one_mul, rdiv_one_right]
+
 /-- Every left truncated conjugate lies below `1`. -/
 theorem leftConj_le_one (a x : L) : leftConj a x ≤ 1 := inf_le_right
+
 /-- Every right truncated conjugate lies below `1`. -/
 theorem rightConj_le_one (a x : L) : rightConj a x ≤ 1 := inf_le_right
+
 /-- Left truncated conjugation `leftConj a` is monotone in its second argument. -/
 theorem leftConj_mono (a : L) : Monotone (leftConj a) :=
   fun _ _ h ↦ inf_le_inf_right 1 (ldiv_mono_right a (mul_mono h le_rfl))
+
 /-- Right truncated conjugation `rightConj a` is monotone in its second argument. -/
 theorem rightConj_mono (a : L) : Monotone (rightConj a) :=
   fun _ _ h ↦ inf_le_inf_right 1 (rdiv_mono_left (mul_mono le_rfl h) a)
+
 /-- Key left conjugate cancellation inequality: `a * leftConj a x ≤ x * a`. -/
 theorem mul_leftConj_le (a x : L) : a * leftConj a x ≤ x * a :=
   (mul_mono le_rfl inf_le_left).trans (mul_ldiv_le a (x * a))
+
 /-- Key right conjugate cancellation inequality: `rightConj a x * a ≤ a * x`. -/
 theorem rightConj_mul_le (a x : L) : rightConj a x * a ≤ a * x :=
   (mul_mono inf_le_left le_rfl).trans (rdiv_mul_le a (a * x))
@@ -234,6 +276,7 @@ variable {L : Type*} [ResiduatedLattice L]
 /-- Left multiplication in a residuated lattice preserves all existing least upper bounds. -/
 theorem isLUB_image_mul_left {S : Set L} {s : L} (hS : IsLUB S s) (x : L) :
     IsLUB ((x * ·) '' S) (x * s) := (gc_mul_ldiv x).isLUB_l_image hS
+
 /-- Right multiplication in a residuated lattice preserves all existing least upper bounds. -/
 theorem isLUB_image_mul_right {S : Set L} {s : L} (hS : IsLUB S s) (x : L) :
     IsLUB ((· * x) '' S) (s * x) := (gc_mul_rdiv x).isLUB_l_image hS
@@ -274,41 +317,54 @@ instance instPartialOrder : PartialOrder (NormalDeductiveFilter L) :=
 
 /-- Order on `NormalDeductiveFilter L` is inclusion of underlying sets. -/
 theorem le_def {F G : NormalDeductiveFilter L} : F ≤ G ↔ (F : Set L) ⊆ G := Iff.rfl
+
 /-- Two normal deductive filters are equal iff they have the same elements. -/
 @[ext] theorem ext {F G : NormalDeductiveFilter L} (h : ∀ x, x ∈ F ↔ x ∈ G) : F = G := SetLike.ext h
+
 /-- Membership in `F.carrier` coincides with membership in `F`. -/
 @[simp] theorem mem_carrier {F : NormalDeductiveFilter L} {x : L} : x ∈ F.carrier ↔ x ∈ F := Iff.rfl
+
 /-- Membership in a constructed normal deductive filter coincides with membership in its carrier. -/
 @[simp] theorem mem_mk {s : Set L} {h₁ h₂ h₃ h₄ h₅ h₆} {x : L} :
     x ∈ (⟨s, h₁, h₂, h₃, h₄, h₅, h₆⟩ : NormalDeductiveFilter L) ↔ x ∈ s := Iff.rfl
+
 /-- Every normal deductive filter contains `1`. -/
 @[simp] theorem one_mem (F : NormalDeductiveFilter L) : (1 : L) ∈ F := F.one_mem'
+
 /-- Normal deductive filters are upward closed. -/
 theorem mem_of_le (F : NormalDeductiveFilter L) {x y : L} (hx : x ∈ F) (hxy : x ≤ y) : y ∈ F :=
   F.mem_of_le' hx hxy
+
 /-- Normal deductive filters are closed under multiplication `*`. -/
 theorem mul_mem (F : NormalDeductiveFilter L) {x y : L} (hx : x ∈ F) (hy : y ∈ F) : x * y ∈ F :=
   F.mul_mem' hx hy
+
 /-- Normal deductive filters are closed under binary meets `⊓`. -/
 theorem inf_mem (F : NormalDeductiveFilter L) {x y : L} (hx : x ∈ F) (hy : y ∈ F) : x ⊓ y ∈ F :=
   F.inf_mem' hx hy
+
 /-- Normal deductive filters are closed under left truncated conjugation. -/
 theorem leftConj_mem (F : NormalDeductiveFilter L) (a : L) {x : L} (hx : x ∈ F) :
     ResiduatedLattice.leftConj a x ∈ F := F.leftConj_mem' a hx
+
 /-- Normal deductive filters are closed under right truncated conjugation. -/
 theorem rightConj_mem (F : NormalDeductiveFilter L) (a : L) {x : L} (hx : x ∈ F) :
     ResiduatedLattice.rightConj a x ∈ F := F.rightConj_mem' a hx
+
 /-- An element belongs to a normal deductive filter iff its truncation `x ⊓ 1` does. -/
 @[simp, grind =] theorem inf_one_mem_iff (F : NormalDeductiveFilter L) {x : L} :
     x ⊓ 1 ∈ F ↔ x ∈ F :=
   ⟨fun h ↦ F.mem_of_le h inf_le_left, fun h ↦ F.inf_mem h F.one_mem⟩
+
 /-- An element belongs to a normal deductive filter iff `negTrunc x` does. -/
 @[simp, grind =] theorem negTrunc_mem_iff (F : NormalDeductiveFilter L) {x : L} :
     ResiduatedLattice.negTrunc x ∈ F ↔ x ∈ F := F.inf_one_mem_iff
+
 /-- Left detachment (modus ponens) for normal deductive filters. -/
 theorem mem_of_ldiv_mem (F : NormalDeductiveFilter L) {x y : L}
     (hx : x ∈ F) (hxy : ldiv x y ∈ F) : y ∈ F :=
   F.mem_of_le (F.mul_mem hx hxy) (ResiduatedLattice.mul_ldiv_le x y)
+
 /-- Right detachment for normal deductive filters. -/
 theorem mem_of_rdiv_mem (F : NormalDeductiveFilter L) {x y : L}
     (hx : x ∈ F) (hyx : rdiv y x ∈ F) : y ∈ F :=
@@ -330,6 +386,7 @@ instance instOrderBot : OrderBot (NormalDeductiveFilter L) where
 
 /-- Membership in the least normal deductive filter `⊥` is `1 ≤ x`. -/
 @[simp, grind =] theorem mem_bot {x : L} : x ∈ (⊥ : NormalDeductiveFilter L) ↔ 1 ≤ x := Iff.rfl
+
 /-- Underlying set of the least normal deductive filter `⊥`. -/
 @[simp, grind =] theorem coe_bot : ((⊥ : NormalDeductiveFilter L) : Set L) = {x : L | 1 ≤ x} :=
   by rfl
@@ -342,6 +399,7 @@ instance instOrderTop : OrderTop (NormalDeductiveFilter L) where
 
 /-- Every element belongs to the top normal deductive filter `⊤`. -/
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : NormalDeductiveFilter L) := trivial
+
 /-- Underlying set of the top normal deductive filter `⊤` is `Set.univ`. -/
 @[simp, grind =] theorem coe_top : ((⊤ : NormalDeductiveFilter L) : Set L) = Set.univ := by rfl
 
@@ -376,24 +434,32 @@ instance instPartialOrder : PartialOrder (ResiduatedCon L) where
 
 /-- Order on `ResiduatedCon L` is pointwise implication of the underlying relations. -/
 theorem le_def {c₁ c₂ : ResiduatedCon L} : c₁ ≤ c₂ ↔ ∀ ⦃x y : L⦄, c₁.r x y → c₂.r x y := Iff.rfl
+
 /-- Reflexivity of a residuated-lattice congruence `c`. -/
 theorem refl (c : ResiduatedCon L) (x : L) : c.r x x := c.iseqv.refl x
+
 /-- Symmetry of a residuated-lattice congruence `c`. -/
 theorem symm (c : ResiduatedCon L) {x y : L} (h : c.r x y) : c.r y x := c.iseqv.symm h
+
 /-- Equivalence form of symmetry for a residuated-lattice congruence `c`. -/
 theorem r_comm (c : ResiduatedCon L) {x y : L} : c.r x y ↔ c.r y x := ⟨c.symm, c.symm⟩
+
 /-- Transitivity of a residuated-lattice congruence `c`. -/
 theorem trans (c : ResiduatedCon L) {x y z : L} (hxy : c.r x y) (hyz : c.r y z) : c.r x z :=
   c.iseqv.trans hxy hyz
+
 /-- Compatibility of a residuated-lattice congruence `c` with multiplication `*`. -/
 theorem mul (c : ResiduatedCon L) {w x y z : L} (h₁ : c.r w x) (h₂ : c.r y z) :
     c.r (w * y) (x * z) := c.mul' h₁ h₂
+
 /-- Compatibility of a residuated-lattice congruence `c` with left division `ldiv`. -/
 theorem ldiv (c : ResiduatedCon L) {w x y z : L} (h₁ : c.r w x) (h₂ : c.r y z) :
     c.r (ResiduatedLatticeOps.ldiv w y) (ResiduatedLatticeOps.ldiv x z) := c.ldiv' h₁ h₂
+
 /-- Compatibility of a residuated-lattice congruence `c` with right division `rdiv`. -/
 theorem rdiv (c : ResiduatedCon L) {w x y z : L} (h₁ : c.r w x) (h₂ : c.r y z) :
     c.r (ResiduatedLatticeOps.rdiv w y) (ResiduatedLatticeOps.rdiv x z) := c.rdiv' h₁ h₂
+
 /-- Compatibility of a residuated-lattice congruence `c` with bi-residuation `biresid`. -/
 theorem biresid (c : ResiduatedCon L) {w x y z : L} (h₁ : c.r w x) (h₂ : c.r y z) :
     c.r (ResiduatedLattice.biresid w y) (ResiduatedLattice.biresid x z) :=
@@ -416,10 +482,12 @@ congruent to `1`. -/
   mpr hxy := by
     simpa [ResiduatedLattice.biresid_self_inf_one] using
       c.inf (c.biresid (c.refl x) (c.symm hxy)) (c.refl 1)
+
 private lemma mem_toFilter_of_le (c : ResiduatedCon L) {x y : L}
     (hx : c.r (x ⊓ 1) 1) (hxy : x ≤ y) : c.r (y ⊓ 1) 1 := by
   simpa [sup_eq_left.mpr (inf_le_inf_right 1 hxy), sup_eq_right.mpr (inf_le_right : y ⊓ 1 ≤ 1)]
     using c.sup (c.refl (y ⊓ 1)) hx
+
 private lemma mem_toFilter_of_r_one (c : ResiduatedCon L) {u y : L}
     (hu1 : u ≤ 1) (hur : c.r u 1) (huy : u ≤ y) : c.r (y ⊓ 1) 1 :=
   mem_toFilter_of_le c (by rwa [inf_eq_left.mpr hu1]) huy
@@ -450,6 +518,7 @@ def toFilter (c : ResiduatedCon L) : NormalDeductiveFilter L where
 /-- Membership in `c.toFilter` is equivalent to `c.r (x ⊓ 1) 1`. -/
 @[simp] theorem mem_toFilter_iff (c : ResiduatedCon L) {x : L} :
     x ∈ c.toFilter ↔ c.r (x ⊓ 1) 1 := Iff.rfl
+
 /-- Characterization of `c.toFilter` as the upward closure of the congruence class of `1`. -/
 theorem mem_toFilter_iff_exists (c : ResiduatedCon L) {x : L} :
     x ∈ c.toFilter ↔ ∃ u, c.r u 1 ∧ u ≤ x where
@@ -466,6 +535,7 @@ variable {L : Type*} [ResiduatedLattice L]
 private lemma conRel_symm {F : NormalDeductiveFilter L} {x y : L}
     (h : ResiduatedLattice.biresid x y ⊓ 1 ∈ F) : ResiduatedLattice.biresid y x ⊓ 1 ∈ F := by
   rwa [ResiduatedLattice.biresid_comm]
+
 private lemma conRel_of_exists {F : NormalDeductiveFilter L} {x y : L}
     (h₁ : ∃ u ∈ F, x * u ≤ y) (h₂ : ∃ v ∈ F, y * v ≤ x) :
     ResiduatedLattice.biresid x y ⊓ 1 ∈ F := by
@@ -473,11 +543,13 @@ private lemma conRel_of_exists {F : NormalDeductiveFilter L} {x y : L}
   exact F.mem_of_le (F.inf_mem hu hv) (le_inf
     (inf_le_left.trans (ResiduatedLattice.le_ldiv_iff.mpr hxy))
     (inf_le_right.trans (ResiduatedLattice.le_ldiv_iff.mpr hyx)))
+
 private lemma exists_mul_le_of_conRel {F : NormalDeductiveFilter L} {x y : L}
     (h : ResiduatedLattice.biresid x y ⊓ 1 ∈ F) : ∃ d ∈ F, d ≤ 1 ∧ x * d ≤ y :=
   ⟨ResiduatedLattice.biresid x y ⊓ 1, h, inf_le_right,
     (ResiduatedLattice.mul_mono le_rfl inf_le_left).trans
       (ResiduatedLattice.mul_biresid_le_right x y)⟩
+
 private lemma conRel_trans {F : NormalDeductiveFilter L} {x y z : L}
     (hxy : ResiduatedLattice.biresid x y ⊓ 1 ∈ F)
     (hyz : ResiduatedLattice.biresid y z ⊓ 1 ∈ F) : ResiduatedLattice.biresid x z ⊓ 1 ∈ F := by
@@ -488,11 +560,13 @@ private lemma conRel_trans {F : NormalDeductiveFilter L} {x y z : L}
     exact ⟨d₁ * d₂, F.mul_mem hd₁ hd₂,
       (mul_assoc a d₁ d₂).symm ▸ (ResiduatedLattice.mul_mono h₁ le_rfl).trans h₂⟩
   exact conRel_of_exists (step hxy hyz) (step (conRel_symm hyz) (conRel_symm hxy))
+
 private lemma conRel_of_step (F : NormalDeductiveFilter L) (f : L → L)
     (hf : ∀ {p q : L}, ResiduatedLattice.biresid p q ⊓ 1 ∈ F → ∃ u ∈ F, f p * u ≤ f q)
     {x y : L} (hxy : ResiduatedLattice.biresid x y ⊓ 1 ∈ F) :
     ResiduatedLattice.biresid (f x) (f y) ⊓ 1 ∈ F :=
   conRel_of_exists (hf hxy) (hf (conRel_symm hxy))
+
 private lemma exists_mul_le_rdiv_left {F : NormalDeductiveFilter L} {x y : L}
     (a : L) (h : ResiduatedLattice.biresid x y ⊓ 1 ∈ F) :
     ∃ w ∈ F, rdiv x a * w ≤ rdiv y a := by
@@ -504,6 +578,7 @@ private lemma exists_mul_le_rdiv_left {F : NormalDeductiveFilter L} {x y : L}
     (mul_assoc _ _ _)).trans ((ResiduatedLattice.mul_mono le_rfl
       (ResiduatedLattice.rdiv_mul_le a x)).trans ((ResiduatedLattice.rightConj_mul_le x d).trans
         hxd))
+
 private lemma exists_mul_le_rdiv_right {F : NormalDeductiveFilter L} {x y : L}
     (a : L) (h : ResiduatedLattice.biresid x y ⊓ 1 ∈ F) :
     ∃ u ∈ F, rdiv a y * u ≤ rdiv a x := by
@@ -572,6 +647,7 @@ def toCon (F : NormalDeductiveFilter L) : ResiduatedCon L where
 /-- Characterization of `F.toCon.r x y` as `biresid x y ⊓ 1 ∈ F`. -/
 @[simp] theorem toCon_r_iff (F : NormalDeductiveFilter L) {x y : L} :
     F.toCon.r x y ↔ ResiduatedLattice.biresid x y ⊓ 1 ∈ F := Iff.rfl
+
 /-- Characterization of `F.toCon.r x y` as `biresid x y ∈ F`. -/
 theorem toCon_r_iff_biresid_mem (F : NormalDeductiveFilter L) {x y : L} :
     F.toCon.r x y ↔ ResiduatedLattice.biresid x y ∈ F := F.inf_one_mem_iff
@@ -608,6 +684,7 @@ def residuatedConOrderIso (L : Type*) [ResiduatedLattice L] :
 /-- Forward evaluation of `residuatedConOrderIso L` equals `ResiduatedCon.toFilter`. -/
 @[simp, grind =] theorem residuatedConOrderIso_apply {L : Type*} [ResiduatedLattice L]
     (c : ResiduatedCon L) : residuatedConOrderIso L c = c.toFilter := by rfl
+
 /-- Inverse evaluation of `residuatedConOrderIso L` equals `NormalDeductiveFilter.toCon`. -/
 @[simp, grind =] theorem residuatedConOrderIso_symm_apply {L : Type*} [ResiduatedLattice L]
     (F : NormalDeductiveFilter L) : (residuatedConOrderIso L).symm F = F.toCon := by rfl
@@ -646,6 +723,7 @@ theorem lowerBounds_upperBounds_image2_mul_subset (X Y : Set L) :
   refine ha fun x hx ↦ ?_
   rw [← CommResiduatedLattice.mul_le_iff_le_himp, mul_comm]
   exact hu (Set.mem_image2_of_mem hx hy)
+
 private lemma closure_image2_left (X Y : Set L) :
     lowerBounds (upperBounds (Set.image2 (· * ·) (lowerBounds (upperBounds X)) Y)) =
       lowerBounds (upperBounds (Set.image2 (· * ·) X Y)) :=
@@ -655,6 +733,7 @@ private lemma closure_image2_left (X Y : Set L) :
       (lowerBounds_upperBounds_image2_mul_subset X Y))
     (lowerPolar_upperPolar_monotone (· ≤ ·)
       (Set.image2_subset_right (subset_lowerPolar_upperPolar (· ≤ ·) X)))
+
 private lemma closure_image2_right (X Y : Set L) :
     lowerBounds (upperBounds (Set.image2 (· * ·) X (lowerBounds (upperBounds Y)))) =
       lowerBounds (upperBounds (Set.image2 (· * ·) X Y)) := by
@@ -664,29 +743,37 @@ private lemma closure_image2_right (X Y : Set L) :
 
 /-- The multiplicative unit of `DedekindCut L` is `DedekindCut.principal 1`. -/
 instance instOne : One (DedekindCut L) := ⟨principal 1⟩
+
 /-- Definitional unfolding of `1 : DedekindCut L` as `principal 1`. -/
 theorem one_def : (1 : DedekindCut L) = principal 1 := by rfl
+
 /-- Left set of `1 : DedekindCut L` is `Set.Iic 1`. -/
 @[simp, grind =] theorem left_one : (1 : DedekindCut L).left = Set.Iic 1 := by rfl
+
 /-- Right set of `1 : DedekindCut L` is `Set.Ici 1`. -/
 @[simp, grind =] theorem right_one : (1 : DedekindCut L).right = Set.Ici 1 := by rfl
 
 /-- Closed multiplication on `DedekindCut L`, generated by `{x * y | x ∈ A.left ∧ y ∈ B.left}`. -/
 instance instMul : Mul (DedekindCut L) where
   mul A B := Concept.ofObjects (· ≤ ·) (Set.image2 (· * ·) A.left B.left)
+
 /-- Definitional unfolding of multiplication on `DedekindCut L`. -/
 theorem mul_def (A B : DedekindCut L) :
     A * B = Concept.ofObjects (· ≤ ·) (Set.image2 (· * ·) A.left B.left) := by rfl
+
 /-- Left set of a product `A * B` in `DedekindCut L`. -/
 @[simp, grind =] theorem left_mul (A B : DedekindCut L) :
     (A * B).left = lowerBounds (upperBounds (Set.image2 (· * ·) A.left B.left)) := by rfl
+
 /-- Right set of a product `A * B` in `DedekindCut L`. -/
 @[simp, grind =] theorem right_mul (A B : DedekindCut L) :
     (A * B).right = upperBounds (Set.image2 (· * ·) A.left B.left) := by rfl
+
 /-- Products of elements from `A.left` and `B.left` belong to `(A * B).left`. -/
 theorem mul_mem_left_mul {A B : DedekindCut L} {x y : L} (hx : x ∈ A.left) (hy : y ∈ B.left) :
     x * y ∈ (A * B).left :=
   subset_lowerPolar_upperPolar (· ≤ ·) _ (Set.mem_image2_of_mem hx hy)
+
 private lemma isExtent_himpSet (A B : DedekindCut L) :
     Order.IsExtent (· ≤ ·) {y : L | ∀ x ∈ A.left, x * y ∈ B.left} := by
   refine ⟨Set.image2 (· ⇨ ·) A.left B.right, ?_⟩
@@ -701,17 +788,21 @@ private lemma isExtent_himpSet (A B : DedekindCut L) :
 instance instHImp : HImp (DedekindCut L) where
   himp A B := Concept.ofIsExtent (· ≤ ·) {y : L | ∀ x ∈ A.left, x * y ∈ B.left}
     (by exact isExtent_himpSet A B)
+
 /-- Left set of residual implication `A ⇨ B` in `DedekindCut L`. -/
 @[simp, grind =] theorem left_himp (A B : DedekindCut L) :
     (A ⇨ B).left = {y : L | ∀ x ∈ A.left, x * y ∈ B.left} := by rfl
+
 /-- Membership characterization for the left set of `A ⇨ B` in `DedekindCut L`. -/
 @[grind =] theorem mem_left_himp_iff {A B : DedekindCut L} {y : L} :
     y ∈ (A ⇨ B).left ↔ ∀ x ∈ A.left, x * y ∈ B.left := by rfl
+
 private lemma cut_mul_comm (A B : DedekindCut L) : A * B = B * A := by
   apply DedekindCut.ext
   have hswap : Set.image2 (· * ·) A.left B.left = Set.image2 (· * ·) B.left A.left :=
     Set.image2_swap (· * ·) A.left B.left ▸ by simp_rw [mul_comm]
   simp [hswap]
+
 private lemma cut_one_mul (A : DedekindCut L) : 1 * A = A := by
   have himg : Set.image2 (· * ·) (Set.Iic (1 : L)) A.left = A.left := by
     ext z; refine ⟨?_, fun hz ↦ ⟨1, Set.self_mem_Iic, z, hz, one_mul z⟩⟩
@@ -774,6 +865,7 @@ namespace Multiplicative
 
 /-- Implication on `Multiplicative ℤ` given by group division `x ⇨ z := z / x`. -/
 instance instHImpInt : HImp (Multiplicative ℤ) := ⟨fun x z ↦ z / x⟩
+
 /-- Definitional unfolding of `x ⇨ z` on `Multiplicative ℤ` as `z / x`. -/
 @[simp, grind =] theorem himp_int_def (x z : Multiplicative ℤ) : x ⇨ z = z / x := by rfl
 

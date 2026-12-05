@@ -238,12 +238,19 @@ private lemma perms24_inj : ∀ p ∈ perms24, Function.Injective (permApp p) :=
   simpa [hab] using h3
 
 private lemma checkMasks_0 : checkMasksRange 0 16 = true := by decide
+
 private lemma checkMasks_1 : checkMasksRange 16 16 = true := by decide
+
 private lemma checkMasks_2 : checkMasksRange 32 16 = true := by decide
+
 private lemma checkMasks_3 : checkMasksRange 48 16 = true := by decide
+
 private lemma checkMasks_4 : checkMasksRange 64 16 = true := by decide
+
 private lemma checkMasks_5 : checkMasksRange 80 16 = true := by decide
+
 private lemma checkMasks_6 : checkMasksRange 96 16 = true := by decide
+
 private lemma checkMasks_7 : checkMasksRange 112 16 = true := by decide
 
 private lemma mask_covered_of_distinctRows {m : ℕ} (hm : m < 128) (hd : distinctRows m = true) :

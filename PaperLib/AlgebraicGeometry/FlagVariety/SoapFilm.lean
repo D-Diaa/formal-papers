@@ -50,26 +50,33 @@ namespace SoapState
 
 /-- Region membership lookup at index `k : ℕ`, returning `false` out of bounds. -/
 def regAt (s : SoapState n) (k : ℕ) : Bool := if hk : k < n - 1 then s.reg ⟨k, hk⟩ else false
+
 /-- Definitional unfolding of `SoapState.regAt`. -/
 theorem regAt_def (s : SoapState n) (k : ℕ) :
     s.regAt k = if hk : k < n - 1 then s.reg ⟨k, hk⟩ else false := by rfl
+
 /-- In-bounds evaluation of `SoapState.regAt`. -/
 @[simp] theorem regAt_of_lt (s : SoapState n) {k : ℕ} (hk : k < n - 1) :
     s.regAt k = s.reg ⟨k, hk⟩ := by simp [regAt_def, hk]
+
 /-- Out-of-bounds evaluation of `SoapState.regAt`. -/
 @[simp] theorem regAt_of_ge (s : SoapState n) {k : ℕ} (hk : n - 1 ≤ k) :
     s.regAt k = false := by simp [regAt_def, Nat.not_lt.mpr hk]
+
 /-- Evaluation of `SoapState.regAt` on `r.val`. -/
 theorem regAt_val (s : SoapState n) (r : Fin (n - 1)) :
     s.regAt r.val = s.reg r := by simp [r.isLt]
 
 /-- Whether the region immediately below strand `i : Fin n` is covered. -/
 def below (s : SoapState n) (i : Fin n) : Bool := if i.val = 0 then false else s.regAt (i.val - 1)
+
 /-- Definitional unfolding of `SoapState.below`. -/
 theorem below_def (s : SoapState n) (i : Fin n) :
     s.below i = if i.val = 0 then false else s.regAt (i.val - 1) := by rfl
+
 /-- Whether the region immediately above strand `i : Fin n` is covered. -/
 def above (s : SoapState n) (i : Fin n) : Bool := s.regAt i.val
+
 /-- Definitional unfolding of `SoapState.above`. -/
 theorem above_def (s : SoapState n) (i : Fin n) : s.above i = s.regAt i.val := by rfl
 
@@ -81,12 +88,15 @@ theorem above_def (s : SoapState n) (i : Fin n) : s.above i = s.regAt i.val := b
   · rfl
   · exact s.regAt_of_lt (by omega)
   · omega
+
 /-- Region above the lower strand of simple index `r` is region `r`. -/
 @[simp] theorem above_strand (s : SoapState n) (r : Fin (n - 1)) :
     s.above (strand r) = s.reg r := by rw [above_def, val_strand, regAt_val]
+
 /-- Region below the upper strand of simple index `r` is region `r`. -/
 @[simp] theorem below_strandSucc (s : SoapState n) (r : Fin (n - 1)) :
     s.below (strandSucc r) = s.reg r := by rw [below_def, val_strandSucc]; simp
+
 /-- Region above the upper strand of simple index `r`. -/
 @[simp] theorem above_strandSucc (s : SoapState n) (r : Fin (n - 1)) :
     s.above (strandSucc r) =
@@ -95,29 +105,38 @@ theorem above_def (s : SoapState n) (i : Fin n) : s.above i = s.regAt i.val := b
 
 /-- The empty soap film state with all regions uncovered. -/
 def empty (n : ℕ) : SoapState n := ⟨fun _ ↦ false, fun _ ↦ .over⟩
+
 /-- Definitional unfolding of `SoapState.empty`. -/
 theorem empty_def (n : ℕ) : empty n = ⟨fun _ ↦ false, fun _ ↦ .over⟩ := by rfl
+
 /-- Every region is uncovered in `SoapState.empty`. -/
 @[simp] theorem empty_reg (q : Fin (n - 1)) : (empty n).reg q = false := by rfl
+
 /-- Every strand has relation `.over` in `SoapState.empty`. -/
 @[simp] theorem empty_rel (i : Fin n) : (empty n).rel i = .over := by rfl
+
 /-- Every lookup in `SoapState.empty` returns `false`. -/
 @[simp] theorem empty_regAt (k : ℕ) : (empty n).regAt k = false := by
   rw [regAt_def]; split_ifs <;> simp
+
 /-- Every `below` lookup in `SoapState.empty` returns `false`. -/
 @[simp] theorem empty_below (i : Fin n) : (empty n).below i = false := by
   rw [below_def]; split_ifs <;> simp
+
 /-- Every `above` lookup in `SoapState.empty` returns `false`. -/
 @[simp] theorem empty_above (i : Fin n) : (empty n).above i = false := by
   rw [above_def, empty_regAt]
 
 /-- The initial soap film state born at region `r₀ : Fin (n - 1)`. -/
 def birth (r₀ : Fin (n - 1)) : SoapState n := ⟨fun r ↦ decide (r = r₀), fun _ ↦ .over⟩
+
 /-- Definitional unfolding of `SoapState.birth`. -/
 theorem birth_def (r₀ : Fin (n - 1)) :
     birth r₀ = ⟨fun r ↦ decide (r = r₀), fun _ ↦ .over⟩ := by rfl
+
 /-- Region indicator of `SoapState.birth r₀`. -/
 @[simp] theorem birth_reg (r₀ q : Fin (n - 1)) : (birth r₀).reg q = decide (q = r₀) := by rfl
+
 /-- Strand relation of `SoapState.birth r₀`. -/
 @[simp] theorem birth_rel (r₀ : Fin (n - 1)) (i : Fin n) : (birth r₀).rel i = .over := by rfl
 
@@ -128,15 +147,18 @@ def soapBridgeStep (r : Fin (n - 1)) (s : SoapState n) : SoapState n :=
   let keep := (s.below (strand r) && decide (s.rel (strand r) = .under)) ||
     (s.above (strandSucc r) && decide (s.rel (strandSucc r) = .over))
   if s.reg r && !keep then ⟨fun q ↦ if q = r then false else s.reg q, s.rel⟩ else s
+
 /-- Definitional unfolding of `soapBridgeStep`. -/
 theorem soapBridgeStep_def (r : Fin (n - 1)) (s : SoapState n) :
     soapBridgeStep r s =
       let keep := (s.below (strand r) && decide (s.rel (strand r) = .under)) ||
         (s.above (strandSucc r) && decide (s.rel (strandSucc r) = .over))
       if s.reg r && !keep then ⟨fun q ↦ if q = r then false else s.reg q, s.rel⟩ else s := by rfl
+
 /-- A bridge step fixes the empty soap film state. -/
 @[simp] theorem soapBridgeStep_empty (r : Fin (n - 1)) :
     soapBridgeStep r (SoapState.empty n) = SoapState.empty n := by simp [soapBridgeStep_def]
+
 /-- A bridge step at `r` does not alter regions `q ≠ r`. -/
 theorem soapBridgeStep_reg_of_ne (r : Fin (n - 1)) (s : SoapState n) {q : Fin (n - 1)}
     (hq : q ≠ r) : (soapBridgeStep r s).reg q = s.reg q := by
@@ -156,6 +178,7 @@ def soapCrossingStep (r : Fin (n - 1)) (s : SoapState n) : SoapState n :=
       if i = strand r then s.rel (strandSucc r)
       else if i = strandSucc r then s.rel (strand r) else s.rel i⟩
   | _, _, _ => s
+
 /-- Definitional unfolding of `soapCrossingStep`. -/
 theorem soapCrossingStep_def (r : Fin (n - 1)) (s : SoapState n) :
     soapCrossingStep r s =
@@ -173,9 +196,11 @@ theorem soapCrossingStep_def (r : Fin (n - 1)) (s : SoapState n) :
           if i = strand r then s.rel (strandSucc r)
           else if i = strandSucc r then s.rel (strand r) else s.rel i⟩
       | _, _, _ => s := by rfl
+
 /-- A crossing step fixes the empty soap film state. -/
 @[simp] theorem soapCrossingStep_empty (r : Fin (n - 1)) :
     soapCrossingStep r (SoapState.empty n) = SoapState.empty n := by simp [soapCrossingStep_def]
+
 /-- A crossing step at `r` does not alter regions `q ≠ r`. -/
 theorem soapCrossingStep_reg_of_ne (r : Fin (n - 1)) (s : SoapState n) {q : Fin (n - 1)}
     (hq : q ≠ r) : (soapCrossingStep r s).reg q = s.reg q := by
@@ -186,15 +211,18 @@ theorem soapCrossingStep_reg_of_ne (r : Fin (n - 1)) (s : SoapState n) {q : Fin 
 def soapStep (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (j : Fin β.length)
     (s : SoapState n) : SoapState n :=
   if isBridge u β j then soapBridgeStep β[j] s else soapCrossingStep β[j] s
+
 /-- Definitional unfolding of `soapStep`. -/
 theorem soapStep_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (j : Fin β.length)
     (s : SoapState n) :
     soapStep u β j s =
       if isBridge u β j then soapBridgeStep β[j] s else soapCrossingStep β[j] s := by rfl
+
 /-- `soapStep` fixes `SoapState.empty n`. -/
 @[simp] theorem soapStep_empty (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (j : Fin β.length) : soapStep u β j (SoapState.empty n) = SoapState.empty n := by
   rw [soapStep_def]; split_ifs <;> simp
+
 /-- `soapStep` at letter `j` does not alter regions `q ≠ β[j]`. -/
 theorem soapStep_reg_of_ne (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (j : Fin β.length)
     (s : SoapState n) {q : Fin (n - 1)} (hq : q ≠ β[j]) :
@@ -210,24 +238,29 @@ def soapFilm (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.leng
   else if t = p.val then if isBridge u β p then SoapState.birth β[p] else SoapState.empty n
   else SoapState.empty n
 termination_by p.val - t
+
 /-- A soap film born at `p` is empty at every slice `t > p`. -/
 @[simp] theorem soapFilm_gt (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.length)
     {t : ℕ} (ht : p.val < t) : soapFilm u β p t = SoapState.empty n := by
   rw [soapFilm]; split_ifs <;> first | omega | rfl
+
 /-- Evaluation of `soapFilm` at its birth slice `t = p.val`. -/
 theorem soapFilm_self (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.length) :
     soapFilm u β p p.val =
       if isBridge u β p then SoapState.birth β[p] else SoapState.empty n := by
   rw [soapFilm]; split_ifs <;> first | omega | rfl
+
 /-- Evaluation of `soapFilm` at a bridge birth slice `t = p.val`. -/
 @[simp] theorem soapFilm_self_of_isBridge (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     {p : Fin β.length} (hp : isBridge u β p = true) :
     soapFilm u β p p.val = SoapState.birth β[p] := by rw [soapFilm_self, hp]; rfl
+
 /-- Recursive right-to-left propagation step of `soapFilm` for `t < p.val`. -/
 theorem soapFilm_step (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.length)
     {t : ℕ} (ht : t < p.val) :
     soapFilm u β p t = soapStep u β ⟨t, by omega⟩ (soapFilm u β p (t + 1)) := by
   rw [soapFilm]; simp [ht]
+
 /-- A soap film at a non-bridge position is empty at every slice. -/
 @[simp] theorem soapFilm_of_not_isBridge (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     {p : Fin β.length} (hp : isBridge u β p = false) (t : ℕ) :
@@ -240,6 +273,7 @@ theorem soapFilm_step (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fi
     · by_cases heq : t = p.val
       · subst heq; rw [soapFilm_self, hp]; simp
       · exact soapFilm_gt u β p (by omega)
+
 /-- Stepping `soapFilm` across slice `j` preserves regions `q ≠ β[j]`. -/
 theorem soapFilm_reg_of_ne (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p j : Fin β.length)
     {q : Fin (n - 1)} (hq : q ≠ β[j]) :
@@ -263,24 +297,30 @@ namespace SoapState
 /-- Strand `i` is a low endpoint in soap state `s`. -/
 def isLow (s : SoapState n) (i : Fin n) : Prop :=
   s.below i ≠ s.above i ∨ (s.below i = true ∧ s.above i = true ∧ s.rel i = .under)
+
 /-- Characterization of `SoapState.isLow`. -/
 theorem isLow_iff (s : SoapState n) (i : Fin n) :
     s.isLow i ↔
       s.below i ≠ s.above i ∨ (s.below i = true ∧ s.above i = true ∧ s.rel i = .under) := by rfl
+
 /-- Strand `i` is a high endpoint in soap state `s`. -/
 def isHigh (s : SoapState n) (i : Fin n) : Prop :=
   s.below i ≠ s.above i ∨ (s.below i = true ∧ s.above i = true ∧ s.rel i = .over)
+
 /-- Characterization of `SoapState.isHigh`. -/
 theorem isHigh_iff (s : SoapState n) (i : Fin n) :
     s.isHigh i ↔
       s.below i ≠ s.above i ∨ (s.below i = true ∧ s.above i = true ∧ s.rel i = .over) := by rfl
+
 /-- Coxeter monotonicity invariant of `s` with respect to a permutation `w`. -/
 def IsMonotoneFor (s : SoapState n) (w : Equiv.Perm (Fin n)) : Prop :=
   ∀ i₁ i₂ : Fin n, i₁ < i₂ → s.isLow i₁ → s.isHigh i₂ → w i₁ < w i₂
+
 /-- Characterization of `SoapState.IsMonotoneFor`. -/
 theorem isMonotoneFor_iff (s : SoapState n) (w : Equiv.Perm (Fin n)) :
     s.IsMonotoneFor w ↔
       ∀ i₁ i₂ : Fin n, i₁ < i₂ → s.isLow i₁ → s.isHigh i₂ → w i₁ < w i₂ := by rfl
+
 /-- The empty state is monotone for every permutation. -/
 @[simp] theorem isMonotoneFor_empty (w : Equiv.Perm (Fin n)) : (empty n).IsMonotoneFor w := by
   intro i₁ _ _ hlow _; simp [isLow_iff] at hlow

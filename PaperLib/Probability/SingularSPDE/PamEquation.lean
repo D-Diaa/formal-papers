@@ -28,6 +28,7 @@ theorem torusBesovNorm_sub_le {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} (β :
     (hv : MemTorusBesovHolder χ ϱ β v) :
     torusBesovNorm χ ϱ β (u - v) ≤ torusBesovNorm χ ϱ β u + torusBesovNorm χ ϱ β v := by
   rw [sub_eq_add_neg, ← torusBesovNorm_neg χ ϱ β v]; exact torusBesovNorm_add_le β hu hv.neg
+
 /-- Scalar scaling bound for `torusBesovNorm`. -/
 theorem torusBesovNorm_smul_le {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} (β : ℝ) (c : ℂ)
     {u : TorusDistribution d} (hu : MemTorusBesovHolder χ ϱ β u) :
@@ -35,6 +36,7 @@ theorem torusBesovNorm_smul_le {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} (β 
   torusBesovNorm_le_of_bound fun j hj x ↦ by
     rw [torusLPBlock_smul, Pi.smul_apply, norm_smul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hu.norm_torusLPBlock_le hj x) (norm_nonneg c)
+
 /-- Weighted pointwise block lower bound for `torusBesovNorm`. -/
 theorem rpow_mul_norm_torusLPBlock_le_torusBesovNorm {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} {β : ℝ}
     {u : TorusDistribution d} (hu : MemTorusBesovHolder χ ϱ β u) {j : ℤ} (hj : -1 ≤ j)
@@ -43,11 +45,13 @@ theorem rpow_mul_norm_torusLPBlock_le_torusBesovNorm {χ ϱ : EuclideanSpace ℝ
   refine (mul_le_mul_of_nonneg_left (hu.norm_torusLPBlock_le hj x) (by positivity)).trans_eq ?_
   rw [mul_left_comm, ← Real.rpow_add two_pos, show (j : ℝ) * β + -(j : ℝ) * β = 0 by ring,
     Real.rpow_zero, mul_one]
+
 /-- The zero trajectory is Besov-continuous on every time set. -/
 theorem isContOnTorusBesov_zero (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ) (β : ℝ) (s : Set ℝ) :
     IsContOnTorusBesov χ ϱ β s (fun _ : ℝ ↦ (0 : TorusDistribution d)) :=
   ⟨fun _ _ ↦ MemTorusBesovHolder.zero χ ϱ β, fun _ _ ↦ by
     simp only [sub_self, torusBesovNorm_zero]; exact tendsto_const_nhds⟩
+
 /-- Any constant trajectory in $\mathcal{C}^\beta(\mathbb{T}^d)$ is Besov-continuous. -/
 theorem isContOnTorusBesov_const {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} {β : ℝ} (s : Set ℝ)
     {u : TorusDistribution d} (hu : MemTorusBesovHolder χ ϱ β u) :
@@ -58,6 +62,7 @@ theorem isContOnTorusBesov_const {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} {�
 (Gubinelli–Imkeller–Perkowski 2015, Definition 3.1). -/
 noncomputable def torusParacontrolledRem (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ)
     (u u' g : TorusDistribution d) : TorusDistribution d := u - torusParaproduct χ ϱ u' g
+
 @[simp, grind =] theorem torusParacontrolledRem_apply (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ)
     (u u' g : TorusDistribution d) :
     torusParacontrolledRem χ ϱ u u' g = u - torusParaproduct χ ϱ u' g := rfl
@@ -69,19 +74,23 @@ def IsParacontrolled (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ) (α β : ℝ)
     (u u' g : TorusDistribution d) : Prop :=
   MemTorusBesovHolder χ ϱ α u ∧ MemTorusBesovHolder χ ϱ β u' ∧ MemTorusBesovHolder χ ϱ α g ∧
     MemTorusBesovHolder χ ϱ (α + β) (torusParacontrolledRem χ ϱ u u' g)
+
 @[simp, grind =] theorem isParacontrolled_iff (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ) (α β : ℝ)
     (u u' g : TorusDistribution d) :
     IsParacontrolled χ ϱ α β u u' g ↔
       MemTorusBesovHolder χ ϱ α u ∧ MemTorusBesovHolder χ ϱ β u' ∧ MemTorusBesovHolder χ ϱ α g ∧
         MemTorusBesovHolder χ ϱ (α + β) (torusParacontrolledRem χ ϱ u u' g) := Iff.rfl
+
 theorem IsParacontrolled.zero {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} (α β : ℝ)
     {g : TorusDistribution d} (hg : MemTorusBesovHolder χ ϱ α g) :
     IsParacontrolled χ ϱ α β 0 0 g :=
   ⟨MemTorusBesovHolder.zero χ ϱ α, MemTorusBesovHolder.zero χ ϱ β, hg, by
     simpa [torusParacontrolledRem] using MemTorusBesovHolder.zero χ ϱ (α + β)⟩
+
 theorem IsParacontrolled.mono_beta {χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ} {α β₁ β₂ : ℝ}
     (hβ : β₁ ≤ β₂) {u u' g : TorusDistribution d} (h : IsParacontrolled χ ϱ α β₂ u u' g) :
     IsParacontrolled χ ϱ α β₁ u u' g := ⟨h.1, h.2.1.mono hβ, h.2.2.1, h.2.2.2.mono (by linarith)⟩
+
 /-- Under standard Lean axioms, negative witness: $\delta_0$ fails `IsParacontrolled` for every
 $\alpha > 0$. -/
 theorem not_isParacontrolled_dirac_zero (hd : 1 ≤ d) {α : ℝ} (hα : 0 < α) (β : ℝ)
@@ -97,14 +106,17 @@ noncomputable def pamRenormalizedProduct (χ ϱ : EuclideanSpace ℝ (Fin d) →
     (X ξ Ξ u u' uSharp : TorusDistribution d) : TorusDistribution d :=
   torusParaproduct χ ϱ u ξ + torusParaproduct χ ϱ ξ u + torusResonant χ ϱ uSharp ξ +
     torusCommutator χ ϱ u' X ξ + torusProduct χ ϱ u' Ξ
+
 @[simp, grind =] theorem pamRenormalizedProduct_apply (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ)
     (X ξ Ξ u u' uSharp : TorusDistribution d) :
     pamRenormalizedProduct χ ϱ X ξ Ξ u u' uSharp =
       torusParaproduct χ ϱ u ξ + torusParaproduct χ ϱ ξ u + torusResonant χ ϱ uSharp ξ +
         torusCommutator χ ϱ u' X ξ + torusProduct χ ϱ u' Ξ := rfl
+
 theorem pamRenormalizedProduct_zero (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ)
     (X ξ Ξ : TorusDistribution d) : pamRenormalizedProduct χ ϱ X ξ Ξ 0 0 0 = 0 := by
   simp [pamRenormalizedProduct]
+
 theorem pamRenormalizedProduct_zero_noise (χ ϱ : EuclideanSpace ℝ (Fin d) → ℝ)
     (u u' uSharp : TorusDistribution d) : pamRenormalizedProduct χ ϱ 0 0 0 u u' uSharp = 0 := by
   simp [pamRenormalizedProduct]
@@ -116,6 +128,7 @@ noncomputable def pamRenormResonant (χ ϱ φ : EuclideanSpace ℝ (Fin 2) → �
     (ξ : TorusDistribution 2) : TorusDistribution 2 :=
   torusResonant χ ϱ (torusBesselInv (torusMollify φ ε ξ)) (torusMollify φ ε ξ) -
     TorusDistribution.ofRealConst (pamWickConstant φ ε)
+
 @[simp, grind =] theorem pamRenormResonant_apply (χ ϱ φ : EuclideanSpace ℝ (Fin 2) → ℝ) (ε : ℝ)
     (ξ : TorusDistribution 2) :
     pamRenormResonant χ ϱ φ ε ξ =
@@ -129,16 +142,19 @@ def IsPamEnhancedNoise (χ ϱ : EuclideanSpace ℝ (Fin 2) → ℝ) (α : ℝ)
     (ξ Ξ : TorusDistribution 2) : Prop :=
   MemTorusBesovHolder χ ϱ (α - 2) ξ ∧ MemTorusBesovHolder χ ϱ α (torusBesselInv ξ) ∧
     MemTorusBesovHolder χ ϱ (2 * α - 2) Ξ
+
 @[simp, grind =] theorem isPamEnhancedNoise_iff (χ ϱ : EuclideanSpace ℝ (Fin 2) → ℝ) (α : ℝ)
     (ξ Ξ : TorusDistribution 2) :
     IsPamEnhancedNoise χ ϱ α ξ Ξ ↔
       MemTorusBesovHolder χ ϱ (α - 2) ξ ∧ MemTorusBesovHolder χ ϱ α (torusBesselInv ξ) ∧
         MemTorusBesovHolder χ ϱ (2 * α - 2) Ξ := Iff.rfl
+
 theorem IsPamEnhancedNoise.zero (χ ϱ : EuclideanSpace ℝ (Fin 2) → ℝ) (α : ℝ) :
     IsPamEnhancedNoise χ ϱ α 0 0 :=
   ⟨MemTorusBesovHolder.zero _ _ _,
     by rw [torusBesselInv_zero]; exact MemTorusBesovHolder.zero _ _ _,
     MemTorusBesovHolder.zero _ _ _⟩
+
 /-- Under standard Lean axioms, negative witness: $(1 - \Delta)\delta_0$ fails
 `IsPamEnhancedNoise` for every
 $\alpha > 0$ (in particular all $\alpha \in (2/3, 1)$). -/
@@ -172,6 +188,7 @@ def HasPamEnhancedNoise (χ ϱ φ : EuclideanSpace ℝ (Fin 2) → ℝ) (α : �
       (𝓝[Set.Ioi 0] 0) (𝓝 0) ∧
     Tendsto (fun ε : ℝ ↦ torusBesovNorm χ ϱ (2 * α - 2) (pamRenormResonant χ ϱ φ ε ξ - Ξ))
       (𝓝[Set.Ioi 0] 0) (𝓝 0)
+
 @[simp, grind =] theorem hasPamEnhancedNoise_iff (χ ϱ φ : EuclideanSpace ℝ (Fin 2) → ℝ) (α : ℝ)
     (ξ Ξ : TorusDistribution 2) :
     HasPamEnhancedNoise χ ϱ φ α ξ Ξ ↔
@@ -186,6 +203,7 @@ noncomputable def pamEnhancedDist (χ ϱ : EuclideanSpace ℝ (Fin 2) → ℝ) (
     (u₁ ξ₁ Ξ₁ u₂ ξ₂ Ξ₂ : TorusDistribution 2) : ℝ :=
   torusBesovNorm χ ϱ α (u₁ - u₂) + torusBesovNorm χ ϱ (α - 2) (ξ₁ - ξ₂) +
     torusBesovNorm χ ϱ (2 * α - 2) (Ξ₁ - Ξ₂)
+
 @[simp, grind =] theorem pamEnhancedDist_apply (χ ϱ : EuclideanSpace ℝ (Fin 2) → ℝ) (α : ℝ)
     (u₁ ξ₁ Ξ₁ u₂ ξ₂ Ξ₂ : TorusDistribution 2) :
     pamEnhancedDist χ ϱ α u₁ ξ₁ Ξ₁ u₂ ξ₂ Ξ₂ =
@@ -197,6 +215,7 @@ noncomputable def torusDuhamelIntegral (w : ℝ → TorusDistribution d) (t : �
     TorusDistribution d :=
   torusDistOfFourierSeq fun k ↦ ∫ s in Set.Ioc 0 t,
     (Real.exp (-4 * Real.pi ^ 2 * ‖torusFreqVec k‖ ^ 2 * (t - s)) : ℂ) * (w s).val k
+
 /-- Modewise Bochner integrability and temperate Fourier growth of the Duhamel heat integral. -/
 def HasTorusDuhamelIntegral (w : ℝ → TorusDistribution d) (t : ℝ) : Prop :=
   (∀ k : Fin d → ℤ, IntegrableOn (fun s : ℝ ↦
@@ -204,14 +223,17 @@ def HasTorusDuhamelIntegral (w : ℝ → TorusDistribution d) (t : ℝ) : Prop :
     (Set.Ioc 0 t) volume) ∧
   IsTemperateFourierSeq (fun k : Fin d → ℤ ↦ ∫ s in Set.Ioc 0 t,
     (Real.exp (-4 * Real.pi ^ 2 * ‖torusFreqVec k‖ ^ 2 * (t - s)) : ℂ) * (w s).val k)
+
 @[simp] theorem torusDuhamelIntegral_zero_dist (t : ℝ) :
     torusDuhamelIntegral (fun _ : ℝ ↦ (0 : TorusDistribution d)) t = 0 := by
   simp only [torusDuhamelIntegral, Submodule.coe_zero, Pi.zero_apply, mul_zero, integral_zero]
   exact torusDistOfFourierSeq_zero
+
 @[simp] theorem torusDuhamelIntegral_zero_time (w : ℝ → TorusDistribution d) :
     torusDuhamelIntegral w 0 = 0 := by
   simp only [torusDuhamelIntegral, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
   exact torusDistOfFourierSeq_zero
+
 theorem hasTorusDuhamelIntegral_zero (t : ℝ) :
     HasTorusDuhamelIntegral (fun _ : ℝ ↦ (0 : TorusDistribution d)) t :=
   ⟨fun _ ↦ by simp, isTemperateFourierSeq_of_bounded le_rfl fun _ ↦ by simp⟩

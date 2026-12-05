@@ -429,10 +429,12 @@ theorem smallSections_mono {m₁ m₂ : ContinuousMetric K L} (h : m₁ ≤ m₂
     (m.truncateBySection s₀).norm U s p = (max 1 (m.norm ⊤ s₀ p))⁻¹ * m.norm U s p := by
   rw [truncateBySection, twist_norm, ContinuousMap.coe_mk, Real.exp_neg,
     Real.exp_log (zero_lt_one.trans_le (le_max_left 1 _))]
+
 /-- Section truncation increases a metric in the pointwise potential order. -/
 theorem le_truncateBySection (m : ContinuousMetric K L) (s₀ : Γ(L.obj, ⊤)) :
     m ≤ m.truncateBySection s₀ := fun p ↦ by
   rw [truncateBySection, relPotential_twist]; exact Real.log_nonneg (le_max_left 1 _)
+
 /-- If `m₁ ≤ m` and `s₀` is a small section of `m`, then `m₁.truncateBySection s₀ ≤ m`. -/
 theorem truncateBySection_le {m₁ m : ContinuousMetric K L} (h : m₁ ≤ m) {s₀ : Γ(L.obj, ⊤)}
     (hs₀ : s₀ ∈ m.smallSections) : m₁.truncateBySection s₀ ≤ m := by
@@ -447,6 +449,7 @@ theorem truncateBySection_le {m₁ m : ContinuousMetric K L} (h : m₁ ≤ m) {s
       (twist_relPotential m₁ m)
     rw [twist_norm] at hrel hrel₀
     nlinarith [hs₀ p, m₁.norm_nonneg U s p]
+
 /-- Truncating `m` by `s₀` makes `s₀` a small section of the truncated metric. -/
 theorem mem_smallSections_truncateBySection (m : ContinuousMetric K L) (s₀ : Γ(L.obj, ⊤)) :
     s₀ ∈ (m.truncateBySection s₀).smallSections := fun p ↦ by
@@ -588,9 +591,11 @@ end OfLocalBasis
 
 private noncomputable def modTensor (M N : X.Modules) : X.Modules :=
   TauCeti.SheafOfModules.tensorProduct X.sheaf M N
+
 private noncomputable def tensorIso (L₁ L₂ : InvertibleSheaf X) :
     (L₁.tensorProduct L₂).obj ≅ modTensor L₁.obj L₂.obj :=
   eqToIso (InvertibleSheaf.tensorProduct_obj L₁ L₂)
+
 private noncomputable def tensorPure (M N : X.Modules) (U : X.Opens) (s₁ : Γ(M, U))
     (s₂ : Γ(N, U)) : Γ(modTensor M N, U) :=
   (TauCeti.SheafOfModules.tensorProductIso X.sheaf M N).inv.val.app (op U)
@@ -599,10 +604,12 @@ private noncomputable def tensorPure (M N : X.Modules) (U : X.Opens) (s₁ : Γ(
       ((M : SheafOfModules (TauCeti.SheafOfModules.ringCatSheaf X.sheaf)).val ⊗
         (N : SheafOfModules (TauCeti.SheafOfModules.ringCatSheaf X.sheaf)).val)).app (op U)
       (s₁ ⊗ₜ[(X.sheaf.obj).obj (op U)] s₂))
+
 private noncomputable def modTensorStalkEquiv (M N : X.Modules) (x : X) :
     (modTensor M N).presheaf.stalk x ≃ₗ[X.presheaf.stalk x]
       M.presheaf.stalk x ⊗[X.presheaf.stalk x] N.presheaf.stalk x :=
   TauCeti.SheafOfModules.tensorStalkEquiv X.sheaf M N x
+
 private theorem modTensorStalkEquiv_germ (M N : X.Modules) (U : X.Opens) (x : X) (hx : x ∈ U)
     (s₁ : Γ(M, U)) (s₂ : Γ(N, U)) :
     modTensorStalkEquiv M N x ((modTensor M N).presheaf.germ U x hx (tensorPure M N U s₁ s₂)) =
@@ -770,6 +777,7 @@ theorem tensorProduct_norm_tensorSection (m₁ : ContinuousMetric K L₁) (m₂ 
   eqToIso (InvertibleSheaf.tensorProduct_obj L₁ L₂) ≪≫
     TauCeti.SheafOfModules.tensorProductIso X.sheaf L₁.obj L₂.obj ≪≫
     (L₁.obj.tensorUnderlyingIso L₂.obj).symm
+
 /-- `tensorSection` agrees with the lax-monoidal product via `(tensorObjIso L₁ L₂).inv`. -/
 theorem tensorSection_eq_μ (U : X.Opens) (s₁ : Γ(L₁.obj, U)) (s₂ : Γ(L₂.obj, U)) :
     tensorSection U s₁ s₂ = (tensorObjIso L₁ L₂).inv.app U
@@ -799,6 +807,7 @@ theorem tensorSection_eq_μ (U : X.Opens) (s₁ : Γ(L₁.obj, U)) (s₂ : Γ(L�
       ((congrArg ((M₁.tensorUnderlyingIso M₂).hom.val.app (op U)) hμ).trans <|
         ConcreteCategory.congr_hom
           (congrArg (fun f ↦ f.val.app (op U)) (M₁.tensorUnderlyingIso M₂).inv_hom_id) _).symm
+
 /-- Pure tensor sections of locally nonvanishing sections are locally nonvanishing. -/
 theorem mem_nonvanishingLocus_tensorSection_of_mem {U : X.Opens} {s₁ : Γ(L₁.obj, U)}
     {s₂ : Γ(L₂.obj, U)} {x : X} (h₁ : x ∈ L₁.obj.nonvanishingLocus s₁)
@@ -950,6 +959,7 @@ theorem pullback_norm_pullbackSections {Y : Scheme.{u}} [Scheme.Over Y (Spec (.o
       m.norm V e (φ.berkovichMap K p) := by
   dsimp only [pullback]
   exact ofLocalBasis_norm_apply _ _ _ _ _ _ _ _ _ (⟨V, e, he⟩ : LocalFrame L) hp
+
 /-- Relative potentials pull back functorially along `φ.berkovichMap K`. -/
 theorem relPotential_pullback {Y : Scheme.{u}} [Scheme.Over Y (Spec (.of K))] (φ : Y ⟶ X)
     [Scheme.Hom.IsOver φ (Spec (.of K))] (m₁ m₂ : ContinuousMetric K L) :

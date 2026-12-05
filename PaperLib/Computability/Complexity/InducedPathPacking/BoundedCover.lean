@@ -37,31 +37,41 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x + g x) := (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x * g x) := (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x - g x) := (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x / g x) := (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x % g x) := (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x < g x)) := (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x ≤ g x)) := (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x = g x)) := (hf.prodMk hg).comp computableInPolyTime_eq_unary
@@ -796,17 +806,21 @@ variable {α αΓ : Type} {ea : α → List αΓ} {fI : α → ExactThreeCoverIn
 private lemma c_numElts (hI : ComputableInPolyTime ea encodeExactThreeCover fI) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ (fI x).numElts) :=
   hI.comp computableInPolyTime_numElts_exactThreeCover
+
 private lemma c_numTriples (hI : ComputableInPolyTime ea encodeExactThreeCover fI) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ (fI x).triples.length) :=
   hI.comp computableInPolyTime_numTriples_exactThreeCover
+
 private lemma c_a1 (hI : ComputableInPolyTime ea encodeExactThreeCover fI) {fj : α → ℕ}
     (hj : ComputableInPolyTime ea unaryUnit fj) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ tripleA1 (fI x) (fj x)) :=
   (hI.prodMk hj).comp computableInPolyTime_tripleA1
+
 private lemma c_a2 (hI : ComputableInPolyTime ea encodeExactThreeCover fI) {fj : α → ℕ}
     (hj : ComputableInPolyTime ea unaryUnit fj) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ tripleA2 (fI x) (fj x)) :=
   (hI.prodMk hj).comp computableInPolyTime_tripleA2
+
 private lemma c_a3 (hI : ComputableInPolyTime ea encodeExactThreeCover fI) {fj : α → ℕ}
     (hj : ComputableInPolyTime ea unaryUnit fj) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ tripleA3 (fI x) (fj x)) :=

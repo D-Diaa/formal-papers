@@ -127,12 +127,15 @@ def toRealDiffHom : (M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) →* (M ≃
 /-- Coercion of `PaperLib.Diffeomorph.toRealDiffHom` to a function agrees with `Φ`. -/
 @[simp, grind =] theorem coe_toRealDiffHom (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) :
     ⇑(toRealDiffHom Φ) = ⇑Φ := by rfl
+
 /-- Pointwise evaluation of `PaperLib.Diffeomorph.toRealDiffHom`. -/
 @[grind =] theorem toRealDiffHom_apply (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) (x : M) :
     toRealDiffHom Φ x = Φ x := by rfl
+
 /-- Underlying-equivalence characterization of `PaperLib.Diffeomorph.toRealDiffHom`. -/
 @[simp, grind =] theorem toRealDiffHom_toEquiv (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) :
     (toRealDiffHom Φ).toEquiv = Φ.toEquiv := by rfl
+
 /-- Inverse of a real-restricted biholomorphism equals the restriction of its inverse. -/
 @[simp, grind =] theorem toRealDiffHom_symm (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) :
     (toRealDiffHom Φ).symm = toRealDiffHom Φ.symm := by rfl
@@ -163,6 +166,7 @@ def pseudoholomorphicSubgroup (J : TauCeti.SmoothAlmostComplexStructure I M) :
 theorem pseudoholomorphicSubgroup_def (J : TauCeti.SmoothAlmostComplexStructure I M) :
     (pseudoholomorphicSubgroup J : Set (M ≃ₘ^∞⟮I, I⟯ M)) =
       {ψ : M ≃ₘ^∞⟮I, I⟯ M | TauCeti.IsPseudoholomorphic J J ψ} := by rfl
+
 /-- Membership characterization for `PaperLib.Diffeomorph.pseudoholomorphicSubgroup`. -/
 @[simp, grind =] theorem mem_pseudoholomorphicSubgroup_iff
     {J : TauCeti.SmoothAlmostComplexStructure I M} {ψ : M ≃ₘ^∞⟮I, I⟯ M} :
@@ -218,27 +222,33 @@ def ofIsPseudoholomorphic (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
 theorem ofIsPseudoholomorphic_def (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
     (hψ : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E M) ψ) :
     (ofIsPseudoholomorphic ψ hψ).toEquiv = ψ.toEquiv := by rfl
+
 /-- Coercion of `PaperLib.Diffeomorph.ofIsPseudoholomorphic` to a function agrees with `ψ`. -/
 @[simp, grind =] theorem coe_ofIsPseudoholomorphic (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
     (hψ : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E M) ψ) :
     ⇑(ofIsPseudoholomorphic ψ hψ) = ⇑ψ := by rfl
+
 /-- Pointwise evaluation of `PaperLib.Diffeomorph.ofIsPseudoholomorphic`. -/
 @[grind =] theorem ofIsPseudoholomorphic_apply (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
     (hψ : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E M) ψ) (x : M) :
     ofIsPseudoholomorphic ψ hψ x = ψ x := by rfl
+
 /-- Coercion of the inverse of `PaperLib.Diffeomorph.ofIsPseudoholomorphic` agrees with
 `ψ.symm`. -/
 @[simp, grind =] theorem coe_ofIsPseudoholomorphic_symm (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
     (hψ : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E M) ψ) :
     ⇑(ofIsPseudoholomorphic ψ hψ).symm = ⇑ψ.symm := by rfl
+
 /-- Pointwise evaluation of the inverse of `PaperLib.Diffeomorph.ofIsPseudoholomorphic`. -/
 @[grind =] theorem ofIsPseudoholomorphic_symm_apply (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
     (hψ : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E M) ψ) (x : M) :
     (ofIsPseudoholomorphic ψ hψ).symm x = ψ.symm x := by rfl
+
 /-- Real scalar restriction of `ofIsPseudoholomorphic ψ hψ` recovers `ψ`. -/
 @[simp, grind =] theorem toRealDiffHom_ofIsPseudoholomorphic (ψ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
     (hψ : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E M) ψ) :
     toRealDiffHom (ofIsPseudoholomorphic ψ hψ) = ψ := _root_.Diffeomorph.ext fun _ ↦ rfl
+
 /-- Lifting the real scalar restriction of a biholomorphism `Φ` recovers `Φ`. -/
 @[simp, grind =] theorem ofIsPseudoholomorphic_toRealDiffHom (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) :
     ofIsPseudoholomorphic (toRealDiffHom Φ) (isPseudoholomorphic_toRealDiffHom Φ) = Φ :=
@@ -269,9 +279,11 @@ def toPseudoholomorphicMulEquiv :
   left_inv Φ := ofIsPseudoholomorphic_toRealDiffHom Φ
   right_inv ψ := Subtype.ext (toRealDiffHom_ofIsPseudoholomorphic ψ.1 ψ.2)
   map_mul' _ _ := rfl
+
 /-- Underlying real diffeomorphism of `toPseudoholomorphicMulEquiv Φ`. -/
 @[simp, grind =] theorem coe_toPseudoholomorphicMulEquiv_apply (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) :
     (toPseudoholomorphicMulEquiv Φ : M ≃ₘ^∞⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M) = toRealDiffHom Φ := by rfl
+
 /-- Inverse evaluation of `PaperLib.Diffeomorph.toPseudoholomorphicMulEquiv`. -/
 @[simp, grind =] theorem toPseudoholomorphicMulEquiv_symm_apply
     (ψ : pseudoholomorphicSubgroup (ofComplexManifold E M)) :
@@ -323,6 +335,7 @@ variable {E M}
 /-- Underlying carrier set of `PaperLib.Diffeomorph.identityComponent`. -/
 @[simp, grind =] theorem coe_identityComponent :
     (identityComponent E M : Set (M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M)) = connectedComponent 1 := by rfl
+
 /-- Membership characterization for `PaperLib.Diffeomorph.identityComponent`. -/
 @[simp, grind =] theorem mem_identityComponent_iff {Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M} :
     Φ ∈ identityComponent E M ↔ Φ ∈ connectedComponent 1 := Iff.rfl
@@ -368,10 +381,12 @@ theorem factorThroughIdentityComponent_def
     (ρ : G →* (M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M)) (hρ : Continuous ρ) :
     factorThroughIdentityComponent ρ hρ =
       ρ.codRestrict (identityComponent E M) (mem_identityComponent_of_continuous ρ hρ) := by rfl
+
 /-- Coercion of `factorThroughIdentityComponent ρ hρ g` to `Aut(M)` equals `ρ g`. -/
 @[simp, grind =] theorem coe_factorThroughIdentityComponent_apply
     (ρ : G →* (M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M)) (hρ : Continuous ρ) (g : G) :
     (factorThroughIdentityComponent ρ hρ g : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) = ρ g := by rfl
+
 /-- Composing `factorThroughIdentityComponent ρ hρ` with the subgroup inclusion recovers `ρ`. -/
 @[simp] theorem subtype_comp_factorThroughIdentityComponent
     (ρ : G →* (M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M)) (hρ : Continuous ρ) :
@@ -444,6 +459,7 @@ def mlieBracket (V W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
 /-- Coercion of `PaperLib.ContMDiffSection.mlieBracket` agrees with `VectorField.mlieBracket`. -/
 @[simp, grind =] theorem coe_mlieBracket (V W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     ⇑(mlieBracket V W) = VectorField.mlieBracket I V W := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ContMDiffSection.mlieBracket`. -/
 @[grind =] theorem mlieBracket_apply (V W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (x : M) :
     mlieBracket V W x = VectorField.mlieBracket I V W x := by rfl
@@ -469,28 +485,35 @@ def applyField (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
 /-- Coercion of `PaperLib.SmoothAlmostComplexStructure.applyField` to a dependent function. -/
 @[simp, grind =] theorem coe_applyField (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     ⇑(applyField J V) = fun x ↦ J x (V x) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.SmoothAlmostComplexStructure.applyField`. -/
 @[grind =] theorem applyField_apply (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (x : M) :
     applyField J V x = J x (V x) := by rfl
+
 /-- Action of $J$ on the zero smooth vector field is zero. -/
 @[simp] theorem applyField_zero : applyField J 0 = 0 :=
   _root_.ContMDiffSection.ext fun x ↦ (J.toEndomorphism x).map_zero
+
 /-- Action of $J$ on smooth vector fields distributes over addition. -/
 @[simp] theorem applyField_add (V W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     applyField J (V + W) = applyField J V + applyField J W :=
   _root_.ContMDiffSection.ext fun x ↦ (J.toEndomorphism x).map_add (V x) (W x)
+
 /-- Action of $J$ on smooth vector fields commutes with negation. -/
 @[simp] theorem applyField_neg (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     applyField J (-V) = -applyField J V :=
   _root_.ContMDiffSection.ext fun x ↦ (J.toEndomorphism x).map_neg (V x)
+
 /-- Action of $J$ on smooth vector fields distributes over subtraction. -/
 @[simp] theorem applyField_sub (V W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     applyField J (V - W) = applyField J V - applyField J W :=
   _root_.ContMDiffSection.ext fun x ↦ (J.toEndomorphism x).map_sub (V x) (W x)
+
 /-- Action of $J$ on smooth vector fields commutes with real scalar multiplication. -/
 @[simp] theorem applyField_smul (c : ℝ) (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     applyField J (c • V) = c • applyField J V :=
   _root_.ContMDiffSection.ext fun x ↦ (J.toEndomorphism x).map_smul c (V x)
+
 /-- Applying $J$ twice to a smooth vector field negates it: $J(J V) = -V$. -/
 @[simp] theorem applyField_applyField (V : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     applyField J (applyField J V) = -V :=
@@ -507,6 +530,7 @@ theorem isRealHolomorphicField_def (V : Cₛ^∞⟮I; E, (TangentSpace I : M →
     IsRealHolomorphicField J V = (∀ (Y : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) (x : M),
       VectorField.mlieBracket I V (applyField J Y) x =
         J x (VectorField.mlieBracket I V Y x)) := by rfl
+
 /-- Unfolding characterization of
 `PaperLib.SmoothAlmostComplexStructure.IsRealHolomorphicField`. -/
 @[grind =] theorem isRealHolomorphicField_iff
@@ -568,6 +592,7 @@ def realHolomorphicFields : Submodule ℝ Cₛ^∞⟮I; E, (TangentSpace I : M �
 theorem realHolomorphicFields_def :
     (realHolomorphicFields J : Set Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) =
       {V | IsRealHolomorphicField J V} := by rfl
+
 /-- Membership characterization for
 `PaperLib.SmoothAlmostComplexStructure.realHolomorphicFields`. -/
 @[simp, grind =] theorem mem_realHolomorphicFields_iff
@@ -615,6 +640,7 @@ instance instLieRingRealHolomorphicFields : LieRing (realHolomorphicFields J) wh
     exact VectorField.leibniz_identity_mlieBracket_apply
       ((U.1.contMDiff.of_le (by simp)).contMDiffAt) ((V.1.contMDiff.of_le (by simp)).contMDiffAt)
       ((W.1.contMDiff.of_le (by simp)).contMDiffAt)
+
 /-- Underlying smooth vector field of the Lie bracket on `realHolomorphicFields J`. -/
 @[simp, grind =] theorem coe_lie_realHolomorphicFields (V₁ V₂ : realHolomorphicFields J) :
     ((⁅V₁, V₂⁆ : realHolomorphicFields J) : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) =
@@ -670,6 +696,7 @@ def applyRealHolomorphicFields (hJ : J.nijenhuis = 0) :
       ((mem_realHolomorphicFields_iff J).mp V.2))⟩
   map_add' V₁ V₂ := Subtype.ext (applyField_add J V₁.1 V₂.1)
   map_smul' c V := Subtype.ext (applyField_smul J c V.1)
+
 /-- Underlying smooth vector field of `applyRealHolomorphicFields J hJ V`. -/
 @[simp, grind =] theorem coe_applyRealHolomorphicFields (hJ : J.nijenhuis = 0)
     (V : realHolomorphicFields J) :
@@ -822,6 +849,7 @@ theorem autIsometrySubgroup_def :
       {Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M | ∀ (x : M) (u w : TangentSpace 𝓘(ℝ, E) x),
         inner ℝ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x u) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x w) =
           inner ℝ u w} := by rfl
+
 /-- Membership characterization for `PaperLib.Diffeomorph.autIsometrySubgroup`. -/
 @[grind =] theorem mem_autIsometrySubgroup_iff {Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M} :
     Φ ∈ autIsometrySubgroup E M ↔ ∀ (x : M) (u w : TangentSpace 𝓘(ℝ, E) x),
@@ -841,10 +869,12 @@ def toIsomHom : autIsometrySubgroup E M →* TauCeti.Isom 𝓘(ℝ, E) M where
 /-- Underlying real diffeomorphism of `PaperLib.Diffeomorph.toIsomHom`. -/
 @[simp, grind =] theorem toDiffeomorph_toIsomHom (Φ : autIsometrySubgroup E M) :
     (toIsomHom Φ).toDiffeomorph = toRealDiffHom (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) := by rfl
+
 /-- Coercion of `PaperLib.Diffeomorph.toIsomHom` to a function agrees with `Φ`. -/
 @[simp, grind =] theorem coe_toIsomHom (Φ : autIsometrySubgroup E M) :
     ⇑(toIsomHom Φ) = ⇑(Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) := by
   rw [← RiemannianIsometry.coe_toDiffeomorph, toDiffeomorph_toIsomHom, coe_toRealDiffHom]
+
 /-- Pointwise evaluation of `PaperLib.Diffeomorph.toIsomHom`. -/
 @[grind =] theorem toIsomHom_apply (Φ : autIsometrySubgroup E M) (x : M) :
     toIsomHom Φ x = (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) x := congrFun (coe_toIsomHom Φ) x
@@ -871,12 +901,14 @@ theorem autToIsomHom_def
       inner ℝ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x u) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x w) = inner ℝ u w)
     (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) :
     autToIsomHom hg Φ = toIsomHom ⟨Φ, mem_autIsometrySubgroup_iff.mpr (hg Φ)⟩ := by rfl
+
 /-- Coercion of `PaperLib.Diffeomorph.autToIsomHom` to a function agrees with `Φ`. -/
 @[simp, grind =] theorem coe_autToIsomHom
     (hg : ∀ (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) (x : M) (u w : TangentSpace 𝓘(ℝ, E) x),
       inner ℝ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x u) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x w) = inner ℝ u w)
     (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) : ⇑(autToIsomHom hg Φ) = ⇑Φ :=
   coe_toIsomHom ⟨Φ, mem_autIsometrySubgroup_iff.mpr (hg Φ)⟩
+
 /-- Pointwise evaluation of `PaperLib.Diffeomorph.autToIsomHom`. -/
 @[grind =] theorem autToIsomHom_apply
     (hg : ∀ (Φ : M ≃ₘ^∞⟮𝓘(ℂ, E), 𝓘(ℂ, E)⟯ M) (x : M) (u w : TangentSpace 𝓘(ℝ, E) x),
@@ -907,6 +939,7 @@ def complexAddOneBiholomorph : ℂ ≃ₘ^∞⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)�
   toEquiv := Equiv.addRight (1 : ℂ)
   contMDiff_toFun := (contDiff_id.add contDiff_const).contMDiff
   contMDiff_invFun := (contDiff_id.sub contDiff_const).contMDiff
+
 /-- Pointwise evaluation of `PaperLib.Geometry.Complex.complexAddOneBiholomorph`. -/
 @[simp, grind =] theorem complexAddOneBiholomorph_apply (z : ℂ) :
     complexAddOneBiholomorph z = z + 1 := by rfl
@@ -919,6 +952,7 @@ theorem complexAddOneBiholomorph_ne_one : complexAddOneBiholomorph ≠ 1 := fun 
 
 /-- Complex conjugation $z \mapsto \bar{z}$ on $\mathbb{C}$ as a real smooth self-diffeomorphism. -/
 def complexConjRealDiffeomorph : ℂ ≃ₘ^∞⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ ℂ := _root_.Complex.conjCLE.toDiffeomorph
+
 /-- Pointwise evaluation of `PaperLib.Geometry.Complex.complexConjRealDiffeomorph`. -/
 @[simp, grind =] theorem complexConjRealDiffeomorph_apply (z : ℂ) :
     complexConjRealDiffeomorph z = starRingEnd ℂ z := by rfl
@@ -965,6 +999,7 @@ def complexConstOneField : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ, (TangentSpace 𝓘(�
   toFun := fun _ : ℂ ↦ (1 : ℂ)
   contMDiff_toFun :=
     (contMDiff_vectorSpace_iff_contDiff (V := fun _ : ℂ ↦ (1 : ℂ))).mpr contDiff_const
+
 /-- Pointwise evaluation of `PaperLib.Geometry.Complex.complexConstOneField`. -/
 @[simp, grind =] theorem complexConstOneField_apply (z : ℂ) :
     (complexConstOneField z : ℂ) = (1 : ℂ) := by rfl
@@ -1001,6 +1036,7 @@ def complexConjField : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ, (TangentSpace 𝓘(ℝ, �
   contMDiff_toFun :=
     (contMDiff_vectorSpace_iff_contDiff (V := fun z : ℂ ↦ (_root_.Complex.conjCLE z : ℂ))).mpr
       _root_.Complex.conjCLE.contDiff
+
 /-- Pointwise evaluation of `PaperLib.Geometry.Complex.complexConjField`. -/
 @[simp, grind =] theorem complexConjField_apply (z : ℂ) :
     (complexConjField z : ℂ) = starRingEnd ℂ z := by rfl

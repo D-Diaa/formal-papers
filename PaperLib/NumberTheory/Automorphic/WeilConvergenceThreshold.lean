@@ -82,10 +82,13 @@ theorem HermitianWittSignature.ext {S₁ S₂ : HermitianWittSignature}
 
 /-- Ground signature `(3, 1, 1, 1)` for quasi-split Picard `U(2, 1)` paired with `U(1, 1)`. -/
 def picardQuasiSplitSignature : HermitianWittSignature := ⟨3, 1, 1, 1⟩
+
 /-- Ground signature `(4, 1, 1, 1)` for Lorentzian `U(3, 1)` inside `m - r₀ > r + 1`. -/
 def lorentzFourOneSignature : HermitianWittSignature := ⟨4, 1, 1, 1⟩
+
 /-- Ground signature `(4, 2, 1, 1)` for quasi-split `U(2, 2)` paired with `U(1, 1)`. -/
 def splitFourTwoSignature : HermitianWittSignature := ⟨4, 2, 1, 1⟩
+
 /-- Ground signature `(5, 2, 2, 2)` for quasi-split `U(3, 2)` paired with `U(2, 2)`. -/
 def quasiSplitFiveTwoSignature : HermitianWittSignature := ⟨5, 2, 2, 2⟩
 
@@ -95,18 +98,21 @@ theorem picardQuasiSplitSignature_fields :
     picardQuasiSplitSignature.ambientDim = 3 ∧ picardQuasiSplitSignature.wittIndex = 1 ∧
       picardQuasiSplitSignature.targetRank = 1 ∧ picardQuasiSplitSignature.cuspFloor = 1 :=
   ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Simp evaluation of the fields of `lorentzFourOneSignature`. -/
 @[scoped simp]
 theorem lorentzFourOneSignature_fields :
     lorentzFourOneSignature.ambientDim = 4 ∧ lorentzFourOneSignature.wittIndex = 1 ∧
       lorentzFourOneSignature.targetRank = 1 ∧ lorentzFourOneSignature.cuspFloor = 1 :=
   ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Simp evaluation of the fields of `splitFourTwoSignature`. -/
 @[scoped simp]
 theorem splitFourTwoSignature_fields :
     splitFourTwoSignature.ambientDim = 4 ∧ splitFourTwoSignature.wittIndex = 2 ∧
       splitFourTwoSignature.targetRank = 1 ∧ splitFourTwoSignature.cuspFloor = 1 :=
   ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Simp evaluation of the fields of `quasiSplitFiveTwoSignature`. -/
 @[scoped simp]
 theorem quasiSplitFiveTwoSignature_fields :
@@ -116,6 +122,7 @@ theorem quasiSplitFiveTwoSignature_fields :
 
 /-- Relative split rank `⌊m / 2⌋` of a quasi-split Hermitian space of dimension `m` over `E`. -/
 def quasiSplitWittIndex (m : ℕ) : ℕ := m / 2
+
 /-- Definitional unfolding of `quasiSplitWittIndex`. -/
 theorem quasiSplitWittIndex_def (m : ℕ) : quasiSplitWittIndex m = m / 2 := rfl
 
@@ -123,43 +130,55 @@ theorem quasiSplitWittIndex_def (m : ℕ) : quasiSplitWittIndex m = m / 2 := rfl
 theorem two_mul_quasiSplitWittIndex_le (m : ℕ) : 2 * quasiSplitWittIndex m ≤ m := by
   rw [quasiSplitWittIndex_def]
   omega
+
 /-- For `m ≥ 1`, the relative split rank `⌊m / 2⌋` is strictly smaller than `m`. -/
 theorem quasiSplitWittIndex_lt_dim {m : ℕ} (hm : 1 ≤ m) : quasiSplitWittIndex m < m := by
   rw [quasiSplitWittIndex_def]
   omega
+
 /-- Explicit low-rank evaluations of `quasiSplitWittIndex` for `m = 3, 4, 5`. -/
 theorem quasiSplitWittIndex_low_ranks :
     quasiSplitWittIndex 3 = 1 ∧ quasiSplitWittIndex 4 = 2 ∧ quasiSplitWittIndex 5 = 2 := by decide
+
 /-- Relative split rank `min(p, q)` of an archimedean Hermitian form of signature `(p, q)`. -/
 def signatureWittIndex (p q : ℕ) : ℕ := min p q
+
 /-- Definitional unfolding of `signatureWittIndex`. -/
 theorem signatureWittIndex_def (p q : ℕ) : signatureWittIndex p q = min p q := rfl
+
 /-- Symmetry of `signatureWittIndex` under Hermitian form negation `(p, q) ↦ (q, p)`. -/
 theorem signatureWittIndex_comm (p q : ℕ) : signatureWittIndex p q = signatureWittIndex q p :=
   Nat.min_comm p q
+
 /-- Witt decomposition inequality `2 min(p, q) ≤ p + q` for signature `(p, q)`. -/
 theorem two_mul_signatureWittIndex_le_add (p q : ℕ) : 2 * signatureWittIndex p q ≤ p + q := by
   rw [signatureWittIndex_def]
   omega
+
 /-- Signature `(p, q)` is anisotropic (`signatureWittIndex p q = 0`) iff `p = 0 ∨ q = 0`. -/
 theorem signatureWittIndex_eq_zero_iff (p q : ℕ) :
     signatureWittIndex p q = 0 ↔ p = 0 ∨ q = 0 := by
   rw [signatureWittIndex_def]
   omega
+
 /-- Explicit Witt indices of `U(3, 0)`, `U(2, 1)`, `U(3, 1)`, and `U(2, 2)`. -/
 theorem signatureWittIndex_low_ranks :
     signatureWittIndex 3 0 = 0 ∧ signatureWittIndex 2 1 = 1 ∧
       signatureWittIndex 3 1 = 1 ∧ signatureWittIndex 2 2 = 2 := by decide
+
 /-- Weil's critical evaluation point `s₀ = (m - r) / 2` for `(U(V), U(r, r))`. -/
 noncomputable def weilCriticalPoint (m r : ℕ) : ℝ := ((m : ℝ) - (r : ℝ)) / 2
+
 /-- Definitional unfolding of `weilCriticalPoint`. -/
 theorem weilCriticalPoint_def (m r : ℕ) :
     weilCriticalPoint m r = ((m : ℝ) - (r : ℝ)) / 2 := rfl
+
 /-- Doubling `weilCriticalPoint m r` recovers the real dimension gap `m - r`. -/
 theorem two_mul_weilCriticalPoint (m r : ℕ) :
     2 * weilCriticalPoint m r = (m : ℝ) - (r : ℝ) := by
   rw [weilCriticalPoint_def]
   ring
+
 /-- `s₀ = (m - r) / 2 > r / 2` holds if and only if `2 * r < m`. -/
 theorem weilCriticalPoint_gt_half_rank_iff (m r : ℕ) :
     (r : ℝ) / 2 < weilCriticalPoint m r ↔ 2 * r < m := by
@@ -171,6 +190,7 @@ theorem weilCriticalPoint_gt_half_rank_iff (m r : ℕ) :
   · intro h
     have hreal : (2 : ℝ) * (r : ℝ) < (m : ℝ) := by exact_mod_cast h
     linarith
+
 /-- Explicit values of `weilCriticalPoint` on `(3, 1)`, `(4, 1)`, `(5, 2)`, and `(2, 1)`. -/
 theorem weilCriticalPoint_low_ranks :
     weilCriticalPoint 3 1 = 1 ∧ weilCriticalPoint 4 1 = 3 / 2 ∧
@@ -183,30 +203,35 @@ theorem weilCriticalPoint_low_ranks :
 def IsWeilThresholdSignature (S : HermitianWittSignature) : Prop :=
   3 ≤ S.ambientDim ∧ 2 * S.wittIndex ≤ S.ambientDim ∧ 1 ≤ S.targetRank ∧ 0 < S.cuspFloor ∧
     (S.wittIndex = 0 ∨ S.targetRank + S.wittIndex < S.ambientDim)
+
 /-- Ground instantiation: `picardQuasiSplitSignature` `(3, 1, 1, 1)` satisfies threshold. -/
 theorem isWeilThresholdSignature_picardQuasiSplit :
     IsWeilThresholdSignature picardQuasiSplitSignature := by
   refine ⟨by decide, by decide, by decide, ?_, Or.inr (by decide)⟩
   simp only [picardQuasiSplitSignature]
   norm_num
+
 /-- Ground instantiation: `lorentzFourOneSignature` `(4, 1, 1, 1)` satisfies threshold. -/
 theorem isWeilThresholdSignature_lorentzFourOne :
     IsWeilThresholdSignature lorentzFourOneSignature := by
   refine ⟨by decide, by decide, by decide, ?_, Or.inr (by decide)⟩
   simp only [lorentzFourOneSignature]
   norm_num
+
 /-- Ground instantiation: `splitFourTwoSignature` `(4, 2, 1, 1)` satisfies threshold. -/
 theorem isWeilThresholdSignature_splitFourTwo :
     IsWeilThresholdSignature splitFourTwoSignature := by
   refine ⟨by decide, by decide, by decide, ?_, Or.inr (by decide)⟩
   simp only [splitFourTwoSignature]
   norm_num
+
 /-- Ground instantiation: `quasiSplitFiveTwoSignature` `(5, 2, 2, 2)` satisfies threshold. -/
 theorem isWeilThresholdSignature_quasiSplitFiveTwo :
     IsWeilThresholdSignature quasiSplitFiveTwoSignature := by
   refine ⟨by decide, by decide, by decide, ?_, Or.inr (by decide)⟩
   simp only [quasiSplitFiveTwoSignature]
   norm_num
+
 /-- Ground instantiation in the anisotropic regime (`r₀ = 0`, `m = 3`, `r = 5`). -/
 theorem isWeilThreshold_anisotropic_three_five :
     IsWeilThresholdSignature ⟨3, 0, 5, 1⟩ := by
@@ -217,23 +242,27 @@ theorem isWeilThreshold_anisotropic_three_five :
 def IsStrongIsotropicMargin (S : HermitianWittSignature) : Prop :=
   3 ≤ S.ambientDim ∧ 1 ≤ S.wittIndex ∧ 2 * S.wittIndex ≤ S.ambientDim ∧
     1 ≤ S.targetRank ∧ 0 < S.cuspFloor ∧ S.targetRank + 1 + S.wittIndex < S.ambientDim
+
 /-- Ground instantiation: `lorentzFourOneSignature` satisfies `IsStrongIsotropicMargin`. -/
 theorem isStrongIsotropicMargin_lorentzFourOne :
     IsStrongIsotropicMargin lorentzFourOneSignature := by
   refine ⟨by decide, by decide, by decide, by decide, ?_, by decide⟩
   simp only [lorentzFourOneSignature]
   norm_num
+
 /-- Ground instantiation: `(5, 1, 2, 1)` (`U(4, 1)` with `r = 2`) satisfies strong margin. -/
 theorem isStrongIsotropicMargin_five_one_two :
     IsStrongIsotropicMargin ⟨5, 1, 2, 1⟩ := by
   refine ⟨by decide, by decide, by decide, by decide, ?_, by decide⟩
   norm_num
+
 /-- Ground instantiation in Witt rank two: `(6, 2, 2, 1)` (`U(4, 2)` with `r = 2`) satisfies
 `IsStrongIsotropicMargin`. -/
 theorem isStrongIsotropicMargin_six_two_two :
     IsStrongIsotropicMargin ⟨6, 2, 2, 1⟩ := by
   refine ⟨by decide, by decide, by decide, by decide, ?_, by decide⟩
   norm_num
+
 /-- Every signature in `IsStrongIsotropicMargin` satisfies `IsWeilThresholdSignature`. -/
 theorem IsStrongIsotropicMargin.isWeilThreshold {S : HermitianWittSignature}
     (hS : IsStrongIsotropicMargin S) : IsWeilThresholdSignature S := by
@@ -242,18 +271,23 @@ theorem IsStrongIsotropicMargin.isWeilThreshold {S : HermitianWittSignature}
 
 /-- Classical unitary convergent range `m > 2r` with `m ≥ 3` and `r ≥ 1`. -/
 def IsUnitaryConvergentRange (m r : ℕ) : Prop := 3 ≤ m ∧ 1 ≤ r ∧ 2 * r < m
+
 /-- Characterization of `IsUnitaryConvergentRange m r`. -/
 theorem isUnitaryConvergentRange_iff (m r : ℕ) :
     IsUnitaryConvergentRange m r ↔ 3 ≤ m ∧ 1 ≤ r ∧ 2 * r < m := Iff.rfl
+
 /-- Ground instantiation: `(m, r) = (3, 1)` lies in `IsUnitaryConvergentRange`. -/
 theorem isUnitaryConvergentRange_three_one : IsUnitaryConvergentRange 3 1 :=
   ⟨by decide, by decide, by decide⟩
+
 /-- Ground instantiation: `(m, r) = (4, 1)` lies in `IsUnitaryConvergentRange`. -/
 theorem isUnitaryConvergentRange_four_one : IsUnitaryConvergentRange 4 1 :=
   ⟨by decide, by decide, by decide⟩
+
 /-- Ground instantiation: `(m, r) = (5, 2)` lies in `IsUnitaryConvergentRange`. -/
 theorem isUnitaryConvergentRange_five_two : IsUnitaryConvergentRange 5 2 :=
   ⟨by decide, by decide, by decide⟩
+
 /-- Ground instantiation: `(m, r) = (6, 2)` lies in `IsUnitaryConvergentRange`. -/
 theorem isUnitaryConvergentRange_six_two : IsUnitaryConvergentRange 6 2 :=
   ⟨by decide, by decide, by decide⟩
@@ -382,12 +416,16 @@ theorem SiegelLogWeight.add_slopes {r₀ : ℕ} (W₁ W₂ : SiegelLogWeight r�
 def canonicalSiegelLogWeight (m r₀ r : ℕ) : SiegelLogWeight r₀ where
   modulusSlope := fun i => unitaryTorusModulusWeight m i.val
   latticeSlope := fun _ => 2 * (r : ℝ)
+
 /-- Ground `SiegelLogWeight` producer for Picard `U(2, 1)` (`m = 3, r₀ = 1, r = 1`). -/
 def picardSiegelLogWeight : SiegelLogWeight 1 := canonicalSiegelLogWeight 3 1 1
+
 /-- Ground `SiegelLogWeight` producer for `U(2, 2)` (`m = 4, r₀ = 2, r = 1`). -/
 def splitFourSiegelLogWeight : SiegelLogWeight 2 := canonicalSiegelLogWeight 4 2 1
+
 /-- Ground `SiegelLogWeight` producer for `U(3, 2)` (`m = 5, r₀ = 2, r = 2`). -/
 def quasiSplitFiveSiegelLogWeight : SiegelLogWeight 2 := canonicalSiegelLogWeight 5 2 2
+
 /-- Net partial-sum decay slope `∑_{i ≤ k} (modulusSlope i - latticeSlope i)`. -/
 def netSimpleRootSlope {r₀ : ℕ} (W : SiegelLogWeight r₀) (k : Fin r₀) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin r₀ => i ≤ k), (W.modulusSlope i - W.latticeSlope i)
@@ -443,25 +481,31 @@ theorem netSimpleRootSlope_ground_producers :
 /-- Simple-root power exponent `-2(k + 1)(m - (k + 1) - r) - 1` wrt `du_k` on `(c₀, ∞)`. -/
 def siegelRootExponent (m r k : ℕ) : ℝ :=
   -2 * ((k : ℝ) + 1) * ((m : ℝ) - ((k : ℝ) + 1) - (r : ℝ)) - 1
+
 /-- Definitional unfolding of `siegelRootExponent`. -/
 theorem siegelRootExponent_def (m r k : ℕ) :
     siegelRootExponent m r k =
       -2 * ((k : ℝ) + 1) * ((m : ℝ) - ((k : ℝ) + 1) - (r : ℝ)) - 1 := rfl
+
 /-- One-dimensional simple-root majorant factor `u_k ^ siegelRootExponent m r k`. -/
 noncomputable def siegelRootFactor (m r k : ℕ) (u : ℝ) : ℝ := u ^ siegelRootExponent m r k
+
 /-- Definitional unfolding of `siegelRootFactor`. -/
 theorem siegelRootFactor_def (m r k : ℕ) (u : ℝ) :
     siegelRootFactor m r k u = u ^ siegelRootExponent m r k := rfl
+
 /-- Strict positivity of `siegelRootFactor m r k u` for `0 < u`. -/
 theorem siegelRootFactor_pos (m r k : ℕ) {u : ℝ} (hu : 0 < u) :
     0 < siegelRootFactor m r k u := by
   rw [siegelRootFactor_def]
   exact Real.rpow_pos_of_pos hu _
+
 /-- Nonnegativity of `siegelRootFactor m r k u` for `0 ≤ u`. -/
 theorem siegelRootFactor_nonneg (m r k : ℕ) {u : ℝ} (hu : 0 ≤ u) :
     0 ≤ siegelRootFactor m r k u := by
   rw [siegelRootFactor_def]
   exact Real.rpow_nonneg hu _
+
 /-- Continuity of `siegelRootFactor m r k` on `(0, ∞)`. -/
 theorem continuousOn_siegelRootFactor (m r k : ℕ) :
     ContinuousOn (siegelRootFactor m r k) (Set.Ioi 0) := fun u hu =>
@@ -516,35 +560,43 @@ theorem integral_siegelRootFactor_eq {m r k : ℕ} {c₀ : ℝ}
 /-- Product Lebesgue measure on the `r₀`-dimensional Siegel simple-root cone `(c₀, ∞)^{r₀}`. -/
 noncomputable def siegelConeMeasure (r₀ : ℕ) (c₀ : ℝ) : Measure (Fin r₀ → ℝ) :=
   Measure.pi (fun _ : Fin r₀ => volume.restrict (Set.Ioi c₀))
+
 /-- Sigma-finiteness of `siegelConeMeasure r₀ c₀`. -/
 scoped instance instSigmaFiniteSiegelConeMeasure (r₀ : ℕ) (c₀ : ℝ) :
     SigmaFinite (siegelConeMeasure r₀ c₀) := by
   unfold siegelConeMeasure
   infer_instance
+
 /-- Weil's `r₀`-variable mixed-parabolic majorant `∏_{k=0}^{r₀-1} siegelRootFactor m r k (u k)`. -/
 noncomputable def siegelConeMajorant (m r₀ r : ℕ) (u : Fin r₀ → ℝ) : ℝ :=
   ∏ k : Fin r₀, siegelRootFactor m r k.val (u k)
+
 /-- Definitional unfolding of `siegelConeMajorant`. -/
 theorem siegelConeMajorant_def (m r₀ r : ℕ) (u : Fin r₀ → ℝ) :
     siegelConeMajorant m r₀ r u = ∏ k : Fin r₀, siegelRootFactor m r k.val (u k) := rfl
+
 /-- Anisotropic collapse (`r₀ = 0`): on `Fin 0 → ℝ`, `siegelConeMajorant m 0 r u = 1`. -/
 @[scoped simp]
 theorem siegelConeMajorant_zero (m r : ℕ) (u : Fin 0 → ℝ) :
     siegelConeMajorant m 0 r u = 1 := by
   simp [siegelConeMajorant_def]
+
 /-- Nonnegativity of `siegelConeMajorant m r₀ r u` whenever `0 ≤ u k` for all `k`. -/
 theorem siegelConeMajorant_nonneg (m r₀ r : ℕ) {u : Fin r₀ → ℝ}
     (hu : ∀ k : Fin r₀, 0 ≤ u k) : 0 ≤ siegelConeMajorant m r₀ r u := by
   rw [siegelConeMajorant_def]
   exact Finset.prod_nonneg fun k _ => siegelRootFactor_nonneg m r k.val (hu k)
+
 /-- Strict positivity of `siegelConeMajorant m r₀ r u` whenever `0 < u k` for all `k`. -/
 theorem siegelConeMajorant_pos (m r₀ r : ℕ) {u : Fin r₀ → ℝ}
     (hu : ∀ k : Fin r₀, 0 < u k) : 0 < siegelConeMajorant m r₀ r u := by
   rw [siegelConeMajorant_def]
   exact Finset.prod_pos fun k _ => siegelRootFactor_pos m r k.val (hu k)
+
 /-- Reconstruction of the `i`-th minimal-parabolic torus coordinate `t_i = ∏_{k ≥ i} u_k`. -/
 noncomputable def siegelTorusCoord {r₀ : ℕ} (u : Fin r₀ → ℝ) (i : Fin r₀) : ℝ :=
   ∏ k ∈ Finset.univ.filter (fun k : Fin r₀ => i ≤ k), u k
+
 /-- Strict positivity of `siegelTorusCoord u i` whenever `0 < u k` for all `k`. -/
 theorem siegelTorusCoord_pos {r₀ : ℕ} {u : Fin r₀ → ℝ}
     (hu : ∀ k : Fin r₀, 0 < u k) (i : Fin r₀) : 0 < siegelTorusCoord u i :=
@@ -868,16 +920,20 @@ theorem HermitianSiegelMajorant.ext {M₁ M₂ : HermitianSiegelMajorant}
 
 /-- Ground `HermitianSiegelMajorant` producer for Picard `U(2, 1)` Gaussian test functions. -/
 def picardHermitianMajorant : HermitianSiegelMajorant := ⟨2, 1, 1, 1⟩
+
 /-- Ground `HermitianSiegelMajorant` producer for Lorentzian `U(3, 1)` Schwartz test functions. -/
 def lorentzHermitianMajorant : HermitianSiegelMajorant := ⟨3, 2, 3, 1⟩
+
 /-- Ground `HermitianSiegelMajorant` producer for quasi-split `U(2, 2)` Schwartz test functions. -/
 def splitFourHermitianMajorant : HermitianSiegelMajorant := ⟨4, 3, 2, 2⟩
+
 /-- Simp evaluation of `picardHermitianMajorant` fields. -/
 @[scoped simp]
 theorem picardHermitianMajorant_fields :
     picardHermitianMajorant.schwartzScale = 2 ∧ picardHermitianMajorant.compactVolBound = 1 ∧
       picardHermitianMajorant.latticeDecayRate = 1 ∧ picardHermitianMajorant.cuspThreshold = 1 :=
   ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Positivity predicate requiring all four majorant parameters of `HermitianSiegelMajorant`
 to be strictly positive. -/
 def IsAdmissibleSiegelMajorant (M : HermitianSiegelMajorant) : Prop :=
@@ -888,19 +944,23 @@ theorem isAdmissibleSiegelMajorant_picard :
     IsAdmissibleSiegelMajorant picardHermitianMajorant := by
   simp only [IsAdmissibleSiegelMajorant, picardHermitianMajorant]
   norm_num
+
 /-- Ground instantiation: `lorentzHermitianMajorant` satisfies `IsAdmissibleSiegelMajorant`. -/
 theorem isAdmissibleSiegelMajorant_lorentz :
     IsAdmissibleSiegelMajorant lorentzHermitianMajorant := by
   simp only [IsAdmissibleSiegelMajorant, lorentzHermitianMajorant]
   norm_num
+
 /-- Ground instantiation: `splitFourHermitianMajorant` satisfies `IsAdmissibleSiegelMajorant`. -/
 theorem isAdmissibleSiegelMajorant_splitFour :
     IsAdmissibleSiegelMajorant splitFourHermitianMajorant := by
   simp only [IsAdmissibleSiegelMajorant, splitFourHermitianMajorant]
   norm_num
+
 /-- Effective scalar amplitude `schwartzScale * compactVolBound * (1 + latticeDecayRate)`. -/
 noncomputable def majorantAmplitude (M : HermitianSiegelMajorant) : ℝ :=
   M.schwartzScale * M.compactVolBound * (1 + M.latticeDecayRate)
+
 /-- Strict positivity of `majorantAmplitude M` for admissible `M`. -/
 theorem majorantAmplitude_pos {M : HermitianSiegelMajorant}
     (hM : IsAdmissibleSiegelMajorant M) : 0 < majorantAmplitude M := by

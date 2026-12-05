@@ -71,6 +71,7 @@ theorem lerchExpSum_def (α : ℝ) (N : ℕ) :
     lerchExpSum α N = ∑ k ∈ Finset.range N, Complex.exp (2 * (π : ℂ) * I * (α : ℂ)) ^ k := rfl
 
 @[simp, grind =] theorem lerchExpSum_zero (α : ℝ) : lerchExpSum α 0 = 0 := by simp [lerchExpSum]
+
 @[simp, grind =] theorem lerchExpSum_one (α : ℝ) : lerchExpSum α 1 = 1 := by simp [lerchExpSum]
 
 @[simp, grind =] theorem lerchExpSum_add_intCast (α : ℝ) (k : ℤ) (N : ℕ) :

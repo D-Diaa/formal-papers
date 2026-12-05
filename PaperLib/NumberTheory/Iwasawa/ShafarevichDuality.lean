@@ -109,6 +109,7 @@ private theorem exists_cyclotomicZpChar_adicCompletion_ne_one {ℓ : ℕ} [hℓ 
     obtain ⟨y, hy, hyx⟩ := hle x.2
     exact (Subtype.ext hyx : y = x) ▸ hy
   exact (not_le_of_gt hM_lt) (Nat.card_le_card_of_injective toZModUnit hinj)
+
 private theorem exists_local_h0_pow_annihilator {ℓ : ℕ} [Fact ℓ.Prime]
     {F : Type u} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
     {j : ℤ} (hj : j ≠ 0) :
@@ -237,10 +238,12 @@ private theorem divisibleModInclHom_injective {ℓ : ℕ} [Fact ℓ.Prime] {G : 
     exact ⟨z, hz_int⟩
   rw [RingHom.mem_ker, map_natCast] at hker
   exact ModPadicTateTwist.ext (by rwa [ZMod.natCast_zmod_val] at hker)
+
 private lemma quotient_mk_nsmul {ℓ : ℕ} [Fact ℓ.Prime] {P : Submodule ℤ_[ℓ] ℚ_[ℓ]}
     (k : ℕ) (q : ℚ_[ℓ]) :
     k • (Submodule.Quotient.mk q : ℚ_[ℓ] ⧸ P) = Submodule.Quotient.mk (k • q) :=
   ((Submodule.mkQ P).toAddMonoidHom.map_nsmul k q).symm
+
 private theorem mem_range_divisibleModInclHom_iff {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G]
     [TopologicalSpace G] (χ : G →ₜ* ℤ_[ℓ]ˣ) (n : ℕ) (j : ℤ)
     (z : DivisiblePadicTateTwist χ j) :
@@ -285,6 +288,7 @@ private theorem mem_range_divisibleModInclHom_iff {ℓ : ℕ} [Fact ℓ.Prime] {
     rw [PadicInt.coe_neg, ht_q, hw_q, sub_div, mul_div_cancel_left₀ _ hln_ne,
       mul_div_cancel_left₀ _ hln_ne]
     ring
+
 private theorem exists_pow_nsmul_divisiblePadicTateTwist_eq_zero {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     {G : Type*} [Group G] [TopologicalSpace G] (χ : G →ₜ* ℤ_[ℓ]ˣ) (j : ℤ)
     (z : DivisiblePadicTateTwist χ j) :
@@ -307,6 +311,7 @@ private theorem exists_pow_nsmul_divisiblePadicTateTwist_eq_zero {ℓ : ℕ} [h�
   refine ⟨z_int, ?_⟩
   change (z_int : ℚ_[ℓ]) * 1 = x
   simp [z_int]
+
 private theorem exists_pow_nsmul_divisibleH1_eq_zero {ℓ : ℕ} [Fact ℓ.Prime]
     {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G]
     (χ : G →ₜ* ℤ_[ℓ]ˣ) (j : ℤ) (y : H1 G (DivisiblePadicTateTwist χ j)) :
@@ -337,6 +342,7 @@ private theorem exists_pow_nsmul_divisibleH1_eq_zero {ℓ : ℕ} [Fact ℓ.Prime
         nsmul_zero]
       rfl
     rw [hc0, QuotientAddGroup.mk_zero]
+
 private theorem exists_modCocycle_of_pow_nsmul_eq_zero {ℓ : ℕ} [Fact ℓ.Prime]
     {G : Type*} [Group G] [TopologicalSpace G] (χ : G →ₜ* ℤ_[ℓ]ˣ) (n : ℕ) (j : ℤ)
     (y : H1 G (DivisiblePadicTateTwist χ j)) (hy : (ℓ ^ n) • y = 0) :
@@ -384,6 +390,7 @@ private theorem exists_modCocycle_of_pow_nsmul_eq_zero {ℓ : ℕ} [Fact ℓ.Pri
     (cocyclesMap1_apply G _ G _ (ContinuousMonoidHom.id G)
       (divisibleModInclHom χ n j).toAddMonoidHom continuous_of_discreteTopology
       (fun g' m ↦ map_smul (divisibleModInclHom χ n j) g' m) _ g).trans (hf_mod g)))
+
 private theorem mem_modSha_of_local_h0_annihilator {ℓ : ℕ} [Fact ℓ.Prime]
     {F : Type u} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 F))}
     (hSℓ : primesAboveSet F ℓ ⊆ S) (n : ℕ) (j : ℤ) {f_S : ℕ}
@@ -435,6 +442,7 @@ private theorem mem_modSha_of_local_h0_annihilator {ℓ : ℕ} [Fact ℓ.Prime]
   rw [map_sub, map_smul (divisibleModInclHom χ_v n j) h a_v, ha_v,
     smul_comm h f_S d_v, ← nsmul_sub, hd_val h, ← map_nsmul, cocyclesMap1_apply]
   congr 1
+
 private theorem exists_pow_mul_coprime_of_pos {ℓ : ℕ} (hℓ : ℓ.Prime) :
     ∀ {m : ℕ}, 0 < m → ∃ a d : ℕ, m = ℓ ^ a * d ∧ Nat.Coprime ℓ d := fun {m} ↦ by
   induction m using Nat.strong_induction_on with | _ m ih =>
@@ -445,6 +453,7 @@ private theorem exists_pow_mul_coprime_of_pos {ℓ : ℕ} (hℓ : ℓ.Prime) :
     obtain ⟨a, d, hk_eq, hcop⟩ := ih k (lt_mul_of_one_lt_left hk_pos hℓ.one_lt) hk_pos
     exact ⟨a + 1, d, by rw [hk_eq, pow_succ', mul_assoc], hcop⟩
   · exact ⟨0, m, (one_mul m).symm, hℓ.coprime_iff_not_dvd.mpr hdvd⟩
+
 private theorem nsmul_eq_zero_of_coprime_nsmul {M : Type*} [AddCommGroup M] {a b : ℕ}
     (hcop : Nat.Coprime a b) {x : M} (ha : a • x = 0) (hb : b • x = 0) : x = 0 := by
   have hg : ((Nat.gcd a b : ℕ) : ℤ) = a * Nat.gcdA a b + b * Nat.gcdB a b := Nat.gcd_eq_gcd_ab a b
@@ -454,6 +463,7 @@ private theorem nsmul_eq_zero_of_coprime_nsmul {M : Type*} [AddCommGroup M] {a b
     _ = Nat.gcdA a b • ((a : ℤ) • x) + Nat.gcdB a b • ((b : ℤ) • x) := by
           rw [add_zsmul, mul_comm (a : ℤ), mul_zsmul, mul_comm (b : ℤ), mul_zsmul]
     _ = 0 := by simp [natCast_zsmul, ha, hb]
+
 /-- If $H^2_{\mathrm{cont}}(G_{F, S}, \mathbb{Z}_\ell(i))$ is finite for odd $\ell \ne 2$, finite
 $S \supseteq S_\ell$, and $i \ge 2$, then
 $\Sha^1(\mathcal{O}_{F, S}, \mathbb{Q}_\ell / \mathbb{Z}_\ell(1 - i))$ is finite. -/

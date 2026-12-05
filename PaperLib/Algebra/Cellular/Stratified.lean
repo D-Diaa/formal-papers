@@ -386,10 +386,15 @@ variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A] {r : ℕ}
   (S : CellularStratification.{u, v, w, x, y, z} R A r)
 
 instance (l : Fin r) : Ring (S.stratumAlg l) := S.instRingStratumAlg l
+
 instance (l : Fin r) : Algebra R (S.stratumAlg l) := S.instAlgebraStratumAlg l
+
 instance (l : Fin r) : Preorder (S.CellPoset l) := S.instPreorderCellPoset l
+
 instance (l : Fin r) (μ : S.CellPoset l) : Fintype (S.CellIndex l μ) := S.instFintypeCellIndex l μ
+
 instance (l : Fin r) : Fintype (S.LayerIndex l) := S.instFintypeLayerIndex l
+
 instance (l : Fin r) : Nonempty (S.LayerIndex l) := S.instNonemptyLayerIndex l
 
 attribute [simp] totalBasis_apply unop_antiInvolution_layerMap

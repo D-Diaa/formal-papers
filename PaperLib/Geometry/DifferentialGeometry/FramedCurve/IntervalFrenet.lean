@@ -51,21 +51,28 @@ section IntervalCalculus
 
 /-- A subset `I ⊆ ℝ` is a **nontrivial interval** if it is convex and nontrivial. -/
 def IsNontrivialInterval (I : Set ℝ) : Prop := Convex ℝ I ∧ I.Nontrivial
+
 lemma isNontrivialInterval_def (I : Set ℝ) :
     IsNontrivialInterval I ↔ Convex ℝ I ∧ I.Nontrivial := Iff.rfl
+
 @[simp, grind =] lemma isNontrivialInterval_iff {I : Set ℝ} :
     IsNontrivialInterval I ↔ Convex ℝ I ∧ I.Nontrivial := Iff.rfl
 
 namespace IsNontrivialInterval
 theorem nonempty {I : Set ℝ} (hI : IsNontrivialInterval I) : I.Nonempty := hI.2.nonempty
+
 theorem isPreconnected {I : Set ℝ} (hI : IsNontrivialInterval I) : IsPreconnected I :=
   hI.1.isPreconnected
+
 theorem isConnected {I : Set ℝ} (hI : IsNontrivialInterval I) : IsConnected I :=
   ⟨hI.nonempty, hI.isPreconnected⟩
+
 theorem interior_nonempty {I : Set ℝ} (hI : IsNontrivialInterval I) : (interior I).Nonempty :=
   hI.1.nontrivial_iff_nonempty_interior.mp hI.2
+
 theorem uniqueDiffOn {I : Set ℝ} (hI : IsNontrivialInterval I) : UniqueDiffOn ℝ I :=
   uniqueDiffOn_convex hI.1 hI.interior_nonempty
+
 /-- Either `I ⊆ Ici t`, `I ⊆ Iic t`, or `t ∈ interior I`. -/
 theorem subset_Ici_or_Iic_or_mem_interior {I : Set ℝ} (hI : IsNontrivialInterval I) (t : ℝ) :
     I ⊆ Ici t ∨ I ⊆ Iic t ∨ t ∈ interior I := by
@@ -80,12 +87,16 @@ end IsNontrivialInterval
 private lemma isNontrivialInterval_of_convex {I : Set ℝ} (hc : Convex ℝ I)
     (hi : (interior I).Nonempty) : IsNontrivialInterval I :=
   ⟨hc, hc.nontrivial_iff_nonempty_interior.mpr hi⟩
+
 theorem isNontrivialInterval_Ioo {a b : ℝ} (hab : a < b) : IsNontrivialInterval (Ioo a b) :=
   isNontrivialInterval_of_convex (convex_Ioo a b) (by rw [interior_Ioo]; exact nonempty_Ioo.mpr hab)
+
 theorem isNontrivialInterval_Ico {a b : ℝ} (hab : a < b) : IsNontrivialInterval (Ico a b) :=
   isNontrivialInterval_of_convex (convex_Ico a b) (by rw [interior_Ico]; exact nonempty_Ioo.mpr hab)
+
 theorem isNontrivialInterval_Icc {a b : ℝ} (hab : a < b) : IsNontrivialInterval (Icc a b) :=
   isNontrivialInterval_of_convex (convex_Icc a b) (by rw [interior_Icc]; exact nonempty_Ioo.mpr hab)
+
 theorem isNontrivialInterval_univ : IsNontrivialInterval (univ : Set ℝ) :=
   ⟨convex_univ, ⟨0, mem_univ _, 1, mem_univ _, zero_ne_one⟩⟩
 
@@ -101,6 +112,7 @@ theorem eq_const_of_derivWithin_eq_zero {E : Type*} [NormedAddCommGroup E] [Norm
     f t₁ = f t₂ :=
   hI.1.is_const_of_fderivWithin_eq_zero hf (fun t ht ↦ by
     ext; simp [fderivWithin_derivWithin, hd t ht]) ht₁ ht₂
+
 /-- A function with `HasDerivWithinAt f 0 I t` everywhere on `I` is constant on `I`. -/
 theorem eq_const_of_hasDerivWithinAt_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {I : Set ℝ} (hI : IsNontrivialInterval I) {f : ℝ → E}
@@ -108,6 +120,7 @@ theorem eq_const_of_hasDerivWithinAt_zero {E : Type*} [NormedAddCommGroup E] [No
     f t₁ = f t₂ :=
   eq_const_of_derivWithin_eq_zero hI (fun t ht ↦ (hf t ht).differentiableWithinAt)
     (fun t ht ↦ (hf t ht).derivWithin (hI.uniqueDiffOn t ht)) ht₁ ht₂
+
 /-- **FTC-1 on nontrivial intervals**: `s ↦ ∫ x in t₀..s, f x` has `HasDerivWithinAt ... (f t) I t`
 whenever `ContinuousOn f I` and `t₀, t ∈ I`. -/
 theorem hasDerivWithinAt_intervalIntegral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -134,6 +147,7 @@ theorem hasDerivWithinAt_intervalIntegral {E : Type*} [NormedAddCommGroup E] [No
       Metric.ball_mem_nhds t hε, (hf.mono (hball.trans interior_subset)).aestronglyMeasurable
         measurableSet_ball⟩
       ((hf t ht).continuousAt (mem_interior_iff_mem_nhds.mp hint_mem))).hasDerivWithinAt
+
 /-- **Smoothness of primitives on nontrivial intervals**: if `ContDiffOn ℝ ∞ f I` and `t₀ ∈ I`,
 then `t ↦ ∫ s in t₀..t, f s` is `ContDiffOn ℝ ∞` on `I`. -/
 theorem contDiffOn_intervalIntegral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -150,8 +164,10 @@ section DenseNonzero
 
 /-- `f : ℝ → ℝ` is **densely nonzero on `I`** if `{t ∈ I | f t ≠ 0}` is dense in `I`. -/
 def DenseNonzeroOn (I : Set ℝ) (f : ℝ → ℝ) : Prop := I ⊆ closure {t ∈ I | f t ≠ 0}
+
 lemma denseNonzeroOn_def (I : Set ℝ) (f : ℝ → ℝ) :
     DenseNonzeroOn I f ↔ I ⊆ closure {t ∈ I | f t ≠ 0} := Iff.rfl
+
 @[simp, grind =] lemma denseNonzeroOn_iff {I : Set ℝ} {f : ℝ → ℝ} :
     DenseNonzeroOn I f ↔ I ⊆ closure {t ∈ I | f t ≠ 0} := Iff.rfl
 
@@ -160,9 +176,11 @@ theorem DenseNonzeroOn.const_iff {I : Set ℝ} (hI : I.Nonempty) (c : ℝ) :
     DenseNonzeroOn I (fun _ ↦ c) ↔ c ≠ 0 := by
   rw [denseNonzeroOn_iff]; by_cases hc : c = 0; · subst hc; simp [hI.ne_empty]
   · simp [hc, subset_closure]
+
 /-- Negation preserves dense non-vanishing on `I`. -/
 theorem DenseNonzeroOn.neg {I : Set ℝ} {f : ℝ → ℝ} (hf : DenseNonzeroOn I f) :
     DenseNonzeroOn I (-f) := by simpa [denseNonzeroOn_iff] using hf
+
 /-- If `g` is continuous on `I`, `f` is densely nonzero on `I`, and `f t * g t = 0` on `I`, then
 `g` vanishes identically on `I`. -/
 theorem eq_zero_of_mul_eq_zero_of_denseNonzeroOn {I : Set ℝ} {f g : ℝ → ℝ}
@@ -216,14 +234,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A curve `γ : ℝ → E` is **regular on `I`** if `ContDiffOn ℝ ∞ γ I` and `γ' ≠ 0` on `I`. -/
 def IsRegularCurveWithin (I : Set ℝ) (γ : ℝ → E) : Prop :=
   ContDiffOn ℝ ∞ γ I ∧ ∀ t ∈ I, derivWithin γ I t ≠ 0
+
 lemma isRegularCurveWithin_def (I : Set ℝ) (γ : ℝ → E) :
     IsRegularCurveWithin I γ ↔ ContDiffOn ℝ ∞ γ I ∧ ∀ t ∈ I, derivWithin γ I t ≠ 0 := Iff.rfl
+
 lemma isRegularCurveWithin_iff {I : Set ℝ} {γ : ℝ → E} :
     IsRegularCurveWithin I γ ↔ ContDiffOn ℝ ∞ γ I ∧ ∀ t ∈ I, derivWithin γ I t ≠ 0 := Iff.rfl
+
 /-- A curve `γ : ℝ → E` has **unit speed on `I`** if `‖derivWithin γ I s‖ = 1` on `I`. -/
 def IsUnitSpeedOn (I : Set ℝ) (γ : ℝ → E) : Prop := ∀ s ∈ I, ‖derivWithin γ I s‖ = 1
+
 lemma isUnitSpeedOn_def (I : Set ℝ) (γ : ℝ → E) :
     IsUnitSpeedOn I γ ↔ ∀ s ∈ I, ‖derivWithin γ I s‖ = 1 := Iff.rfl
+
 lemma isUnitSpeedOn_iff {I : Set ℝ} {γ : ℝ → E} :
     IsUnitSpeedOn I γ ↔ ∀ s ∈ I, ‖derivWithin γ I s‖ = 1 := Iff.rfl
 end IntervalCurvePredicates
@@ -233,62 +256,80 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Within-interval unit tangent `‖derivWithin γ I t‖⁻¹ • derivWithin γ I t`. -/
 noncomputable def curveTangentWithin (γ : ℝ → E) (I : Set ℝ) (t : ℝ) : E :=
   ‖derivWithin γ I t‖⁻¹ • derivWithin γ I t
+
 lemma curveTangentWithin_def (γ : ℝ → E) (I : Set ℝ) (t : ℝ) :
     curveTangentWithin γ I t = ‖derivWithin γ I t‖⁻¹ • derivWithin γ I t := rfl
+
 @[simp] lemma curveTangentWithin_const (x : E) (I : Set ℝ) (t : ℝ) :
     curveTangentWithin (fun _ ↦ x) I t = 0 := by simp [curveTangentWithin_def]
+
 /-- Within-interval normal acceleration `(γ''(t))^\perp`. -/
 noncomputable def curveNormalAccelWithin (γ : ℝ → E) (I : Set ℝ) (t : ℝ) : E :=
   derivWithin (derivWithin γ I) I t - (‖derivWithin γ I t‖ ^ 2)⁻¹ •
     ⟪derivWithin (derivWithin γ I) I t, derivWithin γ I t⟫ • derivWithin γ I t
+
 lemma curveNormalAccelWithin_def (γ : ℝ → E) (I : Set ℝ) (t : ℝ) :
     curveNormalAccelWithin γ I t = derivWithin (derivWithin γ I) I t -
       (‖derivWithin γ I t‖ ^ 2)⁻¹ •
         ⟪derivWithin (derivWithin γ I) I t, derivWithin γ I t⟫ • derivWithin γ I t := rfl
+
 @[simp] lemma curveNormalAccelWithin_const (x : E) (I : Set ℝ) (t : ℝ) :
     curveNormalAccelWithin (fun _ ↦ x) I t = 0 := by
   have hd : derivWithin (fun _ : ℝ ↦ x) I = fun _ ↦ 0 :=
     funext fun s ↦ congrFun (derivWithin_const (𝕜 := ℝ) (s := I) (c := x)) s
   simp [curveNormalAccelWithin_def, hd]
+
 /-- Within-interval Frenet curvature `‖γ'(t)‖⁻² * ‖(γ''(t))^\perp‖`. -/
 noncomputable def frenetCurvatureWithin (γ : ℝ → E) (I : Set ℝ) (t : ℝ) : ℝ :=
   (‖derivWithin γ I t‖ ^ 2)⁻¹ * ‖curveNormalAccelWithin γ I t‖
+
 lemma frenetCurvatureWithin_def (γ : ℝ → E) (I : Set ℝ) (t : ℝ) :
     frenetCurvatureWithin γ I t =
       (‖derivWithin γ I t‖ ^ 2)⁻¹ * ‖curveNormalAccelWithin γ I t‖ := rfl
+
 @[simp] lemma frenetCurvatureWithin_const (x : E) (I : Set ℝ) (t : ℝ) :
     frenetCurvatureWithin (fun _ ↦ x) I t = 0 := by simp [frenetCurvatureWithin_def]
+
 /-- Within-interval principal normal `‖(γ''(t))^\perp‖⁻¹ • (γ''(t))^\perp`. -/
 noncomputable def principalNormalWithin (γ : ℝ → E) (I : Set ℝ) (t : ℝ) : E :=
   ‖curveNormalAccelWithin γ I t‖⁻¹ • curveNormalAccelWithin γ I t
+
 lemma principalNormalWithin_def (γ : ℝ → E) (I : Set ℝ) (t : ℝ) :
     principalNormalWithin γ I t =
       ‖curveNormalAccelWithin γ I t‖⁻¹ • curveNormalAccelWithin γ I t := rfl
+
 @[simp] lemma principalNormalWithin_const (x : E) (I : Set ℝ) (t : ℝ) :
     principalNormalWithin (fun _ ↦ x) I t = 0 := by simp [principalNormalWithin_def]
+
 theorem frenetCurvatureWithin_nonneg (γ : ℝ → E) (I : Set ℝ) (t : ℝ) :
     0 ≤ frenetCurvatureWithin γ I t := by rw [frenetCurvatureWithin_def]; positivity
+
 theorem norm_curveTangentWithin {γ : ℝ → E} {I : Set ℝ} {t : ℝ} (hreg : derivWithin γ I t ≠ 0) :
     ‖curveTangentWithin γ I t‖ = 1 := by
   rw [curveTangentWithin_def, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm]
   exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr hreg)
+
 theorem norm_principalNormalWithin {γ : ℝ → E} {I : Set ℝ} {t : ℝ}
     (hacc : curveNormalAccelWithin γ I t ≠ 0) : ‖principalNormalWithin γ I t‖ = 1 := by
   rw [principalNormalWithin_def, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm]
   exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr hacc)
+
 @[simp, grind =] theorem inner_curveNormalAccelWithin_derivWithin (γ : ℝ → E) (I : Set ℝ)
     (t : ℝ) : ⟪curveNormalAccelWithin γ I t, derivWithin γ I t⟫ = 0 := by
   by_cases hreg : derivWithin γ I t = 0; · simp [curveNormalAccelWithin_def, hreg]
   · have hn0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hreg)
     rw [curveNormalAccelWithin_def, inner_sub_left, real_inner_smul_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq]; field_simp [hn0]; ring
+
 @[simp, grind =] theorem inner_derivWithin_curveNormalAccelWithin (γ : ℝ → E) (I : Set ℝ)
     (t : ℝ) : ⟪derivWithin γ I t, curveNormalAccelWithin γ I t⟫ = 0 := by
   rw [real_inner_comm, inner_curveNormalAccelWithin_derivWithin]
+
 @[simp, grind =] theorem inner_curveTangentWithin_principalNormalWithin (γ : ℝ → E) (I : Set ℝ)
     (t : ℝ) : ⟪curveTangentWithin γ I t, principalNormalWithin γ I t⟫ = 0 := by
   rw [curveTangentWithin_def, principalNormalWithin_def, real_inner_smul_left,
     real_inner_smul_right, inner_derivWithin_curveNormalAccelWithin, mul_zero, mul_zero]
+
 @[simp, grind =] theorem inner_principalNormalWithin_curveTangentWithin (γ : ℝ → E) (I : Set ℝ)
     (t : ℝ) : ⟪principalNormalWithin γ I t, curveTangentWithin γ I t⟫ = 0 := by
   rw [real_inner_comm, inner_curveTangentWithin_principalNormalWithin]
@@ -300,42 +341,55 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 `γ' × γ'' ≠ 0` on `I`. -/
 def IsNonDegenerateCurveOn (I : Set ℝ) (γ : ℝ → ℝ³) : Prop :=
   ContDiffOn ℝ ∞ γ I ∧ ∀ t ∈ I, cross3 (derivWithin γ I t) (derivWithin (derivWithin γ I) I t) ≠ 0
+
 lemma isNonDegenerateCurveOn_def (I : Set ℝ) (γ : ℝ → ℝ³) :
     IsNonDegenerateCurveOn I γ ↔ ContDiffOn ℝ ∞ γ I ∧
       ∀ t ∈ I, cross3 (derivWithin γ I t) (derivWithin (derivWithin γ I) I t) ≠ 0 := Iff.rfl
+
 lemma isNonDegenerateCurveOn_iff {I : Set ℝ} {γ : ℝ → ℝ³} :
     IsNonDegenerateCurveOn I γ ↔ ContDiffOn ℝ ∞ γ I ∧
       ∀ t ∈ I, cross3 (derivWithin γ I t) (derivWithin (derivWithin γ I) I t) ≠ 0 := Iff.rfl
+
 /-- Every non-degenerate curve on `I` is regular on `I`. -/
 theorem IsNonDegenerateCurveOn.isRegularCurveWithin {I : Set ℝ} {γ : ℝ → ℝ³}
     (hγ : IsNonDegenerateCurveOn I γ) : IsRegularCurveWithin I γ := by
   refine ⟨hγ.1, fun t ht h0 ↦ ?_⟩
   have hc := hγ.2 t ht; rw [h0, cross3_zero_left] at hc; exact hc rfl
+
 /-- Within-interval binormal `curveTangentWithin γ I t × principalNormalWithin γ I t`. -/
 noncomputable def curveBinormalWithin (γ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ³ :=
   cross3 (curveTangentWithin γ I t) (principalNormalWithin γ I t)
+
 lemma curveBinormalWithin_def (γ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     curveBinormalWithin γ I t = cross3 (curveTangentWithin γ I t) (principalNormalWithin γ I t) :=
   rfl
+
 @[simp] lemma curveBinormalWithin_const (x : ℝ³) (I : Set ℝ) (t : ℝ) :
     curveBinormalWithin (fun _ ↦ x) I t = 0 := by simp [curveBinormalWithin_def]
+
 /-- Within-interval Frenet torsion `-‖γ'(t)‖⁻¹ * ⟪B'(t), N(t)⟫`. -/
 noncomputable def frenetTorsionWithin (γ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ :=
   -‖derivWithin γ I t‖⁻¹ * ⟪derivWithin (curveBinormalWithin γ I) I t, principalNormalWithin γ I t⟫
+
 lemma frenetTorsionWithin_def (γ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     frenetTorsionWithin γ I t = -‖derivWithin γ I t‖⁻¹ *
       ⟪derivWithin (curveBinormalWithin γ I) I t, principalNormalWithin γ I t⟫ := rfl
+
 @[simp] lemma frenetTorsionWithin_const (x : ℝ³) (I : Set ℝ) (t : ℝ) :
     frenetTorsionWithin (fun _ ↦ x) I t = 0 := by simp [frenetTorsionWithin_def]
+
 @[simp, grind =] theorem inner_curveTangentWithin_curveBinormalWithin (γ : ℝ → ℝ³) (I : Set ℝ)
     (t : ℝ) : ⟪curveTangentWithin γ I t, curveBinormalWithin γ I t⟫ = 0 := by
   rw [curveBinormalWithin_def, inner_self_cross3]
+
 @[simp, grind =] theorem inner_curveBinormalWithin_curveTangentWithin (γ : ℝ → ℝ³) (I : Set ℝ)
     (t : ℝ) : ⟪curveBinormalWithin γ I t, curveTangentWithin γ I t⟫ = 0 := by
   rw [real_inner_comm, inner_curveTangentWithin_curveBinormalWithin]
+
 @[simp, grind =] theorem inner_principalNormalWithin_curveBinormalWithin (γ : ℝ → ℝ³) (I : Set ℝ)
     (t : ℝ) : ⟪principalNormalWithin γ I t, curveBinormalWithin γ I t⟫ = 0 := by
   rw [curveBinormalWithin_def, inner_cross3_self]
+
 @[simp, grind =] theorem inner_curveBinormalWithin_principalNormalWithin (γ : ℝ → ℝ³) (I : Set ℝ)
     (t : ℝ) : ⟪curveBinormalWithin γ I t, principalNormalWithin γ I t⟫ = 0 := by
   rw [real_inner_comm, inner_principalNormalWithin_curveBinormalWithin]
@@ -354,6 +408,7 @@ private lemma derivWithin_eqOn_of_uniqueDiffOn {E : Type*} [NormedAddCommGroup E
     {f : ℝ → E} {I : Set ℝ} (hI : UniqueDiffOn ℝ I) (hf : Differentiable ℝ f) :
     EqOn (derivWithin f I) (deriv f) I := fun s hs ↦
   (hf s).hasDerivAt.hasDerivWithinAt.derivWithin (hI s hs)
+
 private lemma derivWithin_derivWithin_eq_of_uniqueDiffOn {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {γ : ℝ → E} {I : Set ℝ} (hI : UniqueDiffOn ℝ I) (hγ : ContDiff ℝ 2 γ)
     {t : ℝ} (ht : t ∈ I) : derivWithin (derivWithin γ I) I t = deriv (deriv γ) t :=
@@ -361,6 +416,7 @@ private lemma derivWithin_derivWithin_eq_of_uniqueDiffOn {E : Type*} [NormedAddC
     (derivWithin_eqOn_of_uniqueDiffOn hI (hγ.differentiable (by norm_num)))
     (derivWithin_eqOn_of_uniqueDiffOn hI (hγ.differentiable (by norm_num)) ht)).derivWithin
       (hI t ht)
+
 private lemma frenet_bridges_of_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {γ : ℝ → E} {I : Set ℝ} {t : ℝ} (h1 : derivWithin γ I t = deriv γ t)
     (h2 : derivWithin (derivWithin γ I) I t = deriv (deriv γ) t) :
@@ -378,58 +434,73 @@ theorem curveTangentWithin_eq_curveTangent_of_mem_interior (ht : t ∈ interior 
     curveTangentWithin γ I t = curveTangent γ t := by
   rw [curveTangentWithin_def, curveTangent_def,
     derivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp ht)]
+
 theorem curveTangentWithin_eq_curveTangent_of_isOpen (hI : IsOpen I) (ht : t ∈ I) :
     curveTangentWithin γ I t = curveTangent γ t :=
   curveTangentWithin_eq_curveTangent_of_mem_interior γ (hI.interior_eq.symm ▸ ht)
+
 theorem curveNormalAccelWithin_eq_curveNormalAccel_of_mem_interior (ht : t ∈ interior I) :
     curveNormalAccelWithin γ I t = curveNormalAccel γ t :=
   (frenet_bridges_of_eq (derivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp ht))
     (derivWithin_derivWithin_eq_of_mem_interior ht)).1
+
 theorem curveNormalAccelWithin_eq_curveNormalAccel_of_isOpen (hI : IsOpen I) (ht : t ∈ I) :
     curveNormalAccelWithin γ I t = curveNormalAccel γ t :=
   curveNormalAccelWithin_eq_curveNormalAccel_of_mem_interior γ (hI.interior_eq.symm ▸ ht)
+
 theorem frenetCurvatureWithin_eq_frenetCurvature_of_mem_interior (ht : t ∈ interior I) :
     frenetCurvatureWithin γ I t = frenetCurvature γ t :=
   (frenet_bridges_of_eq (derivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp ht))
     (derivWithin_derivWithin_eq_of_mem_interior ht)).2.1
+
 theorem frenetCurvatureWithin_eq_frenetCurvature_of_isOpen (hI : IsOpen I) (ht : t ∈ I) :
     frenetCurvatureWithin γ I t = frenetCurvature γ t :=
   frenetCurvatureWithin_eq_frenetCurvature_of_mem_interior γ (hI.interior_eq.symm ▸ ht)
+
 theorem principalNormalWithin_eq_principalNormal_of_mem_interior (ht : t ∈ interior I) :
     principalNormalWithin γ I t = principalNormal γ t :=
   (frenet_bridges_of_eq (derivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp ht))
     (derivWithin_derivWithin_eq_of_mem_interior ht)).2.2
+
 theorem principalNormalWithin_eq_principalNormal_of_isOpen (hI : IsOpen I) (ht : t ∈ I) :
     principalNormalWithin γ I t = principalNormal γ t :=
   principalNormalWithin_eq_principalNormal_of_mem_interior γ (hI.interior_eq.symm ▸ ht)
+
 /-- Under `DifferentiableAt ℝ γ t` and `UniqueDiffWithinAt ℝ I t`,
 `curveTangentWithin γ I t = curveTangent γ t`. -/
 theorem curveTangentWithin_eq_curveTangent_of_uniqueDiffWithinAt {γ : ℝ → E}
     (hγ : DifferentiableAt ℝ γ t) (ht : UniqueDiffWithinAt ℝ I t) :
     curveTangentWithin γ I t = curveTangent γ t := by
   rw [curveTangentWithin_def, curveTangent_def, hγ.hasDerivAt.hasDerivWithinAt.derivWithin ht]
+
 theorem curveNormalAccelWithin_eq_curveNormalAccel_of_uniqueDiffOn {γ : ℝ → E}
     (hγ : ContDiff ℝ 3 γ) (hI : UniqueDiffOn ℝ I) (ht : t ∈ I) :
     curveNormalAccelWithin γ I t = curveNormalAccel γ t :=
   (frenet_bridges_of_eq (derivWithin_eqOn_of_uniqueDiffOn hI (hγ.differentiable (by norm_num)) ht)
     (derivWithin_derivWithin_eq_of_uniqueDiffOn hI (hγ.of_le (by norm_num)) ht)).1
+
 theorem frenetCurvatureWithin_eq_frenetCurvature_of_uniqueDiffOn {γ : ℝ → E}
     (hγ : ContDiff ℝ 3 γ) (hI : UniqueDiffOn ℝ I) (ht : t ∈ I) :
     frenetCurvatureWithin γ I t = frenetCurvature γ t :=
   (frenet_bridges_of_eq (derivWithin_eqOn_of_uniqueDiffOn hI (hγ.differentiable (by norm_num)) ht)
     (derivWithin_derivWithin_eq_of_uniqueDiffOn hI (hγ.of_le (by norm_num)) ht)).2.1
+
 theorem principalNormalWithin_eq_principalNormal_of_uniqueDiffOn {γ : ℝ → E}
     (hγ : ContDiff ℝ 3 γ) (hI : UniqueDiffOn ℝ I) (ht : t ∈ I) :
     principalNormalWithin γ I t = principalNormal γ t :=
   (frenet_bridges_of_eq (derivWithin_eqOn_of_uniqueDiffOn hI (hγ.differentiable (by norm_num)) ht)
     (derivWithin_derivWithin_eq_of_uniqueDiffOn hI (hγ.of_le (by norm_num)) ht)).2.2
+
 @[simp] lemma curveTangentWithin_univ : curveTangentWithin γ univ t = curveTangent γ t :=
   curveTangentWithin_eq_curveTangent_of_isOpen γ isOpen_univ (mem_univ t)
+
 @[simp] lemma curveNormalAccelWithin_univ :
     curveNormalAccelWithin γ univ t = curveNormalAccel γ t :=
   curveNormalAccelWithin_eq_curveNormalAccel_of_isOpen γ isOpen_univ (mem_univ t)
+
 @[simp] lemma frenetCurvatureWithin_univ : frenetCurvatureWithin γ univ t = frenetCurvature γ t :=
   frenetCurvatureWithin_eq_frenetCurvature_of_isOpen γ isOpen_univ (mem_univ t)
+
 @[simp] lemma principalNormalWithin_univ : principalNormalWithin γ univ t = principalNormal γ t :=
   principalNormalWithin_eq_principalNormal_of_isOpen γ isOpen_univ (mem_univ t)
 end Bridges
@@ -441,9 +512,11 @@ theorem curveBinormalWithin_eq_curveBinormal_of_mem_interior (ht : t ∈ interio
   rw [curveBinormalWithin_def, curveBinormal_eq_cross3,
     curveTangentWithin_eq_curveTangent_of_mem_interior γ ht,
     principalNormalWithin_eq_principalNormal_of_mem_interior γ ht]
+
 theorem curveBinormalWithin_eq_curveBinormal_of_isOpen (hI : IsOpen I) (ht : t ∈ I) :
     curveBinormalWithin γ I t = curveBinormal γ t :=
   curveBinormalWithin_eq_curveBinormal_of_mem_interior γ (hI.interior_eq.symm ▸ ht)
+
 theorem frenetTorsionWithin_eq_frenetTorsion_of_mem_interior (ht : t ∈ interior I) :
     frenetTorsionWithin γ I t = frenetTorsion γ t := by
   have hev : curveBinormalWithin γ I =ᶠ[𝓝 t] curveBinormal γ :=
@@ -453,9 +526,11 @@ theorem frenetTorsionWithin_eq_frenetTorsion_of_mem_interior (ht : t ∈ interio
     derivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp ht),
     derivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp ht), hev.deriv_eq,
     principalNormalWithin_eq_principalNormal_of_mem_interior γ ht]
+
 theorem frenetTorsionWithin_eq_frenetTorsion_of_isOpen (hI : IsOpen I) (ht : t ∈ I) :
     frenetTorsionWithin γ I t = frenetTorsion γ t :=
   frenetTorsionWithin_eq_frenetTorsion_of_mem_interior γ (hI.interior_eq.symm ▸ ht)
+
 theorem curveBinormalWithin_eq_curveBinormal_of_uniqueDiffOn {γ : ℝ → ℝ³}
     (hγ : ContDiff ℝ 3 γ) (hI : UniqueDiffOn ℝ I) (ht : t ∈ I) :
     curveBinormalWithin γ I t = curveBinormal γ t := by
@@ -463,6 +538,7 @@ theorem curveBinormalWithin_eq_curveBinormal_of_uniqueDiffOn {γ : ℝ → ℝ³
     curveTangentWithin_eq_curveTangent_of_uniqueDiffWithinAt
       ((hγ.differentiable (by norm_num)) t) (hI t ht),
     principalNormalWithin_eq_principalNormal_of_uniqueDiffOn hγ hI ht]
+
 theorem frenetTorsionWithin_eq_frenetTorsion_of_uniqueDiffOn {γ : ℝ → ℝ³}
     (hγ : ContDiff ℝ 3 γ) (hI : UniqueDiffOn ℝ I) (ht : t ∈ I) :
     frenetTorsionWithin γ I t = frenetTorsion γ t := by
@@ -476,8 +552,10 @@ theorem frenetTorsionWithin_eq_frenetTorsion_of_uniqueDiffOn {γ : ℝ → ℝ³
   have hB_deriv := ((hasDerivAt_curveBinormal hγ.contDiffAt hreg hacc).differentiableAt.hasDerivAt
     |>.hasDerivWithinAt.congr hB_eq (hB_eq ht)).derivWithin (hI t ht)
   rw [frenetTorsionWithin_def, frenetTorsion_def, hd_eq, hB_deriv, hN_eq]
+
 @[simp] lemma curveBinormalWithin_univ : curveBinormalWithin γ univ t = curveBinormal γ t :=
   curveBinormalWithin_eq_curveBinormal_of_isOpen γ isOpen_univ (mem_univ t)
+
 @[simp] lemma frenetTorsionWithin_univ : frenetTorsionWithin γ univ t = frenetTorsion γ t :=
   frenetTorsionWithin_eq_frenetTorsion_of_isOpen γ isOpen_univ (mem_univ t)
 end SpaceBridges
@@ -489,12 +567,14 @@ private lemma cross3_derivWithin_curveNormalAccelWithin (γ : ℝ → ℝ³) (I 
       cross3 (derivWithin γ I t) (derivWithin (derivWithin γ I) I t) := by
   rw [curveNormalAccelWithin_def, cross3_sub_right, cross3_smul_right, cross3_smul_right,
     cross3_self, smul_zero, smul_zero, sub_zero]
+
 /-- `‖γ'(t) × γ''(t)‖ = ‖γ'(t)‖ * ‖curveNormalAccelWithin γ I t‖`. -/
 theorem norm_cross3_derivWithin_eq_mul_norm_curveNormalAccelWithin (γ : ℝ → ℝ³) (I : Set ℝ)
     (t : ℝ) : ‖cross3 (derivWithin γ I t) (derivWithin (derivWithin γ I) I t)‖ =
       ‖derivWithin γ I t‖ * ‖curveNormalAccelWithin γ I t‖ := by
   rw [← cross3_derivWithin_curveNormalAccelWithin]
   exact norm_cross3_of_inner_eq_zero (inner_derivWithin_curveNormalAccelWithin γ I t)
+
 /-- Cross-product curvature formula: `κ_{γ, I}(t) = ‖γ'(t) × γ''(t)‖ / ‖γ'(t)‖ ^ 3`. -/
 theorem frenetCurvatureWithin_eq_norm_cross3_div (γ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     frenetCurvatureWithin γ I t =
@@ -503,6 +583,7 @@ theorem frenetCurvatureWithin_eq_norm_cross3_div (γ : ℝ → ℝ³) (I : Set �
   rw [frenetCurvatureWithin_def, norm_cross3_derivWithin_eq_mul_norm_curveNormalAccelWithin]
   by_cases hreg : derivWithin γ I t = 0; · simp [hreg]
   · have hn0 := norm_ne_zero_iff.mpr hreg; field_simp [hn0]
+
 /-- Cross-product binormal formula: `B_{γ, I}(t) = ‖γ'(t) × γ''(t)‖⁻¹ • (γ'(t) × γ''(t))`. -/
 theorem curveBinormalWithin_eq_cross3_deriv (γ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     curveBinormalWithin γ I t =
@@ -511,11 +592,13 @@ theorem curveBinormalWithin_eq_cross3_deriv (γ : ℝ → ℝ³) (I : Set ℝ) (
   rw [curveBinormalWithin_def, curveTangentWithin_def, principalNormalWithin_def,
     norm_cross3_derivWithin_eq_mul_norm_curveNormalAccelWithin, _root_.mul_inv_rev, mul_comm,
     cross3_smul_left, cross3_smul_right, smul_smul, cross3_derivWithin_curveNormalAccelWithin]
+
 private lemma curveNormalAccelWithin_ne_zero_of_nonDegenerate {I : Set ℝ} {γ : ℝ → ℝ³}
     (hγ : IsNonDegenerateCurveOn I γ) {t : ℝ} (ht : t ∈ I) :
     curveNormalAccelWithin γ I t ≠ 0 := fun hacc ↦ by
   have hn := norm_cross3_derivWithin_eq_mul_norm_curveNormalAccelWithin γ I t
   rw [hacc, norm_zero, mul_zero, norm_eq_zero] at hn; exact hγ.2 t ht hn
+
 /-- On a non-degenerate curve on `I`, `0 < frenetCurvatureWithin γ I t` for all `t ∈ I`. -/
 theorem frenetCurvatureWithin_pos {I : Set ℝ} {γ : ℝ → ℝ³}
     (hγ : IsNonDegenerateCurveOn I γ) {t : ℝ} (ht : t ∈ I) :
@@ -523,6 +606,7 @@ theorem frenetCurvatureWithin_pos {I : Set ℝ} {γ : ℝ → ℝ³}
   rw [frenetCurvatureWithin_def]
   exact mul_pos (inv_pos.mpr (pow_pos (norm_pos_iff.mpr (hγ.isRegularCurveWithin.2 t ht)) 2))
     (norm_pos_iff.mpr (curveNormalAccelWithin_ne_zero_of_nonDegenerate hγ ht))
+
 /-- On a non-degenerate curve on `I`, `(T_{γ, I}(t), N_{γ, I}(t), B_{γ, I}(t))` is a
 right-handed orthonormal frame at every `t ∈ I`. -/
 theorem isRightHandedFrame3_frenetWithin {I : Set ℝ} {γ : ℝ → ℝ³}
@@ -543,21 +627,25 @@ private lemma contDiffOn_cross3 {f g : ℝ → ℝ³} {I : Set ℝ}
   · simpa [cross3_apply_zero] using ((hfi 1).mul (hgi 2)).sub ((hfi 2).mul (hgi 1))
   · simpa [cross3_apply_one] using ((hfi 2).mul (hgi 0)).sub ((hfi 0).mul (hgi 2))
   · simpa [cross3_apply_two] using ((hfi 0).mul (hgi 1)).sub ((hfi 1).mul (hgi 0))
+
 private lemma contDiffOn_norm_of_ne_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f : ℝ → E} {I : Set ℝ} (hf : ContDiffOn ℝ ∞ f I) (h0 : ∀ t ∈ I, f t ≠ 0) :
     ContDiffOn ℝ ∞ (fun t ↦ ‖f t‖) I := by
   refine ((hf.inner ℝ hf).sqrt fun t ht ↦ ?_).congr fun _ _ ↦ by
     rw [real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
   rw [real_inner_self_eq_norm_sq]; exact pow_ne_zero 2 (norm_ne_zero_iff.mpr (h0 t ht))
+
 private lemma contDiffOn_inv_norm_smul {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f : ℝ → E} {I : Set ℝ} (hf : ContDiffOn ℝ ∞ f I) (h0 : ∀ t ∈ I, f t ≠ 0) :
     ContDiffOn ℝ ∞ (fun t ↦ ‖f t‖⁻¹ • f t) I :=
   ((contDiffOn_norm_of_ne_zero hf h0).inv fun t ht ↦ norm_ne_zero_iff.mpr (h0 t ht)).smul hf
+
 private lemma contDiffOn_inv_norm_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f : ℝ → E} {I : Set ℝ} (hf : ContDiffOn ℝ ∞ f I) (h0 : ∀ t ∈ I, f t ≠ 0) :
     ContDiffOn ℝ ∞ (fun t ↦ (‖f t‖ ^ 2)⁻¹) I :=
   ((hf.inner ℝ hf).congr fun _ _ ↦ (real_inner_self_eq_norm_sq _).symm).inv fun t ht ↦
     pow_ne_zero 2 (norm_ne_zero_iff.mpr (h0 t ht))
+
 private lemma inner_derivWithin_eq_zero_of_norm_eq_one {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {f : ℝ → E} {f' : E} {I : Set ℝ} {t : ℝ}
     (hu : UniqueDiffWithinAt ℝ I t) (hf : HasDerivWithinAt f f' I t)
@@ -567,6 +655,7 @@ private lemma inner_derivWithin_eq_zero_of_norm_eq_one {E : Type*} [NormedAddCom
       (fun s hs ↦ by rw [real_inner_self_eq_norm_sq, hnorm s hs, one_pow])
       (by rw [real_inner_self_eq_norm_sq, hnorm t htI, one_pow]))
   linarith [real_inner_comm f' (f t)]
+
 private lemma hasDerivWithinAt_inv_norm_smul {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {f : ℝ → E} {f' : E} {I : Set ℝ} {t : ℝ}
     (hf : HasDerivWithinAt f f' I t) (h0 : f t ≠ 0) :
@@ -583,6 +672,7 @@ private lemma hasDerivWithinAt_inv_norm_smul {E : Type*} [NormedAddCommGroup E]
   refine ((hnorm.inv hn0).smul hf).congr_deriv ?_
   rw [smul_sub, smul_smul, smul_smul, sub_eq_add_neg, ← neg_smul, real_inner_comm (f t)]
   congr 2; field_simp [hn0]
+
 private lemma hasDerivWithinAt_cross3 {f g : ℝ → ℝ³} {f' g' : ℝ³} {I : Set ℝ} {t : ℝ}
     (hf : HasDerivWithinAt f f' I t) (hg : HasDerivWithinAt g g' I t) :
     HasDerivWithinAt (fun s ↦ cross3 (f s) (g s)) (cross3 f' (g t) + cross3 (f t) g') I t := by
@@ -600,6 +690,7 @@ private lemma hasDerivWithinAt_cross3 {f g : ℝ → ℝ³} {f' g' : ℝ³} {I :
     exact (((hfi 2).mul (hgi 0)).sub ((hfi 0).mul (hgi 2))).congr_deriv (by ring)
   · simp only [Fin.reduceFinMk, Fin.isValue, PiLp.add_apply, cross3_apply_two]
     exact (((hfi 0).mul (hgi 1)).sub ((hfi 1).mul (hgi 0))).congr_deriv (by ring)
+
 private lemma derivWithin2_eq_tan_add_normal {I : Set ℝ} {γ : ℝ → ℝ³}
     (hγ : IsNonDegenerateCurveOn I γ) {s : ℝ} (hs : s ∈ I) :
     derivWithin (derivWithin γ I) I s =
@@ -641,6 +732,7 @@ theorem contDiffOn_curveTangentWithin : ContDiffOn ℝ ∞ (curveTangentWithin �
   rw [show curveTangentWithin γ I = _ from funext (curveTangentWithin_def γ I)]
   exact contDiffOn_inv_norm_smul (hγ.1.derivWithin (m := ∞) hI.uniqueDiffOn (by simp))
     hγ.isRegularCurveWithin.2
+
 /-- The within-interval Frenet curvature `frenetCurvatureWithin γ I` is `ContDiffOn ℝ ∞` on `I`. -/
 theorem contDiffOn_frenetCurvatureWithin : ContDiffOn ℝ ∞ (frenetCurvatureWithin γ I) I := by
   rw [show frenetCurvatureWithin γ I = _ from funext (frenetCurvatureWithin_def γ I)]
@@ -648,16 +740,19 @@ theorem contDiffOn_frenetCurvatureWithin : ContDiffOn ℝ ∞ (frenetCurvatureWi
     hγ.isRegularCurveWithin.2).mul (contDiffOn_norm_of_ne_zero
     (contDiffOn_curveNormalAccelWithin hI hγ)
     fun t ht ↦ curveNormalAccelWithin_ne_zero_of_nonDegenerate hγ ht)
+
 /-- The within-interval principal normal `principalNormalWithin γ I` is `ContDiffOn ℝ ∞` on `I`. -/
 theorem contDiffOn_principalNormalWithin : ContDiffOn ℝ ∞ (principalNormalWithin γ I) I := by
   rw [show principalNormalWithin γ I = _ from funext (principalNormalWithin_def γ I)]
   exact contDiffOn_inv_norm_smul (contDiffOn_curveNormalAccelWithin hI hγ)
     fun t ht ↦ curveNormalAccelWithin_ne_zero_of_nonDegenerate hγ ht
+
 /-- The within-interval binormal `curveBinormalWithin γ I` is `ContDiffOn ℝ ∞` on `I`. -/
 theorem contDiffOn_curveBinormalWithin : ContDiffOn ℝ ∞ (curveBinormalWithin γ I) I := by
   rw [show curveBinormalWithin γ I = _ from funext (curveBinormalWithin_def γ I)]
   exact contDiffOn_cross3 (contDiffOn_curveTangentWithin hI hγ)
     (contDiffOn_principalNormalWithin hI hγ)
+
 /-- The within-interval Frenet torsion `frenetTorsionWithin γ I` is `ContDiffOn ℝ ∞` on `I`. -/
 theorem contDiffOn_frenetTorsionWithin : ContDiffOn ℝ ∞ (frenetTorsionWithin γ I) I := by
   have hd1 := hγ.1.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)
@@ -666,6 +761,7 @@ theorem contDiffOn_frenetTorsionWithin : ContDiffOn ℝ ∞ (frenetTorsionWithin
   exact ((contDiffOn_norm_of_ne_zero hd1 hγ.isRegularCurveWithin.2).inv
     fun t ht ↦ norm_ne_zero_iff.mpr (hγ.isRegularCurveWithin.2 t ht)).neg.mul
     (hB'.inner ℝ (contDiffOn_principalNormalWithin hI hγ))
+
 /-- **First Frenet–Serret equation on an interval** (`HasDerivWithinAt` form). -/
 theorem hasDerivWithinAt_curveTangentWithin {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (curveTangentWithin γ I)
@@ -682,11 +778,13 @@ theorem hasDerivWithinAt_curveTangentWithin {t : ℝ} (ht : t ∈ I) :
   have ha0 := norm_ne_zero_iff.mpr (curveNormalAccelWithin_ne_zero_of_nonDegenerate hγ ht)
   rw [frenetCurvatureWithin_def, principalNormalWithin_def, smul_smul]; congr 1
   field_simp [hn0, ha0]
+
 /-- **First Frenet–Serret equation on an interval** (`derivWithin` form). -/
 theorem derivWithin_curveTangentWithin {t : ℝ} (ht : t ∈ I) :
     derivWithin (curveTangentWithin γ I) I t =
       (‖derivWithin γ I t‖ * frenetCurvatureWithin γ I t) • principalNormalWithin γ I t :=
   (hasDerivWithinAt_curveTangentWithin hI hγ ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- **Third Frenet–Serret equation on an interval** (`HasDerivWithinAt` form). -/
 theorem hasDerivWithinAt_curveBinormalWithin {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (curveBinormalWithin γ I)
@@ -708,11 +806,13 @@ theorem hasDerivWithinAt_curveBinormalWithin {t : ℝ} (ht : t ∈ I) :
     rw [frenetTorsionWithin_def]; field_simp [norm_ne_zero_iff.mpr (hγ.isRegularCurveWithin.2 t ht)]
   exact hB_has.congr_deriv ((isRightHandedFrame3_frenetWithin hγ ht).db_eq_neg_tau_smul_n
     hTB' hBB' hτ)
+
 /-- **Third Frenet–Serret equation on an interval** (`derivWithin` form). -/
 theorem derivWithin_curveBinormalWithin {t : ℝ} (ht : t ∈ I) :
     derivWithin (curveBinormalWithin γ I) I t =
       -(‖derivWithin γ I t‖ * frenetTorsionWithin γ I t) • principalNormalWithin γ I t :=
   (hasDerivWithinAt_curveBinormalWithin hI hγ ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- **Second Frenet–Serret equation on an interval** (`HasDerivWithinAt` form). -/
 theorem hasDerivWithinAt_principalNormalWithin {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (principalNormalWithin γ I)
@@ -726,12 +826,14 @@ theorem hasDerivWithinAt_principalNormalWithin {t : ℝ} (ht : t ∈ I) :
     ((isRightHandedFrame3_frenetWithin hγ ht).dn_eq_neg_kappa_smul_t_add_tau_smul_b
       (κ := ‖derivWithin γ I t‖ * frenetCurvatureWithin γ I t)
       (τ := ‖derivWithin γ I t‖ * frenetTorsionWithin γ I t) rfl rfl rfl)
+
 /-- **Second Frenet–Serret equation on an interval** (`derivWithin` form). -/
 theorem derivWithin_principalNormalWithin {t : ℝ} (ht : t ∈ I) :
     derivWithin (principalNormalWithin γ I) I t =
       -(‖derivWithin γ I t‖ * frenetCurvatureWithin γ I t) • curveTangentWithin γ I t +
         (‖derivWithin γ I t‖ * frenetTorsionWithin γ I t) • curveBinormalWithin γ I t :=
   (hasDerivWithinAt_principalNormalWithin hI hγ ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- **Arbitrary-speed Frenet–Serret equations on an interval**. -/
 theorem frenet_serret_within_equations {t : ℝ} (ht : t ∈ I) :
     derivWithin (curveTangentWithin γ I) I t =
@@ -819,6 +921,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {I : Set �
 theorem curveTangentWithin_of_isUnitSpeedOn (hunit : IsUnitSpeedOn I γ) {s : ℝ} (hs : s ∈ I) :
     curveTangentWithin γ I s = derivWithin γ I s := by
   rw [curveTangentWithin_def, hunit s hs, inv_one, one_smul]
+
 /-- For a `C^∞` unit-speed curve on `I`, `γ''(s)` is orthogonal to `γ'(s)` on `I`. -/
 theorem inner_derivWithin_derivWithin_of_isUnitSpeedOn (hI : IsNontrivialInterval I)
     (hγ : ContDiffOn ℝ ∞ γ I) (hunit : IsUnitSpeedOn I γ) {s : ℝ} (hs : s ∈ I) :
@@ -826,11 +929,13 @@ theorem inner_derivWithin_derivWithin_of_isUnitSpeedOn (hI : IsNontrivialInterva
   inner_derivWithin_eq_zero_of_norm_eq_one (hI.uniqueDiffOn s hs)
     (((hγ.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)).differentiableOn
       (by simp)) s hs).hasDerivWithinAt hunit hs
+
 /-- For a `C^∞` unit-speed curve on `I`, `curveNormalAccelWithin γ I s = γ''(s)`. -/
 theorem curveNormalAccelWithin_of_isUnitSpeedOn (hI : IsNontrivialInterval I)
     (hγ : ContDiffOn ℝ ∞ γ I) (hunit : IsUnitSpeedOn I γ) {s : ℝ} (hs : s ∈ I) :
     curveNormalAccelWithin γ I s = derivWithin (derivWithin γ I) I s := by
   simp [curveNormalAccelWithin_def, inner_derivWithin_derivWithin_of_isUnitSpeedOn hI hγ hunit hs]
+
 /-- For a `C^∞` unit-speed curve on `I`, `frenetCurvatureWithin γ I s = ‖γ''(s)‖`. -/
 theorem frenetCurvatureWithin_of_isUnitSpeedOn (hI : IsNontrivialInterval I)
     (hγ : ContDiffOn ℝ ∞ γ I) (hunit : IsUnitSpeedOn I γ) {s : ℝ} (hs : s ∈ I) :
@@ -870,6 +975,7 @@ theorem eq_or_neg_const_on_interval {E : Type*} [NormedAddCommGroup E] [NormedSp
   rcases isClopen_iff.mp ⟨hA_cl, isClosed_compl_iff.mp (hA_compl ▸ hB_cl)⟩ with hA | hA
   · exact Or.inr fun t ht ↦ by change (⟨t, ht⟩ : I) ∈ B; rw [← hA_compl, hA]; simp
   · exact Or.inl fun t ht ↦ by change (⟨t, ht⟩ : I) ∈ A; rw [hA]; trivial
+
 private lemma exists_angle_at_point {a b : ℝ} (hab : a ^ 2 + b ^ 2 = 1) :
     ∃ θ₀ : ℝ, Real.cos θ₀ = a ∧ Real.sin θ₀ = b := by
   have ha_lo : -1 ≤ a := by nlinarith [sq_nonneg b]
@@ -928,6 +1034,7 @@ theorem exists_smooth_angle_on_interval {I : Set ℝ} (hI : IsNontrivialInterval
     u t * Real.cos_sq_add_sin_sq (θ t);
     linear_combination Real.sin (θ t) * hct + Real.cos (θ t) * hst -
     v t * Real.cos_sq_add_sin_sq (θ t)]
+
 /-- **Smooth $SO(2)$ frame rotation lifting on intervals**: given two `ContDiffOn ℝ ∞`
 right-handed frames `(e₁, e₂, e₃)` and `(f₁, f₂, f₃)` on `I` with `e₃ t = f₃ t` for all `t ∈ I`,
 there exists a `ContDiffOn ℝ ∞` angle `θ : ℝ → ℝ` on `I` rotating `(e₁, e₂)` onto `(f₁, f₂)`. -/
@@ -959,7 +1066,9 @@ theorem exists_smooth_frame_rotation_on_interval {I : Set ℝ} (hI : IsNontrivia
     _ = Real.cos (θ t) • e₂ t - Real.sin (θ t) • (-e₁ t) := by
         rw [cross3_sub_right, cross3_smul_right, cross3_smul_right, het.cross3_b_t, het.cross3_b_n]
     _ = Real.sin (θ t) • e₁ t + Real.cos (θ t) • e₂ t := by rw [smul_neg, sub_neg_eq_add, add_comm]
+
 /-! #### Positive and Negative Witnesses -/
+
 /-- For every `r > 0` and `h : ℝ`, `circularHelix r h` is non-degenerate on `Set.univ`. -/
 theorem isNonDegenerateCurveOn_circularHelix {r : ℝ} (hr : 0 < r) (h : ℝ) :
     IsNonDegenerateCurveOn univ (circularHelix r h) := by
@@ -968,18 +1077,22 @@ theorem isNonDegenerateCurveOn_circularHelix {r : ℝ} (hr : 0 < r) (h : ℝ) :
     by rw [frenetCurvature_circularHelix hr]; positivity)
   simpa [derivWithin_univ, cross3_def] using
     (curveNormalAccel_ne_zero_iff_crossProduct_ne_zero hreg).mp hacc
+
 /-- Concrete positive witness: `circularHelix 1 1` is non-degenerate on `Set.univ`. -/
 theorem isNonDegenerateCurveOn_circularHelix_one_one :
     IsNonDegenerateCurveOn univ (circularHelix 1 1) :=
   isNonDegenerateCurveOn_circularHelix zero_lt_one 1
+
 /-- Negative witness: no constant curve on a nonempty set `I` is regular on `I`. -/
 theorem not_isRegularCurveWithin_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {I : Set ℝ} (hI : I.Nonempty) (x : E) : ¬ IsRegularCurveWithin I (fun _ ↦ x) := fun hreg ↦ by
   obtain ⟨t, ht⟩ := hI; exact hreg.2 t ht (by simp)
+
 /-- Negative witness: no constant space curve on a nonempty set `I` is non-degenerate on `I`. -/
 theorem not_isNonDegenerateCurveOn_const {I : Set ℝ} (hI : I.Nonempty) (x : ℝ³) :
     ¬ IsNonDegenerateCurveOn I (fun _ ↦ x) := fun hnd ↦
   not_isRegularCurveWithin_const hI x hnd.isRegularCurveWithin
+
 /-- Negative witness: no constant curve on a nonempty set `I` has unit speed on `I`. -/
 theorem not_isUnitSpeedOn_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {I : Set ℝ} (hI : I.Nonempty) (x : E) : ¬ IsUnitSpeedOn I (fun _ ↦ x) := fun hunit ↦ by

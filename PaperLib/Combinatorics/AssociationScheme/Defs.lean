@@ -39,12 +39,16 @@ namespace AssociationScheme
 
 /-- The square all-ones matrix $J_X \in \mathrm{Mat}_{X \times X}(R)$ with every entry $1$. -/
 def allOnes (X R : Type*) [One R] : Matrix X X R := Matrix.of fun _ _ ↦ 1
+
 /-- Definitional unfolding of `AssociationScheme.allOnes`. -/
 lemma allOnes_def (X R : Type*) [One R] : allOnes X R = Matrix.of fun _ _ ↦ 1 := rfl
+
 /-- Every entry of `AssociationScheme.allOnes X R` equals `1`. -/
 @[simp, grind =] lemma allOnes_apply (X R : Type*) [One R] (x y : X) : allOnes X R x y = 1 := rfl
+
 /-- `AssociationScheme.allOnes` is invariant under transpose. -/
 @[simp] lemma transpose_allOnes (X R : Type*) [One R] : (allOnes X R)ᵀ = allOnes X R := by ext; rfl
+
 /-- `AssociationScheme.allOnes` is invariant under conjugate transpose over a `StarRing`. -/
 @[simp] lemma conjTranspose_allOnes (X R : Type*) [Semiring R] [StarRing R] :
     (allOnes X R)ᴴ = allOnes X R := by ext; simp [allOnes]
@@ -53,28 +57,36 @@ section ZeroOne
 variable {m n X R : Type*}
 /-- A matrix $M$ is a $\{0, 1\}$-matrix if every entry equals $0$ or $1$. -/
 def IsZeroOneMatrix [Zero R] [One R] (M : Matrix m n R) : Prop := ∀ x y, M x y = 0 ∨ M x y = 1
+
 /-- Definitional unfolding of `AssociationScheme.IsZeroOneMatrix`. -/
 lemma isZeroOneMatrix_def [Zero R] [One R] (M : Matrix m n R) :
     IsZeroOneMatrix M = (∀ x y, M x y = 0 ∨ M x y = 1) := rfl
+
 /-- Entrywise characterization of `AssociationScheme.IsZeroOneMatrix`. -/
 @[simp, grind =] lemma isZeroOneMatrix_iff [Zero R] [One R] {M : Matrix m n R} :
     IsZeroOneMatrix M ↔ ∀ x y, M x y = 0 ∨ M x y = 1 := Iff.rfl
+
 /-- The zero matrix is a $\{0, 1\}$-matrix. -/
 lemma IsZeroOneMatrix.zero [Zero R] [One R] : IsZeroOneMatrix (0 : Matrix m n R) :=
   fun _ _ ↦ Or.inl rfl
+
 /-- The all-ones matrix is a $\{0, 1\}$-matrix. -/
 lemma IsZeroOneMatrix.allOnes (X R : Type*) [Zero R] [One R] : IsZeroOneMatrix (allOnes X R) :=
   fun _ _ ↦ Or.inr rfl
+
 /-- The identity matrix is a $\{0, 1\}$-matrix. -/
 lemma IsZeroOneMatrix.one [Zero R] [One R] [DecidableEq X] : IsZeroOneMatrix (1 : Matrix X X R) :=
   fun x y ↦ if h : x = y then h ▸ Or.inr (Matrix.one_apply_eq x) else Or.inl (Matrix.one_apply_ne h)
+
 /-- The transpose of a $\{0, 1\}$-matrix is a $\{0, 1\}$-matrix. -/
 lemma IsZeroOneMatrix.transpose [Zero R] [One R] {M : Matrix m n R} (hM : IsZeroOneMatrix M) :
     IsZeroOneMatrix Mᵀ := fun x y ↦ hM y x
+
 /-- For any $\{0, 1\}$-matrix over a `StarRing`, conjugate transpose agrees with transpose. -/
 lemma IsZeroOneMatrix.conjTranspose_eq_transpose [Semiring R] [StarRing R] {M : Matrix m n R}
     (hM : IsZeroOneMatrix M) : Mᴴ = Mᵀ := by
   ext x y; rcases hM y x with h0 | h1 <;> simp [Matrix.conjTranspose_apply, *]
+
 /-- Every entry of a $\{0, 1\}$-matrix is idempotent under multiplication. -/
 lemma IsZeroOneMatrix.mul_self_entry [MulZeroOneClass R] {M : Matrix m n R}
     (hM : IsZeroOneMatrix M) (x : m) (y : n) : M x y * M x y = M x y := by
@@ -86,6 +98,7 @@ lemma exists_isZeroOneMatrix : ∃ (X : Type) (_ : Nontrivial X) (M : Matrix X X
     M ≠ 0 ∧ M ≠ allOnes X ℂ ∧ IsZeroOneMatrix M :=
   ⟨Fin 2, inferInstance, 1, fun h ↦ by simpa using congr_fun (congr_fun h 0) 0,
     fun h ↦ by simpa using congr_fun (congr_fun h 0) 1, IsZeroOneMatrix.one⟩
+
 /-- On $\mathrm{Fin}\,2$, the scalar matrix $2 I_2$ over $\mathbb{C}$ is not a $\{0, 1\}$-matrix. -/
 lemma exists_not_isZeroOneMatrix :
     ∃ (X : Type) (_ : Nontrivial X) (M : Matrix X X ℂ), ¬ IsZeroOneMatrix M :=
@@ -158,36 +171,45 @@ variable {X R : Type*}
 /-- Definitional unfolding of `AssociationScheme.relAdjMatrix`. -/
 lemma relAdjMatrix_def (R : Type*) [Zero R] [One R] (r : Set (X × X)) : relAdjMatrix R r =
     Matrix.of fun x y ↦ @ite R ((x, y) ∈ r) (Classical.propDecidable _) 1 0 := rfl
+
 /-- Entrywise evaluation of `AssociationScheme.relAdjMatrix`. -/
 lemma relAdjMatrix_apply [Zero R] [One R] (r : Set (X × X)) (x y : X) :
     relAdjMatrix R r x y = @ite R ((x, y) ∈ r) (Classical.propDecidable _) 1 0 := rfl
+
 /-- The `(x, y)`-entry of `relAdjMatrix R r` is `1` when `(x, y) ∈ r`. -/
 @[simp] lemma relAdjMatrix_apply_of_mem [Zero R] [One R] {r : Set (X × X)} {x y : X}
     (h : (x, y) ∈ r) : relAdjMatrix R r x y = 1 := by simp [relAdjMatrix_apply, h]
+
 /-- The `(x, y)`-entry of `relAdjMatrix R r` is `0` when `(x, y) ∉ r`. -/
 @[simp] lemma relAdjMatrix_apply_of_notMem [Zero R] [One R] {r : Set (X × X)} {x y : X}
     (h : (x, y) ∉ r) : relAdjMatrix R r x y = 0 := by simp [relAdjMatrix_apply, h]
+
 /-- Every `AssociationScheme.relAdjMatrix R r` is a $\{0, 1\}$-matrix. -/
 lemma isZeroOneMatrix_relAdjMatrix [Zero R] [One R] (r : Set (X × X)) :
     IsZeroOneMatrix (relAdjMatrix R r) := fun x y ↦ by
   by_cases h : (x, y) ∈ r
   · exact Or.inr (relAdjMatrix_apply_of_mem h)
   · exact Or.inl (relAdjMatrix_apply_of_notMem h)
+
 /-- Transposing `relAdjMatrix R r` swaps the relation `r` via `Prod.swap ⁻¹' r`. -/
 @[simp] lemma transpose_relAdjMatrix [Zero R] [One R] (r : Set (X × X)) :
     (relAdjMatrix R r)ᵀ = relAdjMatrix R (Prod.swap ⁻¹' r) := rfl
 
 /-- The binary relation $\{(x, y) \in X \times X \mid M_{x, y} = 1\}$ of $1$-entries of $M$. -/
 def matrixRel [One R] (M : Matrix X X R) : Set (X × X) := {p : X × X | M p.1 p.2 = 1}
+
 /-- Definitional unfolding of `AssociationScheme.matrixRel`. -/
 lemma matrixRel_def [One R] (M : Matrix X X R) : matrixRel M = {p : X × X | M p.1 p.2 = 1} := rfl
+
 /-- Membership characterization of `AssociationScheme.matrixRel`. -/
 @[simp, grind =] lemma mem_matrixRel_iff [One R] {M : Matrix X X R} {x y : X} :
     (x, y) ∈ matrixRel M ↔ M x y = 1 := Iff.rfl
+
 /-- Extracting the relation of `relAdjMatrix R r` recovers `r` whenever `(1 : R) ≠ 0`. -/
 @[simp] lemma matrixRel_relAdjMatrix [Zero R] [One R] [NeZero (1 : R)] (r : Set (X × X)) :
     matrixRel (relAdjMatrix R r) = r := by
   ext ⟨x, y⟩; by_cases h : (x, y) ∈ r <;> simp [h, (NeZero.ne (1 : R)).symm]
+
 /-- Recovering a $\{0, 1\}$-matrix from its `1`-entry relation `matrixRel M`. -/
 lemma IsZeroOneMatrix.relAdjMatrix_matrixRel [Zero R] [One R] {M : Matrix X X R}
     (hM : IsZeroOneMatrix M) : relAdjMatrix R (matrixRel M) = M := Matrix.ext fun x y ↦ by
@@ -201,14 +223,17 @@ noncomputable def relAdjMatrixEquiv (X R : Type*) [Zero R] [One R] [NeZero (1 : 
     Set (X × X) ≃ {M : Matrix X X R // IsZeroOneMatrix M} :=
   ⟨fun r ↦ ⟨relAdjMatrix R r, isZeroOneMatrix_relAdjMatrix r⟩, fun M ↦ matrixRel M.1,
     matrixRel_relAdjMatrix, fun M ↦ Subtype.ext M.2.relAdjMatrix_matrixRel⟩
+
 /-- Definitional unfolding of `AssociationScheme.relAdjMatrixEquiv`. -/
 lemma relAdjMatrixEquiv_def (X R : Type*) [Zero R] [One R] [NeZero (1 : R)] :
     relAdjMatrixEquiv X R = ⟨fun r ↦ ⟨relAdjMatrix R r, isZeroOneMatrix_relAdjMatrix r⟩,
       fun M ↦ matrixRel M.1, matrixRel_relAdjMatrix,
       fun M ↦ Subtype.ext M.2.relAdjMatrix_matrixRel⟩ := rfl
+
 /-- Underlying matrix coercion of `AssociationScheme.relAdjMatrixEquiv`. -/
 @[simp, grind =] lemma relAdjMatrixEquiv_apply_coe (X R : Type*) [Zero R] [One R] [NeZero (1 : R)]
     (r : Set (X × X)) : (relAdjMatrixEquiv X R r : Matrix X X R) = relAdjMatrix R r := rfl
+
 /-- Inverse evaluation of `AssociationScheme.relAdjMatrixEquiv` equals `matrixRel`. -/
 @[simp, grind =] lemma relAdjMatrixEquiv_symm_apply (X R : Type*) [Zero R] [One R] [NeZero (1 : R)]
     (M : {M : Matrix X X R // IsZeroOneMatrix M}) :
@@ -218,9 +243,11 @@ private lemma relAdjMatrix_ne_zero {X : Type*} {r : Set (X × X)} (hr : r.Nonemp
     relAdjMatrix ℂ r ≠ 0 := fun h0 ↦ by
   obtain ⟨⟨x, y⟩, hxy⟩ := hr
   exact one_ne_zero ((relAdjMatrix_apply_of_mem hxy).symm.trans (congr_fun (congr_fun h0 x) y))
+
 private lemma relAdjMatrix_eq_one_of_eq_diag {X : Type*} [DecidableEq X] {r : Set (X × X)}
     (hr : r = {p : X × X | p.1 = p.2}) : relAdjMatrix ℂ r = 1 :=
   Matrix.ext fun x y ↦ by by_cases hxy : x = y <;> simp [hr, hxy, Matrix.one_apply]
+
 private lemma sum_relAdjMatrix_eq_allOnes {X I : Type*} [Fintype I] {R : I → Set (X × X)}
     (hpart : ∀ x y, ∃! i, (x, y) ∈ R i) : ∑ i, relAdjMatrix ℂ (R i) = allOnes X ℂ :=
   Matrix.ext fun x y ↦ by
@@ -229,10 +256,12 @@ private lemma sum_relAdjMatrix_eq_allOnes {X I : Type*} [Fintype I] {R : I → S
     · exact relAdjMatrix_apply_of_mem hk
     · exact fun m _ hmk ↦ relAdjMatrix_apply_of_notMem fun hm ↦ hmk (huniq m hm)
     · exact fun habs ↦ False.elim (habs (Finset.mem_univ k))
+
 private lemma card_toFinset_toFinite_eq_natCard {α : Type*} [Finite α] (s : Set α) :
     (Set.toFinite s).toFinset.card = Nat.card s := by
   cases nonempty_fintype α; classical
   rw [Set.Finite.toFinset_eq_toFinset, Set.toFinset_card, Fintype.card_eq_nat_card]
+
 private lemma relAdjMatrix_mul_apply_eq_card {X : Type*} [Fintype X]
     (r s : Set (X × X)) (x y : X) :
     (relAdjMatrix ℂ r * relAdjMatrix ℂ s) x y =
@@ -254,6 +283,7 @@ def IsRelAssociationScheme (i₀ : I) (R : I → Set (X × X)) : Prop :=
   (∀ i, ∃ i', Prod.swap ⁻¹' (R i) = R i') ∧
   (∀ i j k, ∃ p : ℕ, ∀ x y, (x, y) ∈ R k →
     (Set.toFinite {z : X | (x, z) ∈ R i ∧ (z, y) ∈ R j}).toFinset.card = p)
+
 /-- Unfolding characterization of `IsRelAssociationScheme`. -/
 @[simp, grind =] lemma isRelAssociationScheme_iff {i₀ : I} {R : I → Set (X × X)} :
     IsRelAssociationScheme i₀ R ↔ (∀ i, (R i).Nonempty) ∧ (∀ x y, ∃! i, (x, y) ∈ R i) ∧
@@ -266,6 +296,7 @@ def IsCommRelAssociationScheme (i₀ : I) (R : I → Set (X × X)) : Prop :=
   IsRelAssociationScheme i₀ R ∧
   ∀ i j x y, (Set.toFinite {z : X | (x, z) ∈ R i ∧ (z, y) ∈ R j}).toFinset.card =
     (Set.toFinite {z : X | (x, z) ∈ R j ∧ (z, y) ∈ R i}).toFinset.card
+
 /-- Unfolding characterization of `IsCommRelAssociationScheme`. -/
 @[simp, grind =] lemma isCommRelAssociationScheme_iff {i₀ : I} {R : I → Set (X × X)} :
     IsCommRelAssociationScheme i₀ R ↔ IsRelAssociationScheme i₀ R ∧
@@ -275,6 +306,7 @@ def IsCommRelAssociationScheme (i₀ : I) (R : I → Set (X × X)) : Prop :=
 /-- Symmetric binary-relation association scheme on a finite vertex set $X$. -/
 def IsSymmRelAssociationScheme (i₀ : I) (R : I → Set (X × X)) : Prop :=
   IsRelAssociationScheme i₀ R ∧ ∀ i, Prod.swap ⁻¹' (R i) = R i
+
 /-- Unfolding characterization of `IsSymmRelAssociationScheme`. -/
 @[simp, grind =] lemma isSymmRelAssociationScheme_iff {i₀ : I} {R : I → Set (X × X)} :
     IsSymmRelAssociationScheme i₀ R ↔
@@ -290,6 +322,7 @@ variable {X I J : Type*} [Fintype X] [DecidableEq X] [Fintype I] [Fintype J]
 def IsAssociationScheme (i₀ : I) (A : I → Matrix X X ℂ) : Prop :=
   (∀ i, IsZeroOneMatrix (A i)) ∧ (∀ i, A i ≠ 0) ∧ A i₀ = 1 ∧ ∑ i, A i = allOnes X ℂ ∧
   (∀ i, ∃ i', (A i)ᵀ = A i') ∧ (∀ i j, ∃ p : I → ℂ, A i * A j = ∑ k, p k • A k)
+
 /-- Unfolding characterization of `IsAssociationScheme`. -/
 @[simp, grind =] lemma isAssociationScheme_iff {i₀ : I} {A : I → Matrix X X ℂ} :
     IsAssociationScheme i₀ A ↔ (∀ i, IsZeroOneMatrix (A i)) ∧ (∀ i, A i ≠ 0) ∧ A i₀ = 1 ∧
@@ -299,6 +332,7 @@ def IsAssociationScheme (i₀ : I) (A : I → Matrix X X ℂ) : Prop :=
 /-- A finite association scheme $(A_i)_{i \in I}$ is *commutative* if $A_i A_j = A_j A_i$. -/
 def IsCommAssociationScheme (i₀ : I) (A : I → Matrix X X ℂ) : Prop :=
   IsAssociationScheme i₀ A ∧ ∀ i j, A i * A j = A j * A i
+
 /-- Unfolding characterization of `IsCommAssociationScheme`. -/
 @[simp, grind =] lemma isCommAssociationScheme_iff {i₀ : I} {A : I → Matrix X X ℂ} :
     IsCommAssociationScheme i₀ A ↔
@@ -307,6 +341,7 @@ def IsCommAssociationScheme (i₀ : I) (A : I → Matrix X X ℂ) : Prop :=
 /-- A finite association scheme $(A_i)_{i \in I}$ is *symmetric* if every $A_i$ is symmetric. -/
 def IsSymmAssociationScheme (i₀ : I) (A : I → Matrix X X ℂ) : Prop :=
   IsAssociationScheme i₀ A ∧ ∀ i, (A i).IsSymm
+
 /-- Unfolding characterization of `IsSymmAssociationScheme`. -/
 @[simp, grind =] lemma isSymmAssociationScheme_iff {i₀ : I} {A : I → Matrix X X ℂ} :
     IsSymmAssociationScheme i₀ A ↔ IsAssociationScheme i₀ A ∧ ∀ i, (A i).IsSymm := Iff.rfl
@@ -316,31 +351,41 @@ variable {i₀ : I} {A : I → Matrix X X ℂ}
 /-- Every adjacency matrix $A_i$ in an association scheme is a $\{0, 1\}$-matrix. -/
 lemma IsAssociationScheme.isZeroOneMatrix (hA : IsAssociationScheme i₀ A) (i : I) :
     IsZeroOneMatrix (A i) := hA.1 i
+
 /-- Every adjacency matrix $A_i$ in an association scheme is nonzero. -/
 lemma IsAssociationScheme.ne_zero (hA : IsAssociationScheme i₀ A) (i : I) : A i ≠ 0 := hA.2.1 i
+
 /-- The distinguished diagonal matrix $A_{i_0}$ equals the identity matrix $1$. -/
 lemma IsAssociationScheme.apply_i₀ (hA : IsAssociationScheme i₀ A) : A i₀ = 1 := hA.2.2.1
+
 /-- The adjacency matrices of an association scheme sum to the all-ones matrix $J_X$. -/
 lemma IsAssociationScheme.sum_eq_allOnes (hA : IsAssociationScheme i₀ A) :
     ∑ i, A i = allOnes X ℂ := hA.2.2.2.1
+
 /-- The transpose of each adjacency matrix $A_i$ is another adjacency matrix $A_{i'}$. -/
 lemma IsAssociationScheme.exists_transpose (hA : IsAssociationScheme i₀ A) (i : I) :
     ∃ i', (A i)ᵀ = A i' := hA.2.2.2.2.1 i
+
 /-- The product $A_i A_j$ of two adjacency matrices lies in the linear span of $(A_k)_{k \in I}$. -/
 lemma IsAssociationScheme.exists_mul_eq_sum (hA : IsAssociationScheme i₀ A) (i j : I) :
     ∃ p : I → ℂ, A i * A j = ∑ k, p k • A k := hA.2.2.2.2.2 i j
+
 /-- The vertex set $X$ of any association scheme is nonempty. -/
 lemma IsAssociationScheme.nonempty_vertex (hA : IsAssociationScheme i₀ A) : Nonempty X := by
   by_contra! hemp; exact hA.ne_zero i₀ (Matrix.ext fun x ↦ hemp.elim x)
+
 /-- Underlying association scheme of a commutative association scheme. -/
 lemma IsCommAssociationScheme.isAssociationScheme (hA : IsCommAssociationScheme i₀ A) :
     IsAssociationScheme i₀ A := hA.1
+
 /-- Adjacency matrices of a commutative association scheme pairwise commute. -/
 lemma IsCommAssociationScheme.mul_comm (hA : IsCommAssociationScheme i₀ A) (i j : I) :
     A i * A j = A j * A i := hA.2 i j
+
 /-- Underlying association scheme of a symmetric association scheme. -/
 lemma IsSymmAssociationScheme.isAssociationScheme (hA : IsSymmAssociationScheme i₀ A) :
     IsAssociationScheme i₀ A := hA.1
+
 /-- Every adjacency matrix of a symmetric association scheme is symmetric. -/
 lemma IsSymmAssociationScheme.isSymm (hA : IsSymmAssociationScheme i₀ A) (i : I) :
     (A i).IsSymm := hA.2 i
@@ -349,13 +394,16 @@ lemma IsSymmAssociationScheme.isSymm (hA : IsSymmAssociationScheme i₀ A) (i : 
 lemma IsAssociationScheme.linearIndependent (hA : IsAssociationScheme i₀ A) :
     LinearIndependent ℂ A :=
   linearIndependent_of_sum_allOnes hA.isZeroOneMatrix hA.ne_zero hA.sum_eq_allOnes
+
 /-- The indexing map $i \mapsto A_i$ of an association scheme is injective. -/
 lemma IsAssociationScheme.injective (hA : IsAssociationScheme i₀ A) : Function.Injective A :=
   hA.linearIndependent.injective
+
 /-- For every $(x, y) \in X \times X$, there exists a unique $i \in I$ with $A_i(x, y) = 1$. -/
 lemma IsAssociationScheme.existsUnique_apply_eq_one (hA : IsAssociationScheme i₀ A) (x y : X) :
     ∃! i, A i x y = 1 :=
   existsUnique_apply_eq_one_of_sum_allOnes hA.isZeroOneMatrix hA.sum_eq_allOnes x y
+
 /-- Entrywise (Hadamard/Schur) orthogonality $A_i \circ A_j = \delta_{i, j} A_i$. -/
 lemma IsAssociationScheme.hadamard_eq [DecidableEq I] (hA : IsAssociationScheme i₀ A) (i j : I) :
     Matrix.hadamard (A i) (A j) = if i = j then A i else 0 := Matrix.ext fun x y ↦ by
@@ -445,11 +493,13 @@ theorem IsAssociationScheme.reindex {i₀ : I} {A : I → Matrix X X ℂ}
       ⟨e.symm i', by simp [Function.comp_apply, hi']⟩,
     fun j₁ j₂ ↦ let ⟨p, hp⟩ := hA.exists_mul_eq_sum (e j₁) (e j₂)
       ⟨p ∘ e, by simpa [Function.comp_apply] using hp.trans (Equiv.sum_comp e _).symm⟩⟩
+
 /-- Reindexing invariance of `IsCommAssociationScheme` along a pointed equivalence. -/
 theorem IsCommAssociationScheme.reindex {i₀ : I} {A : I → Matrix X X ℂ}
     (hA : IsCommAssociationScheme i₀ A) {j₀ : J} (e : J ≃ I) (he : e j₀ = i₀) :
     IsCommAssociationScheme j₀ (A ∘ e) :=
   ⟨hA.1.reindex e he, fun j₁ j₂ ↦ hA.mul_comm (e j₁) (e j₂)⟩
+
 /-- Reindexing invariance of `IsSymmAssociationScheme` along a pointed equivalence. -/
 theorem IsSymmAssociationScheme.reindex {i₀ : I} {A : I → Matrix X X ℂ}
     (hA : IsSymmAssociationScheme i₀ A) {j₀ : J} (e : J ≃ I) (he : e j₀ = i₀) :
@@ -468,6 +518,7 @@ noncomputable def intersectionNumber {X I : Type*} [Fintype X]
   @dite _ (∃ p : X × X, A k p.1 p.2 = 1) (Classical.propDecidable _)
     (fun h ↦ (@Finset.filter X (fun z ↦ A i h.choose.1 z = 1 ∧ A j z h.choose.2 = 1)
       (fun _ ↦ Classical.propDecidable _) Finset.univ).card) (fun _ ↦ 0)
+
 /-- Definitional unfolding of `AssociationScheme.intersectionNumber`. -/
 lemma intersectionNumber_def {X I : Type*} [Fintype X] (A : I → Matrix X X ℂ) (i j k : I) :
     intersectionNumber A i j k = @dite _ (∃ p : X × X, A k p.1 p.2 = 1) (Classical.propDecidable _)
@@ -479,6 +530,7 @@ noncomputable def valency {X I : Type*} [Fintype X] (A : I → Matrix X X ℂ) (
   @dite _ (Nonempty X) (Classical.propDecidable _)
     (fun h ↦ (@Finset.filter X (fun y ↦ A i (Classical.choice h) y = 1)
       (fun _ ↦ Classical.propDecidable _) Finset.univ).card) (fun _ ↦ 0)
+
 /-- Definitional unfolding of `AssociationScheme.valency`. -/
 lemma valency_def {X I : Type*} [Fintype X] (A : I → Matrix X X ℂ) (i : I) :
     valency A i = @dite _ (Nonempty X) (Classical.propDecidable _)
@@ -500,22 +552,28 @@ namespace IsAssociationScheme
 /-- The unique transpose index $i' \in I$ satisfying $(A_i)^{\mathsf{T}} = A_{i'}$. -/
 noncomputable def transposeIndex (hA : IsAssociationScheme i₀ A) (i : I) : I :=
   Classical.choose (hA.exists_transpose i)
+
 /-- Definitional unfolding of `IsAssociationScheme.transposeIndex`. -/
 lemma transposeIndex_def (hA : IsAssociationScheme i₀ A) (i : I) :
     hA.transposeIndex i = Classical.choose (hA.exists_transpose i) := rfl
+
 /-- Defining identity $(A_i)^{\mathsf{T}} = A_{i'}$ for `IsAssociationScheme.transposeIndex`. -/
 lemma transpose_eq (hA : IsAssociationScheme i₀ A) (i : I) : (A i)ᵀ = A (hA.transposeIndex i) :=
   Classical.choose_spec (hA.exists_transpose i)
+
 /-- Since $A_i$ has $\{0, 1\}$-entries, its conjugate transpose equals $A_{i'}$. -/
 lemma conjTranspose_eq (hA : IsAssociationScheme i₀ A) (i : I) : (A i)ᴴ = A (hA.transposeIndex i) :=
   ((hA.isZeroOneMatrix i).conjTranspose_eq_transpose).trans (hA.transpose_eq i)
+
 /-- The transpose index map $i \mapsto i'$ is an involution on $I$. -/
 @[simp] lemma transposeIndex_involutive (hA : IsAssociationScheme i₀ A) (i : I) :
     hA.transposeIndex (hA.transposeIndex i) = i :=
   hA.injective (by rw [← hA.transpose_eq, ← hA.transpose_eq, Matrix.transpose_transpose])
+
 /-- The diagonal index $i_0$ is fixed by `IsAssociationScheme.transposeIndex`. -/
 @[simp] lemma transposeIndex_i₀ (hA : IsAssociationScheme i₀ A) : hA.transposeIndex i₀ = i₀ :=
   hA.injective (by rw [← hA.transpose_eq, hA.apply_i₀, Matrix.transpose_one])
+
 /-- Any symmetric adjacency matrix $A_i$ has $i' = i$. -/
 lemma transposeIndex_eq_self_of_isSymm (hA : IsAssociationScheme i₀ A) {i : I}
     (hsym : (A i).IsSymm) : hA.transposeIndex i = i :=
@@ -588,6 +646,7 @@ lemma intersectionNumber_i₀_left [DecidableEq I] (hA : IsAssociationScheme i�
   have h := (congr_arg (· * A j) hA.apply_i₀).trans
     ((one_mul _).trans (AssociationScheme.self_eq_sum_ite A j))
   exact Nat.cast_injective (hA.eq_intersectionNumber_of_mul_eq_sum h k).symm
+
 /-- Right identity law for intersection numbers: $p_{i, i_0}^k = \delta_{i, k}$. -/
 lemma intersectionNumber_i₀_right [DecidableEq I] (hA : IsAssociationScheme i₀ A) (i k : I) :
     intersectionNumber A i i₀ k = if i = k then 1 else 0 := by
@@ -611,12 +670,14 @@ private lemma card_row_eq_intersectionNumber (hA : IsAssociationScheme i₀ A) (
   have hi₀x : A i₀ x x = 1 := by rw [hA.apply_i₀, Matrix.one_apply_eq]
   rw [← hA.card_filter_eq_intersectionNumber hi₀x]
   congr 1; ext y; simp [← hA.transpose_eq, Matrix.transpose_apply]
+
 /-- Valency expressed as the diagonal intersection number $k_i = p_{i, i'}^{i_0}$. -/
 lemma valency_eq_intersectionNumber (hA : IsAssociationScheme i₀ A) (i : I) :
     valency A i = intersectionNumber A i (hA.transposeIndex i) i₀ := by
   have hne := hA.nonempty_vertex
   rw [valency_def]; simp only [hne, ↓reduceDIte]
   exact hA.card_row_eq_intersectionNumber i (Classical.choice hne)
+
 /-- Every row of $A_i$ has exactly $k_i$ entries equal to $1$. -/
 lemma card_row_eq_valency (hA : IsAssociationScheme i₀ A) (i : I) (x : X)
     [DecidablePred fun y : X ↦ A i x y = 1] :
@@ -644,6 +705,7 @@ lemma intersectionNumber_i₀_upper [DecidableEq I] (hA : IsAssociationScheme i�
 /-- The diagonal relation $A_{i_0} = I_X$ has valency $k_{i_0} = 1$. -/
 lemma valency_i₀ (hA : IsAssociationScheme i₀ A) : valency A i₀ = 1 := by
   classical simp [hA.valency_eq_intersectionNumber, hA.intersectionNumber_i₀_left]
+
 /-- Every relation of an association scheme has positive valency $k_i > 0$. -/
 lemma valency_pos (hA : IsAssociationScheme i₀ A) (i : I) : 0 < valency A i := by
   classical
@@ -659,11 +721,13 @@ lemma mulVec_ones (hA : IsAssociationScheme i₀ A) (i : I) :
   have hterm : ∀ y : X, A i x y * 1 = if A i x y = 1 then 1 else 0 := fun y ↦ by
     rcases hA.isZeroOneMatrix i x y with h0 | h1 <;> simp [*]
   simp_rw [hterm, ← hA.card_row_eq_valency i x]; simp
+
 private lemma sum_entries_eq_card_mul_valency (hA : IsAssociationScheme i₀ A) (i : I) :
     (∑ x : X, ∑ y : X, A i x y) = (Fintype.card X * valency A i : ℂ) := by
   have hrow : ∀ x : X, (∑ y : X, A i x y) = (valency A i : ℂ) := fun x ↦ by
     simpa [Matrix.mulVec, dotProduct] using congr_fun (hA.mulVec_ones i) x
   simp [hrow]
+
 /-- Valency invariance under transposition: $k_{i'} = k_i$. -/
 @[simp] lemma valency_transposeIndex (hA : IsAssociationScheme i₀ A) (i : I) :
     valency A (hA.transposeIndex i) = valency A i := by
@@ -673,6 +737,7 @@ private lemma sum_entries_eq_card_mul_valency (hA : IsAssociationScheme i₀ A) 
     rw [← hA.sum_entries_eq_card_mul_valency, ← hA.sum_entries_eq_card_mul_valency]
     simp_rw [← hA.transpose_eq, Matrix.transpose_apply]; exact Finset.sum_comm
   exact Nat.eq_of_mul_eq_mul_left hcard (by exact_mod_cast heq)
+
 /-- Constant column-sum identity $(A_i)^{\mathsf{T}} \mathbf{1} = k_i \mathbf{1}$. -/
 lemma transpose_mulVec_ones (hA : IsAssociationScheme i₀ A) (i : I) :
     (A i)ᵀ *ᵥ (fun _ ↦ 1) = fun _ ↦ (valency A i : ℂ) := by
@@ -683,6 +748,7 @@ lemma trace_eq (hA : IsAssociationScheme i₀ A) (k : I) :
     (A k).trace = @ite ℂ (k = i₀) (Classical.propDecidable _) (Fintype.card X : ℂ) 0 := by
   rw [Matrix.trace]; simp_rw [Matrix.diag_apply, hA.diag_apply_eq]
   by_cases hk : k = i₀ <;> simp [hk]
+
 /-- Trace orthogonality of adjacency matrices: $\mathrm{tr}(A_i^* A_j) = \delta_{i, j} |X| k_i$. -/
 lemma trace_conjTranspose_mul [DecidableEq I] (hA : IsAssociationScheme i₀ A) (i j : I) :
     ((A i)ᴴ * A j).trace = if i = j then (Fintype.card X * valency A i : ℂ) else 0 := by
@@ -700,12 +766,14 @@ lemma mul_allOnes (hA : IsAssociationScheme i₀ A) (i : I) :
     A i * allOnes X ℂ = (valency A i : ℂ) • allOnes X ℂ :=
   Matrix.ext fun x _ ↦ by
     simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congr_fun (hA.mulVec_ones i) x
+
 /-- Left multiplication of an adjacency matrix $A_i$ by $J_X$ scales $J_X$ by $k_i$. -/
 lemma allOnes_mul (hA : IsAssociationScheme i₀ A) (i : I) :
     allOnes X ℂ * A i = (valency A i : ℂ) • allOnes X ℂ := by
   simpa [Matrix.transpose_mul, Matrix.transpose_smul, ← hA.transpose_eq,
     hA.valency_transposeIndex] using
       congr_arg Matrix.transpose (hA.mul_allOnes (hA.transposeIndex i))
+
 /-- Partition of vertex count by valencies: $\sum_{i \in I} k_i = |X|$. -/
 lemma sum_valency (hA : IsAssociationScheme i₀ A) : ∑ i : I, valency A i = Fintype.card X := by
   obtain ⟨x⟩ := hA.nonempty_vertex
@@ -714,6 +782,7 @@ lemma sum_valency (hA : IsAssociationScheme i₀ A) : ∑ i : I, valency A i = F
   rw [Matrix.sum_mulVec, Finset.sum_apply,
     Finset.sum_congr rfl fun i _ ↦ by rw [hA.mulVec_ones]] at h
   simpa [Matrix.mulVec, dotProduct] using h
+
 /-- Row-sum identity for intersection numbers: $\sum_{j \in I} p_{ij}^k = k_i$. -/
 lemma sum_intersectionNumber_right (hA : IsAssociationScheme i₀ A) (i k : I) :
     ∑ j : I, intersectionNumber A i j k = valency A i := by
@@ -750,6 +819,7 @@ lemma valency_mul_intersectionNumber_left (hA : IsAssociationScheme i₀ A) (i j
     simp only [hA.conjTranspose_eq, Matrix.transpose_mul, hA.transpose_eq,
       hA.transposeIndex_involutive]
     rw [← Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc]
+
 /-- Second reciprocity law for intersection numbers: $k_k p_{ij}^k = k_j p_{i', k}^j$. -/
 lemma valency_mul_intersectionNumber_right (hA : IsAssociationScheme i₀ A) (i j k : I) :
     valency A k * intersectionNumber A i j k =
@@ -766,19 +836,23 @@ def toSimpleGraph (hA : IsAssociationScheme i₀ A) {i : I} (hi : i ≠ i₀) (h
   symm := ⟨fun x y hxy ↦ (hsym.apply x y).trans hxy⟩
   loopless := ⟨fun x hxx ↦
     one_ne_zero (hxx.symm.trans (by simpa [hi] using hA.diag_apply_eq i x))⟩
+
 /-- Definitional unfolding of `IsAssociationScheme.toSimpleGraph`. -/
 lemma toSimpleGraph_def (hA : IsAssociationScheme i₀ A) {i : I} (hi : i ≠ i₀)
     (hsym : (A i).IsSymm) : hA.toSimpleGraph hi hsym = ⟨fun x y ↦ A i x y = 1,
       ⟨fun x y hxy ↦ (hsym.apply x y).trans hxy⟩,
       ⟨fun x hxx ↦ one_ne_zero (hxx.symm.trans (by simpa [hi] using hA.diag_apply_eq i x))⟩⟩ := rfl
+
 /-- Adjacency characterization of `IsAssociationScheme.toSimpleGraph`. -/
 @[simp, grind =] lemma toSimpleGraph_adj (hA : IsAssociationScheme i₀ A) {i : I} (hi : i ≠ i₀)
     (hsym : (A i).IsSymm) (x y : X) : (hA.toSimpleGraph hi hsym).Adj x y ↔ A i x y = 1 := Iff.rfl
+
 /-- The complex adjacency matrix of `IsAssociationScheme.toSimpleGraph` equals $A_i$. -/
 @[simp] lemma adjMatrix_toSimpleGraph (hA : IsAssociationScheme i₀ A) {i : I} (hi : i ≠ i₀)
     (hsym : (A i).IsSymm) [DecidableRel (hA.toSimpleGraph hi hsym).Adj] :
     (hA.toSimpleGraph hi hsym).adjMatrix ℂ = A i := by
   ext x y; rcases hA.isZeroOneMatrix i x y with h0 | h1 <;> simp [*]
+
 /-- The simple graph of any symmetric non-diagonal relation $A_i$ is regular of degree $k_i$. -/
 lemma isRegularOfDegree_toSimpleGraph (hA : IsAssociationScheme i₀ A) {i : I} (hi : i ≠ i₀)
     (hsym : (A i).IsSymm) [DecidableRel (hA.toSimpleGraph hi hsym).Adj] :
@@ -796,12 +870,15 @@ namespace AssociationScheme
 /-- The $1$-class complete-graph scheme on $X$, with $A_0 = I_X$ and $A_1 = J_X - I_X$. -/
 def completeSchemeAdj (X : Type*) [DecidableEq X] (i : Fin 2) : Matrix X X ℂ :=
   if i = 0 then 1 else allOnes X ℂ - 1
+
 /-- Definitional unfolding of `AssociationScheme.completeSchemeAdj`. -/
 lemma completeSchemeAdj_def (X : Type*) [DecidableEq X] (i : Fin 2) :
     completeSchemeAdj X i = if i = 0 then 1 else allOnes X ℂ - 1 := rfl
+
 /-- The diagonal matrix of the complete-graph scheme is `1`. -/
 @[simp, grind =] lemma completeSchemeAdj_zero (X : Type*) [DecidableEq X] :
     completeSchemeAdj X 0 = 1 := rfl
+
 /-- The non-diagonal matrix of the complete-graph scheme is `allOnes X ℂ - 1`. -/
 @[simp, grind =] lemma completeSchemeAdj_one (X : Type*) [DecidableEq X] :
     completeSchemeAdj X 1 = allOnes X ℂ - 1 := rfl
@@ -857,13 +934,16 @@ private lemma isRelAssociationScheme_of_class {X I : Type*} [Fintype X] [Decidab
 /-- Hamming distance class in $\mathrm{Fin}\,3$ on $\mathrm{Bool} \times \mathrm{Bool}$. -/
 def cycleFourClass (x y : Bool × Bool) : Fin 3 :=
   if x = y then 0 else if x.1 ≠ y.1 ∧ x.2 ≠ y.2 then 2 else 1
+
 /-- Adjacency matrices of the $2$-class symmetric Hamming scheme $H(2, 2)$ on $\mathrm{Bool}^2$. -/
 noncomputable def cycleFourSchemeAdj (i : Fin 3) : Matrix (Bool × Bool) (Bool × Bool) ℂ :=
   relAdjMatrix ℂ {p : (Bool × Bool) × (Bool × Bool) | cycleFourClass p.1 p.2 = i}
+
 /-- Definitional unfolding of `AssociationScheme.cycleFourSchemeAdj`. -/
 lemma cycleFourSchemeAdj_def (i : Fin 3) :
     cycleFourSchemeAdj i =
       relAdjMatrix ℂ {p : (Bool × Bool) × (Bool × Bool) | cycleFourClass p.1 p.2 = i} := rfl
+
 /-- The $2$-class Hamming scheme `cycleFourSchemeAdj` on $\mathrm{Bool}^2$ is symmetric. -/
 theorem isSymmAssociationScheme_cycleFourSchemeAdj :
     IsSymmAssociationScheme (0 : Fin 3) cycleFourSchemeAdj := by
@@ -879,13 +959,16 @@ theorem isSymmAssociationScheme_cycleFourSchemeAdj :
 
 /-- Directed difference class in $\mathrm{Fin}\,3$ on $\mathbb{Z}/3\mathbb{Z}$. -/
 def directedThreeCycleClass (x y : ZMod 3) : Fin 3 := ⟨(y - x).val, (y - x).val_lt⟩
+
 /-- Adjacency matrices of the directed $3$-cycle translation scheme on $\mathbb{Z}/3\mathbb{Z}$. -/
 noncomputable def directedThreeCycleAdj (i : Fin 3) : Matrix (ZMod 3) (ZMod 3) ℂ :=
   relAdjMatrix ℂ {p : ZMod 3 × ZMod 3 | directedThreeCycleClass p.1 p.2 = i}
+
 /-- Definitional unfolding of `AssociationScheme.directedThreeCycleAdj`. -/
 lemma directedThreeCycleAdj_def (i : Fin 3) :
     directedThreeCycleAdj i =
       relAdjMatrix ℂ {p : ZMod 3 × ZMod 3 | directedThreeCycleClass p.1 p.2 = i} := rfl
+
 /-- The directed $3$-cycle scheme on $\mathbb{Z}/3\mathbb{Z}$ is commutative. -/
 theorem isCommAssociationScheme_directedThreeCycleAdj :
     IsCommAssociationScheme (0 : Fin 3) directedThreeCycleAdj := by
@@ -902,6 +985,7 @@ theorem isCommAssociationScheme_directedThreeCycleAdj :
       directedThreeCycleClass a z = m ∧ directedThreeCycleClass z b = n).card =
     (Finset.univ.filter fun z ↦
       directedThreeCycleClass a z = n ∧ directedThreeCycleClass z b = m).card) i j x y
+
 /-- The directed $3$-cycle scheme on $\mathbb{Z}/3\mathbb{Z}$ is not symmetric. -/
 theorem not_isSymmAssociationScheme_directedThreeCycleAdj :
     ¬ IsSymmAssociationScheme (0 : Fin 3) directedThreeCycleAdj := fun hsym ↦ by
@@ -920,6 +1004,7 @@ theorem exists_isSymmAssociationScheme :
 
 private def nonSchemeThreeClass (x y : Fin 3) : Fin 3 :=
   if x = y then 0 else if (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) then 1 else 2
+
 private lemma nonSchemeThree_props :
     let R : Fin 3 → Set (Fin 3 × Fin 3) := fun i ↦ {p | nonSchemeThreeClass p.1 p.2 = i}
     (∀ i, (R i).Nonempty) ∧ (∀ x y, ∃! i, (x, y) ∈ R i) ∧

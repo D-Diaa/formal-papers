@@ -64,16 +64,22 @@ variable {R : Type u} {C : Type v} {M : Type w} [CommSemiring R]
 
 /-- Multiplicative identity on `End R C M`, given by `Hom.id R C M`. -/
 instance instOne : One (End R C M) where one := Hom.id R C M
+
 /-- Multiplication on `End R C M`, given by morphism composition `Hom.comp`. -/
 instance instMul : Mul (End R C M) where mul := Hom.comp
+
 /-- Definitional equality for `1 : End R C M`. -/
 theorem one_def : (1 : End R C M) = Hom.id R C M := (rfl)
+
 /-- Definitional equality for multiplication in `End R C M`. -/
 theorem mul_def (f g : End R C M) : f * g = f.comp g := (rfl)
 
 @[simp, grind =] theorem one_apply (m : M) : (1 : End R C M) m = m := (rfl)
+
 @[simp, grind =] theorem mul_apply (f g : End R C M) (m : M) : (f * g) m = f (g m) := (rfl)
+
 @[simp] theorem one_toLinearMap : (1 : End R C M).toLinearMap = (1 : Module.End R M) := (rfl)
+
 @[simp] theorem mul_toLinearMap (f g : End R C M) :
     (f * g).toLinearMap = f.toLinearMap * g.toLinearMap := (rfl)
 
@@ -101,6 +107,7 @@ instance instAlgebra : Algebra R (End R C M) where
 
 @[simp] theorem algebraMap_toLinearMap (r : R) :
     (algebraMap R (End R C M) r).toLinearMap = algebraMap R (Module.End R M) r := (rfl)
+
 @[simp, grind =] theorem algebraMap_apply (r : R) (m : M) :
     algebraMap R (End R C M) r m = r • m := (rfl)
 
@@ -169,11 +176,14 @@ variable {R : Type u} {C : Type v} {M : Type w} [CommRing R]
 
 @[simp high] theorem neg_toLinearMap (f : End R C M) : (-f).toLinearMap = -f.toLinearMap := by
   ext m; exact neg_one_smul R (f m)
+
 @[simp high] theorem sub_toLinearMap (f g : End R C M) :
     (f - g).toLinearMap = f.toLinearMap - g.toLinearMap := by
   rw [sub_eq_add_neg, Hom.add_toLinearMap, neg_toLinearMap, ← sub_eq_add_neg]
+
 @[simp high, grind =] theorem neg_apply (f : End R C M) (m : M) : (-f) m = -f m :=
   neg_one_smul R (f m)
+
 @[simp high, grind =] theorem sub_apply (f g : End R C M) (m : M) : (f - g) m = f m - g m := by
   rw [sub_eq_add_neg, Hom.add_apply, neg_apply, ← sub_eq_add_neg]
 end RingGroup
@@ -226,7 +236,9 @@ def toHom (e : Equiv R C M N) : Hom R C M N where
 
 @[simp] theorem toHom_toLinearMap (e : Equiv R C M N) :
     e.toHom.toLinearMap = e.toLinearEquiv.toLinearMap := (rfl)
+
 @[simp, grind =] theorem toHom_apply (e : Equiv R C M N) (m : M) : e.toHom m = e m := (rfl)
+
 @[simp] theorem map_coact_apply (e : Equiv R C M N) (m : M) :
     TensorProduct.map e.toLinearEquiv.toLinearMap LinearMap.id
         (coact (R := R) (C := C) (M := M) m) =
@@ -238,7 +250,9 @@ def refl : Equiv R C M M where
   toLinearEquiv := LinearEquiv.refl R M; map_coact' := (Hom.id R C M).map_coact
 
 @[simp, grind =] theorem refl_apply (m : M) : refl R C M m = m := (rfl)
+
 @[simp] theorem refl_toLinearEquiv : (refl R C M).toLinearEquiv = LinearEquiv.refl R M := (rfl)
+
 @[simp] theorem refl_toHom : (refl R C M).toHom = Hom.id R C M := (rfl)
 
 /-- The inverse of a right comodule equivalence. -/
@@ -249,13 +263,18 @@ def symm (e : Equiv R C M N) : Equiv R C N M where
 
 @[simp] theorem symm_toLinearEquiv (e : Equiv R C M N) :
     e.symm.toLinearEquiv = e.toLinearEquiv.symm := (rfl)
+
 @[simp, grind =] theorem symm_apply_apply (e : Equiv R C M N) (m : M) : e.symm (e m) = m :=
   e.toLinearEquiv.symm_apply_apply m
+
 @[simp, grind =] theorem apply_symm_apply (e : Equiv R C M N) (n : N) : e (e.symm n) = n :=
   e.toLinearEquiv.apply_symm_apply n
+
 @[simp] theorem symm_symm (e : Equiv R C M N) : e.symm.symm = e := (rfl)
+
 @[simp] theorem symm_comp_toHom (e : Equiv R C M N) : e.symm.toHom.comp e.toHom = Hom.id R C M :=
   Hom.ext e.symm_apply_apply
+
 @[simp] theorem toHom_comp_symm (e : Equiv R C M N) : e.toHom.comp e.symm.toHom = Hom.id R C N :=
   Hom.ext e.apply_symm_apply
 
@@ -266,8 +285,10 @@ def trans (e₁ : Equiv R C M N) (e₂ : Equiv R C N P) : Equiv R C M P where
 
 @[simp, grind =] theorem trans_apply (e₁ : Equiv R C M N) (e₂ : Equiv R C N P) (m : M) :
     (e₁.trans e₂) m = e₂ (e₁ m) := (rfl)
+
 @[simp] theorem trans_toLinearEquiv (e₁ : Equiv R C M N) (e₂ : Equiv R C N P) :
     (e₁.trans e₂).toLinearEquiv = e₁.toLinearEquiv.trans e₂.toLinearEquiv := (rfl)
+
 @[simp] theorem trans_toHom (e₁ : Equiv R C M N) (e₂ : Equiv R C N P) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := (rfl)
 
@@ -277,8 +298,10 @@ noncomputable def ofBijective (f : Hom R C M N) (hf : Function.Bijective f) : Eq
 
 @[simp, grind =] theorem ofBijective_apply (f : Hom R C M N) (hf : Function.Bijective f) (m : M) :
     ofBijective f hf m = f m := (rfl)
+
 @[simp] theorem ofBijective_toHom (f : Hom R C M N) (hf : Function.Bijective f) :
     (ofBijective f hf).toHom = f := by ext; rfl
+
 @[simp] theorem ofBijective_symm_toHom (f : Hom R C M N) (hf : Function.Bijective f) :
     (ofBijective f hf).symm.toHom = f.inverse hf := by
   apply Hom.toLinearMap_injective
@@ -297,8 +320,10 @@ def endUnitsEquiv : (End R C M)ˣ ≃ Equiv R C M M where
 
 @[simp, grind =] theorem endUnitsEquiv_apply (u : (End R C M)ˣ) (m : M) :
     endUnitsEquiv u m = u.val m := (rfl)
+
 @[simp] theorem endUnitsEquiv_symm_val (e : Equiv R C M M) :
     (endUnitsEquiv.symm e).val = e.toHom := (rfl)
+
 @[simp] theorem endUnitsEquiv_symm_inv (e : Equiv R C M M) :
     (((endUnitsEquiv.symm e)⁻¹ : (End R C M)ˣ) : End R C M) = e.symm.toHom := (rfl)
 
@@ -314,6 +339,7 @@ def prodCongr (e₁ : Equiv R C M N) (e₂ : Equiv R C M' N') : Equiv R C (M × 
 
 @[simp, grind =] theorem prodCongr_apply (e₁ : Equiv R C M N) (e₂ : Equiv R C M' N')
     (x : M × M') : e₁.prodCongr e₂ x = (e₁ x.1, e₂ x.2) := (rfl)
+
 @[simp] theorem prodCongr_symm (e₁ : Equiv R C M N) (e₂ : Equiv R C M' N') :
     (e₁.prodCongr e₂).symm = e₁.symm.prodCongr e₂.symm := (rfl)
 end Prod
@@ -348,6 +374,7 @@ instance instMin : Min (Subcomodule R C M) where
 
 @[simp] theorem inf_toSubmodule (A B : Subcomodule R C M) :
     (A ⊓ B).toSubmodule = A.toSubmodule ⊓ B.toSubmodule := (rfl)
+
 @[simp, grind =] theorem mem_inf {A B : Subcomodule R C M} {m : M} :
     m ∈ A ⊓ B ↔ m ∈ A ∧ m ∈ B := Iff.rfl
 
@@ -436,6 +463,7 @@ noncomputable def supEquivProdOfDisjoint {A B : Subcomodule R C M} (h : Disjoint
     (h : Disjoint A B) (x : A × B) :
     ((supEquivProdOfDisjoint h).symm x : M) = (x.1 : M) + (x.2 : M) := by
   change ((Comodule.prodDesc A.subtype B.subtype).codRestrict (A ⊔ B) _ x : M) = _; simp
+
 @[simp] theorem supEquivProdOfDisjoint_fst_add_snd {A B : Subcomodule R C M} (h : Disjoint A B)
     (z : ↥(A ⊔ B)) :
     ((supEquivProdOfDisjoint h z).1 : M) + ((supEquivProdOfDisjoint h z).2 : M) = (z : M) := by
@@ -454,6 +482,7 @@ noncomputable def equivProdOfIsCompl {A B : Subcomodule R C M} (h : IsCompl A B)
 @[simp, grind =] theorem equivProdOfIsCompl_symm_apply {A B : Subcomodule R C M} (h : IsCompl A B)
     (x : A × B) : (equivProdOfIsCompl h).symm x = (x.1 : M) + (x.2 : M) := by
   change Comodule.prodDesc A.subtype B.subtype x = (x.1 : M) + (x.2 : M); simp
+
 @[simp] theorem equivProdOfIsCompl_fst_add_snd {A B : Subcomodule R C M} (h : IsCompl A B)
     (m : M) : ((equivProdOfIsCompl h m).1 : M) + ((equivProdOfIsCompl h m).2 : M) = m := by
   simpa only [equivProdOfIsCompl_symm_apply] using (equivProdOfIsCompl h).symm_apply_apply m
@@ -587,6 +616,7 @@ noncomputable def lofComodHom [DecidableEq ι] (i : ι) :
 
 @[simp] theorem lofComodHom_toLinearMap [DecidableEq ι] (i : ι) :
     (lofComodHom R C M i).toLinearMap = DirectSum.lof R ι M i := (rfl)
+
 @[simp, grind =] theorem lofComodHom_apply [DecidableEq ι] (i : ι) (m : M i) :
     lofComodHom R C M i m = DirectSum.lof R ι M i m := (rfl)
 
@@ -728,6 +758,7 @@ theorem alphaMap_apply (z : N ⊗[R] C) (f : C →ₗ[R] R) :
 
 @[simp, grind =] theorem alphaMap_tmul_apply (n : N) (c : C) (f : C →ₗ[R] R) :
     alphaMap R C N (n ⊗ₜ[R] c) f = f c • n := _root_.LinearMap.tensorComponent_tmul f n c
+
 @[simp] theorem alphaMap_rTensor_apply {M : Type x} [AddCommMonoid M] [Module R M]
     (g : M →ₗ[R] N) (z : M ⊗[R] C) (f : C →ₗ[R] R) :
     alphaMap R C N (g.rTensor C z) f = g (alphaMap R C M z f) :=
@@ -815,9 +846,11 @@ noncomputable def convOrbitSubcomodule (m : M)
 @[simp] theorem convOrbitSubcomodule_toSubmodule (m : M)
     (hα : Function.Injective (Coalgebra.alphaMap R C (M ⧸ convOrbit R C m))) :
     (convOrbitSubcomodule R C m hα).toSubmodule = convOrbit R C m := (rfl)
+
 @[simp, grind =] theorem mem_convOrbitSubcomodule_iff {m x : M}
     (hα : Function.Injective (Coalgebra.alphaMap R C (M ⧸ convOrbit R C m))) :
     x ∈ convOrbitSubcomodule R C m hα ↔ x ∈ convOrbit R C m := Iff.rfl
+
 @[simp] theorem convOrbitSubcomodule_le_iff {m : M}
     (hα : Function.Injective (Coalgebra.alphaMap R C (M ⧸ convOrbit R C m)))
     {S : Subcomodule R C M} : convOrbitSubcomodule R C m hα ≤ S ↔ m ∈ S :=

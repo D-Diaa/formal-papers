@@ -204,10 +204,15 @@ def rotationSubalgebra : LieSubalgebra R (Euclidean ι R) := (inr ι R).range
 variable {ι R}
 
 @[simp, grind =] theorem inl_left (v : ι → R) : (inl ι R v).left = v := rfl
+
 @[simp, grind =] theorem inl_right (v : ι → R) : (inl ι R v).right = 0 := rfl
+
 @[simp, grind =] theorem inr_left (A : Orthogonal.so ι R) : (inr ι R A).left = 0 := rfl
+
 @[simp, grind =] theorem inr_right (A : Orthogonal.so ι R) : (inr ι R A).right = A := rfl
+
 @[simp, grind =] theorem projRot_apply (x : Euclidean ι R) : projRot ι R x = x.right := by rfl
+
 @[simp, grind =] theorem projTrans_apply (x : Euclidean ι R) : projTrans ι R x = x.left := by rfl
 
 /-- `inl ι R` is injective. -/
@@ -298,26 +303,37 @@ theorem transEnd_def : transEnd ι R = (inl ι R).toLinearMap ∘ₗ projTrans �
 @[grind =] theorem transEnd_apply (x : Euclidean ι R) : transEnd ι R x = inl ι R x.left := by rfl
 
 @[simp, grind =] theorem rotEnd_left (x : Euclidean ι R) : (rotEnd ι R x).left = 0 := by rfl
+
 @[simp, grind =] theorem rotEnd_right (x : Euclidean ι R) : (rotEnd ι R x).right = x.right := by rfl
+
 @[simp, grind =] theorem transEnd_left (x : Euclidean ι R) : (transEnd ι R x).left = x.left := by
   rfl
+
 @[simp, grind =] theorem transEnd_right (x : Euclidean ι R) : (transEnd ι R x).right = 0 := by rfl
 
 @[simp, grind =] theorem rotEnd_add_transEnd : rotEnd ι R + transEnd ι R = LinearMap.id := by
   ext1 x; ext1 <;> simp
+
 @[simp, grind =] theorem rotEnd_comp_rotEnd : rotEnd ι R ∘ₗ rotEnd ι R = rotEnd ι R := by
   ext1 x; ext1 <;> rfl
+
 @[simp, grind =] theorem transEnd_comp_transEnd : transEnd ι R ∘ₗ transEnd ι R = transEnd ι R := by
   ext1 x; ext1 <;> rfl
+
 @[simp, grind =] theorem rotEnd_comp_transEnd : rotEnd ι R ∘ₗ transEnd ι R = 0 := by
   ext1 x; ext1 <;> rfl
+
 @[simp, grind =] theorem transEnd_comp_rotEnd : transEnd ι R ∘ₗ rotEnd ι R = 0 := by
   ext1 x; ext1 <;> rfl
+
 @[simp, grind =] theorem rotEnd_inl (v : ι → R) : rotEnd ι R (inl ι R v) = 0 := by ext1 <;> rfl
+
 @[simp, grind =] theorem rotEnd_inr (A : Orthogonal.so ι R) :
     rotEnd ι R (inr ι R A) = inr ι R A := by ext1 <;> rfl
+
 @[simp, grind =] theorem transEnd_inl (v : ι → R) :
     transEnd ι R (inl ι R v) = inl ι R v := by ext1 <;> rfl
+
 @[simp, grind =] theorem transEnd_inr (A : Orthogonal.so ι R) :
     transEnd ι R (inr ι R A) = 0 := by ext1 <;> rfl
 
@@ -346,6 +362,7 @@ def rotationSubalgebraEquiv : Orthogonal.so ι R ≃ₗ⁅R⁆ rotationSubalgebr
 
 @[simp, grind =] theorem coe_rotationSubalgebraEquiv_apply (A : Orthogonal.so ι R) :
     (rotationSubalgebraEquiv ι R A : Euclidean ι R) = inr ι R A := by rfl
+
 @[simp, grind =] theorem rotationSubalgebraEquiv_symm_apply (x : rotationSubalgebra ι R) :
     (rotationSubalgebraEquiv ι R).symm x = x.1.right := by rfl
 
@@ -392,9 +409,12 @@ theorem eGen_def (i j : ι) :
 theorem hGen_def (k : ι) : (hGen k : Euclidean ι R) = inl ι R (Pi.single k 1) := by rfl
 
 @[simp, grind =] theorem eGen_left (i j : ι) : (eGen (R := R) i j).left = 0 := by rfl
+
 @[simp, grind =] theorem eGen_right (i j : ι) :
     (eGen (R := R) i j).right = Orthogonal.skewSingle i j := by rfl
+
 @[simp, grind =] theorem hGen_left (k : ι) : (hGen (R := R) k).left = Pi.single k 1 := by rfl
+
 @[simp, grind =] theorem hGen_right (k : ι) : (hGen (R := R) k).right = 0 := by rfl
 
 /-- Every vector `inl ι R v` expands in the `hGen` generators as `∑ k, v k • hGen k`. -/
@@ -414,10 +434,13 @@ theorem eGen_swap (i j : ι) : (eGen j i : Euclidean ι R) = -eGen i j := by
 
 @[simp, grind =] theorem rotEnd_eGen (i j : ι) : rotEnd ι R (eGen i j) = eGen i j :=
   rotEnd_inr (Orthogonal.skewSingle i j)
+
 @[simp, grind =] theorem rotEnd_hGen (k : ι) : rotEnd ι R (hGen k) = 0 :=
   rotEnd_inl (Pi.single k 1)
+
 @[simp, grind =] theorem transEnd_eGen (i j : ι) : transEnd ι R (eGen i j) = 0 :=
   transEnd_inr (Orthogonal.skewSingle i j)
+
 @[simp, grind =] theorem transEnd_hGen (k : ι) : transEnd ι R (hGen k) = hGen k :=
   transEnd_inl (Pi.single k 1)
 
@@ -517,14 +540,17 @@ noncomputable def basis [LinearOrder ι] (h2 : IsUnit (2 : R)) :
     (p : {p : ι × ι // p.1 < p.2}) : basis (R := R) h2 (Sum.inl p) = eGen p.1.1 p.1.2 := by
   rw [basis, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inl, Function.comp_apply,
     LinearMap.inl_apply, Orthogonal.soBasis_apply]; rfl
+
 @[simp, grind =] theorem basis_inr [LinearOrder ι] (h2 : IsUnit (2 : R)) (k : ι) :
     basis (R := R) h2 (Sum.inr k) = hGen k := by
   rw [basis, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inr, Function.comp_apply,
     LinearMap.inr_apply, Pi.basisFun_apply]; rfl
+
 @[simp, grind =] theorem basis_repr_inl [LinearOrder ι] (h2 : IsUnit (2 : R)) (x : Euclidean ι R)
     (p : {p : ι × ι // p.1 < p.2}) : (basis h2).repr x (Sum.inl p) = x.right.val p.1.1 p.1.2 := by
   rw [basis, Module.Basis.map_repr, LinearEquiv.symm_symm, LinearEquiv.trans_apply,
     Module.Basis.prod_repr_inl]; exact Orthogonal.soBasis_repr h2 x.right p
+
 @[simp, grind =] theorem basis_repr_inr [LinearOrder ι] (h2 : IsUnit (2 : R)) (x : Euclidean ι R)
     (k : ι) : (basis h2).repr x (Sum.inr k) = x.left k := by
   rw [basis, Module.Basis.map_repr, LinearEquiv.symm_symm, LinearEquiv.trans_apply,
@@ -670,8 +696,10 @@ variable {ι R}
 @[simp, grind =] theorem coe_equivBlockMatrixSubalgebra_apply (x : Euclidean ι R) :
     (equivBlockMatrixSubalgebra ι R x : Matrix (ι ⊕ Unit) (ι ⊕ Unit) R) =
       toBlockMatrixLieHom ι R x := by rfl
+
 @[simp, grind =] theorem equivBlockMatrixSubalgebra_symm_left (M : blockMatrixSubalgebra ι R) :
     ((equivBlockMatrixSubalgebra ι R).symm M).left = fun i ↦ M.1.toBlocks₁₂ i () := by rfl
+
 @[simp, grind =] theorem equivBlockMatrixSubalgebra_symm_right (M : blockMatrixSubalgebra ι R) :
     ((equivBlockMatrixSubalgebra ι R).symm M).right =
       ⟨M.1.toBlocks₁₁, (mem_blockMatrixSubalgebra_iff.mp M.2).1⟩ := by rfl
@@ -709,10 +737,13 @@ theorem dilationDeriv_apply (x : Euclidean ι R) : dilationDeriv ι R x = transE
 
 @[simp, grind =] theorem dilationDeriv_inl (v : ι → R) :
     dilationDeriv ι R (inl ι R v) = inl ι R v := transEnd_inl v
+
 @[simp, grind =] theorem dilationDeriv_inr (A : Orthogonal.so ι R) :
     dilationDeriv ι R (inr ι R A) = 0 := transEnd_inr A
+
 @[simp, grind =] theorem dilationDeriv_eGen (i j : ι) :
     dilationDeriv ι R (eGen i j) = 0 := transEnd_eGen i j
+
 @[simp, grind =] theorem dilationDeriv_hGen (k : ι) :
     dilationDeriv ι R (hGen k) = hGen k := transEnd_hGen k
 
@@ -823,12 +854,15 @@ theorem coe_oddPart (D : _root_.LieDerivation R (Euclidean ι R) (Euclidean ι R
 @[simp, grind =] theorem evenPart_left
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) (x : Euclidean ι R) :
     (evenPart D x).left = (D (inl ι R x.left)).left := zero_add _
+
 @[simp, grind =] theorem evenPart_right
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) (x : Euclidean ι R) :
     (evenPart D x).right = (D (inr ι R x.right)).right := add_zero _
+
 @[simp, grind =] theorem oddPart_left
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) (x : Euclidean ι R) :
     (oddPart D x).left = (D (inr ι R x.right)).left := zero_add _
+
 @[simp, grind =] theorem oddPart_right
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) (x : Euclidean ι R) :
     (oddPart D x).right = (D (inl ι R x.left)).right := add_zero _
@@ -884,17 +918,22 @@ theorem oddPart_inr_mem_translationIdeal
 @[simp, grind =] theorem evenPart_dilationDeriv :
     evenPart (dilationDeriv ι R) = dilationDeriv ι R := by
   ext x : 1; ext1 <;> simp [dilationDeriv_apply]
+
 @[simp, grind =] theorem oddPart_dilationDeriv : oddPart (dilationDeriv ι R) = 0 := by
   ext x : 1; ext1 <;> simp
+
 @[simp, grind =] theorem evenPart_evenPart
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) :
     evenPart (evenPart D) = evenPart D := by ext x : 1; ext1 <;> simp
+
 @[simp, grind =] theorem oddPart_oddPart
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) :
     oddPart (oddPart D) = oddPart D := by ext x : 1; ext1 <;> simp
+
 @[simp, grind =] theorem evenPart_oddPart
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) :
     evenPart (oddPart D) = 0 := by ext x : 1; ext1 <;> simp
+
 @[simp, grind =] theorem oddPart_evenPart
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) :
     oddPart (evenPart D) = 0 := by ext x : 1; ext1 <;> simp
@@ -916,6 +955,7 @@ theorem coe_restrictDerivToSo (D : LieDerivation R (Euclidean ι R) (Euclidean �
     (restrictDerivToSo D : Orthogonal.so ι R →ₗ[R] Orthogonal.so ι R) =
       (projRot ι R).toLinearMap ∘ₗ
         (D : Euclidean ι R →ₗ[R] Euclidean ι R) ∘ₗ (inr ι R).toLinearMap := by rfl
+
 @[simp, grind =] theorem restrictDerivToSo_apply
     (D : LieDerivation R (Euclidean ι R) (Euclidean ι R)) (A : Orthogonal.so ι R) :
     restrictDerivToSo D A = (D (inr ι R A)).right := by rfl

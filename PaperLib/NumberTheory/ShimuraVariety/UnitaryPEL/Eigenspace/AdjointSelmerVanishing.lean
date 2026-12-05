@@ -622,6 +622,7 @@ end SelmerRigidity
 section Witness
 
 private abbrev WitnessQ8 := QuaternionGroup 2
+
 private abbrev WitnessG := WitnessQ8 × Multiplicative ℤ
 
 private def witnessA : GL (Fin 2) (ZMod 5) :=

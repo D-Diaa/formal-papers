@@ -51,26 +51,35 @@ section CentralizerSets
 /-- The set of element centralizers `Subgroup.centralizer {x}` as `x` ranges over `G`. -/
 def centSet (G : Type*) [Group G] : Set (Subgroup G) :=
   {C | ∃ x : G, Subgroup.centralizer ({x} : Set G) = C}
+
 theorem centSet_def (G : Type*) [Group G] :
     centSet G = {C | ∃ x : G, Subgroup.centralizer ({x} : Set G) = C} := rfl
+
 /-- The set of element centralizers `Subgroup.centralizer {x}` in `G` for elements `x ∈ H`. -/
 def centSetIn (G : Type*) [Group G] (H : Subgroup G) : Set (Subgroup G) :=
   {C | ∃ x ∈ H, Subgroup.centralizer ({x} : Set G) = C}
+
 theorem centSetIn_def (G : Type*) [Group G] (H : Subgroup G) :
     centSetIn G H = {C | ∃ x ∈ H, Subgroup.centralizer ({x} : Set G) = C} := rfl
+
 /-- The set of noncommutative element centralizers of `G`. -/
 def nonabelianCentSet (G : Type*) [Group G] : Set (Subgroup G) :=
   {C ∈ centSet G | ¬ IsMulCommutative C}
+
 theorem nonabelianCentSet_def (G : Type*) [Group G] :
     nonabelianCentSet G = {C ∈ centSet G | ¬ IsMulCommutative C} := rfl
+
 /-- `G` is an **`n`-centralizer group** if `Group.centSet G` is finite of cardinality `n`. -/
 def HasCentralizerCount (G : Type*) [Group G] (n : ℕ) : Prop :=
   (centSet G).Finite ∧ (centSet G).ncard = n
+
 theorem hasCentralizerCount_def (G : Type*) [Group G] (n : ℕ) :
     HasCentralizerCount G n = ((centSet G).Finite ∧ (centSet G).ncard = n) := rfl
+
 /-- `G` has `n` noncommutative centralizers if `Group.nonabelianCentSet G` has size `n`. -/
 def HasNonabelianCentralizerCount (G : Type*) [Group G] (n : ℕ) : Prop :=
   (nonabelianCentSet G).Finite ∧ (nonabelianCentSet G).ncard = n
+
 theorem hasNonabelianCentralizerCount_def (G : Type*) [Group G] (n : ℕ) :
     HasNonabelianCentralizerCount G n =
       ((nonabelianCentSet G).Finite ∧ (nonabelianCentSet G).ncard = n) := rfl
@@ -80,36 +89,49 @@ variable {G : Type*} [Group G]
 
 @[simp, grind =] theorem mem_centSet_iff {C : Subgroup G} :
     C ∈ centSet G ↔ ∃ x : G, Subgroup.centralizer ({x} : Set G) = C := Iff.rfl
+
 /-- `⊤` belongs to `Group.centSet G` as the centralizer of `1`. -/
 theorem top_mem_centSet : (⊤ : Subgroup G) ∈ centSet G :=
   ⟨1, Subgroup.centralizer_eq_top_iff_subset.mpr (Set.singleton_subset_iff.mpr (one_mem _))⟩
+
 /-- `Group.centSet G` is nonempty. -/
 theorem nonempty_centSet : (centSet G).Nonempty := ⟨⊤, top_mem_centSet⟩
+
 @[simp, grind =] theorem mem_centSetIn_iff {H C : Subgroup G} :
     C ∈ centSetIn G H ↔ ∃ x ∈ H, Subgroup.centralizer ({x} : Set G) = C := Iff.rfl
+
 /-- Every element centralizer arising from `H` lies in `Group.centSet G`. -/
 theorem centSetIn_subset_centSet (H : Subgroup G) : centSetIn G H ⊆ centSet G :=
   fun _ ⟨x, _, hx⟩ ↦ ⟨x, hx⟩
+
 @[simp] theorem centSetIn_top : centSetIn G ⊤ = centSet G := by ext C; simp
+
 @[simp, grind =] theorem mem_nonabelianCentSet_iff {C : Subgroup G} :
     C ∈ nonabelianCentSet G ↔ C ∈ centSet G ∧ ¬ IsMulCommutative C := Iff.rfl
+
 /-- `Group.nonabelianCentSet G` is a subset of `Group.centSet G`. -/
 theorem nonabelianCentSet_subset_centSet : nonabelianCentSet G ⊆ centSet G := fun _ h ↦ h.1
+
 @[simp, grind =] theorem hasCentralizerCount_iff {n : ℕ} :
     HasCentralizerCount G n ↔ (centSet G).Finite ∧ (centSet G).ncard = n := Iff.rfl
+
 /-- Characterization of `Group.HasCentralizerCount G n` via `Set.encard`. -/
 theorem hasCentralizerCount_iff_encard {n : ℕ} : HasCentralizerCount G n ↔ (centSet G).encard = n :=
   ⟨fun ⟨hfin, hcard⟩ ↦ hcard ▸ hfin.cast_ncard_eq.symm,
     fun henc ↦ ⟨Set.finite_of_encard_eq_coe henc, by rw [Set.ncard_def, henc, ENat.toNat_natCast]⟩⟩
+
 /-- In an `n`-centralizer group, `Group.centSet G` is finite. -/
 theorem HasCentralizerCount.finite_centSet {n : ℕ} (h : HasCentralizerCount G n) :
     (centSet G).Finite := h.1
+
 /-- In an `n`-centralizer group, `(Group.centSet G).ncard = n`. -/
 theorem HasCentralizerCount.ncard_centSet {n : ℕ} (h : HasCentralizerCount G n) :
     (centSet G).ncard = n := h.2
+
 /-- Every `n`-centralizer group satisfies `1 ≤ n`. -/
 theorem HasCentralizerCount.one_le {n : ℕ} (h : HasCentralizerCount G n) : 1 ≤ n :=
   h.2 ▸ Nat.succ_le_of_lt ((Set.ncard_pos h.1).mpr nonempty_centSet)
+
 /-- A group is `1`-centralizer if and only if it is commutative. -/
 theorem hasCentralizerCount_one_iff_isMulCommutative :
     HasCentralizerCount G 1 ↔ IsMulCommutative G := by
@@ -127,9 +149,11 @@ theorem hasCentralizerCount_one_iff_isMulCommutative :
           Subgroup.mem_top x)), fun h ↦ ⟨1, h ▸ Subgroup.centralizer_eq_top_iff_subset.mpr
           (Set.singleton_subset_iff.mpr (one_mem _))⟩⟩
     exact ⟨hcent ▸ Set.finite_singleton _, by rw [hcent, Set.ncard_singleton]⟩
+
 @[simp, grind =] theorem hasNonabelianCentralizerCount_iff {n : ℕ} :
     HasNonabelianCentralizerCount G n ↔
       (nonabelianCentSet G).Finite ∧ (nonabelianCentSet G).ncard = n := Iff.rfl
+
 /-- Characterization of `Group.HasNonabelianCentralizerCount G n` via `Set.encard`. -/
 theorem hasNonabelianCentralizerCount_iff_encard {n : ℕ} :
     HasNonabelianCentralizerCount G n ↔ (nonabelianCentSet G).encard = n :=
@@ -171,14 +195,18 @@ private lemma not_mem_center_symm {A B : Type*} [Group A] [Group B] (e : A ≃* 
 non-central element `x : G`. -/
 def IsCAGroup (G : Type*) [Group G] : Prop :=
   ∀ x : G, x ∉ Subgroup.center G → IsMulCommutative (Subgroup.centralizer ({x} : Set G))
+
 theorem isCAGroup_def (G : Type*) [Group G] : IsCAGroup G =
     (∀ x : G, x ∉ Subgroup.center G → IsMulCommutative (Subgroup.centralizer ({x} : Set G))) := rfl
+
 @[simp, grind =] theorem isCAGroup_iff {G : Type*} [Group G] : IsCAGroup G ↔
     ∀ x : G, x ∉ Subgroup.center G →
       IsMulCommutative (Subgroup.centralizer ({x} : Set G)) := Iff.rfl
+
 /-- Every commutative group is a CA-group. -/
 theorem isCAGroup_of_isMulCommutative {G : Type*} [Group G] [IsMulCommutative G] : IsCAGroup G :=
   fun x hx ↦ absurd ((@Subgroup.center_eq_top G _ ‹_›).symm ▸ Subgroup.mem_top x) hx
+
 /-- `Group.IsCAGroup` transfers along multiplicative equivalences. -/
 theorem IsCAGroup.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : IsCAGroup G) (e : G ≃* H) : IsCAGroup H := fun y hy ↦ by
@@ -189,9 +217,11 @@ theorem IsCAGroup.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (MulEquiv.subgroupCongr heq)
   exact ⟨⟨fun a b ↦ eC.symm.injective
     (by rw [map_mul, map_mul]; exact @mul_comm' _ _ hcomm (eC.symm a) (eC.symm b))⟩⟩
+
 /-- Multiplicative equivalences preserve `Group.IsCAGroup`. -/
 theorem isCAGroup_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     IsCAGroup G ↔ IsCAGroup H := ⟨fun h ↦ h.of_mulEquiv e, fun h ↦ h.of_mulEquiv e.symm⟩
+
 /-- Every subgroup of a CA-group is a CA-group. -/
 theorem IsCAGroup.subgroup {G : Type*} [Group G] (hG : IsCAGroup G) (H : Subgroup G) :
     IsCAGroup H := fun x hx ↦ by
@@ -204,6 +234,7 @@ theorem IsCAGroup.subgroup {G : Type*} [Group G] (hG : IsCAGroup G) (H : Subgrou
       (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp a.2))⟩
     ⟨b.1, Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp b.2))⟩)
+
 /-- Every CA-group is an F-group. -/
 theorem IsFGroup.of_isCAGroup {G : Type*} [Group G] (hG : IsCAGroup G) :
     PaperLib.Group.IsFGroup G :=
@@ -211,10 +242,12 @@ theorem IsFGroup.of_isCAGroup {G : Type*} [Group G] (hG : IsCAGroup G) :
     have hcomm := hG y hy
     exact Subgroup.mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (congrArg Subtype.val
       (mul_comm' ⟨g, hg⟩ ⟨_, hle (Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl _))⟩)))⟩
+
 /-- `PaperLib.Group.IsFGroup` transfers along multiplicative equivalences. -/
 theorem IsFGroup.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : PaperLib.Group.IsFGroup G) (e : G ≃* H) : PaperLib.Group.IsFGroup H :=
   (PaperLib.MulEquiv.isFGroup_iff e).mp hG
+
 /-- Multiplicative equivalences preserve `PaperLib.Group.IsFGroup`. -/
 theorem isFGroup_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     PaperLib.Group.IsFGroup G ↔ PaperLib.Group.IsFGroup H :=
@@ -226,17 +259,22 @@ section ConjClassSizesAndTypes
 /-- The set of conjugacy class cardinalities `{Nat.card (ConjClasses.mk x).carrier | x : G}`. -/
 def conjClassSizes (G : Type*) [Group G] : Set ℕ :=
   {n | ∃ x : G, Nat.card (ConjClasses.mk x).carrier = n}
+
 theorem conjClassSizes_def (G : Type*) [Group G] :
     conjClassSizes G = {n | ∃ x : G, Nat.card (ConjClasses.mk x).carrier = n} := rfl
+
 /-- A group `G` is an **I-group** if `G` is finite and `Group.conjClassSizes G` has size `2`. -/
 def IsIGroup (G : Type*) [Group G] : Prop := Finite G ∧ (conjClassSizes G).ncard = 2
+
 theorem isIGroup_def (G : Type*) [Group G] :
     IsIGroup G = (Finite G ∧ (conjClassSizes G).ncard = 2) := rfl
+
 /-- A group `G` has **conjugate type `(m, 1)`** if `G` is finite, noncommutative, and every
 non-central element `x` has centralizer index `m`. -/
 def HasConjugateType (G : Type*) [Group G] (m : ℕ) : Prop :=
   Finite G ∧ ¬ IsMulCommutative G ∧
     ∀ x : G, x ∉ Subgroup.center G → (Subgroup.centralizer ({x} : Set G)).index = m
+
 theorem hasConjugateType_def (G : Type*) [Group G] (m : ℕ) :
     HasConjugateType G m = (Finite G ∧ ¬ IsMulCommutative G ∧
       ∀ x : G, x ∉ Subgroup.center G → (Subgroup.centralizer ({x} : Set G)).index = m) := rfl
@@ -246,22 +284,28 @@ variable {G : Type*} [Group G]
 
 @[simp, grind =] theorem mem_conjClassSizes_iff {n : ℕ} :
     n ∈ conjClassSizes G ↔ ∃ x : G, Nat.card (ConjClasses.mk x).carrier = n := Iff.rfl
+
 /-- `1` always belongs to `Group.conjClassSizes G` as the class size of `1 : G`. -/
 theorem one_mem_conjClassSizes : 1 ∈ conjClassSizes G :=
   ⟨1, by rw [Nat.card_coe_set_eq, ConjClasses.ncard_carrier_mk_of_mem_center (one_mem _)]⟩
+
 /-- The cardinality of the conjugacy class of `x` equals the index of `Subgroup.centralizer {x}`. -/
 theorem natCard_conjClasses_carrier_eq_index_centralizer (x : G) :
     Nat.card (ConjClasses.mk x).carrier = (Subgroup.centralizer ({x} : Set G)).index :=
   ConjClasses.card_carrier_mk x
+
 /-- `Group.conjClassSizes G` equals the set of centralizer indices. -/
 theorem conjClassSizes_eq_index_centralizer :
     conjClassSizes G = {n | ∃ x : G, (Subgroup.centralizer ({x} : Set G)).index = n} := by
   ext n; simp only [mem_conjClassSizes_iff, Set.mem_ofPred_eq,
     natCard_conjClasses_carrier_eq_index_centralizer]
+
 @[simp, grind =] theorem isIGroup_iff :
     IsIGroup G ↔ Finite G ∧ (conjClassSizes G).ncard = 2 := Iff.rfl
+
 /-- Every I-group is finite. -/
 theorem IsIGroup.finite (h : IsIGroup G) : Finite G := h.1
+
 @[simp, grind =] theorem hasConjugateType_iff {m : ℕ} :
     HasConjugateType G m ↔ Finite G ∧ ¬ IsMulCommutative G ∧
       ∀ x : G, x ∉ Subgroup.center G → (Subgroup.centralizer ({x} : Set G)).index = m := Iff.rfl
@@ -281,6 +325,7 @@ theorem IsIGroup.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : IsIGroup G) (e : G ≃* H) : IsIGroup H := by
   have : Finite G := hG.1
   exact ⟨Finite.of_equiv G e.toEquiv, by rw [← conjClassSizes_eq_of_mulEquiv e, hG.2]⟩
+
 /-- Multiplicative equivalences preserve `Group.IsIGroup`. -/
 theorem isIGroup_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     IsIGroup G ↔ IsIGroup H := ⟨fun h ↦ h.of_mulEquiv e, fun h ↦ h.of_mulEquiv e.symm⟩
@@ -332,6 +377,7 @@ theorem HasConjugateType.isIGroup {G : Type*} [Group G] {m : ℕ} (h : HasConjug
     IsIGroup G := by
   obtain ⟨hfin, hm, hset⟩ := hasConjugateType_iff_conjClassSizes.mp h
   exact ⟨hfin, by rw [hset, Set.ncard_pair (by omega)]⟩
+
 /-- `Group.HasConjugateType` transfers along multiplicative equivalences. -/
 theorem HasConjugateType.of_mulEquiv {G H : Type*} [Group G] [Group H] {m : ℕ}
     (hG : HasConjugateType G m) (e : G ≃* H) : HasConjugateType H m := by
@@ -351,8 +397,10 @@ def zSetoid (G : Type*) [Group G] : Setoid G where
       symm := fun ⟨g, hg⟩ ↦ ⟨g⁻¹, by
         rw [← hg, ← mul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul]⟩
       trans := fun ⟨g₁, hg₁⟩ ⟨g₂, hg₂⟩ ↦ ⟨g₂ * g₁, by rw [map_mul, mul_smul, hg₁, hg₂]⟩ }
+
 /-- The quotient `Group.ZClasses G` of `G` by $z$-equivalence. -/
 def ZClasses (G : Type*) [Group G] : Type _ := Quotient (zSetoid G)
+
 @[simp, grind =] theorem zEquiv_iff {G : Type*} [Group G] {x y : G} :
     (zSetoid G).r x y ↔ ∃ g : G, MulAut.conj g • Subgroup.centralizer ({x} : Set G) =
       Subgroup.centralizer ({y} : Set G) := Iff.rfl
@@ -391,20 +439,26 @@ theorem nonempty_zClasses_equiv_of_mulEquiv {G H : Type*} [Group G] [Group H] (e
 /-- The set of cardinalities of finite pairwise non-commuting subsets of `G`. -/
 def nonCommutingCardSet (G : Type*) [Group G] : Set ℕ :=
   {k | ∃ S : Finset G, (S : Set G).Pairwise (fun x y ↦ ¬ Commute x y) ∧ S.card = k}
+
 theorem nonCommutingCardSet_def (G : Type*) [Group G] : nonCommutingCardSet G =
     {k | ∃ S : Finset G, (S : Set G).Pairwise (fun x y ↦ ¬ Commute x y) ∧ S.card = k} := rfl
+
 @[simp, grind =] theorem mem_nonCommutingCardSet_iff {G : Type*} [Group G] {k : ℕ} :
     k ∈ nonCommutingCardSet G ↔
       ∃ S : Finset G, (S : Set G).Pairwise (fun x y ↦ ¬ Commute x y) ∧ S.card = k := Iff.rfl
+
 /-- The extended non-commuting clique number `Group.omegaENat G : ℕ∞` of a group `G`. -/
 noncomputable def omegaENat (G : Type*) [Group G] : ℕ∞ :=
   ⨆ S : {S : Finset G // (S : Set G).Pairwise (fun x y ↦ ¬ Commute x y)}, (S.1.card : ℕ∞)
+
 theorem omegaENat_def (G : Type*) [Group G] : omegaENat G =
     ⨆ S : {S : Finset G // (S : Set G).Pairwise (fun x y ↦ ¬ Commute x y)},
       (S.1.card : ℕ∞) := rfl
+
 /-- The natural-number non-commuting clique number `Group.omega G : ℕ` of a group `G`
 (guarded by `(Group.centSet G).Finite` when equating with `Group.omegaENat G`). -/
 noncomputable def omega (G : Type*) [Group G] : ℕ := sSup (nonCommutingCardSet G)
+
 theorem omega_def (G : Type*) [Group G] : omega G = sSup (nonCommutingCardSet G) := rfl
 
 private lemma omegaENat_eq_iSup_nonCommutingCardSet (G : Type*) [Group G] :
@@ -434,10 +488,12 @@ private lemma card_le_ncard_centSet_of_pairwise {G : Type*} [Group G]
 theorem bddAbove_nonCommutingCardSet_of_finite_centSet {G : Type*} [Group G]
     (hfin : (centSet G).Finite) : BddAbove (nonCommutingCardSet G) :=
   ⟨(centSet G).ncard, fun _ ⟨_, hS, hk⟩ ↦ hk ▸ card_le_ncard_centSet_of_pairwise hfin hS⟩
+
 /-- Whenever `Group.centSet G` is finite, `Group.omega G ≤ (Group.centSet G).ncard`. -/
 theorem omega_le_ncard_centSet {G : Type*} [Group G] (hfin : (centSet G).Finite) :
     omega G ≤ (centSet G).ncard :=
   csSup_le ⟨0, ∅, by simp, rfl⟩ fun _ ⟨_, hS, hk⟩ ↦ hk ▸ card_le_ncard_centSet_of_pairwise hfin hS
+
 /-- Whenever `Group.centSet G` is finite, `Group.omegaENat G = Group.omega G`. -/
 theorem omegaENat_eq_omega_of_finite_centSet {G : Type*} [Group G]
     (hfin : (centSet G).Finite) : omegaENat G = (omega G : ℕ∞) := by
@@ -534,10 +590,12 @@ theorem IsIsoclinic.nonCommutingCardSet_eq (h : IsIsoclinic G H) :
     nonCommutingCardSet G = nonCommutingCardSet H := by
   obtain ⟨e⟩ := (isIsoclinic_iff G H).mp h
   exact le_antisymm e.nonCommutingCardSet_subset e.symm.nonCommutingCardSet_subset
+
 /-- Isoclinic groups have the same extended non-commuting clique number `Group.omegaENat`. -/
 theorem IsIsoclinic.omegaENat_eq (h : IsIsoclinic G H) : omegaENat G = omegaENat H := by
   rw [omegaENat_eq_iSup_nonCommutingCardSet, omegaENat_eq_iSup_nonCommutingCardSet,
     h.nonCommutingCardSet_eq]
+
 /-- Isoclinic groups have the same non-commuting clique number `Group.omega`. -/
 theorem IsIsoclinic.omega_eq (h : IsIsoclinic G H) : omega G = omega H := by
   rw [omega_def, omega_def, h.nonCommutingCardSet_eq]
@@ -546,6 +604,7 @@ theorem IsIsoclinic.omega_eq (h : IsIsoclinic G H) : omega G = omega H := by
 def Isoclinism.centMap (e : Isoclinism G H) (C : Subgroup G) : Subgroup H :=
   ((C.map (QuotientGroup.mk' (Subgroup.center G))).map e.quotCenterEquiv.toMonoidHom).comap
     (QuotientGroup.mk' (Subgroup.center H))
+
 theorem Isoclinism.centMap_def (e : Isoclinism G H) (C : Subgroup G) :
     e.centMap C = ((C.map (QuotientGroup.mk' (Subgroup.center G))).map
       e.quotCenterEquiv.toMonoidHom).comap (QuotientGroup.mk' (Subgroup.center H)) := rfl
@@ -658,8 +717,10 @@ def Isoclinism.centSetOrderIso (e : Isoclinism G H) : centSet G ≃o centSet H w
     (e.centSetOrderIso C : Subgroup H) =
       ((C.1.map (QuotientGroup.mk' (Subgroup.center G))).map e.quotCenterEquiv.toMonoidHom).comap
         (QuotientGroup.mk' (Subgroup.center H)) := rfl
+
 @[simp] theorem Isoclinism.centSetOrderIso_symm (e : Isoclinism G H) :
     (e.centSetOrderIso).symm = e.symm.centSetOrderIso := RelIso.ext fun _ ↦ rfl
+
 @[simp] theorem Isoclinism.centSetOrderIso_top (e : Isoclinism G H) :
     e.centSetOrderIso ⟨⊤, top_mem_centSet⟩ = ⟨⊤, top_mem_centSet⟩ := by
   ext h; simp only [coe_centSetOrderIso_apply]
@@ -702,13 +763,16 @@ theorem IsIsoclinic.nonempty_zClasses_equiv (h : IsIsoclinic G H) :
 /-- Isoclinic groups admit bijections between their element centralizer sets `Group.centSet`. -/
 theorem IsIsoclinic.nonempty_centSet_equiv (h : IsIsoclinic G H) :
     Nonempty (centSet G ≃ centSet H) := ⟨((isIsoclinic_iff G H).mp h).some.centSetOrderIso.toEquiv⟩
+
 /-- Isoclinic groups have equal extended centralizer counts `(Group.centSet ·).encard`. -/
 theorem IsIsoclinic.encard_centSet_eq (h : IsIsoclinic G H) :
     (centSet G).encard = (centSet H).encard := Set.encard_congr h.nonempty_centSet_equiv.some
+
 /-- Isoclinic groups simultaneously have finite or infinite `Group.centSet`. -/
 theorem IsIsoclinic.finite_centSet_iff (h : IsIsoclinic G H) :
     (centSet G).Finite ↔ (centSet H).Finite := by
   rw [← Set.encard_ne_top_iff, ← Set.encard_ne_top_iff, h.encard_centSet_eq]
+
 /-- Isoclinic groups have the same `Group.HasCentralizerCount G n`. -/
 theorem IsIsoclinic.hasCentralizerCount_iff (h : IsIsoclinic G H) {n : ℕ} :
     HasCentralizerCount G n ↔ HasCentralizerCount H n := by
@@ -738,6 +802,7 @@ theorem IsIsoclinic.nonempty_nonabelianCentSet_equiv (h : IsIsoclinic G H) :
 theorem IsIsoclinic.encard_nonabelianCentSet_eq (h : IsIsoclinic G H) :
     (nonabelianCentSet G).encard = (nonabelianCentSet H).encard :=
   Set.encard_congr h.nonempty_nonabelianCentSet_equiv.some
+
 /-- Isoclinic groups have the same `Group.HasNonabelianCentralizerCount`. -/
 theorem IsIsoclinic.hasNonabelianCentralizerCount_iff (h : IsIsoclinic G H) {n : ℕ} :
     HasNonabelianCentralizerCount G n ↔ HasNonabelianCentralizerCount H n := by
@@ -817,6 +882,7 @@ theorem IsIsoclinic.conjClassSizes_eq (h : IsIsoclinic G H) :
 theorem IsIsoclinic.isIGroup_of_finite [Finite H] (h : IsIsoclinic G H) (hG : IsIGroup G) :
     IsIGroup H :=
   ⟨‹Finite H›, by rw [← h.conjClassSizes_eq, hG.2]⟩
+
 /-- Finite isoclinic groups are simultaneously I-groups. -/
 theorem IsIsoclinic.isIGroup_iff_of_finite [Finite G] [Finite H] (h : IsIsoclinic G H) :
     IsIGroup G ↔ IsIGroup H :=

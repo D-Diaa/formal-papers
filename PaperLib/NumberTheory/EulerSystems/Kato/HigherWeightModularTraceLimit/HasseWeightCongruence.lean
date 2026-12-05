@@ -281,8 +281,11 @@ def hasseWeight (p : ℕ) : ℕ :=
 theorem hasseWeight_def (p : ℕ) : hasseWeight p = if 5 ≤ p then p - 1 else 4 := rfl
 
 @[simp] theorem hasseWeight_two : hasseWeight 2 = 4 := rfl
+
 @[simp] theorem hasseWeight_three : hasseWeight 3 = 4 := rfl
+
 @[simp] theorem hasseWeight_five : hasseWeight 5 = 4 := rfl
+
 @[simp] theorem hasseWeight_seven : hasseWeight 7 = 6 := rfl
 
 theorem hasseWeight_ge_four {p : ℕ} : 4 ≤ hasseWeight p := by

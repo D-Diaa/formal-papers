@@ -232,13 +232,17 @@ theorem disjoint_screenTrans_at (x : M) :
 
 @[simp, grind =] theorem toSplitting_subspace (x : M) : (H.toSplitting x).subspace =
     LinearMap.range (mfderiv I J H.imm x : TangentSpace I x →ₗ[ℝ] TangentSpace J (H.imm x)) := rfl
+
 @[simp, grind =] theorem toSplitting_screen (x : M) : (H.toSplitting x).screen =
     LinearMap.range ((mfderiv I J H.imm x).comp (H.screenProj x) :
       TangentSpace I x →ₗ[ℝ] TangentSpace J (H.imm x)) := rfl
+
 @[simp, grind =] theorem toSplitting_screenTrans (x : M) :
     (H.toSplitting x).screenTrans = ℝ ∙ H.screenTransSec x := rfl
+
 @[simp, grind =] theorem toSplitting_radGen (x : M) :
     (H.toSplitting x).radGen = mfderiv I J H.imm x (H.radSec x) := rfl
+
 @[simp, grind =] theorem toSplitting_screenTransGen (x : M) :
     (H.toSplitting x).screenTransGen = H.screenTransSec x := rfl
 
@@ -315,16 +319,21 @@ theorem inducedMetric_comm (x : M) (u v : TangentSpace I x) :
 @[simp, grind =] theorem apply_radSec_mfderiv (x : M) (u : TangentSpace I x) :
     gAmb (H.imm x) (mfderiv I J H.imm x (H.radSec x)) (mfderiv I J H.imm x u) = 0 :=
   (H.toSplitting x).apply_radGen_of_mem_subspace (LinearMap.mem_range_self _ u)
+
 @[simp, grind =] theorem apply_mfderiv_radSec (x : M) (u : TangentSpace I x) :
     gAmb (H.imm x) (mfderiv I J H.imm x u) (mfderiv I J H.imm x (H.radSec x)) = 0 :=
   (H.toSplitting x).apply_of_mem_subspace_radGen (LinearMap.mem_range_self _ u)
+
 @[simp, grind =] theorem inducedMetric_radSec_left (x : M) (u : TangentSpace I x) :
     H.inducedMetric x (H.radSec x) u = 0 := H.apply_radSec_mfderiv x u
+
 @[simp, grind =] theorem inducedMetric_radSec_right (x : M) (u : TangentSpace I x) :
     H.inducedMetric x u (H.radSec x) = 0 := H.apply_mfderiv_radSec x u
+
 @[simp, grind =] theorem apply_screenTransSec_mfderiv (x : M) (u : TangentSpace I x) :
     gAmb (H.imm x) (H.screenTransSec x) (mfderiv I J H.imm x u) = 0 :=
   (H.toSplitting x).apply_screenTransGen_of_mem_subspace (LinearMap.mem_range_self _ u)
+
 @[simp, grind =] theorem apply_mfderiv_screenTransSec (x : M) (u : TangentSpace I x) :
     gAmb (H.imm x) (mfderiv I J H.imm x u) (H.screenTransSec x) = 0 :=
   (H.toSplitting x).apply_of_mem_subspace_screenTransGen (LinearMap.mem_range_self _ u)
@@ -442,31 +451,37 @@ omit [FiniteDimensional ℝ E] [T2Space M] in
     gAmb (H.imm x) (H.nullTransSec x) (H.nullTransSec x) = 0 :=
   let _ := VectorBundle.finiteDimensional ℝ F (TangentSpace J) (H.imm x)
   (H.toSplitting x).apply_nullTrans_self
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem apply_radSec_nullTransSec (x : M) :
     gAmb (H.imm x) (mfderiv I J H.imm x (H.radSec x)) (H.nullTransSec x) = 1 :=
   let _ := VectorBundle.finiteDimensional ℝ F (TangentSpace J) (H.imm x)
   (H.toSplitting x).apply_radGen_nullTrans
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem apply_nullTransSec_radSec (x : M) :
     gAmb (H.imm x) (H.nullTransSec x) (mfderiv I J H.imm x (H.radSec x)) = 1 :=
   let _ := VectorBundle.finiteDimensional ℝ F (TangentSpace J) (H.imm x)
   (H.toSplitting x).apply_nullTrans_radGen
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem apply_nullTransSec_screenTransSec (x : M) :
     gAmb (H.imm x) (H.nullTransSec x) (H.screenTransSec x) = 0 :=
   let _ := VectorBundle.finiteDimensional ℝ F (TangentSpace J) (H.imm x)
   (H.toSplitting x).apply_nullTrans_screenTransGen
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem apply_screenTransSec_nullTransSec (x : M) :
     gAmb (H.imm x) (H.screenTransSec x) (H.nullTransSec x) = 0 :=
   let _ := VectorBundle.finiteDimensional ℝ F (TangentSpace J) (H.imm x)
   (H.toSplitting x).apply_screenTransGen_nullTrans
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem apply_screenProj_nullTransSec (x : M) (u : TangentSpace I x) :
     gAmb (H.imm x) (mfderiv I J H.imm x (H.screenProj x u)) (H.nullTransSec x) = 0 :=
   let _ := VectorBundle.finiteDimensional ℝ F (TangentSpace J) (H.imm x)
   (H.toSplitting x).apply_of_mem_screen_nullTrans ⟨u, rfl⟩
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem apply_nullTransSec_screenProj (x : M) (u : TangentSpace I x) :
     gAmb (H.imm x) (H.nullTransSec x) (mfderiv I J H.imm x (H.screenProj x u)) = 0 :=
@@ -907,10 +922,13 @@ variable (SAmb : IndefiniteAlmostContactMetric J N gAmb)
 
 /-- Null-transversal Reeb component $a(x) = \eta(N_x)$. -/
 @[expose] def reebA (x : M) : ℝ := SAmb.η (H.imm x) (H.nullTransSec x)
+
 /-- Radical Reeb component $b(x) = \eta(d\iota_x E_x)$. -/
 @[expose] def reebB (x : M) : ℝ := SAmb.η (H.imm x) (mfderiv I J H.imm x (H.radSec x))
+
 /-- Screen-transversal Reeb component $e(x) = \varepsilon \eta(W_x)$. -/
 @[expose] def reebE (x : M) : ℝ := H.screenTransSign * SAmb.η (H.imm x) (H.screenTransSec x)
+
 /-- Screen-projected tangential Reeb vector field $\xi_S(x) = P_x(\mathrm{ambientTanProj}_x(\xi))$.
 -/
 @[expose] def reebScreen (x : M) : TangentSpace I x :=
@@ -919,30 +937,38 @@ variable (SAmb : IndefiniteAlmostContactMetric J N gAmb)
 omit [FiniteDimensional ℝ E] [T2Space M] in
 /-- Unfolded definition of `H.reebA`. -/
 theorem reebA_def (x : M) : H.reebA SAmb x = SAmb.η (H.imm x) (H.nullTransSec x) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[grind =] theorem reebA_apply (x : M) :
     H.reebA SAmb x = SAmb.η (H.imm x) (H.nullTransSec x) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] [FiniteDimensional ℝ F] in
 /-- Unfolded definition of `H.reebB`. -/
 theorem reebB_def (x : M) :
     H.reebB SAmb x = SAmb.η (H.imm x) (mfderiv I J H.imm x (H.radSec x)) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] [FiniteDimensional ℝ F] in
 @[grind =] theorem reebB_apply (x : M) :
     H.reebB SAmb x = SAmb.η (H.imm x) (mfderiv I J H.imm x (H.radSec x)) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] [FiniteDimensional ℝ F] in
 /-- Unfolded definition of `H.reebE`. -/
 theorem reebE_def (x : M) :
     H.reebE SAmb x = H.screenTransSign * SAmb.η (H.imm x) (H.screenTransSec x) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] [FiniteDimensional ℝ F] in
 @[grind =] theorem reebE_apply (x : M) :
     H.reebE SAmb x = H.screenTransSign * SAmb.η (H.imm x) (H.screenTransSec x) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 /-- Unfolded definition of `H.reebScreen`. -/
 theorem reebScreen_def (x : M) :
     H.reebScreen SAmb x = H.screenProj x (H.ambientTanProj x (SAmb.ξ (H.imm x))) := rfl
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem screenProj_reebScreen (x : M) :
     H.screenProj x (H.reebScreen SAmb x) = H.reebScreen SAmb x := H.screenProj_idem x _
+
 omit [FiniteDimensional ℝ E] [T2Space M] in
 @[simp, grind =] theorem radForm_reebScreen (x : M) :
     H.radForm x (H.reebScreen SAmb x) = 0 := H.radForm_screenProj x _
@@ -1079,15 +1105,19 @@ omit [FiniteDimensional ℝ F] in
 omit [FiniteDimensional ℝ F] in
 @[simp, grind =] theorem changeScreen_imm (W_S : Π x : M, TangentSpace I x) (hWS) (hscr) :
     (H.changeScreen W_S hWS hscr).imm = H.imm := rfl
+
 omit [FiniteDimensional ℝ F] in
 @[simp, grind =] theorem changeScreen_radSec (W_S : Π x : M, TangentSpace I x) (hWS) (hscr) :
     (H.changeScreen W_S hWS hscr).radSec = H.radSec := rfl
+
 omit [FiniteDimensional ℝ F] in
 @[simp, grind =] theorem changeScreen_screenTransSec (W_S : Π x : M, TangentSpace I x) (hWS)
     (hscr) : (H.changeScreen W_S hWS hscr).screenTransSec = H.screenTransSec := rfl
+
 omit [FiniteDimensional ℝ F] in
 @[simp, grind =] theorem changeScreen_screenTransSign (W_S : Π x : M, TangentSpace I x) (hWS)
     (hscr) : (H.changeScreen W_S hWS hscr).screenTransSign = H.screenTransSign := rfl
+
 omit [FiniteDimensional ℝ F] in
 @[simp, grind =] theorem changeScreen_screenProj_apply (W_S : Π x : M, TangentSpace I x) (hWS)
     (hscr) (x : M) (u : TangentSpace I x) :

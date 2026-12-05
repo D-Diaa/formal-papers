@@ -44,22 +44,30 @@ def strongClosure (D : Digraph V) (M : Set V) : Set V :=
 
 theorem strongClosure_def (D : Digraph V) (M : Set V) :
     D.strongClosure M = ⋂₀ {S : Set V | M ⊆ S ∧ D.IsStrongModule S} := by rfl
+
 @[grind =] theorem mem_strongClosure_iff {v : V} :
     v ∈ D.strongClosure M ↔ ∀ ⦃S : Set V⦄, M ⊆ S → D.IsStrongModule S → v ∈ S := by
   simp [strongClosure_def]
+
 theorem subset_strongClosure : M ⊆ D.strongClosure M := fun _ hv _ ⟨hMS, _⟩ ↦ hMS hv
+
 theorem strongClosure_mono : Monotone D.strongClosure :=
   fun _ _ h₁₂ _ hv K ⟨h₂K, hK⟩ ↦ hv K ⟨h₁₂.trans h₂K, hK⟩
+
 theorem strongClosure_le_of_isStrongModule (hMS : M ⊆ S) (hS : D.IsStrongModule S) :
     D.strongClosure M ⊆ S := Set.sInter_subset_of_mem ⟨hMS, hS⟩
+
 theorem IsStrongModule.strongClosure_eq (hM : D.IsStrongModule M) : D.strongClosure M = M :=
   (strongClosure_le_of_isStrongModule subset_rfl hM).antisymm subset_strongClosure
+
 @[simp] theorem strongClosure_reverse (D : Digraph V) (M : Set V) :
     D.reverse.strongClosure M = D.strongClosure M := by
   simp only [strongClosure_def, isStrongModule_reverse_iff]
+
 @[simp] theorem strongClosure_loopless (D : Digraph V) (M : Set V) :
     D.loopless.strongClosure M = D.strongClosure M := by
   simp only [strongClosure_def, isStrongModule_loopless_iff]
+
 @[simp] theorem strongClosure_compl (D : Digraph V) (M : Set V) :
     Dᶜ.strongClosure M = D.strongClosure M := by
   simp only [strongClosure_def, isStrongModule_compl_iff]
@@ -106,12 +114,18 @@ def IsChildModule (D : Digraph V) (M C : Set V) : Prop :=
 
 theorem isChildModule_def (D : Digraph V) (M C : Set V) :
     D.IsChildModule M C = Maximal (fun K : Set V ↦ K ⊂ M ∧ D.IsStrongModule K) C := by rfl
+
 @[grind =] theorem isChildModule_iff :
     D.IsChildModule M C ↔ Maximal (fun K : Set V ↦ K ⊂ M ∧ D.IsStrongModule K) C := by rfl
+
 theorem IsChildModule.ssubset (h : D.IsChildModule M C) : C ⊂ M := h.prop.1
+
 theorem IsChildModule.subset (h : D.IsChildModule M C) : C ⊆ M := h.prop.1.subset
+
 theorem IsChildModule.isStrongModule (h : D.IsChildModule M C) : D.IsStrongModule C := h.prop.2
+
 theorem IsChildModule.nonempty (h : D.IsChildModule M C) : C.Nonempty := h.isStrongModule.nonempty
+
 theorem IsChildModule.isModule (h : D.IsChildModule M C) : D.IsModule C := h.isStrongModule.isModule
 
 /-- Distinct child modules of `M` are disjoint. -/
@@ -130,6 +144,7 @@ def childPart (D : Digraph V) (M : Set V) (c : D.ChildModule M) : Set V := c.1
 
 theorem childPart_def (D : Digraph V) (M : Set V) (c : D.ChildModule M) :
     D.childPart M c = c.1 := by rfl
+
 @[simp, grind =] theorem childPart_apply (D : Digraph V) (M : Set V) (c : D.ChildModule M) :
     D.childPart M c = c.1 := by rfl
 
@@ -307,42 +322,54 @@ variable {V W W' : Type*} {Q : Digraph W} {Q' : Digraph W'}
 
 /-- `Q.IsSeriesQuotient` holds when `W` is nontrivial and all distinct vertices have both arcs. -/
 def IsSeriesQuotient (Q : Digraph W) : Prop := Nontrivial W ∧ ∀ ⦃u v : W⦄, u ≠ v → Q.Adj u v
+
 theorem isSeriesQuotient_def (Q : Digraph W) :
     Q.IsSeriesQuotient = (Nontrivial W ∧ ∀ ⦃u v : W⦄, u ≠ v → Q.Adj u v) := by rfl
+
 @[grind =] theorem isSeriesQuotient_iff :
     Q.IsSeriesQuotient ↔ Nontrivial W ∧ ∀ ⦃u v : W⦄, u ≠ v → Q.Adj u v := by rfl
 
 /-- `Q.IsParallelQuotient` holds when `W` is nontrivial and `Q` has no arcs. -/
 def IsParallelQuotient (Q : Digraph W) : Prop := Nontrivial W ∧ ∀ ⦃u v : W⦄, ¬ Q.Adj u v
+
 theorem isParallelQuotient_def (Q : Digraph W) :
     Q.IsParallelQuotient = (Nontrivial W ∧ ∀ ⦃u v : W⦄, ¬ Q.Adj u v) := by rfl
+
 @[grind =] theorem isParallelQuotient_iff :
     Q.IsParallelQuotient ↔ Nontrivial W ∧ ∀ ⦃u v : W⦄, ¬ Q.Adj u v := by rfl
 
 /-- `Q.IsOrderedQuotient` holds when `W` is nontrivial and `Q` is a transitive tournament. -/
 def IsOrderedQuotient (Q : Digraph W) : Prop := Nontrivial W ∧ Q.IsTournament ∧ Q.IsTransitive
+
 theorem isOrderedQuotient_def (Q : Digraph W) :
     Q.IsOrderedQuotient = (Nontrivial W ∧ Q.IsTournament ∧ Q.IsTransitive) := by rfl
+
 @[grind =] theorem isOrderedQuotient_iff :
     Q.IsOrderedQuotient ↔ Nontrivial W ∧ Q.IsTournament ∧ Q.IsTransitive := by rfl
+
 theorem isOrderedQuotient_iff_isTrans :
     Q.IsOrderedQuotient ↔ Nontrivial W ∧ Q.IsTournament ∧ IsTrans W Q.Adj :=
   ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, ⟨@h3⟩⟩, fun ⟨h1, h2, ⟨h3⟩⟩ ↦ ⟨h1, h2, @h3⟩⟩
 
 /-- `Q.IsPrimeQuotient` holds when `3 ≤ Nat.card W` and `Q` is a prime digraph. -/
 def IsPrimeQuotient (Q : Digraph W) : Prop := 3 ≤ Nat.card W ∧ Q.IsPrimeDigraph
+
 theorem isPrimeQuotient_def (Q : Digraph W) :
     Q.IsPrimeQuotient = (3 ≤ Nat.card W ∧ Q.IsPrimeDigraph) := by rfl
+
 @[grind =] theorem isPrimeQuotient_iff :
     Q.IsPrimeQuotient ↔ 3 ≤ Nat.card W ∧ Q.IsPrimeDigraph := by rfl
 
 theorem IsSeriesQuotient.not_isParallelQuotient (h : Q.IsSeriesQuotient) :
     ¬ Q.IsParallelQuotient := fun hp ↦ let ⟨_, _, hne⟩ := h.1; hp.2 (h.2 hne)
+
 theorem IsSeriesQuotient.not_isOrderedQuotient (h : Q.IsSeriesQuotient) : ¬ Q.IsOrderedQuotient :=
   fun ho ↦ let ⟨_, _, hne⟩ := h.1; ho.2.1.isOriented.not_adj_symm (h.2 hne) (h.2 hne.symm)
+
 theorem IsParallelQuotient.not_isOrderedQuotient (h : Q.IsParallelQuotient) :
     ¬ Q.IsOrderedQuotient :=
   fun ho ↦ let ⟨_, _, hne⟩ := h.1; (ho.2.1.adj_or_adj hne).elim (fun a ↦ h.2 a) (fun a ↦ h.2 a)
+
 theorem not_isOrderedQuotient_of_isSymmetric (hsymm : Q.IsSymmetric) : ¬ Q.IsOrderedQuotient :=
   fun ho ↦ let ⟨_, _, hne⟩ := ho.1
     (ho.2.1.adj_or_adj hne).elim (fun huv ↦ ho.2.1.isOriented.not_adj_symm huv (hsymm huv))
@@ -389,6 +416,7 @@ private lemma isSeriesQuotient_of_iso (φ : Q.Iso Q') (h : Q.IsSeriesQuotient) :
     Q'.IsSeriesQuotient := ⟨φ.toEquiv.nontrivial_congr.mp h.1, fun x y hne ↦ by
   obtain ⟨u, rfl⟩ := φ.surjective x; obtain ⟨v, rfl⟩ := φ.surjective y
   exact φ.map_rel_iff.mpr (h.2 fun huv ↦ hne (congrArg φ huv))⟩
+
 theorem Iso.isSeriesQuotient_iff (φ : Q.Iso Q') : Q.IsSeriesQuotient ↔ Q'.IsSeriesQuotient :=
   ⟨isSeriesQuotient_of_iso φ, isSeriesQuotient_of_iso φ.symm⟩
 
@@ -396,6 +424,7 @@ private lemma isParallelQuotient_of_iso (φ : Q.Iso Q') (h : Q.IsParallelQuotien
     Q'.IsParallelQuotient := ⟨φ.toEquiv.nontrivial_congr.mp h.1, fun x y ↦ by
   obtain ⟨u, rfl⟩ := φ.surjective x; obtain ⟨v, rfl⟩ := φ.surjective y
   exact mt φ.map_rel_iff.mp (@h.2 u v)⟩
+
 theorem Iso.isParallelQuotient_iff (φ : Q.Iso Q') : Q.IsParallelQuotient ↔ Q'.IsParallelQuotient :=
   ⟨isParallelQuotient_of_iso φ, isParallelQuotient_of_iso φ.symm⟩
 
@@ -405,8 +434,10 @@ private lemma isOrderedQuotient_of_iso (φ : Q.Iso Q') (h : Q.IsOrderedQuotient)
     obtain ⟨a, rfl⟩ := φ.surjective x; obtain ⟨b, rfl⟩ := φ.surjective y
     obtain ⟨c, rfl⟩ := φ.surjective z
     exact φ.map_rel_iff.mpr (h.2.2 (φ.map_rel_iff.mp hxy) (φ.map_rel_iff.mp hyz))⟩
+
 theorem Iso.isOrderedQuotient_iff (φ : Q.Iso Q') : Q.IsOrderedQuotient ↔ Q'.IsOrderedQuotient :=
   ⟨isOrderedQuotient_of_iso φ, isOrderedQuotient_of_iso φ.symm⟩
+
 theorem Iso.isPrimeQuotient_iff (φ : Q.Iso Q') : Q.IsPrimeQuotient ↔ Q'.IsPrimeQuotient := by
   rw [Digraph.isPrimeQuotient_iff, Digraph.isPrimeQuotient_iff, Nat.card_congr φ.toEquiv,
     φ.isPrimeDigraph_iff]
@@ -414,9 +445,11 @@ theorem Iso.isPrimeQuotient_iff (φ : Q.Iso Q') : Q.IsPrimeQuotient ↔ Q'.IsPri
 theorem IsSeriesQuotient.induce (h : Q.IsSeriesQuotient) {S : Set W} (hS : S.Nontrivial) :
     (Q.induce S).IsSeriesQuotient :=
   ⟨Set.nontrivial_coe_sort.mpr hS, fun _ _ hne ↦ induce_adj.mpr (h.2 (Subtype.coe_ne_coe.mpr hne))⟩
+
 theorem IsParallelQuotient.induce (h : Q.IsParallelQuotient) {S : Set W} (hS : S.Nontrivial) :
     (Q.induce S).IsParallelQuotient :=
   ⟨Set.nontrivial_coe_sort.mpr hS, fun _ _ hadj ↦ h.2 (induce_adj.mp hadj)⟩
+
 theorem IsOrderedQuotient.induce (h : Q.IsOrderedQuotient) {S : Set W} (hS : S.Nontrivial) :
     (Q.induce S).IsOrderedQuotient :=
   ⟨Set.nontrivial_coe_sort.mpr hS, h.2.1.induce S, h.2.2.induce S⟩

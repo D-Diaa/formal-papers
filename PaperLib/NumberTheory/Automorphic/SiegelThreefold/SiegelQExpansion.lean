@@ -126,7 +126,9 @@ def mk (n : ℕ) (r : ℤ) (m : ℕ) (h : r ^ 2 ≤ 4 * (n : ℤ) * (m : ℤ)) :
   ⟨⟨n, r, m⟩, h⟩
 
 @[simp] theorem mk_n (n : ℕ) (r : ℤ) (m : ℕ) (h) : (mk n r m h).n = n := rfl
+
 @[simp] theorem mk_r (n : ℕ) (r : ℤ) (m : ℕ) (h) : (mk n r m h).r = r := rfl
+
 @[simp] theorem mk_m (n : ℕ) (r : ℤ) (m : ℕ) (h) : (mk n r m h).m = m := rfl
 
 /-- Extensionality for `HalfIntSym2Pos`. -/
@@ -215,13 +217,19 @@ def add (T₁ T₂ : HalfIntSym2Pos) : HalfIntSym2Pos :=
     nlinarith)
 
 instance instZero : Zero HalfIntSym2Pos := ⟨zero⟩
+
 instance instAdd : Add HalfIntSym2Pos := ⟨add⟩
 
 @[simp] theorem zero_n : (0 : HalfIntSym2Pos).n = 0 := rfl
+
 @[simp] theorem zero_r : (0 : HalfIntSym2Pos).r = 0 := rfl
+
 @[simp] theorem zero_m : (0 : HalfIntSym2Pos).m = 0 := rfl
+
 @[simp] theorem add_n (T₁ T₂ : HalfIntSym2Pos) : (T₁ + T₂).n = T₁.n + T₂.n := rfl
+
 @[simp] theorem add_r (T₁ T₂ : HalfIntSym2Pos) : (T₁ + T₂).r = T₁.r + T₂.r := rfl
+
 @[simp] theorem add_m (T₁ T₂ : HalfIntSym2Pos) : (T₁ + T₂).m = T₁.m + T₂.m := rfl
 
 instance instAddCommMonoid : AddCommMonoid HalfIntSym2Pos where
@@ -252,8 +260,11 @@ def klingenDiag (n : ℕ) : HalfIntSym2Pos :=
   mk n 0 0 (by simp)
 
 @[simp] theorem klingenDiag_n (n : ℕ) : (klingenDiag n).n = n := rfl
+
 @[simp] theorem klingenDiag_r (n : ℕ) : (klingenDiag n).r = 0 := rfl
+
 @[simp] theorem klingenDiag_m (n : ℕ) : (klingenDiag n).m = 0 := rfl
+
 @[simp] theorem klingenDiag_zero : klingenDiag 0 = 0 := rfl
 
 /-- `klingenDiag` preserves addition. -/
@@ -289,8 +300,11 @@ def diagOne : HalfIntSym2Pos :=
   mk 1 0 1 (by norm_num)
 
 @[simp] theorem diagOne_n : diagOne.n = 1 := rfl
+
 @[simp] theorem diagOne_r : diagOne.r = 0 := rfl
+
 @[simp] theorem diagOne_m : diagOne.m = 1 := rfl
+
 @[simp] theorem disc4_diagOne : diagOne.disc4 = 4 := by norm_num [disc4, diagOne]
 
 /-- `diagOne` is strictly positive definite. -/
@@ -426,23 +440,34 @@ def mul (F G : SiegelQExp R) : SiegelQExp R :=
   ⟨fun T ↦ ∑ p ∈ T.antidiagonal, F.coeff p.1 * G.coeff p.2⟩
 
 instance instZero : Zero (SiegelQExp R) := ⟨⟨fun _ ↦ 0⟩⟩
+
 instance instOne : One (SiegelQExp R) := ⟨C 1⟩
+
 instance instAdd : Add (SiegelQExp R) := ⟨fun F G ↦ ⟨fun T ↦ F.coeff T + G.coeff T⟩⟩
+
 instance instNeg : Neg (SiegelQExp R) := ⟨fun F ↦ ⟨fun T ↦ -F.coeff T⟩⟩
+
 instance instSub : Sub (SiegelQExp R) := ⟨fun F G ↦ ⟨fun T ↦ F.coeff T - G.coeff T⟩⟩
+
 instance instMul : Mul (SiegelQExp R) := ⟨mul⟩
+
 instance instSMul {A : Type*} [SMul A R] : SMul A (SiegelQExp R) :=
   ⟨fun c F ↦ ⟨fun T ↦ c • F.coeff T⟩⟩
 
 @[simp] theorem coeff_zero (T : HalfIntSym2Pos) : (0 : SiegelQExp R).coeff T = 0 := rfl
+
 @[simp] theorem coeff_one (T : HalfIntSym2Pos) :
     (1 : SiegelQExp R).coeff T = if T = 0 then 1 else 0 := rfl
+
 @[simp] theorem coeff_add (F G : SiegelQExp R) (T : HalfIntSym2Pos) :
     (F + G).coeff T = F.coeff T + G.coeff T := rfl
+
 @[simp] theorem coeff_neg (F : SiegelQExp R) (T : HalfIntSym2Pos) :
     (-F).coeff T = -F.coeff T := rfl
+
 @[simp] theorem coeff_sub (F G : SiegelQExp R) (T : HalfIntSym2Pos) :
     (F - G).coeff T = F.coeff T - G.coeff T := rfl
+
 @[simp] theorem coeff_smul (c : R) (F : SiegelQExp R) (T : HalfIntSym2Pos) :
     (c • F).coeff T = c * F.coeff T := rfl
 
@@ -932,7 +957,9 @@ def scaleMat (q : ℕ) (T : HalfIntSym2Pos) : HalfIntSym2Pos :=
     have h := T.r_sq_le; push_cast; nlinarith [sq_nonneg (q : ℤ)])
 
 @[simp] theorem scaleMat_n (q : ℕ) (T : HalfIntSym2Pos) : (scaleMat q T).n = q * T.n := rfl
+
 @[simp] theorem scaleMat_r (q : ℕ) (T : HalfIntSym2Pos) : (scaleMat q T).r = (q : ℤ) * T.r := rfl
+
 @[simp] theorem scaleMat_m (q : ℕ) (T : HalfIntSym2Pos) : (scaleMat q T).m = q * T.m := rfl
 
 /-- Scaling by $q > 0$ is injective on $\Lambda_2^+$. -/
@@ -967,8 +994,10 @@ def divMMat (q : ℕ) (T : HalfIntSym2Pos) (hm : q ∣ T.m) : HalfIntSym2Pos :=
 
 @[simp] theorem divMMat_n (q : ℕ) (T : HalfIntSym2Pos) (hm : q ∣ T.m) :
     (divMMat q T hm).n = q * T.n := rfl
+
 @[simp] theorem divMMat_r (q : ℕ) (T : HalfIntSym2Pos) (hm : q ∣ T.m) :
     (divMMat q T hm).r = T.r := rfl
+
 @[simp] theorem divMMat_m (q : ℕ) (T : HalfIntSym2Pos) (hm : q ∣ T.m) :
     (divMMat q T hm).m = T.m / q := rfl
 
@@ -1009,9 +1038,11 @@ def shearDivNMat {q : ℕ} (hq : 0 < q) (c : ℕ) (T : HalfIntSym2Pos)
 @[simp] theorem shearDivNMat_n {q : ℕ} (hq : 0 < q) (c : ℕ) (T : HalfIntSym2Pos)
     (hc : (q : ℤ) ∣ shearN c T) :
     (shearDivNMat hq c T hc).n = (shearN c T / (q : ℤ)).toNat := rfl
+
 @[simp] theorem shearDivNMat_r {q : ℕ} (hq : 0 < q) (c : ℕ) (T : HalfIntSym2Pos)
     (hc : (q : ℤ) ∣ shearN c T) :
     (shearDivNMat hq c T hc).r = T.r + 2 * (c : ℤ) * (T.m : ℤ) := rfl
+
 @[simp] theorem shearDivNMat_m {q : ℕ} (hq : 0 < q) (c : ℕ) (T : HalfIntSym2Pos)
     (hc : (q : ℤ) ∣ shearN c T) :
     (shearDivNMat hq c T hc).m = q * T.m := rfl
@@ -1064,9 +1095,11 @@ def divAllMat {q : ℕ} (hq : 0 < q) (T : HalfIntSym2Pos)
 @[simp] theorem divAllMat_n {q : ℕ} (hq : 0 < q) (T : HalfIntSym2Pos)
     (hn : q ∣ T.n) (hr : (q : ℤ) ∣ T.r) (hm : q ∣ T.m) :
     (divAllMat hq T hn hr hm).n = T.n / q := rfl
+
 @[simp] theorem divAllMat_r {q : ℕ} (hq : 0 < q) (T : HalfIntSym2Pos)
     (hn : q ∣ T.n) (hr : (q : ℤ) ∣ T.r) (hm : q ∣ T.m) :
     (divAllMat hq T hn hr hm).r = T.r / (q : ℤ) := rfl
+
 @[simp] theorem divAllMat_m {q : ℕ} (hq : 0 < q) (T : HalfIntSym2Pos)
     (hn : q ∣ T.n) (hr : (q : ℤ) ∣ T.r) (hm : q ∣ T.m) :
     (divAllMat hq T hn hr hm).m = T.m / q := rfl

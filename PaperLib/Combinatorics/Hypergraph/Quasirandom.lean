@@ -51,9 +51,11 @@ variable {k d : ℕ}
 def towsnerTuple {V : Type*} (x : TauCeti.UniformHypergraph.towsnerVertex k d → V)
     (σ : {B : Finset (Fin k) // B.card = d} → Bool) : Fin k → V :=
   fun j ↦ x ⟨j, fun B ↦ σ ⟨B.1, B.2.1⟩⟩
+
 lemma towsnerTuple_def {V : Type*} (x : TauCeti.UniformHypergraph.towsnerVertex k d → V)
     (σ : {B : Finset (Fin k) // B.card = d} → Bool) :
     towsnerTuple x σ = fun j ↦ x ⟨j, fun B ↦ σ ⟨B.1, B.2.1⟩⟩ := by rfl
+
 @[simp, grind =] theorem towsnerTuple_apply {V : Type*}
     (x : TauCeti.UniformHypergraph.towsnerVertex k d → V)
     (σ : {B : Finset (Fin k) // B.card = d} → Bool) (j : Fin k) :
@@ -66,19 +68,25 @@ noncomputable def towsnerInner (d : ℕ)
     (f : ({B : Finset (Fin k) // B.card = d} → Bool) → (Fin k → V) → ℝ) : ℝ :=
   𝔼 x : TauCeti.UniformHypergraph.towsnerVertex k d → V,
     ∏ σ : {B : Finset (Fin k) // B.card = d} → Bool, f σ (towsnerTuple x σ)
+
 lemma towsnerInner_def (d : ℕ)
     (f : ({B : Finset (Fin k) // B.card = d} → Bool) → (Fin k → V) → ℝ) :
     towsnerInner d f = 𝔼 x : TauCeti.UniformHypergraph.towsnerVertex k d → V,
       ∏ σ : {B : Finset (Fin k) // B.card = d} → Bool, f σ (towsnerTuple x σ) := by rfl
+
 /-- Diagonal evaluation `towsnerInner d (fun _ ↦ f)` of the $\mathrm{M}^{(k)}_d$ inner product. -/
 noncomputable def towsnerDiag (d : ℕ) (f : (Fin k → V) → ℝ) : ℝ := towsnerInner d (fun _ ↦ f)
+
 lemma towsnerDiag_def (d : ℕ) (f : (Fin k → V) → ℝ) :
     towsnerDiag d f = towsnerInner d (fun _ ↦ f) := by rfl
+
 /-- The $\mathrm{M}^{(k)}_d$-norm `‖f‖_{M^{(k)}_d} = towsnerDiag d f ^ (1 / 2 ^ (k.choose d))`. -/
 noncomputable def towsnerNorm (d : ℕ) (f : (Fin k → V) → ℝ) : ℝ :=
   (towsnerDiag d f) ^ ((1 : ℝ) / ((2 ^ (k.choose d) : ℕ) : ℝ))
+
 lemma towsnerNorm_def (d : ℕ) (f : (Fin k → V) → ℝ) :
     towsnerNorm d f = (towsnerDiag d f) ^ ((1 : ℝ) / ((2 ^ (k.choose d) : ℕ) : ℝ)) := by rfl
+
 /-- For symmetric `w : (Fin k → V) → ℝ` and `d < k`, `towsnerDiag d w` equals
 `weightedHomDensity (towsnerGraph k d) w`. -/
 theorem towsnerDiag_eq_weightedHomDensity (hdk : d < k)
@@ -97,6 +105,7 @@ theorem towsnerDiag_eq_weightedHomDensity (hdk : d < k)
     Equiv.ofBijective αFun ((Fintype.bijective_iff_injective_and_card αFun).mpr ⟨hα_inj, by
       rw [Fintype.card_fin, Fintype.card_coe, TauCeti.UniformHypergraph.card_towsnerEdge]⟩)
   exact (evalOnFinset_eq_of_equiv hw α x).symm
+
 /-- For `H : SymUniform k V` and `d < k`, `towsnerDiag d H.indicator` equals
 `H.homDensity (towsnerGraph k d)`. -/
 theorem towsnerDiag_indicator_eq_homDensity (hdk : d < k) (H : SymUniform k V) :
@@ -296,9 +305,11 @@ theorem towsnerDiag_nonneg (hdk : d ≤ k) (f : (Fin k → V) → ℝ) : 0 ≤ t
     (s := (∅ : Finset (Fin k))) (t := Finset.univ) (n := d) (Finset.empty_subset _)
     (Nat.zero_le d) (by rw [Finset.card_univ, Fintype.card_fin]; exact hdk)
   rw [towsnerDiag_def]; exact towsnerInner_update_nonneg ⟨t, hcard⟩ false (fun _ ↦ f)
+
 /-- `towsnerNorm d f` is nonnegative when `d ≤ k`. -/
 theorem towsnerNorm_nonneg (hdk : d ≤ k) (f : (Fin k → V) → ℝ) : 0 ≤ towsnerNorm d f :=
   Real.rpow_nonneg (towsnerDiag_nonneg hdk f) _
+
 /-- Raising `towsnerNorm d f` to `2 ^ (k.choose d)` recovers `towsnerDiag d f` when `d ≤ k`. -/
 @[simp] theorem towsnerNorm_pow (hdk : d ≤ k) (f : (Fin k → V) → ℝ) :
     (towsnerNorm d f) ^ (2 ^ (k.choose d)) = towsnerDiag d f := by
@@ -781,23 +792,28 @@ def ArePolynomiallyEquivalent {α : Type*} (sz : α → ℕ) (P₁ P₂ : α →
   ∃ K : ℝ, 0 < K ∧ ∀ (x : α) (ε : ℝ), 0 < ε → ε ≤ 1 → K / ε ^ K ≤ (sz x : ℝ) →
     (∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₁ x c → P₂ x ε) ∧
       (∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₂ x c → P₁ x ε)
+
 lemma arePolynomiallyEquivalent_def {α : Type*} (sz : α → ℕ) (P₁ P₂ : α → ℝ → Prop) :
     ArePolynomiallyEquivalent sz P₁ P₂ ↔
       ∃ K : ℝ, 0 < K ∧ ∀ (x : α) (ε : ℝ), 0 < ε → ε ≤ 1 → K / ε ^ K ≤ (sz x : ℝ) →
         (∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₁ x c → P₂ x ε) ∧
           (∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₂ x c → P₁ x ε) := by rfl
+
 /-- Pairwise polynomial equivalence of a finite family `P : Fin m → α → ℝ → Prop`. -/
 def ArePairwisePolynomiallyEquivalent {α : Type*} {m : ℕ} (sz : α → ℕ)
     (P : Fin m → α → ℝ → Prop) : Prop :=
   ∀ i j : Fin m, ArePolynomiallyEquivalent sz (P i) (P j)
+
 lemma arePairwisePolynomiallyEquivalent_def {α : Type*} {m : ℕ} (sz : α → ℕ)
     (P : Fin m → α → ℝ → Prop) :
     ArePairwisePolynomiallyEquivalent sz P ↔
       ∀ i j : Fin m, ArePolynomiallyEquivalent sz (P i) (P j) := by rfl
+
 /-- One-directional polynomial implication between `P₁` and `P₂`. -/
 def PolyImplies {α : Type*} (sz : α → ℕ) (P₁ P₂ : α → ℝ → Prop) : Prop :=
   ∃ K : ℝ, 0 < K ∧ ∀ (x : α) (ε : ℝ), 0 < ε → ε ≤ 1 → K / ε ^ K ≤ (sz x : ℝ) →
     ∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₁ x c → P₂ x ε
+
 theorem arePolynomiallyEquivalent_iff_polyImplies {α : Type*} (sz : α → ℕ)
     (P₁ P₂ : α → ℝ → Prop) :
     ArePolynomiallyEquivalent sz P₁ P₂ ↔ PolyImplies sz P₁ P₂ ∧ PolyImplies sz P₂ P₁ := by
@@ -823,11 +839,13 @@ theorem arePolynomiallyEquivalent_iff_polyImplies {α : Type*} (sz : α → ℕ)
       (hcle.trans (div_le_div₀ (by positivity) hrpow1 hK₁ hK1)) hp,
     fun c hc0 hc1 hcle hp ↦ h₂₁ x ε hε0 hε1 hsz2 c hc0 hc1
       (hcle.trans (div_le_div₀ (by positivity) hrpow2 hK₂ hK2)) hp⟩
+
 theorem polyImplies_refl {α : Type*} (sz : α → ℕ) (P : α → ℝ → Prop)
     (hmono : ∀ x c₁ c₂, 0 < c₁ → c₁ ≤ c₂ → c₂ ≤ 1 → P x c₁ → P x c₂) :
     PolyImplies sz P P := by
   refine ⟨1, zero_lt_one, fun x ε hε0 hε1 _ c hc0 _ hcle hp ↦ ?_⟩
   rw [Real.rpow_one, div_one] at hcle; exact hmono x c ε hc0 hcle hε1 hp
+
 theorem polyImplies_trans {α : Type*} (sz : α → ℕ) {P₁ P₂ P₃ : α → ℝ → Prop}
     (h₁₂ : PolyImplies sz P₁ P₂) (h₂₃ : PolyImplies sz P₂ P₃) : PolyImplies sz P₁ P₃ := by
   rcases h₁₂ with ⟨K₁, hK₁, f₁₂⟩; rcases h₂₃ with ⟨K₂, hK₂, f₂₃⟩
@@ -876,6 +894,7 @@ theorem polyImplies_trans {α : Type*} (sz : α → ℕ) {P₁ P₂ P₃ : α �
     have hstep3 : η ^ A / A ≤ η ^ K₁ / K₁ := div_le_div₀ (by positivity) hpow_ge hK₁ hK1_le_A
     exact hcle.trans (hpow_ratio.trans (hstep2 ▸ hstep3))
   exact f₂₃ x ε hε0 hε1 hsz2 η hη0 hη1 hη_le (f₁₂ x η hη0 hη1 hsz1 c hc0 hc1 hcle1 hp₁)
+
 /-- Power-law implication: if `P₁ x c → P₂ x (M * c ^ α)` for `c ∈ (0, 1)` with constants
 `1 ≤ M` and `0 < α`, then `PolyImplies sz P₁ P₂` holds with
 `K = max (1 / α + 1) (max 2 (M ^ (1 / α)))`. -/
@@ -928,10 +947,12 @@ def ArePolynomiallyEquivalent {k : ℕ}
     0 < ε → ε ≤ 1 → K / ε ^ K ≤ (Fintype.card V : ℝ) →
       (∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₁ H c → P₂ H ε) ∧
         (∀ c : ℝ, 0 < c → c ≤ 1 → c ≤ ε ^ K / K → P₂ H c → P₁ H ε)
+
 /-- Unbundled pairwise polynomial equivalence for a finite family of hypergraph properties. -/
 def ArePairwisePolynomiallyEquivalent {k m : ℕ}
     (P : Fin m → ∀ {V : Type} [Fintype V] [Nonempty V], SymUniform k V → ℝ → Prop) : Prop :=
   ∀ i j : Fin m, ArePolynomiallyEquivalent (P i) (P j)
+
 /-- Unbundled one-directional polynomial implication for hypergraph properties. -/
 def PolyImplies {k : ℕ}
     (P₁ P₂ : ∀ {V : Type} [Fintype V] [Nonempty V], SymUniform k V → ℝ → Prop) : Prop :=
@@ -946,6 +967,7 @@ private structure SymObj (k : ℕ) where
   H : SymUniform k V
 
 private def symSize {k : ℕ} (X : SymObj k) : ℕ := @Fintype.card X.V X.fin
+
 private def liftProp {k : ℕ}
     (P : ∀ {V : Type} [Fintype V] [Nonempty V], SymUniform k V → ℝ → Prop)
     (X : SymObj k) (c : ℝ) : Prop := @P X.V X.fin X.ne X.H c

@@ -75,9 +75,11 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 (2 J_{\gamma B} - I)$. -/
 noncomputable def peacemanRachfordOp (A B : H → Set H) (γ : ℝ) (w : H) : H :=
   reflectedOp (resolvent A γ) (reflectedOp (resolvent B γ) w)
+
 theorem peacemanRachfordOp_def (A B : H → Set H) (γ : ℝ) :
     peacemanRachfordOp A B γ =
       fun w ↦ reflectedOp (resolvent A γ) (reflectedOp (resolvent B γ) w) := rfl
+
 @[simp, grind =] theorem peacemanRachfordOp_apply (A B : H → Set H) (γ : ℝ) (w : H) :
     peacemanRachfordOp A B γ w =
       reflectedOp (resolvent A γ) (reflectedOp (resolvent B γ) w) := rfl
@@ -86,9 +88,11 @@ theorem peacemanRachfordOp_def (A B : H → Set H) (γ : ℝ) :
 (\lambda/2) R_{\gamma A} \circ R_{\gamma B}$. -/
 noncomputable def drOperator (A B : H → Set H) (γ lam : ℝ) (w : H) : H :=
   (1 - lam / 2) • w + (lam / 2) • peacemanRachfordOp A B γ w
+
 theorem drOperator_def (A B : H → Set H) (γ lam : ℝ) :
     drOperator A B γ lam =
       fun w ↦ (1 - lam / 2) • w + (lam / 2) • peacemanRachfordOp A B γ w := rfl
+
 @[simp, grind =] theorem drOperator_apply (A B : H → Set H) (γ lam : ℝ) (w : H) :
     drOperator A B γ lam w = (1 - lam / 2) • w + (lam / 2) • peacemanRachfordOp A B γ w := rfl
 
@@ -666,10 +670,12 @@ $\mathrm{dist}(w, \mathrm{Fix}(T)) \le \mu \|w - T(w)\|$ for all $w \in W$. -/
 def HasErrorBoundOn {E : Type*} [SeminormedAddCommGroup E] (T : E → E) (W : Set E) (μ : ℝ) :
     Prop :=
   0 ≤ μ ∧ ∀ w ∈ W, Metric.infDist w (Function.fixedPoints T) ≤ μ * ‖w - T w‖
+
 theorem hasErrorBoundOn_def {E : Type*} [SeminormedAddCommGroup E] (T : E → E) (W : Set E)
     (μ : ℝ) :
     HasErrorBoundOn T W μ =
       (0 ≤ μ ∧ ∀ w ∈ W, Metric.infDist w (Function.fixedPoints T) ≤ μ * ‖w - T w‖) := rfl
+
 @[simp, grind =] theorem hasErrorBoundOn_iff {E : Type*} [SeminormedAddCommGroup E]
     {T : E → E} {W : Set E} {μ : ℝ} :
     HasErrorBoundOn T W μ ↔
@@ -678,8 +684,10 @@ theorem hasErrorBoundOn_def {E : Type*} [SeminormedAddCommGroup E] (T : E → E)
 /-- Existence of a fixed-point error bound modulus $\mu \ge 0$ on $W \subseteq E$. -/
 def SatisfiesErrorBoundOn {E : Type*} [SeminormedAddCommGroup E] (T : E → E) (W : Set E) : Prop :=
   ∃ μ : ℝ, HasErrorBoundOn T W μ
+
 theorem satisfiesErrorBoundOn_def {E : Type*} [SeminormedAddCommGroup E] (T : E → E) (W : Set E) :
     SatisfiesErrorBoundOn T W = (∃ μ : ℝ, HasErrorBoundOn T W μ) := rfl
+
 @[simp, grind =] theorem satisfiesErrorBoundOn_iff {E : Type*} [SeminormedAddCommGroup E]
     {T : E → E} {W : Set E} :
     SatisfiesErrorBoundOn T W ↔ ∃ μ : ℝ, HasErrorBoundOn T W μ := Iff.rfl
@@ -843,12 +851,14 @@ def IsRestrictedStronglyMonotone {H : Type*} [NormedAddCommGroup H] [InnerProduc
   0 < μ_f ∧ ∀ ⦃x u v : H⦄, u ∈ A x → v ∈ B x →
     μ_f * ‖x - Metric.nearestPointProj (zeroSet (opAdd A B)) x‖ ^ 2 ≤
       ⟪u + v, x - Metric.nearestPointProj (zeroSet (opAdd A B)) x⟫_ℝ
+
 theorem isRestrictedStronglyMonotone_def {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (A B : H → Set H) (μ_f : ℝ) :
     IsRestrictedStronglyMonotone A B μ_f =
       (0 < μ_f ∧ ∀ ⦃x u v : H⦄, u ∈ A x → v ∈ B x →
         μ_f * ‖x - Metric.nearestPointProj (zeroSet (opAdd A B)) x‖ ^ 2 ≤
           ⟪u + v, x - Metric.nearestPointProj (zeroSet (opAdd A B)) x⟫_ℝ) := rfl
+
 @[simp, grind =] theorem isRestrictedStronglyMonotone_iff {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {A B : H → Set H} {μ_f : ℝ} :
     IsRestrictedStronglyMonotone A B μ_f ↔

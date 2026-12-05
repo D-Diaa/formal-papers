@@ -115,6 +115,7 @@ end Interpolation
 namespace MeasureTheory
 
 private def sharpPhi0 (t : ℝ) : ℝ := |t| ^ (2 : ℝ) + 100 * |t| ^ (10 : ℝ)
+
 private def sharpPhi1 (t : ℝ) : ℝ := |t| ^ (4 : ℝ)
 
 private lemma isNFunction_sharpPhi0 : IsNFunction sharpPhi0 :=

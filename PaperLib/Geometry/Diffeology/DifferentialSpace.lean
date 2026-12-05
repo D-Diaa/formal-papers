@@ -103,6 +103,7 @@ class DifferentialSpace (X : Type*) where
 
 /-- Predicate asserting that `f : X → ℝ` is a smooth structure function of `X`. -/
 def IsDFunc {X : Type*} [F : DifferentialSpace X] (f : X → ℝ) : Prop := f ∈ F.funcs
+
 theorem isDFunc_def {X : Type*} [F : DifferentialSpace X] (f : X → ℝ) :
     IsDFunc f ↔ f ∈ F.funcs := Iff.rfl
 
@@ -111,6 +112,7 @@ structure functions `f ∈ F.funcs` continuous. -/
 @[instance_reducible]
 def iTopology (X : Type*) [F : DifferentialSpace X] : TopologicalSpace X :=
   ⨅ f ∈ F.funcs, TopologicalSpace.induced f inferInstance
+
 theorem iTopology_def (X : Type*) [F : DifferentialSpace X] :
     iTopology X = ⨅ f ∈ F.funcs, TopologicalSpace.induced f inferInstance := rfl
 
@@ -122,45 +124,55 @@ theorem IsDFunc.continuous_iTopology {f : X → ℝ} (hf : IsDFunc f) :
     Continuous[iTopology X, inferInstance] f :=
   continuous_iff_le_induced.mpr
     (biInf_le (fun g : X → ℝ ↦ TopologicalSpace.induced g inferInstance) hf)
+
 /-- Universal property of `iTopology X`: `t ≤ iTopology X` iff every structure function is
 continuous for `t`. -/
 theorem le_iTopology_iff_forall_isDFunc_continuous {t : TopologicalSpace X} :
     t ≤ iTopology X ↔ ∀ f : X → ℝ, IsDFunc f → Continuous[t, inferInstance] f := by
   simp only [iTopology_def, le_iInf_iff, continuous_iff_le_induced, isDFunc_def]
+
 /-- Smooth compatibility for `IsDFunc` with `C^∞` functions on `Fin k → ℝ`. -/
 theorem IsDFunc.comp_contDiff {k : ℕ} {f : Fin k → X → ℝ} (hf : ∀ i, IsDFunc (f i))
     {G : (Fin k → ℝ) → ℝ} (hG : ContDiff ℝ ∞ G) : IsDFunc (fun x ↦ G (fun i ↦ f i x)) :=
   F.comp_contDiff hf hG
+
 /-- Smooth compatibility for `IsDFunc` with `C^∞` functions on Euclidean space `𝔼ᵏ`. -/
 theorem IsDFunc.comp_contDiff_euclidean {k : ℕ} {f : Fin k → X → ℝ} (hf : ∀ i, IsDFunc (f i))
     {G : 𝔼ᵏ → ℝ} (hG : ContDiff ℝ ∞ G) : IsDFunc (fun x ↦ G (WithLp.toLp 2 (fun i ↦ f i x))) :=
   IsDFunc.comp_contDiff hf (hG.comp (EuclideanSpace.equiv (Fin k) ℝ).symm.contDiff)
+
 /-- Locality for `IsDFunc` in terms of `iTopology X`. -/
 theorem IsDFunc.of_locally {f : X → ℝ}
     (hf : ∀ x : X, ∃ U : Set X, IsOpen[iTopology X] U ∧ x ∈ U ∧ ∃ g, IsDFunc g ∧ EqOn f g U) :
     IsDFunc f := F.locality hf
+
 /-- Every constant function `X → ℝ` is a structure function. -/
 theorem isDFunc_const (c : ℝ) : IsDFunc (fun _ : X ↦ c) :=
   IsDFunc.comp_contDiff (k := 0) (f := Fin.elim0) (fun i ↦ i.elim0) (G := fun _ ↦ c) contDiff_const
+
 /-- Pointwise sum of structure functions is a structure function. -/
 theorem IsDFunc.add {f g : X → ℝ} (hf : IsDFunc f) (hg : IsDFunc g) :
     IsDFunc (fun x ↦ f x + g x) := by
   simpa using IsDFunc.comp_contDiff (k := 2) (f := ![f, g]) (fun i ↦ by fin_cases i <;> assumption)
     (G := fun v : Fin 2 → ℝ ↦ v 0 + v 1)
     ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0).add (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1))
+
 /-- Pointwise negation of a structure function is a structure function. -/
 theorem IsDFunc.neg {f : X → ℝ} (hf : IsDFunc f) : IsDFunc (fun x ↦ -f x) := by
   simpa using IsDFunc.comp_contDiff (k := 1) (f := fun _ ↦ f) (fun _ ↦ hf)
     (G := fun v : Fin 1 → ℝ ↦ -v 0) (contDiff_apply ℝ (fun _ : Fin 1 ↦ ℝ) 0).neg
+
 /-- Pointwise difference of structure functions is a structure function. -/
 theorem IsDFunc.sub {f g : X → ℝ} (hf : IsDFunc f) (hg : IsDFunc g) :
     IsDFunc (fun x ↦ f x - g x) := by simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Pointwise product of structure functions is a structure function. -/
 theorem IsDFunc.mul {f g : X → ℝ} (hf : IsDFunc f) (hg : IsDFunc g) :
     IsDFunc (fun x ↦ f x * g x) := by
   simpa using IsDFunc.comp_contDiff (k := 2) (f := ![f, g]) (fun i ↦ by fin_cases i <;> assumption)
     (G := fun v : Fin 2 → ℝ ↦ v 0 * v 1)
     ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0).mul (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1))
+
 /-- Scalar multiplication of a structure function by a constant is a structure function. -/
 theorem IsDFunc.const_smul (c : ℝ) {f : X → ℝ} (hf : IsDFunc f) :
     IsDFunc (fun x ↦ c * f x) := (isDFunc_const c).mul hf
@@ -174,6 +186,7 @@ def DifferentialSpace.funcsSubalgebra : Subalgebra ℝ (X → ℝ) where
   add_mem' hf hg := IsDFunc.add hf hg
   zero_mem' := isDFunc_const 0
   algebraMap_mem' r := isDFunc_const r
+
 @[simp, grind =] theorem mem_funcsSubalgebra_iff {f : X → ℝ} :
     f ∈ DifferentialSpace.funcsSubalgebra X ↔ IsDFunc f := Iff.rfl
 
@@ -229,8 +242,10 @@ instance instPartialOrderDifferentialSpace {X : Type*} : PartialOrder (Different
   le_refl _ := Subset.rfl
   le_trans _ _ _ h₁₂ h₂₃ := h₂₃.trans h₁₂
   le_antisymm _ _ h₁₂ h₂₁ := DifferentialSpace.ext (Subset.antisymm h₂₁ h₁₂)
+
 theorem DifferentialSpace.le_def {X : Type*} {F₁ F₂ : DifferentialSpace X} :
     F₁ ≤ F₂ ↔ F₂.funcs ⊆ F₁.funcs := Iff.rfl
+
 /-- Monotonicity of `iTopology`: finer differential structures induce finer `I`-topologies. -/
 theorem iTopology_mono {X : Type*} {F₁ F₂ : DifferentialSpace X} (h : F₁ ≤ F₂) :
     @iTopology X F₁ ≤ @iTopology X F₂ :=
@@ -251,14 +266,17 @@ instance instSupSetDifferentialSpace {X : Type*} : SupSet (DifferentialSpace X) 
             biInf_le (fun k : X → ℝ ↦ TopologicalSpace.induced k inferInstance)
               (mem_iInter₂.mp hh F hFS)
         exact ⟨U, hle U hU, hxU, g, mem_iInter₂.mp hg F hFS, hfg⟩ }
+
 /-- Complete lattice structure on `DifferentialSpace X`. -/
 instance instCompleteLatticeDifferentialSpace {X : Type*} :
     CompleteLattice (DifferentialSpace X) :=
   completeLatticeOfSup (DifferentialSpace X) fun _ ↦
     ⟨fun _ hFS _ hg ↦ mem_iInter₂.mp hg _ hFS,
      fun _ hG _ hg ↦ mem_iInter₂.mpr fun _ hFS ↦ hG hFS hg⟩
+
 @[simp] theorem isDFunc_sSup_iff {X : Type*} {S : Set (DifferentialSpace X)} {f : X → ℝ} :
     @IsDFunc X (sSup S) f ↔ ∀ F ∈ S, @IsDFunc X F f := mem_iInter₂
+
 @[simp] theorem isDFunc_iSup_iff {X ι : Type*} {F : ι → DifferentialSpace X} {f : X → ℝ} :
     @IsDFunc X (⨆ i, F i) f ↔ ∀ i, @IsDFunc X (F i) f := by
   rw [iSup, isDFunc_sSup_iff]
@@ -268,10 +286,12 @@ instance instCompleteLatticeDifferentialSpace {X : Type*} :
 @[instance_reducible]
 def DifferentialSpace.generateFrom {X : Type*} (S : Set (X → ℝ)) : DifferentialSpace X :=
   sSup { F : DifferentialSpace X | S ⊆ F.funcs }
+
 /-- Universal property of `DifferentialSpace.generateFrom S`. -/
 theorem DifferentialSpace.le_generateFrom_iff {X : Type*} {S : Set (X → ℝ)}
     {F : DifferentialSpace X} : F ≤ generateFrom S ↔ S ⊆ F.funcs :=
   ⟨fun h _ hf ↦ h (isDFunc_sSup_iff.mpr fun _ hG ↦ hG hf), fun h ↦ le_sSup h⟩
+
 theorem DifferentialSpace.subset_generateFrom {X : Type*} (S : Set (X → ℝ)) :
     S ⊆ (generateFrom S).funcs := (le_generateFrom_iff (F := generateFrom S)).mp le_rfl
 
@@ -279,17 +299,22 @@ theorem DifferentialSpace.subset_generateFrom {X : Type*} (S : Set (X → ℝ)) 
 functions. -/
 def DiffSmooth {X Y : Type*} [DifferentialSpace X] [DifferentialSpace Y] (f : X → Y) : Prop :=
   ∀ g : Y → ℝ, IsDFunc g → IsDFunc (g ∘ f)
+
 theorem diffSmooth_def {X Y : Type*} [DifferentialSpace X] [DifferentialSpace Y] (f : X → Y) :
     DiffSmooth f ↔ ∀ g : Y → ℝ, IsDFunc g → IsDFunc (g ∘ f) := Iff.rfl
+
 /-- The identity map on any differential space is smooth. -/
 theorem diffSmooth_id {X : Type*} [DifferentialSpace X] : DiffSmooth (id : X → X) := fun _ hg ↦ hg
+
 /-- Composition of smooth maps between differential spaces is smooth. -/
 theorem DiffSmooth.comp {X Y Z : Type*} [DifferentialSpace X] [DifferentialSpace Y]
     [DifferentialSpace Z] {g : Y → Z} {f : X → Y} (hg : DiffSmooth g) (hf : DiffSmooth f) :
     DiffSmooth (g ∘ f) := fun h hh ↦ hf (h ∘ g) (hg h hh)
+
 /-- Every constant map between differential spaces is smooth. -/
 theorem diffSmooth_const {X Y : Type*} [DifferentialSpace X] [DifferentialSpace Y] (y : Y) :
     DiffSmooth (fun _ : X ↦ y) := fun g _ ↦ isDFunc_const (g y)
+
 /-- Every smooth map between differential spaces is continuous for their `I`-topologies. -/
 theorem DiffSmooth.continuous_iTopology {X Y : Type*} [DifferentialSpace X] [DifferentialSpace Y]
     {f : X → Y} (hf : DiffSmooth f) : Continuous[iTopology X, iTopology Y] f :=
@@ -309,9 +334,11 @@ def coinducedDifferentialSpace {X Y : Type*} [DifferentialSpace X] (f : X → Y)
     obtain ⟨U, hU, hfxU, h, hh, hgh⟩ := hg (f x)
     exact ⟨f ⁻¹' U, @IsOpen.preimage X Y (iTopology X) tI f hcont U hU, hfxU, h ∘ f, hh,
       fun _ hz ↦ hgh hz⟩
+
 @[simp] theorem isDFunc_coinducedDifferentialSpace_iff {X Y : Type*} [DifferentialSpace X]
     (f : X → Y) {g : Y → ℝ} :
     @IsDFunc Y (coinducedDifferentialSpace f) g ↔ IsDFunc (g ∘ f) := Iff.rfl
+
 /-- Universal property of `coinducedDifferentialSpace f`. -/
 theorem coinducedDifferentialSpace_le_iff {X Y : Type*} [DifferentialSpace X] (f : X → Y)
     {F : DifferentialSpace Y} : coinducedDifferentialSpace f ≤ F ↔ @DiffSmooth X Y _ F f := Iff.rfl
@@ -321,15 +348,18 @@ theorem coinducedDifferentialSpace_le_iff {X Y : Type*} [DifferentialSpace X] (f
 def inducedDifferentialSpace {X Y : Type*} [DifferentialSpace Y] (f : X → Y) :
     DifferentialSpace X :=
   DifferentialSpace.generateFrom { u : X → ℝ | ∃ g, IsDFunc g ∧ u = g ∘ f }
+
 /-- Universal property of `inducedDifferentialSpace f`. -/
 theorem le_inducedDifferentialSpace_iff {X Y : Type*} [DifferentialSpace Y] (f : X → Y)
     {F : DifferentialSpace X} : F ≤ inducedDifferentialSpace f ↔ @DiffSmooth X Y F _ f := by
   rw [inducedDifferentialSpace, DifferentialSpace.le_generateFrom_iff]
   exact ⟨fun h g hg ↦ h ⟨g, hg, rfl⟩, fun h _ ⟨g, hg, hu⟩ ↦ hu ▸ h g hg⟩
+
 /-- `f` is smooth from `inducedDifferentialSpace f` to `Y`. -/
 theorem diffSmooth_inducedDifferentialSpace_dom {X Y : Type*} [DifferentialSpace Y] (f : X → Y) :
     @DiffSmooth X Y (inducedDifferentialSpace f) _ f :=
   (le_inducedDifferentialSpace_iff f).mp le_rfl
+
 @[simp] theorem diffSmooth_inducedDifferentialSpace_rng {X Y Z : Type*} [DifferentialSpace Y]
     [DifferentialSpace Z] (f : X → Y) (h : Z → X) :
     @DiffSmooth Z X _ (inducedDifferentialSpace f) h ↔ DiffSmooth (f ∘ h) := by
@@ -347,29 +377,43 @@ variable {X Y Z : Type*} [DifferentialSpace X] [DifferentialSpace Y] [Differenti
 instance instFunLike : FunLike (DiffSmoothMap X Y) X Y where
   coe f := f.toFun
   coe_injective | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 @[ext] theorem ext {f g : DiffSmoothMap X Y} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem coe_mk (f : X → Y) (hf : DiffSmooth f) :
     ⇑(⟨f, hf⟩ : DiffSmoothMap X Y) = f := rfl
+
 protected theorem diffSmooth (f : DiffSmoothMap X Y) : DiffSmooth f := f.diffSmooth_toFun
+
 variable (X) in
 /-- Identity bundled smooth map on `X`. -/
 protected def id : DiffSmoothMap X X := ⟨_root_.id, diffSmooth_id⟩
+
 theorem id_def : ⇑(DiffSmoothMap.id X) = _root_.id := rfl
+
 @[simp, grind =] theorem id_apply (x : X) : DiffSmoothMap.id X x = x := rfl
+
 /-- Composition of bundled smooth maps. -/
 def comp (g : DiffSmoothMap Y Z) (f : DiffSmoothMap X Y) : DiffSmoothMap X Z :=
   ⟨g ∘ f, g.diffSmooth.comp f.diffSmooth⟩
+
 theorem comp_def (g : DiffSmoothMap Y Z) (f : DiffSmoothMap X Y) : ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp, grind =] theorem comp_apply (g : DiffSmoothMap Y Z) (f : DiffSmoothMap X Y) (x : X) :
     g.comp f x = g (f x) := rfl
+
 @[simp, grind =] theorem comp_id (f : DiffSmoothMap X Y) : f.comp (DiffSmoothMap.id X) = f :=
   ext fun _ ↦ rfl
+
 @[simp, grind =] theorem id_comp (f : DiffSmoothMap X Y) : (DiffSmoothMap.id Y).comp f = f :=
   ext fun _ ↦ rfl
+
 variable (X) in
 /-- Constant bundled smooth map on `X`. -/
 def const (y : Y) : DiffSmoothMap X Y := ⟨fun _ ↦ y, diffSmooth_const y⟩
+
 theorem const_def (y : Y) : ⇑(const X y) = fun _ ↦ y := rfl
+
 @[simp, grind =] theorem const_apply (y : Y) (x : X) : const X y x = y := rfl
 end DiffSmoothMap
 
@@ -388,27 +432,37 @@ instance instEquivLike : EquivLike (DiffEquiv X Y) X Y where
   left_inv e := e.left_inv
   right_inv e := e.right_inv
   coe_injective' := fun ⟨_, _, _⟩ ⟨_, _, _⟩ h _ ↦ by cases DFunLike.coe_injective h; rfl
+
 @[ext] theorem ext {e₁ e₂ : DiffEquiv X Y} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 variable (X) in
 /-- Identity diffeomorphism on `X`. -/
 protected def refl : DiffEquiv X X :=
   ⟨Equiv.refl X, diffSmooth_id, diffSmooth_id⟩
+
 /-- Inverse of a differential-space diffeomorphism. -/
 def symm (e : DiffEquiv X Y) : DiffEquiv Y X :=
   ⟨e.toEquiv.symm, e.diffSmooth_invFun, e.diffSmooth_toFun⟩
+
 /-- Composition of differential-space diffeomorphisms. -/
 def trans (e₁ : DiffEquiv X Y) (e₂ : DiffEquiv Y Z) : DiffEquiv X Z :=
   ⟨e₁.toEquiv.trans e₂.toEquiv, e₂.diffSmooth_toFun.comp e₁.diffSmooth_toFun,
     e₁.diffSmooth_invFun.comp e₂.diffSmooth_invFun⟩
+
 /-- View a `DiffEquiv` as a bundled `DiffSmoothMap`. -/
 def toDiffSmoothMap (e : DiffEquiv X Y) : DiffSmoothMap X Y := ⟨e, e.diffSmooth_toFun⟩
+
 @[simp, grind =] theorem refl_apply (x : X) : DiffEquiv.refl X x = x := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : DiffEquiv X Y) (x : X) : e.symm (e x) = x :=
   e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : DiffEquiv X Y) (y : Y) : e (e.symm y) = y :=
   e.right_inv y
+
 @[simp, grind =] theorem trans_apply (e₁ : DiffEquiv X Y) (e₂ : DiffEquiv Y Z) (x : X) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp, grind =] theorem toDiffSmoothMap_apply (e : DiffEquiv X Y) (x : X) :
     e.toDiffSmoothMap x = e x := rfl
 end DiffEquiv
@@ -431,6 +485,7 @@ def manifoldDifferentialSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace �
       le_iInf fun _ ↦ le_iInf fun hg ↦ continuous_iff_le_induced.mp hg.continuous
     obtain ⟨U, hU, hxU, g, hg, hfg⟩ := hf x
     exact (hg x).congr_of_eventuallyEq (Filter.eventuallyEq_of_mem ((hle U hU).mem_nhds hxU) hfg)
+
 @[simp] theorem isDFunc_manifoldDifferentialSpace_iff {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {f : M → ℝ} :
     @IsDFunc M (manifoldDifferentialSpace E M) f ↔ ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := Iff.rfl
@@ -528,6 +583,7 @@ namespace Dfrn
 instance instCoeSort : CoeSort Dfrn.{u} (Type u) := ⟨Dfrn.carrier⟩
 attribute [coe] Dfrn.carrier
 @[simp] theorem coe_of (X : Type u) [DifferentialSpace X] : (of X : Type u) = X := rfl
+
 @[simp] theorem of_carrier (X : Dfrn.{u}) : of X = X := rfl
 
 /-- Morphisms in `Dfrn`, wrapping `DiffSmoothMap X Y`. -/
@@ -536,31 +592,42 @@ attribute [coe] Dfrn.carrier
   _mkInternal ::
   /-- The underlying bundled smooth map. -/
   hom' : DiffSmoothMap X Y
+
 /-- Category structure on `Dfrn`. -/
 instance instCategory : Category Dfrn.{u} where
   Hom X Y := Hom X Y
   id X := ⟨DiffSmoothMap.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
+
 /-- Concrete category structure on `Dfrn` over `DiffSmoothMap`. -/
 instance instConcreteCategory : ConcreteCategory.{u} Dfrn (fun X Y ↦ DiffSmoothMap X Y) where
   hom := Hom.hom'
   ofHom f := ⟨f⟩
+
 /-- Convert a morphism in `Dfrn` into a `DiffSmoothMap`. -/
 abbrev Hom.hom {X Y : Dfrn.{u}} (f : Hom X Y) := ConcreteCategory.hom (C := Dfrn) f
+
 /-- Typecheck a `DiffSmoothMap` as a morphism in `Dfrn`. -/
 abbrev ofHom {X Y : Type u} [DifferentialSpace X] [DifferentialSpace Y] (f : DiffSmoothMap X Y) :
     of X ⟶ of Y := ConcreteCategory.ofHom (C := Dfrn) f
+
 @[simp] theorem hom_id {X : Dfrn.{u}} : (𝟙 X : X ⟶ X).hom = DiffSmoothMap.id X := rfl
+
 @[simp] theorem hom_comp {X Y Z : Dfrn.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[ext] theorem hom_ext {X Y : Dfrn.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g := Hom.ext hf
+
 @[ext] theorem ext {X Y : Dfrn.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[simp] theorem ofHom_id {X : Type u} [DifferentialSpace X] :
     ofHom (DiffSmoothMap.id X) = 𝟙 (of X) := rfl
+
 @[simp] theorem ofHom_comp {X Y Z : Type u} [DifferentialSpace X] [DifferentialSpace Y]
     [DifferentialSpace Z] (f : DiffSmoothMap X Y) (g : DiffSmoothMap Y Z) :
     ofHom (g.comp f) = ofHom f ≫ ofHom g := rfl
+
 theorem ofHom_apply {X Y : Type u} [DifferentialSpace X] [DifferentialSpace Y]
     (f : DiffSmoothMap X Y) (x : X) : (ofHom f) x = f x := rfl
 
@@ -570,6 +637,7 @@ def isoOfDiffEquiv {X Y : Dfrn.{u}} (e : DiffEquiv X Y) : X ≅ Y where
   inv := ofHom e.symm.toDiffSmoothMap
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 /-- Convert an isomorphism `X ≅ Y` in `Dfrn` into a `DiffEquiv X Y`. -/
 def diffEquivOfIso {X Y : Dfrn.{u}} (e : X ≅ Y) : DiffEquiv X Y where
   toFun := e.hom
@@ -585,6 +653,7 @@ variable {J : Type v} [Category.{w} J] {F : J ⥤ Dfrn.{u}}
 @[instance_reducible]
 def coneDifferentialSpace (c : Cone (F ⋙ forget Dfrn)) : DifferentialSpace c.pt :=
   ⨅ j, @inducedDifferentialSpace c.pt (F.obj j) (F.obj j).str (c.π.app j)
+
 /-- Lift a cone `c` for `F ⋙ forget Dfrn` to a cone for `F` with `coneDifferentialSpace c`. -/
 def coneOfConeForget (c : Cone (F ⋙ forget Dfrn)) : Cone F where
   pt := @of c.pt (coneDifferentialSpace c)
@@ -594,6 +663,7 @@ def coneOfConeForget (c : Cone (F ⋙ forget Dfrn)) : Cone F where
           ((@le_inducedDifferentialSpace_iff c.pt (F.obj j) (F.obj j).str (c.π.app j)
             (coneDifferentialSpace c)).mp (iInf_le _ j)))
       naturality _ _ φ := ext fun x ↦ ConcreteCategory.congr_hom (c.π.naturality φ) x }
+
 /-- A limit cone for `F ⋙ forget Dfrn` lifts to a limit cone for `F`. -/
 def isLimitConeOfForget (c : Cone (F ⋙ forget Dfrn)) (hc : IsLimit c) :
     IsLimit (coneOfConeForget c) where
@@ -615,14 +685,18 @@ def isLimitConeOfForget (c : Cone (F ⋙ forget Dfrn)) (hc : IsLimit c) :
   uniq s m hm := ext fun x ↦ ConcreteCategory.congr_hom
     (hc.uniq ((forget Dfrn).mapCone s) ((forget Dfrn).map m) fun j ↦
       congrArg (forget Dfrn).map (hm j)) x
+
 /-- `Dfrn.{u}` has all limits of any `u`-small shape `J`. -/
 instance instHasLimitsOfShape (J : Type v) [Category.{w} J] [Small.{u} J] :
     HasLimitsOfShape J Dfrn.{u} where
   has_limit F := ⟨⟨_, isLimitConeOfForget _ (limit.isLimit (F ⋙ forget Dfrn))⟩⟩
+
 /-- `Dfrn.{u}` has all limits of size `(w, v)` whenever `UnivLE.{v, u}`. -/
 instance instHasLimitsOfSize [UnivLE.{v, u}] : HasLimitsOfSize.{w, v} Dfrn.{u} where
+
 /-- The category `Dfrn.{u}` is complete. -/
 instance instHasLimits : HasLimits Dfrn.{u} := instHasLimitsOfSize.{u, u, u}
+
 /-- `forget Dfrn` preserves all small limits. -/
 instance instPreservesLimitsOfSize [UnivLE.{v, u}] :
     PreservesLimitsOfSize.{w, v} (forget Dfrn : Dfrn.{u} ⥤ Type u) where
@@ -631,6 +705,7 @@ instance instPreservesLimitsOfSize [UnivLE.{v, u}] :
         preservesLimit_of_preserves_limit_cone
           (isLimitConeOfForget _ (limit.isLimit (F ⋙ forget Dfrn)))
           ((limit.isLimit (F ⋙ forget Dfrn)).ofIsoLimit (Cone.ext (Iso.refl _) fun _ ↦ rfl)) }
+
 /-- `forget Dfrn` preserves all limits. -/
 instance instPreservesLimits : PreservesLimits (forget Dfrn : Dfrn.{u} ⥤ Type u) :=
   instPreservesLimitsOfSize.{u, u, u}
@@ -642,6 +717,7 @@ variable {J : Type v} [Category.{w} J] {F : J ⥤ Dfrn.{u}}
 @[instance_reducible]
 def coconeDifferentialSpace (c : Cocone (F ⋙ forget Dfrn)) : DifferentialSpace c.pt :=
   ⨆ j, @coinducedDifferentialSpace (F.obj j) c.pt (F.obj j).str (c.ι.app j)
+
 /-- Lift a cocone `c` for `F ⋙ forget Dfrn` to a cocone for `F` with `coconeDifferentialSpace c`. -/
 def coconeOfCoconeForget (c : Cocone (F ⋙ forget Dfrn)) : Cocone F where
   pt := @of c.pt (coconeDifferentialSpace c)
@@ -653,6 +729,7 @@ def coconeOfCoconeForget (c : Cocone (F ⋙ forget Dfrn)) : Cocone F where
             (le_iSup (fun k ↦ @coinducedDifferentialSpace (F.obj k) c.pt (F.obj k).str
               (c.ι.app k)) j)))
       naturality _ _ φ := ext fun x ↦ ConcreteCategory.congr_hom (c.ι.naturality φ) x }
+
 /-- A colimit cocone for `F ⋙ forget Dfrn` lifts to a colimit cocone for `F`. -/
 def isColimitCoconeOfForget (c : Cocone (F ⋙ forget Dfrn)) (hc : IsColimit c) :
     IsColimit (coconeOfCoconeForget c) where
@@ -670,14 +747,18 @@ def isColimitCoconeOfForget (c : Cocone (F ⋙ forget Dfrn)) (hc : IsColimit c) 
   uniq s m hm := ext fun x ↦ ConcreteCategory.congr_hom
     (hc.uniq ((forget Dfrn).mapCocone s) ((forget Dfrn).map m) fun j ↦
       congrArg (forget Dfrn).map (hm j)) x
+
 /-- `Dfrn.{u}` has all colimits of any `u`-small shape `J`. -/
 instance instHasColimitsOfShape (J : Type v) [Category.{w} J] [Small.{u} J] :
     HasColimitsOfShape J Dfrn.{u} where
   has_colimit F := ⟨⟨_, isColimitCoconeOfForget _ (colimit.isColimit (F ⋙ forget Dfrn))⟩⟩
+
 /-- `Dfrn.{u}` has all colimits of size `(w, v)` whenever `UnivLE.{v, u}`. -/
 instance instHasColimitsOfSize [UnivLE.{v, u}] : HasColimitsOfSize.{w, v} Dfrn.{u} where
+
 /-- The category `Dfrn.{u}` is cocomplete. -/
 instance instHasColimits : HasColimits Dfrn.{u} := instHasColimitsOfSize.{u, u, u}
+
 /-- `forget Dfrn` preserves all small colimits. -/
 instance instPreservesColimitsOfSize [UnivLE.{v, u}] :
     PreservesColimitsOfSize.{w, v} (forget Dfrn : Dfrn.{u} ⥤ Type u) where
@@ -687,6 +768,7 @@ instance instPreservesColimitsOfSize [UnivLE.{v, u}] :
           (isColimitCoconeOfForget _ (colimit.isColimit (F ⋙ forget Dfrn)))
           ((colimit.isColimit (F ⋙ forget Dfrn)).ofIsoColimit
             (Cocone.ext (Iso.refl _) fun _ ↦ rfl)) }
+
 /-- `forget Dfrn` preserves all colimits. -/
 instance instPreservesColimits : PreservesColimits (forget Dfrn : Dfrn.{u} ⥤ Type u) :=
   instPreservesColimitsOfSize.{u, u, u}
@@ -714,6 +796,7 @@ def toDifferentialSpace (X : Type*) [DiffeologicalSpace X] : DifferentialSpace X
     exact ((hg _ p hp).contDiff.contDiffAt (x := z)).congr_of_eventuallyEq
       (Filter.eventuallyEq_of_mem ((@IsOpen.preimage _ _ inferInstance tI p hp_cont U hU).mem_nhds
         hpzU) fun _ hw ↦ hfg hw)
+
 @[simp] theorem isDFunc_toDifferentialSpace_iff {X : Type*} [DiffeologicalSpace X] {f : X → ℝ} :
     @IsDFunc X (toDifferentialSpace X) f ↔ DSmooth f := Iff.rfl
 
@@ -738,6 +821,7 @@ def toDiffeologicalSpace (X : Type*) [DifferentialSpace X] : DiffeologicalSpace 
     exact (hcomp.contDiffAt hmem).congr_of_eventuallyEq
       (Filter.eventuallyEq_of_mem hmem fun y hy ↦ by
         simp only [Function.comp_apply, φ.right_inv (htarget ▸ hy)])
+
 @[simp] theorem isPlot_toDiffeologicalSpace_iff {X : Type*} [DifferentialSpace X] {n : ℕ}
     {p : 𝔼ⁿ → X} :
     @IsPlot X (toDiffeologicalSpace X) n p ↔ ∀ f : X → ℝ, IsDFunc f → ContDiff ℝ ∞ (f ∘ p) :=
@@ -747,33 +831,40 @@ def toDiffeologicalSpace (X : Type*) [DifferentialSpace X] : DiffeologicalSpace 
 theorem toDifferentialSpace_mono {X : Type*} {d₁ d₂ : DiffeologicalSpace X} (h : d₁ ≤ d₂) :
     @toDifferentialSpace X d₁ ≤ @toDifferentialSpace X d₂ :=
   fun _ hf n p hp ↦ hf n p (DiffeologicalSpace.le_iff'.mp h n p hp)
+
 /-- `toDiffeologicalSpace` is monotone on differential structures on `X`. -/
 theorem toDiffeologicalSpace_mono {X : Type*} {F₁ F₂ : DifferentialSpace X} (h : F₁ ≤ F₂) :
     @toDiffeologicalSpace X F₁ ≤ @toDiffeologicalSpace X F₂ :=
   DiffeologicalSpace.le_iff'.mpr fun _ _ hp f hf ↦ hp f (h hf)
+
 /-- Unit inequality of `Φ ⊣ Π`: `d ≤ Π(Φ(d))`. -/
 theorem le_toDiffeologicalSpace_toDifferentialSpace (X : Type*) [d : DiffeologicalSpace X] :
     d ≤ @toDiffeologicalSpace X (@toDifferentialSpace X d) :=
   DiffeologicalSpace.le_iff'.mpr fun n p hp _ hf ↦ (hf n p hp).contDiff
+
 /-- Counit inequality of `Φ ⊣ Π`: `Φ(Π(F)) ≤ F`. -/
 theorem toDifferentialSpace_toDiffeologicalSpace_le (X : Type*) [F : DifferentialSpace X] :
     @toDifferentialSpace X (@toDiffeologicalSpace X F) ≤ F :=
   fun f hf _ _ hp ↦ (hp f hf).isPlot
+
 /-- Galois connection on a fixed carrier `X`: `Φ(d) ≤ F ↔ d ≤ Π(F)`. -/
 theorem toDifferentialSpace_le_iff (X : Type*) [d : DiffeologicalSpace X]
     [F : DifferentialSpace X] :
     @toDifferentialSpace X d ≤ F ↔ d ≤ @toDiffeologicalSpace X F :=
   ⟨fun h ↦ (le_toDiffeologicalSpace_toDifferentialSpace X).trans (toDiffeologicalSpace_mono h),
    fun h ↦ (toDifferentialSpace_mono h).trans (toDifferentialSpace_toDiffeologicalSpace_le X)⟩
+
 /-- Every `DSmooth` map is `DiffSmooth` between `Φ(X)` and `Φ(Y)`. -/
 theorem DSmooth.diffSmooth_toDifferentialSpace {X Y : Type*} [DiffeologicalSpace X]
     [DiffeologicalSpace Y] {f : X → Y} (hf : DSmooth f) :
     @DiffSmooth X Y (toDifferentialSpace X) (toDifferentialSpace Y) f := fun _ hg ↦ hg.comp hf
+
 /-- Every `DiffSmooth` map is `DSmooth` between `Π(X)` and `Π(Y)`. -/
 theorem DiffSmooth.dSmooth_toDiffeologicalSpace {X Y : Type*} [DifferentialSpace X]
     [DifferentialSpace Y] {f : X → Y} (hf : DiffSmooth f) :
     @DSmooth X Y (toDiffeologicalSpace X) (toDiffeologicalSpace Y) f :=
   fun _ _ hp g hg ↦ hp (g ∘ f) (hf g hg)
+
 /-- Adjunction Hom-set bijection on functions: `f : Φ(X) → Y` is `DiffSmooth` iff `f : X → Π(Y)` is
 `DSmooth`. -/
 theorem diffSmooth_toDifferentialSpace_iff {X Y : Type*} [DiffeologicalSpace X]
@@ -790,6 +881,7 @@ def dflgToDfrn : Dflg.{u} ⥤ Dfrn.{u} where
       f.hom f.hom.dSmooth.diffSmooth_toDifferentialSpace)
   map_id _ := rfl
   map_comp _ _ := rfl
+
 /-- The functor `Π : Dfrn.{u} ⥤ Dflg.{u}`. -/
 def dfrnToDflg : Dfrn.{u} ⥤ Dflg.{u} where
   obj X := @Dflg.of X (@toDiffeologicalSpace X X.str)
@@ -798,6 +890,7 @@ def dfrnToDflg : Dfrn.{u} ⥤ Dflg.{u} where
       f.hom f.hom.diffSmooth.dSmooth_toDiffeologicalSpace)
   map_id _ := rfl
   map_comp _ _ := rfl
+
 /-- The adjunction `Φ ⊣ Π` (`dflgToDfrn ⊣ dfrnToDflg`) between `Dflg` and `Dfrn`. -/
 def dflgDfrnAdjunction : dflgToDfrn.{u} ⊣ dfrnToDflg.{u} where
   unit :=
@@ -817,14 +910,17 @@ def dflgDfrnAdjunction : dflgToDfrn.{u} ⊣ dfrnToDflg.{u} where
 @[instance_reducible]
 def dflgITopology (X : Type*) [DiffeologicalSpace X] : TopologicalSpace X :=
   @iTopology X (toDifferentialSpace X)
+
 theorem dflgITopology_def (X : Type*) [DiffeologicalSpace X] :
     dflgITopology X = @iTopology X (toDifferentialSpace X) := rfl
+
 /-- The `D`-topology of any diffeological space `X` is finer than or equal to its `I`-topology
 (every `I`-open set of `X` is `D`-open). -/
 theorem dTopology_le_dflgITopology (X : Type*) [DiffeologicalSpace X] :
     (dTopology : TopologicalSpace X) ≤ dflgITopology X :=
   dTopology_le_iff_forall_isPlot_continuous.mpr fun _ p hp ↦
     continuous_iInf_induced fun _ hf ↦ (hf _ p hp).contDiff.continuous
+
 /-- Every diffeological space `X` is strongly smoothly regular for its `I`-topology. -/
 theorem exists_dSmooth_bump_of_isOpen_dflgITopology {X : Type*} [DiffeologicalSpace X]
     {x : X} {U : Set X} (hU : IsOpen[dflgITopology X] U) (hxU : x ∈ U) :
@@ -841,9 +937,11 @@ section ReflexivityAndFrolicher
 class IsReflexiveDiffeology (X : Type*) [d : DiffeologicalSpace X] : Prop where
   /-- The diffeology equals `Π(Φ(d))`. -/
   eq_piPhi : d = @toDiffeologicalSpace X (@toDifferentialSpace X d)
+
 @[simp, grind =] theorem isReflexiveDiffeology_iff {X : Type*} [d : DiffeologicalSpace X] :
     IsReflexiveDiffeology X ↔ d = @toDiffeologicalSpace X (@toDifferentialSpace X d) :=
   ⟨fun h ↦ h.eq_piPhi, fun h ↦ ⟨h⟩⟩
+
 /-- Plot characterization of reflexivity for a diffeological space `X`. -/
 theorem isReflexiveDiffeology_iff_forall_isPlot {X : Type*} [d : DiffeologicalSpace X] :
     IsReflexiveDiffeology X ↔
@@ -852,12 +950,14 @@ theorem isReflexiveDiffeology_iff_forall_isPlot {X : Type*} [d : DiffeologicalSp
   refine ⟨fun h n p hp ↦ ?_, fun h ↦ le_antisymm (le_toDiffeologicalSpace_toDifferentialSpace X)
     (DiffeologicalSpace.le_iff'.mpr fun n p hp ↦ h n p hp)⟩
   rw [h]; exact hp
+
 /-- Stability of reflexivity on diffeological spaces (`ΠΦΠ = Π`). -/
 theorem isReflexiveDiffeology_toDiffeologicalSpace (X : Type*) [F : DifferentialSpace X] :
     @IsReflexiveDiffeology X (toDiffeologicalSpace X) :=
   @IsReflexiveDiffeology.mk X (toDiffeologicalSpace X) (le_antisymm
     (@le_toDiffeologicalSpace_toDifferentialSpace X (toDiffeologicalSpace X))
     (toDiffeologicalSpace_mono (toDifferentialSpace_toDiffeologicalSpace_le X)))
+
 /-- Reflexivity of diffeological spaces is preserved by diffeomorphisms. -/
 theorem IsReflexiveDiffeology.of_dDiffeomorph {X Y : Type*} [DiffeologicalSpace X]
     [DiffeologicalSpace Y] [IsReflexiveDiffeology X] (e : X ≃ᵈ Y) : IsReflexiveDiffeology Y :=
@@ -866,6 +966,7 @@ theorem IsReflexiveDiffeology.of_dDiffeomorph {X Y : Type*} [DiffeologicalSpace 
       isReflexiveDiffeology_iff_forall_isPlot.mp inferInstance n (e.symm ∘ p) fun f hf ↦ by
         simpa only [Function.comp_assoc] using hp (f ∘ e.symm) (hf.comp e.symm.dSmooth)
     exact (funext fun z ↦ e.apply_symm_apply (p z) : e ∘ e.symm ∘ p = p) ▸ e.dSmooth n _ hcomp
+
 /-- Reflexivity of diffeological spaces transfers across diffeomorphisms. -/
 theorem isReflexiveDiffeology_congr {X Y : Type*} [DiffeologicalSpace X] [DiffeologicalSpace Y]
     (e : X ≃ᵈ Y) : IsReflexiveDiffeology X ↔ IsReflexiveDiffeology Y :=
@@ -876,9 +977,11 @@ theorem isReflexiveDiffeology_congr {X Y : Type*} [DiffeologicalSpace X] [Diffeo
 class IsReflexiveDifferentialSpace (X : Type*) [F : DifferentialSpace X] : Prop where
   /-- The differential structure equals `Φ(Π(F))`. -/
   eq_phiPi : F = @toDifferentialSpace X (@toDiffeologicalSpace X F)
+
 @[simp, grind =] theorem isReflexiveDifferentialSpace_iff {X : Type*} [F : DifferentialSpace X] :
     IsReflexiveDifferentialSpace X ↔ F = @toDifferentialSpace X (@toDiffeologicalSpace X F) :=
   ⟨fun h ↦ h.eq_phiPi, fun h ↦ ⟨h⟩⟩
+
 /-- Function characterization of reflexivity for a differential space `X`. -/
 theorem isReflexiveDifferentialSpace_iff_forall_isDFunc {X : Type*} [F : DifferentialSpace X] :
     IsReflexiveDifferentialSpace X ↔
@@ -890,12 +993,14 @@ theorem isReflexiveDifferentialSpace_iff_forall_isDFunc {X : Type*} [F : Differe
   refine ⟨fun h f hf ↦ ?_, fun h ↦ le_antisymm ?_ (toDifferentialSpace_toDiffeologicalSpace_le X)⟩
   · rw [h]; exact fun n p hp ↦ (hf n p hp).isPlot
   · intro f hf; exact h f fun n p hp ↦ (hf n p hp).contDiff
+
 /-- Stability of reflexivity on differential spaces (`ΦΠΦ = Φ`). -/
 theorem isReflexiveDifferentialSpace_toDifferentialSpace (X : Type*) [d : DiffeologicalSpace X] :
     @IsReflexiveDifferentialSpace X (toDifferentialSpace X) :=
   @IsReflexiveDifferentialSpace.mk X (toDifferentialSpace X) (le_antisymm
     (toDifferentialSpace_mono (le_toDiffeologicalSpace_toDifferentialSpace X))
     (@toDifferentialSpace_toDiffeologicalSpace_le X (toDifferentialSpace X)))
+
 /-- Reflexivity of differential spaces is preserved by `DiffEquiv`. -/
 theorem IsReflexiveDifferentialSpace.of_diffEquiv {X Y : Type*} [DifferentialSpace X]
     [DifferentialSpace Y] [IsReflexiveDifferentialSpace X] (e : DiffEquiv X Y) :
@@ -907,6 +1012,7 @@ theorem IsReflexiveDifferentialSpace.of_diffEquiv {X Y : Type*} [DifferentialSpa
           hf n (e ∘ p) fun g hg ↦ hp (g ∘ e) (e.diffSmooth_toFun g hg)
     exact (funext fun y ↦ congrArg f (e.apply_symm_apply y) : (f ∘ e) ∘ e.symm = f) ▸
       e.diffSmooth_invFun (f ∘ e) hcomp
+
 /-- Reflexivity of differential spaces transfers across `DiffEquiv`. -/
 theorem isReflexiveDifferentialSpace_congr {X Y : Type*} [DifferentialSpace X]
     [DifferentialSpace Y] (e : DiffEquiv X Y) :
@@ -916,24 +1022,30 @@ theorem isReflexiveDifferentialSpace_congr {X Y : Type*} [DifferentialSpace X]
 
 /-- Object property picking out reflexive diffeological spaces in `Dflg.{u}`. -/
 def isReflexiveDflgProperty : ObjectProperty Dflg.{u} := fun X ↦ IsReflexiveDiffeology X
+
 /-- The full subcategory `DflgRefl.{u}` of reflexive diffeological spaces. -/
 abbrev DflgRefl : Type (u + 1) := isReflexiveDflgProperty.{u}.FullSubcategory
+
 /-- Object property picking out reflexive differential spaces in `Dfrn.{u}`. -/
 def isReflexiveDfrnProperty : ObjectProperty Dfrn.{u} := fun X ↦ IsReflexiveDifferentialSpace X
+
 /-- The full subcategory `DfrnRefl.{u}` of reflexive differential spaces. -/
 abbrev DfrnRefl : Type (u + 1) := isReflexiveDfrnProperty.{u}.FullSubcategory
+
 /-- Restriction of `Φ` to the full subcategories of reflexive spaces. -/
 def dflgReflToDfrnRefl : DflgRefl.{u} ⥤ DfrnRefl.{u} where
   obj X := ⟨dflgToDfrn.obj X.obj, isReflexiveDifferentialSpace_toDifferentialSpace X.obj⟩
   map f := ObjectProperty.homMk (dflgToDfrn.map f.hom)
   map_id _ := ObjectProperty.hom_ext _ (Dfrn.ext fun _ ↦ rfl)
   map_comp _ _ := ObjectProperty.hom_ext _ (Dfrn.ext fun _ ↦ rfl)
+
 /-- Restriction of `Π` to the full subcategories of reflexive spaces. -/
 def dfrnReflToDflgRefl : DfrnRefl.{u} ⥤ DflgRefl.{u} where
   obj Y := ⟨dfrnToDflg.obj Y.obj, isReflexiveDiffeology_toDiffeologicalSpace Y.obj⟩
   map g := ObjectProperty.homMk (dfrnToDflg.map g.hom)
   map_id _ := ObjectProperty.hom_ext _ (Dflg.ext fun _ ↦ rfl)
   map_comp _ _ := ObjectProperty.hom_ext _ (Dflg.ext fun _ ↦ rfl)
+
 /-- The categorical equivalence `DflgRefl ≌ DfrnRefl` induced by `Φ` and `Π`. -/
 def dflgReflEquivDfrnRefl : DflgRefl.{u} ≌ DfrnRefl.{u} where
   functor := dflgReflToDfrnRefl
@@ -973,29 +1085,38 @@ class FrolicherSpace (X : Type*) where
   mem_curves_iff {c : ℝ → X} : c ∈ curves ↔ ∀ f ∈ funcs, ContDiff ℝ ∞ (f ∘ c)
   /-- A function is smooth iff its composite with every smooth curve is `C^∞`. -/
   mem_funcs_iff {f : X → ℝ} : f ∈ funcs ↔ ∀ c ∈ curves, ContDiff ℝ ∞ (f ∘ c)
+
 /-- Two Frölicher space structures on `X` are equal if they have the same structure functions. -/
 theorem FrolicherSpace.ext_funcs {X : Type*} {F₁ F₂ : FrolicherSpace X}
     (h : F₁.funcs = F₂.funcs) : F₁ = F₂ := by
   have hc : F₁.curves = F₂.curves := Set.ext fun _ ↦ by
     rw [F₁.mem_curves_iff, F₂.mem_curves_iff, h]
   cases F₁; cases F₂; cases hc; cases h; rfl
+
 /-- Two Frölicher space structures on `X` are equal if they have the same smooth curves. -/
 theorem FrolicherSpace.ext_curves {X : Type*} {F₁ F₂ : FrolicherSpace X}
     (h : F₁.curves = F₂.curves) : F₁ = F₂ :=
   FrolicherSpace.ext_funcs (Set.ext fun _ ↦ by rw [F₁.mem_funcs_iff, F₂.mem_funcs_iff, h])
+
 /-- Predicate asserting that `c : ℝ → X` is a smooth curve of the Frölicher space `X`. -/
 def IsFrolCurve {X : Type*} [F : FrolicherSpace X] (c : ℝ → X) : Prop := c ∈ F.curves
+
 theorem isFrolCurve_def {X : Type*} [F : FrolicherSpace X] (c : ℝ → X) :
     IsFrolCurve c ↔ c ∈ F.curves := Iff.rfl
+
 /-- Predicate asserting that `f : X → ℝ` is a smooth function of the Frölicher space `X`. -/
 def IsFrolFunc {X : Type*} [F : FrolicherSpace X] (f : X → ℝ) : Prop := f ∈ F.funcs
+
 theorem isFrolFunc_def {X : Type*} [F : FrolicherSpace X] (f : X → ℝ) :
     IsFrolFunc f ↔ f ∈ F.funcs := Iff.rfl
+
 /-- Smoothness of a map `f : X → Y` between Frölicher spaces. -/
 def FrolSmooth {X Y : Type*} [FrolicherSpace X] [FrolicherSpace Y] (f : X → Y) : Prop :=
   ∀ g : Y → ℝ, IsFrolFunc g → IsFrolFunc (g ∘ f)
+
 theorem frolSmooth_def {X Y : Type*} [FrolicherSpace X] [FrolicherSpace Y] (f : X → Y) :
     FrolSmooth f ↔ ∀ g : Y → ℝ, IsFrolFunc g → IsFrolFunc (g ∘ f) := Iff.rfl
+
 /-- Smoothness between Frölicher spaces in terms of composites `g ∘ f ∘ c`. -/
 theorem frolSmooth_iff_comp {X Y : Type*} [FX : FrolicherSpace X] [FY : FrolicherSpace Y]
     {f : X → Y} :
@@ -1003,6 +1124,7 @@ theorem frolSmooth_iff_comp {X Y : Type*} [FX : FrolicherSpace X] [FY : Froliche
       ContDiff ℝ ∞ (g ∘ f ∘ c) :=
   ⟨fun hf c hc g hg ↦ FX.mem_funcs_iff.mp (hf g hg) c hc,
    fun hf g hg ↦ FX.mem_funcs_iff.mpr fun c hc ↦ hf c hc g hg⟩
+
 /-- Smoothness between Frölicher spaces in terms of pushing forward smooth curves. -/
 theorem frolSmooth_iff_curves {X Y : Type*} [FX : FrolicherSpace X] [FY : FrolicherSpace Y]
     {f : X → Y} : FrolSmooth f ↔ ∀ c : ℝ → X, IsFrolCurve c → IsFrolCurve (f ∘ c) := by
@@ -1022,16 +1144,22 @@ variable {X Y Z : Type*} [FrolicherSpace X] [FrolicherSpace Y] [FrolicherSpace Z
 instance instFunLike : FunLike (FrolSmoothMap X Y) X Y where
   coe f := f.toFun
   coe_injective | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 @[ext] theorem ext {f g : FrolSmoothMap X Y} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem coe_mk (f : X → Y) (hf : FrolSmooth f) :
     ⇑(⟨f, hf⟩ : FrolSmoothMap X Y) = f := rfl
+
 variable (X) in
 /-- Identity bundled smooth map on a Frölicher space. -/
 protected def id : FrolSmoothMap X X := ⟨_root_.id, fun _ hg ↦ hg⟩
+
 @[simp, grind =] theorem id_apply (x : X) : FrolSmoothMap.id X x = x := rfl
+
 /-- Composition of bundled smooth maps between Frölicher spaces. -/
 def comp (g : FrolSmoothMap Y Z) (f : FrolSmoothMap X Y) : FrolSmoothMap X Z :=
   ⟨g ∘ f, fun h hh ↦ f.frolSmooth_toFun (h ∘ g) (g.frolSmooth_toFun h hh)⟩
+
 @[simp, grind =] theorem comp_apply (g : FrolSmoothMap Y Z) (f : FrolSmoothMap X Y) (x : X) :
     g.comp f x = g (f x) := rfl
 end FrolSmoothMap
@@ -1055,20 +1183,25 @@ attribute [coe] Frol.carrier
   _mkInternal ::
   /-- The underlying bundled Frölicher smooth map. -/
   hom' : FrolSmoothMap X Y
+
 /-- Category structure on `Frol.{u}`. -/
 instance instCategory : Category Frol.{u} where
   Hom X Y := Hom X Y
   id X := ⟨FrolSmoothMap.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
+
 /-- Concrete category structure on `Frol.{u}` over `FrolSmoothMap`. -/
 instance instConcreteCategory : ConcreteCategory.{u} Frol (fun X Y ↦ FrolSmoothMap X Y) where
   hom := Hom.hom'
   ofHom f := ⟨f⟩
+
 /-- Convert a morphism in `Frol` into a `FrolSmoothMap`. -/
 abbrev Hom.hom {X Y : Frol.{u}} (f : Hom X Y) := ConcreteCategory.hom (C := Frol) f
+
 /-- Typecheck a `FrolSmoothMap` as a morphism in `Frol`. -/
 abbrev ofHom {X Y : Type u} [FrolicherSpace X] [FrolicherSpace Y] (f : FrolSmoothMap X Y) :
     of X ⟶ of Y := ConcreteCategory.ofHom (C := Frol) f
+
 @[ext] theorem ext {X Y : Frol.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
 end Frol
@@ -1089,6 +1222,7 @@ def FrolicherSpace.toDifferentialSpace (X : Type*) [F : FrolicherSpace X] :
       (Filter.eventuallyEq_of_mem
         ((@IsOpen.preimage _ _ inferInstance tI c hc_cont U hU).mem_nhds hctU)
         fun _ hs ↦ hfg hs)
+
 /-- The Sikorski differential space of any Frölicher space is reflexive. -/
 theorem isReflexiveDifferentialSpace_of_frolicher (X : Type*) [F : FrolicherSpace X] :
     @IsReflexiveDifferentialSpace X (FrolicherSpace.toDifferentialSpace X) :=
@@ -1100,6 +1234,7 @@ theorem isReflexiveDifferentialSpace_of_frolicher (X : Type*) [F : FrolicherSpac
       let s : ℝ → 𝔼¹ := fun t ↦ t • EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
       exact (funext fun t ↦ by simp [p, s] : (f ∘ p) ∘ s = f ∘ c) ▸
         hp.comp (contDiff_id.smul contDiff_const)
+
 /-- The canonical functor `Frol.{u} ⥤ DfrnRefl.{u}`. -/
 def frolToDfrnRefl : Frol.{u} ⥤ DfrnRefl.{u} where
   obj X := ⟨@Dfrn.of X (@FrolicherSpace.toDifferentialSpace X X.str),
@@ -1111,6 +1246,7 @@ def frolToDfrnRefl : Frol.{u} ⥤ DfrnRefl.{u} where
         (@FrolicherSpace.toDifferentialSpace Y Y.str) f.hom.toFun f.hom.frolSmooth_toFun))
   map_id _ := ObjectProperty.hom_ext _ (Dfrn.ext fun _ ↦ rfl)
   map_comp _ _ := ObjectProperty.hom_ext _ (Dfrn.ext fun _ ↦ rfl)
+
 /-- The embedding `frolToDfrnRefl : Frol.{u} ⥤ DfrnRefl.{u}` is fully faithful. -/
 def frolToDfrnReflFullyFaithful : frolToDfrnRefl.{u}.FullyFaithful where
   preimage {X Y} g := @Frol.ofHom X Y X.str Y.str
@@ -1132,13 +1268,16 @@ theorem isReflexiveDiffeology_manifold (E : Type*) [NormedAddCommGroup E] [Norme
   isReflexiveDiffeology_iff_forall_isPlot.mpr fun _ _ hp ↦
     TauCeti.isPlot_iff_contMDiff.mpr <|
       contMDiff_of_forall_comp_real fun g hg ↦ (hp g hg.dSmooth).contMDiff
+
 /-- Every finite-dimensional smooth-compatible real normed space is reflexive. -/
 theorem isReflexiveDiffeology_normedSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [DiffeologicalSpace E] [IsContDiffCompatible E] :
     IsReflexiveDiffeology E := isReflexiveDiffeology_manifold E E
+
 /-- `ℝ` with its standard smooth diffeology is reflexive. -/
 instance instIsReflexiveDiffeologyReal : IsReflexiveDiffeology ℝ :=
   isReflexiveDiffeology_normedSpace ℝ
+
 /-- Every Euclidean space `𝔼ⁿ` with its standard smooth diffeology is reflexive. -/
 instance instIsReflexiveDiffeologyEuclideanSpace (n : ℕ) : IsReflexiveDiffeology 𝔼ⁿ :=
   isReflexiveDiffeology_normedSpace 𝔼ⁿ
@@ -1155,20 +1294,24 @@ theorem isReflexiveDiffeology_iInf_induced {ι Y : Type*} {X : ι → Type*}
     (le_inducedDiffeology_iff (f i)).mp (iInf_le (fun j ↦ inducedDiffeology (f j)) i)
   exact isReflexiveDiffeology_iff_forall_isPlot.mp inferInstance n (f i ∘ p) fun g hg ↦ by
     simpa only [Function.comp_assoc] using hp (g ∘ f i) (hg.comp hf_smooth)
+
 /-- The diffeology induced along any map into a reflexive space is reflexive. -/
 theorem isReflexiveDiffeology_induced {X Y : Type*} [DiffeologicalSpace X]
     [IsReflexiveDiffeology X] (f : Y → X) : @IsReflexiveDiffeology Y (inducedDiffeology f) := by
   have heq : inducedDiffeology f = ⨅ _ : Unit, inducedDiffeology f := by simp
   rw [heq]; exact isReflexiveDiffeology_iInf_induced (fun _ : Unit ↦ f)
+
 /-- Every subspace of a reflexive diffeological space is reflexive. -/
 instance isReflexiveDiffeology_subtype {X : Type*} [DiffeologicalSpace X]
     [IsReflexiveDiffeology X] (P : X → Prop) : IsReflexiveDiffeology (Subtype P) :=
   isReflexiveDiffeology_induced (Subtype.val : Subtype P → X)
+
 /-- Any indexed product of reflexive diffeological spaces is reflexive. -/
 instance isReflexiveDiffeology_pi {ι : Type*} {X : ι → Type*} [∀ i, DiffeologicalSpace (X i)]
     [∀ i, IsReflexiveDiffeology (X i)] : IsReflexiveDiffeology (∀ i, X i) := by
   rw [isReflexiveDiffeology_iff, pi_eq_iInf_induced]
   exact (isReflexiveDiffeology_iInf_induced (fun i ↦ (Function.eval i : (∀ j, X j) → X i))).eq_piPhi
+
 /-- Binary products of reflexive diffeological spaces are reflexive. -/
 instance isReflexiveDiffeology_prod {X Y : Type*} [DiffeologicalSpace X] [DiffeologicalSpace Y]
     [IsReflexiveDiffeology X] [IsReflexiveDiffeology Y] : IsReflexiveDiffeology (X × Y) := by
@@ -1177,6 +1320,7 @@ instance isReflexiveDiffeology_prod {X Y : Type*} [DiffeologicalSpace X] [Diffeo
       simpa only [Function.comp_assoc] using hp (g ∘ Prod.fst) (hg.comp dSmooth_fst)
   · exact isReflexiveDiffeology_iff_forall_isPlot.mp inferInstance n (Prod.snd ∘ p) fun g hg ↦ by
       simpa only [Function.comp_assoc] using hp (g ∘ Prod.snd) (hg.comp dSmooth_snd)
+
 /-- Any limit in `Dflg.{u}` of a diagram of reflexive diffeological spaces is reflexive. -/
 theorem isReflexiveDiffeology_limit {J : Type v} [Category.{w} J] [UnivLE.{v, u}]
     {F : J ⥤ Dflg.{u}} (hF : ∀ j, IsReflexiveDiffeology (F.obj j)) {c : Cone F} (hc : IsLimit c) :
@@ -1204,6 +1348,7 @@ theorem isReflexiveDifferentialSpace_iSup_coinduced {ι Y : Type*} {X : ι → T
   exact isReflexiveDifferentialSpace_iff_forall_isDFunc.mp inferInstance (g ∘ f i) fun n p hp ↦ by
     simpa only [Function.comp_assoc] using
       hg n (f i ∘ p) fun h hh ↦ hp (h ∘ f i) (hf_smooth h hh)
+
 /-- Any colimit in `Dfrn.{u}` of a diagram of reflexive differential spaces is reflexive. -/
 theorem isReflexiveDifferentialSpace_colimit {J : Type v} [Category.{w} J] [UnivLE.{v, u}]
     {F : J ⥤ Dfrn.{u}} (hF : ∀ j, IsReflexiveDifferentialSpace (F.obj j)) {c : Cocone F}
@@ -1246,6 +1391,7 @@ theorem not_isReflexiveDiffeology_diffeologicalTorus {α : ℝ} (hα : Irrationa
     refine isReflexiveDiffeology_iff_forall_isPlot.mp hrefl n p fun f hf ↦ ?_
     exact (funext fun z ↦ hconst f hf (p z) (p 0) : f ∘ p = fun _ ↦ f (p 0)) ▸ contDiff_const
   exact not_isCoarseDiffeology_diffeologicalTorus α hcoarse
+
 /-- Concrete `[Nontrivial]` negative witness for `IsReflexiveDiffeology`. -/
 theorem not_isReflexiveDiffeology_diffeologicalTorus_sqrt_two :
     ¬ IsReflexiveDiffeology (DiffeologicalTorus (Real.sqrt 2)) :=

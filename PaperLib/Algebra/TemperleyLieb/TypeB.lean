@@ -102,26 +102,32 @@ variable {R : Type u}
 /-- Semiring structure on `TypeBTemperleyLieb R δ n` over a commutative semiring `R`. -/
 instance instSemiring [CommSemiring R] {δ : R} {n : ℕ} : Semiring (TypeBTemperleyLieb R δ n) :=
   inferInstanceAs (Semiring (RingQuot (Rel (R := R) δ n)))
+
 /-- Ring structure on `TypeBTemperleyLieb R δ n` over a commutative ring `R`, definitionally
 compatible with `instSemiring`. -/
 instance instRing [CommRing R] {δ : R} {n : ℕ} : Ring (TypeBTemperleyLieb R δ n) :=
   inferInstanceAs (Ring (RingQuot (Rel (R := R) δ n)))
+
 /-- Inhabited instance on `TypeBTemperleyLieb R δ n`. -/
 instance instInhabited [CommSemiring R] {δ : R} {n : ℕ} : Inhabited (TypeBTemperleyLieb R δ n) :=
   inferInstanceAs (Inhabited (RingQuot (Rel (R := R) δ n)))
+
 /-- Algebra structure on `TypeBTemperleyLieb R δ n` over any commutative semiring `S` mapping into
 `R`. Registered at priority `900` so typeclass search prefers `instAlgebra` when `S = R`. -/
 instance (priority := 900) instAlgebra' {S : Type v} [CommSemiring R] [CommSemiring S] [Algebra S R]
     {δ : R} {n : ℕ} : Algebra S (TypeBTemperleyLieb R δ n) :=
   inferInstanceAs (Algebra S (RingQuot (Rel (R := R) δ n)))
+
 /-- Canonical `R`-algebra structure on `TypeBTemperleyLieb R δ n`. -/
 instance instAlgebra [CommSemiring R] {δ : R} {n : ℕ} : Algebra R (TypeBTemperleyLieb R δ n) :=
   inferInstance
+
 /-- Scalar tower compatibility for `TypeBTemperleyLieb R δ n`. -/
 instance instIsScalarTower {S : Type v} {T : Type w} [CommSemiring R] [CommSemiring S]
     [CommSemiring T] [SMul S T] [Algebra S R] [Algebra T R] [IsScalarTower S T R] {δ : R} {n : ℕ} :
     IsScalarTower S T (TypeBTemperleyLieb R δ n) :=
   inferInstanceAs (IsScalarTower S T (RingQuot (Rel (R := R) δ n)))
+
 /-- Commuting scalar actions on `TypeBTemperleyLieb R δ n`. -/
 instance instSMulCommClass {S : Type v} {T : Type w} [CommSemiring R] [CommSemiring S]
     [CommSemiring T] [Algebra S R] [Algebra T R] {δ : R} {n : ℕ} :
@@ -137,13 +143,16 @@ section Presentation
 def mkAlgHom (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
     FreeAlgebra R (Gen n) →ₐ[R] TypeBTemperleyLieb R δ n :=
   RingQuot.mkAlgHom R (Rel (R := R) δ n)
+
 /-- Definitional characterization of `TypeBTemperleyLieb.mkAlgHom`. -/
 theorem mkAlgHom_def (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
     mkAlgHom R δ n = RingQuot.mkAlgHom R (Rel (R := R) δ n) := by rfl
+
 /-- `TypeBTemperleyLieb.mkAlgHom` is surjective. -/
 theorem mkAlgHom_surjective (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
     Function.Surjective (mkAlgHom R δ n) := by
   rw [mkAlgHom_def]; exact RingQuot.mkAlgHom_surjective R (Rel (R := R) δ n)
+
 /-- Elements related by `TypeBTemperleyLieb.Rel` have equal images under `mkAlgHom`. -/
 theorem mkAlgHom_rel {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
     {x y : FreeAlgebra R (Gen n)} (h : Rel δ n x y) : mkAlgHom R δ n x = mkAlgHom R δ n y := by
@@ -152,6 +161,7 @@ theorem mkAlgHom_rel {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
 /-- The boundary pole generator $s_0$ of `TypeBTemperleyLieb R δ n`. -/
 def s0 (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) : TypeBTemperleyLieb R δ n :=
   mkAlgHom R δ n (FreeAlgebra.ι R .s0)
+
 /-- Definitional characterization of `TypeBTemperleyLieb.s0`. -/
 theorem s0_def (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
     s0 R δ n = mkAlgHom R δ n (FreeAlgebra.ι R .s0) := by rfl
@@ -160,6 +170,7 @@ theorem s0_def (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
 def u (R : Type u) [CommSemiring R] (δ : R) {n : ℕ} (i : Fin (n - 1)) :
     TypeBTemperleyLieb R δ n :=
   mkAlgHom R δ n (FreeAlgebra.ι R (.u i))
+
 /-- Definitional characterization of `TypeBTemperleyLieb.u`. -/
 theorem u_def (R : Type u) [CommSemiring R] (δ : R) {n : ℕ} (i : Fin (n - 1)) :
     u R δ i = mkAlgHom R δ n (FreeAlgebra.ι R (.u i)) := by rfl
@@ -169,6 +180,7 @@ variable {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
 
 /-- `mkAlgHom` sends `FreeAlgebra.ι R .s0` to `s0`. -/
 @[simp, grind =] theorem mkAlgHom_ι_s0 : mkAlgHom R δ n (FreeAlgebra.ι R .s0) = s0 R δ n := by rfl
+
 /-- `mkAlgHom` sends `FreeAlgebra.ι R (.u i)` to `u R δ i`. -/
 @[simp, grind =] theorem mkAlgHom_ι_u (i : Fin (n - 1)) :
     mkAlgHom R δ n (FreeAlgebra.ι R (.u i)) = u R δ i := by rfl
@@ -177,8 +189,10 @@ variable {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
 @[simp, grind =] theorem s0_mul_self : s0 R δ n * s0 R δ n = 1 := by
   simpa only [map_mul, map_one, mkAlgHom_ι_s0] using
     mkAlgHom_rel (Rel.s0_mul_self (R := R) (δ := δ) (n := n))
+
 /-- The square of the boundary generator $s_0$ is $1$. -/
 @[simp, grind =] theorem s0_sq : s0 R δ n ^ 2 = 1 := by rw [sq, s0_mul_self]
+
 /-- The boundary generator $s_0$ is a unit over any commutative semiring. -/
 theorem isUnit_s0 : IsUnit (s0 R δ n) := ⟨⟨s0 R δ n, s0 R δ n, s0_mul_self, s0_mul_self⟩, rfl⟩
 
@@ -197,6 +211,7 @@ variable {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
 /-- Underlying algebra element `s0 R δ n` of `unitS0 R δ n`. -/
 @[simp, grind =] theorem unitS0_val : (unitS0 R δ n : TypeBTemperleyLieb R δ n) = s0 R δ n := by
   rfl
+
 /-- The unit `unitS0 R δ n` is self-inverse. -/
 @[simp, grind =] theorem unitS0_inv : (unitS0 R δ n)⁻¹ = unitS0 R δ n := by ext; rfl
 
@@ -204,25 +219,30 @@ variable {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
 @[simp, grind =] theorem u_mul_self (i : Fin (n - 1)) : u R δ i * u R δ i = δ • u R δ i := by
   simpa only [map_mul, map_smul, mkAlgHom_ι_u] using
     mkAlgHom_rel (Rel.u_mul_self (R := R) (δ := δ) i)
+
 /-- Adjacent cup-cap generators satisfy the zig-zag isotopy relation `u i * u j * u i = u i`. -/
 theorem u_mul_u_mul_u {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     u R δ i * u R δ j * u R δ i = u R δ i := by
   simpa only [map_mul, mkAlgHom_ι_u] using mkAlgHom_rel (Rel.u_adjacent (R := R) (δ := δ) h)
+
 /-- Disjoint cup-cap generators commute. -/
 theorem commute_u {i j : Fin (n - 1)} (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) :
     Commute (u R δ i) (u R δ j) := by
   rw [commute_iff_eq]
   simpa only [map_mul, mkAlgHom_ι_u] using mkAlgHom_rel (Rel.u_comm (R := R) (δ := δ) h)
+
 /-- Boundary annihilation relation `u 0 * s0 * u 0 = 0` when `0 < n - 1`. -/
 @[simp, grind =] theorem u_zero_mul_s0_mul_u_zero (hn : 0 < n - 1) :
     u R δ ⟨0, hn⟩ * s0 R δ n * u R δ ⟨0, hn⟩ = 0 := by
   simpa only [map_mul, map_zero, mkAlgHom_ι_s0, mkAlgHom_ι_u] using
     mkAlgHom_rel (Rel.u0_s0_u0 (R := R) (δ := δ) hn)
+
 /-- The boundary generator $s_0$ commutes with every cup-cap generator $u_i$ for $i \ge 1$. -/
 theorem s0_comm_u {i : Fin (n - 1)} (hi : 1 ≤ (i : ℕ)) :
     s0 R δ n * u R δ i = u R δ i * s0 R δ n := by
   simpa only [map_mul, mkAlgHom_ι_s0, mkAlgHom_ι_u] using
     mkAlgHom_rel (Rel.s0_comm_u (R := R) (δ := δ) hi)
+
 /-- `Commute` packaging of `s0_comm_u`. -/
 theorem commute_s0_u {i : Fin (n - 1)} (hi : 1 ≤ (i : ℕ)) : Commute (s0 R δ n) (u R δ i) :=
   s0_comm_u hi
@@ -261,6 +281,7 @@ def lift {A : Type v} [Semiring A] [Algebra R A] (s : A) (f : Fin (n - 1) → A)
     lift (R := R) (δ := δ) (n := n) s f hs hu_self hu_adj hu_comm hu0_s_u0 hs_comm (s0 R δ n) =
       s :=
   (RingQuot.liftAlgHom_mkAlgHom_apply R _ _ _).trans (FreeAlgebra.lift_ι_apply _ Gen.s0)
+
 /-- `lift` maps each cup-cap generator `u R δ i` to `f i`. -/
 @[simp, grind =] theorem lift_u {A : Type v} [Semiring A] [Algebra R A] (s : A)
     (f : Fin (n - 1) → A) (hs hu_self hu_adj hu_comm hu0_s_u0 hs_comm) (i : Fin (n - 1)) :
@@ -317,6 +338,7 @@ variable {R : Type u}
 def fromTemperleyLieb [CommSemiring R] {δ : R} {n : ℕ} :
     TauCeti.TemperleyLieb R δ n →ₐ[R] TypeBTemperleyLieb R δ n :=
   TauCeti.TemperleyLieb.lift (u R δ) u_mul_self u_mul_u_mul_u fun h ↦ (commute_u h).eq
+
 /-- `fromTemperleyLieb` sends each type-$A$ generator `e δ i` to `u R δ i`. -/
 @[simp, grind =] theorem fromTemperleyLieb_e [CommSemiring R] {δ : R} {n : ℕ} (i : Fin (n - 1)) :
     fromTemperleyLieb (TauCeti.TemperleyLieb.e (R := R) δ i) = u R δ i := by
@@ -326,12 +348,15 @@ def fromTemperleyLieb [CommSemiring R] {δ : R} {n : ℕ} :
 `u i ↦ 0`. -/
 def augPos [CommSemiring R] {δ : R} {n : ℕ} : TypeBTemperleyLieb R δ n →ₐ[R] R :=
   lift 1 (fun _ ↦ 0) (by simp) (by simp) (by simp) (by simp) (by simp) (by simp)
+
 /-- `augPos` sends `s0` to `1`. -/
 @[simp, grind =] theorem augPos_s0 [CommSemiring R] {δ : R} {n : ℕ} :
     augPos (s0 R δ n) = 1 := by rw [augPos, lift_s0]
+
 /-- `augPos` kills every cup-cap generator `u R δ i`. -/
 @[simp, grind =] theorem augPos_u [CommSemiring R] {δ : R} {n : ℕ} (i : Fin (n - 1)) :
     augPos (u R δ i) = 0 := by rw [augPos, lift_u]
+
 /-- `augPos` restricts along `fromTemperleyLieb` to `TauCeti.TemperleyLieb.aug`. -/
 @[simp, grind =] theorem augPos_fromTemperleyLieb [CommSemiring R] {δ : R} {n : ℕ}
     (x : TauCeti.TemperleyLieb R δ n) :
@@ -343,12 +368,15 @@ def augPos [CommSemiring R] {δ : R} {n : ℕ} : TypeBTemperleyLieb R δ n →�
 sending `s0 ↦ -1` and `u i ↦ 0`. -/
 def augNeg [CommRing R] {δ : R} {n : ℕ} : TypeBTemperleyLieb R δ n →ₐ[R] R :=
   lift (-1) (fun _ ↦ 0) (by simp) (by simp) (by simp) (by simp) (by simp) (by simp)
+
 /-- `augNeg` sends `s0` to `-1`. -/
 @[simp, grind =] theorem augNeg_s0 [CommRing R] {δ : R} {n : ℕ} :
     augNeg (s0 R δ n) = -1 := by rw [augNeg, lift_s0]
+
 /-- `augNeg` kills every cup-cap generator `u R δ i`. -/
 @[simp, grind =] theorem augNeg_u [CommRing R] {δ : R} {n : ℕ} (i : Fin (n - 1)) :
     augNeg (u R δ i) = 0 := by rw [augNeg, lift_u]
+
 /-- `augNeg` restricts along `fromTemperleyLieb` to `TauCeti.TemperleyLieb.aug`. -/
 @[simp, grind =] theorem augNeg_fromTemperleyLieb [CommRing R] {δ : R} {n : ℕ}
     (x : TauCeti.TemperleyLieb R δ n) :
@@ -360,9 +388,11 @@ def augNeg [CommRing R] {δ : R} {n : ℕ} : TypeBTemperleyLieb R δ n →ₐ[R]
 theorem algebraMap_injective [CommSemiring R] {δ : R} {n : ℕ} :
     Function.Injective (algebraMap R (TypeBTemperleyLieb R δ n)) := fun _ _ hrs ↦ by
   simpa using congrArg (augPos (R := R) (δ := δ) (n := n)) hrs
+
 /-- `TypeBTemperleyLieb R δ n` is nontrivial whenever the base ring `R` is nontrivial. -/
 instance instNontrivial [CommSemiring R] [Nontrivial R] {δ : R} {n : ℕ} :
     Nontrivial (TypeBTemperleyLieb R δ n) := algebraMap_injective.nontrivial
+
 /-- Over a commutative ring with `2 ≠ 0`, the boundary generator `s0` is distinct from `1`. -/
 theorem s0_ne_one [CommRing R] [NeZero (2 : R)] {δ : R} {n : ℕ} : s0 R δ n ≠ 1 := by
   intro h
@@ -370,6 +400,7 @@ theorem s0_ne_one [CommRing R] [NeZero (2 : R)] {δ : R} {n : ℕ} : s0 R δ n �
     simpa only [augNeg_s0, map_one] using congrArg (augNeg (R := R) (δ := δ) (n := n)) h
   have h2 : (2 : R) = 0 := by rw [← one_add_one_eq_two]; nth_rw 2 [← h1]; rw [add_neg_cancel]
   exact NeZero.ne (2 : R) h2
+
 /-- Over a commutative ring with `2 ≠ 0`, the boundary generator `s0` is distinct from `-1`. -/
 theorem s0_ne_neg_one [CommRing R] [NeZero (2 : R)] {δ : R} {n : ℕ} : s0 R δ n ≠ -1 := by
   intro h
@@ -413,18 +444,21 @@ def mapRingHom (φ : R →+* S) {δ : R} {n : ℕ} :
       rw [u_mul_self, Algebra.smul_def, Algebra.smul_def, Algebra.compHom_algebraMap_apply])
     (fun h ↦ u_mul_u_mul_u h) (fun h ↦ (commute_u h).eq)
     (fun hn ↦ u_zero_mul_s0_mul_u_zero hn) (fun hi ↦ s0_comm_u hi)).toRingHom
+
 /-- `mapRingHom φ` sends `s0 R δ n` to `s0 S (φ δ) n`. -/
 @[simp, grind =] theorem mapRingHom_s0 (φ : R →+* S) {δ : R} {n : ℕ} :
     mapRingHom φ (s0 R δ n) = s0 S (φ δ) n := by
   let _ : Algebra R (TypeBTemperleyLieb S (φ δ) n) :=
     Algebra.compHom (TypeBTemperleyLieb S (φ δ) n) φ
   exact lift_s0 (R := R) (δ := δ) (n := n) (A := TypeBTemperleyLieb S (φ δ) n) _ _ _ _ _ _ _ _
+
 /-- `mapRingHom φ` sends `u R δ i` to `u S (φ δ) i`. -/
 @[simp, grind =] theorem mapRingHom_u (φ : R →+* S) {δ : R} {n : ℕ} (i : Fin (n - 1)) :
     mapRingHom φ (u R δ i) = u S (φ δ) i := by
   let _ : Algebra R (TypeBTemperleyLieb S (φ δ) n) :=
     Algebra.compHom (TypeBTemperleyLieb S (φ δ) n) φ
   exact lift_u (R := R) (δ := δ) (n := n) (A := TypeBTemperleyLieb S (φ δ) n) _ _ _ _ _ _ _ _ i
+
 /-- `mapRingHom φ` acts on embedded scalars via `φ`. -/
 @[simp, grind =] theorem mapRingHom_algebraMap (φ : R →+* S) {δ : R} {n : ℕ} (r : R) :
     mapRingHom φ (algebraMap R (TypeBTemperleyLieb R δ n) r) =
@@ -433,6 +467,7 @@ def mapRingHom (φ : R →+* S) {δ : R} {n : ℕ} :
     Algebra.compHom (TypeBTemperleyLieb S (φ δ) n) φ
   exact (lift (R := R) (δ := δ) (n := n) (A := TypeBTemperleyLieb S (φ δ) n)
     (s0 S (φ δ) n) (fun i ↦ u S (φ δ) i) _ _ _ _ _ _).commutes r
+
 /-- `mapRingHom φ` intertwines `fromTemperleyLieb` with `TauCeti.TemperleyLieb.mapRingHom φ`. -/
 @[simp, grind =] theorem mapRingHom_fromTemperleyLieb (φ : R →+* S) {δ : R} {n : ℕ}
     (x : TauCeti.TemperleyLieb R δ n) :
@@ -459,20 +494,25 @@ def signFlipAlgEquiv : TypeBTemperleyLieb R δ n ≃ₐ[R] TypeBTemperleyLieb R 
       (fun hn ↦ by rw [mul_neg, neg_mul, u_zero_mul_s0_mul_u_zero hn, neg_zero])
       (fun hi ↦ by rw [neg_mul, mul_neg, s0_comm_u hi])
   AlgEquiv.ofAlgHom φ φ (hom_ext (by simp [φ]) (by simp [φ])) (hom_ext (by simp [φ]) (by simp [φ]))
+
 /-- `signFlipAlgEquiv` negates `s0`. -/
 @[simp, grind =] theorem signFlipAlgEquiv_s0 : signFlipAlgEquiv (s0 R δ n) = -s0 R δ n := by
   rw [signFlipAlgEquiv, AlgEquiv.ofAlgHom_apply, lift_s0]
+
 /-- `signFlipAlgEquiv` fixes every cup-cap generator `u R δ i`. -/
 @[simp, grind =] theorem signFlipAlgEquiv_u (i : Fin (n - 1)) :
     signFlipAlgEquiv (u R δ i) = u R δ i := by
   rw [signFlipAlgEquiv, AlgEquiv.ofAlgHom_apply, lift_u]
+
 /-- `signFlipAlgEquiv` is equal to its own inverse `AlgEquiv`. -/
 @[simp] theorem signFlipAlgEquiv_symm :
     (signFlipAlgEquiv (R := R) (δ := δ) (n := n)).symm = signFlipAlgEquiv := by rfl
+
 /-- Applying `signFlipAlgEquiv` twice is the identity. -/
 @[simp, grind =] theorem signFlipAlgEquiv_signFlipAlgEquiv (x : TypeBTemperleyLieb R δ n) :
     signFlipAlgEquiv (signFlipAlgEquiv x) = x :=
   (signFlipAlgEquiv (R := R) (δ := δ) (n := n)).symm_apply_apply x
+
 /-- `signFlipAlgEquiv` fixes the entire image of `fromTemperleyLieb`. -/
 @[simp, grind =] theorem signFlipAlgEquiv_fromTemperleyLieb (x : TauCeti.TemperleyLieb R δ n) :
     signFlipAlgEquiv (fromTemperleyLieb x) = fromTemperleyLieb x :=
@@ -508,18 +548,22 @@ variable {R : Type u} [CommRing R] {δ : R} {n : ℕ}
 @[simp, grind =] theorem loopSignEquiv_s0 :
     loopSignEquiv R δ n (s0 R (-δ) n) = s0 R δ n := by
   rw [loopSignEquiv, AlgEquiv.ofAlgHom_apply, lift_s0]
+
 /-- `loopSignEquiv R δ n` sends `u R (-δ) i` to `-u R δ i`. -/
 @[simp, grind =] theorem loopSignEquiv_u (i : Fin (n - 1)) :
     loopSignEquiv R δ n (u R (-δ) i) = -u R δ i := by
   rw [loopSignEquiv, AlgEquiv.ofAlgHom_apply, lift_u]
+
 /-- `(loopSignEquiv R δ n).symm` fixes `s0`. -/
 @[simp, grind =] theorem loopSignEquiv_symm_s0 :
     (loopSignEquiv R δ n).symm (s0 R δ n) = s0 R (-δ) n := by
   rw [loopSignEquiv, AlgEquiv.ofAlgHom_symm_apply, lift_s0]
+
 /-- `(loopSignEquiv R δ n).symm` sends `u R δ i` to `-u R (-δ) i`. -/
 @[simp, grind =] theorem loopSignEquiv_symm_u (i : Fin (n - 1)) :
     (loopSignEquiv R δ n).symm (u R δ i) = -u R (-δ) i := by
   rw [loopSignEquiv, AlgEquiv.ofAlgHom_symm_apply, lift_u]
+
 /-- `loopSignEquiv` intertwines `fromTemperleyLieb` with `TauCeti.TemperleyLieb.loopSignEquiv`. -/
 @[simp, grind =] theorem loopSignEquiv_fromTemperleyLieb (x : TauCeti.TemperleyLieb R (-δ) n) :
     loopSignEquiv R δ n (fromTemperleyLieb x) =
@@ -545,9 +589,11 @@ def reverseOp {R : Type u} [CommSemiring R] {δ : R} {n : ℕ} :
     (fun h ↦ unop_injective (commute_u h).eq.symm)
     (fun hn ↦ unop_injective <| by simpa [mul_assoc] using u_zero_mul_s0_mul_u_zero hn)
     (fun hi ↦ unop_injective (s0_comm_u hi).symm)
+
 /-- `reverseOp` sends `s0` to `op (s0 R δ n)`. -/
 @[simp, grind =] theorem reverseOp_s0 {R : Type u} [CommSemiring R] {δ : R} {n : ℕ} :
     reverseOp (s0 R δ n) = op (s0 R δ n) := by rw [reverseOp, lift_s0]
+
 /-- `reverseOp` sends `u R δ i` to `op (u R δ i)`. -/
 @[simp, grind =] theorem reverseOp_u {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
     (i : Fin (n - 1)) : reverseOp (u R δ i) = op (u R δ i) := by rw [reverseOp, lift_u]
@@ -565,42 +611,55 @@ variable {R : Type u} [CommSemiring R] {δ : R} {n : ℕ}
 /-- Forward evaluation of `reverseOpEquiv` agrees with `reverseOp`. -/
 @[simp, grind =] theorem reverseOpEquiv_apply (x : TypeBTemperleyLieb R δ n) :
     reverseOpEquiv R δ n x = reverseOp x := by rfl
+
 /-- Word-reversal anti-involution on `TypeBTemperleyLieb R δ n` as an `R`-linear map fixing `s0`
 and every `u R δ i` while reversing multiplication order. -/
 def reverse : TypeBTemperleyLieb R δ n →ₗ[R] TypeBTemperleyLieb R δ n :=
   (opLinearEquiv R).symm.toLinearMap.comp reverseOp.toLinearMap
+
 /-- Definitional unfolding of `reverse` as `unop ∘ reverseOp`. -/
 theorem reverse_def (x : TypeBTemperleyLieb R δ n) : reverse x = unop (reverseOp x) := by rfl
+
 /-- Applying `unop` to `reverseOp x` yields `reverse x`. -/
 @[simp, grind =] theorem unop_reverseOp (x : TypeBTemperleyLieb R δ n) :
     unop (reverseOp x) = reverse x := by rfl
+
 /-- Applying `op` to `reverse x` recovers `reverseOp x`. -/
 @[simp, grind =] theorem op_reverse (x : TypeBTemperleyLieb R δ n) :
     op (reverse x) = reverseOp x := by rfl
+
 /-- The inverse of `reverseOpEquiv` sends `x` to `reverse (unop x)`. -/
 @[simp, grind =] theorem reverseOpEquiv_symm_apply (x : (TypeBTemperleyLieb R δ n)ᵐᵒᵖ) :
     (reverseOpEquiv R δ n).symm x = reverse (unop x) := by rfl
+
 /-- Word reversal fixes `1`. -/
 @[simp, grind =] theorem reverse_one : reverse (1 : TypeBTemperleyLieb R δ n) = 1 :=
   op_injective (map_one reverseOp)
+
 /-- Word reversal fixes embedded scalars. -/
 @[simp, grind =] theorem reverse_algebraMap (r : R) :
     reverse (algebraMap R (TypeBTemperleyLieb R δ n) r) =
       algebraMap R (TypeBTemperleyLieb R δ n) r := op_injective (reverseOp.commutes r)
+
 /-- Word reversal reverses multiplication order. -/
 @[simp, grind =] theorem reverse_mul (x y : TypeBTemperleyLieb R δ n) :
     reverse (x * y) = reverse y * reverse x := op_injective (map_mul reverseOp x y)
+
 /-- Word reversal fixes the boundary generator `s0`. -/
 @[simp, grind =] theorem reverse_s0 : reverse (s0 R δ n) = s0 R δ n := op_injective reverseOp_s0
+
 /-- Word reversal fixes every cup-cap generator `u R δ i`. -/
 @[simp, grind =] theorem reverse_u (i : Fin (n - 1)) : reverse (u R δ i) = u R δ i :=
   op_injective (reverseOp_u i)
+
 /-- Word reversal is an involution on `TypeBTemperleyLieb R δ n`. -/
 @[simp, grind =] theorem reverse_reverse (x : TypeBTemperleyLieb R δ n) :
     reverse (reverse x) = x := (reverseOpEquiv R δ n).symm_apply_apply x
+
 /-- `Function.Involutive` packaging of `reverse_reverse`. -/
 theorem reverse_involutive : Function.Involutive (reverse (R := R) (δ := δ) (n := n)) :=
   reverse_reverse
+
 /-- Word reversal intertwines `fromTemperleyLieb` with `TauCeti.TemperleyLieb.reverse`. -/
 @[simp, grind =] theorem reverse_fromTemperleyLieb (x : TauCeti.TemperleyLieb R δ n) :
     reverse (fromTemperleyLieb x) = fromTemperleyLieb (TauCeti.TemperleyLieb.reverse x) := by
@@ -624,19 +683,23 @@ def strandIncl : TypeBTemperleyLieb R δ (n + 1) →ₐ[R] TypeBTemperleyLieb R 
       have h0 : (⟨0, hn⟩ : Fin n).castSucc = ⟨0, hn'⟩ := rfl
       rw [h0]; exact u_zero_mul_s0_mul_u_zero hn')
     (fun hi ↦ s0_comm_u (by simpa using hi))
+
 /-- `strandIncl` sends `s0` to `s0`. -/
 @[simp, grind =] theorem strandIncl_s0 : strandIncl (s0 R δ (n + 1)) = s0 R δ (n + 2) := by
   rw [strandIncl, lift_s0]
+
 /-- `strandIncl` sends `u R δ i` to `u R δ i.castSucc`. -/
 @[simp, grind =] theorem strandIncl_u (i : Fin n) :
     strandIncl (u R δ (n := n + 1) i) = u R δ (n := n + 2) i.castSucc := by
   rw [strandIncl, lift_u]
+
 /-- `strandIncl` intertwines `fromTemperleyLieb` with `TauCeti.TemperleyLieb.strandIncl`. -/
 @[simp, grind =] theorem strandIncl_fromTemperleyLieb (x : TauCeti.TemperleyLieb R δ (n + 1)) :
     strandIncl (fromTemperleyLieb x) = fromTemperleyLieb (TauCeti.TemperleyLieb.strandIncl x) :=
   AlgHom.congr_fun (TauCeti.TemperleyLieb.hom_ext
     (F := strandIncl.comp fromTemperleyLieb)
     (G := fromTemperleyLieb.comp TauCeti.TemperleyLieb.strandIncl) fun i ↦ by simp) x
+
 /-- The rightmost generator `u (Fin.last (n + 1))` on `n + 3` strands commutes with every element
 coming from two stages earlier in the strand tower. -/
 theorem commute_u_last_strandIncl_strandIncl (x : TypeBTemperleyLieb R δ (n + 1)) :
@@ -662,6 +725,7 @@ section TypeDSubalgebra
 def uZero (R : Type u) [CommSemiring R] (δ : R) {n : ℕ} (hn : 2 ≤ n) :
     TypeBTemperleyLieb R δ n :=
   s0 R δ n * u R δ ⟨0, Nat.sub_pos_of_lt hn⟩ * s0 R δ n
+
 /-- Definitional formula for `TypeBTemperleyLieb.uZero`. -/
 theorem uZero_def (R : Type u) [CommSemiring R] (δ : R) {n : ℕ} (hn : 2 ≤ n) :
     uZero R δ hn = s0 R δ n * u R δ ⟨0, Nat.sub_pos_of_lt hn⟩ * s0 R δ n := by rfl
@@ -671,6 +735,7 @@ theorem uZero_def (R : Type u) [CommSemiring R] (δ : R) {n : ℕ} (hn : 2 ≤ n
 def typeDSubalgebra (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
     Subalgebra R (TypeBTemperleyLieb R δ n) :=
   Algebra.adjoin R (Set.range (u R δ (n := n)) ∪ {x | ∃ hn : 2 ≤ n, x = uZero R δ hn})
+
 /-- Definitional formula for `TypeBTemperleyLieb.typeDSubalgebra`. -/
 theorem typeDSubalgebra_def (R : Type u) [CommSemiring R] (δ : R) (n : ℕ) :
     typeDSubalgebra R δ n =
@@ -683,10 +748,12 @@ variable {R : Type u}
 @[simp] theorem u_mem_typeDSubalgebra [CommSemiring R] {δ : R} {n : ℕ} (i : Fin (n - 1)) :
     u R δ i ∈ typeDSubalgebra R δ n := by
   rw [typeDSubalgebra_def]; exact Algebra.subset_adjoin (Or.inl ⟨i, rfl⟩)
+
 /-- For `2 ≤ n`, the conjugate generator `uZero R δ hn` belongs to `typeDSubalgebra R δ n`. -/
 @[simp] theorem uZero_mem_typeDSubalgebra [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) :
     uZero R δ hn ∈ typeDSubalgebra R δ n := by
   rw [typeDSubalgebra_def]; exact Algebra.subset_adjoin (Or.inr ⟨hn, rfl⟩)
+
 /-- The image of the type-$A$ embedding `fromTemperleyLieb` is contained in `typeDSubalgebra`. -/
 theorem range_fromTemperleyLieb_le_typeDSubalgebra [CommSemiring R] (δ : R) (n : ℕ) :
     (fromTemperleyLieb (R := R) (δ := δ) (n := n)).range ≤ typeDSubalgebra R δ n := by
@@ -695,10 +762,12 @@ theorem range_fromTemperleyLieb_le_typeDSubalgebra [CommSemiring R] (δ : R) (n 
   | e i => simp | algebraMap r => simp
   | add x y hx hy => rw [map_add]; exact add_mem hx hy
   | mul x y hx hy => rw [map_mul]; exact mul_mem hx hy
+
 /-- Every element in the image of `fromTemperleyLieb` belongs to `typeDSubalgebra`. -/
 @[simp] theorem fromTemperleyLieb_mem_typeDSubalgebra [CommSemiring R] {δ : R} {n : ℕ}
     (x : TauCeti.TemperleyLieb R δ n) : fromTemperleyLieb x ∈ typeDSubalgebra R δ n :=
   range_fromTemperleyLieb_le_typeDSubalgebra δ n ⟨x, rfl⟩
+
 /-- `uZero` is idempotent up to the loop scalar `δ`. -/
 @[simp, grind =] theorem uZero_mul_self [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) :
     uZero R δ hn * uZero R δ hn = δ • uZero R δ hn := by
@@ -709,14 +778,17 @@ theorem range_fromTemperleyLieb_le_typeDSubalgebra [CommSemiring R] (δ : R) (n 
       = s0 R δ n * (u0 * (s0 R δ n * s0 R δ n) * u0) * s0 R δ n := by simp only [mul_assoc]
     _ = s0 R δ n * (u0 * u0) * s0 R δ n := by rw [h]
     _ = δ • (s0 R δ n * u0 * s0 R δ n) := by rw [u_mul_self, mul_smul_comm, smul_mul_assoc]
+
 /-- The product `uZero * u 0` vanishes. -/
 @[simp, grind =] theorem uZero_mul_u_zero [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) :
     uZero R δ hn * u R δ ⟨0, Nat.sub_pos_of_lt hn⟩ = 0 := by
   rw [uZero_def, mul_assoc, mul_assoc, ← mul_assoc (u R δ _), u_zero_mul_s0_mul_u_zero, mul_zero]
+
 /-- The product `u 0 * uZero` vanishes. -/
 @[simp, grind =] theorem u_zero_mul_uZero [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) :
     u R δ ⟨0, Nat.sub_pos_of_lt hn⟩ * uZero R δ hn = 0 := by
   rw [uZero_def, ← mul_assoc, ← mul_assoc, u_zero_mul_s0_mul_u_zero, zero_mul]
+
 /-- For `3 ≤ n`, `uZero` and `u 1` satisfy the Temperley--Lieb zig-zag relation
 `uZero * u 1 * uZero = uZero`. -/
 theorem uZero_mul_u_one_mul_uZero [CommSemiring R] {δ : R} {n : ℕ} (hn : 3 ≤ n) :
@@ -731,6 +803,7 @@ theorem uZero_mul_u_one_mul_uZero [CommSemiring R] {δ : R} {n : ℕ} (hn : 3 �
       = s0 R δ n * u0 * (s0 R δ n * u1 * s0 R δ n) * u0 * s0 R δ n := by simp only [mul_assoc]
     _ = s0 R δ n * (u0 * u1 * u0) * s0 R δ n := by rw [h1]; simp only [mul_assoc]
     _ = s0 R δ n * u0 * s0 R δ n := by rw [u_mul_u_mul_u (Or.inl rfl), mul_assoc]
+
 /-- For `3 ≤ n`, `u 1` and `uZero` satisfy the Temperley--Lieb zig-zag relation
 `u 1 * uZero * u 1 = u 1`. -/
 theorem u_one_mul_uZero_mul_u_one [CommSemiring R] {δ : R} {n : ℕ} (hn : 3 ≤ n) :
@@ -747,6 +820,7 @@ theorem u_one_mul_uZero_mul_u_one [CommSemiring R] {δ : R} {n : ℕ} (hn : 3 �
     _ = (s0 R δ n * (u1 * u0)) * (u1 * s0 R δ n) := by rw [hcomm]
     _ = s0 R δ n * (u1 * u0 * u1) * s0 R δ n := by simp only [mul_assoc]
     _ = u1 := by rw [u_mul_u_mul_u (Or.inr rfl), hcomm, mul_assoc, s0_mul_self, mul_one]
+
 /-- The conjugate generator `uZero` commutes with every `u R δ i` for `2 ≤ i.val`. -/
 theorem commute_uZero_u [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) {i : Fin (n - 1)}
     (hi : 2 ≤ (i : ℕ)) : Commute (uZero R δ hn) (u R δ i) := by
@@ -755,11 +829,13 @@ theorem commute_uZero_u [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) {i : 
   have hu0 : Commute (u R δ ⟨0, Nat.sub_pos_of_lt hn⟩) (u R δ i) :=
     commute_u (Or.inl (by simpa using hi))
   exact (hs0.mul_left hu0).mul_left hs0
+
 /-- `signFlipAlgEquiv` fixes `uZero`. -/
 @[simp, grind =] theorem signFlipAlgEquiv_uZero [CommRing R] {δ : R} {n : ℕ} (hn : 2 ≤ n) :
     signFlipAlgEquiv (uZero R δ hn) = uZero R δ hn := by
   rw [uZero_def, map_mul, map_mul, signFlipAlgEquiv_s0, signFlipAlgEquiv_u, mul_neg, neg_mul,
     neg_mul, neg_neg]
+
 /-- Every element of `typeDSubalgebra R δ n` is fixed by the boundary sign-flip automorphism
 `signFlipAlgEquiv`. -/
 theorem signFlipAlgEquiv_mem_typeDSubalgebra [CommRing R] {δ : R} {n : ℕ}
@@ -768,6 +844,7 @@ theorem signFlipAlgEquiv_mem_typeDSubalgebra [CommRing R] {δ : R} {n : ℕ}
   induction hx using Algebra.adjoin_induction with
   | mem y hy => rcases hy with ⟨i, rfl⟩ | ⟨hn, rfl⟩ <;> simp
   | algebraMap r => simp | add x y _ _ hx hy => simp [hx, hy] | mul x y _ _ hx hy => simp [hx, hy]
+
 /-- Word reversal fixes `uZero`. -/
 @[simp, grind =] theorem reverse_uZero [CommSemiring R] {δ : R} {n : ℕ} (hn : 2 ≤ n) :
     reverse (uZero R δ hn) = uZero R δ hn := by
@@ -784,11 +861,14 @@ variable {R : Type u} [CommRing R]
 private def threeStrandS0Matrix : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun i j : Fin 3 ↦
     match (i : ℕ), (j : ℕ) with | 0, 1 => 1 | 1, 0 => 1 | 2, 2 => 1 | _, _ => 0
+
 private def threeStrandU0Matrix (δ : R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun i j : Fin 3 ↦
     match (i : ℕ), (j : ℕ) with | 0, 0 => δ | 0, 2 => 1 - δ | _, _ => 0
+
 private def threeStrandU1Matrix (δ : R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun _ j : Fin 3 ↦ match (j : ℕ) with | 2 => δ - 2 | _ => 1
+
 private def threeStrandUFun (δ : R) (i : Fin (3 - 1)) : Matrix (Fin 3) (Fin 3) R :=
   if i.val = 0 then threeStrandU0Matrix δ else threeStrandU1Matrix δ
 
@@ -796,11 +876,13 @@ private theorem threeStrandS0Matrix_mul_self :
     (threeStrandS0Matrix : Matrix (Fin 3) (Fin 3) R) * threeStrandS0Matrix = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [threeStrandS0Matrix, Matrix.mul_apply, Fin.sum_univ_three]
+
 private theorem threeStrandUFun_mul_self (δ : R) (i : Fin (3 - 1)) :
     threeStrandUFun δ i * threeStrandUFun δ i = δ • threeStrandUFun δ i := by
   fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
     simp [threeStrandUFun, threeStrandU0Matrix, threeStrandU1Matrix, Matrix.mul_apply,
       Fin.sum_univ_three] <;> ring
+
 private theorem threeStrandUFun_adjacent (δ : R) {i j : Fin (3 - 1)}
     (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     threeStrandUFun δ i * threeStrandUFun δ j * threeStrandUFun δ i = threeStrandUFun δ i := by
@@ -811,11 +893,13 @@ private theorem threeStrandUFun_adjacent (δ : R) {i j : Fin (3 - 1)}
   · ext a b; fin_cases a <;> fin_cases b <;> simp [threeStrandUFun, threeStrandU0Matrix,
       threeStrandU1Matrix, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
   · simp at h
+
 private theorem threeStrandU0_mul_s0_mul_u0 (δ : R) (hn : 0 < 3 - 1) :
     threeStrandUFun δ ⟨0, hn⟩ * threeStrandS0Matrix * threeStrandUFun δ ⟨0, hn⟩ = 0 := by
   ext a b; fin_cases a <;> fin_cases b <;>
     simp [threeStrandUFun, threeStrandU0Matrix, threeStrandS0Matrix, Matrix.mul_apply,
       Fin.sum_univ_three]
+
 private theorem threeStrandS0_comm_u (δ : R) {i : Fin (3 - 1)} (hi : 1 ≤ (i : ℕ)) :
     threeStrandS0Matrix * threeStrandUFun δ i = threeStrandUFun δ i * threeStrandS0Matrix := by
   fin_cases i
@@ -830,21 +914,25 @@ def threeStrandRep (δ : R) : TypeBTemperleyLieb R δ 3 →ₐ[R] Matrix (Fin 3)
   lift threeStrandS0Matrix (threeStrandUFun δ) threeStrandS0Matrix_mul_self
     (threeStrandUFun_mul_self δ) (fun h ↦ threeStrandUFun_adjacent δ h) (fun h ↦ by omega)
     (threeStrandU0_mul_s0_mul_u0 δ) (fun hi ↦ threeStrandS0_comm_u δ hi)
+
 /-- Matrix image of `s0 R δ 3` under `threeStrandRep δ`. -/
 @[simp, grind =] theorem threeStrandRep_s0 (δ : R) :
     threeStrandRep δ (s0 R δ 3) = Matrix.of fun i j : Fin 3 ↦
       match (i : ℕ), (j : ℕ) with | 0, 1 => 1 | 1, 0 => 1 | 2, 2 => 1 | _, _ => 0 := by
   rw [threeStrandRep, lift_s0]; rfl
+
 /-- Matrix image of `u R δ 0` under `threeStrandRep δ`. -/
 @[simp, grind =] theorem threeStrandRep_u_zero (δ : R) :
     threeStrandRep δ (u R δ (n := 3) 0) = Matrix.of fun i j : Fin 3 ↦
       match (i : ℕ), (j : ℕ) with | 0, 0 => δ | 0, 2 => 1 - δ | _, _ => 0 := by
   rw [threeStrandRep, lift_u]; rfl
+
 /-- Matrix image of `u R δ 1` under `threeStrandRep δ`. -/
 @[simp, grind =] theorem threeStrandRep_u_one (δ : R) :
     threeStrandRep δ (u R δ (n := 3) 1) = Matrix.of fun _ j : Fin 3 ↦
       match (j : ℕ) with | 2 => δ - 2 | _ => 1 := by
   rw [threeStrandRep, lift_u]; rfl
+
 /-- Matrix image of `uZero` under `threeStrandRep δ`. -/
 @[simp, grind =] theorem threeStrandRep_uZero (δ : R) :
     threeStrandRep δ (uZero R δ (n := 3) (by omega)) = Matrix.of fun i j : Fin 3 ↦
@@ -853,6 +941,7 @@ def threeStrandRep (δ : R) : TypeBTemperleyLieb R δ 3 →ₐ[R] Matrix (Fin 3)
   have h0 : (⟨0, Nat.sub_pos_of_lt (by omega)⟩ : Fin (3 - 1)) = 0 := rfl
   rw [h0, threeStrandRep_u_zero]
   ext a b; fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+
 /-- Over any nontrivial commutative ring `R` and for any loop parameter `δ : R`, the generators
 `uZero` and `u 1` in `TypeBTemperleyLieb R δ 3` do not commute. -/
 theorem uZero_mul_u_one_ne_comm_of_nontrivial [Nontrivial R] (δ : R) :
@@ -867,8 +956,10 @@ end
 
 /-- Concrete separation witness over `ℤ` for `n = 1`: `s0 ℤ δ 1 ≠ 1`. -/
 theorem s0_ne_one_int (δ : ℤ) : s0 ℤ δ 1 ≠ 1 := s0_ne_one
+
 /-- Concrete separation witness over `ℤ` for `n = 1`: `s0 ℤ δ 1 ≠ -1`. -/
 theorem s0_ne_neg_one_int (δ : ℤ) : s0 ℤ δ 1 ≠ -1 := s0_ne_neg_one
+
 /-- Concrete separation witness over `ℤ` for `n = 3` at `δ = 1`: `uZero` and `u 1` do not
 commute. -/
 theorem uZero_mul_u_one_ne_comm :

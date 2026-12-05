@@ -253,36 +253,50 @@ theorem floydSymEquiv_def (B : Type*) :
     (floydSymEquiv B : FloydSym B → Fin 4 ⊕ B ⊕ B) = fun
       | .lCorner => .inl 0 | .rCorner => .inl 1 | .circ => .inl 2 | .circBar => .inl 3
       | .unbar b => .inr (.inl b) | .bar b => .inr (.inr b) := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_lCorner (B : Type*) : floydSymEquiv B .lCorner = .inl 0 :=
   (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_rCorner (B : Type*) : floydSymEquiv B .rCorner = .inl 1 :=
   (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_circ (B : Type*) : floydSymEquiv B .circ = .inl 2 := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_circBar (B : Type*) : floydSymEquiv B .circBar = .inl 3 :=
   (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_unbar {B : Type*} (b : B) :
     floydSymEquiv B (.unbar b) = .inr (.inl b) := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_bar {B : Type*} (b : B) :
     floydSymEquiv B (.bar b) = .inr (.inr b) := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_symm_inl_zero (B : Type*) :
     (floydSymEquiv B).symm (.inl 0) = .lCorner := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_symm_inl_one (B : Type*) :
     (floydSymEquiv B).symm (.inl 1) = .rCorner := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_symm_inl_two (B : Type*) :
     (floydSymEquiv B).symm (.inl 2) = .circ := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_symm_inl_three (B : Type*) :
     (floydSymEquiv B).symm (.inl 3) = .circBar := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_symm_inr_inl {B : Type*} (b : B) :
     (floydSymEquiv B).symm (.inr (.inl b)) = .unbar b := (rfl)
+
 @[simp, grind =] theorem floydSymEquiv_symm_inr_inr {B : Type*} (b : B) :
     (floydSymEquiv B).symm (.inr (.inr b)) = .bar b := (rfl)
 
 /-- Finite-type structure on `FloydSym B` transported along `floydSymEquiv B`. -/
 instance instFintypeFloydSym {B : Type*} [Fintype B] : Fintype (FloydSym B) :=
   Fintype.ofEquiv (Fin 4 ⊕ B ⊕ B) (floydSymEquiv B).symm
+
 /-- Canonical `Primcodable` encoding on `FloydSym B` transported along `floydSymEquiv B`. -/
 instance instPrimcodableFloydSym {B : Type*} [Primcodable B] : Primcodable (FloydSym B) :=
   Primcodable.ofEquiv (Fin 4 ⊕ B ⊕ B) (floydSymEquiv B)
+
 /-- Constructive decidable equality on `FreeMonoid (FloydSym B)` transported from
 `List (FloydSym B)`. -/
 instance instDecidableEqFreeMonoidFloydSym {B : Type*} [DecidableEq B] :
@@ -298,13 +312,17 @@ instance instDecidableEqFreeMonoidFloydSym {B : Type*} [DecidableEq B] :
 symbols `FloydSym.unbar`. -/
 def floydUnbarHom {B : Type*} : FreeMonoid B →* FreeMonoid (FloydSym B) :=
   FreeMonoid.map FloydSym.unbar
+
 theorem floydUnbarHom_def {B : Type*} : (@floydUnbarHom B) = FreeMonoid.map FloydSym.unbar := (rfl)
+
 @[simp, grind =] theorem floydUnbarHom_of {B : Type*} (b : B) :
     floydUnbarHom (FreeMonoid.of b) = FreeMonoid.of (.unbar b) := (rfl)
+
 /-- `floydUnbarHom` is injective for every alphabet `B`. -/
 theorem floydUnbarHom_injective {B : Type*} : Function.Injective (@floydUnbarHom B) := fun _ _ h ↦
   FreeMonoid.ext <| List.map_injective_iff.mpr (fun _ _ hab ↦ FloydSym.unbar.inj hab)
     (congrArg FreeMonoid.toList h)
+
 /-- `floydUnbarHom` is primitive recursive whenever `[Primcodable B]`. -/
 theorem primrec_floydUnbarHom {B : Type*} [Primcodable B] : Primrec (@floydUnbarHom B) := by
   have hunbar : Primrec (FloydSym.unbar : B → FloydSym B) :=
@@ -317,13 +335,17 @@ theorem primrec_floydUnbarHom {B : Type*} [Primcodable B] : Primrec (@floydUnbar
 /-- Monoid homomorphism `FreeMonoid B →* FreeMonoid (FloydSym B)` embedding `B` as barred symbols
 `FloydSym.bar`. -/
 def floydBarHom {B : Type*} : FreeMonoid B →* FreeMonoid (FloydSym B) := FreeMonoid.map FloydSym.bar
+
 theorem floydBarHom_def {B : Type*} : (@floydBarHom B) = FreeMonoid.map FloydSym.bar := (rfl)
+
 @[simp, grind =] theorem floydBarHom_of {B : Type*} (b : B) :
     floydBarHom (FreeMonoid.of b) = FreeMonoid.of (.bar b) := (rfl)
+
 /-- `floydBarHom` is injective for every alphabet `B`. -/
 theorem floydBarHom_injective {B : Type*} : Function.Injective (@floydBarHom B) := fun _ _ h ↦
   FreeMonoid.ext <| List.map_injective_iff.mpr (fun _ _ hab ↦ FloydSym.bar.inj hab)
     (congrArg FreeMonoid.toList h)
+
 /-- `floydBarHom` is primitive recursive whenever `[Primcodable B]`. -/
 theorem primrec_floydBarHom {B : Type*} [Primcodable B] : Primrec (@floydBarHom B) := by
   have hbar : Primrec (FloydSym.bar : B → FloydSym B) :=
@@ -337,20 +359,26 @@ theorem primrec_floydBarHom {B : Type*} [Primcodable B] : Primrec (@floydBarHom 
 `Sum.inr b` to `b`. -/
 def floydUnbarProj {B : Type*} : FreeMonoid (B ⊕ B) →* FreeMonoid B :=
   FreeMonoid.map (Sum.elim id id)
+
 theorem floydUnbarProj_def {B : Type*} :
     (@floydUnbarProj B) = FreeMonoid.map (Sum.elim id id) := (rfl)
+
 @[simp, grind =] theorem floydUnbarProj_of_inl {B : Type*} (b : B) :
     floydUnbarProj (FreeMonoid.of (Sum.inl b)) = FreeMonoid.of b := (rfl)
+
 @[simp, grind =] theorem floydUnbarProj_of_inr {B : Type*} (b : B) :
     floydUnbarProj (FreeMonoid.of (Sum.inr b)) = FreeMonoid.of b := (rfl)
+
 @[simp, grind =] theorem floydUnbarProj_inlHom {B : Type*} (w : FreeMonoid B) :
     floydUnbarProj (FreeMonoid.inlHom w) = w := by
   rcases w with ⟨l⟩
   exact FreeMonoid.ext (by simp [floydUnbarProj_def, FreeMonoid.toList_inlHom, List.map_map])
+
 @[simp, grind =] theorem floydUnbarProj_inrHom {B : Type*} (w : FreeMonoid B) :
     floydUnbarProj (FreeMonoid.inrHom w) = w := by
   rcases w with ⟨l⟩
   exact FreeMonoid.ext (by simp [floydUnbarProj_def, FreeMonoid.toList_inrHom, List.map_map])
+
 /-- `floydUnbarProj` is primitive recursive whenever `[Primcodable B]`. -/
 theorem primrec_floydUnbarProj {B : Type*} [Primcodable B] : Primrec (@floydUnbarProj B) := by
   have helim : Primrec (Sum.elim id id : B ⊕ B → B) :=
@@ -418,40 +446,50 @@ section FloydReduction
 private def floydLetterSym {B : Type*} : B ⊕ B → FloydSym B
   | .inl b => .unbar b
   | .inr b => .bar b
+
 private lemma floydLetterSym_injective {B : Type*} : Function.Injective (@floydLetterSym B) := by
   rintro (b₁ | b₁) (b₂ | b₂) h <;> simp only [floydLetterSym] at h
   · exact congrArg Sum.inl (FloydSym.unbar.inj h)
   · nomatch h
   · nomatch h
   · exact congrArg Sum.inr (FloydSym.bar.inj h)
+
 private def floydLetterHom {B : Type*} : FreeMonoid (B ⊕ B) →* FreeMonoid (FloydSym B) :=
   FreeMonoid.map floydLetterSym
+
 private lemma floydLetterHom_inlHom {B : Type*} (w : FreeMonoid B) :
     floydLetterHom (FreeMonoid.inlHom w) = floydUnbarHom w := by
   rcases w with ⟨l⟩
   exact FreeMonoid.ext
     (by simp [floydLetterHom, floydUnbarHom_def, FreeMonoid.toList_inlHom, floydLetterSym])
+
 private lemma floydLetterHom_inrHom {B : Type*} (w : FreeMonoid B) :
     floydLetterHom (FreeMonoid.inrHom w) = floydBarHom w := by
   rcases w with ⟨l⟩
   exact FreeMonoid.ext
     (by simp [floydLetterHom, floydBarHom_def, FreeMonoid.toList_inrHom, floydLetterSym])
+
 private def isFloydLetter {B : Type*} : FloydSym B → Bool
   | .unbar _ | .bar _ => true
   | _ => false
+
 @[simp] private lemma isFloydLetter_floydLetterSym {B : Type*} (s : B ⊕ B) :
     isFloydLetter (floydLetterSym s) = true := by cases s <;> rfl
+
 private lemma toList_toFreeMonoid_eq {B : Type*} (w : FreeSemigroup B) :
     w.toFreeMonoid.toList = w.head :: w.tail := by
   rcases w with ⟨hd, tl⟩
   exact congrArg FreeMonoid.toList (FreeSemigroup.toFreeMonoid_mk_eq_cons hd tl)
+
 private lemma toFreeMonoid_ne_one {B : Type*} (w : FreeSemigroup B) :
     w.toFreeMonoid ≠ 1 := fun h ↦ by
   have hl := congrArg FreeMonoid.toList h
   rw [toList_toFreeMonoid_eq] at hl; exact List.cons_ne_nil _ _ hl
+
 private lemma toList_floydUnbarHom_toFreeMonoid {B : Type*} (w : FreeSemigroup B) :
     (floydUnbarHom w.toFreeMonoid).toList = .unbar w.head :: w.tail.map FloydSym.unbar := by
   rw [floydUnbarHom_def, FreeMonoid.toList_map, toList_toFreeMonoid_eq, List.map_cons]
+
 private lemma toList_floydBarHom_toFreeMonoid {B : Type*} (w : FreeSemigroup B) :
     (floydBarHom w.toFreeMonoid).toList = .bar w.head :: w.tail.map FloydSym.bar := by
   rw [floydBarHom_def, FreeMonoid.toList_map, toList_toFreeMonoid_eq, List.map_cons]
@@ -758,17 +796,20 @@ private def extConRel {B : Type*} (R : Set (FreeSemigroup B × FreeSemigroup B))
   (u = 1 ∧ v = 1) ∨
     ∃ u' v' : FreeSemigroup B,
       u = u'.toFreeMonoid ∧ v = v'.toFreeMonoid ∧ SemigroupPresentation.con R u' v'
+
 private lemma extConRel_refl {B : Type*} (R : Set (FreeSemigroup B × FreeSemigroup B))
     (u : FreeMonoid B) : extConRel R u u := by
   rcases u with ⟨_ | ⟨hd, tl⟩⟩
   · exact Or.inl ⟨rfl, rfl⟩
   · refine Or.inr ⟨⟨hd, tl⟩, ⟨hd, tl⟩, ?_, ?_, (SemigroupPresentation.con R).refl _⟩ <;>
       exact (FreeSemigroup.toFreeMonoid_mk_eq_cons hd tl).symm
+
 private lemma extConRel_symm {B : Type*} {R : Set (FreeSemigroup B × FreeSemigroup B)}
     {u v : FreeMonoid B} (h : extConRel R u v) : extConRel R v u := by
   rcases h with ⟨rfl, rfl⟩ | ⟨u', v', rfl, rfl, hcon⟩
   · exact Or.inl ⟨rfl, rfl⟩
   · exact Or.inr ⟨v', u', rfl, rfl, (SemigroupPresentation.con R).symm hcon⟩
+
 private lemma extConRel_trans {B : Type*} {R : Set (FreeSemigroup B × FreeSemigroup B)}
     {u v w : FreeMonoid B} (h₁ : extConRel R u v) (h₂ : extConRel R v w) :
     extConRel R u w := by
@@ -780,6 +821,7 @@ private lemma extConRel_trans {B : Type*} {R : Set (FreeSemigroup B × FreeSemig
     · exact absurd (hv₁.symm.trans hv₂) (toFreeMonoid_ne_one v₁')
     · have hv : v₁' = v₂' := FreeSemigroup.toFreeMonoid_injective (hv₁.symm.trans hv₂)
       subst hv; exact Or.inr ⟨u', w', rfl, rfl, (SemigroupPresentation.con R).trans hcon₁ hcon₂⟩
+
 private lemma extConRel_mul {B : Type*} {R : Set (FreeSemigroup B × FreeSemigroup B)}
     {u₁ v₁ u₂ v₂ : FreeMonoid B} (h₁ : extConRel R u₁ v₁) (h₂ : extConRel R u₂ v₂) :
     extConRel R (u₁ * u₂) (v₁ * v₂) := by
@@ -789,6 +831,7 @@ private lemma extConRel_mul {B : Type*} {R : Set (FreeSemigroup B × FreeSemigro
     · simp only [mul_one]; exact Or.inr ⟨u₁', v₁', rfl, rfl, hcon₁⟩
     · exact Or.inr ⟨u₁' * u₂', v₁' * v₂', (map_mul _ _ _).symm, (map_mul _ _ _).symm,
         (SemigroupPresentation.con R).mul hcon₁ hcon₂⟩
+
 private lemma extConRel_toFreeMonoid_iff {B : Type*} {R : Set (FreeSemigroup B × FreeSemigroup B)}
     {x y : FreeSemigroup B} :
     extConRel R x.toFreeMonoid y.toFreeMonoid ↔ SemigroupPresentation.con R x y := by
@@ -1131,11 +1174,14 @@ section AsymmetricSharpness
 private def countOneSym : FloydSym (Fin 2) → ℕ
   | .unbar 1 | .bar 1 => 1
   | _ => 0
+
 private def wordCountOne (w : FreeMonoid (FloydSym (Fin 2))) : ℕ :=
   (w.toList.map countOneSym).sum
+
 private lemma wordCountOne_mul (u v : FreeMonoid (FloydSym (Fin 2))) :
     wordCountOne (u * v) = wordCountOne u + wordCountOne v := by
   simp [wordCountOne, FreeMonoid.toList_mul]
+
 private lemma wordCountOne_prod : ∀ l : List (FreeMonoid (FloydSym (Fin 2))),
     wordCountOne l.prod = (l.map wordCountOne).sum
   | [] => rfl

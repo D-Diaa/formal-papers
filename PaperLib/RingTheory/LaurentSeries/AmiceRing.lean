@@ -111,11 +111,15 @@ private lemma norm_coeff_lt_of_le_neg {f : AmiceRing K} {ε : ℝ} {N : ℕ}
       (mul_le_mul_of_nonneg_left ((hBf ⟨n, rfl⟩).trans (le_max_left _ _)) (norm_nonneg c))⟩⟩
 
 @[simp] theorem coeff_zero (n : ℤ) : (0 : AmiceRing K).coeff n = 0 := rfl
+
 @[simp] theorem coeff_add (f g : AmiceRing K) (n : ℤ) : (f + g).coeff n = f.coeff n + g.coeff n :=
   rfl
+
 @[simp] theorem coeff_neg (f : AmiceRing K) (n : ℤ) : (-f).coeff n = -f.coeff n := rfl
+
 @[simp] theorem coeff_sub (f g : AmiceRing K) (n : ℤ) : (f - g).coeff n = f.coeff n - g.coeff n :=
   rfl
+
 @[simp] theorem coeff_smul (c : K) (f : AmiceRing K) (n : ℤ) : (c • f).coeff n = c * f.coeff n :=
   rfl
 
@@ -142,16 +146,22 @@ def monomial (n : ℤ) (a : K) : AmiceRing K where
 
 @[simp] theorem coeff_monomial (n k : ℤ) (a : K) :
     (monomial n a).coeff k = if k = n then a else 0 := rfl
+
 theorem coeff_monomial_self (n : ℤ) (a : K) : (monomial n a).coeff n = a := by simp
+
 theorem coeff_monomial_of_ne {n k : ℤ} (h : k ≠ n) (a : K) : (monomial n a).coeff k = 0 := by
   simp [h]
+
 @[simp] theorem monomial_zero_right (n : ℤ) : monomial n (0 : K) = 0 := by ext; simp
+
 theorem monomial_add (n : ℤ) (a b : K) : monomial n (a + b) = monomial n a + monomial n b := by
   ext k; by_cases h : k = n <;> simp [h]
+
 theorem smul_monomial (c : K) (n : ℤ) (a : K) : c • monomial n a = monomial n (c * a) := by
   ext k; by_cases h : k = n <;> simp [h]
 
 @[instance_reducible] instance instOne : One (AmiceRing K) := ⟨monomial 0 1⟩
+
 @[simp] theorem coeff_one (n : ℤ) : (1 : AmiceRing K).coeff n = if n = 0 then 1 else 0 := rfl
 
 instance instNontrivial : Nontrivial (AmiceRing K) :=
@@ -164,6 +174,7 @@ def Z : AmiceRing K := monomial 1 1
 def ZInv : AmiceRing K := monomial (-1) 1
 
 @[simp] theorem coeff_Z (n : ℤ) : (Z : AmiceRing K).coeff n = if n = 1 then 1 else 0 := rfl
+
 @[simp] theorem coeff_ZInv (n : ℤ) : (ZInv : AmiceRing K).coeff n = if n = -1 then 1 else 0 := rfl
 
 /-- Normed additive commutative group structure on `AmiceRing K` via the Gauss norm
@@ -180,6 +191,7 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (AmiceRing K)
         le_antisymm ((le_ciSup f.bddAbove_norm_coeff n).trans h.le) (norm_nonneg _) }
 
 theorem norm_def (f : AmiceRing K) : ‖f‖ = ⨆ n : ℤ, ‖f.coeff n‖ := rfl
+
 theorem norm_coeff_le_norm (f : AmiceRing K) (n : ℤ) : ‖f.coeff n‖ ≤ ‖f‖ :=
   le_ciSup f.bddAbove_norm_coeff n
 
@@ -203,6 +215,7 @@ instance instIsUltrametricDist : IsUltrametricDist (AmiceRing K) :=
     (by simpa using norm_coeff_le_norm (monomial n a) n)
 
 @[simp] theorem norm_Z : ‖(Z : AmiceRing K)‖ = 1 := by simp [Z]
+
 @[simp] theorem norm_ZInv : ‖(ZInv : AmiceRing K)‖ = 1 := by simp [ZInv]
 
 theorem uniformContinuous_coeff (n : ℤ) : UniformContinuous fun f : AmiceRing K ↦ f.coeff n :=
@@ -405,7 +418,9 @@ omit [CompleteSpace K] in
   rw [Z, ZInv, monomial_mul_monomial]; norm_num; rfl
 
 @[simp] theorem ZInv_mul_Z : (ZInv : AmiceRing K) * Z = 1 := by rw [mul_comm, Z_mul_ZInv]
+
 theorem isUnit_Z : IsUnit (Z : AmiceRing K) := ⟨⟨Z, ZInv, Z_mul_ZInv, ZInv_mul_Z⟩, rfl⟩
+
 theorem isUnit_ZInv : IsUnit (ZInv : AmiceRing K) := ⟨⟨ZInv, Z, ZInv_mul_Z, Z_mul_ZInv⟩, rfl⟩
 
 @[simp] theorem Z_pow (m : ℕ) : (Z : AmiceRing K) ^ m = monomial (m : ℤ) 1 := by
@@ -455,6 +470,7 @@ noncomputable instance instNormedAlgebra : NormedAlgebra K (AmiceRing K) :=
   { instAlgebra with norm_smul_le := norm_smul_le }
 
 theorem algebraMap_def (c : K) : algebraMap K (AmiceRing K) c = monomial 0 c := rfl
+
 @[simp] theorem coeff_algebraMap (c : K) (n : ℤ) :
     (algebraMap K (AmiceRing K) c).coeff n = if n = 0 then c else 0 := rfl
 
@@ -551,8 +567,10 @@ noncomputable def ofBoundedPowerSeries : PowerSeries.HasGaussNorm.subring K 1 �
 
 @[simp] theorem coeff_ofBoundedPowerSeries (F : PowerSeries.HasGaussNorm.subring K 1) (n : ℤ) :
     (ofBoundedPowerSeries F).coeff n = if 0 ≤ n then (F : K⟦X⟧).coeff n.toNat else 0 := rfl
+
 theorem coeff_ofBoundedPowerSeries_natCast (F : PowerSeries.HasGaussNorm.subring K 1)
     (m : ℕ) : (ofBoundedPowerSeries F).coeff m = (F : K⟦X⟧).coeff m := by simp
+
 theorem coeff_ofBoundedPowerSeries_of_neg (F : PowerSeries.HasGaussNorm.subring K 1)
     {n : ℤ} (hn : n < 0) : (ofBoundedPowerSeries F).coeff n = 0 := by
   rw [coeff_ofBoundedPowerSeries, ite_eq_right_iff.mpr fun h ↦ (hn.not_ge h).elim]
@@ -868,7 +886,9 @@ $X \mapsto Z$. -/
 noncomputable def ofPolynomial : K[X] →ₐ[K] AmiceRing K := Polynomial.aeval Z
 
 theorem ofPolynomial_def (P : K[X]) : ofPolynomial P = Polynomial.aeval Z P := rfl
+
 @[simp] theorem ofPolynomial_X : ofPolynomial (Polynomial.X : K[X]) = Z := Polynomial.aeval_X Z
+
 @[simp] theorem ofPolynomial_C (c : K) :
     ofPolynomial (Polynomial.C c) = algebraMap K (AmiceRing K) c := Polynomial.aeval_C Z c
 
@@ -991,17 +1011,22 @@ noncomputable def map : AmiceRing K →+* AmiceRing L where
 
 @[simp] theorem coeff_map (f : AmiceRing K) (n : ℤ) :
     (AmiceRing.map φ hφ f).coeff n = φ (f.coeff n) := rfl
+
 @[simp] theorem norm_map (f : AmiceRing K) : ‖AmiceRing.map φ hφ f‖ = ‖f‖ := by
   simp only [norm_def, coeff_map, hφ]
+
 theorem isometry_map : Isometry (AmiceRing.map φ hφ) :=
   Isometry.of_dist_eq fun _ _ ↦ by rw [dist_eq_norm, dist_eq_norm, ← map_sub, norm_map φ hφ]
 
 @[continuity, fun_prop]
 theorem continuous_map : Continuous (AmiceRing.map φ hφ) := (isometry_map φ hφ).continuous
+
 @[simp] theorem map_monomial (n : ℤ) (a : K) :
     AmiceRing.map φ hφ (monomial n a) = monomial n (φ a) := by
   ext k; by_cases h : k = n <;> simp [h]
+
 @[simp] theorem map_Z : AmiceRing.map φ hφ Z = Z := by simp [Z]
+
 @[simp] theorem map_ZInv : AmiceRing.map φ hφ ZInv = ZInv := by simp [ZInv]
 
 theorem map_ofPolynomial (P : K[X]) :

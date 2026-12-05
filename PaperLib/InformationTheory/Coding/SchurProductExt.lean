@@ -84,17 +84,23 @@ theorem schurProduct_assoc (C D E : Submodule R (ι → R)) :
 @[gcongr] theorem schurProduct_mono {C₁ C₂ D₁ D₂ : Submodule R (ι → R)}
     (hC : C₁ ≤ C₂) (hD : D₁ ≤ D₂) : schurProduct C₁ D₁ ≤ schurProduct C₂ D₂ :=
   schurProduct_le_iff.mpr fun _ hc _ hd ↦ mul_mem_schurProduct (hC hc) (hD hd)
+
 @[simp] theorem schurProduct_bot (C : Submodule R (ι → R)) : schurProduct C ⊥ = ⊥ :=
   le_bot_iff.mp <| schurProduct_le_iff.mpr fun _ _ d hd ↦ by simp [(Submodule.mem_bot R).mp hd]
+
 @[simp] theorem schurProduct_left_bot (D : Submodule R (ι → R)) : schurProduct ⊥ D = ⊥ :=
   (schurProduct_comm ⊥ D).trans (schurProduct_bot D)
+
 theorem schurProduct_top_left {D : Submodule R (ι → R)} (h1 : (1 : ι → R) ∈ D) :
     schurProduct ⊤ D = ⊤ :=
   top_le_iff.mp fun x _ ↦ by simpa using mul_mem_schurProduct (mem_top : x ∈ ⊤) h1
+
 @[simp] theorem schurProduct_top_top : schurProduct (⊤ : Submodule R (ι → R)) ⊤ = ⊤ :=
   schurProduct_top_left mem_top
+
 theorem le_schurProduct_self_of_one_mem {C D : Submodule R (ι → R)} (h1 : (1 : ι → R) ∈ D) :
     C ≤ schurProduct C D := fun c hc ↦ by simpa using mul_mem_schurProduct hc h1
+
 theorem schurProduct_sup_left (C₁ C₂ D : Submodule R (ι → R)) :
     schurProduct (C₁ ⊔ C₂) D = schurProduct C₁ D ⊔ schurProduct C₂ D := by
   refine le_antisymm ?_
@@ -102,6 +108,7 @@ theorem schurProduct_sup_left (C₁ C₂ D : Submodule R (ι → R)) :
   rw [schurProduct_le_iff]; rintro _ hx d hd; obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := mem_sup.mp hx
   rw [add_mul]; exact add_mem (mem_sup_left (mul_mem_schurProduct hc₁ hd))
     (mem_sup_right (mul_mem_schurProduct hc₂ hd))
+
 theorem schurProduct_sup_right (C D₁ D₂ : Submodule R (ι → R)) :
     schurProduct C (D₁ ⊔ D₂) = schurProduct C D₁ ⊔ schurProduct C D₂ := by
   rw [schurProduct_comm, schurProduct_sup_left, schurProduct_comm C D₁, schurProduct_comm C D₂]
@@ -130,6 +137,7 @@ theorem schurProduct_span_span (s t : Set (ι → R)) :
   rw [schurProduct_le_iff]; rintro _ hc d hd
   obtain ⟨a, rfl⟩ := (TauCeti.mem_repetitionCode R ι).mp hc
   rw [show Function.const ι a * d = a • d by ext i; rfl]; exact C.smul_mem a hd
+
 @[simp] theorem schurProduct_repetitionCode_right (C : Submodule R (ι → R)) :
     schurProduct C (TauCeti.repetitionCode R ι) = C :=
   (schurProduct_comm C _).trans (schurProduct_repetitionCode_left C)
@@ -139,23 +147,32 @@ def schurSquare (C : Submodule R (ι → R)) : Submodule R (ι → R) := schurPr
 
 /-- Definitional unfolding of `Submodule.schurSquare`. -/
 theorem schurSquare_def (C : Submodule R (ι → R)) : schurSquare C = schurProduct C C := by rfl
+
 @[simp, grind =] theorem mem_schurSquare {C : Submodule R (ι → R)} {x : ι → R} :
     x ∈ schurSquare C ↔ x ∈ schurProduct C C := by rfl
+
 theorem mul_mem_schurSquare {C : Submodule R (ι → R)} {c₁ c₂ : ι → R}
     (h₁ : c₁ ∈ C) (h₂ : c₂ ∈ C) : c₁ * c₂ ∈ schurSquare C := mul_mem_schurProduct h₁ h₂
+
 @[gcongr] theorem schurSquare_mono {C D : Submodule R (ι → R)} (h : C ≤ D) :
     schurSquare C ≤ schurSquare D := schurProduct_mono h h
+
 @[simp] theorem schurSquare_bot : schurSquare (⊥ : Submodule R (ι → R)) = ⊥ := schurProduct_bot ⊥
+
 @[simp] theorem schurSquare_top : schurSquare (⊤ : Submodule R (ι → R)) = ⊤ := schurProduct_top_top
+
 theorem le_schurSquare_of_one_mem {C : Submodule R (ι → R)} (h1 : (1 : ι → R) ∈ C) :
     C ≤ schurSquare C := le_schurProduct_self_of_one_mem h1
+
 theorem schurSquare_span (s : Set (ι → R)) :
     schurSquare (Submodule.span R s) =
       Submodule.span R {w : ι → R | ∃ c ∈ s, ∃ d ∈ s, c * d = w} := schurProduct_span_span s s
+
 theorem schurSquare_sup (C D : Submodule R (ι → R)) :
     schurSquare (C ⊔ D) = schurSquare C ⊔ schurProduct C D ⊔ schurSquare D := by
   rw [schurSquare_def, schurProduct_sup_left, schurProduct_sup_right, schurProduct_sup_right,
     schurProduct_comm D C, ← schurSquare_def C, ← schurSquare_def D]; ac_rfl
+
 @[simp] theorem schurSquare_repetitionCode :
     schurSquare (TauCeti.repetitionCode R ι) = TauCeti.repetitionCode R ι :=
   schurProduct_repetitionCode_left _
@@ -170,41 +187,53 @@ def schurConductor (C D : Submodule R (ι → R)) : Submodule R (ι → R) where
 /-- Definitional carrier characterization of `Submodule.schurConductor`. -/
 theorem schurConductor_def (C D : Submodule R (ι → R)) :
     (schurConductor C D : Set (ι → R)) = {z : ι → R | ∀ c ∈ C, z * c ∈ D} := by rfl
+
 @[simp, grind =] theorem mem_schurConductor {C D : Submodule R (ι → R)} {z : ι → R} :
     z ∈ schurConductor C D ↔ ∀ c ∈ C, z * c ∈ D := by rfl
 
 /-- **Residuation adjunction**: `schurProduct A C ≤ D ↔ A ≤ schurConductor C D`. -/
 theorem schurProduct_le_iff_le_schurConductor {A C D : Submodule R (ι → R)} :
     schurProduct A C ≤ D ↔ A ≤ schurConductor C D := by rw [schurProduct_le_iff]; rfl
+
 theorem schurProduct_symm_le_iff_le_schurConductor {A C D : Submodule R (ι → R)} :
     schurProduct C A ≤ D ↔ A ≤ schurConductor C D := by
   rw [schurProduct_comm, schurProduct_le_iff_le_schurConductor]
+
 theorem schurProduct_schurConductor_le (C D : Submodule R (ι → R)) :
     schurProduct (schurConductor C D) C ≤ D := schurProduct_le_iff_le_schurConductor.mpr le_rfl
+
 theorem le_schurConductor_schurProduct (C D : Submodule R (ι → R)) :
     C ≤ schurConductor D (schurProduct C D) := schurProduct_le_iff_le_schurConductor.mp le_rfl
+
 @[gcongr] theorem schurConductor_mono {C₁ C₂ D₁ D₂ : Submodule R (ι → R)}
     (hC : C₂ ≤ C₁) (hD : D₁ ≤ D₂) : schurConductor C₁ D₁ ≤ schurConductor C₂ D₂ :=
   fun _ hz c hc ↦ hD (hz c (hC hc))
+
 theorem schurConductor_antitone_left {C₁ C₂ : Submodule R (ι → R)} (D : Submodule R (ι → R))
     (hC : C₁ ≤ C₂) : schurConductor C₂ D ≤ schurConductor C₁ D := schurConductor_mono hC le_rfl
+
 @[simp] theorem schurConductor_top (C : Submodule R (ι → R)) : schurConductor C ⊤ = ⊤ :=
   top_le_iff.mp fun _ _ _ _ ↦ mem_top
+
 @[simp] theorem schurConductor_bot_left (D : Submodule R (ι → R)) : schurConductor ⊥ D = ⊤ :=
   top_le_iff.mp fun _ _ c hc ↦ by simp [(Submodule.mem_bot R).mp hc]
+
 theorem schurConductor_inf_right (C D₁ D₂ : Submodule R (ι → R)) :
     schurConductor C (D₁ ⊓ D₂) = schurConductor C D₁ ⊓ schurConductor C D₂ := by
   ext z; exact ⟨fun h ↦ ⟨fun c hc ↦ (h c hc).1, fun c hc ↦ (h c hc).2⟩,
     fun ⟨h₁, h₂⟩ c hc ↦ ⟨h₁ c hc, h₂ c hc⟩⟩
+
 theorem schurConductor_sup_left (C₁ C₂ D : Submodule R (ι → R)) :
     schurConductor (C₁ ⊔ C₂) D = schurConductor C₁ D ⊓ schurConductor C₂ D := by
   refine le_antisymm (le_inf (schurConductor_antitone_left D le_sup_left)
     (schurConductor_antitone_left D le_sup_right)) fun z hz c hc ↦ ?_
   obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := mem_sup.mp hc
   rw [mul_add]; exact D.add_mem (hz.1 c₁ hc₁) (hz.2 c₂ hc₂)
+
 theorem one_mem_schurConductor_iff {C D : Submodule R (ι → R)} :
     (1 : ι → R) ∈ schurConductor C D ↔ C ≤ D :=
   ⟨fun h c hc ↦ by simpa using h c hc, fun h c hc ↦ by simpa using h hc⟩
+
 @[simp] theorem schurConductor_repetitionCode_left (D : Submodule R (ι → R)) :
     schurConductor (TauCeti.repetitionCode R ι) D = D := by
   ext z; rw [mem_schurConductor]; constructor
@@ -241,14 +270,17 @@ theorem schurConductor_eq_dual_schurProduct_dual (C D : Submodule F (ι → F)) 
 theorem euclideanDual_schurConductor (C D : Submodule F (ι → F)) :
     (schurConductor C D).euclideanDual = schurProduct C D.euclideanDual := by
   rw [schurConductor_eq_dual_schurProduct_dual, euclideanDual_euclideanDual]
+
 theorem schurProduct_le_singleParityCheckCode_iff (C D : Submodule R (ι → R)) :
     schurProduct C D ≤ TauCeti.singleParityCheckCode R ι ↔ C ≤ D.euclideanDual := by
   rw [← TauCeti.euclideanDual_repetitionCode, schurProduct_le_iff_le_schurConductor,
     schurConductor_euclideanDual, schurProduct_repetitionCode_right]
+
 /-- `schurSquare C` lies in the single-parity-check code iff `C` is self-orthogonal. -/
 theorem schurSquare_le_singleParityCheckCode_iff (C : Submodule R (ι → R)) :
     schurSquare C ≤ TauCeti.singleParityCheckCode R ι ↔ C.IsSelfOrthogonal := by
   rw [schurSquare_def, schurProduct_le_singleParityCheckCode_iff, isSelfOrthogonal_iff_le]
+
 theorem one_mem_euclideanDual_schurSquare_iff (C : Submodule R (ι → R)) :
     (1 : ι → R) ∈ (schurSquare C).euclideanDual ↔ C.IsSelfOrthogonal := by
   rw [schurSquare_def, ← schurConductor_euclideanDual, one_mem_schurConductor_iff,
@@ -267,6 +299,7 @@ private lemma mem_unitDiagScale_iff_inv {C : Submodule R (ι → R)} {u : ι →
   rw [mem_unitDiagScale]; constructor
   · rintro ⟨x, hx, rfl⟩; convert hx using 1; ext i; simp [← mul_assoc, ← Units.val_mul]
   · intro hy; exact ⟨_, hy, by ext i; simp [← mul_assoc, ← Units.val_mul]⟩
+
 private lemma schurProduct_map_of_mul (f : (ι → R) →ₗ[R] (κ → R))
     (hf : ∀ x y : ι → R, f (x * y) = f x * f y) (C D : Submodule R (ι → R)) :
     (schurProduct C D).map f = schurProduct (C.map f) (D.map f) := by
@@ -274,6 +307,7 @@ private lemma schurProduct_map_of_mul (f : (ι → R) →ₗ[R] (κ → R))
     ⟨c * d, mul_mem_schurProduct hc hd, by rw [hf, hce, hde]⟩)
   rw [map_le_iff_le_comap, schurProduct_le_iff]; intro c hc d hd
   rw [mem_comap, hf]; exact mul_mem_schurProduct (mem_map_of_mem hc) (mem_map_of_mem hd)
+
 private lemma schurConductor_map_equiv_of_mul (f : (ι → R) ≃ₗ[R] (κ → R))
     (hf : ∀ x y : ι → R, f (x * y) = f x * f y) (C D : Submodule R (ι → R)) :
     schurConductor (C.map (f : (ι → R) →ₗ[R] (κ → R))) (D.map (f : (ι → R) →ₗ[R] (κ → R))) =
@@ -295,24 +329,29 @@ theorem unitDiagScale_schurProduct_left (C D : Submodule R (ι → R)) (u : ι �
       by ext i; simp [TauCeti.monomialEquiv_apply, mul_assoc]⟩
   · rintro ⟨c', hc', d, hd, rfl⟩; obtain ⟨c, hc, rfl⟩ := mem_unitDiagScale.mp hc'
     exact ⟨c * d, ⟨c, hc, d, hd, rfl⟩, by ext i; simp [TauCeti.monomialEquiv_apply, mul_assoc]⟩
+
 theorem unitDiagScale_schurProduct_right (C D : Submodule R (ι → R)) (u : ι → Rˣ) :
     (schurProduct C D).unitDiagScale u = schurProduct C (D.unitDiagScale u) := by
   rw [schurProduct_comm, unitDiagScale_schurProduct_left, schurProduct_comm]
+
 /-- Schur product of unit-diagonally scaled codes scales the Schur product by `u * v`. -/
 theorem schurProduct_unitDiagScale (C D : Submodule R (ι → R)) (u v : ι → Rˣ) :
     schurProduct (C.unitDiagScale u) (D.unitDiagScale v) =
       (schurProduct C D).unitDiagScale (u * v) := by
   rw [← unitDiagScale_schurProduct_left, ← unitDiagScale_schurProduct_right,
     unitDiagScale_mul, mul_comm v u]
+
 theorem schurSquare_unitDiagScale (C : Submodule R (ι → R)) (u : ι → Rˣ) :
     (C.unitDiagScale u).schurSquare = C.schurSquare.unitDiagScale (u * u) :=
   schurProduct_unitDiagScale C C u u
+
 theorem schurConductor_unitDiagScale_right (C D : Submodule R (ι → R)) (u : ι → Rˣ) :
     schurConductor C (D.unitDiagScale u) = (schurConductor C D).unitDiagScale u := by
   ext y; rw [mem_schurConductor, mem_unitDiagScale_iff_inv, mem_schurConductor]
   refine forall₂_congr fun c _ ↦ ?_; rw [mem_unitDiagScale_iff_inv]
   rw [show (fun i ↦ ((u i)⁻¹ : Rˣ) * (y * c) i) =
     (fun i ↦ ((u i)⁻¹ : Rˣ) * y i) * c by ext i; simp [mul_assoc]]
+
 theorem schurConductor_unitDiagScale_left (C D : Submodule R (ι → R)) (u : ι → Rˣ) :
     schurConductor (C.unitDiagScale u) D = (schurConductor C D).unitDiagScale u⁻¹ := by
   ext y; rw [mem_schurConductor, mem_unitDiagScale_iff_inv, mem_schurConductor]
@@ -321,12 +360,14 @@ theorem schurConductor_unitDiagScale_left (C D : Submodule R (ι → R)) (u : ι
     ext i; simp [mul_left_comm, mul_comm]
   exact ⟨fun hy c hc ↦ hmul c ▸ hy _ (mem_unitDiagScale.mpr ⟨c, hc, rfl⟩),
     fun hy c' hc' ↦ let ⟨c, hc, hce⟩ := mem_unitDiagScale.mp hc'; hce ▸ hmul c ▸ hy c hc⟩
+
 /-- Scaling `schurConductor` by `u` and `u * v` scales the conductor by `v`. -/
 theorem schurConductor_unitDiagScale_mul (C D : Submodule R (ι → R)) (u v : ι → Rˣ) :
     schurConductor (C.unitDiagScale u) (D.unitDiagScale (u * v)) =
       (schurConductor C D).unitDiagScale v := by
   rw [schurConductor_unitDiagScale_right, schurConductor_unitDiagScale_left, unitDiagScale_mul,
     inv_mul_cancel_left]
+
 @[simp] theorem schurConductor_unitDiagScale (C D : Submodule R (ι → R)) (u : ι → Rˣ) :
     schurConductor (C.unitDiagScale u) (D.unitDiagScale u) = schurConductor C D := by
   simpa using schurConductor_unitDiagScale_mul C D u 1
@@ -337,6 +378,7 @@ theorem schurProduct_funCongrLeft (C D : Submodule R (ι → R)) (e : ι ≃ κ)
         (D.map (LinearEquiv.funCongrLeft R R e.symm : (ι → R) →ₗ[R] (κ → R))) =
       (schurProduct C D).map (LinearEquiv.funCongrLeft R R e.symm : (ι → R) →ₗ[R] (κ → R)) :=
   (schurProduct_map_of_mul _ (fun _ _ ↦ by ext j; simp) C D).symm
+
 theorem schurSquare_funCongrLeft (C : Submodule R (ι → R)) (e : ι ≃ κ) :
     schurSquare (C.map (LinearEquiv.funCongrLeft R R e.symm : (ι → R) →ₗ[R] (κ → R))) =
       (schurSquare C).map (LinearEquiv.funCongrLeft R R e.symm : (ι → R) →ₗ[R] (κ → R)) :=
@@ -349,12 +391,14 @@ theorem schurConductor_funCongrLeft (C D : Submodule R (ι → R)) (e : ι ≃ �
       (schurConductor C D).map (LinearEquiv.funCongrLeft R R e.symm : (ι → R) →ₗ[R] (κ → R)) :=
   schurConductor_map_equiv_of_mul (LinearEquiv.funCongrLeft R R e.symm)
     (fun _ _ ↦ by ext j; simp) C D
+
 theorem schurProduct_map_monomialEquiv (C D : Submodule R (ι → R)) (u v : ι → Rˣ) (e : ι ≃ κ) :
     schurProduct (C.map (TauCeti.monomialEquiv u e : (ι → R) →ₗ[R] (κ → R)))
         (D.map (TauCeti.monomialEquiv v e : (ι → R) →ₗ[R] (κ → R))) =
       (schurProduct C D).map (TauCeti.monomialEquiv (u * v) e : (ι → R) →ₗ[R] (κ → R)) := by
   simp only [map_monomialEquiv_eq_map_funCongrLeft_unitDiagScale, schurProduct_funCongrLeft,
     schurProduct_unitDiagScale]
+
 theorem schurConductor_map_monomialEquiv_mul (C D : Submodule R (ι → R))
     (u v : ι → Rˣ) (e : ι ≃ κ) :
     schurConductor (C.map (TauCeti.monomialEquiv u e : (ι → R) →ₗ[R] (κ → R)))
@@ -362,6 +406,7 @@ theorem schurConductor_map_monomialEquiv_mul (C D : Submodule R (ι → R))
       (schurConductor C D).map (TauCeti.monomialEquiv v e : (ι → R) →ₗ[R] (κ → R)) := by
   simp only [map_monomialEquiv_eq_map_funCongrLeft_unitDiagScale, schurConductor_funCongrLeft,
     schurConductor_unitDiagScale_mul]
+
 theorem schurConductor_map_monomialEquiv (C D : Submodule R (ι → R)) (u : ι → Rˣ) (e : ι ≃ κ) :
     schurConductor (C.map (TauCeti.monomialEquiv u e : (ι → R) →ₗ[R] (κ → R)))
         (D.map (TauCeti.monomialEquiv u e : (ι → R) →ₗ[R] (κ → R))) =
@@ -392,6 +437,7 @@ theorem puncture_schurProduct (C D : LinearCode F ι) (s : Set ι) :
     obtain ⟨d, hd, hdd'⟩ := TauCeti.mem_puncture.mp hd'
     exact TauCeti.mem_puncture.mpr ⟨c * d, mul_mem_schurProduct hc hd,
       fun j ↦ by simp [hcc' j, hdd' j]⟩
+
 theorem puncture_schurSquare (C : LinearCode F ι) (s : Set ι) :
     TauCeti.puncture (schurSquare C) s = schurSquare (TauCeti.puncture C s) :=
   puncture_schurProduct C C s
@@ -401,10 +447,12 @@ theorem punctureAt_schurProduct (C D : LinearCode F ι) (i : ι) :
     TauCeti.punctureAt (schurProduct C D) i =
       schurProduct (TauCeti.punctureAt C i) (TauCeti.punctureAt D i) := by
   simp only [TauCeti.punctureAt_def, puncture_schurProduct]
+
 /-- Single-coordinate puncturing commutes with the Schur square. -/
 theorem punctureAt_schurSquare (C : LinearCode F ι) (i : ι) :
     TauCeti.punctureAt (schurSquare C) i = schurSquare (TauCeti.punctureAt C i) :=
   punctureAt_schurProduct C C i
+
 /-- Shortening `schurConductor C E` to `s` equals `schurConductor (puncture C s) (shorten E s)`. -/
 theorem shorten_schurConductor (C E : LinearCode F ι) (s : Set ι) :
     TauCeti.shorten (schurConductor C E) s =
@@ -423,18 +471,22 @@ theorem shorten_schurConductor (C E : LinearCode F ι) (s : Set ι) :
   · have hmem := (TauCeti.mem_shorten_iff_extend_mem).mp
       (hy (fun j : s ↦ c j) (TauCeti.mem_puncture.mpr ⟨c, hc, fun _ ↦ rfl⟩))
     rwa [← hext y (fun j : s ↦ c j) c (fun _ ↦ rfl)]
+
 theorem shortenAt_schurConductor (C E : LinearCode F ι) (i : ι) :
     TauCeti.shortenAt (schurConductor C E) i =
       schurConductor (TauCeti.punctureAt C i) (TauCeti.shortenAt E i) := by
   simp only [TauCeti.shortenAt_def, TauCeti.punctureAt_def, shorten_schurConductor]
+
 theorem reindex_schurProduct (C D : LinearCode F ι) (e : κ ≃ ι) :
     TauCeti.reindex (schurProduct C D) e =
       schurProduct (TauCeti.reindex C e) (TauCeti.reindex D e) := by
   simpa only [TauCeti.reindex_def, Equiv.symm_symm] using
     (schurProduct_funCongrLeft C D e.symm).symm
+
 theorem reindex_schurSquare (C : LinearCode F ι) (e : κ ≃ ι) :
     TauCeti.reindex (schurSquare C) e = schurSquare (TauCeti.reindex C e) :=
   reindex_schurProduct C C e
+
 theorem reindex_schurConductor (C D : LinearCode F ι) (e : κ ≃ ι) :
     TauCeti.reindex (schurConductor C D) e =
       schurConductor (TauCeti.reindex C e) (TauCeti.reindex D e) := by
@@ -450,6 +502,7 @@ namespace Submodule
 section Witnesses
 
 private local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 private local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private lemma finrank_span_of_range {F V : Type*} [Field F] [AddCommGroup V] [Module F V]

@@ -385,54 +385,79 @@ namespace ExtFloat
 
 /-- Boolean predicate checking whether an `ExtFloat` is finite. -/
 def isFinite : ExtFloat → Bool | .finite _ => true | _ => false
+
 /-- Definitional expansion of `ExtFloat.isFinite`. -/
 theorem isFinite_def (z : ExtFloat) :
     z.isFinite = match z with | .finite _ => true | _ => false := by rfl
+
 @[simp, grind =] theorem isFinite_finite (x : ℝ) : (ExtFloat.finite x).isFinite = true := by rfl
+
 @[simp, grind =] theorem isFinite_inf (s : Bool) : (ExtFloat.inf s).isFinite = false := by rfl
+
 @[simp, grind =] theorem isFinite_nan : ExtFloat.nan.isFinite = false := by rfl
 
 /-- Boolean predicate checking whether an `ExtFloat` is an infinity. -/
 def isInf : ExtFloat → Bool | .inf _ => true | _ => false
+
 /-- Definitional expansion of `ExtFloat.isInf`. -/
 theorem isInf_def (z : ExtFloat) : z.isInf = match z with | .inf _ => true | _ => false := by rfl
+
 @[simp, grind =] theorem isInf_finite (x : ℝ) : (ExtFloat.finite x).isInf = false := by rfl
+
 @[simp, grind =] theorem isInf_inf (s : Bool) : (ExtFloat.inf s).isInf = true := by rfl
+
 @[simp, grind =] theorem isInf_nan : ExtFloat.nan.isInf = false := by rfl
 
 /-- Boolean predicate checking whether an `ExtFloat` is `nan`. -/
 def isNaN : ExtFloat → Bool | .nan => true | _ => false
+
 /-- Definitional expansion of `ExtFloat.isNaN`. -/
 theorem isNaN_def (z : ExtFloat) : z.isNaN = match z with | .nan => true | _ => false := by rfl
+
 @[simp, grind =] theorem isNaN_finite (x : ℝ) : (ExtFloat.finite x).isNaN = false := by rfl
+
 @[simp, grind =] theorem isNaN_inf (s : Bool) : (ExtFloat.inf s).isNaN = false := by rfl
+
 @[simp, grind =] theorem isNaN_nan : ExtFloat.nan.isNaN = true := by rfl
 
 /-- Extract the underlying real value of an `ExtFloat`, defaulting to `0` on `inf` and `nan`. -/
 def toReal : ExtFloat → ℝ | .finite x => x | _ => 0
+
 /-- Definitional expansion of `ExtFloat.toReal`. -/
 theorem toReal_def (z : ExtFloat) : z.toReal = match z with | .finite x => x | _ => 0 := by rfl
+
 @[simp, grind =] theorem toReal_finite (x : ℝ) : (ExtFloat.finite x).toReal = x := by rfl
+
 @[simp, grind =] theorem toReal_inf (s : Bool) : (ExtFloat.inf s).toReal = 0 := by rfl
+
 @[simp, grind =] theorem toReal_nan : ExtFloat.nan.toReal = 0 := by rfl
 
 /-- Negation on `ExtFloat`: negates finite reals, flips infinity sign, preserves `nan`. -/
 def extNeg : ExtFloat → ExtFloat
   | .finite x => .finite (-x) | .inf s => .inf (!s) | .nan => .nan
+
 /-- Definitional expansion of `ExtFloat.extNeg`. -/
 theorem extNeg_def (z : ExtFloat) : z.extNeg =
     match z with | .finite x => .finite (-x) | .inf s => .inf (!s) | .nan => .nan := by rfl
+
 @[simp, grind =] theorem extNeg_finite (x : ℝ) :
     (ExtFloat.finite x).extNeg = .finite (-x) := by rfl
+
 @[simp, grind =] theorem extNeg_inf (s : Bool) : (ExtFloat.inf s).extNeg = .inf (!s) := by rfl
+
 @[simp, grind =] theorem extNeg_nan : ExtFloat.nan.extNeg = .nan := by rfl
+
 @[simp, grind =] theorem extNeg_extNeg (z : ExtFloat) : z.extNeg.extNeg = z := by cases z <;> simp
+
 @[simp, grind =] theorem isFinite_extNeg (z : ExtFloat) : z.extNeg.isFinite = z.isFinite := by
   cases z <;> simp
+
 @[simp, grind =] theorem isInf_extNeg (z : ExtFloat) : z.extNeg.isInf = z.isInf := by
   cases z <;> simp
+
 @[simp, grind =] theorem isNaN_extNeg (z : ExtFloat) : z.extNeg.isNaN = z.isNaN := by
   cases z <;> simp
+
 @[simp, grind =] theorem toReal_extNeg (z : ExtFloat) : z.extNeg.toReal = -z.toReal := by
   cases z <;> simp
 
@@ -440,23 +465,33 @@ theorem extNeg_def (z : ExtFloat) : z.extNeg =
 and preserves `nan`. -/
 def extAbs : ExtFloat → ExtFloat
   | .finite x => .finite |x| | .inf _ => .inf false | .nan => .nan
+
 /-- Definitional expansion of `ExtFloat.extAbs`. -/
 theorem extAbs_def (z : ExtFloat) : z.extAbs =
     match z with | .finite x => .finite |x| | .inf _ => .inf false | .nan => .nan := by rfl
+
 @[simp, grind =] theorem extAbs_finite (x : ℝ) :
     (ExtFloat.finite x).extAbs = .finite |x| := by rfl
+
 @[simp, grind =] theorem extAbs_inf (s : Bool) : (ExtFloat.inf s).extAbs = .inf false := by rfl
+
 @[simp, grind =] theorem extAbs_nan : ExtFloat.nan.extAbs = .nan := by rfl
+
 @[simp, grind =] theorem extAbs_extNeg (z : ExtFloat) : z.extNeg.extAbs = z.extAbs := by
   cases z <;> simp
+
 @[simp, grind =] theorem extAbs_extAbs (z : ExtFloat) : z.extAbs.extAbs = z.extAbs := by
   cases z <;> simp
+
 @[simp, grind =] theorem isFinite_extAbs (z : ExtFloat) : z.extAbs.isFinite = z.isFinite := by
   cases z <;> simp
+
 @[simp, grind =] theorem isInf_extAbs (z : ExtFloat) : z.extAbs.isInf = z.isInf := by
   cases z <;> simp
+
 @[simp, grind =] theorem isNaN_extAbs (z : ExtFloat) : z.extAbs.isNaN = z.isNaN := by
   cases z <;> simp
+
 @[simp, grind =] theorem toReal_extAbs (z : ExtFloat) : z.extAbs.toReal = |z.toReal| := by
   cases z <;> simp
 
@@ -497,14 +532,19 @@ theorem extAdd_def (fmt : BinaryFormat) (a b : ExtFloat) :
 
 @[simp, grind =] theorem extAdd_nan_left (fmt : BinaryFormat) (b : ExtFloat) :
     extAdd fmt .nan b = .nan := by cases b <;> rfl
+
 @[simp, grind =] theorem extAdd_nan_right (fmt : BinaryFormat) (a : ExtFloat) :
     extAdd fmt a .nan = .nan := by cases a <;> rfl
+
 @[simp, grind =] theorem extAdd_inf_inf (fmt : BinaryFormat) (s₁ s₂ : Bool) :
     extAdd fmt (.inf s₁) (.inf s₂) = if s₁ == s₂ then .inf s₁ else .nan := by rfl
+
 @[simp, grind =] theorem extAdd_inf_finite (fmt : BinaryFormat) (s : Bool) (y : ℝ) :
     extAdd fmt (.inf s) (.finite y) = .inf s := by rfl
+
 @[simp, grind =] theorem extAdd_finite_inf (fmt : BinaryFormat) (x : ℝ) (s : Bool) :
     extAdd fmt (.finite x) (.inf s) = .inf s := by rfl
+
 @[simp, grind =] theorem extAdd_finite_finite (fmt : BinaryFormat) (x y : ℝ) :
     extAdd fmt (.finite x) (.finite y) = rnFormat fmt (x + y) := by rfl
 
@@ -534,14 +574,19 @@ theorem extSub_def (fmt : BinaryFormat) (a b : ExtFloat) :
 
 @[simp, grind =] theorem extSub_nan_left (fmt : BinaryFormat) (b : ExtFloat) :
     extSub fmt .nan b = .nan := by cases b <;> rfl
+
 @[simp, grind =] theorem extSub_nan_right (fmt : BinaryFormat) (a : ExtFloat) :
     extSub fmt a .nan = .nan := by cases a <;> rfl
+
 @[simp, grind =] theorem extSub_inf_inf (fmt : BinaryFormat) (s₁ s₂ : Bool) :
     extSub fmt (.inf s₁) (.inf s₂) = if s₁ == !s₂ then .inf s₁ else .nan := by rfl
+
 @[simp, grind =] theorem extSub_inf_finite (fmt : BinaryFormat) (s : Bool) (y : ℝ) :
     extSub fmt (.inf s) (.finite y) = .inf s := by rfl
+
 @[simp, grind =] theorem extSub_finite_inf (fmt : BinaryFormat) (x : ℝ) (s : Bool) :
     extSub fmt (.finite x) (.inf s) = .inf (!s) := by rfl
+
 @[simp, grind =] theorem extSub_finite_finite (fmt : BinaryFormat) (x y : ℝ) :
     extSub fmt (.finite x) (.finite y) = rnFormat fmt (x - y) := by rfl
 
@@ -569,25 +614,32 @@ theorem extMul_def (fmt : BinaryFormat) (a b : ExtFloat) :
 
 @[simp, grind =] theorem extMul_nan_left (fmt : BinaryFormat) (b : ExtFloat) :
     extMul fmt .nan b = .nan := by cases b <;> rfl
+
 @[simp, grind =] theorem extMul_nan_right (fmt : BinaryFormat) (a : ExtFloat) :
     extMul fmt a .nan = .nan := by cases a <;> rfl
+
 @[simp, grind =] theorem extMul_inf_inf (fmt : BinaryFormat) (s₁ s₂ : Bool) :
     extMul fmt (.inf s₁) (.inf s₂) = .inf (xor s₁ s₂) := by rfl
+
 @[simp, grind =] theorem extMul_inf_finite (fmt : BinaryFormat) (s : Bool) (y : ℝ) :
     extMul fmt (.inf s) (.finite y) =
       if y = 0 then .nan else .inf (xor s (decide (y < 0))) := by rfl
+
 @[simp, grind =] theorem extMul_finite_inf (fmt : BinaryFormat) (x : ℝ) (s : Bool) :
     extMul fmt (.finite x) (.inf s) =
       if x = 0 then .nan else .inf (xor (decide (x < 0)) s) := by rfl
+
 @[simp, grind =] theorem extMul_finite_finite (fmt : BinaryFormat) (x y : ℝ) :
     extMul fmt (.finite x) (.finite y) = rnFormat fmt (x * y) := by rfl
 
 /-- `0 * (±∞) = nan` in extended arithmetic. -/
 theorem extMul_finite_zero_inf (fmt : BinaryFormat) (s : Bool) :
     extMul fmt (.finite 0) (.inf s) = .nan := by simp
+
 /-- `(±∞) * 0 = nan` in extended arithmetic. -/
 theorem extMul_inf_finite_zero (fmt : BinaryFormat) (s : Bool) :
     extMul fmt (.inf s) (.finite 0) = .nan := by simp
+
 /-- Commutativity of `FloatingPoint.extMul`. -/
 theorem extMul_comm (fmt : BinaryFormat) (a b : ExtFloat) :
     extMul fmt a b = extMul fmt b a := by
@@ -614,14 +666,19 @@ theorem extDiv_def (fmt : BinaryFormat) (a b : ExtFloat) :
 
 @[simp, grind =] theorem extDiv_nan_left (fmt : BinaryFormat) (b : ExtFloat) :
     extDiv fmt .nan b = .nan := by cases b <;> rfl
+
 @[simp, grind =] theorem extDiv_nan_right (fmt : BinaryFormat) (a : ExtFloat) :
     extDiv fmt a .nan = .nan := by cases a <;> rfl
+
 @[simp, grind =] theorem extDiv_inf_inf (fmt : BinaryFormat) (s₁ s₂ : Bool) :
     extDiv fmt (.inf s₁) (.inf s₂) = .nan := by rfl
+
 @[simp, grind =] theorem extDiv_inf_finite (fmt : BinaryFormat) (s : Bool) (y : ℝ) :
     extDiv fmt (.inf s) (.finite y) = .inf (xor s (decide (y < 0))) := by rfl
+
 @[simp, grind =] theorem extDiv_finite_inf (fmt : BinaryFormat) (x : ℝ) (s : Bool) :
     extDiv fmt (.finite x) (.inf s) = .finite 0 := by rfl
+
 @[simp, grind =] theorem extDiv_finite_finite (fmt : BinaryFormat) (x y : ℝ) :
     extDiv fmt (.finite x) (.finite y) =
       if y = 0 then (if x = 0 then .nan else .inf (decide (x < 0)))
@@ -630,9 +687,11 @@ theorem extDiv_def (fmt : BinaryFormat) (a b : ExtFloat) :
 /-- Division by zero on finite reals: `0 / 0 = nan` and `x / 0 = ±∞` for `x ≠ 0`. -/
 theorem extDiv_finite_zero (fmt : BinaryFormat) (x : ℝ) :
     extDiv fmt (.finite x) (.finite 0) = if x = 0 then .nan else .inf (decide (x < 0)) := by simp
+
 /-- `0 / 0 = nan` in extended arithmetic. -/
 theorem extDiv_zero_zero (fmt : BinaryFormat) :
     extDiv fmt (.finite 0) (.finite 0) = .nan := by simp
+
 /-- Nonzero finite division reduces to `rnFormat fmt (x / y)`. -/
 theorem extDiv_finite_finite_of_ne_zero (fmt : BinaryFormat) (x : ℝ) {y : ℝ} (hy : y ≠ 0) :
     extDiv fmt (.finite x) (.finite y) = rnFormat fmt (x / y) := by simp [hy]

@@ -106,6 +106,7 @@ theorem Mp2Z.ext_of_mat_factor {ξ₁ ξ₂ : Mp2Z} (hm : ξ₁.1.mat = ξ₂.1.
 private lemma mapGL_choose (ξ : Mp2Z) :
     Matrix.SpecialLinearGroup.mapGL ℝ (Classical.choose ξ.2) = ξ.1.mat :=
   (Classical.choose_spec ξ.2).1.symm
+
 private lemma tau_eq_one_of_mem_Mp2Z (ξ : Mp2Z) : ξ.1.tau = 1 := (Classical.choose_spec ξ.2).2
 
 /-- Canonical projection homomorphism `Mp2Z →* SL(2, ℤ)`. -/
@@ -170,19 +171,24 @@ noncomputable instance instGroupMp2Z : Group Mp2Z where
       rw [hsmul, inv_mul_cancel₀ (ξ.1.factor_ne_zero z)]
 
 @[simp, grind =] theorem mp2Z_one_factor (z : ℍ) : (1 : Mp2Z).1.factor z = 1 := rfl
+
 @[grind =] theorem mp2Z_mul_factor (ξ₁ ξ₂ : Mp2Z) (z : ℍ) :
     (ξ₁ * ξ₂).1.factor z = ξ₁.1.factor (toSL2Z ξ₂ • z) * ξ₂.1.factor z := by
   change ξ₁.1.factor (ξ₂.1.mat • z) * ξ₂.1.factor z = _; rw [← mapGL_toSL2Z ξ₂]; rfl
+
 @[simp, grind =] theorem mp2Z_inv_factor (ξ : Mp2Z) (z : ℍ) :
     (ξ⁻¹ : Mp2Z).1.factor z = (ξ.1.factor ((toSL2Z ξ)⁻¹ • z))⁻¹ := rfl
 
 /-- The canonical lift of `M : SL(2, ℤ)` into `Mp2Z` via
 `PaperLib.HalfIntegralModular.metaplecticOfSL`. -/
 noncomputable def mpOfSL (M : SL(2, ℤ)) : Mp2Z := ⟨metaplecticOfSL M, ⟨M, rfl, rfl⟩⟩
+
 /-- Definitional equation for `ModularGroup.mpOfSL`. -/
 theorem mpOfSL_def (M : SL(2, ℤ)) : mpOfSL M = ⟨metaplecticOfSL M, ⟨M, rfl, rfl⟩⟩ := rfl
+
 @[simp, grind =] theorem toSL2Z_mpOfSL (M : SL(2, ℤ)) : toSL2Z (mpOfSL M) = M :=
   toSL2Z_eq_of_mat_eq rfl
+
 @[simp, grind =] theorem mpOfSL_factor (M : SL(2, ℤ)) (z : ℍ) :
     (mpOfSL M).1.factor z = (UpperHalfPlane.denom M z) ^ (1 / 2 : ℂ) := rfl
 
@@ -191,18 +197,25 @@ theorem toSL2Z_surjective : Function.Surjective toSL2Z := fun M ↦ ⟨mpOfSL M,
 
 /-- Standard inversion generator `mpS ∈ Mp2Z` lifting `ModularGroup.S`. -/
 noncomputable def mpS : Mp2Z := mpOfSL S
+
 /-- Standard translation generator `mpT ∈ Mp2Z` lifting `ModularGroup.T`. -/
 noncomputable def mpT : Mp2Z := mpOfSL T
+
 /-- The central lift `mpZ := mpS ^ 2 ∈ Mp2Z` lifting `-1 ∈ SL(2, ℤ)`. -/
 noncomputable def mpZ : Mp2Z := mpS ^ 2
+
 /-- The nontrivial kernel generator `mpJ := mpS ^ 4 ∈ Mp2Z` lifting `1 ∈ SL(2, ℤ)`. -/
 noncomputable def mpJ : Mp2Z := mpS ^ 4
+
 /-- Definitional equation for `ModularGroup.mpS`. -/
 theorem mpS_def : mpS = mpOfSL S := rfl
+
 /-- Definitional equation for `ModularGroup.mpT`. -/
 theorem mpT_def : mpT = mpOfSL T := rfl
+
 /-- Definitional equation for `ModularGroup.mpZ`. -/
 theorem mpZ_def : mpZ = mpS ^ 2 := rfl
+
 /-- Definitional equation for `ModularGroup.mpJ`. -/
 theorem mpJ_def : mpJ = mpS ^ 4 := rfl
 
@@ -211,19 +224,26 @@ noncomputable def mpNeg (ξ : Mp2Z) : Mp2Z :=
   ⟨{ mat := ξ.1.mat, det_pos := ξ.1.det_pos, factor := fun z ↦ -(ξ.1.factor z),
      holo := ξ.1.holo.neg, tau := ξ.1.tau, norm_tau := ξ.1.norm_tau,
      sq_eq := fun z ↦ by simpa [neg_sq] using ξ.1.sq_eq z }, ξ.2⟩
+
 /-- Definitional equation for `ModularGroup.mpNeg`. -/
 theorem mpNeg_def (ξ : Mp2Z) (z : ℍ) : (mpNeg ξ).1.factor z = -(ξ.1.factor z) := rfl
 
 @[simp, grind =] theorem toSL2Z_mpS : toSL2Z mpS = S := toSL2Z_mpOfSL S
+
 @[simp, grind =] theorem toSL2Z_mpT : toSL2Z mpT = T := toSL2Z_mpOfSL T
+
 @[simp, grind =] theorem toSL2Z_mpZ : toSL2Z mpZ = (-1 : SL(2, ℤ)) := by
   rw [mpZ_def, map_pow, toSL2Z_mpS, S_sq]
+
 @[simp, grind =] theorem toSL2Z_mpJ : toSL2Z mpJ = (1 : SL(2, ℤ)) := by
   rw [mpJ_def, map_pow, toSL2Z_mpS, S_pow_four]
+
 @[simp, grind =] theorem toSL2Z_mpNeg (ξ : Mp2Z) : toSL2Z (mpNeg ξ) = toSL2Z ξ :=
   toSL2Z_eq_of_mat_eq (mapGL_toSL2Z ξ).symm
+
 @[simp, grind =] theorem mpS_factor (z : ℍ) : mpS.1.factor z = (z : ℂ) ^ (1 / 2 : ℂ) := by
   simp [mpS_def, ModularGroup.denom_apply, coe_S]
+
 @[simp, grind =] theorem mpT_factor (z : ℍ) : mpT.1.factor z = 1 := by
   simp [mpT_def, ModularGroup.denom_apply, coe_T]
 
@@ -446,18 +466,23 @@ private lemma braid_rel_of_sq_eq_cube {G : Type*} [Group G] {s t : G} (hst : s ^
 noncomputable def braid3ToMp2Z : BraidGroup 3 →* Mp2Z :=
   BraidGroup.liftBraid3 mpT (mpS * mpT * mpS⁻¹)
     (by have h := braid_rel_of_sq_eq_cube mpS_sq; exact h.1.trans h.2.symm)
+
 /-- Definitional equation for `ModularGroup.braid3ToMp2Z`. -/
 theorem braid3ToMp2Z_def : braid3ToMp2Z = BraidGroup.liftBraid3 mpT (mpS * mpT * mpS⁻¹)
     (by have h := braid_rel_of_sq_eq_cube mpS_sq; exact h.1.trans h.2.symm) := rfl
+
 @[simp, grind =] theorem braid3ToMp2Z_sigma_zero :
     braid3ToMp2Z (BraidGroup.sigma (0 : Fin (3 - 1))) = mpT := BraidGroup.liftBraid3_sigma_zero ..
+
 @[simp, grind =] theorem braid3ToMp2Z_sigma_one :
     braid3ToMp2Z (BraidGroup.sigma (1 : Fin (3 - 1))) = mpS * mpT * mpS⁻¹ :=
   BraidGroup.liftBraid3_sigma_one ..
+
 @[simp, grind =] theorem braid3ToMp2Z_halfTwist :
     braid3ToMp2Z (BraidGroup.halfTwist 3) = mpS⁻¹ := by
   rw [BraidGroup.halfTwist_three, map_mul, map_mul, braid3ToMp2Z_sigma_zero,
     braid3ToMp2Z_sigma_one]; exact (braid_rel_of_sq_eq_cube mpS_sq).1
+
 @[simp, grind =] theorem braid3ToMp2Z_fullTwist :
     braid3ToMp2Z (BraidGroup.fullTwist 3) = mpZ⁻¹ := by
   rw [BraidGroup.fullTwist_def, map_pow, braid3ToMp2Z_halfTwist, mpZ_def, inv_pow]
@@ -520,15 +545,19 @@ noncomputable def braid3QuotientEquivMp2Z :
     BraidGroup 3 ⧸ Subgroup.zpowers (BraidGroup.fullTwist 3 ^ 4) ≃* Mp2Z :=
   (QuotientGroup.quotientMulEquivOfEq ker_braid3ToMp2Z.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective braid3ToMp2Z braid3ToMp2Z_surjective)
+
 /-- Definitional equation for `ModularGroup.braid3QuotientEquivMp2Z`. -/
 theorem braid3QuotientEquivMp2Z_def : braid3QuotientEquivMp2Z =
     (QuotientGroup.quotientMulEquivOfEq ker_braid3ToMp2Z.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective braid3ToMp2Z braid3ToMp2Z_surjective) := rfl
+
 @[simp, grind =] theorem braid3QuotientEquivMp2Z_mk (b : BraidGroup 3) :
     braid3QuotientEquivMp2Z (QuotientGroup.mk b) = braid3ToMp2Z b := rfl
+
 @[simp, grind =] theorem braid3QuotientEquivMp2Z_symm_mpT :
     braid3QuotientEquivMp2Z.symm mpT = QuotientGroup.mk (BraidGroup.sigma (0 : Fin (3 - 1))) :=
   braid3QuotientEquivMp2Z.injective (by simp)
+
 @[simp, grind =] theorem braid3QuotientEquivMp2Z_symm_mpS :
     braid3QuotientEquivMp2Z.symm mpS = QuotientGroup.mk (BraidGroup.halfTwist 3)⁻¹ :=
   braid3QuotientEquivMp2Z.injective (by simp)
@@ -573,6 +602,7 @@ section GammaOddSection
 
 /-- The odd theta subgroup `Γ_odd := ⟨mpT ^ 2, mpS⟩ ≤ Mp2Z`. -/
 noncomputable def gammaOdd : Subgroup Mp2Z := Subgroup.closure {mpT ^ 2, mpS}
+
 /-- Definitional equation for `ModularGroup.gammaOdd`. -/
 theorem gammaOdd_def : gammaOdd = Subgroup.closure {mpT ^ 2, mpS} := rfl
 
@@ -739,19 +769,24 @@ noncomputable def gammaOddQuotientEquivFinThree : Mp2Z ⧸ gammaOdd ≃ Fin 3 :=
 
 /-- Generating pair `![mpT ^ 2, mpS * mpT ^ 2 * mpS⁻¹]` of the free Sanov subgroup of `Mp2Z`. -/
 noncomputable def sanovGensMp2Z : Fin 2 → Mp2Z := ![mpT ^ 2, mpS * mpT ^ 2 * mpS⁻¹]
+
 /-- Definitional equation for `ModularGroup.sanovGensMp2Z`. -/
 theorem sanovGensMp2Z_def : sanovGensMp2Z = ![mpT ^ 2, mpS * mpT ^ 2 * mpS⁻¹] := rfl
+
 @[simp, grind =] theorem sanovGensMp2Z_zero : sanovGensMp2Z 0 = mpT ^ 2 := rfl
+
 @[simp, grind =] theorem sanovGensMp2Z_one : sanovGensMp2Z 1 = mpS * mpT ^ 2 * mpS⁻¹ := rfl
 
 /-- Free-group homomorphism `FreeGroup (Fin 2) →* Mp2Z` sending generators to `sanovGensMp2Z`. -/
 noncomputable def sanovLiftMp2Z : FreeGroup (Fin 2) →* Mp2Z := FreeGroup.lift sanovGensMp2Z
+
 /-- Definitional equation for `ModularGroup.sanovLiftMp2Z`. -/
 theorem sanovLiftMp2Z_def : sanovLiftMp2Z = FreeGroup.lift sanovGensMp2Z := rfl
 
 /-- The rank-two free Sanov subgroup of `Mp2Z` generated by `mpT ^ 2` and
 `mpS * mpT ^ 2 * mpS⁻¹`. -/
 noncomputable def sanovSubgroupMp2Z : Subgroup Mp2Z := sanovLiftMp2Z.range
+
 /-- Definitional equation for `ModularGroup.sanovSubgroupMp2Z`. -/
 theorem sanovSubgroupMp2Z_def : sanovSubgroupMp2Z = sanovLiftMp2Z.range := rfl
 
@@ -799,6 +834,7 @@ noncomputable def sanovSubgroupMp2ZEquiv : FreeGroup (Fin 2) ≃* sanovSubgroupM
   MulEquiv.ofBijective sanovLiftMp2Z.rangeRestrict
     ⟨fun _ _ h ↦ sanovLiftMp2Z_injective (congrArg Subtype.val h),
       sanovLiftMp2Z.rangeRestrict_surjective⟩
+
 @[simp, grind =] theorem sanovSubgroupMp2ZEquiv_apply (w : FreeGroup (Fin 2)) :
     (sanovSubgroupMp2ZEquiv w : Mp2Z) = sanovLiftMp2Z w := rfl
 
@@ -946,6 +982,7 @@ noncomputable def gammaOddEquivSemidirectProduct :
 @[simp, grind =] theorem gammaOddEquivSemidirectProduct_inl (a : sanovInGammaOdd) :
     (gammaOddEquivSemidirectProduct (SemidirectProduct.inl a) : Mp2Z) = a.1 := by
   simp [gammaOddEquivSemidirectProduct]
+
 @[simp, grind =] theorem gammaOddEquivSemidirectProduct_inr (b : zpowersInGammaOdd) :
     (gammaOddEquivSemidirectProduct (SemidirectProduct.inr b) : Mp2Z) = b.1 := by
   simp [gammaOddEquivSemidirectProduct]
@@ -965,17 +1002,21 @@ theorem toSL2Z_comp_map_intCast_surjective (N : ℕ) :
 
 /-- Positive witness: `mpS ∈ gammaOdd`. -/
 theorem mpS_mem_gammaOdd : mpS ∈ gammaOdd := Subgroup.subset_closure (by simp)
+
 /-- Positive witness: `mpT ^ 2 ∈ gammaOdd`. -/
 theorem mpT_sq_mem_gammaOdd : mpT ^ 2 ∈ gammaOdd := Subgroup.subset_closure (by simp)
+
 /-- Negative witness: `mpT ∉ gammaOdd`. -/
 theorem mpT_notMem_gammaOdd : mpT ∉ gammaOdd := by
   rw [mem_gammaOdd_iff, toSL2Z_mpT]; exact T_notMem_GammaTheta
+
 /-- Negative witness: `mpS * mpT ∉ gammaOdd`. -/
 theorem mpS_mul_mpT_notMem_gammaOdd : mpS * mpT ∉ gammaOdd := by
   rw [mem_gammaOdd_iff, map_mul, toSL2Z_mpS, toSL2Z_mpT]; intro hST
   have h1 : (S * T) 0 0 = 0 := rfl; have h2 : (S * T) 0 1 = -1 := rfl
   have h3 : (S * T) 1 0 = 1 := rfl; have h4 : (S * T) 1 1 = 1 := rfl
   rw [mem_GammaTheta_iff, h1, h2, h3, h4] at hST; omega
+
 /-- Negative witness: `mpS ∉ sanovSubgroupMp2Z`. -/
 theorem mpS_notMem_sanovSubgroupMp2Z : mpS ∉ sanovSubgroupMp2Z := by
   intro hS
@@ -983,6 +1024,7 @@ theorem mpS_notMem_sanovSubgroupMp2Z : mpS ∉ sanovSubgroupMp2Z := by
   rw [sanovSubgroupMp2Z_inf_zpowers_mpS, Subgroup.mem_bot] at hbot
   have hSL := congrArg toSL2Z hbot; rw [toSL2Z_mpS, map_one] at hSL
   have h00 := congrArg (fun M : SL(2, ℤ) ↦ M 0 0) hSL; norm_num [coe_S] at h00
+
 /-- Negative witness: `mpJ ∉ sanovSubgroupMp2Z`. -/
 theorem mpJ_notMem_sanovSubgroupMp2Z : mpJ ∉ sanovSubgroupMp2Z := by
   intro hJ

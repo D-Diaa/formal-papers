@@ -51,21 +51,25 @@ variable (B : Type*) [CommRing B] (r : ℕ) (E : Type*) [AddCommGroup E] [Module
 divided-power monomial basis `{e^[ν]}_{ν : Fin r → ℕ}`. -/
 def dpTensorFinsuppEquiv : (E ⊗[B] DividedPowerAlgebra B (Fin r → B)) ≃ₗ[B] ((Fin r → ℕ) →₀ E) :=
   TensorProduct.equivFinsuppOfBasisRight (dpMonomialBasis B r)
+
 /-- Definitional equation for `dpTensorFinsuppEquiv`. -/
 theorem dpTensorFinsuppEquiv_def :
     dpTensorFinsuppEquiv B r E = TensorProduct.equivFinsuppOfBasisRight (dpMonomialBasis B r) := by
   rfl
+
 /-- Evaluating `dpTensorFinsuppEquiv` on `y ⊗ₜ e^[ν]` yields `Finsupp.single ν y`. -/
 @[simp, grind =] theorem dpTensorFinsuppEquiv_tmul_dpMonomial (y : E) (ν : Fin r → ℕ) :
     dpTensorFinsuppEquiv B r E (y ⊗ₜ[B] coordDpMonomial B r ν) = Finsupp.single ν y := by
   ext μ; rw [dpTensorFinsuppEquiv_def, TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply,
     dpMonomialBasis_repr_dpMonomial]
   rcases eq_or_ne ν μ with rfl | hne <;> simp [*]
+
 /-- Inverse expansion `(dpTensorFinsuppEquiv B r E).symm f = ∑ ν, f ν ⊗ₜ e^[ν]`. -/
 @[simp, grind =] theorem dpTensorFinsuppEquiv_symm_apply (f : (Fin r → ℕ) →₀ E) :
     (dpTensorFinsuppEquiv B r E).symm f = f.sum fun ν y ↦ y ⊗ₜ[B] coordDpMonomial B r ν := by
   rw [dpTensorFinsuppEquiv_def, TensorProduct.equivFinsuppOfBasisRight_symm_apply]
   exact Finsupp.sum_congr fun ν _ ↦ by rw [dpMonomialBasis_apply]
+
 /-- Evaluating `(dpTensorFinsuppEquiv B r E).symm` on `Finsupp.single ν y` yields `y ⊗ₜ e^[ν]`. -/
 @[grind =] theorem dpTensorFinsuppEquiv_symm_single (ν : Fin r → ℕ) (y : E) :
     (dpTensorFinsuppEquiv B r E).symm (Finsupp.single ν y) = y ⊗ₜ[B] coordDpMonomial B r ν := by
@@ -80,28 +84,35 @@ variable {A B E : Type*} [CommRing A] [CommRing B] [Algebra A B] {r : ℕ}
 def dpCoeffFinsupp (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) :
     E →ₗ[A] ((Fin r → ℕ) →₀ E) :=
   ((dpTensorFinsuppEquiv B r E).toLinearMap.restrictScalars A).comp ε
+
 /-- Definitional equation for `dpCoeffFinsupp`. -/
 theorem dpCoeffFinsupp_def (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) :
     dpCoeffFinsupp ε = ((dpTensorFinsuppEquiv B r E).toLinearMap.restrictScalars A).comp ε := by rfl
+
 /-- Pointwise evaluation `dpCoeffFinsupp ε x = dpTensorFinsuppEquiv B r E (ε x)`. -/
 @[simp, grind =] theorem dpCoeffFinsupp_apply
     (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) (x : E) :
     dpCoeffFinsupp ε x = dpTensorFinsuppEquiv B r E (ε x) := by rfl
+
 /-- `ν`-th coordinate `A`-linear endomorphism `D_ν : E →ₗ[A] E` in `ε x = ∑ ν, D_ν x ⊗ₜ e^[ν]`. -/
 def dpCoeffOp (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) (ν : Fin r → ℕ) :
     Module.End A E := (Finsupp.lapply ν).comp (dpCoeffFinsupp ε)
+
 /-- Definitional equation for `dpCoeffOp`. -/
 theorem dpCoeffOp_def (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) (ν : Fin r → ℕ) :
     dpCoeffOp ε ν = (Finsupp.lapply ν).comp (dpCoeffFinsupp ε) := by rfl
+
 /-- Pointwise evaluation `dpCoeffOp ε ν x = dpTensorFinsuppEquiv B r E (ε x) ν`. -/
 @[simp, grind =] theorem dpCoeffOp_apply (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B))
     (ν : Fin r → ℕ) (x : E) : dpCoeffOp ε ν x = dpTensorFinsuppEquiv B r E (ε x) ν := by rfl
+
 /-- Basis expansion `ε x = ∑ ν ∈ (dpCoeffFinsupp ε x).support, D_ν x ⊗ₜ e^[ν]`. -/
 theorem sum_dpCoeffOp_tmul_dpMonomial (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B))
     (x : E) :
     (∑ ν ∈ (dpCoeffFinsupp ε x).support, dpCoeffOp ε ν x ⊗ₜ[B] coordDpMonomial B r ν) = ε x := by
   have h := (dpTensorFinsuppEquiv B r E).symm_apply_apply (ε x)
   rwa [dpTensorFinsuppEquiv_symm_apply] at h
+
 /-- **Uniqueness of the divided-power monomial expansion**: any finitely-supported family of
 `A`-linear maps `g : E →ₗ[A] ((Fin r → ℕ) →₀ E)` expanding `ε` equals `dpCoeffFinsupp ε`. -/
 theorem dpCoeffFinsupp_unique (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B))
@@ -111,10 +122,12 @@ theorem dpCoeffFinsupp_unique (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (
   ext x ν; have h := congrArg (dpTensorFinsuppEquiv B r E) (hg x)
   rw [← dpTensorFinsuppEquiv_symm_apply, LinearEquiv.apply_symm_apply] at h
   exact DFunLike.congr_fun h ν
+
 /-- Two `A`-linear maps `ε₁, ε₂ : E →ₗ[A] E ⊗[B] Γ_B(B^r)` are equal iff all `dpCoeffOp` match. -/
 theorem ext_dpCoeffOp {ε₁ ε₂ : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)}
     (h : ∀ ν : Fin r → ℕ, dpCoeffOp ε₁ ν = dpCoeffOp ε₂ ν) : ε₁ = ε₂ := by
   ext x; apply (dpTensorFinsuppEquiv B r E).injective; ext ν; exact DFunLike.congr_fun (h ν) x
+
 /-- Evaluating `rid ∘ (id_E ⊗ augmentation)` on `ε x` extracts `dpCoeffOp ε 0 x`. -/
 theorem rid_lTensor_augmentation_apply
     (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) (x : E) :
@@ -127,6 +140,7 @@ theorem rid_lTensor_augmentation_apply
   · rw [Finset.sum_eq_single 0 (fun ν _ hν ↦ by simp [hν]) (fun h ↦ (h h0).elim)]; simp
   · rw [Finset.sum_eq_zero fun ν hν ↦ by simp [show ν ≠ 0 from fun h ↦ h0 (h ▸ hν)]]
     exact (Finsupp.notMem_support_iff.mp h0).symm
+
 /-- **Intrinsic counit characterization**: `(rid_B ∘ (id_E ⊗ augmentation)) ∘ ε = id_E` iff
 `dpCoeffOp ε 0 = 1`. -/
 theorem counit_iff_dpCoeffOp_zero (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) :
@@ -134,9 +148,11 @@ theorem counit_iff_dpCoeffOp_zero (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra
       (LinearMap.lTensor E (augmentation B (Fin r → B)).toLinearMap (ε x)) = x) ↔
       dpCoeffOp ε 0 = 1 := by
   simp only [rid_lTensor_augmentation_apply, LinearMap.ext_iff, one_apply_eq_self]
+
 private def dpPairBasis : Module.Basis ((Fin r → ℕ) × (Fin r → ℕ)) B
       (DividedPowerAlgebra B (Fin r → B) ⊗[B] DividedPowerAlgebra B (Fin r → B)) :=
   (dpMonomialBasis B r).tensorProduct (dpMonomialBasis B r)
+
 private lemma dpPairEquiv_tmul (y : E) (μ ν : Fin r → ℕ) :
     TensorProduct.equivFinsuppOfBasisRight (dpPairBasis (B := B) (r := r))
       (y ⊗ₜ[B] (coordDpMonomial B r μ ⊗ₜ[B] coordDpMonomial B r ν)) = Finsupp.single (μ, ν) y := by
@@ -146,6 +162,7 @@ private lemma dpPairEquiv_tmul (y : E) (μ ν : Fin r → ℕ) :
   rcases eq_or_ne μ μ' with rfl | hμ
   · rcases eq_or_ne ν ν' with rfl | hν <;> simp [*]
   · simp [hμ]
+
 private lemma dpPairEquiv_lTensor_logComul_apply
     (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) (x : E) (μ ν : Fin r → ℕ) :
     TensorProduct.equivFinsuppOfBasisRight (dpPairBasis (B := B) (r := r))
@@ -194,6 +211,7 @@ private lemma dpPairEquiv_lTensor_logComul_apply
   rw [Fintype.mem_piFinset] at hlam; push Not at hlam; obtain ⟨i, hi⟩ := hlam
   rw [Finset.mem_range, not_lt] at hi
   rw [Finset.prod_eq_zero (Finset.mem_univ i) (Nat.logHPDConst_eq_zero_of_add_lt hi), zero_smul]
+
 private lemma dpPairEquiv_rhs_apply
     (ε : E →ₗ[A] E ⊗[B] DividedPowerAlgebra B (Fin r → B)) (x : E) (μ ν : Fin r → ℕ) :
     TensorProduct.equivFinsuppOfBasisRight (dpPairBasis (B := B) (r := r))
@@ -216,6 +234,7 @@ private lemma dpPairEquiv_rhs_apply
   · rw [Finset.sum_eq_zero fun ν' hν' ↦ Finset.sum_eq_zero fun _ _ ↦ by
         simp [show ν' ≠ ν from fun h ↦ hν (h ▸ hν')],
       show dpCoeffOp ε ν x = 0 from Finsupp.notMem_support_iff.mp hν, map_zero]
+
 /-- **Logarithmic HPD cocycle characterization**: `(id_E ⊗ Δ_log) ∘ ε` matches the iterated basis
 expansion `∑_{μ, ν} D_μ(D_ν x) ⊗ₜ e^[μ] ⊗ₜ e^[ν]` if and only if the coordinate operators
 satisfy `D_μ * D_ν = ∑ λ, (∏ i, logHPDConst (μ i) (ν i) (λ i)) • D_λ` for all `μ, ν : Fin r → ℕ`. -/
@@ -249,12 +268,14 @@ private def coordDerivLinear (i : Fin r) :
     AddMonoidAlgebra A (Fin r → ℕ) →ₗ[A] AddMonoidAlgebra A (Fin r → ℕ) := LinearMap.comp
     (Finsupp.lsum A (M := A) fun m : Fin r → ℕ ↦ (m i : ℕ) • AddMonoidAlgebra.lsingle (R := A) m)
     (AddMonoidAlgebra.coeffLinearEquiv A (S := A) (M := Fin r → ℕ)).toLinearMap
+
 private lemma coordDerivLinear_single (i : Fin r) (m : Fin r → ℕ) (a : A) :
     coordDerivLinear A r i (single m a) = m i • single m a := by
   rw [coordDerivLinear, LinearMap.comp_apply]
   change (Finsupp.lsum A (M := A) fun n : Fin r → ℕ ↦
       (n i : ℕ) • AddMonoidAlgebra.lsingle (R := A) n) (Finsupp.single m a) = m i • single m a
   rw [Finsupp.lsum_single, LinearMap.smul_apply, lsingle_apply]
+
 /-- `i`-th coordinate logarithmic derivation `θ_i : A[ℕ^r] → A[ℕ^r]` sending `x^m ↦ m_i x^m`. -/
 def coordLogDeriv (i : Fin r) :
     Derivation A (AddMonoidAlgebra A (Fin r → ℕ)) (AddMonoidAlgebra A (Fin r → ℕ)) where
@@ -277,16 +298,19 @@ def coordLogDeriv (i : Fin r) :
         simp only [single_mul_single, coordDerivLinear_single, Pi.add_apply, smul_eq_mul,
           mul_smul_comm, add_smul, mul_comm a₂ a₁, add_comm m₂ m₁]
         exact add_comm _ _
+
 /-- Action of `coordLogDeriv A r i` on a monomial `single m a` scales by the `i`-th exponent
 `m i`. -/
 @[simp, grind =] theorem coordLogDeriv_single (i : Fin r) (m : Fin r → ℕ) (a : A) :
     coordLogDeriv A r i (single m a) = m i • single m a := coordDerivLinear_single A r i m a
+
 /-- Action of `coordLogDeriv A r i` on a coordinate monomial `a x_j` fixes `a x_j` when `j = i`
 and vanishes otherwise. -/
 @[grind =] theorem coordLogDeriv_single_piSingle (i j : Fin r) (a : A) :
     coordLogDeriv A r i (single (Pi.single j (1 : ℕ)) a) =
       if j = i then single (Pi.single j (1 : ℕ)) a else 0 := by
   rw [coordLogDeriv_single]; rcases eq_or_ne j i with rfl | hne <;> simp [*]
+
 /-- Pairwise commutation `[θ_i, θ_j] = 0` of the coordinate logarithmic derivations. -/
 theorem commute_coordLogDeriv (i j : Fin r) :
     Commute (coordLogDeriv A r i).toLinearMap (coordLogDeriv A r j).toLinearMap := by
@@ -299,6 +323,7 @@ theorem commute_coordLogDeriv (i j : Fin r) :
       coordLogDeriv A r j (coordLogDeriv A r i (single m a))
     rw [coordLogDeriv_single A r j, map_nsmul, coordLogDeriv_single A r i,
       map_nsmul, coordLogDeriv_single A r j, smul_comm (m i)]
+
 /-- Decomposition `D b = ∑ i, θ_i(b) • coordinateBasis A r i` of the universal logarithmic Kähler
 differential on `(A[ℕ^r], ℕ^r)` over `(A, 1)`. -/
 theorem logKaehlerD_eq_sum_coordLogDeriv (b : AddMonoidAlgebra A (Fin r → ℕ)) :
@@ -339,6 +364,7 @@ theorem logKaehlerD_eq_sum_coordLogDeriv (b : AddMonoidAlgebra A (Fin r → ℕ)
     rw [coordLogDeriv_single, smul_comm (single m a) (m i),
       ← Nat.cast_smul_eq_nsmul (AddMonoidAlgebra A (Fin r → ℕ)) (m i),
       ← Nat.cast_smul_eq_nsmul (AddMonoidAlgebra A (Fin r → ℕ)) (m i), smul_assoc]
+
 private def hpdRightMonoidHom : Multiplicative (Fin r → ℕ) →*
       DividedPowerAlgebra (AddMonoidAlgebra A (Fin r → ℕ))
         (Fin r → AddMonoidAlgebra A (Fin r → ℕ)) where
@@ -348,12 +374,14 @@ private def hpdRightMonoidHom : Multiplicative (Fin r → ℕ) →*
         (Pi.single i (1 : AddMonoidAlgebra A (Fin r → ℕ))))) ^ (m.toAdd i)
   map_one' := by simp [toAdd_one]
   map_mul' x y := by simp only [toAdd_mul, Pi.add_apply, pow_add, Finset.prod_mul_distrib]
+
 /-- Right HPD algebra homomorphism `p₂ : A[ℕ^r] →ₐ[A] Γ_B(B^r)` sending each coordinate generator
 `x_i = single (Pi.single i 1) 1` to `x_i • (1 + dp B 1 (Pi.single i 1))`. -/
 def hpdRightAlgHom : AddMonoidAlgebra A (Fin r → ℕ) →ₐ[A]
       DividedPowerAlgebra (AddMonoidAlgebra A (Fin r → ℕ))
         (Fin r → AddMonoidAlgebra A (Fin r → ℕ)) :=
   AddMonoidAlgebra.lift A _ (Fin r → ℕ) (hpdRightMonoidHom A r)
+
 /-- Value of `hpdRightAlgHom A r` on a monomial `single m a`. -/
 @[simp, grind =] theorem hpdRightAlgHom_single (m : Fin r → ℕ) (a : A) :
     hpdRightAlgHom A r (single m a) = a • ∏ i : Fin r,
@@ -361,10 +389,12 @@ def hpdRightAlgHom : AddMonoidAlgebra A (Fin r → ℕ) →ₐ[A]
           (1 + DividedPowerAlgebra.dp (AddMonoidAlgebra A (Fin r → ℕ)) 1
             (Pi.single i (1 : AddMonoidAlgebra A (Fin r → ℕ))))) ^ (m i) :=
   AddMonoidAlgebra.lift_single (hpdRightMonoidHom A r) m a
+
 /-- `hpdRightAlgHom A r` maps constant monomials `single 0 a` to `algebraMap A _ a`. -/
 @[grind =] theorem hpdRightAlgHom_single_zero (a : A) :
     hpdRightAlgHom A r (single 0 a) = algebraMap A _ a := by
   rw [hpdRightAlgHom_single]; simp [Algebra.algebraMap_eq_smul_one]
+
 /-- `hpdRightAlgHom A r` maps the `i`-th coordinate generator `x_i` to `x_i • (1 + γ_1(e_i))`. -/
 @[grind =] theorem hpdRightAlgHom_single_piSingle_one (i : Fin r) :
     hpdRightAlgHom A r (single (Pi.single (M := fun _ : Fin r ↦ ℕ) i 1) (1 : A)) =
@@ -375,6 +405,7 @@ def hpdRightAlgHom : AddMonoidAlgebra A (Fin r → ℕ) →ₐ[A]
   · simp [Algebra.smul_def]
   · intro j _ hne; rw [Pi.single_eq_of_ne (M := fun _ : Fin r ↦ ℕ) hne, pow_zero]
   · intro hi; exact (hi (Finset.mem_univ i)).elim
+
 /-- Counit compatibility `augmentation ∘ p₂ = id` on `B = AddMonoidAlgebra A (Fin r → ℕ)`. -/
 @[simp, grind =] theorem augmentation_hpdRightAlgHom (b : AddMonoidAlgebra A (Fin r → ℕ)) :
     DividedPowerAlgebra.augmentation (AddMonoidAlgebra A (Fin r → ℕ))
@@ -429,6 +460,7 @@ structure LogHPDStratification [IsScalarTower A (AddMonoidAlgebra A (Fin r → �
         w ⊗ₜ[AddMonoidAlgebra A (Fin r → ℕ)]
           (DividedPowerAlgebra.coordDpMonomial (AddMonoidAlgebra A (Fin r → ℕ)) r μ ⊗ₜ
             DividedPowerAlgebra.coordDpMonomial (AddMonoidAlgebra A (Fin r → ℕ)) r ν)
+
 /-- **Logarithmic connection** on a module `E` over `(A[ℕ^r], ℕ^r)` over `(A, 1)`: a tuple of
 `A`-linear coordinate operators `∇_i : E →ₗ[A] E` satisfying the logarithmic Leibniz rule. -/
 @[ext]
@@ -446,17 +478,21 @@ variable {A : Type*} [CommRing A] {r : ℕ} {E : Type*} [AddCommGroup E] [Module
 /-- `ν`-th coordinate operator `D_ν : E →ₗ[A] E` of a logarithmic HPD-stratification `ε`. -/
 def coeffOp (ε : LogHPDStratification A r E) (ν : Fin r → ℕ) : Module.End A E :=
   DividedPowerAlgebra.dpCoeffOp ε.toLinearMap ν
+
 /-- Definitional equation for `LogHPDStratification.coeffOp`. -/
 theorem coeffOp_def (ε : LogHPDStratification A r E) (ν : Fin r → ℕ) :
     ε.coeffOp ν = DividedPowerAlgebra.dpCoeffOp ε.toLinearMap ν := by rfl
+
 /-- The zeroth coordinate operator of a logarithmic HPD-stratification is the identity. -/
 @[simp, grind =] theorem coeffOp_zero (ε : LogHPDStratification A r E) : ε.coeffOp 0 = 1 :=
   (DividedPowerAlgebra.counit_iff_dpCoeffOp_zero ε.toLinearMap).mp ε.counit
+
 /-- Operator product expansion of `ε.coeffOp` from the logarithmic HPD cocycle law. -/
 theorem coeffOp_mul (ε : LogHPDStratification A r E) (μ ν : Fin r → ℕ) : ε.coeffOp μ * ε.coeffOp ν =
       ∑ lam ∈ Fintype.piFinset (fun i : Fin r ↦ Finset.range (μ i + ν i + 1)),
         (∏ i : Fin r, Nat.logHPDConst (μ i) (ν i) (lam i)) • ε.coeffOp lam :=
   (DividedPowerAlgebra.cocycle_iff_dpCoeffOp_comp ε.toLinearMap).mp ε.cocycle μ ν
+
 /-- Pairwise commutation `[D_μ, D_ν] = 0` of all coordinate operators of `ε`. -/
 theorem commute_coeffOp (ε : LogHPDStratification A r E) (μ ν : Fin r → ℕ) :
     Commute (ε.coeffOp μ) (ε.coeffOp ν) := by
@@ -479,6 +515,7 @@ def diffTensorCoordEquiv : (E ⊗[AddMonoidAlgebra A (Fin r → ℕ)]
       (Fin r → E) :=
   (TensorProduct.equivFinsuppOfBasisRight (LogKaehlerDifferential.coordinateBasis A r)).trans
     (Finsupp.linearEquivFunOnFinite (AddMonoidAlgebra A (Fin r → ℕ)) E (Fin r))
+
 /-- Evaluating `diffTensorCoordEquiv` on `y ⊗ₜ dlog(x_i)` yields `Pi.single i y`. -/
 @[simp, grind =] theorem diffTensorCoordEquiv_tmul_dlog_single (y : E) (i : Fin r) :
     diffTensorCoordEquiv A r E
@@ -491,6 +528,7 @@ def diffTensorCoordEquiv : (E ⊗[AddMonoidAlgebra A (Fin r → ℕ)]
   simp only [diffTensorCoordEquiv, LinearEquiv.trans_apply, Finsupp.linearEquivFunOnFinite_apply,
     TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, Module.Basis.repr_self]
   rcases eq_or_ne i j with rfl | hne <;> simp [*]
+
 /-- Evaluating `diffTensorCoordEquiv` on `y ⊗ₜ coordinateBasis A r i` yields `Pi.single i y`. -/
 @[grind =] theorem diffTensorCoordEquiv_tmul_coordinateBasis (y : E) (i : Fin r) :
     diffTensorCoordEquiv A r E (y ⊗ₜ LogKaehlerDifferential.coordinateBasis A r i) =
@@ -499,6 +537,7 @@ def diffTensorCoordEquiv : (E ⊗[AddMonoidAlgebra A (Fin r → ℕ)]
   simp only [diffTensorCoordEquiv, LinearEquiv.trans_apply, Finsupp.linearEquivFunOnFinite_apply,
     TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, Module.Basis.repr_self]
   rcases eq_or_ne i j with rfl | hne <;> simp [*]
+
 /-- Inverse expansion `(diffTensorCoordEquiv A r E).symm v = ∑ i, v i ⊗ₜ dlog(x_i)`. -/
 @[simp, grind =] theorem diffTensorCoordEquiv_symm_apply (v : Fin r → E) :
     (diffTensorCoordEquiv A r E).symm v =
@@ -550,11 +589,13 @@ def equivDifferentialConnection : LogConnection A r E ≃
     ext y; apply (diffTensorCoordEquiv A r E).injective; ext i
     simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_coe,
       Function.comp_apply, LinearEquiv.apply_symm_apply, LinearMap.pi_apply, LinearMap.proj_apply]
+
 /-- Formula for the differential logarithmic connection associated to `conn`. -/
 @[simp, grind =] theorem equivDifferentialConnection_apply (conn : LogConnection A r E) (y : E) :
     (equivDifferentialConnection A r E conn).1 y =
       ∑ i : Fin r, conn.coordOp i y ⊗ₜ LogKaehlerDifferential.coordinateBasis A r i :=
   diffTensorCoordEquiv_symm_apply A r E fun i ↦ conn.coordOp i y
+
 /-- Formula for the `i`-th coordinate operator recovered from a differential logarithmic
 connection `D_diff`. -/
 @[simp, grind =] theorem equivDifferentialConnection_symm_coordOp
@@ -575,13 +616,16 @@ variable {A : Type*} [CommRing A] {r : ℕ} {E : Type*} [AddCommGroup E] [Module
 /-- Integrability (flatness) of a logarithmic connection: `[∇_i, ∇_j] = 0` for all `i, j`. -/
 def IsIntegrable (conn : LogConnection A r E) : Prop :=
   ∀ i j : Fin r, Commute (conn.coordOp i) (conn.coordOp j)
+
 /-- Unfolding equivalence for `LogConnection.IsIntegrable`. -/
 @[grind =] theorem isIntegrable_iff (conn : LogConnection A r E) :
     conn.IsIntegrable ↔ ∀ i j : Fin r, Commute (conn.coordOp i) (conn.coordOp j) := by rfl
+
 /-- Quasi-nilpotence of a logarithmic connection: for every `y : E` and `i : Fin r`, some falling
 factorial `(∇_i)_N` annihilates `y`. -/
 def IsQuasiNilpotent (conn : LogConnection A r E) : Prop :=
   ∀ (y : E) (i : Fin r), ∃ N : ℕ, (conn.coordOp i).descPochhammerEndo N y = 0
+
 /-- Unfolding equivalence for `LogConnection.IsQuasiNilpotent`. -/
 @[grind =] theorem isQuasiNilpotent_iff (conn : LogConnection A r E) : conn.IsQuasiNilpotent ↔
       ∀ (y : E) (i : Fin r), ∃ N : ℕ, (conn.coordOp i).descPochhammerEndo N y = 0 := by rfl

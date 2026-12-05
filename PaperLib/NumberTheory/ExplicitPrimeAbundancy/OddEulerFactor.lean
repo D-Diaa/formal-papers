@@ -124,8 +124,11 @@ theorem Perfect.eq_of_dvd_of_two_le_abundancyIndex {d n : ℕ} (hp : n.Perfect) 
     (hp.deficient_of_mem_properDivisors (mem_properDivisors.mpr ⟨hd, hd_lt⟩))
 
 private lemma prime_13 : Nat.Prime 13 := by decide
+
 private lemma prime_17 : Nat.Prime 17 := by decide
+
 private lemma prime_19 : Nat.Prime 19 := by decide
+
 private lemma prime_61 : Nat.Prime 61 := by decide
 
 private lemma coprime_pow_of_ne {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :

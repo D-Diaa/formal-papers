@@ -63,10 +63,14 @@ private lemma deriv_smoothTransition_zero_of_one_le {t : ℝ} (ht : 1 ≤ t) :
 
 private noncomputable def innerRampPos (k δ t : ℝ) : ℝ :=
   Real.smoothTransition ((t - (k - δ)) / δ)
+
 private noncomputable def posCutoff (k t : ℝ) : ℝ := Real.smoothTransition (2 * t / k)
+
 private noncomputable def hPos (k δ t : ℝ) : ℝ := posCutoff k t * (1 - innerRampPos k δ t)
+
 private noncomputable def innerPlateau (k δ t : ℝ) : ℝ :=
   1 - innerRampPos k δ t - innerRampPos k δ (-t)
+
 private noncomputable def stepSeq (k : ℝ) (m : ℕ) : ℝ := k / (4 * ((m : ℝ) + 1))
 
 private lemma stepSeq_pos {k : ℝ} (hk : 0 < k) (m : ℕ) : 0 < stepSeq k m := by

@@ -1102,7 +1102,9 @@ private lemma sort_of_list_sortedGE {l : List ℕ} (hs : l.SortedGE) :
     (fun _ _ _ _ h1 h2 ↦ le_antisymm h2 h1) (Multiset.pairwise_sort _ (· ≥ ·)) hs.pairwise
 
 private def part31 : (2 * 2).Partition := ⟨([3, 1] : List ℕ), by decide, by decide⟩
+
 private def part41 : (2 * 2 + 1).Partition := ⟨([4, 1] : List ℕ), by decide, by decide⟩
+
 private def part311 : (2 * 2 + 1).Partition := ⟨([3, 1, 1] : List ℕ), by decide, by decide⟩
 
 private lemma part31_isPolarizationC : part31.IsPolarizationC 1 := by

@@ -94,9 +94,11 @@ variable {ι : Type*} {E : ι → Type*} [∀ i, SMul ℝ (E i)]
 /-- Coordinatewise anisotropic dilation `(δ_t^a x)_i = (t ^ a i) • x i` on `∀ i, E i`. -/
 noncomputable def anisotropicDilate (a : ι → ℝ) (t : ℝ) (x : ∀ i, E i) : ∀ i, E i :=
   fun i ↦ (t ^ a i) • x i
+
 /-- Explicit unfolding formula for `PaperLib.NormedSpace.anisotropicDilate`. -/
 theorem anisotropicDilate_def (a : ι → ℝ) (t : ℝ) (x : ∀ i, E i) :
     anisotropicDilate a t x = fun i ↦ (t ^ a i) • x i := by rfl
+
 /-- Coordinate evaluation `(δ_t^a x)_i = (t ^ a i) • x i` of `anisotropicDilate`. -/
 @[simp, grind =] theorem anisotropicDilate_apply (a : ι → ℝ) (t : ℝ) (x : ∀ i, E i) (i : ι) :
     anisotropicDilate a t x i = (t ^ a i) • x i := by rfl
@@ -120,16 +122,19 @@ theorem anisotropicDilate_mul_of_pos (a : ι → ℝ) {s t : ℝ} (hs : 0 < s) (
     (x : ∀ i, E i) :
     anisotropicDilate a (s * t) x = anisotropicDilate a s (anisotropicDilate a t x) :=
   anisotropicDilate_mul_of_nonneg a hs.le ht.le x
+
 /-- Left inverse identity `δ_{t⁻¹}^a (δ_t^a x) = x` for `0 < t`. -/
 theorem anisotropicDilate_inv_cancel_left (a : ι → ℝ) {t : ℝ} (ht : 0 < t) (x : ∀ i, E i) :
     anisotropicDilate a t⁻¹ (anisotropicDilate a t x) = x := by
   rw [← anisotropicDilate_mul_of_pos a (inv_pos.mpr ht) ht, inv_mul_cancel₀ ht.ne',
     anisotropicDilate_one]
+
 /-- Right inverse identity `δ_t^a (δ_{t⁻¹}^a x) = x` for `0 < t`. -/
 theorem anisotropicDilate_inv_cancel (a : ι → ℝ) {t : ℝ} (ht : 0 < t) (x : ∀ i, E i) :
     anisotropicDilate a t (anisotropicDilate a t⁻¹ x) = x := by
   rw [← anisotropicDilate_mul_of_pos a ht (inv_pos.mpr ht), mul_inv_cancel₀ ht.ne',
     anisotropicDilate_one]
+
 /-- For `0 < t`, the anisotropic dilation `δ_t^a` is bijective on `∀ i, E i`. -/
 theorem anisotropicDilate_bijective (a : ι → ℝ) {t : ℝ} (ht : 0 < t) :
     Function.Bijective (anisotropicDilate (E := E) a t) :=
@@ -147,10 +152,12 @@ variable {ι : Type*} {E : ι → Type*} [∀ i, AddCommMonoid (E i)] [∀ i, Mo
 /-- When all dilation exponents are strictly positive, `δ_0^a = 0`. -/
 theorem anisotropicDilate_zero_of_pos {a : ι → ℝ} (ha : ∀ i, 0 < a i) (x : ∀ i, E i) :
     anisotropicDilate a 0 x = 0 := by ext i; simp [Real.zero_rpow (ha i).ne']
+
 /-- Additivity of `anisotropicDilate a t` in the vector argument. -/
 theorem anisotropicDilate_add (a : ι → ℝ) (t : ℝ) (x y : ∀ i, E i) :
     anisotropicDilate a t (x + y) = anisotropicDilate a t x + anisotropicDilate a t y :=
   funext fun i ↦ smul_add (t ^ a i) (x i) (y i)
+
 /-- `ℝ`-linearity (scalar homogeneity) of `anisotropicDilate a t` in the vector argument. -/
 theorem anisotropicDilate_smul (a : ι → ℝ) (t c : ℝ) (x : ∀ i, E i) :
     anisotropicDilate a t (c • x) = c • anisotropicDilate a t x :=
@@ -160,12 +167,15 @@ theorem anisotropicDilate_smul (a : ι → ℝ) (t c : ℝ) (x : ∀ i, E i) :
 noncomputable def anisotropicDilateLM (a : ι → ℝ) (t : ℝ) : (∀ i, E i) →ₗ[ℝ] (∀ i, E i) :=
   { toFun := anisotropicDilate a t, map_add' := anisotropicDilate_add a t,
     map_smul' := anisotropicDilate_smul a t }
+
 /-- The underlying function of `anisotropicDilateLM a t` is `anisotropicDilate a t`. -/
 theorem anisotropicDilateLM_def (a : ι → ℝ) (t : ℝ) :
     (anisotropicDilateLM a t : (∀ i, E i) → ∀ i, E i) = anisotropicDilate a t := by rfl
+
 /-- Pointwise evaluation of `anisotropicDilateLM a t` agrees with `anisotropicDilate a t`. -/
 @[simp, grind =] theorem anisotropicDilateLM_apply (a : ι → ℝ) (t : ℝ) (x : ∀ i, E i) :
     anisotropicDilateLM a t x = anisotropicDilate a t x := by rfl
+
 /-- At `t = 1`, `anisotropicDilateLM a 1` is the identity linear map. -/
 @[simp] theorem anisotropicDilateLM_one (a : ι → ℝ) :
     anisotropicDilateLM (E := E) a 1 = LinearMap.id := by ext x i; simp
@@ -177,18 +187,23 @@ noncomputable def anisotropicDilateEquiv (a : ι → ℝ) {t : ℝ} (ht : 0 < t)
   invFun := anisotropicDilate a t⁻¹
   left_inv := anisotropicDilate_inv_cancel_left a ht
   right_inv := anisotropicDilate_inv_cancel a ht
+
 /-- The underlying function of `anisotropicDilateEquiv a ht` is `anisotropicDilate a t`. -/
 theorem anisotropicDilateEquiv_def (a : ι → ℝ) {t : ℝ} (ht : 0 < t) :
     (anisotropicDilateEquiv a ht : (∀ i, E i) → ∀ i, E i) = anisotropicDilate a t := by rfl
+
 /-- Forward evaluation of `anisotropicDilateEquiv a ht` agrees with `anisotropicDilate a t`. -/
 @[simp, grind =] theorem anisotropicDilateEquiv_apply (a : ι → ℝ) {t : ℝ} (ht : 0 < t)
     (x : ∀ i, E i) : anisotropicDilateEquiv a ht x = anisotropicDilate a t x := by rfl
+
 /-- Inverse evaluation of `anisotropicDilateEquiv a ht` agrees with `anisotropicDilate a t⁻¹`. -/
 @[simp, grind =] theorem anisotropicDilateEquiv_symm_apply (a : ι → ℝ) {t : ℝ} (ht : 0 < t)
     (x : ∀ i, E i) : (anisotropicDilateEquiv a ht).symm x = anisotropicDilate a t⁻¹ x := by rfl
+
 /-- At `t = 1`, `anisotropicDilateEquiv a one_pos` is the identity linear equivalence. -/
 @[simp] theorem anisotropicDilateEquiv_one (a : ι → ℝ) :
     anisotropicDilateEquiv (E := E) a one_pos = LinearEquiv.refl ℝ (∀ i, E i) := by ext x i; simp
+
 /-- Composition of `anisotropicDilateEquiv` at positive scales `s, t > 0` multiplies scales. -/
 theorem anisotropicDilateEquiv_trans (a : ι → ℝ) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     (anisotropicDilateEquiv (E := E) a ht).trans (anisotropicDilateEquiv a hs) =
@@ -202,6 +217,7 @@ variable {ι : Type*} {E : ι → Type*} [∀ i, AddCommGroup (E i)] [∀ i, Mod
 /-- Anisotropic dilation commutes with negation. -/
 theorem anisotropicDilate_neg (a : ι → ℝ) (t : ℝ) (x : ∀ i, E i) :
     anisotropicDilate a t (-x) = -anisotropicDilate a t x := map_neg (anisotropicDilateLM a t) x
+
 /-- Anisotropic dilation distributes over subtraction. -/
 theorem anisotropicDilate_sub (a : ι → ℝ) (t : ℝ) (x y : ∀ i, E i) :
     anisotropicDilate a t (x - y) = anisotropicDilate a t x - anisotropicDilate a t y :=
@@ -218,19 +234,24 @@ noncomputable def anisotropicDilateCLE (a : ι → ℝ) {t : ℝ} (ht : 0 < t) :
   toLinearEquiv := anisotropicDilateEquiv a ht
   continuous_toFun := continuous_pi fun i ↦ (continuous_apply i).const_smul (t ^ a i)
   continuous_invFun := continuous_pi fun i ↦ (continuous_apply i).const_smul (t⁻¹ ^ a i)
+
 /-- The underlying function of `anisotropicDilateCLE a ht` is `anisotropicDilate a t`. -/
 theorem anisotropicDilateCLE_def (a : ι → ℝ) {t : ℝ} (ht : 0 < t) :
     (anisotropicDilateCLE a ht : (∀ i, E i) → ∀ i, E i) = anisotropicDilate a t := by rfl
+
 /-- Forward evaluation of `anisotropicDilateCLE a ht` agrees with `anisotropicDilate a t`. -/
 @[simp, grind =] theorem anisotropicDilateCLE_apply (a : ι → ℝ) {t : ℝ} (ht : 0 < t)
     (x : ∀ i, E i) : anisotropicDilateCLE a ht x = anisotropicDilate a t x := by rfl
+
 /-- Inverse evaluation of `anisotropicDilateCLE a ht` agrees with `anisotropicDilate a t⁻¹`. -/
 @[simp, grind =] theorem anisotropicDilateCLE_symm_apply (a : ι → ℝ) {t : ℝ} (ht : 0 < t)
     (x : ∀ i, E i) : (anisotropicDilateCLE a ht).symm x = anisotropicDilate a t⁻¹ x := by rfl
+
 /-- At `t = 1`, `anisotropicDilateCLE a one_pos` is the identity continuous linear equivalence. -/
 @[simp] theorem anisotropicDilateCLE_one (a : ι → ℝ) :
     anisotropicDilateCLE (E := E) a one_pos = ContinuousLinearEquiv.refl ℝ (∀ i, E i) := by
   ext x i; simp
+
 /-- Composition of `anisotropicDilateCLE` at positive scales `s, t > 0` multiplies scales. -/
 theorem anisotropicDilateCLE_trans (a : ι → ℝ) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     (anisotropicDilateCLE (E := E) a ht).trans (anisotropicDilateCLE a hs) =
@@ -262,19 +283,23 @@ noncomputable def anisotropicDilatePiLpCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (a 
     (by
       exact norm_toLp_anisotropicDilate_le (Real.iSup_nonneg fun _ ↦ abs_nonneg _)
         fun i ↦ le_ciSup (finite_range (fun j ↦ |t ^ a j|)).bddAbove i)
+
 /-- Unfolding formula for `anisotropicDilatePiLpCLM` via `WithLp.toLp` and `anisotropicDilate`. -/
 theorem anisotropicDilatePiLpCLM_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ) (t : ℝ)
     (x : PiLp p E) :
     anisotropicDilatePiLpCLM p a t x = WithLp.toLp p (anisotropicDilate a t (WithLp.ofLp x)) := by
   rfl
+
 /-- Coordinate evaluation of `anisotropicDilatePiLpCLM p a t` on `PiLp p E`. -/
 @[simp, grind =] theorem anisotropicDilatePiLpCLM_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ)
     (t : ℝ) (x : PiLp p E) (i : ι) : anisotropicDilatePiLpCLM p a t x i = (t ^ a i) • x i := by
   rfl
+
 /-- At `t = 1`, `anisotropicDilatePiLpCLM p a 1` is the identity continuous linear map. -/
 @[simp] theorem anisotropicDilatePiLpCLM_one (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ) :
     anisotropicDilatePiLpCLM (E := E) p a 1 = ContinuousLinearMap.id ℝ (PiLp p E) := by
   ext x i; simp
+
 /-- Multiplicative composition law for `anisotropicDilatePiLpCLM` at positive scales `s, t > 0`. -/
 theorem anisotropicDilatePiLpCLM_mul_of_pos (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
@@ -291,22 +316,27 @@ noncomputable def anisotropicDilatePiLpCLE (p : ℝ≥0∞) [Fact (1 ≤ p)] (a 
       simpa using congr_fun (anisotropicDilate_inv_cancel_left a ht (WithLp.ofLp x)) i)
     (fun x ↦ PiLp.ext fun i ↦ by
       simpa using congr_fun (anisotropicDilate_inv_cancel a ht (WithLp.ofLp x)) i)
+
 /-- Unfolding formula for `anisotropicDilatePiLpCLE` via `anisotropicDilatePiLpCLM`. -/
 theorem anisotropicDilatePiLpCLE_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ) {t : ℝ} (ht : 0 < t)
     (x : PiLp p E) :
     anisotropicDilatePiLpCLE p a ht x = anisotropicDilatePiLpCLM p a t x := by rfl
+
 /-- Forward coordinate evaluation of `anisotropicDilatePiLpCLE p a ht`. -/
 @[simp, grind =] theorem anisotropicDilatePiLpCLE_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ)
     {t : ℝ} (ht : 0 < t) (x : PiLp p E) (i : ι) :
     anisotropicDilatePiLpCLE p a ht x i = (t ^ a i) • x i := by rfl
+
 /-- Inverse coordinate evaluation of `anisotropicDilatePiLpCLE p a ht`. -/
 @[simp, grind =] theorem anisotropicDilatePiLpCLE_symm_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ)
     {t : ℝ} (ht : 0 < t) (x : PiLp p E) (i : ι) :
     (anisotropicDilatePiLpCLE p a ht).symm x i = (t⁻¹ ^ a i) • x i := by rfl
+
 /-- At `t = 1`, `anisotropicDilatePiLpCLE p a one_pos` is the identity automorphism. -/
 @[simp] theorem anisotropicDilatePiLpCLE_one (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ) :
     anisotropicDilatePiLpCLE (E := E) p a one_pos = ContinuousLinearEquiv.refl ℝ (PiLp p E) := by
   ext x i; simp
+
 /-- Composition of `anisotropicDilatePiLpCLE` at positive scales `s, t > 0` multiplies scales. -/
 theorem anisotropicDilatePiLpCLE_trans (p : ℝ≥0∞) [Fact (1 ≤ p)] (a : ι → ℝ)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
@@ -354,9 +384,11 @@ section Euler
 /-- The diagonal anisotropic Euler operator `(A_a x)_i = a i • x i` generating `δ_t^a`. -/
 def anisotropicEulerOp {ι : Type*} {E : ι → Type*} [∀ i, SMul ℝ (E i)]
     (a : ι → ℝ) (x : ∀ i, E i) : ∀ i, E i := fun i ↦ a i • x i
+
 /-- Explicit unfolding formula for `PaperLib.NormedSpace.anisotropicEulerOp`. -/
 theorem anisotropicEulerOp_def {ι : Type*} {E : ι → Type*} [∀ i, SMul ℝ (E i)]
     (a : ι → ℝ) (x : ∀ i, E i) : anisotropicEulerOp a x = fun i ↦ a i • x i := by rfl
+
 /-- Coordinate evaluation `(A_a x)_i = a i • x i` of `anisotropicEulerOp`. -/
 @[simp, grind =] theorem anisotropicEulerOp_apply {ι : Type*} {E : ι → Type*} [∀ i, SMul ℝ (E i)]
     (a : ι → ℝ) (x : ∀ i, E i) (i : ι) : anisotropicEulerOp a x i = a i • x i := by rfl
@@ -368,10 +400,12 @@ def anisotropicEulerOpLM {ι : Type*} {E : ι → Type*}
   { toFun := anisotropicEulerOp a
     map_add' := fun x y ↦ funext fun i ↦ smul_add (a i) (x i) (y i)
     map_smul' := fun c x ↦ funext fun i ↦ smul_comm (a i) c (x i) }
+
 /-- The underlying function of `anisotropicEulerOpLM a` is `anisotropicEulerOp a`. -/
 theorem anisotropicEulerOpLM_def {ι : Type*} {E : ι → Type*}
     [∀ i, AddCommMonoid (E i)] [∀ i, Module ℝ (E i)] (a : ι → ℝ) :
     (anisotropicEulerOpLM a : (∀ i, E i) → ∀ i, E i) = anisotropicEulerOp a := by rfl
+
 /-- Pointwise evaluation of `anisotropicEulerOpLM a` agrees with `anisotropicEulerOp a`. -/
 @[simp, grind =] theorem anisotropicEulerOpLM_apply {ι : Type*} {E : ι → Type*}
     [∀ i, AddCommMonoid (E i)] [∀ i, Module ℝ (E i)] (a : ι → ℝ) (x : ∀ i, E i) :
@@ -410,30 +444,37 @@ variable {ι : Type*} {E : ι → Type*} [∀ i, SMul ℝ (E i)]
 /-- Predicate that `f : (∀ i, E i) → ℝ` obeys `f (δ_t^a x) = t ^ d * f x` for all `t > 0`, `x`. -/
 def IsAnisotropicHomogeneous (a : ι → ℝ) (d : ℝ) (f : (∀ i, E i) → ℝ) : Prop :=
   ∀ ⦃t : ℝ⦄, 0 < t → ∀ x, f (anisotropicDilate a t x) = t ^ d * f x
+
 /-- Unfolding equivalence for `PaperLib.NormedSpace.IsAnisotropicHomogeneous`. -/
 @[grind =] theorem isAnisotropicHomogeneous_iff {a : ι → ℝ} {d : ℝ} {f : (∀ i, E i) → ℝ} :
     IsAnisotropicHomogeneous a d f ↔
       ∀ ⦃t : ℝ⦄, 0 < t → ∀ x, f (anisotropicDilate a t x) = t ^ d * f x := Iff.rfl
+
 /-- The zero functional is `a`-anisotropically homogeneous of every degree `d`. -/
 theorem isAnisotropicHomogeneous_zero (a : ι → ℝ) (d : ℝ) :
     IsAnisotropicHomogeneous a d (0 : (∀ i, E i) → ℝ) := fun _ _ _ ↦ by simp
+
 /-- Every constant functional is `a`-anisotropically homogeneous of degree `0`. -/
 theorem isAnisotropicHomogeneous_const (a : ι → ℝ) (c : ℝ) :
     IsAnisotropicHomogeneous a 0 (Function.const (∀ i, E i) c) := fun _ _ _ ↦ by simp
+
 /-- The sum of two degree-`d` `a`-anisotropically homogeneous functionals has degree `d`. -/
 theorem IsAnisotropicHomogeneous.add {a : ι → ℝ} {d : ℝ} {f g : (∀ i, E i) → ℝ}
     (hf : IsAnisotropicHomogeneous a d f) (hg : IsAnisotropicHomogeneous a d g) :
     IsAnisotropicHomogeneous a d (f + g) := fun _ ht x ↦ by
   simp [Pi.add_apply, hf ht x, hg ht x, mul_add]
+
 /-- A scalar multiple of a degree-`d` `a`-anisotropically homogeneous functional has degree `d`. -/
 theorem IsAnisotropicHomogeneous.smul {a : ι → ℝ} {d : ℝ} {f : (∀ i, E i) → ℝ} (c : ℝ)
     (hf : IsAnisotropicHomogeneous a d f) : IsAnisotropicHomogeneous a d (c • f) := fun _ ht x ↦ by
   simp only [Pi.smul_apply, smul_eq_mul, hf ht x]; ring
+
 /-- The product of `a`-anisotropically homogeneous functionals adds their degrees. -/
 theorem IsAnisotropicHomogeneous.mul {a : ι → ℝ} {d₁ d₂ : ℝ} {f g : (∀ i, E i) → ℝ}
     (hf : IsAnisotropicHomogeneous a d₁ f) (hg : IsAnisotropicHomogeneous a d₂ g) :
     IsAnisotropicHomogeneous a (d₁ + d₂) (f * g) := fun _ ht x ↦ by
   simp only [Pi.mul_apply, hf ht x, hg ht x, Real.rpow_add ht]; ring
+
 /-- Raising a nonnegative degree-`d` homogeneous functional to power `c` gives degree `c * d`. -/
 theorem IsAnisotropicHomogeneous.rpow {a : ι → ℝ} {d : ℝ} {f : (∀ i, E i) → ℝ}
     (hf : IsAnisotropicHomogeneous a d f) (hnonneg : ∀ x, 0 ≤ f x) (c : ℝ) :
@@ -455,6 +496,7 @@ section ExplicitGauge
 noncomputable def weightedAnisotropicGauge {ι : Type*} [Fintype ι] {E : ι → Type*}
     [∀ i, Norm (E i)] (p : ℝ≥0∞) (w a : ι → ℝ) (x : ∀ i, E i) : ℝ :=
   ‖WithLp.toLp p (fun i ↦ w i * ‖x i‖ ^ (a i)⁻¹)‖
+
 /-- Explicit unfolding formula for `PaperLib.NormedSpace.weightedAnisotropicGauge`. -/
 @[grind =] theorem weightedAnisotropicGauge_def {ι : Type*} [Fintype ι] {E : ι → Type*}
     [∀ i, Norm (E i)] (p : ℝ≥0∞) (w a : ι → ℝ) (x : ∀ i, E i) :
@@ -532,6 +574,7 @@ section CalderonTorchinsky
 noncomputable def calderonTorchinskyProfile {ι : Type*} [Fintype ι] {E : ι → Type*}
     [∀ i, Norm (E i)] (w a q : ι → ℝ) (x : ∀ i, E i) (ρ : ℝ) : ℝ :=
   ∑ i, w i * (‖x i‖ / ρ ^ a i) ^ q i
+
 /-- Evaluation formula for `PaperLib.NormedSpace.calderonTorchinskyProfile`. -/
 @[simp, grind =] theorem calderonTorchinskyProfile_apply {ι : Type*} [Fintype ι] {E : ι → Type*}
     [∀ i, Norm (E i)] (w a q : ι → ℝ) (x : ∀ i, E i) (ρ : ℝ) :
@@ -621,6 +664,7 @@ noncomputable def calderonTorchinskyGauge {ι : Type*} [Fintype ι] {E : ι → 
   classical
   exact if h : (∃ i, 0 < ‖x i‖) ∧ ∃ ρ : ℝ, 0 < ρ ∧ calderonTorchinskyProfile w a q x ρ = 1 then
     Classical.choose h.2 else 0
+
 /-- Explicit unfolding formula for `PaperLib.NormedSpace.calderonTorchinskyGauge`. -/
 theorem calderonTorchinskyGauge_def {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ i, Norm (E i)]
     (w a q : ι → ℝ) (x : ∀ i, E i) : calderonTorchinskyGauge w a q x = by
@@ -648,6 +692,7 @@ theorem calderonTorchinskyGauge_nonneg (w a q : ι → ℝ) (x : ∀ i, E i) :
   classical rw [calderonTorchinskyGauge_def]; split_ifs with h
   · exact (Classical.choose_spec h.2).1.le
   · exact le_rfl
+
 /-- `calderonTorchinskyGauge` depends on `x` only through the coordinate norms `i ↦ ‖x i‖`. -/
 theorem calderonTorchinskyGauge_congr_norm (w a q : ι → ℝ) {x y : ∀ i, E i}
     (hxy : ∀ i, ‖x i‖ = ‖y i‖) :
@@ -672,17 +717,20 @@ private lemma calderonTorchinskyGauge_spec_of_exists_norm_pos {w a q : ι → �
   have hcond : (∃ i, 0 < ‖x i‖) ∧ ∃ ρ : ℝ, 0 < ρ ∧ calderonTorchinskyProfile w a q x ρ = 1 :=
     ⟨hx, ρ, hρ⟩
   simp only [calderonTorchinskyGauge_def, hcond]; exact Classical.choose_spec hcond.2
+
 /-- Strict positivity of `calderonTorchinskyGauge w a q x` when some coordinate has `0 < ‖x i‖`. -/
 theorem calderonTorchinskyGauge_pos_of_exists_norm_pos {w a q : ι → ℝ}
     (hw : ∀ i, 0 < w i) (ha : ∀ i, 0 < a i) (hq : ∀ i, 0 < q i)
     {x : ∀ i, E i} (hx : ∃ i, 0 < ‖x i‖) : 0 < calderonTorchinskyGauge w a q x :=
   (calderonTorchinskyGauge_spec_of_exists_norm_pos hw ha hq hx).1
+
 /-- Unit-sphere equation `Φ_{w, a, q}(x, ρ_{w, a, q}(x)) = 1` whenever `∃ i, 0 < ‖x i‖`. -/
 theorem calderonTorchinskyProfile_gauge_eq_one {w a q : ι → ℝ}
     (hw : ∀ i, 0 < w i) (ha : ∀ i, 0 < a i) (hq : ∀ i, 0 < q i)
     {x : ∀ i, E i} (hx : ∃ i, 0 < ‖x i‖) :
     calderonTorchinskyProfile w a q x (calderonTorchinskyGauge w a q x) = 1 :=
   (calderonTorchinskyGauge_spec_of_exists_norm_pos hw ha hq hx).2
+
 /-- Any positive solution `ρ > 0` of `Φ_{w, a, q}(x, ρ) = 1` equals `calderonTorchinskyGauge`. -/
 theorem calderonTorchinskyGauge_eq_of_profile_eq_one {w a q : ι → ℝ}
     (hw : ∀ i, 0 < w i) (ha : ∀ i, 0 < a i) (hq : ∀ i, 0 < q i)
@@ -696,6 +744,7 @@ theorem calderonTorchinskyGauge_eq_of_profile_eq_one {w a q : ι → ℝ}
   obtain ⟨_, _, huniq⟩ := existsUnique_calderonTorchinsky_radius hw ha hq hx
   exact (huniq _ (calderonTorchinskyGauge_spec_of_exists_norm_pos hw ha hq hx)).trans
     (huniq _ ⟨hρ, heq⟩).symm
+
 /-- Positivity characterization: `0 < calderonTorchinskyGauge w a q x` iff `∃ i, 0 < ‖x i‖`. -/
 theorem calderonTorchinskyGauge_pos_iff {w a q : ι → ℝ}
     (hw : ∀ i, 0 < w i) (ha : ∀ i, 0 < a i) (hq : ∀ i, 0 < q i) (x : ∀ i, E i) :
@@ -705,6 +754,7 @@ theorem calderonTorchinskyGauge_pos_iff {w a q : ι → ℝ}
   rw [calderonTorchinskyGauge_eq_zero_of_forall_norm_eq_zero w a q
     (fun i ↦ le_antisymm (hzero i) (norm_nonneg _))] at hpos
   exact lt_irrefl 0 hpos
+
 /-- Vanishing characterization: `calderonTorchinskyGauge w a q x = 0` iff `∀ i, ‖x i‖ = 0`. -/
 theorem calderonTorchinskyGauge_eq_zero_iff_forall_norm_eq_zero {w a q : ι → ℝ}
     (hw : ∀ i, 0 < w i) (ha : ∀ i, 0 < a i) (hq : ∀ i, 0 < q i) (x : ∀ i, E i) :
@@ -773,15 +823,18 @@ theorem isAnisotropicHomogeneous_calderonTorchinskyGauge {ι : Type*} [Fintype �
 noncomputable def calderonTorchinskyComparisonConst {ι : Type*} [Fintype ι] (a q : ι → ℝ) : ℝ :=
   if h : (Finset.univ : Finset ι).Nonempty then
     (Fintype.card ι : ℝ) ^ (Finset.univ.inf' h (fun i ↦ a i * q i))⁻¹ else 1
+
 /-- Explicit unfolding formula for `PaperLib.NormedSpace.calderonTorchinskyComparisonConst`. -/
 theorem calderonTorchinskyComparisonConst_def {ι : Type*} [Fintype ι] (a q : ι → ℝ) :
     calderonTorchinskyComparisonConst a q =
       if h : (Finset.univ : Finset ι).Nonempty then
         (Fintype.card ι : ℝ) ^ (Finset.univ.inf' h (fun i ↦ a i * q i))⁻¹ else 1 := by rfl
+
 /-- On an empty index type, `calderonTorchinskyComparisonConst a q` equals `1`. -/
 @[simp] theorem calderonTorchinskyComparisonConst_of_isEmpty {ι : Type*} [Fintype ι] [IsEmpty ι]
     (a q : ι → ℝ) : calderonTorchinskyComparisonConst a q = 1 := by
   simp [calderonTorchinskyComparisonConst_def]
+
 /-- `calderonTorchinskyComparisonConst a q` is at least `1` when `0 < a i` and `0 < q i`. -/
 theorem one_le_calderonTorchinskyComparisonConst {ι : Type*} [Fintype ι]
     {a q : ι → ℝ} (ha : ∀ i, 0 < a i) (hq : ∀ i, 0 < q i) :
@@ -991,6 +1044,7 @@ theorem not_isAnisotropicHomogeneous_l1_parabolic_fin_two (d : ℝ) :
 
 private lemma fin_two_ones_pos : ∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i := fun i ↦ by
   fin_cases i <;> norm_num
+
 private lemma fin_two_half_one_pos : ∀ i : Fin 2, 0 < (![1 / 2, 1] : Fin 2 → ℝ) i := fun i ↦ by
   fin_cases i <;> norm_num
 

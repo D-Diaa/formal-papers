@@ -65,50 +65,67 @@ open scoped ENNReal InnerProductSpace NNReal Real
 section PrivateHelpers
 
 private def extSet : Set ℝ := Iio (0 : ℝ) ∪ Ioi (1 : ℝ)
+
 private def extProd : Set (ℝ × ℝ) := (Ioo (0 : ℝ) 1 ×ˢ extSet) ∪ (extSet ×ˢ Ioo (0 : ℝ) 1)
+
 private lemma measurableSet_extSet : MeasurableSet extSet :=
   measurableSet_Iio.union measurableSet_Ioi
+
 private lemma measurableSet_extProd : MeasurableSet extProd :=
   (measurableSet_Ioo.prod measurableSet_extSet).union (measurableSet_extSet.prod measurableSet_Ioo)
+
 private lemma notMem_Icc_of_extSet {x : ℝ} (hx : x ∈ extSet) : x ∉ Set.Icc (0 : ℝ) 1 :=
   fun h ↦ hx.elim (fun h0 ↦ by linarith [h.1, mem_Iio.mp h0])
     (fun h1 ↦ by linarith [h.2, mem_Ioi.mp h1])
+
 private lemma notMem_Ioc_of_extSet {x : ℝ} (hx : x ∈ extSet) : x ∉ Set.Ioc (0 : ℝ) 1 :=
   fun h ↦ notMem_Icc_of_extSet hx (Ioc_subset_Icc_self h)
+
 private lemma mem_Ioo_or_extSet {x : ℝ} (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
     x ∈ Ioo (0 : ℝ) 1 ∨ x ∈ extSet :=
   (lt_or_gt_of_ne hx0).elim (fun h ↦ Or.inr (Or.inl h)) fun hgt ↦
     (lt_or_gt_of_ne hx1).elim (fun hlt ↦ Or.inl ⟨hgt, hlt⟩) (fun h ↦ Or.inr (Or.inr h))
+
 private lemma preimage_sub_left_Ioo (c a b : ℝ) :
     (fun y : ℝ ↦ c - y) ⁻¹' Ioo a b = Ioo (c - b) (c - a) :=
   Set.ext fun _ ↦ ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩,
     fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 private lemma preimage_sub_left_Icc (c a b : ℝ) :
     (fun y : ℝ ↦ c - y) ⁻¹' Icc a b = Icc (c - b) (c - a) :=
   Set.ext fun _ ↦ ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩,
     fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 private lemma ae_ne_real (a : ℝ) : ∀ᵐ x : ℝ ∂volume, x ≠ a := by rw [ae_iff]; simp
+
 private theorem ae_prod_fst {p : ℝ → Prop} (hp : ∀ᵐ x : ℝ ∂volume, p x) :
     ∀ᵐ q : ℝ × ℝ ∂(volume : Measure (ℝ × ℝ)), p q.1 := by
   rw [Measure.volume_eq_prod]; exact Measure.quasiMeasurePreserving_fst.ae hp
+
 private theorem ae_prod_snd {p : ℝ → Prop} (hp : ∀ᵐ y : ℝ ∂volume, p y) :
     ∀ᵐ q : ℝ × ℝ ∂(volume : Measure (ℝ × ℝ)), p q.2 := by
   rw [Measure.volume_eq_prod]; exact Measure.quasiMeasurePreserving_snd.ae hp
+
 private theorem measurePreserving_sub_left_real (x : ℝ) :
     MeasurePreserving (fun y : ℝ ↦ x - y) (volume : Measure ℝ) volume := by
   simpa [Function.comp_def, sub_eq_add_neg] using
     (measurePreserving_add_left (volume : Measure ℝ) x).comp (Measure.measurePreserving_neg volume)
+
 private lemma sq_le_sq_of_abs_le {x y : ℝ} (hy : 0 ≤ y) (h : |x| ≤ y) : x ^ 2 ≤ y ^ 2 := by
   rw [← sq_abs x, sq, sq]; exact mul_le_mul h h (abs_nonneg x) hy
+
 private lemma rpow_sq_mul_two {a γ : ℝ} (ha : 0 ≤ a) (c : ℝ) :
     (c * a ^ γ) ^ 2 = c ^ 2 * a ^ (2 * γ) := by
   rw [mul_pow, ← Real.rpow_natCast (a ^ γ), ← Real.rpow_mul ha, Nat.cast_ofNat, mul_comm γ 2]
+
 private lemma ofReal_const_div {c t : ℝ} (hc : 0 ≤ c) :
     ENNReal.ofReal (c / t) = ENNReal.ofReal c * ENNReal.ofReal (1 / t) := by
   rw [← ENNReal.ofReal_mul hc, mul_one_div]
+
 private lemma rpow_sub_one_mul {a H : ℝ} (ha : 0 < a) : a ^ (H - 1) * a = a ^ H := by
   conv_lhs => rhs; rw [← Real.rpow_one a]
   rw [← Real.rpow_add ha, sub_add_cancel]
+
 private lemma div_rpow_one_sub_sq {a d H : ℝ} (hd : 0 ≤ d) :
     (a / d ^ (1 - H)) ^ 2 = a ^ 2 / d ^ (2 - 2 * H) := by
   rw [div_pow, ← Real.rpow_natCast (d ^ (1 - H)), ← Real.rpow_mul hd, Nat.cast_ofNat,
@@ -499,16 +516,21 @@ section DyadicApproximation
 
 private def dyadicCellIoo (m k : ℕ) : Set ℝ :=
   Ioo ((k : ℝ) / (2 : ℝ) ^ m) (((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m)
+
 private def dyadicCellIoc (m k : ℕ) : Set ℝ :=
   Set.Ioc ((k : ℝ) / (2 : ℝ) ^ m) (((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m)
+
 private def adjUnion (m k : ℕ) : Set (ℝ × ℝ) :=
   (dyadicCellIoo m k ×ˢ dyadicCellIoo m (k + 1)) ∪
     (dyadicCellIoo m (k + 1) ×ˢ dyadicCellIoo m k)
+
 private lemma measurableSet_adjUnion (m k : ℕ) : MeasurableSet (adjUnion m k) :=
   (measurableSet_Ioo.prod measurableSet_Ioo).union (measurableSet_Ioo.prod measurableSet_Ioo)
+
 private lemma dyadic_lo_le_hi (m : ℕ) (k : Fin (2 ^ m)) :
     (k : ℝ) / (2 : ℝ) ^ m ≤ ((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m := by
   gcongr; exact_mod_cast Nat.le_succ k
+
 private lemma dyadic_hi_le_one (m : ℕ) (k : Fin (2 ^ m)) :
     ((k + 1 : ℕ) : ℝ) / (2 : ℝ) ^ m ≤ 1 := by
   rw [div_le_one (by positivity)]; exact_mod_cast k.isLt

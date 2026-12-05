@@ -53,6 +53,7 @@ private lemma pDil_pDil (a b : ℝ) (p : ℝ × ℝ × ℝ) : pDil a (pDil b p) 
   ext <;> dsimp [pDil] <;> ring
 
 private lemma pDil_one (p : ℝ × ℝ × ℝ) : pDil 1 p = p := by simp [pDil]
+
 private lemma pDil_zero (p : ℝ × ℝ × ℝ) : pDil 0 p = 0 := by simp [pDil]
 
 private lemma pDil_inv_cancel {r : ℝ} (hr : r ≠ 0) (p : ℝ × ℝ × ℝ) :

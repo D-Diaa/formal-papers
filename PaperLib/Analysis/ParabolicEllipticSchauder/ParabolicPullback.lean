@@ -30,22 +30,27 @@ private local instance instNormedHess (n : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance instNormedSpaceHess (n : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance instNormedEnd (n : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) :=
   inferInstance
+
 private local instance instNormedSpaceEnd (n : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) :=
   inferInstance
+
 private local instance instNormedD2 (n : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ]
         EuclideanSpace ℝ (Fin n)) := inferInstance
+
 private local instance instNormedSpaceD2 (n : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ]

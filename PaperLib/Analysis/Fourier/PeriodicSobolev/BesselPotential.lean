@@ -191,44 +191,59 @@ theorem modeScaleBessel_sq {L : ℝ} (hL : 0 ≤ L) (s : ℝ) (k : Fin d → ℤ
 
 instance instZero : Zero (PeriodicBesselSobolev d L s) :=
   ⟨⟨0, 0, memPeriodicBesselSobolev_zero d L s⟩⟩
+
 instance instAdd : Add (PeriodicBesselSobolev d L s) :=
   ⟨fun u v ↦ ⟨u.cosCoeff + v.cosCoeff, u.sinCoeff + v.sinCoeff, u.mem.add v.mem⟩⟩
+
 instance instNeg : Neg (PeriodicBesselSobolev d L s) :=
   ⟨fun u ↦ ⟨-u.cosCoeff, -u.sinCoeff, u.mem.neg⟩⟩
+
 instance instSub : Sub (PeriodicBesselSobolev d L s) :=
   ⟨fun u v ↦ ⟨u.cosCoeff - v.cosCoeff, u.sinCoeff - v.sinCoeff, u.mem.sub v.mem⟩⟩
+
 instance instSMulReal : SMul ℝ (PeriodicBesselSobolev d L s) :=
   ⟨fun c u ↦ ⟨c • u.cosCoeff, c • u.sinCoeff, u.mem.smul c⟩⟩
+
 instance instSMulNat : SMul ℕ (PeriodicBesselSobolev d L s) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance instSMulInt : SMul ℤ (PeriodicBesselSobolev d L s) := ⟨fun n u ↦ (n : ℝ) • u⟩
 
 /-- Cosine coefficients of `0` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem zero_cosCoeff (k : Fin d → ℤ) :
     (0 : PeriodicBesselSobolev d L s).cosCoeff k = 0 := rfl
+
 /-- Sine coefficients of `0` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem zero_sinCoeff (k : Fin d → ℤ) :
     (0 : PeriodicBesselSobolev d L s).sinCoeff k = 0 := rfl
+
 /-- Cosine coefficients of `u + v` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem add_cosCoeff (u v : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (u + v).cosCoeff k = u.cosCoeff k + v.cosCoeff k := rfl
+
 /-- Sine coefficients of `u + v` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem add_sinCoeff (u v : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (u + v).sinCoeff k = u.sinCoeff k + v.sinCoeff k := rfl
+
 /-- Cosine coefficients of `-u` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem neg_cosCoeff (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (-u).cosCoeff k = -u.cosCoeff k := rfl
+
 /-- Sine coefficients of `-u` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem neg_sinCoeff (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (-u).sinCoeff k = -u.sinCoeff k := rfl
+
 /-- Cosine coefficients of `u - v` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem sub_cosCoeff (u v : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (u - v).cosCoeff k = u.cosCoeff k - v.cosCoeff k := rfl
+
 /-- Sine coefficients of `u - v` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem sub_sinCoeff (u v : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (u - v).sinCoeff k = u.sinCoeff k - v.sinCoeff k := rfl
+
 /-- Cosine coefficients of `c • u` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem smul_cosCoeff (c : ℝ) (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (c • u).cosCoeff k = c * u.cosCoeff k := rfl
+
 /-- Sine coefficients of `c • u` in `PeriodicBesselSobolev d L s`. -/
 @[simp] theorem smul_sinCoeff (c : ℝ) (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (c • u).sinCoeff k = c * u.sinCoeff k := rfl
@@ -310,8 +325,10 @@ theorem toSeq_injective :
 
 instance instNormedAddCommGroup : NormedAddCommGroup (PeriodicBesselSobolev d L s) :=
   fast_instance% NormedAddCommGroup.induced _ _ toSeq toSeq_injective
+
 instance instNormedSpace : NormedSpace ℝ (PeriodicBesselSobolev d L s) :=
   fast_instance% NormedSpace.induced ℝ _ _ toSeq
+
 instance instInnerProductSpace : InnerProductSpace ℝ (PeriodicBesselSobolev d L s) :=
   fast_instance% InnerProductSpace.induced (toSeq (d := d) (L := L) (s := s))
 

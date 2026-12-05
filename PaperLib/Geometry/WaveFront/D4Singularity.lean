@@ -170,6 +170,7 @@ theorem d4MinusModel_def : d4MinusModel = fun q : ℝ² ↦ q 0 ^ 3 - q 0 * q 1 
     d4MinusModel q = q 0 ^ 3 - q 0 * q 1 ^ 2 := rfl
 
 private lemma d4Model_one : d4Model 1 = d4PlusModel := by ext q; simp [d4Model]
+
 private lemma d4Model_neg_one : d4Model (-1) = d4MinusModel := by
   ext q; simp [d4Model, sub_eq_add_neg]
 

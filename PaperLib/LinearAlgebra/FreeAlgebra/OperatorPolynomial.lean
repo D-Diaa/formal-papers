@@ -73,6 +73,7 @@ def op {A : Type*} (a : A) : ConjOp A := MulOpposite.op a
 def unop {A : Type*} (x : ConjOp A) : A := MulOpposite.unop x
 
 lemma op_def {A : Type*} (a : A) : (op a : ConjOp A) = MulOpposite.op a := rfl
+
 lemma unop_def {A : Type*} (x : ConjOp A) : unop x = MulOpposite.unop x := rfl
 
 /-- Two elements of `ConjOp A` are equal if their unwrapped elements in $A$ are equal. -/
@@ -80,6 +81,7 @@ lemma unop_def {A : Type*} (x : ConjOp A) : unop x = MulOpposite.unop x := rfl
   MulOpposite.unop_injective h
 
 @[simp, grind =] lemma unop_op {A : Type*} (a : A) : unop (op a : ConjOp A) = a := rfl
+
 @[simp, grind =] lemma op_unop {A : Type*} (x : ConjOp A) : op (unop x) = x := rfl
 
 /-- `Nontrivial` structure on `ConjOp A` inherited from `Aᵐᵒᵖ`. -/
@@ -97,21 +99,32 @@ instance instSemiring {A : Type*} [Semiring A] : Semiring (ConjOp A) :=
 instance instRing {A : Type*} [Ring A] : Ring (ConjOp A) := inferInstanceAs (Ring Aᵐᵒᵖ)
 
 @[simp, grind =] lemma unop_zero {A : Type*} [Semiring A] : unop (0 : ConjOp A) = 0 := rfl
+
 @[simp, grind =] lemma unop_one {A : Type*} [Semiring A] : unop (1 : ConjOp A) = 1 := rfl
+
 @[simp, grind =]
 lemma unop_add {A : Type*} [Semiring A] (x y : ConjOp A) : unop (x + y) = unop x + unop y := rfl
+
 @[simp, grind =]
 lemma unop_mul {A : Type*} [Semiring A] (x y : ConjOp A) : unop (x * y) = unop y * unop x := rfl
+
 @[simp, grind =] lemma op_zero {A : Type*} [Semiring A] : (op (0 : A) : ConjOp A) = 0 := rfl
+
 @[simp, grind =] lemma op_one {A : Type*} [Semiring A] : (op (1 : A) : ConjOp A) = 1 := rfl
+
 @[simp, grind =]
 lemma op_add {A : Type*} [Semiring A] (a b : A) : (op (a + b) : ConjOp A) = op a + op b := rfl
+
 @[simp, grind =]
 lemma op_mul {A : Type*} [Semiring A] (a b : A) : (op (a * b) : ConjOp A) = op b * op a := rfl
+
 @[simp, grind =] lemma unop_neg {A : Type*} [Ring A] (x : ConjOp A) : unop (-x) = -unop x := rfl
+
 @[simp, grind =]
 lemma unop_sub {A : Type*} [Ring A] (x y : ConjOp A) : unop (x - y) = unop x - unop y := rfl
+
 @[simp, grind =] lemma op_neg {A : Type*} [Ring A] (a : A) : (op (-a) : ConjOp A) = -op a := rfl
+
 @[simp, grind =]
 lemma op_sub {A : Type*} [Ring A] (a b : A) : (op (a - b) : ConjOp A) = op a - op b := rfl
 
@@ -128,6 +141,7 @@ instance instStarRing {A : Type*} [Semiring A] [StarRing A] : StarRing (ConjOp A
 
 @[simp, grind =]
 lemma unop_star {A : Type*} [Star A] (x : ConjOp A) : unop (star x) = star (unop x) := rfl
+
 @[simp, grind =]
 lemma op_star {A : Type*} [Star A] (a : A) : (op (star a) : ConjOp A) = star (op a) := rfl
 
@@ -144,9 +158,11 @@ instance instAlgebra {K A : Type*} [CommSemiring K] [StarRing K] [Semiring A] [A
 @[simp, grind =]
 lemma unop_smul {K A : Type*} [CommSemiring K] [StarRing K] [Semiring A] [Algebra K A]
     (k : K) (x : ConjOp A) : unop (k • x) = star k • unop x := rfl
+
 @[simp]
 lemma algebraMap_apply {K A : Type*} [CommSemiring K] [StarRing K] [Semiring A] [Algebra K A]
     (k : K) : algebraMap K (ConjOp A) k = op (algebraMap K A (star k)) := rfl
+
 @[grind =]
 lemma unop_algebraMap {K A : Type*} [CommSemiring K] [StarRing K] [Semiring A] [Algebra K A]
     (k : K) : unop (algebraMap K (ConjOp A) k) = algebraMap K A (star k) := rfl
@@ -171,8 +187,10 @@ def map (f : A₁ →ₐ[K] A₂) : ConjOp A₁ →ₐ[K] ConjOp A₂ where
   commutes' k := by simp [AlgHom.commutes]
 
 lemma map_def (f : A₁ →ₐ[K] A₂) (x : ConjOp A₁) : map f x = op (f (unop x)) := rfl
+
 @[simp, grind =]
 lemma unop_map (f : A₁ →ₐ[K] A₂) (x : ConjOp A₁) : unop (map f x) = f (unop x) := rfl
+
 @[simp, grind =] lemma map_op (f : A₁ →ₐ[K] A₂) (a : A₁) : map f (op a) = op (f a) := rfl
 
 /-- Functorial identity law for `ConjOp.map`. -/
@@ -190,6 +208,7 @@ def mapEquiv (e : A₁ ≃ₐ[K] A₂) : ConjOp A₁ ≃ₐ[K] ConjOp A₂ :=
 
 @[simp, grind =]
 lemma mapEquiv_apply (e : A₁ ≃ₐ[K] A₂) (x : ConjOp A₁) : mapEquiv e x = op (e (unop x)) := rfl
+
 @[simp, grind =]
 lemma mapEquiv_symm_apply (e : A₁ ≃ₐ[K] A₂) (y : ConjOp A₂) :
     (mapEquiv e).symm y = op (e.symm (unop y)) := rfl
@@ -205,6 +224,7 @@ def starRingEquiv (A : Type*) [Semiring A] [StarRing A] : A ≃⋆+* ConjOp A :=
 @[simp, grind =]
 lemma starRingEquiv_apply {A : Type*} [Semiring A] [StarRing A] (a : A) :
     starRingEquiv A a = op (star a) := rfl
+
 @[simp, grind =]
 lemma starRingEquiv_symm_apply {A : Type*} [Semiring A] [StarRing A] (x : ConjOp A) :
     (starRingEquiv A).symm x = star (unop x) := rfl
@@ -219,6 +239,7 @@ def starAlgEquiv (K A : Type*) [CommSemiring K] [StarRing K] [Semiring A] [StarR
 @[simp, grind =]
 lemma starAlgEquiv_apply {K A : Type*} [CommSemiring K] [StarRing K] [Semiring A] [StarRing A]
     [Algebra K A] [StarModule K A] (a : A) : starAlgEquiv K A a = op (star a) := rfl
+
 @[simp, grind =]
 lemma starAlgEquiv_symm_apply {K A : Type*} [CommSemiring K] [StarRing K] [Semiring A] [StarRing A]
     [Algebra K A] [StarModule K A] (x : ConjOp A) :
@@ -377,8 +398,10 @@ variable (K B) in
 def X (i : I) : MvNoncommPoly K B I := mk K B I (FreeAlgebra.ι K (Sum.inr i))
 
 lemma X_def (i : I) : X K B i = mk K B I (FreeAlgebra.ι K (Sum.inr i)) := rfl
+
 @[simp, grind =] lemma mk_iota_inl (b : B) : mk K B I (FreeAlgebra.ι K (Sum.inl b)) = C K B I b :=
   rfl
+
 @[simp, grind =] lemma mk_iota_inr (i : I) : mk K B I (FreeAlgebra.ι K (Sum.inr i)) = X K B i :=
   rfl
 
@@ -439,6 +462,7 @@ def liftEquiv {A : Type*} [Semiring A] [Algebra K A] :
 @[simp, grind =]
 lemma liftEquiv_apply {A : Type*} [Semiring A] [Algebra K A] (p : (B →ₐ[K] A) × (I → A)) :
     liftEquiv p = lift p.1 p.2 := rfl
+
 @[simp, grind =]
 lemma liftEquiv_symm_apply {A : Type*} [Semiring A] [Algebra K A]
     (f : MvNoncommPoly K B I →ₐ[K] A) :
@@ -563,6 +587,7 @@ noncomputable def freeProductAlgEquiv :
     freeProductAlgEquiv K B I (C K B I b) =
       LinearAlgebra.FreeProduct.ι K (fun c : Bool ↦ cond c B (FreeAlgebra K I)) true b :=
   lift_C _ _ b
+
 @[simp, grind =] lemma freeProductAlgEquiv_X (i : I) :
     freeProductAlgEquiv K B I (X K B i) =
       LinearAlgebra.FreeProduct.ι K (fun c : Bool ↦ cond c B (FreeAlgebra K I)) false
@@ -603,8 +628,10 @@ lemma scalarAlgEquivFreeAlgebra_def :
 
 @[simp, grind =] lemma scalarAlgEquivFreeAlgebra_C (k : K) :
     scalarAlgEquivFreeAlgebra K I (C K K I k) = algebraMap K (FreeAlgebra K I) k := lift_C _ _ k
+
 @[simp, grind =] lemma scalarAlgEquivFreeAlgebra_X (i : I) :
     scalarAlgEquivFreeAlgebra K I (X K K i) = FreeAlgebra.ι K i := lift_X _ _ i
+
 @[simp, grind =] lemma scalarAlgEquivFreeAlgebra_symm_ι (i : I) :
     (scalarAlgEquivFreeAlgebra K I).symm (FreeAlgebra.ι K i) = X K K i :=
   FreeAlgebra.lift_ι_apply (X K K) i
@@ -627,6 +654,7 @@ def C : B →ₐ[K] NoncommPoly K B := MvNoncommPoly.C K B Unit
 def X : NoncommPoly K B := MvNoncommPoly.X K B ()
 
 lemma C_def : C K B = MvNoncommPoly.C K B Unit := rfl
+
 lemma X_def : X K B = MvNoncommPoly.X K B () := rfl
 
 variable {K B}
@@ -642,6 +670,7 @@ lemma lift_def {A : Type*} [Semiring A] [Algebra K A] (fB : B →ₐ[K] A) (x : 
 
 @[simp, grind =] lemma lift_C {A : Type*} [Semiring A] [Algebra K A] (fB : B →ₐ[K] A) (x : A)
     (b : B) : lift fB x (C K B b) = fB b := MvNoncommPoly.lift_C fB (fun _ ↦ x) b
+
 @[simp, grind =] lemma lift_X {A : Type*} [Semiring A] [Algebra K A] (fB : B →ₐ[K] A) (x : A) :
     lift fB x (X K B) = x := MvNoncommPoly.lift_X fB (fun _ ↦ x) ()
 
@@ -664,6 +693,7 @@ def liftEquiv {A : Type*} [Semiring A] [Algebra K A] :
 @[simp, grind =]
 lemma liftEquiv_apply {A : Type*} [Semiring A] [Algebra K A] (p : (B →ₐ[K] A) × A) :
     liftEquiv p = lift p.1 p.2 := rfl
+
 @[simp, grind =]
 lemma liftEquiv_symm_apply {A : Type*} [Semiring A] [Algebra K A] (f : NoncommPoly K B →ₐ[K] A) :
     liftEquiv.symm f = (f.comp (C K B), f (X K B)) := rfl
@@ -726,6 +756,7 @@ lemma starConjHom_def :
 
 @[simp, grind =] lemma starConjHom_C (b : B) :
     starConjHom (C K B I b) = ConjOp.op (C K B I (star b)) := lift_C _ _ b
+
 @[simp, grind =] lemma starConjHom_X (i : I) :
     starConjHom (X K B i) = ConjOp.op (X K B i) := lift_X _ _ i
 
@@ -754,6 +785,7 @@ instance instStarModule : StarModule K (MvNoncommPoly K B I) where
 
 @[simp, grind =] lemma star_C (b : B) : star (C K B I b) = C K B I (star b) := by
   rw [star_def, starConjHom_C, ConjOp.unop_op]
+
 @[simp, grind =] lemma star_X (i : I) : star (X K B i) = X K B i := by
   rw [star_def, starConjHom_X, ConjOp.unop_op]
 
@@ -788,6 +820,7 @@ lemma liftStarAlgHom_def {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
 @[simp, grind =] lemma liftStarAlgHom_C {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (fB : B →⋆ₐ[K] A) (fX : I → A) (hfX : ∀ i : I, IsSelfAdjoint (fX i)) (b : B) :
     liftStarAlgHom fB fX hfX (C K B I b) = fB b := lift_C fB.toAlgHom fX b
+
 @[simp, grind =] lemma liftStarAlgHom_X {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (fB : B →⋆ₐ[K] A) (fX : I → A) (hfX : ∀ i : I, IsSelfAdjoint (fX i)) (i : I) :
     liftStarAlgHom fB fX hfX (X K B i) = fX i := lift_X fB.toAlgHom fX i
@@ -823,10 +856,12 @@ def liftStarAlgHomEquiv {A : Type*} [Semiring A] [Algebra K A] [StarRing A] :
 lemma liftStarAlgHomEquiv_apply {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (p : (B →⋆ₐ[K] A) × {fX : I → A // ∀ i, IsSelfAdjoint (fX i)}) :
     liftStarAlgHomEquiv p = liftStarAlgHom p.1 p.2.1 p.2.2 := rfl
+
 @[simp, grind =]
 lemma liftStarAlgHomEquiv_symm_fst_apply {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (f : MvNoncommPoly K B I →⋆ₐ[K] A) (b : B) :
     (liftStarAlgHomEquiv.symm f).1 b = f (C K B I b) := rfl
+
 @[simp, grind =]
 lemma liftStarAlgHomEquiv_symm_snd_coe {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (f : MvNoncommPoly K B I →⋆ₐ[K] A) :
@@ -835,6 +870,7 @@ end MvNoncommPoly
 
 namespace NoncommPoly
 @[simp, grind =] lemma star_C (b : B) : star (C K B b) = C K B (star b) := MvNoncommPoly.star_C b
+
 @[simp, grind =] lemma star_X : star (X K B) = X K B := MvNoncommPoly.star_X ()
 
 variable (K B) in
@@ -863,6 +899,7 @@ lemma liftStarAlgHom_def {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (fB : B →⋆ₐ[K] A) (x : A) (hx : IsSelfAdjoint x) (b : B) :
     liftStarAlgHom fB x hx (C K B b) = fB b :=
   MvNoncommPoly.liftStarAlgHom_C fB (fun _ ↦ x) (fun _ ↦ hx) b
+
 @[simp, grind =] lemma liftStarAlgHom_X {A : Type*} [Semiring A] [Algebra K A] [StarRing A]
     (fB : B →⋆ₐ[K] A) (x : A) (hx : IsSelfAdjoint x) :
     liftStarAlgHom fB x hx (X K B) = x :=

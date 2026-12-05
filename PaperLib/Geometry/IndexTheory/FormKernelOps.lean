@@ -1104,6 +1104,7 @@ theorem roughHodgeLaplacian_def {m p l : ℕ} (o : Manifold.Orientation I M (Fin
     roughHodgeLaplacian o hpl α =
       roughCodifferential o (by omega : p + 1 + 1 + l = m) (mextDeriv α) +
         mextDeriv (roughCodifferential o hpl α) := by rfl
+
 @[simp]
 theorem roughCodifferential_coe_smoothForm {m p l : ℕ} (o : Manifold.Orientation I M (Fin m))
     (hpl : p + 1 + l = m) (β : SmoothForm I M ℝ (p + 1)) :

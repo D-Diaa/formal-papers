@@ -69,12 +69,16 @@ theorem localFundGroupOrder_def (t : AffineDynkinType) :
 
 /-- Local fundamental group order of `A n`. -/
 @[simp] theorem localFundGroupOrder_A (n : ℕ) : (A n).localFundGroupOrder = n + 1 := (rfl)
+
 /-- Local fundamental group order of `D m`. -/
 @[simp] theorem localFundGroupOrder_D (m : ℕ) : (D m).localFundGroupOrder = 4 * m - 8 := (rfl)
+
 /-- Local fundamental group order of `E6`. -/
 @[simp] theorem localFundGroupOrder_E6 : E6.localFundGroupOrder = 24 := (rfl)
+
 /-- Local fundamental group order of `E7`. -/
 @[simp] theorem localFundGroupOrder_E7 : E7.localFundGroupOrder = 48 := (rfl)
+
 /-- Local fundamental group order of `E8`. -/
 @[simp] theorem localFundGroupOrder_E8 : E8.localFundGroupOrder = 120 := (rfl)
 
@@ -108,12 +112,16 @@ theorem localClassGroupOrder_def (t : AffineDynkinType) :
 
 /-- Local Weil divisor class group order of `A n`. -/
 @[simp] theorem localClassGroupOrder_A (n : ℕ) : (A n).localClassGroupOrder = n + 1 := (rfl)
+
 /-- Local Weil divisor class group order of `D m`. -/
 @[simp] theorem localClassGroupOrder_D (m : ℕ) : (D m).localClassGroupOrder = 4 := (rfl)
+
 /-- Local Weil divisor class group order of `E6`. -/
 @[simp] theorem localClassGroupOrder_E6 : E6.localClassGroupOrder = 3 := (rfl)
+
 /-- Local Weil divisor class group order of `E7`. -/
 @[simp] theorem localClassGroupOrder_E7 : E7.localClassGroupOrder = 2 := (rfl)
+
 /-- Local Weil divisor class group order of `E8`. -/
 @[simp] theorem localClassGroupOrder_E8 : E8.localClassGroupOrder = 1 := (rfl)
 

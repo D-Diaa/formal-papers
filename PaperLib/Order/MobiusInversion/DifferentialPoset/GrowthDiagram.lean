@@ -92,10 +92,13 @@ def mapOrderIso (e : P ≃o Q) : FinLowerSet P ≃o FinLowerSet Q where
   change y ∈ I.carrier.map e.toEquiv.toEmbedding ↔ e.symm y ∈ I.carrier
   rw [Finset.mem_map]
   exact ⟨fun ⟨x, hx, hxy⟩ ↦ by simpa [← hxy] using hx, fun h ↦ ⟨e.symm y, h, e.apply_symm_apply y⟩⟩
+
 @[grind =] lemma apply_mem_mapOrderIso_iff (e : P ≃o Q) {I : FinLowerSet P} {x : P} :
     e x ∈ mapOrderIso e I ↔ x ∈ I := by rw [mem_mapOrderIso_iff, e.symm_apply_apply]
+
 @[simp, grind =] lemma mapOrderIso_symm (e : P ≃o Q) :
     (mapOrderIso e).symm = mapOrderIso e.symm := by rfl
+
 @[grind =] lemma mapOrderIso_bot (e : P ≃o Q) :
     mapOrderIso e (⊥ : FinLowerSet P) = ⊥ := by ext y; simp
 
@@ -382,6 +385,7 @@ variable {w : B → ℕ} {u u' u'' v v' v'' : FinLowerSet B}
   | .cov _ _ _ => False
 
 @[simp] lemma isRefl_refl (h : u = v) : (CoverEdge.refl (w := w) h).isRefl := trivial
+
 @[simp] lemma not_isRefl_cov {q : B} (hq : u.IsInsertionPoint q) (heq : v = u.insertPoint hq)
     (c : Fin (w q)) : ¬ (CoverEdge.cov (w := w) hq heq c).isRefl := id
 
@@ -411,16 +415,20 @@ theorem cov_eq_cov_of_val_eq {q₁ q₂ : B} (hq₁ : u.IsInsertionPoint q₁)
 def cast (hu : u = u') (hv : v = v') (e : CoverEdge w u v) : CoverEdge w u' v' := hu ▸ hv ▸ e
 
 @[simp, grind =] lemma cast_rfl (e : CoverEdge w u v) : e.cast rfl rfl = e := by rfl
+
 @[simp, grind =] lemma cast_refl (hu : u = u') (hv : v = v') (h : u = v) :
     (CoverEdge.refl (w := w) h).cast hu hv = .refl (hu.symm.trans (h.trans hv)) := by
   subst hu; subst hv; rfl
+
 @[simp, grind =] lemma cast_cov (hu : u = u') (hv : v = v') {q : B} (hq : u.IsInsertionPoint q)
     (heq : v = u.insertPoint hq) (c : Fin (w q)) :
     (CoverEdge.cov (w := w) hq heq c).cast hu hv =
       .cov (hu ▸ hq) (by subst hu; subst hv; exact heq) c := by subst hu; subst hv; rfl
+
 @[simp, grind =] lemma cast_cast (hu : u = u') (hv : v = v') (hu' : u' = u'') (hv' : v' = v'')
     (e : CoverEdge w u v) : (e.cast hu hv).cast hu' hv' = e.cast (hu.trans hu') (hv.trans hv') := by
   subst hu; subst hv; subst hu'; subst hv'; rfl
+
 @[simp, grind =] lemma isRefl_cast (hu : u = u') (hv : v = v') (e : CoverEdge w u v) :
     (e.cast hu hv).isRefl ↔ e.isRefl := by subst hu; subst hv; rfl
 
@@ -438,15 +446,18 @@ def mapOrderIso {B' : Type*} [PartialOrder B'] {w' : B' → ℕ}
     (e : B ≃o B') (g : ∀ b, Fin (w b) ≃ Fin (w' (e b))) (h : u = v) :
     (CoverEdge.refl (w := w) h).mapOrderIso e g =
       .refl (congrArg (FinLowerSet.mapOrderIso e) h) := by rfl
+
 @[simp, grind =] lemma mapOrderIso_cov {B' : Type*} [PartialOrder B'] {w' : B' → ℕ}
     (e : B ≃o B') (g : ∀ b, Fin (w b) ≃ Fin (w' (e b))) {q : B} (hq : u.IsInsertionPoint q)
     (heq : v = u.insertPoint hq) (c : Fin (w q)) :
     (CoverEdge.cov (w := w) hq heq c).mapOrderIso e g =
       .cov ((FinLowerSet.isInsertionPoint_mapOrderIso_iff e).mpr hq)
         (heq ▸ FinLowerSet.mapOrderIso_insertPoint e u hq) (g q c) := by rfl
+
 @[simp, grind =] lemma isRefl_mapOrderIso {B' : Type*} [PartialOrder B'] {w' : B' → ℕ}
     (e : B ≃o B') (g : ∀ b, Fin (w b) ≃ Fin (w' (e b))) (ed : CoverEdge w u v) :
     (ed.mapOrderIso e g).isRefl ↔ ed.isRefl := by cases ed <;> simp
+
 @[simp, grind =] lemma mapOrderIso_cast {B' : Type*} [PartialOrder B'] {w' : B' → ℕ}
     (e : B ≃o B') (g : ∀ b, Fin (w b) ≃ Fin (w' (e b))) (hu : u = u') (hv : v = v')
     (ed : CoverEdge w u v) :
@@ -621,6 +632,7 @@ theorem ext {C₁ C₂ : CoverChain w k} (hv : ∀ i : Fin (k + 1), C₁.vertex 
 @[simp, grind =] lemma mapOrderIso_vertex {B' : Type*} [PartialOrder B'] {w' : B' → ℕ}
     (e : B ≃o B') (g : ∀ b, Fin (w b) ≃ Fin (w' (e b))) (C : CoverChain w k) (i : Fin (k + 1)) :
     (C.mapOrderIso e g).vertex i = FinLowerSet.mapOrderIso e (C.vertex i) := rfl
+
 @[simp, grind =] lemma mapOrderIso_edge {B' : Type*} [PartialOrder B'] {w' : B' → ℕ}
     (e : B ≃o B') (g : ∀ b, Fin (w b) ≃ Fin (w' (e b))) (C : CoverChain w k) (i : Fin k) :
     (C.mapOrderIso e g).edge i = (C.edge i).mapOrderIso e g := rfl
@@ -655,10 +667,13 @@ variable {B : Type*} [PartialOrder B] {w₁ w₂ : B → ℕ}
 
 @[simp, grind =] lemma GrowthDiagram.northBoundary_vertex (D : GrowthDiagram B w₁ w₂ m n)
     (i : Fin (m + 1)) : D.northBoundary.vertex i = D.node i (Fin.last n) := rfl
+
 @[simp, grind =] lemma GrowthDiagram.northBoundary_edge (D : GrowthDiagram B w₁ w₂ m n)
     (i : Fin m) : D.northBoundary.edge i = D.horizEdge i (Fin.last n) := rfl
+
 @[simp, grind =] lemma GrowthDiagram.eastBoundary_vertex (D : GrowthDiagram B w₁ w₂ m n)
     (j : Fin (n + 1)) : D.eastBoundary.vertex j = D.node (Fin.last m) j := rfl
+
 @[simp, grind =] lemma GrowthDiagram.eastBoundary_edge (D : GrowthDiagram B w₁ w₂ m n)
     (j : Fin n) : D.eastBoundary.edge j = D.vertEdge (Fin.last m) j := rfl
 

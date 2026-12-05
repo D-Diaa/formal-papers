@@ -186,12 +186,15 @@ lemma grassmannBlockEquiv_def {n k a : ℕ} (hk : k ≤ n) (ha : 2 * a ≤ k) :
     (p : Fin (2 * a)) :
     grassmannBlockEquiv hk ha (.inl (.inl p)) =
       if h : p.1 < a then ⟨p.1, by omega⟩ else ⟨2 * n - 2 * a + p.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma grassmannBlockEquiv_inl_inr {n k a : ℕ} (hk : k ≤ n) (ha : 2 * a ≤ k)
     (p : Fin (k - 2 * a)) :
     grassmannBlockEquiv hk ha (.inl (.inr p)) = ⟨a + p.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma grassmannBlockEquiv_inr_inl {n k a : ℕ} (hk : k ≤ n) (ha : 2 * a ≤ k)
     (p : Fin (2 * (n - k + a))) :
     grassmannBlockEquiv hk ha (.inr (.inl p)) = ⟨k - a + p.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma grassmannBlockEquiv_inr_inr {n k a : ℕ} (hk : k ≤ n) (ha : 2 * a ≤ k)
     (p : Fin (k - 2 * a)) :
     grassmannBlockEquiv hk ha (.inr (.inr p)) = ⟨2 * n - k + a + p.1, by omega⟩ := rfl

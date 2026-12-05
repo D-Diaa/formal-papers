@@ -66,48 +66,64 @@ variable {M : Type u} [CommMonoid M] (P : GirardPhaseSpace M)
 
 /-- The orthogonal (linear dual) `X^⊥ = {m ∈ M | ∀ x ∈ X, m * x ∈ P.pole}`. -/
 @[expose] def perp (X : Set M) : Set M := {m | ∀ x ∈ X, m * x ∈ P.pole}
+
 /-- Definitional unfolding of `GirardPhaseSpace.perp`. -/
 theorem perp_def (X : Set M) : P.perp X = {m | ∀ x ∈ X, m * x ∈ P.pole} := rfl
+
 /-- Membership characterization for `GirardPhaseSpace.perp`. -/
 @[simp, grind =] theorem mem_perp_iff {X : Set M} {m : M} :
     m ∈ P.perp X ↔ ∀ x ∈ X, m * x ∈ P.pole := Iff.rfl
+
 /-- The biorthogonal closure `X^{⊥⊥} = (X^⊥)^⊥`. -/
 @[expose] def perpPerp (X : Set M) : Set M := P.perp (P.perp X)
+
 /-- Definitional unfolding of `GirardPhaseSpace.perpPerp`. -/
 theorem perpPerp_def (X : Set M) : P.perpPerp X = P.perp (P.perp X) := rfl
+
 /-- Membership characterization for `GirardPhaseSpace.perpPerp`. -/
 @[simp, grind =] theorem mem_perpPerp_iff {X : Set M} {m : M} :
     m ∈ P.perpPerp X ↔ ∀ y ∈ P.perp X, m * y ∈ P.pole := Iff.rfl
+
 /-- Symmetry of the orthogonality Galois connection: `X ⊆ Y^⊥ ↔ Y ⊆ X^⊥`. -/
 theorem subset_perp_comm {X Y : Set M} : X ⊆ P.perp Y ↔ Y ⊆ P.perp X :=
   ⟨fun h _ hy _ hx ↦ by rw [mul_comm]; exact h hx _ hy,
    fun h _ hx _ hy ↦ by rw [mul_comm]; exact h hy _ hx⟩
+
 /-- Orthogonality is antitone with respect to set inclusion. -/
 theorem perp_antitone {X Y : Set M} (h : X ⊆ Y) : P.perp Y ⊆ P.perp X :=
   fun _ hm x hx ↦ hm x (h hx)
+
 /-- Every subset is contained in its biorthogonal closure (`X ⊆ X^{⊥⊥}`). -/
 theorem subset_perpPerp (X : Set M) : X ⊆ P.perpPerp X :=
   P.subset_perp_comm.mpr (Set.Subset.refl _)
+
 /-- Biorthogonal closure is monotone with respect to set inclusion. -/
 theorem perpPerp_monotone {X Y : Set M} (h : X ⊆ Y) : P.perpPerp X ⊆ P.perpPerp Y :=
   P.perp_antitone (P.perp_antitone h)
+
 /-- Triple orthogonality collapses to single orthogonality (`(X^{⊥⊥})^⊥ = X^⊥`). -/
 @[simp, grind =] theorem perp_perpPerp_eq (X : Set M) : P.perp (P.perpPerp X) = P.perp X :=
   Set.Subset.antisymm (P.perp_antitone (P.subset_perpPerp X)) (P.subset_perpPerp (P.perp X))
+
 /-- Biorthogonal closure is idempotent (`(X^{⊥⊥})^{⊥⊥} = X^{⊥⊥}`). -/
 @[simp, grind =] theorem perpPerp_idem (X : Set M) : P.perpPerp (P.perpPerp X) = P.perpPerp X := by
   change P.perp (P.perp (P.perpPerp X)) = P.perp (P.perp X); rw [P.perp_perpPerp_eq]
+
 /-- Orthogonality coincides with pointwise linear implication into the pole. -/
 theorem perp_eq_setLolli (X : Set M) : P.perp X = LinearLogic.setLolli X P.pole := by
   ext m; simp only [mem_perp_iff, LinearLogic.mem_setLolli]
   exact ⟨fun h _ hx ↦ by rw [mul_comm]; exact h _ hx, fun h _ hx ↦ by rw [mul_comm]; exact h _ hx⟩
+
 /-- Orthogonality of the empty set is `Set.univ`. -/
 @[simp, grind =] theorem perp_empty : P.perp ∅ = Set.univ := by ext m; simp
+
 /-- Orthogonality of `{1}` is `P.pole`. -/
 @[simp, grind =] theorem perp_singleton_one : P.perp ({1} : Set M) = P.pole := by ext m; simp
+
 /-- Biorthogonal closure of `Set.univ` is `Set.univ`. -/
 @[simp, grind =] theorem perpPerp_univ : P.perpPerp Set.univ = Set.univ :=
   Set.Subset.antisymm (Set.subset_univ _) (P.subset_perpPerp Set.univ)
+
 /-- Orthogonality maps binary unions to intersections. -/
 @[simp, grind =] theorem perp_union (X Y : Set M) : P.perp (X ∪ Y) = P.perp X ∩ P.perp Y := by
   ext m; simp only [mem_perp_iff, Set.mem_union, Set.mem_inter_iff]
@@ -122,12 +138,14 @@ theorem perp_mul_eq_setLolli_perp (X Y : Set M) :
       simpa [mul_assoc, mul_left_comm, mul_comm] using h (x * y) ⟨x, hx, y, hy, rfl⟩,
     fun h _ ⟨x, hx, y, hy, hxy⟩ ↦ by
       subst hxy; simpa [mul_assoc, mul_left_comm, mul_comm] using h x hx y hy⟩
+
 /-- Pointwise multiplication respects biorthogonal closure on the left. -/
 theorem perpPerp_mul_subset (X Y : Set M) : P.perpPerp X * Y ⊆ P.perpPerp (X * Y) := by
   rintro _ ⟨a, ha, b, hb, rfl⟩ z hz
   have hbz : b * z ∈ P.perp X := fun x hx ↦ by
     simpa [mul_assoc, mul_left_comm, mul_comm] using hz (x * b) ⟨x, hx, b, hb, rfl⟩
   simpa [mul_assoc, mul_left_comm, mul_comm] using ha (b * z) hbz
+
 /-- Biorthogonal closure of a product absorbs closures of both factors. -/
 theorem perpPerp_mul_perpPerp (X Y : Set M) :
     P.perpPerp (P.perpPerp X * P.perpPerp Y) = P.perpPerp (X * Y) := by
@@ -138,6 +156,7 @@ theorem perpPerp_mul_perpPerp (X Y : Set M) :
     exact (P.perpPerp_monotone (hB.trans ((P.perpPerp_monotone hA).trans
       (by rw [P.perpPerp_idem])))).trans (by rw [P.perpPerp_idem])
   · exact P.perpPerp_monotone (Set.mul_subset_mul (P.subset_perpPerp X) (P.subset_perpPerp Y))
+
 /-- Canonical bridge from `GirardPhaseSpace M` to `LinearLogic.IntuitionisticPhaseSpace M`. -/
 @[expose] def toIntuitionisticPhaseSpace : LinearLogic.IntuitionisticPhaseSpace M where
   closedSets := {X | P.perpPerp X = X}
@@ -153,6 +172,7 @@ theorem perpPerp_mul_perpPerp (X Y : Set M) :
       rw [perpPerp_def, ← P.perp_mul_eq_setLolli_perp]
     change P.perpPerp (LinearLogic.setLolli X Y) = LinearLogic.setLolli X Y
     rw [heq]; exact P.perp_perpPerp_eq (X * P.perp Y)
+
 /-- The intuitionistic phase closure of `P.toIntuitionisticPhaseSpace` agrees with `P.perpPerp`. -/
 @[simp, grind =] theorem toIntuitionisticPhaseSpace_closure (X : Set M) :
     P.toIntuitionisticPhaseSpace.closure X = P.perpPerp X :=
@@ -161,13 +181,16 @@ theorem perpPerp_mul_perpPerp (X Y : Set M) :
     (fun _ hm ↦ P.toIntuitionisticPhaseSpace.mem_closure_iff.mpr fun Y hY hXY ↦ by
       have hcl : P.perpPerp Y = Y := hY
       rw [← hcl]; exact P.perpPerp_monotone hXY hm)
+
 /-- Exact pole condition making `PhaseFact P` a complete ortholattice (`CompleteLattice`,
 `BoundedInvolutionLattice`, and `ComplementedLattice` with `IsCompl X Xᶜ`): every self-orthogonal
 element (`m * m ∈ P.pole`) annihilates all of `M` (`∀ x, m * x ∈ P.pole`). -/
 @[expose] def IsOrthocomplemented : Prop := ∀ m : M, m * m ∈ P.pole → ∀ x : M, m * x ∈ P.pole
+
 /-- Definitional unfolding of `GirardPhaseSpace.IsOrthocomplemented`. -/
 theorem isOrthocomplemented_def :
     P.IsOrthocomplemented = (∀ m : M, m * m ∈ P.pole → ∀ x : M, m * x ∈ P.pole) := rfl
+
 /-- Characterization of `GirardPhaseSpace.IsOrthocomplemented`. -/
 @[simp, grind =] theorem isOrthocomplemented_iff :
     P.IsOrthocomplemented ↔ ∀ m : M, m * m ∈ P.pole → ∀ x : M, m * x ∈ P.pole := Iff.rfl
@@ -190,133 +213,176 @@ variable {M : Type u} [CommMonoid M] {P : GirardPhaseSpace M}
 instance instSetLike : SetLike (PhaseFact P) M where
   coe X := X.carrier
   coe_injective X Y h := by cases X; cases Y; simpa using h
+
 instance instPartialOrder : PartialOrder (PhaseFact P) :=
   PartialOrder.lift (fun X : PhaseFact P ↦ (X : Set M)) SetLike.coe_injective
+
 /-- Order on `PhaseFact P` is set inclusion. -/
 theorem le_def {X Y : PhaseFact P} : X ≤ Y ↔ (X : Set M) ⊆ (Y : Set M) := Iff.rfl
+
 /-- Biorthogonal closure fixes every phase fact. -/
 @[simp, grind =] theorem perpPerp_coe (X : PhaseFact P) :
     P.perpPerp (X : Set M) = (X : Set M) := X.closed
+
 /-- Equivalence between `PhaseFact P` and `{X : Set M // P.perpPerp X = X}`. -/
 @[expose] def toSubtypeEquiv (P : GirardPhaseSpace M) :
     PhaseFact P ≃ {X : Set M // P.perpPerp X = X} where
   toFun X := ⟨X.carrier, X.closed⟩; invFun X := ⟨X.1, X.2⟩; left_inv _ := rfl; right_inv _ := rfl
+
 /-- The phase fact generated by `X ⊆ M` via biorthogonal closure `X^{⊥⊥}`. -/
 @[expose] def closure (P : GirardPhaseSpace M) (X : Set M) : PhaseFact P :=
   ⟨P.perpPerp X, P.perpPerp_idem X⟩
+
 /-- Minimal closure property: `closure P S ≤ X ↔ S ⊆ X`. -/
 theorem closure_le_iff {S : Set M} {X : PhaseFact P} : closure P S ≤ X ↔ S ⊆ (X : Set M) :=
   ⟨fun h ↦ (P.subset_perpPerp S).trans h, fun h ↦ by
     change P.perpPerp S ⊆ (X : Set M); rw [← X.perpPerp_coe]; exact P.perpPerp_monotone h⟩
+
 /-- Linear negation (orthocomplement) `X^⊥` of a phase fact. -/
 @[expose] def perp (X : PhaseFact P) : PhaseFact P :=
   ⟨P.perp (X : Set M), P.perp_perpPerp_eq (X : Set M)⟩
+
 instance instCompl : Compl (PhaseFact P) where compl := perp
+
 /-- Coercion of `X.perp` is `P.perp X`. -/
 @[simp, grind =] theorem coe_perp (X : PhaseFact P) :
     ((X.perp : PhaseFact P) : Set M) = P.perp (X : Set M) := rfl
+
 /-- Linear negation `perp` coincides with `Compl.compl`. -/
 theorem perp_eq_compl (X : PhaseFact P) : X.perp = Xᶜ := rfl
+
 /-- Linear negation on phase facts is involutive: `(X^⊥)^⊥ = X`. -/
 @[simp, grind =] theorem perp_perp (X : PhaseFact P) : X.perp.perp = X :=
   SetLike.coe_injective X.closed
+
 /-- Complement notation form of involutive negation: `Xᶜᶜ = X`. -/
 @[simp, grind =] theorem compl_compl (X : PhaseFact P) : Xᶜᶜ = X := perp_perp X
+
 /-- Linear negation is antitone (`X ≤ Y → Y^⊥ ≤ X^⊥`). -/
 theorem perp_antitone {X Y : PhaseFact P} (h : X ≤ Y) : Y.perp ≤ X.perp := P.perp_antitone h
+
 /-- Linear negation reverses order bijectively (`Y^⊥ ≤ X^⊥ ↔ X ≤ Y`). -/
 @[simp, grind =] theorem compl_le_compl_iff {X Y : PhaseFact P} : Yᶜ ≤ Xᶜ ↔ X ≤ Y :=
   ⟨fun h ↦ by simpa only [perp_eq_compl, compl_compl] using perp_antitone h, perp_antitone⟩
+
 /-- Multiplicative conjunction (tensor) `X ⊗ Y = (X * Y)^{⊥⊥}`. -/
 @[expose] def tensor (X Y : PhaseFact P) : PhaseFact P := closure P ((X : Set M) * (Y : Set M))
+
 /-- Multiplicative unit `1 = {1}^{⊥⊥}`. -/
 @[expose] def one (P : GirardPhaseSpace M) : PhaseFact P := closure P ({1} : Set M)
+
 /-- Multiplicative falsum `⊥ = {1}^⊥ = P.pole`. -/
 @[expose] def bottom (P : GirardPhaseSpace M) : PhaseFact P :=
   ⟨P.perp {1}, P.perp_perpPerp_eq {1}⟩
+
 /-- Multiplicative disjunction (par) `X ⅋ Y = (X^⊥ ⊗ Y^⊥)^⊥`. -/
 @[expose] def par (X Y : PhaseFact P) : PhaseFact P := (X.perp.tensor Y.perp).perp
+
 /-- Linear implication `X ⊸ Y = {m | ∀ x ∈ X, m * x ∈ Y}`. -/
 @[expose] def lolli (X Y : PhaseFact P) : PhaseFact P :=
   ⟨LinearLogic.setLolli (X : Set M) (Y : Set M),
     P.toIntuitionisticPhaseSpace.setLolli_mem (X : Set M) Y.closed⟩
+
 /-- Additive conjunction `X & Y = X ∩ Y`. -/
 @[expose] def withConj (X Y : PhaseFact P) : PhaseFact P :=
   ⟨(X : Set M) ∩ (Y : Set M), P.toIntuitionisticPhaseSpace.inter_mem X.closed Y.closed⟩
+
 /-- Additive disjunction `X ⊕ Y = (X ∪ Y)^{⊥⊥}`. -/
 @[expose] def plusDisj (X Y : PhaseFact P) : PhaseFact P := closure P ((X : Set M) ∪ (Y : Set M))
+
 /-- Additive truth `⊤ = Set.univ`. -/
 @[expose] def topFact (P : GirardPhaseSpace M) : PhaseFact P := ⟨Set.univ, P.perpPerp_univ⟩
+
 /-- Additive falsum `0 = ∅^{⊥⊥}`. -/
 @[expose] def zeroFact (P : GirardPhaseSpace M) : PhaseFact P := closure P ∅
+
 /-- Coercion of `tensor`. -/
 @[simp, grind =] theorem coe_tensor (X Y : PhaseFact P) :
     ((X.tensor Y : PhaseFact P) : Set M) = P.perpPerp ((X : Set M) * (Y : Set M)) := rfl
+
 /-- Coercion of `one`. -/
 @[simp, grind =] theorem coe_one (P : GirardPhaseSpace M) :
     ((one P : PhaseFact P) : Set M) = P.perpPerp {1} := rfl
+
 /-- Coercion of `bottom` is `P.pole`. -/
 @[simp, grind =] theorem coe_bottom (P : GirardPhaseSpace M) :
     ((bottom P : PhaseFact P) : Set M) = P.pole := P.perp_singleton_one
+
 /-- Membership in `bottom P`. -/
 @[simp, grind =] theorem mem_bottom_iff {m : M} : m ∈ bottom P ↔ m ∈ P.pole := by
   change m ∈ P.perp {1} ↔ m ∈ P.pole; rw [P.perp_singleton_one]
+
 /-- Coercion of `lolli`. -/
 @[simp, grind =] theorem coe_lolli (X Y : PhaseFact P) :
     ((X.lolli Y : PhaseFact P) : Set M) = LinearLogic.setLolli (X : Set M) (Y : Set M) := rfl
+
 /-- Membership in `X ⊸ Y`. -/
 @[simp, grind =] theorem mem_lolli_iff {X Y : PhaseFact P} {m : M} :
     m ∈ X.lolli Y ↔ ∀ x ∈ X, m * x ∈ Y := by
   change m ∈ LinearLogic.setLolli (X : Set M) (Y : Set M) ↔ _
   simp only [LinearLogic.mem_setLolli]
   exact ⟨fun h _ hx ↦ by rw [mul_comm]; exact h _ hx, fun h _ hx ↦ by rw [mul_comm]; exact h _ hx⟩
+
 /-- Membership in `zeroFact P`. -/
 @[simp, grind =] theorem mem_zeroFact_iff {m : M} : m ∈ zeroFact P ↔ ∀ x : M, m * x ∈ P.pole := by
   change m ∈ P.perpPerp ∅ ↔ _; rw [P.perpPerp_def, P.perp_empty]; simp
+
 /-- `1 ∈ X ↔ one P ≤ X` for every phase fact `X`. -/
 theorem one_le_iff_one_mem {X : PhaseFact P} : one P ≤ X ↔ (1 : M) ∈ X := by
   rw [one, closure_le_iff, Set.singleton_subset_iff]; rfl
+
 /-- Residuation adjunction between `tensor` and `lolli`: `X ⊗ Y ≤ Z ↔ X ≤ Y ⊸ Z`. -/
 theorem tensor_le_iff_le_lolli (X Y Z : PhaseFact P) : X.tensor Y ≤ Z ↔ X ≤ Y.lolli Z := by
   rw [tensor, closure_le_iff]; exact LinearLogic.mul_subset_iff_subset_setLolli_left
+
 /-- Linear implication into `bottom` is linear negation (`X ⊸ ⊥ = X^⊥`). -/
 @[simp, grind =] theorem lolli_bottom (X : PhaseFact P) : X.lolli (bottom P) = X.perp :=
   SetLike.coe_injective (by rw [coe_lolli, coe_bottom, coe_perp, P.perp_eq_setLolli])
+
 /-- Linear implication equals `X^⊥ ⅋ Y`. -/
 theorem lolli_eq_par_perp (X Y : PhaseFact P) : X.lolli Y = X.perp.par Y :=
   SetLike.coe_injective (by
     rw [par, coe_perp, coe_tensor, perp_perp, P.perp_perpPerp_eq, P.perp_mul_eq_setLolli_perp,
       coe_lolli, coe_perp, ← P.perpPerp_def, Y.perpPerp_coe])
+
 /-- De Morgan law for tensor: `(X ⊗ Y)^⊥ = X^⊥ ⅋ Y^⊥`. -/
 @[simp, grind =] theorem perp_tensor (X Y : PhaseFact P) :
     (X.tensor Y).perp = X.perp.par Y.perp := by rw [par, perp_perp, perp_perp]
+
 /-- De Morgan law for par: `(X ⅋ Y)^⊥ = X^⊥ ⊗ Y^⊥`. -/
 @[simp, grind =] theorem perp_par (X Y : PhaseFact P) :
     (X.par Y).perp = X.perp.tensor Y.perp := by rw [par, perp_perp]
+
 /-- De Morgan law for multiplicative unit `1`: `1^⊥ = ⊥`. -/
 @[simp, grind =] theorem perp_one (P : GirardPhaseSpace M) : (one P).perp = bottom P :=
   SetLike.coe_injective (by
     rw [coe_perp, coe_one, P.perp_perpPerp_eq, coe_bottom, P.perp_singleton_one])
+
 /-- De Morgan law for multiplicative falsum `⊥`: `⊥^⊥ = 1`. -/
 @[simp, grind =] theorem perp_bottom (P : GirardPhaseSpace M) : (bottom P).perp = one P := by
   rw [← perp_one, perp_perp]
+
 /-- De Morgan law for additive disjunction: `(X ⊕ Y)^⊥ = X^⊥ & Y^⊥`. -/
 @[simp, grind =] theorem perp_plusDisj (X Y : PhaseFact P) :
     (X.plusDisj Y).perp = X.perp.withConj Y.perp :=
   SetLike.coe_injective (by
     change P.perp (P.perpPerp ((X : Set M) ∪ (Y : Set M))) = P.perp (X : Set M) ∩ P.perp (Y : Set M)
     rw [P.perp_perpPerp_eq, P.perp_union])
+
 /-- De Morgan law for additive conjunction: `(X & Y)^⊥ = X^⊥ ⊕ Y^⊥`. -/
 @[simp, grind =] theorem perp_withConj (X Y : PhaseFact P) :
     (X.withConj Y).perp = X.perp.plusDisj Y.perp := by
   have h := perp_plusDisj X.perp Y.perp; rw [perp_perp, perp_perp] at h; rw [← h, perp_perp]
+
 /-- De Morgan law for additive truth: `⊤^⊥ = 0`. -/
 @[simp, grind =] theorem perp_topFact (P : GirardPhaseSpace M) : (topFact P).perp = zeroFact P :=
   SetLike.coe_injective (by
     change P.perp Set.univ = P.perp (P.perp ∅); rw [P.perp_empty])
+
 /-- De Morgan law for additive falsum: `0^⊥ = ⊤`. -/
 @[simp, grind =] theorem perp_zeroFact (P : GirardPhaseSpace M) :
     (zeroFact P).perp = topFact P := by rw [← perp_topFact, perp_perp]
+
 /-- `tensor` is commutative. -/
 theorem tensor_comm (X Y : PhaseFact P) : X.tensor Y = Y.tensor X :=
   SetLike.coe_injective (by simp [mul_comm])
@@ -333,20 +399,26 @@ theorem tensor_assoc (X Y Z : PhaseFact P) : (X.tensor Y).tensor Z = X.tensor (Y
     conv_lhs => rw [← X.perpPerp_coe]
     rw [P.perpPerp_mul_perpPerp]
   rw [hL, hR, mul_assoc]
+
 /-- `one P` is a left unit for `tensor`. -/
 theorem one_tensor (X : PhaseFact P) : (one P).tensor X = X := by
   apply SetLike.coe_injective; simp only [coe_tensor, coe_one]
   conv_lhs => rw [← X.perpPerp_coe]
   rw [P.perpPerp_mul_perpPerp, Set.singleton_one, one_mul, X.perpPerp_coe]
+
 /-- `one P` is a right unit for `tensor`. -/
 theorem tensor_one (X : PhaseFact P) : X.tensor (one P) = X := by rw [tensor_comm, one_tensor]
+
 instance instCommMonoid : CommMonoid (PhaseFact P) where
   mul := tensor; one := one P
   mul_assoc := tensor_assoc; one_mul := one_tensor; mul_one := tensor_one; mul_comm := tensor_comm
+
 /-- Multiplication in `CommMonoid (PhaseFact P)` is `tensor`. -/
 @[simp, grind =] theorem mul_eq_tensor (X Y : PhaseFact P) : X * Y = X.tensor Y := rfl
+
 /-- Unit in `CommMonoid (PhaseFact P)` is `one P`. -/
 @[simp, grind =] theorem one_eq_one (P : GirardPhaseSpace M) : (1 : PhaseFact P) = one P := rfl
+
 /-- `PhaseFact P` forms a complete lattice under inclusion. -/
 instance instCompleteLattice : CompleteLattice (PhaseFact P) where
   __ := instPartialOrder
@@ -365,16 +437,21 @@ instance instCompleteLattice : CompleteLattice (PhaseFact P) where
     fun _ hZ ↦ Set.subset_iInter₂ fun _ hX ↦ hZ hX⟩
   top := topFact P; le_top _ := Set.subset_univ _
   bot := zeroFact P; bot_le _ := closure_le_iff.mpr (Set.empty_subset _)
+
 /-- `X ⊓ Y = X.withConj Y`. -/
 @[simp, grind =] theorem inf_eq_withConj (X Y : PhaseFact P) : X ⊓ Y = X.withConj Y := rfl
+
 /-- `X ⊔ Y = X.plusDisj Y`. -/
 @[simp, grind =] theorem sup_eq_plusDisj (X Y : PhaseFact P) : X ⊔ Y = X.plusDisj Y := rfl
+
 /-- `⊤ = topFact P`. -/
 @[simp, grind =] theorem top_eq_topFact (P : GirardPhaseSpace M) : (⊤ : PhaseFact P) = topFact P :=
   rfl
+
 /-- `⊥ = zeroFact P`. -/
 @[simp, grind =] theorem bot_eq_zeroFact (P : GirardPhaseSpace M) :
     (⊥ : PhaseFact P) = zeroFact P := rfl
+
 private theorem mul_sSup_eq (X : PhaseFact P) (s : Set (PhaseFact P)) :
     X * sSup s = ⨆ y ∈ s, X * y := by
   apply le_antisymm
@@ -384,12 +461,15 @@ private theorem mul_sSup_eq (X : PhaseFact P) (s : Set (PhaseFact P)) :
   · refine iSup₂_le fun y hy ↦ ?_
     change X.tensor y ≤ X.tensor (sSup s); rw [tensor_comm, tensor_le_iff_le_lolli]
     exact (le_sSup hy).trans ((tensor_le_iff_le_lolli (sSup s) X _).mp (by rw [tensor_comm]))
+
 /-- `PhaseFact P` is a commutative quantale (`IsQuantale`) under tensor multiplication. -/
 instance instIsQuantale : IsQuantale (PhaseFact P) where
   mul_sSup_distrib := mul_sSup_eq
   sSup_mul_distrib s y := by rw [mul_comm, mul_sSup_eq]; simp only [mul_comm]
+
 /-- The bundled Mathlib `Quantale` structure on `PhaseFact P`. -/
 @[expose] def toQuantale (P : GirardPhaseSpace M) : Quantale (PhaseFact P) := ⟨⟩
+
 /-- Linear implication `lolli` agrees with Mathlib's `Quantale.leftMulResiduation`. -/
 theorem lolli_eq_leftMulResiduation (X Y : PhaseFact P) :
     X.lolli Y = Quantale.leftMulResiduation X Y :=
@@ -397,6 +477,7 @@ theorem lolli_eq_leftMulResiduation (X Y : PhaseFact P) :
     (Quantale.leftMulResiduation_le_iff_mul_le.mpr
       ((tensor_le_iff_le_lolli (X.lolli Y) X Y).mpr le_rfl))
     ((tensor_le_iff_le_lolli _ X Y).mp (Quantale.leftMulResiduation_le_iff_mul_le.mp le_rfl))
+
 /-- Exact characterization of when `PhaseFact P` satisfies `X ⊓ Xᶜ = ⊥` for all phase facts:
 precisely when `P.IsOrthocomplemented`. -/
 theorem phaseFact_isOrtholattice_iff (P : GirardPhaseSpace M) :
@@ -499,34 +580,43 @@ variable {M : Type u} [CommMonoid M] {P : GirardPhaseSpace M}
 /-- The "of course" exponential modality `!X = (X ∩ J)^{⊥⊥}`. -/
 @[expose] def bang (E : PhaseExpSubmonoid P) (X : PhaseFact P) : PhaseFact P :=
   PhaseFact.closure P ((X : Set M) ∩ (E.carrier : Set M))
+
 /-- The "why not" exponential modality `?X = (!(X^⊥))^⊥`. -/
 @[expose] def whyNot (E : PhaseExpSubmonoid P) (X : PhaseFact P) : PhaseFact P :=
   (E.bang X.perp).perp
+
 /-- Coercion of `bang`. -/
 @[simp, grind =] theorem coe_bang (E : PhaseExpSubmonoid P) (X : PhaseFact P) :
     ((E.bang X : PhaseFact P) : Set M) = P.perpPerp ((X : Set M) ∩ (E.carrier : Set M)) := rfl
+
 /-- De Morgan law for `!`: `(!X)^⊥ = ?(X^⊥)`. -/
 @[simp, grind =] theorem perp_bang (E : PhaseExpSubmonoid P) (X : PhaseFact P) :
     (E.bang X).perp = E.whyNot X.perp := by rw [whyNot, PhaseFact.perp_perp]
+
 /-- De Morgan law for `?`: `(?X)^⊥ = !(X^⊥)`. -/
 @[simp, grind =] theorem perp_whyNot (E : PhaseExpSubmonoid P) (X : PhaseFact P) :
     (E.whyNot X).perp = E.bang X.perp := by rw [whyNot, PhaseFact.perp_perp]
+
 /-- Dereliction: `!X ≤ X`. -/
 theorem bang_le (E : PhaseExpSubmonoid P) (X : PhaseFact P) : E.bang X ≤ X :=
   PhaseFact.closure_le_iff.mpr Set.inter_subset_left
+
 /-- Monotonicity of `!`. -/
 theorem bang_mono (E : PhaseExpSubmonoid P) {X Y : PhaseFact P} (h : X ≤ Y) :
     E.bang X ≤ E.bang Y :=
   PhaseFact.closure_le_iff.mpr
     ((Set.inter_subset_inter_left (E.carrier : Set M) h).trans (P.subset_perpPerp _))
+
 /-- Digging / idempotence of `!`: `!!X = !X`. -/
 @[simp, grind =] theorem bang_bang (E : PhaseExpSubmonoid P) (X : PhaseFact P) :
     E.bang (E.bang X) = E.bang X :=
   le_antisymm (E.bang_le _) (PhaseFact.closure_le_iff.mpr fun _ ⟨hkX, hkJ⟩ ↦
     P.subset_perpPerp _ ⟨P.subset_perpPerp _ ⟨hkX, hkJ⟩, hkJ⟩)
+
 /-- Weakening: `!X ≤ 1`. -/
 theorem bang_le_one (E : PhaseExpSubmonoid P) (X : PhaseFact P) : E.bang X ≤ PhaseFact.one P :=
   PhaseFact.closure_le_iff.mpr (Set.inter_subset_right.trans E.subset_one)
+
 /-- Contraction: `!X ≤ !X ⊗ !X`. -/
 theorem bang_le_tensor_self (E : PhaseExpSubmonoid P) (X : PhaseFact P) :
     E.bang X ≤ (E.bang X).tensor (E.bang X) :=
@@ -535,6 +625,7 @@ theorem bang_le_tensor_self (E : PhaseExpSubmonoid P) (X : PhaseFact P) :
     have hsub : ({k * k} : Set M) ⊆ (E.bang X : Set M) * (E.bang X : Set M) :=
       Set.singleton_subset_iff.mpr ⟨k, hk_mem, k, hk_mem, rfl⟩
     P.perpPerp_monotone hsub (E.idempotent k hkJ)
+
 /-- Exponential of additive truth is multiplicative unit: `!⊤ = 1`. -/
 @[simp, grind =] theorem bang_top (E : PhaseExpSubmonoid P) :
     E.bang (PhaseFact.topFact P) = PhaseFact.one P :=

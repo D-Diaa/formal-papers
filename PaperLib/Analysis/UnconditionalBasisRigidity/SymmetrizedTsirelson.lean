@@ -672,11 +672,15 @@ instance : SMul 𝕜 (SymmetrizedTsirelson 𝕜 p) :=
     exact ENNReal.mul_lt_top eNorm_lt_top x.mem_symmetrized⟩⟩
 
 @[simp] theorem zero_apply (n : ℕ) : (0 : SymmetrizedTsirelson 𝕜 p) n = 0 := by rfl
+
 @[simp] theorem add_apply (x y : SymmetrizedTsirelson 𝕜 p) (n : ℕ) :
     (x + y) n = x n + y n := by rfl
+
 @[simp] theorem neg_apply (x : SymmetrizedTsirelson 𝕜 p) (n : ℕ) : (-x) n = -x n := by rfl
+
 @[simp] theorem sub_apply (x y : SymmetrizedTsirelson 𝕜 p) (n : ℕ) :
     (x - y) n = x n - y n := (sub_eq_add_neg (x n) (y n)).symm
+
 @[simp] theorem smul_apply (c : 𝕜) (x : SymmetrizedTsirelson 𝕜 p) (n : ℕ) :
     (c • x) n = c * x n := by rfl
 

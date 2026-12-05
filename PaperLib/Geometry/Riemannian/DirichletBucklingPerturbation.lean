@@ -912,6 +912,7 @@ private lemma mass_and_dirichlet_diff_of_pointwise {Ω : Opens M}
       (fun _ _ ↦ by simp) (integrable_rho_mul_of_bound hη1 hρm hρb (u.continuous.mul u.continuous)
         u.hasCompactSupport.mul_right (fun x hx ↦ by simp [u.eq_zero_of_notMem hx]))
     simp only [integral_zero, mul_zero, zero_add] at hraw; exact hraw
+
 private lemma buckling_diff_of_pointwise {Ω : Opens M} {C_P K : ℝ} (hCP : 0 < C_P) (hK : 0 ≤ K)
     (hP₀ : ∀ u : SmoothCompactSupport I (Opens.toWithMetric g₀ Ω),
       massBilinForm I (Opens.toWithMetric g₀ Ω) u u ≤

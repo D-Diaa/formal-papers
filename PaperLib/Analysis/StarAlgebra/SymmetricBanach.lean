@@ -55,6 +55,7 @@ purely real complex spectrum (`∀ z ∈ spectrum ℂ h, z.im = 0`). -/
 class IsHermitianStarAlgebra (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] : Prop where
   /-- Every spectral value of a self-adjoint element has zero imaginary part. -/
   im_eq_zero_of_isSelfAdjoint : ∀ {h : A}, IsSelfAdjoint h → ∀ z ∈ spectrum ℂ h, z.im = 0
+
 /-- A unital complex `⋆`-algebra `A` is *symmetric* (in Raikov's sense) if `-1 ∉ spectrum ℂ (a^* a)`
 for every `a : A`, equivalently `1 + star a * a` is a unit in `A` for every `a : A`. -/
 class IsSymmetricStarAlgebra (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] : Prop where
@@ -66,20 +67,24 @@ variable {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
 @[simp, grind =] theorem isHermitianStarAlgebra_iff :
     IsHermitianStarAlgebra A ↔ ∀ {h : A}, IsSelfAdjoint h → ∀ z ∈ spectrum ℂ h, z.im = 0 :=
   ⟨fun H ↦ H.im_eq_zero_of_isSelfAdjoint, fun H ↦ ⟨H⟩⟩
+
 /-- In a Hermitian unital `⋆`-algebra, every element of `spectrum ℂ h` for self-adjoint `h` has
 vanishing imaginary part. -/
 theorem IsSelfAdjoint.im_eq_zero_of_mem_spectrum [IsHermitianStarAlgebra A] {h : A}
     (hh : IsSelfAdjoint h) {z : ℂ} (hz : z ∈ spectrum ℂ h) : z.im = 0 :=
   IsHermitianStarAlgebra.im_eq_zero_of_isSelfAdjoint hh z hz
+
 /-- In a Hermitian unital `⋆`-algebra, every spectral value `z ∈ spectrum ℂ h` of a self-adjoint
 element `h` equals `(z.re : ℂ)`. -/
 theorem mem_spectrum_eq_re_of_isSelfAdjoint [IsHermitianStarAlgebra A] {h : A}
     (hh : IsSelfAdjoint h) {z : ℂ} (hz : z ∈ spectrum ℂ h) : z = (z.re : ℂ) :=
   Complex.ext rfl (by simpa using IsHermitianStarAlgebra.im_eq_zero_of_isSelfAdjoint hh z hz)
+
 /-- Characterization of `IsSymmetricStarAlgebra A` via `-1 ∉ spectrum ℂ (star a * a)`. -/
 @[simp, grind =] theorem isSymmetricStarAlgebra_iff :
     IsSymmetricStarAlgebra A ↔ ∀ a : A, (-1 : ℂ) ∉ spectrum ℂ (star a * a) :=
   ⟨fun H ↦ H.neg_one_notMem_spectrum_star_mul_self, fun H ↦ ⟨H⟩⟩
+
 /-- In a symmetric unital `⋆`-algebra, `1 + star a * a` is a two-sided unit for every `a : A`. -/
 theorem isUnit_one_add_star_mul_self [IsSymmetricStarAlgebra A] (a : A) :
     IsUnit (1 + star a * a) := by
@@ -87,10 +92,12 @@ theorem isUnit_one_add_star_mul_self [IsSymmetricStarAlgebra A] (a : A) :
   rw [spectrum.mem_iff, not_not, map_neg, map_one] at h
   have heq : 1 + star a * a = -(-(1 : A) - star a * a) := by abel
   exact heq ▸ h.neg
+
 /-- In a symmetric unital `⋆`-algebra, `1 + a * star a` is a two-sided unit for every `a : A`. -/
 theorem isUnit_one_add_mul_star_self [IsSymmetricStarAlgebra A] (a : A) :
     IsUnit (1 + a * star a) := by
   simpa only [star_star] using isUnit_one_add_star_mul_self (star a)
+
 /-- Characterization of symmetry by invertibility of `1 + star a * a` for all `a : A`. -/
 theorem isSymmetricStarAlgebra_iff_forall_isUnit_one_add_star_mul_self :
     IsSymmetricStarAlgebra A ↔ ∀ a : A, IsUnit (1 + star a * a) := by
@@ -98,11 +105,13 @@ theorem isSymmetricStarAlgebra_iff_forall_isUnit_one_add_star_mul_self :
   rw [spectrum.mem_iff, map_neg, map_one] at hm
   have heq : -(1 : A) - star a * a = -(1 + star a * a) := by abel
   exact hm (heq ▸ (H a).neg)
+
 /-- Every subsingleton unital `⋆`-algebra is symmetric. -/
 instance instIsSymmetricStarAlgebraOfSubsingleton [Subsingleton A] :
     IsSymmetricStarAlgebra A := by
   rw [isSymmetricStarAlgebra_iff_forall_isUnit_one_add_star_mul_self]
   intro a; rw [Subsingleton.elim (1 + star a * a) 1]; exact isUnit_one
+
 /-- Every subsingleton unital `⋆`-algebra is Hermitian. -/
 instance instIsHermitianStarAlgebraOfSubsingleton [Subsingleton A] :
     IsHermitianStarAlgebra A where
@@ -183,6 +192,7 @@ instance instIsSymmetricStarAlgebraOfCStarAlgebra (A : Type*) [CStarAlgebra A] :
   neg_one_notMem_spectrum_star_mul_self a hm := by
     have h1 : algebraMap ℝ ℂ (-1 : ℝ) ∈ spectrum ℂ (star a * a) := by simpa using hm
     linarith [spectrum_star_mul_self_nonneg (-1) (spectrum.of_algebraMap_mem ℂ h1)]
+
 /-- Direct products of Hermitian unital `⋆`-algebras are Hermitian. -/
 instance instIsHermitianStarAlgebraProd (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B] [IsHermitianStarAlgebra A] [IsHermitianStarAlgebra B] :
@@ -192,6 +202,7 @@ instance instIsHermitianStarAlgebraProd (A B : Type*) [Ring A] [StarRing A] [Alg
     exact hz.elim
       (IsHermitianStarAlgebra.im_eq_zero_of_isSelfAdjoint (congrArg Prod.fst hh.star_eq) z)
       (IsHermitianStarAlgebra.im_eq_zero_of_isSelfAdjoint (congrArg Prod.snd hh.star_eq) z)
+
 /-- Direct products of symmetric unital `⋆`-algebras are symmetric. -/
 instance instIsSymmetricStarAlgebraProd (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B] [IsSymmetricStarAlgebra A] [IsSymmetricStarAlgebra B] :
@@ -201,6 +212,7 @@ instance instIsSymmetricStarAlgebraProd (A B : Type*) [Ring A] [StarRing A] [Alg
     rw [Prod.spectrum_eq, Set.mem_union] at hx
     exact hx.elim (IsSymmetricStarAlgebra.neg_one_notMem_spectrum_star_mul_self x.1)
       (IsSymmetricStarAlgebra.neg_one_notMem_spectrum_star_mul_self x.2)
+
 /-- Indexed direct products of Hermitian unital `⋆`-algebras are Hermitian. -/
 instance instIsHermitianStarAlgebraPi {ι : Type*} (A : ι → Type*) [∀ i, Ring (A i)]
     [∀ i, StarRing (A i)] [∀ i, Algebra ℂ (A i)] [∀ i, IsHermitianStarAlgebra (A i)] :
@@ -209,6 +221,7 @@ instance instIsHermitianStarAlgebraPi {ι : Type*} (A : ι → Type*) [∀ i, Ri
     rw [Pi.spectrum_eq, Set.mem_iUnion] at hz
     rcases hz with ⟨i, hi⟩
     exact IsHermitianStarAlgebra.im_eq_zero_of_isSelfAdjoint (congrFun hh.star_eq i) z hi
+
 /-- Indexed direct products of symmetric unital `⋆`-algebras are symmetric. -/
 instance instIsSymmetricStarAlgebraPi {ι : Type*} (A : ι → Type*) [∀ i, Ring (A i)]
     [∀ i, StarRing (A i)] [∀ i, Algebra ℂ (A i)] [∀ i, IsSymmetricStarAlgebra (A i)] :
@@ -217,6 +230,7 @@ instance instIsSymmetricStarAlgebraPi {ι : Type*} (A : ι → Type*) [∀ i, Ri
     rw [Pi.spectrum_eq, Set.mem_iUnion] at hx
     rcases hx with ⟨i, hi⟩
     exact IsSymmetricStarAlgebra.neg_one_notMem_spectrum_star_mul_self (x i) hi
+
 /-- Transfer of `IsHermitianStarAlgebra` along a unital `⋆`-algebra equivalence `e : A ≃⋆ₐ[ℂ] B`. -/
 theorem IsHermitianStarAlgebra.of_starAlgEquiv {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B] [IsHermitianStarAlgebra A] (e : A ≃⋆ₐ[ℂ] B) :
@@ -225,12 +239,14 @@ theorem IsHermitianStarAlgebra.of_starAlgEquiv {A B : Type*} [Ring A] [StarRing 
     have hpre : IsSelfAdjoint (e.symm h) := by rw [IsSelfAdjoint, ← map_star, hh.star_eq]
     exact IsHermitianStarAlgebra.im_eq_zero_of_isSelfAdjoint hpre z
       ((AlgEquiv.spectrum_eq e.symm h).symm ▸ hz)
+
 /-- Equivalence invariance of `IsHermitianStarAlgebra` across `A ≃⋆ₐ[ℂ] B`. -/
 theorem isHermitianStarAlgebra_congr {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B] (e : A ≃⋆ₐ[ℂ] B) :
     IsHermitianStarAlgebra A ↔ IsHermitianStarAlgebra B :=
   ⟨fun H ↦ @IsHermitianStarAlgebra.of_starAlgEquiv A B _ _ _ _ _ _ H e,
     fun H ↦ @IsHermitianStarAlgebra.of_starAlgEquiv B A _ _ _ _ _ _ H e.symm⟩
+
 /-- Transfer of `IsSymmetricStarAlgebra` along a unital `⋆`-algebra equivalence `e : A ≃⋆ₐ[ℂ] B`. -/
 theorem IsSymmetricStarAlgebra.of_starAlgEquiv {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B] [IsSymmetricStarAlgebra A] (e : A ≃⋆ₐ[ℂ] B) :
@@ -239,6 +255,7 @@ theorem IsSymmetricStarAlgebra.of_starAlgEquiv {A B : Type*} [Ring A] [StarRing 
     have hmap : e.symm (star b * b) = star (e.symm b) * e.symm b := by rw [map_mul, map_star]
     exact IsSymmetricStarAlgebra.neg_one_notMem_spectrum_star_mul_self (e.symm b)
       (hmap ▸ (AlgEquiv.spectrum_eq e.symm (star b * b)).symm ▸ hb)
+
 /-- Equivalence invariance of `IsSymmetricStarAlgebra` across `A ≃⋆ₐ[ℂ] B`. -/
 theorem isSymmetricStarAlgebra_congr {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B] (e : A ≃⋆ₐ[ℂ] B) :
@@ -257,77 +274,101 @@ def SwapComplexProd : Type := ℂ × ℂ
 namespace SwapComplexProd
 /-- Extract the underlying pair in `ℂ × ℂ` from `SwapComplexProd`. -/
 def toProd : SwapComplexProd ≃ ℂ × ℂ := Equiv.refl (ℂ × ℂ)
+
 /-- Extensionality for `SwapComplexProd` by comparing underlying coordinates in `ℂ × ℂ`. -/
 @[ext] theorem ext {x y : SwapComplexProd} (h1 : (toProd x).1 = (toProd y).1)
     (h2 : (toProd x).2 = (toProd y).2) : x = y := Prod.ext h1 h2
+
 /-- Unital commutative Banach ring structure on `SwapComplexProd` inherited from `ℂ × ℂ`. -/
 noncomputable instance instNormedCommRing : NormedCommRing SwapComplexProd :=
   inferInstanceAs (NormedCommRing (ℂ × ℂ))
+
 /-- Normed `ℂ`-algebra structure on `SwapComplexProd` inherited from `ℂ × ℂ`. -/
 noncomputable instance instNormedAlgebra : NormedAlgebra ℂ SwapComplexProd :=
   inferInstanceAs (NormedAlgebra ℂ (ℂ × ℂ))
+
 /-- Completeness of `SwapComplexProd`. -/
 instance instCompleteSpace : CompleteSpace SwapComplexProd :=
   inferInstanceAs (CompleteSpace (ℂ × ℂ))
+
 /-- Nontriviality of `SwapComplexProd`. -/
 instance instNontrivial : Nontrivial SwapComplexProd :=
   inferInstanceAs (Nontrivial (ℂ × ℂ))
+
 /-- `toProd` sends `0` to `(0, 0)`. -/
 @[simp, grind =] theorem toProd_zero : SwapComplexProd.toProd 0 = 0 := rfl
+
 /-- `toProd` sends `1` to `(1, 1)`. -/
 @[simp, grind =] theorem toProd_one : SwapComplexProd.toProd 1 = 1 := rfl
+
 /-- `toProd` preserves addition. -/
 @[simp, grind =] theorem toProd_add (x y : SwapComplexProd) :
     toProd (x + y) = toProd x + toProd y := rfl
+
 /-- `toProd` preserves negation. -/
 @[simp, grind =] theorem toProd_neg (x : SwapComplexProd) : toProd (-x) = -toProd x := rfl
+
 /-- `toProd` preserves pointwise multiplication. -/
 @[simp, grind =] theorem toProd_mul (x y : SwapComplexProd) :
     toProd (x * y) = toProd x * toProd y := rfl
+
 /-- `toProd` preserves complex scalar multiplication. -/
 @[simp, grind =] theorem toProd_smul (c : ℂ) (x : SwapComplexProd) :
     toProd (c • x) = c • toProd x := rfl
+
 /-- The supremum norm of `toProd.symm (z, w)` equals `max ‖z‖ ‖w‖`. -/
 @[simp, grind =] theorem norm_toProd_symm (z w : ℂ) :
     ‖toProd.symm (z, w)‖ = max ‖z‖ ‖w‖ := rfl
+
 /-- Underlying `ℂ`-algebra equivalence `SwapComplexProd ≃ₐ[ℂ] ℂ × ℂ` (forgetting `star`). -/
 def toProdAlgEquiv : SwapComplexProd ≃ₐ[ℂ] ℂ × ℂ :=
   { toProd with map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl }
+
 /-- Underlying function of `toProdAlgEquiv`. -/
 @[simp, grind =] theorem toProdAlgEquiv_apply (x : SwapComplexProd) :
     toProdAlgEquiv x = toProd x := rfl
+
 /-- Inverse function of `toProdAlgEquiv`. -/
 @[simp, grind =] theorem toProdAlgEquiv_symm_apply (p : ℂ × ℂ) :
     toProdAlgEquiv.symm p = toProd.symm p := rfl
+
 /-- The coordinate-swapping conjugate-linear involution `(z, w) ↦ (star w, star z)`. -/
 instance instStar : Star SwapComplexProd where
   star x := toProd.symm (star (toProd x).2, star (toProd x).1)
+
 /-- Definitional formula for the swap involution on `SwapComplexProd`. -/
 theorem star_def (x : SwapComplexProd) :
     star x = toProd.symm (star (toProd x).2, star (toProd x).1) := rfl
+
 /-- Coordinate action of `star` on `SwapComplexProd`. -/
 @[simp, grind =] theorem toProd_star (x : SwapComplexProd) :
     toProd (star x) = (star (toProd x).2, star (toProd x).1) := rfl
+
 /-- Action of `star` on `toProd.symm (z, w)`. -/
 @[simp, grind =] theorem star_toProd_symm (z w : ℂ) :
     star (toProd.symm (z, w)) = toProd.symm (star w, star z) := rfl
+
 /-- Involutivity of the swap involution on `SwapComplexProd`. -/
 instance instInvolutiveStar : InvolutiveStar SwapComplexProd where
   star_involutive x := ext (star_star (toProd x).1) (star_star (toProd x).2)
+
 /-- `StarRing` instance on `SwapComplexProd` (using commutativity of `ℂ` for `star_mul`). -/
 instance instStarRing : StarRing SwapComplexProd where
   star_add x y := ext (star_add (toProd x).2 (toProd y).2) (star_add (toProd x).1 (toProd y).1)
   star_mul x y := ext
     (by simp only [toProd_star, toProd_mul, Prod.snd_mul, Prod.fst_mul, star_mul, mul_comm])
     (by simp only [toProd_star, toProd_mul, Prod.fst_mul, Prod.snd_mul, star_mul, mul_comm])
+
 /-- Conjugate-linear `StarModule ℂ` structure on `SwapComplexProd`. -/
 instance instStarModule : StarModule ℂ SwapComplexProd where
   star_smul c x := ext (star_smul c (toProd x).2) (star_smul c (toProd x).1)
+
 /-- The swap involution is isometric on `SwapComplexProd` (`‖star x‖ = ‖x‖`). -/
 instance instNormedStarGroup : NormedStarGroup SwapComplexProd where
   norm_star_le x := by
     change max ‖star (toProd x).2‖ ‖star (toProd x).1‖ ≤ max ‖(toProd x).1‖ ‖(toProd x).2‖
     rw [norm_star, norm_star, max_comm]
+
 /-- Spectrum identification `spectrum ℂ x = {(toProd x).1, (toProd x).2}` on `SwapComplexProd`. -/
 theorem spectrum_eq (x : SwapComplexProd) :
     spectrum ℂ x = {(toProd x).1, (toProd x).2} := by
@@ -335,34 +376,43 @@ theorem spectrum_eq (x : SwapComplexProd) :
     simpa only [Algebra.algebraMap_self, RingHom.id_apply] using spectrum.scalar_eq (A := ℂ) w
   rw [← AlgEquiv.spectrum_eq toProdAlgEquiv x, toProdAlgEquiv_apply, Prod.spectrum_eq,
     hscalar (toProd x).1, hscalar (toProd x).2]; rfl
+
 /-- The self-adjoint swap counterexample element `h = (I, -I) : SwapComplexProd`. -/
 def swapSkewElem : SwapComplexProd := toProd.symm (Complex.I, -Complex.I)
+
 /-- Definitional equality for `swapSkewElem`. -/
 theorem swapSkewElem_def : swapSkewElem = toProd.symm (Complex.I, -Complex.I) := rfl
+
 /-- Underlying pair `(I, -I)` of `swapSkewElem`. -/
 @[simp, grind =] theorem toProd_swapSkewElem :
     toProd swapSkewElem = (Complex.I, -Complex.I) := rfl
+
 /-- `swapSkewElem = (I, -I)` is self-adjoint under the swap involution. -/
 theorem isSelfAdjoint_swapSkewElem : IsSelfAdjoint swapSkewElem := by
   rw [IsSelfAdjoint, swapSkewElem_def, star_toProd_symm, star_neg, Complex.star_def,
     Complex.conj_I, neg_neg]
+
 /-- `Complex.I` belongs to `spectrum ℂ swapSkewElem`. -/
 theorem I_mem_spectrum_swapSkewElem : Complex.I ∈ spectrum ℂ swapSkewElem := by
   rw [spectrum_eq, toProd_swapSkewElem]; exact Set.mem_insert Complex.I _
+
 /-- `1 + star swapSkewElem * swapSkewElem = 0` in `SwapComplexProd`. -/
 @[simp, grind =] theorem one_add_star_mul_self_swapSkewElem :
     1 + star swapSkewElem * swapSkewElem = 0 := by ext <;> simp [swapSkewElem_def]
+
 /-- **Non-tautology witness**: `SwapComplexProd` is a nontrivial unital commutative Banach
 `⋆`-algebra with isometric involution that is *not* Hermitian. -/
 theorem not_isHermitianStarAlgebra : ¬ IsHermitianStarAlgebra SwapComplexProd := fun H ↦ by
   have him := H.im_eq_zero_of_isSelfAdjoint isSelfAdjoint_swapSkewElem
     Complex.I I_mem_spectrum_swapSkewElem
   simp at him
+
 /-- **Non-tautology witness**: `SwapComplexProd` is *not* symmetric. -/
 theorem not_isSymmetricStarAlgebra : ¬ IsSymmetricStarAlgebra SwapComplexProd := fun H ↦ by
   have hu := @isUnit_one_add_star_mul_self SwapComplexProd _ _ _ H swapSkewElem
   rw [one_add_star_mul_self_swapSkewElem] at hu
   exact not_isUnit_zero hu
+
 /-- Every `C⋆`-seminorm on `SwapComplexProd` vanishes identically. -/
 @[simp, grind =] theorem cstarSeminorm_apply (p : CStarSeminorm SwapComplexProd)
     (x : SwapComplexProd) : p x = 0 := by
@@ -382,20 +432,24 @@ theorem not_isSymmetricStarAlgebra : ¬ IsSymmetricStarAlgebra SwapComplexProd :
     _ = ‖(toProd x).1‖ * p e1 + ‖(toProd x).2‖ * p e2 := by
         rw [p.map_smul_eq_mul, p.map_smul_eq_mul]
     _ = 0 := by rw [hp1, hp2, mul_zero, mul_zero, add_zero]
+
 /-- On `SwapComplexProd`, `envelopingSeminorm` vanishes identically (`rad_*(S) = S`). -/
 @[simp, grind =] theorem envelopingSeminorm_eq_zero : envelopingSeminorm SwapComplexProd = 0 :=
   CStarSeminorm.ext fun x ↦ le_antisymm
     (envelopingSeminorm_le_iff.mpr fun p ↦ (cstarSeminorm_apply p x).le)
     ((envelopingSeminorm SwapComplexProd).apply_nonneg x)
+
 /-- Pointwise evaluation `envelopingSeminorm SwapComplexProd x = 0` for all `x`. -/
 theorem envelopingSeminorm_apply (x : SwapComplexProd) :
     envelopingSeminorm SwapComplexProd x = 0 := by
   rw [envelopingSeminorm_eq_zero, CStarSeminorm.zero_apply]
+
 /-- On `SwapComplexProd`, the Gelfand–Raikov `⋆`-radical is the entire algebra (`rad_*(S) = S`). -/
 @[simp, grind =] theorem starRadical_eq_top : starRadical SwapComplexProd = ⊤ := by
   rw [eq_top_iff]
   intro x _
   rw [mem_starRadical_iff_envelopingSeminorm_eq_zero, envelopingSeminorm_apply]
+
 /-- **Non-tautology witness**: `SwapComplexProd` is a nontrivial unital Banach `⋆`-algebra with
 isometric involution that is *not* `⋆`-semisimple. -/
 theorem not_isStarSemisimple : ¬ IsStarSemisimple SwapComplexProd := by
@@ -479,6 +533,7 @@ theorem norm_le_ptakRadius_of_mem_spectrum (a : A) {z : ℂ} (hz : z ∈ spectru
     rw [← mul_assoc, ← hvr, Units.mul_inv]
   rw [spectrum.mem_iff, map_one] at h1_mem
   exact h1_mem (isUnit_iff_exists_and_exists.mpr ⟨⟨_, hr_inv⟩, ⟨_, hl_inv⟩⟩)
+
 /-- **Pták's Fundamental Spectral Radius Inequality (quasispectrum form)**: in a unital Hermitian
 Banach `⋆`-algebra `A` with continuous involution, every `z ∈ quasispectrum ℂ a` satisfies
 `‖z‖ ≤ ptakRadius a`. -/
@@ -487,12 +542,14 @@ theorem norm_le_ptakRadius_of_mem_quasispectrum (a : A) {z : ℂ} (hz : z ∈ qu
   rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hz
   exact hz.elim (norm_le_ptakRadius_of_mem_spectrum a)
     fun h0 ↦ h0 ▸ norm_zero.trans_le (ptakRadius_nonneg a)
+
 /-- Real supremum form of Pták's fundamental inequality:
 `sSup ((‖·‖) '' quasispectrum ℂ a) ≤ ptakRadius a`. -/
 theorem sSup_norm_quasispectrum_le_ptakRadius (a : A) :
     sSup ((‖·‖) '' quasispectrum ℂ a) ≤ ptakRadius a := by
   refine csSup_le ⟨0, ⟨0, quasispectrum.zero_mem ℂ a, norm_zero⟩⟩ ?_
   rintro _ ⟨z, hz, rfl⟩; exact norm_le_ptakRadius_of_mem_quasispectrum a hz
+
 /-- `ℝ≥0∞` spectral radius form of Pták's fundamental inequality:
 `spectralRadius ℂ a ≤ ENNReal.ofReal (ptakRadius a)`. -/
 theorem spectralRadius_le_ofReal_ptakRadius (a : A) :
@@ -514,10 +571,12 @@ variable {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
 theorem spectralNonnegCone_def :
     spectralNonnegCone A = {h : A | IsSelfAdjoint h ∧ ∀ z ∈ spectrum ℂ h, z.im = 0 ∧ 0 ≤ z.re} :=
   rfl
+
 /-- Membership characterization of `spectralNonnegCone A`. -/
 @[simp, grind =] theorem mem_spectralNonnegCone_iff {h : A} :
     h ∈ spectralNonnegCone A ↔ IsSelfAdjoint h ∧ ∀ z ∈ spectrum ℂ h, z.im = 0 ∧ 0 ≤ z.re :=
   Iff.rfl
+
 /-- `0` belongs to `spectralNonnegCone A`. -/
 theorem zero_mem_spectralNonnegCone : (0 : A) ∈ spectralNonnegCone A := by
   refine ⟨.zero A, fun z hz ↦ ?_⟩
@@ -525,6 +584,7 @@ theorem zero_mem_spectralNonnegCone : (0 : A) ∈ spectralNonnegCone A := by
   · rw [spectrum.zero_eq, Set.mem_singleton_iff] at hz; subst hz; simp
   · rw [not_nontrivial_iff_subsingleton] at hnt
     rw [spectrum.of_subsingleton, Set.mem_empty_iff_false] at hz; exact hz.elim
+
 /-- `1` belongs to `spectralNonnegCone A`. -/
 theorem one_mem_spectralNonnegCone : (1 : A) ∈ spectralNonnegCone A := by
   refine ⟨.one A, fun z hz ↦ ?_⟩
@@ -538,6 +598,7 @@ variable [StarModule ℂ A]
 theorem star_mul_self_mem_spectralNonnegCone [IsSymmetricStarAlgebra A] (a : A) :
     star a * a ∈ spectralNonnegCone A :=
   ⟨.star_mul_self a, fun _ hz ↦ im_eq_zero_and_re_nonneg_of_mem_spectrum_star_mul_self a hz⟩
+
 /-- `spectralNonnegCone A` is closed under nonnegative real scalar multiplication. -/
 theorem smul_mem_spectralNonnegCone {c : ℝ} (hc : 0 ≤ c) {h : A}
     (hh : h ∈ spectralNonnegCone A) : c • h ∈ spectralNonnegCone A := by
@@ -582,6 +643,7 @@ private lemma ptakRadius_le_of_sub_and_add_mem_cone {h : A} (hh : IsSelfAdjoint 
     dsimp only; rw [hz_eq, Complex.norm_real, Real.norm_eq_abs]
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   · simpa only [norm_zero] using hM
+
 private lemma sq_ptakRadius_le_of_sub_star_mul_self_mem (a : A) {M : ℝ} (hM : 0 ≤ M)
     (hsub : M • (1 : A) - star a * a ∈ spectralNonnegCone A) : ptakRadius a ^ 2 ≤ M := by
   rw [sq_ptakRadius]
@@ -648,6 +710,7 @@ theorem add_mem_spectralNonnegCone {h k : A} (hh : h ∈ spectralNonnegCone A)
   rw [spectrum.mem_iff, hz_eq, map_neg, Algebra.algebraMap_eq_smul_one, Complex.coe_smul] at hz
   have hneg : -(r • (1 : A)) - (h + k) = -(r • (1 : A) + (h + k)) := by abel
   exact hz (hneg ▸ hunit_sum.neg)
+
 private lemma ptakRadius_sub_mem_spectralNonnegCone {h : A} (hh : IsSelfAdjoint h) :
     ptakRadius h • (1 : A) - h ∈ spectralNonnegCone A := by
   refine ⟨(IsSelfAdjoint.smul (star_trivial _) (.one A)).sub hh, fun μ hμ ↦ ?_⟩
@@ -659,13 +722,16 @@ private lemma ptakRadius_sub_mem_spectralNonnegCone {h : A} (hh : IsSelfAdjoint 
   rw [heq, Complex.norm_real, Real.norm_eq_abs] at hnorm_le
   exact ⟨by simp only [Complex.sub_im, Complex.ofReal_im, him, sub_zero],
     by simp only [Complex.sub_re, Complex.ofReal_re]; linarith [(abs_le.mp hnorm_le).2]⟩
+
 private lemma ptakRadius_add_mem_spectralNonnegCone {h : A} (hh : IsSelfAdjoint h) :
     ptakRadius h • (1 : A) + h ∈ spectralNonnegCone A := by
   simpa only [ptakRadius_neg, sub_neg_eq_add] using ptakRadius_sub_mem_spectralNonnegCone hh.neg
+
 private lemma sq_ptakRadius_sub_star_mul_self_mem (a : A) :
     (ptakRadius a ^ 2) • (1 : A) - star a * a ∈ spectralNonnegCone A := by
   have h := ptakRadius_sub_mem_spectralNonnegCone (.star_mul_self a)
   rwa [ptakRadius_eq_of_isSelfAdjoint (.star_mul_self a), ← sq_ptakRadius] at h
+
 /-- **Subadditivity of `ptakRadius` on self-adjoint elements**: in a unital symmetric Banach
 `⋆`-algebra `A` with continuous involution, `ptakRadius (h + k) ≤ ptakRadius h + ptakRadius k` for
 all self-adjoint `h, k : A`. -/
@@ -681,6 +747,7 @@ theorem ptakRadius_add_le_of_isSelfAdjoint {h k : A} (hh : IsSelfAdjoint h)
         (ptakRadius h • (1 : A) + h) + (ptakRadius k • (1 : A) + k) := by rw [add_smul]; abel
     exact heq ▸ add_mem_spectralNonnegCone (ptakRadius_add_mem_spectralNonnegCone hh)
       (ptakRadius_add_mem_spectralNonnegCone hk)
+
 /-- **Submultiplicativity of `ptakRadius`**: in a unital symmetric Banach `⋆`-algebra `A` with
 continuous involution, `ptakRadius (a * b) ≤ ptakRadius a * ptakRadius b` for all `a, b : A`. -/
 theorem ptakRadius_mul_le (a b : A) :
@@ -737,6 +804,7 @@ theorem ptakRadius_mul_le (a b : A) :
         (ptakRadius (a * b) + ptakRadius a * ptakRadius b) / 2 := by
       simp only [ε]; field_simp [hb_pos.ne']; ring
     linarith
+
 /-- **Triangle inequality for `ptakRadius`**: in a unital symmetric Banach `⋆`-algebra `A` with
 continuous involution, `ptakRadius (a + b) ≤ ptakRadius a + ptakRadius b` for all `a, b : A`. -/
 theorem ptakRadius_add_le (a b : A) :
@@ -805,6 +873,7 @@ theorem ptakRadius_add_le (a b : A) :
         linarith
   exact (sq_le_sq₀ (ptakRadius_nonneg (a + b))
     (add_nonneg (ptakRadius_nonneg a) (ptakRadius_nonneg b))).mp hsq_le
+
 variable (A) in
 /-- Pták's spectral auxiliary function `ptakRadius` bundled as a `CStarSeminorm A` on a unital
 symmetric Banach `⋆`-algebra `A` with continuous involution. -/
@@ -815,11 +884,14 @@ noncomputable def ptakCStarSeminorm : CStarSeminorm A where
   cstar_eq' a := by
     change ptakRadius (star a * a) = ptakRadius a * ptakRadius a
     rw [ptakRadius_eq_of_isSelfAdjoint (.star_mul_self a), ← sq_ptakRadius, sq]
+
 /-- Definitional equality for the underlying function of `ptakCStarSeminorm A`. -/
 theorem ptakCStarSeminorm_def : (ptakCStarSeminorm A : A → ℝ) = ptakRadius := rfl
+
 /-- Pointwise evaluation `ptakCStarSeminorm A a = ptakRadius a`. -/
 @[simp, grind =] theorem ptakCStarSeminorm_apply (a : A) :
     ptakCStarSeminorm A a = ptakRadius a := rfl
+
 /-- **Raikov's Enveloping `C⋆`-Seminorm Theorem**: on every unital symmetric Banach `⋆`-algebra `A`
 with continuous involution, `envelopingSeminorm A` coincides identically with
 `ptakCStarSeminorm A`. -/
@@ -829,16 +901,19 @@ theorem envelopingSeminorm_eq_ptakCStarSeminorm :
   refine envelopingSeminorm_le_iff.mpr fun p ↦ ?_
   simpa only [CStarSeminorm.norm_toCompletion, ptakCStarSeminorm_apply] using
     norm_map_le_ptakRadius p.toCompletion a
+
 /-- Pointwise form of Raikov's theorem: `envelopingSeminorm A a = ptakRadius a` for every
 `a : A`. -/
 theorem envelopingSeminorm_apply_eq_ptakRadius (a : A) :
     envelopingSeminorm A a = ptakRadius a := by
   rw [envelopingSeminorm_eq_ptakCStarSeminorm, ptakCStarSeminorm_apply]
+
 /-- In a unital symmetric Banach `⋆`-algebra `A` with continuous involution, the canonical
 enveloping `⋆`-homomorphism `toEnveloping A` kills `a` if and only if `ptakRadius a = 0`. -/
 theorem toEnveloping_eq_zero_iff_ptakRadius_eq_zero {a : A} :
     toEnveloping A a = 0 ↔ ptakRadius a = 0 := by
   rw [toEnveloping_eq_zero_iff, envelopingSeminorm_apply_eq_ptakRadius]
+
 /-- In a unital symmetric Banach `⋆`-algebra `A` with continuous involution, `toEnveloping A` is
 injective if and only if `ptakRadius a = 0 → a = 0` for all `a : A`. -/
 theorem toEnveloping_injective_iff_ptakRadius_eq_zero :
@@ -868,6 +943,7 @@ theorem cstar_identity_iff_isometry_toEnveloping :
       rw [← norm_toEnveloping (A := A) x]
       exact (hiso.norm_map_of_map_zero (map_zero (toEnveloping A)) x).symm
     rw [hn (star a * a), hn a, CStarSeminorm.map_star_mul_self, sq]
+
 /-- Equivalence `(i) ↔ (ii)` of the Raikov–Pták characterization (without assuming
 `StarModule ℂ A`): on a unital Banach `⋆`-algebra with isometric involution,
 `∀ a, ‖star a * a‖ = ‖a‖ ^ 2` holds if and only if `∀ a, ‖a‖ ≤ ptakRadius a`. -/
@@ -888,12 +964,14 @@ theorem cstar_identity_iff_norm_le_ptakRadius :
         _ = ‖a‖ ^ 2 := by rw [norm_star, sq]
     · calc ‖a‖ ^ 2 ≤ ptakRadius a ^ 2 := pow_le_pow_left₀ (norm_nonneg a) (hle a) 2
         _ ≤ ‖star a * a‖ := sq_ptakRadius_le_norm_star_mul_self a
+
 /-- Bundled `Nonempty (CStarRing A)` reformulation of `cstar_identity_iff_norm_le_ptakRadius`. -/
 theorem nonempty_cstarRing_iff_norm_le_ptakRadius :
     Nonempty (CStarRing A) ↔ ∀ a : A, ‖a‖ ≤ ptakRadius a := by
   rw [← cstar_identity_iff_norm_le_ptakRadius]
   refine ⟨fun ⟨hcr⟩ a ↦ ?_, fun h ↦ ⟨{ norm_mul_self_le x := by rw [← sq, ← h x] }⟩⟩
   rw [CStarRing.norm_star_mul_self, sq]
+
 /-- Bundled `Nonempty (CStarRing A)` reformulation of `cstar_identity_iff_isometry_toEnveloping`. -/
 theorem nonempty_cstarRing_iff_isometry_toEnveloping :
     Nonempty (CStarRing A) ↔ Isometry (toEnveloping A) :=
@@ -915,6 +993,7 @@ theorem cstar_identity_iff_isSymmetric_and_norm_eq_envelopingSeminorm :
     exact ⟨instIsSymmetricStarAlgebraOfCStarAlgebra A, fun a ↦ (envelopingSeminorm_eq_norm a).symm⟩
   · rw [cstar_identity_iff_norm_le_ptakRadius]
     exact fun a ↦ by rw [hnorm a, envelopingSeminorm_apply_eq_ptakRadius a]
+
 /-- **Raikov–Pták Characterization of Unital `C⋆`-Algebras (`TFAE`)**: on a unital complex Banach
 `⋆`-algebra `A` with isometric involution, the following four assertions are equivalent:
 1. `∀ a : A, ‖star a * a‖ = ‖a‖ ^ 2` (the Gelfand–Naimark `C⋆`-identity);

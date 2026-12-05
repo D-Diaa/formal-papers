@@ -119,6 +119,7 @@ class IsMulBicharacter {I R : Type*} [AddMonoid I] [Monoid R] (β : I → I → 
   map_add_left : ∀ i i' j : I, β (i + i') j = β i j * β i' j
   /-- Multiplicativity in the second grading argument. -/
   map_add_right : ∀ i j j' : I, β i (j + j') = β i j * β i j'
+
 /-- Unfolding equivalence for `IsMulBicharacter β` into left and right multiplicativity. -/
 @[grind =]
 theorem isMulBicharacter_iff {I R : Type*} [AddMonoid I] [Monoid R] {β : I → I → Rˣ} :
@@ -126,12 +127,14 @@ theorem isMulBicharacter_iff {I R : Type*} [AddMonoid I] [Monoid R] {β : I → 
       (∀ i i' j : I, β (i + i') j = β i j * β i' j) ∧
         ∀ i j j' : I, β i (j + j') = β i j * β i j' :=
   ⟨fun h ↦ ⟨h.map_add_left, h.map_add_right⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
+
 /-- A multiplicative bicharacter `β : I → I → Rˣ` is skew-involutive when
 `β i j * β j i = 1` for all `i, j : I`. -/
 class IsSkewInvolutiveBicharacter {I R : Type*} [AddMonoid I] [Monoid R]
     (β : I → I → Rˣ) : Prop extends IsMulBicharacter β where
   /-- Skew-involutivity under swapping the two grading arguments. -/
   mul_swap : ∀ i j : I, β i j * β j i = 1
+
 /-- Unfolding equivalence for `IsSkewInvolutiveBicharacter β` into `IsMulBicharacter β` and
 skew-involutivity `β i j * β j i = 1`. -/
 @[grind =]
@@ -148,6 +151,7 @@ variable {I R : Type*} [AddMonoid I] [Monoid R] (β : I → I → Rˣ) [IsMulBic
 theorem map_zero_left (j : I) : β 0 j = 1 :=
   mul_left_cancel (((zero_add (0 : I) ▸ map_add_left (β := β) 0 0 j).symm).trans
     (mul_one (β 0 j)).symm)
+
 /-- Every multiplicative bicharacter is automatically normalized to `1` in `0` on the right. -/
 theorem map_zero_right (i : I) : β i 0 = 1 :=
   mul_left_cancel (((zero_add (0 : I) ▸ map_add_right (β := β) i 0 0).symm).trans
@@ -161,9 +165,11 @@ instance instOne [Monoid R] : IsSkewInvolutiveBicharacter (1 : I → I → Rˣ) 
   map_add_left _ _ _ := (mul_one 1).symm
   map_add_right _ _ _ := (mul_one 1).symm
   mul_swap _ _ := mul_one 1
+
 /-- The constant function `fun _ _ ↦ 1` is a skew-involutive multiplicative bicharacter. -/
 instance instConstOne [Monoid R] :
     IsSkewInvolutiveBicharacter (fun _ _ : I ↦ (1 : Rˣ)) := instOne
+
 /-- Pointwise product of multiplicative bicharacters over a commutative monoid `R`. -/
 instance instMul [CommMonoid R] (β₁ β₂ : I → I → Rˣ)
     [IsMulBicharacter β₁] [IsMulBicharacter β₂] : IsMulBicharacter (β₁ * β₂) where
@@ -173,11 +179,13 @@ instance instMul [CommMonoid R] (β₁ β₂ : I → I → Rˣ)
   map_add_right i j j' := by
     simp only [Pi.mul_apply, map_add_right (β := β₁), map_add_right (β := β₂)]
     exact _root_.mul_mul_mul_comm _ _ _ _
+
 /-- Pointwise inverse of a multiplicative bicharacter over a commutative monoid `R`. -/
 instance instInv [CommMonoid R] (β : I → I → Rˣ) [IsMulBicharacter β] :
     IsMulBicharacter β⁻¹ where
   map_add_left i i' j := by simp only [Pi.inv_apply, map_add_left (β := β), mul_inv]
   map_add_right i j j' := by simp only [Pi.inv_apply, map_add_right (β := β), mul_inv]
+
 /-- Pointwise product of skew-involutive bicharacters over a commutative monoid `R`. -/
 instance instSkewInvolutiveMul [CommMonoid R] (β₁ β₂ : I → I → Rˣ)
     [IsSkewInvolutiveBicharacter β₁] [IsSkewInvolutiveBicharacter β₂] :
@@ -186,6 +194,7 @@ instance instSkewInvolutiveMul [CommMonoid R] (β₁ β₂ : I → I → Rˣ)
     simp only [Pi.mul_apply]
     rw [_root_.mul_mul_mul_comm, IsSkewInvolutiveBicharacter.mul_swap,
       IsSkewInvolutiveBicharacter.mul_swap, mul_one]
+
 /-- Pointwise inverse of a skew-involutive bicharacter over a commutative monoid `R`. -/
 instance instSkewInvolutiveInv [CommMonoid R] (β : I → I → Rˣ)
     [IsSkewInvolutiveBicharacter β] : IsSkewInvolutiveBicharacter β⁻¹ where
@@ -209,12 +218,14 @@ instance instIsSkewInvolutiveBicharacterKoszulSign :
   map_add_left := koszulSign_add_left
   map_add_right := koszulSign_add_right
   mul_swap i j := by rw [koszulSign_comm j i, koszulSign_mul_self]
+
 /-- Non-vacuity witness: there exists a `ℤˣ`-valued pairing on `ZMod 2` that is not a
 multiplicative bicharacter (specifically the constant `-1` map). -/
 theorem exists_not_isMulBicharacter_zmod2 :
     ∃ f : ZMod 2 → ZMod 2 → ℤˣ, ¬ IsMulBicharacter f :=
   ⟨fun _ _ ↦ -1, fun _ ↦ absurd (congrArg Units.val
     (IsMulBicharacter.map_zero_left (fun _ _ : ZMod 2 ↦ (-1 : ℤˣ)) 0)) (by decide)⟩
+
 /-- Non-vacuity witness separating `IsSkewInvolutiveBicharacter` from `IsMulBicharacter` on
 `ZMod 2 × ZMod 2`. -/
 theorem exists_isMulBicharacter_not_isSkewInvolutive :
@@ -247,10 +258,12 @@ variable {I R C : Type*} [AddCommMonoid I] [Semiring R] [Category* C]
 @[expose] noncomputable def twistedBraiding (β : I → I → Rˣ) (X Y : GradedObject I C)
     [HasTensor X Y] [HasTensor Y X] : tensorObj X Y ≅ tensorObj Y X :=
   scaleTensorIso X Y (fun i j ↦ β i j) ≪≫ braiding X Y
+
 /-- Definitional unfolding of `twistedBraiding β X Y`. -/
 theorem twistedBraiding_def (β : I → I → Rˣ) (X Y : GradedObject I C)
     [HasTensor X Y] [HasTensor Y X] :
     twistedBraiding β X Y = scaleTensorIso X Y (fun i j ↦ β i j) ≪≫ braiding X Y := rfl
+
 /-- Forward morphism of `twistedBraiding β X Y` as `scaleTensorObj` followed by
 `(braiding X Y).hom`. -/
 theorem twistedBraiding_hom (β : I → I → Rˣ) (X Y : GradedObject I C)
@@ -258,6 +271,7 @@ theorem twistedBraiding_hom (β : I → I → Rˣ) (X Y : GradedObject I C)
     (twistedBraiding β X Y).hom =
       scaleTensorObj X Y (fun i j ↦ (β i j : R)) ≫ (braiding X Y).hom := by
   rw [twistedBraiding_def, Iso.trans_hom, scaleTensorIso_hom]
+
 /-- Inverse morphism of `twistedBraiding β X Y` as `(braiding X Y).inv` followed by inverse scaling.
 -/
 theorem twistedBraiding_inv (β : I → I → Rˣ) (X Y : GradedObject I C)
@@ -265,6 +279,7 @@ theorem twistedBraiding_inv (β : I → I → Rˣ) (X Y : GradedObject I C)
     (twistedBraiding β X Y).inv =
       (braiding X Y).inv ≫ scaleTensorObj X Y (fun i j ↦ (((β i j)⁻¹ : Rˣ) : R)) := by
   rw [twistedBraiding_def, Iso.trans_inv, scaleTensorIso_inv]
+
 /-- Summand action of `(twistedBraiding β X Y).hom` on `X i ⊗ Y j` in degree `n = i + j`. -/
 @[reassoc (attr := simp)]
 lemma ιTensorObj_twistedBraiding_hom (β : I → I → Rˣ) (X Y : GradedObject I C)
@@ -275,6 +290,7 @@ lemma ιTensorObj_twistedBraiding_hom (β : I → I → Rˣ) (X Y : GradedObject
   rw [twistedBraiding_hom]
   dsimp only [categoryOfGradedObjects_comp, braiding]
   rw [ι_scaleTensorObj_assoc, Linear.smul_comp, ι_tensorObjDesc]
+
 /-- Summand action of `(twistedBraiding β X Y).inv` on `Y j ⊗ X i` in degree `n = j + i`. -/
 @[reassoc (attr := simp)]
 lemma ιTensorObj_twistedBraiding_inv (β : I → I → Rˣ) (X Y : GradedObject I C)
@@ -285,6 +301,7 @@ lemma ιTensorObj_twistedBraiding_inv (β : I → I → Rˣ) (X Y : GradedObject
   rw [twistedBraiding_inv]
   dsimp only [categoryOfGradedObjects_comp, braiding]
   rw [ι_tensorObjDesc_assoc, assoc, ι_scaleTensorObj, Linear.comp_smul]
+
 /-- Twisting by the trivial bicharacter `1` recovers Mathlib's untwisted graded braiding. -/
 @[simp]
 lemma twistedBraiding_one (X Y : GradedObject I C) [HasTensor X Y] [HasTensor Y X] :
@@ -293,6 +310,7 @@ lemma twistedBraiding_one (X Y : GradedObject I C) [HasTensor X Y] [HasTensor Y 
   rw [twistedBraiding_hom]
   change scaleTensorObj X Y (fun _ _ ↦ (1 : R)) ≫ (braiding X Y).hom = (braiding X Y).hom
   rw [scaleTensorObj_one, id_comp]
+
 /-- Naturality of `twistedBraiding` in its first graded object argument. -/
 @[reassoc]
 lemma twistedBraiding_naturality_left (β : I → I → Rˣ) {X Y : GradedObject I C}
@@ -302,6 +320,7 @@ lemma twistedBraiding_naturality_left (β : I → I → Rˣ) {X Y : GradedObject
       (twistedBraiding β X Z).hom ≫ whiskerLeft Z f := by
   rw [twistedBraiding_hom, twistedBraiding_hom, tensorHom_scaleTensorObj_assoc,
     braiding_naturality_left, assoc]
+
 /-- Naturality of `twistedBraiding` in its second graded object argument. -/
 @[reassoc]
 lemma twistedBraiding_naturality_right (β : I → I → Rˣ) (X : GradedObject I C)
@@ -329,6 +348,7 @@ private lemma ιTensorObj₃'_whiskerRight_braiding_hom (X Y Z : GradedObject I 
     MonoidalCategory.tensorHom_id, MonoidalCategory.tensorHom_id,
     ← ιTensorObj₃'_eq Y X Z i₂ i₁ i₃ k
       (by rw [add_comm i₂ i₁, h]) (i₁ + i₂) (add_comm i₂ i₁)]
+
 private lemma ιTensorObj₃_whiskerLeft_braiding_hom (X Y Z : GradedObject I C)
     [HasTensor Y Z] [HasTensor Z Y] [HasTensor X (tensorObj Y Z)] [HasTensor X (tensorObj Z Y)]
     (i₁ i₂ i₃ k : I) (h : i₁ + i₂ + i₃ = k) :
@@ -466,6 +486,7 @@ lemma ιTensorObj_twistedBraiding_comp (β : I → I → Rˣ) (X Y : GradedObjec
   rw [ιTensorObj_twistedBraiding_hom_assoc, Linear.smul_comp, assoc,
     ιTensorObj_twistedBraiding_hom, Linear.comp_smul, smul_smul,
     SymmetricCategory.symmetry_assoc, Units.val_mul]
+
 /-- When `C` is symmetric and `β` is skew-involutive, `twistedBraiding β` is involutive. -/
 @[reassoc (attr := simp)]
 lemma twistedBraiding_symmetry (β : I → I → Rˣ) [IsSkewInvolutiveBicharacter β]
@@ -485,6 +506,7 @@ namespace CategoryTheory.GradedObject
 @[expose]
 def BicharacterGradedObject {I R : Type*} [Monoid R] (_β : I → I → Rˣ) (C : Type*) : Type _ :=
   GradedObject I C
+
 /-- The Koszul category of superobjects `Super(C)`: `ZMod 2`-graded objects in `C` equipped with
 Day convolution and the Koszul braiding `Monoidal.twistedBraiding Superalgebra.koszulSign`. -/
 @[expose]
@@ -501,10 +523,12 @@ variable {I R : Type*} [Monoid R] (β : I → I → Rˣ) (C : Type*) [Category* 
 /-- Pointwise category structure on `BicharacterGradedObject β C`. -/
 instance instCategory : Category (BicharacterGradedObject β C) :=
   inferInstanceAs (Category (GradedObject I C))
+
 /-- Pointwise preadditive structure on `BicharacterGradedObject β C`. -/
 instance instPreadditive [Preadditive C] :
     Preadditive (BicharacterGradedObject β C) :=
   inferInstanceAs (Preadditive (GradedObject I C))
+
 /-- Pointwise `S`-linear structure on `BicharacterGradedObject β C`. -/
 instance instLinear {S : Type*} [Semiring S] [Preadditive C] [Linear S C] :
     Linear S (BicharacterGradedObject β C) :=
@@ -544,29 +568,35 @@ noncomputable abbrev monObjOfHomogeneous
         eqToHom (congrArg X (add_assoc i j k).symm)) : MonObj X :=
   _root_.CategoryTheory.GradedObject.monObjOfHomogeneous
     (toGraded X) one mul one_mul mul_one mul_assoc
+
 /-- Homogeneous multiplication extracted from a monoid object in `BicharacterGradedObject β C`. -/
 @[expose] noncomputable def homMul (X : BicharacterGradedObject β C) [MonObj X] (i j : I) :
     X i ⊗ X j ⟶ X (i + j) :=
   _root_.CategoryTheory.GradedObject.Monoidal.ιTensorObj
     (toGraded X) (toGraded X) i j (i + j) rfl ≫ μ[toGraded X] (i + j)
+
 /-- Definitional unfolding of `homMul X i j`. -/
 theorem homMul_def (X : BicharacterGradedObject β C) [MonObj X] (i j : I) :
     homMul X i j =
       _root_.CategoryTheory.GradedObject.Monoidal.ιTensorObj
         (toGraded X) (toGraded X) i j (i + j) rfl ≫
         μ[toGraded X] (i + j) := rfl
+
 /-- Compatibility of `homMul X i j` with the homogeneous multiplication `(Mon.mk (toGraded X)).mul`.
 -/
 theorem homMul_eq_mon_mul (X : BicharacterGradedObject β C) [MonObj X] (i j : I) :
     homMul X i j = (Mon.mk (toGraded X)).mul i j := ((Mon.mk (toGraded X)).mul_eq i j).symm
+
 /-- Degree-zero unit morphism extracted from a monoid object in `BicharacterGradedObject β C`. -/
 @[expose] noncomputable def homOne (X : BicharacterGradedObject β C) [MonObj X] : 𝟙_ C ⟶ X 0 :=
   (_root_.CategoryTheory.GradedObject.Monoidal.tensorUnit₀ (C := C)).inv ≫ η[toGraded X] 0
+
 /-- Definitional unfolding of `homOne X`. -/
 theorem homOne_def (X : BicharacterGradedObject β C) [MonObj X] :
     homOne X =
       (_root_.CategoryTheory.GradedObject.Monoidal.tensorUnit₀ (C := C)).inv ≫
         η[toGraded X] 0 := rfl
+
 /-- Extracting `homMul` from `monObjOfHomogeneous` recovers the given homogeneous multiplication
 `mul i j`. -/
 lemma homMul_monObjOfHomogeneous
@@ -614,6 +644,7 @@ noncomputable instance instBraidedCategory [BraidedCategory C] [IsMulBicharacter
     PaperLib.CategoryTheory.GradedObject.Monoidal.twistedBraiding_hexagon_forward β X Y Z
   hexagon_reverse (X Y Z : GradedObject I C) :=
     PaperLib.CategoryTheory.GradedObject.Monoidal.twistedBraiding_hexagon_reverse β X Y Z
+
 /-- The `β`-twisted symmetric monoidal category structure on `BicharacterGradedObject β C` when
 `C` is symmetric and `β` is skew-involutive. -/
 noncomputable instance instSymmetricCategory [SymmetricCategory C]
@@ -632,6 +663,7 @@ lemma ιTensorObj_braiding_hom (X Y : BicharacterGradedObject β C) (i j n : I) 
           (toGraded Y) (toGraded X) j i n (by rw [add_comm, h])) :=
   PaperLib.CategoryTheory.GradedObject.Monoidal.ιTensorObj_twistedBraiding_hom
     β (toGraded X) (toGraded Y) i j n h
+
 /-- Exact characterization of `IsCommMonObj X` in `BicharacterGradedObject β C` in terms of the
 `β`-twisted commutation law on homogeneous multiplications `homMul X i j`. -/
 theorem isCommMonObj_iff_homogeneous (X : BicharacterGradedObject β C) [MonObj X] :
@@ -671,6 +703,7 @@ theorem isCommMonObj_iff_homogeneous (X : BicharacterGradedObject β C) [MonObj 
     have hij := congrArg (· ≫ eqToHom (congrArg X (add_comm j i))) (hcomm i j)
     simp only [Linear.smul_comp, assoc, eqToHom_trans, eqToHom_refl, comp_id] at hij
     exact hij
+
 /-- Characterization of `IsCommMonObj` for `monObjOfHomogeneous` in
 `BicharacterGradedObject β C`. -/
 theorem isCommMonObj_monObjOfHomogeneous_iff
@@ -707,9 +740,11 @@ variable (C : Type*) [Category* C]
 /-- Pointwise category structure on `SuperGradedObject C`. -/
 instance instCategory : Category (SuperGradedObject C) :=
   inferInstanceAs (Category (BicharacterGradedObject koszulSign C))
+
 /-- Pointwise preadditive structure on `SuperGradedObject C`. -/
 instance instPreadditive [Preadditive C] : Preadditive (SuperGradedObject C) :=
   inferInstanceAs (Preadditive (BicharacterGradedObject koszulSign C))
+
 /-- Pointwise `S`-linear structure on `SuperGradedObject C`. -/
 instance instLinear {S : Type*} [Semiring S] [Preadditive C] [Linear S C] :
     Linear S (SuperGradedObject C) :=
@@ -729,10 +764,12 @@ variable (C : Type*) [Category* C] [MonoidalCategory C]
 /-- Day convolution monoidal structure on `SuperGradedObject C`. -/
 noncomputable instance instMonoidalCategory : MonoidalCategory (SuperGradedObject C) :=
   inferInstanceAs (MonoidalCategory (BicharacterGradedObject koszulSign C))
+
 /-- Koszul braided monoidal category structure on `SuperGradedObject C`. -/
 noncomputable instance instBraidedCategory [Preadditive C] [MonoidalPreadditive C]
     [BraidedCategory C] : BraidedCategory (SuperGradedObject C) :=
   inferInstanceAs (BraidedCategory (BicharacterGradedObject koszulSign C))
+
 /-- Koszul symmetric monoidal category structure on `SuperGradedObject C`. -/
 noncomputable instance instSymmetricCategory [Preadditive C] [MonoidalPreadditive C]
     [SymmetricCategory C] : SymmetricCategory (SuperGradedObject C) :=
@@ -741,6 +778,7 @@ variable {C}
 /-- Underlying `MonObj` instance on `toBicharacter X`. -/
 instance instMonObjToBicharacter (X : SuperGradedObject C) [MonObj X] :
     MonObj (toBicharacter X) := ‹MonObj X›
+
 /-- Assembling homogeneous multiplications and unit into a monoid object in
 `SuperGradedObject C`. -/
 noncomputable abbrev monObjOfHomogeneous
@@ -754,6 +792,7 @@ noncomputable abbrev monObjOfHomogeneous
       (α_ _ _ _).hom ≫ (X i ◁ mul j k) ≫ mul i (j + k) ≫
         eqToHom (congrArg X (add_assoc i j k).symm)) : MonObj X :=
   BicharacterGradedObject.monObjOfHomogeneous (toBicharacter X) one mul one_mul mul_one mul_assoc
+
 /-- Exact Koszul commutation criterion for `IsCommMonObj X` in `SuperGradedObject C`. -/
 theorem isCommMonObj_iff_homogeneous [Preadditive C] [MonoidalPreadditive C]
     [BraidedCategory C] (X : SuperGradedObject C) [MonObj X] :
@@ -765,6 +804,7 @@ theorem isCommMonObj_iff_homogeneous [Preadditive C] [MonoidalPreadditive C]
             eqToHom (congrArg X (add_comm i j)) :=
   (Iff.intro (fun h ↦ ⟨h.mul_comm⟩) (fun h ↦ ⟨h.mul_comm⟩)).trans
     (BicharacterGradedObject.isCommMonObj_iff_homogeneous (toBicharacter X))
+
 /-- Exact Koszul commutation criterion for `monObjOfHomogeneous` in `SuperGradedObject C`. -/
 theorem isCommMonObj_monObjOfHomogeneous_iff [Preadditive C] [MonoidalPreadditive C]
     [BraidedCategory C] (X : SuperGradedObject C) (one : 𝟙_ C ⟶ X 0)
@@ -783,6 +823,7 @@ theorem isCommMonObj_monObjOfHomogeneous_iff [Preadditive C] [MonoidalPreadditiv
           mul i j ≫ eqToHom (congrArg X (add_comm i j)) :=
   BicharacterGradedObject.isCommMonObj_monObjOfHomogeneous_iff
     (toBicharacter X) one mul one_mul mul_one mul_assoc
+
 /-- Binary tensor products realize binary coproducts in `CommMon (SuperGradedObject C)`. -/
 noncomputable def binaryCofanIsColimit [Preadditive C] [MonoidalPreadditive C]
     [SymmetricCategory C] (A B : CommMon (SuperGradedObject C)) :
@@ -844,6 +885,7 @@ theorem twistedBraiding_koszulSign_single_one_ne_braiding
   rw [hf_val] at heval
   exact h2 (one_add_one_eq_two.symm.trans ((congrArg (· + (1 : R)) heval.symm).trans
     (neg_add_cancel 1)))
+
 /-- Concrete `ℤ`-module specialization separating the Koszul braiding from the untwisted
 symmetric braiding on `(single 1).obj (ModuleCat.of ℤ ℤ)`. -/
 theorem twistedBraiding_koszulSign_single_one_ne_braiding_int :
@@ -865,19 +907,23 @@ variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
   (𝒜 : ZMod 2 → Submodule R A)
 /-- Homogeneous `ModuleCat R` component `ModuleCat.of R ↥(𝒜 i)` of `𝒜`. -/
 abbrev gradedAlgebraPiece (i : ZMod 2) : ModuleCat.{u} R := ModuleCat.of R ↥(𝒜 i)
+
 /-- Underlying `SuperGradedObject (ModuleCat R)` of `𝒜 : ZMod 2 → Submodule R A`. -/
 abbrev gradedAlgebraSuperObj :
     PaperLib.CategoryTheory.GradedObject.SuperGradedObject (ModuleCat.{u} R) :=
   gradedAlgebraPiece 𝒜
+
 /-- Underlying untwisted `GradedObject (ZMod 2) (ModuleCat R)` of `𝒜`. -/
 abbrev gradedAlgebraUntwistedObj : GradedObject (ZMod 2) (ModuleCat.{u} R) :=
   gradedAlgebraPiece 𝒜
+
 /-- Transporting an element of `ModuleCat.of R ↥(𝒜 i)` along `i = j` preserves its ambient value in
 `A`. -/
 @[simp]
 lemma coe_gradedAlgebraPiece_eqToHom {i j : ZMod 2} (h : i = j) (x : ModuleCat.of R ↥(𝒜 i)) :
     Subtype.val (eqToHom (congrArg (fun k ↦ ModuleCat.of R ↥(𝒜 k)) h) x) = x.1 := by
   subst h; rfl
+
 private lemma coe_zsmul_piece {i : ZMod 2} (n : ℤ) (x : ↥(𝒜 i)) :
     ((n • x : ↥(𝒜 i)) : A) = n • (x : A) := map_zsmul (𝒜 i).subtype n x
 variable [GradedAlgebra 𝒜]
@@ -886,29 +932,35 @@ variable [GradedAlgebra 𝒜]
 @[expose] def gradedAlgebraSuperOne : 𝟙_ (ModuleCat.{u} R) ⟶ gradedAlgebraPiece 𝒜 0 :=
   ModuleCat.ofHom
     ((Algebra.linearMap R A).codRestrict (𝒜 0) (SetLike.algebraMap_mem_graded 𝒜))
+
 /-- Definitional unfolding of `gradedAlgebraSuperOne 𝒜`. -/
 theorem gradedAlgebraSuperOne_def :
     gradedAlgebraSuperOne 𝒜 =
       ModuleCat.ofHom
         ((Algebra.linearMap R A).codRestrict (𝒜 0) (SetLike.algebraMap_mem_graded 𝒜)) := rfl
+
 /-- Ambient value of `gradedAlgebraSuperOne 𝒜 r` in `A` is `algebraMap R A r`. -/
 @[simp, grind =]
 lemma coe_gradedAlgebraSuperOne_apply (r : 𝟙_ (ModuleCat.{u} R)) :
     Subtype.val (gradedAlgebraSuperOne 𝒜 r) = algebraMap R A r := rfl
+
 /-- Homogeneous multiplication morphism on `gradedAlgebraPiece 𝒜` induced by multiplication in
 `A`. -/
 @[expose] noncomputable def gradedAlgebraSuperMul (i j : ZMod 2) :
     gradedAlgebraPiece 𝒜 i ⊗ gradedAlgebraPiece 𝒜 j ⟶ gradedAlgebraPiece 𝒜 (i + j) :=
   ModuleCat.ofHom (TensorProduct.lift (DirectSum.gMulLHom R (fun n ↦ 𝒜 n)))
+
 /-- Definitional unfolding of `gradedAlgebraSuperMul 𝒜 i j`. -/
 theorem gradedAlgebraSuperMul_def (i j : ZMod 2) :
     gradedAlgebraSuperMul 𝒜 i j =
       ModuleCat.ofHom (TensorProduct.lift (DirectSum.gMulLHom R (fun n ↦ 𝒜 n))) := rfl
+
 /-- Ambient value of `gradedAlgebraSuperMul 𝒜 i j` on a pure tensor `x ⊗ₜ y` is `x.1 * y.1`. -/
 @[simp, grind =]
 lemma coe_gradedAlgebraSuperMul_tmul (i j : ZMod 2)
     (x : gradedAlgebraPiece 𝒜 i) (y : gradedAlgebraPiece 𝒜 j) :
     Subtype.val (gradedAlgebraSuperMul 𝒜 i j (x ⊗ₜ[R] y)) = x.1 * y.1 := rfl
+
 private lemma coe_braiding_gradedAlgebraSuperMul (i j : ZMod 2)
     (x : gradedAlgebraPiece 𝒜 i) (y : gradedAlgebraPiece 𝒜 j) :
     Subtype.val (((β_ (gradedAlgebraPiece 𝒜 i) (gradedAlgebraPiece 𝒜 j)).hom ≫
@@ -916,6 +968,7 @@ private lemma coe_braiding_gradedAlgebraSuperMul (i j : ZMod 2)
   change Subtype.val (gradedAlgebraSuperMul 𝒜 j i
     ((β_ (gradedAlgebraPiece 𝒜 i) (gradedAlgebraPiece 𝒜 j)).hom (x ⊗ₜ[R] y))) = y.1 * x.1
   rw [ModuleCat.MonoidalCategory.braiding_hom_apply, coe_gradedAlgebraSuperMul_tmul]
+
 private lemma coe_gradedAlgebraSuperMul_eqToHom (i j : ZMod 2)
     (x : gradedAlgebraPiece 𝒜 i) (y : gradedAlgebraPiece 𝒜 j) :
     Subtype.val ((gradedAlgebraSuperMul 𝒜 i j ≫
@@ -924,6 +977,7 @@ private lemma coe_gradedAlgebraSuperMul_eqToHom (i j : ZMod 2)
   change Subtype.val (eqToHom (congrArg (gradedAlgebraPiece 𝒜) (add_comm i j))
     (gradedAlgebraSuperMul 𝒜 i j (x ⊗ₜ[R] y))) = x.1 * y.1
   rw [coe_gradedAlgebraPiece_eqToHom 𝒜 (add_comm i j), coe_gradedAlgebraSuperMul_tmul]
+
 /-- Left unit coherence for `gradedAlgebraSuperOne 𝒜` and `gradedAlgebraSuperMul 𝒜`. -/
 lemma gradedAlgebraSuper_one_mul (n : ZMod 2) :
     (gradedAlgebraSuperOne 𝒜 ▷ gradedAlgebraPiece 𝒜 n) ≫ gradedAlgebraSuperMul 𝒜 0 n =
@@ -934,6 +988,7 @@ lemma gradedAlgebraSuper_one_mul (n : ZMod 2) :
   rw [ModuleCat.MonoidalCategory.whiskerRight_apply, coe_gradedAlgebraSuperMul_tmul,
     coe_gradedAlgebraSuperOne_apply, ModuleCat.MonoidalCategory.leftUnitor_hom_apply,
     coe_gradedAlgebraPiece_eqToHom 𝒜 (zero_add n).symm, Submodule.coe_smul, Algebra.smul_def]
+
 /-- Right unit coherence for `gradedAlgebraSuperOne 𝒜` and `gradedAlgebraSuperMul 𝒜`. -/
 lemma gradedAlgebraSuper_mul_one (n : ZMod 2) :
     (gradedAlgebraPiece 𝒜 n ◁ gradedAlgebraSuperOne 𝒜) ≫ gradedAlgebraSuperMul 𝒜 n 0 =
@@ -945,6 +1000,7 @@ lemma gradedAlgebraSuper_mul_one (n : ZMod 2) :
     coe_gradedAlgebraSuperOne_apply, ModuleCat.MonoidalCategory.rightUnitor_hom_apply,
     coe_gradedAlgebraPiece_eqToHom 𝒜 (add_zero n).symm, Submodule.coe_smul,
     Algebra.smul_def, Algebra.commutes]
+
 /-- Associativity coherence for `gradedAlgebraSuperMul 𝒜`. -/
 lemma gradedAlgebraSuper_mul_assoc (i j k : ZMod 2) :
     (gradedAlgebraSuperMul 𝒜 i j ▷ gradedAlgebraPiece 𝒜 k) ≫
@@ -959,6 +1015,7 @@ lemma gradedAlgebraSuper_mul_assoc (i j k : ZMod 2) :
     ModuleCat.MonoidalCategory.whiskerLeft_apply,
     coe_gradedAlgebraPiece_eqToHom 𝒜 (add_assoc i j k).symm,
     coe_gradedAlgebraSuperMul_tmul, coe_gradedAlgebraSuperMul_tmul, _root_.mul_assoc]
+
 /-- Canonical internal `MonObj` instance on `gradedAlgebraSuperObj 𝒜` in
 `SuperGradedObject (ModuleCat R)` for any internally `ZMod 2`-graded `R`-algebra `(A, 𝒜)`. -/
 noncomputable instance gradedAlgebraSuperMonObj : MonObj (gradedAlgebraSuperObj 𝒜) :=
@@ -966,6 +1023,7 @@ noncomputable instance gradedAlgebraSuperMonObj : MonObj (gradedAlgebraSuperObj 
     (gradedAlgebraSuperObj 𝒜) (gradedAlgebraSuperOne 𝒜) (gradedAlgebraSuperMul 𝒜)
     (gradedAlgebraSuper_one_mul 𝒜) (gradedAlgebraSuper_mul_one 𝒜)
     (gradedAlgebraSuper_mul_assoc 𝒜)
+
 /-- An internally `ZMod 2`-graded `R`-algebra `(A, 𝒜)` defines a commutative monoid object in
 `SuperGradedObject (ModuleCat R)` if and only if `𝒜` is supercommutative
 (`Superalgebra.IsSuperCommutative 𝒜`). -/
@@ -998,19 +1056,23 @@ theorem isCommMonObj_gradedAlgebraSuperObj_iff_isSuperCommutative :
     rw [ModuleCat.hom_zsmul, LinearMap.smul_apply, coe_zsmul_piece,
       coe_braiding_gradedAlgebraSuperMul, coe_gradedAlgebraSuperMul_eqToHom, ← Units.smul_def]
     exact (hcomm i j x.1 y.1 x.2 y.2).symm
+
 /-- Every supercommutative `ZMod 2`-graded `R`-algebra `(A, 𝒜)` is canonically a commutative
 monoid object in `SuperGradedObject (ModuleCat R)`. -/
 instance instIsCommMonObjGradedAlgebraSuperObj [IsSuperCommutative 𝒜] :
     IsCommMonObj (gradedAlgebraSuperObj 𝒜) :=
   (isCommMonObj_gradedAlgebraSuperObj_iff_isSuperCommutative 𝒜).mpr inferInstance
+
 /-- Bundled `CommMon (SuperGradedObject (ModuleCat R))` object associated to `(A, 𝒜)`. -/
 @[expose] noncomputable def gradedAlgebraSuperCommMon [IsSuperCommutative 𝒜] :
     CommMon (PaperLib.CategoryTheory.GradedObject.SuperGradedObject (ModuleCat.{u} R)) :=
   CommMon.mk (gradedAlgebraSuperObj 𝒜)
+
 /-- Underlying object of `gradedAlgebraSuperCommMon 𝒜` is `gradedAlgebraSuperObj 𝒜`. -/
 @[simp]
 lemma gradedAlgebraSuperCommMon_X [IsSuperCommutative 𝒜] :
     (gradedAlgebraSuperCommMon 𝒜).X = gradedAlgebraSuperObj 𝒜 := rfl
+
 /-- Canonical `MonObj` structure on `gradedAlgebraUntwistedObj 𝒜` in the untwisted category
 `GradedObject (ZMod 2) (ModuleCat R)`. -/
 @[instance_reducible]
@@ -1065,6 +1127,7 @@ commutative monoid object in `SuperGradedObject (ModuleCat R)` over any commutat
 @[expose] noncomputable def exteriorProdSuperCommMon (R : Type u) [CommRing R] :
     CommMon (PaperLib.CategoryTheory.GradedObject.SuperGradedObject (ModuleCat.{u} R)) :=
   gradedAlgebraSuperCommMon (CliffordAlgebra.evenOdd (0 : QuadraticForm R (R × R)))
+
 /-- Over any commutative ring `R` with `(2 : R) ≠ 0`, `ExteriorAlgebra R (R × R)` is a
 commutative monoid object in `SuperGradedObject (ModuleCat R)` whose underlying graded module is
 NOT a commutative monoid object in the untwisted `GradedObject (ZMod 2) (ModuleCat R)`. -/
@@ -1089,6 +1152,7 @@ theorem not_isCommMonObj_untwisted_exteriorProd {R : Type u} [CommRing R] (h2 : 
   have hinj := congrArg (exteriorAugmentation R (R × R)) h1
   rw [AlgHom.commutes, map_zero] at hinj
   exact h2 hinj
+
 /-- Concrete `ℤ`-module specialization: `ExteriorAlgebra ℤ (ℤ × ℤ)` is `IsCommMonObj` in
 `SuperGradedObject (ModuleCat ℤ)` while failing `IsCommMonObj` in the untwisted
 `GradedObject (ZMod 2) (ModuleCat ℤ)`. -/

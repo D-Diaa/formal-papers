@@ -91,6 +91,7 @@ noncomputable def projectiveNormUnits : Sˣ →* Rˣ :=
 -/
 theorem projectiveNormUnits_def :
     projectiveNormUnits R (S := S) = Units.map (projectiveNorm R) := (rfl)
+
 variable {R} in
 /-- The underlying element in $R$ of `Algebra.projectiveNormUnits R u` is
 `Algebra.projectiveNorm R (u : S)`. -/

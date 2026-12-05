@@ -4,10 +4,29 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.DuhamelBounds
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.IntervalBounds
 
 /-!
-# Stochastic Duhamel Increment Bounds for Microscopic SHE Solutions
+# Stochastic Duhamel Increment Helpers for Microscopic SHE Solutions
 
-Derives $L^{32}$ space-time increment bounds, positive-time moment reductions from narrow-wedge
-parabolic bounds, and discrete-gradient $L^2$ estimates for `IsUpgradedMicroscopicHeat` processes.
+Provides positive-time moment reductions from narrow-wedge parabolic bounds, pathwise
+kernel-integral identities, measurable jump-envelope bounds, and stochastic analysis helpers
+for the Duhamel noise term of `IsUpgradedMicroscopicHeat` processes.
+
+## Main definitions
+
+- `duhamelNoiseTerm`: the Duhamel stochastic noise integral term on `[a, τ]`.
+
+## Main results
+
+- `hasMicroscopicMomentBoundsOn_of_narrowWedge`: uniform positive-time $L^{2p}$ bounds on
+  `[a, T]` (`0 < a`) from narrow-wedge parabolic moment bounds.
+- `pathwiseKernelIntegral_split_sub`, `pathwiseKernelIntegral_sub_kernel`: splitting and
+  kernel-difference identities for `DiscreteHeat.pathwiseKernelIntegral`.
+- `exists_jump_envelope_of_upgraded`, `exists_jump_envelope_exp_bound`: measurable jump
+  envelopes dominating weighted martingale jump sums over an interval.
+- `integral_V_pow16_le_of_weighted_kernel_bound`: $L^{16}$ bound under a weighted kernel
+  hypothesis for `IsUpgradedMicroscopicHeat` processes.
+- `lintegral_rpow32_le_of_tendsto_ae`,
+  `measurable_integrable_and_integral_intervalIntegral_le`: $L^{32}$ a.e.-limit and càdlàg
+  interval-integral measurability and integrability helpers.
 -/
 
 @[expose] public section

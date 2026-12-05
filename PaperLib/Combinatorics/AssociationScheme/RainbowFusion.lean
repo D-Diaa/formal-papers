@@ -53,7 +53,9 @@ namespace RainbowAlgebra
 
 /-- A rainbow algebra is *symmetric* if every member equals its transpose. -/
 @[expose] def IsSymmetric (A : RainbowAlgebra X F) : Prop := ∀ M ∈ A, Mᵀ = M
+
 lemma isSymmetric_def (A : RainbowAlgebra X F) : A.IsSymmetric = (∀ M ∈ A, Mᵀ = M) := rfl
+
 @[simp, grind =] lemma isSymmetric_iff {A : RainbowAlgebra X F} :
     A.IsSymmetric ↔ ∀ M ∈ A, Mᵀ = M := Iff.rfl
 
@@ -61,8 +63,10 @@ lemma isSymmetric_def (A : RainbowAlgebra X F) : A.IsSymmetric = (∀ M ∈ A, M
 $M \in A$. -/
 @[expose] def IsHomogeneous (A : RainbowAlgebra X F) : Prop :=
   ∀ M ∈ A, Matrix.hadamard 1 M ∈ Submodule.span F ({(1 : Matrix X X F)} : Set _)
+
 lemma isHomogeneous_def (A : RainbowAlgebra X F) : A.IsHomogeneous =
     (∀ M ∈ A, Matrix.hadamard 1 M ∈ Submodule.span F ({(1 : Matrix X X F)} : Set _)) := rfl
+
 @[simp, grind =] lemma isHomogeneous_iff {A : RainbowAlgebra X F} : A.IsHomogeneous ↔
     ∀ M ∈ A, Matrix.hadamard 1 M ∈ Submodule.span F ({(1 : Matrix X X F)} : Set _) := Iff.rfl
 
@@ -80,8 +84,10 @@ lemma isHomogeneous_iff_exists_diag_eq {A : RainbowAlgebra X F} :
 /-- A rainbow algebra is *regular* if $J_X M \in \mathrm{span}_F\{J_X\}$ for all $M \in A$. -/
 @[expose] def IsRegular (A : RainbowAlgebra X F) : Prop :=
   ∀ M ∈ A, allOnes X F * M ∈ Submodule.span F ({allOnes X F} : Set _)
+
 lemma isRegular_def (A : RainbowAlgebra X F) :
     A.IsRegular = (∀ M ∈ A, allOnes X F * M ∈ Submodule.span F ({allOnes X F} : Set _)) := rfl
+
 @[simp, grind =] lemma isRegular_iff {A : RainbowAlgebra X F} :
     A.IsRegular ↔ ∀ M ∈ A, allOnes X F * M ∈ Submodule.span F ({allOnes X F} : Set _) := Iff.rfl
 
@@ -278,8 +284,10 @@ variable {X : Type u} {Y : Type w} {Z : Type z} {F : Type v}
 /-- $S$ is a *fusion* of $S'$ ($S \sqsubseteq S'$) if every relation in $S$ is a union of relations
 from $S'$. -/
 @[expose] def IsFusion (S S' : Set (Set (X × X))) : Prop := ∀ s ∈ S, ∃ T ⊆ S', s = ⋃₀ T
+
 lemma isFusion_def (S S' : Set (Set (X × X))) :
     IsFusion S S' = (∀ s ∈ S, ∃ T ⊆ S', s = ⋃₀ T) := rfl
+
 @[simp, grind =] lemma isFusion_iff {S S' : Set (Set (X × X))} :
     IsFusion S S' ↔ ∀ s ∈ S, ∃ T ⊆ S', s = ⋃₀ T := Iff.rfl
 
@@ -735,6 +743,7 @@ theorem permMatrix_conj_eq_reindex (σ : Equiv.Perm X) (M : Matrix X X F) :
 /-- Conjugation of a rainbow algebra by a permutation $\sigma \in \mathrm{Sym}(X)$. -/
 @[expose] def RainbowAlgebra.conjPerm (σ : Equiv.Perm X) (A : RainbowAlgebra X F) :
     RainbowAlgebra X F := A.map σ⁻¹
+
 lemma RainbowAlgebra.conjPerm_def (σ : Equiv.Perm X) (A : RainbowAlgebra X F) :
     A.conjPerm σ = A.map σ⁻¹ := rfl
 

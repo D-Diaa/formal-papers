@@ -471,10 +471,13 @@ lemma symplecticTransfer_def (t : R) :
 
 @[simp, grind =] lemma symplecticTransfer_apply_zero_zero (t : R) :
     symplecticTransfer t 0 0 = 0 := by rfl
+
 @[simp, grind =] lemma symplecticTransfer_apply_zero_one (t : R) :
     symplecticTransfer t 0 1 = -1 := by rfl
+
 @[simp, grind =] lemma symplecticTransfer_apply_one_zero (t : R) :
     symplecticTransfer t 1 0 = 1 := by rfl
+
 @[simp, grind =] lemma symplecticTransfer_apply_one_one (t : R) :
     symplecticTransfer t 1 1 = t := by rfl
 
@@ -491,10 +494,13 @@ lemma symplecticTransferNeg_def (t : R) :
 
 @[simp, grind =] lemma symplecticTransferNeg_apply_zero_zero (t : R) :
     symplecticTransferNeg t 0 0 = 0 := by rfl
+
 @[simp, grind =] lemma symplecticTransferNeg_apply_zero_one (t : R) :
     symplecticTransferNeg t 0 1 = 1 := by rfl
+
 @[simp, grind =] lemma symplecticTransferNeg_apply_one_zero (t : R) :
     symplecticTransferNeg t 1 0 = -1 := by rfl
+
 @[simp, grind =] lemma symplecticTransferNeg_apply_one_one (t : R) :
     symplecticTransferNeg t 1 1 = t := by rfl
 
@@ -573,10 +579,13 @@ lemma parityDiag_def : (parityDiag : Matrix (Fin 2) (Fin 2) R) = Matrix.of ![![1
 
 @[simp, grind =] lemma parityDiag_apply_zero_zero :
     (parityDiag : Matrix (Fin 2) (Fin 2) R) 0 0 = 1 := by rfl
+
 @[simp, grind =] lemma parityDiag_apply_zero_one :
     (parityDiag : Matrix (Fin 2) (Fin 2) R) 0 1 = 0 := by rfl
+
 @[simp, grind =] lemma parityDiag_apply_one_zero :
     (parityDiag : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 := by rfl
+
 @[simp, grind =] lemma parityDiag_apply_one_one :
     (parityDiag : Matrix (Fin 2) (Fin 2) R) 1 1 = -1 := by rfl
 
@@ -624,6 +633,7 @@ def symplecticTransferSL (t : R) : SpecialLinearGroup (Fin 2) R :=
 
 lemma symplecticTransferSL_def (t : R) :
     symplecticTransferSL t = ⟨symplecticTransfer t, det_symplecticTransfer t⟩ := by rfl
+
 @[simp, grind =] lemma coe_symplecticTransferSL (t : R) :
     ((symplecticTransferSL t : SpecialLinearGroup (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) =
       symplecticTransfer t := by rfl
@@ -642,6 +652,7 @@ def symplecticTransferNegSL (t : R) : SpecialLinearGroup (Fin 2) R :=
 
 lemma symplecticTransferNegSL_def (t : R) :
     symplecticTransferNegSL t = ⟨symplecticTransferNeg t, det_symplecticTransferNeg t⟩ := by rfl
+
 @[simp, grind =] lemma coe_symplecticTransferNegSL (t : R) :
     ((symplecticTransferNegSL t : SpecialLinearGroup (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) =
       symplecticTransferNeg t := by rfl

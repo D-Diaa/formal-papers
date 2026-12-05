@@ -154,18 +154,25 @@ variable {ψ : E → ℝ} {δ γ C₁ C₂ : ℝ}
 
 theorem IsLittlewoodPaleyKernelWith.delta_pos (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) :
     0 < δ := h.1
+
 theorem IsLittlewoodPaleyKernelWith.gamma_pos (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) :
     0 < γ := h.2.1
+
 theorem IsLittlewoodPaleyKernelWith.c1_pos (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) :
     0 < C₁ := h.2.2.1
+
 theorem IsLittlewoodPaleyKernelWith.c2_pos (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) :
     0 < C₂ := h.2.2.2.1
+
 theorem IsLittlewoodPaleyKernelWith.integrable (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) :
     Integrable ψ volume := h.2.2.2.2.1
+
 theorem IsLittlewoodPaleyKernelWith.integral_eq_zero
     (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) : ∫ x : E, ψ x = 0 := h.2.2.2.2.2.1
+
 theorem IsLittlewoodPaleyKernelWith.abs_le (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) (x : E) :
     |ψ x| ≤ C₁ * (1 + ‖x‖) ^ (-((finrank ℝ E : ℝ) + δ)) := h.2.2.2.2.2.2.1 x
+
 theorem IsLittlewoodPaleyKernelWith.abs_sub_le (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂)
     {x h' : E} (h2 : 2 * ‖h'‖ ≤ ‖x‖) :
     |ψ (x + h') - ψ x| ≤ C₂ * (‖h'‖ ^ γ * (1 + ‖x‖) ^ (-((finrank ℝ E : ℝ) + δ + γ))) :=
@@ -191,12 +198,16 @@ variable {ψ : E → ℝ} {δ γ C₁ C₂ : ℝ}
 
 theorem IsLittlewoodPaleyKernelWith.isLittlewoodPaleyKernel
     (h : IsLittlewoodPaleyKernelWith ψ δ γ C₁ C₂) : IsLittlewoodPaleyKernel ψ δ γ := ⟨C₁, C₂, h⟩
+
 theorem IsLittlewoodPaleyKernel.delta_pos (h : IsLittlewoodPaleyKernel ψ δ γ) : 0 < δ :=
   h.choose_spec.choose_spec.delta_pos
+
 theorem IsLittlewoodPaleyKernel.gamma_pos (h : IsLittlewoodPaleyKernel ψ δ γ) : 0 < γ :=
   h.choose_spec.choose_spec.gamma_pos
+
 theorem IsLittlewoodPaleyKernel.integrable (h : IsLittlewoodPaleyKernel ψ δ γ) :
     Integrable ψ volume := h.choose_spec.choose_spec.integrable
+
 theorem IsLittlewoodPaleyKernel.integral_eq_zero (h : IsLittlewoodPaleyKernel ψ δ γ) :
     ∫ x : E, ψ x = 0 := h.choose_spec.choose_spec.integral_eq_zero
 
@@ -285,8 +296,10 @@ theorem isLPGradientKernel_def (ψ : E → ℝ) :
 
 theorem IsLPGradientKernel.integrable {ψ : E → ℝ} (h : IsLPGradientKernel ψ) :
     Integrable ψ volume := h.1
+
 theorem IsLPGradientKernel.integral_eq_zero {ψ : E → ℝ} (h : IsLPGradientKernel ψ) :
     ∫ x : E, ψ x = 0 := h.2.1
+
 theorem IsLPGradientKernel.differentiable {ψ : E → ℝ} (h : IsLPGradientKernel ψ) :
     Differentiable ℝ ψ := h.2.2.1
 
@@ -441,18 +454,23 @@ def lpDilate (ψ : E → ℝ) (t : ℝ) (x : E) : ℝ :=
 
 theorem lpDilate_def (ψ : E → ℝ) (t : ℝ) (x : E) :
     lpDilate ψ t x = if 0 < t then t ^ (-(finrank ℝ E : ℝ)) * ψ (t⁻¹ • x) else 0 := by rfl
+
 theorem lpDilate_of_pos (ψ : E → ℝ) {t : ℝ} (ht : 0 < t) (x : E) :
     lpDilate ψ t x = t ^ (-(finrank ℝ E : ℝ)) * ψ (t⁻¹ • x) :=
   ite_eq_left_iff.mpr fun h ↦ absurd ht h
+
 theorem lpDilate_of_nonpos (ψ : E → ℝ) {t : ℝ} (ht : t ≤ 0) (x : E) : lpDilate ψ t x = 0 :=
   ite_eq_right_iff.mpr fun h ↦ absurd ht (not_le.mpr h)
+
 @[simp] theorem lpDilate_zero_fun (t : ℝ) (x : E) : lpDilate (0 : E → ℝ) t x = 0 := by
   simp [lpDilate_def]
+
 theorem lpDilate_const_mul (c : ℝ) (ψ : E → ℝ) (t : ℝ) (x : E) :
     lpDilate (fun y ↦ c * ψ y) t x = c * lpDilate ψ t x := by
   by_cases ht : 0 < t
   · rw [lpDilate_of_pos _ ht, lpDilate_of_pos _ ht]; ring
   · rw [lpDilate_of_nonpos _ (not_lt.mp ht), lpDilate_of_nonpos _ (not_lt.mp ht), mul_zero]
+
 theorem lpDilate_neg (ψ : E → ℝ) (t : ℝ) (x : E) : lpDilate (-ψ) t x = -lpDilate ψ t x := by
   rw [show (-ψ : E → ℝ) = fun y ↦ (-1 : ℝ) * ψ y from funext fun _ ↦ neg_eq_neg_one_mul _,
     lpDilate_const_mul, neg_one_mul]
@@ -610,17 +628,23 @@ def lpConv (ψ f : E → ℝ) (t : ℝ) (x : E) : ℝ := ∫ y : E, lpDilate ψ 
 
 theorem lpConv_def (ψ f : E → ℝ) (t : ℝ) (x : E) :
     lpConv ψ f t x = ∫ y : E, lpDilate ψ t (x - y) * f y := by rfl
+
 @[simp] theorem lpConv_zero_left (f : E → ℝ) (t : ℝ) (x : E) : lpConv 0 f t x = 0 := by
   simp [lpConv_def]
+
 @[simp] theorem lpConv_zero_right (ψ : E → ℝ) (t : ℝ) (x : E) : lpConv ψ 0 t x = 0 := by
   simp [lpConv_def]
+
 theorem lpConv_of_nonpos (ψ f : E → ℝ) {t : ℝ} (ht : t ≤ 0) (x : E) :
     lpConv ψ f t x = 0 := by simp [lpConv_def, lpDilate_of_nonpos ψ ht]
+
 theorem lpConv_const_mul_right (ψ f : E → ℝ) (c : ℝ) (t : ℝ) (x : E) :
     lpConv ψ (fun y ↦ c * f y) t x = c * lpConv ψ f t x := by
   simp only [lpConv_def, mul_left_comm _ c, integral_const_mul]
+
 theorem lpConv_smul_right (ψ f : E → ℝ) (c : ℝ) (t : ℝ) (x : E) :
     lpConv ψ (c • f) t x = c * lpConv ψ f t x := lpConv_const_mul_right ψ f c t x
+
 theorem lpConv_const {ψ : E → ℝ} (hzero : ∫ x : E, ψ x = 0) (c : ℝ) (t : ℝ) (x : E) :
     lpConv ψ (fun _ : E ↦ c) t x = 0 := by
   rw [lpConv_def, integral_mul_const,
@@ -786,37 +810,47 @@ private lemma rpow_half_lintegral_Ioi_lpConv_add_le {ψ f₁ f₂ : E → ℝ}
 /-- Squared Littlewood–Paley `g`-function `∫₀^∞ |(ψ_t * f)(x)|² dt/t`. -/
 def eLpGFunctionSq (ψ f : E → ℝ) (x : E) : ℝ≥0∞ :=
   ∫⁻ t, ENNReal.ofReal ((lpConv ψ f t x) ^ 2) ∂posMulHaar
+
 /-- Continuous Littlewood–Paley `g`-function `g(f)(x)`. -/
 def lpGFunction (ψ f : E → ℝ) (x : E) : ℝ≥0∞ := (eLpGFunctionSq ψ f x) ^ (1 / 2 : ℝ)
+
 /-- Small-scale truncated Littlewood–Paley `g`-function `g₀^r(f)(x)` over `(0, r)`. -/
 def lpGFunctionZero (ψ f : E → ℝ) (r : ℝ) (x : E) : ℝ≥0∞ :=
   (∫⁻ t in Set.Iio r, ENNReal.ofReal ((lpConv ψ f t x) ^ 2) ∂posMulHaar) ^ (1 / 2 : ℝ)
+
 /-- Large-scale truncated Littlewood–Paley `g`-function `g_∞^r(f)(x)` over `[r, ∞)`. -/
 def lpGFunctionInfty (ψ f : E → ℝ) (r : ℝ) (x : E) : ℝ≥0∞ :=
   (∫⁻ t in Set.Ici r, ENNReal.ofReal ((lpConv ψ f t x) ^ 2) ∂posMulHaar) ^ (1 / 2 : ℝ)
 
 theorem eLpGFunctionSq_def (ψ f : E → ℝ) (x : E) :
     eLpGFunctionSq ψ f x = ∫⁻ t, ENNReal.ofReal ((lpConv ψ f t x) ^ 2) ∂posMulHaar := by rfl
+
 theorem lpGFunction_def (ψ f : E → ℝ) (x : E) :
     lpGFunction ψ f x = (eLpGFunctionSq ψ f x) ^ (1 / 2 : ℝ) := by rfl
+
 theorem lpGFunctionZero_def (ψ f : E → ℝ) (r : ℝ) (x : E) : lpGFunctionZero ψ f r x =
     (∫⁻ t in Set.Iio r, ENNReal.ofReal ((lpConv ψ f t x) ^ 2) ∂posMulHaar) ^ (1 / 2 : ℝ) := by
   rfl
+
 theorem lpGFunctionInfty_def (ψ f : E → ℝ) (r : ℝ) (x : E) : lpGFunctionInfty ψ f r x =
     (∫⁻ t in Set.Ici r, ENNReal.ofReal ((lpConv ψ f t x) ^ 2) ∂posMulHaar) ^ (1 / 2 : ℝ) := by
   rfl
 
 @[simp] theorem lpGFunction_zero_right (ψ : E → ℝ) (x : E) : lpGFunction ψ 0 x = 0 := by
   simp [lpGFunction_def, eLpGFunctionSq_def]
+
 theorem lpGFunction_const {ψ : E → ℝ} (hzero : ∫ x : E, ψ x = 0) (c : ℝ) (x : E) :
     lpGFunction ψ (fun _ : E ↦ c) x = 0 := by
   simp [lpGFunction_def, eLpGFunctionSq_def, lpConv_const hzero]
+
 theorem lpGFunctionZero_le (ψ f : E → ℝ) (r : ℝ) (x : E) :
     lpGFunctionZero ψ f r x ≤ lpGFunction ψ f x :=
   ENNReal.rpow_le_rpow (setLIntegral_le_lintegral _ _) (by positivity)
+
 theorem lpGFunctionInfty_le (ψ f : E → ℝ) (r : ℝ) (x : E) :
     lpGFunctionInfty ψ f r x ≤ lpGFunction ψ f x :=
   ENNReal.rpow_le_rpow (setLIntegral_le_lintegral _ _) (by positivity)
+
 theorem lpGFunction_le_zero_add_infty (ψ f : E → ℝ) (r : ℝ) (x : E) :
     lpGFunction ψ f x ≤ lpGFunctionZero ψ f r x + lpGFunctionInfty ψ f r x :=
   lintegral_rpow_half_union_le measurableSet_Ici (Set.Iio_disjoint_Ici le_rfl) Set.Iio_union_Ici _
@@ -839,12 +873,15 @@ theorem lpGFunction_add_le {ψ f₁ f₂ : E → ℝ} (hψ : AEStronglyMeasurabl
 /-- Squared **Lusin area function** `∫_{Γ(x)} |(ψ_t * f)(y)|² t^{-(n + 1)} dy dt`. -/
 def eLpLusinAreaSq (ψ f : E → ℝ) (x : E) : ℝ≥0∞ :=
   ∫⁻ p : E × ℝ, ENNReal.ofReal ((lpConv ψ f p.2 (x + p.1)) ^ 2) ∂(lusinConeMeasure E)
+
 /-- Continuous **Lusin area function** `S(f)(x)`. -/
 def lpLusinArea (ψ f : E → ℝ) (x : E) : ℝ≥0∞ := (eLpLusinAreaSq ψ f x) ^ (1 / 2 : ℝ)
+
 /-- Small-scale truncated Lusin area function `S₀^r(f)(x)` over `{p : p.2 < r}`. -/
 def lpLusinAreaZero (ψ f : E → ℝ) (r : ℝ) (x : E) : ℝ≥0∞ :=
   (∫⁻ p in {p : E × ℝ | p.2 < r},
     ENNReal.ofReal ((lpConv ψ f p.2 (x + p.1)) ^ 2) ∂(lusinConeMeasure E)) ^ (1 / 2 : ℝ)
+
 /-- Large-scale truncated Lusin area function `S_∞^r(f)(x)` over `{p : r ≤ p.2}`. -/
 def lpLusinAreaInfty (ψ f : E → ℝ) (r : ℝ) (x : E) : ℝ≥0∞ :=
   (∫⁻ p in {p : E × ℝ | r ≤ p.2},
@@ -853,12 +890,15 @@ def lpLusinAreaInfty (ψ f : E → ℝ) (r : ℝ) (x : E) : ℝ≥0∞ :=
 theorem eLpLusinAreaSq_def (ψ f : E → ℝ) (x : E) : eLpLusinAreaSq ψ f x =
     ∫⁻ p : E × ℝ, ENNReal.ofReal ((lpConv ψ f p.2 (x + p.1)) ^ 2) ∂(lusinConeMeasure E) := by
   rfl
+
 theorem lpLusinArea_def (ψ f : E → ℝ) (x : E) :
     lpLusinArea ψ f x = (eLpLusinAreaSq ψ f x) ^ (1 / 2 : ℝ) := by rfl
+
 theorem lpLusinAreaZero_def (ψ f : E → ℝ) (r : ℝ) (x : E) : lpLusinAreaZero ψ f r x =
     (∫⁻ p in {p : E × ℝ | p.2 < r},
       ENNReal.ofReal ((lpConv ψ f p.2 (x + p.1)) ^ 2) ∂(lusinConeMeasure E)) ^ (1 / 2 : ℝ) := by
   rfl
+
 theorem lpLusinAreaInfty_def (ψ f : E → ℝ) (r : ℝ) (x : E) : lpLusinAreaInfty ψ f r x =
     (∫⁻ p in {p : E × ℝ | r ≤ p.2},
       ENNReal.ofReal ((lpConv ψ f p.2 (x + p.1)) ^ 2) ∂(lusinConeMeasure E)) ^ (1 / 2 : ℝ) := by
@@ -886,12 +926,15 @@ theorem eLpLusinAreaSq_eq_lintegral_ball {ψ f : E → ℝ}
 
 @[simp] theorem lpLusinArea_zero_right (ψ : E → ℝ) (x : E) : lpLusinArea ψ 0 x = 0 := by
   simp [lpLusinArea_def, eLpLusinAreaSq_def]
+
 theorem lpLusinArea_const {ψ : E → ℝ} (hzero : ∫ x : E, ψ x = 0) (c : ℝ) (x : E) :
     lpLusinArea ψ (fun _ : E ↦ c) x = 0 := by
   simp [lpLusinArea_def, eLpLusinAreaSq_def, lpConv_const hzero]
+
 theorem lpLusinAreaZero_le (ψ f : E → ℝ) (r : ℝ) (x : E) :
     lpLusinAreaZero ψ f r x ≤ lpLusinArea ψ f x :=
   ENNReal.rpow_le_rpow (setLIntegral_le_lintegral _ _) (by positivity)
+
 theorem lpLusinAreaInfty_le (ψ f : E → ℝ) (r : ℝ) (x : E) :
     lpLusinAreaInfty ψ f r x ≤ lpLusinArea ψ f x :=
   ENNReal.rpow_le_rpow (setLIntegral_le_lintegral _ _) (by positivity)
@@ -923,14 +966,17 @@ def eLpSteinFunctionSq (ψ f : E → ℝ) (lam : ℝ) (x : E) : ℝ≥0∞ :=
   ∫⁻ t in Set.Ioi (0 : ℝ), (∫⁻ y : E, ENNReal.ofReal ((lpConv ψ f t y) ^ 2 *
     (t / (t + ‖x - y‖)) ^ (lam * (finrank ℝ E : ℝ)))) *
       ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) + 1))) ∂volume
+
 /-- Continuous **Stein `g_λ^*`-function**. -/
 def lpSteinFunction (ψ f : E → ℝ) (lam : ℝ) (x : E) : ℝ≥0∞ :=
   (eLpSteinFunctionSq ψ f lam x) ^ (1 / 2 : ℝ)
+
 /-- Small-scale `g_λ^*` truncation on `(0, r)`. -/
 def lpSteinFunctionZero (ψ f : E → ℝ) (lam r : ℝ) (x : E) : ℝ≥0∞ :=
   (∫⁻ t in Set.Ioi (0 : ℝ) ∩ Set.Iio r, (∫⁻ y : E, ENNReal.ofReal ((lpConv ψ f t y) ^ 2 *
     (t / (t + ‖x - y‖)) ^ (lam * (finrank ℝ E : ℝ)))) *
       ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) + 1))) ∂volume) ^ (1 / 2 : ℝ)
+
 /-- Large-scale `g_λ^*` truncation on `[r, ∞)`. -/
 def lpSteinFunctionInfty (ψ f : E → ℝ) (lam r : ℝ) (x : E) : ℝ≥0∞ :=
   (∫⁻ t in Set.Ioi (0 : ℝ) ∩ Set.Ici r, (∫⁻ y : E, ENNReal.ofReal ((lpConv ψ f t y) ^ 2 *
@@ -941,13 +987,16 @@ theorem eLpSteinFunctionSq_def (ψ f : E → ℝ) (lam : ℝ) (x : E) : eLpStein
     ∫⁻ t in Set.Ioi (0 : ℝ), (∫⁻ y : E, ENNReal.ofReal ((lpConv ψ f t y) ^ 2 *
       (t / (t + ‖x - y‖)) ^ (lam * (finrank ℝ E : ℝ)))) *
       ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) + 1))) ∂volume := by rfl
+
 theorem lpSteinFunction_def (ψ f : E → ℝ) (lam : ℝ) (x : E) :
     lpSteinFunction ψ f lam x = (eLpSteinFunctionSq ψ f lam x) ^ (1 / 2 : ℝ) := by rfl
+
 theorem lpSteinFunctionZero_def (ψ f : E → ℝ) (lam r : ℝ) (x : E) :
     lpSteinFunctionZero ψ f lam r x = (∫⁻ t in Set.Ioi (0 : ℝ) ∩ Set.Iio r,
       (∫⁻ y : E, ENNReal.ofReal ((lpConv ψ f t y) ^ 2 *
         (t / (t + ‖x - y‖)) ^ (lam * (finrank ℝ E : ℝ)))) *
         ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) + 1))) ∂volume) ^ (1 / 2 : ℝ) := by rfl
+
 theorem lpSteinFunctionInfty_def (ψ f : E → ℝ) (lam r : ℝ) (x : E) :
     lpSteinFunctionInfty ψ f lam r x = (∫⁻ t in Set.Ioi (0 : ℝ) ∩ Set.Ici r,
       (∫⁻ y : E, ENNReal.ofReal ((lpConv ψ f t y) ^ 2 *
@@ -956,12 +1005,15 @@ theorem lpSteinFunctionInfty_def (ψ f : E → ℝ) (lam r : ℝ) (x : E) :
 
 @[simp] theorem lpSteinFunction_zero_right (ψ : E → ℝ) (lam : ℝ) (x : E) :
     lpSteinFunction ψ 0 lam x = 0 := by simp [lpSteinFunction_def, eLpSteinFunctionSq_def]
+
 theorem lpSteinFunction_const {ψ : E → ℝ} (hzero : ∫ x : E, ψ x = 0) (lam c : ℝ) (x : E) :
     lpSteinFunction ψ (fun _ : E ↦ c) lam x = 0 := by
   simp [lpSteinFunction_def, eLpSteinFunctionSq_def, lpConv_const hzero]
+
 theorem lpSteinFunctionZero_le (ψ f : E → ℝ) (lam r : ℝ) (x : E) :
     lpSteinFunctionZero ψ f lam r x ≤ lpSteinFunction ψ f lam x := ENNReal.rpow_le_rpow
   (lintegral_mono' (Measure.restrict_mono Set.inter_subset_left le_rfl) le_rfl) (by positivity)
+
 theorem lpSteinFunctionInfty_le (ψ f : E → ℝ) (lam r : ℝ) (x : E) :
     lpSteinFunctionInfty ψ f lam r x ≤ lpSteinFunction ψ f lam x := ENNReal.rpow_le_rpow
   (lintegral_mono' (Measure.restrict_mono Set.inter_subset_left le_rfl) le_rfl) (by positivity)
@@ -1000,9 +1052,11 @@ theorem lpSteinDilateArea_def (ψ f : E → ℝ) (R : ℝ) (x : E) : lpSteinDila
 
 @[simp] theorem lpSteinDilateArea_zero_right (ψ : E → ℝ) (R : ℝ) (x : E) :
     lpSteinDilateArea ψ 0 R x = 0 := by simp [lpSteinDilateArea_def]
+
 theorem lpSteinDilateArea_const {ψ : E → ℝ} (hzero : ∫ x : E, ψ x = 0) (R c : ℝ) (x : E) :
     lpSteinDilateArea ψ (fun _ : E ↦ c) R x = 0 := by
   simp [lpSteinDilateArea_def, lpConv_const hzero]
+
 theorem lpSteinDilateArea_one {ψ f : E → ℝ}
     (hψ : AEStronglyMeasurable ψ volume) (hf : AEStronglyMeasurable f volume) (x : E) :
     lpSteinDilateArea ψ f 1 x = lpLusinArea ψ f x := by

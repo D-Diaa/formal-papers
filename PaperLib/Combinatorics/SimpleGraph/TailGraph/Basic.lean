@@ -97,10 +97,13 @@ attribute [simp, grind =] TailGraph.inv_inv
 
 /-- Squaring the half-edge pairing involution yields the identity permutation. -/
 theorem inv_mul_self : G.inv * G.inv = 1 := Equiv.ext G.inv_inv
+
 /-- The inverse equivalence of `G.inv` is `G.inv` itself. -/
 @[simp, grind =] theorem inv_symm_eq : G.inv.symm = G.inv :=
   Equiv.ext fun _ ↦ G.inv.injective (by simp)
+
 @[simp, grind =] theorem inv_inv_eq : G.inv⁻¹ = G.inv := G.inv_symm_eq
+
 theorem inv_eq_iff {h₁ h₂ : H} : G.inv h₁ = h₂ ↔ h₁ = G.inv h₂ :=
   ⟨fun h ↦ by rw [← h, G.inv_inv], fun h ↦ by rw [h, G.inv_inv]⟩
 
@@ -109,10 +112,13 @@ theorem inv_eq_iff {h₁ h₂ : H} : G.inv h₁ = h₂ ↔ h₁ = G.inv h₂ :=
 
 /-- The canonical quotient projection sending a half-edge to its underlying edge. -/
 @[expose] def toEdge (h : H) : G.Edge := Quot.mk _ h
+
 theorem toEdge_def (h : H) : G.toEdge h = Quot.mk (fun h₁ h₂ : H ↦ G.inv h₁ = h₂) h := rfl
+
 /-- Paired half-edges represent the same edge. -/
 @[simp, grind =] theorem toEdge_inv (h : H) : G.toEdge (G.inv h) = G.toEdge h :=
   Quot.sound (G.inv_inv h)
+
 /-- Every edge is represented by at least one half-edge. -/
 theorem toEdge_surjective : Function.Surjective G.toEdge := Quot.mk_surjective
 
@@ -130,8 +136,10 @@ theorem toEdge_eq_iff {h₁ h₂ : H} : G.toEdge h₁ = G.toEdge h₂ ↔ h₁ =
 /-- Descends a pairing-invariant map on half-edges to the edge quotient `G.Edge`. -/
 def liftEdge {β : Sort*} (f : H → β) (hf : ∀ h, f (G.inv h) = f h) : G.Edge → β :=
   Quot.lift f (fun h₁ h₂ (h : G.inv h₁ = h₂) ↦ h ▸ (hf h₁).symm)
+
 theorem liftEdge_def {β : Sort*} (f : H → β) (hf : ∀ h, f (G.inv h) = f h) :
     G.liftEdge f hf = Quot.lift f (fun h₁ h₂ (h : G.inv h₁ = h₂) ↦ h ▸ (hf h₁).symm) := by rfl
+
 @[simp, grind =] theorem liftEdge_toEdge {β : Sort*} (f : H → β)
     (hf : ∀ h, f (G.inv h) = f h) (h : H) : G.liftEdge f hf (G.toEdge h) = f h := by rfl
 
@@ -149,25 +157,32 @@ instance instFintypeEdge [Fintype H] [DecidableEq H] : Fintype G.Edge where
 
 /-- A half-edge is a *boundary tail* if it is fixed by `G.inv`. -/
 @[expose] def IsTail (h : H) : Prop := G.inv h = h
+
 @[simp, grind =] theorem isTail_iff (h : H) : G.IsTail h ↔ G.inv h = h := Iff.rfl
+
 /-- Decidability of `G.IsTail`. -/
 instance instDecidablePredIsTail [DecidableEq H] : DecidablePred G.IsTail :=
   fun h ↦ inferInstanceAs (Decidable (G.inv h = h))
 
 /-- A half-edge is *internal* if it is moved by `G.inv`. -/
 @[expose] def IsInternalHalfEdge (h : H) : Prop := G.inv h ≠ h
+
 @[simp, grind =] theorem isInternalHalfEdge_iff (h : H) :
     G.IsInternalHalfEdge h ↔ G.inv h ≠ h := Iff.rfl
+
 @[grind =] theorem not_isTail_iff (h : H) : ¬ G.IsTail h ↔ G.IsInternalHalfEdge h := Iff.rfl
+
 @[grind =] theorem isInternalHalfEdge_inv_iff (h : H) :
     G.IsInternalHalfEdge (G.inv h) ↔ G.IsInternalHalfEdge h := by
   simp only [IsInternalHalfEdge, G.inv_inv, ne_comm]
+
 /-- Decidability of `G.IsInternalHalfEdge`. -/
 instance instDecidablePredIsInternalHalfEdge [DecidableEq H] :
     DecidablePred G.IsInternalHalfEdge := fun h ↦ inferInstanceAs (Decidable (G.inv h ≠ h))
 
 /-- An edge of `G` is *internal* if it is represented by an internal half-edge. -/
 @[expose] def IsInternalEdge (e : G.Edge) : Prop := ∃ h, G.toEdge h = e ∧ G.inv h ≠ h
+
 /-- The edge of a half-edge `h` is internal iff `h` is moved by `G.inv`. -/
 @[simp, grind =] theorem isInternalEdge_toEdge_iff (h : H) :
     G.IsInternalEdge (G.toEdge h) ↔ G.inv h ≠ h := by
@@ -176,6 +191,7 @@ instance instDecidablePredIsInternalHalfEdge [DecidableEq H] :
   rcases G.toEdge_eq_iff.mp heq with rfl | rfl
   · exact hne
   · simpa only [G.inv_inv, ne_comm] using hne
+
 /-- Decidability of `G.IsInternalEdge`. -/
 instance instDecidablePredIsInternalEdge [DecidableEq H] : DecidablePred G.IsInternalEdge :=
   fun e ↦ Quot.recOnSubsingleton e fun h ↦
@@ -189,28 +205,35 @@ instance instDecidablePredIsInternalEdge [DecidableEq H] : DecidablePred G.IsInt
   rev h := ⟨G.inv h.1, (G.isInternalHalfEdge_inv_iff h.1).mpr h.2⟩
   rev_rev h := Subtype.ext (G.inv_inv h.1)
   rev_ne h heq := h.2 (congrArg Subtype.val heq)
+
 theorem toInternalSerreGraph_def :
     G.toInternalSerreGraph.src = fun h : {h : H // G.inv h ≠ h} ↦ G.src h.1 := rfl
+
 @[simp, grind =] theorem toInternalSerreGraph_src (h : G.toInternalSerreGraph.E) :
     G.toInternalSerreGraph.src h = G.src h.1 := rfl
+
 @[simp, grind =] theorem toInternalSerreGraph_rev_val (h : G.toInternalSerreGraph.E) :
     (G.toInternalSerreGraph.rev h).1 = G.inv h.1 := rfl
 
 /-- The finite set of half-edges incident to a vertex `v`. -/
 def incidentHalfEdges [DecidableEq V] [Fintype H] (v : V) : Finset H :=
   Finset.univ.filter (fun h ↦ G.src h = v)
+
 theorem incidentHalfEdges_def [DecidableEq V] [Fintype H] (v : V) :
     G.incidentHalfEdges v = Finset.univ.filter (fun h ↦ G.src h = v) := by rfl
+
 @[simp, grind =] theorem mem_incidentHalfEdges [DecidableEq V] [Fintype H] {v : V} {h : H} :
     h ∈ G.incidentHalfEdges v ↔ G.src h = v := by simp [incidentHalfEdges]
 
 /-- The degree (valency) of `v`, counting both internal half-edges and boundary tails. -/
 def degree [DecidableEq V] [Fintype H] (v : V) : ℕ := (G.incidentHalfEdges v).card
+
 theorem degree_def [DecidableEq V] [Fintype H] (v : V) :
     G.degree v = (G.incidentHalfEdges v).card := by rfl
 
 /-- A half-edge tail graph is *trivalent* if every vertex has degree `3`. -/
 def IsTrivalent [DecidableEq V] [Fintype H] : Prop := ∀ v, G.degree v = 3
+
 theorem isTrivalent_iff [DecidableEq V] [Fintype H] : G.IsTrivalent ↔ ∀ v, G.degree v = 3 := by rfl
 
 /-- A half-edge tail graph is *connected* if `V` is nonempty and any two vertices are linked by a
@@ -218,6 +241,7 @@ chain of internal half-edges. -/
 def IsConnected : Prop :=
   Nonempty V ∧ ∀ u v : V,
     Relation.ReflTransGen (fun a b ↦ ∃ h, G.inv h ≠ h ∧ G.src h = a ∧ G.src (G.inv h) = b) u v
+
 theorem isConnected_iff :
     G.IsConnected ↔ Nonempty V ∧ ∀ u v : V,
       Relation.ReflTransGen
@@ -232,12 +256,16 @@ variable {V H : Type*} (G : TailGraph V H)
 
 /-- The $\mathbb{Z}/2\mathbb{Z}$-valued indicator function of a finite vertex subset `F`. -/
 def vertexIndicator [DecidableEq V] (F : Finset V) (v : V) : ZMod 2 := if v ∈ F then 1 else 0
+
 theorem vertexIndicator_def [DecidableEq V] (F : Finset V) (v : V) :
     vertexIndicator F v = if v ∈ F then 1 else 0 := by rfl
+
 @[simp, grind =] theorem vertexIndicator_of_mem [DecidableEq V] {F : Finset V} {v : V}
     (hv : v ∈ F) : vertexIndicator F v = 1 := by simp [vertexIndicator, hv]
+
 @[simp, grind =] theorem vertexIndicator_of_notMem [DecidableEq V] {F : Finset V} {v : V}
     (hv : v ∉ F) : vertexIndicator F v = 0 := by simp [vertexIndicator, hv]
+
 @[grind =] theorem vertexIndicator_empty [DecidableEq V] (v : V) :
     vertexIndicator (∅ : Finset V) v = 0 := by simp [vertexIndicator]
 
@@ -311,14 +339,17 @@ theorem eq_zero_of_coboundary_eq_zero_of_isTail (hconn : G.IsConnected)
 /-- Edges on the $\mathbb{Z}/2\mathbb{Z}$-boundary of a finite vertex set `F`. -/
 def subsurfaceBoundaryEdges [DecidableEq V] (F : Finset V) : Set G.Edge :=
   {e | G.coboundary (vertexIndicator F) e = 1}
+
 theorem subsurfaceBoundaryEdges_def [DecidableEq V] (F : Finset V) :
     G.subsurfaceBoundaryEdges F = {e | G.coboundary (vertexIndicator F) e = 1} := by rfl
+
 @[simp, grind =] theorem mem_subsurfaceBoundaryEdges [DecidableEq V] {F : Finset V} {e : G.Edge} :
     e ∈ G.subsurfaceBoundaryEdges F ↔ G.coboundary (vertexIndicator F) e = 1 := by rfl
 
 /-- Internal edges whose two incident half-edges both lie in `F`. -/
 def subsurfaceInnerEdges (F : Finset V) : Set G.Edge :=
   {e | ∃ h, G.toEdge h = e ∧ G.IsInternalHalfEdge h ∧ G.src h ∈ F ∧ G.src (G.inv h) ∈ F}
+
 theorem subsurfaceInnerEdges_def (F : Finset V) :
     G.subsurfaceInnerEdges F =
       {e | ∃ h, G.toEdge h = e ∧ G.IsInternalHalfEdge h ∧ G.src h ∈ F ∧ G.src (G.inv h) ∈ F} := by
@@ -327,6 +358,7 @@ theorem subsurfaceInnerEdges_def (F : Finset V) :
 /-- Edges having no incident half-edge in `F`. -/
 def subsurfaceDisjointEdges (F : Finset V) : Set G.Edge :=
   {e | ∀ h, G.toEdge h = e → G.src h ∉ F}
+
 theorem subsurfaceDisjointEdges_def (F : Finset V) :
     G.subsurfaceDisjointEdges F = {e | ∀ h, G.toEdge h = e → G.src h ∉ F} := by rfl
 
@@ -406,6 +438,7 @@ theorem subsurface_edge_union [DecidableEq V] (F : Finset V) :
 vertex subset `F`. -/
 def IsBoundingEdge [DecidableEq V] (e : G.Edge) : Prop :=
   ∃ F : Finset V, G.subsurfaceBoundaryEdges F = {e}
+
 theorem isBoundingEdge_iff [DecidableEq V] (e : G.Edge) :
     G.IsBoundingEdge e ↔ ∃ F : Finset V, G.subsurfaceBoundaryEdges F = {e} := by rfl
 
@@ -551,10 +584,15 @@ instance instGroup : Group G.Aut where
   inv_mul_cancel φ := by ext x; exacts [φ.equivV.symm_apply_apply x, φ.equivH.symm_apply_apply x]
 
 @[simp, grind =] theorem one_equivV : (1 : G.Aut).equivV = Equiv.refl V := rfl
+
 @[simp, grind =] theorem one_equivH : (1 : G.Aut).equivH = Equiv.refl H := rfl
+
 @[simp, grind =] theorem mul_equivV (φ ψ : G.Aut) : (φ * ψ).equivV = ψ.equivV.trans φ.equivV := rfl
+
 @[simp, grind =] theorem mul_equivH (φ ψ : G.Aut) : (φ * ψ).equivH = ψ.equivH.trans φ.equivH := rfl
+
 @[simp, grind =] theorem inv_equivV (φ : G.Aut) : φ⁻¹.equivV = φ.equivV.symm := rfl
+
 @[simp, grind =] theorem inv_equivH (φ : G.Aut) : φ⁻¹.equivH = φ.equivH.symm := rfl
 
 /-- Finiteness of `G.Aut` whenever `V` and `H` are finite. -/
@@ -569,12 +607,16 @@ def mapEdge (φ : G.Aut) : G.Edge ≃ G.Edge where
     rw [← inv_equivH φ, φ⁻¹.map_inv, G.toEdge_inv]
   left_inv e := by rcases G.toEdge_surjective e with ⟨h, rfl⟩; simp
   right_inv e := by rcases G.toEdge_surjective e with ⟨h, rfl⟩; simp
+
 @[simp, grind =] theorem mapEdge_toEdge (φ : G.Aut) (h : H) :
     φ.mapEdge (G.toEdge h) = G.toEdge (φ.equivH h) := by rfl
+
 @[simp, grind =] theorem mapEdge_symm_toEdge (φ : G.Aut) (h : H) :
     φ.mapEdge.symm (G.toEdge h) = G.toEdge (φ.equivH.symm h) := by rfl
+
 @[simp, grind =] theorem mapEdge_one : (1 : G.Aut).mapEdge = Equiv.refl G.Edge := by
   ext e; rcases G.toEdge_surjective e with ⟨h, rfl⟩; rfl
+
 @[simp, grind =] theorem mapEdge_mul (φ ψ : G.Aut) :
     (φ * ψ).mapEdge = ψ.mapEdge.trans φ.mapEdge := by
   ext e; rcases G.toEdge_surjective e with ⟨h, rfl⟩; rfl
@@ -596,6 +638,7 @@ instance instMulActionEdge : MulAction G.Aut G.Edge where
   smul φ e := φ.mapEdge e
   one_smul e := by rcases G.toEdge_surjective e with ⟨h, rfl⟩; rfl
   mul_smul _ _ e := by rcases G.toEdge_surjective e with ⟨h, rfl⟩; rfl
+
 @[simp, grind =] theorem smul_toEdge (φ : G.Aut) (h : H) :
     φ • G.toEdge h = G.toEdge (φ.equivH h) := by rfl
 
@@ -653,10 +696,12 @@ noncomputable def contractBivalent (v₀ : V) (h₁ h₂ : H)
       left_inv := fun h ↦ Subtype.ext (G.smoothInv_involutive hne h.2)
       right_inv := fun h ↦ Subtype.ext (G.smoothInv_involutive hne h.2) }
   inv_inv h := Subtype.ext (G.smoothInv_involutive hne h.2)
+
 @[simp, grind =] theorem contractBivalent_src_val (v₀ : V) (h₁ h₂ : H)
     (hne : h₁ ≠ h₂) (hinc : ∀ h, G.src h = v₀ ↔ h = h₁ ∨ h = h₂) (hnoloop : G.inv h₁ ≠ h₂)
     (h : {h : H // h ≠ h₁ ∧ h ≠ h₂}) :
     ((G.contractBivalent v₀ h₁ h₂ hne hinc hnoloop).src h).1 = G.src h.1 := by rfl
+
 @[simp, grind =] theorem contractBivalent_inv_val (v₀ : V) (h₁ h₂ : H)
     (hne : h₁ ≠ h₂) (hinc : ∀ h, G.src h = v₀ ↔ h = h₁ ∨ h = h₂) (hnoloop : G.inv h₁ ≠ h₂)
     (h : {h : H // h ≠ h₁ ∧ h ≠ h₂}) :
@@ -719,6 +764,7 @@ theorem sameCycle_iff_src_eq {h₁ h₂ : H} : R.rot.SameCycle h₁ h₂ ↔ R.s
 
 /-- A ribbon tail graph is *trivalent* if `rot` has no fixed points and satisfies `rot³ = 1`. -/
 def IsTrivalentRibbon : Prop := (∀ h, R.rot h ≠ h) ∧ (∀ h, R.rot (R.rot (R.rot h)) = h)
+
 theorem isTrivalentRibbon_iff :
     R.IsTrivalentRibbon ↔ (∀ h, R.rot h ≠ h) ∧ (∀ h, R.rot (R.rot (R.rot h)) = h) := by rfl
 
@@ -770,10 +816,13 @@ theorem isTrivalent_of_isTrivalentRibbon [DecidableEq V] [Fintype H]
 
 /-- Orientation-signed cyclic order around vertices: `R.rot` at `0`, `R.rot.symm` at `1`. -/
 def patchCyclicOrder (s : ZMod 2) : Equiv.Perm H := if s = 0 then R.rot else R.rot.symm
+
 theorem patchCyclicOrder_def (s : ZMod 2) :
     R.patchCyclicOrder s = if s = 0 then R.rot else R.rot.symm := by rfl
+
 @[simp, grind =] theorem patchCyclicOrder_zero : R.patchCyclicOrder 0 = R.rot := by
   simp [patchCyclicOrder]
+
 @[simp, grind =] theorem patchCyclicOrder_one : R.patchCyclicOrder 1 = R.rot.symm := by
   simp [patchCyclicOrder]
 
@@ -827,8 +876,11 @@ instance instGroup : Group R.Aut where
   one_mul _ := by ext <;> rfl
   mul_one _ := by ext <;> rfl
   inv_mul_cancel φ := by ext x; exacts [φ.equivV.symm_apply_apply x, φ.equivH.symm_apply_apply x]
+
 @[simp, grind =] theorem one_toAut : (1 : R.Aut).toAut = 1 := rfl
+
 @[simp, grind =] theorem mul_toAut (φ ψ : R.Aut) : (φ * ψ).toAut = φ.toAut * ψ.toAut := rfl
+
 @[simp, grind =] theorem inv_toAut (φ : R.Aut) : φ⁻¹.toAut = φ.toAut⁻¹ := rfl
 
 end Aut
@@ -838,7 +890,9 @@ def toTailGraphAut : R.Aut →* R.toTailGraph.Aut where
   toFun φ := φ.toAut
   map_one' := rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem toTailGraphAut_apply (φ : R.Aut) : R.toTailGraphAut φ = φ.toAut := by rfl
+
 /-- The forgetful homomorphism `R.toTailGraphAut` is injective. -/
 theorem toTailGraphAut_injective : Function.Injective R.toTailGraphAut := fun _ _ h ↦
   Aut.ext (congrArg TailGraph.Aut.equivV h) (congrArg TailGraph.Aut.equivH h)
@@ -912,12 +966,15 @@ theorem fin6PairRot_sameCycle {h₁ h₂ : Fin 6}
 /-- `threeTailStar` is a trivalent ribbon tail graph. -/
 theorem isTrivalentRibbon_threeTailStar : threeTailStar.IsTrivalentRibbon := by
   constructor <;> decide
+
 /-- `oneHoledTorusRibbon` is a trivalent ribbon tail graph. -/
 theorem isTrivalentRibbon_oneHoledTorusRibbon : oneHoledTorusRibbon.IsTrivalentRibbon := by
   constructor <;> decide
+
 /-- `fourHoledSphereRibbon` is a trivalent ribbon tail graph. -/
 theorem isTrivalentRibbon_fourHoledSphereRibbon : fourHoledSphereRibbon.IsTrivalentRibbon := by
   constructor <;> decide
+
 /-- `dumbbellRibbon` is a trivalent ribbon tail graph. -/
 theorem isTrivalentRibbon_dumbbellRibbon : dumbbellRibbon.IsTrivalentRibbon := by
   constructor <;> decide

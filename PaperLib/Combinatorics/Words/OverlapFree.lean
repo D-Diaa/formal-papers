@@ -47,15 +47,20 @@ variable {α β : Type*}
 
 /-- A finite word `w : List α` is a square if `w = x ++ x` for some nonempty word `x`. -/
 def IsWordSquare (w : List α) : Prop := ∃ x : List α, x ≠ [] ∧ w = x ++ x
+
 lemma isWordSquare_def (w : List α) : IsWordSquare w = ∃ x : List α, x ≠ [] ∧ w = x ++ x := rfl
+
 @[simp, grind =] lemma isWordSquare_iff {w : List α} :
     IsWordSquare w ↔ ∃ x : List α, x ≠ [] ∧ w = x ++ x := Iff.rfl
+
 /-- Every square word is nonempty. -/
 lemma IsWordSquare.ne_nil {w : List α} (h : IsWordSquare w) : w ≠ [] := by
   rcases h with ⟨x, hx, rfl⟩; exact append_ne_nil_of_left_ne_nil hx x
+
 /-- Every square word has even length. -/
 lemma IsWordSquare.even_length {w : List α} (h : IsWordSquare w) : Even w.length := by
   rcases h with ⟨x, _, rfl⟩; exact ⟨x.length, length_append⟩
+
 /-- Prefix-suffix half-split characterization of `IsWordSquare`. -/
 lemma isWordSquare_iff_take_eq_drop {w : List α} :
     IsWordSquare w ↔ w ≠ [] ∧ w.length % 2 = 0 ∧ w.take (w.length / 2) = w.drop (w.length / 2) := by
@@ -68,30 +73,38 @@ lemma isWordSquare_iff_take_eq_drop {w : List α} :
       ne_nil_of_length_pos (by rw [length_take_of_le (Nat.div_le_self _ _)]; omega), ?_⟩
     conv_lhs => rw [← take_append_drop (w.length / 2) w]
     rw [← htd]
+
 /-- Decidability of `List.IsWordSquare` when equality on `α` is decidable. -/
 instance instDecidableIsWordSquare [DecidableEq α] (w : List α) : Decidable (IsWordSquare w) :=
   decidable_of_iff _ isWordSquare_iff_take_eq_drop.symm
 
 /-- A finite word `w : List α` is an overlap if `w = [a] ++ x ++ [a] ++ x ++ [a]`. -/
 def IsWordOverlap (w : List α) : Prop := ∃ (a : α) (x : List α), w = [a] ++ x ++ [a] ++ x ++ [a]
+
 lemma isWordOverlap_def (w : List α) :
     IsWordOverlap w = ∃ (a : α) (x : List α), w = [a] ++ x ++ [a] ++ x ++ [a] := rfl
+
 @[simp, grind =] lemma isWordOverlap_iff {w : List α} :
     IsWordOverlap w ↔ ∃ (a : α) (x : List α), w = [a] ++ x ++ [a] ++ x ++ [a] := Iff.rfl
+
 /-- Every overlap word has length `2 * x.length + 3` for some `x : List α`. -/
 lemma IsWordOverlap.exists_length_eq {w : List α} (h : IsWordOverlap w) :
     ∃ n : ℕ, w.length = 2 * n + 3 := by
   rcases h with ⟨a, x, rfl⟩
   exact ⟨x.length, by simp only [length_append, length_cons, length_nil]; omega⟩
+
 /-- Every overlap word has length at least `3`. -/
 lemma IsWordOverlap.three_le_length {w : List α} (h : IsWordOverlap w) : 3 ≤ w.length := by
   obtain ⟨n, _⟩ := h.exists_length_eq; omega
+
 /-- Every overlap word is nonempty. -/
 lemma IsWordOverlap.ne_nil {w : List α} (h : IsWordOverlap w) : w ≠ [] :=
   ne_nil_of_length_pos (by have := h.three_le_length; omega)
+
 /-- Every overlap word has odd length. -/
 lemma IsWordOverlap.odd_length {w : List α} (h : IsWordOverlap w) : Odd w.length := by
   obtain ⟨n, _⟩ := h.exists_length_eq; exact ⟨n + 1, by omega⟩
+
 /-- Shifted prefix-suffix characterization of `IsWordOverlap`. -/
 lemma isWordOverlap_iff_take_eq_drop {w : List α} :
     IsWordOverlap w ↔
@@ -123,33 +136,42 @@ lemma isWordOverlap_iff_take_eq_drop {w : List α} :
         hu_eq, hv_eq]; simp only [take_succ_cons, take_zero, cons_append]
     rw [htake_k1, hv_eq] at htd; injection htd with hab hxy; subst hab; subst hxy
     exact ⟨a, x, by rw [← hw_uv, hu_eq, hv_eq]; simp only [cons_append, nil_append, append_assoc]⟩
+
 /-- Decidability of `List.IsWordOverlap` when equality on `α` is decidable. -/
 instance instDecidableIsWordOverlap [DecidableEq α] (w : List α) : Decidable (IsWordOverlap w) :=
   decidable_of_iff _ isWordOverlap_iff_take_eq_drop.symm
 
 /-- A finite word `w : List α` is squarefree if none of its contiguous factors is a square. -/
 def IsSquarefreeWord (w : List α) : Prop := ∀ u : List α, u <:+: w → ¬ IsWordSquare u
+
 lemma isSquarefreeWord_def (w : List α) :
     IsSquarefreeWord w = ∀ u : List α, u <:+: w → ¬ IsWordSquare u := rfl
+
 @[simp, grind =] lemma isSquarefreeWord_iff {w : List α} :
     IsSquarefreeWord w ↔ ∀ u : List α, u <:+: w → ¬ IsWordSquare u := Iff.rfl
+
 /-- A finite word `w : List α` is overlap-free if none of its contiguous factors is an overlap. -/
 def IsOverlapFreeWord (w : List α) : Prop := ∀ u : List α, u <:+: w → ¬ IsWordOverlap u
+
 lemma isOverlapFreeWord_def (w : List α) :
     IsOverlapFreeWord w = ∀ u : List α, u <:+: w → ¬ IsWordOverlap u := rfl
+
 @[simp, grind =] lemma isOverlapFreeWord_iff {w : List α} :
     IsOverlapFreeWord w ↔ ∀ u : List α, u <:+: w → ¬ IsWordOverlap u := Iff.rfl
+
 /-- Characterization of infixes via `List.tails` and `List.inits`. -/
 lemma infix_iff_mem_tails_inits {u w : List α} : u <:+: w ↔ ∃ t ∈ w.tails, u ∈ t.inits :=
   ⟨fun ⟨s, r, hsr⟩ ↦ ⟨u ++ r,
     (mem_tails _ _).mpr ⟨s, by rw [← hsr, append_assoc]⟩, (mem_inits _ _).mpr ⟨r, rfl⟩⟩,
    fun ⟨_, ht, hu⟩ ↦ ((mem_inits _ _).mp hu).isInfix.trans ((mem_tails _ _).mp ht).isInfix⟩
+
 /-- Decidability of `List.IsSquarefreeWord` when equality on `α` is decidable. -/
 instance instDecidableIsSquarefreeWord [DecidableEq α] (w : List α) :
     Decidable (IsSquarefreeWord w) :=
   decidable_of_iff (∀ t ∈ w.tails, ∀ u ∈ t.inits, ¬ IsWordSquare u)
     ⟨fun h u hu ↦ by rcases infix_iff_mem_tails_inits.mp hu with ⟨t, ht, hut⟩; exact h t ht u hut,
      fun h _ ht u hut ↦ h u (infix_iff_mem_tails_inits.mpr ⟨_, ht, hut⟩)⟩
+
 /-- Decidability of `List.IsOverlapFreeWord` when equality on `α` is decidable. -/
 instance instDecidableIsOverlapFreeWord [DecidableEq α] (w : List α) :
     Decidable (IsOverlapFreeWord w) :=
@@ -159,28 +181,36 @@ instance instDecidableIsOverlapFreeWord [DecidableEq α] (w : List α) :
 
 /-- A right-infinite word `z : ℕ → α` is squarefree if none of its finite factors is a square. -/
 def IsSquarefreeInf (z : ℕ → α) : Prop := ∀ u : List α, IsFactorOfInf u z → ¬ IsWordSquare u
+
 lemma isSquarefreeInf_def (z : ℕ → α) :
     IsSquarefreeInf z = ∀ u : List α, IsFactorOfInf u z → ¬ IsWordSquare u := rfl
+
 @[simp, grind =] lemma isSquarefreeInf_iff {z : ℕ → α} :
     IsSquarefreeInf z ↔ ∀ u : List α, IsFactorOfInf u z → ¬ IsWordSquare u := Iff.rfl
+
 /-- A right-infinite word `z : ℕ → α` is overlap-free if none of its finite factors is an
 overlap. -/
 def IsOverlapFreeInf (z : ℕ → α) : Prop := ∀ u : List α, IsFactorOfInf u z → ¬ IsWordOverlap u
+
 lemma isOverlapFreeInf_def (z : ℕ → α) :
     IsOverlapFreeInf z = ∀ u : List α, IsFactorOfInf u z → ¬ IsWordOverlap u := rfl
+
 @[simp, grind =] lemma isOverlapFreeInf_iff {z : ℕ → α} :
     IsOverlapFreeInf z ↔ ∀ u : List α, IsFactorOfInf u z → ¬ IsWordOverlap u := Iff.rfl
 
 /-- The empty word is squarefree. -/
 lemma isSquarefreeWord_nil : IsSquarefreeWord ([] : List α) :=
   fun _ hu hsq ↦ hsq.ne_nil (infix_nil.mp hu)
+
 /-- Every single-letter word is squarefree. -/
 lemma isSquarefreeWord_singleton (a : α) : IsSquarefreeWord [a] := by
   rintro _ ⟨s, t, hst⟩ ⟨x, hx, rfl⟩; have := length_pos_of_ne_nil hx
   have h2 := congrArg length hst; simp only [length_append, length_cons, length_nil] at h2; omega
+
 /-- The empty word is overlap-free. -/
 lemma isOverlapFreeWord_nil : IsOverlapFreeWord ([] : List α) :=
   fun _ hu hov ↦ hov.ne_nil (infix_nil.mp hu)
+
 /-- Every single-letter word is overlap-free. -/
 lemma isOverlapFreeWord_singleton (a : α) : IsOverlapFreeWord [a] := by
   rintro u ⟨s, t, hst⟩ hov; have := hov.three_le_length
@@ -189,34 +219,42 @@ lemma isOverlapFreeWord_singleton (a : α) : IsOverlapFreeWord [a] := by
 /-- Factor closure of `IsSquarefreeWord`. -/
 lemma IsSquarefreeWord.of_infix {u w : List α} (hw : IsSquarefreeWord w) (h : u <:+: w) :
     IsSquarefreeWord u := fun v hv ↦ hw v (hv.trans h)
+
 /-- Prefix closure of `IsSquarefreeWord`. -/
 lemma IsSquarefreeWord.of_prefix {u w : List α} (hw : IsSquarefreeWord w) (h : u <+: w) :
     IsSquarefreeWord u := hw.of_infix h.isInfix
+
 /-- Suffix closure of `IsSquarefreeWord`. -/
 lemma IsSquarefreeWord.of_suffix {u w : List α} (hw : IsSquarefreeWord w) (h : u <:+ w) :
     IsSquarefreeWord u := hw.of_infix h.isInfix
+
 /-- Factor closure of `IsOverlapFreeWord`. -/
 lemma IsOverlapFreeWord.of_infix {u w : List α} (hw : IsOverlapFreeWord w) (h : u <:+: w) :
     IsOverlapFreeWord u := fun v hv ↦ hw v (hv.trans h)
+
 /-- Prefix closure of `IsOverlapFreeWord`. -/
 lemma IsOverlapFreeWord.of_prefix {u w : List α} (hw : IsOverlapFreeWord w) (h : u <+: w) :
     IsOverlapFreeWord u := hw.of_infix h.isInfix
+
 /-- Suffix closure of `IsOverlapFreeWord`. -/
 lemma IsOverlapFreeWord.of_suffix {u w : List α} (hw : IsOverlapFreeWord w) (h : u <:+ w) :
     IsOverlapFreeWord u := hw.of_infix h.isInfix
 
 private lemma IsWordSquare.reverse {w : List α} (h : IsWordSquare w) : IsWordSquare w.reverse := by
   rcases h with ⟨x, hx, rfl⟩; exact ⟨x.reverse, by simpa using hx, reverse_append⟩
+
 private lemma IsWordOverlap.reverse {w : List α} (h : IsWordOverlap w) :
     IsWordOverlap w.reverse := by
   rcases h with ⟨a, x, rfl⟩
   exact ⟨a, x.reverse, by simp only [reverse_append, reverse_singleton, append_assoc]⟩
+
 /-- Reversal preserves and reflects `IsSquarefreeWord`. -/
 @[grind =] lemma isSquarefreeWord_reverse_iff {w : List α} :
     IsSquarefreeWord w.reverse ↔ IsSquarefreeWord w := by
   have hdir : ∀ {v : List α}, IsSquarefreeWord v → IsSquarefreeWord v.reverse :=
     fun hv u hu hsq ↦ hv u.reverse (by simpa using reverse_infix.mpr hu) hsq.reverse
   exact ⟨fun h ↦ by simpa using hdir h, hdir⟩
+
 /-- Reversal preserves and reflects `IsOverlapFreeWord`. -/
 @[grind =] lemma isOverlapFreeWord_reverse_iff {w : List α} :
     IsOverlapFreeWord w.reverse ↔ IsOverlapFreeWord w := by
@@ -227,9 +265,11 @@ private lemma IsWordOverlap.reverse {w : List α} (h : IsWordOverlap w) :
 private lemma IsWordSquare.map (f : α → β) {w : List α} (h : IsWordSquare w) :
     IsWordSquare (w.map f) := by
   rcases h with ⟨x, hx, rfl⟩; exact ⟨x.map f, by simpa using hx, map_append⟩
+
 private lemma IsWordOverlap.map (f : α → β) {w : List α} (h : IsWordOverlap w) :
     IsWordOverlap (w.map f) := by
   rcases h with ⟨a, x, rfl⟩; exact ⟨f a, x.map f, by simp only [map_append, map_cons, map_nil]⟩
+
 /-- An injective letterwise map preserves and reflects `IsSquarefreeWord`. -/
 lemma isSquarefreeWord_map_iff {f : α → β} (hf : Function.Injective f) {w : List α} :
     IsSquarefreeWord (w.map f) ↔ IsSquarefreeWord w := by
@@ -242,6 +282,7 @@ lemma isSquarefreeWord_map_iff {f : α → β} (hf : Function.Injective f) {w : 
     ?_⟩
   conv_lhs => rw [← take_append_drop y.length v]
   rw [← heq]
+
 /-- An injective letterwise map preserves and reflects `IsOverlapFreeWord`. -/
 lemma isOverlapFreeWord_map_iff {f : α → β} (hf : Function.Injective f) {w : List α} :
     IsOverlapFreeWord (w.map f) ↔ IsOverlapFreeWord w := by
@@ -251,10 +292,12 @@ lemma isOverlapFreeWord_map_iff {f : α → β} (hf : Function.Injective f) {w :
   rcases isWordOverlap_iff_take_eq_drop.mp hov with ⟨h3, hmod, htd⟩
   rw [hvmap, length_map, ← map_take, ← map_drop] at htd; rw [hvmap, length_map] at h3 hmod
   exact h v hvw (isWordOverlap_iff_take_eq_drop.mpr ⟨h3, hmod, map_injective_iff.mpr hf htd⟩)
+
 /-- Bitwise complementation preserves and reflects `IsSquarefreeWord` on `List Bool`. -/
 @[grind =] lemma isSquarefreeWord_bitCompl_iff {w : List Bool} :
     IsSquarefreeWord (bitCompl w) ↔ IsSquarefreeWord w := by
   rw [bitCompl_def]; exact isSquarefreeWord_map_iff (Function.Involutive.injective Bool.not_not)
+
 /-- Bitwise complementation preserves and reflects `IsOverlapFreeWord` on `List Bool`. -/
 @[grind =] lemma isOverlapFreeWord_bitCompl_iff {w : List Bool} :
     IsOverlapFreeWord (bitCompl w) ↔ IsOverlapFreeWord w := by
@@ -267,6 +310,7 @@ lemma IsSquarefreeWord.isOverlapFreeWord {w : List α} (hw : IsSquarefreeWord w)
   have hp : ([a] ++ x) ++ ([a] ++ x) <+: [a] ++ x ++ [a] ++ x ++ [a] :=
     ⟨[a], by simp [append_assoc]⟩
   exact hw _ (hp.isInfix.trans hu) ⟨[a] ++ x, by simp, rfl⟩
+
 /-- Every squarefree right-infinite word is overlap-free. -/
 lemma IsSquarefreeInf.isOverlapFreeInf {z : ℕ → α} (hz : IsSquarefreeInf z) :
     IsOverlapFreeInf z := by
@@ -274,16 +318,19 @@ lemma IsSquarefreeInf.isOverlapFreeInf {z : ℕ → α} (hz : IsSquarefreeInf z)
   have hp : ([a] ++ x) ++ ([a] ++ x) <+: [a] ++ x ++ [a] ++ x ++ [a] :=
     ⟨[a], by simp [append_assoc]⟩
   exact hz _ (hu.of_infix hp.isInfix) ⟨[a] ++ x, by simp, rfl⟩
+
 /-- A right-infinite word is squarefree iff all of its finite prefixes are squarefree. -/
 lemma isSquarefreeInf_iff_forall_infPrefix {z : ℕ → α} :
     IsSquarefreeInf z ↔ ∀ n : ℕ, IsSquarefreeWord (infPrefix z n) := by
   simp only [isSquarefreeInf_iff, isFactorOfInf_iff_exists_infix_infPrefix, isSquarefreeWord_iff]
   exact ⟨fun h n u hu ↦ h u ⟨n, hu⟩, fun h u ⟨n, hu⟩ ↦ h n u hu⟩
+
 /-- A right-infinite word is overlap-free iff all of its finite prefixes are overlap-free. -/
 lemma isOverlapFreeInf_iff_forall_infPrefix {z : ℕ → α} :
     IsOverlapFreeInf z ↔ ∀ n : ℕ, IsOverlapFreeWord (infPrefix z n) := by
   simp only [isOverlapFreeInf_iff, isFactorOfInf_iff_exists_infix_infPrefix, isOverlapFreeWord_iff]
   exact ⟨fun h n u hu ↦ h u ⟨n, hu⟩, fun h u ⟨n, hu⟩ ↦ h n u hu⟩
+
 /-- A right-infinite word `z` is squarefree iff no nonempty square `u ++ u` is a factor of `z`. -/
 lemma isSquarefreeInf_iff_forall_not_isFactorOfInf_append_self {z : ℕ → α} :
     IsSquarefreeInf z ↔ ∀ u : List α, u ≠ [] → ¬ IsFactorOfInf (u ++ u) z :=
@@ -292,16 +339,21 @@ lemma isSquarefreeInf_iff_forall_not_isFactorOfInf_append_self {z : ℕ → α} 
 
 /-- `[false, false]` (`00`) is a binary square. -/
 lemma isWordSquare_false_false : IsWordSquare [false, false] := ⟨[false], by decide, rfl⟩
+
 /-- `[false, false]` (`00`) is not squarefree. -/
 lemma not_isSquarefreeWord_false_false : ¬ IsSquarefreeWord [false, false] := by decide
+
 /-- `[false, false]` (`00`) is overlap-free (separating overlap-freeness from squarefreeness). -/
 lemma isOverlapFreeWord_false_false : IsOverlapFreeWord [false, false] := by decide
+
 /-- `[false, true, false, true, false]` (`01010`) is an overlap. -/
 lemma isWordOverlap_alternating_five : IsWordOverlap [false, true, false, true, false] :=
   ⟨false, [true], rfl⟩
+
 /-- `[false, true, false, true, false]` (`01010`) is not overlap-free. -/
 lemma not_isOverlapFreeWord_alternating_five :
     ¬ IsOverlapFreeWord [false, true, false, true, false] := by decide
+
 /-- `[false, true, false]` (`010`) is squarefree. -/
 lemma isSquarefreeWord_false_true_false : IsSquarefreeWord [false, true, false] := by decide
 
@@ -312,23 +364,31 @@ end SquaresAndOverlaps
 section ThueMorseMorphism
 
 private lemma bool_ne_not (b : Bool) : b ≠ !b := by cases b <;> decide
+
 @[simp] private lemma wordBlock_thueMorseMorphism (b : Bool) :
     TauCeti.thueMorseMorphism.wordBlock b = [b, !b] := by
   rw [TauCeti.UniformMorphism.wordBlock_def]
   have hfr : finRange 2 = [0, 1] := rfl
   rw [hfr, map_cons, map_cons, map_nil,
     TauCeti.thueMorseMorphism_block_zero, TauCeti.thueMorseMorphism_block_one]
+
 private def tmFlat (z : List Bool) : List Bool := z.flatMap fun b ↦ [b, !b]
+
 private lemma expandWord_eq_tmFlat (z : List Bool) : μ_TM z = tmFlat z := by
   induction z with | nil => simp [tmFlat] | cons _ _ ih => simp [tmFlat, ih]
+
 private lemma iterate_expandWord_eq_tmFlat (i : ℕ) (z : List Bool) :
     μ_TM^[i] z = tmFlat^[i] z := by rw [funext expandWord_eq_tmFlat]
+
 private lemma expandWord_thueMorse_cons (b : Bool) (x : List Bool) :
     μ_TM (b :: x) = b :: (!b) :: μ_TM x := by
   rw [TauCeti.UniformMorphism.expandWord_cons, wordBlock_thueMorseMorphism]; rfl
+
 private lemma expandWord_thueMorse_singleton (b : Bool) : μ_TM [b] = [b, !b] := by simp
+
 private lemma length_expandWord_thueMorse (x : List Bool) : (μ_TM x).length = 2 * x.length :=
   TauCeti.thueMorseMorphism.length_expandWord x
+
 private lemma reverse_expandWord_thueMorse (z : List Bool) :
     (μ_TM z).reverse = μ_TM (bitCompl z.reverse) := by
   induction z with
@@ -338,6 +398,7 @@ private lemma reverse_expandWord_thueMorse (z : List Bool) :
       TauCeti.UniformMorphism.expandWord_append, TauCeti.UniformMorphism.expandWord_cons,
       TauCeti.UniformMorphism.expandWord_nil, wordBlock_thueMorseMorphism, Bool.not_not,
       append_assoc, cons_append, nil_append]
+
 private lemma getElem_expandWord_thueMorse_even (x : List Bool) {j : ℕ} (hj : j < x.length) :
     (μ_TM x)[2 * j]'(by rw [length_expandWord_thueMorse]; omega) = x[j] := by
   induction x generalizing j with
@@ -345,6 +406,7 @@ private lemma getElem_expandWord_thueMorse_even (x : List Bool) {j : ℕ} (hj : 
   | cons b x ih => cases j with
     | zero => simp
     | succ j => simpa [expandWord_thueMorse_cons, Nat.mul_succ] using ih (Nat.lt_of_succ_lt_succ hj)
+
 private lemma getElem_expandWord_thueMorse_odd (x : List Bool) {j : ℕ} (hj : j < x.length) :
     (μ_TM x)[2 * j + 1]'(by rw [length_expandWord_thueMorse]; omega) = !x[j] := by
   induction x generalizing j with
@@ -354,18 +416,22 @@ private lemma getElem_expandWord_thueMorse_odd (x : List Bool) {j : ℕ} (hj : j
     | succ j =>
       simpa [expandWord_thueMorse_cons, show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by omega] using
         ih (Nat.lt_of_succ_lt_succ hj)
+
 private lemma getElem?_expandWord_thueMorse_even (x : List Bool) {j : ℕ} (hj : j < x.length) :
     (μ_TM x)[2 * j]? = some x[j] := by
   rw [getElem?_eq_getElem (by rw [length_expandWord_thueMorse]; omega),
     getElem_expandWord_thueMorse_even x hj]
+
 private lemma getElem?_expandWord_thueMorse_odd (x : List Bool) {j : ℕ} (hj : j < x.length) :
     (μ_TM x)[2 * j + 1]? = some (!x[j]) := by
   rw [getElem?_eq_getElem (by rw [length_expandWord_thueMorse]; omega),
     getElem_expandWord_thueMorse_odd x hj]
+
 private lemma expandWord_thueMorse_injective : Function.Injective μ_TM := fun x y h ↦
   ext_getElem (by have := congrArg length h; simp only [length_expandWord_thueMorse] at this; omega)
     fun j hj1 hj2 ↦ Option.some.inj <| (getElem?_expandWord_thueMorse_even x hj1).symm.trans
       ((congrArg (·[2 * j]?) h).trans (getElem?_expandWord_thueMorse_even y hj2))
+
 private lemma bitSum_expandWord_thueMorse (x : List Bool) : (μ_TM x).bitSum = x.length := by
   induction x with
   | nil => rw [TauCeti.UniformMorphism.expandWord_nil, bitSum_nil, length_nil]
@@ -597,8 +663,10 @@ section RestivoSalemi
 [true, true]}`. -/
 def restivoSalemiBoundary : Finset (List Bool) :=
   {[], [false], [true], [false, false], [true, true]}
+
 lemma restivoSalemiBoundary_def :
     restivoSalemiBoundary = {[], [false], [true], [false, false], [true, true]} := rfl
+
 @[simp, grind =] lemma mem_restivoSalemiBoundary {u : List Bool} :
     u ∈ restivoSalemiBoundary ↔
       u = [] ∨ u = [false] ∨ u = [true] ∨ u = [false, false] ∨ u = [true, true] := by
@@ -607,28 +675,36 @@ lemma restivoSalemiBoundary_def :
 private lemma length_le_two_of_mem_restivoSalemiBoundary {u : List Bool}
     (hu : u ∈ restivoSalemiBoundary) : u.length ≤ 2 := by
   rcases mem_restivoSalemiBoundary.mp hu with rfl | rfl | rfl | rfl | rfl <;> decide
+
 private lemma singleton_mem_restivoSalemiBoundary (b : Bool) : [b] ∈ restivoSalemiBoundary := by
   cases b <;> simp
+
 private lemma pair_mem_restivoSalemiBoundary (b : Bool) : [b, b] ∈ restivoSalemiBoundary := by
   cases b <;> simp
+
 private lemma even_mem_restivoSalemiBoundary {u : List Bool} (hu : u ∈ restivoSalemiBoundary)
     (hev : u.length % 2 = 0) : u.bitSum % 2 = 0 ∧ (u = [] ∨ ∃ a, u = [a, a]) := by
   rcases mem_restivoSalemiBoundary.mp hu with rfl | rfl | rfl | rfl | rfl <;> simp at hev ⊢
+
 private lemma odd_mem_restivoSalemiBoundary {u : List Bool} (hu : u ∈ restivoSalemiBoundary)
     (hod : u.length % 2 = 1) : ∃ a, u = [a] := by
   rcases mem_restivoSalemiBoundary.mp hu with rfl | rfl | rfl | rfl | rfl <;> simp at hod ⊢
+
 private lemma nil_pair_of_mem_restivoSalemiBoundary {u₁ u₂ : List Bool}
     (hu₁ : u₁ ∈ restivoSalemiBoundary) (hu₂ : u₂ ∈ restivoSalemiBoundary)
     (hpar : u₁.length % 2 = u₂.length % 2) (hne : u₁.length ≠ u₂.length) :
     (u₁ = [] ∧ ∃ a, u₂ = [a, a]) ∨ (u₂ = [] ∧ ∃ a, u₁ = [a, a]) := by
   rcases mem_restivoSalemiBoundary.mp hu₁ with rfl | rfl | rfl | rfl | rfl <;>
     rcases mem_restivoSalemiBoundary.mp hu₂ with rfl | rfl | rfl | rfl | rfl <;> simp at hpar hne ⊢
+
 private lemma not_isOverlapFreeWord_triple (a : Bool) : ¬ IsOverlapFreeWord [a, a, a] :=
   fun h ↦ h [a, a, a] (infix_refl _) ⟨a, [], rfl⟩
+
 private lemma not_isOverlapFreeWord_two_blocks_tail (a d e : Bool) :
     ¬ IsOverlapFreeWord (μ_TM [d, e] ++ [a, a, !a]) := by
   rw [expandWord_thueMorse_cons, expandWord_thueMorse_singleton]
   cases a <;> cases d <;> cases e <;> decide
+
 private lemma restivoSalemi_short_rebalance :
     ∀ u ∈ restivoSalemiBoundary, ∀ y ∈ ({[], [false], [true]} : Finset (List Bool)), ∀ a : Bool,
       IsOverlapFreeWord (u ++ tmFlat y ++ [a, a, !a]) →
@@ -695,6 +771,7 @@ private lemma getElem?_mid_expandWord (u y v : List Bool) {j : ℕ} (hj : j < 2 
     rw [length_append, length_expandWord_thueMorse]; omega
   rw [getElem?_append_left h1, getElem?_append_right (Nat.le_add_right _ _),
     Nat.add_sub_cancel_left]
+
 private lemma getElem?_mid_block (u y v : List Bool) {k : ℕ} (hk : k < y.length) :
     (u ++ μ_TM y ++ v)[u.length + 2 * k]? = some y[k] ∧
       (u ++ μ_TM y ++ v)[u.length + (2 * k + 1)]? = some (!y[k]) :=
@@ -797,10 +874,12 @@ under iteration of `TauCeti.thueMorseMorphism.expandWord` and cyclic rotation. -
 def baseOverlapFreeSquares : Finset (List Bool) :=
   {[false, false], [true, true],
    [false, true, false, false, true, false], [true, false, true, true, false, true]}
+
 lemma baseOverlapFreeSquares_def :
     baseOverlapFreeSquares =
       {[false, false], [true, true],
        [false, true, false, false, true, false], [true, false, true, true, false, true]} := rfl
+
 @[simp, grind =] lemma mem_baseOverlapFreeSquares {x : List Bool} :
     x ∈ baseOverlapFreeSquares ↔
       x = [false, false] ∨ x = [true, true] ∨
@@ -818,14 +897,17 @@ private lemma append_self_rotate {α : Type*} (s : List α) (n : ℕ) :
       rw [show (a :: t ++ a :: t).rotate (n + 1) = ((t ++ [a]) ++ (t ++ [a])).rotate n by
         rw [cons_append, rotate_cons_succ]; simp only [cons_append, nil_append, append_assoc],
         ih (t ++ [a]), rotate_cons_succ]
+
 private lemma IsWordSquare.rotate {α : Type*} {z : List α} (hz : IsWordSquare z) (n : ℕ) :
     IsWordSquare (z.rotate n) := by
   rcases hz with ⟨s, hs, rfl⟩; exact ⟨s.rotate n, by simpa using hs, append_self_rotate s n⟩
+
 private lemma IsWordSquare.expandWord_thueMorse {z : List Bool} (hz : IsWordSquare z) :
     IsWordSquare (μ_TM z) := by
   rcases hz with ⟨s, hs, rfl⟩; have := length_pos_of_ne_nil hs
   exact ⟨μ_TM s, ne_nil_of_length_pos (by rw [length_expandWord_thueMorse]; omega),
     TauCeti.UniformMorphism.expandWord_append _ _ _⟩
+
 private lemma isWordSquare_iterate_expandWord_of_mem_base {x : List Bool}
     (hx : x ∈ baseOverlapFreeSquares) (i : ℕ) : IsWordSquare (μ_TM^[i] x) := by
   have hx_sq : IsWordSquare x := by
@@ -834,6 +916,7 @@ private lemma isWordSquare_iterate_expandWord_of_mem_base {x : List Bool}
       ⟨[false, true, false], by decide, rfl⟩, ⟨[true, false, true], by decide, rfl⟩]
   induction i with | zero => exact hx_sq | succ i ih =>
     rw [Function.iterate_succ_apply']; exact ih.expandWord_thueMorse
+
 private lemma expandWord_thueMorse_rotate_two_mul (z : List Bool) (k : ℕ) :
     (μ_TM z).rotate (2 * k) = μ_TM (z.rotate k) := by
   induction k generalizing z with
@@ -846,9 +929,11 @@ private lemma expandWord_thueMorse_rotate_two_mul (z : List Bool) (k : ℕ) :
       congr 1; simp only [TauCeti.UniformMorphism.expandWord_append,
         TauCeti.UniformMorphism.expandWord_cons, TauCeti.UniformMorphism.expandWord_nil,
         wordBlock_thueMorseMorphism, append_assoc, cons_append, nil_append]
+
 private lemma expandWord_thueMorse_isRotated {z₁ z₂ : List Bool} (h : z₁ ~r z₂) :
     μ_TM z₁ ~r μ_TM z₂ := by
   rcases h with ⟨k, rfl⟩; exact ⟨2 * k, expandWord_thueMorse_rotate_two_mul z₁ k⟩
+
 private lemma isOverlapFreeWord_base_rotate :
     ∀ x ∈ baseOverlapFreeSquares, ∀ m ∈ Finset.range x.length, IsOverlapFreeWord (x.rotate m) := by
   decide
@@ -902,6 +987,7 @@ private lemma shelton_soni_short_fin :
     ∀ m ∈ Finset.Icc 1 3, ∀ s ∈ wordsOfLength Bool m, IsOverlapFreeWord (s ++ s) →
       ∃ x ∈ baseOverlapFreeSquares, ∃ i ∈ Finset.range 2,
         ∃ k ∈ Finset.range 6, (tmFlat^[i] x).rotate k = s ++ s := by decide
+
 private lemma shelton_soni_short {s : List Bool} (hs : s ≠ []) (hlen : s.length ≤ 3)
     (hovf : IsOverlapFreeWord (s ++ s)) :
     ∃ x ∈ baseOverlapFreeSquares, ∃ i : ℕ, μ_TM^[i] x ~r (s ++ s) := by
@@ -914,6 +1000,7 @@ private lemma getElem?_square_shift (s : List Bool) {k : ℕ} (hk : k < s.length
     (s ++ s)[k]? = (s ++ s)[s.length + k]? := by
   rw [getElem?_append_left hk, getElem?_append_right (Nat.le_add_right _ _),
     Nat.add_sub_cancel_left]
+
 private lemma false_of_shifted_square_blocks {s y : List Bool} {p m : ℕ} {a : Bool}
     (hp1 : p ≤ 1) (hm2 : 2 ≤ m) (hym : y.length = 2 * m) (hslen : s.length = 2 * m + 1)
     (hovf : IsOverlapFreeWord (s ++ s)) (hwp : (s ++ s)[p]? = some a)
@@ -946,6 +1033,7 @@ private lemma false_of_shifted_square_blocks {s y : List Bool} {p m : ℕ} {a : 
     (by simpa [hy0_val, show p + 2 = p + 1 + (2 * 0 + 1) by omega] using hod 0 (by omega))
     (by simpa [hy1_val, show p + 3 = p + 1 + 2 * 1 by omega] using hev 1 (by omega))
     (by simpa [hy1_val, show p + 4 = p + 1 + (2 * 1 + 1) by omega] using hod 1 (by omega)) hovf
+
 private lemma false_of_square_eq_pair_append_expandWord {s y : List Bool} {a : Bool}
     (hs4 : 4 ≤ s.length) (hy_even : y.length % 2 = 0) (hovf : IsOverlapFreeWord (s ++ s))
     (hw_eq : s ++ s = [a, a] ++ μ_TM y) : False := by

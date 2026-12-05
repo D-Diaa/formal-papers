@@ -59,12 +59,17 @@ section Incompatibility
 variable {T : Type*} [PartialOrder T]
 /-- Two nodes `s` and `t` are *tree-incompatible* if neither lies below the other under `≤`. -/
 def IsTreeIncompatible (s t : T) : Prop := ¬ s ≤ t ∧ ¬ t ≤ s
+
 theorem isTreeIncompatible_def (s t : T) : IsTreeIncompatible s t = (¬ s ≤ t ∧ ¬ t ≤ s) := rfl
+
 @[simp, grind =] theorem isTreeIncompatible_iff {s t : T} :
     IsTreeIncompatible s t ↔ ¬ s ≤ t ∧ ¬ t ≤ s := Iff.rfl
+
 theorem IsTreeIncompatible.symm {s t : T} (h : IsTreeIncompatible s t) :
     IsTreeIncompatible t s := ⟨h.2, h.1⟩
+
 theorem IsTreeIncompatible.irrefl (s : T) : ¬ IsTreeIncompatible s s := fun h ↦ h.1 le_rfl
+
 theorem IsTreeIncompatible.ne {s t : T} (h : IsTreeIncompatible s t) : s ≠ t :=
   fun hEq ↦ h.1 (hEq ▸ le_rfl)
 end Incompatibility
@@ -77,23 +82,27 @@ theorem isTreeAntichain_iff_pairwise_isTreeIncompatible {A : Set T} :
     IsTreeAntichain A ↔ A.Pairwise IsTreeIncompatible :=
   ⟨fun hA _ hx _ hy hxy ↦ ⟨hA hx hy hxy, hA hy hx hxy.symm⟩,
    fun hA _ hx _ hy hxy ↦ (hA hx hy hxy).1⟩
+
 /-- In a set-theoretic tree, two nodes are tree-incompatible iff they have no common upper bound. -/
 theorem IsSetTheoreticTree.isTreeIncompatible_iff_not_exists_ge (hT : IsSetTheoreticTree T)
     {s t : T} : IsTreeIncompatible s t ↔ ¬ ∃ r : T, s ≤ r ∧ t ≤ r :=
   ⟨fun ⟨hnst, hnts⟩ ⟨_, hsr, htr⟩ ↦ (hT.comparable_of_le_common hsr htr).elim hnst hnts,
    fun h ↦ ⟨fun hst ↦ h ⟨t, hst, le_rfl⟩, fun hts ↦ h ⟨s, le_rfl, hts⟩⟩⟩
+
 /-- Incompatibility is preserved upward in a set-theoretic tree. -/
 theorem IsSetTheoreticTree.isTreeIncompatible_of_le_of_le (hT : IsSetTheoreticTree T)
     {s s' t t' : T} (h : IsTreeIncompatible s t) (hs : s ≤ s') (ht : t ≤ t') :
     IsTreeIncompatible s' t' := by
   rw [hT.isTreeIncompatible_iff_not_exists_ge] at h ⊢
   exact fun ⟨r, hsr, htr⟩ ↦ h ⟨r, hs.trans hsr, ht.trans htr⟩
+
 /-- In any set-theoretic tree, the strict order `<` is well-founded. -/
 theorem IsSetTheoreticTree.wellFoundedLT (hT : IsSetTheoreticTree T) : WellFoundedLT T :=
   ⟨fun t ↦ by
     have hacc : ∀ x : Set.Iio t, Acc (· < ·) x.1 := fun x ↦
       (hT t).wf.induction x fun a ih ↦ Acc.intro a.1 fun y hy ↦ ih ⟨y, hy.trans a.2⟩ hy
     exact Acc.intro t fun y hy ↦ hacc ⟨y, hy⟩⟩
+
 /-- Pullback of a set-theoretic tree along an order embedding `f : S ↪o T`. -/
 theorem IsSetTheoreticTree.of_orderEmbedding {S : Type v} [PartialOrder S]
     (hT : IsSetTheoreticTree T) (f : S ↪o T) : IsSetTheoreticTree S := fun s ↦
@@ -101,13 +110,16 @@ theorem IsSetTheoreticTree.of_orderEmbedding {S : Type v} [PartialOrder S]
     (g := fun x : Set.Iio s ↦ (⟨f x.1, f.lt_iff_lt.mpr x.2⟩ : Set.Iio (f s)))
     (fun _ _ ↦ f.lt_iff_lt.symm)
     (fun _ _ h ↦ Subtype.ext (f.injective (Subtype.mk.inj h))) (hT (f s))
+
 /-- Every subset `S : Set T` of a set-theoretic tree is a set-theoretic tree. -/
 theorem IsSetTheoreticTree.subtype (hT : IsSetTheoreticTree T) (S : Set T) :
     IsSetTheoreticTree S := hT.of_orderEmbedding (OrderEmbedding.subtype (· ∈ S))
+
 /-- `treeHeight` is monotone along `≤` in a set-theoretic tree. -/
 theorem IsSetTheoreticTree.treeHeight_le_of_le (hT : IsSetTheoreticTree T) {s t : T}
     (hst : s ≤ t) : treeHeight hT s ≤ treeHeight hT t :=
   (eq_or_lt_of_le hst).elim (fun h ↦ h ▸ le_rfl) fun h ↦ (hT.treeHeight_lt_of_lt h).le
+
 /-- For `s < t`, `treeHeight hT s` equals `Ordinal.typein` of `⟨s, hst⟩` inside `Set.Iio t`. -/
 theorem IsSetTheoreticTree.treeHeight_eq_typein (hT : IsSetTheoreticTree T) {s t : T}
     (hst : s < t) :
@@ -121,6 +133,7 @@ theorem IsSetTheoreticTree.treeHeight_eq_typein (hT : IsSetTheoreticTree T) {s t
     { toFun := fun x ↦ ⟨⟨x.1, x.2.trans hst⟩, x.2⟩, invFun := fun y ↦ ⟨y.1.1, y.2⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }
   exact @Ordinal.type_eq _ _ _ _ hws _ |>.mpr ⟨f⟩
+
 /-- Initial-segment surjectivity: for `α < treeHeight hT t`, there exists `s < t` of height `α`. -/
 theorem IsSetTheoreticTree.exists_lt_treeHeight_eq (hT : IsSetTheoreticTree T) {t : T}
     {α : Ordinal.{u}} (hα : α < treeHeight hT t) : ∃ s < t, treeHeight hT s = α := by
@@ -136,6 +149,7 @@ theorem isSetTheoreticTree_iff_of_orderIso {S : Type v} {T : Type u} [PartialOrd
     [PartialOrder T] (e : S ≃o T) : IsSetTheoreticTree S ↔ IsSetTheoreticTree T :=
   ⟨fun hS ↦ hS.of_orderEmbedding e.symm.toOrderEmbedding,
    fun hT ↦ hT.of_orderEmbedding e.toOrderEmbedding⟩
+
 /-- Order isomorphisms preserve `treeHeight` (in the same universe). -/
 theorem treeHeight_orderIso_apply {S T : Type u} [PartialOrder S] [PartialOrder T]
     (e : S ≃o T) (hS : IsSetTheoreticTree S) (hT : IsSetTheoreticTree T) (s : S) :
@@ -149,9 +163,11 @@ theorem treeHeight_orderIso_apply {S T : Type u} [PartialOrder S] [PartialOrder 
     left_inv := fun x ↦ Subtype.ext (e.apply_symm_apply x.1)
     right_inv := fun y ↦ Subtype.ext (e.symm_apply_apply y.1)
     map_rel_iff' := fun {a b} ↦ e.symm.lt_iff_lt }⟩
+
 /-- Any well-ordered linear order is a set-theoretic tree. -/
 theorem isSetTheoreticTree_of_wellFoundedLT (α : Type u) [LinearOrder α] [WellFoundedLT α] :
     IsSetTheoreticTree α := fun x ↦ inferInstanceAs (IsWellOrder (Set.Iio x) LT.lt)
+
 /-- On a well-ordered linear order, `treeHeight` equals `Ordinal.typein LT.lt`. -/
 theorem treeHeight_of_wellFoundedLT {α : Type u} [LinearOrder α] [WellFoundedLT α] (x : α) :
     treeHeight (isSetTheoreticTree_of_wellFoundedLT α) x = Ordinal.typein LT.lt x := by
@@ -166,29 +182,35 @@ variable {T : Type u} [PartialOrder T]
 
 /-- The `α`-th level `{t : T | treeHeight hT t = α}` of a set-theoretic tree `T`. -/
 def treeLevel (hT : IsSetTheoreticTree T) (α : Ordinal.{u}) : Set T := {t : T | treeHeight hT t = α}
+
 theorem treeLevel_def (hT : IsSetTheoreticTree T) (α : Ordinal.{u}) :
     treeLevel hT α = {t : T | treeHeight hT t = α} := rfl
+
 @[simp, grind =] theorem mem_treeLevel_iff {hT : IsSetTheoreticTree T} {α : Ordinal.{u}} {t : T} :
     t ∈ treeLevel hT α ↔ treeHeight hT t = α := Iff.rfl
 
 /-- Every level of a set-theoretic tree is a tree antichain. -/
 theorem IsSetTheoreticTree.isTreeAntichain_treeLevel (hT : IsSetTheoreticTree T)
     (α : Ordinal.{u}) : IsTreeAntichain (treeLevel hT α) := hT.isTreeAntichain_level α
+
 /-- Distinct nodes at the same level of a set-theoretic tree are tree-incompatible. -/
 theorem IsSetTheoreticTree.isTreeIncompatible_of_mem_treeLevel_ne (hT : IsSetTheoreticTree T)
     {α : Ordinal.{u}} {s t : T} (hs : s ∈ treeLevel hT α) (ht : t ∈ treeLevel hT α)
     (hne : s ≠ t) : IsTreeIncompatible s t :=
   isTreeAntichain_iff_pairwise_isTreeIncompatible.mp (hT.isTreeAntichain_treeLevel α) hs ht hne
+
 /-- Distinct ordinal levels of a set-theoretic tree are disjoint. -/
 theorem IsSetTheoreticTree.disjoint_treeLevel (hT : IsSetTheoreticTree T)
     {α β : Ordinal.{u}} (hne : α ≠ β) : Disjoint (treeLevel hT α) (treeLevel hT β) :=
   Set.disjoint_left.mpr fun _ hα hβ ↦ hne (hα.symm.trans hβ)
+
 /-- If level `β` is nonempty and `α < β`, then level `α` is nonempty. -/
 theorem IsSetTheoreticTree.treeLevel_nonempty_of_lt (hT : IsSetTheoreticTree T)
     {α β : Ordinal.{u}} (hαβ : α < β) (hβ : (treeLevel hT β).Nonempty) :
     (treeLevel hT α).Nonempty := by
   obtain ⟨t, ht⟩ := hβ; obtain ⟨s, _, hs⟩ := hT.exists_lt_treeHeight_eq (t := t) (ht.symm ▸ hαβ)
   exact ⟨s, hs⟩
+
 /-- Emptiness of levels propagates upward along `≤`. -/
 theorem IsSetTheoreticTree.treeLevel_eq_empty_of_le (hT : IsSetTheoreticTree T)
     {α β : Ordinal.{u}} (hα : treeLevel hT α = ∅) (hle : α ≤ β) : treeLevel hT β = ∅ := by
@@ -197,6 +219,7 @@ theorem IsSetTheoreticTree.treeLevel_eq_empty_of_le (hT : IsSetTheoreticTree T)
   · refine Set.eq_empty_iff_forall_notMem.mpr fun t ht ↦ ?_
     obtain ⟨s, _, hs⟩ := hT.exists_lt_treeHeight_eq (t := t) (ht.symm ▸ hlt)
     exact Set.eq_empty_iff_forall_notMem.mp hα s hs
+
 /-- If level `α` of a set-theoretic tree is empty, every node has height strictly below `α`. -/
 theorem IsSetTheoreticTree.treeHeight_lt_of_treeLevel_eq_empty (hT : IsSetTheoreticTree T)
     {α : Ordinal.{u}} (hα : treeLevel hT α = ∅) (t : T) : treeHeight hT t < α := by
@@ -210,6 +233,7 @@ end TreeLevels
 def IsKappaTree (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] : Prop :=
   ∃ hT : IsSetTheoreticTree T,
     (∀ α < κ.ord, (treeLevel hT α).Nonempty) ∧ treeLevel hT κ.ord = ∅
+
 theorem isKappaTree_def (κ : Cardinal.{u}) (T : Type u) [PartialOrder T] :
     IsKappaTree κ T = (∃ hT : IsSetTheoreticTree T,
       (∀ α < κ.ord, (treeLevel hT α).Nonempty) ∧ treeLevel hT κ.ord = ∅) := rfl
@@ -219,13 +243,17 @@ variable {T : Type u} [PartialOrder T]
 @[simp, grind =] theorem isKappaTree_iff {κ : Cardinal.{u}} :
     IsKappaTree κ T ↔ ∃ hT : IsSetTheoreticTree T,
       (∀ α < κ.ord, (treeLevel hT α).Nonempty) ∧ treeLevel hT κ.ord = ∅ := Iff.rfl
+
 theorem IsKappaTree.isSetTheoreticTree {κ : Cardinal.{u}} (h : IsKappaTree κ T) :
     IsSetTheoreticTree T := h.1
+
 theorem IsKappaTree.treeHeight_lt {κ : Cardinal.{u}} (h : IsKappaTree κ T) (t : T) :
     treeHeight h.isSetTheoreticTree t < κ.ord :=
   h.isSetTheoreticTree.treeHeight_lt_of_treeLevel_eq_empty h.2.2 t
+
 theorem IsKappaTree.treeLevel_nonempty {κ : Cardinal.{u}} (h : IsKappaTree κ T)
     {α : Ordinal.{u}} (hα : α < κ.ord) : (treeLevel h.isSetTheoreticTree α).Nonempty := h.2.1 α hα
+
 theorem IsKappaTree.treeLevel_ord_eq_empty {κ : Cardinal.{u}} (h : IsKappaTree κ T) :
     treeLevel h.isSetTheoreticTree κ.ord = ∅ := h.2.2
 
@@ -242,6 +270,7 @@ end KappaTree
 
 /-- A partial order `T` is an **$\omega_1$-tree** if it is a `(Cardinal.aleph 1)`-tree. -/
 def IsOmega1Tree (T : Type u) [PartialOrder T] : Prop := IsKappaTree (Cardinal.aleph 1) T
+
 theorem isOmega1Tree_def (T : Type u) [PartialOrder T] :
     IsOmega1Tree T = IsKappaTree (Cardinal.aleph 1) T := rfl
 
@@ -251,23 +280,29 @@ variable {T : Type u} [PartialOrder T]
     IsOmega1Tree T ↔ ∃ hT : IsSetTheoreticTree T,
       (∀ α < ω₁, (treeLevel hT α).Nonempty) ∧ treeLevel hT ω₁ = ∅ := by
   simp only [IsOmega1Tree, isKappaTree_iff, Cardinal.ord_aleph]
+
 theorem IsOmega1Tree.isKappaTree (h : IsOmega1Tree T) : IsKappaTree (Cardinal.aleph 1) T := h
+
 theorem IsOmega1Tree.isSetTheoreticTree (h : IsOmega1Tree T) : IsSetTheoreticTree T := h.1
+
 theorem IsOmega1Tree.treeHeight_lt_omega_one (h : IsOmega1Tree T) (t : T) :
     treeHeight h.isSetTheoreticTree t < ω₁ := by
   simpa [Cardinal.ord_aleph] using h.isKappaTree.treeHeight_lt t
+
 theorem IsOmega1Tree.mk_ge_aleph_one (h : IsOmega1Tree T) : Cardinal.aleph 1 ≤ #T :=
   h.isKappaTree.mk_ge
 
 /-- Every $\omega_1$-tree is uncountable. -/
 theorem IsOmega1Tree.uncountable (h : IsOmega1Tree T) : Uncountable T :=
   Cardinal.aleph0_lt_mk_iff.mp (Cardinal.aleph0_lt_aleph_one.trans_le h.mk_ge_aleph_one)
+
 /-- An $\omega_1$-tree whose countable levels are all countable has cardinality exactly `ℵ₁`. -/
 theorem IsOmega1Tree.mk_eq_aleph_one (h : IsOmega1Tree T)
     (hcnt : ∀ α < ω₁, (treeLevel h.isSetTheoreticTree α).Countable) : #T = Cardinal.aleph 1 := by
   have : Uncountable T := h.uncountable
   exact TauCeti.mk_eq_aleph_one_of_countable_preimage
     (r := treeHeight h.isSetTheoreticTree) h.treeHeight_lt_omega_one hcnt
+
 /-- An $\omega_1$-tree in which every chain and every antichain is countable is a Suslin tree. -/
 theorem IsOmega1Tree.isSuslinTree_of_countable (h : IsOmega1Tree T)
     (hchain : ∀ C : Set T, IsTreeChain C → C.Countable)
@@ -298,12 +333,15 @@ theorem isKappaTree_ord_toType (κ : Cardinal.{u}) : IsKappaTree κ κ.ord.ToTyp
       rw [mem_treeLevel_iff, treeHeight_of_wellFoundedLT]; exact Ordinal.typein_enum LT.lt hα'⟩
   · rw [mem_treeLevel_iff, treeHeight_of_wellFoundedLT] at hx
     exact (Ordinal.typein_lt_self x).ne hx
+
 /-- `(Cardinal.aleph 1).ord.ToType` is a canonical $\omega_1$-tree. -/
 theorem isOmega1Tree_aleph_one_ord_toType : IsOmega1Tree (Cardinal.aleph.{u} 1).ord.ToType :=
   isKappaTree_ord_toType (Cardinal.aleph.{u} 1)
+
 /-- `ULift ℕ` is not an $\omega_1$-tree (since it is countable). -/
 theorem not_isOmega1Tree_ulift_nat : ¬ IsOmega1Tree (ULift.{u} ℕ) :=
   fun h ↦ (not_countable_iff.mpr h.uncountable) inferInstance
+
 /-- Positive and negative `[Nontrivial]` witnesses for `Order.IsOmega1Tree` and `IsKappaTree`. -/
 theorem nontrivial_isOmega1Tree_witnesses :
     (Nontrivial (Cardinal.aleph.{u} 1).ord.ToType ∧
@@ -368,9 +406,12 @@ instance instPartialOrder : PartialOrder (EndExtensionTree α β) where
 @[simp, grind =] theorem le_iff {s t : EndExtensionTree α β} :
     s ≤ t ↔ ∃ h : s.len ≤ t.len,
       ∀ (i : α) (hi : i < s.len), s.val ⟨i, hi⟩ = t.val ⟨i, hi.trans_le h⟩ := Iff.rfl
+
 theorem len_le_of_le {s t : EndExtensionTree α β} (h : s ≤ t) : s.len ≤ t.len := h.1
+
 theorem val_eq_of_le {s t : EndExtensionTree α β} (h : s ≤ t) {i : α} (hi : i < s.len) :
     s.val ⟨i, hi⟩ = t.val ⟨i, hi.trans_le h.1⟩ := h.2 i hi
+
 theorem lt_iff {s t : EndExtensionTree α β} :
     s < t ↔ ∃ h : s.len < t.len,
       ∀ (i : α) (hi : i < s.len), s.val ⟨i, hi⟩ = t.val ⟨i, hi.trans h⟩ := by
@@ -378,6 +419,7 @@ theorem lt_iff {s t : EndExtensionTree α β} :
   exact ⟨fun ⟨⟨hst, hv⟩, hnts⟩ ↦
     ⟨lt_of_le_of_ne hst fun hEq ↦ hnts ⟨hEq.symm.le, fun i hi ↦ (hv i (hEq ▸ hi)).symm⟩, hv⟩,
     fun ⟨hlt, hv⟩ ↦ ⟨⟨hlt.le, hv⟩, fun hts ↦ not_lt_of_ge hts.1 hlt⟩⟩
+
 theorem len_lt_of_lt {s t : EndExtensionTree α β} (h : s < t) : s.len < t.len := (lt_iff.mp h).1
 
 /-- Restriction (initial segment) of `s : EndExtensionTree α β` to length `γ ≤ s.len`. -/
@@ -387,30 +429,41 @@ def restrict (s : EndExtensionTree α β) (γ : α) (hγ : γ ≤ s.len) : EndEx
 
 theorem restrict_def (s : EndExtensionTree α β) (γ : α) (hγ : γ ≤ s.len) :
     s.restrict γ hγ = ⟨γ, fun i ↦ s.val ⟨i.1, i.2.trans_le hγ⟩⟩ := rfl
+
 @[simp, grind =] theorem restrict_len (s : EndExtensionTree α β) (γ : α) (hγ : γ ≤ s.len) :
     (s.restrict γ hγ).len = γ := rfl
+
 @[simp, grind =] theorem restrict_val (s : EndExtensionTree α β) (γ : α) (hγ : γ ≤ s.len)
     (i : α) (hi : i < γ) : (s.restrict γ hγ).val ⟨i, hi⟩ = s.val ⟨i, hi.trans_le hγ⟩ := rfl
+
 theorem restrict_le (s : EndExtensionTree α β) (γ : α) (hγ : γ ≤ s.len) :
     s.restrict γ hγ ≤ s := ⟨hγ, fun _ _ ↦ rfl⟩
+
 @[simp] theorem restrict_lt (s : EndExtensionTree α β) {γ : α} (hγ : γ < s.len) :
     s.restrict γ hγ.le < s := lt_iff.mpr ⟨hγ, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem restrict_self (s : EndExtensionTree α β) :
     s.restrict s.len le_rfl = s := ext rfl fun _ _ ↦ rfl
+
 @[simp, grind =] theorem restrict_restrict (s : EndExtensionTree α β) {γ δ : α}
     (hγ : γ ≤ s.len) (hδ : δ ≤ γ) :
     (s.restrict γ hγ).restrict δ hδ = s.restrict δ (hδ.trans hγ) := ext rfl fun _ _ ↦ rfl
+
 theorem restrict_le_restrict_iff (s : EndExtensionTree α β) {γ δ : α}
     (hγ : γ ≤ s.len) (hδ : δ ≤ s.len) : s.restrict γ hγ ≤ s.restrict δ hδ ↔ γ ≤ δ :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun _ _ ↦ rfl⟩⟩
+
 @[simp] theorem restrict_lt_restrict_iff (s : EndExtensionTree α β) {γ δ : α}
     (hγ : γ ≤ s.len) (hδ : δ ≤ s.len) : s.restrict γ hγ < s.restrict δ hδ ↔ γ < δ := by
   simp only [lt_iff_le_not_ge, restrict_le_restrict_iff]
+
 theorem eq_restrict_of_le {s t : EndExtensionTree α β} (h : s ≤ t) :
     t.restrict s.len h.1 = s := ext rfl fun i hi ↦ (h.2 i hi).symm
+
 theorem le_iff_eq_restrict {s t : EndExtensionTree α β} :
     s ≤ t ↔ ∃ h : s.len ≤ t.len, t.restrict s.len h = s :=
   ⟨fun h ↦ ⟨h.1, eq_restrict_of_le h⟩, fun ⟨h, hEq⟩ ↦ hEq ▸ restrict_le t s.len h⟩
+
 theorem restrict_eq_restrict_of_le {s t : EndExtensionTree α β} (h : s ≤ t)
     {γ : α} (hγ : γ ≤ s.len) : s.restrict γ hγ = t.restrict γ (hγ.trans h.1) :=
   ext rfl fun i hi ↦ h.2 i (hi.trans_le hγ)
@@ -429,6 +482,7 @@ def predOrderIsoIio (t : EndExtensionTree α β) : Set.Iio t ≃o Set.Iio t.len 
 
 @[simp, grind =] theorem predOrderIsoIio_apply (t : EndExtensionTree α β) (s : Set.Iio t) :
     (predOrderIsoIio t s).1 = s.1.len := rfl
+
 @[simp, grind =] theorem predOrderIsoIio_symm_apply (t : EndExtensionTree α β)
     (γ : Set.Iio t.len) : ((predOrderIsoIio t).symm γ).1 = t.restrict γ.1 γ.2.le := rfl
 
@@ -440,17 +494,22 @@ noncomputable def snoc [SuccOrder α] (s : EndExtensionTree α β) (b : β) :
 
 @[simp, grind =] theorem snoc_len [SuccOrder α] (s : EndExtensionTree α β) (b : β) :
     (s.snoc b).len = Order.succ s.len := rfl
+
 @[simp, grind =] theorem snoc_val_lt [SuccOrder α] (s : EndExtensionTree α β) (b : β)
     {i : α} (hi : i < s.len) :
     (s.snoc b).val ⟨i, hi.trans_le (Order.le_succ s.len)⟩ = s.val ⟨i, hi⟩ := by
   classical change (if h : i < s.len then s.val ⟨i, h⟩ else b) = _; simp [hi]
+
 @[simp, grind =] theorem snoc_val_self [SuccOrder α] [NoMaxOrder α] (s : EndExtensionTree α β)
     (b : β) : (s.snoc b).val ⟨s.len, Order.lt_succ s.len⟩ = b := by
   classical change (if h : s.len < s.len then s.val ⟨s.len, h⟩ else b) = b; simp
+
 theorem le_snoc [SuccOrder α] (s : EndExtensionTree α β) (b : β) : s ≤ s.snoc b :=
   ⟨Order.le_succ s.len, fun _ hi ↦ (snoc_val_lt s b hi).symm⟩
+
 @[simp] theorem lt_snoc [SuccOrder α] [NoMaxOrder α] (s : EndExtensionTree α β) (b : β) :
     s < s.snoc b := lt_iff.mpr ⟨Order.lt_succ s.len, fun _ hi ↦ (snoc_val_lt s b hi).symm⟩
+
 @[simp, grind =] theorem restrict_snoc_self [SuccOrder α] (s : EndExtensionTree α β) (b : β) :
     (s.snoc b).restrict s.len (Order.le_succ s.len) = s := ext rfl fun _ hi ↦ snoc_val_lt s b hi
 
@@ -466,6 +525,7 @@ def empty [OrderBot α] : EndExtensionTree α β where
   val := fun i ↦ (not_lt_bot i.2).elim
 
 @[simp, grind =] theorem empty_len [OrderBot α] : (empty : EndExtensionTree α β).len = ⊥ := rfl
+
 theorem empty_le [OrderBot α] (s : EndExtensionTree α β) : empty ≤ s :=
   ⟨bot_le, fun _ hi ↦ (not_lt_bot hi).elim⟩
 
@@ -475,25 +535,32 @@ instance instOrderBot [OrderBot α] : OrderBot (EndExtensionTree α β) where
   bot_le := empty_le
 
 @[simp, grind =] theorem bot_eq_empty [OrderBot α] : (⊥ : EndExtensionTree α β) = empty := rfl
+
 @[simp, grind =] theorem restrict_bot [OrderBot α] (s : EndExtensionTree α β) :
     s.restrict ⊥ bot_le = empty := ext rfl fun _ hi ↦ (not_lt_bot hi).elim
 
 /-- The length-`1` singleton sequence `⟨b⟩ = empty.snoc b`. -/
 noncomputable def singleton [OrderBot α] [SuccOrder α] (b : β) : EndExtensionTree α β :=
   (empty : EndExtensionTree α β).snoc b
+
 theorem singleton_def [OrderBot α] [SuccOrder α] (b : β) :
     (singleton b : EndExtensionTree α β) = (empty : EndExtensionTree α β).snoc b := rfl
+
 @[simp, grind =] theorem singleton_len [OrderBot α] [SuccOrder α] (b : β) :
     (singleton b : EndExtensionTree α β).len = Order.succ (⊥ : α) := rfl
+
 @[simp, grind =] theorem singleton_val_bot [OrderBot α] [SuccOrder α] [NoMaxOrder α] (b : β) :
     (singleton b : EndExtensionTree α β).val ⟨⊥, Order.lt_succ (⊥ : α)⟩ = b :=
   snoc_val_self (empty : EndExtensionTree α β) b
+
 @[simp] theorem empty_lt_singleton [OrderBot α] [SuccOrder α] [NoMaxOrder α] (b : β) :
     (empty : EndExtensionTree α β) < singleton b := lt_snoc (empty : EndExtensionTree α β) b
+
 @[simp] theorem singleton_inj [OrderBot α] [SuccOrder α] [NoMaxOrder α] {b₁ b₂ : β} :
     (singleton b₁ : EndExtensionTree α β) = singleton b₂ ↔ b₁ = b₂ :=
   ⟨fun h ↦ by simpa only [singleton_val_bot] using val_eq_of_le h.le (Order.lt_succ (⊥ : α)),
    fun h ↦ by rw [h]⟩
+
 theorem isTreeIncompatible_singleton_of_ne [OrderBot α] [SuccOrder α] [NoMaxOrder α]
     {b₁ b₂ : β} (hne : b₁ ≠ b₂) :
     IsTreeIncompatible (singleton b₁ : EndExtensionTree α β) (singleton b₂) :=
@@ -510,7 +577,9 @@ def branchUnion : EndExtensionTree α β where
 
 theorem branchUnion_def :
     branchUnion lam f hlen = ⟨lam, fun γ ↦ (f γ).val ⟨γ.1, hlen γ⟩⟩ := rfl
+
 @[simp, grind =] theorem branchUnion_len : (branchUnion lam f hlen).len = lam := rfl
+
 @[simp, grind =] theorem branchUnion_val (γ : Set.Iio lam) :
     (branchUnion lam f hlen).val γ = (f γ).val ⟨γ.1, hlen γ⟩ := rfl
 
@@ -531,6 +600,7 @@ end BranchUnion
 noncomputable def chainUnion (C : Set (EndExtensionTree α β)) (lam : α)
     (hcof : ∀ γ : α, γ < lam → ∃ s ∈ C, γ < s.len) : EndExtensionTree α β :=
   branchUnion lam (fun γ ↦ (hcof γ.1 γ.2).choose) (fun γ ↦ (hcof γ.1 γ.2).choose_spec.2)
+
 @[simp, grind =] theorem chainUnion_len (C : Set (EndExtensionTree α β)) (lam : α)
     (hcof : ∀ γ : α, γ < lam → ∃ s ∈ C, γ < s.len) : (chainUnion C lam hcof).len = lam := rfl
 

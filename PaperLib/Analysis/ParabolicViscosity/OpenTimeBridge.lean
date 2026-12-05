@@ -99,20 +99,25 @@ variable {φ : ℝ → EuclideanSpace ℝ ι → ℝ} {t₀ : ℝ} {x₀ : Eucli
 theorem IsParabolicC12At.continuousAt (h : IsParabolicC12At φ t₀ x₀) :
     ContinuousAt (Function.uncurry φ) (t₀, x₀) :=
   let ⟨_, hU, m, h⟩ := h; h.1.continuousAt (hU.mem_nhds m)
+
 /-- Time differentiability at `(t₀, x₀)` from `IsParabolicC12At`. -/
 theorem IsParabolicC12At.differentiableAt_time (h : IsParabolicC12At φ t₀ x₀) :
     DifferentiableAt ℝ (fun s ↦ φ s x₀) t₀ := let ⟨_, _, m, h⟩ := h; h.2.1 m
+
 /-- Twice continuous spatial differentiability at `(t₀, x₀)` from `IsParabolicC12At`. -/
 theorem IsParabolicC12At.contDiffAt_space (h : IsParabolicC12At φ t₀ x₀) :
     ContDiffAt ℝ 2 (φ t₀) x₀ := let ⟨_, _, m, h⟩ := h; h.2.2.2.1 m
+
 /-- Joint continuity of `∂_t φ` at `(t₀, x₀)` from `IsParabolicC12At`. -/
 theorem IsParabolicC12At.continuousAt_deriv_time (h : IsParabolicC12At φ t₀ x₀) :
     ContinuousAt (fun q : ℝ × EuclideanSpace ℝ ι ↦ deriv (fun s ↦ φ s q.2) q.1) (t₀, x₀) :=
   let ⟨_, hU, m, h⟩ := h; h.2.2.1.continuousAt (hU.mem_nhds m)
+
 /-- Joint continuity of `∇φ` at `(t₀, x₀)` from `IsParabolicC12At`. -/
 theorem IsParabolicC12At.continuousAt_grad (h : IsParabolicC12At φ t₀ x₀) :
     ContinuousAt (fun q : ℝ × EuclideanSpace ℝ ι ↦ ∇ (φ q.1) q.2) (t₀, x₀) :=
   let ⟨_, hU, m, h⟩ := h; h.2.2.2.2.1.continuousAt (hU.mem_nhds m)
+
 /-- Joint continuity of `spatialHessianMatrix φ` at `(t₀, x₀)` from `IsParabolicC12At`. -/
 theorem IsParabolicC12At.continuousAt_hessian (h : IsParabolicC12At φ t₀ x₀) :
     ContinuousAt (fun q : ℝ × EuclideanSpace ℝ ι ↦ spatialHessianMatrix φ q.1 q.2) (t₀, x₀) :=
@@ -217,9 +222,11 @@ theorem isParabolicC12On_const_smul (c : ℝ) (hφ : IsParabolicC12On D φ) :
         map_smul],
     (hφ.2.2.2.2.2.const_smul c).congr fun _ hq ↦
       spatialHessianMatrix_const_smul_eq c (hφ.2.2.2.1 hq)⟩
+
 /-- Negation preserves `IsParabolicC12On`. -/
 theorem isParabolicC12On_neg (hφ : IsParabolicC12On D φ) : IsParabolicC12On D (fun t x ↦ -φ t x) :=
   by simpa only [neg_one_smul] using isParabolicC12On_const_smul (-1) hφ
+
 /-- Addition preserves `IsParabolicC12On`. -/
 theorem isParabolicC12On_add (hφ : IsParabolicC12On D φ) (hψ : IsParabolicC12On D ψ) :
     IsParabolicC12On D (fun t x ↦ φ t x + ψ t x) :=
@@ -233,6 +240,7 @@ theorem isParabolicC12On_add (hφ : IsParabolicC12On D φ) (hψ : IsParabolicC12
         ((hψ.2.2.2.1 hq).differentiableAt two_ne_zero), map_add],
     (hφ.2.2.2.2.2.add hψ.2.2.2.2.2).congr fun _ hq ↦
       spatialHessianMatrix_add_eq (hφ.2.2.2.1 hq) (hψ.2.2.2.1 hq)⟩
+
 /-- Subtraction preserves `IsParabolicC12On`. -/
 theorem isParabolicC12On_sub (hφ : IsParabolicC12On D φ) (hψ : IsParabolicC12On D ψ) :
     IsParabolicC12On D (fun t x ↦ φ t x - ψ t x) := by
@@ -245,16 +253,19 @@ variable {φ ψ : ℝ → EuclideanSpace ℝ ι → ℝ} {t₀ : ℝ} {x₀ : Eu
 theorem isParabolicC12At_neg (hφ : IsParabolicC12At φ t₀ x₀) :
     IsParabolicC12At (fun t x ↦ -φ t x) t₀ x₀ :=
   let ⟨U, hU, m, h⟩ := hφ; ⟨U, hU, m, isParabolicC12On_neg h⟩
+
 /-- Addition preserves `IsParabolicC12At`. -/
 theorem isParabolicC12At_add (hφ : IsParabolicC12At φ t₀ x₀) (hψ : IsParabolicC12At ψ t₀ x₀) :
     IsParabolicC12At (fun t x ↦ φ t x + ψ t x) t₀ x₀ :=
   let ⟨U, hU, mU, hUφ⟩ := hφ; let ⟨V, hV, mV, hVψ⟩ := hψ
   ⟨U ∩ V, hU.inter hV, ⟨mU, mV⟩, isParabolicC12On_add (hUφ.mono inter_subset_left)
     (hVψ.mono inter_subset_right)⟩
+
 /-- Subtraction preserves `IsParabolicC12At`. -/
 theorem isParabolicC12At_sub (hφ : IsParabolicC12At φ t₀ x₀) (hψ : IsParabolicC12At ψ t₀ x₀) :
     IsParabolicC12At (fun t x ↦ φ t x - ψ t x) t₀ x₀ := by
   simpa only [sub_eq_add_neg] using isParabolicC12At_add hφ (isParabolicC12At_neg hψ)
+
 /-- Constant scalar multiplication preserves `IsParabolicC12At`. -/
 theorem isParabolicC12At_const_smul (c : ℝ) (hφ : IsParabolicC12At φ t₀ x₀) :
     IsParabolicC12At (fun t x ↦ c • φ t x) t₀ x₀ :=
@@ -479,12 +490,14 @@ theorem mem_parabolicSuperjet1_Ioc_iff_Ioo (ht₀ : t₀ ∈ Ioo S T) :
     (a, p, X) ∈ parabolicSuperjet1 Ω (Ioc S T) u x₀ t₀ ↔
       (a, p, X) ∈ parabolicSuperjet1 Ω (Ioo S T) u x₀ t₀ := by
   rw [parabolicSuperjet1_congr_nhds zero_lt_one rfl (Ioc_inter_Iic_eq_Ioo ht₀ 1)]
+
 /-- At `t₀ ∈ Ioo S T`, single-time parabolic subjets on `Ioc S T` and `Ioo S T` coincide. -/
 theorem mem_parabolicSubjet1_Ioc_iff_Ioo (ht₀ : t₀ ∈ Ioo S T) :
     (a, p, X) ∈ parabolicSubjet1 Ω (Ioc S T) u x₀ t₀ ↔
       (a, p, X) ∈ parabolicSubjet1 Ω (Ioo S T) u x₀ t₀ := by
   rw [mem_parabolicSubjet1_iff_neg, mem_parabolicSubjet1_iff_neg,
     mem_parabolicSuperjet1_Ioc_iff_Ioo ht₀]
+
 /-- At `t₀ ∈ Ioo S T`, `parabolicSuperjet1Closure` over `Ioc S T` embeds into `Ioo S T`. -/
 theorem mem_parabolicSuperjet1Closure_Ioo_of_Ioc (ht₀ : t₀ ∈ Ioo S T)
     (h : (a, p, X) ∈ parabolicSuperjet1Closure Ω (Ioc S T) u x₀ t₀) :
@@ -494,6 +507,7 @@ theorem mem_parabolicSuperjet1Closure_Ioo_of_Ioc (ht₀ : t₀ ∈ Ioo S T)
   have htIoo : ∀ n, tS n ∈ Ioo S T := fun n ↦ ⟨(htI n).1, (htle n).trans_lt ht₀.2⟩
   exact mem_parabolicSuperjet1Closure_iff.mpr ⟨hX, xS, tS, aS, pS, XS, hxΩ, htIoo, htle,
     fun n ↦ (mem_parabolicSuperjet1_Ioc_iff_Ioo (htIoo n)).mp (hjet n), hx, ht, hu, ha, hp, hXl⟩
+
 /-- At `t₀ ∈ Ioo S T`, `parabolicSubjet1Closure` over `Ioc S T` embeds into `Ioo S T`. -/
 theorem mem_parabolicSubjet1Closure_Ioo_of_Ioc (ht₀ : t₀ ∈ Ioo S T)
     (h : (a, p, X) ∈ parabolicSubjet1Closure Ω (Ioc S T) u x₀ t₀) :

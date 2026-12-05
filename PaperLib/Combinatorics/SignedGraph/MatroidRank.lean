@@ -47,12 +47,16 @@ section Helpers
 
 private lemma isIncident_posLink {V : Type*} (u v x : V) :
     (SignedEdgeSpec.posLink u v).IsIncident x ↔ x = u ∨ x = v := Iff.rfl
+
 private lemma isIncident_negLink {V : Type*} (u v x : V) :
     (SignedEdgeSpec.negLink u v).IsIncident x ↔ x = u ∨ x = v := Iff.rfl
+
 private lemma isIncident_negLoop {V : Type*} (v x : V) :
     (SignedEdgeSpec.negLoop v).IsIncident x ↔ x = v := Iff.rfl
+
 private lemma isIncident_halfedge {V : Type*} (v x : V) :
     (SignedEdgeSpec.halfedge v).IsIncident x ↔ x = v := Iff.rfl
+
 private lemma mem_figureVertexSet_iff {V E : Type*} (Γ : SignedBidirectedGraph V E)
     (F : Set E) (v : V) : v ∈ Γ.figureVertexSet F ↔ ∃ e ∈ F, (Γ.edge e).IsIncident v := Iff.rfl
 

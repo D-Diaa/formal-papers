@@ -94,11 +94,13 @@ private theorem trace_inner_C (e : Matrix nOut nIn ℂ) (c : ℂ) (Δ : Matrix n
     Matrix.conjTranspose_conjTranspose, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.trace_smul, Matrix.trace_smul]; congr 1
   rw [← Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc]
+
 private theorem trace_inner_B (e : Matrix nOut nIn ℂ) (c : ℂ) (Δ : Matrix r nIn ℂ)
     (xd : Matrix r nOut ℂ) : ⟪e, xdᴴ * (c • Δ)⟫_ℂ = ⟪star c • (xd * e), Δ⟫_ℂ := by
   rw [frobenius_inner_eq_trace_conjTranspose_mul, frobenius_inner_eq_trace_conjTranspose_mul,
     Matrix.conjTranspose_smul, star_star, Matrix.conjTranspose_mul, Matrix.smul_mul,
     Matrix.mul_smul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul, Matrix.mul_assoc]
+
 private theorem trace_inner_A (e : Matrix nOut nIn ℂ) (c : ℂ) (Δ : Matrix r r ℂ)
     (xd : Matrix r nOut ℂ) (x : Matrix r nIn ℂ) :
     ⟪e, -(xdᴴ * (c • Δ) * x)⟫_ℂ = ⟪-(star c • (xd * e * xᴴ)), Δ⟫_ℂ := by
@@ -117,6 +119,7 @@ def paramSepReInnerCLM {m n : Type*} [Fintype m] [Fintype n] (G : Matrix m n ℂ
   { toFun := fun Δ ↦ Complex.re ⟪G, Δ⟫_ℂ
     map_add' := fun _ _ ↦ by rw [inner_add_right, Complex.add_re]
     map_smul' := fun c X ↦ re_inner_real_smul_right c G X }
+
 @[simp] theorem paramSepReInnerCLM_apply {m n : Type*} [Fintype m] [Fintype n]
     (G Δ : Matrix m n ℂ) : paramSepReInnerCLM G Δ = Complex.re ⟪G, Δ⟫_ℂ := rfl
 
@@ -126,6 +129,7 @@ def frobeniusRealInnerCLM {m n : Type*} [Fintype m] [Fintype n] (G : Matrix m n 
   { toFun := fun Δ ↦ ⟪G, Δ⟫_ℝ
     map_add' := fun _ _ ↦ inner_add_right _ _ _
     map_smul' := fun c X ↦ real_inner_matrix_smul_right c G X }
+
 @[simp] theorem frobeniusRealInnerCLM_apply {m n : Type*} [Fintype m] [Fintype n]
     (G Δ : Matrix m n ℝ) : frobeniusRealInnerCLM G Δ = ⟪G, Δ⟫_ℝ := rfl
 
@@ -158,6 +162,7 @@ def paramSepDerivCLM (G_A : ιA → Matrix r r ℂ) (G_B : ιB → Matrix r nIn 
       map_smul' := fun _ _ ↦ by
         simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, RingHom.id_apply, smul_eq_mul,
           re_inner_real_smul_right, ← Finset.mul_sum]; ring }
+
 @[simp] theorem paramSepDerivCLM_apply (G_A : ιA → Matrix r r ℂ) (G_B : ιB → Matrix r nIn ℂ)
     (G_C : ιC → Matrix nOut r ℂ)
     (Δ : (ιA → Matrix r r ℂ) × (ιB → Matrix r nIn ℂ) × (ιC → Matrix nOut r ℂ)) :
@@ -177,6 +182,7 @@ def paramSepRealDerivCLM (G_A : ιA → Matrix r r ℝ) (G_B : ιB → Matrix r 
       map_smul' := fun _ _ ↦ by
         simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, RingHom.id_apply, smul_eq_mul,
           real_inner_matrix_smul_right, ← Finset.mul_sum]; ring }
+
 @[simp] theorem paramSepRealDerivCLM_apply (G_A : ιA → Matrix r r ℝ) (G_B : ιB → Matrix r nIn ℝ)
     (G_C : ιC → Matrix nOut r ℝ)
     (Δ : (ιA → Matrix r r ℝ) × (ιB → Matrix r nIn ℝ) × (ιC → Matrix nOut r ℝ)) :
@@ -653,6 +659,7 @@ theorem hasFDerivAt_paramSepSqError_A [DecidableEq ιA] (i : ιA)
     LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, inner_zero_right,
     Complex.zero_re, Finset.sum_const_zero, add_zero, Function.update_eq_self]
   exact sum_re_inner_single _ i Δ
+
 /-- Partial `ℝ`-Fréchet derivative of `paramSepSqError` with respect to `B j`. -/
 theorem hasFDerivAt_paramSepSqError_B [DecidableEq ιB] (j : ιB)
     (hAdm : IsParamSepAdmissible α β γ y μ A) :
@@ -666,6 +673,7 @@ theorem hasFDerivAt_paramSepSqError_B [DecidableEq ιB] (j : ιB)
     LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, inner_zero_right,
     Complex.zero_re, Finset.sum_const_zero, add_zero, zero_add, Function.update_eq_self]
   exact sum_re_inner_single _ j Δ
+
 /-- Partial `ℝ`-Fréchet derivative of `paramSepSqError` with respect to `C k`. -/
 theorem hasFDerivAt_paramSepSqError_C [DecidableEq ιC] (k : ιC)
     (hAdm : IsParamSepAdmissible α β γ y μ A) :
@@ -698,6 +706,7 @@ theorem hasFDerivAt_paramSepRealSqError_A [DecidableEq ιA] (i : ιA)
     LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, inner_zero_right,
     Finset.sum_const_zero, add_zero, Function.update_eq_self]
   exact sum_real_inner_single _ i Δ
+
 /-- Partial Fréchet derivative of `paramSepRealSqError` with respect to `B j`. -/
 theorem hasFDerivAt_paramSepRealSqError_B [DecidableEq ιB] (j : ιB)
     (hAdm : IsParamSepAdmissible α β γ y μ (ofRealMatrixTuple A)) :
@@ -713,6 +722,7 @@ theorem hasFDerivAt_paramSepRealSqError_B [DecidableEq ιB] (j : ιB)
     LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk, inner_zero_right,
     Finset.sum_const_zero, add_zero, zero_add, Function.update_eq_self]
   exact sum_real_inner_single _ j Δ
+
 /-- Partial Fréchet derivative of `paramSepRealSqError` with respect to `C k`. -/
 theorem hasFDerivAt_paramSepRealSqError_C [DecidableEq ιC] (k : ιC)
     (hAdm : IsParamSepAdmissible α β γ y μ (ofRealMatrixTuple A)) :
@@ -745,6 +755,7 @@ theorem hasGradientAt_paramSepRealSqError_A [DecidableEq ιA] (i : ιA)
       ((paramSepGradA α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
         (ofRealMatrixTuple C) i).map Complex.re) (A i) :=
   hasGradientAt_of_frobeniusRealInner (hasFDerivAt_paramSepRealSqError_A A B C i hAdm)
+
 /-- Real Frobenius gradient of `paramSepRealSqError` with respect to `B j`. -/
 theorem hasGradientAt_paramSepRealSqError_B [DecidableEq ιB] (j : ιB)
     (hAdm : IsParamSepAdmissible α β γ y μ (ofRealMatrixTuple A)) :
@@ -752,6 +763,7 @@ theorem hasGradientAt_paramSepRealSqError_B [DecidableEq ιB] (j : ιB)
       ((paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
         (ofRealMatrixTuple C) j).map Complex.re) (B j) :=
   hasGradientAt_of_frobeniusRealInner (hasFDerivAt_paramSepRealSqError_B A B C j hAdm)
+
 /-- Real Frobenius gradient of `paramSepRealSqError` with respect to `C k`. -/
 theorem hasGradientAt_paramSepRealSqError_C [DecidableEq ιC] (k : ιC)
     (hAdm : IsParamSepAdmissible α β γ y μ (ofRealMatrixTuple A)) :
@@ -766,12 +778,14 @@ theorem gradient_paramSepRealSqError_A [DecidableEq ιA] (i : ιA)
       (paramSepGradA α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
         (ofRealMatrixTuple C) i).map Complex.re :=
   (hasGradientAt_paramSepRealSqError_A A B C i hAdm).gradient
+
 theorem gradient_paramSepRealSqError_B [DecidableEq ιB] (j : ιB)
     (hAdm : IsParamSepAdmissible α β γ y μ (ofRealMatrixTuple A)) :
     gradient (fun M ↦ paramSepRealSqError α β γ y μ A (Function.update B j M) C) (B j) =
       (paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
         (ofRealMatrixTuple C) j).map Complex.re :=
   (hasGradientAt_paramSepRealSqError_B A B C j hAdm).gradient
+
 theorem gradient_paramSepRealSqError_C [DecidableEq ιC] (k : ιC)
     (hAdm : IsParamSepAdmissible α β γ y μ (ofRealMatrixTuple A)) :
     gradient (fun M ↦ paramSepRealSqError α β γ y μ A B (Function.update C k M)) (C k) =
@@ -833,11 +847,13 @@ section RealnessHelpers
 local instance (priority := 2000) frobeniusTopRealness {m n α : Type*} [Fintype m]
     [Fintype n] [SeminormedAddCommGroup α] : TopologicalSpace (Matrix m n α) :=
   (frobeniusSeminormedAddCommGroup (m := m) (n := n) (α := α)).toUniformSpace.toTopologicalSpace
+
 private def conjMatrixCLE {m n : Type*} [Fintype m] [Fintype n] : Matrix m n ℂ ≃L[ℝ] Matrix m n ℂ :=
   LinearEquiv.toContinuousLinearEquiv
     { toFun := (·.map star), invFun := (·.map star), left_inv := fun _ ↦ by ext a b; simp
       right_inv := fun _ ↦ by ext a b; simp, map_add' := fun _ _ ↦ by ext a b; simp
       map_smul' := fun _ _ ↦ by ext a b; simp [Complex.real_smul] }
+
 private theorem integral_map_star_eq_self [MeasurableSpace P] [InvolutiveStar P]
     {m n : Type*} [Fintype m] [Fintype n] {μ : Measure P}
     (hmp : MeasurePreserving (star : P → P) μ μ) {f : P → Matrix m n ℂ}
@@ -857,19 +873,25 @@ private theorem map_star_nonsing_inv [Fintype r] [DecidableEq r] (M : Matrix r r
   have hadj : (M.map star).adjugate = M.adjugate.map star := ((starRingEnd ℂ).map_adjugate M).symm
   ext a b; simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, hdet, hadj]
   simp only [Complex.star_def, map_mul, map_inv₀]
+
 private theorem map_star_matrix_mul {l m n : Type*} [Fintype m] (M : Matrix l m ℂ)
     (N : Matrix m n ℂ) : (M * N).map star = M.map star * N.map star := by
   ext a b; simp [Matrix.mul_apply, map_sum, map_mul]
+
 private theorem map_star_conjTranspose {m n : Type*} (M : Matrix m n ℂ) :
     (Mᴴ).map star = (M.map star)ᴴ := by ext a b; simp [Matrix.conjTranspose_apply]
+
 private theorem map_star_sub {m n : Type*} (M N : Matrix m n ℂ) :
     (M - N).map star = M.map star - N.map star := by ext a b; simp
+
 private theorem map_star_smul {m n : Type*} (c : ℂ) (M : Matrix m n ℂ) :
     (c • M).map star = star c • M.map star := by ext a b; simp
+
 private theorem im_eq_zero_of_map_star_eq {m n : Type*} {G : Matrix m n ℂ}
     (h : G.map star = G) (a : m) (b : n) : (G a b).im = 0 := by
   have hi := congrArg Complex.im (congrFun (congrFun h a) b)
   simp only [Matrix.map_apply, Complex.star_def, Complex.conj_im] at hi; linarith
+
 private theorem map_re_ofReal_of_map_star_eq {m n : Type*} {G : Matrix m n ℂ}
     (h : G.map star = G) : (G.map Complex.re).map Complex.ofReal = G := by
   ext a b; exact Complex.ext (by simp) (by simp [im_eq_zero_of_map_star_eq h a b])
@@ -918,6 +940,7 @@ theorem paramSepGradC_real_map_star (hSym : IsConjSymmetricParamSep α β γ y �
     with _ ⟨hx, _, hyh⟩ hy hγ
   rw [hγ, star_star, map_star_smul, map_star_matrix_mul, map_star_sub, map_star_conjTranspose,
     hyh, hy, hx, star_star]
+
 /-- Under conjugation symmetry, `paramSepGradB` at lifted real matrices is fixed by conjugation. -/
 theorem paramSepGradB_real_map_star (hSym : IsConjSymmetricParamSep α β γ y μ) (j : ιB) :
     (paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
@@ -928,6 +951,7 @@ theorem paramSepGradB_real_map_star (hSym : IsConjSymmetricParamSep α β γ y �
   filter_upwards [ae_states_output_star A B C hSym, hSym.ae_y_star, hSym.ae_beta_star j]
     with _ ⟨_, hxd, hyh⟩ hy hβ
   rw [hβ, star_star, map_star_smul, map_star_matrix_mul, map_star_sub, hxd, hyh, hy, star_star]
+
 /-- Under conjugation symmetry, `paramSepGradA` at lifted real matrices is fixed by conjugation. -/
 theorem paramSepGradA_real_map_star (hSym : IsConjSymmetricParamSep α β γ y μ) (i : ιA) :
     (paramSepGradA α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
@@ -944,10 +968,12 @@ theorem im_paramSepGradC_real (hSym : IsConjSymmetricParamSep α β γ y μ) (k 
     (b : r) : (paramSepGradC α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
       (ofRealMatrixTuple C) k a b).im = 0 :=
   im_eq_zero_of_map_star_eq (paramSepGradC_real_map_star A B C hSym k) a b
+
 theorem im_paramSepGradB_real (hSym : IsConjSymmetricParamSep α β γ y μ) (j : ιB) (a : r)
     (b : nIn) : (paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
       (ofRealMatrixTuple C) j a b).im = 0 :=
   im_eq_zero_of_map_star_eq (paramSepGradB_real_map_star A B C hSym j) a b
+
 theorem im_paramSepGradA_real (hSym : IsConjSymmetricParamSep α β γ y μ) (i : ιA) (a b : r) :
     (paramSepGradA α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
       (ofRealMatrixTuple C) i a b).im = 0 :=
@@ -959,12 +985,14 @@ theorem paramSepGradC_real_map_re_ofReal (hSym : IsConjSymmetricParamSep α β �
       (ofRealMatrixTuple C) k).map Complex.re).map Complex.ofReal = paramSepGradC α β γ y μ
       (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C) k :=
   map_re_ofReal_of_map_star_eq (paramSepGradC_real_map_star A B C hSym k)
+
 /-- Under conjugation symmetry, `paramSepGradB` equals its entrywise real part lifted to `ℂ`. -/
 theorem paramSepGradB_real_map_re_ofReal (hSym : IsConjSymmetricParamSep α β γ y μ) (j : ιB) :
     ((paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
       (ofRealMatrixTuple C) j).map Complex.re).map Complex.ofReal = paramSepGradB α β γ y μ
       (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C) j :=
   map_re_ofReal_of_map_star_eq (paramSepGradB_real_map_star A B C hSym j)
+
 /-- Under conjugation symmetry, `paramSepGradA` equals its entrywise real part lifted to `ℂ`. -/
 theorem paramSepGradA_real_map_re_ofReal (hSym : IsConjSymmetricParamSep α β γ y μ) (i : ιA) :
     ((paramSepGradA α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
@@ -978,12 +1006,14 @@ theorem paramSepGradC_eq_integral_star_arg (A : ιA → Matrix r r ℂ) (B : ιB
       ((paramSepOutput α β γ A B C p - y p) * (paramSepState α β A B p)ᴴ) ∂μ := by
   rw [paramSepGradC_def]; congr 1
   exact integral_congr_ae <| (hSym.ae_gamma_star k).mono fun _ hp ↦ by dsimp only; rw [hp]
+
 theorem paramSepGradB_eq_integral_star_arg (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (C : ιC → Matrix nOut r ℂ) (hSym : IsConjSymmetricParamSep α β γ y μ) (j : ιB) :
     paramSepGradB α β γ y μ A B C j = (2 : ℂ) • ∫ p, (β j (star p)) •
       (paramSepDualState α γ A C p * (paramSepOutput α β γ A B C p - y p)) ∂μ := by
   rw [paramSepGradB_def]; congr 1
   exact integral_congr_ae <| (hSym.ae_beta_star j).mono fun _ hp ↦ by dsimp only; rw [hp]
+
 theorem paramSepGradA_eq_integral_star_arg (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (C : ιC → Matrix nOut r ℂ) (hSym : IsConjSymmetricParamSep α β γ y μ) (i : ιA) :
     paramSepGradA α β γ y μ A B C i = (-2 : ℂ) • ∫ p, (α i (star p)) • (paramSepDualState α γ A C p
@@ -1033,6 +1063,7 @@ theorem paramSepGradA_eq_zero_of_isLocalMin (i : ιA) : paramSepGradA α β γ y
   simp only [paramSepDerivCLM_apply, zero_apply, Pi.zero_apply, inner_zero_right, Complex.zero_re,
     Finset.sum_const_zero, add_zero, sum_re_inner_single] at h0
   exact eq_zero_of_re_inner_self_zero h0
+
 /-- At a complex local minimizer, `paramSepGradB = 0`. -/
 theorem paramSepGradB_eq_zero_of_isLocalMin (j : ιB) : paramSepGradB α β γ y μ A B C j = 0 := by
   classical
@@ -1041,6 +1072,7 @@ theorem paramSepGradB_eq_zero_of_isLocalMin (j : ιB) : paramSepGradB α β γ y
   simp only [paramSepDerivCLM_apply, zero_apply, Pi.zero_apply, inner_zero_right, Complex.zero_re,
     Finset.sum_const_zero, add_zero, zero_add, sum_re_inner_single] at h0
   exact eq_zero_of_re_inner_self_zero h0
+
 /-- At a complex local minimizer, `paramSepGradC = 0`. -/
 theorem paramSepGradC_eq_zero_of_isLocalMin (k : ιC) : paramSepGradC α β γ y μ A B C k = 0 := by
   classical
@@ -1054,10 +1086,12 @@ theorem paramSepGradC_eq_zero_of_isLocalMin (k : ιC) : paramSepGradC α β γ y
 theorem integral_gradC_eq_zero_of_isLocalMin (k : ιC) : ∫ p, (star (γ k p)) •
     ((paramSepOutput α β γ A B C p - y p) * (paramSepState α β A B p)ᴴ) ∂μ = 0 :=
   (smul_eq_zero.mp (paramSepGradC_eq_zero_of_isLocalMin hAdm hmin k)).resolve_left (by norm_num)
+
 /-- Unconditional complex `B`-integral stationarity at a local minimizer. -/
 theorem integral_gradB_eq_zero_of_isLocalMin (j : ιB) : ∫ p, (star (β j p)) •
     (paramSepDualState α γ A C p * (paramSepOutput α β γ A B C p - y p)) ∂μ = 0 :=
   (smul_eq_zero.mp (paramSepGradB_eq_zero_of_isLocalMin hAdm hmin j)).resolve_left (by norm_num)
+
 /-- Unconditional complex `A`-integral stationarity at a local minimizer. -/
 theorem integral_gradA_eq_zero_of_isLocalMin (i : ιA) : ∫ p, (star (α i p)) •
     (paramSepDualState α γ A C p * (paramSepOutput α β γ A B C p - y p) *
@@ -1070,12 +1104,14 @@ theorem integral_weighted_target_mul_state_conjTranspose_eq_output (k : ιC) :
   integral_eq_of_sub_zero (integrable_weighted_output_mul_state_conjTranspose B C k hAdm)
     (integrable_weighted_target_mul_state_conjTranspose B k hAdm)
     (fun _ ↦ by simp [Matrix.sub_mul, smul_sub]) (integral_gradC_eq_zero_of_isLocalMin hAdm hmin k)
+
 theorem integral_weighted_dualState_mul_target_eq_output (j : ιB) :
     ∫ p, (star (β j p)) • (paramSepDualState α γ A C p * y p) ∂μ =
       ∫ p, (star (β j p)) • (paramSepDualState α γ A C p * paramSepOutput α β γ A B C p) ∂μ :=
   integral_eq_of_sub_zero (integrable_weighted_dualState_mul_output B C j hAdm)
     (integrable_weighted_dualState_mul_target C j hAdm)
     (fun _ ↦ by simp [Matrix.mul_sub, smul_sub]) (integral_gradB_eq_zero_of_isLocalMin hAdm hmin j)
+
 theorem integral_weighted_dualState_mul_target_mul_state_conjTranspose_eq_output (i : ιA) :
     ∫ p, (star (α i p)) • (paramSepDualState α γ A C p * y p * (paramSepState α β A B p)ᴴ) ∂μ =
       ∫ p, (star (α i p)) • (paramSepDualState α γ A C p * paramSepOutput α β γ A B C p *
@@ -1106,6 +1142,7 @@ theorem re_paramSepGradA_eq_zero_of_isLocalMin_real (i : ιA) :
   simp only [paramSepRealDerivCLM_apply, zero_apply, Pi.zero_apply, inner_zero_right,
     Finset.sum_const_zero, add_zero, sum_real_inner_single] at h0
   exact inner_self_eq_zero.mp h0
+
 /-- At a real local minimizer, the entrywise real part of `paramSepGradB` vanishes. -/
 theorem re_paramSepGradB_eq_zero_of_isLocalMin_real (j : ιB) :
     (paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
@@ -1118,6 +1155,7 @@ theorem re_paramSepGradB_eq_zero_of_isLocalMin_real (j : ιB) :
   simp only [paramSepRealDerivCLM_apply, zero_apply, Pi.zero_apply, inner_zero_right,
     Finset.sum_const_zero, add_zero, zero_add, sum_real_inner_single] at h0
   exact inner_self_eq_zero.mp h0
+
 /-- At a real local minimizer, the entrywise real part of `paramSepGradC` vanishes. -/
 theorem re_paramSepGradC_eq_zero_of_isLocalMin_real (k : ιC) :
     (paramSepGradC α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B)
@@ -1138,6 +1176,7 @@ theorem re_integral_gradC_eq_zero_of_isLocalMin_real (k : ιC) :
       (ofRealMatrixTuple B) p)ᴴ) ∂μ).map Complex.re = 0 :=
   eq_zero_of_real_smul_map_re_zero (c := 2) (by norm_num) <| by
     simpa [paramSepGradC_def] using re_paramSepGradC_eq_zero_of_isLocalMin_real hAdm hmin k
+
 /-- Real-part `B`-integral stationarity at a general real local minimizer. -/
 theorem re_integral_gradB_eq_zero_of_isLocalMin_real (j : ιB) :
     (∫ p, (star (β j p)) • (paramSepDualState α γ (ofRealMatrixTuple A) (ofRealMatrixTuple C) p *
@@ -1145,6 +1184,7 @@ theorem re_integral_gradB_eq_zero_of_isLocalMin_real (j : ιB) :
         (ofRealMatrixTuple C) p - y p)) ∂μ).map Complex.re = 0 :=
   eq_zero_of_real_smul_map_re_zero (c := 2) (by norm_num) <| by
     simpa [paramSepGradB_def] using re_paramSepGradB_eq_zero_of_isLocalMin_real hAdm hmin j
+
 /-- Real-part `A`-integral stationarity at a general real local minimizer. -/
 theorem re_integral_gradA_eq_zero_of_isLocalMin_real (i : ιA) :
     (∫ p, (star (α i p)) • (paramSepDualState α γ (ofRealMatrixTuple A) (ofRealMatrixTuple C) p *
@@ -1164,12 +1204,14 @@ theorem paramSepGradA_eq_zero_of_isLocalMin_real_of_conjSymmetric (i : ιA) :
       0 := by
   rw [← paramSepGradA_real_map_re_ofReal A B C hSym i,
     re_paramSepGradA_eq_zero_of_isLocalMin_real hAdm hmin i]; ext a b; simp
+
 /-- Full complex `paramSepGradB = 0` for a conjugation-symmetric real local minimizer. -/
 theorem paramSepGradB_eq_zero_of_isLocalMin_real_of_conjSymmetric (j : ιB) :
     paramSepGradB α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C) j =
       0 := by
   rw [← paramSepGradB_real_map_re_ofReal A B C hSym j,
     re_paramSepGradB_eq_zero_of_isLocalMin_real hAdm hmin j]; ext a b; simp
+
 /-- Full complex `paramSepGradC = 0` for a conjugation-symmetric real local minimizer. -/
 theorem paramSepGradC_eq_zero_of_isLocalMin_real_of_conjSymmetric (k : ιC) :
     paramSepGradC α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C) k =
@@ -1184,6 +1226,7 @@ theorem integral_gradC_eq_zero_of_isLocalMin_real_of_conjSymmetric (k : ιC) :
       (ofRealMatrixTuple B) p)ᴴ) ∂μ = 0 :=
   (smul_eq_zero.mp (paramSepGradC_eq_zero_of_isLocalMin_real_of_conjSymmetric hAdm hmin hSym k)
     ).resolve_left (by norm_num)
+
 /-- Full complex `B`-integral stationarity for a conjugation-symmetric real local minimizer. -/
 theorem integral_gradB_eq_zero_of_isLocalMin_real_of_conjSymmetric (j : ιB) :
     ∫ p, (star (β j p)) • (paramSepDualState α γ (ofRealMatrixTuple A) (ofRealMatrixTuple C) p *
@@ -1191,6 +1234,7 @@ theorem integral_gradB_eq_zero_of_isLocalMin_real_of_conjSymmetric (j : ιB) :
         (ofRealMatrixTuple C) p - y p)) ∂μ = 0 :=
   (smul_eq_zero.mp (paramSepGradB_eq_zero_of_isLocalMin_real_of_conjSymmetric hAdm hmin hSym j)
     ).resolve_left (by norm_num)
+
 /-- Full complex `A`-integral stationarity for a conjugation-symmetric real local minimizer. -/
 theorem integral_gradA_eq_zero_of_isLocalMin_real_of_conjSymmetric (i : ιA) :
     ∫ p, (star (α i p)) • (paramSepDualState α γ (ofRealMatrixTuple A) (ofRealMatrixTuple C) p *
@@ -1224,6 +1268,7 @@ theorem integral_star_arg_target_mul_state_conjTranspose_eq_output (k : ιC) :
         (paramSepState α β (ofRealMatrixTuple A) (ofRealMatrixTuple B) p)ᴴ) ∂μ :=
     integral_congr_ae <| (hSym.ae_gamma_star k).mono fun _ hp ↦ by dsimp only; rw [hp]
   rw [hL, hR]; exact heq
+
 /-- Interpolatory `B`-equation with `β j (star p)` at a conjugation-symmetric real minimizer. -/
 theorem integral_star_arg_dualState_mul_target_eq_output (j : ιB) :
     ∫ p, (β j (star p)) • (paramSepDualState α γ (ofRealMatrixTuple A) (ofRealMatrixTuple C) p *
@@ -1248,6 +1293,7 @@ theorem integral_star_arg_dualState_mul_target_eq_output (j : ιB) :
           (ofRealMatrixTuple C) p) ∂μ :=
     integral_congr_ae <| (hSym.ae_beta_star j).mono fun _ hp ↦ by dsimp only; rw [hp]
   rw [hL, hR]; exact heq
+
 /-- Interpolatory `A`-equation with `α i (star p)` at a conjugation-symmetric real minimizer. -/
 theorem integral_star_arg_dualState_mul_target_mul_state_conjTranspose_eq_output (i : ιA) :
     ∫ p, (α i (star p)) • (paramSepDualState α γ (ofRealMatrixTuple A) (ofRealMatrixTuple C) p *

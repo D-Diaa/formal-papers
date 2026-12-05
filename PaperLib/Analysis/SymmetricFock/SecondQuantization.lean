@@ -115,8 +115,10 @@ def cutRpowOp (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (p : ℝ) (K : ℕ) 
 
 theorem cutProj_def (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (M : ℕ) :
     cutProj A hA M = (A.spectralPVM hA).proj (Set.Icc (-(M : ℝ)) M) measurableSet_Icc := rfl
+
 theorem cutOp_def (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (M : ℕ) :
     cutOp A hA M = (A.spectralPVM hA).integral (LinearPMap.borelCutSymbol id measurable_id M) := rfl
+
 theorem cutRpowOp_def (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (p : ℝ) (K : ℕ) :
     cutRpowOp A hA p K = (A.spectralPVM hA).integral (LinearPMap.borelCutSymbol
       (fun r : ℝ ↦ (max r 0) ^ p) (LinearPMap.measurable_max_zero_rpow p) K) := rfl

@@ -272,38 +272,50 @@ theorem poly_dualQuat_ext {P Q : Polynomial ℍ[R[ε]]}
 /-- Scalar (`re`) polynomial projection on `Polynomial ℍ[R]`. -/
 noncomputable def rePoly (P : Polynomial ℍ[R]) : Polynomial R :=
   P.sum fun n q ↦ Polynomial.monomial n q.re
+
 /-- First imaginary (`imI`) polynomial projection on `Polynomial ℍ[R]`. -/
 noncomputable def imIPoly (P : Polynomial ℍ[R]) : Polynomial R :=
   P.sum fun n q ↦ Polynomial.monomial n q.imI
+
 /-- Second imaginary (`imJ`) polynomial projection on `Polynomial ℍ[R]`. -/
 noncomputable def imJPoly (P : Polynomial ℍ[R]) : Polynomial R :=
   P.sum fun n q ↦ Polynomial.monomial n q.imJ
+
 /-- Third imaginary (`imK`) polynomial projection on `Polynomial ℍ[R]`. -/
 noncomputable def imKPoly (P : Polynomial ℍ[R]) : Polynomial R :=
   P.sum fun n q ↦ Polynomial.monomial n q.imK
 
 @[simp, grind =] theorem coeff_rePoly (P : Polynomial ℍ[R]) (n : ℕ) :
     (rePoly P).coeff n = (P.coeff n).re := coeff_sum_monomial _ rfl P n
+
 @[simp, grind =] theorem coeff_imIPoly (P : Polynomial ℍ[R]) (n : ℕ) :
     (imIPoly P).coeff n = (P.coeff n).imI := coeff_sum_monomial _ rfl P n
+
 @[simp, grind =] theorem coeff_imJPoly (P : Polynomial ℍ[R]) (n : ℕ) :
     (imJPoly P).coeff n = (P.coeff n).imJ := coeff_sum_monomial _ rfl P n
+
 @[simp, grind =] theorem coeff_imKPoly (P : Polynomial ℍ[R]) (n : ℕ) :
     (imKPoly P).coeff n = (P.coeff n).imK := coeff_sum_monomial _ rfl P n
 
 @[simp, grind =] theorem rePoly_zero : rePoly (0 : Polynomial ℍ[R]) = 0 := by ext n : 2; simp
+
 @[simp, grind =] theorem imIPoly_zero : imIPoly (0 : Polynomial ℍ[R]) = 0 := by ext n : 2; simp
+
 @[simp, grind =] theorem imJPoly_zero : imJPoly (0 : Polynomial ℍ[R]) = 0 := by ext n : 2; simp
+
 @[simp, grind =] theorem imKPoly_zero : imKPoly (0 : Polynomial ℍ[R]) = 0 := by ext n : 2; simp
 
 @[simp, grind =] theorem rePoly_one : rePoly (1 : Polynomial ℍ[R]) = 1 := by
   ext n : 2; simp only [coeff_rePoly, Polynomial.coeff_one]; split_ifs <;> simp
+
 @[simp, grind =] theorem imIPoly_one : imIPoly (1 : Polynomial ℍ[R]) = 0 := by
   ext n : 2; simp only [coeff_imIPoly, Polynomial.coeff_one, Polynomial.coeff_zero]
   split_ifs <;> simp
+
 @[simp, grind =] theorem imJPoly_one : imJPoly (1 : Polynomial ℍ[R]) = 0 := by
   ext n : 2; simp only [coeff_imJPoly, Polynomial.coeff_one, Polynomial.coeff_zero]
   split_ifs <;> simp
+
 @[simp, grind =] theorem imKPoly_one : imKPoly (1 : Polynomial ℍ[R]) = 0 := by
   ext n : 2; simp only [coeff_imKPoly, Polynomial.coeff_one, Polynomial.coeff_zero]
   split_ifs <;> simp
@@ -311,12 +323,15 @@ noncomputable def imKPoly (P : Polynomial ℍ[R]) : Polynomial R :=
 @[simp, grind =] theorem rePoly_C (q : ℍ[R]) :
     rePoly (Polynomial.C q) = Polynomial.C q.re := by
   ext n : 2; simp only [coeff_rePoly, Polynomial.coeff_C]; split_ifs <;> simp
+
 @[simp, grind =] theorem imIPoly_C (q : ℍ[R]) :
     imIPoly (Polynomial.C q) = Polynomial.C q.imI := by
   ext n : 2; simp only [coeff_imIPoly, Polynomial.coeff_C]; split_ifs <;> simp
+
 @[simp, grind =] theorem imJPoly_C (q : ℍ[R]) :
     imJPoly (Polynomial.C q) = Polynomial.C q.imJ := by
   ext n : 2; simp only [coeff_imJPoly, Polynomial.coeff_C]; split_ifs <;> simp
+
 @[simp, grind =] theorem imKPoly_C (q : ℍ[R]) :
     imKPoly (Polynomial.C q) = Polynomial.C q.imK := by
   ext n : 2; simp only [coeff_imKPoly, Polynomial.coeff_C]; split_ifs <;> simp
@@ -324,14 +339,17 @@ noncomputable def imKPoly (P : Polynomial ℍ[R]) : Polynomial R :=
 @[simp, grind =] theorem rePoly_X :
     rePoly (Polynomial.X : Polynomial ℍ[R]) = Polynomial.X := by
   ext n : 2; simp only [coeff_rePoly, Polynomial.coeff_X]; split_ifs <;> simp
+
 @[simp, grind =] theorem imIPoly_X :
     imIPoly (Polynomial.X : Polynomial ℍ[R]) = 0 := by
   ext n : 2; simp only [coeff_imIPoly, Polynomial.coeff_X, Polynomial.coeff_zero]
   split_ifs <;> simp
+
 @[simp, grind =] theorem imJPoly_X :
     imJPoly (Polynomial.X : Polynomial ℍ[R]) = 0 := by
   ext n : 2; simp only [coeff_imJPoly, Polynomial.coeff_X, Polynomial.coeff_zero]
   split_ifs <;> simp
+
 @[simp, grind =] theorem imKPoly_X :
     imKPoly (Polynomial.X : Polynomial ℍ[R]) = 0 := by
   ext n : 2; simp only [coeff_imKPoly, Polynomial.coeff_X, Polynomial.coeff_zero]
@@ -339,46 +357,61 @@ noncomputable def imKPoly (P : Polynomial ℍ[R]) : Polynomial R :=
 
 @[simp, grind =] theorem rePoly_add (P Q : Polynomial ℍ[R]) :
     rePoly (P + Q) = rePoly P + rePoly Q := by ext n : 2; simp
+
 @[simp, grind =] theorem imIPoly_add (P Q : Polynomial ℍ[R]) :
     imIPoly (P + Q) = imIPoly P + imIPoly Q := by ext n : 2; simp
+
 @[simp, grind =] theorem imJPoly_add (P Q : Polynomial ℍ[R]) :
     imJPoly (P + Q) = imJPoly P + imJPoly Q := by ext n : 2; simp
+
 @[simp, grind =] theorem imKPoly_add (P Q : Polynomial ℍ[R]) :
     imKPoly (P + Q) = imKPoly P + imKPoly Q := by ext n : 2; simp
 
 @[simp, grind =] theorem rePoly_neg (P : Polynomial ℍ[R]) :
     rePoly (-P) = -rePoly P := by ext n : 2; simp
+
 @[simp, grind =] theorem imIPoly_neg (P : Polynomial ℍ[R]) :
     imIPoly (-P) = -imIPoly P := by ext n : 2; simp
+
 @[simp, grind =] theorem imJPoly_neg (P : Polynomial ℍ[R]) :
     imJPoly (-P) = -imJPoly P := by ext n : 2; simp
+
 @[simp, grind =] theorem imKPoly_neg (P : Polynomial ℍ[R]) :
     imKPoly (-P) = -imKPoly P := by ext n : 2; simp
 
 @[simp, grind =] theorem rePoly_sub (P Q : Polynomial ℍ[R]) :
     rePoly (P - Q) = rePoly P - rePoly Q := by ext n : 2; simp
+
 @[simp, grind =] theorem imIPoly_sub (P Q : Polynomial ℍ[R]) :
     imIPoly (P - Q) = imIPoly P - imIPoly Q := by ext n : 2; simp
+
 @[simp, grind =] theorem imJPoly_sub (P Q : Polynomial ℍ[R]) :
     imJPoly (P - Q) = imJPoly P - imJPoly Q := by ext n : 2; simp
+
 @[simp, grind =] theorem imKPoly_sub (P Q : Polynomial ℍ[R]) :
     imKPoly (P - Q) = imKPoly P - imKPoly Q := by ext n : 2; simp
 
 @[simp, grind =] theorem rePoly_smul (r : R) (P : Polynomial ℍ[R]) :
     rePoly (r • P) = r • rePoly P := by ext n : 2; simp
+
 @[simp, grind =] theorem imIPoly_smul (r : R) (P : Polynomial ℍ[R]) :
     imIPoly (r • P) = r • imIPoly P := by ext n : 2; simp
+
 @[simp, grind =] theorem imJPoly_smul (r : R) (P : Polynomial ℍ[R]) :
     imJPoly (r • P) = r • imJPoly P := by ext n : 2; simp
+
 @[simp, grind =] theorem imKPoly_smul (r : R) (P : Polynomial ℍ[R]) :
     imKPoly (r • P) = r • imKPoly P := by ext n : 2; simp
 
 @[simp, grind =] theorem rePoly_map_algebraMap (f : Polynomial R) :
     rePoly (f.map (algebraMap R ℍ[R])) = f := by ext n : 2; simp
+
 @[simp, grind =] theorem imIPoly_map_algebraMap (f : Polynomial R) :
     imIPoly (f.map (algebraMap R ℍ[R])) = 0 := by ext n : 2; simp
+
 @[simp, grind =] theorem imJPoly_map_algebraMap (f : Polynomial R) :
     imJPoly (f.map (algebraMap R ℍ[R])) = 0 := by ext n : 2; simp
+
 @[simp, grind =] theorem imKPoly_map_algebraMap (f : Polynomial R) :
     imKPoly (f.map (algebraMap R ℍ[R])) = 0 := by ext n : 2; simp
 
@@ -758,10 +791,13 @@ theorem projPointEmbed_def (x₀ x₁ x₂ x₃ : R) :
 
 @[simp, grind =] theorem re_projPointEmbed (x₀ x₁ x₂ x₃ : R) :
     (projPointEmbed x₀ x₁ x₂ x₃).re = TrivSqZeroExt.inl x₀ := rfl
+
 @[simp, grind =] theorem imI_projPointEmbed (x₀ x₁ x₂ x₃ : R) :
     (projPointEmbed x₀ x₁ x₂ x₃).imI = TrivSqZeroExt.inr x₁ := rfl
+
 @[simp, grind =] theorem imJ_projPointEmbed (x₀ x₁ x₂ x₃ : R) :
     (projPointEmbed x₀ x₁ x₂ x₃).imJ = TrivSqZeroExt.inr x₂ := rfl
+
 @[simp, grind =] theorem imK_projPointEmbed (x₀ x₁ x₂ x₃ : R) :
     (projPointEmbed x₀ x₁ x₂ x₃).imK = TrivSqZeroExt.inr x₃ := rfl
 
@@ -802,12 +838,16 @@ def dualConj : ℍ[R[ε]] ≃ₐ[R] ℍ[R[ε]] where
 
 @[simp, grind =] theorem re_dualConj (q : ℍ[R[ε]]) :
     (dualConj q).re = DualNumber.conj q.re := rfl
+
 @[simp, grind =] theorem imI_dualConj (q : ℍ[R[ε]]) :
     (dualConj q).imI = DualNumber.conj q.imI := rfl
+
 @[simp, grind =] theorem imJ_dualConj (q : ℍ[R[ε]]) :
     (dualConj q).imJ = DualNumber.conj q.imJ := rfl
+
 @[simp, grind =] theorem imK_dualConj (q : ℍ[R[ε]]) :
     (dualConj q).imK = DualNumber.conj q.imK := rfl
+
 @[simp, grind =] theorem dualConj_dualConj (q : ℍ[R[ε]]) :
     dualConj (dualConj q) = q := dualConj.left_inv q
 

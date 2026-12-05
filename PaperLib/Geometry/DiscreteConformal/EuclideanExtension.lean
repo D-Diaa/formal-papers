@@ -71,8 +71,11 @@ private lemma fin3_ne_cases {q i : Fin 3} (hne : i ≠ q) : q = i + 1 ∨ q = i 
   revert hne; fin_cases q <;> fin_cases i <;> decide
 
 private lemma fin3_add_one_add_one (k : Fin 3) : k + 1 + 1 = k + 2 := by fin_cases k <;> rfl
+
 private lemma fin3_add_one_add_two (k : Fin 3) : k + 1 + 2 = k := by fin_cases k <;> rfl
+
 private lemma fin3_add_two_add_one (k : Fin 3) : k + 2 + 1 = k := by fin_cases k <;> rfl
+
 private lemma fin3_add_two_add_two (k : Fin 3) : k + 2 + 2 = k + 1 := by fin_cases k <;> rfl
 
 private def homeomorphCompPerm (σ : Equiv.Perm (Fin 3)) :

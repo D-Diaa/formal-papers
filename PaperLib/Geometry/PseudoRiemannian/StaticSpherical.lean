@@ -83,6 +83,7 @@ namespace Lorentzian
 /-! ### 1. Domain, Coordinate Identification, Optical & Static Spherical Metrics -/
 
 private abbrev E4 : Type := EuclideanSpace ℝ (Fin 4)
+
 private def projE4 (i : Fin 4) : E4 →L[ℝ] ℝ := EuclideanSpace.proj i
 
 private def toE4 {U : Opens E4} (x : U) : TangentSpace 𝓘(ℝ, E4) x ≃L[ℝ] E4 :=

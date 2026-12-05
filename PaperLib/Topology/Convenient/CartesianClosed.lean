@@ -62,35 +62,43 @@ theorem Topology.WithGeneratedByTopology.isOpen_of_forall_isGeneratedBy
     IsOpen ((equiv (X := X') (Y := Y)).symm ∘ equiv (X := X) (Y := Y) ⁻¹' U) := by
   rw [isOpen_iff] at hU ⊢
   intro i f; have := h i; exact (IsGeneratedBy.isOpen_iff X').mpr fun _ g ↦ hU (f.comp g)
+
 /-- Continuous identity comparison `WithGeneratedByTopology X Y → WithGeneratedByTopology X' Y`. -/
 def Topology.WithGeneratedByTopology.changeProbes (h : ∀ i, IsGeneratedBy X' (X i)) :
     C(WithGeneratedByTopology X Y, WithGeneratedByTopology X' Y) :=
   ⟨(equiv (X := X') (Y := Y)).symm ∘ equiv (X := X) (Y := Y),
     continuous_def.mpr fun _ hU ↦ isOpen_of_forall_isGeneratedBy h hU⟩
+
 /-- Definitional unfolding of `Topology.WithGeneratedByTopology.changeProbes`. -/
 theorem Topology.WithGeneratedByTopology.changeProbes_def (h : ∀ i, IsGeneratedBy X' (X i)) :
     changeProbes (Y := Y) h = ⟨(equiv (X := X') (Y := Y)).symm ∘ equiv (X := X) (Y := Y),
       continuous_def.mpr fun _ hU ↦ isOpen_of_forall_isGeneratedBy h hU⟩ := rfl
+
 /-- Pointwise action of `Topology.WithGeneratedByTopology.changeProbes`. -/
 @[simp, grind =] theorem Topology.WithGeneratedByTopology.changeProbes_apply
     (h : ∀ i, IsGeneratedBy X' (X i)) (y : WithGeneratedByTopology X Y) :
     changeProbes h y = (equiv (X := X') (Y := Y)).symm (equiv (X := X) (Y := Y) y) := rfl
+
 /-- `WithGeneratedByTopology.changeProbes` commutes with the counits to `Y`. -/
 @[simp] theorem Topology.WithGeneratedByTopology.counit_comp_changeProbes
     (h : ∀ i, IsGeneratedBy X' (X i)) : (counit X' Y).comp (changeProbes h) = counit X Y := by
   ext y; simp
+
 /-- Every `X'`-continuous map `g : Y → Z` is `X`-continuous when every `X i` is `X'`-generated. -/
 theorem Topology.ContinuousGeneratedBy.of_forall_isGeneratedBy (h : ∀ i, IsGeneratedBy X' (X i))
     {g : Y → Z} (hg : ContinuousGeneratedBy X' g) : ContinuousGeneratedBy X g := fun i f ↦ by
   have := h i; exact (IsGeneratedBy.continuous_iff X' _).mpr fun _ k ↦ hg (f.comp k)
+
 /-- Canonical inclusion `ContinuousMapGeneratedBy X' Y Z → ContinuousMapGeneratedBy X Y Z`. -/
 def Topology.ContinuousMapGeneratedBy.changeProbes (h : ∀ i, IsGeneratedBy X' (X i))
     (g : ContinuousMapGeneratedBy X' Y Z) : ContinuousMapGeneratedBy X Y Z :=
   ⟨g, g.prop.of_forall_isGeneratedBy h⟩
+
 /-- Definitional unfolding of `Topology.ContinuousMapGeneratedBy.changeProbes`. -/
 theorem Topology.ContinuousMapGeneratedBy.changeProbes_def (h : ∀ i, IsGeneratedBy X' (X i))
     (g : ContinuousMapGeneratedBy X' Y Z) :
     g.changeProbes h = ⟨g, g.prop.of_forall_isGeneratedBy h⟩ := rfl
+
 /-- Pointwise evaluation of `Topology.ContinuousMapGeneratedBy.changeProbes`. -/
 @[simp, grind =] theorem Topology.ContinuousMapGeneratedBy.changeProbes_apply
     (h : ∀ i, IsGeneratedBy X' (X i)) (g : ContinuousMapGeneratedBy X' Y Z) (y : Y) :
@@ -101,15 +109,18 @@ namespace ContinuousGeneratedByCat
 @[simps obj] def changeProbesFunctor (h : ∀ i, IsGeneratedBy X' (X i)) :
     ContinuousGeneratedByCat.{v} X' ⥤ ContinuousGeneratedByCat.{v} X :=
   { obj := fun A ↦ ContinuousGeneratedByCat.of A, map := fun g ↦ { hom := g.hom.changeProbes h } }
+
 /-- Definitional unfolding of `ContinuousGeneratedByCat.changeProbesFunctor`. -/
 theorem changeProbesFunctor_def (h : ∀ i, IsGeneratedBy X' (X i)) :
     changeProbesFunctor.{v} h =
       { obj := fun A ↦ ContinuousGeneratedByCat.of A
         map := fun g ↦ { hom := g.hom.changeProbes h } } := rfl
+
 /-- Pointwise action of `ContinuousGeneratedByCat.changeProbesFunctor` on morphisms. -/
 @[simp, grind =] theorem changeProbesFunctor_map_apply
     (h : ∀ i, IsGeneratedBy X' (X i)) {A B : ContinuousGeneratedByCat.{v} X'} (g : A ⟶ B) (a : A) :
     (changeProbesFunctor.{v} h).map g a = g a := rfl
+
 /-- `ContinuousGeneratedByCat.changeProbesFunctor` is faithful. -/
 instance instFaithfulChangeProbesFunctor (h : ∀ i, IsGeneratedBy X' (X i)) :
     (changeProbesFunctor.{v} h).Faithful where
@@ -126,20 +137,25 @@ namespace GeneratedByTopCat
 /-- Full and faithful inclusion functor `GeneratedByTopCat X ⥤ GeneratedByTopCat X'`. -/
 def changeProbesFunctor (h : ∀ i, IsGeneratedBy X' (X i)) :
     GeneratedByTopCat.{v} X ⥤ GeneratedByTopCat.{v} X' := ObjectProperty.ιOfLE fun _ hA ↦ hA.trans h
+
 /-- Definitional unfolding of `GeneratedByTopCat.changeProbesFunctor`. -/
 theorem changeProbesFunctor_def (h : ∀ i, IsGeneratedBy X' (X i)) :
     changeProbesFunctor.{v} h = ObjectProperty.ιOfLE fun _ hA ↦ hA.trans h := rfl
+
 /-- Underlying `TopCat` object of `GeneratedByTopCat.changeProbesFunctor`. -/
 @[simp] theorem changeProbesFunctor_obj_obj (h : ∀ i, IsGeneratedBy X' (X i))
     (A : GeneratedByTopCat.{v} X) : ((changeProbesFunctor.{v} h).obj A).obj = A.obj := rfl
+
 /-- Underlying `TopCat` morphism of `GeneratedByTopCat.changeProbesFunctor`. -/
 @[simp] theorem changeProbesFunctor_map_hom (h : ∀ i, IsGeneratedBy X' (X i))
     {A B : GeneratedByTopCat.{v} X} (f : A ⟶ B) :
     ((changeProbesFunctor.{v} h).map f).hom = f.hom := rfl
+
 /-- `GeneratedByTopCat.changeProbesFunctor` is full. -/
 instance instFullChangeProbesFunctor (h : ∀ i, IsGeneratedBy X' (X i)) :
     (changeProbesFunctor.{v} h).Full :=
   inferInstanceAs (ObjectProperty.ιOfLE _).Full
+
 /-- `GeneratedByTopCat.changeProbesFunctor` is faithful. -/
 instance instFaithfulChangeProbesFunctor (h : ∀ i, IsGeneratedBy X' (X i)) :
     (changeProbesFunctor.{v} h).Faithful :=
@@ -150,6 +166,7 @@ end GeneratedByTopCat
 theorem TopologicalSpace.generatedBy_eq_generatedBy (h₁ : ∀ i, IsGeneratedBy X' (X i))
     (h₂ : ∀ j, IsGeneratedBy X (X' j)) : generatedBy X (Y := Y) = generatedBy X' (Y := Y) :=
   le_antisymm (generatedBy_le_generatedBy h₁) (generatedBy_le_generatedBy h₂)
+
 /-- Homeomorphism `WithGeneratedByTopology X Y ≃ₜ WithGeneratedByTopology X' Y` induced by
 generation-equivalent probe families. -/
 def Topology.WithGeneratedByTopology.changeProbesHomeomorph (h₁ : ∀ i, IsGeneratedBy X' (X i))
@@ -157,36 +174,43 @@ def Topology.WithGeneratedByTopology.changeProbesHomeomorph (h₁ : ∀ i, IsGen
     WithGeneratedByTopology X Y ≃ₜ WithGeneratedByTopology X' Y :=
   { toFun := changeProbes h₁, invFun := changeProbes h₂,
     left_inv := fun _ ↦ by simp, right_inv := fun _ ↦ by simp }
+
 /-- Definitional unfolding of `Topology.WithGeneratedByTopology.changeProbesHomeomorph`. -/
 theorem Topology.WithGeneratedByTopology.changeProbesHomeomorph_def
     (h₁ : ∀ i, IsGeneratedBy X' (X i)) (h₂ : ∀ j, IsGeneratedBy X (X' j)) :
     changeProbesHomeomorph (Y := Y) h₁ h₂ =
       { toFun := changeProbes h₁, invFun := changeProbes h₂,
         left_inv := fun _ ↦ by simp, right_inv := fun _ ↦ by simp } := rfl
+
 /-- Forward evaluation of `Topology.WithGeneratedByTopology.changeProbesHomeomorph`. -/
 @[simp, grind =] theorem Topology.WithGeneratedByTopology.changeProbesHomeomorph_apply
     (h₁ : ∀ i, IsGeneratedBy X' (X i)) (h₂ : ∀ j, IsGeneratedBy X (X' j))
     (y : WithGeneratedByTopology X Y) : changeProbesHomeomorph h₁ h₂ y = changeProbes h₁ y := rfl
+
 /-- Inverse evaluation of `Topology.WithGeneratedByTopology.changeProbesHomeomorph`. -/
 @[simp, grind =] theorem Topology.WithGeneratedByTopology.changeProbesHomeomorph_symm_apply
     (h₁ : ∀ i, IsGeneratedBy X' (X i)) (h₂ : ∀ j, IsGeneratedBy X (X' j))
     (y : WithGeneratedByTopology X' Y) :
     (changeProbesHomeomorph h₁ h₂).symm y = changeProbes h₂ y := rfl
+
 /-- Generation-equivalent probe families have the same probe-continuous maps `Y → Z`. -/
 theorem Topology.continuousGeneratedBy_iff_of_forall_isGeneratedBy
     (h₁ : ∀ i, IsGeneratedBy X' (X i)) (h₂ : ∀ j, IsGeneratedBy X (X' j)) {g : Y → Z} :
     ContinuousGeneratedBy X g ↔ ContinuousGeneratedBy X' g :=
   ⟨fun hg ↦ hg.of_forall_isGeneratedBy h₂, fun hg ↦ hg.of_forall_isGeneratedBy h₁⟩
+
 /-- Generation-equivalent probe families generate the exact same topological spaces. -/
 theorem Topology.isGeneratedBy_iff_of_forall_isGeneratedBy (h₁ : ∀ i, IsGeneratedBy X' (X i))
     (h₂ : ∀ j, IsGeneratedBy X (X' j)) : IsGeneratedBy X Y ↔ IsGeneratedBy X' Y :=
   ⟨fun hY ↦ hY.trans h₁, fun hY ↦ hY.trans h₂⟩
+
 /-- Equivalence `GeneratedByTopCat X ≌ GeneratedByTopCat X'` for generation-equivalent probes. -/
 @[simps] def GeneratedByTopCat.changeProbesEquivalence (h₁ : ∀ i, IsGeneratedBy X' (X i))
     (h₂ : ∀ j, IsGeneratedBy X (X' j)) : GeneratedByTopCat.{v} X ≌ GeneratedByTopCat.{v} X' :=
   { functor := changeProbesFunctor h₁, inverse := changeProbesFunctor h₂,
     unitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl),
     counitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl) }
+
 /-- Definitional unfolding of `GeneratedByTopCat.changeProbesEquivalence`. -/
 theorem GeneratedByTopCat.changeProbesEquivalence_def (h₁ : ∀ i, IsGeneratedBy X' (X i))
     (h₂ : ∀ j, IsGeneratedBy X (X' j)) : changeProbesEquivalence.{v} h₁ h₂ =
@@ -206,6 +230,7 @@ theorem Topology.ContinuousGeneratedBy.prodMk {T Y Z : Type*} [TopologicalSpace 
     [TopologicalSpace Y] [TopologicalSpace Z] {f : T → Y} {g : T → Z}
     (hf : ContinuousGeneratedBy X f) (hg : ContinuousGeneratedBy X g) :
     ContinuousGeneratedBy X (fun t ↦ (f t, g t)) := fun _ p ↦ (hf p).prodMk (hg p)
+
 /-- Product map of two `X`-continuous maps between Tychonoff products is `X`-continuous. -/
 theorem Topology.ContinuousGeneratedBy.prodMap {A B C D : Type*} [TopologicalSpace A]
     [TopologicalSpace B] [TopologicalSpace C] [TopologicalSpace D] {f : A → B} {g : C → D}
@@ -213,9 +238,11 @@ theorem Topology.ContinuousGeneratedBy.prodMap {A B C D : Type*} [TopologicalSpa
     ContinuousGeneratedBy X (Prod.map f g) :=
   (hf.comp continuous_fst.continuousGeneratedBy).prodMk
     (hg.comp continuous_snd.continuousGeneratedBy)
+
 /-- Pointwise extensionality for morphisms in `ContinuousGeneratedByCat X`. -/
 @[ext] theorem ContinuousGeneratedByCat.hom_ext {Y Z : ContinuousGeneratedByCat.{v} X}
     {f g : Y ⟶ Z} (h : ∀ y : Y, f y = g y) : f = g := ConcreteCategory.ext (DFunLike.ext _ _ h)
+
 /-- Homeomorphism `WithGeneratedByTopology X A ≃ₜ WithGeneratedByTopology X B` from `A ≃ₜ B`. -/
 def Topology.WithGeneratedByTopology.congrHomeomorph (X : ι → Type u)
     [∀ i, TopologicalSpace (X i)] {A : Type v} {B : Type v'}
@@ -225,11 +252,13 @@ def Topology.WithGeneratedByTopology.congrHomeomorph (X : ι → Type u)
     invFun := e.symm.continuous.continuousGeneratedBy.continuousMap,
     left_inv := fun _ ↦ (equiv (X := X)).injective (by simp),
     right_inv := fun _ ↦ (equiv (X := X)).injective (by simp) }
+
 /-- Forward evaluation of `Topology.WithGeneratedByTopology.congrHomeomorph`. -/
 @[simp, grind =] theorem Topology.WithGeneratedByTopology.congrHomeomorph_apply (X : ι → Type u)
     [∀ i, TopologicalSpace (X i)] {A : Type v} {B : Type v'}
     [TopologicalSpace A] [TopologicalSpace B] (e : A ≃ₜ B) (a : WithGeneratedByTopology X A) :
     congrHomeomorph X e a = equiv.symm (e (equiv a)) := rfl
+
 /-- Inverse evaluation of `Topology.WithGeneratedByTopology.congrHomeomorph`. -/
 @[simp, grind =] theorem Topology.WithGeneratedByTopology.congrHomeomorph_symm_apply
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] {A : Type v} {B : Type v'}
@@ -260,13 +289,16 @@ instance instMonoidalCategory :
     { hom := ContinuousGeneratedByCat.homMk Prod.fst continuous_fst.continuousGeneratedBy
       inv := ContinuousGeneratedByCat.homMk (fun y ↦ (y, PUnit.unit))
         (continuous_id.prodMk continuous_const).continuousGeneratedBy }
+
 /-- Underlying carrier of a tensor product in `ContinuousGeneratedByCat X`. -/
 @[simp, grind =] theorem tensorObj_carrier
     (Y Z : ContinuousGeneratedByCat.{v} X) :
     (Y ⊗ Z : ContinuousGeneratedByCat.{v} X).carrier = (Y × Z) := rfl
+
 /-- Underlying carrier of the tensor unit in `ContinuousGeneratedByCat X`. -/
 @[simp, grind =] theorem tensorUnit_carrier :
     (𝟙_ (ContinuousGeneratedByCat.{v} X)).carrier = PUnit.{v + 1} := rfl
+
 /-- Cartesian monoidal category structure on `ContinuousGeneratedByCat X`. -/
 instance instCartesianMonoidalCategory :
     CartesianMonoidalCategory (ContinuousGeneratedByCat.{v} X) where
@@ -280,23 +312,29 @@ instance instCartesianMonoidalCategory :
       (f.hom.prop.prodMk g.hom.prop)) (fun _ _ ↦ by ext; rfl) (fun _ _ ↦ by ext; rfl)
     (fun {_} _ _ _ hf hg ↦ by
       ext t; exact Prod.ext (ConcreteCategory.congr_hom hf t) (ConcreteCategory.congr_hom hg t))
+
 /-- Pointwise evaluation of the first product projection in `ContinuousGeneratedByCat X`. -/
 @[simp, grind =] theorem fst_apply (Y Z : ContinuousGeneratedByCat.{v} X)
     (p : Y × Z) : dsimp% (CartesianMonoidalCategory.fst Y Z : (Y ⊗ Z) ⟶ Y) p = p.1 := rfl
+
 /-- Pointwise evaluation of the second product projection in `ContinuousGeneratedByCat X`. -/
 @[simp, grind =] theorem snd_apply (Y Z : ContinuousGeneratedByCat.{v} X)
     (p : Y × Z) : dsimp% (CartesianMonoidalCategory.snd Y Z : (Y ⊗ Z) ⟶ Z) p = p.2 := rfl
+
 /-- Braided monoidal structure on `ContinuousGeneratedByCat X`. -/
 instance instBraidedCategory :
     BraidedCategory (ContinuousGeneratedByCat.{v} X) := .ofCartesianMonoidalCategory
+
 /-- Symmetric monoidal structure on `ContinuousGeneratedByCat X`. -/
 instance instSymmetricCategory :
     SymmetricCategory (ContinuousGeneratedByCat.{v} X) :=
   CartesianMonoidalCategory.toSymmetricCategory
+
 /-- `ContinuousGeneratedByCat X` is complete (`HasLimits`). -/
 instance instHasLimits :
     HasLimits (ContinuousGeneratedByCat.{v} X) :=
   Adjunction.has_limits_of_equivalence (ContinuousGeneratedByCat.toGeneratedByTopCat.{v} (X := X))
+
 /-- `ContinuousGeneratedByCat X` is cocomplete (`HasColimits`). -/
 instance instHasColimits :
     HasColimits (ContinuousGeneratedByCat.{v} X) :=
@@ -310,6 +348,7 @@ def isTerminalPUnit : IsTerminal (GeneratedByTopCat.of (X := X) PUnit.{v + 1}) :
   IsTerminal.ofUniqueHom
     (fun _ ↦ ObjectProperty.homMk (TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩))
     (fun _ _ ↦ by ext)
+
 /-- Chosen binary product fan in `GeneratedByTopCat X` with apex `Y ×_X Z`. -/
 def prodBinaryFan (Y Z : GeneratedByTopCat.{v} X) : BinaryFan Y Z :=
   BinaryFan.mk (P := GeneratedByTopCat.of (WithGeneratedByTopology X (Y × Z)))
@@ -317,6 +356,7 @@ def prodBinaryFan (Y Z : GeneratedByTopCat.{v} X) : BinaryFan Y Z :=
       continuous_fst.comp WithGeneratedByTopology.continuous_equiv⟩))
     (ObjectProperty.homMk (TopCat.ofHom ⟨Prod.snd ∘ WithGeneratedByTopology.equiv (X := X),
       continuous_snd.comp WithGeneratedByTopology.continuous_equiv⟩))
+
 /-- Limit witness for `GeneratedByTopCat.prodBinaryFan Y Z`. -/
 def prodBinaryFanIsLimit (Y Z : GeneratedByTopCat.{v} X) :
     IsLimit (prodBinaryFan Y Z) :=
@@ -338,27 +378,34 @@ def prodBinaryFanIsLimit (Y Z : GeneratedByTopCat.{v} X) :
       exact (WithGeneratedByTopology.equiv (X := X) (Y := Y × Z)).injective
         ((Prod.ext h1 h2).trans
           ((WithGeneratedByTopology.equiv (X := X) (Y := Y × Z)).apply_symm_apply _).symm))
+
 /-- Cartesian monoidal structure on `GeneratedByTopCat X` with binary product `Y ×_X Z`. -/
 instance instCartesianMonoidalCategory :
     CartesianMonoidalCategory (GeneratedByTopCat.{v} X) :=
   .ofChosenFiniteProducts ⟨_, isTerminalPUnit⟩
     (fun Y Z ↦ ⟨prodBinaryFan Y Z, prodBinaryFanIsLimit Y Z⟩)
+
 /-- Braided monoidal structure on `GeneratedByTopCat X`. -/
 instance instBraidedCategory :
     BraidedCategory (GeneratedByTopCat.{v} X) := .ofCartesianMonoidalCategory
+
 /-- Symmetric monoidal structure on `GeneratedByTopCat X`. -/
 instance instSymmetricCategory :
     SymmetricCategory (GeneratedByTopCat.{v} X) := CartesianMonoidalCategory.toSymmetricCategory
+
 /-- Underlying `TopCat` object of a tensor product in `GeneratedByTopCat X`. -/
 @[simp] theorem tensorObj_obj (Y Z : GeneratedByTopCat.{v} X) :
     (Y ⊗ Z : GeneratedByTopCat.{v} X).obj = TopCat.of (WithGeneratedByTopology X (Y × Z)) := rfl
+
 /-- Underlying `TopCat` object of the tensor unit in `GeneratedByTopCat X`. -/
 @[simp] theorem tensorUnit_obj :
     (𝟙_ (GeneratedByTopCat.{v} X)).obj = TopCat.of PUnit.{v + 1} := rfl
+
 /-- Pointwise evaluation of the first product projection in `GeneratedByTopCat X`. -/
 @[simp, grind =] theorem fst_hom_apply (Y Z : GeneratedByTopCat.{v} X)
     (p : WithGeneratedByTopology X (Y × Z)) : dsimp% (CartesianMonoidalCategory.fst Y Z).hom p =
       (WithGeneratedByTopology.equiv (X := X) (Y := Y × Z) p).1 := rfl
+
 /-- Pointwise evaluation of the second product projection in `GeneratedByTopCat X`. -/
 @[simp, grind =] theorem snd_hom_apply (Y Z : GeneratedByTopCat.{v} X)
     (p : WithGeneratedByTopology X (Y × Z)) : dsimp% (CartesianMonoidalCategory.snd Y Z).hom p =
@@ -372,6 +419,7 @@ def Topology.ContinuousMapGeneratedBy.equivContinuousMap
   { toFun := fun f ↦ ⟨f, (IsGeneratedBy.continuous_iff X f).mpr f.prop⟩,
     invFun := fun f ↦ ⟨f, f.continuous.continuousGeneratedBy⟩,
     left_inv := fun _ ↦ by ext; rfl, right_inv := fun _ ↦ by ext; rfl }
+
 /-- Definitional unfolding of `Topology.ContinuousMapGeneratedBy.equivContinuousMap`. -/
 theorem Topology.ContinuousMapGeneratedBy.equivContinuousMap_def
     {Y T : Type*} [TopologicalSpace Y] [TopologicalSpace T] [IsGeneratedBy X Y] :
@@ -379,14 +427,17 @@ theorem Topology.ContinuousMapGeneratedBy.equivContinuousMap_def
       { toFun := fun f ↦ ⟨f, (IsGeneratedBy.continuous_iff X f).mpr f.prop⟩,
         invFun := fun f ↦ ⟨f, f.continuous.continuousGeneratedBy⟩,
         left_inv := fun _ ↦ by ext; rfl, right_inv := fun _ ↦ by ext; rfl } := rfl
+
 /-- Forward evaluation of `Topology.ContinuousMapGeneratedBy.equivContinuousMap`. -/
 @[simp, grind =] theorem Topology.ContinuousMapGeneratedBy.equivContinuousMap_apply
     {Y T : Type*} [TopologicalSpace Y] [TopologicalSpace T] [IsGeneratedBy X Y]
     (f : ContinuousMapGeneratedBy X Y T) (y : Y) : equivContinuousMap (X := X) f y = f y := rfl
+
 /-- Inverse evaluation of `Topology.ContinuousMapGeneratedBy.equivContinuousMap`. -/
 @[simp, grind =] theorem Topology.ContinuousMapGeneratedBy.equivContinuousMap_symm_apply
     {Y T : Type*} [TopologicalSpace Y] [TopologicalSpace T] [IsGeneratedBy X Y]
     (f : C(Y, T)) (y : Y) : (equivContinuousMap (X := X)).symm f y = f y := rfl
+
 /-- Induced continuous map `A ×_X C → B ×_X D` between `X`-generated binary products. -/
 def Topology.WithGeneratedByTopology.prodMap {A B C D : Type*} [TopologicalSpace A]
     [TopologicalSpace B] [TopologicalSpace C] [TopologicalSpace D]
@@ -394,12 +445,14 @@ def Topology.WithGeneratedByTopology.prodMap {A B C D : Type*} [TopologicalSpace
     (hp : Continuous p) (hq : Continuous q) :
     C(WithGeneratedByTopology X (A × C), WithGeneratedByTopology X (B × D)) :=
   (hp.prodMap hq).continuousGeneratedBy.continuousMap
+
 /-- Definitional unfolding of `Topology.WithGeneratedByTopology.prodMap`. -/
 theorem Topology.WithGeneratedByTopology.prodMap_def {A B C D : Type*} [TopologicalSpace A]
     [TopologicalSpace B] [TopologicalSpace C] [TopologicalSpace D]
     (X : ι → Type u) [∀ i, TopologicalSpace (X i)] (p : A → B) (q : C → D)
     (hp : Continuous p) (hq : Continuous q) :
     prodMap X p q hp hq = (hp.prodMap hq).continuousGeneratedBy.continuousMap := rfl
+
 /-- Pointwise evaluation of `Topology.WithGeneratedByTopology.prodMap`. -/
 @[simp, grind =] theorem Topology.WithGeneratedByTopology.prodMap_apply {A B C D : Type*}
     [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace C] [TopologicalSpace D]
@@ -417,52 +470,65 @@ def ihomFunctor (Y : ContinuousGeneratedByCat.{v} X) :
     ContinuousGeneratedByCat.{v} X ⥤ ContinuousGeneratedByCat.{v} X :=
   { obj := fun Z ↦ ContinuousGeneratedByCat.of (ContinuousMapGeneratedBy X Y Z),
     map := fun g ↦ { hom := g.hom.postcomp } }
+
 /-- Definitional unfolding of `ContinuousGeneratedByCat.ihomFunctor`. -/
 theorem ihomFunctor_def (Y : ContinuousGeneratedByCat.{v} X) :
     ihomFunctor Y =
       { obj := fun Z ↦ ContinuousGeneratedByCat.of (ContinuousMapGeneratedBy X Y Z)
         map := fun g ↦ { hom := g.hom.postcomp } } := rfl
+
 /-- Underlying carrier of `(ContinuousGeneratedByCat.ihomFunctor Y).obj Z`. -/
 @[simp, grind =] theorem ihomFunctor_obj_carrier
     (Y Z : ContinuousGeneratedByCat.{v} X) :
     ((ihomFunctor Y).obj Z).carrier = ContinuousMapGeneratedBy X Y Z := rfl
+
 /-- Elements of `(ContinuousGeneratedByCat.ihomFunctor Y).obj Z` coerce to functions `Y → Z`. -/
 instance instFunLikeIhomFunctorObj
     (Y Z : ContinuousGeneratedByCat.{v} X) : FunLike ((ihomFunctor Y).obj Z) Y Z :=
   inferInstanceAs (FunLike (ContinuousMapGeneratedBy X Y Z) Y Z)
+
 /-- Pointwise action of `(ContinuousGeneratedByCat.ihomFunctor Y).map g`. -/
 @[simp, grind =] theorem ihomFunctor_map_apply
     (Y : ContinuousGeneratedByCat.{v} X) {Z₁ Z₂ : ContinuousGeneratedByCat.{v} X} (g : Z₁ ⟶ Z₂)
     (f : (ihomFunctor Y).obj Z₁) (y : Y) : dsimp% ((ihomFunctor Y).map g f) y = g (f y) := rfl
+
 /-- Currying unit `𝟭 ⟶ (Y ⊗ -) ⋙ ihomFunctor Y` on `ContinuousGeneratedByCat X`. -/
 def ihomUnit (Y : ContinuousGeneratedByCat.{v} X) :
     𝟭 (ContinuousGeneratedByCat.{v} X) ⟶ tensorLeft Y ⋙ ihomFunctor Y :=
   { app := fun _ ↦ { hom := ContinuousMapGeneratedBy.curryEquiv .id } }
+
 /-- Definitional unfolding of `ContinuousGeneratedByCat.ihomUnit`. -/
 theorem ihomUnit_def (Y : ContinuousGeneratedByCat.{v} X) :
     ihomUnit Y = { app := fun _ ↦ { hom := ContinuousMapGeneratedBy.curryEquiv .id } } := rfl
+
 /-- Pointwise evaluation of `ContinuousGeneratedByCat.ihomUnit`. -/
 @[simp, grind =] theorem ihomUnit_app_apply
     (Y Z : ContinuousGeneratedByCat.{v} X) (z : Z) (y : Y) :
     (dsimp% ((ihomUnit Y).app Z) z) y = (y, z) := rfl
+
 /-- Evaluation counit `ihomFunctor Y ⋙ (Y ⊗ -) ⟶ 𝟭` on `ContinuousGeneratedByCat X`. -/
 def ihomCounit (Y : ContinuousGeneratedByCat.{v} X) :
     ihomFunctor Y ⋙ tensorLeft Y ⟶ 𝟭 (ContinuousGeneratedByCat.{v} X) :=
   { app := fun _ ↦ { hom := ContinuousMapGeneratedBy.ev } }
+
 /-- Definitional unfolding of `ContinuousGeneratedByCat.ihomCounit`. -/
 theorem ihomCounit_def (Y : ContinuousGeneratedByCat.{v} X) :
     ihomCounit Y = { app := fun _ ↦ { hom := ContinuousMapGeneratedBy.ev } } := rfl
+
 /-- Pointwise evaluation of `ContinuousGeneratedByCat.ihomCounit`. -/
 @[simp, grind =] theorem ihomCounit_app_apply
     (Y Z : ContinuousGeneratedByCat.{v} X)
     (p : (Y ⊗ (ihomFunctor Y).obj Z : ContinuousGeneratedByCat.{v} X)) :
     dsimp% ((ihomCounit Y).app Z) p = p.2 p.1 := rfl
+
 /-- Tensor-hom adjunction `tensorLeft Y ⊣ ihomFunctor Y` on `ContinuousGeneratedByCat X`. -/
 def tensorProductAdjunction (Y : ContinuousGeneratedByCat.{v} X) :
     tensorLeft Y ⊣ ihomFunctor Y := { unit := ihomUnit Y, counit := ihomCounit Y }
+
 /-- Definitional unfolding of `ContinuousGeneratedByCat.tensorProductAdjunction`. -/
 theorem tensorProductAdjunction_def (Y : ContinuousGeneratedByCat.{v} X) :
     tensorProductAdjunction Y = { unit := ihomUnit Y, counit := ihomCounit Y } := rfl
+
 /-- **Escardó--Lawson--Simpson theorem** for $\mathbf{Top}_X$: `ContinuousGeneratedByCat X` is
 Cartesian closed (`MonoidalClosed`) when probes are locally compact with `X`-generated products. -/
 instance instMonoidalClosed :
@@ -496,6 +562,7 @@ def ContinuousMap.generatedByCurryEquiv {Y Z T : Type*} [TopologicalSpace Y]
     change WithGeneratedByTopology.equiv (WithGeneratedByTopology.equiv.symm _) =
       WithGeneratedByTopology.equiv (h z)
     rw [Equiv.apply_symm_apply]; ext; rfl
+
 /-- Definitional unfolding of `ContinuousMap.generatedByCurryEquiv`. -/
 theorem ContinuousMap.generatedByCurryEquiv_def {Y Z T : Type*} [TopologicalSpace Y]
     [TopologicalSpace Z] [TopologicalSpace T] [IsGeneratedBy X Z]
@@ -504,12 +571,14 @@ theorem ContinuousMap.generatedByCurryEquiv_def {Y Z T : Type*} [TopologicalSpac
       ContinuousMapGeneratedBy.curryEquiv
         (ContinuousMapGeneratedBy.comp ⟨g, g.continuous.continuousGeneratedBy⟩
           (WithGeneratedByTopology.equivSymmAsContinuousMapGeneratedBy X (Y × Z))) := rfl
+
 /-- Forward evaluation of `ContinuousMap.generatedByCurryEquiv`. -/
 @[simp, grind =] theorem ContinuousMap.generatedByCurryEquiv_apply_apply {Y Z T : Type*}
     [TopologicalSpace Y] [TopologicalSpace Z] [TopologicalSpace T] [IsGeneratedBy X Z]
     (g : C(WithGeneratedByTopology X (Y × Z), T)) (z : Z) (y : Y) :
     (WithGeneratedByTopology.equiv (X := X) (generatedByCurryEquiv (X := X) g z)) y =
       g ((WithGeneratedByTopology.equiv (X := X) (Y := Y × Z)).symm (y, z)) := rfl
+
 /-- Inverse evaluation of `ContinuousMap.generatedByCurryEquiv`. -/
 @[simp, grind =] theorem ContinuousMap.generatedByCurryEquiv_symm_apply {Y Z T : Type*}
     [TopologicalSpace Y] [TopologicalSpace Z] [TopologicalSpace T] [IsGeneratedBy X Z]
@@ -527,6 +596,7 @@ namespace GeneratedByTopCat
   map g := ObjectProperty.homMk (TopCat.ofHom
     ((ContinuousMapGeneratedBy.postcomp
       ⟨g.hom.hom, g.hom.hom.continuous.continuousGeneratedBy⟩).prop.continuousMap))
+
 /-- Definitional unfolding of `GeneratedByTopCat.ihomFunctor`. -/
 theorem ihomFunctor_def (Y : GeneratedByTopCat.{v} X) : ihomFunctor Y =
     { obj := fun T ↦
@@ -534,6 +604,7 @@ theorem ihomFunctor_def (Y : GeneratedByTopCat.{v} X) : ihomFunctor Y =
       map := fun g ↦ ObjectProperty.homMk (TopCat.ofHom
         ((ContinuousMapGeneratedBy.postcomp
           ⟨g.hom.hom, g.hom.hom.continuous.continuousGeneratedBy⟩).prop.continuousMap)) } := rfl
+
 /-- Pointwise evaluation of `(GeneratedByTopCat.ihomFunctor Y).map g`. -/
 @[simp, grind =] theorem ihomFunctor_map_hom_apply (Y : GeneratedByTopCat.{v} X)
     {T₁ T₂ : GeneratedByTopCat.{v} X} (g : T₁ ⟶ T₂)
@@ -542,6 +613,7 @@ theorem ihomFunctor_def (Y : GeneratedByTopCat.{v} X) : ihomFunctor Y =
       (Y := ContinuousMapGeneratedBy X Y T₂) (((ihomFunctor Y).map g).hom f)) y =
       g.hom (WithGeneratedByTopology.equiv (X := X)
         (Y := ContinuousMapGeneratedBy X Y T₁) f y) := rfl
+
 /-- Tensor-hom adjunction `tensorLeft Y ⊣ ihomFunctor Y` on `GeneratedByTopCat X`. -/
 def tensorProductAdjunction (Y : GeneratedByTopCat.{v} X) :
     tensorLeft Y ⊣ ihomFunctor Y :=
@@ -560,6 +632,7 @@ def tensorProductAdjunction (Y : GeneratedByTopCat.{v} X) :
       homEquiv_naturality_right _ _ := InducedCategory.hom_ext <| TopCat.ext fun _ ↦
         (WithGeneratedByTopology.equiv (X := X) (Y := ContinuousMapGeneratedBy X Y _)).injective
           (DFunLike.ext _ _ fun _ ↦ rfl) }
+
 /-- **Escardó--Lawson--Simpson theorem** for $\mathbf{Gen}(X)$: `GeneratedByTopCat X` is Cartesian
 closed (`MonoidalClosed`) when probes are locally compact with `X`-generated products. -/
 instance instMonoidalClosed :
@@ -599,6 +672,7 @@ theorem Topology.IsQuotientMap.withGeneratedByTopology_prodMap_id {A B C : Type*
     ((ContinuousMap.generatedByCurryEquiv (X := X)).symm ⟨h_curried, hh_cont⟩).continuous.comp
       swapBC.continuous
   exact continuous_Prop.mp hh_BC
+
 /-- **Quotient preservation for `X`-products**: if `p : A → B` and `q : C → D` are quotient maps
 between `X`-generated spaces, then `p ×_X q : A ×_X C → B ×_X D` is a quotient map. -/
 theorem Topology.IsQuotientMap.withGeneratedByTopology_prodMap {A B C D : Type*}
@@ -638,6 +712,7 @@ namespace Topology
 instance instIsGeneratedByCompHausProd (K₁ K₂ : CompHaus.{u}) :
     IsGeneratedBy (fun K : CompHaus.{u} ↦ K) (K₁ × K₂) :=
   inferInstanceAs (IsGeneratedBy (fun K : CompHaus.{u} ↦ K) (CompHaus.of (K₁ × K₂)))
+
 /-- The `CompHaus.{u}`-generated refinement of any space `Y` is `u`-compactly generated. -/
 instance instUCompactlyGeneratedSpaceWithGeneratedByTopology (Y : Type v) [TopologicalSpace Y] :
     UCompactlyGeneratedSpace.{u} (WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) Y) :=
@@ -651,18 +726,22 @@ def toGeneratedByTopCat :
   { obj := fun Y ↦
       { obj := Y.toTop, property := inferInstanceAs (IsGeneratedBy (fun K : CompHaus.{u} ↦ K) Y) },
     map := fun f ↦ ObjectProperty.homMk f.hom }
+
 /-- Definitional unfolding of `CompactlyGenerated.toGeneratedByTopCat`. -/
 theorem toGeneratedByTopCat_def : toGeneratedByTopCat.{u, w} =
     { obj := fun Y ↦
         { obj := Y.toTop,
           property := inferInstanceAs (IsGeneratedBy (fun K : CompHaus.{u} ↦ K) Y) },
       map := fun f ↦ ObjectProperty.homMk f.hom } := rfl
+
 /-- Underlying `TopCat` object of `CompactlyGenerated.toGeneratedByTopCat`. -/
 @[simp] theorem toGeneratedByTopCat_obj_obj (Y : CompactlyGenerated.{u, w}) :
     (toGeneratedByTopCat.{u, w}.obj Y).obj = Y.toTop := rfl
+
 /-- Underlying `TopCat` morphism of `CompactlyGenerated.toGeneratedByTopCat`. -/
 @[simp] theorem toGeneratedByTopCat_map_hom {Y Z : CompactlyGenerated.{u, w}} (f : Y ⟶ Z) :
     (toGeneratedByTopCat.{u, w}.map f).hom = f.hom := rfl
+
 /-- Inverse functor `GeneratedByTopCat.{w} (CompHaus.{u}) ⥤ CompactlyGenerated.{u, w}`. -/
 def fromGeneratedByTopCat :
     GeneratedByTopCat.{w} (fun K : CompHaus.{u} ↦ K) ⥤ CompactlyGenerated.{u, w} :=
@@ -670,20 +749,24 @@ def fromGeneratedByTopCat :
       { toTop := Y.obj,
         is_compactly_generated := (Topology.isGeneratedBy_compHaus_iff Y.obj).mp Y.property },
     map := fun f ↦ InducedCategory.homMk f.hom }
+
 /-- Definitional unfolding of `CompactlyGenerated.fromGeneratedByTopCat`. -/
 theorem fromGeneratedByTopCat_def : fromGeneratedByTopCat.{u, w} =
     { obj := fun Y ↦
         { toTop := Y.obj,
           is_compactly_generated := (Topology.isGeneratedBy_compHaus_iff Y.obj).mp Y.property },
       map := fun f ↦ InducedCategory.homMk f.hom } := rfl
+
 /-- Underlying `TopCat` object of `CompactlyGenerated.fromGeneratedByTopCat`. -/
 @[simp] theorem fromGeneratedByTopCat_obj_toTop
     (Y : GeneratedByTopCat.{w} (fun K : CompHaus.{u} ↦ K)) :
     (fromGeneratedByTopCat.{u, w}.obj Y).toTop = Y.obj := rfl
+
 /-- Underlying `TopCat` morphism of `CompactlyGenerated.fromGeneratedByTopCat`. -/
 @[simp] theorem fromGeneratedByTopCat_map_hom
     {Y Z : GeneratedByTopCat.{w} (fun K : CompHaus.{u} ↦ K)} (f : Y ⟶ Z) :
     (fromGeneratedByTopCat.{u, w}.map f).hom = f.hom := rfl
+
 /-- Canonical equivalence `CompactlyGenerated.{u, w} ≌ GeneratedByTopCat.{w} (CompHaus.{u})`. -/
 @[simps functor inverse] def equivGeneratedByTopCat :
     CompactlyGenerated.{u, w} ≌ GeneratedByTopCat.{w} (fun K : CompHaus.{u} ↦ K) :=
@@ -691,38 +774,48 @@ theorem fromGeneratedByTopCat_def : fromGeneratedByTopCat.{u, w} =
     unitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl),
     counitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl),
     functor_unitIso_comp := fun _ ↦ rfl }
+
 /-- Definitional unfolding of `CompactlyGenerated.equivGeneratedByTopCat`. -/
 theorem equivGeneratedByTopCat_def : equivGeneratedByTopCat.{u, w} =
     { functor := toGeneratedByTopCat.{u, w}, inverse := fromGeneratedByTopCat.{u, w},
       unitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl),
       counitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl),
       functor_unitIso_comp := fun _ ↦ rfl } := rfl
+
 /-- Coreflector functor `TopCat.{w} ⥤ CompactlyGenerated.{u, w}`. -/
 def topToCompactlyGenerated : TopCat.{w} ⥤ CompactlyGenerated.{u, w} :=
   TopCat.toGeneratedByTopCat.{w} (X := fun K : CompHaus.{u} ↦ K) ⋙ fromGeneratedByTopCat.{u, w}
+
 /-- Coreflective adjunction `compactlyGeneratedToTop ⊣ topToCompactlyGenerated`. -/
 def adj : compactlyGeneratedToTop.{u, w} ⊣ topToCompactlyGenerated.{u, w} :=
   (equivGeneratedByTopCat.{u, w}.toAdjunction.comp
     (GeneratedByTopCat.adj.{w} (X := fun K : CompHaus.{u} ↦ K))).ofNatIsoLeft
     (NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl))
+
 /-- `CompactlyGenerated.{u, w}` is coreflective in `TopCat.{w}`. -/
 instance instCoreflectiveCompactlyGeneratedToTop : Coreflective compactlyGeneratedToTop.{u, w} :=
   { R := topToCompactlyGenerated.{u, w}, adj := adj.{u, w} }
+
 /-- `CompactlyGenerated.{u, w}` is complete. -/
 instance instHasLimits : HasLimits CompactlyGenerated.{u, w} :=
   hasLimits_of_coreflective compactlyGeneratedToTop.{u, w}
+
 /-- `CompactlyGenerated.{u, w}` is cocomplete. -/
 instance instHasColimits : HasColimits CompactlyGenerated.{u, w} :=
   Adjunction.has_colimits_of_equivalence equivGeneratedByTopCat.{u, w}.functor
+
 /-- Cartesian monoidal category structure on `CompactlyGenerated.{u, w}`. -/
 noncomputable instance instCartesianMonoidalCategory :
     CartesianMonoidalCategory CompactlyGenerated.{u, w} := .ofHasFiniteProducts
+
 /-- Braided monoidal structure on `CompactlyGenerated.{u, w}`. -/
 noncomputable instance instBraidedCategory : BraidedCategory CompactlyGenerated.{u, w} :=
   .ofCartesianMonoidalCategory
+
 /-- Symmetric monoidal structure on `CompactlyGenerated.{u, w}`. -/
 noncomputable instance instSymmetricCategory : SymmetricCategory CompactlyGenerated.{u, w} :=
   CartesianMonoidalCategory.toSymmetricCategory
+
 /-- `CompactlyGenerated.{u, w}` is Cartesian closed (`MonoidalClosed`). -/
 noncomputable instance instMonoidalClosed : MonoidalClosed CompactlyGenerated.{u, w} :=
   cartesianClosedOfEquiv equivGeneratedByTopCat.{u, w}.symm
@@ -745,6 +838,7 @@ theorem uCompactlyGeneratedSpace_prod_compHaus_right {A : Type v} [TopologicalSp
     (isQuotientMap_sigmaEvalCompHaus.{u, v} A)
   have hq' := hq.comp (Homeomorph.sigmaProdDistrib).symm.isQuotientMap
   exact (isGeneratedBy_compHaus_iff (A × K)).mp (hq'.isGeneratedBy (X := fun M : CompHaus.{u} ↦ M))
+
 /-- **Whitehead--Day--Kelly product theorem** (probe step, left): `K × A` is `u`-compactly
 generated for `A` `u`-compactly generated and `K : CompHaus.{u}`. -/
 theorem uCompactlyGeneratedSpace_prod_compHaus_left {A : Type v} [TopologicalSpace A]
@@ -752,16 +846,19 @@ theorem uCompactlyGeneratedSpace_prod_compHaus_left {A : Type v} [TopologicalSpa
   have : UCompactlyGeneratedSpace.{u} (A × K) := uCompactlyGeneratedSpace_prod_compHaus_right K
   exact (isGeneratedBy_compHaus_iff (K × A)).mp
     ((Homeomorph.prodComm A K).isQuotientMap.isGeneratedBy (X := fun M : CompHaus.{u} ↦ M))
+
 /-- Unbundled compact Hausdorff version of `uCompactlyGeneratedSpace_prod_compHaus_right`. -/
 theorem uCompactlyGeneratedSpace_prod_of_compactSpace_right {A : Type v} (K : Type u)
     [TopologicalSpace A] [TopologicalSpace K] [UCompactlyGeneratedSpace.{u} A]
     [CompactSpace K] [T2Space K] : UCompactlyGeneratedSpace.{u} (A × K) :=
   uCompactlyGeneratedSpace_prod_compHaus_right (CompHaus.of K)
+
 /-- Unbundled compact Hausdorff version of `uCompactlyGeneratedSpace_prod_compHaus_left`. -/
 theorem uCompactlyGeneratedSpace_prod_of_compactSpace_left (K : Type u) {A : Type v}
     [TopologicalSpace K] [TopologicalSpace A] [CompactSpace K] [T2Space K]
     [UCompactlyGeneratedSpace.{u} A] : UCompactlyGeneratedSpace.{u} (K × A) :=
   uCompactlyGeneratedSpace_prod_compHaus_left (CompHaus.of K)
+
 /-- **Whitehead--Day--Kelly product theorem** (core-compact left factor): if `A` is core-compact and
 `u`-compactly generated, and `B` is `u`-compactly generated, then `A × B` is `u`-compactly
 generated. -/
@@ -781,6 +878,7 @@ theorem uCompactlyGeneratedSpace_prod_of_coreCompactSpace_left {A : Type v} {B :
     hqBA.isGeneratedBy (X := fun M : CompHaus.{u} ↦ M)
   exact (isGeneratedBy_compHaus_iff (A × B)).mp
     ((Homeomorph.prodComm B A).isQuotientMap.isGeneratedBy (X := fun M : CompHaus.{u} ↦ M))
+
 /-- **Whitehead--Day--Kelly product theorem** (core-compact right factor): if `A` is `u`-compactly
 generated and `B` is core-compact and `u`-compactly generated, then `A × B` is `u`-compactly
 generated. -/
@@ -793,11 +891,13 @@ theorem uCompactlyGeneratedSpace_prod_of_coreCompactSpace_right {A : Type v} {B 
     uCompactlyGeneratedSpace_prod_of_coreCompactSpace_left
   exact (isGeneratedBy_compHaus_iff (A × B)).mp
     ((Homeomorph.prodComm B A).isQuotientMap.isGeneratedBy (X := fun M : CompHaus.{u} ↦ M))
+
 /-- Same-universe specialization of Whitehead--Day--Kelly for core-compact `A`. -/
 theorem compactlyGeneratedSpace_prod_of_coreCompactSpace_left {A B : Type u}
     [TopologicalSpace A] [TopologicalSpace B]
     [PaperLib.CoreCompactSpace A] [CompactlyGeneratedSpace A] [CompactlyGeneratedSpace B] :
     CompactlyGeneratedSpace (A × B) := uCompactlyGeneratedSpace_prod_of_coreCompactSpace_left
+
 /-- Classical Whitehead theorem specialization for locally compact Hausdorff `A`. -/
 theorem compactlyGeneratedSpace_prod_of_locallyCompactSpace_t2_left {A B : Type u}
     [TopologicalSpace A] [TopologicalSpace B]
@@ -815,16 +915,19 @@ def compactlyGeneratedProductHomeomorph :
   have : UCompactlyGeneratedSpace.{u} (A × B) :=
     uCompactlyGeneratedSpace_prod_of_coreCompactSpace_left
   IsGeneratedBy.homeomorph
+
 /-- Definitional unfolding of `Topology.compactlyGeneratedProductHomeomorph`. -/
 theorem compactlyGeneratedProductHomeomorph_def :
     compactlyGeneratedProductHomeomorph.{u, v, w} A B =
       (have : UCompactlyGeneratedSpace.{u} (A × B) :=
         uCompactlyGeneratedSpace_prod_of_coreCompactSpace_left
        IsGeneratedBy.homeomorph) := rfl
+
 /-- Forward evaluation of `Topology.compactlyGeneratedProductHomeomorph`. -/
 @[simp, grind =] theorem compactlyGeneratedProductHomeomorph_apply
     (p : WithGeneratedByTopology (fun K : CompHaus.{u} ↦ K) (A × B)) :
     compactlyGeneratedProductHomeomorph.{u, v, w} A B p = WithGeneratedByTopology.equiv p := rfl
+
 /-- Inverse evaluation of `Topology.compactlyGeneratedProductHomeomorph`. -/
 @[simp, grind =] theorem compactlyGeneratedProductHomeomorph_symm_apply (p : A × B) :
     (compactlyGeneratedProductHomeomorph.{u, v, w} A B).symm p =
@@ -845,17 +948,21 @@ variable {Y : Type v} {T : Type w} [TopologicalSpace Y] [TopologicalSpace T]
 def ContinuousMap.toContinuousMapGeneratedByCompHaus (g : C(Y, T)) :
     ContinuousMapGeneratedBy (fun K : CompHaus.{u} ↦ K) Y T :=
   ⟨g, g.continuous.continuousGeneratedBy⟩
+
 /-- Definitional unfolding of `ContinuousMap.toContinuousMapGeneratedByCompHaus`. -/
 theorem ContinuousMap.toContinuousMapGeneratedByCompHaus_def (g : C(Y, T)) :
     g.toContinuousMapGeneratedByCompHaus.{u, v, w} = ⟨g, g.continuous.continuousGeneratedBy⟩ := rfl
+
 /-- Pointwise evaluation of `ContinuousMap.toContinuousMapGeneratedByCompHaus`. -/
 @[simp, grind =] theorem ContinuousMap.toContinuousMapGeneratedByCompHaus_apply (g : C(Y, T))
     (y : Y) : g.toContinuousMapGeneratedByCompHaus.{u, v, w} y = g y := rfl
+
 /-- Continuity of `ContinuousMap.toContinuousMapGeneratedByCompHaus`: `compactOpen` refines the
 initial `CompHaus.{u}`-probe topology on `C(Y, T)`. -/
 @[continuity, fun_prop] theorem ContinuousMap.continuous_toContinuousMapGeneratedByCompHaus :
     Continuous (ContinuousMap.toContinuousMapGeneratedByCompHaus.{u, v, w} (Y := Y) (T := T)) := by
   rw [ContinuousMapGeneratedBy.continuous_iff]; exact fun _ f ↦ ContinuousMap.continuous_precomp f
+
 /-- `ContinuousMap.toContinuousMapGeneratedByCompHaus` is bijective when `Y` is `u`-compactly
 generated. -/
 theorem ContinuousMap.bijective_toContinuousMapGeneratedByCompHaus
@@ -881,21 +988,25 @@ def ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift
       (ContinuousMapGeneratedBy.continuous_precomp (X := fun K : CompHaus.{u} ↦ K) (T := T) f)
     convert hpre using 1; ext g; simp [Set.MapsTo]
   continuous_invFun := ContinuousMap.continuous_toContinuousMapGeneratedByCompHaus.{u, v, w}
+
 /-- Underlying equivalence of `ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift`. -/
 theorem ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift_def
     (hlift : ∀ ⦃L : Set Y⦄, IsCompact L → ∃ (K : CompHaus.{u}) (f : C(K, Y)), Set.range f = L) :
     (homeomorphContinuousMapOfCompactLift.{u, v, w} (T := T) hlift).toEquiv =
       ContinuousMapGeneratedBy.equivContinuousMap (X := fun K : CompHaus.{u} ↦ K) := rfl
+
 /-- Forward evaluation of `ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift`. -/
 @[simp, grind =] theorem ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift_apply
     (hlift : ∀ ⦃L : Set Y⦄, IsCompact L → ∃ (K : CompHaus.{u}) (f : C(K, Y)), Set.range f = L)
     (g : ContinuousMapGeneratedBy (fun K : CompHaus.{u} ↦ K) Y T) (y : Y) :
     homeomorphContinuousMapOfCompactLift.{u, v, w} hlift g y = g y := rfl
+
 /-- Inverse evaluation of `ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift`. -/
 @[simp, grind =] theorem ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactLift_symm_apply
     (hlift : ∀ ⦃L : Set Y⦄, IsCompact L → ∃ (K : CompHaus.{u}) (f : C(K, Y)), Set.range f = L)
     (g : C(Y, T)) (y : Y) : (homeomorphContinuousMapOfCompactLift.{u, v, w} hlift).symm g y = g y :=
   rfl
+
 /-- `k`-refinement homeomorphism identifying the internal hom in `CompactlyGenerated` with
 `WithGeneratedByTopology (CompHaus.{u}) C(Y, T)`. -/
 def WithGeneratedByTopology.homeomorphContinuousMapOfCompactLift
@@ -916,11 +1027,13 @@ def ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompactT2 {Y : Type u} {T 
     have : CompactSpace L := isCompact_iff_compactSpace.mp hL
     have : T2Space L := hY hL
     exact ⟨CompHaus.of L, ⟨Subtype.val, continuous_subtype_val⟩, Subtype.range_val⟩
+
 /-- Specialization when `Y : Type u` is compactly generated and Hausdorff (`T2Space Y`). -/
 def ContinuousMapGeneratedBy.homeomorphContinuousMapOfT2 (Y : Type u) (T : Type w)
     [TopologicalSpace Y] [TopologicalSpace T] [CompactlyGeneratedSpace Y] [T2Space Y] :
     ContinuousMapGeneratedBy (fun K : CompHaus.{u} ↦ K) Y T ≃ₜ C(Y, T) :=
   homeomorphContinuousMapOfCompactT2 fun _ _ ↦ inferInstance
+
 /-- Unconditional compact-open identification when `Y : Type u` is compact Hausdorff. -/
 def ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompHaus (Y : Type u) (T : Type w)
     [TopologicalSpace Y] [TopologicalSpace T] [CompactSpace Y] [T2Space Y] :
@@ -933,6 +1046,7 @@ def ContinuousMapGeneratedBy.homeomorphContinuousMapOfCompHaus (Y : Type u) (T :
 theorem continuousGeneratedBy_punit {Y Z : Type*} [TopologicalSpace Y] [TopologicalSpace Z]
     (g : Y → Z) : ContinuousGeneratedBy (fun _ : Bool ↦ PUnit) g :=
   fun _ _ ↦ continuous_of_discreteTopology
+
 /-- The step function `x ↦ if 0 < x then 1 else 0` on `ℝ` is not `(fun _ : Bool ↦ ℝ)`-continuous. -/
 theorem not_continuousGeneratedBy_real_step :
     ¬ ContinuousGeneratedBy (fun _ : Bool ↦ ℝ) (fun x : ℝ ↦ if 0 < x then (1 : ℝ) else 0) := by
@@ -951,6 +1065,7 @@ theorem not_continuousGeneratedBy_real_step :
   rcases isClopen_iff.mp ⟨isClosed_Iic, hopen⟩ with h0 | h1
   · exact Set.notMem_empty 0 (h0 ▸ Set.mem_Iic.mpr le_rfl)
   · linarith [Set.mem_Iic.mp (h1 ▸ Set.mem_univ (1 : ℝ))]
+
 /-- Nontrivial positive witness for `ContinuousGeneratedBy`: on `ℝ`, the discontinuous step
 function is `PUnit`-continuous while failing ordinary continuity. -/
 theorem exists_nontrivial_continuousGeneratedBy_not_continuous :
@@ -959,6 +1074,7 @@ theorem exists_nontrivial_continuousGeneratedBy_not_continuous :
   ⟨ℝ, inferInstance, fun x ↦ if 0 < x then 1 else 0, inferInstance,
     continuousGeneratedBy_punit _, fun hc ↦
       not_continuousGeneratedBy_real_step hc.continuousGeneratedBy⟩
+
 /-- Nontrivial negative witness for `ContinuousGeneratedBy`: on `ℝ` with `ℝ`-probes, there exists a
 map `ℝ → ℝ` that is not probe-continuous. -/
 theorem exists_nontrivial_not_continuousGeneratedBy :

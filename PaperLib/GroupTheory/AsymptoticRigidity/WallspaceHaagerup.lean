@@ -65,17 +65,21 @@ variable {Γ E : Type*} [Group Γ] [SeminormedAddCommGroup E] [Module ℝ E]
 `c (g * h) = π g (c h) + c g` for all `g, h : Γ`. -/
 def IsLinearIsometricCocycle (π : Γ →* (E ≃ₗᵢ[ℝ] E)) (c : Γ → E) : Prop :=
   ∀ g h : Γ, c (g * h) = π g (c h) + c g
+
 /-- Definitional unfolding of `Group.IsLinearIsometricCocycle`. -/
 theorem isLinearIsometricCocycle_def (π : Γ →* (E ≃ₗᵢ[ℝ] E)) (c : Γ → E) :
     IsLinearIsometricCocycle π c = ∀ g h : Γ, c (g * h) = π g (c h) + c g := rfl
+
 /-- Unfolding characterization of `Group.IsLinearIsometricCocycle`. -/
 @[simp, grind =] theorem isLinearIsometricCocycle_iff {π : Γ →* (E ≃ₗᵢ[ℝ] E)} {c : Γ → E} :
     IsLinearIsometricCocycle π c ↔ ∀ g h : Γ, c (g * h) = π g (c h) + c g := Iff.rfl
+
 /-- Every linear-isometric $1$-cocycle vanishes at `1`: `c 1 = 0`. -/
 theorem IsLinearIsometricCocycle.map_one {π : Γ →* (E ≃ₗᵢ[ℝ] E)} {c : Γ → E}
     (hc : IsLinearIsometricCocycle π c) : c 1 = 0 := by
   have h := hc 1 1; rw [mul_one, show π 1 (c 1) = c 1 by rw [MonoidHom.map_one]; rfl] at h
   exact left_eq_add.mp h
+
 /-- Relative displacement formula `c (g⁻¹ * h) = π g⁻¹ (c h - c g)` for a $1$-cocycle. -/
 theorem IsLinearIsometricCocycle.apply_inv_mul {π : Γ →* (E ≃ₗᵢ[ℝ] E)} {c : Γ → E}
     (hc : IsLinearIsometricCocycle π c) (g h : Γ) : c (g⁻¹ * h) = π g⁻¹ (c h - c g) := by
@@ -84,15 +88,18 @@ theorem IsLinearIsometricCocycle.apply_inv_mul {π : Γ →* (E ≃ₗᵢ[ℝ] E
     change (π g⁻¹ * π g) (c (g⁻¹ * h)) = c (g⁻¹ * h)
     rw [← map_mul, inv_mul_cancel, MonoidHom.map_one]; rfl
   rw [← hcancel, eq_sub_of_add_eq h1.symm]
+
 /-- Norm identity `‖c (g⁻¹ * h)‖ = ‖c g - c h‖` for a linear-isometric $1$-cocycle. -/
 theorem IsLinearIsometricCocycle.norm_inv_mul {π : Γ →* (E ≃ₗᵢ[ℝ] E)} {c : Γ → E}
     (hc : IsLinearIsometricCocycle π c) (g h : Γ) : ‖c (g⁻¹ * h)‖ = ‖c g - c h‖ := by
   rw [hc.apply_inv_mul, LinearIsometryEquiv.norm_map, norm_sub_rev]
+
 /-- Restriction of a linear-isometric $1$-cocycle along `f : H →* Γ`. -/
 theorem IsLinearIsometricCocycle.comp_hom {H : Type*} [Group H] {π : Γ →* (E ≃ₗᵢ[ℝ] E)}
     {c : Γ → E} (hc : IsLinearIsometricCocycle π c) (f : H →* Γ) :
     IsLinearIsometricCocycle (π.comp f) (c ∘ f) := fun g h ↦ by
   simpa only [Function.comp_apply, map_mul, MonoidHom.comp_apply] using hc (f g) (f h)
+
 /-- Every coboundary `g ↦ v - π g v` (`v : E`) is a linear-isometric $1$-cocycle. -/
 theorem isLinearIsometricCocycle_sub_apply (π : Γ →* (E ≃ₗᵢ[ℝ] E)) (v : E) :
     IsLinearIsometricCocycle π (fun g ↦ v - π g v) := fun g h ↦ by
@@ -103,16 +110,20 @@ section ProperCocycle
 /-- A map `c : Γ → E` is **metrically proper** if `{g : Γ | ‖c g‖ ≤ R}` is finite for all `R`. -/
 def IsProperCocycle {Γ E : Type*} [SeminormedAddCommGroup E] (c : Γ → E) : Prop :=
   ∀ R : ℝ, {g : Γ | ‖c g‖ ≤ R}.Finite
+
 /-- Definitional unfolding of `Group.IsProperCocycle`. -/
 theorem isProperCocycle_def {Γ E : Type*} [SeminormedAddCommGroup E] (c : Γ → E) :
     IsProperCocycle c = ∀ R : ℝ, {g : Γ | ‖c g‖ ≤ R}.Finite := rfl
+
 /-- Unfolding characterization of `Group.IsProperCocycle`. -/
 @[simp, grind =] theorem isProperCocycle_iff {Γ E : Type*} [SeminormedAddCommGroup E] {c : Γ → E} :
     IsProperCocycle c ↔ ∀ R : ℝ, {g : Γ | ‖c g‖ ≤ R}.Finite := Iff.rfl
+
 /-- Metric properness pulls back along any injective map `f : H → Γ`. -/
 theorem IsProperCocycle.comp_injective {Γ H E : Type*} [SeminormedAddCommGroup E] {c : Γ → E}
     (hc : IsProperCocycle c) {f : H → Γ} (hf : Function.Injective f) :
     IsProperCocycle (c ∘ f) := fun R ↦ (hc R).preimage hf.injOn
+
 /-- `[Nontrivial]` negative witness for `Group.IsLinearIsometricCocycle`: on `Multiplicative ℤ`
 with the trivial representation on `ℝ`, `g ↦ (Multiplicative.toAdd g : ℝ) ^ 2` vanishes at `1` yet
 fails the $1$-cocycle identity. -/
@@ -123,6 +134,7 @@ theorem not_isLinearIsometricCocycle_sq_int :
   have h11 := hc (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1)
   change (((1 : ℤ) + 1 : ℤ) : ℝ) ^ 2 = ((1 : ℤ) : ℝ) ^ 2 + ((1 : ℤ) : ℝ) ^ 2 at h11
   norm_num at h11
+
 /-- `[Nontrivial]` negative witness for `Group.IsProperCocycle`: the zero map on `Multiplicative ℤ`
 into `ℝ` fails metric properness. -/
 theorem not_isProperCocycle_zero_int :
@@ -130,6 +142,7 @@ theorem not_isProperCocycle_zero_int :
   intro hprop
   have huniv : {g : Multiplicative ℤ | ‖(0 : ℝ)‖ ≤ (0 : ℝ)} = Set.univ := by ext g; simp
   exact Set.infinite_univ (huniv ▸ hprop 0)
+
 /-- **Schoenberg's Theorem for Proper Cocycles**: if `Γ` admits a metrically proper $1$-cocycle into
 a real inner product space `E`, then `Γ` has `TauCeti.HasHaagerupProperty`. -/
 theorem hasHaagerupProperty_of_proper_cocycle {Γ E : Type*} [Group Γ] [SeminormedAddCommGroup E]
@@ -185,85 +198,113 @@ namespace HalfspacePair
 /-- Pointwise scalar action on both halfspaces of a `HalfspacePair`. -/
 instance instSMul {Γ : Type*} [SMul Γ (Set X)] : SMul Γ (HalfspacePair X) where
   smul g h := ⟨g • h.left, g • h.right⟩
+
 /-- Left halfspace of a scalar-translated `HalfspacePair`. -/
 @[simp, grind =] theorem smul_left {Γ : Type*} [SMul Γ (Set X)] (g : Γ) (h : HalfspacePair X) :
     (g • h).left = g • h.left := rfl
+
 /-- Right halfspace of a scalar-translated `HalfspacePair`. -/
 @[simp, grind =] theorem smul_right {Γ : Type*} [SMul Γ (Set X)] (g : Γ) (h : HalfspacePair X) :
     (g • h).right = g • h.right := rfl
+
 /-- Pointwise multiplicative action on `HalfspacePair`. -/
 instance instMulAction {Γ : Type*} [Monoid Γ] [MulAction Γ (Set X)] : MulAction Γ (HalfspacePair X)
     where one_smul h := by ext <;> simp
           mul_smul g₁ g₂ h := by ext <;> simp [mul_smul]
+
 /-- The open left halfspace $L^\circ = X \setminus R$ of a `HalfspacePair`. -/
 def openLeft (h : HalfspacePair X) : Set X := h.rightᶜ
+
 /-- Definitional unfolding of `Wallspace.HalfspacePair.openLeft`. -/
 theorem openLeft_def (h : HalfspacePair X) : h.openLeft = h.rightᶜ := rfl
+
 /-- Membership characterization for `Wallspace.HalfspacePair.openLeft`. -/
 @[simp, grind =] theorem mem_openLeft_iff {h : HalfspacePair X} {x : X} :
     x ∈ h.openLeft ↔ x ∉ h.right := Iff.rfl
+
 /-- The open right halfspace $R^\circ = X \setminus L$ of a `HalfspacePair`. -/
 def openRight (h : HalfspacePair X) : Set X := h.leftᶜ
+
 /-- Definitional unfolding of `Wallspace.HalfspacePair.openRight`. -/
 theorem openRight_def (h : HalfspacePair X) : h.openRight = h.leftᶜ := rfl
+
 /-- Membership characterization for `Wallspace.HalfspacePair.openRight`. -/
 @[simp, grind =] theorem mem_openRight_iff {h : HalfspacePair X} {x : X} :
     x ∈ h.openRight ↔ x ∉ h.left := Iff.rfl
+
 /-- Group action equivariance of `Wallspace.HalfspacePair.openLeft`. -/
 @[simp] theorem smul_openLeft {Γ : Type*} [Group Γ] [MulAction Γ X] (g : Γ) (h : HalfspacePair X) :
     (g • h).openLeft = g • h.openLeft := by ext; simp [openLeft_def, mem_smul_set_iff_inv_smul_mem]
+
 /-- Group action equivariance of `Wallspace.HalfspacePair.openRight`. -/
 @[simp] theorem smul_openRight {Γ : Type*} [Group Γ] [MulAction Γ X] (g : Γ) (h : HalfspacePair X) :
     (g • h).openRight = g • h.openRight := by
   ext; simp [openRight_def, mem_smul_set_iff_inv_smul_mem]
+
 /-- A halfspace pair `h = (L, R)` is a **wall** (allowing betwixting) if $L \cup R = X$. -/
 def IsWall (h : HalfspacePair X) : Prop := h.left ∪ h.right = Set.univ
+
 /-- Definitional unfolding of `Wallspace.HalfspacePair.IsWall`. -/
 theorem isWall_def (h : HalfspacePair X) : h.IsWall = (h.left ∪ h.right = Set.univ) := rfl
+
 /-- Unfolding characterization of `Wallspace.HalfspacePair.IsWall`. -/
 @[simp, grind =] theorem isWall_iff {h : HalfspacePair X} :
     h.IsWall ↔ h.left ∪ h.right = Set.univ := Iff.rfl
+
 /-- In a wall, every point of `X` belongs to `left` or `right`. -/
 theorem IsWall.mem_left_or_right {h : HalfspacePair X} (hw : h.IsWall) (x : X) :
     x ∈ h.left ∨ x ∈ h.right := (Set.mem_union _ _ _).mp (hw.symm ▸ Set.mem_univ x)
+
 /-- `h = (L, R)` is a **genuine partition** if $L \cup R = X$ and $L \cap R = \emptyset$. -/
 def IsGenuinePartition (h : HalfspacePair X) : Prop :=
   h.left ∪ h.right = Set.univ ∧ Disjoint h.left h.right
+
 /-- Definitional unfolding of `Wallspace.HalfspacePair.IsGenuinePartition`. -/
 theorem isGenuinePartition_def (h : HalfspacePair X) :
     h.IsGenuinePartition = (h.left ∪ h.right = Set.univ ∧ Disjoint h.left h.right) := rfl
+
 /-- Unfolding characterization of `Wallspace.HalfspacePair.IsGenuinePartition`. -/
 @[simp, grind =] theorem isGenuinePartition_iff {h : HalfspacePair X} :
     h.IsGenuinePartition ↔ h.left ∪ h.right = Set.univ ∧ Disjoint h.left h.right := Iff.rfl
+
 /-- Every genuine partition is a wall. -/
 theorem IsGenuinePartition.isWall {h : HalfspacePair X} (hp : h.IsGenuinePartition) : h.IsWall :=
   hp.1
+
 /-- `h` **separates** `x` and `y` if one lies in `openLeft` and the other in `openRight`. -/
 def SeparatesPoints (h : HalfspacePair X) (x y : X) : Prop :=
   (x ∈ h.openLeft ∧ y ∈ h.openRight) ∨ (x ∈ h.openRight ∧ y ∈ h.openLeft)
+
 /-- Definitional unfolding of `Wallspace.HalfspacePair.SeparatesPoints`. -/
 theorem separatesPoints_def (h : HalfspacePair X) (x y : X) : h.SeparatesPoints x y =
     ((x ∈ h.openLeft ∧ y ∈ h.openRight) ∨ (x ∈ h.openRight ∧ y ∈ h.openLeft)) := rfl
+
 /-- Unfolding characterization of `Wallspace.HalfspacePair.SeparatesPoints`. -/
 @[simp, grind =] theorem separatesPoints_iff {h : HalfspacePair X} {x y : X} :
     h.SeparatesPoints x y ↔
       (x ∈ h.openLeft ∧ y ∈ h.openRight) ∨ (x ∈ h.openRight ∧ y ∈ h.openLeft) := Iff.rfl
+
 /-- Symmetry of `HalfspacePair.SeparatesPoints`. -/
 theorem SeparatesPoints.symm {h : HalfspacePair X} {x y : X} (hs : h.SeparatesPoints x y) :
     h.SeparatesPoints y x :=
   hs.elim (fun ⟨hx, hy⟩ ↦ Or.inr ⟨hy, hx⟩) (fun ⟨hx, hy⟩ ↦ Or.inl ⟨hy, hx⟩)
+
 /-- No wall separates a point from itself. -/
 theorem IsWall.not_separatesPoints_self {h : HalfspacePair X} (hw : h.IsWall) (x : X) :
     ¬ h.SeparatesPoints x x := by
   rintro (⟨hxL, hxR⟩ | ⟨hxR, hxL⟩) <;> exact (hw.mem_left_or_right x).elim hxR hxL
+
 /-- A halfspace pair `h` **betwixts** `x` if `x ∈ h.left` and `x ∈ h.right`. -/
 def BetwixtsPoint (h : HalfspacePair X) (x : X) : Prop := x ∈ h.left ∧ x ∈ h.right
+
 /-- Definitional unfolding of `Wallspace.HalfspacePair.BetwixtsPoint`. -/
 theorem betwixtsPoint_def (h : HalfspacePair X) (x : X) :
     h.BetwixtsPoint x = (x ∈ h.left ∧ x ∈ h.right) := rfl
+
 /-- Unfolding characterization of `Wallspace.HalfspacePair.BetwixtsPoint`. -/
 @[simp, grind =] theorem betwixtsPoint_iff {h : HalfspacePair X} {x : X} :
     h.BetwixtsPoint x ↔ x ∈ h.left ∧ x ∈ h.right := Iff.rfl
+
 /-- A genuine partition never betwixts any point. -/
 theorem IsGenuinePartition.not_betwixtsPoint {h : HalfspacePair X} (hp : h.IsGenuinePartition)
     (x : X) : ¬ h.BetwixtsPoint x := fun ⟨hxL, hxR⟩ ↦ Set.disjoint_left.mp hp.2 hxL hxR
@@ -278,20 +319,25 @@ finitely many walls separate any `x, y : X`, and finitely many walls betwixt any
 def IsWallspace (W : IndexedWallspace X ι) : Prop :=
   (∀ i : ι, (W.wall i).IsWall) ∧ (∀ x y : X, {i : ι | (W.wall i).SeparatesPoints x y}.Finite) ∧
     (∀ x : X, {i : ι | (W.wall i).BetwixtsPoint x}.Finite)
+
 /-- Definitional unfolding of `Wallspace.IndexedWallspace.IsWallspace`. -/
 theorem isWallspace_def (W : IndexedWallspace X ι) : W.IsWallspace =
     ((∀ i : ι, (W.wall i).IsWall) ∧ (∀ x y : X, {i : ι | (W.wall i).SeparatesPoints x y}.Finite) ∧
       (∀ x : X, {i : ι | (W.wall i).BetwixtsPoint x}.Finite)) := rfl
+
 /-- Unfolding characterization of `Wallspace.IndexedWallspace.IsWallspace`. -/
 @[simp, grind =] theorem isWallspace_iff {W : IndexedWallspace X ι} : W.IsWallspace ↔
     (∀ i : ι, (W.wall i).IsWall) ∧ (∀ x y : X, {i : ι | (W.wall i).SeparatesPoints x y}.Finite) ∧
       (∀ x : X, {i : ι | (W.wall i).BetwixtsPoint x}.Finite) := Iff.rfl
+
 /-- Every indexed pair in a wallspace with betwixting is a wall. -/
 theorem IsWallspace.isWall {W : IndexedWallspace X ι} (hW : W.IsWallspace) (i : ι) :
     (W.wall i).IsWall := hW.1 i
+
 /-- Finiteness of separating walls in a wallspace with betwixting. -/
 theorem IsWallspace.finite_separatesPoints {W : IndexedWallspace X ι} (hW : W.IsWallspace)
     (x y : X) : {i : ι | (W.wall i).SeparatesPoints x y}.Finite := hW.2.1 x y
+
 /-- Finiteness of betwixting walls in a wallspace with betwixting. -/
 theorem IsWallspace.finite_betwixtsPoint {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x : X) :
     {i : ι | (W.wall i).BetwixtsPoint x}.Finite := hW.2.2 x
@@ -299,9 +345,11 @@ end IndexedWallspace
 /-- Number $\#_W(x, y) \in \mathbb{N}$ of walls in `W` separating `x` and `y`. -/
 noncomputable def wallSeparationCount (W : IndexedWallspace X ι) (x y : X) : ℕ :=
   {i : ι | (W.wall i).SeparatesPoints x y}.ncard
+
 /-- Definitional unfolding of `Wallspace.wallSeparationCount`. -/
 theorem wallSeparationCount_def (W : IndexedWallspace X ι) (x y : X) :
     wallSeparationCount W x y = {i : ι | (W.wall i).SeparatesPoints x y}.ncard := rfl
+
 /-- Symmetry $\#_W(x, y) = \#_W(y, x)$ of the wall separation count. -/
 theorem wallSeparationCount_comm (W : IndexedWallspace X ι) (x y : X) :
     wallSeparationCount W x y = wallSeparationCount W y x := by
@@ -309,42 +357,54 @@ theorem wallSeparationCount_comm (W : IndexedWallspace X ι) (x y : X) :
       {i : ι | (W.wall i).SeparatesPoints y x} :=
     Set.ext fun _ ↦ ⟨HalfspacePair.SeparatesPoints.symm, HalfspacePair.SeparatesPoints.symm⟩
   rw [wallSeparationCount_def, wallSeparationCount_def, heq]
+
 /-- Vanishing $\#_W(x, x) = 0$ on the diagonal in any wallspace with betwixting. -/
 theorem wallSeparationCount_self {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x : X) :
     wallSeparationCount W x x = 0 := by
   have hemp : {i : ι | (W.wall i).SeparatesPoints x x} = ∅ :=
     Set.eq_empty_of_forall_notMem fun i ↦ (hW.isWall i).not_separatesPoints_self x
   rw [wallSeparationCount_def, hemp, Set.ncard_empty]
+
 /-- Oriented open halfspace $U_W(i, b) \subseteq X$ associated to `p = (i, b) : ι × Bool`. -/
 def wallOpenHalfspace (W : IndexedWallspace X ι) (p : ι × Bool) : Set X :=
   if p.2 then (W.wall p.1).openLeft else (W.wall p.1).openRight
+
 /-- Definitional unfolding of `Wallspace.wallOpenHalfspace`. -/
 theorem wallOpenHalfspace_def (W : IndexedWallspace X ι) : wallOpenHalfspace W =
     fun p ↦ if p.2 then (W.wall p.1).openLeft else (W.wall p.1).openRight := rfl
+
 /-- Evaluation of `Wallspace.wallOpenHalfspace` on an oriented wall index `p`. -/
 @[simp, grind =] theorem wallOpenHalfspace_apply (W : IndexedWallspace X ι) (p : ι × Bool) :
     wallOpenHalfspace W p = if p.2 then (W.wall p.1).openLeft else (W.wall p.1).openRight := rfl
+
 /-- Real-valued open-halfspace indicator $\mathbf{1}_{U_W(p)}(x) \in \{0, 1\}$. -/
 noncomputable def wallHalfspaceInd (W : IndexedWallspace X ι) (p : ι × Bool) (x : X) : ℝ :=
   (wallOpenHalfspace W p).indicator (fun _ ↦ 1) x
+
 /-- Definitional unfolding of `Wallspace.wallHalfspaceInd`. -/
 theorem wallHalfspaceInd_def (W : IndexedWallspace X ι) :
     wallHalfspaceInd W = fun p x ↦ (wallOpenHalfspace W p).indicator (fun _ ↦ 1) x := rfl
+
 /-- Evaluation of `Wallspace.wallHalfspaceInd` on an oriented wall index `p` and point `x`. -/
 @[simp, grind =] theorem wallHalfspaceInd_apply (W : IndexedWallspace X ι) (p : ι × Bool) (x : X) :
     wallHalfspaceInd W p x = (wallOpenHalfspace W p).indicator (fun _ ↦ 1) x := rfl
+
 /-- Difference profile $p \mapsto \mathbf{1}_{U_W(p)}(x) - \mathbf{1}_{U_W(p)}(x_0)$ at `x₀`. -/
 noncomputable def wallDiffFun (W : IndexedWallspace X ι) (x₀ x : X) (p : ι × Bool) : ℝ :=
   wallHalfspaceInd W p x - wallHalfspaceInd W p x₀
+
 /-- Definitional unfolding of `Wallspace.wallDiffFun`. -/
 theorem wallDiffFun_def (W : IndexedWallspace X ι) (x₀ x : X) :
     wallDiffFun W x₀ x = fun p ↦ wallHalfspaceInd W p x - wallHalfspaceInd W p x₀ := rfl
+
 /-- Evaluation of `Wallspace.wallDiffFun` at an oriented wall index `p`. -/
 @[simp, grind =] theorem wallDiffFun_apply (W : IndexedWallspace X ι) (x₀ x : X) (p : ι × Bool) :
     wallDiffFun W x₀ x p = wallHalfspaceInd W p x - wallHalfspaceInd W p x₀ := rfl
+
 private noncomputable def wallFiberSqSum (W : IndexedWallspace X ι) (x y : X) (i : ι) : ℝ :=
   (wallHalfspaceInd W (i, true) x - wallHalfspaceInd W (i, true) y) ^ 2 +
     (wallHalfspaceInd W (i, false) x - wallHalfspaceInd W (i, false) y) ^ 2
+
 private lemma wallFiberSqSum_props {W : IndexedWallspace X ι} {i : ι} (hw : (W.wall i).IsWall)
     (x y : X) : 0 ≤ wallFiberSqSum W x y i ∧ ((W.wall i).SeparatesPoints x y →
       ¬ (W.wall i).BetwixtsPoint x ∧ ¬ (W.wall i).BetwixtsPoint y ∧ wallFiberSqSum W x y i = 2) ∧
@@ -360,6 +420,7 @@ private lemma wallFiberSqSum_props {W : IndexedWallspace X ι} {i : ι} (hw : (W
   by_cases hxL : x ∈ (W.wall i).left <;> by_cases hxR : x ∈ (W.wall i).right <;>
   by_cases hyL : y ∈ (W.wall i).left <;> by_cases hyR : y ∈ (W.wall i).right <;>
     simp_all [Bool.forall_bool, one_add_one_eq_two]
+
 /-- In a wallspace with betwixting, `Wallspace.wallDiffFun` has finite support in `ι × Bool`. -/
 theorem finite_support_wallDiffFun {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x₀ x : X) :
     (Function.support (wallDiffFun W x₀ x)).Finite := by
@@ -368,6 +429,7 @@ theorem finite_support_wallDiffFun {W : IndexedWallspace X ι} (hW : W.IsWallspa
       finite_univ).subset fun ⟨i, b⟩ hp ↦ ⟨?_, trivial⟩
   by_contra hnot; simp only [Set.mem_union, Set.mem_ofPred, not_or] at hnot
   exact hp ((wallFiberSqSum_props (hW.isWall i) x x₀).2.2.2 hnot.1 hnot.2.1 hnot.2.2 b)
+
 /-- In a wallspace with betwixting, `Wallspace.wallDiffFun` satisfies `Memℓp · 2`. -/
 theorem memℓp_wallDiffFun {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x₀ x : X) :
     Memℓp (wallDiffFun W x₀ x) 2 := by
@@ -377,20 +439,25 @@ theorem memℓp_wallDiffFun {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x�
   rw [show wallDiffFun W x₀ x p = 0 by
     by_contra h; exact hp ((finite_support_wallDiffFun hW x₀ x).mem_toFinset.mpr h),
     norm_zero, Real.zero_rpow (by norm_num)]
+
 /-- Open-halfspace feature vector
 $\Phi_{W, x_0}(x) \in \ell^2(\iota \times \mathrm{Bool}; \mathbb{R})$. -/
 noncomputable def wallFeatureVec {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x₀ x : X) :
     lp (fun _ : ι × Bool ↦ ℝ) 2 := ⟨wallDiffFun W x₀ x, memℓp_wallDiffFun hW x₀ x⟩
+
 /-- Definitional unfolding of `Wallspace.wallFeatureVec`. -/
 theorem wallFeatureVec_def {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x₀ x : X) :
     wallFeatureVec hW x₀ x = ⟨wallDiffFun W x₀ x, memℓp_wallDiffFun hW x₀ x⟩ := rfl
+
 /-- Coordinate evaluation of `Wallspace.wallFeatureVec` at an oriented wall index `p`. -/
 @[simp, grind =] theorem wallFeatureVec_apply {W : IndexedWallspace X ι} (hW : W.IsWallspace)
     (x₀ x : X) (p : ι × Bool) : (wallFeatureVec hW x₀ x : ι × Bool → ℝ) p = wallDiffFun W x₀ x p :=
   rfl
+
 /-- The feature vector anchored at `x₀` vanishes at `x₀`. -/
 @[simp, grind =] theorem wallFeatureVec_self {W : IndexedWallspace X ι} (hW : W.IsWallspace)
     (x₀ : X) : wallFeatureVec hW x₀ x₀ = 0 := by ext p; simp
+
 private lemma norm_sub_wallFeatureVec_sq_eq_sum {W : IndexedWallspace X ι} [DecidableEq ι]
     (hW : W.IsWallspace) (x₀ x y : X) : ‖wallFeatureVec hW x₀ x - wallFeatureVec hW x₀ y‖ ^ 2 =
       ∑ i ∈ (hW.finite_separatesPoints x y).toFinset ∪
@@ -414,6 +481,7 @@ private lemma norm_sub_wallFeatureVec_sq_eq_sum {W : IndexedWallspace X ι} [Dec
       zero_pow two_ne_zero]
   rw [hnorm_sq, tsum_eq_sum hzero_out, Finset.sum_product]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [Fintype.sum_bool, hu, hu]; rfl
+
 /-- Lower $\ell^2$-norm bound $2 \, \#_W(x, y) \le \|\Phi_{W, x_0}(x) - \Phi_{W, x_0}(y)\|^2$. -/
 theorem two_mul_wallSeparationCount_le_norm_sub_wallFeatureVec_sq {W : IndexedWallspace X ι}
     (hW : W.IsWallspace) (x₀ x y : X) :
@@ -433,6 +501,7 @@ theorem two_mul_wallSeparationCount_le_norm_sub_wallFeatureVec_sq {W : IndexedWa
     _ ≤ ∑ i ∈ S ∪ ((hW.finite_betwixtsPoint x).toFinset ∪ (hW.finite_betwixtsPoint y).toFinset),
           wallFiberSqSum W x y i := Finset.sum_le_sum_of_subset_of_nonneg
             Finset.subset_union_left fun i _ _ ↦ (wallFiberSqSum_props (hW.isWall i) x y).1
+
 /-- Upper $\ell^2$-norm bound
 $\|\Phi_{W, x_0}(x) - \Phi_{W, x_0}(y)\|^2 \le 2 \, \#_W(x, y) + |B_W(x)| + |B_W(y)|$. -/
 theorem norm_sub_wallFeatureVec_sq_le {W : IndexedWallspace X ι}
@@ -466,6 +535,7 @@ theorem norm_sub_wallFeatureVec_sq_le {W : IndexedWallspace X ι}
   have hBy : ({i : ι | (W.wall i).BetwixtsPoint y}.ncard : ℝ) = By.card := mod_cast
     Set.ncard_eq_toFinset_card _ (hW.finite_betwixtsPoint y)
   rw [Finset.sum_union hdisj, hBx, hBy]; linarith
+
 /-- Exact $\ell^2$-isometry identity $\|\Phi_{W, x_0}(x) - \Phi_{W, x_0}(y)\|^2 = 2 \, \#_W(x, y)$
 whenever no wall of `W` betwixts `x` or `y`. -/
 theorem norm_sub_wallFeatureVec_sq_eq_of_not_betwixtsPoint {W : IndexedWallspace X ι}
@@ -478,6 +548,7 @@ theorem norm_sub_wallFeatureVec_sq_eq_of_not_betwixtsPoint {W : IndexedWallspace
     show {i : ι | (W.wall i).BetwixtsPoint y} = ∅ from Set.eq_empty_of_forall_notMem hy,
     Set.ncard_empty, Nat.cast_zero, add_zero, add_zero] at hup
   exact le_antisymm hup (two_mul_wallSeparationCount_le_norm_sub_wallFeatureVec_sq hW x₀ x y)
+
 /-- **Robertson–Steger / Chatterji–Niblo Kernel Theorem**: on any wallspace `W` whose walls are
 genuine partitions, $(x, y) \mapsto (\#_W(x, y) : \mathbb{R})$ satisfies
 `TauCeti.IsConditionallyNegDef`. -/
@@ -507,6 +578,7 @@ theorem memℓp_two_comp_equiv {α : Type*} (τ : α ≃ α) (u : lp (fun _ : α
   have hp : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
   memℓp_gen ((τ.summable_iff (f := fun a ↦ ‖(u : α → ℝ) a‖ ^ (2 : ℝ≥0∞).toReal)).mpr
     ((memℓp_gen_iff hp).mp u.2))
+
 /-- Surjective $\mathbb{R}$-linear isometry of `lp (fun _ : α ↦ ℝ) 2` induced by `σ.symm`. -/
 noncomputable def lpPermLinearIsometryEquiv {α : Type*} (σ : α ≃ α) :
     lp (fun _ : α ↦ ℝ) 2 ≃ₗᵢ[ℝ] lp (fun _ : α ↦ ℝ) 2 where
@@ -523,52 +595,63 @@ noncomputable def lpPermLinearIsometryEquiv {α : Type*} (σ : α ≃ α) :
     have hv := lp.norm_rpow_eq_tsum hp v; have hu := lp.norm_rpow_eq_tsum hp u
     rw [(by norm_num : (2 : ℝ≥0∞).toReal = 2), Real.rpow_two] at hv hu
     exact (hv.trans (σ.symm.tsum_eq (fun a ↦ ‖(u : α → ℝ) a‖ ^ (2 : ℝ)))).trans hu.symm
+
 /-- Definitional unfolding of `Wallspace.lpPermLinearIsometryEquiv`. -/
 theorem lpPermLinearIsometryEquiv_def {α : Type*} (σ : α ≃ α) (u : lp (fun _ : α ↦ ℝ) 2) :
     lpPermLinearIsometryEquiv σ u =
       ⟨fun a ↦ (u : α → ℝ) (σ.symm a), memℓp_two_comp_equiv σ.symm u⟩ := rfl
+
 /-- Coordinate evaluation of `Wallspace.lpPermLinearIsometryEquiv`. -/
 @[simp, grind =] theorem lpPermLinearIsometryEquiv_apply {α : Type*} (σ : α ≃ α)
     (u : lp (fun _ : α ↦ ℝ) 2) (a : α) :
     (lpPermLinearIsometryEquiv σ u : α → ℝ) a = (u : α → ℝ) (σ.symm a) := rfl
+
 /-- Orthogonal permutation representation $\pi_W$ on
 $\ell^2(\iota \times \mathrm{Bool}; \mathbb{R})$. -/
 noncomputable def wallLpRep (Γ ι : Type*) [Group Γ] [MulAction Γ (ι × Bool)] :
     Γ →* (lp (fun _ : ι × Bool ↦ ℝ) 2 ≃ₗᵢ[ℝ] lp (fun _ : ι × Bool ↦ ℝ) 2) :=
   { toFun g := lpPermLinearIsometryEquiv (MulAction.toPerm g), map_one' := by ext u p; simp
     map_mul' g₁ g₂ := by ext u p; simp [mul_inv_rev, mul_smul] }
+
 /-- Definitional unfolding of `Wallspace.wallLpRep`. -/
 theorem wallLpRep_def (Γ ι : Type*) [Group Γ] [MulAction Γ (ι × Bool)] (g : Γ) :
     wallLpRep Γ ι g = lpPermLinearIsometryEquiv (MulAction.toPerm g) := rfl
+
 /-- Coordinate evaluation of `Wallspace.wallLpRep`. -/
 @[simp, grind =] theorem wallLpRep_apply (Γ ι : Type*) [Group Γ] [MulAction Γ (ι × Bool)] (g : Γ)
     (u : lp (fun _ : ι × Bool ↦ ℝ) 2) (p : ι × Bool) :
     (wallLpRep Γ ι g u : ι × Bool → ℝ) p = (u : ι × Bool → ℝ) (g⁻¹ • p) := rfl
+
 /-- Scalar action of `Γ` on `ι × Bool` fixing the `Bool` orientation coordinate. -/
 @[instance_reducible] def wallIndexMulAction (Γ ι : Type*) [Monoid Γ] [MulAction Γ ι] :
     MulAction Γ (ι × Bool) := { smul g p := (g • p.1, p.2)
                                 one_smul p := Prod.ext (one_smul Γ p.1) rfl
                                 mul_smul g₁ g₂ p := Prod.ext (mul_smul g₁ g₂ p.1) rfl }
+
 /-- Scalar multiplication formula for `Wallspace.wallIndexMulAction`. -/
 @[simp, grind =] theorem wallIndexMulAction_smul {Γ ι : Type*} [Monoid Γ] [MulAction Γ ι]
     (g : Γ) (p : ι × Bool) :
     @SMul.smul Γ (ι × Bool) (wallIndexMulAction Γ ι).toSMul g p = (g • p.1, p.2) := rfl
+
 /-- An action of `Γ` on `X` and on `ι × Bool` is **wallspace-equivariant** on `W` if
 `g • x ∈ wallOpenHalfspace W (g • p) ↔ x ∈ wallOpenHalfspace W p` for all `g, p, x`. -/
 def IsEquivariantWallspaceAction (Γ : Type*) {X ι : Type*} [SMul Γ X] [SMul Γ (ι × Bool)]
     (W : IndexedWallspace X ι) : Prop :=
   ∀ (g : Γ) (p : ι × Bool) (x : X),
     g • x ∈ wallOpenHalfspace W (g • p) ↔ x ∈ wallOpenHalfspace W p
+
 /-- Definitional unfolding of `Wallspace.IsEquivariantWallspaceAction`. -/
 theorem isEquivariantWallspaceAction_def (Γ : Type*) {X ι : Type*} [SMul Γ X] [SMul Γ (ι × Bool)]
     (W : IndexedWallspace X ι) : IsEquivariantWallspaceAction Γ W =
       ∀ (g : Γ) (p : ι × Bool) (x : X),
         g • x ∈ wallOpenHalfspace W (g • p) ↔ x ∈ wallOpenHalfspace W p := rfl
+
 /-- Unfolding characterization of `Wallspace.IsEquivariantWallspaceAction`. -/
 @[simp, grind =] theorem isEquivariantWallspaceAction_iff {Γ X ι : Type*} [SMul Γ X]
     [SMul Γ (ι × Bool)] {W : IndexedWallspace X ι} : IsEquivariantWallspaceAction Γ W ↔
       ∀ (g : Γ) (p : ι × Bool) (x : X),
         g • x ∈ wallOpenHalfspace W (g • p) ↔ x ∈ wallOpenHalfspace W p := Iff.rfl
+
 /-- Any group action satisfying `g • W.wall i = W.wall (g • i)` induces a wallspace-equivariant
 action under `Wallspace.wallIndexMulAction`. -/
 theorem isEquivariantWallspaceAction_of_smul_wall {Γ X ι : Type*} [Group Γ] [MulAction Γ X]
@@ -580,18 +663,22 @@ theorem isEquivariantWallspaceAction_of_smul_wall {Γ X ι : Type*} [Group Γ] [
   cases b <;> simp only [wallOpenHalfspace_apply, Bool.false_eq_true, ↓reduceIte,
     ← hsmul g i, HalfspacePair.smul_openRight, HalfspacePair.smul_openLeft,
     Set.smul_mem_smul_set_iff]
+
 /-- Open-halfspace $1$-cocycle $c_{W, x_0}(g) = \Phi_{W, x_0}(g \cdot x_0)$ anchored at `x₀ : X`. -/
 noncomputable def wallCocycle (Γ : Type*) {X ι : Type*} [SMul Γ X] {W : IndexedWallspace X ι}
     (hW : W.IsWallspace) (x₀ : X) (g : Γ) : lp (fun _ : ι × Bool ↦ ℝ) 2 :=
   wallFeatureVec hW x₀ (g • x₀)
+
 /-- Definitional unfolding of `Wallspace.wallCocycle`. -/
 theorem wallCocycle_def (Γ : Type*) {X ι : Type*} [SMul Γ X] {W : IndexedWallspace X ι}
     (hW : W.IsWallspace) (x₀ : X) : wallCocycle Γ hW x₀ = fun g ↦ wallFeatureVec hW x₀ (g • x₀) :=
   rfl
+
 /-- Evaluation of `Wallspace.wallCocycle`. -/
 @[simp, grind =] theorem wallCocycle_apply (Γ : Type*) {X ι : Type*} [SMul Γ X]
     {W : IndexedWallspace X ι} (hW : W.IsWallspace) (x₀ : X) (g : Γ) :
     wallCocycle Γ hW x₀ g = wallFeatureVec hW x₀ (g • x₀) := rfl
+
 private lemma wallHalfspaceInd_smul_inv {Γ X ι : Type*} [Group Γ] [MulAction Γ X]
     [MulAction Γ (ι × Bool)] {W : IndexedWallspace X ι}
     (heq : IsEquivariantWallspaceAction Γ W) (g : Γ) (p : ι × Bool) (z : X) :
@@ -603,6 +690,7 @@ private lemma wallHalfspaceInd_smul_inv {Γ X ι : Type*} [Group Γ] [MulAction 
       Set.indicator_of_mem (hmem.mp hz)]
   · rw [wallHalfspaceInd_apply, wallHalfspaceInd_apply, Set.indicator_of_notMem hz,
       Set.indicator_of_notMem (mt hmem.mpr hz)]
+
 /-- Equivariant translation identity
 $\pi_W(g)\Phi_{W, x_0}(x) + c_{W, x_0}(g) = \Phi_{W, x_0}(g \cdot x)$. -/
 theorem wallLpRep_wallFeatureVec_add_wallCocycle {Γ X ι : Type*} [Group Γ] [MulAction Γ X]
@@ -616,6 +704,7 @@ theorem wallLpRep_wallFeatureVec_add_wallCocycle {Γ X ι : Type*} [Group Γ] [M
   rw [wallLpRep_apply, wallCocycle_apply, wallFeatureVec_apply, wallFeatureVec_apply,
     wallFeatureVec_apply, wallDiffFun_apply, wallDiffFun_apply, wallDiffFun_apply,
     wallHalfspaceInd_smul_inv heq g p x, wallHalfspaceInd_smul_inv heq g p x₀]; ring
+
 /-- `Wallspace.wallCocycle` is a linear-isometric $1$-cocycle for `Wallspace.wallLpRep`. -/
 theorem isLinearIsometricCocycle_wallCocycle {Γ X ι : Type*} [Group Γ] [MulAction Γ X]
     [MulAction Γ (ι × Bool)] {W : IndexedWallspace X ι}
@@ -624,30 +713,37 @@ theorem isLinearIsometricCocycle_wallCocycle {Γ X ι : Type*} [Group Γ] [MulAc
   rw [wallCocycle_apply, mul_smul,
     ← wallLpRep_wallFeatureVec_add_wallCocycle heq hW x₀ g₁ (g₂ • x₀),
     wallCocycle_apply, wallCocycle_apply]
+
 /-- An action of `Γ` on `X` is **wall-proper at `x₀ : X`** if
 `{g : Γ | wallSeparationCount W (g • x₀) x₀ ≤ N}` is finite for all `N : ℕ`. -/
 def IsWallProperAt (Γ : Type*) {X ι : Type*} [SMul Γ X] (W : IndexedWallspace X ι) (x₀ : X) :
     Prop := ∀ N : ℕ, {g : Γ | wallSeparationCount W (g • x₀) x₀ ≤ N}.Finite
+
 /-- Definitional unfolding of `Wallspace.IsWallProperAt`. -/
 theorem isWallProperAt_def (Γ : Type*) {X ι : Type*} [SMul Γ X] (W : IndexedWallspace X ι)
     (x₀ : X) :
     IsWallProperAt Γ W x₀ = ∀ N : ℕ, {g : Γ | wallSeparationCount W (g • x₀) x₀ ≤ N}.Finite := rfl
+
 /-- Unfolding characterization of `Wallspace.IsWallProperAt`. -/
 @[simp, grind =] theorem isWallProperAt_iff {Γ X ι : Type*} [SMul Γ X] {W : IndexedWallspace X ι}
     {x₀ : X} :
     IsWallProperAt Γ W x₀ ↔ ∀ N : ℕ, {g : Γ | wallSeparationCount W (g • x₀) x₀ ≤ N}.Finite :=
   Iff.rfl
+
 /-- An action of `Γ` on `X` is **wall-proper** on `(X, W)` if `X` is nonempty and the action is
 wall-proper at every `x₀ : X`. -/
 def IsWallProperAction (Γ : Type*) {X ι : Type*} [SMul Γ X] (W : IndexedWallspace X ι) : Prop :=
   Nonempty X ∧ ∀ x₀ : X, IsWallProperAt Γ W x₀
+
 /-- Definitional unfolding of `Wallspace.IsWallProperAction`. -/
 theorem isWallProperAction_def (Γ : Type*) {X ι : Type*} [SMul Γ X] (W : IndexedWallspace X ι) :
     IsWallProperAction Γ W = (Nonempty X ∧ ∀ x₀ : X, IsWallProperAt Γ W x₀) := rfl
+
 /-- Unfolding characterization of `Wallspace.IsWallProperAction`. -/
 @[simp, grind =] theorem isWallProperAction_iff {Γ X ι : Type*} [SMul Γ X]
     {W : IndexedWallspace X ι} :
     IsWallProperAction Γ W ↔ Nonempty X ∧ ∀ x₀ : X, IsWallProperAt Γ W x₀ := Iff.rfl
+
 /-- **Haglund–Paulin–Arzhantseva–Osajda $\ell^2$-Cocycle Properness**: wall-properness at `x₀`
 implies `Group.IsProperCocycle` of `Wallspace.wallCocycle`. -/
 theorem isProperCocycle_wallCocycle {Γ X ι : Type*} [SMul Γ X] {W : IndexedWallspace X ι}
@@ -663,6 +759,7 @@ theorem isProperCocycle_wallCocycle {Γ X ι : Type*} [SMul Γ X] {W : IndexedWa
   exact Nat.cast_le.mp ((by
     nlinarith [Nat.cast_nonneg (α := ℝ) (wallSeparationCount W (g • x₀) x₀)]
     : (wallSeparationCount W (g • x₀) x₀ : ℝ) ≤ M ^ 2).trans (Nat.le_ceil (M ^ 2)))
+
 /-- **Haglund–Paulin–Robertson–Steger–Arzhantseva–Osajda Wallspace-to-Haagerup Theorem**: any group
 `Γ` admitting a wallspace-equivariant action on `W` that is wall-proper at some `x₀ : X` has
 `TauCeti.HasHaagerupProperty`. -/
@@ -673,6 +770,7 @@ theorem hasHaagerupProperty_of_wallProperAt {Γ X ι : Type*} [Group Γ] [MulAct
   have : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   exact Group.hasHaagerupProperty_of_proper_cocycle
     (isLinearIsometricCocycle_wallCocycle heq hW x₀) (isProperCocycle_wallCocycle hW hprop)
+
 /-- Corollary under `Wallspace.IsWallProperAction`: any group acting equivariantly and wall-properly
 on a wallspace with betwixting has `TauCeti.HasHaagerupProperty`. -/
 theorem IsWallProperAction.hasHaagerupProperty {Γ X ι : Type*} [Group Γ] [MulAction Γ X]
@@ -693,16 +791,19 @@ def HasPropertyFH.{u} (G : Type u) [Group G] : Prop :=
   ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     (π : G →* (H ≃ₗᵢ[ℝ] H)) (c : G → H),
     IsLinearIsometricCocycle π c → ∃ v : H, ∀ g : G, π g v + c g = v
+
 /-- Definitional unfolding of `Group.HasPropertyFH`. -/
 theorem hasPropertyFH_def.{u} (G : Type u) [Group G] : HasPropertyFH.{u} G =
     ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       (π : G →* (H ≃ₗᵢ[ℝ] H)) (c : G → H),
       IsLinearIsometricCocycle π c → ∃ v : H, ∀ g : G, π g v + c g = v := rfl
+
 /-- Unfolding characterization of `Group.HasPropertyFH`. -/
 @[simp, grind =] theorem hasPropertyFH_iff.{u} {G : Type u} [Group G] : HasPropertyFH.{u} G ↔
     ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
       (π : G →* (H ≃ₗᵢ[ℝ] H)) (c : G → H),
       IsLinearIsometricCocycle π c → ∃ v : H, ∀ g : G, π g v + c g = v := Iff.rfl
+
 private lemma exists_unique_circumcenter {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {S : Set H} (hne : S.Nonempty)
     (hbdd : Bornology.IsBounded S) :
@@ -762,6 +863,7 @@ private lemma exists_unique_circumcenter {H : Type*} [NormedAddCommGroup H]
   have hrw : r w = R := le_antisymm ((hw z).trans_eq hrz) (csInf_le hR_bdd ⟨w, rfl⟩)
   have h0 : ‖w - z‖ ^ 2 ≤ 0 := by have h := hmid_sq w z; rw [hrw, hrz] at h; linarith
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm h0 (sq_nonneg _))))
+
 /-- **Bruhat–Tits Circumcenter Equivalence for Hilbert $1$-Cocycles**: on a complete real Hilbert
 space `H`, `c : Γ → H` admits `π g v + c g = v` iff `Set.range c` is metrically bounded. -/
 theorem exists_fixedPoint_iff_isBounded_range {Γ H : Type*} [Group Γ] [NormedAddCommGroup H]
@@ -785,6 +887,7 @@ theorem exists_fixedPoint_iff_isBounded_range {Γ H : Type*} [Group Γ] [NormedA
     · exact ⟨c (g⁻¹ * h), ⟨g⁻¹ * h, rfl⟩, by
         dsimp only; rw [← haff g (c (g⁻¹ * h)) v, ← hc g (g⁻¹ * h), mul_inv_cancel_left]⟩
     · exact ⟨c (g * h), ⟨g * h, rfl⟩, by dsimp only; rw [hc g h, haff g (c h) v]⟩
+
 /-- Characterization of `Group.HasPropertyFH` via boundedness of every linear-isometric Hilbert
 $1$-cocycle. -/
 theorem hasPropertyFH_iff_isBounded_range.{u} {G : Type u} [Group G] : HasPropertyFH.{u} G ↔
@@ -794,9 +897,11 @@ theorem hasPropertyFH_iff_isBounded_range.{u} {G : Type u} [Group G] : HasProper
   forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ forall_congr' fun _ ↦
       imp_congr_right exists_fixedPoint_iff_isBounded_range
+
 /-- Every finite group has Serre's Property $(\mathrm{FH})$. -/
 theorem hasPropertyFH_of_finite.{u} {G : Type u} [Group G] [Finite G] : HasPropertyFH.{u} G :=
   hasPropertyFH_iff_isBounded_range.mpr fun _ _ _ _ _ c _ ↦ (Set.finite_range c).isBounded
+
 /-- **Proper Cocycle vs Property $(\mathrm{FH})$ Subgroup Rigidity**: if `Γ : Type u` admits a
 metrically proper linear-isometric $1$-cocycle into a complete real Hilbert space `E : Type u`, then
 every subgroup `H : Subgroup Γ` with `HasPropertyFH.{u} H` is finite. -/
@@ -811,6 +916,7 @@ theorem finite_subgroup_of_proper_cocycle_of_hasPropertyFH.{u}
       _ ≤ ‖v‖ + ‖(π.comp H.subtype) h v‖ := norm_sub_le _ _
       _ = 2 * ‖v‖ := by rw [LinearIsometryEquiv.norm_map]; ring
   exact Set.finite_univ_iff.mp (huniv ▸ (hprop.comp_injective H.subtype_injective) (2 * ‖v‖))
+
 /-- No infinite subgroup `H : Subgroup Γ` of a group `Γ : Type u` admitting a proper Hilbert
 $1$-cocycle in `Type u` has `HasPropertyFH.{u} H`. -/
 theorem not_hasPropertyFH_of_infinite_subgroup_of_proper_cocycle.{u}
@@ -820,6 +926,7 @@ theorem not_hasPropertyFH_of_infinite_subgroup_of_proper_cocycle.{u}
     (H : Subgroup Γ) [Infinite H] : ¬ HasPropertyFH.{u} H := fun hFH ↦ by
   have : Finite H := finite_subgroup_of_proper_cocycle_of_hasPropertyFH hc hprop H hFH
   exact _root_.not_finite H
+
 /-- **Haagerup vs Kazhdan Property $(\mathrm{T})$ Subgroup Rigidity**: if `Γ : Type u` has
 `TauCeti.HasHaagerupProperty`, then every subgroup `H : Subgroup Γ` with
 `(⊤ : Subgroup H).RelativePropertyT.{u}` is finite. -/
@@ -898,6 +1005,7 @@ theorem finite_subgroup_of_hasHaagerupProperty_of_relativePropertyT_top.{u}
   by_contra hinf; have : Infinite H := not_finite_iff_infinite.mp hinf
   obtain ⟨g, hg⟩ := (hzero.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 9))).exists
   linarith [hcoeff_lb g, Set.mem_ofPred.mp hg]
+
 /-- No infinite subgroup `H : Subgroup Γ` of a group `Γ : Type u` with `TauCeti.HasHaagerupProperty`
 satisfies `(⊤ : Subgroup H).RelativePropertyT.{u}`. -/
 theorem not_relativePropertyT_top_of_infinite_subgroup_of_hasHaagerupProperty.{u}
@@ -912,35 +1020,44 @@ namespace Wallspace
 section IntCutWitnesses
 /-- The `n`-th integer cut wall `({z : ℤ | z ≤ n}, {z : ℤ | n < z})` on `ℤ`. -/
 def intCutWall (n : ℤ) : HalfspacePair ℤ := ⟨{z : ℤ | z ≤ n}, {z : ℤ | n < z}⟩
+
 /-- Left halfspace of `Wallspace.intCutWall`. -/
 @[simp, grind =] theorem intCutWall_left (n : ℤ) : (intCutWall n).left = {z : ℤ | z ≤ n} := rfl
+
 /-- Right halfspace of `Wallspace.intCutWall`. -/
 @[simp, grind =] theorem intCutWall_right (n : ℤ) : (intCutWall n).right = {z : ℤ | n < z} := rfl
+
 /-- Every `Wallspace.intCutWall n` is a genuine partition of `ℤ`. -/
 theorem isGenuinePartition_intCutWall (n : ℤ) : (intCutWall n).IsGenuinePartition :=
   ⟨Set.eq_univ_of_forall fun z ↦ le_or_gt z n,
     Set.disjoint_left.mpr fun _ hzL hzR ↦ not_lt_of_ge (Set.mem_ofPred.mp hzL)
       (Set.mem_ofPred.mp hzR)⟩
+
 /-- `[Nontrivial]` negative witness for `Wallspace.HalfspacePair.IsWall` on `ℤ`: omitting `0`
 fails the covering condition `left ∪ right = Set.univ`. -/
 theorem not_isWall_omittingZero_int :
     ¬ (⟨{z : ℤ | z < 0}, {z : ℤ | 0 < z}⟩ : HalfspacePair ℤ).IsWall := fun h ↦ by
   have hmem : (0 : ℤ) ∈ ({z : ℤ | z < 0} ∪ {z : ℤ | 0 < z}) := by rw [h]; trivial
   rcases hmem with hlt | hgt <;> exact lt_irrefl (0 : ℤ) ‹_›
+
 /-- `[Nontrivial]` negative witness for `Wallspace.HalfspacePair.IsGenuinePartition` on `ℤ`:
 overlapping closed halfspaces containing `0` fail disjointness. -/
 theorem not_isGenuinePartition_overlapping_int :
     ¬ (⟨{z : ℤ | z ≤ 0}, {z : ℤ | 0 ≤ z}⟩ : HalfspacePair ℤ).IsGenuinePartition := fun h ↦
   Set.disjoint_left.mp h.2 (show (0 : ℤ) ≤ 0 from le_rfl) (show (0 : ℤ) ≤ 0 from le_rfl)
+
 /-- The integer cut wallspace `n ↦ intCutWall n` on `ℤ` indexed by `ℤ`. -/
 def intCutWallspace : IndexedWallspace ℤ ℤ := ⟨intCutWall⟩
+
 /-- Wall projection of `Wallspace.intCutWallspace`. -/
 @[simp, grind =] theorem intCutWallspace_wall (n : ℤ) : intCutWallspace.wall n = intCutWall n := rfl
+
 private lemma separatesPoints_intCutWall_eq_Ico (x y : ℤ) :
     {n : ℤ | (intCutWallspace.wall n).SeparatesPoints x y} = Set.Ico (min x y) (max x y) := by
   ext n; simp only [Set.mem_Ico, HalfspacePair.separatesPoints_iff, HalfspacePair.mem_openLeft_iff,
     HalfspacePair.mem_openRight_iff, intCutWallspace_wall, intCutWall_left, intCutWall_right,
     Set.mem_ofPred, not_lt, not_le]; omega
+
 /-- `Wallspace.intCutWallspace` is a wallspace with betwixting on `ℤ`. -/
 theorem isWallspace_intCutWallspace : intCutWallspace.IsWallspace := by
   refine ⟨fun n ↦ (isGenuinePartition_intCutWall n).isWall, fun x y ↦ ?_, fun x ↦ ?_⟩
@@ -948,6 +1065,7 @@ theorem isWallspace_intCutWallspace : intCutWallspace.IsWallspace := by
   · rw [show {n : ℤ | (intCutWallspace.wall n).BetwixtsPoint x} = ∅ from
       Set.eq_empty_of_forall_notMem fun n ↦ (isGenuinePartition_intCutWall n).not_betwixtsPoint x]
     exact Set.finite_empty
+
 /-- `[Nontrivial]` negative witness for `Wallspace.IndexedWallspace.IsWallspace` on `ℤ`: repeating
 `intCutWall 0` over every index in `ℤ` separates `0` and `1` by infinitely many walls. -/
 theorem not_isWallspace_const_intCutWall :
@@ -960,27 +1078,33 @@ theorem not_isWallspace_const_intCutWall :
     simp [HalfspacePair.separatesPoints_iff, HalfspacePair.mem_openLeft_iff,
       HalfspacePair.mem_openRight_iff, intCutWall_left, intCutWall_right]
   exact @not_finite _ _ (Set.finite_univ_iff.mp (huniv ▸ hfin))
+
 /-- Exact wall separation count $\#_{W_{\mathbb{Z}}}(x, y) = |x - y|$ on
 `Wallspace.intCutWallspace`. -/
 theorem wallSeparationCount_intCutWallspace (x y : ℤ) :
     wallSeparationCount intCutWallspace x y = (x - y).natAbs := by
   rw [wallSeparationCount_def, separatesPoints_intCutWall_eq_Ico, ← Finset.coe_Ico,
     Set.ncard_coe_finset, Int.card_Ico]; omega
+
 /-- Additive translation action `g • z = Multiplicative.toAdd g + z` on `ℤ`. -/
 @[instance_reducible] def multiplicativeIntTransAction : MulAction (Multiplicative ℤ) ℤ where
   smul g z := Multiplicative.toAdd g + z
   one_smul z := zero_add z
   mul_smul g₁ g₂ z := add_assoc (Multiplicative.toAdd g₁) (Multiplicative.toAdd g₂) z
+
 /-- Scalar multiplication formula for `Wallspace.multiplicativeIntTransAction`. -/
 @[simp, grind =] theorem multiplicativeIntTransAction_smul (g : Multiplicative ℤ) (z : ℤ) :
     @SMul.smul (Multiplicative ℤ) ℤ multiplicativeIntTransAction.toSMul g z =
       Multiplicative.toAdd g + z := rfl
+
 /-- Trivial multiplicative action `g • x = x` of a monoid `Γ` on `α`. -/
 @[instance_reducible] def trivialMulAction (Γ α : Type*) [Monoid Γ] : MulAction Γ α :=
   { smul _ x := x, one_smul _ := rfl, mul_smul _ _ _ := rfl }
+
 /-- Scalar multiplication formula for `Wallspace.trivialMulAction`. -/
 @[simp, grind =] theorem trivialMulAction_smul {Γ α : Type*} [Monoid Γ] (g : Γ) (x : α) :
     @SMul.smul Γ α (trivialMulAction Γ α).toSMul g x = x := rfl
+
 /-- Equivariance of `Wallspace.intCutWallspace` under integer translation by `Multiplicative ℤ`. -/
 theorem isEquivariantWallspaceAction_multiplicative_int_intCutWallspace :
     @IsEquivariantWallspaceAction (Multiplicative ℤ) ℤ ℤ multiplicativeIntTransAction.toSMul
@@ -995,6 +1119,7 @@ theorem isEquivariantWallspaceAction_multiplicative_int_intCutWallspace :
   · simp only [HalfspacePair.smul_right, Set.mem_smul_set_iff_inv_smul_mem,
       intCutWallspace_wall, intCutWall_right, Set.mem_ofPred]
     change n < Multiplicative.toAdd g⁻¹ + z ↔ Multiplicative.toAdd g + n < z; rw [toAdd_inv]; omega
+
 /-- Non-vacuity witness: integer translation on `Wallspace.intCutWallspace` is wall-proper. -/
 theorem isWallProperAction_multiplicative_int_intCutWallspace :
     @IsWallProperAction (Multiplicative ℤ) ℤ ℤ multiplicativeIntTransAction.toSMul
@@ -1006,6 +1131,7 @@ theorem isWallProperAction_multiplicative_int_intCutWallspace :
     rwa [wallSeparationCount_intCutWallspace, add_sub_cancel_right] at hg'
   exact Finset.mem_coe.mpr (Finset.mem_map.mpr
     ⟨Multiplicative.toAdd g, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ofAdd_toAdd g⟩)
+
 /-- Exact squared $\ell^2$-cocycle norm $\|c_{W_{\mathbb{Z}}, 0}(g)\|_{\ell^2}^2 = 2 |g|$ on
 `Wallspace.intCutWallspace`. -/
 theorem norm_wallCocycle_intCutWallspace_sq (g : Multiplicative ℤ) :
@@ -1019,6 +1145,7 @@ theorem norm_wallCocycle_intCutWallspace_sq (g : Multiplicative ℤ) :
   rw [wallFeatureVec_self, sub_zero, wallSeparationCount_intCutWallspace, sub_zero] at hnorm
   rw [wallCocycle_apply]; change ‖wallFeatureVec isWallspace_intCutWallspace 0 (_ + 0)‖ ^ 2 = _
   rwa [add_zero]
+
 /-- Non-tautology witness: the trivial action of `Multiplicative ℤ` on `Wallspace.intCutWallspace`
 fails `Wallspace.IsWallProperAt` at `0`. -/
 theorem not_isWallProperAt_trivial_intCutWallspace :
@@ -1030,11 +1157,13 @@ theorem not_isWallProperAt_trivial_intCutWallspace :
         (@SMul.smul _ _ (trivialMulAction (Multiplicative ℤ) ℤ).toSMul g 0) 0 ≤ 0} = Set.univ := by
     ext g; simp [wallSeparationCount_intCutWallspace]
   exact @not_finite _ _ (Set.finite_univ_iff.mp (huniv ▸ hfin))
+
 /-- Non-tautology witness: the trivial action of `Multiplicative ℤ` on `Wallspace.intCutWallspace`
 fails `Wallspace.IsWallProperAction`. -/
 theorem not_isWallProperAction_trivial_intCutWallspace :
     ¬ @IsWallProperAction (Multiplicative ℤ) ℤ ℤ (trivialMulAction (Multiplicative ℤ) ℤ).toSMul
       intCutWallspace := fun ⟨_, hall⟩ ↦ not_isWallProperAt_trivial_intCutWallspace (hall 0)
+
 /-- Non-tautology witness: translating `ℤ` while fixing wall indices in `ℤ × Bool` fails
 `Wallspace.IsEquivariantWallspaceAction`. -/
 theorem not_isEquivariantWallspaceAction_shift_trivIdx_intCutWallspace :

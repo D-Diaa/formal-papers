@@ -57,7 +57,9 @@ theorem wSeq_two_mul_add_one (k : ℕ) : wSeq (2 * k + 1) = 2 ^ (k + 2) := by
   · omega
 
 @[simp, grind =] theorem wSeq_zero : wSeq 0 = 3 := by simpa using wSeq_two_mul 0
+
 @[simp, grind =] theorem wSeq_one : wSeq 1 = 4 := by simpa using wSeq_two_mul_add_one 0
+
 /-- Evaluation of `GaussianInt.wSeq` at $2$: $w_2 = 6$. -/
 theorem wSeq_two : wSeq 2 = 6 := by simpa using wSeq_two_mul 1
 

@@ -38,6 +38,7 @@ representation of `HeytingSubalgebra.regularClosure`.
 
 /-- A propositional assignment (classical valuation) over a set of propositional atoms `P`. -/
 abbrev PropAssignment (P : Type*) : Type _ := P → Bool
+
 /-- A propositional team over `P`: a set of propositional assignments `P → Bool`. -/
 abbrev PropTeam (P : Type*) : Type _ := Set (PropAssignment P)
 
@@ -55,18 +56,25 @@ def TeamModels (t : PropTeam P) : IntFormula P → Prop
 
 @[simp, grind =] lemma teamModels_var (t : PropTeam P) (p : P) :
     (var p).TeamModels t ↔ ∀ w ∈ t, w p = true := Iff.rfl
+
 @[simp, grind =] lemma teamModels_bot (t : PropTeam P) :
     (bot : IntFormula P).TeamModels t ↔ t = ∅ := Iff.rfl
+
 @[simp, grind =] lemma teamModels_and (t : PropTeam P) (ψ χ : IntFormula P) :
     (ψ.and χ).TeamModels t ↔ ψ.TeamModels t ∧ χ.TeamModels t := Iff.rfl
+
 @[simp, grind =] lemma teamModels_or (t : PropTeam P) (ψ χ : IntFormula P) :
     (ψ.or χ).TeamModels t ↔ ψ.TeamModels t ∨ χ.TeamModels t := Iff.rfl
+
 @[simp, grind =] lemma teamModels_imp (t : PropTeam P) (ψ χ : IntFormula P) :
     (ψ.imp χ).TeamModels t ↔ ∀ s ⊆ t, ψ.TeamModels s → χ.TeamModels s := Iff.rfl
+
 @[simp, grind =] lemma teamModels_top (t : PropTeam P) :
     (top : IntFormula P).TeamModels t ↔ True := by simp [top_def]
+
 lemma teamModels_neg (t : PropTeam P) (φ : IntFormula P) :
     φ.neg.TeamModels t ↔ ∀ s ⊆ t, φ.TeamModels s → s = ∅ := by simp [neg_def]
+
 @[simp, grind =] lemma teamModels_biimp (t : PropTeam P) (φ ψ : IntFormula P) :
     (φ.biimp ψ).TeamModels t ↔ ∀ s ⊆ t, (φ.TeamModels s ↔ ψ.TeamModels s) := by
   rw [biimp_def, teamModels_and, teamModels_imp, teamModels_imp]
@@ -145,20 +153,29 @@ theorem teamModels_map_iff {Q : Type*} (f : P → Q) (t : PropTeam Q) (φ : IntF
 /-- A formula is *standard* (disjunction-free) if it contains no `.or` constructor. -/
 def IsStandard : IntFormula P → Prop
   | .var _ | .bot => True | .and ψ χ | .imp ψ χ => ψ.IsStandard ∧ χ.IsStandard | .or _ _ => False
+
 lemma isStandard_def (φ : IntFormula P) :
     φ.IsStandard = match φ with
       | .var _ | .bot => True | .and ψ χ | .imp ψ χ => ψ.IsStandard ∧ χ.IsStandard
       | .or _ _ => False := by cases φ <;> rfl
+
 @[simp] lemma isStandard_var (p : P) : (var p).IsStandard := trivial
+
 @[simp] lemma isStandard_bot : (bot : IntFormula P).IsStandard := trivial
+
 @[simp, grind =] lemma isStandard_and (ψ χ : IntFormula P) :
     (ψ.and χ).IsStandard ↔ ψ.IsStandard ∧ χ.IsStandard := Iff.rfl
+
 @[simp, grind =] lemma isStandard_or (ψ χ : IntFormula P) : (ψ.or χ).IsStandard ↔ False := Iff.rfl
+
 @[simp, grind =] lemma isStandard_imp (ψ χ : IntFormula P) :
     (ψ.imp χ).IsStandard ↔ ψ.IsStandard ∧ χ.IsStandard := Iff.rfl
+
 @[simp] lemma isStandard_top : (top : IntFormula P).IsStandard := ⟨trivial, trivial⟩
+
 @[simp, grind =] lemma isStandard_neg (φ : IntFormula P) : φ.neg.IsStandard ↔ φ.IsStandard := by
   simp [neg_def]
+
 @[simp, grind =] lemma isStandard_biimp (ψ χ : IntFormula P) :
     (ψ.biimp χ).IsStandard ↔ ψ.IsStandard ∧ χ.IsStandard := by
   simp only [biimp_def, isStandard_and, isStandard_imp]; tauto
@@ -169,6 +186,7 @@ theorem IsStandard.map {Q : Type*} {φ : IntFormula P} (h : φ.IsStandard) (f : 
   induction φ with
   | var _ | bot => trivial | and _ _ ih₁ ih₂ | imp _ _ ih₁ ih₂ => exact ⟨ih₁ h.1, ih₂ h.2⟩
   | or _ _ => exact h.elim
+
 /-- Simultaneous substitution of standard formulas preserves standardness (`IsStandard`). -/
 theorem IsStandard.bind {Q : Type*} {φ : IntFormula P} (h : φ.IsStandard)
     {σ : P → IntFormula Q} (hσ : ∀ p, (σ p).IsStandard) : (φ.bind σ).IsStandard := by
@@ -225,18 +243,27 @@ variable {α : Type*}
 instance instSetLike : SetLike (TeamDownset α) (Set α) where
   coe D := D.carrier
   coe_injective D E h := by cases D; cases E; congr; exact SetLike.coe_injective h
+
 /-- Partial order on `TeamDownset α` by set inclusion. -/
 instance instPartialOrder : PartialOrder (TeamDownset α) := .ofSetLike (TeamDownset α)
+
 @[ext] lemma ext {D E : TeamDownset α} (h : ∀ t : Set α, t ∈ D ↔ t ∈ E) : D = E := SetLike.ext h
+
 lemma coe_inj {D E : TeamDownset α} : (D : Set (Set α)) = E ↔ D = E := SetLike.coe_set_eq
+
 @[simp] lemma coe_toLowerSet (D : TeamDownset α) : (D.toLowerSet : Set (Set α)) = D := rfl
+
 @[simp] lemma mem_toLowerSet {D : TeamDownset α} {t : Set α} : t ∈ D.toLowerSet ↔ t ∈ D := Iff.rfl
+
 /-- The forgetful map `TeamDownset.toLowerSet` is injective. -/
 theorem toLowerSet_injective :
     Function.Injective (toLowerSet : TeamDownset α → LowerSet (Set α)) :=
   fun _ _ h ↦ coe_inj.mp (congrArg ((↑) : LowerSet (Set α) → Set (Set α)) h)
+
 @[simp] lemma empty_mem (D : TeamDownset α) : (∅ : Set α) ∈ D := D.empty_mem'
+
 lemma lower (D : TeamDownset α) : IsLowerSet (D : Set (Set α)) := D.lower'
+
 lemma mem_of_subset {D : TeamDownset α} {s t : Set α} (ht : t ∈ D) (hst : s ⊆ t) : s ∈ D :=
   D.lower' hst ht
 
@@ -267,16 +294,22 @@ instance instCompleteLattice : CompleteLattice (TeamDownset α) where
 
 /-- Inhabited instance on `TeamDownset α` via `⊥ = {∅}`. -/
 instance instInhabited : Inhabited (TeamDownset α) := ⟨⊥⟩
+
 @[simp] lemma mem_top (t : Set α) : t ∈ (⊤ : TeamDownset α) := trivial
+
 @[simp, grind =] lemma mem_bot {t : Set α} : t ∈ (⊥ : TeamDownset α) ↔ t = ∅ := Iff.rfl
+
 @[simp, grind =] lemma mem_sup {D E : TeamDownset α} {t : Set α} :
     t ∈ D ⊔ E ↔ t ∈ D ∨ t ∈ E := Iff.rfl
+
 @[simp, grind =] lemma mem_inf {D E : TeamDownset α} {t : Set α} :
     t ∈ D ⊓ E ↔ t ∈ D ∧ t ∈ E := Iff.rfl
+
 @[simp, grind =] lemma mem_sSup {S : Set (TeamDownset α)} {t : Set α} :
     t ∈ sSup S ↔ t = ∅ ∨ ∃ D ∈ S, t ∈ D := by
   change t ∈ ({∅} ∪ ⋃ D ∈ S, (D : Set (Set α))) ↔ _
   simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_iUnion, exists_prop, SetLike.mem_coe]
+
 @[simp, grind =] lemma mem_sInf {S : Set (TeamDownset α)} {t : Set α} :
     t ∈ sInf S ↔ ∀ D ∈ S, t ∈ D := by
   change t ∈ (⋂ D ∈ S, (D : Set (Set α))) ↔ _; simp only [Set.mem_iInter, SetLike.mem_coe]
@@ -301,6 +334,7 @@ instance instHeytingAlgebra : HeytingAlgebra (TeamDownset α) where
 
 @[simp, grind =] lemma mem_himp {D E : TeamDownset α} {t : Set α} :
     t ∈ D ⇨ E ↔ ∀ s ⊆ t, s ∈ D → s ∈ E := Iff.rfl
+
 /-- Pseudocomplement characterization: `t ∈ Dᶜ` iff no singleton `{w}` (`w ∈ t`) lies in `D`. -/
 @[simp, grind =] theorem mem_compl_iff {D : TeamDownset α} {t : Set α} :
     t ∈ Dᶜ ↔ ∀ w ∈ t, ({w} : Set α) ∉ D := by
@@ -308,6 +342,7 @@ instance instHeytingAlgebra : HeytingAlgebra (TeamDownset α) where
   refine ⟨fun h w hw hwD ↦ Set.singleton_ne_empty w (h {w} (Set.singleton_subset_iff.mpr hw) hwD),
     fun h s hst hsD ↦ Set.eq_empty_iff_forall_notMem.mpr fun w hws ↦
       h w (hst hws) (D.mem_of_subset hsD (Set.singleton_subset_iff.mpr hws))⟩
+
 /-- Double pseudocomplement characterization: `t ∈ Dᶜᶜ` iff every singleton `{w}` lies in `D`. -/
 @[grind =] theorem mem_compl_compl_iff {D : TeamDownset α} {t : Set α} :
     t ∈ Dᶜᶜ ↔ ∀ w ∈ t, ({w} : Set α) ∈ D := by
@@ -316,17 +351,25 @@ instance instHeytingAlgebra : HeytingAlgebra (TeamDownset α) where
 /-- Principal flat downset `𝒫(s) = {t : Set α | t ⊆ s}` in `TeamDownset α`. -/
 def powerset (s : Set α) : TeamDownset α :=
   ⟨⟨{t : Set α | t ⊆ s}, fun _ _ hst hts ↦ hst.trans hts⟩, Set.empty_subset s⟩
+
 lemma powerset_def (s : Set α) : (powerset s : Set (Set α)) = {t : Set α | t ⊆ s} := rfl
+
 @[simp, grind =] lemma mem_powerset {s t : Set α} : t ∈ powerset s ↔ t ⊆ s := Iff.rfl
+
 @[simp] lemma powerset_empty : powerset (∅ : Set α) = ⊥ := ext fun _ ↦ Set.subset_empty_iff
+
 @[simp] lemma powerset_univ : powerset (Set.univ : Set α) = ⊤ := ext fun _ ↦ by simp
+
 @[simp] lemma powerset_inter (s t : Set α) : powerset (s ∩ t) = powerset s ⊓ powerset t :=
   ext fun _ ↦ Set.subset_inter_iff
+
 @[simp, grind =] lemma powerset_le_powerset {s t : Set α} : powerset s ≤ powerset t ↔ s ⊆ t :=
   ⟨fun h ↦ h Set.Subset.rfl, fun hst _ hr ↦ hr.trans hst⟩
+
 /-- Pseudocomplement of `powerset s` is `powerset sᶜ`. -/
 @[simp] theorem compl_powerset (s : Set α) : (powerset s)ᶜ = powerset sᶜ :=
   ext fun _ ↦ by simp [Set.subset_def]
+
 /-- Every principal downset `powerset s` is regular in `TeamDownset α`. -/
 theorem isRegular_powerset (s : Set α) : Heyting.IsRegular (powerset s) := by
   rw [Heyting.isRegular_iff, compl_powerset, compl_powerset, compl_compl]
@@ -358,8 +401,10 @@ def regularOrderIsoSet : Heyting.Regular (TeamDownset α) ≃o Set α where
     change ({w : α | ({w} : Set α) ∈ D.1} ⊆ {w : α | ({w} : Set α) ∈ E.1}) ↔ D.1 ≤ E.1
     exact ⟨fun h t ht ↦ (isRegular_iff_flat.mp E.2 t).mpr fun w hwt ↦
       h (D.1.mem_of_subset ht (Set.singleton_subset_iff.mpr hwt)), fun h _ hw ↦ h hw⟩
+
 @[simp] lemma regularOrderIsoSet_apply (D : Heyting.Regular (TeamDownset α)) :
     regularOrderIsoSet D = {w : α | ({w} : Set α) ∈ (D : TeamDownset α)} := rfl
+
 @[simp] lemma regularOrderIsoSet_symm_apply (s : Set α) :
     (regularOrderIsoSet.symm s : TeamDownset α) = powerset s := rfl
 
@@ -378,18 +423,23 @@ def orderIsoOfEquiv {β : Type*} (e : α ≃ β) : TeamDownset α ≃o TeamDowns
     refine ⟨fun h s hs ↦ ?_, fun h _ ht ↦ h ht⟩
     have heq : e.symm '' (e '' s) = s := by ext x; simp
     exact heq ▸ h (e '' s) (heq.symm ▸ hs)
+
 @[simp] lemma mem_orderIsoOfEquiv_apply {β : Type*} (e : α ≃ β) (D : TeamDownset α) (t : Set β) :
     t ∈ orderIsoOfEquiv e D ↔ e.symm '' t ∈ D := Iff.rfl
+
 @[simp] lemma mem_orderIsoOfEquiv_symm_apply {β : Type*} (e : α ≃ β) (E : TeamDownset β)
     (s : Set α) : s ∈ (orderIsoOfEquiv e).symm E ↔ e '' s ∈ E := Iff.rfl
 
 /-- Canonical negative valuation on `TeamDownset (PropAssignment P)`. -/
 def canonicalValuation (P : Type*) (p : P) : TeamDownset (PropAssignment P) :=
   powerset {w : PropAssignment P | w p = true}
+
 lemma canonicalValuation_def (P : Type*) (p : P) :
     canonicalValuation P p = powerset {w : PropAssignment P | w p = true} := rfl
+
 @[simp, grind =] lemma mem_canonicalValuation {P : Type*} (p : P) (t : PropTeam P) :
     t ∈ canonicalValuation P p ↔ ∀ w ∈ t, w p = true := Iff.rfl
+
 /-- Every value of `TeamDownset.canonicalValuation P` is regular. -/
 theorem isRegular_canonicalValuation (P : Type*) (p : P) :
     Heyting.IsRegular (canonicalValuation P p) := isRegular_powerset _
@@ -420,6 +470,7 @@ theorem heytingValid_ndAxiom (α : Type*) (k : ℕ) : HeytingValid (TeamDownset 
 /-- Finiteness of `TeamDownset α` whenever `α` is finite. -/
 instance instFinite [Finite α] : Finite (TeamDownset α) :=
   Finite.of_injective (fun D : TeamDownset α ↦ (D : Set (Set α))) SetLike.coe_injective
+
 /-- `Fintype` instance on `TeamDownset α` whenever `[Fintype α]`. -/
 noncomputable instance instFintype [Fintype α] : Fintype (TeamDownset α) :=
   Fintype.ofFinite (TeamDownset α)
@@ -445,16 +496,20 @@ theorem isRegularlyGenerated [Finite α] : Heyting.IsRegularlyGenerated (TeamDow
 def opremum [Nonempty α] : TeamDownset α :=
   ⟨⟨{t : Set α | t ≠ Set.univ}, fun _ _ hst ht heq ↦ ht (Set.eq_univ_of_subset hst heq)⟩,
     Set.empty_ne_univ⟩
+
 lemma opremum_def [Nonempty α] :
     (opremum : TeamDownset α).carrier = {t : Set α | t ≠ Set.univ} := rfl
+
 @[simp, grind =] lemma mem_opremum [Nonempty α] {t : Set α} :
     t ∈ (opremum : TeamDownset α) ↔ t ≠ Set.univ := Iff.rfl
+
 /-- For every nonempty `α`, `TeamDownset.opremum` is an opremum of `TeamDownset α`. -/
 theorem isOpremum_opremum [Nonempty α] : HeytingAlgebra.IsOpremum (opremum : TeamDownset α) :=
   ⟨lt_of_le_of_ne le_top fun heq ↦
       (show Set.univ ≠ Set.univ from mem_opremum.mp (heq ▸ mem_top Set.univ)) rfl,
     fun D hD _ ht heq ↦ hD.ne <| ext fun s ↦
       ⟨fun _ ↦ trivial, fun _ ↦ D.mem_of_subset (heq ▸ ht) (Set.subset_univ s)⟩⟩
+
 /-- Exact subdirect irreducibility criterion: `TeamDownset α` is subdirectly irreducible iff `α`
 is nonempty. -/
 theorem isSubdirectlyIrreducible_iff_nonempty :
@@ -473,14 +528,17 @@ section MedvedevBridge
 /-- Every `TeamDownset (Fin n)` is regularly generated for all `n : ℕ`. -/
 theorem _root_.isRegularlyGenerated_teamDownset_fin (n : ℕ) :
     Heyting.IsRegularlyGenerated (TeamDownset (Fin n)) := TeamDownset.isRegularlyGenerated
+
 /-- Exact subdirect irreducibility criterion for `TeamDownset (Fin n)`: holds iff `0 < n`. -/
 theorem _root_.isSubdirectlyIrreducible_teamDownset_fin_iff (n : ℕ) :
     HeytingAlgebra.IsSubdirectlyIrreducible (TeamDownset (Fin n)) ↔ 0 < n := by
   rw [TeamDownset.isSubdirectlyIrreducible_iff_nonempty, Fin.pos_iff_nonempty]
+
 /-- For every `n > 0`, `TeamDownset (Fin n)` ($Dw^+(2^n)$) is subdirectly irreducible. -/
 theorem _root_.isSubdirectlyIrreducible_teamDownset_fin {n : ℕ} (hn : 0 < n) :
     HeytingAlgebra.IsSubdirectlyIrreducible (TeamDownset (Fin n)) :=
   (isSubdirectlyIrreducible_teamDownset_fin_iff n).mpr hn
+
 /-- Boundary counterexample: `TeamDownset (Fin 0)` ($Dw^+(2^0)$) is trivial and **not** subdirectly
 irreducible. -/
 theorem _root_.not_isSubdirectlyIrreducible_teamDownset_fin_zero :
@@ -571,32 +629,40 @@ section InqB
 
 /-- Propositional inquisitive logic `inqB`: formulas supported by every team `t : PropTeam ℕ`. -/
 def inqB : Set (IntFormula ℕ) := {φ : IntFormula ℕ | ∀ t : PropTeam ℕ, φ.TeamModels t}
+
 lemma inqB_def : inqB = {φ : IntFormula ℕ | ∀ t : PropTeam ℕ, φ.TeamModels t} := rfl
+
 @[simp, grind =] lemma mem_inqB_iff {φ : IntFormula ℕ} :
     φ ∈ inqB ↔ ∀ t : PropTeam ℕ, φ.TeamModels t := Iff.rfl
 
 /-- A formula belongs to `inqB` iff it is supported by the universal team `Set.univ`. -/
 theorem mem_inqB_iff_teamModels_univ {φ : IntFormula ℕ} : φ ∈ inqB ↔ φ.TeamModels Set.univ :=
   ⟨fun h ↦ h Set.univ, fun h t ↦ h.anti (Set.subset_univ t)⟩
+
 /-- A formula belongs to `inqB` iff its evaluation under `canonicalValuation ℕ` equals `⊤`. -/
 theorem mem_inqB_iff_eval_canonicalValuation_eq_top {φ : IntFormula ℕ} :
     φ ∈ inqB ↔ φ.eval (TeamDownset.canonicalValuation ℕ) = ⊤ :=
   ⟨fun h ↦ TeamDownset.ext fun t ↦ by simp [TeamDownset.mem_eval_canonicalValuation_iff, h t],
     fun h t ↦ (TeamDownset.mem_eval_canonicalValuation_iff φ t).mp (h ▸ TeamDownset.mem_top t)⟩
+
 /-- Disjunction property of `inqB`: `φ ∨ ψ ∈ inqB ↔ φ ∈ inqB ∨ ψ ∈ inqB`. -/
 theorem inqB_disjunction_property {φ ψ : IntFormula ℕ} :
     φ.or ψ ∈ inqB ↔ φ ∈ inqB ∨ ψ ∈ inqB := by
   simp only [mem_inqB_iff_teamModels_univ, IntFormula.teamModels_or]
+
 /-- Every intuitionistically provable formula belongs to `inqB`. -/
 theorem mem_inqB_of_intProvable {φ : IntFormula ℕ} (h : IntProvable ∅ φ) : φ ∈ inqB :=
   mem_inqB_iff_eval_canonicalValuation_eq_top.mpr
     (HeytingValid.of_intProvable h (TeamDownset.canonicalValuation ℕ))
+
 /-- `ipcLogic` is contained in `inqB`. -/
 theorem ipcLogic_subset_inqB : (ipcLogic : Set (IntFormula ℕ)) ⊆ inqB :=
   fun _ h ↦ mem_inqB_of_intProvable h
+
 /-- `inqB` is closed under modus ponens. -/
 theorem inqB_mp {φ ψ : IntFormula ℕ} (h₁ : φ.imp ψ ∈ inqB) (h₂ : φ ∈ inqB) : ψ ∈ inqB :=
   fun t ↦ h₁ t t Set.Subset.rfl (h₂ t)
+
 /-- `inqB` is closed under arbitrary variable renamings `IntFormula.map`. -/
 theorem inqB_map {φ : IntFormula ℕ} (h : φ ∈ inqB) (f : ℕ → ℕ) : φ.map f ∈ inqB :=
   fun t ↦ (IntFormula.teamModels_map_iff f t φ).mpr (h _)
@@ -646,13 +712,16 @@ theorem not_closed_bind_inqB :
 def ndPosAxiom (k : ℕ) : IntFormula ℕ :=
   ((IntFormula.var 0).imp (IntFormula.bigOr (fun i ↦ IntFormula.var (i + 1)) k)).imp
     (IntFormula.bigOr (fun i ↦ (IntFormula.var 0).imp (IntFormula.var (i + 1))) k)
+
 lemma ndPosAxiom_def (k : ℕ) : ndPosAxiom k =
     ((IntFormula.var 0).imp (IntFormula.bigOr (fun i ↦ IntFormula.var (i + 1)) k)).imp
       (IntFormula.bigOr (fun i ↦ (IntFormula.var 0).imp (IntFormula.var (i + 1))) k) := rfl
+
 /-- Applying atomic negative substitution to `ndPosAxiom k` yields `ndAxiom k`. -/
 @[simp] theorem bind_neg_ndPosAxiom (k : ℕ) :
     (ndPosAxiom k).bind (fun p ↦ (IntFormula.var p).neg) = ndAxiom k := by
   simp [ndPosAxiom_def, ndAxiom_def, IntFormula.bind_bigOr]
+
 /-- Every positive `nd`-axiom `ndPosAxiom k` belongs to `inqB`. -/
 theorem ndPosAxiom_mem_inqB (k : ℕ) : ndPosAxiom k ∈ inqB := fun _ s _ hs ↦ by
   rw [IntFormula.teamModels_bigOr_iff]
@@ -732,18 +801,24 @@ variable {P : Type*}
 /-- Right-associated disjunction of a list of intuitionistic formulas. -/
 def listOr : List (IntFormula P) → IntFormula P
   | [] => .bot | [α] => α | α :: a :: as => α.or (listOr (a :: as))
+
 @[simp] lemma listOr_nil : (listOr ([] : List (IntFormula P))) = .bot := rfl
+
 @[simp] lemma listOr_singleton (α : IntFormula P) : listOr [α] = α := rfl
+
 @[simp] lemma listOr_cons_cons (α β : IntFormula P) (as : List (IntFormula P)) :
     listOr (α :: β :: as) = α.or (listOr (β :: as)) := rfl
+
 @[simp] lemma eval_listOr_cons {H : Type*} [HeytingAlgebra H] (v : P → H)
     (α : IntFormula P) (as : List (IntFormula P)) :
     (listOr (α :: as)).eval v = α.eval v ⊔ (listOr as).eval v := by
   cases as with | nil => simp | cons _ _ => rfl
+
 @[simp] lemma eval_listOr_append {H : Type*} [HeytingAlgebra H] (v : P → H)
     (l₁ l₂ : List (IntFormula P)) :
     (listOr (l₁ ++ l₂)).eval v = (listOr l₁).eval v ⊔ (listOr l₂).eval v := by
   induction l₁ with | nil => simp | cons _ _ ih => simp [List.cons_append, ih, sup_assoc]
+
 @[simp] lemma bind_listOr {Q : Type*} (σ : P → IntFormula Q) (l : List (IntFormula P)) :
     (listOr l).bind σ = listOr (l.map fun φ ↦ φ.bind σ) := by
   induction l with
@@ -754,6 +829,7 @@ def listOr : List (IntFormula P) → IntFormula P
     | cons b bs =>
       change (a.or (listOr (b :: bs))).bind σ = (a.bind σ).or (listOr ((b :: bs).map _))
       simpa using ih
+
 /-- Team semantics of `listOr l` for any nonempty list `l`. -/
 theorem teamModels_listOr_iff (t : PropTeam P) {l : List (IntFormula P)} (hl : l ≠ []) :
     (listOr l).TeamModels t ↔ ∃ α ∈ l, α.TeamModels t := by
@@ -800,10 +876,12 @@ private lemma eval_listOr_eq_bigOr_fin {H : Type*} [HeytingAlgebra H] (v : P →
 /-- Pairwise conjunction of two resolution lists: `{α ∧ β | α ∈ l₁, β ∈ l₂}`. -/
 def andResolutions (l₁ l₂ : List (IntFormula P)) : List (IntFormula P) :=
   l₁.flatMap fun α ↦ l₂.map fun β ↦ α.and β
+
 /-- Implication resolution list expanding `(⋁ l₁) → (⋁ l₂)` into standard formulas. -/
 def impResolutions : List (IntFormula P) → List (IntFormula P) → List (IntFormula P)
   | [], _ => [.top] | [α], l₂ => l₂.map fun β ↦ α.imp β
   | α :: a :: as, l₂ => andResolutions (l₂.map fun β ↦ α.imp β) (impResolutions (a :: as) l₂)
+
 /-- Constructive Ciardelli resolutions `φ.dnfResolutions`: a nonempty list of standard
 (disjunction-free) formulas equivalent in `inqB` (and under negative substitution in `ndLogic`)
 to `φ`. -/
@@ -818,6 +896,7 @@ private lemma andResolutions_ne_nil {l₁ l₂ : List (IntFormula P)} (h₁ : l�
   cases l₁ with
   | nil => exact absurd rfl h₁
   | cons _ _ => cases l₂ with | nil => exact absurd rfl h₂ | cons _ _ => simp [andResolutions]
+
 private lemma impResolutions_ne_nil {l₁ l₂ : List (IntFormula P)} (h₂ : l₂ ≠ []) :
     impResolutions l₁ l₂ ≠ [] := by
   induction l₁ with
@@ -826,6 +905,7 @@ private lemma impResolutions_ne_nil {l₁ l₂ : List (IntFormula P)} (h₂ : l�
     cases as with
     | nil => simp [impResolutions, h₂]
     | cons _ _ => exact andResolutions_ne_nil (by simp [h₂]) ih
+
 /-- `φ.dnfResolutions` is always nonempty. -/
 theorem dnfResolutions_ne_nil (φ : IntFormula P) : φ.dnfResolutions ≠ [] := by
   induction φ with
@@ -837,6 +917,7 @@ private lemma isStandard_andResolutions {l₁ l₂ : List (IntFormula P)}
     ∀ γ ∈ andResolutions l₁ l₂, γ.IsStandard := fun _ hγ ↦ by
   simp only [andResolutions, List.mem_flatMap, List.mem_map] at hγ
   rcases hγ with ⟨α, hα, β, hβ, rfl⟩; exact ⟨h₁ α hα, h₂ β hβ⟩
+
 private lemma isStandard_impResolutions {l₁ l₂ : List (IntFormula P)}
     (h₁ : ∀ α ∈ l₁, α.IsStandard) (h₂ : ∀ β ∈ l₂, β.IsStandard) :
     ∀ γ ∈ impResolutions l₁ l₂, γ.IsStandard := by
@@ -850,6 +931,7 @@ private lemma isStandard_impResolutions {l₁ l₂ : List (IntFormula P)}
     | nil => exact hmap
     | cons _ _ =>
       exact isStandard_andResolutions hmap (ih fun x hx ↦ h₁ x (List.mem_cons_of_mem a hx))
+
 /-- Every resolution in `φ.dnfResolutions` is a standard (disjunction-free) formula. -/
 theorem isStandard_of_mem_dnfResolutions {φ : IntFormula P} {α : IntFormula P}
     (hα : α ∈ φ.dnfResolutions) : α.IsStandard := by
@@ -863,6 +945,7 @@ private lemma eval_listOr_map_and {H : Type*} [HeytingAlgebra H] (v : P → H)
     (α : IntFormula P) (l : List (IntFormula P)) :
     (listOr (l.map fun β ↦ α.and β)).eval v = α.eval v ⊓ (listOr l).eval v := by
   induction l with | nil => simp | cons _ _ ih => simp [ih, inf_sup_left]
+
 private lemma eval_listOr_andResolutions {H : Type*} [HeytingAlgebra H] (v : P → H)
     (l₁ l₂ : List (IntFormula P)) :
     (listOr (andResolutions l₁ l₂)).eval v = (listOr l₁).eval v ⊓ (listOr l₂).eval v := by
@@ -871,6 +954,7 @@ private lemma eval_listOr_andResolutions {H : Type*} [HeytingAlgebra H] (v : P �
   | cons a as ih =>
     change (listOr (l₂.map (fun β ↦ a.and β) ++ andResolutions as l₂)).eval v = _
     rw [eval_listOr_append, eval_listOr_map_and, ih, eval_listOr_cons, inf_sup_right]
+
 private lemma himp_listOr_eq_of_ndAxiom {H : Type*} [HeytingAlgebra H]
     (hnd : ∀ k : ℕ, HeytingValid H (ndAxiom k))
     {v : P → H} (a : IntFormula P) (ha : Heyting.IsRegular (a.eval v))
@@ -890,6 +974,7 @@ private lemma himp_listOr_eq_of_ndAxiom {H : Type*} [HeytingAlgebra H]
   exact le_antisymm
     (Finset.sup_le fun _ hr ↦ himp_le_himp_left (Finset.le_sup (f := id) hr))
     (himp_finset_sup_le_of_ndPos (ndPos_valid_of_ndAxiom hnd) ha hSne hSreg)
+
 private lemma eval_listOr_impResolutions {H : Type*} [HeytingAlgebra H]
     (hnd : ∀ k : ℕ, HeytingValid H (ndAxiom k))
     {v : P → H} {l₁ l₂ : List (IntFormula P)} (hl₂ : l₂ ≠ [])
@@ -1133,10 +1218,12 @@ theorem dnaVariant_ndLogic_eq_inqB :
     {φ : IntFormula ℕ | φ.bind (fun p ↦ (IntFormula.var p).neg) ∈ ndLogic} = inqB :=
   dnaVariant_eq_inqB_of_ndLogic_le_of_le_mlLogic ndLogic le_rfl
     (ndLogic_le_kpLogic.trans kpLogic_le_mlLogic)
+
 /-- Negative variant of `kpLogic` equals `inqB`. -/
 theorem dnaVariant_kpLogic_eq_inqB :
     {φ : IntFormula ℕ | φ.bind (fun p ↦ (IntFormula.var p).neg) ∈ kpLogic} = inqB :=
   dnaVariant_eq_inqB_of_ndLogic_le_of_le_mlLogic kpLogic ndLogic_le_kpLogic kpLogic_le_mlLogic
+
 /-- Negative variant of `mlLogic` equals `inqB`. -/
 theorem dnaVariant_mlLogic_eq_inqB :
     {φ : IntFormula ℕ | φ.bind (fun p ↦ (IntFormula.var p).neg) ∈ mlLogic} = inqB :=
@@ -1295,6 +1382,7 @@ theorem TeamDownset.not_heytingValid_em_fin_two :
 /-- Positive witness for `IntFormula.IsStandard`: `p₀ → p₁` is standard. -/
 theorem IntFormula.isStandard_var_imp :
     ((IntFormula.var (0 : ℕ)).imp (IntFormula.var 1)).IsStandard := ⟨trivial, trivial⟩
+
 /-- Negative witness for `IntFormula.IsStandard`: `p₀ ∨ ¬p₀` is not standard. -/
 theorem IntFormula.not_isStandard_em :
     ¬ ((IntFormula.var (0 : ℕ)).or (IntFormula.var 0).neg).IsStandard := fun h ↦ h

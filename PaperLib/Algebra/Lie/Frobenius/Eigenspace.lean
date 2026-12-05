@@ -63,17 +63,21 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 /-- The `μ`-eigenspace of `ad R L (principalElement hF)` on `L`. -/
 noncomputable def principalEigenspace {F : Dual R L} (hF : IsFrobeniusFunctional F) (μ : R) :
     Submodule R L := Module.End.eigenspace (ad R L (principalElement hF)) μ
+
 /-- Definitional unfolding of `LieAlgebra.principalEigenspace`. -/
 theorem principalEigenspace_def {F : Dual R L} (hF : IsFrobeniusFunctional F) (μ : R) :
     principalEigenspace hF μ = Module.End.eigenspace (ad R L (principalElement hF)) μ := (rfl)
+
 /-- Membership characterization for `principalEigenspace`. -/
 @[simp, grind =] theorem mem_principalEigenspace_iff {F : Dual R L} (hF : IsFrobeniusFunctional F)
     {μ : R} {x : L} : x ∈ principalEigenspace hF μ ↔ ⁅principalElement hF, x⁆ = μ • x :=
   Module.End.mem_eigenspace_iff
+
 /-- The principal element lies in the `0`-eigenspace of its adjoint action. -/
 theorem principalElement_mem_principalEigenspace_zero {F : Dual R L}
     (hF : IsFrobeniusFunctional F) : principalElement hF ∈ principalEigenspace hF 0 := by
   rw [mem_principalEigenspace_iff, lie_self, zero_smul]
+
 /-- **Derivation grading**: `[f_λ, f_μ] ⊆ f_{λ + μ}` for all `lam μ : R`. -/
 theorem lie_mem_principalEigenspace {F : Dual R L} (hF : IsFrobeniusFunctional F)
     {lam μ : R} {x y : L} (hx : x ∈ principalEigenspace hF lam)
@@ -91,14 +95,17 @@ noncomputable def principalZeroSubalgebra {F : Dual R L} (hF : IsFrobeniusFuncti
   lie_mem' {x y} hx hy := by
     change ⁅x, y⁆ ∈ principalEigenspace hF 0
     simpa only [add_zero] using lie_mem_principalEigenspace hF hx hy
+
 /-- Definitional unfolding of `(principalZeroSubalgebra hF).toSubmodule`. -/
 theorem principalZeroSubalgebra_def {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     (principalZeroSubalgebra hF).toSubmodule = principalEigenspace hF 0 := (rfl)
+
 /-- Membership in `principalZeroSubalgebra hF` is centralizing `principalElement hF`. -/
 @[simp, grind =] theorem mem_principalZeroSubalgebra_iff {F : Dual R L}
     (hF : IsFrobeniusFunctional F) {x : L} :
     x ∈ principalZeroSubalgebra hF ↔ ⁅principalElement hF, x⁆ = 0 := by
   change x ∈ principalEigenspace hF 0 ↔ _; rw [mem_principalEigenspace_iff, zero_smul]
+
 /-- The principal element belongs to `principalZeroSubalgebra hF`. -/
 theorem principalElement_mem_principalZeroSubalgebra {F : Dual R L}
     (hF : IsFrobeniusFunctional F) : principalElement hF ∈ principalZeroSubalgebra hF :=
@@ -134,6 +141,7 @@ noncomputable def principalPosSubalgebra {F : Dual R L} (hF : IsFrobeniusFunctio
   zero_mem' := Submodule.zero_mem _
   smul_mem' c _ hx := Submodule.smul_mem _ c hx
   lie_mem' hx hy := lie_mem_biSup_principalEigenspace K₀ hF (fun _ _ ↦ add_pos) hx hy
+
 /-- The negative-eigenvalue Lie subalgebra `f₋ = ⨆_{μ < 0} f_μ` over an ordered base `K₀`. -/
 noncomputable def principalNegSubalgebra {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     LieSubalgebra R L where
@@ -142,24 +150,29 @@ noncomputable def principalNegSubalgebra {F : Dual R L} (hF : IsFrobeniusFunctio
   zero_mem' := Submodule.zero_mem _
   smul_mem' c _ hx := Submodule.smul_mem _ c hx
   lie_mem' hx hy := lie_mem_biSup_principalEigenspace K₀ hF (fun _ _ ↦ add_neg) hx hy
+
 /-- Definitional unfolding of `(principalPosSubalgebra K₀ hF).toSubmodule`. -/
 theorem principalPosSubalgebra_def {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     (principalPosSubalgebra K₀ hF).toSubmodule =
       ⨆ (μ : K₀) (_ : 0 < μ), principalEigenspace hF (algebraMap K₀ R μ) := (rfl)
+
 /-- Definitional unfolding of `(principalNegSubalgebra K₀ hF).toSubmodule`. -/
 theorem principalNegSubalgebra_def {F : Dual R L} (hF : IsFrobeniusFunctional F) :
     (principalNegSubalgebra K₀ hF).toSubmodule =
       ⨆ (μ : K₀) (_ : μ < 0), principalEigenspace hF (algebraMap K₀ R μ) := (rfl)
+
 /-- Every positive `K₀`-eigenspace is contained in `principalPosSubalgebra K₀ hF`. -/
 theorem principalEigenspace_le_principalPosSubalgebra {F : Dual R L}
     (hF : IsFrobeniusFunctional F) {μ : K₀} (hμ : 0 < μ) :
     principalEigenspace hF (algebraMap K₀ R μ) ≤ (principalPosSubalgebra K₀ hF).toSubmodule :=
   le_iSup_of_le μ (le_iSup_of_le hμ le_rfl)
+
 /-- Every negative `K₀`-eigenspace is contained in `principalNegSubalgebra K₀ hF`. -/
 theorem principalEigenspace_le_principalNegSubalgebra {F : Dual R L}
     (hF : IsFrobeniusFunctional F) {μ : K₀} (hμ : μ < 0) :
     principalEigenspace hF (algebraMap K₀ R μ) ≤ (principalNegSubalgebra K₀ hF).toSubmodule :=
   le_iSup_of_le μ (le_iSup_of_le hμ le_rfl)
+
 /-- `principalPosSubalgebra K₀ hF` is stable under bracketing with `principalZeroSubalgebra hF`. -/
 theorem lie_mem_principalPosSubalgebra_of_mem_zero {F : Dual R L} (hF : IsFrobeniusFunctional F)
     {x y : L} (hx : x ∈ principalZeroSubalgebra hF) (hy : y ∈ principalPosSubalgebra K₀ hF) :
@@ -167,6 +180,7 @@ theorem lie_mem_principalPosSubalgebra_of_mem_zero {F : Dual R L} (hF : IsFroben
   lie_mem_biSup_principalEigenspace K₀ hF (P := (· = 0)) (Q := (0 < ·)) (S := (0 < ·))
     (fun _ _ ha hb ↦ by rwa [ha, zero_add])
     (Submodule.mem_iSup_of_mem 0 (Submodule.mem_iSup_of_mem rfl (by rwa [map_zero]))) hy
+
 /-- `principalNegSubalgebra K₀ hF` is stable under bracketing with `principalZeroSubalgebra hF`. -/
 theorem lie_mem_principalNegSubalgebra_of_mem_zero {F : Dual R L} (hF : IsFrobeniusFunctional F)
     {x y : L} (hx : x ∈ principalZeroSubalgebra hF) (hy : y ∈ principalNegSubalgebra K₀ hF) :
@@ -174,6 +188,7 @@ theorem lie_mem_principalNegSubalgebra_of_mem_zero {F : Dual R L} (hF : IsFroben
   lie_mem_biSup_principalEigenspace K₀ hF (P := (· = 0)) (Q := (· < 0)) (S := (· < 0))
     (fun _ _ ha hb ↦ by rwa [ha, zero_add])
     (Submodule.mem_iSup_of_mem 0 (Submodule.mem_iSup_of_mem rfl (by rwa [map_zero]))) hy
+
 /-- Triangular spanning: when the `K₀`-eigenspaces span `L`, `f₋ ⊔ f₀ ⊔ f₊ = ⊤`. -/
 theorem sup_principalNeg_zero_pos_eq_top {F : Dual R L} (hF : IsFrobeniusFunctional F)
     (hsplit : (⨆ μ : K₀, principalEigenspace hF (algebraMap K₀ R μ)) = ⊤) :
@@ -225,6 +240,7 @@ theorem disjoint_principalNegSubalgebra_principalZeroSubalgebra
     fun _ _ h1 h2 ↦ h2 ▸ h1.ne).mono_right ?_
   rw [principalZeroSubalgebra_def]
   exact le_iSup₂_of_le (0 : K₀) rfl (by rw [map_zero])
+
 /-- `f₀` and `f₊` are disjoint when `algebraMap K₀ K` is injective. -/
 theorem disjoint_principalZeroSubalgebra_principalPosSubalgebra
     (hinj : Function.Injective (algebraMap K₀ K)) {F : Dual K L}
@@ -235,6 +251,7 @@ theorem disjoint_principalZeroSubalgebra_principalPosSubalgebra
     fun _ _ h1 h2 ↦ h1 ▸ h2.ne).mono_left ?_
   rw [principalZeroSubalgebra_def]
   exact le_iSup₂_of_le (0 : K₀) rfl (by rw [map_zero])
+
 /-- `f₋` and `f₊` are disjoint when `algebraMap K₀ K` is injective. -/
 theorem disjoint_principalNegSubalgebra_principalPosSubalgebra
     (hinj : Function.Injective (algebraMap K₀ K)) {F : Dual K L}
@@ -242,6 +259,7 @@ theorem disjoint_principalNegSubalgebra_principalPosSubalgebra
     Disjoint (principalNegSubalgebra K₀ hF).toSubmodule
       (principalPosSubalgebra K₀ hF).toSubmodule :=
   disjoint_biSup_principalEigenspace K₀ hinj hF fun _ _ h1 h2 ↦ (h1.trans h2).ne
+
 /-- Full 3-way direct-sum independence: `f₋ ⊔ f₀` is disjoint from `f₊`. -/
 theorem disjoint_principalNeg_sup_zero_principalPos
     (hinj : Function.Injective (algebraMap K₀ K)) {F : Dual K L} (hF : IsFrobeniusFunctional F) :
@@ -267,6 +285,7 @@ theorem one_sub_smul_apply_eq_zero_of_mem_principalEigenspace {F : Dual R L}
   calc F x = F ⁅principalElement hF, x⁆ := (apply_lie_principalElement hF x).symm
     _ = F (μ • x) := congrArg F ((mem_principalEigenspace_iff hF).mp hx)
     _ = μ • F x := map_smul F μ x
+
 /-- Over any commutative ring `R`, `(1 - λ - μ) • F.kirillovForm x y = 0` on `f_λ × f_μ`. -/
 theorem one_sub_sub_smul_kirillovForm_eq_zero {F : Dual R L} (hF : IsFrobeniusFunctional F)
     {lam μ : R} {x y : L} (hx : x ∈ principalEigenspace hF lam)
@@ -274,6 +293,7 @@ theorem one_sub_sub_smul_kirillovForm_eq_zero {F : Dual R L} (hF : IsFrobeniusFu
   rw [Dual.kirillovForm_apply, sub_sub]
   exact one_sub_smul_apply_eq_zero_of_mem_principalEigenspace hF
     (lie_mem_principalEigenspace hF hx hy)
+
 /-- Iterated adjoint composition identity: `F ∘ (ad (principalElement hF)) ^ k = F`. -/
 theorem comp_ad_principalElement_pow {F : Dual R L} (hF : IsFrobeniusFunctional F) (k : ℕ) :
     F.comp (ad R L (principalElement hF) ^ k) = F := by
@@ -281,6 +301,7 @@ theorem comp_ad_principalElement_pow {F : Dual R L} (hF : IsFrobeniusFunctional 
   | zero => exact LinearMap.comp_id F
   | succ k ih =>
     rw [pow_succ', Module.End.mul_eq_comp, ← LinearMap.comp_assoc, comp_ad_principalElement hF, ih]
+
 /-- **Polynomial eigenvector identity**: `F ∘ p(ad (principalElement hF)) = p(1) • F`. -/
 theorem comp_aeval_ad_principalElement {F : Dual R L} (hF : IsFrobeniusFunctional F)
     (p : Polynomial R) : F.comp (Polynomial.aeval (ad R L (principalElement hF)) p) =
@@ -303,6 +324,7 @@ theorem apply_eq_zero_of_mem_principalEigenspace {F : Dual K L} (hF : IsFrobeniu
   (mul_eq_zero.mp (by simpa [smul_eq_mul] using
     one_sub_smul_apply_eq_zero_of_mem_principalEigenspace hF hx)).resolve_left
       (sub_ne_zero.mpr hμ.symm)
+
 /-- Over a field `K`, `F.kirillovForm` vanishes on `f_λ × f_μ` whenever `λ + μ ≠ 1`. -/
 theorem kirillovForm_eq_zero_of_mem_principalEigenspace {F : Dual K L}
     (hF : IsFrobeniusFunctional F) {lam μ : K} (h : lam + μ ≠ 1) {x y : L}
@@ -310,6 +332,7 @@ theorem kirillovForm_eq_zero_of_mem_principalEigenspace {F : Dual K L}
     F.kirillovForm x y = 0 := by
   rw [Dual.kirillovForm_apply]
   exact apply_eq_zero_of_mem_principalEigenspace hF h (lie_mem_principalEigenspace hF hx hy)
+
 /-- On any nontrivial Frobenius Lie algebra over `K`, `0` is an eigenvalue of `ad (F̂)`. -/
 theorem hasEigenvalue_zero_ad_principalElement [Nontrivial L] {F : Dual K L}
     (hF : IsFrobeniusFunctional F) : Module.End.HasEigenvalue (ad K L (principalElement hF)) 0 :=
@@ -360,6 +383,7 @@ noncomputable def principalEigenspaceDualEquiv {F : Dual K L} (hF : IsFrobeniusF
         (finrank_principalEigenspace_eq_sub hF hsplit μ).trans
           (Subspace.dual_finrank_eq (K := K) (V := principalEigenspace hF (1 - μ))).symm).mp
         (injective_principalEigenspacePairing hF hsplit μ)⟩
+
 /-- Evaluation formula for `principalEigenspaceDualEquiv`. -/
 @[simp, grind =] theorem principalEigenspaceDualEquiv_apply {F : Dual K L}
     (hF : IsFrobeniusFunctional F) (hsplit : (⨆ ν : K, principalEigenspace hF ν) = ⊤) (μ : K)
@@ -390,6 +414,7 @@ noncomputable def principalZeroSubalgebraDualEquiv {F : Dual K L} (hF : IsFroben
       rw [sub_zero] at hsym
       rw [Subspace.dual_finrank_eq (K := K) (V := principalEigenspace hF 1), ← hsym]; rfl
     exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfr).mp hinj⟩
+
 /-- Evaluation formula for `principalZeroSubalgebraDualEquiv`. -/
 @[simp, grind =] theorem principalZeroSubalgebraDualEquiv_apply {F : Dual K L}
     (hF : IsFrobeniusFunctional F) (hsplit : (⨆ ν : K, principalEigenspace hF ν) = ⊤)
@@ -407,15 +432,18 @@ theorem hasEigenvalue_one_ad_principalElement [Nontrivial L] {F : Dual K L}
   rw [← principalEigenspace_def hF 1, ← hsym, Module.finrank_pos_iff (R := K),
     Submodule.nontrivial_iff_ne_bot]
   exact Module.End.hasEigenvalue_iff.mp (hasEigenvalue_zero_ad_principalElement hF)
+
 /-- Over `[IsAlgClosed K]`, semisimplicity of `ad (F̂)` implies the eigenspaces span `L`. -/
 theorem iSup_principalEigenspace_eq_top_of_isSemisimple [IsAlgClosed K] {F : Dual K L}
     (hF : IsFrobeniusFunctional F) (hss : (ad K L (principalElement hF)).IsSemisimple) :
     (⨆ μ : K, principalEigenspace hF μ) = ⊤ := hss.iSup_eigenspace_eq_top
+
 /-- Over `[IsAlgClosed K]`, semisimplicity of `ad (F̂)` yields `finrank f_μ = finrank f_{1 - μ}`. -/
 theorem finrank_principalEigenspace_eq_sub_of_isSemisimple [IsAlgClosed K] {F : Dual K L}
     (hF : IsFrobeniusFunctional F) (hss : (ad K L (principalElement hF)).IsSemisimple) (μ : K) :
     finrank K (principalEigenspace hF μ) = finrank K (principalEigenspace hF (1 - μ)) :=
   finrank_principalEigenspace_eq_sub hF (iSup_principalEigenspace_eq_top_of_isSemisimple hF hss) μ
+
 /-- Over `[IsAlgClosed K]`, semisimplicity on nontrivial `L` implies `1` is an eigenvalue. -/
 theorem hasEigenvalue_one_ad_principalElement_of_isSemisimple [IsAlgClosed K] [Nontrivial L]
     {F : Dual K L} (hF : IsFrobeniusFunctional F)
@@ -545,6 +573,7 @@ theorem isSemisimple_coe_principalElement_of_isSaturated_end
   have hpe := principalElement_eq_semisimple_part_of_isSaturated hf hF
     (hEq.trans (add_comm n₀ s₀)) hn_adj (LieAlgebra.ad_nilpotent_of_nilpotent (R := K) hn_nil)
   rwa [hpe]
+
 /-- The principal element of a saturated Frobenius `f ≤ End K V` is ad-semisimple on `End K V`. -/
 theorem isSemisimple_ad_end_principalElement_of_isSaturated_end
     {f : LieSubalgebra K (Module.End K V)} (hf : f.IsSaturated) {F : Dual K f}
@@ -552,6 +581,7 @@ theorem isSemisimple_ad_end_principalElement_of_isSaturated_end
     (ad K (Module.End K V) (principalElement hF).1).IsSemisimple :=
   LieAlgebra.ad_isSemisimple_of_isSemisimple
     (isSemisimple_coe_principalElement_of_isSaturated_end hf hF)
+
 /-- The principal element of a saturated Frobenius `f ≤ End K V` is ad-semisimple on `f`. -/
 theorem isSemisimple_ad_principalElement_of_isSaturated_end
     {f : LieSubalgebra K (Module.End K V)} (hf : f.IsSaturated) {F : Dual K f}
@@ -647,29 +677,34 @@ theorem isSemisimple_ad_ambient_principalElement_of_isKilling [IsKilling K g]
   have hpe := principalElement_eq_semisimple_part_of_isSaturated hf hF
     (hEq.trans (add_comm _ _)) hn_adj hn_nil
   rwa [hpe]
+
 /-- For saturated Frobenius `f ≤ g` with `IsKilling K g` over `[IsAlgClosed K]`, `ad f (F̂)` is
 semisimple. -/
 theorem isSemisimple_ad_principalElement_of_isKilling [IsKilling K g]
     {f : LieSubalgebra K g} (hf : f.IsSaturated) {F : Dual K f} (hF : IsFrobeniusFunctional F) :
     (ad K f (principalElement hF)).IsSemisimple :=
   f.isSemisimple_ad_of_isSemisimple_ad (isSemisimple_ad_ambient_principalElement_of_isKilling hf hF)
+
 /-- In char 0, for saturated Frobenius `f ≤ g` with `HasTrivialRadical K g`, `ad g (F̂)` is
 semisimple. -/
 theorem isSemisimple_ad_ambient_principalElement_of_hasTrivialRadical [CharZero K]
     [HasTrivialRadical K g] {f : LieSubalgebra K g} (hf : f.IsSaturated) {F : Dual K f}
     (hF : IsFrobeniusFunctional F) : (ad K g (principalElement hF).1).IsSemisimple :=
   isSemisimple_ad_ambient_principalElement_of_isKilling hf hF
+
 /-- In char 0, for saturated Frobenius `f ≤ g` with `HasTrivialRadical K g`, `ad f (F̂)` is
 semisimple. -/
 theorem isSemisimple_ad_principalElement_of_hasTrivialRadical [CharZero K]
     [HasTrivialRadical K g] {f : LieSubalgebra K g} (hf : f.IsSaturated) {F : Dual K f}
     (hF : IsFrobeniusFunctional F) : (ad K f (principalElement hF)).IsSemisimple :=
   isSemisimple_ad_principalElement_of_isKilling hf hF
+
 /-- In char 0, for saturated Frobenius `f ≤ g` with `IsSimple K g`, `ad g (F̂)` is semisimple. -/
 theorem isSemisimple_ad_ambient_principalElement_of_isSimple [CharZero K] [IsSimple K g]
     {f : LieSubalgebra K g} (hf : f.IsSaturated) {F : Dual K f} (hF : IsFrobeniusFunctional F) :
     (ad K g (principalElement hF).1).IsSemisimple :=
   isSemisimple_ad_ambient_principalElement_of_isKilling hf hF
+
 /-- In char 0, for saturated Frobenius `f ≤ g` with `IsSimple K g`, `ad f (F̂)` is semisimple. -/
 theorem isSemisimple_ad_principalElement_of_isSimple [CharZero K] [IsSimple K g]
     {f : LieSubalgebra K g} (hf : f.IsSaturated) {F : Dual K f} (hF : IsFrobeniusFunctional F) :
@@ -995,24 +1030,29 @@ private def f6H0 : f6Subalgebra K :=
   ⟨⟨Matrix.diagonal ![3, 1, -1, -3], by
       rw [mem_sl_iff, Matrix.trace_diagonal, Fin.sum_univ_four]; simp⟩,
     ⟨fun i j hij ↦ Matrix.diagonal_apply_ne _ hij.ne', by simp, by simp, by simp, by simp⟩⟩
+
 private def f6V1 : f6Subalgebra K :=
   ⟨single (0 : Fin 4) 1 (by decide) 1 + single (1 : Fin 4) 2 (by decide) 1,
     ⟨fun i j hij ↦ by
       change (single (0 : Fin 4) 1 _ (1 : K)).val i j + (single (1 : Fin 4) 2 _ (1 : K)).val i j = 0
       rw [single_lo_zero K (by decide) i j hij, single_lo_zero K (by decide) i j hij, add_zero],
       by simp [val_single], by simp [val_single], by simp [val_single], by simp [val_single]⟩⟩
+
 private def f6V2 : f6Subalgebra K :=
   ⟨single (1 : Fin 4) 2 (by decide) 1 + single (2 : Fin 4) 3 (by decide) 1,
     ⟨fun i j hij ↦ by
       change (single (1 : Fin 4) 2 _ (1 : K)).val i j + (single (2 : Fin 4) 3 _ (1 : K)).val i j = 0
       rw [single_lo_zero K (by decide) i j hij, single_lo_zero K (by decide) i j hij, add_zero],
       by simp [val_single], by simp [val_single], by simp [val_single], by simp [val_single]⟩⟩
+
 private def f6W1 : f6Subalgebra K := ⟨single (0 : Fin 4) 2 (by decide) 1,
   ⟨single_lo_zero K (by decide), by simp [val_single], by simp [val_single],
     by simp [val_single], by simp [val_single]⟩⟩
+
 private def f6W2 : f6Subalgebra K := ⟨single (1 : Fin 4) 3 (by decide) 1,
   ⟨single_lo_zero K (by decide), by simp [val_single], by simp [val_single],
     by simp [val_single], by simp [val_single]⟩⟩
+
 private def f6Z : f6Subalgebra K := ⟨single (0 : Fin 4) 3 (by decide) 1,
   ⟨single_lo_zero K (by decide), by simp [val_single], by simp [val_single],
     by simp [val_single], by simp [val_single]⟩⟩
@@ -1041,6 +1081,7 @@ theorem finrank_f6Subalgebra : finrank K (f6Subalgebra K) = 6 := by
 /-- The coordinate functional `e₀₃^*` restricted to `f6Subalgebra K`. -/
 def f6Functional : Dual K (f6Subalgebra K) :=
   (entryDual (0 : Fin 4) 3).comp (f6Subalgebra K).toSubmodule.subtype
+
 /-- Evaluation of `f6Functional K`. -/
 @[simp, grind =] theorem f6Functional_apply (X : f6Subalgebra K) :
     f6Functional K X = X.1.val 0 3 := (rfl)

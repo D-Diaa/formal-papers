@@ -199,22 +199,30 @@ theorem Disjoint.one_lt_gcd {c₁ c₂ : CongruenceClass} (h : c₁.Disjoint c�
 
 /-- The congruence class `0 (mod 1)` covers `0`. -/
 theorem covers_zero_one : (⟨0, 1⟩ : CongruenceClass).Covers 0 := by decide
+
 /-- The congruence class `0 (mod 2)` does not cover `1`. -/
 theorem not_covers_one_zero_two : ¬ (⟨0, 2⟩ : CongruenceClass).Covers 1 := by decide
+
 /-- Positive witness for `Int.CongruenceClass.Covers`. -/
 theorem exists_covers : ∃ (c : CongruenceClass) (z : ℤ), c.Covers z := ⟨⟨0, 1⟩, 0, covers_zero_one⟩
+
 /-- Negative witness for `Int.CongruenceClass.Covers`. -/
 theorem exists_not_covers : ∃ (c : CongruenceClass) (z : ℤ), ¬ c.Covers z :=
   ⟨⟨0, 2⟩, 1, not_covers_one_zero_two⟩
+
 /-- The congruence classes `0 (mod 2)` and `1 (mod 2)` are disjoint. -/
 theorem disjoint_zero_two_one_two : CongruenceClass.Disjoint ⟨0, 2⟩ ⟨1, 2⟩ := by decide
+
 /-- The congruence classes `-1 (mod 2)` and `0 (mod 2)` are disjoint. -/
 theorem disjoint_neg_one_two_zero_two : CongruenceClass.Disjoint ⟨-1, 2⟩ ⟨0, 2⟩ := by decide
+
 /-- The congruence classes `0 (mod 2)` and `0 (mod 3)` are not disjoint. -/
 theorem not_disjoint_zero_two_zero_three : ¬ CongruenceClass.Disjoint ⟨0, 2⟩ ⟨0, 3⟩ := by decide
+
 /-- Positive witness for `Int.CongruenceClass.Disjoint` on distinct congruence classes. -/
 theorem exists_disjoint : ∃ c₁ c₂ : CongruenceClass, c₁ ≠ c₂ ∧ c₁.Disjoint c₂ :=
   ⟨⟨0, 2⟩, ⟨1, 2⟩, by decide, disjoint_zero_two_one_two⟩
+
 /-- Negative witness for `Int.CongruenceClass.Disjoint` on distinct congruence classes. -/
 theorem exists_not_disjoint : ∃ c₁ c₂ : CongruenceClass, c₁ ≠ c₂ ∧ ¬ c₁.Disjoint c₂ :=
   ⟨⟨0, 2⟩, ⟨0, 3⟩, by decide, not_disjoint_zero_two_zero_three⟩
@@ -943,26 +951,33 @@ theorem not_coversAllFin_zero_two : ¬ CoversAllFin [⟨0, 2⟩] 2 := by
   intro h; obtain ⟨⟨i, hi⟩, hcov⟩ := h ⟨1, by decide⟩
   obtain rfl : i = 0 := by simp at hi; omega
   exact not_covers_one_zero_two hcov
+
 /-- The singleton progression `[0 (mod 2)]` does not cover all integers. -/
 theorem not_coversAllInt_zero_two : ¬ CoversAllInt [⟨0, 2⟩] :=
   fun h ↦ not_coversAllFin_zero_two (coversAllFin_of_coversAllInt h)
+
 /-- The singleton progression `[0 (mod 2)]` is not a covering system of `ℤ`. -/
 theorem not_isCoveringSystem_zero_two : ¬ IsCoveringSystem [⟨0, 2⟩] :=
   fun h ↦ not_coversAllInt_zero_two h.2
+
 /-- The singleton progression `[0 (mod 2)]` does not uniquely cover positive natural numbers. -/
 theorem not_coversUniquelyPosNat_zero_two : ¬ CoversUniquelyPosNat [⟨0, 2⟩] := by
   intro h; obtain ⟨⟨i, hi⟩, hcov, -⟩ := h 1 Nat.one_pos
   obtain rfl : i = 0 := by simp at hi; omega
   exact not_covers_one_zero_two hcov
+
 /-- The singleton progression `[0 (mod 2)]` does not uniquely cover `ℕ`. -/
 theorem not_coversUniquelyNat_zero_two : ¬ CoversUniquelyNat [⟨0, 2⟩] :=
   fun h ↦ not_coversUniquelyPosNat_zero_two (coversUniquelyPosNat_of_coversUniquelyNat h)
+
 /-- The singleton progression `[0 (mod 2)]` does not uniquely cover `ℤ`. -/
 theorem not_coversUniquelyInt_zero_two : ¬ CoversUniquelyInt [⟨0, 2⟩] :=
   fun h ↦ not_coversUniquelyNat_zero_two (coversUniquelyNat_of_coversUniquelyInt h)
+
 /-- The singleton progression `[0 (mod 2)]` does not uniquely cover `Fin 2`. -/
 theorem not_coversUniquelyFin_zero_two : ¬ CoversUniquelyFin [⟨0, 2⟩] 2 :=
   fun h ↦ not_coversAllFin_zero_two fun x ↦ let ⟨i, hi, _⟩ := h x; ⟨i, hi⟩
+
 /-- The singleton progression `[0 (mod 2)]` is not a disjoint covering system of `ℤ`. -/
 theorem not_isDisjointCoveringSystem_zero_two : ¬ IsDisjointCoveringSystem [⟨0, 2⟩] :=
   fun h ↦ not_coversUniquelyInt_zero_two h.2
@@ -971,56 +986,71 @@ theorem not_isDisjointCoveringSystem_zero_two : ¬ IsDisjointCoveringSystem [⟨
 theorem exists_coversAllInt : ∃ S : List CongruenceClass, 2 ≤ S.length ∧ CoversAllInt S :=
   ⟨parityCoveringSystem, by decide,
     isDisjointCoveringSystem_parityCoveringSystem.isCoveringSystem.2⟩
+
 /-- Nonempty negative witness for `CoversAllInt`. -/
 theorem exists_not_coversAllInt : ∃ S : List CongruenceClass, S ≠ [] ∧ ¬ CoversAllInt S :=
   ⟨[⟨0, 2⟩], List.cons_ne_nil _ _, not_coversAllInt_zero_two⟩
+
 /-- Non-degenerate positive witness for `CoversAllFin` with `1 < M`. -/
 theorem exists_coversAllFin : ∃ (S : List CongruenceClass) (M : ℕ), 1 < M ∧ CoversAllFin S M :=
   ⟨parityCoveringSystem, 2, by decide,
     coversAllFin_of_coversAllInt isDisjointCoveringSystem_parityCoveringSystem.isCoveringSystem.2⟩
+
 /-- Non-degenerate negative witness for `CoversAllFin` with `1 < M`. -/
 theorem exists_not_coversAllFin :
     ∃ (S : List CongruenceClass) (M : ℕ), 1 < M ∧ ¬ CoversAllFin S M :=
   ⟨[⟨0, 2⟩], 2, by decide, not_coversAllFin_zero_two⟩
+
 /-- Non-degenerate positive witness for `IsCoveringSystem` of length at least `2`. -/
 theorem exists_isCoveringSystem : ∃ S : List CongruenceClass, 2 ≤ S.length ∧ IsCoveringSystem S :=
   ⟨parityCoveringSystem, by decide, isDisjointCoveringSystem_parityCoveringSystem.isCoveringSystem⟩
+
 /-- Nonempty negative witness for `IsCoveringSystem`. -/
 theorem exists_not_isCoveringSystem : ∃ S : List CongruenceClass, S ≠ [] ∧ ¬ IsCoveringSystem S :=
   ⟨[⟨0, 2⟩], List.cons_ne_nil _ _, not_isCoveringSystem_zero_two⟩
+
 /-- Non-degenerate positive witness for `CoversUniquelyPosNat` of length at least `2`. -/
 theorem exists_coversUniquelyPosNat :
     ∃ S : List CongruenceClass, 2 ≤ S.length ∧ CoversUniquelyPosNat S :=
   ⟨parityCoveringSystem, by decide,
     isDisjointCoveringSystem_parityCoveringSystem.coversUniquelyPosNat⟩
+
 /-- Nonempty negative witness for `CoversUniquelyPosNat`. -/
 theorem exists_not_coversUniquelyPosNat :
     ∃ S : List CongruenceClass, S ≠ [] ∧ ¬ CoversUniquelyPosNat S :=
   ⟨[⟨0, 2⟩], List.cons_ne_nil _ _, not_coversUniquelyPosNat_zero_two⟩
+
 /-- Non-degenerate positive witness for `CoversUniquelyNat` of length at least `2`. -/
 theorem exists_coversUniquelyNat : ∃ S : List CongruenceClass, 2 ≤ S.length ∧ CoversUniquelyNat S :=
   ⟨parityCoveringSystem, by decide, isDisjointCoveringSystem_parityCoveringSystem.coversUniquelyNat⟩
+
 /-- Nonempty negative witness for `CoversUniquelyNat`. -/
 theorem exists_not_coversUniquelyNat : ∃ S : List CongruenceClass, S ≠ [] ∧ ¬ CoversUniquelyNat S :=
   ⟨[⟨0, 2⟩], List.cons_ne_nil _ _, not_coversUniquelyNat_zero_two⟩
+
 /-- Non-degenerate positive witness for `CoversUniquelyInt` of length at least `2`. -/
 theorem exists_coversUniquelyInt : ∃ S : List CongruenceClass, 2 ≤ S.length ∧ CoversUniquelyInt S :=
   ⟨parityCoveringSystem, by decide, isDisjointCoveringSystem_parityCoveringSystem.2⟩
+
 /-- Nonempty negative witness for `CoversUniquelyInt`. -/
 theorem exists_not_coversUniquelyInt : ∃ S : List CongruenceClass, S ≠ [] ∧ ¬ CoversUniquelyInt S :=
   ⟨[⟨0, 2⟩], List.cons_ne_nil _ _, not_coversUniquelyInt_zero_two⟩
+
 /-- Non-degenerate positive witness for `CoversUniquelyFin` with `1 < M`. -/
 theorem exists_coversUniquelyFin :
     ∃ (S : List CongruenceClass) (M : ℕ), 1 < M ∧ CoversUniquelyFin S M :=
   ⟨parityCoveringSystem, 2, by decide, coversUniquelyFin_parityCoveringSystem⟩
+
 /-- Non-degenerate negative witness for `CoversUniquelyFin` with `1 < M`. -/
 theorem exists_not_coversUniquelyFin :
     ∃ (S : List CongruenceClass) (M : ℕ), 1 < M ∧ ¬ CoversUniquelyFin S M :=
   ⟨[⟨0, 2⟩], 2, by decide, not_coversUniquelyFin_zero_two⟩
+
 /-- Non-degenerate positive witness for `IsDisjointCoveringSystem` of length at least `2`. -/
 theorem exists_isDisjointCoveringSystem :
     ∃ S : List CongruenceClass, 2 ≤ S.length ∧ IsDisjointCoveringSystem S :=
   ⟨parityCoveringSystem, by decide, isDisjointCoveringSystem_parityCoveringSystem⟩
+
 /-- Nonempty negative witness for `IsDisjointCoveringSystem`. -/
 theorem exists_not_isDisjointCoveringSystem :
     ∃ S : List CongruenceClass, S ≠ [] ∧ ¬ IsDisjointCoveringSystem S :=

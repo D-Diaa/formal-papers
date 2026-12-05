@@ -72,53 +72,72 @@ variable {V₁ V₂ V₃ : Type*} [Fintype V₁] [Fintype V₂] [Fintype V₃]
 
 /-- Coercion of a `RootEmbedding` to its underlying vertex function. -/
 instance instCoeFun : CoeFun (RootEmbedding T₁ T₂) (fun _ ↦ V₁ → V₂) := ⟨RootEmbedding.toFun⟩
+
 /-- Every `RootEmbedding` is injective on vertices. -/
 theorem injective (π : RootEmbedding T₁ T₂) : Function.Injective π := π.injective'
+
 @[grind =] theorem apply_eq_iff_eq (π : RootEmbedding T₁ T₂) {u v : V₁} :
     π u = π v ↔ u = v := π.injective.eq_iff
+
 @[simp, grind =] theorem map_root (π : RootEmbedding T₁ T₂) : π T₁.root = T₂.root := π.map_root'
+
 /-- Every `RootEmbedding` preserves directed edges. -/
 theorem map_edge (π : RootEmbedding T₁ T₂) {u v : V₁} (h : T₁.edge u v) : T₂.edge (π u) (π v) :=
   π.map_edge' h
+
 @[simp, grind =] theorem map_edge_iff (π : RootEmbedding T₁ T₂) {u v : V₁} :
     T₂.edge (π u) (π v) ↔ T₁.edge u v := by
   refine ⟨fun h ↦ ?_, fun h ↦ π.map_edge h⟩
   have hv : v ≠ T₁.root := fun hvr ↦ T₂.ne_root_of_edge h (by rw [hvr, π.map_root])
   obtain ⟨u₀, hu₀, -⟩ := T₁.unique_parent v hv
   exact π.injective (T₂.edge_left_unique h (π.map_edge hu₀)) ▸ hu₀
+
 /-- Every `RootEmbedding` preserves directed path reachability. -/
 theorem map_reflTransGen (π : RootEmbedding T₁ T₂) {u v : V₁}
     (h : Relation.ReflTransGen T₁.edge u v) : Relation.ReflTransGen T₂.edge (π u) (π v) := by
   induction h with | refl => exact .refl | tail _ he ih => exact ih.tail (π.map_edge he)
+
 @[ext] theorem ext {π₁ π₂ : RootEmbedding T₁ T₂} (h : ∀ v, π₁ v = π₂ v) : π₁ = π₂ := by
   cases π₁; cases π₂; congr; funext v; exact h v
+
 /-- Finite-type instance on `RootEmbedding T₁ T₂`. -/
 instance instFintype : Fintype (RootEmbedding T₁ T₂) :=
   have : Finite (RootEmbedding T₁ T₂) :=
     Finite.of_injective (fun π : RootEmbedding T₁ T₂ ↦ (π : V₁ → V₂)) fun _ _ h ↦ ext (congrFun h)
   Fintype.ofFinite _
+
 /-- Identity root-preserving embedding on a finite out-arborescence. -/
 def refl (T : FiniteArborescence V₁) : RootEmbedding T T :=
   ⟨id, Function.injective_id, rfl, fun _ _ h ↦ h⟩
+
 @[simp, grind =] theorem refl_apply (T : FiniteArborescence V₁) (v : V₁) : refl T v = v := by rfl
+
 /-- Composition `(π₂.comp π₁) v = π₂ (π₁ v)` of root-preserving embeddings. -/
 def comp (π₂ : RootEmbedding T₂ T₃) (π₁ : RootEmbedding T₁ T₂) : RootEmbedding T₁ T₃ :=
   ⟨fun v ↦ π₂ (π₁ v), π₂.injective.comp π₁.injective, by rw [π₁.map_root, π₂.map_root],
     fun _ _ h ↦ π₂.map_edge (π₁.map_edge h)⟩
+
 @[simp, grind =] theorem comp_apply (π₂ : RootEmbedding T₂ T₃) (π₁ : RootEmbedding T₁ T₂)
     (v : V₁) : π₂.comp π₁ v = π₂ (π₁ v) := by rfl
+
 @[simp] theorem comp_refl (π : RootEmbedding T₁ T₂) : π.comp (refl T₁) = π := by ext; rfl
+
 @[simp] theorem refl_comp (π : RootEmbedding T₁ T₂) : (refl T₂).comp π = π := by ext; rfl
+
 /-- Associativity of `RootEmbedding.comp`. -/
 theorem comp_assoc {V₄ : Type*} [Fintype V₄] {T₄ : FiniteArborescence V₄}
     (π₃ : RootEmbedding T₃ T₄) (π₂ : RootEmbedding T₂ T₃) (π₁ : RootEmbedding T₁ T₂) :
     (π₃.comp π₂).comp π₁ = π₃.comp (π₂.comp π₁) := by ext; rfl
+
 /-- The image of `π` as a `Finset V₂`, constructed without `DecidableEq V₂`. -/
 def rangeFinset (π : RootEmbedding T₁ T₂) : Finset V₂ := Finset.univ.map ⟨π, π.injective⟩
+
 @[simp, grind =] theorem mem_rangeFinset (π : RootEmbedding T₁ T₂) {v : V₂} :
     v ∈ π.rangeFinset ↔ ∃ u : V₁, π u = v := by simp [rangeFinset]
+
 @[simp, grind =] theorem card_rangeFinset (π : RootEmbedding T₁ T₂) :
     #π.rangeFinset = Fintype.card V₁ := by simp [rangeFinset]
+
 @[simp, grind =] theorem image_univ_eq_rangeFinset [DecidableEq V₂] (π : RootEmbedding T₁ T₂) :
     Finset.univ.image π = π.rangeFinset := by ext v; simp
 
@@ -130,10 +149,12 @@ def ArborescenceEquiv.toRootEmbedding {V₁ V₂ : Type*} [Fintype V₁] [Fintyp
     {T₁ : FiniteArborescence V₁} {T₂ : FiniteArborescence V₂}
     (e : ArborescenceEquiv T₁ T₂) : RootEmbedding T₁ T₂ :=
   ⟨e, e.injective, e.map_root, fun _ _ h ↦ e.map_edge_iff.mpr h⟩
+
 /-- Coercion from `ArborescenceEquiv` to `RootEmbedding`. -/
 instance ArborescenceEquiv.instCoeRootEmbedding {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
     {T₁ : FiniteArborescence V₁} {T₂ : FiniteArborescence V₂} :
     Coe (ArborescenceEquiv T₁ T₂) (RootEmbedding T₁ T₂) := ⟨ArborescenceEquiv.toRootEmbedding⟩
+
 @[simp, grind =] theorem ArborescenceEquiv.toRootEmbedding_apply {V₁ V₂ : Type*}
     [Fintype V₁] [Fintype V₂] {T₁ : FiniteArborescence V₁} {T₂ : FiniteArborescence V₂}
     (e : ArborescenceEquiv T₁ T₂) (v : V₁) : e.toRootEmbedding v = e v := by rfl
@@ -151,9 +172,11 @@ def congr (e' : ArborescenceEquiv T₁' T₂') (e : ArborescenceEquiv T₁ T₂)
   invFun π := e.symm.toRootEmbedding.comp (π.comp e'.toRootEmbedding)
   left_inv π := by ext v; simp
   right_inv π := by ext v; simp
+
 @[simp, grind =] theorem congr_apply (e' : ArborescenceEquiv T₁' T₂')
     (e : ArborescenceEquiv T₁ T₂) (π : RootEmbedding T₁' T₁) (v : V₂') :
     congr e' e π v = e (π (e'.symm v)) := by rfl
+
 @[simp] theorem congr_symm (e' : ArborescenceEquiv T₁' T₂') (e : ArborescenceEquiv T₁ T₂) :
     (congr e' e).symm = congr e'.symm e.symm := by ext π v; simp [congr]
 
@@ -170,29 +193,36 @@ variable {V : Type*} [Fintype V]
 ancestor-closed under directed edges of `T`. -/
 def IsRootedSubarborescence (T : FiniteArborescence V) (W : Finset V) : Prop :=
   T.root ∈ W ∧ ∀ ⦃u v : V⦄, T.edge u v → v ∈ W → u ∈ W
+
 @[grind =] theorem isRootedSubarborescence_iff {T : FiniteArborescence V} {W : Finset V} :
     T.IsRootedSubarborescence W ↔ T.root ∈ W ∧ ∀ ⦃u v : V⦄, T.edge u v → v ∈ W → u ∈ W :=
   Iff.rfl
+
 /-- Every rooted sub-arborescence contains `T.root`. -/
 theorem IsRootedSubarborescence.root_mem {T : FiniteArborescence V} {W : Finset V}
     (hW : T.IsRootedSubarborescence W) : T.root ∈ W := hW.1
+
 /-- Ancestor-closure along a single directed edge. -/
 theorem IsRootedSubarborescence.mem_of_edge {T : FiniteArborescence V} {W : Finset V}
     (hW : T.IsRootedSubarborescence W) {u v : V} (he : T.edge u v) (hv : v ∈ W) : u ∈ W :=
   hW.2 he hv
+
 /-- Ancestor-closure along any finite directed path. -/
 theorem IsRootedSubarborescence.mem_of_reflTransGen {T : FiniteArborescence V} {W : Finset V}
     (hW : T.IsRootedSubarborescence W) {u v : V}
     (huv : Relation.ReflTransGen T.edge u v) (hv : v ∈ W) : u ∈ W := by
   induction huv with | refl => exact hv | tail _ he ih => exact ih (hW.2 he hv)
+
 /-- Any descendant of a vertex outside `W` also lies outside `W`. -/
 theorem IsRootedSubarborescence.notMem_of_reflTransGen {T : FiniteArborescence V} {W : Finset V}
     (hW : T.IsRootedSubarborescence W) {u v : V} (hu : u ∉ W)
     (huv : Relation.ReflTransGen T.edge u v) : v ∉ W :=
   fun hv ↦ hu (hW.mem_of_reflTransGen huv hv)
+
 /-- The full vertex set `Finset.univ` is always a rooted sub-arborescence of `T`. -/
 theorem isRootedSubarborescence_univ (T : FiniteArborescence V) :
     T.IsRootedSubarborescence Finset.univ := ⟨Finset.mem_univ _, fun _ _ _ _ ↦ Finset.mem_univ _⟩
+
 /-- The singleton `{T.root}` is always a rooted sub-arborescence of `T`. -/
 theorem isRootedSubarborescence_singleton_root (T : FiniteArborescence V) :
     T.IsRootedSubarborescence {T.root} :=
@@ -234,9 +264,11 @@ def inducedArborescence (T : FiniteArborescence V) (W : Finset V)
       | refl => intro _; exact .refl
       | tail _ he ih => intro hx; exact (ih (hW.2 he hx)).tail (hstep _ _ he)
     exact hlift v.1 (T.reachable v.1) v.2
+
 @[simp, grind =] theorem inducedArborescence_root (T : FiniteArborescence V) (W : Finset V)
     (hW : T.IsRootedSubarborescence W) :
     (T.inducedArborescence W hW).root = ⟨T.root, hW.root_mem⟩ := by rfl
+
 @[simp, grind =] theorem inducedArborescence_edge (T : FiniteArborescence V) (W : Finset V)
     (hW : T.IsRootedSubarborescence W) (u v : ↥W) :
     (T.inducedArborescence W hW).edge u v ↔ T.edge u.1 v.1 := by
@@ -253,8 +285,10 @@ def inducedEmbedding (T : FiniteArborescence V) (W : Finset V)
     (hW : T.IsRootedSubarborescence W) : RootEmbedding (T.inducedArborescence W hW) T :=
   ⟨Subtype.val, Subtype.val_injective, rfl,
     fun _ _ h ↦ (T.inducedArborescence_edge W hW _ _).mp h⟩
+
 @[simp, grind =] theorem inducedEmbedding_apply (T : FiniteArborescence V) (W : Finset V)
     (hW : T.IsRootedSubarborescence W) (w : ↥W) : T.inducedEmbedding W hW w = w.1 := by rfl
+
 @[simp] theorem rangeFinset_inducedEmbedding (T : FiniteArborescence V) (W : Finset V)
     (hW : T.IsRootedSubarborescence W) : (T.inducedEmbedding W hW).rangeFinset = W := by
   ext v; simp
@@ -317,8 +351,10 @@ def descendantArborescence (T : FiniteArborescence V) (c : V) :
       | refl => exact .refl
       | tail _ he ih => exact ih.tail ((descendantSubParent_eq_some_iff T c _ _).mpr he)
     exact hlift v.1 v.2
+
 @[simp, grind =] theorem descendantArborescence_root (T : FiniteArborescence V) (c : V) :
     (T.descendantArborescence c).root = ⟨c, .refl⟩ := by rfl
+
 @[simp, grind =] theorem descendantArborescence_edge (T : FiniteArborescence V) (c : V)
     (u v : {w : V // Relation.ReflTransGen T.edge c w}) :
     (T.descendantArborescence c).edge u v ↔ T.edge u.1 v.1 := by
@@ -327,11 +363,14 @@ def descendantArborescence (T : FiniteArborescence V) (c : V) :
 /-- The finite set `R(V \ W)` of orphaned roots outside `W` whose parent in `T` lies in `W`. -/
 def orphanedRoots (T : FiniteArborescence V) (W : Finset V) : Finset V := by
   classical exact Finset.univ.filter fun c : V ↦ c ∉ W ∧ ∃ u ∈ W, T.edge u c
+
 @[simp, grind =] theorem mem_orphanedRoots {T : FiniteArborescence V} {W : Finset V} {c : V} :
     c ∈ T.orphanedRoots W ↔ c ∉ W ∧ ∃ u ∈ W, T.edge u c := by
   classical simp [orphanedRoots]
+
 @[simp, grind =] theorem orphanedRoots_univ (T : FiniteArborescence V) :
     T.orphanedRoots Finset.univ = ∅ := by ext c; simp
+
 /-- The orphaned roots of `{T.root}` are precisely the immediate children of `T.root`. -/
 theorem mem_orphanedRoots_singleton_root {T : FiniteArborescence V} {c : V} :
     c ∈ T.orphanedRoots {T.root} ↔ T.edge T.root c := by
@@ -389,6 +428,7 @@ def rootedSubarborescencesOf {V : Type*} [Fintype V] (t' : RootedTree)
   classical
   exact (Finset.univ : Finset V).powerset.filter fun W ↦
     ∃ hW : T.IsRootedSubarborescence W, (T.inducedArborescence W hW).toRootedTree = t'
+
 @[simp, grind =] theorem mem_rootedSubarborescencesOf {V : Type*} [Fintype V] {t' : RootedTree}
     {T : FiniteArborescence V} {W : Finset V} :
     W ∈ rootedSubarborescencesOf t' T ↔
@@ -398,10 +438,12 @@ def rootedSubarborescencesOf {V : Type*} [Fintype V] (t' : RootedTree)
 /-- The induced complement forest `G(V \ W)` of `W` in `T`. -/
 def complementForest {V : Type*} [Fintype V] (T : FiniteArborescence V) (W : Finset V) : Forest :=
   (T.orphanedRoots W).val.map fun c ↦ (T.descendantArborescence c).toRootedTree
+
 /-- Definitional unfolding of `complementForest`. -/
 theorem complementForest_def {V : Type*} [Fintype V] (T : FiniteArborescence V) (W : Finset V) :
     complementForest T W =
       (T.orphanedRoots W).val.map fun c ↦ (T.descendantArborescence c).toRootedTree := by rfl
+
 @[simp, grind =] theorem complementForest_univ {V : Type*} [Fintype V]
     (T : FiniteArborescence V) : complementForest T Finset.univ = 0 := by
   simp [complementForest_def]
@@ -542,6 +584,7 @@ def equivInduced (π : RootEmbedding T' T) :
       obtain ⟨v', rfl⟩ := π.mem_rangeFinset.mp hw; exact ⟨v', rfl⟩⟩
   map_edge_iff' := by
     intro u v; rw [FiniteArborescence.inducedArborescence_edge]; exact π.map_edge_iff.symm
+
 @[simp, grind =] theorem equivInduced_apply_coe (π : RootEmbedding T' T) (v' : V') :
     (π.equivInduced v' : V) = π v' := by rfl
 
@@ -550,6 +593,7 @@ theorem rangeFinset_mem_rootedSubarborescencesOf (π : RootEmbedding T' T) :
     π.rangeFinset ∈ rootedSubarborescencesOf T'.toRootedTree T :=
   mem_rootedSubarborescencesOf.mpr ⟨π.isRootedSubarborescence_rangeFinset,
     ((nonempty_arborescenceEquiv_iff _ _).mp ⟨π.equivInduced⟩).symm⟩
+
 /-- The image `Finset.univ.image π` belongs to `rootedSubarborescencesOf T'.toRootedTree T`. -/
 theorem image_univ_mem_rootedSubarborescencesOf [DecidableEq V] (π : RootEmbedding T' T) :
     Finset.univ.image π ∈ rootedSubarborescencesOf T'.toRootedTree T := by
@@ -559,6 +603,7 @@ theorem image_univ_mem_rootedSubarborescencesOf [DecidableEq V] (π : RootEmbedd
 theorem comp_aut_inj (π : RootEmbedding T' T) {φ₁ φ₂ : ArborescenceAut T'}
     (h : π.comp (φ₁ : RootEmbedding T' T') = π.comp (φ₂ : RootEmbedding T' T')) : φ₁ = φ₂ := by
   ext v'; exact π.injective (congrArg (fun ψ : RootEmbedding T' T ↦ ψ v') h)
+
 @[simp] theorem rangeFinset_comp_aut (π : RootEmbedding T' T) (φ : ArborescenceAut T') :
     (π.comp (φ : RootEmbedding T' T')).rangeFinset = π.rangeFinset := by
   ext v; simp only [mem_rangeFinset, comp_apply, ArborescenceEquiv.toRootEmbedding_apply]
@@ -708,6 +753,7 @@ theorem order_lt_of_lt {t' t : RootedTree} (h : t' < t) : t'.order < t.order := 
 /-- The finite lower interval `{t' : RootedTree | t' ≤ t}` of all subtrees of `t`. -/
 def subtreesOf (t : RootedTree) : Finset RootedTree := by
   classical exact (treesLeOrder t.order).filter (· ≤ t)
+
 @[simp, grind =] theorem mem_subtreesOf {t' t : RootedTree} : t' ∈ subtreesOf t ↔ t' ≤ t := by
   classical simp only [subtreesOf, Finset.mem_filter, mem_treesLeOrder]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨order_le_of_le h, h⟩⟩
@@ -715,6 +761,7 @@ def subtreesOf (t : RootedTree) : Finset RootedTree := by
 /-- Connes--Kreimer / Butcher pruning `t \ t' ∈ ForestSpace`. -/
 def pruning (t t' : RootedTree) : ForestSpace :=
   ∑ W ∈ rootedSubarborescencesOf t' t.toArborescence, ofForest (complementForest t.toArborescence W)
+
 /-- Definitional unfolding of `pruning`. -/
 theorem pruning_def (t t' : RootedTree) :
     pruning t t' =
@@ -725,10 +772,13 @@ theorem pruning_def (t t' : RootedTree) :
 def pruningOpt (t : RootedTree) : Option RootedTree → ForestSpace
   | none => ofTree t
   | some t' => pruning t t'
+
 /-- Definitional unfolding of `pruningOpt`. -/
 theorem pruningOpt_def (t : RootedTree) :
     pruningOpt t = fun | none => ofTree t | some t' => pruning t t' := by rfl
+
 @[simp, grind =] theorem pruningOpt_none (t : RootedTree) : pruningOpt t none = ofTree t := by rfl
+
 @[simp, grind =] theorem pruningOpt_some (t t' : RootedTree) :
     pruningOpt t (some t') = pruning t t' := by rfl
 
@@ -736,11 +786,13 @@ theorem pruningOpt_def (t : RootedTree) :
 def embeddingPruningSum {V' V : Type*} [Fintype V'] [Fintype V]
     (T' : FiniteArborescence V') (T : FiniteArborescence V) : ForestSpace :=
   ∑ π : RootEmbedding T' T, ofForest (complementForest T π.rangeFinset)
+
 /-- Definitional unfolding of `embeddingPruningSum`. -/
 theorem embeddingPruningSum_def {V' V : Type*} [Fintype V'] [Fintype V]
     (T' : FiniteArborescence V') (T : FiniteArborescence V) :
     embeddingPruningSum T' T =
       ∑ π : RootEmbedding T' T, ofForest (complementForest T π.rangeFinset) := by rfl
+
 /-- Over `[DecidableEq V]`, `embeddingPruningSum T' T` uses `Finset.univ.image π`. -/
 theorem embeddingPruningSum_eq_sum_image {V' V : Type*} [Fintype V'] [Fintype V] [DecidableEq V]
     (T' : FiniteArborescence V') (T : FiniteArborescence V) :
@@ -906,19 +958,24 @@ theorem forestEval_pruning_tau (a : BSeriesMap) (t : RootedTree) :
 
 /-- The cherry tree `[τ²] = graft (2 • {tau})` of vertex order `3` and symmetry factor `2`. -/
 def cherryTree : RootedTree := graft (2 • ({tau} : Multiset RootedTree))
+
 /-- Definitional unfolding of `cherryTree`. -/
 theorem cherryTree_def : cherryTree = graft (2 • ({tau} : Multiset RootedTree)) := by rfl
+
 /-- The cherry tree `[τ²]` has vertex order `3`. -/
 @[simp, grind =] theorem order_cherryTree : cherryTree.order = 3 := by
   rw [cherryTree_def, order_graft_eq_forestOrder, forestOrder_nsmul, forestOrder_singleton,
     order_tau]
+
 /-- The cherry tree `[τ²]` has natural-number symmetry factor `2`. -/
 @[simp, grind =] theorem symmetryNat_cherryTree : cherryTree.symmetryNat = 2 := by
   simpa [cherryTree_def, Nat.factorial] using
     symmetryNat_graft_sum_smul (fun _ : Fin 1 ↦ tau) (Function.injective_of_subsingleton _)
       (fun _ : Fin 1 ↦ 2)
+
 /-- Connes--Kreimer self-pruning of `cherryTree` equals `1 ∈ ForestSpace`. -/
 theorem pruning_cherryTree_self : pruning cherryTree cherryTree = 1 := pruning_self cherryTree
+
 /-- Unquotiented self-embedding sum of `cherryTree` equals `2 • 1`. -/
 theorem embeddingPruningSum_cherryTree_self :
     embeddingPruningSum cherryTree.toArborescence cherryTree.toArborescence =
@@ -926,6 +983,7 @@ theorem embeddingPruningSum_cherryTree_self :
   rw [embeddingPruningSum_eq_symmetry_smul_pruning, toRootedTree_toArborescence, pruning_self,
     symmetry_def, symmetryNat_cherryTree]
   norm_num
+
 /-- Without dividing by `cherryTree.symmetry = 2`, the embedding sum differs from `pruning`. -/
 theorem embeddingPruningSum_cherryTree_ne_pruning :
     embeddingPruningSum cherryTree.toArborescence cherryTree.toArborescence ≠

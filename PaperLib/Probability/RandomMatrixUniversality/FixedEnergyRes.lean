@@ -11,21 +11,21 @@ public import PaperLib.Probability.RandomMatrixUniversality.BGG.FixedEnergyCompa
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Fixed-Energy Comparison for Interior Block Resolvent Products
+# Differentiation and Covariance Cancellation for Interior Block Resolvent Products
 
-Extends `BGG.FixedEnergyComparison` from shift-invariant gap observables `blockGapFn` to the
-energy-dependent `C¹` smooth-capped interior block resolvent product `blockResProd`:
-along `y_s = extInterp y y' s`, solving the piecewise Picard-Lindelöf characteristic ODE
-`E'(s) = farPhi (w_L s) (w_R s) (S_far s) y y' y_s (E s)` produces exact cancellation between
-`∂_E (blockResProd ... E u) * E'(s) = -(∑_j ∂_{u_j} F) * φ(E s)` and the IBP covariance term
-`∫ (∑_j ∂_{u_j} F * φ(u_j)) * w`, bounding the residual difference via MVT and
-`BlockResolvent.sum_abs_sub_mul_blockResProdDeriv_le` by `O(N^{-1/35})`.
+Provides differentiation and unnormalized covariance cancellation estimates for the
+energy-dependent `C¹` smooth-capped interior block resolvent product `blockResProd` under
+the wall-cutoff block measure `wallBlockWeight` along linear external interpolations
+`extInterp y y' t`.
 
-Exports:
-1. `fixed_energy_blockResProd_comparison`: global `O(N^{-1/35})` fixed-energy comparison between
-   any `y, y' ∈ extRigidEvent N a K τ`, with `|E₁ - E₀| ≤ C * N^{-1 + 4τ}`.
-2. `localized_fixed_energy_blockResProd_comparison`: sharper `|E₁ - E₀| ≤ C * N^{-1 - 1/35}` when
-   `y` and `y'` agree outside a set `S_diff` of size `≤ C_s * N^{4τ}` (used in `BlockShiftInv`).
+Main results:
+1. `hasDerivAt_wallBlockExpect_with_param`: differentiates
+   `t ↦ wallBlockExpect ha hN Δ₀ (extInterp y y' t) (F t)` when the observable `F` also depends
+   on the interpolation parameter `t`.
+2. `abs_cov_deriv_blockResProd_le`: bounds the unnormalized covariance plus energy-derivative
+   combination for `blockResProd` using integration by parts (`cov_neg_blockDivRig_eq`),
+   `sum_abs_sub_mul_blockResProdDeriv_le`, the wall divergence bound, and the monotone sandwich
+   inequality (`abs_cov_le_cov_of_monotone_sandwich`).
 -/
 
 public section

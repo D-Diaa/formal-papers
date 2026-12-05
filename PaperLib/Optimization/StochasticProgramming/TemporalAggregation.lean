@@ -48,12 +48,14 @@ def IsChronologicalPartition {K R : ℕ} (C : Fin R → Finset (Fin K)) : Prop :
     Pairwise (fun r₁ r₂ ↦ Disjoint (C r₁) (C r₂)) ∧
     (∀ k : Fin K, ∃ r : Fin R, k ∈ C r) ∧
     (∀ r₁ r₂ : Fin R, r₁ < r₂ → ∀ k₁ ∈ C r₁, ∀ k₂ ∈ C r₂, k₁ < k₂)
+
 /-- Definitional equality for `IsChronologicalPartition`. -/
 lemma isChronologicalPartition_def {K R : ℕ} (C : Fin R → Finset (Fin K)) :
     IsChronologicalPartition C = ((∀ r : Fin R, (C r).Nonempty) ∧
       Pairwise (fun r₁ r₂ ↦ Disjoint (C r₁) (C r₂)) ∧
       (∀ k : Fin K, ∃ r : Fin R, k ∈ C r) ∧
       (∀ r₁ r₂ : Fin R, r₁ < r₂ → ∀ k₁ ∈ C r₁, ∀ k₂ ∈ C r₂, k₁ < k₂)) := by rfl
+
 /-- Characterization of `IsChronologicalPartition`. -/
 @[simp, grind =] lemma isChronologicalPartition_iff {K R : ℕ} {C : Fin R → Finset (Fin K)} :
     IsChronologicalPartition C ↔ (∀ r : Fin R, (C r).Nonempty) ∧
@@ -65,53 +67,64 @@ lemma isChronologicalPartition_def {K R : ℕ} (C : Fin R → Finset (Fin K)) :
 theorem IsChronologicalPartition.nonempty {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) (r : Fin R) : (C r).Nonempty :=
   (isChronologicalPartition_iff.mp hC).1 r
+
 /-- Distinct cluster indices map to disjoint clusters. -/
 theorem IsChronologicalPartition.disjoint {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) {r₁ r₂ : Fin R} (hNe : r₁ ≠ r₂) : Disjoint (C r₁) (C r₂) :=
   (isChronologicalPartition_iff.mp hC).2.1 hNe
+
 /-- Every period `k : Fin K` belongs to at least one cluster. -/
 theorem IsChronologicalPartition.exists_mem {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) (k : Fin K) : ∃ r : Fin R, k ∈ C r :=
   (isChronologicalPartition_iff.mp hC).2.2.1 k
+
 /-- Every period `k : Fin K` belongs to a unique cluster. -/
 theorem IsChronologicalPartition.existsUnique_mem {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) (k : Fin K) : ∃! r : Fin R, k ∈ C r := by
   obtain ⟨r, hr⟩ := hC.exists_mem k; refine ⟨r, hr, fun r' hr' ↦ ?_⟩
   by_contra hNe; exact Finset.disjoint_left.mp (hC.disjoint hNe) hr' hr
+
 /-- If a period `k` belongs to both `C r₁` and `C r₂`, then `r₁ = r₂`. -/
 theorem IsChronologicalPartition.eq_of_mem {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) {r₁ r₂ : Fin R} {k : Fin K}
     (hk₁ : k ∈ C r₁) (hk₂ : k ∈ C r₂) : r₁ = r₂ := by
   by_contra hNe; exact Finset.disjoint_left.mp (hC.disjoint hNe) hk₁ hk₂
+
 /-- Elements in earlier clusters strictly precede elements in later clusters. -/
 theorem IsChronologicalPartition.lt_of_lt {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) {r₁ r₂ : Fin R} (hr : r₁ < r₂)
     {k₁ k₂ : Fin K} (hk₁ : k₁ ∈ C r₁) (hk₂ : k₂ ∈ C r₂) : k₁ < k₂ :=
   (isChronologicalPartition_iff.mp hC).2.2.2 r₁ r₂ hr k₁ hk₁ k₂ hk₂
+
 /-- Weak monotonicity of cluster indices with respect to period order. -/
 theorem IsChronologicalPartition.le_of_mem_le {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) {r₁ r₂ : Fin R} {k₁ k₂ : Fin K}
     (hk₁ : k₁ ∈ C r₁) (hk₂ : k₂ ∈ C r₂) (hle : k₁ ≤ k₂) : r₁ ≤ r₂ := by
   by_contra hLt; exact (not_le_of_gt (hC.lt_of_lt (not_le.mp hLt) hk₂ hk₁)) hle
+
 /-- Every cluster in a chronological partition has positive cardinality. -/
 theorem IsChronologicalPartition.card_pos {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) (r : Fin R) : 0 < (C r).card := (hC.nonempty r).card_pos
+
 /-- The disjoint union of all clusters in a chronological partition equals `Finset.univ`. -/
 theorem IsChronologicalPartition.disjiUnion_eq_univ {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) :
     Finset.univ.disjiUnion C (fun _ _ _ _ h ↦ hC.disjoint h) = Finset.univ :=
   Finset.eq_univ_iff_forall.mpr fun k ↦
     let ⟨r, hr⟩ := hC.exists_mem k; Finset.mem_disjiUnion.mpr ⟨r, Finset.mem_univ r, hr⟩
+
 /-- Summing over each cluster and then over all clusters equals the total sum over `Fin K`. -/
 theorem IsChronologicalPartition.sum_eq_univ {K R : ℕ} {M : Type*} [AddCommMonoid M]
     {C : Fin R → Finset (Fin K)} (hC : IsChronologicalPartition C) (f : Fin K → M) :
     ∑ r : Fin R, ∑ k ∈ C r, f k = ∑ k : Fin K, f k := by
   rw [← Finset.sum_disjiUnion Finset.univ C (fun _ _ _ _ h ↦ hC.disjoint h),
     hC.disjiUnion_eq_univ]
+
 /-- The cluster cardinalities of a chronological partition sum to `K`. -/
 theorem IsChronologicalPartition.sum_card_eq {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) : ∑ r : Fin R, (C r).card = K := by
   simpa using hC.sum_eq_univ (fun _ ↦ (1 : ℕ))
+
 /-- The number of clusters `R` is at most the horizon length `K`. -/
 theorem IsChronologicalPartition.card_le {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : IsChronologicalPartition C) : R ≤ K :=
@@ -121,18 +134,22 @@ theorem IsChronologicalPartition.card_le {K R : ℕ} {C : Fin R → Finset (Fin 
 /-- Predicate asserting that the first and last clusters of `C` have cardinality `1`. -/
 def HasSingletonEndpoints {K R : ℕ} (C : Fin R → Finset (Fin K)) : Prop :=
   (∀ r : Fin R, r.1 = 0 → (C r).card = 1) ∧ (∀ r : Fin R, r.1 + 1 = R → (C r).card = 1)
+
 /-- Definitional equality for `HasSingletonEndpoints`. -/
 lemma hasSingletonEndpoints_def {K R : ℕ} (C : Fin R → Finset (Fin K)) :
     HasSingletonEndpoints C = ((∀ r : Fin R, r.1 = 0 → (C r).card = 1) ∧
       (∀ r : Fin R, r.1 + 1 = R → (C r).card = 1)) := by rfl
+
 /-- Characterization of `HasSingletonEndpoints`. -/
 @[simp, grind =] lemma hasSingletonEndpoints_iff {K R : ℕ} {C : Fin R → Finset (Fin K)} :
     HasSingletonEndpoints C ↔ (∀ r : Fin R, r.1 = 0 → (C r).card = 1) ∧
       (∀ r : Fin R, r.1 + 1 = R → (C r).card = 1) := by exact Iff.rfl
+
 /-- Under `HasSingletonEndpoints`, the initial cluster `r.1 = 0` has cardinality `1`. -/
 theorem HasSingletonEndpoints.card_eq_one_zero {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hEnd : HasSingletonEndpoints C) {r : Fin R} (hr : r.1 = 0) : (C r).card = 1 :=
   (hasSingletonEndpoints_iff.mp hEnd).1 r hr
+
 /-- Under `HasSingletonEndpoints`, the terminal cluster `r.1 + 1 = R` has cardinality `1`. -/
 theorem HasSingletonEndpoints.card_eq_one_last {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hEnd : HasSingletonEndpoints C) {r : Fin R} (hr : r.1 + 1 = R) : (C r).card = 1 :=
@@ -147,9 +164,11 @@ section ClusterExtrema
 /-- Minimum horizon index belonging to cluster `C r`. -/
 def clusterMinIdx {K R : ℕ} (C : Fin R → Finset (Fin K)) (hC : ∀ r : Fin R, (C r).Nonempty)
     (r : Fin R) : Fin K := (C r).min' (hC r)
+
 /-- Definitional equality for `clusterMinIdx`. -/
 lemma clusterMinIdx_def {K R : ℕ} (C : Fin R → Finset (Fin K)) (hC : ∀ r : Fin R, (C r).Nonempty) :
     clusterMinIdx C hC = fun r ↦ (C r).min' (hC r) := by rfl
+
 /-- Applied characterization of `clusterMinIdx`. -/
 @[simp, grind =] lemma clusterMinIdx_apply {K R : ℕ} (C : Fin R → Finset (Fin K))
     (hC : ∀ r : Fin R, (C r).Nonempty) (r : Fin R) : clusterMinIdx C hC r = (C r).min' (hC r) := by
@@ -158,9 +177,11 @@ lemma clusterMinIdx_def {K R : ℕ} (C : Fin R → Finset (Fin K)) (hC : ∀ r :
 /-- Maximum horizon index belonging to cluster `C r`. -/
 def clusterMaxIdx {K R : ℕ} (C : Fin R → Finset (Fin K)) (hC : ∀ r : Fin R, (C r).Nonempty)
     (r : Fin R) : Fin K := (C r).max' (hC r)
+
 /-- Definitional equality for `clusterMaxIdx`. -/
 lemma clusterMaxIdx_def {K R : ℕ} (C : Fin R → Finset (Fin K)) (hC : ∀ r : Fin R, (C r).Nonempty) :
     clusterMaxIdx C hC = fun r ↦ (C r).max' (hC r) := by rfl
+
 /-- Applied characterization of `clusterMaxIdx`. -/
 @[simp, grind =] lemma clusterMaxIdx_apply {K R : ℕ} (C : Fin R → Finset (Fin K))
     (hC : ∀ r : Fin R, (C r).Nonempty) (r : Fin R) : clusterMaxIdx C hC r = (C r).max' (hC r) := by
@@ -170,18 +191,22 @@ lemma clusterMaxIdx_def {K R : ℕ} (C : Fin R → Finset (Fin K)) (hC : ∀ r :
 theorem clusterMinIdx_mem {K R : ℕ} (C : Fin R → Finset (Fin K))
     (hC : ∀ r : Fin R, (C r).Nonempty) (r : Fin R) : clusterMinIdx C hC r ∈ C r := by
   rw [clusterMinIdx_apply]; exact Finset.min'_mem (C r) (hC r)
+
 /-- `clusterMaxIdx C hC r` belongs to `C r`. -/
 theorem clusterMaxIdx_mem {K R : ℕ} (C : Fin R → Finset (Fin K))
     (hC : ∀ r : Fin R, (C r).Nonempty) (r : Fin R) : clusterMaxIdx C hC r ∈ C r := by
   rw [clusterMaxIdx_apply]; exact Finset.max'_mem (C r) (hC r)
+
 /-- Every element of `C r` is at least `clusterMinIdx C hC r`. -/
 theorem clusterMinIdx_le_of_mem {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : ∀ r : Fin R, (C r).Nonempty) {r : Fin R} {k : Fin K} (hk : k ∈ C r) :
     clusterMinIdx C hC r ≤ k := by rw [clusterMinIdx_apply]; exact Finset.min'_le (C r) k hk
+
 /-- Every element of `C r` is at most `clusterMaxIdx C hC r`. -/
 theorem le_clusterMaxIdx_of_mem {K R : ℕ} {C : Fin R → Finset (Fin K)}
     (hC : ∀ r : Fin R, (C r).Nonempty) {r : Fin R} {k : Fin K} (hk : k ∈ C r) :
     k ≤ clusterMaxIdx C hC r := by rw [clusterMaxIdx_apply]; exact Finset.le_max' (C r) k hk
+
 /-- `clusterMinIdx C hC r` is at most `clusterMaxIdx C hC r`. -/
 theorem clusterMinIdx_le_clusterMaxIdx {K R : ℕ} (C : Fin R → Finset (Fin K))
     (hC : ∀ r : Fin R, (C r).Nonempty) (r : Fin R) : clusterMinIdx C hC r ≤ clusterMaxIdx C hC r :=

@@ -231,11 +231,14 @@ section PlaceCounts
 variable (k F : Type*) [Field k] [Field F] [Algebra k F]
 /-- The number $N_1(F / k)$ of places of degree $1$ of $F / k$. -/
 noncomputable def rationalPlaceCount : ℕ := Nat.card {P : Place k F | P.degree = 1}
+
 lemma rationalPlaceCount_def :
     rationalPlaceCount k F = Nat.card {P : Place k F | P.degree = 1} := rfl
+
 /-- The degree-divisor sum $N_n(F / k) = \sum_{\deg P \mid n} \deg P$. -/
 noncomputable def placeDegreeDivSum (n : ℕ) : ℕ :=
   ∑ᶠ P : Place k F, if P.degree ∣ n then P.degree else 0
+
 lemma placeDegreeDivSum_def (n : ℕ) :
     placeDegreeDivSum k F n = ∑ᶠ P : Place k F, if P.degree ∣ n then P.degree else 0 := rfl
 end PlaceCounts

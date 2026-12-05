@@ -113,7 +113,9 @@ theorem coeSignedSyn_injective : Function.Injective e.coeSignedSyn := fun _ _ h 
   ext i; exact Int.ofNat.inj (by simpa using DFunLike.congr_fun (congrArg SignedSyn.toFinsupp h) i)
 
 private noncomputable def signedPos (x : σ →₀ ℤ) : σ →₀ ℕ := x.mapRange Int.toNat rfl
+
 private noncomputable def signedNeg (x : σ →₀ ℤ) : σ →₀ ℕ := (-x).mapRange Int.toNat rfl
+
 private noncomputable def natToInt (a : σ →₀ ℕ) : σ →₀ ℤ := a.mapRange Int.ofNat rfl
 
 private lemma toFinsupp_coeSignedSyn_eq_natToInt (a : σ →₀ ℕ) :

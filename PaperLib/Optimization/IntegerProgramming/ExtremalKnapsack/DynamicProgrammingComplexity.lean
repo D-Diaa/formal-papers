@@ -50,7 +50,9 @@ namespace Optimization
 open Computability PaperLib.Computability.Complexity.MaxKCover
 
 private abbrev PackInst := ExtremalKnapsackInstance
+
 private abbrev encPack : PackInst → List Bool := encodeExtremalKnapsackTuple
+
 private abbrev wbOf (x : PackInst) : ℕ := (encPack x).length + x.1 + 2
 
 /-! ### Section 1: Bit-Vector Dynamic Programming Table Equivalence -/

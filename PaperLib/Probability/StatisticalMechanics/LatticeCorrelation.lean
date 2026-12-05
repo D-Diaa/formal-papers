@@ -52,10 +52,12 @@ $f_1(x) f_2(y) \le f_3(x \sqcup y) f_4(x \sqcap y)$ for all $x, y \in L$. -/
 def SatisfiesFourFunctions {L : Type*} [Lattice L] (f₁ f₂ f₃ f₄ : L → ℝ) : Prop :=
   (∀ x, 0 ≤ f₁ x) ∧ (∀ x, 0 ≤ f₂ x) ∧ (∀ x, 0 ≤ f₃ x) ∧ (∀ x, 0 ≤ f₄ x) ∧
     ∀ x y, f₁ x * f₂ y ≤ f₃ (x ⊔ y) * f₄ (x ⊓ y)
+
 /-- Definitional unfolding of `SatisfiesFourFunctions`. -/
 theorem satisfiesFourFunctions_def {L : Type*} [Lattice L] (f₁ f₂ f₃ f₄ : L → ℝ) :
     SatisfiesFourFunctions f₁ f₂ f₃ f₄ = ((∀ x, 0 ≤ f₁ x) ∧ (∀ x, 0 ≤ f₂ x) ∧
       (∀ x, 0 ≤ f₃ x) ∧ (∀ x, 0 ≤ f₄ x) ∧ ∀ x y, f₁ x * f₂ y ≤ f₃ (x ⊔ y) * f₄ (x ⊓ y)) := rfl
+
 /-- Characterization of `SatisfiesFourFunctions f₁ f₂ f₃ f₄` by nonnegativity and the
 four-functions inequality. -/
 @[simp, grind =] theorem satisfiesFourFunctions_iff {L : Type*} [Lattice L] {f₁ f₂ f₃ f₄ : L → ℝ} :
@@ -64,17 +66,22 @@ four-functions inequality. -/
 
 /-- Pointwise join $A \vee B = \{x \sqcup y \mid x \in A,\, y \in B\}$ of two subsets. -/
 def setSup {L : Type*} [Max L] (A B : Set L) : Set L := Set.image2 (· ⊔ ·) A B
+
 /-- Definitional unfolding of the pointwise subset join `setSup`. -/
 theorem setSup_def {L : Type*} [Max L] (A B : Set L) : setSup A B = Set.image2 (· ⊔ ·) A B := rfl
+
 /-- Membership criterion for the pointwise subset join `setSup A B`. -/
 @[simp, grind =] theorem mem_setSup {L : Type*} [Max L] {A B : Set L} {z : L} :
     z ∈ setSup A B ↔ ∃ x ∈ A, ∃ y ∈ B, x ⊔ y = z := Set.mem_image2
+
 /-- The pointwise join of the empty set on the left with any set $B$ is empty. -/
 @[simp, grind =] theorem setSup_empty_left {L : Type*} [Max L] (B : Set L) :
     setSup (∅ : Set L) B = ∅ := Set.image2_empty_left
+
 /-- The pointwise join of any set $A$ with the empty set on the right is empty. -/
 @[simp, grind =] theorem setSup_empty_right {L : Type*} [Max L] (A : Set L) :
     setSup A (∅ : Set L) = ∅ := Set.image2_empty_right
+
 /-- On a join-semilattice, the pointwise join of `Set.univ` with itself is `Set.univ`. -/
 @[simp, grind =] theorem setSup_univ_self {L : Type*} [SemilatticeSup L] :
     setSup (Set.univ : Set L) Set.univ = Set.univ :=
@@ -82,17 +89,22 @@ theorem setSup_def {L : Type*} [Max L] (A B : Set L) : setSup A B = Set.image2 (
 
 /-- Pointwise meet $A \wedge B = \{x \sqcap y \mid x \in A,\, y \in B\}$ of two subsets. -/
 def setInf {L : Type*} [Min L] (A B : Set L) : Set L := Set.image2 (· ⊓ ·) A B
+
 /-- Definitional unfolding of the pointwise subset meet `setInf`. -/
 theorem setInf_def {L : Type*} [Min L] (A B : Set L) : setInf A B = Set.image2 (· ⊓ ·) A B := rfl
+
 /-- Membership criterion for the pointwise subset meet `setInf A B`. -/
 @[simp, grind =] theorem mem_setInf {L : Type*} [Min L] {A B : Set L} {z : L} :
     z ∈ setInf A B ↔ ∃ x ∈ A, ∃ y ∈ B, x ⊓ y = z := Set.mem_image2
+
 /-- The pointwise meet of the empty set on the left with any set $B$ is empty. -/
 @[simp, grind =] theorem setInf_empty_left {L : Type*} [Min L] (B : Set L) :
     setInf (∅ : Set L) B = ∅ := Set.image2_empty_left
+
 /-- The pointwise meet of any set $A$ with the empty set on the right is empty. -/
 @[simp, grind =] theorem setInf_empty_right {L : Type*} [Min L] (A : Set L) :
     setInf A (∅ : Set L) = ∅ := Set.image2_empty_right
+
 /-- On a meet-semilattice, the pointwise meet of `Set.univ` with itself is `Set.univ`. -/
 @[simp, grind =] theorem setInf_univ_self {L : Type*} [SemilatticeInf L] :
     setInf (Set.univ : Set L) Set.univ = Set.univ :=
@@ -103,10 +115,12 @@ theorem setInf_def {L : Type*} [Min L] (A B : Set L) : setInf A B = Set.image2 (
 $\mu(x) \nu(y) \le \nu(x \sqcup y) \mu(x \sqcap y)$ for all $x, y \in L$. -/
 def HolleyDominates {L : Type*} [Lattice L] (μ ν : L → ℝ) : Prop :=
   (∀ x, 0 ≤ μ x) ∧ (∀ x, 0 ≤ ν x) ∧ ∀ x y, μ x * ν y ≤ ν (x ⊔ y) * μ (x ⊓ y)
+
 /-- Definitional unfolding of `HolleyDominates`. -/
 theorem holleyDominates_def {L : Type*} [Lattice L] (μ ν : L → ℝ) :
     HolleyDominates μ ν = ((∀ x, 0 ≤ μ x) ∧ (∀ x, 0 ≤ ν x) ∧
       ∀ x y, μ x * ν y ≤ ν (x ⊔ y) * μ (x ⊓ y)) := rfl
+
 /-- Characterization of `HolleyDominates μ ν` by nonnegativity and Holley's lattice inequality. -/
 @[simp, grind =] theorem holleyDominates_iff {L : Type*} [Lattice L] {μ ν : L → ℝ} :
     HolleyDominates μ ν ↔ (∀ x, 0 ≤ μ x) ∧ (∀ x, 0 ≤ ν x) ∧
@@ -116,9 +130,11 @@ theorem holleyDominates_def {L : Type*} [Lattice L] (μ ν : L → ℝ) :
 $\mu(x) \mu(y) \le \mu(x \sqcup y) \mu(x \sqcap y)$ for all $x, y \in L$. -/
 def IsLogSupermodular {L : Type*} [Lattice L] (μ : L → ℝ) : Prop :=
   (∀ x, 0 ≤ μ x) ∧ ∀ x y, μ x * μ y ≤ μ (x ⊔ y) * μ (x ⊓ y)
+
 /-- Definitional unfolding of `IsLogSupermodular`. -/
 theorem isLogSupermodular_def {L : Type*} [Lattice L] (μ : L → ℝ) :
     IsLogSupermodular μ = ((∀ x, 0 ≤ μ x) ∧ ∀ x y, μ x * μ y ≤ μ (x ⊔ y) * μ (x ⊓ y)) := rfl
+
 /-- Characterization of `IsLogSupermodular μ` by nonnegativity and the FKG lattice inequality. -/
 @[simp, grind =] theorem isLogSupermodular_iff {L : Type*} [Lattice L] {μ : L → ℝ} :
     IsLogSupermodular μ ↔ (∀ x, 0 ≤ μ x) ∧ ∀ x y, μ x * μ y ≤ μ (x ⊔ y) * μ (x ⊓ y) := Iff.rfl
@@ -231,9 +247,11 @@ theorem HolleyDominates.satisfiesFourFunctions_indicator_isUpperSet {L : Type*} 
 `Bool × Bool`. -/
 noncomputable def boolSquarePosWeight (p : Bool × Bool) : ℝ :=
   Real.exp ((if p.1 then 1 else 0) * (if p.2 then 1 else 0))
+
 /-- Definitional unfolding of `boolSquarePosWeight`. -/
 theorem boolSquarePosWeight_def (p : Bool × Bool) :
     boolSquarePosWeight p = Real.exp ((if p.1 then 1 else 0) * (if p.2 then 1 else 0)) := rfl
+
 /-- Coordinate evaluation of `boolSquarePosWeight` on a pair `(a, b) : Bool × Bool`. -/
 @[simp, grind =] theorem boolSquarePosWeight_apply (a b : Bool) :
     boolSquarePosWeight (a, b) = Real.exp ((if a then 1 else 0) * (if b then 1 else 0)) := rfl
@@ -255,9 +273,11 @@ theorem isLogSupermodular_boolSquarePosWeight : IsLogSupermodular boolSquarePosW
 
 /-- Antiferromagnetic negative witness $w_-(a, b) = \mathbf{1}_{a \ne b}$ on `Bool × Bool`. -/
 def boolSquareNegWeight (p : Bool × Bool) : ℝ := if p.1 ≠ p.2 then 1 else 0
+
 /-- Definitional unfolding of `boolSquareNegWeight`. -/
 theorem boolSquareNegWeight_def (p : Bool × Bool) :
     boolSquareNegWeight p = if p.1 ≠ p.2 then 1 else 0 := rfl
+
 /-- Coordinate evaluation of `boolSquareNegWeight` on a pair `(a, b) : Bool × Bool`. -/
 @[simp, grind =] theorem boolSquareNegWeight_apply (a b : Bool) :
     boolSquareNegWeight (a, b) = if a ≠ b then 1 else 0 := rfl
@@ -425,6 +445,7 @@ theorem fkg_sum_monotone {L : Type*} [Fintype L] [DistribLattice L] {μ : L → 
 \frac{\mu(x)}{\sum_{z \in L} \mu(z)} \delta_x$ on a finite measurable space $L$. -/
 noncomputable def latticeGibbsMeasure {L : Type*} [Fintype L] [MeasurableSpace L] (μ : L → ℝ) :
     Measure L := ∑ x : L, ENNReal.ofReal (μ x / ∑ z, μ z) • Measure.dirac x
+
 /-- Definitional unfolding of `latticeGibbsMeasure` as a normalized sum of Dirac measures. -/
 theorem latticeGibbsMeasure_def {L : Type*} [Fintype L] [MeasurableSpace L] (μ : L → ℝ) :
     latticeGibbsMeasure μ = ∑ x : L, ENNReal.ofReal (μ x / ∑ z, μ z) • Measure.dirac x := rfl

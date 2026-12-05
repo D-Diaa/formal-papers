@@ -118,8 +118,10 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 /-- The untwisted unramified Satake polynomial $\prod_{i=1}^{n} (X - \alpha_i) \in R[X]$ attached
 to an ordered $n$-tuple of Satake parameters $\alpha : \mathrm{Fin}\,n \to R$. -/
 def untwistedSatakePoly {n : ℕ} (α : Fin n → R) : R[X] := ∏ i : Fin n, (X - C (α i))
+
 theorem untwistedSatakePoly_def {n : ℕ} (α : Fin n → R) :
     untwistedSatakePoly α = ∏ i : Fin n, (X - C (α i)) := rfl
+
 @[simp] theorem untwistedSatakePoly_zero (α : Fin 0 → R) : untwistedSatakePoly α = 1 := by
   simp [untwistedSatakePoly_def]
 
@@ -128,6 +130,7 @@ theorem untwistedSatakePoly_def {n : ℕ} (α : Fin n → R) :
     untwistedSatakePoly (Fin.cons a α) = (X - C a) * untwistedSatakePoly α := by
   rw [untwistedSatakePoly_def, untwistedSatakePoly_def, Fin.prod_univ_succ]
   simp only [Fin.cons_zero, Fin.cons_succ]
+
 theorem untwistedSatakePoly_fin_one (α : Fin 1 → R) :
     untwistedSatakePoly α = X - C (α 0) := by rw [untwistedSatakePoly_def, Fin.prod_univ_one]
 
@@ -140,12 +143,14 @@ theorem untwistedSatakePoly_fin_three (α : Fin 3 → R) :
 $i \mapsto (q^{1/2})^{n - 1} \alpha_i$ representing $q_v^{(n-1)/2} \alpha_{v,i}$. -/
 def twistedSatakeRoots {n : ℕ} (qHalf : R) (α : Fin n → R) : Fin n → R :=
   fun i ↦ qHalf ^ (n - 1) * α i
+
 theorem twistedSatakeRoots_def {n : ℕ} (qHalf : R) (α : Fin n → R) :
     twistedSatakeRoots qHalf α = fun i ↦ qHalf ^ (n - 1) * α i := rfl
 
 /-- Coordinate evaluation of `twistedSatakeRoots`. -/
 @[simp] theorem twistedSatakeRoots_apply {n : ℕ} (qHalf : R) (α : Fin n → R) (i : Fin n) :
     twistedSatakeRoots qHalf α i = qHalf ^ (n - 1) * α i := rfl
+
 @[simp] theorem twistedSatakeRoots_one_left {n : ℕ} (α : Fin n → R) :
     twistedSatakeRoots (1 : R) α = α := by
   ext i
@@ -178,14 +183,17 @@ $\prod_{i=1}^{n} (X - q_v^{(n-1)/2} \alpha_{v,i}) \in R[X]$, written in terms of
 scalar `qHalf` representing $q_v^{1/2}$. -/
 def htSatakePoly {n : ℕ} (qHalf : R) (α : Fin n → R) : R[X] :=
   ∏ i : Fin n, (X - C (qHalf ^ (n - 1) * α i))
+
 theorem htSatakePoly_def {n : ℕ} (qHalf : R) (α : Fin n → R) :
     htSatakePoly qHalf α = ∏ i : Fin n, (X - C (qHalf ^ (n - 1) * α i)) := rfl
 
 /-- `htSatakePoly qHalf α` is the untwisted Satake polynomial of `twistedSatakeRoots qHalf α`. -/
 theorem htSatakePoly_eq_untwisted {n : ℕ} (qHalf : R) (α : Fin n → R) :
     htSatakePoly qHalf α = untwistedSatakePoly (twistedSatakeRoots qHalf α) := rfl
+
 @[simp] theorem htSatakePoly_zero (qHalf : R) (α : Fin 0 → R) : htSatakePoly qHalf α = 1 := by
   simp [htSatakePoly_def]
+
 @[simp] theorem htSatakePoly_one_left {n : ℕ} (α : Fin n → R) :
     htSatakePoly (1 : R) α = untwistedSatakePoly α := by
   rw [htSatakePoly_eq_untwisted, twistedSatakeRoots_one_left]
@@ -210,12 +218,16 @@ theorem monic_untwistedSatakePoly {n : ℕ} (α : Fin n → R) : (untwistedSatak
 /-- `htSatakePoly qHalf α` is monic over every commutative ring $R$. -/
 theorem monic_htSatakePoly {n : ℕ} (qHalf : R) (α : Fin n → R) :
     (htSatakePoly qHalf α).Monic := monic_untwistedSatakePoly (twistedSatakeRoots qHalf α)
+
 @[simp] theorem leadingCoeff_untwistedSatakePoly {n : ℕ} (α : Fin n → R) :
     (untwistedSatakePoly α).leadingCoeff = 1 := (monic_untwistedSatakePoly α).leadingCoeff
+
 @[simp] theorem leadingCoeff_htSatakePoly {n : ℕ} (qHalf : R) (α : Fin n → R) :
     (htSatakePoly qHalf α).leadingCoeff = 1 := (monic_htSatakePoly qHalf α).leadingCoeff
+
 theorem untwistedSatakePoly_ne_zero [Nontrivial R] {n : ℕ} (α : Fin n → R) :
     untwistedSatakePoly α ≠ 0 := (monic_untwistedSatakePoly α).ne_zero
+
 theorem htSatakePoly_ne_zero [Nontrivial R] {n : ℕ} (qHalf : R) (α : Fin n → R) :
     htSatakePoly qHalf α ≠ 0 := (monic_htSatakePoly qHalf α).ne_zero
 
@@ -244,9 +256,11 @@ theorem natDegree_htSatakePoly_le {n : ℕ} (qHalf : R) (α : Fin n → R) :
 @[simp] theorem natDegree_htSatakePoly [Nontrivial R] {n : ℕ} (qHalf : R) (α : Fin n → R) :
     (htSatakePoly qHalf α).natDegree = n :=
   natDegree_untwistedSatakePoly (twistedSatakeRoots qHalf α)
+
 @[simp] theorem degree_untwistedSatakePoly [Nontrivial R] {n : ℕ} (α : Fin n → R) :
     (untwistedSatakePoly α).degree = n := by
   rw [degree_eq_natDegree (untwistedSatakePoly_ne_zero α), natDegree_untwistedSatakePoly]
+
 @[simp] theorem degree_htSatakePoly [Nontrivial R] {n : ℕ} (qHalf : R) (α : Fin n → R) :
     (htSatakePoly qHalf α).degree = n := degree_untwistedSatakePoly (twistedSatakeRoots qHalf α)
 
@@ -293,8 +307,10 @@ theorem eval_htSatakePoly {n : ℕ} (qHalf : R) (α : Fin n → R) (x : R) :
 @[simp] theorem eval_htSatakePoly_twistedRoot {n : ℕ} (qHalf : R) (α : Fin n → R) (i : Fin n) :
     (htSatakePoly qHalf α).eval (qHalf ^ (n - 1) * α i) = 0 :=
   eval_untwistedSatakePoly_self (twistedSatakeRoots qHalf α) i
+
 theorem isRoot_untwistedSatakePoly {n : ℕ} (α : Fin n → R) (i : Fin n) :
     (untwistedSatakePoly α).IsRoot (α i) := eval_untwistedSatakePoly_self α i
+
 theorem isRoot_htSatakePoly {n : ℕ} (qHalf : R) (α : Fin n → R) (i : Fin n) :
     (htSatakePoly qHalf α).IsRoot (qHalf ^ (n - 1) * α i) := eval_htSatakePoly_twistedRoot qHalf α i
 
@@ -357,6 +373,7 @@ theorem ofFn_esymm_self {n : ℕ} (α : Fin n → R) :
       {Finset.univ} := Finset.powersetCard_self Finset.univ
   rw [Finset.card_fin n] at hp
   rw [ofFn_esymm_eq_powersetCard_sum, hp, Finset.sum_singleton]
+
 theorem ofFn_esymm_one {n : ℕ} (α : Fin n → R) :
     (List.ofFn α : Multiset R).esymm 1 = ∑ i : Fin n, α i := by
   rw [← aeval_esymm_eq_ofFn_esymm, MvPolynomial.esymm_one, map_sum]
@@ -483,8 +500,10 @@ theorem qHalf_pow_quad_eq_sq_pow_choose (qHalf : R) (k : ℕ) :
 $\lambda_k(q^{1/2}, \alpha) := q_v^{k(n-k)/2} e_k(\alpha_1, \dots, \alpha_n)$ in $R$. -/
 def normHeckeEig {n : ℕ} (qHalf : R) (α : Fin n → R) (k : ℕ) : R :=
   qHalf ^ (k * (n - k)) * (List.ofFn α : Multiset R).esymm k
+
 theorem normHeckeEig_def {n : ℕ} (qHalf : R) (α : Fin n → R) (k : ℕ) :
     normHeckeEig qHalf α k = qHalf ^ (k * (n - k)) * (List.ofFn α : Multiset R).esymm k := rfl
+
 @[simp] theorem normHeckeEig_zero {n : ℕ} (qHalf : R) (α : Fin n → R) :
     normHeckeEig qHalf α 0 = 1 := by simp [normHeckeEig_def]
 
@@ -503,6 +522,7 @@ the twisted Satake parameters. -/
 theorem normHeckeEig_one {n : ℕ} (qHalf : R) (α : Fin n → R) :
     normHeckeEig qHalf α 1 = qHalf ^ (n - 1) * ∑ i : Fin n, α i := by
   rw [normHeckeEig_def, one_mul, ofFn_esymm_one]
+
 @[simp] theorem normHeckeEig_one_left {n : ℕ} (α : Fin n → R) (k : ℕ) :
     normHeckeEig (1 : R) α k = (List.ofFn α : Multiset R).esymm k := by simp [normHeckeEig_def]
 
@@ -570,6 +590,7 @@ theorem aeval_htSatakePoly_eq_sum {A : Type*} [Ring A] [Algebra R A] {n : ℕ}
   rw [htSatakePoly_eq_sum_normHeckeEig, map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [map_mul, aeval_C, map_pow, aeval_X, Algebra.smul_def]
+
 theorem htSatakePoly_fin_one (qHalf : R) (α : Fin 1 → R) :
     htSatakePoly qHalf α = X - C (normHeckeEig qHalf α 1) := by
   rw [htSatakePoly_eq_sum_normHeckeEig, Finset.sum_range_succ, Finset.sum_range_one]
@@ -595,10 +616,12 @@ theorem htSatakePoly_fin_three (qHalf : R) (α : Fin 3 → R) : htSatakePoly qHa
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   norm_num [normHeckeEig_zero]
   ring
+
 theorem normHeckeEig_fin_two_one (qHalf : R) (α : Fin 2 → R) :
     normHeckeEig qHalf α 1 = qHalf * (α 0 + α 1) := by
   rw [normHeckeEig_one, Fin.sum_univ_two]
   ring
+
 theorem normHeckeEig_fin_two_two (qHalf : R) (α : Fin 2 → R) :
     normHeckeEig qHalf α 2 = α 0 * α 1 := by rw [normHeckeEig_top, Fin.prod_univ_two]
 
@@ -624,6 +647,7 @@ theorem normHeckeEig_fin_three_two (qHalf : R) (α : Fin 3 → R) :
     rw [hexp] at hcoeff
     simpa using hcoeff.symm
   rw [normHeckeEig_def, hesymm]
+
 theorem normHeckeEig_fin_three_three (qHalf : R) (α : Fin 3 → R) :
     normHeckeEig qHalf α 3 = α 0 * α 1 * α 2 := by rw [normHeckeEig_top, Fin.prod_univ_three]
 
@@ -639,8 +663,10 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 $R^\times$, corresponding to an unramified Satake parameter in $(\mathbb{C}^\times)^n /
 \mathfrak{S}_n$. -/
 def IsUnramifiedUnitTuple {n : ℕ} (α : Fin n → R) : Prop := ∀ i : Fin n, IsUnit (α i)
+
 theorem isUnramifiedUnitTuple_def {n : ℕ} (α : Fin n → R) :
     IsUnramifiedUnitTuple α = ∀ i : Fin n, IsUnit (α i) := rfl
+
 @[simp] theorem isUnramifiedUnitTuple_iff {n : ℕ} (α : Fin n → R) :
     IsUnramifiedUnitTuple α ↔ ∀ i : Fin n, IsUnit (α i) := Iff.rfl
 
@@ -648,8 +674,10 @@ theorem isUnramifiedUnitTuple_def {n : ℕ} (α : Fin n → R) :
 R^\times$. -/
 theorem isUnramifiedUnitTuple_units {n : ℕ} (u : Fin n → Rˣ) :
     IsUnramifiedUnitTuple (fun i ↦ (u i : R)) := fun i ↦ (u i).isUnit
+
 theorem isUnramifiedUnitTuple_one (n : ℕ) :
     IsUnramifiedUnitTuple (fun _ : Fin n ↦ (1 : R)) := fun _ ↦ isUnit_one
+
 theorem isUnramifiedUnitTuple_comp_perm {n : ℕ} {α : Fin n → R} (hα : IsUnramifiedUnitTuple α)
     (σ : Equiv.Perm (Fin n)) : IsUnramifiedUnitTuple (α ∘ σ) :=
   fun i ↦ hα (σ i)
@@ -659,12 +687,14 @@ theorem isUnramifiedUnitTuple_comp_perm {n : ℕ} {α : Fin n → R} (hα : IsUn
 theorem isUnramifiedUnitTuple_map (φ : R →+* S) {n : ℕ} {α : Fin n → R}
     (hα : IsUnramifiedUnitTuple α) : IsUnramifiedUnitTuple (φ ∘ α) :=
   fun i ↦ (hα i).map φ
+
 theorem isUnramifiedUnitTuple_fin_two {α : Fin 2 → R} (h0 : IsUnit (α 0)) (h1 : IsUnit (α 1)) :
     IsUnramifiedUnitTuple α := by
   intro i
   fin_cases i
   · exact h0
   · exact h1
+
 theorem isUnramifiedUnitTuple_fin_three {α : Fin 3 → R} (h0 : IsUnit (α 0)) (h1 : IsUnit (α 1))
     (h2 : IsUnit (α 2)) : IsUnramifiedUnitTuple α := by
   intro i
@@ -732,12 +762,16 @@ theorem normHeckeEig_inv_units_mul_top {n k : ℕ} (hk : k ≤ n) (qHalf : R) (u
 /-- Predicate asserting that the Satake parameters $\alpha : \mathrm{Fin}\,n \to R$ are pairwise
 distinct (`Function.Injective α`), i.e., regular semisimple. -/
 def IsRegularSatakeTuple {T : Type*} {n : ℕ} (α : Fin n → T) : Prop := Function.Injective α
+
 theorem isRegularSatakeTuple_def {T : Type*} {n : ℕ} (α : Fin n → T) :
     IsRegularSatakeTuple α = Function.Injective α := rfl
+
 @[simp] theorem isRegularSatakeTuple_iff {T : Type*} {n : ℕ} (α : Fin n → T) :
     IsRegularSatakeTuple α ↔ Function.Injective α := Iff.rfl
+
 theorem isRegularSatakeTuple_fin_zero {T : Type*} (α : Fin 0 → T) :
     IsRegularSatakeTuple α := fun i ↦ Fin.elim0 i
+
 theorem isRegularSatakeTuple_fin_one {T : Type*} (α : Fin 1 → T) :
     IsRegularSatakeTuple α := fun i j _ ↦ Subsingleton.elim i j
 
@@ -747,10 +781,12 @@ theorem isRegularSatakeTuple_natCast [CharZero R] (n : ℕ) :
     IsRegularSatakeTuple (fun i : Fin n ↦ ((i : ℕ) : R)) := by
   intro i j hij
   exact Fin.ext (Nat.cast_injective hij)
+
 theorem isRegularSatakeTuple_comp_perm {T : Type*} {n : ℕ} {α : Fin n → T}
     (hα : IsRegularSatakeTuple α) (σ : Equiv.Perm (Fin n)) :
     IsRegularSatakeTuple (α ∘ σ) :=
   hα.comp σ.injective
+
 theorem isRegularSatakeTuple_fin_two {T : Type*} {α : Fin 2 → T} (h01 : α 0 ≠ α 1) :
     IsRegularSatakeTuple α := by
   intro i j hij
@@ -877,6 +913,7 @@ theorem htSatakePoly_eq_iff_exists_perm {n : ℕ} {qHalf : R} (hq : qHalf ≠ 0)
     htSatakePoly qHalf α = htSatakePoly qHalf β ↔
       ∃ σ : Equiv.Perm (Fin n), β = α ∘ σ :=
   (htSatakePoly_eq_iff_multiset_eq hq).trans multiset_ofFn_eq_iff_exists_perm
+
 theorem htSatakePoly_eq_iff_exists_perm_of_isUnit {n : ℕ} {qHalf : R} (hq : IsUnit qHalf)
     {α β : Fin n → R} :
     htSatakePoly qHalf α = htSatakePoly qHalf β ↔
@@ -923,12 +960,17 @@ section WitnessesAndSharpness
 
 /-- Rank-$2$ rational unramified Satake parameter witness $\alpha = (2, 5) \in \mathbb{Q}^2$. -/
 def ratSatakeWitness2 : Fin 2 → ℚ := ![2, 5]
+
 theorem ratSatakeWitness2_def : ratSatakeWitness2 = ![(2 : ℚ), 5] := rfl
+
 @[simp] theorem ratSatakeWitness2_zero : ratSatakeWitness2 0 = 2 := rfl
+
 @[simp] theorem ratSatakeWitness2_one : ratSatakeWitness2 1 = 5 := rfl
+
 theorem isUnramifiedUnitTuple_ratSatakeWitness2 : IsUnramifiedUnitTuple ratSatakeWitness2 :=
   isUnramifiedUnitTuple_fin_two (isUnit_iff_ne_zero.mpr (by norm_num))
     (isUnit_iff_ne_zero.mpr (by norm_num))
+
 theorem isRegularSatakeTuple_ratSatakeWitness2 :
     IsRegularSatakeTuple ratSatakeWitness2 := isRegularSatakeTuple_fin_two (by norm_num)
 
@@ -957,13 +999,19 @@ theorem coeff_htSatakePoly_ratSatakeWitness2 : normHeckeEig (3 : ℚ) ratSatakeW
 
 /-- Rank-$3$ rational unramified Satake parameter witness $\alpha = (1, 2, 3) \in \mathbb{Q}^3$. -/
 def ratSatakeWitness3 : Fin 3 → ℚ := ![1, 2, 3]
+
 theorem ratSatakeWitness3_def : ratSatakeWitness3 = ![(1 : ℚ), 2, 3] := rfl
+
 @[simp] theorem ratSatakeWitness3_zero : ratSatakeWitness3 0 = 1 := rfl
+
 @[simp] theorem ratSatakeWitness3_one : ratSatakeWitness3 1 = 2 := rfl
+
 @[simp] theorem ratSatakeWitness3_two : ratSatakeWitness3 2 = 3 := rfl
+
 theorem isUnramifiedUnitTuple_ratSatakeWitness3 : IsUnramifiedUnitTuple ratSatakeWitness3 :=
   isUnramifiedUnitTuple_fin_three (isUnit_iff_ne_zero.mpr (by norm_num))
     (isUnit_iff_ne_zero.mpr (by norm_num)) (isUnit_iff_ne_zero.mpr (by norm_num))
+
 theorem isRegularSatakeTuple_ratSatakeWitness3 : IsRegularSatakeTuple ratSatakeWitness3 :=
   isRegularSatakeTuple_fin_three (by norm_num) (by norm_num) (by norm_num)
 
@@ -1004,12 +1052,17 @@ private lemma complex_ne_of_im_ne {z w : ℂ} (h : z.im ≠ w.im) : z ≠ w :=
 /-- Rank-$2$ complex unit-circle (tempered) Satake parameter witness
 $\alpha = (i, -i) \in (\mathbb{C}^\times)^2$. -/
 def complexSatakeWitness2 : Fin 2 → ℂ := ![Complex.I, -Complex.I]
+
 theorem complexSatakeWitness2_def : complexSatakeWitness2 = ![Complex.I, -Complex.I] := rfl
+
 @[simp] theorem complexSatakeWitness2_zero : complexSatakeWitness2 0 = Complex.I := rfl
+
 @[simp] theorem complexSatakeWitness2_one : complexSatakeWitness2 1 = -Complex.I := rfl
+
 theorem isUnramifiedUnitTuple_complexSatakeWitness2 : IsUnramifiedUnitTuple complexSatakeWitness2 :=
   isUnramifiedUnitTuple_fin_two (isUnit_iff_ne_zero.mpr Complex.I_ne_zero)
     (isUnit_iff_ne_zero.mpr (neg_ne_zero.mpr Complex.I_ne_zero))
+
 theorem isRegularSatakeTuple_complexSatakeWitness2 : IsRegularSatakeTuple complexSatakeWitness2 :=
   isRegularSatakeTuple_fin_two (complex_ne_of_im_ne (by norm_num))
 
@@ -1045,13 +1098,19 @@ theorem coeff_htSatakePoly_complexSatakeWitness2 :
 /-- Rank-$3$ complex unit-circle (tempered) Satake parameter witness
 $\alpha = (1, i, -i) \in (\mathbb{C}^\times)^3$. -/
 def complexSatakeWitness3 : Fin 3 → ℂ := ![1, Complex.I, -Complex.I]
+
 theorem complexSatakeWitness3_def : complexSatakeWitness3 = ![(1 : ℂ), Complex.I, -Complex.I] := rfl
+
 @[simp] theorem complexSatakeWitness3_zero : complexSatakeWitness3 0 = 1 := rfl
+
 @[simp] theorem complexSatakeWitness3_one : complexSatakeWitness3 1 = Complex.I := rfl
+
 @[simp] theorem complexSatakeWitness3_two : complexSatakeWitness3 2 = -Complex.I := rfl
+
 theorem isUnramifiedUnitTuple_complexSatakeWitness3 : IsUnramifiedUnitTuple complexSatakeWitness3 :=
   isUnramifiedUnitTuple_fin_three isUnit_one (isUnit_iff_ne_zero.mpr Complex.I_ne_zero)
     (isUnit_iff_ne_zero.mpr (neg_ne_zero.mpr Complex.I_ne_zero))
+
 theorem isRegularSatakeTuple_complexSatakeWitness3 : IsRegularSatakeTuple complexSatakeWitness3 :=
   isRegularSatakeTuple_fin_three (complex_ne_of_im_ne (by norm_num))
     (complex_ne_of_im_ne (by norm_num)) (complex_ne_of_im_ne (by norm_num))
@@ -1098,22 +1157,32 @@ theorem coeff_htSatakePoly_complexSatakeWitness3 :
 
 /-- First unit Satake parameter pair $\alpha = (1, 3)$ over the non-domain $\mathrm{ZMod}\,8$. -/
 def zmod8Alpha : Fin 2 → ZMod 8 := ![1, 3]
+
 theorem zmod8Alpha_def : zmod8Alpha = ![(1 : ZMod 8), 3] := rfl
+
 @[simp] theorem zmod8Alpha_zero : zmod8Alpha 0 = 1 := rfl
+
 @[simp] theorem zmod8Alpha_one : zmod8Alpha 1 = 3 := rfl
 
 /-- Second unit Satake parameter pair $\beta = (5, 7)$ over the non-domain $\mathrm{ZMod}\,8$. -/
 def zmod8Beta : Fin 2 → ZMod 8 := ![5, 7]
+
 theorem zmod8Beta_def : zmod8Beta = ![(5 : ZMod 8), 7] := rfl
+
 @[simp] theorem zmod8Beta_zero : zmod8Beta 0 = 5 := rfl
+
 @[simp] theorem zmod8Beta_one : zmod8Beta 1 = 7 := rfl
+
 theorem isUnramifiedUnitTuple_zmod8Alpha : IsUnramifiedUnitTuple zmod8Alpha :=
   isUnramifiedUnitTuple_fin_two isUnit_one ⟨⟨3, 3, by decide, by decide⟩, rfl⟩
+
 theorem isUnramifiedUnitTuple_zmod8Beta : IsUnramifiedUnitTuple zmod8Beta :=
   isUnramifiedUnitTuple_fin_two ⟨⟨5, 5, by decide, by decide⟩, rfl⟩
     ⟨⟨7, 7, by decide, by decide⟩, rfl⟩
+
 theorem isRegularSatakeTuple_zmod8Alpha :
     IsRegularSatakeTuple zmod8Alpha := isRegularSatakeTuple_fin_two (by decide)
+
 theorem isRegularSatakeTuple_zmod8Beta :
     IsRegularSatakeTuple zmod8Beta := isRegularSatakeTuple_fin_two (by decide)
 

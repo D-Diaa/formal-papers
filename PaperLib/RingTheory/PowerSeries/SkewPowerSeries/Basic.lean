@@ -455,17 +455,22 @@ theorem isArtinian_support (f : SkewPowerSeries R S ω) : Set.IsArtinian f.suppo
 
 /-- The zero skew generalized power series. -/
 instance instZero : Zero (SkewPowerSeries R S ω) where zero := ⟨0, by simp⟩
+
 /-- Default inhabitant `0` of `SkewPowerSeries R S ω`. -/
 instance instInhabited : Inhabited (SkewPowerSeries R S ω) := ⟨0⟩
+
 /-- When `R` is a subsingleton, `SkewPowerSeries R S ω` is a subsingleton. -/
 instance instSubsingleton [Subsingleton R] : Subsingleton (SkewPowerSeries R S ω) :=
   ⟨fun _ _ ↦ SkewPowerSeries.ext (funext fun _ ↦ Subsingleton.elim _ _)⟩
 
 @[simp, grind =] theorem coeff_zero (s : S) : (0 : SkewPowerSeries R S ω).coeff s = 0 := rfl
+
 @[simp, grind =] theorem support_zero : (0 : SkewPowerSeries R S ω).support = ∅ :=
   Function.support_zero
+
 @[simp, grind =] theorem support_eq_empty_iff {f : SkewPowerSeries R S ω} :
     f.support = ∅ ↔ f = 0 := by rw [support_def, Function.support_eq_empty_iff, ← coeff_inj]; rfl
+
 @[simp, grind =] theorem support_nonempty_iff {f : SkewPowerSeries R S ω} :
     f.support.Nonempty ↔ f ≠ 0 := by
   rw [_root_.Set.nonempty_iff_ne_empty, Ne, support_eq_empty_iff]
@@ -593,9 +598,11 @@ noncomputable instance instAddCommMonoidWithOne : AddCommMonoidWithOne (SkewPowe
 `SkewPowerSeries R S ω` whose coefficients all belong to `X ∪ {0}`. -/
 @[expose]
 def subsetSeries (X : Set R) : Set (SkewPowerSeries R S ω) := {f | ∀ s, f.coeff s ∈ X ∪ {0}}
+
 /-- Unfolded definition of `PaperLib.SkewPowerSeries.subsetSeries`. -/
 theorem subsetSeries_def (X : Set R) :
     (subsetSeries X : Set (SkewPowerSeries R S ω)) = {f | ∀ s, f.coeff s ∈ X ∪ {0}} := rfl
+
 @[simp, grind =] theorem mem_subsetSeries {X : Set R} {f : SkewPowerSeries R S ω} :
     f ∈ subsetSeries X ↔ ∀ s, f.coeff s ∈ X ∪ {0} := Iff.rfl
 
@@ -603,9 +610,11 @@ theorem subsetSeries_def (X : Set R) :
 attained by elements of `Y`. -/
 @[expose]
 def setCoeffs (Y : Set (SkewPowerSeries R S ω)) : Set R := {r | ∃ g ∈ Y, ∃ s : S, g.coeff s = r}
+
 /-- Unfolded definition of `PaperLib.SkewPowerSeries.setCoeffs`. -/
 theorem setCoeffs_def (Y : Set (SkewPowerSeries R S ω)) :
     setCoeffs Y = {r | ∃ g ∈ Y, ∃ s : S, g.coeff s = r} := rfl
+
 @[simp, grind =] theorem mem_setCoeffs {Y : Set (SkewPowerSeries R S ω)} {r : R} :
     r ∈ setCoeffs Y ↔ ∃ g ∈ Y, ∃ s : S, g.coeff s = r := Iff.rfl
 
@@ -613,11 +622,14 @@ theorem setCoeffs_def (Y : Set (SkewPowerSeries R S ω)) :
 of nonzero coefficients of `f`. -/
 @[expose]
 def supportCoeffs (f : SkewPowerSeries R S ω) : Set R := f.coeff '' f.support
+
 /-- Unfolded definition of `PaperLib.SkewPowerSeries.supportCoeffs`. -/
 theorem supportCoeffs_def (f : SkewPowerSeries R S ω) : f.supportCoeffs = f.coeff '' f.support :=
   rfl
+
 @[simp, grind =] theorem mem_supportCoeffs {f : SkewPowerSeries R S ω} {r : R} :
     r ∈ f.supportCoeffs ↔ ∃ s ∈ f.support, f.coeff s = r := Iff.rfl
+
 @[simp, grind =] theorem supportCoeffs_zero : (0 : SkewPowerSeries R S ω).supportCoeffs = ∅ := by
   simp [supportCoeffs_def]
 

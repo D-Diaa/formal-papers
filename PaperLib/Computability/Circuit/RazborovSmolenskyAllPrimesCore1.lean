@@ -17,16 +17,16 @@ namespace PaperLib.Computability.Circuit.RazborovSmolenskyAllPrimes
 /-!
 # Razborov–Smolensky Mod-p Polynomial Approximation for Unbounded-Fan-In AC⁰[p]
 
-This module develops the Razborov–Smolensky randomized polynomial approximation theorem for
-unbounded-fan-in `AC⁰[p]` formulas over an arbitrary field `K` of prime characteristic `p`
-(including `ZMod p` and every finite field `𝔽_q` of characteristic `p`).
+This module develops the core constructions and bounds for the Razborov–Smolensky randomized
+polynomial approximation of unbounded-fan-in `AC⁰[p]` formulas over an arbitrary field `K` of
+prime characteristic `p` (including `ZMod p` and every finite field `𝔽_q` of characteristic `p`).
 
-Every depth-`d`, size-`S` unbounded-fan-in `AC⁰[p]` formula is approximated pointwise with
-error at most `S / p^ℓ` by a finite-support randomized polynomial over `K` of total degree
-at most `(ℓ * (p - 1))^d`, using explicit prefix-telescoping error accounting across gate
-children. Averaging over any probability distribution `μ` on `{0, 1}^n` yields a deterministic
-polynomial of degree `O((log(S / ε))^d)` (with explicit constants) having `μ`-weighted error
-at most `ε`.
+Specifically, it defines unbounded-fan-in `AC⁰[p]` formulas, gate-level polynomials (`OR`, `AND`,
+and exact `MOD_p`) with exact counting bounds over `𝔽_p`, finite-support randomized polynomials
+with prefix-telescoping error accounting across independent child lists, gate-level randomized
+combinators (`randOrGate`, `randAndGate`, `randModPGate`) with per-gate `1 / p^ℓ` error bounds,
+and the recursive formula approximation `approxFormula` together with its total degree bound
+`(ℓ * (p - 1)) ^ φ.depth` (`approxFormula_degree_le`).
 -/
 
 /-! ## Section 1: Boolean Encoding and Fermat's Little Theorem in Characteristic `p` -/

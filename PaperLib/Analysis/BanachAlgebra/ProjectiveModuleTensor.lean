@@ -106,25 +106,35 @@ theorem balanced (B : BalancedBilinearMap 𝕜 A X Y E) (x : X) (a : A) (y : Y) 
   B.balanced' x a y
 
 instance : Zero (BalancedBilinearMap 𝕜 A X Y E) := ⟨⟨0, fun _ _ _ ↦ rfl⟩⟩
+
 instance : Add (BalancedBilinearMap 𝕜 A X Y E) :=
   ⟨fun B₁ B₂ ↦ ⟨B₁.toBilinear + B₂.toBilinear, fun x a y ↦ by simp [B₁.balanced, B₂.balanced]⟩⟩
+
 instance : Neg (BalancedBilinearMap 𝕜 A X Y E) :=
   ⟨fun B ↦ ⟨-B.toBilinear, fun x a y ↦ by simp [B.balanced]⟩⟩
+
 instance : Sub (BalancedBilinearMap 𝕜 A X Y E) :=
   ⟨fun B₁ B₂ ↦ ⟨B₁.toBilinear - B₂.toBilinear, fun x a y ↦ by simp [B₁.balanced, B₂.balanced]⟩⟩
+
 instance : SMul ℕ (BalancedBilinearMap 𝕜 A X Y E) :=
   ⟨fun n B ↦ ⟨n • B.toBilinear, fun x a y ↦ by simp [B.balanced]⟩⟩
+
 instance : SMul ℤ (BalancedBilinearMap 𝕜 A X Y E) :=
   ⟨fun n B ↦ ⟨n • B.toBilinear, fun x a y ↦ by simp [B.balanced]⟩⟩
+
 instance : SMul 𝕜 (BalancedBilinearMap 𝕜 A X Y E) :=
   ⟨fun r B ↦ ⟨r • B.toBilinear, fun x a y ↦ by simp [B.balanced]⟩⟩
+
 instance : Norm (BalancedBilinearMap 𝕜 A X Y E) := ⟨fun B ↦ ‖B.toBilinear‖⟩
+
 instance : Dist (BalancedBilinearMap 𝕜 A X Y E) := ⟨fun B₁ B₂ ↦ dist B₁.toBilinear B₂.toBilinear⟩
 
 @[simp] theorem add_toBilinear (B₁ B₂ : BalancedBilinearMap 𝕜 A X Y E) :
     (B₁ + B₂).toBilinear = B₁.toBilinear + B₂.toBilinear := rfl
+
 @[simp] theorem smul_toBilinear (r : 𝕜) (B : BalancedBilinearMap 𝕜 A X Y E) :
     (r • B).toBilinear = r • B.toBilinear := rfl
+
 @[simp] theorem norm_toBilinear (B : BalancedBilinearMap 𝕜 A X Y E) : ‖B.toBilinear‖ = ‖B‖ := rfl
 
 instance : SeminormedAddCommGroup (BalancedBilinearMap 𝕜 A X Y E) where

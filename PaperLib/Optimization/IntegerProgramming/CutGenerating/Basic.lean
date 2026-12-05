@@ -47,11 +47,16 @@ variable {ι : Type*}
 def intCastVec (z : ι → ℤ) : ι → ℝ := fun i ↦ (z i : ℝ)
 
 lemma intCastVec_def (z : ι → ℤ) : intCastVec z = fun i ↦ (z i : ℝ) := by rfl
+
 @[simp, grind =] lemma intCastVec_apply (z : ι → ℤ) (i : ι) : intCastVec z i = (z i : ℝ) := by rfl
+
 @[simp] lemma intCastVec_zero : intCastVec (0 : ι → ℤ) = 0 := by ext i; simp
+
 @[simp] lemma intCastVec_add (z₁ z₂ : ι → ℤ) :
     intCastVec (z₁ + z₂) = intCastVec z₁ + intCastVec z₂ := by ext i; simp
+
 @[simp] lemma intCastVec_neg (z : ι → ℤ) : intCastVec (-z) = -intCastVec z := by ext i; simp
+
 @[simp] lemma intCastVec_sub (z₁ z₂ : ι → ℤ) :
     intCastVec (z₁ - z₂) = intCastVec z₁ - intCastVec z₂ := by ext i; simp
 
@@ -63,10 +68,14 @@ theorem intCastVec_injective : Function.Injective (intCastVec : (ι → ℤ) →
 def natCastVec (z : ι → ℕ) : ι → ℝ := fun i ↦ (z i : ℝ)
 
 lemma natCastVec_def (z : ι → ℕ) : natCastVec z = fun i ↦ (z i : ℝ) := by rfl
+
 @[simp, grind =] lemma natCastVec_apply (z : ι → ℕ) (i : ι) : natCastVec z i = (z i : ℝ) := by rfl
+
 @[simp] lemma natCastVec_zero : natCastVec (0 : ι → ℕ) = 0 := by ext i; simp
+
 @[simp] lemma natCastVec_add (z₁ z₂ : ι → ℕ) :
     natCastVec (z₁ + z₂) = natCastVec z₁ + natCastVec z₂ := by ext i; simp
+
 lemma natCastVec_eq_intCastVec (z : ι → ℕ) :
     natCastVec z = intCastVec (fun i ↦ (z i : ℤ)) := by ext i; simp
 
@@ -75,8 +84,10 @@ def affineLattice (b : ι → ℝ) : Set (ι → ℝ) := {x | ∃ z : ι → ℤ
 
 lemma affineLattice_def (b : ι → ℝ) :
     affineLattice b = {x | ∃ z : ι → ℤ, x = b + intCastVec z} := by rfl
+
 @[grind =] lemma mem_affineLattice_iff {b x : ι → ℝ} :
     x ∈ affineLattice b ↔ ∃ z : ι → ℤ, x = b + intCastVec z := Iff.rfl
+
 lemma self_mem_affineLattice (b : ι → ℝ) : b ∈ affineLattice b := ⟨0, by simp⟩
 
 /-- The affine lattice $b + \mathbb{Z}^\iota$ equals `b +ᵥ Set.range intCastVec`. -/
@@ -106,8 +117,10 @@ def truncatedAffineLattice (b : ι → ℝ) : Set (ι → ℝ) := {x | ∃ z : �
 
 lemma truncatedAffineLattice_def (b : ι → ℝ) :
     truncatedAffineLattice b = {x | ∃ z : ι → ℕ, x = b + natCastVec z} := by rfl
+
 @[grind =] lemma mem_truncatedAffineLattice_iff {b x : ι → ℝ} :
     x ∈ truncatedAffineLattice b ↔ ∃ z : ι → ℕ, x = b + natCastVec z := Iff.rfl
+
 lemma self_mem_truncatedAffineLattice (b : ι → ℝ) : b ∈ truncatedAffineLattice b :=
   ⟨0, by simp⟩
 
@@ -128,6 +141,7 @@ def integerFeasibleSet (S : Set (ι → ℝ)) {k : ℕ} (r : Fin k → ι → �
 
 lemma integerFeasibleSet_def (S : Set (ι → ℝ)) {k : ℕ} (r : Fin k → ι → ℝ) :
     integerFeasibleSet S r = {y | (∑ i, (y i : ℝ) • r i) ∈ S} := by rfl
+
 @[simp, grind =] lemma mem_integerFeasibleSet_iff {S : Set (ι → ℝ)} {k : ℕ} {r : Fin k → ι → ℝ}
     {y : Fin k → ℕ} : y ∈ integerFeasibleSet S r ↔ (∑ i, (y i : ℝ) • r i) ∈ S := Iff.rfl
 
@@ -140,6 +154,7 @@ section ScalarHelpers
 def scalarLift (φ : ℝ → ℝ) : (Fin 1 → ℝ) → ℝ := fun x ↦ φ (x 0)
 
 lemma scalarLift_def (φ : ℝ → ℝ) : scalarLift φ = fun x ↦ φ (x 0) := by rfl
+
 @[simp, grind =] lemma scalarLift_apply (φ : ℝ → ℝ) (x : Fin 1 → ℝ) :
     scalarLift φ x = φ (x 0) := by rfl
 
@@ -147,7 +162,9 @@ lemma scalarLift_def (φ : ℝ → ℝ) : scalarLift φ = fun x ↦ φ (x 0) := 
 def scalarConst (b : ℝ) : Fin 1 → ℝ := fun _ ↦ b
 
 lemma scalarConst_def (b : ℝ) : scalarConst b = fun _ ↦ b := by rfl
+
 @[simp, grind =] lemma scalarConst_apply (b : ℝ) (i : Fin 1) : scalarConst b i = b := by rfl
+
 lemma scalarLift_scalarConst (φ : ℝ → ℝ) (x : ℝ) :
     scalarLift φ (scalarConst x) = φ x := by rfl
 
@@ -186,6 +203,7 @@ def IsCutGeneratingFunction (S : Set (ι → ℝ)) (π : (ι → ℝ) → ℝ) :
 lemma isCutGeneratingFunction_def (S : Set (ι → ℝ)) (π : (ι → ℝ) → ℝ) :
     IsCutGeneratingFunction S π = ∀ (k : ℕ) (r : Fin k → ι → ℝ) (y : Fin k → ℕ),
       y ∈ integerFeasibleSet S r → 1 ≤ ∑ i, (y i : ℝ) * π (r i) := by rfl
+
 @[grind =] lemma isCutGeneratingFunction_iff {S : Set (ι → ℝ)} {π : (ι → ℝ) → ℝ} :
     IsCutGeneratingFunction S π ↔ ∀ (k : ℕ) (r : Fin k → ι → ℝ) (y : Fin k → ℕ),
       y ∈ integerFeasibleSet S r → 1 ≤ ∑ i, (y i : ℝ) * π (r i) := Iff.rfl
@@ -244,6 +262,7 @@ def ValidLinearIneq [Fintype ι] (S : Set (ι → ℝ)) (α : ι → ℝ) (α₀
 
 lemma validLinearIneq_def [Fintype ι] (S : Set (ι → ℝ)) (α : ι → ℝ) (α₀ : ℝ) :
     ValidLinearIneq S α α₀ = ∀ s ∈ S, α₀ ≤ dotProduct α s := by rfl
+
 @[grind =] lemma validLinearIneq_iff [Fintype ι] {S : Set (ι → ℝ)} {α : ι → ℝ} {α₀ : ℝ} :
     ValidLinearIneq S α α₀ ↔ ∀ s ∈ S, α₀ ≤ dotProduct α s := Iff.rfl
 
@@ -314,6 +333,7 @@ def IsMinimalCGF (S : Set (ι → ℝ)) (π : (ι → ℝ) → ℝ) : Prop :=
 lemma isMinimalCGF_def (S : Set (ι → ℝ)) (π : (ι → ℝ) → ℝ) :
     IsMinimalCGF S π = (IsCutGeneratingFunction S π ∧
       ∀ π', IsCutGeneratingFunction S π' → (∀ r, π' r ≤ π r) → π' = π) := by rfl
+
 @[grind =] lemma isMinimalCGF_iff {S : Set (ι → ℝ)} {π : (ι → ℝ) → ℝ} :
     IsMinimalCGF S π ↔ IsCutGeneratingFunction S π ∧
       ∀ π', IsCutGeneratingFunction S π' → (∀ r, π' r ≤ π r) → π' = π := Iff.rfl
@@ -419,6 +439,7 @@ lemma isStronglyMinimalCGF_def [Fintype ι] (S : Set (ι → ℝ)) (π : (ι →
     IsStronglyMinimalCGF S π = (IsCutGeneratingFunction S π ∧
       ∀ π' β α α₀, IsCutGeneratingFunction S π' → 0 ≤ β → ValidLinearIneq S α α₀ →
         (∀ r, β * π' r + dotProduct α r ≤ π r) → 1 ≤ β + α₀ → π' = π) := by rfl
+
 @[grind =] lemma isStronglyMinimalCGF_iff [Fintype ι] {S : Set (ι → ℝ)} {π : (ι → ℝ) → ℝ} :
     IsStronglyMinimalCGF S π ↔ IsCutGeneratingFunction S π ∧
       ∀ π' β α α₀, IsCutGeneratingFunction S π' → 0 ≤ β → ValidLinearIneq S α α₀ →
@@ -443,6 +464,7 @@ lemma isExtremeCGF_def (S : Set (ι → ℝ)) (π : (ι → ℝ) → ℝ) :
     IsExtremeCGF S π = (IsCutGeneratingFunction S π ∧
       ∀ π₁ π₂, IsCutGeneratingFunction S π₁ → IsCutGeneratingFunction S π₂ →
         (∀ r, π r = (π₁ r + π₂ r) / 2) → π₁ = π₂) := by rfl
+
 @[grind =] lemma isExtremeCGF_iff {S : Set (ι → ℝ)} {π : (ι → ℝ) → ℝ} :
     IsExtremeCGF S π ↔ IsCutGeneratingFunction S π ∧
       ∀ π₁ π₂, IsCutGeneratingFunction S π₁ → IsCutGeneratingFunction S π₂ →
@@ -462,6 +484,7 @@ lemma isExtremeContinuousCGF_def [TopologicalSpace (ι → ℝ)] (S : Set (ι �
       ∀ π₁ π₂, Continuous π₁ → Continuous π₂ →
         IsCutGeneratingFunction S π₁ → IsCutGeneratingFunction S π₂ →
         (∀ r, π r = (π₁ r + π₂ r) / 2) → π₁ = π₂) := by rfl
+
 @[grind =] lemma isExtremeContinuousCGF_iff [TopologicalSpace (ι → ℝ)] {S : Set (ι → ℝ)}
     {π : (ι → ℝ) → ℝ} :
     IsExtremeContinuousCGF S π ↔ Continuous π ∧ IsCutGeneratingFunction S π ∧
@@ -1152,10 +1175,14 @@ section GomoryTent
 noncomputable def gomoryTent (x : ℝ) : ℝ := 2 * min (Int.fract x) (1 - Int.fract x)
 
 lemma gomoryTent_def (x : ℝ) : gomoryTent x = 2 * min (Int.fract x) (1 - Int.fract x) := by rfl
+
 @[simp, grind =] lemma gomoryTent_apply (x : ℝ) :
     gomoryTent x = 2 * min (Int.fract x) (1 - Int.fract x) := by rfl
+
 lemma gomoryTent_intCast (z : ℤ) : gomoryTent (z : ℝ) = 0 := by simp [gomoryTent]
+
 lemma gomoryTent_zero : gomoryTent 0 = 0 := by simp
+
 lemma gomoryTent_neg_one : gomoryTent (-1) = 0 := by simpa using gomoryTent_intCast (-1)
 
 /-- `gomoryTent` is $1$-periodic. -/

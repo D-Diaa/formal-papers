@@ -66,16 +66,22 @@ variable {ι α : Type*}
 
 /-- A real vector `x : ι → ℝ` is binary if every coordinate belongs to `{0, 1}`. -/
 def IsBinaryVec (x : ι → ℝ) : Prop := ∀ i : ι, IsBinary (x i)
+
 lemma isBinaryVec_def (x : ι → ℝ) : IsBinaryVec x = (∀ i : ι, IsBinary (x i)) := rfl
+
 @[simp, grind =] lemma isBinaryVec_iff {x : ι → ℝ} :
     IsBinaryVec x ↔ ∀ i : ι, IsBinary (x i) := Iff.rfl
+
 /-- The zero vector is binary. -/
 theorem isBinaryVec_zero : IsBinaryVec (0 : ι → ℝ) := fun _ ↦ isBinary_zero
+
 /-- The constant-one vector is binary. -/
 theorem isBinaryVec_one : IsBinaryVec (1 : ι → ℝ) := fun _ ↦ isBinary_one
+
 /-- Reindexing a binary vector preserves binarity. -/
 theorem isBinaryVec_comp (f : α → ι) {x : ι → ℝ} (hx : IsBinaryVec x) :
     IsBinaryVec (x ∘ f) := fun a ↦ hx (f a)
+
 /-- Reindexing by an equivalence preserves and reflects binarity. -/
 theorem isBinaryVec_comp_equiv_iff (e : α ≃ ι) {x : ι → ℝ} :
     IsBinaryVec (x ∘ e) ↔ IsBinaryVec x :=
@@ -83,9 +89,12 @@ theorem isBinaryVec_comp_equiv_iff (e : α ≃ ι) {x : ι → ℝ} :
 
 /-- A real vector `x : ι → ℝ` lies in the unit hypercube `[0, 1]^ι`. -/
 def IsUnitIntervalVec (x : ι → ℝ) : Prop := ∀ i : ι, 0 ≤ x i ∧ x i ≤ 1
+
 lemma isUnitIntervalVec_def (x : ι → ℝ) : IsUnitIntervalVec x = (∀ i : ι, 0 ≤ x i ∧ x i ≤ 1) := rfl
+
 @[simp, grind =] lemma isUnitIntervalVec_iff {x : ι → ℝ} :
     IsUnitIntervalVec x ↔ ∀ i : ι, 0 ≤ x i ∧ x i ≤ 1 := Iff.rfl
+
 /-- Every binary vector lies in `[0, 1]^ι`. -/
 theorem IsBinaryVec.isUnitIntervalVec {x : ι → ℝ} (hx : IsBinaryVec x) :
     IsUnitIntervalVec x := fun i ↦ (hx i).mem_Icc
@@ -96,18 +105,23 @@ variable [Fintype ι]
 /-- Classical finite set of coordinates `i` at which `¬ IsBinary (x i)`. -/
 noncomputable def fractionalCoords (x : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ ¬ IsBinary (x i)) (Classical.decPred _) Finset.univ
+
 lemma fractionalCoords_def (x : ι → ℝ) : fractionalCoords x =
     @Finset.filter ι (fun i ↦ ¬ IsBinary (x i)) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] lemma mem_fractionalCoords_iff {x : ι → ℝ} {i : ι} :
     i ∈ fractionalCoords x ↔ ¬ IsBinary (x i) := by simp [fractionalCoords]
 
 /-- Classical finite set of coordinates `i` at which `IsBinary (x i)`. -/
 noncomputable def integralCoords (x : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ IsBinary (x i)) (Classical.decPred _) Finset.univ
+
 lemma integralCoords_def (x : ι → ℝ) : integralCoords x =
     @Finset.filter ι (fun i ↦ IsBinary (x i)) (Classical.decPred _) Finset.univ := rfl
+
 @[simp, grind =] lemma mem_integralCoords_iff {x : ι → ℝ} {i : ι} :
     i ∈ integralCoords x ↔ IsBinary (x i) := by simp [integralCoords]
+
 /-- On `x ∈ [0, 1]^ι`, `i ∈ fractionalCoords x` iff `x i ∈ (0, 1)`. -/
 theorem mem_fractionalCoords_iff_mem_Ioo {x : ι → ℝ} (hx : IsUnitIntervalVec x) {i : ι} :
     i ∈ fractionalCoords x ↔ x i ∈ Set.Ioo (0 : ℝ) 1 := by
@@ -115,21 +129,25 @@ theorem mem_fractionalCoords_iff_mem_Ioo {x : ι → ℝ} (hx : IsUnitIntervalVe
   refine ⟨fun h ↦ ?_, fun ⟨h0, h1⟩ hb ↦ by rcases hb with heq | heq <;> linarith⟩
   push Not at h
   exact ⟨lt_of_le_of_ne (hx i).1 (Ne.symm h.1), lt_of_le_of_ne (hx i).2 h.2⟩
+
 /-- `fractionalCoords x` is empty if and only if `x` is binary. -/
 theorem fractionalCoords_eq_empty_iff {x : ι → ℝ} :
     fractionalCoords x = ∅ ↔ IsBinaryVec x := by
   rw [Finset.eq_empty_iff_forall_notMem]
   simp only [mem_fractionalCoords_iff, not_not, isBinaryVec_iff]
+
 /-- `integralCoords x` and `fractionalCoords x` are disjoint. -/
 theorem disjoint_integralCoords_fractionalCoords (x : ι → ℝ) :
     Disjoint (integralCoords x) (fractionalCoords x) :=
   Finset.disjoint_left.mpr fun _ hi hf ↦
     (mem_fractionalCoords_iff.mp hf) (mem_integralCoords_iff.mp hi)
+
 /-- `integralCoords x` and `fractionalCoords x` partition `Finset.univ`. -/
 theorem union_integralCoords_fractionalCoords [DecidableEq ι] (x : ι → ℝ) :
     integralCoords x ∪ fractionalCoords x = Finset.univ := by
   ext i; simp only [Finset.mem_union, mem_integralCoords_iff, mem_fractionalCoords_iff,
     Finset.mem_univ, iff_true]; exact Classical.em (IsBinary (x i))
+
 /-- The counts of binary and non-binary coordinates sum to `Fintype.card ι`. -/
 theorem card_integralCoords_add_card_fractionalCoords (x : ι → ℝ) :
     (integralCoords x).card + (fractionalCoords x).card = Fintype.card ι := by
@@ -140,21 +158,27 @@ theorem card_integralCoords_add_card_fractionalCoords (x : ι → ℝ) :
 /-- LP fractionality rate `(fractionalCoords x).card / Fintype.card ι`. -/
 noncomputable def lpFractionalityRate (x : ι → ℝ) : ℝ :=
   ((fractionalCoords x).card : ℝ) / (Fintype.card ι : ℝ)
+
 lemma lpFractionalityRate_def (x : ι → ℝ) :
     lpFractionalityRate x = ((fractionalCoords x).card : ℝ) / (Fintype.card ι : ℝ) := rfl
+
 @[simp, grind =] lemma lpFractionalityRate_apply (x : ι → ℝ) :
     lpFractionalityRate x = ((fractionalCoords x).card : ℝ) / (Fintype.card ι : ℝ) := rfl
 
 /-- Integral coordinate rate `(integralCoords x).card / Fintype.card ι`. -/
 noncomputable def integralCoordRate (x : ι → ℝ) : ℝ :=
   ((integralCoords x).card : ℝ) / (Fintype.card ι : ℝ)
+
 lemma integralCoordRate_def (x : ι → ℝ) :
     integralCoordRate x = ((integralCoords x).card : ℝ) / (Fintype.card ι : ℝ) := rfl
+
 @[simp, grind =] lemma integralCoordRate_apply (x : ι → ℝ) :
     integralCoordRate x = ((integralCoords x).card : ℝ) / (Fintype.card ι : ℝ) := rfl
+
 /-- The LP fractionality rate is nonnegative. -/
 theorem lpFractionalityRate_nonneg (x : ι → ℝ) : 0 ≤ lpFractionalityRate x :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 /-- The LP fractionality rate is at most `1`. -/
 theorem lpFractionalityRate_le_one (x : ι → ℝ) : lpFractionalityRate x ≤ 1 := by
   rw [lpFractionalityRate_apply]
@@ -162,6 +186,7 @@ theorem lpFractionalityRate_le_one (x : ι → ℝ) : lpFractionalityRate x ≤ 
   · simp [h0]
   · exact (div_le_one (Nat.cast_pos.mpr hPos)).mpr
       (by exact_mod_cast Finset.card_le_univ (fractionalCoords x))
+
 /-- On a nonempty finite index type, `integralCoordRate x + lpFractionalityRate x = 1`. -/
 theorem integralCoordRate_add_lpFractionalityRate [Nonempty ι] (x : ι → ℝ) :
     integralCoordRate x + lpFractionalityRate x = 1 := by
@@ -170,12 +195,14 @@ theorem integralCoordRate_add_lpFractionalityRate [Nonempty ι] (x : ι → ℝ)
   have hSum : ((integralCoords x).card : ℝ) + ((fractionalCoords x).card : ℝ) =
       (Fintype.card ι : ℝ) := by exact_mod_cast card_integralCoords_add_card_fractionalCoords x
   rw [hSum, div_self hPos.ne']
+
 /-- On a nonempty finite index type, `lpFractionalityRate x = 0` iff `IsBinaryVec x`. -/
 theorem lpFractionalityRate_eq_zero_iff_isBinaryVec [Nonempty ι] {x : ι → ℝ} :
     lpFractionalityRate x = 0 ↔ IsBinaryVec x := by
   have hNe : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [lpFractionalityRate_apply, div_eq_zero_iff]
   simp only [hNe, or_false, Nat.cast_eq_zero, Finset.card_eq_zero, fractionalCoords_eq_empty_iff]
+
 /-- If `lpFractionalityRate x ≤ η` on a nonempty finite type, then `1 - η ≤ integralCoordRate x`. -/
 theorem integralCoordRate_ge_of_lpFractionalityRate_le [Nonempty ι] {x : ι → ℝ} {η : ℝ}
     (hFrac : lpFractionalityRate x ≤ η) : 1 - η ≤ integralCoordRate x := by
@@ -202,41 +229,54 @@ variable {ι γ : Type*} (P : MixedBinaryProgram ι γ)
 
 /-- Predicate asserting that `(x, y)` lies in `P.constraintSet`. -/
 def Constraints (x : ι → ℝ) (y : γ) : Prop := (x, y) ∈ P.constraintSet
+
 lemma constraints_def (x : ι → ℝ) (y : γ) : P.Constraints x y = ((x, y) ∈ P.constraintSet) := rfl
+
 @[simp, grind =] lemma constraints_iff {x : ι → ℝ} {y : γ} :
     P.Constraints x y ↔ (x, y) ∈ P.constraintSet := Iff.rfl
 
 /-- MIP feasibility: `x` is binary and satisfies `P.Constraints x y`. -/
 def IsMIPFeasible (x : ι → ℝ) (y : γ) : Prop := IsBinaryVec x ∧ P.Constraints x y
+
 lemma isMIPFeasible_def (x : ι → ℝ) (y : γ) :
     P.IsMIPFeasible x y = (IsBinaryVec x ∧ P.Constraints x y) := rfl
+
 @[simp, grind =] lemma isMIPFeasible_iff {x : ι → ℝ} {y : γ} :
     P.IsMIPFeasible x y ↔ IsBinaryVec x ∧ P.Constraints x y := Iff.rfl
 
 /-- LP relaxation feasibility: `x ∈ [0, 1]^ι` and satisfies `P.Constraints x y`. -/
 def IsLPRelaxFeasible (x : ι → ℝ) (y : γ) : Prop := IsUnitIntervalVec x ∧ P.Constraints x y
+
 lemma isLPRelaxFeasible_def (x : ι → ℝ) (y : γ) :
     P.IsLPRelaxFeasible x y = (IsUnitIntervalVec x ∧ P.Constraints x y) := rfl
+
 @[simp, grind =] lemma isLPRelaxFeasible_iff {x : ι → ℝ} {y : γ} :
     P.IsLPRelaxFeasible x y ↔ IsUnitIntervalVec x ∧ P.Constraints x y := Iff.rfl
 
 /-- The set of all MIP-feasible pairs `(x, y)` for `P`. -/
 def mipFeasibleSet : Set ((ι → ℝ) × γ) := {p | P.IsMIPFeasible p.1 p.2}
+
 lemma mipFeasibleSet_def : P.mipFeasibleSet = {p | P.IsMIPFeasible p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_mipFeasibleSet_iff {p : (ι → ℝ) × γ} :
     p ∈ P.mipFeasibleSet ↔ P.IsMIPFeasible p.1 p.2 := Iff.rfl
 
 /-- The set of all LP-relaxation feasible pairs `(x, y)` for `P`. -/
 def lpRelaxFeasibleSet : Set ((ι → ℝ) × γ) := {p | P.IsLPRelaxFeasible p.1 p.2}
+
 lemma lpRelaxFeasibleSet_def : P.lpRelaxFeasibleSet = {p | P.IsLPRelaxFeasible p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_lpRelaxFeasibleSet_iff {p : (ι → ℝ) × γ} :
     p ∈ P.lpRelaxFeasibleSet ↔ P.IsLPRelaxFeasible p.1 p.2 := Iff.rfl
+
 /-- Every MIP-feasible pair is LP-relaxation feasible. -/
 theorem IsMIPFeasible.isLPRelaxFeasible {P : MixedBinaryProgram ι γ} {x : ι → ℝ} {y : γ}
     (h : P.IsMIPFeasible x y) : P.IsLPRelaxFeasible x y := ⟨h.1.isUnitIntervalVec, h.2⟩
+
 /-- The MIP feasible set is contained in the LP relaxation feasible set. -/
 theorem mipFeasibleSet_subset_lpRelaxFeasibleSet :
     P.mipFeasibleSet ⊆ P.lpRelaxFeasibleSet := fun _ h ↦ h.isLPRelaxFeasible
+
 /-- LP relaxation lower bound: any minimizer of `P.obj` over `P.lpRelaxFeasibleSet` has objective
 at most `P.obj xIP yIP` for every MIP-feasible `(xIP, yIP)`. -/
 theorem lpRelax_obj_le_mip_obj {xLP xIP : ι → ℝ} {yLP yIP : γ}
@@ -253,45 +293,56 @@ section IntegralityAndOptimalityGaps
 
 /-- Relative integrality gap `(optIP - optLP) / optIP`. -/
 noncomputable def relativeIntegralityGap (optIP optLP : ℝ) : ℝ := (optIP - optLP) / optIP
+
 lemma relativeIntegralityGap_def (optIP optLP : ℝ) :
     relativeIntegralityGap optIP optLP = (optIP - optLP) / optIP := rfl
+
 @[simp, grind =] lemma relativeIntegralityGap_apply (optIP optLP : ℝ) :
     relativeIntegralityGap optIP optLP = (optIP - optLP) / optIP := rfl
 
 /-- Relative optimality gap `(inc - lb) / inc`. -/
 noncomputable def relativeOptimalityGap (inc lb : ℝ) : ℝ := (inc - lb) / inc
+
 lemma relativeOptimalityGap_def (inc lb : ℝ) :
     relativeOptimalityGap inc lb = (inc - lb) / inc := rfl
+
 @[simp, grind =] lemma relativeOptimalityGap_apply (inc lb : ℝ) :
     relativeOptimalityGap inc lb = (inc - lb) / inc := rfl
+
 /-- Reconstruction of `optLP` from `optIP ≠ 0` and `relativeIntegralityGap optIP optLP`. -/
 theorem optLP_eq_one_sub_relativeIntegralityGap_mul {optIP optLP : ℝ} (hNe : optIP ≠ 0) :
     optLP = (1 - relativeIntegralityGap optIP optLP) * optIP := by
   rw [relativeIntegralityGap_apply]; field_simp [hNe]; ring
+
 /-- For `0 < optIP` and `optLP ≤ optIP`, the relative integrality gap is nonnegative. -/
 theorem relativeIntegralityGap_nonneg {optIP optLP : ℝ} (hPos : 0 < optIP)
     (hLe : optLP ≤ optIP) : 0 ≤ relativeIntegralityGap optIP optLP :=
   div_nonneg (sub_nonneg.mpr hLe) hPos.le
+
 /-- For `0 < optIP`, increasing `optLP` monotonically reduces `relativeIntegralityGap`. -/
 theorem relativeIntegralityGap_antitone_optLP {optIP optLP₁ optLP₂ : ℝ} (hPos : 0 < optIP)
     (hLe : optLP₁ ≤ optLP₂) :
     relativeIntegralityGap optIP optLP₂ ≤ relativeIntegralityGap optIP optLP₁ :=
   div_le_div_of_nonneg_right (by linarith) hPos.le
+
 /-- For `0 < inc` and `lb ≤ inc`, the relative optimality gap is nonnegative. -/
 theorem relativeOptimalityGap_nonneg {inc lb : ℝ} (hPos : 0 < inc) (hLe : lb ≤ inc) :
     0 ≤ relativeOptimalityGap inc lb :=
   div_nonneg (sub_nonneg.mpr hLe) hPos.le
+
 /-- For `0 < inc`, `relativeOptimalityGap inc lb ≤ ε` iff `(1 - ε) * inc ≤ lb`. -/
 theorem relativeOptimalityGap_le_iff {inc lb ε : ℝ} (hPos : 0 < inc) :
     relativeOptimalityGap inc lb ≤ ε ↔ (1 - ε) * inc ≤ lb := by
   rw [relativeOptimalityGap_apply, div_le_iff₀ hPos]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- When `0 < inc`, `lb ≤ optIP`, and `relativeOptimalityGap inc lb ≤ ε`, we have
 `(1 - ε) * inc ≤ optIP`. -/
 theorem one_sub_mul_inc_le_of_relativeOptimalityGap_le {inc lb optIP ε : ℝ}
     (hPos : 0 < inc) (hLb : lb ≤ optIP) (hGap : relativeOptimalityGap inc lb ≤ ε) :
     (1 - ε) * inc ≤ optIP :=
   le_trans ((relativeOptimalityGap_le_iff hPos).mp hGap) hLb
+
 /-- If `inc` is antitone and positive and `lb` is monotone and nonnegative over a preorder `α`,
 then `k ↦ relativeOptimalityGap (inc k) (lb k)` is antitone. -/
 theorem antitone_relativeOptimalityGap_of_antitone_monotone {α : Type*} [Preorder α]
@@ -315,73 +366,93 @@ section BigMVsIndicator
 
 /-- Upper indicator constraint: `x = 1 → lhs ≤ rhs`. -/
 def IndUpper (lhs rhs x : ℝ) : Prop := x = 1 → lhs ≤ rhs
+
 lemma indUpper_def (lhs rhs x : ℝ) : IndUpper lhs rhs x = (x = 1 → lhs ≤ rhs) := rfl
+
 @[simp, grind =] lemma indUpper_iff {lhs rhs x : ℝ} :
     IndUpper lhs rhs x ↔ (x = 1 → lhs ≤ rhs) := Iff.rfl
 
 /-- Lower indicator constraint: `x = 1 → rhs ≤ lhs`. -/
 def IndLower (lhs rhs x : ℝ) : Prop := x = 1 → rhs ≤ lhs
+
 lemma indLower_def (lhs rhs x : ℝ) : IndLower lhs rhs x = (x = 1 → rhs ≤ lhs) := rfl
+
 @[simp, grind =] lemma indLower_iff {lhs rhs x : ℝ} :
     IndLower lhs rhs x ↔ (x = 1 → rhs ≤ lhs) := Iff.rfl
 
 /-- Big-$M$ upper linearization: `lhs - M * (1 - x) ≤ rhs`. -/
 def BigMUpper (lhs rhs M x : ℝ) : Prop := lhs - M * (1 - x) ≤ rhs
+
 lemma bigMUpper_def (lhs rhs M x : ℝ) : BigMUpper lhs rhs M x = (lhs - M * (1 - x) ≤ rhs) := rfl
+
 @[simp, grind =] lemma bigMUpper_iff {lhs rhs M x : ℝ} :
     BigMUpper lhs rhs M x ↔ lhs - M * (1 - x) ≤ rhs := Iff.rfl
 
 /-- Big-$M$ lower linearization: `rhs ≤ lhs + M * (1 - x)`. -/
 def BigMLower (lhs rhs M x : ℝ) : Prop := rhs ≤ lhs + M * (1 - x)
+
 lemma bigMLower_def (lhs rhs M x : ℝ) : BigMLower lhs rhs M x = (rhs ≤ lhs + M * (1 - x)) := rfl
+
 @[simp, grind =] lemma bigMLower_iff {lhs rhs M x : ℝ} :
     BigMLower lhs rhs M x ↔ rhs ≤ lhs + M * (1 - x) := Iff.rfl
 
 /-- Indicator-tightened upper domain on `[0, 1]`: `0 ≤ x ≤ 1` and `0 < x → lhs ≤ rhs`. -/
 def IsIndTightenedUpper (lhs rhs x : ℝ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ (0 < x → lhs ≤ rhs)
+
 lemma isIndTightenedUpper_def (lhs rhs x : ℝ) :
     IsIndTightenedUpper lhs rhs x = (0 ≤ x ∧ x ≤ 1 ∧ (0 < x → lhs ≤ rhs)) := rfl
+
 @[simp, grind =] lemma isIndTightenedUpper_iff {lhs rhs x : ℝ} :
     IsIndTightenedUpper lhs rhs x ↔ 0 ≤ x ∧ x ≤ 1 ∧ (0 < x → lhs ≤ rhs) := Iff.rfl
 
 /-- Indicator-tightened lower domain on `[0, 1]`: `0 ≤ x ≤ 1` and `0 < x → rhs ≤ lhs`. -/
 def IsIndTightenedLower (lhs rhs x : ℝ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ (0 < x → rhs ≤ lhs)
+
 lemma isIndTightenedLower_def (lhs rhs x : ℝ) :
     IsIndTightenedLower lhs rhs x = (0 ≤ x ∧ x ≤ 1 ∧ (0 < x → rhs ≤ lhs)) := rfl
+
 @[simp, grind =] lemma isIndTightenedLower_iff {lhs rhs x : ℝ} :
     IsIndTightenedLower lhs rhs x ↔ 0 ≤ x ∧ x ≤ 1 ∧ (0 < x → rhs ≤ lhs) := Iff.rfl
 
 private lemma indLower_iff_neg {lhs rhs x : ℝ} : IndLower lhs rhs x ↔ IndUpper (-lhs) (-rhs) x := by
   simp only [indLower_iff, indUpper_iff, neg_le_neg_iff]
+
 private lemma bigMLower_iff_neg {lhs rhs M x : ℝ} :
     BigMLower lhs rhs M x ↔ BigMUpper (-lhs) (-rhs) M x := by
   simp only [bigMLower_iff, bigMUpper_iff]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 private lemma isIndTightenedLower_iff_neg {lhs rhs x : ℝ} :
     IsIndTightenedLower lhs rhs x ↔ IsIndTightenedUpper (-lhs) (-rhs) x := by
   simp only [isIndTightenedLower_iff, isIndTightenedUpper_iff, neg_le_neg_iff]
+
 /-- On binary `x ∈ {0, 1}`, `BigMUpper lhs rhs M x ↔ IndUpper lhs rhs x` if `lhs - rhs ≤ M`. -/
 theorem bigMUpper_iff_indUpper {lhs rhs M x : ℝ} (hx : IsBinary x) (hM : lhs - rhs ≤ M) :
     BigMUpper lhs rhs M x ↔ IndUpper lhs rhs x := by
   rcases hx with rfl | rfl
   · simp only [bigMUpper_iff, indUpper_iff]; exact ⟨fun _ h ↦ by norm_num at h, fun _ ↦ by linarith⟩
   · simp only [bigMUpper_iff, indUpper_iff, sub_self, mul_zero, sub_zero, true_implies]
+
 /-- On binary `x ∈ {0, 1}`, `BigMLower lhs rhs M x ↔ IndLower lhs rhs x` if `rhs - lhs ≤ M`. -/
 theorem bigMLower_iff_indLower {lhs rhs M x : ℝ} (hx : IsBinary x) (hM : rhs - lhs ≤ M) :
     BigMLower lhs rhs M x ↔ IndLower lhs rhs x := by
   rw [bigMLower_iff_neg, indLower_iff_neg]; exact bigMUpper_iff_indUpper hx (by linarith)
+
 /-- Two-sided binary equivalence between Big-$M$ and indicator constraints. -/
 theorem bigMLower_and_bigMUpper_iff {lhs low up MLow MUp x : ℝ} (hx : IsBinary x)
     (hLow : low - lhs ≤ MLow) (hUp : lhs - up ≤ MUp) :
     (BigMLower lhs low MLow x ∧ BigMUpper lhs up MUp x) ↔ (x = 1 → low ≤ lhs ∧ lhs ≤ up) := by
   rw [bigMLower_iff_indLower hx hLow, bigMUpper_iff_indUpper hx hUp]
   exact ⟨fun ⟨hL, hU⟩ h1 ↦ ⟨hL h1, hU h1⟩, fun h ↦ ⟨fun h1 ↦ (h h1).1, fun h1 ↦ (h h1).2⟩⟩
+
 /-- Spurious cutoff of `x = 0` by `BigMUpper` occurs iff `M < lhs - rhs`. -/
 theorem not_bigMUpper_zero_iff {lhs rhs M : ℝ} : ¬ BigMUpper lhs rhs M 0 ↔ M < lhs - rhs := by
   simp only [bigMUpper_iff, sub_zero, mul_one, not_le]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Spurious cutoff of `x = 0` by `BigMLower` occurs iff `M < rhs - lhs`. -/
 theorem not_bigMLower_zero_iff {lhs rhs M : ℝ} : ¬ BigMLower lhs rhs M 0 ↔ M < rhs - lhs := by
   rw [bigMLower_iff_neg, not_bigMUpper_zero_iff]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Polyhedral inclusion: whenever `lhs - rhs ≤ M`, `IsIndTightenedUpper` implies `BigMUpper`. -/
 theorem IsIndTightenedUpper.bigMUpper {lhs rhs M x : ℝ}
     (h : IsIndTightenedUpper lhs rhs x) (hM : lhs - rhs ≤ M) : BigMUpper lhs rhs M x := by
@@ -394,10 +465,12 @@ theorem IsIndTightenedUpper.bigMUpper {lhs rhs M x : ℝ}
     have hT2 : (1 - x) * (lhs - M - rhs) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr h.2.1) (by linarith)
     linarith
+
 /-- Polyhedral inclusion: whenever `rhs - lhs ≤ M`, `IsIndTightenedLower` implies `BigMLower`. -/
 theorem IsIndTightenedLower.bigMLower {lhs rhs M x : ℝ}
     (h : IsIndTightenedLower lhs rhs x) (hM : rhs - lhs ≤ M) : BigMLower lhs rhs M x :=
   bigMLower_iff_neg.mpr ((isIndTightenedLower_iff_neg.mp h).bigMUpper (by linarith))
+
 /-- Strict tightening on `(0, 1)`: when `rhs < lhs` and `lhs - rhs < M`, some `x ∈ (0, 1)`
 satisfies `BigMUpper` while violating `IsIndTightenedUpper`. -/
 theorem exists_mem_Ioo_bigMUpper_not_isIndTightenedUpper {lhs rhs M : ℝ}
@@ -412,6 +485,7 @@ theorem exists_mem_Ioo_bigMUpper_not_isIndTightenedUpper {lhs rhs M : ℝ}
   rw [bigMUpper_iff]
   have hEq : M * (1 - x) = (M + (lhs - rhs)) / 2 := by dsimp [x]; field_simp [hM.ne']; ring
   linarith
+
 /-- Strict tightening on `(0, 1)`: when `lhs < rhs` and `rhs - lhs < M`, some `x ∈ (0, 1)`
 satisfies `BigMLower` while violating `IsIndTightenedLower`. -/
 theorem exists_mem_Ioo_bigMLower_not_isIndTightenedLower {lhs rhs M : ℝ}
@@ -436,13 +510,16 @@ variable {ι γ : Type*} {K : ℕ} (P : MixedBinaryProgram ι γ) (block : Fin K
 def IsRelaxFixSubproblemFeasible (k : Fin K) (prev x : ι → ℝ) (y : γ) : Prop :=
   IsUnitIntervalVec x ∧ P.Constraints x y ∧
     (∀ j : Fin K, j < k → ∀ i ∈ block j, x i = prev i) ∧ (∀ i ∈ block k, IsBinary (x i))
+
 lemma isRelaxFixSubproblemFeasible_def (k : Fin K) (prev x : ι → ℝ) (y : γ) :
     P.IsRelaxFixSubproblemFeasible block k prev x y = (IsUnitIntervalVec x ∧ P.Constraints x y ∧
       (∀ j : Fin K, j < k → ∀ i ∈ block j, x i = prev i) ∧ (∀ i ∈ block k, IsBinary (x i))) := rfl
+
 @[simp, grind =] lemma isRelaxFixSubproblemFeasible_iff {k : Fin K} {prev x : ι → ℝ} {y : γ} :
     P.IsRelaxFixSubproblemFeasible block k prev x y ↔ IsUnitIntervalVec x ∧ P.Constraints x y ∧
       (∀ j : Fin K, j < k → ∀ i ∈ block j, x i = prev i) ∧ (∀ i ∈ block k, IsBinary (x i)) :=
   Iff.rfl
+
 /-- Equivalent characterization fixing `x` to `prev` on `⋃ (j : Fin K) (_ : j < k), block j`. -/
 theorem isRelaxFixSubproblemFeasible_iff_iUnion {k : Fin K} {prev x : ι → ℝ} {y : γ} :
     P.IsRelaxFixSubproblemFeasible block k prev x y ↔ IsUnitIntervalVec x ∧ P.Constraints x y ∧
@@ -451,6 +528,7 @@ theorem isRelaxFixSubproblemFeasible_iff_iUnion {k : Fin K} {prev x : ι → ℝ
   simp only [isRelaxFixSubproblemFeasible_iff, Set.mem_iUnion, forall_exists_index]
   exact and_congr_right' <| and_congr_right' <| and_congr_left'
     ⟨fun h i j hjk hi ↦ h j hjk i hi, fun h j hjk i hi ↦ h i j hjk hi⟩
+
 /-- At stage `0`, the fixing clause is vacuous, so feasibility is independent of `prev`. -/
 theorem isRelaxFixSubproblemFeasible_zero_iff (hK : 0 < K) (prev x : ι → ℝ) (y : γ) :
     P.IsRelaxFixSubproblemFeasible block ⟨0, hK⟩ prev x y ↔
@@ -462,27 +540,33 @@ theorem isRelaxFixSubproblemFeasible_zero_iff (hK : 0 < K) (prev x : ι → ℝ)
 /-- Feasible set of the stage-`k` Relax-and-Fix subproblem around previous iterate `prev`. -/
 def relaxFixFeasibleSet (k : Fin K) (prev : ι → ℝ) : Set ((ι → ℝ) × γ) :=
   {p | P.IsRelaxFixSubproblemFeasible block k prev p.1 p.2}
+
 lemma relaxFixFeasibleSet_def (k : Fin K) (prev : ι → ℝ) :
     P.relaxFixFeasibleSet block k prev =
       {p | P.IsRelaxFixSubproblemFeasible block k prev p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_relaxFixFeasibleSet_iff {k : Fin K} {prev : ι → ℝ}
     {p : (ι → ℝ) × γ} : p ∈ P.relaxFixFeasibleSet block k prev ↔
       P.IsRelaxFixSubproblemFeasible block k prev p.1 p.2 := Iff.rfl
+
 /-- Every Relax-and-Fix subproblem feasible set is contained in `P.lpRelaxFeasibleSet`. -/
 theorem relaxFixFeasibleSet_subset_lpRelaxFeasibleSet (k : Fin K) (prev : ι → ℝ) :
     P.relaxFixFeasibleSet block k prev ⊆ P.lpRelaxFeasibleSet := fun _ h ↦ ⟨h.1, h.2.1⟩
+
 /-- Every MIP-feasible point is feasible in the initial (`k = 0`) Relax-and-Fix subproblem. -/
 theorem isRelaxFixSubproblemFeasible_zero_of_isMIPFeasible (hK : 0 < K) (prev : ι → ℝ)
     {x : ι → ℝ} {y : γ} (hMIP : P.IsMIPFeasible x y) :
     P.IsRelaxFixSubproblemFeasible block ⟨0, hK⟩ prev x y :=
   (P.isRelaxFixSubproblemFeasible_zero_iff block hK prev x y).mpr
     ⟨hMIP.1.isUnitIntervalVec, hMIP.2, fun i _ ↦ hMIP.1 i⟩
+
 /-- Initial lower-bound sandwich (left): LP optimum `≤` any stage-`0` Relax-and-Fix objective. -/
 theorem lpRelax_obj_le_relaxFix_zero_obj (hK : 0 < K) (prev : ι → ℝ)
     {xLP xRF : ι → ℝ} {yLP yRF : γ}
     (hMinLP : IsMinOn (fun p ↦ P.obj p.1 p.2) P.lpRelaxFeasibleSet (xLP, yLP))
     (hRF : P.IsRelaxFixSubproblemFeasible block ⟨0, hK⟩ prev xRF yRF) :
     P.obj xLP yLP ≤ P.obj xRF yRF := isMinOn_iff.mp hMinLP (xRF, yRF) ⟨hRF.1, hRF.2.1⟩
+
 /-- Initial lower-bound sandwich (right): stage-`0` Relax-and-Fix optimum `≤` any MIP objective. -/
 theorem relaxFix_zero_obj_le_mip_obj (hK : 0 < K) (prev : ι → ℝ)
     {xRF xIP : ι → ℝ} {yRF yIP : γ}
@@ -498,12 +582,14 @@ def IsRelaxFixTrajectory (xs : Fin K → ι → ℝ) (ys : Fin K → γ) : Prop 
     IsUnitIntervalVec (xs k) ∧ P.Constraints (xs k) (ys k) ∧ ∀ i ∈ block k, IsBinary (xs k i)) ∧
   (∀ j k : Fin K, j.val + 1 = k.val →
     P.IsRelaxFixSubproblemFeasible block k (xs j) (xs k) (ys k))
+
 lemma isRelaxFixTrajectory_def (xs : Fin K → ι → ℝ) (ys : Fin K → γ) :
     P.IsRelaxFixTrajectory block xs ys =
       ((∀ k : Fin K, k.val = 0 → IsUnitIntervalVec (xs k) ∧ P.Constraints (xs k) (ys k) ∧
           ∀ i ∈ block k, IsBinary (xs k i)) ∧
         (∀ j k : Fin K, j.val + 1 = k.val →
           P.IsRelaxFixSubproblemFeasible block k (xs j) (xs k) (ys k))) := rfl
+
 @[simp, grind =] lemma isRelaxFixTrajectory_iff {xs : Fin K → ι → ℝ} {ys : Fin K → γ} :
     P.IsRelaxFixTrajectory block xs ys ↔
       (∀ k : Fin K, k.val = 0 → IsUnitIntervalVec (xs k) ∧ P.Constraints (xs k) (ys k) ∧
@@ -522,12 +608,14 @@ theorem IsRelaxFixTrajectory.isLPRelaxFeasible (h : P.IsRelaxFixTrajectory block
   rcases Nat.eq_zero_or_pos k.val with hk0 | hkPos
   · exact ⟨(h.1 k hk0).1, (h.1 k hk0).2.1⟩
   · have hs := h.2 ⟨k.val - 1, by omega⟩ k (by dsimp; omega); exact ⟨hs.1, hs.2.1⟩
+
 /-- Every coordinate in `block k` is binary at stage `k` of a Relax-and-Fix trajectory. -/
 theorem IsRelaxFixTrajectory.isBinary_on_block (h : P.IsRelaxFixTrajectory block xs ys)
     (k : Fin K) {i : ι} (hi : i ∈ block k) : IsBinary (xs k i) := by
   rcases Nat.eq_zero_or_pos k.val with hk0 | hkPos
   · exact (h.1 k hk0).2.2 i hi
   · exact (h.2 ⟨k.val - 1, by omega⟩ k (by dsimp; omega)).2.2.2 i hi
+
 /-- Agreement invariance: if `m ≤ j ≤ k` and `i ∈ block m`, then `xs k i = xs j i`. -/
 theorem IsRelaxFixTrajectory.eq_of_le (h : P.IsRelaxFixTrajectory block xs ys)
     {m j k : Fin K} (hmj : m ≤ j) (hjk : j ≤ k) {i : ι} (hi : i ∈ block m) :
@@ -541,14 +629,17 @@ theorem IsRelaxFixTrajectory.eq_of_le (h : P.IsRelaxFixTrajectory block xs ys)
       have hmp : m < r := Fin.lt_def.mpr (by have := Fin.le_def.mp hmj; omega)
       rw [(h.2 prev r (by dsimp [prev]; omega)).2.2.1 m hmp i hi, ih prev rfl]
   exact aux (k.val - j.val) k (by have := Fin.le_def.mp hjk; omega)
+
 /-- Inductive binary invariance: at stage `k`, every coordinate in `block j` (`j ≤ k`) is binary. -/
 theorem IsRelaxFixTrajectory.isBinary_on_le (h : P.IsRelaxFixTrajectory block xs ys)
     {j k : Fin K} (hjk : j ≤ k) {i : ι} (hi : i ∈ block j) : IsBinary (xs k i) := by
   rw [h.eq_of_le le_rfl hjk hi]; exact h.isBinary_on_block j hi
+
 /-- Indexed-union form of inductive binary invariance across `⋃ j ≤ k, block j`. -/
 theorem IsRelaxFixTrajectory.isBinary_on_iUnion_le (h : P.IsRelaxFixTrajectory block xs ys)
     (k : Fin K) {i : ι} (hi : i ∈ ⋃ (j : Fin K) (_ : j ≤ k), block j) : IsBinary (xs k i) := by
   simp only [Set.mem_iUnion] at hi; rcases hi with ⟨j, hjk, hij⟩; exact h.isBinary_on_le hjk hij
+
 /-- Terminal MIP feasibility: when `0 < K` and `⋃ k, block k = Set.univ`, the final stage
 `⟨K - 1, _⟩` of any Relax-and-Fix trajectory is fully MIP-feasible for `P`. -/
 theorem IsRelaxFixTrajectory.isMIPFeasible_last (h : P.IsRelaxFixTrajectory block xs ys)
@@ -576,9 +667,11 @@ variable {ι γ : Type*} (P : MixedBinaryProgram ι γ)
 /-- Fix-and-Optimize subproblem feasibility over `window ⊆ ι` around incumbent `incX`. -/
 def IsFixOptimizeSubproblemFeasible (window : Set ι) (incX x : ι → ℝ) (y : γ) : Prop :=
   P.IsMIPFeasible x y ∧ ∀ i : ι, i ∉ window → x i = incX i
+
 lemma isFixOptimizeSubproblemFeasible_def (window : Set ι) (incX x : ι → ℝ) (y : γ) :
     P.IsFixOptimizeSubproblemFeasible window incX x y =
       (P.IsMIPFeasible x y ∧ ∀ i : ι, i ∉ window → x i = incX i) := rfl
+
 @[simp, grind =] lemma isFixOptimizeSubproblemFeasible_iff {window : Set ι}
     {incX x : ι → ℝ} {y : γ} : P.IsFixOptimizeSubproblemFeasible window incX x y ↔
       P.IsMIPFeasible x y ∧ ∀ i : ι, i ∉ window → x i = incX i := Iff.rfl
@@ -586,15 +679,19 @@ lemma isFixOptimizeSubproblemFeasible_def (window : Set ι) (incX x : ι → ℝ
 /-- Feasible set of the Fix-and-Optimize subproblem over `window` around incumbent `incX`. -/
 def fixOptimizeFeasibleSet (window : Set ι) (incX : ι → ℝ) : Set ((ι → ℝ) × γ) :=
   {p | P.IsFixOptimizeSubproblemFeasible window incX p.1 p.2}
+
 lemma fixOptimizeFeasibleSet_def (window : Set ι) (incX : ι → ℝ) :
     P.fixOptimizeFeasibleSet window incX =
       {p | P.IsFixOptimizeSubproblemFeasible window incX p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_fixOptimizeFeasibleSet_iff {window : Set ι} {incX : ι → ℝ}
     {p : (ι → ℝ) × γ} : p ∈ P.fixOptimizeFeasibleSet window incX ↔
       P.IsFixOptimizeSubproblemFeasible window incX p.1 p.2 := Iff.rfl
+
 /-- Every Fix-and-Optimize subproblem feasible set is contained in `P.mipFeasibleSet`. -/
 theorem fixOptimizeFeasibleSet_subset_mipFeasibleSet (window : Set ι) (incX : ι → ℝ) :
     P.fixOptimizeFeasibleSet window incX ⊆ P.mipFeasibleSet := fun _ h ↦ h.1
+
 /-- Enlarging the free window monotonically enlarges `fixOptimizeFeasibleSet`. -/
 theorem fixOptimizeFeasibleSet_mono {w₁ w₂ : Set ι} (hSub : w₁ ⊆ w₂) (incX : ι → ℝ) :
     P.fixOptimizeFeasibleSet w₁ incX ⊆ P.fixOptimizeFeasibleSet w₂ incX :=
@@ -603,9 +700,11 @@ theorem fixOptimizeFeasibleSet_mono {w₁ w₂ : Set ι} (hSub : w₁ ⊆ w₂) 
 /-- A single improving Fix-and-Optimize step from `(incX, incY)` to `(x, y)` over `window`. -/
 def IsFixOptimizeStep (window : Set ι) (incX : ι → ℝ) (incY : γ) (x : ι → ℝ) (y : γ) : Prop :=
   P.IsFixOptimizeSubproblemFeasible window incX x y ∧ P.obj x y ≤ P.obj incX incY
+
 lemma isFixOptimizeStep_def (window : Set ι) (incX : ι → ℝ) (incY : γ) (x : ι → ℝ) (y : γ) :
     P.IsFixOptimizeStep window incX incY x y =
       (P.IsFixOptimizeSubproblemFeasible window incX x y ∧ P.obj x y ≤ P.obj incX incY) := rfl
+
 @[simp, grind =] lemma isFixOptimizeStep_iff {window : Set ι} {incX : ι → ℝ} {incY : γ}
     {x : ι → ℝ} {y : γ} : P.IsFixOptimizeStep window incX incY x y ↔
       P.IsFixOptimizeSubproblemFeasible window incX x y ∧ P.obj x y ≤ P.obj incX incY := Iff.rfl
@@ -615,11 +714,13 @@ def IsFixOptimizeTrajectory {S : ℕ} (windows : Fin S → Set ι)
     (xs : Fin (S + 1) → ι → ℝ) (ys : Fin (S + 1) → γ) : Prop :=
   P.IsMIPFeasible (xs 0) (ys 0) ∧ ∀ s : Fin S, P.IsFixOptimizeStep (windows s)
     (xs s.castSucc) (ys s.castSucc) (xs s.succ) (ys s.succ)
+
 lemma isFixOptimizeTrajectory_def {S : ℕ} (windows : Fin S → Set ι)
     (xs : Fin (S + 1) → ι → ℝ) (ys : Fin (S + 1) → γ) :
     P.IsFixOptimizeTrajectory windows xs ys = (P.IsMIPFeasible (xs 0) (ys 0) ∧
       ∀ s : Fin S, P.IsFixOptimizeStep (windows s)
         (xs s.castSucc) (ys s.castSucc) (xs s.succ) (ys s.succ)) := rfl
+
 @[simp, grind =] lemma isFixOptimizeTrajectory_iff {S : ℕ} {windows : Fin S → Set ι}
     {xs : Fin (S + 1) → ι → ℝ} {ys : Fin (S + 1) → γ} :
     P.IsFixOptimizeTrajectory windows xs ys ↔ P.IsMIPFeasible (xs 0) (ys 0) ∧
@@ -635,10 +736,12 @@ variable {ι γ : Type*} {P : MixedBinaryProgram ι γ}
 theorem IsMIPFeasible.mem_fixOptimizeFeasibleSet_self {x : ι → ℝ} {y : γ}
     (h : P.IsMIPFeasible x y) (window : Set ι) : (x, y) ∈ P.fixOptimizeFeasibleSet window x :=
   ⟨h, fun _ _ ↦ rfl⟩
+
 /-- The Fix-and-Optimize subproblem around any MIP-feasible incumbent is nonempty. -/
 theorem fixOptimizeFeasibleSet_nonempty (window : Set ι) {incX : ι → ℝ} {incY : γ}
     (h : P.IsMIPFeasible incX incY) : (P.fixOptimizeFeasibleSet window incX).Nonempty :=
   ⟨(incX, incY), h.mem_fixOptimizeFeasibleSet_self window⟩
+
 /-- Any minimizer over `fixOptimizeFeasibleSet` improves or matches the incumbent objective. -/
 theorem obj_le_of_isMinOn_fixOptimize {window : Set ι} {incX x : ι → ℝ} {incY y : γ}
     (hInc : P.IsMIPFeasible incX incY)
@@ -653,6 +756,7 @@ variable {S : ℕ} {windows : Fin S → Set ι} {xs : Fin (S + 1) → ι → ℝ
 theorem isMIPFeasible_of_isFixOptimizeTrajectory (h : P.IsFixOptimizeTrajectory windows xs ys)
     (s : Fin (S + 1)) : P.IsMIPFeasible (xs s) (ys s) :=
   Fin.cases h.1 (fun t ↦ (h.2 t).1.1) s
+
 /-- The objective sequence along a Fix-and-Optimize trajectory is antitone. -/
 theorem antitone_obj_of_isFixOptimizeTrajectory (h : P.IsFixOptimizeTrajectory windows xs ys) :
     Antitone (fun s : Fin (S + 1) ↦ P.obj (xs s) (ys s)) := by
@@ -667,6 +771,7 @@ theorem antitone_obj_of_isFixOptimizeTrajectory (h : P.IsFixOptimizeTrajectory w
       have hrt : r = t.succ := Fin.ext (by simp [t]; omega)
       rw [hrt]; exact le_trans (h.2 t).2 (ih t.castSucc (by dsimp [t]))
   exact aux (b.val - a.val) b (by have := Fin.le_def.mp hab; omega)
+
 /-- The terminal Fix-and-Optimize iterate has objective at most the initial iterate. -/
 theorem obj_last_le_obj_zero (h : P.IsFixOptimizeTrajectory windows xs ys) :
     P.obj (xs (Fin.last S)) (ys (Fin.last S)) ≤ P.obj (xs 0) (ys 0) :=
@@ -707,30 +812,38 @@ variable {ι κ α : Type*}
 
 /-- A permutation `π : Equiv.Perm ι` preserves `cls : ι → κ` if `∀ i, cls (π i) = cls i`. -/
 def IsClassPreservingPerm (cls : ι → κ) (π : Equiv.Perm ι) : Prop := ∀ i : ι, cls (π i) = cls i
+
 lemma isClassPreservingPerm_def (cls : ι → κ) (π : Equiv.Perm ι) :
     IsClassPreservingPerm cls π = (∀ i : ι, cls (π i) = cls i) := rfl
+
 @[simp, grind =] lemma isClassPreservingPerm_iff {cls : ι → κ} {π : Equiv.Perm ι} :
     IsClassPreservingPerm cls π ↔ ∀ i : ι, cls (π i) = cls i := Iff.rfl
+
 /-- The identity permutation `Equiv.refl ι` preserves every class map. -/
 theorem isClassPreservingPerm_refl (cls : ι → κ) :
     IsClassPreservingPerm cls (Equiv.refl ι) := fun _ ↦ rfl
+
 /-- The identity element `1 : Equiv.Perm ι` preserves every class map. -/
 theorem isClassPreservingPerm_one (cls : ι → κ) :
     IsClassPreservingPerm cls (1 : Equiv.Perm ι) := fun _ ↦ rfl
+
 /-- The inverse of a class-preserving permutation is class-preserving. -/
 theorem IsClassPreservingPerm.symm {cls : ι → κ} {π : Equiv.Perm ι}
     (h : IsClassPreservingPerm cls π) : IsClassPreservingPerm cls π.symm :=
   fun i ↦ by simpa using (h (π.symm i)).symm
+
 /-- Composition via `Equiv.trans` of class-preserving permutations is class-preserving. -/
 theorem IsClassPreservingPerm.trans {cls : ι → κ} {π₁ π₂ : Equiv.Perm ι}
     (h₁ : IsClassPreservingPerm cls π₁) (h₂ : IsClassPreservingPerm cls π₂) :
     IsClassPreservingPerm cls (π₁.trans π₂) :=
   fun i ↦ by simpa [Equiv.trans_apply] using (h₂ (π₁ i)).trans (h₁ i)
+
 /-- Group multiplication of class-preserving permutations is class-preserving. -/
 theorem IsClassPreservingPerm.mul {cls : ι → κ} {π₁ π₂ : Equiv.Perm ι}
     (h₁ : IsClassPreservingPerm cls π₁) (h₂ : IsClassPreservingPerm cls π₂) :
     IsClassPreservingPerm cls (π₁ * π₂) :=
   fun i ↦ by simpa [Equiv.Perm.mul_apply] using (h₁ (π₂ i)).trans (h₂ i)
+
 /-- `Equiv.swap a b` preserves `cls` if and only if `cls a = cls b`. -/
 theorem isClassPreservingPerm_swap_iff [DecidableEq ι] {cls : ι → κ} {a b : ι} :
     IsClassPreservingPerm cls (Equiv.swap a b) ↔ cls a = cls b := by
@@ -740,6 +853,7 @@ theorem isClassPreservingPerm_swap_iff [DecidableEq ι] {cls : ι → κ} {a b :
   · by_cases hib : i = b
     · subst hib; simpa [Equiv.swap_apply_right] using hab
     · simp [Equiv.swap_apply_of_ne_of_ne hia hib]
+
 /-- Swapping two elements in the same class preserves `cls`. -/
 theorem isClassPreservingPerm_swap [DecidableEq ι] {cls : ι → κ} {a b : ι}
     (hab : cls a = cls b) : IsClassPreservingPerm cls (Equiv.swap a b) :=
@@ -748,8 +862,10 @@ theorem isClassPreservingPerm_swap [DecidableEq ι] {cls : ι → κ} {a b : ι}
 /-- Symmetry-breaking predicate: within each class of `cls`, `score : ι → ℝ` is non-increasing. -/
 def IsSymmetryBroken [Preorder ι] (cls : ι → κ) (score : ι → ℝ) : Prop :=
   ∀ i j : ι, cls i = cls j → i ≤ j → score j ≤ score i
+
 lemma isSymmetryBroken_def [Preorder ι] (cls : ι → κ) (score : ι → ℝ) :
     IsSymmetryBroken cls score = (∀ i j : ι, cls i = cls j → i ≤ j → score j ≤ score i) := rfl
+
 @[simp, grind =] lemma isSymmetryBroken_iff [Preorder ι] {cls : ι → κ} {score : ι → ℝ} :
     IsSymmetryBroken cls score ↔ ∀ i j : ι, cls i = cls j → i ≤ j → score j ≤ score i := Iff.rfl
 
@@ -757,10 +873,12 @@ lemma isSymmetryBroken_def [Preorder ι] (cls : ι → κ) (score : ι → ℝ) 
 def IsClassPermInvariant (cls : ι → κ) (Feas : (ι → α) → Prop) (obj : (ι → α) → ℝ) : Prop :=
   ∀ (u : ι → α) (π : Equiv.Perm ι), IsClassPreservingPerm cls π →
     (Feas (u ∘ π) ↔ Feas u) ∧ obj (u ∘ π) = obj u
+
 lemma isClassPermInvariant_def (cls : ι → κ) (Feas : (ι → α) → Prop) (obj : (ι → α) → ℝ) :
     IsClassPermInvariant cls Feas obj =
       (∀ (u : ι → α) (π : Equiv.Perm ι), IsClassPreservingPerm cls π →
         (Feas (u ∘ π) ↔ Feas u) ∧ obj (u ∘ π) = obj u) := rfl
+
 @[simp, grind =] lemma isClassPermInvariant_iff {cls : ι → κ} {Feas : (ι → α) → Prop}
     {obj : (ι → α) → ℝ} : IsClassPermInvariant cls Feas obj ↔
       ∀ (u : ι → α) (π : Equiv.Perm ι), IsClassPreservingPerm cls π →
@@ -849,6 +967,7 @@ private lemma card_classInversions_swap_lt [Fintype ι] [LinearOrder ι]
             exact ⟨fun h _ ↦ ne_of_gt hauLt h, huvCls, huvLt, huvSc⟩
   exact lt_of_le_of_lt (Finset.card_le_card_of_injOn (swapInvMap a b) hMaps
     (swapInvMap_involutive hab).injective.injOn) (Finset.card_lt_card (Finset.erase_ssubset hMemAB))
+
 /-- Finite-orbit sorting theorem: on a finite linearly ordered index type `ι`, any real score
 `score : ι → ℝ` can be permuted within classes of `cls : ι → κ` into a symmetry-broken vector. -/
 theorem exists_classPreservingPerm_isSymmetryBroken [Finite ι] [LinearOrder ι]
@@ -873,6 +992,7 @@ theorem exists_classPreservingPerm_isSymmetryBroken [Finite ι] [LinearOrder ι]
         exact ⟨π'.trans (Equiv.swap a b), hπ'.trans (isClassPreservingPerm_swap hCls),
           by simpa [Function.comp_def, Equiv.trans_apply] using hSort⟩
   exact aux (classInversions cls score).card score rfl
+
 /-- Orbit symmetry-breaking reduction: under `IsClassPermInvariant cls Feas obj`, every feasible
 `u : ι → α` can be permuted within classes to a feasible, symmetry-broken `u ∘ π` with identical
 objective value. -/
@@ -883,6 +1003,7 @@ theorem exists_symmetryBroken_of_isClassPermInvariant [Finite ι] [LinearOrder �
       obj (u ∘ π) = obj u ∧ IsSymmetryBroken cls (scoreOf ∘ (u ∘ π)) := by
   rcases exists_classPreservingPerm_isSymmetryBroken cls (scoreOf ∘ u) with ⟨π, hπ, hSB⟩
   have hP := hInv u π hπ; exact ⟨π, hπ, hP.1.mpr hu, hP.2, hSB⟩
+
 /-- Optimality preservation under orbit symmetry breaking: if `u` minimizes `obj` over
 `{v | Feas v}`, then some class-preserving `u ∘ π` is feasible, symmetry-broken, achieves
 `obj (u ∘ π) = obj u`, and minimizes `obj` over both `{v | Feas v}` and the symmetry-broken
@@ -922,6 +1043,7 @@ theorem exists_binary_unitInterval_witnesses :
       fun h ↦ by have h0 := h 0; simp [x] at h0,
       by rw [lpFractionalityRate_apply, hSet]; norm_num⟩,
     ⟨fun _ ↦ 2, fun h ↦ by linarith [(h 0).2]⟩⟩
+
 /-- Strict separation between `mipFeasibleSet` and `lpRelaxFeasibleSet` on `Fin 2 → ℝ` × `ℝ`. -/
 theorem exists_mixedBinaryProgram_strict_gap :
     ∃ (P : MixedBinaryProgram (Fin 2) ℝ) (xLP xIP : Fin 2 → ℝ) (yLP yIP : ℝ),
@@ -935,6 +1057,7 @@ theorem exists_mixedBinaryProgram_strict_gap :
     fun h ↦ by have h0 := h.1 0; simp at h0,
     ⟨fun i ↦ by dsimp; split_ifs <;> simp, by simp [P]; norm_num⟩,
     by simp [P]; norm_num, by simp [P, relativeIntegralityGap]; norm_num⟩
+
 /-- Positive and negative witnesses for `IndUpper`, `IndLower`, `BigMUpper`, `BigMLower`,
 `IsIndTightenedUpper`, and `IsIndTightenedLower` on `ℝ`. -/
 theorem exists_bigM_indicator_witnesses :
@@ -951,6 +1074,7 @@ theorem exists_bigM_indicator_witnesses :
     ⟨1 / 2, fun h ↦ by linarith [h.2.2 (by norm_num)]⟩,
     ⟨1 / 2, by norm_num, by norm_num, by norm_num, fun _ ↦ by norm_num⟩,
     ⟨1 / 2, fun h ↦ by linarith [h.2.2 (by norm_num)]⟩⟩
+
 /-- Positive and negative witnesses for `IsRelaxFixTrajectory` and `IsFixOptimizeTrajectory` on
 `Fin 2` × `ℝ`. -/
 theorem exists_relaxFix_fixOptimize_witnesses :
@@ -997,6 +1121,7 @@ theorem exists_relaxFix_fixOptimize_witnesses :
       simp only [Set.mem_singleton_iff] at hi
       have hi0 : i = 0 := Fin.ext (by omega)
       simp [xFO, hi0]⟩, by simp [P, xFO]⟩
+
 /-- Positive and negative witnesses for `IsClassPreservingPerm`, `IsSymmetryBroken`, and
 `IsClassPermInvariant` on `Fin 3`. -/
 theorem exists_orbit_symmetry_witnesses :

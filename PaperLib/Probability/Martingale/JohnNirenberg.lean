@@ -318,25 +318,31 @@ private lemma countable_range_of_le_const {Ω : Type*} {τ : Ω → WithTop ℕ}
 
 private noncomputable def firstExitNat {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) (L : ℝ) (ω : Ω) : ℕ :=
   @Nat.find (fun j ↦ j = k ∨ L < |M j ω|) (Classical.decPred _) ⟨k, Or.inl rfl⟩
+
 private noncomputable def firstExitTime {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) (L : ℝ) (ω : Ω) :
     WithTop ℕ := (firstExitNat M k L ω : WithTop ℕ)
+
 private lemma firstExitNat_le {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) (L : ℝ) (ω : Ω) :
     firstExitNat M k L ω ≤ k :=
   @Nat.find_min' (fun j ↦ j = k ∨ L < |M j ω|) (Classical.decPred _) ⟨k, Or.inl rfl⟩ k (Or.inl rfl)
+
 private lemma firstExitNat_spec {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) (L : ℝ) (ω : Ω) :
     firstExitNat M k L ω = k ∨ L < |M (firstExitNat M k L ω) ω| :=
   @Nat.find_spec (fun j ↦ j = k ∨ L < |M j ω|) (Classical.decPred _) ⟨k, Or.inl rfl⟩
+
 private lemma firstExitNat_min {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) (L : ℝ) (ω : Ω) {j : ℕ}
     (hj : j < firstExitNat M k L ω) : j ≠ k ∧ |M j ω| ≤ L := by
   have hnot := @Nat.find_min (fun m ↦ m = k ∨ L < |M m ω|) (Classical.decPred _)
     ⟨k, Or.inl rfl⟩ j hj
   push Not at hnot; exact hnot
+
 private lemma measurableSet_runningMax_aux {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → ℝ} (hM : StronglyAdapted ℱ M) {i n : ℕ} (hin : i ≤ n)
     (L : ℝ) : MeasurableSet[ℱ n] (⋃ j ∈ Finset.range (i + 1), {ω | L < |M j ω|}) :=
   MeasurableSet.iUnion fun j ↦ MeasurableSet.iUnion fun hj ↦
     measurableSet_lt measurable_const (continuous_abs.measurable.comp
       ((hM j).mono (ℱ.mono ((Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)).trans hin))).measurable)
+
 private lemma isStoppingTime_firstExitTime {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → ℝ} (hM : StronglyAdapted ℱ M) (k : ℕ) (L : ℝ) :
     IsStoppingTime ℱ (firstExitTime M k L) := fun i ↦ by
@@ -357,6 +363,7 @@ private lemma isStoppingTime_firstExitTime {Ω : Type*} {mΩ : MeasurableSpace �
       · omega
       · exact ⟨j, Nat.lt_succ_of_le hji, hj⟩
     exact heq ▸ measurableSet_runningMax_aux hM le_rfl L
+
 private lemma firstExitTime_mono {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) {L₁ L₂ : ℝ} (hL : L₁ ≤ L₂) :
     firstExitTime M k L₁ ≤ firstExitTime M k L₂ := fun ω ↦ by
   refine Nat.cast_le.mpr (@Nat.find_min' (fun j ↦ j = k ∨ L₁ < |M j ω|) (Classical.decPred _)
@@ -364,6 +371,7 @@ private lemma firstExitTime_mono {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ)
   rcases firstExitNat_spec M k L₂ ω with h | h
   · exact Or.inl h
   · exact Or.inr (lt_of_le_of_lt hL h)
+
 private lemma mem_runningMax_iff {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ) (L : ℝ) (ω : Ω) :
     (∃ j ≤ k, L < |M j ω|) ↔ L < |stoppedValue M (firstExitTime M k L) ω| := by
   have hsv : stoppedValue M (firstExitTime M k L) ω = M (firstExitNat M k L ω) ω :=
@@ -375,6 +383,7 @@ private lemma mem_runningMax_iff {Ω : Type*} (M : ℕ → Ω → ℝ) (k : ℕ)
   rcases firstExitNat_spec M k L ω with hk | hgt
   · have hjk_eq : j = k := le_antisymm hjk (hk ▸ hle); rwa [hk, ← hjk_eq]
   · exact hgt
+
 private lemma measurableSet_runningMax {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → ℝ} (hM : StronglyAdapted ℱ M) (k : ℕ) (L : ℝ) :
     MeasurableSet[(isStoppingTime_firstExitTime hM k L).measurableSpace]
@@ -1253,6 +1262,7 @@ end DoobMartingaleTransformBMO2
 section NonVacuityWitnesses
 private noncomputable abbrev coinBoolProb : Measure Bool :=
   ProbabilityTheory.bernoulliMeasure true false ⟨1 / 2, by constructor <;> norm_num⟩
+
 private noncomputable abbrev twoCoinProdProb : Measure (Fin 2 → Bool) :=
   Measure.pi fun _ : Fin 2 ↦ coinBoolProb
 
@@ -1307,6 +1317,7 @@ private lemma measureReal_twoCoinProdProb (s : Set (Fin 2 → Bool))
   simp [Set.indicator_apply]
 
 private def rademacherCoord (i : Fin 2) (ω : Fin 2 → Bool) : ℝ := if ω i then 1 else -1
+
 private def twoStepRandomWalk : ℕ → (Fin 2 → Bool) → ℝ
   | 0, _ => 0
   | 1, ω => rademacherCoord 0 ω

@@ -67,23 +67,35 @@ lemma toSymm_injective : Function.Injective (toSymm (n := n)) := fun _ _ h ↦ e
 @[expose] def ofSymm (X : Matrix.SymmFrobenius n) : LoewnerSymm n := ⟨X⟩
 
 lemma ofSymm_def (X : Matrix.SymmFrobenius n) : ofSymm X = ⟨X⟩ := rfl
+
 @[simp, grind =] lemma toSymm_ofSymm (X : Matrix.SymmFrobenius n) : (ofSymm X).toSymm = X := rfl
+
 @[simp, grind =] lemma ofSymm_toSymm (A : LoewnerSymm n) : ofSymm A.toSymm = A := rfl
 
 instance instZero : Zero (LoewnerSymm n) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (LoewnerSymm n) := ⟨fun A B ↦ ⟨A.toSymm + B.toSymm⟩⟩
+
 instance instNeg : Neg (LoewnerSymm n) := ⟨fun A ↦ ⟨-A.toSymm⟩⟩
+
 instance instSub : Sub (LoewnerSymm n) := ⟨fun A B ↦ ⟨A.toSymm - B.toSymm⟩⟩
+
 instance instSMulNat : SMul ℕ (LoewnerSymm n) := ⟨fun k A ↦ ⟨k • A.toSymm⟩⟩
+
 instance instSMulInt : SMul ℤ (LoewnerSymm n) := ⟨fun k A ↦ ⟨k • A.toSymm⟩⟩
+
 instance instSMulReal : SMul ℝ (LoewnerSymm n) := ⟨fun c A ↦ ⟨c • A.toSymm⟩⟩
 
 @[simp, grind =] lemma toSymm_zero : (0 : LoewnerSymm n).toSymm = 0 := rfl
+
 @[simp, grind =] lemma toSymm_add (A B : LoewnerSymm n) :
     (A + B).toSymm = A.toSymm + B.toSymm := rfl
+
 @[simp, grind =] lemma toSymm_neg (A : LoewnerSymm n) : (-A).toSymm = -A.toSymm := rfl
+
 @[simp, grind =] lemma toSymm_sub (A B : LoewnerSymm n) :
     (A - B).toSymm = A.toSymm - B.toSymm := rfl
+
 @[simp, grind =] lemma toSymm_smul (c : ℝ) (A : LoewnerSymm n) :
     (c • A).toSymm = c • A.toSymm := rfl
 
@@ -105,6 +117,7 @@ instance instModuleReal : Module ℝ (LoewnerSymm n) :=
   map_smul' _ _ := rfl
 
 @[simp] lemma linearEquiv_apply (A : LoewnerSymm n) : linearEquiv n A = A.toSymm := rfl
+
 @[simp] lemma linearEquiv_symm_apply (X : Matrix.SymmFrobenius n) :
     (linearEquiv n).symm X = ofSymm X := rfl
 
@@ -143,6 +156,7 @@ end InnerOrder
 
 @[simp] lemma toSymmLI_apply {n : Type*} [Fintype n] (A : LoewnerSymm n) :
     toSymmLI n A = A.toSymm := rfl
+
 @[simp] lemma toSymmLI_symm_apply {n : Type*} [Fintype n] (X : Matrix.SymmFrobenius n) :
     (toSymmLI n).symm X = ofSymm X := rfl
 
@@ -374,10 +388,13 @@ section LorentzArrowEmbedding
   right_inv i := Fin.cases rfl (fun _ ↦ rfl) i
 
 @[simp, grind =] lemma socIndexEquiv_inl (n : ℕ) : socIndexEquiv n (Sum.inl ()) = 0 := rfl
+
 @[simp, grind =] lemma socIndexEquiv_inr (n : ℕ) (i : Fin n) :
     socIndexEquiv n (Sum.inr i) = i.succ := rfl
+
 @[simp, grind =] lemma socIndexEquiv_symm_zero (n : ℕ) :
     (socIndexEquiv n).symm 0 = Sum.inl () := rfl
+
 @[simp, grind =] lemma socIndexEquiv_symm_succ (n : ℕ) (i : Fin n) :
     (socIndexEquiv n).symm i.succ = Sum.inr i := rfl
 
@@ -484,6 +501,7 @@ theorem socArrowSymm_injective (n : ℕ) : Function.Injective (socArrowSymm (n :
   map_smul' := socArrowSymm_smul
 
 lemma socArrowSymmLinearMap_def (n : ℕ) : ⇑(socArrowSymmLinearMap n) = socArrowSymm := rfl
+
 @[simp, grind =] lemma socArrowSymmLinearMap_apply (n : ℕ) (x : Fin (n + 1) → ℝ) :
     socArrowSymmLinearMap n x = socArrowSymm x := rfl
 

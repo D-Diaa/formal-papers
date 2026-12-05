@@ -272,6 +272,7 @@ theorem jacobson_rat_prod : Module.jacobson ℚ (ℚ × ℚ) = ⊥ := by
     (Module.jacobson_pi_eq_bot ℚ (fun _ : Fin 2 ↦ ℚ) fun _ ↦ hQ)
 
 private def ratFstSubmodule : Submodule ℚ (ℚ × ℚ) := LinearMap.ker (LinearMap.snd ℚ ℚ ℚ)
+
 private def ratSndSubmodule : Submodule ℚ (ℚ × ℚ) := LinearMap.ker (LinearMap.fst ℚ ℚ ℚ)
 
 private lemma ratFstSubmodule_ne_bot : ratFstSubmodule ≠ ⊥ := fun h ↦ by

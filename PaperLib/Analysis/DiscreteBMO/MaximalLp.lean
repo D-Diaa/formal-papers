@@ -161,12 +161,14 @@ theorem memℓp_discreteUncenteredMaximal_of_dyadic {p : ℝ} (hp : 0 < p) {a : 
   memℓp_toReal_of_tsum_rpow_lt_top hp
     ((tsum_rpow_discreteUncenteredMaximalENorm_le_dyadic hp a).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ha))
+
 theorem memℓp_discreteCenteredPosMaximal_of_dyadic {p : ℝ} (hp : 0 < p) {a : ℤ → ℝ}
     (ha : ∑' m : ℤ, discreteDyadicMaximalPosENorm a m ^ p < ⊤) :
     Memℓp (discreteCenteredPosMaximal a) (ENNReal.ofReal p) :=
   memℓp_toReal_of_tsum_rpow_lt_top hp
     ((tsum_rpow_discreteCenteredPosMaximalENorm_le_dyadic hp a).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ha))
+
 theorem memℓp_discreteCenteredPosMaximal_of_memℓp_dyadic {p : ℝ} (hp : 0 < p) {a : ℤ → ℝ}
     (hfin : ∀ m, discreteDyadicMaximalPosENorm a m < ⊤)
     (ha : Memℓp (discreteDyadicMaximalPos a) (ENNReal.ofReal p)) :
@@ -216,6 +218,7 @@ theorem lp_norm_discreteCenteredPosMaximal_le_dyadic {p : ℝ} (hp : 1 < p) {a :
     (tsum_rpow_discreteCenteredPosMaximalENorm_le_dyadic (zero_lt_one.trans hp) a)
     (memℓp_discreteCenteredPosMaximal_of_dyadic (zero_lt_one.trans hp) ha)
     (memℓp_discreteDyadicMaximalPos_of_tsum_rpow (zero_lt_one.trans hp) ha)
+
 /-- Strong-type `ℓ^p` norm comparison `‖M a‖_{ℓ^p} ≤ 3^{1/p} · 4 · ‖M_d^{(1)} a‖_{ℓ^p}` (`1 < p`).
 -/
 theorem lp_norm_discreteUncenteredMaximal_le_dyadic {p : ℝ} (hp : 1 < p) {a : ℤ → ℝ}
@@ -422,17 +425,20 @@ theorem memℓp_discreteUncenteredMaximal {p : ℝ} (hp : 1 < p) {a : ℤ → �
     (ha : Memℓp a (ENNReal.ofReal p)) : Memℓp (discreteUncenteredMaximal a) (ENNReal.ofReal p) :=
   memℓp_toReal_of_tsum_rpow_lt_top (zero_lt_one.trans hp)
     (tsum_rpow_discreteUncenteredMaximalENorm_lt_top hp ha)
+
 theorem memℓp_discreteCenteredPosMaximal {p : ℝ} (hp : 1 < p) {a : ℤ → ℝ}
     (ha : Memℓp a (ENNReal.ofReal p)) : Memℓp (discreteCenteredPosMaximal a) (ENNReal.ofReal p) :=
   (memℓp_discreteUncenteredMaximal hp ha).mono fun m ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (discreteCenteredPosMaximal_nonneg a m)]
     exact discreteCenteredPosMaximal_le_discreteUncenteredMaximal a m
+
 theorem memℓp_discreteDyadicMaximal {p : ℝ} (hp : 1 < p) {a : ℤ → ℝ}
     (ha : Memℓp a (ENNReal.ofReal p)) : Memℓp (discreteDyadicMaximal a) (ENNReal.ofReal p) :=
   (memℓp_discreteUncenteredMaximal hp ha).mono fun m ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (discreteDyadicMaximal_nonneg a m)]
     exact discreteDyadicMaximal_le_discreteUncenteredMaximal (lt_top_of_tsum_rpow_lt_top
       (zero_lt_one.trans hp) (tsum_rpow_discreteUncenteredMaximalENorm_lt_top hp ha) m)
+
 theorem memℓp_discreteDyadicMaximalPos {p : ℝ} (hp : 1 < p) {a : ℤ → ℝ}
     (ha : Memℓp a (ENNReal.ofReal p)) : Memℓp (discreteDyadicMaximalPos a) (ENNReal.ofReal p) :=
   (memℓp_discreteDyadicMaximal hp ha).mono fun m ↦ by

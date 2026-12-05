@@ -70,28 +70,35 @@ private lemma exists_succ_iterate_of_le_of_le_succ_iterate {L : Type u} [LinearO
 by finitely many `Order.succ` steps. -/
 def succPredGalaxyEquiv (L : Type u) [LinearOrder L] [SuccOrder L] (x y : L) : Prop :=
   ∃ n : ℕ, y = Order.succ^[n] x ∨ x = Order.succ^[n] y
+
 /-- Definitional expansion of `succPredGalaxyEquiv`. -/
 theorem succPredGalaxyEquiv_def (L : Type u) [LinearOrder L] [SuccOrder L] (x y : L) :
     succPredGalaxyEquiv L x y ↔ ∃ n : ℕ, y = Order.succ^[n] x ∨ x = Order.succ^[n] y := Iff.rfl
+
 /-- Characterization of `succPredGalaxyEquiv` via iterated successors. -/
 theorem succPredGalaxyEquiv_iff {L : Type u} [LinearOrder L] [SuccOrder L]
     {x y : L} : succPredGalaxyEquiv L x y ↔ ∃ n : ℕ, y = Order.succ^[n] x ∨ x = Order.succ^[n] y :=
   Iff.rfl
+
 /-- Reflexivity of `succPredGalaxyEquiv`. -/
 theorem succPredGalaxyEquiv_refl {L : Type u} [LinearOrder L] [SuccOrder L] (x : L) :
     succPredGalaxyEquiv L x x := ⟨0, Or.inl rfl⟩
+
 /-- Symmetry of `succPredGalaxyEquiv`. -/
 theorem succPredGalaxyEquiv_symm {L : Type u} [LinearOrder L] [SuccOrder L] {x y : L}
     (h : succPredGalaxyEquiv L x y) : succPredGalaxyEquiv L y x := let ⟨n, hn⟩ := h; ⟨n, hn.symm⟩
+
 /-- Symmetry biconditional for `succPredGalaxyEquiv`. -/
 theorem succPredGalaxyEquiv_comm {L : Type u} [LinearOrder L] [SuccOrder L] {x y : L} :
     succPredGalaxyEquiv L x y ↔ succPredGalaxyEquiv L y x :=
   ⟨succPredGalaxyEquiv_symm, succPredGalaxyEquiv_symm⟩
+
 /-- When `x ≤ y`, `succPredGalaxyEquiv L x y` holds iff `y` is an iterated successor of `x`. -/
 theorem succPredGalaxyEquiv_le_iff {L : Type u} [LinearOrder L] [SuccOrder L] {x y : L}
     (h : x ≤ y) : succPredGalaxyEquiv L x y ↔ ∃ n : ℕ, y = Order.succ^[n] x :=
   ⟨fun ⟨n, hn⟩ ↦ hn.elim (fun e ↦ ⟨n, e⟩) fun e ↦
     ⟨0, le_antisymm (e ▸ Order.le_succ_iterate n y) h⟩, fun ⟨n, hn⟩ ↦ ⟨n, Or.inl hn⟩⟩
+
 /-- Every `succPredGalaxyEquiv` class is order-convex (`Set.OrdConnected`). -/
 theorem ordConnected_succPredGalaxyEquiv (L : Type u) [LinearOrder L] [SuccOrder L] (x : L) :
     Set.OrdConnected {y : L | succPredGalaxyEquiv L x y} := by
@@ -105,6 +112,7 @@ theorem ordConnected_succPredGalaxyEquiv (L : Type u) [LinearOrder L] [SuccOrder
     obtain ⟨k, hkn, rfl⟩ := exists_succ_iterate_of_le_of_le_succ_iterate hz.1 (hxeq ▸ hzx)
     obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hkn
     exact ⟨m, Or.inr (by rw [hxeq, hm, Nat.add_comm, Function.iterate_add_apply])⟩
+
 private lemma succPredGalaxyEquiv_trans_le {L : Type u} [LinearOrder L] [SuccOrder L]
     {x y z : L} (hxz : x ≤ z) (hxy : succPredGalaxyEquiv L x y)
     (hyz : succPredGalaxyEquiv L y z) : succPredGalaxyEquiv L x z := by
@@ -122,6 +130,7 @@ private lemma succPredGalaxyEquiv_trans_le {L : Type u} [LinearOrder L] [SuccOrd
       exact ⟨k, Or.inl (by rw [hz, hx, Nat.add_comm, Function.iterate_add_apply])⟩
     · exact ⟨0, Or.inl (le_antisymm
         (hz ▸ hx ▸ Monotone.monotone_iterate_of_le_map Order.succ_mono (Order.le_succ y) hnm) hxz)⟩
+
 /-- Transitivity of `succPredGalaxyEquiv`. -/
 theorem succPredGalaxyEquiv_trans {L : Type u} [LinearOrder L] [SuccOrder L] {x y z : L}
     (hxy : succPredGalaxyEquiv L x y) (hyz : succPredGalaxyEquiv L y z) :
@@ -129,14 +138,17 @@ theorem succPredGalaxyEquiv_trans {L : Type u} [LinearOrder L] [SuccOrder L] {x 
   (le_total x z).elim (fun h ↦ succPredGalaxyEquiv_trans_le h hxy hyz) fun h ↦
     succPredGalaxyEquiv_symm
       (succPredGalaxyEquiv_trans_le h (succPredGalaxyEquiv_symm hyz) (succPredGalaxyEquiv_symm hxy))
+
 /-- Equivalence proof for `succPredGalaxyEquiv L`. -/
 theorem succPredGalaxyEquiv_equivalence (L : Type u) [LinearOrder L] [SuccOrder L] :
     Equivalence (succPredGalaxyEquiv L) :=
   ⟨succPredGalaxyEquiv_refl, fun h ↦ succPredGalaxyEquiv_symm h,
     fun h₁ h₂ ↦ succPredGalaxyEquiv_trans h₁ h₂⟩
+
 /-- Every element and its immediate successor lie in the same galaxy. -/
 theorem succPredGalaxyEquiv_succ {L : Type u} [LinearOrder L] [SuccOrder L] (x : L) :
     succPredGalaxyEquiv L x (Order.succ x) := ⟨1, Or.inl rfl⟩
+
 /-- Every element and its immediate predecessor lie in the same galaxy when `[PredOrder L]`. -/
 theorem succPredGalaxyEquiv_pred {L : Type u} [LinearOrder L] [SuccOrder L] [PredOrder L]
     (x : L) : succPredGalaxyEquiv L x (Order.pred x) :=
@@ -147,9 +159,11 @@ theorem succPredGalaxyEquiv_pred {L : Type u} [LinearOrder L] [SuccOrder L] [Pre
 /-- `Setoid` induced by `succPredGalaxyEquiv L`. -/
 @[expose] def succPredGalaxySetoid (L : Type u) [LinearOrder L] [SuccOrder L] : Setoid L :=
   ⟨succPredGalaxyEquiv L, succPredGalaxyEquiv_equivalence L⟩
+
 /-- Definitional expansion of `succPredGalaxySetoid`. -/
 theorem succPredGalaxySetoid_def (L : Type u) [LinearOrder L] [SuccOrder L] :
     (succPredGalaxySetoid L).r = succPredGalaxyEquiv L := rfl
+
 /-- Characterization of the relation of `succPredGalaxySetoid`. -/
 @[simp, grind =] theorem succPredGalaxySetoid_rel_iff {L : Type u} [LinearOrder L] [SuccOrder L]
     {x y : L} : (succPredGalaxySetoid L).r x y ↔ succPredGalaxyEquiv L x y := Iff.rfl
@@ -158,9 +172,11 @@ theorem succPredGalaxySetoid_def (L : Type u) [LinearOrder L] [SuccOrder L] :
 @[expose] def succPredGalaxyCondensation (L : Type u) [LinearOrder L] [SuccOrder L] :
     PaperLib.Order.Condensation L :=
   ⟨succPredGalaxySetoid L, ordConnected_succPredGalaxyEquiv L⟩
+
 /-- Definitional expansion of `succPredGalaxyCondensation`. -/
 theorem succPredGalaxyCondensation_def (L : Type u) [LinearOrder L] [SuccOrder L] :
     (succPredGalaxyCondensation L).toSetoid = succPredGalaxySetoid L := rfl
+
 /-- Characterization of the relation of `succPredGalaxyCondensation`. -/
 @[simp, grind =] theorem succPredGalaxyCondensation_rel_iff {L : Type u} [LinearOrder L]
     [SuccOrder L] {x y : L} :
@@ -185,34 +201,44 @@ variable {L : Type u} [LinearOrder L] [SuccOrder L]
 /-- Induced linear order on `SuccPredGalaxy L`. -/
 noncomputable instance instLinearOrder : LinearOrder (SuccPredGalaxy L) :=
   (succPredGalaxyCondensation L).instLinearOrderQuotient
+
 /-- `SuccPredGalaxy L` is empty when `L` is empty. -/
 instance instIsEmpty [IsEmpty L] : IsEmpty (SuccPredGalaxy L) :=
   (succPredGalaxyCondensation L).instIsEmptyQuotient
+
 /-- `SuccPredGalaxy L` is nonempty when `L` is nonempty. -/
 instance instNonempty [Nonempty L] : Nonempty (SuccPredGalaxy L) :=
   (succPredGalaxyCondensation L).instNonemptyQuotient
+
 /-- Canonical projection `L → SuccPredGalaxy L` sending an element to its galaxy. -/
 @[expose] def mk (x : L) : SuccPredGalaxy L := (succPredGalaxyCondensation L).mk x
+
 /-- Definitional expansion of `SuccPredGalaxy.mk`. -/
 theorem mk_def (x : L) : (mk x : SuccPredGalaxy L) = (succPredGalaxyCondensation L).mk x := rfl
+
 /-- Surjectivity of `SuccPredGalaxy.mk`. -/
 theorem surjective_mk : Function.Surjective (mk (L := L)) :=
   (succPredGalaxyCondensation L).surjective_mk
+
 /-- Quotient induction principle for `SuccPredGalaxy L`. -/
 theorem ind {motive : SuccPredGalaxy L → Prop} (h : ∀ x : L, motive (mk x))
     (g : SuccPredGalaxy L) : motive g := (succPredGalaxyCondensation L).ind h g
+
 /-- Binary quotient induction principle for `SuccPredGalaxy L`. -/
 theorem ind₂ {motive : SuccPredGalaxy L → SuccPredGalaxy L → Prop}
     (h : ∀ x y : L, motive (mk x) (mk y)) (g₁ g₂ : SuccPredGalaxy L) : motive g₁ g₂ :=
   (succPredGalaxyCondensation L).ind₂ h g₁ g₂
+
 /-- Equality of galaxies reduces to `succPredGalaxyEquiv`. -/
 @[simp, grind =] theorem mk_eq_mk_iff {x y : L} :
     (mk x : SuccPredGalaxy L) = mk y ↔ succPredGalaxyEquiv L x y :=
   (succPredGalaxyCondensation L).mk_eq_mk_iff
+
 /-- Non-strict comparison of galaxies. -/
 @[simp, grind =] theorem mk_le_mk_iff {x y : L} :
     (mk x : SuccPredGalaxy L) ≤ mk y ↔ x ≤ y ∨ succPredGalaxyEquiv L x y :=
   (succPredGalaxyCondensation L).mk_le_mk_iff
+
 /-- Strict comparison of galaxies. -/
 @[simp, grind =] theorem mk_lt_mk_iff {x y : L} :
     (mk x : SuccPredGalaxy L) < mk y ↔ x < y ∧ ¬ succPredGalaxyEquiv L x y :=
@@ -222,31 +248,39 @@ theorem ind₂ {motive : SuccPredGalaxy L → SuccPredGalaxy L → Prop}
 instance instOrderBot [OrderBot L] : OrderBot (SuccPredGalaxy L) where
   bot := mk ⊥
   bot_le g := ind (motive := fun g ↦ mk ⊥ ≤ g) (fun _ ↦ mk_le_mk_iff.mpr (Or.inl bot_le)) g
+
 /-- The bottom galaxy is `mk ⊥`. -/
 @[simp] theorem bot_eq_mk_bot [OrderBot L] : (⊥ : SuccPredGalaxy L) = mk (⊥ : L) := rfl
+
 /-- Top galaxy when `L` has a greatest element. -/
 instance instOrderTop [OrderTop L] : OrderTop (SuccPredGalaxy L) where
   top := mk ⊤
   le_top g := ind (motive := fun g ↦ g ≤ mk ⊤) (fun _ ↦ mk_le_mk_iff.mpr (Or.inl le_top)) g
+
 /-- The top galaxy is `mk ⊤`. -/
 @[simp] theorem top_eq_mk_top [OrderTop L] : (⊤ : SuccPredGalaxy L) = mk (⊤ : L) := rfl
 
 /-- Convex fiber of `L` over a galaxy `g : SuccPredGalaxy L`. -/
 @[expose] def Fiber (g : SuccPredGalaxy L) : Type u :=
   (succPredGalaxyCondensation L).quotientOrderHom.fiber g
+
 /-- Definitional expansion of `SuccPredGalaxy.Fiber`. -/
 theorem fiber_def (g : SuccPredGalaxy L) :
     g.Fiber = (succPredGalaxyCondensation L).quotientOrderHom.fiber g := rfl
+
 /-- Membership in `g.Fiber` means `mk x = g`. -/
 theorem mem_fiber_iff {g : SuccPredGalaxy L} {x : L} :
     (succPredGalaxyCondensation L).quotientOrderHom x = g ↔ mk x = g := Iff.rfl
+
 /-- Every galaxy fiber set in `L` is order-convex (`Set.OrdConnected`). -/
 theorem ordConnected_fiberSet (g : SuccPredGalaxy L) :
     Set.OrdConnected {x : L | (succPredGalaxyCondensation L).quotientOrderHom x = g} :=
   OrderHom.ordConnected_setOf_apply_eq (succPredGalaxyCondensation L).quotientOrderHom g
+
 /-- Subtype `LinearOrder` on `g.Fiber`. -/
 instance instLinearOrderFiber (g : SuccPredGalaxy L) : LinearOrder g.Fiber :=
   inferInstanceAs (LinearOrder {x : L // (succPredGalaxyCondensation L).quotientOrderHom x = g})
+
 /-- Every galaxy fiber `g.Fiber` is nonempty. -/
 instance instNonemptyFiber (g : SuccPredGalaxy L) : Nonempty g.Fiber :=
   let ⟨x, hx⟩ := surjective_mk g; ⟨⟨x, hx⟩⟩
@@ -255,32 +289,38 @@ instance instNonemptyFiber (g : SuccPredGalaxy L) : Nonempty g.Fiber :=
 noncomputable instance instSuccOrderFiber (g : SuccPredGalaxy L) : SuccOrder g.Fiber :=
   let _ := ordConnected_fiberSet g
   inferInstanceAs (SuccOrder ↥{x : L | (succPredGalaxyCondensation L).quotientOrderHom x = g})
+
 /-- Successor in `g.Fiber` commutes with coercion to `L`. -/
 @[simp, grind =] theorem coe_succ_fiber {g : SuccPredGalaxy L} (x : g.Fiber) :
     (Order.succ x).1 = Order.succ x.1 :=
   let _ := ordConnected_fiberSet g
   _root_.coe_succ_of_mem
     ((mk_eq_mk_iff.mpr (succPredGalaxyEquiv_symm (succPredGalaxyEquiv_succ x.1))).trans x.2)
+
 private lemma coe_succ_iterate_fiber {g : SuccPredGalaxy L} (x : g.Fiber) (n : ℕ) :
     (Order.succ^[n] x).1 = Order.succ^[n] x.1 := by
   induction n with
   | zero => rfl
   | succ _ ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', coe_succ_fiber, ih]
+
 /-- Every galaxy fiber `g.Fiber` is `IsSuccArchimedean`. -/
 instance instIsSuccArchimedeanFiber (g : SuccPredGalaxy L) : IsSuccArchimedean g.Fiber where
   exists_succ_iterate_of_le {a b} hab := by
     have heqv := mk_eq_mk_iff.mp ((a.2 : mk a.1 = g).trans (b.2 : mk b.1 = g).symm)
     obtain ⟨n, hn⟩ := (succPredGalaxyEquiv_le_iff (Subtype.mk_le_mk.mp hab)).mp heqv
     exact ⟨n, Subtype.ext (by rw [coe_succ_iterate_fiber, ← hn])⟩
+
 /-- Maximality in `g.Fiber` is equivalent to maximality in `L`. -/
 @[simp] theorem isMax_fiber_iff {g : SuccPredGalaxy L} {x : g.Fiber} : IsMax x ↔ IsMax x.1 := by
   rw [← Order.succ_eq_iff_isMax, ← Order.succ_eq_iff_isMax]
   exact ⟨fun h ↦ by simpa only [coe_succ_fiber] using congrArg Subtype.val h,
     fun h ↦ Subtype.ext (by rw [coe_succ_fiber, h])⟩
+
 /-- When `L` has no maximal element, no galaxy fiber `g.Fiber` has a maximal element. -/
 instance noMaxOrder_fiber [NoMaxOrder L] (g : SuccPredGalaxy L) : NoMaxOrder g.Fiber :=
   ⟨fun x ↦ ⟨Order.succ x, lt_of_le_of_ne (Order.le_succ x) fun h ↦
     not_isMax x.1 (isMax_fiber_iff.mp (Order.succ_eq_iff_isMax.mp h.symm))⟩⟩
+
 /-- Away from the top galaxy (when `[OrderTop L]`), `g.Fiber` has no maximal element. -/
 theorem noMaxOrder_fiber_of_ne_top [OrderTop L] {g : SuccPredGalaxy L} (hg : g ≠ ⊤) :
     NoMaxOrder g.Fiber :=
@@ -295,24 +335,29 @@ variable {L : Type u} [LinearOrder L] [SuccOrder L] [PredOrder L]
 noncomputable instance instPredOrderFiber (g : SuccPredGalaxy L) : PredOrder g.Fiber :=
   let _ := ordConnected_fiberSet g
   inferInstanceAs (PredOrder ↥{x : L | (succPredGalaxyCondensation L).quotientOrderHom x = g})
+
 /-- When `[PredOrder L]`, every galaxy fiber `g.Fiber` is `IsPredArchimedean`. -/
 instance instIsPredArchimedeanFiber (g : SuccPredGalaxy L) : IsPredArchimedean g.Fiber :=
   LinearOrder.isPredArchimedean_of_isSuccArchimedean
+
 /-- Predecessor in `g.Fiber` commutes with coercion to `L`. -/
 @[simp, grind =] theorem coe_pred_fiber {g : SuccPredGalaxy L} (x : g.Fiber) :
     (Order.pred x).1 = Order.pred x.1 :=
   let _ := ordConnected_fiberSet g
   _root_.coe_pred_of_mem
     ((mk_eq_mk_iff.mpr (succPredGalaxyEquiv_symm (succPredGalaxyEquiv_pred x.1))).trans x.2)
+
 /-- Minimality in `g.Fiber` is equivalent to minimality in `L`. -/
 @[simp] theorem isMin_fiber_iff {g : SuccPredGalaxy L} {x : g.Fiber} : IsMin x ↔ IsMin x.1 := by
   rw [← Order.pred_eq_iff_isMin, ← Order.pred_eq_iff_isMin]
   exact ⟨fun h ↦ by simpa only [coe_pred_fiber] using congrArg Subtype.val h,
     fun h ↦ Subtype.ext (by rw [coe_pred_fiber, h])⟩
+
 /-- When `L` has no minimal element, no galaxy fiber `g.Fiber` has a minimal element. -/
 instance noMinOrder_fiber [NoMinOrder L] (g : SuccPredGalaxy L) : NoMinOrder g.Fiber :=
   ⟨fun x ↦ ⟨Order.pred x, lt_of_le_of_ne (Order.pred_le x) fun h ↦
     not_isMin x.1 (isMin_fiber_iff.mp (Order.pred_eq_iff_isMin.mp h))⟩⟩
+
 /-- Away from the bottom galaxy (when `[OrderBot L]`), `g.Fiber` has no minimal element. -/
 theorem noMinOrder_fiber_of_ne_bot [OrderBot L] {g : SuccPredGalaxy L} (hg : g ≠ ⊥) :
     NoMinOrder g.Fiber :=
@@ -342,8 +387,11 @@ namespace SuccPredGalaxyClass
   | int => ℤ | nat => ℕ | natDual => ℕᵒᵈ | fin k => Fin (k + 1)
 
 @[simp] theorem model_int : Model .int = ℤ := rfl
+
 @[simp] theorem model_nat : Model .nat = ℕ := rfl
+
 @[simp] theorem model_natDual : Model .natDual = ℕᵒᵈ := rfl
+
 @[simp] theorem model_fin (k : ℕ) : Model (.fin k) = Fin (k + 1) := rfl
 
 instance instLinearOrderModel : ∀ c : SuccPredGalaxyClass, LinearOrder c.Model

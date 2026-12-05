@@ -27,8 +27,11 @@ open Filter Function Matrix Metric Set Topology PaperLib.Analysis.PDE.EvansKrylo
 open scoped ContDiff Matrix.Norms.Elementwise NNReal
 
 private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev PDEFn (n : ℕ) := Rn n → ℝ → ℝ → Rn n → Mat n → ℝ
+
 private abbrev JetSpace (n : ℕ) := Rn n × ℝ × ℝ × Rn n × Mat n
 
 section BootstrapMain

@@ -134,38 +134,49 @@ variable {v : E → E} {Ω Ω' : Set E} {x₀ : E} {T T' : ℝ} {x y : ℝ → E
 
 namespace IsLocalForwardODESol
 theorem nonneg (hx : IsLocalForwardODESol v Ω x₀ T x) : 0 ≤ T := hx.1
+
 theorem apply_zero (hx : IsLocalForwardODESol v Ω x₀ T x) : x 0 = x₀ := hx.2.1
+
 theorem mem_domain (hx : IsLocalForwardODESol v Ω x₀ T x) {t : ℝ} (ht : t ∈ Icc 0 T) :
     x t ∈ Ω := hx.2.2.1 t ht
+
 theorem hasDerivWithinAt (hx : IsLocalForwardODESol v Ω x₀ T x) {t : ℝ} (ht : t ∈ Icc 0 T) :
     HasDerivWithinAt x (v (x t)) (Icc 0 T) t := hx.2.2.2 t ht
+
 theorem continuousOn (hx : IsLocalForwardODESol v Ω x₀ T x) : ContinuousOn x (Icc 0 T) :=
   fun _ ht ↦ (hx.hasDerivWithinAt ht).continuousWithinAt
+
 theorem hasDerivWithinAt_Ici (hx : IsLocalForwardODESol v Ω x₀ T x) {t : ℝ} (ht : t ∈ Ico 0 T) :
     HasDerivWithinAt x (v (x t)) (Ici t) t :=
   ((hx.hasDerivWithinAt (Ico_subset_Icc_self ht)).mono
     (Icc_subset_Icc_left ht.1)).mono_of_mem_nhdsWithin (icc_mem_nhdsWithin_Ici ht.2)
+
 theorem hasDerivAt (hx : IsLocalForwardODESol v Ω x₀ T x) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     HasDerivAt x (v (x t)) t :=
   (hx.hasDerivWithinAt (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+
 theorem mono_domain (hx : IsLocalForwardODESol v Ω x₀ T x) (hsub : Ω ⊆ Ω') :
     IsLocalForwardODESol v Ω' x₀ T x :=
   ⟨hx.nonneg, hx.apply_zero, fun _ ht ↦ hsub (hx.mem_domain ht), hx.2.2.2⟩
+
 theorem congr (hx : IsLocalForwardODESol v Ω x₀ T x) (hxy : EqOn y x (Icc 0 T)) :
     IsLocalForwardODESol v Ω x₀ T y :=
   ⟨hx.nonneg, (hxy ⟨le_rfl, hx.nonneg⟩).trans hx.apply_zero,
     fun _ ht ↦ hxy ht ▸ hx.mem_domain ht,
     fun _ ht ↦ by rw [hxy ht]; exact (hx.hasDerivWithinAt ht).congr hxy (hxy ht)⟩
+
 theorem restrict_Icc (hx : IsLocalForwardODESol v Ω x₀ T x) (h0 : 0 ≤ T') (hT' : T' ≤ T) :
     IsLocalForwardODESol v Ω x₀ T' x :=
   ⟨h0, hx.apply_zero, fun _ ht ↦ hx.mem_domain ⟨ht.1, ht.2.trans hT'⟩,
     fun _ ht ↦ (hx.hasDerivWithinAt ⟨ht.1, ht.2.trans hT'⟩).mono (Icc_subset_Icc_right hT')⟩
+
 theorem shift (hx : IsLocalForwardODESol v Ω x₀ T x) {s : ℝ} (hs : s ∈ Icc 0 T) :
     IsLocalForwardODESol v Ω (x s) (T - s) (fun t ↦ x (t + s)) := by
   have hmaps : MapsTo (fun u : ℝ ↦ u + s) (Icc 0 (T - s)) (Icc 0 T) :=
     fun _ hu ↦ ⟨by linarith [hu.1, hs.1], by linarith [hu.2]⟩
   exact ⟨sub_nonneg.mpr hs.2, by simp, fun _ ht ↦ hx.mem_domain (hmaps ht),
     fun _ ht ↦ hasDerivWithinAt_shift_add hmaps (hx.hasDerivWithinAt (hmaps ht))⟩
+
 /-- Any curve passing through `x₀ ∈ Ω` at `t = 0` is a degenerate local forward solution on
 `[0, 0]`. -/
 theorem of_zero (h0 : x 0 = x₀) (hx₀ : x₀ ∈ Ω) : IsLocalForwardODESol v Ω x₀ 0 x := by
@@ -177,33 +188,43 @@ end IsLocalForwardODESol
 
 namespace IsForwardODESolIco
 theorem pos (hx : IsForwardODESolIco v Ω x₀ T x) : 0 < T := hx.1
+
 theorem apply_zero (hx : IsForwardODESolIco v Ω x₀ T x) : x 0 = x₀ := hx.2.1
+
 theorem mem_domain (hx : IsForwardODESolIco v Ω x₀ T x) {t : ℝ} (ht : t ∈ Ico 0 T) :
     x t ∈ Ω := hx.2.2.1 t ht
+
 theorem hasDerivWithinAt (hx : IsForwardODESolIco v Ω x₀ T x) {t : ℝ} (ht : t ∈ Ico 0 T) :
     HasDerivWithinAt x (v (x t)) (Ico 0 T) t := hx.2.2.2 t ht
+
 theorem continuousOn (hx : IsForwardODESolIco v Ω x₀ T x) : ContinuousOn x (Ico 0 T) :=
   fun _ ht ↦ (hx.hasDerivWithinAt ht).continuousWithinAt
+
 theorem hasDerivWithinAt_Ici (hx : IsForwardODESolIco v Ω x₀ T x) {t : ℝ} (ht : t ∈ Ico 0 T) :
     HasDerivWithinAt x (v (x t)) (Ici t) t :=
   ((hx.hasDerivWithinAt ht).mono (Ico_subset_Ico_left ht.1)).mono_of_mem_nhdsWithin <|
     mem_of_superset (inter_mem_nhdsWithin (Ici t) (Iio_mem_nhds ht.2)) fun _ hs ↦ ⟨hs.1, hs.2⟩
+
 theorem hasDerivAt (hx : IsForwardODESolIco v Ω x₀ T x) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     HasDerivAt x (v (x t)) t :=
   (hx.hasDerivWithinAt (Ioo_subset_Ico_self ht)).hasDerivAt (Ico_mem_nhds ht.1 ht.2)
+
 theorem mono_domain (hx : IsForwardODESolIco v Ω x₀ T x) (hsub : Ω ⊆ Ω') :
     IsForwardODESolIco v Ω' x₀ T x :=
   ⟨hx.pos, hx.apply_zero, fun _ ht ↦ hsub (hx.mem_domain ht), hx.2.2.2⟩
+
 theorem congr (hx : IsForwardODESolIco v Ω x₀ T x) (hxy : EqOn y x (Ico 0 T)) :
     IsForwardODESolIco v Ω x₀ T y :=
   ⟨hx.pos, (hxy ⟨le_rfl, hx.pos⟩).trans hx.apply_zero,
     fun _ ht ↦ hxy ht ▸ hx.mem_domain ht,
     fun _ ht ↦ by rw [hxy ht]; exact (hx.hasDerivWithinAt ht).congr hxy (hxy ht)⟩
+
 theorem restrict_Icc (hx : IsForwardODESolIco v Ω x₀ T x) (h0 : 0 ≤ T') (hT' : T' < T) :
     IsLocalForwardODESol v Ω x₀ T' x :=
   ⟨h0, hx.apply_zero, fun _ ht ↦ hx.mem_domain ⟨ht.1, ht.2.trans_lt hT'⟩,
     fun _ ht ↦ (hx.hasDerivWithinAt ⟨ht.1, ht.2.trans_lt hT'⟩).mono
       (fun _ hs ↦ ⟨hs.1, hs.2.trans_lt hT'⟩)⟩
+
 theorem shift (hx : IsForwardODESolIco v Ω x₀ T x) {s : ℝ} (hs : s ∈ Ico 0 T) :
     IsForwardODESolIco v Ω (x s) (T - s) (fun t ↦ x (t + s)) := by
   have hmaps : MapsTo (fun u : ℝ ↦ u + s) (Ico 0 (T - s)) (Ico 0 T) :=
@@ -214,38 +235,49 @@ end IsForwardODESolIco
 
 namespace IsGlobalForwardODESol
 theorem apply_zero (hx : IsGlobalForwardODESol v Ω x₀ x) : x 0 = x₀ := hx.1
+
 theorem mem_domain (hx : IsGlobalForwardODESol v Ω x₀ x) {t : ℝ} (ht : 0 ≤ t) :
     x t ∈ Ω := hx.2.1 t ht
+
 theorem hasDerivWithinAt (hx : IsGlobalForwardODESol v Ω x₀ x) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt x (v (x t)) (Ici 0) t := hx.2.2 t ht
+
 theorem continuousOn (hx : IsGlobalForwardODESol v Ω x₀ x) : ContinuousOn x (Ici 0) :=
   fun _ ht ↦ (hx.hasDerivWithinAt ht).continuousWithinAt
+
 theorem hasDerivWithinAt_Ici (hx : IsGlobalForwardODESol v Ω x₀ x) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt x (v (x t)) (Ici t) t :=
   (hx.hasDerivWithinAt ht).mono (Ici_subset_Ici.mpr ht)
+
 theorem hasDerivAt (hx : IsGlobalForwardODESol v Ω x₀ x) {t : ℝ} (ht : 0 < t) :
     HasDerivAt x (v (x t)) t :=
   (hx.hasDerivWithinAt ht.le).hasDerivAt (Ici_mem_nhds ht)
+
 theorem mono_domain (hx : IsGlobalForwardODESol v Ω x₀ x) (hsub : Ω ⊆ Ω') :
     IsGlobalForwardODESol v Ω' x₀ x :=
   ⟨hx.apply_zero, fun _ ht ↦ hsub (hx.mem_domain ht), hx.2.2⟩
+
 theorem congr (hx : IsGlobalForwardODESol v Ω x₀ x) (hxy : EqOn y x (Ici 0)) :
     IsGlobalForwardODESol v Ω x₀ y :=
   ⟨(hxy le_rfl).trans hx.apply_zero, fun _ ht ↦ hxy ht ▸ hx.mem_domain ht,
     fun _ ht ↦ by rw [hxy ht]; exact (hx.hasDerivWithinAt ht).congr hxy (hxy ht)⟩
+
 theorem restrict_Icc (hx : IsGlobalForwardODESol v Ω x₀ x) (hT : 0 ≤ T) :
     IsLocalForwardODESol v Ω x₀ T x :=
   ⟨hT, hx.apply_zero, fun _ ht ↦ hx.mem_domain ht.1,
     fun _ ht ↦ (hx.hasDerivWithinAt ht.1).mono Icc_subset_Ici_self⟩
+
 theorem restrict_Ico (hx : IsGlobalForwardODESol v Ω x₀ x) (hT : 0 < T) :
     IsForwardODESolIco v Ω x₀ T x :=
   ⟨hT, hx.apply_zero, fun _ ht ↦ hx.mem_domain ht.1,
     fun _ ht ↦ (hx.hasDerivWithinAt ht.1).mono Ico_subset_Ici_self⟩
+
 theorem shift (hx : IsGlobalForwardODESol v Ω x₀ x) {s : ℝ} (hs : 0 ≤ s) :
     IsGlobalForwardODESol v Ω (x s) (fun t ↦ x (t + s)) := by
   have hmaps : MapsTo (fun u : ℝ ↦ u + s) (Ici 0) (Ici 0) := fun _ hu ↦ add_nonneg hu hs
   exact ⟨by simp, fun _ ht ↦ hx.mem_domain (hmaps ht),
     fun _ ht ↦ hasDerivWithinAt_shift_add hmaps (hx.hasDerivWithinAt (hmaps ht))⟩
+
 /-- Bridge from `ODE.IsGlobalForwardODESol` to `ODE.IsGlobalODESolutionIci`. -/
 theorem to_isGlobalODESolutionIci (hx : IsGlobalForwardODESol v Ω x₀ x) :
     IsGlobalODESolutionIci (fun _ ↦ v) x₀ x :=

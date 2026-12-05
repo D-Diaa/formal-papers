@@ -56,6 +56,7 @@ section Base
 variable {C : Type u} [Category.{v} C]
 /-- The truth constant `X ⟶ 𝒞.Ω` on an object `X`, defined as `𝒞.χ₀ X ≫ 𝒞.truth`. -/
 def trueConst (𝒞 : Classifier C) (X : C) : X ⟶ 𝒞.Ω := 𝒞.χ₀ X ≫ 𝒞.truth
+
 /-- Definitional unfolding of `𝒞.trueConst X` as `𝒞.χ₀ X ≫ 𝒞.truth`. -/
 theorem trueConst_def (𝒞 : Classifier C) (X : C) : 𝒞.trueConst X = 𝒞.χ₀ X ≫ 𝒞.truth := rfl
 
@@ -69,6 +70,7 @@ theorem comp_trueConst (𝒞 : Classifier C) {W X : C} (f : W ⟶ X) :
 @[simp, grind =]
 theorem trueConst_Ω₀ (𝒞 : Classifier C) : 𝒞.trueConst 𝒞.Ω₀ = 𝒞.truth := by
   simp only [trueConst, Subsingleton.elim (𝒞.χ₀ 𝒞.Ω₀) (𝟙 𝒞.Ω₀), Category.id_comp]
+
 private lemma exists_comp_eq_iff_eq_trueConst (𝒞 : Classifier C) {U X : C} (m : U ⟶ X) [Mono m]
     {W : C} (f : W ⟶ X) : (∃ u : W ⟶ U, u ≫ m = f) ↔ f ≫ 𝒞.χ m = 𝒞.trueConst W := by
   refine ⟨fun ⟨u, hu⟩ ↦ ?_, fun hf ↦ ⟨(𝒞.isPullback m).lift f (𝒞.χ₀ W) hf,
@@ -212,6 +214,7 @@ section FiniteLimits
 variable {C : Type u} [Category.{v} C] [HasFiniteLimits C]
 /-- The internal equality predicate `X ⨯ X ⟶ 𝒞.Ω` classifying `Limits.diag X : X ⟶ X ⨯ X`. -/
 noncomputable def eqPred (𝒞 : Classifier C) (X : C) : Limits.prod X X ⟶ 𝒞.Ω := 𝒞.χ (Limits.diag X)
+
 /-- Definitional unfolding of `𝒞.eqPred X` as `𝒞.χ (Limits.diag X)`. -/
 theorem eqPred_def (𝒞 : Classifier C) (X : C) : 𝒞.eqPred X = 𝒞.χ (Limits.diag X) := rfl
 
@@ -238,6 +241,7 @@ noncomputable def impHom (𝒞 : Classifier C) : Limits.prod 𝒞.Ω 𝒞.Ω ⟶
 /-- Definitional unfolding of `𝒞.impHom`. -/
 theorem impHom_def (𝒞 : Classifier C) :
     𝒞.impHom = 𝒞.χ (equalizer.ι 𝒞.conjHom Limits.prod.fst) := rfl
+
 /-- Internal equality characterization: for `f, g : W ⟶ X`,
 `Limits.prod.lift f g ≫ 𝒞.eqPred X = 𝒞.trueConst W` holds if and only if `f = g`. -/
 theorem prod_lift_eqPred_eq_trueConst_iff (𝒞 : Classifier C) {W X : C} (f g : W ⟶ X) :
@@ -286,6 +290,7 @@ theorem inf_le_iff_le_predEquiv_impHom (𝒞 : Classifier C) {X : C}
 /-- Heyting implication on `Subobject X` transported from `𝒞.impHom` along `𝒞.predEquiv X`. -/
 noncomputable def subobjectHimp (𝒞 : Classifier C) {X : C} (P Q : Subobject X) : Subobject X :=
   𝒞.predEquiv X (Limits.prod.lift ((𝒞.predEquiv X).symm P) ((𝒞.predEquiv X).symm Q) ≫ 𝒞.impHom)
+
 /-- Definitional unfolding of `𝒞.subobjectHimp P Q`. -/
 theorem subobjectHimp_def (𝒞 : Classifier C) {X : C} (P Q : Subobject X) :
     𝒞.subobjectHimp P Q =
@@ -315,6 +320,7 @@ theorem pullback_subobjectHimp (𝒞 : Classifier C) {W X : C} (f : W ⟶ X) (P 
       rw [Equiv.apply_symm_apply, 𝒞.predEquiv_comp, Equiv.apply_symm_apply]
   rw [subobjectHimp, ← 𝒞.predEquiv_comp, ← Category.assoc, subobjectHimp, hsymm P, hsymm Q]
   congr 2; ext <;> simp
+
 /-- Explicit `GeneralizedHeytingAlgebra (Subobject X)` induced by `𝒞` when `Subobject X` has
 binary joins (`[HasImages C] [HasBinaryCoproducts C]`), kept as a `def` to avoid diamonds. -/
 @[instance_reducible]
@@ -386,6 +392,7 @@ variable [InitialMonoClass C]
 `Limits.prod.lift (𝟙 𝒞.Ω) (𝒞.falseConst 𝒞.Ω) ≫ 𝒞.impHom`. -/
 noncomputable def negHom (𝒞 : Classifier C) : 𝒞.Ω ⟶ 𝒞.Ω :=
   Limits.prod.lift (𝟙 𝒞.Ω) (𝒞.falseConst 𝒞.Ω) ≫ 𝒞.impHom
+
 /-- Definitional unfolding of `𝒞.negHom`. -/
 theorem negHom_def (𝒞 : Classifier C) :
     𝒞.negHom = Limits.prod.lift (𝟙 𝒞.Ω) (𝒞.falseConst 𝒞.Ω) ≫ 𝒞.impHom := rfl
@@ -419,6 +426,7 @@ noncomputable def heytingAlgebraSubobject [HasImages C] [HasBinaryCoproducts C]
 theorem heytingAlgebraSubobject_compl [HasImages C] [HasBinaryCoproducts C]
     (𝒞 : Classifier C) {X : C} (P : Subobject X) :
     (@Compl.compl _ (𝒞.heytingAlgebraSubobject X).toCompl P) = 𝒞.subobjectCompl P := rfl
+
 /-- When `𝒞.predEquiv X (𝒞.falseConst X) = ⊥`, postcomposition with `𝒞.negHom` classifies the
 Heyting pseudocomplement `𝒞.subobjectCompl`. -/
 theorem predEquiv_negHom_of_predEquiv_falseConst (𝒞 : Classifier C) {X : C}
@@ -673,6 +681,7 @@ instance instPartialOrder {𝒞 : Classifier C} : PartialOrder (LawvereTierneyMo
   le_refl _ := le_rfl
   le_trans _ _ _ := le_trans
   le_antisymm _ _ h₁₂ h₂₁ := ext <| (𝒞.predEquiv 𝒞.Ω).injective (h₁₂.antisymm h₂₁)
+
 /-- Characterization of the order on `LawvereTierneyModality 𝒞` via `𝒞.predEquiv 𝒞.Ω`. -/
 @[simp, grind =]
 theorem le_iff {𝒞 : Classifier C} {j₁ j₂ : LawvereTierneyModality 𝒞} :
@@ -763,10 +772,12 @@ variable [HasInitial C] [InitialMonoClass C]
 @[simp, grind =]
 theorem subobjectCompl_inf_self (𝒞 : Classifier C) {X : C} (P : Subobject X) :
     𝒞.subobjectCompl P ⊓ P = ⊥ := (𝒞.le_subobjectCompl_iff _ P).mp le_rfl
+
 /-- Commuted law of non-contradiction `P ⊓ 𝒞.subobjectCompl P = ⊥` on `Subobject X`. -/
 @[simp, grind =]
 theorem inf_subobjectCompl_self (𝒞 : Classifier C) {X : C} (P : Subobject X) :
     P ⊓ 𝒞.subobjectCompl P = ⊥ := inf_comm P _ ▸ subobjectCompl_inf_self 𝒞 P
+
 /-- Inflationarity of double pseudocomplement `P ≤ 𝒞.subobjectCompl (𝒞.subobjectCompl P)`. -/
 theorem le_subobjectCompl_subobjectCompl (𝒞 : Classifier C) {X : C} (P : Subobject X) :
     P ≤ 𝒞.subobjectCompl (𝒞.subobjectCompl P) :=
@@ -784,6 +795,7 @@ theorem subobjectCompl_subobjectCompl_subobjectCompl (𝒞 : Classifier C) {X : 
     𝒞.subobjectCompl (𝒞.subobjectCompl (𝒞.subobjectCompl P)) = 𝒞.subobjectCompl P :=
   le_antisymm (subobjectCompl_anti 𝒞 (le_subobjectCompl_subobjectCompl 𝒞 P))
     (le_subobjectCompl_subobjectCompl 𝒞 (𝒞.subobjectCompl P))
+
 /-- The Heyting pseudocomplement of `⊥ : Subobject X` is `⊤`. -/
 @[simp, grind =]
 theorem subobjectCompl_bot (𝒞 : Classifier C) (X : C) : 𝒞.subobjectCompl (⊥ : Subobject X) = ⊤ :=
@@ -867,6 +879,7 @@ noncomputable def doubleNeg (𝒞 : Classifier C) : LawvereTierneyModality 𝒞 
       𝒞.predEquiv_negHom_of_strict, 𝒞.predEquiv_negHom_of_strict]
     conv_lhs => rw [hconj, Classifier.predEquiv_conjHom]
     exact subobjectCompl_subobjectCompl_inf 𝒞 _ _
+
 /-- Underlying endomorphism of `doubleNeg 𝒞` is `𝒞.negHom ≫ 𝒞.negHom`. -/
 @[simp, grind =]
 theorem doubleNeg_hom (𝒞 : Classifier C) : (doubleNeg 𝒞).hom = 𝒞.negHom ≫ 𝒞.negHom := rfl
@@ -940,6 +953,7 @@ noncomputable def booleanAlgebraDoubleNegClosed (𝒞 : Classifier C) (X : C) :
       change ⊤ ≤ 𝒞.subobjectCompl (𝒞.subobjectCompl P.1 ⊓ 𝒞.subobjectCompl (𝒞.subobjectCompl P.1))
       rw [inf_subobjectCompl_self, subobjectCompl_bot]
     rw [htop, compl_top, compl_bot]
+
 /-- Underlying subobject of the binary meet in `booleanAlgebraDoubleNegClosed 𝒞 X`. -/
 @[simp, grind =]
 theorem coe_booleanAlgebraDoubleNegClosed_inf (𝒞 : Classifier C) {X : C}

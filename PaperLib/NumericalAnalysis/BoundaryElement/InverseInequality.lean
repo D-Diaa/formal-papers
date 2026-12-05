@@ -1242,16 +1242,22 @@ noncomputable def scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
 
 @[simp, grind =] theorem meshWidth_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).meshWidth = R := rfl
+
 @[simp, grind =] theorem lipLower_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).lipLower = 1 := rfl
+
 @[simp, grind =] theorem lipUpper_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).lipUpper = 1 := rfl
+
 @[simp, grind =] theorem jacLower_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).jacLower = 1 := rfl
+
 @[simp, grind =] theorem jacUpper_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).jacUpper = 1 := rfl
+
 @[simp, grind =] theorem collarSep_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).collarSep = 1 / 6 := rfl
+
 @[simp, grind =] theorem ahlforsUpper_scaledUnitCubeSurfaceTriangulation {R : ℝ} (hR : 0 < R) :
     (scaledUnitCubeSurfaceTriangulation hR).ahlforsUpper = 24 := rfl
 

@@ -60,6 +60,7 @@ open scoped ENNReal InnerProductSpace ComplexOrder
 namespace Matrix
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
 
 /-! ### Matrix-valued boundary and disk Hardy spaces -/

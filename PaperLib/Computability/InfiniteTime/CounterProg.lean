@@ -74,6 +74,7 @@ lemma seqList_def (ps : List (RegProg K)) :
   cases ps <;> rfl
 
 @[simp, grind =] lemma seqList_nil : seqList ([] : List (RegProg K)) = .skip := rfl
+
 @[simp, grind =] lemma seqList_cons (p : RegProg K) (ps : List (RegProg K)) :
     seqList (p :: ps) = .seq p (seqList ps) := rfl
 
@@ -92,11 +93,15 @@ lemma regs_def (p : RegProg K) :
   cases p <;> rfl
 
 @[simp, grind =] lemma regs_skip : (.skip : RegProg K).regs = ∅ := rfl
+
 @[simp, grind =] lemma regs_inc (r : Fin K) : (RegProg.inc r).regs = {r} := rfl
+
 @[simp, grind =] lemma regs_dec (r : Fin K) (onPos onZero : RegProg K) :
     (RegProg.dec r onPos onZero).regs = insert r (onPos.regs ∪ onZero.regs) := rfl
+
 @[simp, grind =] lemma regs_seq (p₁ p₂ : RegProg K) :
     (RegProg.seq p₁ p₂).regs = p₁.regs ∪ p₂.regs := rfl
+
 @[simp, grind =] lemma regs_whileDec (r : Fin K) (body : RegProg K) :
     (RegProg.whileDec r body).regs = insert r body.regs := rfl
 
@@ -116,12 +121,16 @@ lemma lift_def (φ : Fin K → Fin M) (p : RegProg K) :
       | .whileDec r body => .whileDec (φ r) (body.lift φ) := by cases p <;> rfl
 
 @[simp, grind =] lemma lift_skip (φ : Fin K → Fin M) : (.skip : RegProg K).lift φ = .skip := rfl
+
 @[simp, grind =] lemma lift_inc (φ : Fin K → Fin M) (r : Fin K) :
     (RegProg.inc r).lift φ = .inc (φ r) := rfl
+
 @[simp, grind =] lemma lift_dec (φ : Fin K → Fin M) (r : Fin K) (onPos onZero : RegProg K) :
     (RegProg.dec r onPos onZero).lift φ = .dec (φ r) (onPos.lift φ) (onZero.lift φ) := rfl
+
 @[simp, grind =] lemma lift_seq (φ : Fin K → Fin M) (p₁ p₂ : RegProg K) :
     (RegProg.seq p₁ p₂).lift φ = .seq (p₁.lift φ) (p₂.lift φ) := rfl
+
 @[simp, grind =] lemma lift_whileDec (φ : Fin K → Fin M) (r : Fin K) (body : RegProg K) :
     (RegProg.whileDec r body).lift φ = .whileDec (φ r) (body.lift φ) := rfl
 
@@ -460,15 +469,19 @@ lemma entryTarget_def {K : ℕ} {Q : Type} (exitQ : Q) (p : RegProg K) (ι : p.S
 
 @[simp, grind =] lemma entryTarget_skip {K : ℕ} {Q : Type} (exitQ : Q)
     (ι : (RegProg.skip : RegProg K).State → Q) : entryTarget exitQ .skip ι = exitQ := rfl
+
 @[simp, grind =] lemma entryTarget_inc {K : ℕ} {Q : Type} (exitQ : Q) (r : Fin K)
     (ι : (RegProg.inc r).State → Q) : entryTarget exitQ (.inc r) ι = ι () := rfl
+
 @[simp, grind =] lemma entryTarget_dec {K : ℕ} {Q : Type} (exitQ : Q) (r : Fin K)
     (onPos onZero : RegProg K) (ι : (RegProg.dec r onPos onZero).State → Q) :
     entryTarget exitQ (.dec r onPos onZero) ι = ι (.inl ()) := rfl
+
 @[simp, grind =] lemma entryTarget_seq {K : ℕ} {Q : Type} (exitQ : Q) (p₁ p₂ : RegProg K)
     (ι : (RegProg.seq p₁ p₂).State → Q) :
     entryTarget exitQ (.seq p₁ p₂) ι =
       entryTarget (entryTarget exitQ p₂ (ι ∘ Sum.inr)) p₁ (ι ∘ Sum.inl) := rfl
+
 @[simp, grind =] lemma entryTarget_whileDec {K : ℕ} {Q : Type} (exitQ : Q) (r : Fin K)
     (body : RegProg K) (ι : (RegProg.whileDec r body).State → Q) :
     entryTarget exitQ (.whileDec r body) ι = ι (.inl ()) := rfl
@@ -840,9 +853,12 @@ section StandalonePartialTCM
 def initRegs (K : ℕ) (x : ℕ) : Fin K → ℕ := fun r ↦ if r.val = 0 then x else 0
 
 lemma initRegs_def (K : ℕ) (x : ℕ) : initRegs K x = fun r ↦ if r.val = 0 then x else 0 := rfl
+
 lemma initRegs_apply (K : ℕ) (x : ℕ) (r : Fin K) :
     initRegs K x r = if r.val = 0 then x else 0 := rfl
+
 @[simp, grind =] lemma initRegs_zero {K : ℕ} [NeZero K] (x : ℕ) : initRegs K x 0 = x := rfl
+
 @[simp, grind =] lemma initRegs_of_ne_zero {K : ℕ} [NeZero K] (x : ℕ) {r : Fin K} (hr : r ≠ 0) :
     initRegs K x r = 0 := ite_eq_right (fun h ↦ hr (Fin.ext h))
 
@@ -901,16 +917,20 @@ lemma toPartialTCMMachine_def {K : ℕ} (p : RegProg K) (outReg : Fin K) :
 
 @[simp, grind =] lemma toPartialTCMMachine_init {K : ℕ} (p : RegProg K) (outReg : Fin K) :
     (p.toPartialTCMMachine outReg).init = entryTarget .exitHalt p PartialQ.progState := rfl
+
 @[simp, grind =] lemma toPartialTCMMachine_prog_progState {K : ℕ} (p : RegProg K)
     (outReg : Fin K) (s : p.State) :
     (p.toPartialTCMMachine outReg).prog (.progState s) =
       compileInstr id .exitHalt p PartialQ.progState s := rfl
+
 @[simp, grind =] lemma toPartialTCMMachine_prog_exitHalt {K : ℕ}
     (p : RegProg K) (outReg : Fin K) :
     (p.toPartialTCMMachine outReg).prog .exitHalt = .halt outReg := rfl
+
 @[simp, grind =] lemma toPartialTCMMachine_prog_loopForever {K : ℕ}
     (p : RegProg K) (outReg : Fin K) :
     (p.toPartialTCMMachine outReg).prog .loopForever = .sweepClear (fun _ ↦ false) := rfl
+
 @[simp, grind =] lemma toPartialTCMMachine_limDispatch {K : ℕ}
     (p : RegProg K) (outReg : Fin K) (flags : Fin 0 → Bool) :
     (p.toPartialTCMMachine outReg).limDispatch flags = .loopForever := rfl

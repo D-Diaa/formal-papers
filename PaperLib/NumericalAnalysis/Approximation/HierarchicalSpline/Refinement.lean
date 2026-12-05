@@ -53,11 +53,14 @@ namespace PaperLib.BSpline
 @[expose] def dyadicLastIndex (p m : ℕ) : ℕ → ℕ
   | 0 => m
   | ℓ + 1 => dyadicLastIndex p m ℓ + numSpans p (dyadicLastIndex p m ℓ)
+
 theorem dyadicLastIndex_def (p m ℓ : ℕ) :
     dyadicLastIndex p m ℓ = match ℓ with
       | 0 => m
       | ℓ + 1 => dyadicLastIndex p m ℓ + numSpans p (dyadicLastIndex p m ℓ) := by cases ℓ <;> rfl
+
 @[simp, grind =] theorem dyadicLastIndex_zero (p m : ℕ) : dyadicLastIndex p m 0 = m := rfl
+
 @[simp, grind =] theorem dyadicLastIndex_succ (p m ℓ : ℕ) :
     dyadicLastIndex p m (ℓ + 1) =
       dyadicLastIndex p m ℓ + numSpans p (dyadicLastIndex p m ℓ) := rfl
@@ -98,11 +101,14 @@ theorem numBasis_dyadicLastIndex {p m : ℕ} (hm : 2 * (p + 1) ≤ m) (ℓ : ℕ
 @[expose] noncomputable def dyadicKnot' (k : ℕ → ℝ) (p m : ℕ) : ℕ → ℕ → ℝ
   | 0 => k
   | ℓ + 1 => bisectKnot (dyadicKnot' k p m ℓ) p (dyadicLastIndex p m ℓ)
+
 theorem dyadicKnot_def (k : ℕ → ℝ) (p m ℓ : ℕ) :
     dyadicKnot' k p m ℓ = match ℓ with
       | 0 => k
       | ℓ + 1 => bisectKnot (dyadicKnot' k p m ℓ) p (dyadicLastIndex p m ℓ) := by cases ℓ <;> rfl
+
 @[simp, grind =] theorem dyadicKnot_zero' (k : ℕ → ℝ) (p m : ℕ) : dyadicKnot' k p m 0 = k := rfl
+
 @[simp, grind =] theorem dyadicKnot_succ' (k : ℕ → ℝ) (p m ℓ : ℕ) :
     dyadicKnot' k p m (ℓ + 1) = bisectKnot (dyadicKnot' k p m ℓ) p (dyadicLastIndex p m ℓ) := rfl
 
@@ -174,6 +180,7 @@ theorem dyadicKnot_span_subset_div_two (hm : 2 * (p + 1) ≤ m) {ℓ c : ℕ}
       ∑ u ∈ Finset.range (numBasis p (dyadicLastIndex p m s)),
         iterRefineCoeff k p m s j u *
           refineCoeff (dyadicKnot' k p m s) p (dyadicLastIndex p m s) u q
+
 theorem iterRefineCoeff_def (k : ℕ → ℝ) (p m s j q : ℕ) :
     iterRefineCoeff k p m s j q = match s with
       | 0 => if j = q then 1 else 0
@@ -181,8 +188,10 @@ theorem iterRefineCoeff_def (k : ℕ → ℝ) (p m s j q : ℕ) :
           ∑ u ∈ Finset.range (numBasis p (dyadicLastIndex p m s)),
             iterRefineCoeff k p m s j u *
               refineCoeff (dyadicKnot' k p m s) p (dyadicLastIndex p m s) u q := by cases s <;> rfl
+
 @[simp, grind =] theorem iterRefineCoeff_zero (k : ℕ → ℝ) (p m j q : ℕ) :
     iterRefineCoeff k p m 0 j q = if j = q then 1 else 0 := rfl
+
 @[simp, grind =] theorem iterRefineCoeff_succ (k : ℕ → ℝ) (p m s j q : ℕ) :
     iterRefineCoeff k p m (s + 1) j q =
       ∑ u ∈ Finset.range (numBasis p (dyadicLastIndex p m s)),
@@ -193,6 +202,7 @@ theorem iterRefineCoeff_def (k : ℕ → ℝ) (p m s j q : ℕ) :
   level-`ℓ` B-spline `j` in terms of level-`ν` B-splines `q`. -/
 @[expose] noncomputable def levelRefineCoeff (k : ℕ → ℝ) (p m ℓ ν j q : ℕ) : ℝ :=
   iterRefineCoeff (dyadicKnot' k p m ℓ) p (dyadicLastIndex p m ℓ) (ν - ℓ) j q
+
 theorem levelRefineCoeff_def (k : ℕ → ℝ) (p m ℓ ν j q : ℕ) :
     levelRefineCoeff k p m ℓ ν j q =
       iterRefineCoeff (dyadicKnot' k p m ℓ) p (dyadicLastIndex p m ℓ) (ν - ℓ) j q := rfl
@@ -698,8 +708,10 @@ end MultivariateTower
 /-- Open univariate support interval `(k j, k (j + p + 1))` of the degree-`p` B-spline at index
   `j`. -/
 @[expose] def openSupp1D (k : ℕ → ℝ) (p j : ℕ) : Set ℝ := Set.Ioo (k j) (k (j + p + 1))
+
 theorem openSupp1D_def (k : ℕ → ℝ) (p j : ℕ) :
     openSupp1D k p j = Set.Ioo (k j) (k (j + p + 1)) := rfl
+
 @[simp, grind =] theorem mem_openSupp1D {k : ℕ → ℝ} {p j : ℕ} {x : ℝ} :
     x ∈ openSupp1D k p j ↔ k j < x ∧ x < k (j + p + 1) := Iff.rfl
 
@@ -766,11 +778,13 @@ theorem basis_eq_zero_on_Icc_of_disjoint_openSupp1D {k₁ k₂ : ℕ → ℝ} {p
   classical exact Finset.univ.filter fun j ↦
     (openSupp1D (dyadicKnot' k p m ℓ) p i ∩
       openSupp1D (dyadicKnot' k p m m_lvl) p j.val).Nonempty
+
 theorem interacting1DFinset_def (k : ℕ → ℝ) (p m ℓ m_lvl i : ℕ) :
     interacting1DFinset k p m ℓ m_lvl i = (by
       classical exact Finset.univ.filter fun j ↦
         (openSupp1D (dyadicKnot' k p m ℓ) p i ∩
           openSupp1D (dyadicKnot' k p m m_lvl) p j.val).Nonempty) := rfl
+
 @[simp, grind =] theorem mem_interacting1DFinset {k : ℕ → ℝ} {p m ℓ m_lvl i : ℕ}
     {j : Fin (numBasis p (dyadicLastIndex p m m_lvl))} :
     j ∈ interacting1DFinset k p m ℓ m_lvl i ↔

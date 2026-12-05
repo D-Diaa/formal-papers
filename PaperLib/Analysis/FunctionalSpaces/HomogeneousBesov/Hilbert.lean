@@ -317,8 +317,10 @@ def homogHighPass (φ : ContDiffBump (0 : E)) (j₀ : ℤ) :
 
 theorem homogBlock_def (φ : ContDiffBump (0 : E)) (j : ℤ) :
     homogBlock F φ j = Lp.fourierMultiplierCLM F (littlewoodPaleySymbol φ j) := by rfl
+
 theorem homogLowPass_def (φ : ContDiffBump (0 : E)) (j₀ : ℤ) :
     homogLowPass F φ j₀ = Lp.fourierMultiplierCLM F (lowPassSymbol φ j₀) := by rfl
+
 theorem homogHighPass_def (φ : ContDiffBump (0 : E)) (j₀ : ℤ) :
     homogHighPass F φ j₀ = ContinuousLinearMap.id ℂ _ - homogLowPass F φ j₀ := by rfl
 
@@ -582,27 +584,34 @@ theorem homogBesovSeq_nonneg (φ : ContDiffBump (0 : E)) (s : ℝ)
 theorem homogBesovENorm_def (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞)
     (f : Lp F 2 (volume : Measure E)) :
     homogBesovENorm φ s r f = eLpNorm (homogBesovSeq φ s f) r Measure.count := by rfl
+
 theorem homogBesovNorm_def (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞)
     (f : Lp F 2 (volume : Measure E)) :
     homogBesovNorm φ s r f = (homogBesovENorm φ s r f).toReal := by rfl
+
 theorem memHomogBesov_iff (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞)
     (f : Lp F 2 (volume : Measure E)) : MemHomogBesov φ s r f ↔ homogBesovENorm φ s r f ≠ ⊤ :=
   Iff.rfl
+
 theorem homogSobolevENorm_def (s : ℝ) (f : Lp F 2 (volume : Measure E)) :
     homogSobolevENorm s f =
       eLpNorm (fun ξ : E ↦ ((‖ξ‖ ^ s : ℝ) : ℂ) • (𝓕 f : Lp F 2 volume) ξ) 2 volume := by rfl
+
 theorem homogSobolevNorm_def (s : ℝ) (f : Lp F 2 (volume : Measure E)) :
     homogSobolevNorm s f = (homogSobolevENorm s f).toReal := by rfl
 
 theorem homogBesovNorm_nonneg (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞)
     (f : Lp F 2 (volume : Measure E)) : 0 ≤ homogBesovNorm φ s r f := ENNReal.toReal_nonneg
+
 theorem homogSobolevNorm_nonneg (s : ℝ) (f : Lp F 2 (volume : Measure E)) :
     0 ≤ homogSobolevNorm s f := ENNReal.toReal_nonneg
 
 @[simp] theorem homogBesovSeq_zero (φ : ContDiffBump (0 : E)) (s : ℝ) :
     homogBesovSeq φ s (0 : Lp F 2 (volume : Measure E)) = 0 := by ext j; simp [homogBesovSeq]
+
 @[simp] theorem homogBesovENorm_zero (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞) :
     homogBesovENorm φ s r (0 : Lp F 2 (volume : Measure E)) = 0 := by simp [homogBesovENorm_def]
+
 @[simp] theorem homogBesovNorm_zero (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞) :
     homogBesovNorm φ s r (0 : Lp F 2 (volume : Measure E)) = 0 := by simp [homogBesovNorm_def]
 
@@ -655,12 +664,15 @@ theorem homogSobolevNorm_nonneg (s : ℝ) (f : Lp F 2 (volume : Measure E)) :
 @[simp] theorem homogBesovENorm_neg (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞)
     (f : Lp F 2 (volume : Measure E)) : homogBesovENorm φ s r (-f) = homogBesovENorm φ s r f := by
   simpa using homogBesovENorm_smul φ s r (-1 : ℂ) f
+
 @[simp] theorem homogBesovNorm_neg (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞)
     (f : Lp F 2 (volume : Measure E)) : homogBesovNorm φ s r (-f) = homogBesovNorm φ s r f := by
   simp [homogBesovNorm_def]
+
 @[simp] theorem homogSobolevENorm_neg (s : ℝ) (f : Lp F 2 (volume : Measure E)) :
     homogSobolevENorm s (-f) = homogSobolevENorm s f := by
   simpa using homogSobolevENorm_smul s (-1 : ℂ) f
+
 @[simp] theorem homogSobolevNorm_neg (s : ℝ) (f : Lp F 2 (volume : Measure E)) :
     homogSobolevNorm s (-f) = homogSobolevNorm s f := by simp [homogSobolevNorm_def]
 
@@ -685,18 +697,22 @@ theorem homogBesovNorm_add_le (φ : ContDiffBump (0 : E)) (s : ℝ) {r : ℝ≥0
 
 theorem MemHomogBesov.zero (φ : ContDiffBump (0 : E)) (s : ℝ) (r : ℝ≥0∞) :
     MemHomogBesov φ s r (0 : Lp F 2 (volume : Measure E)) := by simp [MemHomogBesov]
+
 theorem MemHomogBesov.smul {φ : ContDiffBump (0 : E)} {s : ℝ} {r : ℝ≥0∞}
     {f : Lp F 2 (volume : Measure E)} (hf : MemHomogBesov φ s r f) (c : ℂ) :
     MemHomogBesov φ s r (c • f) := by
   rw [memHomogBesov_iff, homogBesovENorm_smul]; exact ENNReal.mul_ne_top (by simp) hf
+
 theorem MemHomogBesov.neg {φ : ContDiffBump (0 : E)} {s : ℝ} {r : ℝ≥0∞}
     {f : Lp F 2 (volume : Measure E)} (hf : MemHomogBesov φ s r f) :
     MemHomogBesov φ s r (-f) := by simpa using hf.smul (-1 : ℂ)
+
 theorem MemHomogBesov.add {φ : ContDiffBump (0 : E)} {s : ℝ} {r : ℝ≥0∞} (hr : 1 ≤ r)
     {f g : Lp F 2 (volume : Measure E)} (hf : MemHomogBesov φ s r f)
     (hg : MemHomogBesov φ s r g) : MemHomogBesov φ s r (f + g) := by
   rw [memHomogBesov_iff, ← lt_top_iff_ne_top] at hf hg ⊢
   exact (homogBesovENorm_add_le φ s hr f g).trans_lt (ENNReal.add_lt_top.2 ⟨hf, hg⟩)
+
 theorem MemHomogBesov.sub {φ : ContDiffBump (0 : E)} {s : ℝ} {r : ℝ≥0∞} (hr : 1 ≤ r)
     {f g : Lp F 2 (volume : Measure E)} (hf : MemHomogBesov φ s r f)
     (hg : MemHomogBesov φ s r g) : MemHomogBesov φ s r (f - g) := by

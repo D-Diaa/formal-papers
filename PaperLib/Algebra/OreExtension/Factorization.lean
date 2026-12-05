@@ -50,6 +50,7 @@ def RightDvd (d f : OreExtension σ δ) : Prop := ∃ q : OreExtension σ δ, f 
 def LeftDvd (d f : OreExtension σ δ) : Prop := ∃ q : OreExtension σ δ, f = d * q
 
 theorem rightDvd_def {d f : OreExtension σ δ} : RightDvd d f ↔ ∃ q, f = q * d := Iff.rfl
+
 theorem leftDvd_def {d f : OreExtension σ δ} : LeftDvd d f ↔ ∃ q, f = d * q := Iff.rfl
 
 /-- Right divisibility `RightDvd d f` holds iff `f` lies in `Ideal.span {d}`. -/
@@ -59,8 +60,11 @@ theorem rightDvd_iff_mem_span {d f : OreExtension σ δ} :
   exact ⟨fun ⟨q, h⟩ ↦ ⟨q, h.symm⟩, fun ⟨q, h⟩ ↦ ⟨q, h.symm⟩⟩
 
 @[simp] theorem rightDvd_refl (f : OreExtension σ δ) : RightDvd f f := ⟨1, (one_mul f).symm⟩
+
 @[simp] theorem rightDvd_zero (d : OreExtension σ δ) : RightDvd d 0 := ⟨0, (zero_mul d).symm⟩
+
 @[simp] theorem one_rightDvd (f : OreExtension σ δ) : RightDvd 1 f := ⟨f, (mul_one f).symm⟩
+
 @[simp, grind =] theorem zero_rightDvd_iff {f : OreExtension σ δ} : RightDvd 0 f ↔ f = 0 := by
   simp [rightDvd_def]
 
@@ -72,8 +76,11 @@ theorem RightDvd.trans {a b c : OreExtension σ δ} : RightDvd a b → RightDvd 
   fun ⟨q₁, h₁⟩ ⟨q₂, h₂⟩ ↦ ⟨q₂ * q₁, by rw [h₂, h₁, mul_assoc]⟩
 
 @[simp] theorem leftDvd_refl (f : OreExtension σ δ) : LeftDvd f f := ⟨1, (mul_one f).symm⟩
+
 @[simp] theorem leftDvd_zero (d : OreExtension σ δ) : LeftDvd d 0 := ⟨0, (mul_zero d).symm⟩
+
 @[simp] theorem one_leftDvd (f : OreExtension σ δ) : LeftDvd 1 f := ⟨f, (one_mul f).symm⟩
+
 @[simp, grind =] theorem zero_leftDvd_iff {f : OreExtension σ δ} : LeftDvd 0 f ↔ f = 0 := by
   simp [leftDvd_def]
 

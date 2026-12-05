@@ -50,11 +50,14 @@ section InterstitialHoleRadius
 /-- The radius of the maximal disk fitting into the interstitial hole bounded by three mutually
 tangent disks of radius `R`, namely `(2 / √3 - 1) * R`. -/
 noncomputable def interstitialHoleRadius (R : ℝ) : ℝ := (2 / Real.sqrt 3 - 1) * R
+
 theorem interstitialHoleRadius_def (R : ℝ) :
     interstitialHoleRadius R = (2 / Real.sqrt 3 - 1) * R := rfl
+
 @[simp, grind =]
 theorem interstitialHoleRadius_zero : interstitialHoleRadius 0 = 0 := by
   simp [interstitialHoleRadius]
+
 @[simp, grind =]
 theorem interstitialHoleRadius_one : interstitialHoleRadius 1 = 2 / Real.sqrt 3 - 1 := by
   simp [interstitialHoleRadius]
@@ -70,37 +73,45 @@ theorem interstitialHoleRadius_pos {R : ℝ} (hR : 0 < R) : 0 < interstitialHole
   have h1 : 1 < 2 / Real.sqrt 3 := by
     rw [lt_div_iff₀ hsqrt]; linarith [sqrt_three_lt_two]
   exact mul_pos (sub_pos.mpr h1) hR
+
 /-- For every nonnegative packing radius `R`, `interstitialHoleRadius R` is nonnegative. -/
 theorem interstitialHoleRadius_nonneg {R : ℝ} (hR : 0 ≤ R) : 0 ≤ interstitialHoleRadius R := by
   rcases hR.eq_or_lt with rfl | hpos
   · simp
   · exact (interstitialHoleRadius_pos hpos).le
+
 /-- The center-to-center distance `R + interstitialHoleRadius R` equals `2 / √3 * R`. -/
 theorem add_interstitialHoleRadius (R : ℝ) :
     R + interstitialHoleRadius R = 2 / Real.sqrt 3 * R := by
   rw [interstitialHoleRadius_def]; ring
+
 /-- For every positive radius `R`, `R + interstitialHoleRadius R` is positive. -/
 theorem add_interstitialHoleRadius_pos {R : ℝ} (hR : 0 < R) :
     0 < R + interstitialHoleRadius R :=
   add_pos hR (interstitialHoleRadius_pos hR)
+
 /-- Squared center-to-center distance `(R + interstitialHoleRadius R) ^ 2 = 4 / 3 * R ^ 2`. -/
 theorem add_interstitialHoleRadius_sq (R : ℝ) :
     (R + interstitialHoleRadius R) ^ 2 = 4 / 3 * R ^ 2 := by
   rw [add_interstitialHoleRadius, mul_pow, div_pow, Real.sq_sqrt (by norm_num)]; ring
+
 /-- Clearing the denominator: `√3 * interstitialHoleRadius R = (2 - √3) * R`. -/
 theorem sqrt_three_mul_interstitialHoleRadius (R : ℝ) :
     Real.sqrt 3 * interstitialHoleRadius R = (2 - Real.sqrt 3) * R := by
   rw [interstitialHoleRadius_def]
   have hne : Real.sqrt 3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   field_simp [hne]
+
 /-- Scaling homogeneity: `interstitialHoleRadius (c * R) = c * interstitialHoleRadius R`. -/
 theorem interstitialHoleRadius_mul (c R : ℝ) :
     interstitialHoleRadius (c * R) = c * interstitialHoleRadius R := by
   rw [interstitialHoleRadius_def, interstitialHoleRadius_def]; ring
+
 /-- Additivity of `interstitialHoleRadius`. -/
 theorem interstitialHoleRadius_add (R₁ R₂ : ℝ) :
     interstitialHoleRadius (R₁ + R₂) = interstitialHoleRadius R₁ + interstitialHoleRadius R₂ := by
   rw [interstitialHoleRadius_def, interstitialHoleRadius_def, interstitialHoleRadius_def]; ring
+
 /-- For every positive radius `R`, the interstitial hole radius is strictly smaller than `R`. -/
 theorem interstitialHoleRadius_lt_self {R : ℝ} (hR : 0 < R) : interstitialHoleRadius R < R := by
   rw [interstitialHoleRadius_def]
@@ -190,30 +201,38 @@ section PlanarCirclesAndRotation
 noncomputable def planarCirclePoint (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   c + WithLp.toLp 2 ![R * Real.cos θ, R * Real.sin θ]
+
 theorem planarCirclePoint_def (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     planarCirclePoint c R θ = c + WithLp.toLp 2 ![R * Real.cos θ, R * Real.sin θ] := rfl
+
 @[simp, grind =]
 theorem planarCirclePoint_apply_zero (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     planarCirclePoint c R θ 0 = c 0 + R * Real.cos θ := rfl
+
 @[simp, grind =]
 theorem planarCirclePoint_apply_one (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     planarCirclePoint c R θ 1 = c 1 + R * Real.sin θ := rfl
+
 @[simp, grind =]
 theorem planarCirclePoint_zero_radius (c : EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :
     planarCirclePoint c 0 θ = c := by ext i; fin_cases i <;> simp
+
 /-- Displacement from the center `c` to `planarCirclePoint c R θ`. -/
 theorem planarCirclePoint_sub_center (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     planarCirclePoint c R θ - c = WithLp.toLp 2 ![R * Real.cos θ, R * Real.sin θ] := by
   rw [planarCirclePoint_def, add_sub_cancel_left]
+
 /-- Scalar-multiple representation `planarCirclePoint c R θ = c + R • (cos θ, sin θ)`. -/
 theorem planarCirclePoint_eq_add_smul (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     planarCirclePoint c R θ = c + R • WithLp.toLp 2 ![Real.cos θ, Real.sin θ] := by
   ext i; fin_cases i <;> simp
+
 /-- Periodicity of `planarCirclePoint` under adding `2 * π` to the angle. -/
 @[simp, grind =]
 theorem planarCirclePoint_add_two_pi (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) :
     planarCirclePoint c R (θ + 2 * Real.pi) = planarCirclePoint c R θ := by
   ext i; fin_cases i <;> simp [Real.cos_add_two_pi, Real.sin_add_two_pi]
+
 /-- Periodicity of `planarCirclePoint` under integer multiples of `2 * π`. -/
 theorem planarCirclePoint_add_int_mul_two_pi (c : EuclideanSpace ℝ (Fin 2)) (R θ : ℝ) (k : ℤ) :
     planarCirclePoint c R (θ + k * (2 * Real.pi)) = planarCirclePoint c R θ := by
@@ -233,14 +252,17 @@ theorem dist_planarCirclePoint_center (c : EuclideanSpace ℝ (Fin 2)) (R θ : �
     dist (planarCirclePoint c R θ) c = |R| := by
   rw [dist_eq_norm, planarCirclePoint_eq_add_smul, add_sub_cancel_left, norm_smul,
     Real.norm_eq_abs, norm_unit_circle_vec, mul_one]
+
 /-- For `0 ≤ R`, the distance from `planarCirclePoint c R θ` to `c` equals `R`. -/
 theorem dist_planarCirclePoint_center_of_nonneg (c : EuclideanSpace ℝ (Fin 2)) {R : ℝ}
     (hR : 0 ≤ R) (θ : ℝ) : dist (planarCirclePoint c R θ) c = R := by
   rw [dist_planarCirclePoint_center, abs_of_nonneg hR]
+
 /-- For `0 ≤ R`, `planarCirclePoint c R θ` lies on `Metric.sphere c R`. -/
 theorem planarCirclePoint_mem_sphere (c : EuclideanSpace ℝ (Fin 2)) {R : ℝ} (hR : 0 ≤ R)
     (θ : ℝ) : planarCirclePoint c R θ ∈ Metric.sphere c R := by
   rw [Metric.mem_sphere]; exact dist_planarCirclePoint_center_of_nonneg c hR θ
+
 /-- Radial distance between two points on the same ray from `c`:
 `dist (planarCirclePoint c R₁ θ) (planarCirclePoint c R₂ θ) = |R₁ - R₂|`. -/
 theorem dist_planarCirclePoint_radial (c : EuclideanSpace ℝ (Fin 2)) (R₁ R₂ θ : ℝ) :
@@ -248,6 +270,7 @@ theorem dist_planarCirclePoint_radial (c : EuclideanSpace ℝ (Fin 2)) (R₁ R�
   rw [dist_eq_norm, planarCirclePoint_eq_add_smul, planarCirclePoint_eq_add_smul,
     add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs, norm_unit_circle_vec,
     mul_one]
+
 /-- Squared chord length between two points on the circle of radius `R` centered at `c`. -/
 theorem dist_planarCirclePoint_sq (c : EuclideanSpace ℝ (Fin 2)) (R θ₁ θ₂ : ℝ) :
     dist (planarCirclePoint c R θ₁) (planarCirclePoint c R θ₂) ^ 2 =
@@ -264,24 +287,30 @@ theorem dist_planarCirclePoint_sq (c : EuclideanSpace ℝ (Fin 2)) (R θ₁ θ�
 noncomputable def planarClosedArc (c : EuclideanSpace ℝ (Fin 2)) (R α β : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   planarCirclePoint c R '' Set.Icc α β
+
 theorem planarClosedArc_def (c : EuclideanSpace ℝ (Fin 2)) (R α β : ℝ) :
     planarClosedArc c R α β = planarCirclePoint c R '' Set.Icc α β := rfl
+
 @[simp, grind =]
 theorem mem_planarClosedArc_iff {c x : EuclideanSpace ℝ (Fin 2)} {R α β : ℝ} :
     x ∈ planarClosedArc c R α β ↔ ∃ θ ∈ Set.Icc α β, planarCirclePoint c R θ = x := Iff.rfl
+
 /-- Every angle `θ ∈ [α, β]` produces a point in `planarClosedArc c R α β`. -/
 theorem planarCirclePoint_mem_planarClosedArc {c : EuclideanSpace ℝ (Fin 2)} {R α β θ : ℝ}
     (hθ : θ ∈ Set.Icc α β) : planarCirclePoint c R θ ∈ planarClosedArc c R α β :=
   ⟨θ, hθ, rfl⟩
+
 /-- For `0 ≤ R`, the closed arc `planarClosedArc c R α β` is contained in `Metric.sphere c R`. -/
 theorem planarClosedArc_subset_sphere (c : EuclideanSpace ℝ (Fin 2)) {R : ℝ} (hR : 0 ≤ R)
     (α β : ℝ) : planarClosedArc c R α β ⊆ Metric.sphere c R := by
   rintro _ ⟨θ, _, rfl⟩; exact planarCirclePoint_mem_sphere c hR θ
+
 /-- Monotonicity of `planarClosedArc` with respect to nested angular intervals. -/
 theorem planarClosedArc_mono (c : EuclideanSpace ℝ (Fin 2)) (R : ℝ) {α₁ β₁ α₂ β₂ : ℝ}
     (hα : α₂ ≤ α₁) (hβ : β₁ ≤ β₂) :
     planarClosedArc c R α₁ β₁ ⊆ planarClosedArc c R α₂ β₂ :=
   Set.image_mono (Set.Icc_subset_Icc hα hβ)
+
 /-- A closed arc with `α ≤ β` is nonempty. -/
 theorem planarClosedArc_nonempty (c : EuclideanSpace ℝ (Fin 2)) (R : ℝ) {α β : ℝ} (h : α ≤ β) :
     (planarClosedArc c R α β).Nonempty :=
@@ -304,20 +333,28 @@ noncomputable def planarRot90 : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] Euclid
       change (-v 1) ^ 2 + (v 0) ^ 2 = (v 0) ^ 2 + (v 1) ^ 2
       ring
     nlinarith [norm_nonneg v, norm_nonneg w]
+
 theorem planarRot90_def (v : EuclideanSpace ℝ (Fin 2)) :
     planarRot90 v = WithLp.toLp 2 ![-v 1, v 0] := rfl
+
 @[simp, grind =]
 theorem planarRot90_apply (v : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     planarRot90 v i = ![-v 1, v 0] i := rfl
+
 @[simp, grind =]
 theorem planarRot90_symm_apply (v : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     planarRot90.symm v i = ![v 1, -v 0] i := rfl
+
 theorem planarRot90_apply_zero (v : EuclideanSpace ℝ (Fin 2)) : planarRot90 v 0 = -v 1 := rfl
+
 theorem planarRot90_apply_one (v : EuclideanSpace ℝ (Fin 2)) : planarRot90 v 1 = v 0 := rfl
+
 theorem planarRot90_symm_apply_zero (v : EuclideanSpace ℝ (Fin 2)) :
     planarRot90.symm v 0 = v 1 := rfl
+
 theorem planarRot90_symm_apply_one (v : EuclideanSpace ℝ (Fin 2)) :
     planarRot90.symm v 1 = -v 0 := rfl
+
 /-- `planarRot90 v` is orthogonal to `v`. -/
 theorem planarRot90_inner_self (v : EuclideanSpace ℝ (Fin 2)) :
     @inner ℝ _ _ (planarRot90 v) v = 0 := by
@@ -325,10 +362,12 @@ theorem planarRot90_inner_self (v : EuclideanSpace ℝ (Fin 2)) :
   simp only [RCLike.inner_apply, conj_trivial, planarRot90_apply]
   change v 0 * (-v 1) + v 1 * v 0 = 0
   ring
+
 /-- Applying `planarRot90` twice negates every vector. -/
 theorem planarRot90_comp_planarRot90 (v : EuclideanSpace ℝ (Fin 2)) :
     planarRot90 (planarRot90 v) = -v := by
   ext i; fin_cases i <;> simp
+
 /-- `planarRot90` advances the polar angle on origin-centered circles by `π / 2`. -/
 theorem planarRot90_planarCirclePoint_zero (R θ : ℝ) :
     planarRot90 (planarCirclePoint 0 R θ) = planarCirclePoint 0 R (θ + Real.pi / 2) := by

@@ -46,11 +46,15 @@ namespace SpaceForm
 section SphericalBlaschke2D
 
 private abbrev En (n : ℕ) : Type := EuclideanSpace ℝ (Fin (n + 1))
+
 private abbrev E3 : Type := EuclideanSpace ℝ (Fin 3)
 
 private def vec3 (a b c : ℝ) : E3 := WithLp.toLp 2 ![a, b, c]
+
 private lemma vec3_zero (a b c : ℝ) : vec3 a b c 0 = a := rfl
+
 private lemma vec3_one (a b c : ℝ) : vec3 a b c 1 = b := rfl
+
 private lemma vec3_two (a b c : ℝ) : vec3 a b c 2 = c := rfl
 
 private lemma vec3_eq_sum (a b c : ℝ) : vec3 a b c =

@@ -37,10 +37,12 @@ variable {L : Language.{u, v}}
 private theorem lhomWithConstantsMap_id {γ : Type*} :
     L.lhomWithConstantsMap (id : γ → γ) = LHom.id L[[γ]] := by
   ext (_ | _) (_ | c) <;> first | rfl | exact isEmptyElim c
+
 private theorem lhomWithConstantsMap_comp {γ δ ε : Type*} (g : δ → ε) (f : γ → δ) :
     (L.lhomWithConstantsMap g).comp (L.lhomWithConstantsMap f) =
       L.lhomWithConstantsMap (g ∘ f) := by
   ext (_ | _) (_ | c) <;> first | rfl | exact isEmptyElim c
+
 private theorem onFormula_lhomWithConstantsMap_comp {γ δ ε : Type*} (g : δ → ε) (f : γ → δ)
     {α : Type*} (ψ : L[[γ]].Formula α) :
     (L.lhomWithConstantsMap g).onFormula ((L.lhomWithConstantsMap f).onFormula ψ) =
@@ -54,9 +56,11 @@ section SemanticTransportHelpers
 variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 private instance instConstantsOnMapValIsExpansionOn {B : Set M} :
     (LHom.constantsOnMap (Subtype.val : B → M)).IsExpansionOn M := constantsOnMap_isExpansionOn rfl
+
 private instance instLhomWithConstantsMapValIsExpansionOn {B : Set M} :
     (L.lhomWithConstantsMap (Subtype.val : B → M)).IsExpansionOn M :=
   LHom.sumMap_isExpansionOn _ _ M
+
 private theorem realize_onTerm_lhomWithConstantsMap_equiv {γ δ : Type*}
     [(constantsOn γ).Structure M] [(constantsOn δ).Structure M]
     (σ : M ≃[L] M) {f : γ → δ} (hf : ∀ c : γ, (L.con (f c) : M) = σ (L.con c : M))
@@ -76,6 +80,7 @@ private theorem realize_onTerm_lhomWithConstantsMap_equiv {γ δ : Type*}
         exact (withConstants_funMap_sumInr (L := L) (α := δ) (a := f c)).trans
           ((hf c).trans (congrArg σ (withConstants_funMap_sumInr (L := L) (α := γ) (a := c)).symm))
       | succ _ => exact isEmptyElim c
+
 private theorem realize_onBoundedFormula_lhomWithConstantsMap_equiv {γ δ : Type*}
     [(constantsOn γ).Structure M] [(constantsOn δ).Structure M]
     (σ : M ≃[L] M) {f : γ → δ} (hf : ∀ c : γ, (L.con (f c) : M) = σ (L.con c : M))
@@ -107,6 +112,7 @@ private theorem realize_onBoundedFormula_lhomWithConstantsMap_equiv {γ δ : Typ
     rw [show Fin.snoc (σ ∘ xs) (σ x) = σ ∘ Fin.snoc xs x by
       ext i; exact Fin.lastCases (by simp) (fun _ ↦ by simp) i]
     exact realize_onBoundedFormula_lhomWithConstantsMap_equiv σ hf ψ v (Fin.snoc xs x)
+
 private theorem realize_onFormula_lhomWithConstantsMap_equiv {γ δ : Type*}
     [(constantsOn γ).Structure M] [(constantsOn δ).Structure M]
     (σ : M ≃[L] M) {f : γ → δ} (hf : ∀ c : γ, (L.con (f c) : M) = σ (L.con c : M))
@@ -114,6 +120,7 @@ private theorem realize_onFormula_lhomWithConstantsMap_equiv {γ δ : Type*}
     ((L.lhomWithConstantsMap f).onFormula ψ).Realize (σ ∘ v) ↔ ψ.Realize v := by
   simpa [Formula.Realize, LHom.onFormula, show σ ∘ (default : Fin 0 → M) = default from
     funext finZeroElim] using realize_onBoundedFormula_lhomWithConstantsMap_equiv σ hf ψ v default
+
 private theorem sameTypeOver_congr_equiv_imp (σ : M ≃[L] M) {A : Set M} {β : Type u₂}
     {b₁ b₂ : β → M} (h : L.SameTupleTypeOver A b₁ b₂) :
     L.SameTupleTypeOver (σ '' A) (σ ∘ b₁) (σ ∘ b₂) := by
@@ -134,46 +141,61 @@ variable {L : Language.{u, v}} {M : Type w} {α : Type u₁} {β : Type u₂}
 /-- Lifts an `L[[B]]`-formula (`B : Set M`) into `L[[M]]` along `Subtype.val : B → M`. -/
 def toAmbient {B : Set M} (ψ : L[[B]].Formula α) : L[[M]].Formula α :=
   (L.lhomWithConstantsMap (Subtype.val : B → M)).onFormula ψ
+
 /-- Definitional equality for `Formula.toAmbient`. -/
 theorem toAmbient_def {B : Set M} (ψ : L[[B]].Formula α) :
     ψ.toAmbient = (L.lhomWithConstantsMap (Subtype.val : B → M)).onFormula ψ := rfl
+
 /-- Lifting `⊤` to `L[[M]]` yields `⊤`. -/
 @[simp] theorem toAmbient_top {B : Set M} : (⊤ : L[[B]].Formula α).toAmbient = ⊤ := rfl
+
 /-- Lifting `⊥` to `L[[M]]` yields `⊥`. -/
 @[simp] theorem toAmbient_bot {B : Set M} : (⊥ : L[[B]].Formula α).toAmbient = ⊥ := rfl
+
 /-- Lifting to `L[[M]]` commutes with negation. -/
 @[simp] theorem toAmbient_not {B : Set M} (ψ : L[[B]].Formula α) :
     Formula.toAmbient (∼ψ) = ∼ψ.toAmbient := rfl
+
 /-- Lifting to `L[[M]]` commutes with implication. -/
 @[simp] theorem toAmbient_imp {B : Set M} (ψ₁ ψ₂ : L[[B]].Formula α) :
     (ψ₁.imp ψ₂).toAmbient = ψ₁.toAmbient.imp ψ₂.toAmbient := rfl
+
 /-- Lifting to `L[[M]]` commutes with conjunction. -/
 @[simp] theorem toAmbient_inf {B : Set M} (ψ₁ ψ₂ : L[[B]].Formula α) :
     (ψ₁ ⊓ ψ₂).toAmbient = ψ₁.toAmbient ⊓ ψ₂.toAmbient := rfl
+
 /-- Lifting to `L[[M]]` commutes with disjunction. -/
 @[simp] theorem toAmbient_sup {B : Set M} (ψ₁ ψ₂ : L[[B]].Formula α) :
     (ψ₁ ⊔ ψ₂).toAmbient = ψ₁.toAmbient ⊔ ψ₂.toAmbient := rfl
+
 /-- Lifting along an inclusion `B ⊆ C` and then to `L[[M]]` equals lifting directly from `B`. -/
 @[simp] theorem toAmbient_onFormula_inclusion {B C : Set M} (hBC : B ⊆ C) (ψ : L[[B]].Formula α) :
     ((L.lhomWithConstantsMap (Set.inclusion hBC)).onFormula ψ).toAmbient = ψ.toAmbient :=
   onFormula_lhomWithConstantsMap_comp Subtype.val (Set.inclusion hBC) ψ
+
 /-- Instantiates the `β`-variables of `φ : L.Formula (α ⊕ β)` at `b : β → M` in `L[[M]]`. -/
 def instParam (φ : L.Formula (α ⊕ β)) (b : β → M) : L[[M]].Formula α :=
   ((L.lhomWithConstants M).onFormula φ).subst (Sum.elim Term.var fun j ↦ (L.con (b j)).term)
+
 /-- Definitional equality for `Formula.instParam`. -/
 theorem instParam_def (φ : L.Formula (α ⊕ β)) (b : β → M) :
     φ.instParam b = ((L.lhomWithConstants M).onFormula φ).subst
       (Sum.elim Term.var fun j ↦ (L.con (b j)).term) := rfl
+
 /-- Instantiating parameters in `⊤` yields `⊤`. -/
 @[simp] theorem instParam_top (b : β → M) : (⊤ : L.Formula (α ⊕ β)).instParam b = ⊤ := rfl
+
 /-- Instantiating parameters in `⊥` yields `⊥`. -/
 @[simp] theorem instParam_bot (b : β → M) : (⊥ : L.Formula (α ⊕ β)).instParam b = ⊥ := rfl
+
 /-- Parameter instantiation commutes with negation. -/
 @[simp] theorem instParam_not (φ : L.Formula (α ⊕ β)) (b : β → M) :
     Formula.instParam (∼φ) b = ∼(φ.instParam b) := rfl
+
 /-- Parameter instantiation commutes with conjunction. -/
 @[simp] theorem instParam_inf (φ₁ φ₂ : L.Formula (α ⊕ β)) (b : β → M) :
     (φ₁ ⊓ φ₂).instParam b = φ₁.instParam b ⊓ φ₂.instParam b := rfl
+
 /-- Parameter instantiation commutes with disjunction. -/
 @[simp] theorem instParam_sup (φ₁ φ₂ : L.Formula (α ⊕ β)) (b : β → M) :
     (φ₁ ⊔ φ₂).instParam b = φ₁.instParam b ⊔ φ₂.instParam b := rfl
@@ -185,6 +207,7 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {α : Type u₁} {β
 @[simp, grind =] theorem realize_toAmbient {B : Set M} (ψ : L[[B]].Formula α) {a : α → M} :
     ψ.toAmbient.Realize a ↔ ψ.Realize a :=
   LHom.realize_onFormula (L.lhomWithConstantsMap (Subtype.val : B → M)) ψ
+
 /-- Realization of `φ.instParam b` at `a` agrees with realization of `φ` at `Sum.elim a b`. -/
 @[simp, grind =] theorem realize_instParam (φ : L.Formula (α ⊕ β)) (b : β → M) {a : α → M} :
     (φ.instParam b).Realize a ↔ φ.Realize (Sum.elim a b) := by
@@ -201,30 +224,37 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {α : Type u₁}
 /-- Pushes an `L[[M]]`-formula forward along `σ : M ≃[L] M`. -/
 def mapAmbientFormula (σ : M ≃[L] M) (ψ : L[[M]].Formula α) : L[[M]].Formula α :=
   (L.lhomWithConstantsMap σ).onFormula ψ
+
 /-- Definitional equality for `Equiv.mapAmbientFormula`. -/
 theorem mapAmbientFormula_def (σ : M ≃[L] M) (ψ : L[[M]].Formula α) :
     σ.mapAmbientFormula ψ = (L.lhomWithConstantsMap σ).onFormula ψ := rfl
+
 /-- Evaluating `σ.mapAmbientFormula ψ` at `σ ∘ a` is equivalent to evaluating `ψ` at `a`. -/
 theorem realize_mapAmbientFormula_comp (σ : M ≃[L] M) (ψ : L[[M]].Formula α) (a : α → M) :
     (σ.mapAmbientFormula ψ).Realize (σ ∘ a) ↔ ψ.Realize a :=
   realize_onFormula_lhomWithConstantsMap_equiv σ (fun _ ↦ rfl) ψ a
+
 /-- Realization of `σ.mapAmbientFormula ψ` at `a` agrees with realization of `ψ` at `σ.symm ∘ a`. -/
 @[simp, grind =] theorem realize_mapAmbientFormula (σ : M ≃[L] M) (ψ : L[[M]].Formula α)
     {a : α → M} : (σ.mapAmbientFormula ψ).Realize a ↔ ψ.Realize (σ.symm ∘ a) := by
   have hcomp : σ ∘ (σ.symm ∘ a) = a := by ext; simp
   simpa [hcomp] using σ.realize_mapAmbientFormula_comp ψ (σ.symm ∘ a)
+
 /-- Pushing an `L[[M]]`-formula along the identity automorphism leaves it unchanged. -/
 @[simp] theorem mapAmbientFormula_refl (ψ : L[[M]].Formula α) :
     (Equiv.refl L M).mapAmbientFormula ψ = ψ :=
   congrFun (lhomWithConstantsMap_id (L := L) (γ := M) ▸ LHom.id_onBoundedFormula) ψ
+
 /-- Functoriality of `Equiv.mapAmbientFormula` under composition of `L`-automorphisms. -/
 theorem mapAmbientFormula_comp (σ₁ σ₂ : M ≃[L] M) (ψ : L[[M]].Formula α) :
     (σ₁.comp σ₂).mapAmbientFormula ψ = σ₁.mapAmbientFormula (σ₂.mapAmbientFormula ψ) :=
   (onFormula_lhomWithConstantsMap_comp σ₁ σ₂ ψ).symm
+
 /-- Left inverse law for `Equiv.mapAmbientFormula` under `σ.symm` and `σ`. -/
 @[simp] theorem mapAmbientFormula_symm_apply (σ : M ≃[L] M) (ψ : L[[M]].Formula α) :
     σ.symm.mapAmbientFormula (σ.mapAmbientFormula ψ) = ψ := by
   rw [← mapAmbientFormula_comp, show σ.symm.comp σ = .refl L M by ext; simp, mapAmbientFormula_refl]
+
 /-- Right inverse law for `Equiv.mapAmbientFormula` under `σ` and `σ.symm`. -/
 @[simp] theorem mapAmbientFormula_apply_symm (σ : M ≃[L] M) (ψ : L[[M]].Formula α) :
     σ.mapAmbientFormula (σ.symm.mapAmbientFormula ψ) = ψ := by
@@ -240,39 +270,49 @@ variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 def IsKInconsistentIn (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (k : ℕ)
     (b : ℕ → β → M) : Prop :=
   ∀ J : Finset ℕ, J.card = k → ¬ ∃ a : α → M, ∀ i ∈ J, φ.Realize (Sum.elim a (b i))
+
 /-- Definitional equality for `Formula.IsKInconsistentIn`. -/
 theorem isKInconsistentIn_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (k : ℕ)
     (b : ℕ → β → M) : φ.IsKInconsistentIn M k b =
       (∀ J : Finset ℕ, J.card = k → ¬ ∃ a : α → M, ∀ i ∈ J, φ.Realize (Sum.elim a (b i))) := rfl
+
 /-- Unfolding equivalence for `Formula.IsKInconsistentIn`. -/
 @[simp, grind =] theorem isKInconsistentIn_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {k : ℕ} {b : ℕ → β → M} : φ.IsKInconsistentIn M k b ↔
       ∀ J : Finset ℕ, J.card = k → ¬ ∃ a : α → M, ∀ i ∈ J, φ.Realize (Sum.elim a (b i)) := Iff.rfl
+
 /-- `(φ, b)` `k`-divides over `A` if `2 ≤ k` and an `A`-conjugate sequence is `k`-inconsistent. -/
 def KDividesOver (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (A : Set M) (k : ℕ)
     (b : β → M) : Prop :=
   2 ≤ k ∧ ∃ seq : ℕ → β → M,
     (∀ i : ℕ, L.SameTupleTypeOver A (seq i) b) ∧ φ.IsKInconsistentIn M k seq
+
 /-- Definitional equality for `Formula.KDividesOver`. -/
 theorem kDividesOver_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (A : Set M) (k : ℕ)
     (b : β → M) : φ.KDividesOver M A k b = (2 ≤ k ∧ ∃ seq : ℕ → β → M,
       (∀ i : ℕ, L.SameTupleTypeOver A (seq i) b) ∧ φ.IsKInconsistentIn M k seq) := rfl
+
 /-- Unfolding equivalence for `Formula.KDividesOver`. -/
 @[simp, grind =] theorem kDividesOver_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A : Set M} {k : ℕ} {b : β → M} : φ.KDividesOver M A k b ↔ 2 ≤ k ∧ ∃ seq : ℕ → β → M,
       (∀ i : ℕ, L.SameTupleTypeOver A (seq i) b) ∧ φ.IsKInconsistentIn M k seq := Iff.rfl
+
 /-- `(φ, b)` divides over `A` in `M` when it `k`-divides over `A` in `M` for some `k : ℕ`. -/
 def DividesOver (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (A : Set M) (b : β → M) :
     Prop := ∃ k : ℕ, φ.KDividesOver M A k b
+
 /-- Definitional equality for `Formula.DividesOver`. -/
 theorem dividesOver_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (A : Set M)
     (b : β → M) : φ.DividesOver M A b = (∃ k : ℕ, φ.KDividesOver M A k b) := rfl
+
 /-- Unfolding equivalence for `Formula.DividesOver`. -/
 @[simp, grind =] theorem dividesOver_iff {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A : Set M} {b : β → M} : φ.DividesOver M A b ↔ ∃ k : ℕ, φ.KDividesOver M A k b := Iff.rfl
+
 /-- Every `k`-dividing instance divides over the same base set. -/
 theorem KDividesOver.dividesOver {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A : Set M} {k : ℕ} {b : β → M} (h : φ.KDividesOver M A k b) : φ.DividesOver M A b := ⟨k, h⟩
+
 /-- `k`-inconsistency is preserved and reflected under `L`-automorphisms of `M`. -/
 theorem IsKInconsistentIn.congr_equiv {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {k : ℕ} {b : ℕ → β → M} (σ : M ≃[L] M) :
@@ -283,15 +323,18 @@ theorem IsKInconsistentIn.congr_equiv {M : Type w} [L.Structure M] {φ : L.Formu
     rw [hsum, StrongHomClass.realize_formula]; exact ha i hi
   · have hsum : σ ∘ Sum.elim (σ.symm ∘ a) (b i) = Sum.elim a (σ ∘ b i) := by ext (_ | _) <;> simp
     rw [← StrongHomClass.realize_formula σ, hsum]; exact ha i hi
+
 /-- `k`-dividing is anti-monotone in the base parameter set. -/
 theorem KDividesOver.anti_base {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A B : Set M} {k : ℕ} {b : β → M} (hAB : A ⊆ B) (h : φ.KDividesOver M B k b) :
     φ.KDividesOver M A k b :=
   ⟨h.1, let ⟨seq, htp, hinc⟩ := h.2; ⟨seq, fun i ↦ (htp i).mono hAB, hinc⟩⟩
+
 /-- Dividing is anti-monotone in the base parameter set. -/
 theorem DividesOver.anti_base {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A B : Set M} {b : β → M} (hAB : A ⊆ B) (h : φ.DividesOver M B b) : φ.DividesOver M A b :=
   let ⟨k, hk⟩ := h; ⟨k, hk.anti_base hAB⟩
+
 /-- `k`-dividing is invariant under `L`-automorphisms of `M`. -/
 theorem KDividesOver.congr_equiv {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A : Set M} {k : ℕ} {b : β → M} (σ : M ≃[L] M) :
@@ -304,6 +347,7 @@ theorem KDividesOver.congr_equiv {M : Type w} [L.Structure M] {φ : L.Formula (�
   refine ⟨fun h ↦ ?_, imp_dir σ⟩
   simpa [show σ.symm '' (σ '' A) = A by ext; simp, show σ.symm ∘ (σ ∘ b) = b by ext; simp] using
     imp_dir σ.symm h
+
 /-- Dividing is invariant under `L`-automorphisms of `M`. -/
 theorem DividesOver.congr_equiv {M : Type w} [L.Structure M] {φ : L.Formula (α ⊕ β)}
     {A : Set M} {b : β → M} (σ : M ≃[L] M) :
@@ -318,28 +362,34 @@ def ForksOver (ψ : L[[M]].Formula α) (A : Set M) : Prop :=
   ∃ D : List (Σ d : ℕ, L.Formula (α ⊕ Fin d) × (Fin d → M)),
     (∀ item ∈ D, item.2.1.DividesOver M A item.2.2) ∧
       ∀ a : α → M, ψ.Realize a → ∃ item ∈ D, item.2.1.Realize (Sum.elim a item.2.2)
+
 /-- Definitional equality for `Formula.ForksOver`. -/
 theorem forksOver_def (ψ : L[[M]].Formula α) (A : Set M) : ψ.ForksOver A =
     (∃ D : List (Σ d : ℕ, L.Formula (α ⊕ Fin d) × (Fin d → M)),
       (∀ item ∈ D, item.2.1.DividesOver M A item.2.2) ∧
         ∀ a : α → M, ψ.Realize a → ∃ item ∈ D, item.2.1.Realize (Sum.elim a item.2.2)) := rfl
+
 /-- Unfolding equivalence for `Formula.ForksOver`. -/
 @[simp, grind =] theorem forksOver_iff {ψ : L[[M]].Formula α} {A : Set M} : ψ.ForksOver A ↔
     ∃ D : List (Σ d : ℕ, L.Formula (α ⊕ Fin d) × (Fin d → M)),
       (∀ item ∈ D, item.2.1.DividesOver M A item.2.2) ∧
         ∀ a : α → M, ψ.Realize a → ∃ item ∈ D, item.2.1.Realize (Sum.elim a item.2.2) := Iff.rfl
+
 /-- Every dividing finite-parameter instance `(φ, b)` gives a forking `L[[M]]`-formula. -/
 theorem DividesOver.forksOver_instParam {d : ℕ} {φ : L.Formula (α ⊕ Fin d)} {A : Set M}
     {b : Fin d → M} (h : φ.DividesOver M A b) : (φ.instParam b).ForksOver A :=
   ⟨[⟨d, φ, b⟩], fun _ hmem ↦ by rcases List.mem_singleton.mp hmem with rfl; exact h,
     fun a ha ↦ ⟨⟨d, φ, b⟩, List.mem_singleton_self _, (realize_instParam φ b).mp ha⟩⟩
+
 /-- The contradiction formula `⊥` forks over every parameter set `A`. -/
 theorem forksOver_bot (A : Set M) : (⊥ : L[[M]].Formula α).ForksOver A :=
   ⟨[], by simp, by simp⟩
+
 /-- Forking is closed downward under semantic implication in `M`. -/
 theorem ForksOver.of_imp {ψ₁ ψ₂ : L[[M]].Formula α} {A : Set M}
     (himp : ∀ a : α → M, ψ₁.Realize a → ψ₂.Realize a) (h₂ : ψ₂.ForksOver A) : ψ₁.ForksOver A :=
   let ⟨D, hD, hcov⟩ := h₂; ⟨D, hD, fun a ha ↦ hcov a (himp a ha)⟩
+
 /-- A disjunction `ψ₁ ⊔ ψ₂` forks over `A` if and only if both `ψ₁` and `ψ₂` fork over `A`. -/
 theorem forksOver_sup_iff {ψ₁ ψ₂ : L[[M]].Formula α} {A : Set M} :
     (ψ₁ ⊔ ψ₂).ForksOver A ↔ ψ₁.ForksOver A ∧ ψ₂.ForksOver A := by
@@ -351,6 +401,7 @@ theorem forksOver_sup_iff {ψ₁ ψ₂ : L[[M]].Formula α} {A : Set M} :
   rcases Formula.realize_sup.mp ha with ha₁ | ha₂
   · rcases hcov₁ a ha₁ with ⟨item, hmem, hreal⟩; exact ⟨item, List.mem_append_left D₂ hmem, hreal⟩
   · rcases hcov₂ a ha₂ with ⟨item, hmem, hreal⟩; exact ⟨item, List.mem_append_right D₁ hmem, hreal⟩
+
 /-- Finite indexed disjunctions fork over `A` if and only if every disjunct forks over `A`. -/
 theorem forksOver_iSup_iff {ι : Type*} [Finite ι] {f : ι → L[[M]].Formula α} {A : Set M} :
     (Formula.iSup f).ForksOver A ↔ ∀ i, (f i).ForksOver A := by
@@ -366,6 +417,7 @@ theorem forksOver_iSup_iff {ι : Type*} [Finite ι] {f : ι → L[[M]].Formula �
       default
     rw [BoundedFormula.realize_foldr_sup]
     exact ⟨f i, List.mem_map.mpr ⟨i, Finset.mem_toList.mpr (Finset.mem_univ i), rfl⟩, hi⟩
+
 /-- Forking is invariant under `L`-automorphisms of `M`. -/
 theorem forksOver_mapAmbientFormula_iff (σ : M ≃[L] M) (ψ : L[[M]].Formula α) (A : Set M) :
     (σ.mapAmbientFormula ψ).ForksOver (σ '' A) ↔ ψ.ForksOver A := by
@@ -383,6 +435,7 @@ theorem forksOver_mapAmbientFormula_iff (σ : M ≃[L] M) (ψ : L[[M]].Formula �
   refine ⟨fun h ↦ ?_, imp_dir σ ψ A⟩
   simpa [show σ.symm '' (σ '' A) = A by ext; simp] using
     imp_dir σ.symm (σ.mapAmbientFormula ψ) (σ '' A) h
+
 /-- Forking is anti-monotone in the base parameter set. -/
 theorem ForksOver.anti_base {ψ : L[[M]].Formula α} {A B : Set M} (hAB : A ⊆ B)
     (h : ψ.ForksOver B) : ψ.ForksOver A :=
@@ -395,15 +448,18 @@ def PartialTypeForksOver (L : Language.{u, v}) {M : Type w} [L.Structure M] (A :
     {B : Set M} {α : Type u₁} (π : Set (L[[B]].Formula α)) : Prop :=
   ∃ Δ : Finset (L[[B]].Formula α),
     (Δ : Set (L[[B]].Formula α)) ⊆ π ∧ ((Formula.iInf fun ψ : Δ ↦ ψ.1).toAmbient).ForksOver A
+
 /-- Definitional equality for `PartialTypeForksOver`. -/
 theorem partialTypeForksOver_def (L : Language.{u, v}) {M : Type w} [L.Structure M] (A : Set M)
     {B : Set M} {α : Type u₁} (π : Set (L[[B]].Formula α)) : L.PartialTypeForksOver A π =
       (∃ Δ : Finset (L[[B]].Formula α), (Δ : Set (L[[B]].Formula α)) ⊆ π ∧
         ((Formula.iInf fun ψ : Δ ↦ ψ.1).toAmbient).ForksOver A) := rfl
+
 /-- Non-forking independence `a ⊥^f_A B`: no `L[[A ∪ B]]`-formula realized by `a` forks over `A`. -/
 def NonForking (L : Language.{u, v}) {M : Type w} [L.Structure M] (A : Set M) {α : Type u₁}
     (a : α → M) (B : Set M) : Prop :=
   ∀ ψ : L[[(A ∪ B : Set M)]].Formula α, ψ.Realize a → ¬ (ψ.toAmbient).ForksOver A
+
 /-- Definitional equality for `NonForking`. -/
 theorem nonForking_def (L : Language.{u, v}) {M : Type w} [L.Structure M] (A : Set M)
     {α : Type u₁} (a : α → M) (B : Set M) : L.NonForking A a B =
@@ -417,6 +473,7 @@ private theorem completeType_iInf_mem {ι : Type*} [Finite ι]
   obtain ⟨N, aN, haN⟩ := (L'.completeTheory M).exists_modelType_is_realized_in p
   rw [← haN, Theory.CompleteType.formula_mem_typeOf, Formula.realize_iInf]
   intro i; rw [← Theory.CompleteType.formula_mem_typeOf (T := L'.completeTheory M), haN]; exact hf i
+
 private theorem completeType_exists_of_iSup_mem {ι : Type*} [Finite ι]
     (p : (L'.completeTheory M).CompleteType α) {f : ι → L'.Formula α}
     (hf : Formula.equivSentence (Formula.iSup f) ∈ p) : ∃ i, Formula.equivSentence (f i) ∈ p := by
@@ -440,6 +497,7 @@ private theorem completeType_exists_realize_of_mem
   let a : α → M := fun u ↦ if hu : u ∈ χ.freeVarFinset then v ⟨u, hu⟩ else Classical.arbitrary M
   exact ⟨a, (BoundedFormula.realize_restrictFreeVar (f := id) a
     fun ⟨u, hu⟩ ↦ by simp [a, hu]).mp hv⟩
+
 private theorem completeType_mem_of_imp_realize
     (p : (L'.completeTheory M).CompleteType α) {ψ₁ ψ₂ : L'.Formula α}
     (himp : ∀ a : α → M, ψ₁.Realize a → ψ₂.Realize a) (h₁ : Formula.equivSentence ψ₁ ∈ p) :
@@ -453,6 +511,7 @@ private theorem completeType_mem_of_imp_realize
         (T := L'.completeTheory M), haN]; exact h₂⟩
   obtain ⟨a, ha⟩ := completeType_exists_realize_of_mem p hmem
   exact (Formula.realize_inf.mp ha).2 (himp a (Formula.realize_inf.mp ha).1)
+
 private theorem exists_completeType_of_finitely_realizable {ι₁ ι₂ : Type*}
     (g₁ : ι₁ → L'.Formula α) (g₂ : ι₂ → L'.Formula α)
     (hfin : ∀ (s₁ : Finset ι₁) (s₂ : Finset ι₂),
@@ -503,18 +562,22 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {α : Type u₁}
     L.PartialTypeForksOver A π ↔
       ∃ Δ : Finset (L[[B]].Formula α), (Δ : Set (L[[B]].Formula α)) ⊆ π ∧
         ((Formula.iInf fun ψ : Δ ↦ ψ.1).toAmbient).ForksOver A := Iff.rfl
+
 /-- Unfolding equivalence for `NonForking`. -/
 @[simp, grind =] theorem nonForking_iff {A B : Set M} {a : α → M} :
     L.NonForking A a B ↔
       ∀ ψ : L[[(A ∪ B : Set M)]].Formula α, ψ.Realize a → ¬ (ψ.toAmbient).ForksOver A := Iff.rfl
+
 /-- Partial-type forking is monotone with respect to inclusion of formula sets. -/
 theorem PartialTypeForksOver.mono {A B : Set M} {π₁ π₂ : Set (L[[B]].Formula α)}
     (hπ : π₁ ⊆ π₂) (h : L.PartialTypeForksOver A π₁) : L.PartialTypeForksOver A π₂ :=
   let ⟨Δ, hΔ, hfork⟩ := h; ⟨Δ, hΔ.trans hπ, hfork⟩
+
 /-- Partial-type forking is anti-monotone in the base parameter set. -/
 theorem PartialTypeForksOver.anti_base {A₁ A₂ B : Set M} {π : Set (L[[B]].Formula α)}
     (hA : A₁ ⊆ A₂) (h : L.PartialTypeForksOver A₂ π) : L.PartialTypeForksOver A₁ π :=
   let ⟨Δ, hΔ, hfork⟩ := h; ⟨Δ, hΔ, hfork.anti_base hA⟩
+
 /-- **Non-Forking Type Extension Theorem**: for `M` nonempty and `B ⊆ C`, `π` does not fork over `A`
 iff it extends to a complete type over `C` omitting all `L[[C]]`-formulas forking over `A`. -/
 theorem not_partialTypeForksOver_iff_exists_completeType [Nonempty M] {A B C : Set M}
@@ -550,6 +613,7 @@ theorem not_partialTypeForksOver_iff_exists_completeType [Nonempty M] {A B C : S
       (hfork.of_imp fun a ha ↦ ?_)
     rw [Formula.realize_toAmbient, Formula.realize_iInf] at ha ⊢
     intro ψ; simpa [liftBC] using ha ψ
+
 /-- Automorphism invariance of non-forking independence `L.NonForking`. -/
 theorem NonForking.congr_equiv (σ : M ≃[L] M) {A B : Set M} {a : α → M} :
     L.NonForking (σ '' A) (σ ∘ a) (σ '' B) ↔ L.NonForking A a B := by
@@ -572,11 +636,13 @@ theorem NonForking.congr_equiv (σ : M ≃[L] M) {A B : Set M} {a : α → M} :
   refine ⟨fun h ↦ ?_, imp_dir σ⟩
   simpa [show σ.symm '' (σ '' A) = A by ext; simp, show σ.symm '' (σ '' B) = B by ext; simp,
     show σ.symm ∘ (σ ∘ a) = a by ext; simp] using imp_dir σ.symm h
+
 /-- Right-hand parameter monotonicity of non-forking independence. -/
 theorem NonForking.mono_right {A B₀ B : Set M} {a : α → M} (hB : B₀ ⊆ B)
     (h : L.NonForking A a B) : L.NonForking A a B₀ := fun ψ hψ ↦ by
   let ψ' := (L.lhomWithConstantsMap (Set.inclusion (Set.union_subset_union_right A hB))).onFormula ψ
   simpa [ψ'] using h ψ' (by simpa [ψ'] using hψ)
+
 /-- Base monotonicity of non-forking independence. -/
 theorem NonForking.mono_base {A B C : Set M} {a : α → M} (hAB : A ⊆ B) (hBC : B ⊆ C)
     (h : L.NonForking A a C) : L.NonForking B a C := fun ψ hψ hfork ↦ by
@@ -595,54 +661,66 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {α : Type u₁}
 def IsInvariantOver (p : (L[[M]].completeTheory M).CompleteType α) (A : Set M) : Prop :=
   ∀ (d : ℕ) (φ : L.Formula (α ⊕ Fin d)) (b b' : Fin d → M), L.SameTupleTypeOver A b b' →
     (Formula.equivSentence (φ.instParam b) ∈ p ↔ Formula.equivSentence (φ.instParam b') ∈ p)
+
 /-- Definitional equality for `Theory.CompleteType.IsInvariantOver`. -/
 theorem isInvariantOver_def (p : (L[[M]].completeTheory M).CompleteType α) (A : Set M) :
     p.IsInvariantOver A = (∀ (d : ℕ) (φ : L.Formula (α ⊕ Fin d)) (b b' : Fin d → M),
       L.SameTupleTypeOver A b b' → (Formula.equivSentence (φ.instParam b) ∈ p ↔
         Formula.equivSentence (φ.instParam b') ∈ p)) := rfl
+
 /-- Unfolding equivalence for `Theory.CompleteType.IsInvariantOver`. -/
 @[simp, grind =] theorem isInvariantOver_iff {p : (L[[M]].completeTheory M).CompleteType α}
     {A : Set M} : p.IsInvariantOver A ↔ ∀ (d : ℕ) (φ : L.Formula (α ⊕ Fin d)) (b b' : Fin d → M),
       L.SameTupleTypeOver A b b' → (Formula.equivSentence (φ.instParam b) ∈ p ↔
         Formula.equivSentence (φ.instParam b') ∈ p) := Iff.rfl
+
 /-- `A`-invariance is monotone in the base set `A`. -/
 theorem IsInvariantOver.mono {p : (L[[M]].completeTheory M).CompleteType α} {A B : Set M}
     (hAB : A ⊆ B) (hp : p.IsInvariantOver A) : p.IsInvariantOver B :=
   fun d φ b b' htp ↦ hp d φ b b' (htp.mono hAB)
+
 /-- `p` is a global coheir over `A` if every formula in `p` has a realization in `A`. -/
 def IsCoheirOver (p : (L[[M]].completeTheory M).CompleteType α) (A : Set M) : Prop :=
   ∀ ψ : L[[M]].Formula α, Formula.equivSentence ψ ∈ p → ∃ a : α → M, (∀ v, a v ∈ A) ∧ ψ.Realize a
+
 /-- Definitional equality for `Theory.CompleteType.IsCoheirOver`. -/
 theorem isCoheirOver_def (p : (L[[M]].completeTheory M).CompleteType α) (A : Set M) :
     p.IsCoheirOver A = (∀ ψ : L[[M]].Formula α,
       Formula.equivSentence ψ ∈ p → ∃ a : α → M, (∀ v, a v ∈ A) ∧ ψ.Realize a) := rfl
+
 /-- Unfolding equivalence for `Theory.CompleteType.IsCoheirOver`. -/
 @[simp, grind =] theorem isCoheirOver_iff {p : (L[[M]].completeTheory M).CompleteType α}
     {A : Set M} : p.IsCoheirOver A ↔ ∀ ψ : L[[M]].Formula α,
       Formula.equivSentence ψ ∈ p → ∃ a : α → M, (∀ v, a v ∈ A) ∧ ψ.Realize a := Iff.rfl
+
 /-- Being a global coheir over `A` is monotone in `A`. -/
 theorem IsCoheirOver.mono {p : (L[[M]].completeTheory M).CompleteType α} {A B : Set M}
     (hAB : A ⊆ B) (hp : p.IsCoheirOver A) : p.IsCoheirOver B :=
   fun ψ hψ ↦ let ⟨a, haA, ha⟩ := hp ψ hψ; ⟨a, fun v ↦ hAB (haA v), ha⟩
+
 /-- The principal global type realized by a tuple `a : α → M` in `A` is a global coheir over `A`. -/
 theorem isCoheirOver_typeOf [Nonempty M] {A : Set M} {a : α → M} (ha : ∀ v, a v ∈ A) :
     ((L[[M]].completeTheory M).typeOf a).IsCoheirOver A :=
   fun _ hψ ↦ ⟨a, ha, (formula_mem_typeOf (T := L[[M]].completeTheory M)).mp hψ⟩
+
 /-- `a` is a Morley sequence of `p` over `B` if each `a i` realizes `p` over `B` and `a_{< i}`. -/
 def IsMorleySeq (p : (L[[M]].completeTheory M).CompleteType α) (B : Set M)
     {I : Type u₃} [LinearOrder I] (a : I → α → M) : Prop :=
   ∀ (i : I) (ψ : L[[(B ∪ {m : M | ∃ j < i, ∃ v : α, a j v = m} : Set M)]].Formula α),
     Formula.equivSentence ψ.toAmbient ∈ p → ψ.Realize (a i)
+
 /-- Definitional equality for `Theory.CompleteType.IsMorleySeq`. -/
 theorem isMorleySeq_def (p : (L[[M]].completeTheory M).CompleteType α) (B : Set M)
     {I : Type u₃} [LinearOrder I] (a : I → α → M) : p.IsMorleySeq B a =
       (∀ (i : I) (ψ : L[[(B ∪ {m : M | ∃ j < i, ∃ v : α, a j v = m} : Set M)]].Formula α),
         Formula.equivSentence ψ.toAmbient ∈ p → ψ.Realize (a i)) := rfl
+
 /-- Unfolding equivalence for `Theory.CompleteType.IsMorleySeq`. -/
 @[simp, grind =] theorem isMorleySeq_iff {p : (L[[M]].completeTheory M).CompleteType α} {B : Set M}
     {I : Type u₃} [LinearOrder I] {a : I → α → M} : p.IsMorleySeq B a ↔
       ∀ (i : I) (ψ : L[[(B ∪ {m : M | ∃ j < i, ∃ v : α, a j v = m} : Set M)]].Formula α),
         Formula.equivSentence ψ.toAmbient ∈ p → ψ.Realize (a i) := Iff.rfl
+
 /-- Every global coheir over an arbitrary parameter set `A ⊆ M` is `A`-invariant. -/
 theorem IsCoheirOver.isInvariantOver {p : (L[[M]].completeTheory M).CompleteType α} {A : Set M}
     (hp : p.IsCoheirOver A) : p.IsInvariantOver A := by
@@ -692,6 +770,7 @@ private theorem isMorleySeq_realize_instParam_iff {p : (L[[M]].completeTheory M)
   by_contra hnot
   exact (Formula.realize_not.mp (hM i ξ.not ((p.not_mem_iff _).mpr (mt hξ_mem.mp hnot))))
     ((hξ_real (a i)).mpr hreal)
+
 /-- Every Morley sequence of an `A`-invariant global type `p` over `B ⊇ A` is `B`-indiscernible. -/
 theorem IsMorleySeq.isIndiscernibleSeq {p : (L[[M]].completeTheory M).CompleteType α}
     {A B : Set M} (hp : p.IsInvariantOver A) (hAB : A ⊆ B)
@@ -749,6 +828,7 @@ theorem IsMorleySeq.isIndiscernibleSeq {p : (L[[M]].completeTheory M).CompleteTy
       isMorleySeq_realize_instParam_iff hM (f (Fin.last n)) φ (hmem_pred f hf),
       isMorleySeq_realize_instParam_iff hM (g (Fin.last n)) φ (hmem_pred g hg)]
     exact hp d φ _ _ (htpB.mono hAB)
+
 /-- In a `κ`-saturated `M` (`ℵ₀ < κ`, `#B < κ`, `[Finite α]`), `p` has an `ℕ`-Morley sequence. -/
 theorem exists_morleySeq_nat [Finite α] (p : (L[[M]].completeTheory M).CompleteType α)
     {κ : Cardinal.{w}} (hκ : ℵ₀ < κ) {B : Set M} (hB : #B < κ) (hM : L.IsTypeSaturated M κ) :
@@ -789,6 +869,7 @@ theorem exists_morleySeq_nat [Finite α] (p : (L[[M]].completeTheory M).Complete
   rw [show a i = nextTuple i (seqPrefix i) from Fin.snoc_last _ _]
   simpa [ψ'] using Classical.choose_spec (hex_step i (seqPrefix i)) ψ'
     ((Formula.toAmbient_onFormula_inclusion hset.subset ψ).symm ▸ hψ)
+
 /-- In a `κ`-saturated `M` (`ℵ₀ < κ`, `#B < κ`, `A ⊆ B`, `[Finite α]`), an `A`-invariant `p` has a
 `B`-indiscernible `ℕ`-Morley sequence over `B`. -/
 theorem IsInvariantOver.exists_morleySeq_nat [Finite α]
@@ -797,6 +878,7 @@ theorem IsInvariantOver.exists_morleySeq_nat [Finite α]
     (hM : L.IsTypeSaturated M κ) :
     ∃ a : ℕ → α → M, p.IsMorleySeq B a ∧ L.IsIndiscernibleSeq B a :=
   let ⟨a, ha⟩ := p.exists_morleySeq_nat hκ hB hM; ⟨a, ha, ha.isIndiscernibleSeq hp hAB⟩
+
 /-- No `L[[M]]`-formula belonging to a global `A`-invariant complete type `p` forks over `A`. -/
 theorem IsInvariantOver.not_forksOver {p : (L[[M]].completeTheory M).CompleteType α} {A : Set M}
     (hp : p.IsInvariantOver A) {ψ : L[[M]].Formula α} (hψ : Formula.equivSentence ψ ∈ p) :
@@ -814,6 +896,7 @@ theorem IsInvariantOver.not_forksOver {p : (L[[M]].completeTheory M).CompleteTyp
     fun i : Fin k ↦ (hp D[r].1 D[r].2.1 (seq i) D[r].2.2 (hseq_tp i)).mpr hr_mem)
   exact hseq_inc (Finset.range k) (Finset.card_range k) ⟨a, fun i hi ↦
     (Formula.realize_instParam _ _).mp ((Formula.realize_iInf.mp ha) ⟨i, Finset.mem_range.mp hi⟩)⟩
+
 /-- Along a Morley sequence of an `A`-invariant `p` over `B ⊇ A`, `a i ⊥^f_A (B ∪ a_{< i})`. -/
 theorem IsMorleySeq.nonForking {p : (L[[M]].completeTheory M).CompleteType α} {A B : Set M}
     (hp : p.IsInvariantOver A) (hAB : A ⊆ B) {I : Type u₃} [LinearOrder I] {a : I → α → M}
@@ -859,6 +942,7 @@ private theorem exists_realize_mem_of_realize (N : L.ElementarySubstructure M)
   rw [show (⇑N.subtype ∘ Sum.elim toSort aN) = Sum.elim Subtype.val (Subtype.val ∘ aN) by
     ext (_ | _) <;> rfl] at hmap
   exact ⟨Subtype.val ∘ aN, fun v ↦ (aN v).2, BoundedFormula.realize_constantsVarsEquiv.mp hmap⟩
+
 /-- Every complete type over an elementary substructure `N` extends to a global coheir over `N`. -/
 theorem exists_coheir_extension (N : L.ElementarySubstructure M)
     (p₀ : (L[[(N : Set M)]].completeTheory M).CompleteType α) :
@@ -877,6 +961,7 @@ theorem exists_coheir_extension (N : L.ElementarySubstructure M)
       rw [Formula.realize_toAmbient]; exact (Formula.realize_iInf.mp ha₀) ⟨χ, hχ⟩
   refine ⟨p, fun χ hχ ↦ hp_pos ⟨χ, hχ⟩, fun η hη ↦ ?_⟩
   by_contra hno; exact hp_neg ⟨η, hno⟩ hη
+
 /-- No formula in a complete type over `N : L.ElementarySubstructure M` forks over `N` in `M`. -/
 theorem not_forksOver_of_mem_completeType (N : L.ElementarySubstructure M)
     (p₀ : (L[[(N : Set M)]].completeTheory M).CompleteType α)
@@ -893,20 +978,26 @@ attribute [local instance] Language.emptyStructure
 /-- The partitioned equality formula `x = y` in `Language.empty.Formula (Unit ⊕ Fin 1)`. -/
 def eqParamFormula : Language.empty.Formula (Unit ⊕ Fin 1) :=
   (Term.var (Sum.inl ())).equal (Term.var (Sum.inr 0))
+
 /-- Definitional equality for `eqParamFormula`. -/
 theorem eqParamFormula_def :
     eqParamFormula = (Term.var (Sum.inl ())).equal (Term.var (Sum.inr 0)) := rfl
+
 /-- Realization of `eqParamFormula` tests equality of `a ()` and `b 0`. -/
 @[simp, grind =] theorem realize_eqParamFormula {M : Type w} [Language.empty.Structure M]
     {a : Unit → M} {b : Fin 1 → M} : eqParamFormula.Realize (Sum.elim a b) ↔ a () = b 0 := by
   simp [eqParamFormula]
+
 /-- The `Language.empty[[ℤ]]`-formula `x = c` in one free variable (`Unit`) for `c : ℤ`. -/
 def eqConstFormula (c : ℤ) : Language.empty[[ℤ]].Formula Unit := eqParamFormula.instParam ![c]
+
 /-- Definitional equality for `eqConstFormula`. -/
 theorem eqConstFormula_def (c : ℤ) : eqConstFormula c = eqParamFormula.instParam ![c] := rfl
+
 /-- Realization of `eqConstFormula c` in `ℤ` tests `a () = c`. -/
 @[simp, grind =] theorem realize_eqConstFormula (c : ℤ) {a : Unit → ℤ} :
     (eqConstFormula c).Realize a ↔ a () = c := by simp [eqConstFormula]
+
 /-- In `(ℤ, Language.empty)`, for every `c : ℤ`, `(x = y, c)` `2`-divides over `∅`. -/
 theorem kDividesOver_empty_int_eq (c : ℤ) :
     eqParamFormula.KDividesOver ℤ (∅ : Set ℤ) 2 ![c] := by
@@ -920,17 +1011,21 @@ theorem kDividesOver_empty_int_eq (c : ℤ) :
   · rcases Finset.card_eq_two.mp hJ with ⟨i, j, hij, rfl⟩
     exact hij (Nat.cast_injective ((by simpa using ha i (by simp) : a () = (i : ℤ)).symm.trans
       (by simpa using ha j (by simp))))
+
 /-- In `(ℤ, Language.empty)`, for every `c : ℤ`, `(x = y, c)` divides over `∅`. -/
 theorem dividesOver_empty_int_eq (c : ℤ) : eqParamFormula.DividesOver ℤ (∅ : Set ℤ) ![c] :=
   (kDividesOver_empty_int_eq c).dividesOver
+
 /-- In `(ℤ, Language.empty)`, for every `c : ℤ`, the formula `x = c` forks over `∅`. -/
 theorem forksOver_empty_int_eq (c : ℤ) : (eqConstFormula c).ForksOver (∅ : Set ℤ) :=
   (dividesOver_empty_int_eq c).forksOver_instParam
+
 /-- In `(ℤ, Language.empty)`, for every `c : ℤ`, the formula `x = c` does not fork over `{c}`. -/
 theorem not_forksOver_singleton_int_eq (c : ℤ) :
     ¬ (eqConstFormula c).ForksOver ({c} : Set ℤ) :=
   (Theory.CompleteType.isCoheirOver_typeOf (L := Language.empty) (a := fun _ : Unit ↦ c)
     fun _ ↦ Set.mem_singleton c).isInvariantOver.not_forksOver (by simp)
+
 private theorem exists_empty_equiv_of_eq_iff : ∀ {m : ℕ} (u v : Fin m → ℤ),
     (∀ i j : Fin m, u i = u j ↔ v i = v j) → ∃ σ : ℤ ≃[Language.empty] ℤ, σ ∘ u = v
   | 0, _, _, _ => ⟨Equiv.refl _ ℤ, funext finZeroElim⟩
@@ -951,6 +1046,7 @@ private theorem exists_empty_equiv_of_eq_iff : ∀ {m : ℕ} (u v : Fin m → �
         fun h ↦ hex j ((huv (Fin.last m) j.castSucc).mpr h.symm)
       exact (congrArg (_root_.Equiv.swap _ _) (hprev j)).trans
         (_root_.Equiv.swap_apply_of_ne_of_ne hne₁ hne₂)
+
 /-- In `(ℤ, Language.empty)`, the top formula `⊤` does not fork over `∅`. -/
 theorem not_forksOver_empty_int_top :
     ¬ (⊤ : Language.empty[[ℤ]].Formula Unit).ForksOver (∅ : Set ℤ) := by classical
@@ -980,15 +1076,18 @@ theorem not_forksOver_empty_int_top :
     ext (_ | j); · exact (congrFun hσ 0).symm
     exact (congrFun hσ j.succ).symm
   rw [hsum, StrongHomClass.realize_formula]; exact hreal
+
 /-- In `(ℤ, Language.empty)`, the reflexive equality formula `x = x` does not fork over `∅`. -/
 theorem not_forksOver_empty_int_refl :
     ¬ ((Term.var ()).equal (Term.var ()) : Language.empty[[ℤ]].Formula Unit).ForksOver ∅ :=
   fun h ↦ not_forksOver_empty_int_top (h.of_imp fun _ _ ↦ by simp)
+
 /-- `[Nontrivial]` non-vacuity witness for `Formula.ForksOver` on `ℤ` (`x = 0` over `∅`). -/
 theorem exists_nontrivial_forksOver : ∃ (L : Language.{0, 0}) (_ : L.Structure ℤ)
     (ψ : L[[ℤ]].Formula Unit), Nontrivial ℤ ∧ (∃ a : Unit → ℤ, ψ.Realize a) ∧ ψ.ForksOver ∅ :=
   ⟨_, inferInstance, eqConstFormula 0, inferInstance, ⟨fun _ ↦ 0, by simp⟩,
     forksOver_empty_int_eq 0⟩
+
 /-- `[Nontrivial]` non-tautology witness for `Formula.ForksOver` on `ℤ` (`x = x` over `∅`). -/
 theorem exists_nontrivial_not_forksOver : ∃ (L : Language.{0, 0}) (_ : L.Structure ℤ)
     (ψ : L[[ℤ]].Formula Unit), Nontrivial ℤ ∧ ¬ ψ.ForksOver ∅ :=

@@ -64,6 +64,7 @@ private lemma clockOut_eq_of_iterate {K : Type} [DecidableEq K] {Γ : K → Type
       exact ih (fuel := t) heval (by omega)
 
 private abbrev ClockK (K : Type) := K ⊕ Fin 5
+
 private abbrev ClockΛ (Λ : Type) (nK : ℕ) := Λ ⊕ (Fin 5 ⊕ Fin (nK + 1))
 
 private abbrev clockΓ {K : Type} (Γ : K → Type) (αΓ : Type) : ClockK K → Type

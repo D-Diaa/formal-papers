@@ -191,12 +191,19 @@ instance {R : Type*} [Zero R] : Zero (StructConst2 R) where
   zero := ⟨0, 0, 0, 0, 0, 0, 0, 0⟩
 
 @[simp] theorem StructConst2.zero_a₁ {R : Type*} [Zero R] : (0 : StructConst2 R).a₁ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_a₂ {R : Type*} [Zero R] : (0 : StructConst2 R).a₂ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_a₃ {R : Type*} [Zero R] : (0 : StructConst2 R).a₃ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_a₄ {R : Type*} [Zero R] : (0 : StructConst2 R).a₄ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_b₁ {R : Type*} [Zero R] : (0 : StructConst2 R).b₁ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_b₂ {R : Type*} [Zero R] : (0 : StructConst2 R).b₂ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_b₃ {R : Type*} [Zero R] : (0 : StructConst2 R).b₃ = 0 := rfl
+
 @[simp] theorem StructConst2.zero_b₄ {R : Type*} [Zero R] : (0 : StructConst2 R).b₄ = 0 := rfl
 
 /-- The coordinate two-dimensional `R`-algebra determined by a $2 \times 4$ structure constant
@@ -244,14 +251,23 @@ instance : Mul (StructConst2Alg M) where
      M.b₁ * x.fst * y.fst + M.b₂ * x.fst * y.snd + M.b₃ * x.snd * y.fst + M.b₄ * x.snd * y.snd⟩
 
 @[simp] theorem zero_fst : (0 : StructConst2Alg M).fst = 0 := rfl
+
 @[simp] theorem zero_snd : (0 : StructConst2Alg M).snd = 0 := rfl
+
 @[simp] theorem add_fst (x y : StructConst2Alg M) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp] theorem add_snd (x y : StructConst2Alg M) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp] theorem neg_fst (x : StructConst2Alg M) : (-x).fst = -x.fst := rfl
+
 @[simp] theorem neg_snd (x : StructConst2Alg M) : (-x).snd = -x.snd := rfl
+
 @[simp] theorem sub_fst (x y : StructConst2Alg M) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp] theorem sub_snd (x y : StructConst2Alg M) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp] theorem smul_fst (r : R) (x : StructConst2Alg M) : (r • x).fst = r * x.fst := rfl
+
 @[simp] theorem smul_snd (r : R) (x : StructConst2Alg M) : (r • x).snd = r * x.snd := rfl
 
 @[simp]
@@ -267,8 +283,11 @@ theorem mul_snd (x y : StructConst2Alg M) :
   rfl
 
 @[simp] theorem nsmul_fst (n : ℕ) (x : StructConst2Alg M) : (n • x).fst = n • x.fst := rfl
+
 @[simp] theorem nsmul_snd (n : ℕ) (x : StructConst2Alg M) : (n • x).snd = n • x.snd := rfl
+
 @[simp] theorem zsmul_fst (n : ℤ) (x : StructConst2Alg M) : (n • x).fst = n • x.fst := rfl
+
 @[simp] theorem zsmul_snd (n : ℤ) (x : StructConst2Alg M) : (n • x).snd = n • x.snd := rfl
 
 instance instAddCommGroup : AddCommGroup (StructConst2Alg M) where

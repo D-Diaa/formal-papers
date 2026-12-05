@@ -1158,7 +1158,9 @@ instance instDecidableEq : DecidableEq (SafraTree Q) :=
 
 /-- Extract the optional underlying `SafraNode Q` root of a Safra tree. -/
 def root? (T : SafraTree Q) : Option (SafraNode Q) := T.map Subtype.val
+
 theorem root?_def (T : SafraTree Q) : T.root? = T.map Subtype.val := by rfl
+
 @[simp, grind =] theorem root?_empty : (empty : SafraTree Q).root? = none := by rfl
 
 @[ext] theorem ext {T₁ T₂ : SafraTree Q} (h : T₁.root? = T₂.root?) : T₁ = T₂ := by
@@ -1179,28 +1181,38 @@ theorem isWellFormed_root {T : SafraTree Q} {t : SafraNode Q} (ht : T.root? = so
 /-- Whether node identifier `j` occurs in the Safra tree `T`. -/
 def containsName (T : SafraTree Q) (j : ℕ) : Bool :=
   match T.root? with | none => false | some t => t.containsName j
+
 theorem containsName_def (T : SafraTree Q) (j : ℕ) :
     T.containsName j = match T.root? with | none => false | some t => t.containsName j := by rfl
+
 @[simp] theorem containsName_empty (j : ℕ) :
     (empty : SafraTree Q).containsName j = false := by rfl
+
 /-- State label of node `j` in `T`, or `∅` if `T` is empty or `j` is absent. -/
 def labelOf (T : SafraTree Q) (j : ℕ) : Finset Q :=
   match T.root? with | none => ∅ | some t => t.labelOf j
+
 theorem labelOf_def (T : SafraTree Q) (j : ℕ) :
     T.labelOf j = match T.root? with | none => ∅ | some t => t.labelOf j := by rfl
+
 @[simp] theorem labelOf_empty (j : ℕ) : (empty : SafraTree Q).labelOf j = ∅ := by rfl
+
 /-- Acceptance marker of node `j` in `T`, or `false` if `T` is empty or `j` is absent. -/
 def isMarked (T : SafraTree Q) (j : ℕ) : Bool :=
   match T.root? with | none => false | some t => t.isMarked j
+
 theorem isMarked_def (T : SafraTree Q) (j : ℕ) :
     T.isMarked j = match T.root? with | none => false | some t => t.isMarked j := by rfl
+
 @[simp] theorem isMarked_empty (j : ℕ) : (empty : SafraTree Q).isMarked j = false := by rfl
 
 /-- Total number of nodes in `T` (`0` for `SafraTree.empty`). -/
 def nodeCount (T : SafraTree Q) : ℕ :=
   match T.root? with | none => 0 | some t => t.nodeCount
+
 theorem nodeCount_def (T : SafraTree Q) :
     T.nodeCount = match T.root? with | none => 0 | some t => t.nodeCount := by rfl
+
 @[simp] theorem nodeCount_empty : (empty : SafraTree Q).nodeCount = 0 := by rfl
 
 /-- Any Safra tree over `Q` has at most `Fintype.card Q` nodes. -/
@@ -1217,10 +1229,13 @@ def init (Q_in : Finset Q) : SafraTree Q :=
       rw [SafraNode.isWellFormed_iff]; dsimp only
       refine ⟨le_rfl, by omega, by simp, h, Finset.empty_ssubset.mpr h, by simp, by simp⟩⟩
   else none
+
 theorem init_def (Q_in : Finset Q) :
     (init Q_in).root? = if Q_in.Nonempty then some ⟨1, Q_in, false, []⟩ else none := by
   by_cases h : Q_in.Nonempty <;> simp [init, root?, h]
+
 @[simp] theorem init_empty : init (∅ : Finset Q) = empty := by ext; simp [init_def]
+
 @[simp] theorem init_nonempty {Q_in : Finset Q} (h : Q_in.Nonempty) :
     (init Q_in).root? = some ⟨1, Q_in, false, []⟩ := by simp [init_def, h]
 

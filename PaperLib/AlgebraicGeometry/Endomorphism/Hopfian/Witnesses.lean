@@ -492,6 +492,7 @@ theorem affineLineSquareHom_def :
 @[simp, grind =] theorem affineLineEndEquivPolynomial_affineLineSquareEnd :
     affineLineEndEquivPolynomial k (affineLineSquareEnd k) = Polynomial.X ^ 2 :=
   (affineLineEndEquivPolynomial k).apply_symm_apply _
+
 private lemma isIntegral_aeval_X_sq :
     ((Polynomial.aeval (Polynomial.X ^ 2 : Polynomial k) :
       Polynomial k →ₐ[k] Polynomial k).toRingHom).IsIntegral := by

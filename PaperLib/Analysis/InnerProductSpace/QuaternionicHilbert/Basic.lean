@@ -140,13 +140,17 @@ section RealInnerQuatAction
 
 /-- Standard imaginary unit `i = ⟨0, 1, 0, 0⟩` in `ℍ`. -/
 def qUnitI : ℍ := ⟨0, 1, 0, 0⟩
+
 /-- Standard imaginary unit `j = ⟨0, 0, 1, 0⟩` in `ℍ`. -/
 def qUnitJ : ℍ := ⟨0, 0, 1, 0⟩
+
 /-- Standard imaginary unit `k = ⟨0, 0, 0, 1⟩` in `ℍ`. -/
 def qUnitK : ℍ := ⟨0, 0, 0, 1⟩
 
 private lemma qUnitI_mul_qUnitI : qUnitI * qUnitI = -1 := by ext <;> simp [qUnitI]
+
 private lemma qUnitJ_mul_qUnitJ : qUnitJ * qUnitJ = -1 := by ext <;> simp [qUnitJ]
+
 private lemma qUnitK_mul_qUnitK : qUnitK * qUnitK = -1 := by ext <;> simp [qUnitK]
 
 private lemma qUnitI_mul_qUnitJ : qUnitI * qUnitJ = qUnitK := by
@@ -168,7 +172,9 @@ private lemma qUnitI_mul_qUnitK : qUnitI * qUnitK = -qUnitJ := by
   ext <;> simp [qUnitI, qUnitJ, qUnitK]
 
 private lemma star_qUnitI : star qUnitI = -qUnitI := by ext <;> simp [qUnitI]
+
 private lemma star_qUnitJ : star qUnitJ = -qUnitJ := by ext <;> simp [qUnitJ]
+
 private lemma star_qUnitK : star qUnitK = -qUnitK := by ext <;> simp [qUnitK]
 
 private lemma norm_qUnitI : ‖qUnitI‖ = 1 := by

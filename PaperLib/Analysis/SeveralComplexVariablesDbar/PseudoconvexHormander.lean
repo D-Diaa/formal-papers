@@ -162,7 +162,9 @@ private lemma re_leviForm_translated_norm_sq_self {ι : Type*} [Fintype ι]
 /-! #### Smooth Convex Rapidly-Growing Ramp and Piecewise-Linear Lower Bound -/
 
 private noncomputable def cubicRamp (t : ℝ) : ℝ := if t ≤ 0 then 0 else t ^ 3
+
 private noncomputable def cubicRampDeriv (t : ℝ) : ℝ := if t ≤ 0 then 0 else 3 * t ^ 2
+
 private noncomputable def cubicRampDeriv2 (t : ℝ) : ℝ := if t ≤ 0 then 0 else 6 * t
 
 private lemma cubicRamp_nonneg (t : ℝ) : 0 ≤ cubicRamp t := by

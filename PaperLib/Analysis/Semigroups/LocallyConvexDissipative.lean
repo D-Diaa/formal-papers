@@ -618,14 +618,19 @@ instance LCSemigroup.instCoeFun : CoeFun (LCSemigroup 𝕜 E) (fun _ ↦ ℝ≥0
   ⟨LCSemigroup.toFun⟩
 
 @[simp] theorem LCSemigroup.map_zero (S : LCSemigroup 𝕜 E) : S 0 = .id 𝕜 E := S.map_zero'
+
 theorem LCSemigroup.map_zero_apply (S : LCSemigroup 𝕜 E) (x : E) : S 0 x = x := by
   rw [S.map_zero]; rfl
+
 theorem LCSemigroup.map_add (S : LCSemigroup 𝕜 E) (t s : ℝ≥0) : S (t + s) = (S t).comp (S s) :=
   S.map_add' t s
+
 theorem LCSemigroup.map_add_apply (S : LCSemigroup 𝕜 E) (t s : ℝ≥0) (x : E) :
     S (t + s) x = S t (S s x) := by rw [S.map_add]; rfl
+
 theorem LCSemigroup.commute (S : LCSemigroup 𝕜 E) (t s : ℝ≥0) :
     (S t).comp (S s) = (S s).comp (S t) := by rw [← S.map_add, add_comm, S.map_add]
+
 theorem LCSemigroup.continuous_orbit (S : LCSemigroup 𝕜 E) (x : E) :
     Continuous (fun t : ℝ≥0 ↦ S t x) := S.strong_continuous' x
 

@@ -152,11 +152,15 @@ instance : Module 𝕜 (IteratedDomainSpace G k) :=
     (fun _ _ ↦ rfl)
 
 @[simp, grind =] lemma val_zero : (0 : IteratedDomainSpace G k).val = 0 := rfl
+
 @[simp, grind =] lemma val_add (x y : IteratedDomainSpace G k) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] lemma val_neg (x : IteratedDomainSpace G k) : (-x).val = -x.val := rfl
+
 @[simp, grind =] lemma val_sub (x y : IteratedDomainSpace G k) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] lemma val_smul (c : 𝕜) (x : IteratedDomainSpace G k) :
     (c • x).val = c • x.val := rfl
 

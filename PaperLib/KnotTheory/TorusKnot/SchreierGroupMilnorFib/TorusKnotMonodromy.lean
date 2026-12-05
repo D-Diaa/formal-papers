@@ -76,8 +76,10 @@ universe u
 def torusKnotAmalgamSpan (p q : ℕ) : Bool → Multiplicative ℤ →* Multiplicative ℤ
   | false => powMonoidHom p
   | true => powMonoidHom q
+
 @[simp, grind =] theorem torusKnotAmalgamSpan_false (p q : ℕ) :
     torusKnotAmalgamSpan p q false = powMonoidHom p := by rfl
+
 @[simp, grind =] theorem torusKnotAmalgamSpan_true (p q : ℕ) :
     torusKnotAmalgamSpan p q true = powMonoidHom q := by rfl
 
@@ -92,6 +94,7 @@ theorem torusKnotAmalgamSpan_injective {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q)
 
 private theorem mulInt_hom_ext {G : Type*} [Group G] {f g : Multiplicative ℤ →* G}
     (h : f (Multiplicative.ofAdd 1) = g (Multiplicative.ofAdd 1)) : f = g := by ext; exact h
+
 private theorem zpowersHom_comp_pow {G : Type*} [Group G] (g : G) (n : ℕ) :
     (zpowersHom G g).comp (powMonoidHom n) = zpowersHom G (g ^ n) :=
   mulInt_hom_ext (by simp [powMonoidHom_apply, zpowersHom_apply])
@@ -131,20 +134,24 @@ def torusKnotGroupPushoutEquiv (p q : ℕ) :
         TorusKnotGroup.lift_x, TorusKnotGroup.lift_y] :
       (torusKnotToPushout p q).comp (pushoutToTorusKnot p q) = MonoidHom.id _)
     map_mul' := map_mul (torusKnotToPushout p q) }
+
 @[simp, grind =] theorem torusKnotGroupPushoutEquiv_x (p q : ℕ) :
     torusKnotGroupPushoutEquiv p q (TorusKnotGroup.x p q) =
       PushoutI.of (φ := torusKnotAmalgamSpan p q) false (Multiplicative.ofAdd 1) :=
   TorusKnotGroup.lift_x _ _ _
+
 @[simp, grind =] theorem torusKnotGroupPushoutEquiv_y (p q : ℕ) :
     torusKnotGroupPushoutEquiv p q (TorusKnotGroup.y p q) =
       PushoutI.of (φ := torusKnotAmalgamSpan p q) true (Multiplicative.ofAdd 1) :=
   TorusKnotGroup.lift_y _ _ _
+
 @[simp, grind =] theorem torusKnotGroupPushoutEquiv_x_pow (p q : ℕ) :
     torusKnotGroupPushoutEquiv p q (TorusKnotGroup.x p q ^ p) =
       PushoutI.base (torusKnotAmalgamSpan p q) (Multiplicative.ofAdd 1) := by
   rw [map_pow, torusKnotGroupPushoutEquiv_x,
     ← (PushoutI.of (φ := torusKnotAmalgamSpan p q) false).map_pow]
   exact PushoutI.of_apply_eq_base (φ := torusKnotAmalgamSpan p q) false (Multiplicative.ofAdd 1)
+
 @[simp, grind =] theorem torusKnotGroupPushoutEquiv_symm_base (p q : ℕ) (k : ℤ) :
     (torusKnotGroupPushoutEquiv p q).symm
         (PushoutI.base (torusKnotAmalgamSpan p q) (Multiplicative.ofAdd k)) =
@@ -155,6 +162,7 @@ def torusKnotGroupPushoutEquiv (p q : ℕ) :
 private def torusKnotSwapHom (p q : ℕ) : TorusKnotGroup p q →* TorusKnotGroup q p :=
   TorusKnotGroup.lift (TorusKnotGroup.y q p) (TorusKnotGroup.x q p)
     (TorusKnotGroup.x_pow_eq_y_pow q p).symm
+
 private theorem torusKnotSwapHom_comp (p q : ℕ) :
     (torusKnotSwapHom q p).comp (torusKnotSwapHom p q) = MonoidHom.id _ :=
   TorusKnotGroup.hom_ext (by simp [torusKnotSwapHom, TorusKnotGroup.lift_x, TorusKnotGroup.lift_y])
@@ -166,9 +174,11 @@ def torusKnotGroupSwapEquiv (p q : ℕ) : TorusKnotGroup p q ≃* TorusKnotGroup
     left_inv := DFunLike.congr_fun (torusKnotSwapHom_comp p q)
     right_inv := DFunLike.congr_fun (torusKnotSwapHom_comp q p)
     map_mul' := map_mul (torusKnotSwapHom p q) }
+
 @[simp, grind =] theorem torusKnotGroupSwapEquiv_x (p q : ℕ) :
     torusKnotGroupSwapEquiv p q (TorusKnotGroup.x p q) = TorusKnotGroup.y q p :=
   TorusKnotGroup.lift_x _ _ _
+
 @[simp, grind =] theorem torusKnotGroupSwapEquiv_y (p q : ℕ) :
     torusKnotGroupSwapEquiv p q (TorusKnotGroup.y p q) = TorusKnotGroup.x q p :=
   TorusKnotGroup.lift_y _ _ _
@@ -787,9 +797,11 @@ instance instAddCommGroupTorusKnotReducedRootsHomology (m : ℕ) [NeZero m] :
 private def reducedRootsSubmoduleR (R : Type*) [CommRing R] (m : ℕ) [NeZero m] :
     Submodule R (ZMod m → R) :=
   LinearMap.ker (Fintype.linearCombination R (fun _ : ZMod m => (1 : R)))
+
 private theorem mem_reducedRootsSubmoduleR {R : Type*} [CommRing R] (m : ℕ) [NeZero m]
     (v : ZMod m → R) : v ∈ reducedRootsSubmoduleR R m ↔ ∑ i : ZMod m, v i = 0 := by
   simp [reducedRootsSubmoduleR, Fintype.linearCombination_apply]
+
 private def reducedRootsLinearEquivSubmodule (m : ℕ) [NeZero m] :
     TorusKnotReducedRootsHomology m ≃ₗ[ℤ] ↥(reducedRootsSubmoduleR ℤ m) :=
   { toFun := fun u => ⟨u.val, (mem_reducedRootsSubmoduleR m u.val).mpr u.sum_eq_zero⟩
@@ -831,9 +843,11 @@ private def reducedRootsCoordEquivR (R : Type*) [CommRing R] (m : ℕ) [NeZero m
 def torusKnotReducedRootsCoordEquiv (m : ℕ) [NeZero m] :
     TorusKnotReducedRootsHomology m ≃ₗ[ℤ] ({i : ZMod m // i ≠ 0} → ℤ) :=
   (reducedRootsLinearEquivSubmodule m).trans (reducedRootsCoordEquivR ℤ m)
+
 instance instModuleFreeTorusKnotReducedRootsHomology (m : ℕ) [NeZero m] :
     Module.Free ℤ (TorusKnotReducedRootsHomology m) :=
   Module.Free.of_equiv (torusKnotReducedRootsCoordEquiv m).symm
+
 instance instModuleFiniteTorusKnotReducedRootsHomology (m : ℕ) [NeZero m] :
     Module.Finite ℤ (TorusKnotReducedRootsHomology m) :=
   Module.Finite.equiv (torusKnotReducedRootsCoordEquiv m).symm
@@ -856,9 +870,11 @@ def torusKnotCyclicShiftHomology (m : ℕ) [NeZero m] :
     TorusKnotReducedRootsHomology m ≃ₗ[ℤ] TorusKnotReducedRootsHomology m :=
   ((reducedRootsLinearEquivSubmodule m).trans (shiftMapR ℤ m)).trans
     (reducedRootsLinearEquivSubmodule m).symm
+
 @[simp, grind =] theorem torusKnotCyclicShiftHomology_apply (m : ℕ) [NeZero m]
     (v : TorusKnotReducedRootsHomology m) (i : ZMod m) :
     (torusKnotCyclicShiftHomology m v).val i = v.val (i + 1) := by rfl
+
 @[simp, grind =] theorem torusKnotCyclicShiftHomology_symm_apply (m : ℕ) [NeZero m]
     (v : TorusKnotReducedRootsHomology m) (i : ZMod m) :
     ((torusKnotCyclicShiftHomology m).symm v).val i = v.val (i - 1) := by rfl

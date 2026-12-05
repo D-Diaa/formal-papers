@@ -7,22 +7,25 @@ public import TauCeti.Analysis.Calculus.Hadamard
 /-!
 # Weyl Sandwich Localization and Fourier Decay of Rescaled Bumps
 
-This module proves the phase-space localization estimates for Weyl quantization used in the
-Fefferman–Phong lower bound:
+This module provides analytic tools, Fourier decay estimates for rescaled bumps, and integral
+representations for Weyl sandwiches used in phase-space localization:
 
 1. **Local differentiation under Bochner integrals**: `iteratedFDeriv_integral_ball` and
-   `contDiff_integral_of_local_bound` allow differentiating parametric Bochner integrals whose
-   dominating bounds depend on the basepoint (e.g. polynomial growth in `z`).
+   `contDiffOn_integral_ball` differentiate parametric Bochner integrals on open balls under
+   local dominating bounds, accompanied by `continuous_iteratedFDeriv_param`.
 2. **Compactly supported bumps and rescaled Fourier moments**: `compactSupportToSchwartz`,
-   `exists_fourier_deriv_decay_of_support_subset`, `schwartzRescaleBump`, and exact scaling of
-   Fourier moments `∫ ‖w‖^p ‖𝓕 ψ w‖ = ρ₀⁻ᵖ ∫ ‖ξ‖^p ‖𝓕 φ ξ‖`.
-3. **Scale-`ρ₀` Weyl sandwich localization** (`exists_weylSandwich_sub_mul_sq_bounds`): for a symbol
-   `a` satisfying `‖D^j a(z₀)‖ ≤ M_a ρ₀^{4 - j}` (`j ≤ 3`) and `‖D^j a‖ ≤ M_a` globally (`j ≥ 4`),
-   and a scale-`ρ₀` bump `ψ(z) = φ(ρ₀⁻¹ (z - z₀))`, the Weyl sandwich error
-   `R(z) = (ψ #_W a #_W ψ)(z) - ψ(z)² a(z)` is `O(M_a B_φ²)` in `C^N` on `‖z - z₀‖ ≤ 2c ρ₀`
-   (by order-2 Fourier Taylor + antisymmetry cancellation) and decays as
-   `O(M_a B_φ² (1 + ‖z - z₀‖)^{-(2n + 1)})` in `C^N` for `‖z - z₀‖ ≥ 2c ρ₀`
-   (via `weylSandwich_eq_pos` and uniform Schwartz Fourier decay of the Wigner-type kernel).
+   `exists_fourier_deriv_decay_of_support_subset`,
+   `exists_integral_fourier_moment_of_support_subset`, `schwartzRescaleBump`,
+   `fourier_schwartzRescaleBump`, and exact Fourier moment scaling
+   (`integral_norm_pow_mul_fourier_schwartzRescaleBump`).
+3. **Scale-`ρ₀` Taylor growth and 1D order-2 Taylor formula**:
+   `norm_iteratedFDeriv_le_of_base_and_top` and `taylor_order_two_Icc`.
+4. **Weyl sandwich integral representations and moment bounds**:
+   `weylSandwich_sub_mul_sq_eq_integral` (order-2 Fourier Taylor remainder with antisymmetry
+   cancellation), `weylSandwich_schwartzRescaleBump_eq_pos` (position-space rescaled
+   change-of-variables formula), and auxiliary scaling and domination lemmas
+   (`integral_monom_fourier_rescale_le`, `integral_sum_pow_monom_fourier_rescale_le`,
+   `norm_iteratedFDeriv_apply_const_le_normed`, `sum_choose_taylor_bracket_le`).
 -/
 
 public section

@@ -838,20 +838,27 @@ theorem morseScale_deriv_bounds
 /-! ### Private Auxiliary Remainder Expressions and Bounds -/
 
 private noncomputable def remH (w₁ : ℝ → ℝ) (g : ℝ → ℂ) (x : ℝ) : ℂ := g x / (w₁ x : ℂ)
+
 private noncomputable def remH₁ (w₁ w₂ : ℝ → ℝ) (g g' : ℝ → ℂ) (x : ℝ) : ℂ :=
   g' x / (w₁ x : ℂ) - g x * (w₂ x : ℂ) / (w₁ x : ℂ) ^ 2
+
 private noncomputable def remH₂ (w₁ w₂ w₃ : ℝ → ℝ) (g g' g'' : ℝ → ℂ) (x : ℝ) : ℂ :=
   g'' x / (w₁ x : ℂ) - 2 * g' x * (w₂ x : ℂ) / (w₁ x : ℂ) ^ 2 -
     g x * (w₃ x : ℂ) / (w₁ x : ℂ) ^ 2 + 2 * g x * (w₂ x : ℂ) ^ 2 / (w₁ x : ℂ) ^ 3
+
 private noncomputable def remF (w₁ : ℝ → ℝ) (g : ℝ → ℂ) (x : ℝ) : ℂ := g x / (w₁ x : ℂ) ^ 2
+
 private noncomputable def remF₁ (w₁ w₂ : ℝ → ℝ) (g g' : ℝ → ℂ) (x : ℝ) : ℂ :=
   g' x / (w₁ x : ℂ) ^ 2 - 2 * g x * (w₂ x : ℂ) / (w₁ x : ℂ) ^ 3
+
 private noncomputable def remF₂ (w₁ w₂ w₃ : ℝ → ℝ) (g g' g'' : ℝ → ℂ) (x : ℝ) : ℂ :=
   g'' x / (w₁ x : ℂ) ^ 2 - 4 * g' x * (w₂ x : ℂ) / (w₁ x : ℂ) ^ 3 -
     2 * g x * (w₃ x : ℂ) / (w₁ x : ℂ) ^ 3 + 6 * g x * (w₂ x : ℂ) ^ 2 / (w₁ x : ℂ) ^ 4
+
 private noncomputable def remK (s₂ w₁ w₂ : ℝ → ℝ) (g g' g'' : ℝ → ℂ) (x : ℝ) : ℂ :=
   g'' x / (w₁ x : ℂ) - 2 * g' x * (w₂ x : ℂ) / (w₁ x : ℂ) ^ 2 +
     2 * g x * (w₂ x : ℂ) ^ 2 / (w₁ x : ℂ) ^ 3 - (s₂ x : ℂ) * remF w₁ g x
+
 private noncomputable def remJ₀ (s₃ w₁ w₂ w₃ : ℝ → ℝ) (g g' g'' g''' : ℝ → ℂ) (x : ℝ) : ℂ :=
   g''' x / (w₁ x : ℂ) - 3 * g'' x * (w₂ x : ℂ) / (w₁ x : ℂ) ^ 2 -
     2 * g' x * (w₃ x : ℂ) / (w₁ x : ℂ) ^ 2 + 6 * g' x * (w₂ x : ℂ) ^ 2 / (w₁ x : ℂ) ^ 3 -

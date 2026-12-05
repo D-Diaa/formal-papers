@@ -70,11 +70,13 @@ open common rays, $\pi$ when $b * a * c$, and $\pi / 2$ when $a = b$ or $a = c$.
   (∀ a b c : P, a ≠ b → c ∈ metricRay L d a b \ {a} → ang b a c = 0) ∧
     (∀ a b c : P, MetricBetween L d b a c → ang b a c = Real.pi) ∧
     (∀ a c : P, ang a a c = Real.pi / 2) ∧ ∀ a b : P, ang b a a = Real.pi / 2
+
 lemma hasEuclideanAngleBoundary_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) :
     HasEuclideanAngleBoundary L d ang =
       ((∀ a b c : P, a ≠ b → c ∈ metricRay L d a b \ {a} → ang b a c = 0) ∧
         (∀ a b c : P, MetricBetween L d b a c → ang b a c = Real.pi) ∧
         (∀ a c : P, ang a a c = Real.pi / 2) ∧ ∀ a b : P, ang b a a = Real.pi / 2) := rfl
+
 @[grind =] lemma hasEuclideanAngleBoundary_iff : HasEuclideanAngleBoundary L d ang ↔
     (∀ a b c : P, a ≠ b → c ∈ metricRay L d a b \ {a} → ang b a c = 0) ∧
       (∀ a b c : P, MetricBetween L d b a c → ang b a c = Real.pi) ∧
@@ -675,12 +677,15 @@ open scoped InnerProductSpace
   invFun x := (x 0, x 1)
   left_inv p := by ext <;> simp
   right_inv x := by ext i; fin_cases i <;> simp
+
 lemma prodEquivEuclideanSpaceFinTwo_def : prodEquivEuclideanSpaceFinTwo =
     { toFun := fun p ↦ WithLp.toLp 2 ![p.1, p.2], invFun := fun x ↦ (x 0, x 1),
       left_inv := prodEquivEuclideanSpaceFinTwo.left_inv,
       right_inv := prodEquivEuclideanSpaceFinTwo.right_inv } := rfl
+
 @[simp, grind =] lemma prodEquivEuclideanSpaceFinTwo_apply (p : ℝ × ℝ) :
     prodEquivEuclideanSpaceFinTwo p = WithLp.toLp 2 ![p.1, p.2] := rfl
+
 @[simp, grind =] lemma prodEquivEuclideanSpaceFinTwo_symm_apply (x : EuclideanSpace ℝ (Fin 2)) :
     prodEquivEuclideanSpaceFinTwo.symm x = (x 0, x 1) := rfl
 
@@ -729,6 +734,7 @@ a `LinearIsometryEquiv` on `EuclideanSpace ℝ (Fin 2)`. -/
     map_add' := (prodEquivEuclideanSpaceFinTwo_conj_isometry h0 hdist).1
     map_smul' := (prodEquivEuclideanSpaceFinTwo_conj_isometry h0 hdist).2.1
     norm_map' := (prodEquivEuclideanSpaceFinTwo_conj_isometry h0 hdist).2.2 }
+
 @[simp, grind =] lemma linearIsometryEquivOfOriginIsometry_apply (T : (ℝ × ℝ) ≃ (ℝ × ℝ))
     (h0 : T (0, 0) = (0, 0))
     (hdist : ∀ u v : ℝ × ℝ, euclideanPlaneDist (T u) (T v) = euclideanPlaneDist u v)
@@ -749,24 +755,28 @@ two orthogonal coordinate axis systems sharing origin $o$ in a Euclidean neutral
     (hAxes₂ : IsOrthogonalAxes L d ang o lx₂ ly₂ fx₂ fy₂) : (ℝ × ℝ) ≃ (ℝ × ℝ) :=
   (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes₁).symm.trans
     (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes₂)
+
 lemma IsEuclideanNeutralGeometry.axisTransitionEquiv_def (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes₁ : IsOrthogonalAxes L d ang o lx₁ ly₁ fx₁ fy₁)
     (hAxes₂ : IsOrthogonalAxes L d ang o lx₂ ly₂ fx₂ fy₂) :
     IsEuclideanNeutralGeometry.axisTransitionEquiv hE hAxes₁ hAxes₂ =
       (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes₁).symm.trans
         (IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes₂) := rfl
+
 lemma IsEuclideanNeutralGeometry.axisTransitionEquiv_apply (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes₁ : IsOrthogonalAxes L d ang o lx₁ ly₁ fx₁ fy₁)
     (hAxes₂ : IsOrthogonalAxes L d ang o lx₂ ly₂ fx₂ fy₂) (u : ℝ × ℝ) :
     IsEuclideanNeutralGeometry.axisTransitionEquiv hE hAxes₁ hAxes₂ u =
       IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes₂
         ((IsEuclideanNeutralGeometry.rectCoordEquiv hE hAxes₁).symm u) := rfl
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.axisTransitionEquiv_symm
     (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes₁ : IsOrthogonalAxes L d ang o lx₁ ly₁ fx₁ fy₁)
     (hAxes₂ : IsOrthogonalAxes L d ang o lx₂ ly₂ fx₂ fy₂) :
     (IsEuclideanNeutralGeometry.axisTransitionEquiv hE hAxes₁ hAxes₂).symm =
       IsEuclideanNeutralGeometry.axisTransitionEquiv hE hAxes₂ hAxes₁ := rfl
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.axisTransitionEquiv_zero
     (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes₁ : IsOrthogonalAxes L d ang o lx₁ ly₁ fx₁ fy₁)
@@ -804,6 +814,7 @@ any two orthogonal coordinate axis systems sharing origin $o$ yields a `LinearIs
     (IsEuclideanNeutralGeometry.axisTransitionEquiv hE hAxes₁ hAxes₂)
     (IsEuclideanNeutralGeometry.axisTransitionEquiv_zero hE hAxes₁ hAxes₂)
     (IsEuclideanNeutralGeometry.euclideanPlaneDist_axisTransitionEquiv hE hAxes₁ hAxes₂)
+
 @[simp, grind =] lemma IsEuclideanNeutralGeometry.axisTransitionLinearIsometryEquiv_apply
     (hE : IsEuclideanNeutralGeometry L d ang)
     (hAxes₁ : IsOrthogonalAxes L d ang o lx₁ ly₁ fx₁ fy₁)

@@ -395,12 +395,15 @@ def yb2ReplaceWs {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (u : P.weylGroup) :
     Fin (Ξ.length + 1) → P.weylGroup := fun k ↦
   if k.1 = s + 1 then u else ws ⟨k.1, by omega⟩
+
 lemma yb2ReplaceWs_def {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (ws : Fin (Γ.length + 1) → P.weylGroup) (u : P.weylGroup) (k : Fin (Ξ.length + 1)) :
     yb2ReplaceWs P hlen s ws u k = if k.1 = s + 1 then u else ws ⟨k.1, by omega⟩ := (rfl)
+
 @[simp, grind =] theorem yb2ReplaceWs_mid {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 2 ≤ Ξ.length) (ws : Fin (Γ.length + 1) → P.weylGroup) (u : P.weylGroup) :
     yb2ReplaceWs P hlen s ws u ⟨s + 1, by omega⟩ = u := by simp [yb2ReplaceWs_def]
+
 @[simp, grind =] theorem yb2ReplaceWs_of_ne {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (ws : Fin (Γ.length + 1) → P.weylGroup) (u : P.weylGroup) {k : Fin (Ξ.length + 1)}
     (h1 : k.1 ≠ s + 1) :
@@ -410,16 +413,20 @@ lemma yb2ReplaceWs_def {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ
 def yb2ReplaceBb {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (bb : Fin Γ.length → Bool) (c₀ c₁ : Bool) : Fin Ξ.length → Bool := fun t ↦
   if t.1 = s then c₀ else if t.1 = s + 1 then c₁ else bb ⟨t.1, by omega⟩
+
 lemma yb2ReplaceBb_def {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) (s : ℕ)
     (bb : Fin Γ.length → Bool) (c₀ c₁ : Bool) (t : Fin Ξ.length) :
     yb2ReplaceBb hlen s bb c₀ c₁ t =
       if t.1 = s then c₀ else if t.1 = s + 1 then c₁ else bb ⟨t.1, by omega⟩ := (rfl)
+
 @[simp, grind =] theorem yb2ReplaceBb_zero {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 2 ≤ Ξ.length) (bb : Fin Γ.length → Bool) (c₀ c₁ : Bool) :
     yb2ReplaceBb hlen s bb c₀ c₁ ⟨s, by omega⟩ = c₀ := by simp [yb2ReplaceBb_def]
+
 @[simp, grind =] theorem yb2ReplaceBb_one {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (hs : s + 2 ≤ Ξ.length) (bb : Fin Γ.length → Bool) (c₀ c₁ : Bool) :
     yb2ReplaceBb hlen s bb c₀ c₁ ⟨s + 1, by omega⟩ = c₁ := by simp [yb2ReplaceBb_def]
+
 @[simp, grind =] theorem yb2ReplaceBb_of_ne {Γ Ξ : List ι} (hlen : Γ.length = Ξ.length) {s : ℕ}
     (bb : Fin Γ.length → Bool) (c₀ c₁ : Bool) {t : Fin Ξ.length}
     (h0 : t.1 ≠ s) (h1 : t.1 ≠ s + 1) :

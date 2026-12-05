@@ -41,6 +41,7 @@ private abbrev Space (d : ℕ) := EuclideanSpace ℝ (Fin d)
 section CutoffsAndKernelBounds
 
 private def stC1 : ℝ := sSup ((fun u : ℝ ↦ |deriv Real.smoothTransition u|) '' Set.Icc 0 1)
+
 private def stC2 : ℝ := sSup ((fun u : ℝ ↦ |deriv (deriv Real.smoothTransition) u|) '' Set.Icc 0 1)
 
 private lemma deriv_smoothTransition_zero_outside {u : ℝ} (hu : u < 0 ∨ 1 < u) :
@@ -84,6 +85,7 @@ private lemma abs_deriv_deriv_smoothTransition_le (u : ℝ) :
     · simp [(deriv_smoothTransition_zero_outside (Or.inr hu1)).2, h0]
 
 private lemma stC1_nonneg : 0 ≤ stC1 := (abs_nonneg _).trans (abs_deriv_smoothTransition_le 0)
+
 private lemma stC2_nonneg : 0 ≤ stC2 := (abs_nonneg _).trans (abs_deriv_deriv_smoothTransition_le 0)
 
 private def temporalCutoff (s : ℝ) : ℝ := Real.smoothTransition (8 * s + 7)
@@ -118,6 +120,7 @@ private lemma abs_deriv_temporalCutoff_le (s : ℝ) : |deriv temporalCutoff s| �
   exact mul_le_mul_of_nonneg_left (abs_deriv_smoothTransition_le _) (by norm_num)
 
 private def radialProfile (r : ℝ) : ℝ := 1 - Real.smoothTransition ((64 / 13) * (r - 9 / 16))
+
 private def spatialCutoff {d : ℕ} (y : Space d) : ℝ := radialProfile (‖y‖ ^ 2)
 
 private lemma contDiff_radialProfile {k : ℕ∞} : ContDiff ℝ k radialProfile :=

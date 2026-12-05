@@ -37,20 +37,24 @@ namespace Computability
 
 /-- Total number of vertices `(nv + 1) + nv * (3 * m + 1) + m` in Sipser's construction. -/
 def sipserNumVerts (nv m : ℕ) : ℕ := (nv + 1) + nv * (3 * m + 1) + m
+
 lemma sipserNumVerts_def (nv m : ℕ) :
     sipserNumVerts nv m = (nv + 1) + nv * (3 * m + 1) + m := rfl
 
 /-- Vertex index of separator `s_i` (`0 ≤ i ≤ nv`) in Sipser's construction. -/
 def sipserSepIdx (i : ℕ) : ℕ := i
+
 lemma sipserSepIdx_def (i : ℕ) : sipserSepIdx i = i := rfl
 
 /-- Vertex index of position `k` (`0 ≤ k ≤ 3 * m`) in variable row `i` (`0 ≤ i < nv`). -/
 def sipserRowIdx (nv m i k : ℕ) : ℕ := (nv + 1) + i * (3 * m + 1) + k
+
 lemma sipserRowIdx_def (nv m i k : ℕ) :
     sipserRowIdx nv m i k = (nv + 1) + i * (3 * m + 1) + k := rfl
 
 /-- Vertex index of clause gadget `c_j` (`0 ≤ j < m`) in Sipser's construction. -/
 def sipserClauseIdx (nv m j : ℕ) : ℕ := (nv + 1) + nv * (3 * m + 1) + j
+
 lemma sipserClauseIdx_def (nv m j : ℕ) :
     sipserClauseIdx nv m j = (nv + 1) + nv * (3 * m + 1) + j := rfl
 
@@ -210,8 +214,10 @@ lemma threeSATToDirHamST_def (Φ : ThreeSATInstance) :
 @[simp, grind =] lemma threeSATToDirHamST_numVertices (Φ : ThreeSATInstance) :
     (threeSATToDirHamST Φ).n =
       (Φ.numVars + 1) + Φ.numVars * (3 * Φ.clauses.length + 1) + Φ.clauses.length := rfl
+
 @[simp, grind =] lemma threeSATToDirHamST_source (Φ : ThreeSATInstance) :
     (threeSATToDirHamST Φ).source.1 = 0 := rfl
+
 @[simp, grind =] lemma threeSATToDirHamST_target (Φ : ThreeSATInstance) :
     (threeSATToDirHamST Φ).target.1 = Φ.numVars := rfl
 
@@ -609,10 +615,13 @@ private def sipserBlock (det : Bool) (a b c d : ℕ) : List ℕ :=
 
 private lemma sipserBlock_ne (det : Bool) (a b c d : ℕ) : sipserBlock det a b c d ≠ [] := by
   cases det <;> simp [sipserBlock]
+
 private lemma sipserBlock_head (det : Bool) (a b c d : ℕ) :
     (sipserBlock det a b c d).head (sipserBlock_ne det a b c d) = a := by cases det <;> rfl
+
 private lemma sipserBlock_getLast (det : Bool) (a b c d : ℕ) :
     (sipserBlock det a b c d).getLast (sipserBlock_ne det a b c d) = d := by cases det <;> rfl
+
 private lemma sipserBlock_length (det : Bool) (a b c d : ℕ) :
     (sipserBlock det a b c d).length = if det then 4 else 3 := by cases det <;> rfl
 
@@ -1203,43 +1212,54 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) :=
   computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt [Finite αΓ] {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (ple (padd hf (pconst 1)) hg).of_eq fun _ ↦
     Bool.eq_iff_iff.mpr (by simp only [decide_eq_true_eq]; omega)
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=

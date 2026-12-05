@@ -496,25 +496,42 @@ section Ops
 variable [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [Field k]
 
 instance instZero : Zero (RankOneHahn Γ k) := ⟨ofHahn 0⟩
+
 instance instOne : One (RankOneHahn Γ k) := ⟨ofHahn 1⟩
+
 instance instAdd : Add (RankOneHahn Γ k) := ⟨fun x y ↦ ofHahn (x.toHahn + y.toHahn)⟩
+
 instance instNeg : Neg (RankOneHahn Γ k) := ⟨fun x ↦ ofHahn (-x.toHahn)⟩
+
 instance instSub : Sub (RankOneHahn Γ k) := ⟨fun x y ↦ ofHahn (x.toHahn - y.toHahn)⟩
+
 instance instMul : Mul (RankOneHahn Γ k) := ⟨fun x y ↦ ofHahn (x.toHahn * y.toHahn)⟩
+
 noncomputable instance instInv : Inv (RankOneHahn Γ k) := ⟨fun x ↦ ofHahn x.toHahn⁻¹⟩
+
 noncomputable instance instDiv : Div (RankOneHahn Γ k) :=
   ⟨fun x y ↦ ofHahn (x.toHahn / y.toHahn)⟩
+
 instance instSMulNat : SMul ℕ (RankOneHahn Γ k) := ⟨fun n x ↦ ofHahn (n • x.toHahn)⟩
+
 instance instSMulInt : SMul ℤ (RankOneHahn Γ k) := ⟨fun n x ↦ ofHahn (n • x.toHahn)⟩
+
 noncomputable instance instSMulNNRat : SMul ℚ≥0 (RankOneHahn Γ k) :=
   ⟨fun q x ↦ ofHahn (q • x.toHahn)⟩
+
 noncomputable instance instSMulRat : SMul ℚ (RankOneHahn Γ k) :=
   ⟨fun q x ↦ ofHahn (q • x.toHahn)⟩
+
 instance instPowNat : Pow (RankOneHahn Γ k) ℕ := ⟨fun x n ↦ ofHahn (x.toHahn ^ n)⟩
+
 noncomputable instance instPowInt : Pow (RankOneHahn Γ k) ℤ := ⟨fun x n ↦ ofHahn (x.toHahn ^ n)⟩
+
 instance instNatCast : NatCast (RankOneHahn Γ k) := ⟨fun n ↦ ofHahn n⟩
+
 instance instIntCast : IntCast (RankOneHahn Γ k) := ⟨fun n ↦ ofHahn n⟩
+
 noncomputable instance instNNRatCast : NNRatCast (RankOneHahn Γ k) := ⟨fun q ↦ ofHahn q⟩
+
 noncomputable instance instRatCast : RatCast (RankOneHahn Γ k) := ⟨fun q ↦ ofHahn q⟩
 
 noncomputable instance instField : Field (RankOneHahn Γ k) :=

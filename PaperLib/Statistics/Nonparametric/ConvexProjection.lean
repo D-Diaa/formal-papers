@@ -190,12 +190,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Localized inner-product supremum `sup {⟪z, θ - θ₀⟫_ℝ | θ ∈ A ∩ closedBall θ₀ s}`. -/
 noncomputable def localizedInnerSup (A : Set H) (θ₀ : H) (s : ℝ) (z : H) : ℝ :=
   sSup ((fun θ ↦ ⟪z, θ - θ₀⟫_ℝ) '' (A ∩ Metric.closedBall θ₀ s))
+
 /-- Definitional unfolding of `Optimization.localizedInnerSup`. -/
 theorem localizedInnerSup_def (A : Set H) (θ₀ : H) (s : ℝ) (z : H) :
     localizedInnerSup A θ₀ s z =
       sSup ((fun θ ↦ ⟪z, θ - θ₀⟫_ℝ) '' (A ∩ Metric.closedBall θ₀ s)) := rfl
+
 @[simp, grind =] theorem localizedInnerSup_empty (θ₀ : H) (s : ℝ) (z : H) :
     localizedInnerSup (∅ : Set H) θ₀ s z = 0 := by simp [localizedInnerSup_def]
+
 @[simp, grind =] theorem localizedInnerSup_zero_right (A : Set H) (θ₀ : H) (s : ℝ) :
     localizedInnerSup A θ₀ s 0 = 0 := by
   rw [localizedInnerSup_def]
@@ -216,16 +219,19 @@ private lemma inner_sub_le_mul_norm_of_mem_closedBall {θ₀ θ : H} {s : ℝ}
 theorem bddAbove_image_inner_inter_closedBall (A : Set H) (θ₀ : H) {s : ℝ} (_hs : 0 ≤ s) (z : H) :
     BddAbove ((fun θ ↦ ⟪z, θ - θ₀⟫_ℝ) '' (A ∩ Metric.closedBall θ₀ s)) :=
   ⟨s * ‖z‖, by rintro _ ⟨θ, ⟨_, hb⟩, rfl⟩; exact inner_sub_le_mul_norm_of_mem_closedBall hb z⟩
+
 /-- Every `θ ∈ A` with `‖θ - θ₀‖ ≤ s` (`0 ≤ s`) satisfies `⟪z, θ - θ₀⟫_ℝ ≤ localizedInnerSup`. -/
 theorem inner_sub_le_localizedInnerSup {A : Set H} {θ₀ θ : H} {s : ℝ} (hs : 0 ≤ s) (hθ : θ ∈ A)
     (hdist : ‖θ - θ₀‖ ≤ s) (z : H) : ⟪z, θ - θ₀⟫_ℝ ≤ localizedInnerSup A θ₀ s z :=
   le_csSup (bddAbove_image_inner_inter_closedBall A θ₀ hs z)
     ⟨θ, ⟨hθ, by rwa [Metric.mem_closedBall, dist_eq_norm]⟩, rfl⟩
+
 /-- When `θ₀ ∈ A` and `0 ≤ s`, `localizedInnerSup A θ₀ s z` is nonnegative. -/
 theorem localizedInnerSup_nonneg {A : Set H} {θ₀ : H} (hθ₀ : θ₀ ∈ A) {s : ℝ} (hs : 0 ≤ s)
     (z : H) : 0 ≤ localizedInnerSup A θ₀ s z := by
   have h0 : ‖θ₀ - θ₀‖ ≤ s := by rw [sub_self, norm_zero]; exact hs
   simpa only [sub_self, inner_zero_right] using inner_sub_le_localizedInnerSup hs hθ₀ h0 z
+
 /-- Cauchy–Schwarz upper bound `localizedInnerSup A θ₀ s z ≤ s * ‖z‖` for `0 ≤ s`. -/
 theorem localizedInnerSup_le_mul_norm (A : Set H) (θ₀ : H) {s : ℝ} (hs : 0 ≤ s) (z : H) :
     localizedInnerSup A θ₀ s z ≤ s * ‖z‖ := by
@@ -234,6 +240,7 @@ theorem localizedInnerSup_le_mul_norm (A : Set H) (θ₀ : H) {s : ℝ} (hs : 0 
   · simp only [he, image_empty, Real.sSup_empty]; positivity
   · exact csSup_le (hne.image _) (by rintro _ ⟨θ, ⟨_, hb⟩, rfl⟩; exact
       inner_sub_le_mul_norm_of_mem_closedBall hb z)
+
 /-- Set-inclusion monotonicity of `localizedInnerSup` when `θ₀ ∈ A ⊆ B` and `0 ≤ s`. -/
 theorem localizedInnerSup_mono_set {A B : Set H} {θ₀ : H} {s : ℝ} (hs : 0 ≤ s) (hAB : A ⊆ B)
     (hθ₀ : θ₀ ∈ A) (z : H) : localizedInnerSup A θ₀ s z ≤ localizedInnerSup B θ₀ s z :=
@@ -259,6 +266,7 @@ theorem lipschitzWith_localizedInnerSup (A : Set H) (θ₀ : H) {s : ℝ} (hs : 
         show ⟪w₁, θ - θ₀⟫_ℝ = ⟪w₂, θ - θ₀⟫_ℝ + ⟪w₁ - w₂, θ - θ₀⟫_ℝ by
           rw [← inner_add_left, add_sub_cancel]]
     exact abs_sub_le_iff.mpr ⟨hsub z₁ z₂, by simpa [norm_sub_rev] using hsub z₂ z₁⟩
+
 /-- Continuity of `z ↦ localizedInnerSup A θ₀ s z` for `0 ≤ s`. -/
 theorem continuous_localizedInnerSup (A : Set H) (θ₀ : H) {s : ℝ} (hs : 0 ≤ s) :
     Continuous (localizedInnerSup A θ₀ s) := (lipschitzWith_localizedInnerSup A θ₀ hs).continuous
@@ -320,6 +328,7 @@ theorem norm_metricProj_add_sub_sq_le_of_localizedInnerSup_le {K : Set H} (hne :
       ‖μstar - metricProj K μstar‖ ^ 2 + (3 / 2 : ℝ) * s ^ 2 + 2 * u ^ 2 :=
   norm_metricProj_add_sub_sq_le_of_localizedInnerSup_le_of_mem hclosed hconv
     (metricProj_mem hne hclosed hconv μstar) μstar z hs hu hloc
+
 /-- Maximum-envelope corollary of `norm_metricProj_add_sub_sq_le_of_localizedInnerSup_le`. -/
 theorem norm_metricProj_add_sub_sq_le_max_of_localizedInnerSup_le {K : Set H} (hne : K.Nonempty)
     (hclosed : IsClosed K) (hconv : Convex ℝ K) (μstar z : H) {s u : ℝ} (hs : 0 < s) (hu : 0 ≤ u)

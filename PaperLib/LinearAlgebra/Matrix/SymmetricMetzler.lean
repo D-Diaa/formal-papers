@@ -89,15 +89,19 @@ On any `Subsingleton` index type (`1 × 1`), this holds automatically via reflex
 @[expose]
 def OffDiagConnected (L : Matrix ι ι R) : Prop :=
   ∀ i j : ι, Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < L a b) i j
+
 theorem offDiagConnected_def (L : Matrix ι ι R) :
     OffDiagConnected L ↔
       ∀ i j : ι, Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < L a b) i j := Iff.rfl
+
 @[grind =] theorem offDiagConnected_iff {L : Matrix ι ι R} :
     OffDiagConnected L ↔
       ∀ i j : ι, Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ 0 < L a b) i j := Iff.rfl
+
 /-- Every square matrix on a `Subsingleton` index type is off-diagonally connected. -/
 theorem OffDiagConnected.of_subsingleton [Subsingleton ι] (L : Matrix ι ι R) :
     OffDiagConnected L := fun i j ↦ by rw [Subsingleton.elim i j]
+
 /-- Transposition preserves off-diagonal connectedness. -/
 theorem OffDiagConnected.transpose {L : Matrix ι ι R} (hL : OffDiagConnected L) :
     OffDiagConnected Lᵀ := fun i j ↦ by
@@ -107,6 +111,7 @@ theorem OffDiagConnected.transpose {L : Matrix ι ι R} (hL : OffDiagConnected L
   | @tail b c _ hbc ih =>
       exact Relation.ReflTransGen.head
         ⟨hbc.1.symm, by simpa [Matrix.transpose_apply] using hbc.2⟩ ih
+
 @[grind =] theorem offDiagConnected_transpose_iff {L : Matrix ι ι R} :
     OffDiagConnected Lᵀ ↔ OffDiagConnected L :=
   ⟨fun h ↦ by simpa using h.transpose, OffDiagConnected.transpose⟩
@@ -122,6 +127,7 @@ theorem offDiagConnected_add_diagonal_iff [DecidableEq ι] [AddZeroClass R]
       fun a b : ι ↦ a ≠ b ∧ 0 < L a b := by
     ext a b; exact and_congr_right fun hab ↦ by simp [hab]
   simp only [offDiagConnected_def, heq]
+
 /-- Adding a scalar multiple of the identity leaves `PaperLib.Matrix.OffDiagConnected` unchanged. -/
 theorem offDiagConnected_add_smul_one_iff [DecidableEq ι] [Semiring R]
     (L : Matrix ι ι R) (c : R) :
@@ -146,23 +152,30 @@ variable {ι R : Type*} [Preorder R] [Zero R]
 `OffDiagConnected L`. This handles `Unique ι` (`1 × 1` matrices) cleanly without vacuity. -/
 @[expose]
 def IsOffDiagIrreducible (L : Matrix ι ι R) : Prop := L.IsMetzler ∧ OffDiagConnected L
+
 theorem isOffDiagIrreducible_def (L : Matrix ι ι R) :
     IsOffDiagIrreducible L ↔ L.IsMetzler ∧ OffDiagConnected L := Iff.rfl
+
 @[simp, grind =] theorem isOffDiagIrreducible_iff {L : Matrix ι ι R} :
     IsOffDiagIrreducible L ↔ L.IsMetzler ∧ OffDiagConnected L := Iff.rfl
+
 /-- Extract `L.IsMetzler` from `IsOffDiagIrreducible L`. -/
 theorem IsOffDiagIrreducible.isMetzler {L : Matrix ι ι R} (hL : IsOffDiagIrreducible L) :
     L.IsMetzler := hL.1
+
 /-- Extract `OffDiagConnected L` from `IsOffDiagIrreducible L`. -/
 theorem IsOffDiagIrreducible.offDiagConnected {L : Matrix ι ι R} (hL : IsOffDiagIrreducible L) :
     OffDiagConnected L := hL.2
+
 /-- Every square matrix on a `Subsingleton` index type is off-diagonally irreducible. -/
 theorem IsOffDiagIrreducible.of_subsingleton [Subsingleton ι] (L : Matrix ι ι R) :
     IsOffDiagIrreducible L :=
   ⟨fun i j hij ↦ absurd (Subsingleton.elim i j) hij, OffDiagConnected.of_subsingleton L⟩
+
 /-- Transposition preserves off-diagonal irreducibility. -/
 theorem IsOffDiagIrreducible.transpose {L : Matrix ι ι R} (hL : IsOffDiagIrreducible L) :
     IsOffDiagIrreducible Lᵀ := ⟨hL.1.transpose, hL.2.transpose⟩
+
 @[grind =] theorem isOffDiagIrreducible_transpose_iff {L : Matrix ι ι R} :
     IsOffDiagIrreducible Lᵀ ↔ IsOffDiagIrreducible L :=
   ⟨fun h ↦ by simpa using h.transpose, IsOffDiagIrreducible.transpose⟩
@@ -176,6 +189,7 @@ theorem isOffDiagIrreducible_add_diagonal_iff [DecidableEq ι] [AddZeroClass R] 
     IsOffDiagIrreducible (L + Matrix.diagonal d) ↔ IsOffDiagIrreducible L := by
   rw [isOffDiagIrreducible_def, isOffDiagIrreducible_def, isMetzler_add_diagonal_iff,
     offDiagConnected_add_diagonal_iff]
+
 /-- Adding a scalar multiple of the identity leaves `PaperLib.Matrix.IsOffDiagIrreducible`
 unchanged. -/
 theorem isOffDiagIrreducible_add_smul_one_iff [DecidableEq ι] [Semiring R] [Preorder R]
@@ -251,15 +265,19 @@ variable {ι : Type*} [Fintype ι]
 /-- Positive diagonal shift margin `1 + ∑ i, max (-L i i) 0`, always `≥ 1 > 0`. -/
 @[expose]
 noncomputable def shiftNonnegMargin (L : Matrix ι ι ℝ) : ℝ := 1 + ∑ i : ι, max (-L i i) 0
+
 theorem shiftNonnegMargin_def (L : Matrix ι ι ℝ) :
     shiftNonnegMargin L = 1 + ∑ i : ι, max (-L i i) 0 := rfl
+
 /-- `PaperLib.Matrix.shiftNonnegMargin L` is always at least `1`. -/
 theorem one_le_shiftNonnegMargin (L : Matrix ι ι ℝ) : 1 ≤ shiftNonnegMargin L := by
   rw [shiftNonnegMargin_def]
   linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ le_max_right (-L i i) 0]
+
 /-- `PaperLib.Matrix.shiftNonnegMargin L` is always strictly positive. -/
 theorem shiftNonnegMargin_pos (L : Matrix ι ι ℝ) : 0 < shiftNonnegMargin L :=
   lt_of_lt_of_le zero_lt_one (one_le_shiftNonnegMargin L)
+
 /-- Shifting `L` by `s ≥ shiftNonnegMargin L` makes every diagonal entry at least `1`. -/
 theorem one_le_add_smul_one_diag [DecidableEq ι] {L : Matrix ι ι ℝ} {s : ℝ}
     (hs : shiftNonnegMargin L ≤ s) (i : ι) : 1 ≤ (L + s • (1 : Matrix ι ι ℝ)) i i := by
@@ -268,10 +286,12 @@ theorem one_le_add_smul_one_diag [DecidableEq ι] {L : Matrix ι ι ℝ} {s : �
   rw [shiftNonnegMargin_def] at hs
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
   linarith
+
 /-- Shifting `L` by `s ≥ shiftNonnegMargin L` makes every diagonal entry strictly positive. -/
 theorem diag_pos_of_shiftNonnegMargin_le [DecidableEq ι] {L : Matrix ι ι ℝ} {s : ℝ}
     (hs : shiftNonnegMargin L ≤ s) (i : ι) : 0 < (L + s • (1 : Matrix ι ι ℝ)) i i :=
   lt_of_lt_of_le zero_lt_one (one_le_add_smul_one_diag hs i)
+
 /-- Shifting a Metzler matrix `L` by `s ≥ shiftNonnegMargin L` yields an entrywise nonnegative
 matrix. -/
 theorem IsMetzler.isEntrywiseNonneg_add_smul_one [DecidableEq ι] {L : Matrix ι ι ℝ}
@@ -280,6 +300,7 @@ theorem IsMetzler.isEntrywiseNonneg_add_smul_one [DecidableEq ι] {L : Matrix ι
   by_cases hij : i = j
   · subst hij; exact (diag_pos_of_shiftNonnegMargin_le hs i).le
   · simpa [hij] using hL i j hij
+
 /-- Shifting an off-diagonally irreducible Metzler matrix `L` by `s ≥ shiftNonnegMargin L` yields
 an irreducible nonnegative matrix (`Matrix.IsIrreducible`). -/
 theorem IsOffDiagIrreducible.isIrreducible_add_smul_one [DecidableEq ι] {L : Matrix ι ι ℝ}
@@ -287,6 +308,7 @@ theorem IsOffDiagIrreducible.isIrreducible_add_smul_one [DecidableEq ι] {L : Ma
     (L + s • (1 : Matrix ι ι ℝ)).IsIrreducible :=
   IsOffDiagIrreducible.isIrreducible ((isOffDiagIrreducible_add_smul_one_iff L s).mpr hL)
     (IsMetzler.isEntrywiseNonneg_add_smul_one hL.isMetzler hs) (diag_pos_of_shiftNonnegMargin_le hs)
+
 /-- Shifting an off-diagonally irreducible Metzler matrix `L` by `s ≥ shiftNonnegMargin L` yields
 a primitive matrix (`Matrix.IsPrimitive`). -/
 theorem IsOffDiagIrreducible.isPrimitive_add_smul_one [DecidableEq ι] {L : Matrix ι ι ℝ}
@@ -308,6 +330,7 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def principalEigVal (L : Matrix ι ι ℝ) : ℝ :=
   let _ := Classical.decEq ι
   perronRoot (L + shiftNonnegMargin L • 1) - shiftNonnegMargin L
+
 theorem principalEigVal_def [DecidableEq ι] (L : Matrix ι ι ℝ) :
     principalEigVal L = perronRoot (L + shiftNonnegMargin L • 1) - shiftNonnegMargin L := by
   unfold principalEigVal; congr!
@@ -318,6 +341,7 @@ irreducible Metzler matrix `L`. -/
 noncomputable def principalEigVec (L : Matrix ι ι ℝ) : ι → ℝ :=
   let _ := Classical.decEq ι
   perronVec (L + shiftNonnegMargin L • 1)
+
 theorem principalEigVec_def [DecidableEq ι] (L : Matrix ι ι ℝ) :
     principalEigVec L = perronVec (L + shiftNonnegMargin L • 1) := by
   unfold principalEigVec; congr!
@@ -516,15 +540,18 @@ theorem principalEigVec_pos {L : Matrix ι ι ℝ} (hL : IsOffDiagIrreducible L)
   classical
   rw [principalEigVec_def]
   exact perronVec_pos (hL.isIrreducible_add_smul_one le_rfl) i
+
 /-- Every entry of `PaperLib.Matrix.principalEigVec L` is nonnegative when `L` is off-diagonally
 irreducible. -/
 theorem principalEigVec_nonneg {L : Matrix ι ι ℝ} (hL : IsOffDiagIrreducible L) (i : ι) :
     0 ≤ principalEigVec L i := (principalEigVec_pos hL i).le
+
 /-- On a nonempty finite type, `PaperLib.Matrix.principalEigVec L` is nonzero when `L` is
 off-diagonally irreducible. -/
 theorem principalEigVec_ne_zero [Nonempty ι] {L : Matrix ι ι ℝ} (hL : IsOffDiagIrreducible L) :
     principalEigVec L ≠ 0 := by
   obtain ⟨i₀⟩ := ‹Nonempty ι›; exact fun h ↦ (principalEigVec_pos hL i₀).ne' (congrFun h i₀)
+
 /-- On a nonempty finite type, `PaperLib.Matrix.principalEigVec L` has unit L2 norm when `L` is
 off-diagonally irreducible. -/
 @[grind =] theorem principalEigVec_dotProduct_self [Nonempty ι] {L : Matrix ι ι ℝ}
@@ -532,6 +559,7 @@ off-diagonally irreducible. -/
   classical
   rw [principalEigVec_def]
   exact perronVec_dotProduct_self (hL.isIrreducible_add_smul_one le_rfl)
+
 /-- `PaperLib.Matrix.principalEigVec L` is a right eigenvector of `L` for
 `PaperLib.Matrix.principalEigVal L` when `L` is off-diagonally irreducible. -/
 theorem mulVec_principalEigVec {L : Matrix ι ι ℝ} (hL : IsOffDiagIrreducible L) :
@@ -541,6 +569,7 @@ theorem mulVec_principalEigVec {L : Matrix ι ι ℝ} (hL : IsOffDiagIrreducible
   have hshift := mulVec_perronVec (hL.isIrreducible_add_smul_one le_rfl)
   rw [add_mulVec, smul_mulVec, one_mulVec] at hshift
   rw [sub_smul]; exact eq_sub_of_add_eq hshift
+
 /-- When `L` is symmetric and off-diagonally irreducible, `PaperLib.Matrix.principalEigVec L` is
 also a left eigenvector for `PaperLib.Matrix.principalEigVal L`. -/
 theorem vecMul_principalEigVec {L : Matrix ι ι ℝ} (hL : L.IsSymm)

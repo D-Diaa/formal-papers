@@ -223,42 +223,60 @@ lemma SeqLKTree.formulaBitSum_def (t : SeqLKTree ℕ) : t.formulaBitSum = match 
 
 @[simp, grind =] lemma SeqLKTree.nodeCount_premise {α : Type*} (φ : Formula α) :
     (SeqLKTree.premise φ).nodeCount = 1 := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_init {α : Type*} (φ : Formula α) :
     (SeqLKTree.init φ).nodeCount = 1 := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_botL {α : Type*} :
     (SeqLKTree.botL : SeqLKTree α).nodeCount = 1 := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_topR {α : Type*} :
     (SeqLKTree.topR : SeqLKTree α).nodeCount = 1 := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_weakL {α : Type*} (φ : Formula α) (t : SeqLKTree α) :
     (SeqLKTree.weakL φ t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_weakR {α : Type*} (φ : Formula α) (t : SeqLKTree α) :
     (SeqLKTree.weakR φ t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_contractL {α : Type*} (t : SeqLKTree α) :
     (SeqLKTree.contractL t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_contractR {α : Type*} (t : SeqLKTree α) :
     (SeqLKTree.contractR t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_focusL {α : Type*} (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.focusL k t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_focusR {α : Type*} (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.focusR k t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_moveFrontL {α : Type*} (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.moveFrontL k t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_moveFrontR {α : Type*} (k : ℕ) (t : SeqLKTree α) :
     (SeqLKTree.moveFrontR k t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_complL {α : Type*} (t : SeqLKTree α) :
     (SeqLKTree.complL t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_complR {α : Type*} (t : SeqLKTree α) :
     (SeqLKTree.complR t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_infL {α : Type*} (t : SeqLKTree α) :
     (SeqLKTree.infL t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_infR {α : Type*} (t₁ t₂ : SeqLKTree α) :
     (SeqLKTree.infR t₁ t₂).nodeCount = 1 + t₁.nodeCount + t₂.nodeCount := by
   rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_supL {α : Type*} (t₁ t₂ : SeqLKTree α) :
     (SeqLKTree.supL t₁ t₂).nodeCount = 1 + t₁.nodeCount + t₂.nodeCount := by
   rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_supR {α : Type*} (t : SeqLKTree α) :
     (SeqLKTree.supR t).nodeCount = 1 + t.nodeCount := by rw [SeqLKTree.nodeCount_def]
+
 @[simp, grind =] lemma SeqLKTree.nodeCount_cut {α : Type*} (φ : Formula α) (t₁ t₂ : SeqLKTree α) :
     (SeqLKTree.cut φ t₁ t₂).nodeCount = 1 + t₁.nodeCount + t₂.nodeCount := by
   rw [SeqLKTree.nodeCount_def]
@@ -266,55 +284,73 @@ lemma SeqLKTree.formulaBitSum_def (t : SeqLKTree ℕ) : t.formulaBitSum = match 
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_premise (φ : Formula ℕ) :
     (SeqLKTree.premise φ).formulaBitSum = (encodeFormula φ).length + 1 := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_init (φ : Formula ℕ) :
     (SeqLKTree.init φ).formulaBitSum = (encodeFormula φ).length + 1 := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_botL :
     (SeqLKTree.botL : SeqLKTree ℕ).formulaBitSum = 1 := by rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_topR :
     (SeqLKTree.topR : SeqLKTree ℕ).formulaBitSum = 1 := by rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_weakL (φ : Formula ℕ) (t : SeqLKTree ℕ) :
     (SeqLKTree.weakL φ t).formulaBitSum = (encodeFormula φ).length + 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_weakR (φ : Formula ℕ) (t : SeqLKTree ℕ) :
     (SeqLKTree.weakR φ t).formulaBitSum = (encodeFormula φ).length + 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_contractL (t : SeqLKTree ℕ) :
     (SeqLKTree.contractL t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_contractR (t : SeqLKTree ℕ) :
     (SeqLKTree.contractR t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_focusL (k : ℕ) (t : SeqLKTree ℕ) :
     (SeqLKTree.focusL k t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_focusR (k : ℕ) (t : SeqLKTree ℕ) :
     (SeqLKTree.focusR k t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_moveFrontL (k : ℕ) (t : SeqLKTree ℕ) :
     (SeqLKTree.moveFrontL k t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_moveFrontR (k : ℕ) (t : SeqLKTree ℕ) :
     (SeqLKTree.moveFrontR k t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_complL (t : SeqLKTree ℕ) :
     (SeqLKTree.complL t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_complR (t : SeqLKTree ℕ) :
     (SeqLKTree.complR t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_infL (t : SeqLKTree ℕ) :
     (SeqLKTree.infL t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_infR (t₁ t₂ : SeqLKTree ℕ) :
     (SeqLKTree.infR t₁ t₂).formulaBitSum = 1 + t₁.formulaBitSum + t₂.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_supL (t₁ t₂ : SeqLKTree ℕ) :
     (SeqLKTree.supL t₁ t₂).formulaBitSum = 1 + t₁.formulaBitSum + t₂.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_supR (t : SeqLKTree ℕ) :
     (SeqLKTree.supR t).formulaBitSum = 1 + t.formulaBitSum := by
   rw [SeqLKTree.formulaBitSum_def]
+
 @[simp, grind =] lemma SeqLKTree.formulaBitSum_cut (φ : Formula ℕ) (t₁ t₂ : SeqLKTree ℕ) :
     (SeqLKTree.cut φ t₁ t₂).formulaBitSum =
       (encodeFormula φ).length + 1 + t₁.formulaBitSum + t₂.formulaBitSum := by

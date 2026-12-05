@@ -347,21 +347,25 @@ of `Module.Dual k V`. -/
 def gkDual [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤) (πK : Representation k K V)
     (hcomp : IsGKCompatible AdK πK) : LieSubmodule k 𝔤 (Module.Dual k V) :=
   kFiniteLieSubmodule AdK πK.dual (isGKCompatible_dual hcomp)
+
 /-- Underlying `k`-submodule of `LieModule.gkDual`. -/
 @[simp] theorem toSubmodule_gkDual [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
     (gkDual AdK πK hcomp).toSubmodule = πK.dual.kFiniteSubmodule :=
   toSubmodule_kFiniteLieSubmodule AdK πK.dual (isGKCompatible_dual hcomp)
+
 /-- Membership in `LieModule.gkDual` means `K`-finiteness in `πK.dual`. -/
 @[simp, grind =] theorem mem_gkDual [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) {φ : Module.Dual k V} :
     φ ∈ gkDual AdK πK hcomp ↔ φ ∈ πK.dual.kFiniteSubmodule := by
   change φ ∈ (gkDual AdK πK hcomp).toSubmodule ↔ φ ∈ πK.dual.kFiniteSubmodule
   rw [toSubmodule_gkDual]
+
 /-- The canonical `K`-representation on the contragredient `(𝔤, K)`-module `gkDual`. -/
 def gkDualRep [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤) (πK : Representation k K V)
     (hcomp : IsGKCompatible AdK πK) : Representation k K (gkDual AdK πK hcomp) :=
   kFiniteRepresentation AdK πK.dual (isGKCompatible_dual hcomp)
+
 /-- Action of `LieModule.gkDualRep` evaluated on a vector `v : V`. -/
 @[simp] theorem gkDualRep_apply [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) (g : K)
@@ -370,11 +374,13 @@ def gkDualRep [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤) (πK : 
   have h := kFiniteRepresentation_apply AdK πK.dual (isGKCompatible_dual hcomp) g φ
   exact (congrArg (fun α : Module.Dual k V ↦ α v) h).trans
     (by simp [Representation.dual_apply, Module.Dual.transpose_apply])
+
 /-- The contragredient `(𝔤, K)`-module `gkDual` is `K`-finite. -/
 theorem isKFinite_gkDual [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
     IsKFinite (gkDualRep AdK πK hcomp) :=
   isKFinite_kFiniteRepresentation AdK πK.dual (isGKCompatible_dual hcomp)
+
 /-- The contragredient `(𝔤, K)`-module `gkDual` is `(𝔤, K)`-compatible. -/
 theorem isGKCompatible_gkDual [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK) :
@@ -592,6 +598,7 @@ noncomputable def gkBidualEquiv [FiniteDimensional k 𝔤] (AdK : Representation
   { LinearEquiv.ofBijective (gkBidualHom AdK πK hcomp hadm).toLinearMap
       (gkBidualHom_bijective AdK πK hcomp hadm) with
     map_lie' := (gkBidualHom AdK πK hcomp hadm).map_lie' }
+
 /-- Pointwise evaluation formula for `LieModule.gkBidualEquiv`. -/
 @[simp] theorem gkBidualEquiv_apply [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK)
@@ -599,6 +606,7 @@ noncomputable def gkBidualEquiv [FiniteDimensional k 𝔤] (AdK : Representation
     (v : V) (φ : gkDual AdK πK hcomp) :
     (gkBidualEquiv AdK πK hcomp hadm v).1 φ = φ.1 v := by
   simp [gkBidualEquiv, gkBidualHom]
+
 /-- `LieModule.gkBidualEquiv` intertwines the `K`-representations `πK` and `gkDualRep`. -/
 @[simp] theorem gkBidualEquiv_map_rep [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK)
@@ -607,11 +615,13 @@ noncomputable def gkBidualEquiv [FiniteDimensional k 𝔤] (AdK : Representation
     gkBidualEquiv AdK πK hcomp hadm (πK g v) =
       gkDualRep AdK (gkDualRep AdK πK hcomp) (isGKCompatible_gkDual AdK πK hcomp) g
         (gkBidualEquiv AdK πK hcomp hadm v) := by ext φ; simp
+
 /-- Center-finiteness passes to the contragredient `(𝔤, K)`-module `gkDual`. -/
 theorem isCenterFinite_gkDual_of_isCenterFinite [FiniteDimensional k 𝔤]
     (AdK : Representation k K 𝔤) (πK : Representation k K V) (hcomp : IsGKCompatible AdK πK)
     (h : IsCenterFinite k 𝔤 V) : IsCenterFinite k 𝔤 (gkDual AdK πK hcomp) :=
   isCenterFinite_lieSubmodule (isCenterFinite_dual h) (gkDual AdK πK hcomp)
+
 /-- The contragredient of a semisimple Harish-Chandra module is a Harish-Chandra module. -/
 theorem isHarishChandraModule_gkDual [FiniteDimensional k 𝔤] (AdK : Representation k K 𝔤)
     (πK : Representation k K V) [Representation.IsSemisimpleRepresentation πK]
@@ -631,9 +641,13 @@ open LieAlgebra Manifold TauCeti
 open scoped LieAlgebra Manifold
 
 private abbrev sl2 := SpecialLinear.sl (Fin 2) ℂ
+
 private noncomputable abbrev sl2Cartan := slTwoDiagonalCartan ℂ
+
 private noncomputable abbrev sl2Base := slTwoPositiveBase ℂ
+
 private noncomputable abbrev sl2PosRoots := posRoots (IsKilling.rootSystem sl2Cartan) sl2Base
+
 private noncomputable abbrev sl2Verma := VermaModule sl2Base (0 : Module.Dual ℂ sl2Cartan)
 
 @[instance_reducible]
@@ -649,10 +663,13 @@ private local instance instSlTwoPosRootsOrder : LinearOrder sl2PosRoots where
 
 private noncomputable def slTwoRootPosIdx : sl2PosRoots :=
   ⟨slTwoRootIndex ℂ, support_subset_posRoots _ _ slTwoRootIndex_mem_support⟩
+
 private lemma slTwoPosRoots_eq_idx (i : sl2PosRoots) : i = slTwoRootPosIdx :=
   instSlTwoPosRootsOrder.le_antisymm i slTwoRootPosIdx trivial trivial
+
 private noncomputable def slTwoVermaPBWBasis : Module.Basis (sl2PosRoots →₀ ℕ) ℂ sl2Verma :=
   vermaBasis sl2Base 0 (negativeNilradicalBasis sl2Cartan sl2Base)
+
 private lemma slTwoVerma_sum_repr (v : sl2Verma) :
     ∑ m ∈ (slTwoVermaPBWBasis.repr v).support,
       slTwoVermaPBWBasis.repr v m • slTwoVermaPBWBasis m = v :=
@@ -1234,17 +1251,20 @@ theorem slTwoVerma_isCenterFinite :
     ⟨vermaCentralCharacter (slTwoPositiveBase ℂ) 0 z, fun m ↦
       IsHighestWeightVector.representation_eq_vermaCentralCharacter_smul_of_lieSpan_eq_top
         (isHighestWeightVector_vermaGenerator _ _) (lieSpan_vermaGenerator_eq_top _ _) z m⟩
+
 /-- The `(sl₂(ℂ), SO(2))` Verma module `M(0)` is a Harish-Chandra `(sl₂(ℂ), SO(2))`-module. -/
 theorem slTwoVerma_isHarishChandraModule :
     IsHarishChandraModule slTwoCircleAd slTwoVermaCircleRep :=
   (isHarishChandraModule_iff slTwoCircleAd slTwoVermaCircleRep).mpr
     ⟨slTwoVerma_isGKCompatible, slTwoVerma_isKAdmissible, slTwoVerma_isCenterFinite⟩
+
 /-- The `(sl₂(ℂ), SO(2))` Verma module `M(0)` is an infinitesimal Harish-Chandra module. -/
 theorem slTwoVerma_isInfinitesimalHarishChandraModule :
     IsInfinitesimalHarishChandraModule slTwoCircleAd slTwoCircleLieHom slTwoVermaCircleRep :=
   (isInfinitesimalHarishChandraModule_iff slTwoCircleAd slTwoCircleLieHom
     slTwoVermaCircleRep).mpr
     ⟨slTwoVerma_isHarishChandraModule, slTwoVerma_isInfinitesimalGKCompatible⟩
+
 /-- The `(sl₂(ℂ), SO(2))` Verma module `M(0)` is genuinely infinite-dimensional over `ℂ`. -/
 theorem slTwoVerma_not_finiteDimensional :
     ¬ FiniteDimensional ℂ

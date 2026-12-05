@@ -55,32 +55,40 @@ open scoped Topology
 private lemma tendsto_sinh_atTop : Tendsto Real.sinh atTop atTop := tendsto_atTop_mono' atTop
   (by filter_upwards [eventually_ge_atTop 0] with x hx; exact Real.self_le_sinh_iff.mpr hx)
   tendsto_id
+
 private lemma tendsto_coth_atTop :
     Tendsto (fun r : ℝ ↦ Real.cosh r / Real.sinh r) atTop (𝓝 1) := by
   simpa [Real.tanh_eq_sinh_div_cosh] using (Real.tendsto_tanh_atTop.inv₀ one_ne_zero)
+
 private lemma cast_sub_one_pos {n : ℕ} (hn : 2 ≤ n) : (0 : ℝ) < (n : ℝ) - 1 := by
   have : (2 : ℝ) ≤ n := by exact_mod_cast hn
   linarith
+
 private lemma cast_sub_three_pos {n : ℕ} (hn : 4 ≤ n) : (0 : ℝ) < (n : ℝ) - 3 := by
   have : (4 : ℝ) ≤ n := by exact_mod_cast hn
   linarith
+
 private lemma cast_sub_one {n : ℕ} (hn : 1 ≤ n) : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
   rw [Nat.cast_sub hn, Nat.cast_one]
+
 private lemma hasDerivAt_integral_sinh_pow (k : ℕ) (r : ℝ) :
     HasDerivAt (fun x ↦ ∫ t in (0 : ℝ)..x, Real.sinh t ^ k) (Real.sinh r ^ k) r :=
   intervalIntegral.integral_hasDerivAt_right
     ((by fun_prop : Continuous fun t : ℝ ↦ Real.sinh t ^ k).intervalIntegrable 0 r)
     ((by fun_prop : Continuous fun t : ℝ ↦ Real.sinh t ^ k).stronglyMeasurableAtFilter volume _)
     ((by fun_prop : Continuous fun t : ℝ ↦ Real.sinh t ^ k).continuousAt)
+
 private lemma hasDerivAt_sinh_pow (k : ℕ) (r : ℝ) :
     HasDerivAt (fun x ↦ Real.sinh x ^ k) ((k : ℝ) * Real.sinh r ^ (k - 1) * Real.cosh r) r :=
   (Real.hasDerivAt_sinh r).pow k
+
 private lemma integral_sinh_pow_pos (k : ℕ) {r : ℝ} (hr : 0 < r) :
     0 < ∫ t in (0 : ℝ)..r, Real.sinh t ^ k :=
   intervalIntegral.integral_pos hr
     (by fun_prop : Continuous fun t : ℝ ↦ Real.sinh t ^ k).continuousOn
     (fun _ ht ↦ pow_nonneg (Real.sinh_nonneg_iff.mpr ht.1.le) k)
     ⟨r, ⟨hr.le, le_rfl⟩, pow_pos (Real.sinh_pos_iff.mpr hr) k⟩
+
 private lemma sinh_pow_succ_sub_one {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
     Real.sinh x ^ n = Real.sinh x ^ (n - 1) * Real.sinh x := by
   rw [← pow_succ, Nat.sub_add_cancel hn]
@@ -90,14 +98,19 @@ private lemma sinh_pow_succ_sub_one {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
 /-- Surface area $|S(r)| = \omega_{n-1} \sinh^{n-1} r$ of a geodesic sphere in $\mathbb{H}^n$. -/
 noncomputable def hypSphereArea (n : ℕ) (r : ℝ) : ℝ :=
   unitSphereArea (n - 1) * Real.sinh r ^ (n - 1)
+
 theorem hypSphereArea_def (n : ℕ) (r : ℝ) :
     hypSphereArea n r = unitSphereArea (n - 1) * Real.sinh r ^ (n - 1) := rfl
+
 @[simp, grind =] theorem hypSphereArea_zero {n : ℕ} (hn : 2 ≤ n) : hypSphereArea n 0 = 0 := by
   rw [hypSphereArea_def, Real.sinh_zero, zero_pow (by omega), mul_zero]
+
 theorem hypSphereArea_pos (n : ℕ) {r : ℝ} (hr : 0 < r) : 0 < hypSphereArea n r :=
   mul_pos (unitSphereArea_pos (n - 1)) (pow_pos (Real.sinh_pos_iff.mpr hr) _)
+
 theorem hypSphereArea_nonneg (n : ℕ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ hypSphereArea n r :=
   mul_nonneg (unitSphereArea_pos (n - 1)).le (pow_nonneg (Real.sinh_nonneg_iff.mpr hr) _)
+
 theorem continuous_hypSphereArea (n : ℕ) : Continuous (hypSphereArea n) := by
   change Continuous fun r ↦ unitSphereArea (n - 1) * Real.sinh r ^ (n - 1); fun_prop
 
@@ -114,6 +127,7 @@ theorem strictMonoOn_hypSphereArea {n : ℕ} (hn : 2 ≤ n) :
     StrictMonoOn (hypSphereArea n) (Ici 0) := fun _ hr₁ _ _ hlt ↦ mul_lt_mul_of_pos_left
   (pow_lt_pow_left₀ (Real.sinh_strictMono hlt) (Real.sinh_nonneg_iff.mpr hr₁) (by omega))
   (unitSphereArea_pos (n - 1))
+
 theorem tendsto_hypSphereArea_atTop {n : ℕ} (hn : 2 ≤ n) :
     Tendsto (hypSphereArea n) atTop atTop :=
   ((tendsto_pow_atTop (by omega : n - 1 ≠ 0)).comp tendsto_sinh_atTop).const_mul_atTop
@@ -133,10 +147,13 @@ theorem exists_hypSphereArea_eq {n : ℕ} (hn : 2 ≤ n) {y : ℝ} (hy : 0 ≤ y
 /-- Volume $|B(r)| = \omega_{n-1} \int_0^r \sinh^{n-1} t \, dt$ in $\mathbb{H}^n$. -/
 noncomputable def hypBallVolume (n : ℕ) (r : ℝ) : ℝ :=
   hypBallQuermass (unitSphereArea (n - 1)) (n - 1) 0 r
+
 theorem hypBallVolume_def (n : ℕ) (r : ℝ) :
     hypBallVolume n r = hypBallQuermass (unitSphereArea (n - 1)) (n - 1) 0 r := rfl
+
 @[simp, grind =] theorem hypBallVolume_zero (n : ℕ) : hypBallVolume n 0 = 0 := by
   simp [hypBallVolume_def]
+
 theorem hypBallVolume_eq_integral (n : ℕ) (r : ℝ) :
     hypBallVolume n r = unitSphereArea (n - 1) * ∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - 1) := by
   simp [hypBallVolume_def, hypBallQuermass_def]
@@ -146,14 +163,19 @@ theorem hasDerivAt_hypBallVolume (n : ℕ) (r : ℝ) :
     HasDerivAt (hypBallVolume n) (hypSphereArea n r) r := by
   have h := hasDerivAt_hypBallQuermass (unitSphereArea (n - 1)) (n - 1) 0 r
   simp only [Nat.sub_zero, pow_zero, mul_one] at h; exact h
+
 theorem strictMonoOn_hypBallVolume (n : ℕ) : StrictMonoOn (hypBallVolume n) (Ici 0) :=
   strictMonoOn_hypBallQuermass (unitSphereArea_pos (n - 1)) (n - 1) 0
+
 theorem hypBallVolume_pos (n : ℕ) {r : ℝ} (hr : 0 < r) : 0 < hypBallVolume n r :=
   hypBallQuermass_pos (unitSphereArea_pos (n - 1)) (n - 1) 0 hr
+
 theorem hypBallVolume_nonneg (n : ℕ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ hypBallVolume n r :=
   hypBallQuermass_nonneg (unitSphereArea_pos (n - 1)) (n - 1) 0 hr
+
 theorem tendsto_hypBallVolume_atTop (n : ℕ) : Tendsto (hypBallVolume n) atTop atTop :=
   hypBallQuermass_tendsto_atTop (unitSphereArea_pos (n - 1)) (n - 1) 0
+
 theorem exists_hypBallVolume_eq (n : ℕ) {y : ℝ} (hy : 0 ≤ y) :
     ∃! r : ℝ, 0 ≤ r ∧ hypBallVolume n r = y :=
   exists_hypBallQuermass_eq (unitSphereArea_pos (n - 1)) (n - 1) 0 hy
@@ -161,22 +183,28 @@ theorem exists_hypBallVolume_eq (n : ℕ) {y : ℝ} (hy : 0 ≤ y) :
 /-- Inverse volume-radius function $I_0^{-1}(v)$ on `[0, ∞)`, extended by `0` for `v < 0`. -/
 noncomputable def hypBallRadiusOfVolume (n : ℕ) (v : ℝ) : ℝ :=
   if hv : 0 ≤ v then Classical.choose (exists_hypBallVolume_eq n hv).exists else 0
+
 theorem hypBallRadiusOfVolume_def (n : ℕ) (v : ℝ) : hypBallRadiusOfVolume n v =
     if hv : 0 ≤ v then Classical.choose (exists_hypBallVolume_eq n hv).exists else 0 := rfl
+
 theorem hypBallRadiusOfVolume_nonneg (n : ℕ) (v : ℝ) : 0 ≤ hypBallRadiusOfVolume n v := by
   rw [hypBallRadiusOfVolume_def]; split_ifs with hv
   · exact (Classical.choose_spec (exists_hypBallVolume_eq n hv).exists).1
   · exact le_rfl
+
 theorem hypBallVolume_hypBallRadiusOfVolume (n : ℕ) {v : ℝ} (hv : 0 ≤ v) :
     hypBallVolume n (hypBallRadiusOfVolume n v) = v := by
   rw [hypBallRadiusOfVolume_def, dite_eq_left hv]
   exact (Classical.choose_spec (exists_hypBallVolume_eq n hv).exists).2
+
 theorem hypBallRadiusOfVolume_hypBallVolume (n : ℕ) {r : ℝ} (hr : 0 ≤ r) :
     hypBallRadiusOfVolume n (hypBallVolume n r) = r :=
   (strictMonoOn_hypBallVolume n).injOn (hypBallRadiusOfVolume_nonneg n _) hr
     (hypBallVolume_hypBallRadiusOfVolume n (hypBallVolume_nonneg n hr))
+
 @[simp] theorem hypBallRadiusOfVolume_zero (n : ℕ) : hypBallRadiusOfVolume n 0 = 0 := by
   simpa only [hypBallVolume_zero] using hypBallRadiusOfVolume_hypBallVolume n le_rfl
+
 theorem strictMonoOn_hypBallRadiusOfVolume (n : ℕ) :
     StrictMonoOn (hypBallRadiusOfVolume n) (Ici 0) := fun v₁ hv₁ v₂ hv₂ hlt ↦ by
   rw [← (strictMonoOn_hypBallVolume n).lt_iff_lt (hypBallRadiusOfVolume_nonneg n v₁)
@@ -187,30 +215,37 @@ theorem strictMonoOn_hypBallRadiusOfVolume (n : ℕ) :
 /-- Inverse area-radius function $I_1^{-1}(a)$ for `2 ≤ n` and `0 ≤ a`, extended by `0`. -/
 noncomputable def hypBallRadiusOfArea (n : ℕ) (a : ℝ) : ℝ :=
   if h : 2 ≤ n ∧ 0 ≤ a then Classical.choose (exists_hypSphereArea_eq h.1 h.2).exists else 0
+
 theorem hypBallRadiusOfArea_def (n : ℕ) (a : ℝ) : hypBallRadiusOfArea n a =
     if h : 2 ≤ n ∧ 0 ≤ a then Classical.choose (exists_hypSphereArea_eq h.1 h.2).exists else 0 :=
   rfl
+
 theorem hypBallRadiusOfArea_nonneg (n : ℕ) (a : ℝ) : 0 ≤ hypBallRadiusOfArea n a := by
   rw [hypBallRadiusOfArea_def]; split_ifs with h
   · exact (Classical.choose_spec (exists_hypSphereArea_eq h.1 h.2).exists).1
   · exact le_rfl
+
 theorem hypSphereArea_hypBallRadiusOfArea {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : 0 ≤ a) :
     hypSphereArea n (hypBallRadiusOfArea n a) = a := by
   rw [hypBallRadiusOfArea_def, dite_eq_left ⟨hn, ha⟩]
   exact (Classical.choose_spec (exists_hypSphereArea_eq hn ha).exists).2
+
 theorem hypBallRadiusOfArea_hypSphereArea {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypBallRadiusOfArea n (hypSphereArea n r) = r :=
   (strictMonoOn_hypSphereArea hn).injOn (hypBallRadiusOfArea_nonneg n _) hr
     (hypSphereArea_hypBallRadiusOfArea hn (hypSphereArea_nonneg n hr))
+
 @[simp] theorem hypBallRadiusOfArea_zero {n : ℕ} (hn : 2 ≤ n) :
     hypBallRadiusOfArea n 0 = 0 := by
   simpa only [hypSphereArea_zero hn] using hypBallRadiusOfArea_hypSphereArea hn le_rfl
+
 theorem strictMonoOn_hypBallRadiusOfArea {n : ℕ} (hn : 2 ≤ n) :
     StrictMonoOn (hypBallRadiusOfArea n) (Ici 0) := fun a₁ ha₁ a₂ ha₂ hlt ↦ by
   rw [← (strictMonoOn_hypSphereArea hn).lt_iff_lt (hypBallRadiusOfArea_nonneg n a₁)
     (hypBallRadiusOfArea_nonneg n a₂), hypSphereArea_hypBallRadiusOfArea hn ha₁,
     hypSphereArea_hypBallRadiusOfArea hn ha₂]
   exact hlt
+
 theorem tendsto_hypBallRadiusOfArea_atTop {n : ℕ} (hn : 2 ≤ n) :
     Tendsto (hypBallRadiusOfArea n) atTop atTop := by
   refine tendsto_atTop_atTop.mpr fun R ↦ ⟨hypSphereArea n (max R 0), fun a ha ↦ ?_⟩
@@ -225,26 +260,33 @@ theorem tendsto_hypBallRadiusOfArea_atTop {n : ℕ} (hn : 2 ≤ n) :
 $g_n(0) = 0$. -/
 noncomputable def hypVolAreaRatio (n : ℕ) (r : ℝ) : ℝ :=
   if r = 0 then 0 else (∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - 1)) / Real.sinh r ^ (n - 1)
+
 theorem hypVolAreaRatio_def (n : ℕ) (r : ℝ) : hypVolAreaRatio n r =
     if r = 0 then 0 else
       (∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - 1)) / Real.sinh r ^ (n - 1) := rfl
+
 @[simp, grind =] theorem hypVolAreaRatio_zero (n : ℕ) : hypVolAreaRatio n 0 = 0 := by
   simp [hypVolAreaRatio_def]
+
 theorem hypVolAreaRatio_of_ne_zero (n : ℕ) {r : ℝ} (hr : r ≠ 0) : hypVolAreaRatio n r =
     (∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - 1)) / Real.sinh r ^ (n - 1) := by
   rw [hypVolAreaRatio_def, ite_eq_right hr]
+
 theorem hypVolAreaRatio_eq_div_of_ge_two {n : ℕ} (hn : 2 ≤ n) (r : ℝ) : hypVolAreaRatio n r =
     (∫ t in (0 : ℝ)..r, Real.sinh t ^ (n - 1)) / Real.sinh r ^ (n - 1) := by
   by_cases hr : r = 0
   · subst hr; simp [zero_pow (by omega : n - 1 ≠ 0)]
   · exact hypVolAreaRatio_of_ne_zero n hr
+
 theorem hypVolAreaRatio_eq_hypBallVolume_div_hypSphereArea (n : ℕ) {r : ℝ} (hr : 0 < r) :
     hypVolAreaRatio n r = hypBallVolume n r / hypSphereArea n r := by
   rw [hypVolAreaRatio_of_ne_zero n hr.ne', hypBallVolume_eq_integral, hypSphereArea_def,
     mul_div_mul_left _ _ (unitSphereArea_pos (n - 1)).ne']
+
 theorem hypVolAreaRatio_pos (n : ℕ) {r : ℝ} (hr : 0 < r) : 0 < hypVolAreaRatio n r := by
   rw [hypVolAreaRatio_of_ne_zero n hr.ne']
   exact div_pos (integral_sinh_pow_pos (n - 1) hr) (pow_pos (Real.sinh_pos_iff.mpr hr) _)
+
 theorem hypVolAreaRatio_nonneg (n : ℕ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ hypVolAreaRatio n r :=
   hr.eq_or_lt.elim (fun h ↦ by simp [← h]) fun h ↦ (hypVolAreaRatio_pos n h).le
 
@@ -271,11 +313,14 @@ theorem hypVolAreaRatio_neg (n : ℕ) (r : ℝ) :
 noncomputable def hypVolAreaRatioDeriv (n : ℕ) (r : ℝ) : ℝ :=
   if r = 0 then 1 / (n : ℝ)
   else 1 - ((n : ℝ) - 1) * Real.cosh r * hypVolAreaRatio n r / Real.sinh r
+
 theorem hypVolAreaRatioDeriv_def (n : ℕ) (r : ℝ) : hypVolAreaRatioDeriv n r =
     if r = 0 then 1 / (n : ℝ)
     else 1 - ((n : ℝ) - 1) * Real.cosh r * hypVolAreaRatio n r / Real.sinh r := rfl
+
 @[simp, grind =] theorem hypVolAreaRatioDeriv_zero (n : ℕ) :
     hypVolAreaRatioDeriv n 0 = 1 / (n : ℝ) := by simp [hypVolAreaRatioDeriv_def]
+
 theorem hypVolAreaRatioDeriv_of_ne_zero (n : ℕ) {r : ℝ} (hr : r ≠ 0) :
     hypVolAreaRatioDeriv n r =
       1 - ((n : ℝ) - 1) * Real.cosh r * hypVolAreaRatio n r / Real.sinh r := by
@@ -289,6 +334,7 @@ theorem sinh_pow_mul_hypVolAreaRatio (n : ℕ) (r : ℝ) :
   · subst hr; simp
   · rw [hypVolAreaRatio_of_ne_zero n hr,
       mul_div_cancel₀ _ (pow_ne_zero _ (Real.sinh_ne_zero.mpr hr))]
+
 theorem hasDerivAt_sinh_pow_mul_hypVolAreaRatio (n : ℕ) (r : ℝ) : HasDerivAt
     (fun s ↦ Real.sinh s ^ (n - 1) * hypVolAreaRatio n s) (Real.sinh r ^ (n - 1)) r := by
   rw [show (fun s ↦ Real.sinh s ^ (n - 1) * hypVolAreaRatio n s) =
@@ -356,6 +402,7 @@ theorem tendsto_hypVolAreaRatio_div_sinh_zero {n : ℕ} (hn : 1 ≤ n) :
     · simpa [hypVolAreaRatio_neg, Real.sinh_neg, neg_div_neg_eq] using
         (hypVolAreaRatio_div_sinh_bounds hn (neg_pos.mpr hlt)).2
     · exact (hypVolAreaRatio_div_sinh_bounds hn hgt).2
+
 theorem tendsto_hypVolAreaRatio_div_sinh_nhdsWithin_zero {n : ℕ} (hn : 1 ≤ n) :
     Tendsto (fun r ↦ hypVolAreaRatio n r / Real.sinh r) (𝓝[>] 0) (𝓝 (1 / (n : ℝ))) :=
   (tendsto_hypVolAreaRatio_div_sinh_zero hn).mono_left
@@ -388,6 +435,7 @@ theorem hasDerivAt_hypVolAreaRatio {n : ℕ} (hn : 1 ≤ n) (r : ℝ) :
         field_simp [Real.sinh_ne_zero.mpr hr, hsp]; rw [hsplit]; ring
     refine hderiv_at.congr_of_eventuallyEq ?_
     filter_upwards [isOpen_ne.mem_nhds hr] with x hx; exact hypVolAreaRatio_of_ne_zero n hx
+
 theorem continuous_hypVolAreaRatio {n : ℕ} (hn : 1 ≤ n) : Continuous (hypVolAreaRatio n) :=
   Differentiable.continuous fun r ↦ (hasDerivAt_hypVolAreaRatio hn r).differentiableAt
 
@@ -416,6 +464,7 @@ theorem continuous_hypVolAreaRatioDeriv {n : ℕ} (hn : 1 ≤ n) :
     refine hcont.congr ?_
     filter_upwards [isOpen_ne.mem_nhds hr] with x hx
     exact (hypVolAreaRatioDeriv_of_ne_zero n hx).symm
+
 theorem tendsto_hypVolAreaRatioDeriv_nhdsWithin_zero {n : ℕ} (hn : 1 ≤ n) :
     Tendsto (hypVolAreaRatioDeriv n) (𝓝[>] 0) (𝓝 (1 / (n : ℝ))) := by
   simpa [hypVolAreaRatioDeriv_zero] using
@@ -433,6 +482,7 @@ private lemma lower_of_deriv_nonneg {n : ℕ} (hn : 2 ≤ n) (G D : ℝ → ℝ)
   dsimp only at hge
   rw [Real.sinh_zero, zero_pow (by omega : n - 1 ≠ 0), zero_mul, zero_mul, sub_zero] at hge
   exact le_of_mul_le_mul_left (sub_nonneg.mp hge) (pow_pos (Real.sinh_pos_iff.mpr hr) _)
+
 private lemma upper_of_deriv_neg {n : ℕ} (hn : 2 ≤ n) (G D : ℝ → ℝ) {r : ℝ} (hr : 0 < r)
     (hderiv : ∀ s ∈ Icc 0 r, HasDerivAt (fun x ↦
       Real.sinh x ^ (n - 1) * hypVolAreaRatio n x - Real.sinh x ^ (n - 1) * G x) (D s) s)
@@ -472,6 +522,7 @@ theorem sinh_div_add_one_le_hypVolAreaRatio {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (
     exact div_nonneg
       (mul_nonneg (mul_nonneg hn2 (pow_nonneg (Real.sinh_nonneg_iff.mpr hs.1.le) _))
         (sub_nonneg.mpr (Real.one_le_cosh s))) (sq_nonneg _)
+
 theorem hypVolAreaRatioDeriv_le_div_sinh {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 < r) :
     hypVolAreaRatioDeriv n r ≤ hypVolAreaRatio n r / Real.sinh r := by
   have hden_pos : 0 < ((n : ℝ) - 1) * Real.cosh r + 1 := by
@@ -480,6 +531,7 @@ theorem hypVolAreaRatioDeriv_le_div_sinh {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr 
   rw [hypVolAreaRatioDeriv_of_ne_zero n hr.ne', sub_le_iff_le_add, ← add_div,
     le_div_iff₀ (Real.sinh_pos_iff.mpr hr)]
   linarith
+
 theorem hypVolAreaRatioDeriv_sq_le_div_sinh_sq {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 < r)
     (hderiv_nn : 0 ≤ hypVolAreaRatioDeriv n r) :
     hypVolAreaRatioDeriv n r ^ 2 ≤ hypVolAreaRatio n r ^ 2 / Real.sinh r ^ 2 := by
@@ -525,6 +577,7 @@ theorem hasDerivAt_hypVolAreaRatio_mul_one_add_deriv {n : ℕ} (hn : 1 ≤ n) {r
     ((hasDerivAt_const r 1).add (hasDerivAt_hypVolAreaRatioDeriv hn hr.ne')) using 1
   simp only [Pi.add_apply, zero_add]; rw [hypVolAreaRatioDeriv_of_ne_zero n hr.ne']
   field_simp [(Real.sinh_pos_iff.mpr hr).ne']; ring
+
 theorem strictMonoOn_hypVolAreaRatio_mul_one_add_deriv {n : ℕ} (hn : 1 ≤ n) :
     StrictMonoOn (fun s ↦ hypVolAreaRatio n s * (1 + hypVolAreaRatioDeriv n s)) (Ici 0) := by
   refine strictMonoOn_of_hasDerivWithinAt_pos (f' := fun r ↦
@@ -553,6 +606,7 @@ theorem hasDerivAt_sinh_pow_mul_hypVolAreaRatio_mul_deriv {n : ℕ} (hn : 1 ≤ 
     (hasDerivAt_hypVolAreaRatioDeriv hn hr.ne') using 1
   rw [hypVolAreaRatioDeriv_of_ne_zero n hr.ne']
   field_simp [(Real.sinh_pos_iff.mpr hr).ne']; ring
+
 theorem integral_sinh_pow_mul_radialEnergy {n : ℕ} (hn : 2 ≤ n) {R : ℝ} (hR : 0 < R) :
     unitSphereArea (n - 1) * (∫ t in (0 : ℝ)..R, Real.sinh t ^ (n - 1) *
       (hypVolAreaRatioDeriv n t ^ 2 +
@@ -614,9 +668,11 @@ theorem hypVolAreaRatio_lt_sinh_div_cosh {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr 
     rw [sinh_pow_succ_sub_one hn1 s, Real.cosh_sq s]; ring
   · exact div_neg_of_neg_of_pos (neg_neg_of_pos (pow_pos (Real.sinh_pos_iff.mpr hs.1) _))
       (mul_pos hn_pos (sq_pos_of_pos (Real.cosh_pos s)))
+
 theorem hypVolAreaRatio_le_sinh_div_cosh {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypVolAreaRatio n r ≤ Real.sinh r / (((n : ℝ) - 1) * Real.cosh r) :=
   hr.eq_or_lt.elim (fun h ↦ by simp [← h]) fun h ↦ (hypVolAreaRatio_lt_sinh_div_cosh hn h).le
+
 theorem hypVolAreaRatioDeriv_pos {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     0 < hypVolAreaRatioDeriv n r := by
   rcases hr.eq_or_lt with rfl | hr_pos
@@ -627,12 +683,14 @@ theorem hypVolAreaRatioDeriv_pos {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ 
       div_lt_one (Real.sinh_pos_iff.mpr hr_pos)]
     linarith [(lt_div_iff₀ (mul_pos (cast_sub_one_pos hn) (Real.cosh_pos r))).mp
       (hypVolAreaRatio_lt_sinh_div_cosh hn hr_pos)]
+
 theorem strictMonoOn_hypVolAreaRatio {n : ℕ} (hn : 2 ≤ n) :
     StrictMonoOn (hypVolAreaRatio n) (Ici 0) :=
   strictMonoOn_of_hasDerivWithinAt_pos (convex_Ici 0)
     (continuous_hypVolAreaRatio (by omega)).continuousOn
     (fun r _ ↦ (hasDerivAt_hypVolAreaRatio (by omega) r).hasDerivWithinAt)
     (fun r hr ↦ hypVolAreaRatioDeriv_pos hn (interior_subset hr))
+
 theorem hypVolAreaRatio_lt_inv_sub_one {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypVolAreaRatio n r < 1 / ((n : ℝ) - 1) := by
   have hn_pos := cast_sub_one_pos hn
@@ -672,6 +730,7 @@ theorem hypVolAreaRatio_lt_rational_bound {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr
   · have hs_pos : 0 < Real.sinh s ^ (n - 1) * Real.sinh s ^ 2 := mul_pos
       (pow_pos (Real.sinh_pos_iff.mpr hs.1) _) (sq_pos_of_pos (Real.sinh_pos_iff.mpr hs.1))
     exact div_neg_of_neg_of_pos (by linarith) (sq_pos_of_pos (hden_pos s))
+
 theorem hypVolAreaRatio_le_rational_bound {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypVolAreaRatio n r ≤
       Real.sinh r * Real.cosh r / (((n : ℝ) - 1) * Real.sinh r ^ 2 + (n : ℝ)) :=
@@ -702,9 +761,11 @@ theorem strictAntiOn_hypVolAreaRatioDeriv {n : ℕ} (hn : 2 ≤ n) :
     (fun r hr ↦ (hasDerivAt_hypVolAreaRatioDeriv (by omega)
       (by rw [interior_Ici, mem_Ioi] at hr; exact hr.ne')).hasDerivWithinAt)
     (fun r hr ↦ hypVolAreaRatioDeriv2_neg hn (by rwa [interior_Ici, mem_Ioi] at hr))
+
 theorem antitoneOn_hypVolAreaRatioDeriv {n : ℕ} (hn : 2 ≤ n) :
     AntitoneOn (hypVolAreaRatioDeriv n) (Ici 0) :=
   (strictAntiOn_hypVolAreaRatioDeriv hn).antitoneOn
+
 theorem concaveOn_hypVolAreaRatio {n : ℕ} (hn : 2 ≤ n) :
     ConcaveOn ℝ (Ici 0) (hypVolAreaRatio n) := by
   have hn1 : 1 ≤ n := by omega
@@ -713,9 +774,11 @@ theorem concaveOn_hypVolAreaRatio {n : ℕ} (hn : 2 ≤ n) :
     fun x hx y hy hxy ↦ ?_
   rw [(hasDerivAt_hypVolAreaRatio hn1 x).deriv, (hasDerivAt_hypVolAreaRatio hn1 y).deriv]
   exact antitoneOn_hypVolAreaRatioDeriv hn (interior_subset hx) (interior_subset hy) hxy
+
 theorem hypVolAreaRatioDeriv_le_inv_nat {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypVolAreaRatioDeriv n r ≤ 1 / (n : ℝ) := by
   simpa only [hypVolAreaRatioDeriv_zero] using antitoneOn_hypVolAreaRatioDeriv hn le_rfl hr hr
+
 theorem hypVolAreaRatioDeriv_lt_inv_nat {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 < r) :
     hypVolAreaRatioDeriv n r < 1 / (n : ℝ) := by
   simpa only [hypVolAreaRatioDeriv_zero] using
@@ -788,6 +851,7 @@ theorem tendsto_hypVolAreaRatio_atTop {n : ℕ} (hn : 2 ≤ n) :
     ((tendsto_pow_atTop (by omega : n - 1 ≠ 0)).comp tendsto_sinh_atTop) hlim).congr' ?_
   filter_upwards [eventually_gt_atTop 0] with r hr
   exact (hypVolAreaRatio_of_ne_zero n hr.ne').symm
+
 theorem tendsto_hypVolAreaRatioDeriv_atTop {n : ℕ} (hn : 2 ≤ n) :
     Tendsto (hypVolAreaRatioDeriv n) atTop (𝓝 0) := by
   have hn_pos := cast_sub_one_pos hn
@@ -852,13 +916,17 @@ theorem tendsto_sinh_sq_mul_hypVolAreaRatioDeriv_atTop {n : ℕ} (hn : 4 ≤ n) 
 /-- Weighted ratio $\coth r \, g_n(r)$ for $r \neq 0$, extended continuously by $1 / n$ at `0`. -/
 noncomputable def hypCothVolAreaRatio (n : ℕ) (r : ℝ) : ℝ :=
   if r = 0 then 1 / (n : ℝ) else Real.cosh r * hypVolAreaRatio n r / Real.sinh r
+
 theorem hypCothVolAreaRatio_def (n : ℕ) (r : ℝ) : hypCothVolAreaRatio n r =
     if r = 0 then 1 / (n : ℝ) else Real.cosh r * hypVolAreaRatio n r / Real.sinh r := rfl
+
 @[simp, grind =] theorem hypCothVolAreaRatio_zero (n : ℕ) :
     hypCothVolAreaRatio n 0 = 1 / (n : ℝ) := by simp [hypCothVolAreaRatio_def]
+
 theorem hypCothVolAreaRatio_of_ne_zero (n : ℕ) {r : ℝ} (hr : r ≠ 0) :
     hypCothVolAreaRatio n r = Real.cosh r * hypVolAreaRatio n r / Real.sinh r := by
   rw [hypCothVolAreaRatio_def, ite_eq_right hr]
+
 private lemma hypCothVolAreaRatio_eq_sub_deriv {n : ℕ} (hn : 2 ≤ n) (r : ℝ) :
     hypCothVolAreaRatio n r = (1 - hypVolAreaRatioDeriv n r) / ((n : ℝ) - 1) := by
   have hn_pos := cast_sub_one_pos hn
@@ -868,22 +936,27 @@ private lemma hypCothVolAreaRatio_eq_sub_deriv {n : ℕ} (hn : 2 ≤ n) (r : ℝ
     field_simp [hn_pos.ne', hn0]
   · rw [hypCothVolAreaRatio_of_ne_zero n hr, hypVolAreaRatioDeriv_of_ne_zero n hr]
     field_simp [hn_pos.ne', Real.sinh_ne_zero.mpr hr]; ring
+
 theorem strictMonoOn_hypCothVolAreaRatio {n : ℕ} (hn : 2 ≤ n) :
     StrictMonoOn (hypCothVolAreaRatio n) (Ici 0) := fun r₁ hr₁ r₂ hr₂ hlt ↦ by
   rw [hypCothVolAreaRatio_eq_sub_deriv hn r₁, hypCothVolAreaRatio_eq_sub_deriv hn r₂]
   exact div_lt_div_of_pos_right
     (sub_lt_sub_left (strictAntiOn_hypVolAreaRatioDeriv hn hr₁ hr₂ hlt) 1) (cast_sub_one_pos hn)
+
 theorem monotoneOn_hypCothVolAreaRatio {n : ℕ} (hn : 2 ≤ n) :
     MonotoneOn (hypCothVolAreaRatio n) (Ici 0) :=
   (strictMonoOn_hypCothVolAreaRatio hn).monotoneOn
+
 theorem inv_nat_le_hypCothVolAreaRatio {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     1 / (n : ℝ) ≤ hypCothVolAreaRatio n r := by
   simpa only [hypCothVolAreaRatio_zero] using monotoneOn_hypCothVolAreaRatio hn le_rfl hr hr
+
 theorem hypCothVolAreaRatio_lt_inv_sub_one {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypCothVolAreaRatio n r < 1 / ((n : ℝ) - 1) := by
   rw [hypCothVolAreaRatio_eq_sub_deriv hn r]
   exact div_lt_div_of_pos_right (sub_lt_self 1 (hypVolAreaRatioDeriv_pos hn hr))
     (cast_sub_one_pos hn)
+
 theorem hypCothVolAreaRatio_le_inv_sub_one {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypCothVolAreaRatio n r ≤ 1 / ((n : ℝ) - 1) :=
   (hypCothVolAreaRatio_lt_inv_sub_one hn hr).le
@@ -891,11 +964,14 @@ theorem hypCothVolAreaRatio_le_inv_sub_one {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (h
 /-- Logarithmic-derivative ratio $\sinh r \cosh r \, g_n'(r) / g_n(r)$, with value `1` at `0`. -/
 noncomputable def hypSinhCoshLogDerivRatio (n : ℕ) (r : ℝ) : ℝ :=
   if r = 0 then 1 else Real.sinh r * Real.cosh r * hypVolAreaRatioDeriv n r / hypVolAreaRatio n r
+
 theorem hypSinhCoshLogDerivRatio_def (n : ℕ) (r : ℝ) : hypSinhCoshLogDerivRatio n r =
     if r = 0 then 1
     else Real.sinh r * Real.cosh r * hypVolAreaRatioDeriv n r / hypVolAreaRatio n r := rfl
+
 @[simp, grind =] theorem hypSinhCoshLogDerivRatio_zero (n : ℕ) :
     hypSinhCoshLogDerivRatio n 0 = 1 := by simp [hypSinhCoshLogDerivRatio_def]
+
 theorem hypSinhCoshLogDerivRatio_of_ne_zero (n : ℕ) {r : ℝ} (hr : r ≠ 0) :
     hypSinhCoshLogDerivRatio n r =
       Real.sinh r * Real.cosh r * hypVolAreaRatioDeriv n r / hypVolAreaRatio n r := by
@@ -935,14 +1011,17 @@ theorem continuousOn_hypSinhCoshLogDerivRatio {n : ℕ} (hn : 2 ≤ n) :
 /-- Closed forms in dimensions `n = 1` and `n = 2`. -/
 theorem hypVolAreaRatio_one (r : ℝ) : hypVolAreaRatio 1 r = r := by
   by_cases hr : r = 0 <;> simp [hr, hypVolAreaRatio_of_ne_zero]
+
 theorem tendsto_hypVolAreaRatio_one_atTop : Tendsto (hypVolAreaRatio 1) atTop atTop := by
   rw [show hypVolAreaRatio 1 = id from funext hypVolAreaRatio_one]; exact tendsto_id
+
 theorem hypVolAreaRatio_two {r : ℝ} (hr : r ≠ 0) :
     hypVolAreaRatio 2 r = (Real.cosh r - 1) / Real.sinh r := by
   rw [hypVolAreaRatio_of_ne_zero 2 hr]; simp only [Nat.reduceSub, pow_one]
   simpa [Real.cosh_zero] using congrArg (· / Real.sinh r)
     (intervalIntegral.integral_eq_sub_of_hasDerivAt (f := Real.cosh) (f' := Real.sinh)
       (fun t _ ↦ Real.hasDerivAt_cosh t) (Real.continuous_sinh.intervalIntegrable 0 r))
+
 theorem hypVolAreaRatio_two_eq_tanh_half (r : ℝ) : hypVolAreaRatio 2 r = Real.tanh (r / 2) := by
   by_cases hr : r = 0
   · simp [hr]
@@ -951,6 +1030,7 @@ theorem hypVolAreaRatio_two_eq_tanh_half (r : ℝ) : hypVolAreaRatio 2 r = Real.
     rw [show 2 * (r / 2) = r by ring] at h2s h2c; rw [h2s, h2c]
     field_simp [Real.sinh_ne_zero.mpr (div_ne_zero hr two_ne_zero), (Real.cosh_pos _).ne']
     ring_nf; rw [Real.cosh_sq (r * (1 / 2))]; ring
+
 theorem hypVolAreaRatioDeriv_two {r : ℝ} (hr : r ≠ 0) :
     hypVolAreaRatioDeriv 2 r = (Real.cosh r - 1) / Real.sinh r ^ 2 := by
   rw [hypVolAreaRatioDeriv_of_ne_zero 2 hr, hypVolAreaRatio_two hr]
@@ -971,10 +1051,12 @@ theorem hypVolAreaRatio_three {r : ℝ} (hr : r ≠ 0) :
     simpa [Real.sinh_zero] using intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
       ((Real.continuous_sinh.pow 2).intervalIntegrable 0 r)
   simp only [Nat.reduceSub, hint, div_div, mul_comm (2 : ℝ)]
+
 theorem hypVolAreaRatioDeriv_three {r : ℝ} (hr : r ≠ 0) :
     hypVolAreaRatioDeriv 3 r = (r * Real.cosh r - Real.sinh r) / Real.sinh r ^ 3 := by
   rw [hypVolAreaRatioDeriv_of_ne_zero 3 hr, hypVolAreaRatio_three hr]
   norm_num; field_simp [Real.sinh_ne_zero.mpr hr]; ring_nf; rw [Real.cosh_sq r]; ring
+
 theorem hypVolAreaRatio_four (r : ℝ) :
     hypVolAreaRatio 4 r = Real.sinh r * (Real.cosh r + 2) / (3 * (Real.cosh r + 1) ^ 2) := by
   by_cases hr : r = 0
@@ -997,6 +1079,7 @@ theorem hypVolAreaRatio_four (r : ℝ) :
     field_simp [Real.sinh_ne_zero.mpr hr, (by linarith [Real.cosh_pos r] : Real.cosh r + 1 ≠ 0)]
     rw [show Real.sinh r ^ 4 = (Real.sinh r ^ 2) ^ 2 by ring,
       show Real.sinh r ^ 2 = Real.cosh r ^ 2 - 1 by rw [Real.cosh_sq r]; ring]; ring
+
 theorem hypVolAreaRatioDeriv_four (r : ℝ) :
     hypVolAreaRatioDeriv 4 r = 1 / (Real.cosh r + 1) ^ 2 := by
   by_cases hr : r = 0
@@ -1020,6 +1103,7 @@ theorem hypSinhCoshLogDerivRatio_two {r : ℝ} (hr : 0 ≤ r) :
 private noncomputable def radQ (n : ℕ) (s : ℝ) : ℝ :=
   ((n : ℝ) - 3) ^ 2 * Real.sinh s ^ 4 +
     2 * ((n : ℝ) ^ 2 - 3 * (n : ℝ) + 4) * Real.sinh s ^ 2 + (n : ℝ) ^ 2
+
 private lemma radQ_pos {n : ℕ} (hn : 3 ≤ n) (s : ℝ) : 0 < radQ n s := by
   have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
   have hpoly : (0 : ℝ) < (n : ℝ) ^ 2 - 3 * (n : ℝ) + 4 := by nlinarith
@@ -1189,13 +1273,16 @@ theorem strictMonoOn_hypSinhCoshLogDerivRatio {n : ℕ} (hn : 2 ≤ n) :
         (by rwa [interior_Ici, mem_Ioi] at hr)).1.hasDerivWithinAt)
       (fun r hr ↦ (hypSinhCoshLogDerivRatio_deriv_pos hn3
         (by rwa [interior_Ici, mem_Ioi] at hr)).2)
+
 theorem monotoneOn_hypSinhCoshLogDerivRatio {n : ℕ} (hn : 2 ≤ n) :
     MonotoneOn (hypSinhCoshLogDerivRatio n) (Ici 0) :=
   (strictMonoOn_hypSinhCoshLogDerivRatio hn).monotoneOn
+
 theorem one_le_hypSinhCoshLogDerivRatio {n : ℕ} (hn : 2 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     1 ≤ hypSinhCoshLogDerivRatio n r := by
   simpa only [hypSinhCoshLogDerivRatio_zero] using
     monotoneOn_hypSinhCoshLogDerivRatio hn le_rfl hr hr
+
 theorem tendsto_hypSinhCoshLogDerivRatio_atTop_of_ge_four {n : ℕ} (hn : 4 ≤ n) :
     Tendsto (hypSinhCoshLogDerivRatio n) atTop (𝓝 (((n : ℝ) - 1) / ((n : ℝ) - 3))) := by
   have hn1_pos := cast_sub_one_pos (by omega : 2 ≤ n); have hn3_pos := cast_sub_three_pos hn
@@ -1210,6 +1297,7 @@ theorem tendsto_hypSinhCoshLogDerivRatio_atTop_of_ge_four {n : ℕ} (hn : 4 ≤ 
   refine hlim.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with r hr
   rw [hypSinhCoshLogDerivRatio_of_ne_zero n hr.ne']; field_simp [(Real.sinh_pos_iff.mpr hr).ne']
+
 theorem hypSinhCoshLogDerivRatio_lt {n : ℕ} (hn : 4 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypSinhCoshLogDerivRatio n r < ((n : ℝ) - 1) / ((n : ℝ) - 3) := by
   have hmono := strictMonoOn_hypSinhCoshLogDerivRatio (by omega : 2 ≤ n)
@@ -1219,9 +1307,11 @@ theorem hypSinhCoshLogDerivRatio_lt {n : ℕ} (hn : 4 ≤ n) {r : ℝ} (hr : 0 �
       (by filter_upwards [eventually_ge_atTop (r + 1)] with t ht
           exact hmono.monotoneOn (mem_Ici.mpr (by linarith)) (mem_Ici.mpr (by linarith)) ht)
   exact (hmono hr (mem_Ici.mpr (by linarith)) (by linarith)).trans_le hle
+
 theorem hypSinhCoshLogDerivRatio_le {n : ℕ} (hn : 4 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     hypSinhCoshLogDerivRatio n r ≤ ((n : ℝ) - 1) / ((n : ℝ) - 3) :=
   (hypSinhCoshLogDerivRatio_lt hn hr).le
+
 theorem tendsto_hypSinhCoshLogDerivRatio_three_atTop :
     Tendsto (hypSinhCoshLogDerivRatio 3) atTop atTop := by
   refine tendsto_atTop_mono' atTop ?_
@@ -1254,6 +1344,7 @@ theorem strictMonoOn_sinh_sq_mul_deriv_div_ratio {n : ℕ} (hn : 2 ≤ n) :
   exact mul_lt_mul'' (strictMonoOn_hypSinhCoshLogDerivRatio hn hr₁.le hr₂.le hlt)
     (Real.tanh_strictMono hlt) (zero_le_one.trans (one_le_hypSinhCoshLogDerivRatio hn hr₁.le))
     (Real.tanh_nonneg hr₁.le)
+
 theorem strictMonoOn_hypSphereArea_rpow_mul_deriv_div {n : ℕ} (hn : 2 ≤ n) :
     StrictMonoOn (fun r ↦ hypSphereArea n r ^ (2 / ((n : ℝ) - 1)) *
       (hypVolAreaRatioDeriv n r / hypVolAreaRatio n r)) (Ioi 0) := by
@@ -1269,11 +1360,13 @@ theorem strictMonoOn_hypSphereArea_rpow_mul_deriv_div {n : ℕ} (hn : 2 ≤ n) :
   intro r₁ hr₁ r₂ hr₂ hlt; dsimp only; rw [hrew r₁ hr₁, hrew r₂ hr₂]
   exact mul_lt_mul_of_pos_left (strictMonoOn_sinh_sq_mul_deriv_div_ratio hn hr₁ hr₂ hlt)
     (Real.rpow_pos_of_pos (unitSphereArea_pos (n - 1)) _)
+
 theorem hypSphereArea_mul_deriv_div_two {r : ℝ} (hr : 0 < r) :
     hypSphereArea 2 r * (hypVolAreaRatioDeriv 2 r / hypVolAreaRatio 2 r) = unitSphereArea 1 := by
   rw [hypSphereArea_def, hypVolAreaRatio_two hr.ne', hypVolAreaRatioDeriv_two hr.ne']
   simp only [Nat.reduceSub, pow_one]
   field_simp [(Real.sinh_pos_iff.mpr hr).ne', sub_ne_zero.mpr (Real.one_lt_cosh.mpr hr.ne').ne']
+
 theorem strictMonoOn_hypSphereArea_mul_deriv_div {n : ℕ} (hn : 3 ≤ n) :
     StrictMonoOn
       (fun r ↦ hypSphereArea n r * (hypVolAreaRatioDeriv n r / hypVolAreaRatio n r)) (Ioi 0) :=
@@ -1293,6 +1386,7 @@ theorem strictMonoOn_hypSphereArea_mul_deriv_div {n : ℕ} (hn : 3 ≤ n) :
       (pow_le_pow_left₀ (Real.sinh_pos_iff.mpr hr₁).le (Real.sinh_strictMono hlt).le _)
       (strictMonoOn_sinh_sq_mul_deriv_div_ratio (by omega) hr₁ hr₂ hlt)
       hq_pos.le (pow_pos (Real.sinh_pos_iff.mpr hr₂) (n - 3))
+
 theorem monotoneOn_hypSphereArea_mul_deriv_div {n : ℕ} (hn : 2 ≤ n) :
     MonotoneOn
       (fun r ↦ hypSphereArea n r * (hypVolAreaRatioDeriv n r / hypVolAreaRatio n r)) (Ioi 0) := by

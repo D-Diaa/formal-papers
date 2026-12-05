@@ -87,25 +87,31 @@ section KroneckerVecHadamard
 /-- Left zero annihilation for `PaperLib.Matrix.kroneckerVec`. -/
 @[simp, grind =] theorem kroneckerVec_zero_left {m n R : Type*} [MulZeroClass R] (y : n → R) :
     kroneckerVec (0 : m → R) y = 0 := by ext ⟨_, _⟩; simp
+
 /-- Right zero annihilation for `PaperLib.Matrix.kroneckerVec`. -/
 @[simp, grind =] theorem kroneckerVec_zero_right {m n R : Type*} [MulZeroClass R] (x : m → R) :
     kroneckerVec x (0 : n → R) = 0 := by ext ⟨_, _⟩; simp
+
 /-- Left additivity of `PaperLib.Matrix.kroneckerVec`. -/
 theorem kroneckerVec_add_left {m n R : Type*} [Distrib R] (x₁ x₂ : m → R) (y : n → R) :
     kroneckerVec (x₁ + x₂) y = kroneckerVec x₁ y + kroneckerVec x₂ y := by
   ext ⟨_, _⟩; simp [add_mul]
+
 /-- Right additivity of `PaperLib.Matrix.kroneckerVec`. -/
 theorem kroneckerVec_add_right {m n R : Type*} [Distrib R] (x : m → R) (y₁ y₂ : n → R) :
     kroneckerVec x (y₁ + y₂) = kroneckerVec x y₁ + kroneckerVec x y₂ := by
   ext ⟨_, _⟩; simp [mul_add]
+
 /-- Left scalar homogeneity of `PaperLib.Matrix.kroneckerVec`. -/
 theorem kroneckerVec_smul_left {m n S R : Type*} [Mul R] [SMul S R] [IsScalarTower S R R]
     (c : S) (x : m → R) (y : n → R) :
     kroneckerVec (c • x) y = c • kroneckerVec x y := by ext ⟨_, _⟩; simp [smul_mul_assoc]
+
 /-- Right scalar homogeneity of `PaperLib.Matrix.kroneckerVec`. -/
 theorem kroneckerVec_smul_right {m n S R : Type*} [Mul R] [SMul S R] [SMulCommClass S R R]
     (c : S) (x : m → R) (y : n → R) :
     kroneckerVec x (c • y) = c • kroneckerVec x y := by ext ⟨_, _⟩; simp [mul_smul_comm]
+
 /-- **Hadamard diagonal extraction**: `(diagSelect R n)ᵀ *ᵥ kroneckerVec x y` equals
 `fun i ↦ x i * y i`. -/
 @[simp] theorem transpose_diagSelect_mulVec_kroneckerVec {R n : Type*} [NonAssocSemiring R]
@@ -116,6 +122,7 @@ theorem kroneckerVec_smul_right {m n S R : Type*} [Mul R] [SMul S R] [SMulCommCl
   · simp
   · rintro ⟨i₁, i₂⟩ _ hne; simp [show ¬ (i₁ = i ∧ i₂ = i) from fun ⟨h1, h2⟩ ↦ hne (Prod.ext h1 h2)]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Entrywise evaluation of the compressed Kronecker product `(diagSelect R n)ᵀ * (A ⊗ₖ B)`. -/
 @[simp, grind =] theorem transpose_diagSelect_mul_kronecker_apply {R n r₁ r₂ : Type*}
     [NonAssocSemiring R] [Fintype n] [DecidableEq n]
@@ -125,16 +132,19 @@ theorem kroneckerVec_smul_right {m n S R : Type*} [Mul R] [SMul S R] [SMulCommCl
   · simp
   · rintro ⟨i₁, i₂⟩ _ hne; simp [show ¬ (i₁ = i ∧ i₂ = i) from fun ⟨h1, h2⟩ ↦ hne (Prod.ext h1 h2)]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- **Row-wise Khatri–Rao factorization**: `(diagSelect R n)ᵀ * (A ⊗ₖ B) = (Aᵀ.khatriRao Bᵀ)ᵀ`. -/
 theorem transpose_diagSelect_mul_kronecker_eq_transpose_khatriRao {R n r₁ r₂ : Type*}
     [NonAssocSemiring R] [Fintype n] [DecidableEq n] (A : Matrix n r₁ R) (B : Matrix n r₂ R) :
     (diagSelect R n)ᵀ * (A ⊗ₖ B) = (Aᵀ.khatriRao Bᵀ)ᵀ := by ext i ⟨_, _⟩; simp
+
 /-- Column-major outer-product row vectorization over a commutative multiplicative type:
 `fun p : r₁ × r₂ ↦ A i p.1 * B i p.2` equals `(Matrix.of fun q p ↦ B i q * A i p).vec`. -/
 theorem vec_of_mul_row_swap {R n r₁ r₂ : Type*} [CommMagma R]
     (A : Matrix n r₁ R) (B : Matrix n r₂ R) (i : n) :
     (fun p : r₁ × r₂ ↦ A i p.1 * B i p.2) = (Matrix.of fun q p ↦ B i q * A i p).vec := by
   ext ⟨_, _⟩; simp [Matrix.vec, mul_comm]
+
 /-- Reindexed outer-product row vectorization over any multiplicative type:
 `fun p : r₁ × r₂ ↦ A i p.1 * B i p.2` equals
 `(Matrix.of fun p q ↦ A i p * B i q).vec ∘ (Equiv.prodComm r₁ r₂)`. -/
@@ -154,17 +164,21 @@ type `R` with `0` and `1`, permuting rows of `1 : Matrix (n × m) (n × m) R` by
 def kroneckerSwap (R m n : Type*) [Zero R] [One R] [DecidableEq m] [DecidableEq n] :
     Matrix (m × n) (n × m) R :=
   Matrix.submatrix (1 : Matrix (n × m) (n × m) R) (Equiv.prodComm m n) id
+
 theorem kroneckerSwap_def (R m n : Type*) [Zero R] [One R] [DecidableEq m] [DecidableEq n] :
     kroneckerSwap R m n =
       Matrix.submatrix (1 : Matrix (n × m) (n × m) R) (Equiv.prodComm m n) id := by rfl
+
 @[simp, grind =] theorem kroneckerSwap_apply {R m n : Type*} [Zero R] [One R]
     [DecidableEq m] [DecidableEq n] (ij : m × n) (kl : n × m) :
     kroneckerSwap R m n ij kl = if ij.swap = kl then 1 else 0 := by
   simp [kroneckerSwap, Matrix.one_apply]
+
 /-- Transposing `PaperLib.Matrix.kroneckerSwap R m n` swaps the factor types `m` and `n`. -/
 @[simp, grind =] theorem transpose_kroneckerSwap (R m n : Type*) [Zero R] [One R]
     [DecidableEq m] [DecidableEq n] :
     (kroneckerSwap R m n)ᵀ = kroneckerSwap R n m := by ext ⟨_, _⟩ ⟨_, _⟩; simp [and_comm, eq_comm]
+
 /-- `kroneckerSwap R m n` and `kroneckerSwap R n m` are mutual inverses. -/
 @[simp, grind =] theorem kroneckerSwap_mul_self (R m n : Type*) [NonAssocSemiring R]
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] :
@@ -174,6 +188,7 @@ theorem kroneckerSwap_def (R m n : Type*) [Zero R] [One R] [DecidableEq m] [Deci
   · simp [Matrix.one_apply]
   · intro _ _ hne; simp [hne.symm]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Right multiplication by `kroneckerSwap R n m` swaps column index pairs `(p, q) ↦ (q, p)`. -/
 @[simp, grind =] theorem mul_kroneckerSwap_apply {R l m n : Type*} [NonAssocSemiring R]
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
@@ -183,6 +198,7 @@ theorem kroneckerSwap_def (R m n : Type*) [Zero R] [One R] [DecidableEq m] [Deci
   · simp
   · intro kl _ hne; simp [show ¬ kl.swap = pq from fun h ↦ hne (by rw [← h, Prod.swap_swap])]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Over a commutative semiring, `kroneckerSwap R m n` swaps the factors of `kroneckerVec y x`. -/
 @[simp] theorem kroneckerSwap_mulVec_kroneckerVec {R m n : Type*} [CommSemiring R]
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] (x : m → R) (y : n → R) :
@@ -192,12 +208,14 @@ theorem kroneckerSwap_def (R m n : Type*) [Zero R] [One R] [DecidableEq m] [Deci
   · simp [mul_comm]
   · intro _ _ hne; simp [hne.symm]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Right-multiplying `H` by `kroneckerSwap R n m` swaps arguments in `H *ᵥ kroneckerVec x y`. -/
 theorem mul_kroneckerSwap_mulVec_kroneckerVec {R l m n : Type*} [CommSemiring R]
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (H : Matrix l (n × m) R) (x : m → R) (y : n → R) :
     (H * kroneckerSwap R n m) *ᵥ kroneckerVec x y = H *ᵥ kroneckerVec y x := by
   rw [← mulVec_mulVec, kroneckerSwap_mulVec_kroneckerVec]
+
 /-- Self-Kronecker vectors `kroneckerVec x x` are fixed by `kroneckerSwap R n n`. -/
 theorem kroneckerSwap_mulVec_kroneckerVec_self {R n : Type*} [CommSemiring R]
     [Fintype n] [DecidableEq n] (x : n → R) :
@@ -214,19 +232,24 @@ variable {K m n : Type*} [Field K] [Fintype n] [DecidableEq n]
 quadratic operator matrix `H : Matrix m (n × n) K` over a field `K`. -/
 def kroneckerSymmetrize (H : Matrix m (n × n) K) : Matrix m (n × n) K :=
   (2 : K)⁻¹ • (H + H * kroneckerSwap K n n)
+
 theorem kroneckerSymmetrize_def (H : Matrix m (n × n) K) :
     kroneckerSymmetrize H = (2 : K)⁻¹ • (H + H * kroneckerSwap K n n) := by rfl
+
 @[simp, grind =] theorem kroneckerSymmetrize_apply (H : Matrix m (n × n) K) (i : m) (pq : n × n) :
     kroneckerSymmetrize H i pq = (2 : K)⁻¹ * (H i pq + H i pq.swap) := by
   simp [kroneckerSymmetrize]
+
 /-- Symmetry of `PaperLib.Matrix.kroneckerSymmetrize H` under swapping the quadratic column
 indices. -/
 theorem kroneckerSymmetrize_apply_swap (H : Matrix m (n × n) K) (i : m) (p q : n) :
     kroneckerSymmetrize H i (p, q) = kroneckerSymmetrize H i (q, p) := by simp [add_comm]
+
 /-- Right multiplication by `kroneckerSwap K n n` fixes `kroneckerSymmetrize H`. -/
 @[simp] theorem kroneckerSymmetrize_mul_kroneckerSwap (H : Matrix m (n × n) K) :
     kroneckerSymmetrize H * kroneckerSwap K n n = kroneckerSymmetrize H := by
   ext i ⟨p, q⟩; rw [mul_kroneckerSwap_apply]; exact kroneckerSymmetrize_apply_swap H i q p
+
 /-- `kroneckerSymmetrize H = H` holds if and only if `H * kroneckerSwap K n n = H`. -/
 theorem kroneckerSymmetrize_eq_self_iff [NeZero (2 : K)] (H : Matrix m (n × n) K) :
     kroneckerSymmetrize H = H ↔ H * kroneckerSwap K n n = H := by
@@ -236,10 +259,12 @@ theorem kroneckerSymmetrize_eq_self_iff [NeZero (2 : K)] (H : Matrix m (n × n) 
       _ = H := (kroneckerSymmetrize_mul_kroneckerSwap H).trans h
   · rw [kroneckerSymmetrize_def, h, ← two_smul K H, smul_smul, inv_mul_cancel₀ (NeZero.ne (2 : K)),
       one_smul]
+
 /-- Idempotence of `PaperLib.Matrix.kroneckerSymmetrize`. -/
 @[simp] theorem kroneckerSymmetrize_idem [NeZero (2 : K)] (H : Matrix m (n × n) K) :
     kroneckerSymmetrize (kroneckerSymmetrize H) = kroneckerSymmetrize H :=
   (kroneckerSymmetrize_eq_self_iff _).mpr (kroneckerSymmetrize_mul_kroneckerSwap H)
+
 /-- **Quadratic action invariance** of `PaperLib.Matrix.kroneckerSymmetrize` on
 `kroneckerVec x x`. -/
 @[simp] theorem kroneckerSymmetrize_mulVec_kroneckerVec_self [NeZero (2 : K)]
@@ -312,24 +337,31 @@ theorem card_symQuadIdx (r : ℕ) : Fintype.card (SymQuadIdx r) = r * (r + 1) / 
 /-- The non-redundant upper-triangular quadratic snapshot matrix `symQuadMat W`. -/
 def symQuadMat {R k : Type*} {r : ℕ} [Mul R] (W : Matrix (Fin r) k R) :
     Matrix k (SymQuadIdx r) R := Matrix.of fun t u ↦ W u.fst t * W u.snd t
+
 theorem symQuadMat_def {R k : Type*} {r : ℕ} [Mul R] (W : Matrix (Fin r) k R) :
     symQuadMat W = Matrix.of fun t u ↦ W u.fst t * W u.snd t := by rfl
+
 @[simp, grind =] theorem symQuadMat_apply {R k : Type*} {r : ℕ} [Mul R]
     (W : Matrix (Fin r) k R) (t : k) (u : SymQuadIdx r) :
     symQuadMat W t u = W u.fst t * W u.snd t := by rfl
+
 /-- The quadratic column-duplication matrix `L_r : Matrix (SymQuadIdx r) (Fin r × Fin r) R`. -/
 def symQuadDup (R : Type*) [Zero R] [One R] (r : ℕ) :
     Matrix (SymQuadIdx r) (Fin r × Fin r) R :=
   Matrix.of fun u pq ↦ if (min pq.1 pq.2, max pq.1 pq.2) = (u.fst, u.snd) then 1 else 0
+
 theorem symQuadDup_def (R : Type*) [Zero R] [One R] (r : ℕ) :
     symQuadDup R r =
       Matrix.of fun u pq ↦ if (min pq.1 pq.2, max pq.1 pq.2) = (u.fst, u.snd) then 1 else 0 := by
   rfl
+
 @[simp, grind =] theorem symQuadDup_apply {R : Type*} [Zero R] [One R] {r : ℕ}
     (u : SymQuadIdx r) (pq : Fin r × Fin r) :
     symQuadDup R r u pq = if (min pq.1 pq.2, max pq.1 pq.2) = (u.fst, u.snd) then 1 else 0 := by rfl
+
 private def symQuadCanon {r : ℕ} (pq : Fin r × Fin r) : SymQuadIdx r :=
   ⟨min pq.1 pq.2, max pq.1 pq.2, min_le_max⟩
+
 /-- **Exact duplication factorization**: `symQuadMat W * symQuadDup R r = (W.khatriRao W)ᵀ`. -/
 @[simp] theorem symQuadMat_mul_symQuadDup {R k : Type*} [CommSemiring R] {r : ℕ}
     (W : Matrix (Fin r) k R) : symQuadMat W * symQuadDup R r = (W.khatriRao W)ᵀ := by
@@ -345,18 +377,22 @@ private def symQuadCanon {r : ℕ} (pq : Fin r × Fin r) : SymQuadIdx r :=
       hne (SymQuadIdx.ext (Prod.mk.inj h).1.symm (Prod.mk.inj h).2.symm)
     simp [hne']
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Block duplication matrix `fromBlocks (symQuadDup R r) 0 0 1`. -/
 def symQuadDupBlock (R col₂ : Type*) [Zero R] [One R] [DecidableEq col₂] (r : ℕ) :
     Matrix (SymQuadIdx r ⊕ col₂) ((Fin r × Fin r) ⊕ col₂) R :=
   Matrix.fromBlocks (symQuadDup R r) 0 0 1
+
 theorem symQuadDupBlock_def (R col₂ : Type*) [Zero R] [One R] [DecidableEq col₂] (r : ℕ) :
     symQuadDupBlock R col₂ r = Matrix.fromBlocks (symQuadDup R r) 0 0 1 := by rfl
+
 /-- Factorization `fromCols (W.khatriRao W)ᵀ B = fromCols (symQuadMat W) B * symQuadDupBlock`. -/
 theorem fromCols_transpose_khatriRao_self_eq_mul {R k col₂ : Type*} [CommSemiring R]
     [Fintype col₂] [DecidableEq col₂] {r : ℕ} (W : Matrix (Fin r) k R) (B : Matrix k col₂ R) :
     Matrix.fromCols (W.khatriRao W)ᵀ B =
       Matrix.fromCols (symQuadMat W) B * symQuadDupBlock R col₂ r := by
   rw [symQuadDupBlock_def, fromCols_mul_fromBlocks]; simp
+
 /-- **Duplicate-column rank bound** for `fromCols (W.khatriRao W)ᵀ B`. -/
 theorem rank_fromCols_transpose_khatriRao_self_le {K k col₂ : Type*} [Field K]
     [Fintype col₂] {r : ℕ} (W : Matrix (Fin r) k K) (B : Matrix k col₂ K) :
@@ -368,6 +404,7 @@ theorem rank_fromCols_transpose_khatriRao_self_le {K k col₂ : Type*} [Field K]
     _ ≤ (Matrix.fromCols (symQuadMat W) B).rank := rank_mul_le_left _ _
     _ ≤ Fintype.card (SymQuadIdx r ⊕ col₂) := rank_le_card_width _
     _ = r * (r + 1) / 2 + Fintype.card col₂ := by rw [Fintype.card_sum, card_symQuadIdx]
+
 /-- **Strict rank deficiency for `2 ≤ r`**: rank is strictly less than `r * r + card col₂`. -/
 theorem rank_fromCols_transpose_khatriRao_self_lt {K k col₂ : Type*} [Field K]
     [Fintype col₂] {r : ℕ} (hr : 2 ≤ r)
@@ -376,6 +413,7 @@ theorem rank_fromCols_transpose_khatriRao_self_lt {K k col₂ : Type*} [Field K]
   refine lt_of_le_of_lt (rank_fromCols_transpose_khatriRao_self_le W B) ?_
   have hlt : r * (r + 1) / 2 < r * r := Nat.div_lt_of_lt_mul (by nlinarith)
   omega
+
 /-- Whenever `2 ≤ r`, `mulVec` for `fromCols (W.khatriRao W)ᵀ B` is never injective. -/
 theorem not_injective_mulVec_fromCols_transpose_khatriRao_self {K k col₂ : Type*} [Field K]
     [Fintype col₂] {r : ℕ} (hr : 2 ≤ r)
@@ -386,6 +424,7 @@ theorem not_injective_mulVec_fromCols_transpose_khatriRao_self {K k col₂ : Typ
     rw [(rank_eq_card_iff_mulVec_injective _).mpr hinj, Fintype.card_sum, Fintype.card_prod,
       Fintype.card_fin]
   exact (rank_fromCols_transpose_khatriRao_self_lt hr W B).ne hrank
+
 private lemma min_max_eq_iff {α : Type*} [LinearOrder α] {p q a b : α} (hab : a ≤ b) :
     (min p q, max p q) = (a, b) ↔ (p = a ∧ q = b) ∨ (p = b ∧ q = a) := by
   rcases le_total p q with hpq | hqp
@@ -395,6 +434,7 @@ private lemma min_max_eq_iff {α : Type*} [LinearOrder α] {p q a b : α} (hab :
     exact ⟨fun ⟨h1, h2⟩ ↦ Or.inr ⟨h2, h1⟩,
       fun h ↦ h.elim (fun ⟨rfl, rfl⟩ ↦ ⟨le_antisymm hqp hab, le_antisymm hab hqp⟩)
         fun ⟨rfl, rfl⟩ ↦ ⟨rfl, rfl⟩⟩
+
 /-- Diagonal Gram identity for `symQuadDup ℝ r` (`1` on `p = q`, `2` on `p < q`). -/
 theorem symQuadDup_mul_transpose (r : ℕ) :
     symQuadDup ℝ r * (symQuadDup ℝ r)ᵀ =
@@ -431,9 +471,11 @@ theorem symQuadDup_mul_transpose (r : ℕ) :
     · ring
     · ring
     · ring
+
 /-- Diagonal weight vector (`1` on `p = q` and `col₂`, `2` on `p < q`) of `dupBlock * dupBlockᵀ`. -/
 def symQuadDupWeight (col₂ : Type*) (r : ℕ) : SymQuadIdx r ⊕ col₂ → ℝ :=
   Sum.elim (fun u : SymQuadIdx r ↦ if u.fst = u.snd then (1 : ℝ) else 2) (fun _ : col₂ ↦ (1 : ℝ))
+
 theorem symQuadDupWeight_def (col₂ : Type*) (r : ℕ) :
     symQuadDupWeight col₂ r =
       Sum.elim (fun u : SymQuadIdx r ↦ if u.fst = u.snd then (1 : ℝ) else 2)
@@ -486,14 +528,17 @@ theorem symQuadDupBlock_mul_transpose :
   simp only [transpose_zero, transpose_one, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add,
     Matrix.mul_one, symQuadDup_mul_transpose]
   ext (_ | _) (_ | _) <;> simp [symQuadDupWeight, diagonal, Matrix.one_apply]
+
 /-- `symQuadDupBlock ℝ col₂ r * (symQuadDupBlock ℝ col₂ r)ᵀ` is symmetric positive definite. -/
 theorem posDef_symQuadDupBlock_mul_transpose :
     (symQuadDupBlock ℝ col₂ r * (symQuadDupBlock ℝ col₂ r)ᵀ).PosDef := by
   rw [symQuadDupBlock_mul_transpose]; exact PosDef.diagonal fun x ↦ symQuadDupWeight_pos x
+
 /-- `symQuadDupBlock ℝ col₂ r * (symQuadDupBlock ℝ col₂ r)ᵀ` is invertible (`IsUnit`). -/
 theorem isUnit_symQuadDupBlock_mul_transpose :
     IsUnit (symQuadDupBlock ℝ col₂ r * (symQuadDupBlock ℝ col₂ r)ᵀ) :=
   (posDef_symQuadDupBlock_mul_transpose r).isUnit
+
 /-- `(symQuadDupBlock ℝ col₂ r)ᵀ.mulVec` is injective (full row rank of `symQuadDupBlock`). -/
 theorem injective_mulVec_transpose_symQuadDupBlock :
     Function.Injective (symQuadDupBlock ℝ col₂ r)ᵀ.mulVec := by
@@ -502,6 +547,7 @@ theorem injective_mulVec_transpose_symQuadDupBlock :
       isUnit_symQuadDupBlock_mul_transpose (col₂ := col₂) r
   have hvec := (isUnit_self_mul_conjTranspose_iff_vecMul_injective _).mp hu
   exact fun _ _ hxy ↦ hvec (by simpa only [mulVec_transpose] using hxy)
+
 /-- Closed-form Moore–Penrose pseudoinverse
 `dupBlock.pinv = dupBlockᵀ * (dupBlock * dupBlockᵀ)⁻¹`. -/
 theorem symQuadDupBlock_pinv_eq :
@@ -638,21 +684,28 @@ section GalerkinDefs
 def lqEval {N R : Type*} [CommSemiring R] [Fintype N]
     (A : Matrix N N R) (H : Matrix N (N × N) R) (w : N → R) : N → R :=
   A *ᵥ w + H *ᵥ PaperLib.Matrix.kroneckerVec w w
+
 theorem lqEval_def {N R : Type*} [CommSemiring R] [Fintype N]
     (A : Matrix N N R) (H : Matrix N (N × N) R) (w : N → R) :
     lqEval A H w = A *ᵥ w + H *ᵥ PaperLib.Matrix.kroneckerVec w w := by rfl
+
 @[simp, grind =] theorem lqEval_zero {N R : Type*} [CommSemiring R] [Fintype N]
     (A : Matrix N N R) (H : Matrix N (N × N) R) : lqEval A H 0 = 0 := by simp [lqEval]
+
 /-- Intrusive Galerkin reduced linear operator `Φᵀ * A * Φ`. -/
 def galerkinLin {N r R : Type*} [Semiring R] [Fintype N]
     (Φ : Matrix N r R) (A : Matrix N N R) : Matrix r r R := Φᵀ * A * Φ
+
 theorem galerkinLin_def {N r R : Type*} [Semiring R] [Fintype N]
     (Φ : Matrix N r R) (A : Matrix N N R) : galerkinLin Φ A = Φᵀ * A * Φ := by rfl
+
 /-- Intrusive Galerkin reduced quadratic operator `Φᵀ * H * (Φ ⊗ₖ Φ)`. -/
 def galerkinQuad {N r R : Type*} [CommSemiring R] [Fintype N]
     (Φ : Matrix N r R) (H : Matrix N (N × N) R) : Matrix r (r × r) R := Φᵀ * H * (Φ ⊗ₖ Φ)
+
 theorem galerkinQuad_def {N r R : Type*} [CommSemiring R] [Fintype N]
     (Φ : Matrix N r R) (H : Matrix N (N × N) R) : galerkinQuad Φ H = Φᵀ * H * (Φ ⊗ₖ Φ) := by rfl
+
 /-- **Exact Galerkin intertwining**:
 `lqEval (galerkinLin Φ A) (galerkinQuad Φ H) w_red = Φᵀ *ᵥ lqEval A H (Φ *ᵥ w_red)`. -/
 theorem lqEval_galerkin_eq {N r R : Type*} [CommSemiring R] [Fintype N] [Fintype r]
@@ -662,15 +715,18 @@ theorem lqEval_galerkin_eq {N r R : Type*} [CommSemiring R] [Fintype N] [Fintype
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     ← Matrix.mulVec_mulVec, PaperLib.Matrix.kronecker_mulVec_kroneckerVec, ← Matrix.mulVec_add,
     lqEval_def]
+
 /-- Non-Markovian Galerkin projection closure error
 `Φᵀ *ᵥ lqEval A H w - lqEval (galerkinLin Φ A) (galerkinQuad Φ H) (Φᵀ *ᵥ w)`. -/
 def lqClosureError {N r R : Type*} [CommRing R] [Fintype N] [Fintype r]
     (Φ : Matrix N r R) (A : Matrix N N R) (H : Matrix N (N × N) R) (w : N → R) : r → R :=
   Φᵀ *ᵥ lqEval A H w - lqEval (galerkinLin Φ A) (galerkinQuad Φ H) (Φᵀ *ᵥ w)
+
 theorem lqClosureError_def {N r R : Type*} [CommRing R] [Fintype N] [Fintype r]
     (Φ : Matrix N r R) (A : Matrix N N R) (H : Matrix N (N × N) R) (w : N → R) :
     lqClosureError Φ A H w =
       Φᵀ *ᵥ lqEval A H w - lqEval (galerkinLin Φ A) (galerkinQuad Φ H) (Φᵀ *ᵥ w) := by rfl
+
 /-- When `w` lies in the projected subspace (`Φ *ᵥ (Φᵀ *ᵥ w) = w`), `lqClosureError` vanishes. -/
 theorem lqClosureError_eq_zero_of_proj_eq {N r R : Type*} [CommRing R] [Fintype N] [Fintype r]
     (Φ : Matrix N r R) (A : Matrix N N R) (H : Matrix N (N × N) R) {w : N → R}
@@ -682,25 +738,33 @@ section ReProjection
 variable {N r R : Type*} [Semiring R] [Fintype N] [Fintype r]
 /-- Peherstorfer re-projected full-order state lift `Φ *ᵥ (Φᵀ *ᵥ w)`. -/
 def reProjectLift (Φ : Matrix N r R) (w : N → R) : N → R := Φ *ᵥ (Φᵀ *ᵥ w)
+
 theorem reProjectLift_def (Φ : Matrix N r R) (w : N → R) :
     reProjectLift Φ w = Φ *ᵥ (Φᵀ *ᵥ w) := by rfl
+
 /-- Peherstorfer re-projected reduced coordinate `Φᵀ *ᵥ reProjectLift Φ w`. -/
 def reProjectCoord (Φ : Matrix N r R) (w : N → R) : r → R := Φᵀ *ᵥ reProjectLift Φ w
+
 theorem reProjectCoord_def (Φ : Matrix N r R) (w : N → R) :
     reProjectCoord Φ w = Φᵀ *ᵥ reProjectLift Φ w := by rfl
+
 /-- Peherstorfer re-projected reduced time-derivative target `Φᵀ *ᵥ F (reProjectLift Φ w)`. -/
 def reProjectDeriv (Φ : Matrix N r R) (F : (N → R) → (N → R)) (w : N → R) : r → R :=
   Φᵀ *ᵥ F (reProjectLift Φ w)
+
 theorem reProjectDeriv_def (Φ : Matrix N r R) (F : (N → R) → (N → R)) (w : N → R) :
     reProjectDeriv Φ F w = Φᵀ *ᵥ F (reProjectLift Φ w) := by rfl
+
 /-- Under `Φᵀ * Φ = 1`, the re-projected reduced coordinate equals `Φᵀ *ᵥ w`. -/
 theorem reProjectCoord_eq_of_orthonormal [DecidableEq r] {Φ : Matrix N r R}
     (hΦ : Φᵀ * Φ = 1) (w : N → R) : reProjectCoord Φ w = Φᵀ *ᵥ w := by
   rw [reProjectCoord_def, reProjectLift_def, Matrix.mulVec_mulVec, hΦ, Matrix.one_mulVec]
+
 /-- Under `Φᵀ * Φ = 1`, `reProjectLift Φ w` equals `Φ *ᵥ reProjectCoord Φ w`. -/
 theorem reProjectLift_eq_mulVec_reProjectCoord [DecidableEq r] {Φ : Matrix N r R}
     (hΦ : Φᵀ * Φ = 1) (w : N → R) : reProjectLift Φ w = Φ *ᵥ reProjectCoord Φ w := by
   rw [reProjectCoord_eq_of_orthonormal hΦ, reProjectLift_def]
+
 /-- Under `Φᵀ * Φ = 1`, `reProjectLift Φ` is idempotent on `N → R`. -/
 theorem reProjectLift_idem [DecidableEq r] {Φ : Matrix N r R}
     (hΦ : Φᵀ * Φ = 1) (w : N → R) : reProjectLift Φ (reProjectLift Φ w) = reProjectLift Φ w := by
@@ -728,21 +792,28 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Squared Frobenius norm `∑ i, ∑ j, (M i j) ^ 2` of a real rectangular matrix `M`. -/
 def frobNormSq (M : Matrix m n ℝ) : ℝ := ∑ i : m, ∑ j : n, (M i j) ^ 2
+
 theorem frobNormSq_def (M : Matrix m n ℝ) : frobNormSq M = ∑ i : m, ∑ j : n, (M i j) ^ 2 := by rfl
+
 @[simp, grind =] theorem frobNormSq_zero : frobNormSq (0 : Matrix m n ℝ) = 0 := by simp [frobNormSq]
+
 @[simp, grind =] theorem frobNormSq_neg (M : Matrix m n ℝ) : frobNormSq (-M) = frobNormSq M := by
   simp [frobNormSq]
+
 @[simp, grind =] theorem frobNormSq_transpose (M : Matrix m n ℝ) :
     frobNormSq Mᵀ = frobNormSq M := by rw [frobNormSq_def, frobNormSq_def, Finset.sum_comm]; rfl
+
 theorem frobNormSq_smul (c : ℝ) (M : Matrix m n ℝ) :
     frobNormSq (c • M) = c ^ 2 * frobNormSq M := by
   rw [frobNormSq_def, frobNormSq_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ ↦ by rw [Matrix.smul_apply, smul_eq_mul, mul_pow]
+
 /-- Nonnegativity of `PaperLib.ReducedOrder.frobNormSq`. -/
 theorem frobNormSq_nonneg (M : Matrix m n ℝ) : 0 ≤ frobNormSq M :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- `frobNormSq M = 0` holds if and only if `M = 0`. -/
 @[simp, grind =] theorem frobNormSq_eq_zero_iff {M : Matrix m n ℝ} :
     frobNormSq M = 0 ↔ M = 0 := by
@@ -774,6 +845,7 @@ private lemma frobNormSq_eq_sum_row_norm_sq (X : Matrix p n ℝ) :
   rw [frobNormSq_def]; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [EuclideanSpace.norm_sq_eq]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp [Real.norm_eq_abs, sq_abs]
+
 private lemma frobNormSq_mul_transpose_sub_eq_sum_col [DecidableEq n]
     (D : Matrix m n ℝ) (R : Matrix m p ℝ) (Y : Matrix p n ℝ) :
     frobNormSq (D * Yᵀ - R) =
@@ -784,22 +856,27 @@ private lemma frobNormSq_mul_transpose_sub_eq_sum_col [DecidableEq n]
       (D.toEuclideanLin (WithLp.toLp 2 (Y j)) - WithLp.toLp 2 (fun r ↦ R r j)).ofLp i := by
     simp [Matrix.mul_apply, mulVec_eq_sum, mul_comm]
   rw [Real.norm_eq_abs, sq_abs, ← hentry]
+
 omit [Fintype n] [Fintype p] in
 private lemma row_transpose_mul_eq_toEuclideanLin [DecidableEq m]
     (G : Matrix n m ℝ) (R : Matrix m p ℝ) (j : p) :
     WithLp.toLp 2 ((G * R)ᵀ j) = G.toEuclideanLin (WithLp.toLp 2 (fun i ↦ R i j)) :=
   (WithLp.ofLp_injective 2) (funext fun _ ↦ by simp [Matrix.mul_apply, mulVec_eq_sum, mul_comm])
+
 /-- Multi-right-hand-side **Frobenius least-squares optimality**: `X : Matrix p n ℝ` minimizes
 `frobNormSq (D * Yᵀ - R)` over all `Y : Matrix p n ℝ`. -/
 def IsFrobeniusLeastSquares (D : Matrix m n ℝ) (R : Matrix m p ℝ) (X : Matrix p n ℝ) : Prop :=
   ∀ Y : Matrix p n ℝ, frobNormSq (D * Xᵀ - R) ≤ frobNormSq (D * Yᵀ - R)
+
 theorem isFrobeniusLeastSquares_def (D : Matrix m n ℝ) (R : Matrix m p ℝ) (X : Matrix p n ℝ) :
     IsFrobeniusLeastSquares D R X ↔
       ∀ Y : Matrix p n ℝ, frobNormSq (D * Xᵀ - R) ≤ frobNormSq (D * Yᵀ - R) := Iff.rfl
+
 theorem isFrobeniusLeastSquares_iff
     {D : Matrix m n ℝ} {R : Matrix m p ℝ} {X : Matrix p n ℝ} :
     IsFrobeniusLeastSquares D R X ↔
       ∀ Y : Matrix p n ℝ, frobNormSq (D * Xᵀ - R) ≤ frobNormSq (D * Yᵀ - R) := Iff.rfl
+
 /-- **Columnwise decoupling equivalence**: `IsFrobeniusLeastSquares D R X` holds iff each row `X j`
 is a Euclidean least-squares solution for `(D, R(:, j))`. -/
 theorem isFrobeniusLeastSquares_iff_forall_col [DecidableEq n]
@@ -826,12 +903,14 @@ theorem isFrobeniusLeastSquares_iff_forall_col [DecidableEq n]
   · rw [frobNormSq_mul_transpose_sub_eq_sum_col, frobNormSq_mul_transpose_sub_eq_sum_col]
     exact Finset.sum_le_sum fun j _ ↦
       pow_le_pow_left₀ (norm_nonneg _) (hcol j (WithLp.toLp 2 (Y j))) 2
+
 /-- `(D.pinv * R)ᵀ` is a Frobenius least-squares minimizer for `(D, R)`. -/
 theorem isFrobeniusLeastSquares_pinv (D : Matrix m n ℝ) (R : Matrix m p ℝ) :
     IsFrobeniusLeastSquares D R (D.pinv * R)ᵀ := by
   classical
   rw [isFrobeniusLeastSquares_iff_forall_col]; intro j; rw [row_transpose_mul_eq_toEuclideanLin]
   exact isLeastSquaresSol_pinv D (WithLp.toLp 2 (fun i ↦ R i j))
+
 /-- **Pythagorean minimum-Frobenius-norm decomposition** for Frobenius least-squares solutions. -/
 theorem frobNormSq_eq_frobNormSq_pinv_add_sub
     {D : Matrix m n ℝ} {R : Matrix m p ℝ} {X : Matrix p n ℝ}
@@ -847,10 +926,12 @@ theorem frobNormSq_eq_frobNormSq_pinv_add_sub
     rw [← row_transpose_mul_eq_toEuclideanLin]; exact (WithLp.ofLp_injective 2) rfl
   rw [row_transpose_mul_eq_toEuclideanLin, hdiff]
   exact norm_sq_eq_norm_pinv_sq_add_norm_sub_sq (hcol j)
+
 /-- `(D.pinv * R)ᵀ` minimizes `frobNormSq` among all Frobenius least-squares solutions. -/
 theorem frobNormSq_transpose_pinv_mul_le {D : Matrix m n ℝ} {R : Matrix m p ℝ} {X : Matrix p n ℝ}
     (hX : IsFrobeniusLeastSquares D R X) : frobNormSq (D.pinv * R)ᵀ ≤ frobNormSq X := by
   rw [frobNormSq_eq_frobNormSq_pinv_add_sub hX]; exact le_add_of_nonneg_right (frobNormSq_nonneg _)
+
 /-- Equality `frobNormSq X = frobNormSq (D.pinv * R)ᵀ` holds iff `X = (D.pinv * R)ᵀ`. -/
 theorem frobNormSq_eq_frobNormSq_pinv_iff_eq
     {D : Matrix m n ℝ} {R : Matrix m p ℝ} {X : Matrix p n ℝ}
@@ -859,6 +940,7 @@ theorem frobNormSq_eq_frobNormSq_pinv_iff_eq
   refine ⟨fun heq ↦ ?_, fun h ↦ congrArg frobNormSq h⟩
   have hpyth := frobNormSq_eq_frobNormSq_pinv_add_sub hX
   exact sub_eq_zero.mp (frobNormSq_eq_zero_iff.mp (by linarith))
+
 /-- **Unique minimum-Frobenius-norm least-squares theorem** for `(D.pinv * R)ᵀ`. -/
 theorem existsUnique_isFrobeniusLeastSquares_frobNormSq_le (D : Matrix m n ℝ) (R : Matrix m p ℝ) :
     ∃! X : Matrix p n ℝ,
@@ -869,6 +951,7 @@ theorem existsUnique_isFrobeniusLeastSquares_frobNormSq_le (D : Matrix m n ℝ) 
   rintro X ⟨hX, hmin⟩
   exact (frobNormSq_eq_frobNormSq_pinv_iff_eq hX).mp
     (le_antisymm (hmin _ (isFrobeniusLeastSquares_pinv D R)) (frobNormSq_transpose_pinv_mul_le hX))
+
 /-- **Full-column-rank uniqueness** of `(D.pinv * R)ᵀ` when `D.mulVec` is injective. -/
 theorem eq_transpose_pinv_mul_of_isFrobeniusLeastSquares
     {D : Matrix m n ℝ} {R : Matrix m p ℝ} {X : Matrix p n ℝ}
@@ -884,11 +967,13 @@ theorem eq_transpose_pinv_mul_of_isFrobeniusLeastSquares
     (isLeastSquaresSol_iff_toEuclideanLin_eq.mp (hcolX j)).trans
       (isLeastSquaresSol_iff_toEuclideanLin_eq.mp (hcolP j)).symm
   exact congr_fun (hD (congrArg WithLp.ofLp heq_lin)) c
+
 /-- `(D.truncSvdPinv tol * R)ᵀ` solves Frobenius least squares for `(D.truncSvdTol tol, R)`. -/
 theorem isFrobeniusLeastSquares_truncSvdPinv [DecidableEq n]
     (D : Matrix m n ℝ) (R : Matrix m p ℝ) (tol : ℝ) :
     IsFrobeniusLeastSquares (D.truncSvdTol tol) R (D.truncSvdPinv tol * R)ᵀ := by
   rw [truncSvdPinv_eq_pinv_truncSvdTol]; exact isFrobeniusLeastSquares_pinv (D.truncSvdTol tol) R
+
 /-- **Frobenius stability of tolerance-truncated SVD regularization** (`0 < tol`). -/
 theorem frobNormSq_transpose_truncSvdPinv_mul_le [DecidableEq n]
     (D : Matrix m n ℝ) (R : Matrix m p ℝ) {tol : ℝ} (htol : 0 < tol) :
@@ -909,12 +994,14 @@ theorem transpose_truncSvdPinv_mul_eq_pinv_of_forall_ge {m n p : Type*} [Fintype
     [Fintype n] [DecidableEq n] (D : Matrix m n ℝ) (R : Matrix m p ℝ) {tol : ℝ}
     (h : ∀ s ∈ D.posSingularValueSet, tol ≤ s) :
     (D.truncSvdPinv tol * R)ᵀ = (D.pinv * R)ᵀ := by rw [truncSvdPinv_eq_pinv_of_forall_ge h]
+
 /-- **Filter convergence of inferred operators (`Δt → 0`)** as `R_approx → R_exact`. -/
 theorem tendsto_transpose_pinv_mul {ι m n p : Type*} [Fintype m] [Fintype n]
     {l : Filter ι} (D : Matrix m n ℝ) {R_approx : ι → Matrix m p ℝ} {R_exact : Matrix m p ℝ}
     (hR : Filter.Tendsto R_approx l (nhds R_exact)) :
     Filter.Tendsto (fun h ↦ (D.pinv * R_approx h)ᵀ) l (nhds (D.pinv * R_exact)ᵀ) :=
   ((continuous_const.matrix_mul continuous_id).matrix_transpose.tendsto R_exact).comp hR
+
 /-- **Asymptotic recovery of symmetrized operators under derivative approximation (`Δt → 0`).** -/
 theorem tendsto_opInf_symmetrized_recovery {ι k col₂ p : Type*}
     [Fintype k] [Fintype col₂] {r : ℕ} {l : Filter ι}
@@ -941,10 +1028,12 @@ section FinTwoWitnesses
 /-- Explicit asymmetric `2 × 4` real quadratic operator matrix with entry `2` at `0, (0, 1)`. -/
 def asymQuadWitnessFinTwo : Matrix (Fin 2) (Fin 2 × Fin 2) ℝ :=
   Matrix.of fun i pq ↦ if i = 0 ∧ pq = (0, 1) then 2 else 0
+
 /-- `asymQuadWitnessFinTwo` is strictly asymmetric (`kroneckerSymmetrize H ≠ H`). -/
 theorem kroneckerSymmetrize_asymQuadWitnessFinTwo_ne :
     kroneckerSymmetrize asymQuadWitnessFinTwo ≠ asymQuadWitnessFinTwo := by
   intro h; have h01 := congr_fun (congr_fun h 0) (0, 1); simp [asymQuadWitnessFinTwo] at h01
+
 /-- Positive and negative witness on `Fin 2`: `asymQuadWitnessFinTwo` is not Kronecker-symmetric,
 yet its Kronecker symmetrization is swap-invariant and agrees on all
 `PaperLib.Matrix.kroneckerVec x x`. -/
@@ -956,6 +1045,7 @@ theorem exists_asymmetric_quad_witness_fin_two :
   ⟨asymQuadWitnessFinTwo, kroneckerSymmetrize_asymQuadWitnessFinTwo_ne,
     kroneckerSymmetrize_mul_kroneckerSwap asymQuadWitnessFinTwo,
     kroneckerSymmetrize_mulVec_kroneckerVec_self asymQuadWitnessFinTwo⟩
+
 /-- Intended-domain non-vacuity witness on `r = 2`, `k = 4`, `col₂ = Fin 1`. -/
 theorem exists_opInf_symmetrized_recovery_witness_fin_two :
     ∃ (W : Matrix (Fin 2) (Fin 4) ℝ) (B : Matrix (Fin 4) (Fin 1) ℝ)

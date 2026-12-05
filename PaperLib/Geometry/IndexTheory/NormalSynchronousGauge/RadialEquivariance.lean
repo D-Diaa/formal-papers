@@ -524,12 +524,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- Real inner product space induced on the complex model fibre via `rclikeToReal`. -/
 local instance instComplexRealInnerF : InnerProductSpace ℝ F :=
   InnerProductSpace.rclikeToReal ℂ F
+
 /-- Real inner product space induced on each complex bundle fibre via `rclikeToReal`. -/
 local instance instComplexRealInnerV (x : M) : InnerProductSpace ℝ (V x) :=
   InnerProductSpace.rclikeToReal ℂ (V x)
+
 /-- Real vector bundle structure restricted from a complex vector bundle. -/
 local instance instComplexRealVectorBundleV : VectorBundle ℝ F V :=
   VectorBundle.restrictScalars ℝ ℂ F V
+
 /-- Real finite-dimensionality of a finite-dimensional complex model fibre. -/
 local instance instComplexRealFiniteDimensionalF : FiniteDimensional ℝ F :=
   Module.Finite.trans ℂ F

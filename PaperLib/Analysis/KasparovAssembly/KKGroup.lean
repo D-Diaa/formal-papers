@@ -60,26 +60,34 @@ variable {A B C : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
 /-- Short exact sequence of abelian groups `0 → A →f B →g C → 0`. -/
 def IsAddShortExact (f : A →+ B) (g : B →+ C) : Prop :=
   Function.Injective f ∧ Function.Surjective g ∧ Function.Exact f g
+
 lemma isAddShortExact_def (f : A →+ B) (g : B →+ C) :
     IsAddShortExact f g = (Function.Injective f ∧ Function.Surjective g ∧ Function.Exact f g) := rfl
+
 @[simp, grind =] lemma isAddShortExact_iff (f : A →+ B) (g : B →+ C) : IsAddShortExact f g ↔
     Function.Injective f ∧ Function.Surjective g ∧ Function.Exact f g := Iff.rfl
+
 /-- Split short exact sequence of abelian groups admitting `s : C →+ B` with `g (s c) = c`. -/
 def IsSplitAddShortExact (f : A →+ B) (g : B →+ C) : Prop :=
   IsAddShortExact f g ∧ ∃ s : C →+ B, ∀ c : C, g (s c) = c
+
 lemma isSplitAddShortExact_def (f : A →+ B) (g : B →+ C) :
     IsSplitAddShortExact f g = (IsAddShortExact f g ∧ ∃ s : C →+ B, ∀ c : C, g (s c) = c) := rfl
+
 @[simp, grind =] lemma isSplitAddShortExact_iff (f : A →+ B) (g : B →+ C) :
     IsSplitAddShortExact f g ↔ IsAddShortExact f g ∧ ∃ s : C →+ B, ∀ c : C, g (s c) = c := Iff.rfl
+
 /-- If `0 → A → B → C → 0` is short exact and `A` is a subsingleton, then `g` is bijective. -/
 lemma bijective_right_of_isAddShortExact_subsingleton_left {f : A →+ B} {g : B →+ C}
     (h : IsAddShortExact f g) [Subsingleton A] : Function.Bijective g := by
   refine ⟨(injective_iff_map_eq_zero g).mpr fun b hb ↦ ?_, h.2.1⟩
   obtain ⟨a, rfl⟩ := (h.2.2 b).mp hb; rw [Subsingleton.elim a 0, map_zero]
+
 /-- If `0 → A → B → C → 0` is short exact and `C` is a subsingleton, then `f` is bijective. -/
 lemma bijective_left_of_isAddShortExact_subsingleton_right {f : A →+ B} {g : B →+ C}
     (h : IsAddShortExact f g) [Subsingleton C] : Function.Bijective f :=
   ⟨h.1, fun b ↦ (h.2.2 b).mp (Subsingleton.elim (g b) 0)⟩
+
 /-- If both outer terms of a short exact sequence are subsingletons, so is the middle term. -/
 theorem subsingleton_mid_of_isAddShortExact {f : A →+ B} {g : B →+ C} (h : IsAddShortExact f g)
     [Subsingleton A] [Subsingleton C] : Subsingleton B :=
@@ -91,6 +99,7 @@ theorem isSplitAddShortExact_inl_snd_int :
   ⟨⟨fun _ _ h ↦ (Prod.ext_iff.mp h).1, fun b ↦ ⟨(0, b), rfl⟩,
     fun x ↦ ⟨fun h ↦ ⟨x.1, Prod.ext rfl h.symm⟩, by rintro ⟨a, rfl⟩; rfl⟩⟩,
     AddMonoidHom.inr ℤ ℤ, fun _ ↦ rfl⟩
+
 /-- `0 → ℤ →×2 ℤ → ℤ/2ℤ → 0` is a short exact sequence of abelian groups. -/
 theorem isAddShortExact_zmod_two :
     IsAddShortExact (zsmulAddGroupHom (2 : ℤ) : ℤ →+ ℤ) (Int.castAddHom (ZMod 2)) := by
@@ -99,6 +108,7 @@ theorem isAddShortExact_zmod_two :
   change (n : ZMod 2) = 0 ↔ ∃ k : ℤ, (2 : ℤ) * k = n
   rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact ⟨fun ⟨k, hk⟩ ↦ ⟨k, hk.symm⟩, fun ⟨k, hk⟩ ↦ ⟨k, hk.symm⟩⟩
+
 /-- Sharpness witness: `0 → ℤ →×2 ℤ → ℤ/2ℤ → 0` does not split additively. -/
 theorem not_isSplitAddShortExact_zmod_two :
     ¬ IsSplitAddShortExact (zsmulAddGroupHom (2 : ℤ) : ℤ →+ ℤ) (Int.castAddHom (ZMod 2)) := by
@@ -107,6 +117,7 @@ theorem not_isSplitAddShortExact_zmod_two :
   have h2 : s 1 + s 1 = 0 := by rw [← map_add, h11, map_zero]
   have hs0 : s 1 = 0 := by omega
   exact zero_ne_one (by simpa [hs0] using hs 1 : (0 : ZMod 2) = 1)
+
 /-- Short Five Lemma for short exact sequences of abelian groups. -/
 theorem bijective_of_isAddShortExact_five_lemma {A₁ B₁ C₁ A₂ B₂ C₂ : Type*}
     [AddCommGroup A₁] [AddCommGroup B₁] [AddCommGroup C₁]
@@ -136,19 +147,23 @@ variable {M M₁ M₂ M₃ N N₁ N₂ N₃ : Type v} [AddCommGroup M] [AddCommG
 noncomputable def abelianGroupExtOneMapRight (φ : N₁ →+ N₂) :
     AbelianGroupExtOne M N₁ →+ AbelianGroupExtOne M N₂ :=
   (Abelian.Ext.mk₀ (ModuleCat.ofHom φ.toIntLinearMap)).postcomp (ModuleCat.of ℤ M) (add_zero 1)
+
 /-- Contravariant precomposition `Ext¹_ℤ(M₂, N) →+ Ext¹_ℤ(M₁, N)`. -/
 noncomputable def abelianGroupExtOneMapLeft (ψ : M₁ →+ M₂) :
     AbelianGroupExtOne M₂ N →+ AbelianGroupExtOne M₁ N :=
   (Abelian.Ext.mk₀ (ModuleCat.ofHom ψ.toIntLinearMap)).precomp (ModuleCat.of ℤ N) (zero_add 1)
+
 @[simp, grind =] lemma abelianGroupExtOneMapRight_zero :
     abelianGroupExtOneMapRight (M := M) (0 : N₁ →+ N₂) = 0 := by
   ext e; have h0 : ModuleCat.ofHom (0 : N₁ →+ N₂).toIntLinearMap = 0 := by ext; rfl
   change e.comp (Abelian.Ext.mk₀ _) (add_zero 1) = 0
   rw [h0, Abelian.Ext.mk₀_zero, Abelian.Ext.comp_zero]
+
 @[simp, grind =] lemma abelianGroupExtOneMapRight_id :
     abelianGroupExtOneMapRight (M := M) (AddMonoidHom.id N) = AddMonoidHom.id _ := by
   ext e; have hid : ModuleCat.ofHom (AddMonoidHom.id N).toIntLinearMap = 𝟙 _ := by ext; rfl
   change e.comp (Abelian.Ext.mk₀ _) (add_zero 1) = e; rw [hid, Abelian.Ext.comp_mk₀_id]
+
 /-- Covariant `Ext¹_ℤ(M, -)` preserves composition of group homomorphisms. -/
 lemma abelianGroupExtOneMapRight_comp (ψ : N₂ →+ N₃) (φ : N₁ →+ N₂) :
     abelianGroupExtOneMapRight (M := M) (ψ.comp φ) =
@@ -158,10 +173,12 @@ lemma abelianGroupExtOneMapRight_comp (ψ : N₂ →+ N₃) (φ : N₁ →+ N₂
   change e.comp (Abelian.Ext.mk₀ _) (add_zero 1) =
     (e.comp (Abelian.Ext.mk₀ _) (add_zero 1)).comp (Abelian.Ext.mk₀ _) (add_zero 1)
   rw [hcomp, ← Abelian.Ext.mk₀_comp_mk₀, Abelian.Ext.comp_assoc_of_third_deg_zero]
+
 @[simp, grind =] lemma abelianGroupExtOneMapLeft_id :
     abelianGroupExtOneMapLeft (N := N) (AddMonoidHom.id M) = AddMonoidHom.id _ := by
   ext e; have hid : ModuleCat.ofHom (AddMonoidHom.id M).toIntLinearMap = 𝟙 _ := by ext; rfl
   change (Abelian.Ext.mk₀ _).comp e (zero_add 1) = e; rw [hid, Abelian.Ext.mk₀_id_comp]
+
 /-- Contravariant `Ext¹_ℤ(-, N)` reverses composition of group homomorphisms. -/
 lemma abelianGroupExtOneMapLeft_comp (ψ : M₂ →+ M₃) (φ : M₁ →+ M₂) :
     abelianGroupExtOneMapLeft (N := N) (ψ.comp φ) =
@@ -172,6 +189,7 @@ lemma abelianGroupExtOneMapLeft_comp (ψ : M₂ →+ M₃) (φ : M₁ →+ M₂)
     (Abelian.Ext.mk₀ _).comp ((Abelian.Ext.mk₀ _).comp e (zero_add 1)) (zero_add 1)
   rw [hcomp, ← Abelian.Ext.mk₀_comp_mk₀]
   exact Abelian.Ext.comp_assoc _ _ _ (zero_add 0) (zero_add 1) (zero_add 1)
+
 private lemma bijective_of_hom_inv {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     {f : X →+ Y} (g : Y →+ X) (hL : g.comp f = AddMonoidHom.id X)
     (hR : f.comp g = AddMonoidHom.id Y) : Function.Bijective f :=
@@ -189,6 +207,7 @@ lemma bijective_abelianGroupExtOneMapRight_of_bijective (M : Type v) [AddCommGro
       abelianGroupExtOneMapRight_id]
   · rw [show φ.comp e.symm.toAddMonoidHom = AddMonoidHom.id N₂ from AddMonoidHom.ext e.right_inv,
       abelianGroupExtOneMapRight_id]
+
 /-- A bijective homomorphism `M₁ →+ M₂` induces a bijection on `Ext¹_ℤ(-, N)`. -/
 lemma bijective_abelianGroupExtOneMapLeft_of_bijective (N : Type v) [AddCommGroup N]
     {M₁ M₂ : Type v} [AddCommGroup M₁] [AddCommGroup M₂] {ψ : M₁ →+ M₂}
@@ -200,14 +219,17 @@ lemma bijective_abelianGroupExtOneMapLeft_of_bijective (N : Type v) [AddCommGrou
       abelianGroupExtOneMapLeft_id]
   · rw [show e.symm.toAddMonoidHom.comp ψ = AddMonoidHom.id M₁ from AddMonoidHom.ext e.left_inv,
       abelianGroupExtOneMapLeft_id]
+
 /-- Projective `ℤ`-modules have vanishing `Ext¹_ℤ(M, N)`. -/
 theorem subsingleton_abelianGroupExtOne_of_projective (M N : Type v) [AddCommGroup M]
     [AddCommGroup N] [Module.Projective ℤ M] : Subsingleton (AbelianGroupExtOne M N) :=
   Abelian.Ext.subsingleton_of_projective (ModuleCat.of ℤ M) (ModuleCat.of ℤ N) 0
+
 /-- Free `ℤ`-modules have vanishing `Ext¹_ℤ(M, N)`. -/
 theorem subsingleton_abelianGroupExtOne_of_free (M N : Type v) [AddCommGroup M] [AddCommGroup N]
     [Module.Free ℤ M] : Subsingleton (AbelianGroupExtOne M N) :=
   subsingleton_abelianGroupExtOne_of_projective M N
+
 /-- If `N` is a subsingleton, `Ext¹_ℤ(M, N)` is a subsingleton. -/
 theorem subsingleton_abelianGroupExtOne_of_subsingleton_right (M N : Type v) [AddCommGroup M]
     [AddCommGroup N] [Subsingleton N] : Subsingleton (AbelianGroupExtOne M N) :=
@@ -221,10 +243,12 @@ noncomputable def liftIntModuleCatObj (M : Type v) [AddCommGroup M] :
   let _ : Algebra (ULift.{v} ℤ) ℤ := ULift.algebra' ℤ ℤ
   let _ : Module (ULift.{v} ℤ) M := RestrictScalars.module (ULift.{v} ℤ) ℤ M
   ModuleCat.of (ULift.{v} ℤ) (RestrictScalars (ULift.{v} ℤ) ℤ M)
+
 /-- First torsion group `Tor₁^ℤ(M, N)` via `CategoryTheory.Tor` on `ModuleCat.{v} (ULift.{v} ℤ)`. -/
 abbrev AbelianGroupTorOne (M N : Type v) [AddCommGroup M] [AddCommGroup N] : Type v :=
   (((Tor (ModuleCat.{v} (ULift.{v} ℤ)) 1).obj (liftIntModuleCatObj M)).obj
     (liftIntModuleCatObj N) : ModuleCat.{v} (ULift.{v} ℤ))
+
 private lemma lTensor_injective_of_flat_quotient {R : Type v} [CommRing R] {K P N M : Type v}
     [AddCommGroup K] [Module R K] [AddCommGroup P] [Module R P] [AddCommGroup N] [Module R N]
     [AddCommGroup M] [Module R M] [Module.Flat R N] {ι : K →ₗ[R] P} {ε : P →ₗ[R] N}
@@ -251,6 +275,7 @@ private lemma lTensor_injective_of_flat_quotient {R : Type v} [CommRing R] {K P 
         ← LinearMap.lTensor_comp_rTensor, LinearMap.comp_apply]
   rw [hzF, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp, hLπ.linearMap_comp_eq_zero,
     LinearMap.rTensor_zero, LinearMap.zero_apply]
+
 private lemma isZero_tor_one_of_flat_left {R : Type v} [CommRing R] (M N : ModuleCat.{v} R)
     [Module.Flat R M] : IsZero (((Tor (ModuleCat.{v} R) 1).obj M).obj N) := by
   obtain ⟨P⟩ : Nonempty (ProjectiveResolution N) := HasProjectiveResolution.out
@@ -260,6 +285,7 @@ private lemma isZero_tor_one_of_flat_left {R : Type v} [CommRing R] (M N : Modul
     ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
   exact Module.Flat.lTensor_exact M
     ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (P.exact_succ 0))
+
 private lemma isZero_tor_one_of_flat_right {R : Type v} [CommRing R] (M N : ModuleCat.{v} R)
     [Module.Flat R N] : IsZero (((Tor (ModuleCat.{v} R) 1).obj M).obj N) := by
   obtain ⟨P⟩ : Nonempty (ProjectiveResolution N) := HasProjectiveResolution.out
@@ -281,6 +307,7 @@ private lemma isZero_tor_one_of_flat_right {R : Type v} [CommRing R] (M N : Modu
     lTensor_exact M (fun y ↦ (Subtype.ext_iff).trans (hd₁₂ y)) d₁.surjective_rangeRestrict
   exact fun w hw ↦ (hexq w).mp (hι (by
     rw [map_zero, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp]; exact hw))
+
 private lemma flat_liftIntModuleCatObj_of_isTorsionFree (M : Type v) [AddCommGroup M]
     [Module.IsTorsionFree ℤ M] : Module.Flat (ULift.{v} ℤ) (liftIntModuleCatObj M) := by
   let _ : Algebra (ULift.{v} ℤ) ℤ := ULift.algebra' ℤ ℤ
@@ -288,16 +315,19 @@ private lemma flat_liftIntModuleCatObj_of_isTorsionFree (M : Type v) [AddCommGro
     rw [Module.Flat.flat_iff_torsion_eq_bot_of_isBezout,
       ← Submodule.isTorsionFree_iff_torsion_eq_bot]; infer_instance
   exact Module.Flat.ulift_left_iff.mpr hflatZ
+
 private lemma subsingleton_of_isZero_tor {M N : Type v} [AddCommGroup M] [AddCommGroup N]
     (hz : IsZero (((Tor (ModuleCat.{v} (ULift.{v} ℤ)) 1).obj (liftIntModuleCatObj M)).obj
       (liftIntModuleCatObj N))) : Subsingleton (AbelianGroupTorOne M N) :=
   subsingleton_of_forall_eq 0 fun x ↦
     DFunLike.congr_fun (congrArg ModuleCat.Hom.hom (hz.eq_of_src (𝟙 _) 0)) x
+
 /-- If `M` is torsion-free over `ℤ`, then `Tor₁^ℤ(M, N) = 0`. -/
 theorem subsingleton_abelianGroupTorOne_of_isTorsionFree_left (M N : Type v) [AddCommGroup M]
     [AddCommGroup N] [Module.IsTorsionFree ℤ M] : Subsingleton (AbelianGroupTorOne M N) :=
   have := flat_liftIntModuleCatObj_of_isTorsionFree M
   subsingleton_of_isZero_tor (isZero_tor_one_of_flat_left _ _)
+
 /-- If `N` is torsion-free over `ℤ`, then `Tor₁^ℤ(M, N) = 0`. -/
 theorem subsingleton_abelianGroupTorOne_of_isTorsionFree_right (M N : Type v) [AddCommGroup M]
     [AddCommGroup N] [Module.IsTorsionFree ℤ N] : Subsingleton (AbelianGroupTorOne M N) :=
@@ -314,17 +344,22 @@ noncomputable def cstarProdMapCLM (T₁ : E₁ →L[ℂ] E₁) (T₂ : E₂ →L
     C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂) →L[ℂ] C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂) :=
   ((equivL (R := ℂ) (A := B₀ᵐᵒᵖ) (E := E₁ × E₂)).symm.toContinuousLinearMap).comp
     ((T₁.prodMap T₂).comp (equivL (R := ℂ) (A := B₀ᵐᵒᵖ) (E := E₁ × E₂)).toContinuousLinearMap)
+
 @[simp] lemma cstarProdMapCLM_fst (T₁ : E₁ →L[ℂ] E₁) (T₂ : E₂ →L[ℂ] E₂)
     (x : C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂)) : (cstarProdMapCLM (B₀ := B₀) T₁ T₂ x).fst = T₁ x.fst := rfl
+
 @[simp] lemma cstarProdMapCLM_snd (T₁ : E₁ →L[ℂ] E₁) (T₂ : E₂ →L[ℂ] E₂)
     (x : C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂)) : (cstarProdMapCLM (B₀ := B₀) T₁ T₂ x).snd = T₂ x.snd := rfl
+
 /-- Block-diagonal continuous `ℝ`-linear map on `C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂)`. -/
 noncomputable def cstarProdMapRealCLM (T₁ : E₁ →L[ℝ] E₁) (T₂ : E₂ →L[ℝ] E₂) :
     C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂) →L[ℝ] C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂) :=
   ((equivL (R := ℝ) (A := B₀ᵐᵒᵖ) (E := E₁ × E₂)).symm.toContinuousLinearMap).comp
     ((T₁.prodMap T₂).comp (equivL (R := ℝ) (A := B₀ᵐᵒᵖ) (E := E₁ × E₂)).toContinuousLinearMap)
+
 @[simp] lemma cstarProdMapRealCLM_fst (T₁ : E₁ →L[ℝ] E₁) (T₂ : E₂ →L[ℝ] E₂)
     (x : C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂)) : (cstarProdMapRealCLM (B₀ := B₀) T₁ T₂ x).fst = T₁ x.fst := rfl
+
 @[simp] lemma cstarProdMapRealCLM_snd (T₁ : E₁ →L[ℝ] E₁) (T₂ : E₂ →L[ℝ] E₂)
     (x : C⋆ᵐᵒᵈ(B₀ᵐᵒᵖ, E₁ × E₂)) : (cstarProdMapRealCLM (B₀ := B₀) T₁ T₂ x).snd = T₂ x.snd := rfl
 end ProdModuleHelpers
@@ -345,6 +380,7 @@ noncomputable def intervalPointwiseStarAlgEquiv (e : B ≃⋆ₐ[ℂ] B) :
   right_inv f := (by ext t; exact e.right_inv (f t))
   map_mul' _ _ := (by ext t; exact map_mul e _ _); map_add' _ _ := (by ext t; exact map_add e _ _)
   map_smul' _ _ := (by ext t; exact map_smul e _ _); map_star' _ := (by ext t; exact map_star e _)
+
 /-- Pointwise `ℤ/2ℤ`-graded `G`-`C*`-algebra structure on the cylinder `C([0,1], B)`. -/
 noncomputable def GradedCStarAction.intervalCylinder (β : GradedCStarAction G B) :
     GradedCStarAction G C(unitInterval, B) where
@@ -377,23 +413,28 @@ def gActionAdjointable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E] [
       _ = β.toCStarAction g (unop (inner Bᵐᵒᵖ (U g⁻¹ x) (T.adjoint (U g⁻¹ y)))) := by
           rw [T.inner_map_left]
       _ = unop (inner Bᵐᵒᵖ x (U g (T.adjoint (U g⁻¹ y)))) := by rw [← hUinner, hUinv]
+
 @[simp] lemma gActionAdjointable_apply {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] (β : GradedCStarAction G B) (U : G → (E →L[ℂ] E))
     (hU1 hUmul hUinner) (g : G) (T : AdjointableEnd Bᵐᵒᵖ E) (x : E) :
     gActionAdjointable β U hU1 hUmul hUinner g T x = U g (T (U g⁻¹ x)) := rfl
+
 private lemma gActionAdjointable_zero {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] (β : GradedCStarAction G B) (U : G → (E →L[ℂ] E))
     (hU1 hUmul hUinner) (g : G) :
     gActionAdjointable β U hU1 hUmul hUinner g (0 : AdjointableEnd Bᵐᵒᵖ E) = 0 :=
   AdjointableMap.ext fun _ ↦ by simp
+
 private lemma gActionAdjointable_neg {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] (β : GradedCStarAction G B) (U : G → (E →L[ℂ] E))
     (hU1 hUmul hUinner) (g : G) (T : AdjointableEnd Bᵐᵒᵖ E) :
     gActionAdjointable β U hU1 hUmul hUinner g (-T) =
       -gActionAdjointable β U hU1 hUmul hUinner g T :=
   AdjointableMap.ext fun x ↦ map_neg (U g) (T (U g⁻¹ x))
+
 /-- Zero right `B`-module structure on `PUnit.{u + 1}`. -/
 @[instance_reducible] def instSMulPUnitZero : SMul Bᵐᵒᵖ PUnit.{u + 1} where smul _ _ := PUnit.unit
+
 /-- Zero Hilbert `B`-module structure on `PUnit.{u + 1}`. -/
 @[instance_reducible] def instCStarModulePUnitZero : CStarModule Bᵐᵒᵖ PUnit.{u + 1} where
   inner _ _ := 0; inner_add_right := (by simp); inner_self_nonneg := le_rfl
@@ -434,6 +475,7 @@ lemma cstarProd_countablyGenerated {E₁ E₂ : Type u}
   rw [hx]
   exact M.topologicalClosure.add_mem (lift ι₁ s₁ (fun v hv ↦ Or.inl ⟨v, hv, rfl⟩) hs₁d x.fst)
     (lift ι₂ s₂ (fun v hv ↦ Or.inr ⟨v, hv, rfl⟩) hs₂d x.snd)
+
 /-- An equivariant Kasparov `(A, B)`-cycle `(E, γ_E, U, φ, F)` between `ℤ/2ℤ`-graded
 `G`-`C*`-algebras `α` and `β`. -/
 structure EquivariantKasparovCycle (α : GradedCStarAction G A) (β : GradedCStarAction G B) where
@@ -517,20 +559,24 @@ variable {α : GradedCStarAction G A} {β : GradedCStarAction G B}
 def gActionOp (c : EquivariantKasparovCycle α β) (g : G)
     (T : AdjointableEnd Bᵐᵒᵖ c.carrier) : AdjointableEnd Bᵐᵒᵖ c.carrier :=
   gActionAdjointable β c.groupAction c.groupAction_one c.groupAction_mul c.groupAction_inner g T
+
 @[simp] lemma gActionOp_apply (c : EquivariantKasparovCycle α β) (g : G)
     (T : AdjointableEnd Bᵐᵒᵖ c.carrier) (x : c.carrier) :
     c.gActionOp g T x = c.groupAction g (T (c.groupAction g⁻¹ x)) := rfl
+
 /-- A Kasparov cycle is degenerate if all four Kasparov defects vanish identically. -/
 def IsDegenerate (c : EquivariantKasparovCycle α β) : Prop :=
   (∀ a : A, c.operator * c.rep a - c.rep (α.grading a) * c.operator = 0) ∧
   (∀ a : A, c.rep a * (c.operator - star c.operator) = 0) ∧
   (∀ a : A, c.rep a * (c.operator * c.operator - 1) = 0) ∧
   (∀ (g : G) (a : A), c.rep a * (c.gActionOp g c.operator - c.operator) = 0)
+
 @[simp, grind =] lemma isDegenerate_iff (c : EquivariantKasparovCycle α β) : c.IsDegenerate ↔
     (∀ a : A, c.operator * c.rep a - c.rep (α.grading a) * c.operator = 0) ∧
     (∀ a : A, c.rep a * (c.operator - star c.operator) = 0) ∧
     (∀ a : A, c.rep a * (c.operator * c.operator - 1) = 0) ∧
     (∀ (g : G) (a : A), c.rep a * (c.gActionOp g c.operator - c.operator) = 0) := Iff.rfl
+
 /-- The zero equivariant Kasparov cycle on `PUnit.{u + 1}`. -/
 noncomputable def zero (α : GradedCStarAction G A) (β : GradedCStarAction G B) :
     EquivariantKasparovCycle α β :=
@@ -551,10 +597,12 @@ noncomputable def zero (α : GradedCStarAction G A) (β : GradedCStarAction G B)
     commutator_mem_compact := fun _ ↦ by simp, skew_mem_compact := fun _ ↦ by simp,
     sq_sub_one_mem_compact := fun _ ↦ by simp, gAction_sub_mem_compact := fun _ _ ↦ by simp,
     continuous_rep_mul_gAction := fun _ ↦ by simpa using continuous_const }
+
 /-- The zero cycle is degenerate. -/
 theorem isDegenerate_zero : (zero α β).IsDegenerate := by
   refine ⟨fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ _ ↦ ?_⟩ <;>
     exact AdjointableMap.ext fun _ ↦ Subsingleton.elim (α := PUnit.{u + 1}) _ _
+
 /-- The grading-reversed opposite cycle `-(E, γ_E, U, φ, F) = (E, -γ_E, U, φ ∘ γ_A, -F)`. -/
 noncomputable def opposite (c : EquivariantKasparovCycle α β) : EquivariantKasparovCycle α β :=
   { c with
@@ -602,6 +650,7 @@ noncomputable def opposite (c : EquivariantKasparovCycle α β) : EquivariantKas
         change c.rep (α.grading a) * gActionAdjointable _ _ _ _ _ g (-c.operator) = _
         rw [gActionAdjointable_neg, mul_neg]; rfl
       rw [hfn]; exact (c.continuous_rep_mul_gAction (α.grading a)).neg }
+
 private lemma continuous_prodMapStarAlgHom {E₁ E₂ : Type u}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂] :
@@ -619,6 +668,7 @@ private lemma continuous_prodMapStarAlgHom {E₁ E₂ : Type u}
       (norm_nonneg _))).trans_eq (by ring)
   exact (norm_add_le _ _).trans ((add_le_add (hbd inl fst p.1 (norm_fst_le p))
     (hbd inr snd p.2 (norm_snd_le p))).trans_eq (by ring))
+
 /-- Orthogonal direct sum `c₁ ⊕ c₂` of two equivariant Kasparov `(A, B)`-cycles. -/
 noncomputable def directSum (c₁ c₂ : EquivariantKasparovCycle α β) :
     EquivariantKasparovCycle α β where
@@ -680,6 +730,7 @@ noncomputable def directSum (c₁ c₂ : EquivariantKasparovCycle α β) :
     rw [hfn]
     exact (continuous_prodMapStarAlgHom (B := B)).comp
       ((c₁.continuous_rep_mul_gAction a).prodMk (c₂.continuous_rep_mul_gAction a))
+
 /-- Equivariant Kasparov cycle `(B, γ_B, β, L ∘ f, 0)` induced by an equivariant degree-`0`
 `⋆`-homomorphism `f : A →⋆ₙₐ[ℂ] B` into a `σ`-unital graded `G`-`C*`-algebra `B`. -/
 noncomputable def ofStarHom (hB : IsSigmaUnitalCStarAlgebra B) {f : A →⋆ₙₐ[ℂ] B}
@@ -722,6 +773,7 @@ noncomputable def ofStarHom (hB : IsSigmaUnitalCStarAlgebra B) {f : A →⋆ₙ�
     rw [gActionAdjointable_zero, sub_self, mul_zero]; exact zero_mem _
   continuous_rep_mul_gAction a := by
     simp_rw [gActionAdjointable_zero, mul_zero]; exact continuous_const
+
 /-- Contravariant pullback along an equivariant degree-`0` `⋆`-homomorphism `f : A' →⋆ₙₐ[ℂ] A`. -/
 noncomputable def comap {A' : Type u} [NonUnitalCStarAlgebra A'] {α' : GradedCStarAction G A'}
     (c : EquivariantKasparovCycle α β) {f : A' →⋆ₙₐ[ℂ] A}
@@ -736,18 +788,21 @@ noncomputable def comap {A' : Type u} [NonUnitalCStarAlgebra A'] {α' : GradedCS
     sq_sub_one_mem_compact := fun a' ↦ c.sq_sub_one_mem_compact (f a')
     gAction_sub_mem_compact := fun g a' ↦ c.gAction_sub_mem_compact g (f a')
     continuous_rep_mul_gAction := fun a' ↦ c.continuous_rep_mul_gAction (f a') }
+
 /-- Unitary equivalence of equivariant Kasparov `(A, B)`-cycles. -/
 def UnitarilyEquiv (c₁ c₂ : EquivariantKasparovCycle α β) : Prop :=
   ∃ U : UnitaryEquiv Bᵐᵒᵖ c₁.carrier c₂.carrier,
     (∀ x, U (c₁.grading x) = c₂.grading (U x)) ∧
     (∀ g x, U (c₁.groupAction g x) = c₂.groupAction g (U x)) ∧
     (∀ a x, U (c₁.rep a x) = c₂.rep a (U x)) ∧ (∀ x, U (c₁.operator x) = c₂.operator (U x))
+
 @[simp, grind =] lemma unitarilyEquiv_iff (c₁ c₂ : EquivariantKasparovCycle α β) :
     c₁.UnitarilyEquiv c₂ ↔ ∃ U : UnitaryEquiv Bᵐᵒᵖ c₁.carrier c₂.carrier,
       (∀ x, U (c₁.grading x) = c₂.grading (U x)) ∧
       (∀ g x, U (c₁.groupAction g x) = c₂.groupAction g (U x)) ∧
       (∀ a x, U (c₁.rep a x) = c₂.rep a (U x)) ∧ (∀ x, U (c₁.operator x) = c₂.operator (U x)) :=
   Iff.rfl
+
 /-- Operator homotopy between two equivariant Kasparov cycles. -/
 def OperatorHomotopic (c₀ c₁ : EquivariantKasparovCycle α β) : Prop :=
   ∃ (F : C(unitInterval, AdjointableEnd Bᵐᵒᵖ c₀.carrier))
@@ -765,6 +820,7 @@ def OperatorHomotopic (c₀ c₁ : EquivariantKasparovCycle α β) : Prop :=
       { c₀ with operator := F 1, operator_odd := hodd 1, commutator_mem_compact := hcomm 1
                 skew_mem_compact := hskew 1, sq_sub_one_mem_compact := hsq 1
                 gAction_sub_mem_compact := hg 1, continuous_rep_mul_gAction := hcont 1 } c₁
+
 /-- Fiber evaluation of a `C([0,1], B)`-cycle `cTilde` at `t ∈ [0, 1]` realizing `c`. -/
 def IsFiberEvalAt (t : unitInterval)
     (cTilde : @EquivariantKasparovCycle G A C(unitInterval, B) _ _ _ _
@@ -781,6 +837,7 @@ def IsFiberEvalAt (t : unitInterval)
     (∀ (g : G) (x : cTilde.carrier), ev (cTilde.groupAction g x) = c.groupAction g (ev x)) ∧
     (∀ (a : A) (x : cTilde.carrier), ev (cTilde.rep a x) = c.rep a (ev x)) ∧
     (∀ x : cTilde.carrier, ev (cTilde.operator x) = c.operator (ev x))
+
 /-- Elementary `C([0,1], B)`-homotopy (`IB`-homotopy) between two equivariant Kasparov cycles. -/
 def IBHomotopic (c₀ c₁ : EquivariantKasparovCycle α β) : Prop :=
   ∃ cTilde : @EquivariantKasparovCycle G A C(unitInterval, B) _ _ _ _
@@ -797,9 +854,11 @@ noncomputable def kkRelSubgroup (α : GradedCStarAction G A) (β : GradedCStarAc
      { z | ∃ c₁ c₂ : EquivariantKasparovCycle α β,
         (c₁.UnitarilyEquiv c₂ ∨ c₁.OperatorHomotopic c₂ ∨ c₁.IBHomotopic c₂) ∧
         z = FreeAbelianGroup.of c₁ - FreeAbelianGroup.of c₂ })
+
 /-- Kasparov's equivariant bivariant `K`-group `KK^G(A, B)`. -/
 def KasparovKK (α : GradedCStarAction G A) (β : GradedCStarAction G B) : Type (max (u + 1) v) :=
   FreeAbelianGroup (EquivariantKasparovCycle α β) ⧸ kkRelSubgroup α β
+
 /-- Additive commutative group structure on `KasparovKK α β`. -/
 noncomputable instance instAddCommGroupKasparovKK (α : GradedCStarAction G A)
     (β : GradedCStarAction G B) : AddCommGroup (KasparovKK α β) :=
@@ -810,41 +869,51 @@ variable {α : GradedCStarAction G A} {β : GradedCStarAction G B}
 /-- Quotient class `[c] ∈ KK^G(A, B)` of an equivariant Kasparov cycle `c`. -/
 noncomputable def mk (c : EquivariantKasparovCycle α β) : KasparovKK α β :=
   QuotientAddGroup.mk (FreeAbelianGroup.of c)
+
 /-- Direct sums correspond to addition in `KK^G(A, B)`. -/
 theorem mk_directSum (c₁ c₂ : EquivariantKasparovCycle α β) :
     mk (c₁.directSum c₂) = mk c₁ + mk c₂ := by
   have h0 : mk (c₁.directSum c₂) - mk c₁ - mk c₂ = 0 := (QuotientAddGroup.eq_zero_iff _).mpr <|
     AddSubgroup.subset_closure (Or.inl (Or.inl ⟨c₁, c₂, rfl⟩))
   rw [sub_sub] at h0; exact sub_eq_zero.mp h0
+
 /-- Degenerate cycles vanish in `KK^G(A, B)`. -/
 theorem mk_eq_zero_of_isDegenerate {c : EquivariantKasparovCycle α β} (hc : c.IsDegenerate) :
     mk c = 0 := (QuotientAddGroup.eq_zero_iff _).mpr <|
   AddSubgroup.subset_closure (Or.inl (Or.inr ⟨c, hc, rfl⟩))
+
 private lemma mk_eq_of_rel {c₁ c₂ : EquivariantKasparovCycle α β}
     (h : c₁.UnitarilyEquiv c₂ ∨ c₁.OperatorHomotopic c₂ ∨ c₁.IBHomotopic c₂) : mk c₁ = mk c₂ :=
   sub_eq_zero.mp <| (QuotientAddGroup.eq_zero_iff (FreeAbelianGroup.of c₁ -
     FreeAbelianGroup.of c₂)).mpr <| AddSubgroup.subset_closure (Or.inr ⟨c₁, c₂, h, rfl⟩)
+
 /-- Unitarily equivalent cycles represent the same class in `KK^G(A, B)`. -/
 theorem mk_eq_of_unitarilyEquiv {c₁ c₂ : EquivariantKasparovCycle α β} (h : c₁.UnitarilyEquiv c₂) :
     mk c₁ = mk c₂ := mk_eq_of_rel (Or.inl h)
+
 /-- Operator-homotopic cycles represent the same class in `KK^G(A, B)`. -/
 theorem mk_eq_of_operatorHomotopic {c₁ c₂ : EquivariantKasparovCycle α β}
     (h : c₁.OperatorHomotopic c₂) : mk c₁ = mk c₂ := mk_eq_of_rel (Or.inr (Or.inl h))
+
 /-- `C([0,1], B)`-homotopic cycles represent the same class in `KK^G(A, B)`. -/
 theorem mk_eq_of_ibHomotopic {c₁ c₂ : EquivariantKasparovCycle α β} (h : c₁.IBHomotopic c₂) :
     mk c₁ = mk c₂ := mk_eq_of_rel (Or.inr (Or.inr h))
+
 /-- Extensionality for additive homomorphisms out of `KK^G(A, B)`. -/
 @[ext] theorem hom_ext {M : Type*} [AddCommGroup M] {φ ψ : KasparovKK α β →+ M}
     (h : ∀ c : EquivariantKasparovCycle α β, φ (mk c) = ψ (mk c)) : φ = ψ :=
   QuotientAddGroup.addMonoidHom_ext _ (FreeAbelianGroup.lift_ext _ _ h)
+
 /-- The `KK`-class `[f] ∈ KK^G(A, B)` of an equivariant degree-`0` `⋆`-homomorphism `f`. -/
 noncomputable def ofStarHom (hB : IsSigmaUnitalCStarAlgebra B) {f : A →⋆ₙₐ[ℂ] B}
     (hf : IsEquivariantDegreeZeroStarHom α β f) : KasparovKK α β :=
   mk (EquivariantKasparovCycle.ofStarHom hB hf)
+
 /-- The unit class `1_A = [id_A] ∈ KK^G(A, A)` for a `σ`-unital graded `G`-`C*`-algebra `A`. -/
 noncomputable def idClass [PartialOrder A] [StarOrderedRing A] (α : GradedCStarAction G A)
     (hA : IsSigmaUnitalCStarAlgebra A) : KasparovKK α α :=
   ofStarHom hA (isEquivariantDegreeZeroStarHom_id α)
+
 /-- Off-diagonal coordinate swap operator `(x, y) ↦ (y, x)` on `C⋆ᵐᵒᵈ(Bᵐᵒᵖ, E × E)`. -/
 noncomputable def swapOp (E : Type u) [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E]
     [CStarModule Bᵐᵒᵖ E] : AdjointableEnd Bᵐᵒᵖ C⋆ᵐᵒᵈ(Bᵐᵒᵖ, E × E) :=
@@ -854,11 +923,14 @@ section SwapOp
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
 @[simp] lemma swapOp_fst (x : C⋆ᵐᵒᵈ(Bᵐᵒᵖ, E × E)) : (swapOp (B := B) E x).fst = x.snd := by
   simp [swapOp]
+
 @[simp] lemma swapOp_snd (x : C⋆ᵐᵒᵈ(Bᵐᵒᵖ, E × E)) : (swapOp (B := B) E x).snd = x.fst := by
   simp [swapOp]
+
 private lemma star_swapOp : star (swapOp (B := B) E) = swapOp (B := B) E := by
   rw [swapOp, star_add, AdjointableMap.star_def, AdjointableMap.star_def,
     AdjointableMap.symm_comp, AdjointableMap.symm_comp]; exact add_comm _ _
+
 private lemma swapOp_mul_self : swapOp (B := B) E * swapOp (B := B) E = 1 :=
   AdjointableMap.ext fun _ ↦ cstarProd_ext (by simp) (by simp)
 end SwapOp
@@ -976,6 +1048,7 @@ theorem mk_add_opposite (c : EquivariantKasparovCycle α β) : mk c + mk c.oppos
      fun a ↦ by change d.rep a * (Fpath 1 * Fpath 1 - 1) = 0; rw [hF1, hSsq, sub_self, mul_zero],
      fun g a ↦ by change d.rep a * (d.gActionOp g (Fpath 1) - Fpath 1) = 0
                   rw [hF1, hSg g, sub_self, mul_zero]⟩)
+
 /-- Contravariant pullback homomorphism `f^* : KK^G(A, B) →+ KK^G(A', B)`. -/
 noncomputable def comapLeft {A' : Type u} [NonUnitalCStarAlgebra A'] {α' : GradedCStarAction G A'}
     {f : A' →⋆ₙₐ[ℂ] A} (hf : IsEquivariantDegreeZeroStarHom α' α f) :
@@ -1014,6 +1087,7 @@ noncomputable def comapLeft {A' : Type u} [NonUnitalCStarAlgebra A'] {α' : Grad
       exact mk_eq_of_ibHomotopic ⟨cT.comap hf,
         ⟨ev₀, hs₀, hsm₀, hin₀, hgr₀, hact₀, fun a' x ↦ hrep₀ (f a') x, hop₀⟩,
         ⟨ev₁, hs₁, hsm₁, hin₁, hgr₁, hact₁, fun a' x ↦ hrep₁ (f a') x, hop₁⟩⟩
+
 @[simp] lemma comapLeft_mk {A' : Type u} [NonUnitalCStarAlgebra A'] {α' : GradedCStarAction G A'}
     {f : A' →⋆ₙₐ[ℂ] A} (hf : IsEquivariantDegreeZeroStarHom α' α f)
     (c : EquivariantKasparovCycle α β) : comapLeft hf (mk c) = mk (c.comap hf) := rfl
@@ -1021,12 +1095,15 @@ end KasparovKK
 /-- Degree-`i` (`i ∈ Fin 2`) equivariant Kasparov group `KK_i^G(A, B) := KK^G(A, B ⊗̂ ℂℓ_i)`. -/
 abbrev KasparovKKDeg (i : Fin 2) (α : GradedCStarAction G A) (β : GradedCStarAction G B) :
     Type (max (u + 1) v) := KasparovKK α (cliffordPowAction i.val β)
+
 /-- Contravariant pullback on `KasparovKKDeg i`. -/
 noncomputable def kasparovKKDegComapLeft (i : Fin 2) {A' : Type u} [NonUnitalCStarAlgebra A']
     {α' : GradedCStarAction G A'} {α : GradedCStarAction G A} {β : GradedCStarAction G B}
     {f : A' →⋆ₙₐ[ℂ] A} (hf : IsEquivariantDegreeZeroStarHom α' α f) :
     KasparovKKDeg i α β →+ KasparovKKDeg i α' β := KasparovKK.comapLeft hf
+
 /-! ### 4. Real Equivariant `KKR`-Groups -/
+
 /-- A Real equivariant Kasparov `(A, B)`-cycle adding a compatible conjugate-linear involution. -/
 structure RealEquivariantKasparovCycle (α : RealGradedCStarAction G A)
     (β : RealGradedCStarAction G B) extends
@@ -1050,6 +1127,7 @@ structure RealEquivariantKasparovCycle (α : RealGradedCStarAction G A)
   conjOp_rep : ∀ (a : A) (x : carrier), conjOp (rep a x) = rep (α.conjAut a) (conjOp x)
   /-- `conjOp` commutes with the Fredholm operator. -/
   conjOp_operator : ∀ x : carrier, conjOp (operator x) = operator (conjOp x)
+
 /-- Real unitary equivalence of Real equivariant Kasparov cycles. -/
 def RealEquivariantKasparovCycle.UnitarilyEquiv {α : RealGradedCStarAction G A}
     {β : RealGradedCStarAction G B} (c₁ c₂ : RealEquivariantKasparovCycle α β) : Prop :=
@@ -1058,6 +1136,7 @@ def RealEquivariantKasparovCycle.UnitarilyEquiv {α : RealGradedCStarAction G A}
     (∀ g x, U (c₁.groupAction g x) = c₂.groupAction g (U x)) ∧
     (∀ a x, U (c₁.rep a x) = c₂.rep a (U x)) ∧ (∀ x, U (c₁.operator x) = c₂.operator (U x)) ∧
     (∀ x, U (c₁.conjOp x) = c₂.conjOp (U x))
+
 /-- Real direct sum of two Real equivariant Kasparov cycles. -/
 noncomputable def RealEquivariantKasparovCycle.directSum {α : RealGradedCStarAction G A}
     {β : RealGradedCStarAction G B} (c₁ c₂ : RealEquivariantKasparovCycle α β) :
@@ -1090,6 +1169,7 @@ noncomputable def RealEquivariantKasparovCycle.directSum {α : RealGradedCStarAc
       x') = AdjointableMap.prodMap c₁.operator c₂.operator (cstarProdMapRealCLM c₁.conjOp c₂.conjOp
         x')
     exact cstarProd_ext (by simp [c₁.conjOp_operator]) (by simp [c₂.conjOp_operator])
+
 omit [PartialOrder B] [StarOrderedRing B] in
 /-- The Real involution `β.conjAut` of a `RealGradedCStarAction` is an isometry. -/
 theorem isometry_realGraded_conjAut (β : RealGradedCStarAction G B) : Isometry β.conjAut := by
@@ -1241,10 +1321,12 @@ noncomputable def realKKRelSubgroup (α : RealGradedCStarAction G A)
 def RealKasparovKK (α : RealGradedCStarAction G A) (β : RealGradedCStarAction G B) :
     Type (max (u + 1) v) :=
   FreeAbelianGroup (RealEquivariantKasparovCycle α β) ⧸ realKKRelSubgroup α β
+
 /-- Additive commutative group structure on `RealKasparovKK α β`. -/
 noncomputable instance instAddCommGroupRealKasparovKK (α : RealGradedCStarAction G A)
     (β : RealGradedCStarAction G B) : AddCommGroup (RealKasparovKK α β) :=
   inferInstanceAs (AddCommGroup (FreeAbelianGroup _ ⧸ realKKRelSubgroup α β))
+
 /-- Real bivariant `KKR`-group `KKR_{p, q}^G(A, B) := KKR^G(A, B ⊗̂ ℂℓ_{p, q})`. -/
 abbrev RealKasparovKKDeg (p q : ℕ) (α : RealGradedCStarAction G A)
     (β : RealGradedCStarAction G B) : Type (max (u + 1) v) :=
@@ -1254,10 +1336,13 @@ end EquivariantKasparovCycles
 abbrev UngradedKK (i : Fin 2) (A B : Type u) [NonUnitalCStarAlgebra A]
     [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] : Type (u + 1) :=
   KasparovKKDeg i (GradedCStarAction.trivialGroup A) (GradedCStarAction.trivialGroup B)
+
 /-- Operator `K`-theory `K_i(B) := KK_i(ℂ, B)` (using `PUnitComplex.{u}`). -/
 abbrev OperatorKTheory (i : Fin 2) (B : Type u) [NonUnitalCStarAlgebra B] [PartialOrder B]
     [StarOrderedRing B] : Type (u + 1) := UngradedKK i PUnitComplex.{u} B
+
 /-! ### 5. Spatial `C*`-Tensor Products and the Rosenberg–Schochet Bootstrap Class `𝒩` -/
+
 /-- Predicate that `(T, ι)` realizes the minimal (spatial) `C*`-tensor product `A ⊗_min B`. -/
 def IsSpatialCStarTensorProduct (A B T : Type u) [NonUnitalCStarAlgebra A]
     [NonUnitalCStarAlgebra B] [NonUnitalCStarAlgebra T] (ι : A →ₗ[ℂ] B →ₗ[ℂ] T) : Prop :=
@@ -1271,6 +1356,7 @@ def IsSpatialCStarTensorProduct (A B T : Type u) [NonUnitalCStarAlgebra A]
         Dense (Submodule.span ℂ {ζ : H | ∃ (ξ : HA) (η : HB), ζ = τ ξ η} : Set H) ∧
         (∀ (ξ₁ ξ₂ : HA) (η₁ η₂ : HB), ⟪τ ξ₁ η₁, τ ξ₂ η₂⟫_ℂ = ⟪ξ₁, ξ₂⟫_ℂ * ⟪η₁, η₂⟫_ℂ) ∧
         (∀ (a : A) (b : B) (ξ : HA) (η : HB), πT (ι a b) (τ ξ η) = τ (πA a ξ) (πB b η))
+
 /-- Positive witness: multiplication `ℂ × ℂ → ℂ` realizes `ℂ ⊗_min ℂ ≅ ℂ`. -/
 theorem isSpatialCStarTensorProduct_complex :
     IsSpatialCStarTensorProduct ℂ ℂ ℂ (LinearMap.mul ℂ ℂ) := by
@@ -1284,6 +1370,7 @@ theorem isSpatialCStarTensorProduct_complex :
     LinearMap.mul ℂ ℂ, hπ, hπ, hπ, hdense, fun _ _ _ _ ↦ by
       simp only [LinearMap.mul_apply', RCLike.inner_apply, map_mul]; ring,
     fun a b ξ η ↦ by change (a * b) * (ξ * η) = (a * ξ) * (b * η); ring⟩
+
 /-- Sharpness witness: the zero bilinear map on `ℂ` is not a spatial `C*`-tensor product. -/
 theorem not_isSpatialCStarTensorProduct_zero : ¬ IsSpatialCStarTensorProduct ℂ ℂ ℂ 0 := by
   rintro ⟨hdense, -⟩
@@ -1292,6 +1379,7 @@ theorem not_isSpatialCStarTensorProduct_zero : ¬ IsSpatialCStarTensorProduct �
     ((Submodule.span_le.mpr fun z hz ↦ by rcases hz with ⟨_, _, rfl⟩; simp) hx)
   have hcl : (1 : ℂ) ∈ closure ({0} : Set ℂ) := closure_mono hsub (hdense 1)
   rw [isClosed_singleton.closure_eq, Set.mem_singleton_iff] at hcl; exact one_ne_zero hcl
+
 /-- The Rosenberg–Schochet bootstrap class `𝒩` of separable `C*`-algebras in `Type u`, closed
 under `⋆`-isomorphism, full 2-out-of-3 extensions, countable inductive limits, and `ℤ`-crossed
 products. -/
@@ -1340,13 +1428,16 @@ inductive InBootstrapClass : ∀ (A : Type u) [NonUnitalCStarAlgebra A] [Partial
       (μ : MeasureTheory.Measure (Multiplicative ℤ)) [μ.IsHaarMeasure]
       (hA : InBootstrapClass A) (α : CStarAction (Multiplicative ℤ) A)
       (e : CStarAction.FullCrossedProduct α μ ≃⋆ₐ[ℂ] B) : InBootstrapClass B
+
 /-- `PUnitComplex.{u}` belongs to the Rosenberg–Schochet bootstrap class `𝒩`. -/
 theorem inBootstrapClass_punitComplex :
     InBootstrapClass PUnitComplex.{u} := InBootstrapClass.complex
+
 /-- Every `C*`-algebra in the bootstrap class `𝒩` is separable. -/
 theorem InBootstrapClass.separableSpace {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (hA : InBootstrapClass A) : TopologicalSpace.SeparableSpace A := by
   cases hA <;> infer_instance
+
 /-- Every `C*`-algebra in the bootstrap class `𝒩` is `σ`-unital. -/
 theorem InBootstrapClass.isSigmaUnital {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (hA : InBootstrapClass A) : IsSigmaUnitalCStarAlgebra A :=

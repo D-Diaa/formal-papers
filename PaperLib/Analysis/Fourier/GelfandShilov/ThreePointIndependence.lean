@@ -169,6 +169,7 @@ private lemma coeFn_sum_smul_weylShiftLp {ι : Type*} (s : Finset ι) (c : ι �
         coeFn_weylShiftLp (z a) f, ih] with t hadd hsmul hw hs
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hadd hsmul ⊢
       rw [hadd, hsmul, hw, hs]
+
 private lemma linearIndependent_linearIsometryEquiv_iff' {ι M N : Type*}
     [NormedAddCommGroup M] [NormedSpace ℂ M] [NormedAddCommGroup N] [NormedSpace ℂ N]
     (U : M ≃ₗᵢ[ℂ] N) (v : ι → M) :
@@ -179,6 +180,7 @@ private lemma linearIndependent_linearIsometryEquiv_iff' {ι M N : Type*}
     exact Finset.sum_congr rfl fun j _ ↦ (map_smul U (g j) (v j)).symm
   · apply U.injective; rw [map_zero, ← hsum, map_sum]
     exact Finset.sum_congr rfl fun j _ ↦ map_smul U (g j) (v j)
+
 private lemma linearIndependent_weylShiftLp_pure_mod {m : ℕ} {ω : Fin m → ℝ}
     (hω : Function.Injective ω) {g : Lp ℂ 2 (volume : Measure ℝ)} (hg : g ≠ 0) :
     LinearIndependent ℂ (fun j : Fin m ↦ weylShiftLp (0, ω j) g) := by
@@ -336,6 +338,7 @@ private lemma ae_summable_norm_shift_sq {G : ℝ → ℂ} (hG_meas : Measurable 
     simpa only [not_lt_top_iff] using hlt
   filter_upwards [hae_fin] with t ht
   simpa only [f, NNReal.coe_pow, coe_nnNorm] using ENNReal.tsum_coe_ne_top_iff_summable_coe.mp ht
+
 private lemma norm_cocycle_sub_nat {G m : ℝ → ℂ} {t : ℝ}
     (hstep : ∀ k : ℤ, G (t - (k : ℝ) - 1) = m (t - (k : ℝ)) * G (t - (k : ℝ))) (n : ℕ) :
     ‖G (t - (n : ℝ))‖ = (∏ j ∈ Finset.range n, ‖m (t - (j : ℝ))‖) * ‖G t‖ := by
@@ -346,6 +349,7 @@ private lemma norm_cocycle_sub_nat {G m : ℝ → ℂ} {t : ℝ}
         rw [show t - ((n + 1 : ℕ) : ℝ) = t - ((n : ℤ) : ℝ) - 1 by push_cast; ring,
           hstep (n : ℤ), Int.cast_natCast, ih, Finset.prod_range_succ]; ring
   rw [hval, norm_mul, norm_prod]
+
 private lemma norm_cocycle_add_nat {G m : ℝ → ℂ} {t : ℝ}
     (hstep : ∀ k : ℤ, G (t - (k : ℝ) - 1) = m (t - (k : ℝ)) * G (t - (k : ℝ)))
     (hne : ∀ k : ℤ, m (t - (k : ℝ)) ≠ 0) (n : ℕ) :
@@ -364,6 +368,7 @@ private lemma norm_cocycle_add_nat {G m : ℝ → ℂ} {t : ℝ}
           exact mul_left_cancel₀ hmnz (by rw [← mul_assoc, mul_inv_cancel₀ hmnz, one_mul, ← hrel])
         rw [hinv, ih, Finset.prod_range_succ]; ring
   rw [hval, norm_mul, norm_prod]; simp only [norm_inv]
+
 private lemma not_strictMono_lower_bound_of_summable_sub {G : ℝ → ℂ} {t η : ℝ} (hη : 0 < η)
     (hsum : Summable (fun k : ℤ ↦ ‖G (t + (k : ℝ))‖ ^ 2))
     {ψ : ℕ → ℕ} (hψ : StrictMono ψ) (hge : ∀ k : ℕ, η ≤ ‖G (t - ((ψ k : ℕ) : ℝ))‖) : False := by
@@ -374,6 +379,7 @@ private lemma not_strictMono_lower_bound_of_summable_sub {G : ℝ → ℂ} {t η
       hsum.comp_injective hinj
   have htend := hsub.tendsto_atTop_zero.comp hψ.tendsto_atTop
   linarith [sq_pos_of_pos hη, ge_of_tendsto' htend fun k ↦ pow_le_pow_left₀ hη.le (hge k) 2]
+
 private lemma not_strictMono_lower_bound_of_summable_add {G : ℝ → ℂ} {t η : ℝ} (hη : 0 < η)
     (hsum : Summable (fun k : ℤ ↦ ‖G (t + (k : ℝ))‖ ^ 2))
     {ψ : ℕ → ℕ} (hψ : StrictMono ψ) (hge : ∀ k : ℕ, η ≤ ‖G (t + ((ψ k : ℕ) : ℝ))‖) : False := by
@@ -386,6 +392,7 @@ private lemma not_strictMono_lower_bound_of_summable_add {G : ℝ → ℂ} {t η
 
 private def cocycleMult (a b : ℂ) (δ t : ℝ) : ℂ :=
   a + b * Complex.exp (2 * Real.pi * Complex.I * (δ : ℂ) * (t : ℂ))
+
 private lemma contradiction_of_rational_cocycle {δ : ℝ} (hnot_irr : ¬ Irrational δ) {a b : ℂ}
     {G : ℝ → ℂ} {t : ℝ} (hGt : G t ≠ 0)
     (hstep : ∀ k : ℤ, G (t - (k : ℝ) - 1) = cocycleMult a b δ (t - (k : ℝ)) * G (t - (k : ℝ)))
@@ -451,21 +458,25 @@ private lemma contradiction_of_rational_cocycle {δ : ℝ} (hnot_irr : ¬ Irrati
 
 private def logModCocycleObs (a b : ℂ) (y : UnitAddCircle) : ℝ :=
   Real.log ‖a + b * ((AddCircle.toCircle y : Circle) : ℂ)‖
+
 private lemma logModCocycleObs_coe (a b : ℂ) (x : ℝ) :
     logModCocycleObs a b (x : UnitAddCircle) = Real.log ‖cocycleMult a b 1 x‖ := by
   simp only [logModCocycleObs, cocycleMult, AddCircle.toCircle_apply_mk, div_one, Circle.coe_exp,
     Complex.ofReal_one, mul_one]
   rw [show (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I) =
       2 * (Real.pi : ℂ) * Complex.I * (x : ℂ) by push_cast; ring]
+
 private lemma logModCocycleObs_coe_mul (a b : ℂ) (δ t : ℝ) :
     logModCocycleObs a b (((δ * t : ℝ) : UnitAddCircle)) = Real.log ‖cocycleMult a b δ t‖ := by
   rw [logModCocycleObs_coe]; simp only [cocycleMult, Complex.ofReal_one]
   rw [show 2 * (Real.pi : ℂ) * Complex.I * 1 * (((δ * t : ℝ) : ℂ)) =
       2 * (Real.pi : ℂ) * Complex.I * (δ : ℂ) * (t : ℂ) by push_cast; ring]
+
 private lemma measurable_logModCocycleObs (a b : ℂ) : Measurable (logModCocycleObs a b) :=
   Real.measurable_log.comp (continuous_norm.comp
     (continuous_const.add
       (continuous_const.mul AddCircle.continuous_toCircle.subtype_val))).measurable
+
 private lemma integrable_logModCocycleObs (a b : ℂ) :
     Integrable (logModCocycleObs a b) (volume : Measure UnitAddCircle) := by
   have hmp := UnitAddCircle.measurePreserving_mk 0
@@ -480,10 +491,12 @@ private lemma integrable_logModCocycleObs (a b : ℂ) :
     ((analyticOnNhd_trigPoly ![a, b] ![0, 1]).mono (Set.subset_univ _)).meromorphicOn
   exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num : (0 : ℝ) ≤ 0 + 1)).mp
     hmero.intervalIntegrable_log_norm
+
 private lemma ergodic_unitAddCircle_add_right {r : ℝ} (hr : Irrational r) :
     Ergodic (fun y : UnitAddCircle ↦ y + (r : UnitAddCircle)) volume :=
   AddCircle.ergodic_add_right.mpr
     (AddCircle.denseRange_zsmul_iff.mp (AddCircle.denseRange_zsmul_coe_iff.mpr (by simpa using hr)))
+
 private lemma ae_real_of_ae_unitAddCircle {P : UnitAddCircle → Prop}
     (hP : ∀ᵐ y ∂(volume : Measure UnitAddCircle), P y) :
     ∀ᵐ x : ℝ ∂volume, P (x : UnitAddCircle) := by
@@ -497,12 +510,14 @@ private lemma ae_real_of_ae_unitAddCircle {P : UnitAddCircle → Prop}
   rw [hcov]; refine measure_iUnion_null fun k ↦ ?_
   have hk := (UnitAddCircle.measurePreserving_mk (k : ℝ)).quasiMeasurePreserving.ae hP
   rwa [ae_iff, Measure.restrict_apply' measurableSet_Ioc] at hk
+
 private lemma ae_mul_coe_unitAddCircle {δ : ℝ} (hδ : δ ≠ 0) {P : UnitAddCircle → Prop}
     (hP : ∀ᵐ y ∂(volume : Measure UnitAddCircle), P y) :
     ∀ᵐ t : ℝ ∂volume, P (((δ * t : ℝ) : UnitAddCircle)) := by
   have hreal := ae_real_of_ae_unitAddCircle hP; rw [ae_iff] at hreal ⊢
   change volume ((fun t : ℝ ↦ δ * t) ⁻¹' {x : ℝ | ¬ P (x : UnitAddCircle)}) = 0
   rw [Real.volume_preimage_mul_left hδ, hreal, mul_zero]
+
 private lemma iterate_add_right_coe (r x : ℝ) (j : ℕ) :
     (fun y : UnitAddCircle ↦ y + (r : UnitAddCircle))^[j] (x : UnitAddCircle) =
       ((x + (j : ℝ) * r : ℝ) : UnitAddCircle) := by
@@ -510,6 +525,7 @@ private lemma iterate_add_right_coe (r x : ℝ) (j : ℕ) :
   | zero => simp
   | succ j ih =>
       rw [Function.iterate_succ_apply', ih, ← QuotientAddGroup.mk_add]; congr 1; push_cast; ring
+
 private lemma exp_birkhoffSum_neg_eq_prod_norm {δ : ℝ} {a b : ℂ} {t : ℝ}
     (hne : ∀ k : ℤ, cocycleMult a b δ (t - (k : ℝ)) ≠ 0) (n : ℕ) :
     Real.exp (birkhoffSum (fun y : UnitAddCircle ↦ y + ((-δ : ℝ) : UnitAddCircle))
@@ -518,6 +534,7 @@ private lemma exp_birkhoffSum_neg_eq_prod_norm {δ : ℝ} {a b : ℂ} {t : ℝ}
   rw [birkhoffSum, Real.exp_sum]; refine Finset.prod_congr rfl fun j _ ↦ ?_
   rw [iterate_add_right_coe (-δ) (δ * t) j, show δ * t + (j : ℝ) * (-δ) = δ * (t - (j : ℝ)) by ring,
     logModCocycleObs_coe_mul, Real.exp_log (norm_pos_iff.mpr (by simpa using hne j))]
+
 private lemma exp_birkhoffSum_pos_neg_eq_prod_inv_norm {δ : ℝ} {a b : ℂ} {t : ℝ}
     (hne : ∀ k : ℤ, cocycleMult a b δ (t - (k : ℝ)) ≠ 0) (n : ℕ) :
     Real.exp (birkhoffSum (fun y : UnitAddCircle ↦ y + ((δ : ℝ) : UnitAddCircle))
@@ -531,10 +548,12 @@ private lemma exp_birkhoffSum_pos_neg_eq_prod_inv_norm {δ : ℝ} {a b : ℂ} {t
   rw [iterate_add_right_coe δ (δ * (t + 1)) j,
     show δ * (t + 1) + (j : ℝ) * δ = δ * (t + (j : ℝ) + 1) by ring,
     logModCocycleObs_coe_mul, Real.exp_neg, Real.exp_log hpos]
+
 private lemma exists_nonzero_and_ae {G : ℝ → ℂ} (hnot_zero : ¬ (∀ᵐ t : ℝ ∂volume, G t = 0))
     {P : ℝ → Prop} (hP : ∀ᵐ t : ℝ ∂volume, P t) : ∃ t : ℝ, G t ≠ 0 ∧ P t := by
   by_contra! hall
   exact hnot_zero (hP.mono fun t ht ↦ by by_contra hGt; exact hall t hGt ht)
+
 private lemma pos_birkhoffSum_of_pos_birkhoffAverage {X : Type*} {T : X → X} {f : X → ℝ}
     {n : ℕ} (hn : 1 ≤ n) {y : X} (havg : 0 < birkhoffAverage ℝ T f n y) :
     0 < birkhoffSum T f n y := by

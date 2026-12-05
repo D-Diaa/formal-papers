@@ -53,6 +53,7 @@ open scoped BigOperators ENNReal NNReal Topology RealInnerProductSpace Pointwise
 namespace ProbabilityTheory
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 
 /-! ### 1. Torus Lifting, Lattice Shifts, and Geometric Helper Bounds -/

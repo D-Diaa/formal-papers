@@ -35,58 +35,75 @@ variable {k H : Type*} [CommSemiring k] [Semiring H] [Algebra k H]
 /-- First-and-second leg $k$-algebra embedding $a \otimes b \mapsto a \otimes (b \otimes 1)$. -/
 @[expose] noncomputable def leg12 : H ⊗[k] H →ₐ[k] H ⊗[k] (H ⊗[k] H) :=
   (Algebra.TensorProduct.assoc k k k H H H).toAlgHom.comp Algebra.TensorProduct.includeLeft
+
 /-- Definitional unfolding of `PaperLib.Bialgebra.leg12`. -/
 theorem leg12_def : (leg12 : H ⊗[k] H →ₐ[k] H ⊗[k] (H ⊗[k] H)) =
     (Algebra.TensorProduct.assoc k k k H H H).toAlgHom.comp Algebra.TensorProduct.includeLeft := rfl
+
 /-- Action of `PaperLib.Bialgebra.leg12` on a pure tensor $a \otimes b$. -/
 @[simp, grind =] theorem leg12_tmul (a b : H) : leg12 (a ⊗ₜ[k] b) = a ⊗ₜ[k] (b ⊗ₜ[k] (1 : H)) := rfl
+
 /-- Second-and-third leg $k$-algebra embedding $a \otimes b \mapsto 1 \otimes (a \otimes b)$. -/
 @[expose] noncomputable def leg23 : H ⊗[k] H →ₐ[k] H ⊗[k] (H ⊗[k] H) :=
   Algebra.TensorProduct.includeRight
+
 /-- Definitional unfolding of `PaperLib.Bialgebra.leg23`. -/
 theorem leg23_def :
     (leg23 : H ⊗[k] H →ₐ[k] H ⊗[k] (H ⊗[k] H)) = Algebra.TensorProduct.includeRight := rfl
+
 /-- Action of `PaperLib.Bialgebra.leg23` on a pure tensor $a \otimes b$. -/
 @[simp, grind =] theorem leg23_tmul (a b : H) : leg23 (a ⊗ₜ[k] b) = (1 : H) ⊗ₜ[k] (a ⊗ₜ[k] b) := rfl
+
 /-- First-and-third leg $k$-algebra embedding $a \otimes b \mapsto a \otimes (1 \otimes b)$. -/
 @[expose] noncomputable def leg13 : H ⊗[k] H →ₐ[k] H ⊗[k] (H ⊗[k] H) :=
   (Algebra.TensorProduct.leftComm k H H H).toAlgHom.comp Algebra.TensorProduct.includeRight
+
 /-- Definitional unfolding of `PaperLib.Bialgebra.leg13`. -/
 theorem leg13_def : (leg13 : H ⊗[k] H →ₐ[k] H ⊗[k] (H ⊗[k] H)) =
     (Algebra.TensorProduct.leftComm k H H H).toAlgHom.comp Algebra.TensorProduct.includeRight := rfl
+
 /-- Action of `PaperLib.Bialgebra.leg13` on a pure tensor $a \otimes b$. -/
 @[simp, grind =] theorem leg13_tmul (a b : H) : leg13 (a ⊗ₜ[k] b) = a ⊗ₜ[k] ((1 : H) ⊗ₜ[k] b) := rfl
+
 variable (k) in
 /-- Monodromy unit $\mathcal{Q} = \tau_{H, H}(\mathcal{R}) \cdot \mathcal{R}$ of $\mathcal{R}$. -/
 @[expose] noncomputable def monodromyUnit (R : (H ⊗[k] H)ˣ) : (H ⊗[k] H)ˣ :=
   Units.map (Algebra.TensorProduct.comm k H H).toAlgHom.toMonoidHom R * R
+
 /-- Definitional unfolding of `PaperLib.Bialgebra.monodromyUnit`. -/
 theorem monodromyUnit_def (R : (H ⊗[k] H)ˣ) :
     monodromyUnit k R = Units.map (Algebra.TensorProduct.comm k H H).toAlgHom.toMonoidHom R * R :=
   rfl
+
 /-- Underlying tensor element of `PaperLib.Bialgebra.monodromyUnit k R`. -/
 @[simp, grind =] theorem val_monodromyUnit (R : (H ⊗[k] H)ˣ) : (monodromyUnit k R : H ⊗[k] H) =
     Algebra.TensorProduct.comm k H H (R : H ⊗[k] H) * (R : H ⊗[k] H) := rfl
+
 /-- Underlying tensor element of `(PaperLib.Bialgebra.monodromyUnit k R)⁻¹`. -/
 @[simp, grind =] theorem val_inv_monodromyUnit (R : (H ⊗[k] H)ˣ) :
     (↑(monodromyUnit k R)⁻¹ : H ⊗[k] H) =
       (↑R⁻¹ : H ⊗[k] H) * Algebra.TensorProduct.comm k H H (↑R⁻¹ : H ⊗[k] H) := by
   rw [monodromyUnit_def, mul_inv_rev, Units.val_mul, ← map_inv, Units.coe_map]; rfl
+
 variable (k) in
 /-- Opposite universal $R$-matrix $\mathcal{R}^{\mathrm{op}} = \tau_{H, H}(\mathcal{R})^{-1}$. -/
 @[expose] noncomputable def quasitriangularOp (R : (H ⊗[k] H)ˣ) : (H ⊗[k] H)ˣ :=
   (Units.map (Algebra.TensorProduct.comm k H H).toAlgHom.toMonoidHom R)⁻¹
+
 /-- Definitional unfolding of `PaperLib.Bialgebra.quasitriangularOp`. -/
 theorem quasitriangularOp_def (R : (H ⊗[k] H)ˣ) : quasitriangularOp k R =
     (Units.map (Algebra.TensorProduct.comm k H H).toAlgHom.toMonoidHom R)⁻¹ := rfl
+
 /-- Underlying tensor element of `PaperLib.Bialgebra.quasitriangularOp k R`. -/
 @[simp, grind =] theorem val_quasitriangularOp (R : (H ⊗[k] H)ˣ) :
     (quasitriangularOp k R : H ⊗[k] H) = Algebra.TensorProduct.comm k H H (↑R⁻¹ : H ⊗[k] H) := by
   rw [quasitriangularOp_def, ← map_inv, Units.coe_map]; rfl
+
 /-- Underlying tensor element of `(PaperLib.Bialgebra.quasitriangularOp k R)⁻¹`. -/
 @[simp, grind =] theorem val_inv_quasitriangularOp (R : (H ⊗[k] H)ˣ) :
     (↑(quasitriangularOp k R)⁻¹ : H ⊗[k] H) = Algebra.TensorProduct.comm k H H (R : H ⊗[k] H) := by
   rw [quasitriangularOp_def, inv_inv, Units.coe_map]; rfl
+
 /-- Applying `quasitriangularOp` twice returns $\mathcal{R}$. -/
 @[simp, grind =] theorem quasitriangularOp_quasitriangularOp (R : (H ⊗[k] H)ˣ) :
     quasitriangularOp k (quasitriangularOp k R) = R := by
@@ -112,6 +129,7 @@ class IsQuasitriangular (R : (H ⊗[k] H)ˣ) : Prop where
   \mathcal{R}_{13} \mathcal{R}_{12}$. -/
   comul_lTensor : (Coalgebra.comul (R := k)).lTensor H (R : H ⊗[k] H) =
     leg13 (R : H ⊗[k] H) * leg12 (R : H ⊗[k] H)
+
 /-- A triangular structure on $H$ is a quasitriangular structure $\mathcal{R}$ satisfying
 $\tau_{H, H}(\mathcal{R}) \mathcal{R} = 1$. -/
 class IsTriangular (R : (H ⊗[k] H)ˣ) : Prop extends IsQuasitriangular k R where
@@ -127,15 +145,18 @@ theorem isQuasitriangular_iff (R : (H ⊗[k] H)ˣ) : IsQuasitriangular k R ↔
     (Coalgebra.comul (R := k)).lTensor H (R : H ⊗[k] H) =
       leg13 (R : H ⊗[k] H) * leg12 (R : H ⊗[k] H) :=
   ⟨fun h ↦ ⟨h.comulOp_mul, h.comul_rTensor, h.comul_lTensor⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, h3⟩⟩
+
 /-- Characterization of `PaperLib.Bialgebra.IsTriangular k R` by quasitriangularity and
 $\tau_{H, H}(\mathcal{R}) \mathcal{R} = 1$. -/
 theorem isTriangular_iff (R : (H ⊗[k] H)ˣ) : IsTriangular k R ↔
     IsQuasitriangular k R ∧ Algebra.TensorProduct.comm k H H (R : H ⊗[k] H) * (R : H ⊗[k] H) = 1 :=
   ⟨fun h ↦ ⟨h.toIsQuasitriangular, h.comm_mul_self⟩,
     fun ⟨h1, h2⟩ ↦ @IsTriangular.mk _ _ _ _ _ R h1 h2⟩
+
 /-- For a triangular structure $\mathcal{R}$, the monodromy unit $\mathcal{Q}$ is $1$. -/
 @[simp, grind =] theorem monodromyUnit_eq_one_of_isTriangular (R : (H ⊗[k] H)ˣ) [IsTriangular k R] :
     monodromyUnit k R = 1 := Units.ext (IsTriangular.comm_mul_self (k := k) (R := R))
+
 private lemma tp_eq {A B C : Type*} [AddCommMonoid A] [AddCommMonoid B] [Module k A] [Module k B]
     [AddCommMonoid C] (f g : A ⊗[k] B → C) (hf : ∀ x y, f (x + y) = f x + f y)
     (hg : ∀ x y, g (x + y) = g x + g y) (h : ∀ a b, f (a ⊗ₜ[k] b) = g (a ⊗ₜ[k] b)) (z : A ⊗[k] B) :
@@ -143,6 +164,7 @@ private lemma tp_eq {A B C : Type*} [AddCommMonoid A] [AddCommMonoid B] [Module 
   induction z using TensorProduct.inductionOn with
   | add _ _ hx hy => rw [hf, hg, hx, hy]
   | tmul a b => exact h a b
+
 private lemma tp_eq₂ {A₁ B₁ A₂ B₂ C : Type*} [AddCommMonoid A₁] [AddCommMonoid B₁] [Module k A₁]
     [Module k B₁] [AddCommMonoid A₂] [AddCommMonoid B₂] [Module k A₂] [Module k B₂]
     [AddCommMonoid C] (f g : A₁ ⊗[k] B₁ → A₂ ⊗[k] B₂ → C)
@@ -153,18 +175,23 @@ private lemma tp_eq₂ {A₁ B₁ A₂ B₂ C : Type*} [AddCommMonoid A₁] [Add
     (u : A₁ ⊗[k] B₁) (v : A₂ ⊗[k] B₂) : f u v = g u v :=
   tp_eq (k := k) (f · v) (g · v) (fun _ _ ↦ hf₁ _ _ _) (fun _ _ ↦ hg₁ _ _ _)
     (fun a b ↦ tp_eq (k := k) (f (a ⊗ₜ b)) (g (a ⊗ₜ b)) (hf₂ a b) (hg₂ a b) (h a b) v) u
+
 private noncomputable def counitMidHom : H ⊗[k] (H ⊗[k] H) →ₐ[k] H ⊗[k] H :=
   Algebra.TensorProduct.map (AlgHom.id k H) ((Algebra.TensorProduct.lid k H).toAlgHom.comp
     (Algebra.TensorProduct.map (Bialgebra.counitAlgHom k H) (AlgHom.id k H)))
+
 private lemma counitMidHom_tmul (a b c : H) : counitMidHom (a ⊗ₜ[k] (b ⊗ₜ[k] c)) =
     a ⊗ₜ[k] (Coalgebra.counit (R := k) b • c) := rfl
+
 private lemma counitMidHom_leg13 (z : H ⊗[k] H) : counitMidHom (leg13 z) = z :=
   tp_eq (k := k) (fun z ↦ counitMidHom (leg13 z)) id (fun _ _ ↦ by simp) (fun _ _ ↦ rfl)
     (fun _ _ ↦ by simp [counitMidHom_tmul]) z
+
 private lemma map_inv_unit_eq {A B : Type*} [Monoid A] [Monoid B] (f : A →* B) {u : Aˣ} {v w : Bˣ}
     (h : f u = v * w) : f (↑u⁻¹ : A) = (↑w⁻¹ : B) * (↑v⁻¹ : B) := by
   have hinv := congrArg (fun x : Bˣ ↦ (↑x⁻¹ : B)) (Units.ext h : Units.map f u = v * w)
   rwa [mul_inv_rev, Units.val_mul, ← map_inv, Units.coe_map] at hinv
+
 /-- Left counit normalization $\lambda_H((\varepsilon \otimes \mathrm{id}_H)(\mathcal{R})) = 1$. -/
 theorem IsQuasitriangular.lid_counit_rTensor (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
     _root_.TensorProduct.lid k H ((Coalgebra.counit (R := k)).rTensor H (R : H ⊗[k] H)) = 1 := by
@@ -187,6 +214,7 @@ theorem IsQuasitriangular.lid_counit_rTensor (R : (H ⊗[k] H)ˣ) [IsQuasitriang
     rw [← one_mul ((1 : H) ⊗ₜ[k] _), ← Units.inv_mul R, mul_assoc, ← h, Units.inv_mul]
   simpa [Algebra.TensorProduct.one_def] using congrArg
     (fun u : H ⊗[k] H ↦ _root_.TensorProduct.lid k H ((Coalgebra.counit (R := k)).rTensor H u)) h1
+
 /-- Right counit normalization $\rho_H((\mathrm{id}_H \otimes \varepsilon)(\mathcal{R})) = 1$. -/
 theorem IsQuasitriangular.rid_counit_lTensor (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
     _root_.TensorProduct.rid k H ((Coalgebra.counit (R := k)).lTensor H (R : H ⊗[k] H)) = 1 := by
@@ -208,14 +236,17 @@ theorem IsQuasitriangular.rid_counit_lTensor (R : (H ⊗[k] H)ˣ) [IsQuasitriang
     rw [← one_mul (_ ⊗ₜ[k] (1 : H)), ← Units.inv_mul R, mul_assoc, ← h, Units.inv_mul]
   simpa [Algebra.TensorProduct.one_def] using congrArg
     (fun u : H ⊗[k] H ↦ _root_.TensorProduct.rid k H ((Coalgebra.counit (R := k)).lTensor H u)) h1
+
 private lemma map_comulAlgHom_id_apply (z : H ⊗[k] H) :
     Algebra.TensorProduct.map (Bialgebra.comulAlgHom k H) (AlgHom.id k H) z =
       (Coalgebra.comul (R := k)).rTensor H z :=
   tp_eq (k := k) _ _ (map_add _) (map_add _) (fun _ _ ↦ rfl) z
+
 private lemma map_id_comulAlgHom_apply (z : H ⊗[k] H) :
     Algebra.TensorProduct.map (AlgHom.id k H) (Bialgebra.comulAlgHom k H) z =
       (Coalgebra.comul (R := k)).lTensor H z :=
   tp_eq (k := k) _ _ (map_add _) (map_add _) (fun _ _ ↦ rfl) z
+
 /-- Left coproduct hexagon for $\mathcal{R}^{-1}$. -/
 theorem IsQuasitriangular.comul_rTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
     Algebra.TensorProduct.assoc k k k H H H
@@ -227,6 +258,7 @@ theorem IsQuasitriangular.comul_rTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitriangu
     ((congrArg _ (map_comulAlgHom_id_apply _)).trans (comul_rTensor (k := k) (R := R)))
   rw [← map_inv, ← map_inv, Units.coe_map, Units.coe_map] at h
   exact (congrArg _ (map_comulAlgHom_id_apply _)).symm.trans h
+
 /-- Right coproduct hexagon for $\mathcal{R}^{-1}$. -/
 theorem IsQuasitriangular.comul_lTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
     (Coalgebra.comul (R := k)).lTensor H (↑R⁻¹ : H ⊗[k] H) =
@@ -237,6 +269,7 @@ theorem IsQuasitriangular.comul_lTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitriangu
     ((map_id_comulAlgHom_apply _).trans (comul_lTensor (k := k) (R := R)))
   rw [← map_inv, ← map_inv, Units.coe_map, Units.coe_map] at h
   exact (map_id_comulAlgHom_apply _).symm.trans h
+
 /-- Left counit normalization $\lambda_H((\varepsilon \otimes \mathrm{id}_H)(\mathcal{R}^{-1})) =
 1$. -/
 theorem IsQuasitriangular.lid_counit_rTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
@@ -249,6 +282,7 @@ theorem IsQuasitriangular.lid_counit_rTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitr
   have h := map_inv_unit_eq f.toMonoidHom (u := R) (v := 1) (w := 1)
     ((hf _).trans ((lid_counit_rTensor R).trans (mul_one 1).symm))
   exact (hf (↑R⁻¹ : H ⊗[k] H)).symm.trans (by simpa using h)
+
 /-- Right counit normalization $\rho_H((\mathrm{id}_H \otimes \varepsilon)(\mathcal{R}^{-1})) =
 1$. -/
 theorem IsQuasitriangular.rid_counit_lTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
@@ -261,6 +295,7 @@ theorem IsQuasitriangular.rid_counit_lTensor_inv (R : (H ⊗[k] H)ˣ) [IsQuasitr
   have h := map_inv_unit_eq f.toMonoidHom (u := R) (v := 1) (w := 1)
     ((hf _).trans ((rid_counit_lTensor R).trans (mul_one 1).symm))
   exact (hf (↑R⁻¹ : H ⊗[k] H)).symm.trans (by simpa using h)
+
 /-- The quantum Yang--Baxter equation $\mathcal{R}_{12} \mathcal{R}_{13} \mathcal{R}_{23} =
 \mathcal{R}_{23} \mathcal{R}_{13} \mathcal{R}_{12}$ in $H \otimes_k (H \otimes_k H)$. -/
 theorem IsQuasitriangular.yang_baxter (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
@@ -285,6 +320,7 @@ theorem IsQuasitriangular.yang_baxter (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k 
       rw [Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul, mul_one,
         one_mul, comulOp_mul (k := k) (R := R) b]) (R : H ⊗[k] H)
   rw [← hflip, hinter, comul_lTensor (k := k) (R := R), mul_assoc]
+
 /-- If $\mathcal{R}$ is a quasitriangular structure on $H$, then so is
 $\mathcal{R}^{\mathrm{op}} = \tau_{H, H}(\mathcal{R})^{-1}$. -/
 theorem IsQuasitriangular.quasitriangularOp (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
@@ -340,6 +376,7 @@ theorem IsQuasitriangular.quasitriangularOp (R : (H ⊗[k] H)ˣ) [IsQuasitriangu
       tp_eq (k := k) (fun z ↦ cR (leg13 z)) (fun z ↦ leg12 (Algebra.TensorProduct.comm k H H z))
         (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ _ ↦ rfl)] at h
     exact h
+
 /-- A quasitriangular structure $\mathcal{R}$ is triangular iff $\mathcal{R}^{\mathrm{op}} =
 \mathcal{R}$. -/
 theorem isTriangular_iff_quasitriangularOp_eq (R : (H ⊗[k] H)ˣ) [IsQuasitriangular k R] :
@@ -348,6 +385,7 @@ theorem isTriangular_iff_quasitriangularOp_eq (R : (H ⊗[k] H)ˣ) [IsQuasitrian
   rw [isTriangular_iff, and_iff_right (inferInstance : IsQuasitriangular k R)]
   change (uR : H ⊗[k] H) * (R : H ⊗[k] H) = 1 ↔ uR⁻¹ = R
   rw [← Units.val_mul, ← Units.val_one, ← Units.ext_iff, mul_eq_one_iff_inv_eq]
+
 /-- The unit $1 \in (H \otimes_k H)^\times$ is quasitriangular iff $\Delta^{\mathrm{op}} =
 \Delta$. -/
 theorem isQuasitriangular_one_iff : IsQuasitriangular k (1 : (H ⊗[k] H)ˣ) ↔
@@ -360,6 +398,7 @@ theorem isQuasitriangular_one_iff : IsQuasitriangular k (1 : (H ⊗[k] H)ˣ) ↔
       leg13 (1 : H ⊗[k] H) * leg12 (1 : H ⊗[k] H) := by
     rw [← map_id_comulAlgHom_apply, map_one, map_one, map_one, mul_one]
   simp [isQuasitriangular_iff, hr, hl]
+
 /-- Whenever $\Delta^{\mathrm{op}} = \Delta$, $1 \in (H \otimes_k H)^\times$ is triangular. -/
 theorem isTriangular_one_of_comulOp_eq
     (h : ∀ x : H, Coalgebra.comulOp (k := k) x = Coalgebra.comul x) :
@@ -378,6 +417,7 @@ variable {R : Type*} [CommRing R]
 theorem not_isQuasitriangular_one [Nontrivial R] :
     ¬ Bialgebra.IsQuasitriangular R (1 : (SweedlerFour R ⊗[R] SweedlerFour R)ˣ) := by
   rw [Bialgebra.isQuasitriangular_one_iff]; exact fun h ↦ comm_comul_x_ne_comul_x (R := R) (h x)
+
 /-- Unconditional negative witness: $1$ is not quasitriangular on $H_4(\mathbb{Q})$. -/
 theorem not_isQuasitriangular_one_rat :
     ¬ Bialgebra.IsQuasitriangular ℚ (1 : (SweedlerFour ℚ ⊗[ℚ] SweedlerFour ℚ)ˣ) :=
@@ -389,9 +429,11 @@ variable [Invertible (2 : R)]
 g \otimes g)$ in $H_4(R) \otimes_R H_4(R)$. -/
 @[expose] noncomputable def rMatrixElem : SweedlerFour R ⊗[R] SweedlerFour R :=
   ⅟(2 : R) • ((1 : SweedlerFour R) ⊗ₜ[R] 1 + 1 ⊗ₜ[R] g + g ⊗ₜ[R] 1 - g ⊗ₜ[R] g)
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.SweedlerFour.rMatrixElem`. -/
 theorem rMatrixElem_def : rMatrixElem (R := R) =
     ⅟(2 : R) • ((1 : SweedlerFour R) ⊗ₜ[R] 1 + 1 ⊗ₜ[R] g + g ⊗ₜ[R] 1 - g ⊗ₜ[R] g) := rfl
+
 /-- Sweedler's element $\mathcal{R}_{\mathrm{Sw}}$ is involutive. -/
 @[simp, grind =] theorem rMatrixElem_mul_self : rMatrixElem (R := R) * rMatrixElem = 1 := by
   rw [rMatrixElem_def, smul_mul_smul_comm]
@@ -400,15 +442,19 @@ theorem rMatrixElem_def : rMatrixElem (R := R) =
   have h := invOf_smul_smul (2 : R) ((2 : R) • (1 : SweedlerFour R ⊗[R] SweedlerFour R))
   rw [← invOf_smul_smul (2 : R) (1 : SweedlerFour R ⊗[R] SweedlerFour R), ← h, ← mul_smul]
   congr 1; rw [Algebra.TensorProduct.one_def, two_smul, two_smul]; abel
+
 /-- Sweedler's universal $R$-matrix $\mathcal{R}_{\mathrm{Sw}} \in (H_4(R) \otimes_R H_4(R))^\times$
 when $2 \in R^\times$. -/
 @[expose] noncomputable def rMatrixUnit : (SweedlerFour R ⊗[R] SweedlerFour R)ˣ :=
   ⟨rMatrixElem (R := R), rMatrixElem (R := R), rMatrixElem_mul_self, rMatrixElem_mul_self⟩
+
 /-- Underlying tensor element of `PaperLib.HopfAlgebra.SweedlerFour.rMatrixUnit`. -/
 @[simp, grind =] theorem val_rMatrixUnit :
     (rMatrixUnit (R := R) : SweedlerFour R ⊗[R] SweedlerFour R) = rMatrixElem (R := R) := rfl
+
 /-- Inverse of `PaperLib.HopfAlgebra.SweedlerFour.rMatrixUnit` equals itself. -/
 @[simp, grind =] theorem inv_rMatrixUnit : (rMatrixUnit (R := R))⁻¹ = rMatrixUnit (R := R) := rfl
+
 /-- Over any nontrivial commutative ring $R$ with $2 \in R^\times$, `rMatrixUnit ≠ 1`. -/
 theorem rMatrixUnit_ne_one [Nontrivial R] : rMatrixUnit (R := R) ≠ 1 := by
   intro h
@@ -418,6 +464,7 @@ theorem rMatrixUnit_ne_one [Nontrivial R] : rMatrixUnit (R := R) ≠ 1 := by
     map_sub, map_add, _root_.TensorProduct.map_tmul, _root_.TensorProduct.lid_tmul, cgHom_apply,
     one_cg, g_cg, smul_eq_mul, mul_zero, mul_one, add_zero, zero_sub, mul_neg] at hφ
   exact Invertible.ne_zero (⅟(2 : R)) (by simpa using congrArg Neg.neg hφ)
+
 /-- Sweedler's $\mathcal{R}_{\mathrm{Sw}}$ is a triangular structure on $H_4(R)$ when
 $2 \in R^\times$. -/
 instance isTriangular_rMatrixUnit : Bialgebra.IsTriangular R (rMatrixUnit (R := R)) where
@@ -490,7 +537,9 @@ section Antipode
 variable {k H : Type*} [CommRing k] [Ring H] [HopfAlgebra k H]
 private noncomputable def mul12 : H ⊗[k] (H ⊗[k] H) →ₗ[k] H ⊗[k] H :=
   (LinearMap.mul' k H).rTensor H ∘ₗ (Algebra.TensorProduct.assoc k k k H H H).symm.toLinearMap
+
 private noncomputable def mul23 : H ⊗[k] (H ⊗[k] H) →ₗ[k] H ⊗[k] H := (LinearMap.mul' k H).lTensor H
+
 /-- On a $k$-Hopf algebra $H$, $(S \otimes \mathrm{id}_H)(\mathcal{R}) = \mathcal{R}^{-1}$. -/
 @[simp, grind =]
 theorem map_antipode_id_rMatrix (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R] :
@@ -520,6 +569,7 @@ theorem map_antipode_id_rMatrix (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangula
   rw [hl, Bialgebra.IsQuasitriangular.lid_counit_rTensor (k := k) R,
     ← Algebra.TensorProduct.one_def, hr] at h
   rw [← mul_one (_root_.TensorProduct.map _ _ _), ← Units.mul_inv R, ← mul_assoc, ← h, one_mul]
+
 /-- On a $k$-Hopf algebra $H$, $(\mathrm{id}_H \otimes S)(\mathcal{R}^{-1}) = \mathcal{R}$. -/
 @[simp, grind =] theorem map_id_antipode_rMatrix_inv (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] :
@@ -546,6 +596,7 @@ theorem map_antipode_id_rMatrix (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangula
   rw [hl, Bialgebra.IsQuasitriangular.rid_counit_lTensor_inv (k := k) R,
     ← Algebra.TensorProduct.one_def, hr] at h
   rw [← one_mul (_root_.TensorProduct.map _ _ _), ← Units.mul_inv R, mul_assoc, ← h, mul_one]
+
 /-- On a $k$-Hopf algebra $H$, $(S \otimes S)(\mathcal{R}) = \mathcal{R}$. -/
 @[simp, grind =] theorem map_antipode_antipode_rMatrix (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] :
@@ -558,6 +609,7 @@ theorem map_antipode_id_rMatrix (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangula
       (_root_.TensorProduct.map (HopfAlgebra.antipode k (A := H)) LinearMap.id z))
     (map_add _) (fun _ _ ↦ by simp) (fun _ _ ↦ rfl) (R : H ⊗[k] H)).trans <|
     (congrArg _ (map_antipode_id_rMatrix R)).trans (map_id_antipode_rMatrix_inv R)
+
 /-- On a $k$-Hopf algebra $H$, $(S \otimes S)(\mathcal{R}^{-1}) = \mathcal{R}^{-1}$. -/
 @[simp, grind =] theorem map_antipode_antipode_rMatrix_inv (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] :
@@ -627,20 +679,24 @@ N \otimes^H_k M$ sending $z \mapsto \tau_{M, N}(\mathcal{R} \cdot z)$. -/
     rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← map_mul,
       Units.mul_inv, map_one, one_apply_eq_self, ← _root_.TensorProduct.comm_symm,
       LinearEquiv.symm_apply_apply]
+
 /-- Pointwise action of `quasitriangularBraiding R M N`. -/
 theorem quasitriangularBraiding_def (z : Tensor k H M N) :
     quasitriangularBraiding R M N z = (tensorEquiv k H N M).symm (_root_.TensorProduct.comm k M N
       (tensorPairAction k M N (R : H ⊗[k] H) (tensorEquiv k H M N z))) := rfl
+
 /-- Action of `tensorEquiv k H N M` after `quasitriangularBraiding R M N`. -/
 @[simp, grind =] theorem tensorEquiv_quasitriangularBraiding (z : Tensor k H M N) :
     tensorEquiv k H N M (quasitriangularBraiding R M N z) = _root_.TensorProduct.comm k M N
       (tensorPairAction k M N (R : H ⊗[k] H) (tensorEquiv k H M N z)) := by
   rw [quasitriangularBraiding_def, LinearEquiv.apply_symm_apply]
+
 /-- Pointwise action of `(quasitriangularBraiding R M N).symm`. -/
 theorem quasitriangularBraiding_symm_def (w : Tensor k H N M) :
     (quasitriangularBraiding R M N).symm w = (tensorEquiv k H M N).symm
       (tensorPairAction k M N (↑R⁻¹ : H ⊗[k] H)
         (_root_.TensorProduct.comm k N M (tensorEquiv k H N M w))) := rfl
+
 /-- Action of `tensorEquiv k H M N` after `(quasitriangularBraiding R M N).symm`. -/
 @[simp, grind =] theorem tensorEquiv_quasitriangularBraiding_symm (w : Tensor k H N M) :
     tensorEquiv k H M N ((quasitriangularBraiding R M N).symm w) =
@@ -666,6 +722,7 @@ theorem quasitriangularBraiding_natural (f : M →ₗ[H] M') (g : N →ₗ[H] N'
     (fun w ↦ _root_.TensorProduct.map (g.restrictScalars k) (f.restrictScalars k)
       (_root_.TensorProduct.comm k M N w))
     (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ _ ↦ rfl) _
+
 /-- Pointwise naturality of `quasitriangularBraiding` with respect to `tensorMap`. -/
 theorem quasitriangularBraiding_tensorMap (f : M →ₗ[H] M') (g : N →ₗ[H] N') (z : Tensor k H M N) :
     quasitriangularBraiding R M' N' (tensorMap k H f g z) =
@@ -679,12 +736,14 @@ private noncomputable def tripleAction :
     H ⊗[k] (H ⊗[k] H) →ₐ[k] Module.End k (M ⊗[k] (N ⊗[k] P)) :=
   (Module.endTensorEndAlgHom (R := k) (S := k) (A := k)).comp
     (Algebra.TensorProduct.map (Algebra.lsmul k k M) (tensorPairAction k N P))
+
 private lemma tripleAction_tmul (a b c : H) (m : M) (n : N) (p : P) :
     tripleAction (k := k) M N P (a ⊗ₜ[k] (b ⊗ₜ[k] c)) (m ⊗ₜ[k] (n ⊗ₜ[k] p)) =
       (a • m) ⊗ₜ[k] ((b • n) ⊗ₜ[k] (c • p)) := by
   rw [tripleAction, AlgHom.comp_apply, Algebra.TensorProduct.map_tmul,
     Module.endTensorEndAlgHom_apply, TensorProduct.AlgebraTensorModule.map_tmul, Algebra.lsmul_coe,
     tensorPairAction_tmul]
+
 /-- First (forward) hexagon identity for `quasitriangularBraiding` against `assoc`. -/
 theorem quasitriangularBraiding_hexagon_forward :
     ((assoc k H M N P).trans (quasitriangularBraiding R M (Tensor k H N P))).trans
@@ -755,6 +814,7 @@ theorem quasitriangularBraiding_hexagon_forward :
     rw [assoc_tmul, quasitriangularBraiding_def, tensorEquiv_tmul, hmap, hact,
       Bialgebra.IsQuasitriangular.comul_lTensor (k := k) (R := R), hrhs,
       tensorCongr_tmul, LinearEquiv.refl_apply, quasitriangularBraiding_def, tensorEquiv_tmul]
+
 /-- Second (reverse) hexagon identity for `quasitriangularBraiding` against `assoc`. -/
 theorem quasitriangularBraiding_hexagon_reverse :
     ((assoc k H M N P).symm.trans (quasitriangularBraiding R (Tensor k H M N) P)).trans
@@ -842,6 +902,7 @@ theorem quasitriangularBraiding_quasitriangularBraiding_apply (z : Tensor k H M 
   rw [tensorEquiv_quasitriangularBraiding, tensorEquiv_quasitriangularBraiding,
     LinearEquiv.apply_symm_apply, comm_tensorPairAction, Bialgebra.val_monodromyUnit, map_mul,
     mul_apply_eq_comp, ← _root_.TensorProduct.comm_symm, LinearEquiv.symm_apply_apply]
+
 /-- When $\mathcal{R}$ is triangular, the double braiding is the identity map. -/
 @[simp, grind =] theorem quasitriangularBraiding_quasitriangularBraiding_of_isTriangular
     {R : (H ⊗[k] H)ˣ} [Bialgebra.IsTriangular k R] (z : Tensor k H M N) :
@@ -864,15 +925,18 @@ variable {k : Type u} [Field k] {H : Type v} [Ring H] [Bialgebra k H]
 @[expose] noncomputable def quasitriangularBraidingIso (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : HopfModuleCat k H) : X ⊗ Y ≅ Y ⊗ X :=
   (quasitriangularBraiding R X Y).toModuleIso
+
 /-- Forward underlying linear map of `quasitriangularBraidingIso R X Y`. -/
 @[simp] theorem quasitriangularBraidingIso_hom_hom (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : HopfModuleCat k H) :
     (quasitriangularBraidingIso R X Y).hom.hom = (quasitriangularBraiding R X Y).toLinearMap := rfl
+
 /-- Inverse underlying linear map of `quasitriangularBraidingIso R X Y`. -/
 @[simp] theorem quasitriangularBraidingIso_inv_hom (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : HopfModuleCat k H) :
     (quasitriangularBraidingIso R X Y).inv.hom =
       (quasitriangularBraiding R X Y).symm.toLinearMap := rfl
+
 /-- Braided monoidal category structure on `TauCeti.HopfModuleCat k H` induced by $\mathcal{R}$. -/
 @[expose, instance_reducible] noncomputable def braidedCategoryOfQuasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] : BraidedCategory (HopfModuleCat k H) where
@@ -897,18 +961,21 @@ variable {k : Type u} [Field k] {H : Type v} [Ring H] [Bialgebra k H]
       show (LinearEquiv.refl H (Y : Type u)).toLinearMap = LinearMap.id from rfl] at h
     simp only [TauCeti.HopfModuleCat.hom_comp, associator_inv_hom,
       quasitriangularBraidingIso_hom_hom, whiskerRight_hom, whiskerLeft_hom]; exact h
+
 /-- Forward underlying linear map of the categorical braiding on `HopfModuleCat k H`. -/
 @[simp] theorem braiding_hom_hom_of_quasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : HopfModuleCat k H) :
     (@BraidedCategory.braiding (HopfModuleCat k H) _ _
       (braidedCategoryOfQuasitriangular R) X Y).hom.hom =
       (quasitriangularBraiding R X Y).toLinearMap := rfl
+
 /-- Inverse underlying linear map of the categorical braiding on `HopfModuleCat k H`. -/
 @[simp] theorem braiding_inv_hom_of_quasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : HopfModuleCat k H) :
     (@BraidedCategory.braiding (HopfModuleCat k H) _ _
       (braidedCategoryOfQuasitriangular R) X Y).inv.hom =
       (quasitriangularBraiding R X Y).symm.toLinearMap := rfl
+
 /-- Symmetric monoidal category structure on `HopfModuleCat k H` for triangular $\mathcal{R}$. -/
 @[instance_reducible] noncomputable def symmetricCategoryOfTriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsTriangular k R] : SymmetricCategory (HopfModuleCat k H) :=
@@ -930,23 +997,27 @@ variable {k : Type u} [Field k] {H : Type v} [Ring H] [Bialgebra k H]
 noncomputable def quasitriangularBraidingIso (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R]
     (X Y : FiniteHopfModuleCat k H) : X ⊗ Y ≅ Y ⊗ X :=
   (quasitriangularBraiding R X Y).toFiniteHopfModuleCatIso
+
 /-- Forward underlying linear map of `quasitriangularBraidingIso R X Y`. -/
 @[simp] theorem quasitriangularBraidingIso_hom_hom (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : FiniteHopfModuleCat k H) :
     (quasitriangularBraidingIso R X Y).hom.hom.hom =
       (quasitriangularBraiding R X Y).toLinearMap :=
   LinearEquiv.toFiniteHopfModuleCatIso_hom_hom _
+
 /-- Inverse underlying linear map of `quasitriangularBraidingIso R X Y`. -/
 @[simp] theorem quasitriangularBraidingIso_inv_hom (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : FiniteHopfModuleCat k H) :
     (quasitriangularBraidingIso R X Y).inv.hom.hom =
       (quasitriangularBraiding R X Y).symm.toLinearMap :=
   LinearEquiv.toFiniteHopfModuleCatIso_inv_hom _
+
 /-- Braided monoidal category structure on `FiniteHopfModuleCat k H` induced by $\mathcal{R}$. -/
 @[instance_reducible] noncomputable def braidedCategoryOfQuasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] : BraidedCategory (FiniteHopfModuleCat k H) :=
   let _ : BraidedCategory (HopfModuleCat k H) := HopfModuleCat.braidedCategoryOfQuasitriangular R
   ObjectProperty.fullBraidedSubcategory (TauCeti.HopfModuleCat.isFinite k H)
+
 /-- Forward underlying linear map of the categorical braiding on `FiniteHopfModuleCat k H`. -/
 @[simp] theorem braiding_hom_hom_of_quasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : FiniteHopfModuleCat k H) :
@@ -955,6 +1026,7 @@ noncomputable def quasitriangularBraidingIso (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQ
       (quasitriangularBraiding R X Y).toLinearMap := by
   let _ : BraidedCategory (HopfModuleCat k H) := HopfModuleCat.braidedCategoryOfQuasitriangular R
   exact HopfModuleCat.braiding_hom_hom_of_quasitriangular R X.obj Y.obj
+
 /-- Inverse underlying linear map of the categorical braiding on `FiniteHopfModuleCat k H`. -/
 @[simp] theorem braiding_inv_hom_of_quasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (X Y : FiniteHopfModuleCat k H) :
@@ -963,6 +1035,7 @@ noncomputable def quasitriangularBraidingIso (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQ
       (quasitriangularBraiding R X Y).symm.toLinearMap := by
   let _ : BraidedCategory (HopfModuleCat k H) := HopfModuleCat.braidedCategoryOfQuasitriangular R
   exact HopfModuleCat.braiding_inv_hom_of_quasitriangular R X.obj Y.obj
+
 /-- Symmetric monoidal category structure on `FiniteHopfModuleCat k H` for triangular
 $\mathcal{R}$. -/
 @[instance_reducible] noncomputable def symmetricCategoryOfTriangular (R : (H ⊗[k] H)ˣ)

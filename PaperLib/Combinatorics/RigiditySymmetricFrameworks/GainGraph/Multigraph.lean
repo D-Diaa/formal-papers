@@ -144,12 +144,16 @@ theorem toSerreGraph_def :
 
 @[simp, grind =] theorem toSerreGraph_rev (d : E(M.graph) × Bool) :
     M.toSerreGraph.rev d = (d.1, !d.2) := rfl
+
 @[simp, grind =] theorem toSerreGraph_src_true (e : E(M.graph)) :
     M.toSerreGraph.src (e, true) = M.orient.tail e := rfl
+
 @[simp, grind =] theorem toSerreGraph_src_false (e : E(M.graph)) :
     M.toSerreGraph.src (e, false) = M.orient.head e := rfl
+
 @[simp, grind =] theorem toSerreGraph_tgt_true (e : E(M.graph)) :
     M.toSerreGraph.tgt (e, true) = M.orient.head e := rfl
+
 @[simp, grind =] theorem toSerreGraph_tgt_false (e : E(M.graph)) :
     M.toSerreGraph.tgt (e, false) = M.orient.tail e := rfl
 
@@ -164,8 +168,11 @@ theorem toSerreGraph_def :
   ⟨(e, false), rfl, rfl⟩
 
 theorem posArrow_def (e : E(M.graph)) : M.posArrow e = ⟨(e, true), rfl, rfl⟩ := rfl
+
 theorem negArrow_def (e : E(M.graph)) : M.negArrow e = ⟨(e, false), rfl, rfl⟩ := rfl
+
 @[simp, grind =] theorem posArrow_val (e : E(M.graph)) : (M.posArrow e).1 = (e, true) := rfl
+
 @[simp, grind =] theorem negArrow_val (e : E(M.graph)) : (M.negArrow e).1 = (e, false) := rfl
 
 /-- The dart-level gain assignment on `M.toSerreGraph`, sending `(e, true)` to `M.gain e` and
@@ -178,6 +185,7 @@ theorem dartGain_def :
     M.dartGain = fun d : E(M.graph) × Bool ↦ if d.2 then M.gain d.1 else (M.gain d.1)⁻¹ := rfl
 
 @[simp, grind =] theorem dartGain_true (e : E(M.graph)) : M.dartGain (e, true) = M.gain e := rfl
+
 @[simp, grind =] theorem dartGain_false (e : E(M.graph)) :
     M.dartGain (e, false) = (M.gain e)⁻¹ := rfl
 
@@ -436,8 +444,10 @@ variable (M : GainGraph α β Γ)
 
 @[simp, grind =] theorem restrictSubgraph_graph {H : Graph α β} (hHG : H ≤ M.graph) :
     (M.restrictSubgraph hHG).graph = H := rfl
+
 @[simp, grind =] theorem restrictSubgraph_orient {H : Graph α β} (hHG : H ≤ M.graph) :
     (M.restrictSubgraph hHG).orient = M.orient.restrict hHG := rfl
+
 @[simp, grind =] theorem restrictSubgraph_gain {H : Graph α β} (hHG : H ≤ M.graph) (e : E(H)) :
     (M.restrictSubgraph hHG).gain e = M.gain (Set.inclusion hHG.edgeSet_mono e) := rfl
 
@@ -455,6 +465,7 @@ theorem coe_restrictSubgraph_head {H : Graph α β} (hHG : H ≤ M.graph)
 
 @[simp, grind =] theorem restrictSubgraph_rfl : M.restrictSubgraph le_rfl = M :=
   ext_of_same_graph_orient rfl (by simp [restrictSubgraph]) fun _ _ _ ↦ rfl
+
 @[simp, grind =] theorem restrictSubgraph_restrictSubgraph {H K : Graph α β}
     (hKG : K ≤ M.graph) (hHK : H ≤ K) :
     (M.restrictSubgraph hKG).restrictSubgraph hHK = M.restrictSubgraph (hHK.trans hKG) :=
@@ -475,8 +486,10 @@ theorem restrictSubgraphSerreHom_def {H : Graph α β} (hHG : H ≤ M.graph) :
     (M.restrictSubgraphSerreHom hHG).mapV = Set.inclusion hHG.vertexSet_mono ∧
       (M.restrictSubgraphSerreHom hHG).mapE = fun d ↦ (Set.inclusion hHG.edgeSet_mono d.1, d.2) :=
   ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem restrictSubgraphSerreHom_mapV {H : Graph α β} (hHG : H ≤ M.graph)
     (v : V(H)) : (M.restrictSubgraphSerreHom hHG).mapV v = Set.inclusion hHG.vertexSet_mono v := rfl
+
 @[simp, grind =] theorem restrictSubgraphSerreHom_mapE {H : Graph α β} (hHG : H ≤ M.graph)
     (d : E(H) × Bool) :
     (M.restrictSubgraphSerreHom hHG).mapE d = (Set.inclusion hHG.edgeSet_mono d.1, d.2) := rfl
@@ -551,10 +564,13 @@ gain `M.gain e` to `η (M.orient.tail e) * M.gain e * (η (M.orient.head e))⁻�
 
 @[simp, grind =] theorem switchPotential_graph (η : V(M.graph) → Γ) :
     (M.switchPotential η).graph = M.graph := rfl
+
 @[simp, grind =] theorem switchPotential_orient (η : V(M.graph) → Γ) :
     (M.switchPotential η).orient = M.orient := rfl
+
 @[simp, grind =] theorem switchPotential_gain (η : V(M.graph) → Γ) (e : E(M.graph)) :
     (M.switchPotential η).gain e = η (M.orient.tail e) * M.gain e * (η (M.orient.head e))⁻¹ := rfl
+
 @[simp, grind =] theorem switchPotential_toSerreGraph (η : V(M.graph) → Γ) :
     (M.switchPotential η).toSerreGraph = M.toSerreGraph := rfl
 
@@ -635,6 +651,7 @@ theorem switchVertex_def [DecidableEq V(M.graph)] (v : V(M.graph)) (γ : Γ) :
 
 @[simp, grind =] theorem switchVertex_graph (v : V(M.graph)) (γ : Γ) :
     (M.switchVertex v γ).graph = M.graph := rfl
+
 @[simp, grind =] theorem switchVertex_orient (v : V(M.graph)) (γ : Γ) :
     (M.switchVertex v γ).orient = M.orient := rfl
 
@@ -1033,8 +1050,10 @@ variable {α₁ β₁ α₂ β₂ α₃ β₃ : Type*}
 
 @[simp, grind =] theorem refl_equivV (M : GainGraph α₁ β₁ Γ) :
     (refl M).equivV = Equiv.refl V(M.graph) := rfl
+
 @[simp, grind =] theorem refl_equivE (M : GainGraph α₁ β₁ Γ) :
     (refl M).equivE = Equiv.refl E(M.graph) := rfl
+
 @[simp, grind =] theorem refl_flip (M : GainGraph α₁ β₁ Γ) (e : E(M.graph)) :
     (refl M).flip e = false := rfl
 
@@ -1056,9 +1075,12 @@ variable {α₁ β₁ α₂ β₂ α₃ β₃ : Type*}
     · simp only [hfl, ↓reduceIte, Equiv.apply_symm_apply] at hg ⊢; rw [← hg, inv_inv]
 
 @[simp, grind =] theorem symm_equivV (φ : Iso M₁ M₂) : φ.symm.equivV = φ.equivV.symm := rfl
+
 @[simp, grind =] theorem symm_equivE (φ : Iso M₁ M₂) : φ.symm.equivE = φ.equivE.symm := rfl
+
 @[simp, grind =] theorem symm_flip (φ : Iso M₁ M₂) (e : E(M₂.graph)) :
     φ.symm.flip e = φ.flip (φ.equivE.symm e) := rfl
+
 @[simp, grind =] theorem symm_symm (φ : Iso M₁ M₂) : φ.symm.symm = φ := by ext v <;> simp
 
 /-- Composition of gain-multigraph isomorphisms (`φ` followed by `ψ`). -/
@@ -1086,8 +1108,10 @@ variable {α₁ β₁ α₂ β₂ α₃ β₃ : Type*}
 
 @[simp, grind =] theorem trans_equivV (φ : Iso M₁ M₂) (ψ : Iso M₂ M₃) :
     (φ.trans ψ).equivV = φ.equivV.trans ψ.equivV := rfl
+
 @[simp, grind =] theorem trans_equivE (φ : Iso M₁ M₂) (ψ : Iso M₂ M₃) :
     (φ.trans ψ).equivE = φ.equivE.trans ψ.equivE := rfl
+
 @[simp, grind =] theorem trans_flip (φ : Iso M₁ M₂) (ψ : Iso M₂ M₃) (e : E(M₁.graph)) :
     (φ.trans ψ).flip e = xor (φ.flip e) (ψ.flip (φ.equivE e)) := rfl
 

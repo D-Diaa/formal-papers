@@ -103,15 +103,19 @@ def mkQuad (c : EuclideanSpace ℝ (Fin r₁ × Fin r₂))
 /-- Definitional equation for `BivariateTaylorSobolevSpace.cornerJet`. -/
 theorem cornerJet_def (u : BivariateTaylorSobolevSpace r₁ r₂) :
     u.cornerJet = (WithLp.ofLp (WithLp.ofLp u.rep).1).1 := by rfl
+
 /-- Definitional equation for `BivariateTaylorSobolevSpace.bottomEdge`. -/
 theorem bottomEdge_def (u : BivariateTaylorSobolevSpace r₁ r₂) :
     u.bottomEdge = (WithLp.ofLp (WithLp.ofLp u.rep).1).2 := by rfl
+
 /-- Definitional equation for `BivariateTaylorSobolevSpace.leftEdge`. -/
 theorem leftEdge_def (u : BivariateTaylorSobolevSpace r₁ r₂) :
     u.leftEdge = (WithLp.ofLp (WithLp.ofLp u.rep).2).1 := by rfl
+
 /-- Definitional equation for `BivariateTaylorSobolevSpace.mixedDeriv`. -/
 theorem mixedDeriv_def (u : BivariateTaylorSobolevSpace r₁ r₂) :
     u.mixedDeriv = (WithLp.ofLp (WithLp.ofLp u.rep).2).2 := by rfl
+
 /-- Definitional equation for `mkQuad`. -/
 theorem mkQuad_def (c : EuclideanSpace ℝ (Fin r₁ × Fin r₂))
     (b : WithLp 2 (Fin r₂ → Lp ℝ 2 (volume.restrict (Ioo (0 : ℝ) 1))))
@@ -121,12 +125,16 @@ theorem mkQuad_def (c : EuclideanSpace ℝ (Fin r₁ × Fin r₂))
 
 @[simp, grind =] theorem cornerJet_mkQuad (c) (b) (l) (m) :
     (mkQuad (r₁ := r₁) (r₂ := r₂) c b l m).cornerJet = c := by rfl
+
 @[simp, grind =] theorem bottomEdge_mkQuad (c) (b) (l) (m) :
     (mkQuad (r₁ := r₁) (r₂ := r₂) c b l m).bottomEdge = b := by rfl
+
 @[simp, grind =] theorem leftEdge_mkQuad (c) (b) (l) (m) :
     (mkQuad (r₁ := r₁) (r₂ := r₂) c b l m).leftEdge = l := by rfl
+
 @[simp, grind =] theorem mixedDeriv_mkQuad (c) (b) (l) (m) :
     (mkQuad (r₁ := r₁) (r₂ := r₂) c b l m).mixedDeriv = m := by rfl
+
 @[simp, grind =] theorem mkQuad_components (u : BivariateTaylorSobolevSpace r₁ r₂) :
     mkQuad u.cornerJet u.bottomEdge u.leftEdge u.mixedDeriv = u := by rfl
 
@@ -192,42 +200,61 @@ instance instInnerProductSpaceBiv :
 
 @[simp, grind =] theorem cornerJet_zero : (0 : BivariateTaylorSobolevSpace r₁ r₂).cornerJet = 0 :=
   by rfl
+
 @[simp, grind =] theorem cornerJet_add (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u + v).cornerJet = u.cornerJet + v.cornerJet := by rfl
+
 @[simp, grind =] theorem cornerJet_sub (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u - v).cornerJet = u.cornerJet - v.cornerJet := by rfl
+
 @[simp, grind =] theorem cornerJet_neg (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (-u).cornerJet = -u.cornerJet := by rfl
+
 @[simp, grind =] theorem cornerJet_smul (c : ℝ) (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (c • u).cornerJet = c • u.cornerJet := by rfl
+
 @[simp, grind =] theorem bottomEdge_zero : (0 : BivariateTaylorSobolevSpace r₁ r₂).bottomEdge = 0 :=
   by rfl
+
 @[simp, grind =] theorem bottomEdge_add (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u + v).bottomEdge = u.bottomEdge + v.bottomEdge := by rfl
+
 @[simp, grind =] theorem bottomEdge_sub (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u - v).bottomEdge = u.bottomEdge - v.bottomEdge := by rfl
+
 @[simp, grind =] theorem bottomEdge_neg (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (-u).bottomEdge = -u.bottomEdge := by rfl
+
 @[simp, grind =] theorem bottomEdge_smul (c : ℝ) (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (c • u).bottomEdge = c • u.bottomEdge := by rfl
+
 @[simp, grind =] theorem leftEdge_zero : (0 : BivariateTaylorSobolevSpace r₁ r₂).leftEdge = 0 :=
   by rfl
+
 @[simp, grind =] theorem leftEdge_add (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u + v).leftEdge = u.leftEdge + v.leftEdge := by rfl
+
 @[simp, grind =] theorem leftEdge_sub (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u - v).leftEdge = u.leftEdge - v.leftEdge := by rfl
+
 @[simp, grind =] theorem leftEdge_neg (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (-u).leftEdge = -u.leftEdge := by rfl
+
 @[simp, grind =] theorem leftEdge_smul (c : ℝ) (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (c • u).leftEdge = c • u.leftEdge := by rfl
+
 @[simp, grind =] theorem mixedDeriv_zero : (0 : BivariateTaylorSobolevSpace r₁ r₂).mixedDeriv = 0 :=
   by rfl
+
 @[simp, grind =] theorem mixedDeriv_add (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u + v).mixedDeriv = u.mixedDeriv + v.mixedDeriv := by rfl
+
 @[simp, grind =] theorem mixedDeriv_sub (u v : BivariateTaylorSobolevSpace r₁ r₂) :
     (u - v).mixedDeriv = u.mixedDeriv - v.mixedDeriv := by rfl
+
 @[simp, grind =] theorem mixedDeriv_neg (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (-u).mixedDeriv = -u.mixedDeriv := by rfl
+
 @[simp, grind =] theorem mixedDeriv_smul (c : ℝ) (u : BivariateTaylorSobolevSpace r₁ r₂) :
     (c • u).mixedDeriv = c • u.mixedDeriv := by rfl
 
@@ -305,9 +332,11 @@ def bottomSlice (u : BivariateTaylorSobolevSpace r₁ r₂) (j : Fin r₂) :
 theorem bottomSlice_def (u : BivariateTaylorSobolevSpace r₁ r₂) (j : Fin r₂) :
     bottomSlice u j =
       mkPair (WithLp.toLp 2 fun i : Fin r₁ ↦ u.cornerJet (i, j)) (u.bottomEdge j) := by rfl
+
 @[simp, grind =] theorem initJet_bottomSlice (u : BivariateTaylorSobolevSpace r₁ r₂)
     (j : Fin r₂) (i : Fin r₁) : (bottomSlice u j).initJet i = u.cornerJet (i, j) := by
   simp [bottomSlice]
+
 @[simp, grind =] theorem topDeriv_bottomSlice (u : BivariateTaylorSobolevSpace r₁ r₂)
     (j : Fin r₂) : (bottomSlice u j).topDeriv = u.bottomEdge j := by simp [bottomSlice]
 
@@ -320,9 +349,11 @@ def leftSlice (u : BivariateTaylorSobolevSpace r₁ r₂) (i : Fin r₁) :
 theorem leftSlice_def (u : BivariateTaylorSobolevSpace r₁ r₂) (i : Fin r₁) :
     leftSlice u i =
       mkPair (WithLp.toLp 2 fun j : Fin r₂ ↦ u.cornerJet (i, j)) (u.leftEdge i) := by rfl
+
 @[simp, grind =] theorem initJet_leftSlice (u : BivariateTaylorSobolevSpace r₁ r₂)
     (i : Fin r₁) (j : Fin r₂) : (leftSlice u i).initJet j = u.cornerJet (i, j) := by
   simp [leftSlice]
+
 @[simp, grind =] theorem topDeriv_leftSlice (u : BivariateTaylorSobolevSpace r₁ r₂)
     (i : Fin r₁) : (leftSlice u i).topDeriv = u.leftEdge i := by simp [leftSlice]
 
@@ -464,12 +495,15 @@ theorem tensorProd_def (f : TaylorSobolevSpace r₁ 0 1) (g : TaylorSobolevSpace
 @[simp, grind =] theorem cornerJet_tensorProd (f : TaylorSobolevSpace r₁ 0 1)
     (g : TaylorSobolevSpace r₂ 0 1) (ij : Fin r₁ × Fin r₂) :
     (tensorProd f g).cornerJet ij = f.initJet ij.1 * g.initJet ij.2 := by rfl
+
 @[simp, grind =] theorem bottomEdge_tensorProd (f : TaylorSobolevSpace r₁ 0 1)
     (g : TaylorSobolevSpace r₂ 0 1) (j : Fin r₂) :
     (tensorProd f g).bottomEdge j = g.initJet j • f.topDeriv := by rfl
+
 @[simp, grind =] theorem leftEdge_tensorProd (f : TaylorSobolevSpace r₁ 0 1)
     (g : TaylorSobolevSpace r₂ 0 1) (i : Fin r₁) :
     (tensorProd f g).leftEdge i = f.initJet i • g.topDeriv := by rfl
+
 @[simp, grind =] theorem mixedDeriv_tensorProd (f : TaylorSobolevSpace r₁ 0 1)
     (g : TaylorSobolevSpace r₂ 0 1) :
     (tensorProd f g).mixedDeriv = lpProd f.topDeriv g.topDeriv := by rfl

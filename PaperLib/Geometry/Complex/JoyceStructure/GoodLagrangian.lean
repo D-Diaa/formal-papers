@@ -1188,7 +1188,9 @@ example :
       (fun _ ↦ Iff.rfl)).mpr ⟨isLagrangian_badLagrangianLine, hnd⟩)
 
 private def quadPotential (_z θ : Fin (1 + 1) → ℂ) : ℂ := (θ 0) ^ 2
+
 private def cubicPotential (_z θ : Fin (1 + 1) → ℂ) : ℂ := (θ 0) ^ 3
+
 private def quarticPotential (_z θ : Fin (1 + 1) → ℂ) : ℂ := (θ 0) ^ 4
 
 private lemma differentiableAt_pow_zero (k : ℕ) (θ : Fin (1 + 1) → ℂ) :

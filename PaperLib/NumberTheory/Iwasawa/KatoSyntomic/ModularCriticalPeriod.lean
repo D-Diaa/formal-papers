@@ -56,15 +56,18 @@ lemma degree_fin_two_apply (d : Fin 2 →₀ ℕ) : d.degree = d 0 + d 1 := by
   rw [Finsupp.degree_eq_weight_one, Finsupp.weight_apply]
   rw [Finsupp.sum_fintype _ _ (fun _ => zero_smul ℕ 1), Fin.sum_univ_two]
   simp
+
 lemma degree_monomialExp (m : ℕ) (j : Fin (m + 1)) : (monomialExp m j).degree = m := by
   have h0 : monomialExp m j 0 = j.1 := by simp [monomialExp]
   have h1 : monomialExp m j 1 = m - j.1 := by simp [monomialExp]
   rw [degree_fin_two_apply, h0, h1]
   omega
+
 lemma monomialExp_injective (m : ℕ) : Function.Injective (monomialExp m) := by
   intro i j hij
   ext
   simpa [monomialExp] using congrArg (fun d => d 0) hij
+
 lemma eq_monomialExp_of_degree_eq {m : ℕ} {d : Fin 2 →₀ ℕ} (hd : d.degree = m) :
     ∃ j : Fin (m + 1), monomialExp m j = d := by
   have hd' : d 0 + d 1 = m := by rwa [degree_fin_two_apply] at hd
@@ -90,6 +93,7 @@ lemma basisMonomialPoly_eq_monomial (m : ℕ) (j : Fin (m + 1)) :
   fin_cases i
   · simp [monomialExp]
   · simp [monomialExp]
+
 lemma isHomogeneous_basisMonomialPoly (m : ℕ) (j : Fin (m + 1)) :
     (basisMonomialPoly R m j).IsHomogeneous m := by
   rw [basisMonomialPoly_eq_monomial]
@@ -102,12 +106,14 @@ noncomputable def basisMonomial (m : ℕ) (j : Fin (m + 1)) : HomogeneousPoly R 
 @[scoped simp] lemma coe_basisMonomial (m : ℕ) (j : Fin (m + 1)) :
     (basisMonomial R m j : MvPolynomial (Fin 2) R) =
       (MvPolynomial.X 0) ^ (j : ℕ) * (MvPolynomial.X 1) ^ (m - (j : ℕ)) := rfl
+
 lemma coeff_basisMonomial (m : ℕ) (i j : Fin (m + 1)) :
     (basisMonomial R m i : MvPolynomial (Fin 2) R).coeff (monomialExp m j) =
       if i = j then 1 else 0 := by
   change (basisMonomialPoly R m i).coeff (monomialExp m j) = if i = j then 1 else 0
   simp only [basisMonomialPoly_eq_monomial, MvPolynomial.coeff_monomial,
     (monomialExp_injective m).eq_iff]
+
 lemma coeff_sum_smul_basisMonomial (m : ℕ) (c : Fin (m + 1) → R) (j : Fin (m + 1)) :
     ((∑ i : Fin (m + 1), c i • basisMonomial R m i : HomogeneousPoly R m) :
         MvPolynomial (Fin 2) R).coeff (monomialExp m j) = c j := by
@@ -144,8 +150,10 @@ noncomputable def homogeneousPolyEquivVec (m : ℕ) :
 @[scoped simp] lemma homogeneousPolyEquivVec_apply (m : ℕ) (P : HomogeneousPoly R m)
     (j : Fin (m + 1)) :
     homogeneousPolyEquivVec R m P j = (P : MvPolynomial (Fin 2) R).coeff (monomialExp m j) := rfl
+
 @[scoped simp] lemma homogeneousPolyEquivVec_symm_apply (m : ℕ) (c : Fin (m + 1) → R) :
     (homogeneousPolyEquivVec R m).symm c = ∑ i : Fin (m + 1), c i • basisMonomial R m i := rfl
+
 lemma homogeneousPolyEquivVec_basisMonomial (m : ℕ) (i j : Fin (m + 1)) :
     homogeneousPolyEquivVec R m (basisMonomial R m i) j = if i = j then 1 else 0 :=
   coeff_basisMonomial R m i j
@@ -186,6 +194,7 @@ noncomputable def polyMatrixAlgHom (M : Matrix (Fin 2) (Fin 2) R) :
 @[scoped simp] lemma polyMatrixAlgHom_X (M : Matrix (Fin 2) (Fin 2) R) (i : Fin 2) :
     polyMatrixAlgHom M (MvPolynomial.X i) = M 0 i • MvPolynomial.X 0 + M 1 i • MvPolynomial.X 1 :=
   MvPolynomial.aeval_X (matrixLinearForm M) i
+
 theorem polyMatrixAlgHom_one :
     polyMatrixAlgHom (1 : Matrix (Fin 2) (Fin 2) R) = AlgHom.id R (MvPolynomial (Fin 2) R) := by
   apply MvPolynomial.algHom_ext
@@ -193,6 +202,7 @@ theorem polyMatrixAlgHom_one :
   fin_cases i
   · simp [polyMatrixAlgHom_X]
   · simp [polyMatrixAlgHom_X]
+
 theorem polyMatrixAlgHom_mul (M N : Matrix (Fin 2) (Fin 2) R) :
     polyMatrixAlgHom (M * N) = (polyMatrixAlgHom M).comp (polyMatrixAlgHom N) := by
   apply MvPolynomial.algHom_ext
@@ -203,6 +213,7 @@ theorem polyMatrixAlgHom_mul (M N : Matrix (Fin 2) (Fin 2) R) :
   rw [smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul, add_smul, add_smul]
   simp only [mul_comm (N 0 i), mul_comm (N 1 i)]
   abel
+
 lemma isHomogeneous_polyMatrixAlgHom {m : ℕ} (M : Matrix (Fin 2) (Fin 2) R)
     {P : MvPolynomial (Fin 2) R} (hP : P.IsHomogeneous m) :
     (polyMatrixAlgHom M P).IsHomogeneous m := by
@@ -219,21 +230,26 @@ noncomputable def matrixAct (m : ℕ) (M : Matrix (Fin 2) (Fin 2) R) :
 @[scoped simp] lemma coe_matrixAct (m : ℕ) (M : Matrix (Fin 2) (Fin 2) R)
     (P : HomogeneousPoly R m) :
     (matrixAct m M P : MvPolynomial (Fin 2) R) = polyMatrixAlgHom M P.1 := rfl
+
 theorem matrixAct_one (m : ℕ) : matrixAct m (1 : Matrix (Fin 2) (Fin 2) R) = LinearMap.id :=
   LinearMap.ext (fun _ => Subtype.ext (by simp [polyMatrixAlgHom_one]))
+
 theorem matrixAct_mul (m : ℕ) (M N : Matrix (Fin 2) (Fin 2) R) :
     matrixAct m (M * N) = (matrixAct m M).comp (matrixAct m N) :=
   LinearMap.ext (fun _ => Subtype.ext (by simp [polyMatrixAlgHom_mul]))
+
 theorem matrixAct_pow (m : ℕ) (M : Matrix (Fin 2) (Fin 2) R) (n : ℕ) :
     matrixAct m (M ^ n) = (matrixAct m M) ^ n := by
   induction n with
   | zero => exact (pow_zero M).symm ▸ (pow_zero (matrixAct m M)).symm ▸ matrixAct_one m
   | succ k ih => rw [pow_succ, pow_succ, matrixAct_mul, ih, Module.End.mul_eq_comp]
+
 private lemma neg_X_pow (i : Fin 2) (n : ℕ) :
     (-(MvPolynomial.X i : MvPolynomial (Fin 2) R)) ^ n =
       ((-1 : R) ^ n) • (MvPolynomial.X i) ^ n := by
   rw [neg_eq_neg_one_mul, mul_pow, Algebra.smul_def, MvPolynomial.algebraMap_eq, map_pow, map_neg,
     map_one]
+
 theorem matrixAct_neg_one_basisMonomial (m : ℕ) (j : Fin (m + 1)) :
     matrixAct m (-1 : Matrix (Fin 2) (Fin 2) R) (basisMonomial R m j) =
       ((-1 : R) ^ m) • basisMonomial R m j := by
@@ -245,6 +261,7 @@ theorem matrixAct_neg_one_basisMonomial (m : ℕ) (j : Fin (m + 1)) :
   rw [neg_X_pow, neg_X_pow, smul_mul_smul_comm, ← pow_add]
   have hj : (j : ℕ) + (m - (j : ℕ)) = m := by omega
   rw [hj]
+
 theorem matrixAct_neg_one (m : ℕ) (P : HomogeneousPoly R m) :
     matrixAct m (-1 : Matrix (Fin 2) (Fin 2) R) P = ((-1 : R) ^ m) • P := by
   have hdecomp : P = (homogeneousPolyEquivVec R m).symm (homogeneousPolyEquivVec R m P) :=
@@ -252,6 +269,7 @@ theorem matrixAct_neg_one (m : ℕ) (P : HomogeneousPoly R m) :
   rw [hdecomp, homogeneousPolyEquivVec_symm_apply, map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [map_smul, matrixAct_neg_one_basisMonomial, smul_comm]
+
 theorem matrixAct_neg_one_of_even {m : ℕ} (hm : Even m) :
     matrixAct m (-1 : Matrix (Fin 2) (Fin 2) R) = LinearMap.id :=
   LinearMap.ext (fun P => by rw [matrixAct_neg_one, LinearMap.id_apply, hm.neg_one_pow, one_smul])
@@ -281,8 +299,10 @@ section ModularGenerators
 
 /-- The elliptic modular generator $S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$. -/
 def modularS (α : Type*) [CommRing α] : Matrix (Fin 2) (Fin 2) α := Matrix.of ![![0, -1], ![1, 0]]
+
 /-- The elliptic modular generator $U = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$. -/
 def modularU (α : Type*) [CommRing α] : Matrix (Fin 2) (Fin 2) α := Matrix.of ![![1, -1], ![1, 0]]
+
 /-- The star involution matrix $\iota = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$. -/
 def starMatrix (α : Type*) [CommRing α] : Matrix (Fin 2) (Fin 2) α :=
   Matrix.of ![![-1, 0], ![0, 1]]
@@ -301,18 +321,23 @@ private lemma matrix_fin_two_ext {α : Type*} {A B : Matrix (Fin 2) (Fin 2) α}
 
 lemma det_modularS (α : Type*) [CommRing α] : (modularS α).det = 1 := by
   simp [modularS, Matrix.det_fin_two]
+
 lemma det_modularU (α : Type*) [CommRing α] : (modularU α).det = 1 := by
   simp [modularU, Matrix.det_fin_two]
+
 lemma det_starMatrix (α : Type*) [CommRing α] : (starMatrix α).det = -1 := by
   simp [starMatrix, Matrix.det_fin_two]
+
 private lemma mapMatrix_intCast_modularS (α : Type*) [CommRing α] :
     (Int.castRingHom α).mapMatrix (modularS ℤ) = modularS α :=
   matrix_fin_two_ext (by simp [modularS]) (by simp [modularS])
     (by simp [modularS]) (by simp [modularS])
+
 private lemma mapMatrix_intCast_modularU (α : Type*) [CommRing α] :
     (Int.castRingHom α).mapMatrix (modularU ℤ) = modularU α :=
   matrix_fin_two_ext (by simp [modularU]) (by simp [modularU])
     (by simp [modularU]) (by simp [modularU])
+
 private lemma mapMatrix_intCast_starMatrix (α : Type*) [CommRing α] :
     (Int.castRingHom α).mapMatrix (starMatrix ℤ) = starMatrix α :=
   matrix_fin_two_ext (by simp [starMatrix]) (by simp [starMatrix])
@@ -321,6 +346,7 @@ private lemma mapMatrix_intCast_starMatrix (α : Type*) [CommRing α] :
 theorem modularS_sq (α : Type*) [CommRing α] : (modularS α) ^ 2 = -1 := by
   simpa only [map_pow, map_neg, map_one, mapMatrix_intCast_modularS] using
     congrArg ((Int.castRingHom α).mapMatrix) (by decide : (modularS ℤ) ^ 2 = -1)
+
 theorem modularU_sq (α : Type*) [CommRing α] :
     (modularU α) ^ 2 = Matrix.of ![![0, -1], ![1, -1]] := by
   rw [sq]
@@ -328,9 +354,11 @@ theorem modularU_sq (α : Type*) [CommRing α] :
     (by simp [modularU, Matrix.mul_apply, Fin.sum_univ_two])
     (by simp [modularU, Matrix.mul_apply, Fin.sum_univ_two])
     (by simp [modularU, Matrix.mul_apply, Fin.sum_univ_two])
+
 theorem modularU_cube (α : Type*) [CommRing α] : (modularU α) ^ 3 = -1 := by
   simpa only [map_pow, map_neg, map_one, mapMatrix_intCast_modularU] using
     congrArg ((Int.castRingHom α).mapMatrix) (by decide : (modularU ℤ) ^ 3 = -1)
+
 theorem starMatrix_sq (α : Type*) [CommRing α] : (starMatrix α) ^ 2 = 1 := by
   simpa only [map_pow, map_one, mapMatrix_intCast_starMatrix] using
     congrArg ((Int.castRingHom α).mapMatrix) (by decide : (starMatrix ℤ) ^ 2 = 1)
@@ -372,9 +400,11 @@ theorem matrixAct_starMatrix_basisMonomial (m : ℕ) (j : Fin (m + 1)) :
 theorem matrixAct_starMatrix_comp_self (m : ℕ) :
     (matrixAct m (starMatrix R)).comp (matrixAct m (starMatrix R)) = LinearMap.id := by
   rw [← matrixAct_mul, ← sq, starMatrix_sq, matrixAct_one]
+
 theorem matrixAct_modularS_sq_of_even {m : ℕ} (hm : Even m) :
     (matrixAct m (modularS R)) ^ 2 = LinearMap.id := by
   rw [← matrixAct_pow, modularS_sq, matrixAct_neg_one_of_even hm]
+
 theorem matrixAct_modularU_cube_of_even {m : ℕ} (hm : Even m) :
     (matrixAct m (modularU R)) ^ 3 = LinearMap.id := by
   rw [← matrixAct_pow, modularU_cube, matrixAct_neg_one_of_even hm]
@@ -395,6 +425,7 @@ variable {R : Type*} [CommRing R] {M m : ℕ}
 lemma modularSymbol_ext {ξ₁ ξ₂ : ModularSymbol R M m}
     (h : ∀ (w : Fin 2 → ZMod M) (P : HomogeneousPoly R m), ξ₁ w P = ξ₂ w P) : ξ₁ = ξ₂ :=
   funext (fun w => LinearMap.ext (h w))
+
 lemma modularSymbol_ext_basis {ξ₁ ξ₂ : ModularSymbol R M m}
     (h : ∀ (w : Fin 2 → ZMod M) (j : Fin (m + 1)),
       ξ₁ w (basisMonomial R m j) = ξ₂ w (basisMonomial R m j)) : ξ₁ = ξ₂ := by
@@ -427,12 +458,14 @@ theorem symbolMatrixAct_one : symbolMatrixAct R M m 1 = LinearMap.id :=
   LinearMap.ext (fun _ => modularSymbol_ext (fun _ _ => by
     rw [symbolMatrixAct_apply, map_one, map_one, Matrix.one_mulVec, matrixAct_one]
     rfl))
+
 theorem symbolMatrixAct_mul (γ₁ γ₂ : Matrix (Fin 2) (Fin 2) ℤ) :
     symbolMatrixAct R M m (γ₁ * γ₂) =
       (symbolMatrixAct R M m γ₂).comp (symbolMatrixAct R M m γ₁) :=
   LinearMap.ext (fun _ => modularSymbol_ext (fun _ _ => by
     rw [LinearMap.comp_apply, symbolMatrixAct_apply, symbolMatrixAct_apply, symbolMatrixAct_apply]
     rw [map_mul, map_mul, Matrix.mulVec_mulVec, matrixAct_mul, LinearMap.comp_apply]))
+
 theorem symbolMatrixAct_pow (γ : Matrix (Fin 2) (Fin 2) ℤ) (n : ℕ) :
     symbolMatrixAct R M m (γ ^ n) = (symbolMatrixAct R M m γ) ^ n := by
   induction n with
@@ -443,15 +476,18 @@ theorem symbolMatrixAct_pow (γ : Matrix (Fin 2) (Fin 2) ℤ) (n : ℕ) :
 /-- The $S$-operator on `ModularSymbol R M m` induced by `modularS ℤ`. -/
 noncomputable def symbolS : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
   symbolMatrixAct R M m (modularS ℤ)
+
 /-- The $U$-operator on `ModularSymbol R M m` induced by `modularU ℤ`. -/
 noncomputable def symbolU : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
   symbolMatrixAct R M m (modularU ℤ)
+
 /-- The star involution $\iota$ on `ModularSymbol R M m` induced by `starMatrix ℤ`. -/
 noncomputable def symbolStar : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
   symbolMatrixAct R M m (starMatrix ℤ)
 
 theorem symbolStar_comp_self : (symbolStar R M m).comp (symbolStar R M m) = LinearMap.id := by
   rw [symbolStar, ← symbolMatrixAct_mul, ← sq, starMatrix_sq, symbolMatrixAct_one]
+
 variable {R M m} in
 @[scoped simp] theorem symbolStar_apply_apply (ξ : ModularSymbol R M m) :
     symbolStar R M m (symbolStar R M m ξ) = ξ := by
@@ -461,6 +497,7 @@ variable {R M m} in
 /-- Manin's $2$-torsion elliptic operator $1 + S$ on `ModularSymbol R M m`. -/
 noncomputable def maninSOperator : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
   LinearMap.id + symbolS R M m
+
 /-- Manin's $3$-torsion elliptic operator $1 + U + U^2$ on `ModularSymbol R M m`. -/
 noncomputable def maninUOperator : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
   LinearMap.id + symbolU R M m + (symbolU R M m) ^ 2
@@ -479,8 +516,10 @@ noncomputable def maninSubmodule : Submodule R (ModularSymbol R M m) :=
 
 lemma mem_maninSubmodule_iff (ξ : ModularSymbol R M m) :
     ξ ∈ maninSubmodule R M m ↔ IsManinSymbol ξ := Iff.rfl
+
 lemma IsManinSymbol.symbolS_eq_neg {ξ : ModularSymbol R M m} (h : IsManinSymbol ξ) :
     symbolS R M m ξ = -ξ := eq_neg_of_add_eq_zero_right h.1
+
 lemma IsManinSymbol.neg_one_act_eq_self {ξ : ModularSymbol R M m} (h : IsManinSymbol ξ) :
     symbolMatrixAct R M m (-1) ξ = ξ := by
   rw [← modularS_sq ℤ, sq, symbolMatrixAct_mul, LinearMap.comp_apply]
@@ -542,6 +581,7 @@ variable (R M m) in
 /-- The $+1$-eigenspace $\{\xi \mid \iota \star \xi = \xi\}$ of `symbolStar`. -/
 noncomputable def plusSubspace : Submodule R (ModularSymbol R M m) :=
   LinearMap.ker (symbolStar R M m - LinearMap.id)
+
 variable (R M m) in
 /-- The $-1$-eigenspace $\{\xi \mid \iota \star \xi = -\xi\}$ of `symbolStar`. -/
 noncomputable def minusSubspace : Submodule R (ModularSymbol R M m) :=
@@ -550,6 +590,7 @@ noncomputable def minusSubspace : Submodule R (ModularSymbol R M m) :=
 lemma mem_plusSubspace_iff (ξ : ModularSymbol R M m) :
     ξ ∈ plusSubspace R M m ↔ symbolStar R M m ξ = ξ := by
   rw [plusSubspace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
+
 lemma mem_minusSubspace_iff (ξ : ModularSymbol R M m) :
     ξ ∈ minusSubspace R M m ↔ symbolStar R M m ξ = -ξ := by
   rw [minusSubspace, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply]
@@ -559,6 +600,7 @@ variable (M m) in
 /-- The plus period projector $\frac{1}{2}(1 + \iota)$ associated to $u_2 \in R^\times$. -/
 noncomputable def plusProjector (u₂ : Rˣ) : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
   u₂.inv • (LinearMap.id + symbolStar R M m)
+
 variable (M m) in
 /-- The minus period projector $\frac{1}{2}(1 - \iota)$ associated to $u_2 \in R^\times$. -/
 noncomputable def minusProjector (u₂ : Rˣ) : ModularSymbol R M m →ₗ[R] ModularSymbol R M m :=
@@ -600,6 +642,7 @@ theorem plusProjector_mem_plusSubspace (ξ : ModularSymbol R M m) :
   rw [mem_plusSubspace_iff]
   simp only [plusProjector, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.id_apply,
     map_smul, map_add, symbolStar_apply_apply, add_comm]
+
 theorem minusProjector_mem_minusSubspace (ξ : ModularSymbol R M m) :
     minusProjector M m u₂ ξ ∈ minusSubspace R M m := by
   rw [mem_minusSubspace_iff]
@@ -611,6 +654,7 @@ private lemma plusProjector_eq_self_of_mem (hu₂ : (u₂ : R) = 2) {ξ : Modula
   rw [plusProjector, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.id_apply,
     (mem_plusSubspace_iff ξ).mp hξ, ← two_smul R ξ, smul_smul, inv_mul_two_of_val_eq_two hu₂,
     one_smul]
+
 private lemma minusProjector_eq_self_of_mem (hu₂ : (u₂ : R) = 2) {ξ : ModularSymbol R M m}
     (hξ : ξ ∈ minusSubspace R M m) : minusProjector M m u₂ ξ = ξ := by
   rw [minusProjector, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply,
@@ -650,6 +694,7 @@ theorem range_plusProjector (hu₂ : (u₂ : R) = 2) :
   · rintro _ ⟨ξ, rfl⟩
     exact plusProjector_mem_plusSubspace ξ
   · exact fun ξ hξ => ⟨ξ, plusProjector_eq_self_of_mem hu₂ hξ⟩
+
 theorem range_minusProjector (hu₂ : (u₂ : R) = 2) :
     LinearMap.range (minusProjector M m u₂) = minusSubspace R M m := by
   apply le_antisymm
@@ -677,6 +722,7 @@ theorem IsManinSymbol.plusProjector {ξ : ModularSymbol R M m} (h : IsManinSymbo
   rw [← mem_maninSubmodule_iff]
   change u₂.inv • (ξ + ModularCriticalPeriod.symbolStar R M m ξ) ∈ maninSubmodule R M m
   exact Submodule.smul_mem _ _ (Submodule.add_mem _ h h.symbolStar)
+
 theorem IsManinSymbol.minusProjector {ξ : ModularSymbol R M m} (h : IsManinSymbol ξ) :
     IsManinSymbol (ModularCriticalPeriod.minusProjector M m u₂ ξ) := by
   rw [← mem_maninSubmodule_iff]
@@ -720,6 +766,7 @@ theorem coe_criticalMonomial (R : Type*) [CommRing R] (k j : ℕ) (hj₁ : 1 ≤
     (criticalMonomial R k j hj₁ hj₂ : MvPolynomial (Fin 2) R) =
       (MvPolynomial.X 0) ^ (j - 1) * (MvPolynomial.X 1) ^ (k - 1 - j) := by
   rw [criticalMonomial, coe_basisMonomial, show k - 2 - (j - 1) = k - 1 - j by omega]
+
 theorem matrixAct_starMatrix_criticalMonomial {R : Type*} [CommRing R] (k j : ℕ)
     (hj₁ : 1 ≤ j) (hj₂ : j ≤ k - 1) :
     matrixAct (k - 2) (starMatrix R) (criticalMonomial R k j hj₁ hj₂) =
@@ -957,6 +1004,7 @@ noncomputable def symbolOfIntTable (R : Type*) [CommRing R] {M m : ℕ}
     · simp [hij]
   simp_rw [hterm]
   simp
+
 lemma matrixAct_zero_basisMonomial {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R) :
     matrixAct 0 M (basisMonomial R 0 0) = basisMonomial R 0 0 := by
   apply Subtype.ext
@@ -987,6 +1035,7 @@ private lemma isManinSymbol_symbolOfIntTable_zero (R : Type*) [CommRing R] {M : 
     rw [symbolU, ← symbolMatrixAct_pow, symbolMatrixAct_apply, symbolMatrixAct_apply, map_pow,
       mapMatrix_intCast_modularU, matrixAct_zero_basisMonomial, matrixAct_zero_basisMonomial]
     simp only [symbolOfIntTable_basisMonomial, ← Int.cast_add, hU w, Int.cast_zero]
+
 private lemma mem_plusSubspace_symbolOfIntTable_zero (R : Type*) [CommRing R] {M : ℕ}
     (c : (Fin 2 → ZMod M) → Fin 1 → ℤ)
     (hstar : ∀ w, c ((starMatrix (ZMod M)).mulVec w) 0 = c w 0) :
@@ -1033,9 +1082,11 @@ noncomputable def weight2PlusSymbol (R : Type*) [CommRing R] : ModularSymbol R 5
 theorem isManinSymbol_weight2PlusSymbol (R : Type*) [CommRing R] :
     IsManinSymbol (weight2PlusSymbol R) :=
   isManinSymbol_symbolOfIntTable_zero R weight2PlusCoeff (by decide) (by decide)
+
 theorem weight2PlusSymbol_mem_plusSubspace (R : Type*) [CommRing R] :
     weight2PlusSymbol R ∈ plusSubspace R 5 0 :=
   mem_plusSubspace_symbolOfIntTable_zero R weight2PlusCoeff (by decide)
+
 theorem criticalLValue_weight2PlusSymbol (R : Type*) [CommRing R] :
     criticalLValue (quadCharMod5 R) 2 1 (by omega) (by omega) (weight2PlusSymbol R) = 2 := by
   rw [criticalLValue_apply]
@@ -1049,6 +1100,7 @@ theorem criticalLValue_weight2PlusSymbol (R : Type*) [CommRing R] :
   simp_rw [hterm, ← Int.cast_sum]
   rw [show (∑ a : ZMod 5, quadSignMod5 a * weight2PlusCoeff (cuspResidueVec 5 a) 0) = 2 by decide]
   exact Int.cast_two
+
 theorem criticalLValue_weight2PlusSymbol_rat_ne_zero :
     criticalLValue (quadCharMod5 ℚ) 2 1 (by omega) (by omega) (weight2PlusSymbol ℚ) ≠ 0 := by
   norm_num [criticalLValue_weight2PlusSymbol ℚ]
@@ -1063,6 +1115,7 @@ private lemma matrixAct_two_modularS {R : Type*} [CommRing R] :
       have h := matrixAct_modularS_basisMonomial (R := R) 2 1
       simpa [Fin.rev, neg_one_smul] using h,
     by simpa [Fin.rev] using matrixAct_modularS_basisMonomial (R := R) 2 2⟩
+
 private lemma matrixAct_two_modularU {R : Type*} [CommRing R] :
     matrixAct 2 (modularU R) (basisMonomial R 2 0) = basisMonomial R 2 2 ∧
       matrixAct 2 (modularU R) (basisMonomial R 2 1) =
@@ -1078,6 +1131,7 @@ private lemma matrixAct_two_modularU {R : Type*} [CommRing R] :
   · simp only [matrixAct_modularU_basisMonomial, Submodule.coe_add, coe_basisMonomial,
       Fin.val_zero, Fin.val_one, Fin.val_two, two_smul]
     ring
+
 private lemma matrixAct_two_modularU_sq {R : Type*} [CommRing R] :
     matrixAct 2 ((modularU R) ^ 2) (basisMonomial R 2 0) =
         basisMonomial R 2 2 + (2 : R) • basisMonomial R 2 1 + basisMonomial R 2 0 ∧
@@ -1195,6 +1249,7 @@ theorem criticalLValue_weight4ManinSymbol_quadCharMod5 (R : Type*) [CommRing R] 
   simp_rw [hterm, ← Int.cast_sum]
   rw [show (∑ a : ZMod 5, quadSignMod5 a * weight4ManinCoeff (cuspResidueVec 5 a) 1) = 10 by decide]
   norm_cast
+
 theorem criticalLValue_weight4ManinSymbol_rat_ne_zero :
     criticalLValue (quadCharMod5 ℚ) 4 2 (by omega) (by omega) (weight4ManinSymbol ℚ) ≠ 0 := by
   norm_num [criticalLValue_weight4ManinSymbol_quadCharMod5 ℚ]
@@ -1218,6 +1273,7 @@ def oddCharMod4 (R : Type*) [CommRing R] : DirichletCharacter R 4 where
 theorem odd_oddCharMod4 (R : Type*) [CommRing R] : (oddCharMod4 R).Odd := by
   change (oddSignMod4 (-1 : ZMod 4) : R) = -1
   rw [show oddSignMod4 (-1 : ZMod 4) = -1 by decide, Int.cast_neg, Int.cast_one]
+
 theorem oddCharMod4_ne_zero {R : Type*} [CommRing R] [Nontrivial R] :
     (oddCharMod4 R : ZMod 4 → R) ≠ 0 := by
   intro h0
@@ -1236,6 +1292,7 @@ noncomputable def mod4PlusSymbol (R : Type*) [CommRing R] : ModularSymbol R 4 0 
 theorem mod4PlusSymbol_mem_plusSubspace (R : Type*) [CommRing R] :
     mod4PlusSymbol R ∈ plusSubspace R 4 0 :=
   mem_plusSubspace_symbolOfIntTable_zero R mod4PlusCoeff (by decide)
+
 theorem mod4PlusSymbol_ne_zero {R : Type*} [CommRing R] [Nontrivial R] :
     mod4PlusSymbol R ≠ 0 := by
   intro h0
@@ -1284,6 +1341,7 @@ theorem plusSubspace_eq_minusSubspace_zmod_two (M m : ℕ) :
   rw [mem_plusSubspace_iff, mem_minusSubspace_iff]
   rw [show (-ξ : ModularSymbol (ZMod 2) M m) = ξ from
     modularSymbol_ext (fun w P => CharTwo.neg_eq (ξ w P))]
+
 theorem not_isCompl_plusSubspace_minusSubspace_zmod_two (M m : ℕ) :
     ¬ IsCompl (plusSubspace (ZMod 2) M m) (minusSubspace (ZMod 2) M m) := by
   intro hcompl

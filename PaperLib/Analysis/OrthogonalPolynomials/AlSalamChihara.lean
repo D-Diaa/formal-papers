@@ -814,8 +814,11 @@ private noncomputable def evalPoly4 {S : Type*} [CommRing S] (q₀ x₀ a₀ b�
   Polynomial.eval₂RingHom (evalPoly3 x₀ a₀ b₀) q₀
 
 private noncomputable def poly4Q : (((ℤ[X])[X])[X])[X] := Polynomial.X
+
 private noncomputable def poly4B : (((ℤ[X])[X])[X])[X] := Polynomial.C Polynomial.X
+
 private noncomputable def poly4A : (((ℤ[X])[X])[X])[X] := Polynomial.C (Polynomial.C Polynomial.X)
+
 private noncomputable def poly4X : (((ℤ[X])[X])[X])[X] :=
   Polynomial.C (Polynomial.C (Polynomial.C Polynomial.X))
 

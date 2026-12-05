@@ -15,8 +15,18 @@ public import PaperLib.Probability.RandomMatrixUniversality.CorrReduction
 # Conditional Block Disintegration and Rigidity Reduction Helpers
 
 Provides public Bochner disintegration of `goeEigenvalueMeasure N` into `goeExtMarginal N a K`
-and `goeCondBlockMeasure ha hN y`, exterior rigidity tail combination estimates, and
-`blockResProd` disintegration under `gaussianMatrixMeasure N`.
+and `goeCondBlockMeasure ha hN y`, together with a general good-set tail comparison estimate for
+expectations of bounded measurable functions.
+
+## Main results
+
+* `ProbabilityTheory.integrable_condBlockExpect_pub`: integrability and a.e. bound for conditional
+  GOE block expectations against an exterior probability measure supported a.e. on
+  `extWeylChamber N a K`.
+* `ProbabilityTheory.bochner_disintegrate_goe_bdd_pub`: Bochner disintegration of
+  `goeEigenvalueMeasure N` into `goeExtMarginal N a K` and `goeCondBlockMeasure ha hN y`.
+* `ProbabilityTheory.abs_integral_sub_of_goodSet_bound`: expectation difference bound for two
+  probability measures with small tail mass outside a measurable good set `S`.
 -/
 
 public section
@@ -182,9 +192,9 @@ theorem bochner_disintegrate_goe_bdd_pub {N a K : ℕ} (ha : 1 ≤ a) (hN : a + 
       integral_const, probReal_univ, one_smul]
   linarith
 
-/-- If two exterior probability measures `ν₁, ν₂` assign small tail mass `t₁, t₂` to `Sᶜ` and
-bounded functions `g₁, g₂` (`|gᵢ| ≤ M_F`) differ by at most `δ` on `S`, then their expectations
-differ by at most `δ + 2 * M_F * (t₁ + t₂)`. -/
+/-- If two probability measures `ν₁, ν₂` assign tail mass at most `t₁, t₂` to `Sᶜ` and
+integrable functions `g₁, g₂` with a.e. bound `|gᵢ| ≤ M_F` satisfy `|g₁ y - g₂ y'| ≤ δ` for all
+`y, y' ∈ S`, then their expectations differ by at most `3 * δ + 2 * M_F * (t₁ + t₂)`. -/
 theorem abs_integral_sub_of_goodSet_bound {α : Type*} [MeasurableSpace α]
     {ν₁ ν₂ : Measure α} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     {S : Set α} (hS : MeasurableSet S)

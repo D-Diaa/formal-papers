@@ -62,8 +62,10 @@ def stepAlpha (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) : ℝ :=
 
 theorem stepAlpha_def (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) :
     st.stepAlpha A = ‖st.q‖ ^ 2 / ‖A st.d‖ ^ 2 := rfl
+
 theorem stepAlpha_nonneg (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) : 0 ≤ st.stepAlpha A :=
   div_nonneg (sq_nonneg _) (sq_nonneg _)
+
 @[simp, grind =] theorem stepAlpha_eq_zero_of_q_eq_zero (A : H₁ →L[ℝ] H₂)
     {st : NormalCGState H₁ H₂} (hq : st.q = 0) : st.stepAlpha A = 0 := by simp [stepAlpha, hq]
 end Alpha
@@ -79,10 +81,13 @@ def stepBeta {H₁ : Type*} [Norm H₁] (q q_next : H₁) : ℝ := ‖q_next‖ 
 
 theorem stepBeta_def {H₁ : Type*} [Norm H₁] (q q_next : H₁) :
     stepBeta q q_next = ‖q_next‖ ^ 2 / ‖q‖ ^ 2 := rfl
+
 theorem stepBeta_nonneg {H₁ : Type*} [Norm H₁] (q q_next : H₁) : 0 ≤ stepBeta q q_next :=
   div_nonneg (sq_nonneg _) (sq_nonneg _)
+
 @[simp, grind =] theorem stepBeta_zero_left {H₁ : Type*} [SeminormedAddCommGroup H₁] (q_next : H₁) :
     stepBeta (0 : H₁) q_next = 0 := by simp [stepBeta]
+
 @[simp, grind =] theorem stepBeta_zero_right {H₁ : Type*} [SeminormedAddCommGroup H₁] (q : H₁) :
     stepBeta q (0 : H₁) = 0 := by simp [stepBeta]
 
@@ -103,12 +108,16 @@ def normalCGInit (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) : NormalCGSt
 
 theorem normalCGInit_def (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     A.normalCGInit b x₀ = ⟨x₀, b - A x₀, A.adjoint (b - A x₀), A.adjoint (b - A x₀)⟩ := rfl
+
 @[simp, grind =] theorem normalCGInit_x (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     (A.normalCGInit b x₀).x = x₀ := rfl
+
 @[simp, grind =] theorem normalCGInit_r (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     (A.normalCGInit b x₀).r = b - A x₀ := rfl
+
 @[simp, grind =] theorem normalCGInit_q (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     (A.normalCGInit b x₀).q = A.adjoint (b - A x₀) := rfl
+
 @[simp, grind =] theorem normalCGInit_d (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     (A.normalCGInit b x₀).d = A.adjoint (b - A x₀) := rfl
 
@@ -122,25 +131,31 @@ def normalCGStep (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) : Norm
 @[simp, grind =] theorem normalCGStep_eq_self_of_q_eq_zero (A : H₁ →L[ℝ] H₂)
     {st : NormalCGState H₁ H₂} (hq : st.q = 0) : A.normalCGStep st = st := by
   classical simp [normalCGStep, hq]
+
 theorem normalCGStep_of_q_ne_zero (A : H₁ →L[ℝ] H₂) {st : NormalCGState H₁ H₂} (hq : st.q ≠ 0) :
     A.normalCGStep st =
       let α := st.stepAlpha A; let r' := st.r - α • A st.d; let q' := A.adjoint r'
       ⟨st.x + α • st.d, r', q', q' + NormalCGState.stepBeta st.q q' • st.d⟩ := by
   classical simp [normalCGStep, hq]
+
 theorem normalCGStep_def (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) :
     (st.q = 0 → A.normalCGStep st = st) ∧ (st.q ≠ 0 → A.normalCGStep st =
       let α := st.stepAlpha A; let r' := st.r - α • A st.d; let q' := A.adjoint r'
       ⟨st.x + α • st.d, r', q', q' + NormalCGState.stepBeta st.q q' • st.d⟩) :=
   ⟨normalCGStep_eq_self_of_q_eq_zero A, normalCGStep_of_q_ne_zero A⟩
+
 @[simp, grind =] theorem normalCGStep_x (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) :
     (A.normalCGStep st).x = st.x + st.stepAlpha A • st.d := by
   by_cases hq : st.q = 0 <;> [simp [hq]; rw [normalCGStep_of_q_ne_zero A hq]]
+
 @[simp, grind =] theorem normalCGStep_r (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) :
     (A.normalCGStep st).r = st.r - st.stepAlpha A • A st.d := by
   by_cases hq : st.q = 0 <;> [simp [hq]; rw [normalCGStep_of_q_ne_zero A hq]]
+
 theorem normalCGStep_q_of_q_ne_zero (A : H₁ →L[ℝ] H₂) {st : NormalCGState H₁ H₂} (hq : st.q ≠ 0) :
     (A.normalCGStep st).q = A.adjoint (A.normalCGStep st).r := by
   rw [normalCGStep_r, normalCGStep_of_q_ne_zero A hq]
+
 theorem normalCGStep_d_of_q_ne_zero (A : H₁ →L[ℝ] H₂) {st : NormalCGState H₁ H₂} (hq : st.q ≠ 0) :
     (A.normalCGStep st).d =
       (A.normalCGStep st).q + NormalCGState.stepBeta st.q (A.normalCGStep st).q • st.d := by
@@ -153,6 +168,7 @@ def normalCGIter (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) : ℕ → No
 
 @[simp, grind =] theorem normalCGIter_zero (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     A.normalCGIter b x₀ 0 = A.normalCGInit b x₀ := rfl
+
 @[simp, grind =] theorem normalCGIter_succ (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) (k : ℕ) :
     A.normalCGIter b x₀ (k + 1) = A.normalCGStep (A.normalCGIter b x₀ k) := rfl
 
@@ -163,9 +179,11 @@ theorem normalCGIter_eq_of_q_eq_zero (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ 
   induction m, hkm using Nat.le_induction with
   | base => rfl
   | succ _ _ ih => rw [normalCGIter_succ, ih, normalCGStep_eq_self_of_q_eq_zero A hk]
+
 theorem normalCGIter_q_eq_zero_of_le (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {k m : ℕ}
     (hk : (A.normalCGIter b x₀ k).q = 0) (hkm : k ≤ m) : (A.normalCGIter b x₀ m).q = 0 := by
   rw [normalCGIter_eq_of_q_eq_zero A b x₀ hk hkm, hk]
+
 theorem normalCGIter_q_ne_zero_of_le (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {k m : ℕ}
     (hm : (A.normalCGIter b x₀ m).q ≠ 0) (hkm : k ≤ m) : (A.normalCGIter b x₀ k).q ≠ 0 :=
   fun hk ↦ hm (normalCGIter_q_eq_zero_of_le A b x₀ hk hkm)
@@ -312,22 +330,27 @@ theorem normalCGIter_orthog (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) (
 theorem normalCGIter_inner_q_eq_zero (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {j k : ℕ} (hjk : j < k) :
     ⟪(A.normalCGIter b x₀ j).q, (A.normalCGIter b x₀ k).q⟫_ℝ = 0 :=
   (A.normalCGIter_orthog b x₀ k).1 j hjk
+
 /-- Mutual `A`-conjugacy of search directions: `⟪A d_j, A d_k⟫_ℝ = 0` for all `j < k`. -/
 theorem normalCGIter_inner_apply_d_eq_zero (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {j k : ℕ}
     (hjk : j < k) : ⟪A (A.normalCGIter b x₀ j).d, A (A.normalCGIter b x₀ k).d⟫_ℝ = 0 :=
   (A.normalCGIter_orthog b x₀ k).2.1 j hjk
+
 /-- Orthogonality of `q_k` against earlier directions: `⟪q_k, d_j⟫_ℝ = 0` for all `j < k`. -/
 theorem normalCGIter_inner_q_d_eq_zero (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {j k : ℕ}
     (hjk : j < k) : ⟪(A.normalCGIter b x₀ k).q, (A.normalCGIter b x₀ j).d⟫_ℝ = 0 :=
   (A.normalCGIter_orthog b x₀ k).2.2.1 j hjk
+
 /-- Alignment identity `⟪q_k, d_k⟫_ℝ = ‖q_k‖ ^ 2` for all `k`. -/
 theorem normalCGIter_inner_q_d_self (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) (k : ℕ) :
     ⟪(A.normalCGIter b x₀ k).q, (A.normalCGIter b x₀ k).d⟫_ℝ = ‖(A.normalCGIter b x₀ k).q‖ ^ 2 :=
   (A.normalCGIter_orthog b x₀ k).2.2.2.1
+
 /-- Non-breakdown of CGLS / CGNE directions: if `q_k ≠ 0`, then `A d_k ≠ 0`. -/
 theorem normalCGIter_apply_d_ne_zero (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {k : ℕ}
     (hq : (A.normalCGIter b x₀ k).q ≠ 0) : A (A.normalCGIter b x₀ k).d ≠ 0 :=
   (A.normalCGIter_orthog b x₀ k).2.2.2.2 hq
+
 /-- Whenever `q_k ≠ 0`, the CGLS / CGNE step size `α_k` is strictly positive. -/
 theorem normalCGIter_stepAlpha_pos (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) {k : ℕ}
     (hq : (A.normalCGIter b x₀ k).q ≠ 0) : 0 < (A.normalCGIter b x₀ k).stepAlpha A :=
@@ -542,12 +565,16 @@ def ambientCGInit (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂)
 
 theorem ambientCGInit_def (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂) (x₀ : W₁) :
     F.ambientCGInit G b x₀ = ⟨x₀, b - F x₀, G (b - F x₀), G (b - F x₀)⟩ := rfl
+
 @[simp, grind =] theorem ambientCGInit_x (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂) (x₀ : W₁) :
     (F.ambientCGInit G b x₀).x = x₀ := rfl
+
 @[simp, grind =] theorem ambientCGInit_r (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂) (x₀ : W₁) :
     (F.ambientCGInit G b x₀).r = b - F x₀ := rfl
+
 @[simp, grind =] theorem ambientCGInit_q (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂) (x₀ : W₁) :
     (F.ambientCGInit G b x₀).q = G (b - F x₀) := rfl
+
 @[simp, grind =] theorem ambientCGInit_d (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂) (x₀ : W₁) :
     (F.ambientCGInit G b x₀).d = G (b - F x₀) := rfl
 
@@ -560,19 +587,23 @@ def ambientCGStep (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (st : Norm
 @[simp, grind =] theorem ambientCGStep_eq_self_of_q_eq_zero (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁)
     {st : NormalCGState W₁ W₂} (hq : st.q = 0) : F.ambientCGStep G st = st := by
   classical simp [ambientCGStep, hq]
+
 theorem ambientCGStep_of_q_ne_zero (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁)
     {st : NormalCGState W₁ W₂} (hq : st.q ≠ 0) :
     F.ambientCGStep G st = let α := st.stepAlpha F; let r' := st.r - α • F st.d
       let q' := G r'; ⟨st.x + α • st.d, r', q', q' + NormalCGState.stepBeta st.q q' • st.d⟩ := by
   classical simp [ambientCGStep, hq]
+
 theorem ambientCGStep_def (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (st : NormalCGState W₁ W₂) :
     (st.q = 0 → F.ambientCGStep G st = st) ∧ (st.q ≠ 0 → F.ambientCGStep G st =
       let α := st.stepAlpha F; let r' := st.r - α • F st.d; let q' := G r'
       ⟨st.x + α • st.d, r', q', q' + NormalCGState.stepBeta st.q q' • st.d⟩) :=
   ⟨ambientCGStep_eq_self_of_q_eq_zero F G, ambientCGStep_of_q_ne_zero F G⟩
+
 @[simp, grind =] theorem ambientCGStep_x (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁)
     (st : NormalCGState W₁ W₂) : (F.ambientCGStep G st).x = st.x + st.stepAlpha F • st.d := by
   by_cases hq : st.q = 0 <;> [simp [hq]; rw [ambientCGStep_of_q_ne_zero F G hq]]
+
 @[simp, grind =] theorem ambientCGStep_r (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁)
     (st : NormalCGState W₁ W₂) : (F.ambientCGStep G st).r = st.r - st.stepAlpha F • F st.d := by
   by_cases hq : st.q = 0 <;> [simp [hq]; rw [ambientCGStep_of_q_ne_zero F G hq]]
@@ -585,6 +616,7 @@ def ambientCGIter (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂)
 
 @[simp, grind =] theorem ambientCGIter_zero (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂)
     (x₀ : W₁) : F.ambientCGIter G b x₀ 0 = F.ambientCGInit G b x₀ := rfl
+
 @[simp, grind =] theorem ambientCGIter_succ (F : W₁ →L[ℝ] W₂) (G : W₂ →L[ℝ] W₁) (b : W₂)
     (x₀ : W₁) (k : ℕ) :
     F.ambientCGIter G b x₀ (k + 1) = F.ambientCGStep G (F.ambientCGIter G b x₀ k) := rfl
@@ -597,6 +629,7 @@ variable {H₁ H₂ W₁ W₂ : Type*}
 
 theorem normalCGInit_eq_ambientCGInit (A : H₁ →L[ℝ] H₂) (b : H₂) (x₀ : H₁) :
     A.normalCGInit b x₀ = A.ambientCGInit A.adjoint b x₀ := rfl
+
 theorem normalCGStep_eq_ambientCGStep (A : H₁ →L[ℝ] H₂) (st : NormalCGState H₁ H₂) :
     A.normalCGStep st = A.ambientCGStep A.adjoint st := by
   by_cases hq : st.q = 0
@@ -720,24 +753,32 @@ theorem normalCGDiagFinTwo_def : normalCGDiagFinTwo =
     InnerProductSpace.rankOne ℝ (EuclideanSpace.single 0 1) (EuclideanSpace.single 0 1) +
       (2 : ℝ) • InnerProductSpace.rankOne ℝ (EuclideanSpace.single 1 1)
         (EuclideanSpace.single 1 1) := rfl
+
 @[simp] theorem normalCGDiagFinTwo_adjoint : normalCGDiagFinTwo.adjoint = normalCGDiagFinTwo := by
   simp [normalCGDiagFinTwo_def, map_add, map_smul]
 
 private def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then a else b
+
 private theorem add_single_eq_vec2 (a b : ℝ) :
     EuclideanSpace.single (0 : Fin 2) a + EuclideanSpace.single 1 b = vec2 a b := by
   ext i; fin_cases i <;> simp [vec2, EuclideanSpace.single]
+
 private theorem vec2_add (a b c d : ℝ) : vec2 a b + vec2 c d = vec2 (a + c) (b + d) := by
   ext i; fin_cases i <;> simp [vec2]
+
 private theorem vec2_sub (a b c d : ℝ) : vec2 a b - vec2 c d = vec2 (a - c) (b - d) := by
   ext i; fin_cases i <;> simp [vec2]
+
 private theorem vec2_smul (c a b : ℝ) : c • vec2 a b = vec2 (c * a) (c * b) := by
   ext i; fin_cases i <;> simp [vec2]
+
 private theorem vec2_inner (a b c d : ℝ) : ⟪vec2 a b, vec2 c d⟫_ℝ = a * c + b * d := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, vec2]; ring
+
 private theorem vec2_norm_sq (a b : ℝ) : ‖vec2 a b‖ ^ 2 = a ^ 2 + b ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, vec2_inner]; ring
+
 private theorem vec2_ne_zero_of_fst {a b : ℝ} (ha : a ≠ 0) : vec2 a b ≠ 0 := fun h ↦ ha <| by
   simpa [vec2] using congrArg (· (0 : Fin 2)) h
 

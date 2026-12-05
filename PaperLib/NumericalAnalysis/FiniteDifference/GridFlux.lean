@@ -63,26 +63,35 @@ variable {d : ℕ}
 noncomputable def gridShift (dx : ℝ) (k : Fin d) (m : ℤ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   x + ((m : ℝ) * dx) • EuclideanSpace.single k 1
+
 lemma gridShift_def (dx : ℝ) (k : Fin d) (m : ℤ) :
     gridShift dx k m = fun x ↦ x + ((m : ℝ) * dx) • EuclideanSpace.single k 1 := rfl
+
 @[simp, grind =] lemma gridShift_apply (dx : ℝ) (k : Fin d) (m : ℤ)
     (x : EuclideanSpace ℝ (Fin d)) :
     gridShift dx k m x = x + ((m : ℝ) * dx) • EuclideanSpace.single k 1 := rfl
+
 lemma gridShift_zero (dx : ℝ) (k : Fin d) (x : EuclideanSpace ℝ (Fin d)) :
     gridShift dx k 0 x = x := by simp [gridShift_apply]
+
 lemma gridShift_zero_dx (k : Fin d) (m : ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     gridShift 0 k m x = x := by simp [gridShift_apply]
+
 lemma gridShift_add (dx : ℝ) (k : Fin d) (m₁ m₂ : ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     gridShift dx k m₁ (gridShift dx k m₂ x) = gridShift dx k (m₁ + m₂) x := by
   simp only [gridShift_apply, add_assoc, ← add_smul]; congr 2; push_cast; ring
+
 lemma gridShift_comm (dx : ℝ) (i j : Fin d) (m₁ m₂ : ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     gridShift dx i m₁ (gridShift dx j m₂ x) = gridShift dx j m₂ (gridShift dx i m₁ x) := by
   simp only [gridShift_apply, add_right_comm]
+
 lemma gridShift_neg_cancel (dx : ℝ) (k : Fin d) (m : ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     gridShift dx k (-m) (gridShift dx k m x) = x := by
   rw [gridShift_add, neg_add_cancel, gridShift_zero]
+
 lemma gridShift_coord_same (dx : ℝ) (k : Fin d) (m : ℤ) (x : EuclideanSpace ℝ (Fin d)) :
     gridShift dx k m x k = x k + (m : ℝ) * dx := by simp [gridShift_apply]
+
 lemma gridShift_coord_ne (dx : ℝ) {i k : Fin d} (hik : i ≠ k) (m : ℤ)
     (x : EuclideanSpace ℝ (Fin d)) : gridShift dx k m x i = x i := by
   simp [gridShift_apply, hik]
@@ -91,12 +100,16 @@ lemma gridShift_coord_ne (dx : ℝ) {i k : Fin d} (hik : i ≠ k) (m : ℤ)
 noncomputable def gridPoint (dx : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (idx : Fin d → ℤ) :
     EuclideanSpace ℝ (Fin d) :=
   x₀ + WithLp.toLp 2 fun k : Fin d ↦ (idx k : ℝ) * dx
+
 lemma gridPoint_def (dx : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) :
     gridPoint dx x₀ = fun idx ↦ x₀ + WithLp.toLp 2 fun k : Fin d ↦ (idx k : ℝ) * dx := rfl
+
 @[simp, grind =] lemma gridPoint_apply (dx : ℝ) (x₀ : EuclideanSpace ℝ (Fin d))
     (idx : Fin d → ℤ) (k : Fin d) : gridPoint dx x₀ idx k = x₀ k + (idx k : ℝ) * dx := rfl
+
 @[simp] lemma gridPoint_zero (dx : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) :
     gridPoint dx x₀ 0 = x₀ := by ext k; simp [gridPoint_apply]
+
 lemma gridShift_gridPoint (dx : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (idx : Fin d → ℤ)
     (k : Fin d) (m : ℤ) :
     gridShift dx k m (gridPoint dx x₀ idx) =
@@ -147,19 +160,24 @@ private lemma quadForm_gridShift {Q : Matrix (Fin d) (Fin d) ℝ} (hQ : Q.IsSymm
 noncomputable def centralDiffGrad (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun k : Fin d ↦ (f (gridShift dx k 1 x) - f (gridShift dx k (-1) x)) / (2 * dx)
+
 lemma centralDiffGrad_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ) :
     centralDiffGrad f dx = fun x ↦ WithLp.toLp 2 fun k : Fin d ↦
       (f (gridShift dx k 1 x) - f (gridShift dx k (-1) x)) / (2 * dx) := rfl
+
 @[simp, grind =] lemma centralDiffGrad_apply (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (k : Fin d) :
     centralDiffGrad f dx x k = (f (gridShift dx k 1 x) - f (gridShift dx k (-1) x)) / (2 * dx) :=
   rfl
+
 @[simp] lemma centralDiffGrad_const (c dx : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     centralDiffGrad (fun _ ↦ c) dx x = 0 := by ext k; simp
+
 lemma centralDiffGrad_add (f g : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     centralDiffGrad (fun y ↦ f y + g y) dx x = centralDiffGrad f dx x + centralDiffGrad g dx x := by
   ext k; simp only [centralDiffGrad_apply, PiLp.add_apply]; ring
+
 lemma centralDiffGrad_smul (c : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     centralDiffGrad (fun y ↦ c * f y) dx x = c • centralDiffGrad f dx x := by
@@ -198,6 +216,7 @@ noncomputable def centralDiffHessian (f : EuclideanSpace ℝ (Fin d) → ℝ) (d
       (f (gridShift dx j 1 (gridShift dx i 1 x)) - f (gridShift dx j (-1) (gridShift dx i 1 x)) -
         f (gridShift dx j 1 (gridShift dx i (-1) x)) +
         f (gridShift dx j (-1) (gridShift dx i (-1) x))) / (4 * dx ^ 2)
+
 lemma centralDiffHessian_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ) :
     centralDiffHessian f dx = fun x ↦ Matrix.of fun i j ↦
       if i = j then
@@ -206,11 +225,13 @@ lemma centralDiffHessian_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
         (f (gridShift dx j 1 (gridShift dx i 1 x)) - f (gridShift dx j (-1) (gridShift dx i 1 x)) -
           f (gridShift dx j 1 (gridShift dx i (-1) x)) +
           f (gridShift dx j (-1) (gridShift dx i (-1) x))) / (4 * dx ^ 2) := rfl
+
 @[simp, grind =] lemma centralDiffHessian_apply_diag (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     centralDiffHessian f dx x i i =
       (f (gridShift dx i 1 x) - 2 * f x + f (gridShift dx i (-1) x)) / dx ^ 2 := by
   simp [centralDiffHessian]
+
 lemma centralDiffHessian_apply_of_ne (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) {i j : Fin d} (hij : i ≠ j) :
     centralDiffHessian f dx x i j =
@@ -235,6 +256,7 @@ theorem centralDiffHessian_isSymm (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx :
   ext i j; by_cases hij : i = j
   · subst hij; simp only [centralDiffHessian_apply_diag, Matrix.zero_apply]; ring
   · simp [centralDiffHessian_apply_of_ne _ _ _ hij]
+
 lemma centralDiffHessian_add (f g : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     centralDiffHessian (fun y ↦ f y + g y) dx x =
@@ -242,6 +264,7 @@ lemma centralDiffHessian_add (f g : EuclideanSpace ℝ (Fin d) → ℝ) (dx : �
   ext i j; by_cases hij : i = j
   · subst hij; simp only [centralDiffHessian_apply_diag, Matrix.add_apply]; ring
   · simp only [centralDiffHessian_apply_of_ne _ _ _ hij, Matrix.add_apply]; ring
+
 lemma centralDiffHessian_smul (c : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (dx : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     centralDiffHessian (fun y ↦ c * f y) dx x = c • centralDiffHessian f dx x := by
@@ -699,10 +722,12 @@ noncomputable def laxFriedrichsNumFlux
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (α : ℝ) (k : Fin d) (xL xR : EuclideanSpace ℝ (Fin d)) (uL uR : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (F xL uL k + F xR uR k - α * (uR - uL))
+
 lemma laxFriedrichsNumFlux_def
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)) (α : ℝ) (k : Fin d) :
     laxFriedrichsNumFlux F α k = fun xL xR uL uR ↦
       (1 / 2 : ℝ) * (F xL uL k + F xR uR k - α * (uR - uL)) := rfl
+
 @[simp, grind =] lemma laxFriedrichsNumFlux_apply
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (α : ℝ) (k : Fin d) (xL xR : EuclideanSpace ℝ (Fin d)) (uL uR : ℝ) :
@@ -743,12 +768,14 @@ noncomputable def laxFriedrichsDivOp
   ∑ k : Fin d,
     (laxFriedrichsNumFlux F α k x (gridShift dx k 1 x) (u x) (u (gridShift dx k 1 x)) -
       laxFriedrichsNumFlux F α k (gridShift dx k (-1) x) x (u (gridShift dx k (-1) x)) (u x)) / dx
+
 lemma laxFriedrichsDivOp_def
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)) (α dx : ℝ) :
     laxFriedrichsDivOp F α dx = fun u x ↦ ∑ k : Fin d,
       (laxFriedrichsNumFlux F α k x (gridShift dx k 1 x) (u x) (u (gridShift dx k 1 x)) -
         laxFriedrichsNumFlux F α k (gridShift dx k (-1) x) x
           (u (gridShift dx k (-1) x)) (u x)) / dx := rfl
+
 @[simp, grind =] lemma laxFriedrichsDivOp_apply
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (α dx : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -771,9 +798,11 @@ noncomputable def laxFriedrichsEulerStep
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (α dx dt : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   u x - dt * laxFriedrichsDivOp F α dx u x
+
 lemma laxFriedrichsEulerStep_def
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)) (α dx dt : ℝ) :
     laxFriedrichsEulerStep F α dx dt = fun u x ↦ u x - dt * laxFriedrichsDivOp F α dx u x := rfl
+
 @[simp, grind =] lemma laxFriedrichsEulerStep_apply
     (F : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (α dx dt : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -1021,16 +1050,21 @@ variable {d : ℕ}
 /-- One-dimensional first-order upwind derivative approximation. -/
 noncomputable def upwindDeriv1D (v uL uC uR dx : ℝ) : ℝ :=
   max v 0 * ((uC - uL) / dx) + min v 0 * ((uR - uC) / dx)
+
 lemma upwindDeriv1D_def : upwindDeriv1D = fun v uL uC uR dx ↦
     max v 0 * ((uC - uL) / dx) + min v 0 * ((uR - uC) / dx) := rfl
+
 @[simp, grind =] lemma upwindDeriv1D_apply (v uL uC uR dx : ℝ) :
     upwindDeriv1D v uL uC uR dx = max v 0 * ((uC - uL) / dx) + min v 0 * ((uR - uC) / dx) := rfl
+
 lemma upwindDeriv1D_of_nonneg {v : ℝ} (hv : 0 ≤ v) (uL uC uR dx : ℝ) :
     upwindDeriv1D v uL uC uR dx = v * ((uC - uL) / dx) := by
   simp [upwindDeriv1D_apply, max_eq_left hv, min_eq_right hv]
+
 lemma upwindDeriv1D_of_nonpos {v : ℝ} (hv : v ≤ 0) (uL uC uR dx : ℝ) :
     upwindDeriv1D v uL uC uR dx = v * ((uR - uC) / dx) := by
   simp [upwindDeriv1D_apply, max_eq_right hv, min_eq_left hv]
+
 lemma upwindDeriv1D_const (v c dx : ℝ) : upwindDeriv1D v c c c dx = 0 := by
   simp [upwindDeriv1D_apply]
 
@@ -1040,24 +1074,29 @@ noncomputable def upwindAdvectionOp
     (dx : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ k : Fin d,
     upwindDeriv1D (v x k) (u (gridShift dx k (-1) x)) (u x) (u (gridShift dx k 1 x)) dx
+
 lemma upwindAdvectionOp_def (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (dx : ℝ) :
     upwindAdvectionOp v dx = fun u x ↦ ∑ k : Fin d,
       upwindDeriv1D (v x k) (u (gridShift dx k (-1) x)) (u x) (u (gridShift dx k 1 x)) dx := rfl
+
 @[simp, grind =] lemma upwindAdvectionOp_apply
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     upwindAdvectionOp v dx u x = ∑ k : Fin d,
       upwindDeriv1D (v x k) (u (gridShift dx k (-1) x)) (u x) (u (gridShift dx k 1 x)) dx := rfl
+
 theorem upwindAdvectionOp_const
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx c : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     upwindAdvectionOp v dx (fun _ ↦ c) x = 0 := by simp [upwindAdvectionOp_apply]
+
 lemma upwindAdvectionOp_add (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx : ℝ) (u₁ u₂ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     upwindAdvectionOp v dx (fun y ↦ u₁ y + u₂ y) x =
       upwindAdvectionOp v dx u₁ x + upwindAdvectionOp v dx u₂ x := by
   simp only [upwindAdvectionOp_apply, upwindDeriv1D_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 lemma upwindAdvectionOp_smul (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx c : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     upwindAdvectionOp v dx (fun y ↦ c * u y) x = c * upwindAdvectionOp v dx u x := by
@@ -1069,19 +1108,23 @@ noncomputable def upwindAdvectionStep
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx dt : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   u x - dt * upwindAdvectionOp v dx u x
+
 lemma upwindAdvectionStep_def
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (dx dt : ℝ) :
     upwindAdvectionStep v dx dt = fun u x ↦ u x - dt * upwindAdvectionOp v dx u x := rfl
+
 @[simp, grind =] lemma upwindAdvectionStep_apply
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx dt : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     upwindAdvectionStep v dx dt u x = u x - dt * upwindAdvectionOp v dx u x := rfl
+
 /-- Identification of `upwindAdvectionStep` with `forwardEulerStep`. -/
 theorem upwindAdvectionStep_eq_forwardEulerStep
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx dt : ℝ) (u : EuclideanSpace ℝ (Fin d) → ℝ) :
     upwindAdvectionStep v dx dt u = forwardEulerStep (fun w ↦ -upwindAdvectionOp v dx w) dt u := by
   ext x; simp [upwindAdvectionStep_apply, forwardEulerStep_apply, sub_eq_add_neg]
+
 theorem upwindAdvectionStep_const
     (v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (dx dt c : ℝ) (x : EuclideanSpace ℝ (Fin d)) :

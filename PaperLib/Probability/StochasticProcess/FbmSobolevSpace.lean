@@ -243,20 +243,28 @@ instance instSMulInt : SMul ℤ (FbmSobolevSpace H hH0 hH1) where
     rw [hEq, hsmul, Pi.smul_apply, hu hx, smul_zero]⟩
 
 @[simp] theorem toFrac_zero : (0 : FbmSobolevSpace H hH0 hH1).toFrac = 0 := by rfl
+
 @[simp] theorem toFrac_add (u v : FbmSobolevSpace H hH0 hH1) :
     (u + v).toFrac = u.toFrac + v.toFrac := by rfl
+
 @[simp] theorem toFrac_neg (u : FbmSobolevSpace H hH0 hH1) : (-u).toFrac = -u.toFrac := by rfl
+
 @[simp] theorem toFrac_sub (u v : FbmSobolevSpace H hH0 hH1) :
     (u - v).toFrac = u.toFrac - v.toFrac := by rfl
+
 @[simp] theorem toFrac_smul (c : ℝ) (u : FbmSobolevSpace H hH0 hH1) :
     (c • u).toFrac = c • u.toFrac := by rfl
 
 @[simp] theorem toLp_zero : (0 : FbmSobolevSpace H hH0 hH1).toLp = 0 := by rfl
+
 @[simp] theorem toLp_add (u v : FbmSobolevSpace H hH0 hH1) :
     (u + v).toLp = u.toLp + v.toLp := by rfl
+
 @[simp] theorem toLp_neg (u : FbmSobolevSpace H hH0 hH1) : (-u).toLp = -u.toLp := by rfl
+
 @[simp] theorem toLp_sub (u v : FbmSobolevSpace H hH0 hH1) :
     (u - v).toLp = u.toLp - v.toLp := by rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (u : FbmSobolevSpace H hH0 hH1) :
     (c • u).toLp = c • u.toLp := by rfl
 

@@ -344,14 +344,18 @@ instance instOrtholattice (S : Subortholattice A) : Ortholattice S where
 
 /-- Coercion of `⊥` in a subortholattice is `⊥`. -/
 @[norm_cast] theorem coe_bot (S : Subortholattice A) : ((⊥ : S) : A) = ⊥ := rfl
+
 /-- Coercion of `⊤` in a subortholattice is `⊤`. -/
 @[norm_cast] theorem coe_top (S : Subortholattice A) : ((⊤ : S) : A) = ⊤ := rfl
+
 /-- Coercion of `xᶜ` in a subortholattice is `(x : A)ᶜ`. -/
 @[simp, norm_cast, grind =] theorem coe_compl (S : Subortholattice A) (x : S) :
     ((xᶜ : S) : A) = (x : A)ᶜ := rfl
+
 /-- Coercion of `x ⊔ y` in a subortholattice is `(x : A) ⊔ (y : A)`. -/
 @[simp, norm_cast, grind =] theorem coe_sup (S : Subortholattice A) (x y : S) :
     ((x ⊔ y : S) : A) = (x : A) ⊔ (y : A) := rfl
+
 /-- Coercion of `x ⊓ y` in a subortholattice is `(x : A) ⊓ (y : A)`. -/
 @[simp, norm_cast, grind =] theorem coe_inf (S : Subortholattice A) (x y : S) :
     ((x ⊓ y : S) : A) = (x : A) ⊓ (y : A) := rfl

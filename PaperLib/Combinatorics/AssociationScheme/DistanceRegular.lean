@@ -76,14 +76,18 @@ private noncomputable def ofRealMat (V : Type*) [Fintype V] [DecidableEq V] :
   { Complex.ofRealHom.mapMatrix with
     commutes' := fun _ ↦ Matrix.ext fun _ _ ↦ by
       simp [Algebra.algebraMap_eq_smul_one, Matrix.one_apply]; split_ifs <;> simp }
+
 private lemma ofRealMat_apply {V : Type*} [Fintype V] [DecidableEq V] (M : Matrix V V ℝ) :
     ofRealMat V M = M.map Complex.ofReal := rfl
+
 private lemma ofRealMat_injective {V : Type*} [Fintype V] [DecidableEq V] :
     Function.Injective (ofRealMat V) := fun _ _ h ↦
   Matrix.ext fun x y ↦ Complex.ofReal_injective (congr_fun (congr_fun h x) y)
+
 private lemma ofRealMat_smul {V : Type*} [Fintype V] [DecidableEq V] (r : ℝ)
     (M : Matrix V V ℝ) : ofRealMat V (r • M) = (r : ℂ) • ofRealMat V M := by
   ext; simp [ofRealMat_apply]
+
 private lemma eval_map_ofReal (q : Polynomial ℝ) (x : ℝ) :
     (q.map (algebraMap ℝ ℂ)).eval (x : ℂ) = ((q.eval x : ℝ) : ℂ) := by
   induction q using Polynomial.induction_on' with
@@ -125,20 +129,25 @@ namespace SimpleGraph
 /-- Complex distance-$i$ adjacency matrix of `G`, lifting `G.distMatrix i.val` to `ℂ`. -/
 noncomputable def distSchemeAdj {V : Type*} (G : SimpleGraph V) {d : ℕ} (i : Fin (d + 1)) :
     Matrix V V ℂ := (G.distMatrix i.val).map Complex.ofReal
+
 /-- Definitional unfolding of `SimpleGraph.distSchemeAdj`. -/
 lemma distSchemeAdj_def {V : Type*} (G : SimpleGraph V) {d : ℕ} (i : Fin (d + 1)) :
     G.distSchemeAdj i = (G.distMatrix i.val).map Complex.ofReal := by rfl
+
 /-- Entrywise evaluation of `SimpleGraph.distSchemeAdj`. -/
 @[grind =] lemma distSchemeAdj_apply {V : Type*} (G : SimpleGraph V) {d : ℕ} (i : Fin (d + 1))
     (u v : V) : G.distSchemeAdj i u v = Complex.ofReal (G.distMatrix i.val u v) := by rfl
+
 /-- Entry `(u, v)` of `G.distSchemeAdj i` equals `1` when `G.edist u v = i.val`. -/
 @[simp] lemma distSchemeAdj_apply_of_edist_eq {V : Type*} {G : SimpleGraph V} {d : ℕ}
     {i : Fin (d + 1)} {u v : V} (h : G.edist u v = (i.val : ℕ∞)) :
     G.distSchemeAdj i u v = 1 := by simp [distSchemeAdj_apply, h]
+
 /-- Entry `(u, v)` of `G.distSchemeAdj i` equals `0` when `G.edist u v ≠ i.val`. -/
 @[simp] lemma distSchemeAdj_apply_of_edist_ne {V : Type*} {G : SimpleGraph V} {d : ℕ}
     {i : Fin (d + 1)} {u v : V} (h : G.edist u v ≠ (i.val : ℕ∞)) :
     G.distSchemeAdj i u v = 0 := by simp [distSchemeAdj_apply, h]
+
 /-- The `0`-th distance scheme adjacency matrix equals the identity matrix. -/
 @[simp] lemma distSchemeAdj_zero {V : Type*} [DecidableEq V] (G : SimpleGraph V) {d : ℕ} :
     G.distSchemeAdj (0 : Fin (d + 1)) = 1 := by simp [distSchemeAdj, Matrix.map_one]

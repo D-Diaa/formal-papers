@@ -89,8 +89,10 @@ noncomputable def abelianAddEquiv [EnoughProjectives C] (Z X : C) :
 @[simp, grind =] theorem abelianAddEquiv_apply [EnoughProjectives C]
     (ξ : (ExactStructure.abelian C).Ext1 Z X) :
     (abelianAddEquiv Z X ξ : Ext.{w} Z X 1) = ξ.toExt := abelianEquiv_apply ξ
+
 @[simp, grind =] theorem abelianAddEquiv_symm_apply [EnoughProjectives C] (α : Ext.{w} Z X 1) :
     (abelianAddEquiv Z X).symm α = (abelianEquiv Z X).symm α := rfl
+
 @[simp] theorem abelianAddEquiv_toEquiv [EnoughProjectives C] (Z X : C) :
     ((abelianAddEquiv Z X : (ExactStructure.abelian C).Ext1 Z X ≃+ Ext.{w} Z X 1) :
       (ExactStructure.abelian C).Ext1 Z X ≃ Ext.{w} Z X 1) = abelianEquiv Z X := rfl
@@ -114,6 +116,7 @@ noncomputable def toExtLinearMap (E : ExactStructure C) (Z X : C) :
 /-- Definitional underlying function of `toExtLinearMap`. -/
 theorem toExtLinearMap_def (E : ExactStructure C) (Z X : C) :
     (toExtLinearMap R E Z X : E.Ext1 Z X → Ext.{w} Z X 1) = toExt := rfl
+
 @[simp, grind =] theorem toExtLinearMap_apply (ξ : E.Ext1 Z X) :
     toExtLinearMap R E Z X ξ = ξ.toExt := rfl
 
@@ -127,6 +130,7 @@ noncomputable def abelianLinearEquiv [EnoughProjectives C] (Z X : C) :
 @[simp, grind =] theorem abelianLinearEquiv_apply [EnoughProjectives C]
     (ξ : (ExactStructure.abelian C).Ext1 Z X) :
     (abelianLinearEquiv R Z X ξ : Ext.{w} Z X 1) = ξ.toExt := abelianEquiv_apply ξ
+
 @[simp, grind =] theorem abelianLinearEquiv_symm_apply [EnoughProjectives C] (α : Ext.{w} Z X 1) :
     (abelianLinearEquiv R Z X).symm α = (abelianEquiv Z X).symm α := rfl
 
@@ -221,10 +225,13 @@ instance instCoeFun : CoeFun (SymmetricTwoCocycle A B) (fun _ ↦ A → A → B)
 
 @[simp, grind =] theorem map_zero_left (f : SymmetricTwoCocycle A B) (b : A) : f 0 b = 0 :=
   f.map_zero_left' b
+
 @[simp, grind =] theorem map_zero_right (f : SymmetricTwoCocycle A B) (a : A) : f a 0 = 0 :=
   f.map_zero_right' a
+
 /-- Symmetry of a pointed symmetric $2$-cocycle: `f a b = f b a`. -/
 theorem map_comm (f : SymmetricTwoCocycle A B) (a b : A) : f a b = f b a := f.map_comm' a b
+
 /-- Associativity $2$-cocycle identity: `f a b + f (a + b) c = f b c + f a (b + c)`. -/
 theorem cocycle (f : SymmetricTwoCocycle A B) (a b c : A) :
     f a b + f (a + b) c = f b c + f a (b + c) := f.cocycle' a b c
@@ -255,8 +262,10 @@ instance instNeg : Neg (SymmetricTwoCocycle A B) :=
   ⟨fun f ↦ ofIsSymmetricTwoCocycle (-⇑f) f.isSymmetricTwoCocycle.neg⟩
 
 @[simp, grind =] theorem zero_apply (a b : A) : (0 : SymmetricTwoCocycle A B) a b = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : SymmetricTwoCocycle A B) (a b : A) :
     (f + g) a b = f a b + g a b := rfl
+
 @[simp, grind =] theorem neg_apply (f : SymmetricTwoCocycle A B) (a b : A) : (-f) a b = -f a b :=
   rfl
 
@@ -310,6 +319,7 @@ def symmetricTwoCoboundary : ZeroHom A B →+ SymmetricTwoCocycle A B where
 /-- Definitional expansion of `AddCommGroup.symmetricTwoCoboundary`. -/
 theorem symmetricTwoCoboundary_def (g : ZeroHom A B) :
     ⇑(symmetricTwoCoboundary g) = fun a b ↦ g a + g b - g (a + b) := rfl
+
 @[simp, grind =] theorem symmetricTwoCoboundary_apply (g : ZeroHom A B) (a b : A) :
     symmetricTwoCoboundary g a b = g a + g b - g (a + b) := rfl
 
@@ -328,6 +338,7 @@ def symmetricTwoCoboundarySubgroup : AddSubgroup (SymmetricTwoCocycle A B) :=
 /-- Definitional expansion of `AddCommGroup.symmetricTwoCoboundarySubgroup`. -/
 theorem symmetricTwoCoboundarySubgroup_def :
     symmetricTwoCoboundarySubgroup A B = symmetricTwoCoboundary.range := rfl
+
 @[simp, grind =] theorem mem_symmetricTwoCoboundarySubgroup_iff {f : SymmetricTwoCocycle A B} :
     f ∈ symmetricTwoCoboundarySubgroup A B ↔ ∃ g : ZeroHom A B, symmetricTwoCoboundary g = f :=
   Iff.rfl
@@ -428,14 +439,19 @@ instance instNeg (f : SymmetricTwoCocycle A B) : Neg (TwistedBiprod f) :=
 
 @[simp, grind =] theorem zero_fst (f : SymmetricTwoCocycle A B) :
     (0 : TwistedBiprod f).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd (f : SymmetricTwoCocycle A B) :
     (0 : TwistedBiprod f).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (f : SymmetricTwoCocycle A B) (x y : TwistedBiprod f) :
     (x + y).fst = x.fst + y.fst + f x.snd y.snd := rfl
+
 @[simp, grind =] theorem add_snd (f : SymmetricTwoCocycle A B) (x y : TwistedBiprod f) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst (f : SymmetricTwoCocycle A B) (x : TwistedBiprod f) :
     (-x).fst = -x.fst - f x.snd (-x.snd) := rfl
+
 @[simp, grind =] theorem neg_snd (f : SymmetricTwoCocycle A B) (x : TwistedBiprod f) :
     (-x).snd = -x.snd := rfl
 
@@ -487,9 +503,11 @@ def sndHom (f : SymmetricTwoCocycle A B) : TwistedBiprod f →+ A where
 /-- The canonical left inclusion `inl f : B →+ TwistedBiprod f` is injective. -/
 theorem inl_injective (f : SymmetricTwoCocycle A B) : Function.Injective (inl f) :=
   fun _ _ h ↦ congrArg TwistedBiprod.fst h
+
 /-- The canonical right projection `sndHom f : TwistedBiprod f →+ A` is surjective. -/
 theorem sndHom_surjective (f : SymmetricTwoCocycle A B) : Function.Surjective (sndHom f) :=
   fun a ↦ ⟨⟨0, a⟩, rfl⟩
+
 /-- The pair `inl f` and `sndHom f` is exact at `TwistedBiprod f`. -/
 theorem exact_inl_sndHom (f : SymmetricTwoCocycle A B) : Function.Exact (inl f) (sndHom f) :=
   fun x ↦ ⟨fun hx ↦ ⟨x.fst, TwistedBiprod.ext rfl hx.symm⟩,
@@ -524,10 +542,13 @@ noncomputable def cocycleExtension (f : SymmetricTwoCocycle A B) :
       ((ShortComplex.ab_exact_iff_function_exact _).mpr (TwistedBiprod.exact_inl_sndHom f))
       ((AddCommGrpCat.mono_iff_injective _).mpr (TwistedBiprod.inl_injective f))
       ((AddCommGrpCat.epi_iff_surjective _).mpr (TwistedBiprod.sndHom_surjective f))
+
 @[simp, grind =] theorem cocycleExtension_obj (f : SymmetricTwoCocycle A B) :
     (cocycleExtension f).obj = AddCommGrpCat.of (TwistedBiprod f) := rfl
+
 @[simp, grind =] theorem cocycleExtension_f (f : SymmetricTwoCocycle A B) :
     (cocycleExtension f).f = AddCommGrpCat.ofHom (TwistedBiprod.inl f) := rfl
+
 @[simp, grind =] theorem cocycleExtension_g (f : SymmetricTwoCocycle A B) :
     (cocycleExtension f).g = AddCommGrpCat.ofHom (TwistedBiprod.sndHom f) := rfl
 
@@ -911,6 +932,7 @@ def modTwoCarryCocycle : SymmetricTwoCocycle (ZMod 2) (ZMod 2) where
 
 /-- Definitional expansion of `AddCommGroup.modTwoCarryCocycle`. -/
 theorem modTwoCarryCocycle_def : ⇑modTwoCarryCocycle = fun x y : ZMod 2 ↦ x * y := rfl
+
 @[simp, grind =] theorem modTwoCarryCocycle_apply (x y : ZMod 2) :
     modTwoCarryCocycle x y = x * y := rfl
 
@@ -948,10 +970,12 @@ def twistedBiprodModTwoCarryAddEquivZModFour :
       rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) a₁ with rfl | rfl <;>
       rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) b₂ with rfl | rfl <;>
       rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) a₂ with rfl | rfl <;> decide
+
 @[simp, grind =] theorem twistedBiprodModTwoCarryAddEquivZModFour_apply
     (x : TwistedBiprod modTwoCarryCocycle) :
     twistedBiprodModTwoCarryAddEquivZModFour x =
       2 * (x.fst.val : ZMod 4) + (x.snd.val : ZMod 4) := rfl
+
 @[simp, grind =] theorem twistedBiprodModTwoCarryAddEquivZModFour_symm_apply (z : ZMod 4) :
     twistedBiprodModTwoCarryAddEquivZModFour.symm z =
       ⟨((z.val / 2 : ℕ) : ZMod 2), ((z.val % 2 : ℕ) : ZMod 2)⟩ := rfl

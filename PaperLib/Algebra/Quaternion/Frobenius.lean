@@ -45,10 +45,13 @@ namespace QuaternionAlgebra
 section BasisHelpers
 variable {R : Type*} [CommRing R]
 private lemma bOne (c₁ c₂ c₃ : R) : basisOneIJK c₁ c₂ c₃ 0 = 1 := by ext <;> simp [basisOneIJK]
+
 private lemma bI (c₁ c₂ c₃ : R) : basisOneIJK c₁ c₂ c₃ 1 = ⟨0, 1, 0, 0⟩ := by
   ext <;> simp [basisOneIJK]
+
 private lemma bJ (c₁ c₂ c₃ : R) : basisOneIJK c₁ c₂ c₃ 2 = ⟨0, 0, 1, 0⟩ := by
   ext <;> simp [basisOneIJK]
+
 private lemma bK (c₁ c₂ c₃ : R) : basisOneIJK c₁ c₂ c₃ 3 = ⟨0, 0, 0, 1⟩ := by
   ext <;> simp [basisOneIJK]
 end BasisHelpers
@@ -61,20 +64,25 @@ variable {R : Type*} [CommRing R]
 `ℍ[R,c₁,c₂,c₃]`. -/
 def reducedTracePairing (c₁ c₂ c₃ : R) : LinearMap.BilinForm R ℍ[R,c₁,c₂,c₃] :=
   (LinearMap.mul R ℍ[R,c₁,c₂,c₃]).compr₂ (reducedTrace c₁ c₂ c₃)
+
 /-- Structural definition of `QuaternionAlgebra.reducedTracePairing` via `LinearMap.compr₂`. -/
 theorem reducedTracePairing_def (c₁ c₂ c₃ : R) :
     reducedTracePairing c₁ c₂ c₃ = (LinearMap.mul R _).compr₂ (reducedTrace c₁ c₂ c₃) := by rfl
+
 /-- Evaluation formula `reducedTracePairing c₁ c₂ c₃ x y = reducedTrace c₁ c₂ c₃ (x * y)`. -/
 @[simp, grind =]
 theorem reducedTracePairing_apply (c₁ c₂ c₃ : R) (x y : ℍ[R,c₁,c₂,c₃]) :
     reducedTracePairing c₁ c₂ c₃ x y = reducedTrace c₁ c₂ c₃ (x * y) := by rfl
+
 /-- Symmetry of the reduced-trace pairing on `ℍ[R,c₁,c₂,c₃]`. -/
 theorem reducedTracePairing_comm {c₁ c₂ c₃ : R} (x y : ℍ[R,c₁,c₂,c₃]) :
     reducedTracePairing c₁ c₂ c₃ x y = reducedTracePairing c₁ c₂ c₃ y x :=
   reducedTrace_mul_comm x y
+
 /-- The reduced-trace pairing on `ℍ[R,c₁,c₂,c₃]` is symmetric. -/
 theorem isSymm_reducedTracePairing (c₁ c₂ c₃ : R) : (reducedTracePairing c₁ c₂ c₃).IsSymm :=
   ⟨reducedTracePairing_comm⟩
+
 /-- Flipping arguments leaves `QuaternionAlgebra.reducedTracePairing` unchanged. -/
 @[simp, grind =]
 theorem flip_reducedTracePairing (c₁ c₂ c₃ : R) :
@@ -85,11 +93,13 @@ theorem flip_reducedTracePairing (c₁ c₂ c₃ : R) :
 theorem reducedTracePairing_mul_left {c₁ c₂ c₃ : R} (x y z : ℍ[R,c₁,c₂,c₃]) :
     reducedTracePairing c₁ c₂ c₃ (x * y) z = reducedTracePairing c₁ c₂ c₃ x (y * z) := by
   simp only [reducedTracePairing_apply, mul_assoc]
+
 /-- Two-sided `ℍ[R,c₁,c₂,c₃]`-bimodule equivariance `T(a * x * b, y) = T(x, b * y * a)`. -/
 theorem reducedTracePairing_mul_mul {c₁ c₂ c₃ : R} (a x b y : ℍ[R,c₁,c₂,c₃]) :
     reducedTracePairing c₁ c₂ c₃ (a * x * b) y = reducedTracePairing c₁ c₂ c₃ x (b * y * a) := by
   rw [mul_assoc a x b, reducedTracePairing_mul_left, reducedTracePairing_comm]
   simp only [reducedTracePairing_apply, mul_assoc]
+
 /-- Block-diagonal Gram matrix of `reducedTracePairing c₁ c₂ c₃` in `basisOneIJK c₁ c₂ c₃`. -/
 theorem toMatrix_reducedTracePairing (c₁ c₂ c₃ : R) :
     LinearMap.BilinForm.toMatrix (basisOneIJK c₁ c₂ c₃) (reducedTracePairing c₁ c₂ c₃) =
@@ -104,40 +114,47 @@ theorem det_upperLeft_reducedTracePairing (c₁ c₂ : R) :
     (Matrix.of ![![2, c₂], ![c₂, 2 * c₁ + c₂ ^ 2]] : Matrix (Fin 2) (Fin 2) R).det =
       QuadraticAlgebra.discr c₁ c₂ := by
   rw [Matrix.det_fin_two, QuadraticAlgebra.discr_def]; simp; ring
+
 /-- Determinant of the lower-right `2 × 2` block of the Gram matrix of `reducedTracePairing`. -/
 theorem det_lowerRight_reducedTracePairing (c₁ c₂ c₃ : R) :
     (Matrix.of ![![2 * c₃, c₂ * c₃], ![c₂ * c₃, -(2 * c₁ * c₃)]] : Matrix (Fin 2) (Fin 2) R).det =
       -(c₃ ^ 2 * QuadraticAlgebra.discr c₁ c₂) := by
   rw [Matrix.det_fin_two, QuadraticAlgebra.discr_def]; simp; ring
+
 /-- Gram determinant `-(c₃ * QuadraticAlgebra.discr c₁ c₂) ^ 2` of `reducedTracePairing`. -/
 theorem det_toMatrix_reducedTracePairing (c₁ c₂ c₃ : R) :
     (LinearMap.BilinForm.toMatrix (basisOneIJK c₁ c₂ c₃) (reducedTracePairing c₁ c₂ c₃)).det =
       -(c₃ * QuadraticAlgebra.discr c₁ c₂) ^ 2 := by
   rw [toMatrix_reducedTracePairing, QuadraticAlgebra.discr_def]
   simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]; ring
+
 private def unnormDualVec (c₁ c₂ c₃ : R) : Fin 4 → ℍ[R,c₁,c₂,c₃]
   | 0 => ⟨c₃ * (2 * c₁ + c₂ ^ 2), -(c₂ * c₃), 0, 0⟩
   | 1 => ⟨-(c₂ * c₃), 2 * c₃, 0, 0⟩
   | 2 => ⟨0, 0, 2 * c₁, c₂⟩
   | 3 => ⟨0, 0, c₂, -2⟩
+
 private lemma reducedTracePairing_basis_unnormDualVec (c₁ c₂ c₃ : R) (p q : Fin 4) :
     reducedTracePairing c₁ c₂ c₃ (basisOneIJK c₁ c₂ c₃ p) (unnormDualVec c₁ c₂ c₃ q) =
       if p = q then c₃ * QuadraticAlgebra.discr c₁ c₂ else 0 := by
   fin_cases p <;> fin_cases q <;>
     simp [unnormDualVec, bOne, bI, bJ, bK, QuadraticAlgebra.discr_def]
   all_goals ring
+
 private lemma repr_mul_discr_eq_pairing_unnormDualVec (c₁ c₂ c₃ : R) (x : ℍ[R,c₁,c₂,c₃])
     (q : Fin 4) :
     (basisOneIJK c₁ c₂ c₃).repr x q * (c₃ * QuadraticAlgebra.discr c₁ c₂) =
       reducedTracePairing c₁ c₂ c₃ x (unnormDualVec c₁ c₂ c₃ q) := by
   fin_cases q <;> simp [unnormDualVec, QuadraticAlgebra.discr_def]
   all_goals ring
+
 private lemma sum_pairing_basis_smul_unnormDualVec (c₁ c₂ c₃ : R) (x : ℍ[R,c₁,c₂,c₃]) :
     ∑ r : Fin 4,
         reducedTracePairing c₁ c₂ c₃ (basisOneIJK c₁ c₂ c₃ r) x • unnormDualVec c₁ c₂ c₃ r =
       (c₃ * QuadraticAlgebra.discr c₁ c₂) • x := by
   ext <;> simp [Fin.sum_univ_four, unnormDualVec, bOne, bI, bJ, bK, QuadraticAlgebra.discr_def]
   all_goals ring
+
 private lemma reynolds_unnormDualVec (c₁ c₂ c₃ : R) (y : ℍ[R,c₁,c₂,c₃]) :
     ∑ p : Fin 4, basisOneIJK c₁ c₂ c₃ p * y * unnormDualVec c₁ c₂ c₃ p =
       algebraMap R ℍ[R,c₁,c₂,c₃]
@@ -203,26 +220,32 @@ variable {R : Type*} [CommRing R]
 /-- Characteristic-free scalar-part bilinear pairing `B_re(x, y) := (x * y).re` on `ℍ[R,a,b]`. -/
 def reTracePairing (a b : R) : LinearMap.BilinForm R ℍ[R,a,b] :=
   (LinearMap.mul R ℍ[R,a,b]).compr₂ (reₗ a 0 b)
+
 /-- Structural definition of `QuaternionAlgebra.reTracePairing` via `LinearMap.compr₂`. -/
 theorem reTracePairing_def (a b : R) :
     reTracePairing a b = (LinearMap.mul R ℍ[R,a,b]).compr₂ (reₗ a 0 b) := by rfl
+
 /-- Evaluation formula `reTracePairing a b x y = (x * y).re`. -/
 @[simp, grind =]
 theorem reTracePairing_apply (a b : R) (x y : ℍ[R,a,b]) :
     reTracePairing a b x y = (x * y).re := by rfl
+
 /-- Explicit coordinate expansion of `reTracePairing a b x y` on `ℍ[R,a,b]`. -/
 theorem reTracePairing_coords (a b : R) (x y : ℍ[R,a,b]) :
     reTracePairing a b x y =
       x.re * y.re + a * x.imI * y.imI + b * x.imJ * y.imJ - a * b * x.imK * y.imK := by
   simp only [reTracePairing_apply, re_mul]; ring
+
 /-- On `ℍ[R,a,b]`, `reducedTracePairing a 0 b` equals `2 • reTracePairing a b`. -/
 theorem reducedTracePairing_zero_middle_eq_two_smul_reTracePairing (a b : R) :
     reducedTracePairing a 0 b = (2 : R) • reTracePairing a b := by ext x y; simp
+
 /-- Coordinate formula for `reTracePairing a b x (star y)` on `ℍ[R,a,b]`. -/
 theorem reTracePairing_mul_star (a b : R) (x y : ℍ[R,a,b]) :
     reTracePairing a b x (star y) =
       x.re * y.re - a * x.imI * y.imI - b * x.imJ * y.imJ + a * b * x.imK * y.imK := by
   simp only [reTracePairing_coords, re_star, zero_mul, add_zero, imI_star, imJ_star, imK_star]; ring
+
 /-- Symmetry of `reTracePairing` on `ℍ[R,a,b]`. -/
 theorem reTracePairing_comm {a b : R} (x y : ℍ[R,a,b]) :
     reTracePairing a b x y = reTracePairing a b y x :=
@@ -230,14 +253,17 @@ theorem reTracePairing_comm {a b : R} (x y : ℍ[R,a,b]) :
 
 /-- `reTracePairing a b` is a symmetric bilinear form on `ℍ[R,a,b]`. -/
 theorem isSymm_reTracePairing (a b : R) : (reTracePairing a b).IsSymm := ⟨reTracePairing_comm⟩
+
 /-- Flipping arguments leaves `QuaternionAlgebra.reTracePairing` unchanged. -/
 @[simp, grind =]
 theorem flip_reTracePairing (a b : R) : (reTracePairing a b).flip = reTracePairing a b := by
   ext x y; exact reTracePairing_comm y x
+
 /-- Associativity of `reTracePairing` with multiplication. -/
 theorem reTracePairing_mul_left {a b : R} (x y z : ℍ[R,a,b]) :
     reTracePairing a b (x * y) z = reTracePairing a b x (y * z) := by
   simp only [reTracePairing_apply, mul_assoc]
+
 /-- Diagonal Gram matrix `diag(1, a, b, -a * b)` of `reTracePairing a b` in `basisOneIJK a 0 b`. -/
 theorem toMatrix_reTracePairing (a b : R) :
     LinearMap.BilinForm.toMatrix (basisOneIJK a 0 b) (reTracePairing a b) =
@@ -250,6 +276,7 @@ theorem det_toMatrix_reTracePairing (a b : R) :
     (LinearMap.BilinForm.toMatrix (basisOneIJK a 0 b) (reTracePairing a b)).det =
       -(a ^ 2 * b ^ 2) := by
   rw [toMatrix_reTracePairing, Matrix.det_diagonal, Fin.prod_univ_four]; simp; ring
+
 /-- Characteristic-free nondegeneracy criterion: `reₗ a 0 b` is a Frobenius functional on `ℍ[R,a,b]`
 iff `IsRegular (a * b)`. -/
 theorem isFrobeniusFunctional_reₗ_iff (a b : R) :
@@ -278,11 +305,13 @@ theorem isSymmetricFrobeniusFunctional_reₗ_iff (a b : R) :
     (reₗ a (0 : R) b).IsSymmetricFrobeniusFunctional ↔ IsRegular (a * b) :=
   ⟨fun h ↦ (isFrobeniusFunctional_reₗ_iff a b).mp h.isFrobeniusFunctional,
     fun h ↦ ⟨(isFrobeniusFunctional_reₗ_iff a b).mpr h, fun x y ↦ re_mul_comm a b x y⟩⟩
+
 /-- `reTracePairing a b` is nondegenerate iff `IsRegular (a * b)`. -/
 theorem nondegenerate_reTracePairing_iff (a b : R) :
     (reTracePairing a b).Nondegenerate ↔ IsRegular (a * b) := by
   rw [← isFrobeniusFunctional_reₗ_iff, LinearMap.isFrobeniusFunctional_iff]
   simp [LinearMap.Nondegenerate, LinearMap.SeparatingLeft, LinearMap.SeparatingRight]
+
 /-- Explicit `R`-linear self-duality `ℍ[R,(a : R),(b : R)] ≃ₗ[R] Module.Dual R ℍ[R,(a : R),(b : R)]`
 induced by `reTracePairing` for `a, b : Rˣ`. -/
 def reTraceDualEquiv (a b : Rˣ) :
@@ -296,19 +325,23 @@ def reTraceDualEquiv (a b : Rˣ) :
       fin_cases q <;> simp [bOne, bI, bJ, bK, mul_inv_rev]
       · grind [Units.mul_inv])
     (LinearMap.ext fun x ↦ by ext <;> simp [mul_inv_rev]; grind [Units.inv_mul])
+
 /-- Underlying linear map of `QuaternionAlgebra.reTraceDualEquiv`. -/
 theorem reTraceDualEquiv_def (a b : Rˣ) (x : ℍ[R,(a : R),(b : R)]) :
     reTraceDualEquiv a b x = reTracePairing (a : R) (b : R) x := by rfl
+
 /-- Evaluation formula `reTraceDualEquiv a b x y = (x * y).re`. -/
 @[simp, grind =]
 theorem reTraceDualEquiv_apply (a b : Rˣ) (x y : ℍ[R,(a : R),(b : R)]) :
     reTraceDualEquiv a b x y = (x * y).re := by rfl
+
 /-- Explicit inverse formula of `QuaternionAlgebra.reTraceDualEquiv` on dual functionals. -/
 @[simp, grind =]
 theorem reTraceDualEquiv_symm_apply (a b : Rˣ) (φ : Module.Dual R ℍ[R,(a : R),(b : R)]) :
     (reTraceDualEquiv a b).symm φ =
       ⟨φ 1, (↑a⁻¹ : R) * φ ⟨0, 1, 0, 0⟩, (↑b⁻¹ : R) * φ ⟨0, 0, 1, 0⟩,
         -((↑(a * b)⁻¹ : R) * φ ⟨0, 0, 0, 1⟩)⟩ := by rfl
+
 /-- Unimodularity criterion: `reTracePairing a b` is a perfect pairing iff `IsUnit (a * b)`. -/
 theorem isPerfPair_reTracePairing_iff (a b : R) :
     (reTracePairing a b).IsPerfPair ↔ IsUnit (a * b) := by
@@ -328,23 +361,29 @@ theorem isPerfPair_reTracePairing_iff (a b : R) :
 theorem isPerfPair_reTracePairing_iff_isUnit_and (a b : R) :
     (reTracePairing a b).IsPerfPair ↔ IsUnit a ∧ IsUnit b :=
   (isPerfPair_reTracePairing_iff a b).trans IsUnit.mul_iff
+
 /-- Dual basis `(1, a⁻¹ • i, b⁻¹ • j, -(a * b)⁻¹ • k)` to `basisOneIJK` under `reTracePairing`. -/
 noncomputable def reDualBasis (a b : Rˣ) : Module.Basis (Fin 4) R ℍ[R,(a : R),(b : R)] :=
   ((basisOneIJK (a : R) 0 (b : R)).dualBasis).map (reTraceDualEquiv a b).symm
+
 /-- Structural definition of `QuaternionAlgebra.reDualBasis`. -/
 theorem reDualBasis_def (a b : Rˣ) :
     reDualBasis a b =
       (basisOneIJK (a : R) 0 (b : R)).dualBasis.map (reTraceDualEquiv a b).symm := by rfl
+
 /-- The `0`-th vector of `QuaternionAlgebra.reDualBasis` is `1`. -/
 @[simp, grind =]
 theorem reDualBasis_zero (a b : Rˣ) : reDualBasis a b 0 = 1 := by
   ext <;> simp [reDualBasis, reTraceDualEquiv]
+
 /-- The `1`-st vector of `QuaternionAlgebra.reDualBasis` is `a⁻¹ • i`. -/
 @[simp, grind =] theorem reDualBasis_one (a b : Rˣ) :
     reDualBasis a b 1 = (↑a⁻¹ : R) • ⟨0, 1, 0, 0⟩ := by ext <;> simp [reDualBasis, reTraceDualEquiv]
+
 /-- The `2`-nd vector of `QuaternionAlgebra.reDualBasis` is `b⁻¹ • j`. -/
 @[simp, grind =] theorem reDualBasis_two (a b : Rˣ) :
     reDualBasis a b 2 = (↑b⁻¹ : R) • ⟨0, 0, 1, 0⟩ := by ext <;> simp [reDualBasis, reTraceDualEquiv]
+
 /-- The `3`-rd vector of `QuaternionAlgebra.reDualBasis` is `-((a * b)⁻¹ • k)`. -/
 @[simp, grind =] theorem reDualBasis_three (a b : Rˣ) :
     reDualBasis a b 3 = -((↑(a * b)⁻¹ : R) • ⟨0, 0, 0, 1⟩) := by
@@ -368,9 +407,11 @@ variable {R : Type*} [CommRing R]
 /-- Frobenius Casimir tensor `C_{a,b} = ∑ p, e_p ⊗ₜ e^p` of `(ℍ[R,a,b], B_re)` for `a, b : Rˣ`. -/
 noncomputable def reCasimir (a b : Rˣ) : ℍ[R,(a : R),(b : R)] ⊗[R] ℍ[R,(a : R),(b : R)] :=
   ∑ p : Fin 4, basisOneIJK (a : R) 0 (b : R) p ⊗ₜ[R] reDualBasis a b p
+
 /-- Structural sum formula for `QuaternionAlgebra.reCasimir`. -/
 theorem reCasimir_def (a b : Rˣ) :
     reCasimir a b = ∑ p : Fin 4, basisOneIJK (a : R) 0 (b : R) p ⊗ₜ[R] reDualBasis a b p := by rfl
+
 /-- Explicit four-term coordinate expansion of `reCasimir a b`. -/
 theorem reCasimir_eq_explicit (a b : Rˣ) : reCasimir a b =
     (1 : ℍ[R,(a : R),(b : R)]) ⊗ₜ[R] 1 +
@@ -435,6 +476,7 @@ noncomputable def separabilityIdempotent (a b : Rˣ) [Invertible (2 : R)] :
     ℍ[R,(a : R),(b : R)] ⊗[R] ℍ[R,(a : R),(b : R)]ᵐᵒᵖ :=
   (⅟(2 : R) * ⅟(2 : R)) •
     LinearMap.lTensor ℍ[R,(a : R),(b : R)] (opLinearEquiv R).toLinearMap (reCasimir a b)
+
 /-- Structural formula for `QuaternionAlgebra.separabilityIdempotent` in terms of `reCasimir`. -/
 theorem separabilityIdempotent_def (a b : Rˣ) [Invertible (2 : R)] :
     separabilityIdempotent a b =
@@ -561,6 +603,7 @@ private lemma isUnit_discr_of_surjective_reducedTracePairing {c₁ c₂ c₃ : R
   rwa [show G = LinearMap.BilinForm.toMatrix (basisOneIJK c₁ c₂ c₃) (reducedTracePairing c₁ c₂ c₃)
     from rfl, det_toMatrix_reducedTracePairing, IsUnit.neg_iff,
     isUnit_pow_iff (by decide : (2 : ℕ) ≠ 0)] at hdet
+
 private lemma isPerfPair_reducedTracePairing_of_isUnit_discr {c₁ c₂ c₃ : R}
     (hu : IsUnit (c₃ * QuadraticAlgebra.discr c₁ c₂)) :
     (reducedTracePairing c₁ c₂ c₃).IsPerfPair := by
@@ -588,6 +631,7 @@ private lemma isPerfPair_reducedTracePairing_of_isUnit_discr {c₁ c₂ c₃ : R
         smul_eq_mul]
       simp_rw [fun p ↦ (reducedTracePairing_comm (eDual p) _).trans (hpair q p)]; simp
   exact ⟨hbij, (flip_reducedTracePairing c₁ c₂ c₃).symm ▸ hbij⟩
+
 private lemma surjective_reducedTracePairing_of_isAzumaya {c₁ c₂ c₃ : R}
     [hAz : IsAzumaya R ℍ[R,c₁,c₂,c₃]] :
     Function.Surjective (reducedTracePairing c₁ c₂ c₃) := by
@@ -619,6 +663,7 @@ private lemma surjective_reducedTracePairing_of_isAzumaya {c₁ c₂ c₃ : R}
   rw [← htr w y, hw, LinearMap.trace_eq_matrix_trace R (basisOneIJK c₁ c₂ c₃), Matrix.trace,
     Fin.sum_univ_four]
   simp [Matrix.diag, LinearMap.toMatrix_apply, bOne, bI, bJ, bK]
+
 private lemma isAzumaya_of_isUnit_discr {c₁ c₂ c₃ : R}
     (hu : IsUnit (c₃ * QuadraticAlgebra.discr c₁ c₂)) :
     IsAzumaya R ℍ[R,c₁,c₂,c₃] := by
@@ -754,6 +799,7 @@ theorem isPerfPair_reducedTracePairing_iff_isUnit_discr (c₁ c₂ c₃ : R) :
     (reducedTracePairing c₁ c₂ c₃).IsPerfPair ↔ IsUnit (c₃ * QuadraticAlgebra.discr c₁ c₂) :=
   ⟨fun hp ↦ isUnit_discr_of_surjective_reducedTracePairing hp.bijective_left.surjective,
     isPerfPair_reducedTracePairing_of_isUnit_discr⟩
+
 /-- Characteristic-free Azumaya equivalence with reduced-trace unimodularity. -/
 theorem isAzumaya_iff_isPerfPair_reducedTracePairing (c₁ c₂ c₃ : R) :
     IsAzumaya R ℍ[R,c₁,c₂,c₃] ↔ (reducedTracePairing c₁ c₂ c₃).IsPerfPair :=
@@ -762,15 +808,18 @@ theorem isAzumaya_iff_isPerfPair_reducedTracePairing (c₁ c₂ c₃ : R) :
         (surjective_reducedTracePairing_of_isAzumaya (hAz := hAz))),
     fun hp ↦ isAzumaya_of_isUnit_discr
       ((isPerfPair_reducedTracePairing_iff_isUnit_discr c₁ c₂ c₃).mp hp)⟩
+
 /-- Characteristic-free Azumaya discriminant criterion on `ℍ[R,c₁,c₂,c₃]`. -/
 theorem isAzumaya_iff_isUnit_discr (c₁ c₂ c₃ : R) :
     IsAzumaya R ℍ[R,c₁,c₂,c₃] ↔ IsUnit (c₃ * QuadraticAlgebra.discr c₁ c₂) :=
   (isAzumaya_iff_isPerfPair_reducedTracePairing c₁ c₂ c₃).trans
     (isPerfPair_reducedTracePairing_iff_isUnit_discr c₁ c₂ c₃)
+
 /-- `IsAzumaya R ℍ[R,c₁,c₂,c₃]` iff both `c₃` and `QuadraticAlgebra.discr c₁ c₂` are units. -/
 theorem isAzumaya_iff_isUnit_and (c₁ c₂ c₃ : R) :
     IsAzumaya R ℍ[R,c₁,c₂,c₃] ↔ IsUnit c₃ ∧ IsUnit (QuadraticAlgebra.discr c₁ c₂) :=
   (isAzumaya_iff_isUnit_discr c₁ c₂ c₃).trans IsUnit.mul_iff
+
 /-- Characteristic-free three-way Azumaya equivalence (`List.TFAE`) on `ℍ[R,c₁,c₂,c₃]`. -/
 theorem isAzumaya_tfae (c₁ c₂ c₃ : R) :
     List.TFAE [IsAzumaya R ℍ[R,c₁,c₂,c₃], (reducedTracePairing c₁ c₂ c₃).IsPerfPair,
@@ -778,6 +827,7 @@ theorem isAzumaya_tfae (c₁ c₂ c₃ : R) :
   tfae_have 1 ↔ 2 := isAzumaya_iff_isPerfPair_reducedTracePairing c₁ c₂ c₃
   tfae_have 2 ↔ 3 := isPerfPair_reducedTracePairing_iff_isUnit_discr c₁ c₂ c₃
   tfae_finish
+
 private def threeParamMatrixBasis (c₁ c₂ : R) : Basis (Matrix (Fin 2) (Fin 2) R) c₁ c₂ 1 where
   i := Matrix.of ![![0, c₁], ![1, c₂]]
   j := Matrix.of ![![1, c₂], ![0, -1]]
@@ -795,6 +845,7 @@ private def threeParamMatrixBasis (c₁ c₂ : R) : Basis (Matrix (Fin 2) (Fin 2
 /-- Explicit characteristic-free `R`-algebra homomorphism `Ψ : ℍ[R,c₁,c₂,1] →ₐ[R] M₂(R)`. -/
 def threeParamToMatrix (c₁ c₂ : R) : ℍ[R,c₁,c₂,1] →ₐ[R] Matrix (Fin 2) (Fin 2) R :=
   (threeParamMatrixBasis c₁ c₂).liftHom
+
 /-- Coordinate formula for `QuaternionAlgebra.threeParamToMatrix`. -/
 @[simp, grind =]
 theorem threeParamToMatrix_apply (c₁ c₂ : R) (x : ℍ[R,c₁,c₂,1]) :
@@ -811,11 +862,13 @@ theorem threeParamToMatrix_apply (c₁ c₂ : R) (x : ℍ[R,c₁,c₂,1]) :
 theorem trace_threeParamToMatrix (c₁ c₂ : R) (x : ℍ[R,c₁,c₂,1]) :
     (threeParamToMatrix c₁ c₂ x).trace = reducedTrace c₁ c₂ 1 x := by
   simp [Matrix.trace_fin_two]; ring
+
 /-- The matrix determinant of `threeParamToMatrix c₁ c₂ x` equals `normForm c₁ c₂ 1 x`. -/
 @[grind =]
 theorem det_threeParamToMatrix (c₁ c₂ : R) (x : ℍ[R,c₁,c₂,1]) :
     (threeParamToMatrix c₁ c₂ x).det = normForm c₁ c₂ 1 x := by
   simp [Matrix.det_fin_two, normForm_apply_coordinates]; ring
+
 /-- `4 × 4` matrix of `threeParamToMatrix c₁ c₂` in `(1, i, j, k)` and `(E₁₁, E₁₂, E₂₁, E₂₂)`. -/
 theorem toMatrix_threeParamToMatrix (c₁ c₂ : R) :
     LinearMap.toMatrix (basisOneIJK c₁ c₂ 1)
@@ -838,12 +891,14 @@ theorem det_toMatrix_threeParamToMatrix (c₁ c₂ : R) :
       QuadraticAlgebra.discr c₁ c₂ := by
   rw [toMatrix_threeParamToMatrix, QuadraticAlgebra.discr_def]
   simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]; ring
+
 private def threeParamMatrixInv (c₁ c₂ : R) (u : Rˣ) (M : Matrix (Fin 2) (Fin 2) R) :
     ℍ[R,c₁,c₂,1] :=
   ⟨(↑u⁻¹ : R) * ((2 * c₁ + c₂ ^ 2) * M 0 0 + 2 * c₁ * M 1 1 - c₂ * M 0 1 - c₁ * c₂ * M 1 0),
    (↑u⁻¹ : R) * (2 * M 0 1 + 2 * c₁ * M 1 0 - c₂ * (M 0 0 - M 1 1)),
    (↑u⁻¹ : R) * (2 * c₁ * M 0 0 - 2 * c₁ * M 1 1 + c₂ * M 0 1 + c₁ * c₂ * M 1 0),
    (↑u⁻¹ : R) * (c₂ * M 0 0 - 2 * M 0 1 + (2 * c₁ + c₂ ^ 2) * M 1 0 - c₂ * M 1 1)⟩
+
 private lemma threeParamMatrixInv_leftInverse (c₁ c₂ : R) (u : Rˣ)
     (hu : (u : R) = QuadraticAlgebra.discr c₁ c₂) :
     Function.LeftInverse (threeParamMatrixInv c₁ c₂ u) (threeParamToMatrix c₁ c₂) := fun x ↦ by
@@ -855,6 +910,7 @@ private lemma threeParamMatrixInv_leftInverse (c₁ c₂ : R) (u : Rˣ)
   · linear_combination x.imI * hd
   · linear_combination x.imJ * hd
   · linear_combination x.imK * hd
+
 private lemma threeParamMatrixInv_rightInverse (c₁ c₂ : R) (u : Rˣ)
     (hu : (u : R) = QuadraticAlgebra.discr c₁ c₂) :
     Function.RightInverse (threeParamMatrixInv c₁ c₂ u) (threeParamToMatrix c₁ c₂) := fun M ↦ by
@@ -876,9 +932,11 @@ noncomputable def threeParamEquivMatrix (c₁ c₂ : R) (hu : IsUnit (QuadraticA
     invFun := threeParamMatrixInv c₁ c₂ hu.unit
     left_inv := threeParamMatrixInv_leftInverse c₁ c₂ hu.unit hu.unit_spec
     right_inv := threeParamMatrixInv_rightInverse c₁ c₂ hu.unit hu.unit_spec }
+
 /-- Underlying algebra homomorphism of `QuaternionAlgebra.threeParamEquivMatrix`. -/
 theorem threeParamEquivMatrix_def (c₁ c₂ : R) (hu : IsUnit (QuadraticAlgebra.discr c₁ c₂))
     (x : ℍ[R,c₁,c₂,1]) : threeParamEquivMatrix c₁ c₂ hu x = threeParamToMatrix c₁ c₂ x := by rfl
+
 /-- Explicit `2 × 2` matrix formula for `QuaternionAlgebra.threeParamEquivMatrix`. -/
 @[simp, grind =]
 theorem threeParamEquivMatrix_apply (c₁ c₂ : R) (hu : IsUnit (QuadraticAlgebra.discr c₁ c₂))
@@ -899,6 +957,7 @@ theorem threeParamEquivMatrix_symm_apply (c₁ c₂ : R) (hu : IsUnit (Quadratic
        (↑hu.unit⁻¹ : R) * (2 * c₁ * M 0 0 - 2 * c₁ * M 1 1 + c₂ * M 0 1 + c₁ * c₂ * M 1 0),
        (↑hu.unit⁻¹ : R) *
           (c₂ * M 0 0 - 2 * M 0 1 + (2 * c₁ + c₂ ^ 2) * M 1 0 - c₂ * M 1 1)⟩ := by rfl
+
 /-- `threeParamToMatrix c₁ c₂` is bijective iff `IsUnit (QuadraticAlgebra.discr c₁ c₂)`. -/
 theorem bijective_threeParamToMatrix_iff_isUnit_discr (c₁ c₂ : R) :
     Function.Bijective (threeParamToMatrix c₁ c₂) ↔ IsUnit (QuadraticAlgebra.discr c₁ c₂) := by

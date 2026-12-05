@@ -56,8 +56,10 @@ variable {Ω : Type*} {T : Ω → Ω}
 
 private noncomputable def kingmanGLow (G' : ℕ → Ω → ℝ) (ω : Ω) : EReal :=
   liminf (fun n : ℕ ↦ (↑(G' (n + 1) ω / ((n + 1 : ℕ) : ℝ)) : EReal)) atTop
+
 private noncomputable def kingmanGHigh (G' : ℕ → Ω → ℝ) (ω : Ω) : EReal :=
   limsup (fun n : ℕ ↦ (↑(G' (n + 1) ω / ((n + 1 : ℕ) : ℝ)) : EReal)) atTop
+
 private noncomputable def kingmanGTrunc (G' : ℕ → Ω → ℝ) (M : ℕ) (ω : Ω) : ℝ :=
   (max (kingmanGLow G' ω) (↑(-(M : ℝ)) : EReal)).toReal
 
@@ -141,6 +143,7 @@ private lemma kingmanGLow_le_comp_of_step {G' : ℕ → Ω → ℝ} (hnp : ∀ n
 
 private def kingmanBadSet (G' : ℕ → Ω → ℝ) (M : ℕ) (ε : ℝ) (K : ℕ) : Set Ω :=
   {ω | ∀ k : ℕ, 1 ≤ k → k ≤ K → (k : ℝ) * (kingmanGTrunc G' M ω + ε) < G' k ω}
+
 private lemma antitone_kingmanBadSet (G' : ℕ → Ω → ℝ) (M : ℕ) (ε : ℝ) :
     Antitone (kingmanBadSet G' M ε) := fun _ _ hK _ hω k hk1 hk2 ↦ hω k hk1 (hk2.trans hK)
 
@@ -257,6 +260,7 @@ private lemma integral_birkhoffAverage_of_pos (hT : MeasurePreserving T μ μ)
 private lemma measurable_kingmanGLow {G' : ℕ → Ω → ℝ} (hG' : ∀ n, Measurable (G' n)) :
     Measurable (kingmanGLow G') :=
   Measurable.liminf fun n ↦ measurable_coe_real_ereal.comp ((hG' (n + 1)).div_const _)
+
 private lemma measurable_kingmanGTrunc {G' : ℕ → Ω → ℝ} (hG' : ∀ n, Measurable (G' n)) (M : ℕ) :
     Measurable (kingmanGTrunc G' M) :=
   measurable_ereal_toReal.comp ((measurable_kingmanGLow hG').max measurable_const)

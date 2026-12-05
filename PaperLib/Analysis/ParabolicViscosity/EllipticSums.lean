@@ -77,26 +77,37 @@ theorem sigmaUnpack_def (z : EuclideanSpace ℝ (Σ i, α i)) (i : ι) :
 
 @[simp, grind =] theorem sigmaPack_apply (x : ∀ i, EuclideanSpace ℝ (α i)) (p : Σ i, α i) :
     sigmaPack x p = x p.1 p.2 := (rfl)
+
 @[simp, grind =] theorem sigmaUnpack_apply (z : EuclideanSpace ℝ (Σ i, α i)) (i : ι)
     (j : α i) : sigmaUnpack z i j = z ⟨i, j⟩ := (rfl)
+
 @[simp, grind =] theorem sigmaUnpack_sigmaPack (x : ∀ i, EuclideanSpace ℝ (α i)) :
     sigmaUnpack (sigmaPack x) = x := by ext i j; rfl
+
 @[simp, grind =] theorem sigmaPack_sigmaUnpack (z : EuclideanSpace ℝ (Σ i, α i)) :
     sigmaPack (sigmaUnpack z) = z := by ext ⟨i, j⟩; rfl
+
 @[simp] theorem sigmaPack_zero : sigmaPack (0 : ∀ i, EuclideanSpace ℝ (α i)) = 0 := by
   ext ⟨i, j⟩; rfl
+
 @[simp] theorem sigmaPack_add (x y : ∀ i, EuclideanSpace ℝ (α i)) :
     sigmaPack (x + y) = sigmaPack x + sigmaPack y := by ext ⟨i, j⟩; rfl
+
 @[simp] theorem sigmaPack_sub (x y : ∀ i, EuclideanSpace ℝ (α i)) :
     sigmaPack (x - y) = sigmaPack x - sigmaPack y := by ext ⟨i, j⟩; rfl
+
 @[simp] theorem sigmaPack_smul (c : ℝ) (x : ∀ i, EuclideanSpace ℝ (α i)) :
     sigmaPack (c • x) = c • sigmaPack x := by ext ⟨i, j⟩; rfl
+
 @[simp] theorem sigmaUnpack_zero (i : ι) :
     sigmaUnpack (0 : EuclideanSpace ℝ (Σ i, α i)) i = 0 := by ext j; rfl
+
 @[simp] theorem sigmaUnpack_add (z w : EuclideanSpace ℝ (Σ i, α i)) (i : ι) :
     sigmaUnpack (z + w) i = sigmaUnpack z i + sigmaUnpack w i := by ext j; rfl
+
 @[simp] theorem sigmaUnpack_sub (z w : EuclideanSpace ℝ (Σ i, α i)) (i : ι) :
     sigmaUnpack (z - w) i = sigmaUnpack z i - sigmaUnpack w i := by ext j; rfl
+
 @[simp] theorem sigmaUnpack_smul (c : ℝ) (z : EuclideanSpace ℝ (Σ i, α i)) (i : ι) :
     sigmaUnpack (c • z) i = c • sigmaUnpack z i := by ext j; rfl
 

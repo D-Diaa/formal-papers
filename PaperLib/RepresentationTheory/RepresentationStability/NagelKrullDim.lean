@@ -141,19 +141,25 @@ variable {M : Mod.{u, v, w₁} A} {N : Mod.{u, v, w₂} A}
 /-- Identity isomorphism of an $\mathrm{FI}$-module. -/
 def refl (M : Mod.{u, v, w} A) : Iso M M :=
   ⟨fun n ↦ LinearEquiv.refl (A.obj n) (M.obj n), fun _ _ ↦ rfl⟩
+
 /-- Inverse isomorphism of $\mathrm{FI}$-modules. -/
 def symm (e : Iso M N) : Iso N M :=
   ⟨fun n ↦ (e.objEquiv n).symm, fun f y ↦ (e.objEquiv _).injective (by simp [e.naturality])⟩
+
 /-- Composition of $\mathrm{FI}$-module isomorphisms. -/
 def trans {P : Mod A} (e₁ : Iso M N) (e₂ : Iso N P) : Iso M P :=
   ⟨fun n ↦ (e₁.objEquiv n).trans (e₂.objEquiv n), fun f x ↦
     (congrArg (e₂.objEquiv _) (e₁.naturality f x)).trans (e₂.naturality f (e₁.objEquiv _ x))⟩
+
 @[simp, grind =] lemma refl_objEquiv (n : ℕ) :
     (refl M).objEquiv n = LinearEquiv.refl (A.obj n) (M.obj n) := rfl
+
 @[simp, grind =] lemma symm_objEquiv (e : Iso M N) (n : ℕ) :
     e.symm.objEquiv n = (e.objEquiv n).symm := rfl
+
 @[simp, grind =] lemma trans_objEquiv {P : Mod A} (e₁ : Iso M N) (e₂ : Iso N P) (n : ℕ) :
     (e₁.trans e₂).objEquiv n = (e₁.objEquiv n).trans (e₂.objEquiv n) := rfl
+
 lemma annihilator_eq (e : Iso M N) (n : ℕ) : M.annihilator n = N.annihilator n :=
   annihilator_eq_of_linearEquiv (e.objEquiv n)
 end Iso
@@ -163,33 +169,43 @@ variable {N : ℕ} {M : Mod.{u, v, w₁} A} {M' : Mod.{u, v, w₂} A}
 /-- Identity tail isomorphism from degree $N$. -/
 def refl (N : ℕ) (M : Mod.{u, v, w} A) : TailIsoFrom N M M :=
   ⟨fun _ ↦ LinearEquiv.refl _ _, fun _ _ _ ↦ rfl⟩
+
 /-- Inverse tail isomorphism of $\mathrm{FI}$-modules. -/
 def symm (e : TailIsoFrom N M M') : TailIsoFrom N M' M :=
   ⟨fun hn ↦ (e.objEquiv hn).symm, fun hm f y ↦
     (e.objEquiv (hm.trans (Fin.le_of_embedding f))).injective (by simp [e.naturality hm f])⟩
+
 /-- Composition of tail isomorphisms from the same threshold $N$. -/
 def trans {P : Mod A} (e₁ : TailIsoFrom N M M') (e₂ : TailIsoFrom N M' P) :
     TailIsoFrom N M P :=
   ⟨fun hn ↦ (e₁.objEquiv hn).trans (e₂.objEquiv hn), fun hm f x ↦
     (congrArg (e₂.objEquiv _) (e₁.naturality hm f x)).trans
       (e₂.naturality hm f (e₁.objEquiv hm x))⟩
+
 /-- Restrict a tail isomorphism from threshold $N$ to a larger threshold $N' \ge N$. -/
 def mono {N' : ℕ} (e : TailIsoFrom N M M') (h : N ≤ N') : TailIsoFrom N' M M' :=
   ⟨fun hn ↦ e.objEquiv (h.trans hn), fun hm f x ↦ e.naturality (h.trans hm) f x⟩
+
 /-- Promote a global isomorphism to a tail isomorphism from any degree $N$. -/
 def ofIso (N : ℕ) (e : Iso M M') : TailIsoFrom N M M' :=
   ⟨fun {n} _ ↦ e.objEquiv n, fun _ f x ↦ e.naturality f x⟩
+
 @[simp, grind =] lemma refl_objEquiv {n : ℕ} (hn : N ≤ n) :
     (refl N M).objEquiv hn = LinearEquiv.refl (A.obj n) (M.obj n) := rfl
+
 @[simp, grind =] lemma symm_objEquiv (e : TailIsoFrom N M M') {n : ℕ} (hn : N ≤ n) :
     e.symm.objEquiv hn = (e.objEquiv hn).symm := rfl
+
 @[simp, grind =] lemma trans_objEquiv {P : Mod A} (e₁ : TailIsoFrom N M M')
     (e₂ : TailIsoFrom N M' P) {n : ℕ} (hn : N ≤ n) :
     (e₁.trans e₂).objEquiv hn = (e₁.objEquiv hn).trans (e₂.objEquiv hn) := rfl
+
 @[simp, grind =] lemma mono_objEquiv {N' : ℕ} (e : TailIsoFrom N M M') (h : N ≤ N') {n : ℕ}
     (hn : N' ≤ n) : (e.mono h).objEquiv hn = e.objEquiv (h.trans hn) := rfl
+
 @[simp, grind =] lemma ofIso_objEquiv (N : ℕ) (e : Iso M M') {n : ℕ} (hn : N ≤ n) :
     (ofIso N e).objEquiv hn = e.objEquiv n := rfl
+
 lemma annihilator_eq (e : TailIsoFrom N M M') {n : ℕ} (hn : N ≤ n) :
     M.annihilator n = M'.annihilator n := annihilator_eq_of_linearEquiv (e.objEquiv hn)
 end TailIsoFrom
@@ -198,29 +214,38 @@ end TailIsoFrom
 $\dim(A_n / \mathrm{Ann}_{A_n}(M_n))$. -/
 noncomputable def krullDim (M : Mod.{u, v, w} A) (n : ℕ) : WithBot ℕ∞ :=
   ringKrullDim (A.obj n ⧸ M.annihilator n)
+
 lemma krullDim_def (M : Mod.{u, v, w} A) (n : ℕ) :
     M.krullDim n = ringKrullDim (A.obj n ⧸ M.annihilator n) := rfl
+
 @[simp, grind =] lemma krullDim_eq_bot_iff (M : Mod.{u, v, w} A) (n : ℕ) :
     M.krullDim n = ⊥ ↔ Subsingleton (M.obj n) := by
   rw [krullDim_def, ringKrullDim_eq_bot_iff_subsingleton, Submodule.Quotient.subsingleton_iff,
     M.annihilator_eq_top_iff]
+
 lemma krullDim_ne_bot_iff (M : Mod.{u, v, w} A) (n : ℕ) :
     M.krullDim n ≠ ⊥ ↔ Nontrivial (M.obj n) := by
   rw [ne_eq, krullDim_eq_bot_iff, not_subsingleton_iff_nontrivial]
+
 lemma krullDim_shift (M : Mod.{u, v, w} A) (k n : ℕ) :
     (M.shift k).krullDim n = M.krullDim (n + k) := rfl
+
 lemma Iso.krullDim_eq {M : Mod.{u, v, w₁} A} {N : Mod.{u, v, w₂} A} (e : Iso M N) (n : ℕ) :
     M.krullDim n = N.krullDim n := by rw [krullDim_def, krullDim_def, e.annihilator_eq n]
+
 lemma TailIsoFrom.krullDim_eq {N : ℕ} {M : Mod.{u, v, w₁} A} {M' : Mod.{u, v, w₂} A}
     (e : TailIsoFrom N M M') {n : ℕ} (hn : N ≤ n) : M.krullDim n = M'.krullDim n := by
   rw [krullDim_def, krullDim_def, e.annihilator_eq hn]
+
 lemma krullDim_ofQuotient (A : FIAlgebra.{u, v} R) (I : FIIdeal A) (n : ℕ) :
     (ofQuotient A I).krullDim n = ringKrullDim (A.obj n ⧸ I.carrier n) := by
   rw [krullDim_def, annihilator_ofQuotient]
+
 lemma krullDim_ofSelf (A : FIAlgebra.{u, v} R) (n : ℕ) :
     (ofSelf A).krullDim n = ringKrullDim (A.obj n) := by
   rw [krullDim_def, annihilator_ofSelf]
   exact ringKrullDim_eq_of_ringEquiv (RingEquiv.quotientBot (A.obj n))
+
 lemma krullDim_ofHom {B : FIAlgebra.{u, w} R} (φ : FIAlgebra.Hom A B) (n : ℕ) :
     (ofHom φ).krullDim n = ringKrullDim (A.obj n ⧸ φ.ker.carrier n) := by
   rw [krullDim_def, annihilator_ofHom]
@@ -766,8 +791,10 @@ def evenParityMod {R : Type u} [CommRing R] (A : FIAlgebra.{u, v} R) : Mod.{u, v
 @[simp, grind =] lemma evenParityMod_obj {R : Type u} [CommRing R] (A : FIAlgebra.{u, v} R)
     (n : ℕ) :
     (evenParityMod A).obj n = (A.obj n ⧸ if n % 2 = 0 then (⊥ : Ideal (A.obj n)) else ⊤) := rfl
+
 @[simp, grind =] lemma evenParityMod_map_of_ne {R : Type u} [CommRing R] (A : FIAlgebra.{u, v} R)
     {m n : ℕ} (h : m ≠ n) (f : Fin m ↪ Fin n) : (evenParityMod A).map f = 0 := dite_eq_right h
+
 @[grind =] lemma evenParityMod_map_self_mk {R : Type u} [CommRing R] (A : FIAlgebra.{u, v} R)
     {n : ℕ} (f : Fin n ↪ Fin n) (x : A.obj n) :
     (evenParityMod A).map f

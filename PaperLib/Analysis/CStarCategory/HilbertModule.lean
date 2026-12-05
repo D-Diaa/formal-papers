@@ -401,51 +401,71 @@ variable {A : CStarCategory.{u, v}} (E : LargeRightHilbertModule.{u, v} A)
 
 lemma norm_eq_sqrt_norm_inner {x : A.Obj} (f : E.carrier x) :
     ‖f‖ = √‖E.inner f f‖ := by rw [← E.norm_sq_eq, Real.sqrt_sq (norm_nonneg f)]
+
 lemma norm_inner_self {x : A.Obj} (f : E.carrier x) :
     ‖E.inner f f‖ = ‖f‖ ^ 2 := (E.norm_sq_eq f).symm
+
 @[simp, grind =] lemma starHom_inner {x y : A.Obj} (e : E.carrier y) (f : E.carrier x) :
     A.starHom (E.inner e f) = E.inner f e := (E.inner_symm f e).symm
+
 @[simp, grind =] lemma star_inner {x : A.Obj} (e f : E.carrier x) :
     star (E.inner e f) = E.inner f e := E.starHom_inner e f
+
 lemma isSelfAdjoint_inner_self {x : A.Obj} (f : E.carrier x) :
     IsSelfAdjoint (E.inner f f) := E.star_inner f f
+
 @[simp, grind =] lemma inner_add_left {x y : A.Obj} (e₁ e₂ : E.carrier y) (f : E.carrier x) :
     E.inner (e₁ + e₂) f = E.inner e₁ f + E.inner e₂ f := by
   rw [E.inner_symm, E.inner_add_right, A.starHom_add, E.starHom_inner, E.starHom_inner]
+
 @[simp, grind =] lemma inner_smul_left {x y : A.Obj} (c : ℂ) (e : E.carrier y) (f : E.carrier x) :
     E.inner (c • e) f = star c • E.inner e f := by
   rw [E.inner_symm, E.inner_smul_right, A.starHom_smul, E.starHom_inner]
+
 @[simp, grind =] lemma inner_act_left {w x y : A.Obj} (e : E.carrier y) (f : E.carrier x)
     (a : A.Hom w y) : E.inner (E.act e a) f = A.comp (A.starHom a) (E.inner e f) := by
   rw [E.inner_symm, E.inner_act_right, A.starHom_comp, E.starHom_inner]
+
 @[simp, grind =] lemma inner_zero_right {x y : A.Obj} (e : E.carrier y) :
     E.inner e (0 : E.carrier x) = 0 := by simpa using E.inner_smul_right (0 : ℂ) e (0 : E.carrier x)
+
 @[simp, grind =] lemma inner_zero_left {x y : A.Obj} (f : E.carrier x) :
     E.inner (0 : E.carrier y) f = 0 := by simpa using E.inner_smul_left (0 : ℂ) (0 : E.carrier y) f
+
 @[simp, grind =] lemma inner_neg_right {x y : A.Obj} (e : E.carrier y) (f : E.carrier x) :
     E.inner e (-f) = -E.inner e f := by simpa using E.inner_smul_right (-1 : ℂ) e f
+
 @[simp, grind =] lemma inner_neg_left {x y : A.Obj} (e : E.carrier y) (f : E.carrier x) :
     E.inner (-e) f = -E.inner e f := by simpa using E.inner_smul_left (-1 : ℂ) e f
+
 @[simp, grind =] lemma inner_sub_right {x y : A.Obj} (e : E.carrier y) (f₁ f₂ : E.carrier x) :
     E.inner e (f₁ - f₂) = E.inner e f₁ - E.inner e f₂ := by
   rw [sub_eq_add_neg, E.inner_add_right, E.inner_neg_right, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma inner_sub_left {x y : A.Obj} (e₁ e₂ : E.carrier y) (f : E.carrier x) :
     E.inner (e₁ - e₂) f = E.inner e₁ f - E.inner e₂ f := by
   rw [sub_eq_add_neg, E.inner_add_left, E.inner_neg_left, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma act_zero_left {x y : A.Obj} (a : A.Hom x y) :
     E.act (0 : E.carrier y) a = 0 := by simpa using E.act_smul_left (0 : ℂ) (0 : E.carrier y) a
+
 @[simp, grind =] lemma act_zero_right {x y : A.Obj} (e : E.carrier y) :
     E.act e (0 : A.Hom x y) = 0 := by simpa using E.act_smul_right (0 : ℂ) e (0 : A.Hom x y)
+
 @[simp, grind =] lemma act_neg_left {x y : A.Obj} (e : E.carrier y) (a : A.Hom x y) :
     E.act (-e) a = -E.act e a := by simpa using E.act_smul_left (-1 : ℂ) e a
+
 @[simp, grind =] lemma act_neg_right {x y : A.Obj} (e : E.carrier y) (a : A.Hom x y) :
     E.act e (-a) = -E.act e a := by simpa using E.act_smul_right (-1 : ℂ) e a
+
 @[simp, grind =] lemma act_sub_left {x y : A.Obj} (e₁ e₂ : E.carrier y) (a : A.Hom x y) :
     E.act (e₁ - e₂) a = E.act e₁ a - E.act e₂ a := by
   rw [sub_eq_add_neg, E.act_add_left, E.act_neg_left, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma act_sub_right {x y : A.Obj} (e : E.carrier y) (a₁ a₂ : A.Hom x y) :
     E.act e (a₁ - a₂) = E.act e a₁ - E.act e a₂ := by
   rw [sub_eq_add_neg, E.act_add_right, E.act_neg_right, ← sub_eq_add_neg]
+
 @[simp, grind =] lemma inner_self_eq_zero_iff {x : A.Obj} {f : E.carrier x} :
     E.inner f f = 0 ↔ f = 0 := ⟨E.inner_self_eq_zero f, fun h ↦ by simp [h]⟩
 
@@ -641,6 +661,7 @@ instance instBot : Bot (HilbertSubmodule E) where
       act_mem := fun _ he ↦ by simp only [Submodule.mem_bot] at he ⊢; simp [he] }
 
 @[simp, grind =] lemma top_sub (x : A.Obj) : (⊤ : HilbertSubmodule E).sub x = ⊤ := rfl
+
 @[simp, grind =] lemma bot_sub (x : A.Obj) : (⊥ : HilbertSubmodule E).sub x = ⊥ := rfl
 
 /-- Closed Hilbert `A`-submodules form a complete lattice. -/

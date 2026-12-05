@@ -74,24 +74,31 @@ noncomputable def rightDualHomEquiv {X Y : C} : (X ⟶ Y) ≃ (Yᘁ ⟶ Xᘁ) wh
     ((TauCeti.rightDualFunctorFullyFaithful C).homEquiv.right_inv g.op.mop)
 
 @[simp] theorem rightDualHomEquiv_apply {X Y : C} (f : X ⟶ Y) : rightDualHomEquiv f = fᘁ := (rfl)
+
 @[simp] theorem rightDualHomEquiv_symm_apply {X Y : C} (g : Yᘁ ⟶ Xᘁ) :
     rightDualHomEquiv.symm g = leftAdjointMate g :=
   (Functor.FullyFaithful.homEquiv_symm_apply (TauCeti.rightDualFunctorFullyFaithful C)
     (g.op.mop : (rightDualFunctor C).obj X ⟶ (rightDualFunctor C).obj Y)).trans
     (TauCeti.rightDualFunctorFullyFaithful_preimage C g.op.mop)
+
 theorem rightDualHomEquiv_id (X : C) : rightDualHomEquiv (𝟙 X) = 𝟙 (Xᘁ : C) := by
   simp [rightAdjointMate_id]
+
 theorem rightDualHomEquiv_comp {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     rightDualHomEquiv (f ≫ g) = rightDualHomEquiv g ≫ rightDualHomEquiv f := by
   simp [comp_rightAdjointMate]
+
 theorem rightDualHomEquiv_symm_id (X : C) :
     rightDualHomEquiv.symm (𝟙 (Xᘁ : C)) = 𝟙 X := by simp [leftAdjointMate_id]
+
 theorem rightDualHomEquiv_symm_comp {X Y Z : C} (f : Zᘁ ⟶ Yᘁ) (g : Yᘁ ⟶ Xᘁ) :
     rightDualHomEquiv.symm (f ≫ g) = rightDualHomEquiv.symm g ≫ rightDualHomEquiv.symm f := by
   simp [comp_leftAdjointMate]
+
 theorem rightDualHomEquiv_symm_rightAdjointMate {X Y : C} (f : X ⟶ Y) :
     rightDualHomEquiv.symm (fᘁ) = f :=
   (rightDualHomEquiv_symm_apply (fᘁ)).trans (leftAdjointMate_rightAdjointMate f)
+
 theorem rightDualHomEquiv_leftAdjointMate {X Y : C} (g : Yᘁ ⟶ Xᘁ) :
     rightDualHomEquiv (leftAdjointMate g) = g :=
   (rightDualHomEquiv_apply _).trans (rightAdjointMate_leftAdjointMate g)
@@ -113,12 +120,15 @@ theorem rightDualFullyFaithful_homTransposition {X Y : C} (f : X ⟶ Y) (g : Y�
 theorem rightDualFunctorCoreMonoidal_ε :
     ε (rightDualFunctor C) = (TauCeti.rightDualUnitIso C).hom.op.mop := by
   rw [TauCeti.rightDualFunctor_ε, TauCeti.rightDualUnitIso_hom]
+
 theorem rightDualFunctorCoreMonoidal_η :
     η (rightDualFunctor C) = (TauCeti.rightDualUnitIso C).inv.op.mop := by
   rw [TauCeti.rightDualFunctor_η, TauCeti.rightDualUnitIso_inv]
+
 theorem rightDualFunctorCoreMonoidal_μ (X Y : C) :
     μ (rightDualFunctor C) X Y = (rightDualTensorIso X Y).hom.op.mop :=
   TauCeti.rightDualFunctor_μ C X Y
+
 theorem rightDualFunctorCoreMonoidal_δ (X Y : C) :
     δ (rightDualFunctor C) X Y = (rightDualTensorIso X Y).inv.op.mop :=
   TauCeti.rightDualFunctor_δ C X Y
@@ -127,14 +137,17 @@ theorem rightDualFunctorCoreMonoidal_δ (X Y : C) :
     rightDualHomEquiv (f ⊗ₘ g) ≫ (rightDualTensorIso X Y).hom =
       (rightDualTensorIso X' Y').hom ≫ (rightDualHomEquiv g ⊗ₘ rightDualHomEquiv f) :=
   TauCeti.rightDualTensorIso_hom_naturality f g
+
 @[reassoc] theorem rightDualHomEquiv_whiskerLeft (X : C) {Y Y' : C} (f : Y ⟶ Y') :
     rightDualHomEquiv (X ◁ f) ≫ (rightDualTensorIso X Y).hom =
       (rightDualTensorIso X Y').hom ≫ (rightDualHomEquiv f ▷ Xᘁ) := by
   simpa using rightDualHomEquiv_tensorHom (𝟙 X) f
+
 @[reassoc] theorem rightDualHomEquiv_whiskerRight {X X' : C} (f : X ⟶ X') (Y : C) :
     rightDualHomEquiv (f ▷ Y) ≫ (rightDualTensorIso X Y).hom =
       (rightDualTensorIso X' Y).hom ≫ (Yᘁ ◁ rightDualHomEquiv f) := by
   simpa using rightDualHomEquiv_tensorHom f (𝟙 Y)
+
 theorem rightDualHomEquiv_double {X Y : C} (f : X ⟶ Y) :
     rightDualHomEquiv (rightDualHomEquiv f) = (TauCeti.doubleRightDualFunctor C).map f := (rfl)
 
@@ -151,6 +164,7 @@ noncomputable def doubleRightDualFunctorFullyFaithful :
     rw [TauCeti.doubleRightDualFunctor_map, ← rightDualHomEquiv_apply, ← rightDualHomEquiv_apply,
       Equiv.symm_apply_apply]
     exact rightDualHomEquiv.symm_apply_apply f
+
 @[simp] theorem doubleRightDualFunctorFullyFaithful_preimage {X Y : C}
     (g : ((Xᘁ : C)ᘁ : C) ⟶ ((Yᘁ : C)ᘁ : C)) :
     (doubleRightDualFunctorFullyFaithful (C := C)).preimage g =
@@ -169,6 +183,7 @@ noncomputable def rightDualEndAntiEquiv (X : C) : End X ≃* (End (Xᘁ : C))ᵐ
 
 @[simp] theorem rightDualEndAntiEquiv_apply_unop_asHom (X : C) (f : End X) :
     (rightDualEndAntiEquiv X f).unop.asHom = f.asHomᘁ := (rfl)
+
 @[simp] theorem rightDualEndAntiEquiv_symm_apply_asHom (X : C) (g : (End (Xᘁ : C))ᵐᵒᵖ) :
     ((rightDualEndAntiEquiv X).symm g).asHom = leftAdjointMate g.unop.asHom :=
   rightDualHomEquiv_symm_apply g.unop.asHom
@@ -184,10 +199,12 @@ noncomputable def doubleRightDualEndEquiv (X : C) :
 
 @[simp] theorem doubleRightDualEndEquiv_apply_asHom (X : C) (f : End X) :
     (doubleRightDualEndEquiv X f).asHom = f.asHomᘁᘁ := (rfl)
+
 @[simp] theorem doubleRightDualEndEquiv_symm_apply_asHom (X : C) (g : End ((Xᘁ : C)ᘁ : C)) :
     ((doubleRightDualEndEquiv X).symm g).asHom =
       leftAdjointMate (Y := Xᘁ) (X := Xᘁ) (leftAdjointMate g.asHom) :=
   doubleRightDualFunctorFullyFaithful_preimage g.asHom
+
 theorem doubleRightDualEndEquiv_eq_rightDualEndAntiEquiv (X : C) (f : End X) :
     (doubleRightDualEndEquiv X f).asHom =
       (rightDualEndAntiEquiv (Xᘁ : C) (rightDualEndAntiEquiv X f).unop).unop.asHom := (rfl)
@@ -212,6 +229,7 @@ theorem rightDualUnitIso_conj_scalar (a : 𝟙_ C ⟶ 𝟙_ C) :
     _ = rightMate p p a := by rw [← comp_rightMate, ← comp_rightMate]; simp
     _ = _ := (@TauCeti.rightAdjointMate_eq_rightMate C _ _ (𝟙_ C) (𝟙_ C)
           (RightRigidCategory.rightDual (𝟙_ C)) (RightRigidCategory.rightDual (𝟙_ C)) a).symm
+
 theorem rightDualUnitIso_conj_scalar_eq_rightDualFunctor_map (a : 𝟙_ C ⟶ 𝟙_ C) :
     (TauCeti.rightDualUnitIso C).hom ≫ a ≫ (TauCeti.rightDualUnitIso C).inv =
       ((rightDualFunctor C).map a).unmop.unop := rightDualUnitIso_conj_scalar a
@@ -240,6 +258,7 @@ theorem rightDualUnitIso_conj_scalar_eq_rightDualFunctor_map (a : 𝟙_ C ⟶ �
   change a ≫ u.inv ≫ p₁.rightMate p u.hom = (u.inv ≫ p₁.rightMate p u.hom) ≫ p₁.rightMate p₁ a₁
   rw [← Category.assoc, (by simp [a₁] : a ≫ u.inv = u.inv ≫ a₁), Category.assoc, ha₁, hmate,
     ← Category.assoc, ← ha₁]
+
 theorem ε_comp_doubleRightDual_map_comp_η (a : 𝟙_ C ⟶ 𝟙_ C) :
     ε (TauCeti.doubleRightDualFunctor C) ≫ (TauCeti.doubleRightDualFunctor C).map a ≫
         η (TauCeti.doubleRightDualFunctor C) = a := by
@@ -272,8 +291,10 @@ def endSemiring (X : C) : Semiring (End X) :=
     right_distrib f g h := End.ext (SumCategory.comp_add h.asHom f.asHom g.asHom) }
 
 theorem endSemiring_zero_asHom (X : C) : let _ := endSemiring X; (0 : End X).asHom = 0 := (rfl)
+
 theorem endSemiring_add_asHom (X : C) (f g : End X) :
     let _ := endSemiring X; (f + g).asHom = f.asHom + g.asHom := (rfl)
+
 theorem endSemiring_nsmul_asHom (X : C) (n : ℕ) (f : End X) :
     let _ := endSemiring X; (n • f).asHom = n • f.asHom := (rfl)
 
@@ -283,15 +304,18 @@ variable [MonoidalCategory C] [MonoidalSumCategory C]
     ((0 : X ⟶ Y)ᘁ) = 0 := ExactPairing.rightHom_ext (X := X) (by
   rw [rightAdjointMate_comp_evaluation, MonoidalSumCategory.whiskerLeft_zero,
     MonoidalSumCategory.zero_whiskerRight, SumCategory.zero_comp, SumCategory.zero_comp])
+
 @[simp] theorem rightAdjointMate_add {X Y : C} [HasRightDual X] [HasRightDual Y] (f g : X ⟶ Y) :
     ((f + g)ᘁ) = fᘁ + gᘁ := ExactPairing.rightHom_ext (X := X) (by
   rw [rightAdjointMate_comp_evaluation, MonoidalSumCategory.whiskerLeft_add, SumCategory.add_comp,
     ← rightAdjointMate_comp_evaluation, ← rightAdjointMate_comp_evaluation, ← SumCategory.add_comp,
     ← MonoidalSumCategory.add_whiskerRight])
+
 @[simp] theorem leftAdjointMate_zero (X Y : C) [HasLeftDual X] [HasLeftDual Y] :
     (ᘁ(0 : X ⟶ Y)) = 0 := ExactPairing.leftDualHom_ext (Y := X) (by
   rw [leftAdjointMate_comp_evaluation, MonoidalSumCategory.whiskerLeft_zero,
     MonoidalSumCategory.zero_whiskerRight, SumCategory.zero_comp, SumCategory.zero_comp])
+
 @[simp] theorem leftAdjointMate_add {X Y : C} [HasLeftDual X] [HasLeftDual Y] (f g : X ⟶ Y) :
     (ᘁ(f + g)) = (ᘁf : (ᘁY : C) ⟶ ᘁX) + (ᘁg : (ᘁY : C) ⟶ ᘁX) :=
   ExactPairing.leftDualHom_ext (Y := X) (by
@@ -314,8 +338,10 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [RightRigidCategory 
 /-- Additive equivalence `(X ⟶ Y) ≃+ (Yᘁ ⟶ Xᘁ)`. -/
 noncomputable def rightDualHomAddEquiv {X Y : C} : (X ⟶ Y) ≃+ (Yᘁ ⟶ Xᘁ) where
   toEquiv := rightDualHomEquiv; map_add' f g := rightAdjointMate_add f g
+
 @[simp] theorem rightDualHomAddEquiv_apply {X Y : C} (f : X ⟶ Y) :
     rightDualHomAddEquiv f = fᘁ := (rfl)
+
 @[simp] theorem rightDualHomAddEquiv_symm_apply {X Y : C} (g : Yᘁ ⟶ Xᘁ) :
     rightDualHomAddEquiv.symm g = leftAdjointMate g := rightDualHomEquiv_symm_apply g
 
@@ -335,9 +361,11 @@ noncomputable def doubleRightDualEndRingEquiv (X : C) :
   let _ := endSemiring X; let _ := endSemiring ((TauCeti.doubleRightDualFunctor C).obj X)
   { doubleRightDualEndEquiv X with
     map_add' f g := by ext; exact doubleRightDualFunctor_map_add f.asHom g.asHom }
+
 theorem doubleRightDualEndRingEquiv_apply_asHom (X : C) (f : End X) :
     let _ := endSemiring X; let _ := endSemiring ((TauCeti.doubleRightDualFunctor C).obj X)
     (doubleRightDualEndRingEquiv X f).asHom = f.asHomᘁᘁ := (rfl)
+
 theorem doubleRightDualEndRingEquiv_symm_apply_asHom (X : C) (g : End ((Xᘁ : C)ᘁ : C)) :
     let _ := endSemiring X; let _ := endSemiring ((TauCeti.doubleRightDualFunctor C).obj X)
     ((doubleRightDualEndRingEquiv X).symm g).asHom =
@@ -377,6 +405,7 @@ noncomputable scoped instance instBraidedDoubleRightDualFunctor :
     dsimp only [Functor.id_map] at hnat
     rw [hnat, ← drinfeldNatIso_braiding Y X, ← Category.assoc,
       ← BraidedCategory.braiding_naturality, Category.assoc]
+
 theorem doubleRightDualFunctor_braided_tensor (X Y : C) :
     μ (TauCeti.doubleRightDualFunctor C) X Y ≫
         (TauCeti.doubleRightDualFunctor C).map (β_ X Y).hom =
@@ -459,6 +488,7 @@ theorem balancedTwist_doubleRightDualMate (X : C) [TauCeti.BalancedCategory C] :
   rw [← cancel_epi (TauCeti.drinfeldIso X).hom, ← TauCeti.drinfeldIso_hom_naturality]
   simpa only [Functor.id_obj, Functor.id_map] using
     (TauCeti.BalancedCategory.twist.hom.naturality (TauCeti.drinfeldIso X).hom).symm
+
 @[simp] theorem balancedTwist_inv_doubleRightDualMate (X : C) [TauCeti.BalancedCategory C] :
     (TauCeti.BalancedCategory.twist.inv.app X)ᘁᘁ =
       TauCeti.BalancedCategory.twist.inv.app ((Xᘁ : C)ᘁ : C) := by
@@ -635,11 +665,14 @@ noncomputable def dualEndRingEquiv :
       right_inv := fun d ↦ by ext <;> rfl }
     (fun _ _ ↦ TrivSqZeroExt.ext (End.ext rfl) (End.ext (add_comm _ _)))
     (fun _ _ ↦ by ext <;> rfl)
+
 @[simp] theorem dualEndRingEquiv_eps :
     dualEndRingEquiv C (End.of (DualCategory.eps C)) = DualNumber.eps := by ext <;> rfl
+
 theorem fstHom_comp_dualEndRingEquiv :
     (TrivSqZeroExt.fstHom (End (𝟙_ C)) (End (𝟙_ C)) (End (𝟙_ C))).toRingHom.comp
         (dualEndRingEquiv C).toRingHom = fstEndRingHom C := by ext f; rfl
+
 theorem fstEndRingHom_comp_dualEndRingEquiv_symm :
     (fstEndRingHom C).comp (dualEndRingEquiv C).symm.toRingHom =
       (TrivSqZeroExt.fstHom (End (𝟙_ C)) (End (𝟙_ C)) (End (𝟙_ C))).toRingHom := by ext d <;> rfl
@@ -665,10 +698,13 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [∀ X Y : C, AddCom
 
 @[simp] theorem fstEndRingHom_apply_asHom (f : End (𝟙_ (DualCategory C))) :
     (fstEndRingHom C f).asHom = (DualCategory.fstFunctor C).map f.asHom := (rfl)
+
 @[simp] theorem dualEndRingEquiv_apply_fst (f : End (𝟙_ (DualCategory C))) :
     (dualEndRingEquiv C f).fst = End.of f.asHom.fst := (rfl)
+
 @[simp] theorem dualEndRingEquiv_apply_snd (f : End (𝟙_ (DualCategory C))) :
     (dualEndRingEquiv C f).snd = End.of f.asHom.snd := (rfl)
+
 @[simp] theorem dualEndRingEquiv_symm_apply_asHom (d : DualNumber (End (𝟙_ C))) :
     ((dualEndRingEquiv C).symm d).asHom = ⟨d.fst.asHom, d.snd.asHom⟩ := (rfl)
 
@@ -680,19 +716,23 @@ def catDerivationToScalarRigDerivation (D : CatDerivation C) : RigDerivation (En
   leibniz' a b := by
     ext; change D.deriv (b.asHom ≫ a.asHom) = D.deriv b.asHom ≫ a.asHom + b.asHom ≫ D.deriv a.asHom
     rw [D.map_comp, add_comm]
+
 @[simp] theorem catDerivationToScalarRigDerivation_apply_asHom (D : CatDerivation C)
     (a : End (𝟙_ C)) : (catDerivationToScalarRigDerivation D a).asHom = D.deriv a.asHom := (rfl)
+
 @[simp] theorem rigDerivation_dualSection_equiv_apply_asHom (d : RigDerivation (End (𝟙_ C)))
     (a : End (𝟙_ C)) :
     ((rigDerivationDualSectionEquiv C d).1 a).asHom =
       ⟨(d.toDualRingHom a).fst.asHom, (d.toDualRingHom a).snd.asHom⟩ := by
   dsimp only [rigDerivationDualSectionEquiv, Equiv.trans_apply,
     RigDerivation.equivDualSection_apply]; rfl
+
 @[simp] theorem rigDerivation_dualSection_equiv_symm_apply
     (q : { φ : End (𝟙_ C) →+* End (𝟙_ (DualCategory C)) //
         (fstEndRingHom C).comp φ = RingHom.id _ }) (a : End (𝟙_ C)) :
     ((rigDerivationDualSectionEquiv C).symm q a) = End.of (q.1 a).asHom.snd :=
   (RigDerivation.equivDualSection_symm_apply (S := End (𝟙_ C)) _ a).trans rfl
+
 theorem rigDerivation_dualSection_equiv_catDerivation (D : CatDerivation C) (a : End (𝟙_ C)) :
     ((rigDerivationDualSectionEquiv C (catDerivationToScalarRigDerivation D)).1 a).asHom =
       (CatDerivation.equivDualFunctor D).mapHom a.asHom := by ext <;> simp
@@ -713,8 +753,10 @@ def rigDerivationEquivOfRingEquiv (e : S ≃+* T) : RigDerivation S ≃ RigDeriv
       map_one' := by simp, leibniz' := fun _ _ ↦ by simp [RigDerivation.map_mul] }
   left_inv d := by ext s; change e.symm (e (d (e.symm (e s)))) = d s; simp
   right_inv d := by ext t; change e (e.symm (d (e (e.symm t)))) = d t; simp
+
 @[simp] theorem rigDerivationEquivOfRingEquiv_apply (e : S ≃+* T) (d : RigDerivation S) (t : T) :
     rigDerivationEquivOfRingEquiv e d t = e (d (e.symm t)) := (rfl)
+
 @[simp] theorem rigDerivationEquivOfRingEquiv_symm_apply (e : S ≃+* T) (d : RigDerivation T)
     (s : S) : (rigDerivationEquivOfRingEquiv e).symm d s = e.symm (d (e s)) := (rfl)
 
@@ -725,15 +767,20 @@ noncomputable def dualNumberMapRingHom (f : S →+* T) : DualNumber S →+* Dual
   map_mul' _ _ := by apply TrivSqZeroExt.ext <;> simp
   map_zero' := by apply TrivSqZeroExt.ext <;> simp
   map_add' _ _ := by apply TrivSqZeroExt.ext <;> simp
+
 @[simp] theorem dualNumberMapRingHom_fst (f : S →+* T) (x : DualNumber S) :
     (dualNumberMapRingHom f x).fst = f x.fst := by simp [dualNumberMapRingHom]
+
 @[simp] theorem dualNumberMapRingHom_snd (f : S →+* T) (x : DualNumber S) :
     (dualNumberMapRingHom f x).snd = f x.snd := by simp [dualNumberMapRingHom]
+
 @[simp] theorem rigDerivation_map_neg {R : Type*} [CommRing R] (d : RigDerivation R) (a : R) :
     d (-a) = -d a := eq_neg_of_add_eq_zero_left (by rw [← d.map_add, neg_add_cancel, d.map_zero])
+
 @[simp] theorem rigDerivation_map_sub {R : Type*} [CommRing R] (d : RigDerivation R) (a b : R) :
     d (a - b) = d a - d b := by
   rw [sub_eq_add_neg, d.map_add, rigDerivation_map_neg, ← sub_eq_add_neg]
+
 theorem grothendieck_dualSection_fst (φ : S →+* DualNumber S)
     (hφ : (TrivSqZeroExt.fstHom S S S : DualNumber S →+* S).comp φ = RingHom.id S) :
     (TrivSqZeroExt.fstHom (Algebra.GrothendieckAddGroup S) (Algebra.GrothendieckAddGroup S)
@@ -757,6 +804,7 @@ noncomputable def rigDerivationToGrothendieck (d : RigDerivation S) :
     ((dualNumberMapRingHom Algebra.GrothendieckAddGroup.ofRingHom).comp d.toDualRingHom))
     (grothendieck_dualSection_fst d.toDualRingHom
       (RingHom.ext fun a ↦ RigDerivation.fst_toDualRingHom d a))
+
 theorem rigDerivationToGrothendieck_apply_of (d : RigDerivation S) (a : S) :
     rigDerivationToGrothendieck d (Algebra.GrothendieckAddGroup.of a) =
       Algebra.GrothendieckAddGroup.of (d a) := by
@@ -764,12 +812,14 @@ theorem rigDerivationToGrothendieck_apply_of (d : RigDerivation S) (a : S) :
     Algebra.GrothendieckAddGroup.liftRingHom_apply_of, RingHom.comp_apply,
     dualNumberMapRingHom_snd, Algebra.GrothendieckAddGroup.ofRingHom_apply,
     RigDerivation.snd_toDualRingHom]
+
 theorem rigDerivationToGrothendieck_apply_sub (d : RigDerivation S) (a b : S) :
     rigDerivationToGrothendieck d
         (Algebra.GrothendieckAddGroup.of a - Algebra.GrothendieckAddGroup.of b) =
       Algebra.GrothendieckAddGroup.of (d a) - Algebra.GrothendieckAddGroup.of (d b) := by
   rw [rigDerivation_map_sub, rigDerivationToGrothendieck_apply_of,
     rigDerivationToGrothendieck_apply_of]
+
 theorem rigDerivationToGrothendieck_toDualRingHom (d : RigDerivation S) :
     (rigDerivationToGrothendieck d).toDualRingHom =
       Algebra.GrothendieckAddGroup.liftRingHom
@@ -791,6 +841,7 @@ theorem rigDerivationToGrothendieck_unique (d : RigDerivation S)
     D = rigDerivationToGrothendieck d := by
   ext x; obtain ⟨a, b, rfl⟩ := Algebra.GrothendieckAddGroup.exists_eq_sub_of x
   rw [rigDerivation_map_sub, rigDerivationToGrothendieck_apply_sub, hD, hD]
+
 theorem rigDerivationToGrothendieck_ofDualSection (φ : S →+* DualNumber S)
     (hφ : (TrivSqZeroExt.fstHom S S S : DualNumber S →+* S).comp φ = RingHom.id S) :
     rigDerivationToGrothendieck (RigDerivation.ofDualSection φ hφ) =
@@ -822,18 +873,21 @@ noncomputable def grothendieckRingEquivOfRingEquiv (e : S ≃+* T) :
     left_inv := grothendieck_lift_comp_of e.toRingHom e.symm.toRingHom e.symm_apply_apply
     right_inv := grothendieck_lift_comp_of e.symm.toRingHom e.toRingHom e.apply_symm_apply
     map_mul' := toHom.map_mul, map_add' := toHom.map_add }
+
 theorem grothendieckRingEquivOfRingEquiv_of (e : S ≃+* T) (a : S) :
     grothendieckRingEquivOfRingEquiv e (Algebra.GrothendieckAddGroup.of a) =
       Algebra.GrothendieckAddGroup.of (e a) := by
   change Algebra.GrothendieckAddGroup.liftRingHom _ (Algebra.GrothendieckAddGroup.of a) = _
   rw [Algebra.GrothendieckAddGroup.liftRingHom_apply_of, RingHom.comp_apply,
     Algebra.GrothendieckAddGroup.ofRingHom_apply]; rfl
+
 theorem grothendieckRingEquivOfRingEquiv_symm_of (e : S ≃+* T) (b : T) :
     (grothendieckRingEquivOfRingEquiv e).symm (Algebra.GrothendieckAddGroup.of b) =
       Algebra.GrothendieckAddGroup.of (e.symm b) := by
   change Algebra.GrothendieckAddGroup.liftRingHom _ (Algebra.GrothendieckAddGroup.of b) = _
   rw [Algebra.GrothendieckAddGroup.liftRingHom_apply_of, RingHom.comp_apply,
     Algebra.GrothendieckAddGroup.ofRingHom_apply]; rfl
+
 theorem rigDerivationToGrothendieck_natural (e : S ≃+* T) (d : RigDerivation S) :
     rigDerivationEquivOfRingEquiv (grothendieckRingEquivOfRingEquiv e)
         (rigDerivationToGrothendieck d) =
@@ -865,9 +919,11 @@ noncomputable def doubleRightDualScalarRingEquiv :
     End (𝟙_ C) ≃+* End ((TauCeti.doubleRightDualFunctor C).obj (𝟙_ C)) :=
   { doubleRightDualEndEquiv (𝟙_ C) with
     map_add' f g := by ext; exact doubleRightDualFunctor_map_add f.asHom g.asHom }
+
 @[simp] theorem doubleRightDualScalarRingEquiv_apply_asHom (a : End (𝟙_ C)) :
     (doubleRightDualScalarRingEquiv C a).asHom =
       (TauCeti.doubleRightDualFunctor C).map a.asHom := (rfl)
+
 theorem doubleRightDualScalarRingEquiv_conj_ε (a : End (𝟙_ C)) :
     ε (TauCeti.doubleRightDualFunctor C) ≫ (doubleRightDualScalarRingEquiv C a).asHom ≫
         η (TauCeti.doubleRightDualFunctor C) = a.asHom :=
@@ -886,6 +942,7 @@ noncomputable def doubleRightDualGrothendieckRigDerivationTransport :
         (End ((TauCeti.doubleRightDualFunctor C).obj (𝟙_ C)))) :=
   rigDerivationEquivOfRingEquiv
     (grothendieckRingEquivOfRingEquiv (doubleRightDualScalarRingEquiv C))
+
 theorem doubleRightDual_grothendieck_comm (d : RigDerivation (End (𝟙_ C))) :
     doubleRightDualGrothendieckRigDerivationTransport C (rigDerivationToGrothendieck d) =
       rigDerivationToGrothendieck (doubleRightDualRigDerivationTransport C d) :=
@@ -1019,6 +1076,7 @@ noncomputable def catDerivationMonoidalEquivTransport
       simp only [Δ.map_comp, hδ, hη, CatDerivation.map_whiskerLeft,
         CatDerivation.map_rightUnitor_hom, MonoidalSumCategory.whiskerLeft_zero,
         SumCategory.zero_comp, SumCategory.comp_zero, add_zero, hF0] }
+
 @[simp] theorem catDerivationMonoidalEquivTransport_deriv
     (e : C ≌ D) [e.functor.Monoidal] [e.inverse.Monoidal] [e.IsMonoidal]
     (hF0 : ∀ {X Y : C}, e.functor.map (0 : X ⟶ Y) = 0)
@@ -1061,6 +1119,7 @@ noncomputable def catDerivationDoubleRightDualTransport (Δ : CatDerivation C)
   catDerivationMonoidalEquivTransport (TauCeti.doubleRightDualEquivalence C)
     doubleRightDualFunctor_map_zero doubleRightDualFunctor_map_add
     doubleLeftDualFunctor_map_zero doubleLeftDualFunctor_map_add Δ hε hμ
+
 @[simp] theorem catDerivationDoubleRightDualTransport_deriv (Δ : CatDerivation C)
     (hε : Δ.deriv (ε (TauCeti.doubleLeftDualFunctor C)) = 0)
     (hμ : ∀ X Y : C, Δ.deriv (μ (TauCeti.doubleLeftDualFunctor C) X Y) = 0)

@@ -477,8 +477,10 @@ namespace StrongSemilatticeSkewBrace
 private lemma bin_heq {Y : Type*} {A : Y → Type*} (op : ∀ α, A α → A α → A α) {α β : Y}
     (h : α = β) {a₁ a₂ : A α} {b₁ b₂ : A β} (h₁ : HEq a₁ b₁) (h₂ : HEq a₂ b₂) :
     HEq (op α a₁ a₂) (op β b₁ b₂) := by subst h; cases h₁; cases h₂; rfl
+
 private lemma un_heq {Y : Type*} {A : Y → Type*} (op : ∀ α, A α → A α) {α β : Y} (h : α = β)
     {a : A α} {b : A β} (h₁ : HEq a b) : HEq (op α a) (op β b) := by subst h; cases h₁; rfl
+
 private lemma const_heq {Y : Type*} {A : Y → Type*} (c : ∀ α, A α) {α β : Y} (h : α = β) :
     HEq (c α) (c β) := by subst h; rfl
 

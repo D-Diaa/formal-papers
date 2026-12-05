@@ -64,25 +64,31 @@ variable {K X : Type*}
 
 /-- The *sweepout supremum* `TauCeti.sweepoutSup φ γ := sSup (Set.range (φ ∘ γ))`. -/
 noncomputable def sweepoutSup (φ : X → ℝ) (γ : K → X) : ℝ := sSup (range (φ ∘ γ))
+
 theorem sweepoutSup_def (φ : X → ℝ) (γ : K → X) : sweepoutSup φ γ = sSup (range (φ ∘ γ)) := rfl
 
 /-- Indexed-supremum representation `TauCeti.sweepoutSup φ γ = ⨆ t, φ (γ t)`. -/
 theorem sweepoutSup_eq_iSup (φ : X → ℝ) (γ : K → X) : sweepoutSup φ γ = ⨆ t : K, φ (γ t) :=
   sSup_range.symm
+
 /-- Every slice energy `φ (γ t)` is at most `sweepoutSup φ γ` when `φ ∘ γ` is bounded above. -/
 theorem le_sweepoutSup {φ : X → ℝ} {γ : K → X} (hbdd : BddAbove (range (φ ∘ γ))) (t : K) :
     φ (γ t) ≤ sweepoutSup φ γ := le_csSup hbdd (mem_range_self t)
+
 /-- On nonempty `K`, `sweepoutSup φ γ ≤ c` whenever `φ (γ t) ≤ c` for all `t : K`. -/
 theorem sweepoutSup_le [Nonempty K] {φ : X → ℝ} {γ : K → X} {c : ℝ} (h : ∀ t : K, φ (γ t) ≤ c) :
     sweepoutSup φ γ ≤ c := csSup_le (range_nonempty (φ ∘ γ)) (forall_mem_range.mpr h)
+
 /-- Universal upper-bound characterization of `TauCeti.sweepoutSup` on nonempty `K`. -/
 theorem sweepoutSup_le_iff [Nonempty K] {φ : X → ℝ} {γ : K → X} (hbdd : BddAbove (range (φ ∘ γ)))
     {c : ℝ} : sweepoutSup φ γ ≤ c ↔ ∀ t : K, φ (γ t) ≤ c :=
   ⟨fun h t ↦ (le_sweepoutSup hbdd t).trans h, sweepoutSup_le⟩
+
 @[simp] theorem sweepoutSup_const [Nonempty K] (φ : X → ℝ) (x : X) :
     sweepoutSup φ (fun _ : K ↦ x) = φ x := by
   let ⟨t₀⟩ := ‹Nonempty K›; exact le_antisymm (sweepoutSup_le fun _ ↦ le_rfl)
     (le_sweepoutSup (φ := φ) (γ := fun _ : K ↦ x) ⟨φ x, forall_mem_range.mpr fun _ ↦ le_rfl⟩ t₀)
+
 @[simp] theorem sweepoutSup_const_left [Nonempty K] (c : ℝ) (γ : K → X) :
     sweepoutSup (fun _ : X ↦ c) γ = c := by
   let ⟨t₀⟩ := ‹Nonempty K›; exact le_antisymm (sweepoutSup_le fun _ ↦ le_rfl)
@@ -90,19 +96,23 @@ theorem sweepoutSup_le_iff [Nonempty K] {φ : X → ℝ} {γ : K → X} (hbdd : 
 
 /-- The *min-max width* `TauCeti.minMaxWidth φ P := sInf (TauCeti.sweepoutSup φ '' P)`. -/
 noncomputable def minMaxWidth (φ : X → ℝ) (P : Set (K → X)) : ℝ := sInf (sweepoutSup φ '' P)
+
 theorem minMaxWidth_def (φ : X → ℝ) (P : Set (K → X)) :
     minMaxWidth φ P = sInf (sweepoutSup φ '' P) := rfl
 
 @[simp, grind =] theorem minMaxWidth_singleton (φ : X → ℝ) (γ : K → X) :
     minMaxWidth φ {γ} = sweepoutSup φ γ := by rw [minMaxWidth_def, image_singleton, csInf_singleton]
+
 /-- Every `γ ∈ P` bounds `minMaxWidth φ P` from above when `sweepoutSup φ '' P` is bounded below. -/
 theorem minMaxWidth_le_sweepoutSup {φ : X → ℝ} {P : Set (K → X)} {γ : K → X} (hγ : γ ∈ P)
     (hbdd : BddBelow (sweepoutSup φ '' P)) : minMaxWidth φ P ≤ sweepoutSup φ γ :=
   csInf_le hbdd (mem_image_of_mem _ hγ)
+
 /-- On nonempty `P`, `c ≤ minMaxWidth φ P` whenever `c ≤ sweepoutSup φ γ` for all `γ ∈ P`. -/
 theorem le_minMaxWidth {φ : X → ℝ} {P : Set (K → X)} (hP : P.Nonempty) {c : ℝ}
     (h : ∀ γ ∈ P, c ≤ sweepoutSup φ γ) : c ≤ minMaxWidth φ P :=
   le_csInf (hP.image _) (forall_mem_image.mpr h)
+
 /-- Lower-bound characterization of `TauCeti.minMaxWidth` on nonempty bounded-below `P`. -/
 theorem le_minMaxWidth_iff {φ : X → ℝ} {P : Set (K → X)} (hP : P.Nonempty)
     (hbdd : BddBelow (sweepoutSup φ '' P)) {c : ℝ} :
@@ -168,13 +178,17 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Continuous paths `γ : C(Set.Icc (0 : ℝ) 1, X)` satisfying `γ 0 = x₀` and `γ 1 = x₁`. -/
 def mountainPassPaths (x₀ x₁ : X) : Set C(Icc (0 : ℝ) 1, X) :=
   {γ | γ ⟨0, by simp⟩ = x₀ ∧ γ ⟨1, by simp⟩ = x₁}
+
 theorem mountainPassPaths_def (x₀ x₁ : X) : mountainPassPaths x₀ x₁ =
     {γ : C(Icc (0 : ℝ) 1, X) | γ ⟨0, by simp⟩ = x₀ ∧ γ ⟨1, by simp⟩ = x₁} := rfl
+
 @[simp, grind =] theorem mem_mountainPassPaths_iff {x₀ x₁ : X} {γ : C(Icc (0 : ℝ) 1, X)} :
     γ ∈ mountainPassPaths x₀ x₁ ↔ γ ⟨0, by simp⟩ = x₀ ∧ γ ⟨1, by simp⟩ = x₁ := Iff.rfl
+
 /-- The constant path at `x` belongs to `TauCeti.mountainPassPaths x x`. -/
 theorem const_mem_mountainPassPaths (x : X) :
     ContinuousMap.const (Icc (0 : ℝ) 1) x ∈ mountainPassPaths x x := ⟨rfl, rfl⟩
+
 /-- In a Hausdorff space `X`, `mountainPassPaths x₀ x₁` is closed in `C(Set.Icc (0 : ℝ) 1, X)`. -/
 theorem isClosed_mountainPassPaths [T2Space X] (x₀ x₁ : X) : IsClosed (mountainPassPaths x₀ x₁) :=
   (isClosed_eq (continuous_eval_const _) continuous_const).inter
@@ -198,6 +212,7 @@ theorem bddBelow_image_sweepoutSup_mountainPassPaths {φ : X → ℝ} (hφ : Con
 /-- The *mountain-pass min-max value* `TauCeti.mountainPassLevel φ x₀ x₁`. -/
 noncomputable def mountainPassLevel (φ : X → ℝ) (x₀ x₁ : X) : ℝ :=
   sInf ((fun γ : C(Icc (0 : ℝ) 1, X) ↦ sweepoutSup φ γ) '' mountainPassPaths x₀ x₁)
+
 theorem mountainPassLevel_def (φ : X → ℝ) (x₀ x₁ : X) : mountainPassLevel φ x₀ x₁ =
     sInf ((fun γ : C(Icc (0 : ℝ) 1, X) ↦ sweepoutSup φ γ) '' mountainPassPaths x₀ x₁) := rfl
 
@@ -206,6 +221,7 @@ theorem mountainPassLevel_eq_minMaxWidth (φ : X → ℝ) (x₀ x₁ : X) :
     mountainPassLevel φ x₀ x₁ = minMaxWidth φ
       (((↑) : C(Icc (0 : ℝ) 1, X) → Icc (0 : ℝ) 1 → X) '' mountainPassPaths x₀ x₁) := by
   rw [mountainPassLevel_def, minMaxWidth_def, image_image]
+
 /-- Pathwise upper bound `mountainPassLevel φ x₀ x₁ ≤ sweepoutSup φ γ` for continuous `φ`. -/
 theorem mountainPassLevel_le_sweepoutSup {φ : X → ℝ} (hφ : Continuous φ) {x₀ x₁ : X}
     {γ : C(Icc (0 : ℝ) 1, X)} (hγ : γ ∈ mountainPassPaths x₀ x₁) :
@@ -377,22 +393,27 @@ def mountainPassSegment (x₀ x₁ : E) : C(Icc (0 : ℝ) 1, E) where
   toFun t := (1 - (t : ℝ)) • x₀ + (t : ℝ) • x₁
   continuous_toFun := ((continuous_const.sub continuous_subtype_val).smul continuous_const).add
     (continuous_subtype_val.smul continuous_const)
+
 theorem mountainPassSegment_def (x₀ x₁ : E) : mountainPassSegment x₀ x₁ =
     ⟨fun t : Icc (0 : ℝ) 1 ↦ (1 - (t : ℝ)) • x₀ + (t : ℝ) • x₁,
       ((continuous_const.sub continuous_subtype_val).smul continuous_const).add
         (continuous_subtype_val.smul continuous_const)⟩ := rfl
+
 @[simp, grind =] theorem mountainPassSegment_apply (x₀ x₁ : E) (t : Icc (0 : ℝ) 1) :
     mountainPassSegment x₀ x₁ t = (1 - (t : ℝ)) • x₀ + (t : ℝ) • x₁ := rfl
 
 /-- At `t = 0`, `mountainPassSegment x₀ x₁` evaluates to `x₀`. -/
 theorem mountainPassSegment_zero (x₀ x₁ : E) :
     mountainPassSegment x₀ x₁ ⟨0, by simp⟩ = x₀ := by simp
+
 /-- At `t = 1`, `mountainPassSegment x₀ x₁` evaluates to `x₁`. -/
 theorem mountainPassSegment_one (x₀ x₁ : E) :
     mountainPassSegment x₀ x₁ ⟨1, by simp⟩ = x₁ := by simp
+
 /-- The affine segment `mountainPassSegment x₀ x₁` belongs to `mountainPassPaths x₀ x₁`. -/
 theorem mountainPassSegment_mem_mountainPassPaths (x₀ x₁ : E) :
     mountainPassSegment x₀ x₁ ∈ mountainPassPaths x₀ x₁ := by simp
+
 /-- On any real normed space `E`, `mountainPassPaths x₀ x₁` is nonempty. -/
 theorem mountainPassPaths_nonempty (x₀ x₁ : E) : (mountainPassPaths x₀ x₁).Nonempty :=
   ⟨mountainPassSegment x₀ x₁, mountainPassSegment_mem_mountainPassPaths x₀ x₁⟩
@@ -402,6 +423,7 @@ theorem max_le_mountainPassLevel {φ : E → ℝ} (hφ : Continuous φ) (x₀ x�
     max (φ x₀) (φ x₁) ≤ mountainPassLevel φ x₀ x₁ :=
   le_csInf ((mountainPassPaths_nonempty x₀ x₁).image _)
     (forall_mem_image.mpr fun _ hγ ↦ max_le_sweepoutSup_of_mem_mountainPassPaths hφ hγ)
+
 /-- Segment upper bound `mountainPassLevel φ x₀ x₁ ≤ sweepoutSup φ (mountainPassSegment x₀ x₁)`. -/
 theorem mountainPassLevel_le_sweepoutSup_segment {φ : E → ℝ} (hφ : Continuous φ) (x₀ x₁ : E) :
     mountainPassLevel φ x₀ x₁ ≤ sweepoutSup φ (mountainPassSegment x₀ x₁) :=
@@ -679,18 +701,26 @@ end MountainPassTheorem
 section MountainPassWitnesses
 /-- Planar double-well saddle potential `φ(x, y) = (x² - 1)² + y²` on `EuclideanSpace ℝ (Fin 2)`. -/
 def doubleWellPotential (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (x 0 ^ 2 - 1) ^ 2 + x 1 ^ 2
+
 @[simp, grind =] theorem doubleWellPotential_apply (x : EuclideanSpace ℝ (Fin 2)) :
     doubleWellPotential x = (x 0 ^ 2 - 1) ^ 2 + x 1 ^ 2 := rfl
 
 /-- Left global-minimum well `(-1, 0)` of `TauCeti.doubleWellPotential`. -/
 noncomputable def doubleWellLeft : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, 0]
+
 theorem doubleWellLeft_def : doubleWellLeft = WithLp.toLp 2 ![-1, 0] := rfl
+
 @[simp, grind =] theorem doubleWellLeft_zero : doubleWellLeft 0 = -1 := rfl
+
 @[simp, grind =] theorem doubleWellLeft_one : doubleWellLeft 1 = 0 := rfl
+
 /-- Right global-minimum well `(1, 0)` of `TauCeti.doubleWellPotential`. -/
 noncomputable def doubleWellRight : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+
 theorem doubleWellRight_def : doubleWellRight = WithLp.toLp 2 ![1, 0] := rfl
+
 @[simp, grind =] theorem doubleWellRight_zero : doubleWellRight 0 = 1 := rfl
+
 @[simp, grind =] theorem doubleWellRight_one : doubleWellRight 1 = 0 := rfl
 
 /-- `TauCeti.doubleWellPotential` is smooth (`C^∞`) on `EuclideanSpace ℝ (Fin 2)`. -/
@@ -711,8 +741,10 @@ theorem isPalaisSmale_doubleWellPotential : IsPalaisSmale doubleWellPotential :=
 
 /-- Endpoint and saddle values of `TauCeti.doubleWellPotential`. -/
 theorem doubleWellPotential_left : doubleWellPotential doubleWellLeft = 0 := by simp
+
 /-- `doubleWellPotential` vanishes at `doubleWellRight = (1, 0)`. -/
 theorem doubleWellPotential_right : doubleWellPotential doubleWellRight = 0 := by simp
+
 /-- At the saddle `0`, `doubleWellPotential 0 = 1`. -/
 theorem doubleWellPotential_zero : doubleWellPotential 0 = 1 := by simp
 
@@ -736,6 +768,7 @@ theorem one_le_doubleWellPotential_of_norm_sub_eq_one {x : EuclideanSpace ℝ (F
       show x 1 ^ 2 = 1 - u ^ 2 by linarith]
     ring
   rw [hid]; nlinarith [sq_nonneg u]
+
 /-- Sphere barrier `1 / 4 ≤ doubleWellPotential x` on `‖x - doubleWellLeft‖ = 1`. -/
 theorem one_fourth_le_doubleWellPotential_of_norm_sub_eq_one {x : EuclideanSpace ℝ (Fin 2)}
     (hx : ‖x - doubleWellLeft‖ = 1) : 1 / 4 ≤ doubleWellPotential x :=
@@ -795,13 +828,17 @@ theorem fderiv_doubleWellPotential_eq_zero_iff {x : EuclideanSpace ℝ (Fin 2)} 
 
 /-- **Brezis--Nirenberg polynomial potential** `ψ(x, y) = x² + (1 - x)³ y²` on `ℝ²`. -/
 def brezisNirenbergPotential (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x 0 ^ 2 + (1 - x 0) ^ 3 * x 1 ^ 2
+
 @[simp, grind =] theorem brezisNirenbergPotential_apply (x : EuclideanSpace ℝ (Fin 2)) :
     brezisNirenbergPotential x = x 0 ^ 2 + (1 - x 0) ^ 3 * x 1 ^ 2 := rfl
 
 /-- Second mountain-pass endpoint `z₁ = (2, 2)` for `TauCeti.brezisNirenbergPotential`. -/
 noncomputable def brezisNirenbergEndpoint : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 2]
+
 theorem brezisNirenbergEndpoint_def : brezisNirenbergEndpoint = WithLp.toLp 2 ![2, 2] := rfl
+
 @[simp, grind =] theorem brezisNirenbergEndpoint_zero : brezisNirenbergEndpoint 0 = 2 := rfl
+
 @[simp, grind =] theorem brezisNirenbergEndpoint_one : brezisNirenbergEndpoint 1 = 2 := rfl
 
 /-- `TauCeti.brezisNirenbergPotential` is smooth (`C^∞`) on `EuclideanSpace ℝ (Fin 2)`. -/
@@ -812,10 +849,12 @@ theorem contDiff_brezisNirenbergPotential : ContDiff ℝ ∞ brezisNirenbergPote
 
 /-- `brezisNirenbergPotential` vanishes at `z₀ = 0`. -/
 theorem brezisNirenbergPotential_zero : brezisNirenbergPotential 0 = 0 := by simp
+
 /-- `brezisNirenbergPotential` vanishes at `brezisNirenbergEndpoint = (2, 2)`. -/
 theorem brezisNirenbergPotential_endpoint :
     brezisNirenbergPotential brezisNirenbergEndpoint = 0 := by
   norm_num [brezisNirenbergPotential_apply]
+
 /-- Distance separation `1 / 2 < ‖brezisNirenbergEndpoint - 0‖`. -/
 theorem half_lt_norm_brezisNirenbergEndpoint : (1 / 2 : ℝ) < ‖brezisNirenbergEndpoint - 0‖ := by
   have hsq : ‖brezisNirenbergEndpoint - 0‖ ^ 2 = 8 := by
@@ -838,6 +877,7 @@ theorem one_div_thirty_two_le_brezisNirenbergPotential_of_norm_sub_eq_half
     _ ≤ x 0 ^ 2 + (1 / 8) * x 1 ^ 2 := by nlinarith [sq_nonneg (x 0)]
     _ ≤ x 0 ^ 2 + (1 - x 0) ^ 3 * x 1 ^ 2 :=
       add_le_add le_rfl (mul_le_mul_of_nonneg_right hcube (sq_nonneg (x 1)))
+
 /-- Lower bound `1 / 32 ≤ mountainPassLevel brezisNirenbergPotential 0 brezisNirenbergEndpoint`. -/
 theorem one_div_thirty_two_le_mountainPassLevel_brezisNirenbergPotential :
     1 / 32 ≤ mountainPassLevel brezisNirenbergPotential 0 brezisNirenbergEndpoint :=
@@ -894,6 +934,7 @@ theorem not_isPalaisSmaleAt_brezisNirenbergPotential :
         norm_num)
     (fun _ hx ↦ one_div_thirty_two_le_brezisNirenbergPotential_of_norm_sub_eq_half hx) hps
   exact not_exists_critical_at_mountainPassLevel_brezisNirenbergPotential ⟨x_star, hval, hdf⟩
+
 /-- `TauCeti.brezisNirenbergPotential` fails the global Palais--Smale condition. -/
 theorem not_isPalaisSmale_brezisNirenbergPotential :
     ¬ IsPalaisSmale brezisNirenbergPotential :=

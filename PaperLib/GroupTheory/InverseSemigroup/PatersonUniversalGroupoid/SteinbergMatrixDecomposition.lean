@@ -284,6 +284,7 @@ private instance instPartialOrderNaturalPoset {S : Type u} [InverseSemigroup S] 
   le_antisymm _ _ hab hba := NaturalPoset.ext (NaturalLE.antisymm hab hba)
 
 private noncomputable instance {S : Type u} : DecidableEq (NaturalPoset S) := Classical.decEq _
+
 private noncomputable instance {S : Type u} [InverseSemigroup S] :
     DecidableLE (NaturalPoset S) := fun _ _ ↦ Classical.propDecidable _
 
@@ -707,20 +708,25 @@ private lemma singleDMatrix_of_eq (R : Type v) {S : Type u} [CommRing R] [Invers
       ⟨domIdem s, (mk_domIdem s).trans hs⟩ (MonoidAlgebra.single (dHCoord s hs) 1) := by
   classical
   simp only [singleDMatrix, hs, ↓reduceDIte]
+
 private lemma singleDMatrix_of_ne (R : Type v) {S : Type u} [CommRing R] [InverseSemigroup S]
     {s : S} {d : Quotient (Semigroup.greenDSetoid S)}
     (hs : Quotient.mk (Semigroup.greenDSetoid S) s ≠ d) : singleDMatrix R s d = 0 := by
   classical
   simp only [singleDMatrix, hs, ↓reduceDIte]
+
 private lemma matrix_single_mul_single_of_eq {m : Type u} {α : Type v} [Fintype m] [DecidableEq m]
     [NonUnitalNonAssocSemiring α] {i j j' k : m} (h : j = j') (a b : α) :
     Matrix.single i j a * Matrix.single j' k b = Matrix.single i k (a * b) := by
   subst h; exact Matrix.single_mul_single_same a i j k b
+
 private lemma matrix_single_congr {m : Type u} {α : Type v} [DecidableEq m] [Zero α]
     {i i' j j' : m} {a b : α} (hi : i = i') (hj : j = j') (hab : a = b) :
     Matrix.single i j a = Matrix.single i' j' b := by subst hi hj hab; rfl
+
 private lemma monoidAlgebra_single_congr {R : Type v} {G : Type u} [CommRing R] {g₁ g₂ : G}
     (h : g₁ = g₂) (r : R) : MonoidAlgebra.single g₁ r = MonoidAlgebra.single g₂ r := by subst h; rfl
+
 private lemma ranIdem_mul_of_dom_eq_ran {S : Type u} [InverseSemigroup S] {s t : S}
     (h : domIdem s = ranIdem t) : ranIdem (s * t) = ranIdem s := by
   rw [← domIdem_star, star_mul]
@@ -787,6 +793,7 @@ private lemma finite_idempotentPoset (S : Type u) [InverseSemigroup S] [Finite S
     Finite (Semigroup.IdempotentPoset S) :=
   Finite.of_injective (fun e : Semigroup.IdempotentPoset S ↦ e.val) fun _ _ h ↦
     Semigroup.IdempotentPoset.ext h
+
 private lemma finite_maximalSubgroup {S : Type u} [InverseSemigroup S] [Finite S]
     (e : Semigroup.IdempotentPoset S) : Finite (Semigroup.IdempotentPoset.MaximalSubgroup e) :=
   Finite.of_injective (fun h : Semigroup.IdempotentPoset.MaximalSubgroup e ↦ h.val) fun _ _ h ↦
@@ -1122,10 +1129,12 @@ private def symmInvEquivPartialInj (n : ℕ) :
 private noncomputable def domFinset3 (α : SymmetricInverseMonoid 3) : Finset (Fin 3) :=
   let _ : DecidablePred (· ∈ α.dom) := Classical.decPred _
   Finset.univ.filter (· ∈ α.dom)
+
 private lemma mem_domFinset3_iff {α : SymmetricInverseMonoid 3} {x : Fin 3} :
     x ∈ domFinset3 α ↔ x ∈ α.dom := by
   classical
   simp [domFinset3]
+
 private lemma idempotent_eq_partialId_dom3
     (e : Semigroup.IdempotentPoset (SymmetricInverseMonoid 3)) :
     e.val = SymmetricInverseMonoid.partialId e.val.dom := by
@@ -1133,6 +1142,7 @@ private lemma idempotent_eq_partialId_dom3
     _ = e.val * star e.val := by rw [star_eq_self_of_mem_idempotents e.isIdempotent]
     _ = SymmetricInverseMonoid.partialId e.val.dom :=
       SymmetricInverseMonoid.mul_star_self_eq_partialId_dom e.val
+
 private noncomputable def partialBijection3 {A B : Finset (Fin 3)}
     (φ : {x : Fin 3 // x ∈ A} ≃ {y : Fin 3 // y ∈ B}) : SymmetricInverseMonoid 3 := by
   classical
@@ -1148,6 +1158,7 @@ private noncomputable def partialBijection3 {A B : Finset (Fin 3)}
               split_ifs with hy
               · exact congrArg (some ∘ Subtype.val) (φ.symm_apply_apply ⟨x, hxA⟩)
               · exact False.elim (hy (φ ⟨x, hxA⟩).2))⟩ }⟩
+
 private lemma partialBijection3_dom {A B : Finset (Fin 3)}
     (φ : {x : Fin 3 // x ∈ A} ≃ {y : Fin 3 // y ∈ B}) :
     (partialBijection3 φ).dom = (A : Set (Fin 3)) := by
@@ -1158,6 +1169,7 @@ private lemma partialBijection3_dom {A B : Finset (Fin 3)}
     split_ifs at hy with hx; exact hx
   · change (if hx' : x ∈ A then some (φ ⟨x, hx'⟩).1 else none) = some (φ ⟨x, hx⟩).1
     rw [dite_eq_left hx]
+
 private lemma partialBijection3_ran {A B : Finset (Fin 3)}
     (φ : {x : Fin 3 // x ∈ A} ≃ {y : Fin 3 // y ∈ B}) :
     (partialBijection3 φ).ran = (B : Set (Fin 3)) := by

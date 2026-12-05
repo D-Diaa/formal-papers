@@ -867,53 +867,70 @@ variable {δ : ℝ} {u₁ u₂ : Circle} {A₁ : Multiset ℂ} {A₂ : Finset �
 variable (d : CarlesonContour δ u₁ u₂ A₁ A₂)
 
 public lemma CarlesonContour.hr₀_nonneg : 0 ≤ d.r₀ := d.hr₀.1
+
 public lemma CarlesonContour.hr₀_lt : d.r₀ < 1 := d.hr₀.2
+
 public lemma CarlesonContour.hL_diff :
     ∀ j, DifferentiableOn ℂ d.L (gridThickening d.cc.M₀ (d.cc.fillCells j)) := d.hL_holo.1
+
 public lemma CarlesonContour.hL_exp :
     ∀ j, ∀ z ∈ gridThickening d.cc.M₀ (d.cc.fillCells j),
       Complex.exp (d.L z) = blaschkeProduct u₁ A₁ z := d.hL_holo.2.1
+
 public lemma CarlesonContour.hL_re_eq :
     ∀ j, ∀ z ∈ gridThickening d.cc.M₀ (d.cc.fillCells j),
       (d.L z).re = Real.log ‖blaschkeProduct u₁ A₁ z‖ := d.hL_holo.2.2.1
+
 public lemma CarlesonContour.hL_re_bound :
     ∀ j, ∀ z ∈ gridThickening d.cc.M₀ (d.cc.fillCells j),
       -Real.log (4 / δ) ≤ (d.L z).re ∧ (d.L z).re ≤ 0 := d.hL_holo.2.2.2.1
+
 public lemma CarlesonContour.hL_deriv :
     ∀ j, ∀ z ∈ gridThickening d.cc.M₀ (d.cc.fillCells j),
       ‖deriv d.L z‖ ≤ (16 / (7 * δ)) / (1 - ‖z‖) := d.hL_holo.2.2.2.2
+
 public lemma CarlesonContour.hL_T_osc :
     ∀ j, ∀ q ∈ d.cc.T j, ∀ z₁ ∈ dyadicSquare q.1 q.2, ∀ z₂ ∈ dyadicSquare q.1 q.2,
       ‖d.L z₂ - d.L z₁‖ ≤ 1 / 16 := d.hL_osc.1
+
 public lemma CarlesonContour.hL_C_osc :
     ∀ j, ∀ w ∈ d.cc.cFill j, ∀ z₁ ∈ dyadicSquare w.1 w.2, ∀ z₂ ∈ dyadicSquare w.1 w.2,
       ‖d.L z₂ - d.L z₁‖ ≤ 1 / 16 := d.hL_osc.2.1
+
 public lemma CarlesonContour.hL_A2_anchor :
     ∀ j, ∀ w ∈ d.cc.A2 j, ∃ q₀ ∈ d.cc.T j, sqTouch (parent8 w) q₀ ∧
       ∀ x ∈ dyadicSquare w.1 w.2, ∀ q' ∈ d.cc.T j, sqTouch q' q₀ →
         ∀ z₀ ∈ dyadicSquare q'.1 q'.2, ‖d.L x - d.L z₀‖ ≤ 1 := d.hL_osc.2.2
+
 public lemma CarlesonContour.hB₂_Ω :
     ∀ q ∈ d.cc.sOmega, ∀ z ∈ dyadicSquare q.1 q.2,
       ‖blaschkeProduct u₂ A₂.val z‖ ≤ (3 / 2 : ℝ) * contourEps δ := d.hB_in.1
+
 public lemma CarlesonContour.hB₂_touch :
     ∀ q ∈ d.cc.wAll, (∃ q' ∈ d.cc.sOmega, sqTouch q q') → ∀ z ∈ dyadicSquare q.1 q.2,
       ‖blaschkeProduct u₂ A₂.val z‖ < 2 * contourEps δ ∧
       (7 / 8 : ℝ) * δ ≤ ‖blaschkeProduct u₁ A₁ z‖ := d.hB_in.2.1
+
 public lemma CarlesonContour.hB₁_touch_dilate :
     ∀ q ∈ d.cc.wAll, (∃ q' ∈ d.cc.sOmega, sqTouch q q') → ∀ z ∈ dyadicDilateQuarter q.1 q.2,
       z ∈ ball (0 : ℂ) 1 ∧ (3 / 4 : ℝ) * δ ≤ ‖blaschkeProduct u₁ A₁ z‖ := d.hB_in.2.2.1
+
 public lemma CarlesonContour.hB₂_U :
     ∀ j, ∀ z ∈ gridThickening d.cc.M₀ (d.cc.fillCells j),
       ‖blaschkeProduct u₂ A₂.val z‖ < 2 * contourEps δ ∧
       (7 / 8 : ℝ) * δ ≤ ‖blaschkeProduct u₁ A₁ z‖ := d.hB_in.2.2.2
+
 public lemma CarlesonContour.hA₂_sub_Ω :
     ∀ a ∈ A₂, ∃ q ∈ d.cc.sOmega, a ∈ dyadicSquare q.1 q.2 := d.hB_out.1
+
 public lemma CarlesonContour.hB₂_out :
     ∀ z ∈ ball (0 : ℂ) 1, z ∉ (⋃ q ∈ d.cc.sOmega, dyadicSquare q.1 q.2) →
       contourEps1 δ / 2 ≤ ‖blaschkeProduct u₂ A₂.val z‖ := d.hB_out.2.1
+
 public lemma CarlesonContour.hB₂_ext_sq :
     ∀ q ∈ d.cc.wAll \ d.cc.sOmega, ∀ z ∈ dyadicSquare q.1 q.2,
       contourEps1 δ / 4 ≤ ‖blaschkeProduct u₂ A₂.val z‖ := d.hB_out.2.2.1
+
 public lemma CarlesonContour.hB₂_A2 :
     ∀ j, ∀ w ∈ d.cc.A2 j, ∀ z ∈ dyadicSquare w.1 w.2,
       contourEps1 δ / 4 ≤ ‖blaschkeProduct u₂ A₂.val z‖ := d.hB_out.2.2.2

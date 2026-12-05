@@ -121,10 +121,13 @@ variable {α : ℝ≥0} {ι : Type*} [Fintype ι]
 
 private local instance instNormedAddCommGroupGradLoc :
     NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradLoc :
     NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedAddCommGroupHessLoc :
     NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceHessLoc :
     NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
 
@@ -269,10 +272,13 @@ variable {α : ℝ≥0} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private local instance instNormedAddCommGroupGradFrz :
     NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradFrz :
     NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedAddCommGroupHessFrz :
     NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceHessFrz :
     NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
 

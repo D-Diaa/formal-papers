@@ -265,12 +265,16 @@ section ComplexAccessors
 variable {q : ℝ → ℝ} {lam : ℂ} {y y' y₁ y₁' y₂ y₂' : ℝ → ℂ} {a b : ℝ}
 
 theorem IsHillSolOn.le (h : IsHillSolOn q lam y y' a b) : a ≤ b := h.1
+
 theorem IsHillSolOn.continuousOn (h : IsHillSolOn q lam y y' a b) :
     ContinuousOn y (Icc a b) := h.2.1
+
 theorem IsHillSolOn.continuousOn_deriv (h : IsHillSolOn q lam y y' a b) :
     ContinuousOn y' (Icc a b) := h.2.2.1
+
 theorem IsHillSolOn.eq_add_integral (h : IsHillSolOn q lam y y' a b) {t : ℝ} (ht : t ∈ Icc a b) :
     y t = y a + ∫ s in a..t, y' s := (h.2.2.2 t ht).1
+
 theorem IsHillSolOn.deriv_eq_add_integral (h : IsHillSolOn q lam y y' a b) {t : ℝ}
     (ht : t ∈ Icc a b) : y' t = y' a + ∫ s in a..t, ((q s : ℂ) - lam) * y s := (h.2.2.2 t ht).2
 
@@ -351,12 +355,16 @@ section RealAccessors
 variable {q : ℝ → ℝ} {lam : ℝ} {y y' y₁ y₁' y₂ y₂' : ℝ → ℝ} {a b : ℝ}
 
 theorem IsRealHillSolOn.le (h : IsRealHillSolOn q lam y y' a b) : a ≤ b := h.1
+
 theorem IsRealHillSolOn.continuousOn (h : IsRealHillSolOn q lam y y' a b) :
     ContinuousOn y (Icc a b) := h.2.1
+
 theorem IsRealHillSolOn.continuousOn_deriv (h : IsRealHillSolOn q lam y y' a b) :
     ContinuousOn y' (Icc a b) := h.2.2.1
+
 theorem IsRealHillSolOn.eq_add_integral (h : IsRealHillSolOn q lam y y' a b) {t : ℝ}
     (ht : t ∈ Icc a b) : y t = y a + ∫ s in a..t, y' s := (h.2.2.2 t ht).1
+
 theorem IsRealHillSolOn.deriv_eq_add_integral (h : IsRealHillSolOn q lam y y' a b) {t : ℝ}
     (ht : t ∈ Icc a b) : y' t = y' a + ∫ s in a..t, (q s - lam) * y s := (h.2.2.2 t ht).2
 
@@ -726,10 +734,13 @@ variable {q : ℝ → ℝ} {lam ε : ℂ} {y y' : ℝ → ℂ}
 
 theorem IsTwistedHillEigenpair.exists_ne_zero (h : IsTwistedHillEigenpair q lam ε y y') :
     ∃ t ∈ Icc (0 : ℝ) 1, y t ≠ 0 := h.1
+
 theorem IsTwistedHillEigenpair.isHillSolOn (h : IsTwistedHillEigenpair q lam ε y y') :
     IsHillSolOn q lam y y' 0 1 := h.2.1
+
 theorem IsTwistedHillEigenpair.boundary_eq (h : IsTwistedHillEigenpair q lam ε y y') :
     y 1 = ε * y 0 := h.2.2.1
+
 theorem IsTwistedHillEigenpair.deriv_boundary_eq (h : IsTwistedHillEigenpair q lam ε y y') :
     y' 1 = ε * y' 0 := h.2.2.2
 
@@ -813,8 +824,10 @@ end TwistedAccessors
 /-- Existence of a periodic Hill eigenpair at real spectral parameter `lam`. -/
 @[expose] def IsPeriodicHillEigenvalue (q : ℝ → ℝ) (lam : ℝ) : Prop :=
   ∃ y y', IsPeriodicHillEigenpair q lam y y'
+
 theorem isPeriodicHillEigenvalue_def (q : ℝ → ℝ) (lam : ℝ) :
     IsPeriodicHillEigenvalue q lam = (∃ y y', IsPeriodicHillEigenpair q lam y y') := rfl
+
 @[grind =]
 theorem isPeriodicHillEigenvalue_iff {q : ℝ → ℝ} {lam : ℝ} :
     IsPeriodicHillEigenvalue q lam ↔ ∃ y y', IsPeriodicHillEigenpair q lam y y' := Iff.rfl
@@ -822,8 +835,10 @@ theorem isPeriodicHillEigenvalue_iff {q : ℝ → ℝ} {lam : ℝ} :
 /-- Existence of an antiperiodic Hill eigenpair at real spectral parameter `lam`. -/
 @[expose] def IsAntiperiodicHillEigenvalue (q : ℝ → ℝ) (lam : ℝ) : Prop :=
   ∃ y y', IsAntiperiodicHillEigenpair q lam y y'
+
 theorem isAntiperiodicHillEigenvalue_def (q : ℝ → ℝ) (lam : ℝ) :
     IsAntiperiodicHillEigenvalue q lam = (∃ y y', IsAntiperiodicHillEigenpair q lam y y') := rfl
+
 @[grind =]
 theorem isAntiperiodicHillEigenvalue_iff {q : ℝ → ℝ} {lam : ℝ} :
     IsAntiperiodicHillEigenvalue q lam ↔ ∃ y y', IsAntiperiodicHillEigenpair q lam y y' := Iff.rfl
@@ -910,12 +925,16 @@ theorem hillDiscriminant_def (q : ℝ → ℝ) (lam : ℝ) :
 
 @[simp, grind =] theorem hillTheta_zero (q : ℝ → ℝ) (lam : ℝ) : hillTheta q lam 0 = 1 := by
   simp [hillTheta, hillFundVec_zero]
+
 @[simp, grind =] theorem hillThetaDeriv_zero (q : ℝ → ℝ) (lam : ℝ) :
     hillThetaDeriv q lam 0 = 0 := by simp [hillThetaDeriv, hillFundVec_zero]
+
 @[simp, grind =] theorem hillPhi_zero (q : ℝ → ℝ) (lam : ℝ) : hillPhi q lam 0 = 0 := by
   simp [hillPhi, hillFundVec_zero]
+
 @[simp, grind =] theorem hillPhiDeriv_zero (q : ℝ → ℝ) (lam : ℝ) :
     hillPhiDeriv q lam 0 = 1 := by simp [hillPhiDeriv, hillFundVec_zero]
+
 @[simp, grind =] theorem hillFundMat_zero (q : ℝ → ℝ) (lam : ℝ) : hillFundMat q lam 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [hillFundMat]
 

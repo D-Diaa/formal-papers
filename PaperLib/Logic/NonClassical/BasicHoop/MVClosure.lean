@@ -99,21 +99,27 @@ section CarrierAPI
 variable {A : Type*}
 
 @[simp] lemma val_mk (a : A) (b : Bool) : (MVClosure.mk a b).val = a := rfl
+
 @[simp] lemma isPos_mk (a : A) (b : Bool) : (MVClosure.mk a b).isPos = b := rfl
+
 @[simp] lemma eta (x : MVClosure A) : MVClosure.mk x.val x.isPos = x := rfl
 
 /-- Embed an element `a : A` into the positive slice `(a, 1)` of `MVClosure A`. -/
 @[expose] def ofPos (a : A) : MVClosure A := ⟨a, true⟩
 
 lemma ofPos_def (a : A) : ofPos a = ⟨a, true⟩ := rfl
+
 @[simp, grind =] lemma val_ofPos (a : A) : (ofPos a).val = a := rfl
+
 @[simp, grind =] lemma isPos_ofPos (a : A) : (ofPos a).isPos = true := rfl
 
 /-- Embed an element `a : A` into the negative slice `(a, 0)` of `MVClosure A`. -/
 @[expose] def ofNeg (a : A) : MVClosure A := ⟨a, false⟩
 
 lemma ofNeg_def (a : A) : ofNeg a = ⟨a, false⟩ := rfl
+
 @[simp, grind =] lemma val_ofNeg (a : A) : (ofNeg a).val = a := rfl
+
 @[simp, grind =] lemma isPos_ofNeg (a : A) : (ofNeg a).isPos = false := rfl
 
 /-- `ofPos` is injective. -/
@@ -140,10 +146,15 @@ theorem ofNeg_injective : Function.Injective (ofNeg : A → MVClosure A) :=
 @[expose] def mvNeg (x : MVClosure A) : MVClosure A := ⟨x.val, !x.isPos⟩
 
 lemma mvNeg_def (x : MVClosure A) : mvNeg x = ⟨x.val, !x.isPos⟩ := rfl
+
 @[simp, grind =] lemma val_mvNeg (x : MVClosure A) : (mvNeg x).val = x.val := rfl
+
 @[simp, grind =] lemma isPos_mvNeg (x : MVClosure A) : (mvNeg x).isPos = !x.isPos := rfl
+
 @[simp, grind =] lemma mvNeg_ofPos (a : A) : mvNeg (ofPos a) = ofNeg a := rfl
+
 @[simp, grind =] lemma mvNeg_ofNeg (a : A) : mvNeg (ofNeg a) = ofPos a := rfl
+
 @[simp, grind =] lemma mvNeg_mvNeg (x : MVClosure A) : mvNeg (mvNeg x) = x := by
   cases x with | mk a b => cases b <;> rfl
 
@@ -165,17 +176,22 @@ variable {A : Type*} [BasicHoop A]
 @[expose] def mvZero : MVClosure A := ⟨1, false⟩
 
 lemma mvZero_def : (mvZero : MVClosure A) = ⟨1, false⟩ := rfl
+
 @[simp, grind =] lemma val_mvZero : (mvZero : MVClosure A).val = 1 := rfl
+
 @[simp, grind =] lemma isPos_mvZero : (mvZero : MVClosure A).isPos = false := rfl
 
 /-- Top/one element `(1, 1)` of `MVClosure A`. -/
 @[expose] def mvOne : MVClosure A := ⟨1, true⟩
 
 lemma mvOne_def : (mvOne : MVClosure A) = ⟨1, true⟩ := rfl
+
 @[simp, grind =] lemma val_mvOne : (mvOne : MVClosure A).val = 1 := rfl
+
 @[simp, grind =] lemma isPos_mvOne : (mvOne : MVClosure A).isPos = true := rfl
 
 @[simp, grind =] lemma mvNeg_mvZero : mvNeg (mvZero : MVClosure A) = mvOne := rfl
+
 @[simp, grind =] lemma mvNeg_mvOne : mvNeg (mvOne : MVClosure A) = mvZero := rfl
 
 /-- Truncated Łukasiewicz addition `⊕` on `MVClosure A`. -/
@@ -196,10 +212,13 @@ lemma mvAdd_def (x y : MVClosure A) :
 
 @[simp, grind =] lemma mvAdd_ofPos_ofPos (a b : A) :
     mvAdd (ofPos a) (ofPos b) = ofPos (wajsbergAdd a b) := rfl
+
 @[simp, grind =] lemma mvAdd_ofPos_ofNeg (a b : A) :
     mvAdd (ofPos a) (ofNeg b) = ofPos (b ↠ a) := rfl
+
 @[simp, grind =] lemma mvAdd_ofNeg_ofPos (a b : A) :
     mvAdd (ofNeg a) (ofPos b) = ofPos (a ↠ b) := rfl
+
 @[simp, grind =] lemma mvAdd_ofNeg_ofNeg (a b : A) :
     mvAdd (ofNeg a) (ofNeg b) = ofNeg (a * b) := rfl
 
@@ -221,10 +240,13 @@ lemma mvMul_def (x y : MVClosure A) :
 
 @[simp, grind =] lemma mvMul_ofPos_ofPos (a b : A) :
     mvMul (ofPos a) (ofPos b) = ofPos (a * b) := rfl
+
 @[simp, grind =] lemma mvMul_ofPos_ofNeg (a b : A) :
     mvMul (ofPos a) (ofNeg b) = ofNeg (a ↠ b) := rfl
+
 @[simp, grind =] lemma mvMul_ofNeg_ofPos (a b : A) :
     mvMul (ofNeg a) (ofPos b) = ofNeg (b ↠ a) := rfl
+
 @[simp, grind =] lemma mvMul_ofNeg_ofNeg (a b : A) :
     mvMul (ofNeg a) (ofNeg b) = ofNeg (wajsbergAdd a b) := rfl
 
@@ -246,10 +268,13 @@ lemma mvResid_def (x y : MVClosure A) :
 
 @[simp, grind =] lemma mvResid_ofPos_ofPos (a b : A) :
     mvResid (ofPos a) (ofPos b) = ofPos (a ↠ b) := rfl
+
 @[simp, grind =] lemma mvResid_ofPos_ofNeg (a b : A) :
     mvResid (ofPos a) (ofNeg b) = ofNeg (a * b) := rfl
+
 @[simp, grind =] lemma mvResid_ofNeg_ofPos (a b : A) :
     mvResid (ofNeg a) (ofPos b) = ofPos (wajsbergAdd a b) := rfl
+
 @[simp, grind =] lemma mvResid_ofNeg_ofNeg (a b : A) :
     mvResid (ofNeg a) (ofNeg b) = ofPos (b ↠ a) := rfl
 
@@ -340,15 +365,20 @@ def toMVAlgebra (hW : IsWajsbergHoop A) : _root_.MVAlgebra (MVClosure A) where
 
 @[simp, grind =] lemma mvZero_toMVAlgebra (hW : IsWajsbergHoop A) :
     @_root_.MVAlgebra.mvZero (MVClosure A) (toMVAlgebra hW) = mvZero := rfl
+
 @[simp, grind =] lemma mvOne_toMVAlgebra (hW : IsWajsbergHoop A) :
     @_root_.MVAlgebra.mvOne (MVClosure A) (toMVAlgebra hW) = mvOne := rfl
+
 @[simp, grind =] lemma mvNeg_toMVAlgebra (hW : IsWajsbergHoop A) (x : MVClosure A) :
     @_root_.MVAlgebra.mvNeg (MVClosure A) (toMVAlgebra hW) x = mvNeg x := rfl
+
 @[simp, grind =] lemma mvAdd_toMVAlgebra (hW : IsWajsbergHoop A) (x y : MVClosure A) :
     @_root_.MVAlgebra.mvAdd (MVClosure A) (toMVAlgebra hW) x y = mvAdd x y := rfl
+
 @[simp, grind =] lemma mvMul_toMVAlgebra (hW : IsWajsbergHoop A) (x y : MVClosure A) :
     @_root_.MVAlgebra.mvMul (MVClosure A) (toMVAlgebra hW) x y = mvMul x y :=
   (mvMul_eq_mvNeg_mvAdd x y).symm
+
 @[simp, grind =] lemma mvImp_toMVAlgebra (hW : IsWajsbergHoop A) (x y : MVClosure A) :
     @_root_.MVAlgebra.mvImp (MVClosure A) (toMVAlgebra hW) x y = mvResid x y :=
   (mvResid_eq_mvAdd_mvNeg x y).symm
@@ -364,18 +394,24 @@ lemma toBLAlgebra_def (hW : IsWajsbergHoop A) :
 
 @[simp, grind =] lemma zero_toBLAlgebra (hW : IsWajsbergHoop A) :
     @Zero.zero (MVClosure A) (toBLAlgebra hW).toZero = mvZero := rfl
+
 @[simp, grind =] lemma bot_toBLAlgebra (hW : IsWajsbergHoop A) :
     @Bot.bot (MVClosure A) (toBLAlgebra hW).toBot = mvZero := rfl
+
 @[simp, grind =] lemma one_toBLAlgebra (hW : IsWajsbergHoop A) :
     @One.one (MVClosure A) (toBLAlgebra hW).toOne = mvOne := rfl
+
 @[simp, grind =] lemma top_toBLAlgebra (hW : IsWajsbergHoop A) :
     @Top.top (MVClosure A) (toBLAlgebra hW).toTop = mvOne := rfl
+
 @[simp, grind =] lemma mul_toBLAlgebra (hW : IsWajsbergHoop A) (x y : MVClosure A) :
     @Mul.mul (MVClosure A) (toBLAlgebra hW).toMul x y = mvMul x y :=
   mvMul_toMVAlgebra hW x y
+
 @[simp, grind =] lemma resid_toBLAlgebra (hW : IsWajsbergHoop A) (x y : MVClosure A) :
     @BLAlgebra.resid (MVClosure A) (toBLAlgebra hW) x y = mvResid x y :=
   mvImp_toMVAlgebra hW x y
+
 @[simp, grind =] lemma neg_toBLAlgebra (hW : IsWajsbergHoop A) (x : MVClosure A) :
     @BLAlgebra.neg (MVClosure A) (toBLAlgebra hW) x = mvNeg x :=
   @BLAlgebra.neg_toBLAlgebra (MVClosure A) (toMVAlgebra hW) x
@@ -479,6 +515,7 @@ lemma posSlice_def : posSlice A = {x : MVClosure A | x.isPos = true} := rfl
     x ∈ posSlice A ↔ x.isPos = true := Iff.rfl
 
 lemma ofPos_mem_posSlice (a : A) : ofPos a ∈ posSlice A := rfl
+
 lemma ofNeg_notMem_posSlice (a : A) : ofNeg a ∉ posSlice A := Bool.false_ne_true
 
 variable [BasicHoop A]

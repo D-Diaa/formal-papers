@@ -269,9 +269,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   (hcoercive : IsCoercive (W1p0.dirichletForm volume Ω))
 
 instance : Zero (DirichletH1 hcoercive) := ⟨⟨0⟩⟩
+
 instance : Add (DirichletH1 hcoercive) := ⟨fun u v ↦ ⟨u.toW1p0 + v.toW1p0⟩⟩
+
 instance : Neg (DirichletH1 hcoercive) := ⟨fun u ↦ ⟨-u.toW1p0⟩⟩
+
 instance : Sub (DirichletH1 hcoercive) := ⟨fun u v ↦ ⟨u.toW1p0 - v.toW1p0⟩⟩
+
 instance : SMul ℝ (DirichletH1 hcoercive) := ⟨fun c u ↦ ⟨c • u.toW1p0⟩⟩
 
 instance : AddCommGroup (DirichletH1 hcoercive) where
@@ -293,11 +297,15 @@ instance : Module ℝ (DirichletH1 hcoercive) where
   zero_smul _ := DirichletH1.ext (zero_smul _ _)
 
 @[simp] theorem toW1p0_zero : ((0 : DirichletH1 hcoercive)).toW1p0 = 0 := rfl
+
 @[simp] theorem toW1p0_add (u v : DirichletH1 hcoercive) :
     (u + v).toW1p0 = u.toW1p0 + v.toW1p0 := rfl
+
 @[simp] theorem toW1p0_neg (u : DirichletH1 hcoercive) : (-u).toW1p0 = -u.toW1p0 := rfl
+
 @[simp] theorem toW1p0_sub (u v : DirichletH1 hcoercive) :
     (u - v).toW1p0 = u.toW1p0 - v.toW1p0 := rfl
+
 @[simp] theorem toW1p0_smul (c : ℝ) (u : DirichletH1 hcoercive) :
     (c • u).toW1p0 = c • u.toW1p0 := rfl
 
@@ -459,9 +467,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   (hcoercive : IsCoercive (W1p0.dirichletForm volume Ω))
 
 instance : Zero (DirichletHMinus hcoercive) := ⟨⟨0⟩⟩
+
 instance : Add (DirichletHMinus hcoercive) := ⟨fun φ ψ ↦ ⟨φ.toStrongDual + ψ.toStrongDual⟩⟩
+
 instance : Neg (DirichletHMinus hcoercive) := ⟨fun φ ↦ ⟨-φ.toStrongDual⟩⟩
+
 instance : Sub (DirichletHMinus hcoercive) := ⟨fun φ ψ ↦ ⟨φ.toStrongDual - ψ.toStrongDual⟩⟩
+
 instance : SMul ℝ (DirichletHMinus hcoercive) := ⟨fun c φ ↦ ⟨c • φ.toStrongDual⟩⟩
 
 instance : AddCommGroup (DirichletHMinus hcoercive) where
@@ -483,12 +495,16 @@ instance : Module ℝ (DirichletHMinus hcoercive) where
   zero_smul _ := DirichletHMinus.ext (zero_smul _ _)
 
 @[simp] theorem toStrongDual_zero : ((0 : DirichletHMinus hcoercive)).toStrongDual = 0 := rfl
+
 @[simp] theorem toStrongDual_add (φ ψ : DirichletHMinus hcoercive) :
     (φ + ψ).toStrongDual = φ.toStrongDual + ψ.toStrongDual := rfl
+
 @[simp] theorem toStrongDual_neg (φ : DirichletHMinus hcoercive) :
     (-φ).toStrongDual = -φ.toStrongDual := rfl
+
 @[simp] theorem toStrongDual_sub (φ ψ : DirichletHMinus hcoercive) :
     (φ - ψ).toStrongDual = φ.toStrongDual - ψ.toStrongDual := rfl
+
 @[simp] theorem toStrongDual_smul (c : ℝ) (φ : DirichletHMinus hcoercive) :
     (c • φ).toStrongDual = c • φ.toStrongDual := rfl
 

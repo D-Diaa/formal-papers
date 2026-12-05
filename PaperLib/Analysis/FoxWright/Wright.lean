@@ -66,27 +66,34 @@ namespace Complex
 $W_{\lambda, \mu}(z) = \sum_{n=0}^{\infty} \frac{z^n}{n!\,\Gamma(\lambda n + \mu)}$. -/
 def wright (lam : ℝ) (μ z : ℂ) : ℂ :=
   ∑' n : ℕ, z ^ n / ((n.factorial : ℂ) * Complex.Gamma ((lam : ℂ) * n + μ))
+
 /-- Definitional unfolding of `Complex.wright`. -/
 lemma wright_def (lam : ℝ) (μ z : ℂ) : wright lam μ z =
     ∑' n : ℕ, z ^ n / ((n.factorial : ℂ) * Complex.Gamma ((lam : ℂ) * n + μ)) := rfl
+
 /-- Origin value $W_{\lambda, \mu}(0) = \Gamma(\mu)^{-1}$. -/
 @[simp, grind =]
 theorem wright_zero (lam : ℝ) (μ : ℂ) : wright lam μ 0 = (Complex.Gamma μ)⁻¹ := by
   rw [wright_def, tsum_eq_single 0]; · simp [one_div]
   · exact fun n hn ↦ by simp [zero_pow hn]
+
 /-- Zero-slope reduction $W_{0, \mu}(z) = \mathrm{e}^z / \Gamma(\mu)$. -/
 theorem wright_zero_lam (μ z : ℂ) : wright 0 μ z = Complex.exp z / Complex.Gamma μ := by
   rw [wright_def, Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum_div, div_eq_mul_inv,
     ← tsum_mul_right]
   congr 1; ext n; rw [ofReal_zero, zero_mul, zero_add]; ring
+
 /-- Complex Mainardi $M$-Wright function $M_\beta(z) = W_{-\beta, 1 - \beta}(-z)$. -/
 def mainardi (β : ℝ) (z : ℂ) : ℂ := wright (-β) (1 - (β : ℂ)) (-z)
+
 /-- Definitional unfolding of `Complex.mainardi`. -/
 lemma mainardi_def (β : ℝ) (z : ℂ) : mainardi β z = wright (-β) (1 - (β : ℂ)) (-z) := rfl
+
 /-- Origin value $M_\beta(0) = \Gamma(1 - \beta)^{-1}$. -/
 @[simp, grind =]
 theorem mainardi_zero (β : ℝ) : mainardi β 0 = (Complex.Gamma (1 - (β : ℂ)))⁻¹ := by
   rw [mainardi_def, neg_zero, wright_zero]
+
 /-- Exponential reduction $M_0(z) = \mathrm{e}^{-z}$. -/
 @[simp] theorem mainardi_zero_param (z : ℂ) : mainardi 0 z = Complex.exp (-z) := by
   rw [mainardi_def, neg_zero, ofReal_zero, sub_zero, wright_zero_lam, Complex.Gamma_one, div_one]
@@ -101,19 +108,23 @@ namespace Real
 $W_{\lambda, \mu}(x) = \sum_{n=0}^{\infty} \frac{x^n}{n!\,\Gamma(\lambda n + \mu)}$. -/
 def wright (lam μ x : ℝ) : ℝ :=
   ∑' n : ℕ, x ^ n / ((n.factorial : ℝ) * Real.Gamma (lam * n + μ))
+
 /-- Definitional unfolding of `Real.wright`. -/
 lemma wright_def (lam μ x : ℝ) :
     wright lam μ x = ∑' n : ℕ, x ^ n / ((n.factorial : ℝ) * Real.Gamma (lam * n + μ)) := rfl
+
 /-- Origin value $W_{\lambda, \mu}(0) = \Gamma(\mu)^{-1}$ on $\mathbb{R}$. -/
 @[simp, grind =]
 theorem wright_zero (lam μ : ℝ) : wright lam μ 0 = (Real.Gamma μ)⁻¹ := by
   rw [wright_def, tsum_eq_single 0]; · simp [one_div]
   · exact fun n hn ↦ by simp [zero_pow hn]
+
 /-- Zero-slope reduction $W_{0, \mu}(x) = \mathrm{e}^x / \Gamma(\mu)$ on $\mathbb{R}$. -/
 theorem wright_zero_lam (μ x : ℝ) : wright 0 μ x = Real.exp x / Real.Gamma μ := by
   rw [wright_def, Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div, div_eq_mul_inv,
     ← tsum_mul_right]
   congr 1; ext n; rw [zero_mul, zero_add]; ring
+
 /-- Compatibility of `Real.wright` with the zero-anchored integer-order seed `Real.wrightSeed`:
 $W_{m, 0}(x) = W_m(x)$ for every $m \in \mathbb{N}$ and $x \in \mathbb{R}$. -/
 theorem wright_natCast_zero_eq_wrightSeed (m : ℕ) (x : ℝ) :
@@ -126,14 +137,18 @@ theorem wright_natCast_zero_eq_wrightSeed (m : ℕ) (x : ℝ) :
       rw [← summable_nat_add_iff 1]
       exact (summable_wrightSeed_term hm x).congr fun j ↦ by rw [hcast]
     rw [wright_def, hs.tsum_eq_zero_add, wrightSeed_def]; simp [Real.Gamma_zero]
+
 /-- Real Mainardi $M$-Wright function $M_\beta(x) = W_{-\beta, 1 - \beta}(-x)$. -/
 def mainardi (β x : ℝ) : ℝ := wright (-β) (1 - β) (-x)
+
 /-- Definitional unfolding of `Real.mainardi`. -/
 lemma mainardi_def (β x : ℝ) : mainardi β x = wright (-β) (1 - β) (-x) := rfl
+
 /-- Origin value $M_\beta(0) = \Gamma(1 - \beta)^{-1}$ on $\mathbb{R}$. -/
 @[simp, grind =]
 theorem mainardi_zero (β : ℝ) : mainardi β 0 = (Real.Gamma (1 - β))⁻¹ := by
   rw [mainardi_def, neg_zero, wright_zero]
+
 /-- Exponential reduction $M_0(x) = \mathrm{e}^{-x}$ on $\mathbb{R}$. -/
 @[simp] theorem mainardi_zero_param (x : ℝ) : mainardi 0 x = Real.exp (-x) := by
   rw [mainardi_def, neg_zero, sub_zero, wright_zero_lam, Real.Gamma_one, div_one]
@@ -353,15 +368,18 @@ theorem analyticOnNhd_wright {lam : ℝ} (hlam : -1 < lam) (μ : ℂ) :
     rw [FormalMultilinearSeries.sum, wright_def]; congr 1; ext n; dsimp only [p]
     rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, div_eq_mul_inv, mul_comm]
   exact fun _ _ ↦ hp.analyticAt_of_mem (by simp)
+
 /-- For $\lambda > -1$, `Complex.wright lam μ` is entire on $\mathbb{C}$. -/
 theorem differentiable_wright {lam : ℝ} (hlam : -1 < lam) (μ : ℂ) :
     Differentiable ℂ (wright lam μ) :=
   fun z ↦ (analyticOnNhd_wright hlam μ z (mem_univ z)).differentiableAt
+
 /-- For $\beta < 1$, `Complex.mainardi β` is complex-analytic on all of $\mathbb{C}$. -/
 theorem analyticOnNhd_mainardi {β : ℝ} (hβ : β < 1) :
     AnalyticOnNhd ℂ (mainardi β) Set.univ :=
   fun z _ ↦ (analyticOnNhd_wright (by linarith) (1 - (β : ℂ)) (-z) (mem_univ _)).comp
     analyticAt_id.neg
+
 /-- For $\beta < 1$, `Complex.mainardi β` is entire on $\mathbb{C}$. -/
 theorem differentiable_mainardi {β : ℝ} (hβ : β < 1) :
     Differentiable ℂ (mainardi β) :=
@@ -378,11 +396,13 @@ theorem summable_norm_wright_term {lam : ℝ} (hlam : -1 < lam) (μ x : ℝ) :
     Summable fun n : ℕ ↦ ‖x ^ n / ((n.factorial : ℝ) * Real.Gamma (lam * n + μ))‖ :=
   (Complex.summable_norm_wright_term hlam (μ : ℂ) (x : ℂ)).congr fun n ↦ by
     rw [← Complex.ofReal_wright_term, Complex.norm_real]
+
 /-- For $\lambda > -1$, the real Wright series sums to `Real.wright lam μ x`. -/
 theorem hasSum_wright {lam : ℝ} (hlam : -1 < lam) (μ x : ℝ) :
     HasSum (fun n : ℕ ↦ x ^ n / ((n.factorial : ℝ) * Real.Gamma (lam * n + μ)))
       (wright lam μ x) :=
   (summable_norm_wright_term hlam μ x).of_norm.hasSum
+
 /-- For $\lambda > -1$, `Real.wright lam μ` is real-analytic on all of $\mathbb{R}$. -/
 theorem analyticOnNhd_wright {lam : ℝ} (hlam : -1 < lam) (μ : ℝ) :
     AnalyticOnNhd ℝ (wright lam μ) Set.univ := by
@@ -392,19 +412,24 @@ theorem analyticOnNhd_wright {lam : ℝ} (hlam : -1 < lam) (μ : ℝ) :
   · rw [wright_def]; congr 1; ext n; rw [div_eq_inv_mul]
   · refine (summable_norm_wright_term hlam μ R).congr fun n ↦ ?_
     rw [Real.norm_eq_abs, abs_div, abs_pow, abs_of_nonneg hR, abs_inv, div_eq_inv_mul]
+
 /-- For $\lambda > -1$, `Real.wright lam μ` is $C^\infty$-smooth on $\mathbb{R}$. -/
 @[fun_prop] theorem contDiff_wright {lam : ℝ} (hlam : -1 < lam) (μ : ℝ) :
     ContDiff ℝ ∞ (wright lam μ) := (analyticOnNhd_wright hlam μ).contDiff
+
 /-- For $\lambda > -1$, `Real.wright lam μ` is continuous on $\mathbb{R}$. -/
 @[fun_prop] theorem continuous_wright {lam : ℝ} (hlam : -1 < lam) (μ : ℝ) :
     Continuous (wright lam μ) := (contDiff_wright hlam μ).continuous
+
 /-- For $\beta < 1$, `Real.mainardi β` is real-analytic on all of $\mathbb{R}$. -/
 theorem analyticOnNhd_mainardi {β : ℝ} (hβ : β < 1) :
     AnalyticOnNhd ℝ (mainardi β) Set.univ :=
   fun x _ ↦ (analyticOnNhd_wright (by linarith) (1 - β) (-x) (mem_univ _)).comp analyticAt_id.neg
+
 /-- For $\beta < 1$, `Real.mainardi β` is $C^\infty$-smooth on $\mathbb{R}$. -/
 @[fun_prop] theorem contDiff_mainardi {β : ℝ} (hβ : β < 1) :
     ContDiff ℝ ∞ (mainardi β) := (analyticOnNhd_mainardi hβ).contDiff
+
 /-- For $\beta < 1$, `Real.mainardi β` is continuous on $\mathbb{R}$. -/
 @[fun_prop] theorem continuous_mainardi {β : ℝ} (hβ : β < 1) :
     Continuous (mainardi β) := (contDiff_mainardi hβ).continuous

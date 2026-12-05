@@ -557,18 +557,21 @@ theorem condMaximalLeakageAt_def {Z X Y : Type*} [MeasurableSpace Z]
       maximalLeakage (μz z)
         (κ.comap (fun x ↦ (z, x)) (measurable_const.prodMk measurable_id)) :=
   (rfl)
+
 /-- **Conditional maximal leakage** $\mathcal{L}(X \to Y \mid Z)$ under conditioning law $\nu_Z$,
 defined as the $\nu_Z$-essential supremum of `condMaximalLeakageAt μz κ`. -/
 noncomputable def condMaximalLeakage {Z X Y : Type*} [MeasurableSpace Z]
     [MeasurableSpace X] [MeasurableSpace Y]
     (νZ : Measure Z) (μz : Z → Measure X) (κ : ProbabilityTheory.Kernel (Z × X) Y) : ℝ≥0∞ :=
   essSup (condMaximalLeakageAt μz κ) νZ
+
 /-- Definitional unfolding of `condMaximalLeakage`. -/
 theorem condMaximalLeakage_def {Z X Y : Type*} [MeasurableSpace Z]
     [MeasurableSpace X] [MeasurableSpace Y]
     (νZ : Measure Z) (μz : Z → Measure X) (κ : ProbabilityTheory.Kernel (Z × X) Y) :
     condMaximalLeakage νZ μz κ = essSup (condMaximalLeakageAt μz κ) νZ :=
   (rfl)
+
 /-- Upper bound on `condMaximalLeakage` from an almost-everywhere bound on slice maximal
 leakages. -/
 theorem condMaximalLeakage_le_of_ae_le {Z X Y : Type*} [MeasurableSpace Z]
@@ -577,6 +580,7 @@ theorem condMaximalLeakage_le_of_ae_le {Z X Y : Type*} [MeasurableSpace Z]
     {c : ℝ≥0∞} (h : ∀ᵐ z ∂νZ, condMaximalLeakageAt μz κ z ≤ c) :
     condMaximalLeakage νZ μz κ ≤ c :=
   essSup_le_of_ae_le c h
+
 /-- When every singleton of $Z$ has nonzero $\nu_Z$-measure, conditional maximal leakage equals the
 pointwise supremum over $z \in Z$. -/
 theorem condMaximalLeakage_eq_iSup_of_forall_singleton_ne_zero {Z X Y : Type*} [MeasurableSpace Z]

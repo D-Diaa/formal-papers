@@ -65,11 +65,13 @@ section Definitions
 /-- The quadratic polynomial $Q_c(X) := X^2 + C(c) \in \mathbb{C}[X]$ with parameter
 $c \in \mathbb{C}$. -/
 noncomputable def quadraticPoly (c : ℂ) : ℂ[X] := X ^ 2 + C c
+
 /-- Definitional unfolding of `Complex.quadraticPoly`. -/
 theorem quadraticPoly_def (c : ℂ) : quadraticPoly c = X ^ 2 + C c := rfl
 
 /-- The complex quadratic map $q_c(z) := z^2 + c$ with parameter $c \in \mathbb{C}$. -/
 noncomputable def quadraticMap (c z : ℂ) : ℂ := z ^ 2 + c
+
 /-- Definitional unfolding of `Complex.quadraticMap`. -/
 theorem quadraticMap_def (c z : ℂ) : quadraticMap c z = z ^ 2 + c := rfl
 
@@ -124,12 +126,15 @@ theorem hasDerivAt_quadraticMap (c z : ℂ) : HasDerivAt (quadraticMap c) (2 * z
 /-- `Complex.quadraticMap c` is complex differentiable at every $z \in \mathbb{C}$. -/
 theorem differentiableAt_quadraticMap (c z : ℂ) : DifferentiableAt ℂ (quadraticMap c) z :=
   (hasDerivAt_quadraticMap c z).differentiableAt
+
 /-- `Complex.quadraticMap c` is entire on $\mathbb{C}$. -/
 theorem differentiable_quadraticMap (c : ℂ) : Differentiable ℂ (quadraticMap c) :=
   differentiableAt_quadraticMap c
+
 /-- `Complex.quadraticMap c` is continuous on $\mathbb{C}$. -/
 theorem continuous_quadraticMap (c : ℂ) : Continuous (quadraticMap c) :=
   (differentiable_quadraticMap c).continuous
+
 /-- `Complex.quadraticMap c` is analytic at every $z \in \mathbb{C}$. -/
 theorem analyticAt_quadraticMap (c z : ℂ) : AnalyticAt ℂ (quadraticMap c) z :=
   (differentiable_quadraticMap c).analyticAt z
@@ -142,6 +147,7 @@ noncomputable def mandelbrotPoly : ℕ → ℂ[X]
 
 /-- Base case $M_0 = 0$ of `Complex.mandelbrotPoly`. -/
 @[simp, grind =] theorem mandelbrotPoly_zero : mandelbrotPoly 0 = 0 := rfl
+
 /-- Recursive step $M_{n+1} = M_n^2 + X$ of `Complex.mandelbrotPoly`. -/
 @[simp, grind =] theorem mandelbrotPoly_succ (n : ℕ) :
     mandelbrotPoly (n + 1) = (mandelbrotPoly n) ^ 2 + X := rfl
@@ -166,9 +172,11 @@ $q_c^{[n]}(0)$. -/
 /-- The Mandelbrot set $\mathcal{M} := \{c \in \mathbb{C} \mid 0 \in K(Q_c)\}$, consisting of all
 complex parameters $c$ whose critical point $0$ has bounded forward orbit under $q_c$. -/
 def mandelbrotSet : Set ℂ := {c : ℂ | (0 : ℂ) ∈ (quadraticPoly c).filledJuliaSet}
+
 /-- Definitional unfolding of `Complex.mandelbrotSet`. -/
 theorem mandelbrotSet_def :
     mandelbrotSet = {c : ℂ | (0 : ℂ) ∈ (quadraticPoly c).filledJuliaSet} := rfl
+
 /-- Membership characterization for `Complex.mandelbrotSet`. -/
 @[simp, grind =] theorem mem_mandelbrotSet_iff {c : ℂ} :
     c ∈ mandelbrotSet ↔ (0 : ℂ) ∈ (quadraticPoly c).filledJuliaSet := Iff.rfl
@@ -177,17 +185,21 @@ theorem mandelbrotSet_def :
 $\mathcal{C}_1 := \{c \in \mathbb{C} \mid \exists \mu \in \mathbb{C},\; \lVert \mu \rVert < 1
 \land c = \mu / 2 - \mu^2 / 4\}$ in quadratic parameter space. -/
 def mainCardioid : Set ℂ := {c : ℂ | ∃ μ : ℂ, ‖μ‖ < 1 ∧ c = μ / 2 - μ ^ 2 / 4}
+
 /-- Definitional unfolding of `Complex.mainCardioid`. -/
 theorem mainCardioid_def :
     mainCardioid = {c : ℂ | ∃ μ : ℂ, ‖μ‖ < 1 ∧ c = μ / 2 - μ ^ 2 / 4} := rfl
+
 /-- Membership characterization for `Complex.mainCardioid`. -/
 @[simp, grind =] theorem mem_mainCardioid_iff {c : ℂ} :
     c ∈ mainCardioid ↔ ∃ μ : ℂ, ‖μ‖ < 1 ∧ c = μ / 2 - μ ^ 2 / 4 := Iff.rfl
 
 /-- The period-$2$ hyperbolic bulb $\mathcal{B}_2 := B(-1, 1/4)$ in quadratic parameter space. -/
 noncomputable def periodTwoBulb : Set ℂ := Metric.ball (-1 : ℂ) (1 / 4)
+
 /-- Definitional unfolding of `Complex.periodTwoBulb`. -/
 theorem periodTwoBulb_def : periodTwoBulb = Metric.ball (-1 : ℂ) (1 / 4) := rfl
+
 /-- Membership characterization for `Complex.periodTwoBulb`: $c \in \mathcal{B}_2$ iff
 $\lVert c + 1 \rVert < 1 / 4$. -/
 @[simp, grind =] theorem mem_periodTwoBulb_iff {c : ℂ} : c ∈ periodTwoBulb ↔ ‖c + 1‖ < 1 / 4 := by
@@ -372,17 +384,21 @@ theorem zero_mem_mandelbrotSet : (0 : ℂ) ∈ mandelbrotSet := by
 
 /-- The Mandelbrot set $\mathcal{M}$ is nonempty. -/
 theorem mandelbrotSet_nonempty : mandelbrotSet.Nonempty := ⟨0, zero_mem_mandelbrotSet⟩
+
 /-- The Mandelbrot set $\mathcal{M}$ is closed in $\mathbb{C}$. -/
 theorem isClosed_mandelbrotSet : IsClosed mandelbrotSet :=
   mandelbrotSet_eq_iInter ▸
     isClosed_iInter fun n ↦ isClosed_le (mandelbrotPoly n).continuous.norm continuous_const
+
 /-- The Mandelbrot set $\mathcal{M}$ is bounded in $\mathbb{C}$. -/
 theorem isBounded_mandelbrotSet : Bornology.IsBounded mandelbrotSet :=
   isBounded_closedBall.subset mandelbrotSet_subset_closedBall
+
 /-- The Mandelbrot set $\mathcal{M}$ is compact in $\mathbb{C}$. -/
 theorem isCompact_mandelbrotSet : IsCompact mandelbrotSet :=
   (isCompact_closedBall 0 2).of_isClosed_subset isClosed_mandelbrotSet
     mandelbrotSet_subset_closedBall
+
 /-- The Mandelbrot set $\mathcal{M}$ is polynomially convex in $\mathbb{C}$. -/
 theorem isPolynomiallyConvex_mandelbrotSet : Complex.IsPolynomiallyConvex mandelbrotSet :=
   mandelbrotSet_eq_iInter ▸ Complex.isPolynomiallyConvex_iInter fun n ↦
@@ -846,18 +862,23 @@ section Witnesses
 /-- Positive witness for `Complex.mainCardioid`: $0 \in \mathcal{C}_1$. -/
 theorem zero_mem_mainCardioid : (0 : ℂ) ∈ mainCardioid :=
   mem_mainCardioid_iff.mpr ⟨0, by norm_num, by norm_num⟩
+
 /-- Positive witness for `Complex.periodTwoBulb`: $-1 \in \mathcal{B}_2$. -/
 theorem neg_one_mem_periodTwoBulb : (-1 : ℂ) ∈ periodTwoBulb := by
   rw [mem_periodTwoBulb_iff]; norm_num
+
 /-- Negative witness for `Complex.mainCardioid`: $-1 \notin \mathcal{C}_1$. -/
 theorem notMem_mainCardioid_neg_one : (-1 : ℂ) ∉ mainCardioid :=
   fun h ↦ disjoint_mainCardioid_periodTwoBulb.le_bot ⟨h, neg_one_mem_periodTwoBulb⟩
+
 /-- Negative witness for `Complex.periodTwoBulb`: $0 \notin \mathcal{B}_2$. -/
 theorem zero_notMem_periodTwoBulb : (0 : ℂ) ∉ periodTwoBulb := by
   rw [mem_periodTwoBulb_iff]; norm_num
+
 /-- Interior witness in the main cardioid: $0 \in \mathrm{int}(\mathcal{M})$. -/
 theorem zero_mem_interior_mandelbrotSet : (0 : ℂ) ∈ interior mandelbrotSet :=
   mainCardioid_subset_interior_mandelbrotSet zero_mem_mainCardioid
+
 /-- Interior witness in the period-$2$ bulb: $-1 \in \mathrm{int}(\mathcal{M})$. -/
 theorem neg_one_mem_interior_mandelbrotSet : (-1 : ℂ) ∈ interior mandelbrotSet :=
   periodTwoBulb_subset_interior_mandelbrotSet neg_one_mem_periodTwoBulb

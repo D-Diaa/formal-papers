@@ -72,13 +72,16 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 def realConvexProj {C : Set H} (hCne : C.Nonempty) (hCc : IsClosed C)
     (hCconv : Convex ℝ C) (u : H) : H :=
   Classical.choose (exists_norm_eq_iInf_of_complete_convex hCne hCc.isComplete hCconv u)
+
 theorem realConvexProj_mem {C : Set H} (hCne : C.Nonempty) (hCc : IsClosed C)
     (hCconv : Convex ℝ C) (u : H) : realConvexProj hCne hCc hCconv u ∈ C :=
   (Classical.choose_spec (exists_norm_eq_iInf_of_complete_convex hCne hCc.isComplete hCconv u)).1
+
 theorem realConvexProj_norm_eq_iInf {C : Set H} (hCne : C.Nonempty) (hCc : IsClosed C)
     (hCconv : Convex ℝ C) (u : H) :
     ‖u - realConvexProj hCne hCc hCconv u‖ = ⨅ w : C, ‖u - w‖ :=
   (Classical.choose_spec (exists_norm_eq_iInf_of_complete_convex hCne hCc.isComplete hCconv u)).2
+
 /-- Variational inequality: `⟪u - P_C u, w - P_C u⟫_ℝ ≤ 0` for all `w ∈ C`. -/
 theorem realConvexProj_inner_le_zero {C : Set H} (hCne : C.Nonempty) (hCc : IsClosed C)
     (hCconv : Convex ℝ C) (u : H) {w : H} (hw : w ∈ C) :
@@ -227,17 +230,21 @@ theorem mapsTo_semigroup_iff_form_nonneg (a : ClosedSymmetricForm H) {C : Set H}
 /-- The penalized Dirichlet energy `v ↦ a(v, v) + λ ‖v - g‖²` on `a.domain`. -/
 def dirichletEnergy (a : ClosedSymmetricForm H) (lam : ℝ) (g : H) (v : a.domain) : ℝ :=
   a.form v v + lam * ‖(v : H) - g‖ ^ 2
+
 theorem dirichletEnergy_def (a : ClosedSymmetricForm H) (lam : ℝ) (g : H) (v : a.domain) :
     a.dirichletEnergy lam g v = a.form v v + lam * ‖(v : H) - g‖ ^ 2 := by rfl
+
 @[simp, grind =] theorem dirichletEnergy_apply (a : ClosedSymmetricForm H) (lam : ℝ) (g : H)
     (v : a.domain) : a.dirichletEnergy lam g v = a.form v v + lam * ‖(v : H) - g‖ ^ 2 := by rfl
 
 /-- The variational resolvent functional `v ↦ a(v, v) + λ ‖v‖² - 2 ⟪f, v⟫_ℝ` on `a.domain`. -/
 def variationalFunctional (a : ClosedSymmetricForm H) (lam : ℝ) (f : H) (v : a.domain) : ℝ :=
   a.form v v + lam * ‖(v : H)‖ ^ 2 - 2 * ⟪f, (v : H)⟫_ℝ
+
 theorem variationalFunctional_def (a : ClosedSymmetricForm H) (lam : ℝ) (f : H) (v : a.domain) :
     a.variationalFunctional lam f v = a.form v v + lam * ‖(v : H)‖ ^ 2 - 2 * ⟪f, (v : H)⟫_ℝ := by
   rfl
+
 @[simp, grind =] theorem variationalFunctional_apply (a : ClosedSymmetricForm H) (lam : ℝ)
     (f : H) (v : a.domain) :
     a.variationalFunctional lam f v = a.form v v + lam * ‖(v : H)‖ ^ 2 - 2 * ⟪f, (v : H)⟫_ℝ := by
@@ -345,9 +352,12 @@ instance instPartialOrder : PartialOrder (ClosedSymmetricForm H) where
 theorem le_def {a b : ClosedSymmetricForm H} :
     a ≤ b ↔ ∃ hdom : b.domain ≤ a.domain,
       ∀ u : b.domain, a.form ⟨u, hdom u.2⟩ ⟨u, hdom u.2⟩ ≤ b.form u u := Iff.rfl
+
 theorem domain_le_of_le {a b : ClosedSymmetricForm H} (h : a ≤ b) : b.domain ≤ a.domain := h.1
+
 theorem form_le_of_le {a b : ClosedSymmetricForm H} (h : a ≤ b) (u : b.domain) :
     a.form ⟨u, h.1 u.2⟩ ⟨u, h.1 u.2⟩ ≤ b.form u u := h.2 u
+
 theorem le_of_domain_le_of_form_le {a b : ClosedSymmetricForm H} (hdom : b.domain ≤ a.domain)
     (hform : ∀ u : b.domain, a.form ⟨u, hdom u.2⟩ ⟨u, hdom u.2⟩ ≤ b.form u u) : a ≤ b :=
   ⟨hdom, hform⟩
@@ -532,6 +542,7 @@ theorem isClosableForm_def (D : Submodule ℝ H) (E : D →ₗ[ℝ] D →ₗ[ℝ
 
 theorem IsClosableForm.symm {D : Submodule ℝ H} {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ}
     (hE : IsClosableForm D E) (u v : D) : E u v = E v u := hE.1 u v
+
 theorem IsClosableForm.nonneg {D : Submodule ℝ H} {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ}
     (hE : IsClosableForm D E) (u : D) : 0 ≤ E u u := hE.2.1 u
 
@@ -937,6 +948,7 @@ def innerProductSymmetricForm (H : Type*) [NormedAddCommGroup H] [InnerProductSp
 @[simp] theorem innerProductSymmetricForm_domain {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] :
     (innerProductSymmetricForm H).domain = ⊤ := by rfl
+
 @[simp] theorem innerProductSymmetricForm_apply {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (u v : (innerProductSymmetricForm H).domain) :
     (innerProductSymmetricForm H).form u v = ⟪(u : H), (v : H)⟫_ℝ := by rfl
@@ -969,6 +981,7 @@ def zeroSymmetricForm (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ 
 
 @[simp] theorem zeroSymmetricForm_domain {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] : (zeroSymmetricForm H).domain = ⊤ := by rfl
+
 @[simp] theorem zeroSymmetricForm_apply {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (u v : (zeroSymmetricForm H).domain) :
     (zeroSymmetricForm H).form u v = 0 := by rfl

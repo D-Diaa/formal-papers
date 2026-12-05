@@ -42,15 +42,19 @@ private lemma cyclicPred_succ_fin {m : ℕ} (hm : 0 < m) (r : ℕ) (hr : r + 1 <
     cyclicPred hm ⟨r + 1, hr⟩ = ⟨r, by omega⟩ :=
   Fin.ext <| by simp only [cyclicPred_val]; rw [show r + 1 + m - 1 = r + m by omega,
     Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+
 private lemma cyclicPred_of_pos {m : ℕ} (hm : 0 < m) (r : ℕ) (hr0 : 1 ≤ r) (hr : r < m) :
     cyclicPred hm ⟨r, hr⟩ = ⟨r - 1, by omega⟩ := by
   convert cyclicPred_succ_fin hm (r - 1) (by omega) using 2; exact Fin.ext (by dsimp; omega)
+
 private lemma cyclicSucc_fin {m : ℕ} (hm : 0 < m) (r : ℕ) (hr : r + 1 < m) :
     cyclicSucc hm ⟨r, by omega⟩ = ⟨r + 1, hr⟩ :=
   Fin.ext <| by simp [cyclicSucc_val, Nat.mod_eq_of_lt hr]
+
 private lemma lt_of_not_lt_fin {m : ℕ} {σ : Equiv.Perm (Fin m)} {x y : Fin m}
     (h : ¬ σ y < σ x) (hne : x.1 ≠ y.1) : σ x < σ y :=
   lt_of_le_of_ne (not_lt.mp h) fun heq ↦ hne (congrArg Fin.val (σ.injective heq))
+
 private lemma not_const_of_ne_cyclicSucc {m : ℕ} {α : Type*} {f : Fin m → α} (hm : 0 < m) :
     (∃ i : Fin m, f i ≠ f (cyclicSucc hm i)) ↔ ∃ i : Fin m, f i ≠ f ⟨0, hm⟩ := by
   refine ⟨fun ⟨i, hi⟩ ↦ ?_, fun ⟨⟨r, hr⟩, hne⟩ ↦ ?_⟩

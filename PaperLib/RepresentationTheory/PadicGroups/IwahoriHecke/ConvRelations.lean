@@ -1171,6 +1171,7 @@ end SingleStepConvolution
 section ConcretePadicConvWitnesses
 
 local instance instFactPrimeTwoConv : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeConv : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Concrete `ℚ_[2]` quadratic and degree identities at residue cardinality `q = 2` in

@@ -46,40 +46,53 @@ section DeligneTorusAlgebra
 def deligneComplexEmbed : ℂˣ →* ℂˣ × ℂˣ where
   toFun z := (z, Units.map (starRingEnd ℂ).toMonoidHom z)
   map_one' := (by simp); map_mul' _ _ := (by simp)
+
 @[simp, grind =] theorem deligneComplexEmbed_apply (z : ℂˣ) :
     deligneComplexEmbed z = (z, Units.map (starRingEnd ℂ).toMonoidHom z) := by
   rw [deligneComplexEmbed]; rfl
+
 theorem deligneComplexEmbed_injective : Function.Injective deligneComplexEmbed :=
   fun _ _ h ↦ congrArg Prod.fst h
+
 /-- Algebraic character $\chi_{p,q}(z_1, z_2) = z_1^p z_2^q$ on $\mathbb{S}(\mathbb{C})$. -/
 def deligneCharEval (p q : ℤ) : ℂˣ × ℂˣ →* ℂˣ where
   toFun x := x.1 ^ p * x.2 ^ q; map_one' := (by simp)
   map_mul' _ _ := (by simp [mul_zpow]; ac_rfl)
+
 @[simp, grind =] theorem deligneCharEval_apply (p q : ℤ) (x : ℂˣ × ℂˣ) :
     deligneCharEval p q x = x.1 ^ p * x.2 ^ q := by rw [deligneCharEval]; rfl
+
 theorem deligneCharEval_comp_embed_apply (p q : ℤ) (z : ℂˣ) :
     ((deligneCharEval p q (deligneComplexEmbed z) : ℂˣ) : ℂ) =
       (z : ℂ) ^ p * (starRingEnd ℂ (z : ℂ)) ^ q := by simp
+
 theorem deligneCharEval_comp_embed_injective {p q p' q' : ℤ}
     (h : (deligneCharEval p q).comp deligneComplexEmbed =
       (deligneCharEval p' q').comp deligneComplexEmbed) : p = p' ∧ q = q' :=
   TauCeti.Hodge.deligneCharacter_injective fun z ↦ by
     simpa [deligneCharEval_comp_embed_apply] using
       congrArg (fun u : ℂˣ ↦ (u : ℂ)) (DFunLike.congr_fun h z)
+
 /-- Holomorphic Hodge cocharacter $\mu(z) = (z, 1)$ and conjugate $\bar{\mu}(z) = (1, z)$. -/
 def deligneHodgeCochar : ℂˣ →* ℂˣ × ℂˣ where
   toFun z := (z, 1); map_one' := rfl; map_mul' _ _ := (by simp)
+
 @[simp, grind =] theorem deligneHodgeCochar_apply (z : ℂˣ) :
     deligneHodgeCochar z = (z, 1) := by rw [deligneHodgeCochar]; rfl
+
 /-- Conjugate Hodge cocharacter $\bar{\mu}(z) = (1, z)$ on $\mathbb{S}(\mathbb{C})$. -/
 def deligneConjHodgeCochar : ℂˣ →* ℂˣ × ℂˣ where
   toFun z := (1, z); map_one' := rfl; map_mul' _ _ := (by simp)
+
 @[simp, grind =] theorem deligneConjHodgeCochar_apply (z : ℂˣ) :
     deligneConjHodgeCochar z = (1, z) := by rw [deligneConjHodgeCochar]; rfl
+
 /-- Real weight cocharacter $w : \mathbb{R}^\times \to \mathbb{C}^\times$. -/
 def deligneWeightCochar : ℝˣ →* ℂˣ := Units.map (Complex.ofRealHom : ℝ →* ℂ)
+
 @[simp, grind =] theorem coe_deligneWeightCochar_apply (r : ℝˣ) :
     ((deligneWeightCochar r : ℂˣ) : ℂ) = ((r : ℝ) : ℂ) := by rw [deligneWeightCochar]; rfl
+
 /-- Character-cocharacter pairing $\langle (p, q), (a, b) \rangle = p a + q b$. -/
 def deligneCharCocharPairing : (ℤ × ℤ) →ₗ[ℤ] (ℤ × ℤ) →ₗ[ℤ] ℤ where
   toFun pq :=
@@ -87,11 +100,14 @@ def deligneCharCocharPairing : (ℤ × ℤ) →ₗ[ℤ] (ℤ × ℤ) →ₗ[ℤ]
       map_add' := fun _ _ ↦ (by dsimp; ring), map_smul' := fun _ _ ↦ (by simp; ring) }
   map_add' _ _ := LinearMap.ext fun ⟨_, _⟩ ↦ by dsimp; ring
   map_smul' _ _ := LinearMap.ext fun ⟨_, _⟩ ↦ by simp; ring
+
 @[simp, grind =] theorem deligneCharCocharPairing_apply (p q a b : ℤ) :
     deligneCharCocharPairing (p, q) (a, b) = p * a + q * b := by rw [deligneCharCocharPairing]; rfl
+
 theorem deligneHodgeCochar_mul_conjHodgeCochar_star (z : ℂˣ) :
     deligneHodgeCochar z * deligneConjHodgeCochar (Units.map (starRingEnd ℂ).toMonoidHom z) =
       deligneComplexEmbed z := by ext <;> simp
+
 theorem deligneHodgeCochar_mul_conjHodgeCochar_ofReal (r : ℝˣ) :
     deligneHodgeCochar (deligneWeightCochar r) * deligneConjHodgeCochar (deligneWeightCochar r) =
       deligneComplexEmbed (deligneWeightCochar r) := by ext <;> simp
@@ -109,6 +125,7 @@ variable {V : Type u} {Vℚ : Type v} {Vℂ : Type w}
   hs : TauCeti.Hodge.HodgeStructure hℂ n
   /-- Rational Hodge–Riemann polarization on $V_{\mathbb{Q}}$. -/
   pol : TauCeti.Hodge.RatPolarization hℚ hℂ hs
+
 /-- Public alias for `PolarizedDeligneRep`. -/
 abbrev DeligneTorusRepDatum (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ) (n : ℤ) :=
   PolarizedDeligneRep hℚ hℂ n
@@ -123,52 +140,67 @@ section WithRep
 variable (D : PolarizedDeligneRep hℚ hℂ n)
 /-- Deligne torus representation $h : \mathbb{C}^\times \to \mathrm{GL}(V_{\mathbb{C}})$. -/
 @[expose] noncomputable def torusRep : ℂˣ →* (Vℂ ≃ₗ[ℂ] Vℂ) := D.hs.deligneTorusRep
+
 /-- Holomorphic Hodge cocharacter $\mu : \mathbb{C}^\times \to \mathrm{GL}(V_{\mathbb{C}})$. -/
 @[expose] noncomputable def hodgeCochar : ℂˣ →* (Vℂ ≃ₗ[ℂ] Vℂ) :=
   Hodge.HodgeStructureOn.hodgeCochar D.hs
+
 /-- Conjugate Hodge cocharacter $\bar{\mu}$ on $V_{\mathbb{C}}$. -/
 @[expose] noncomputable def conjHodgeCochar : ℂˣ →* (Vℂ ≃ₗ[ℂ] Vℂ) :=
   Hodge.HodgeStructureOn.conjHodgeCochar D.hs
+
 /-- Complex weight cocharacter $w : \mathbb{C}^\times \to \mathrm{GL}(V_{\mathbb{C}})$. -/
 @[expose] noncomputable def weightCochar : ℂˣ →* (Vℂ ≃ₗ[ℂ] Vℂ) :=
   Hodge.HodgeStructureOn.weightCochar D.hs
+
 /-- Rational weight cocharacter $w_{\mathbb{Q}}(q) = q^{-n}\mathrm{id}$ on $V_{\mathbb{Q}}$. -/
 noncomputable def rationalWeightCochar : ℚˣ →* (Vℚ ≃ₗ[ℚ] Vℚ) :=
   let _ := D.hs
   { toFun := fun q ↦ q ^ (-n) • LinearEquiv.refl ℚ Vℚ, map_one' := (by ext x; simp)
     map_mul' := fun _ _ ↦ (by
       ext x; simp [Units.val_zpow_eq_zpow_val, mul_zpow, smul_smul, mul_comm]) }
+
 @[simp, grind =] theorem rationalWeightCochar_apply (q : ℚˣ) (x : Vℚ) :
     D.rationalWeightCochar q x = (q : ℚ) ^ (-n) • x := by
   change (q ^ (-n) • LinearEquiv.refl ℚ Vℚ) x = _; simp [Units.val_zpow_eq_zpow_val]
+
 /-- Complexified polarization bilinear form $Q_{\mathbb{C}}$ on $V_{\mathbb{C}}$. -/
 @[expose] noncomputable def Q : LinearMap.BilinForm ℂ Vℂ := ratBilinFormToComplex hℚ hℂ D.pol.S
+
 /-- Positive-definite Hermitian Hodge form $H$ on $V_{\mathbb{C}}$. -/
 @[expose] noncomputable def hodgeForm : Vℂ →ₛₗ[starRingEnd ℂ] Vℂ →ₗ[ℂ] ℂ := D.pol.hodgeForm
+
 @[simp, grind =] theorem hodgeForm_apply (u v : Vℂ) :
     D.hodgeForm u v = D.Q (D.hs.weilOperator (latticeConj hℂ u)) v := D.pol.hodgeForm_apply u v
+
 theorem hodgeForm_self_pos {x : Vℂ} (hx : x ≠ 0) : 0 < D.hodgeForm x x :=
     D.pol.hodgeForm_self_pos hx
+
 theorem Q_weilOperator_self_pos_of_mem_realPoints {u : Vℂ}
     (hu : u ∈ TauCeti.realPoints (latticeConj hℂ)) (hu0 : u ≠ 0) :
     0 < D.Q (D.hs.weilOperator u) u := by
   simpa [D.hodgeForm_apply, TauCeti.mem_realPoints.mp hu] using D.hodgeForm_self_pos hu0
+
 /-- Adjoint action $\mathrm{Ad}(C_H)$ on $\mathrm{End}_{\mathbb{C}}(V_{\mathbb{C}})$. -/
 @[expose] noncomputable def weilAdjoint : (Vℂ →ₗ[ℂ] Vℂ) →ₗ[ℂ] (Vℂ →ₗ[ℂ] Vℂ) :=
   Hodge.HodgeStructureOn.weilAdjoint D.hs
+
 /-- Antilinear Cartan involution $\theta(X) = \mathrm{Ad}(C_H)(\bar{X})$. -/
 noncomputable def cartanInvolution : (Vℂ →ₗ[ℂ] Vℂ) →ₗ⋆[ℂ] (Vℂ →ₗ[ℂ] Vℂ) :=
   D.weilAdjoint.comp
     ((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv.toLinearMap
+
 theorem cartanInvolution_apply (X : Vℂ →ₗ[ℂ] Vℂ) :
     D.cartanInvolution X =
       D.weilAdjoint (((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv X) := by
   rw [cartanInvolution]; rfl
+
 @[simp] theorem cartanInvolution_cartanInvolution (X : Vℂ →ₗ[ℂ] Vℂ) :
     D.cartanInvolution (D.cartanInvolution X) = X := by
   simp only [cartanInvolution_apply, weilAdjoint]; rw [Hodge.HodgeStructureOn.conj_weilAdjoint,
     ((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).involutive,
     Hodge.HodgeStructureOn.weilAdjoint_weilAdjoint]
+
 /-- Complex Lie algebra $\mathfrak{g}_{\mathbb{C}}$ of infinitesimal isometries. -/
 noncomputable def infinitesimalIsometries : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ) where
   carrier := {X | ∀ u v : Vℂ, D.Q (X u) v + D.Q u (X v) = 0}
@@ -177,8 +209,10 @@ noncomputable def infinitesimalIsometries : Submodule ℂ (Vℂ →ₗ[ℂ] Vℂ
   zero_mem' _ _ := (by simp)
   smul_mem' c {_} hX u v := (by
     simp only [LinearMap.smul_apply, map_smul, smul_eq_mul]; linear_combination c * hX u v)
+
 @[simp, grind =] theorem mem_infinitesimalIsometries_iff (X : Vℂ →ₗ[ℂ] Vℂ) :
     X ∈ D.infinitesimalIsometries ↔ ∀ u v : Vℂ, D.Q (X u) v + D.Q u (X v) = 0 := Iff.rfl
+
 /-- Real Lie algebra $\mathfrak{g}_{\mathbb{R}}$ of real infinitesimal isometries. -/
 noncomputable def realInfinitesimalIsometries : Submodule ℝ (Vℂ →ₗ[ℂ] Vℂ) where
   carrier := {X | X ∈ D.infinitesimalIsometries ∧
@@ -187,9 +221,11 @@ noncomputable def realInfinitesimalIsometries : Submodule ℝ (Vℂ →ₗ[ℂ] 
   zero_mem' := ⟨D.infinitesimalIsometries.zero_mem, map_zero _⟩
   smul_mem' r {X} hX := ⟨D.infinitesimalIsometries.smul_mem (r : ℂ) hX.1,
     by rw [show (r : ℝ) • X = (r : ℂ) • X from rfl, map_smulₛₗ, Complex.conj_ofReal, hX.2]⟩
+
 @[simp, grind =] theorem mem_realInfinitesimalIsometries_iff (X : Vℂ →ₗ[ℂ] Vℂ) :
     X ∈ D.realInfinitesimalIsometries ↔ X ∈ D.infinitesimalIsometries ∧
       ((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv X = X := Iff.rfl
+
 theorem conj_mem_infinitesimalIsometries {X : Vℂ →ₗ[ℂ] Vℂ} (hX : X ∈ D.infinitesimalIsometries) :
     ((latticeConjugation hℂ).internalHom (latticeConjugation hℂ)).toEquiv X ∈
       D.infinitesimalIsometries := fun u v ↦ by
@@ -198,9 +234,11 @@ theorem conj_mem_infinitesimalIsometries {X : Vℂ →ₗ[ℂ] Vℂ} (hX : X ∈
     ← ratBilinFormToComplex_latticeConj] at h1
   simpa only [Q, Conjugation.internalHom_toEquiv_apply_apply,
     latticeConjugation_toEquiv_apply, latticeConj_apply_apply] using h1
+
 private theorem weilOperator_symm_eq (w : Vℂ) :
     D.hs.weilOperator (D.hs.weilOperatorEquiv.symm w) = w := by
   rw [← D.hs.weilOperatorEquiv_apply, LinearEquiv.apply_symm_apply]
+
 theorem weilAdjoint_mem_infinitesimalIsometries {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ D.infinitesimalIsometries) : D.weilAdjoint X ∈ D.infinitesimalIsometries :=
       fun u v ↦ by
@@ -244,12 +282,14 @@ theorem PolarizedDeligneRep.hodgeForm_apply_add_cartanInvolution
   rw [horth, h1, show latticeConj hℂ (X u) = barX (latticeConj hℂ u) by
     simp [barX, Conjugation.internalHom_toEquiv_apply_apply, latticeConjugation_toEquiv_apply]]
   exact D.conj_mem_infinitesimalIsometries hX (latticeConj hℂ u) _
+
 theorem PolarizedDeligneRep.hodgeForm_neg_cartanInvolution_self
     (D : PolarizedDeligneRep hℚ hℂ n) {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ D.infinitesimalIsometries) (v : Vℂ) :
     D.hodgeForm v ((-(D.cartanInvolution X)) (X v)) = D.hodgeForm (X v) (X v) := by
   have h := D.hodgeForm_apply_add_cartanInvolution hX v (X v)
   simp only [LinearMap.neg_apply, map_neg]; linear_combination -h
+
 theorem PolarizedDeligneRep.neg_cartanInvolution_comp_self_eq_zero_iff
     (D : PolarizedDeligneRep hℚ hℂ n) {X : Vℂ →ₗ[ℂ] Vℂ} (hX : X ∈ D.infinitesimalIsometries) :
     (-(D.cartanInvolution X)) ∘ₗ X = 0 ↔ X = 0 := by
@@ -258,6 +298,7 @@ theorem PolarizedDeligneRep.neg_cartanInvolution_comp_self_eq_zero_iff
   change D.hodgeForm (X v) (X v) = 0; rw [← D.hodgeForm_neg_cartanInvolution_self hX v,
     show (-(D.cartanInvolution X)) (X v) = 0 by
       simpa [LinearMap.comp_apply] using LinearMap.congr_fun hcomp v, map_zero]
+
 theorem PolarizedDeligneRep.cartanTrace_self_pos [Module.Free ℤ V] [Module.Finite ℤ V]
     (D : PolarizedDeligneRep hℚ hℂ n) {X : Vℂ →ₗ[ℂ] Vℂ}
     (hX : X ∈ D.infinitesimalIsometries) (hX0 : X ≠ 0) :
@@ -285,6 +326,7 @@ theorem PolarizedDeligneRep.cartanTrace_self_pos [Module.Free ℤ V] [Module.Fin
       ⟨i₀, Finset.mem_univ i₀, (Complex.lt_def.mp (D.hodgeForm_self_pos hi₀)).1⟩
   · rw [htr, Complex.im_sum]
     exact Finset.sum_eq_zero fun i _ ↦ ((Complex.le_def.mp (hnn (X (b i)))).2).symm
+
 /-- **Cartan Involution Positivity Theorem**. -/
 theorem hodgeWeightCochar_cartanInvolution_posDef [Module.Free ℤ V] [Module.Finite ℤ V]
     (D : PolarizedDeligneRep hℚ hℂ n) :
@@ -337,19 +379,24 @@ def mixedTensorAct (g : M ≃ₗ[R] M) (T : MixedTensor R M a b) : MixedTensor R
     { toFun := fun f ↦ f.compLinearMap (fun _ ↦ g.symm.toLinearMap)
       map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
     (T.compLinearMap (fun _ ↦ g.toLinearMap.dualMap))
+
 @[simp, grind =] theorem mixedTensorAct_apply (g : M ≃ₗ[R] M) (T : MixedTensor R M a b)
     (α : Fin a → Module.Dual R M) (v : Fin b → M) :
     mixedTensorAct g T α v = T (fun k ↦ (α k).comp g.toLinearMap) (fun l ↦ g.symm (v l)) := by
   rw [mixedTensorAct]; rfl
+
 /-- Linear map `mixedTensorAct g` on `MixedTensor R M a b`. -/
 def mixedTensorActLinearMap (g : M ≃ₗ[R] M) :
     MixedTensor R M a b →ₗ[R] MixedTensor R M a b where
   toFun := mixedTensorAct g; map_add' _ _ := (by ext α v; simp)
   map_smul' _ _ := (by ext α v; simp)
+
 @[simp, grind =] theorem mixedTensorActLinearMap_apply (g : M ≃ₗ[R] M) (T : MixedTensor R M a b) :
     mixedTensorActLinearMap g T = mixedTensorAct g T := by rw [mixedTensorActLinearMap]; rfl
+
 @[simp] theorem mixedTensorAct_one (T : MixedTensor R M a b) :
     mixedTensorAct (1 : M ≃ₗ[R] M) T = T := by ext _ _; rfl
+
 theorem mixedTensorAct_mul (g₁ g₂ : M ≃ₗ[R] M) (T : MixedTensor R M a b) :
     mixedTensorAct (g₁ * g₂) T = mixedTensorAct g₁ (mixedTensorAct g₂ T) := by ext _ _; rfl
 end MixedTensorAct
@@ -366,10 +413,12 @@ private theorem mixedTensorAct_smul_refl {R M : Type*} [Field R] [AddCommGroup M
   simp only [smul_apply, MultilinearMap.map_smul_univ, smul_eq_mul, RingHom.id_apply,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin, Units.val_inv_eq_inv_val, inv_pow,
     zpow_sub₀ c.ne_zero, zpow_natCast, div_eq_mul_inv]; ring
+
 /-- Scalar extension of $\beta \in V_{\mathbb{Q}}^*$ to $V_{\mathbb{C}}^*$. -/
 noncomputable def rationalDualToComplex (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     (β : Module.Dual ℚ Vℚ) : Module.Dual ℂ Vℂ :=
   (β.baseChange ℂ).comp (rationalToComplexLinearEquiv hℚ hℂ).symm.toLinearMap
+
 @[simp, grind =] theorem rationalDualToComplex_apply_rat (hℚ : IsBaseChange ℚ ιℚ)
     (hℂ : IsBaseChange ℂ ιℂ) (β : Module.Dual ℚ Vℚ) (v : Vℚ) :
     rationalDualToComplex hℚ hℂ β (rationalToComplexMap hℚ ιℂ v) = (β v : ℂ) := by
@@ -389,6 +438,7 @@ noncomputable def complexifyMixedTensor (hℚ : IsBaseChange ℚ ιℚ) (hℂ : 
           (fun l ↦ bℂ.coord (J l)))).compMultilinearMap
       ((MultilinearMap.mkPiAlgebra ℂ (Fin a) ℂ).compLinearMap
         (fun k ↦ Module.Dual.eval ℂ Vℂ (bℂ (I k))))
+
 theorem complexifyMixedTensor_apply_rat (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {a b : ℕ} (T : MixedTensor ℚ Vℚ a b) (β : Fin a → Module.Dual ℚ Vℚ) (w : Fin b → Vℚ) :
     complexifyMixedTensor hℚ hℂ T
@@ -424,6 +474,7 @@ theorem complexifyMixedTensor_apply_rat (hℚ : IsBaseChange ℚ ιℚ) (hℂ : 
     funext fun l ↦ (bℚ.sum_repr (w l)).symm, MultilinearMap.map_sum_finset]
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun J _ ↦ ?_
   rw [MultilinearMap.map_smul_univ, smul_eq_mul]; simp only [RingHom.id_apply]; ring
+
 theorem complexifyMixedTensor_unique (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {a b : ℕ} (T : MixedTensor ℚ Vℚ a b) (Φ : MixedTensor ℂ Vℂ a b)
     (hΦ : ∀ (β : Fin a → Module.Dual ℚ Vℚ) (w : Fin b → Vℚ),
@@ -440,22 +491,26 @@ theorem complexifyMixedTensor_unique (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsB
   refine Module.Basis.ext_multilinear (fun _ ↦ bℂ.dualBasis) fun I ↦
     Module.Basis.ext_multilinear (fun _ ↦ bℂ) fun J ↦ ?_
   simp only [hdual, hb, hΦ, complexifyMixedTensor_apply_rat]
+
 private theorem complexifyMixedTensor_smul (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {a b : ℕ} (q : ℚ) (T : MixedTensor ℚ Vℚ a b) :
     complexifyMixedTensor hℚ hℂ (q • T) = (q : ℂ) • complexifyMixedTensor hℚ hℂ T :=
   (complexifyMixedTensor_unique hℚ hℂ _ _ fun _ _ ↦ by simp [complexifyMixedTensor_apply_rat]).symm
+
 /-- Weight-$0$ Hodge tensor predicate. -/
 def IsWeightZeroHodgeTensor (hℚ : IsBaseChange ℚ ιℚ) {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ}
     (hs : TauCeti.Hodge.HodgeStructure hℂ n) {a b : ℕ} (T : MixedTensor ℚ Vℚ a b) : Prop :=
   ((a : ℤ) - (b : ℤ)) * n = 0 ∧
     ∀ z : ℂˣ, mixedTensorAct (hs.deligneTorusRep z) (complexifyMixedTensor hℚ hℂ T) =
       complexifyMixedTensor hℚ hℂ T
+
 /-- Even-weight Hodge tensor predicate (fixed on the unit circle $S^1$). -/
 def IsEvenWeightHodgeTensor (hℚ : IsBaseChange ℚ ιℚ) {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ}
     (hs : TauCeti.Hodge.HodgeStructure hℂ n) {a b : ℕ} (T : MixedTensor ℚ Vℚ a b) : Prop :=
   ∃ m : ℤ, ((a : ℤ) - (b : ℤ)) * n = 2 * m ∧ ∀ z : ℂˣ, ‖(z : ℂ)‖ = 1 →
     mixedTensorAct (hs.deligneTorusRep z) (complexifyMixedTensor hℚ hℂ T) =
       complexifyMixedTensor hℚ hℂ T
+
 /-- Rational Hodge tensor subspace predicate ($h(z)$-stable complexification). -/
 def IsHodgeTensorSubspace (hℚ : IsBaseChange ℚ ιℚ) {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ}
     (hs : TauCeti.Hodge.HodgeStructure hℂ n) {a b : ℕ}
@@ -464,6 +519,7 @@ def IsHodgeTensorSubspace (hℚ : IsBaseChange ℚ ιℚ) {hℂ : IsBaseChange �
     (Submodule.span ℂ (complexifyMixedTensor hℚ hℂ '' (U : Set (MixedTensor ℚ Vℚ a b)))).map
       (mixedTensorActLinearMap (hs.deligneTorusRep z)) =
       Submodule.span ℂ (complexifyMixedTensor hℚ hℂ '' (U : Set (MixedTensor ℚ Vℚ a b)))
+
 /-- Tannakian rational **Mumford–Tate group** $\mathrm{MT}(H)(\mathbb{Q})$. -/
 noncomputable def rationalMumfordTateGroup (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {n : ℤ} (hs : TauCeti.Hodge.HodgeStructure hℂ n) : Subgroup (Vℚ ≃ₗ[ℚ] Vℚ) where
@@ -487,6 +543,7 @@ noncomputable def rationalMumfordTateGroup (hℚ : IsBaseChange ℚ ιℚ) (hℂ
         Submodule.map_id],
     fun a b T hT ↦ by
       simpa [← mixedTensorAct_mul] using (congrArg (mixedTensorAct g⁻¹) (hg.2 a b T hT)).symm⟩
+
 theorem mem_rationalMumfordTateGroup_iff (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {n : ℤ} (hs : TauCeti.Hodge.HodgeStructure hℂ n) (g : Vℚ ≃ₗ[ℚ] Vℚ) :
     g ∈ rationalMumfordTateGroup hℚ hℂ hs ↔
@@ -494,6 +551,7 @@ theorem mem_rationalMumfordTateGroup_iff (hℚ : IsBaseChange ℚ ιℚ) (hℂ :
         IsHodgeTensorSubspace hℚ hs U → U.map (mixedTensorActLinearMap g) = U) ∧
       (∀ (a b : ℕ) (T : MixedTensor ℚ Vℚ a b),
         IsWeightZeroHodgeTensor hℚ hs T → mixedTensorAct g T = T) := Iff.rfl
+
 /-- Tannakian rational **Hodge group** $\mathrm{Hg}(H)(\mathbb{Q})$. -/
 noncomputable def rationalHodgeGroup (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {n : ℤ} (hs : TauCeti.Hodge.HodgeStructure hℂ n) : Subgroup (Vℚ ≃ₗ[ℚ] Vℚ) where
@@ -505,9 +563,11 @@ noncomputable def rationalHodgeGroup (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsB
     rw [mixedTensorAct_mul, hg₂.2 a b T hT, hg₁.2 a b T hT]⟩
   inv_mem' {g} hg := ⟨inv_mem hg.1, fun a b T hT ↦ by
     simpa [← mixedTensorAct_mul] using (congrArg (mixedTensorAct g⁻¹) (hg.2 a b T hT)).symm⟩
+
 theorem rationalHodgeGroup_le_rationalMumfordTateGroup (hℚ : IsBaseChange ℚ ιℚ)
     (hℂ : IsBaseChange ℂ ιℂ) {n : ℤ} (hs : TauCeti.Hodge.HodgeStructure hℂ n) :
     rationalHodgeGroup hℚ hℂ hs ≤ rationalMumfordTateGroup hℚ hℂ hs := fun _ hg ↦ hg.1
+
 /-- $w_{\mathbb{Q}}(q) \in \mathrm{MT}(H)(\mathbb{Q})$. -/
 theorem rationalWeightCochar_mem_rationalMumfordTateGroup {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} (D : PolarizedDeligneRep hℚ hℂ n) (q : ℚˣ) :
@@ -522,6 +582,7 @@ theorem rationalWeightCochar_mem_rationalMumfordTateGroup {hℚ : IsBaseChange �
   · rw [hw, mixedTensorAct_smul_refl, Units.val_zpow_eq_zpow_val, ← zpow_mul,
       show (-n) * ((a : ℤ) - (b : ℤ)) = -(((a : ℤ) - (b : ℤ)) * n) by ring,
       hT.1, neg_zero, zpow_zero, one_smul]
+
 private def vecLM {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] :
     M →ₗ[R] MixedTensor R M 1 0 where
   toFun v :=
@@ -529,9 +590,11 @@ private def vecLM {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] :
       map_update_add' := fun _ k _ _ ↦ (by fin_cases k; ext u; simp)
       map_update_smul' := fun _ k _ _ ↦ (by fin_cases k; ext u; simp) }
   map_add' _ _ := (by ext α u; simp); map_smul' _ _ := (by ext α u; simp)
+
 private theorem mixedTensorAct_vecLM {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (γ : M ≃ₗ[R] M) (v : M) : mixedTensorAct γ (vecLM v) = vecLM (γ v) := by
   ext α u; simp [vecLM]
+
 /-- Every $g \in \mathrm{MT}(H)(\mathbb{Q})$ stabilizes every rational Hodge substructure $W$. -/
 theorem rationalMumfordTateGroup_stabilizes_substructure {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} {hs : TauCeti.Hodge.HodgeStructure hℂ n}
@@ -571,17 +634,20 @@ theorem rationalMumfordTateGroup_stabilizes_substructure {hℚ : IsBaseChange �
   · obtain ⟨_, ⟨w, hw, rfl⟩, hgw⟩ : vecLM v ∈ U.map (mixedTensorActLinearMap g) :=
       hUg.symm ▸ (⟨v, hv, rfl⟩ : vecLM v ∈ U)
     exact ⟨w, hw, hemb ((mixedTensorAct_vecLM g w).symm.trans hgw)⟩
+
 private def endToMixedTensor {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (f : M →ₗ[R] M) : MixedTensor R M 1 1 where
   toFun α := { toFun := fun v ↦ α 0 (f (v 0)), map_update_add' := fun _ l _ _ ↦ by fin_cases l; simp
                map_update_smul' := fun _ l _ _ ↦ by fin_cases l; simp }
   map_update_add' := fun _ k _ _ ↦ (by fin_cases k; ext v; simp)
   map_update_smul' := fun _ k _ _ ↦ (by fin_cases k; ext v; simp)
+
 private theorem mixedTensorAct_end {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (γ : M ≃ₗ[R] M) (h : M →ₗ[R] M) :
     mixedTensorAct γ (endToMixedTensor h) =
       endToMixedTensor (γ.toLinearMap ∘ₗ h ∘ₗ γ.symm.toLinearMap) := by
   ext α v; simp [endToMixedTensor]
+
 /-- Every $g \in \mathrm{MT}(H)(\mathbb{Q})$ commutes with every rational Hodge endomorphism $f$. -/
 theorem rationalMumfordTateGroup_commutes_of_isHodgeMorphism {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} {hs : TauCeti.Hodge.HodgeStructure hℂ n}
@@ -601,11 +667,13 @@ theorem rationalMumfordTateGroup_commutes_of_isHodgeMorphism {hℚ : IsBaseChang
   ext x; refine bℚ.ext_elem fun i ↦ ?_
   simpa [endToMixedTensor, Module.Basis.dualBasis_apply_self] using
     congrArg (fun T : MixedTensor ℚ Vℚ 1 1 ↦ T (fun _ ↦ bℚ.dualBasis i) (fun _ ↦ g x)) hfix
+
 private def bilinToMixedTensor {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (B : LinearMap.BilinForm R M) : MixedTensor R M 0 2 where
   toFun _ := { toFun := fun v ↦ B (v 0) (v 1), map_update_add' := fun _ l _ _ ↦
     (by fin_cases l <;> simp), map_update_smul' := fun _ l _ _ ↦ (by fin_cases l <;> simp) }
   map_update_add' _ k := Fin.elim0 k; map_update_smul' _ k := Fin.elim0 k
+
 omit [Module.Free ℤ V] [Module.Finite ℤ V] in
 theorem PolarizedDeligneRep.Q_deligneTorusRep {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} (D : PolarizedDeligneRep hℚ hℂ n) (z : ℂˣ) (x y : Vℂ) :
@@ -627,6 +695,7 @@ theorem PolarizedDeligneRep.Q_deligneTorusRep {hℚ : IsBaseChange ℚ ιℚ}
       show (starRingEnd ℂ (z : ℂ)) ^ n = (starRingEnd ℂ (z : ℂ)) ^ (n - p) *
         (starRingEnd ℂ (z : ℂ)) ^ (n - q) by rw [← zpow_add₀ hcz]; congr 1; omega]; ring
   · simp only [PolarizedDeligneRep.Q, D.pol.isRatPolarization.orthogonal_piece hpq hu hw, mul_zero]
+
 private theorem mixedTensorAct_deligneTorusRep_bilin {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} (D : PolarizedDeligneRep hℚ hℂ n) (z : ℂˣ) :
     mixedTensorAct (D.hs.deligneTorusRep z)
@@ -640,6 +709,7 @@ private theorem mixedTensorAct_deligneTorusRep_bilin {hℚ : IsBaseChange ℚ ι
     smul_eq_mul]
   rw [show (D.hs.deligneTorusRep z).symm = D.hs.deligneTorusRep z⁻¹ from
     (D.hs.deligneTorusRep.map_inv z).symm]; exact D.Q_deligneTorusRep z⁻¹ (v 0) (v 1)
+
 /-- Every $g \in \mathrm{Hg}(H)(\mathbb{Q})$ preserves `D.pol.S`. -/
 theorem rationalHodgeGroup_le_isometryGroup {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} (D : PolarizedDeligneRep hℚ hℂ n) :
@@ -653,6 +723,7 @@ theorem rationalHodgeGroup_le_isometryGroup {hℚ : IsBaseChange ℚ ιℚ}
   rw [LinearMap.BilinForm.mem_isometryGroup_iff]; intro x y
   simpa [mixedTensorAct_apply, bilinToMixedTensor] using
     (congrArg (fun T : MixedTensor ℚ Vℚ 0 2 ↦ T Fin.elim0 ![g x, g y]) hfix).symm
+
 /-- Every $g \in \mathrm{MT}(H)(\mathbb{Q})$ scales `D.pol.S` by a nonzero rational scalar. -/
 theorem rationalMumfordTateGroup_similitude {hℚ : IsBaseChange ℚ ιℚ}
     {hℂ : IsBaseChange ℂ ιℂ} {n : ℤ} (D : PolarizedDeligneRep hℚ hℂ n)
@@ -694,23 +765,30 @@ variable {L : Type*} [Field L] [Algebra ℚ L] (Vℚ : Type*) [AddCommGroup Vℚ
 /-- Semilinear Galois action $\sigma \otimes \mathrm{id}$. -/
 noncomputable def galSemilinear (σ : L ≃ₐ[ℚ] L) : (L ⊗[ℚ] Vℚ) ≃ₗ[ℚ] (L ⊗[ℚ] Vℚ) :=
   TensorProduct.congr σ.toLinearEquiv (LinearEquiv.refl ℚ Vℚ)
+
 @[simp, grind =] theorem galSemilinear_tmul (σ : L ≃ₐ[ℚ] L) (c : L) (v : Vℚ) :
     galSemilinear Vℚ σ (c ⊗ₜ[ℚ] v) = σ c ⊗ₜ[ℚ] v := by rw [galSemilinear]; rfl
+
 @[simp, grind =] theorem galSemilinear_symm_tmul (σ : L ≃ₐ[ℚ] L) (c : L) (v : Vℚ) :
     (galSemilinear Vℚ σ).symm (c ⊗ₜ[ℚ] v) = σ.symm c ⊗ₜ[ℚ] v := by rw [galSemilinear]; rfl
+
 theorem galSemilinear_smul (σ : L ≃ₐ[ℚ] L) (c : L) (u : L ⊗[ℚ] Vℚ) :
     galSemilinear Vℚ σ (c • u) = σ c • galSemilinear Vℚ σ u := by
   induction u using TensorProduct.inductionOn with
   | tmul a v => change galSemilinear Vℚ σ ((c * a) ⊗ₜ[ℚ] v) = _; simp [map_mul]; rfl
   | add _ _ h₁ h₂ => rw [smul_add, map_add, h₁, h₂, map_add, smul_add]
+
 theorem galSemilinear_symm_smul (σ : L ≃ₐ[ℚ] L) (c : L) (u : L ⊗[ℚ] Vℚ) :
     (galSemilinear Vℚ σ).symm (c • u) = σ.symm c • (galSemilinear Vℚ σ).symm u :=
   (galSemilinear Vℚ σ).injective <| by simp [galSemilinear_smul]
+
 private theorem galSemilinear_mul (σ₁ σ₂ : L ≃ₐ[ℚ] L) (u : L ⊗[ℚ] Vℚ) :
     galSemilinear Vℚ (σ₁ * σ₂) u = galSemilinear Vℚ σ₁ (galSemilinear Vℚ σ₂ u) := by
   induction u using TensorProduct.inductionOn <;> simp [*]
+
 private theorem galSemilinear_one (u : L ⊗[ℚ] Vℚ) : galSemilinear Vℚ 1 u = u := by
   induction u using TensorProduct.inductionOn <;> simp [*]
+
 /-- Galois conjugation action on $\mathrm{GL}_L(L \otimes_{\mathbb{Q}} V_{\mathbb{Q}})$. -/
 noncomputable def galActGL (σ : L ≃ₐ[ℚ] L)
     (g : (L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)) : (L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ) where
@@ -719,29 +797,36 @@ noncomputable def galActGL (σ : L ≃ₐ[ℚ] L)
   left_inv _ := (by simp); right_inv _ := (by simp); map_add' _ _ := (by simp)
   map_smul' c u := by
     rw [galSemilinear_symm_smul, map_smul, galSemilinear_smul, AlgEquiv.apply_symm_apply]; rfl
+
 @[simp, grind =] theorem galActGL_apply (σ : L ≃ₐ[ℚ] L)
     (g : (L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)) (u : L ⊗[ℚ] Vℚ) :
     galActGL Vℚ σ g u = galSemilinear Vℚ σ (g ((galSemilinear Vℚ σ).symm u)) := by
   rw [galActGL]; rfl
+
 @[simp] theorem galActGL_one (g : (L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)) : galActGL Vℚ 1 g = g := by
   ext u; rw [galActGL_apply,
     (galSemilinear Vℚ 1).symm_apply_eq.mpr (galSemilinear_one Vℚ u).symm, galSemilinear_one]
+
 /-- Galois stability predicate for a subgroup of `GL_L(L ⊗[ℚ] Vℚ)`. -/
 @[expose] def IsGalStableGroup (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) : Prop :=
   ∀ (σ : L ≃ₐ[ℚ] L) (g : (L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)), g ∈ G → galActGL Vℚ σ g ∈ G
+
 /-- Galois twist $\sigma(\mu)(t) = \sigma(\mu(\sigma^{-1}(t)))$ of an algebraic cocharacter. -/
 noncomputable def cocharGalAct (σ : L ≃ₐ[ℚ] L) (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) :
     Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)) where
   toFun t := galActGL Vℚ σ (μ (Units.map σ.symm.toAlgHom.toMonoidHom t))
   map_one' := (by ext u; simp); map_mul' _ _ := (by rw [map_mul, map_mul]; ext u; simp)
+
 @[simp, grind =] theorem cocharGalAct_apply (σ : L ≃ₐ[ℚ] L)
     (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) (t : Lˣ) :
     cocharGalAct Vℚ σ μ t = galActGL Vℚ σ (μ (Units.map σ.symm.toAlgHom.toMonoidHom t)) := by
   rw [cocharGalAct]; rfl
+
 @[simp] theorem cocharGalAct_one (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) :
     cocharGalAct Vℚ 1 μ = μ := by
   ext t u; rw [cocharGalAct_apply, show Units.map (1 : L ≃ₐ[ℚ] L).symm.toAlgHom.toMonoidHom t = t
     from Units.ext rfl, galActGL_one]
+
 theorem cocharGalAct_mul (σ₁ σ₂ : L ≃ₐ[ℚ] L) (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) :
     cocharGalAct Vℚ (σ₁ * σ₂) μ = cocharGalAct Vℚ σ₁ (cocharGalAct Vℚ σ₂ μ) := by
   ext t u; simp only [cocharGalAct_apply, galActGL_apply, galSemilinear_mul]
@@ -760,18 +845,22 @@ variable {L : Type*} [Field L] [Algebra ℚ L] {Vℚ : Type*} [AddCommGroup Vℚ
 def CocharConjugate (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)))
     (μ₁ μ₂ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) : Prop :=
   ∃ g ∈ G, ∀ t : Lˣ, g * μ₁ t * g⁻¹ = μ₂ t
+
 theorem cocharConjugate_refl (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)))
     (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) :
     CocharConjugate G μ μ := ⟨1, one_mem G, fun _ ↦ by simp⟩
+
 theorem CocharConjugate.symm {G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
     {μ₁ μ₂ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
     (h : CocharConjugate G μ₁ μ₂) : CocharConjugate G μ₂ μ₁ :=
   let ⟨g, hg, hc⟩ := h; ⟨g⁻¹, inv_mem hg, fun t ↦ by rw [← hc t]; group⟩
+
 theorem CocharConjugate.trans {G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
     {μ₁ μ₂ μ₃ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
     (h₁ : CocharConjugate G μ₁ μ₂) (h₂ : CocharConjugate G μ₂ μ₃) : CocharConjugate G μ₁ μ₃ :=
   let ⟨g₁, hg₁, hc₁⟩ := h₁; let ⟨g₂, hg₂, hc₂⟩ := h₂
   ⟨g₂ * g₁, mul_mem hg₂ hg₁, fun t ↦ by rw [← hc₂ t, ← hc₁ t]; group⟩
+
 theorem CocharConjugate.galAct {G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
     (hG : IsGalStableGroup Vℚ G) (σ : L ≃ₐ[ℚ] L)
     {μ₁ μ₂ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))} (h : CocharConjugate G μ₁ μ₂) :
@@ -780,6 +869,7 @@ theorem CocharConjugate.galAct {G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗
   ext u; simpa [cocharGalAct_apply, galActGL] using congrArg
     (fun e : _ ≃ₗ[L] _ ↦ galSemilinear Vℚ σ (e ((galSemilinear Vℚ σ).symm u)))
     (hc (Units.map σ.symm.toAlgHom.toMonoidHom t))
+
 /-- Galois stabilizer $\{\sigma \mid \sigma(\mu) \sim_G \mu\}$ and reflex field $E(G, [\mu])$. -/
 def cocharConjugacyStabilizer (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)))
     (hG : IsGalStableGroup Vℚ G) (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) :
@@ -792,10 +882,12 @@ def cocharConjugacyStabilizer (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[
   inv_mem' {σ} hσ := (by
     have h1 := hσ.symm.galAct hG σ⁻¹
     rwa [← cocharGalAct_mul, inv_mul_cancel, cocharGalAct_one] at h1)
+
 @[simp, grind =] theorem mem_cocharConjugacyStabilizer_iff
     (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) (hG : IsGalStableGroup Vℚ G)
     (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) (σ : L ≃ₐ[ℚ] L) :
     σ ∈ cocharConjugacyStabilizer G hG μ ↔ CocharConjugate G μ (cocharGalAct Vℚ σ μ) := Iff.rfl
+
 /-- Reflex field $E(G, [\mu]) = L^{\mathrm{Stab}(G, [\mu])}$ for a cocharacter conjugacy class. -/
 @[expose] def cocharReflexField (G : Subgroup ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ)))
     (hG : IsGalStableGroup Vℚ G) (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) :
@@ -807,9 +899,11 @@ def algCocharWeightSpace {L W : Type*} [Field L] [AddCommGroup W] [Module L W]
   carrier := {x | ∀ t : Lˣ, μ t x = (t : L) ^ p • x}
   add_mem' {_ _} hx hy t := (by rw [map_add, hx t, hy t, smul_add])
   zero_mem' _ := (by simp); smul_mem' _ {_} hx t := (by rw [map_smul, hx t, smul_comm])
+
 @[simp, grind =] theorem mem_algCocharWeightSpace_iff {L W : Type*} [Field L] [AddCommGroup W]
     [Module L W] (μ : Lˣ →* (W ≃ₗ[L] W)) (p : ℤ) (x : W) :
     x ∈ algCocharWeightSpace μ p ↔ ∀ t : Lˣ, μ t x = (t : L) ^ p • x := Iff.rfl
+
 private theorem finrank_eq_of_semilinear {L M₁ M₂ : Type*} [Field L]
     [AddCommGroup M₁] [Module L M₁] [FiniteDimensional L M₁] [AddCommGroup M₂] [Module L M₂]
     (σ : L ≃+* L) (e : M₁ ≃+ M₂) (hsmul : ∀ (c : L) (x : M₁), e (c • x) = σ c • e x) :
@@ -825,6 +919,7 @@ private theorem finrank_eq_of_semilinear {L M₁ M₂ : Type*} [Field L]
     exact Submodule.sum_mem _ fun i _ ↦ by
       rw [hsmul]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   rw [Module.finrank_eq_card_basis b, Module.finrank_eq_card_basis (Module.Basis.mk hli hsp)]
+
 private theorem galSemilinear_mem_weightSpace {L : Type*} [Field L] [Algebra ℚ L]
     (Vℚ : Type*) [AddCommGroup Vℚ] [Module ℚ Vℚ] (σ : L ≃ₐ[ℚ] L)
     (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) (p : ℤ) (x : L ⊗[ℚ] Vℚ) :
@@ -837,6 +932,7 @@ private theorem galSemilinear_mem_weightSpace {L : Type*} [Field L] [Algebra ℚ
     rw [cocharGalAct_apply, galActGL_apply, show Units.map σ.symm.toAlgHom.toMonoidHom
       (Units.map σ.toAlgHom.toMonoidHom t) = t from Units.ext (by simp)] at h1
     simpa [galSemilinear_symm_smul, map_zpow₀] using congrArg (galSemilinear Vℚ σ).symm h1
+
 private noncomputable def galWeightEquiv {L : Type*} [Field L] [Algebra ℚ L]
     (Vℚ : Type*) [AddCommGroup Vℚ] [Module ℚ Vℚ] (σ : L ≃ₐ[ℚ] L)
     (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) (p : ℤ) :
@@ -847,6 +943,7 @@ private noncomputable def galWeightEquiv {L : Type*} [Field L] [Algebra ℚ L]
   left_inv _ := Subtype.ext (LinearEquiv.symm_apply_apply _ _)
   right_inv _ := Subtype.ext (LinearEquiv.apply_symm_apply _ _)
   map_add' _ _ := Subtype.ext (map_add _ _ _)
+
 private theorem finrank_algCocharWeightSpace_galAct {L : Type*} [Field L] [Algebra ℚ L]
     (Vℚ : Type*) [AddCommGroup Vℚ] [Module ℚ Vℚ] [FiniteDimensional ℚ Vℚ] (σ : L ≃ₐ[ℚ] L)
     (μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))) (p : ℤ) :
@@ -860,6 +957,7 @@ private theorem finrank_algCocharWeightSpace_galAct {L : Type*} [Field L] [Algeb
     (M₂ := algCocharWeightSpace (cocharGalAct Vℚ σ μ) p) σ.toRingEquiv
     (galWeightEquiv Vℚ σ μ p)
     fun c (x : algCocharWeightSpace μ p) ↦ Subtype.ext (galSemilinear_smul Vℚ σ c x.1)).symm
+
 theorem cocharConjugate_top_iff_finrank_eq {L : Type*} [Field L] [Algebra ℚ L]
     {Vℚ : Type*} [AddCommGroup Vℚ] [Module ℚ Vℚ] [FiniteDimensional ℚ Vℚ]
     {μ₁ μ₂ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
@@ -917,6 +1015,7 @@ theorem cocharConjugate_top_iff_finrank_eq {L : Type*} [Field L] [Algebra ℚ L]
         rw [← hx, LinearEquiv.symm_apply_apply, hem, he₂, DirectSum.coeLinearMap_of]
       rw [hx, x.2 t, map_smul, hgx, (ep p x).2 t]
     ext u; simp only [mul_apply_eq_comp]; rw [hcomm]; exact congrArg (μ₂ t) (g.apply_symm_apply u)
+
 private theorem isInternal_algCocharWeightSpace_galAct {L : Type*} [Field L] [Algebra ℚ L]
     (Vℚ : Type*) [AddCommGroup Vℚ] [Module ℚ Vℚ] (σ : L ≃ₐ[ℚ] L)
     {μ : Lˣ →* ((L ⊗[ℚ] Vℚ) ≃ₗ[L] (L ⊗[ℚ] Vℚ))}
@@ -948,6 +1047,7 @@ private noncomputable def cmSplitLinearMap (H : Subgroup Gal(L/ℚ)) :
           map_smul' := fun _ _ ↦ (by ext d; simp [Algebra.smul_def, mul_left_comm]) }
       map_add' := fun _ _ ↦ (by ext x d; simp [add_mul])
       map_smul' := fun _ _ ↦ (by ext x d; simp [mul_assoc]) }
+
 attribute [-instance] DivisionRing.toRatAlgebra in
 /-- $L$-linear splitting of $L \otimes_{\mathbb{Q}} L^H$ over $\mathrm{Gal}(L/\mathbb{Q})/H$. -/
 noncomputable def cmSplitEquiv (H : Subgroup Gal(L/ℚ)) :
@@ -982,10 +1082,12 @@ noncomputable def cmSplitEquiv (H : Subgroup Gal(L/ℚ)) :
     Module.Finite.of_basis ((Module.Basis.ofVectorSpace ℚ K).baseChange L)
   exact LinearEquiv.ofBijective (cmSplitLinearMap H)
     ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfin).mpr hsurj, hsurj⟩
+
 @[simp] theorem cmSplitEquiv_tmul (H : Subgroup Gal(L/ℚ)) (c : L)
     (x : IntermediateField.fixedField H) (d : Gal(L/ℚ) ⧸ H) :
     cmSplitEquiv H (c ⊗ₜ[ℚ] x) d = c * IntermediateField.cosetAlgHom H d x := by
   rw [cmSplitEquiv]; rfl
+
 theorem cmSplitEquiv_galSemilinear (H : Subgroup Gal(L/ℚ)) (σ : L ≃ₐ[ℚ] L)
     (u : L ⊗[ℚ] IntermediateField.fixedField H) (d : Gal(L/ℚ) ⧸ H) :
     cmSplitEquiv H (galSemilinear (IntermediateField.fixedField H) σ u) d =
@@ -994,6 +1096,7 @@ theorem cmSplitEquiv_galSemilinear (H : Subgroup Gal(L/ℚ)) (σ : L ≃ₐ[ℚ]
   | tmul c x => rw [galSemilinear_tmul, cmSplitEquiv_tmul, cmSplitEquiv_tmul, map_mul,
       ← IntermediateField.cosetAlgHom_smul H σ (σ⁻¹ • d) x, smul_inv_smul]
   | add _ _ h₁ h₂ => simp [h₁, h₂, map_add]
+
 /-- CM algebraic torus $T_E(L) \le \mathrm{GL}_L(L \otimes_{\mathbb{Q}} L^H)$. -/
 noncomputable def cmTorus (H : Subgroup Gal(L/ℚ)) :
     Subgroup ((L ⊗[ℚ] IntermediateField.fixedField H) ≃ₗ[L]
@@ -1007,20 +1110,24 @@ noncomputable def cmTorus (H : Subgroup Gal(L/ℚ)) :
     obtain ⟨d, hd⟩ := hg; refine ⟨fun c ↦ (d c)⁻¹, fun u c ↦ ?_⟩
     have h1 := hd (g.symm u) c; rw [LinearEquiv.apply_symm_apply] at h1
     change cmSplitEquiv H (g.symm u) c = _; rw [h1, ← mul_assoc, Units.inv_mul, one_mul]
+
 theorem cmTorus_comm (H : Subgroup Gal(L/ℚ))
     {g₁ g₂ : (L ⊗[ℚ] IntermediateField.fixedField H) ≃ₗ[L] (L ⊗[ℚ] IntermediateField.fixedField H)}
     (h₁ : g₁ ∈ cmTorus H) (h₂ : g₂ ∈ cmTorus H) : g₁ * g₂ = g₂ * g₁ := by
   rcases h₁ with ⟨d₁, hd₁⟩; rcases h₂ with ⟨d₂, hd₂⟩
   ext u; apply (cmSplitEquiv H).injective; ext c; simp only [mul_apply_eq_comp, hd₁, hd₂]; ring
+
 theorem isGalStableGroup_cmTorus (H : Subgroup Gal(L/ℚ)) :
     IsGalStableGroup (IntermediateField.fixedField H) (cmTorus H) := by
   intro σ g ⟨d, hd⟩; refine ⟨fun c ↦ Units.map σ.toAlgHom.toMonoidHom (d (σ⁻¹ • c)), fun u c ↦ ?_⟩
   rw [galActGL_apply, cmSplitEquiv_galSemilinear, hd, map_mul]; congr 1
   have hpre := cmSplitEquiv_galSemilinear H σ ((galSemilinear _ σ).symm u) c
   rw [LinearEquiv.apply_symm_apply] at hpre; exact hpre.symm
+
 private noncomputable def cmCosetUnit (H : Subgroup Gal(L/ℚ)) (S : Set Gal(L/ℚ))
     (t : Lˣ) (c : Gal(L/ℚ) ⧸ H) : Lˣ := by
   classical exact if c ∈ (QuotientGroup.mk '' S : Set (Gal(L/ℚ) ⧸ H)) then t else 1
+
 /-- CM Hodge cocharacter $\mu_S : L^\times \to \mathrm{GL}_L(L \otimes_{\mathbb{Q}} L^H)$. -/
 noncomputable def cmHodgeCochar (H : Subgroup Gal(L/ℚ)) (S : Set Gal(L/ℚ)) :
     Lˣ →* ((L ⊗[ℚ] IntermediateField.fixedField H) ≃ₗ[L] (L ⊗[ℚ] IntermediateField.fixedField H)) :=
@@ -1038,13 +1145,16 @@ noncomputable def cmHodgeCochar (H : Subgroup Gal(L/ℚ)) (S : Set Gal(L/ℚ)) :
       have hm : cmCosetUnit H S (t₁ * t₂) c = cmCosetUnit H S t₁ c * cmCosetUnit H S t₂ c := by
         simp only [cmCosetUnit]; split_ifs <;> simp
       simp [Ψ, mul_apply_eq_comp, hm, mul_assoc]) }
+
 private theorem cmSplitEquiv_cmHodgeCochar (H : Subgroup Gal(L/ℚ)) (S : Set Gal(L/ℚ))
     (t : Lˣ) (u : L ⊗[ℚ] IntermediateField.fixedField H) (c : Gal(L/ℚ) ⧸ H) :
     cmSplitEquiv H (cmHodgeCochar H S t u) c = (cmCosetUnit H S t c : L) * cmSplitEquiv H u c := by
   rw [cmHodgeCochar]; simp
+
 theorem cmHodgeCochar_mem_cmTorus (H : Subgroup Gal(L/ℚ)) (S : Set Gal(L/ℚ)) (t : Lˣ) :
     cmHodgeCochar H S t ∈ cmTorus H :=
   ⟨fun c ↦ cmCosetUnit H S t c, fun u c ↦ cmSplitEquiv_cmHodgeCochar H S t u c⟩
+
 theorem cocharConjugacyStabilizer_cmHodgeCochar [CharZero L] (H : Subgroup Gal(L/ℚ))
     (S : Set Gal(L/ℚ)) (hSH : ∀ s ∈ S, ∀ h ∈ H, s * h ∈ S) :
     cocharConjugacyStabilizer (cmTorus H) (isGalStableGroup_cmTorus H) (cmHodgeCochar H S) =
@@ -1086,6 +1196,7 @@ theorem cocharConjugacyStabilizer_cmHodgeCochar [CharZero L] (H : Subgroup Gal(L
       rw [Subgroup.mk_mem_image_iff_of_mul_mem hSH, Subgroup.mk_mem_image_iff_of_mul_mem hSH]
       exact ((Subgroup.reflexStabilizer S).inv_mem hstab) g
     simp only [cmCosetUnit, hmem]
+
 theorem cocharReflexField_cmHodgeCochar [CharZero L] (H : Subgroup Gal(L/ℚ))
     (S : Set Gal(L/ℚ)) (hSH : ∀ s ∈ S, ∀ h ∈ H, s * h ∈ S) :
     cocharReflexField (cmTorus H) (isGalStableGroup_cmTorus H) (cmHodgeCochar H S) =
@@ -1146,6 +1257,7 @@ noncomputable def standardWeightOneDatum :
       (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1)) 1 :=
   PolarizedDeligneRep.ofIntegral (StandardWeightOne.isBaseChange_latticeToRational (Fin 1))
     (StandardWeightOne.polarization (Fin 1))
+
 theorem standardWeightOneDatum_pos_witness :
     Nontrivial standardWeightOneDatum.infinitesimalIsometries ∧
       (∃ X ∈ standardWeightOneDatum.infinitesimalIsometries, X ≠ 0 ∧
@@ -1159,12 +1271,14 @@ theorem standardWeightOneDatum_pos_witness :
   exact ⟨hnt, ⟨X.1, X.2, by simpa using hX0,
     (standardWeightOneDatum.cartanTrace_self_pos X.2 (by simpa using hX0)).1⟩,
     Hodge.isDeligneLieSubalgebra_standardWeightOne⟩
+
 /-- Weight-$1$, Hodge-level-$3$ `DeligneTorusRepDatum` witness on $(\mathbb{Z}^2, J_1)$. -/
 noncomputable def levelThreeWeightOneDatum :
     DeligneTorusRepDatum (StandardWeightOne.isBaseChange_latticeToRational (Fin 1))
       (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1)) 1 :=
   PolarizedDeligneRep.ofIntegral (StandardWeightOne.isBaseChange_latticeToRational (Fin 1))
     Hodge.levelThreeWeightOnePolarization
+
 theorem levelThreeWeightOneDatum_separation_witness :
     (∃ X ∈ levelThreeWeightOneDatum.infinitesimalIsometries, X ≠ 0 ∧
         0 < (LinearMap.trace ℂ _ ((-(levelThreeWeightOneDatum.cartanInvolution X)) ∘ₗ X)).re) ∧
@@ -1177,6 +1291,7 @@ theorem levelThreeWeightOneDatum_separation_witness :
   exact ⟨⟨X.1, X.2, by simpa using hX0,
     (levelThreeWeightOneDatum.cartanTrace_self_pos X.2 (by simpa using hX0)).1⟩,
     Hodge.not_isDeligneLieSubalgebra_levelThreeWeightOne⟩
+
 /-- Non-degenerate CM reflex-field witness on `CyclotomicField 4 ℚ` ($\mathbb{Q}(i)$). -/
 theorem cyclotomicFour_reflex_witness :
     Subgroup.reflexStabilizer ({Multiplicative.ofAdd (0 : ZMod 4),

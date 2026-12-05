@@ -160,22 +160,31 @@ variable {Name : Type u} {Label : Type v} {RecVar : Type w}
 
 @[simp] theorem Proc.hasComm_output (x y z : Name) :
     (Proc.output x y z : Proc Name Label RecVar).hasComm = true := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_input (x y z : Name) (P : Proc Name Label RecVar) :
     (Proc.input x y z P).hasComm = true := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_select (x z : Name) (l : Label) :
     (Proc.select x z l : Proc Name Label RecVar).hasComm = true := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_branch (x z : Name) (bs : List (Label × Proc Name Label RecVar)) :
     (Proc.branch x z bs).hasComm = true := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_res (fwdEn : Bool) (x y : Name) (P : Proc Name Label RecVar) :
     (Proc.res fwdEn x y P).hasComm = P.hasComm := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_par (P Q : Proc Name Label RecVar) :
     (Proc.par P Q).hasComm = (P.hasComm || Q.hasComm) := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_nil :
     (Proc.nil : Proc Name Label RecVar).hasComm = false := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_fwd (x y : Name) :
     (Proc.fwd x y : Proc Name Label RecVar).hasComm = false := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_recDef (X : RecVar) (zs : List Name) (P : Proc Name Label RecVar) :
     (Proc.recDef X zs P).hasComm = P.hasComm := by rw [Proc.hasComm]
+
 @[simp] theorem Proc.hasComm_recCall (X : RecVar) (args : List Name) :
     (Proc.recCall X args : Proc Name Label RecVar).hasComm = false := by rw [Proc.hasComm]
 

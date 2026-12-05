@@ -62,12 +62,14 @@ scoped instance instModuleFiniteBiprod {Λ : Type u} [Ring Λ]
     (M N : ModuleCat.{u} Λ) [Module.Finite Λ M] [Module.Finite Λ N] :
     Module.Finite Λ ↥(M ⊞ N) :=
   Module.Finite.equiv (biprodIsoProd M N).toLinearEquiv.symm
+
 /-- A finite biproduct of finitely generated modules in `ModuleCat.{u} Λ` is finitely generated. -/
 scoped instance instModuleFiniteBiproduct {Λ : Type u} [Ring Λ]
     {ι : Type*} [Finite ι] (X : ι → ModuleCat.{u} Λ) [∀ i, Module.Finite Λ (X i)] :
     Module.Finite Λ ↥(biproduct X) := by
   let _ : Fintype ι := Fintype.ofFinite ι
   exact Module.Finite.equiv (biproductLinearEquivPi X).symm
+
 /-- A biproduct of projective modules in `ModuleCat.{u} Λ` is projective. -/
 scoped instance instModuleProjectiveBiproduct {Λ : Type u} [Ring Λ]
     {ι : Type*} (X : ι → ModuleCat.{u} Λ) [HasBiproduct X] [∀ i, Module.Projective Λ (X i)] :
@@ -89,17 +91,21 @@ private def isoOfLinearEquiv {X Y : ModuleCat.{u} Λ} (e : ↥X ≃ₗ[Λ] ↥Y)
   { hom := ModuleCat.ofHom e.toLinearMap, inv := ModuleCat.ofHom e.symm.toLinearMap,
     hom_inv_id := ModuleCat.hom_ext (LinearMap.ext e.symm_apply_apply),
     inv_hom_id := ModuleCat.hom_ext (LinearMap.ext e.apply_symm_apply) }
+
 private noncomputable def biprodZeroRightIso (M : ModuleCat.{u} Λ) :
     M ≅ M ⊞ (0 : ModuleCat.{u} Λ) :=
   { hom := biprod.inl, inv := biprod.fst, hom_inv_id := biprod.inl_fst,
     inv_hom_id := by apply biprod.hom_ext <;> [simp; exact (isZero_zero _).eq_of_tgt _ _] }
+
 private lemma moduleFinite_of_retract {N M : ModuleCat.{u} Λ} [Module.Finite Λ M]
     (r : Retract N M) : Module.Finite Λ N :=
   Module.Finite.of_surjective r.r.hom fun x ↦
     ⟨r.i.hom x, DFunLike.congr_fun (ModuleCat.hom_ext_iff.mp r.retract) x⟩
+
 private lemma moduleProjective_of_retract {N M : ModuleCat.{u} Λ} [Module.Projective Λ M]
     (r : Retract N M) : Module.Projective Λ N :=
   Module.Projective.of_split r.i.hom r.r.hom (ModuleCat.hom_ext_iff.mp r.retract)
+
 private lemma subsingleton_hom_of_retract {A' A B' B : ModuleCat.{u} Λ}
     (rA : Retract A' A) (rB : Retract B' B) (h : Subsingleton (A ⟶ B)) :
     Subsingleton (A' ⟶ B') := ⟨fun f g ↦ by
@@ -117,6 +123,7 @@ private lemma subsingleton_hom_of_retract {A' A B' B : ModuleCat.{u} Λ}
     ⟨subsingleton_hom_of_retract ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩ (Retract.refl Z) h,
      subsingleton_hom_of_retract ⟨biprod.inr, biprod.snd, biprod.inr_snd⟩ (Retract.refl Z) h⟩,
    fun ⟨hA, hB⟩ ↦ ⟨fun f g ↦ biprod.hom_ext' f g (hA.elim _ _) (hB.elim _ _)⟩⟩
+
 /-- Morphisms into `A ⊞ B` vanish iff morphisms into `A` and into `B` both vanish. -/
 @[simp] theorem subsingleton_hom_biprod_right (Z A B : ModuleCat.{u} Λ) :
     Subsingleton (Z ⟶ A ⊞ B) ↔ Subsingleton (Z ⟶ A) ∧ Subsingleton (Z ⟶ B) :=
@@ -124,6 +131,7 @@ private lemma subsingleton_hom_of_retract {A' A B' B : ModuleCat.{u} Λ}
     ⟨subsingleton_hom_of_retract (Retract.refl Z) ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩ h,
      subsingleton_hom_of_retract (Retract.refl Z) ⟨biprod.inr, biprod.snd, biprod.inr_snd⟩ h⟩,
    fun ⟨hA, hB⟩ ↦ ⟨fun f g ↦ biprod.hom_ext f g (hA.elim _ _) (hB.elim _ _)⟩⟩
+
 /-- Morphisms out of `biproduct X` vanish iff morphisms out of every `X i` vanish. -/
 @[simp] theorem subsingleton_hom_biproduct_left {ι : Type*} (X : ι → ModuleCat.{u} Λ)
     [HasBiproduct X] (Z : ModuleCat.{u} Λ) :
@@ -131,6 +139,7 @@ private lemma subsingleton_hom_of_retract {A' A B' B : ModuleCat.{u} Λ}
   ⟨fun h i ↦ subsingleton_hom_of_retract
     ⟨biproduct.ι X i, biproduct.π X i, biproduct.ι_π_self X i⟩ (Retract.refl Z) h,
    fun h ↦ ⟨fun f g ↦ biproduct.hom_ext' f g fun i ↦ (h i).elim _ _⟩⟩
+
 /-- Morphisms into `biproduct X` vanish iff morphisms into every `X i` vanish. -/
 @[simp] theorem subsingleton_hom_biproduct_right {ι : Type*} (Z : ModuleCat.{u} Λ)
     (X : ι → ModuleCat.{u} Λ) [HasBiproduct X] :
@@ -152,6 +161,7 @@ theorem isExtOneSplit_biprod_iff (A B Y : ModuleCat.{u} Λ) :
       inv_hom_id := by apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp [F] <;> rfl }
   exact isExtOneSplit_of_iso e (Iso.refl Y) (isExtOneSplit_biproduct F Y fun
     | true => hA | false => hB)
+
 /-- `IsExtOneSplit` splits across a finite biproduct in its first variable. -/
 theorem isExtOneSplit_biproduct_iff {ι : Type*} [Finite ι] (X : ι → ModuleCat.{u} Λ)
     (Y : ModuleCat.{u} Λ) : IsExtOneSplit (biproduct X) Y ↔ ∀ i, IsExtOneSplit (X i) Y := by
@@ -219,14 +229,17 @@ theorem subsingleton_hom_arTranslate_of_retract {C' C A' A : ModuleCat.{u} Λ}
     (subsingleton_hom_of_retract rC (Retract.refl _) h)
   exact (subsingleton_hom_arTranslate_iff_isExtOneSplit_fac (k := k) A' C').mpr
     fun Y hY ↦ isExtOneSplit_of_retract rA.i rA.r rA.retract (hC' Y hY)
+
 /-- Any retract of a $\tau$-rigid module is $\tau$-rigid. -/
 theorem isTauRigid_of_retract {N M : ModuleCat.{u} Λ} [Module.Finite Λ N] [Module.Finite Λ M]
     (r : Retract N M) (hM : IsTauRigid k M) : IsTauRigid k N := by
   rw [isTauRigid_iff] at hM ⊢; exact subsingleton_hom_arTranslate_of_retract r r hM
+
 /-- $\tau$-rigidity is invariant under isomorphism. -/
 theorem isTauRigid_of_iso {M N : ModuleCat.{u} Λ} [Module.Finite Λ M] [Module.Finite Λ N]
     (e : M ≅ N) (hM : IsTauRigid k M) : IsTauRigid k N :=
   isTauRigid_of_retract e.symm.retract hM
+
 /-- A binary biproduct `A ⊞ B` is $\tau$-rigid iff `A` and `B` are $\tau$-rigid and
 `Hom_Λ(A, τ B) = 0 = Hom_Λ(B, τ A)`. -/
 theorem isTauRigid_biprod_iff (A B : ModuleCat.{u} Λ) [Module.Finite Λ A] [Module.Finite Λ B] :
@@ -235,6 +248,7 @@ theorem isTauRigid_biprod_iff (A B : ModuleCat.{u} Λ) [Module.Finite Λ A] [Mod
   simp only [isTauRigid_iff, subsingleton_hom_biprod_left,
     subsingleton_hom_arTranslate_biprod_right]
   tauto
+
 /-- A finite biproduct `biproduct X` is $\tau$-rigid iff `Hom_Λ(X i, τ (X j)) = 0` for all
 `i, j`. -/
 theorem isTauRigid_biproduct_iff {ι : Type*} [Finite ι] (X : ι → ModuleCat.{u} Λ)
@@ -242,6 +256,7 @@ theorem isTauRigid_biproduct_iff {ι : Type*} [Finite ι] (X : ι → ModuleCat.
     IsTauRigid k (biproduct X) ↔ ∀ i j, Subsingleton (X i ⟶ arTranslate k (X j)) := by
   rw [isTauRigid_iff, subsingleton_hom_biproduct_left]
   simp_rw [subsingleton_hom_arTranslate_biproduct_right]
+
 /-- Pairwise criterion for $\tau$-rigidity of a finite biproduct: `biproduct X` is $\tau$-rigid
 iff each `X i` is $\tau$-rigid and `X i ⊞ X j` is $\tau$-rigid for all `i ≠ j`. -/
 theorem isTauRigid_biproduct_iff_pairwise {ι : Type*} [Finite ι] (X : ι → ModuleCat.{u} Λ)
@@ -354,9 +369,11 @@ variable (k : Type u) {Λ : Type u} [Field k] [Ring Λ] [Algebra k Λ] [FiniteDi
 def IsClassicalTilting (T : ModuleCat.{u} Λ) [Module.Finite Λ T] : Prop :=
   let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   IsPartialTilting T 1 ∧ indecSummandCount T = simpleIsoClassCount Λ
+
 theorem isClassicalTilting_def (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsClassicalTilting k T = (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
       IsPartialTilting T 1 ∧ indecSummandCount T = simpleIsoClassCount Λ) := rfl
+
 @[simp, grind =] theorem isClassicalTilting_iff (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsClassicalTilting k T ↔ (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
       IsPartialTilting T 1 ∧ indecSummandCount T = simpleIsoClassCount Λ) := Iff.rfl
@@ -366,9 +383,11 @@ theorem isClassicalTilting_def (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
 def IsTauTilting (T : ModuleCat.{u} Λ) [Module.Finite Λ T] : Prop :=
   let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   IsTauRigid k T ∧ indecSummandCount T = simpleIsoClassCount Λ
+
 theorem isTauTilting_def (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsTauTilting k T = (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
       IsTauRigid k T ∧ indecSummandCount T = simpleIsoClassCount Λ) := rfl
+
 @[simp, grind =] theorem isTauTilting_iff (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsTauTilting k T ↔ (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
       IsTauRigid k T ∧ indecSummandCount T = simpleIsoClassCount Λ) := Iff.rfl
@@ -377,9 +396,11 @@ theorem isTauTilting_def (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
 finitely generated projective `Λ`-module, and `Hom_Λ(P, T) = 0`. -/
 def IsTauRigidPair (T P : ModuleCat.{u} Λ) [Module.Finite Λ T] : Prop :=
   IsTauRigid k T ∧ Module.Finite Λ P ∧ Module.Projective Λ P ∧ Subsingleton (P ⟶ T)
+
 theorem isTauRigidPair_def (T P : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsTauRigidPair k T P =
       (IsTauRigid k T ∧ Module.Finite Λ P ∧ Module.Projective Λ P ∧ Subsingleton (P ⟶ T)) := rfl
+
 @[simp, grind =] theorem isTauRigidPair_iff (T P : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsTauRigidPair k T P ↔
       IsTauRigid k T ∧ Module.Finite Λ P ∧ Module.Projective Λ P ∧ Subsingleton (P ⟶ T) := Iff.rfl
@@ -390,10 +411,12 @@ def IsSupportTauTiltingPair (T P : ModuleCat.{u} Λ)
     [Module.Finite Λ T] [Module.Finite Λ P] : Prop :=
   let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   IsTauRigidPair k T P ∧ indecSummandCount (T ⊞ P) = simpleIsoClassCount Λ
+
 theorem isSupportTauTiltingPair_def (T P : ModuleCat.{u} Λ)
     [Module.Finite Λ T] [Module.Finite Λ P] :
     IsSupportTauTiltingPair k T P = (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
       IsTauRigidPair k T P ∧ indecSummandCount (T ⊞ P) = simpleIsoClassCount Λ) := rfl
+
 @[simp, grind =] theorem isSupportTauTiltingPair_iff (T P : ModuleCat.{u} Λ)
     [Module.Finite Λ T] [Module.Finite Λ P] :
     IsSupportTauTiltingPair k T P ↔ (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
@@ -404,10 +427,12 @@ def IsBasicSupportTauTiltingPair (T P : ModuleCat.{u} Λ)
     [Module.Finite Λ T] [Module.Finite Λ P] : Prop :=
   let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   IsSupportTauTiltingPair k T P ∧ IsBasicModule T ∧ IsBasicModule P
+
 theorem isBasicSupportTauTiltingPair_def (T P : ModuleCat.{u} Λ)
     [Module.Finite Λ T] [Module.Finite Λ P] :
     IsBasicSupportTauTiltingPair k T P = (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
       IsSupportTauTiltingPair k T P ∧ IsBasicModule T ∧ IsBasicModule P) := rfl
+
 @[simp, grind =] theorem isBasicSupportTauTiltingPair_iff (T P : ModuleCat.{u} Λ)
     [Module.Finite Λ T] [Module.Finite Λ P] :
     IsBasicSupportTauTiltingPair k T P ↔ (let : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
@@ -417,9 +442,11 @@ theorem isBasicSupportTauTiltingPair_def (T P : ModuleCat.{u} Λ)
 $\tau$-tilting pair for some finitely generated projective `Λ`-module `P`. -/
 def IsSupportTauTilting (T : ModuleCat.{u} Λ) [Module.Finite Λ T] : Prop :=
   ∃ (P : ModuleCat.{u} Λ) (_ : Module.Finite Λ P), IsSupportTauTiltingPair k T P
+
 theorem isSupportTauTilting_def (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsSupportTauTilting k T =
       ∃ (P : ModuleCat.{u} Λ) (_ : Module.Finite Λ P), IsSupportTauTiltingPair k T P := rfl
+
 @[simp, grind =] theorem isSupportTauTilting_iff (T : ModuleCat.{u} Λ) [Module.Finite Λ T] :
     IsSupportTauTilting k T ↔
       ∃ (P : ModuleCat.{u} Λ) (_ : Module.Finite Λ P), IsSupportTauTiltingPair k T P := Iff.rfl
@@ -449,16 +476,19 @@ theorem isClassicalTilting_iff_coresolved (T : ModuleCat.{u} Λ) [Module.Finite 
 /-- Every classical tilting module is $\tau$-tilting. -/
 theorem IsClassicalTilting.isTauTilting {T : ModuleCat.{u} Λ} [Module.Finite Λ T]
     (h : IsClassicalTilting k T) : IsTauTilting k T := ⟨isTauRigid_of_isPartialTilting T h.1, h.2⟩
+
 /-- Classical tilting is invariant under isomorphism. -/
 theorem isClassicalTilting_of_iso {T T' : ModuleCat.{u} Λ} [Module.Finite Λ T]
     [Module.Finite Λ T'] (e : T ≅ T') (h : IsClassicalTilting k T) : IsClassicalTilting k T' := by
   have : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   exact ⟨(isPartialTilting_iff_of_iso e).mp h.1, (indecSummandCount_eq_of_iso e).symm.trans h.2⟩
+
 /-- $\tau$-tilting is invariant under isomorphism. -/
 theorem isTauTilting_of_iso {T T' : ModuleCat.{u} Λ} [Module.Finite Λ T] [Module.Finite Λ T']
     (e : T ≅ T') (h : IsTauTilting k T) : IsTauTilting k T' := by
   have : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   exact ⟨isTauRigid_of_iso e h.1, (indecSummandCount_eq_of_iso e).symm.trans h.2⟩
+
 /-- For any $\tau$-rigid pair `(T, P)`, `T` and `P` share no indecomposable direct summands up to
 isomorphism. -/
 theorem disjoint_summandIsoClassSet_of_isTauRigidPair {T P : ModuleCat.{u} Λ}
@@ -467,6 +497,7 @@ theorem disjoint_summandIsoClassSet_of_isTauRigidPair {T P : ModuleCat.{u} Λ}
     Disjoint (summandIsoClassSet T) (summandIsoClassSet P) := by
   have : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   exact disjoint_summandIsoClassSet_of_subsingleton_hom h.2.2.2
+
 /-- For any $\tau$-rigid pair `(T, P)`, `indecSummandCount (T ⊞ P)` equals
 `indecSummandCount T + indecSummandCount P`. -/
 theorem indecSummandCount_biprod_eq_add_of_isTauRigidPair {T P : ModuleCat.{u} Λ}
@@ -517,11 +548,13 @@ theorem isTauRigidPair_of_retract {T' T P' P : ModuleCat.{u} Λ}
   have := h.2.1; have := h.2.2.1
   ⟨isTauRigid_of_retract rT h.1, moduleFinite_of_retract rP, moduleProjective_of_retract rP,
     subsingleton_hom_of_retract rP rT h.2.2.2⟩
+
 /-- Isomorphisms in both components preserve $\tau$-rigid pairs. -/
 theorem isTauRigidPair_of_iso {T T' P P' : ModuleCat.{u} Λ}
     [Module.Finite Λ T] [Module.Finite Λ T']
     (eT : T ≅ T') (eP : P ≅ P') (h : IsTauRigidPair k T P) : IsTauRigidPair k T' P' :=
   isTauRigidPair_of_retract eT.symm.retract eP.symm.retract h
+
 /-- Isomorphisms in both components preserve support $\tau$-tilting pairs. -/
 theorem isSupportTauTiltingPair_of_iso {T T' P P' : ModuleCat.{u} Λ}
     [Module.Finite Λ T] [Module.Finite Λ T'] [Module.Finite Λ P] [Module.Finite Λ P']
@@ -530,6 +563,7 @@ theorem isSupportTauTiltingPair_of_iso {T T' P P' : ModuleCat.{u} Λ}
   have : IsArtinianRing Λ := IsArtinianRing.of_finite k Λ
   exact ⟨isTauRigidPair_of_iso eT eP h.1,
     (indecSummandCount_eq_of_iso (biprod.mapIso eT eP)).symm.trans h.2⟩
+
 /-- Isomorphisms in both components preserve basic support $\tau$-tilting pairs. -/
 theorem isBasicSupportTauTiltingPair_of_iso {T T' P P' : ModuleCat.{u} Λ}
     [Module.Finite Λ T] [Module.Finite Λ T'] [Module.Finite Λ P] [Module.Finite Λ P']
@@ -549,10 +583,12 @@ theorem isTauTilting_iff_isSupportTauTiltingPair_zero (T : ModuleCat.{u} Λ) [Mo
   rw [isTauRigidPair_iff_of_projective,
     indecSummandCount_zero (0 : ModuleCat.{u} Λ) (isZero_zero _), add_zero]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨h1, hsub⟩, h2⟩, fun ⟨⟨h1, _⟩, h2⟩ ↦ ⟨h1, h2⟩⟩
+
 /-- Every support $\tau$-tilting pair `(T, P)` witnesses `IsSupportTauTilting k T`. -/
 theorem IsSupportTauTiltingPair.isSupportTauTilting {T P : ModuleCat.{u} Λ}
     [Module.Finite Λ T] [Module.Finite Λ P]
     (h : IsSupportTauTiltingPair k T P) : IsSupportTauTilting k T := ⟨P, inferInstance, h⟩
+
 /-- Every $\tau$-tilting module is a support $\tau$-tilting module. -/
 theorem IsTauTilting.isSupportTauTilting {T : ModuleCat.{u} Λ} [Module.Finite Λ T]
     (h : IsTauTilting k T) : IsSupportTauTilting k T :=
@@ -642,6 +678,7 @@ theorem indecSummandCount_add_le_of_isTauRigidPair {T P : ModuleCat.{u} Λ}
   dsimp only at hTB_cnt hTB_le
   have hdrop := simpleIsoClassCount_quotient_traceIdeal_add_le P
   omega
+
 /-- Biproduct form of the rank bound for $\tau$-rigid pairs:
 `indecSummandCount (T ⊞ P) ≤ simpleIsoClassCount Λ`. -/
 theorem indecSummandCount_biprod_le_of_isTauRigidPair {T P : ModuleCat.{u} Λ}
@@ -699,6 +736,7 @@ theorem mem_additiveClosure_of_isClassicalTilting_of_isPartialTilting_biprod
   have hle := indecSummandCount_le_simpleIsoClassCount_of_isPartialTilting (k := k) (T ⊞ X) hTX
   have hcnt := hT.2; dsimp only at hle hcnt; rw [← hcnt] at hle
   exact additiveClosure_of_indecSummandCount_biprod_le hle
+
 /-- **Maximization characterization of classical tilting modules**: a finitely generated partial
 `1`-tilting module `T` is classical tilting iff every finitely generated `X` with
 `IsPartialTilting (T ⊞ X) 1` belongs to `TauCeti.additiveClosure T`. -/
@@ -716,6 +754,7 @@ theorem isClassicalTilting_iff_forall_mem_additiveClosure {T : ModuleCat.{u} Λ}
     TauCeti.additiveClosure_le_iff.mpr
       (TauCeti.additiveClosure_biprod (TauCeti.additiveClosure_self T) (hmax E hTE))
   exact (isClassicalTilting_iff_coresolved T).mpr ⟨hT, hCov.trans (isCoresolvedOneBy_mono hTE_le)⟩
+
 /-- **Adachi–Iyama–Reiten maximization for $\tau$-tilting modules**: if `T` is $\tau$-tilting and
 `T ⊞ X` is $\tau$-rigid, then `X ∈ TauCeti.additiveClosure T`. -/
 theorem mem_additiveClosure_of_isTauTilting_of_isTauRigid_biprod
@@ -726,6 +765,7 @@ theorem mem_additiveClosure_of_isTauTilting_of_isTauRigid_biprod
   have hle := indecSummandCount_le_simpleIsoClassCount_of_isTauRigid (k := k) (T ⊞ X) hTX
   have hcnt := hT.2; dsimp only at hle hcnt; rw [← hcnt] at hle
   exact additiveClosure_of_indecSummandCount_biprod_le hle
+
 /-- **Adachi–Iyama–Reiten maximization for support $\tau$-tilting pairs**: if `(T, P)` is a
 support $\tau$-tilting pair and `(T ⊞ X, P ⊞ Q)` is a $\tau$-rigid pair, then
 `X ∈ TauCeti.additiveClosure T` and `Q ∈ TauCeti.additiveClosure P`. -/
@@ -743,6 +783,7 @@ theorem mem_additiveClosure_of_isSupportTauTiltingPair_of_isTauRigidPair_biprod
     indecSummandCount_le_of_retract ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩
   exact ⟨additiveClosure_of_indecSummandCount_biprod_le (by omega),
     additiveClosure_of_indecSummandCount_biprod_le (by omega)⟩
+
 /-- Left-component maximization for support $\tau$-tilting pairs (`Q = 0`). -/
 theorem mem_additiveClosure_left_of_isSupportTauTiltingPair
     {T X P : ModuleCat.{u} Λ} [Module.Finite Λ T] [Module.Finite Λ X] [Module.Finite Λ P]
@@ -750,6 +791,7 @@ theorem mem_additiveClosure_left_of_isSupportTauTiltingPair
     TauCeti.additiveClosure T X :=
   (mem_additiveClosure_of_isSupportTauTiltingPair_of_isTauRigidPair_biprod hTP
     (isTauRigidPair_of_iso (Iso.refl (T ⊞ X)) (biprodZeroRightIso P) hTXP)).1
+
 /-- Right-component maximization for support $\tau$-tilting pairs (`X = 0`). -/
 theorem mem_additiveClosure_right_of_isSupportTauTiltingPair
     {T P Q : ModuleCat.{u} Λ} [Module.Finite Λ T] [Module.Finite Λ P] [Module.Finite Λ Q]
@@ -824,14 +866,17 @@ theorem isClassicalTilting_self : IsClassicalTilting k (ModuleCat.of Λ Λ) := b
   have h0 : IsPartialTilting (ModuleCat.of Λ Λ) 0 :=
     ⟨(projective_iff_hasProjectiveDimensionLE_zero _).mp hproj, IsSelfOrthogonal.of_projective _⟩
   exact ⟨h0.mono (Nat.zero_le 1), indecSummandCount_self Λ⟩
+
 /-- Over any finite-dimensional `k`-algebra `Λ`, `ModuleCat.of Λ Λ` is $\tau$-tilting. -/
 theorem isTauTilting_self : IsTauTilting k (ModuleCat.of Λ Λ) :=
   (isClassicalTilting_self k Λ).isTauTilting
+
 /-- Over any finite-dimensional `k`-algebra `Λ`, `(ModuleCat.of Λ Λ, 0)` is support
 $\tau$-tilting. -/
 theorem isSupportTauTiltingPair_self_zero :
     IsSupportTauTiltingPair k (ModuleCat.of Λ Λ) (0 : ModuleCat.{u} Λ) :=
   (isTauTilting_iff_isSupportTauTiltingPair_zero (ModuleCat.of Λ Λ)).mp (isTauTilting_self k Λ)
+
 /-- Over any finite-dimensional `k`-algebra `Λ`, `(0, ModuleCat.of Λ Λ)` is support
 $\tau$-tilting. -/
 theorem isSupportTauTiltingPair_zero_self :
@@ -861,11 +906,13 @@ theorem isBasicSupportTauTiltingPair_rat_self_zero :
     IsBasicSupportTauTiltingPair ℚ (ModuleCat.of ℚ ℚ) (0 : ModuleCat.{0} ℚ) :=
   ⟨isSupportTauTiltingPair_self_zero ℚ ℚ, isBasicModule_field_self ℚ,
     isBasicModule_zero _ (isZero_zero _)⟩
+
 /-- Positive witness: `(0, ModuleCat.of ℚ ℚ)` is a basic support $\tau$-tilting pair over `ℚ`. -/
 theorem isBasicSupportTauTiltingPair_rat_zero_self :
     IsBasicSupportTauTiltingPair ℚ (0 : ModuleCat.{0} ℚ) (ModuleCat.of ℚ ℚ) :=
   ⟨isSupportTauTiltingPair_zero_self ℚ ℚ, isBasicModule_zero _ (isZero_zero _),
     isBasicModule_field_self ℚ⟩
+
 /-- `(0, 0)` is a $\tau$-rigid pair over `ℚ`. -/
 theorem isTauRigidPair_rat_zero_zero :
     IsTauRigidPair ℚ (0 : ModuleCat.{0} ℚ) (0 : ModuleCat.{0} ℚ) :=
@@ -874,6 +921,7 @@ theorem isTauRigidPair_rat_zero_zero :
   (isTauRigidPair_iff_of_projective _ _).mpr
     ⟨isTauRigid_of_projective (k := ℚ) (0 : ModuleCat.{0} ℚ),
      ⟨fun f g ↦ (isZero_zero _).eq_of_tgt f g⟩⟩
+
 /-- Negative witness: `(0, 0)` is not a support $\tau$-tilting pair over `ℚ`. -/
 theorem not_isSupportTauTiltingPair_rat_zero_zero :
     ¬ IsSupportTauTiltingPair ℚ (0 : ModuleCat.{0} ℚ) (0 : ModuleCat.{0} ℚ) := by

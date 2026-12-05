@@ -59,8 +59,11 @@ def dx : SkewMotzkinStep → ℤ
   | .left => -1
 
 @[simp, grind =] theorem dx_up : dx .up = 1 := rfl
+
 @[simp, grind =] theorem dx_down : dx .down = 1 := rfl
+
 @[simp, grind =] theorem dx_flat : dx .flat = 1 := rfl
+
 @[simp, grind =] theorem dx_left : dx .left = -1 := rfl
 
 /-- Vertical displacement `Δy(s)` of a skew Motzkin step. -/
@@ -71,8 +74,11 @@ def dy : SkewMotzkinStep → ℤ
   | .left => -1
 
 @[simp, grind =] theorem dy_up : dy .up = 1 := rfl
+
 @[simp, grind =] theorem dy_down : dy .down = -1 := rfl
+
 @[simp, grind =] theorem dy_flat : dy .flat = 0 := rfl
+
 @[simp, grind =] theorem dy_left : dy .left = -1 := rfl
 
 /-- Lattice displacement vector `(Δx(s), Δy(s)) ∈ ℤ × ℤ` of a skew Motzkin step. -/
@@ -80,21 +86,30 @@ def toVec (s : SkewMotzkinStep) : ℤ × ℤ := (s.dx, s.dy)
 
 /-- Definitional unfolding of `toVec`. -/
 theorem toVec_def (s : SkewMotzkinStep) : s.toVec = (s.dx, s.dy) := rfl
+
 @[simp, grind =] theorem toVec_up : toVec .up = (1, 1) := rfl
+
 @[simp, grind =] theorem toVec_down : toVec .down = (1, -1) := rfl
+
 @[simp, grind =] theorem toVec_flat : toVec .flat = (1, 0) := rfl
+
 @[simp, grind =] theorem toVec_left : toVec .left = (-1, -1) := rfl
 
 /-- Every skew Motzkin step has non-negative diagonal increment `Δx(s) - Δy(s) ≥ 0`. -/
 theorem dx_sub_dy_nonneg (s : SkewMotzkinStep) : 0 ≤ s.dx - s.dy := by cases s <;> decide
+
 @[simp, grind =] theorem dx_sub_dy_eq_zero_iff (s : SkewMotzkinStep) :
     s.dx - s.dy = 0 ↔ s = .up ∨ s = .left := by cases s <;> decide
+
 @[simp, grind =] theorem dy_eq_zero_iff (s : SkewMotzkinStep) :
     s.dy = 0 ↔ s = .flat := by cases s <;> decide
+
 /-- Every skew Motzkin step increases the ordinate by at most `1`. -/
 theorem dy_le_one (s : SkewMotzkinStep) : s.dy ≤ 1 := by cases s <;> decide
+
 @[simp, grind =] theorem dy_eq_one_iff (s : SkewMotzkinStep) :
     s.dy = 1 ↔ s = .up := by cases s <;> decide
+
 @[simp, grind =] theorem dy_eq_neg_one_iff (s : SkewMotzkinStep) :
     s.dy = -1 ↔ s = .down ∨ s = .left := by cases s <;> decide
 
@@ -104,9 +119,11 @@ def scanPoints (p₀ : ℤ × ℤ) : List SkewMotzkinStep → List (ℤ × ℤ)
   | s :: w => p₀ :: scanPoints (p₀.1 + s.dx, p₀.2 + s.dy) w
 
 @[simp, grind =] theorem scanPoints_nil (p₀ : ℤ × ℤ) : scanPoints p₀ [] = [p₀] := rfl
+
 @[simp, grind =] theorem scanPoints_cons (p₀ : ℤ × ℤ) (s : SkewMotzkinStep)
     (w : List SkewMotzkinStep) :
     scanPoints p₀ (s :: w) = p₀ :: scanPoints (p₀.1 + s.dx, p₀.2 + s.dy) w := rfl
+
 @[simp, grind =] theorem length_scanPoints (p₀ : ℤ × ℤ) (w : List SkewMotzkinStep) :
     (scanPoints p₀ w).length = w.length + 1 := by
   induction w generalizing p₀ with | nil => rfl | cons _ _ ih => simp [ih]
@@ -121,9 +138,11 @@ def endPoint (p₀ : ℤ × ℤ) : List SkewMotzkinStep → ℤ × ℤ
   | s :: w => endPoint (p₀.1 + s.dx, p₀.2 + s.dy) w
 
 @[simp, grind =] theorem endPoint_nil (p₀ : ℤ × ℤ) : endPoint p₀ [] = p₀ := rfl
+
 @[simp, grind =] theorem endPoint_cons (p₀ : ℤ × ℤ) (s : SkewMotzkinStep)
     (w : List SkewMotzkinStep) :
     endPoint p₀ (s :: w) = endPoint (p₀.1 + s.dx, p₀.2 + s.dy) w := rfl
+
 @[simp, grind =] theorem endPoint_append (p₀ : ℤ × ℤ) (u v : List SkewMotzkinStep) :
     endPoint p₀ (u ++ v) = endPoint (endPoint p₀ u) v := by
   induction u generalizing p₀ with | nil => rfl | cons _ _ ih => exact ih _
@@ -252,9 +271,11 @@ def upSegments (p₀ : ℤ × ℤ) : List SkewMotzkinStep → Finset (Sym2 (ℤ 
     if s = .up then insert s(p₀, p₁) (upSegments p₁ w) else upSegments p₁ w
 
 @[simp, grind =] theorem upSegments_nil (p₀ : ℤ × ℤ) : upSegments p₀ [] = ∅ := rfl
+
 @[simp, grind =] theorem upSegments_cons_up (p₀ : ℤ × ℤ) (w : List SkewMotzkinStep) :
     upSegments p₀ (.up :: w) =
       insert s(p₀, (p₀.1 + 1, p₀.2 + 1)) (upSegments (p₀.1 + 1, p₀.2 + 1) w) := rfl
+
 @[simp, grind =] theorem upSegments_cons_ne_up (p₀ : ℤ × ℤ) {s : SkewMotzkinStep} (hs : s ≠ .up)
     (w : List SkewMotzkinStep) :
     upSegments p₀ (s :: w) = upSegments (p₀.1 + s.dx, p₀.2 + s.dy) w := by simp [upSegments, hs]
@@ -267,10 +288,12 @@ def leftSegments (p₀ : ℤ × ℤ) : List SkewMotzkinStep → Finset (Sym2 (�
     if s = .left then insert s(p₀, p₁) (leftSegments p₁ w) else leftSegments p₁ w
 
 @[simp, grind =] theorem leftSegments_nil (p₀ : ℤ × ℤ) : leftSegments p₀ [] = ∅ := rfl
+
 @[simp, grind =] theorem leftSegments_cons_left (p₀ : ℤ × ℤ) (w : List SkewMotzkinStep) :
     leftSegments p₀ (.left :: w) =
       insert s(p₀, (p₀.1 - 1, p₀.2 - 1)) (leftSegments (p₀.1 - 1, p₀.2 - 1) w) := by
   simp [leftSegments, sub_eq_add_neg]
+
 @[simp, grind =] theorem leftSegments_cons_ne_left (p₀ : ℤ × ℤ) {s : SkewMotzkinStep}
     (hs : s ≠ .left) (w : List SkewMotzkinStep) :
     leftSegments p₀ (s :: w) = leftSegments (p₀.1 + s.dx, p₀.2 + s.dy) w := by
@@ -401,16 +424,21 @@ open Combinatorics (SkewMotzkinStep)
 
 /-- Canonical embedding of `DyckStep` (`U`, `D`) into `Combinatorics.SkewMotzkinStep`. -/
 def toSkewMotzkinStep : DyckStep → SkewMotzkinStep | .U => .up | .D => .down
+
 @[simp, grind =] theorem toSkewMotzkinStep_U :
     DyckStep.U.toSkewMotzkinStep = .up := rfl
+
 @[simp, grind =] theorem toSkewMotzkinStep_D :
     DyckStep.D.toSkewMotzkinStep = .down := rfl
+
 /-- Injectivity of `DyckStep.toSkewMotzkinStep`. -/
 theorem toSkewMotzkinStep_injective :
     Function.Injective toSkewMotzkinStep := fun a b h ↦ by
   cases a <;> cases b <;> simp at h ⊢
+
 @[simp] theorem toSkewMotzkinStep_ne_flat (s : DyckStep) :
     s.toSkewMotzkinStep ≠ .flat := by cases s <;> decide
+
 @[simp] theorem toSkewMotzkinStep_ne_left (s : DyckStep) :
     s.toSkewMotzkinStep ≠ .left := by cases s <;> decide
 
@@ -421,16 +449,21 @@ namespace Combinatorics
 /-- Canonical embedding of `MotzkinStep` (`up`, `level`, `down`) into `SkewMotzkinStep`. -/
 def MotzkinStep.toSkewMotzkinStep : MotzkinStep → SkewMotzkinStep
   | .up => .up | .level => .flat | .down => .down
+
 @[simp, grind =] theorem MotzkinStep.toSkewMotzkinStep_up :
     MotzkinStep.up.toSkewMotzkinStep = .up := rfl
+
 @[simp, grind =] theorem MotzkinStep.toSkewMotzkinStep_level :
     MotzkinStep.level.toSkewMotzkinStep = .flat := rfl
+
 @[simp, grind =] theorem MotzkinStep.toSkewMotzkinStep_down :
     MotzkinStep.down.toSkewMotzkinStep = .down := rfl
+
 /-- Injectivity of `MotzkinStep.toSkewMotzkinStep`. -/
 theorem MotzkinStep.toSkewMotzkinStep_injective :
     Function.Injective MotzkinStep.toSkewMotzkinStep := fun a b h ↦ by
   cases a <;> cases b <;> simp at h ⊢
+
 @[simp] theorem MotzkinStep.toSkewMotzkinStep_ne_left (s : MotzkinStep) :
     s.toSkewMotzkinStep ≠ .left := by cases s <;> decide
 
@@ -498,40 +531,52 @@ namespace SkewMotzkinPath
 instance instZero : Zero SkewMotzkinPath := ⟨⟨[], isSkewMotzkinWord_nil⟩⟩
 
 @[simp, grind =] theorem toList_zero : (0 : SkewMotzkinPath).toList = [] := rfl
+
 @[simp, grind =] theorem mk_nil : (⟨[], isSkewMotzkinWord_nil⟩ : SkewMotzkinPath) = 0 := rfl
+
 @[simp, grind =] theorem toList_eq_nil_iff (P : SkewMotzkinPath) : P.toList = [] ↔ P = 0 := by
   rw [SkewMotzkinPath.ext_iff, toList_zero]
+
 theorem toList_ne_nil_iff (P : SkewMotzkinPath) : P.toList ≠ [] ↔ P ≠ 0 :=
   (toList_eq_nil_iff P).not
 
 /-- Total number of steps in `P`. -/
 def length (P : SkewMotzkinPath) : ℕ := P.toList.length
+
 /-- Definitional unfolding of `SkewMotzkinPath.length`. -/
 theorem length_def (P : SkewMotzkinPath) : P.length = P.toList.length := rfl
+
 @[simp, grind =] theorem length_zero : (0 : SkewMotzkinPath).length = 0 := rfl
+
 @[simp, grind =] theorem length_eq_zero_iff (P : SkewMotzkinPath) : P.length = 0 ↔ P = 0 := by
   rw [length_def, List.length_eq_zero_iff, toList_eq_nil_iff]
 
 /-- Semilength of `P`, defined as the number of `up` steps in `P`. -/
 def semilength (P : SkewMotzkinPath) : ℕ := P.toList.count .up
+
 /-- Definitional unfolding of `SkewMotzkinPath.semilength`. -/
 theorem semilength_def (P : SkewMotzkinPath) : P.semilength = P.toList.count .up := rfl
+
 @[simp, grind =] theorem semilength_zero : (0 : SkewMotzkinPath).semilength = 0 := rfl
 
 /-- Every vertex along a skew Motzkin path has non-negative abscissa. -/
 theorem fst_nonneg_of_mem_scanPoints (P : SkewMotzkinPath) {pt : ℤ × ℤ}
     (hpt : pt ∈ SkewMotzkinStep.scanPoints (0, 0) P.toList) : 0 ≤ pt.1 :=
   (P.isSkewMotzkin.1 pt hpt).1
+
 /-- Every vertex along a skew Motzkin path has non-negative ordinate. -/
 theorem snd_nonneg_of_mem_scanPoints (P : SkewMotzkinPath) {pt : ℤ × ℤ}
     (hpt : pt ∈ SkewMotzkinStep.scanPoints (0, 0) P.toList) : 0 ≤ pt.2 :=
   (P.isSkewMotzkin.1 pt hpt).2
+
 @[simp, grind =] theorem endPoint_snd (P : SkewMotzkinPath) :
     (SkewMotzkinStep.endPoint (0, 0) P.toList).2 = 0 := P.isSkewMotzkin.2.1
+
 /-- The final abscissa of a skew Motzkin path is non-negative. -/
 theorem endPoint_fst_nonneg (P : SkewMotzkinPath) :
     0 ≤ (SkewMotzkinStep.endPoint (0, 0) P.toList).1 :=
   P.fst_nonneg_of_mem_scanPoints (SkewMotzkinStep.endPoint_mem_scanPoints _ _)
+
 /-- A skew Motzkin path has disjoint `upSegments` and `leftSegments`. -/
 theorem disjoint_upSegments_leftSegments (P : SkewMotzkinPath) :
     Disjoint (SkewMotzkinStep.upSegments (0, 0) P.toList)
@@ -622,47 +667,60 @@ theorem length_eq_two_mul_semilength_add_count_flat (P : SkewMotzkinPath) :
 
 /-- Predicate asserting that `P` contains no `left` steps (i.e. is a Motzkin path). -/
 def IsMotzkin (P : SkewMotzkinPath) : Prop := ∀ s ∈ P.toList, s ≠ .left
+
 /-- Definitional unfolding of `SkewMotzkinPath.IsMotzkin`. -/
 theorem isMotzkin_def (P : SkewMotzkinPath) : P.IsMotzkin = (∀ s ∈ P.toList, s ≠ .left) := rfl
+
 @[grind =] theorem isMotzkin_iff (P : SkewMotzkinPath) :
     P.IsMotzkin ↔ ∀ s ∈ P.toList, s ≠ .left := Iff.rfl
+
 /-- Decidability of `IsMotzkin`. -/
 instance instDecidableIsMotzkin (P : SkewMotzkinPath) : Decidable P.IsMotzkin :=
   decidable_of_iff ((P.toList.all fun s ↦ decide (s ≠ .left)) = true) (by simp [isMotzkin_iff])
 
 /-- Predicate asserting that `P` contains no `flat` steps (i.e. is a skew Dyck path). -/
 def IsSkewDyck (P : SkewMotzkinPath) : Prop := ∀ s ∈ P.toList, s ≠ .flat
+
 /-- Definitional unfolding of `SkewMotzkinPath.IsSkewDyck`. -/
 theorem isSkewDyck_def (P : SkewMotzkinPath) : P.IsSkewDyck = (∀ s ∈ P.toList, s ≠ .flat) := rfl
+
 @[grind =] theorem isSkewDyck_iff (P : SkewMotzkinPath) :
     P.IsSkewDyck ↔ ∀ s ∈ P.toList, s ≠ .flat := Iff.rfl
+
 /-- Decidability of `IsSkewDyck`. -/
 instance instDecidableIsSkewDyck (P : SkewMotzkinPath) : Decidable P.IsSkewDyck :=
   decidable_of_iff ((P.toList.all fun s ↦ decide (s ≠ .flat)) = true) (by simp [isSkewDyck_iff])
 
 /-- Predicate asserting that `P` contains neither `left` nor `flat` steps (i.e. is a Dyck path). -/
 def IsDyck (P : SkewMotzkinPath) : Prop := ∀ s ∈ P.toList, s ≠ .left ∧ s ≠ .flat
+
 /-- Definitional unfolding of `SkewMotzkinPath.IsDyck`. -/
 theorem isDyck_def (P : SkewMotzkinPath) :
     P.IsDyck = (∀ s ∈ P.toList, s ≠ .left ∧ s ≠ .flat) := rfl
+
 @[grind =] theorem isDyck_iff (P : SkewMotzkinPath) :
     P.IsDyck ↔ ∀ s ∈ P.toList, s ≠ .left ∧ s ≠ .flat := Iff.rfl
+
 /-- Decidability of `IsDyck`. -/
 instance instDecidableIsDyck (P : SkewMotzkinPath) : Decidable P.IsDyck :=
   decidable_of_iff ((P.toList.all fun s ↦ decide (s ≠ .left ∧ s ≠ .flat)) = true)
     (by simp [isDyck_iff])
 
 @[simp] theorem isMotzkin_zero : (0 : SkewMotzkinPath).IsMotzkin := by decide
+
 @[simp] theorem isSkewDyck_zero : (0 : SkewMotzkinPath).IsSkewDyck := by decide
+
 @[simp] theorem isDyck_zero : (0 : SkewMotzkinPath).IsDyck := by decide
 
 /-- A skew Motzkin path is Dyck if and only if it is both Motzkin and skew Dyck. -/
 theorem isDyck_iff_isMotzkin_and_isSkewDyck (P : SkewMotzkinPath) :
     P.IsDyck ↔ P.IsMotzkin ∧ P.IsSkewDyck := by
   simp only [isDyck_iff, isMotzkin_iff, isSkewDyck_iff, forall_and]
+
 /-- Every Dyck path is a Motzkin path. -/
 theorem IsDyck.isMotzkin {P : SkewMotzkinPath} (hP : P.IsDyck) : P.IsMotzkin :=
   ((isDyck_iff_isMotzkin_and_isSkewDyck P).mp hP).1
+
 /-- Every Dyck path is a skew Dyck path. -/
 theorem IsDyck.isSkewDyck {P : SkewMotzkinPath} (hP : P.IsDyck) : P.IsSkewDyck :=
   ((isDyck_iff_isMotzkin_and_isSkewDyck P).mp hP).2
@@ -679,21 +737,28 @@ theorem two_mul_semilength_eq_length {P : SkewMotzkinPath} (hP : P.IsSkewDyck) :
 
 /-- Single flat-step path `[flat]`, witnessing `IsMotzkin \ IsSkewDyck`. -/
 def singleFlat : SkewMotzkinPath := ⟨[.flat], by decide⟩
+
 /-- Length-4 skew Dyck path `[up, up, down, left]`, witnessing `IsSkewDyck \ IsMotzkin`. -/
 def skewDyckWitness : SkewMotzkinPath := ⟨[.up, .up, .down, .left], by decide⟩
+
 /-- Length-3 skew Motzkin path `[up, flat, left]`, witnessing `SkewMotzkinPath \ (M ∪ SD)`. -/
 def strictSkewMotzkinWitness : SkewMotzkinPath := ⟨[.up, .flat, .left], by decide⟩
 
 /-- `singleFlat` is a Motzkin path. -/
 theorem isMotzkin_singleFlat : singleFlat.IsMotzkin := by decide
+
 /-- `singleFlat` is not a skew Dyck path. -/
 theorem not_isSkewDyck_singleFlat : ¬ singleFlat.IsSkewDyck := by decide
+
 /-- `skewDyckWitness` is a skew Dyck path. -/
 theorem isSkewDyck_skewDyckWitness : skewDyckWitness.IsSkewDyck := by decide
+
 /-- `skewDyckWitness` is not a Motzkin path. -/
 theorem not_isMotzkin_skewDyckWitness : ¬ skewDyckWitness.IsMotzkin := by decide
+
 /-- `strictSkewMotzkinWitness` is not a Motzkin path. -/
 theorem not_isMotzkin_strictSkewMotzkinWitness : ¬ strictSkewMotzkinWitness.IsMotzkin := by decide
+
 /-- `strictSkewMotzkinWitness` is not a skew Dyck path. -/
 theorem not_isSkewDyck_strictSkewMotzkinWitness : ¬ strictSkewMotzkinWitness.IsSkewDyck := by
   decide
@@ -836,15 +901,18 @@ def dyckEquiv : {P : SkewMotzkinPath // P.IsDyck} ≃ DyckWord where
 
 @[simp, grind =] theorem toList_dyckEquiv_symm (d : DyckWord) :
     (dyckEquiv.symm d).1.toList = d.toList.map DyckStep.toSkewMotzkinStep := rfl
+
 @[simp, grind =] theorem map_toSkewMotzkinStep_dyckEquiv (P : {P : SkewMotzkinPath // P.IsDyck}) :
     (dyckEquiv P).toList.map DyckStep.toSkewMotzkinStep = P.1.toList := by
   simpa only [toList_dyckEquiv_symm] using
     congrArg (fun Q : {P : SkewMotzkinPath // P.IsDyck} ↦ Q.1.toList) (dyckEquiv.symm_apply_apply P)
+
 @[simp, grind =] theorem semilength_dyckEquiv (P : {P : SkewMotzkinPath // P.IsDyck}) :
     (dyckEquiv P).semilength = P.1.semilength := by
   change (dyckEquiv P).toList.count .U = P.1.toList.count .up
   rw [← List.count_map_of_injective (dyckEquiv P).toList _
     DyckStep.toSkewMotzkinStep_injective .U, map_toSkewMotzkinStep_dyckEquiv]; rfl
+
 @[simp, grind =] theorem semilength_dyckEquiv_symm (d : DyckWord) :
     (dyckEquiv.symm d).1.semilength = d.semilength := by
   rw [← semilength_dyckEquiv (dyckEquiv.symm d), dyckEquiv.apply_symm_apply]
@@ -968,6 +1036,7 @@ def motzkinLengthEquiv (n : ℕ) :
 @[simp, grind =] theorem toList_motzkinLengthEquiv_symm {n : ℕ} (ω : MotzkinPath n 0 0) :
     ((motzkinLengthEquiv n).symm ω).1.toList =
       (List.ofFn ω.step).map MotzkinStep.toSkewMotzkinStep := rfl
+
 @[simp, grind =] theorem ofFn_step_motzkinLengthEquiv {n : ℕ}
     (P : {P : SkewMotzkinPath // P.IsMotzkin ∧ P.length = n}) :
     List.ofFn (MotzkinStep.toSkewMotzkinStep ∘ (motzkinLengthEquiv n P).step) = P.1.toList := by

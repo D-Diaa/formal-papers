@@ -50,6 +50,7 @@ namespace TauCeti.TemperleyLieb
 noncomputable def pathConfigWeight (m n : ℕ) (γ : CoxeterPath m n) : ℝ :=
   (pathLoopParam m)⁻¹ ^ n * (pathVertexWeight m (γ.1 (Fin.last n)) /
     pathVertexWeight m ⟨0, by have := (γ.1 0).isLt; omega⟩)
+
 /-- Definitional unfolding of `pathConfigWeight`. -/
 lemma pathConfigWeight_def (m n : ℕ) (γ : CoxeterPath m n) :
     pathConfigWeight m n γ = (pathLoopParam m)⁻¹ ^ n * (pathVertexWeight m (γ.1 (Fin.last n)) /
@@ -82,10 +83,12 @@ private def coxeterPathSnoc {m n : ℕ} (ξ : CoxeterPath m n) (v : Fin (m - 1))
 private lemma coxeterPathSnoc_last {m n : ℕ} (ξ : CoxeterPath m n) (v : Fin (m - 1))
     (hv : IsPathAdj (ξ.1 (Fin.last n)) v) : (coxeterPathSnoc ξ v hv).1 (Fin.last (n + 1)) = v :=
   Fin.snoc_last (α := fun _ ↦ Fin (m - 1)) v ξ.1
+
 private lemma coxeterPathSnoc_castSucc {m n : ℕ} (ξ : CoxeterPath m n) (v : Fin (m - 1))
     (hv : IsPathAdj (ξ.1 (Fin.last n)) v) (k : Fin (n + 1)) :
     (coxeterPathSnoc ξ v hv).1 k.castSucc = ξ.1 k :=
   Fin.snoc_castSucc (α := fun _ ↦ Fin (m - 1)) v ξ.1 k
+
 private lemma coxeterPathInit_snoc {m n : ℕ} (ξ : CoxeterPath m n) (v : Fin (m - 1))
     (hv : IsPathAdj (ξ.1 (Fin.last n)) v) : coxeterPathInit (coxeterPathSnoc ξ v hv) = ξ :=
   Subtype.ext (Fin.init_snoc (α := fun _ ↦ Fin (m - 1)) v ξ.1)
@@ -113,6 +116,7 @@ private lemma sum_coxeterPath_succ {α : Type*} [AddCommMonoid α] {m n : ℕ}
     (fun p _ ↦ Subtype.ext <| Prod.ext (coxeterPathInit_snoc _ _ (Finset.mem_filter.mp p.2).2)
       (coxeterPathSnoc_last _ _ (Finset.mem_filter.mp p.2).2))
     (fun γ _ ↦ congrArg F (Subtype.ext (Fin.snoc_init_self γ.1).symm))
+
 private lemma sum_pathConfigWeight_snoc {m n : ℕ} (hm : 3 ≤ m) (ξ : CoxeterPath m n) :
     (∑ v : Fin (m - 1),
       if hv : IsPathAdj (ξ.1 (Fin.last n)) v then
@@ -132,6 +136,7 @@ private lemma sum_pathConfigWeight_snoc {m n : ℕ} (hm : 3 ≤ m) (ξ : Coxeter
   simp_rw [hexp, ← Finset.sum_filter, ← Finset.mul_sum,
     sum_pathVertexWeight_adj hm (ξ.1 (Fin.last n)), pathConfigWeight_def, pow_succ]
   field_simp [hδ0]
+
 private lemma sum_pathConfigWeight {m : ℕ} (hm : 3 ≤ m) :
     ∀ n : ℕ, ∑ γ : CoxeterPath m n, pathConfigWeight m n γ = 1
   | 0 => by
@@ -266,6 +271,7 @@ private def pathExtendMatrix {m n : ℕ} (M : Matrix (CoxeterPath m n) (CoxeterP
     Matrix (CoxeterPath m (n + 1)) (CoxeterPath m (n + 1)) ℂ :=
   Matrix.of fun γ' γ ↦ if γ'.1 (Fin.last (n + 1)) = γ.1 (Fin.last (n + 1)) then
     M (coxeterPathInit γ') (coxeterPathInit γ) else 0
+
 private lemma pathExtendMatrix_apply {m n : ℕ} (M : Matrix (CoxeterPath m n) (CoxeterPath m n) ℂ)
     (γ' γ : CoxeterPath m (n + 1)) : pathExtendMatrix M γ' γ =
       if γ'.1 (Fin.last (n + 1)) = γ.1 (Fin.last (n + 1)) then
@@ -534,11 +540,13 @@ private def iterStrandIncl {δ : ℂ} : ∀ {k M : ℕ}, 1 ≤ k → k ≤ M →
   | k, M + 2, hk1, hkM =>
     if h : k ≤ M + 1 then strandIncl.comp (iterStrandIncl hk1 h)
     else (by omega : k = M + 2) ▸ AlgHom.id ℂ _
+
 private lemma iterStrandIncl_self {δ : ℂ} {n : ℕ} (hn : 1 ≤ n) (y : TemperleyLieb ℂ δ n) :
     iterStrandIncl hn le_rfl y = y := by
   obtain _ | _ | m := n; · omega
   · rfl
   · dsimp [iterStrandIncl]; rw [dite_eq_right_of_eq_false (eq_false (by omega))]; rfl
+
 private lemma iterStrandIncl_step {δ : ℂ} {m M : ℕ} (hmM : m + 2 ≤ M)
     (x : TemperleyLieb ℂ δ (m + 1)) :
     iterStrandIncl (by omega : 1 ≤ m + 1) (by omega : m + 1 ≤ M) x =
@@ -553,6 +561,7 @@ private lemma iterStrandIncl_step {δ : ℂ} {m M : ℕ} (hmM : m + 2 ≤ M)
     dsimp [iterStrandIncl]
     rw [dite_eq_left_of_eq_true (eq_true (by omega : m + 1 ≤ M' + 1)),
       dite_eq_left_of_eq_true (eq_true hmM), AlgHom.comp_apply, AlgHom.comp_apply, ih]
+
 private lemma isMarkovTrace_iterStrandIncl {δ : ℂ}
     {tr : ∀ n : ℕ, TemperleyLieb ℂ δ n →ₗ[ℂ] ℂ} (htr : IsMarkovTrace ℂ δ tr)
     {k M : ℕ} (hk1 : 1 ≤ k) (hkM : k ≤ M) (x : TemperleyLieb ℂ δ k) :
@@ -564,6 +573,7 @@ private lemma isMarkovTrace_iterStrandIncl {δ : ℂ}
     dsimp [iterStrandIncl]
     rw [dite_eq_left_of_eq_true (eq_true hkM), AlgHom.comp_apply, htr.map_strandIncl, ih,
       show M' + 2 - k = M' + 1 - k + 1 by omega, pow_succ]; ring
+
 private lemma lift_comp_iterStrandIncl {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [StarModule ℂ A] {β : ℝ} :
     ∀ {M : ℕ} {E : Fin (M - 1) → A} (hE : IsTLJProjectionFamily β E)

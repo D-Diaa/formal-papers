@@ -49,9 +49,11 @@ variable {V : Type*}
 /-- `D ⊆ V(H)` is a **dominating set** of `H` if every vertex in `V(H) \ D` is adjacent to `D`. -/
 def IsDominatingSet (H : Hypergraph V) (D : Set V) : Prop :=
   D ⊆ V(H) ∧ ∀ x ∈ V(H) \ D, ∃ y ∈ D, H.Adj x y
+
 /-- Definitional expansion of `Hypergraph.IsDominatingSet`. -/
 lemma isDominatingSet_def (H : Hypergraph V) (D : Set V) :
     H.IsDominatingSet D = (D ⊆ V(H) ∧ ∀ x ∈ V(H) \ D, ∃ y ∈ D, H.Adj x y) := (rfl)
+
 /-- Characterization of `Hypergraph.IsDominatingSet`. -/
 lemma isDominatingSet_iff (H : Hypergraph V) (D : Set V) :
     H.IsDominatingSet D ↔ D ⊆ V(H) ∧ ∀ x ∈ V(H) \ D, ∃ y ∈ D, H.Adj x y := Iff.rfl
@@ -59,12 +61,15 @@ lemma isDominatingSet_iff (H : Hypergraph V) (D : Set V) :
 /-- `D ⊆ V(H)` is a **total dominating set** of `H` if every `x ∈ V(H)` has a neighbor in `D`. -/
 def IsTotalDominatingSet (H : Hypergraph V) (D : Set V) : Prop :=
   D ⊆ V(H) ∧ ∀ x ∈ V(H), ∃ y ∈ D, y ∈ H.neighborSet x
+
 /-- Definitional expansion of `Hypergraph.IsTotalDominatingSet`. -/
 lemma isTotalDominatingSet_def (H : Hypergraph V) (D : Set V) :
     H.IsTotalDominatingSet D = (D ⊆ V(H) ∧ ∀ x ∈ V(H), ∃ y ∈ D, y ∈ H.neighborSet x) := (rfl)
+
 /-- Characterization of `Hypergraph.IsTotalDominatingSet`. -/
 lemma isTotalDominatingSet_iff (H : Hypergraph V) (D : Set V) :
     H.IsTotalDominatingSet D ↔ D ⊆ V(H) ∧ ∀ x ∈ V(H), ∃ y ∈ D, y ∈ H.neighborSet x := Iff.rfl
+
 /-- Every total dominating set of `H` is a dominating set of `H`. -/
 lemma IsTotalDominatingSet.isDominatingSet {H : Hypergraph V} {D : Set V}
     (hD : H.IsTotalDominatingSet D) : H.IsDominatingSet D := by
@@ -76,10 +81,12 @@ lemma IsTotalDominatingSet.isDominatingSet {H : Hypergraph V} {D : Set V}
 /-- `P` is a **domatic partition** of `H` if it partitions `V(H)` into dominating sets of `H`. -/
 def IsDomaticPartition (H : Hypergraph V) (P : Set (Set V)) : Prop :=
   (∀ A ∈ P, A.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = V(H) ∧ ∀ A ∈ P, H.IsDominatingSet A
+
 /-- Definitional expansion of `Hypergraph.IsDomaticPartition`. -/
 lemma isDomaticPartition_def (H : Hypergraph V) (P : Set (Set V)) :
     H.IsDomaticPartition P = ((∀ A ∈ P, A.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = V(H) ∧
       ∀ A ∈ P, H.IsDominatingSet A) := (rfl)
+
 /-- Characterization of `Hypergraph.IsDomaticPartition`. -/
 lemma isDomaticPartition_iff (H : Hypergraph V) (P : Set (Set V)) :
     H.IsDomaticPartition P ↔ (∀ A ∈ P, A.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = V(H) ∧
@@ -88,6 +95,7 @@ lemma isDomaticPartition_iff (H : Hypergraph V) (P : Set (Set V)) :
 /-- The **domatic number** $d(H)$: supremum of `P.ncard` over finite domatic partitions of `H`. -/
 noncomputable def domaticNumber (H : Hypergraph V) : ℕ :=
   sSup {k : ℕ | ∃ P : Set (Set V), P.Finite ∧ H.IsDomaticPartition P ∧ P.ncard = k}
+
 /-- Definitional expansion of `Hypergraph.domaticNumber`. -/
 lemma domaticNumber_def (H : Hypergraph V) :
     H.domaticNumber =
@@ -97,14 +105,17 @@ lemma domaticNumber_def (H : Hypergraph V) :
 sets of `H`. -/
 def IsTotalDomaticPartition (H : Hypergraph V) (P : Set (Set V)) : Prop :=
   (∀ A ∈ P, A.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = V(H) ∧ ∀ A ∈ P, H.IsTotalDominatingSet A
+
 /-- Definitional expansion of `Hypergraph.IsTotalDomaticPartition`. -/
 lemma isTotalDomaticPartition_def (H : Hypergraph V) (P : Set (Set V)) :
     H.IsTotalDomaticPartition P = ((∀ A ∈ P, A.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = V(H) ∧
       ∀ A ∈ P, H.IsTotalDominatingSet A) := (rfl)
+
 /-- Characterization of `Hypergraph.IsTotalDomaticPartition`. -/
 lemma isTotalDomaticPartition_iff (H : Hypergraph V) (P : Set (Set V)) :
     H.IsTotalDomaticPartition P ↔ (∀ A ∈ P, A.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = V(H) ∧
       ∀ A ∈ P, H.IsTotalDominatingSet A := Iff.rfl
+
 /-- Every total domatic partition of `H` is a domatic partition of `H`. -/
 lemma IsTotalDomaticPartition.isDomaticPartition {H : Hypergraph V} {P : Set (Set V)}
     (hP : H.IsTotalDomaticPartition P) : H.IsDomaticPartition P := by
@@ -115,6 +126,7 @@ lemma IsTotalDomaticPartition.isDomaticPartition {H : Hypergraph V} {P : Set (Se
 partitions of `H`. -/
 noncomputable def totalDomaticNumber (H : Hypergraph V) : ℕ :=
   sSup {k : ℕ | ∃ P : Set (Set V), P.Finite ∧ H.IsTotalDomaticPartition P ∧ P.ncard = k}
+
 /-- Definitional expansion of `Hypergraph.totalDomaticNumber`. -/
 lemma totalDomaticNumber_def (H : Hypergraph V) :
     H.totalDomaticNumber =
@@ -133,9 +145,11 @@ variable {V : Type*}
 some hyperedge in `D`. -/
 def IsEdgeDominatingSet (H : Hypergraph V) (D : Set (Set V)) : Prop :=
   D ⊆ E(H) ∧ ∀ e ∈ E(H) \ D, ∃ f ∈ D, H.EAdj e f
+
 /-- Definitional expansion of `Hypergraph.IsEdgeDominatingSet`. -/
 lemma isEdgeDominatingSet_def (H : Hypergraph V) (D : Set (Set V)) :
     H.IsEdgeDominatingSet D = (D ⊆ E(H) ∧ ∀ e ∈ E(H) \ D, ∃ f ∈ D, H.EAdj e f) := (rfl)
+
 /-- Characterization of `Hypergraph.IsEdgeDominatingSet`. -/
 lemma isEdgeDominatingSet_iff (H : Hypergraph V) (D : Set (Set V)) :
     H.IsEdgeDominatingSet D ↔ D ⊆ E(H) ∧ ∀ e ∈ E(H) \ D, ∃ f ∈ D, H.EAdj e f := Iff.rfl
@@ -144,12 +158,15 @@ lemma isEdgeDominatingSet_iff (H : Hypergraph V) (D : Set (Set V)) :
 some distinct hyperedge in `D`. -/
 def IsTotalEdgeDominatingSet (H : Hypergraph V) (D : Set (Set V)) : Prop :=
   D ⊆ E(H) ∧ ∀ e ∈ E(H), ∃ f ∈ D, f ≠ e ∧ H.EAdj e f
+
 /-- Definitional expansion of `Hypergraph.IsTotalEdgeDominatingSet`. -/
 lemma isTotalEdgeDominatingSet_def (H : Hypergraph V) (D : Set (Set V)) :
     H.IsTotalEdgeDominatingSet D = (D ⊆ E(H) ∧ ∀ e ∈ E(H), ∃ f ∈ D, f ≠ e ∧ H.EAdj e f) := (rfl)
+
 /-- Characterization of `Hypergraph.IsTotalEdgeDominatingSet`. -/
 lemma isTotalEdgeDominatingSet_iff (H : Hypergraph V) (D : Set (Set V)) :
     H.IsTotalEdgeDominatingSet D ↔ D ⊆ E(H) ∧ ∀ e ∈ E(H), ∃ f ∈ D, f ≠ e ∧ H.EAdj e f := Iff.rfl
+
 /-- Every total edge-dominating set of `H` is an edge-dominating set of `H`. -/
 lemma IsTotalEdgeDominatingSet.isEdgeDominatingSet {H : Hypergraph V} {D : Set (Set V)}
     (hD : H.IsTotalEdgeDominatingSet D) : H.IsEdgeDominatingSet D := by
@@ -162,10 +179,12 @@ lemma IsTotalEdgeDominatingSet.isEdgeDominatingSet {H : Hypergraph V} {D : Set (
 of `H`. -/
 def IsEdgeDomaticPartition (H : Hypergraph V) (P : Set (Set (Set V))) : Prop :=
   (∀ C ∈ P, C.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = E(H) ∧ ∀ C ∈ P, H.IsEdgeDominatingSet C
+
 /-- Definitional expansion of `Hypergraph.IsEdgeDomaticPartition`. -/
 lemma isEdgeDomaticPartition_def (H : Hypergraph V) (P : Set (Set (Set V))) :
     H.IsEdgeDomaticPartition P = ((∀ C ∈ P, C.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = E(H) ∧
       ∀ C ∈ P, H.IsEdgeDominatingSet C) := (rfl)
+
 /-- Characterization of `Hypergraph.IsEdgeDomaticPartition`. -/
 lemma isEdgeDomaticPartition_iff (H : Hypergraph V) (P : Set (Set (Set V))) :
     H.IsEdgeDomaticPartition P ↔ (∀ C ∈ P, C.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = E(H) ∧
@@ -175,6 +194,7 @@ lemma isEdgeDomaticPartition_iff (H : Hypergraph V) (P : Set (Set (Set V))) :
 partitions of `H`. -/
 noncomputable def edgeDomaticNumber (H : Hypergraph V) : ℕ :=
   sSup {k : ℕ | ∃ P : Set (Set (Set V)), P.Finite ∧ H.IsEdgeDomaticPartition P ∧ P.ncard = k}
+
 /-- Definitional expansion of `Hypergraph.edgeDomaticNumber`. -/
 lemma edgeDomaticNumber_def (H : Hypergraph V) :
     H.edgeDomaticNumber =
@@ -186,14 +206,17 @@ edge-dominating sets of `H`. -/
 def IsTotalEdgeDomaticPartition (H : Hypergraph V) (P : Set (Set (Set V))) : Prop :=
   (∀ C ∈ P, C.Nonempty) ∧ P.PairwiseDisjoint id ∧ ⋃₀ P = E(H) ∧
     ∀ C ∈ P, H.IsTotalEdgeDominatingSet C
+
 /-- Definitional expansion of `Hypergraph.IsTotalEdgeDomaticPartition`. -/
 lemma isTotalEdgeDomaticPartition_def (H : Hypergraph V) (P : Set (Set (Set V))) :
     H.IsTotalEdgeDomaticPartition P = ((∀ C ∈ P, C.Nonempty) ∧ P.PairwiseDisjoint id ∧
       ⋃₀ P = E(H) ∧ ∀ C ∈ P, H.IsTotalEdgeDominatingSet C) := (rfl)
+
 /-- Characterization of `Hypergraph.IsTotalEdgeDomaticPartition`. -/
 lemma isTotalEdgeDomaticPartition_iff (H : Hypergraph V) (P : Set (Set (Set V))) :
     H.IsTotalEdgeDomaticPartition P ↔ (∀ C ∈ P, C.Nonempty) ∧ P.PairwiseDisjoint id ∧
       ⋃₀ P = E(H) ∧ ∀ C ∈ P, H.IsTotalEdgeDominatingSet C := Iff.rfl
+
 /-- Every total edge-domatic partition of `H` is an edge-domatic partition of `H`. -/
 lemma IsTotalEdgeDomaticPartition.isEdgeDomaticPartition {H : Hypergraph V}
     {P : Set (Set (Set V))} (hP : H.IsTotalEdgeDomaticPartition P) :
@@ -206,6 +229,7 @@ edge-domatic partitions of `H`. -/
 noncomputable def totalEdgeDomaticNumber (H : Hypergraph V) : ℕ :=
   sSup {k : ℕ | ∃ P : Set (Set (Set V)), P.Finite ∧ H.IsTotalEdgeDomaticPartition P ∧
     P.ncard = k}
+
 /-- Definitional expansion of `Hypergraph.totalEdgeDomaticNumber`. -/
 lemma totalEdgeDomaticNumber_def (H : Hypergraph V) :
     H.totalEdgeDomaticNumber =
@@ -431,16 +455,19 @@ private lemma bddAbove_setPartition_ncard {α : Type*} {S : Set α} (hS : S.Fini
 lemma IsDomaticPartition.finite {H : Hypergraph V} {P : Set (Set V)}
     (hP : H.IsDomaticPartition P) (hV : V(H).Finite) : P.Finite :=
   finite_of_sUnion_eq hV ((isDomaticPartition_iff H P).mp hP).2.2.1
+
 /-- Any domatic partition of a finite-vertex hypergraph has `P.ncard ≤ H.domaticNumber`. -/
 lemma IsDomaticPartition.ncard_le_domaticNumber {H : Hypergraph V} {P : Set (Set V)}
     (hP : H.IsDomaticPartition P) (hV : V(H).Finite) : P.ncard ≤ H.domaticNumber := by
   rw [domaticNumber_def]; exact le_csSup (bddAbove_setPartition_ncard hV) ⟨P, hP.finite hV, hP, rfl⟩
+
 /-- For a finite-vertex hypergraph, `H.domaticNumber ≤ H.order`. -/
 theorem domaticNumber_le_order {H : Hypergraph V} (hV : V(H).Finite) :
     H.domaticNumber ≤ H.order := by
   let _ := hV.fintype
   rw [H.domaticNumber_eq_primalGraph_induce, order_def, ncard_eq_fintype_card]
   exact (H.primalGraph.comap (Subtype.val : V(H) → V)).domaticNumber_le_card
+
 /-- Every finite-vertex hypergraph admits a finite domatic partition of size `H.domaticNumber`. -/
 theorem exists_isDomaticPartition_ncard_eq_domaticNumber {H : Hypergraph V} (hV : V(H).Finite) :
     ∃ P : Set (Set V), P.Finite ∧ H.IsDomaticPartition P ∧ P.ncard = H.domaticNumber := by
@@ -457,17 +484,20 @@ theorem exists_isDomaticPartition_ncard_eq_domaticNumber {H : Hypergraph V} (hV 
 lemma IsTotalDomaticPartition.finite {H : Hypergraph V} {P : Set (Set V)}
     (hP : H.IsTotalDomaticPartition P) (hV : V(H).Finite) : P.Finite :=
   hP.isDomaticPartition.finite hV
+
 /-- Any total domatic partition has `P.ncard ≤ H.totalDomaticNumber`. -/
 lemma IsTotalDomaticPartition.ncard_le_totalDomaticNumber {H : Hypergraph V} {P : Set (Set V)}
     (hP : H.IsTotalDomaticPartition P) (hV : V(H).Finite) : P.ncard ≤ H.totalDomaticNumber := by
   rw [totalDomaticNumber_def]
   exact le_csSup (bddAbove_setPartition_ncard hV) ⟨P, hP.finite hV, hP, rfl⟩
+
 /-- For a finite-vertex hypergraph, `2 * H.totalDomaticNumber ≤ H.order`. -/
 theorem two_mul_totalDomaticNumber_le_order {H : Hypergraph V} (hV : V(H).Finite) :
     2 * H.totalDomaticNumber ≤ H.order := by
   let _ := hV.fintype
   rw [H.totalDomaticNumber_eq_primalGraph_induce, order_def, ncard_eq_fintype_card]
   exact (H.primalGraph.comap (Subtype.val : V(H) → V)).two_mul_totalDomaticNumber_le_card
+
 /-- For a finite-vertex hypergraph, `H.totalDomaticNumber ≤ H.domaticNumber`. -/
 theorem totalDomaticNumber_le_domaticNumber {H : Hypergraph V} (hV : V(H).Finite) :
     H.totalDomaticNumber ≤ H.domaticNumber := by
@@ -479,17 +509,20 @@ theorem totalDomaticNumber_le_domaticNumber {H : Hypergraph V} (hV : V(H).Finite
 lemma IsEdgeDomaticPartition.finite {H : Hypergraph V} {P : Set (Set (Set V))}
     (hP : H.IsEdgeDomaticPartition P) (hE : E(H).Finite) : P.Finite :=
   finite_of_sUnion_eq hE ((isEdgeDomaticPartition_iff H P).mp hP).2.2.1
+
 /-- Any edge-domatic partition has `P.ncard ≤ H.edgeDomaticNumber`. -/
 lemma IsEdgeDomaticPartition.ncard_le_edgeDomaticNumber {H : Hypergraph V} {P : Set (Set (Set V))}
     (hP : H.IsEdgeDomaticPartition P) (hE : E(H).Finite) : P.ncard ≤ H.edgeDomaticNumber := by
   rw [edgeDomaticNumber_def]
   exact le_csSup (bddAbove_setPartition_ncard hE) ⟨P, hP.finite hE, hP, rfl⟩
+
 /-- For a finite-edge hypergraph, `H.edgeDomaticNumber ≤ H.size`. -/
 theorem edgeDomaticNumber_le_size {H : Hypergraph V} (hE : E(H).Finite) :
     H.edgeDomaticNumber ≤ H.size := by
   let _ := hE.fintype
   rw [H.edgeDomaticNumber_eq_lineGraph, size_def, ncard_eq_fintype_card]
   exact H.lineGraph.domaticNumber_le_card
+
 /-- Every finite-edge hypergraph admits an edge-domatic partition of size `H.edgeDomaticNumber`.
 -/
 theorem exists_isEdgeDomaticPartition_ncard_eq_edgeDomaticNumber {H : Hypergraph V}
@@ -509,18 +542,21 @@ theorem exists_isEdgeDomaticPartition_ncard_eq_edgeDomaticNumber {H : Hypergraph
 lemma IsTotalEdgeDomaticPartition.finite {H : Hypergraph V} {P : Set (Set (Set V))}
     (hP : H.IsTotalEdgeDomaticPartition P) (hE : E(H).Finite) : P.Finite :=
   hP.isEdgeDomaticPartition.finite hE
+
 /-- Any total edge-domatic partition has `P.ncard ≤ H.totalEdgeDomaticNumber`. -/
 lemma IsTotalEdgeDomaticPartition.ncard_le_totalEdgeDomaticNumber {H : Hypergraph V}
     {P : Set (Set (Set V))} (hP : H.IsTotalEdgeDomaticPartition P) (hE : E(H).Finite) :
     P.ncard ≤ H.totalEdgeDomaticNumber := by
   rw [totalEdgeDomaticNumber_def]
   exact le_csSup (bddAbove_setPartition_ncard hE) ⟨P, hP.finite hE, hP, rfl⟩
+
 /-- For a finite-edge hypergraph, `2 * H.totalEdgeDomaticNumber ≤ H.size`. -/
 theorem two_mul_totalEdgeDomaticNumber_le_size {H : Hypergraph V} (hE : E(H).Finite) :
     2 * H.totalEdgeDomaticNumber ≤ H.size := by
   let _ := hE.fintype
   rw [H.totalEdgeDomaticNumber_eq_lineGraph, size_def, ncard_eq_fintype_card]
   exact H.lineGraph.two_mul_totalDomaticNumber_le_card
+
 /-- For a finite-edge hypergraph, `H.totalEdgeDomaticNumber ≤ H.edgeDomaticNumber`. -/
 theorem totalEdgeDomaticNumber_le_edgeDomaticNumber {H : Hypergraph V} (hE : E(H).Finite) :
     H.totalEdgeDomaticNumber ≤ H.edgeDomaticNumber := by
@@ -548,6 +584,7 @@ theorem domaticNumber_eq_order_of_pairwise_adj {H : Hypergraph V} (hV : V(H).Fin
   let _ := hV.fintype
   rw [H.domaticNumber_eq_primalGraph_induce, primalGraph_induce_eq_top_of_pairwise_adj hadj,
     SimpleGraph.domaticNumber_top, order_def, ncard_eq_fintype_card]
+
 /-- If every pair of distinct vertices in `V(H)` is adjacent,
 `H.totalDomaticNumber = H.order / 2`. -/
 theorem totalDomaticNumber_eq_order_div_two_of_pairwise_adj {H : Hypergraph V} (hV : V(H).Finite)
@@ -555,6 +592,7 @@ theorem totalDomaticNumber_eq_order_div_two_of_pairwise_adj {H : Hypergraph V} (
   let _ := hV.fintype
   rw [H.totalDomaticNumber_eq_primalGraph_induce, primalGraph_induce_eq_top_of_pairwise_adj hadj,
     SimpleGraph.totalDomaticNumber_top, order_def, ncard_eq_fintype_card]
+
 /-- If every pair of distinct hyperedges in `E(H)` intersects, `H.edgeDomaticNumber = H.size`. -/
 theorem edgeDomaticNumber_eq_size_of_pairwise_inter {H : Hypergraph V} (hE : E(H).Finite)
     (hinter : ∀ e ∈ E(H), ∀ f ∈ E(H), e ≠ f → (e ∩ f).Nonempty) :
@@ -562,6 +600,7 @@ theorem edgeDomaticNumber_eq_size_of_pairwise_inter {H : Hypergraph V} (hE : E(H
   let _ := hE.fintype
   rw [H.edgeDomaticNumber_eq_lineGraph, lineGraph_eq_top_of_pairwise_inter hinter,
     SimpleGraph.domaticNumber_top, size_def, ncard_eq_fintype_card]
+
 /-- If every pair of distinct hyperedges in `E(H)` intersects,
 `H.totalEdgeDomaticNumber = H.size / 2`. -/
 theorem totalEdgeDomaticNumber_eq_size_div_two_of_pairwise_inter {H : Hypergraph V}
@@ -585,6 +624,7 @@ theorem IsUniform.inter_nonempty_of_div_two_lt {H : Hypergraph V} {r : ℕ} (hV 
   rw [Set.ncard_union_eq hdisj (hu.finite_of_mem he) (hu.finite_of_mem hf), hu.ncard_eq he,
     hu.ncard_eq hf] at hle
   omega
+
 /-- Every `r`-uniform finite-vertex hypergraph with `H.order / 2 < r` has
 `H.edgeDomaticNumber = H.size`. -/
 theorem IsUniform.edgeDomaticNumber_eq_size_of_div_two_lt {H : Hypergraph V} {r : ℕ}
@@ -592,6 +632,7 @@ theorem IsUniform.edgeDomaticNumber_eq_size_of_div_two_lt {H : Hypergraph V} {r 
     H.edgeDomaticNumber = H.size :=
   edgeDomaticNumber_eq_size_of_pairwise_inter (H.finite_edgeSet_of_finite_vertexSet hV)
     fun _ he _ hf _ ↦ hu.inter_nonempty_of_div_two_lt hV hr he hf
+
 /-- Every `r`-uniform finite-vertex hypergraph with `H.order / 2 < r` has
 `H.totalEdgeDomaticNumber = H.size / 2`. -/
 theorem IsUniform.totalEdgeDomaticNumber_eq_size_div_two_of_div_two_lt {H : Hypergraph V} {r : ℕ}
@@ -815,18 +856,21 @@ theorem Iso.domaticNumber_eq {G : Hypergraph V} {H : Hypergraph W} (φ : G.Iso H
   rw [domaticNumber_def, domaticNumber_def]; simp only [isDomaticPartition_iff]
   exact sSup_partition_eq_of_equiv φ.toEquiv (fun _ _ ↦ iso_transportSet_isDominatingSet φ)
     (fun _ _ ↦ iso_transportSet_isDominatingSet φ.symm)
+
 /-- Hypergraph isomorphism preserves `totalDomaticNumber`. -/
 theorem Iso.totalDomaticNumber_eq {G : Hypergraph V} {H : Hypergraph W} (φ : G.Iso H) :
     G.totalDomaticNumber = H.totalDomaticNumber := by
   rw [totalDomaticNumber_def, totalDomaticNumber_def]; simp only [isTotalDomaticPartition_iff]
   exact sSup_partition_eq_of_equiv φ.toEquiv (fun _ _ ↦ iso_transportSet_isTotalDominatingSet φ)
     (fun _ _ ↦ iso_transportSet_isTotalDominatingSet φ.symm)
+
 /-- Hypergraph isomorphism preserves `edgeDomaticNumber`. -/
 theorem Iso.edgeDomaticNumber_eq {G : Hypergraph V} {H : Hypergraph W} (φ : G.Iso H) :
     G.edgeDomaticNumber = H.edgeDomaticNumber := by
   rw [edgeDomaticNumber_def, edgeDomaticNumber_def]; simp only [isEdgeDomaticPartition_iff]
   exact sSup_partition_eq_of_equiv φ.edgeEquiv (fun _ _ ↦ iso_transportSet_isEdgeDominatingSet φ)
     (fun _ _ ↦ iso_transportSet_isEdgeDominatingSet φ.symm)
+
 /-- Hypergraph isomorphism preserves `totalEdgeDomaticNumber`. -/
 theorem Iso.totalEdgeDomaticNumber_eq {G : Hypergraph V} {H : Hypergraph W} (φ : G.Iso H) :
     G.totalEdgeDomaticNumber = H.totalEdgeDomaticNumber := by

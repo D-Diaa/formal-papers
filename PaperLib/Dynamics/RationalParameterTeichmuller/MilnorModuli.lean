@@ -36,6 +36,7 @@ noncomputable def quadMultNum1 (p q : R[X]) : R :=
     4 * p.coeff 1 * p.coeff 0 * q.coeff 2 * q.coeff 1 + 4 * p.coeff 1 * q.coeff 2 * q.coeff 0 ^ 2 -
     p.coeff 1 * q.coeff 1 ^ 2 * q.coeff 0 - 6 * p.coeff 0 ^ 2 * q.coeff 2 ^ 2 -
     4 * p.coeff 0 * q.coeff 2 * q.coeff 1 * q.coeff 0 + p.coeff 0 * q.coeff 1 ^ 3
+
 /-- Definitional unfolding of `Polynomial.quadMultNum1`. -/
 lemma quadMultNum1_def (p q : R[X]) : quadMultNum1 p q =
     4 * p.coeff 2 ^ 2 * p.coeff 0 * q.coeff 1 + 2 * p.coeff 2 ^ 2 * q.coeff 0 ^ 2 -
@@ -47,6 +48,7 @@ lemma quadMultNum1_def (p q : R[X]) : quadMultNum1 p q =
       4 * p.coeff 1 * q.coeff 2 * q.coeff 0 ^ 2 - p.coeff 1 * q.coeff 1 ^ 2 * q.coeff 0 -
       6 * p.coeff 0 ^ 2 * q.coeff 2 ^ 2 - 4 * p.coeff 0 * q.coeff 2 * q.coeff 1 * q.coeff 0 +
       p.coeff 0 * q.coeff 1 ^ 3 := rfl
+
 /-- Homogeneous degree-$4$ quadratic multiplier numerator $S_2(p, q) \in R$. -/
 noncomputable def quadMultNum2 (p q : R[X]) : R :=
   4 * p.coeff 2 ^ 3 * p.coeff 0 - p.coeff 2 ^ 2 * p.coeff 1 ^ 2 +
@@ -59,6 +61,7 @@ noncomputable def quadMultNum2 (p q : R[X]) : R :=
     7 * p.coeff 1 * p.coeff 0 * q.coeff 2 * q.coeff 1 - 4 * p.coeff 1 * q.coeff 2 * q.coeff 0 ^ 2 +
     12 * p.coeff 0 ^ 2 * q.coeff 2 ^ 2 + 10 * p.coeff 0 * q.coeff 2 * q.coeff 1 * q.coeff 0 -
     2 * p.coeff 0 * q.coeff 1 ^ 3 + 4 * q.coeff 2 * q.coeff 0 ^ 3 - q.coeff 1 ^ 2 * q.coeff 0 ^ 2
+
 /-- Definitional unfolding of `Polynomial.quadMultNum2`. -/
 lemma quadMultNum2_def (p q : R[X]) : quadMultNum2 p q =
     4 * p.coeff 2 ^ 3 * p.coeff 0 - p.coeff 2 ^ 2 * p.coeff 1 ^ 2 +
@@ -72,6 +75,7 @@ lemma quadMultNum2_def (p q : R[X]) : quadMultNum2 p q =
       4 * p.coeff 1 * q.coeff 2 * q.coeff 0 ^ 2 + 12 * p.coeff 0 ^ 2 * q.coeff 2 ^ 2 +
       10 * p.coeff 0 * q.coeff 2 * q.coeff 1 * q.coeff 0 - 2 * p.coeff 0 * q.coeff 1 ^ 3 +
       4 * q.coeff 2 * q.coeff 0 ^ 3 - q.coeff 1 ^ 2 * q.coeff 0 ^ 2 := rfl
+
 /-- Homogeneous degree-$4$ quadratic multiplier numerator $S_3(p, q) \in R$. -/
 noncomputable def quadMultNum3 (p q : R[X]) : R :=
   4 * p.coeff 2 ^ 2 * p.coeff 0 * q.coeff 1 - p.coeff 2 * p.coeff 1 ^ 2 * q.coeff 1 -
@@ -82,6 +86,7 @@ noncomputable def quadMultNum3 (p q : R[X]) : R :=
     6 * p.coeff 1 * p.coeff 0 * q.coeff 2 * q.coeff 1 + 4 * p.coeff 1 * q.coeff 2 * q.coeff 0 ^ 2 -
     p.coeff 1 * q.coeff 1 ^ 2 * q.coeff 0 - 8 * p.coeff 0 ^ 2 * q.coeff 2 ^ 2 -
     4 * p.coeff 0 * q.coeff 2 * q.coeff 1 * q.coeff 0 + p.coeff 0 * q.coeff 1 ^ 3
+
 /-- Definitional unfolding of `Polynomial.quadMultNum3`. -/
 lemma quadMultNum3_def (p q : R[X]) : quadMultNum3 p q =
     4 * p.coeff 2 ^ 2 * p.coeff 0 * q.coeff 1 -
@@ -94,6 +99,7 @@ lemma quadMultNum3_def (p q : R[X]) : quadMultNum3 p q =
       4 * p.coeff 1 * q.coeff 2 * q.coeff 0 ^ 2 - p.coeff 1 * q.coeff 1 ^ 2 * q.coeff 0 -
       8 * p.coeff 0 ^ 2 * q.coeff 2 ^ 2 - 4 * p.coeff 0 * q.coeff 2 * q.coeff 1 * q.coeff 0 +
       p.coeff 0 * q.coeff 1 ^ 3 := rfl
+
 /-- Explicit polynomial expansion of $\mathrm{Res}_{2, 2}(p, q)$ over any commutative ring $R$. -/
 theorem resultant_two_two (p q : R[X]) :
     resultant p q 2 2 = p.coeff 2 ^ 2 * q.coeff 0 ^ 2 -
@@ -110,26 +116,33 @@ theorem resultant_two_two (p q : R[X]) :
   change (sylvester p q 2 2).det = _; rw [Matrix.det_succ_row_zero (n := 3)]
   simp only [Fin.sum_univ_four, Matrix.submatrix_apply, Matrix.det_fin_three, hs, Fin.succAbove,
     Fin.lt_def]; norm_num; ring
+
 /-- Universal commutative-ring identity $S_3(p, q) = S_1(p, q) - 2 \, \mathrm{Res}_{2, 2}(p, q)$. -/
 theorem quadMultNum3_eq_sub_two_mul_resultant (p q : R[X]) :
     quadMultNum3 p q = quadMultNum1 p q - 2 * resultant p q 2 2 := by
   rw [quadMultNum1_def, quadMultNum3_def, resultant_two_two]; ring
+
 /-- Degree-$4$ homogeneity of `Polynomial.quadMultNum1` under simultaneous scalar scaling. -/
 lemma quadMultNum1_C_mul (c : R) (p q : R[X]) :
     quadMultNum1 (C c * p) (C c * q) = c ^ 4 * quadMultNum1 p q := by
   simp only [quadMultNum1_def, coeff_C_mul]; ring
+
 /-- Degree-$4$ homogeneity of `Polynomial.quadMultNum2` under simultaneous scalar scaling. -/
 lemma quadMultNum2_C_mul (c : R) (p q : R[X]) :
     quadMultNum2 (C c * p) (C c * q) = c ^ 4 * quadMultNum2 p q := by
   simp only [quadMultNum2_def, coeff_C_mul]; ring
+
 /-- Degree-$4$ homogeneity of `Polynomial.quadMultNum3` under simultaneous scalar scaling. -/
 lemma quadMultNum3_C_mul (c : R) (p q : R[X]) :
     quadMultNum3 (C c * p) (C c * q) = c ^ 4 * quadMultNum3 p q := by
   simp only [quadMultNum3_def, coeff_C_mul]; ring
+
 private lemma quadMultNum1_map {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) (p q : A[X]) :
     quadMultNum1 (p.map φ) (q.map φ) = φ (quadMultNum1 p q) := by simp [quadMultNum1_def, map_ofNat]
+
 private lemma quadMultNum2_map {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B) (p q : A[X]) :
     quadMultNum2 (p.map φ) (q.map φ) = φ (quadMultNum2 p q) := by simp [quadMultNum2_def, map_ofNat]
+
 private lemma hadj_pairAdjConj_map {A B : Type*} [CommRing A] [CommRing B] (ψ : A →+* B)
     (N : Matrix (Fin 2) (Fin 2) A) (r s : A[X]) :
     (pairAdjConj 2 N (r, s)).1.map ψ = (pairAdjConj 2 (ψ.mapMatrix N) (r.map ψ, s.map ψ)).1 ∧
@@ -139,11 +152,13 @@ private lemma hadj_pairAdjConj_map {A B : Type*} [CommRing A] [CommRing B] (ψ :
   refine ⟨?_, ?_⟩ <;> simp only [pairAdjConj_fst, pairAdjConj_snd, Polynomial.map_add,
     Polynomial.map_mul, map_C, map_homComp, map_mobiusNum, map_mobiusDen, hadj_N,
     RingHom.mapMatrix_apply, Matrix.map_apply]
+
 private lemma coeff_zero_one_two (a b c : R) :
     (C a + C b * X + C c * X ^ 2).coeff 0 = a ∧
       (C a + C b * X + C c * X ^ 2).coeff 1 = b ∧
       (C a + C b * X + C c * X ^ 2).coeff 2 = c := by
   refine ⟨?_, ?_, ?_⟩ <;> simp [coeff_C, coeff_mul_X, coeff_mul_X_pow']
+
 private lemma quadMultNum_pairMobiusConj_field {K : Type*} [Field K] (g : GL (Fin 2) K)
     {p q : K[X]} (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
     quadMultNum1 (pairMobiusConj 2 g (p, q)).1 (pairMobiusConj 2 g (p, q)).2 =
@@ -214,7 +229,9 @@ private lemma quadMultNum_pairMobiusConj_field {K : Type*} [Field K] (g : GL (Fi
     have hr1 (r : K[X]) : (reflect 2 r).coeff 1 = r.coeff 1 := by simp [coeff_reflect]
     have hr2 (r : K[X]) : (reflect 2 r).coeff 2 = r.coeff 0 := by simp [coeff_reflect]
     refine ⟨?_, ?_⟩ <;> · simp only [quadMultNum1_def, quadMultNum2_def, hr0, hr1, hr2]; ring
+
 private abbrev QuadUnivIdx := Fin 3 ⊕ Fin 3 ⊕ Fin 2 × Fin 2
+
 private lemma quadMultNum_pairAdjConj_aux (M : Matrix (Fin 2) (Fin 2) R) {p q : R[X]}
     (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
     quadMultNum1 (pairAdjConj 2 M (p, q)).1 (pairAdjConj 2 M (p, q)).2 =
@@ -275,16 +292,19 @@ private lemma quadMultNum_pairAdjConj_aux (M : Matrix (Fin 2) (Fin 2) R) {p q : 
       RingHom.map_det, hM_map, ← quadMultNum1_map, hp_map, hq_map] at h1,
     by have h2 := congrArg φ hS2; rwa [← quadMultNum2_map, hmR1, hmR2, map_mul, map_pow,
       RingHom.map_det, hM_map, ← quadMultNum2_map, hp_map, hq_map] at h2⟩
+
 /-- Universal covariance $S_1(\widetilde{\mathcal{C}}_2(M, (p, q))) = (\det M)^6 S_1(p, q)$. -/
 theorem quadMultNum1_pairAdjConj (M : Matrix (Fin 2) (Fin 2) R) {p q : R[X]}
     (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
     quadMultNum1 (pairAdjConj 2 M (p, q)).1 (pairAdjConj 2 M (p, q)).2 =
       M.det ^ 6 * quadMultNum1 p q := (quadMultNum_pairAdjConj_aux M hp hq).1
+
 /-- Universal covariance $S_2(\widetilde{\mathcal{C}}_2(M, (p, q))) = (\det M)^6 S_2(p, q)$. -/
 theorem quadMultNum2_pairAdjConj (M : Matrix (Fin 2) (Fin 2) R) {p q : R[X]}
     (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
     quadMultNum2 (pairAdjConj 2 M (p, q)).1 (pairAdjConj 2 M (p, q)).2 =
       M.det ^ 6 * quadMultNum2 p q := (quadMultNum_pairAdjConj_aux M hp hq).2
+
 /-- Universal covariance $S_3(\widetilde{\mathcal{C}}_2(M, (p, q))) = (\det M)^6 S_3(p, q)$. -/
 theorem quadMultNum3_pairAdjConj (M : Matrix (Fin 2) (Fin 2) R) {p q : R[X]}
     (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
@@ -304,31 +324,38 @@ noncomputable def RatMap.quadSigma1 (f : RatMap 2 K) : K :=
   Quotient.liftOn f (fun pq ↦ quadMultNum1 pq.1.1 pq.1.2 / resultant pq.1.1 pq.1.2 2 2)
     fun pq₁ _ ⟨u, hp, hq⟩ ↦ by rw [hp, hq, quadMultNum1_C_mul, resultant_C_mul_left,
       resultant_C_mul_right, ← mul_assoc, ← pow_add, mul_div_mul_left _ _ (pow_ne_zero 4 u.ne_zero)]
+
 /-- Evaluation of `RatMap.quadSigma1` on a representative pair `[p : q]_2`. -/
 @[simp, grind =] lemma RatMap.quadSigma1_mkPair (p q : K[X]) (h : IsRationalMapPair 2 p q) :
     (mkPair p q h).quadSigma1 = quadMultNum1 p q / resultant p q 2 2 := rfl
+
 /-- Symmetric multiplier invariant $\sigma_2(f) := S_2(p, q) / \mathrm{Res}_{2, 2}(p, q) \in K$. -/
 noncomputable def RatMap.quadSigma2 (f : RatMap 2 K) : K :=
   Quotient.liftOn f (fun pq ↦ quadMultNum2 pq.1.1 pq.1.2 / resultant pq.1.1 pq.1.2 2 2)
     fun pq₁ _ ⟨u, hp, hq⟩ ↦ by rw [hp, hq, quadMultNum2_C_mul, resultant_C_mul_left,
       resultant_C_mul_right, ← mul_assoc, ← pow_add, mul_div_mul_left _ _ (pow_ne_zero 4 u.ne_zero)]
+
 /-- Evaluation of `RatMap.quadSigma2` on a representative pair `[p : q]_2`. -/
 @[simp, grind =] lemma RatMap.quadSigma2_mkPair (p q : K[X]) (h : IsRationalMapPair 2 p q) :
     (mkPair p q h).quadSigma2 = quadMultNum2 p q / resultant p q 2 2 := rfl
+
 /-- Symmetric multiplier invariant $\sigma_3(f) := S_3(p, q) / \mathrm{Res}_{2, 2}(p, q) \in K$. -/
 noncomputable def RatMap.quadSigma3 (f : RatMap 2 K) : K :=
   Quotient.liftOn f (fun pq ↦ quadMultNum3 pq.1.1 pq.1.2 / resultant pq.1.1 pq.1.2 2 2)
     fun pq₁ _ ⟨u, hp, hq⟩ ↦ by rw [hp, hq, quadMultNum3_C_mul, resultant_C_mul_left,
       resultant_C_mul_right, ← mul_assoc, ← pow_add, mul_div_mul_left _ _ (pow_ne_zero 4 u.ne_zero)]
+
 /-- Evaluation of `RatMap.quadSigma3` on a representative pair `[p : q]_2`. -/
 @[simp, grind =] lemma RatMap.quadSigma3_mkPair (p q : K[X]) (h : IsRationalMapPair 2 p q) :
     (mkPair p q h).quadSigma3 = quadMultNum3 p q / resultant p q 2 2 := rfl
+
 /-- Milnor's universal linear relation $\sigma_3(f) = \sigma_1(f) - 2$ on $\mathrm{Rat}_2(K)$. -/
 theorem RatMap.quadSigma3_eq_quadSigma1_sub_two (f : RatMap 2 K) :
     f.quadSigma3 = f.quadSigma1 - 2 := by
   induction f using RatMap.induction_on with | mk p q h =>
   rw [quadSigma3_mkPair, quadSigma1_mkPair, quadMultNum3_eq_sub_two_mul_resultant, sub_div,
     mul_div_cancel_right₀ 2 (((isRationalMapPair_iff_resultant_ne_zero (by decide) p q).mp h).2.2)]
+
 private lemma quadSigma_gl_smul_aux (S : K[X] → K[X] → K)
     (hC : ∀ (c : K) (p q : K[X]), S (C c * p) (C c * q) = c ^ 4 * S p q)
     (hadj : ∀ (M : Matrix (Fin 2) (Fin 2) K) {p q : K[X]}, p.natDegree ≤ 2 → q.natDegree ≤ 2 →
@@ -348,63 +375,80 @@ private lemma quadSigma_gl_smul_aux (S : K[X] → K[X] → K)
   have hd6 : ((g : Matrix (Fin 2) (Fin 2) K).det) ^ 6 ≠ 0 :=
     Matrix.GeneralLinearGroup.val_det_apply g ▸ pow_ne_zero 6 hd0
   rw [← mul_div_mul_left _ _ (pow_ne_zero 4 (pow_ne_zero 2 hd0)), hS, hr, mul_div_mul_left _ _ hd6]
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.quadSigma1`. -/
 @[simp] theorem RatMap.quadSigma1_gl_smul (g : GL (Fin 2) K) (f : RatMap 2 K) :
     (g • f).quadSigma1 = f.quadSigma1 :=
   RatMap.induction_on f fun _ _ h ↦
     quadSigma_gl_smul_aux quadMultNum1 quadMultNum1_C_mul quadMultNum1_pairAdjConj g h
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.quadSigma2`. -/
 @[simp] theorem RatMap.quadSigma2_gl_smul (g : GL (Fin 2) K) (f : RatMap 2 K) :
     (g • f).quadSigma2 = f.quadSigma2 :=
   RatMap.induction_on f fun _ _ h ↦
     quadSigma_gl_smul_aux quadMultNum2 quadMultNum2_C_mul quadMultNum2_pairAdjConj g h
+
 /-- $\mathrm{GL}_2(K)$-conjugacy invariance of `RatMap.quadSigma3`. -/
 @[simp] theorem RatMap.quadSigma3_gl_smul (g : GL (Fin 2) K) (f : RatMap 2 K) :
     (g • f).quadSigma3 = f.quadSigma3 := by
   rw [quadSigma3_eq_quadSigma1_sub_two, quadSigma1_gl_smul, ← quadSigma3_eq_quadSigma1_sub_two]
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.quadSigma1`. -/
 @[simp] theorem RatMap.quadSigma1_smul (γ : PGL(2, K)) (f : RatMap 2 K) :
     (γ • f).quadSigma1 = f.quadSigma1 :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ quadSigma1_gl_smul g f
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.quadSigma2`. -/
 @[simp] theorem RatMap.quadSigma2_smul (γ : PGL(2, K)) (f : RatMap 2 K) :
     (γ • f).quadSigma2 = f.quadSigma2 :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ quadSigma2_gl_smul g f
+
 /-- $\mathrm{PGL}_2(K)$-conjugacy invariance of `RatMap.quadSigma3`. -/
 @[simp] theorem RatMap.quadSigma3_smul (γ : PGL(2, K)) (f : RatMap 2 K) :
     (γ • f).quadSigma3 = f.quadSigma3 :=
   Matrix.ProjGenLinGroup.induction_on γ fun g ↦ quadSigma3_gl_smul g f
+
 /-- First symmetric multiplier invariant descended to $\mathcal{M}_2(K)$. -/
 noncomputable def RationalModuli.quadSigma1 (m : RationalModuli 2 K) : K :=
   Quotient.liftOn m RatMap.quadSigma1 fun _ _ ⟨γ, hγ⟩ ↦ hγ ▸ RatMap.quadSigma1_smul γ _
+
 /-- Evaluation of `RationalModuli.quadSigma1` on a moduli class `f.toModuli`. -/
 @[simp, grind =] lemma RationalModuli.quadSigma1_toModuli (f : RatMap 2 K) :
     RationalModuli.quadSigma1 f.toModuli = f.quadSigma1 := rfl
+
 /-- Second symmetric multiplier invariant descended to $\mathcal{M}_2(K)$. -/
 noncomputable def RationalModuli.quadSigma2 (m : RationalModuli 2 K) : K :=
   Quotient.liftOn m RatMap.quadSigma2 fun _ _ ⟨γ, hγ⟩ ↦ hγ ▸ RatMap.quadSigma2_smul γ _
+
 /-- Evaluation of `RationalModuli.quadSigma2` on a moduli class `f.toModuli`. -/
 @[simp, grind =] lemma RationalModuli.quadSigma2_toModuli (f : RatMap 2 K) :
     RationalModuli.quadSigma2 f.toModuli = f.quadSigma2 := rfl
+
 /-- Third symmetric multiplier invariant descended to $\mathcal{M}_2(K)$. -/
 noncomputable def RationalModuli.quadSigma3 (m : RationalModuli 2 K) : K :=
   Quotient.liftOn m RatMap.quadSigma3 fun _ _ ⟨γ, hγ⟩ ↦ hγ ▸ RatMap.quadSigma3_smul γ _
+
 /-- Evaluation of `RationalModuli.quadSigma3` on a moduli class `f.toModuli`. -/
 @[simp, grind =] lemma RationalModuli.quadSigma3_toModuli (f : RatMap 2 K) :
     RationalModuli.quadSigma3 f.toModuli = f.quadSigma3 := rfl
+
 /-- Milnor's universal linear relation $\sigma_3([f]) = \sigma_1([f]) - 2$ on $\mathcal{M}_2(K)$. -/
 theorem RationalModuli.quadSigma3_eq_quadSigma1_sub_two (m : RationalModuli 2 K) :
     m.quadSigma3 = m.quadSigma1 - 2 :=
   RatMap.moduli_induction_on m fun f ↦ f.quadSigma3_eq_quadSigma1_sub_two
+
 /-- Milnor coordinate map $\Sigma([f]) := (\sigma_1([f]), \sigma_2([f]))$. -/
 noncomputable def RationalModuli.milnorCoord (m : RationalModuli 2 K) : K × K :=
   (m.quadSigma1, m.quadSigma2)
+
 /-- Definitional unfolding of `Dynamics.RationalModuli.milnorCoord`. -/
 lemma RationalModuli.milnorCoord_def (m : RationalModuli 2 K) :
     m.milnorCoord = (m.quadSigma1, m.quadSigma2) := rfl
+
 /-- Evaluation of `RationalModuli.milnorCoord` on a moduli class `f.toModuli`. -/
 @[simp, grind =] lemma RationalModuli.milnorCoord_toModuli (f : RatMap 2 K) :
     f.toModuli.milnorCoord = (f.quadSigma1, f.quadSigma2) := rfl
+
 /-- When $\mu_1 \mu_2 \neq 1$, $(X^2 + \mu_1 X, \mu_2 X + 1)$ has formal degree $2$. -/
 theorem isRationalMapPair_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     IsRationalMapPair 2 (X ^ 2 + C μ₁ * X) (C μ₂ * X + 1) :=
@@ -416,13 +460,16 @@ theorem isRationalMapPair_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 
       (by rw [resultant_two_two]; simp [coeff_X_pow, coeff_one] :
         resultant (X ^ 2 + C μ₁ * X : K[X]) (C μ₂ * X + 1) 2 2 = 1 - μ₁ * μ₂) ▸
         sub_ne_zero.mpr h.symm⟩
+
 /-- Normal form $f_{\mu_1, \mu_2} := [X^2 + \mu_1 X : \mu_2 X + 1]_2$ for $\mu_1 \mu_2 \neq 1$. -/
 noncomputable def RatMap.quadTwoFixNF (μ₁ μ₂ : K) (h : μ₁ * μ₂ ≠ 1) : RatMap 2 K :=
   RatMap.mkPair (X ^ 2 + C μ₁ * X) (C μ₂ * X + 1) (isRationalMapPair_quadTwoFixNF h)
+
 /-- Definitional unfolding of `Dynamics.RatMap.quadTwoFixNF`. -/
 lemma RatMap.quadTwoFixNF_def (μ₁ μ₂ : K) (h : μ₁ * μ₂ ≠ 1) :
     RatMap.quadTwoFixNF μ₁ μ₂ h =
       RatMap.mkPair (X ^ 2 + C μ₁ * X) (C μ₂ * X + 1) (isRationalMapPair_quadTwoFixNF h) := rfl
+
 variable (K) in
 /-- Over any field $K$, $(X^2 + 1, X)$ is a rational map pair of formal degree $2$. -/
 theorem isRationalMapPair_quadUnipotentNF : IsRationalMapPair 2 (X ^ 2 + 1 : K[X]) X :=
@@ -431,38 +478,46 @@ theorem isRationalMapPair_quadUnipotentNF : IsRationalMapPair 2 (X ^ 2 + 1 : K[X
       natDegree_X_le.trans (by decide),
       (by rw [resultant_two_two]; simp [coeff_X_pow, coeff_one, coeff_X] :
         resultant (X ^ 2 + 1 : K[X]) X 2 2 = 1) ▸ one_ne_zero⟩
+
 variable (K) in
 /-- Unipotent quadratic normal form $f_{\mathrm{uni}} := [X^2 + 1 : X]_2 \in \mathrm{Rat}_2(K)$. -/
 noncomputable def RatMap.quadUnipotentNF : RatMap 2 K :=
   RatMap.mkPair (X ^ 2 + 1) X (isRationalMapPair_quadUnipotentNF K)
+
 variable (K) in
 /-- Definitional unfolding of `Dynamics.RatMap.quadUnipotentNF`. -/
 lemma RatMap.quadUnipotentNF_def :
     RatMap.quadUnipotentNF K = RatMap.mkPair (X ^ 2 + 1) X (isRationalMapPair_quadUnipotentNF K) :=
   rfl
+
 /-- Evaluation $\sigma_1(f_{\mathrm{uni}}) = 3$. -/
 @[simp, grind =] theorem RatMap.quadSigma1_quadUnipotentNF :
     (RatMap.quadUnipotentNF K).quadSigma1 = 3 := by
   rw [quadUnipotentNF_def, quadSigma1_mkPair, quadMultNum1_def, resultant_two_two]
   simp only [coeff_add, coeff_X_pow, coeff_one, coeff_X]; norm_num
+
 /-- Evaluation $\sigma_2(f_{\mathrm{uni}}) = 3$. -/
 @[simp, grind =] theorem RatMap.quadSigma2_quadUnipotentNF :
     (RatMap.quadUnipotentNF K).quadSigma2 = 3 := by
   rw [quadUnipotentNF_def, quadSigma2_mkPair, quadMultNum2_def, resultant_two_two]
   simp only [coeff_add, coeff_X_pow, coeff_one, coeff_X]; norm_num
+
 /-- Evaluation $\sigma_3(f_{\mathrm{uni}}) = 1$. -/
 @[simp, grind =] theorem RatMap.quadSigma3_quadUnipotentNF :
     (RatMap.quadUnipotentNF K).quadSigma3 = 1 := by
   rw [quadSigma3_eq_quadSigma1_sub_two, quadSigma1_quadUnipotentNF]; norm_num
+
 /-- Evaluation $\Sigma([f_{\mathrm{uni}}]) = (3, 3)$ on $\mathcal{M}_2(K)$. -/
 theorem RationalModuli.milnorCoord_quadUnipotentNF :
     (RatMap.quadUnipotentNF K).toModuli.milnorCoord = (3, 3) := by simp
+
 /-- Formula for $\sigma_1(f_{\mu_1, \mu_2})$ in terms of $\mu_1$ and $\mu_2$. -/
 theorem RatMap.quadSigma1_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).quadSigma1 = μ₁ + μ₂ + (2 - μ₁ - μ₂) / (1 - μ₁ * μ₂) := by
   rw [quadTwoFixNF_def, quadSigma1_mkPair, quadMultNum1_def, resultant_two_two]
   simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_one]; norm_num
   field_simp [sub_ne_zero.mpr h.symm]; ring
+
 /-- Evaluation $\sigma_2(f_{\mu_1, \mu_2}) = \mu_1 \mu_2 + \mu_2 \mu_3 + \mu_3 \mu_1$. -/
 theorem RatMap.quadSigma2_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).quadSigma2 = μ₁ * μ₂ + μ₂ * ((2 - μ₁ - μ₂) / (1 - μ₁ * μ₂)) +
@@ -470,35 +525,42 @@ theorem RatMap.quadSigma2_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 
   rw [quadTwoFixNF_def, quadSigma2_mkPair, quadMultNum2_def, resultant_two_two]
   simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_one]; norm_num
   field_simp [sub_ne_zero.mpr h.symm]; ring
+
 /-- Formula for $\sigma_3(f_{\mu_1, \mu_2})$ in terms of $\mu_1$ and $\mu_2$. -/
 theorem RatMap.quadSigma3_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).quadSigma3 = μ₁ * μ₂ * ((2 - μ₁ - μ₂) / (1 - μ₁ * μ₂)) := by
   rw [quadSigma3_eq_quadSigma1_sub_two, quadSigma1_quadTwoFixNF]
   field_simp [sub_ne_zero.mpr h.symm]; ring
+
 /-- `0` is a fixed point of $f_{\mu_1, \mu_2}$. -/
 lemma RatMap.zero_mem_fixedPoints_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     P1.finite 0 ∈ (RatMap.quadTwoFixNF μ₁ μ₂ h).fixedPoints := by
   rw [quadTwoFixNF_def, finite_mem_fixedPoints_mkPair_iff]; simp
+
 /-- $\infty$ is a fixed point of $f_{\mu_1, \mu_2}$. -/
 lemma RatMap.infty_mem_fixedPoints_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     P1.infty ∈ (RatMap.quadTwoFixNF μ₁ μ₂ h).fixedPoints := by
   rw [quadTwoFixNF_def, infty_mem_fixedPoints_mkPair_iff]; simp [coeff_one]
+
 /-- When $\mu_2 \neq 1$, $(1 - \mu_1) / (1 - \mu_2)$ is a fixed point of $f_{\mu_1, \mu_2}$. -/
 lemma RatMap.third_mem_fixedPoints_quadTwoFixNF {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) (hμ₂ : μ₂ ≠ 1) :
     P1.finite ((1 - μ₁) / (1 - μ₂)) ∈ (RatMap.quadTwoFixNF μ₁ μ₂ h).fixedPoints := by
   rw [quadTwoFixNF_def, finite_mem_fixedPoints_mkPair_iff, eval_fixedPtPoly]
   simp only [eval_add, eval_pow, eval_mul, eval_C, eval_X, eval_one]
   field_simp [sub_ne_zero.mpr hμ₂.symm]; ring
+
 /-- Projective multiplier of $f_{\mu_1, \mu_2}$ at $0$ equals $\mu_1$. -/
 @[simp] theorem RatMap.projMultiplier_quadTwoFixNF_zero {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).projMultiplier (P1.finite 0) = μ₁ := by
   have hz := RatMap.zero_mem_fixedPoints_quadTwoFixNF h; rw [quadTwoFixNF_def] at hz ⊢
   rw [projMultiplier_mkPair_finite_eq_sub_div hz]; simp
+
 /-- Projective multiplier of $f_{\mu_1, \mu_2}$ at $\infty$ equals $\mu_2$. -/
 @[simp] theorem RatMap.projMultiplier_quadTwoFixNF_infty {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).projMultiplier P1.infty = μ₂ := by
   have hz := RatMap.infty_mem_fixedPoints_quadTwoFixNF h; rw [quadTwoFixNF_def] at hz ⊢
   rw [projMultiplier_mkPair_infty_of_mem hz]; simp [coeff_X_pow, coeff_one]
+
 /-- Projective multiplier of $f_{\mu_1, \mu_2}$ at $(1 - \mu_1) / (1 - \mu_2)$ ($\mu_2 \neq 1$). -/
 theorem RatMap.projMultiplier_quadTwoFixNF_third {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) (hμ₂ : μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).projMultiplier (P1.finite ((1 - μ₁) / (1 - μ₂))) =
@@ -514,6 +576,7 @@ theorem RatMap.projMultiplier_quadTwoFixNF_third {μ₁ μ₂ : K} (h : μ₁ * 
   rw [div_eq_div_iff hden h12]; apply mul_left_cancel₀ h2
   have hcancel : (1 - μ₂) * ((1 - μ₁) / (1 - μ₂)) = 1 - μ₁ := mul_div_cancel₀ _ h2
   linear_combination ((2 - μ₂) * (1 - μ₁ * μ₂) - (2 - μ₁ - μ₂) * μ₂) * hcancel
+
 private lemma milnorCoord_quadTwoFixNF_ne_three_three {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     (RatMap.quadTwoFixNF μ₁ μ₂ h).toModuli.milnorCoord ≠ (3, 3) := fun heq ↦ by
   set μ₃ := (2 - μ₁ - μ₂) / (1 - μ₁ * μ₂)
@@ -529,6 +592,7 @@ private lemma milnorCoord_quadTwoFixNF_ne_three_three {μ₁ μ₂ : K} (h : μ�
   have hμ₂ : μ₂ = 1 := sub_eq_zero.mp (eq_zero_of_pow_eq_zero (n := 3)
     (by linear_combination μ₂ ^ 2 * hs1 - μ₂ * hs2 + hs3))
   exact h (by rw [hμ₁, hμ₂, mul_one])
+
 private lemma isMobiusConjugate_quadTwoFixNF_of_fixedPoints_zero_infty {f : RatMap 2 K}
     (h0 : P1.finite 0 ∈ f.fixedPoints) (hinf : P1.infty ∈ f.fixedPoints) :
     ∃ (μ₁ μ₂ : K) (h : μ₁ * μ₂ ≠ 1), IsMobiusConjugate f (RatMap.quadTwoFixNF μ₁ μ₂ h) ∧
@@ -580,6 +644,7 @@ private lemma isMobiusConjugate_quadTwoFixNF_of_fixedPoints_zero_infty {f : RatM
       C_mul]
     linear_combination -(C (q.coeff 1) * C (p.coeff 2)⁻¹ * X +
       C (q.coeff 0) * C (q.coeff 0)⁻¹ + 1) * hq0i
+
 private lemma isMobiusConjugate_quadTwoFixNF_swap {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1) :
     IsMobiusConjugate (RatMap.quadTwoFixNF μ₁ μ₂ h)
       (RatMap.quadTwoFixNF μ₂ μ₁ (mul_comm μ₂ μ₁ ▸ h)) := by
@@ -595,6 +660,7 @@ private lemma isMobiusConjugate_quadTwoFixNF_swap {μ₁ μ₂ : K} (h : μ₁ *
     RatMap.projMultiplier_gl_smul (by decide), RatMap.projMultiplier_quadTwoFixNF_zero]
   subst hν₁; subst hν₂
   exact IsMobiusConjugate.trans ⟨Matrix.ProjGenLinGroup.mk (swapGL K), rfl⟩ hconj
+
 private lemma isMobiusConjugate_quadTwoFixNF_first_third {μ₁ μ₂ : K} (h : μ₁ * μ₂ ≠ 1)
     (hμ₁ : μ₁ ≠ 1) (hμ₂ : μ₂ ≠ 1) (h13 : μ₁ * ((2 - μ₁ - μ₂) / (1 - μ₁ * μ₂)) ≠ 1) :
     IsMobiusConjugate (RatMap.quadTwoFixNF μ₁ μ₂ h)
@@ -615,6 +681,7 @@ private lemma isMobiusConjugate_quadTwoFixNF_first_third {μ₁ μ₂ : K} (h : 
     rw [← hminf, ← hginf, RatMap.projMultiplier_gl_smul (by decide),
       RatMap.projMultiplier_quadTwoFixNF_third h hμ₂]
   subst hν₁; subst hν₂; exact IsMobiusConjugate.trans ⟨Matrix.ProjGenLinGroup.mk g, rfl⟩ hconj
+
 private lemma cubic_pair_cases {a₁ a₂ a₃ b₁ b₂ b₃ : K} (hs1 : a₁ + a₂ + a₃ = b₁ + b₂ + b₃)
     (hs2 : a₁ * a₂ + a₂ * a₃ + a₃ * a₁ = b₁ * b₂ + b₂ * b₃ + b₃ * b₁)
     (hs3 : a₁ * a₂ * a₃ = b₁ * b₂ * b₃) :
@@ -650,6 +717,7 @@ private lemma cubic_pair_cases {a₁ a₂ a₃ b₁ b₂ b₃ : K} (hs1 : a₁ +
         (by rw [hb1, hb2] at hs2; linear_combination hs2)).elim
       (fun h ↦ Or.inr (Or.inr (Or.inr (Or.inl ⟨hb1, hb2.trans h.symm⟩))))
       (fun h ↦ Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hb1, hb2.trans h.symm⟩)))))
+
 private lemma isMobiusConjugate_quadTwoFixNF_of_milnorCoord_eq {μ₁ μ₂ ν₁ ν₂ : K}
     (hμ : μ₁ * μ₂ ≠ 1) (hν : ν₁ * ν₂ ≠ 1)
     (heq : (RatMap.quadTwoFixNF μ₁ μ₂ hμ).toModuli.milnorCoord =
@@ -748,6 +816,7 @@ private lemma exists_three_roots_cubic (s₁ s₂ s₃ : K) :
   norm_num at hk2 hk1 hk0
   exact ⟨μ₁, μ₂, μ₃, by linear_combination hk2, by linear_combination -hk1,
     by linear_combination -hk0⟩
+
 private lemma exists_quadTwoFixNF_of_ne_three_three {s₁ s₂ : K} (hs : (s₁, s₂) ≠ (3, 3)) :
     ∃ (μ₁ μ₂ : K) (h : μ₁ * μ₂ ≠ 1),
       (RatMap.quadTwoFixNF μ₁ μ₂ h).toModuli.milnorCoord = (s₁, s₂) := by
@@ -777,6 +846,7 @@ private lemma exists_quadTwoFixNF_of_ne_three_three {s₁ s₂ : K} (hs : (s₁,
     · have h31 : μ₃ * μ₁ ≠ 1 := fun h31 ↦ hnot_all ⟨not_ne_iff.mp h12, not_ne_iff.mp h23, h31⟩
       exact ⟨μ₃, μ₁, h31, hmk (a := μ₃) (b := μ₁) (c := μ₂) h31 (by linear_combination h1)
         (by linear_combination h2) (by linear_combination h3)⟩
+
 private lemma fixedPoints_nonempty_ratMapTwo (f : RatMap 2 K) : f.fixedPoints.Nonempty := by
   induction f using RatMap.induction_on with | mk p q h =>
   by_cases hinf : P1.infty ∈ (RatMap.mkPair p q h).fixedPoints
@@ -792,6 +862,7 @@ private lemma fixedPoints_nonempty_ratMapTwo (f : RatMap 2 K) : f.fixedPoints.No
     have hpos : 0 < (fixedPtPoly p q).degree := by rw [degree_eq_natDegree hH0, hdeg3]; decide
     obtain ⟨x, hx⟩ := IsAlgClosed.exists_root (fixedPtPoly p q) hpos.ne'
     exact ⟨P1.finite x, (RatMap.finite_mem_fixedPoints_mkPair_iff p q h x).mpr hx⟩
+
 private lemma isMobiusConjugate_quadUnipotentNF_of_unique_infty {f : RatMap 2 K}
     (huniq : f.fixedPoints = {P1.infty}) : IsMobiusConjugate f (RatMap.quadUnipotentNF K) := by
   induction f using RatMap.induction_on with | mk p q h =>
@@ -876,6 +947,7 @@ private lemma isMobiusConjugate_quadUnipotentNF_of_unique_infty {f : RatMap 2 K}
     congr 1
     · congr 1; dsimp only [t₀]; field_simp [hp2, hc0_ne]
     · congr 1; congr 1; field_simp [hc0_ne]
+
 private lemma ratMapTwo_normal_form_dichotomy (f : RatMap 2 K) :
     IsMobiusConjugate f (RatMap.quadUnipotentNF K) ∨
       ∃ (μ₁ μ₂ : K) (h : μ₁ * μ₂ ≠ 1), IsMobiusConjugate f (RatMap.quadTwoFixNF μ₁ μ₂ h) := by
@@ -897,6 +969,7 @@ private lemma ratMapTwo_normal_form_dichotomy (f : RatMap 2 K) :
       (f := g • f) (by rw [RatMap.fixedPoints_gl_smul, ← hg1]; exact Set.smul_mem_smul_set hz₁)
       (by rw [RatMap.fixedPoints_gl_smul, ← hg2]; exact Set.smul_mem_smul_set hz₂)
     exact Or.inr ⟨μ₁, μ₂, hμ, IsMobiusConjugate.trans ⟨Matrix.ProjGenLinGroup.mk g, rfl⟩ hconj⟩
+
 /-- Over any algebraically closed field $K$, `RationalModuli.milnorCoord` is bijective. -/
 theorem RationalModuli.bijective_milnorCoord :
     Function.Bijective (RationalModuli.milnorCoord (K := K)) := by
@@ -917,13 +990,16 @@ theorem RationalModuli.bijective_milnorCoord :
     · exact ⟨(RatMap.quadUnipotentNF K).toModuli, by simp [hs]⟩
     · obtain ⟨μ₁, μ₂, hμ, hcoord⟩ := exists_quadTwoFixNF_of_ne_three_three hs
       exact ⟨(RatMap.quadTwoFixNF μ₁ μ₂ hμ).toModuli, hcoord⟩
+
 variable (K) in
 /-- Characteristic-free Milnor--Silverman equivalence $\mathcal{M}_2(K) \simeq K \times K$. -/
 noncomputable def RationalModuli.milnorEquiv : RationalModuli 2 K ≃ K × K :=
   Equiv.ofBijective RationalModuli.milnorCoord RationalModuli.bijective_milnorCoord
+
 /-- Forward evaluation of `RationalModuli.milnorEquiv` agrees with `RationalModuli.milnorCoord`. -/
 @[simp, grind =] lemma RationalModuli.milnorEquiv_apply (m : RationalModuli 2 K) :
     RationalModuli.milnorEquiv K m = m.milnorCoord := rfl
+
 /-- Right-inverse evaluation of `RationalModuli.milnorCoord` on `(milnorEquiv K).symm s`. -/
 @[simp, grind =] lemma RationalModuli.milnorCoord_milnorEquiv_symm (s : K × K) :
     ((RationalModuli.milnorEquiv K).symm s).milnorCoord = s :=

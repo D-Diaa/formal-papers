@@ -217,9 +217,12 @@ instance instAddCommGroup : AddCommGroup (DavisFigielStep W n) :=
     (show DavisFigielStep W n ≃ E from ⟨toCarrier, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩)
 
 @[simp] theorem toCarrier_zero : (0 : DavisFigielStep W n).toCarrier = 0 := rfl
+
 @[simp] theorem toCarrier_add (x y : DavisFigielStep W n) :
     (x + y).toCarrier = x.toCarrier + y.toCarrier := rfl
+
 @[simp] theorem toCarrier_neg (x : DavisFigielStep W n) : (-x).toCarrier = -x.toCarrier := rfl
+
 @[simp] theorem toCarrier_sub (x y : DavisFigielStep W n) :
     (x - y).toCarrier = x.toCarrier - y.toCarrier := rfl
 
@@ -374,10 +377,13 @@ instance instSub [IsBoundedDisk W] : Sub (DavisFigielSpace W) where
     exact h2.trans h3⟩
 
 @[simp] theorem toCarrier_zero : (0 : DavisFigielSpace W).toCarrier = 0 := rfl
+
 @[simp] theorem toCarrier_add [IsBoundedDisk W] (x y : DavisFigielSpace W) :
     (x + y).toCarrier = x.toCarrier + y.toCarrier := rfl
+
 @[simp] theorem toCarrier_neg [IsBoundedDisk W] (x : DavisFigielSpace W) :
     (-x).toCarrier = -x.toCarrier := rfl
+
 @[simp] theorem toCarrier_sub [IsBoundedDisk W] (x y : DavisFigielSpace W) :
     (x - y).toCarrier = x.toCarrier - y.toCarrier := rfl
 

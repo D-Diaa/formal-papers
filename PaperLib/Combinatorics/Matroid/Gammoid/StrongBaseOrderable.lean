@@ -9,20 +9,16 @@ public import PaperLib.Combinatorics.StructuralDecomposition.TutteExcludedMinor
 
 This module bridges `Matroid.IsStronglyBaseOrderable` (from
 `PaperLib.Combinatorics.MatroidColoring.BaseOrderable`) to the symmetric-difference exchange
-formulation (`PaperLib.Matroid.isStronglyBaseOrderable_iff_bijOn_sdiff`), adds dual-equivalence
-and isomorphic-minor closure (`PaperLib.Matroid.isStronglyBaseOrderable_dual_iff`,
-`PaperLib.Matroid.IsStronglyBaseOrderable.of_hasIsoMinor`), proves **Brualdi's theorem** that
-finite transversal matroids and gammoids are strongly base-orderable, and deduces that the graphic
-cycle matroid $M(K_4)$ is not a gammoid (nor an isomorphic minor of any gammoid) under standard
-Lean axioms.
+formulation (`PaperLib.Matroid.isStronglyBaseOrderable_iff_bijOn_sdiff`), adds isomorphic-minor
+closure (`PaperLib.Matroid.IsStronglyBaseOrderable.of_hasIsoMinor`), proves **Brualdi's theorem**
+that finite transversal matroids and gammoids are strongly base-orderable, and deduces that the
+graphic cycle matroid $M(K_4)$ is not a gammoid (nor an isomorphic minor of any gammoid).
 
 ## Main results
 
 - `PaperLib.Matroid.isStronglyBaseOrderable_iff_bijOn_sdiff`: equivalence between
   `Matroid.IsStronglyBaseOrderable` and subset-exchange on `B₁ \ B₂ → B₂ \ B₁`.
-- `PaperLib.Matroid.isStronglyBaseOrderable_dual_iff`,
-  `PaperLib.Matroid.IsStronglyBaseOrderable.of_hasIsoMinor`: duality equivalence and
-  isomorphic-minor closure.
+- `PaperLib.Matroid.IsStronglyBaseOrderable.of_hasIsoMinor`: isomorphic-minor closure.
 - `PaperLib.Matroid.isStronglyBaseOrderable_transversalMatroid`,
   `PaperLib.Matroid.IsGammoid.isStronglyBaseOrderable`: Brualdi's theorem for finite transversal
   matroids and gammoids.
@@ -50,7 +46,7 @@ namespace PaperLib.Matroid
 
 open _root_.Matroid
 
-/-! ### 1. Symmetric-Difference Bridge, Duality Equivalence, and Iso-Minor Closure -/
+/-! ### 1. Symmetric-Difference Bridge and Iso-Minor Closure -/
 
 section Bridge
 

@@ -103,14 +103,17 @@ private lemma memLp_two_id_of_integrable_abs_pow_add_two {μ : Measure ℝ} [IsF
   rcases le_or_gt |x| 1 with hx | hx
   · linarith [show |x| ^ 2 ≤ 1 by nlinarith [abs_nonneg x]]
   · linarith [pow_le_pow_right₀ hx.le (by omega : 2 ≤ m + 2)]
+
 private lemma isProbabilityMeasure_map_linear {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {f : ℝ → ℝ} (hf : Measurable f) : IsProbabilityMeasure (μ.map f) :=
   ⟨by rw [Measure.map_apply hf MeasurableSet.univ]; simp⟩
+
 private lemma lipschitzWith_of_contDiff_deriv_le {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {B : ℝ}
     (hB : ∀ x, |deriv f x| ≤ B) : LipschitzWith ⟨max 0 B, le_max_left 0 B⟩ f := by
   let L : ℝ≥0 := ⟨max 0 B, le_max_left 0 B⟩
   exact lipschitzWith_of_nnNorm_deriv_le (C := L) hf.differentiable_one fun w ↦ by
     rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs]; exact (hB w).trans (le_max_right 0 B)
+
 private lemma integrable_mul_sub_apply_zero_of_lipschitzWith {μ : Measure ℝ}
     (h2 : MemLp id 2 μ) {K : ℝ≥0} {g : ℝ → ℝ} (hg : LipschitzWith K g) :
     Integrable (fun x ↦ x * (g x - g 0)) μ := by
@@ -121,17 +124,21 @@ private lemma integrable_mul_sub_apply_zero_of_lipschitzWith {μ : Measure ℝ}
   have hd := hg.dist_le_mul x 0; rw [Real.dist_eq, Real.dist_eq, sub_zero] at hd
   calc |x| * |g x - g 0| ≤ |x| * ((K : ℝ) * |x|) := mul_le_mul_of_nonneg_left hd (abs_nonneg x)
     _ = (K : ℝ) * x ^ 2 := by rw [← sq_abs]; ring
+
 private lemma memLp_two_map_sub {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) (m : ℝ) : MemLp id 2 (μ.map (fun x ↦ x - m)) := by
   rw [memLp_map_measure_iff aestronglyMeasurable_id (by fun_prop)]; exact h2.sub (memLp_const m)
+
 private lemma integral_id_map_sub {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) : ∫ z, z ∂(μ.map (fun x ↦ x - ∫ u, u ∂μ)) = 0 := by
   rw [integral_map (by fun_prop) (by fun_prop)]
   have hid : Integrable (fun x : ℝ ↦ x) μ := h2.integrable one_le_two
   rw [integral_sub hid (integrable_const _), integral_const]; simp
+
 private lemma integral_sq_map_sub (μ : Measure ℝ) :
     ∫ z, z ^ 2 ∂(μ.map (fun x ↦ x - ∫ u, u ∂μ)) = variance id μ := by
   rw [integral_map (by fun_prop) (by fun_prop), variance_eq_integral aemeasurable_id]; simp
+
 private lemma setIntegral_Ioi_map_sub {μ : Measure ℝ} (m y : ℝ) :
     ∫ z in Ioi (y - m), z ∂(μ.map (fun x ↦ x - m)) = ∫ x in Ioi y, (x - m) ∂μ := by
   have hm : AEStronglyMeasurable ((Ioi (y - m)).indicator (fun z : ℝ ↦ z))
@@ -140,6 +147,7 @@ private lemma setIntegral_Ioi_map_sub {μ : Measure ℝ} (m y : ℝ) :
   rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioi,
     integral_map (by fun_prop) hm]
   exact integral_congr_ae (ae_of_all _ fun x ↦ by simp [Set.indicator_apply, mem_Ioi])
+
 private lemma ae_nonneg_withDensity_of_zero_Iio {d : ℝ → ℝ} (h0 : ∀ y ∈ Iio (0 : ℝ), d y = 0) :
     ∀ᵐ y ∂(volume.withDensity fun y ↦ ENNReal.ofReal (d y)), 0 ≤ y := by
   rw [ae_iff]; simp only [not_le]
@@ -147,6 +155,7 @@ private lemma ae_nonneg_withDensity_of_zero_Iio {d : ℝ → ℝ} (h0 : ∀ y �
   rw [withDensity_apply _ measurableSet_Iio,
     setLIntegral_congr_fun measurableSet_Iio (fun y hy ↦ by rw [h0 y hy, ENNReal.ofReal_zero])]
   simp
+
 private def tailKernel (w g₁ g₂ : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   if 0 ≤ p.2 then if p.2 < p.1 then w p.1 * g₁ p.2 else 0
   else if p.1 ≤ p.2 then w p.1 * g₂ p.2 else 0

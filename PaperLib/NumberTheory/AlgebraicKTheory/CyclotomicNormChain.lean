@@ -193,14 +193,19 @@ scoped instance instInhabitedNormCompatibleChain :
     Inhabited (NormCompatibleChain normMap) := ⟨1⟩
 
 @[scoped simp] theorem term_one (n : ℕ) : (1 : NormCompatibleChain normMap).term n = 1 := rfl
+
 @[scoped simp] theorem term_mul (x y : NormCompatibleChain normMap) (n : ℕ) :
     (x * y).term n = x.term n * y.term n := rfl
+
 @[scoped simp] theorem term_inv (x : NormCompatibleChain normMap) (n : ℕ) :
     x⁻¹.term n = (x.term n)⁻¹ := rfl
+
 @[scoped simp] theorem term_div (x y : NormCompatibleChain normMap) (n : ℕ) :
     (x / y).term n = x.term n / y.term n := rfl
+
 @[scoped simp] theorem term_pow (x : NormCompatibleChain normMap) (k n : ℕ) :
     (x ^ k).term n = x.term n ^ k := rfl
+
 @[scoped simp] theorem term_zpow (x : NormCompatibleChain normMap) (z : ℤ) (n : ℕ) :
     (x ^ z).term n = x.term n ^ z := rfl
 

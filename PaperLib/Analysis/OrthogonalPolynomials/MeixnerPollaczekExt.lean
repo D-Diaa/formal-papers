@@ -64,9 +64,11 @@ private lemma poch_split {R : Type*} [CommSemiring R] (w : R) {k n : ℕ} (hk : 
     n).eval w := by
   have h := Hypergeometric.ascPochhammer_eval_add k (n - k) w
   rwa [Nat.add_sub_of_le hk, eq_comm] at h
+
 private lemma natDeg_poch_I (a : ℂ) (k : ℕ) : ((pochC k).comp (C a + C I * X)).natDegree = k := by
   rw [natDegree_comp, ascPochhammer_natDegree, add_comm (C a), natDegree_add_C, natDegree_C_mul_X
     I Complex.I_ne_zero, mul_one]
+
 private lemma lc_poch_I (a : ℂ) (k : ℕ) :
     ((pochC k).comp (C a + C I * X)).leadingCoeff = I ^ k := by
   have hd : (C a + C I * X).natDegree = 1 := by
@@ -76,6 +78,7 @@ private lemma lc_poch_I (a : ℂ) (k : ℕ) :
       Nat.one_ne_zero), zero_add, coeff_C_mul, coeff_X_one, mul_one]
   rw [leadingCoeff_comp (by rw [hd]; exact Nat.one_ne_zero),
     (monic_ascPochhammer ℂ k).leadingCoeff, one_mul, hl, ascPochhammer_natDegree]
+
 private lemma choose_div {K : Type*} [Field K] [CharZero K] {n k : ℕ} (hkn : k ≤ n) : (n.choose k
     : K) = (n ! : K) / ((k ! : K) * ((n - k)! : K)) := by
   have hc : ((n.choose k * k ! * (n - k)! : ℕ) : K) = (n ! : K) := by
@@ -83,9 +86,11 @@ private lemma choose_div {K : Type*} [Field K] [CharZero K] {n k : ℕ} (hkn : k
   push_cast at hc
   rw [eq_div_iff (mul_ne_zero (Nat.cast_ne_zero.mpr k.factorial_ne_zero) (Nat.cast_ne_zero.mpr (n
     - k).factorial_ne_zero))]; linear_combination hc
+
 private lemma inv_fact_mul {K : Type*} [Field K] [CharZero K] {n k : ℕ} (hkn : k ≤ n) : ((k ! : K)
     * ((n - k)! : K))⁻¹ = (n.choose k : K) / (n ! : K) := by
   rw [choose_div hkn, div_div_cancel_left₀ (Nat.cast_ne_zero.mpr n.factorial_ne_zero)]
+
 private lemma sum_tri {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ → M) : ∑ m ∈ range (n + 1),
     ∑ j ∈ range (m + 1), f m j = ∑ j ∈ range (n + 1), ∑ r ∈ range (n - j + 1), f (j + r) j := by
   induction n with
@@ -98,6 +103,7 @@ private lemma sum_tri {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ �
     congr 1; rw [← sum_add_distrib]; refine sum_congr rfl fun j hj ↦ ?_
     have hjn : j ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hj)
     rw [Nat.succ_sub hjn, eq_comm, sum_range_succ, ← add_assoc, Nat.add_sub_of_le hjn]
+
 private lemma hasSum_one_sub_neg (w : ℂ) {t : ℂ} (ht : ‖t‖ < 1) : HasSum (fun n : ℕ ↦ (pochC
     n).eval w / (n ! : ℂ) * t ^ n) ((1 - t) ^ (-w)) := by
   have hneg : ∀ m : ℕ, (-1 : ℂ) ^ m * Ring.choose (-w) m = (pochC m).eval w / (m ! : ℂ) := by
@@ -118,6 +124,7 @@ private lemma hasSum_one_sub_neg (w : ℂ) {t : ℂ} (ht : ‖t‖ < 1) : HasSum
   rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, ← hneg n, Ring.choose_neg,
     Units.smul_def, zsmul_eq_mul, Int.cast_negOnePow_natCast, ← mul_assoc, ← mul_pow, show (-1 :
     ℂ) * (-1 : ℂ) = 1 by norm_num, one_pow, one_mul]
+
 private lemma hasFPowerSeries_of_ball {𝕜 : Type*} [RCLike 𝕜] {f : 𝕜 → 𝕜} {c : ℕ → 𝕜} {δ : ℝ}
     (hδ : 0 < δ) (hsum : ∀ z : 𝕜, ‖z‖ < δ → HasSum (fun n : ℕ ↦ c n * z ^ n) (f z)) :
     HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars 𝕜 c) 0
@@ -417,6 +424,7 @@ private lemma norm_one_sub_exp_le (phi : ℝ) : ‖1 - expC (-2 * I * (phi : ℂ
   (norm_sub_le _ _).trans_eq (by
     rw [norm_one, show -2 * I * (phi : ℂ) = ((-2 * phi : ℝ) : ℂ) * I by push_cast; ring,
       Complex.norm_exp_ofReal_mul_I]; norm_num)
+
 private lemma summable_mp_hg_double {lam : ℂ} (γ x : ℂ) (phi : ℝ) {t : ℂ} (ht : ‖t‖ < 1 / 4)
     (h2lam : ∀ k : ℕ, 2 * lam + (k : ℂ) ≠ 0) : Summable (fun n : ℕ ↦ ∑ k ∈ range (n + 1), ‖(pochC
     n).eval γ / ((pochC k).eval (2 * lam) * (k ! : ℂ) * ((n - k)! : ℂ)) * (-1 : ℂ) ^ k * (1 - expC
@@ -469,6 +477,7 @@ private lemma summable_mp_hg_double {lam : ℂ} (γ x : ℂ) (phi : ℝ) {t : �
       exact sum_congr rfl fun k _ ↦ by ring, norm_mul, norm_div, Complex.norm_natCast, norm_pow,
         Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ ρ by positivity)]
   dsimp only [ρ]; rw [mul_pow]; ring
+
 private lemma hasSum_mp_hg_small {lam : ℂ} (γ x : ℂ) (phi : ℝ) {t : ℂ} (ht : ‖t‖ < 1 / 4) (h2lam :
     ∀ k : ℕ, 2 * lam + (k : ℂ) ≠ 0) : HasSum (fun n : ℕ ↦ (pochC n).eval γ / (pochC n).eval (2 *
     lam) * ((meixnerPollaczekPoly lam (phi : ℂ) n).eval x / expC (I * (n : ℂ) * (phi : ℂ))) * t ^
@@ -613,6 +622,7 @@ private lemma pow_abs_le_exp {a : ℝ} (ha : 0 < a) (k : ℕ) (x : ℝ) : |x| ^ 
   have hp := Real.pow_div_factorial_le_exp (x := a * |x|) (by positivity) k
   rw [mul_pow, div_le_iff₀ (Nat.cast_pos.mpr k.factorial_pos)] at hp
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity : (0 : ℝ) < a ^ k)]; linarith
+
 private lemma abs_two_sub_pi_lt {phi : ℝ} (hphi : phi ∈ Set.Ioo 0 π) : |2 * phi - π| < π :=
   abs_lt.mpr ⟨by linarith [hphi.1], by linarith [hphi.2]⟩
 
@@ -767,6 +777,7 @@ private lemma fourier_cosh_pow {lam : ℝ} (hlam : 0 < lam) (x : ℝ) : Integrab
     show v = conj u by dsimp only [u, v]; simp [sub_eq_add_neg], Complex.Gamma_conj,
     Complex.mul_conj', show (2 : ℂ) * (lam : ℂ) = ((2 * lam : ℝ) : ℂ) by push_cast; rfl,
     Complex.Gamma_ofReal]; push_cast; rfl
+
 private lemma integral_fourier_norm_Gamma_real {lam : ℝ} (hlam : 0 < lam) (y : ℝ) : ∫ x : ℝ, expC
     (-I * (x : ℂ) * (y : ℂ)) * ((‖Complex.Gamma ((lam : ℂ) + I * (x : ℂ))‖ ^ 2 : ℝ) : ℂ) = ((2 * π
     * Real.Gamma (2 * lam) : ℝ) : ℂ) * (2 * Complex.cosh ((y : ℂ) / 2)) ^ (-(2 * (lam : ℂ))) := by
@@ -813,6 +824,7 @@ private lemma integral_fourier_norm_Gamma_real {lam : ℝ} (hlam : 0 < lam) (y :
     (by positivity)).ne'
   rw [hlhs, hpull, hy, Complex.ofReal_inv] at hchg
   push_cast at hchg ⊢; field_simp [Real.pi_ne_zero, hΓ] at hchg ⊢; linear_combination -hchg
+
 private lemma diffOn_norm_Gamma_fourier {lam : ℝ} (hlam : 0 < lam) :
     DifferentiableOn ℂ (fun z : ℂ ↦ ∫ x : ℝ, expC (-I * (x : ℂ) * z) *
       ((‖Complex.Gamma ((lam : ℂ) + I * (x : ℂ))‖ ^ 2 : ℝ) : ℂ)) {z : ℂ | |z.im| < π} :=
@@ -960,10 +972,12 @@ private lemma eq_of_hasSum_ps {𝕜 : Type*} [RCLike 𝕜] (c₁ c₂ : ℕ → 
     (hasFPowerSeries_of_ball hδ h₂).hasFPowerSeriesAt
   simpa only [FormalMultilinearSeries.ofScalars_apply_eq, prod_const_one, one_pow, smul_eq_mul,
     mul_one, one_mul] using DFunLike.congr_fun (congrArg (fun p ↦ p n) heq) (fun _ ↦ 1)
+
 private lemma poch_nonneg {w : ℝ} (hw : 0 ≤ w) (k : ℕ) : 0 ≤ (pochR k).eval w := by
   induction k with
   | zero => simp
   | succ k ih => rw [ascPochhammer_succ_eval]; exact mul_nonneg ih (by positivity)
+
 private lemma norm_mp_le {lam : ℝ} (hlam : 0 ≤ lam) (phi x : ℝ) (m : ℕ) : ‖(meixnerPollaczekPoly
     (lam : ℂ) (phi : ℂ) m).eval (x : ℂ)‖ ≤ (pochR m).eval (2 * lam + 2 * |x|) / (m ! : ℝ) := by
   have hp : ∀ (y : ℝ) (k : ℕ), ‖(pochC k).eval ((lam : ℂ) + I * (y : ℂ))‖ ≤ (pochR k).eval (lam +
@@ -996,6 +1010,7 @@ private lemma norm_mp_le {lam : ℝ} (hlam : 0 ≤ lam) (phi x : ℝ) (m : ℕ) 
       rw [show (pochR k).eval (lam + |x|) / (k ! : ℝ) * ((pochR (m - k)).eval (lam + |x|) / ((m -
         k)! : ℝ)) = (pochR k).eval (lam + |x|) * (pochR (m - k)).eval (lam + |x|) * ((k ! : ℝ) *
         ((m - k)! : ℝ))⁻¹ by ring, inv_fact_mul (K := ℝ) hkm]; ring)
+
 private lemma hasSum_poch_real (w : ℝ) {t : ℝ} (ht : |t| < 1) : HasSum (fun m : ℕ ↦ (pochR m).eval
     w / (m ! : ℝ) * t ^ m) ((1 - t) ^ (-w)) := by
   have hofR : ∀ k : ℕ, (((pochR k).eval w : ℝ) : ℂ) = (pochC k).eval (w : ℂ) := by
@@ -1011,15 +1026,18 @@ private lemma hasSum_poch_real (w : ℝ) {t : ℝ} (ht : |t| < 1) : HasSum (fun 
   refine hre.congr_fun fun m ↦ ?_
   rw [Complex.reCLM_apply, ← hofR, show ((((pochR m).eval w : ℝ) : ℂ) / (m ! : ℂ) * (t : ℂ) ^ m) =
     (((pochR m).eval w / (m ! : ℝ) * t ^ m : ℝ) : ℂ) by push_cast; rfl, Complex.ofReal_re]
+
 private lemma rpow_neg_split (lam x : ℝ) {a : ℝ} (ha : 0 < a) : a ^ (-(2 * lam + 2 * |x|)) = a ^
     (-2 * lam) * expR ((-2 * Real.log a) * |x|) := by
   rw [show -(2 * lam + 2 * |x|) = -2 * lam + (-2 * |x|) by ring, Real.rpow_add ha]
   congr 1; rw [Real.rpow_def_of_pos ha]; congr 1; ring
+
 private lemma mp_ofReal_eq_re (lam phi x : ℝ) (m : ℕ) : (meixnerPollaczekPoly (lam : ℂ) (phi : ℂ)
     m).eval (x : ℂ) = (((meixnerPollaczekPoly (lam : ℂ) (phi : ℂ) m).eval (x : ℂ)).re : ℂ) := by
   have h := (Complex.re_add_im ((meixnerPollaczekPoly (lam : ℂ) (phi : ℂ) m).eval (x : ℂ))).symm
   rwa [im_eval_meixnerPollaczekPoly_ofReal lam phi x m, Complex.ofReal_zero, zero_mul, add_zero]
     at h
+
 private lemma hasSum_mp_genFun_real (lam phi x : ℝ) {r : ℝ} (hr : |r| < 1) :
     HasSum (fun m : ℕ ↦ ((meixnerPollaczekPoly (lam : ℂ) (phi : ℂ) m).eval (x : ℂ)).re * r ^ m)
       (‖1 - (r : ℂ) * expC (I * (phi : ℂ))‖ ^ (-2 * lam) *
@@ -1063,6 +1081,7 @@ private lemma hasSum_mp_genFun_real (lam phi x : ℝ) {r : ℝ} (hr : |r| < 1) :
     conv_lhs => rw [mp_ofReal_eq_re]
     rw [← Complex.ofReal_pow, ← Complex.ofReal_mul]
   change _ = Complex.reCLM _; rw [hp, Complex.reCLM_apply, Complex.ofReal_re]
+
 private lemma mp_polar_sin (phi r s : ℝ) : ‖1 - (r : ℂ) * expC (I * (phi : ℂ))‖ * ‖1 - (s : ℂ) *
     expC (I * (phi : ℂ))‖ * Real.sin (phi - (1 - (r : ℂ) * expC (I * (phi : ℂ))).arg - (1 - (s :
     ℂ) * expC (I * (phi : ℂ))).arg) = (1 - r * s) * Real.sin phi := by
@@ -1094,6 +1113,7 @@ private lemma mp_polar_sin (phi r s : ℝ) : ‖1 - (r : ℂ) * expC (I * (phi :
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
     Complex.exp_ofReal_mul_I_im, Complex.sub_im, Complex.add_im, Real.sin_neg] at him
   dsimp only [u] at him; linarith
+
 private lemma hasSum_int_mp_mul {lam phi t c C : ℝ} (hlam : 0 < lam) (ht : |t| < 1) (hc : (-2 *
     Real.log (1 - |t|)) + c < π - |2 * phi - π|) {g : ℝ → ℝ} (hgc : Continuous g) (hg : ∀ x : ℝ,
     |g x| ≤ C * expR (c * |x|)) : HasSum (fun k : ℕ ↦ (∫ x : ℝ, ((meixnerPollaczekPoly (lam : ℂ)
@@ -1137,6 +1157,7 @@ private lemma hasSum_int_mp_mul {lam phi t c C : ℝ} (hlam : 0 < lam) (ht : |t|
   refine (hasSum_integral_of_dominated_convergence b hm hbl (Eventually.of_forall fun x ↦ (hbs
     x).summable) hbi hlim).congr_fun fun k ↦ ?_
   rw [← integral_mul_const]; exact integral_congr_ae (Eventually.of_forall fun x ↦ by ring)
+
 private lemma integral_mp_genFun_mul {lam phi r s : ℝ} (hlam : 0 < lam) (hphi : phi ∈ Set.Ioo 0 π)
     (hr : |r| < 1 / 2) (hs : |s| < 1 / 2) (hr_arg : |(1 - (r : ℂ) * expC (I * (phi : ℂ))).arg| <
     min phi (π - phi) / 3) (hs_arg : |(1 - (s : ℂ) * expC (I * (phi : ℂ))).arg| < min phi (π -

@@ -1355,6 +1355,7 @@ theorem isGenericPLImmersion_affineMap_of_generalPosition {ι : Type u} [Fintype
         (SimplicialSubdivision.edgewise K hk).affineMap q (S.vertexPos u) = q u :=
       SimplicialSubdivision.affineMap_vertexPos S q
     dsimp only [V₁, V₂] at htop; simpa only [hq_eq] using htop
+
 private lemma mem_standardSimplex_of_finset {ι : Type*} {_ : DecidableEq (ι →₀ ℝ)}
     {s : Finset ι} {x : ι →₀ ℝ} (hnneg : ∀ v, 0 ≤ x v)
     (hsum : x.sum (fun _ r ↦ r) = 1) (hsupp : ∀ v, x v ≠ 0 → v ∈ s) :

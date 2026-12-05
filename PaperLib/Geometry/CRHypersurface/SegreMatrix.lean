@@ -83,10 +83,13 @@ $\begin{pmatrix} \Theta_{\underline{z}} & \Theta_{\underline{w}} \\
 
 @[simp] lemma leviMatrixC2_zero_zero (Θ : ℂ × ℂ × ℂ → ℂ) (x : ℂ × ℂ × ℂ) :
     leviMatrixC2 Θ x 0 0 = partialDerivC3 0 1 0 Θ x := rfl
+
 @[simp] lemma leviMatrixC2_zero_one (Θ : ℂ × ℂ × ℂ → ℂ) (x : ℂ × ℂ × ℂ) :
     leviMatrixC2 Θ x 0 1 = partialDerivC3 0 0 1 Θ x := rfl
+
 @[simp] lemma leviMatrixC2_one_zero (Θ : ℂ × ℂ × ℂ → ℂ) (x : ℂ × ℂ × ℂ) :
     leviMatrixC2 Θ x 1 0 = partialDerivC3 1 1 0 Θ x := rfl
+
 @[simp] lemma leviMatrixC2_one_one (Θ : ℂ × ℂ × ℂ → ℂ) (x : ℂ × ℂ × ℂ) :
     leviMatrixC2 Θ x 1 1 = partialDerivC3 1 0 1 Θ x := rfl
 

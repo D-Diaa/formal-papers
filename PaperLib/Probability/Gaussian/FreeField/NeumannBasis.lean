@@ -143,6 +143,7 @@ private lemma prod_le_prod_of_nonneg {ι : Type*} (s : Finset ι) {f g : ι → 
 `(Δ_N f)(x) = ∑_{y ∈ S_{0,N}, |x - y| = 1} (f x - f y)`. -/
 def neumannLaplacian1D (N : ℕ) (f : ℤ → ℝ) (x : ℤ) : ℝ :=
   ∑ y ∈ (MeasureTheory.discreteSymmInterval 0 N).filter (fun y ↦ |x - y| = 1), (f x - f y)
+
 theorem neumannLaplacian1D_def (N : ℕ) (f : ℤ → ℝ) (x : ℤ) :
     neumannLaplacian1D N f x =
       ∑ y ∈ (MeasureTheory.discreteSymmInterval 0 N).filter (fun y ↦ |x - y| = 1),
@@ -281,22 +282,29 @@ theorem sum_mul_neumannLaplacian1D_comm (N : ℕ) (f g : ℤ → ℝ) :
 `0 ↦ 0`, positive `j > 0` to odd `2j - 1`, and negative `j < 0` to even `-2j`. -/
 def neumannModeIndex (j : ℤ) : ℕ :=
   if 0 < j then (2 * j - 1).toNat else (-2 * j).toNat
+
 theorem neumannModeIndex_def (j : ℤ) :
     neumannModeIndex j = if 0 < j then (2 * j - 1).toNat else (-2 * j).toNat := by rfl
+
 @[simp, grind =] theorem neumannModeIndex_zero : neumannModeIndex 0 = 0 := by
   simp [neumannModeIndex_def]
+
 @[simp, grind =] theorem neumannModeIndex_eq_zero_iff {j : ℤ} :
     neumannModeIndex j = 0 ↔ j = 0 := by rw [neumannModeIndex_def]; split_ifs <;> omega
+
 @[simp, grind =] theorem neumannModeIndex_pos_iff {j : ℤ} :
     0 < neumannModeIndex j ↔ j ≠ 0 := by
   rw [Nat.pos_iff_ne_zero, not_iff_not, neumannModeIndex_eq_zero_iff]
 
 private def neumannModeIndexInv (m : ℕ) : ℤ :=
   if m % 2 = 1 then ((m : ℤ) + 1) / 2 else -((m : ℤ) / 2)
+
 private lemma neumannModeIndex_leftInv (j : ℤ) : neumannModeIndexInv (neumannModeIndex j) = j := by
   rw [neumannModeIndex_def, neumannModeIndexInv]; split_ifs <;> omega
+
 private lemma neumannModeIndex_rightInv (m : ℕ) : neumannModeIndex (neumannModeIndexInv m) = m := by
   rw [neumannModeIndexInv, neumannModeIndex_def]; split_ifs <;> omega
+
 private lemma neumannModeIndex_injective : Function.Injective neumannModeIndex :=
   Function.LeftInverse.injective neumannModeIndex_leftInv
 
@@ -332,6 +340,7 @@ noncomputable def neumannEigenfun1D (N : ℕ) (j x : ℤ) : ℝ :=
   else Real.sqrt (2 / (2 * (N : ℝ) + 1)) *
     Real.cos (Real.pi * (neumannModeIndex j : ℝ) * ((x : ℝ) + (N : ℝ) + 1 / 2) /
       (2 * (N : ℝ) + 1))
+
 theorem neumannEigenfun1D_def (N : ℕ) (j x : ℤ) :
     neumannEigenfun1D N j x =
       if j = 0 then (2 * (N : ℝ) + 1) ^ (-(1 : ℝ) / 2)
@@ -344,6 +353,7 @@ theorem neumannEigenfun1D_def (N : ℕ) (j x : ℤ) :
 noncomputable def neumannEigenval1D (N : ℕ) (j : ℤ) : ℝ :=
   if j = 0 then 0
   else 4 * Real.sin (Real.pi * (neumannModeIndex j : ℝ) / (2 * (2 * (N : ℝ) + 1))) ^ 2
+
 theorem neumannEigenval1D_def (N : ℕ) (j : ℤ) :
     neumannEigenval1D N j =
       if j = 0 then 0
@@ -352,6 +362,7 @@ theorem neumannEigenval1D_def (N : ℕ) (j : ℤ) :
 
 @[simp, grind =] theorem neumannEigenfun1D_zero (N : ℕ) (x : ℤ) :
     neumannEigenfun1D N 0 x = (2 * (N : ℝ) + 1) ^ (-(1 : ℝ) / 2) := by simp [neumannEigenfun1D_def]
+
 @[simp, grind =] theorem neumannEigenval1D_zero (N : ℕ) : neumannEigenval1D N 0 = 0 := by
   simp [neumannEigenval1D_def]
 
@@ -631,6 +642,7 @@ theorem sum_neumannEigenval1D_mul_coeff_sq (N : ℕ) (f : ℤ → ℝ) :
 def neumannLaplacian (d N : ℕ) (f : (Fin d → ℤ) → ℝ) (x : Fin d → ℤ) : ℝ :=
   ∑ y ∈ (MeasureTheory.discreteSymmCube (0 : Fin d → ℤ) N).filter
     (fun y ↦ PaperLib.DiscreteBox.IsLatticeEdge x y), (f x - f y)
+
 theorem neumannLaplacian_def (d N : ℕ) (f : (Fin d → ℤ) → ℝ) (x : Fin d → ℤ) :
     neumannLaplacian d N f x =
       ∑ y ∈ (MeasureTheory.discreteSymmCube (0 : Fin d → ℤ) N).filter
@@ -640,6 +652,7 @@ theorem neumannLaplacian_def (d N : ℕ) (f : (Fin d → ℤ) → ℝ) (x : Fin 
 `φ_k(x) = ∏_{r : Fin d} φ_{k_r}(x_r)`. -/
 noncomputable def neumannEigenfun (d N : ℕ) (k x : Fin d → ℤ) : ℝ :=
   ∏ r : Fin d, neumannEigenfun1D N (k r) (x r)
+
 theorem neumannEigenfun_def (d N : ℕ) (k x : Fin d → ℤ) :
     neumannEigenfun d N k x = ∏ r : Fin d, neumannEigenfun1D N (k r) (x r) := by rfl
 
@@ -647,11 +660,13 @@ theorem neumannEigenfun_def (d N : ℕ) (k x : Fin d → ℤ) :
 `λ_k = ∑_{r : Fin d} λ_{k_r}`. -/
 noncomputable def neumannEigenval (d N : ℕ) (k : Fin d → ℤ) : ℝ :=
   ∑ r : Fin d, neumannEigenval1D N (k r)
+
 theorem neumannEigenval_def (d N : ℕ) (k : Fin d → ℤ) :
     neumannEigenval d N k = ∑ r : Fin d, neumannEigenval1D N (k r) := by rfl
 
 @[simp, grind =] theorem neumannEigenval_zero (d N : ℕ) : neumannEigenval d N 0 = 0 := by
   simp [neumannEigenval_def]
+
 @[simp, grind =] theorem neumannEigenfun_zero (d N : ℕ) (x : Fin d → ℤ) :
     neumannEigenfun d N 0 x = ((2 * (N : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ^ d := by
   simp [neumannEigenfun_def]
@@ -876,11 +891,13 @@ noncomputable def neumannCoordCoeff (d N : ℕ) (j : ℤ) : ℝ :=
   if j = 0 then 0
   else ((2 * (N : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ^ (1 - (d : ℝ)) *
     ∑ n ∈ MeasureTheory.discreteSymmInterval 0 N, (n : ℝ) * neumannEigenfun1D N j n
+
 theorem neumannCoordCoeff_def (d N : ℕ) (j : ℤ) :
     neumannCoordCoeff d N j =
       if j = 0 then 0
       else ((2 * (N : ℝ) + 1) ^ (-(1 : ℝ) / 2)) ^ (1 - (d : ℝ)) *
         ∑ n ∈ MeasureTheory.discreteSymmInterval 0 N, (n : ℝ) * neumannEigenfun1D N j n := by rfl
+
 @[simp, grind =] theorem neumannCoordCoeff_zero (d N : ℕ) : neumannCoordCoeff d N 0 = 0 := by
   simp [neumannCoordCoeff_def]
 

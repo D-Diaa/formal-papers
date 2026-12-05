@@ -76,9 +76,12 @@ def reflectFst : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (F
 
 @[simp] theorem reflectFst_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     reflectFst x 0 = -x 0 := (rfl)
+
 @[simp] theorem reflectFst_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     reflectFst x 1 = x 1 := (rfl)
+
 @[simp] theorem reflectFst_symm : reflectFst.symm = reflectFst := (rfl)
+
 @[simp] theorem reflectFst_involutive (x : EuclideanSpace ℝ (Fin 2)) :
     reflectFst (reflectFst x) = x := reflectFst.left_inv x
 
@@ -123,6 +126,7 @@ def rot2D (θ : ℝ) : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace 
 
 @[simp] theorem rot2D_apply_zero (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rot2D θ x 0 = Real.cos θ * x 0 - Real.sin θ * x 1 := (rfl)
+
 @[simp] theorem rot2D_apply_one (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rot2D θ x 1 = Real.sin θ * x 0 + Real.cos θ * x 1 := (rfl)
 

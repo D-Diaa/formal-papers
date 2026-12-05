@@ -163,11 +163,15 @@ lemma isNest_iff :
   exact Iff.rfl
 
 lemma IsNest.bot_mem (h𝒩 : IsNest 𝒩) : ⊥ ∈ 𝒩 := h𝒩.1
+
 lemma IsNest.top_mem (h𝒩 : IsNest 𝒩) : ⊤ ∈ 𝒩 := h𝒩.2.1
+
 lemma IsNest.sSup_mem (h𝒩 : IsNest 𝒩) {S : Set (ClosedSubmodule 𝕜 X)} (hS : S ⊆ 𝒩) :
     sSup S ∈ 𝒩 := h𝒩.2.2.1 S hS
+
 lemma IsNest.sInf_mem (h𝒩 : IsNest 𝒩) {S : Set (ClosedSubmodule 𝕜 X)} (hS : S ⊆ 𝒩) :
     sInf S ∈ 𝒩 := h𝒩.2.2.2.1 S hS
+
 lemma IsNest.isChain (h𝒩 : IsNest 𝒩) : IsChain (· ≤ ·) 𝒩 := h𝒩.2.2.2.2
 
 lemma IsNest.total (h𝒩 : IsNest 𝒩) (hM : M ∈ 𝒩) (hN : N ∈ 𝒩) : M ≤ N ∨ N ≤ M :=

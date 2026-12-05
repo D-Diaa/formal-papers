@@ -49,10 +49,12 @@ variable (F : Type*) [Field F] [NumberField F]
 @[expose]
 def projectiveAutomorphicSubgroup (n : ℕ) : Subgroup (GL (Fin n) (AdeleRing (𝓞 F) F)) :=
   (Matrix.GeneralLinearGroup.scalar (Fin n)).range ⊔ rationalGLSubgroup (𝓞 F) F n
+
 theorem projectiveAutomorphicSubgroup_def (n : ℕ) :
     projectiveAutomorphicSubgroup F n =
       (Matrix.GeneralLinearGroup.scalar (Fin n)).range ⊔ rationalGLSubgroup (𝓞 F) F n := by
   rfl
+
 /-- At rank $n = 1$, every element of $\mathrm{GL}_1(\mathbb{A}_F)$ is scalar, so
 `projectiveAutomorphicSubgroup F 1 = ⊤`. -/
 @[simp, grind =]
@@ -83,6 +85,7 @@ def glCastEquiv {R : Type*} [CommRing R] {m m' : ℕ} (h : m = m') :
 theorem glCastEquiv_rfl {R : Type*} [CommRing R] (m : ℕ) :
     glCastEquiv (rfl : m = m) = MulEquiv.refl (GL (Fin m) R) := by
   rfl
+
 /-- Canonical unitary cuspidal automorphic representation predicate for a Hilbert-space
 representation $\pi$ of $\mathrm{GL}_n(\mathbb{A}_F)$ ($n \ge 1$) with unitary central Hecke
 character $\omega$: $\pi$ is unitary, strongly continuous, topologically irreducible, acts centrally
@@ -186,19 +189,28 @@ section NormedInstances
 variable {H : Type*} [NormedAddCommGroup H]
 
 instance instZeroConjHilbert : Zero (ConjHilbert H) := ⟨⟨0⟩⟩
+
 instance instAddConjHilbert : Add (ConjHilbert H) := ⟨fun x y ↦ ⟨x.1 + y.1⟩⟩
+
 instance instNegConjHilbert : Neg (ConjHilbert H) := ⟨fun x ↦ ⟨-x.1⟩⟩
+
 instance instSubConjHilbert : Sub (ConjHilbert H) := ⟨fun x y ↦ ⟨x.1 - y.1⟩⟩
+
 instance instSMulNatConjHilbert : SMul ℕ (ConjHilbert H) := ⟨fun n x ↦ ⟨n • x.1⟩⟩
+
 instance instSMulIntConjHilbert : SMul ℤ (ConjHilbert H) := ⟨fun n x ↦ ⟨n • x.1⟩⟩
+
 @[simp]
 private lemma toHilbert_zero : (0 : ConjHilbert H).toHilbert = 0 := rfl
+
 @[simp]
 private lemma toHilbert_add (x y : ConjHilbert H) :
     (x + y).toHilbert = x.toHilbert + y.toHilbert := rfl
+
 @[simp]
 private lemma toHilbert_neg (x : ConjHilbert H) :
     (-x).toHilbert = -x.toHilbert := rfl
+
 @[simp]
 private lemma toHilbert_sub (x y : ConjHilbert H) :
     (x - y).toHilbert = x.toHilbert - y.toHilbert := rfl
@@ -230,8 +242,10 @@ instance instNormedAddCommGroupConjHilbert : NormedAddCommGroup (ConjHilbert H) 
 
 @[grind =]
 theorem ConjHilbert.norm_def (x : ConjHilbert H) : ‖x‖ = ‖x.toHilbert‖ := by rfl
+
 private lemma isometry_toHilbert : Isometry (ConjHilbert.toHilbert : ConjHilbert H → H) :=
   isometry_iff_dist_eq.mpr fun _ _ ↦ rfl
+
 private lemma isometry_ofHilbert : Isometry (ConjHilbert.ofHilbert : H → ConjHilbert H) :=
   isometry_iff_dist_eq.mpr fun _ _ ↦ rfl
 
@@ -249,7 +263,9 @@ section InnerInstances
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 instance instSMulRealConjHilbert : SMul ℝ (ConjHilbert H) := ⟨fun r x ↦ ⟨r • x.1⟩⟩
+
 instance instSMulComplexConjHilbert : SMul ℂ (ConjHilbert H) := ⟨fun c x ↦ ⟨star c • x.1⟩⟩
+
 @[simp]
 private lemma toHilbert_smul_complex (c : ℂ) (x : ConjHilbert H) :
     (c • x).toHilbert = star c • x.toHilbert := rfl
@@ -292,6 +308,7 @@ private def conjCLM {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   map_add' x y := ConjHilbert.ext (A.map_add x.toHilbert y.toHilbert)
   map_smul' c x := ConjHilbert.ext (A.map_smul (star c) x.toHilbert)
   cont := isometry_ofHilbert.continuous.comp (A.continuous.comp isometry_toHilbert.continuous)
+
 /-- Conjugate continuous representation $\overline{\pi}$ on `ConjHilbert H`. -/
 def conjContRep {G H : Type*} [Monoid G] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : ContRepresentation ℂ G H) : ContRepresentation ℂ G (ConjHilbert H) :=
@@ -310,6 +327,7 @@ def conjContRep {G H : Type*} [Monoid G] [NormedAddCommGroup H] [InnerProductSpa
 theorem conjContRep_apply_toHilbert {G H : Type*} [Monoid G] [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (π : ContRepresentation ℂ G H) (g : G) (x : ConjHilbert H) :
     (conjContRep π g x).toHilbert = π g x.toHilbert := by rfl
+
 private lemma conjContRep_sphericalCosetSum_eq {F : Type*} [Field F] [NumberField F]
     {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H)
@@ -366,6 +384,7 @@ private lemma conjContRep_sphericalCosetSum_eq {F : Type*} [Field F] [NumberFiel
     simp only [Units.val_mk0, MvPolynomial.esymm, map_sum, map_prod, MvPolynomial.aeval_X,
       star_sum, star_prod, star_star]
   rw [star_mul', hreal_star, hesymm_star, mul_comm]
+
 /-- Unramified Satake parameter transfer to `conjContRep π`: conjugating $\pi$ conjugates its
 Satake parameters $\alpha_j \mapsto \overline{\alpha_j}$. -/
 theorem hasUnramifiedSatakeParameter_conjContRep {F : Type*} [Field F] [NumberField F]
@@ -383,6 +402,7 @@ theorem hasUnramifiedSatakeParameter_conjContRep {F : Type*} [Field F] [NumberFi
   refine ⟨⟨x₀⟩, hinv', fun h ↦ hx₀ (congrArg ConjHilbert.toHilbert h), fun ϖ hϖ k ↦ ?_⟩
   obtain ⟨hfin, hsum⟩ := heig ϖ hϖ k
   exact ⟨hfin, conjContRep_sphericalCosetSum_eq π v α hinv hinv' ϖ k hfin hsum⟩
+
 /-- Conjugate unitary cuspidality: if $\pi$ is a unitary cuspidal automorphic representation of
 central character $\omega$, then `conjContRep π` is a unitary cuspidal automorphic representation
 of central character $\omega⁻¹$. -/
@@ -557,6 +577,7 @@ private def hyperspecialFixedSubmodule (n : ℕ) (v : HeightOneSpectrum (𝓞 F)
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H) : Submodule ℂ H :=
   ⨅ k : localHyperspecialSubgroup F n v,
     LinearMap.ker ((π (glOfAdicCompletion F n v k.1)).toLinearMap - LinearMap.id)
+
 private lemma mem_hyperspecialFixedSubmodule_iff {n : ℕ} {v : HeightOneSpectrum (𝓞 F)}
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H} {x : H} :
@@ -564,6 +585,7 @@ private lemma mem_hyperspecialFixedSubmodule_iff {n : ℕ} {v : HeightOneSpectru
       ∀ k ∈ localHyperspecialSubgroup F n v, π (glOfAdicCompletion F n v k) x = x := by
   rw [hyperspecialFixedSubmodule, Submodule.mem_iInf]
   refine ⟨fun h k hk ↦ sub_eq_zero.mp (h ⟨k, hk⟩), fun h ⟨k, hk⟩ ↦ sub_eq_zero.mpr (h k hk)⟩
+
 private lemma isClosed_hyperspecialFixedSubmodule (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H) :
@@ -576,6 +598,7 @@ private lemma isClosed_hyperspecialFixedSubmodule (n : ℕ) (v : HeightOneSpectr
   rw [hset]
   exact isClosed_iInter fun k ↦
     isClosed_eq ((π (glOfAdicCompletion F n v k.1)).continuous.sub continuous_id) continuous_const
+
 /-- Closed spherical Hecke eigenspace $E_v(\pi, \alpha_v) \le H$ of $K_v$-invariant vectors on
 which every fundamental spherical Hecke operator acts by the Satake eigenvalue of $\alpha_v$. -/
 def sphericalEigenspace (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
@@ -634,6 +657,7 @@ def sphericalEigenspace (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
       rw [sphericalCosetTerm_mk, sphericalCosetTerm_mk, ContinuousLinearMap.map_smul]
     rw [Finset.sum_congr rfl fun q _ ↦ hterm q, ← Finset.smul_sum, hx_eig ϖ hϖ k hfin,
       smul_comm]
+
 theorem mem_sphericalEigenspace_iff {n : ℕ} {v : HeightOneSpectrum (𝓞 F)}
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H}
@@ -653,6 +677,7 @@ theorem mem_sphericalEigenspace_iff {n : ℕ} {v : HeightOneSpectrum (𝓞 F)}
                   MvPolynomial.aeval (fun j : Fin n ↦ (αv j : ℂ))
                     (MvPolynomial.esymm (Fin n) ℂ (k.1 + 1))) • x := by
   rfl
+
 private lemma isClosed_sphericalEigenspace (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H)
@@ -694,6 +719,7 @@ private lemma isClosed_sphericalEigenspace (n : ℕ) (v : HeightOneSpectrum (�
     hlim.const_smul eig
   rw [hT_eq x hx_inv]
   exact tendsto_nhds_unique ht1 (ht2.congr fun m ↦ (hseq_eq m).symm)
+
 private lemma ne_bot_sphericalEigenspace_of_hasUnramifiedSatakeParameter
     {n : ℕ} {v : HeightOneSpectrum (𝓞 F)}
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -710,16 +736,19 @@ private lemma ne_bot_sphericalEigenspace_of_hasUnramifiedSatakeParameter
     have heq : @Fintype.ofFinite _ hfin = @Fintype.ofFinite _ hfin₀ := Subsingleton.elim _ _
     rwa [heq]
   rwa [hbot, Submodule.mem_bot] at hmem
+
 /-- Extraction of the $v$-component of an adelic matrix $g \in \mathrm{GL}_n(\mathbb{A}_F)$. -/
 @[expose]
 def adicComponentGL (n : ℕ) (v : HeightOneSpectrum (𝓞 F)) :
     GL (Fin n) (AdeleRing (𝓞 F) F) →* GL (Fin n) (v.adicCompletion F) :=
   Matrix.GeneralLinearGroup.map
     ((RestrictedProduct.evalRingHom _ v).comp (RingHom.snd _ _))
+
 /-- Subgroup $G^{(v)} \le \mathrm{GL}_n(\mathbb{A}_F)$ of matrices whose $v$-component is $I_n$. -/
 private def awayFromPlaceSubgroup (n : ℕ) (v : HeightOneSpectrum (𝓞 F)) :
     Subgroup (GL (Fin n) (AdeleRing (𝓞 F) F)) :=
   (adicComponentGL n v).ker
+
 private lemma awayFromPlace_comm_glOfAdic (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
     (g₂ : GL (Fin n) (AdeleRing (𝓞 F) F)) (hg₂ : g₂ ∈ awayFromPlaceSubgroup n v)
     (g₁ : GL (Fin n) (v.adicCompletion F)) :
@@ -750,6 +779,7 @@ private lemma awayFromPlace_comm_glOfAdic (n : ℕ) (v : HeightOneSpectrum (𝓞
     · have hv1 : (glOfAdicCompletion F n v g₁).val.map proj_u = 1 :=
         glOfAdicCompletion_val_snd_of_ne F n huv g₁
       rw [hv1, Matrix.one_mul, Matrix.mul_one]
+
 private lemma factor_place_and_away (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
     (g : GL (Fin n) (AdeleRing (𝓞 F) F)) :
     ∃ (g₁ : GL (Fin n) (v.adicCompletion F)) (g₂ : GL (Fin n) (AdeleRing (𝓞 F) F)),
@@ -764,6 +794,7 @@ private lemma factor_place_and_away (n : ℕ) (v : HeightOneSpectrum (𝓞 F))
     rw [map_mul, map_inv, hcomp]
     exact inv_mul_cancel g₁
   exact ⟨g₁, g₂, hg₂, by simp [g₂]⟩
+
 private lemma commuting_subspace_intersection_ne_bot
     {G H : Type*} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (π : ContRepresentation ℂ G H)
@@ -842,6 +873,7 @@ private lemma commuting_subspace_intersection_ne_bot
   intro hbot
   have hy_bot : y ∈ (⊥ : Submodule ℂ H) := hbot ▸ ⟨hy, hy1⟩
   exact hy0 ((Submodule.mem_bot ℂ).mp hy_bot)
+
 /-- Subgroup $K^T \le \mathrm{GL}_n(\mathbb{A}_F)$ of elements equal to $I_n$ at archimedean places
 and at all $v \in T$, and lying in $\mathrm{GL}_n(\mathcal{O}_{F_v})$ at all $v \notin T$. -/
 private def hyperspecialAwaySubgroup (n : ℕ) (T : Finset (HeightOneSpectrum (𝓞 F))) :

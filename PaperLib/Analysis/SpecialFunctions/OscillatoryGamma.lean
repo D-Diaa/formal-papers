@@ -470,9 +470,11 @@ private lemma integral_Icc_exp_I_mul_pow_even {N : ℕ} (hNeven : Even N) (c ε 
     (∫ t in (-ε)..ε, exp (I * ((c * t ^ N : ℝ) : ℂ))) =
       2 * ∫ t in (0 : ℝ)..ε, exp (I * ((c * t ^ N : ℝ) : ℂ)) := by
   rw [integral_Icc_exp_I_mul_pow_split]; simp_rw [hNeven.neg_pow]; ring
+
 private lemma two_mul_norm_sub_le {x y z : ℂ} {b : ℝ} (h : ‖x - z‖ ≤ b)
     (hy : 2 * x - y = 2 * (x - z)) : ‖2 * x - y‖ ≤ 2 * b := by
   rw [hy, norm_mul, norm_ofNat]; exact mul_le_mul_of_nonneg_left h two_pos.le
+
 private lemma integral_exp_I_mul_neg_const_pow (N : ℕ) (a ε : ℝ) :
     (∫ t in (0 : ℝ)..ε, exp (I * ((-a * t ^ N : ℝ) : ℂ))) =
       ∫ t in (0 : ℝ)..ε, exp (-(I * ((a * t ^ N : ℝ) : ℂ))) :=
@@ -552,6 +554,7 @@ theorem norm_integral_exp_I_mul_rpow_half_sub_le {R : ℝ} (hR : 0 < R) :
   have h := norm_integral_exp_I_mul_rpow_sub_le (α := 1 / 2) (by norm_num) (by norm_num) hR
   rwa [show (1 : ℝ) / 2 - 1 = -(1 : ℝ) / 2 by norm_num,
     show Real.pi * (1 / 2) / 2 = Real.pi / 4 by ring, Real.Gamma_one_half_eq] at h
+
 private lemma rpow_sq_neg_half {ε : ℝ} (hε : 0 < ε) : (ε ^ 2) ^ ((1 : ℝ) / 2 - 1) = ε⁻¹ := by
   rw [← Real.rpow_natCast ε 2, ← Real.rpow_mul hε.le,
     show ((2 : ℕ) : ℝ) * ((1 : ℝ) / 2 - 1) = -1 by norm_num, Real.rpow_neg_one]

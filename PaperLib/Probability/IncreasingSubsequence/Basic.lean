@@ -85,13 +85,16 @@ def lds (σ : Perm (Fin N)) : ℕ :=
 lemma lis_def (σ : Perm (Fin N)) :
     σ.lis = (Finset.univ.filter fun s : Finset (Fin N) ↦
       ∀ i ∈ s, ∀ j ∈ s, i < j → σ i < σ j).sup Finset.card := rfl
+
 lemma lds_def (σ : Perm (Fin N)) :
     σ.lds = (Finset.univ.filter fun s : Finset (Fin N) ↦
       ∀ i ∈ s, ∀ j ∈ s, i < j → σ j < σ i).sup Finset.card := rfl
+
 lemma card_le_lis {σ : Perm (Fin N)} {s : Finset (Fin N)}
     (hs : StrictMonoOn σ (s : Set (Fin N))) : s.card ≤ σ.lis :=
   Finset.le_sup (f := Finset.card)
     (Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun _ hi _ hj h ↦ hs hi hj h⟩)
+
 lemma card_le_lds {σ : Perm (Fin N)} {s : Finset (Fin N)}
     (hs : StrictAntiOn σ (s : Set (Fin N))) : s.card ≤ σ.lds :=
   Finset.le_sup (f := Finset.card)
@@ -118,17 +121,22 @@ lemma lis_le {σ : Perm (Fin N)} {k : ℕ}
     σ.lis ≤ k := by
   obtain ⟨s, hs, hcard⟩ := σ.exists_card_eq_lis
   exact hcard ▸ h s hs
+
 /-- For every $\sigma \in \mathfrak{S}_N$, $\mathrm{LIS}(\sigma) \le N$. -/
 theorem lis_le_card (σ : Perm (Fin N)) : σ.lis ≤ N :=
   lis_le fun s _ ↦ s.card_le_univ.trans (by simp)
+
 @[simp] theorem lis_zero (σ : Perm (Fin 0)) : σ.lis = 0 :=
   Nat.eq_zero_of_le_zero σ.lis_le_card
+
 /-- For $N > 0$ and $\sigma \in \mathfrak{S}_N$, $\mathrm{LIS}(\sigma) > 0$. -/
 theorem lis_pos (hN : 0 < N) (σ : Perm (Fin N)) : 0 < σ.lis :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one
     (by simpa using card_le_lis (σ := σ) (s := {⟨0, hN⟩}) (by simp))
+
 @[simp] theorem lis_one_fin (σ : Perm (Fin 1)) : σ.lis = 1 :=
   le_antisymm σ.lis_le_card (lis_pos Nat.one_pos σ)
+
 @[simp] theorem lis_one (N : ℕ) : (1 : Perm (Fin N)).lis = N :=
   le_antisymm (lis_le_card _) (by simpa using (card_le_lis (σ := (1 : Perm (Fin N)))
     (s := Finset.univ) fun _ _ _ _ hij ↦ hij))
@@ -225,6 +233,7 @@ theorem integral_lis_uniformMeasure [MeasurableSpace (Perm (Fin N))]
 theorem uniformExpectedLis_nonneg (N : ℕ) : 0 ≤ uniformExpectedLis N := by
   rw [uniformExpectedLis_eq_sum_div]
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 /-- For every $N \in \mathbb{N}$, $\ell_N \le N$. -/
 theorem uniformExpectedLis_le (N : ℕ) : uniformExpectedLis N ≤ N := by
   rw [uniformExpectedLis_eq_sum_div, div_le_iff₀ (Nat.cast_pos.mpr (Nat.factorial_pos N))]
@@ -252,6 +261,7 @@ theorem sqrt_le_uniformExpectedLis (N : ℕ) : Real.sqrt (N : ℝ) ≤ uniformEx
 @[simp]
 theorem uniformExpectedLis_zero : uniformExpectedLis 0 = 0 := by
   rw [uniformExpectedLis_eq_sum_div]; simp
+
 @[simp]
 theorem uniformExpectedLis_one : uniformExpectedLis 1 = 1 := by
   rw [uniformExpectedLis_eq_sum_div]; simp
@@ -288,13 +298,16 @@ variable {N : ℕ}
 def closedUnitSquare : Set (ℝ × ℝ) := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1
 
 lemma closedUnitSquare_def : closedUnitSquare = Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 := rfl
+
 @[simp]
 lemma mem_closedUnitSquare {p : ℝ × ℝ} :
     p ∈ closedUnitSquare ↔ (0 ≤ p.1 ∧ p.1 ≤ 1) ∧ (0 ≤ p.2 ∧ p.2 ≤ 1) := by
   simp only [closedUnitSquare, mem_prod, mem_Icc]
 
 lemma isCompact_closedUnitSquare : IsCompact closedUnitSquare := isCompact_Icc.prod isCompact_Icc
+
 lemma isClosed_closedUnitSquare : IsClosed closedUnitSquare := isCompact_closedUnitSquare.isClosed
+
 lemma measurableSet_closedUnitSquare : MeasurableSet closedUnitSquare :=
   measurableSet_Icc.prod measurableSet_Icc
 
@@ -335,6 +348,7 @@ lemma card_le_finPointLIS {X : Fin N → ℝ × ℝ} {s : Finset (Fin N)}
     (hs : IsPlanarIncreasingFinset X s) : s.card ≤ finPointLIS X := by
   classical
   exact Finset.le_sup (f := Finset.card) (Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs⟩)
+
 lemma exists_planarIncreasingFinset_card_eq (X : Fin N → ℝ × ℝ) :
     ∃ s : Finset (Fin N), IsPlanarIncreasingFinset X s ∧ s.card = finPointLIS X := by
   classical
@@ -342,6 +356,7 @@ lemma exists_planarIncreasingFinset_card_eq (X : Fin N → ℝ × ℝ) :
     (Finset.univ.filter (IsPlanarIncreasingFinset X))
     ⟨∅, Finset.mem_filter.mpr ⟨Finset.mem_univ ∅, by simp⟩⟩ Finset.card
   exact ⟨s, (Finset.mem_filter.mp hs).2, hcard.symm⟩
+
 lemma finPointLIS_le_card (X : Fin N → ℝ × ℝ) : finPointLIS X ≤ N := by
   obtain ⟨s, -, hcard⟩ := exists_planarIncreasingFinset_card_eq X
   exact hcard ▸ s.card_le_univ.trans (by simp)
@@ -475,6 +490,7 @@ theorem measurable_finPointPerm [MeasurableSpace (Equiv.Perm (Fin N))] :
 noncomputable def unitSquareSamplePerm (N : ℕ) (μ : Measure (ℝ × ℝ))
     [MeasurableSpace (Equiv.Perm (Fin N))] : Measure (Equiv.Perm (Fin N)) :=
   (Measure.pi fun _ : Fin N ↦ μ).map finPointPerm
+
 lemma unitSquareSamplePerm_def (N : ℕ) (μ : Measure (ℝ × ℝ))
     [MeasurableSpace (Equiv.Perm (Fin N))] :
     unitSquareSamplePerm N μ = (Measure.pi fun _ : Fin N ↦ μ).map finPointPerm := rfl
@@ -510,11 +526,14 @@ lemma isCb1PosSquareDensity_def (ρ : ℝ × ℝ → ℝ) :
 
 lemma IsCb1PosSquareDensity.contDiffOn {ρ : ℝ × ℝ → ℝ} (hρ : IsCb1PosSquareDensity ρ) :
     ContDiffOn ℝ 1 ρ closedUnitSquare := hρ.1
+
 lemma IsCb1PosSquareDensity.continuousOn {ρ : ℝ × ℝ → ℝ} (hρ : IsCb1PosSquareDensity ρ) :
     ContinuousOn ρ closedUnitSquare := hρ.contDiffOn.continuousOn
+
 lemma IsCb1PosSquareDensity.integrableOn {ρ : ℝ × ℝ → ℝ} (hρ : IsCb1PosSquareDensity ρ) :
     IntegrableOn ρ closedUnitSquare volume :=
   hρ.continuousOn.integrableOn_compact isCompact_closedUnitSquare
+
 lemma IsCb1PosSquareDensity.nonneg_on {ρ : ℝ × ℝ → ℝ} (hρ : IsCb1PosSquareDensity ρ)
     {p : ℝ × ℝ} (hp : p ∈ closedUnitSquare) : 0 ≤ ρ p := by
   obtain ⟨c, hc, hle⟩ := hρ.2.1; exact hc.le.trans (hle p hp)
@@ -527,6 +546,7 @@ theorem isCb1PosSquareDensity_one : IsCb1PosSquareDensity (fun _ ↦ 1) :=
 Lebesgue measure restricted to $[0, 1]^2$. -/
 noncomputable def unitSquareDensityMeasure (ρ : ℝ × ℝ → ℝ) : Measure (ℝ × ℝ) :=
   (volume.restrict closedUnitSquare).withDensity (fun p ↦ ENNReal.ofReal (ρ p))
+
 lemma unitSquareDensityMeasure_def (ρ : ℝ × ℝ → ℝ) :
     unitSquareDensityMeasure ρ =
       (volume.restrict closedUnitSquare).withDensity (fun p ↦ ENNReal.ofReal (ρ p)) := rfl

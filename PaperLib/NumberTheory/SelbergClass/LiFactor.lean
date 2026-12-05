@@ -75,15 +75,19 @@ def mobiusLiFactor (a β : ℝ) (ρ : ℂ) : ℂ :=
 
 lemma mobiusLiFactor_def (a β : ℝ) (ρ : ℂ) :
     mobiusLiFactor a β ρ = (ρ - (a : ℂ)) / (ρ + (a : ℂ) - 2 * (β : ℂ)) := rfl
+
 @[simp] lemma mobiusLiFactor_at_param (a β : ℝ) : mobiusLiFactor a β (a : ℂ) = 0 := by
   simp [mobiusLiFactor]
+
 lemma mobiusLiFactor_self_eq_one (a : ℝ) {ρ : ℂ} (hρ : ρ ≠ (a : ℂ)) :
     mobiusLiFactor a a ρ = 1 := by
   rw [mobiusLiFactor, show ρ + (a : ℂ) - 2 * (a : ℂ) = ρ - (a : ℂ) by ring,
     div_self (sub_ne_zero.mpr hρ)]
+
 lemma mobiusLiFactor_eq_zero_iff (a β : ℝ) {ρ : ℂ} (h_pole : ρ + (a : ℂ) - 2 * (β : ℂ) ≠ 0) :
     mobiusLiFactor a β ρ = 0 ↔ ρ = (a : ℂ) := by
   rw [mobiusLiFactor, div_eq_zero_iff]; simp [h_pole, sub_eq_zero]
+
 lemma mobiusLiFactor_ne_zero (a β : ℝ) {ρ : ℂ} (hρ : ρ ≠ (a : ℂ))
     (h_pole : ρ + (a : ℂ) - 2 * (β : ℂ) ≠ 0) : mobiusLiFactor a β ρ ≠ 0 := by
   rw [ne_eq, mobiusLiFactor_eq_zero_iff a β h_pole]; exact hρ
@@ -93,9 +97,11 @@ def criticalMobiusLiFactor (a : ℝ) (ρ : ℂ) : ℂ := mobiusLiFactor a (1 / 2
 
 lemma criticalMobiusLiFactor_def (a : ℝ) (ρ : ℂ) :
     criticalMobiusLiFactor a ρ = mobiusLiFactor a (1 / 2) ρ := rfl
+
 lemma criticalMobiusLiFactor_eq (a : ℝ) (ρ : ℂ) :
     criticalMobiusLiFactor a ρ = (ρ - (a : ℂ)) / (ρ + (a : ℂ) - 1) := by
   rw [criticalMobiusLiFactor, mobiusLiFactor, two_mul_half_cast]
+
 lemma criticalMobiusLiFactor_zero (ρ : ℂ) : criticalMobiusLiFactor 0 ρ = ρ / (ρ - 1) := by
   rw [criticalMobiusLiFactor_eq]; simp
 
@@ -103,6 +109,7 @@ lemma criticalMobiusLiFactor_zero (ρ : ℂ) : criticalMobiusLiFactor 0 ρ = ρ 
 def classicalLiFactor (ρ : ℂ) : ℂ := 1 - 1 / ρ
 
 lemma classicalLiFactor_def (ρ : ℂ) : classicalLiFactor ρ = 1 - 1 / ρ := rfl
+
 lemma classicalLiFactor_eq_div {ρ : ℂ} (hρ : ρ ≠ 0) : classicalLiFactor ρ = (ρ - 1) / ρ := by
   rw [classicalLiFactor]; field_simp [hρ]
 
@@ -117,8 +124,10 @@ def generalizedLiTerm (a β : ℝ) (n : ℕ) (ρ : ℂ) : ℂ := 1 - mobiusLiFac
 
 lemma generalizedLiTerm_def (a β : ℝ) (n : ℕ) (ρ : ℂ) :
     generalizedLiTerm a β n ρ = 1 - mobiusLiFactor a β ρ ^ n := rfl
+
 @[simp] lemma generalizedLiTerm_zero (a β : ℝ) (ρ : ℂ) : generalizedLiTerm a β 0 ρ = 0 := by
   simp [generalizedLiTerm]
+
 lemma generalizedLiTerm_one (a β : ℝ) (ρ : ℂ) :
     generalizedLiTerm a β 1 ρ = 1 - mobiusLiFactor a β ρ := by simp [generalizedLiTerm]
 
@@ -127,11 +136,14 @@ def generalizedLiTermZ (a β : ℝ) (n : ℤ) (ρ : ℂ) : ℂ := 1 - mobiusLiFa
 
 lemma generalizedLiTermZ_def (a β : ℝ) (n : ℤ) (ρ : ℂ) :
     generalizedLiTermZ a β n ρ = 1 - mobiusLiFactor a β ρ ^ n := rfl
+
 @[simp] lemma generalizedLiTermZ_zero (a β : ℝ) (ρ : ℂ) : generalizedLiTermZ a β 0 ρ = 0 := by
   simp [generalizedLiTermZ]
+
 @[simp] lemma generalizedLiTermZ_natCast (a β : ℝ) (n : ℕ) (ρ : ℂ) :
     generalizedLiTermZ a β n ρ = generalizedLiTerm a β n ρ := by
   simp [generalizedLiTermZ, generalizedLiTerm]
+
 lemma generalizedLiTermZ_one (a β : ℝ) (ρ : ℂ) :
     generalizedLiTermZ a β 1 ρ = 1 - mobiusLiFactor a β ρ := by simp [generalizedLiTermZ]
 
@@ -140,10 +152,13 @@ def modifiedLiTerm (a : ℝ) (n : ℕ) (ρ : ℂ) : ℂ := generalizedLiTerm a (
 
 lemma modifiedLiTerm_def (a : ℝ) (n : ℕ) (ρ : ℂ) :
     modifiedLiTerm a n ρ = generalizedLiTerm a (1 / 2) n ρ := rfl
+
 lemma modifiedLiTerm_eq (a : ℝ) (n : ℕ) (ρ : ℂ) :
     modifiedLiTerm a n ρ = 1 - criticalMobiusLiFactor a ρ ^ n := rfl
+
 @[simp] lemma modifiedLiTerm_zero (a : ℝ) (ρ : ℂ) : modifiedLiTerm a 0 ρ = 0 := by
   simp [modifiedLiTerm]
+
 lemma modifiedLiTerm_one (a : ℝ) (ρ : ℂ) :
     modifiedLiTerm a 1 ρ = 1 - criticalMobiusLiFactor a ρ := by simp [modifiedLiTerm_eq]
 
@@ -152,8 +167,10 @@ def modifiedLiTermZ (a : ℝ) (n : ℤ) (ρ : ℂ) : ℂ := generalizedLiTermZ a
 
 lemma modifiedLiTermZ_def (a : ℝ) (n : ℤ) (ρ : ℂ) :
     modifiedLiTermZ a n ρ = generalizedLiTermZ a (1 / 2) n ρ := rfl
+
 @[simp] lemma modifiedLiTermZ_zero (a : ℝ) (ρ : ℂ) : modifiedLiTermZ a 0 ρ = 0 := by
   simp [modifiedLiTermZ]
+
 @[simp] lemma modifiedLiTermZ_natCast (a : ℝ) (n : ℕ) (ρ : ℂ) :
     modifiedLiTermZ a n ρ = modifiedLiTerm a n ρ := by simp [modifiedLiTermZ, modifiedLiTerm]
 
@@ -162,8 +179,10 @@ def classicalLiTermZ (n : ℤ) (ρ : ℂ) : ℂ := 1 - classicalLiFactor ρ ^ n
 
 lemma classicalLiTermZ_def (n : ℤ) (ρ : ℂ) :
     classicalLiTermZ n ρ = 1 - classicalLiFactor ρ ^ n := rfl
+
 @[simp] lemma classicalLiTermZ_zero (ρ : ℂ) : classicalLiTermZ 0 ρ = 0 := by
   simp [classicalLiTermZ]
+
 lemma classicalLiTermZ_one (ρ : ℂ) : classicalLiTermZ 1 ρ = 1 - classicalLiFactor ρ := by
   simp [classicalLiTermZ]
 
@@ -181,6 +200,7 @@ def modifiedLiReSum (a β : ℝ) (n : ℕ) {ι : Type*} (ρ : ι → ℂ) : ℝ 
 
 lemma modifiedLiReSum_def (a β : ℝ) (n : ℕ) {ι : Type*} (ρ : ι → ℂ) :
     modifiedLiReSum a β n ρ = ∑' k : ι, (generalizedLiTerm a β n (ρ k)).re := rfl
+
 @[simp] lemma modifiedLiReSum_zero (a β : ℝ) {ι : Type*} (ρ : ι → ℂ) :
     modifiedLiReSum a β 0 ρ = 0 := by simp [modifiedLiReSum]
 
@@ -194,6 +214,7 @@ def modifiedLiCoeffRe (a : ℝ) (n : ℕ) {ι : Type*} (ρ : ι → ℂ) : ℝ :
 
 lemma modifiedLiCoeffRe_def (a : ℝ) (n : ℕ) {ι : Type*} (ρ : ι → ℂ) :
     modifiedLiCoeffRe a n ρ = modifiedLiReSum a (1 / 2) n ρ := rfl
+
 @[simp] lemma modifiedLiCoeffRe_zero (a : ℝ) {ι : Type*} (ρ : ι → ℂ) :
     modifiedLiCoeffRe a 0 ρ = 0 := by simp [modifiedLiCoeffRe]
 
@@ -203,6 +224,7 @@ def classicalLiCoeffRe (n : ℤ) {ι : Type*} (ρ : ι → ℂ) : ℝ :=
 
 lemma classicalLiCoeffRe_def (n : ℤ) {ι : Type*} (ρ : ι → ℂ) :
     classicalLiCoeffRe n ρ = ∑' k : ι, (classicalLiTermZ n (ρ k)).re := rfl
+
 @[simp] lemma classicalLiCoeffRe_zero {ι : Type*} (ρ : ι → ℂ) :
     classicalLiCoeffRe 0 ρ = 0 := by simp [classicalLiCoeffRe]
 

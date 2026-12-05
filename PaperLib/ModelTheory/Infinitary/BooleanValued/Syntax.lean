@@ -119,8 +119,10 @@ def withConstants (L : RelSignature.{u}) (C : Type u) : RelSignature.{u} where
 
 @[simp, grind =] theorem withConstants_rel (L : RelSignature.{u}) (C : Type u) :
     (L.withConstants C).Rel = L.Rel := rfl
+
 @[simp, grind =] theorem withConstants_arity (L : RelSignature.{u}) (C : Type u) :
     (L.withConstants C).arity = L.arity := rfl
+
 @[simp, grind =] theorem withConstants_const (L : RelSignature.{u}) (C : Type u) :
     (L.withConstants C).Const = (L.Const ⊕ C) := rfl
 
@@ -140,10 +142,13 @@ def withRel (L : RelSignature.{u}) (A : Type u) : RelSignature.{u} where
 
 @[simp, grind =] theorem withRel_rel (L : RelSignature.{u}) (A : Type u) :
     (L.withRel A).Rel = Option L.Rel := rfl
+
 @[simp, grind =] theorem withRel_arity_none (L : RelSignature.{u}) (A : Type u) :
     (L.withRel A).arity none = A := rfl
+
 @[simp, grind =] theorem withRel_arity_some (L : RelSignature.{u}) (A : Type u) (R : L.Rel) :
     (L.withRel A).arity (some R) = L.arity R := rfl
+
 @[simp, grind =] theorem withRel_const (L : RelSignature.{u}) (A : Type u) :
     (L.withRel A).Const = L.Const := rfl
 
@@ -257,20 +262,28 @@ def mapWithConstants {L L' : RelSignature.{u}} (h : Hom L L') (C : Type u) :
   onConst := Sum.map h.onConst _root_.id
 
 @[simp, grind =] theorem id_onRel (L : RelSignature.{u}) (R : L.Rel) : (id L).onRel R = R := rfl
+
 @[simp, grind =] theorem id_onConst (L : RelSignature.{u}) (c : L.Const) :
     (id L).onConst c = c := rfl
+
 @[simp, grind =] theorem comp_onRel {L₁ L₂ L₃ : RelSignature.{u}} (g : Hom L₂ L₃) (f : Hom L₁ L₂)
     (R : L₁.Rel) : (g.comp f).onRel R = g.onRel (f.onRel R) := rfl
+
 @[simp, grind =] theorem comp_onConst {L₁ L₂ L₃ : RelSignature.{u}} (g : Hom L₂ L₃) (f : Hom L₁ L₂)
     (c : L₁.Const) : (g.comp f).onConst c = g.onConst (f.onConst c) := rfl
+
 @[simp, grind =] theorem withConstantsInl_onConst (L : RelSignature.{u}) (C : Type u)
     (c : L.Const) : (withConstantsInl L C).onConst c = Sum.inl c := rfl
+
 @[simp, grind =] theorem withRelSome_onRel (L : RelSignature.{u}) (A : Type u) (R : L.Rel) :
     (withRelSome L A).onRel R = some R := rfl
+
 @[simp, grind =] theorem mapConst_onRel {L : RelSignature.{u}} (f : L.Const → L.Const) (R : L.Rel) :
     (mapConst f).onRel R = R := rfl
+
 @[simp, grind =] theorem mapConst_arityEquiv {L : RelSignature.{u}} (f : L.Const → L.Const)
     (R : L.Rel) : (mapConst f).arityEquiv R = Equiv.refl _ := rfl
+
 @[simp, grind =] theorem mapConst_onConst {L : RelSignature.{u}} (f : L.Const → L.Const)
     (c : L.Const) : (mapConst f).onConst c = f c := rfl
 
@@ -349,27 +362,39 @@ def varsIn : InfTerm L V → Set V
 
 @[simp, grind =] theorem subst_var (σ : V → InfTerm L W) (v : V) :
     subst σ (.var v) = σ v := rfl
+
 @[simp, grind =] theorem subst_const (σ : V → InfTerm L W) (c : L.Const) :
     subst σ (.const c) = .const c := rfl
+
 @[simp, grind =] theorem mapVar_var (f : V → W) (v : V) :
     mapVar (L := L) f (.var v) = .var (f v) := rfl
+
 @[simp, grind =] theorem mapVar_const (f : V → W) (c : L.Const) :
     mapVar f (.const c) = .const c := rfl
+
 @[simp, grind =] theorem mapHom_var (h : L.Hom L') (v : V) :
     mapHom h (.var v) = .var v := rfl
+
 @[simp, grind =] theorem mapHom_const (h : L.Hom L') (c : L.Const) :
     mapHom (V := V) h (.const c) = .const (h.onConst c) := rfl
+
 @[simp, grind =] theorem constsIn_var (v : V) : constsIn (.var v : InfTerm L V) = ∅ := rfl
+
 @[simp, grind =] theorem constsIn_const (c : L.Const) :
     constsIn (.const c : InfTerm L V) = {c} := rfl
+
 @[simp, grind =] theorem varsIn_var (v : V) : varsIn (.var v : InfTerm L V) = {v} := rfl
+
 @[simp, grind =] theorem varsIn_const (c : L.Const) : varsIn (.const c : InfTerm L V) = ∅ := rfl
+
 @[simp, grind =] theorem abstractExtraConsts_var {C : Type u} (v : V) :
     (InfTerm.var v : InfTerm (L.withConstants C) V).abstractExtraConsts =
       .var (Sum.inl v) := rfl
+
 @[simp, grind =] theorem abstractExtraConsts_const_inl {C : Type u} (d : L.Const) :
     (InfTerm.const (Sum.inl d) : InfTerm (L.withConstants C) V).abstractExtraConsts =
       .const d := rfl
+
 @[simp, grind =] theorem abstractExtraConsts_const_inr {C : Type u} (c : C) :
     (InfTerm.const (Sum.inr c) : InfTerm (L.withConstants C) V).abstractExtraConsts =
       .var (Sum.inr c) := rfl
@@ -515,12 +540,17 @@ noncomputable def disjOfSmall {V : Type u} (S : Set (InfFormula L V)) [Small.{u}
   .disj (Shrink.{u} S) (fun i ↦ ((equivShrink S).symm i).1)
 
 theorem verum_def {V : Type u} : (verum : InfFormula L V) = .conj PEmpty PEmpty.elim := rfl
+
 theorem falsum_def {V : Type u} : (falsum : InfFormula L V) = .disj PEmpty PEmpty.elim := rfl
+
 theorem and_def {V : Type u} (φ ψ : InfFormula L V) :
     φ.and ψ = .conj (ULift.{u} Bool) (fun b ↦ cond b.down φ ψ) := rfl
+
 theorem or_def {V : Type u} (φ ψ : InfFormula L V) :
     φ.or ψ = .disj (ULift.{u} Bool) (fun b ↦ cond b.down φ ψ) := rfl
+
 theorem imp_def {V : Type u} (φ ψ : InfFormula L V) : φ.imp ψ = φ.neg.or ψ := rfl
+
 theorem iff_def {V : Type u} (φ ψ : InfFormula L V) :
     φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
@@ -534,16 +564,22 @@ def IsAtomic {V : Type u} : InfFormula L V → Prop
 
 @[simp] theorem isAtomic_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).IsAtomic := trivial
+
 @[simp] theorem isAtomic_rel {V : Type u} (R : L.Rel) (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).IsAtomic := trivial
+
 @[simp] theorem not_isAtomic_neg {V : Type u} (φ : InfFormula L V) :
     ¬ φ.neg.IsAtomic := id
+
 @[simp] theorem not_isAtomic_conj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     ¬ (InfFormula.conj I φs).IsAtomic := id
+
 @[simp] theorem not_isAtomic_disj {V : Type u} (I : Type u) (φs : I → InfFormula L V) :
     ¬ (InfFormula.disj I φs).IsAtomic := id
+
 @[simp] theorem not_isAtomic_all {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     ¬ (InfFormula.all B φ).IsAtomic := id
+
 @[simp] theorem not_isAtomic_ex {V : Type u} (B : Type u) (φ : InfFormula L (V ⊕ B)) :
     ¬ (InfFormula.ex B φ).IsAtomic := id
 
@@ -559,10 +595,13 @@ def IsConjNegAtomic {V : Type u} : InfFormula L V → Prop
 
 @[simp] theorem isConjNegAtomic_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).IsConjNegAtomic := trivial
+
 @[simp] theorem isConjNegAtomic_rel {V : Type u} (R : L.Rel)
     (ts : L.arity R → InfTerm L V) : (InfFormula.rel R ts).IsConjNegAtomic := trivial
+
 @[simp, grind =] theorem isConjNegAtomic_neg_iff {V : Type u} (φ : InfFormula L V) :
     φ.neg.IsConjNegAtomic ↔ φ.IsAtomic := Iff.rfl
+
 @[simp, grind =] theorem isConjNegAtomic_conj_iff {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).IsConjNegAtomic ↔ ∀ i, (φs i).IsConjNegAtomic := Iff.rfl
@@ -579,19 +618,25 @@ def IsInL (κ lam : Cardinal.{u}) : ∀ {V : Type u}, InfFormula L V → Prop
 
 @[simp] theorem isInL_equal {κ lam : Cardinal.{u}} {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).IsInL κ lam := trivial
+
 @[simp] theorem isInL_rel {κ lam : Cardinal.{u}} {V : Type u} (R : L.Rel)
     (ts : L.arity R → InfTerm L V) : (InfFormula.rel R ts).IsInL κ lam := trivial
+
 @[simp, grind =] theorem isInL_neg_iff {κ lam : Cardinal.{u}} {V : Type u} (φ : InfFormula L V) :
     φ.neg.IsInL κ lam ↔ φ.IsInL κ lam := Iff.rfl
+
 @[simp, grind =] theorem isInL_conj_iff {κ lam : Cardinal.{u}} {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).IsInL κ lam ↔ #I < κ ∧ ∀ i, (φs i).IsInL κ lam := Iff.rfl
+
 @[simp, grind =] theorem isInL_disj_iff {κ lam : Cardinal.{u}} {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).IsInL κ lam ↔ #I < κ ∧ ∀ i, (φs i).IsInL κ lam := Iff.rfl
+
 @[simp, grind =] theorem isInL_all_iff {κ lam : Cardinal.{u}} {V : Type u} (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).IsInL κ lam ↔ #B < lam ∧ φ.IsInL κ lam := Iff.rfl
+
 @[simp, grind =] theorem isInL_ex_iff {κ lam : Cardinal.{u}} {V : Type u} (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).IsInL κ lam ↔ #B < lam ∧ φ.IsInL κ lam := Iff.rfl
@@ -621,19 +666,25 @@ def IsInLInfOmega : ∀ {V : Type u}, InfFormula L V → Prop
 
 @[simp] theorem isInLInfOmega_equal {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).IsInLInfOmega := trivial
+
 @[simp] theorem isInLInfOmega_rel {V : Type u} (R : L.Rel)
     (ts : L.arity R → InfTerm L V) : (InfFormula.rel R ts).IsInLInfOmega := trivial
+
 @[simp, grind =] theorem isInLInfOmega_neg_iff {V : Type u} (φ : InfFormula L V) :
     φ.neg.IsInLInfOmega ↔ φ.IsInLInfOmega := Iff.rfl
+
 @[simp, grind =] theorem isInLInfOmega_conj_iff {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).IsInLInfOmega ↔ ∀ i, (φs i).IsInLInfOmega := Iff.rfl
+
 @[simp, grind =] theorem isInLInfOmega_disj_iff {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).IsInLInfOmega ↔ ∀ i, (φs i).IsInLInfOmega := Iff.rfl
+
 @[simp, grind =] theorem isInLInfOmega_all_iff {V : Type u} (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).IsInLInfOmega ↔ Finite B ∧ φ.IsInLInfOmega := Iff.rfl
+
 @[simp, grind =] theorem isInLInfOmega_ex_iff {V : Type u} (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).IsInLInfOmega ↔ Finite B ∧ φ.IsInLInfOmega := Iff.rfl
@@ -680,17 +731,22 @@ theorem isInLInfOmega_iff_exists_isInL {V : Type u} {φ : InfFormula L V} :
 
 theorem isInLInfOmega_verum {V : Type u} : (verum : InfFormula L V).IsInLInfOmega :=
   fun i ↦ i.elim
+
 theorem isInLInfOmega_falsum {V : Type u} : (falsum : InfFormula L V).IsInLInfOmega :=
   fun i ↦ i.elim
+
 theorem IsInLInfOmega.and {V : Type u} {φ ψ : InfFormula L V}
     (hφ : φ.IsInLInfOmega) (hψ : ψ.IsInLInfOmega) : (φ.and ψ).IsInLInfOmega := by
   rintro ⟨_ | _⟩ <;> assumption
+
 theorem IsInLInfOmega.or {V : Type u} {φ ψ : InfFormula L V}
     (hφ : φ.IsInLInfOmega) (hψ : ψ.IsInLInfOmega) : (φ.or ψ).IsInLInfOmega := by
   rintro ⟨_ | _⟩ <;> assumption
+
 theorem IsInLInfOmega.imp {V : Type u} {φ ψ : InfFormula L V}
     (hφ : φ.IsInLInfOmega) (hψ : ψ.IsInLInfOmega) : (φ.imp ψ).IsInLInfOmega :=
   (isInLInfOmega_neg_iff φ |>.mpr hφ).or hψ
+
 theorem IsInLInfOmega.iff {V : Type u} {φ ψ : InfFormula L V}
     (hφ : φ.IsInLInfOmega) (hψ : ψ.IsInLInfOmega) : (φ.iff ψ).IsInLInfOmega :=
   (hφ.imp hψ).and (hψ.imp hφ)
@@ -718,6 +774,7 @@ def liftSubst {V W B : Type u} (σ : V → InfTerm L W) : V ⊕ B → InfTerm L 
 
 @[simp, grind =] theorem liftSubst_inl {V W B : Type u} (σ : V → InfTerm L W) (v : V) :
     liftSubst σ (Sum.inl v : V ⊕ B) = (σ v).mapVar Sum.inl := rfl
+
 @[simp, grind =] theorem liftSubst_inr {V W B : Type u} (σ : V → InfTerm L W) (b : B) :
     liftSubst σ (Sum.inr b : V ⊕ B) = .var (Sum.inr b) := rfl
 
@@ -751,20 +808,26 @@ def subst : ∀ {V W : Type u}, (V → InfTerm L W) → InfFormula L V → InfFo
 @[simp, grind =] theorem subst_equal {V W : Type u} (σ : V → InfTerm L W)
     (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).subst σ = .equal (t₁.subst σ) (t₂.subst σ) := rfl
+
 @[simp, grind =] theorem subst_rel {V W : Type u} (σ : V → InfTerm L W) (R : L.Rel)
     (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).subst σ = .rel R (fun a ↦ (ts a).subst σ) := rfl
+
 @[simp, grind =] theorem subst_neg {V W : Type u} (σ : V → InfTerm L W) (φ : InfFormula L V) :
     φ.neg.subst σ = (φ.subst σ).neg := rfl
+
 @[simp, grind =] theorem subst_conj {V W : Type u} (σ : V → InfTerm L W) (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).subst σ = .conj I (fun i ↦ (φs i).subst σ) := rfl
+
 @[simp, grind =] theorem subst_disj {V W : Type u} (σ : V → InfTerm L W) (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).subst σ = .disj I (fun i ↦ (φs i).subst σ) := rfl
+
 @[simp, grind =] theorem subst_all {V W : Type u} (σ : V → InfTerm L W) (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).subst σ = .all B (φ.subst (liftSubst σ)) := rfl
+
 @[simp, grind =] theorem subst_ex {V W : Type u} (σ : V → InfTerm L W) (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).subst σ = .ex B (φ.subst (liftSubst σ)) := rfl
@@ -833,21 +896,27 @@ def mapHom (h : L.Hom L') : ∀ {V : Type u}, InfFormula L V → InfFormula L' V
 
 @[simp, grind =] theorem mapHom_equal (h : L.Hom L') {V : Type u} (t₁ t₂ : InfTerm L V) :
     (InfFormula.equal t₁ t₂).mapHom h = .equal (t₁.mapHom h) (t₂.mapHom h) := rfl
+
 @[simp, grind =] theorem mapHom_rel (h : L.Hom L') {V : Type u} (R : L.Rel)
     (ts : L.arity R → InfTerm L V) :
     (InfFormula.rel R ts).mapHom h =
       .rel (h.onRel R) (fun a ↦ (ts ((h.arityEquiv R).symm a)).mapHom h) := rfl
+
 @[simp, grind =] theorem mapHom_neg (h : L.Hom L') {V : Type u} (φ : InfFormula L V) :
     φ.neg.mapHom h = (φ.mapHom h).neg := rfl
+
 @[simp, grind =] theorem mapHom_conj (h : L.Hom L') {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.conj I φs).mapHom h = .conj I (fun i ↦ (φs i).mapHom h) := rfl
+
 @[simp, grind =] theorem mapHom_disj (h : L.Hom L') {V : Type u} (I : Type u)
     (φs : I → InfFormula L V) :
     (InfFormula.disj I φs).mapHom h = .disj I (fun i ↦ (φs i).mapHom h) := rfl
+
 @[simp, grind =] theorem mapHom_all (h : L.Hom L') {V : Type u} (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.all B φ).mapHom h = .all B (φ.mapHom h) := rfl
+
 @[simp, grind =] theorem mapHom_ex (h : L.Hom L') {V : Type u} (B : Type u)
     (φ : InfFormula L (V ⊕ B)) :
     (InfFormula.ex B φ).mapHom h = .ex B (φ.mapHom h) := rfl

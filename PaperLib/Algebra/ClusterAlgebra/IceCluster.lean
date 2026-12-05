@@ -43,8 +43,11 @@ namespace IceSeed
 variable {I K F : Type*} {row : K ↪ I} (x : I → F) (E : TauCeti.ExchangeMatrix row)
 /-- Construct an `IceSeed` from a tuple `x : I → F` and a `TauCeti.ExchangeMatrix`. -/
 def ofExchangeMatrix : IceSeed I K F row := ⟨x, E.matrix⟩
+
 theorem ofExchangeMatrix_def : ofExchangeMatrix x E = ⟨x, E.matrix⟩ := by rfl
+
 @[simp, grind =] theorem ofExchangeMatrix_x : (ofExchangeMatrix x E).x = x := by rfl
+
 @[simp, grind =] theorem ofExchangeMatrix_B : (ofExchangeMatrix x E).B = E.matrix := by rfl
 end IceSeed
 
@@ -53,44 +56,55 @@ variable {I K F F' : Type*} [Fintype I] [CommSemiring F]
 /-- The positive cluster monomial $\prod_{i \in I} x_i^{[B_{i, k}]_+}$ in direction `k`. -/
 def posMonomial (x : I → F) (B : Matrix I K ℤ) (k : K) : F :=
   ∏ i : I, x i ^ (B i k)⁺.toNat
+
 /-- The negative cluster monomial $\prod_{i \in I} x_i^{[-B_{i, k}]_+}$ in direction `k`. -/
 def negMonomial (x : I → F) (B : Matrix I K ℤ) (k : K) : F :=
   ∏ i : I, x i ^ (B i k)⁻.toNat
+
 /-- The exchange binomial `posMonomial x B k + negMonomial x B k` in direction `k`. -/
 def exchangeBinomial (x : I → F) (B : Matrix I K ℤ) (k : K) : F :=
   posMonomial x B k + negMonomial x B k
 section
 variable (x : I → F) (B : Matrix I K ℤ) (k : K)
 theorem posMonomial_def : posMonomial x B k = ∏ i : I, x i ^ (B i k)⁺.toNat := by rfl
+
 theorem negMonomial_def : negMonomial x B k = ∏ i : I, x i ^ (B i k)⁻.toNat := by rfl
+
 theorem exchangeBinomial_def :
     exchangeBinomial x B k = posMonomial x B k + negMonomial x B k := by rfl
 end
 @[simp, grind =] theorem map_posMonomial [CommSemiring F'] {H : Type*} [FunLike H F F']
     [MonoidHomClass H F F'] (φ : H) (x : I → F) (B : Matrix I K ℤ) (k : K) :
     φ (posMonomial x B k) = posMonomial (φ ∘ x) B k := by simp [posMonomial_def, map_prod]
+
 @[simp, grind =] theorem map_negMonomial [CommSemiring F'] {H : Type*} [FunLike H F F']
     [MonoidHomClass H F F'] (φ : H) (x : I → F) (B : Matrix I K ℤ) (k : K) :
     φ (negMonomial x B k) = negMonomial (φ ∘ x) B k := by simp [negMonomial_def, map_prod]
+
 @[simp, grind =] theorem map_exchangeBinomial [CommSemiring F'] {H : Type*} [FunLike H F F']
     [RingHomClass H F F'] (φ : H) (x : I → F) (B : Matrix I K ℤ) (k : K) :
     φ (exchangeBinomial x B k) = exchangeBinomial (φ ∘ x) B k := by simp [exchangeBinomial_def]
+
 private lemma prod_pow_congr_diag {x y : I → F} {a : I} {e : I → ℕ} (he : e a = 0)
     (hxy : ∀ i, i ≠ a → x i = y i) : (∏ i : I, x i ^ e i) = ∏ i : I, y i ^ e i :=
   Finset.prod_congr rfl fun i _ ↦
     (em (i = a)).elim (fun h ↦ by subst h; simp [he]) fun h ↦ by rw [hxy i h]
+
 /-- When `B (row k) k = 0`, `posMonomial x B k` depends only on `x i` for `i ≠ row k`. -/
 theorem posMonomial_congr_of_diag_eq_zero {row : K ↪ I} {x y : I → F} {B : Matrix I K ℤ}
     {k : K} (hB : B (row k) k = 0) (hxy : ∀ i, i ≠ row k → x i = y i) :
     posMonomial x B k = posMonomial y B k := prod_pow_congr_diag (by simp [hB]) hxy
+
 /-- When `B (row k) k = 0`, `negMonomial x B k` depends only on `x i` for `i ≠ row k`. -/
 theorem negMonomial_congr_of_diag_eq_zero {row : K ↪ I} {x y : I → F} {B : Matrix I K ℤ}
     {k : K} (hB : B (row k) k = 0) (hxy : ∀ i, i ≠ row k → x i = y i) :
     negMonomial x B k = negMonomial y B k := prod_pow_congr_diag (by simp [hB]) hxy
+
 @[simp, grind =] theorem posMonomial_matrixMutation_same [DecidableEq I] [DecidableEq K]
     (row : K ↪ I) (x : I → F) (B : Matrix I K ℤ) (k : K) :
     posMonomial x (TauCeti.matrixMutation row B k) k = negMonomial x B k := by
   simp [posMonomial_def, negMonomial_def]
+
 @[simp, grind =] theorem negMonomial_matrixMutation_same [DecidableEq I] [DecidableEq K]
     (row : K ↪ I) (x : I → F) (B : Matrix I K ℤ) (k : K) :
     negMonomial x (TauCeti.matrixMutation row B k) k = posMonomial x B k := by
@@ -100,6 +114,7 @@ end Monomials
 /-- Bridge to `TauCeti.clusterPosMonomial` when `row = Function.Embedding.refl K`. -/
 theorem posMonomial_refl_eq {K F : Type*} [Fintype K] [CommSemiring F] (x : K → F)
     (B : Matrix K K ℤ) (k : K) : posMonomial x B k = TauCeti.clusterPosMonomial x B k := by rfl
+
 /-- Bridge to `TauCeti.clusterNegMonomial` when `row = Function.Embedding.refl K`. -/
 theorem negMonomial_refl_eq {K F : Type*} [Fintype K] [CommSemiring F] (x : K → F)
     (B : Matrix K K ℤ) (k : K) : negMonomial x B k = TauCeti.clusterNegMonomial x B k := by rfl
@@ -115,6 +130,7 @@ section
 variable (row : K ↪ I) (x : I → F) (B : Matrix I K ℤ) (k : K)
 theorem iceTupleMutation_def : iceTupleMutation row x B k =
     fun i ↦ if i = row k then (x (row k))⁻¹ * exchangeBinomial x B k else x i := by rfl
+
 @[simp, grind =] theorem iceTupleMutation_apply (i : I) : iceTupleMutation row x B k i =
     if i = row k then (x (row k))⁻¹ * exchangeBinomial x B k else x i := by rfl
 end
@@ -131,6 +147,7 @@ variable [DecidableEq K] {row : K ↪ I}
 /-- Single-step mutation of an `IceSeed` in mutable direction `k : K`. -/
 def mutate (s : IceSeed I K F row) (k : K) : IceSeed I K F row where
   x := iceTupleMutation row s.x s.B k; B := TauCeti.matrixMutation row s.B k
+
 /-- Iterated left-to-right ice seed mutation along a word `w : List K`. -/
 def mutateWord (s : IceSeed I K F row) (w : List K) : IceSeed I K F row :=
   w.foldl IceSeed.mutate s
@@ -138,29 +155,39 @@ section
 variable (s : IceSeed I K F row)
 theorem mutate_def (k : K) :
     s.mutate k = ⟨iceTupleMutation row s.x s.B k, TauCeti.matrixMutation row s.B k⟩ := by rfl
+
 @[simp, grind =] theorem mutate_x (k : K) :
     (s.mutate k).x = iceTupleMutation row s.x s.B k := by rfl
+
 @[simp, grind =] theorem mutate_B (k : K) :
     (s.mutate k).B = TauCeti.matrixMutation row s.B k := by rfl
+
 theorem mutateWord_def (w : List K) : s.mutateWord w = w.foldl IceSeed.mutate s := by rfl
+
 @[simp, grind =] theorem mutateWord_nil : s.mutateWord [] = s := by rfl
+
 @[simp, grind =] theorem mutateWord_cons (k : K) (w : List K) :
     s.mutateWord (k :: w) = (s.mutate k).mutateWord w := by rfl
+
 @[simp, grind =] theorem mutateWord_append (w₁ w₂ : List K) :
     s.mutateWord (w₁ ++ w₂) = (s.mutateWord w₁).mutateWord w₂ := List.foldl_append
+
 theorem mutateWord_concat (w : List K) (k : K) :
     s.mutateWord (w ++ [k]) = (s.mutateWord w).mutate k := by simp
 end
 /-- Away from `row k`, `(s.mutate k).x i = s.x i`. -/
 theorem mutate_x_of_ne (s : IceSeed I K F row) {k : K} {i : I} (h : i ≠ row k) :
     (s.mutate k).x i = s.x i := by simp [h]
+
 /-- Every frozen vertex `i ∉ Set.range row` is fixed by `IceSeed.mutate`. -/
 theorem mutate_x_frozen (s : IceSeed I K F row) (k : K) {i : I} (hi : i ∉ Set.range row) :
     (s.mutate k).x i = s.x i := s.mutate_x_of_ne fun h ↦ hi ⟨k, h.symm⟩
+
 /-- Exchange relation for an `IceSeed` when `s.x (row k) ≠ 0`. -/
 theorem mul_mutate_x_same (s : IceSeed I K F row) {k : K} (hx : s.x (row k) ≠ 0) :
     s.x (row k) * (s.mutate k).x (row k) = exchangeBinomial s.x s.B k := by
   simp [mul_inv_cancel_left₀ hx]
+
 /-- Involutivity of `IceSeed.mutate` when `s.B (row k) k = 0`, `s.x (row k) ≠ 0`, and
 `exchangeBinomial s.x s.B k ≠ 0`. -/
 theorem mutate_mutate (s : IceSeed I K F row) {k : K} (hB : s.B (row k) k = 0)
@@ -171,6 +198,7 @@ theorem mutate_mutate (s : IceSeed I K F row) {k : K} (hB : s.B (row k) k = 0)
     rw [inv_mul_eq_iff_eq_mul₀ (mul_ne_zero (inv_ne_zero hx) hE), mul_right_comm,
       inv_mul_cancel₀ hx, one_mul]
   · simp [hik]
+
 /-- Every frozen vertex `i ∉ Set.range row` is fixed by `IceSeed.mutateWord`. -/
 theorem mutateWord_x_frozen (s : IceSeed I K F row) (w : List K) {i : I}
     (hi : i ∉ Set.range row) : (s.mutateWord w).x i = s.x i := by
@@ -186,10 +214,13 @@ variable {I K F : Type*} {row : K ↪ I} [Fintype I] [DecidableEq I] [DecidableE
 /-- All cluster and frozen variables `(s.mutateWord w).x i` reachable from `s`. -/
 def clusterVariables (s : IceSeed I K F row) : Set F :=
   { z | ∃ (w : List K) (i : I), (s.mutateWord w).x i = z }
+
 theorem clusterVariables_def (s : IceSeed I K F row) :
     s.clusterVariables = { z | ∃ (w : List K) (i : I), (s.mutateWord w).x i = z } := by rfl
+
 @[simp, grind =] theorem mem_clusterVariables {s : IceSeed I K F row} {z : F} :
     z ∈ s.clusterVariables ↔ ∃ (w : List K) (i : I), (s.mutateWord w).x i = z := Iff.rfl
+
 /-- The extended cluster `R`-algebra generated by `s.clusterVariables` and frozen inverses. -/
 def clusterAlgebra (R : Type*) [CommSemiring R] [Algebra R F]
     (s : IceSeed I K F row) : Subalgebra R F :=
@@ -198,13 +229,16 @@ section
 variable (R : Type*) [CommSemiring R] [Algebra R F] (s : IceSeed I K F row)
 theorem clusterAlgebra_def : s.clusterAlgebra R = Algebra.adjoin R
     (s.clusterVariables ∪ { z | ∃ i : I, i ∉ Set.range row ∧ (s.x i)⁻¹ = z }) := by rfl
+
 /-- Every cluster variable of `s` lies in `s.clusterAlgebra R`. -/
 theorem clusterVariables_subset_clusterAlgebra :
     s.clusterVariables ⊆ (s.clusterAlgebra R : Set F) :=
   Set.Subset.trans Set.subset_union_left Algebra.subset_adjoin
+
 /-- Every initial variable `s.x i` lies in `s.clusterAlgebra R`. -/
 theorem x_mem_clusterAlgebra (i : I) : s.x i ∈ s.clusterAlgebra R :=
   s.clusterVariables_subset_clusterAlgebra R ⟨[], i, rfl⟩
+
 /-- Every frozen inverse `(s.x i)⁻¹` (`i ∉ Set.range row`) lies in `s.clusterAlgebra R`. -/
 theorem inv_frozen_mem_clusterAlgebra {i : I} (hi : i ∉ Set.range row) :
     (s.x i)⁻¹ ∈ s.clusterAlgebra R := Algebra.subset_adjoin (Or.inr ⟨i, hi, rfl⟩)
@@ -230,6 +264,7 @@ def clusterAutGroup (k : Type*) [Field k] [Algebra k F] (s : IceSeed I K F row) 
       (congr_arg φ.symm hc).symm
     rw [AlgEquiv.symm_apply_apply, map_mul, AlgEquiv.commutes, ← mul_assoc, ← map_mul] at hi
     simpa using hi
+
 @[simp, grind =] theorem mem_clusterAutGroup {k : Type*} [Field k] [Algebra k F]
     {s : IceSeed I K F row} {φ : s.clusterAlgebra k ≃ₐ[k] s.clusterAlgebra k} :
     φ ∈ clusterAutGroup k s ↔ ∀ z, (hz : z ∈ s.clusterVariables) → ∃ c : kˣ,
@@ -246,10 +281,12 @@ def multMap : (I → kˣ) →* (K → kˣ) where
   toFun t j := ∏ i : I, t i ^ B i j
   map_one' := by ext j; simp
   map_mul' t₁ t₂ := by ext j; simp [mul_zpow, Finset.prod_mul_distrib]
+
 theorem multMap_def : multMap B k =
     { toFun := fun t j ↦ ∏ i : I, t i ^ B i j
       map_one' := by ext j; simp
       map_mul' := fun t₁ t₂ ↦ by ext j; simp [mul_zpow, Finset.prod_mul_distrib] } := by rfl
+
 @[simp, grind =] theorem multMap_apply (t : I → kˣ) (j : K) :
     multMap B k t j = ∏ i : I, t i ^ B i j := by rfl
 end
@@ -259,13 +296,16 @@ variable (k : Type*) [Field k] {I K : Type*} {row : K ↪ I} (E : TauCeti.Exchan
 noncomputable def initialSeed : IceSeed I K (FractionRing (MvPolynomial I k)) row :=
   IceSeed.ofExchangeMatrix
     (fun i ↦ algebraMap (MvPolynomial I k) (FractionRing (MvPolynomial I k)) (MvPolynomial.X i)) E
+
 theorem initialSeed_def : initialSeed k E = IceSeed.ofExchangeMatrix
     (fun i ↦
       algebraMap (MvPolynomial I k) (FractionRing (MvPolynomial I k)) (MvPolynomial.X i)) E := by
   rfl
+
 @[simp, grind =] theorem initialSeed_x (i : I) : (initialSeed k E).x i =
     algebraMap (MvPolynomial I k) (FractionRing (MvPolynomial I k)) (MvPolynomial.X i) := by
   rfl
+
 @[simp, grind =] theorem initialSeed_B : (initialSeed k E).B = E.matrix := by rfl
 end
 
@@ -273,6 +313,7 @@ section InitialSeedPos
 private noncomputable def intToFrac (k I : Type*) [Field k] :
     MvPolynomial I ℤ →+* FractionRing (MvPolynomial I k) :=
   (algebraMap (MvPolynomial I k) _).comp (MvPolynomial.map (Int.castRingHom k))
+
 private def IsPosRatio (k : Type*) [Field k] {I : Type*}
     (z : FractionRing (MvPolynomial I k)) : Prop :=
   ∃ p q : MvPolynomial I ℤ, 0 < MvPolynomial.eval (fun _ ↦ (1 : ℤ)) p ∧
@@ -285,21 +326,25 @@ private lemma IsPosRatio.ne_zero [CharZero k] {z : FractionRing (MvPolynomial I 
     (MvPolynomial.map_injective _ Int.cast_injective))
       (hrel.symm.trans (map_zero (intToFrac k I)).symm)
   simp [hp0] at hp
+
 private lemma IsPosRatio.mul {x y : FractionRing (MvPolynomial I k)} (hx : IsPosRatio k x)
     (hy : IsPosRatio k y) : IsPosRatio k (x * y) := by
   obtain ⟨px, qx, hpx, hqx, hrx⟩ := hx; obtain ⟨py, qy, hpy, hqy, hry⟩ := hy
   exact ⟨px * py, qx * qy, by simpa using mul_pos hpx hpy, by simpa using mul_pos hqx hqy,
     by rw [map_mul, map_mul, mul_mul_mul_comm, hrx, hry]⟩
+
 private lemma IsPosRatio.add {x y : FractionRing (MvPolynomial I k)} (hx : IsPosRatio k x)
     (hy : IsPosRatio k y) : IsPosRatio k (x + y) := by
   obtain ⟨px, qx, hpx, hqx, hrx⟩ := hx; obtain ⟨py, qy, hpy, hqy, hry⟩ := hy
   refine ⟨px * qy + qx * py, qx * qy, by simpa using add_pos (mul_pos hpx hqy) (mul_pos hqx hpy),
     by simpa using mul_pos hqx hqy,
     by rw [map_add, map_mul, map_mul, map_mul, mul_add, ← hrx, ← hry]; ring⟩
+
 private lemma IsPosRatio.prod_pow [Fintype I] {x : I → FractionRing (MvPolynomial I k)}
     (hx : ∀ i, IsPosRatio k (x i)) (e : I → ℕ) : IsPosRatio k (∏ i : I, x i ^ e i) :=
   Finset.prod_induction _ (IsPosRatio k) (fun _ _ ↦ IsPosRatio.mul) ⟨1, 1, by simp⟩ fun i _ ↦
     Nat.rec ⟨1, 1, by simp⟩ (fun _ ih ↦ ih.mul (hx i)) (e i)
+
 private lemma initialSeed_mutateWord_posAtOne [CharZero k] [Fintype I] [DecidableEq I]
     [DecidableEq K] {row : K ↪ I} (E : TauCeti.ExchangeMatrix row) (w : List K) (i : I) :
     IsPosRatio k (((initialSeed k E).mutateWord w).x i) := by
@@ -312,12 +357,14 @@ private lemma initialSeed_mutateWord_posAtOne [CharZero k] [Fintype I] [Decidabl
       exact IsPosRatio.mul ⟨q, p, hq, hp, by rw [← hrel, mul_assoc, mul_inv_cancel₀ hz0, mul_one]⟩
         ((IsPosRatio.prod_pow ih _).add (IsPosRatio.prod_pow ih _))
     · rw [IceSeed.mutate_x_of_ne _ hij]; exact ih i
+
 /-- Over characteristic zero, every cluster variable along any word from `initialSeed k E`
 is nonzero. -/
 theorem initialSeed_mutateWord_x_ne_zero [CharZero k] [Fintype I] [DecidableEq I] [DecidableEq K]
     {row : K ↪ I} (E : TauCeti.ExchangeMatrix row) (w : List K) (i : I) :
     ((initialSeed k E).mutateWord w).x i ≠ 0 :=
   IsPosRatio.ne_zero (initialSeed_mutateWord_posAtOne (k := k) E w i)
+
 /-- Over characteristic zero, every exchange binomial along any word from `initialSeed k E`
 is nonzero. -/
 theorem initialSeed_exchangeBinomial_ne_zero [CharZero k] [Fintype I] [DecidableEq I]
@@ -334,15 +381,18 @@ private noncomputable def scalePolyEquiv {I k : Type*} [Field k] (t : I → kˣ)
     (MvPolynomial.aeval fun i ↦ (t i : k)⁻¹ • MvPolynomial.X i)
     (MvPolynomial.algHom_ext fun _ ↦ by simp [Units.ne_zero])
     (MvPolynomial.algHom_ext fun _ ↦ by simp [Units.ne_zero])
+
 private noncomputable def scaleFracEquiv {I k : Type*} [Field k] (t : I → kˣ) :
     FractionRing (MvPolynomial I k) ≃ₐ[k] FractionRing (MvPolynomial I k) :=
   IsFractionRing.algEquivOfAlgEquiv (scalePolyEquiv t)
+
 private lemma scaleFracEquiv_x {I k K : Type*} [Field k] {row : K ↪ I}
     (E : TauCeti.ExchangeMatrix row) (t : I → kˣ) (i : I) :
     scaleFracEquiv t ((initialSeed k E).x i) =
       algebraMap k (FractionRing (MvPolynomial I k)) (t i : k) * (initialSeed k E).x i := by
   rw [initialSeed_x, scaleFracEquiv, IsFractionRing.algEquivOfAlgEquiv_algebraMap, scalePolyEquiv]
   simp [Algebra.smul_def, IsScalarTower.algebraMap_apply k (MvPolynomial I k)]
+
 private lemma scaleFracEquiv_symm {I k : Type*} [Field k] (t : I → kˣ) :
     (scaleFracEquiv t).symm = scaleFracEquiv t⁻¹ := by
   have hp (p : MvPolynomial I k) : scalePolyEquiv t (scalePolyEquiv t⁻¹ p) = p :=
@@ -352,14 +402,17 @@ private lemma scaleFracEquiv_symm {I k : Type*} [Field k] (t : I → kˣ) :
   ext z; obtain ⟨a, b, _, rfl⟩ := IsFractionRing.div_surjective (MvPolynomial I k) z
   apply (scaleFracEquiv t).injective; rw [AlgEquiv.apply_symm_apply]
   simp [scaleFracEquiv, IsFractionRing.algEquivOfAlgEquiv_algebraMap, hp]
+
 private lemma prod_zpow_pos_eq_neg {I G : Type*} [Fintype I] [CommGroup G] (t : I → G) (v : I → ℤ)
     (hv : ∏ i : I, t i ^ v i = 1) : (∏ i : I, t i ^ (v i)⁺) = ∏ i : I, t i ^ (v i)⁻ := by
   rw [← mul_inv_eq_one, ← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib]
   exact (Finset.prod_congr rfl fun _ _ ↦ by
     rw [← zpow_neg, ← zpow_add, ← sub_eq_add_neg, posPart_sub_negPart]).trans hv
+
 private lemma prod_zpow_toNat {I G : Type*} [Fintype I] [CommGroup G] (t : I → G) (f : I → ℤ)
     (hf : ∀ i, 0 ≤ f i) : (∏ i : I, t i ^ (f i).toNat) = ∏ i : I, t i ^ f i :=
   Finset.prod_congr rfl fun _ _ ↦ by rw [← zpow_natCast, Int.toNat_of_nonneg (hf _)]
+
 private lemma scale_prod_pow {I k A : Type*} [Fintype I] [CommSemiring k] [CommSemiring A]
     [Algebra k A] (t : I → kˣ) (x : I → A) (e : I → ℕ) :
     (∏ i : I, (algebraMap k A (t i : k) * x i) ^ e i) =
@@ -367,6 +420,7 @@ private lemma scale_prod_pow {I k A : Type*} [Fintype I] [CommSemiring k] [CommS
   have hc : ((∏ i : I, t i ^ e i : kˣ) : k) = ∏ i : I, (t i : k) ^ e i := by simp
   rw [hc, map_prod, ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun _ _ ↦ by rw [mul_pow, map_pow]
+
 private lemma initialSeed_x_ne_zero {I K k : Type*} [Field k] {row : K ↪ I}
     (E : TauCeti.ExchangeMatrix row) (i : I) : (initialSeed k E).x i ≠ 0 := by
   rw [initialSeed_x, ← map_zero (algebraMap (MvPolynomial I k) (FractionRing (MvPolynomial I k)))]
@@ -415,12 +469,14 @@ private lemma scale_monomials_and_step (B : Matrix I K ℤ) (t : I → kˣ)
       (Finset.mul_prod_erase Finset.univ (fun i ↦ t i ^ B i j) (Finset.mem_univ (row m))).trans
         (hker j)
     rw [hrowPart, hrest, mul_mul_mul_comm, hprod, one_mul, ← zpow_add, neg_add_cancel, zpow_zero]
+
 private lemma initialSeed_isSkewSymmetrizer (E : TauCeti.ExchangeMatrix row) (u : List K) :
     (((initialSeed k E).mutateWord u).B.submatrix row id).IsSkewSymmetrizer E.symmetrizer := by
   induction u using List.reverseRecOn with
   | nil => exact E.isSkewSymmetrizer | append_singleton _ d ihr =>
     rw [IceSeed.mutateWord_concat, IceSeed.mutate_B, ← TauCeti.matrixMutation_refl_submatrix_row]
     exact ihr.matrixMutation d
+
 private lemma scaleFracEquiv_mutateWord (E : TauCeti.ExchangeMatrix row) (t : I → kˣ)
     (ht : t ∈ (multMap E.matrix k).ker) (w : List K) :
     ∃ t_w : I → kˣ, t_w ∈ (multMap ((initialSeed k E).mutateWord w).B k).ker ∧
@@ -453,6 +509,7 @@ private lemma scaleFracEquiv_mutateWord (E : TauCeti.ExchangeMatrix row) (t : I 
       rw [exchangeBinomial_def, hpos, hneg, ← mul_add, ← exchangeBinomial_def, hxs (row m),
         Units.val_mul, Units.val_inv_eq_inv_val, map_mul, map_inv₀]; ring
     · rw [IceSeed.mutate_x_of_ne s him, Function.update_of_ne him, hx_u i]
+
 private lemma scaleFracEquiv_mem_clusterAlgebra (E : TauCeti.ExchangeMatrix row) (t : I → kˣ)
     (ht : t ∈ (multMap E.matrix k).ker) {z : FractionRing (MvPolynomial I k)}
     (hz : z ∈ (initialSeed k E).clusterAlgebra k) :
@@ -468,6 +525,7 @@ private lemma scaleFracEquiv_mem_clusterAlgebra (E : TauCeti.ExchangeMatrix row)
   · rw [map_inv₀, scaleFracEquiv_x, mul_inv, ← map_inv₀]
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _)
       (s₀.inv_frozen_mem_clusterAlgebra k hi)
+
 private noncomputable def scaleClusterAut (E : TauCeti.ExchangeMatrix row)
     (t : ↥(multMap E.matrix k).ker) : ↥(clusterAutGroup k (initialSeed k E)) :=
   ⟨{ toFun := fun a ↦ ⟨scaleFracEquiv t.1 a.1, scaleFracEquiv_mem_clusterAlgebra E t.1 t.2 a.2⟩
@@ -481,6 +539,7 @@ private noncomputable def scaleClusterAut (E : TauCeti.ExchangeMatrix row)
    mem_clusterAutGroup.mpr fun _ ⟨w, i, hw⟩ ↦ by
      subst hw; obtain ⟨t_w, _, hx⟩ := scaleFracEquiv_mutateWord E t.1 t.2 w
      exact ⟨t_w i, Subtype.ext (hx i)⟩⟩
+
 private lemma clusterAut_extractUnit_unique (E : TauCeti.ExchangeMatrix row)
     {φ : (initialSeed k E).clusterAlgebra k ≃ₐ[k] (initialSeed k E).clusterAlgebra k}
     {i : I} {c₁ c₂ : kˣ}
@@ -491,15 +550,18 @@ private lemma clusterAut_extractUnit_unique (E : TauCeti.ExchangeMatrix row)
   Units.val_inj.mp (RingHom.injective (algebraMap k (FractionRing (MvPolynomial I k)))
     (mul_right_cancel₀ (initialSeed_x_ne_zero (k := k) E i)
       (congr_arg Subtype.val (h₁.symm.trans h₂))))
+
 private noncomputable def extractUnitTuple (E : TauCeti.ExchangeMatrix row)
     (φ : ↥(clusterAutGroup k (initialSeed k E))) : I → kˣ :=
   fun i ↦ Classical.choose (mem_clusterAutGroup.mp φ.2 ((initialSeed k E).x i) ⟨[], i, rfl⟩)
+
 private lemma extractUnitTuple_spec (E : TauCeti.ExchangeMatrix row)
     (φ : ↥(clusterAutGroup k (initialSeed k E))) (i : I) :
     φ.1 ⟨(initialSeed k E).x i, (initialSeed k E).x_mem_clusterAlgebra k i⟩ =
       algebraMap k _ ((extractUnitTuple E φ i : kˣ) : k) *
         ⟨(initialSeed k E).x i, (initialSeed k E).x_mem_clusterAlgebra k i⟩ :=
   Classical.choose_spec (mem_clusterAutGroup.mp φ.2 ((initialSeed k E).x i) ⟨[], i, rfl⟩)
+
 private lemma exchangeRel_subalgebra {F : Type*} [Field F] [Algebra k F]
     (s₀ s : IceSeed I K F row) (j : K) (hs0 : s.x (row j) ≠ 0)
     (hx : ∀ i, s.x i ∈ s₀.clusterAlgebra k) (hmut : (s.mutate j).x (row j) ∈ s₀.clusterAlgebra k) :
@@ -509,6 +571,7 @@ private lemma exchangeRel_subalgebra {F : Type*} [Field F] [Algebra k F]
     rw [Subalgebra.coe_mul, s.mul_mutate_x_same hs0]
     exact (map_exchangeBinomial (s₀.clusterAlgebra k).subtype
       (fun i ↦ (⟨s.x i, hx i⟩ : s₀.clusterAlgebra k)) s.B j).symm)
+
 private lemma extractUnitTuple_mem_ker (E : TauCeti.ExchangeMatrix row)
     (φ : ↥(clusterAutGroup k (initialSeed k E))) :
     extractUnitTuple E φ ∈ (multMap E.matrix k).ker := by
@@ -567,6 +630,7 @@ private lemma extractUnitTuple_mem_ker (E : TauCeti.ExchangeMatrix row)
         prod_zpow_toNat c _ fun _ ↦ negPart_nonneg _, ← Finset.prod_inv_distrib,
         ← Finset.prod_mul_distrib, ← zpow_neg, ← zpow_add, ← sub_eq_add_neg, posPart_sub_negPart]
     rw [hsplit, Units.val_inj.mp (hcpos.symm.trans hcneg), mul_inv_cancel]
+
 private lemma extractUnitTuple_eq_one_imp_eq_one [CharZero k] (E : TauCeti.ExchangeMatrix row)
     (φ : ↥(clusterAutGroup k (initialSeed k E))) (h1 : extractUnitTuple E φ = 1) : φ = 1 := by
   let s₀ := initialSeed k E
@@ -643,6 +707,7 @@ noncomputable def clusterAutEquivKerMult {I K k : Type*} [Fintype I] [DecidableE
       (congr_arg Subtype.val (by simp [h] : toFunHom (φ₁⁻¹ * φ₂) = 1)))
   { toFun := toFunHom, invFun := scaleClusterAut E, left_inv := fun _ ↦ hinj (hright _),
     right_inv := hright, map_mul' := toFunHom.map_mul }
+
 /-- Action of `φ ∈ clusterAutGroup k (initialSeed k E)` on the initial variable `x i`. -/
 theorem clusterAutEquivKerMult_apply_x {I K k : Type*} [Fintype I] [DecidableEq I]
     [DecidableEq K] [Field k] [CharZero k] {row : K ↪ I}
@@ -651,6 +716,7 @@ theorem clusterAutEquivKerMult_apply_x {I K k : Type*} [Fintype I] [DecidableEq 
       algebraMap k _ (((clusterAutEquivKerMult E φ).1 i : kˣ) : k) *
         ⟨(initialSeed k E).x i, (initialSeed k E).x_mem_clusterAlgebra k i⟩ :=
   extractUnitTuple_spec E φ i
+
 /-- Action of `(clusterAutEquivKerMult E).symm t` on the initial variable `x i`. -/
 theorem clusterAutEquivKerMult_symm_apply_x {I K k : Type*} [Fintype I] [DecidableEq I]
     [DecidableEq K] [Field k] [CharZero k] {row : K ↪ I}
@@ -669,21 +735,25 @@ private lemma prod_zpow_sum_eq {I G : Type*} [CommGroup G] (s : Finset I) (x : G
   induction s using Finset.induction_on with
   | empty => simp
   | insert _ _ ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
+
 private lemma prod_zpow_matrix_mul {I G : Type*} [Fintype I] [CommGroup G]
     (M N : Matrix I I ℤ) (t : I → G) (k : I) :
     (∏ i : I, (∏ x : I, t x ^ N i x) ^ M k i) = ∏ x : I, t x ^ ((M * N) k x) := by
   rw [Finset.prod_congr rfl (fun i _ ↦ (Finset.prod_zpow _ _ _).symm.trans
     (Finset.prod_congr rfl fun _ _ ↦ by rw [← zpow_mul, mul_comm])), Finset.prod_comm]
   exact Finset.prod_congr rfl fun _ _ ↦ by rw [prod_zpow_sum_eq, Matrix.mul_apply]
+
 private lemma prod_zpow_one_matrix {I G : Type*} [Fintype I] [DecidableEq I] [CommGroup G]
     (t : I → G) (k : I) : (∏ x : I, t x ^ ((1 : Matrix I I ℤ) k x)) = t k :=
   (Finset.prod_eq_single k (fun _ _ hxk ↦ by simp [Matrix.one_apply_ne (Ne.symm hxk)])
     (fun hk ↦ (hk (Finset.mem_univ k)).elim)).trans (by simp)
+
 private lemma subtype_ext_prod {I G : Type*} [Fintype I] [CommGroup G] (p : I → Prop)
     [DecidablePred p] (f : I → G) (hp : ∀ i, ¬p i → f i = 1) :
     (∏ j : {i : I // p i}, f j.1) = ∏ i : I, f i := by
   rw [← Fintype.prod_subtype_mul_prod_subtype p f]
   simp [Finset.prod_eq_one fun (x : {i : I // ¬p i}) _ ↦ hp x.1 x.2]
+
 private lemma subtype_ext_sum {I : Type*} [Fintype I] (p : I → Prop) [DecidablePred p]
     (f : I → ℤ) (hp : ∀ i, ¬p i → f i = 0) : (∑ j : {i : I // p i}, f j.1) = ∑ i : I, f i := by
   rw [← Fintype.sum_subtype_add_sum_subtype p f]
@@ -729,6 +799,7 @@ noncomputable def kerMultEquivFrozenTorus {I K : Type*} [Fintype I] [DecidableEq
       simp [u, prod_zpow_matrix_mul, hAB, prod_zpow_one_matrix])
     map_mul' := fun _ _ ↦ Subtype.ext (funext fun _ ↦ by
       simp [prodF, mul_zpow, Finset.prod_mul_distrib]) }
+
 /-- Evaluation formula for `kerMultEquivFrozenTorus`. -/
 theorem kerMultEquivFrozenTorus_apply {I K : Type*} [Fintype I] [DecidableEq I]
     {row : K ↪ I} (B : Matrix I K ℤ) (k : Type*) [CommGroupWithZero k]
@@ -789,6 +860,7 @@ noncomputable def linearEquivKerInt {I K : Type*} [Fintype I] [DecidableEq I]
           simp only [extF, eq_false hx, ↓reduceDIte, hsum, hv0, neg_zero]
       change sumF (fun j ↦ u j.1) = v.1; rw [hsum_eq, hu_ext]
       simp [u, Matrix.mulVec_mulVec, hAB]) }
+
 /-- Evaluation formula for `linearEquivKerInt`. -/
 theorem linearEquivKerInt_apply {I K : Type*} [Fintype I] [DecidableEq I]
     {row : K ↪ I} (B : Matrix I K ℤ) (Bhat Ahat : Matrix I I ℤ) (hBA : Bhat * Ahat = 1)
@@ -806,16 +878,21 @@ end UnimodularExtension
 section Witnesses
 /-- Extended $3 \times 2$ integer exchange matrix adjoining one frozen vertex `2` to $A_2$. -/
 def a2FrozenMatrix : Matrix (Fin 3) (Fin 2) ℤ := !![0, 1; -1, 0; 1, 0]
+
 /-- The bundled `TauCeti.ExchangeMatrix` for `a2FrozenMatrix`. -/
 def a2FrozenExchangeMatrix : TauCeti.ExchangeMatrix (Fin.castSuccEmb (n := 2)) where
   matrix := a2FrozenMatrix; symmetrizer := fun _ ↦ 1
   isSkewSymmetrizer := ⟨fun _ ↦ zero_lt_one, fun i j ↦ by fin_cases i <;> fin_cases j <;> decide⟩
+
 /-- Unimodular $3 \times 3$ extension `Bhat` of `-a2FrozenMatrixᵀ` with determinant `-1`. -/
 def a2FrozenBhat : Matrix (Fin 3) (Fin 3) ℤ := !![0, 1, -1; -1, 0, 0; 0, 0, -1]
+
 /-- Inverse $3 \times 3$ integer matrix `Ahat` of `a2FrozenBhat`. -/
 def a2FrozenAhat : Matrix (Fin 3) (Fin 3) ℤ := !![0, -1, 0; 1, 0, -1; 0, 0, -1]
+
 /-- `a2FrozenBhat` has determinant `-1`. -/
 theorem a2FrozenBhat_det : a2FrozenBhat.det = -1 := by rw [Matrix.det_fin_three]; decide
+
 /-- Joint non-degeneracy witness: `clusterAutEquivKerMult` and `kerMultEquivFrozenTorus` yield a
 non-identity cluster automorphism of `initialSeed ℚ a2FrozenExchangeMatrix`. -/
 theorem exists_nontrivial_clusterAut :

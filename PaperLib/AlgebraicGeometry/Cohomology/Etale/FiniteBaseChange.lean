@@ -62,19 +62,32 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev crH := @CommRingCat.ofHom.{u}
+
 private abbrev oMk := @MorphismProperty.Over.homMk
+
 private abbrev etMk := @Scheme.Etale.mk.{u}
+
 private abbrev ptEt := @Scheme.pointSmallEtale.{u}
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePullback Ab.{u}
+
 private abbrev eF {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePushforward Ab.{u}
+
 private abbrev eA {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleAdjunction Ab.{u}
+
 private abbrev sbc {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleBaseChange
+
 private abbrev sbcP {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtaleBaseChangeProj f
+
 private abbrev pbI {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtaleBaseChangeIsoPullback f
 

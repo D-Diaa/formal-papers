@@ -66,39 +66,50 @@ variable (k : Type w) [Field k] [IsAlgClosed k] {C : Type u} [Category.{v} C]
 
 /-- The left pivotal dimension of `X : C` read as a scalar in `k` via Schur's lemma on `𝟙_ C`. -/
 def leftDimScalar (X : C) : k := endAlgEquivOfSimple k (𝟙_ C) (End.of (TauCeti.leftDim X))
+
 /-- Defining formula for `leftDimScalar`. -/
 theorem leftDimScalar_def (X : C) :
     leftDimScalar k X = endAlgEquivOfSimple k (𝟙_ C) (End.of (TauCeti.leftDim X)) := (rfl)
+
 @[simp] theorem leftDimScalar_smul_id (X : C) : leftDimScalar k X • 𝟙 (𝟙_ C) = TauCeti.leftDim X :=
   endAlgEquivOfSimple_smul_id (End.of (TauCeti.leftDim X))
 
 /-- The right pivotal dimension of `X : C` read as a scalar in `k` via Schur's lemma on `𝟙_ C`. -/
 def rightDimScalar (X : C) : k := endAlgEquivOfSimple k (𝟙_ C) (End.of (TauCeti.rightDim X))
+
 /-- Defining formula for `rightDimScalar`. -/
 theorem rightDimScalar_def (X : C) :
     rightDimScalar k X = endAlgEquivOfSimple k (𝟙_ C) (End.of (TauCeti.rightDim X)) := (rfl)
+
 @[simp] theorem rightDimScalar_smul_id (X : C) :
     rightDimScalar k X • 𝟙 (𝟙_ C) = TauCeti.rightDim X :=
   endAlgEquivOfSimple_smul_id (End.of (TauCeti.rightDim X))
 
 @[simp] theorem leftDimScalar_unit : leftDimScalar k (𝟙_ C) = 1 := by
   rw [leftDimScalar_def, TauCeti.leftDim_unit, End.of_id, map_one]
+
 @[simp] theorem rightDimScalar_unit : rightDimScalar k (𝟙_ C) = 1 := by
   rw [rightDimScalar_def, TauCeti.rightDim_unit, End.of_id, map_one]
+
 /-- Isomorphic objects have equal left scalar dimensions. -/
 theorem leftDimScalar_congr {X Y : C} (e : X ≅ Y) : leftDimScalar k X = leftDimScalar k Y := by
   rw [leftDimScalar_def, leftDimScalar_def, TauCeti.leftDim_congr e]
+
 /-- Isomorphic objects have equal right scalar dimensions. -/
 theorem rightDimScalar_congr {X Y : C} (e : X ≅ Y) : rightDimScalar k X = rightDimScalar k Y := by
   rw [rightDimScalar_def, rightDimScalar_def, TauCeti.rightDim_congr e]
+
 @[simp] theorem leftDimScalar_rightDual (X : C) : leftDimScalar k Xᘁ = rightDimScalar k X := by
   rw [leftDimScalar_def, rightDimScalar_def, TauCeti.leftDim_rightDual]
+
 @[simp] theorem rightDimScalar_rightDual (X : C) : rightDimScalar k Xᘁ = leftDimScalar k X := by
   rw [rightDimScalar_def, leftDimScalar_def, TauCeti.rightDim_rightDual]
+
 /-- In a spherical category, `leftDimScalar` and `rightDimScalar` agree. -/
 theorem leftDimScalar_eq_rightDimScalar [SphericalCategory C] (X : C) :
     leftDimScalar k X = rightDimScalar k X := by
   rw [leftDimScalar_def, rightDimScalar_def, TauCeti.leftDim_eq_rightDim]
+
 /-- `Center.globalDimScalar` equals `∑ S, leftDimScalar k S.repr * rightDimScalar k S.repr`. -/
 theorem globalDimScalar_eq_sum [Fintype (SimpleClasses C)] :
     Center.globalDimScalar k C =
@@ -119,14 +130,17 @@ variable (k : Type w) [Field k] [IsAlgClosed k] {C : Type u} [Category.{v} C] [A
 theorem leftDimScalar_ne_zero_of_simple [MonoidalLinear k C] [IsFiniteSemisimpleCategory C]
     (X : C) [Simple X] [FiniteDimensional k (X ⟶ X)] : leftDimScalar k X ≠ 0 := fun h ↦
   TauCeti.leftDim_ne_zero_of_simple (k := k) X (by rw [← leftDimScalar_smul_id k X, h, zero_smul])
+
 /-- The right scalar dimension of a simple object is nonzero. -/
 theorem rightDimScalar_ne_zero_of_simple [MonoidalLinear k C] [IsFiniteSemisimpleCategory C]
     (X : C) [Simple X] [FiniteDimensional k (X ⟶ X)] : rightDimScalar k X ≠ 0 := fun h ↦
   TauCeti.rightDim_ne_zero_of_simple (k := k) X
     (by rw [← rightDimScalar_smul_id k X, h, zero_smul])
+
 @[simp] theorem leftDimScalar_dual_repr (S : SimpleClasses C) :
     leftDimScalar k S.dual.repr = rightDimScalar k S.repr :=
   (leftDimScalar_congr k (SimpleClasses.dualReprIso S)).trans (leftDimScalar_rightDual k S.repr)
+
 @[simp] theorem rightDimScalar_dual_repr (S : SimpleClasses C) :
     rightDimScalar k S.dual.repr = leftDimScalar k S.repr :=
   (rightDimScalar_congr k (SimpleClasses.dualReprIso S)).trans (rightDimScalar_rightDual k S.repr)
@@ -137,6 +151,7 @@ end DualClassDims
 /-- The underlying object `A = ⨁ S, S.repr ⊗ 𝟙_ C ⊗ S.reprᘁ` of Shimizu's adjoint algebra. -/
 abbrev adjointObj (C : Type u) [Category.{v} C] [Abelian C] [MonoidalCategory C]
     [RightRigidCategory C] [Fintype (SimpleClasses C)] : C := Center.inductionObj (𝟙_ C)
+
 /-- Defining formula for `adjointObj`. -/
 theorem adjointObj_def (C : Type u) [Category.{v} C] [Abelian C] [MonoidalCategory C]
     [RightRigidCategory C] [Fintype (SimpleClasses C)] :
@@ -149,10 +164,13 @@ variable (k : Type w) [Field k] [IsAlgClosed k] (C : Type u) [Category.{v} C] [A
   [∀ X Y : C, FiniteDimensional k (X ⟶ Y)] [Fintype (SimpleClasses C)]
 /-- The central adjoint object `R(𝟙_ C) = (Center.induction k C).obj (𝟙_ C)` in `Center C`. -/
 abbrev adjointCenterObj : Center C := (Center.induction k C).obj (𝟙_ C)
+
 /-- Defining formula for `adjointCenterObj`. -/
 theorem adjointCenterObj_def : adjointCenterObj k C = (Center.induction k C).obj (𝟙_ C) := (rfl)
+
 /-- The underlying object in `C` of `adjointCenterObj k C` is `adjointObj C`. -/
 theorem adjointCenterObj_fst : (adjointCenterObj k C).1 = adjointObj C := (rfl)
+
 private theorem adjointCenterObj_β_hom (Y : C) :
     ((adjointCenterObj k C).2.β Y).hom = Center.inductionβHom k (𝟙_ C) Y :=
   Center.inductionHalfBraiding_β_hom k (𝟙_ C) Y
@@ -177,66 +195,100 @@ variable (k : Type w) [Field k] (C : Type u) [Category.{v} C] [Abelian C] [Linea
   [MonoidalCategory C] [RightRigidCategory C] [Fintype (SimpleClasses C)]
 
 instance instZeroClassFunctions : Zero (ClassFunctions k C) := ⟨⟨0⟩⟩
+
 instance instAddClassFunctions : Add (ClassFunctions k C) := ⟨fun f g ↦ ⟨f.hom + g.hom⟩⟩
+
 instance instNegClassFunctions : Neg (ClassFunctions k C) := ⟨fun f ↦ ⟨-f.hom⟩⟩
+
 instance instSubClassFunctions : Sub (ClassFunctions k C) := ⟨fun f g ↦ ⟨f.hom - g.hom⟩⟩
+
 instance instSMulNatClassFunctions : SMul ℕ (ClassFunctions k C) := ⟨fun n f ↦ ⟨n • f.hom⟩⟩
+
 instance instSMulIntClassFunctions : SMul ℤ (ClassFunctions k C) := ⟨fun n f ↦ ⟨n • f.hom⟩⟩
+
 instance instSMulClassFunctions : SMul k (ClassFunctions k C) := ⟨fun r f ↦ ⟨r • f.hom⟩⟩
+
 @[simp] theorem ClassFunctions.zero_hom : (0 : ClassFunctions k C).hom = 0 := (rfl)
+
 @[simp] theorem ClassFunctions.add_hom (f g : ClassFunctions k C) :
     (f + g).hom = f.hom + g.hom := (rfl)
+
 @[simp] theorem ClassFunctions.neg_hom (f : ClassFunctions k C) : (-f).hom = -f.hom := (rfl)
+
 @[simp] theorem ClassFunctions.sub_hom (f g : ClassFunctions k C) :
     (f - g).hom = f.hom - g.hom := (rfl)
+
 @[simp] theorem ClassFunctions.smul_hom (r : k) (f : ClassFunctions k C) :
     (r • f).hom = r • f.hom := (rfl)
+
 instance instAddCommGroupClassFunctions : AddCommGroup (ClassFunctions k C) :=
   Function.Injective.addCommGroup ClassFunctions.hom (fun _ _ ↦ ClassFunctions.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModuleClassFunctions : Module k (ClassFunctions k C) :=
   Function.Injective.module k ⟨⟨ClassFunctions.hom, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ ClassFunctions.ext) (fun _ _ ↦ rfl)
+
 /-- The tautological `k`-linear equivalence `ClassFunctions k C ≃ₗ[k] (adjointObj C ⟶ 𝟙_ C)`. -/
 def classFunctionsLinearEquiv : ClassFunctions k C ≃ₗ[k] (adjointObj C ⟶ 𝟙_ C) :=
   { toFun := ClassFunctions.hom, invFun := ClassFunctions.mk, left_inv := fun _ ↦ rfl,
     right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem classFunctionsLinearEquiv_apply (f : ClassFunctions k C) :
     classFunctionsLinearEquiv k C f = f.hom := (rfl)
+
 @[simp] theorem classFunctionsLinearEquiv_symm_apply (h : adjointObj C ⟶ 𝟙_ C) :
     (classFunctionsLinearEquiv k C).symm h = ⟨h⟩ := (rfl)
+
 @[simp] theorem ClassFunctions.sum_hom {ι : Type*} (s : Finset ι) (f : ι → ClassFunctions k C) :
     (∑ i ∈ s, f i).hom = ∑ i ∈ s, (f i).hom := map_sum (classFunctionsLinearEquiv k C) f s
 
 instance instZeroCentralElements : Zero (CentralElements k C) := ⟨⟨0⟩⟩
+
 instance instAddCentralElements : Add (CentralElements k C) := ⟨fun a b ↦ ⟨a.hom + b.hom⟩⟩
+
 instance instNegCentralElements : Neg (CentralElements k C) := ⟨fun a ↦ ⟨-a.hom⟩⟩
+
 instance instSubCentralElements : Sub (CentralElements k C) := ⟨fun a b ↦ ⟨a.hom - b.hom⟩⟩
+
 instance instSMulNatCentralElements : SMul ℕ (CentralElements k C) := ⟨fun n a ↦ ⟨n • a.hom⟩⟩
+
 instance instSMulIntCentralElements : SMul ℤ (CentralElements k C) := ⟨fun n a ↦ ⟨n • a.hom⟩⟩
+
 instance instSMulCentralElements : SMul k (CentralElements k C) := ⟨fun r a ↦ ⟨r • a.hom⟩⟩
+
 @[simp] theorem CentralElements.zero_hom : (0 : CentralElements k C).hom = 0 := (rfl)
+
 @[simp] theorem CentralElements.add_hom (a b : CentralElements k C) :
     (a + b).hom = a.hom + b.hom := (rfl)
+
 @[simp] theorem CentralElements.neg_hom (a : CentralElements k C) : (-a).hom = -a.hom := (rfl)
+
 @[simp] theorem CentralElements.sub_hom (a b : CentralElements k C) :
     (a - b).hom = a.hom - b.hom := (rfl)
+
 @[simp] theorem CentralElements.smul_hom (r : k) (a : CentralElements k C) :
     (r • a).hom = r • a.hom := (rfl)
+
 instance instAddCommGroupCentralElements : AddCommGroup (CentralElements k C) :=
   Function.Injective.addCommGroup CentralElements.hom (fun _ _ ↦ CentralElements.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModuleCentralElements : Module k (CentralElements k C) :=
   Function.Injective.module k ⟨⟨CentralElements.hom, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ ↦ CentralElements.ext) (fun _ _ ↦ rfl)
+
 /-- The tautological `k`-linear equivalence `CentralElements k C ≃ₗ[k] (𝟙_ C ⟶ adjointObj C)`. -/
 def centralElementsLinearEquiv : CentralElements k C ≃ₗ[k] (𝟙_ C ⟶ adjointObj C) :=
   { toFun := CentralElements.hom, invFun := CentralElements.mk, left_inv := fun _ ↦ rfl,
     right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem centralElementsLinearEquiv_apply (a : CentralElements k C) :
     centralElementsLinearEquiv k C a = a.hom := (rfl)
+
 @[simp] theorem centralElementsLinearEquiv_symm_apply (h : 𝟙_ C ⟶ adjointObj C) :
     (centralElementsLinearEquiv k C).symm h = ⟨h⟩ := (rfl)
+
 @[simp] theorem CentralElements.sum_hom {ι : Type*} (s : Finset ι) (a : ι → CentralElements k C) :
     (∑ i ∈ s, a i).hom = ∑ i ∈ s, (a i).hom := map_sum (centralElementsLinearEquiv k C) a s
 end LinearStructure
@@ -269,6 +321,7 @@ theorem classFunctionsLinearEquivEnd_apply_asHom (f : ClassFunctions k C) :
     (classFunctionsLinearEquivEnd k C f).asHom =
       Center.inductionUnitApp k (adjointCenterObj k C) ≫ (Center.induction k C).map f.hom :=
   Center.forgetInductionHomLinearEquiv_symm_apply k (adjointCenterObj k C) (𝟙_ C) f.hom
+
 /-- Evaluating `(classFunctionsLinearEquivEnd k C).symm` postcomposes with `ε_{𝟙}`. -/
 theorem classFunctionsLinearEquivEnd_symm_hom (φ : End (adjointCenterObj k C)) :
     ((classFunctionsLinearEquivEnd k C).symm φ).hom =
@@ -277,18 +330,23 @@ theorem classFunctionsLinearEquivEnd_symm_hom (φ : End (adjointCenterObj k C)) 
 
 instance instOneClassFunctions : One (ClassFunctions k C) :=
   ⟨(classFunctionsLinearEquivEnd k C).symm 1⟩
+
 instance instMulClassFunctions : Mul (ClassFunctions k C) :=
   ⟨fun f g ↦ (classFunctionsLinearEquivEnd k C).symm
     (classFunctionsLinearEquivEnd k C f * classFunctionsLinearEquivEnd k C g)⟩
+
 instance instPowNatClassFunctions : Pow (ClassFunctions k C) ℕ :=
   ⟨fun f n ↦ (classFunctionsLinearEquivEnd k C).symm (classFunctionsLinearEquivEnd k C f ^ n)⟩
+
 instance instNatCastClassFunctions : NatCast (ClassFunctions k C) :=
   ⟨fun n ↦ (classFunctionsLinearEquivEnd k C).symm n⟩
+
 instance instIntCastClassFunctions : IntCast (ClassFunctions k C) :=
   ⟨fun n ↦ (classFunctionsLinearEquivEnd k C).symm n⟩
 
 private theorem classFunctionsLinearEquivEnd_one : classFunctionsLinearEquivEnd k C 1 = 1 :=
   (classFunctionsLinearEquivEnd k C).apply_symm_apply 1
+
 private theorem classFunctionsLinearEquivEnd_mul (f g : ClassFunctions k C) :
     classFunctionsLinearEquivEnd k C (f * g) =
       classFunctionsLinearEquivEnd k C f * classFunctionsLinearEquivEnd k C g :=
@@ -297,6 +355,7 @@ private theorem classFunctionsLinearEquivEnd_mul (f g : ClassFunctions k C) :
 @[simp] theorem ClassFunctions.one_hom :
     (1 : ClassFunctions k C).hom = Center.inductionCounitApp (𝟙_ C) :=
   (classFunctionsLinearEquivEnd_symm_hom k C 1).trans (Category.id_comp _)
+
 /-- Convolution multiplication in `ClassFunctions k C` on underlying morphisms. -/
 theorem ClassFunctions.mul_hom (f g : ClassFunctions k C) :
     (f * g).hom =
@@ -319,16 +378,19 @@ instance instRingClassFunctions : Ring (ClassFunctions k C) :=
     (fun _ _ ↦ (classFunctionsLinearEquivEnd k C).apply_symm_apply _)
     (fun _ ↦ (classFunctionsLinearEquivEnd k C).apply_symm_apply _)
     (fun _ ↦ (classFunctionsLinearEquivEnd k C).apply_symm_apply _)
+
 instance instAlgebraClassFunctions : Algebra k (ClassFunctions k C) :=
   Algebra.ofModule
     (fun r f g ↦ (classFunctionsLinearEquivEnd k C).injective <| by
       simp only [classFunctionsLinearEquivEnd_mul, map_smul, smul_mul_assoc])
     (fun r f g ↦ (classFunctionsLinearEquivEnd k C).injective <| by
       simp only [classFunctionsLinearEquivEnd_mul, map_smul, mul_smul_comm])
+
 /-- The canonical `k`-algebra isomorphism `ClassFunctions k C ≃ₐ[k] End (adjointCenterObj k C)`. -/
 def classFunctionsAlgEquivEnd : ClassFunctions k C ≃ₐ[k] End (adjointCenterObj k C) :=
   AlgEquiv.ofLinearEquiv (classFunctionsLinearEquivEnd k C)
     (by exact classFunctionsLinearEquivEnd_one k C) (by exact classFunctionsLinearEquivEnd_mul k C)
+
 @[simp] theorem classFunctionsAlgEquivEnd_toLinearEquiv :
     (classFunctionsAlgEquivEnd k C).toLinearEquiv = classFunctionsLinearEquivEnd k C := (rfl)
 end ClassFunctionsAlgebra
@@ -378,15 +440,18 @@ variable (k : Type w) [Field k] {C : Type u} [Category.{v} C] [Abelian C] [Linea
 private def irredCharComponent (S : SimpleClasses C) : Center.inductionSummand (𝟙_ C) S ⟶ 𝟙_ C :=
   S.repr ◁ (λ_ S.reprᘁ).hom ≫
     @ExactPairing.evaluation C _ _ S.reprᘁ S.repr (pivotalExactPairing S.repr)
+
 /-- The **irreducible character** `χ_S : ClassFunctions k C` of a simple isomorphism class `S`. -/
 def irredChar (S : SimpleClasses C) : ClassFunctions k C where
   hom := biproduct.π (Center.inductionSummand (𝟙_ C)) S ≫ S.repr ◁ (λ_ S.reprᘁ).hom ≫
     @ExactPairing.evaluation C _ _ S.reprᘁ S.repr (pivotalExactPairing S.repr)
+
 /-- Defining formula for `(irredChar k S).hom`. -/
 theorem irredChar_hom (S : SimpleClasses C) :
     (irredChar k S).hom = biproduct.π (Center.inductionSummand (𝟙_ C)) S ≫
       S.repr ◁ (λ_ S.reprᘁ).hom ≫
         @ExactPairing.evaluation C _ _ S.reprᘁ S.repr (pivotalExactPairing S.repr) := (rfl)
+
 private theorem irredChar_hom_eq (S : SimpleClasses C) :
     (irredChar k S).hom =
       biproduct.π (Center.inductionSummand (𝟙_ C)) S ≫ irredCharComponent S := (rfl)
@@ -471,6 +536,7 @@ def irredCharBasis : Module.Basis (SimpleClasses C) k (ClassFunctions k C) :=
         · simp
       exact hf ▸ Submodule.sum_mem _ fun S _ ↦
         Submodule.smul_mem _ _ (Submodule.subset_span ⟨S, rfl⟩))
+
 @[simp] theorem irredCharBasis_apply (S : SimpleClasses C) :
     irredCharBasis k C S = irredChar k S := by unfold irredCharBasis; apply Basis.mk_apply
 
@@ -619,6 +685,7 @@ theorem mul_comm_of_comm_splitK0 (hcomm : ∀ x y : SplitK0.{w'} C, x * y = y * 
 def commRingClassFunctionsOfCommSplitK0 (hcomm : ∀ x y : SplitK0.{w'} C, x * y = y * x) :
     CommRing (ClassFunctions k C) :=
   { instRingClassFunctions k C with mul_comm := mul_comm_of_comm_splitK0 k C hcomm }
+
 /-- Commutative ring structure on `End (adjointCenterObj k C)` when `SplitK0 C` is commutative. -/
 @[instance_reducible]
 def commRingEndAdjointCenterObjOfCommSplitK0 (hcomm : ∀ x y : SplitK0.{w'} C, x * y = y * x) :
@@ -639,14 +706,17 @@ variable (k : Type w) [Field k] {C : Type u} [Category.{v} C] [Abelian C] [Linea
 def centralIdempotent (S : SimpleClasses C) : CentralElements k C where
   hom := Center.inductionUnitComponent (𝟙_ (Center C)) S ≫
     biproduct.ι (Center.inductionSummand (𝟙_ C)) S
+
 /-- Defining formula for `(centralIdempotent k S).hom`. -/
 theorem centralIdempotent_hom (S : SimpleClasses C) :
     (centralIdempotent k S).hom = Center.inductionUnitComponent (𝟙_ (Center C)) S ≫
       biproduct.ι (Center.inductionSummand (𝟙_ C)) S := (rfl)
+
 variable (C) in
 /-- The **idempotent integral** `Λ_C = E_{[𝟙_ C]} : CentralElements k C` of `C`. -/
 def idempotentIntegral [Simple (𝟙_ C)] : CentralElements k C :=
   centralIdempotent k (SimpleClasses.classOf (𝟙_ C))
+
 variable (C) in
 /-- Defining formula for `idempotentIntegral`. -/
 theorem idempotentIntegral_def [Simple (𝟙_ C)] :
@@ -659,6 +729,7 @@ variable (k : Type w) [Field k] [IsAlgClosed k] (C : Type u) [Category.{v} C] [A
   [Fintype (SimpleClasses C)] [Simple (𝟙_ C)] [FiniteDimensional k (𝟙_ C ⟶ 𝟙_ C)]
 /-- The **scaled integral** `Λ̂_C = globalDimScalar k C • Λ_C` of a pivotal fusion category `C`. -/
 def scaledIntegral : CentralElements k C := Center.globalDimScalar k C • idempotentIntegral k C
+
 /-- Defining formula for `scaledIntegral`. -/
 theorem scaledIntegral_def :
     scaledIntegral k C = Center.globalDimScalar k C • idempotentIntegral k C := (rfl)
@@ -737,6 +808,7 @@ def centralIdempotentBasis : Module.Basis (SimpleClasses C) k (CentralElements k
         · simp
       exact ha ▸ Submodule.sum_mem _ fun S _ ↦
         Submodule.smul_mem _ _ (Submodule.subset_span ⟨S, rfl⟩))
+
 omit [IsFiniteSemisimpleCategory C] [Simple (𝟙_ C)] in
 @[simp] theorem centralIdempotentBasis_apply (S : SimpleClasses C) :
     centralIdempotentBasis k C S = centralIdempotent k S := by
@@ -748,14 +820,17 @@ algebra, induced by the lax monoidal structure of `Center.induction k C`. -/
 def adjointMul : adjointObj C ⊗ adjointObj C ⟶ adjointObj C :=
   (Functor.LaxMonoidal.μ (Center.induction k C) (𝟙_ C) (𝟙_ C)).f ≫
     Center.inductionMap (λ_ (𝟙_ C)).hom
+
 variable (C) in
 /-- Defining formula for `adjointMul`. -/
 theorem adjointMul_def :
     adjointMul k C = (Functor.LaxMonoidal.μ (Center.induction k C) (𝟙_ C) (𝟙_ C)).f ≫
       Center.inductionMap (λ_ (𝟙_ C)).hom := (rfl)
+
 variable (C) in
 private def adjointLeftMul (a : CentralElements k C) : adjointObj C ⟶ adjointObj C :=
   (λ_ (adjointObj C)).inv ≫ a.hom ▷ adjointObj C ≫ adjointMul k C
+
 private theorem adjointLeftMul_sum {ι : Type*} (s : Finset ι) (a : ι → CentralElements k C) :
     adjointLeftMul k C (∑ i ∈ s, a i) = ∑ i ∈ s, adjointLeftMul k C (a i) :=
   map_sum ({ toFun := adjointLeftMul k C
@@ -768,15 +843,19 @@ private theorem adjointLeftMul_sum {ι : Type*} (s : Finset ι) (a : ι → Cent
 variable (C) in
 instance instOneCentralElements : One (CentralElements k C) :=
   ⟨⟨(Functor.LaxMonoidal.ε (Center.induction k C)).f⟩⟩
+
 variable (C) in
 instance instMulCentralElements : Mul (CentralElements k C) :=
   ⟨fun a b ↦ ⟨(λ_ (𝟙_ C)).inv ≫ (a.hom ⊗ₘ b.hom) ≫ adjointMul k C⟩⟩
+
 @[simp] theorem CentralElements.one_hom :
     (1 : CentralElements k C).hom = Center.inductionUnitHom (𝟙_ (Center C)) :=
   Center.induction_ε_f k
+
 /-- Convolution multiplication in `CentralElements k C` on underlying morphisms. -/
 theorem CentralElements.mul_hom (a b : CentralElements k C) :
     (a * b).hom = (λ_ (𝟙_ C)).inv ≫ (a.hom ⊗ₘ b.hom) ≫ adjointMul k C := (rfl)
+
 private theorem CentralElements.mul_hom_eq_adjointLeftMul (a b : CentralElements k C) :
     (a * b).hom = b.hom ≫ adjointLeftMul k C a := by
   rw [CentralElements.mul_hom, adjointLeftMul, tensorHom_def']; monoidal
@@ -922,10 +1001,12 @@ private theorem centralElements_smul_mul (r : k) (a b : CentralElements k C) :
     (r • a) * b = r • (a * b) := by
   ext : 1; simp only [CentralElements.mul_hom, CentralElements.smul_hom, tensorHom_def,
     MonoidalLinear.smul_whiskerRight, Linear.smul_comp, Linear.comp_smul]
+
 private theorem centralElements_mul_smul (r : k) (a b : CentralElements k C) :
     a * (r • b) = r • (a * b) := by
   ext : 1; simp only [CentralElements.mul_hom, CentralElements.smul_hom, tensorHom_def,
     MonoidalLinear.whiskerLeft_smul, Linear.smul_comp, Linear.comp_smul]
+
 private def centralMulBilin :
     CentralElements k C →ₗ[k] CentralElements k C →ₗ[k] CentralElements k C :=
   LinearMap.mk₂ k (· * ·)
@@ -975,12 +1056,15 @@ variable (C) in
 instance instPowNatCentralElements : Pow (CentralElements k C) ℕ :=
   ⟨fun a n ↦ (centralIdempotentBasis k C).equivFun.symm
     ((centralIdempotentBasis k C).equivFun a ^ n)⟩
+
 variable (C) in
 instance instNatCastCentralElements : NatCast (CentralElements k C) :=
   ⟨fun n ↦ (centralIdempotentBasis k C).equivFun.symm n⟩
+
 variable (C) in
 instance instIntCastCentralElements : IntCast (CentralElements k C) :=
   ⟨fun n ↦ (centralIdempotentBasis k C).equivFun.symm n⟩
+
 variable (C) in
 instance instCommRingCentralElements : CommRing (CentralElements k C) :=
   Function.Injective.commRing (centralIdempotentBasis k C).equivFun
@@ -991,15 +1075,18 @@ instance instCommRingCentralElements : CommRing (CentralElements k C) :=
     (fun _ _ ↦ (centralIdempotentBasis k C).equivFun.apply_symm_apply _)
     (fun _ ↦ (centralIdempotentBasis k C).equivFun.apply_symm_apply _)
     (fun _ ↦ (centralIdempotentBasis k C).equivFun.apply_symm_apply _)
+
 variable (C) in
 instance instAlgebraCentralElements : Algebra k (CentralElements k C) :=
   Algebra.ofModule (by exact centralElements_smul_mul k) (by exact centralElements_mul_smul k)
+
 variable (C) in
 /-- Coordinate `k`-algebra isomorphism `CentralElements k C ≃ₐ[k] (SimpleClasses C → k)`. -/
 def centralElementsAlgEquivPi : CentralElements k C ≃ₐ[k] (SimpleClasses C → k) :=
   AlgEquiv.ofLinearEquiv (centralIdempotentBasis k C).equivFun
     (by exact centralIdempotentBasis_equivFun_one k)
     (by exact centralIdempotentBasis_equivFun_mul k)
+
 /-- The `S`-th **central character** `ω_S : CentralElements k C →ₐ[k] k`. -/
 def centralElementChar (S : SimpleClasses C) : CentralElements k C →ₐ[k] k :=
   (Pi.evalAlgHom k (fun _ : SimpleClasses C ↦ k) S).comp (centralElementsAlgEquivPi k C).toAlgHom
@@ -1009,11 +1096,13 @@ def centralElementChar (S : SimpleClasses C) : CentralElements k C →ₐ[k] k :
     centralElementChar k S (centralIdempotent k T) = if T = S then 1 else 0 := by
   change (centralIdempotentBasis k C).equivFun (centralIdempotent k T) S = _
   rw [← centralIdempotentBasis_apply k T, Module.Basis.equivFun_self]
+
 /-- Expansion of `a : CentralElements k C` along `centralIdempotent k S`. -/
 theorem eq_sum_centralElementChar_smul (a : CentralElements k C) :
     a = ∑ S : SimpleClasses C, centralElementChar k S a • centralIdempotent k S := by
   simpa [centralElementChar, centralElementsAlgEquivPi] using
     ((centralIdempotentBasis k C).sum_equivFun a).symm
+
 /-- Multiplying `a` by `centralIdempotent k S` scales `centralIdempotent k S` by `ω_S(a)`. -/
 theorem mul_centralIdempotent (a : CentralElements k C) (S : SimpleClasses C) :
     a * centralIdempotent k S = centralElementChar k S a • centralIdempotent k S := by
@@ -1024,10 +1113,12 @@ theorem mul_centralIdempotent (a : CentralElements k C) (S : SimpleClasses C) :
   · intro T _ hTS
     rw [smul_mul_assoc, centralIdempotent_mul]; simp only [hTS, ↓reduceIte, smul_zero]
   · simp
+
 @[simp] theorem idempotentIntegral_mul_self :
     idempotentIntegral k C * idempotentIntegral k C = idempotentIntegral k C := by
   classical
   rw [idempotentIntegral_def, centralIdempotent_mul]; simp only [↓reduceIte]
+
 /-- **Integral absorption**: `a * Λ_C = ω_{[𝟙_ C]}(a) • Λ_C`. -/
 theorem mul_idempotentIntegral (a : CentralElements k C) :
     a * idempotentIntegral k C =
@@ -1057,6 +1148,7 @@ def canonicalPairing : ClassFunctions k C →ₗ[k] CentralElements k C →ₗ[k
     (fun r f a ↦ by
       rw [CentralElements.smul_hom, Linear.smul_comp]
       exact map_smul (endAlgEquivOfSimple k (𝟙_ C)) r (End.of (a.hom ≫ f.hom)))
+
 @[simp] theorem canonicalPairing_apply (f : ClassFunctions k C) (a : CentralElements k C) :
     canonicalPairing k C f a = endAlgEquivOfSimple k (𝟙_ C) (End.of (a.hom ≫ f.hom)) := (rfl)
 end CanonicalPairing
@@ -1079,6 +1171,7 @@ theorem canonicalPairing_irredChar_centralIdempotent [DecidableEq (SimpleClasses
   by_cases h : S = T
   · subst h; simp only [↓reduceIte]
   · simp only [h, Ne.symm h, ↓reduceIte, zero_smul]
+
 omit [MonoidalPreadditive C] [MonoidalLinear k C] [IsFiniteSemisimpleCategory C] in
 /-- In a spherical category, `⟨χ_S, E_T⟩ = δ_{S, T} d_L(S)`. -/
 theorem canonicalPairing_irredChar_centralIdempotent_of_spherical [SphericalCategory C]
@@ -1090,9 +1183,11 @@ theorem canonicalPairing_irredChar_centralIdempotent_of_spherical [SphericalCate
 omit [PivotalCategory C] in
 /-- The **augmentation character** `ε_C = 1 : ClassFunctions k C` of `C`. -/
 def augmentationChar : ClassFunctions k C := 1
+
 omit [PivotalCategory C] in
 /-- Defining formula for `augmentationChar`. -/
 theorem augmentationChar_def : augmentationChar k C = 1 := (rfl)
+
 /-- Pairing with `augmentationChar k C` recovers `centralElementChar k [𝟙_ C]`. -/
 theorem canonicalPairing_augmentationChar (a : CentralElements k C) :
     canonicalPairing k C (augmentationChar k C) a =
@@ -1107,6 +1202,7 @@ theorem canonicalPairing_augmentationChar (a : CentralElements k C) :
   · intro T _ hT; rw [map_smul, canonicalPairing_irredChar_centralIdempotent]
     simp only [Ne.symm hT, ↓reduceIte, smul_zero]
   · simp
+
 /-- Multiplying `a` by `idempotentIntegral k C` scales by `⟨augmentationChar k C, a⟩`. -/
 theorem mul_idempotentIntegral_eq_augmentationChar (a : CentralElements k C) :
     a * idempotentIntegral k C =
@@ -1117,10 +1213,12 @@ theorem mul_idempotentIntegral_eq_augmentationChar (a : CentralElements k C) :
 `λ_C = (globalDimScalar k C)⁻¹ • ∑ S, leftDimScalar k S.repr • irredChar k S`. -/
 def normalizedCointegral : ClassFunctions k C :=
   (Center.globalDimScalar k C)⁻¹ • ∑ S : SimpleClasses C, leftDimScalar k S.repr • irredChar k S
+
 /-- Defining formula for `normalizedCointegral`. -/
 theorem normalizedCointegral_def :
     normalizedCointegral k C = (Center.globalDimScalar k C)⁻¹ •
       ∑ S : SimpleClasses C, leftDimScalar k S.repr • irredChar k S := (rfl)
+
 /-- `(normalizedCointegral k C).hom` coincides with
 `(Center.maschkeRetraction k (𝟙_ (Center C))).f`. -/
 theorem normalizedCointegral_hom_eq_maschkeRetraction_f :
@@ -1148,6 +1246,7 @@ theorem normalizedCointegral_hom_eq_maschkeRetraction_f :
       rw [irredCharComponent]; monoidal
   exact hlhs.trans
     (hcomp.symm.trans (Center.ι_comp_maschkeRetractionAuxHom k (𝟙_ (Center C)) S).symm)
+
 /-- Pairing `normalizedCointegral k C` against `1` gives `1` when `globalDim C ≠ 0`. -/
 theorem canonicalPairing_normalizedCointegral_one (hdim : TauCeti.globalDim C ≠ 0) :
     canonicalPairing k C (normalizedCointegral k C) 1 = 1 := by
@@ -1156,6 +1255,7 @@ theorem canonicalPairing_normalizedCointegral_one (hdim : TauCeti.globalDim C �
   rw [CentralElements.one_hom, normalizedCointegral_hom_eq_maschkeRetraction_f]
   exact (congrArg (· ≫ _) (Center.forgetInductionAdj_unit_app_f k (𝟙_ (Center C)))).symm.trans
     (congrArg Center.Hom.f (Center.unit_comp_maschkeRetraction k hdim (𝟙_ (Center C))))
+
 /-- **Idempotence of the normalized cointegral**: when `globalDim C ≠ 0`, `λ_C * λ_C = λ_C`. -/
 theorem normalizedCointegral_mul_self (hdim : TauCeti.globalDim C ≠ 0) :
     normalizedCointegral k C * normalizedCointegral k C = normalizedCointegral k C := by
@@ -1192,14 +1292,17 @@ def cfRightAction : ClassFunctions k C →ₗ[k] CentralElements k C →ₗ[k] C
       MonoidalPreadditive.add_whiskerRight, Preadditive.add_comp, Preadditive.comp_add])
     (fun r f a ↦ by ext : 1; simp only [CentralElements.smul_hom, ClassFunctions.smul_hom,
       MonoidalLinear.smul_whiskerRight, Linear.smul_comp, Linear.comp_smul])
+
 omit [PivotalCategory C] in
 @[simp] theorem cfRightAction_apply_hom (f : ClassFunctions k C) (a : CentralElements k C) :
     (cfRightAction k C f a).hom =
       (λ_ (adjointObj C)).inv ≫ a.hom ▷ adjointObj C ≫ adjointMul k C ≫ f.hom := (rfl)
+
 omit [PivotalCategory C] in
 @[simp] theorem cfRightAction_one (f : ClassFunctions k C) : cfRightAction k C f 1 = f := by
   ext : 1; rw [cfRightAction_apply_hom, ← Category.assoc _ (adjointMul k C), ← Category.assoc]
   exact (congrArg (· ≫ f.hom) (adjointLeftMul_one k)).trans (Category.id_comp f.hom)
+
 @[simp] theorem cfRightAction_irredChar_centralIdempotent [DecidableEq (SimpleClasses C)]
     (T S : SimpleClasses C) :
     cfRightAction k C (irredChar k T) (centralIdempotent k S) =
@@ -1210,6 +1313,7 @@ omit [PivotalCategory C] in
   · subst h; simp only [↓reduceIte, irredChar_hom_eq, Category.assoc, biproduct.ι_π_self_assoc]
   · simp only [h, ↓reduceIte, ClassFunctions.zero_hom, Category.assoc,
       biproduct.ι_π_ne_assoc _ h, zero_comp, comp_zero]
+
 /-- Acting on `normalizedCointegral k C` by `centralIdempotent k S` yields
 `(leftDimScalar k S.repr / globalDimScalar k C) • irredChar k S`. -/
 theorem cfRightAction_normalizedCointegral_centralIdempotent (S : SimpleClasses C) :
@@ -1234,11 +1338,13 @@ private def dualPiAlgEquiv : (SimpleClasses C → k) ≃ₐ[k] (SimpleClasses C 
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
+
 omit [PivotalCategory C] in
 /-- The involutive **categorical antipode** `centralAntipode k C` on `CentralElements k C`. -/
 def centralAntipode : CentralElements k C ≃ₐ[k] CentralElements k C :=
   (centralElementsAlgEquivPi k C).trans
     ((dualPiAlgEquiv k C).trans (centralElementsAlgEquivPi k C).symm)
+
 omit [PivotalCategory C] in
 @[simp] theorem centralAntipode_centralIdempotent (S : SimpleClasses C) :
     centralAntipode k C (centralIdempotent k S) = centralIdempotent k S.dual := by
@@ -1254,9 +1360,11 @@ omit [PivotalCategory C] in
   have hiff : (S = T.dual) ↔ (S.dual = T) :=
     ⟨fun h ↦ by rw [h, SimpleClasses.dual_dual], fun h ↦ by rw [← h, SimpleClasses.dual_dual]⟩
   simp only [hiff]
+
 omit [PivotalCategory C] in
 @[simp] theorem centralAntipode_symm : (centralAntipode k C).symm = centralAntipode k C :=
   AlgEquiv.ext fun _ ↦ rfl
+
 omit [PivotalCategory C] in
 @[simp] theorem centralAntipode_apply_apply (a : CentralElements k C) :
     centralAntipode k C (centralAntipode k C a) = a := by
@@ -1265,15 +1373,18 @@ omit [PivotalCategory C] in
 /-- **Shimizu's Fourier map** `F_C(a) = λ_C leftharpoonup S(a)`. -/
 def shimizuFourierMap : CentralElements k C →ₗ[k] ClassFunctions k C :=
   (cfRightAction k C (normalizedCointegral k C)).comp (centralAntipode k C).toLinearMap
+
 @[simp] theorem shimizuFourierMap_apply (a : CentralElements k C) :
     shimizuFourierMap k C a =
       cfRightAction k C (normalizedCointegral k C) (centralAntipode k C a) := (rfl)
+
 /-- Action of `shimizuFourierMap` on `centralIdempotent k S`. -/
 theorem shimizuFourierMap_centralIdempotent (S : SimpleClasses C) :
     shimizuFourierMap k C (centralIdempotent k S) =
       (rightDimScalar k S.repr / Center.globalDimScalar k C) • irredChar k S.dual := by
   rw [shimizuFourierMap_apply, centralAntipode_centralIdempotent,
     cfRightAction_normalizedCointegral_centralIdempotent, leftDimScalar_dual_repr]
+
 /-- Action of `shimizuFourierMap` on `centralIdempotent k S.dual`. -/
 theorem shimizuFourierMap_centralIdempotent_dual (S : SimpleClasses C) :
     shimizuFourierMap k C (centralIdempotent k S.dual) =
@@ -1284,6 +1395,7 @@ theorem shimizuFourierMap_centralIdempotent_dual (S : SimpleClasses C) :
 private def shimizuFourierInvMap : ClassFunctions k C →ₗ[k] CentralElements k C :=
   (irredCharBasis k C).constr k fun S ↦
     (Center.globalDimScalar k C / leftDimScalar k S.repr) • centralIdempotent k S.dual
+
 /-- **Shimizu's categorical Fourier transform**: when `globalDim C ≠ 0`, `shimizuFourierMap k C` is
 a `k`-linear isomorphism `CentralElements k C ≃ₗ[k] ClassFunctions k C`. -/
 def shimizuFourier (hdim : TauCeti.globalDim C ≠ 0) :
@@ -1304,8 +1416,10 @@ def shimizuFourier (hdim : TauCeti.globalDim C ≠ 0) :
         ← irredCharBasis_apply k S.dual, Module.Basis.constr_basis, leftDimScalar_dual_repr,
         SimpleClasses.dual_dual, smul_smul, div_mul_div_cancel₀ hgd,
         div_self (rightDimScalar_ne_zero_of_simple k S.repr), one_smul])
+
 @[simp] theorem shimizuFourier_apply (hdim : TauCeti.globalDim C ≠ 0) (a : CentralElements k C) :
     shimizuFourier k C hdim a = shimizuFourierMap k C a := (rfl)
+
 /-- Inverse of `shimizuFourier` on irreducible characters `irredChar k S`. -/
 @[simp] theorem shimizuFourier_symm_irredChar (hdim : TauCeti.globalDim C ≠ 0)
     (S : SimpleClasses C) :
@@ -1316,6 +1430,7 @@ def shimizuFourier (hdim : TauCeti.globalDim C ≠ 0) :
     shimizuFourierMap_centralIdempotent_dual, smul_smul,
     div_mul_div_cancel₀ (leftDimScalar_ne_zero_of_simple k S.repr),
     div_self ((Center.globalDimScalar_ne_zero_iff k C).2 hdim), one_smul]
+
 /-- `shimizuFourier` sends the scaled integral `scaledIntegral k C` to `1 : ClassFunctions k C`. -/
 theorem shimizuFourier_scaledIntegral (hdim : TauCeti.globalDim C ≠ 0) :
     shimizuFourier k C hdim (scaledIntegral k C) = 1 := by

@@ -66,12 +66,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 $\hat{x} \in T(x)$ implies $\langle \hat{y}, y - x \rangle \ge 0$ for all $\hat{y} \in T(y)$. -/
 def IsSetPseudoMonotone (T : H → Set H) : Prop :=
   ∀ ⦃x y : H⦄, (∃ xHat ∈ T x, 0 ≤ ⟪xHat, y - x⟫_ℝ) → ∀ ⦃yHat : H⦄, yHat ∈ T y → 0 ≤ ⟪yHat, y - x⟫_ℝ
+
 theorem isSetPseudoMonotone_def (T : H → Set H) :
     IsSetPseudoMonotone T ↔ ∀ ⦃x y : H⦄, (∃ xHat ∈ T x, 0 ≤ ⟪xHat, y - x⟫_ℝ) →
       ∀ ⦃yHat : H⦄, yHat ∈ T y → 0 ≤ ⟪yHat, y - x⟫_ℝ := Iff.rfl
+
 @[simp, grind =] theorem isSetPseudoMonotone_iff {T : H → Set H} :
     IsSetPseudoMonotone T ↔ ∀ ⦃x y : H⦄, (∃ xHat ∈ T x, 0 ≤ ⟪xHat, y - x⟫_ℝ) →
       ∀ ⦃yHat : H⦄, yHat ∈ T y → 0 ≤ ⟪yHat, y - x⟫_ℝ := Iff.rfl
+
 /-- Every set-valued monotone operator is set-valued pseudo-monotone. -/
 theorem IsSetMonotone.isSetPseudoMonotone {T : H → Set H} (hT : IsSetMonotone T) :
     IsSetPseudoMonotone T := by
@@ -79,6 +82,7 @@ theorem IsSetMonotone.isSetPseudoMonotone {T : H → Set H} (hT : IsSetMonotone 
   have hmono : 0 ≤ ⟪y - x, yHat - xHat⟫_ℝ := hT hyHat hxHat
   rw [inner_sub_right, real_inner_comm yHat (y - x), real_inner_comm xHat (y - x)] at hmono
   linarith
+
 /-- Nonnegative scalar multiplication preserves set-valued pseudo-monotonicity. -/
 theorem IsSetPseudoMonotone.opSmul {T : H → Set H} (hT : IsSetPseudoMonotone T) {c : ℝ}
     (hc : 0 ≤ c) : IsSetPseudoMonotone (MonotoneOperator.opSmul c T) := by
@@ -86,17 +90,20 @@ theorem IsSetPseudoMonotone.opSmul {T : H → Set H} (hT : IsSetPseudoMonotone T
   rcases hc.eq_or_lt with rfl | hpos; · simp
   rw [real_inner_smul_left] at hx_in ⊢
   exact mul_nonneg hpos.le (hT ⟨u, hu, nonneg_of_mul_nonneg_right hx_in hpos⟩ hv)
+
 /-- Argument shifting preserves set-valued pseudo-monotonicity. -/
 theorem IsSetPseudoMonotone.shiftArgOp {T : H → Set H} (hT : IsSetPseudoMonotone T) (z : H) :
     IsSetPseudoMonotone (MonotoneOperator.shiftArgOp T z) := by
   rintro x y ⟨xHat, hxHat, hx_in⟩ yHat hyHat
   rw [mem_shiftArgOp_iff] at hxHat hyHat; rw [← add_sub_add_right_eq_sub y x z] at hx_in ⊢
   exact hT ⟨xHat, hxHat, hx_in⟩ hyHat
+
 /-- `ofFun F` is set-valued pseudo-monotone iff $F$ is pseudo-monotone on `Set.univ`. -/
 theorem isSetPseudoMonotone_ofFun_iff {F : H → H} :
     IsSetPseudoMonotone (ofFun F) ↔ GameTheory.IsPseudoMonotoneOperatorOn Set.univ F := by
   simp only [isSetPseudoMonotone_iff, mem_ofFun_iff, exists_eq_left, forall_eq,
     GameTheory.isPseudoMonotoneOperatorOn_iff, Set.mem_univ, forall_const]
+
 /-- If $F : H \to H$ is pseudo-monotone on $D \subseteq H$, then $F + N_D$ is set-valued
 pseudo-monotone on $H$. -/
 theorem isSetPseudoMonotone_opAdd_convexNormalCone_of_isPseudoMonotoneOperatorOn {D : Set H}
@@ -115,24 +122,30 @@ theorem isSetPseudoMonotone_opAdd_convexNormalCone_of_isPseudoMonotoneOperatorOn
 $Z \subseteq H$ for $(w, \hat{w}) \in \mathrm{gra}(T)$. -/
 def SatisfiesWeakMintyOn (ρ : ℝ) (Z : Set H) (T : H → Set H) : Prop :=
   ∀ ⦃z : H⦄, z ∈ Z → ∀ ⦃w wHat : H⦄, wHat ∈ T w → -ρ * ‖wHat‖ ^ 2 ≤ ⟪wHat, w - z⟫_ℝ
+
 theorem satisfiesWeakMintyOn_def (ρ : ℝ) (Z : Set H) (T : H → Set H) :
     SatisfiesWeakMintyOn ρ Z T ↔
       ∀ ⦃z : H⦄, z ∈ Z → ∀ ⦃w wHat : H⦄, wHat ∈ T w → -ρ * ‖wHat‖ ^ 2 ≤ ⟪wHat, w - z⟫_ℝ := Iff.rfl
+
 @[simp, grind =] theorem satisfiesWeakMintyOn_iff {ρ : ℝ} {Z : Set H} {T : H → Set H} :
     SatisfiesWeakMintyOn ρ Z T ↔
       ∀ ⦃z : H⦄, z ∈ Z → ∀ ⦃w wHat : H⦄, wHat ∈ T w → -ρ * ‖wHat‖ ^ 2 ≤ ⟪wHat, w - z⟫_ℝ := Iff.rfl
+
 /-- Every set-valued pseudo-monotone operator satisfies $0$-weak Minty on $\mathrm{zer}(T)$. -/
 theorem IsSetPseudoMonotone.satisfiesWeakMintyOn_zeroSet {T : H → Set H}
     (hT : IsSetPseudoMonotone T) : SatisfiesWeakMintyOn 0 (zeroSet T) T :=
   fun _ hz _ _ hwHat ↦ by simpa using hT ⟨0, mem_zeroSet_iff.mp hz, by simp⟩ hwHat
+
 /-- Every set-valued monotone operator satisfies $0$-weak Minty on $\mathrm{zer}(T)$. -/
 theorem IsSetMonotone.satisfiesWeakMintyOn_zeroSet {T : H → Set H} (hT : IsSetMonotone T) :
     SatisfiesWeakMintyOn 0 (zeroSet T) T := hT.isSetPseudoMonotone.satisfiesWeakMintyOn_zeroSet
+
 /-- Monotonicity of `SatisfiesWeakMintyOn` in $\rho$. -/
 theorem SatisfiesWeakMintyOn.mono_rho {ρ₁ ρ₂ : ℝ} {Z : Set H} {T : H → Set H}
     (h : SatisfiesWeakMintyOn ρ₁ Z T) (hρ : ρ₁ ≤ ρ₂) : SatisfiesWeakMintyOn ρ₂ Z T :=
   fun _ hz _ _ hwHat ↦
     (mul_le_mul_of_nonneg_right (neg_le_neg hρ) (sq_nonneg _)).trans (h hz hwHat)
+
 /-- Restricting the reference set $Z$ preserves `SatisfiesWeakMintyOn`. -/
 theorem SatisfiesWeakMintyOn.mono_set {ρ : ℝ} {Z₁ Z₂ : Set H} {T : H → Set H}
     (h : SatisfiesWeakMintyOn ρ Z₂ T) (hZ : Z₁ ⊆ Z₂) : SatisfiesWeakMintyOn ρ Z₁ T :=
@@ -143,9 +156,11 @@ $(\nu / 2) \|x - y\|^q \le \langle \hat{x} - \hat{y}, x - y \rangle$ on $\mathrm
 def IsPowerUniformlyMonotone (q ν : ℝ) (T : H → Set H) : Prop :=
   1 ≤ q ∧ 0 < ν ∧ ∀ ⦃x y xHat yHat : H⦄, xHat ∈ T x → yHat ∈ T y →
     (ν / 2) * ‖x - y‖ ^ q ≤ ⟪xHat - yHat, x - y⟫_ℝ
+
 theorem isPowerUniformlyMonotone_def (q ν : ℝ) (T : H → Set H) :
     IsPowerUniformlyMonotone q ν T ↔ 1 ≤ q ∧ 0 < ν ∧ ∀ ⦃x y xHat yHat : H⦄,
       xHat ∈ T x → yHat ∈ T y → (ν / 2) * ‖x - y‖ ^ q ≤ ⟪xHat - yHat, x - y⟫_ℝ := Iff.rfl
+
 @[simp, grind =] theorem isPowerUniformlyMonotone_iff {q ν : ℝ} {T : H → Set H} :
     IsPowerUniformlyMonotone q ν T ↔ 1 ≤ q ∧ 0 < ν ∧ ∀ ⦃x y xHat yHat : H⦄,
       xHat ∈ T x → yHat ∈ T y → (ν / 2) * ‖x - y‖ ^ q ≤ ⟪xHat - yHat, x - y⟫_ℝ := Iff.rfl
@@ -156,30 +171,36 @@ $\langle \hat{x}, y - x \rangle \ge 0 \implies (\nu / 2) \|x - y\|^q \le \langle
 def IsPowerUniformlyPseudoMonotone (q ν : ℝ) (T : H → Set H) : Prop :=
   1 ≤ q ∧ 0 < ν ∧ ∀ ⦃x y xHat yHat : H⦄, xHat ∈ T x → yHat ∈ T y →
     0 ≤ ⟪xHat, y - x⟫_ℝ → (ν / 2) * ‖x - y‖ ^ q ≤ ⟪yHat, y - x⟫_ℝ
+
 theorem isPowerUniformlyPseudoMonotone_def (q ν : ℝ) (T : H → Set H) :
     IsPowerUniformlyPseudoMonotone q ν T ↔ 1 ≤ q ∧ 0 < ν ∧ ∀ ⦃x y xHat yHat : H⦄,
       xHat ∈ T x → yHat ∈ T y → 0 ≤ ⟪xHat, y - x⟫_ℝ → (ν / 2) * ‖x - y‖ ^ q ≤ ⟪yHat, y - x⟫_ℝ :=
   Iff.rfl
+
 @[simp, grind =] theorem isPowerUniformlyPseudoMonotone_iff {q ν : ℝ} {T : H → Set H} :
     IsPowerUniformlyPseudoMonotone q ν T ↔ 1 ≤ q ∧ 0 < ν ∧ ∀ ⦃x y xHat yHat : H⦄,
       xHat ∈ T x → yHat ∈ T y → 0 ≤ ⟪xHat, y - x⟫_ℝ → (ν / 2) * ‖x - y‖ ^ q ≤ ⟪yHat, y - x⟫_ℝ :=
   Iff.rfl
+
 /-- Every $(q, \nu)$-power-uniformly monotone operator is set-valued monotone. -/
 theorem IsPowerUniformlyMonotone.isSetMonotone {q ν : ℝ} {T : H → Set H}
     (hT : IsPowerUniformlyMonotone q ν T) : IsSetMonotone T := fun _ _ _ _ hu hv ↦ by
   rw [real_inner_comm]
   exact (mul_nonneg (half_pos hT.2.1).le (Real.rpow_nonneg (norm_nonneg _) q)).trans (hT.2.2 hu hv)
+
 /-- $(q, \nu)$-power-uniform monotonicity implies $(q, \nu)$-power-uniform pseudo-monotonicity. -/
 theorem IsPowerUniformlyMonotone.isPowerUniformlyPseudoMonotone {q ν : ℝ} {T : H → Set H}
     (hT : IsPowerUniformlyMonotone q ν T) : IsPowerUniformlyPseudoMonotone q ν T := by
   refine ⟨hT.1, hT.2.1, fun x y xHat yHat hxHat hyHat hx_in ↦ ?_⟩
   have hmono := hT.2.2 hyHat hxHat; rw [norm_sub_rev, inner_sub_left] at hmono; linarith
+
 /-- Every $(q, \nu)$-power-uniformly pseudo-monotone operator is set-valued pseudo-monotone. -/
 theorem IsPowerUniformlyPseudoMonotone.isSetPseudoMonotone {q ν : ℝ} {T : H → Set H}
     (hT : IsPowerUniformlyPseudoMonotone q ν T) : IsSetPseudoMonotone T :=
   fun _ _ ⟨_, hxHat, hx_in⟩ _ hyHat ↦
     (mul_nonneg (half_pos hT.2.1).le (Real.rpow_nonneg (norm_nonneg _) q)).trans
       (hT.2.2 hxHat hyHat hx_in)
+
 /-- For $\nu > 0$, $(2, \nu)$-power-uniform monotonicity coincides with $(\nu / 2)$-strong
 monotonicity. -/
 theorem isPowerUniformlyMonotone_two_iff_isSetStronglyMonotone {ν : ℝ} (hν : 0 < ν)
@@ -188,6 +209,7 @@ theorem isPowerUniformlyMonotone_two_iff_isSetStronglyMonotone {ν : ℝ} (hν :
     show (1 : ℝ) ≤ 2 by norm_num, Real.rpow_two]
   exact forall₄_congr fun _ _ _ _ ↦ imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ by
     rw [real_inner_comm]
+
 /-- **Zălinescu's power-uniform subdifferential bridge** for modulus $t \mapsto (\nu / 4)|t|^q$. -/
 theorem isPowerUniformlyMonotone_subdifferential_of_isUniformlyConvexWith_rpow {q ν : ℝ}
     (hq : 1 ≤ q) (hν : 0 < ν) {f : H → EReal}
@@ -212,22 +234,27 @@ $\nu \|w - z\|^q \le \langle \hat{w}, w - z \rangle$ for $z \in Z$ and $(w, \hat
 \mathrm{gra}(T)$. -/
 def SatisfiesStarPowerMonotoneOn (q ν : ℝ) (Z : Set H) (T : H → Set H) : Prop :=
   1 ≤ q ∧ 0 < ν ∧ ∀ ⦃z : H⦄, z ∈ Z → ∀ ⦃w wHat : H⦄, wHat ∈ T w → ν * ‖w - z‖ ^ q ≤ ⟪wHat, w - z⟫_ℝ
+
 theorem satisfiesStarPowerMonotoneOn_def (q ν : ℝ) (Z : Set H) (T : H → Set H) :
     SatisfiesStarPowerMonotoneOn q ν Z T ↔ 1 ≤ q ∧ 0 < ν ∧
       ∀ ⦃z : H⦄, z ∈ Z → ∀ ⦃w wHat : H⦄, wHat ∈ T w → ν * ‖w - z‖ ^ q ≤ ⟪wHat, w - z⟫_ℝ := Iff.rfl
+
 @[simp, grind =] theorem satisfiesStarPowerMonotoneOn_iff {q ν : ℝ} {Z : Set H} {T : H → Set H} :
     SatisfiesStarPowerMonotoneOn q ν Z T ↔ 1 ≤ q ∧ 0 < ν ∧
       ∀ ⦃z : H⦄, z ∈ Z → ∀ ⦃w wHat : H⦄, wHat ∈ T w → ν * ‖w - z‖ ^ q ≤ ⟪wHat, w - z⟫_ℝ := Iff.rfl
+
 /-- Decreasing the positive modulus $\nu$ preserves `SatisfiesStarPowerMonotoneOn`. -/
 theorem SatisfiesStarPowerMonotoneOn.mono_nu {q ν₁ ν₂ : ℝ} {Z : Set H} {T : H → Set H}
     (h : SatisfiesStarPowerMonotoneOn q ν₂ Z T) (hν₁ : 0 < ν₁) (hν : ν₁ ≤ ν₂) :
     SatisfiesStarPowerMonotoneOn q ν₁ Z T :=
   ⟨h.1, hν₁, fun _ hz _ _ hwHat ↦
     (mul_le_mul_of_nonneg_right hν (Real.rpow_nonneg (norm_nonneg _) q)).trans (h.2.2 hz hwHat)⟩
+
 /-- Restricting the anchor set $Z$ preserves `SatisfiesStarPowerMonotoneOn`. -/
 theorem SatisfiesStarPowerMonotoneOn.mono_set {q ν : ℝ} {Z₁ Z₂ : Set H} {T : H → Set H}
     (h : SatisfiesStarPowerMonotoneOn q ν Z₂ T) (hZ : Z₁ ⊆ Z₂) :
     SatisfiesStarPowerMonotoneOn q ν Z₁ T := ⟨h.1, h.2.1, fun _ hz ↦ h.2.2 (hZ hz)⟩
+
 /-- $(q, \nu)$-power-uniform pseudo-monotonicity implies $(q, \nu / 2)$-star-power monotonicity on
 $\mathrm{zer}(T)$. -/
 theorem IsPowerUniformlyPseudoMonotone.satisfiesStarPowerMonotoneOn_zeroSet {q ν : ℝ}
@@ -235,17 +262,20 @@ theorem IsPowerUniformlyPseudoMonotone.satisfiesStarPowerMonotoneOn_zeroSet {q �
     SatisfiesStarPowerMonotoneOn q (ν / 2) (zeroSet T) T :=
   ⟨hT.1, half_pos hT.2.1, fun _ hz _ _ hwHat ↦ by
     rw [norm_sub_rev]; exact hT.2.2 (mem_zeroSet_iff.mp hz) hwHat (by simp)⟩
+
 /-- Star-power monotonicity on $Z$ implies $0$-weak Minty on $Z$. -/
 theorem SatisfiesStarPowerMonotoneOn.satisfiesWeakMintyOn_zero {q ν : ℝ} {Z : Set H}
     {T : H → Set H} (h : SatisfiesStarPowerMonotoneOn q ν Z T) : SatisfiesWeakMintyOn 0 Z T :=
   fun _ hz _ _ hwHat ↦ by
     simpa using (mul_nonneg h.2.1.le (Real.rpow_nonneg (norm_nonneg _) q)).trans (h.2.2 hz hwHat)
+
 /-- Star-power monotonicity on $\mathrm{zer}(T)$ forces $\mathrm{zer}(T)$ to be a subsingleton. -/
 theorem SatisfiesStarPowerMonotoneOn.subsingleton_zeroSet {q ν : ℝ} {T : H → Set H}
     (h : SatisfiesStarPowerMonotoneOn q ν (zeroSet T) T) : (zeroSet T).Subsingleton := by
   intro z₁ hz₁ z₂ hz₂; by_contra hne
   have hle : ν * ‖z₂ - z₁‖ ^ q ≤ 0 := by simpa using h.2.2 hz₁ (mem_zeroSet_iff.mp hz₂)
   linarith [mul_pos h.2.1 (Real.rpow_pos_of_pos (norm_sub_pos_iff.mpr (Ne.symm hne)) q)]
+
 /-- Every $(q, \nu)$-power-uniformly pseudo-monotone operator has at most one zero. -/
 theorem IsPowerUniformlyPseudoMonotone.subsingleton_zeroSet {q ν : ℝ} {T : H → Set H}
     (hT : IsPowerUniformlyPseudoMonotone q ν T) : (zeroSet T).Subsingleton :=
@@ -262,12 +292,15 @@ $\langle \mathrm{grad}(x), w - x \rangle \ge 0 \implies f(x) \le f(w)$ for all $
 def IsPseudoConvexWithGradOn (f : H → ℝ) (grad : H → H) (Z : Set H) : Prop :=
   (∀ x ∈ Z, HasFDerivAt f (innerSL ℝ (grad x)) x) ∧
     ∀ ⦃x : H⦄, x ∈ Z → ∀ ⦃w : H⦄, w ∈ Z → 0 ≤ ⟪grad x, w - x⟫_ℝ → f x ≤ f w
+
 theorem isPseudoConvexWithGradOn_def (f : H → ℝ) (grad : H → H) (Z : Set H) :
     IsPseudoConvexWithGradOn f grad Z ↔ (∀ x ∈ Z, HasFDerivAt f (innerSL ℝ (grad x)) x) ∧
       ∀ ⦃x : H⦄, x ∈ Z → ∀ ⦃w : H⦄, w ∈ Z → 0 ≤ ⟪grad x, w - x⟫_ℝ → f x ≤ f w := Iff.rfl
+
 @[simp, grind =] theorem isPseudoConvexWithGradOn_iff {f : H → ℝ} {grad : H → H} {Z : Set H} :
     IsPseudoConvexWithGradOn f grad Z ↔ (∀ x ∈ Z, HasFDerivAt f (innerSL ℝ (grad x)) x) ∧
       ∀ ⦃x : H⦄, x ∈ Z → ∀ ⦃w : H⦄, w ∈ Z → 0 ≤ ⟪grad x, w - x⟫_ℝ → f x ≤ f w := Iff.rfl
+
 /-- Pseudo-convexity with gradient passes to subsets. -/
 theorem IsPseudoConvexWithGradOn.subset {f : H → ℝ} {grad : H → H} {Z Z' : Set H}
     (hf : IsPseudoConvexWithGradOn f grad Z) (hsub : Z' ⊆ Z) : IsPseudoConvexWithGradOn f grad Z' :=
@@ -298,10 +331,12 @@ theorem IsPseudoConvexWithGradOn.of_convexOn {f : H → ℝ} {grad : H → H} {Z
   refine ⟨hderiv, fun x hx w hw hpos ↦ ?_⟩
   have hsub := convexOn_add_fderiv_le hf hx hw (hderiv x hx)
   simp only [innerSL_apply_apply] at hsub; linarith
+
 /-- Any variational-inequality solution $x \in Z$ globally minimizes a pseudo-convex $f$ on $Z$. -/
 theorem IsPseudoConvexWithGradOn.isMinOn_of_variational_ineq {f : H → ℝ} {grad : H → H}
     {Z : Set H} (hf : IsPseudoConvexWithGradOn f grad Z) {x : H} (hx : x ∈ Z)
     (hvi : ∀ w ∈ Z, 0 ≤ ⟪grad x, w - x⟫_ℝ) : IsMinOn f Z x := fun w hw ↦ hf.2 hx hw (hvi w hw)
+
 /-- Any stationary point $x \in Z$ ($\mathrm{grad}(x) = 0$) globally minimizes $f$ on $Z$. -/
 theorem IsPseudoConvexWithGradOn.isMinOn_of_grad_eq_zero {f : H → ℝ} {grad : H → H}
     {Z : Set H} (hf : IsPseudoConvexWithGradOn f grad Z) {x : H} (hx : x ∈ Z)
@@ -361,6 +396,7 @@ theorem IsPseudoConvexWithGradOn.isSetPseudoMonotone_opAdd_convexNormalCone {f :
     IsSetPseudoMonotone (opAdd (ofFun grad) (VariationalAnalysis.convexNormalCone D)) :=
   isSetPseudoMonotone_opAdd_convexNormalCone_of_isPseudoMonotoneOperatorOn
     (hf.isPseudoMonotoneOperatorOn hD)
+
 /-- Global Karamardian–Schaible specialization on `Set.univ`. -/
 theorem IsPseudoConvexWithGradOn.isSetPseudoMonotone_ofFun {f : H → ℝ} {grad : H → H}
     (hf : IsPseudoConvexWithGradOn f grad Set.univ) : IsSetPseudoMonotone (ofFun grad) :=
@@ -430,9 +466,11 @@ $\tilde{r}(y) := \inf_{w \in \mathrm{dom}(h_2)} \bigl(\mathrm{toReal}(h_2(w)) + 
 of $h_2 : E \to \overline{\mathbb{R}}$. -/
 noncomputable def domainLipschitzExt (Lh : ℝ) (h₂ : E → EReal) (y : E) : ℝ :=
   sInf ((fun w ↦ (h₂ w).toReal + Lh * ‖y - w‖) '' {w | h₂ w ≠ ⊤})
+
 theorem domainLipschitzExt_def (Lh : ℝ) (h₂ : E → EReal) (y : E) :
     domainLipschitzExt Lh h₂ y =
       sInf ((fun w ↦ (h₂ w).toReal + Lh * ‖y - w‖) '' {w | h₂ w ≠ ⊤}) := rfl
+
 @[simp, grind =] theorem domainLipschitzExt_apply (Lh : ℝ) (h₂ : E → EReal) (y : E) :
     domainLipschitzExt Lh h₂ y =
       sInf ((fun w ↦ (h₂ w).toReal + Lh * ‖y - w‖) '' {w | h₂ w ≠ ⊤}) := rfl
@@ -792,7 +830,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The radial map $x \mapsto (2 / \|x\| - 1) x$ separating pseudo-monotonicity from monotonicity
 on the punctured closed unit ball of any nontrivial real inner product space. -/
 noncomputable def radialPseudoMonotoneMap (x : H) : H := (2 / ‖x‖ - 1) • x
+
 theorem radialPseudoMonotoneMap_def (x : H) : radialPseudoMonotoneMap x = (2 / ‖x‖ - 1) • x := rfl
+
 @[simp, grind =] theorem radialPseudoMonotoneMap_apply (x : H) :
     radialPseudoMonotoneMap x = (2 / ‖x‖ - 1) • x := rfl
 
@@ -848,11 +888,13 @@ theorem norm_sub_sq_le_inner_radialPseudoMonotoneMap
     (hpos : 0 ≤ ⟪radialPseudoMonotoneMap x, y - x⟫_ℝ) :
     ‖y - x‖ ^ 2 ≤ ⟪radialPseudoMonotoneMap y, y - x⟫_ℝ :=
   norm_sub_sq_le_inner_radialPseudoMonotoneMap_closedBall hx.1 hy.1 hpos
+
 /-- `radialPseudoMonotoneMap` is pseudo-monotone on $B(0, 1) \setminus \{0\}$. -/
 theorem isPseudoMonotoneOperatorOn_radialPseudoMonotoneMap :
     GameTheory.IsPseudoMonotoneOperatorOn (Metric.closedBall (0 : H) 1 \ {0})
       radialPseudoMonotoneMap :=
   fun _ hx _ hy hpos ↦ (sq_nonneg _).trans (norm_sub_sq_le_inner_radialPseudoMonotoneMap hx hy hpos)
+
 /-- On any nontrivial $H$, there exist $y, w \in B(0, 1) \setminus \{0\}$ with
 $\langle F(y) - F(w), y - w \rangle = -1 / 4$. -/
 theorem exists_inner_radialPseudoMonotoneMap_sub_eq_neg_quarter [Nontrivial H] :
@@ -879,6 +921,7 @@ theorem exists_inner_radialPseudoMonotoneMap_sub_eq_neg_quarter [Nontrivial H] :
     show e - w = (1 / 2 : ℝ) • e by dsimp only [w]; module,
     real_inner_smul_left, real_inner_smul_right, real_inner_self_eq_norm_sq, he_norm]
   norm_num
+
 /-- On any nontrivial $H$, `radialPseudoMonotoneMap` is not monotone on
 $B(0, 1) \setminus \{0\}$. -/
 theorem not_isMonotoneOperatorOn_radialPseudoMonotoneMap [Nontrivial H] :
@@ -887,6 +930,7 @@ theorem not_isMonotoneOperatorOn_radialPseudoMonotoneMap [Nontrivial H] :
   intro hmono
   obtain ⟨y, hy, w, hw, heq⟩ := exists_inner_radialPseudoMonotoneMap_sub_eq_neg_quarter (H := H)
   linarith [(GameTheory.isMonotoneOperatorOn_iff.mp hmono) y hy w hw]
+
 /-- `ofFun radialPseudoMonotoneMap + N_{B(0, 1)}` is $(2, 2)$-power-uniformly pseudo-monotone. -/
 theorem isPowerUniformlyPseudoMonotone_opAdd_normalCone_radialPseudoMonotoneMap :
     IsPowerUniformlyPseudoMonotone 2 2
@@ -902,6 +946,7 @@ theorem isPowerUniformlyPseudoMonotone_opAdd_normalCone_radialPseudoMonotoneMap 
   have hny_nn : 0 ≤ ⟪ny, y - x⟫_ℝ := by
     rw [show y - x = -(x - y) by abel, inner_neg_right]; linarith [hny.2 x hnx.1]
   rw [Real.rpow_two, norm_sub_rev, inner_add_left]; linarith
+
 /-- On any nontrivial $H$, `ofFun radialPseudoMonotoneMap + N_{B(0, 1)}` is not set-monotone. -/
 theorem not_isSetMonotone_opAdd_normalCone_radialPseudoMonotoneMap [Nontrivial H] :
     ¬ IsSetMonotone

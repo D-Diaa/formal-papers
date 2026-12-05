@@ -504,12 +504,16 @@ noncomputable abbrev divisibilityLattice (k : ℤ) : IntegralLattice ((Fin 2 →
 
 private noncomputable def divInl (k : ℤ) : hyperbolicPlane →ₗ[ℤ] divisibilityLattice k :=
   orthogonalSumInl hyperbolicPlane (rankOne (-2 * k ^ 2))
+
 private noncomputable def divInr (k : ℤ) : rankOne (-2 * k ^ 2) →ₗ[ℤ] divisibilityLattice k :=
   orthogonalSumInr hyperbolicPlane (rankOne (-2 * k ^ 2))
+
 private noncomputable def divCoord0 (k : ℤ) : divisibilityLattice k →ₗ[ℤ] ℤ :=
   (hyperbolicPlaneBasis.coord 0).comp (orthogonalSumFst hyperbolicPlane (rankOne (-2 * k ^ 2)))
+
 private noncomputable def divCoord1 (k : ℤ) : divisibilityLattice k →ₗ[ℤ] ℤ :=
   (hyperbolicPlaneBasis.coord 1).comp (orthogonalSumFst hyperbolicPlane (rankOne (-2 * k ^ 2)))
+
 private noncomputable def divCoord2 (k : ℤ) : divisibilityLattice k →ₗ[ℤ] ℤ :=
   (intEquivRankOne (-2 * k ^ 2)).symm.toLinearMap.comp
     (orthogonalSumSnd hyperbolicPlane (rankOne (-2 * k ^ 2)))

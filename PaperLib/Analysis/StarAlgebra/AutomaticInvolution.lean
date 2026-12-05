@@ -82,9 +82,12 @@ instance instAddCommGroup [AddCommGroup B] : AddCommGroup (ConjOpposite B) where
   sub_eq_add_neg x y := ConjOpposite.ext (sub_eq_add_neg x.unop y.unop)
 
 @[simp, grind =] theorem unop_zero [AddCommGroup B] : (0 : ConjOpposite B).unop = 0 := rfl
+
 @[simp, grind =] theorem unop_add [AddCommGroup B] (x y : ConjOpposite B) :
     (x + y).unop = x.unop + y.unop := rfl
+
 @[simp, grind =] theorem unop_neg [AddCommGroup B] (x : ConjOpposite B) : (-x).unop = -x.unop := rfl
+
 @[simp, grind =] theorem unop_sub [AddCommGroup B] (x y : ConjOpposite B) :
     (x - y).unop = x.unop - y.unop := rfl
 
@@ -110,6 +113,7 @@ instance instRing [Ring B] : Ring (ConjOpposite B) where
   intCast_negSucc n := ConjOpposite.ext (Int.cast_negSucc n)
 
 @[simp, grind =] theorem unop_one [Ring B] : (1 : ConjOpposite B).unop = 1 := rfl
+
 @[simp, grind =] theorem unop_mul [Ring B] (x y : ConjOpposite B) :
     (x * y).unop = y.unop * x.unop := rfl
 
@@ -289,10 +293,13 @@ instance instAddCommGroup : AddCommGroup (JacobsonQuotient A) where
   sub_eq_add_neg x y := JacobsonQuotient.ext (sub_eq_add_neg _ _)
 
 @[simp, grind =] theorem toQuotient_zero : (0 : JacobsonQuotient A).toQuotient = 0 := rfl
+
 @[simp, grind =] theorem toQuotient_add (x y : JacobsonQuotient A) :
     (x + y).toQuotient = x.toQuotient + y.toQuotient := rfl
+
 @[simp, grind =] theorem toQuotient_neg (x : JacobsonQuotient A) :
     (-x).toQuotient = -x.toQuotient := rfl
+
 @[simp, grind =] theorem toQuotient_sub (x y : JacobsonQuotient A) :
     (x - y).toQuotient = x.toQuotient - y.toQuotient := rfl
 
@@ -317,6 +324,7 @@ instance instRing : Ring (JacobsonQuotient A) where
   intCast_negSucc n := JacobsonQuotient.ext (Int.cast_negSucc n)
 
 @[simp, grind =] theorem toQuotient_one : (1 : JacobsonQuotient A).toQuotient = 1 := rfl
+
 @[simp, grind =] theorem toQuotient_mul (x y : JacobsonQuotient A) :
     (x * y).toQuotient = x.toQuotient * y.toQuotient := rfl
 

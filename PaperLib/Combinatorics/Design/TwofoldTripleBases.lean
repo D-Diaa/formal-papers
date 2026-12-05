@@ -5,22 +5,16 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Explicit Base Cases for Simple Resolvable Twofold Triple Systems and `HRTS(3k; 3)`
+# Explicit Base Cases for Simple Resolvable Twofold Triple Systems
 
-Computable `Bool` verifiers and soundness proofs for:
-1. 1-rotational simple resolvable twofold triple systems $\mathrm{RTS}(3n, 2)$ on
-   `Option (ZMod (3 * n - 1))`, providing all 18 base orders
-   $n \in \{4, \dots, 16, 18, 22, 27, 28, 30\}$ ($v \in \{12, \dots, 48, 54, 66, 81, 84, 90\}$);
-2. An explicit $9$-point simple $\mathrm{HRTS}(6; 3)$ and cyclic $\mathbb{Z}/k\mathbb{Z}$-developed
-   simple $\mathrm{HRTS}(3k; 3)$ systems on `(Fin 3 × ZMod k) ⊕ Fin 3`, providing all 12 base orders
-   $k \in \{2, \dots, 13\}$ ($g \in \{6, 9, \dots, 39\}$).
+Computable `Bool` verifier and soundness proof for 1-rotational simple resolvable twofold triple
+systems $\mathrm{RTS}(3n, 2)$ on `Option (ZMod (3 * n - 1))`, providing all 18 base orders
+$n \in \{4, \dots, 16, 18, 22, 27, 28, 30\}$ ($v \in \{12, \dots, 48, 54, 66, 81, 84, 90\}$).
 
 ## Main declarations
 
 - `PaperLib.BlockDesign.existsRTS2_twelve` through `PaperLib.BlockDesign.existsRTS2_ninety`:
   explicit 1-rotational simple $\mathrm{RTS}(3n, 2)$ base cases.
-- `PaperLib.BlockDesign.existsHRTS3_six` through `PaperLib.BlockDesign.existsHRTS3_thirtyNine`:
-  explicit simple $\mathrm{HRTS}(3k; 3)$ base cases for $2 \le k \le 13$.
 
 ## References
 

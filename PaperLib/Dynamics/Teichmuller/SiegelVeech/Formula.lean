@@ -55,12 +55,14 @@ private lemma tsum_iSup_monotone {α : Type*} [Countable α] {f : ℕ → α →
     (∑' x, ⨆ n, f n x) = ⨆ n, ∑' x, f n x := by
   let _ : MeasurableSpace α := ⊤
   simp_rw [← lintegral_count]; exact lintegral_iSup (fun _ _ _ ↦ trivial) hf
+
 private lemma siegelVeechENNReal_piecewise {Y : Type*} (S : Y → Set (EuclideanSpace ℝ (Fin 2)))
     (a : ℝ≥0∞) {B : Set (EuclideanSpace ℝ (Fin 2))} (hB : MeasurableSet B) :
     siegelVeechENNReal S (SimpleFunc.piecewise B hB (SimpleFunc.const _ a) (SimpleFunc.const _ 0)) =
       fun y ↦ a * siegelVeechENNReal S (B.indicator 1) y := by
   funext y; rw [siegelVeechENNReal_def, siegelVeechENNReal_def, ← ENNReal.tsum_mul_left]
   exact tsum_congr fun v ↦ by by_cases hv : v.1 ∈ B <;> simp [hv]
+
 private lemma siegelVeechENNReal_eq_iSup_eapprox {Y : Type*}
     {S : Y → Set (EuclideanSpace ℝ (Fin 2))} (hcount : ∀ y, (S y).Countable)
     {f : EuclideanSpace ℝ (Fin 2) → ℝ≥0∞} (hf : Measurable f) :
@@ -209,6 +211,7 @@ private noncomputable def holonomyIntensityMeasure {Y : Type*} [MeasurableSpace 
         · push Not at hv; have hnot : v.1 ∉ ⋃ n, f n := by simpa using hv
           simp [hnot, hv]
       simp_rw [hfun]; exact lintegral_tsum fun n ↦ (hS.measurable_indicator (hf n)).aemeasurable
+
 private lemma holonomyIntensityMeasure_apply {Y : Type*} [MeasurableSpace Y]
     [SMul (Matrix.SpecialLinearGroup (Fin 2) ℝ) Y] {S : Y → Set (EuclideanSpace ℝ (Fin 2))}
     {ν : Measure Y} (hS : IsEquivariantHolonomyConfig S ν) {B : Set (EuclideanSpace ℝ (Fin 2))}
@@ -348,11 +351,13 @@ theorem ae_summable_norm_of_integrable (hS : IsEquivariantHolonomyConfig S ν)
     (hν_inv : ∀ g : Matrix.SpecialLinearGroup (Fin 2) ℝ, MeasurePreserving (g • ·) ν ν)
     {f : EuclideanSpace ℝ (Fin 2) → ℝ} (hf : Integrable f volume) :
     ∀ᵐ y ∂ν, Summable (fun v : S y ↦ ‖f v.1‖) := (siegelVeech_l1_bundle hS hν_inv hf).1
+
 /-- Integrability in $L^1(\nu)$ of `Dynamics.siegelVeechTransform` for $f \in L^1(\mathbb{R}^2)$. -/
 theorem integrable_siegelVeechTransform (hS : IsEquivariantHolonomyConfig S ν)
     (hν_inv : ∀ g : Matrix.SpecialLinearGroup (Fin 2) ℝ, MeasurePreserving (g • ·) ν ν)
     {f : EuclideanSpace ℝ (Fin 2) → ℝ} (hf : Integrable f volume) :
     Integrable (siegelVeechTransform S f) ν := (siegelVeech_l1_bundle hS hν_inv hf).2.1
+
 /-- **$L^1$ Siegel–Veech integration formula**: for every $f \in L^1(\mathbb{R}^2)$,
 $\int_Y \widehat{f}_{\mathcal{S}}\,d\nu =
 c_{\mathcal{S}}(\nu) \int_{\mathbb{R}^2} f\,d\lambda_{\mathbb{R}^2}$. -/

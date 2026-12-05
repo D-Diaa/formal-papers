@@ -89,9 +89,11 @@ private noncomputable def liftPrimBialgHom (y : H) (hc : Coalgebra.counit (R := 
   BialgHom.ofAlgHom (SymmetricAlgebra.lift (LinearMap.toSpanSingleton S H y))
     (SymmetricAlgebra.algHom_ext (LinearMap.ext_ring (by simp [hc, algebraMapInv_ι])))
     (SymmetricAlgebra.algHom_ext (LinearMap.ext_ring (by simp [hΔ])))
+
 private theorem liftPrimBialgHom_ι (y : H) (hc : Coalgebra.counit (R := S) y = 0)
     (hΔ : Coalgebra.comul (R := S) y = y ⊗ₜ[S] 1 + 1 ⊗ₜ[S] y) (r : S) :
     liftPrimBialgHom y hc hΔ (ι S S r) = r • y := by simp [liftPrimBialgHom]
+
 private noncomputable def liftQuotPrimBialgHom (I : Ideal (SymmetricAlgebra S S))
     [(I.restrictScalars S).IsCoideal] (g : SymmetricAlgebra S S) (hI : I = Ideal.span {g}) (y : H)
     (hc : Coalgebra.counit (R := S) y = 0) (hΔ : Coalgebra.comul (R := S) y = y ⊗ₜ[S] 1 + 1 ⊗ₜ[S] y)
@@ -99,6 +101,7 @@ private noncomputable def liftQuotPrimBialgHom (I : Ideal (SymmetricAlgebra S S)
   Bialgebra.Quotient.liftBialgHom I (liftPrimBialgHom y hc hΔ) fun z hz ↦ by
     rw [hI] at hz; obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hz
     rw [RingHom.mem_ker]; change liftPrimBialgHom y hc hΔ (c * g) = 0; rw [map_mul, hg, mul_zero]
+
 private theorem liftQuotPrimBialgHom_mk_ι_one (I : Ideal (SymmetricAlgebra S S))
     [(I.restrictScalars S).IsCoideal] (g : SymmetricAlgebra S S) (hI : I = Ideal.span {g}) (y : H)
     (hc : Coalgebra.counit (R := S) y = 0) (hΔ : Coalgebra.comul (R := S) y = y ⊗ₜ[S] 1 + 1 ⊗ₜ[S] y)
@@ -123,31 +126,38 @@ theorem comul_ι_pow_pow (r : ℕ) :
         (SymmetricAlgebra R R ⊗[R] SymmetricAlgebra R R)) p
     rw [pow_succ, pow_mul, Bialgebra.comul_pow, ih, add_pow_expChar, Algebra.TensorProduct.tmul_pow,
       Algebra.TensorProduct.tmul_pow, one_pow, ← pow_mul, ← pow_succ]
+
 /-- The counit of `SymmetricAlgebra R R` vanishes on `(ι R R 1) ^ (p ^ r)`. -/
 theorem counit_ι_pow_pow (r : ℕ) :
     Coalgebra.counit (R := R) ((ι R R 1 : SymmetricAlgebra R R) ^ (p ^ r)) = 0 := by
   rw [Bialgebra.counit_pow, SymmetricAlgebra.counit_ι,
     zero_pow (pow_ne_zero r (expChar_ne_zero R p))]
+
 /-- The `r`-th iterated Frobenius bialgebra endomorphism `x ↦ x ^ (p ^ r)`. -/
 noncomputable def iteratedFrobeniusBialgHom (r : ℕ) :
     SymmetricAlgebra R R →ₐc[R] SymmetricAlgebra R R :=
   Nat.recOn r (BialgHom.id R (SymmetricAlgebra R R)) fun _ ih ↦ (frobeniusBialgHom R p).comp ih
+
 /-- At `r = 0`, `iteratedFrobeniusBialgHom R p 0` is the identity bialgebra endomorphism. -/
 @[simp, grind =] theorem iteratedFrobeniusBialgHom_zero :
     iteratedFrobeniusBialgHom R p 0 = BialgHom.id R (SymmetricAlgebra R R) := by rfl
+
 /-- Successor recurrence for `iteratedFrobeniusBialgHom R p`. -/
 theorem iteratedFrobeniusBialgHom_succ (r : ℕ) : iteratedFrobeniusBialgHom R p (r + 1) =
     (frobeniusBialgHom R p).comp (iteratedFrobeniusBialgHom R p r) := by rfl
+
 /-- At `r = 1`, `iteratedFrobeniusBialgHom R p 1` equals `frobeniusBialgHom R p`. -/
 @[simp, grind =] theorem iteratedFrobeniusBialgHom_one :
     iteratedFrobeniusBialgHom R p 1 = frobeniusBialgHom R p := by
   ext x; simp [iteratedFrobeniusBialgHom_succ]
+
 /-- `iteratedFrobeniusBialgHom R p r` agrees with the `r`-fold iterate of `frobeniusBialgHom`. -/
 theorem coe_iteratedFrobeniusBialgHom (r : ℕ) :
     (iteratedFrobeniusBialgHom R p r : SymmetricAlgebra R R → SymmetricAlgebra R R) =
       (frobeniusBialgHom R p : SymmetricAlgebra R R → SymmetricAlgebra R R)^[r] :=
   Nat.recOn r rfl fun r ih ↦ by
     rw [Function.iterate_succ', iteratedFrobeniusBialgHom_succ, BialgHom.coe_comp, ih]
+
 /-- Action of `iteratedFrobeniusBialgHom R p r` on `ι R R x`. -/
 @[simp, grind =] theorem iteratedFrobeniusBialgHom_ι (r : ℕ) (x : R) :
     iteratedFrobeniusBialgHom R p r (ι R R x) = x • (ι R R 1) ^ (p ^ r) := by
@@ -156,6 +166,7 @@ theorem coe_iteratedFrobeniusBialgHom (r : ℕ) :
       rw [iteratedFrobeniusBialgHom_succ, BialgHom.comp_apply, ih, map_pow, frobeniusBialgHom_ι_one,
         ← pow_mul, pow_succ']
   rw [show ι R R x = x • ι R R 1 by simp [← map_smul], map_smul, h1]
+
 /-- Action of `iteratedFrobeniusBialgHom R p r` on the generator `ι R R 1`. -/
 theorem iteratedFrobeniusBialgHom_ι_one (r : ℕ) :
     iteratedFrobeniusBialgHom R p r (ι R R 1) = (ι R R 1) ^ (p ^ r) := by
@@ -165,10 +176,12 @@ variable {A : Type v} [CommSemiring A] [Algebra R A]
 noncomputable def iteratedFrobeniusEnd (r : ℕ) :
     WithConv (SymmetricAlgebra R R →ₐ[R] A) →* WithConv (SymmetricAlgebra R R →ₐ[R] A) :=
   BialgHom.mapDomain (iteratedFrobeniusBialgHom R p r)
+
 /-- At `r = 0`, `iteratedFrobeniusEnd R p 0` is the identity endomorphism. -/
 @[simp, grind =] theorem iteratedFrobeniusEnd_zero :
     iteratedFrobeniusEnd (A := A) R p 0 = MonoidHom.id _ := by
   rw [iteratedFrobeniusEnd, iteratedFrobeniusBialgHom_zero, BialgHom.mapDomain_id]
+
 /-- On `A`-points of `𝔾ₐ`, `iteratedFrobeniusEnd R p r` acts as `a ↦ a ^ (p ^ r)`. -/
 theorem toAdd_gaPointsMulEquiv_iteratedFrobeniusEnd (r : ℕ)
     (F : WithConv (SymmetricAlgebra R R →ₐ[R] A)) :
@@ -176,6 +189,7 @@ theorem toAdd_gaPointsMulEquiv_iteratedFrobeniusEnd (r : ℕ)
       Multiplicative.toAdd (gaPointsMulEquiv F) ^ (p ^ r) := by
   simp only [toAdd_gaPointsMulEquiv, iteratedFrobeniusEnd, BialgHom.mapDomain_apply_apply,
     iteratedFrobeniusBialgHom_ι_one, map_pow]
+
 /-- Naturality of `iteratedFrobeniusEnd` in the value `R`-algebra. -/
 theorem mapValue_iteratedFrobeniusEnd {B : Type w} [CommSemiring B] [Algebra R B] (r : ℕ)
     (χ : A →ₐ[R] B) :
@@ -191,10 +205,12 @@ variable {R : Type u} [CommRing R] (p : ℕ) [Fact p.Prime] [CharP R p]
 /-- The Hopf ideal `I_{p^r} = (x ^ (p ^ r))` cutting out `α_{p^r}`. -/
 noncomputable def hopfIdeal (r : ℕ) : HopfIdeal R (SymmetricAlgebra R R) :=
   (HopfIdeal.augmentation R _).map (AdditiveGroup.iteratedFrobeniusBialgHom R p r)
+
 /-- Pushforward of the augmentation ideal along `iteratedFrobeniusBialgHom R p r` is `hopfIdeal`. -/
 theorem map_augmentation_iteratedFrobeniusBialgHom (r : ℕ) :
     (HopfIdeal.augmentation R (SymmetricAlgebra R R)).map
         (AdditiveGroup.iteratedFrobeniusBialgHom R p r) = hopfIdeal (R := R) p r := by rfl
+
 /-- The underlying ideal of `AlphaPow.hopfIdeal p r` is generated by `(ι R R 1) ^ (p ^ r)`. -/
 @[simp, grind =] theorem hopfIdeal_toIdeal (r : ℕ) :
     (hopfIdeal (R := R) p r).toIdeal = Ideal.span {(ι R R 1 : SymmetricAlgebra R R) ^ (p ^ r)} := by
@@ -202,26 +218,31 @@ theorem map_augmentation_iteratedFrobeniusBialgHom (r : ℕ) :
     TauCeti.SymmetricAlgebra.augmentation_toIdeal_eq_span_singleton_ι_one, Ideal.map_span,
     Set.image_singleton]
   exact congrArg (Ideal.span ∘ Set.singleton) (AdditiveGroup.iteratedFrobeniusBialgHom_ι_one R p r)
+
 /-- The coordinate commutative Hopf `R`-algebra `SymmetricAlgebra R R ⧸ (x ^ (p ^ r))`. -/
 noncomputable abbrev CoordinateRing (r : ℕ) : Type u :=
   SymmetricAlgebra R R ⧸ (hopfIdeal (R := R) p r).toIdeal
+
 /-- Monotonicity of defining Hopf ideals: for `r ≤ m`, `I_{p^m} ≤ I_{p^r}`. -/
 theorem hopfIdeal_antitone {r m : ℕ} (hrm : r ≤ m) :
     hopfIdeal (R := R) p m ≤ hopfIdeal (R := R) p r := by
   rw [← HopfIdeal.toIdeal_le_toIdeal, hopfIdeal_toIdeal, hopfIdeal_toIdeal,
     Ideal.span_singleton_le_span_singleton]
   exact pow_dvd_pow _ (Nat.pow_le_pow_right (Fact.out : p.Prime).pos hrm)
+
 /-- Surjective transition bialgebra morphism `𝒪(α_{p^m}) ↠ 𝒪(α_{p^r})` for `r ≤ m`. -/
 noncomputable def transitionBialgHom {r m : ℕ} (hrm : r ≤ m) :
     CoordinateRing (R := R) p m →ₐc[R] CoordinateRing (R := R) p r :=
   Bialgebra.Quotient.liftBialgHom (hopfIdeal (R := R) p m).toIdeal
     (Bialgebra.Quotient.mkBialgHom (hopfIdeal (R := R) p r).toIdeal) fun _ hz ↦
       RingHom.mem_ker.mpr (Ideal.Quotient.eq_zero_iff_mem.mpr (hopfIdeal_antitone p hrm hz))
+
 /-- Action of `transitionBialgHom p hrm` on a quotient class in `CoordinateRing p m`. -/
 theorem transitionBialgHom_mk {r m : ℕ} (hrm : r ≤ m) (x : SymmetricAlgebra R R) :
     transitionBialgHom (R := R) p hrm (Ideal.Quotient.mk (hopfIdeal (R := R) p m).toIdeal x) =
       Ideal.Quotient.mk (hopfIdeal (R := R) p r).toIdeal x := by
   rw [transitionBialgHom, Bialgebra.Quotient.liftBialgHom_mk, Bialgebra.Quotient.mkBialgHom_apply]
+
 /-- The transition bialgebra morphism `𝒪(α_{p^m}) →ₐc[R] 𝒪(α_{p^r})` is surjective for `r ≤ m`. -/
 theorem transitionBialgHom_surjective {r m : ℕ} (hrm : r ≤ m) :
     Function.Surjective (transitionBialgHom (R := R) p hrm) := fun z ↦
@@ -233,17 +254,21 @@ variable {A : Type v} [CommRing A] [Algebra R A]
 noncomputable def inclusion (r : ℕ) :
     WithConv (CoordinateRing (R := R) p r →ₐ[R] A) →* WithConv (SymmetricAlgebra R R →ₐ[R] A) :=
   BialgHom.mapDomain (Bialgebra.Quotient.mkBialgHom (hopfIdeal (R := R) p r).toIdeal)
+
 /-- The inclusion `α_{p^r}(A) ↪ 𝔾ₐ(A)` is injective. -/
 theorem inclusion_injective (r : ℕ) : Function.Injective (inclusion (R := R) (A := A) p r) :=
   BialgHom.mapDomain_injective_of_surjective _ (Bialgebra.Quotient.mkBialgHom_surjective _)
+
 /-- Evaluation of `A`-points of `α_{p^r}` at the coordinate class of `ι R R 1`. -/
 noncomputable def pointsHom (r : ℕ) :
     WithConv (CoordinateRing (R := R) p r →ₐ[R] A) →* Multiplicative A :=
   (AdditiveGroup.gaPointsMulEquiv (R := R) (A := A)).toMonoidHom.comp (inclusion p r)
+
 /-- Composing `inclusion p r` with `AdditiveGroup.gaPointsMulEquiv` gives `pointsHom p r`. -/
 @[grind =] theorem gaPointsMulEquiv_inclusion (r : ℕ)
     (F : WithConv (CoordinateRing (R := R) p r →ₐ[R] A)) :
     AdditiveGroup.gaPointsMulEquiv (inclusion p r F) = pointsHom p r F := by rfl
+
 /-- Additive value of `pointsHom p r F` as evaluation at the quotient class of `ι R R 1`. -/
 @[simp, grind =] theorem toAdd_pointsHom (r : ℕ)
     (F : WithConv (CoordinateRing (R := R) p r →ₐ[R] A)) :
@@ -252,14 +277,17 @@ noncomputable def pointsHom (r : ℕ) :
   simp only [pointsHom, inclusion, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     AdditiveGroup.toAdd_gaPointsMulEquiv, BialgHom.mapDomain_apply, AlgHom.comp_apply,
     BialgHom.coe_toAlgHom, Bialgebra.Quotient.mkBialgHom_apply]
+
 /-- Naturality of `AlphaPow.pointsHom` in the value `R`-algebra. -/
 theorem mapValue_pointsHom {B : Type w} [CommRing B] [Algebra R B] (r : ℕ) (χ : A →ₐ[R] B)
     (F : WithConv (CoordinateRing (R := R) p r →ₐ[R] A)) :
     Multiplicative.toAdd (pointsHom (R := R) (A := B) p r (AlgHom.mapValue χ F)) =
       χ (Multiplicative.toAdd (pointsHom p r F)) := by simp [pointsHom, inclusion]
+
 /-- The subgroup `{a ∈ A | a ^ (p ^ r) = 0}` of `Multiplicative A` representing `α_{p^r}(A)`. -/
 noncomputable def pPowNilpotent (r : ℕ) : Subgroup (Multiplicative A) :=
   (pointsHom (R := R) p r (A := A)).range
+
 /-- `a` lies in `pPowNilpotent p r` iff `(Multiplicative.toAdd a) ^ (p ^ r) = 0`. -/
 @[simp, grind =] theorem mem_pPowNilpotent_iff (r : ℕ) (a : Multiplicative A) :
     a ∈ pPowNilpotent (R := R) p r ↔ (Multiplicative.toAdd a) ^ (p ^ r) = 0 := by
@@ -272,19 +300,23 @@ noncomputable def pPowNilpotent (r : ℕ) : Subgroup (Multiplicative A) :=
       Multiplicative.toAdd.injective ((toAdd_pointsHom p r _).trans hfx)⟩
     rw [hopfIdeal_toIdeal] at hz; obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hz
     rw [map_mul, map_pow, hfx, ha, mul_zero]
+
 /-- Group isomorphism identifying `A`-points of `α_{p^r}` with `pPowNilpotent p r`. -/
 noncomputable def pointsMulEquiv (r : ℕ) :
     WithConv (CoordinateRing (R := R) p r →ₐ[R] A) ≃* pPowNilpotent (R := R) p r (A := A) :=
   MonoidHom.ofInjective
     ((AdditiveGroup.gaPointsMulEquiv (R := R) (A := A)).injective.comp (inclusion_injective p r))
+
 /-- Underlying value of `pointsMulEquiv p r F` in `Multiplicative A` equals `pointsHom p r F`. -/
 @[grind =] theorem coe_pointsMulEquiv (r : ℕ)
     (F : WithConv (CoordinateRing (R := R) p r →ₐ[R] A)) :
     (pointsMulEquiv (R := R) p r F : Multiplicative A) = pointsHom p r F := by rfl
+
 /-- Applying `pointsHom p r` to `(pointsMulEquiv p r).symm a` recovers `(a : Multiplicative A)`. -/
 @[simp] theorem pointsHom_pointsMulEquiv_symm (r : ℕ) (a : pPowNilpotent (R := R) p r (A := A)) :
     pointsHom p r ((pointsMulEquiv (R := R) p r).symm a) = (a : Multiplicative A) := by
   rw [← coe_pointsMulEquiv, MulEquiv.apply_symm_apply]
+
 /-- The image of `α_{p^r}(A) ↪ 𝔾ₐ(A)` equals `ker(AdditiveGroup.iteratedFrobeniusEnd R p r)`. -/
 theorem range_inclusion (r : ℕ) : MonoidHom.range (inclusion (R := R) (A := A) p r) =
     MonoidHom.ker (AdditiveGroup.iteratedFrobeniusEnd R p r (A := A)) := by
@@ -297,11 +329,13 @@ theorem range_inclusion (r : ℕ) : MonoidHom.range (inclusion (R := R) (A := A)
       (mem_pPowNilpotent_iff (R := R) p r (AdditiveGroup.gaPointsMulEquiv g)).mpr hpow.symm
     exact ⟨F, (AdditiveGroup.gaPointsMulEquiv (R := R)).injective
       ((gaPointsMulEquiv_inclusion p r F).trans hF)⟩
+
 /-- Monotonicity of `pPowNilpotent`: `r ≤ m` implies `pPowNilpotent p r ≤ pPowNilpotent p m`. -/
 theorem pPowNilpotent_mono {r m : ℕ} (hrm : r ≤ m) :
     pPowNilpotent (R := R) p r (A := A) ≤ pPowNilpotent (R := R) p m (A := A) := fun a ha ↦ by
   rw [mem_pPowNilpotent_iff] at ha ⊢
   exact pow_eq_zero_of_le (Nat.pow_le_pow_right (Fact.out : p.Prime).pos hrm) ha
+
 /-- Precomposition with `transitionBialgHom` induces the inclusion `α_{p^r}(A) ↪ α_{p^m}(A)`. -/
 theorem pointsMulEquiv_mapDomain_transitionBialgHom {r m : ℕ} (hrm : r ≤ m)
     (F : WithConv (CoordinateRing (R := R) p r →ₐ[R] A)) :
@@ -311,6 +345,7 @@ theorem pointsMulEquiv_mapDomain_transitionBialgHom {r m : ℕ} (hrm : r ≤ m)
     rw [coe_pointsMulEquiv, Subgroup.coe_inclusion, coe_pointsMulEquiv, toAdd_pointsHom,
       toAdd_pointsHom, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom, transitionBialgHom_mk]
+
 /-- The `r`-th Frobenius homomorphism `α_{p^{r+s}}(A) →* α_{p^s}(A)` sending `a ↦ a ^ (p ^ r)`. -/
 noncomputable def frobeniusTowerHom (r s : ℕ) :
     pPowNilpotent (R := R) p (r + s) (A := A) →* pPowNilpotent (R := R) p s (A := A) where
@@ -326,11 +361,13 @@ noncomputable def frobeniusTowerHom (r s : ℕ) :
     nontriviality A; have : CharP A p := CharP.of_ringHom_of_ne_zero
       ((algebraMap R A).comp (ZMod.castHom dvd_rfl R)) p (Fact.out : p.Prime).ne_zero
     exact add_pow_char_pow _ _ p r
+
 /-- Additive value of `frobeniusTowerHom p r s a` is `(Multiplicative.toAdd a.1) ^ (p ^ r)`. -/
 @[grind =] theorem toAdd_coe_frobeniusTowerHom (r s : ℕ)
     (a : pPowNilpotent (R := R) p (r + s) (A := A)) :
     Multiplicative.toAdd (frobeniusTowerHom (R := R) p r s a).1 =
       (Multiplicative.toAdd a.1) ^ (p ^ r) := by rfl
+
 /-- Exactness criterion: `a ∈ ker(frobeniusTowerHom p r s)` iff `a ∈ α_{p^r}(A)`. -/
 @[grind =] theorem mem_ker_frobeniusTowerHom_iff (r s : ℕ)
     (a : pPowNilpotent (R := R) p (r + s) (A := A)) :
@@ -338,6 +375,7 @@ noncomputable def frobeniusTowerHom (r s : ℕ) :
       a.1 ∈ pPowNilpotent (R := R) p r (A := A) := by
   rw [MonoidHom.mem_ker, Subtype.ext_iff, ← Multiplicative.toAdd.injective.eq_iff,
     toAdd_coe_frobeniusTowerHom, Subgroup.coe_one, toAdd_one, mem_pPowNilpotent_iff]
+
 /-- Exactness of `0 → α_{p^r}(A) → α_{p^{r+s}}(A) → α_{p^s}(A)` on `A`-points. -/
 theorem ker_frobeniusTowerHom_eq (r s : ℕ) : (frobeniusTowerHom (R := R) (A := A) p r s).ker =
     (Subgroup.inclusion (pPowNilpotent_mono (R := R) (A := A) p (Nat.le_add_right r s))).range := by
@@ -389,28 +427,34 @@ theorem comul_ι_pow_sub_ι :
         1 ⊗ₜ[R] ((ι R R 1 : SymmetricAlgebra R R) ^ p - ι R R 1) := by
   rw [map_sub, AdditiveGroup.comul_ι_pow R p, SymmetricAlgebra.comul_ι,
     TensorProduct.sub_tmul, TensorProduct.tmul_sub]; abel
+
 /-- The antipode of `SymmetricAlgebra R R` negates `(ι R R 1) ^ p - ι R R 1`. -/
 theorem antipode_ι_pow_sub_ι :
     HopfAlgebra.antipode R ((ι R R 1 : SymmetricAlgebra R R) ^ p - ι R R 1) =
       -((ι R R 1 : SymmetricAlgebra R R) ^ p - ι R R 1) := Bialgebra.IsPrimitiveElem.antipode_eq_neg
   ⟨counit_ι_pow_sub_ι p, (comul_ι_pow_sub_ι p).trans (add_comm _ _)⟩
+
 variable (R) in
 /-- The Artin–Schreier bialgebra endomorphism `x ↦ x ^ p - x` of `𝒪(𝔾ₐ)`. -/
 noncomputable def artinSchreierBialgHom : SymmetricAlgebra R R →ₐc[R] SymmetricAlgebra R R :=
   liftPrimBialgHom ((ι R R 1 : SymmetricAlgebra R R) ^ p - ι R R 1)
     (counit_ι_pow_sub_ι p) (comul_ι_pow_sub_ι p)
+
 /-- Action of `artinSchreierBialgHom R p` on `ι R R r`. -/
 @[simp, grind =] theorem artinSchreierBialgHom_ι (r : R) :
     artinSchreierBialgHom R p (ι R R r) = r • ((ι R R 1) ^ p - ι R R 1) := by
   simp [artinSchreierBialgHom, liftPrimBialgHom_ι]
+
 /-- Action of `artinSchreierBialgHom R p` on the generator `ι R R 1`. -/
 theorem artinSchreierBialgHom_ι_one : artinSchreierBialgHom R p (ι R R 1) =
     (ι R R 1) ^ p - ι R R 1 := by rw [artinSchreierBialgHom_ι, one_smul]
+
 variable (R) in
 /-- The Artin–Schreier endomorphism on `A`-points of `𝔾ₐ`. -/
 noncomputable def artinSchreierEnd {A : Type v} [CommRing A] [Algebra R A] :
     WithConv (SymmetricAlgebra R R →ₐ[R] A) →* WithConv (SymmetricAlgebra R R →ₐ[R] A) :=
   BialgHom.mapDomain (artinSchreierBialgHom R p)
+
 /-- On `A`-points of `𝔾ₐ`, `artinSchreierEnd R p` acts as `a ↦ a ^ p - a`. -/
 theorem toAdd_gaPointsMulEquiv_artinSchreierEnd {A : Type v} [CommRing A] [Algebra R A]
     (F : WithConv (SymmetricAlgebra R R →ₐ[R] A)) :
@@ -419,13 +463,16 @@ theorem toAdd_gaPointsMulEquiv_artinSchreierEnd {A : Type v} [CommRing A] [Algeb
         Multiplicative.toAdd (AdditiveGroup.gaPointsMulEquiv F) := by
   simp only [AdditiveGroup.toAdd_gaPointsMulEquiv, artinSchreierEnd, BialgHom.mapDomain_apply_apply,
     artinSchreierBialgHom_ι_one, map_sub, map_pow]
+
 /-- The Artin–Schreier Hopf ideal `I_{\mathrm{AS}} = (x ^ p - x)` of `SymmetricAlgebra R R`. -/
 noncomputable def hopfIdeal : HopfIdeal R (SymmetricAlgebra R R) :=
   (HopfIdeal.augmentation R (SymmetricAlgebra R R)).map (artinSchreierBialgHom R p)
+
 /-- Pushforward of the augmentation ideal along `artinSchreierBialgHom` equals `hopfIdeal`. -/
 theorem map_augmentation_artinSchreierBialgHom :
     (HopfIdeal.augmentation R (SymmetricAlgebra R R)).map (artinSchreierBialgHom R p) =
       hopfIdeal (R := R) p := by rfl
+
 /-- The underlying ideal of `hopfIdeal p` is generated by `(ι R R 1) ^ p - ι R R 1`. -/
 @[simp, grind =] theorem hopfIdeal_toIdeal : (hopfIdeal (R := R) p).toIdeal =
     Ideal.span {(ι R R 1 : SymmetricAlgebra R R) ^ p - ι R R 1} := by
@@ -433,31 +480,38 @@ theorem map_augmentation_artinSchreierBialgHom :
     TauCeti.SymmetricAlgebra.augmentation_toIdeal_eq_span_singleton_ι_one, Ideal.map_span,
     Set.image_singleton]
   exact congrArg (Ideal.span ∘ Set.singleton) (artinSchreierBialgHom_ι_one p)
+
 /-- The quotient commutative Hopf `R`-algebra `SymmetricAlgebra R R ⧸ (x ^ p - x)`. -/
 noncomputable abbrev CoordinateRing : Type u :=
   SymmetricAlgebra R R ⧸ (hopfIdeal (R := R) p).toIdeal
+
 /-- The canonical coordinate class `x̄` in `ArtinSchreier.CoordinateRing p`. -/
 noncomputable def gen : CoordinateRing (R := R) p :=
   Bialgebra.Quotient.mkBialgHom (R := R) (hopfIdeal (R := R) p).toIdeal (ι R R 1)
+
 /-- The canonical primitive coordinate function `c ↦ κ_R(c)` in `𝒪((ℤ/pℤ)_R)`. -/
 noncomputable def coordFunc : ConstantGroup.coordinateRing R (Multiplicative (ZMod p)) :=
   (ConstantGroup.functionAlgEquiv R (Multiplicative (ZMod p))).symm
     fun g ↦ ZMod.castHom dvd_rfl R (Multiplicative.toAdd g)
+
 /-- Image of `coordFunc p` under `ConstantGroup.functionAlgEquiv` at `g`. -/
 theorem functionAlgEquiv_coordFunc (g : Multiplicative (ZMod p)) :
     ConstantGroup.functionAlgEquiv R (Multiplicative (ZMod p)) (coordFunc (R := R) p) g =
       ZMod.castHom dvd_rfl R (Multiplicative.toAdd g) := by
   rw [coordFunc, AlgEquiv.apply_symm_apply]
+
 /-- Value of `(coordFunc p).ofConv` on a basis element `MonoidAlgebra.single g 1`. -/
 @[simp, grind =] theorem ofConv_coordFunc_single (g : Multiplicative (ZMod p)) :
     (coordFunc (R := R) p).ofConv (MonoidAlgebra.single g 1) =
       ZMod.castHom dvd_rfl R (Multiplicative.toAdd g) := by
   rw [← ConstantGroup.functionAlgEquiv_apply, functionAlgEquiv_coordFunc]
+
 /-- Evaluation of `coordFunc p` at `g` via `ConstantGroup.eval`. -/
 @[grind =] theorem eval_coordFunc (g : Multiplicative (ZMod p)) :
     ConstantGroup.eval R (Multiplicative (ZMod p)) g (coordFunc (R := R) p) =
       ZMod.castHom dvd_rfl R (Multiplicative.toAdd g) := by
   rw [ConstantGroup.eval_apply, functionAlgEquiv_coordFunc]
+
 private noncomputable def coordBialgHom :
     CoordinateRing (R := R) p →ₐc[R] ConstantGroup.coordinateRing R (Multiplicative (ZMod p)) :=
   liftQuotPrimBialgHom (hopfIdeal (R := R) p).toIdeal _ (hopfIdeal_toIdeal p) (coordFunc (R := R) p)
@@ -475,11 +529,14 @@ private noncomputable def coordBialgHom :
       apply (ConstantGroup.functionAlgEquiv R (Multiplicative (ZMod p))).injective; ext g
       rw [map_sub, map_pow, map_zero, Pi.sub_apply, Pi.pow_apply, Pi.zero_apply,
         functionAlgEquiv_coordFunc, ← map_pow, ← map_sub, ZMod.pow_card, sub_self, map_zero])
+
 private theorem coordBialgHom_gen : coordBialgHom (R := R) p (gen p) = coordFunc (R := R) p :=
   liftQuotPrimBialgHom_mk_ι_one _ _ _ _ _ _ _
+
 /-- The Lagrange idempotent class `1 - (x̄ - κ_R(c)) ^ (p - 1)` in `CoordinateRing p`. -/
 noncomputable def lagrangeIdempotent (c : ZMod p) : CoordinateRing (R := R) p :=
   1 - (gen (R := R) p - algebraMap R _ (ZMod.castHom dvd_rfl R c)) ^ (p - 1)
+
 private theorem coordBialgHom_lagrangeIdempotent (c : ZMod p) :
     coordBialgHom (R := R) p (lagrangeIdempotent (R := R) p c) =
       ConstantGroup.delta R (Multiplicative (ZMod p)) (Multiplicative.ofAdd c) := by
@@ -498,6 +555,7 @@ private theorem coordBialgHom_lagrangeIdempotent (c : ZMod p) :
       ite_eq_left_iff.mpr fun h ↦ absurd hgc h]
   · simp [hgc, ZMod.pow_card_sub_one_eq_one (show Multiplicative.toAdd g - c ≠ 0 from fun h0 ↦
       hgc (by rw [← ofAdd_toAdd g, sub_eq_zero.mp h0]))]
+
 private noncomputable def lagrangeLinear :
     ConstantGroup.coordinateRing R (Multiplicative (ZMod p)) →ₗ[R] CoordinateRing (R := R) p where
   toFun f := ∑ c : ZMod p,
@@ -505,6 +563,7 @@ private noncomputable def lagrangeLinear :
       lagrangeIdempotent (R := R) p c
   map_add' _ _ := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' _ _ := by simp [Finset.smul_sum, mul_smul]
+
 private theorem coordBialgHom_lagrangeLinear
     (f : ConstantGroup.coordinateRing R (Multiplicative (ZMod p))) :
     coordBialgHom (R := R) p (lagrangeLinear (R := R) p f) = f := by
@@ -516,6 +575,7 @@ private theorem coordBialgHom_lagrangeLinear
   rw [Finset.sum_eq_single (Multiplicative.toAdd g) (fun c _ hcg ↦ by
       simp [show g ≠ Multiplicative.ofAdd c from fun h ↦ hcg (by rw [h, toAdd_ofAdd])])
     fun hg ↦ absurd (Finset.mem_univ _) hg]; simp
+
 /-- Explicit commutative Hopf `R`-algebra isomorphism `𝒪(𝔾ₐ) / (x ^ p - x) ≃ₐc[R] 𝒪((ℤ/pℤ)_R)`
 over any commutative ring `R` of characteristic `p`. -/
 noncomputable def coordBialgEquiv :
@@ -561,19 +621,23 @@ noncomputable def coordBialgEquiv :
           r • (gen (R := R) p) ^ k by simp [Algebra.smul_def, gen], map_smul, map_smul, hpow]
     exact ⟨Function.LeftInverse.injective hleft,
       Function.RightInverse.surjective (coordBialgHom_lagrangeLinear (R := R) p)⟩
+
 /-- `coordBialgEquiv` sends the generator class `gen p` to `coordFunc p`. -/
 @[simp, grind =] theorem coordBialgEquiv_gen :
     coordBialgEquiv (R := R) p (gen (R := R) p) = coordFunc (R := R) p := coordBialgHom_gen p
+
 /-- `coordBialgEquiv` sends `lagrangeIdempotent p c` to the indicator `δ_c`. -/
 @[simp, grind =] theorem coordBialgEquiv_lagrangeIdempotent (c : ZMod p) :
     coordBialgEquiv (R := R) p (lagrangeIdempotent (R := R) p c) =
       ConstantGroup.delta R (Multiplicative (ZMod p)) (Multiplicative.ofAdd c) :=
   coordBialgHom_lagrangeIdempotent (R := R) p c
+
 /-- Inverse of `coordBialgEquiv` sends the indicator `δ_c` to `lagrangeIdempotent p c`. -/
 @[simp, grind =] theorem coordBialgEquiv_symm_delta (c : ZMod p) : (coordBialgEquiv (R := R) p).symm
     (ConstantGroup.delta R (Multiplicative (ZMod p)) (Multiplicative.ofAdd c)) =
       lagrangeIdempotent (R := R) p c := (coordBialgEquiv (R := R) p).toEquiv.symm_apply_eq.mpr
   (coordBialgEquiv_lagrangeIdempotent (R := R) p c).symm
+
 /-- Explicit Lagrange interpolation formula for `(coordBialgEquiv p).symm`. -/
 theorem coordBialgEquiv_symm_apply (f : ConstantGroup.coordinateRing R (Multiplicative (ZMod p))) :
     (coordBialgEquiv (R := R) p).symm f = ∑ c : ZMod p,
@@ -581,6 +645,7 @@ theorem coordBialgEquiv_symm_apply (f : ConstantGroup.coordinateRing R (Multipli
         lagrangeIdempotent (R := R) p c := (coordBialgEquiv (R := R) p).toEquiv.injective <|
   (BialgEquiv.apply_symm_apply (coordBialgEquiv (R := R) p) f).trans
     (coordBialgHom_lagrangeLinear (R := R) p f).symm
+
 /-- Over any commutative `R`-algebra `A` that is an integral domain, `{a : A | a ^ p - a = 0}`
 equals `Set.range (ZMod.castHom dvd_rfl A)`. -/
 theorem setOf_pow_sub_self_eq_zero_of_isDomain {A : Type v} [CommRing A] [Algebra R A]
@@ -612,24 +677,30 @@ variable {R : Type u} [CommRing R] (p : ℕ) [Fact p.Prime] [CharP R p]
 noncomputable def adjoinRootEquiv : CoordinateRing (R := R) p ≃ₐ[R] AdjoinRoot (X ^ p : R[X]) :=
   Ideal.quotientEquivAlg (hopfIdeal (R := R) p).toIdeal (Ideal.span {X ^ p})
     (symEquivPoly R) (by simp [symEquivPoly, Ideal.map_span])
+
 /-- The primitive coordinate generator `x̄` of `AlphaP.CoordinateRing p`. -/
 noncomputable def gen : CoordinateRing (R := R) p :=
   Bialgebra.Quotient.mkBialgHom (R := R) (hopfIdeal (R := R) p).toIdeal (ι R R 1)
+
 /-- `adjoinRootEquiv p` sends `gen p` to `AdjoinRoot.root (X ^ p : R[X])`. -/
 @[simp, grind =] theorem adjoinRootEquiv_gen :
     adjoinRootEquiv p (gen (R := R) p) = AdjoinRoot.root (X ^ p : R[X]) := by
   change Ideal.quotientEquivAlg _ _ (symEquivPoly R) _ (Ideal.Quotient.mk _ (ι R R 1)) = _
   rw [Ideal.quotientEquivAlg_mk, show symEquivPoly R (ι R R 1) = X by simp [symEquivPoly]]
   exact AdjoinRoot.mk_X
+
 /-- `(adjoinRootEquiv p).symm` sends `AdjoinRoot.root (X ^ p : R[X])` to `gen p`. -/
 @[simp, grind =] theorem adjoinRootEquiv_symm_root :
     (adjoinRootEquiv (R := R) p).symm (AdjoinRoot.root (X ^ p : R[X])) = gen (R := R) p := by
   rw [AlgEquiv.symm_apply_eq, adjoinRootEquiv_gen]
+
 /-- The `p`-th power of the generator `gen p` vanishes in `AlphaP.CoordinateRing p`. -/
 @[simp, grind =] theorem gen_pow_eq_zero : (gen (R := R) p) ^ p = 0 := mk_ι_pow_eq_zero p
+
 /-- The counit of `AlphaP.CoordinateRing p` vanishes on `gen p`. -/
 @[simp, grind =] theorem counit_gen_alphaP : Coalgebra.counit (R := R) (gen (R := R) p) = 0 := by
   rw [gen, CoalgHomClass.counit_comp_apply, SymmetricAlgebra.counit_ι]
+
 /-- The generator `gen p` of `AlphaP.CoordinateRing p` is primitive. -/
 @[simp, grind =] theorem comul_gen_alphaP :
     Coalgebra.comul (R := R) (gen (R := R) p) = gen p ⊗ₜ[R] 1 + 1 ⊗ₜ[R] gen p := by
@@ -638,39 +709,48 @@ noncomputable def gen : CoordinateRing (R := R) p :=
   rw [SymmetricAlgebra.comul_ι, map_add, TensorProduct.map_tmul, TensorProduct.map_tmul] at h
   change Coalgebra.comul (R := R) (q (ι R R 1)) = q (ι R R 1) ⊗ₜ[R] 1 + 1 ⊗ₜ[R] q (ι R R 1)
   rw [← h]; change q (ι R R 1) ⊗ₜ[R] q 1 + q 1 ⊗ₜ[R] q (ι R R 1) = _; rw [map_one q]
+
 /-- The rank-`p` monomial `R`-basis `{1, x̄, …, x̄ ^ (p - 1)}` of `AlphaP.CoordinateRing p`. -/
 noncomputable def basis : Module.Basis (Fin p) R (CoordinateRing (R := R) p) :=
   have : Nontrivial R := CharP.nontrivial_of_char_ne_one (R := R) (Fact.out (p := p.Prime)).ne_one
   ((AdjoinRoot.powerBasis' (monic_X_pow p)).basis.reindex
     (finCongr (by rw [AdjoinRoot.powerBasis'_dim, natDegree_X_pow]))).map
       (adjoinRootEquiv (R := R) p).symm.toLinearEquiv
+
 /-- The `j`-th element of `AlphaP.basis p` is `(gen p) ^ j.val`. -/
 @[simp, grind =] theorem basis_apply (j : Fin p) :
     basis (R := R) p j = (gen (R := R) p) ^ j.val := by
   rw [basis, Module.Basis.map_apply, Module.Basis.reindex_apply, finCongr_symm, finCongr_apply,
     PowerBasis.basis_eq_pow, AdjoinRoot.powerBasis'_gen, AlgEquiv.toLinearEquiv_apply, map_pow,
     adjoinRootEquiv_symm_root, Fin.val_cast]
+
 /-- `AlphaP.CoordinateRing p` is a free `R`-module. -/
 noncomputable scoped instance instModuleFreeCoordinateRing :
     Module.Free R (CoordinateRing (R := R) p) :=
   Module.Free.of_basis (basis (R := R) p)
+
 /-- `AlphaP.CoordinateRing p` is a finitely generated `R`-module. -/
 noncomputable scoped instance instModuleFiniteCoordinateRing :
     Module.Finite R (CoordinateRing (R := R) p) := Module.Finite.of_basis (basis (R := R) p)
+
 /-- `AlphaP.CoordinateRing p` is a projective `R`-module. -/
 noncomputable scoped instance instModuleProjectiveCoordinateRing :
     Module.Projective R (CoordinateRing (R := R) p) := inferInstance
+
 /-- `AlphaP.CoordinateRing p` is cocommutative over `R`. -/
 noncomputable scoped instance instIsCocommCoordinateRing :
     Coalgebra.IsCocomm R (CoordinateRing (R := R) p) := TauCeti.Coalgebra.IsCocomm.of_surjective
   (Bialgebra.Quotient.mkBialgHom (R := R) (hopfIdeal p).toIdeal)
   (Bialgebra.Quotient.mkBialgHom_surjective _)
+
 /-- The `j`-th dual linear functional `ξ_j ∈ 𝒪(α_p)^∨` dual to `AlphaP.basis p`. -/
 noncomputable def dualBasis (j : Fin p) : ConvolutionDual R (CoordinateRing (R := R) p) :=
   toConv ((basis (R := R) p).coord j)
+
 /-- The linear generator `y = ξ_1 ∈ 𝒪(α_p)^∨` dual to `x̄`. -/
 noncomputable def dualGen : ConvolutionDual R (CoordinateRing (R := R) p) :=
   dualBasis p ⟨1, (Fact.out : p.Prime).one_lt⟩
+
 /-- Evaluation of `dualBasis p j` on `(gen p) ^ m` for `m < p` yields the Kronecker delta. -/
 @[simp, grind =] theorem ofConv_dualBasis_pow_gen (j : Fin p) {m : ℕ} (hm : m < p) :
     (dualBasis (R := R) p j).ofConv ((gen (R := R) p) ^ m) = if j.val = m then 1 else 0 := by
@@ -679,16 +759,20 @@ noncomputable def dualGen : ConvolutionDual R (CoordinateRing (R := R) p) :=
   by_cases hjm : j.val = m
   · have hfin : (⟨m, hm⟩ : Fin p) = j := Fin.ext hjm.symm; simp [hjm, hfin]
   · simp [hjm, show (⟨m, hm⟩ : Fin p) ≠ j from fun h ↦ hjm (congrArg Fin.val h).symm]
+
 /-- For `m < p`, `(dualGen p).ofConv ((gen p) ^ m)` equals `1` if `m = 1` and `0` otherwise. -/
 theorem ofConv_dualGen_pow_gen {m : ℕ} (hm : m < p) :
     (dualGen (R := R) p).ofConv ((gen (R := R) p) ^ m) = if m = 1 then 1 else 0 := by
   rw [dualGen, ofConv_dualBasis_pow_gen p _ hm]; simp [eq_comm]
+
 /-- `(dualGen p).ofConv` vanishes on `1`. -/
 @[simp, grind =] theorem ofConv_dualGen_one : (dualGen (R := R) p).ofConv 1 = 0 := by
   rw [← pow_zero (gen (R := R) p), ofConv_dualGen_pow_gen p (Fact.out : p.Prime).pos]; simp
+
 /-- The counit of `𝒪(α_p)^∨` vanishes on `dualGen p`. -/
 @[grind =] theorem counit_dualGen : Coalgebra.counit (R := R) (dualGen (R := R) p) = 0 := by
   rw [ConvolutionDual.counit_apply, ofConv_dualGen_one]
+
 /-- The dual generator `dualGen p ∈ 𝒪(α_p)^∨` is primitive. -/
 @[simp, grind =] theorem comul_dualGen : Coalgebra.comul (R := R) (dualGen (R := R) p) =
     dualGen p ⊗ₜ[R] 1 + 1 ⊗ₜ[R] dualGen p := by
@@ -716,6 +800,7 @@ theorem ofConv_dualGen_pow_gen {m : ℕ} (hm : m < p) :
       rcases eq_or_ne b.val 1 with hb1 | hb1 <;> simp [ha1, hb0, hb1]
     · rcases eq_or_ne b.val 1 with hb1 | hb1 <;>
         simp [ha1, hb1, show b.val = 1 → a.val ≠ 0 by omega]
+
 private theorem comul_gen_pow (m : ℕ) :
     Coalgebra.comul (R := R) ((gen (R := R) p) ^ m) = ∑ i ∈ Finset.range (m + 1),
       (m.choose i : R) • (((gen p) ^ i) ⊗ₜ[R] ((gen p) ^ (m - i))) := by
@@ -728,6 +813,7 @@ private theorem comul_gen_pow (m : ℕ) :
   rw [Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_pow, one_pow, one_pow,
     Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul, ← Nat.cast_comm,
     Nat.cast_smul_eq_nsmul R, nsmul_eq_mul]
+
 /-- Divided-power convolution formula in `𝒪(α_p)^∨`: for `k, m < p`, `(dualGen p) ^ k` evaluates
 on `(gen p) ^ m` as `δ_{k,m} (k! : R)`. -/
 theorem ofConv_dualGen_pow_apply {k m : ℕ} (hk : k < p) (hm : m < p) :
@@ -754,6 +840,7 @@ theorem ofConv_dualGen_pow_apply {k m : ℕ} (hk : k < p) (hm : m < p) :
       · rw [Finset.sum_eq_zero fun i hi ↦ by
           have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
           simp [show ¬ (i = 1 ∧ k = m - 1) by omega]]; simp [hkm]
+
 /-- In `𝒪(α_p)^∨`, the `p`-th convolution power `(dualGen p) ^ p` vanishes. -/
 @[simp, grind =] theorem dualGen_pow_eq_zero : (dualGen (R := R) p) ^ p = 0 := by
   apply WithConv.ofConv_injective; refine (basis (R := R) p).ext fun j ↦ ?_
@@ -768,18 +855,22 @@ theorem ofConv_dualGen_pow_apply {k m : ℕ} (hk : k < p) (hm : m < p) :
   · subst hi1; have h1j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi); have := j.isLt
     simp [show p - 1 ≠ j.val - 1 by omega]
   · simp [hi1]
+
 private noncomputable def selfDualBialgHom :
     CoordinateRing (R := R) p →ₐc[R] ConvolutionDual R (CoordinateRing (R := R) p) :=
   liftQuotPrimBialgHom (hopfIdeal (R := R) p).toIdeal _ (hopfIdeal_toIdeal p)
     (dualGen (R := R) p) (counit_dualGen p) (comul_dualGen p)
     (by rw [map_pow, liftPrimBialgHom_ι, one_smul, dualGen_pow_eq_zero])
+
 private theorem selfDualBialgHom_gen : selfDualBialgHom (R := R) p (gen p) = dualGen (R := R) p :=
   liftQuotPrimBialgHom_mk_ι_one _ _ _ _ _ _ _
+
 private theorem castHom_inv_factorial_mul (j : Fin p) :
     ZMod.castHom dvd_rfl R ((j.val.factorial : ZMod p)⁻¹) * (j.val.factorial : R) = 1 := by
   have hne : (j.val.factorial : ZMod p) ≠ 0 := fun h0 ↦ not_le_of_gt j.isLt
     (((Fact.out (p := p.Prime)).dvd_factorial).mp ((ZMod.natCast_eq_zero_iff _ _).mp h0))
   rw [← map_natCast (ZMod.castHom dvd_rfl R), ← map_mul, inv_mul_cancel₀ hne, map_one]
+
 /-- Self-duality bialgebra isomorphism `𝒪(α_p) ≃ₐc[R] 𝒪(α_p)^∨` sending `gen p` to `dualGen p`. -/
 noncomputable def selfDualBialgEquiv :
     CoordinateRing (R := R) p ≃ₐc[R] ConvolutionDual R (CoordinateRing (R := R) p) :=
@@ -816,13 +907,16 @@ noncomputable def selfDualBialgEquiv :
     have hri : Function.RightInverse invL (selfDualBialgHom (R := R) p) := fun y ↦ by
       have hy := DFunLike.congr_fun hr y; rwa [LinearMap.comp_apply, LinearMap.id_apply] at hy
     exact ⟨hli.injective, hri.surjective⟩
+
 /-- `selfDualBialgEquiv p` sends `gen p` to `dualGen p`. -/
 @[simp, grind =] theorem selfDualBialgEquiv_gen :
     selfDualBialgEquiv (R := R) p (gen (R := R) p) = dualGen (R := R) p := selfDualBialgHom_gen p
+
 /-- `(selfDualBialgEquiv p).symm` sends `dualGen p` to `gen p`. -/
 @[simp, grind =] theorem selfDualBialgEquiv_symm_dualGen :
     (selfDualBialgEquiv (R := R) p).symm (dualGen (R := R) p) = gen (R := R) p :=
   (selfDualBialgEquiv (R := R) p).toEquiv.symm_apply_eq.mpr (selfDualBialgEquiv_gen p).symm
+
 /-- Inverse action of `selfDualBialgEquiv` on dual basis elements: `ξ_j ↦ (j!)⁻¹ • x̄ ^ j`. -/
 @[simp] theorem selfDualBialgEquiv_symm_dualBasis (j : Fin p) :
     (selfDualBialgEquiv (R := R) p).symm (dualBasis (R := R) p j) =
@@ -837,16 +931,19 @@ noncomputable def selfDualBialgEquiv :
   by_cases hjm : j = m
   · subst hjm; simp only [↓reduceIte]; exact (castHom_inv_factorial_mul p j).symm
   · simp [Fin.val_ne_of_ne hjm]
+
 variable (R) in
 /-- `AlphaP.CoordinateRing p` in `FiniteLocallyFreeBicommutativeHopfAlgCat R`. -/
 noncomputable def finiteLocallyFreeHopfAlg : FiniteLocallyFreeBicommutativeHopfAlgCat.{u} R :=
   FiniteLocallyFreeBicommutativeHopfAlgCat.of R (CoordinateRing (R := R) p)
+
 variable (R) in
 /-- `α_{p, R}` in `FiniteLocallyFreeCommAffineGroupSchemeCat (CommRingCat.of R)`. -/
 noncomputable def finiteLocallyFreeGroupScheme :
     FiniteLocallyFreeCommAffineGroupSchemeCat (CommRingCat.of R) :=
   (finiteLocallyFreeBicommutativeHopfAlgCatOpEquivFiniteLocallyFreeCommAffineGroupSchemeCat
     R).functor.obj (op (finiteLocallyFreeHopfAlg R p))
+
 variable (R) in
 /-- Categorical Cartier self-duality `D(α_{p, R}) ≅ α_{p, R}`. -/
 noncomputable def cartierDualIso :
@@ -932,6 +1029,7 @@ theorem not_nonempty_bialgEquiv_muP :
     exact mk_ι_ne_zero p
       (e.injective
         ((AlgebraicGroup.eq_zero_of_comul_eq_prim_monoidAlgebra hxprim).trans (map_zero e).symm))
+
 /-- Over any commutative ring `R` of prime characteristic `p`, `𝒪(α_p)` and `𝒪((ℤ/pℤ)_R)` are not
 isomorphic even as commutative `R`-algebras. -/
 theorem not_nonempty_algEquiv_constant : ¬ Nonempty (CoordinateRing (R := R) p ≃ₐ[R]
@@ -939,6 +1037,7 @@ theorem not_nonempty_algEquiv_constant : ¬ Nonempty (CoordinateRing (R := R) p 
   not_algEquiv_constant_of_subsingleton p fun m hm ↦ by
     let _ : Field (R ⧸ m) := Ideal.Quotient.field m
     exact ⟨fun f₁ f₂ ↦ WithConv.toConv_injective (Subsingleton.elim (toConv f₁) (toConv f₂))⟩
+
 /-- Over any commutative ring `R` of prime characteristic `p`, `𝒪(α_p)` and `𝒪((ℤ/pℤ)_R)` are not
 isomorphic as `R`-bialgebras. -/
 theorem not_nonempty_bialgEquiv_constant : ¬ Nonempty (CoordinateRing (R := R) p ≃ₐc[R]
@@ -978,6 +1077,7 @@ noncomputable def alphaTwoAlgEquivMuTwo :
     (RootsOfUnityGroup.algHom_ext 2 (by change θ (η t) = t; rw [hηt, map_add, map_one, hθx]; abel))
     (Ideal.Quotient.algHom_ext R <| SymmetricAlgebra.algHom_ext <| LinearMap.ext_ring <| by
       change η (θ (gen (R := R) 2)) = gen (R := R) 2; rw [hθx, map_sub, map_one, hηt]; abel)
+
 /-- `alphaTwoAlgEquivMuTwo` sends `gen 2` to `t - 1`. -/
 @[simp, grind =] theorem alphaTwoAlgEquivMuTwo_gen :
     alphaTwoAlgEquivMuTwo (R := R) (gen (R := R) 2) =
@@ -985,10 +1085,12 @@ noncomputable def alphaTwoAlgEquivMuTwo :
   change (SymmetricAlgebra.lift (LinearMap.toSpanSingleton R
       (MonoidAlgebra R (Multiplicative (ZMod 2)))
       (MonoidAlgebra.single (RootsOfUnityGroup.generator 2) 1 - 1))) (ι R R 1) = _; simp
+
 /-- Action of `alphaTwoAlgEquivMuTwo` on the quotient class of `ι R R 1`. -/
 theorem alphaTwoAlgEquivMuTwo_mk_ι :
     alphaTwoAlgEquivMuTwo (R := R) (Ideal.Quotient.mk (hopfIdeal (R := R) 2).toIdeal (ι R R 1)) =
       MonoidAlgebra.single (RootsOfUnityGroup.generator 2) 1 - 1 := alphaTwoAlgEquivMuTwo_gen
+
 /-- Inverse action of `alphaTwoAlgEquivMuTwo` on the group-like generator `t`. -/
 @[simp, grind =] theorem alphaTwoAlgEquivMuTwo_symm_single_generator :
     (alphaTwoAlgEquivMuTwo (R := R)).symm
@@ -1013,6 +1115,7 @@ theorem not_nonempty_algEquiv_constant : ¬ Nonempty (MonoidAlgebra R (Multiplic
       sub_eq_zero.mp <| eq_zero_of_pow_eq_zero (n := p) <| by
         rw [sub_pow_char, ← map_pow, single_generator_pow_eq_one, map_one, one_pow, sub_self]
     exact ⟨fun f₁ f₂ ↦ algHom_ext p ((hpow f₁).trans (hpow f₂).symm)⟩
+
 /-- Over any commutative ring `R` of prime characteristic `p`, `𝒪(μ_p) = R[ℤ/pℤ]` and
 `𝒪((ℤ/pℤ)_R)` are not isomorphic as `R`-bialgebras. -/
 theorem not_nonempty_bialgEquiv_constant :

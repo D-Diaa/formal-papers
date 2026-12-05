@@ -64,6 +64,7 @@ private lemma norm_lp_le_of_indicator_bound {𝕜 ι ι' : Type*} [NormedAddComm
   · have hu : u j = C * ‖x (g j)‖ := by dsimp only [u]; rw [Set.indicator_of_mem hj]; rfl
     rw [Real.norm_of_nonneg (hu ▸ mul_nonneg hC (norm_nonneg _)), hu]; exact hyb j hj
   · simp [u, hj, hy0 j hj]
+
 private noncomputable def mkShiftCLM {𝕜 ι : Type*} [RCLike 𝕜] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f : lp (fun _ : ι ↦ 𝕜) p → ι → 𝕜) (hadd : ∀ x y i, f (x + y) i = f x i + f y i)
     (hsmul : ∀ (c : 𝕜) x i, f (c • x) i = c * f x i) {s : Set ι} {g : ι → ι} (hg : s.InjOn g)
@@ -78,12 +79,14 @@ private noncomputable def mkShiftCLM {𝕜 ι : Type*} [RCLike 𝕜] {p : ℝ≥
       map_add' := fun x y ↦ lp.ext (funext (hadd x y))
       map_smul' := fun c x ↦ lp.ext (funext (hsmul c x)) }
     C fun x ↦ norm_lp_le_of_indicator_bound hg hC (hf0 x) (hfb x)
+
 private lemma bddAbove_prod_range {ι α : Type*} {f : α → ℝ} (hf0 : ∀ a, 0 ≤ f a)
     (hf : BddAbove (Set.range f)) (φ : ι → ℕ → α) (k : ℕ) :
     BddAbove (Set.range fun i ↦ ∏ r ∈ Finset.range k, f (φ i r)) := by
   obtain ⟨M, hM⟩ := hf; refine ⟨(max M 0) ^ k, ?_⟩; rintro _ ⟨i, rfl⟩
   exact (Finset.prod_le_prod₀ (fun _ _ ↦ hf0 _) fun _ _ ↦
     (hM ⟨_, rfl⟩).trans (le_max_left M 0)).trans (by simp)
+
 private lemma opNorm_pow_le_iSup_prod {𝕜 ι ι' α : Type*} [RCLike 𝕜] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (T : lp (fun _ : ι ↦ 𝕜) p →L[𝕜] lp (fun _ : ι ↦ 𝕜) p) (k : ℕ) {f : α → ℝ}
     (hf0 : ∀ a, 0 ≤ f a) (hf : BddAbove (Set.range f)) (ψ : ι' → ℕ → α) {s : Set ι} {g : ι → ι}
@@ -98,6 +101,7 @@ private lemma opNorm_pow_le_iSup_prod {𝕜 ι ι' α : Type*} [RCLike 𝕜] {p 
   obtain ⟨i, hi⟩ := hb x m hm
   exact hi.trans (mul_le_mul_of_nonneg_right (le_ciSup (bddAbove_prod_range hf0 hf ψ k) i)
     (norm_nonneg _))
+
 private lemma opNorm_pow_eq_iSup_of_single {𝕜 ι : Type*} [RCLike 𝕜] [DecidableEq ι] [Nonempty ι]
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (T : lp (fun _ : ι ↦ 𝕜) p →L[𝕜] lp (fun _ : ι ↦ 𝕜) p) (k : ℕ)
     {g : ι → ℝ} (hle : ‖T ^ k‖ ≤ ⨆ i : ι, g i)
@@ -106,12 +110,14 @@ private lemma opNorm_pow_eq_iSup_of_single {𝕜 ι : Type*} [RCLike 𝕜] [Deci
   have h := (T ^ k).le_opNorm (lp.single p j 1)
   rw [lp.norm_single (zero_lt_one.trans_le (Fact.out : 1 ≤ p)), norm_one, mul_one] at h
   exact hj.trans h
+
 private lemma iSup_prod_antitone_eq {f : ℕ → ℝ} (hf0 : ∀ n, 0 ≤ f n)
     (hf : BddAbove (Set.range f)) (hanti : Antitone f) (k : ℕ) :
     (⨆ n : ℕ, ∏ r ∈ Finset.range k, f (n + r)) = ∏ r ∈ Finset.range k, f r :=
   le_antisymm (ciSup_le fun n ↦ Finset.prod_le_prod₀ (fun _ _ ↦ hf0 _)
     fun r _ ↦ hanti (Nat.le_add_left r n)) <| by
       simpa using le_ciSup (bddAbove_prod_range hf0 hf (fun n r ↦ n + r) k) 0
+
 private lemma isQuasinilpotent_of_prod_tendsto_zero {𝕜 E : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {T : E →L[𝕜] E} {ι α : Type*} [Nonempty ι]
     {f : α → ℝ} (hf0 : ∀ a, 0 ≤ f a) (hf_bdd : BddAbove (Set.range f))
@@ -165,13 +171,18 @@ private lemma isQuasinilpotent_of_prod_tendsto_zero {𝕜 E : Type*} [RCLike �
         ← Real.rpow_mul hδ0.le, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (by omega)), Real.rpow_one]
   simpa only [Real.dist_eq, sub_zero, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using
     hroot.trans_lt (hK k hkK)
+
 private noncomputable def unitPhase (z : ℂ) : ℂ := if z = 0 then 1 else z / (‖z‖ : ℂ)
+
 private lemma norm_unitPhase (z : ℂ) : ‖unitPhase z‖ = 1 := by
   by_cases hz : z = 0 <;> simp [unitPhase, hz]
+
 private lemma unitPhase_ne_zero (z : ℂ) : unitPhase z ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_unitPhase]; exact one_ne_zero)
+
 private lemma inv_unitPhase_mul (z : ℂ) : (unitPhase z)⁻¹ * z = (‖z‖ : ℂ) := by
   by_cases hz : z = 0 <;> simp [unitPhase, hz]
+
 private lemma ring_inverse_conj {A : Type*} [Ring A] (U : Aˣ) (x : A) :
     Ring.inverse ((U : A) * x * (↑U⁻¹ : A)) = (U : A) * Ring.inverse x * (↑U⁻¹ : A) := by
   by_cases hx : IsUnit x
@@ -180,6 +191,7 @@ private lemma ring_inverse_conj {A : Type*} [Ring A] (U : Aˣ) (x : A) :
   · have hnot : ¬ IsUnit ((U : A) * x * (↑U⁻¹ : A)) := fun h ↦
       hx (by simpa [mul_assoc] using U⁻¹.isUnit.mul (h.mul U.isUnit))
     simp [Ring.inverse_non_unit x hx, Ring.inverse_non_unit _ hnot]
+
 private lemma resolvent_conj_unit {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (T : E →L[ℂ] E) (D : E ≃ₗᵢ[ℂ] E) {α : ℂ} (hα : ‖α‖ = 1)
     (hD : D.symm.toLinearIsometry.toContinuousLinearMap.comp
@@ -227,12 +239,15 @@ noncomputable def lpForwardWeightedShiftCLM (w : ℕ → 𝕜) (hw : BddAbove (S
 theorem lpForwardWeightedShiftCLM_def (w : ℕ → 𝕜) (hw : BddAbove (Set.range fun n ↦ ‖w n‖))
     (x : lp (fun _ : ℕ ↦ 𝕜) p) : ⇑(lpForwardWeightedShiftCLM p w hw x) =
       fun n ↦ if n = 0 then 0 else w (n - 1) * x (n - 1) := by rfl
+
 @[simp] theorem lpForwardWeightedShiftCLM_apply_zero (w : ℕ → 𝕜)
     (hw : BddAbove (Set.range fun n ↦ ‖w n‖)) (x : lp (fun _ : ℕ ↦ 𝕜) p) :
     lpForwardWeightedShiftCLM p w hw x 0 = 0 := by rfl
+
 @[simp] theorem lpForwardWeightedShiftCLM_apply_succ (w : ℕ → 𝕜)
     (hw : BddAbove (Set.range fun n ↦ ‖w n‖)) (x : lp (fun _ : ℕ ↦ 𝕜) p) (n : ℕ) :
     lpForwardWeightedShiftCLM p w hw x (n + 1) = w n * x n := by rfl
+
 @[simp] theorem lpForwardWeightedShiftCLM_single (w : ℕ → 𝕜)
     (hw : BddAbove (Set.range fun n ↦ ‖w n‖)) (n : ℕ) :
     lpForwardWeightedShiftCLM p w hw (lp.single p n 1) = w n • lp.single p (n + 1) 1 := by
@@ -334,12 +349,15 @@ noncomputable def lpBackwardWeightedShiftCLM (w : ℕ → 𝕜)
 theorem lpBackwardWeightedShiftCLM_def (w : ℕ → 𝕜) (hw : BddAbove (Set.range fun n ↦ ‖w (n + 1)‖))
     (x : lp (fun _ : ℕ ↦ 𝕜) p) :
     ⇑(lpBackwardWeightedShiftCLM p w hw x) = fun n ↦ w (n + 1) * x (n + 1) := by rfl
+
 @[simp] theorem lpBackwardWeightedShiftCLM_apply (w : ℕ → 𝕜)
     (hw : BddAbove (Set.range fun n ↦ ‖w (n + 1)‖)) (x : lp (fun _ : ℕ ↦ 𝕜) p) (n : ℕ) :
     lpBackwardWeightedShiftCLM p w hw x n = w (n + 1) * x (n + 1) := by rfl
+
 @[simp] theorem lpBackwardWeightedShiftCLM_single_zero (w : ℕ → 𝕜)
     (hw : BddAbove (Set.range fun n ↦ ‖w (n + 1)‖)) :
     lpBackwardWeightedShiftCLM p w hw (lp.single p 0 1) = 0 := by ext n; simp [lp.single_apply]
+
 @[simp] theorem lpBackwardWeightedShiftCLM_single_succ (w : ℕ → 𝕜)
     (hw : BddAbove (Set.range fun n ↦ ‖w (n + 1)‖)) (n : ℕ) :
     lpBackwardWeightedShiftCLM p w hw (lp.single p (n + 1) 1) = w (n + 1) • lp.single p n 1 := by
@@ -418,9 +436,11 @@ noncomputable def lpBilateralWeightedShiftCLM (w : ℤ → 𝕜)
 theorem lpBilateralWeightedShiftCLM_def (w : ℤ → 𝕜) (hw : BddAbove (Set.range fun n : ℤ ↦ ‖w n‖))
     (x : lp (fun _ : ℤ ↦ 𝕜) p) :
     ⇑(lpBilateralWeightedShiftCLM p w hw x) = fun n ↦ w (n - 1) * x (n - 1) := by rfl
+
 @[simp] theorem lpBilateralWeightedShiftCLM_apply (w : ℤ → 𝕜)
     (hw : BddAbove (Set.range fun n : ℤ ↦ ‖w n‖)) (x : lp (fun _ : ℤ ↦ 𝕜) p) (n : ℤ) :
     lpBilateralWeightedShiftCLM p w hw x n = w (n - 1) * x (n - 1) := by rfl
+
 @[simp] theorem lpBilateralWeightedShiftCLM_single (w : ℤ → 𝕜)
     (hw : BddAbove (Set.range fun n : ℤ ↦ ‖w n‖)) (n : ℤ) :
     lpBilateralWeightedShiftCLM p w hw (lp.single p n 1) = w n • lp.single p (n + 1) 1 := by
@@ -503,12 +523,15 @@ def lpDiagonalLinearIsometryEquiv (u : ι → 𝕜) (hu : ∀ i, ‖u i‖ = 1) 
 theorem lpDiagonalLinearIsometryEquiv_def (u : ι → 𝕜) (hu : ∀ i, ‖u i‖ = 1)
     (x : lp (fun _ : ι ↦ 𝕜) p) :
     ⇑(lpDiagonalLinearIsometryEquiv p u hu x) = fun i ↦ u i * x i := by rfl
+
 @[simp] theorem lpDiagonalLinearIsometryEquiv_apply (u : ι → 𝕜) (hu : ∀ i, ‖u i‖ = 1)
     (x : lp (fun _ : ι ↦ 𝕜) p) (i : ι) :
     lpDiagonalLinearIsometryEquiv p u hu x i = u i * x i := by rfl
+
 @[simp] theorem lpDiagonalLinearIsometryEquiv_symm_apply (u : ι → 𝕜) (hu : ∀ i, ‖u i‖ = 1)
     (x : lp (fun _ : ι ↦ 𝕜) p) (i : ι) :
     (lpDiagonalLinearIsometryEquiv p u hu).symm x i = (u i)⁻¹ * x i := by rfl
+
 theorem lpDiagonalLinearIsometryEquiv_single [DecidableEq ι] (u : ι → 𝕜) (hu : ∀ i, ‖u i‖ = 1)
     (i : ι) (a : 𝕜) :
     lpDiagonalLinearIsometryEquiv p u hu (lp.single p i a) = u i • lp.single p i a := by
@@ -520,15 +543,20 @@ variable (p : ℝ≥0∞) [Fact (1 ≤ p)]
 
 private noncomputable def forwardPhase (w : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∏ r ∈ Finset.range n, unitPhase (w r)
+
 private lemma norm_forwardPhase (w : ℕ → ℂ) (n : ℕ) : ‖forwardPhase w n‖ = 1 := by
   simp [forwardPhase, norm_prod, norm_unitPhase]
+
 private noncomputable def backwardPhase (w : ℕ → ℂ) (n : ℕ) : ℂ :=
   (∏ r ∈ Finset.range n, unitPhase (w (r + 1)))⁻¹
+
 private lemma norm_backwardPhase (w : ℕ → ℂ) (n : ℕ) : ‖backwardPhase w n‖ = 1 := by
   simp [backwardPhase, norm_prod, norm_unitPhase]
+
 private noncomputable def bilateralPhase (w : ℤ → ℂ) : ℤ → ℂ
   | Int.ofNat k => ∏ r ∈ Finset.range k, unitPhase (w r)
   | Int.negSucc k => (∏ r ∈ Finset.range (k + 1), unitPhase (w (-(r + 1 : ℤ))))⁻¹
+
 private lemma norm_bilateralPhase (w : ℤ → ℂ) (n : ℤ) : ‖bilateralPhase w n‖ = 1 := by
   cases n <;> simp [bilateralPhase, norm_prod, norm_unitPhase]
 
@@ -559,6 +587,7 @@ private lemma diag_conj_eq {ι : Type*}
     (lpDiagonalLinearIsometryEquiv p u hu).symm.toLinearIsometry.toContinuousLinearMap.comp
       (A.comp (lpDiagonalLinearIsometryEquiv p u hu).toLinearIsometry.toContinuousLinearMap) = B :=
   by ext x i; exact heq x i
+
 private lemma conj_norm_exists {ι : Type*} [DecidableEq ι]
     (A B : lp (fun _ : ι ↦ ℂ) p →L[ℂ] lp (fun _ : ι ↦ ℂ) p) (u : ι → ℂ) (hu : ∀ i, ‖u i‖ = 1)
     (heq : ∀ x i, (u i)⁻¹ * A (lpDiagonalLinearIsometryEquiv p u hu x) i = B x i) :
@@ -569,6 +598,7 @@ private lemma conj_norm_exists {ι : Type*} [DecidableEq ι]
   ⟨lpDiagonalLinearIsometryEquiv p u hu,
     fun i ↦ ⟨u i, hu i, lpDiagonalLinearIsometryEquiv_single p u hu i 1⟩,
     diag_conj_eq p A B u hu heq⟩
+
 private lemma resolvent_norms_of_diag_unit {ι : Type*} [DecidableEq ι]
     (T : lp (fun _ : ι ↦ ℂ) p →L[ℂ] lp (fun _ : ι ↦ ℂ) p)
     (u : ℂ → ι → ℂ) (hu : ∀ α, ‖α‖ = 1 → ∀ i, ‖u α i‖ = 1)
@@ -591,12 +621,14 @@ private lemma resolvent_norms_of_diag_unit {ι : Type*} [DecidableEq ι]
         LinearIsometryEquiv.coe_coe'', LinearIsometryEquiv.coe_coe'', hDs, map_smul, norm_smul,
         norm_inv, hα, inv_one, one_mul, D.norm_map, norm_smul, norm_inv, hu _ hα i, inv_one,
         one_mul]
+
 private lemma cancel_phase_left {z u y : ℂ} (hu : ‖u‖ = 1) :
     (unitPhase z * u)⁻¹ * (z * (u * y)) = (‖z‖ : ℂ) * y := by
   have hu0 : u ≠ 0 := norm_ne_zero_iff.mp (by rw [hu]; exact one_ne_zero)
   calc (unitPhase z * u)⁻¹ * (z * (u * y)) = ((unitPhase z)⁻¹ * z) * (u⁻¹ * u) * y := by
         rw [mul_inv]; ring
     _ = (‖z‖ : ℂ) * y := by rw [inv_unitPhase_mul, inv_mul_cancel₀ hu0, mul_one]
+
 private lemma forward_unit_eq (w : ℕ → ℂ) (hw : BddAbove (Set.range fun n ↦ ‖w n‖))
     (α : ℂ) (hα : ‖α‖ = 1) (x : lp (fun _ : ℕ ↦ ℂ) p) (n : ℕ) :
     ((α⁻¹) ^ n)⁻¹ * lpForwardWeightedShiftCLM p w hw
@@ -608,6 +640,7 @@ private lemma forward_unit_eq (w : ℕ → ℂ) (hw : BddAbove (Set.range fun n 
   | succ m =>
     simp only [lpForwardWeightedShiftCLM_apply_succ, lpDiagonalLinearIsometryEquiv_apply, pow_succ,
       inv_pow]; field_simp [hα0]
+
 private lemma backward_unit_eq (w : ℕ → ℂ) (hw : BddAbove (Set.range fun n ↦ ‖w (n + 1)‖))
     (α : ℂ) (hα : ‖α‖ = 1) (x : lp (fun _ : ℕ ↦ ℂ) p) (n : ℕ) :
     (α ^ n)⁻¹ * lpBackwardWeightedShiftCLM p w hw
@@ -616,6 +649,7 @@ private lemma backward_unit_eq (w : ℕ → ℂ) (hw : BddAbove (Set.range fun n
   have hα0 : α ≠ 0 := norm_ne_zero_iff.mp (by rw [hα]; exact one_ne_zero)
   simp only [lpBackwardWeightedShiftCLM_apply, lpDiagonalLinearIsometryEquiv_apply, pow_succ]
   field_simp [hα0]
+
 private lemma bilateral_unit_eq (w : ℤ → ℂ) (hw : BddAbove (Set.range fun n : ℤ ↦ ‖w n‖))
     (α : ℂ) (hα : ‖α‖ = 1) (x : lp (fun _ : ℤ ↦ ℂ) p) (n : ℤ) :
     ((α⁻¹) ^ n)⁻¹ * lpBilateralWeightedShiftCLM p w hw

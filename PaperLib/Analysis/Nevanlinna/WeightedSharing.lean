@@ -72,6 +72,7 @@ def truncatedWeight (m : ℕ) (k : ℕ∞) : ℕ :=
   | (k₀ : ℕ) => min m (k₀ + 1)
 
 @[simp] theorem truncatedWeight_top (m : ℕ) : truncatedWeight m ⊤ = m := by rfl
+
 @[simp] theorem truncatedWeight_coe (m k₀ : ℕ) :
     truncatedWeight m (k₀ : ℕ∞) = min m (k₀ + 1) := by rfl
 
@@ -733,6 +734,7 @@ theorem yiAuxV_def (F G : ℂ → ℂ) (z : ℂ) :
     yiAuxV F G z = deriv F z / (F z * (F z - 1)) - deriv G z / (G z * (G z - 1)) := by rfl
 
 theorem yiAuxH_swap (F G : ℂ → ℂ) (z : ℂ) : yiAuxH G F z = -yiAuxH F G z := by simp [yiAuxH_def]
+
 theorem yiAuxV_swap (F G : ℂ → ℂ) (z : ℂ) : yiAuxV G F z = -yiAuxV F G z := by simp [yiAuxV_def]
 
 /-- If `F` and `G` are meromorphic on `ℂ`, then `yiAuxH F G` is meromorphic on `ℂ`. -/

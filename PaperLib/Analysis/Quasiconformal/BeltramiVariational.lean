@@ -60,17 +60,22 @@ lemma beltramiDilatationMatrix_def (μ : ℂ) :
 
 @[simp, grind =] lemma beltramiDilatationMatrix_apply_00 (μ : ℂ) :
     beltramiDilatationMatrix μ 0 0 = ((1 - μ.re) ^ 2 + μ.im ^ 2) / (1 - ‖μ‖ ^ 2) := rfl
+
 @[simp, grind =] lemma beltramiDilatationMatrix_apply_01 (μ : ℂ) :
     beltramiDilatationMatrix μ 0 1 = (-2 * μ.im) / (1 - ‖μ‖ ^ 2) := rfl
+
 @[simp, grind =] lemma beltramiDilatationMatrix_apply_10 (μ : ℂ) :
     beltramiDilatationMatrix μ 1 0 = (-2 * μ.im) / (1 - ‖μ‖ ^ 2) := rfl
+
 @[simp, grind =] lemma beltramiDilatationMatrix_apply_11 (μ : ℂ) :
     beltramiDilatationMatrix μ 1 1 = ((1 + μ.re) ^ 2 + μ.im ^ 2) / (1 - ‖μ‖ ^ 2) := rfl
 
 private lemma norm_sq_eq_re_sq_add_im_sq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+
 private lemma one_sub_norm_sq_ne_zero {μ : ℂ} (hμ : ‖μ‖ ≠ 1) : 1 - ‖μ‖ ^ 2 ≠ 0 :=
   fun h ↦ hμ ((sq_eq_sq₀ (norm_nonneg μ) zero_le_one).mp (by linarith : ‖μ‖ ^ 2 = 1 ^ 2))
+
 private lemma one_sub_norm_sq_pos {μ : ℂ} (hμ : ‖μ‖ < 1) : 0 < 1 - ‖μ‖ ^ 2 := by
   nlinarith [norm_nonneg μ]
 
@@ -124,6 +129,7 @@ theorem beltramiDilatationMatrix_inv {μ : ℂ} (hμ : ‖μ‖ ≠ 1) :
 /-- Quadratic form `q_μ(x) = xᵀ A(μ) x` associated with `beltramiDilatationMatrix μ`. -/
 noncomputable def beltramiDilatationQuadForm (μ : ℂ) (x : Fin 2 → ℝ) : ℝ :=
   dotProduct x (beltramiDilatationMatrix μ *ᵥ x)
+
 lemma beltramiDilatationQuadForm_def (μ : ℂ) (x : Fin 2 → ℝ) :
     beltramiDilatationQuadForm μ x = dotProduct x (beltramiDilatationMatrix μ *ᵥ x) := rfl
 
@@ -180,11 +186,13 @@ theorem inv_maximalDilatation_mul_le_beltramiDilatationQuadForm {μ : ℂ} (hμ 
     (x : Fin 2 → ℝ) :
     (maximalDilatation ‖μ‖)⁻¹ * (x 0 ^ 2 + x 1 ^ 2) ≤ beltramiDilatationQuadForm μ x := by
   rw [maximalDilatation_def, inv_div]; exact le_beltramiDilatationQuadForm hμ x
+
 /-- Upper Rayleigh bound in terms of `maximalDilatation ‖μ‖`. -/
 theorem beltramiDilatationQuadForm_le_maximalDilatation_mul {μ : ℂ} (hμ : ‖μ‖ < 1)
     (x : Fin 2 → ℝ) :
     beltramiDilatationQuadForm μ x ≤ maximalDilatation ‖μ‖ * (x 0 ^ 2 + x 1 ^ 2) := by
   rw [maximalDilatation_def]; exact beltramiDilatationQuadForm_le hμ x
+
 /-- Positive definiteness of the Beltrami dilatation matrix `A(μ)` whenever `‖μ‖ < 1`. -/
 theorem beltramiDilatationMatrix_posDef {μ : ℂ} (hμ : ‖μ‖ < 1) :
     (beltramiDilatationMatrix μ).PosDef := by
@@ -218,10 +226,13 @@ lemma fderivJacobianMatrix2_def (f : ℂ → ℂ) (z : ℂ) :
 
 @[simp, grind =] lemma fderivJacobianMatrix2_apply_00 (f : ℂ → ℂ) (z : ℂ) :
     fderivJacobianMatrix2 f z 0 0 = (fderiv ℝ f z 1).re := rfl
+
 @[simp, grind =] lemma fderivJacobianMatrix2_apply_01 (f : ℂ → ℂ) (z : ℂ) :
     fderivJacobianMatrix2 f z 0 1 = (fderiv ℝ f z I).re := rfl
+
 @[simp, grind =] lemma fderivJacobianMatrix2_apply_10 (f : ℂ → ℂ) (z : ℂ) :
     fderivJacobianMatrix2 f z 1 0 = (fderiv ℝ f z 1).im := rfl
+
 @[simp, grind =] lemma fderivJacobianMatrix2_apply_11 (f : ℂ → ℂ) (z : ℂ) :
     fderivJacobianMatrix2 f z 1 1 = (fderiv ℝ f z I).im := rfl
 
@@ -265,6 +276,7 @@ noncomputable def lsqcFreeDensity (μ f : ℂ → ℂ) (z : ℂ) : ℝ :=
 
 lemma lsqcFreeDensity_def (μ f : ℂ → ℂ) :
     lsqcFreeDensity μ f = fun z ↦ lsqcDirichletDensity μ f z - complexJacobian f z := rfl
+
 @[grind =] lemma lsqcFreeDensity_apply (μ f : ℂ → ℂ) (z : ℂ) :
     lsqcFreeDensity μ f z = lsqcDirichletDensity μ f z - complexJacobian f z := rfl
 
@@ -397,19 +409,24 @@ theorem complexJacobian_pos_iff_of_beltrami {f : ℂ → ℂ} {μ z : ℂ} (hμ 
 /-- The integral LSQC Dirichlet energy `∫ z in Ω, lsqcDirichletDensity μ f z`. -/
 noncomputable def lsqcDirichletEnergy (Ω : Set ℂ) (μ f : ℂ → ℂ) : ℝ :=
   ∫ z in Ω, lsqcDirichletDensity μ f z
+
 lemma lsqcDirichletEnergy_def (Ω : Set ℂ) (μ f : ℂ → ℂ) :
     lsqcDirichletEnergy Ω μ f = ∫ z in Ω, lsqcDirichletDensity μ f z := rfl
+
 /-- The integral free-boundary LSQC energy `∫ z in Ω, lsqcFreeDensity μ f z`. -/
 noncomputable def lsqcFreeEnergy (Ω : Set ℂ) (μ f : ℂ → ℂ) : ℝ :=
   ∫ z in Ω, lsqcFreeDensity μ f z
+
 lemma lsqcFreeEnergy_def (Ω : Set ℂ) (μ f : ℂ → ℂ) :
     lsqcFreeEnergy Ω μ f = ∫ z in Ω, lsqcFreeDensity μ f z := rfl
+
 /-- Decomposition `lsqcFreeEnergy Ω μ f = lsqcDirichletEnergy Ω μ f - ∫ z in Ω, J_f(z)`. -/
 theorem lsqcFreeEnergy_eq_sub {Ω : Set ℂ} {μ f : ℂ → ℂ}
     (hdir : IntegrableOn (lsqcDirichletDensity μ f) Ω volume)
     (hjac : IntegrableOn (complexJacobian f) Ω volume) :
     lsqcFreeEnergy Ω μ f = lsqcDirichletEnergy Ω μ f - ∫ z in Ω, complexJacobian f z :=
   integral_sub hdir hjac
+
 /-- Integral residual identity on `Ω` when `‖μ z‖ ≠ 1` almost everywhere on `Ω`. -/
 theorem lsqcFreeEnergy_eq_integral_residual {Ω : Set ℂ} {μ f : ℂ → ℂ}
     (hμ : ∀ᵐ z ∂volume.restrict Ω, ‖μ z‖ ≠ 1) :
@@ -417,10 +434,12 @@ theorem lsqcFreeEnergy_eq_integral_residual {Ω : Set ℂ} {μ f : ℂ → ℂ}
       ∫ z in Ω, (2 / (1 - ‖μ z‖ ^ 2)) *
         ‖planarWirtingerDerivBar f z - μ z * planarWirtingerDeriv f z‖ ^ 2 :=
   integral_congr_ae (hμ.mono fun _ hz ↦ lsqcFreeDensity_eq hz)
+
 /-- Nonnegativity of `lsqcFreeEnergy Ω μ f` when `‖μ z‖ < 1` almost everywhere on `Ω`. -/
 theorem lsqcFreeEnergy_nonneg {Ω : Set ℂ} {μ f : ℂ → ℂ}
     (hμ : ∀ᵐ z ∂volume.restrict Ω, ‖μ z‖ < 1) : 0 ≤ lsqcFreeEnergy Ω μ f :=
   integral_nonneg_of_ae (hμ.mono fun _ hz ↦ lsqcFreeDensity_nonneg hz)
+
 /-- Global variational characterization: under integrability of `lsqcFreeDensity μ f` on `Ω` and
 `‖μ z‖ < 1` a.e., `lsqcFreeEnergy Ω μ f = 0` iff `f` solves the Beltrami equation a.e. on `Ω`. -/
 theorem lsqcFreeEnergy_eq_zero_iff {Ω : Set ℂ} {μ f : ℂ → ℂ}
@@ -435,6 +454,7 @@ theorem lsqcFreeEnergy_eq_zero_iff {Ω : Set ℂ} {μ f : ℂ → ℂ}
   refine ⟨fun h0 ↦ ?_, fun hb ↦ ?_⟩
   · filter_upwards [hμ, h0] with z hz h using (lsqcFreeDensity_eq_zero_iff hz).mp h
   · filter_upwards [hμ, hb] with z hz h using (lsqcFreeDensity_eq_zero_iff hz).mpr h
+
 /-- Every affine Beltrami map `affineBeltramiMap c` (`‖c‖ ≠ 1`) has zero LSQC free energy. -/
 theorem lsqcFreeEnergy_affineBeltramiMap (Ω : Set ℂ) {c : ℂ} (hc : ‖c‖ ≠ 1) :
     lsqcFreeEnergy Ω (fun _ ↦ c) (affineBeltramiMap c) = 0 := by
@@ -449,20 +469,26 @@ section BeltramiDiskProjection
 /-- Pointwise radial projection `P_k : ℂ → ℂ` onto `{w ∈ ℂ | ‖w‖ ≤ k}`. -/
 noncomputable def beltramiProjPointwise (k : ℝ) (w : ℂ) : ℂ :=
   if ‖w‖ ≤ k then w else ((k / ‖w‖ : ℝ) : ℂ) * w
+
 lemma beltramiProjPointwise_def (k : ℝ) (w : ℂ) :
     beltramiProjPointwise k w = if ‖w‖ ≤ k then w else ((k / ‖w‖ : ℝ) : ℂ) * w := rfl
 
 /-- Pointwise disk projection applied to a complex dilatation field `μ : ℂ → ℂ`. -/
 noncomputable def beltramiProj (k : ℝ) (μ : ℂ → ℂ) (z : ℂ) : ℂ := beltramiProjPointwise k (μ z)
+
 lemma beltramiProj_def (k : ℝ) (μ : ℂ → ℂ) :
     beltramiProj k μ = fun z ↦ beltramiProjPointwise k (μ z) := rfl
+
 @[simp, grind =] lemma beltramiProj_apply (k : ℝ) (μ : ℂ → ℂ) (z : ℂ) :
     beltramiProj k μ z = beltramiProjPointwise k (μ z) := rfl
+
 @[simp, grind =] lemma beltramiProjPointwise_of_norm_le {k : ℝ} {w : ℂ} (hw : ‖w‖ ≤ k) :
     beltramiProjPointwise k w = w := by simp [beltramiProjPointwise_def, hw]
+
 lemma beltramiProjPointwise_of_lt_norm {k : ℝ} {w : ℂ} (hw : k < ‖w‖) :
     beltramiProjPointwise k w = ((k / ‖w‖ : ℝ) : ℂ) * w := by
   simp [beltramiProjPointwise_def, not_le.mpr hw]
+
 lemma beltramiProjPointwise_zero {k : ℝ} (hk : 0 ≤ k) : beltramiProjPointwise k 0 = 0 :=
   beltramiProjPointwise_of_norm_le (by simpa using hk)
 
@@ -479,10 +505,12 @@ theorem norm_beltramiProjPointwise_eq_min {k : ℝ} (hk : 0 ≤ k) (w : ℂ) :
 theorem norm_beltramiProjPointwise_le {k : ℝ} (hk : 0 ≤ k) (w : ℂ) :
     ‖beltramiProjPointwise k w‖ ≤ k :=
   (norm_beltramiProjPointwise_eq_min hk w).trans_le (min_le_right _ _)
+
 /-- For `0 ≤ k`, radial projection does not increase modulus. -/
 theorem norm_beltramiProjPointwise_le_norm {k : ℝ} (hk : 0 ≤ k) (w : ℂ) :
     ‖beltramiProjPointwise k w‖ ≤ ‖w‖ :=
   (norm_beltramiProjPointwise_eq_min hk w).trans_le (min_le_left _ _)
+
 /-- Idempotence of the Beltrami disk projection for `0 ≤ k`. -/
 theorem beltramiProjPointwise_idem {k : ℝ} (hk : 0 ≤ k) (w : ℂ) :
     beltramiProjPointwise k (beltramiProjPointwise k w) = beltramiProjPointwise k w :=
@@ -553,14 +581,17 @@ theorem lipschitzWith_beltramiProjPointwise {k : ℝ} (hk : 0 ≤ k) :
     LipschitzWith 1 (beltramiProjPointwise k) :=
   LipschitzWith.of_dist_le_mul fun w₁ w₂ ↦ by
     simpa [dist_eq_norm] using norm_beltramiProjPointwise_sub_le hk w₁ w₂
+
 /-- Continuity of `beltramiProjPointwise k` for `0 ≤ k`. -/
 theorem continuous_beltramiProjPointwise {k : ℝ} (hk : 0 ≤ k) :
     Continuous (beltramiProjPointwise k) := (lipschitzWith_beltramiProjPointwise hk).continuous
+
 /-- Borel measurability of `beltramiProjPointwise k` for every `k : ℝ`. -/
 theorem measurable_beltramiProjPointwise (k : ℝ) : Measurable (beltramiProjPointwise k) := by
   unfold beltramiProjPointwise
   exact Measurable.ite (measurableSet_le measurable_norm measurable_const) measurable_id
     ((Complex.measurable_ofReal.comp (measurable_const.div measurable_norm)).mul measurable_id)
+
 /-- Pointwise disk projection sends a.e. strongly measurable `μ` to `IsGlobalBeltramiCoeff k`. -/
 theorem isGlobalBeltramiCoeff_beltramiProj {k : ℝ} {μ : ℂ → ℂ} (hk : IsBeltramiCoeff k)
     (hμ : AEStronglyMeasurable μ volume) : IsGlobalBeltramiCoeff k (beltramiProj k μ) :=
@@ -601,14 +632,19 @@ section InverseWirtingerCalculus
 
 /-- Algebraic inverse holomorphic Wirtinger derivative `conj a / (‖a‖^2 - ‖b‖^2)`. -/
 noncomputable def inverseWirtingerDeriv (a b : ℂ) : ℂ := conj a / (‖a‖ ^ 2 - ‖b‖ ^ 2)
+
 lemma inverseWirtingerDeriv_def (a b : ℂ) :
     inverseWirtingerDeriv a b = conj a / (‖a‖ ^ 2 - ‖b‖ ^ 2) := rfl
+
 /-- Algebraic inverse antiholomorphic Wirtinger derivative `-b / (‖a‖^2 - ‖b‖^2)`. -/
 noncomputable def inverseWirtingerDerivBar (a b : ℂ) : ℂ := -b / (‖a‖ ^ 2 - ‖b‖ ^ 2)
+
 lemma inverseWirtingerDerivBar_def (a b : ℂ) :
     inverseWirtingerDerivBar a b = -b / (‖a‖ ^ 2 - ‖b‖ ^ 2) := rfl
+
 /-- Algebraic inverse Beltrami coefficient `-(b / conj a)`. -/
 noncomputable def inverseBeltramiCoeff (a b : ℂ) : ℂ := -(b / conj a)
+
 lemma inverseBeltramiCoeff_def (a b : ℂ) : inverseBeltramiCoeff a b = -(b / conj a) := rfl
 
 /-- The modulus of `inverseBeltramiCoeff a b` equals `‖b / a‖`. -/
@@ -823,35 +859,43 @@ section Witnesses
 /-- Positive witness: `beltramiDilatationMatrix (1 / 2)` is positive definite. -/
 theorem beltramiDilatationMatrix_half_posDef : (beltramiDilatationMatrix (1 / 2 : ℂ)).PosDef :=
   beltramiDilatationMatrix_posDef (by norm_num)
+
 /-- Negative witness: `beltramiDilatationMatrix 2` is not positive definite. -/
 theorem not_beltramiDilatationMatrix_two_posDef : ¬ (beltramiDilatationMatrix (2 : ℂ)).PosDef := by
   intro hpos; have h00 : 0 < beltramiDilatationMatrix (2 : ℂ) 0 0 := hpos.diag_pos
   rw [beltramiDilatationMatrix_apply_00] at h00; norm_num at h00
+
 /-- Positive witness: `affineBeltramiMap (1 / 2)` has zero free-boundary LSQC density. -/
 theorem lsqcFreeDensity_affineBeltramiMap_half (z : ℂ) :
     lsqcFreeDensity (fun _ ↦ (1 / 2 : ℂ)) (affineBeltramiMap (1 / 2 : ℂ)) z = 0 :=
   lsqcFreeDensity_affineBeltramiMap (by norm_num) z
+
 /-- Positive witness: `affineBeltramiMap (1 / 2)` has zero free-boundary LSQC energy. -/
 theorem lsqcFreeEnergy_affineBeltramiMap_half (Ω : Set ℂ) :
     lsqcFreeEnergy Ω (fun _ ↦ (1 / 2 : ℂ)) (affineBeltramiMap (1 / 2 : ℂ)) = 0 :=
   lsqcFreeEnergy_affineBeltramiMap Ω (by norm_num)
+
 /-- Positive witness: the inverse of `affineBeltramiHomeomorph (1 / 2)` has norm `1 / 2`. -/
 theorem norm_beltramiCoeff_affineBeltramiHomeomorph_half_symm (w : ℂ) :
     ‖beltramiCoeff (affineBeltramiHomeomorph (1 / 2 : ℂ) (by norm_num)).symm w‖ = 1 / 2 := by
   rw [norm_beltramiCoeff_affineBeltramiHomeomorph_symm]; norm_num
+
 /-- Negative witness: complex conjugation has free-boundary LSQC density `2` at `μ = 0`. -/
 theorem lsqcFreeDensity_zero_conj (z : ℂ) :
     lsqcFreeDensity (fun _ ↦ 0) (starRingEnd ℂ) z = 2 := by
   rw [lsqcFreeDensity_eq (by norm_num : ‖(0 : ℂ)‖ ≠ 1), planarWirtingerDerivBar_conj,
     planarWirtingerDeriv_conj]; norm_num
+
 /-- Negative witness: complex conjugation has nonzero free-boundary LSQC density at `μ = 0`. -/
 theorem lsqcFreeDensity_zero_conj_ne_zero (z : ℂ) :
     lsqcFreeDensity (fun _ ↦ 0) (starRingEnd ℂ) z ≠ 0 := by
   rw [lsqcFreeDensity_zero_conj]; norm_num
+
 /-- Active witness: `beltramiProjPointwise (1 / 2) 2 = 1 / 2`. -/
 theorem beltramiProjPointwise_half_two :
     beltramiProjPointwise (1 / 2 : ℝ) (2 : ℂ) = (1 / 2 : ℂ) := by
   rw [beltramiProjPointwise_of_lt_norm (by norm_num : (1 / 2 : ℝ) < ‖(2 : ℂ)‖)]; norm_num
+
 /-- Negative witness: `beltramiProjPointwise (1 / 2)` strictly moves `2`. -/
 theorem beltramiProjPointwise_half_two_ne :
     beltramiProjPointwise (1 / 2 : ℝ) (2 : ℂ) ≠ (2 : ℂ) := by

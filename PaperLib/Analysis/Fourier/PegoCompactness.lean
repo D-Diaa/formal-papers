@@ -62,6 +62,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private lemma continuous_fourierChar_inner (y : E) : Continuous fun ξ : E ↦ (𝐞 ⟪y, ξ⟫ : ℂ) :=
   continuous_subtype_val.comp <|
     Real.continuous_fourierChar.comp (continuous_const.inner continuous_id)
+
 private lemma memLp_fourierChar_mul (y : E) (g : Lp ℂ 2 (volume : Measure E)) :
     MemLp (fun ξ ↦ (𝐞 ⟪y, ξ⟫ : ℂ) * g ξ) 2 volume :=
   MemLp.mono (Lp.memLp g) ((continuous_fourierChar_inner y).measurable.aestronglyMeasurable.mul
@@ -106,14 +107,17 @@ def modulateLp (y : E) : Lp ℂ 2 (volume : Measure E) ≃ₗᵢ[ℂ] Lp ℂ 2 (
 theorem coeFn_modulateLp (y : E) (g : Lp ℂ 2 (volume : Measure E)) :
     ⇑(modulateLp y g) =ᵐ[volume] fun ξ ↦ (𝐞 ⟪y, ξ⟫ : ℂ) * g ξ :=
   (memLp_fourierChar_mul y g).coeFn_toLp
+
 @[simp, grind =]
 theorem modulateLp_zero (g : Lp ℂ 2 (volume : Measure E)) : modulateLp 0 g = g := by
   refine Lp.ext ?_; filter_upwards [coeFn_modulateLp 0 g] with ξ hξ
   rw [hξ, inner_zero_left, AddChar.map_zero_eq_one, Circle.coe_one, one_mul]
+
 @[simp, grind =]
 theorem modulateLp_symm (y : E) :
     (modulateLp y : Lp ℂ 2 (volume : Measure E) ≃ₗᵢ[ℂ] _).symm = modulateLp (-y) := by
   unfold modulateLp; exact LinearIsometryEquiv.ext fun _ ↦ rfl
+
 private lemma eq_of_schwartz (T₁ T₂ : Lp ℂ 2 (volume : Measure E) → Lp ℂ 2 (volume : Measure E))
     (h₁ : Continuous T₁) (h₂ : Continuous T₂)
     (hφ : ∀ φ : SchwartzMap E ℂ, T₁ (φ.toLp 2 volume) = T₂ (φ.toLp 2 volume))
@@ -148,6 +152,7 @@ theorem fourier_translateLp (y : E) (f : Lp ℂ 2 (volume : Measure E)) :
   have hin : -⟪u - y, ξ⟫ = ⟪y, ξ⟫ + -⟪u, ξ⟫ := by rw [inner_sub_left (𝕜 := ℝ)]; ring
   rw [hin, AddChar.map_add_eq_mul, Circle.smul_def, Circle.smul_def, Circle.coe_mul, smul_eq_mul,
     smul_eq_mul, mul_assoc]
+
 /-- Modulating an `L²` function by `ω` translates its Plancherel Fourier transform by `-ω`. -/
 theorem fourier_modulateLp (ω : E) (f : Lp ℂ 2 (volume : Measure E)) :
     𝓕 (modulateLp ω f) = Measure.translateLp volume 2 (-ω) (𝓕 f) := by
@@ -175,10 +180,12 @@ theorem fourier_modulateLp (ω : E) (f : Lp ℂ 2 (volume : Measure E)) :
   have hmod : (fun x : E ↦ (𝐞 ⟪ω, x⟫ : ℂ) * φ x) = fun x : E ↦ 𝐞 ⟪x, ω⟫ • (φ x : ℂ) := by
     funext x; rw [real_inner_comm, Circle.smul_def, smul_eq_mul]
   rw [hmod, TauCeti.fourier_fourierChar_smul, sub_eq_add_neg]
+
 /-- Translating `𝓕 f` by `ω` corresponds to modulating `f` by `-ω`. -/
 theorem translateLp_fourier (ω : E) (f : Lp ℂ 2 (volume : Measure E)) :
     Measure.translateLp volume 2 ω (𝓕 f) = 𝓕 (modulateLp (-ω) f) := by
   rw [fourier_modulateLp, neg_neg]
+
 /-- Applying the unitary `L²` Fourier transform twice reflects the spatial variable. -/
 theorem fourier_fourier (f : Lp ℂ 2 (volume : Measure E)) :
     𝓕 (𝓕 f) = Lp.compMeasurePreserving Neg.neg (Measure.measurePreserving_neg volume) f := by
@@ -315,11 +322,13 @@ theorem HasUniformL2TailDecay.unifTight {K : Set (Lp ℂ 2 (volume : Measure E))
 translation increment `∫ x, ‖f (x + y) - f x‖ ^ 2` tends to `0` as `y → 0` uniformly on `K`. -/
 def IsUniformlyL2Equicontinuous (K : Set (Lp ℂ 2 (volume : Measure E))) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ y : E, ‖y‖ < δ → ∀ f ∈ K, ∫ x : E, ‖f (x + y) - f x‖ ^ 2 < ε
+
 /-- Definitional unfolding of `IsUniformlyL2Equicontinuous`. -/
 theorem isUniformlyL2Equicontinuous_def (K : Set (Lp ℂ 2 (volume : Measure E))) :
     IsUniformlyL2Equicontinuous K ↔
       ∀ ε > 0, ∃ δ > 0, ∀ y : E, ‖y‖ < δ → ∀ f ∈ K, ∫ x : E, ‖f (x + y) - f x‖ ^ 2 < ε := by
   unfold IsUniformlyL2Equicontinuous; rfl
+
 /-- Characterization of `IsUniformlyL2Equicontinuous` in terms of `Measure.translateLp` norms. -/
 theorem isUniformlyL2Equicontinuous_iff_norm_translateLp_sub
     (K : Set (Lp ℂ 2 (volume : Measure E))) :
@@ -332,10 +341,12 @@ theorem isUniformlyL2Equicontinuous_iff_norm_translateLp_sub
   · obtain ⟨δ, hδ, hδK⟩ := h √ε (Real.sqrt_pos.mpr hε)
     refine ⟨δ, hδ, fun y hy f hf ↦ ?_⟩; rw [Lp.integral_norm_translate_sub_sq, ← Real.sq_sqrt hε.le]
     exact sq_lt_sq₀ (norm_nonneg _) (Real.sqrt_nonneg ε) |>.mpr (hδK y hy f hf)
+
 @[simp]
 theorem isUniformlyL2Equicontinuous_empty :
     IsUniformlyL2Equicontinuous (∅ : Set (Lp ℂ 2 (volume : Measure E))) :=
   fun _ _ ↦ ⟨1, zero_lt_one, fun _ _ _ hf ↦ False.elim hf⟩
+
 /-- Every singleton `{g}` in `Lp ℂ 2 (volume : Measure E)` is uniformly `L²`-equicontinuous. -/
 theorem isUniformlyL2Equicontinuous_singleton (g : Lp ℂ 2 (volume : Measure E)) :
     IsUniformlyL2Equicontinuous ({g} : Set (Lp ℂ 2 (volume : Measure E))) := by
@@ -360,6 +371,7 @@ private lemma isUniformlyL2Equicontinuous_of_finite {K : Set (Lp ℂ 2 (volume :
   exact (Finset.mem_insert.mp (Finset.mem_coe.mp hf)).elim
     (fun h ↦ hK₁ y (hy.trans_le (min_le_left δ₁ δ₂)) f (mem_singleton_iff.mpr h))
     (fun h ↦ hK₂ y (hy.trans_le (min_le_right δ₁ δ₂)) f h)
+
 private lemma setIntegral_comp_neg_tail (r : ℝ) (f : Lp ℂ 2 (volume : Measure E)) :
     ∫ x in {x : E | r < ‖x‖},
       ‖(Lp.compMeasurePreserving Neg.neg (Measure.measurePreserving_neg volume) f) x‖ ^ 2 =
@@ -421,10 +433,12 @@ theorem isUniformlyL2Equicontinuous_comp_neg_iff (K : Set (Lp ℂ 2 (volume : Me
   · intro h ε hε
     obtain ⟨δ, hδ, hK⟩ := h ε hε
     exact ⟨δ, hδ, fun y hy f hf ↦ hK (-y) (by rwa [norm_neg]) f hf⟩
+
 private lemma norm_fourierChar_sub_one_sq_le_four (t : ℝ) : ‖(𝐞 t : ℂ) - 1‖ ^ 2 ≤ 4 := by
   have hle : ‖(𝐞 t : ℂ) - 1‖ ≤ 2 :=
     (norm_sub_le _ _).trans_eq (by rw [Circle.norm_coe, norm_one]; norm_num)
   nlinarith [norm_nonneg ((𝐞 t : ℂ) - 1)]
+
 private lemma norm_fourierChar_sub_one_le_two_pi (t : ℝ) : ‖(𝐞 t : ℂ) - 1‖ ≤ 2 * Real.pi * |t| := by
   rw [Real.fourierChar_apply, mul_comm (↑(2 * Real.pi * t) : ℂ) Complex.I]
   exact norm_exp_I_mul_ofReal_sub_one_le.trans_eq
@@ -507,10 +521,12 @@ private lemma exists_coord_ge_of_lt_norm {d : ℕ} (hd : 0 < d) (b : Orthonormal
     rw [mul_pow, mul_pow, sq_abs, one_pow] at hjsq; exact (lt_div_iff₀' (by positivity)).mpr hjsq
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one_div] at hsum_lt
   exact lt_irrefl _ (hsq_lt.trans hsum_lt)
+
 private lemma fourier_image_fourier_image (K : Set (Lp ℂ 2 (volume : Measure E))) :
     (𝓕 : Lp ℂ 2 (volume : Measure E) → Lp ℂ 2 (volume : Measure E)) '' (𝓕 '' K) =
       Lp.compMeasurePreserving Neg.neg (Measure.measurePreserving_neg volume) '' K := by
   rw [← image_comp]; ext g; simp only [mem_image, Function.comp_apply, Lp.fourier_fourier]
+
 /-- **Pego's duality lemma (unconditional direction)**: uniform `L²`-equicontinuity implies uniform
 `L²` tail decay of the Fourier image. -/
 theorem IsUniformlyL2Equicontinuous.hasUniformL2TailDecay_fourier
@@ -590,6 +606,7 @@ theorem IsUniformlyL2Equicontinuous.hasUniformL2TailDecay_of_fourier
     HasUniformL2TailDecay K := by
   simpa only [fourier_image_fourier_image, hasUniformL2TailDecay_comp_neg_iff] using
     hF.hasUniformL2TailDecay_fourier
+
 /-- **Pego's duality lemma (bounded converse)**: for a bounded subset `K`, uniform `L²` tail decay
 of the Fourier image implies uniform `L²`-equicontinuity of `K`. -/
 theorem HasUniformL2TailDecay.isUniformlyL2Equicontinuous_of_fourier
@@ -657,6 +674,7 @@ theorem HasUniformL2TailDecay.isUniformlyL2Equicontinuous_of_fourier
       _ < ε / 2 := hprod_lt
   rw [← integral_add_compl measurableSet_closedBall hInt_all]
   linarith
+
 /-- Symmetric bounded converse: bounded `HasUniformL2TailDecay K` implies
 `IsUniformlyL2Equicontinuous (𝓕 '' K)`. -/
 theorem HasUniformL2TailDecay.isUniformlyL2Equicontinuous_fourier
@@ -665,18 +683,21 @@ theorem HasUniformL2TailDecay.isUniformlyL2Equicontinuous_fourier
   refine HasUniformL2TailDecay.isUniformlyL2Equicontinuous_of_fourier
     ((Lp.fourierTransformₗᵢ E ℂ).lipschitzWith.isBounded_image hbdd) ?_
   rwa [fourier_image_fourier_image, hasUniformL2TailDecay_comp_neg_iff]
+
 /-- **Pego's translation–tail duality equivalence** for bounded subsets of `L²`. -/
 theorem isUniformlyL2Equicontinuous_iff_hasUniformL2TailDecay_fourier
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K) :
     IsUniformlyL2Equicontinuous K ↔ HasUniformL2TailDecay (𝓕 '' K) :=
   ⟨IsUniformlyL2Equicontinuous.hasUniformL2TailDecay_fourier,
     HasUniformL2TailDecay.isUniformlyL2Equicontinuous_of_fourier hbdd⟩
+
 /-- **Dual Pego translation–tail equivalence**. -/
 theorem hasUniformL2TailDecay_iff_isUniformlyL2Equicontinuous_fourier
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K) :
     HasUniformL2TailDecay K ↔ IsUniformlyL2Equicontinuous (𝓕 '' K) :=
   ⟨HasUniformL2TailDecay.isUniformlyL2Equicontinuous_fourier hbdd,
     IsUniformlyL2Equicontinuous.hasUniformL2TailDecay_of_fourier⟩
+
 /-- Every totally bounded subset of `Lp ℂ 2 (volume : Measure E)` has uniform `L²` tail decay. -/
 theorem TotallyBounded.hasUniformL2TailDecay {K : Set (Lp ℂ 2 (volume : Measure E))}
     (hK : TotallyBounded K) : HasUniformL2TailDecay K := by
@@ -706,6 +727,7 @@ theorem TotallyBounded.hasUniformL2TailDecay {K : Set (Lp ℂ 2 (volume : Measur
     (setIntegral_le_integral (int_norm_sq (f - g))
       (Eventually.of_forall fun _ ↦ sq_nonneg _)).trans_eq (Lp.integral_norm_sq_eq_norm_sq (f - g))
   linarith [hR r hr g hgt]
+
 /-- Every totally bounded subset of `Lp ℂ 2 volume` is uniformly `L²`-equicontinuous. -/
 theorem TotallyBounded.isUniformlyL2Equicontinuous {K : Set (Lp ℂ 2 (volume : Measure E))}
     (hK : TotallyBounded K) : IsUniformlyL2Equicontinuous K := by
@@ -720,6 +742,7 @@ theorem TotallyBounded.isUniformlyL2Equicontinuous {K : Set (Lp ℂ 2 (volume : 
   have h1 := (norm_sub_le (T (f - g) + (T g - g)) (f - g)).trans
     (add_le_add (norm_add_le _ _) le_rfl)
   rw [← hdecomp, T.norm_map] at h1; linarith [hδt y hy g hgt]
+
 private lemma totallyBounded_of_isBounded_of_equi_of_unifTight
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K)
     (hequi : IsUniformlyL2Equicontinuous K)
@@ -741,6 +764,7 @@ private lemma totallyBounded_of_isBounded_of_equi_of_unifTight
       exact (ENNReal.ofReal_le_ofReal (hδK h hh f hf).le).trans ENNReal.ofReal_toReal_le
   exact TauCeti.totallyBounded_of_comp_add_sub_of_unifTight (by norm_num) ENNReal.ofReal_ne_top
     hMbdd htrans htight
+
 /-- **Full `L²` Fréchet–Kolmogorov compactness theorem**. -/
 theorem totallyBounded_L2_iff (K : Set (Lp ℂ 2 (volume : Measure E))) :
     TotallyBounded K ↔
@@ -748,6 +772,7 @@ theorem totallyBounded_L2_iff (K : Set (Lp ℂ 2 (volume : Measure E))) :
   ⟨fun h ↦ ⟨h.isBounded, h.hasUniformL2TailDecay, h.isUniformlyL2Equicontinuous⟩,
     fun ⟨hbdd, htail, hequi⟩ ↦
       totallyBounded_of_isBounded_of_equi_of_unifTight hbdd hequi htail.unifTight⟩
+
 /-- **Pego's `L²` compactness theorem**: four-way equivalence among relative compactness, total
 boundedness, simultaneous spatial/Fourier tail decay, and simultaneous spatial/Fourier
 `L²`-equicontinuity for bounded subsets of `L²`. -/
@@ -771,16 +796,19 @@ theorem totallyBounded_iff_hasUniformL2TailDecay_and_fourier
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K) :
     TotallyBounded K ↔ HasUniformL2TailDecay K ∧ HasUniformL2TailDecay (𝓕 '' K) := by
   exact (pegoCompactness_tfae hbdd).out 2 3
+
 /-- **Pego's `L²` tail-decay compactness criterion** (relative compactness form). -/
 theorem isCompact_closure_iff_hasUniformL2TailDecay_and_fourier
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K) :
     IsCompact (closure K) ↔ HasUniformL2TailDecay K ∧ HasUniformL2TailDecay (𝓕 '' K) := by
   exact (pegoCompactness_tfae hbdd).out 1 3
+
 /-- **Pego's `L²`-equicontinuity compactness criterion** (total boundedness form). -/
 theorem totallyBounded_iff_isUniformlyL2Equicontinuous_and_fourier
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K) :
     TotallyBounded K ↔ IsUniformlyL2Equicontinuous K ∧ IsUniformlyL2Equicontinuous (𝓕 '' K) := by
   exact (pegoCompactness_tfae hbdd).out 2 4
+
 /-- **Pego's `L²`-equicontinuity compactness criterion** (relative compactness form). -/
 theorem isCompact_closure_iff_isUniformlyL2Equicontinuous_and_fourier
     {K : Set (Lp ℂ 2 (volume : Measure E))} (hbdd : Bornology.IsBounded K) :
@@ -810,6 +838,7 @@ theorem pegoCompactness_euclideanSpace_tfae {n : ℕ}
 
 section Witnesses
 private abbrev E₁ := EuclideanSpace ℝ (Fin 1)
+
 private lemma volume_openUnitBox :
     volume (ball (EuclideanSpace.single 0 (1 / 2 : ℝ) : E₁) (1 / 2)) = 1 := by
   rw [InnerProductSpace.volume_ball_of_dim_odd (k := 0) (by simp)]; norm_num
@@ -820,11 +849,13 @@ private lemma volume_openUnitBox :
 def pegoUnitBoxLp : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 1))) :=
   indicatorConstLp 2 measurableSet_ball measure_ball_lt_top.ne (1 : ℂ)
     (s := ball (EuclideanSpace.single 0 (1 / 2 : ℝ)) (1 / 2))
+
 /-- Definitional unfolding of `pegoUnitBoxLp`. -/
 theorem pegoUnitBoxLp_def :
     pegoUnitBoxLp = indicatorConstLp 2 measurableSet_ball measure_ball_lt_top.ne (1 : ℂ)
       (s := ball (EuclideanSpace.single 0 (1 / 2 : ℝ)) (1 / 2)) := by
   unfold pegoUnitBoxLp; rfl
+
 @[simp, grind =]
 theorem norm_pegoUnitBoxLp : ‖pegoUnitBoxLp‖ = 1 := by
   rw [pegoUnitBoxLp_def, norm_indicatorConstLp (by norm_num) (by norm_num), norm_one,
@@ -834,6 +865,7 @@ theorem norm_pegoUnitBoxLp : ‖pegoUnitBoxLp‖ = 1 := by
 def pegoCompactOrbit : Set (Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 1)))) :=
   (fun t : ℝ ↦ Measure.translateLp volume 2 (t • EuclideanSpace.single 0 (1 : ℝ)) pegoUnitBoxLp) ''
     Icc (0 : ℝ) 1
+
 /-- Definitional unfolding of `pegoCompactOrbit`. -/
 theorem pegoCompactOrbit_def :
     pegoCompactOrbit = (fun t : ℝ ↦
@@ -865,6 +897,7 @@ theorem pegoCompactOrbit_witness :
 def pegoEscapingBoxOrbit : Set (Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 1)))) :=
   {f | ∃ m : ℕ,
     f = Measure.translateLp volume 2 (m • EuclideanSpace.single 0 (1 : ℝ)) pegoUnitBoxLp}
+
 /-- Definitional unfolding of `pegoEscapingBoxOrbit`. -/
 theorem pegoEscapingBoxOrbit_def :
     pegoEscapingBoxOrbit = {f | ∃ m : ℕ,
@@ -962,6 +995,7 @@ theorem pegoEscapingBoxOrbit_sharpness :
   have hnot_tail : ¬ HasUniformL2TailDecay pegoEscapingBoxOrbit := fun htail ↦
     hnot_tb ((totallyBounded_iff_hasUniformL2TailDecay_and_fourier hbdd).mpr ⟨htail, hFtail⟩)
   exact ⟨hbdd, hnorm, hequi, hFtail, hnot_tb, hnot_tail⟩
+
 /-- **Dual sharpness witness (`𝓕 '' pegoEscapingBoxOrbit`)**: bounded, has uniform spatial `L²`
 tail decay, and its Fourier image is uniformly `L²`-equicontinuous, yet it is **neither** uniformly
 `L²`-equicontinuous **nor** totally bounded. -/

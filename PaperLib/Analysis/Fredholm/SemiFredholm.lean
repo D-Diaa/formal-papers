@@ -111,12 +111,15 @@ codimension. -/
 /-- Every lower semi-Fredholm operator has closed finite-codimension range. -/
 theorem IsLowerSemiFredholm.hasClosedFiniteCoker {T : E →L[𝕜] F} (hT : T.IsLowerSemiFredholm) :
     T.HasClosedFiniteCoker := ⟨hT.1, hT.2, hT.3⟩
+
 /-- Every Fredholm operator is upper semi-Fredholm. -/
 theorem IsFredholm.isUpperSemiFredholm {T : E →L[𝕜] F} (hT : T.IsFredholm) :
     T.IsUpperSemiFredholm := ⟨hT.1, hT.2, hT.3, hT.5⟩
+
 /-- Every Fredholm operator is lower semi-Fredholm. -/
 theorem IsFredholm.isLowerSemiFredholm {T : E →L[𝕜] F} (hT : T.IsFredholm) :
     T.IsLowerSemiFredholm := ⟨hT.1, hT.2, hT.4, hT.5⟩
+
 /-- Every Fredholm operator has closed finite-codimension range. -/
 theorem IsFredholm.hasClosedFiniteCoker {T : E →L[𝕜] F} (hT : T.IsFredholm) :
     T.HasClosedFiniteCoker := ⟨hT.1, hT.2, hT.4⟩
@@ -126,6 +129,7 @@ theorem isFredholm_iff_isUpperSemiFredholm_and_hasClosedFiniteCoker (T : E →L[
     T.IsFredholm ↔ T.IsUpperSemiFredholm ∧ T.HasClosedFiniteCoker :=
   ⟨fun h ↦ ⟨h.isUpperSemiFredholm, h.hasClosedFiniteCoker⟩,
     fun ⟨hu, hl⟩ ↦ ⟨hu.1, hu.2, hu.3, hl.3, hu.4⟩⟩
+
 /-- Fredholm decomposition: $T \in \Phi(E, F) \iff T \in \Phi_+(E, F) \cap \Phi_-(E, F)$. -/
 theorem isFredholm_iff_isUpperSemiFredholm_and_isLowerSemiFredholm (T : E →L[𝕜] F) :
     T.IsFredholm ↔ T.IsUpperSemiFredholm ∧ T.IsLowerSemiFredholm :=
@@ -135,29 +139,38 @@ theorem isFredholm_iff_isUpperSemiFredholm_and_isLowerSemiFredholm (T : E →L[�
 /-- The *nullity* $\alpha(T) = \dim_{\mathbb{K}}(\ker T) \in \mathbb{N}_\infty$ of a continuous
 linear map $T \colon E \to F$, delegating to `LinearMap.nullity`. -/
 def nullity (T : E →L[𝕜] F) : ℕ∞ := (T : E →ₗ[𝕜] F).nullity
+
 /-- Definitional unfolding of `ContinuousLinearMap.nullity`. -/
 theorem nullity_def (T : E →L[𝕜] F) : T.nullity = (T : E →ₗ[𝕜] F).nullity := rfl
+
 /-- The *deficiency* $\beta(T) = \dim_{\mathbb{K}}(F / \mathrm{ran}\,T) \in \mathbb{N}_\infty$ of a
 continuous linear map $T \colon E \to F$, delegating to `LinearMap.deficiency`. -/
 def deficiency (T : E →L[𝕜] F) : ℕ∞ := (T : E →ₗ[𝕜] F).deficiency
+
 /-- Definitional unfolding of `ContinuousLinearMap.deficiency`. -/
 theorem deficiency_def (T : E →L[𝕜] F) : T.deficiency = (T : E →ₗ[𝕜] F).deficiency := rfl
+
 /-- The nullity $\alpha(T)$ is finite if and only if $\ker T$ is finite-dimensional. -/
 theorem nullity_lt_top_iff (T : E →L[𝕜] F) : T.nullity < ⊤ ↔ FiniteDimensional 𝕜 T.ker :=
   LinearMap.nullity_lt_top_iff (T : E →ₗ[𝕜] F)
+
 /-- The deficiency $\beta(T)$ is finite if and only if $\mathrm{ran}\,T$ has finite codimension. -/
 theorem deficiency_lt_top_iff (T : E →L[𝕜] F) : T.deficiency < ⊤ ↔ T.range.CoFG :=
   LinearMap.deficiency_lt_top_iff (T : E →ₗ[𝕜] F)
+
 /-- The nullity $\alpha(T)$ is infinite (`⊤`) iff $\ker T$ is not finite-dimensional. -/
 @[simp, grind =] theorem nullity_eq_top_iff (T : E →L[𝕜] F) :
     T.nullity = ⊤ ↔ ¬ FiniteDimensional 𝕜 T.ker := LinearMap.nullity_eq_top_iff (T : E →ₗ[𝕜] F)
+
 /-- The deficiency $\beta(T)$ is infinite (`⊤`) iff $\mathrm{ran}\,T$ does not have finite
 codimension. -/
 @[simp, grind =] theorem deficiency_eq_top_iff (T : E →L[𝕜] F) :
     T.deficiency = ⊤ ↔ ¬ T.range.CoFG := LinearMap.deficiency_eq_top_iff (T : E →ₗ[𝕜] F)
+
 /-- The nullity $\alpha(T)$ vanishes iff $\ker T = \bot$. -/
 @[simp, grind =] theorem nullity_eq_zero_iff (T : E →L[𝕜] F) : T.nullity = 0 ↔ T.ker = ⊥ :=
   LinearMap.nullity_eq_zero_iff (T : E →ₗ[𝕜] F)
+
 /-- The deficiency $\beta(T)$ vanishes iff $\mathrm{ran}\,T = \top$. -/
 @[simp, grind =] theorem deficiency_eq_zero_iff (T : E →L[𝕜] F) : T.deficiency = 0 ↔ T.range = ⊤ :=
   LinearMap.deficiency_eq_zero_iff (T : E →ₗ[𝕜] F)
@@ -242,16 +255,19 @@ theorem extendedIndex_def (T : E →L[𝕜] F) :
       if FiniteDimensional 𝕜 T.ker then
         if T.range.CoFG then ((T.index : ℝ) : EReal) else ⊥
       else if T.range.CoFG then ⊤ else 0 := by classical rfl
+
 /-- On an operator with finite-dimensional kernel and cokernel, `extendedIndex` agrees with
 `(T.index : ℝ)`. -/
 theorem extendedIndex_of_finite_ker_coker {T : E →L[𝕜] F}
     (hker : FiniteDimensional 𝕜 T.ker) (hcoker : T.range.CoFG) :
     T.extendedIndex = ((T.index : ℝ) : EReal) := by
   classical simp [extendedIndex_def, hker, hcoker]
+
 /-- On a Fredholm operator, the extended Fredholm index agrees with the integer Fredholm index. -/
 @[simp, grind =] theorem extendedIndex_of_isFredholm {T : E →L[𝕜] F} (hT : T.IsFredholm) :
     T.extendedIndex = ((T.index : ℝ) : EReal) :=
   extendedIndex_of_finite_ker_coker hT.finite_ker hT.finite_coker
+
 /-- The extended Fredholm index equals `-∞` (`⊥`) iff `ker T` is finite-dimensional and
 `ran T` has infinite codimension. -/
 @[simp, grind =] theorem extendedIndex_eq_bot_iff (T : E →L[𝕜] F) :
@@ -259,6 +275,7 @@ theorem extendedIndex_of_finite_ker_coker {T : E →L[𝕜] F}
   classical
   by_cases hk : FiniteDimensional 𝕜 T.ker <;> by_cases hc : T.range.CoFG <;>
     simp [extendedIndex_def, hk, hc]
+
 /-- The extended Fredholm index equals `+∞` (`⊤`) iff `ker T` is infinite-dimensional and
 `ran T` has finite codimension. -/
 @[simp, grind =] theorem extendedIndex_eq_top_iff (T : E →L[𝕜] F) :
@@ -291,11 +308,13 @@ theorem IsUpperSemiFredholm.of_isClosed_range_of_finite_ker (T : E →L[𝕜] F)
   have := hker
   ⟨isStrictMap_of_isClosed_range_banach T hclosed, hclosed, hker,
     Submodule.ClosedComplemented.of_finiteDimensional T.ker⟩
+
 /-- Banach-space characterization of $\Phi_+(E, F)$ by closed range and finite kernel. -/
 theorem isUpperSemiFredholm_iff_isClosed_range_and_finite_ker (T : E →L[𝕜] F) :
     T.IsUpperSemiFredholm ↔ IsClosed (T.range : Set F) ∧ FiniteDimensional 𝕜 T.ker :=
   ⟨fun h ↦ ⟨h.isClosed_range, h.finite_ker⟩,
     fun ⟨hc, hk⟩ ↦ .of_isClosed_range_of_finite_ker T hc hk⟩
+
 /-- Over Banach spaces over $\mathbb{R}$ or $\mathbb{C}$, finite codimension of the range forces
 closed range and strictness, placing $T$ in $\widetilde{\Phi}_-(E, F)$. -/
 theorem HasClosedFiniteCoker.of_cofg_range (T : E →L[𝕜] F) (hcoker : T.range.CoFG) :
@@ -304,6 +323,7 @@ theorem HasClosedFiniteCoker.of_cofg_range (T : E →L[𝕜] F) (hcoker : T.rang
   have : FiniteDimensional 𝕜 (F ⧸ T.range) := hcoker
   have hclosed := T.isClosed_range_of_finite_coker
   exact ⟨isStrictMap_of_isClosed_range_banach T hclosed, hclosed, hcoker⟩
+
 /-- Banach-space characterization of $\widetilde{\Phi}_-(E, F)$ by finite-codimension range. -/
 theorem hasClosedFiniteCoker_iff_cofg_range (T : E →L[𝕜] F) :
     T.HasClosedFiniteCoker ↔ T.range.CoFG := ⟨fun h ↦ h.finite_coker, .of_cofg_range T⟩
@@ -382,10 +402,12 @@ theorem isLowerSemiFredholm_iff_hasClosedFiniteCoker (T : E →L[𝕜] F) :
     T.IsLowerSemiFredholm ↔ T.HasClosedFiniteCoker :=
   ⟨IsLowerSemiFredholm.hasClosedFiniteCoker,
     fun h ↦ ⟨h.1, h.2, h.3, closedComplemented_ker_hilbert T⟩⟩
+
 /-- On Hilbert spaces, $T \in \Phi_-(E, F)$ iff $\mathrm{ran}\,T$ has finite codimension. -/
 theorem isLowerSemiFredholm_iff_cofg_range (T : E →L[𝕜] F) :
     T.IsLowerSemiFredholm ↔ T.range.CoFG :=
   (isLowerSemiFredholm_iff_hasClosedFiniteCoker T).trans (hasClosedFiniteCoker_iff_cofg_range T)
+
 omit [CompleteSpace F] in
 /-- Lower semi-Fredholm operators between Hilbert spaces are closed under composition. -/
 theorem IsLowerSemiFredholm.comp {S : F →L[𝕜] G} {T : E →L[𝕜] F}
@@ -398,11 +420,13 @@ theorem nullity_adjoint_eq_deficiency (T : E →L[𝕜] F) (hclosed : IsClosed (
     (T†).nullity = T.deficiency := by
   rw [nullity_def, deficiency_def, LinearMap.nullity_def, LinearMap.deficiency_def]
   exact congrArg Cardinal.toENat (T.cokerEquivKerAdjoint hclosed).toLinearEquiv.rank_eq.symm
+
 /-- For a closed-range operator between Hilbert spaces, $\beta(T^*) = \alpha(T)$. -/
 theorem deficiency_adjoint_eq_nullity (T : E →L[𝕜] F) (hclosed : IsClosed (T.range : Set F)) :
     (T†).deficiency = T.nullity := by
   rw [deficiency_def, nullity_def, LinearMap.deficiency_def, LinearMap.nullity_def]
   exact congrArg Cardinal.toENat (T.cokerAdjointEquivKer hclosed).toLinearEquiv.rank_eq
+
 /-- Hilbert-space adjoint duality: $T^* \in \Phi_+(F, E) \iff T \in \Phi_-(E, F)$. -/
 @[grind =] theorem isUpperSemiFredholm_adjoint_iff (T : E →L[𝕜] F) :
     (T†).IsUpperSemiFredholm ↔ T.IsLowerSemiFredholm := by
@@ -412,6 +436,7 @@ theorem deficiency_adjoint_eq_nullity (T : E →L[𝕜] F) (hclosed : IsClosed (
     fun hcoker ↦ ?_⟩
   have := hcoker; have hc := T.isClosed_range_of_finite_coker
   exact ⟨hc, (T.cokerEquivKerAdjoint hc).toLinearEquiv.finiteDimensional⟩
+
 /-- Hilbert-space adjoint duality: $T^* \in \Phi_-(F, E) \iff T \in \Phi_+(E, F)$. -/
 @[grind =] theorem isLowerSemiFredholm_adjoint_iff (T : E →L[𝕜] F) :
     (T†).IsLowerSemiFredholm ↔ T.IsUpperSemiFredholm := by
@@ -837,15 +862,18 @@ theorem IsLowerSemiFredholm.exists_pos_norm_sub_lt {T : E →L[𝕜] F} (hT : T.
   let ⟨ε, hε, hb⟩ := hT.hasClosedFiniteCoker.exists_pos_norm_sub_lt
   ⟨ε, hε, fun B hB ↦ ⟨(isLowerSemiFredholm_iff_hasClosedFiniteCoker B).mpr (hb B hB).1,
     (hb B hB).2⟩⟩
+
 /-- The set $\Phi_-(E, F)$ between Hilbert spaces is open in operator norm. -/
 theorem isOpen_setOf_isLowerSemiFredholm : IsOpen {T : E →L[𝕜] F | T.IsLowerSemiFredholm} := by
   simpa only [isLowerSemiFredholm_iff_hasClosedFiniteCoker] using
     (isOpen_setOf_hasClosedFiniteCoker (𝕜 := 𝕜) (E := E) (F := F))
+
 /-- Compact perturbation invariance of $\Phi_-$ on Hilbert spaces. -/
 theorem IsLowerSemiFredholm.add_of_isCompactOperator {T K : E →L[𝕜] F}
     (hT : T.IsLowerSemiFredholm) (hK : IsCompactOperator K) : (T + K).IsLowerSemiFredholm :=
   (isLowerSemiFredholm_iff_hasClosedFiniteCoker _).mpr
     (hT.hasClosedFiniteCoker.add_of_isCompactOperator hK)
+
 /-- Compact perturbations preserve the extended Fredholm index on $\Phi_-(E, F)$. -/
 theorem extendedIndex_add_of_isLowerSemiFredholm_of_isCompactOperator {T K : E →L[𝕜] F}
     (hT : T.IsLowerSemiFredholm) (hK : IsCompactOperator K) :
@@ -876,6 +904,7 @@ private def lpDoubleShiftVec (f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) : lp (fun _
 
 private lemma lpDoubleShiftVec_apply (f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) (p : ℕ × ℕ) :
     lpDoubleShiftVec f p = lpDoubleShiftRaw f p := rfl
+
 private def lpDoubleShiftIsometry : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 →ₗᵢ[ℂ] lp (fun _ : ℕ × ℕ ↦ ℂ) 2 where
   toFun := lpDoubleShiftVec
   map_add' f g := lp.ext <| funext fun ⟨_, j⟩ ↦ by
@@ -896,16 +925,20 @@ def lpDoubleShift : lp (fun _ : ℕ × ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ 
 /-- Coordinate formula defining `ContinuousLinearMap.lpDoubleShift`. -/
 theorem lpDoubleShift_def (f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) (p : ℕ × ℕ) :
     lpDoubleShift f p = match p.2 with | 0 => 0 | j + 1 => f (p.1, j) := by exact rfl
+
 /-- Every `(i, 0)` coordinate of `lpDoubleShift f` vanishes. -/
 @[simp, grind =] theorem lpDoubleShift_apply_zero (f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) (i : ℕ) :
     lpDoubleShift f (i, 0) = 0 := by rw [lpDoubleShift_def]
+
 /-- The `(i, j + 1)` coordinate of `lpDoubleShift f` equals `f (i, j)`. -/
 @[simp, grind =] theorem lpDoubleShift_apply_succ (f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) (i j : ℕ) :
     lpDoubleShift f (i, j + 1) = f (i, j) := by rw [lpDoubleShift_def]
+
 /-- On elementary basis vectors $e_{i, j}$, `lpDoubleShift` acts as $V(e_{i, j}) = e_{i, j+1}$. -/
 @[simp, grind =] theorem lpDoubleShift_single (i j : ℕ) (c : ℂ) :
     lpDoubleShift (lp.single 2 (i, j) c) = lp.single 2 (i, j + 1) c :=
   lp.ext <| funext fun ⟨_, j'⟩ ↦ by cases j' <;> simp [lp.single_apply, Pi.single_apply]
+
 /-- `lpDoubleShift` is isometric on $\ell^2(\mathbb{N} \times \mathbb{N}; \mathbb{C})$. -/
 @[simp, grind =] theorem norm_lpDoubleShift_apply (f : lp (fun _ : ℕ × ℕ ↦ ℂ) 2) :
     ‖lpDoubleShift f‖ = ‖f‖ := lpDoubleShiftIsometry.norm_map f
@@ -915,8 +948,10 @@ private lemma isClosed_range_lpDoubleShift :
   rw [LinearMap.coe_range]
   exact (AntilipschitzWith.of_le_mul_dist (K := 1) fun f g ↦ by
     simp [dist_eq_norm, ← map_sub]).isClosed_range lpDoubleShift.uniformContinuous
+
 private lemma ker_lpDoubleShift_eq_bot : lpDoubleShift.ker = ⊥ :=
   LinearMap.ker_eq_bot.mpr lpDoubleShiftIsometry.injective
+
 /-- `lpDoubleShift` is upper semi-Fredholm on $\ell^2(\mathbb{N} \times \mathbb{N}; \mathbb{C})$. -/
 theorem isUpperSemiFredholm_lpDoubleShift : lpDoubleShift.IsUpperSemiFredholm := by
   refine .of_isClosed_range_of_finite_ker lpDoubleShift isClosed_range_lpDoubleShift ?_
@@ -955,30 +990,38 @@ private lemma not_cofg_range_lpDoubleShift : ¬ lpDoubleShift.range.CoFG := fun 
 /-- `ContinuousLinearMap.lpDoubleShift` is not Fredholm ($V \in \Phi_+ \setminus \Phi$). -/
 theorem not_isFredholm_lpDoubleShift : ¬ lpDoubleShift.IsFredholm :=
   fun h ↦ not_cofg_range_lpDoubleShift h.finite_coker
+
 /-- `ContinuousLinearMap.lpDoubleShift` has nullity $\alpha(V) = 0$. -/
 @[simp, grind =] theorem nullity_lpDoubleShift : lpDoubleShift.nullity = 0 :=
   (nullity_eq_zero_iff lpDoubleShift).mpr ker_lpDoubleShift_eq_bot
+
 /-- `ContinuousLinearMap.lpDoubleShift` has deficiency $\beta(V) = \infty$. -/
 @[simp, grind =] theorem deficiency_lpDoubleShift : lpDoubleShift.deficiency = ⊤ :=
   (deficiency_eq_top_iff lpDoubleShift).mpr not_cofg_range_lpDoubleShift
+
 /-- `ContinuousLinearMap.lpDoubleShift` has extended Fredholm index $-\infty$. -/
 @[simp, grind =] theorem extendedIndex_lpDoubleShift : lpDoubleShift.extendedIndex = ⊥ :=
   (extendedIndex_eq_bot_iff lpDoubleShift).mpr
     ⟨isUpperSemiFredholm_lpDoubleShift.finite_ker, not_cofg_range_lpDoubleShift⟩
+
 /-- The Hilbert-space adjoint $V^*$ of `lpDoubleShift` is lower semi-Fredholm. -/
 theorem isLowerSemiFredholm_adjoint_lpDoubleShift : (lpDoubleShift†).IsLowerSemiFredholm :=
   (isLowerSemiFredholm_adjoint_iff lpDoubleShift).mpr isUpperSemiFredholm_lpDoubleShift
+
 /-- The Hilbert-space adjoint $V^*$ is not Fredholm ($V^* \in \Phi_- \setminus \Phi$). -/
 theorem not_isFredholm_adjoint_lpDoubleShift : ¬ (lpDoubleShift†).IsFredholm :=
   fun h ↦ not_isFredholm_lpDoubleShift (by simpa using h.adjoint)
+
 /-- The Hilbert-space adjoint $V^*$ has nullity $\alpha(V^*) = \infty$. -/
 @[simp, grind =] theorem nullity_adjoint_lpDoubleShift : (lpDoubleShift†).nullity = ⊤ := by
   rw [nullity_adjoint_eq_deficiency lpDoubleShift isClosed_range_lpDoubleShift,
     deficiency_lpDoubleShift]
+
 /-- The Hilbert-space adjoint $V^*$ has deficiency $\beta(V^*) = 0$. -/
 @[simp, grind =] theorem deficiency_adjoint_lpDoubleShift : (lpDoubleShift†).deficiency = 0 := by
   rw [deficiency_adjoint_eq_nullity lpDoubleShift isClosed_range_lpDoubleShift,
     nullity_lpDoubleShift]
+
 /-- The Hilbert-space adjoint $V^*$ has extended Fredholm index $+\infty$. -/
 @[simp, grind =] theorem extendedIndex_adjoint_lpDoubleShift : (lpDoubleShift†).extendedIndex = ⊤ :=
   by rw [extendedIndex_adjoint lpDoubleShift isClosed_range_lpDoubleShift,

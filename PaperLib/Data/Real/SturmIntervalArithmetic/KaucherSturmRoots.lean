@@ -657,21 +657,28 @@ variable {α : Type*}
 
 /-- Dual conjugation `dual [a, b] = [b, a]` exchanging proper and improper Kaucher intervals. -/
 @[expose] def dual (I : KaucherInterval α) : KaucherInterval α := ⟨I.hi, I.lo⟩
+
 /-- Definitional expansion of `PaperLib.IntervalArithmetic.KaucherInterval.dual`. -/
 theorem dual_def (I : KaucherInterval α) : I.dual = ⟨I.hi, I.lo⟩ := rfl
+
 /-- Lower endpoint of `I.dual`. -/
 @[simp, grind =] theorem dual_lo (I : KaucherInterval α) : I.dual.lo = I.hi := rfl
+
 /-- Upper endpoint of `I.dual`. -/
 @[simp, grind =] theorem dual_hi (I : KaucherInterval α) : I.dual.hi = I.lo := rfl
+
 /-- Dual conjugation is an involution. -/
 @[simp, grind =] theorem dual_dual (I : KaucherInterval α) : I.dual.dual = I := by ext <;> rfl
 
 /-- Point Kaucher interval `[x, x]`. -/
 @[expose] def singleton (x : α) : KaucherInterval α := ⟨x, x⟩
+
 /-- Lower endpoint of `singleton x`. -/
 @[simp, grind =] theorem singleton_lo (x : α) : (singleton x).lo = x := rfl
+
 /-- Upper endpoint of `singleton x`. -/
 @[simp, grind =] theorem singleton_hi (x : α) : (singleton x).hi = x := rfl
+
 /-- Point Kaucher intervals are fixed by dual conjugation. -/
 @[simp, grind =] theorem dual_singleton (x : α) : (singleton x).dual = singleton x := rfl
 end Basic
@@ -681,32 +688,41 @@ variable {α : Type*} [LE α]
 
 /-- Properness predicate: `I` is proper iff `I.lo ≤ I.hi`. -/
 @[expose] def IsProper (I : KaucherInterval α) : Prop := I.lo ≤ I.hi
+
 /-- Definitional expansion of `PaperLib.IntervalArithmetic.KaucherInterval.IsProper`. -/
 theorem isProper_def (I : KaucherInterval α) : I.IsProper ↔ I.lo ≤ I.hi := Iff.rfl
+
 /-- Properness of a constructed Kaucher interval. -/
 @[simp, grind =] theorem isProper_mk (lo hi : α) :
     (KaucherInterval.mk lo hi).IsProper ↔ lo ≤ hi := Iff.rfl
 
 /-- Improperness predicate: `I` is improper iff `I.hi ≤ I.lo`. -/
 @[expose] def IsImproper (I : KaucherInterval α) : Prop := I.hi ≤ I.lo
+
 /-- Definitional expansion of `PaperLib.IntervalArithmetic.KaucherInterval.IsImproper`. -/
 theorem isImproper_def (I : KaucherInterval α) : I.IsImproper ↔ I.hi ≤ I.lo := Iff.rfl
+
 /-- `I.dual` is improper iff `I` is proper. -/
 @[simp, grind =] theorem isImproper_dual_iff (I : KaucherInterval α) :
     I.dual.IsImproper ↔ I.IsProper := Iff.rfl
+
 /-- `I.dual` is proper iff `I` is improper. -/
 @[simp, grind =] theorem isProper_dual_iff (I : KaucherInterval α) :
     I.dual.IsProper ↔ I.IsImproper := Iff.rfl
 
 /-- Kaucher generalized inclusion order: `[a, b] ≤ [c, d]` iff `c ≤ a ∧ b ≤ d`. -/
 @[expose] def leKaucher (I J : KaucherInterval α) : Prop := J.lo ≤ I.lo ∧ I.hi ≤ J.hi
+
 /-- Inclusion `LE` instance on `KaucherInterval α`. -/
 instance instLE : LE (KaucherInterval α) where le := leKaucher
+
 /-- Endpoint characterization of Kaucher inclusion order. -/
 theorem le_def (I J : KaucherInterval α) : I ≤ J ↔ J.lo ≤ I.lo ∧ I.hi ≤ J.hi := Iff.rfl
+
 /-- Inclusion order on constructed Kaucher intervals. -/
 @[grind =] theorem le_mk_iff (a b c d : α) :
     KaucherInterval.mk a b ≤ KaucherInterval.mk c d ↔ c ≤ a ∧ b ≤ d := Iff.rfl
+
 /-- Dual conjugation reverses the Kaucher inclusion order. -/
 theorem dual_le_dual_iff (I J : KaucherInterval α) : I.dual ≤ J.dual ↔ J ≤ I := by
   simp only [le_def, dual_lo, dual_hi]
@@ -723,9 +739,11 @@ instance instPartialOrder : PartialOrder (KaucherInterval α) where
   le_trans _ _ _ hIJ hJK := ⟨_root_.le_trans hJK.1 hIJ.1, _root_.le_trans hIJ.2 hJK.2⟩
   le_antisymm _ _ hIJ hJI :=
     KaucherInterval.ext (_root_.le_antisymm hJI.1 hIJ.1) (_root_.le_antisymm hIJ.2 hJI.2)
+
 /-- A Kaucher interval is proper iff `I.dual ≤ I`. -/
 theorem isProper_iff_dual_le (I : KaucherInterval α) : I.IsProper ↔ I.dual ≤ I := by
   simp only [isProper_def, le_def, dual_lo, dual_hi, and_self]
+
 /-- A Kaucher interval is improper iff `I ≤ I.dual`. -/
 theorem isImproper_iff_le_dual (I : KaucherInterval α) : I.IsImproper ↔ I ≤ I.dual := by
   simp only [isImproper_def, le_def, dual_lo, dual_hi, and_self]
@@ -736,35 +754,48 @@ variable {α : Type*} [LinearOrder α]
 
 /-- Lattice meet `[max a c, min b d]` in Kaucher arithmetic. -/
 @[expose] def meet (I J : KaucherInterval α) : KaucherInterval α := ⟨max I.lo J.lo, min I.hi J.hi⟩
+
 /-- Lattice join `[min a c, max b d]` in Kaucher arithmetic. -/
 @[expose] def join (I J : KaucherInterval α) : KaucherInterval α := ⟨min I.lo J.lo, max I.hi J.hi⟩
+
 /-- Lower endpoint of `I.meet J`. -/
 @[simp, grind =] theorem meet_lo (I J : KaucherInterval α) : (I.meet J).lo = max I.lo J.lo := rfl
+
 /-- Upper endpoint of `I.meet J`. -/
 @[simp, grind =] theorem meet_hi (I J : KaucherInterval α) : (I.meet J).hi = min I.hi J.hi := rfl
+
 /-- Lower endpoint of `I.join J`. -/
 @[simp, grind =] theorem join_lo (I J : KaucherInterval α) : (I.join J).lo = min I.lo J.lo := rfl
+
 /-- Upper endpoint of `I.join J`. -/
 @[simp, grind =] theorem join_hi (I J : KaucherInterval α) : (I.join J).hi = max I.hi J.hi := rfl
+
 /-- `I.meet J ≤ I`. -/
 theorem meet_le_left (I J : KaucherInterval α) : I.meet J ≤ I := ⟨le_max_left _ _, min_le_left _ _⟩
+
 /-- `I.meet J ≤ J`. -/
 theorem meet_le_right (I J : KaucherInterval α) : I.meet J ≤ J :=
   ⟨le_max_right _ _, min_le_right _ _⟩
+
 /-- Universal property of `PaperLib.IntervalArithmetic.KaucherInterval.meet`. -/
 theorem le_meet {I J K : KaucherInterval α} (hI : K ≤ I) (hJ : K ≤ J) : K ≤ I.meet J :=
   ⟨max_le hI.1 hJ.1, le_min hI.2 hJ.2⟩
+
 /-- `I ≤ I.join J`. -/
 theorem left_le_join (I J : KaucherInterval α) : I ≤ I.join J := ⟨min_le_left _ _, le_max_left _ _⟩
+
 /-- `J ≤ I.join J`. -/
 theorem right_le_join (I J : KaucherInterval α) : J ≤ I.join J :=
   ⟨min_le_right _ _, le_max_right _ _⟩
+
 /-- Universal property of `PaperLib.IntervalArithmetic.KaucherInterval.join`. -/
 theorem join_le {I J K : KaucherInterval α} (hI : I ≤ K) (hJ : J ≤ K) : I.join J ≤ K :=
   ⟨le_min hI.1 hJ.1, max_le hI.2 hJ.2⟩
+
 /-- Dual conjugation sends meet to join. -/
 @[simp, grind =] theorem dual_meet (I J : KaucherInterval α) :
     (I.meet J).dual = I.dual.join J.dual := by ext <;> simp
+
 /-- Dual conjugation sends join to meet. -/
 @[simp, grind =] theorem dual_join (I J : KaucherInterval α) :
     (I.join J).dual = I.dual.meet J.dual := by ext <;> simp
@@ -775,74 +806,105 @@ variable {α : Type*} [AddCommGroup α]
 
 /-- Kaucher interval addition `[a, b] + [c, d] = [a + c, b + d]`. -/
 @[expose] def add (I J : KaucherInterval α) : KaucherInterval α := ⟨I.lo + J.lo, I.hi + J.hi⟩
+
 /-- Kaucher additive group inverse `opp [a, b] = [-a, -b]`. -/
 @[expose] def opp (I : KaucherInterval α) : KaucherInterval α := ⟨-I.lo, -I.hi⟩
+
 /-- Moore negation on Kaucher intervals `[-b, -a] = (opp I).dual`. -/
 @[expose] def mooreNeg (I : KaucherInterval α) : KaucherInterval α := ⟨-I.hi, -I.lo⟩
+
 /-- Kaucher inner subtraction `[a - c, b - d]`. -/
 @[expose] def subInner (I J : KaucherInterval α) : KaucherInterval α := ⟨I.lo - J.lo, I.hi - J.hi⟩
+
 /-- Moore outer subtraction on Kaucher intervals `[a - d, b - c]`. -/
 @[expose] def subMoore (I J : KaucherInterval α) : KaucherInterval α := ⟨I.lo - J.hi, I.hi - J.lo⟩
+
 /-- Zero Kaucher interval `[0, 0]`. -/
 instance instZero : Zero (KaucherInterval α) where zero := ⟨0, 0⟩
+
 /-- Additive operation on `KaucherInterval α`. -/
 instance instAdd : Add (KaucherInterval α) where add := add
+
 /-- Additive group inverse on `KaucherInterval α`. -/
 instance instNeg : Neg (KaucherInterval α) where neg := opp
+
 /-- Inner subtraction on `KaucherInterval α`. -/
 instance instSub : Sub (KaucherInterval α) where sub := subInner
+
 /-- Lower endpoint of `0 : KaucherInterval α`. -/
 @[simp, grind =] theorem zero_lo : (0 : KaucherInterval α).lo = 0 := rfl
+
 /-- Upper endpoint of `0 : KaucherInterval α`. -/
 @[simp, grind =] theorem zero_hi : (0 : KaucherInterval α).hi = 0 := rfl
+
 /-- Lower endpoint of `I + J`. -/
 @[simp, grind =] theorem add_lo (I J : KaucherInterval α) : (I + J).lo = I.lo + J.lo := rfl
+
 /-- Upper endpoint of `I + J`. -/
 @[simp, grind =] theorem add_hi (I J : KaucherInterval α) : (I + J).hi = I.hi + J.hi := rfl
+
 /-- Lower endpoint of `-I`. -/
 @[simp, grind =] theorem neg_lo (I : KaucherInterval α) : (-I).lo = -I.lo := rfl
+
 /-- Upper endpoint of `-I`. -/
 @[simp, grind =] theorem neg_hi (I : KaucherInterval α) : (-I).hi = -I.hi := rfl
+
 /-- Lower endpoint of `I.mooreNeg`. -/
 @[simp, grind =] theorem mooreNeg_lo (I : KaucherInterval α) : I.mooreNeg.lo = -I.hi := rfl
+
 /-- Upper endpoint of `I.mooreNeg`. -/
 @[simp, grind =] theorem mooreNeg_hi (I : KaucherInterval α) : I.mooreNeg.hi = -I.lo := rfl
+
 /-- Lower endpoint of `I - J`. -/
 @[simp, grind =] theorem sub_lo (I J : KaucherInterval α) : (I - J).lo = I.lo - J.lo := rfl
+
 /-- Upper endpoint of `I - J`. -/
 @[simp, grind =] theorem sub_hi (I J : KaucherInterval α) : (I - J).hi = I.hi - J.hi := rfl
+
 /-- Moore negation equals the dual of the Kaucher additive inverse. -/
 theorem mooreNeg_eq_opp_dual (I : KaucherInterval α) : I.mooreNeg = (-I).dual := rfl
+
 /-- Commutativity of Kaucher interval addition. -/
 theorem add_comm (I J : KaucherInterval α) : I + J = J + I := by ext <;> simp [_root_.add_comm]
+
 /-- Associativity of Kaucher interval addition. -/
 theorem add_assoc (I J K : KaucherInterval α) : I + J + K = I + (J + K) := by
   ext <;> simp [_root_.add_assoc]
+
 /-- Left identity of Kaucher interval addition. -/
 theorem zero_add (I : KaucherInterval α) : 0 + I = I := by ext <;> simp
+
 /-- Right identity of Kaucher interval addition. -/
 theorem add_zero (I : KaucherInterval α) : I + 0 = I := by ext <;> simp
+
 /-- **Kaucher addition group inverse law**: `I + (-I) = 0` for all generalized intervals `I`. -/
 @[grind =] theorem add_neg_cancel (I : KaucherInterval α) : I + -I = 0 := by ext <;> simp
+
 /-- Inner subtraction equals addition of the Kaucher additive inverse. -/
 theorem sub_eq_add_neg (I J : KaucherInterval α) : I - J = I + -J := by
   ext <;> simp [_root_.sub_eq_add_neg]
+
 /-- `AddCommGroup` instance on `KaucherInterval α`. -/
 instance instAddCommGroup : AddCommGroup (KaucherInterval α) where
   add := (· + ·); add_assoc := add_assoc; zero := 0; zero_add := zero_add; add_zero := add_zero
   neg := (-·); sub := (· - ·); sub_eq_add_neg := sub_eq_add_neg
   neg_add_cancel I := by rw [add_comm, add_neg_cancel]
   add_comm := add_comm; nsmul := nsmulRec; zsmul := zsmulRec
+
 /-- Dual conjugation commutes with Kaucher interval addition. -/
 @[simp, grind =] theorem dual_add (I J : KaucherInterval α) :
     (I + J).dual = I.dual + J.dual := rfl
+
 /-- Directed width `I.hi - I.lo`. -/
 @[expose] def width (I : KaucherInterval α) : α := I.hi - I.lo
+
 /-- Definitional expansion of `PaperLib.IntervalArithmetic.KaucherInterval.width`. -/
 theorem width_def (I : KaucherInterval α) : I.width = I.hi - I.lo := rfl
+
 /-- Dual conjugation negates directed width. -/
 @[simp, grind =] theorem width_dual (I : KaucherInterval α) : I.dual.width = -I.width := by
   simp only [width_def, dual_lo, dual_hi, neg_sub]
+
 /-- **Kaucher inner-difference cancellation**: `I + (J - I) = J` in any additive commutative
 group. -/
 theorem add_sub_cancel_kaucher (I J : KaucherInterval α) : I + (J - I) = J :=
@@ -855,19 +917,23 @@ variable {α : Type*} [AddCommGroup α] [PartialOrder α] [IsOrderedAddMonoid α
 /-- Properness is equivalent to nonnegative directed width. -/
 theorem isProper_iff_zero_le_width (I : KaucherInterval α) : I.IsProper ↔ 0 ≤ I.width := by
   rw [isProper_def, width_def, sub_nonneg]
+
 /-- Improperness is equivalent to nonpositive directed width. -/
 theorem isImproper_iff_width_le_zero (I : KaucherInterval α) : I.IsImproper ↔ I.width ≤ 0 := by
   rw [isImproper_def, width_def, sub_nonpos]
+
 /-- **Properness of Kaucher inner difference**: `J - I` is proper if and only if
 `I.width ≤ J.width`. -/
 theorem isProper_sub_iff (I J : KaucherInterval α) : (J - I).IsProper ↔ I.width ≤ J.width := by
   rw [isProper_iff_zero_le_width, width_def, sub_lo, sub_hi, width_def, width_def,
     show J.hi - I.hi - (J.lo - I.lo) = J.hi - J.lo - (I.hi - I.lo) by abel, sub_nonneg]
+
 /-- Kaucher addition is monotone in both arguments with respect to generalized inclusion. -/
 theorem add_le_add {I₁ I₂ J₁ J₂ : KaucherInterval α} (hI : I₁ ≤ I₂) (hJ : J₁ ≤ J₂) :
     I₁ + J₁ ≤ I₂ + J₂ := by
   rw [le_def] at hI hJ ⊢
   exact ⟨_root_.add_le_add hI.1 hJ.1, _root_.add_le_add hI.2 hJ.2⟩
+
 /-- Moore negation is monotone with respect to generalized inclusion. -/
 theorem mooreNeg_le_mooreNeg {I₁ I₂ : KaucherInterval α} (hI : I₁ ≤ I₂) :
     I₁.mooreNeg ≤ I₂.mooreNeg := by

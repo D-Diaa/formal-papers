@@ -41,11 +41,13 @@ variable {A : Type u} [PartialCombinatoryAlgebra A]
 private lemma mem_eval_app {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b c : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp a b) :
     c ∈ (PCATerm.app t₁ t₂).eval env := mem_pappPart_iff.mpr ⟨a, ha, b, hb, hc⟩
+
 private lemma mem_eval_app₂ {n : ℕ} {t₀ t₁ t₂ : PCATerm A n} {env : Fin n → A} {f a b c : A}
     (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp₂ f a b) :
     c ∈ (PCATerm.app (.app t₀ t₁) t₂).eval env := by
   rcases mem_papp₂_iff.mp hc with ⟨m, hm, hmc⟩
   exact mem_eval_app (mem_eval_app hf ha hm) hb hmc
+
 private lemma mem_eval_pair {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) :
     pair a b ∈ (PCATerm.app (.app (.const pairComb) t₁) t₂).eval env :=
@@ -59,14 +61,19 @@ variable {A : Type u} [PartialCombinatoryAlgebra A]
 
 /-- Realizability truth-value implication $\xi \Rightarrow \theta$ on subsets of `A`. -/
 def rzTruthImp (ξ θ : Set A) : Set A := {r : A | ∀ s ∈ ξ, ∃ w ∈ papp r s, w ∈ θ}
+
 lemma rzTruthImp_def (ξ θ : Set A) :
     rzTruthImp ξ θ = {r : A | ∀ s ∈ ξ, ∃ w ∈ papp r s, w ∈ θ} := by rfl
+
 @[simp, grind =] lemma mem_rzTruthImp_iff {ξ θ : Set A} {r : A} :
     r ∈ rzTruthImp ξ θ ↔ ∀ s ∈ ξ, ∃ w ∈ papp r s, w ∈ θ := by rfl
+
 @[simp] lemma empty_rzTruthImp (θ : Set A) : rzTruthImp (∅ : Set A) θ = Set.univ := by ext; simp
+
 /-- The identity combinator `iComb` realizes $\xi \Rightarrow \xi$ for every $\xi \subseteq A$. -/
 theorem iComb_mem_rzTruthImp (ξ : Set A) : (iComb : A) ∈ rzTruthImp ξ ξ :=
   fun s hs ↦ ⟨s, by simp, hs⟩
+
 /-- Composition via `bCombApp₂` composes realizers of truth-value implications. -/
 theorem bCombApp₂_mem_rzTruthImp {ξ θ ζ : Set A} {r₁ r₂ : A}
     (hr₁ : r₁ ∈ rzTruthImp ξ θ) (hr₂ : r₂ ∈ rzTruthImp θ ζ) :
@@ -76,22 +83,28 @@ theorem bCombApp₂_mem_rzTruthImp {ξ θ ζ : Set A} {r₁ r₂ : A}
 
 /-- Relative truth-value entailment $\xi \vdash_{A'} \theta$ witnessed in `A'`. -/
 def rzTruthEntails (A' : ElementarySubPCA A) (ξ θ : Set A) : Prop := ∃ r ∈ A', r ∈ rzTruthImp ξ θ
+
 lemma rzTruthEntails_def (A' : ElementarySubPCA A) (ξ θ : Set A) :
     rzTruthEntails A' ξ θ = (∃ r ∈ A', r ∈ rzTruthImp ξ θ) := by rfl
+
 lemma rzTruthEntails_iff {A' : ElementarySubPCA A} {ξ θ : Set A} :
     rzTruthEntails A' ξ θ ↔ ∃ r ∈ A', ∀ s ∈ ξ, ∃ w ∈ papp r s, w ∈ θ := by rfl
+
 /-- Reflexivity of relative truth-value entailment, witnessed by `iComb ∈ A'`. -/
 theorem rzTruthEntails_refl (A' : ElementarySubPCA A) (ξ : Set A) : rzTruthEntails A' ξ ξ :=
   ⟨iComb, iComb_mem A', iComb_mem_rzTruthImp ξ⟩
+
 /-- Transitivity of relative truth-value entailment, witnessed by `bCombApp₂`. -/
 theorem rzTruthEntails_trans {A' : ElementarySubPCA A} {ξ θ ζ : Set A}
     (h₁ : rzTruthEntails A' ξ θ) (h₂ : rzTruthEntails A' θ ζ) : rzTruthEntails A' ξ ζ := by
   rcases h₁ with ⟨r₁, hr₁, hξθ⟩; rcases h₂ with ⟨r₂, hr₂, hθζ⟩
   exact ⟨bCombApp₂ r₂ r₁, bCombApp₂_mem hr₂ hr₁, bCombApp₂_mem_rzTruthImp hξθ hθζ⟩
+
 /-- Monotonicity of `rzTruthEntails` in the elementary sub-PCA `A'`. -/
 theorem rzTruthEntails_mono_subPCA {A₁' A₂' : ElementarySubPCA A} (hA : A₁' ≤ A₂')
     {ξ θ : Set A} (h : rzTruthEntails A₁' ξ θ) : rzTruthEntails A₂' ξ θ := by
   rcases h with ⟨r, hr, hξθ⟩; exact ⟨r, hA hr, hξθ⟩
+
 /-- Relative truth-value entailment preserves nonemptiness of truth values. -/
 theorem rzTruthEntails_nonempty {A' : ElementarySubPCA A} {ξ θ : Set A}
     (h : rzTruthEntails A' ξ θ) (hξ : ξ.Nonempty) : θ.Nonempty := by
@@ -115,30 +128,40 @@ variable {A : Type u} [PartialCombinatoryAlgebra A]
 
 /-- Function coercion evaluating a realizability predicate `φ : RzPred S` at `x : S.carrier`. -/
 instance instCoeFun : CoeFun (RzPred S) (fun _ ↦ S.carrier → Set A) := ⟨RzPred.toFun⟩
+
 @[simp] lemma coe_mk (f : S.carrier → Set A) : ((⟨f⟩ : RzPred S) : S.carrier → Set A) = f := by rfl
+
 lemma mk_apply (f : S.carrier → Set A) (x : S.carrier) : (⟨f⟩ : RzPred S) x = f x := by rfl
+
 /-- Pointwise extensionality of realizability predicates on `S`. -/
 theorem ext_apply {φ ψ : RzPred S} (h : ∀ x : S.carrier, φ x = ψ x) : φ = ψ :=
   RzPred.ext (funext h)
+
 /-- Canonical equivalence between `RzPred S` and families `S.carrier → Set A`. -/
 @[expose] def equivFun (S : Assembly.{u, v} A) : RzPred S ≃ (S.carrier → Set A) :=
   ⟨RzPred.toFun, RzPred.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma equivFun_apply (φ : RzPred S) : equivFun S φ = φ := by rfl
+
 @[simp, grind =] lemma equivFun_symm_apply (f : S.carrier → Set A) :
     (equivFun S).symm f = ⟨f⟩ := by rfl
 
 /-- Relative entailment $\varphi \vdash_{A', S} \psi$ between realizability predicates on `S`. -/
 def Entails (A' : ElementarySubPCA A) {S : Assembly.{u, v} A} (φ ψ : RzPred S) : Prop :=
   ∃ r ∈ A', ∀ (x : S.carrier) (s : A), S.Realizes s x → ∀ t ∈ φ x, ∃ w ∈ papp₂ r s t, w ∈ ψ x
+
 lemma entails_def (A' : ElementarySubPCA A) (φ ψ : RzPred S) : Entails A' φ ψ =
     (∃ r ∈ A', ∀ (x : S.carrier) (s : A), S.Realizes s x →
       ∀ t ∈ φ x, ∃ w ∈ papp₂ r s t, w ∈ ψ x) := by rfl
+
 @[simp, grind =] lemma entails_iff {φ ψ : RzPred S} : Entails A' φ ψ ↔
     ∃ r ∈ A', ∀ (x : S.carrier) (s : A), S.Realizes s x →
       ∀ t ∈ φ x, ∃ w ∈ papp₂ r s t, w ∈ ψ x := by rfl
+
 /-- Reflexivity of relative predicate entailment, witnessed by `falseComb ∈ A'`. -/
 theorem Entails.refl (A' : ElementarySubPCA A) (φ : RzPred S) : Entails A' φ φ :=
   ⟨falseComb, falseComb_mem A', fun _ _ _ t ht ↦ ⟨t, by simp, ht⟩⟩
+
 /-- Transitivity of relative predicate entailment on `RzPred S`. -/
 theorem Entails.trans {φ ψ χ : RzPred S} (h₁ : Entails A' φ ψ) (h₂ : Entails A' ψ χ) :
     Entails A' φ χ := by
@@ -149,10 +172,12 @@ theorem Entails.trans {φ ψ χ : RzPred S} (h₁ : Entails A' φ ψ) (h₂ : En
   obtain ⟨u, hu, huψ⟩ := hφψ x s hs t ht; obtain ⟨w, hw, hwχ⟩ := hψχ x s hs u huψ
   exact ⟨w, mem_papp₂_abst₂ (mem_eval_app₂ (Part.mem_some r₂) (Part.mem_some s)
     (mem_eval_app₂ (Part.mem_some r₁) (Part.mem_some s) (Part.mem_some t) hu) hw), hwχ⟩
+
 /-- Monotonicity of relative predicate entailment along `A₁' ≤ A₂'`. -/
 theorem Entails.mono_subPCA {A₁' A₂' : ElementarySubPCA A} (hA : A₁' ≤ A₂')
     {φ ψ : RzPred S} (h : Entails A₁' φ ψ) : Entails A₂' φ ψ := by
   rcases h with ⟨r, hr, hφψ⟩; exact ⟨r, hA hr, hφψ⟩
+
 /-- Pointwise nonemptiness transfer along `Entails A' φ ψ`. -/
 theorem Entails.nonempty {φ ψ : RzPred S} (h : Entails A' φ ψ) {x : S.carrier}
     (hx : (φ x).Nonempty) : (ψ x).Nonempty := by
@@ -162,20 +187,26 @@ theorem Entails.nonempty {φ ψ : RzPred S} (h : Entails A' φ ψ) {x : S.carrie
 /-- Mutual relative entailment $\varphi \dashv\vdash_{A', S} \psi$ on `RzPred S`. -/
 def RzEquiv (A' : ElementarySubPCA A) {S : Assembly.{u, v} A} (φ ψ : RzPred S) : Prop :=
   φ.Entails A' ψ ∧ ψ.Entails A' φ
+
 lemma rzEquiv_def (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
     RzEquiv A' φ ψ = (φ.Entails A' ψ ∧ ψ.Entails A' φ) := by rfl
+
 @[simp, grind =] lemma rzEquiv_iff {φ ψ : RzPred S} :
     RzEquiv A' φ ψ ↔ φ.Entails A' ψ ∧ ψ.Entails A' φ := by rfl
+
 /-- Reflexivity of `RzEquiv`. -/
 theorem RzEquiv.refl (A' : ElementarySubPCA A) (φ : RzPred S) : RzEquiv A' φ φ :=
   ⟨Entails.refl A' φ, Entails.refl A' φ⟩
+
 /-- Symmetry of `RzEquiv`. -/
 theorem RzEquiv.symm {φ ψ : RzPred S} (h : RzEquiv A' φ ψ) : RzEquiv A' ψ φ :=
   ⟨(rzEquiv_iff.mp h).2, (rzEquiv_iff.mp h).1⟩
+
 /-- Transitivity of `RzEquiv`. -/
 theorem RzEquiv.trans {φ ψ χ : RzPred S} (h₁ : RzEquiv A' φ ψ) (h₂ : RzEquiv A' ψ χ) :
     RzEquiv A' φ χ := ⟨(rzEquiv_iff.mp h₁).1.trans (rzEquiv_iff.mp h₂).1,
       (rzEquiv_iff.mp h₂).2.trans (rzEquiv_iff.mp h₁).2⟩
+
 /-- Monotonicity of `RzEquiv` in the elementary sub-PCA `A'`. -/
 theorem RzEquiv.mono_subPCA {A₁' A₂' : ElementarySubPCA A} (hA : A₁' ≤ A₂')
     {φ ψ : RzPred S} (h : RzEquiv A₁' φ ψ) : RzEquiv A₂' φ ψ :=
@@ -183,21 +214,29 @@ theorem RzEquiv.mono_subPCA {A₁' A₂' : ElementarySubPCA A} (hA : A₁' ≤ A
 
 /-- Falsity predicate $\bot_S(x) = \emptyset$ on an assembly `S`. -/
 def bot (S : Assembly.{u, v} A) : RzPred S := ⟨fun _ ↦ ∅⟩
+
 lemma bot_def (S : Assembly.{u, v} A) : bot S = ⟨fun _ ↦ ∅⟩ := by rfl
+
 @[simp, grind =] lemma bot_apply (x : S.carrier) : bot S x = ∅ := by rfl
+
 /-- Truth predicate $\top_S(x) = A$ on an assembly `S`. -/
 def top (S : Assembly.{u, v} A) : RzPred S := ⟨fun _ ↦ Set.univ⟩
+
 lemma top_def (S : Assembly.{u, v} A) : top S = ⟨fun _ ↦ Set.univ⟩ := by rfl
+
 @[simp, grind =] lemma top_apply (x : S.carrier) : top S x = Set.univ := by rfl
 
 /-- Conjunction $(\varphi \wedge \psi)(x)$ of realizability predicates on `S`. -/
 def andPred (φ ψ : RzPred S) : RzPred S :=
   ⟨fun x ↦ {r : A | (∃ u ∈ papp fstComb r, u ∈ φ x) ∧ (∃ v ∈ papp sndComb r, v ∈ ψ x)}⟩
+
 lemma andPred_def (φ ψ : RzPred S) : andPred φ ψ =
     ⟨fun x ↦ {r : A | (∃ u ∈ papp fstComb r, u ∈ φ x) ∧ (∃ v ∈ papp sndComb r, v ∈ ψ x)}⟩ := by rfl
+
 @[simp, grind =] lemma mem_andPred_iff {φ ψ : RzPred S} {x : S.carrier} {r : A} :
     r ∈ andPred φ ψ x ↔
       (∃ u ∈ papp fstComb r, u ∈ φ x) ∧ (∃ v ∈ papp sndComb r, v ∈ ψ x) := by rfl
+
 /-- Pairing `pair u v` realizes `(andPred φ ψ) x` whenever `u ∈ φ x` and `v ∈ ψ x`. -/
 theorem pair_mem_andPred {φ ψ : RzPred S} {x : S.carrier} {u v : A}
     (hu : u ∈ φ x) (hv : v ∈ ψ x) : pair u v ∈ andPred φ ψ x :=
@@ -207,17 +246,21 @@ theorem pair_mem_andPred {φ ψ : RzPred S} {x : S.carrier} {u v : A}
 def orPred (φ ψ : RzPred S) : RzPred S := ⟨fun x ↦ {r : A |
   (papp fstComb r = Part.some (numeral 0) ∧ ∃ u ∈ papp sndComb r, u ∈ φ x) ∨
     (papp fstComb r = Part.some (numeral 1) ∧ ∃ v ∈ papp sndComb r, v ∈ ψ x)}⟩
+
 lemma orPred_def (φ ψ : RzPred S) : orPred φ ψ = ⟨fun x ↦ {r : A |
     (papp fstComb r = Part.some (numeral 0) ∧ ∃ u ∈ papp sndComb r, u ∈ φ x) ∨
       (papp fstComb r = Part.some (numeral 1) ∧ ∃ v ∈ papp sndComb r, v ∈ ψ x)}⟩ := by rfl
+
 @[simp, grind =] lemma mem_orPred_iff {φ ψ : RzPred S} {x : S.carrier} {r : A} :
     r ∈ orPred φ ψ x ↔
       (papp fstComb r = Part.some (numeral 0) ∧ ∃ u ∈ papp sndComb r, u ∈ φ x) ∨
         (papp fstComb r = Part.some (numeral 1) ∧ ∃ v ∈ papp sndComb r, v ∈ ψ x) := by rfl
+
 /-- Left tagged pair `pair (numeral 0) u` realizes `(orPred φ ψ) x` when `u ∈ φ x`. -/
 theorem pair_zero_mem_orPred (ψ : RzPred S) {φ : RzPred S} {x : S.carrier} {u : A}
     (hu : u ∈ φ x) : pair (numeral 0) u ∈ orPred φ ψ x :=
   Or.inl ⟨papp_fstComb_pair _ _, u, by simp, hu⟩
+
 /-- Right tagged pair `pair (numeral 1) v` realizes `(orPred φ ψ) x` when `v ∈ ψ x`. -/
 theorem pair_one_mem_orPred (φ : RzPred S) {ψ : RzPred S} {x : S.carrier} {v : A}
     (hv : v ∈ ψ x) : pair (numeral 1) v ∈ orPred φ ψ x :=
@@ -225,27 +268,35 @@ theorem pair_one_mem_orPred (φ : RzPred S) {ψ : RzPred S} {x : S.carrier} {v :
 
 /-- Pointwise Heyting implication $(\varphi \to \psi)(x) = \varphi(x) \Rightarrow \psi(x)$. -/
 def impPred (φ ψ : RzPred S) : RzPred S := ⟨fun x ↦ rzTruthImp (φ x) (ψ x)⟩
+
 lemma impPred_def (φ ψ : RzPred S) : impPred φ ψ = ⟨fun x ↦ rzTruthImp (φ x) (ψ x)⟩ := by rfl
+
 lemma impPred_apply (φ ψ : RzPred S) (x : S.carrier) :
     impPred φ ψ x = rzTruthImp (φ x) (ψ x) := by rfl
+
 @[simp, grind =] lemma mem_impPred_iff {φ ψ : RzPred S} {x : S.carrier} {r : A} :
     r ∈ impPred φ ψ x ↔ ∀ s ∈ φ x, ∃ w ∈ papp r s, w ∈ ψ x := by rfl
 
 /-- Negation predicate $\lnot \varphi = (\varphi \to \bot_S)$ on `RzPred S`. -/
 def notPred (φ : RzPred S) : RzPred S := impPred φ (bot S)
+
 lemma notPred_def (φ : RzPred S) : notPred φ = impPred φ (bot S) := by rfl
+
 /-- An element `r : A` realizes `(notPred φ) x` if and only if `φ x = ∅`. -/
 @[simp, grind =] theorem mem_notPred_iff {φ : RzPred S} {x : S.carrier} {r : A} :
     r ∈ notPred φ x ↔ φ x = ∅ := by
   simp only [notPred_def, mem_impPred_iff, bot_apply, Set.mem_empty_iff_false, and_false,
     exists_false, Set.eq_empty_iff_forall_notMem]
+
 /-- Equivalent nonemptiness form: `r ∈ notPred φ x ↔ ¬ (φ x).Nonempty`. -/
 theorem mem_notPred_iff_not_nonempty {φ : RzPred S} {x : S.carrier} {r : A} :
     r ∈ notPred φ x ↔ ¬ (φ x).Nonempty := by rw [mem_notPred_iff, Set.not_nonempty_iff_eq_empty]
 
 /-- Double-negation predicate $\lnot\lnot \varphi = \lnot(\lnot \varphi)$ on `RzPred S`. -/
 def notNotPred (φ : RzPred S) : RzPred S := notPred (notPred φ)
+
 lemma notNotPred_def (φ : RzPred S) : notNotPred φ = notPred (notPred φ) := by rfl
+
 /-- An element `r : A` realizes `(notNotPred φ) x` if and only if `(φ x).Nonempty`. -/
 @[simp, grind =] theorem mem_notNotPred_iff {φ : RzPred S} {x : S.carrier} {r : A} :
     r ∈ notNotPred φ x ↔ (φ x).Nonempty := by
@@ -256,15 +307,18 @@ lemma notNotPred_def (φ : RzPred S) : notNotPred φ = notPred (notPred φ) := b
 /-- Ex falso quodlibet: `bot S` entails every predicate `φ` on `S`. -/
 theorem bot_entails (A' : ElementarySubPCA A) (φ : RzPred S) : Entails A' (bot S) φ :=
   ⟨falseComb, falseComb_mem A', fun _ _ _ _ ht ↦ False.elim ht⟩
+
 /-- Every predicate `φ` on `S` entails `top S`. -/
 theorem entails_top (A' : ElementarySubPCA A) (φ : RzPred S) : Entails A' φ (top S) :=
   ⟨falseComb, falseComb_mem A', fun _ _ _ t _ ↦ ⟨t, by simp, trivial⟩⟩
+
 /-- Left conjunction elimination `andPred φ ψ ⊢ φ`. -/
 theorem andPred_entails_left (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
     Entails A' (andPred φ ψ) φ :=
   ⟨abst₂ (.app (.const fstComb) (.var 1)), abst₂_mem ⟨fstComb_mem A', trivial⟩,
     fun _ _ _ _ ⟨⟨u, hu, huφ⟩, _⟩ ↦
       ⟨u, mem_papp₂_abst₂ (mem_eval_app (Part.mem_some _) (Part.mem_some _) hu), huφ⟩⟩
+
 /-- Right conjunction elimination `andPred φ ψ ⊢ ψ`. -/
 theorem andPred_entails_right (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
     Entails A' (andPred φ ψ) ψ :=
@@ -293,6 +347,7 @@ theorem entails_orPred_left (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
     abst₂_mem ⟨⟨pairComb_mem A', numeral_mem A' 0⟩, trivial⟩, fun _ _ _ t ht ↦
       ⟨pair (numeral 0) t, mem_papp₂_abst₂ (mem_eval_pair (Part.mem_some _) (Part.mem_some t)),
         pair_zero_mem_orPred ψ ht⟩⟩
+
 /-- Right disjunction introduction `ψ ⊢ orPred φ ψ`. -/
 theorem entails_orPred_right (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
     Entails A' ψ (orPred φ ψ) :=
@@ -304,8 +359,10 @@ theorem entails_orPred_right (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
 private def orBranchThunk (r : A) : PCATerm A 2 :=
   (PCATerm.app (.app (.const r) (.var (0 : Fin 2).castSucc))
     (.app (.const sndComb) (.var (1 : Fin 2).castSucc)) : PCATerm A 3).abstractLast
+
 private lemma orBranchThunk_constsIn {r : A} (hr : r ∈ A') : (orBranchThunk r).ConstsIn A' :=
   PCATerm.constsIn_abstractLast ⟨⟨hr, trivial⟩, sndComb_mem A', trivial⟩
+
 private lemma mem_papp_orBranchThunk {r s t a w : A}
     (ha : a ∈ papp sndComb t) (hw : w ∈ papp₂ r s a) :
     ∃ th ∈ (orBranchThunk r).eval ![s, t], w ∈ papp th iComb := by
@@ -320,6 +377,7 @@ private lemma mem_papp_orBranchThunk {r s t a w : A}
         Part.mem_some_iff]
   have hm := PCATerm.mem_eval_abstractLast_papp hev
   rwa [Part.eq_some_iff.mpr hth, Part.bind_some] at hm
+
 private lemma mem_papp₂_branchZero_orPred {tF tG : PCATerm A 2} {s t m thF thG w : A}
     (hm : papp fstComb t = Part.some m) (hF : thF ∈ tF.eval ![s, t]) (hG : thG ∈ tG.eval ![s, t])
     (hw : w ∈ papp₃ branchZeroComb m thF thG) :
@@ -371,20 +429,24 @@ theorem andPred_entails_iff_entails_impPred {χ φ ψ : RzPred S} :
 theorem impPred_andPred_entails (A' : ElementarySubPCA A) (φ ψ : RzPred S) :
     Entails A' (andPred (impPred φ ψ) φ) ψ :=
   andPred_entails_iff_entails_impPred.mpr (Entails.refl A' _)
+
 /-- Double-negation introduction `φ ⊢ notNotPred φ` on `RzPred S`. -/
 theorem entails_notNotPred (A' : ElementarySubPCA A) (φ : RzPred S) :
     Entails A' φ (notNotPred φ) :=
   ⟨falseComb, falseComb_mem A', fun _ _ _ t ht ↦ ⟨t, by simp, mem_notNotPred_iff.mpr ⟨t, ht⟩⟩⟩
+
 /-- Monotonicity of `andPred` in both arguments with respect to `Entails A'`. -/
 theorem andPred_mono {φ₁ φ₂ ψ₁ ψ₂ : RzPred S} (hφ : Entails A' φ₁ φ₂) (hψ : Entails A' ψ₁ ψ₂) :
     Entails A' (andPred φ₁ ψ₁) (andPred φ₂ ψ₂) :=
   entails_andPred ((andPred_entails_left A' φ₁ ψ₁).trans hφ)
     ((andPred_entails_right A' φ₁ ψ₁).trans hψ)
+
 /-- Monotonicity of `orPred` in both arguments with respect to `Entails A'`. -/
 theorem orPred_mono {φ₁ φ₂ ψ₁ ψ₂ : RzPred S} (hφ : Entails A' φ₁ φ₂) (hψ : Entails A' ψ₁ ψ₂) :
     Entails A' (orPred φ₁ ψ₁) (orPred φ₂ ψ₂) :=
   orPred_entails (hφ.trans (entails_orPred_left A' φ₂ ψ₂))
     (hψ.trans (entails_orPred_right A' φ₂ ψ₂))
+
 /-- Contravariant-covariant monotonicity of `impPred` with respect to `Entails A'`. -/
 theorem impPred_mono {φ₁ φ₂ ψ₁ ψ₂ : RzPred S} (hφ : Entails A' φ₂ φ₁) (hψ : Entails A' ψ₁ ψ₂) :
     Entails A' (impPred φ₁ ψ₁) (impPred φ₂ ψ₂) :=
@@ -398,23 +460,34 @@ variable {A : Type u} [PartialCombinatoryAlgebra A] {A' : ElementarySubPCA A}
 
 /-- Reindexing (substitution) `(g^* ψ)(x) = ψ(g x)` along `g : S.carrier → T.carrier`. -/
 def reindex (g : S.carrier → T.carrier) (ψ : RzPred T) : RzPred S := ⟨fun x ↦ ψ (g x)⟩
+
 lemma reindex_def (g : S.carrier → T.carrier) (ψ : RzPred T) :
     ψ.reindex g = ⟨fun x ↦ ψ (g x)⟩ := by rfl
+
 @[simp, grind =] lemma reindex_apply (g : S.carrier → T.carrier) (ψ : RzPred T) (x : S.carrier) :
     ψ.reindex g x = ψ (g x) := by rfl
+
 @[simp] lemma reindex_id (φ : RzPred S) : φ.reindex _root_.id = φ := by rfl
+
 lemma reindex_comp (f : S.carrier → T.carrier) (g : T.carrier → U.carrier) (χ : RzPred U) :
     χ.reindex (g ∘ f) = (χ.reindex g).reindex f := by rfl
+
 @[simp] lemma bot_reindex (g : S.carrier → T.carrier) : (bot T).reindex g = bot S := by rfl
+
 @[simp] lemma top_reindex (g : S.carrier → T.carrier) : (top T).reindex g = top S := by rfl
+
 @[simp] lemma andPred_reindex (g : S.carrier → T.carrier) (φ ψ : RzPred T) :
     (φ.andPred ψ).reindex g = (φ.reindex g).andPred (ψ.reindex g) := by rfl
+
 @[simp] lemma orPred_reindex (g : S.carrier → T.carrier) (φ ψ : RzPred T) :
     (φ.orPred ψ).reindex g = (φ.reindex g).orPred (ψ.reindex g) := by rfl
+
 @[simp] lemma impPred_reindex (g : S.carrier → T.carrier) (φ ψ : RzPred T) :
     (φ.impPred ψ).reindex g = (φ.reindex g).impPred (ψ.reindex g) := by rfl
+
 @[simp] lemma notPred_reindex (g : S.carrier → T.carrier) (φ : RzPred T) :
     φ.notPred.reindex g = (φ.reindex g).notPred := by rfl
+
 @[simp] lemma notNotPred_reindex (g : S.carrier → T.carrier) (φ : RzPred T) :
     φ.notNotPred.reindex g = (φ.reindex g).notNotPred := by rfl
 
@@ -431,9 +504,11 @@ theorem Entails.reindex_hom (f : AssemblyHom A' S T) {φ ψ : RzPred T} (h : Ent
 /-- Binary universal quantification $\forall_S \rho$ along `Prod.snd : (S.prodAsm T) → T`. -/
 def forallPred (ρ : RzPred (S.prodAsm T)) : RzPred T := ⟨fun y ↦ {r : A |
   ∀ (s t : A) (x : S.carrier), S.Realizes s x → T.Realizes t y → ∃ w ∈ papp₂ r s t, w ∈ ρ (x, y)}⟩
+
 lemma forallPred_def (ρ : RzPred (S.prodAsm T)) : forallPred ρ = ⟨fun y ↦ {r : A |
   ∀ (s t : A) (x : S.carrier),
     S.Realizes s x → T.Realizes t y → ∃ w ∈ papp₂ r s t, w ∈ ρ (x, y)}⟩ := by rfl
+
 @[simp, grind =] lemma mem_forallPred_iff {ρ : RzPred (S.prodAsm T)} {y : T.carrier} {r : A} :
     r ∈ forallPred ρ y ↔ ∀ (s t : A) (x : S.carrier),
       S.Realizes s x → T.Realizes t y → ∃ w ∈ papp₂ r s t, w ∈ ρ (x, y) := by rfl
@@ -442,9 +517,11 @@ lemma forallPred_def (ρ : RzPred (S.prodAsm T)) : forallPred ρ = ⟨fun y ↦ 
 def existsPred (ρ : RzPred (S.prodAsm T)) : RzPred T := ⟨fun y ↦ {r : A |
   ∀ t : A, T.Realizes t y → ∃ u ∈ papp r t, ∃ x : S.carrier,
     (∃ v₁ ∈ papp fstComb u, S.Realizes v₁ x) ∧ (∃ v₂ ∈ papp sndComb u, v₂ ∈ ρ (x, y))}⟩
+
 lemma existsPred_def (ρ : RzPred (S.prodAsm T)) : existsPred ρ = ⟨fun y ↦ {r : A |
   ∀ t : A, T.Realizes t y → ∃ u ∈ papp r t, ∃ x : S.carrier,
     (∃ v₁ ∈ papp fstComb u, S.Realizes v₁ x) ∧ (∃ v₂ ∈ papp sndComb u, v₂ ∈ ρ (x, y))}⟩ := by rfl
+
 @[simp, grind =] lemma mem_existsPred_iff {ρ : RzPred (S.prodAsm T)} {y : T.carrier} {r : A} :
     r ∈ existsPred ρ y ↔ ∀ t : A, T.Realizes t y → ∃ u ∈ papp r t, ∃ x : S.carrier,
       (∃ v₁ ∈ papp fstComb u, S.Realizes v₁ x) ∧ (∃ v₂ ∈ papp sndComb u, v₂ ∈ ρ (x, y)) := by rfl
@@ -511,6 +588,7 @@ theorem existsPred_entails_iff {ρ : RzPred (S.prodAsm T)} {ψ : RzPred T} :
 theorem forallPred_mono {ρ₁ ρ₂ : RzPred (S.prodAsm T)} (h : Entails A' ρ₁ ρ₂) :
     Entails A' (forallPred ρ₁) (forallPred ρ₂) :=
   entails_forallPred_iff.mpr ((entails_forallPred_iff.mp (Entails.refl A' _)).trans h)
+
 /-- Monotonicity of `existsPred` with respect to `Entails A'`. -/
 theorem existsPred_mono {ρ₁ ρ₂ : RzPred (S.prodAsm T)} (h : Entails A' ρ₁ ρ₂) :
     Entails A' (existsPred ρ₁) (existsPred ρ₂) :=
@@ -519,8 +597,10 @@ theorem existsPred_mono {ρ₁ ρ₂ : RzPred (S.prodAsm T)} (h : Entails A' ρ�
 /-- Unary universal truth value $\bigwedge_{x \in S} \varphi(x) \subseteq A$ of `φ : RzPred S`. -/
 def forallUnary (φ : RzPred S) : Set A :=
   {r : A | ∀ (s : A) (x : S.carrier), S.Realizes s x → ∃ w ∈ papp r s, w ∈ φ x}
+
 lemma forallUnary_def (φ : RzPred S) : forallUnary φ =
     {r : A | ∀ (s : A) (x : S.carrier), S.Realizes s x → ∃ w ∈ papp r s, w ∈ φ x} := by rfl
+
 @[simp, grind =] lemma mem_forallUnary_iff {φ : RzPred S} {r : A} :
     r ∈ forallUnary φ ↔ ∀ (s : A) (x : S.carrier), S.Realizes s x → ∃ w ∈ papp r s, w ∈ φ x := by
   rfl
@@ -528,11 +608,14 @@ lemma forallUnary_def (φ : RzPred S) : forallUnary φ =
 /-- Unary existential truth value $\bigvee_{x \in S} \varphi(x) \subseteq A$ of `φ : RzPred S`. -/
 def existsUnary (φ : RzPred S) : Set A := {r : A | ∃ x : S.carrier,
   (∃ u ∈ papp fstComb r, S.Realizes u x) ∧ (∃ v ∈ papp sndComb r, v ∈ φ x)}
+
 lemma existsUnary_def (φ : RzPred S) : existsUnary φ = {r : A | ∃ x : S.carrier,
     (∃ u ∈ papp fstComb r, S.Realizes u x) ∧ (∃ v ∈ papp sndComb r, v ∈ φ x)} := by rfl
+
 @[simp, grind =] lemma mem_existsUnary_iff {φ : RzPred S} {r : A} :
     r ∈ existsUnary φ ↔ ∃ x : S.carrier,
       (∃ u ∈ papp fstComb r, S.Realizes u x) ∧ (∃ v ∈ papp sndComb r, v ∈ φ x) := by rfl
+
 /-- Pairing `pair u v` realizes `existsUnary φ` whenever `u` realizes `x` and `v ∈ φ x`. -/
 theorem pair_mem_existsUnary {φ : RzPred S} {x : S.carrier} {u v : A}
     (hu : S.Realizes u x) (hv : v ∈ φ x) : pair u v ∈ existsUnary φ :=
@@ -541,8 +624,10 @@ theorem pair_mem_existsUnary {φ : RzPred S} {x : S.carrier} {u v : A}
 /-- Uniform `¬¬`-density of `φ : RzPred S` relative to `A'`: `∃ r ∈ A', r ∈ forallUnary ¬¬φ`. -/
 def IsNotNotDense (A' : ElementarySubPCA A) {S : Assembly.{u, v} A} (φ : RzPred S) : Prop :=
   ∃ r ∈ A', r ∈ forallUnary φ.notNotPred
+
 lemma isNotNotDense_def (A' : ElementarySubPCA A) (φ : RzPred S) :
     φ.IsNotNotDense A' = (∃ r ∈ A', r ∈ forallUnary φ.notNotPred) := by rfl
+
 /-- `φ.IsNotNotDense A'` holds iff `(φ x).Nonempty` for every `x : S.carrier`. -/
 theorem isNotNotDense_iff_forall_nonempty {φ : RzPred S} :
     φ.IsNotNotDense A' ↔ ∀ x : S.carrier, (φ x).Nonempty := by
@@ -550,6 +635,7 @@ theorem isNotNotDense_iff_forall_nonempty {φ : RzPred S} :
     ⟨s, by simp, mem_notNotPred_iff.mpr (h x)⟩⟩⟩
   obtain ⟨s, hs⟩ := S.exists_realizer x
   obtain ⟨w, _, hw⟩ := mem_forallUnary_iff.mp hr s x hs; exact mem_notNotPred_iff.mp hw
+
 /-- `φ.IsNotNotDense A'` is equivalent to `Entails A' (top S) φ.notNotPred`. -/
 theorem isNotNotDense_iff_entails_top_notNotPred {φ : RzPred S} :
     φ.IsNotNotDense A' ↔ Entails A' (top S) φ.notNotPred := by
@@ -560,13 +646,17 @@ theorem isNotNotDense_iff_entails_top_notNotPred {φ : RzPred S} :
 
 /-- Equality predicate $\mathrm{Eq}_S(x, y) = \{r \in A \mid x = y\}$ on `S.prodAsm S`. -/
 def eqPred (S : Assembly.{u, v} A) : RzPred (S.prodAsm S) := ⟨fun xy ↦ {_r : A | xy.1 = xy.2}⟩
+
 lemma eqPred_def (S : Assembly.{u, v} A) : eqPred S = ⟨fun xy ↦ {_r : A | xy.1 = xy.2}⟩ := by rfl
+
 @[simp, grind =] lemma mem_eqPred_iff {xy : S.carrier × S.carrier} {r : A} :
     r ∈ eqPred S xy ↔ xy.1 = xy.2 := by rfl
+
 /-- Diagonal reflexivity of `eqPred S`: `top S ⊢ (eqPred S).reindex (fun x ↦ (x, x))`. -/
 theorem entails_eqPred_refl (A' : ElementarySubPCA A) (S : Assembly.{u, v} A) :
     Entails A' (top S) ((eqPred S).reindex fun x ↦ (x, x)) :=
   ⟨falseComb, falseComb_mem A', fun _ _ _ t _ ↦ ⟨t, by simp, by rfl⟩⟩
+
 /-- Leibniz substitution `andPred (eqPred S) (φ.reindex Prod.fst) ⊢ φ.reindex Prod.snd`. -/
 theorem andPred_eqPred_entails (A' : ElementarySubPCA A) (φ : RzPred S) :
     Entails A' ((eqPred S).andPred (φ.reindex Prod.fst)) (φ.reindex Prod.snd) := by
@@ -651,6 +741,7 @@ def rzPredSetoid {A : Type u} [PartialCombinatoryAlgebra A]
     (A' : ElementarySubPCA A) (S : Assembly.{u, v} A) : Setoid (RzPred S) where
   r := RzPred.RzEquiv A'
   iseqv := ⟨RzPred.RzEquiv.refl A', RzPred.RzEquiv.symm, RzPred.RzEquiv.trans⟩
+
 lemma rzPredSetoid_r {A : Type u} [PartialCombinatoryAlgebra A]
     {A' : ElementarySubPCA A} {S : Assembly.{u, v} A} {φ ψ : RzPred S} :
     (rzPredSetoid A' S).r φ ψ ↔ φ.RzEquiv A' ψ := by rfl
@@ -667,11 +758,14 @@ variable {A : Type u} [PartialCombinatoryAlgebra A]
 /-- Equivalence class $[\varphi] \in \mathrm{Pred}_{A'}(S)$ of a realizability predicate `φ`. -/
 @[expose] def mk (A' : ElementarySubPCA A) {S : Assembly.{u, v} A} (φ : RzPred S) :
     RzPredQuot A' S := Quotient.mk (rzPredSetoid A' S) φ
+
 /-- Quotient equality in `RzPredQuot A' S` coincides with mutual entailment `RzPred.RzEquiv A'`. -/
 @[simp, grind =] theorem mk_eq_mk_iff {φ ψ : RzPred S} :
     mk A' φ = mk A' ψ ↔ φ.RzEquiv A' ψ := Quotient.eq (r := rzPredSetoid A' S)
+
 private lemma mk_eq_of_entails {φ ψ : RzPred S} (h₁ : φ.Entails A' ψ) (h₂ : ψ.Entails A' φ) :
     mk A' φ = mk A' ψ := mk_eq_mk_iff.mpr (RzPred.rzEquiv_iff.mpr ⟨h₁, h₂⟩)
+
 private lemma setoid_rel_iff {φ ψ : RzPred S} :
     (rzPredSetoid A' S).r φ ψ ↔ φ.Entails A' ψ ∧ ψ.Entails A' φ :=
   rzPredSetoid_r.trans RzPred.rzEquiv_iff
@@ -679,15 +773,18 @@ private lemma setoid_rel_iff {φ ψ : RzPred S} :
 /-- Quotient induction principle for `RzPredQuot A' S`. -/
 @[elab_as_elim] theorem ind {motive : RzPredQuot A' S → Prop}
     (h : ∀ φ : RzPred S, motive (mk A' φ)) (q : RzPredQuot A' S) : motive q := Quotient.ind h q
+
 /-- Argument-first induction principle for `RzPredQuot A' S`. -/
 @[elab_as_elim] theorem inductionOn {motive : RzPredQuot A' S → Prop}
     (q : RzPredQuot A' S) (h : ∀ φ : RzPred S, motive (mk A' φ)) : motive q :=
   Quotient.inductionOn q h
+
 /-- Binary induction principle for `RzPredQuot` across two assemblies `S` and `T`. -/
 @[elab_as_elim] theorem inductionOn₂ {motive : RzPredQuot A' S → RzPredQuot A' T → Prop}
     (q₁ : RzPredQuot A' S) (q₂ : RzPredQuot A' T)
     (h : ∀ (φ : RzPred S) (ψ : RzPred T), motive (mk A' φ) (mk A' ψ)) : motive q₁ q₂ :=
   Quotient.inductionOn₂ q₁ q₂ h
+
 /-- Ternary induction principle for `RzPredQuot A' S`. -/
 @[elab_as_elim] theorem inductionOn₃
     {motive : RzPredQuot A' S → RzPredQuot A' S → RzPredQuot A' S → Prop}
@@ -704,6 +801,7 @@ instance instPartialOrder : PartialOrder (RzPredQuot A' S) where
   le_refl q := inductionOn q (RzPred.Entails.refl A')
   le_trans q₁ q₂ q₃ := inductionOn₃ q₁ q₂ q₃ fun _ _ _ h₁ h₂ ↦ RzPred.Entails.trans h₁ h₂
   le_antisymm q₁ q₂ := by exact inductionOn₂ q₁ q₂ fun _ _ ↦ mk_eq_of_entails
+
 @[simp, grind =] lemma mk_le_mk_iff {φ ψ : RzPred S} :
     mk A' φ ≤ mk A' ψ ↔ φ.Entails A' ψ := by rfl
 
@@ -745,14 +843,20 @@ instance instHeytingAlgebra : HeytingAlgebra (RzPredQuot A' S) :=
       change mk A' (φ.impPred (RzPred.bot S)) = mk A' φ.notPred; rw [RzPred.notPred_def] }
 
 @[simp, grind =] lemma mk_bot : mk A' (RzPred.bot S) = ⊥ := by rfl
+
 @[simp, grind =] lemma mk_top : mk A' (RzPred.top S) = ⊤ := by rfl
+
 @[simp, grind =] lemma mk_andPred (φ ψ : RzPred S) :
     mk A' (φ.andPred ψ) = mk A' φ ⊓ mk A' ψ := by rfl
+
 @[simp, grind =] lemma mk_orPred (φ ψ : RzPred S) :
     mk A' (φ.orPred ψ) = mk A' φ ⊔ mk A' ψ := by rfl
+
 @[simp, grind =] lemma mk_impPred (φ ψ : RzPred S) :
     mk A' (φ.impPred ψ) = mk A' φ ⇨ mk A' ψ := by rfl
+
 @[simp, grind =] lemma mk_notPred (φ : RzPred S) : mk A' φ.notPred = (mk A' φ)ᶜ := by rfl
+
 @[simp, grind =] lemma mk_notNotPred (φ : RzPred S) : mk A' φ.notNotPred = (mk A' φ)ᶜᶜ := by
   rw [RzPred.notNotPred_def, mk_notPred, mk_notPred]
 
@@ -763,6 +867,7 @@ theorem bot_lt_top [Nonempty S.carrier] : (⊥ : RzPredQuot A' S) < ⊤ := by
     rw [← mk_le_mk_iff, mk_top, mk_bot, h]
   obtain ⟨x₀⟩ := ‹Nonempty S.carrier›
   obtain ⟨w, hw⟩ := hent.nonempty (x := x₀) ⟨kComb, trivial⟩; exact hw
+
 /-- Nontriviality of `RzPredQuot A' S` whenever `S.carrier` is nonempty. -/
 instance instNontrivial [Nonempty S.carrier] : Nontrivial (RzPredQuot A' S) :=
   ⟨⟨⊥, ⊤, bot_lt_top.ne⟩⟩
@@ -805,6 +910,7 @@ def reindexHom (f : AssemblyHom A' S T) : RzPredQuot A' T →o RzPredQuot A' S w
       ((setoid_rel_iff.mp h).2.reindex_hom f)
   monotone' q₁ q₂ := inductionOn₂ q₁ q₂ fun _ _ h ↦
     mk_le_mk_iff.mpr ((mk_le_mk_iff.mp h).reindex_hom f)
+
 @[simp, grind =] lemma reindexHom_mk (f : AssemblyHom A' S T) (ψ : RzPred T) :
     reindexHom f (mk A' ψ) = mk A' (ψ.reindex f) := by rfl
 
@@ -817,6 +923,7 @@ def forallQuot (A' : ElementarySubPCA A) (S : Assembly.{u, v} A) (T : Assembly.{
       (RzPred.forallPred_mono (setoid_rel_iff.mp h).2)
   monotone' q₁ q₂ := inductionOn₂ q₁ q₂ fun _ _ h ↦
     mk_le_mk_iff.mpr (RzPred.forallPred_mono (mk_le_mk_iff.mp h))
+
 @[simp, grind =] lemma forallQuot_mk (ρ : RzPred (S.prodAsm T)) :
     forallQuot A' S T (mk A' ρ) = mk A' ρ.forallPred := by rfl
 
@@ -829,6 +936,7 @@ def existsQuot (A' : ElementarySubPCA A) (S : Assembly.{u, v} A) (T : Assembly.{
       (RzPred.existsPred_mono (setoid_rel_iff.mp h).2)
   monotone' q₁ q₂ := inductionOn₂ q₁ q₂ fun _ _ h ↦
     mk_le_mk_iff.mpr (RzPred.existsPred_mono (mk_le_mk_iff.mp h))
+
 @[simp, grind =] lemma existsQuot_mk (ρ : RzPred (S.prodAsm T)) :
     existsQuot A' S T (mk A' ρ) = mk A' ρ.existsPred := by rfl
 
@@ -836,6 +944,7 @@ def existsQuot (A' : ElementarySubPCA A) (S : Assembly.{u, v} A) (T : Assembly.{
 theorem gc_reindexHom_forallQuot :
     GaloisConnection (reindexHom (Assembly.sndHom A' S T)) (forallQuot A' S T) :=
   fun q₁ q₂ ↦ inductionOn₂ q₁ q₂ fun _ _ ↦ RzPred.entails_forallPred_iff.symm
+
 /-- Galois connection $\exists_S \dashv (\pi_2^*)$ on `RzPredQuot`. -/
 theorem gc_existsQuot_reindexHom :
     GaloisConnection (existsQuot A' S T) (reindexHom (Assembly.sndHom A' S T)) :=

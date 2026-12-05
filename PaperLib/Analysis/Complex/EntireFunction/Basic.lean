@@ -165,20 +165,29 @@ instance : IntCast EntireFunction where
   intCast n := ⟨fun _ ↦ n, differentiable_const (n : ℂ)⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : EntireFunction) z = 0 := rfl
+
 @[simp, grind =] theorem one_apply (z : ℂ) : (1 : EntireFunction) z = 1 := rfl
+
 @[simp, grind =] theorem add_apply (f g : EntireFunction) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : EntireFunction) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : EntireFunction) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem mul_apply (f g : EntireFunction) (z : ℂ) :
     (f * g) z = f z * g z := rfl
+
 @[simp, grind =] theorem pow_apply (f : EntireFunction) (n : ℕ) (z : ℂ) :
     (f ^ n) z = f z ^ n := rfl
+
 @[simp, grind =] theorem natCast_apply (n : ℕ) (z : ℂ) :
     ((n : EntireFunction) z) = (n : ℂ) := rfl
+
 @[simp, grind =] theorem intCast_apply (n : ℤ) (z : ℂ) :
     ((n : EntireFunction) z) = (n : ℂ) := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : EntireFunction) (z : ℂ) :
     (c • f) z = c * f z := rfl
 

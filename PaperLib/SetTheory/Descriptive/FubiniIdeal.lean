@@ -118,8 +118,10 @@ instance instSetLike : SetLike (SigmaIdeal X) (Set X) where
 instance instPartialOrder : PartialOrder (SigmaIdeal X) := .ofSetLike (SigmaIdeal X)
 
 @[simp] lemma sets_eq_coe (I : SigmaIdeal X) : I.sets = (I : Set (Set X)) := rfl
+
 @[simp, grind =] lemma mem_mk {S : Set (Set X)} {he hs hu} {A : Set X} :
     A ∈ (⟨S, he, hs, hu⟩ : SigmaIdeal X) ↔ A ∈ S := Iff.rfl
+
 @[grind =] lemma mem_sets {I : SigmaIdeal X} {A : Set X} : A ∈ I.sets ↔ A ∈ I := Iff.rfl
 
 /-- Extensionality of $\sigma$-ideals via subset membership. -/
@@ -190,6 +192,7 @@ theorem inter_right_mem {I : SigmaIdeal X} (A : Set X) {B : Set X} (hB : B ∈ I
 def IsProper (I : SigmaIdeal X) : Prop := (Set.univ : Set X) ∉ I
 
 lemma isProper_def (I : SigmaIdeal X) : I.IsProper = ((Set.univ : Set X) ∉ I) := rfl
+
 @[simp, grind =] lemma isProper_iff {I : SigmaIdeal X} : I.IsProper ↔ (Set.univ : Set X) ∉ I :=
   Iff.rfl
 
@@ -202,6 +205,7 @@ instance instTop : Top (SigmaIdeal X) :=
   ⟨⟨Set.univ, trivial, fun _ _ _ _ ↦ trivial, fun _ _ ↦ trivial⟩⟩
 
 @[simp] lemma mem_top (A : Set X) : A ∈ (⊤ : SigmaIdeal X) := trivial
+
 @[simp] lemma coe_top : ((⊤ : SigmaIdeal X) : Set (Set X)) = Set.univ := rfl
 
 /-- The trivial $\sigma$-ideal $\bot = \{\emptyset\}$. -/
@@ -210,6 +214,7 @@ instance instBot : Bot (SigmaIdeal X) :=
     fun _ hf ↦ iUnion_eq_empty.mpr hf⟩⟩
 
 @[simp, grind =] lemma mem_bot_iff {A : Set X} : A ∈ (⊥ : SigmaIdeal X) ↔ A = ∅ := Iff.rfl
+
 @[simp] lemma coe_bot : ((⊥ : SigmaIdeal X) : Set (Set X)) = {∅} := rfl
 
 /-- `SigmaIdeal X` is inhabited by $\bot$. -/
@@ -252,6 +257,7 @@ instance instInfSet : InfSet (SigmaIdeal X) where
 
 lemma mem_sInf_iff {S : Set (SigmaIdeal X)} {A : Set X} :
     A ∈ sInf S ↔ ∀ I ∈ S, A ∈ I := mem_iInter₂
+
 @[simp] lemma coe_sInf (S : Set (SigmaIdeal X)) :
     ((sInf S : SigmaIdeal X) : Set (Set X)) = ⋂ I ∈ S, (I : Set (Set X)) := rfl
 
@@ -272,6 +278,7 @@ instance instCompleteLattice : CompleteLattice (SigmaIdeal X) :=
 
 @[simp, grind =] lemma mem_inf_iff {I J : SigmaIdeal X} {A : Set X} :
     A ∈ I ⊓ J ↔ A ∈ I ∧ A ∈ J := Iff.rfl
+
 @[simp] lemma coe_inf (I J : SigmaIdeal X) :
     ((I ⊓ J : SigmaIdeal X) : Set (Set X)) = (I : Set (Set X)) ∩ J := rfl
 
@@ -305,6 +312,7 @@ def meagre (X : Type*) [TopologicalSpace X] : SigmaIdeal X :=
 
 lemma meagre_def (X : Type*) [TopologicalSpace X] :
     (meagre X : Set (Set X)) = {A : Set X | IsMeagre A} := rfl
+
 @[simp, grind =] lemma mem_meagre_iff {X : Type*} [TopologicalSpace X] {A : Set X} :
     A ∈ meagre X ↔ IsMeagre A := Iff.rfl
 
@@ -326,6 +334,7 @@ def measureNull {X : Type*} [MeasurableSpace X] (μ : Measure X) : SigmaIdeal X 
 
 lemma measureNull_def {X : Type*} [MeasurableSpace X] (μ : Measure X) :
     (measureNull μ : Set (Set X)) = {A : Set X | μ A = 0} := rfl
+
 @[simp, grind =] lemma mem_measureNull_iff {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {A : Set X} : A ∈ measureNull μ ↔ μ A = 0 := Iff.rfl
 
@@ -359,8 +368,10 @@ def nonIdealSections (J : SigmaIdeal Y) (B : Set (X × Y)) : Set X :=
 
 lemma nonIdealSections_def (J : SigmaIdeal Y) (B : Set (X × Y)) :
     J.nonIdealSections B = {x : X | Prod.mk x ⁻¹' B ∉ J} := rfl
+
 @[simp, grind =] lemma mem_nonIdealSections_iff {J : SigmaIdeal Y} {B : Set (X × Y)} {x : X} :
     x ∈ J.nonIdealSections B ↔ Prod.mk x ⁻¹' B ∉ J := Iff.rfl
+
 @[simp] theorem nonIdealSections_empty (J : SigmaIdeal Y) :
     J.nonIdealSections (∅ : Set (X × Y)) = ∅ := by ext x; simp [J.empty_mem]
 
@@ -638,9 +649,11 @@ lemma mem_mendezNullMeagre_iff {X Y : Type*}
 def realMeagreMeagre : SigmaIdeal (ℝ × ℝ) := (meagre ℝ).fubiniProd (meagre ℝ)
 
 lemma realMeagreMeagre_def : realMeagreMeagre = (meagre ℝ).fubiniProd (meagre ℝ) := rfl
+
 /-- Identification of `realMeagreMeagre` with $\mathcal{M}(\mathbb{R} \times \mathbb{R})$. -/
 theorem realMeagreMeagre_eq_meagre : realMeagreMeagre = meagre (ℝ × ℝ) :=
   meagre_fubiniProd_meagre ℝ ℝ
+
 @[simp, grind =] theorem mem_realMeagreMeagre_iff {A : Set (ℝ × ℝ)} :
     A ∈ realMeagreMeagre ↔ IsMeagre A := by rw [realMeagreMeagre_eq_meagre, mem_meagre_iff]
 
@@ -651,9 +664,11 @@ noncomputable def realNullNull : SigmaIdeal (ℝ × ℝ) :=
 
 lemma realNullNull_def : realNullNull =
     (measureNull (volume : Measure ℝ)).fubiniProd (measureNull (volume : Measure ℝ)) := rfl
+
 /-- Identification of `realNullNull` with planar Lebesgue-null $\mathcal{N}(\lambda_2)$. -/
 theorem realNullNull_eq_measureNull : realNullNull = measureNull (volume : Measure (ℝ × ℝ)) := by
   rw [realNullNull_def, measureNull_fubiniProd_measureNull, ← Measure.volume_eq_prod]
+
 @[simp, grind =] theorem mem_realNullNull_iff {A : Set (ℝ × ℝ)} :
     A ∈ realNullNull ↔ volume A = 0 := by rw [realNullNull_eq_measureNull, mem_measureNull_iff]
 
@@ -663,6 +678,7 @@ theorem realNullNull_eq_measureNull : realNullNull = measureNull (volume : Measu
 noncomputable def realMeagreNull : SigmaIdeal (ℝ × ℝ) := mendezMeagreNull ℝ (volume : Measure ℝ)
 
 lemma realMeagreNull_def : realMeagreNull = mendezMeagreNull ℝ (volume : Measure ℝ) := rfl
+
 @[simp, grind =] lemma mem_realMeagreNull_iff {A : Set (ℝ × ℝ)} :
     A ∈ realMeagreNull ↔ A ∈ mendezMeagreNull ℝ (volume : Measure ℝ) := Iff.rfl
 
@@ -672,6 +688,7 @@ lemma realMeagreNull_def : realMeagreNull = mendezMeagreNull ℝ (volume : Measu
 noncomputable def realNullMeagre : SigmaIdeal (ℝ × ℝ) := mendezNullMeagre (volume : Measure ℝ) ℝ
 
 lemma realNullMeagre_def : realNullMeagre = mendezNullMeagre (volume : Measure ℝ) ℝ := rfl
+
 @[simp, grind =] lemma mem_realNullMeagre_iff {A : Set (ℝ × ℝ)} :
     A ∈ realNullMeagre ↔ A ∈ mendezNullMeagre (volume : Measure ℝ) ℝ := Iff.rfl
 
@@ -931,6 +948,7 @@ theorem not_le_of_mem_realPlaneIdeals {I J : SigmaIdeal (ℝ × ℝ)}
 def shearedDiffSet (S : Set ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.2 - p.1 ∈ S}
 
 lemma shearedDiffSet_def (S : Set ℝ) : shearedDiffSet S = {p : ℝ × ℝ | p.2 - p.1 ∈ S} := rfl
+
 @[simp, grind =] lemma mem_shearedDiffSet_iff {S : Set ℝ} {p : ℝ × ℝ} :
     p ∈ shearedDiffSet S ↔ p.2 - p.1 ∈ S := Iff.rfl
 

@@ -67,16 +67,20 @@ variable {F G : Ω → H} {μ : Measure Ω} {A B A' B' : ℝ}
 variable (𝕜) in
 /-- `F : Ω → H` is weakly measurable over `𝕜` if `ω ↦ ⟪F ω, f⟫_𝕜` is measurable for all `f`. -/
 def WeaklyMeasurable (F : Ω → H) : Prop := ∀ f : H, Measurable (fun ω ↦ ⟪F ω, f⟫_𝕜)
+
 variable (𝕜) in
 theorem weaklyMeasurable_def (F : Ω → H) :
     WeaklyMeasurable 𝕜 F = ∀ f : H, Measurable (fun ω ↦ ⟪F ω, f⟫_𝕜) := by rfl
+
 theorem weaklyMeasurable_iff :
     WeaklyMeasurable 𝕜 F ↔ ∀ f : H, Measurable (fun ω ↦ ⟪F ω, f⟫_𝕜) := by rfl
 
 theorem WeaklyMeasurable.measurable (hF : WeaklyMeasurable 𝕜 F) (f : H) :
     Measurable (fun ω ↦ ⟪F ω, f⟫_𝕜) := hF f
+
 theorem WeaklyMeasurable.aemeasurable (hF : WeaklyMeasurable 𝕜 F) (μ : Measure Ω) (f : H) :
     AEMeasurable (fun ω ↦ ⟪F ω, f⟫_𝕜) μ := (hF f).aemeasurable
+
 theorem WeaklyMeasurable.aestronglyMeasurable (hF : WeaklyMeasurable 𝕜 F) (μ : Measure Ω)
     (f : H) : AEStronglyMeasurable (fun ω ↦ ⟪F ω, f⟫_𝕜) μ :=
   (hF f).stronglyMeasurable.aestronglyMeasurable
@@ -98,17 +102,23 @@ theorem weaklyMeasurable_iff_inner_right :
 
 theorem WeaklyMeasurable.measurable_norm_inner (hF : WeaklyMeasurable 𝕜 F) (f : H) :
     Measurable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖) := continuous_norm.measurable.comp (hF f)
+
 theorem WeaklyMeasurable.measurable_norm_inner_sq (hF : WeaklyMeasurable 𝕜 F) (f : H) :
     Measurable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) := (hF.measurable_norm_inner f).pow_const 2
+
 theorem WeaklyMeasurable.aestronglyMeasurable_norm_inner_sq (hF : WeaklyMeasurable 𝕜 F)
     (μ : Measure Ω) (f : H) : AEStronglyMeasurable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ :=
   (hF.measurable_norm_inner_sq f).stronglyMeasurable.aestronglyMeasurable
+
 theorem weaklyMeasurable_const (v : H) : WeaklyMeasurable 𝕜 (fun _ : Ω ↦ v) :=
   fun _ ↦ measurable_const
+
 theorem weaklyMeasurable_zero : WeaklyMeasurable 𝕜 (0 : Ω → H) := weaklyMeasurable_const 0
+
 theorem WeaklyMeasurable.add (hF : WeaklyMeasurable 𝕜 F) (hG : WeaklyMeasurable 𝕜 G) :
     WeaklyMeasurable 𝕜 (F + G) := fun f ↦ by
   simp_rw [Pi.add_apply, inner_add_left]; exact (hF f).add (hG f)
+
 theorem WeaklyMeasurable.smul {φ : Ω → 𝕜} (hφ : Measurable φ) (hF : WeaklyMeasurable 𝕜 F) :
     WeaklyMeasurable 𝕜 (fun ω ↦ φ ω • F ω) := fun f ↦ by
   simp_rw [inner_smul_left]; exact (continuous_star.measurable.comp hφ).mul (hF f)
@@ -119,11 +129,13 @@ and `ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2` is `μ`-integrable with integral at mo
 def IsWeakContinuousBesselWithBound (F : Ω → H) (μ : Measure Ω) (B : ℝ) : Prop :=
   WeaklyMeasurable 𝕜 F ∧ 0 ≤ B ∧ ∀ f : H,
     Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ ∧ (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ≤ B * ‖f‖ ^ 2
+
 variable (𝕜) in
 theorem isWeakContinuousBesselWithBound_def (F : Ω → H) (μ : Measure Ω) (B : ℝ) :
     IsWeakContinuousBesselWithBound 𝕜 F μ B = (WeaklyMeasurable 𝕜 F ∧ 0 ≤ B ∧ ∀ f : H,
       Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ ∧
         (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ≤ B * ‖f‖ ^ 2) := by rfl
+
 theorem isWeakContinuousBesselWithBound_iff :
     IsWeakContinuousBesselWithBound 𝕜 F μ B ↔ WeaklyMeasurable 𝕜 F ∧ 0 ≤ B ∧ ∀ f : H,
       Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ ∧
@@ -132,22 +144,29 @@ theorem isWeakContinuousBesselWithBound_iff :
 theorem IsWeakContinuousBesselWithBound.weaklyMeasurable
     (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B) :
     WeaklyMeasurable 𝕜 F := hF.1
+
 theorem IsWeakContinuousBesselWithBound.measurable (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B)
     (f : H) : Measurable (fun ω ↦ ⟪F ω, f⟫_𝕜) := hF.weaklyMeasurable.measurable f
+
 theorem IsWeakContinuousBesselWithBound.aemeasurable (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B)
     (f : H) : AEMeasurable (fun ω ↦ ⟪F ω, f⟫_𝕜) μ := hF.weaklyMeasurable.aemeasurable μ f
+
 theorem IsWeakContinuousBesselWithBound.nonneg (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B) :
     0 ≤ B := hF.2.1
+
 theorem IsWeakContinuousBesselWithBound.integrable (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B)
     (f : H) : Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ := (hF.2.2 f).1
+
 theorem IsWeakContinuousBesselWithBound.integral_le (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B)
     (f : H) : (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ≤ B * ‖f‖ ^ 2 := (hF.2.2 f).2
+
 /-- Membership of `ω ↦ ⟪F ω, f⟫_𝕜` in `L²(μ; 𝕜)` for a continuous `B`-Bessel family. -/
 theorem IsWeakContinuousBesselWithBound.memLp (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B)
     (f : H) :
     MemLp (fun ω ↦ ⟪F ω, f⟫_𝕜) 2 μ :=
   (memLp_two_iff_integrable_sq_norm (hF.weaklyMeasurable.aestronglyMeasurable μ f)).mpr
     (hF.integrable f)
+
 /-- Extended Lebesgue integral bound for a continuous `B`-Bessel family. -/
 theorem IsWeakContinuousBesselWithBound.lintegral_le (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B)
     (f : H) : (∫⁻ ω, ENNReal.ofReal (‖⟪F ω, f⟫_𝕜‖ ^ 2) ∂μ) ≤ ENNReal.ofReal (B * ‖f‖ ^ 2) := by
@@ -184,19 +203,24 @@ variable (𝕜) in
 /-- `F : Ω → H` is a continuous Bessel family w.r.t. `μ` if `B`-Bessel for some `B ≥ 0`. -/
 def IsWeakContinuousBessel (F : Ω → H) (μ : Measure Ω) : Prop :=
   ∃ B, IsWeakContinuousBesselWithBound 𝕜 F μ B
+
 variable (𝕜) in
 theorem isWeakContinuousBessel_def (F : Ω → H) (μ : Measure Ω) :
     IsWeakContinuousBessel 𝕜 F μ = ∃ B, IsWeakContinuousBesselWithBound 𝕜 F μ B := by rfl
+
 theorem isWeakContinuousBessel_iff :
     IsWeakContinuousBessel 𝕜 F μ ↔ ∃ B, IsWeakContinuousBesselWithBound 𝕜 F μ B := by rfl
 
 theorem IsWeakContinuousBesselWithBound.isWeakContinuousBessel
     (hF : IsWeakContinuousBesselWithBound 𝕜 F μ B) :
     IsWeakContinuousBessel 𝕜 F μ := ⟨B, hF⟩
+
 theorem IsWeakContinuousBessel.weaklyMeasurable (hF : IsWeakContinuousBessel 𝕜 F μ) :
     WeaklyMeasurable 𝕜 F := let ⟨_, h⟩ := hF; h.weaklyMeasurable
+
 theorem IsWeakContinuousBessel.integrable (hF : IsWeakContinuousBessel 𝕜 F μ) (f : H) :
     Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ := let ⟨_, h⟩ := hF; h.integrable f
+
 theorem IsWeakContinuousBessel.memLp (hF : IsWeakContinuousBessel 𝕜 F μ) (f : H) :
     MemLp (fun ω ↦ ⟪F ω, f⟫_𝕜) 2 μ := let ⟨_, h⟩ := hF; h.memLp f
 
@@ -208,12 +232,14 @@ def IsWeakContinuousFrameWithBounds (F : Ω → H) (μ : Measure Ω) (A B : ℝ)
     Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ ∧
       A * ‖f‖ ^ 2 ≤ (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ∧
       (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ≤ B * ‖f‖ ^ 2
+
 variable (𝕜) in
 theorem isWeakContinuousFrameWithBounds_def (F : Ω → H) (μ : Measure Ω) (A B : ℝ) :
     IsWeakContinuousFrameWithBounds 𝕜 F μ A B = (WeaklyMeasurable 𝕜 F ∧ 0 < A ∧ A ≤ B ∧ ∀ f : H,
       Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ ∧
         A * ‖f‖ ^ 2 ≤ (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ∧
         (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ≤ B * ‖f‖ ^ 2) := by rfl
+
 theorem isWeakContinuousFrameWithBounds_iff :
     IsWeakContinuousFrameWithBounds 𝕜 F μ A B ↔
       WeaklyMeasurable 𝕜 F ∧ 0 < A ∧ A ≤ B ∧ ∀ f : H,
@@ -223,32 +249,43 @@ theorem isWeakContinuousFrameWithBounds_iff :
 
 theorem IsWeakContinuousFrameWithBounds.weaklyMeasurable
     (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) : WeaklyMeasurable 𝕜 F := hF.1
+
 theorem IsWeakContinuousFrameWithBounds.measurable (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B)
     (f : H) : Measurable (fun ω ↦ ⟪F ω, f⟫_𝕜) := hF.weaklyMeasurable.measurable f
+
 theorem IsWeakContinuousFrameWithBounds.aemeasurable
     (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B)
     (f : H) : AEMeasurable (fun ω ↦ ⟪F ω, f⟫_𝕜) μ := hF.weaklyMeasurable.aemeasurable μ f
+
 theorem IsWeakContinuousFrameWithBounds.lower_pos (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) :
     0 < A := hF.2.1
+
 theorem IsWeakContinuousFrameWithBounds.le (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) :
     A ≤ B := hF.2.2.1
+
 theorem IsWeakContinuousFrameWithBounds.upper_pos (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) :
     0 < B := hF.lower_pos.trans_le hF.le
+
 theorem IsWeakContinuousFrameWithBounds.integrable (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B)
     (f : H) : Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ := (hF.2.2.2 f).1
+
 theorem IsWeakContinuousFrameWithBounds.lower_le (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B)
     (f : H) : A * ‖f‖ ^ 2 ≤ ∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ := (hF.2.2.2 f).2.1
+
 theorem IsWeakContinuousFrameWithBounds.le_upper (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B)
     (f : H) : (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) ≤ B * ‖f‖ ^ 2 := (hF.2.2.2 f).2.2
+
 theorem IsWeakContinuousFrameWithBounds.memLp (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B)
     (f : H) :
     MemLp (fun ω ↦ ⟪F ω, f⟫_𝕜) 2 μ :=
   (memLp_two_iff_integrable_sq_norm (hF.weaklyMeasurable.aestronglyMeasurable μ f)).mpr
     (hF.integrable f)
+
 /-- Every continuous `(A, B)`-frame is a continuous `B`-Bessel family. -/
 theorem IsWeakContinuousFrameWithBounds.isWeakContinuousBesselWithBound
     (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) : IsWeakContinuousBesselWithBound 𝕜 F μ B :=
   ⟨hF.weaklyMeasurable, hF.upper_pos.le, fun f ↦ ⟨hF.integrable f, hF.le_upper f⟩⟩
+
 theorem IsWeakContinuousFrameWithBounds.isWeakContinuousBessel
     (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) : IsWeakContinuousBessel 𝕜 F μ :=
   hF.isWeakContinuousBesselWithBound.isWeakContinuousBessel
@@ -286,16 +323,20 @@ variable (𝕜) in
 /-- `F : Ω → H` is a continuous frame w.r.t. `μ` if `(A, B)`-frame for some `0 < A ≤ B`. -/
 def IsWeakContinuousFrame (F : Ω → H) (μ : Measure Ω) : Prop :=
   ∃ A B, IsWeakContinuousFrameWithBounds 𝕜 F μ A B
+
 variable (𝕜) in
 theorem isWeakContinuousFrame_def (F : Ω → H) (μ : Measure Ω) :
     IsWeakContinuousFrame 𝕜 F μ = ∃ A B, IsWeakContinuousFrameWithBounds 𝕜 F μ A B := by rfl
+
 theorem isWeakContinuousFrame_iff :
     IsWeakContinuousFrame 𝕜 F μ ↔ ∃ A B, IsWeakContinuousFrameWithBounds 𝕜 F μ A B := by rfl
 
 theorem IsWeakContinuousFrameWithBounds.isWeakContinuousFrame
     (hF : IsWeakContinuousFrameWithBounds 𝕜 F μ A B) : IsWeakContinuousFrame 𝕜 F μ := ⟨A, B, hF⟩
+
 theorem IsWeakContinuousFrame.weaklyMeasurable (hF : IsWeakContinuousFrame 𝕜 F μ) :
     WeaklyMeasurable 𝕜 F := let ⟨_, _, h⟩ := hF; h.weaklyMeasurable
+
 theorem IsWeakContinuousFrame.isWeakContinuousBessel (hF : IsWeakContinuousFrame 𝕜 F μ) :
     IsWeakContinuousBessel 𝕜 F μ := let ⟨_, _, h⟩ := hF; h.isWeakContinuousBessel
 
@@ -303,10 +344,12 @@ variable (𝕜) in
 /-- An `A`-tight continuous frame is a continuous `(A, A)`-frame. -/
 def IsTightWeakContinuousFrameWithBound (F : Ω → H) (μ : Measure Ω) (A : ℝ) : Prop :=
   IsWeakContinuousFrameWithBounds 𝕜 F μ A A
+
 variable (𝕜) in
 theorem isTightWeakContinuousFrameWithBound_def (F : Ω → H) (μ : Measure Ω) (A : ℝ) :
     IsTightWeakContinuousFrameWithBound 𝕜 F μ A =
       IsWeakContinuousFrameWithBounds 𝕜 F μ A A := by rfl
+
 theorem isTightWeakContinuousFrameWithBound_iff :
     IsTightWeakContinuousFrameWithBound 𝕜 F μ A ↔
       IsWeakContinuousFrameWithBounds 𝕜 F μ A A := by rfl
@@ -323,22 +366,28 @@ theorem isTightWeakContinuousFrameWithBound_iff_integral_eq :
 
 theorem IsTightWeakContinuousFrameWithBound.pos (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) :
     0 < A := IsWeakContinuousFrameWithBounds.lower_pos hF
+
 theorem IsTightWeakContinuousFrameWithBound.weaklyMeasurable
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) : WeaklyMeasurable 𝕜 F :=
   IsWeakContinuousFrameWithBounds.weaklyMeasurable hF
+
 theorem IsTightWeakContinuousFrameWithBound.integrable
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) (f : H) :
     Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ := IsWeakContinuousFrameWithBounds.integrable hF f
+
 theorem IsTightWeakContinuousFrameWithBound.memLp
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) (f : H) : MemLp (fun ω ↦ ⟪F ω, f⟫_𝕜) 2 μ :=
   IsWeakContinuousFrameWithBounds.memLp hF f
+
 theorem IsTightWeakContinuousFrameWithBound.integral_eq
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) (f : H) :
     (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) = A * ‖f‖ ^ 2 :=
   (isTightWeakContinuousFrameWithBound_iff_integral_eq.mp hF).2.2 f |>.2
+
 theorem IsTightWeakContinuousFrameWithBound.isWeakContinuousBesselWithBound
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) : IsWeakContinuousBesselWithBound 𝕜 F μ A :=
   IsWeakContinuousFrameWithBounds.isWeakContinuousBesselWithBound hF
+
 theorem IsTightWeakContinuousFrameWithBound.isWeakContinuousFrame
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) : IsWeakContinuousFrame 𝕜 F μ :=
   IsWeakContinuousFrameWithBounds.isWeakContinuousFrame hF
@@ -347,17 +396,21 @@ variable (𝕜) in
 /-- `F : Ω → H` is a tight continuous frame if `A`-tight for some `A > 0`. -/
 def IsTightWeakContinuousFrame (F : Ω → H) (μ : Measure Ω) : Prop :=
   ∃ A, IsTightWeakContinuousFrameWithBound 𝕜 F μ A
+
 variable (𝕜) in
 theorem isTightWeakContinuousFrame_def (F : Ω → H) (μ : Measure Ω) :
     IsTightWeakContinuousFrame 𝕜 F μ = ∃ A, IsTightWeakContinuousFrameWithBound 𝕜 F μ A := by rfl
+
 theorem isTightWeakContinuousFrame_iff :
     IsTightWeakContinuousFrame 𝕜 F μ ↔ ∃ A, IsTightWeakContinuousFrameWithBound 𝕜 F μ A := by rfl
 
 theorem IsTightWeakContinuousFrameWithBound.isTightWeakContinuousFrame
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) : IsTightWeakContinuousFrame 𝕜 F μ := ⟨A, hF⟩
+
 theorem IsTightWeakContinuousFrame.isWeakContinuousFrame (hF : IsTightWeakContinuousFrame 𝕜 F μ) :
     IsWeakContinuousFrame 𝕜 F μ :=
   let ⟨_, h⟩ := hF; IsWeakContinuousFrameWithBounds.isWeakContinuousFrame h
+
 theorem IsTightWeakContinuousFrame.isWeakContinuousBessel (hF : IsTightWeakContinuousFrame 𝕜 F μ) :
     IsWeakContinuousBessel 𝕜 F μ := hF.isWeakContinuousFrame.isWeakContinuousBessel
 
@@ -365,9 +418,11 @@ variable (𝕜) in
 /-- A Parseval continuous frame is a `1`-tight continuous frame. -/
 def IsParsevalWeakContinuousFrame (F : Ω → H) (μ : Measure Ω) : Prop :=
   IsWeakContinuousFrameWithBounds 𝕜 F μ 1 1
+
 variable (𝕜) in
 theorem isParsevalWeakContinuousFrame_def (F : Ω → H) (μ : Measure Ω) :
     IsParsevalWeakContinuousFrame 𝕜 F μ = IsWeakContinuousFrameWithBounds 𝕜 F μ 1 1 := by rfl
+
 theorem isParsevalWeakContinuousFrame_iff :
     IsParsevalWeakContinuousFrame 𝕜 F μ ↔ IsWeakContinuousFrameWithBounds 𝕜 F μ 1 1 := by rfl
 
@@ -375,21 +430,28 @@ theorem IsParsevalWeakContinuousFrame.integral_eq
     (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) (f : H) :
     (∫ ω, ‖⟪F ω, f⟫_𝕜‖ ^ 2 ∂μ) = ‖f‖ ^ 2 := by
   simpa using IsTightWeakContinuousFrameWithBound.integral_eq hF f
+
 theorem IsParsevalWeakContinuousFrame.weaklyMeasurable (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) :
     WeaklyMeasurable 𝕜 F := IsWeakContinuousFrameWithBounds.weaklyMeasurable hF
+
 theorem IsParsevalWeakContinuousFrame.integrable
     (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) (f : H) :
     Integrable (fun ω ↦ ‖⟪F ω, f⟫_𝕜‖ ^ 2) μ := IsWeakContinuousFrameWithBounds.integrable hF f
+
 theorem IsParsevalWeakContinuousFrame.memLp (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) (f : H) :
     MemLp (fun ω ↦ ⟪F ω, f⟫_𝕜) 2 μ := IsWeakContinuousFrameWithBounds.memLp hF f
+
 theorem IsParsevalWeakContinuousFrame.isTightWeakContinuousFrameWithBound
     (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) : IsTightWeakContinuousFrameWithBound 𝕜 F μ 1 := hF
+
 theorem IsParsevalWeakContinuousFrame.isTightWeakContinuousFrame
     (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) :
     IsTightWeakContinuousFrame 𝕜 F μ := ⟨1, hF⟩
+
 theorem IsParsevalWeakContinuousFrame.isWeakContinuousBesselWithBound
     (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) : IsWeakContinuousBesselWithBound 𝕜 F μ 1 :=
   IsWeakContinuousFrameWithBounds.isWeakContinuousBesselWithBound hF
+
 theorem IsParsevalWeakContinuousFrame.isWeakContinuousFrame
     (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) :
     IsWeakContinuousFrame 𝕜 F μ := IsWeakContinuousFrameWithBounds.isWeakContinuousFrame hF
@@ -398,9 +460,11 @@ variable (𝕜) in
 /-- `F : Ω → H` is `μ`-complete if `⟪F ω, f⟫_𝕜 = 0` for `μ`-a.e. `ω` forces `f = 0`. -/
 def IsMuComplete (F : Ω → H) (μ : Measure Ω) : Prop :=
   ∀ f : H, (∀ᵐ ω ∂μ, ⟪F ω, f⟫_𝕜 = 0) → f = 0
+
 variable (𝕜) in
 theorem isMuComplete_def (F : Ω → H) (μ : Measure Ω) :
     IsMuComplete 𝕜 F μ = ∀ f : H, (∀ᵐ ω ∂μ, ⟪F ω, f⟫_𝕜 = 0) → f = 0 := by rfl
+
 theorem isMuComplete_iff :
     IsMuComplete 𝕜 F μ ↔ ∀ f : H, (∀ᵐ ω ∂μ, ⟪F ω, f⟫_𝕜 = 0) → f = 0 := by rfl
 
@@ -428,11 +492,14 @@ theorem IsWeakContinuousFrameWithBounds.isMuComplete
 theorem IsWeakContinuousFrame.isMuComplete
     (hF : IsWeakContinuousFrame 𝕜 F μ) : IsMuComplete 𝕜 F μ :=
   let ⟨_, _, h⟩ := hF; h.isMuComplete
+
 theorem IsTightWeakContinuousFrameWithBound.isMuComplete
     (hF : IsTightWeakContinuousFrameWithBound 𝕜 F μ A) : IsMuComplete 𝕜 F μ :=
   IsWeakContinuousFrameWithBounds.isMuComplete hF
+
 theorem IsTightWeakContinuousFrame.isMuComplete (hF : IsTightWeakContinuousFrame 𝕜 F μ) :
     IsMuComplete 𝕜 F μ := hF.isWeakContinuousFrame.isMuComplete
+
 theorem IsParsevalWeakContinuousFrame.isMuComplete (hF : IsParsevalWeakContinuousFrame 𝕜 F μ) :
     IsMuComplete 𝕜 F μ := IsWeakContinuousFrameWithBounds.isMuComplete hF
 
@@ -510,10 +577,12 @@ variable {𝕜 H ι : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductS
 /-- Every map on a discrete measurable space is weakly measurable. -/
 theorem weaklyMeasurable_of_discrete [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     (F : ι → H) : WeaklyMeasurable 𝕜 F := fun _ ↦ Measurable.of_discrete
+
 /-- Every map on a countable measurable space with measurable singletons is weakly measurable. -/
 theorem weaklyMeasurable_of_countable [Countable ι] [MeasurableSpace ι]
     [MeasurableSingletonClass ι] (F : ι → H) : WeaklyMeasurable 𝕜 F :=
   weaklyMeasurable_of_discrete F
+
 /-- Every map from an arbitrary type `ι` equipped with `⊤ : MeasurableSpace ι` is weakly
 measurable. -/
 theorem weaklyMeasurable_of_top (F : ι → H) : @WeaklyMeasurable 𝕜 H ι _ _ _ ⊤ F :=
@@ -575,6 +644,7 @@ theorem isWeakContinuousFrameWithBounds_count_iff [MeasurableSpace ι] [Discrete
 theorem isWeakContinuousFrame_count_iff [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {F : ι → H} : IsWeakContinuousFrame 𝕜 F Measure.count ↔ ∃ A B, IsHilbertFrame 𝕜 F A B :=
   exists_congr fun _ ↦ exists_congr fun _ ↦ isWeakContinuousFrameWithBounds_count_iff
+
 /-- Counting-measure equivalence for `A`-tight continuous frames on a discrete measurable space. -/
 theorem isTightWeakContinuousFrameWithBound_count_iff [MeasurableSpace ι]
     [DiscreteMeasurableSpace ι]
@@ -582,14 +652,17 @@ theorem isTightWeakContinuousFrameWithBound_count_iff [MeasurableSpace ι]
     IsTightWeakContinuousFrameWithBound 𝕜 F Measure.count A ↔ IsTightFrame 𝕜 F A := by
   rw [isTightWeakContinuousFrameWithBound_iff, isTightFrame_iff,
     isWeakContinuousFrameWithBounds_count_iff]
+
 theorem isTightWeakContinuousFrame_count_iff [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {F : ι → H} : IsTightWeakContinuousFrame 𝕜 F Measure.count ↔ ∃ A, IsTightFrame 𝕜 F A :=
   exists_congr fun _ ↦ isTightWeakContinuousFrameWithBound_count_iff
+
 /-- Counting-measure equivalence for Parseval continuous frames on a discrete measurable space. -/
 theorem isParsevalWeakContinuousFrame_count_iff [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {F : ι → H} : IsParsevalWeakContinuousFrame 𝕜 F Measure.count ↔ IsParsevalFrame 𝕜 F := by
   rw [isParsevalWeakContinuousFrame_iff, isParsevalFrame_iff,
     isWeakContinuousFrameWithBounds_count_iff]
+
 theorem isMuComplete_count_iff [MeasurableSpace ι] {F : ι → H} :
     IsMuComplete 𝕜 F Measure.count ↔ ∀ x : H, (∀ i : ι, ⟪F i, x⟫_𝕜 = 0) → x = 0 := by
   simp only [isMuComplete_iff, Measure.ae_count_iff]
@@ -599,31 +672,38 @@ theorem isWeakContinuousBesselWithBound_top_count_iff {F : ι → H} {B : ℝ} :
     @IsWeakContinuousBesselWithBound 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) B ↔
       IsBesselFamily 𝕜 F B :=
   @isWeakContinuousBesselWithBound_count_iff 𝕜 H ι _ _ _ ⊤ _ F B
+
 theorem isWeakContinuousBessel_top_count_iff {F : ι → H} :
     @IsWeakContinuousBessel 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) ↔ ∃ B, IsBesselFamily 𝕜 F B :=
   @isWeakContinuousBessel_count_iff 𝕜 H ι _ _ _ ⊤ _ F
+
 /-- Counting-measure equivalence for continuous `(A, B)`-frames on `(ι, ⊤)`. -/
 theorem isWeakContinuousFrameWithBounds_top_count_iff {F : ι → H} {A B : ℝ} :
     @IsWeakContinuousFrameWithBounds 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) A B ↔
       IsHilbertFrame 𝕜 F A B :=
   @isWeakContinuousFrameWithBounds_count_iff 𝕜 H ι _ _ _ ⊤ _ F A B
+
 theorem isWeakContinuousFrame_top_count_iff {F : ι → H} :
     @IsWeakContinuousFrame 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) ↔
       ∃ A B, IsHilbertFrame 𝕜 F A B :=
   @isWeakContinuousFrame_count_iff 𝕜 H ι _ _ _ ⊤ _ F
+
 /-- Counting-measure equivalence for `A`-tight continuous frames on `(ι, ⊤)`. -/
 theorem isTightWeakContinuousFrameWithBound_top_count_iff {F : ι → H} {A : ℝ} :
     @IsTightWeakContinuousFrameWithBound 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) A ↔
       IsTightFrame 𝕜 F A :=
   @isTightWeakContinuousFrameWithBound_count_iff 𝕜 H ι _ _ _ ⊤ _ F A
+
 theorem isTightWeakContinuousFrame_top_count_iff {F : ι → H} :
     @IsTightWeakContinuousFrame 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) ↔
       ∃ A, IsTightFrame 𝕜 F A :=
   @isTightWeakContinuousFrame_count_iff 𝕜 H ι _ _ _ ⊤ _ F
+
 /-- Counting-measure equivalence for Parseval continuous frames on `(ι, ⊤)`. -/
 theorem isParsevalWeakContinuousFrame_top_count_iff {F : ι → H} :
     @IsParsevalWeakContinuousFrame 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) ↔ IsParsevalFrame 𝕜 F :=
   @isParsevalWeakContinuousFrame_count_iff 𝕜 H ι _ _ _ ⊤ _ F
+
 theorem isMuComplete_top_count_iff {F : ι → H} :
     @IsMuComplete 𝕜 H ι _ _ _ ⊤ F (@Measure.count ι ⊤) ↔
       ∀ x : H, (∀ i : ι, ⟪F i, x⟫_𝕜 = 0) → x = 0 :=
@@ -643,17 +723,21 @@ variable {W : Ω → ClosedSubmodule 𝕜 H} {ν : Ω → ℝ} {μ : Measure Ω}
 `ω ↦ (W ω : Submodule 𝕜 H).starProjection f` is strongly measurable for every `f : H`. -/
 def StronglyMeasurableSubspace (W : Ω → ClosedSubmodule 𝕜 H) : Prop :=
   ∀ f : H, StronglyMeasurable (fun ω ↦ (W ω : Submodule 𝕜 H).starProjection f)
+
 theorem stronglyMeasurableSubspace_def (W : Ω → ClosedSubmodule 𝕜 H) :
     StronglyMeasurableSubspace W =
       ∀ f : H, StronglyMeasurable (fun ω ↦ (W ω : Submodule 𝕜 H).starProjection f) := by rfl
+
 theorem stronglyMeasurableSubspace_iff :
     StronglyMeasurableSubspace W ↔
       ∀ f : H, StronglyMeasurable (fun ω ↦ (W ω : Submodule 𝕜 H).starProjection f) := by rfl
 
 theorem StronglyMeasurableSubspace.stronglyMeasurable (hW : StronglyMeasurableSubspace W)
     (f : H) : StronglyMeasurable (fun ω ↦ (W ω : Submodule 𝕜 H).starProjection f) := hW f
+
 theorem StronglyMeasurableSubspace.measurable_norm (hW : StronglyMeasurableSubspace W) (f : H) :
     Measurable (fun ω ↦ ‖(W ω : Submodule 𝕜 H).starProjection f‖) := (hW f).norm.measurable
+
 theorem StronglyMeasurableSubspace.measurable_weight_sq_mul_norm_sq
     (hW : StronglyMeasurableSubspace W) (hν : Measurable ν) (f : H) :
     Measurable (fun ω ↦ ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2) :=
@@ -667,6 +751,7 @@ def IsContinuousFusionBesselWithBound (W : Ω → ClosedSubmodule 𝕜 H) (ν : 
   StronglyMeasurableSubspace W ∧ Measurable ν ∧ (∀ ω, 0 < ν ω) ∧ 0 ≤ D ∧ ∀ f : H,
     Integrable (fun ω ↦ ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2) μ ∧
       (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ≤ D * ‖f‖ ^ 2
+
 theorem isContinuousFusionBesselWithBound_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) (D : ℝ) :
     IsContinuousFusionBesselWithBound W ν μ D =
@@ -674,6 +759,7 @@ theorem isContinuousFusionBesselWithBound_def (W : Ω → ClosedSubmodule 𝕜 H
         Integrable (fun ω ↦ ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2) μ ∧
           (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ≤ D * ‖f‖ ^ 2) := by
   rfl
+
 theorem isContinuousFusionBesselWithBound_iff :
     IsContinuousFusionBesselWithBound W ν μ D ↔
       StronglyMeasurableSubspace W ∧ Measurable ν ∧ (∀ ω, 0 < ν ω) ∧ 0 ≤ D ∧ ∀ f : H,
@@ -683,20 +769,26 @@ theorem isContinuousFusionBesselWithBound_iff :
 
 theorem IsContinuousFusionBesselWithBound.stronglyMeasurableSubspace
     (hW : IsContinuousFusionBesselWithBound W ν μ D) : StronglyMeasurableSubspace W := hW.1
+
 theorem IsContinuousFusionBesselWithBound.measurable_weight
     (hW : IsContinuousFusionBesselWithBound W ν μ D) : Measurable ν := hW.2.1
+
 theorem IsContinuousFusionBesselWithBound.weight_pos
     (hW : IsContinuousFusionBesselWithBound W ν μ D) (ω : Ω) : 0 < ν ω := hW.2.2.1 ω
+
 theorem IsContinuousFusionBesselWithBound.nonneg
     (hW : IsContinuousFusionBesselWithBound W ν μ D) : 0 ≤ D := hW.2.2.2.1
+
 theorem IsContinuousFusionBesselWithBound.integrable
     (hW : IsContinuousFusionBesselWithBound W ν μ D) (f : H) :
     Integrable (fun ω ↦ ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2) μ :=
   (hW.2.2.2.2 f).1
+
 theorem IsContinuousFusionBesselWithBound.integral_le
     (hW : IsContinuousFusionBesselWithBound W ν μ D) (f : H) :
     (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ≤ D * ‖f‖ ^ 2 :=
   (hW.2.2.2.2 f).2
+
 /-- Membership of `ω ↦ (ν ω : 𝕜) • (W ω : Submodule 𝕜 H).starProjection f` in `L²(μ; H)`. -/
 theorem IsContinuousFusionBesselWithBound.memLp_ofReal
     (hW : IsContinuousFusionBesselWithBound W ν μ D) (f : H) :
@@ -751,10 +843,13 @@ theorem IsContinuousFusionBesselWithBound.mono
 /-- `(W, ν)` is a continuous fusion Bessel family if `D`-Bessel for some `D ≥ 0`. -/
 def IsContinuousFusionBessel (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ) (μ : Measure Ω) : Prop :=
   ∃ D, IsContinuousFusionBesselWithBound W ν μ D
+
 theorem isContinuousFusionBessel_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ) (μ : Measure Ω) :
     IsContinuousFusionBessel W ν μ = ∃ D, IsContinuousFusionBesselWithBound W ν μ D := by rfl
+
 theorem isContinuousFusionBessel_iff :
     IsContinuousFusionBessel W ν μ ↔ ∃ D, IsContinuousFusionBesselWithBound W ν μ D := by rfl
+
 theorem IsContinuousFusionBesselWithBound.isContinuousFusionBessel
     (hW : IsContinuousFusionBesselWithBound W ν μ D) : IsContinuousFusionBessel W ν μ := ⟨D, hW⟩
 
@@ -767,6 +862,7 @@ def IsContinuousFusionFrameWithBounds (W : Ω → ClosedSubmodule 𝕜 H) (ν : 
     Integrable (fun ω ↦ ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2) μ ∧
       C * ‖f‖ ^ 2 ≤ (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ∧
       (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ≤ D * ‖f‖ ^ 2
+
 theorem isContinuousFusionFrameWithBounds_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) (C D : ℝ) :
     IsContinuousFusionFrameWithBounds W ν μ C D =
@@ -776,6 +872,7 @@ theorem isContinuousFusionFrameWithBounds_def (W : Ω → ClosedSubmodule 𝕜 H
             C * ‖f‖ ^ 2 ≤ (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ∧
             (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ≤ D * ‖f‖ ^ 2) := by
   rfl
+
 theorem isContinuousFusionFrameWithBounds_iff :
     IsContinuousFusionFrameWithBounds W ν μ C D ↔
       StronglyMeasurableSubspace W ∧ Measurable ν ∧ (∀ ω, 0 < ν ω) ∧ 0 < C ∧ C ≤ D ∧
@@ -787,34 +884,44 @@ theorem isContinuousFusionFrameWithBounds_iff :
 
 theorem IsContinuousFusionFrameWithBounds.stronglyMeasurableSubspace
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) : StronglyMeasurableSubspace W := hW.1
+
 theorem IsContinuousFusionFrameWithBounds.measurable_weight
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) : Measurable ν := hW.2.1
+
 theorem IsContinuousFusionFrameWithBounds.weight_pos
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) (ω : Ω) : 0 < ν ω := hW.2.2.1 ω
+
 theorem IsContinuousFusionFrameWithBounds.lower_pos
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) : 0 < C := hW.2.2.2.1
+
 theorem IsContinuousFusionFrameWithBounds.le
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) : C ≤ D := hW.2.2.2.2.1
+
 theorem IsContinuousFusionFrameWithBounds.upper_pos
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) : 0 < D := hW.lower_pos.trans_le hW.le
+
 theorem IsContinuousFusionFrameWithBounds.integrable
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) (f : H) :
     Integrable (fun ω ↦ ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2) μ :=
   (hW.2.2.2.2.2 f).1
+
 theorem IsContinuousFusionFrameWithBounds.lower_le
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) (f : H) :
     C * ‖f‖ ^ 2 ≤ ∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ :=
   (hW.2.2.2.2.2 f).2.1
+
 theorem IsContinuousFusionFrameWithBounds.le_upper
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) (f : H) :
     (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) ≤ D * ‖f‖ ^ 2 :=
   (hW.2.2.2.2.2 f).2.2
+
 /-- Every continuous `(C, D)`-fusion frame is a continuous fusion `D`-Bessel family. -/
 theorem IsContinuousFusionFrameWithBounds.isContinuousFusionBesselWithBound
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) :
     IsContinuousFusionBesselWithBound W ν μ D :=
   ⟨hW.stronglyMeasurableSubspace, hW.measurable_weight, hW.weight_pos, hW.upper_pos.le,
     fun f ↦ ⟨hW.integrable f, hW.le_upper f⟩⟩
+
 /-- Widening the bounds of a continuous `(C, D)`-fusion frame to `0 < C' ≤ C` and `D ≤ D'`. -/
 theorem IsContinuousFusionFrameWithBounds.mono
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) (hC' : 0 < C') (hCC' : C' ≤ C)
@@ -828,13 +935,17 @@ theorem IsContinuousFusionFrameWithBounds.mono
 /-- `(W, ν)` is a continuous fusion frame if `(C, D)`-fusion frame for some `0 < C ≤ D`. -/
 def IsContinuousFusionFrame (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ) (μ : Measure Ω) : Prop :=
   ∃ C D, IsContinuousFusionFrameWithBounds W ν μ C D
+
 theorem isContinuousFusionFrame_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ) (μ : Measure Ω) :
     IsContinuousFusionFrame W ν μ = ∃ C D, IsContinuousFusionFrameWithBounds W ν μ C D := by rfl
+
 theorem isContinuousFusionFrame_iff :
     IsContinuousFusionFrame W ν μ ↔ ∃ C D, IsContinuousFusionFrameWithBounds W ν μ C D := by rfl
+
 theorem IsContinuousFusionFrameWithBounds.isContinuousFusionFrame
     (hW : IsContinuousFusionFrameWithBounds W ν μ C D) : IsContinuousFusionFrame W ν μ :=
   ⟨C, D, hW⟩
+
 theorem IsContinuousFusionFrame.isContinuousFusionBessel (hW : IsContinuousFusionFrame W ν μ) :
     IsContinuousFusionBessel W ν μ :=
   let ⟨_, _, h⟩ := hW; h.isContinuousFusionBesselWithBound.isContinuousFusionBessel
@@ -843,21 +954,26 @@ theorem IsContinuousFusionFrame.isContinuousFusionBessel (hW : IsContinuousFusio
 def IsTightContinuousFusionFrameWithBound (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) (C : ℝ) : Prop :=
   IsContinuousFusionFrameWithBounds W ν μ C C
+
 theorem isTightContinuousFusionFrameWithBound_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) (C : ℝ) :
     IsTightContinuousFusionFrameWithBound W ν μ C =
       IsContinuousFusionFrameWithBounds W ν μ C C := by rfl
+
 theorem isTightContinuousFusionFrameWithBound_iff :
     IsTightContinuousFusionFrameWithBound W ν μ C ↔
       IsContinuousFusionFrameWithBounds W ν μ C C := by rfl
+
 theorem IsTightContinuousFusionFrameWithBound.integral_eq
     (hW : IsTightContinuousFusionFrameWithBound W ν μ C) (f : H) :
     (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) = C * ‖f‖ ^ 2 :=
   le_antisymm (IsContinuousFusionFrameWithBounds.le_upper hW f)
     (IsContinuousFusionFrameWithBounds.lower_le hW f)
+
 theorem IsTightContinuousFusionFrameWithBound.pos
     (hW : IsTightContinuousFusionFrameWithBound W ν μ C) : 0 < C :=
   IsContinuousFusionFrameWithBounds.lower_pos hW
+
 theorem IsTightContinuousFusionFrameWithBound.isContinuousFusionBesselWithBound
     (hW : IsTightContinuousFusionFrameWithBound W ν μ C) :
     IsContinuousFusionBesselWithBound W ν μ C :=
@@ -867,19 +983,24 @@ theorem IsTightContinuousFusionFrameWithBound.isContinuousFusionBesselWithBound
 def IsTightContinuousFusionFrame (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) : Prop :=
   ∃ C, IsTightContinuousFusionFrameWithBound W ν μ C
+
 theorem isTightContinuousFusionFrame_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) :
     IsTightContinuousFusionFrame W ν μ =
       ∃ C, IsTightContinuousFusionFrameWithBound W ν μ C := by rfl
+
 theorem isTightContinuousFusionFrame_iff :
     IsTightContinuousFusionFrame W ν μ ↔
       ∃ C, IsTightContinuousFusionFrameWithBound W ν μ C := by rfl
+
 theorem IsTightContinuousFusionFrameWithBound.isTightContinuousFusionFrame
     (hW : IsTightContinuousFusionFrameWithBound W ν μ C) : IsTightContinuousFusionFrame W ν μ :=
   ⟨C, hW⟩
+
 theorem IsTightContinuousFusionFrame.isContinuousFusionFrame
     (hW : IsTightContinuousFusionFrame W ν μ) : IsContinuousFusionFrame W ν μ :=
   let ⟨_, h⟩ := hW; IsContinuousFusionFrameWithBounds.isContinuousFusionFrame h
+
 theorem IsTightContinuousFusionFrame.isContinuousFusionBessel
     (hW : IsTightContinuousFusionFrame W ν μ) : IsContinuousFusionBessel W ν μ :=
   hW.isContinuousFusionFrame.isContinuousFusionBessel
@@ -888,23 +1009,30 @@ theorem IsTightContinuousFusionFrame.isContinuousFusionBessel
 def IsParsevalContinuousFusionFrame (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) : Prop :=
   IsContinuousFusionFrameWithBounds W ν μ 1 1
+
 theorem isParsevalContinuousFusionFrame_def (W : Ω → ClosedSubmodule 𝕜 H) (ν : Ω → ℝ)
     (μ : Measure Ω) :
     IsParsevalContinuousFusionFrame W ν μ = IsContinuousFusionFrameWithBounds W ν μ 1 1 := by rfl
+
 theorem isParsevalContinuousFusionFrame_iff :
     IsParsevalContinuousFusionFrame W ν μ ↔ IsContinuousFusionFrameWithBounds W ν μ 1 1 := by rfl
+
 theorem IsParsevalContinuousFusionFrame.integral_eq
     (hW : IsParsevalContinuousFusionFrame W ν μ) (f : H) :
     (∫ ω, ν ω ^ 2 * ‖(W ω : Submodule 𝕜 H).starProjection f‖ ^ 2 ∂μ) = ‖f‖ ^ 2 := by
   simpa using IsTightContinuousFusionFrameWithBound.integral_eq hW f
+
 theorem IsParsevalContinuousFusionFrame.isTightContinuousFusionFrameWithBound
     (hW : IsParsevalContinuousFusionFrame W ν μ) :
     IsTightContinuousFusionFrameWithBound W ν μ 1 := hW
+
 theorem IsParsevalContinuousFusionFrame.isTightContinuousFusionFrame
     (hW : IsParsevalContinuousFusionFrame W ν μ) : IsTightContinuousFusionFrame W ν μ := ⟨1, hW⟩
+
 theorem IsParsevalContinuousFusionFrame.isContinuousFusionBesselWithBound
     (hW : IsParsevalContinuousFusionFrame W ν μ) : IsContinuousFusionBesselWithBound W ν μ 1 :=
   IsContinuousFusionFrameWithBounds.isContinuousFusionBesselWithBound hW
+
 theorem IsParsevalContinuousFusionFrame.isContinuousFusionFrame
     (hW : IsParsevalContinuousFusionFrame W ν μ) : IsContinuousFusionFrame W ν μ :=
   IsContinuousFusionFrameWithBounds.isContinuousFusionFrame hW
@@ -913,9 +1041,11 @@ theorem IsParsevalContinuousFusionFrame.isContinuousFusionFrame
 `(W ω : Submodule 𝕜 H).starProjection f = 0` for `μ`-a.e. `ω` forces `f = 0`. -/
 def IsFusionMuComplete (W : Ω → ClosedSubmodule 𝕜 H) (μ : Measure Ω) : Prop :=
   ∀ f : H, (∀ᵐ ω ∂μ, (W ω : Submodule 𝕜 H).starProjection f = 0) → f = 0
+
 theorem isFusionMuComplete_def (W : Ω → ClosedSubmodule 𝕜 H) (μ : Measure Ω) :
     IsFusionMuComplete W μ =
       ∀ f : H, (∀ᵐ ω ∂μ, (W ω : Submodule 𝕜 H).starProjection f = 0) → f = 0 := by rfl
+
 @[simp, grind =] theorem isFusionMuComplete_iff :
     IsFusionMuComplete W μ ↔
       ∀ f : H, (∀ᵐ ω ∂μ, (W ω : Submodule 𝕜 H).starProjection f = 0) → f = 0 := by rfl
@@ -943,12 +1073,15 @@ theorem IsContinuousFusionFrameWithBounds.isFusionMuComplete
 
 theorem IsContinuousFusionFrame.isFusionMuComplete (hW : IsContinuousFusionFrame W ν μ) :
     IsFusionMuComplete W μ := let ⟨_, _, h⟩ := hW; h.isFusionMuComplete
+
 theorem IsTightContinuousFusionFrameWithBound.isFusionMuComplete
     (hW : IsTightContinuousFusionFrameWithBound W ν μ C) : IsFusionMuComplete W μ :=
   IsContinuousFusionFrameWithBounds.isFusionMuComplete hW
+
 theorem IsTightContinuousFusionFrame.isFusionMuComplete
     (hW : IsTightContinuousFusionFrame W ν μ) : IsFusionMuComplete W μ :=
   hW.isContinuousFusionFrame.isFusionMuComplete
+
 theorem IsParsevalContinuousFusionFrame.isFusionMuComplete
     (hW : IsParsevalContinuousFusionFrame W ν μ) : IsFusionMuComplete W μ :=
   IsContinuousFusionFrameWithBounds.isFusionMuComplete hW
@@ -1028,10 +1161,13 @@ def spanSingletonClosed (v : H) : ClosedSubmodule 𝕜 H where
 variable (𝕜) in
 theorem spanSingletonClosed_def (v : H) :
     (spanSingletonClosed 𝕜 v).toSubmodule = Submodule.span 𝕜 {v} := by rfl
+
 @[simp, grind =] theorem toSubmodule_spanSingletonClosed (v : H) :
     (spanSingletonClosed 𝕜 v).toSubmodule = Submodule.span 𝕜 {v} := by rfl
+
 @[simp, grind =] theorem mem_spanSingletonClosed {v x : H} :
     x ∈ spanSingletonClosed 𝕜 v ↔ x ∈ Submodule.span 𝕜 {v} := Iff.rfl
+
 /-- Dimension `1` of `spanSingletonClosed 𝕜 v` when `v ≠ 0`. -/
 theorem finrank_spanSingletonClosed {v : H} (hv : v ≠ 0) :
     Module.finrank 𝕜 (spanSingletonClosed 𝕜 v) = 1 := finrank_span_singleton hv

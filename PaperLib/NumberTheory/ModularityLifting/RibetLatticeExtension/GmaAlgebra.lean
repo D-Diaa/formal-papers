@@ -127,12 +127,19 @@ namespace GmaTwoBlock
 variable {P : GmaPairing R B C}
 
 instance : Zero (GmaTwoBlock P) := ⟨⟨0, 0, 0, 0⟩⟩
+
 instance : One (GmaTwoBlock P) := ⟨⟨1, 0, 0, 1⟩⟩
+
 instance : Add (GmaTwoBlock P) := ⟨fun x y => ⟨x.a + y.a, x.b + y.b, x.c + y.c, x.d + y.d⟩⟩
+
 instance : Neg (GmaTwoBlock P) := ⟨fun x => ⟨-x.a, -x.b, -x.c, -x.d⟩⟩
+
 instance : Sub (GmaTwoBlock P) := ⟨fun x y => ⟨x.a - y.a, x.b - y.b, x.c - y.c, x.d - y.d⟩⟩
+
 instance : SMul ℕ (GmaTwoBlock P) := ⟨fun n x => ⟨n • x.a, n • x.b, n • x.c, n • x.d⟩⟩
+
 instance : SMul ℤ (GmaTwoBlock P) := ⟨fun z x => ⟨z • x.a, z • x.b, z • x.c, z • x.d⟩⟩
+
 instance : SMul R (GmaTwoBlock P) := ⟨fun r x => ⟨r * x.a, r • x.b, r • x.c, r * x.d⟩⟩
 
 instance : Mul (GmaTwoBlock P) :=
@@ -143,38 +150,59 @@ instance : Mul (GmaTwoBlock P) :=
       d := P.mulBC y.b x.c + x.d * y.d }⟩
 
 @[simp] theorem zero_a : (0 : GmaTwoBlock P).a = 0 := rfl
+
 @[simp] theorem zero_b : (0 : GmaTwoBlock P).b = 0 := rfl
+
 @[simp] theorem zero_c : (0 : GmaTwoBlock P).c = 0 := rfl
+
 @[simp] theorem zero_d : (0 : GmaTwoBlock P).d = 0 := rfl
 
 @[simp] theorem one_a : (1 : GmaTwoBlock P).a = 1 := rfl
+
 @[simp] theorem one_b : (1 : GmaTwoBlock P).b = 0 := rfl
+
 @[simp] theorem one_c : (1 : GmaTwoBlock P).c = 0 := rfl
+
 @[simp] theorem one_d : (1 : GmaTwoBlock P).d = 1 := rfl
 
 @[simp] theorem add_a (x y : GmaTwoBlock P) : (x + y).a = x.a + y.a := rfl
+
 @[simp] theorem add_b (x y : GmaTwoBlock P) : (x + y).b = x.b + y.b := rfl
+
 @[simp] theorem add_c (x y : GmaTwoBlock P) : (x + y).c = x.c + y.c := rfl
+
 @[simp] theorem add_d (x y : GmaTwoBlock P) : (x + y).d = x.d + y.d := rfl
 
 @[simp] theorem neg_a (x : GmaTwoBlock P) : (-x).a = -x.a := rfl
+
 @[simp] theorem neg_b (x : GmaTwoBlock P) : (-x).b = -x.b := rfl
+
 @[simp] theorem neg_c (x : GmaTwoBlock P) : (-x).c = -x.c := rfl
+
 @[simp] theorem neg_d (x : GmaTwoBlock P) : (-x).d = -x.d := rfl
 
 @[simp] theorem sub_a (x y : GmaTwoBlock P) : (x - y).a = x.a - y.a := rfl
+
 @[simp] theorem sub_b (x y : GmaTwoBlock P) : (x - y).b = x.b - y.b := rfl
+
 @[simp] theorem sub_c (x y : GmaTwoBlock P) : (x - y).c = x.c - y.c := rfl
+
 @[simp] theorem sub_d (x y : GmaTwoBlock P) : (x - y).d = x.d - y.d := rfl
 
 @[simp] theorem smul_a (r : R) (x : GmaTwoBlock P) : (r • x).a = r * x.a := rfl
+
 @[simp] theorem smul_b (r : R) (x : GmaTwoBlock P) : (r • x).b = r • x.b := rfl
+
 @[simp] theorem smul_c (r : R) (x : GmaTwoBlock P) : (r • x).c = r • x.c := rfl
+
 @[simp] theorem smul_d (r : R) (x : GmaTwoBlock P) : (r • x).d = r * x.d := rfl
 
 @[simp] theorem mul_a (x y : GmaTwoBlock P) : (x * y).a = x.a * y.a + P.mulBC x.b y.c := rfl
+
 @[simp] theorem mul_b (x y : GmaTwoBlock P) : (x * y).b = x.a • y.b + y.d • x.b := rfl
+
 @[simp] theorem mul_c (x y : GmaTwoBlock P) : (x * y).c = y.a • x.c + x.d • y.c := rfl
+
 @[simp] theorem mul_d (x y : GmaTwoBlock P) : (x * y).d = P.mulBC y.b x.c + x.d * y.d := rfl
 
 instance : AddCommGroup (GmaTwoBlock P) :=
@@ -237,8 +265,11 @@ instance : Algebra R (GmaTwoBlock P) where
   smul_def' _ _ := GmaTwoBlock.ext (by simp) (by simp) (by simp) (by simp)
 
 @[simp] theorem algebraMap_a (r : R) : (algebraMap R (GmaTwoBlock P) r).a = r := rfl
+
 @[simp] theorem algebraMap_b (r : R) : (algebraMap R (GmaTwoBlock P) r).b = 0 := rfl
+
 @[simp] theorem algebraMap_c (r : R) : (algebraMap R (GmaTwoBlock P) r).c = 0 := rfl
+
 @[simp] theorem algebraMap_d (r : R) : (algebraMap R (GmaTwoBlock P) r).d = r := rfl
 
 /-- First diagonal idempotent $e_1 = (1, 0, 0, 0)$ in `GmaTwoBlock P`. -/
@@ -251,13 +282,19 @@ def idemSecond (P : GmaPairing R B C) : GmaTwoBlock P := ⟨0, 0, 0, 1⟩
 def diagonal (P : GmaPairing R B C) (a d : R) : GmaTwoBlock P := ⟨a, 0, 0, d⟩
 
 @[simp] theorem idemFirst_a (P : GmaPairing R B C) : (idemFirst P).a = 1 := rfl
+
 @[simp] theorem idemFirst_b (P : GmaPairing R B C) : (idemFirst P).b = 0 := rfl
+
 @[simp] theorem idemFirst_c (P : GmaPairing R B C) : (idemFirst P).c = 0 := rfl
+
 @[simp] theorem idemFirst_d (P : GmaPairing R B C) : (idemFirst P).d = 0 := rfl
 
 @[simp] theorem idemSecond_a (P : GmaPairing R B C) : (idemSecond P).a = 0 := rfl
+
 @[simp] theorem idemSecond_b (P : GmaPairing R B C) : (idemSecond P).b = 0 := rfl
+
 @[simp] theorem idemSecond_c (P : GmaPairing R B C) : (idemSecond P).c = 0 := rfl
+
 @[simp] theorem idemSecond_d (P : GmaPairing R B C) : (idemSecond P).d = 1 := rfl
 
 @[simp]
@@ -302,19 +339,25 @@ def lowerUnit (P : GmaPairing R B C) (y : C) : (GmaTwoBlock P)ˣ where
 
 @[simp] theorem coe_upperUnit_a (P : GmaPairing R B C) (x : B) :
     (upperUnit P x : GmaTwoBlock P).a = 1 := rfl
+
 @[simp] theorem coe_upperUnit_b (P : GmaPairing R B C) (x : B) :
     (upperUnit P x : GmaTwoBlock P).b = x := rfl
+
 @[simp] theorem coe_upperUnit_c (P : GmaPairing R B C) (x : B) :
     (upperUnit P x : GmaTwoBlock P).c = 0 := rfl
+
 @[simp] theorem coe_upperUnit_d (P : GmaPairing R B C) (x : B) :
     (upperUnit P x : GmaTwoBlock P).d = 1 := rfl
 
 @[simp] theorem coe_lowerUnit_a (P : GmaPairing R B C) (y : C) :
     (lowerUnit P y : GmaTwoBlock P).a = 1 := rfl
+
 @[simp] theorem coe_lowerUnit_b (P : GmaPairing R B C) (y : C) :
     (lowerUnit P y : GmaTwoBlock P).b = 0 := rfl
+
 @[simp] theorem coe_lowerUnit_c (P : GmaPairing R B C) (y : C) :
     (lowerUnit P y : GmaTwoBlock P).c = y := rfl
+
 @[simp] theorem coe_lowerUnit_d (P : GmaPairing R B C) (y : C) :
     (lowerUnit P y : GmaTwoBlock P).d = 1 := rfl
 
@@ -727,30 +770,43 @@ theorem diagElem_entry_of_ne (P : MultiBlockGmaPairing R r M) (d : Fin r → R) 
   simp [diagElem, hij]
 
 instance : Zero (MultiBlockGma P) := ⟨⟨fun _ _ => 0⟩⟩
+
 instance : One (MultiBlockGma P) := ⟨diagElem P (fun _ => 1)⟩
+
 instance : Add (MultiBlockGma P) := ⟨fun x y => ⟨fun i j => x.entry i j + y.entry i j⟩⟩
+
 instance : Neg (MultiBlockGma P) := ⟨fun x => ⟨fun i j => -x.entry i j⟩⟩
+
 instance : Sub (MultiBlockGma P) := ⟨fun x y => ⟨fun i j => x.entry i j - y.entry i j⟩⟩
+
 instance : SMul ℕ (MultiBlockGma P) := ⟨fun n x => ⟨fun i j => n • x.entry i j⟩⟩
+
 instance : SMul ℤ (MultiBlockGma P) := ⟨fun z x => ⟨fun i j => z • x.entry i j⟩⟩
+
 instance : SMul R (MultiBlockGma P) := ⟨fun s x => ⟨fun i j => s • x.entry i j⟩⟩
 
 instance : Mul (MultiBlockGma P) :=
   ⟨fun x y => ⟨fun i m => ∑ j : Fin r, P.mulBlock i j m (x.entry i j) (y.entry j m)⟩⟩
 
 @[simp] theorem zero_entry (i j : Fin r) : (0 : MultiBlockGma P).entry i j = 0 := rfl
+
 @[simp] theorem one_entry_self (i : Fin r) :
     (1 : MultiBlockGma P).entry i i = (P.diagEquiv i).symm 1 := by
   change (diagElem P (fun _ => 1)).entry i i = _
   simp
+
 @[simp] theorem add_entry (x y : MultiBlockGma P) (i j : Fin r) :
     (x + y).entry i j = x.entry i j + y.entry i j := rfl
+
 @[simp] theorem neg_entry (x : MultiBlockGma P) (i j : Fin r) :
     (-x).entry i j = -x.entry i j := rfl
+
 @[simp] theorem sub_entry (x y : MultiBlockGma P) (i j : Fin r) :
     (x - y).entry i j = x.entry i j - y.entry i j := rfl
+
 @[simp] theorem smul_entry (s : R) (x : MultiBlockGma P) (i j : Fin r) :
     (s • x).entry i j = s • x.entry i j := rfl
+
 @[simp] theorem mul_entry (x y : MultiBlockGma P) (i m : Fin r) :
     (x * y).entry i m = ∑ j : Fin r, P.mulBlock i j m (x.entry i j) (y.entry j m) := rfl
 

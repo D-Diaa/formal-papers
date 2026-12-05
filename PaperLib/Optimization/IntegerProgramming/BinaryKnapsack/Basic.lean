@@ -104,27 +104,34 @@ section BinaryBridge
 
 /-- Embed a Boolean selection `b : Fin n → Bool` as a real binary vector in `{0, 1}^n`. -/
 def boolToBinaryVec {n : ℕ} (b : Fin n → Bool) : Fin n → ℝ := fun i ↦ if b i then 1 else 0
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.boolToBinaryVec`. -/
 lemma boolToBinaryVec_def {n : ℕ} (b : Fin n → Bool) :
     boolToBinaryVec b = fun i ↦ if b i then 1 else 0 := by rfl
+
 /-- Coordinatewise evaluation of `PaperLib.Optimization.boolToBinaryVec`. -/
 @[simp, grind =] lemma boolToBinaryVec_apply {n : ℕ} (b : Fin n → Bool) (i : Fin n) :
     boolToBinaryVec b i = if b i then 1 else 0 := by rfl
+
 /-- The all-`false` Boolean choice embeds to the zero vector. -/
 @[simp] theorem boolToBinaryVec_false (n : ℕ) :
     boolToBinaryVec (fun _ : Fin n ↦ false) = 0 := by ext i; simp
+
 /-- The all-`true` Boolean choice embeds to the all-ones vector. -/
 @[simp] theorem boolToBinaryVec_true (n : ℕ) :
     boolToBinaryVec (fun _ : Fin n ↦ true) = 1 := by ext i; simp
+
 /-- Every embedded Boolean vector satisfies `IsBinaryVec`. -/
 theorem isBinaryVec_boolToBinaryVec {n : ℕ} (b : Fin n → Bool) :
     IsBinaryVec (boolToBinaryVec b) := by
   rw [isBinaryVec_iff]; intro i; rw [boolToBinaryVec_apply]
   split_ifs <;> [exact isBinary_one; exact isBinary_zero]
+
 /-- `boolToBinaryVec` is injective. -/
 theorem boolToBinaryVec_injective {n : ℕ} : Function.Injective (boolToBinaryVec (n := n)) := by
   intro b₁ b₂ h; ext i; have hi := congrFun h i; simp only [boolToBinaryVec_apply] at hi
   cases h1 : b₁ i <;> cases h2 : b₂ i <;> simp_all
+
 /-- Injectivity biconditional for `boolToBinaryVec`. -/
 @[simp, grind =] theorem boolToBinaryVec_inj {n : ℕ} {b₁ b₂ : Fin n → Bool} :
     boolToBinaryVec b₁ = boolToBinaryVec b₂ ↔ b₁ = b₂ := boolToBinaryVec_injective.eq_iff
@@ -132,19 +139,23 @@ theorem boolToBinaryVec_injective {n : ℕ} : Function.Injective (boolToBinaryVe
 /-- Decode a real vector `x : Fin n → ℝ` into a Boolean selection via `x i = 1`. -/
 noncomputable def binaryVecToBool {n : ℕ} (x : Fin n → ℝ) : Fin n → Bool :=
   fun i ↦ @decide (x i = 1) (Classical.propDecidable _)
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.binaryVecToBool`. -/
 lemma binaryVecToBool_def {n : ℕ} (x : Fin n → ℝ) :
     binaryVecToBool x = fun i ↦ @decide (x i = 1) (Classical.propDecidable _) := by rfl
+
 /-- Coordinatewise `true` characterization for `binaryVecToBool`. -/
 @[simp, grind =] theorem binaryVecToBool_eq_true_iff {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     binaryVecToBool x i = true ↔ x i = 1 := by
   change @decide (x i = 1) (Classical.propDecidable _) = true ↔ x i = 1
   exact decide_eq_true_iff
+
 /-- Coordinatewise `false` characterization for `binaryVecToBool`. -/
 @[simp, grind =] theorem binaryVecToBool_eq_false_iff {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     binaryVecToBool x i = false ↔ x i ≠ 1 := by
   change @decide (x i = 1) (Classical.propDecidable _) = false ↔ x i ≠ 1
   exact decide_eq_false_iff_not
+
 /-- For a binary vector `x`, `binaryVecToBool x i = false` if and only if `x i = 0`. -/
 theorem binaryVecToBool_eq_false_iff_eq_zero {n : ℕ} {x : Fin n → ℝ}
     (hx : IsBinaryVec x) (i : Fin n) : binaryVecToBool x i = false ↔ x i = 0 := by
@@ -152,9 +163,11 @@ theorem binaryVecToBool_eq_false_iff_eq_zero {n : ℕ} {x : Fin n → ℝ}
   rcases (isBinaryVec_iff.mp hx) i with h0 | h1
   · exact ⟨fun _ ↦ h0, fun _ ↦ by norm_num [h0]⟩
   · exact ⟨fun hne ↦ absurd h1 hne, fun h0 ↦ by norm_num [h1] at h0⟩
+
 /-- Round-trip decoding of `boolToBinaryVec b` recovers `b`. -/
 @[simp] theorem binaryVecToBool_boolToBinaryVec {n : ℕ} (b : Fin n → Bool) :
     binaryVecToBool (boolToBinaryVec b) = b := by ext i; cases hb : b i <;> simp [hb]
+
 /-- Round-trip embedding of `binaryVecToBool x` recovers any binary vector `x`. -/
 theorem boolToBinaryVec_binaryVecToBool {n : ℕ} {x : Fin n → ℝ} (hx : IsBinaryVec x) :
     boolToBinaryVec (binaryVecToBool x) = x := by
@@ -170,9 +183,11 @@ noncomputable def binaryVecToBoolEquiv {n : ℕ} :
   invFun b := ⟨boolToBinaryVec b, isBinaryVec_boolToBinaryVec b⟩
   left_inv x := Subtype.ext (boolToBinaryVec_binaryVecToBool x.2)
   right_inv b := binaryVecToBool_boolToBinaryVec b
+
 /-- Forward evaluation of `PaperLib.Optimization.binaryVecToBoolEquiv`. -/
 @[simp, grind =] lemma binaryVecToBoolEquiv_apply {n : ℕ} (x : {x : Fin n → ℝ // IsBinaryVec x}) :
     binaryVecToBoolEquiv x = binaryVecToBool x.1 := by rfl
+
 /-- Inverse evaluation of `PaperLib.Optimization.binaryVecToBoolEquiv`. -/
 @[simp, grind =] lemma binaryVecToBoolEquiv_symm_apply {n : ℕ} (b : Fin n → Bool) :
     binaryVecToBoolEquiv.symm b = ⟨boolToBinaryVec b, isBinaryVec_boolToBinaryVec b⟩ := by rfl
@@ -186,20 +201,25 @@ section BinaryKnapsackDefs
 /-- Total weight `∑ i : Fin n, if x i then w i else 0` of a Boolean item selection `x`. -/
 def knapsackWeight {n : ℕ} (w : Fin n → ℕ) (x : Fin n → Bool) : ℕ :=
   ∑ i : Fin n, if x i then w i else 0
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackWeight`. -/
 lemma knapsackWeight_def {n : ℕ} (w : Fin n → ℕ) (x : Fin n → Bool) :
     knapsackWeight w x = ∑ i : Fin n, if x i then w i else 0 := by rfl
+
 /-- The all-`false` selection has weight `0`. -/
 @[simp, grind =] lemma knapsackWeight_false {n : ℕ} (w : Fin n → ℕ) :
     knapsackWeight w (fun _ ↦ false) = 0 := by simp [knapsackWeight_def]
+
 /-- The all-`true` selection has weight equal to the sum of all item weights. -/
 lemma knapsackWeight_true {n : ℕ} (w : Fin n → ℕ) :
     knapsackWeight w (fun _ ↦ true) = ∑ i : Fin n, w i := by simp [knapsackWeight_def]
+
 /-- Real cast of `knapsackWeight w x` equals `∑ i, (w i : ℝ) * boolToBinaryVec x i`. -/
 theorem knapsackWeight_cast_eq_sum_mul {n : ℕ} (w : Fin n → ℕ) (x : Fin n → Bool) :
     (knapsackWeight w x : ℝ) = ∑ i : Fin n, (w i : ℝ) * boolToBinaryVec x i := by
   rw [knapsackWeight_def, Nat.cast_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; cases hx : x i <;> simp [hx]
+
 /-- On any binary vector `y : Fin n → ℝ`, `∑ i, (w i : ℝ) * y i` equals the cast of
 `knapsackWeight w (binaryVecToBool y)`. -/
 theorem sum_mul_eq_knapsackWeight_of_isBinaryVec {n : ℕ} (w : Fin n → ℕ)
@@ -210,26 +230,32 @@ theorem sum_mul_eq_knapsackWeight_of_isBinaryVec {n : ℕ} (w : Fin n → ℕ)
 /-- Total real objective value `∑ i : Fin n, if x i then v i else 0` of a Boolean selection. -/
 def knapsackValue {n : ℕ} (v : Fin n → ℝ) (x : Fin n → Bool) : ℝ :=
   ∑ i : Fin n, if x i then v i else 0
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackValue`. -/
 lemma knapsackValue_def {n : ℕ} (v : Fin n → ℝ) (x : Fin n → Bool) :
     knapsackValue v x = ∑ i : Fin n, if x i then v i else 0 := by rfl
+
 /-- The all-`false` selection has objective value `0`. -/
 @[simp, grind =] lemma knapsackValue_false {n : ℕ} (v : Fin n → ℝ) :
     knapsackValue v (fun _ ↦ false) = 0 := by simp [knapsackValue_def]
+
 /-- The all-`true` selection has objective value `∑ i, v i`. -/
 lemma knapsackValue_true {n : ℕ} (v : Fin n → ℝ) :
     knapsackValue v (fun _ ↦ true) = ∑ i : Fin n, v i := by simp [knapsackValue_def]
+
 /-- `knapsackValue v x` equals the inner product `∑ i, v i * boolToBinaryVec x i`. -/
 theorem knapsackValue_eq_sum_mul {n : ℕ} (v : Fin n → ℝ) (x : Fin n → Bool) :
     knapsackValue v x = ∑ i : Fin n, v i * boolToBinaryVec x i := by
   rw [knapsackValue_def]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; cases hx : x i <;> simp [hx]
+
 /-- On any binary vector `y : Fin n → ℝ`, `∑ i, v i * y i` equals
 `knapsackValue v (binaryVecToBool y)`. -/
 theorem sum_mul_eq_knapsackValue_of_isBinaryVec {n : ℕ} (v : Fin n → ℝ)
     {y : Fin n → ℝ} (hy : IsBinaryVec y) :
     ∑ i : Fin n, v i * y i = knapsackValue v (binaryVecToBool y) := by
   rw [knapsackValue_eq_sum_mul, boolToBinaryVec_binaryVecToBool hy]
+
 /-- Objective equivalence over the bundled subtype `{y : Fin n → ℝ // IsBinaryVec y}`. -/
 theorem knapsackValue_binaryVecToBoolEquiv {n : ℕ} (v : Fin n → ℝ)
     (y : {y : Fin n → ℝ // IsBinaryVec y}) :
@@ -239,37 +265,46 @@ theorem knapsackValue_binaryVecToBoolEquiv {n : ℕ} (v : Fin n → ℝ)
 /-- Linear 0-1 binary knapsack feasibility predicate: `knapsackWeight w x ≤ c`. -/
 def IsBinaryKnapsackFeasible {n : ℕ} (w : Fin n → ℕ) (c : ℕ) (x : Fin n → Bool) : Prop :=
   knapsackWeight w x ≤ c
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.IsBinaryKnapsackFeasible`. -/
 lemma isBinaryKnapsackFeasible_def {n : ℕ} (w : Fin n → ℕ) (c : ℕ) (x : Fin n → Bool) :
     IsBinaryKnapsackFeasible w c x = (knapsackWeight w x ≤ c) := by rfl
+
 /-- Biconditional unfolding for `PaperLib.Optimization.IsBinaryKnapsackFeasible`. -/
 @[simp, grind =] lemma isBinaryKnapsackFeasible_iff {n : ℕ} (w : Fin n → ℕ) (c : ℕ)
     (x : Fin n → Bool) : IsBinaryKnapsackFeasible w c x ↔ knapsackWeight w x ≤ c := by rfl
+
 /-- The all-`false` selection is always knapsack feasible. -/
 theorem isBinaryKnapsackFeasible_false {n : ℕ} (w : Fin n → ℕ) (c : ℕ) :
     IsBinaryKnapsackFeasible w c (fun _ ↦ false) := by simp
+
 /-- A feasible selection has total weight at most `c`. -/
 theorem IsBinaryKnapsackFeasible.weight_le {n : ℕ} {w : Fin n → ℕ} {c : ℕ}
     {x : Fin n → Bool} (hx : IsBinaryKnapsackFeasible w c x) : knapsackWeight w x ≤ c := hx
+
 /-- Feasibility is monotone in the knapsack capacity `c`. -/
 theorem IsBinaryKnapsackFeasible.mono_cap {n : ℕ} {w : Fin n → ℕ} {c₁ c₂ : ℕ}
     {x : Fin n → Bool} (hc : c₁ ≤ c₂) (hx : IsBinaryKnapsackFeasible w c₁ x) :
     IsBinaryKnapsackFeasible w c₂ x := le_trans hx hc
+
 /-- Feasibility is antitone in the item weight vector `w`. -/
 theorem IsBinaryKnapsackFeasible.antitone_weight {n : ℕ} {w₁ w₂ : Fin n → ℕ} {c : ℕ}
     {x : Fin n → Bool} (hw : ∀ i, w₁ i ≤ w₂ i) (hx : IsBinaryKnapsackFeasible w₂ c x) :
     IsBinaryKnapsackFeasible w₁ c x := by
   refine le_trans (Finset.sum_le_sum fun i _ ↦ ?_) hx; cases x i <;> simp [hw i]
+
 /-- Real-vector feasibility equivalence for `boolToBinaryVec x`. -/
 theorem isBinaryKnapsackFeasible_iff_sum_mul_le {n : ℕ} (w : Fin n → ℕ) (c : ℕ)
     (x : Fin n → Bool) : IsBinaryKnapsackFeasible w c x ↔
       ∑ i : Fin n, (w i : ℝ) * boolToBinaryVec x i ≤ (c : ℝ) := by
   rw [isBinaryKnapsackFeasible_iff, ← knapsackWeight_cast_eq_sum_mul, Nat.cast_le]
+
 /-- Real-vector feasibility equivalence for any binary vector `y : Fin n → ℝ`. -/
 theorem isBinaryKnapsackFeasible_binaryVecToBool_iff {n : ℕ} (w : Fin n → ℕ) (c : ℕ)
     {y : Fin n → ℝ} (hy : IsBinaryVec y) : IsBinaryKnapsackFeasible w c (binaryVecToBool y) ↔
       ∑ i : Fin n, (w i : ℝ) * y i ≤ (c : ℝ) := by
   rw [isBinaryKnapsackFeasible_iff, sum_mul_eq_knapsackWeight_of_isBinaryVec w hy, Nat.cast_le]
+
 /-- Equivalence between real `IsBinaryVec` knapsack constraints and Boolean feasibility. -/
 theorem isBinaryVec_knapsack_feasible_iff {n : ℕ} (w : Fin n → ℕ) (c : ℕ) (y : Fin n → ℝ) :
     (IsBinaryVec y ∧ ∑ i : Fin n, (w i : ℝ) * y i ≤ (c : ℝ)) ↔
@@ -280,6 +315,7 @@ theorem isBinaryVec_knapsack_feasible_iff {n : ℕ} (w : Fin n → ℕ) (c : ℕ
       (isBinaryKnapsackFeasible_binaryVecToBool_iff w c hy).mpr hle⟩
   · rintro ⟨x, rfl, hx⟩
     exact ⟨isBinaryVec_boolToBinaryVec x, (isBinaryKnapsackFeasible_iff_sum_mul_le w c x).mp hx⟩
+
 /-- Real-vector feasibility equivalence over `{y : Fin n → ℝ // IsBinaryVec y}`. -/
 theorem isBinaryVec_knapsack_feasible_equiv_iff {n : ℕ} (w : Fin n → ℕ) (c : ℕ)
     (y : {y : Fin n → ℝ // IsBinaryVec y}) :
@@ -296,15 +332,19 @@ section BellmanDP
 /-- Zero-padded extension of a finite `Fin n`-indexed function `f : Fin n → α` to `ℕ → α`. -/
 def finExtendZero {α : Type*} [Zero α] {n : ℕ} (f : Fin n → α) (k : ℕ) : α :=
   if h : k < n then f ⟨k, h⟩ else 0
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.finExtendZero`. -/
 lemma finExtendZero_def {α : Type*} [Zero α] {n : ℕ} (f : Fin n → α) (k : ℕ) :
     finExtendZero f k = if h : k < n then f ⟨k, h⟩ else 0 := by rfl
+
 /-- Evaluation of `finExtendZero` inside `k < n`. -/
 @[simp, grind =] lemma finExtendZero_of_lt {α : Type*} [Zero α] {n : ℕ} (f : Fin n → α) {k : ℕ}
     (hk : k < n) : finExtendZero f k = f ⟨k, hk⟩ := by simp [finExtendZero_def, hk]
+
 /-- Evaluation of `finExtendZero` at indices `n ≤ k`. -/
 @[simp, grind =] lemma finExtendZero_of_le {α : Type*} [Zero α] {n : ℕ} (f : Fin n → α) {k : ℕ}
     (hk : n ≤ k) : finExtendZero f k = 0 := by simp [finExtendZero_def, Nat.not_lt.mpr hk]
+
 /-- Evaluation of `finExtendZero` at `(i : Fin n).val`. -/
 lemma finExtendZero_fin {α : Type*} [Zero α] {n : ℕ} (f : Fin n → α) (i : Fin n) :
     finExtendZero f i.val = f i := by rw [finExtendZero_of_lt f i.isLt]
@@ -317,6 +357,7 @@ noncomputable def knapsackDP (w : ℕ → ℕ) (v : ℕ → ℝ) : ℕ → ℕ �
   | i + 1, j =>
     if w i ≤ j then max (knapsackDP w v i j) (knapsackDP w v i (j - w i) + v i)
     else knapsackDP w v i j
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackDP`. -/
 lemma knapsackDP_def (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
     knapsackDP w v i j = match i with
@@ -324,18 +365,22 @@ lemma knapsackDP_def (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
       | i' + 1 =>
         if w i' ≤ j then max (knapsackDP w v i' j) (knapsackDP w v i' (j - w i') + v i')
         else knapsackDP w v i' j := by cases i <;> rfl
+
 /-- Base case `i = 0` of `knapsackDP`. -/
 @[simp, grind =] lemma knapsackDP_zero (w : ℕ → ℕ) (v : ℕ → ℝ) (j : ℕ) :
     knapsackDP w v 0 j = 0 := by rfl
+
 /-- Step equation for `knapsackDP` when `w i ≤ j`. -/
 lemma knapsackDP_succ_of_le (w : ℕ → ℕ) (v : ℕ → ℝ) {i j : ℕ} (hw : w i ≤ j) :
     knapsackDP w v (i + 1) j =
       max (knapsackDP w v i j) (knapsackDP w v i (j - w i) + v i) := by
   change (if w i ≤ j then _ else _) = _; exact ite_eq_left hw
+
 /-- Step equation for `knapsackDP` when `j < w i`. -/
 lemma knapsackDP_succ_of_gt (w : ℕ → ℕ) (v : ℕ → ℝ) {i j : ℕ} (hw : j < w i) :
     knapsackDP w v (i + 1) j = knapsackDP w v i j := by
   change (if w i ≤ j then _ else _) = _; exact ite_eq_right (Nat.not_le.mpr hw)
+
 /-- Congruence: `knapsackDP w v i j` depends on `w` and `v` only on indices `< i`. -/
 theorem knapsackDP_congr {w₁ w₂ : ℕ → ℕ} {v₁ v₂ : ℕ → ℝ} {i : ℕ}
     (hw : ∀ k < i, w₁ k = w₂ k) (hv : ∀ k < i, v₁ k = v₂ k) (j : ℕ) :
@@ -353,21 +398,25 @@ theorem knapsackDP_congr {w₁ w₂ : ℕ → ℕ} {v₁ v₂ : ℕ → ℝ} {i 
     · have hlt1 : j < w₁ i := Nat.lt_of_not_le h
       rw [knapsackDP_succ_of_gt w₁ v₁ hlt1, knapsackDP_succ_of_gt w₂ v₂ (hwi ▸ hlt1),
         ih hw_lt hv_lt j]
+
 /-- One-step item monotonicity: `knapsackDP w v i j ≤ knapsackDP w v (i + 1) j`. -/
 theorem knapsackDP_le_succ_items (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
     knapsackDP w v i j ≤ knapsackDP w v (i + 1) j := by
   by_cases h : w i ≤ j
   · rw [knapsackDP_succ_of_le w v h]; exact le_max_left _ _
   · rw [knapsackDP_succ_of_gt w v (Nat.lt_of_not_le h)]
+
 /-- Item-count monotonicity of `knapsackDP` for arbitrary real values `v : ℕ → ℝ`. -/
 theorem knapsackDP_mono_items (w : ℕ → ℕ) (v : ℕ → ℝ) {i₁ i₂ : ℕ} (hi : i₁ ≤ i₂) (j : ℕ) :
     knapsackDP w v i₁ j ≤ knapsackDP w v i₂ j := by
   induction hi with
   | refl => exact le_rfl
   | step _ ih => exact le_trans ih (knapsackDP_le_succ_items w v _ j)
+
 /-- Nonnegativity of `knapsackDP` for arbitrary real item values `v : ℕ → ℝ`. -/
 theorem knapsackDP_nonneg (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) : 0 ≤ knapsackDP w v i j := by
   simpa only [knapsackDP_zero] using knapsackDP_mono_items w v (Nat.zero_le i) j
+
 /-- Capacity monotonicity of `knapsackDP` for arbitrary real item values `v : ℕ → ℝ`. -/
 theorem knapsackDP_mono_cap (w : ℕ → ℕ) (v : ℕ → ℝ) (i : ℕ) {j₁ j₂ : ℕ} (hj : j₁ ≤ j₂) :
     knapsackDP w v i j₁ ≤ knapsackDP w v i j₂ := by
@@ -383,29 +432,36 @@ theorem knapsackDP_mono_cap (w : ℕ → ℕ) (v : ℕ → ℝ) (i : ℕ) {j₁ 
 /-- Finite-index wrapper for `knapsackDP` using zero-padded `Fin n` weights and values. -/
 noncomputable def knapsackFinDP {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (i j : ℕ) : ℝ :=
   knapsackDP (finExtendZero w) (finExtendZero v) i j
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackFinDP`. -/
 lemma knapsackFinDP_def {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (i j : ℕ) :
     knapsackFinDP w v i j = knapsackDP (finExtendZero w) (finExtendZero v) i j := by rfl
+
 /-- Base case `i = 0` of `knapsackFinDP`. -/
 @[simp, grind =] lemma knapsackFinDP_zero {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (j : ℕ) :
     knapsackFinDP w v 0 j = 0 := by rfl
+
 /-- Step equation for `knapsackFinDP` when `i < n` and `w ⟨i, hi⟩ ≤ j`. -/
 lemma knapsackFinDP_succ_of_le {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) {i j : ℕ}
     (hi : i < n) (hw : w ⟨i, hi⟩ ≤ j) : knapsackFinDP w v (i + 1) j =
       max (knapsackFinDP w v i j) (knapsackFinDP w v i (j - w ⟨i, hi⟩) + v ⟨i, hi⟩) := by
   rw [knapsackFinDP_def, knapsackDP_succ_of_le _ _ (by simpa [hi] using hw)]
   simp [knapsackFinDP_def, hi]
+
 /-- Step equation for `knapsackFinDP` when `i < n` and `j < w ⟨i, hi⟩`. -/
 lemma knapsackFinDP_succ_of_gt {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) {i j : ℕ}
     (hi : i < n) (hw : j < w ⟨i, hi⟩) : knapsackFinDP w v (i + 1) j = knapsackFinDP w v i j := by
   rw [knapsackFinDP_def, knapsackDP_succ_of_gt _ _ (by simpa [hi] using hw), knapsackFinDP_def]
+
 /-- Nonnegativity of `knapsackFinDP` for arbitrary real values `v : Fin n → ℝ`. -/
 theorem knapsackFinDP_nonneg {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (i j : ℕ) :
     0 ≤ knapsackFinDP w v i j := knapsackDP_nonneg _ _ i j
+
 /-- Item-count monotonicity of `knapsackFinDP`. -/
 theorem knapsackFinDP_mono_items {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ)
     {i₁ i₂ : ℕ} (hi : i₁ ≤ i₂) (j : ℕ) :
     knapsackFinDP w v i₁ j ≤ knapsackFinDP w v i₂ j := knapsackDP_mono_items _ _ hi j
+
 /-- Capacity monotonicity of `knapsackFinDP`. -/
 theorem knapsackFinDP_mono_cap {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ)
     (i : ℕ) {j₁ j₂ : ℕ} (hj : j₁ ≤ j₂) :
@@ -415,16 +471,20 @@ theorem knapsackFinDP_mono_cap {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ)
 `0, ..., c`. -/
 noncomputable def knapsackDPTable {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     Matrix (Fin (n + 1)) (Fin (c + 1)) ℝ := Matrix.of fun i j ↦ knapsackFinDP w v i.val j.val
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackDPTable`. -/
 lemma knapsackDPTable_def {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     knapsackDPTable w v c = Matrix.of fun i j ↦ knapsackFinDP w v i.val j.val := by rfl
+
 /-- Entrywise evaluation of `PaperLib.Optimization.knapsackDPTable`. -/
 @[simp, grind =] lemma knapsackDPTable_apply {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ)
     (i : Fin (n + 1)) (j : Fin (c + 1)) :
     knapsackDPTable w v c i j = knapsackFinDP w v i.val j.val := by rfl
+
 /-- Row `0` of `knapsackDPTable` vanishes identically. -/
 lemma knapsackDPTable_zero_row {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ)
     (j : Fin (c + 1)) : knapsackDPTable w v c 0 j = 0 := by simp
+
 /-- Bottom-right entry of `knapsackDPTable` equals `knapsackFinDP w v n c`. -/
 lemma knapsackDPTable_last {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     knapsackDPTable w v c (Fin.last n) (Fin.last c) = knapsackFinDP w v n c := by simp
@@ -443,6 +503,7 @@ noncomputable def knapsackBacktrack (w : ℕ → ℕ) (v : ℕ → ℝ) : ℕ �
     @ite (Finset ℕ) (w i ≤ j ∧ knapsackDP w v i j < knapsackDP w v i (j - w i) + v i)
       (Classical.propDecidable _)
       (insert i (knapsackBacktrack w v i (j - w i))) (knapsackBacktrack w v i j)
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackBacktrack`. -/
 lemma knapsackBacktrack_def (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
     knapsackBacktrack w v i j = match i with
@@ -452,25 +513,30 @@ lemma knapsackBacktrack_def (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
           (Classical.propDecidable _)
           (insert i' (knapsackBacktrack w v i' (j - w i')))
           (knapsackBacktrack w v i' j) := by cases i <;> rfl
+
 /-- Base case `i = 0` of `knapsackBacktrack`. -/
 @[simp, grind =] lemma knapsackBacktrack_zero (w : ℕ → ℕ) (v : ℕ → ℝ) (j : ℕ) :
     knapsackBacktrack w v 0 j = ∅ := by rfl
+
 /-- Take-branch step of `knapsackBacktrack` when `w i ≤ j` and taking `i` improves `knapsackDP`. -/
 lemma knapsackBacktrack_succ_take (w : ℕ → ℕ) (v : ℕ → ℝ) {i j : ℕ}
     (hw : w i ≤ j) (hv : knapsackDP w v i j < knapsackDP w v i (j - w i) + v i) :
     knapsackBacktrack w v (i + 1) j = insert i (knapsackBacktrack w v i (j - w i)) := by
   change @ite (Finset ℕ) _ (Classical.propDecidable _) _ _ = _; exact ite_eq_left ⟨hw, hv⟩
+
 /-- Skip-branch step of `knapsackBacktrack` when `j < w i`. -/
 lemma knapsackBacktrack_succ_skip_of_lt (w : ℕ → ℕ) (v : ℕ → ℝ) {i j : ℕ} (hw : j < w i) :
     knapsackBacktrack w v (i + 1) j = knapsackBacktrack w v i j := by
   change @ite (Finset ℕ) _ (Classical.propDecidable _) _ _ = _
   exact ite_eq_right fun h ↦ absurd h.1 (Nat.not_le.mpr hw)
+
 /-- Skip-branch step of `knapsackBacktrack` when taking `i` does not improve `knapsackDP`. -/
 lemma knapsackBacktrack_succ_skip_of_le (w : ℕ → ℕ) (v : ℕ → ℝ) {i j : ℕ}
     (hv : knapsackDP w v i (j - w i) + v i ≤ knapsackDP w v i j) :
     knapsackBacktrack w v (i + 1) j = knapsackBacktrack w v i j := by
   change @ite (Finset ℕ) _ (Classical.propDecidable _) _ _ = _
   exact ite_eq_right fun h ↦ absurd h.2 (not_lt_of_ge hv)
+
 /-- Congruence: `knapsackBacktrack w v i j` depends on `w` and `v` only on indices `< i`. -/
 theorem knapsackBacktrack_congr {w₁ w₂ : ℕ → ℕ} {v₁ v₂ : ℕ → ℝ} {i : ℕ}
     (hw : ∀ k < i, w₁ k = w₂ k) (hv : ∀ k < i, v₁ k = v₂ k) (j : ℕ) :
@@ -581,11 +647,13 @@ noncomputable def knapsackOptChoice {n : ℕ} (w : Fin n → ℕ) (v : Fin n →
     Fin n → Bool :=
   let S := knapsackBacktrack (finExtendZero w) (finExtendZero v) n c
   fun i ↦ decide (i.val ∈ S)
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackOptChoice`. -/
 lemma knapsackOptChoice_def {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     knapsackOptChoice w v c = fun i : Fin n ↦
       decide (i.val ∈ knapsackBacktrack (finExtendZero w) (finExtendZero v) n c) := by
   rfl
+
 /-- Membership characterization of `PaperLib.Optimization.knapsackOptChoice`. -/
 @[simp, grind =] lemma knapsackOptChoice_apply_eq_true_iff {n : ℕ} (w : Fin n → ℕ)
     (v : Fin n → ℝ) (c : ℕ) (i : Fin n) : knapsackOptChoice w v c i = true ↔
@@ -627,18 +695,21 @@ theorem knapsackValue_le_knapsackFinDP {n : ℕ} {w : Fin n → ℕ} {c : ℕ} {
   rw [knapsackValue_def, ← sum_selectedIndices_finExtendZero v x, knapsackFinDP_def]
   apply sum_le_knapsackDP (finExtendZero w) (finExtendZero v) (selectedIndices_subset_range x)
   rw [sum_selectedIndices_finExtendZero w x]; exact hx.weight_le
+
 /-- The backtracking selection `knapsackOptChoice w v c` is binary knapsack feasible. -/
 theorem knapsackOptChoice_feasible {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     IsBinaryKnapsackFeasible w c (knapsackOptChoice w v c) := by
   rw [isBinaryKnapsackFeasible_iff, knapsackWeight_def, ← sum_selectedIndices_finExtendZero w,
     selectedIndices_knapsackOptChoice]
   exact knapsackBacktrack_weight_le (finExtendZero w) (finExtendZero v) n c
+
 /-- `knapsackOptChoice w v c` attains the exact DP objective `knapsackFinDP w v n c`. -/
 theorem knapsackOptChoice_value_eq {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     knapsackValue v (knapsackOptChoice w v c) = knapsackFinDP w v n c := by
   rw [knapsackValue_def, ← sum_selectedIndices_finExtendZero v, selectedIndices_knapsackOptChoice,
     knapsackFinDP_def]
   exact knapsackBacktrack_value_eq (finExtendZero w) (finExtendZero v) n c
+
 /-- Global optimality of `knapsackOptChoice w v c` over all feasible Boolean selections, with no
 nonnegativity assumption on `v`. -/
 theorem knapsackOptChoice_optimal {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ)
@@ -649,24 +720,30 @@ theorem knapsackOptChoice_optimal {n : ℕ} (w : Fin n → ℕ) (v : Fin n → �
 /-- Real `{0, 1}^n` binary vector reconstructed by `knapsackOptChoice w v c`. -/
 noncomputable def knapsackOptVec {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) : Fin n → ℝ :=
   boolToBinaryVec (knapsackOptChoice w v c)
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackOptVec`. -/
 lemma knapsackOptVec_def {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     knapsackOptVec w v c = boolToBinaryVec (knapsackOptChoice w v c) := by rfl
+
 /-- Coordinatewise evaluation of `PaperLib.Optimization.knapsackOptVec`. -/
 @[simp, grind =] lemma knapsackOptVec_apply {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ)
     (i : Fin n) : knapsackOptVec w v c i = if knapsackOptChoice w v c i then 1 else 0 := by rfl
+
 /-- `knapsackOptVec w v c` is a binary vector in `{0, 1}^n`. -/
 theorem isBinaryVec_knapsackOptVec {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     IsBinaryVec (knapsackOptVec w v c) := isBinaryVec_boolToBinaryVec (knapsackOptChoice w v c)
+
 /-- `knapsackOptVec w v c` satisfies the real linear capacity constraint `≤ c`. -/
 theorem knapsackOptVec_feasible {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     ∑ i : Fin n, (w i : ℝ) * knapsackOptVec w v c i ≤ (c : ℝ) :=
   (isBinaryKnapsackFeasible_iff_sum_mul_le w c (knapsackOptChoice w v c)).mp
     (knapsackOptChoice_feasible w v c)
+
 /-- `knapsackOptVec w v c` achieves the exact DP value `knapsackFinDP w v n c`. -/
 theorem knapsackOptVec_value_eq {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ) :
     ∑ i : Fin n, v i * knapsackOptVec w v c i = knapsackFinDP w v n c := by
   rw [knapsackOptVec_def, ← knapsackValue_eq_sum_mul, knapsackOptChoice_value_eq]
+
 /-- Global optimality of `knapsackOptVec w v c` over all feasible real binary vectors
 `IsBinaryVec y` satisfying `∑ i, (w i : ℝ) * y i ≤ (c : ℝ)`. -/
 theorem knapsackOptVec_optimal {n : ℕ} (w : Fin n → ℕ) (v : Fin n → ℝ) (c : ℕ)
@@ -687,12 +764,14 @@ theorem knapsackWeight_mul_left {n : ℕ} (k : ℕ) (w : Fin n → ℕ) (x : Fin
     knapsackWeight (fun i ↦ k * w i) x = k * knapsackWeight w x := by
   simp only [knapsackWeight_def, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; cases x i <;> simp
+
 /-- Scaling invariance of binary knapsack feasibility under positive integer scaling `0 < k`. -/
 theorem isBinaryKnapsackFeasible_mul_left_iff {n : ℕ} {k : ℕ} (hk : 0 < k)
     (w : Fin n → ℕ) (c : ℕ) (x : Fin n → Bool) :
     IsBinaryKnapsackFeasible (fun i ↦ k * w i) (k * c) x ↔ IsBinaryKnapsackFeasible w c x := by
   rw [isBinaryKnapsackFeasible_iff, isBinaryKnapsackFeasible_iff, knapsackWeight_mul_left]
   exact Nat.mul_le_mul_left_iff hk
+
 /-- Unit-scaling invariance of `knapsackDP` under `0 < k`. -/
 theorem knapsackDP_mul_left {k : ℕ} (hk : 0 < k) (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
     knapsackDP (fun t ↦ k * w t) v i (k * j) = knapsackDP w v i j := by
@@ -705,6 +784,7 @@ theorem knapsackDP_mul_left {k : ℕ} (hk : 0 < k) (w : ℕ → ℕ) (v : ℕ �
     · have hlt := Nat.lt_of_not_le hw
       rw [knapsackDP_succ_of_gt (fun t ↦ k * w t) v (Nat.mul_lt_mul_of_pos_left hlt hk),
         knapsackDP_succ_of_gt w v hlt, ih j]
+
 /-- Unit-scaling invariance of `knapsackBacktrack` under `0 < k`. -/
 theorem knapsackBacktrack_mul_left {k : ℕ} (hk : 0 < k) (w : ℕ → ℕ) (v : ℕ → ℝ) (i j : ℕ) :
     knapsackBacktrack (fun t ↦ k * w t) v i (k * j) = knapsackBacktrack w v i j := by
@@ -734,14 +814,17 @@ theorem knapsackBacktrack_mul_left {k : ℕ} (hk : 0 < k) (w : ℕ → ℕ) (v :
 private lemma finExtendZero_mul_left {n : ℕ} (k : ℕ) (w : Fin n → ℕ) :
     finExtendZero (fun i ↦ k * w i) = fun t ↦ k * finExtendZero w t := by
   ext t; by_cases ht : t < n <;> simp [finExtendZero_def, ht]
+
 /-- Unit-scaling invariance of `knapsackFinDP` under `0 < k`. -/
 theorem knapsackFinDP_mul_left {n k : ℕ} (hk : 0 < k) (w : Fin n → ℕ) (v : Fin n → ℝ)
     (i j : ℕ) : knapsackFinDP (fun t ↦ k * w t) v i (k * j) = knapsackFinDP w v i j := by
   rw [knapsackFinDP_def, finExtendZero_mul_left, knapsackDP_mul_left hk, knapsackFinDP_def]
+
 /-- Unit-scaling invariance of `knapsackOptChoice` under `0 < k`. -/
 theorem knapsackOptChoice_mul_left {n k : ℕ} (hk : 0 < k) (w : Fin n → ℕ) (v : Fin n → ℝ)
     (c : ℕ) : knapsackOptChoice (fun t ↦ k * w t) v (k * c) = knapsackOptChoice w v c := by
   ext i; simp only [knapsackOptChoice_def, finExtendZero_mul_left, knapsackBacktrack_mul_left hk]
+
 /-- Unit-scaling invariance of `knapsackOptVec` under `0 < k`. -/
 theorem knapsackOptVec_mul_left {n k : ℕ} (hk : 0 < k) (w : Fin n → ℕ) (v : Fin n → ℝ)
     (c : ℕ) : knapsackOptVec (fun t ↦ k * w t) v (k * c) = knapsackOptVec w v c := by
@@ -750,25 +833,31 @@ theorem knapsackOptVec_mul_left {n k : ℕ} (hk : 0 < k) (w : Fin n → ℕ) (v 
 /-- Number of Bellman transition steps evaluated across rows `1, ..., n` and capacities
 `0, ..., c`: `n * (c + 1)`. -/
 def knapsackDPSteps (n c : ℕ) : ℕ := n * (c + 1)
+
 /-- Definitional unfolding lemma for `PaperLib.Optimization.knapsackDPSteps`. -/
 lemma knapsackDPSteps_def (n c : ℕ) : knapsackDPSteps n c = n * (c + 1) := by rfl
+
 /-- Evaluation formula for `PaperLib.Optimization.knapsackDPSteps`. -/
 @[simp, grind =] lemma knapsackDPSteps_apply (n c : ℕ) : knapsackDPSteps n c = n * (c + 1) := by rfl
+
 /-- Exact $O(nc)$ transition step bound: `knapsackDPSteps n c ≤ 2 * (n * c)` whenever `1 ≤ c`. -/
 theorem knapsackDPSteps_le_two_mul {n c : ℕ} (hc : 1 ≤ c) :
     knapsackDPSteps n c ≤ 2 * (n * c) := by
   rw [knapsackDPSteps_apply]
   calc n * (c + 1) ≤ n * (c + c) := Nat.mul_le_mul_left n (Nat.add_le_add_left hc c)
     _ = 2 * (n * c) := by ring
+
 /-- Exact cell count of the `(n + 1) × (c + 1)` DP table `knapsackDPTable w v c`. -/
 theorem card_knapsackDPTable_cells (n c : ℕ) :
     Fintype.card (Fin (n + 1) × Fin (c + 1)) = (n + 1) * (c + 1) := by
   rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+
 /-- Decomposition of the DP table cell count into `knapsackDPSteps n c` transition cells plus the
 `c + 1` base-row cells. -/
 theorem card_knapsackDPTable_cells_eq_knapsackDPSteps_add (n c : ℕ) :
     Fintype.card (Fin (n + 1) × Fin (c + 1)) = knapsackDPSteps n c + (c + 1) := by
   rw [card_knapsackDPTable_cells, knapsackDPSteps_apply, Nat.add_mul, Nat.one_mul]
+
 /-- Exact $O(nc)$ table-cell bound: `(n + 1) * (c + 1) ≤ 4 * (n * c)` whenever `1 ≤ n` and
 `1 ≤ c`. -/
 theorem card_knapsackDPTable_cells_le_four_mul {n c : ℕ} (hn : 1 ≤ n) (hc : 1 ≤ c) :

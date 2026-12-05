@@ -87,12 +87,15 @@ theorem isPolycyclicSeries_def (S : Fin (r + 1) → Subgroup G) :
 /-- The initial term `S 0` of a polycyclic series is `⊥`. -/
 theorem IsPolycyclicSeries.bot_eq {S : Fin (r + 1) → Subgroup G}
     (hS : IsPolycyclicSeries S) : S 0 = ⊥ := hS.1
+
 /-- The terminal term `S (Fin.last r)` of a polycyclic series is `⊤`. -/
 theorem IsPolycyclicSeries.last_eq {S : Fin (r + 1) → Subgroup G}
     (hS : IsPolycyclicSeries S) : S (Fin.last r) = ⊤ := hS.2.1
+
 /-- Successive terms of a polycyclic series satisfy `S i.castSucc ≤ S i.succ`. -/
 theorem IsPolycyclicSeries.castSucc_le_succ {S : Fin (r + 1) → Subgroup G}
     (hS : IsPolycyclicSeries S) (i : Fin r) : S i.castSucc ≤ S i.succ := hS.2.2.1 i
+
 /-- Every polycyclic series is monotone on `Fin (r + 1)`. -/
 theorem IsPolycyclicSeries.monotone {S : Fin (r + 1) → Subgroup G}
     (hS : IsPolycyclicSeries S) : Monotone S := Fin.monotone_iff_le_succ.mpr hS.castSucc_le_succ
@@ -203,6 +206,7 @@ private lemma rel_of_sigma_quotient_eq {K : Type*} [Group K] {M₁ M₂ : Subgro
     M₁ = M₂ ∧ u₁⁻¹ * u₂ ∈ M₁ := by
   obtain ⟨hM, hq⟩ := Sigma.mk.inj_iff.mp h
   subst hM; exact ⟨rfl, QuotientGroup.eq.mp (eq_of_heq hq)⟩
+
 private lemma exists_lift_mem_of_cyclic_quotient {N : Subgroup G} [N.Normal] {zbar : G ⧸ N}
     (hzbar : ∀ q : G ⧸ N, q ∈ Subgroup.zpowers zbar) {z : G} (hz : QuotientGroup.mk' N z = zbar)
     (H : Subgroup G) : ∃ h₀ ∈ H,
@@ -212,6 +216,7 @@ private lemma exists_lift_mem_of_cyclic_quotient {N : Subgroup G} [N.Normal] {zb
     eq_zpowers_pow_of_index_eq hzbar rfl
   rw [← Subgroup.mem_map, map_pow, hz]
   exact hmap.ge (Subgroup.mem_zpowers (zbar ^ (H.map π).index))
+
 private lemma le_of_subgroupOf_eq_of_map_eq {N : Subgroup G} [N.Normal]
     {A B : Subgroup G} (hAB : A.subgroupOf N = B.subgroupOf N) {w : G} (hwA : w ∈ A) (hwB : w ∈ B)
     (hmap : A.map (QuotientGroup.mk' N) ≤ Subgroup.zpowers (QuotientGroup.mk' N w)) : A ≤ B := by
@@ -225,6 +230,7 @@ private lemma le_of_subgroupOf_eq_of_map_eq {N : Subgroup G} [N.Normal]
     Subgroup.mem_subgroupOf.mpr (A.mul_mem (A.inv_mem (A.zpow_mem hwA q)) hx)
   have hmemB : (w ^ q)⁻¹ * x ∈ B := Subgroup.mem_subgroupOf.mp (hAB ▸ hmemA)
   simpa [mul_assoc] using B.mul_mem (B.zpow_mem hwB q) hmemB
+
 private lemma exists_injective_subgroupsOfIndex_cyclic_quotient (N : Subgroup G) [N.Normal]
     [IsCyclic (G ⧸ N)] {n : ℕ} (hn : n ≠ 0) :
     ∃ Θ : ↥(subgroupsOfIndex G n) →
@@ -438,6 +444,7 @@ theorem lowerCentralQuotientToQuotient_injective (G : Type*) [Group G] (k : ℕ)
     Function.Injective (lowerCentralQuotientToQuotient G k) := by
   rw [injective_iff_map_eq_one]; intro q hq; obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
   exact (QuotientGroup.eq_one_iff y).mpr ((QuotientGroup.eq_one_iff (y : G)).mp hq)
+
 private def lowerCentralCommutatorRightAux {G : Type*} [Group G] (k : ℕ) (g : G) :
     ↥((⊤ : Subgroup G).lowerCentralSeries k) →* LowerCentralQuotient G (k + 1) where
   toFun y := ((⟨⁅g, (y : G)⁆, commutatorElement_mem_lowerCentralSeries_succ g y.2⟩ :
@@ -458,6 +465,7 @@ private def lowerCentralCommutatorRightAux {G : Type*} [Group G] (k : ℕ) (g : 
     rw [hexp, map_mul, map_mul, map_mul, map_inv,
       Subgroup.mem_center_iff.mp hc (π₂ (y₁ : G)), mul_assoc (π₂ ⁅g, (y₂ : G)⁆),
       mul_inv_cancel, mul_one]
+
 private def lowerCentralCommutatorRight {G : Type*} [Group G] (k : ℕ) (g : G) :
     LowerCentralQuotient G k →* LowerCentralQuotient G (k + 1) :=
   QuotientGroup.lift
@@ -465,6 +473,7 @@ private def lowerCentralCommutatorRight {G : Type*} [Group G] (k : ℕ) (g : G) 
       ((⊤ : Subgroup G).lowerCentralSeries k)) (lowerCentralCommutatorRightAux k g)
     fun y hy ↦ (QuotientGroup.eq_one_iff _).mpr
       (commutatorElement_mem_lowerCentralSeries_succ g (y := (y : G)) hy)
+
 private def lowerCentralCommutatorHom {G : Type*} [Group G] (k : ℕ) :
     G →* LowerCentralQuotient G k →* LowerCentralQuotient G (k + 1) where
   toFun := lowerCentralCommutatorRight k
@@ -646,6 +655,7 @@ instance (priority := 100) instIsPolycyclicOfIsCyclic {G : Type*} [Group G] [IsC
         (QuotientGroup.quotientMulEquivOfEq hbot).trans
           (QuotientGroup.quotientBot.trans Subgroup.topEquiv)
       exact ⟨hN, e.isCyclic.mpr inferInstance⟩
+
 private lemma normal_and_isCyclic_of_comap {A B : Type*} [Group A] [Group B]
     (φ : A →* B) {K : Subgroup B} (hN : K.Normal)
     (hCyc : have : K.Normal := hN; IsCyclic (B ⧸ K)) {L : Subgroup A} (hL : K.comap φ = L) :

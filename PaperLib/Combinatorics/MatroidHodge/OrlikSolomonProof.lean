@@ -45,6 +45,7 @@ namespace Submodule
 /-! ### 1. Cohomology Shorthands, Exact-Sequence Dimension Bound, and `S¹ × Y` Splitting -/
 
 private abbrev QField : Type u := ULift.{u} ℚ
+
 private abbrev QMod : ModuleCat.{u} QField.{u} := 𝟙_ (ModuleCat.{u} QField.{u})
 
 private noncomputable abbrev cohom (X : TopCat.{u}) (i : ℕ) : ModuleCat.{u} QField.{u} :=

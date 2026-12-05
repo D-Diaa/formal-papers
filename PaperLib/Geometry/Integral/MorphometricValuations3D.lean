@@ -106,6 +106,7 @@ open MeasureTheory Set
 open scoped RealInnerProductSpace Pointwise
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private noncomputable abbrev S2 := Metric.sphere (0 : E3) 1
 
 private noncomputable def orthProj (u : S2) (v : E3) : (ℝ ∙ u.1)ᗮ :=

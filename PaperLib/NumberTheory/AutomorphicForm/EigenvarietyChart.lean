@@ -114,19 +114,24 @@ variable {ι R S : Type*}
 
 /-- First component of `TorusCharacterWeight.mk wt1 wt2`. -/
 @[simp] lemma mk_wt1 (wt1 wt2 : ι → R) : (mk wt1 wt2).wt1 = wt1 := rfl
+
 /-- Second component of `TorusCharacterWeight.mk wt1 wt2`. -/
 @[simp] lemma mk_wt2 (wt1 wt2 : ι → R) : (mk wt1 wt2).wt2 = wt2 := rfl
 
 /-- Coordinate equivalence `TorusCharacterWeight ι R ≃ (ι → R) × (ι → R)`. -/
 @[expose] def equivProd : TorusCharacterWeight ι R ≃ (ι → R) × (ι → R) :=
   ⟨fun u ↦ (u.wt1, u.wt2), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- First projection of `TorusCharacterWeight.equivProd u`. -/
 @[simp, grind =] lemma equivProd_fst (u : TorusCharacterWeight ι R) : (equivProd u).1 = u.wt1 := rfl
+
 /-- Second projection of `TorusCharacterWeight.equivProd u`. -/
 @[simp, grind =] lemma equivProd_snd (u : TorusCharacterWeight ι R) : (equivProd u).2 = u.wt2 := rfl
+
 /-- First weight component of `TorusCharacterWeight.equivProd.symm p`. -/
 @[simp, grind =]
 lemma equivProd_symm_wt1 (p : (ι → R) × (ι → R)) : (equivProd.symm p).wt1 = p.1 := rfl
+
 /-- Second weight component of `TorusCharacterWeight.equivProd.symm p`. -/
 @[simp, grind =]
 lemma equivProd_symm_wt2 (p : (ι → R) × (ι → R)) : (equivProd.symm p).wt2 = p.2 := rfl
@@ -134,31 +139,39 @@ lemma equivProd_symm_wt2 (p : (ι → R) × (ι → R)) : (equivProd.symm p).wt2
 /-- Pushforward of a rank-2 torus character weight along a coefficient map `f : R → S`. -/
 @[expose] def map (f : R → S) (w : TorusCharacterWeight ι R) : TorusCharacterWeight ι S :=
   ⟨fun σ ↦ f (w.wt1 σ), fun σ ↦ f (w.wt2 σ)⟩
+
 /-- First component of `TorusCharacterWeight.map f w`. -/
 @[simp, grind =] lemma map_wt1 (f : R → S) (w : TorusCharacterWeight ι R) (σ : ι) :
     (w.map f).wt1 σ = f (w.wt1 σ) := rfl
+
 /-- Second component of `TorusCharacterWeight.map f w`. -/
 @[simp, grind =] lemma map_wt2 (f : R → S) (w : TorusCharacterWeight ι R) (σ : ι) :
     (w.map f).wt2 σ = f (w.wt2 σ) := rfl
+
 /-- Mapping along `id` fixes every torus character weight. -/
 @[simp] lemma map_id (w : TorusCharacterWeight ι R) : w.map id = w := rfl
+
 /-- Functoriality of `TorusCharacterWeight.map` under function composition. -/
 lemma map_comp {T : Type*} (g : S → T) (f : R → S) (w : TorusCharacterWeight ι R) :
     w.map (g ∘ f) = (w.map f).map g := rfl
 
 /-- Zero torus character weight. -/
 instance instZero [Zero R] : Zero (TorusCharacterWeight ι R) := ⟨⟨0, 0⟩⟩
+
 /-- First weight component of `0 : TorusCharacterWeight ι R`. -/
 @[simp, grind =] lemma zero_wt1 [Zero R] (σ : ι) : (0 : TorusCharacterWeight ι R).wt1 σ = 0 := rfl
+
 /-- Second weight component of `0 : TorusCharacterWeight ι R`. -/
 @[simp, grind =] lemma zero_wt2 [Zero R] (σ : ι) : (0 : TorusCharacterWeight ι R).wt2 σ = 0 := rfl
 
 /-- Pointwise addition of torus character weights. -/
 instance instAdd [Add R] : Add (TorusCharacterWeight ι R) :=
   ⟨fun u v ↦ ⟨u.wt1 + v.wt1, u.wt2 + v.wt2⟩⟩
+
 /-- First weight component of `u + v`. -/
 @[simp, grind =] lemma add_wt1 [Add R] (u v : TorusCharacterWeight ι R) (σ : ι) :
     (u + v).wt1 σ = u.wt1 σ + v.wt1 σ := rfl
+
 /-- Second weight component of `u + v`. -/
 @[simp, grind =] lemma add_wt2 [Add R] (u v : TorusCharacterWeight ι R) (σ : ι) :
     (u + v).wt2 σ = u.wt2 σ + v.wt2 σ := rfl
@@ -166,9 +179,11 @@ instance instAdd [Add R] : Add (TorusCharacterWeight ι R) :=
 /-- Pointwise negation of torus character weights. -/
 instance instNeg [Neg R] : Neg (TorusCharacterWeight ι R) :=
   ⟨fun u ↦ ⟨-u.wt1, -u.wt2⟩⟩
+
 /-- First weight component of `-u`. -/
 @[simp, grind =] lemma neg_wt1 [Neg R] (u : TorusCharacterWeight ι R) (σ : ι) :
     (-u).wt1 σ = -u.wt1 σ := rfl
+
 /-- Second weight component of `-u`. -/
 @[simp, grind =] lemma neg_wt2 [Neg R] (u : TorusCharacterWeight ι R) (σ : ι) :
     (-u).wt2 σ = -u.wt2 σ := rfl
@@ -176,9 +191,11 @@ instance instNeg [Neg R] : Neg (TorusCharacterWeight ι R) :=
 /-- Pointwise subtraction of torus character weights. -/
 instance instSub [Sub R] : Sub (TorusCharacterWeight ι R) :=
   ⟨fun u v ↦ ⟨u.wt1 - v.wt1, u.wt2 - v.wt2⟩⟩
+
 /-- First weight component of `u - v`. -/
 @[simp, grind =] lemma sub_wt1 [Sub R] (u v : TorusCharacterWeight ι R) (σ : ι) :
     (u - v).wt1 σ = u.wt1 σ - v.wt1 σ := rfl
+
 /-- Second weight component of `u - v`. -/
 @[simp, grind =] lemma sub_wt2 [Sub R] (u v : TorusCharacterWeight ι R) (σ : ι) :
     (u - v).wt2 σ = u.wt2 σ - v.wt2 σ := rfl
@@ -186,9 +203,11 @@ instance instSub [Sub R] : Sub (TorusCharacterWeight ι R) :=
 /-- Pointwise scalar action on torus character weights. -/
 instance instSMul [SMul S R] : SMul S (TorusCharacterWeight ι R) :=
   ⟨fun c u ↦ ⟨c • u.wt1, c • u.wt2⟩⟩
+
 /-- First weight component of `c • u`. -/
 @[simp, grind =] lemma smul_wt1 [SMul S R] (c : S) (u : TorusCharacterWeight ι R)
     (σ : ι) : (c • u).wt1 σ = c • u.wt1 σ := rfl
+
 /-- Second weight component of `c • u`. -/
 @[simp, grind =] lemma smul_wt2 [SMul S R] (c : S) (u : TorusCharacterWeight ι R)
     (σ : ι) : (c • u).wt2 σ = c • u.wt2 σ := rfl
@@ -216,12 +235,14 @@ instance instModule [Semiring S] [AddCommMonoid R] [Module S R] :
 
 /-- Total weight $\mathrm{wt}_1(\sigma) + \mathrm{wt}_2(\sigma)$ at $\sigma \in \iota$. -/
 @[expose] def totalWeight [Add R] (w : TorusCharacterWeight ι R) (σ : ι) : R := w.wt1 σ + w.wt2 σ
+
 /-- Evaluation formula for `TorusCharacterWeight.totalWeight`. -/
 @[simp, grind =] lemma totalWeight_apply [Add R] (w : TorusCharacterWeight ι R) (σ : ι) :
     w.totalWeight σ = w.wt1 σ + w.wt2 σ := rfl
 
 /-- Relative weight $\mathrm{wt}_1(\sigma) - \mathrm{wt}_2(\sigma)$ at $\sigma \in \iota$. -/
 @[expose] def relWeight [Sub R] (w : TorusCharacterWeight ι R) (σ : ι) : R := w.wt1 σ - w.wt2 σ
+
 /-- Evaluation formula for `TorusCharacterWeight.relWeight`. -/
 @[simp, grind =] lemma relWeight_apply [Sub R] (w : TorusCharacterWeight ι R) (σ : ι) :
     w.relWeight σ = w.wt1 σ - w.wt2 σ := rfl

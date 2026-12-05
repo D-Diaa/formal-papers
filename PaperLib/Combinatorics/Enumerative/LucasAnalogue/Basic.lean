@@ -84,12 +84,17 @@ def lucasSeq (s t : R) (n : ℕ) : R := LinearRecurrence.horadam 0 1 s t n
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasSeq` via `LinearRecurrence.horadam`. -/
 theorem lucasSeq_def (s t : R) (n : ℕ) :
     lucasSeq s t n = LinearRecurrence.horadam 0 1 s t n := by rfl
+
 @[simp, grind =] theorem lucasSeq_zero (s t : R) : lucasSeq s t 0 = 0 := by rfl
+
 @[simp, grind =] theorem lucasSeq_one (s t : R) : lucasSeq s t 1 = 1 := by rfl
+
 @[simp, grind =] theorem lucasSeq_add_two (s t : R) (n : ℕ) :
     lucasSeq s t (n + 2) = s * lucasSeq s t (n + 1) + t * lucasSeq s t n := by rfl
+
 /-- Evaluation `{2}_{s, t} = s`. -/
 theorem lucasSeq_two (s t : R) : lucasSeq s t 2 = s := by simp
+
 /-- Evaluation `{3}_{s, t} = s ^ 2 + t`. -/
 theorem lucasSeq_three (s t : R) : lucasSeq s t 3 = s ^ 2 + t := by simp [sq]
 
@@ -114,9 +119,11 @@ variable {R : Type*} [CommSemiring R]
 /-- Evaluation `{4}_{s, t} = s ^ 3 + 2 * s * t` over a commutative semiring. -/
 theorem lucasSeq_four (s t : R) : lucasSeq s t 4 = s ^ 3 + 2 * s * t := by
   rw [lucasSeq_add_two, lucasSeq_three, lucasSeq_two]; ring
+
 /-- Evaluation `{5}_{s, t} = s ^ 4 + 3 * s ^ 2 * t + t ^ 2` over a commutative semiring. -/
 theorem lucasSeq_five (s t : R) : lucasSeq s t 5 = s ^ 4 + 3 * s ^ 2 * t + t ^ 2 := by
   rw [lucasSeq_add_two, lucasSeq_four, lucasSeq_three]; ring
+
 /-- Evaluation `{6}_{s, t} = s ^ 5 + 4 * s ^ 3 * t + 3 * s * t ^ 2` over a commutative semiring. -/
 theorem lucasSeq_six (s t : R) : lucasSeq s t 6 = s ^ 5 + 4 * s ^ 3 * t + 3 * s * t ^ 2 := by
   rw [lucasSeq_add_two, lucasSeq_five, lucasSeq_four]; ring
@@ -212,12 +219,15 @@ section LucasPoly
 /-- Universal bivariate Lucas polynomial `{n} ∈ ℕ[s, t]`. -/
 noncomputable def lucasPoly (n : ℕ) : MvPolynomial (Fin 2) ℕ :=
   lucasSeq (MvPolynomial.X 0) (MvPolynomial.X 1) n
+
 /-- Universal bivariate Lucas polynomial `{n} ∈ ℤ[s, t]`. -/
 noncomputable def lucasPolyInt (n : ℕ) : MvPolynomial (Fin 2) ℤ :=
   lucasSeq (MvPolynomial.X 0) (MvPolynomial.X 1) n
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasPoly`. -/
 theorem lucasPoly_def (n : ℕ) :
     lucasPoly n = lucasSeq (MvPolynomial.X 0) (MvPolynomial.X 1) n := by rfl
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasPolyInt`. -/
 theorem lucasPolyInt_def (n : ℕ) :
     lucasPolyInt n = lucasSeq (MvPolynomial.X 0) (MvPolynomial.X 1) n := by rfl
@@ -302,9 +312,12 @@ theorem lucastorial_def (s t : R) (n : ℕ) :
     lucastorial s t n = match n with
       | 0 => 1
       | k + 1 => lucastorial s t k * lucasSeq s t (k + 1) := by cases n <;> rfl
+
 @[simp, grind =] theorem lucastorial_zero (s t : R) : lucastorial s t 0 = 1 := by rfl
+
 @[grind =] theorem lucastorial_succ (s t : R) (n : ℕ) :
     lucastorial s t (n + 1) = lucastorial s t n * lucasSeq s t (n + 1) := by rfl
+
 @[simp, grind =] theorem lucastorial_one (s t : R) : lucastorial s t 1 = 1 := by
   simp [lucastorial_succ]
 
@@ -361,12 +374,15 @@ section LucastorialPoly
 /-- Universal bivariate Lucastorial polynomial `{n}! ∈ ℕ[s, t]`. -/
 noncomputable def lucastorialPoly (n : ℕ) : MvPolynomial (Fin 2) ℕ :=
   lucastorial (MvPolynomial.X 0) (MvPolynomial.X 1) n
+
 /-- Universal bivariate Lucastorial polynomial `{n}! ∈ ℤ[s, t]`. -/
 noncomputable def lucastorialPolyInt (n : ℕ) : MvPolynomial (Fin 2) ℤ :=
   lucastorial (MvPolynomial.X 0) (MvPolynomial.X 1) n
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucastorialPoly`. -/
 theorem lucastorialPoly_def (n : ℕ) :
     lucastorialPoly n = lucastorial (MvPolynomial.X 0) (MvPolynomial.X 1) n := by rfl
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucastorialPolyInt`. -/
 theorem lucastorialPolyInt_def (n : ℕ) :
     lucastorialPolyInt n = lucastorial (MvPolynomial.X 0) (MvPolynomial.X 1) n := by rfl
@@ -475,10 +491,13 @@ theorem tilingSetWeight_def {a : Finset α} (s t : R) (𝒯 : Finset (Finpartiti
 
 @[simp] theorem tilingWeight_eq_one_of_empty (s t : R) (P : Finpartition (∅ : Finset α)) :
     tilingWeight s t P = 1 := by simp [tilingWeight_def]
+
 @[simp] theorem tilingWeight_bot (s t : R) (a : Finset α) :
     tilingWeight s t (⊥ : Finpartition a) = s ^ a.card := by simp [tilingWeight_def]
+
 @[simp] theorem tilingSetWeight_empty {a : Finset α} (s t : R) :
     tilingSetWeight s t (∅ : Finset (Finpartition a)) = 0 := by simp [tilingSetWeight_def]
+
 @[simp] theorem tilingSetWeight_singleton {a : Finset α} (s t : R) (P : Finpartition a) :
     tilingSetWeight s t {P} = tilingWeight s t P := by simp [tilingSetWeight_def]
 
@@ -723,6 +742,7 @@ private lemma isBoardTiling_image_of_isHorizOneTwoTile {p : Finset (ℕ × ℕ)}
       Or.inr (by simp [Nat.card_Icc])⟩
 
 private def tileOfBlock (i : ℕ) (I : Finset ℕ) : Finset (ℕ × ℕ) := I.image fun k ↦ (i, k - 1)
+
 private def rowBlock (p : Finset (ℕ × ℕ)) : Finset ℕ := p.image fun rc ↦ rc.2 + 1
 
 private lemma one_le_of_mem_part {n : ℕ} {T : Finpartition (Finset.Icc 1 n)} {I : Finset ℕ}

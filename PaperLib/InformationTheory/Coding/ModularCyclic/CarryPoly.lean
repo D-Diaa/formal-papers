@@ -437,7 +437,9 @@ theorem coeff_carryPoly_of_bounds {p : ℕ} [Fact p.Prime] {d : Fin 2 →₀ ℕ
   rw [coeff_carryPoly]; simp only [h0, h0', h1, h1', and_self, ↓reduceIte]
 
 private instance instFactPrime2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private instance instFactPrime3 : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 private instance instFactPrime5 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- At `p = 2`, the effective degree support of `carryPoly 2` is `{2}`. -/

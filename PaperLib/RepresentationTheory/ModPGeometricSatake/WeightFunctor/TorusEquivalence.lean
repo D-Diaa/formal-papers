@@ -66,6 +66,7 @@ def torusTensorFwd (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y] :
   TensorProduct.lift <| DirectSum.toModule R Λ _ fun μ ↦ LinearMap.flip <|
     DirectSum.toModule R Λ _ fun ν ↦ LinearMap.flip <| TensorProduct.curry <|
       (DirectSum.lof R Λ _ (μ + ν)).comp (Monoidal.ιTensorObj X Y μ ν (μ + ν) rfl).hom
+
 /-- Canonical inverse `R`-linear map descending inclusions via `Monoidal.tensorObjDesc`. -/
 def torusTensorBwd (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y] :
     (⨁ κ : Λ, ((Monoidal.tensorObj X Y) κ : Type u)) →ₗ[R]
@@ -75,12 +76,14 @@ def torusTensorBwd (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y] :
     fun μ ν _ ↦ ModuleCat.ofHom (TensorProduct.map
       (DirectSum.lof R Λ (fun a ↦ (X a : Type u)) μ)
       (DirectSum.lof R Λ (fun b ↦ (Y b : Type u)) ν))).hom
+
 private lemma torusTensorFwd_lof_tmul_lof (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y]
     (μ ν : Λ) (x : X μ) (y : Y ν) :
     torusTensorFwd X Y (DirectSum.lof R Λ (fun a ↦ (X a : Type u)) μ x ⊗ₜ[R]
       DirectSum.lof R Λ (fun b ↦ (Y b : Type u)) ν y) =
       DirectSum.lof R Λ (fun κ ↦ ((Monoidal.tensorObj X Y) κ : Type u)) (μ + ν)
         ((Monoidal.ιTensorObj X Y μ ν (μ + ν) rfl).hom (x ⊗ₜ[R] y)) := by simp [torusTensorFwd]
+
 private lemma torusTensorBwd_lof_ιTensorObj (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y]
     (μ ν κ : Λ) (h : μ + ν = κ) (x : X μ) (y : Y ν) :
     torusTensorBwd X Y (DirectSum.lof R Λ (fun k ↦ ((Monoidal.tensorObj X Y) k : Type u)) κ
@@ -93,6 +96,7 @@ private lemma torusTensorBwd_lof_ιTensorObj (X Y : GradedObject Λ (ModuleCat.{
     (fun a b _ ↦ ModuleCat.ofHom (TensorProduct.map
       (DirectSum.lof R Λ (fun a ↦ (X a : Type u)) a)
       (DirectSum.lof R Λ (fun b ↦ (Y b : Type u)) b))) μ ν h)
+
 /-- Canonical `R`-linear isomorphism `(⨁ μ, X μ) ⊗[R] (⨁ ν, Y ν) ≃ₗ[R] ⨁ κ, (X ⊗ Y) κ`. -/
 def torusComoduleTensorLinearEquiv (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y] :
     ((⨁ μ : Λ, (X μ : Type u)) ⊗[R] (⨁ ν : Λ, (Y ν : Type u))) ≃ₗ[R]
@@ -122,12 +126,14 @@ def torusComoduleTensorLinearEquiv (X Y : GradedObject Λ (ModuleCat.{u} R)) [Ha
             LinearMap.id_apply, torusTensorFwd_lof_tmul_lof, torusTensorBwd_lof_ιTensorObj]
         | add b₁ b₂ hb₁ hb₂ => rw [TensorProduct.tmul_add, map_add, map_add, hb₁, hb₂]
       | add a₁ a₂ ha₁ ha₂ => rw [TensorProduct.add_tmul, map_add, map_add, ha₁, ha₂])
+
 @[simp, grind =] theorem torusComoduleTensorLinearEquiv_lof_tmul_lof
     (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y] (μ ν : Λ) (x : X μ) (y : Y ν) :
     torusComoduleTensorLinearEquiv X Y (DirectSum.lof R Λ (fun a ↦ (X a : Type u)) μ x ⊗ₜ[R]
       DirectSum.lof R Λ (fun b ↦ (Y b : Type u)) ν y) =
       DirectSum.lof R Λ _ (μ + ν) ((Monoidal.ιTensorObj X Y μ ν (μ + ν) rfl).hom (x ⊗ₜ[R] y)) :=
   torusTensorFwd_lof_tmul_lof X Y μ ν x y
+
 @[simp, grind =] theorem torusComoduleTensorLinearEquiv_symm_lof_ιTensorObj
     (X Y : GradedObject Λ (ModuleCat.{u} R)) [HasTensor X Y] (μ ν κ : Λ) (h : μ + ν = κ)
     (x : X μ) (y : Y ν) :
@@ -135,6 +141,7 @@ def torusComoduleTensorLinearEquiv (X Y : GradedObject Λ (ModuleCat.{u} R)) [Ha
       ((Monoidal.ιTensorObj X Y μ ν κ h).hom (x ⊗ₜ[R] y))) =
       DirectSum.lof R Λ _ μ x ⊗ₜ[R] DirectSum.lof R Λ _ ν y :=
   torusTensorBwd_lof_ιTensorObj X Y μ ν κ h x y
+
 /-- `torusComoduleTensorLinearEquiv` intertwines tensor coaction with `DirectSum.torusCoact`. -/
 theorem torusComoduleTensorLinearEquiv_map_coact (X Y : GradedObject Λ (ModuleCat.{u} R))
     [HasTensor X Y] :
@@ -155,6 +162,7 @@ theorem torusComoduleTensorLinearEquiv_map_coact (X Y : GradedObject Λ (ModuleC
       simp [TauCeti.Comodule.tensor_coact, TauCeti.Comodule.tensorCoact_tmul, ofAdd_add]
     | add b₁ b₂ hb₁ hb₂ => rw [TensorProduct.tmul_add, map_add, map_add, hb₁, hb₂]
   | add a₁ a₂ ha₁ ha₂ => rw [TensorProduct.add_tmul, map_add, map_add, ha₁, ha₂]
+
 /-- **Monoidal compatibility** of `torusComoduleFunctor` with Day convolution `X ⊗ Y`. -/
 def torusComoduleTensorIso (X Y : GradedObject Λ (ModuleCat.{u} R)) :
     TauCeti.ComoduleCat.of R (MonoidAlgebra R (Multiplicative Λ))
@@ -162,9 +170,11 @@ def torusComoduleTensorIso (X Y : GradedObject Λ (ModuleCat.{u} R)) :
       (torusComoduleFunctor.{u, u, u} R Λ).obj (X ⊗ Y) :=
   TauCeti.ComoduleCat.isoOfLinearEquiv (R := R) (C := MonoidAlgebra R (Multiplicative Λ))
     (torusComoduleTensorLinearEquiv X Y) (torusComoduleTensorLinearEquiv_map_coact X Y)
+
 @[simp] theorem torusComoduleTensorIso_hom_toLinearMap (X Y : GradedObject Λ (ModuleCat.{u} R)) :
     (torusComoduleTensorIso X Y).hom.toLinearMap =
       (torusComoduleTensorLinearEquiv X Y).toLinearMap := rfl
+
 @[simp] theorem torusComoduleTensorIso_inv_toLinearMap (X Y : GradedObject Λ (ModuleCat.{u} R)) :
     (torusComoduleTensorIso X Y).inv.toLinearMap =
       (torusComoduleTensorLinearEquiv X Y).symm.toLinearMap := rfl

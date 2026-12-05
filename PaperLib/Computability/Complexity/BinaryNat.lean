@@ -172,46 +172,58 @@ section Helpers
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma peq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea id f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pheadD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea id f) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).headD false) :=
   hf.comp computableInPolyTime_list_headD
+
 private lemma ptail {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea id f) :
     ComputableInPolyTime ea id (fun x ↦ (f x).tail) := hf.comp computableInPolyTime_list_tail
+
 private lemma prev {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea id f) :
     ComputableInPolyTime ea id (fun x ↦ (f x).reverse) := hf.comp computableInPolyTime_list_reverse
+
 private lemma pcons {α αΓ : Type} {ea : α → List αΓ} {hb : α → Bool} {hl : α → List Bool}
     (h1 : ComputableInPolyTime ea encodeBool hb) (h2 : ComputableInPolyTime ea id hl) :
     ComputableInPolyTime ea id (fun x ↦ hb x :: hl x) :=
   (h1.prodMk h2).comp computableInPolyTime_list_cons
+
 private lemma pxor {α αΓ : Type} {ea : α → List αΓ} {f g : α → Bool}
     (hf : ComputableInPolyTime ea encodeBool f) (hg : ComputableInPolyTime ea encodeBool g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ xor (f x) (g x)) :=
   (hf.beq_bool hg).not.of_eq fun x ↦ by cases f x <;> cases g x <;> rfl
+
 private lemma reencode_target {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
     {f : α → β} {g : α → List βΓ}
     (hg : ComputableInPolyTime ea (id : List βΓ → List βΓ) g)
@@ -219,15 +231,20 @@ private lemma reencode_target {α β αΓ βΓ : Type} {ea : α → List αΓ} {
   rcases computableInPolyTime_iff.mp hg with ⟨M⟩
   exact computableInPolyTime_iff.mpr
     ⟨{ M with outputsFun := fun a ↦ by simpa [heq a] using M.outputsFun a }⟩
+
 private lemma encBinPoly :
     ComputableInPolyTime encodeBinaryNat (id : List Bool → List Bool) encodeBinaryNat :=
   (computableInPolyTime_id (id : List Bool → List Bool)).reencode fun _ ↦ rfl
+
 private lemma encBinListPoly :
     ComputableInPolyTime encodeBinaryNatList (id : List Bool → List Bool) encodeBinaryNatList :=
   (computableInPolyTime_id (id : List Bool → List Bool)).reencode fun _ ↦ rfl
+
 private def drop1Bool (s : List Bool) : List Bool := if s.headD true then s else s.tail
+
 private lemma drop1Bool_length_le (s : List Bool) : (drop1Bool s).length ≤ s.length := by
   cases s with | nil => simp [drop1Bool] | cons b bs => cases b <;> simp [drop1Bool]
+
 private lemma drop1Bool_iterate_length_le (R : List Bool) (k : ℕ) :
     (drop1Bool^[k] R).length ≤ R.length := by
   induction k generalizing R with

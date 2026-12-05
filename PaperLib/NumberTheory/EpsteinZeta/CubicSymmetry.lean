@@ -79,15 +79,19 @@ theorem hasScalarCommutant_iff_commutant_eq {d : ℕ}
 private lemma orthogonalGroup_coe_inv {d : ℕ} (g : Matrix.orthogonalGroup (Fin d) ℝ) :
     ((g⁻¹ : Matrix.orthogonalGroup (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ) =
       (g : Matrix (Fin d) (Fin d) ℝ)⁻¹ := (Matrix.inv_eq_left_inv (by simp)).symm
+
 private lemma orthogonalGroup_coe_transpose {d : ℕ} (g : Matrix.orthogonalGroup (Fin d) ℝ) :
     (g : Matrix (Fin d) (Fin d) ℝ)ᵀ = (g : Matrix (Fin d) (Fin d) ℝ)⁻¹ :=
   (Matrix.inv_eq_left_inv ((Matrix.mem_orthogonalGroup_iff' _ _).mp g.2)).symm
+
 private lemma orthogonalGroup_coe_mul_inv {d : ℕ} (g : Matrix.orthogonalGroup (Fin d) ℝ) :
     (g : Matrix (Fin d) (Fin d) ℝ) * (g : Matrix (Fin d) (Fin d) ℝ)⁻¹ = 1 := by
   rw [← orthogonalGroup_coe_inv]; simp
+
 private lemma orthogonalGroup_inv_mul_coe {d : ℕ} (g : Matrix.orthogonalGroup (Fin d) ℝ) :
     (g : Matrix (Fin d) (Fin d) ℝ)⁻¹ * (g : Matrix (Fin d) (Fin d) ℝ) = 1 := by
   rw [← orthogonalGroup_coe_inv]; simp
+
 private lemma toLinearIsometryEquiv_apply_eq_toEuclideanLin {d : ℕ}
     (g : Matrix.orthogonalGroup (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     Matrix.UnitaryGroup.toLinearIsometryEquiv g x =
@@ -222,8 +226,10 @@ theorem signedPermMatrix_mem_orthogonalGroup {d : ℕ} (ε : Fin d → ℤˣ) (�
 def signedPermOrth {d : ℕ} (ε : Fin d → ℤˣ) (σ : Equiv.Perm (Fin d)) :
     Matrix.orthogonalGroup (Fin d) ℝ :=
   ⟨signedPermMatrix ε σ, signedPermMatrix_mem_orthogonalGroup ε σ⟩
+
 @[simp] theorem coe_signedPermOrth {d : ℕ} (ε : Fin d → ℤˣ) (σ : Equiv.Perm (Fin d)) :
     (signedPermOrth ε σ : Matrix (Fin d) (Fin d) ℝ) = signedPermMatrix ε σ := rfl
+
 @[simp] theorem signedPermOrth_one {d : ℕ} :
     signedPermOrth (1 : Fin d → ℤˣ) (1 : Equiv.Perm (Fin d)) = 1 := by
   ext i j; simp [signedPermMatrix_apply, Matrix.one_apply]
@@ -361,6 +367,7 @@ def reflYMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, -1]]
 
 theorem hexRotationMatrix_def : hexRotationMatrix =
     Matrix.of ![![1 / 2, -(Real.sqrt 3 / 2)], ![Real.sqrt 3 / 2, 1 / 2]] := rfl
+
 theorem reflYMatrix_def : reflYMatrix = Matrix.of ![![1, 0], ![0, -1]] := rfl
 
 /-- `hexRotationMatrix` lies in `SO(2)`. -/
@@ -384,19 +391,25 @@ theorem reflYMatrix_mem_orthogonalGroup : reflYMatrix ∈ Matrix.orthogonalGroup
 /-- Orthogonal group element `hexRotationMatrix` in `O(2)`. -/
 noncomputable def hexRotationOrth : Matrix.orthogonalGroup (Fin 2) ℝ :=
   ⟨hexRotationMatrix, hexRotationMatrix_mem_orthogonalGroup⟩
+
 /-- Orthogonal group element `reflYMatrix` in `O(2)`. -/
 def reflYOrth : Matrix.orthogonalGroup (Fin 2) ℝ := ⟨reflYMatrix, reflYMatrix_mem_orthogonalGroup⟩
+
 @[simp] theorem coe_hexRotationOrth :
     (hexRotationOrth : Matrix (Fin 2) (Fin 2) ℝ) = hexRotationMatrix := rfl
+
 @[simp] theorem coe_reflYOrth : (reflYOrth : Matrix (Fin 2) (Fin 2) ℝ) = reflYMatrix := rfl
 
 /-- The hexagonal dihedral group `D_6 = ⟨R_{π/3}, J⟩ ≤ O(2)`. -/
 noncomputable def hexagonalDihedralGroup : Subgroup (Matrix.orthogonalGroup (Fin 2) ℝ) :=
   Subgroup.closure {hexRotationOrth, reflYOrth}
+
 theorem hexagonalDihedralGroup_def :
     hexagonalDihedralGroup = Subgroup.closure {hexRotationOrth, reflYOrth} := rfl
+
 @[simp] theorem hexRotationOrth_mem_hexagonalDihedralGroup :
     hexRotationOrth ∈ hexagonalDihedralGroup := Subgroup.subset_closure (by simp)
+
 @[simp] theorem reflYOrth_mem_hexagonalDihedralGroup : reflYOrth ∈ hexagonalDihedralGroup :=
   Subgroup.subset_closure (by simp)
 

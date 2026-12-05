@@ -50,9 +50,11 @@ namespace TauCeti
 /-- Torus character of $\mathrm{Sym}^d(\mathbb{C}^2)$ at $\mathrm{diag}(x, x^{-1})$. -/
 noncomputable def sl2SymChar (d : ℕ) (x : ℂˣ) : ℂ :=
   (symPowerFDRep ℂ 2 d).character (diagGL ![x, x⁻¹])
+
 /-- Definitional unfolding of `TauCeti.sl2SymChar`. -/
 theorem sl2SymChar_def (d : ℕ) (x : ℂˣ) :
     sl2SymChar d x = (symPowerFDRep ℂ 2 d).character (diagGL ![x, x⁻¹]) := rfl
+
 /-- Geometric-sum expansion of `TauCeti.sl2SymChar`. -/
 theorem sl2SymChar_eq_sum (d : ℕ) (x : ℂˣ) :
     sl2SymChar d x = ∑ j ∈ range (d + 1), (x : ℂ) ^ j * ((x⁻¹ : ℂˣ) : ℂ) ^ (d - j) := by
@@ -69,12 +71,15 @@ theorem mul_sl2SymChar (d : ℕ) (x : ℂˣ) :
     (Commute.all (x : ℂ) ((x⁻¹ : ℂˣ) : ℂ)).mul_geom_sum₂ (d + 1)
 
 @[simp] theorem sl2SymChar_zero (x : ℂˣ) : sl2SymChar 0 x = 1 := by simp [sl2SymChar_eq_sum]
+
 @[simp] theorem sl2SymChar_one (d : ℕ) : sl2SymChar d 1 = (d : ℂ) + 1 := by simp [sl2SymChar_eq_sum]
+
 @[simp] theorem sl2SymChar_neg_one (d : ℕ) : sl2SymChar d (-1) = (-1 : ℂ) ^ d * ((d : ℂ) + 1) := by
   rw [sl2SymChar_eq_sum, sum_congr rfl (g := fun _ ↦ (-1 : ℂ) ^ d) fun j hj ↦ by
     simp only [inv_neg, inv_one, Units.val_neg, Units.val_one, ← pow_add,
       Nat.add_sub_cancel' (Nat.lt_succ_iff.mp (mem_range.mp hj))],
     sum_const, card_range, nsmul_eq_mul]; push_cast; ring
+
 @[simp] theorem sl2SymChar_inv (d : ℕ) (x : ℂˣ) : sl2SymChar d x⁻¹ = sl2SymChar d x := by
   rw [sl2SymChar_eq_sum, sl2SymChar_eq_sum, ← sum_range_reflect]
   refine sum_congr rfl fun j hj ↦ ?_
@@ -93,16 +98,22 @@ theorem tendsto_sl2SymChar {α : Type*} {l : Filter α} (d : ℕ) {f : α → �
 /-- Dominant weight `(a, b, 0)` for $\mathrm{GL}_3(\mathbb{C})$ / $\mathrm{SL}_3(\mathbb{C})$. -/
 def sl3Weight (a b : ℕ) (hba : b ≤ a) : DominantWeight 3 :=
   ⟨![(a : ℤ), (b : ℤ), 0], fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+
 /-- Definitional unfolding of `TauCeti.sl3Weight`. -/
 theorem sl3Weight_def (a b : ℕ) (hba : b ≤ a) : (sl3Weight a b hba).1 = ![(a : ℤ), b, 0] := rfl
+
 @[simp] theorem sl3Weight_apply_zero (a b : ℕ) (hba : b ≤ a) : (sl3Weight a b hba).1 0 = a := rfl
+
 @[simp] theorem sl3Weight_apply_one (a b : ℕ) (hba : b ≤ a) : (sl3Weight a b hba).1 1 = b := rfl
+
 @[simp] theorem sl3Weight_apply_two (a b : ℕ) (hba : b ≤ a) : (sl3Weight a b hba).1 2 = 0 := rfl
+
 theorem detShift_sl3Weight (a b : ℕ) (hba : b ≤ a) : (sl3Weight a b hba).detShift = 0 := rfl
 
 /-- Torus character of `TauCeti.rationalWeylFDRep ℂ 3 (sl3Weight a b hba)`. -/
 noncomputable def sl3Char (a b : ℕ) (hba : b ≤ a) (x₁ x₂ x₃ : ℂˣ) : ℂ :=
   (rationalWeylFDRep ℂ 3 (sl3Weight a b hba)).character (diagGL ![x₁, x₂, x₃])
+
 /-- Definitional unfolding of `TauCeti.sl3Char`. -/
 theorem sl3Char_def (a b : ℕ) (hba : b ≤ a) (x₁ x₂ x₃ : ℂˣ) :
     sl3Char a b hba x₁ x₂ x₃ =
@@ -110,6 +121,7 @@ theorem sl3Char_def (a b : ℕ) (hba : b ≤ a) (x₁ x₂ x₃ : ℂˣ) :
 
 /-- Three-variable Vandermonde product `(x₁ - x₂) * (x₁ - x₃) * (x₂ - x₃)`. -/
 def vandermonde3 (x₁ x₂ x₃ : ℂ) : ℂ := (x₁ - x₂) * (x₁ - x₃) * (x₂ - x₃)
+
 /-- Definitional unfolding of `TauCeti.vandermonde3`. -/
 theorem vandermonde3_def (x₁ x₂ x₃ : ℂ) :
     vandermonde3 x₁ x₂ x₃ = (x₁ - x₂) * (x₁ - x₃) * (x₂ - x₃) := rfl
@@ -118,6 +130,7 @@ theorem vandermonde3_def (x₁ x₂ x₃ : ℂ) :
 def alternant3 (p q r : ℕ) (x₁ x₂ x₃ : ℂ) : ℂ :=
   (Matrix.of ![![x₁ ^ p, x₂ ^ p, x₃ ^ p], ![x₁ ^ q, x₂ ^ q, x₃ ^ q],
     ![x₁ ^ r, x₂ ^ r, x₃ ^ r]]).det
+
 /-- Definitional unfolding of `TauCeti.alternant3`. -/
 theorem alternant3_def (p q r : ℕ) (x₁ x₂ x₃ : ℂ) :
     alternant3 p q r x₁ x₂ x₃ = (Matrix.of ![![x₁ ^ p, x₂ ^ p, x₃ ^ p],
@@ -130,16 +143,19 @@ private theorem alternant3_expand (p q r : ℕ) (x₁ x₂ x₃ : ℂ) :
   rw [alternant3_def, Matrix.det_fin_three]
   simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]; ring
+
 private theorem sl3Char_eq_eval (a b : ℕ) (hba : b ≤ a) (x₁ x₂ x₃ : ℂˣ) :
     sl3Char a b hba x₁ x₂ x₃ = MvPolynomial.eval (fun i : Fin 3 ↦ (![x₁, x₂, x₃] i : ℂ))
       (diagramSchurPoly 3 ℂ (sl3Weight a b hba).detShiftShape) := by
   rw [sl3Char_def, char_rationalWeylFDRep_diagonal_eq_eval_diagramSchurPoly,
     detShift_sl3Weight, zpow_zero, Units.val_one, one_mul]
+
 private theorem eval_alternant_fin3 (α : Fin 3 → ℕ) (x₁ x₂ x₃ : ℂ) :
     MvPolynomial.eval ![x₁, x₂, x₃] (alternant (Fin 3) ℂ α) =
       alternant3 (α 0) (α 1) (α 2) x₁ x₂ x₃ := by
   rw [alternant_def, RingHom.map_det, ← Matrix.det_transpose, alternant3_def]
   congr 1; ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply, Matrix.of_apply]
+
 private theorem sl3Weight_betaNumber (a b : ℕ) (hba : b ≤ a) :
     (fun j : Fin 3 ↦ (sl3Weight a b hba).detShiftShape.betaNumber 3 j) = ![a + 2, b + 1, 0] := by
   ext j; rw [YoungDiagram.betaNumber_def, DominantWeight.rowLen_detShiftShape]; fin_cases j <;> simp
@@ -162,6 +178,7 @@ theorem sl3Char_mul_vandermonde3 (a b : ℕ) (hba : b ≤ a) (x₁ x₂ x₃ : �
     sl3Char a b hba 1 1 1 = (weylDimension (sl3Weight a b hba) : ℂ) := by
   rw [sl3Char_def, show ![(1 : ℂˣ), 1, 1] = 1 by ext i; fin_cases i <;> rfl,
     map_one, FDRep.char_one, finrank_rationalWeylFDRep]
+
 /-- Exact cleared-denominator $\mathrm{SL}_3(\mathbb{C})$ Weyl dimension formula in `ℕ`. -/
 theorem two_mul_weylDimension_sl3Weight (a b : ℕ) (hba : b ≤ a) :
     2 * weylDimension (sl3Weight a b hba) = (a - b + 1) * (b + 1) * (a + 2) := by
@@ -208,10 +225,12 @@ private theorem sl3Char_eq_eval_of_mul_alternant (a b : ℕ) (hba : b ≤ a)
 
 @[simp] theorem sl3Char_zero_zero (a b c : ℂˣ) : sl3Char 0 0 le_rfl a b c = 1 := by
   rw [sl3Char_eq_eval_of_mul_alternant 0 0 le_rfl 1 (by ring)]; simp
+
 /-- Explicit character of the fundamental representation $(1, 0, 0)$ of $\mathrm{SL}_3$. -/
 theorem sl3Char_one_zero (a b c : ℂˣ) :
     sl3Char 1 0 (by omega) a b c = (a : ℂ) + (b : ℂ) + (c : ℂ) := by
   rw [sl3Char_eq_eval_of_mul_alternant 1 0 (by omega) (X 0 + X 1 + X 2) (by ring)]; simp
+
 /-- Explicit character of the dual fundamental representation $(1, 1, 0)$ of $\mathrm{SL}_3$. -/
 theorem sl3Char_one_one (a b c : ℂˣ) :
     sl3Char 1 1 le_rfl a b c = (a : ℂ) * (b : ℂ) + (a : ℂ) * (c : ℂ) + (b : ℂ) * (c : ℂ) := by
@@ -362,6 +381,7 @@ multiplicity-free $\mathrm{SL}_3(\mathbb{C})$ branching sum of `TauCeti.sl3Char`
 noncomputable def g2SL3Char (k l : ℕ) (a b c : ℂˣ) : ℂ :=
   ∑ p ∈ Icc l (k + l), ∑ q ∈ range (l + 1), ∑ r ∈ Icc q p,
     if h : r ≤ p + q then sl3Char (p + q) r h a b c else 0
+
 /-- Definitional unfolding of `TauCeti.g2SL3Char`. -/
 theorem g2SL3Char_def (k l : ℕ) (a b c : ℂˣ) : g2SL3Char k l a b c = ∑ p ∈ Icc l (k + l),
     ∑ q ∈ range (l + 1), ∑ r ∈ Icc q p,
@@ -378,9 +398,11 @@ theorem g2SL3Char_eq_sum_attach (k l : ℕ) (a b c : ℂˣ) :
 /-- The $G_2$ Weyl denominator evaluated on the $\mathrm{SL}_3(\mathbb{C})$ maximal torus. -/
 noncomputable def g2WeylDenom (a b c : ℂˣ) : ℂ :=
   vandermonde3 a b c * (sl3Char 1 1 le_rfl a b c - sl3Char 1 0 (by omega) a b c)
+
 /-- Definitional unfolding of `TauCeti.g2WeylDenom`. -/
 theorem g2WeylDenom_def (a b c : ℂˣ) : g2WeylDenom a b c =
     vandermonde3 a b c * (sl3Char 1 1 le_rfl a b c - sl3Char 1 0 (by omega) a b c) := rfl
+
 /-- Six-root product factorization of the $G_2$ Weyl denominator on `a * b * c = 1`. -/
 theorem g2WeylDenom_eq_prod_of_mul_eq_one {a b c : ℂˣ} (habc : a * b * c = 1) :
     g2WeylDenom a b c = ((a : ℂ) - b) * ((a : ℂ) - c) * ((b : ℂ) - c) *
@@ -568,6 +590,7 @@ theorem exists_unimodular_sl3Char_diff_ne_zero :
 coordinates `(k, l)`. -/
 def g2WeylDim (k l : ℕ) : ℕ :=
   ((k + 1) * (l + 1) * (k + 3 * l + 4) * (2 * k + 3 * l + 5) * (k + l + 2) * (k + 2 * l + 3)) / 120
+
 /-- Definitional unfolding of `TauCeti.g2WeylDim`. -/
 theorem g2WeylDim_def (k l : ℕ) : g2WeylDim k l = ((k + 1) * (l + 1) * (k + 3 * l + 4) *
     (2 * k + 3 * l + 5) * (k + l + 2) * (k + 2 * l + 3)) / 120 := rfl
@@ -629,6 +652,7 @@ private theorem sum_weylDimension_sl3Weight_mul_120 (k l : ℕ) :
 theorem dvd_g2WeylDim_numerator (k l : ℕ) :
     120 ∣ (k + 1) * (l + 1) * (k + 3 * l + 4) * (2 * k + 3 * l + 5) * (k + l + 2) *
       (k + 2 * l + 3) := ⟨_, (sum_weylDimension_sl3Weight_mul_120 k l).symm⟩
+
 /-- Cleared-denominator identity for `TauCeti.g2WeylDim`. -/
 theorem mul_g2WeylDim (k l : ℕ) :
     120 * g2WeylDim k l = (k + 1) * (l + 1) * (k + 3 * l + 4) * (2 * k + 3 * l + 5) *
@@ -665,8 +689,10 @@ theorem g2WeylDim_eq_weylDimensionProduct_g2 (k l : ℕ) :
   have h := congrArg (fun n : ℕ ↦ (n : ℚ)) (mul_g2WeylDim k l); push_cast at h ⊢; linarith
 
 @[simp] theorem g2WeylDim_zero_zero : g2WeylDim 0 0 = 1 := by rw [g2WeylDim_def]
+
 /-- The first fundamental representation of $G_2(\mathbb{C})$ has dimension `7`. -/
 theorem g2WeylDim_one_zero : g2WeylDim 1 0 = 7 := by rw [g2WeylDim_def]
+
 /-- The adjoint (second fundamental) representation of $G_2(\mathbb{C})$ has dimension `14`. -/
 theorem g2WeylDim_zero_one : g2WeylDim 0 1 = 14 := by rw [g2WeylDim_def]
 
@@ -694,16 +720,23 @@ theorem g2SL3Char_eq_top_add_lower (k l : ℕ) (a b c : ℂˣ) :
 /-- Representative `(1, -1, -1)` of the unique order-2 Weyl-group orbit in the unimodular
 maximal torus of $\mathrm{SL}_3(\mathbb{C}) \subset G_2(\mathbb{C})$. -/
 def g2OrderTwoTorus : Fin 3 → ℂˣ := ![1, -1, -1]
+
 /-- Definitional unfolding of `TauCeti.g2OrderTwoTorus`. -/
 theorem g2OrderTwoTorus_def : g2OrderTwoTorus = ![1, -1, -1] := rfl
+
 @[simp] theorem g2OrderTwoTorus_apply_zero : g2OrderTwoTorus 0 = 1 := rfl
+
 @[simp] theorem g2OrderTwoTorus_apply_one : g2OrderTwoTorus 1 = -1 := rfl
+
 @[simp] theorem g2OrderTwoTorus_apply_two : g2OrderTwoTorus 2 = -1 := rfl
+
 /-- `TauCeti.g2OrderTwoTorus` is unimodular. -/
 theorem g2OrderTwoTorus_mul :
     g2OrderTwoTorus 0 * g2OrderTwoTorus 1 * g2OrderTwoTorus 2 = 1 := by simp
+
 /-- `TauCeti.g2OrderTwoTorus` has order dividing `2`. -/
 theorem g2OrderTwoTorus_sq : g2OrderTwoTorus ^ 2 = 1 := by ext i; fin_cases i <;> simp
+
 /-- `TauCeti.g2OrderTwoTorus` is nontrivial (hence has exact order `2`). -/
 theorem g2OrderTwoTorus_ne_one : g2OrderTwoTorus ≠ 1 := fun h ↦ by
   have : (-1 : ℂ) = 1 := by simpa using congrArg Units.val (congrFun h 1)

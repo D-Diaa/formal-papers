@@ -75,45 +75,62 @@ namespace NumericalAnalysis
 section UniformGrid1D
 /-- 1D uniform grid node $x_i = i\,\Delta x$ with mesh spacing `dx` and integer index `i`. -/
 def uniformGridPoint (dx : ℝ) (i : ℤ) : ℝ := (i : ℝ) * dx
+
 /-- Forward divided difference $\Delta_x^+ \varphi_j = (\varphi_{j+1} - \varphi_j) / \Delta x$. -/
 noncomputable def fwdDiff (dx : ℝ) (φ : ℤ → ℝ) (j : ℤ) : ℝ := (φ (j + 1) - φ j) / dx
+
 /-- Backward divided difference $\Delta_x^- \varphi_j = (\varphi_j - \varphi_{j-1}) / \Delta x$. -/
 noncomputable def bwdDiff (dx : ℝ) (φ : ℤ → ℝ) (j : ℤ) : ℝ := (φ j - φ (j - 1)) / dx
+
 lemma uniformGridPoint_def (dx : ℝ) (i : ℤ) : uniformGridPoint dx i = (i : ℝ) * dx := rfl
+
 lemma fwdDiff_def (dx : ℝ) (φ : ℤ → ℝ) (j : ℤ) : fwdDiff dx φ j = (φ (j + 1) - φ j) / dx := rfl
+
 lemma bwdDiff_def (dx : ℝ) (φ : ℤ → ℝ) (j : ℤ) : bwdDiff dx φ j = (φ j - φ (j - 1)) / dx := rfl
+
 @[simp, grind =] lemma uniformGridPoint_zero (dx : ℝ) :
     uniformGridPoint dx 0 = 0 := by simp [uniformGridPoint]
+
 @[grind =] lemma uniformGridPoint_one (dx : ℝ) :
     uniformGridPoint dx 1 = dx := by simp [uniformGridPoint]
+
 /-- Additivity of `uniformGridPoint` in the lattice index. -/
 theorem uniformGridPoint_add (dx : ℝ) (i j : ℤ) :
     uniformGridPoint dx (i + j) = uniformGridPoint dx i + uniformGridPoint dx j := by
   simp only [uniformGridPoint_def, Int.cast_add]; ring
+
 /-- Injectivity of `uniformGridPoint dx` whenever `dx ≠ 0`. -/
 theorem uniformGridPoint_injective {dx : ℝ} (hdx : dx ≠ 0) :
     Function.Injective (uniformGridPoint dx) := fun _ _ hij ↦
   Int.cast_injective (mul_right_cancel₀ hdx hij)
+
 /-- Shift identity $\Delta_x^- \varphi_j = \Delta_x^+ \varphi_{j-1}$. -/
 theorem bwdDiff_eq_fwdDiff_sub_one (dx : ℝ) (φ : ℤ → ℝ) (j : ℤ) :
     bwdDiff dx φ j = fwdDiff dx φ (j - 1) := by rw [bwdDiff_def, fwdDiff_def, sub_add_cancel]
+
 @[simp] theorem fwdDiff_const (dx c : ℝ) (j : ℤ) : fwdDiff dx (fun _ ↦ c) j = 0 := by simp [fwdDiff]
+
 @[simp] theorem bwdDiff_const (dx c : ℝ) (j : ℤ) : bwdDiff dx (fun _ ↦ c) j = 0 := by simp [bwdDiff]
+
 /-- Exactness of `fwdDiff` on affine grid profiles $k \mapsto a x_k + b$ when `dx ≠ 0`. -/
 theorem fwdDiff_affine {dx : ℝ} (hdx : dx ≠ 0) (a b : ℝ) (j : ℤ) :
     fwdDiff dx (fun k ↦ a * uniformGridPoint dx k + b) j = a := by
   rw [fwdDiff_def, uniformGridPoint_def, uniformGridPoint_def, Int.cast_add, Int.cast_one]
   field_simp [hdx]; ring
+
 /-- Exactness of `bwdDiff` on affine grid profiles $k \mapsto a x_k + b$ when `dx ≠ 0`. -/
 theorem bwdDiff_affine {dx : ℝ} (hdx : dx ≠ 0) (a b : ℝ) (j : ℤ) :
     bwdDiff dx (fun k ↦ a * uniformGridPoint dx k + b) j = a := by
   rw [bwdDiff_eq_fwdDiff_sub_one, fwdDiff_affine hdx]
+
 private lemma continuous_poly_eval (P : ℝ[X]) : Continuous (fun x ↦ P.eval x) :=
   continuous_iff_continuousAt.mpr fun x ↦ (P.hasDerivAt x).continuousAt
+
 private lemma integral_eval_derivative (F : ℝ[X]) (a b : ℝ) :
     ∫ ξ in a..b, F.derivative.eval ξ = F.eval b - F.eval a :=
   intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ F.hasDerivAt x)
     ((continuous_poly_eval F.derivative).intervalIntegrable a b)
+
 /-- Cell average of `f.derivative` over $[x_j, x_{j+1}]$ equals `fwdDiff dx` of nodal samples. -/
 theorem cellAvg_derivative_eq_fwdDiff (dx : ℝ) (f : ℝ[X]) (j : ℤ) :
     (1 / dx) * ∫ ξ in uniformGridPoint dx j..uniformGridPoint dx (j + 1), f.derivative.eval ξ =
@@ -127,15 +144,18 @@ open Polynomial
 
 private noncomputable def formalAntideriv (p : ℝ[X]) : ℝ[X] :=
   ∑ m ∈ Finset.range (p.natDegree + 1), C (p.coeff m / ((m : ℝ) + 1)) * X ^ (m + 1)
+
 private lemma derivative_formalAntideriv (p : ℝ[X]) : (formalAntideriv p).derivative = p := by
   rw [formalAntideriv, derivative_sum]
   refine (Finset.sum_congr rfl fun m _ ↦ ?_).trans (as_sum_range_C_mul_X_pow p).symm
   rw [derivative_C_mul_X_pow, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one,
     div_mul_cancel₀ _ (by positivity)]
+
 private lemma natDegree_formalAntideriv_le {p : ℝ[X]} {d : ℕ} (hp : p.natDegree ≤ d) :
     (formalAntideriv p).natDegree ≤ d + 1 :=
   natDegree_sum_le_of_forall_le _ _ fun m hm ↦
     (natDegree_C_mul_X_pow_le _ _).trans (by rw [Finset.mem_range] at hm; omega)
+
 /-- Uniqueness of cell-average polynomial reconstruction on `d + 1` consecutive uniform cells:
 if `dx ≠ 0` and `p, q : Polynomial ℝ` of `natDegree ≤ d` have identical cell averages on
 $[x_{j_0 + r}, x_{j_0 + r + 1}]$ for all `r : Fin (d + 1)`, then `p = q`. -/
@@ -169,16 +189,21 @@ theorem eq_of_natDegree_le_of_cellAvg_eq {dx : ℝ} (hdx : dx ≠ 0) {d : ℕ} {
 
 private noncomputable def scaledX (dx : ℝ) (i : ℤ) : ℝ[X] :=
   C (1 / dx) * (X - C (uniformGridPoint dx i))
+
 private lemma fold_scaledX (dx : ℝ) (i : ℤ) :
     C (1 / dx) * (X - C (uniformGridPoint dx i)) = scaledX dx i := rfl
+
 private lemma natDegree_scaled_le (dx : ℝ) (i : ℤ) : (scaledX dx i).natDegree ≤ 1 :=
   (natDegree_C_mul_le _ _).trans (by rw [natDegree_X_sub_C])
+
 private lemma deriv_scaledX (dx : ℝ) (i : ℤ) : (scaledX dx i).derivative = C (1 / dx) := by
   simp [scaledX]
+
 private lemma eval_scaledX_shift {dx : ℝ} (hdx : dx ≠ 0) (i r : ℤ) :
     (scaledX dx i).eval (uniformGridPoint dx (i + r)) = (r : ℝ) := by
   simp only [scaledX, eval_mul, eval_C, eval_sub, eval_X, uniformGridPoint_def, Int.cast_add]
   field_simp [hdx]; ring
+
 private lemma natDegree_quartic_le {s : ℝ[X]} (hs : s.natDegree ≤ 1) (a₀ a₁ a₂ a₃ a₄ : ℝ) :
     (C a₀ + C a₁ * s + C a₂ * s ^ 2 + C a₃ * s ^ 3 + C a₄ * s ^ 4).natDegree ≤ 4 := by
   have hm : ∀ m : ℕ, m ≤ 4 → ∀ c : ℝ, (C c * s ^ m).natDegree ≤ 4 := fun m hm c ↦
@@ -188,6 +213,7 @@ private lemma natDegree_quartic_le {s : ℝ[X]} (hs : s.natDegree ≤ 1) (a₀ a
   refine (natDegree_add_le _ _).trans (max_le ?_ (hm 2 (by omega) a₂))
   exact (natDegree_add_le _ _).trans
     (max_le (natDegree_C a₀ ▸ Nat.zero_le 4) (by simpa using hm 1 (by omega) a₁))
+
 private lemma natDegree_quadratic_le {s : ℝ[X]} (hs : s.natDegree ≤ 1) (a₀ a₁ a₂ : ℝ) :
     (C a₀ + C a₁ * s + C a₂ * s ^ 2).natDegree ≤ 2 := by
   have h1 : (C a₁ * s).natDegree ≤ 2 := (natDegree_C_mul_le _ _).trans (hs.trans (by omega))
@@ -195,6 +221,7 @@ private lemma natDegree_quadratic_le {s : ℝ[X]} (hs : s.natDegree ≤ 1) (a₀
     (natDegree_C_mul_le _ _).trans (natDegree_pow_le.trans (by omega))
   exact (natDegree_add_le _ _).trans
     (max_le ((natDegree_add_le _ _).trans (max_le (natDegree_C a₀ ▸ Nat.zero_le 2) h1)) h2)
+
 private lemma cellAvg_quarticScaled {dx : ℝ} (hdx : dx ≠ 0) (i r : ℤ) (a₀ a₁ a₂ a₃ a₄ : ℝ) :
     (1 / dx) * ∫ ξ in uniformGridPoint dx (i + r)..uniformGridPoint dx (i + r + 1),
         (C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2 + C a₃ * scaledX dx i ^ 3 +
@@ -217,15 +244,20 @@ private lemma cellAvg_quarticScaled {dx : ℝ} (hdx : dx ≠ 0) (i r : ℤ) (a�
     ((continuous_poly_eval P).intervalIntegrable _ _), show i + r + 1 = i + (r + 1) by omega]
   simp only [Q, eval_mul, eval_add, eval_pow, eval_C, eval_scaledX_shift hdx, Int.cast_add,
     Int.cast_one]; field_simp [hdx]; ring
+
 private lemma cellAvg_quadraticScaled {dx : ℝ} (hdx : dx ≠ 0) (i r : ℤ) (a₀ a₁ a₂ : ℝ) :
     (1 / dx) * ∫ ξ in uniformGridPoint dx (i + r)..uniformGridPoint dx (i + r + 1),
         (C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2).eval ξ =
       a₀ + a₁ / 2 * (((r : ℝ) + 1) ^ 2 - (r : ℝ) ^ 2) +
         a₂ / 3 * (((r : ℝ) + 1) ^ 3 - (r : ℝ) ^ 3) := by
   simpa using cellAvg_quarticScaled hdx i r a₀ a₁ a₂ 0 0
+
 private lemma int_add_neg_three (i : ℤ) : i + -3 = i - 3 := by omega
+
 private lemma int_add_neg_two (i : ℤ) : i + -2 = i - 2 := by omega
+
 private lemma int_add_neg_one (i : ℤ) : i + -1 = i - 1 := by omega
+
 /-- Left-biased HJ-WENO5 quartic reconstruction polynomial on $\{i - 3, \dots, i + 1\}$. -/
 noncomputable def hjWeno5PolyLeft (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ[X] :=
   let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -237,6 +269,7 @@ noncomputable def hjWeno5PolyLeft (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ[
     C (-(1 / 6) * d (i - 2) + 1 / 2 * d (i - 1) - 1 / 2 * d i + 1 / 6 * d (i + 1)) * s ^ 3 +
     C (1 / 24 * d (i - 3) - 1 / 6 * d (i - 2) + 1 / 4 * d (i - 1) - 1 / 6 * d i +
       1 / 24 * d (i + 1)) * s ^ 4
+
 lemma hjWeno5PolyLeft_def (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     hjWeno5PolyLeft dx φ i =
       let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -248,11 +281,13 @@ lemma hjWeno5PolyLeft_def (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
         C (-(1 / 6) * d (i - 2) + 1 / 2 * d (i - 1) - 1 / 2 * d i + 1 / 6 * d (i + 1)) * s ^ 3 +
         C (1 / 24 * d (i - 3) - 1 / 6 * d (i - 2) + 1 / 4 * d (i - 1) - 1 / 6 * d i +
           1 / 24 * d (i + 1)) * s ^ 4 := rfl
+
 /-- `hjWeno5PolyLeft` has polynomial degree at most `4`. -/
 theorem hjWeno5PolyLeft_natDegree_le (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5PolyLeft dx φ i).natDegree ≤ 4 := by
   dsimp only [hjWeno5PolyLeft]; rw [fold_scaledX]
   exact natDegree_quartic_le (natDegree_scaled_le dx i) _ _ _ _ _
+
 /-- Exact cell-average reproduction of `hjWeno5PolyLeft` on $j \in \{i - 3, \dots, i + 1\}$. -/
 theorem hjWeno5PolyLeft_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i j : ℤ)
     (hj : i - 3 ≤ j ∧ j ≤ i + 1) :
@@ -264,6 +299,7 @@ theorem hjWeno5PolyLeft_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (
     · simp_rw [fold_scaledX]; rw [cellAvg_quarticScaled hdx]
       simp only [int_add_neg_three, int_add_neg_two, int_add_neg_one, add_zero, Int.cast_neg,
         Int.cast_ofNat, Int.cast_zero, Int.cast_one]; ring
+
 /-- Uniqueness of `hjWeno5PolyLeft` from its five stencil cell averages when `dx ≠ 0`. -/
 theorem hjWeno5PolyLeft_unique {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i : ℤ) {p : ℝ[X]}
     (hp : p.natDegree ≤ 4) (havg : ∀ j : ℤ, i - 3 ≤ j ∧ j ≤ i + 1 →
@@ -272,12 +308,14 @@ theorem hjWeno5PolyLeft_unique {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i
   eq_of_natDegree_le_of_cellAvg_eq hdx hp (hjWeno5PolyLeft_natDegree_le dx φ i) (i - 3) fun r ↦ by
     have hr : i - 3 ≤ i - 3 + (r : ℤ) ∧ i - 3 + (r : ℤ) ≤ i + 1 := ⟨by omega, by omega⟩
     rw [havg _ hr, hjWeno5PolyLeft_cellAvg hdx φ i _ hr]
+
 /-- Closed-form evaluation of `hjWeno5PolyLeft` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5PolyLeft_eval (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5PolyLeft dx φ i).eval (uniformGridPoint dx i) =
       (1 / 30) * fwdDiff dx φ (i - 3) - (13 / 60) * fwdDiff dx φ (i - 2) +
         (47 / 60) * fwdDiff dx φ (i - 1) + (9 / 20) * fwdDiff dx φ i -
         (1 / 20) * fwdDiff dx φ (i + 1) := by simp [hjWeno5PolyLeft]
+
 /-- Right-biased HJ-WENO5 quartic reconstruction polynomial on $\{i - 2, \dots, i + 2\}$. -/
 noncomputable def hjWeno5PolyRight (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ[X] :=
   let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -289,6 +327,7 @@ noncomputable def hjWeno5PolyRight (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ
     C (-(1 / 6) * d (i - 2) + 1 / 2 * d (i - 1) - 1 / 2 * d i + 1 / 6 * d (i + 1)) * s ^ 3 +
     C (1 / 24 * d (i - 2) - 1 / 6 * d (i - 1) + 1 / 4 * d i - 1 / 6 * d (i + 1) +
       1 / 24 * d (i + 2)) * s ^ 4
+
 lemma hjWeno5PolyRight_def (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     hjWeno5PolyRight dx φ i =
       let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -300,11 +339,13 @@ lemma hjWeno5PolyRight_def (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
         C (-(1 / 6) * d (i - 2) + 1 / 2 * d (i - 1) - 1 / 2 * d i + 1 / 6 * d (i + 1)) * s ^ 3 +
         C (1 / 24 * d (i - 2) - 1 / 6 * d (i - 1) + 1 / 4 * d i - 1 / 6 * d (i + 1) +
           1 / 24 * d (i + 2)) * s ^ 4 := rfl
+
 /-- `hjWeno5PolyRight` has polynomial degree at most `4`. -/
 theorem hjWeno5PolyRight_natDegree_le (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5PolyRight dx φ i).natDegree ≤ 4 := by
   dsimp only [hjWeno5PolyRight]; rw [fold_scaledX]
   exact natDegree_quartic_le (natDegree_scaled_le dx i) _ _ _ _ _
+
 /-- Exact cell-average reproduction of `hjWeno5PolyRight` on $j \in \{i - 2, \dots, i + 2\}$. -/
 theorem hjWeno5PolyRight_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i j : ℤ)
     (hj : i - 2 ≤ j ∧ j ≤ i + 2) :
@@ -316,6 +357,7 @@ theorem hjWeno5PolyRight_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) 
     · simp_rw [fold_scaledX]; rw [cellAvg_quarticScaled hdx]
       simp only [int_add_neg_two, int_add_neg_one, add_zero, Int.cast_neg, Int.cast_ofNat,
         Int.cast_zero, Int.cast_one]; ring
+
 /-- Uniqueness of `hjWeno5PolyRight` from its five stencil cell averages when `dx ≠ 0`. -/
 theorem hjWeno5PolyRight_unique {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i : ℤ) {p : ℝ[X]}
     (hp : p.natDegree ≤ 4) (havg : ∀ j : ℤ, i - 2 ≤ j ∧ j ≤ i + 2 →
@@ -324,6 +366,7 @@ theorem hjWeno5PolyRight_unique {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (
   eq_of_natDegree_le_of_cellAvg_eq hdx hp (hjWeno5PolyRight_natDegree_le dx φ i) (i - 2) fun r ↦ by
     have hr : i - 2 ≤ i - 2 + (r : ℤ) ∧ i - 2 + (r : ℤ) ≤ i + 2 := ⟨by omega, by omega⟩
     rw [havg _ hr, hjWeno5PolyRight_cellAvg hdx φ i _ hr]
+
 /-- Closed-form evaluation of `hjWeno5PolyRight` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5PolyRight_eval (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5PolyRight dx φ i).eval (uniformGridPoint dx i) =
@@ -342,6 +385,7 @@ private lemma cellAvg_sub3 {dx : ℝ} (hdx : dx ≠ 0) {φ : ℤ → ℝ} {i j r
     (1 / dx) * ∫ ξ in uniformGridPoint dx j..uniformGridPoint dx (j + 1),
       (C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2).eval ξ = fwdDiff dx φ j := by
   rcases hj with rfl | rfl | rfl <;> rw [cellAvg_quadraticScaled hdx] <;> assumption
+
 /-- Left-biased quadratic substencil polynomial `p_{k,1}^-` (`k : Fin 3`) on $\{i-3+k,\dots\}$. -/
 noncomputable def hjWeno5SubPolyLeft (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ[X] :=
   let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -353,6 +397,7 @@ noncomputable def hjWeno5SubPolyLeft (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (
       C (-d (i - 1) + d i) * s + C (1 / 2 * d (i - 2) - d (i - 1) + 1 / 2 * d i) * s ^ 2
   | 2 => C (1 / 3 * d (i - 1) + 5 / 6 * d i - 1 / 6 * d (i + 1)) +
       C (-d (i - 1) + d i) * s + C (1 / 2 * d (i - 1) - d i + 1 / 2 * d (i + 1)) * s ^ 2
+
 lemma hjWeno5SubPolyLeft_def (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     hjWeno5SubPolyLeft k dx φ i =
       let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -364,12 +409,14 @@ lemma hjWeno5SubPolyLeft_def (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ)
           C (-d (i - 1) + d i) * s + C (1 / 2 * d (i - 2) - d (i - 1) + 1 / 2 * d i) * s ^ 2
       | 2 => C (1 / 3 * d (i - 1) + 5 / 6 * d i - 1 / 6 * d (i + 1)) +
           C (-d (i - 1) + d i) * s + C (1 / 2 * d (i - 1) - d i + 1 / 2 * d (i + 1)) * s ^ 2 := rfl
+
 /-- Each left-biased substencil polynomial `hjWeno5SubPolyLeft k dx φ i` has degree at most `2`. -/
 theorem hjWeno5SubPolyLeft_natDegree_le (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft k dx φ i).natDegree ≤ 2 := by
   fin_cases k <;>
     · dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX]
       exact natDegree_quadratic_le (natDegree_scaled_le dx i) _ _ _
+
 /-- Exact cell-average reproduction of `hjWeno5SubPolyLeft k` on its three substencil cells. -/
 theorem hjWeno5SubPolyLeft_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ : ℤ → ℝ) (i j : ℤ)
     (hj : i - 3 + (k : ℤ) ≤ j ∧ j ≤ i - 1 + (k : ℤ)) :
@@ -388,6 +435,7 @@ theorem hjWeno5SubPolyLeft_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ :
       (by change i - 3 + (2 : ℤ) ≤ j ∧ j ≤ i - 1 + (2 : ℤ) at hj; omega)
       (by rw [int_add_neg_one]; push_cast; ring) (by rw [add_zero]; push_cast; ring)
       (by push_cast; ring)
+
 /-- Uniqueness of `hjWeno5SubPolyLeft k` from its three substencil cell averages when `dx ≠ 0`. -/
 theorem hjWeno5SubPolyLeft_unique {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ : ℤ → ℝ) (i : ℤ)
     {p : ℝ[X]} (hp : p.natDegree ≤ 2)
@@ -399,21 +447,25 @@ theorem hjWeno5SubPolyLeft_unique {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ : 
       have hr : i - 3 + (k : ℤ) ≤ i - 3 + (k : ℤ) + (r : ℤ) ∧
           i - 3 + (k : ℤ) + (r : ℤ) ≤ i - 1 + (k : ℤ) := ⟨by omega, by omega⟩
       rw [havg _ hr, hjWeno5SubPolyLeft_cellAvg hdx k φ i _ hr]
+
 /-- Closed-form evaluation of `hjWeno5SubPolyLeft 0` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5SubPolyLeft_eval_zero (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 0 dx φ i).eval (uniformGridPoint dx i) =
       (1 / 3) * fwdDiff dx φ (i - 3) - (7 / 6) * fwdDiff dx φ (i - 2) +
         (11 / 6) * fwdDiff dx φ (i - 1) := by simp [hjWeno5SubPolyLeft]
+
 /-- Closed-form evaluation of `hjWeno5SubPolyLeft 1` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5SubPolyLeft_eval_one (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 1 dx φ i).eval (uniformGridPoint dx i) =
       -(1 / 6) * fwdDiff dx φ (i - 2) + (5 / 6) * fwdDiff dx φ (i - 1) +
         (1 / 3) * fwdDiff dx φ i := by simp [hjWeno5SubPolyLeft]
+
 /-- Closed-form evaluation of `hjWeno5SubPolyLeft 2` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5SubPolyLeft_eval_two (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 2 dx φ i).eval (uniformGridPoint dx i) =
       (1 / 3) * fwdDiff dx φ (i - 1) + (5 / 6) * fwdDiff dx φ i -
         (1 / 6) * fwdDiff dx φ (i + 1) := by simp [hjWeno5SubPolyLeft]
+
 /-- Right-biased quadratic substencil polynomial `p_{k,1}^+` (`k : Fin 3`) on $\{i-2+k,\dots\}$. -/
 noncomputable def hjWeno5SubPolyRight (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ[X] :=
   let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -423,6 +475,7 @@ noncomputable def hjWeno5SubPolyRight (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) 
   | 2 => C (11 / 6 * d i - 7 / 6 * d (i + 1) + 1 / 3 * d (i + 2)) +
       C (-2 * d i + 3 * d (i + 1) - d (i + 2)) * s +
       C (1 / 2 * d i - d (i + 1) + 1 / 2 * d (i + 2)) * s ^ 2
+
 lemma hjWeno5SubPolyRight_def (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     hjWeno5SubPolyRight k dx φ i =
       let s := C (1 / dx) * (X - C (uniformGridPoint dx i)); let d := fwdDiff dx φ
@@ -432,6 +485,7 @@ lemma hjWeno5SubPolyRight_def (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ
       | 2 => C (11 / 6 * d i - 7 / 6 * d (i + 1) + 1 / 3 * d (i + 2)) +
           C (-2 * d i + 3 * d (i + 1) - d (i + 2)) * s +
           C (1 / 2 * d i - d (i + 1) + 1 / 2 * d (i + 2)) * s ^ 2 := rfl
+
 /-- Each right-biased substencil polynomial `hjWeno5SubPolyRight k` has degree at most `2`. -/
 theorem hjWeno5SubPolyRight_natDegree_le (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyRight k dx φ i).natDegree ≤ 2 := by
@@ -440,6 +494,7 @@ theorem hjWeno5SubPolyRight_natDegree_le (k : Fin 3) (dx : ℝ) (φ : ℤ → �
   · exact hjWeno5SubPolyLeft_natDegree_le 2 dx φ i
   · dsimp only [hjWeno5SubPolyRight]; rw [fold_scaledX]
     exact natDegree_quadratic_le (natDegree_scaled_le dx i) _ _ _
+
 /-- Exact cell-average reproduction of `hjWeno5SubPolyRight k` on its three substencil cells. -/
 theorem hjWeno5SubPolyRight_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ : ℤ → ℝ) (i j : ℤ)
     (hj : i - 2 + (k : ℤ) ≤ j ∧ j ≤ i + (k : ℤ)) :
@@ -454,6 +509,7 @@ theorem hjWeno5SubPolyRight_cellAvg {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ 
     refine cellAvg_sub3 hdx (r₀ := 0) (r₁ := 1) (r₂ := 2)
       (by change i - 2 + (2 : ℤ) ≤ j ∧ j ≤ i + (2 : ℤ) at hj; omega)
       (by rw [add_zero]; push_cast; ring) (by push_cast; ring) (by push_cast; ring)
+
 /-- Uniqueness of `hjWeno5SubPolyRight k` from its three substencil cell averages when `dx ≠ 0`. -/
 theorem hjWeno5SubPolyRight_unique {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ : ℤ → ℝ) (i : ℤ)
     {p : ℝ[X]} (hp : p.natDegree ≤ 2)
@@ -465,21 +521,25 @@ theorem hjWeno5SubPolyRight_unique {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ :
       have hr : i - 2 + (k : ℤ) ≤ i - 2 + (k : ℤ) + (r : ℤ) ∧
           i - 2 + (k : ℤ) + (r : ℤ) ≤ i + (k : ℤ) := ⟨by omega, by omega⟩
       rw [havg _ hr, hjWeno5SubPolyRight_cellAvg hdx k φ i _ hr]
+
 /-- Closed-form evaluation of `hjWeno5SubPolyRight 0` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5SubPolyRight_eval_zero (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyRight 0 dx φ i).eval (uniformGridPoint dx i) =
       -(1 / 6) * fwdDiff dx φ (i - 2) + (5 / 6) * fwdDiff dx φ (i - 1) +
         (1 / 3) * fwdDiff dx φ i := hjWeno5SubPolyLeft_eval_one dx φ i
+
 /-- Closed-form evaluation of `hjWeno5SubPolyRight 1` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5SubPolyRight_eval_one (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyRight 1 dx φ i).eval (uniformGridPoint dx i) =
       (1 / 3) * fwdDiff dx φ (i - 1) + (5 / 6) * fwdDiff dx φ i -
         (1 / 6) * fwdDiff dx φ (i + 1) := hjWeno5SubPolyLeft_eval_two dx φ i
+
 /-- Closed-form evaluation of `hjWeno5SubPolyRight 2` at `uniformGridPoint dx i`. -/
 @[simp, grind =] theorem hjWeno5SubPolyRight_eval_two (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyRight 2 dx φ i).eval (uniformGridPoint dx i) =
       (11 / 6) * fwdDiff dx φ i - (7 / 6) * fwdDiff dx φ (i + 1) +
         (1 / 3) * fwdDiff dx φ (i + 2) := by simp [hjWeno5SubPolyRight]
+
 /-- Canonical quadratic monomial expansion $p_k(X) = a_i^k + b_i^k X + c_i^k X^2$. -/
 theorem hjWeno5SubPolyLeft_eq_quadratic (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     hjWeno5SubPolyLeft k dx φ i = C ((hjWeno5SubPolyLeft k dx φ i).coeff 0) +
@@ -491,9 +551,11 @@ theorem hjWeno5SubPolyLeft_eq_quadratic (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ
   · simp
   · simp
   · rw [coeff_eq_zero_of_natDegree_lt (by omega)]; simp [pow_two, coeff_X]
+
 private lemma coeff_C_quadratic (α₀ α₁ α₂ : ℝ) :
     (C α₀ + C α₁ * X + C α₂ * X ^ 2).coeff 1 = α₁ ∧
       (C α₀ + C α₁ * X + C α₂ * X ^ 2).coeff 2 = α₂ := ⟨by simp [pow_two], by simp⟩
+
 private lemma quadraticScaled_eq_monomials (dx : ℝ) (i : ℤ) (a₀ a₁ a₂ : ℝ) :
     C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2 =
       C (a₀ - a₁ * (1 / dx) * uniformGridPoint dx i +
@@ -501,22 +563,30 @@ private lemma quadraticScaled_eq_monomials (dx : ℝ) (i : ℤ) (a₀ a₁ a₂ 
         C (a₁ * (1 / dx) - 2 * a₂ * (1 / dx) ^ 2 * uniformGridPoint dx i) * X +
         C (a₂ * (1 / dx) ^ 2) * X ^ 2 := by
   simp only [scaledX, map_add, map_sub, map_mul, map_pow, map_ofNat]; ring
+
 private lemma coeff_one_quadraticScaled (dx : ℝ) (i : ℤ) (a₀ a₁ a₂ : ℝ) :
     (C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2).coeff 1 =
       a₁ * (1 / dx) - 2 * a₂ * (1 / dx) ^ 2 * uniformGridPoint dx i := by
   rw [quadraticScaled_eq_monomials, (coeff_C_quadratic _ _ _).1]
+
 private lemma coeff_two_quadraticScaled (dx : ℝ) (i : ℤ) (a₀ a₁ a₂ : ℝ) :
     (C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2).coeff 2 = a₂ * (1 / dx) ^ 2 := by
   rw [quadraticScaled_eq_monomials, (coeff_C_quadratic _ _ _).2]
+
 private lemma int_sub_three_succ (i : ℤ) : i - 3 + 1 = i - 2 := by omega
+
 private lemma int_sub_two_succ (i : ℤ) : i - 2 + 1 = i - 1 := by omega
+
 private lemma int_sub_one_succ (i : ℤ) : i - 1 + 1 = i := by omega
+
 private lemma int_add_one_succ (i : ℤ) : i + 1 + 1 = i + 2 := by omega
+
 private lemma eq_div_six_cube {dx a b : ℝ} (h0 : dx = 0 → a = 0)
     (hne : dx ≠ 0 → a = b / (6 * dx ^ 3)) : a = b / (6 * dx ^ 3) := by
   rcases eq_or_ne dx 0 with rfl | hdx
   · simp [h0 rfl]
   · exact hne hdx
+
 /-- Exact linear monomial coefficient $b_i^0 = [X]\,p_{0,1}^-(X)$ of `hjWeno5SubPolyLeft 0`. -/
 theorem hjWeno5SubPolyLeft_coeff_one_zero (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 0 dx φ i).coeff 1 =
@@ -528,6 +598,7 @@ theorem hjWeno5SubPolyLeft_coeff_one_zero (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ
   refine eq_div_six_cube (fun h ↦ by simp [h]) fun hdx ↦ ?_
   simp only [fwdDiff_def, int_sub_three_succ, int_sub_two_succ, int_sub_one_succ]
   field_simp [hdx]; ring
+
 /-- Exact linear monomial coefficient $b_i^1 = [X]\,p_{1,1}^-(X)$ of `hjWeno5SubPolyLeft 1`. -/
 theorem hjWeno5SubPolyLeft_coeff_one_one (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 1 dx φ i).coeff 1 =
@@ -538,6 +609,7 @@ theorem hjWeno5SubPolyLeft_coeff_one_one (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ)
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, coeff_one_quadraticScaled]
   refine eq_div_six_cube (fun h ↦ by simp [h]) fun hdx ↦ ?_
   simp only [fwdDiff_def, int_sub_two_succ, int_sub_one_succ]; field_simp [hdx]; ring
+
 /-- Exact linear monomial coefficient $b_i^2 = [X]\,p_{2,1}^-(X)$ of `hjWeno5SubPolyLeft 2`. -/
 theorem hjWeno5SubPolyLeft_coeff_one_two (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 2 dx φ i).coeff 1 =
@@ -548,6 +620,7 @@ theorem hjWeno5SubPolyLeft_coeff_one_two (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ)
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, coeff_one_quadraticScaled]
   refine eq_div_six_cube (fun h ↦ by simp [h]) fun hdx ↦ ?_
   simp only [fwdDiff_def, int_sub_one_succ, int_add_one_succ]; field_simp [hdx]; ring
+
 /-- Exact quadratic monomial coefficient $c_i^0 = [X^2]\,p_{0,1}^-(X)$ of `hjWeno5SubPolyLeft 0`. -/
 theorem hjWeno5SubPolyLeft_coeff_two_zero (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 0 dx φ i).coeff 2 =
@@ -556,6 +629,7 @@ theorem hjWeno5SubPolyLeft_coeff_two_zero (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ
   refine eq_div_six_cube (fun h ↦ by simp [h]) fun hdx ↦ ?_
   simp only [fwdDiff_def, int_sub_three_succ, int_sub_two_succ, int_sub_one_succ]
   field_simp [hdx]; ring
+
 /-- Exact quadratic monomial coefficient $c_i^1 = [X^2]\,p_{1,1}^-(X)$ of `hjWeno5SubPolyLeft 1`. -/
 theorem hjWeno5SubPolyLeft_coeff_two_one (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 1 dx φ i).coeff 2 =
@@ -563,6 +637,7 @@ theorem hjWeno5SubPolyLeft_coeff_two_one (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ)
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, coeff_two_quadraticScaled]
   refine eq_div_six_cube (fun h ↦ by simp [h]) fun hdx ↦ ?_
   simp only [fwdDiff_def, int_sub_two_succ, int_sub_one_succ]; field_simp [hdx]; ring
+
 /-- Exact quadratic monomial coefficient $c_i^2 = [X^2]\,p_{2,1}^-(X)$ of `hjWeno5SubPolyLeft 2`. -/
 theorem hjWeno5SubPolyLeft_coeff_two_two (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyLeft 2 dx φ i).coeff 2 =
@@ -570,12 +645,14 @@ theorem hjWeno5SubPolyLeft_coeff_two_two (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ)
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, coeff_two_quadraticScaled]
   refine eq_div_six_cube (fun h ↦ by simp [h]) fun hdx ↦ ?_
   simp only [fwdDiff_def, int_sub_one_succ, int_add_one_succ]; field_simp [hdx]; ring
+
 private lemma deriv_eval_quadraticScaled {dx : ℝ} (hdx : dx ≠ 0) (i : ℤ) (t a₀ a₁ a₂ : ℝ) :
     (C a₀ + C a₁ * scaledX dx i + C a₂ * scaledX dx i ^ 2).derivative.eval
         (uniformGridPoint dx i + t * dx) = (a₁ + 2 * a₂ * t) / dx := by
   rw [quadraticScaled_eq_monomials]
   simp only [derivative_add, derivative_C_mul_X, derivative_C_mul_X_pow, derivative_C, zero_add]
   norm_num; field_simp [hdx]; ring
+
 /-- Grid-origin invariance of the derivative of `hjWeno5SubPolyLeft`: for `dx ≠ 0`,
 $p_{k,1}^{-\prime}(x_i + s\,\Delta x)$ depends solely on `(s, dx)` and `m ↦ φ (i + m)`. -/
 theorem hjWeno5SubPolyLeft_deriv_shift {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (φ : ℤ → ℝ)
@@ -590,6 +667,7 @@ theorem hjWeno5SubPolyLeft_deriv_shift {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) (
       rw [fold_scaledX, fold_scaledX, deriv_eval_quadraticScaled hdx,
         deriv_eval_quadraticScaled hdx]
       simp only [zero_sub, zero_add, hshift, add_zero, ← sub_eq_add_neg]
+
 /-- Explicit shifted-derivative formula for `hjWeno5SubPolyLeft 0` at $x_i + s\,\Delta x$. -/
 theorem hjWeno5SubPolyLeft_deriv_shift_zero {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i : ℤ) (s : ℝ) :
     (hjWeno5SubPolyLeft 0 dx φ i).derivative.eval (uniformGridPoint dx i + s * dx) =
@@ -598,6 +676,7 @@ theorem hjWeno5SubPolyLeft_deriv_shift_zero {dx : ℝ} (hdx : dx ≠ 0) (φ : �
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, deriv_eval_quadraticScaled hdx]
   simp only [fwdDiff_def, int_sub_three_succ, int_sub_two_succ, int_sub_one_succ]
   field_simp [hdx]; ring
+
 /-- Explicit shifted-derivative formula for `hjWeno5SubPolyLeft 1` at $x_i + s\,\Delta x$. -/
 theorem hjWeno5SubPolyLeft_deriv_shift_one {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i : ℤ) (s : ℝ) :
     (hjWeno5SubPolyLeft 1 dx φ i).derivative.eval (uniformGridPoint dx i + s * dx) =
@@ -605,6 +684,7 @@ theorem hjWeno5SubPolyLeft_deriv_shift_one {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ
         s * (-φ (i - 2) + 3 * φ (i - 1) - 3 * φ i + φ (i + 1))) / dx ^ 2 := by
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, deriv_eval_quadraticScaled hdx]
   simp only [fwdDiff_def, int_sub_two_succ, int_sub_one_succ]; field_simp [hdx]; ring
+
 /-- Explicit shifted-derivative formula for `hjWeno5SubPolyLeft 2` at $x_i + s\,\Delta x$. -/
 theorem hjWeno5SubPolyLeft_deriv_shift_two {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ → ℝ) (i : ℤ) (s : ℝ) :
     (hjWeno5SubPolyLeft 2 dx φ i).derivative.eval (uniformGridPoint dx i + s * dx) =
@@ -612,19 +692,24 @@ theorem hjWeno5SubPolyLeft_deriv_shift_two {dx : ℝ} (hdx : dx ≠ 0) (φ : ℤ
         s * (-φ (i - 1) + 3 * φ i - 3 * φ (i + 1) + φ (i + 2))) / dx ^ 2 := by
   dsimp only [hjWeno5SubPolyLeft]; rw [fold_scaledX, deriv_eval_quadraticScaled hdx]
   simp only [fwdDiff_def, int_sub_one_succ, int_add_one_succ]; field_simp [hdx]; ring
+
 private lemma fwdDiff_mirror (dx : ℝ) (φ : ℤ → ℝ) (i j : ℤ) :
     fwdDiff dx (fun m ↦ -φ (2 * i - m)) j = fwdDiff dx φ (2 * i - j - 1) := by
   simp only [fwdDiff_def]
   rw [show 2 * i - (j + 1) = 2 * i - j - 1 by omega, show 2 * i - j - 1 + 1 = 2 * i - j by omega]
   ring
+
 private lemma mirror_sub (i k : ℤ) : 2 * i - (i - k) - 1 = i + k - 1 := by omega
+
 private lemma mirror_add (i k : ℤ) : 2 * i - (i + k) - 1 = i - k - 1 := by omega
+
 /-- Mirror symmetry between `hjWeno5PolyRight` and `hjWeno5PolyLeft`. -/
 theorem hjWeno5PolyRight_eval_mirror (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5PolyRight dx φ i).eval (uniformGridPoint dx i) =
       (hjWeno5PolyLeft dx (fun j ↦ -φ (2 * i - j)) i).eval (uniformGridPoint dx i) := by
   rw [hjWeno5PolyRight_eval, hjWeno5PolyLeft_eval]; simp only [fwdDiff_mirror, mirror_sub,
     mirror_add, show 2 * i - i - 1 = i - 1 by omega]; ring_nf
+
 /-- Mirror symmetry between `hjWeno5SubPolyRight k` and `hjWeno5SubPolyLeft k.rev`. -/
 theorem hjWeno5SubPolyRight_eval_mirror (k : Fin 3) (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     (hjWeno5SubPolyRight k dx φ i).eval (uniformGridPoint dx i) =
@@ -646,23 +731,31 @@ section Weno5WeightsAndExactness
 /-- Ideal right-biased fifth-order WENO5 linear weights $(3/10, 3/5, 1/10)$ on `Fin 3`,
 defined as the index reversal `k ↦ hjWeno5LinearWeights k.rev` of `hjWeno5LinearWeights`. -/
 noncomputable def hjWeno5LinearWeightsRight (k : Fin 3) : ℝ := hjWeno5LinearWeights k.rev
+
 theorem hjWeno5LinearWeightsRight_def (k : Fin 3) :
     hjWeno5LinearWeightsRight k = hjWeno5LinearWeights k.rev := rfl
+
 lemma hjWeno5LinearWeightsRight_apply (k : Fin 3) :
     hjWeno5LinearWeightsRight k = hjWeno5LinearWeights k.rev := rfl
+
 @[simp, grind =] lemma hjWeno5LinearWeightsRight_zero :
     hjWeno5LinearWeightsRight 0 = 3 / 10 := rfl
+
 @[simp, grind =] lemma hjWeno5LinearWeightsRight_one :
     hjWeno5LinearWeightsRight 1 = 3 / 5 := rfl
+
 @[simp, grind =] lemma hjWeno5LinearWeightsRight_two :
     hjWeno5LinearWeightsRight 2 = 1 / 10 := rfl
+
 /-- Partition of unity for `hjWeno5LinearWeightsRight`. -/
 @[simp, grind =] theorem sum_hjWeno5LinearWeightsRight_eq_one :
     ∑ k : Fin 3, hjWeno5LinearWeightsRight k = 1 := by
   rw [Fin.sum_univ_three]; norm_num
+
 /-- Strict positivity of every component of `hjWeno5LinearWeightsRight`. -/
 theorem hjWeno5LinearWeightsRight_pos (k : Fin 3) : 0 < hjWeno5LinearWeightsRight k :=
   hjWeno5LinearWeights_pos k.rev
+
 /-- Linear-weight combination of left substencils reproduces `(hjWeno5PolyLeft dx φ i).eval`. -/
 theorem sum_hjWeno5LinearWeights_mul_subPolyLeft_eval (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     ∑ k : Fin 3, hjWeno5LinearWeights k *
@@ -672,6 +765,7 @@ theorem sum_hjWeno5LinearWeights_mul_subPolyLeft_eval (dx : ℝ) (φ : ℤ → �
     hjWeno5LinearWeights_two,
     hjWeno5SubPolyLeft_eval_zero, hjWeno5SubPolyLeft_eval_one, hjWeno5SubPolyLeft_eval_two,
     hjWeno5PolyLeft_eval]; ring
+
 /-- Linear-weight combination of right substencils reproduces `(hjWeno5PolyRight dx φ i).eval`. -/
 theorem sum_hjWeno5LinearWeightsRight_mul_subPolyRight_eval (dx : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
     ∑ k : Fin 3, hjWeno5LinearWeightsRight k *
@@ -680,6 +774,7 @@ theorem sum_hjWeno5LinearWeightsRight_mul_subPolyRight_eval (dx : ℝ) (φ : ℤ
   rw [Fin.sum_univ_three, hjWeno5LinearWeightsRight_zero, hjWeno5LinearWeightsRight_one,
     hjWeno5LinearWeightsRight_two, hjWeno5SubPolyRight_eval_zero, hjWeno5SubPolyRight_eval_one,
     hjWeno5SubPolyRight_eval_two, hjWeno5PolyRight_eval]; ring
+
 /-- Exact third-order derivative reproduction for `hjWeno5SubPolyLeft` on cubics (`dx ≠ 0`). -/
 theorem hjWeno5SubPolyLeft_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) {f : ℝ[X]}
     (hf : f.natDegree ≤ 3) (i : ℤ) :
@@ -688,6 +783,7 @@ theorem hjWeno5SubPolyLeft_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 
   congrArg (Polynomial.eval (uniformGridPoint dx i))
     (hjWeno5SubPolyLeft_unique hdx k _ i ((Polynomial.natDegree_derivative_le f).trans (by omega))
       fun j _ ↦ cellAvg_derivative_eq_fwdDiff dx f j).symm
+
 /-- Exact fifth-order derivative reproduction for `hjWeno5PolyLeft` on quintics (`dx ≠ 0`). -/
 theorem hjWeno5PolyLeft_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) {f : ℝ[X]}
     (hf : f.natDegree ≤ 5) (i : ℤ) :
@@ -696,6 +792,7 @@ theorem hjWeno5PolyLeft_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) {f : ℝ[X]}
   congrArg (Polynomial.eval (uniformGridPoint dx i))
     (hjWeno5PolyLeft_unique hdx _ i ((Polynomial.natDegree_derivative_le f).trans (by omega))
       fun j _ ↦ cellAvg_derivative_eq_fwdDiff dx f j).symm
+
 /-- Exact third-order derivative reproduction for `hjWeno5SubPolyRight` on cubics (`dx ≠ 0`). -/
 theorem hjWeno5SubPolyRight_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) (k : Fin 3) {f : ℝ[X]}
     (hf : f.natDegree ≤ 3) (i : ℤ) :
@@ -704,6 +801,7 @@ theorem hjWeno5SubPolyRight_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) (k : Fin
   congrArg (Polynomial.eval (uniformGridPoint dx i))
     (hjWeno5SubPolyRight_unique hdx k _ i ((Polynomial.natDegree_derivative_le f).trans (by omega))
       fun j _ ↦ cellAvg_derivative_eq_fwdDiff dx f j).symm
+
 /-- Exact fifth-order derivative reproduction for `hjWeno5PolyRight` on quintics (`dx ≠ 0`). -/
 theorem hjWeno5PolyRight_eval_poly_exact {dx : ℝ} (hdx : dx ≠ 0) {f : ℝ[X]}
     (hf : f.natDegree ≤ 5) (i : ℤ) :
@@ -719,12 +817,14 @@ theorem sum_wenoRawWeight_pos_of_add_pos {r : ℕ} (hr : 0 < r) {ε : ℝ} {d β
     (hd : ∀ k, 0 < d k) (hβ : ∀ k, 0 < ε + β k) :
     0 < ∑ k : Fin r, wenoRawWeight ε (d k) (β k) :=
   Finset.sum_pos (fun k _ ↦ div_pos (hd k) (sq_pos_of_pos (hβ k))) ⟨⟨0, hr⟩, Finset.mem_univ _⟩
+
 /-- Strict positivity of `wenoWeights ε d β k` whenever `∀ l, 0 < d l` and `∀ l, 0 < ε + β l`. -/
 theorem wenoWeights_pos_of_add_pos {r : ℕ} {ε : ℝ} {d β : Fin r → ℝ}
     (hd : ∀ l, 0 < d l) (hβ : ∀ l, 0 < ε + β l) (k : Fin r) :
     0 < wenoWeights ε d β k :=
   div_pos (div_pos (hd k) (sq_pos_of_pos (hβ k)))
     (Finset.sum_pos (fun l _ ↦ div_pos (hd l) (sq_pos_of_pos (hβ l))) ⟨k, Finset.mem_univ k⟩)
+
 /-- Partition of unity `∑ k, wenoWeights ε d β k = 1` whenever `0 < r`, `∀ l, 0 < d l`, and
 `∀ l, 0 < ε + β l`. -/
 theorem sum_wenoWeights_eq_one_of_add_pos {r : ℕ} (hr : 0 < r) {ε : ℝ} {d β : Fin r → ℝ}
@@ -732,6 +832,7 @@ theorem sum_wenoWeights_eq_one_of_add_pos {r : ℕ} (hr : 0 < r) {ε : ℝ} {d �
     ∑ k : Fin r, wenoWeights ε d β k = 1 := by
   simp only [wenoWeights_apply, ← Finset.sum_div]
   exact div_self (sum_wenoRawWeight_pos_of_add_pos hr hd hβ).ne'
+
 /-- Strict upper bound `wenoWeights ε d β k < 1` whenever `1 < r`, `∀ l, 0 < d l`, and
 `∀ l, 0 < ε + β l`. -/
 theorem wenoWeights_lt_one_of_add_pos {r : ℕ} (hr : 1 < r) {ε : ℝ} {d β : Fin r → ℝ}
@@ -749,6 +850,7 @@ theorem wenoWeights_lt_one_of_add_pos {r : ℕ} (hr : 1 < r) {ε : ℝ} {d β : 
     Finset.sum_pos (fun m _ ↦ wenoWeights_pos_of_add_pos hd hβ m)
       ⟨l, Finset.mem_erase.mpr ⟨hlk, Finset.mem_univ l⟩⟩
   linarith
+
 /-- Quantitative linear-weight convergence bound for `r`-stencil WENO nonlinear weights: if
 `∀ l, 0 < d l`, `∑ l, d l = 1`, `0 < B₀`, `0 ≤ δ ≤ 1 / 2`, and `∀ l, |ε + β l - B₀| ≤ δ * B₀`,
 then `|wenoWeights ε d β k - d k| ≤ 16 * d k * δ` uniformly for all `ε` (both `ε = 0` and
@@ -798,13 +900,16 @@ section HjLaxFriedrichs
 $\widehat{H}(u^+, u^-) = H\bigl((u^+ + u^-)/2\bigr) - \alpha\,(u^+ - u^-)/2$. -/
 noncomputable def hjLaxFriedrichsHamiltonian (H : ℝ → ℝ) (α uPos uNeg : ℝ) : ℝ :=
   H ((uPos + uNeg) / 2) - α * ((uPos - uNeg) / 2)
+
 lemma hjLaxFriedrichsHamiltonian_def (H : ℝ → ℝ) (α uPos uNeg : ℝ) :
     hjLaxFriedrichsHamiltonian H α uPos uNeg =
       H ((uPos + uNeg) / 2) - α * ((uPos - uNeg) / 2) := rfl
+
 /-- Consistency of `hjLaxFriedrichsHamiltonian`: $\widehat{H}(u, u) = H(u)$. -/
 @[simp, grind =] theorem hjLaxFriedrichsHamiltonian_consistent (H : ℝ → ℝ) (α u : ℝ) :
     hjLaxFriedrichsHamiltonian H α u u = H u := by
   rw [hjLaxFriedrichsHamiltonian_def, show (u + u) / 2 = u by ring]; ring
+
 /-- Antitonicity of `hjLaxFriedrichsHamiltonian` in `uPos` whenever `H` is `α`-Lipschitz. -/
 theorem hjLaxFriedrichsHamiltonian_antitone_pos {H : ℝ → ℝ} {α : ℝ}
     (hLip : ∀ u v, |H u - H v| ≤ α * |u - v|) (uNeg : ℝ) :
@@ -816,6 +921,7 @@ theorem hjLaxFriedrichsHamiltonian_antitone_pos {H : ℝ → ℝ} {α : ℝ}
     rw [show (u₂ + uNeg) / 2 - (u₁ + uNeg) / 2 = (u₂ - u₁) / 2 by ring]
     exact abs_of_nonneg (by linarith)
   rw [habs] at h2; linarith
+
 /-- Monotonicity of `hjLaxFriedrichsHamiltonian` in `uNeg` whenever `H` is `α`-Lipschitz. -/
 theorem hjLaxFriedrichsHamiltonian_monotone_neg {H : ℝ → ℝ} {α : ℝ}
     (hLip : ∀ u v, |H u - H v| ≤ α * |u - v|) (uPos : ℝ) :
@@ -827,6 +933,7 @@ theorem hjLaxFriedrichsHamiltonian_monotone_neg {H : ℝ → ℝ} {α : ℝ}
     rw [show (uPos + v₁) / 2 - (uPos + v₂) / 2 = -((v₂ - v₁) / 2) by ring, abs_neg]
     exact abs_of_nonneg (by linarith)
   rw [habs] at h2; linarith
+
 /-- Joint Lipschitz continuity of `hjLaxFriedrichsHamiltonian` in `(uPos, uNeg)`. -/
 theorem abs_hjLaxFriedrichsHamiltonian_sub_le {H : ℝ → ℝ} {L α : ℝ}
     (hLip : ∀ u v, |H u - H v| ≤ L * |u - v|) (uPos₁ uNeg₁ uPos₂ uNeg₂ : ℝ) :
@@ -851,6 +958,7 @@ theorem abs_hjLaxFriedrichsHamiltonian_sub_le {H : ℝ → ℝ} {L α : ℝ}
         (α / 2) * ((uPos₁ - uPos₂) - (uNeg₁ - uNeg₂)) := by
     simp only [hjLaxFriedrichsHamiltonian_def]; ring
   rw [hdec]; exact (abs_sub _ _).trans ((add_le_add hH hα).trans_eq (by ring))
+
 /-- 2D Lax–Friedrichs numerical Hamiltonian
 $\widehat{H}(u_x^+, u_x^-, u_y^+, u_y^-) = H((u_x^+ + u_x^-)/2, (u_y^+ + u_y^-)/2)
 - \alpha_x (u_x^+ - u_x^-)/2 - \alpha_y (u_y^+ - u_y^-)/2$. -/
@@ -858,15 +966,18 @@ noncomputable def hjLaxFriedrichsHamiltonian2D (H : ℝ → ℝ → ℝ)
     (αx αy uxPos uxNeg uyPos uyNeg : ℝ) : ℝ :=
   H ((uxPos + uxNeg) / 2) ((uyPos + uyNeg) / 2) -
     αx * ((uxPos - uxNeg) / 2) - αy * ((uyPos - uyNeg) / 2)
+
 lemma hjLaxFriedrichsHamiltonian2D_def (H : ℝ → ℝ → ℝ) (αx αy uxPos uxNeg uyPos uyNeg : ℝ) :
     hjLaxFriedrichsHamiltonian2D H αx αy uxPos uxNeg uyPos uyNeg =
       H ((uxPos + uxNeg) / 2) ((uyPos + uyNeg) / 2) -
         αx * ((uxPos - uxNeg) / 2) - αy * ((uyPos - uyNeg) / 2) := rfl
+
 /-- Consistency of `hjLaxFriedrichsHamiltonian2D`. -/
 @[simp, grind =] theorem hjLaxFriedrichsHamiltonian2D_consistent (H : ℝ → ℝ → ℝ)
     (αx αy ux uy : ℝ) : hjLaxFriedrichsHamiltonian2D H αx αy ux ux uy uy = H ux uy := by
   rw [hjLaxFriedrichsHamiltonian2D_def, show (ux + ux) / 2 = ux by ring,
     show (uy + uy) / 2 = uy by ring]; ring
+
 /-- Antitonicity of `hjLaxFriedrichsHamiltonian2D` in `uxPos`. -/
 theorem hjLaxFriedrichsHamiltonian2D_antitone_uxPos {H : ℝ → ℝ → ℝ} {αx : ℝ}
     (hLipx : ∀ u₁ u₂ v, |H u₁ v - H u₂ v| ≤ αx * |u₁ - u₂|) (αy uxNeg uyPos uyNeg : ℝ) :
@@ -875,6 +986,7 @@ theorem hjLaxFriedrichsHamiltonian2D_antitone_uxPos {H : ℝ → ℝ → ℝ} {�
     have h := hjLaxFriedrichsHamiltonian_antitone_pos (H := fun ux ↦ H ux ((uyPos + uyNeg) / 2))
       (fun a b ↦ hLipx a b _) uxNeg hu
     dsimp only [hjLaxFriedrichsHamiltonian2D, hjLaxFriedrichsHamiltonian] at h ⊢; linarith
+
 /-- Monotonicity of `hjLaxFriedrichsHamiltonian2D` in `uxNeg`. -/
 theorem hjLaxFriedrichsHamiltonian2D_monotone_uxNeg {H : ℝ → ℝ → ℝ} {αx : ℝ}
     (hLipx : ∀ u₁ u₂ v, |H u₁ v - H u₂ v| ≤ αx * |u₁ - u₂|) (αy uxPos uyPos uyNeg : ℝ) :
@@ -883,6 +995,7 @@ theorem hjLaxFriedrichsHamiltonian2D_monotone_uxNeg {H : ℝ → ℝ → ℝ} {�
     have h := hjLaxFriedrichsHamiltonian_monotone_neg (H := fun ux ↦ H ux ((uyPos + uyNeg) / 2))
       (fun a b ↦ hLipx a b _) uxPos hu
     dsimp only [hjLaxFriedrichsHamiltonian2D, hjLaxFriedrichsHamiltonian] at h ⊢; linarith
+
 /-- Antitonicity of `hjLaxFriedrichsHamiltonian2D` in `uyPos`. -/
 theorem hjLaxFriedrichsHamiltonian2D_antitone_uyPos {H : ℝ → ℝ → ℝ} {αy : ℝ}
     (hLipy : ∀ u v₁ v₂, |H u v₁ - H u v₂| ≤ αy * |v₁ - v₂|) (αx uxPos uxNeg uyNeg : ℝ) :
@@ -891,6 +1004,7 @@ theorem hjLaxFriedrichsHamiltonian2D_antitone_uyPos {H : ℝ → ℝ → ℝ} {�
     have h := hjLaxFriedrichsHamiltonian_antitone_pos (H := fun uy ↦ H ((uxPos + uxNeg) / 2) uy)
       (fun a b ↦ hLipy _ a b) uyNeg hv
     dsimp only [hjLaxFriedrichsHamiltonian2D, hjLaxFriedrichsHamiltonian] at h ⊢; linarith
+
 /-- Monotonicity of `hjLaxFriedrichsHamiltonian2D` in `uyNeg`. -/
 theorem hjLaxFriedrichsHamiltonian2D_monotone_uyNeg {H : ℝ → ℝ → ℝ} {αy : ℝ}
     (hLipy : ∀ u v₁ v₂, |H u v₁ - H u v₂| ≤ αy * |v₁ - v₂|) (αx uxPos uxNeg uyPos : ℝ) :
@@ -899,6 +1013,7 @@ theorem hjLaxFriedrichsHamiltonian2D_monotone_uyNeg {H : ℝ → ℝ → ℝ} {�
     have h := hjLaxFriedrichsHamiltonian_monotone_neg (H := fun uy ↦ H ((uxPos + uxNeg) / 2) uy)
       (fun a b ↦ hLipy _ a b) uyPos hv
     dsimp only [hjLaxFriedrichsHamiltonian2D, hjLaxFriedrichsHamiltonian] at h ⊢; linarith
+
 /-- Joint Lipschitz continuity of `hjLaxFriedrichsHamiltonian2D` in all four arguments. -/
 theorem abs_hjLaxFriedrichsHamiltonian2D_sub_le {H : ℝ → ℝ → ℝ} {Lx Ly αx αy : ℝ}
     (hLipx : ∀ u₁ u₂ v, |H u₁ v - H u₂ v| ≤ Lx * |u₁ - u₂|)
@@ -918,6 +1033,7 @@ theorem abs_hjLaxFriedrichsHamiltonian2D_sub_le {H : ℝ → ℝ → ℝ} {Lx Ly
   exact (abs_add_le _ _).trans (add_le_add
     (abs_hjLaxFriedrichsHamiltonian_sub_le (fun a b ↦ hLipx a b _) uxP₁ uxN₁ uxP₂ uxN₂)
     (abs_hjLaxFriedrichsHamiltonian_sub_le (fun a b ↦ hLipy _ a b) uyP₁ uyN₁ uyP₂ uyN₂))
+
 /-- Degree-5 sharpness witness for `hjWeno5PolyLeft` on $X^6$ at $\Delta x = 1, i = 0$. -/
 theorem hjWeno5PolyLeft_eval_sextic_ne_deriv :
     (hjWeno5PolyLeft 1 (fun j ↦ (Polynomial.X ^ 6 : ℝ[X]).eval (uniformGridPoint 1 j))
@@ -926,12 +1042,14 @@ theorem hjWeno5PolyLeft_eval_sextic_ne_deriv :
   refine ⟨?_, by simp⟩
   rw [hjWeno5PolyLeft_eval]
   simp only [fwdDiff_def, uniformGridPoint_def, Polynomial.eval_pow, Polynomial.eval_X]; norm_num
+
 /-- Discontinuity-suppression witness for `wenoWeights`: `β = ![0, 0, 1]` at `ε = 1 / 100`. -/
 theorem wenoWeights_rough_stencil_lt :
     wenoWeights (1 / 100) hjWeno5LinearWeights ![0, 0, 1] 2 < 1 / 2000 := by
   rw [wenoWeights_apply, Fin.sum_univ_three]
   simp only [wenoRawWeight_def, hjWeno5LinearWeights_zero, hjWeno5LinearWeights_one,
     hjWeno5LinearWeights_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; norm_num
+
 /-- Viscosity-sharpness witness: at `α = 0` on `H = id`, `hjLaxFriedrichsHamiltonian` is not
 antitone in `uPos`. -/
 theorem not_antitone_hjLaxFriedrichsHamiltonian_zero_viscosity :

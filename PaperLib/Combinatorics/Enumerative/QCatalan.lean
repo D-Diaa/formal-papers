@@ -78,14 +78,18 @@ def coareaSeq (p : DyckWord) : List ℕ :=
 termination_by p.semilength
 decreasing_by · exact semilength_insidePart_lt ‹_›
               · exact semilength_outsidePart_lt ‹_›
+
 /-- Definitional unfolding lemma for `DyckWord.coareaSeq`. -/
 theorem coareaSeq_def (p : DyckWord) : p.coareaSeq = if p = 0 then [] else
     (0 :: p.insidePart.coareaSeq) ++
       p.outsidePart.coareaSeq.map (· + (p.insidePart.semilength + 1)) := by
   rw [coareaSeq]; split_ifs <;> rfl
+
 @[simp] theorem coareaSeq_zero : coareaSeq 0 = [] := by rw [coareaSeq_def]; simp
+
 @[simp] theorem coareaSeq_nest (p : DyckWord) : p.nest.coareaSeq = 0 :: p.coareaSeq := by
   rw [coareaSeq_def]; simp [nest_ne_zero]
+
 @[simp] theorem coareaSeq_add (p q : DyckWord) :
     (p + q).coareaSeq = p.coareaSeq ++ q.coareaSeq.map (· + p.semilength) := by
   by_cases hp : p = 0
@@ -101,6 +105,7 @@ theorem coareaSeq_def (p : DyckWord) : p.coareaSeq = if p = 0 then [] else
     simp only [List.cons_append, List.append_assoc, List.map_append, List.map_map,
       Function.comp_def, add_assoc, ← hlen]
 termination_by p.semilength
+
 @[simp] theorem length_coareaSeq (p : DyckWord) : p.coareaSeq.length = p.semilength := by
   by_cases hp : p = 0
   · subst hp; simp
@@ -109,11 +114,13 @@ termination_by p.semilength
       semilength_nest, List.length_append, List.length_cons, List.length_map,
       length_coareaSeq p.insidePart, length_coareaSeq p.outsidePart]
 termination_by p.semilength
+
 private lemma sum_map_add_const (l : List ℕ) (c : ℕ) :
     (l.map (· + c)).sum = l.sum + l.length * c := by
   induction l with
   | nil => simp
   | cons _ _ ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; ring
+
 private lemma two_mul_coareaSeq_sum_add_area (p : DyckWord) :
     2 * p.coareaSeq.sum + 2 * p.area + p.semilength = p.semilength ^ 2 := by
   by_cases hp : p = 0
@@ -126,6 +133,7 @@ private lemma two_mul_coareaSeq_sum_add_area (p : DyckWord) :
       sum_map_add_const, length_coareaSeq]
     linear_combination ih_u + ih_v
 termination_by p.semilength
+
 /-- Co-area identity: `∑_{j=0}^{N-1} d_j(w) + a(w) = choose N 2`. -/
 theorem coareaSeq_sum_add_area (p : DyckWord) :
     p.coareaSeq.sum + p.area = Nat.choose p.semilength 2 := by
@@ -137,6 +145,7 @@ theorem coareaSeq_sum_add_area (p : DyckWord) :
         Nat.add_sub_cancel]
     nlinarith
   omega
+
 /-- Every entry `d_j(w)` satisfies `d_j(w) ≤ j`. -/
 theorem coareaSeq_getElem_le (p : DyckWord) (j : ℕ) (hj : j < p.coareaSeq.length) :
     p.coareaSeq[j] ≤ j := by
@@ -152,6 +161,7 @@ theorem coareaSeq_getElem_le (p : DyckWord) (j : ℕ) (hj : j < p.coareaSeq.leng
     · rw [List.getElem_append_right (by simp; omega), List.getElem_map]
       simp only [List.length_cons, length_coareaSeq, semilength_nest]
       have := ih_v (j - (u.semilength + 1)) (by simp; omega); omega
+
 /-- The staircase sequence `coareaSeq p` is monotonically non-decreasing. -/
 theorem coareaSeq_sorted (p : DyckWord) : p.coareaSeq.Pairwise (· ≤ ·) := by
   induction p using firstReturnRec with
@@ -164,6 +174,7 @@ theorem coareaSeq_sorted (p : DyckWord) : p.coareaSeq.Pairwise (· ≤ ·) := by
     rcases List.mem_cons.mp hx with rfl | hx'; · omega
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx'
     have := coareaSeq_getElem_le u j hj; rw [length_coareaSeq] at hj; rw [semilength_nest]; omega
+
 private lemma eq_of_coareaSeq_eq_lt_false (up vp uq vq : DyckWord)
     (hpq : (0 :: up.coareaSeq) ++ vp.coareaSeq.map (· + (up.semilength + 1)) =
       (0 :: uq.coareaSeq) ++ vq.coareaSeq.map (· + (uq.semilength + 1)))
@@ -180,6 +191,7 @@ private lemma eq_of_coareaSeq_eq_lt_false (up vp uq vq : DyckWord)
     List.getElem?_append_left hi_q, List.getElem?_eq_getElem hi_q] at hget
   simp only [Option.some.injEq, List.getElem_map, hlen_p, i, List.getElem_cons_succ] at hget
   have := coareaSeq_getElem_le uq rp (by rw [length_coareaSeq]; omega); omega
+
 private lemma eq_of_coareaSeq_eq_aux :
     ∀ n : ℕ, ∀ p q : DyckWord, p.semilength = n → p.coareaSeq = q.coareaSeq → p = q := by
   intro n; induction n using Nat.strong_induction_on with
@@ -214,9 +226,11 @@ private lemma eq_of_coareaSeq_eq_aux :
         List.map_injective_iff.mpr (fun _ _ h ↦ by omega) hpq
       rw [ih up.semilength (hpn ▸ hlt_pu) up uq rfl (List.cons.inj hleft).2,
         ih vp.semilength (hpn ▸ hlt_pv) vp vq rfl hright']
+
 /-- The map `p ↦ p.coareaSeq` is injective on all Dyck words. -/
 theorem coareaSeq_injective : Function.Injective DyckWord.coareaSeq :=
   fun p q hpq ↦ eq_of_coareaSeq_eq_aux p.semilength p q rfl hpq
+
 private lemma staircase_prefix_sub {d : List ℕ} (t : ℕ) (hsort : d.Pairwise (· ≤ ·))
     (ht_lt : ∀ j (hj : j < d.length), 0 < j → j < t → d[j] < j) :
     ((d.take t).drop 1).Pairwise (· ≤ ·) ∧
@@ -225,6 +239,7 @@ private lemma staircase_prefix_sub {d : List ℕ} (t : ℕ) (hsort : d.Pairwise 
   simp only [List.length_drop, List.length_take] at hj
   rw [List.getElem_drop, List.getElem_take]
   have := ht_lt (1 + j) (by omega) (by omega) (by omega); omega
+
 private lemma staircase_suffix_sub {d : List ℕ} (hsort : d.Pairwise (· ≤ ·))
     (hle : ∀ j (hj : j < d.length), d[j] ≤ j) (t : ℕ) :
     ((d.drop t).map (· - t)).Pairwise (· ≤ ·) ∧
@@ -233,6 +248,7 @@ private lemma staircase_suffix_sub {d : List ℕ} (hsort : d.Pairwise (· ≤ ·
     fun {_ _} hab ↦ Nat.sub_le_sub_right hab t), fun j hj ↦ ?_⟩
   simp only [List.length_map, List.length_drop] at hj
   rw [List.getElem_map, List.getElem_drop]; have := hle (t + j) (by omega); omega
+
 /-- Every non-decreasing list `d : List ℕ` satisfying `d[j] ≤ j` for all `j < d.length` is
 realized as `p.coareaSeq` for a Dyck word `p` of semilength `d.length`. -/
 theorem exists_dyckWord_of_staircase (d : List ℕ) (hsort : d.Pairwise (· ≤ ·))
@@ -296,22 +312,27 @@ theorem exists_dyckWord_of_staircase (d : List ℕ) (hsort : d.Pairwise (· ≤ 
         omega
       rw [hv_eq, List.take_append_drop]
 termination_by d.length
+
 /-- Sum identity `(p.coareaSeq : Multiset ℕ).sum = choose p.semilength 2 - p.area`. -/
 theorem coareaSeq_sum_eq (p : DyckWord) :
     (p.coareaSeq : Multiset ℕ).sum = Nat.choose p.semilength 2 - p.area := by
   rw [Multiset.sum_coe]; exact Nat.eq_sub_of_add_eq (coareaSeq_sum_add_area p)
+
 /-- Canonical co-area embedding sending `p` to a partition of size `choose N 2 - a(p)`. -/
 def coareaPartition (p : DyckWord) : Σ m : ℕ, Nat.Partition m :=
   ⟨Nat.choose p.semilength 2 - p.area,
     Nat.Partition.ofSums (Nat.choose p.semilength 2 - p.area) (p.coareaSeq : Multiset ℕ)
       (coareaSeq_sum_eq p)⟩
+
 /-- Definitional unfolding lemma for `DyckWord.coareaPartition`. -/
 theorem coareaPartition_def (p : DyckWord) : p.coareaPartition =
     ⟨Nat.choose p.semilength 2 - p.area,
       Nat.Partition.ofSums (Nat.choose p.semilength 2 - p.area) (p.coareaSeq : Multiset ℕ)
         (coareaSeq_sum_eq p)⟩ := by rfl
+
 @[simp] theorem coareaPartition_fst (p : DyckWord) :
     (p.coareaPartition).1 = Nat.choose p.semilength 2 - p.area := by rfl
+
 private lemma length_eq_filter_decide_ne_zero_add_count_zero :
     ∀ l : List ℕ, l.length = (l.filter (fun x ↦ decide (x ≠ 0))).length + l.count 0
   | [] => rfl
@@ -321,6 +342,7 @@ private lemma length_eq_filter_decide_ne_zero_add_count_zero :
     · rw [List.filter_cons_of_neg (by decide), List.count_cons_self, List.length_cons]; omega
     · rw [List.filter_cons_of_pos (by simpa using hx), List.count_cons_of_ne hx,
         List.length_cons, List.length_cons]; omega
+
 private lemma sorted_list_eq_of_filter_ne_zero {l₁ l₂ : List ℕ}
     (hs₁ : l₁.Pairwise (· ≤ ·)) (hs₂ : l₂.Pairwise (· ≤ ·)) (hlen : l₁.length = l₂.length)
     (hfilt : (l₁ : Multiset ℕ).filter (· ≠ 0) = (l₂ : Multiset ℕ).filter (· ≠ 0)) :
@@ -344,6 +366,7 @@ private lemma sorted_list_eq_of_filter_ne_zero {l₁ l₂ : List ℕ}
     (fun {_ _} _ _ h1 h2 ↦ Nat.le_antisymm h1 h2) hs₁ hs₂
   rcases eq_or_ne x 0 with rfl | hx; · omega
   exact hcount_nz x hx
+
 /-- On Dyck words of fixed semilength `N`, `DyckWord.coareaPartition` is injective. -/
 theorem coareaPartition_injOn_semilength (N : ℕ) :
     Set.InjOn DyckWord.coareaPartition {p : DyckWord | p.semilength = N} := by
@@ -355,6 +378,7 @@ theorem coareaPartition_injOn_semilength (N : ℕ) :
   exact coareaSeq_injective
     (sorted_list_eq_of_filter_ne_zero p.coareaSeq_sorted q.coareaSeq_sorted
       (by rw [length_coareaSeq, length_coareaSeq, hp, hq]) hpq')
+
 private lemma list_length_le_sum_of_pos :
     ∀ l : List ℕ, (∀ x ∈ l, 0 < x) → l.length ≤ l.sum
   | [], _ => le_rfl
@@ -362,6 +386,7 @@ private lemma list_length_le_sum_of_pos :
     have := hpos x (by simp)
     have := list_length_le_sum_of_pos xs fun y hy ↦ hpos y (by simp [hy])
     simp only [List.length_cons, List.sum_cons]; omega
+
 private lemma length_mul_le_sum_of_forall_le :
     ∀ (l : List ℕ) (c : ℕ), (∀ x ∈ l, c ≤ x) → l.length * c ≤ l.sum
   | [], _, _ => by simp
@@ -369,6 +394,7 @@ private lemma length_mul_le_sum_of_forall_le :
     have := hc x (by simp)
     have := length_mul_le_sum_of_forall_le xs c fun y hy ↦ hc y (by simp [hy])
     simp only [List.length_cons, List.sum_cons]; nlinarith
+
 /-- Every integer partition `μ : Nat.Partition m` with `m < N` lies in the image of
 `DyckWord.coareaPartition` restricted to Dyck words of semilength `N`. -/
 theorem mem_image_coareaPartition_of_lt {N m : ℕ} (hm : m < N) (μ : Nat.Partition m) :
@@ -432,27 +458,34 @@ section QCatalanPolynomials
 /-- Carlitz--Riordan area `q`-Catalan polynomial `C_N(q) = ∑_{w ∈ D_N} q^{a(w)}` in `R`. -/
 def qCatalan (R : Type*) [CommSemiring R] (N : ℕ) (q : R) : R :=
   ∑ w : {w : DyckWord // w.semilength = N}, q ^ w.1.area
+
 /-- Definitional unfolding lemma for `Combinatorics.qCatalan`. -/
 theorem qCatalan_def (R : Type*) [CommSemiring R] (N : ℕ) (q : R) :
     qCatalan R N q = ∑ w : {w : DyckWord // w.semilength = N}, q ^ w.1.area := by rfl
+
 @[simp] theorem qCatalan_zero (R : Type*) [CommSemiring R] (q : R) : qCatalan R 0 q = 1 := by
   rw [qCatalan_def, Finset.sum_eq_single ⟨0, semilength_zero⟩]; · simp
   · intro w _ hw; exact absurd (Subtype.ext (DyckWord.toList_eq_nil.mp
       (List.length_eq_zero_iff.mp (by rw [← w.1.two_mul_semilength_eq_length, w.2])))) hw
   · intro h; exact absurd (Finset.mem_univ _) h
+
 @[simp] theorem map_qCatalan {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
     (N : ℕ) (q : R) : f (qCatalan R N q) = qCatalan S N (f q) := by simp [qCatalan_def]
+
 /-- Carlitz--Riordan area `q`-Catalan polynomial as an integer polynomial in `Polynomial ℤ`. -/
 noncomputable def qCatalanPoly (N : ℕ) : Polynomial ℤ := qCatalan (Polynomial ℤ) N Polynomial.X
+
 /-- Definitional unfolding lemma for `Combinatorics.qCatalanPoly`. -/
 theorem qCatalanPoly_def (N : ℕ) :
     qCatalanPoly N = qCatalan (Polynomial ℤ) N Polynomial.X := by rfl
+
 @[simp] theorem eval_qCatalanPoly {R : Type*} [CommRing R] (N : ℕ) (q : R) :
     Polynomial.eval q (Polynomial.map (Int.castRingHom R) (qCatalanPoly N)) =
       qCatalan R N q := by
   rw [qCatalanPoly_def, ← Polynomial.coe_mapRingHom, map_qCatalan, Polynomial.coe_mapRingHom,
     Polynomial.map_X, ← Polynomial.coe_evalRingHom, map_qCatalan, Polynomial.coe_evalRingHom,
     Polynomial.eval_X]
+
 private def firstReturnSplitEquiv (N : ℕ) :
     {w : DyckWord // w.semilength = N + 1} ≃ Σ k : Fin (N + 1),
       {u : DyckWord // u.semilength = N - k.1} × {v : DyckWord // v.semilength = k.1} where
@@ -475,6 +508,7 @@ private def firstReturnSplitEquiv (N : ℕ) :
         rw [outsidePart_add nest_ne_zero, outsidePart_nest, zero_add]
       have hk_eq : (u.nest + v).outsidePart.semilength = k := by rw [hout, hv]
       cases hk_eq; simp only [hin, hout]
+
 /-- First-return recurrence `C_{N+1}(q) = ∑_{k=0}^N q^{N - k} * C_k(q) * C_{N - k}(q)`. -/
 theorem qCatalan_succ (R : Type*) [CommSemiring R] (N : ℕ) (q : R) :
     qCatalan R (N + 1) q =
@@ -493,15 +527,19 @@ theorem qCatalan_succ (R : Type*) [CommSemiring R] (N : ℕ) (q : R) :
   simp_rw [hinner]
   exact Fin.sum_univ_eq_sum_range
     (fun k ↦ q ^ (N - k) * qCatalan R k q * qCatalan R (N - k) q) (N + 1)
+
 @[simp] theorem qCatalan_one (R : Type*) [CommSemiring R] (q : R) : qCatalan R 1 q = 1 := by
   rw [qCatalan_succ]; simp
+
 @[simp] theorem qCatalan_two (R : Type*) [CommSemiring R] (q : R) : qCatalan R 2 q = q + 1 := by
   rw [qCatalan_succ, Finset.sum_range_succ, Finset.sum_range_one]; simp
+
 @[simp] theorem qCatalan_three (R : Type*) [CommSemiring R] (q : R) :
     qCatalan R 3 q = 1 + 2 * q + q ^ 2 + q ^ 3 := by
   rw [qCatalan_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
   simp only [Nat.sub_zero, qCatalan_zero, mul_one, one_mul, Nat.reduceSub, pow_one, qCatalan_one,
     Nat.sub_self, pow_zero, qCatalan_two]; ring
+
 /-- At `q = 1`, `qCatalan R N 1` equals the `N`-th classical Catalan number `catalan N`. -/
 @[simp] theorem qCatalan_one_right (R : Type*) [CommSemiring R] (N : ℕ) :
     qCatalan R N 1 = (catalan N : R) := by
@@ -512,17 +550,22 @@ theorem qCatalan_succ (R : Type*) [CommSemiring R] (N : ℕ) (q : R) :
       Fin.sum_univ_eq_sum_range (fun k ↦ catalan k * catalan (N - k)) (N + 1), Nat.cast_sum]
     exact Finset.sum_congr rfl fun k hk ↦ by
       rw [Nat.cast_mul, ih k (Finset.mem_range.mp hk), ih (N - k) (by omega), one_pow, one_mul]
+
 /-- Formal generating series `C(q, z) = ∑_{N ≥ 0} C_N(q) z^N`. -/
 def qCatalanSeries (R : Type*) [CommSemiring R] (q : R) : PowerSeries R :=
   PowerSeries.mk fun N ↦ qCatalan R N q
+
 /-- Definitional unfolding lemma for `Combinatorics.qCatalanSeries`. -/
 theorem qCatalanSeries_def (R : Type*) [CommSemiring R] (q : R) :
     qCatalanSeries R q = PowerSeries.mk fun N ↦ qCatalan R N q := by rfl
+
 @[simp] theorem coeff_qCatalanSeries (R : Type*) [CommSemiring R] (q : R) (N : ℕ) :
     PowerSeries.coeff N (qCatalanSeries R q) = qCatalan R N q := PowerSeries.coeff_mk N _
+
 @[simp] theorem constantCoeff_qCatalanSeries (R : Type*) [CommSemiring R] (q : R) :
     PowerSeries.constantCoeff (qCatalanSeries R q) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_qCatalanSeries, qCatalan_zero]
+
 /-- Formal `q`-functional equation `C(q, z) - 1 = z * C(q, z) * C(q, q * z)`. -/
 theorem qCatalanSeries_functional_eq (R : Type*) [CommRing R] (q : R) :
     qCatalanSeries R q - 1 =
@@ -541,20 +584,25 @@ section CatalanGeneratingFunction
 
 /-- Singularity-free Catalan generating function `2 / (1 + √(1 - 4z))` on `‖z‖ < 1 / 4`. -/
 noncomputable def catalanGF (z : ℂ) : ℂ := 2 / (1 + Complex.sqrt (1 - 4 * z))
+
 /-- Definitional unfolding lemma for `Combinatorics.catalanGF`. -/
 theorem catalanGF_def (z : ℂ) : catalanGF z = 2 / (1 + Complex.sqrt (1 - 4 * z)) := by rfl
+
 private lemma one_sub_four_mem_slitPlane {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     1 - 4 * z ∈ Complex.slitPlane := by
   rw [Complex.mem_slitPlane_iff]; left; have := Complex.re_le_norm z
   simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat,
     zero_mul, sub_zero]; linarith
+
 private lemma sqrt_one_sub_four_re_pos {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     0 < (Complex.sqrt (1 - 4 * z)).re :=
   (Complex.sqrt_re_pos_iff (1 - 4 * z)).mpr (one_sub_four_mem_slitPlane hz)
+
 private lemma one_add_sqrt_one_sub_four_ne_zero {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     1 + Complex.sqrt (1 - 4 * z) ≠ 0 := fun h ↦ by
   have hre := congrArg Complex.re h; have := sqrt_one_sub_four_re_pos hz
   simp only [Complex.add_re, Complex.one_re, Complex.zero_re] at hre; linarith
+
 /-- Product identity `z * catalanGF z = (1 - √(1 - 4z)) / 2` on `‖z‖ < 1 / 4`. -/
 theorem mul_catalanGF_eq {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     z * catalanGF z = (1 - Complex.sqrt (1 - 4 * z)) / 2 := by
@@ -562,10 +610,12 @@ theorem mul_catalanGF_eq {z : ℂ} (hz : ‖z‖ < 1 / 4) :
   have hu_ne := one_add_sqrt_one_sub_four_ne_zero hz; have hu_sq := Complex.sq_sqrt (1 - 4 * z)
   generalize Complex.sqrt (1 - 4 * z) = u at hu_ne hu_sq ⊢
   field_simp [hu_ne]; linear_combination hu_sq
+
 /-- On `‖z‖ < 1 / 4` with `z ≠ 0`, `catalanGF z = (1 - √(1 - 4z)) / (2z)`. -/
 theorem catalanGF_eq_one_sub_sqrt_div {z : ℂ} (hz : ‖z‖ < 1 / 4) (hz0 : z ≠ 0) :
     catalanGF z = (1 - Complex.sqrt (1 - 4 * z)) / (2 * z) := by
   have hzx := mul_catalanGF_eq hz; field_simp [hz0] at hzx ⊢; linear_combination hzx
+
 /-- Quadratic functional equation `1 + z * catalanGF z ^ 2 = catalanGF z` on `‖z‖ < 1 / 4`. -/
 theorem one_add_mul_catalanGF_sq {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     1 + z * catalanGF z ^ 2 = catalanGF z := by
@@ -573,6 +623,7 @@ theorem one_add_mul_catalanGF_sq {z : ℂ} (hz : ‖z‖ < 1 / 4) :
   have hu_ne := one_add_sqrt_one_sub_four_ne_zero hz; have hu_sq := Complex.sq_sqrt (1 - 4 * z)
   generalize Complex.sqrt (1 - 4 * z) = u at hu_ne hu_sq ⊢
   field_simp [hu_ne]; linear_combination hu_sq
+
 /-- Sharp norm bound `‖z * catalanGF z‖ < 1 / 2` on `‖z‖ < 1 / 4`. -/
 theorem norm_mul_catalanGF_lt {z : ℂ} (hz : ‖z‖ < 1 / 4) : ‖z * catalanGF z‖ < 1 / 2 := by
   have hu_pos := sqrt_one_sub_four_re_pos hz; have hu_sq := Complex.sq_sqrt (1 - 4 * z)
@@ -591,6 +642,7 @@ theorem norm_mul_catalanGF_lt {z : ℂ} (hz : ‖z‖ < 1 / 4) : ‖z * catalanG
     have := mul_lt_mul_of_pos_left hnorm_lt (by linarith : 0 < ‖1 - Complex.sqrt (1 - 4 * z)‖)
     nlinarith
   linarith
+
 private lemma catalan_le_four_pow (N : ℕ) : catalan N ≤ 4 ^ N := by
   refine (catalan_eq_centralBinom_div N ▸ Nat.div_le_self _ _).trans ?_
   rw [Nat.centralBinom_eq_two_mul_choose]
@@ -598,16 +650,19 @@ private lemma catalan_le_four_pow (N : ℕ) : catalan N ≤ 4 ^ N := by
         Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.mpr (by omega))
     _ = 2 ^ (2 * N) := Nat.sum_range_choose (2 * N)
     _ = 4 ^ N := by rw [pow_mul]; norm_num
+
 private lemma hasSum_range_mul {f g : ℕ → ℂ} {a b : ℂ} (hf : HasSum f a) (hg : HasSum g b) :
     HasSum (fun N : ℕ ↦ ∑ k ∈ Finset.range (N + 1), f k * g (N - k)) (a * b) := by
   rw [← hf.tsum_eq, ← hg.tsum_eq]
   exact hasSum_sum_range_mul_of_summable_norm hf.summable.norm hg.summable.norm
+
 private lemma summable_qCatalan_one {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     Summable fun N : ℕ ↦ qCatalan ℂ N 1 * z ^ N := by
   refine Summable.of_norm_bounded
     (summable_geometric_of_lt_one (by positivity) (by linarith : 4 * ‖z‖ < 1)) fun N ↦ ?_
   rw [qCatalan_one_right, norm_mul, Complex.norm_natCast, norm_pow, mul_pow]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast catalan_le_four_pow N) (by positivity)
+
 private lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {c : ℕ → ℂ} {f : ℂ → ℂ} {r r' : ℝ}
     (hr'0 : 0 < r') (hr' : r' < r)
     (hsum : ∀ z : ℂ, ‖z‖ < r → HasSum (fun n : ℕ ↦ c n * z ^ n) (f z)) :
@@ -632,6 +687,7 @@ private lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {c : ℕ → ℂ} {f : �
     simpa [toReal_eNorm] using (ENNReal.lt_ofReal_iff_toReal_lt eNorm_ne_top).mp hy
   rw [zero_add]
   exact (hsum y (hy_lt.trans hr')).congr_fun fun _ ↦ by simp [FormalMultilinearSeries.ofScalars]
+
 private lemma analyticOnNhd_ball_of_hasSum {c : ℕ → ℂ} {f : ℂ → ℂ} {r : ℝ}
     (hsum : ∀ z : ℂ, ‖z‖ < r → HasSum (fun n : ℕ ↦ c n * z ^ n) (f z)) :
     AnalyticOnNhd ℂ f (Metric.ball 0 r) := by
@@ -642,6 +698,7 @@ private lemma analyticOnNhd_ball_of_hasSum {c : ℕ → ℂ} {f : ℂ → ℂ} {
     simpa [toReal_eNorm, r'] using (by linarith : ‖w‖ < (‖w‖ + r) / 2)
   exact (hasFPowerSeriesOnBall_ofScalars_of_hasSum hr'0 (by dsimp [r']; linarith) hsum
     ).analyticOnNhd w hw_eball
+
 private lemma tsum_qCatalan_one_quadratic {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     1 + z * (∑' N : ℕ, qCatalan ℂ N 1 * z ^ N) ^ 2 = ∑' N : ℕ, qCatalan ℂ N 1 * z ^ N := by
   set F := ∑' N : ℕ, qCatalan ℂ N 1 * z ^ N; have hsum := summable_qCatalan_one hz
@@ -657,6 +714,7 @@ private lemma tsum_qCatalan_one_quadratic {z : ℂ} (hz : ‖z‖ < 1 / 4) :
       _ = z * ((qCatalan ℂ k 1 * z ^ k) * (qCatalan ℂ (N - k) 1 * z ^ (N - k))) := by ring
   have hsplit := hsum.tsum_eq_zero_add; simp only [pow_zero, qCatalan_zero, mul_one] at hsplit
   rw [← hsucc.tsum_eq]; exact hsplit.symm
+
 /-- Analytic Catalan generating function `∑' N, C_N(1) * z^N = catalanGF z` on `‖z‖ < 1 / 4`. -/
 theorem hasSum_qCatalan_one {z : ℂ} (hz : ‖z‖ < 1 / 4) :
     HasSum (fun N : ℕ ↦ qCatalan ℂ N 1 * z ^ N) (catalanGF z) := by
@@ -709,18 +767,22 @@ section HypergeometricRepresentation
 governing the meromorphic Carlitz--Riordan `q`-Catalan series for `‖q‖ < 1`. -/
 noncomputable def qCatalanHypergeom (q z : ℂ) : ℂ :=
   ∑' k : ℕ, (-1 : ℂ) ^ k * q ^ (k ^ 2 - k) * z ^ k / TauCeti.qPochhammer q q k
+
 /-- Definitional unfolding lemma for `Combinatorics.qCatalanHypergeom`. -/
 theorem qCatalanHypergeom_def (q z : ℂ) : qCatalanHypergeom q z =
     ∑' k : ℕ, (-1 : ℂ) ^ k * q ^ (k ^ 2 - k) * z ^ k / TauCeti.qPochhammer q q k := by rfl
+
 @[simp] theorem qCatalanHypergeom_zero_right (q : ℂ) : qCatalanHypergeom q 0 = 1 := by
   rw [qCatalanHypergeom_def, tsum_eq_single 0]; · simp
   intro k hk; simp [zero_pow hk]
+
 @[simp] theorem qCatalanHypergeom_zero_left (z : ℂ) : qCatalanHypergeom 0 z = 1 - z := by
   rw [qCatalanHypergeom_def, tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
   · rw [Finset.sum_pair zero_ne_one]; simp [TauCeti.qPochhammer_one]; ring
   · intro k hk; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
     have hk2 : 2 ≤ k := by omega
     simp [zero_pow (Nat.sub_ne_zero_of_lt (by nlinarith : k < k ^ 2))]
+
 /-- For `q ≠ 0`, `qCatalanHypergeom q z` equals `PaperLib.QCalculus.ramanujanAq q (z / q)`. -/
 theorem qCatalanHypergeom_eq_ramanujanAq {q : ℂ} (hq : q ≠ 0) (z : ℂ) :
     qCatalanHypergeom q z = PaperLib.QCalculus.ramanujanAq q (z / q) := by
@@ -728,10 +790,12 @@ theorem qCatalanHypergeom_eq_ramanujanAq {q : ℂ} (hq : q ≠ 0) (z : ℂ) :
   have hk_le := Nat.le_self_pow two_ne_zero k; have hqk := pow_ne_zero k hq
   rw [div_pow, show q ^ (k ^ 2) = q ^ (k ^ 2 - k) * q ^ k by
     rw [← pow_add, Nat.sub_add_cancel hk_le]]; field_simp [hqk]
+
 private lemma ofReal_qPochhammer_self (q : ℝ) :
     ∀ k : ℕ, TauCeti.qPochhammer (q : ℂ) (q : ℂ) k = ((TauCeti.qPochhammer q q k : ℝ) : ℂ)
   | 0 => by simp
   | k + 1 => by simp [TauCeti.qPochhammer_succ, ofReal_qPochhammer_self q k]
+
 /-- On the real axes `q, x ∈ ℝ`, `qCatalanHypergeom q x` is real-valued. -/
 theorem im_qCatalanHypergeom_ofReal (q x : ℝ) :
     (qCatalanHypergeom (q : ℂ) (x : ℂ)).im = 0 := by
@@ -741,6 +805,7 @@ theorem im_qCatalanHypergeom_ofReal (q x : ℝ) :
         (((-1 : ℝ) ^ k * q ^ (k ^ 2 - k) * x ^ k / TauCeti.qPochhammer q q k : ℝ) : ℂ) := by
     ext k; rw [ofReal_qPochhammer_self]; push_cast; rfl
   rw [hcast, ← Complex.ofReal_tsum, Complex.ofReal_im]
+
 /-- For `‖q‖ < 1`, `z ↦ qCatalanHypergeom q z` is an entire holomorphic function on `ℂ`. -/
 theorem differentiable_qCatalanHypergeom {q : ℂ} (hq : ‖q‖ < 1) :
     Differentiable ℂ (qCatalanHypergeom q) := by
@@ -758,6 +823,7 @@ theorem differentiable_qCatalanHypergeom {q : ℂ} (hq : ‖q‖ < 1) :
         rw [← pow_add, Nat.sub_add_cancel hk_le]]; field_simp [hqk]
     exact (analyticOnNhd_ball_of_hasSum (r := ‖z‖ + 1) (fun w _ ↦ hsum w) z
       (by simp [Metric.mem_ball, dist_zero_right])).differentiableAt
+
 /-- Three-term `q`-shift equation `z * H_q(q^2 * z) = -H_q(z) + H_q(q * z)` for `‖q‖ < 1`. -/
 theorem qCatalanHypergeom_shift {q : ℂ} (hq : ‖q‖ < 1) (z : ℂ) :
     z * qCatalanHypergeom q (q ^ 2 * z) =
@@ -769,6 +835,7 @@ theorem qCatalanHypergeom_shift {q : ℂ} (hq : ‖q‖ < 1) (z : ℂ) :
     ← qCatalanHypergeom_eq_ramanujanAq hq0 (q * z),
     ← qCatalanHypergeom_eq_ramanujanAq hq0 (q ^ 2 * z)] at hs
   linear_combination hs
+
 /-- For `‖q‖ < 1`, `qCatalanHypergeom q z` and `qCatalanHypergeom q (q * z)` share no zeros. -/
 theorem ne_zero_of_qCatalanHypergeom_eq_zero {q z : ℂ} (hq : ‖q‖ < 1)
     (hz : qCatalanHypergeom q z = 0) : qCatalanHypergeom q (q * z) ≠ 0 := by
@@ -792,6 +859,7 @@ theorem ne_zero_of_qCatalanHypergeom_eq_zero {q z : ℂ} (hq : ‖q‖ < 1)
   rw [show (fun n : ℕ ↦ qCatalanHypergeom q (q ^ n * z)) = fun _ ↦ 0 from
     funext fun n ↦ (hall n).1] at hlim1
   exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds hlim1)
+
 /-- Meromorphic basic-hypergeometric representation of the Carlitz--Riordan `q`-Catalan series
 for `‖q‖ < 1` on any open disc `Metric.ball 0 R` free of zeros of `qCatalanHypergeom q`. -/
 theorem hasSum_qCatalan_of_norm_lt_one {q z : ℂ} {R : ℝ} (hq : ‖q‖ < 1)
@@ -873,6 +941,7 @@ theorem summable_card_partition_mul_pow {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) 
   simpa only [weightedPartitionCount_const_one] using
     summable_real_weightedPartitionCount_mul_pow hasPolyWeightGrowth_const_one
       (by rwa [abs_of_nonneg hx0])
+
 /-- For `0 ≤ x < 1`, `eulerFunction x > 0` and the partition series sums to
 `(eulerFunction x)⁻¹`. -/
 theorem eulerFunction_pos_of_lt_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
@@ -896,6 +965,7 @@ theorem eulerFunction_pos_of_lt_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
   rw [show (eulerFunction x)⁻¹ = ∑' m : ℕ, (Fintype.card m.Partition : ℝ) * x ^ m by
     field_simp [heul_pos.ne']; linarith]
   exact (summable_card_partition_mul_pow hx0 hx1).hasSum
+
 /-- **Exact modular transformation of the reciprocal Euler function** for `t > 0`. -/
 theorem inv_eulerFunction_exp_neg_eq {t : ℝ} (ht : 0 < t) :
     (eulerFunction (Real.exp (-t)))⁻¹ =
@@ -962,6 +1032,7 @@ theorem inv_eulerFunction_exp_neg_eq {t : ℝ} (ht : 0 < t) :
     eulerFunction (Real.exp (-t)) = F1,
     eulerFunction (Real.exp (-(4 * Real.pi ^ 2 / t))) = F2 at he1 he2 hf1 hf2 hreal_eq ⊢
   field_simp [he1, he2, hf1, hf2]; linear_combination hreal_eq
+
 /-- **Watson's modular asymptotic for the reciprocal Euler function** as `t → 0⁺`. -/
 theorem isEquivalent_inv_eulerFunction_exp_neg :
     (fun t : ℝ ↦ (eulerFunction (Real.exp (-t)))⁻¹) ~[nhdsWithin 0 (Set.Ioi 0)]
@@ -996,6 +1067,7 @@ theorem isEquivalent_inv_eulerFunction_exp_neg :
   dsimp only [Pi.div_apply]; rw [inv_eulerFunction_exp_neg_eq ht]
   field_simp [(Real.sqrt_pos.mpr (by positivity : 0 < t / (2 * Real.pi))).ne',
     (Real.exp_pos (Real.pi ^ 2 / (6 * t) - t / 24)).ne']
+
 /-- **Fürlinger--Hofbauer asymptotic for `q > 1`:**
 `C_N(q) ~ (eulerFunction q⁻¹)⁻¹ * q ^ choose N 2`. -/
 theorem qCatalan_isEquivalent_of_one_lt {q : ℝ} (hq : 1 < q) :

@@ -64,6 +64,7 @@ def pt2D (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 theorem pt2D_def (x y : ℝ) : pt2D x y = (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y] := by rfl
 
 @[simp] theorem pt2D_zero (x y : ℝ) : pt2D x y 0 = x := by rfl
+
 @[simp] theorem pt2D_one (x y : ℝ) : pt2D x y 1 = y := by rfl
 
 @[simp] theorem pt2D_coords (p : EuclideanSpace ℝ (Fin 2)) : pt2D (p 0) (p 1) = p := by
@@ -80,11 +81,15 @@ def eX : EuclideanSpace ℝ (Fin 2) := pt2D 1 0
 def eY : EuclideanSpace ℝ (Fin 2) := pt2D 0 1
 
 theorem eX_def : eX = pt2D 1 0 := by rfl
+
 theorem eY_def : eY = pt2D 0 1 := by rfl
 
 @[simp] theorem eX_zero : eX 0 = 1 := by rfl
+
 @[simp] theorem eX_one : eX 1 = 0 := by rfl
+
 @[simp] theorem eY_zero : eY 0 = 0 := by rfl
+
 @[simp] theorem eY_one : eY 1 = 1 := by rfl
 
 private theorem contDiff_coord0 : ContDiff ℝ ∞ (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) := by

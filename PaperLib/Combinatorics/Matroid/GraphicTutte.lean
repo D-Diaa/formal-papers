@@ -126,22 +126,28 @@ variable {V : Type u} {W : Type u'} (G : SimpleGraph V)
 /-- The graphic cycle matroid of a simple graph `G : SimpleGraph V`, defined as
 `(Graph.ofSimpleGraph G).cycleMatroid` on ground set `G.edgeSet ⊆ Sym2 V`. -/
 noncomputable def cycleMatroid : Matroid (Sym2 V) := (Graph.ofSimpleGraph G).cycleMatroid
+
 /-- Unfolded definition of `SimpleGraph.cycleMatroid`. -/
 theorem cycleMatroid_def : G.cycleMatroid = (Graph.ofSimpleGraph G).cycleMatroid := by
   rw [cycleMatroid]
+
 /-- The ground set of `G.cycleMatroid` is `G.edgeSet`. -/
 @[simp, grind =] theorem cycleMatroid_ground : G.cycleMatroid.E = G.edgeSet := by
   rw [cycleMatroid_def, Graph.cycleMatroid_ground, Graph.edgeSet_ofSimpleGraph]
+
 /-- Independence characterization of `G.cycleMatroid`. -/
 @[simp, grind =] theorem cycleMatroid_indep_iff {I : Set (Sym2 V)} :
     G.cycleMatroid.Indep I ↔ I ⊆ G.edgeSet ∧ ((Graph.ofSimpleGraph G).restrict I).IsForest := by
   rw [cycleMatroid_def, Graph.cycleMatroid_indep_iff, Graph.edgeSet_ofSimpleGraph]
+
 /-- `G.cycleMatroid` is always finitary. -/
 instance instFinitaryCycleMatroid : G.cycleMatroid.Finitary :=
   Graph.instFinitaryCycleMatroid (Graph.ofSimpleGraph G)
+
 /-- When `V` is finite, `G.cycleMatroid` is finite. -/
 instance instFiniteCycleMatroid [Finite V] : G.cycleMatroid.Finite :=
   ⟨(Set.toFinite G.edgeSet).subset (by rw [cycleMatroid_ground])⟩
+
 /-- When `V` is finite, `G.cycleMatroid` has finite rank. -/
 instance instRankFiniteCycleMatroid [Finite V] : G.cycleMatroid.RankFinite :=
   Graph.instRankFiniteCycleMatroid (Graph.ofSimpleGraph G)

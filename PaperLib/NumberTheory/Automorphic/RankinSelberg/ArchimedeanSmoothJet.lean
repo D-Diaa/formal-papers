@@ -79,6 +79,7 @@ private lemma continuous_finset_sum_jet {ι X A : Type*} [TopologicalSpace X]
     simp_rw [Finset.sum_insert hat]
     exact (hf a (Finset.mem_insert_self a t)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private theorem continuous_strongLM_apply {Y F : Type*} [TopologicalSpace Y]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {S : Y → F →ₗ[ℝ] F} {B : ℝ}
     (hB : ∀ y v, ‖S y v‖ ≤ B * ‖v‖) (hpt : ∀ v : F, Continuous fun y ↦ S y v) :
@@ -114,6 +115,7 @@ private theorem continuous_strongLM_apply {Y F : Type*} [TopologicalSpace Y]
           (mul_le_mul_of_nonneg_right ((le_max_left B 0).trans (lt_add_one _).le) (norm_nonneg _))
     _ < B' * (ε / 2 / B') + ε / 2 := add_lt_add (mul_lt_mul_of_pos_left hv hB'_pos) hy
     _ = ε := by rw [mul_div_cancel₀ _ hB'_pos.ne', add_halves]
+
 private theorem continuous_strongCLM_comp_finDim {Y E F : Type*} [TopologicalSpace Y]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {S : Y → F →L[ℝ] F}
@@ -131,6 +133,7 @@ private theorem continuous_strongCLM_comp_finDim {Y E F : Type*} [TopologicalSpa
   rw [funext hL_eq]
   exact continuous_finset_sum_jet Finset.univ fun i _ ↦
     (ContinuousLinearMap.smulRightL ℝ E F (coordCLM i)).continuous.comp (hpt (L (b i)))
+
 private theorem continuous_strongCLM_compMultilinear_fin {Y : Type*} [TopologicalSpace Y]
     (d : ℕ) :
     ∀ (k : ℕ) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {S : Y → F →L[ℝ] F} {B : ℝ},
@@ -193,6 +196,7 @@ private theorem continuous_strongCLM_compMultilinear {Y E F : Type*} [Topologica
   exact post.continuous.comp
     ((continuous_strongCLM_compMultilinear_fin d k hB hpt).comp
       (continuous_fst.prodMk (pre.continuous.comp continuous_snd)))
+
 private theorem continuous_compCLM_diag {Y E F : Type*} [TopologicalSpace Y]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (k : ℕ) {C : Y → E →L[ℝ] E} (hC : Continuous C) :
@@ -206,6 +210,7 @@ private theorem continuous_compCLM_diag {Y E F : Type*} [TopologicalSpace Y]
   rw [funext heq]
   exact isBoundedBilinearMap_apply.continuous.comp
     ((M_comp.cont.comp (continuous_pi fun _ ↦ hC.comp continuous_fst)).prodMk continuous_snd)
+
 private lemma continuous_matLCLM (𝕂 : Type*) [RCLike 𝕂] (n : ℕ) :
     Continuous (matLCLM : Matrix (Fin n) (Fin n) 𝕂 →
       Matrix (Fin n) (Fin n) 𝕂 →L[ℝ] Matrix (Fin n) (Fin n) 𝕂) := by
@@ -219,6 +224,7 @@ private lemma continuous_matLCLM (𝕂 : Type*) [RCLike 𝕂] (n : ℕ) :
         rw [one_mul]
         exact ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun M ↦ norm_mul_le A M
   exact L_hom.continuous
+
 private lemma continuous_matRCLM (𝕂 : Type*) [RCLike 𝕂] (n : ℕ) :
     Continuous (matRCLM : Matrix (Fin n) (Fin n) 𝕂 →
       Matrix (Fin n) (Fin n) 𝕂 →L[ℝ] Matrix (Fin n) (Fin n) 𝕂) := by
@@ -233,6 +239,7 @@ private lemma continuous_matRCLM (𝕂 : Type*) [RCLike 𝕂] (n : ℕ) :
         exact ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun M ↦
           (norm_mul_le M A).trans_eq (mul_comm ‖M‖ ‖A‖)
   exact R_hom.continuous
+
 private lemma continuous_conjMatCLM (𝕂 : Type*) [RCLike 𝕂] (n : ℕ) :
     Continuous (conjMatCLM : GL (Fin n) 𝕂 →
       Matrix (Fin n) (Fin n) 𝕂 →L[ℝ] Matrix (Fin n) (Fin n) 𝕂) := by
@@ -241,6 +248,7 @@ private lemma continuous_conjMatCLM (𝕂 : Type*) [RCLike 𝕂] (n : ℕ) :
   exact isBoundedBilinearMap_apply.continuous.comp
     ((compBilin.continuous.comp ((continuous_matRCLM 𝕂 n).comp Units.continuous_val)).prodMk
       ((continuous_matLCLM 𝕂 n).comp (Units.continuous_val.comp continuous_inv)))
+
 private lemma continuousOn_conjJet_iteratedFDeriv {Y G 𝕂 : Type*} [TopologicalSpace Y]
     [CompactSpace Y] [Group G] [TopologicalSpace G] [RCLike 𝕂] {n : ℕ} {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -301,6 +309,7 @@ private lemma continuousOn_conjJet_iteratedFDeriv {Y G 𝕂 : Type*} [Topologica
       (continuousOn_fst.prodMk (hdf_on.comp harg_cont.continuousOn hmaps))
   exact ((continuous_strongCLM_compMultilinear k hS_B hS_pt).comp_continuousOn
     (continuousOn_fst.prodMk hmid)).congr fun p hp ↦ hjet_eq p hp
+
 private def GoodJetFam {Y G 𝕂 : Type*} [TopologicalSpace Y]
     [Group G] [RCLike 𝕂] {n : ℕ} {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -309,6 +318,7 @@ private def GoodJetFam {Y G 𝕂 : Type*} [TopologicalSpace Y]
   Submodule.span ℂ
     { F | ∃ (κ : Y → ℂ) (_ : Continuous κ) (f : SmoothUGLVec 𝕂 n H),
       F = fun y ↦ conjJet (β y) (κ y • π (ξ y)) f }
+
 private lemma continuousOn_goodJetFam_iteratedFDeriv {Y G 𝕂 : Type*} [TopologicalSpace Y]
     [CompactSpace Y] [Group G] [TopologicalSpace G] [RCLike 𝕂] {n : ℕ} {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -339,6 +349,7 @@ private lemma continuousOn_goodJetFam_iteratedFDeriv {Y G 𝕂 : Type*} [Topolog
     refine (hLc_cont.comp_continuousOn h₀).congr fun p ⟨_, hp₂⟩ ↦ ?_
     have hd₀ := (F₀ p.1).2.1.contDiffAt ((isOpen_matUGL 𝕂 n).mem_nhds hp₂)
     exact Lc.iteratedFDeriv_comp_left hd₀ (by simp)
+
 private def goodJetIntegral {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
     [MeasurableSpace Y] [OpensMeasurableSpace Y] (ν : Measure Y) [IsFiniteMeasure ν]
     {G : Type*} [Group G] [TopologicalSpace G]
@@ -354,6 +365,7 @@ private def goodJetIntegral {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
       (fun y ↦ (F y).2.1)
       (continuousOn_goodJetFam_iteratedFDeriv π hunit hcont hξ hβ hF),
     fun M hM ↦ by simp_rw [(F _).2.2 M hM, integral_zero]⟩
+
 private lemma integrable_goodJetFam_eval {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
     [MeasurableSpace Y] [OpensMeasurableSpace Y] (ν : Measure Y) [IsFiniteMeasure ν]
     {G : Type*} [Group G] [TopologicalSpace G]
@@ -372,6 +384,7 @@ private lemma integrable_goodJetFam_eval {Y : Type*} [TopologicalSpace Y] [Compa
       fun _ ↦ by simp).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   · simp_rw [(F _).2.2 M hM]
     exact integrable_zero _ _ _
+
 private lemma rightJetEnd_goodJetFam_mem_and_integral {Y : Type*} [TopologicalSpace Y]
     [CompactSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
     (ν : Measure Y) [IsFiniteMeasure ν]
@@ -481,6 +494,7 @@ private lemma rightJetEnd_goodJetFam_mem_and_integral {Y : Type*} [TopologicalSp
       rw [ContinuousMultilinearMap.apply_apply, iteratedFDeriv_one_apply]
     · change rightJetDeriv X _ M = ∫ y : Y, rightJetDeriv X _ M ∂ν
       simp only [rightJetDeriv_of_not_isUnit _ _ hM, integral_zero]
+
 private lemma ueaJet_goodJetIntegral {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
     [MeasurableSpace Y] [OpensMeasurableSpace Y] (ν : Measure Y) [IsFiniteMeasure ν]
     {G : Type*} [Group G] [TopologicalSpace G]
@@ -549,23 +563,27 @@ private lemma ueaJet_goodJetIntegral {Y : Type*} [TopologicalSpace Y] [CompactSp
     rw [map_add, LinearMap.add_apply, Submodule.coe_add, Pi.add_apply, hia M, hib M,
       ← integral_add (hint_a M) (hint_b M)]
     rfl
+
 /-- Single-place archimedean group embedding $\mathrm{GL}_n(\mathbb{K}) \to
 \mathrm{GL}_n(\mathbb{A}_F)$ along $e : F_w \simeq_{+*} \mathbb{K}$. -/
 def archPlaceIsoGLEmb {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePlace F}
     {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂) :
     GL (Fin n) 𝕂 →* GL (Fin n) (AdeleRing (𝓞 F) F) :=
   (archPlaceGLEmb F n w).comp (Matrix.GeneralLinearGroup.map e.symm.toRingHom)
+
 /-- Pointwise group-homomorphism formula for `archPlaceIsoGLEmb`. -/
 theorem archPlaceIsoGLEmb_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂) (u : GL (Fin n) 𝕂) :
     archPlaceIsoGLEmb (F := F) e u =
       archPlaceGLEmb F n w (Matrix.GeneralLinearGroup.map e.symm.toRingHom u) := by rfl
+
 /-- Place projection $\mathrm{GL}_n(\mathbb{A}_F) \to \mathrm{GL}_n(\mathbb{K})$ along
 $e : F_w \simeq_{+*} \mathbb{K}$. -/
 def glProjIso {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePlace F}
     {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂) :
     GL (Fin n) (AdeleRing (𝓞 F) F) →* GL (Fin n) 𝕂 :=
   (Matrix.GeneralLinearGroup.map e.toRingHom).comp (glProjCompletion F n w)
+
 private lemma continuous_glProjIso {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂]
     {e : w.Completion ≃+* 𝕂} (he : Continuous e) :
@@ -580,6 +598,7 @@ private lemma continuous_glProjIso {F : Type*} [Field F] [NumberField F] {n : �
     Matrix.linftyOpTopologicalSpace_eq (Fin n) (Fin n) 𝕂 ▸
       (Units.continuous_val.comp (continuous_inv.comp hc_w)).matrix_map he
   exact Units.continuous_iff.mpr ⟨h1, h2⟩
+
 private lemma archPlaceIsoGLEmb_conj_mul {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂)
     (g : GL (Fin n) (AdeleRing (𝓞 F) F)) (u : GL (Fin n) 𝕂) :
@@ -594,6 +613,7 @@ private lemma archPlaceIsoGLEmb_conj_mul {F : Type*} [Field F] [NumberField F] {
       glProjCompletion F n w g :=
     Units.ext <| Matrix.ext fun i j ↦ e.symm_apply_apply _
   rw [hid]
+
 /-- Extended archimedean orbit map $M \mapsto \pi(\iota_{w, e}(M)) v$ on $M_n(\mathbb{K})$
 (extended by $0$ outside $\mathrm{GL}_n(\mathbb{K})$). -/
 def archOrbitMap {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePlace F}
@@ -615,6 +635,7 @@ def archOrbitMap {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePl
     change (if hM : IsUnit M then π (archPlaceIsoGLEmb e hM.unit) (c • v) else 0) =
       c • (if hM : IsUnit M then π (archPlaceIsoGLEmb e hM.unit) v else 0)
     by_cases hM : IsUnit M <;> simp [hM]
+
 /-- Evaluation of `archOrbitMap` at an invertible matrix $u \in \mathrm{GL}_n(\mathbb{K})$. -/
 @[simp, grind =]
 theorem archOrbitMap_unit {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -627,12 +648,14 @@ theorem archOrbitMap_unit {F : Type*} [Field F] [NumberField F] {n : ℕ}
   have hM : IsUnit u.val := u.isUnit
   change (if h : IsUnit u.val then π (archPlaceIsoGLEmb e h.unit) v else 0) = _
   simp [hM]
+
 private lemma archOrbitMap_one {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H) (v : H) :
     archOrbitMap e π v 1 = v := by
   simpa using archOrbitMap_unit e π v 1
+
 private lemma archOrbitMap_not_isUnit {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -642,6 +665,7 @@ private lemma archOrbitMap_not_isUnit {F : Type*} [Field F] [NumberField F] {n :
   classical
   change (if h : IsUnit M then π (archPlaceIsoGLEmb e h.unit) v else 0) = 0
   simp [hM]
+
 private lemma archOrbitMap_map_adelic {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -663,6 +687,7 @@ private lemma archOrbitMap_map_adelic {F : Type*} [Field F] [NumberField F] {n :
   · have hCM : ¬ IsUnit (conjMatCLM (glProjIso e g) M) :=
       mt (isUnit_conjMatCLM_iff (glProjIso e g) M).mp hM
     rw [archOrbitMap_not_isUnit e π _ hM, archOrbitMap_not_isUnit e π _ hCM, map_zero]
+
 /-- Submodule of vectors in $H$ with smooth archimedean orbit along $e : F_w \simeq_{+*}
 \mathbb{K}$. -/
 def archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePlace F}
@@ -671,6 +696,7 @@ def archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : Inf
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H) :
     Submodule ℂ H :=
   (SmoothUGLVec 𝕂 n H).comap (archOrbitMap e π)
+
 /-- Characterization of membership in `archSmoothSubmodule e π` by smoothness on `matUGL 𝕂 n`. -/
 theorem mem_archSmoothSubmodule_iff {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
@@ -678,6 +704,7 @@ theorem mem_archSmoothSubmodule_iff {F : Type*} [Field F] [NumberField F] {n : �
     (π : ContRepresentation ℂ (GL (Fin n) (AdeleRing (𝓞 F) F)) H) (v : H) :
     v ∈ archSmoothSubmodule e π ↔ ContDiffOn ℝ (⊤ : ℕ∞) (archOrbitMap e π v) (matUGL 𝕂 n) :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun _ hM ↦ archOrbitMap_not_isUnit e π v hM⟩⟩
+
 private def toSmoothJet {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePlace F}
     {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -686,6 +713,7 @@ private def toSmoothJet {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : Inf
   toFun v := ⟨archOrbitMap e π v.1, v.2⟩
   map_add' v₁ v₂ := Subtype.ext (map_add (archOrbitMap e π) v₁.1 v₂.1)
   map_smul' c v := Subtype.ext ((archOrbitMap e π).map_smul c v.1)
+
 private lemma leftMulJet_toSmoothJet {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -707,6 +735,7 @@ private lemma leftMulJet_toSmoothJet {F : Type*} [Field F] [NumberField F] {n : 
     change archOrbitMap e π v.1 (matLCLM u₀.val M) =
       π (archPlaceIsoGLEmb e u₀) (archOrbitMap e π v.1 M)
     rw [archOrbitMap_not_isUnit e π _ huM, archOrbitMap_not_isUnit e π _ hM, map_zero]
+
 private lemma archOrbitMap_ueaJet_one {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -729,6 +758,7 @@ private lemma archOrbitMap_ueaJet_one {F : Type*} [Field F] [NumberField F] {n :
     change (D Z (toSmoothJet e π v)).1 (u₀.val * 1) = _
     rw [Matrix.mul_one]
   · rw [archOrbitMap_not_isUnit e π _ hM, (D Z (toSmoothJet e π v)).2.2 M hM]
+
 private def archUEAEndOfJetLift {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfinitePlace F}
     {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -766,6 +796,7 @@ private def archUEAEndOfJetLift {F : Type*} [Field F] [NumberField F] {n : ℕ} 
       commutes' r := LinearMap.ext fun v ↦ Subtype.ext <| by
         change (D (algebraMap ℂ _ r) (toSmoothJet e π v)).1 1 = r • v.1
         simp [AlgHom.commutes, toSmoothJet, archOrbitMap_one] }
+
 /-- Infinitesimal universal enveloping representation $d\pi_w : U(\mathfrak{gl}_n(\mathbb{C})) \to
 \mathrm{End}_{\mathbb{C}}(\mathrm{archSmoothSubmodule}\ e\ \pi)$ at a real place
 $e : F_w \simeq_{+*} \mathbb{R}$. -/
@@ -776,6 +807,7 @@ def archUEAEndReal {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : Infinite
       Module.End ℂ (archSmoothSubmodule e π) :=
   archUEAEndOfJetLift e π (ueaJetReal H)
     (archOrbitMap_ueaJet_one e π (ueaJetReal H) ueaJetReal_leftMul_mapCLM)
+
 /-- Evaluation of `archUEAEndReal` on Lie algebra generators $\iota(X)$ at $I_n$. -/
 theorem archUEAEndReal_ι_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} (e : w.Completion ≃+* ℝ)
@@ -792,6 +824,7 @@ theorem archUEAEndReal_ι_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
   change rightJetDeriv (X.map Complex.re) (archOrbitMap e π v.1) 1 +
       Complex.I • rightJetDeriv (X.map Complex.im) (archOrbitMap e π v.1) 1 = _
   simp only [rightJetDeriv_of_isUnit _ _ isUnit_one, Matrix.one_mul]
+
 /-- Holomorphic Wirtinger universal enveloping representation $d\pi_w :
 U(\mathfrak{gl}_n(\mathbb{C})) \to \mathrm{End}_{\mathbb{C}}(\mathrm{archSmoothSubmodule}\ e\ \pi)$
 at a complex place $e : F_w \simeq_{+*} \mathbb{C}$. -/
@@ -802,6 +835,7 @@ def archUEAEndHol {F : Type*} [Field F] [NumberField F] {n : ℕ} {w : InfiniteP
       Module.End ℂ (archSmoothSubmodule e π) :=
   archUEAEndOfJetLift e π (ueaJetHol H)
     (archOrbitMap_ueaJet_one e π (ueaJetHol H) ueaJetHol_leftMul_mapCLM)
+
 /-- Evaluation of `archUEAEndHol` on Lie algebra generators $\iota(X)$ at $I_n$. -/
 theorem archUEAEndHol_ι_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} (e : w.Completion ≃+* ℂ)
@@ -818,6 +852,7 @@ theorem archUEAEndHol_ι_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
   change (2⁻¹ : ℂ) • (rightJetDeriv X (archOrbitMap e π v.1) 1 -
       Complex.I • rightJetDeriv (Complex.I • X) (archOrbitMap e π v.1) 1) = _
   simp only [rightJetDeriv_of_isUnit _ _ isUnit_one, Matrix.one_mul]
+
 /-- Adelic group translations $\pi(g_0)$ preserve `archSmoothSubmodule e π`. -/
 theorem map_mem_archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] (e : w.Completion ≃+* 𝕂)
@@ -831,6 +866,7 @@ theorem map_mem_archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : �
     funext (archOrbitMap_map_adelic e π g₀ v)
   rw [heq]
   exact (conjJet (glProjIso e g₀) (π g₀) (toSmoothJet e π ⟨v, hv⟩)).2
+
 /-- $\mathrm{Ad}(\mathrm{GL}_n(\mathbb{R}))$-invariant elements of $U(\mathfrak{gl}_n(\mathbb{C}))$
 commute with $\pi(g_0)$ for all $g_0 \in \mathrm{GL}_n(\mathbb{A}_F)$ on `archSmoothSubmodule`. -/
 theorem archUEAEndReal_map_of_adInvariant {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -852,6 +888,7 @@ theorem archUEAEndReal_map_of_adInvariant {F : Type*} [Field F] [NumberField F] 
   change π g₀ ((ueaJetReal H Z (toSmoothJet e π v)).1 (conjMatCLM (glProjIso e g₀) 1)) = _
   rw [hc1]
   rfl
+
 /-- $\mathrm{Ad}(\mathrm{GL}_n(\mathbb{C}))$-invariant elements of $U(\mathfrak{gl}_n(\mathbb{C}))$
 commute with $\pi(g_0)$ for all $g_0 \in \mathrm{GL}_n(\mathbb{A}_F)$ on `archSmoothSubmodule`. -/
 theorem archUEAEndHol_map_of_adInvariant {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -873,9 +910,11 @@ theorem archUEAEndHol_map_of_adInvariant {F : Type*} [Field F] [NumberField F] {
   change π g₀ ((ueaJetHol H Z (toSmoothJet e π v)).1 (conjMatCLM (glProjIso e g₀) 1)) = _
   rw [hc1]
   rfl
+
 private def compactSetMeasure {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (K : Set X) : Measure ↥K :=
   (μ.restrict K).comap Subtype.val
+
 private lemma isFiniteMeasure_compactSetMeasure {X : Type*} [TopologicalSpace X] [T2Space X]
     [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsFiniteMeasureOnCompacts μ]
     {K : Set X} (hK : IsCompact K) :
@@ -887,6 +926,7 @@ private lemma isFiniteMeasure_compactSetMeasure {X : Type*} [TopologicalSpace X]
       Measure.restrict_apply (hmeas_emb.measurableSet_image' .univ),
       Set.image_univ, Subtype.range_coe, Set.inter_self]
     exact hK.measure_lt_top⟩
+
 private lemma integral_eq_compactSetMeasure {X E : Type*} [TopologicalSpace X] [T2Space X]
     [MeasurableSpace X] [BorelSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : Measure X) {K : Set X} (hK : IsCompact K) (f : X → E) (h0 : ∀ x ∉ K, f x = 0) :
@@ -897,6 +937,7 @@ private lemma integral_eq_compactSetMeasure {X E : Type*} [TopologicalSpace X] [
     rw [compactSetMeasure, hmeas_emb.map_comap, Subtype.range_coe,
       Measure.restrict_restrict hK_meas, Set.inter_self]
   rw [(setIntegral_eq_integral_of_forall_compl_eq_zero h0).symm, ← hmap, hmeas_emb.integral_map]
+
 private lemma archOrbitMap_compactIntegral_eq {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] {e : w.Completion ≃+* 𝕂} (he : Continuous e)
     {Y : Type*} [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
@@ -928,6 +969,7 @@ private lemma archOrbitMap_compactIntegral_eq {F : Type*} [Field F] [NumberField
     dsimp only
     rw [ContinuousLinearMap.map_smul, ← archOrbitMap_unit, archOrbitMap_map_adelic, smul_apply]
   · rw [archOrbitMap_not_isUnit e π _ hM, gInt.2.2 M hM]
+
 private lemma compactIntegral_mem_archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] {e : w.Completion ≃+* 𝕂} (he : Continuous e)
     {Y : Type*} [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
@@ -944,6 +986,7 @@ private lemma compactIntegral_mem_archSmoothSubmodule {F : Type*} [Field F] [Num
   rw [archOrbitMap_compactIntegral_eq he ν π hunit hcont hξ hκ ⟨v, hv⟩]
   exact (goodJetIntegral ν π hunit hcont hξ ((continuous_glProjIso he).comp hξ)
     (Submodule.subset_span ⟨κ, hκ, toSmoothJet e π ⟨v, hv⟩, rfl⟩)).2
+
 /-- Bochner convolution operators `adelicConvOp` preserve `archSmoothSubmodule e π`. -/
 theorem adelicConvOp_mem_archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] {e : w.Completion ≃+* 𝕂} (he : Continuous e)
@@ -969,6 +1012,7 @@ theorem adelicConvOp_mem_archSmoothSubmodule {F : Type*} [Field F] [NumberField 
   rw [hint_eq]
   exact compactIntegral_mem_archSmoothSubmodule he ν π hunit hcont continuous_subtype_val
     (hΦ_cont.comp continuous_subtype_val) hv
+
 /-- Hilbert-space adjoints `(adelicConvOp ...).adjoint` preserve `archSmoothSubmodule e π`. -/
 theorem adelicConvOp_adjoint_mem_archSmoothSubmodule {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] {e : w.Completion ≃+* 𝕂} (he : Continuous e)
@@ -995,6 +1039,7 @@ theorem adelicConvOp_adjoint_mem_archSmoothSubmodule {F : Type*} [Field F] [Numb
   exact compactIntegral_mem_archSmoothSubmodule he ν π hunit hcont
     (continuous_inv.comp continuous_subtype_val)
     (Complex.continuous_conj.comp (hΦ_cont.comp continuous_subtype_val)) hv
+
 private lemma compactIntegral_uea_comm_aux {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] {e : w.Completion ≃+* 𝕂} (he : Continuous e)
     {Y : Type*} [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
@@ -1036,6 +1081,7 @@ private lemma compactIntegral_uea_comm_aux {F : Type*} [Field F] [NumberField F]
   change (κ y • π (ξ y)) ((D Z (toSmoothJet e π v)).1 (conjMatCLM _ 1)) = _
   rw [conjMatCLM_apply, Matrix.mul_one, Units.inv_mul]
   rfl
+
 /-- $\mathrm{Ad}(\mathrm{GL}_n(\mathbb{R}))$-invariant elements commute with `adelicConvOp` on
 `archSmoothSubmodule`. -/
 theorem archUEAEndReal_adelicConvOp_of_adInvariant {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -1069,6 +1115,7 @@ theorem archUEAEndReal_adelicConvOp_of_adInvariant {F : Type*} [Field F] [Number
     (c₁ := 1) (c₂ := Complex.I) (A₁ := fun X ↦ X.map Complex.re) (A₂ := fun X ↦ X.map Complex.im)
     (fun X ↦ by rw [ueaJetReal_ι, one_smul])
     (fun u₀ L f ↦ by rw [ueaJetReal_conjJet, hZ]) v _ (hint_eq v.1)).trans (hint_eq _).symm
+
 /-- $\mathrm{Ad}(\mathrm{GL}_n(\mathbb{R}))$-invariant elements commute with
 `(adelicConvOp ...).adjoint` on `archSmoothSubmodule`. -/
 theorem archUEAEndReal_adelicConvOp_adjoint_of_adInvariant {F : Type*} [Field F] [NumberField F]
@@ -1103,6 +1150,7 @@ theorem archUEAEndReal_adelicConvOp_adjoint_of_adInvariant {F : Type*} [Field F]
     (c₁ := 1) (c₂ := Complex.I) (A₁ := fun X ↦ X.map Complex.re) (A₂ := fun X ↦ X.map Complex.im)
     (fun X ↦ by rw [ueaJetReal_ι, one_smul])
     (fun u₀ L f ↦ by rw [ueaJetReal_conjJet, hZ]) v _ (hint_eq v.1)).trans (hint_eq _).symm
+
 /-- $\mathrm{Ad}(\mathrm{GL}_n(\mathbb{C}))$-invariant elements commute with `adelicConvOp` on
 `archSmoothSubmodule`. -/
 theorem archUEAEndHol_adelicConvOp_of_adInvariant {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -1140,6 +1188,7 @@ theorem archUEAEndHol_adelicConvOp_of_adInvariant {F : Type*} [Field F] [NumberF
       simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, id_eq]
       rw [smul_sub, sub_eq_add_neg, smul_smul, neg_smul])
     (fun u₀ L f ↦ by rw [ueaJetHol_conjJet, hZ]) v _ (hint_eq v.1)).trans (hint_eq _).symm
+
 /-- $\mathrm{Ad}(\mathrm{GL}_n(\mathbb{C}))$-invariant elements commute with
 `(adelicConvOp ...).adjoint` on `archSmoothSubmodule`. -/
 theorem archUEAEndHol_adelicConvOp_adjoint_of_adInvariant {F : Type*} [Field F] [NumberField F]
@@ -1200,6 +1249,7 @@ private lemma isCompact_preimage_unitsVal {𝕂 : Type*} [RCLike 𝕂] {n : ℕ}
       exact ⟨u, hM, by simp [Units.embedProduct]⟩
   exact Units.isInducing_embedProduct.isCompact_iff.mpr
     (himg_eq ▸ hK.image_of_continuousOn hpair_cont)
+
 lemma placeFactorKernel_inv_archPlaceIsoGLEmb_mul {F : Type*} [Field F] [NumberField F]
     {n : ℕ} {w : InfinitePlace F} {𝕂 : Type*} [CommRing 𝕂] (e : w.Completion ≃+* 𝕂)
     (φ : Matrix (Fin n) (Fin n) 𝕂 → ℂ) (ψ : AwayArchFinGL F n w → ℂ)
@@ -1222,6 +1272,7 @@ lemma placeFactorKernel_inv_archPlaceIsoGLEmb_mul {F : Type*} [Field F] [NumberF
       awayPlaceGLProj F n w h := by
     simp [archPlaceIsoGLEmb, map_mul, map_inv, awayPlaceGLProj_archPlaceGLEmb]
   rw [placeFactorKernel_apply, hproj_w, hproj_aw]
+
 lemma archOrbitMap_placeFactorKernel_unit_eq {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {w : InfinitePlace F} {𝕂 : Type*} [RCLike 𝕂] {e : w.Completion ≃+* 𝕂}
     (he : Continuous e) (he_symm : Continuous e.symm)
@@ -1259,6 +1310,7 @@ lemma archOrbitMap_placeFactorKernel_unit_eq {F : Type*} [Field F] [NumberField 
   have hleft := MeasureTheory.integral_mul_left_eq_self
     (μ := μG) (fun h : G ↦ Φ (γ⁻¹ * h) • π h x) γ
   simpa only [inv_mul_cancel_left] using hleft
+
 /-- **Gårding Orbit Smoothing of Factorized Convolutions**: for every $x \in H$, any smooth
 factorized convolution $\pi(\varphi \otimes_e \psi) x$ has smooth archimedean orbit at $w$, i.e.
 belongs to `archSmoothSubmodule e π`. -/

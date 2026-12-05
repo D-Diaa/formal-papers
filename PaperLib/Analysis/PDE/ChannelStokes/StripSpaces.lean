@@ -191,10 +191,14 @@ def horizShift (s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![s, 0]
 
 @[simp] theorem horizShift_apply_zero (s : ℝ) : horizShift s 0 = s := by rfl
+
 @[simp] theorem horizShift_apply_one (s : ℝ) : horizShift s 1 = 0 := by rfl
+
 @[simp] theorem horizShift_zero : horizShift 0 = 0 := by ext i; fin_cases i <;> simp [horizShift]
+
 @[simp] theorem horizShift_add (s t : ℝ) : horizShift (s + t) = horizShift s + horizShift t := by
   ext i; fin_cases i <;> simp [horizShift]
+
 @[simp] theorem horizShift_neg (s : ℝ) : horizShift (-s) = -horizShift s := by
   ext i; fin_cases i <;> simp [horizShift]
 
@@ -625,12 +629,16 @@ def toAEEqFun {m : ℕ} (u : UniformLocalSobolev m) :
     u = v := Subtype.ext h
 
 @[simp] theorem toAEEqFun_zero (m : ℕ) : (0 : UniformLocalSobolev m).toAEEqFun = 0 := by rfl
+
 @[simp] theorem toAEEqFun_add {m : ℕ} (u v : UniformLocalSobolev m) :
     (u + v).toAEEqFun = u.toAEEqFun + v.toAEEqFun := by rfl
+
 @[simp] theorem toAEEqFun_smul {m : ℕ} (c : ℝ) (u : UniformLocalSobolev m) :
     (c • u).toAEEqFun = c • u.toAEEqFun := by rfl
+
 @[simp] theorem toAEEqFun_neg {m : ℕ} (u : UniformLocalSobolev m) :
     (-u).toAEEqFun = -u.toAEEqFun := by rfl
+
 @[simp] theorem toAEEqFun_sub {m : ℕ} (u v : UniformLocalSobolev m) :
     (u - v).toAEEqFun = u.toAEEqFun - v.toAEEqFun := by rfl
 

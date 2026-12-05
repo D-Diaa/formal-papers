@@ -44,8 +44,10 @@ section OrthantSimplex
 
 /-- The dilated orthant simplex `{z : Fin d → ℝ | (∀ i, 0 ≤ z i) ∧ ∑ i, z i ≤ x}`. -/
 def orthantSimplex (d : ℕ) (x : ℝ) : Set (Fin d → ℝ) := {z | (∀ i, 0 ≤ z i) ∧ ∑ i, z i ≤ x}
+
 theorem orthantSimplex_def (d : ℕ) (x : ℝ) :
     orthantSimplex d x = {z | (∀ i, 0 ≤ z i) ∧ ∑ i, z i ≤ x} := rfl
+
 @[simp, grind =] theorem mem_orthantSimplex_iff {d : ℕ} {x : ℝ} {z : Fin d → ℝ} :
     z ∈ orthantSimplex d x ↔ (∀ i, 0 ≤ z i) ∧ ∑ i, z i ≤ x := Iff.rfl
 
@@ -59,9 +61,11 @@ theorem orthantSimplex_eq_empty_of_lt_zero {d : ℕ} {x : ℝ} (hx : x < 0) :
     orthantSimplex d x = ∅ := by
   ext z; simp only [mem_orthantSimplex_iff, mem_empty_iff_false, iff_false, not_and, not_le]
   exact fun hz ↦ hx.trans_le (Finset.sum_nonneg fun i _ ↦ hz i)
+
 /-- `orthantSimplex d` is monotone in the dilation parameter `x`. -/
 theorem orthantSimplex_mono {d : ℕ} {x y : ℝ} (hxy : x ≤ y) :
     orthantSimplex d x ⊆ orthantSimplex d y := fun _ hz ↦ ⟨hz.1, hz.2.trans hxy⟩
+
 /-- In dimension `d = 0`, `orthantSimplex 0 x` is the entire space whenever `0 ≤ x`. -/
 theorem orthantSimplex_zero_dim {x : ℝ} (hx : 0 ≤ x) : orthantSimplex 0 x = Set.univ := by
   ext; simp [hx]
@@ -71,9 +75,11 @@ theorem isClosed_orthantSimplex (d : ℕ) (x : ℝ) : IsClosed (orthantSimplex d
   rw [orthantSimplex_def, Set.ofPred_and, Set.ofPred_forall]
   exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
     (isClosed_le (by fun_prop) continuous_const)
+
 /-- Every dilated orthant simplex `orthantSimplex d x` is measurable. -/
 theorem measurableSet_orthantSimplex (d : ℕ) (x : ℝ) : MeasurableSet (orthantSimplex d x) :=
   (isClosed_orthantSimplex d x).measurableSet
+
 /-- Every dilated orthant simplex `orthantSimplex d x` is compact. -/
 theorem isCompact_orthantSimplex (d : ℕ) (x : ℝ) : IsCompact (orthantSimplex d x) :=
   (isCompact_Icc (a := (0 : Fin d → ℝ)) (b := fun _ ↦ max x 0)).of_isClosed_subset
@@ -149,10 +155,12 @@ noncomputable def orthantSimplexLattice (d : ℕ) (x : ℝ) : Finset (Fin d → 
   if 0 ≤ x then
     (Fintype.piFinset fun _ : Fin d ↦ Finset.Iic ⌊x⌋₊).filter fun k ↦ ∑ i, k i ≤ ⌊x⌋₊
   else ∅
+
 theorem orthantSimplexLattice_def (d : ℕ) (x : ℝ) :
     orthantSimplexLattice d x = if 0 ≤ x then
       (Fintype.piFinset fun _ : Fin d ↦ Finset.Iic ⌊x⌋₊).filter fun k ↦ ∑ i, k i ≤ ⌊x⌋₊
     else ∅ := rfl
+
 @[simp, grind =] theorem mem_orthantSimplexLattice_iff {d : ℕ} {x : ℝ} {k : Fin d → ℕ} :
     k ∈ orthantSimplexLattice d x ↔ ∑ i, (k i : ℝ) ≤ x := by
   rw [orthantSimplexLattice_def]; split_ifs with hx
@@ -162,9 +170,11 @@ theorem orthantSimplexLattice_def (d : ℕ) (x : ℝ) :
       (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)) |>.trans h, h⟩⟩
   · simp only [Finset.notMem_empty, false_iff, not_le]
     exact (lt_of_not_ge hx).trans_le (Finset.sum_nonneg fun i _ ↦ Nat.cast_nonneg _)
+
 theorem mem_orthantSimplexLattice_iff_mem_orthantSimplex {d : ℕ} {x : ℝ} {k : Fin d → ℕ} :
     k ∈ orthantSimplexLattice d x ↔ (fun i ↦ (k i : ℝ)) ∈ orthantSimplex d x := by
   simp [Nat.cast_nonneg]
+
 /-- For negative dilation `x < 0`, `orthantSimplexLattice d x` is empty. -/
 theorem orthantSimplexLattice_eq_empty_of_lt_zero {d : ℕ} {x : ℝ} (hx : x < 0) :
     orthantSimplexLattice d x = ∅ := by
@@ -173,11 +183,14 @@ theorem orthantSimplexLattice_eq_empty_of_lt_zero {d : ℕ} {x : ℝ} (hx : x < 
 /-- The finite set of strictly positive integer tuples `k : Fin d → ℕ` in `orthantSimplex d x`. -/
 noncomputable def posOrthantSimplexLattice (d : ℕ) (x : ℝ) : Finset (Fin d → ℕ) :=
   (orthantSimplexLattice d x).filter fun k ↦ ∀ i, 1 ≤ k i
+
 theorem posOrthantSimplexLattice_def (d : ℕ) (x : ℝ) :
     posOrthantSimplexLattice d x = (orthantSimplexLattice d x).filter fun k ↦ ∀ i, 1 ≤ k i := rfl
+
 @[simp, grind =] theorem mem_posOrthantSimplexLattice_iff {d : ℕ} {x : ℝ} {k : Fin d → ℕ} :
     k ∈ posOrthantSimplexLattice d x ↔ ∑ i, (k i : ℝ) ≤ x ∧ ∀ i, 1 ≤ k i := by
   rw [posOrthantSimplexLattice_def, Finset.mem_filter, mem_orthantSimplexLattice_iff]
+
 /-- Every strictly positive lattice tuple in `orthantSimplex d x` lies in
 `orthantSimplexLattice d x`. -/
 theorem posOrthantSimplexLattice_subset (d : ℕ) (x : ℝ) :
@@ -336,32 +349,41 @@ section NatPeriodic
 
 /-- A subset `S : Set ℕ` is `m`-periodic if `0 < m` and `n + m ∈ S ↔ n ∈ S` for all `n : ℕ`. -/
 def IsNatPeriodic (m : ℕ) (S : Set ℕ) : Prop := 0 < m ∧ ∀ n, n + m ∈ S ↔ n ∈ S
+
 @[simp, grind =] theorem isNatPeriodic_iff {m : ℕ} {S : Set ℕ} :
     IsNatPeriodic m S ↔ 0 < m ∧ ∀ n, n + m ∈ S ↔ n ∈ S := Iff.rfl
+
 /-- The period `m` of an `m`-periodic subset of `ℕ` is strictly positive. -/
 theorem IsNatPeriodic.pos {m : ℕ} {S : Set ℕ} (h : IsNatPeriodic m S) : 0 < m := h.1
+
 /-- Shifting by any natural multiple `q * m` preserves membership in an `m`-periodic set. -/
 theorem IsNatPeriodic.add_mul_mem_iff {m : ℕ} {S : Set ℕ} (h : IsNatPeriodic m S) (n q : ℕ) :
     n + q * m ∈ S ↔ n ∈ S := by
   induction q with
   | zero => simp
   | succ q ih => rw [Nat.succ_mul, ← add_assoc, h.2, ih]
+
 /-- Membership in an `m`-periodic subset of `ℕ` depends only on the residue modulo `m`. -/
 theorem IsNatPeriodic.mod_mem_iff {m : ℕ} {S : Set ℕ} (h : IsNatPeriodic m S) (n : ℕ) :
     n % m ∈ S ↔ n ∈ S := by
   have hdiv : n % m + (n / m) * m = n := by rw [mul_comm, Nat.mod_add_div]
   simpa [hdiv] using (h.add_mul_mem_iff (n % m) (n / m)).symm
+
 /-- `Set.univ` is `m`-periodic for every positive `m`. -/
 theorem IsNatPeriodic.univ {m : ℕ} (hm : 0 < m) : IsNatPeriodic m Set.univ := ⟨hm, fun _ ↦ Iff.rfl⟩
+
 /-- `∅` is `m`-periodic for every positive `m`. -/
 theorem IsNatPeriodic.empty {m : ℕ} (hm : 0 < m) : IsNatPeriodic m ∅ := ⟨hm, fun _ ↦ Iff.rfl⟩
+
 /-- The complement of an `m`-periodic subset of `ℕ` is `m`-periodic. -/
 theorem IsNatPeriodic.compl {m : ℕ} {S : Set ℕ} (h : IsNatPeriodic m S) : IsNatPeriodic m Sᶜ :=
   ⟨h.1, fun n ↦ (h.2 n).not⟩
+
 /-- The intersection of two `m`-periodic subsets of `ℕ` is `m`-periodic. -/
 theorem IsNatPeriodic.inter {m : ℕ} {S T : Set ℕ} (hS : IsNatPeriodic m S)
     (hT : IsNatPeriodic m T) : IsNatPeriodic m (S ∩ T) :=
   ⟨hS.1, fun n ↦ and_congr (hS.2 n) (hT.2 n)⟩
+
 /-- The union of two `m`-periodic subsets of `ℕ` is `m`-periodic. -/
 theorem IsNatPeriodic.union {m : ℕ} {S T : Set ℕ} (hS : IsNatPeriodic m S)
     (hT : IsNatPeriodic m T) : IsNatPeriodic m (S ∪ T) :=
@@ -370,6 +392,7 @@ theorem IsNatPeriodic.union {m : ℕ} {S T : Set ℕ} (hS : IsNatPeriodic m S)
 /-- Non-vacuity witness: the set of even natural numbers is `2`-periodic. -/
 theorem isNatPeriodic_even : IsNatPeriodic 2 {n : ℕ | Even n} :=
   ⟨by decide, fun n ↦ by simp [Nat.even_add]⟩
+
 /-- Non-tautology witness: the singleton `{0}` is not `m`-periodic for any `m : ℕ`. -/
 theorem not_isNatPeriodic_singleton_zero (m : ℕ) : ¬ IsNatPeriodic m ({0} : Set ℕ) := by
   rintro ⟨hm, hper⟩; have h0 : 0 + m ∈ ({0} : Set ℕ) := (hper 0).mpr rfl
@@ -378,15 +401,19 @@ theorem not_isNatPeriodic_singleton_zero (m : ℕ) : ¬ IsNatPeriodic m ({0} : S
 /-- The number of residues `r ∈ Finset.range m` belonging to `S : Set ℕ`. -/
 noncomputable def natPeriodCount (m : ℕ) (S : Set ℕ) : ℕ := by
   classical exact #((Finset.range m).filter (· ∈ S))
+
 theorem natPeriodCount_def (m : ℕ) (S : Set ℕ) [DecidablePred (· ∈ S)] :
     natPeriodCount m S = #((Finset.range m).filter (· ∈ S)) := by
   classical simp only [natPeriodCount]; congr 1; ext r; simp
+
 /-- The residue count `natPeriodCount m S` is at most the period `m`. -/
 theorem natPeriodCount_le (m : ℕ) (S : Set ℕ) : natPeriodCount m S ≤ m := by
   classical
   rw [natPeriodCount_def]; exact (Finset.card_filter_le _ _).trans_eq (Finset.card_range m)
+
 @[simp] theorem natPeriodCount_univ (m : ℕ) : natPeriodCount m Set.univ = m := by
   classical rw [natPeriodCount_def]; simp
+
 @[simp] theorem natPeriodCount_empty (m : ℕ) : natPeriodCount m ∅ = 0 := by
   classical rw [natPeriodCount_def]; simp
 
@@ -423,17 +450,22 @@ variable {d : ℕ}
 /-- The half-open axis-aligned coordinate box `∏ i, [z i, z i + m i)` in `Fin d → ℝ`. -/
 def orthantBox (m z : Fin d → ℕ) : Set (Fin d → ℝ) :=
   {y | ∀ i, (z i : ℝ) ≤ y i ∧ y i < (z i : ℝ) + (m i : ℝ)}
+
 theorem orthantBox_def (m z : Fin d → ℕ) :
     orthantBox m z = {y | ∀ i, (z i : ℝ) ≤ y i ∧ y i < (z i : ℝ) + (m i : ℝ)} := rfl
+
 @[simp, grind =] theorem mem_orthantBox_iff {m z : Fin d → ℕ} {y : Fin d → ℝ} :
     y ∈ orthantBox m z ↔ ∀ i, (z i : ℝ) ≤ y i ∧ y i < (z i : ℝ) + (m i : ℝ) := Iff.rfl
+
 /-- `orthantBox m z` is the coordinatewise product of half-open intervals `[z i, z i + m i)`. -/
 theorem orthantBox_eq_pi_Ico (m z : Fin d → ℕ) :
     orthantBox m z = Set.pi Set.univ fun i ↦ Set.Ico (z i : ℝ) ((z i : ℝ) + (m i : ℝ)) := by
   ext y; simp
+
 /-- Every half-open coordinate box `orthantBox m z` is measurable. -/
 theorem measurableSet_orthantBox (m z : Fin d → ℕ) : MeasurableSet (orthantBox m z) := by
   rw [orthantBox_eq_pi_Ico]; exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico
+
 /-- Every half-open coordinate box `orthantBox m z` is bounded. -/
 theorem isBounded_orthantBox (m z : Fin d → ℕ) : Bornology.IsBounded (orthantBox m z) :=
   (isCompact_Icc (a := fun i ↦ (z i : ℝ)) (b := fun i ↦ (z i : ℝ) + (m i : ℝ))).isBounded.subset
@@ -444,6 +476,7 @@ theorem volume_orthantBox (m z : Fin d → ℕ) :
     volume (orthantBox m z) = ∏ i, ENNReal.ofReal (m i : ℝ) := by
   rw [orthantBox_eq_pi_Ico, volume_pi_pi]
   exact Finset.prod_congr rfl fun i _ ↦ by rw [Real.volume_Ico, add_sub_cancel_left]
+
 /-- Exact real-valued Lebesgue volume `∏ i, (m i : ℝ)` of `orthantBox m z`. -/
 theorem volume_real_orthantBox (m z : Fin d → ℕ) :
     volume.real (orthantBox m z) = ∏ i, (m i : ℝ) := by
@@ -453,9 +486,11 @@ theorem volume_real_orthantBox (m z : Fin d → ℕ) :
 /-- The number of lattice points `k : Fin d → ℕ` in `D` with `k i ∈ S i` for every `i`. -/
 noncomputable def coordProdCount (S : Fin d → Set ℕ) (D : Set (Fin d → ℝ)) : ℕ :=
   Set.ncard {k : Fin d → ℕ | (fun i ↦ (k i : ℝ)) ∈ D ∧ ∀ i, k i ∈ S i}
+
 theorem coordProdCount_def (S : Fin d → Set ℕ) (D : Set (Fin d → ℝ)) :
     coordProdCount S D =
       Set.ncard {k : Fin d → ℕ | (fun i ↦ (k i : ℝ)) ∈ D ∧ ∀ i, k i ∈ S i} := rfl
+
 @[simp] theorem coordProdCount_empty (S : Fin d → Set ℕ) : coordProdCount S ∅ = 0 := by
   rw [coordProdCount_def]; simp
 
@@ -547,6 +582,7 @@ private theorem mem_boxGrid_aux {f : (Fin d → ℕ) → ℝ} {x : ℝ} {q : Fin
 noncomputable def innerBoxGrid (m : Fin d → ℕ) (x : ℝ) : Finset (Fin d → ℕ) :=
   if 0 ≤ x then (Fintype.piFinset fun _ : Fin d ↦ Finset.Iic ⌊x⌋₊).filter fun q ↦
     ∑ i, ((q i : ℝ) * (m i : ℝ) + (m i : ℝ)) ≤ x else ∅
+
 theorem mem_innerBoxGrid_iff {m : Fin d → ℕ} (hm : ∀ i, 0 < m i) {x : ℝ} {q : Fin d → ℕ} :
     q ∈ innerBoxGrid m x ↔ ∑ i, ((q i : ℝ) * (m i : ℝ) + (m i : ℝ)) ≤ x :=
   mem_boxGrid_aux (fun _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) fun q' i ↦ by
@@ -560,6 +596,7 @@ theorem mem_innerBoxGrid_iff {m : Fin d → ℕ} (hm : ∀ i, 0 < m i) {x : ℝ}
 noncomputable def outerBoxGrid (m : Fin d → ℕ) (x : ℝ) : Finset (Fin d → ℕ) :=
   if 0 ≤ x then (Fintype.piFinset fun _ : Fin d ↦ Finset.Iic ⌊x⌋₊).filter fun q ↦
     ∑ i, ((q i : ℝ) * (m i : ℝ)) ≤ x else ∅
+
 theorem mem_outerBoxGrid_iff {m : Fin d → ℕ} (hm : ∀ i, 0 < m i) {x : ℝ} {q : Fin d → ℕ} :
     q ∈ outerBoxGrid m x ↔ ∑ i, ((q i : ℝ) * (m i : ℝ)) ≤ x :=
   mem_boxGrid_aux (fun _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) fun q' i ↦ by
@@ -572,11 +609,14 @@ theorem mem_outerBoxGrid_iff {m : Fin d → ℕ} (hm : ∀ i, 0 < m i) {x : ℝ}
 /-- The inner tiling union of period boxes indexed by `innerBoxGrid m x`. -/
 noncomputable def innerBoxUnion (m : Fin d → ℕ) (x : ℝ) : Set (Fin d → ℝ) :=
   ⋃ q ∈ innerBoxGrid m x, orthantBox m (fun i ↦ q i * m i)
+
 theorem innerBoxUnion_def (m : Fin d → ℕ) (x : ℝ) :
     innerBoxUnion m x = ⋃ q ∈ innerBoxGrid m x, orthantBox m (fun i ↦ q i * m i) := rfl
+
 /-- The outer tiling union of period boxes indexed by `outerBoxGrid m x`. -/
 noncomputable def outerBoxUnion (m : Fin d → ℕ) (x : ℝ) : Set (Fin d → ℝ) :=
   ⋃ q ∈ outerBoxGrid m x, orthantBox m (fun i ↦ q i * m i)
+
 theorem outerBoxUnion_def (m : Fin d → ℕ) (x : ℝ) :
     outerBoxUnion m x = ⋃ q ∈ outerBoxGrid m x, orthantBox m (fun i ↦ q i * m i) := rfl
 

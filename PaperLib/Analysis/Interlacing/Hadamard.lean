@@ -82,39 +82,51 @@ lemma hadamardProd_def {R : Type*} [Semiring R] (p q : R[X]) :
 lemma hadamardProd_assoc {R : Type*} [Semiring R] (p q r : R[X]) :
     (p.hadamardProd q).hadamardProd r = p.hadamardProd (q.hadamardProd r) := by
   ext k; simp [mul_assoc]
+
 @[simp] lemma hadamardProd_zero_left {R : Type*} [Semiring R] (q : R[X]) :
     (0 : R[X]).hadamardProd q = 0 := by ext k; simp
+
 @[simp] lemma hadamardProd_zero_right {R : Type*} [Semiring R] (p : R[X]) :
     p.hadamardProd 0 = 0 := by ext k; simp
+
 lemma hadamardProd_add_left {R : Type*} [Semiring R] (p₁ p₂ q : R[X]) :
     (p₁ + p₂).hadamardProd q = p₁.hadamardProd q + p₂.hadamardProd q := by ext k; simp [add_mul]
+
 lemma hadamardProd_add_right {R : Type*} [Semiring R] (p q₁ q₂ : R[X]) :
     p.hadamardProd (q₁ + q₂) = p.hadamardProd q₁ + p.hadamardProd q₂ := by ext k; simp [mul_add]
+
 lemma hadamardProd_C_mul_left {R : Type*} [Semiring R] (a : R) (p q : R[X]) :
     (C a * p).hadamardProd q = C a * (p.hadamardProd q) := by ext k; simp [mul_assoc]
+
 lemma hadamardProd_monomial_left {R : Type*} [Semiring R] (n : ℕ) (a : R) (q : R[X]) :
     (monomial n a).hadamardProd q = monomial n (a * q.coeff n) := by
   ext k
   simp only [coeff_hadamardProd, coeff_monomial, Finsupp.single_apply]
   split_ifs with h <;> simp [h]
+
 lemma hadamardProd_monomial_right {R : Type*} [Semiring R] (p : R[X]) (n : ℕ) (a : R) :
     p.hadamardProd (monomial n a) = monomial n (p.coeff n * a) := by
   ext k
   simp only [coeff_hadamardProd, coeff_monomial, Finsupp.single_apply]
   split_ifs with h <;> simp [h]
+
 lemma hadamardProd_X_mul_X_mul {R : Type*} [Semiring R] (p q : R[X]) :
     (X * p).hadamardProd (X * q) = X * (p.hadamardProd q) := by
   ext k; cases k with | zero => simp | succ k => simp
+
 lemma natDegree_hadamardProd_le_left {R : Type*} [Semiring R] (p q : R[X]) :
     (p.hadamardProd q).natDegree ≤ p.natDegree :=
   natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by
     rw [coeff_hadamardProd, coeff_eq_zero_of_natDegree_lt hk, zero_mul]
+
 lemma natDegree_hadamardProd_le_right {R : Type*} [Semiring R] (p q : R[X]) :
     (p.hadamardProd q).natDegree ≤ q.natDegree :=
   natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by
     rw [coeff_hadamardProd, coeff_eq_zero_of_natDegree_lt hk, mul_zero]
+
 lemma hadamardProd_map {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (p q : R[X]) :
     (p.hadamardProd q).map f = (p.map f).hadamardProd (q.map f) := by ext k; simp [coeff_map]
+
 lemma hadamardProd_eq_sum_range {R : Type*} [Semiring R] (p q : R[X]) :
     p.hadamardProd q = ∑ k ∈ Finset.range (min p.natDegree q.natDegree + 1),
       monomial k (p.coeff k * q.coeff k) := by
@@ -125,16 +137,20 @@ lemma hadamardProd_eq_sum_range {R : Type*} [Semiring R] (p q : R[X]) :
   · by_cases hp : p.natDegree < n
     · rw [coeff_eq_zero_of_natDegree_lt hp, zero_mul]
     · rw [coeff_eq_zero_of_natDegree_lt (show q.natDegree < n by omega), mul_zero]
+
 lemma eval_zero_hadamardProd {R : Type*} [Semiring R] (p q : R[X]) :
     (p.hadamardProd q).eval 0 = p.eval 0 * q.eval 0 := by
   rw [← coeff_zero_eq_eval_zero, ← coeff_zero_eq_eval_zero, ← coeff_zero_eq_eval_zero,
     coeff_hadamardProd]
+
 lemma coeff_hadamardProd_nonneg {R : Type*} [Semiring R] [PartialOrder R] [IsOrderedRing R]
     {p q : R[X]} (hp : ∀ k, 0 ≤ p.coeff k) (hq : ∀ k, 0 ≤ q.coeff k) (k : ℕ) :
     0 ≤ (p.hadamardProd q).coeff k := by rw [coeff_hadamardProd]; exact mul_nonneg (hp k) (hq k)
+
 /-- The Hadamard product is commutative over any commutative semiring. -/
 lemma hadamardProd_comm {R : Type*} [CommSemiring R] (p q : R[X]) :
     p.hadamardProd q = q.hadamardProd p := by ext k; simp [mul_comm]
+
 lemma hadamardProd_C_mul_right {R : Type*} [CommSemiring R] (a : R) (p q : R[X]) :
     p.hadamardProd (C a * q) = C a * (p.hadamardProd q) := by
   rw [hadamardProd_comm, hadamardProd_C_mul_left, hadamardProd_comm]
@@ -163,10 +179,13 @@ lemma borelTransform_def (p : ℝ[X]) :
   · push Not at h; simp [h]
 
 @[simp] lemma borelTransform_zero : (0 : ℝ[X]).borelTransform = 0 := by ext k; simp
+
 lemma borelTransform_add (p q : ℝ[X]) :
     (p + q).borelTransform = p.borelTransform + q.borelTransform := by ext k; simp [add_div]
+
 lemma borelTransform_C_mul (a : ℝ) (p : ℝ[X]) :
     (C a * p).borelTransform = C a * p.borelTransform := by ext k; simp [mul_div_assoc]
+
 lemma natDegree_borelTransform (p : ℝ[X]) : p.borelTransform.natDegree = p.natDegree := by
   by_cases hp : p = 0
   · simp [hp]
@@ -175,10 +194,12 @@ lemma natDegree_borelTransform (p : ℝ[X]) : p.borelTransform.natDegree = p.nat
       (le_natDegree_of_ne_zero ?_)
     rw [coeff_borelTransform]
     exact div_ne_zero (leadingCoeff_ne_zero.mpr hp) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
+
 lemma borelTransform_ne_zero {p : ℝ[X]} (hp : p ≠ 0) : p.borelTransform ≠ 0 := fun h ↦ by
   have hlc := congrArg (fun r : ℝ[X] ↦ r.coeff p.natDegree) h
   rw [coeff_borelTransform, coeff_zero, div_eq_zero_iff] at hlc
   exact hlc.elim (leadingCoeff_ne_zero.mpr hp) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
+
 private lemma derivative_borelTransform_X_mul (p : ℝ[X]) :
     derivative (X * p).borelTransform = p.borelTransform := by
   ext k; rw [coeff_derivative, coeff_borelTransform, coeff_X_mul, coeff_borelTransform,
@@ -186,6 +207,7 @@ private lemma derivative_borelTransform_X_mul (p : ℝ[X]) :
   have hk1 : ((k : ℝ) + 1) ≠ 0 := by positivity
   have hkf : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
   field_simp
+
 private lemma borelTransform_X_pow (r : ℕ) :
     (X ^ r : ℝ[X]).borelTransform = C (1 / (r.factorial : ℝ)) * X ^ r := by
   ext k; rw [coeff_borelTransform, coeff_C_mul, coeff_X_pow]; split_ifs with h <;> simp [h]
@@ -682,12 +704,15 @@ private lemma diffOp_monomial {R : Type*} [CommRing R] [Algebra ℝ R]
 private lemma diffOp_C {R : Type*} [CommRing R] [Algebra ℝ R] (a : ℝ) (c : R) (f : R[X]) :
     diffOp (C a) c f = C (algebraMap ℝ R a) * f := by
   rw [← monomial_zero_left, diffOp_monomial]; simp
+
 private lemma diffOp_X {R : Type*} [CommRing R] [Algebra ℝ R] (c : R) (f : R[X]) :
     diffOp X c f = C c * derivative f := by
   rw [← monomial_one_one_eq_X, diffOp_monomial]; simp
+
 private lemma diffOp_X_pow {R : Type*} [CommRing R] [Algebra ℝ R] (n : ℕ) (c : R) (f : R[X]) :
     diffOp (X ^ n) c f = C (c ^ n) * derivative^[n] f := by
   rw [← monomial_one_right_eq_X_pow, diffOp_monomial]; simp
+
 private lemma diffOp_C_mul_right {R : Type*} [CommRing R] [Algebra ℝ R]
     (q : ℝ[X]) (c a : R) (f : R[X]) : diffOp q c (C a * f) = C a * diffOp q c f := by
   simp only [diffOp, Finset.mul_sum]

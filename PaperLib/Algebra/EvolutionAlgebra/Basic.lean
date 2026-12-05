@@ -47,10 +47,15 @@ instance aut : Group (A ≃ₙₐ[R] A) where
   inv := symm; inv_mul_cancel φ := ext <| symm_apply_apply φ
 
 @[simp, grind =] theorem one_apply (x : A) : (1 : A ≃ₙₐ[R] A) x = x := rfl
+
 @[simp, grind =] theorem mul_apply (φ ψ : A ≃ₙₐ[R] A) (x : A) : (φ * ψ) x = φ (ψ x) := rfl
+
 @[simp, grind =] theorem inv_apply (φ : A ≃ₙₐ[R] A) (x : A) : (φ⁻¹) x = φ.symm x := rfl
+
 @[simp, grind =] theorem coe_one : ⇑(1 : A ≃ₙₐ[R] A) = id := rfl
+
 @[simp, grind =] theorem coe_mul (φ ψ : A ≃ₙₐ[R] A) : ⇑(φ * ψ) = φ ∘ ψ := rfl
+
 @[simp, grind =] theorem coe_inv (φ : A ≃ₙₐ[R] A) : ⇑(φ⁻¹) = ⇑φ.symm := rfl
 
 /-- Conjugation by `e : A ≃ₙₐ[R] B` induces a group isomorphism
@@ -63,8 +68,10 @@ def autCongr (e : A ≃ₙₐ[R] B) : (A ≃ₙₐ[R] A) ≃* (B ≃ₙₐ[R] B)
 
 @[simp, grind =] theorem autCongr_apply (e : A ≃ₙₐ[R] B) (ψ : A ≃ₙₐ[R] A) :
     autCongr e ψ = e.symm.trans (ψ.trans e) := rfl
+
 @[simp, grind =] theorem autCongr_symm_apply (e : A ≃ₙₐ[R] B) (χ : B ≃ₙₐ[R] B) :
     (autCongr e).symm χ = e.trans (χ.trans e.symm) := rfl
+
 @[simp] theorem autCongr_refl :
     autCongr (NonUnitalAlgEquiv.refl R A) = MulEquiv.refl (A ≃ₙₐ[R] A) := by ext ψ a; rfl
 
@@ -90,9 +97,12 @@ def annihilator : Submodule R A where
 
 theorem annihilator_def :
     (annihilator R A : Set A) = {x : A | ∀ y : A, x * y = 0 ∧ y * x = 0} := rfl
+
 /-- A non-associative `R`-algebra `A` is non-degenerate if its two-sided annihilator is `⊥`. -/
 def IsNonDegenerate : Prop := annihilator R A = ⊥
+
 theorem isNonDegenerate_def : IsNonDegenerate R A = (annihilator R A = ⊥) := rfl
+
 @[simp, grind =] theorem isNonDegenerate_iff : IsNonDegenerate R A ↔ annihilator R A = ⊥ := Iff.rfl
 
 /-- The upper annihilating series: `Ann₀(A) = ⊥` and
@@ -113,14 +123,17 @@ def upperAnnihilatingSeries : ℕ → Submodule R A
 
 @[simp, grind =] theorem upperAnnihilatingSeries_zero :
     upperAnnihilatingSeries R A 0 = ⊥ := rfl
+
 variable {R A} in
 @[simp, grind =] theorem mem_annihilator_iff {x : A} :
     x ∈ annihilator R A ↔ ∀ y : A, x * y = 0 ∧ y * x = 0 := Iff.rfl
+
 variable {R A} in
 @[simp, grind =] theorem mem_upperAnnihilatingSeries_succ_iff (k : ℕ) (x : A) :
     x ∈ upperAnnihilatingSeries R A (k + 1) ↔
       ∀ y : A, x * y ∈ upperAnnihilatingSeries R A k ∧ y * x ∈ upperAnnihilatingSeries R A k :=
   Iff.rfl
+
 @[simp, grind =] theorem upperAnnihilatingSeries_one :
     upperAnnihilatingSeries R A 1 = annihilator R A := by
   ext x; simp only [mem_upperAnnihilatingSeries_succ_iff, upperAnnihilatingSeries_zero,
@@ -138,13 +151,16 @@ def mulSubmodule (I J : Submodule R A) : Submodule R A :=
 variable {R A} in
 theorem mulSubmodule_def (I J : Submodule R A) :
     mulSubmodule R I J = Submodule.span R {z : A | ∃ x ∈ I, ∃ y ∈ J, z = x * y} := rfl
+
 variable {R A} in
 theorem mul_mem_mulSubmodule {I J : Submodule R A} {x y : A} (hx : x ∈ I) (hy : y ∈ J) :
     x * y ∈ mulSubmodule R I J := Submodule.subset_span ⟨x, hx, y, hy, rfl⟩
+
 variable {R A} in
 @[gcongr, mono] theorem mulSubmodule_mono {I₁ I₂ J₁ J₂ : Submodule R A} (hI : I₁ ≤ I₂)
     (hJ : J₁ ≤ J₂) : mulSubmodule R I₁ J₁ ≤ mulSubmodule R I₂ J₂ :=
   Submodule.span_mono fun _ ⟨x, hx, y, hy, hz⟩ ↦ ⟨x, hI hx, y, hJ hy, hz⟩
+
 variable {R A} in
 theorem mulSubmodule_le_iff {I J K : Submodule R A} :
     mulSubmodule R I J ≤ K ↔ ∀ x ∈ I, ∀ y ∈ J, x * y ∈ K := by
@@ -153,14 +169,18 @@ theorem mulSubmodule_le_iff {I J K : Submodule R A} :
 
 /-- The square submodule `A² = mulSubmodule R ⊤ ⊤` spanned by all products `x * y`. -/
 def squareSubmodule : Submodule R A := mulSubmodule R ⊤ ⊤
+
 theorem squareSubmodule_def : squareSubmodule R A = mulSubmodule R (⊤ : Submodule R A) ⊤ := rfl
+
 variable {R A} in
 theorem mul_mem_squareSubmodule (x y : A) : x * y ∈ squareSubmodule R A :=
   mul_mem_mulSubmodule (I := ⊤) (J := ⊤) Submodule.mem_top Submodule.mem_top
 
 /-- A non-associative `R`-algebra `A` is perfect (idempotent) if `A² = A`. -/
 def IsPerfect : Prop := squareSubmodule R A = ⊤
+
 theorem isPerfect_def : IsPerfect R A = (squareSubmodule R A = ⊤) := rfl
+
 @[simp, grind =] theorem isPerfect_iff : IsPerfect R A ↔ squareSubmodule R A = ⊤ := Iff.rfl
 
 /-- The lower powers: `A^1 = A` and `A^k = ∑_{1 ≤ i < k} A^i A^{k - i}` for `k ≥ 2`
@@ -174,6 +194,7 @@ termination_by n => n
 decreasing_by all_goals omega
 
 @[simp, grind =] theorem lowerPower_one : lowerPower R A 1 = ⊤ := by rw [lowerPower]
+
 @[simp, grind =] theorem lowerPower_two : lowerPower R A 2 = squareSubmodule R A := by
   rw [lowerPower]
   simp only [Nat.reduceAdd, iSup_unique, Fin.val_eq_zero, zero_add, Nat.sub_zero,
@@ -249,15 +270,19 @@ theorem isTwoSidedIdealSubmodule_lowerPower (k : ℕ) :
 
 /-- A non-associative `R`-algebra `A` is nilpotent if `A^k = ⊥` for some `k ≥ 1`. -/
 def IsNilpotent : Prop := ∃ k ≥ 1, lowerPower R A k = ⊥
+
 theorem isNilpotent_def : IsNilpotent R A = (∃ k ≥ 1, lowerPower R A k = ⊥) := rfl
+
 @[simp, grind =] theorem isNilpotent_iff : IsNilpotent R A ↔ ∃ k ≥ 1, lowerPower R A k = ⊥ :=
   Iff.rfl
 
 /-- `A` is nilpotent of index `k` (`k > 1`) if `A^k = ⊥` and `A^{k - 1} ≠ ⊥`. -/
 def IsNilpotentOfIndex (k : ℕ) : Prop :=
   1 < k ∧ lowerPower R A k = ⊥ ∧ lowerPower R A (k - 1) ≠ ⊥
+
 theorem isNilpotentOfIndex_def (k : ℕ) :
     IsNilpotentOfIndex R A k = (1 < k ∧ lowerPower R A k = ⊥ ∧ lowerPower R A (k - 1) ≠ ⊥) := rfl
+
 @[simp, grind =] theorem isNilpotentOfIndex_iff (k : ℕ) :
     IsNilpotentOfIndex R A k ↔ 1 < k ∧ lowerPower R A k = ⊥ ∧ lowerPower R A (k - 1) ≠ ⊥ := Iff.rfl
 
@@ -268,6 +293,7 @@ def rightPower : ℕ → Submodule R A
   | k + 2 => mulSubmodule R (rightPower (k + 1)) ⊤
 
 @[simp, grind =] theorem rightPower_one : rightPower R A 1 = ⊤ := rfl
+
 @[simp, grind =] theorem rightPower_succ {k : ℕ} (hk : 1 ≤ k) :
     rightPower R A (k + 1) = mulSubmodule R (rightPower R A k) ⊤ := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; rfl
@@ -284,7 +310,9 @@ theorem rightPower_le_lowerPower {k : ℕ} (hk : 1 ≤ k) :
 
 /-- A non-associative `R`-algebra `A` is right-nilpotent if `A^{⟨k⟩} = ⊥` for some `k ≥ 1`. -/
 def IsRightNilpotent : Prop := ∃ k ≥ 1, rightPower R A k = ⊥
+
 theorem isRightNilpotent_def : IsRightNilpotent R A = (∃ k ≥ 1, rightPower R A k = ⊥) := rfl
+
 @[simp, grind =] theorem isRightNilpotent_iff :
     IsRightNilpotent R A ↔ ∃ k ≥ 1, rightPower R A k = ⊥ := Iff.rfl
 
@@ -300,13 +328,17 @@ def derivedSeries : ℕ → Submodule R A
   | m + 1 => mulSubmodule R (derivedSeries m) (derivedSeries m)
 
 @[simp, grind =] theorem derivedSeries_zero : derivedSeries R A 0 = ⊤ := rfl
+
 @[simp, grind =] theorem derivedSeries_succ (m : ℕ) :
     derivedSeries R A (m + 1) = mulSubmodule R (derivedSeries R A m) (derivedSeries R A m) := rfl
+
 @[grind =] theorem derivedSeries_one : derivedSeries R A 1 = squareSubmodule R A := rfl
 
 /-- A non-associative `R`-algebra `A` is solvable if `A^{(m)} = ⊥` for some `m : ℕ`. -/
 def IsSolvable : Prop := ∃ m : ℕ, derivedSeries R A m = ⊥
+
 theorem isSolvable_def : IsSolvable R A = (∃ m : ℕ, derivedSeries R A m = ⊥) := rfl
+
 @[simp, grind =] theorem isSolvable_iff : IsSolvable R A ↔ ∃ m : ℕ, derivedSeries R A m = ⊥ :=
   Iff.rfl
 
@@ -443,6 +475,7 @@ def principalPow {A : Type*} [Mul A] (x : A) : ℕ → A
   | 0 => x | 1 => x | n + 2 => principalPow x (n + 1) * x
 
 @[simp, grind =] theorem principalPow_one {A : Type*} [Mul A] (x : A) : principalPow x 1 = x := rfl
+
 @[simp, grind =] theorem principalPow_succ {A : Type*} [Mul A] (x : A) {n : ℕ} (hn : 1 ≤ n) :
     principalPow x (n + 1) = principalPow x n * x := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn; rfl
@@ -453,22 +486,28 @@ def plenaryPow {A : Type*} [Mul A] (x : A) : ℕ → A
   | 0 => x | 1 => x | n + 2 => plenaryPow x (n + 1) * plenaryPow x (n + 1)
 
 @[simp, grind =] theorem plenaryPow_one {A : Type*} [Mul A] (x : A) : plenaryPow x 1 = x := rfl
+
 @[simp, grind =] theorem plenaryPow_succ {A : Type*} [Mul A] (x : A) {n : ℕ} (hn : 1 ≤ n) :
     plenaryPow x (n + 1) = plenaryPow x n * plenaryPow x n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn; rfl
+
 theorem plenaryPow_three {A : Type*} [Mul A] (x : A) : plenaryPow x 3 = (x * x) * (x * x) := rfl
 
 /-- A magma with zero is principal-nil if every element satisfies `x^k = 0` for some `k ≥ 1`. -/
 def IsPrincipalNil (A : Type*) [Mul A] [Zero A] : Prop := ∀ x : A, ∃ k ≥ 1, principalPow x k = 0
+
 theorem isPrincipalNil_def (A : Type*) [Mul A] [Zero A] :
     IsPrincipalNil A = (∀ x : A, ∃ k ≥ 1, principalPow x k = 0) := rfl
+
 @[simp, grind =] theorem isPrincipalNil_iff (A : Type*) [Mul A] [Zero A] :
     IsPrincipalNil A ↔ ∀ x : A, ∃ k ≥ 1, principalPow x k = 0 := Iff.rfl
 
 /-- A magma with zero is plenary-nil if every element satisfies `x^{[m]} = 0` for some `m ≥ 1`. -/
 def IsPlenaryNil (A : Type*) [Mul A] [Zero A] : Prop := ∀ x : A, ∃ m ≥ 1, plenaryPow x m = 0
+
 theorem isPlenaryNil_def (A : Type*) [Mul A] [Zero A] :
     IsPlenaryNil A = (∀ x : A, ∃ m ≥ 1, plenaryPow x m = 0) := rfl
+
 @[simp, grind =] theorem isPlenaryNil_iff (A : Type*) [Mul A] [Zero A] :
     IsPlenaryNil A ↔ ∀ x : A, ∃ m ≥ 1, plenaryPow x m = 0 := Iff.rfl
 
@@ -492,9 +531,12 @@ end ElementPowers
 section Idempotents
 /-- The set of all idempotents `{x : A | x * x = x}` of a magma `A`. -/
 def idempotents (A : Type*) [Mul A] : Set A := {x | x * x = x}
+
 theorem idempotents_def (A : Type*) [Mul A] : idempotents A = {x : A | x * x = x} := rfl
+
 @[simp, grind =] theorem mem_idempotents_iff {A : Type*} [Mul A] {x : A} :
     x ∈ idempotents A ↔ x * x = x := Iff.rfl
+
 theorem zero_mem_idempotents {A : Type*} [MulZeroClass A] : (0 : A) ∈ idempotents A :=
   zero_mul 0
 
@@ -517,6 +559,7 @@ def idempotentsEquiv {R A B : Type*} [NonUnitalNonAssocSemiring A]
 @[simp, grind =] theorem idempotentsEquiv_apply {R A B : Type*} [NonUnitalNonAssocSemiring A]
     [NonUnitalNonAssocSemiring B] [SMul R A] [SMul R B] (e : A ≃ₙₐ[R] B) (x : idempotents A) :
     (idempotentsEquiv e x : B) = e x.1 := rfl
+
 @[simp, grind =] theorem idempotentsEquiv_symm_apply {R A B : Type*} [NonUnitalNonAssocSemiring A]
     [NonUnitalNonAssocSemiring B] [SMul R A] [SMul R B] (e : A ≃ₙₐ[R] B) (y : idempotents B) :
     ((idempotentsEquiv e).symm y : A) = e.symm y.1 := rfl
@@ -532,8 +575,10 @@ variable {ι R A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A] [Module
 
 /-- A basis `b` of `A` over `R` is a natural basis if distinct basis vectors multiply to `0`. -/
 def IsNaturalBasis (b : Module.Basis ι R A) : Prop := ∀ i j : ι, i ≠ j → b i * b j = 0
+
 theorem isNaturalBasis_def (b : Module.Basis ι R A) :
     IsNaturalBasis b = (∀ i j : ι, i ≠ j → b i * b j = 0) := rfl
+
 @[simp, grind =] theorem isNaturalBasis_iff (b : Module.Basis ι R A) :
     IsNaturalBasis b ↔ ∀ i j : ι, i ≠ j → b i * b j = 0 := Iff.rfl
 
@@ -580,6 +625,7 @@ theorem IsNaturalBasis.map {B : Type*} [NonUnitalNonAssocSemiring B] [Module R B
 variable (R A) in
 /-- An `R`-algebra `A` is an evolution algebra if it admits a natural basis. -/
 def IsEvolutionAlgebra : Prop := ∃ (s : Set A) (b : Module.Basis s R A), IsNaturalBasis b
+
 theorem isEvolutionAlgebra_def :
     IsEvolutionAlgebra R A = ∃ (s : Set A) (b : Module.Basis s R A), IsNaturalBasis b := rfl
 
@@ -618,9 +664,11 @@ def OfMatrix (_ω : Matrix ι ι R) : Type _ := ι → R
 /-- Pointwise additive commutative monoid structure on `OfMatrix ω`. -/
 instance instAddCommMonoidOfMatrix [AddCommMonoid R] (ω : Matrix ι ι R) :
     AddCommMonoid (OfMatrix ω) := inferInstanceAs (AddCommMonoid (ι → R))
+
 /-- Pointwise additive commutative group structure on `OfMatrix ω`. -/
 instance instAddCommGroupOfMatrix [AddCommGroup R] (ω : Matrix ι ι R) :
     AddCommGroup (OfMatrix ω) := inferInstanceAs (AddCommGroup (ι → R))
+
 /-- Coordinatewise `R`-module structure on `OfMatrix ω`. -/
 instance instModuleOfMatrix [Semiring R] (ω : Matrix ι ι R) : Module R (OfMatrix ω) :=
   inferInstanceAs (Module R (ι → R))
@@ -628,21 +676,28 @@ instance instModuleOfMatrix [Semiring R] (ω : Matrix ι ι R) : Module R (OfMat
 /-- The canonical `R`-linear equivalence identifying `OfMatrix ω` with `ι → R`. -/
 def ofMatrixEquiv [Semiring R] (ω : Matrix ι ι R) : OfMatrix ω ≃ₗ[R] (ι → R) :=
   LinearEquiv.refl R (ι → R)
+
 @[simp, grind =] theorem ofMatrixEquiv_apply [Semiring R] (ω : Matrix ι ι R) (x : OfMatrix ω) :
     ofMatrixEquiv ω x = x := rfl
+
 @[simp, grind =] theorem ofMatrixEquiv_symm_apply [Semiring R] (ω : Matrix ι ι R) (x : ι → R) :
     (ofMatrixEquiv ω).symm x = x := rfl
 
 theorem ofMatrix_zero_apply [AddCommMonoid R] (ω : Matrix ι ι R) (i : ι) :
     (0 : OfMatrix ω) i = 0 := rfl
+
 theorem ofMatrix_add_apply [AddCommMonoid R] (ω : Matrix ι ι R) (x y : OfMatrix ω) (i : ι) :
     (x + y) i = x i + y i := rfl
+
 theorem ofMatrix_sub_apply [AddCommGroup R] (ω : Matrix ι ι R) (x y : OfMatrix ω) (i : ι) :
     (x - y) i = x i - y i := rfl
+
 theorem ofMatrix_neg_apply [AddCommGroup R] (ω : Matrix ι ι R) (x : OfMatrix ω) (i : ι) :
     (-x) i = -x i := rfl
+
 theorem ofMatrix_smul_apply [Semiring R] (ω : Matrix ι ι R) (r : R) (x : OfMatrix ω) (i : ι) :
     (r • x) i = r * x i := rfl
+
 theorem ofMatrix_sum_apply {α : Type*} [AddCommMonoid R] (ω : Matrix ι ι R)
     (s : Finset α) (f : α → OfMatrix ω) (i : ι) :
     (∑ a ∈ s, f a) i = ∑ a ∈ s, f a i := Finset.sum_apply i s f
@@ -650,6 +705,7 @@ theorem ofMatrix_sum_apply {α : Type*} [AddCommMonoid R] (ω : Matrix ι ι R)
 /-- Evolution multiplication `(x * y) j = ∑ i, ω i j * (x i * y i)` on `OfMatrix ω`. -/
 instance instMulOfMatrix [Fintype ι] [CommSemiring R] (ω : Matrix ι ι R) : Mul (OfMatrix ω) where
   mul x y j := ∑ i : ι, ω i j * (x i * y i)
+
 @[simp, grind =] theorem ofMatrix_mul_apply [Fintype ι] [CommSemiring R] (ω : Matrix ι ι R)
     (x y : OfMatrix ω) (j : ι) : (x * y) j = ∑ i : ι, ω i j * (x i * y i) := rfl
 
@@ -755,8 +811,10 @@ variable {ι R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
 /-- The structure matrix `ω i j = (b.repr (b i * b i)) j` of a basis `b`. -/
 noncomputable def structureMatrix (b : Module.Basis ι R A) : Matrix ι ι R :=
   fun i j ↦ b.repr (b i * b i) j
+
 theorem structureMatrix_def (b : Module.Basis ι R A) :
     structureMatrix b = fun i j ↦ b.repr (b i * b i) j := rfl
+
 @[simp, grind =] theorem structureMatrix_apply (b : Module.Basis ι R A) (i j : ι) :
     structureMatrix b i j = b.repr (b i * b i) j := rfl
 
@@ -789,6 +847,7 @@ noncomputable def equivOfMatrix [Fintype ι] [IsScalarTower R A A]
 @[simp, grind =] theorem equivOfMatrix_apply [Fintype ι] [IsScalarTower R A A]
     [SMulCommClass R A A] (b : Module.Basis ι R A) (hb : IsNaturalBasis b) (x : A) (j : ι) :
     equivOfMatrix b hb x j = b.repr x j := rfl
+
 @[simp, grind =] theorem equivOfMatrix_basis [Fintype ι] [IsScalarTower R A A]
     [SMulCommClass R A A] (b : Module.Basis ι R A) (hb : IsNaturalBasis b) (i : ι) :
     equivOfMatrix b hb (b i) = stdBasis (structureMatrix b) i := funext fun j ↦ by
@@ -798,22 +857,28 @@ noncomputable def equivOfMatrix [Fintype ι] [IsScalarTower R A A]
 /-- The linear evolution operator mapping each basis vector `b i` to `b i * b i`. -/
 noncomputable def evolutionOp (b : Module.Basis ι R A) : A →ₗ[R] A :=
   b.constr R fun i ↦ b i * b i
+
 theorem evolutionOp_def (b : Module.Basis ι R A) :
     evolutionOp b = b.constr R fun i ↦ b i * b i := rfl
+
 @[simp, grind =] theorem evolutionOp_basis (b : Module.Basis ι R A) (i : ι) :
     evolutionOp b (b i) = b i * b i := by simp [evolutionOp]
 
 /-- The directed graph associated to a basis `b`: `i → j` iff `structureMatrix b i j ≠ 0`. -/
 def assocDigraph (b : Module.Basis ι R A) : Digraph ι where Adj i j := structureMatrix b i j ≠ 0
+
 theorem assocDigraph_def (b : Module.Basis ι R A) :
     assocDigraph b = ⟨fun i j ↦ structureMatrix b i j ≠ 0⟩ := rfl
+
 @[simp, grind =] theorem assocDigraph_adj (b : Module.Basis ι R A) (i j : ι) :
     (assocDigraph b).Adj i j ↔ structureMatrix b i j ≠ 0 := Iff.rfl
 
 /-- The directed graph attached to `ω : Matrix ι ι R`: `i → j` iff `ω i j ≠ 0`. -/
 def matrixDigraph {ι R : Type*} [Zero R] (ω : Matrix ι ι R) : Digraph ι where Adj i j := ω i j ≠ 0
+
 theorem matrixDigraph_def {ι R : Type*} [Zero R] (ω : Matrix ι ι R) :
     matrixDigraph ω = ⟨fun i j ↦ ω i j ≠ 0⟩ := rfl
+
 @[simp, grind =] theorem matrixDigraph_adj {ι R : Type*} [Zero R] (ω : Matrix ι ι R) (i j : ι) :
     (matrixDigraph ω).Adj i j ↔ ω i j ≠ 0 := Iff.rfl
 
@@ -984,16 +1049,20 @@ end Characterizations
 section CanonicalMatrices
 /-- The identity (diagonal) structure matrix `1 : Matrix ι ι R`. -/
 def diagMatrix (ι R : Type*) [DecidableEq ι] [Zero R] [One R] : Matrix ι ι R := 1
+
 theorem diagMatrix_def (ι R : Type*) [DecidableEq ι] [Zero R] [One R] :
     diagMatrix ι R = (1 : Matrix ι ι R) := rfl
+
 @[simp, grind =] theorem diagMatrix_apply {ι R : Type*} [DecidableEq ι] [Zero R] [One R]
     (i j : ι) : diagMatrix ι R i j = if i = j then 1 else 0 := rfl
 
 /-- The cyclic permutation matrix on `ZMod n` with `ω i (i + 1) = 1` and `0` elsewhere. -/
 def cyclicMatrix (n : ℕ) (R : Type*) [Zero R] [One R] : Matrix (ZMod n) (ZMod n) R :=
   Matrix.of fun i j ↦ if j = i + 1 then 1 else 0
+
 theorem cyclicMatrix_def (n : ℕ) (R : Type*) [Zero R] [One R] :
     cyclicMatrix n R = Matrix.of fun i j ↦ if j = i + 1 then 1 else 0 := rfl
+
 @[simp, grind =] theorem cyclicMatrix_apply {n : ℕ} {R : Type*} [Zero R] [One R]
     (i j : ZMod n) : cyclicMatrix n R i j = if j = i + 1 then 1 else 0 := rfl
 
@@ -1001,8 +1070,10 @@ theorem cyclicMatrix_def (n : ℕ) (R : Type*) [Zero R] [One R] :
 `j.val = i.val + 1`. -/
 def nilpotentPathMatrix (n : ℕ) (R : Type*) [Zero R] [One R] : Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j ↦ if j.val = i.val + 1 then 1 else 0
+
 theorem nilpotentPathMatrix_def (n : ℕ) (R : Type*) [Zero R] [One R] :
     nilpotentPathMatrix n R = Matrix.of fun i j ↦ if j.val = i.val + 1 then 1 else 0 := rfl
+
 @[simp, grind =] theorem nilpotentPathMatrix_apply {n : ℕ} {R : Type*} [Zero R] [One R]
     (i j : Fin n) : nilpotentPathMatrix n R i j = if j.val = i.val + 1 then 1 else 0 := rfl
 

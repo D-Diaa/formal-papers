@@ -79,10 +79,13 @@ def extendPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) :=
 
 @[simp, grind =] lemma extendPerm_castSucc {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     extendPerm σ i.castSucc = (σ i).castSucc := by simp [extendPerm]
+
 @[simp, grind =] lemma extendPerm_last {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     extendPerm σ (Fin.last n) = Fin.last n := by simp [extendPerm]
+
 @[simp, grind =] lemma extendPerm_one (n : ℕ) : extendPerm (1 : Equiv.Perm (Fin n)) = 1 := by
   ext i; refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
+
 @[simp, grind =] lemma extendPerm_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     extendPerm (σ * τ) = extendPerm σ * extendPerm τ := by
   ext i; refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
@@ -199,16 +202,22 @@ def comp (g : FIOrderedHom d m n) (f : FIOrderedHom d k m) : FIOrderedHom d k n 
     · obtain ⟨j, hj⟩ := g.cover x hgx; exact ⟨j, List.mem_append_right _ hj⟩
 
 @[simp, grind =] lemma id_emb (d n : ℕ) : (id d n).emb = Function.Embedding.refl (Fin n) := rfl
+
 @[simp, grind =] lemma id_colList (d n : ℕ) (j : Fin d) : (id d n).colList j = [] := rfl
+
 @[simp, grind =] lemma comp_emb (g : FIOrderedHom d m n) (f : FIOrderedHom d k m) :
     (g.comp f).emb = f.emb.trans g.emb := rfl
+
 @[simp, grind =] lemma comp_colList (g : FIOrderedHom d m n) (f : FIOrderedHom d k m) (j : Fin d) :
     (g.comp f).colList j = (f.colList j).map g.emb ++ g.colList j := rfl
+
 @[simp, grind =] lemma id_comp (f : FIOrderedHom d m n) : (id d n).comp f = f :=
   ext_of_eq (by ext i; rfl) (funext fun j ↦ by
     change (f.colList j).map _root_.id ++ [] = f.colList j; simp)
+
 @[simp, grind =] lemma comp_id (f : FIOrderedHom d m n) : f.comp (id d m) = f :=
   ext_of_eq (by ext i; rfl) (funext fun _ ↦ by simp)
+
 @[simp, grind =] lemma comp_assoc (h : FIOrderedHom d n l) (g : FIOrderedHom d m n)
     (f : FIOrderedHom d k m) : (h.comp g).comp f = h.comp (g.comp f) :=
   ext_of_eq (by ext i; rfl) (funext fun _ ↦ by
@@ -217,8 +226,10 @@ def comp (g : FIOrderedHom d m n) (f : FIOrderedHom d k m) : FIOrderedHom d k n 
 /-- The unique color assigned to an element `x ∉ Set.range f.emb` by `f`. -/
 noncomputable def color (f : FIOrderedHom d m n) (x : Fin n) (hx : x ∉ Set.range f.emb) : Fin d :=
   (f.cover x hx).choose
+
 lemma mem_colList_color (f : FIOrderedHom d m n) (x : Fin n) (hx : x ∉ Set.range f.emb) :
     x ∈ f.colList (f.color x hx) := (f.cover x hx).choose_spec
+
 lemma color_eq_of_mem (f : FIOrderedHom d m n) {j : Fin d} {x : Fin n} (hx : x ∈ f.colList j) :
     f.color x (f.disjoint_range j x hx) = j :=
   by_contra fun hne ↦ f.disjoint_colors hne x (f.mem_colList_color x _) hx
@@ -226,9 +237,11 @@ lemma color_eq_of_mem (f : FIOrderedHom d m n) {j : Fin d} {x : Fin n} (hx : x �
 /-- The $0$-based position of `x ∉ Set.range f.emb` within its color list. -/
 noncomputable def orderPos (f : FIOrderedHom d m n) (x : Fin n) (hx : x ∉ Set.range f.emb) : ℕ :=
   (f.colList (f.color x hx)).idxOf x
+
 lemma orderPos_lt_length (f : FIOrderedHom d m n) (x : Fin n) (hx : x ∉ Set.range f.emb) :
     f.orderPos x hx < (f.colList (f.color x hx)).length :=
   List.idxOf_lt_length_of_mem (f.mem_colList_color x hx)
+
 lemma getElem_colList_orderPos (f : FIOrderedHom d m n) (x : Fin n) (hx : x ∉ Set.range f.emb) :
     (f.colList (f.color x hx))[f.orderPos x hx]'(f.orderPos_lt_length x hx) = x :=
   List.getElem_idxOf (f.orderPos_lt_length x hx)
@@ -244,10 +257,13 @@ def ofPerm (d : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) : FIOrderedHom d n n wh
 
 @[simp, grind =] lemma ofPerm_emb (d : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (ofPerm d σ).emb = σ.toEmbedding := rfl
+
 @[simp, grind =] lemma ofPerm_colList (d : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin d) :
     (ofPerm d σ).colList j = [] := rfl
+
 @[simp, grind =] lemma ofPerm_one (d n : ℕ) : ofPerm d (1 : Equiv.Perm (Fin n)) = id d n :=
   ext_of_eq (by ext i; rfl) rfl
+
 @[simp, grind =] lemma ofPerm_mul (d : ℕ) {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     ofPerm d (σ * τ) = (ofPerm d σ).comp (ofPerm d τ) :=
   ext_of_eq (by ext i; rfl) (funext fun _ ↦ by simp)
@@ -264,6 +280,7 @@ noncomputable def equivPerm (d n : ℕ) : FIOrderedHom d n n ≃ Equiv.Perm (Fin
 
 @[simp, grind =] lemma equivPerm_ofPerm (d : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     equivPerm d n (ofPerm d σ) = σ := by ext i; rfl
+
 @[simp, grind =] lemma equivPerm_symm (d : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (equivPerm d n).symm σ = ofPerm d σ := rfl
 
@@ -290,6 +307,7 @@ def insertStep {d : ℕ} (n : ℕ) (j : Fin d) : FIOrderedHom d n (n + 1) where
 
 @[simp, grind =] lemma insertStep_emb {d : ℕ} (n : ℕ) (j : Fin d) :
     (insertStep (d := d) n j).emb = Fin.castSuccEmb := rfl
+
 @[simp, grind =] lemma insertStep_colList {d : ℕ} (n : ℕ) (j l : Fin d) :
     (insertStep (d := d) n j).colList l = if l = j then [Fin.last n] else [] := rfl
 
@@ -316,8 +334,10 @@ def insertAt {d : ℕ} (n : ℕ) (i : Fin (n + 1)) (j : Fin d) : FIOrderedHom d 
 
 @[simp, grind =] lemma insertAt_emb {d : ℕ} (n : ℕ) (i : Fin (n + 1)) (j : Fin d) :
     (insertAt (d := d) n i j).emb = Fin.succAboveEmb i := rfl
+
 @[simp, grind =] lemma insertAt_colList {d : ℕ} (n : ℕ) (i : Fin (n + 1)) (j l : Fin d) :
     (insertAt (d := d) n i j).colList l = if l = j then [i] else [] := rfl
+
 @[simp, grind =] lemma insertAt_last {d : ℕ} (n : ℕ) (j : Fin d) :
     insertAt n (Fin.last n) j = insertStep n j :=
   ext_of_eq (by ext k; simp [Fin.succAbove_last]) rfl
@@ -1108,6 +1128,7 @@ variable {d : ℕ}
 
 @[simp, grind =] lemma map_id_apply (X : FIOrderedSpace.{v} d) (n : ℕ) (x : X.obj n) :
     X.map (FIOrderedHom.id d n) x = x := X.map_id n x
+
 @[simp, grind =] lemma map_comp_apply (X : FIOrderedSpace.{v} d) {k m n : ℕ}
     (g : FIOrderedHom d m n) (f : FIOrderedHom d k m) (x : X.obj k) :
     X.map (g.comp f) x = X.map g (X.map f x) := X.map_comp g f x

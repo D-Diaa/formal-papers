@@ -66,6 +66,7 @@ private lemma uncurry_smashPowStructureMap_freeInternalHom_gen (m : ℕ) (K : Po
     γ[S, Fm.X].natTrans.naturality (β_ (mk 1) (mk m)).hom
   rw [DayFunctor.comp_natTrans, NatTrans.comp_app, reassoc_of% hbr, hs1, hs2, hγ,
     ← BraidedCategory.braiding_naturality_left_assoc]
+
 private lemma uncurry_smashPowStructureMap_freeInternalHom_lin (m : ℕ) (K : PointedSSet.{0})
     (E : SymmetricSpectrum) (n : ℕ) :
     let S := SymmetricSequence.sphere; let Fm := (free m).obj K; let H := (Mod.ihom Fm).obj E
@@ -115,6 +116,7 @@ private lemma uncurry_smashPowStructureMap_freeInternalHom_lin (m : ℕ) (K : Po
     rw [← ev.natTrans.naturality (blockTransposition 1 m n).hom,
       ← Functor.map_comp_assoc, blockTransposition_hom, Iso.hom_inv_id_assoc]
   rwa [hev_bt] at hlin'
+
 private lemma uncurry_smashPowStructureMap_freeInternalHom_red (m : ℕ) (K : PointedSSet.{0})
     (E : SymmetricSpectrum) (n : ℕ) :
     let S := SymmetricSequence.sphere; let Fm := (free m).obj K; let H := (Mod.ihom Fm).obj E
@@ -188,6 +190,7 @@ private lemma uncurry_smashPowStructureMap_freeInternalHom_red (m : ℕ) (K : Po
     ← Functor.map_comp_assoc]
   exact congrArg ((α_ K S1 Hn).inv ≫ (β_ K S1).hom ▷ Hn ≫ (α_ S1 K Hn).hom ≫
     S1 ◁ (freeι m K ▷ Hn) ≫ ·) (uncurry_smashPowStructureMap_freeInternalHom_lin m K E n).symm
+
 /-- Uncurried structure map of `Hom_S(F_m(K), E)` under `freeInternalHomLevelIso`. -/
 lemma uncurry_smashPowStructureMap_comp_freeInternalHomLevelIso_hom (m : ℕ)
     (K : PointedSSet.{0}) (E : SymmetricSpectrum) (n : ℕ) :
@@ -267,6 +270,7 @@ lemma uncurry_smashPowStructureMap_comp_freeInternalHomLevelIso_hom (m : ℕ)
       freeι m K ▷ H.functor.obj (mk (1 + n)) ≫ (DayFunctor.η Fm.X H).app (mk m, mk (1 + n)) ≫
       ev.natTrans.app (mk (m + (1 + n)))
   rw [hcomb, hred, ← reassoc_of% hwe_b, ← reassoc_of% hwe_c]
+
 /-- Adjoint structure map of `Hom_S(F_m(K), E)` under `freeInternalHomLevelIso`. -/
 @[reassoc] theorem freeInternalHom_smashPowAdjointStructureMap (m : ℕ) (K : PointedSSet.{0})
     (E : SymmetricSpectrum) (n : ℕ) :
@@ -305,6 +309,7 @@ lemma uncurry_smashPowStructureMap_comp_freeInternalHomLevelIso_hom (m : ℕ)
   simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫
     PointedSSet.circle ◁ MonoidalClosed.uncurry (freeInternalHomLevelIso m K E n).hom ≫
     E.smashPowStructureMap (m + n) ≫ E.X.functor.map (blockTransposition 1 m n).hom) hsym
+
 /-- Adjoint structure map of the cotensor spectrum `E^K` under `cotensorLevelIso`. -/
 @[reassoc] theorem cotensor_smashPowAdjointStructureMap (K : PointedSSet.{0})
     (E : SymmetricSpectrum) (n : ℕ) :
@@ -349,6 +354,7 @@ lemma uncurry_smashPowStructureMap_comp_freeInternalHomLevelIso_hom (m : ℕ)
   rw [h1, ← Category.assoc (((cotensor K).obj E).smashPowAdjointStructureMap n), h0,
     Category.assoc, ← (ihom K).map_comp, hmid, (ihom K).map_comp,
     ← Category.assoc, freeInternalHomLevelIso_zero_comp_map_leftUnitor K E n]
+
 /-- Adjoint structure map of `(shift m).obj E` under `shiftLevelIso` and `blockTransposition`. -/
 @[reassoc] theorem shift_smashPowAdjointStructureMap (m : ℕ) (E : SymmetricSpectrum) (n : ℕ) :
     ((shift m).obj E).smashPowAdjointStructureMap n ≫
@@ -404,6 +410,7 @@ noncomputable def freeSmashHomEquiv (m n : ℕ) (K L : PointedSSet.{0}) (E : Sym
       ((Iso.refl L).homCongr (freeInternalHomLevelIso m K E n)).trans <|
         ((ihom.adjunction K).homEquiv L ((evaluation (m + n)).obj E)).symm.trans <|
           ((freeEvaluationAdjunction (m + n)).homEquiv (K ⊗ L) E).symm
+
 /-- Explicit formula for the forward map of `freeSmashHomEquiv`. -/
 lemma freeSmashHomEquiv_apply (m n : ℕ) (K L : PointedSSet.{0}) {E : SymmetricSpectrum}
     (f : (free m).obj K ⊗ (free n).obj L ⟶ E) :
@@ -455,6 +462,7 @@ lemma freeSmashHomEquiv_naturality_right_gen (m n : ℕ) (K : PointedSSet.{0})
     ((Mod.internalHomAdjunction ((free m).obj K)).homEquiv_naturality_left ((free n).map l)
       f)).trans ((freeEvaluationAdjunction n).homEquiv_naturality_left l
       ((Mod.internalHomAdjunction ((free m).obj K)).homEquiv ((free n).obj L') E f))
+
 /-- Contravariant naturality of `freeSmashHomEquiv` in `K`. -/
 lemma freeSmashHomEquiv_naturality_left_gen (m n : ℕ) {K K' : PointedSSet.{0}} (k : K ⟶ K')
     (L : PointedSSet.{0}) {E : SymmetricSpectrum} (f : (free m).obj K' ⊗ (free n).obj L ⟶ E) :
@@ -483,6 +491,7 @@ lemma freeSmashHomEquiv_naturality_left_gen (m n : ℕ) {K K' : PointedSSet.{0}}
   have hnat := freeInternalHomLevelIso_hom_naturality_left m k E n
   change (evaluation n).map p ≫ (freeInternalHomLevelIso m K E n).hom = _ at hnat
   rw [hnat, ← Category.assoc, MonoidalClosed.uncurry_pre_app]
+
 /-- Simultaneous contravariant naturality of `freeSmashHomEquiv` in both `K` and `L`. -/
 lemma freeSmashHomEquiv_naturality_both (m n : ℕ) {K K' L L' : PointedSSet.{0}}
     (k : K ⟶ K') (l : L ⟶ L') {E : SymmetricSpectrum} (f : (free m).obj K' ⊗ (free n).obj L' ⟶ E) :
@@ -491,6 +500,7 @@ lemma freeSmashHomEquiv_naturality_both (m n : ℕ) {K K' L L' : PointedSSet.{0}
   rw [MonoidalCategory.tensorHom_def, Category.assoc, freeSmashHomEquiv_naturality_left_gen,
     freeSmashHomEquiv_naturality_right_gen, ← Category.assoc, ← (free (m + n)).map_comp,
     ← MonoidalCategory.tensorHom_def]
+
 /-- Canonical balanced smash isomorphism `F_m(K) ∧_S F_n(L) ≅ F_{m+n}(K ∧ L)` via Yoneda. -/
 noncomputable def freeSmashIso (m n : ℕ) (K L : PointedSSet.{0}) :
     (free m).obj K ⊗ (free n).obj L ≅ (free (m + n)).obj (K ⊗ L) where
@@ -520,11 +530,13 @@ lemma freeSmashIso_inv (m n : ℕ) (K L : PointedSSet.{0}) : (freeSmashIso m n K
     {E : SymmetricSpectrum} (f : (free m).obj K ⊗ (free n).obj L ⟶ E) :
     freeSmashHomEquiv m n K L E f = (freeSmashIso m n K L).inv ≫ f := by
   rw [freeSmashIso_inv, ← freeSmashHomEquiv_naturality_right, Category.id_comp]
+
 /-- Dual universal property: `(freeSmashHomEquiv m n K L E).symm` precomposes with `.hom`. -/
 @[simp↓] theorem freeSmashHomEquiv_symm_eq_hom_comp (m n : ℕ) (K L : PointedSSet.{0})
     {E : SymmetricSpectrum} (g : (free (m + n)).obj (K ⊗ L) ⟶ E) :
     (freeSmashHomEquiv m n K L E).symm g = (freeSmashIso m n K L).hom ≫ g := by
   rw [freeSmashIso_hom, ← freeSmashHomEquiv_symm_naturality_right, Category.id_comp]
+
 /-- Uniqueness of `(freeSmashIso m n K L).inv` from `freeSmashHomEquiv`. -/
 theorem eq_freeSmashIso_inv_of_forall_comp_eq (m n : ℕ) (K L : PointedSSet.{0})
     (ν : (free (m + n)).obj (K ⊗ L) ⟶ (free m).obj K ⊗ (free n).obj L)
@@ -532,12 +544,14 @@ theorem eq_freeSmashIso_inv_of_forall_comp_eq (m n : ℕ) (K L : PointedSSet.{0}
       freeSmashHomEquiv m n K L E f = ν ≫ f) : ν = (freeSmashIso m n K L).inv := by
   simpa only [Category.comp_id, freeSmashIso_inv] using
     (hν ((free m).obj K ⊗ (free n).obj L) (𝟙 _)).symm
+
 /-- Uniqueness of `(freeSmashIso m n K L).hom` from `(freeSmashHomEquiv m n K L E).symm`. -/
 theorem eq_freeSmashIso_hom_of_forall_comp_eq (m n : ℕ) (K L : PointedSSet.{0})
     (u : (free m).obj K ⊗ (free n).obj L ⟶ (free (m + n)).obj (K ⊗ L))
     (hu : ∀ (E : SymmetricSpectrum) (g : (free (m + n)).obj (K ⊗ L) ⟶ E),
       (freeSmashHomEquiv m n K L E).symm g = u ≫ g) : u = (freeSmashIso m n K L).hom := by
   simpa only [Category.comp_id, freeSmashIso_hom] using (hu ((free (m + n)).obj (K ⊗ L)) (𝟙 _)).symm
+
 /-- Naturality of `freeSmashIso` in both pointed simplicial sets `K` and `L`. -/
 @[reassoc] theorem freeSmashIso_hom_naturality (m n : ℕ) {K K' L L' : PointedSSet.{0}}
     (k : K ⟶ K') (l : L ⟶ L') :

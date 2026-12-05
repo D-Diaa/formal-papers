@@ -82,22 +82,28 @@ def equivProd : HurwitzQuaternion ≃ ((ℤ × ℤ) × (ℤ × ℤ)) where
 /-- Evaluation of `HurwitzQuaternion.equivProd` on a Hurwitz quaternion. -/
 @[simp, grind =] theorem equivProd_apply (x : HurwitzQuaternion) :
     equivProd x = ((x.a, x.b), (x.c, x.d)) := rfl
+
 /-- Evaluation of `HurwitzQuaternion.equivProd.symm` on a nested integer quadruple. -/
 @[simp, grind =] theorem equivProd_symm_apply (p : (ℤ × ℤ) × (ℤ × ℤ)) :
     equivProd.symm p = ⟨p.1.1, p.1.2, p.2.1, p.2.2⟩ := rfl
 
 /-- Zero element `0 = ⟨0, 0, 0, 0⟩` of `HurwitzQuaternion`. -/
 instance instZero : Zero HurwitzQuaternion := ⟨⟨0, 0, 0, 0⟩⟩
+
 /-- Multiplicative identity `1 = ⟨1, 0, 0, 0⟩` of `HurwitzQuaternion`. -/
 instance instOne : One HurwitzQuaternion := ⟨⟨1, 0, 0, 0⟩⟩
+
 /-- Coordinatewise addition on `HurwitzQuaternion`. -/
 instance instAdd : Add HurwitzQuaternion :=
   ⟨fun x y ↦ ⟨x.a + y.a, x.b + y.b, x.c + y.c, x.d + y.d⟩⟩
+
 /-- Coordinatewise negation on `HurwitzQuaternion`. -/
 instance instNeg : Neg HurwitzQuaternion := ⟨fun x ↦ ⟨-x.a, -x.b, -x.c, -x.d⟩⟩
+
 /-- Coordinatewise subtraction on `HurwitzQuaternion`. -/
 instance instSub : Sub HurwitzQuaternion :=
   ⟨fun x y ↦ ⟨x.a - y.a, x.b - y.b, x.c - y.c, x.d - y.d⟩⟩
+
 /-- Multiplication on `HurwitzQuaternion` induced by `i^2 = j^2 = -1` and
 `ρ = (1 + i + j + k) / 2`. -/
 instance instMul : Mul HurwitzQuaternion where
@@ -108,69 +114,97 @@ instance instMul : Mul HurwitzQuaternion where
       x.a * y.c + x.c * y.a + x.d * y.b - x.b * y.d - x.b * y.c + x.c * y.b + x.c * y.d,
       x.a * y.d + x.d * y.a + x.d * y.d + 2 * x.b * y.c - 2 * x.c * y.b +
         x.b * y.d - x.c * y.d - x.d * y.b + x.d * y.c⟩
+
 /-- Quaternion conjugation `star ⟨a, b, c, d⟩ = ⟨a + d, -b, -c, -d⟩` on `HurwitzQuaternion`. -/
 instance instStar : Star HurwitzQuaternion := ⟨fun x ↦ ⟨x.a + x.d, -x.b, -x.c, -x.d⟩⟩
 
 /-- Scalar coordinate `a` of `0 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem a_zero : (0 : HurwitzQuaternion).a = 0 := rfl
+
 /-- `i`-coordinate `b` of `0 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem b_zero : (0 : HurwitzQuaternion).b = 0 := rfl
+
 /-- `j`-coordinate `c` of `0 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem c_zero : (0 : HurwitzQuaternion).c = 0 := rfl
+
 /-- `ρ`-coordinate `d` of `0 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem d_zero : (0 : HurwitzQuaternion).d = 0 := rfl
+
 /-- Scalar coordinate `a` of `1 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem a_one : (1 : HurwitzQuaternion).a = 1 := rfl
+
 /-- `i`-coordinate `b` of `1 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem b_one : (1 : HurwitzQuaternion).b = 0 := rfl
+
 /-- `j`-coordinate `c` of `1 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem c_one : (1 : HurwitzQuaternion).c = 0 := rfl
+
 /-- `ρ`-coordinate `d` of `1 : HurwitzQuaternion`. -/
 @[simp, grind =] theorem d_one : (1 : HurwitzQuaternion).d = 0 := rfl
+
 /-- Scalar coordinate `a` of `x + y`. -/
 @[simp, grind =] theorem a_add (x y : HurwitzQuaternion) : (x + y).a = x.a + y.a := rfl
+
 /-- `i`-coordinate `b` of `x + y`. -/
 @[simp, grind =] theorem b_add (x y : HurwitzQuaternion) : (x + y).b = x.b + y.b := rfl
+
 /-- `j`-coordinate `c` of `x + y`. -/
 @[simp, grind =] theorem c_add (x y : HurwitzQuaternion) : (x + y).c = x.c + y.c := rfl
+
 /-- `ρ`-coordinate `d` of `x + y`. -/
 @[simp, grind =] theorem d_add (x y : HurwitzQuaternion) : (x + y).d = x.d + y.d := rfl
+
 /-- Scalar coordinate `a` of `-x`. -/
 @[simp, grind =] theorem a_neg (x : HurwitzQuaternion) : (-x).a = -x.a := rfl
+
 /-- `i`-coordinate `b` of `-x`. -/
 @[simp, grind =] theorem b_neg (x : HurwitzQuaternion) : (-x).b = -x.b := rfl
+
 /-- `j`-coordinate `c` of `-x`. -/
 @[simp, grind =] theorem c_neg (x : HurwitzQuaternion) : (-x).c = -x.c := rfl
+
 /-- `ρ`-coordinate `d` of `-x`. -/
 @[simp, grind =] theorem d_neg (x : HurwitzQuaternion) : (-x).d = -x.d := rfl
+
 /-- Scalar coordinate `a` of `x - y`. -/
 @[simp, grind =] theorem a_sub (x y : HurwitzQuaternion) : (x - y).a = x.a - y.a := rfl
+
 /-- `i`-coordinate `b` of `x - y`. -/
 @[simp, grind =] theorem b_sub (x y : HurwitzQuaternion) : (x - y).b = x.b - y.b := rfl
+
 /-- `j`-coordinate `c` of `x - y`. -/
 @[simp, grind =] theorem c_sub (x y : HurwitzQuaternion) : (x - y).c = x.c - y.c := rfl
+
 /-- `ρ`-coordinate `d` of `x - y`. -/
 @[simp, grind =] theorem d_sub (x y : HurwitzQuaternion) : (x - y).d = x.d - y.d := rfl
+
 /-- Scalar coordinate `a` of `star x`. -/
 @[simp, grind =] theorem a_star (x : HurwitzQuaternion) : (star x).a = x.a + x.d := rfl
+
 /-- `i`-coordinate `b` of `star x`. -/
 @[simp, grind =] theorem b_star (x : HurwitzQuaternion) : (star x).b = -x.b := rfl
+
 /-- `j`-coordinate `c` of `star x`. -/
 @[simp, grind =] theorem c_star (x : HurwitzQuaternion) : (star x).c = -x.c := rfl
+
 /-- `ρ`-coordinate `d` of `star x`. -/
 @[simp, grind =] theorem d_star (x : HurwitzQuaternion) : (star x).d = -x.d := rfl
+
 /-- Scalar coordinate `a` of the Hurwitz product `x * y`. -/
 @[simp, grind =] theorem a_mul (x y : HurwitzQuaternion) :
     (x * y).a = x.a * y.a - x.b * y.b - x.c * y.c - x.d * y.d - x.b * y.c + x.c * y.b -
       x.b * y.d - x.d * y.c := rfl
+
 /-- `i`-coordinate `b` of the Hurwitz product `x * y`. -/
 @[simp, grind =] theorem b_mul (x y : HurwitzQuaternion) :
     (x * y).b = x.a * y.b + x.b * y.a + x.c * y.d - x.d * y.c - x.b * y.c + x.c * y.b +
       x.d * y.b := rfl
+
 /-- `j`-coordinate `c` of the Hurwitz product `x * y`. -/
 @[simp, grind =] theorem c_mul (x y : HurwitzQuaternion) :
     (x * y).c = x.a * y.c + x.c * y.a + x.d * y.b - x.b * y.d - x.b * y.c + x.c * y.b +
       x.c * y.d := rfl
+
 /-- `ρ`-coordinate `d` of the Hurwitz product `x * y`. -/
 @[simp, grind =] theorem d_mul (x y : HurwitzQuaternion) :
     (x * y).d = x.a * y.d + x.d * y.a + x.d * y.d + 2 * x.b * y.c - 2 * x.c * y.b +
@@ -201,12 +235,15 @@ instance instNontrivial : Nontrivial HurwitzQuaternion :=
 /-- Scalar coordinate `a` of an integer cast `(m : HurwitzQuaternion)`. -/
 @[simp, grind =] theorem a_intCast (m : ℤ) : (m : HurwitzQuaternion).a = m := by
   induction m using Int.induction_on <;> simp_all
+
 /-- `i`-coordinate `b` of an integer cast `(m : HurwitzQuaternion)`. -/
 @[simp, grind =] theorem b_intCast (m : ℤ) : (m : HurwitzQuaternion).b = 0 := by
   induction m using Int.induction_on <;> simp_all
+
 /-- `j`-coordinate `c` of an integer cast `(m : HurwitzQuaternion)`. -/
 @[simp, grind =] theorem c_intCast (m : ℤ) : (m : HurwitzQuaternion).c = 0 := by
   induction m using Int.induction_on <;> simp_all
+
 /-- `ρ`-coordinate `d` of an integer cast `(m : HurwitzQuaternion)`. -/
 @[simp, grind =] theorem d_intCast (m : ℤ) : (m : HurwitzQuaternion).d = 0 := by
   induction m using Int.induction_on <;> simp_all
@@ -229,15 +266,19 @@ noncomputable def toRatQuaternion : HurwitzQuaternion →+* ℍ[ℚ] where
 /-- Defining formula for `HurwitzQuaternion.toRatQuaternion`. -/
 theorem toRatQuaternion_def (x : HurwitzQuaternion) :
     toRatQuaternion x = ⟨x.a + x.d / 2, x.b + x.d / 2, x.c + x.d / 2, x.d / 2⟩ := rfl
+
 /-- Real coordinate of `toRatQuaternion x`. -/
 @[simp, grind =] theorem re_toRatQuaternion (x : HurwitzQuaternion) :
     (toRatQuaternion x).re = x.a + x.d / 2 := rfl
+
 /-- `i`-coordinate of `toRatQuaternion x`. -/
 @[simp, grind =] theorem imI_toRatQuaternion (x : HurwitzQuaternion) :
     (toRatQuaternion x).imI = x.b + x.d / 2 := rfl
+
 /-- `j`-coordinate of `toRatQuaternion x`. -/
 @[simp, grind =] theorem imJ_toRatQuaternion (x : HurwitzQuaternion) :
     (toRatQuaternion x).imJ = x.c + x.d / 2 := rfl
+
 /-- `k`-coordinate of `toRatQuaternion x`. -/
 @[simp, grind =] theorem imK_toRatQuaternion (x : HurwitzQuaternion) :
     (toRatQuaternion x).imK = x.d / 2 := rfl
@@ -265,14 +306,18 @@ theorem normSq_def (x : HurwitzQuaternion) :
 
 /-- The reduced norm of `0 : HurwitzQuaternion` is `0`. -/
 @[simp, grind =] theorem normSq_zero : (0 : HurwitzQuaternion).normSq = 0 := rfl
+
 /-- The reduced norm of `1 : HurwitzQuaternion` is `1`. -/
 @[simp, grind =] theorem normSq_one : (1 : HurwitzQuaternion).normSq = 1 := rfl
+
 /-- Negation preserves the reduced norm on `HurwitzQuaternion`. -/
 @[simp, grind =] theorem normSq_neg (x : HurwitzQuaternion) : (-x).normSq = x.normSq := by
   simp [normSq_def]
+
 /-- Conjugation preserves the reduced norm on `HurwitzQuaternion`. -/
 @[simp, grind =] theorem normSq_star (x : HurwitzQuaternion) : (star x).normSq = x.normSq := by
   simp [normSq_def]; ring
+
 /-- The reduced norm of an integer cast `m : HurwitzQuaternion` is `m ^ 2`. -/
 @[simp, grind =] theorem normSq_intCast (m : ℤ) : (m : HurwitzQuaternion).normSq = m ^ 2 := by
   simp [normSq_def]

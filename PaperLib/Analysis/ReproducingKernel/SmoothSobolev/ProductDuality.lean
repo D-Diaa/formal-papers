@@ -58,26 +58,43 @@ lemma toLp_ofLp (f : ProductRKHS F) : WithLp.toLp 2 f.ofLp = f.toLp := rfl
 lemma ofLp_mk (x : WithLp 2 (∀ i, F i)) : (ProductRKHS.mk x).ofLp = x.ofLp := rfl
 
 instance instZero : Zero (ProductRKHS F) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (ProductRKHS F) := ⟨fun f g ↦ ⟨f.toLp + g.toLp⟩⟩
+
 instance instNeg : Neg (ProductRKHS F) := ⟨fun f ↦ ⟨-f.toLp⟩⟩
+
 instance instSub : Sub (ProductRKHS F) := ⟨fun f g ↦ ⟨f.toLp - g.toLp⟩⟩
+
 instance instSMulNat : SMul ℕ (ProductRKHS F) := ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 instance instSMulInt : SMul ℤ (ProductRKHS F) := ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 instance instSMulReal : SMul ℝ (ProductRKHS F) := ⟨fun c f ↦ ⟨c • f.toLp⟩⟩
 
 @[simp] lemma toLp_zero : (0 : ProductRKHS F).toLp = 0 := rfl
+
 @[simp] lemma toLp_add (f g : ProductRKHS F) : (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp] lemma toLp_neg (f : ProductRKHS F) : (-f).toLp = -f.toLp := rfl
+
 @[simp] lemma toLp_sub (f g : ProductRKHS F) : (f - g).toLp = f.toLp - g.toLp := rfl
+
 @[simp] lemma toLp_smul (c : ℝ) (f : ProductRKHS F) : (c • f).toLp = c • f.toLp := rfl
+
 @[simp] lemma toLp_nsmul (n : ℕ) (f : ProductRKHS F) : (n • f).toLp = n • f.toLp := rfl
+
 @[simp] lemma toLp_zsmul (n : ℤ) (f : ProductRKHS F) : (n • f).toLp = n • f.toLp := rfl
+
 @[simp] lemma ofLp_zero (i : ι) : (0 : ProductRKHS F).ofLp i = 0 := rfl
+
 @[simp] lemma ofLp_add (f g : ProductRKHS F) (i : ι) :
     (f + g).ofLp i = f.ofLp i + g.ofLp i := rfl
+
 @[simp] lemma ofLp_neg (f : ProductRKHS F) (i : ι) : (-f).ofLp i = -f.ofLp i := rfl
+
 @[simp] lemma ofLp_sub (f g : ProductRKHS F) (i : ι) :
     (f - g).ofLp i = f.ofLp i - g.ofLp i := rfl
+
 @[simp] lemma ofLp_smul (c : ℝ) (f : ProductRKHS F) (i : ι) :
     (c • f).ofLp i = c • f.ofLp i := rfl
 

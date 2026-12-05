@@ -62,6 +62,7 @@ lemma zero_hom (X Y : MonCat.{u}) : (0 : X ⟶ Y).hom = 1 := by ext x; exact zer
 
 /-- The kernel submonoid of a morphism `p : Z ⟶ Y` in `MonCat`. -/
 def kerSubmonoid {Z Y : MonCat.{u}} (p : Z ⟶ Y) : Submonoid Z := MonoidHom.mker p.hom
+
 @[simp] lemma mem_kerSubmonoid {Z Y : MonCat.{u}} (p : Z ⟶ Y) {z : Z} :
     z ∈ kerSubmonoid p ↔ p z = 1 := Iff.rfl
 
@@ -70,7 +71,9 @@ def kerObj {Z Y : MonCat.{u}} (p : Z ⟶ Y) : MonCat.{u} := of (kerSubmonoid p)
 
 /-- The canonical kernel inclusion morphism `kerObj p ⟶ Z` in `MonCat`. -/
 def kerι {Z Y : MonCat.{u}} (p : Z ⟶ Y) : kerObj p ⟶ Z := ofHom (kerSubmonoid p).subtype
+
 @[simp] lemma kerι_apply {Z Y : MonCat.{u}} (p : Z ⟶ Y) (x : kerObj p) : kerι p x = x.1 := rfl
+
 @[reassoc (attr := simp)] lemma kerι_comp {Z Y : MonCat.{u}} (p : Z ⟶ Y) : kerι p ≫ p = 0 := by
   ext x; simp only [coe_comp, Function.comp_apply, kerι_apply, zero_apply]; exact x.2
 
@@ -137,6 +140,7 @@ def IsSchreierPoint {Z Y : MonCat.{u}} (p : Z ⟶ Y) (s : Y ⟶ Z) : Prop :=
 lemma isSchreierPoint_def {Z Y : MonCat.{u}} (p : Z ⟶ Y) (s : Y ⟶ Z) :
     IsSchreierPoint p s ↔ s ≫ p = 𝟙 Y ∧ ∀ ⦃X : MonCat.{u}⦄ (k : X ⟶ Z) (w : k ≫ p = 0),
       IsLimit (KernelFork.ofι k w) → ∃! q : Z → X, ∀ z : Z, z = k (q z) * s (p z) := Iff.rfl
+
 @[simp, grind =] lemma isSchreierPoint_iff {Z Y : MonCat.{u}} (p : Z ⟶ Y) (s : Y ⟶ Z) :
     IsSchreierPoint p s ↔ s ≫ p = 𝟙 Y ∧ ∀ ⦃X : MonCat.{u}⦄ (k : X ⟶ Z) (w : k ≫ p = 0),
       IsLimit (KernelFork.ofι k w) → ∃! q : Z → X, ∀ z : Z, z = k (q z) * s (p z) := Iff.rfl
@@ -198,14 +202,19 @@ attribute [reassoc (attr := simp)] Hom.k_comp Hom.comp_p Hom.s_comp
 
 @[ext] lemma hom_ext {E₁ E₂ : SchreierSplitExt X Y} {f g : E₁ ⟶ E₂} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
+
 @[simp] lemma p_k (E : SchreierSplitExt X Y) (x : X) : E.p (E.k x) = 1 := by
   simpa only [coe_comp, Function.comp_apply, zero_apply] using ConcreteCategory.congr_hom E.w x
+
 @[simp] lemma p_s (E : SchreierSplitExt X Y) (y : Y) : E.p (E.s y) = y :=
   ConcreteCategory.congr_hom E.sec y
+
 @[simp] lemma Hom.k_comp_apply {E₁ E₂ : SchreierSplitExt X Y} (f : E₁ ⟶ E₂) (x : X) :
     f.hom (E₁.k x) = E₂.k x := ConcreteCategory.congr_hom f.k_comp x
+
 @[simp] lemma Hom.comp_p_apply {E₁ E₂ : SchreierSplitExt X Y} (f : E₁ ⟶ E₂) (z : E₁.Z) :
     E₂.p (f.hom z) = E₁.p z := ConcreteCategory.congr_hom f.comp_p z
+
 @[simp] lemma Hom.s_comp_apply {E₁ E₂ : SchreierSplitExt X Y} (f : E₁ ⟶ E₂) (y : Y) :
     f.hom (E₁.s y) = E₂.s y := ConcreteCategory.congr_hom f.s_comp y
 
@@ -231,8 +240,10 @@ lemma eq_q_of_eq (E : SchreierSplitExt X Y) {z : E.Z} {x : X}
 
 @[simp] lemma q_k (E : SchreierSplitExt X Y) (x : X) : E.q (E.k x) = x :=
   (E.eq_q_of_eq (by simp only [p_k, map_one, mul_one])).symm
+
 @[simp] lemma q_s (E : SchreierSplitExt X Y) (y : Y) : E.q (E.s y) = 1 :=
   (E.eq_q_of_eq (by simp only [p_s, map_one, one_mul])).symm
+
 @[simp] lemma q_k_mul_s (E : SchreierSplitExt X Y) (x : X) (y : Y) : E.q (E.k x * E.s y) = x :=
   (E.eq_q_of_eq (by simp only [map_mul, p_k, p_s, one_mul])).symm
 

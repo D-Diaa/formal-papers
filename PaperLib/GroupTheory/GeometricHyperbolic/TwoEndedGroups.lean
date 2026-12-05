@@ -69,11 +69,14 @@ private lemma toZ0_inj {a b : ℤ} (h : toZ0 a = toZ0 b) : a = b := by
   simpa [Int.ModEq] using (ZMod.intCast_eq_intCast_iff a b 0).mp h
 
 private def rInt (k : ℤ) : DihedralGroup 0 := DihedralGroup.r (toZ0 k)
+
 private def srInt (k : ℤ) : DihedralGroup 0 := DihedralGroup.sr (toZ0 k)
 
 private lemma rInt_inj {a b : ℤ} (h : rInt a = rInt b) : a = b := toZ0_inj (DihedralGroup.r.inj h)
+
 private lemma srInt_inj {a b : ℤ} (h : srInt a = srInt b) : a = b :=
   toZ0_inj (DihedralGroup.sr.inj h)
+
 private lemma rInt_ne_srInt (a b : ℤ) : rInt a ≠ srInt b := by simp [rInt, srInt]
 
 private lemma dihedralZero_no_match {a b : ℤ} (hno : a ≠ b) {x : DihedralGroup 0}
@@ -84,23 +87,30 @@ private lemma dihedralZero_no_match {a b : ℤ} (hno : a ≠ b) {x : DihedralGro
 
 private lemma sr0_mul_srInt (k : ℤ) : DihedralGroup.sr 0 * srInt k = rInt k := by
   rw [srInt, rInt, DihedralGroup.sr_mul_sr, sub_zero]
+
 private lemma sr0_mul_rInt (k : ℤ) : DihedralGroup.sr 0 * rInt k = srInt k := by
   rw [rInt, srInt, DihedralGroup.sr_mul_r, zero_add]
+
 private lemma sr1_mul_srInt (k : ℤ) : DihedralGroup.sr 1 * srInt k = rInt (k - 1) := by
   rw [srInt, rInt, DihedralGroup.sr_mul_sr]; congr 1
+
 private lemma sr1_mul_rInt (k : ℤ) : DihedralGroup.sr 1 * rInt k = srInt (k + 1) := by
   rw [rInt, srInt, DihedralGroup.sr_mul_r]; congr 1; dsimp [toZ0]; push_cast; ring
+
 private lemma rInt_mul_sr0 (k : ℤ) : rInt k * DihedralGroup.sr 0 = srInt (-k) := by
   rw [rInt, srInt, DihedralGroup.r_mul_sr, zero_sub]; rfl
+
 private lemma srInt_mul_sr0 (k : ℤ) : srInt k * DihedralGroup.sr 0 = rInt (-k) := by
   rw [srInt, rInt, DihedralGroup.sr_mul_sr, zero_sub]; rfl
 
 private def posStepInt (n : ℕ) : ℤ := ((n / 2 : ℕ) : ℤ) + 1
+
 private def dihedralZeroPosSeq (n : ℕ) : DihedralGroup 0 :=
   if n % 2 = 0 then srInt (posStepInt n) else rInt (posStepInt n)
 
 private lemma posSeq_even (m : ℕ) : dihedralZeroPosSeq (2 * m) = srInt ((m : ℤ) + 1) := by
   simp [dihedralZeroPosSeq, posStepInt]
+
 private lemma posSeq_odd (m : ℕ) : dihedralZeroPosSeq (2 * m + 1) = rInt ((m : ℤ) + 1) := by
   simp [dihedralZeroPosSeq, posStepInt, show (2 * m + 1) / 2 = m by omega]
 
@@ -137,6 +147,7 @@ private def dihedralZeroNegRay : (SimpleGraph.rightCayley dihedralZeroGenSet).Ra
 private lemma negSeq_even (m : ℕ) : dihedralZeroNegRay.1 (2 * m) = rInt (-((m : ℤ) + 1)) := by
   rw [dihedralZeroNegRay, SimpleGraph.Iso.mapRay_apply, SimpleGraph.rightCayleyMulRightIso_apply]
   change dihedralZeroPosSeq (2 * m) * _ = _; rw [posSeq_even, srInt_mul_sr0]
+
 private lemma negSeq_odd (m : ℕ) : dihedralZeroNegRay.1 (2 * m + 1) = srInt (-((m : ℤ) + 1)) := by
   rw [dihedralZeroNegRay, SimpleGraph.Iso.mapRay_apply, SimpleGraph.rightCayleyMulRightIso_apply]
   change dihedralZeroPosSeq (2 * m + 1) * _ = _; rw [posSeq_odd, rInt_mul_sr0]
@@ -251,9 +262,11 @@ private noncomputable def mapGraphEnd {V : Type*} {G : SimpleGraph V} (e : G ≃
 
 private lemma mapGraphEnd_toEnd {V : Type*} {G : SimpleGraph V} (e : G ≃g G) (r : G.Ray) :
     mapGraphEnd e r.toEnd = (e.mapRay r).toEnd := rfl
+
 private lemma mapGraphEnd_trans {V : Type*} {G : SimpleGraph V} (e₁ e₂ : G ≃g G)
     (ω : G.GraphEnd) : mapGraphEnd (e₁.trans e₂) ω = mapGraphEnd e₂ (mapGraphEnd e₁ ω) := by
   induction ω using SimpleGraph.GraphEnd.ind with | h r => simp only [mapGraphEnd_toEnd]; congr 1
+
 private lemma mapGraphEnd_refl {V : Type*} {G : SimpleGraph V} (ω : G.GraphEnd) :
     mapGraphEnd SimpleGraph.Iso.refl ω = ω := by
   induction ω using SimpleGraph.GraphEnd.ind with | h r => simp only [mapGraphEnd_toEnd]; congr 1

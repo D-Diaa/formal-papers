@@ -313,6 +313,7 @@ def Hom.comp {U : FIOrderedModule.{u, v} R d} {V : FIOrderedModule.{u, w} R d}
 
 @[simp, grind =] lemma Hom.id_app (U : FIOrderedModule.{u, v} R d) (n : ℕ) (x : U.obj n) :
     (Hom.id U).app n x = x := rfl
+
 @[simp, grind =] lemma Hom.comp_app {U : FIOrderedModule.{u, v} R d}
     {V : FIOrderedModule.{u, w} R d} {W : FIOrderedModule.{u, z} R d} (ψ : Hom V W)
     (φ : Hom U V) (n : ℕ) (x : U.obj n) :
@@ -372,6 +373,7 @@ def toFIOrderedModule (S : FIOrderedSubmodule U) : FIOrderedModule.{u, v} R d wh
 
 lemma toFIOrderedModule_obj (S : FIOrderedSubmodule U) (n : ℕ) :
     S.toFIOrderedModule.obj n = S.carrier n := rfl
+
 @[simp, grind =] lemma toFIOrderedModule_map_val (S : FIOrderedSubmodule U) {m n : ℕ}
     (f : FIOrderedHom d m n) (x : S.toFIOrderedModule.obj m) :
     (S.toFIOrderedModule.map f x).1 = U.map f x.1 := rfl

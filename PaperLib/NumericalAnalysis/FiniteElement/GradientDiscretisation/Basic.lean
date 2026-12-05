@@ -276,9 +276,13 @@ instance instModule : Module ℝ (GradSpace D) where
   zero_smul u := by ext; exact zero_smul _ _
 
 @[simp] theorem toX_zero : (0 : GradSpace D).toX = 0 := rfl
+
 @[simp] theorem toX_add (u v : GradSpace D) : (u + v).toX = u.toX + v.toX := rfl
+
 @[simp] theorem toX_sub (u v : GradSpace D) : (u - v).toX = u.toX - v.toX := rfl
+
 @[simp] theorem toX_neg (u : GradSpace D) : (-u).toX = -u.toX := rfl
+
 @[simp] theorem toX_smul (c : ℝ) (u : GradSpace D) : (c • u).toX = c • u.toX := rfl
 
 end GradSpace

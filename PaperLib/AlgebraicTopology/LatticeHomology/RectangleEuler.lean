@@ -44,17 +44,21 @@ variable {V R : Type*} [CommRing R]
 /-- Even-sign weighted Euler characteristic $\chi_w(C) = \sum_{c \in C} (-1)^{\dim(c)} w(c)$. -/
 def weightedCubeEuler (w : PlumbingCube V → R) (C : Finset (PlumbingCube V)) : R :=
   ∑ c ∈ C, (-1 : R) ^ c.dimension * w c
+
 /-- Defining formula for `TauCeti.weightedCubeEuler`. -/
 theorem weightedCubeEuler_def (w : PlumbingCube V → R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler w C = ∑ c ∈ C, (-1 : R) ^ c.dimension * w c := rfl
+
 /-- The weighted cubical Euler characteristic of the empty cube set is $0$. -/
 @[simp, grind =] theorem weightedCubeEuler_empty (w : PlumbingCube V → R) :
     weightedCubeEuler w ∅ = 0 := by simp [weightedCubeEuler_def]
+
 /-- Disjoint-union additivity of `TauCeti.weightedCubeEuler`. -/
 @[simp, grind =] theorem weightedCubeEuler_disjUnion (w : PlumbingCube V → R)
     (C₁ C₂ : Finset (PlumbingCube V)) (h : Disjoint C₁ C₂) :
     weightedCubeEuler w (C₁.disjUnion C₂ h) = weightedCubeEuler w C₁ + weightedCubeEuler w C₂ :=
   Finset.sum_disjUnion h
+
 /-- Inclusion–exclusion on $C_1 \cup C_2$ for `TauCeti.weightedCubeEuler`. -/
 theorem weightedCubeEuler_union [DecidableEq (PlumbingCube V)] (w : PlumbingCube V → R)
     (C₁ C₂ : Finset (PlumbingCube V)) : weightedCubeEuler w (C₁ ∪ C₂) =
@@ -62,26 +66,32 @@ theorem weightedCubeEuler_union [DecidableEq (PlumbingCube V)] (w : PlumbingCube
   have h := Finset.sum_union_inter (s₁ := C₁) (s₂ := C₂)
     (f := fun c ↦ (-1 : R) ^ c.dimension * w c)
   simp only [← weightedCubeEuler_def] at h; exact eq_sub_of_add_eq h
+
 /-- Additivity of `TauCeti.weightedCubeEuler` in the cube weight $w$. -/
 theorem weightedCubeEuler_add (w₁ w₂ : PlumbingCube V → R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler (w₁ + w₂) C = weightedCubeEuler w₁ C + weightedCubeEuler w₂ C := by
   simp only [weightedCubeEuler_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Compatibility of `TauCeti.weightedCubeEuler` with negation of cube weights. -/
 theorem weightedCubeEuler_neg (w : PlumbingCube V → R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler (-w) C = -weightedCubeEuler w C := by
   simp only [weightedCubeEuler_def, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
 /-- Compatibility of `TauCeti.weightedCubeEuler` with subtraction of cube weights. -/
 theorem weightedCubeEuler_sub (w₁ w₂ : PlumbingCube V → R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler (w₁ - w₂) C = weightedCubeEuler w₁ C - weightedCubeEuler w₂ C := by
   rw [sub_eq_add_neg, weightedCubeEuler_add, weightedCubeEuler_neg, ← sub_eq_add_neg]
+
 /-- Scalar linearity of `TauCeti.weightedCubeEuler` over $R$. -/
 theorem weightedCubeEuler_smul (r : R) (w : PlumbingCube V → R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler (r • w) C = r * weightedCubeEuler w C := by
   simp_rw [weightedCubeEuler_def, Finset.mul_sum, Pi.smul_apply, smul_eq_mul, mul_left_comm]
+
 /-- Constant-weight evaluation for `TauCeti.weightedCubeEuler`. -/
 theorem weightedCubeEuler_const (r : R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler (fun _ ↦ r) C = (∑ c ∈ C, (-1 : R) ^ c.dimension) * r := by
   rw [weightedCubeEuler_def, Finset.sum_mul]
+
 /-- Constant-shift formula for `TauCeti.weightedCubeEuler`. -/
 theorem weightedCubeEuler_add_const (w : PlumbingCube V → R) (r : R) (C : Finset (PlumbingCube V)) :
     weightedCubeEuler (fun c ↦ w c + r) C =
@@ -99,32 +109,41 @@ def reflectAcross (K : V → ℤ) : PlumbingCube V ≃ PlumbingCube V where
   invFun c := ⟨K - c.base - cubeIndicator c.directions, c.directions⟩
   left_inv c := PlumbingCube.ext (funext fun v ↦ by simp only [Pi.sub_apply]; ring) rfl
   right_inv c := PlumbingCube.ext (funext fun v ↦ by simp only [Pi.sub_apply]; ring) rfl
+
 /-- Defining formula for `TauCeti.PlumbingCube.reflectAcross`. -/
 theorem reflectAcross_def (K : V → ℤ) (c : PlumbingCube V) :
     reflectAcross K c = ⟨K - c.base - cubeIndicator c.directions, c.directions⟩ := rfl
+
 /-- Action of `reflectAcross K` on a cube constructor `⟨x, I⟩`. -/
 @[simp, grind =] theorem reflectAcross_mk (K x : V → ℤ) (I : Finset V) :
     reflectAcross K (⟨x, I⟩ : PlumbingCube V) = ⟨K - x - cubeIndicator I, I⟩ := rfl
+
 /-- The base vertex of `reflectAcross K c` is $K - c.\mathrm{base} - E_{c.\mathrm{directions}}$. -/
 @[simp, grind =] theorem reflectAcross_base (K : V → ℤ) (c : PlumbingCube V) :
     (reflectAcross K c).base = K - c.base - cubeIndicator c.directions := rfl
+
 /-- Reflection across $K$ preserves the direction set of a cube. -/
 @[simp, grind =] theorem reflectAcross_directions (K : V → ℤ) (c : PlumbingCube V) :
     (reflectAcross K c).directions = c.directions := rfl
+
 /-- Cube reflection across $K$ is an involution on $\mathcal{Q}(V)$. -/
 @[simp, grind =] theorem reflectAcross_reflectAcross (K : V → ℤ) (c : PlumbingCube V) :
     reflectAcross K (reflectAcross K c) = c := (reflectAcross K).left_inv c
+
 /-- `TauCeti.PlumbingCube.reflectAcross` is its own inverse equivalence. -/
 @[simp] theorem reflectAcross_symm (K : V → ℤ) :
     (reflectAcross K : PlumbingCube V ≃ PlumbingCube V).symm = reflectAcross K := rfl
+
 /-- Cube reflection across $K$ preserves cubical dimension. -/
 @[simp] theorem dimension_reflectAcross (K : V → ℤ) (c : PlumbingCube V) :
     (reflectAcross K c).dimension = c.dimension := rfl
+
 /-- At $K = 0$, `reflectAcross` agrees with antipodal reflection `PlumbingCube.reflect`. -/
 @[simp] theorem reflectAcross_zero :
     reflectAcross (0 : V → ℤ) = (reflect : PlumbingCube V ≃ PlumbingCube V) :=
   Equiv.ext fun c ↦ PlumbingCube.ext
     (funext fun v ↦ by simp [cubeIndicator_apply, Finset.sum_apply, Pi.single_apply]) (by simp)
+
 /-- A cube $c = (l, I)$ lies in $[a, b]$ iff $a \le l$ and $l + E_I \le b$. -/
 theorem inDomain_Icc_iff {a b : V → ℤ} {c : PlumbingCube V} :
     c.InDomain (Set.Icc a b) ↔ a ≤ c.base ∧ c.base + cubeIndicator c.directions ≤ b := by
@@ -139,6 +158,7 @@ theorem inDomain_Icc_iff {a b : V → ℤ} {c : PlumbingCube V} :
       · simp [hI' hu]
       · split_ifs <;> omega
     simp only [Pi.add_apply]; omega
+
 /-- Coordinatewise characterization of $c \subseteq [a, b]$ via $a \le l \le b$ and active steps. -/
 theorem inDomain_Icc_iff_base_le_and_mem_directions {a b : V → ℤ} {c : PlumbingCube V} :
     c.InDomain (Set.Icc a b) ↔
@@ -151,6 +171,7 @@ theorem inDomain_Icc_iff_base_le_and_mem_directions {a b : V → ℤ} {c : Plumb
   · simp only [Pi.add_apply, cubeIndicator_apply]; split_ifs with hu
     · exact hdirs u hu
     · simpa using hb u
+
 /-- In a singleton rectangle $[a, a]$, the only contained cube is $(a, \emptyset)$. -/
 theorem inDomain_Icc_self_iff {a : V → ℤ} {c : PlumbingCube V} :
     c.InDomain (Set.Icc a a) ↔ c = ⟨a, ∅⟩ := by
@@ -158,6 +179,7 @@ theorem inDomain_Icc_self_iff {a : V → ℤ} {c : PlumbingCube V} :
   refine ⟨fun ⟨ha, hb, hdirs⟩ ↦ ?_, fun h ↦ h ▸ ⟨le_rfl, le_rfl, fun _ hu ↦ by simp at hu⟩⟩
   refine PlumbingCube.ext (le_antisymm hb ha) (Finset.eq_empty_iff_forall_notMem.mpr fun u hu ↦ ?_)
   have h1 := hdirs u hu; rw [le_antisymm hb ha] at h1; omega
+
 /-- Reflection across $K \in \mathbb{Z}^V$ sends cubes in $[a, b]$ to cubes in $[K - b, K - a]$. -/
 theorem inDomain_Icc_reflectAcross_iff (K a b : V → ℤ) (c : PlumbingCube V) :
     (reflectAcross K c).InDomain (Set.Icc (K - b) (K - a)) ↔ c.InDomain (Set.Icc a b) := by
@@ -178,10 +200,12 @@ variable {V R : Type*}
 /-- Direction-invariance of $w : \mathcal{Q}(V) \to R$ along $u \in S$ at $x \in \mathbb{Z}^V$. -/
 def IsDirInvariantAt [DecidableEq V] (w : PlumbingCube V → R) (x : V → ℤ) (S : Finset V)
     (u : V) : Prop := u ∈ S ∧ ∀ I ⊆ S, u ∉ I → w ⟨x, insert u I⟩ = w ⟨x, I⟩
+
 /-- Definitional characterization of `TauCeti.IsDirInvariantAt`. -/
 @[grind =] theorem isDirInvariantAt_iff [DecidableEq V] (w : PlumbingCube V → R) (x : V → ℤ)
     (S : Finset V) (u : V) :
     IsDirInvariantAt w x S u ↔ u ∈ S ∧ ∀ I ⊆ S, u ∉ I → w ⟨x, insert u I⟩ = w ⟨x, I⟩ := Iff.rfl
+
 /-- Direction-invariance along $u \in S$ annihilates the even-sign alternating powerset sum. -/
 theorem sum_powerset_neg_one_pow_eq_zero_of_isDirInvariantAt [CommRing R] [DecidableEq V]
     {w : PlumbingCube V → R} {x : V → ℤ} {S : Finset V} {u : V} (h : IsDirInvariantAt w x S u) :
@@ -193,6 +217,7 @@ theorem sum_powerset_neg_one_pow_eq_zero_of_isDirInvariantAt [CommRing R] [Decid
   have hIS : I ⊆ S := (Finset.mem_powerset.mp hI).trans (Finset.erase_subset u S)
   have huI : u ∉ I := fun hm ↦ (Finset.notMem_erase u S) (Finset.mem_powerset.mp hI hm)
   rw [Finset.card_insert_of_notMem huI, hinv I hIS huI, pow_succ]; ring
+
 /-- Direction-invariance along $u \in S$ annihilates the odd-sign alternating powerset sum. -/
 theorem sum_powerset_neg_one_pow_succ_eq_zero_of_isDirInvariantAt [CommRing R] [DecidableEq V]
     {w : PlumbingCube V → R} {x : V → ℤ} {S : Finset V} {u : V} (h : IsDirInvariantAt w x S u) :
@@ -201,6 +226,7 @@ theorem sum_powerset_neg_one_pow_succ_eq_zero_of_isDirInvariantAt [CommRing R] [
       -∑ I ∈ S.powerset, (-1 : R) ^ I.card * w ⟨x, I⟩ by
     rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [pow_succ]; ring,
     sum_powerset_neg_one_pow_eq_zero_of_isDirInvariantAt h, neg_zero]
+
 /-- For $w : \mathcal{Q}(V) \to \mathbb{Z}$ compatible on $D$ and $(x, S) \subseteq D$ ($u \in S$),
 direction-invariance along $u$ is equivalent to $w(x, I \cup \{u\}) \le w(x, I)$. -/
 theorem IsCompatibleWeightOn.isDirInvariantAt_iff [DecidableEq V] {D : Set (V → ℤ)}
@@ -213,13 +239,16 @@ theorem IsCompatibleWeightOn.isDirInvariantAt_iff [DecidableEq V] {D : Set (V �
     hc J (hJ.trans (Finset.insert_subset hu hIS))
   exact le_antisymm (hle I hIS huI)
     (by simpa [Finset.erase_insert huI] using hw.eraseDirection_le hcI (Finset.mem_insert_self u I))
+
 /-- Closed order rectangles $[a, b] \subseteq \mathbb{Z}^V$ over finite $V$ are finite sets. -/
 theorem finite_Icc_pi [Finite V] (a b : V → ℤ) : (Set.Icc a b).Finite :=
   Set.Finite.pi' (fun i ↦ Set.finite_Icc (a i) (b i)) |>.subset fun _ h i ↦ ⟨h.1 i, h.2 i⟩
+
 /-- Over finite $V$, every `TauCeti.maxVertexWeight` is compatible on $[a, b]$. -/
 theorem isCompatibleWeightOn_Icc_maxVertexWeight [Finite V] [DecidableEq V] (a b : V → ℤ)
     (w₀ : (V → ℤ) → ℤ) : IsCompatibleWeightOn (Set.Icc a b) (maxVertexWeight w₀) :=
   isCompatibleWeightOn_maxVertexWeight fun _ ↦ (finite_Icc_pi a b).subset fun _ hx ↦ hx.1
+
 /-- Over finite $V$, every `TauCeti.plumbingCubeWeight` is compatible on $[a, b]$. -/
 theorem isCompatibleWeightOn_Icc_plumbingCubeWeight [Fintype V] [DecidableEq V] (a b : V → ℤ)
     (I : Matrix V V ℤ) (k : V → ℤ) : IsCompatibleWeightOn (Set.Icc a b) (plumbingCubeWeight I k) :=
@@ -231,36 +260,44 @@ variable {V R : Type*} [CommRing R] [Fintype V]
 /-- Local alternating cube weight $z_w(x) = \sum_{I \subseteq V} (-1)^{|I| + 1} w(x, I)$. -/
 def localAltCubeWeight (w : PlumbingCube V → R) (x : V → ℤ) : R :=
   ∑ I : Finset V, (-1 : R) ^ (I.card + 1) * w ⟨x, I⟩
+
 /-- Defining formula for `TauCeti.localAltCubeWeight`. -/
 theorem localAltCubeWeight_def (w : PlumbingCube V → R) (x : V → ℤ) :
     localAltCubeWeight w x = ∑ I : Finset V, (-1 : R) ^ (I.card + 1) * w ⟨x, I⟩ := rfl
+
 /-- Additivity of `TauCeti.localAltCubeWeight` in the cube weight $w$. -/
 theorem localAltCubeWeight_add (w₁ w₂ : PlumbingCube V → R) (x : V → ℤ) :
     localAltCubeWeight (w₁ + w₂) x = localAltCubeWeight w₁ x + localAltCubeWeight w₂ x := by
   simp only [localAltCubeWeight_def, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 /-- Compatibility of `TauCeti.localAltCubeWeight` with negation of cube weights. -/
 theorem localAltCubeWeight_neg (w : PlumbingCube V → R) (x : V → ℤ) :
     localAltCubeWeight (-w) x = -localAltCubeWeight w x := by
   simp only [localAltCubeWeight_def, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
 /-- Compatibility of `TauCeti.localAltCubeWeight` with subtraction of cube weights. -/
 theorem localAltCubeWeight_sub (w₁ w₂ : PlumbingCube V → R) (x : V → ℤ) :
     localAltCubeWeight (w₁ - w₂) x = localAltCubeWeight w₁ x - localAltCubeWeight w₂ x := by
   rw [sub_eq_add_neg, localAltCubeWeight_add, localAltCubeWeight_neg, ← sub_eq_add_neg]
+
 /-- Scalar linearity of `TauCeti.localAltCubeWeight` over $R$. -/
 theorem localAltCubeWeight_smul (r : R) (w : PlumbingCube V → R) (x : V → ℤ) :
     localAltCubeWeight (r • w) x = r * localAltCubeWeight w x := by
   simp_rw [localAltCubeWeight_def, Finset.mul_sum, Pi.smul_apply, smul_eq_mul, mul_left_comm]
+
 /-- If $w$ is direction-invariant along $u \in V$ at $x$ on `Finset.univ`, then $z_w(x) = 0$. -/
 theorem localAltCubeWeight_eq_zero_of_isDirInvariantAt [DecidableEq V] {w : PlumbingCube V → R}
     {x : V → ℤ} {u : V} (h : IsDirInvariantAt w x Finset.univ u) : localAltCubeWeight w x = 0 := by
   rw [localAltCubeWeight_def, ← Finset.powerset_univ]
   exact sum_powerset_neg_one_pow_succ_eq_zero_of_isDirInvariantAt h
+
 /-- On nonempty finite $V$, `TauCeti.localAltCubeWeight` vanishes on every constant weight $r$. -/
 theorem localAltCubeWeight_const [Nonempty V] (r : R) (x : V → ℤ) :
     localAltCubeWeight (fun _ : PlumbingCube V ↦ r) x = 0 := by
   classical
   exact ‹Nonempty V›.elim fun u ↦
     localAltCubeWeight_eq_zero_of_isDirInvariantAt ⟨Finset.mem_univ u, fun _ _ _ ↦ rfl⟩
+
 /-- Shifting $w_0$ by $-m$ preserves `localAltCubeWeight` of `maxVertexWeight` on nonempty $V$. -/
 theorem localAltCubeWeight_maxVertexWeight_sub_const [DecidableEq V] [Nonempty V]
     (w₀ : (V → ℤ) → ℤ) (m : ℤ) (x : V → ℤ) :
@@ -276,12 +313,15 @@ section RectangleCubes
 variable {V R : Type*}
 /-- Admissible unit-step directions $D_b(x) = \{u \in V \mid x_u < b_u\}$ from $x$ within $b$. -/
 def allowedCubeDirs [Fintype V] (b x : V → ℤ) : Finset V := Finset.univ.filter (fun u ↦ x u < b u)
+
 /-- Defining formula for `TauCeti.allowedCubeDirs`. -/
 theorem allowedCubeDirs_def [Fintype V] (b x : V → ℤ) :
     allowedCubeDirs b x = Finset.univ.filter (fun u ↦ x u < b u) := rfl
+
 /-- Membership characterization for `TauCeti.allowedCubeDirs`: $u \in D_b(x)$ iff $x_u < b_u$. -/
 @[simp, grind =] theorem mem_allowedCubeDirs [Fintype V] {b x : V → ℤ} {u : V} :
     u ∈ allowedCubeDirs b x ↔ x u < b u := by simp [allowedCubeDirs_def]
+
 /-- When $x \le b$, a direction set $I$ lies in $D_b(x)$ if and only if $x + E_I \le b$. -/
 theorem subset_allowedCubeDirs_iff_of_le [Fintype V] [DecidableEq V] {b x : V → ℤ} (hx : x ≤ b)
     {I : Finset V} : I ⊆ allowedCubeDirs b x ↔ x + cubeIndicator I ≤ b := by
@@ -293,30 +333,36 @@ theorem subset_allowedCubeDirs_iff_of_le [Fintype V] [DecidableEq V] {b x : V �
   · have hbu : (x + cubeIndicator I) u ≤ b u := hle u
     simp only [Pi.add_apply, cubeIndicator_apply, hu, ↓reduceIte] at hbu
     exact mem_allowedCubeDirs.mpr (by omega)
+
 /-- When $x \le b$, the admissible direction set $D_b(x)$ is empty if and only if $x = b$. -/
 theorem allowedCubeDirs_eq_empty_iff_of_le [Fintype V] {b x : V → ℤ} (hx : x ≤ b) :
     allowedCubeDirs b x = ∅ ↔ x = b := by
   rw [Finset.eq_empty_iff_forall_notMem]
   refine ⟨fun h ↦ funext fun u ↦ le_antisymm (hx u) (not_lt.mp ?_), fun h ↦ h ▸ fun u ↦ by simp⟩
   simpa [mem_allowedCubeDirs] using h u
+
 /-- The admissible direction set $D_b(x)$ equals `Finset.univ` iff $x_u < b_u$ for all $u$. -/
 theorem allowedCubeDirs_eq_univ_iff [Fintype V] {b x : V → ℤ} :
     allowedCubeDirs b x = Finset.univ ↔ ∀ u, x u < b u := by
   simp [Finset.eq_univ_iff_forall, mem_allowedCubeDirs]
+
 /-- When $x \le b - 1$, every coordinate direction is admissible: $D_b(x) = V$. -/
 theorem allowedCubeDirs_eq_univ_of_le_sub_one [Fintype V] {b x : V → ℤ} (hx : x ≤ b - 1) :
     allowedCubeDirs b x = Finset.univ :=
   allowedCubeDirs_eq_univ_iff.mpr fun u ↦ by
     have h1 : x u ≤ b u - 1 := hx u
     omega
+
 /-- Finite set $\mathcal{Q}([a, b])$ of all cubes $c = (x, I)$ contained in $[a, b]$. -/
 def rectangleCubes [Fintype V] [DecidableEq V] (a b : V → ℤ) : Finset (PlumbingCube V) :=
   (Finset.Icc a b).biUnion fun x ↦ (allowedCubeDirs b x).powerset.map
     ⟨fun I ↦ ⟨x, I⟩, fun _ _ h ↦ congrArg PlumbingCube.directions h⟩
+
 /-- Defining formula for `TauCeti.rectangleCubes`. -/
 theorem rectangleCubes_def [Fintype V] [DecidableEq V] (a b : V → ℤ) :
     rectangleCubes a b = (Finset.Icc a b).biUnion fun x ↦ (allowedCubeDirs b x).powerset.map
       ⟨fun I ↦ ⟨x, I⟩, fun _ _ h ↦ congrArg PlumbingCube.directions h⟩ := rfl
+
 /-- Membership in `rectangleCubes a b`: $a \le l$ and $l + E_I \le b$. -/
 @[simp, grind =] theorem mem_rectangleCubes [Fintype V] [DecidableEq V] {a b : V → ℤ}
     {c : PlumbingCube V} :
@@ -330,10 +376,12 @@ theorem rectangleCubes_def [Fintype V] [DecidableEq V] (a b : V → ℤ) :
       have h0 := cubeIndicator_nonneg c.directions u; omega
     exact ⟨c.base, Finset.mem_Icc.mpr ⟨ha, hxb⟩, Finset.mem_map.mpr ⟨c.directions,
       Finset.mem_powerset.mpr ((subset_allowedCubeDirs_iff_of_le hxb).mpr hb), rfl⟩⟩
+
 /-- A cube belongs to `TauCeti.rectangleCubes` $a$ $b$ if and only if it lies in `Set.Icc a b`. -/
 theorem mem_rectangleCubes_iff_inDomain_Icc [Fintype V] [DecidableEq V] {a b : V → ℤ}
     {c : PlumbingCube V} : c ∈ rectangleCubes a b ↔ c.InDomain (Set.Icc a b) :=
   mem_rectangleCubes.trans PlumbingCube.inDomain_Icc_iff.symm
+
 /-- Grouping a sum over `rectangleCubes a b` by $x \in [a, b]$ and $I \subseteq D_b(x)$. -/
 theorem sum_rectangleCubes {M : Type*} [AddCommMonoid M] [Fintype V] [DecidableEq V]
     (a b : V → ℤ) (f : PlumbingCube V → M) : ∑ c ∈ rectangleCubes a b, f c =
@@ -344,6 +392,7 @@ theorem sum_rectangleCubes {M : Type*} [AddCommMonoid M] [Fintype V] [DecidableE
     rcases Finset.mem_map.mp (hs₁ hc) with ⟨_, _, h₁⟩
     rcases Finset.mem_map.mp (hs₂ hc) with ⟨_, _, h₂⟩
     exact (hne (congrArg PlumbingCube.base (h₁.trans h₂.symm))).elim
+
 /-- `TauCeti.rectangleCubes` $a$ $b$ is empty if and only if $a \not\le b$. -/
 @[simp, grind =] theorem rectangleCubes_eq_empty_iff [Fintype V] [DecidableEq V] {a b : V → ℤ} :
     rectangleCubes a b = ∅ ↔ ¬ a ≤ b := by
@@ -354,11 +403,13 @@ theorem sum_rectangleCubes {M : Type*} [AddCommMonoid M] [Fintype V] [DecidableE
   have hau : a u ≤ c.base u := ha u
   have hbu : c.base u + cubeIndicator c.directions u ≤ b u := hb u
   have h0 := cubeIndicator_nonneg c.directions u; omega
+
 /-- On $[a, a]$, `TauCeti.rectangleCubes` consists solely of $(a, \emptyset)$. -/
 @[simp, grind =] theorem rectangleCubes_self [Fintype V] [DecidableEq V] (a : V → ℤ) :
     rectangleCubes a a = {⟨a, ∅⟩} := by
   ext c; simp only [mem_rectangleCubes_iff_inDomain_Icc, PlumbingCube.inDomain_Icc_self_iff,
     Finset.mem_singleton]
+
 /-- Reflection across $K$ maps $\mathcal{Q}([a, b])$ onto $\mathcal{Q}([K - b, K - a])$. -/
 theorem map_reflectAcross_rectangleCubes [Fintype V] [DecidableEq V] (K a b : V → ℤ) :
     (rectangleCubes a b).map (PlumbingCube.reflectAcross K).toEmbedding =
@@ -367,13 +418,16 @@ theorem map_reflectAcross_rectangleCubes [Fintype V] [DecidableEq V] (K a b : V 
     mem_rectangleCubes_iff_inDomain_Icc, mem_rectangleCubes_iff_inDomain_Icc,
     ← PlumbingCube.inDomain_Icc_reflectAcross_iff K a b (PlumbingCube.reflectAcross K c),
     PlumbingCube.reflectAcross_reflectAcross]
+
 /-- Odd-sign rectangle Euler $\widetilde{\chi}_w(a, b) = \sum_c (-1)^{\dim(c) + 1} w(c)$. -/
 def nemethiRectEuler [CommRing R] [Fintype V] [DecidableEq V] (w : PlumbingCube V → R)
     (a b : V → ℤ) : R := ∑ c ∈ rectangleCubes a b, (-1 : R) ^ (c.dimension + 1) * w c
+
 /-- Defining formula for `TauCeti.nemethiRectEuler`. -/
 theorem nemethiRectEuler_def [CommRing R] [Fintype V] [DecidableEq V] (w : PlumbingCube V → R)
     (a b : V → ℤ) : nemethiRectEuler w a b =
       ∑ c ∈ rectangleCubes a b, (-1 : R) ^ (c.dimension + 1) * w c := rfl
+
 /-- Exact sign bridge $\widetilde{\chi}_w(a, b) = -\chi_w(\mathcal{Q}([a, b]))$. -/
 @[simp, grind =] theorem nemethiRectEuler_eq_neg_weightedCubeEuler [CommRing R] [Fintype V]
     [DecidableEq V] (w : PlumbingCube V → R) (a b : V → ℤ) :
@@ -388,45 +442,55 @@ variable {V R : Type*} [CommRing R] [Fintype V] [DecidableEq V]
 theorem weightedCubeEuler_rectangleCubes_of_not_le (w : PlumbingCube V → R) {a b : V → ℤ}
     (h : ¬ a ≤ b) : weightedCubeEuler w (rectangleCubes a b) = 0 := by
   rw [rectangleCubes_eq_empty_iff.mpr h, weightedCubeEuler_empty]
+
 /-- When $a \not\le b$, `TauCeti.nemethiRectEuler` vanishes. -/
 theorem nemethiRectEuler_eq_zero_of_not_le (w : PlumbingCube V → R) {a b : V → ℤ} (h : ¬ a ≤ b) :
     nemethiRectEuler w a b = 0 := by
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_rectangleCubes_of_not_le w h,
     neg_zero]
+
 /-- On $[a, a]$, `TauCeti.weightedCubeEuler` evaluates $w(a, \emptyset)$. -/
 theorem weightedCubeEuler_rectangleCubes_self (w : PlumbingCube V → R) (a : V → ℤ) :
     weightedCubeEuler w (rectangleCubes a a) = w ⟨a, ∅⟩ := by
   rw [rectangleCubes_self, weightedCubeEuler_def, Finset.sum_singleton]; simp
+
 /-- On $[a, a]$, `TauCeti.nemethiRectEuler` evaluates $-w(a, \emptyset)$. -/
 theorem nemethiRectEuler_self (w : PlumbingCube V → R) (a : V → ℤ) :
     nemethiRectEuler w a a = -w ⟨a, ∅⟩ := by
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_rectangleCubes_self]
+
 /-- Additivity of `TauCeti.nemethiRectEuler` in the cube weight $w$. -/
 theorem nemethiRectEuler_add (w₁ w₂ : PlumbingCube V → R) (a b : V → ℤ) :
     nemethiRectEuler (w₁ + w₂) a b = nemethiRectEuler w₁ a b + nemethiRectEuler w₂ a b := by
   simp only [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_add]; ring
+
 /-- Compatibility of `TauCeti.nemethiRectEuler` with subtraction of cube weights. -/
 theorem nemethiRectEuler_sub (w₁ w₂ : PlumbingCube V → R) (a b : V → ℤ) :
     nemethiRectEuler (w₁ - w₂) a b = nemethiRectEuler w₁ a b - nemethiRectEuler w₂ a b := by
   simp only [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_sub]; ring
+
 /-- Compatibility of `TauCeti.nemethiRectEuler` with negation of cube weights. -/
 theorem nemethiRectEuler_neg (w : PlumbingCube V → R) (a b : V → ℤ) :
     nemethiRectEuler (-w) a b = -nemethiRectEuler w a b := by
   simp only [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_neg]
+
 /-- Scalar linearity of `TauCeti.nemethiRectEuler` over $R$. -/
 theorem nemethiRectEuler_smul (r : R) (w : PlumbingCube V → R) (a b : V → ℤ) :
     nemethiRectEuler (r • w) a b = r * nemethiRectEuler w a b := by
   simp only [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_smul, mul_neg]
+
 /-- Double-sum expansion of `weightedCubeEuler` on `rectangleCubes a b` over $[a, b]$. -/
 theorem weightedCubeEuler_rectangleCubes_eq_sum_Icc (w : PlumbingCube V → R) (a b : V → ℤ) :
     weightedCubeEuler w (rectangleCubes a b) =
       ∑ x ∈ Finset.Icc a b, ∑ I ∈ (allowedCubeDirs b x).powerset, (-1 : R) ^ I.card * w ⟨x, I⟩ :=
   sum_rectangleCubes a b (fun c ↦ (-1 : R) ^ c.dimension * w c)
+
 /-- Double-sum expansion of `TauCeti.nemethiRectEuler` over $[a, b]$. -/
 theorem nemethiRectEuler_eq_sum_Icc (w : PlumbingCube V → R) (a b : V → ℤ) :
     nemethiRectEuler w a b = ∑ x ∈ Finset.Icc a b,
       ∑ I ∈ (allowedCubeDirs b x).powerset, (-1 : R) ^ (I.card + 1) * w ⟨x, I⟩ :=
   sum_rectangleCubes a b (fun c ↦ (-1 : R) ^ (c.dimension + 1) * w c)
+
 /-- Contractibility of a nonempty lattice rectangle: when $a \le b$, $\chi_1([a, b]) = 1$. -/
 theorem sum_neg_one_pow_dimension_rectangleCubes {a b : V → ℤ} (hab : a ≤ b) :
     ∑ c ∈ rectangleCubes a b, (-1 : R) ^ c.dimension = 1 := by
@@ -438,14 +502,17 @@ theorem sum_neg_one_pow_dimension_rectangleCubes {a b : V → ℤ} (hab : a ≤ 
       hxne ((allowedCubeDirs_eq_empty_iff_of_le (Finset.mem_Icc.mp hxmem).2).mp h)
     rw [Finset.sum_powerset_neg_one_pow_card_of_ring, ite_eq_right hne]
   · exact fun hb_not ↦ (hb_not (Finset.mem_Icc.mpr ⟨hab, le_rfl⟩)).elim
+
 /-- When $a \le b$, `weightedCubeEuler` of a constant weight $r$ on `rectangleCubes a b` is $r$. -/
 theorem weightedCubeEuler_rectangleCubes_const (r : R) {a b : V → ℤ} (hab : a ≤ b) :
     weightedCubeEuler (fun _ ↦ r) (rectangleCubes a b) = r := by
   rw [weightedCubeEuler_const, sum_neg_one_pow_dimension_rectangleCubes hab, one_mul]
+
 /-- When $a \le b$, `nemethiRectEuler` of a constant weight $r$ is $-r$. -/
 theorem nemethiRectEuler_const (r : R) {a b : V → ℤ} (hab : a ≤ b) :
     nemethiRectEuler (fun _ ↦ r) a b = -r := by
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_rectangleCubes_const r hab]
+
 /-- Shifting $w_0$ by $-m$ subtracts $m$ from `weightedCubeEuler` of `maxVertexWeight`. -/
 theorem weightedCubeEuler_rectangleCubes_maxVertexWeight_sub_const (w₀ : (V → ℤ) → ℤ) (m : ℤ)
     {a b : V → ℤ} (hab : a ≤ b) :
@@ -454,6 +521,7 @@ theorem weightedCubeEuler_rectangleCubes_maxVertexWeight_sub_const (w₀ : (V �
   rw [show maxVertexWeight (fun x ↦ w₀ x - m) = maxVertexWeight w₀ - fun _ ↦ m from
     funext (maxVertexWeight_sub_const w₀ m), weightedCubeEuler_sub,
     weightedCubeEuler_rectangleCubes_const m hab]
+
 /-- Shifting $w_0$ by $-m$ adds $m$ to `nemethiRectEuler` of `maxVertexWeight` ($a \le b$). -/
 theorem nemethiRectEuler_maxVertexWeight_sub_const (w₀ : (V → ℤ) → ℤ) (m : ℤ)
     {a b : V → ℤ} (hab : a ≤ b) :
@@ -461,6 +529,7 @@ theorem nemethiRectEuler_maxVertexWeight_sub_const (w₀ : (V → ℤ) → ℤ) 
       nemethiRectEuler (maxVertexWeight w₀) a b + m := by
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, nemethiRectEuler_eq_neg_weightedCubeEuler,
     weightedCubeEuler_rectangleCubes_maxVertexWeight_sub_const w₀ m hab]; ring
+
 /-- Reflection reindexing of `weightedCubeEuler` on $\mathcal{Q}([K - b, K - a])$ across $K$. -/
 theorem weightedCubeEuler_rectangleCubes_reflectAcross (w : PlumbingCube V → R) (K a b : V → ℤ) :
     weightedCubeEuler w (rectangleCubes (K - b) (K - a)) =
@@ -468,6 +537,7 @@ theorem weightedCubeEuler_rectangleCubes_reflectAcross (w : PlumbingCube V → R
   rw [weightedCubeEuler_def, ← map_reflectAcross_rectangleCubes K a b, Finset.sum_map,
     weightedCubeEuler_def]
   exact Finset.sum_congr rfl fun c _ ↦ by simp
+
 /-- Reflection reindexing of `nemethiRectEuler` on $[K - b, K - a]$ across $K$. -/
 theorem nemethiRectEuler_reflectAcross (w : PlumbingCube V → R) (K a b : V → ℤ) :
     nemethiRectEuler w (K - b) (K - a) =
@@ -499,6 +569,7 @@ private lemma rectangleCubes_sum (a b : V₁ ⊕ V₂ → ℤ) :
   · rintro (u | u); · simpa [PlumbingCube.fst_base, PlumbingCube.fst_directions,
       cubeIndicator_apply] using hb₁ u
     simpa [PlumbingCube.snd_base, PlumbingCube.snd_directions, cubeIndicator_apply] using hb₂ u
+
 /-- Multiplicative factorization of `weightedCubeEuler` across `PlumbingCube.sumEquiv V₁ V₂`. -/
 theorem weightedCubeEuler_rectangleCubes_sum_mul (w₁ : PlumbingCube V₁ → R)
     (w₂ : PlumbingCube V₂ → R) (a b : V₁ ⊕ V₂ → ℤ) :
@@ -514,6 +585,7 @@ theorem weightedCubeEuler_rectangleCubes_sum_mul (w₁ : PlumbingCube V₁ → R
   simp only [Equiv.toEmbedding_apply, PlumbingCube.sumEquiv_symm_apply,
     PlumbingCube.sumEquiv_apply, PlumbingCube.fst_prod, PlumbingCube.snd_prod,
     PlumbingCube.dimension_prod, pow_add]; ring
+
 /-- Multiplicative factorization of `nemethiRectEuler` across `PlumbingCube.sumEquiv V₁ V₂`. -/
 theorem nemethiRectEuler_sum_mul (w₁ : PlumbingCube V₁ → R) (w₂ : PlumbingCube V₂ → R)
     (a b : V₁ ⊕ V₂ → ℤ) : nemethiRectEuler (fun c ↦
@@ -522,6 +594,7 @@ theorem nemethiRectEuler_sum_mul (w₁ : PlumbingCube V₁ → R) (w₂ : Plumbi
         nemethiRectEuler w₂ (a ∘ Sum.inr) (b ∘ Sum.inr) := by
   simp only [nemethiRectEuler_eq_neg_weightedCubeEuler, weightedCubeEuler_rectangleCubes_sum_mul]
   ring
+
 /-- Additive splitting of `weightedCubeEuler` on $a \le b$ across `PlumbingCube.sumEquiv V₁ V₂`. -/
 theorem weightedCubeEuler_rectangleCubes_sum_add (w₁ : PlumbingCube V₁ → R)
     (w₂ : PlumbingCube V₂ → R) {a b : V₁ ⊕ V₂ → ℤ} (hab : a ≤ b) :
@@ -553,44 +626,56 @@ variable {V R : Type*} [DecidableEq V]
 /-- Hyperplane vector lift $\iota_{v, d} : \mathbb{Z}^{V \setminus \{v\}} \to \mathbb{Z}^V$. -/
 def sliceVecLift (v : V) (d : ℤ) (x' : {u : V // u ≠ v} → ℤ) : V → ℤ :=
   fun u ↦ if h : u = v then d else x' ⟨u, h⟩
+
 /-- Defining formula for `TauCeti.sliceVecLift`. -/
 theorem sliceVecLift_def (v : V) (d : ℤ) (x' : {u : V // u ≠ v} → ℤ) :
     sliceVecLift v d x' = fun u ↦ if h : u = v then d else x' ⟨u, h⟩ := rfl
+
 /-- Evaluating `sliceVecLift v d x'` at the sliced coordinate $v$ returns $d$. -/
 @[simp, grind =] theorem sliceVecLift_self (v : V) (d : ℤ) (x' : {u : V // u ≠ v} → ℤ) :
     sliceVecLift v d x' v = d := by simp [sliceVecLift_def]
+
 /-- Evaluating `sliceVecLift v d x'` at any coordinate $u \neq v$ returns `x' ⟨u, hu⟩`. -/
 @[simp, grind =] theorem sliceVecLift_of_ne (v : V) (d : ℤ) (x' : {u : V // u ≠ v} → ℤ)
     {u : V} (hu : u ≠ v) : sliceVecLift v d x' u = x' ⟨u, hu⟩ := by simp [sliceVecLift_def, hu]
+
 private lemma sliceVecLift_restrict {v : V} {d : ℤ} {x : V → ℤ} (hx : x v = d) :
     sliceVecLift v d (fun u : {u : V // u ≠ v} ↦ x u.1) = x := by
   ext u; rcases eq_or_ne u v with rfl | huv <;> simp [*]
+
 /-- Hyperplane cube lift $\widehat{\iota}_{v, d}$ into $\{x \in \mathbb{Z}^V \mid x_v = d\}$. -/
 def sliceCubeLift (v : V) (d : ℤ) (c' : PlumbingCube {u : V // u ≠ v}) : PlumbingCube V :=
   ⟨sliceVecLift v d c'.base, c'.directions.map ⟨Subtype.val, Subtype.val_injective⟩⟩
+
 /-- Defining formula for `TauCeti.sliceCubeLift`. -/
 theorem sliceCubeLift_def (v : V) (d : ℤ) (c' : PlumbingCube {u : V // u ≠ v}) :
     sliceCubeLift v d c' = ⟨sliceVecLift v d c'.base,
       c'.directions.map ⟨Subtype.val, Subtype.val_injective⟩⟩ := rfl
+
 /-- The base vertex of `sliceCubeLift v d c'` is `sliceVecLift v d c'.base`. -/
 @[simp, grind =] theorem sliceCubeLift_base (v : V) (d : ℤ) (c' : PlumbingCube {u : V // u ≠ v}) :
     (sliceCubeLift v d c').base = sliceVecLift v d c'.base := rfl
+
 /-- The direction set of `sliceCubeLift v d c'` is the subtype image of `c'.directions`. -/
 @[simp, grind =] theorem sliceCubeLift_directions (v : V) (d : ℤ)
     (c' : PlumbingCube {u : V // u ≠ v}) : (sliceCubeLift v d c').directions =
       c'.directions.map ⟨Subtype.val, Subtype.val_injective⟩ := rfl
+
 /-- Lifting a cube into a coordinate hyperplane preserves its cubical dimension. -/
 @[simp] theorem dimension_sliceCubeLift (v : V) (d : ℤ) (c' : PlumbingCube {u : V // u ≠ v}) :
     (sliceCubeLift v d c').dimension = c'.dimension := Finset.card_map _
+
 private lemma sliceCubeLift_injective (v : V) (d : ℤ) :
     Function.Injective (sliceCubeLift v d) := fun c₁ c₂ h ↦ by
   refine PlumbingCube.ext (funext fun u ↦ ?_)
     (Finset.map_injective _ (congrArg PlumbingCube.directions h))
   simpa [sliceCubeLift_base, sliceVecLift_of_ne v d _ u.2] using
     congr_fun (congrArg PlumbingCube.base h) u.1
+
 /-- Restricted cube weight $w|_{x_v = d}(c') = w(\widehat{\iota}_{v, d}(c'))$. -/
 def sliceCubeWeight (v : V) (d : ℤ) (w : PlumbingCube V → R)
     (c' : PlumbingCube {u : V // u ≠ v}) : R := w (sliceCubeLift v d c')
+
 /-- Defining formula for `TauCeti.sliceCubeWeight`. -/
 @[simp, grind =] theorem sliceCubeWeight_apply (v : V) (d : ℤ) (w : PlumbingCube V → R)
     (c' : PlumbingCube {u : V // u ≠ v}) :
@@ -613,6 +698,7 @@ theorem rectangleCubes_inter_update_eq {a b : V → ℤ} {v : V} {d : ℤ}
   · simpa [Function.update_of_ne huv] using ha' u
   · exact (by simpa using hb' u : _ ≤ d).trans hdb
   · simpa [Function.update_of_ne huv] using hb' u
+
 /-- Union decomposition $\mathcal{Q}([a, b]) = \mathcal{Q}([a, b[v \mapsto d]]) \cup
 \mathcal{Q}([a[v \mapsto d], b])$ for $a_v \le d \le b_v$. -/
 theorem rectangleCubes_eq_union_update {a b : V → ℤ} {v : V} {d : ℤ}
@@ -634,6 +720,7 @@ theorem rectangleCubes_eq_union_update {a b : V → ℤ} {v : V} {d : ℤ}
     · refine ⟨fun u ↦ ?_, hb⟩; rcases eq_or_ne u v with rfl | huv
       · exact had.trans (by simpa using ha' u)
       · simpa [Function.update_of_ne huv] using ha' u
+
 /-- For $a_v \le d \le b_v$, $c \in \mathcal{Q}([a[v \mapsto d], b[v \mapsto d]])$ iff
 $c \in \mathcal{Q}([a, b])$, $c.\mathrm{base}_v = d$, and $v \notin c.\mathrm{directions}$. -/
 theorem mem_rectangleCubes_update_same_iff {a b : V → ℤ} {v : V} {d : ℤ}
@@ -655,6 +742,7 @@ theorem mem_rectangleCubes_update_same_iff {a b : V → ℤ} {v : V} {d : ℤ}
     · simpa [Function.update_of_ne huv] using hb u
     · simp [hcv]
     · simpa [Function.update_of_ne huv] using ha u
+
 /-- Hyperplane Mayer–Vietoris slicing for `weightedCubeEuler` when $a_v \le d \le b_v$. -/
 theorem weightedCubeEuler_rectangleCubes_slice (w : PlumbingCube V → R) {a b : V → ℤ} {v : V}
     {d : ℤ} (had : a v ≤ d) (hdb : d ≤ b v) : weightedCubeEuler w (rectangleCubes a b) =
@@ -663,6 +751,7 @@ theorem weightedCubeEuler_rectangleCubes_slice (w : PlumbingCube V → R) {a b :
         weightedCubeEuler w (rectangleCubes (Function.update a v d) (Function.update b v d)) := by
   rw [rectangleCubes_eq_union_update had hdb, weightedCubeEuler_union,
     rectangleCubes_inter_update_eq had hdb]
+
 /-- Hyperplane Mayer–Vietoris slicing for `nemethiRectEuler` when $a_v \le d \le b_v$. -/
 theorem nemethiRectEuler_eq_add_sub_update (w : PlumbingCube V → R) {a b : V → ℤ} {v : V}
     {d : ℤ} (had : a v ≤ d) (hdb : d ≤ b v) : nemethiRectEuler w a b =
@@ -670,6 +759,7 @@ theorem nemethiRectEuler_eq_add_sub_update (w : PlumbingCube V → R) {a b : V �
         nemethiRectEuler w (Function.update a v d) (Function.update b v d) := by
   simp only [nemethiRectEuler_eq_neg_weightedCubeEuler,
     weightedCubeEuler_rectangleCubes_slice w had hdb]; ring
+
 private lemma map_sliceCubeLift_rectangleCubes {a b : V → ℤ} {v : V} {d : ℤ}
     (ha : a v = d) (hb : b v = d) :
     (rectangleCubes (fun u : {u : V // u ≠ v} ↦ a u.1) (fun u ↦ b u.1)).map
@@ -696,6 +786,7 @@ private lemma map_sliceCubeLift_rectangleCubes {a b : V → ℤ} {v : V} {d : �
     simp only [sliceCubeLift_directions, Finset.mem_map, Finset.mem_subtype,
       Function.Embedding.coeFn_mk]
     exact ⟨fun ⟨u', hu', hval⟩ ↦ hval ▸ hu', fun hu ↦ ⟨⟨u, fun huv ↦ hvnot (huv ▸ hu)⟩, hu, rfl⟩⟩
+
 /-- Codimension-$1$ slice reduction for `weightedCubeEuler` when $a_v = d$ and $b_v = d$. -/
 theorem weightedCubeEuler_rectangleCubes_eq_slice (w : PlumbingCube V → R) {a b : V → ℤ} {v : V}
     {d : ℤ} (ha : a v = d) (hb : b v = d) : weightedCubeEuler w (rectangleCubes a b) =
@@ -704,12 +795,14 @@ theorem weightedCubeEuler_rectangleCubes_eq_slice (w : PlumbingCube V → R) {a 
   rw [weightedCubeEuler_def, ← map_sliceCubeLift_rectangleCubes ha hb, Finset.sum_map,
     weightedCubeEuler_def]
   exact Finset.sum_congr rfl fun c' _ ↦ by simp
+
 /-- Codimension-$1$ slice reduction for `nemethiRectEuler` when $a_v = d$ and $b_v = d$. -/
 theorem nemethiRectEuler_eq_slice (w : PlumbingCube V → R) {a b : V → ℤ} {v : V} {d : ℤ}
     (ha : a v = d) (hb : b v = d) : nemethiRectEuler w a b =
       nemethiRectEuler (sliceCubeWeight v d w) (fun u ↦ a u.1) (fun u ↦ b u.1) := by
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, nemethiRectEuler_eq_neg_weightedCubeEuler,
     weightedCubeEuler_rectangleCubes_eq_slice w ha hb]
+
 /-- Codimension-$1$ slice reduction for `weightedCubeEuler` on updated endpoints. -/
 theorem weightedCubeEuler_rectangleCubes_update_same (w : PlumbingCube V → R) (a b : V → ℤ) (v : V)
     (d : ℤ) :
@@ -720,12 +813,14 @@ theorem weightedCubeEuler_rectangleCubes_update_same (w : PlumbingCube V → R) 
       := fun y ↦ funext fun u ↦ Function.update_of_ne u.2 d y
   rw [weightedCubeEuler_rectangleCubes_eq_slice w (Function.update_self v d a)
     (Function.update_self v d b), hupd a, hupd b]
+
 /-- Codimension-$1$ slice reduction for `nemethiRectEuler` on updated endpoints. -/
 theorem nemethiRectEuler_update_same (w : PlumbingCube V → R) (a b : V → ℤ) (v : V) (d : ℤ) :
     nemethiRectEuler w (Function.update a v d) (Function.update b v d) =
       nemethiRectEuler (sliceCubeWeight v d w) (fun u ↦ a u.1) (fun u ↦ b u.1) := by
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, nemethiRectEuler_eq_neg_weightedCubeEuler,
     weightedCubeEuler_rectangleCubes_update_same]
+
 /-- Full-rectangle boundary cancellation for `nemethiRectEuler` on nonempty $V$ and $a \le b$. -/
 theorem nemethiRectEuler_eq_sum_Icc_sub_one_sub [Nonempty V] (w : PlumbingCube V → R)
     {a b : V → ℤ} (hab : a ≤ b) (hbdy : ∀ x ∈ Finset.Icc a b, x ≠ b → ¬ x ≤ b - 1 →
@@ -750,6 +845,7 @@ theorem nemethiRectEuler_eq_sum_Icc_sub_one_sub [Nonempty V] (w : PlumbingCube V
     rw [allowedCubeDirs_eq_univ_of_le_sub_one (Finset.mem_Icc.mp hx).2, Finset.powerset_univ,
       localAltCubeWeight_def]
   rw [hcongr]; simp; ring
+
 /-- Full-rectangle boundary cancellation for `weightedCubeEuler` on nonempty $V$ and $a \le b$. -/
 theorem weightedCubeEuler_rectangleCubes_eq_sub_sum_Icc_sub_one [Nonempty V]
     (w : PlumbingCube V → R) {a b : V → ℤ} (hab : a ≤ b)
@@ -759,6 +855,7 @@ theorem weightedCubeEuler_rectangleCubes_eq_sub_sum_Icc_sub_one [Nonempty V]
       w ⟨b, ∅⟩ - ∑ x ∈ Finset.Icc a (b - 1), localAltCubeWeight w x := by
   have h := congrArg Neg.neg (nemethiRectEuler_eq_sum_Icc_sub_one_sub w hab hbdy)
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, neg_neg] at h; rw [h]; ring
+
 /-- Unconditional $1$-dimensional boundary cancellation for `nemethiRectEuler` when $a \le b$. -/
 theorem nemethiRectEuler_eq_sum_Icc_sub_one_sub_of_unique [Unique V] (w : PlumbingCube V → R)
     {a b : V → ℤ} (hab : a ≤ b) :
@@ -769,6 +866,7 @@ theorem nemethiRectEuler_eq_sum_Icc_sub_one_sub_of_unique [Unique V] (w : Plumbi
   have hxne : x default ≠ b default := fun heq ↦
     hne (funext fun u' ↦ by rw [Subsingleton.elim u' default, heq])
   simp only [Pi.sub_apply, Pi.one_apply]; omega
+
 /-- Unconditional $1$-dimensional boundary cancellation for `weightedCubeEuler` when $a \le b$. -/
 theorem weightedCubeEuler_rectangleCubes_eq_sub_sum_Icc_sub_one_of_unique [Unique V]
     (w : PlumbingCube V → R) {a b : V → ℤ} (hab : a ≤ b) :
@@ -776,6 +874,7 @@ theorem weightedCubeEuler_rectangleCubes_eq_sub_sum_Icc_sub_one_of_unique [Uniqu
       w ⟨b, ∅⟩ - ∑ x ∈ Finset.Icc a (b - 1), localAltCubeWeight w x := by
   have h := congrArg Neg.neg (nemethiRectEuler_eq_sum_Icc_sub_one_sub_of_unique w hab)
   rw [nemethiRectEuler_eq_neg_weightedCubeEuler, neg_neg] at h; rw [h]; ring
+
 /-- Lower half-rectangle slice difference for `weightedCubeEuler` when $a_v \le d$. -/
 theorem weightedCubeEuler_rectangleCubes_update_right_sub (w : PlumbingCube V → R)
     {a b : V → ℤ} {v : V} {d : ℤ} (had : a v ≤ d) :
@@ -798,6 +897,7 @@ theorem weightedCubeEuler_rectangleCubes_update_right_sub (w : PlumbingCube V �
   · simpa [a', Function.update_of_ne huv] using ha_le u
   · exact had.trans (by simpa [a'] using ha'_le u)
   · simpa [a', Function.update_of_ne huv] using ha'_le u
+
 /-- Lower half-rectangle slice difference for `nemethiRectEuler` when $a_v \le d$. -/
 theorem nemethiRectEuler_update_right_sub_eq_sum_filter (w : PlumbingCube V → R)
     {a b : V → ℤ} {v : V} {d : ℤ} (had : a v ≤ d) :
@@ -811,6 +911,7 @@ theorem nemethiRectEuler_update_right_sub_eq_sum_filter (w : PlumbingCube V → 
     ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun I _ ↦ by rw [pow_succ]; ring
+
 /-- Half-rectangle boundary cancellation for `nemethiRectEuler` when $a_v \le d$. -/
 theorem nemethiRectEuler_update_right_sub_eq_sum_localAltCubeWeight (w : PlumbingCube V → R)
     {a b : V → ℤ} {v : V} {d : ℤ} (had : a v ≤ d)
@@ -834,6 +935,7 @@ theorem nemethiRectEuler_update_right_sub_eq_sum_localAltCubeWeight (w : Plumbin
   refine Finset.sum_congr rfl fun x hx ↦ ?_
   rw [allowedCubeDirs_eq_univ_of_le_sub_one (Finset.mem_Icc.mp hx).2, Finset.powerset_univ,
     localAltCubeWeight_def]
+
 /-- Half-rectangle boundary cancellation for `weightedCubeEuler` when $a_v \le d$. -/
 theorem weightedCubeEuler_rectangleCubes_update_right_sub_eq_neg_sum_localAltCubeWeight
     (w : PlumbingCube V → R) {a b : V → ℤ} {v : V} {d : ℤ} (had : a v ≤ d)
@@ -846,6 +948,7 @@ theorem weightedCubeEuler_rectangleCubes_update_right_sub_eq_neg_sum_localAltCub
   have h := congrArg Neg.neg
     (nemethiRectEuler_update_right_sub_eq_sum_localAltCubeWeight w had hbdy)
   simpa only [nemethiRectEuler_eq_neg_weightedCubeEuler, neg_sub_neg, neg_sub] using h
+
 /-- Reflection duality for the upper half-rectangle Euler difference across $K \in \mathbb{Z}^V$. -/
 theorem nemethiRectEuler_update_left_sub_eq_reflectAcross (w : PlumbingCube V → R)
     (K a b : V → ℤ) (v : V) (d : ℤ) :
@@ -867,16 +970,19 @@ section Examples
 theorem exists_mem_rectangleCubes_fin_two :
     ∃ c : PlumbingCube (Fin 2), c ∈ rectangleCubes (0 : Fin 2 → ℤ) 1 :=
   ⟨⟨0, Finset.univ⟩, mem_rectangleCubes.mpr ⟨le_rfl, fun _ ↦ by simp [cubeIndicator_apply]⟩⟩
+
 /-- Non-tautology witness: on $\{0, 1\}$, $(0, \{0\})$ does not belong to `rectangleCubes 0 E₁`. -/
 theorem exists_notMem_rectangleCubes_fin_two :
     ∃ c : PlumbingCube (Fin 2), c ∉ rectangleCubes (0 : Fin 2 → ℤ) (Pi.single 1 1) :=
   ⟨⟨0, {0}⟩, fun hc ↦ by simpa [cubeIndicator_apply] using (mem_rectangleCubes.mp hc).2 0⟩
+
 /-- Non-vacuity witness: on $\{0, 1\}$, $c \mapsto c.\mathrm{base}_1 + \mathbf{1}_{1 \in I}$
 satisfies `IsDirInvariantAt` along $0$ on $\{0, 1\}$ at the origin. -/
 theorem exists_isDirInvariantAt_fin_two :
     ∃ w : PlumbingCube (Fin 2) → ℤ, IsDirInvariantAt w 0 Finset.univ 0 :=
   ⟨fun c ↦ c.base 1 + if (1 : Fin 2) ∈ c.directions then 1 else 0, Finset.mem_univ 0,
     fun I _ _ ↦ by simp [Finset.mem_insert, (by decide : (1 : Fin 2) ≠ 0)]⟩
+
 /-- Non-tautology witness: on $\{0, 1\}$, the $A_2$ Cartan `plumbingCubeWeight` fails
 `IsDirInvariantAt` along $0$ at the origin. -/
 theorem exists_not_isDirInvariantAt_fin_two :
@@ -897,6 +1003,7 @@ theorem exists_not_isDirInvariantAt_fin_two :
     le_plumbingCubeWeight_of_subset a2Plumbing.intersectionMatrix 0 ⟨0, {0}⟩ Finset.Subset.rfl
   have heq := h.2 ∅ (Finset.empty_subset _) (Finset.notMem_empty 0)
   rw [show insert (0 : Fin 2) (∅ : Finset (Fin 2)) = {0} by ext; simp] at heq; omega
+
 /-- Non-vacuity witness: on $\{0, 1\}$, $c \mapsto \mathbf{1}_{I = \{0, 1\}}$ has nonzero
 `localAltCubeWeight` at the origin. -/
 theorem exists_localAltCubeWeight_ne_zero_fin_two :
@@ -904,11 +1011,13 @@ theorem exists_localAltCubeWeight_ne_zero_fin_two :
   ⟨fun c ↦ if c.directions = Finset.univ then 1 else 0, by
     rw [localAltCubeWeight_def, Finset.sum_eq_single (Finset.univ : Finset (Fin 2))] <;>
       simp (config := { contextual := true })⟩
+
 /-- Non-vacuity witness: weight $1$ on $[0, \mathbf{1}]$ has nonzero `weightedCubeEuler`. -/
 theorem exists_weightedCubeEuler_rectangleCubes_ne_zero_fin_two :
     ∃ w : PlumbingCube (Fin 2) → ℤ, weightedCubeEuler w (rectangleCubes (0 : Fin 2 → ℤ) 1) ≠ 0 :=
   ⟨fun _ ↦ 1, by rw [weightedCubeEuler_rectangleCubes_const 1
     (show (0 : Fin 2 → ℤ) ≤ 1 from fun _ ↦ zero_le_one)]; omega⟩
+
 /-- Non-vacuity witness: weight $1$ on $[0, \mathbf{1}]$ has nonzero `nemethiRectEuler`. -/
 theorem exists_nemethiRectEuler_ne_zero_fin_two :
     ∃ w : PlumbingCube (Fin 2) → ℤ, nemethiRectEuler w (0 : Fin 2 → ℤ) 1 ≠ 0 :=

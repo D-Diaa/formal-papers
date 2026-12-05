@@ -50,6 +50,7 @@ variable {K : Type*} [Field K]
   rw [ringKrullDim_eq_of_ringEquiv (RingEquiv.quotientBot (MvPolynomial (Fin n) K)),
     MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite, ringKrullDim_eq_zero_of_field K,
     zero_add, Nat.card_fin] at h; exact_mod_cast h.symm
+
 /-- The zero ideal `⊥ ⊆ K[X₀, …, X_{n-1}]` has projective-closure degree `1`. -/
 @[simp] theorem idealDegree_bot (n : ℕ) : idealDegree (⊥ : Ideal (MvPolynomial (Fin n) K)) = 1 := by
   have h := eq_idealDegree_of_hilbertPoly (M₀ := 0) (⊥ : Ideal (MvPolynomial (Fin n) K))
@@ -59,6 +60,7 @@ variable {K : Type*} [Field K]
   rw [idealDim_bot, Polynomial.coeff_preHilbertPoly_self,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))] at h
   exact_mod_cast h.symm
+
 /-- The vanishing ideal of a singleton `{x} ⊆ Fin n → K` has dimension `0`. -/
 @[simp] theorem idealDim_vanishingIdeal_singleton {n : ℕ} (x : Fin n → K) :
     idealDim (MvPolynomial.vanishingIdeal K {x}) = 0 := by
@@ -67,6 +69,7 @@ variable {K : Type*} [Field K]
     Ideal.Quotient.field _
   have h := ringKrullDim_quotient_eq_idealDim hmax.ne_top
   rw [ringKrullDim_eq_zero_of_field] at h; exact_mod_cast h.symm
+
 /-- The vanishing ideal of a singleton `{x} ⊆ Fin n → K` has degree `1`. -/
 @[simp] theorem idealDegree_vanishingIdeal_singleton {n : ℕ} (x : Fin n → K) :
     idealDegree (MvPolynomial.vanishingIdeal K {x}) = 1 := by
@@ -99,6 +102,7 @@ variable {K : Type*} [Field K]
     rw [hilbertFunction_eq_finrank_quotientPiece,
       (LinearEquiv.ofBijective L ⟨hinj, hsurj⟩).finrank_eq, Module.finrank_self]
   rw [idealDim_vanishingIdeal_singleton] at h; simpa using h.symm
+
 /-- Asymptotic domination of rational polynomials of degree at most `d` implies domination of their
 `d`-th coefficients. -/
 theorem coeff_le_coeff_of_eventually_eval_le {P Q : Polynomial ℚ} {d M₀ : ℕ}
@@ -134,6 +138,7 @@ theorem coeff_le_coeff_of_eventually_eval_le {P Q : Polynomial ℚ} {d M₀ : �
           rw [← pow_succ', Nat.sub_add_cancel hd_pos]]; linarith)
         (mul_neg_of_neg_of_pos (by linarith) (pow_pos (by linarith) _))
     linarith [hR_nn m (le_trans (le_max_left _ _) (le_max_left _ _))]
+
 private lemma poly_sub_comp_X_sub_C {P : Polynomial ℚ} {d : ℕ} (hd : 1 ≤ d)
     (hP : P.natDegree = d) (c : ℚ) :
     (P - P.comp (Polynomial.X - Polynomial.C c)).natDegree ≤ d - 1 ∧
@@ -284,10 +289,12 @@ section Varieties
 /-- A subset `V ⊆ Fin n → K` is a classical affine variety if it is Zariski-closed. -/
 def IsAffineVariety (K : Type*) [Field K] {n : ℕ} (V : Set (Fin n → K)) : Prop :=
   @IsClosed (Fin n → K) (affineZariskiTopology K (Fin n)) V
+
 /-- Definitional characterization of `IsAffineVariety`. -/
 theorem isAffineVariety_def {K : Type*} [Field K] {n : ℕ} (V : Set (Fin n → K)) :
     IsAffineVariety K V ↔ @IsClosed (Fin n → K) (affineZariskiTopology K (Fin n)) V := by
   rw [IsAffineVariety]
+
 /-- `V ⊆ Fin n → K` is an affine variety iff it is the zero locus of a finite polynomial set. -/
 theorem isAffineVariety_iff_exists_finset_zeroLocus {K : Type*} [Field K] {n : ℕ}
     {V : Set (Fin n → K)} :
@@ -298,6 +305,7 @@ theorem isAffineVariety_iff_exists_finset_zeroLocus {K : Type*} [Field K] {n : �
   obtain ⟨S, hS⟩ := Submodule.fg_def.mp (IsNoetherian.noetherian I)
   lift S to Finset (MvPolynomial (Fin n) K) using hS.1
   exact ⟨S, by change MvPolynomial.zeroLocus K (Submodule.span _ _) = V; rw [hS.2, hI]⟩
+
 /-- Nullstellensatz bijection between `I.minimalPrimes` and
 `affineZariskiIrreducibleComponents (zeroLocus K I)` over an algebraically closed field. -/
 theorem affineZariskiIrreducibleComponents_zeroLocus {K : Type*} [Field K] [IsAlgClosed K]
@@ -328,6 +336,7 @@ theorem affineZariskiIrreducibleComponents_zeroLocus {K : Type*} [Field K] [IsAl
     hcov hanti
   exact ⟨by rw [heq]; ext W; simp [V], fun Q₁ hQ₁ Q₂ hQ₂ heqZ ↦
     congrArg Subtype.val (hanti ⟨Q₁, hQ₁⟩ ⟨Q₂, hQ₂⟩ heqZ.le)⟩
+
 /-- Every affine variety over an algebraically closed field has finitely many Zariski irreducible
 components, each of which is a closed irreducible subvariety, and equals their union. -/
 theorem finite_affineZariskiIrreducibleComponents_of_isAffineVariety {K : Type*} [Field K]
@@ -350,23 +359,29 @@ theorem finite_affineZariskiIrreducibleComponents_of_isAffineVariety {K : Type*}
     have hZQ_mem : MvPolynomial.zeroLocus K Q ∈
         affineZariskiIrreducibleComponents (MvPolynomial.zeroLocus K I) := hmin ▸ ⟨Q, hQ, rfl⟩
     exact Set.mem_biUnion hZQ_mem fun p hp ↦ hQx hp x (Set.mem_singleton x)
+
 /-- The dimension of a subset `V ⊆ Fin n → K`, defined as `idealDim (vanishingIdeal K V)`. -/
 noncomputable def varietyDim (K : Type*) [Field K] {n : ℕ} (V : Set (Fin n → K)) : ℕ :=
   idealDim (MvPolynomial.vanishingIdeal K V)
+
 /-- Definitional formula for `varietyDim`. -/
 theorem varietyDim_def (K : Type*) [Field K] {n : ℕ} (V : Set (Fin n → K)) :
     varietyDim K V = idealDim (MvPolynomial.vanishingIdeal K V) := by rw [varietyDim]
+
 /-- The empty set has `varietyDim K ∅ = 0`. -/
 @[simp] theorem varietyDim_empty (K : Type*) [Field K] (n : ℕ) :
     varietyDim K (∅ : Set (Fin n → K)) = 0 := by
   simp [varietyDim_def, show MvPolynomial.vanishingIdeal K (∅ : Set (Fin n → K)) = ⊤ from
     eq_top_iff.mpr fun _ _ _ hx ↦ False.elim hx]
+
 /-- Every singleton `{x} ⊆ Fin n → K` has `varietyDim K {x} = 0`. -/
 @[simp] theorem varietyDim_singleton (K : Type*) [Field K] {n : ℕ} (x : Fin n → K) :
     varietyDim K ({x} : Set (Fin n → K)) = 0 := by simp [varietyDim_def]
+
 /-- Over an infinite field `K`, the whole affine space `Fin n → K` has dimension `n`. -/
 @[simp] theorem varietyDim_univ (K : Type*) [Field K] [Infinite K] (n : ℕ) :
     varietyDim K (Set.univ : Set (Fin n → K)) = n := by simp [varietyDim_def]
+
 /-- Over an algebraically closed field `K`, `varietyDim K V` coincides with the subspace
 `topologicalKrullDim` of `{x // x ∈ V}` for every nonempty affine variety `V`. -/
 theorem topologicalKrullDim_subspace_eq_varietyDim {K : Type*} [Field K] [IsAlgClosed K]
@@ -466,6 +481,7 @@ noncomputable def varietyDegree (K : Type*) [Field K] {n : ℕ} (V : Set (Fin n 
   classical
   exact if hfin : (affineZariskiIrreducibleComponents V).Finite then
     ∑ W ∈ hfin.toFinset, idealDegree (MvPolynomial.vanishingIdeal K W) else 0
+
 /-- The empty set has `varietyDegree K ∅ = 0`. -/
 @[simp] theorem varietyDegree_empty (K : Type*) [Field K] (n : ℕ) :
     varietyDegree K (∅ : Set (Fin n → K)) = 0 := by
@@ -474,6 +490,7 @@ noncomputable def varietyDegree (K : Type*) [Field K] {n : ℕ} (V : Set (Fin n 
       obtain ⟨_, hx⟩ := (mem_affineZariskiIrreducibleComponents_iff.mp hW).1.2.1
       exact (mem_affineZariskiIrreducibleComponents_iff.mp hW).1.1 hx
   simp [varietyDegree, hemp]
+
 /-- For Zariski-irreducible `V`, `varietyDegree K V = idealDegree (vanishingIdeal K V)`. -/
 theorem varietyDegree_of_isIrreducible {K : Type*} [Field K] {n : ℕ} {V : Set (Fin n → K)}
     (hV : @IsIrreducible (Fin n → K) (affineZariskiTopology K (Fin n)) V) :
@@ -482,6 +499,7 @@ theorem varietyDegree_of_isIrreducible {K : Type*} [Field K] {n : ℕ} {V : Set 
   have hfin : (affineZariskiIrreducibleComponents V).Finite := hcomp ▸ Set.finite_singleton V
   simp only [varietyDegree, hfin, ↓reduceDIte]
   rw [show hfin.toFinset = {V} by ext W; simp [hcomp], Finset.sum_singleton]
+
 /-- Every Zariski-irreducible subset `V ⊆ Fin n → K` has `1 ≤ varietyDegree K V`. -/
 theorem one_le_varietyDegree_of_isIrreducible {K : Type*} [Field K] {n : ℕ} {V : Set (Fin n → K)}
     (hV : @IsIrreducible (Fin n → K) (affineZariskiTopology K (Fin n)) V) :
@@ -489,17 +507,20 @@ theorem one_le_varietyDegree_of_isIrreducible {K : Type*} [Field K] {n : ℕ} {V
   have _ : (MvPolynomial.vanishingIdeal K V).IsPrime :=
     isIrreducible_affineZariski_iff_isPrime_vanishingIdeal.mp hV
   rw [varietyDegree_of_isIrreducible hV]; exact one_le_idealDegree_of_isPrime _
+
 /-- Every singleton `{x} ⊆ Fin n → K` has `varietyDegree K {x} = 1`. -/
 @[simp] theorem varietyDegree_singleton (K : Type*) [Field K] {n : ℕ} (x : Fin n → K) :
     varietyDegree K ({x} : Set (Fin n → K)) = 1 := by
   let _ : TopologicalSpace (Fin n → K) := affineZariskiTopology K (Fin n)
   rw [varietyDegree_of_isIrreducible isIrreducible_singleton, idealDegree_vanishingIdeal_singleton]
+
 /-- Over an infinite field `K`, the whole affine space `Fin n → K` has degree `1`. -/
 @[simp] theorem varietyDegree_univ (K : Type*) [Field K] [Infinite K] (n : ℕ) :
     varietyDegree K (Set.univ : Set (Fin n → K)) = 1 := by
   have hirr : @IsIrreducible (Fin n → K) (affineZariskiTopology K (Fin n)) Set.univ := by
     simpa using isIrreducible_affineZariski_submodule (⊤ : Submodule K (Fin n → K))
   rw [varietyDegree_of_isIrreducible hirr, MvPolynomial.vanishingIdeal_univ, idealDegree_bot]
+
 /-- `varietyDegree K V` equals the sum of `varietyDegree K W` over all components `W`. -/
 theorem varietyDegree_eq_sum_components {K : Type*} [Field K] {n : ℕ} {V : Set (Fin n → K)}
     (hfin : (affineZariskiIrreducibleComponents V).Finite) :
@@ -508,6 +529,7 @@ theorem varietyDegree_eq_sum_components {K : Type*} [Field K] {n : ℕ} {V : Set
   simp only [varietyDegree, hfin, ↓reduceDIte]
   exact Finset.sum_congr rfl fun W hW ↦ (varietyDegree_of_isIrreducible
     (mem_affineZariskiIrreducibleComponents_iff.mp (hfin.mem_toFinset.mp hW)).1.2).symm
+
 /-- The number of Zariski irreducible components of `V` is at most `varietyDegree K V`. -/
 theorem card_components_le_varietyDegree {K : Type*} [Field K] {n : ℕ} {V : Set (Fin n → K)}
     (hfin : (affineZariskiIrreducibleComponents V).Finite) :
@@ -570,6 +592,7 @@ theorem variety_hypersurface_slice {K : Type*} [Field K] [IsAlgClosed K] {n D : 
       rw [hsum_eq, varietyDegree_of_isIrreducible hirr]; exact hmin_deg
     exact ⟨hbound, (card_components_le_varietyDegree hfin).trans
       (by rwa [varietyDegree_eq_sum_components hfin])⟩
+
 /-- **Dvir's Hyperplane Slicing Theorem**: proper nonempty hyperplane slices drop dimension by `1`
 and have component degree sum at most `varietyDegree K V`. -/
 theorem dvir_hyperplane_slice {K : Type*} [Field K] [IsAlgClosed K] {n : ℕ}
@@ -586,6 +609,7 @@ theorem dvir_hyperplane_slice {K : Type*} [Field K] [IsAlgClosed K] {n : ℕ}
       ∑ W ∈ hfin.toFinset, varietyDegree K W ≤ varietyDegree K V ∧
       hfin.toFinset.card ≤ varietyDegree K V := by
   simpa only [one_mul] using variety_hypersurface_slice hV hirr hd hℓ hne hproper
+
 private lemma exists_subset_of_isIrreducible_biUnion {X ι : Type*} [TopologicalSpace X]
     {Z : Set X} (hZ : IsIrreducible Z) {s : Finset ι} {F : ι → Set X}
     (hF : ∀ i ∈ s, IsClosed (F i)) (hsub : Z ⊆ ⋃ i ∈ s, F i) : ∃ i ∈ s, Z ⊆ F i := by
@@ -606,6 +630,7 @@ private lemma exists_subset_of_isIrreducible_biUnion {X ι : Type*} [Topological
         exact (hsub hzZ).elim hza hzs
       obtain ⟨i, hi, hZi⟩ := ih (fun i hi ↦ hF i (Finset.mem_insert_of_mem hi)) hZs
       exact ⟨i, Finset.mem_insert_of_mem hi, hZi⟩
+
 private lemma sum_biUnion_le_nat {ι α : Type*} [DecidableEq α] (s : Finset ι)
     (t : ι → Finset α) (w : α → ℕ) :
     ∑ x ∈ s.biUnion t, w x ≤ ∑ i ∈ s, ∑ x ∈ t i, w x := by
@@ -616,6 +641,7 @@ private lemma sum_biUnion_le_nat {ι α : Type*} [DecidableEq α] (s : Finset ι
     rw [Finset.biUnion_insert, Finset.sum_insert has, ← Finset.union_sdiff_self_eq_union,
       Finset.sum_union Finset.disjoint_sdiff]
     exact Nat.add_le_add_left ((Finset.sum_le_sum_of_subset Finset.sdiff_subset).trans ih) _
+
 /-- **Affine Bézout's Theorem**: for nonzero `f : Fin m → MvPolynomial (Fin n) K`, the common zero
 locus has finitely many components with degree sum at most `∏ i, (f i).totalDegree`. -/
 theorem affineBezout {K : Type*} [Field K] [IsAlgClosed K] {m n : ℕ}

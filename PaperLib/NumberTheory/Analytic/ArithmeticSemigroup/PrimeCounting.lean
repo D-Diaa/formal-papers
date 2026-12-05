@@ -56,21 +56,26 @@ private lemma continuousOn_inv_mul_log_sq {a b : ℝ} (ha : 2 ≤ a) (hab : a �
   Set.uIcc_of_le hab ▸ ContinuousOn.inv₀ (continuousOn_id.mul ((Real.continuousOn_log.mono
     fun t ht ↦ (by linarith [ht.1] : t ≠ 0)).pow 2)) fun t ht ↦
     mul_ne_zero (by linarith [ht.1]) (pow_ne_zero 2 (Real.log_pos (by linarith [ht.1])).ne')
+
 private lemma intervalIntegrable_inv_mul_log_sq {a b : ℝ} (ha : 2 ≤ a) (hab : a ≤ b) :
     IntervalIntegrable (fun t : ℝ ↦ (t * (Real.log t) ^ 2)⁻¹) volume a b :=
   (continuousOn_inv_mul_log_sq ha hab).intervalIntegrable
+
 private lemma hasDerivAt_inv_log {t : ℝ} (ht : 2 ≤ t) :
     HasDerivAt (fun u : ℝ ↦ (Real.log u)⁻¹) (-(t * (Real.log t) ^ 2)⁻¹) t :=
   ((Real.hasDerivAt_log (by linarith)).inv (Real.log_pos (by linarith)).ne').congr_deriv
     (by field_simp [(by linarith : t ≠ 0), (Real.log_pos (by linarith)).ne'])
+
 private lemma filter_primeFinset_norm_le (A : ArithmeticSemigroup G) {x t : ℝ} (htx : t ≤ x) :
     (A.primeFinset x).filter (fun p ↦ A.norm p ≤ t) = A.primeFinset t :=
   Finset.ext fun p ↦ by simp only [Finset.mem_filter, A.mem_primeFinset]; exact ⟨fun h ↦
     ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2.trans htx⟩, h.2⟩⟩
+
 private lemma filter_elemFinset_norm_le (A : ArithmeticSemigroup G) {x t : ℝ} (htx : t ≤ x) :
     (A.elemFinset x).filter (fun g ↦ A.norm g ≤ t) = A.elemFinset t :=
   Finset.ext fun g ↦ by simp only [Finset.mem_filter, A.mem_elemFinset]; exact ⟨fun h ↦ h.2,
     fun h ↦ ⟨h.trans htx, h⟩⟩
+
 private lemma primeFinset_filter_gt_two (A : ArithmeticSemigroup G) (x : ℝ) :
     (A.primeFinset x).filter (fun p ↦ 2 < A.norm p ∧ A.norm p ≤ x) =
       (A.primeFinset x).filter (fun p ↦ 2 < A.norm p) :=

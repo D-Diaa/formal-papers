@@ -44,7 +44,9 @@ public section
 namespace Nat
 /-! ### 1. Rising Binomial Polynomials and Discrete Simplex Vandermonde Identities -/
 private def rBinom (r x : ℕ) : ℝ := (((x + r).choose r : ℕ) : ℝ)
+
 private lemma rBinom_zero (x : ℕ) : rBinom 0 x = 1 := by simp [rBinom]
+
 private lemma rBinom_zero_right (r : ℕ) : rBinom r 0 = 1 := by simp [rBinom]
 
 private lemma choose_succ_mul_eq : ∀ n r : ℕ,

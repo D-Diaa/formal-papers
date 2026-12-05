@@ -333,10 +333,15 @@ def ArithCmp.evalBool : ArithCmp → ℤ → ℤ → Bool
   | .gt, a, b => decide (a > b)
 
 @[simp] theorem ArithCmp.eval_eq (a b : ℤ) : ArithCmp.eq.eval a b ↔ a = b := Iff.rfl
+
 @[simp] theorem ArithCmp.eval_ne (a b : ℤ) : ArithCmp.ne.eval a b ↔ a ≠ b := Iff.rfl
+
 @[simp] theorem ArithCmp.eval_le (a b : ℤ) : ArithCmp.le.eval a b ↔ a ≤ b := Iff.rfl
+
 @[simp] theorem ArithCmp.eval_ge (a b : ℤ) : ArithCmp.ge.eval a b ↔ a ≥ b := Iff.rfl
+
 @[simp] theorem ArithCmp.eval_lt (a b : ℤ) : ArithCmp.lt.eval a b ↔ a < b := Iff.rfl
+
 @[simp] theorem ArithCmp.eval_gt (a b : ℤ) : ArithCmp.gt.eval a b ↔ a > b := Iff.rfl
 
 @[simp] theorem ArithCmp.evalBool_eq_true_iff (c : ArithCmp) (a b : ℤ) :
@@ -1090,9 +1095,12 @@ inductive GCC (V : RelVocab) : Type
 @[expose] def GCC.iff {V : RelVocab} (g₁ g₂ : GCC V) : GCC V := .and (.imp g₁ g₂) (.imp g₂ g₁)
 
 theorem GCC.bot_def {V : RelVocab} : (GCC.bot : GCC V) = .neg .top := by rfl
+
 theorem GCC.or_def {V : RelVocab} (g₁ g₂ : GCC V) :
     g₁.or g₂ = .neg (.and (.neg g₁) (.neg g₂)) := by rfl
+
 theorem GCC.imp_def {V : RelVocab} (g₁ g₂ : GCC V) : g₁.imp g₂ = .or (.neg g₁) g₂ := by rfl
+
 theorem GCC.iff_def {V : RelVocab} (g₁ g₂ : GCC V) :
     g₁.iff g₂ = .and (.imp g₁ g₂) (.imp g₂ g₁) := by rfl
 

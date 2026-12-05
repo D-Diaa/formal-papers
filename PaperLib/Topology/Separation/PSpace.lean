@@ -52,10 +52,13 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- The zero set $Z(f) := f^{-1}(\{0\})$ of a continuous map $f \in C(X, \mathbb{R})$. -/
 def zeroSet (f : C(X, ℝ)) : Set X := f ⁻¹' {0}
+
 /-- Explicit preimage unfolding of `ContinuousMap.zeroSet`. -/
 lemma zeroSet_def (f : C(X, ℝ)) : f.zeroSet = f ⁻¹' {0} := rfl
+
 /-- Membership characterization for `ContinuousMap.zeroSet`: $x \in Z(f)$ iff $f(x) = 0$. -/
 @[simp, grind =] theorem mem_zeroSet_iff {f : C(X, ℝ)} {x : X} : x ∈ f.zeroSet ↔ f x = 0 := Iff.rfl
+
 /-- The zero set of a product $f \cdot g$ in $C(X, \mathbb{R})$ is the union $Z(f) \cup Z(g)$. -/
 @[simp, grind =] theorem zeroSet_mul (f g : C(X, ℝ)) : (f * g).zeroSet = f.zeroSet ∪ g.zeroSet := by
   ext x; simp [mul_eq_zero]
@@ -84,9 +87,11 @@ variable {X : Type*} [TopologicalSpace X]
 variable (X) in
 /-- The family $\mathcal{Z}(X) := \{Z(f) \mid f \in C(X, \mathbb{R})\}$ of all zero sets in $X$. -/
 def zeroSets : Set (Set X) := Set.range (ContinuousMap.zeroSet (X := X))
+
 variable (X) in
 /-- Explicit range unfolding of `TopologicalSpace.zeroSets`. -/
 lemma zeroSets_def : zeroSets X = Set.range (ContinuousMap.zeroSet (X := X)) := rfl
+
 /-- Membership characterization for `TopologicalSpace.zeroSets`. -/
 @[grind =]
 theorem mem_zeroSets_iff {Z : Set X} : Z ∈ zeroSets X ↔ ∃ f : C(X, ℝ), f.zeroSet = Z := Iff.rfl
@@ -102,9 +107,11 @@ theorem isGδ_of_mem_zeroSets {Z : Set X} (hZ : Z ∈ zeroSets X) : IsGδ Z := b
 /-- A point $x \in X$ is a *$P$-point* if every countable intersection of neighborhoods of $x$
 belongs to `𝓝 x`. -/
 def IsPPoint (x : X) : Prop := ∀ S : ℕ → Set X, (∀ n, S n ∈ 𝓝 x) → (⋂ n, S n) ∈ 𝓝 x
+
 /-- Explicit definitional unfolding of `TopologicalSpace.IsPPoint`. -/
 lemma isPPoint_def (x : X) :
     IsPPoint x = (∀ S : ℕ → Set X, (∀ n, S n ∈ 𝓝 x) → (⋂ n, S n) ∈ 𝓝 x) := rfl
+
 /-- Equivalence characterization of `TopologicalSpace.IsPPoint`. -/
 @[grind =] theorem isPPoint_iff {x : X} :
     IsPPoint x ↔ ∀ S : ℕ → Set X, (∀ n, S n ∈ 𝓝 x) → (⋂ n, S n) ∈ 𝓝 x := Iff.rfl
@@ -333,17 +340,22 @@ variable {D : Type*}
 
 /-- The adjoined point at infinity $\infty$ in `OnePointLindelof D`. -/
 def infty : OnePointLindelof D := Option.none
+
 /-- Explicit constructor unfolding of `OnePointLindelof.infty`. -/
 lemma infty_def : (infty : OnePointLindelof D) = Option.none := rfl
+
 /-- Inclusion of an isolated point $d \in D$ into `OnePointLindelof D`. -/
 def some (d : D) : OnePointLindelof D := Option.some d
+
 /-- Explicit constructor unfolding of `OnePointLindelof.some`. -/
 lemma some_def (d : D) : (some d : OnePointLindelof D) = Option.some d := rfl
+
 /-- Injectivity of `OnePointLindelof.some`. -/
 @[simp, grind =] lemma some_inj {d₁ d₂ : D} : some d₁ = some d₂ ↔ d₁ = d₂ := Option.some_inj
 
 /-- Every included point `some d` is distinct from `infty`. -/
 @[simp] lemma some_ne_infty (d : D) : some d ≠ infty := nofun
+
 /-- `infty` is distinct from every included point `some d`. -/
 @[simp] lemma infty_ne_some (d : D) : infty ≠ some d := nofun
 
@@ -534,10 +546,12 @@ theorem Int.not_isVonNeumannRegular : ¬ Ring.IsVonNeumannRegular ℤ := by
 every maximal ideal containing $a$ also contains $b$, one has $b \in I$. -/
 def Ideal.IsZIdeal {R : Type*} [CommSemiring R] (I : Ideal R) : Prop :=
   ∀ ⦃a b : R⦄, a ∈ I → (∀ ⦃𝔪 : Ideal R⦄, 𝔪.IsMaximal → a ∈ 𝔪 → b ∈ 𝔪) → b ∈ I
+
 /-- Explicit definitional unfolding of `Ideal.IsZIdeal`. -/
 lemma Ideal.isZIdeal_def {R : Type*} [CommSemiring R] (I : Ideal R) :
     I.IsZIdeal = (∀ ⦃a b : R⦄, a ∈ I → (∀ ⦃𝔪 : Ideal R⦄, 𝔪.IsMaximal → a ∈ 𝔪 → b ∈ 𝔪) → b ∈ I) :=
   rfl
+
 /-- Equivalence characterization of `Ideal.IsZIdeal`. -/
 @[grind =] theorem Ideal.isZIdeal_iff {R : Type*} [CommSemiring R] {I : Ideal R} :
     I.IsZIdeal ↔ ∀ ⦃a b : R⦄, a ∈ I → (∀ ⦃𝔪 : Ideal R⦄, 𝔪.IsMaximal → a ∈ 𝔪 → b ∈ 𝔪) → b ∈ I :=
@@ -561,10 +575,12 @@ theorem Int.not_isZIdeal_span_four : ¬ (Ideal.span {(4 : ℤ)}).IsZIdeal := by
 $f \in I$ imply $g \in I$. -/
 def ContinuousMap.IsZeroSetZIdeal {X : Type*} [TopologicalSpace X] (I : Ideal C(X, ℝ)) : Prop :=
   ∀ ⦃f g : C(X, ℝ)⦄, f.zeroSet ⊆ g.zeroSet → f ∈ I → g ∈ I
+
 /-- Explicit definitional unfolding of `ContinuousMap.IsZeroSetZIdeal`. -/
 lemma ContinuousMap.isZeroSetZIdeal_def {X : Type*} [TopologicalSpace X] (I : Ideal C(X, ℝ)) :
     ContinuousMap.IsZeroSetZIdeal I = (∀ ⦃f g : C(X, ℝ)⦄, f.zeroSet ⊆ g.zeroSet → f ∈ I → g ∈ I) :=
   rfl
+
 /-- Equivalence characterization of `ContinuousMap.IsZeroSetZIdeal`. -/
 @[grind =]
 theorem ContinuousMap.isZeroSetZIdeal_iff {X : Type*} [TopologicalSpace X] {I : Ideal C(X, ℝ)} :

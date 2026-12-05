@@ -34,6 +34,7 @@ open scoped Topology
 private lemma tendsto_nhdsGT_zero_of_continuous (f : ℝ → ℝ) (hf : Continuous f) :
     Tendsto f (𝓝[>] 0) (𝓝 (f 0)) :=
   (hf.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+
 private lemma tendsto_mul_log_div_two_nhdsGT_zero :
     Tendsto (fun x : ℝ ↦ x * Real.log (x / 2)) (𝓝[>] 0) (𝓝 0) := by
   have h1 : Tendsto (fun u : ℝ ↦ Real.log u * u) (𝓝[>] 0) (𝓝 0) := by
@@ -80,6 +81,7 @@ theorem tendsto_besselYInt_zero_sub_log :
       tendsto_nhdsGT_zero_of_continuous (besselYSeriesNat 0) (continuous_besselYSeriesNat 0)
   simpa using (((hslope.const_mul (2 / Real.pi)).mul tendsto_mul_log_div_two_nhdsGT_zero).add
     (hb0.const_mul (2 / Real.pi * Real.eulerMascheroniConstant))).sub (hs0.const_mul (1 / Real.pi))
+
 /-- Small-argument pole asymptotic for `m ≥ 1`:
 `lim_{x → 0⁺} x^m Y_m(x) = -(2^m (m - 1)!) / π`. -/
 theorem tendsto_pow_mul_besselYInt_natCast {m : ℕ} (hm : 1 ≤ m) :
@@ -137,11 +139,13 @@ theorem tendsto_pow_mul_besselYInt_natCast {m : ℕ} (hm : 1 ≤ m) :
   rwa [show 2 / Real.pi * 0 * 0 + 2 / Real.pi * Real.eulerMascheroniConstant * 0 -
       1 / Real.pi * (2 ^ m * ((m - 1).factorial : ℝ)) - 1 / Real.pi * 0 =
       -(2 ^ m * ((m - 1).factorial : ℝ)) / Real.pi by ring] at hlim
+
 private lemma wronskian_besselJ_besselYInt_shift (n : ℤ) {x : ℝ} (hx : 0 < x) :
     besselJ n x * deriv (besselYInt n) x - deriv (besselJ n) x * besselYInt n x =
       besselJ ((n + 1 : ℤ) : ℝ) x * besselYInt n x - besselJ n x * besselYInt (n + 1) x := by
   rw [deriv_besselJ_int n hx.ne', deriv_besselYInt n hx,
     show (n : ℝ) + 1 = ((n + 1 : ℤ) : ℝ) by push_cast; ring]; ring
+
 private lemma wronskian_besselJ_besselYInt_step (n : ℤ) {x : ℝ} (hx : 0 < x) :
     besselJ (n + 1 : ℤ) x * deriv (besselYInt (n + 1)) x -
         deriv (besselJ (n + 1 : ℤ)) x * besselYInt (n + 1) x =
@@ -154,6 +158,7 @@ private lemma wronskian_besselJ_besselYInt_step (n : ℤ) {x : ℝ} (hx : 0 < x)
     rw [show ((n + 1 : ℤ) : ℝ) - 1 = (n : ℝ) by push_cast; ring] at hrec ⊢
     field_simp [hx.ne']; linarith
   rw [hJ, (hasDerivAt_besselYInt_sub_div (n + 1) hx).deriv, show n + 1 - 1 = n by omega]; ring
+
 private lemma hasDerivAt_mul_wronskian_zero {x : ℝ} (hx : 0 < x) :
     HasDerivAt
       (fun y : ℝ ↦
@@ -175,6 +180,7 @@ private lemma hasDerivAt_mul_wronskian_zero {x : ℝ} (hx : 0 < x) :
   simp only [Int.cast_zero] at hJ_ode hY_ode
   apply mul_left_cancel₀ hx.ne'
   linear_combination (besselJ 0 x) * hY_ode - (besselYInt 0 x) * hJ_ode
+
 /-- **Lommel's Wronskian identity**: `J_n(x) Y_n'(x) - J_n'(x) Y_n(x) = 2 / (π x)` for all
 `n : ℤ` and `0 < x`. -/
 theorem wronskian_besselJ_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -251,6 +257,7 @@ theorem wronskian_besselJ_besselYInt (n : ℤ) {x : ℝ} (hx : 0 < x) :
       rw [zpow_natCast, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
     linear_combination (besselJ (m : ℤ) x * deriv (besselYInt m) x -
       deriv (besselJ (m : ℤ)) x * besselYInt m x) * hsq + hnat m
+
 /-- **Adjacent-order Lommel Wronskian**:
 `J_{n + 1}(x) Y_n(x) - J_n(x) Y_{n + 1}(x) = 2 / (π x)` for all `n : ℤ` and `0 < x`. -/
 theorem besselJ_add_one_mul_besselYInt_sub (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -271,6 +278,7 @@ theorem wronskian_besselJ_hankelH1Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
   rw [deriv_hankelH1Int_eq_add n hx, hankelH1Int_def]
   have hwc := congrArg ofReal (Real.wronskian_besselJ_besselYInt n hx)
   push_cast at hwc; linear_combination Complex.I * hwc
+
 /-- **Wronskian of `H_n^{(1)}` and `H_n^{(2)}`**:
 `H_n^{(1)}(x) (H_n^{(2)})'(x) - (H_n^{(1)})'(x) H_n^{(2)}(x) = -4 i / (π x)` for `0 < x`. -/
 theorem wronskian_hankelH1Int_hankelH2Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -280,6 +288,7 @@ theorem wronskian_hankelH1Int_hankelH2Int (n : ℤ) {x : ℝ} (hx : 0 < x) :
     hankelH2Int_def]
   have hwc := congrArg ofReal (Real.wronskian_besselJ_besselYInt n hx)
   push_cast at hwc; linear_combination -2 * Complex.I * hwc
+
 /-- Imaginary part of the Hermitian Wronskian pairing for `H_n^{(1)}`:
 `Im(conj(H_n^{(1)}(x)) (H_n^{(1)})'(x)) = 2 / (π x)` for `0 < x`. -/
 theorem im_star_hankelH1Int_mul_deriv (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -288,6 +297,7 @@ theorem im_star_hankelH1Int_mul_deriv (n : ℤ) {x : ℝ} (hx : 0 < x) :
   have hw := Real.wronskian_besselJ_besselYInt n hx
   simp only [mul_im, sub_re, add_re, ofReal_re, mul_re, I_re, zero_mul, I_im, one_mul, ofReal_im,
     mul_zero, sub_zero, add_zero, sub_im, add_im, zero_sub, zero_add]; linarith
+
 /-- Imaginary part of the Hermitian Wronskian pairing for `H_n^{(2)}`:
 `Im(conj(H_n^{(2)}(x)) (H_n^{(2)})'(x)) = -2 / (π x)` for `0 < x`. -/
 theorem im_star_hankelH2Int_mul_deriv (n : ℤ) {x : ℝ} (hx : 0 < x) :
@@ -296,25 +306,31 @@ theorem im_star_hankelH2Int_mul_deriv (n : ℤ) {x : ℝ} (hx : 0 < x) :
   have hw := Real.wronskian_besselJ_besselYInt n hx
   simp only [mul_im, sub_re, add_re, ofReal_re, mul_re, I_re, zero_mul, I_im, one_mul, ofReal_im,
     mul_zero, sub_zero, add_zero, sub_im, add_im, zero_sub, zero_add]; linarith
+
 /-- Strict nonvanishing `H_n^{(1)}(x) ≠ 0` on `(0, ∞)`. -/
 theorem hankelH1Int_ne_zero (n : ℤ) {x : ℝ} (hx : 0 < x) : hankelH1Int n x ≠ 0 := fun h0 ↦ by
   have him := im_star_hankelH1Int_mul_deriv n hx
   rw [h0, star_zero, zero_mul, zero_im] at him; linarith [div_pos two_pos (mul_pos Real.pi_pos hx)]
+
 /-- Strict positivity `0 < ‖H_n^{(1)}(x)‖` on `(0, ∞)`. -/
 theorem norm_hankelH1Int_pos (n : ℤ) {x : ℝ} (hx : 0 < x) : 0 < ‖hankelH1Int n x‖ :=
   norm_pos_iff.mpr (hankelH1Int_ne_zero n hx)
+
 /-- Strict nonvanishing `(H_n^{(1)})'(x) ≠ 0` on `(0, ∞)`. -/
 theorem deriv_hankelH1Int_ne_zero (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH1Int n) x ≠ 0 := fun h0 ↦ by
   have him := im_star_hankelH1Int_mul_deriv n hx
   rw [h0, mul_zero, zero_im] at him; linarith [div_pos two_pos (mul_pos Real.pi_pos hx)]
+
 /-- Strict positivity `0 < ‖(H_n^{(1)})'(x)‖` on `(0, ∞)`. -/
 theorem norm_deriv_hankelH1Int_pos (n : ℤ) {x : ℝ} (hx : 0 < x) :
     0 < ‖deriv (hankelH1Int n) x‖ :=
   norm_pos_iff.mpr (deriv_hankelH1Int_ne_zero n hx)
+
 /-- Strict nonvanishing `H_n^{(2)}(x) ≠ 0` on `(0, ∞)`. -/
 theorem hankelH2Int_ne_zero (n : ℤ) {x : ℝ} (hx : 0 < x) : hankelH2Int n x ≠ 0 := by
   rw [← star_hankelH1Int]; exact star_ne_zero.mpr (hankelH1Int_ne_zero n hx)
+
 /-- Strict nonvanishing `(H_n^{(2)})'(x) ≠ 0` on `(0, ∞)`. -/
 theorem deriv_hankelH2Int_ne_zero (n : ℤ) {x : ℝ} (hx : 0 < x) :
     deriv (hankelH2Int n) x ≠ 0 := by

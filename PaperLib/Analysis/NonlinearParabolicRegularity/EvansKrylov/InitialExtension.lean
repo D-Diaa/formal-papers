@@ -37,10 +37,13 @@ open Filter Function Set Topology
 open scoped ContDiff Matrix.Norms.Elementwise RealInnerProductSpace
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Jet5 (n : ℕ) := Euc n × ℝ × ℝ × Euc n × Mat n
 
 private lemma natCast_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ := by simp
+
 private lemma natCast_ne_infty (k : ℕ) : (k : WithTop ℕ∞) ≠ ∞ := by simp
 
 private def jetMap {n : ℕ} (u : Euc n → ℝ → ℝ) (z : Euc n × ℝ) : Jet5 n :=

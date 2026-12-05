@@ -63,6 +63,7 @@ private lemma norm_neg_one_pow_choose (r j : ℕ) :
   rw [show ((-1 : ℝ) ^ j * (r.choose j : ℝ) : ℂ) = (((-1 : ℝ) ^ j * (r.choose j : ℝ) : ℝ) : ℂ) by
     push_cast; rfl, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_neg_one_pow, one_mul,
     abs_of_nonneg (Nat.cast_nonneg _)]
+
 private lemma norm_sum_Icc_choose_mul_le (r : ℕ) {g : ℕ → ℂ} {M : ℝ} (hM : 0 ≤ M)
     (hg : ∀ j ∈ Finset.Icc 1 r, ‖g j‖ ≤ M) :
     ‖∑ j ∈ Finset.Icc 1 r, ((-1 : ℝ) ^ (j + 1) * (r.choose j : ℝ) : ℂ) * g j‖ ≤
@@ -82,26 +83,33 @@ private lemma norm_sum_Icc_choose_mul_le (r : ℕ) {g : ℕ → ℂ} {M : ℝ} (
 def iterDiff (r : ℕ) (h : ℝ) (f : AddCircle T → ℂ) (x : AddCircle T) : ℂ :=
   ∑ j ∈ Finset.range (r + 1),
     ((-1 : ℝ) ^ j * (r.choose j : ℝ) : ℂ) * f (x + ((j : ℝ) * h : AddCircle T))
+
 /-- Definitional formula for `AddCircle.iterDiff`. -/
 theorem iterDiff_def (r : ℕ) (h : ℝ) (f : AddCircle T → ℂ) (x : AddCircle T) :
     iterDiff r h f x = ∑ j ∈ Finset.range (r + 1),
       ((-1 : ℝ) ^ j * (r.choose j : ℝ) : ℂ) * f (x + ((j : ℝ) * h : AddCircle T)) := by rfl
+
 /-- The `r`-th order periodic forward difference on `AddCircle T` for real-valued functions. -/
 def iterDiffReal (r : ℕ) (h : ℝ) (f : AddCircle T → ℝ) (x : AddCircle T) : ℝ :=
   ∑ j ∈ Finset.range (r + 1), (-1 : ℝ) ^ j * (r.choose j : ℝ) * f (x + ((j : ℝ) * h : AddCircle T))
+
 /-- Definitional formula for `AddCircle.iterDiffReal`. -/
 theorem iterDiffReal_def (r : ℕ) (h : ℝ) (f : AddCircle T → ℝ) (x : AddCircle T) :
     iterDiffReal r h f x = ∑ j ∈ Finset.range (r + 1),
       (-1 : ℝ) ^ j * (r.choose j : ℝ) * f (x + ((j : ℝ) * h : AddCircle T)) := by rfl
+
 /-- Coercing `iterDiffReal` to `ℂ` agrees with `iterDiff` of the coerced function. -/
 theorem ofReal_iterDiffReal (r : ℕ) (h : ℝ) (f : AddCircle T → ℝ) (x : AddCircle T) :
     ((iterDiffReal r h f x : ℝ) : ℂ) = iterDiff r h (fun y ↦ (f y : ℂ)) x := by
   rw [iterDiffReal_def, iterDiff_def, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by push_cast; rfl
+
 @[simp, grind =] theorem iterDiff_zero (h : ℝ) (f : AddCircle T → ℂ) (x : AddCircle T) :
     iterDiff 0 h f x = f x := by simp [iterDiff]
+
 @[simp, grind =] theorem iterDiffReal_zero (h : ℝ) (f : AddCircle T → ℝ) (x : AddCircle T) :
     iterDiffReal 0 h f x = f x := by simp [iterDiffReal]
+
 /-- Recurrence `iterDiff (r + 1) h f x = iterDiff r h f x - iterDiff r h f (x + h)`. -/
 theorem iterDiff_succ (r : ℕ) (h : ℝ) (f : AddCircle T → ℂ) (x : AddCircle T) :
     iterDiff (r + 1) h f x = iterDiff r h f x - iterDiff r h f (x + (h : AddCircle T)) := by
@@ -119,23 +127,28 @@ theorem iterDiff_succ (r : ℕ) (h : ℝ) (f : AddCircle T → ℂ) (x : AddCirc
       ((-1 : ℝ) ^ j * (r.choose j : ℝ) : ℂ) * f (x + (((j + 1 : ℕ) : ℝ) * h : AddCircle T)))
       (fun j _ ↦ by rw [Nat.choose_succ_succ]; push_cast; ring),
     Finset.sum_sub_distrib, Nat.choose_self, Nat.choose_self]; push_cast; ring
+
 /-- Additivity of `AddCircle.iterDiff` in the function argument. -/
 theorem iterDiff_add (r : ℕ) (h : ℝ) (f g : AddCircle T → ℂ) (x : AddCircle T) :
     iterDiff r h (fun y ↦ f y + g y) x = iterDiff r h f x + iterDiff r h g x := by
   simp only [iterDiff_def, mul_add, Finset.sum_add_distrib]
+
 /-- Subtractivity of `AddCircle.iterDiff` in the function argument. -/
 theorem iterDiff_sub (r : ℕ) (h : ℝ) (f g : AddCircle T → ℂ) (x : AddCircle T) :
     iterDiff r h (fun y ↦ f y - g y) x = iterDiff r h f x - iterDiff r h g x := by
   simp only [iterDiff_def, mul_sub, Finset.sum_sub_distrib]
+
 /-- Translation equivariance of `AddCircle.iterDiff`. -/
 theorem iterDiff_translate (r : ℕ) (h : ℝ) (a : AddCircle T) (f : AddCircle T → ℂ)
     (x : AddCircle T) : iterDiff r h (fun y ↦ f (y + a)) x = iterDiff r h f (x + a) := by
   simp only [iterDiff_def]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [add_right_comm]
+
 /-- For `1 ≤ r`, `iterDiff r 0 f x = 0`. -/
 @[simp, grind =] theorem iterDiff_zero_step {r : ℕ} (hr : 1 ≤ r) (f : AddCircle T → ℂ)
     (x : AddCircle T) : iterDiff r 0 f x = 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hr)
   rw [iterDiff_succ, AddCircle.coe_zero, add_zero, sub_self]
+
 /-- For `1 ≤ r`, any constant function has vanishing `r`-th forward difference. -/
 theorem iterDiff_const {r : ℕ} (hr : 1 ≤ r) (h : ℝ) (c : ℂ) (x : AddCircle T) :
     iterDiff r h (fun _ ↦ c) x = 0 := by
@@ -143,6 +156,7 @@ theorem iterDiff_const {r : ℕ} (hr : 1 ≤ r) (h : ℝ) (c : ℂ) (x : AddCirc
   induction k generalizing x with
   | zero => rw [iterDiff_succ, iterDiff_zero, iterDiff_zero, sub_self]
   | succ m ih => rw [iterDiff_succ, ih x, ih (x + (h : AddCircle T)), sub_self]
+
 /-- Pointwise bound `‖iterDiff r h f x‖ ≤ 2 ^ r * M` when `∀ y, ‖f y‖ ≤ M`. -/
 theorem norm_iterDiff_le_of_norm_le (r : ℕ) (h : ℝ) {f : AddCircle T → ℂ} {M : ℝ}
     (hf : ∀ y, ‖f y‖ ≤ M) (x : AddCircle T) : ‖iterDiff r h f x‖ ≤ (2 : ℝ) ^ r * M := by
@@ -152,6 +166,7 @@ theorem norm_iterDiff_le_of_norm_le (r : ℕ) (h : ℝ) {f : AddCircle T → ℂ
   · rw [norm_mul, norm_neg_one_pow_choose]
     exact mul_le_mul_of_nonneg_left (hf _) (Nat.cast_nonneg _)
   · rw [← Finset.sum_mul]; congr 1; exact_mod_cast Nat.sum_range_choose r
+
 private lemma norm_iterDiff_nat_mul_le (r m : ℕ) (h : ℝ) :
     ∀ (f : AddCircle T → ℂ) (M : ℝ), (∀ y, ‖iterDiff r h f y‖ ≤ M) →
       ∀ x, ‖iterDiff r ((m : ℝ) * h) f x‖ ≤ (m : ℝ) ^ r * M := by
@@ -176,18 +191,22 @@ private lemma norm_iterDiff_nat_mul_le (r m : ℕ) (h : ℝ) :
 /-- The `r`-th order periodic **modulus of smoothness** `ω_r(f, t)`. -/
 def smoothModulus (r : ℕ) (f : C(AddCircle T, ℂ)) (t : ℝ) : ℝ :=
   sSup {v : ℝ | ∃ (h : ℝ) (x : AddCircle T), |h| ≤ max 0 t ∧ v = ‖iterDiff r h f x‖}
+
 /-- Definitional formula for `AddCircle.smoothModulus`. -/
 theorem smoothModulus_def (r : ℕ) (f : C(AddCircle T, ℂ)) (t : ℝ) :
     smoothModulus r f t =
       sSup {v : ℝ | ∃ (h : ℝ) (x : AddCircle T), |h| ≤ max 0 t ∧ v = ‖iterDiff r h f x‖} := by rfl
+
 /-- Real-valued `r`-th order periodic modulus of smoothness on `C(AddCircle T, ℝ)`. -/
 def smoothModulusReal (r : ℕ) (f : C(AddCircle T, ℝ)) (t : ℝ) : ℝ :=
   sSup {v : ℝ | ∃ (h : ℝ) (x : AddCircle T), |h| ≤ max 0 t ∧ v = |iterDiffReal r h f x|}
+
 /-- Definitional formula for `AddCircle.smoothModulusReal`. -/
 theorem smoothModulusReal_def (r : ℕ) (f : C(AddCircle T, ℝ)) (t : ℝ) :
     smoothModulusReal r f t =
       sSup {v : ℝ | ∃ (h : ℝ) (x : AddCircle T), |h| ≤ max 0 t ∧ v = |iterDiffReal r h f x|} := by
   rfl
+
 /-- `smoothModulusReal` coincides with `smoothModulus` of the complexified function. -/
 theorem smoothModulusReal_eq_smoothModulus (r : ℕ) (f : C(AddCircle T, ℝ)) (t : ℝ) :
     smoothModulusReal r f t =
@@ -196,6 +215,7 @@ theorem smoothModulusReal_eq_smoothModulus (r : ℕ) (f : C(AddCircle T, ℝ)) (
   simp only [Set.mem_ofPred_eq, ContinuousMap.coe_mk]
   exact exists_congr fun _ ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦ by
     rw [← ofReal_iterDiffReal, Complex.norm_real, Real.norm_eq_abs]
+
 /-- Upper-bound characterization of `AddCircle.smoothModulus`. -/
 theorem smoothModulus_le (r : ℕ) (f : C(AddCircle T, ℂ)) (t : ℝ) {M : ℝ}
     (hM : ∀ (h : ℝ) (x : AddCircle T), |h| ≤ max 0 t → ‖iterDiff r h f x‖ ≤ M) :
@@ -208,26 +228,32 @@ private lemma smoothModulus_set_bddAbove (r : ℕ) (f : C(AddCircle T, ℂ)) (t 
     BddAbove {v : ℝ | ∃ (h : ℝ) (x : AddCircle T), |h| ≤ max 0 t ∧ v = ‖iterDiff r h f x‖} :=
   ⟨(2 : ℝ) ^ r * ‖f‖, by
     rintro v ⟨h, x, -, rfl⟩; exact norm_iterDiff_le_of_norm_le r h f.norm_coe_le_norm x⟩
+
 /-- Pointwise bound `‖iterDiff r h f x‖ ≤ smoothModulus r f t` whenever `|h| ≤ max 0 t`. -/
 theorem norm_iterDiff_le_smoothModulus (r : ℕ) (f : C(AddCircle T, ℂ)) {t h : ℝ}
     (hh : |h| ≤ max 0 t) (x : AddCircle T) : ‖iterDiff r h f x‖ ≤ smoothModulus r f t :=
   le_csSup (smoothModulus_set_bddAbove r f t) ⟨h, x, hh, rfl⟩
+
 /-- Nonnegativity `0 ≤ smoothModulus r f t`. -/
 theorem smoothModulus_nonneg (r : ℕ) (f : C(AddCircle T, ℂ)) (t : ℝ) : 0 ≤ smoothModulus r f t :=
   (norm_nonneg _).trans (norm_iterDiff_le_smoothModulus r f (h := 0) (by simp) 0)
+
 /-- Nonnegativity `0 ≤ smoothModulusReal r f t`. -/
 theorem smoothModulusReal_nonneg (r : ℕ) (f : C(AddCircle T, ℝ)) (t : ℝ) :
     0 ≤ smoothModulusReal r f t := by
   rw [smoothModulusReal_eq_smoothModulus]; exact smoothModulus_nonneg _ _ _
+
 /-- Monotonicity of `AddCircle.smoothModulus` in the step bound `t`. -/
 theorem smoothModulus_mono (r : ℕ) (f : C(AddCircle T, ℂ)) {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) :
     smoothModulus r f t₁ ≤ smoothModulus r f t₂ :=
   smoothModulus_le r f t₁ fun _ x hh ↦
     norm_iterDiff_le_smoothModulus r f (hh.trans (max_le_max_left 0 ht)) x
+
 /-- Uniform bound `smoothModulus r f t ≤ 2 ^ r * ‖f‖`. -/
 theorem smoothModulus_le_two_pow_mul_norm (r : ℕ) (f : C(AddCircle T, ℂ)) (t : ℝ) :
     smoothModulus r f t ≤ (2 : ℝ) ^ r * ‖f‖ :=
   smoothModulus_le r f t fun h x _ ↦ norm_iterDiff_le_of_norm_le r h f.norm_coe_le_norm x
+
 /-- Subadditivity of `AddCircle.smoothModulus` in `f`. -/
 theorem smoothModulus_add_le (r : ℕ) (f g : C(AddCircle T, ℂ)) (t : ℝ) :
     smoothModulus r (f + g) t ≤ smoothModulus r f t + smoothModulus r g t :=
@@ -236,12 +262,14 @@ theorem smoothModulus_add_le (r : ℕ) (f g : C(AddCircle T, ℂ)) (t : ℝ) :
       iterDiff_add r h f g x]
     exact (norm_add_le _ _).trans (add_le_add (norm_iterDiff_le_smoothModulus r f hh x)
       (norm_iterDiff_le_smoothModulus r g hh x))
+
 /-- For `1 ≤ r`, `smoothModulus r f 0 = 0`. -/
 @[simp, grind =] theorem smoothModulus_zero_right {r : ℕ} (hr : 1 ≤ r) (f : C(AddCircle T, ℂ)) :
     smoothModulus r f 0 = 0 :=
   le_antisymm (smoothModulus_le r f 0 fun h x hh ↦ by
     rw [max_self, abs_nonpos_iff] at hh; simp [hh, iterDiff_zero_step hr])
     (smoothModulus_nonneg r f 0)
+
 /-- Vanishing witness: for `1 ≤ r`, any constant function on `AddCircle T` has zero `r`-th
 modulus of smoothness. -/
 @[simp, grind =] theorem smoothModulus_const {r : ℕ} (hr : 1 ≤ r) (c : ℂ) (t : ℝ) :
@@ -249,6 +277,7 @@ modulus of smoothness. -/
   le_antisymm (smoothModulus_le r _ t fun h x _ ↦ by
     change ‖iterDiff r h (fun _ ↦ c) x‖ ≤ 0; rw [iterDiff_const hr, norm_zero])
     (smoothModulus_nonneg r _ t)
+
 /-- Nontriviality witness: for any `t > 0`, the fundamental Fourier character `fourier 1` on
 `AddCircle T` has strictly positive first-order modulus of smoothness. -/
 theorem smoothModulus_one_fourier_one_pos {t : ℝ} (ht : 0 < t) :
@@ -272,6 +301,7 @@ theorem smoothModulus_one_fourier_one_pos {t : ℝ} (ht : 0 < t) :
     linarith [show (1 : ℝ) ≤ (n : ℝ) by
       exact_mod_cast Int.add_one_le_of_lt (by exact_mod_cast hn_pos : (0 : ℤ) < n)]
   exact (norm_pos_iff.mpr hne).trans_le (norm_iterDiff_le_smoothModulus 1 (fourier 1) hh_le 0)
+
 /-- Natural-number dilation bound `smoothModulus r f (m * t) ≤ m ^ r * smoothModulus r f t`. -/
 theorem smoothModulus_nat_mul_le (r m : ℕ) (f : C(AddCircle T, ℂ)) {t : ℝ} (ht : 0 ≤ t) :
     smoothModulus r f ((m : ℝ) * t) ≤ (m : ℝ) ^ r * smoothModulus r f t := by
@@ -333,8 +363,10 @@ private lemma translate_mem_trigPolySubspace {N : ℕ} {P : C(AddCircle T, ℂ)}
   | zero => exact (trigPolySubspace T N).zero_mem
   | add _ _ _ _ ih₁ ih₂ => exact Submodule.add_mem _ ih₁ ih₂
   | smul c _ _ ih => exact Submodule.smul_mem _ c ih
+
 private lemma continuous_iterDiff (r : ℕ) (h : ℝ) (P : C(AddCircle T, ℂ)) :
     Continuous fun x : AddCircle T ↦ iterDiff r h P x := by unfold iterDiff; fun_prop
+
 private lemma iterDiff_mem_trigPolySubspace {N : ℕ} {P : C(AddCircle T, ℂ)}
     (hP : P ∈ trigPolySubspace T N) (r : ℕ) (h : ℝ) :
     (⟨fun x ↦ iterDiff r h P x, continuous_iterDiff r h P⟩ : C(AddCircle T, ℂ)) ∈
@@ -360,9 +392,11 @@ variable {T : ℝ} [hT : Fact (0 < T)]
 /-- Definitional formula for `AddCircle.powerFejerNormConst`. -/
 theorem powerFejerNormConst_def (m p : ℕ) : powerFejerNormConst T m p =
     ∫ u : AddCircle T, (circleFejerKernel (T := T) m u).re ^ p ∂haarAddCircle := by rfl
+
 /-- Normalized `p`-th power Fejér kernel `K_{m,p}(u) = c_{m,p}⁻¹ * (F_m(u))^p`. -/
 def powerFejerKernel (m p : ℕ) (u : AddCircle T) : ℂ :=
   if m = 0 then 0 else ((powerFejerNormConst T m p)⁻¹ : ℂ) * (circleFejerKernel m u) ^ p
+
 /-- Definitional formula for `AddCircle.powerFejerKernel`. -/
 theorem powerFejerKernel_def (m p : ℕ) (u : AddCircle T) : powerFejerKernel (T := T) m p u =
     if m = 0 then 0 else ((powerFejerNormConst T m p)⁻¹ : ℂ) * (circleFejerKernel m u) ^ p := by
@@ -448,6 +482,7 @@ private lemma powerFejerNormConst_ge {m p : ℕ} (hm : 1 ≤ m) :
 private lemma powerFejerNormConst_pos {m p : ℕ} (hm : 1 ≤ m) : 0 < powerFejerNormConst T m p := by
   have : (0 : ℝ) < m := by exact_mod_cast hm
   exact lt_of_lt_of_le (by positivity) (powerFejerNormConst_ge (T := T) (p := p) hm)
+
 /-- Continuity of the normalized `p`-th power Fejér kernel `AddCircle.powerFejerKernel`. -/
 @[fun_prop] theorem continuous_powerFejerKernel (m p : ℕ) :
     Continuous (powerFejerKernel (T := T) m p) := by
@@ -457,21 +492,25 @@ private lemma powerFejerNormConst_pos {m p : ℕ} (hm : 1 ≤ m) : 0 < powerFeje
         fun u ↦ ((powerFejerNormConst T m p)⁻¹ : ℂ) * (circleFejerKernel m u) ^ p by
       ext u; simp [powerFejerKernel, hm]]
     exact continuous_const.mul ((continuous_circleFejerKernel m).pow p)
+
 private lemma powerFejerKernel_neg (m p : ℕ) (u : AddCircle T) :
     powerFejerKernel (T := T) m p (-u) = powerFejerKernel (T := T) m p u := by
   simp [powerFejerKernel, circleFejerKernel_neg]
+
 private lemma powerFejerKernel_im (m p : ℕ) (u : AddCircle T) :
     (powerFejerKernel (T := T) m p u).im = 0 := by
   rcases eq_or_ne m 0 with rfl | hm; · simp [powerFejerKernel]
   simp only [powerFejerKernel, hm, ↓reduceIte]
   rw [← ofReal_re_circleFejerKernel m u, ← Complex.ofReal_pow, ← Complex.ofReal_inv,
     ← Complex.ofReal_mul, Complex.ofReal_im]
+
 private lemma powerFejerKernel_re_eq {m p : ℕ} (hm : 1 ≤ m) (u : AddCircle T) :
     (powerFejerKernel (T := T) m p u).re =
       (powerFejerNormConst T m p)⁻¹ * (circleFejerKernel (T := T) m u).re ^ p := by
   simp only [powerFejerKernel, Nat.ne_of_gt hm, ↓reduceIte]
   conv_lhs => rw [← ofReal_re_circleFejerKernel m u]
   rw [← Complex.ofReal_pow, ← Complex.ofReal_inv, ← Complex.ofReal_mul, Complex.ofReal_re]
+
 private lemma powerFejerKernel_re_nonneg (m p : ℕ) (u : AddCircle T) :
     0 ≤ (powerFejerKernel (T := T) m p u).re := by
   rcases eq_or_ne m 0 with rfl | hm; · simp [powerFejerKernel]
@@ -479,17 +518,20 @@ private lemma powerFejerKernel_re_nonneg (m p : ℕ) (u : AddCircle T) :
   rw [powerFejerKernel_re_eq hm1]
   exact mul_nonneg (inv_nonneg.mpr (powerFejerNormConst_pos (T := T) (p := p) hm1).le)
     (pow_nonneg (circleFejerKernel_re_nonneg m u) p)
+
 private lemma norm_powerFejerKernel (m p : ℕ) (u : AddCircle T) :
     ‖powerFejerKernel (T := T) m p u‖ = (powerFejerKernel (T := T) m p u).re := by
   have heq : ((powerFejerKernel (T := T) m p u).re : ℂ) = powerFejerKernel (T := T) m p u :=
     Complex.ext rfl (powerFejerKernel_im m p u).symm
   conv_lhs => rw [← heq]
   rw [Complex.norm_real, Real.norm_of_nonneg (powerFejerKernel_re_nonneg m p u)]
+
 private lemma integral_re_powerFejerKernel {m p : ℕ} (hm : 1 ≤ m) :
     ∫ u : AddCircle T, (powerFejerKernel (T := T) m p u).re ∂haarAddCircle = 1 := by
   simp_rw [powerFejerKernel_re_eq hm]
   rw [integral_const_mul, ← powerFejerNormConst_def,
     inv_mul_cancel₀ (powerFejerNormConst_pos (T := T) hm).ne']
+
 private lemma integral_powerFejerKernel {m p : ℕ} (hm : 1 ≤ m) :
     ∫ u : AddCircle T, powerFejerKernel (T := T) m p u ∂haarAddCircle = 1 := by
   have hint : Integrable (powerFejerKernel (T := T) m p) haarAddCircle :=
@@ -498,6 +540,7 @@ private lemma integral_powerFejerKernel {m p : ℕ} (hm : 1 ≤ m) :
   · rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hint]
     exact integral_re_powerFejerKernel hm
   · rw [← Complex.imCLM_apply, ← Complex.imCLM.integral_comp_comm hint]; simp [powerFejerKernel_im]
+
 private lemma powerFejerKernel_mem_trigPolySubspace {m p : ℕ} (hm : 1 ≤ m) :
     (⟨powerFejerKernel (T := T) m p, continuous_powerFejerKernel m p⟩ : C(AddCircle T, ℂ)) ∈
       trigPolySubspace T (p * (m - 1)) := by
@@ -739,6 +782,7 @@ private lemma integral_fourier_mul_comp_nsmul {k : ℤ} {j : ℕ} (hj : 1 ≤ j)
             TauCeti.fourierAddChar_apply]; ring))).trans (integral_const_mul ζ _))
     exact (mul_eq_zero.mp (by linear_combination -hshift : (ζ - 1) * I = 0)).resolve_left
       (sub_ne_zero.mpr hζ_ne)
+
 private lemma continuous_genJacksonOp_term (j : ℕ) (K f : C(AddCircle T, ℂ)) :
     Continuous fun x : AddCircle T ↦ ∫ u : AddCircle T, K u * f (x + j • u) ∂haarAddCircle :=
   continuous_of_dominated (bound := fun _ ↦ ‖K‖ * ‖f‖)
@@ -748,6 +792,7 @@ private lemma continuous_genJacksonOp_term (j : ℕ) (K f : C(AddCircle T, ℂ))
       rw [norm_mul]; exact mul_le_mul (K.norm_coe_le_norm u) (f.norm_coe_le_norm _)
         (norm_nonneg _) (norm_nonneg K))
     (integrable_const _) (Eventually.of_forall fun u ↦ by fun_prop)
+
 private lemma genJacksonOp_term_mem_trigPolySubspace {N j : ℕ} (hj : 1 ≤ j)
     {K : C(AddCircle T, ℂ)} (hK : K ∈ trigPolySubspace T N) (f : C(AddCircle T, ℂ)) :
     (⟨fun x ↦ ∫ u : AddCircle T, K u * f (x + j • u) ∂haarAddCircle,
@@ -783,6 +828,7 @@ private lemma genJacksonOp_term_mem_trigPolySubspace {N j : ℕ} (hj : 1 ≤ j)
       ext x; simp only [ContinuousMap.coe_mk, ContinuousMap.smul_apply, smul_eq_mul, mul_assoc,
         integral_const_mul]]
     exact Submodule.smul_mem _ c ih
+
 /-- **Degree bound of `genJacksonOp`**: for `1 ≤ m`, `genJacksonOp m r p f` lies in
 `trigPolySubspace T (p * (m - 1))`. -/
 theorem genJacksonOp_mem_trigPolySubspace {m : ℕ} (hm : 1 ≤ m) (r p : ℕ)
@@ -807,6 +853,7 @@ theorem genJacksonOp_mem_trigPolySubspace {m : ℕ} (hm : 1 ≤ m) (r p : ℕ)
   exact Submodule.sum_mem _ fun j hj ↦ Submodule.smul_mem _ _
     (genJacksonOp_term_mem_trigPolySubspace (Finset.mem_Icc.mp hj).1
       (powerFejerKernel_mem_trigPolySubspace hm) f)
+
 /-- `genJacksonOp` preserves evenness. -/
 theorem genJacksonOp_even (m r p : ℕ) {f : C(AddCircle T, ℂ)} (heven : ∀ x, f (-x) = f x)
     (x : AddCircle T) : genJacksonOp (T := T) m r p f (-x) = genJacksonOp (T := T) m r p f x := by
@@ -814,6 +861,7 @@ theorem genJacksonOp_even (m r p : ℕ) {f : C(AddCircle T, ℂ)} (heven : ∀ x
   refine integral_congr_ae (Eventually.of_forall fun u ↦ ?_)
   dsimp only; rw [powerFejerKernel_neg]; congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [smul_neg, show -x + -(j • u) = -(x + j • u) by abel, heven]
+
 /-- `genJacksonOp` preserves real-valuedness. -/
 theorem genJacksonOp_im_eq_zero (m r p : ℕ) {f : C(AddCircle T, ℂ)}
     (hreal : ∀ x, (f x).im = 0) (x : AddCircle T) : (genJacksonOp (T := T) m r p f x).im = 0 := by
@@ -832,6 +880,7 @@ theorem genJacksonOp_im_eq_zero (m r p : ℕ) {f : C(AddCircle T, ℂ)}
       rw [Complex.mul_im, show ((-1 : ℝ) ^ (j + 1) * (r.choose j : ℝ) : ℂ) =
         (((-1 : ℝ) ^ (j + 1) * (r.choose j : ℝ) : ℝ) : ℂ) by push_cast; rfl,
         Complex.ofReal_im, zero_mul, hreal, mul_zero, add_zero], mul_zero]
+
 /-- Uniform operator bound `‖genJacksonOp m r p f‖ ≤ 2 ^ r * ‖f‖` for `1 ≤ m`. -/
 theorem norm_genJacksonOp_le {m : ℕ} (hm : 1 ≤ m) (r p : ℕ) (f : C(AddCircle T, ℂ)) :
     ‖genJacksonOp (T := T) m r p f‖ ≤ (2 : ℝ) ^ r * ‖f‖ := by
@@ -846,6 +895,7 @@ theorem norm_genJacksonOp_le {m : ℕ} (hm : 1 ≤ m) (r p : ℕ) (f : C(AddCirc
       (norm_sum_Icc_choose_mul_le r (norm_nonneg f) fun _ _ ↦ f.norm_coe_le_norm _)
       (powerFejerKernel_re_nonneg m p u)
   · rw [integral_mul_const, integral_re_powerFejerKernel hm, one_mul]
+
 /-- Error bound for the generalized Jackson operator `genJacksonOp m r p` when `2 * p ≥ r + 2`. -/
 theorem norm_sub_genJacksonOp_le {m r p : ℕ} (hm : 1 ≤ m) (hp : r + 2 ≤ 2 * p)
     (f : C(AddCircle T, ℂ)) :

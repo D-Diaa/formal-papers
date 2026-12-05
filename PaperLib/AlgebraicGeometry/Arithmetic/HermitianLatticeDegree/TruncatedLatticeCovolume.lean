@@ -491,19 +491,23 @@ private def botTopFilt (K V : Type*) [Field K] [AddCommGroup V] [Module K V] : �
 private lemma norm_cast_ambientArchSpace {K V : Type*} [Field K] [NumberField K]
     [AddCommGroup V] [Module K V] {M₁ M₂ : HermitianMetric K V} (h : M₁ = M₂)
     (z : ambientArchSpace M₁) : ‖cast (congrArg ambientArchSpace h) z‖ = ‖z‖ := by subst h; rfl
+
 private lemma core_inner_zero_left {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup F] [Module 𝕜 F]
     (c : InnerProductSpace.Core 𝕜 F) (y : F) : c.inner 0 y = 0 := by
   have h := c.add_left 0 0 y; rw [zero_add] at h; exact left_eq_add.mp h
+
 private lemma innerProductCore_ext_mod2 {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup F] [Module 𝕜 F]
     {c₁ c₂ : InnerProductSpace.Core 𝕜 F} (h : ∀ x y, c₁.inner x y = c₂.inner x y) : c₁ = c₂ := by
   rcases c₁ with ⟨⟨⟨f₁⟩, _⟩, _⟩; rcases c₂ with ⟨⟨⟨f₂⟩, _⟩, _⟩
   have hfn : f₁ = f₂ := funext fun x ↦ funext (h x); subst hfn; rfl
+
 private lemma rat_not_isComplex_mod2 (w : {w : InfinitePlace ℚ // w.IsComplex}) : False := by
   have hsum : ∑ u : InfinitePlace ℚ, u.mult = 1 := by
     rw [InfinitePlace.sum_mult_eq, Module.finrank_self]
   have hw_le := Finset.single_le_sum (f := fun u : InfinitePlace ℚ ↦ u.mult)
     (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ w.1)
   have hm := InfinitePlace.mult_isComplex w; omega
+
 private lemma linearIndependent_fin_one_rat {V : Type*} [AddCommGroup V] [Module ℚ V]
     [Module (𝓞 ℚ) V] [IsScalarTower (𝓞 ℚ) ℚ V] (Q : HermitianLattice ℚ V) (n : ℕ) (hn : n = 1)
     (v : V) (hv : v ≠ 0) : LinearIndependent ℝ (fun _ : Fin n ↦ Q.archEmbed v) := by
@@ -511,6 +515,7 @@ private lemma linearIndependent_fin_one_rat {V : Type*} [AddCommGroup V] [Module
   rw [show s = {j} by ext a; simp [Subsingleton.elim a j, hj], Finset.sum_singleton,
     smul_eq_zero] at hsum
   exact hsum.resolve_right fun h0 ↦ hv (Q.archEmbed_injective (h0.trans (map_zero _).symm))
+
 private lemma hasStepLocalTrace_botTop_rat {V : Type*} [AddCommGroup V] [Module ℚ V]
     [Module (𝓞 ℚ) V] [IsScalarTower (𝓞 ℚ) ℚ V] (E : HermitianLattice ℚ V) (hrk : E.rank = 1)
     (f : V) (hf_mem : f ∈ E.lattice) (hf_ne : f ≠ 0) (datum : FilteredGramTruncationDatum)
@@ -532,6 +537,7 @@ private lemma hasStepLocalTrace_botTop_rat {V : Type*} [AddCommGroup V] [Module 
         (botTopFilt ℚ V 1).subtype)).mp h0))), ?_⟩
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, hdim, one_smul]
   exact (E.globalNormSq_subquotient_le (botTopFilt ℚ V 0) (botTopFilt ℚ V 1) wf).trans htr
+
 private lemma dual_globalNormSq_mul_rat_rankOne {V : Type*} [AddCommGroup V] [Module ℚ V]
     [Module (𝓞 ℚ) V] [IsScalarTower (𝓞 ℚ) ℚ V] (Q : HermitianLattice ℚ V) (hrk : Q.rank = 1)
     (v : V) (hv : v ≠ 0) (f : Module.Dual ℚ V) :
@@ -561,6 +567,7 @@ private lemma dual_globalNormSq_mul_rat_rankOne {V : Type*} [AddCommGroup V] [Mo
   have hy_c : ‖y‖ ^ 2 = c ^ 2 * ‖x‖ ^ 2 := by
     rw [← hc, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   rw [← hy_norm, ← Q.norm_archEmbed_sq v, hy_c, ← hinner, hinner_c]; ring
+
 private lemma arakelovDeg_quotient_top {K V : Type*} [Field K] [NumberField K]
     [AddCommGroup V] [Module K V] [Module (𝓞 K) V] [IsScalarTower (𝓞 K) K V]
     (E : HermitianLattice K V) : (E.quotient ⊤).arakelovDeg = 0 :=
@@ -749,14 +756,17 @@ theorem truncatedAdelicLattice_rat_rankThree_tight :
 
 private abbrev gaussianI : CyclotomicField 4 ℚ :=
   (GaussianInt.gaussianIntEquivCyclotomicFour Zsqrtd.sqrtd : CyclotomicField 4 ℚ)
+
 private lemma gaussian_finrank_two : Module.finrank ℚ (CyclotomicField 4 ℚ) = 2 := by
   have _ : IsCyclotomicExtension {4} ℚ (CyclotomicField 4 ℚ) := by
     convert CyclotomicField.isCyclotomicExtension 4 ℚ; exact Subsingleton.elim _ _
   rw [IsCyclotomicExtension.Rat.finrank 4 (CyclotomicField 4 ℚ)]; decide
+
 private lemma gaussian_sqrtd_sq_mod2 : gaussianI ^ 2 = -1 := by
   have h0 := congrArg (algebraMap (𝓞 (CyclotomicField 4 ℚ)) (CyclotomicField 4 ℚ))
     gaussianIntEquivCyclotomicFour_sqrtd_sq
   rwa [map_pow, map_neg, map_one, ← NumberField.RingOfIntegers.coe_eq_algebraMap] at h0
+
 private lemma gaussian_place_props (w : InfinitePlace (CyclotomicField 4 ℚ)) :
     w.IsComplex ∧ (w.embedding gaussianI).re = 0 ∧ (w.embedding gaussianI).im ^ 2 = 1 ∧
       ‖w.embedding gaussianI‖ = 1 := by
@@ -773,6 +783,7 @@ private lemma gaussian_place_props (w : InfinitePlace (CyclotomicField 4 ℚ)) :
   have hn2 : ‖w.embedding gaussianI‖ ^ 2 = 1 := by
     rw [Complex.sq_norm, Complex.normSq_apply, hre0]; nlinarith
   exact ⟨hc, hre0, by nlinarith, by nlinarith [norm_nonneg (w.embedding gaussianI)]⟩
+
 private lemma gaussian_trace_one_and_ζ :
     Algebra.trace ℚ (CyclotomicField 4 ℚ) 1 = 2 ∧
       Algebra.trace ℚ (CyclotomicField 4 ℚ) gaussianI = 0 := by
@@ -807,6 +818,7 @@ private lemma gaussian_trace_one_and_ζ :
   rw [hb0, hb1, mul_one, ← sq, gaussian_sqrtd_sq_mod2, ← hb0, ← hb1, map_neg, b.repr_self,
     b.repr_self, Finsupp.neg_apply, Finsupp.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0),
     Finsupp.single_eq_of_ne (by decide : (0 : Fin 2) ≠ 1), neg_zero, add_zero]
+
 private lemma gaussian_orth_norm_li {V : Type*} [AddCommGroup V]
     [Module (CyclotomicField 4 ℚ) V] [Module (𝓞 (CyclotomicField 4 ℚ)) V]
     [IsScalarTower (𝓞 (CyclotomicField 4 ℚ)) (CyclotomicField 4 ℚ) V]
@@ -860,6 +872,7 @@ private lemma gaussian_orth_norm_li {V : Type*} [AddCommGroup V]
   have hg0 := (mul_eq_zero.mp h0).resolve_right (pow_ne_zero 2 (norm_ne_zero_iff.mpr hx0_ne))
   have hg1 := (mul_eq_zero.mp h1).resolve_right (pow_ne_zero 2 (norm_ne_zero_iff.mpr hx1_ne))
   intro j; fin_cases j <;> assumption
+
 private lemma dual_globalNormSq_mul_gaussian_rankOne {V : Type*} [AddCommGroup V]
     [Module (CyclotomicField 4 ℚ) V] [Module (𝓞 (CyclotomicField 4 ℚ)) V]
     [IsScalarTower (𝓞 (CyclotomicField 4 ℚ)) (CyclotomicField 4 ℚ) V]
@@ -909,6 +922,7 @@ private lemma dual_globalNormSq_mul_gaussian_rankOne {V : Type*} [AddCommGroup V
   have htr1 : inner ℝ x1 y = (Algebra.trace ℚ K (f (gaussianI • v)) : ℝ) := by
     simpa only [x1, y] using Q.inner_archEmbed_dualArchIsometry (gaussianI • v) f
   rw [← hy_dual, ← Q.norm_archEmbed_sq v, hy_norm, ← htr0, ← htr1, hin0, hin1]; ring
+
 private lemma hasStepLocalTrace_botTop_gaussian {V : Type*} [AddCommGroup V]
     [Module (CyclotomicField 4 ℚ) V] [Module (𝓞 (CyclotomicField 4 ℚ)) V]
     [IsScalarTower (𝓞 (CyclotomicField 4 ℚ)) (CyclotomicField 4 ℚ) V]
@@ -1090,6 +1104,7 @@ theorem truncatedAdelicLattice_gaussian_badLocus_tight :
     muHat_gaussianUnstableRankTwo,
     by simp only [badLocusSlopeUpper, FilteredGramTruncation.badDefect_def, datum]; norm_num,
     hmain⟩
+
 private lemma arakelovHeight_id_one_le_zero {V : Type*} [AddCommGroup V] [Module ℚ V]
     [Module (𝓞 ℚ) V] [IsScalarTower (𝓞 ℚ) ℚ V] (E : HermitianLattice ℚ V) :
     E.arakelovHeight E LinearMap.id
@@ -1106,9 +1121,11 @@ private lemma arakelovHeight_id_one_le_zero {V : Type*} [AddCommGroup V] [Module
             apply ArchRealFiber.ext; rw [E.realFiberCLM_apply, placeFiberMap_id]; rfl
           rw [hx, one_mul])
         (fun u _ ↦ (rat_not_isComplex_mod2 u).elim) w))
+
 private def ratThreeStepFilt {V : Type*} [AddCommGroup V] [Module ℚ V]
     (S₁ S₂ : Submodule ℚ V) : ℕ → Submodule ℚ V
   | 0 => ⊥ | 1 => S₁ | 2 => S₂ | _ => ⊤
+
 private lemma bost_step_id_of_rankOne {V : Type} [AddCommGroup V] [Module ℚ V]
     [Module (𝓞 ℚ) V] [IsScalarTower (𝓞 ℚ) ℚ V] (Q : HermitianLattice ℚ V)
     {A B : Submodule ℚ V} (hrk : (Q.subquotient A B).rank = 1)

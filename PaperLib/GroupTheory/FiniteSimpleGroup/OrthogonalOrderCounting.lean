@@ -59,16 +59,20 @@ private lemma two_ne_zero_of_odd_polar' [FiniteDimensional K V] {Q : QuadraticFo
     (hQ : Q.polarBilin.Nondegenerate) (hodd : Odd (Module.finrank K V)) : (2 : K) ≠ 0 := fun h0 ↦
   let _ : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h0
   Nat.not_odd_iff_even.mpr (even_finrank_of_polarBilin_nondegenerate hQ) hodd
+
 private lemma polar_self_eq_zero_of_eq_zero {Q : QuadraticForm K V} {v : V} (hv : Q v = 0) :
     Q.polarBilin v v = 0 := by
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, hv, smul_zero]
+
 private lemma quad_add_smul_of_eq_zero (Q : QuadraticForm K V) {v : V} (hv : Q v = 0) (u : V)
     (c : K) : Q (u + c • v) = Q u + c * Q.polarBilin u v := by
   rw [QuadraticMap.map_add Q, Q.map_smul, smul_eq_mul, hv, mul_zero, add_zero,
     QuadraticMap.polar_smul_right, smul_eq_mul, QuadraticMap.polarBilin_apply_apply]
+
 private lemma quad_sub_smul_of_eq_zero (Q : QuadraticForm K V) {v : V} (hv : Q v = 0) (u : V)
     (c : K) : Q (u - c • v) = Q u - c * Q.polarBilin u v := by
   rw [sub_eq_add_neg, ← neg_smul, quad_add_smul_of_eq_zero Q hv, neg_mul, ← sub_eq_add_neg]
+
 private lemma exists_hyperbolicPartner {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
     {v : V} (hv0 : v ≠ 0) (hQv : Q v = 0) : ∃ w : V, Q w = 0 ∧ Q.polarBilin v w = 1 := by
   obtain ⟨u, hu⟩ : ∃ u : V, Q.polarBilin v u ≠ 0 := by
@@ -95,6 +99,7 @@ private lemma signFinrank0 [FiniteDimensional K V] (Q : QuadraticForm K V)
   have := Module.finrank_zero_iff.mp h0; rw [orthogonalSign_eq_plus_iff_of_even ⟨0, by omega⟩,
     h0, Nat.zero_div]; exact ⟨⟨LinearEquiv.ofSubsingleton V _,
       fun x ↦ by rw [Subsingleton.elim x 0]; simp⟩⟩
+
 private noncomputable def hypSpanEquiv {Q : QuadraticForm K V} {v w : V} (hv : Q v = 0)
     (hw : Q w = 0) (hvw : Q.polarBilin v w = 1) :
     (hyperbolicPlane K).IsometryEquiv (Q.restrict (Submodule.span K ({v, w} : Set V))) :=
@@ -115,6 +120,7 @@ private noncomputable def hypSpanEquiv {Q : QuadraticForm K V} {v w : V} (hv : Q
     rw [QuadraticMap.restrict_apply, hyperbolicPlane_apply]; change Q (x 0 • v + x 1 • w) = _
     rw [quad_add_smul_of_eq_zero Q hw, Q.map_smul, smul_eq_mul, hv, mul_zero, zero_add,
       map_smul, LinearMap.smul_apply, smul_eq_mul, hvw, mul_one, mul_comm]⟩
+
 private lemma signHypPlane : (hyperbolicPlane K).orthogonalSign = .plus := by
   rw [orthogonalSign_congr (⟨(LinearEquiv.funUnique (Fin 1) K (Fin 2 → K)).symm, fun _ ↦ by
     simp [hyperbolicPi_apply, hyperbolicPlane_apply]⟩ :
@@ -147,6 +153,7 @@ theorem exists_hyperbolicPair {K V : Type*} [Field K] [Finite K] [AddCommGroup V
   obtain ⟨⟨v, hv0⟩, hvne⟩ := exists_ne (⟨0, map_zero Q⟩ : {v : V // Q v = 0})
   let hvn : v ≠ 0 := fun h ↦ hvne (Subtype.ext h)
   exact let ⟨w, hw0, hvw⟩ := exists_hyperbolicPartner hQ hvn hv0; ⟨v, w, hvn, hv0, hw0, hvw⟩
+
 /-- For any nonzero isotropic vector `v`, the set of hyperbolic partners `{w | Q w = 0 ∧
 Q.polarBilin v w = 1}` has cardinality `(Nat.card K) ^ (dim V - 2)`. -/
 theorem natCard_hyperbolicPartner_eq {K V : Type*} [Field K] [AddCommGroup V]
@@ -188,6 +195,7 @@ theorem natCard_hyperbolicPartner_eq {K V : Type*} [Field K] [AddCommGroup V]
   rw [← Nat.card_congr eqv, Nat.card_congr (Module.finBasis K W).equivFun.toEquiv, Nat.card_fun,
     Nat.card_fin, BilinForm.finrank_orthogonal hQ H, show Module.finrank K H = 2 from by
       rw [← (hypSpanEquiv hQv hw0 hvw0).toLinearEquiv.finrank_eq]; simp]
+
 /-- In dimension `0`, `|Aschbacher.orthogonalSubgroup Q| = 1`. -/
 theorem natCard_orthogonalSubgroup_finrank_zero {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -195,6 +203,7 @@ theorem natCard_orthogonalSubgroup_finrank_zero {K V : Type*} [Field K] [AddComm
   have := Module.finrank_zero_iff.mp hdim; let _ : Unique (Aschbacher.orthogonalSubgroup Q) :=
     ⟨⟨1⟩, fun _ ↦ Subtype.ext (LinearEquiv.ext fun _ ↦ Subsingleton.elim _ _)⟩
   exact Nat.card_unique
+
 /-- In dimension `1` with polar-nondegenerate `Q`, `|Aschbacher.orthogonalSubgroup Q| = 2`. -/
 theorem natCard_orthogonalSubgroup_finrank_one {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -206,11 +215,13 @@ theorem natCard_orthogonalSubgroup_finrank_one {K V : Type*} [Field K] [AddCommG
     simp [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, h0])
   rw [Nat.card_congr (orthogonalSubgroupEquivTauCeti Q).toEquiv,
     card_orthogonalGroup_of_finrank_eq_one hQ0 hdim]
+
 private lemma cardO_congr {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W]
     [Module K W] {Q₁ : QuadraticForm K V} {Q₂ : QuadraticForm K W} (e : Q₁.IsometryEquiv Q₂) :
     Nat.card (orthogonalSubgroup Q₁) = Nat.card (orthogonalSubgroup Q₂) := Nat.card_congr
   ((orthogonalSubgroupEquivTauCeti Q₁).toEquiv.trans
     (e.orthogonalGroupCongr.toEquiv.trans (orthogonalSubgroupEquivTauCeti Q₂).symm.toEquiv))
+
 private def fin2Equiv {K : Type*} [Field K] (a b c d a' b' c' d' : K)
     (hl : ∀ x : Fin 2 → K, a' * (a * x 0 + b * x 1) + b' * (c * x 0 + d * x 1) = x 0 ∧
       c' * (a * x 0 + b * x 1) + d' * (c * x 0 + d * x 1) = x 1)
@@ -222,6 +233,7 @@ private def fin2Equiv {K : Type*} [Field K] (a b c d a' b' c' d' : K)
     fun x ↦ ![a' * x 0 + b' * x 1, c' * x 0 + d' * x 1],
     fun x ↦ by ext i; fin_cases i <;> [exact (hl x).1; exact (hl x).2],
     fun x ↦ by ext i; fin_cases i <;> [exact (hr x).1; exact (hr x).2]⟩
+
 private noncomputable def hypGroupEquiv (K : Type*) [Field K] :
     Bool × Kˣ ≃ orthogonalGroup (hyperbolicPlane K) := by
   classical
@@ -260,6 +272,7 @@ private noncomputable def hypGroupEquiv (K : Type*) [Field K] :
       (mul_eq_zero.mp hwH).resolve_left (by change w 0 ≠ 0; rw [hw0]; exact inv_ne_zero h1)
     simp only [show g.1 ![1, 0] 1 ≠ 0 from h1, ↓reduceDIte, ↓reduceIte]; ext x i; rw [hbasis x]
     fin_cases i <;> simp [swap, diag, fin2Equiv, v, hv0, hw0, hw1, mul_comm]
+
 private lemma cardMulAct {G S : Type*} [Group G] (H : Subgroup G) (s₀ : S) (act : G → S → S)
     (hrel : ∀ g₁ g₂, g₁⁻¹ * g₂ ∈ H ↔ act g₁ s₀ = act g₂ s₀) (htrans : ∀ s, ∃ g, act g s₀ = s) :
     Nat.card S * Nat.card H = Nat.card G := by
@@ -268,6 +281,7 @@ private lemma cardMulAct {G S : Type*} [Group G] (H : Subgroup G) (s₀ : S) (ac
   rw [← Nat.card_congr (Equiv.ofBijective q ⟨fun x y ↦ Quotient.inductionOn₂ x y fun _ _ h ↦
       QuotientGroup.eq.mpr ((hrel _ _).mpr h), fun s ↦ let ⟨g, hg⟩ := htrans s
       ⟨QuotientGroup.mk g, hg⟩⟩), ← Subgroup.card_eq_card_quotient_mul_card_subgroup H]
+
 private lemma cardO_elliptic (K : Type*) [Field K] [Finite K] :
     Nat.card (orthogonalGroup (ellipticPlane K (anisotropicCoeff K))) = 2 * (Nat.card K + 1) := by
   classical
@@ -321,6 +335,7 @@ private lemma cardO_elliptic (K : Type*) [Field K] [Finite K] :
   rw [← hOS, ← Nat.card_congr (Equiv.ofBijective f hf_bij), Nat.card_eq_fintype_card (α := Bool),
     Fintype.card_bool, natCard_preimage_ellipticPlane_anisotropicCoeff_ne_zero K one_ne_zero,
     mul_comm]
+
 /-- In dimension `2` over a finite field `K` with polar-nondegenerate `Q`,
 `|Aschbacher.orthogonalSubgroup Q| = 2 * (|K| - Q.orthogonalSign.intVal)`. -/
 theorem natCard_orthogonalSubgroup_finrank_two {K V : Type*} [Field K] [Finite K]
@@ -343,9 +358,11 @@ theorem natCard_orthogonalSubgroup_finrank_two {K V : Type*} [Field K] [Finite K
         hsig.trans (orthogonalSign_ellipticPlane_anisotropicCoeff K).symm⟩
     rw [cardO_congr e, Nat.card_congr (orthogonalSubgroupEquivTauCeti _).toEquiv,
       cardO_elliptic K, OrthogonalSign.intVal_minus]; omega
+
 private lemma choose2Add (a b : ℕ) : (a + b).choose 2 = a.choose 2 + b.choose 2 + a * b := by
   induction b with | zero => simp | succ b ih => rw [← Nat.add_assoc,
     Nat.choose_succ_succ _ 1, Nat.choose_succ_succ b 1]; simp [ih]; ring
+
 private lemma oneAddSignPos {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (Q : QuadraticForm K V) : 0 < 1 +
     (Q.orthogonalSign.intVal : ℝ) * (Nat.card K : ℝ)⁻¹ ^ (Module.finrank K V / 2) := by
@@ -357,11 +374,13 @@ private lemma oneAddSignPos {K V : Type*} [Field K] [Finite K] [AddCommGroup V] 
     have : (-1 : ℝ) ≤ Q.orthogonalSign.intVal := by
       exact_mod_cast (by cases Q.orthogonalSign <;> simp : -1 ≤ Q.orthogonalSign.intVal)
     nlinarith [pow_nonneg (by positivity : (0 : ℝ) ≤ (Nat.card K : ℝ)⁻¹) ((n + 2) / 2)]
+
 private lemma signSqOne {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) (hev : Even (Module.finrank K V)) :
     (Q.orthogonalSign.intVal : ℝ) ^ 2 = 1 := by
   have := mt (orthogonalSign_eq_zero_iff (Q := Q)).mp (Nat.not_odd_iff_even.mpr hev)
   exact_mod_cast (by cases h : Q.orthogonalSign <;> simp [h] at this ⊢ : _ = (1 : ℤ))
+
 private lemma omegaEvenAlg {q σ : ℝ} (hq : q ≠ 0) (hσ : σ ^ 2 = 1) (m k : ℕ) (W : ℝ)
     (hd1 : 1 + σ * q⁻¹ ^ (m + 1) ≠ 0) (hd2 : 1 + σ * q⁻¹ ^ m ≠ 0) :
     (q ^ (2 * m + 1) + σ * (q - 1) * q ^ m - 1) * q ^ (2 * m) *
@@ -379,6 +398,7 @@ private lemma omegaEvenAlg {q σ : ℝ} (hq : q ≠ 0) (hσ : σ ^ 2 = 1) (m k :
     show (q ^ 2)⁻¹ ^ (m + 1) = ((q * A) ^ 2)⁻¹ by
       dsimp [A]; rw [inv_pow, ← pow_mul, mul_comm 2, pow_mul, ← pow_succ'], hq1, hq0m]
   field_simp [hq, hA, hAs, hqAs]; ring_nf; rw [hσ]; ring
+
 private lemma omegaOddAlg {q : ℝ} (hq : q ≠ 0) (m k : ℕ) (W : ℝ) :
     (q ^ (2 * m + 2) - 1) * q ^ (2 * m + 1) * (2 * q ^ k * W) =
       2 * q ^ (k + (4 * m + 3)) * (W * (1 - (q ^ 2)⁻¹ ^ (m + 1))) := by
@@ -389,6 +409,7 @@ private lemma omegaOddAlg {q : ℝ} (hq : q ≠ 0) (m k : ℕ) (W : ℝ) :
       dsimp [A]; rw [pow_add, pow_add, show 4 * m = m * 4 by ring, pow_mul]; ring,
     show (q ^ 2)⁻¹ ^ (m + 1) = (q ^ 2 * A ^ 2)⁻¹ by
       rw [inv_pow, ← pow_mul, show 2 * (m + 1) = 2 * m + 2 by omega, h1]]; field_simp [hq, hA]
+
 private lemma cardO_step {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate) {v₀ w₀ : V}
     (hv₀ : v₀ ≠ 0) (hQv₀ : Q v₀ = 0) (hw₀ : Q w₀ = 0) (hvw₀ : Q.polarBilin v₀ w₀ = 1) :
@@ -476,6 +497,7 @@ private lemma cardO_step {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Mo
           ((congrArg e.symm h1).trans (e.symm_apply_apply ⟨g.1, hm g⟩))
       right_inv k := congrArg Prod.snd (e.apply_symm_apply (1, k)) }
   rw [← hOS, hS_card, Nat.card_congr eStab]
+
 private lemma cardO_aux {K : Type*} [Field K] [Finite K] (d : ℕ) :
     ∀ {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V},
       Q.polarBilin.Nondegenerate → Module.finrank K V = d →
@@ -549,6 +571,7 @@ private lemma cardO_aux {K : Type*} [Field K] [Finite K] (d : ℕ) :
         show 2 * (2 * m + 1) + 1 = 4 * m + 3 by omega]
       simp only [OrthogonalSign.intVal_zero, Int.cast_zero, zero_mul, add_zero, div_one]
       exact omegaOddAlg hq0 m _ _
+
 /-- **Order of the finite orthogonal group** (`[E:SpOord]`): for any finite-dimensional
 polar-nondegenerate quadratic space `(V, Q)` over a finite field `K`,
 `|O(Q)| = 2 * q^{\binom{d}{2}} * ω_{\lfloor d/2 \rfloor}(q^2) / (1 + σ q^{-\lfloor d/2 \rfloor})`
@@ -562,6 +585,7 @@ theorem natCard_orthogonalSubgroup_omegaProd {K V : Type*} [Field K] [Finite K]
         (1 + (Q.orthogonalSign.intVal : ℝ) *
           (Nat.card K : ℝ)⁻¹ ^ (Module.finrank K V / 2)) :=
   cardO_aux (Module.finrank K V) hQ rfl
+
 private lemma exMemProd {K V V₁ V₂ : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂] [Module K V₂]
     {Q : QuadraticForm K V} {Q₁ : QuadraticForm K V₁} {Q₂ : QuadraticForm K V₂}
@@ -575,6 +599,7 @@ private lemma exMemProd {K V V₁ V₂ : Type*} [Field K] [AddCommGroup V] [Modu
   exact ⟨_, mem_orthogonalNondegenerateSubspaces_iff.mpr
     ⟨e₁.toLinearEquiv.finrank_eq.symm.trans hdim₁,
       polarBilin_nondegenerate_of_equiv hQ₁ e₁, (orthogonalSign_congr e₁).symm.trans hsig₁⟩⟩
+
 private lemma polarNdProd {K V₁ V₂ : Type*} [Field K] [AddCommGroup V₁] [Module K V₁]
     [AddCommGroup V₂] [Module K V₂] {Q₁ : QuadraticForm K V₁} {Q₂ : QuadraticForm K V₂}
     (h₁ : Q₁.polarBilin.Nondegenerate) (h₂ : Q₂.polarBilin.Nondegenerate) :
@@ -583,6 +608,7 @@ private lemma polarNdProd {K V₁ V₂ : Type*} [Field K] [AddCommGroup V₁] [M
     (QuadraticMap.isSymm_polarBilin _).isRefl).mpr fun x hx ↦ Prod.ext
     (h₁.1 x.1 fun y ↦ by simpa [QuadraticMap.polar, QuadraticMap.prod_apply] using hx (y, 0))
     (h₂.1 x.2 fun y ↦ by simpa [QuadraticMap.polar, QuadraticMap.prod_apply] using hx (0, y))
+
 /-- **Existence of nondegenerate `e`-subspaces of sign `σ`**: over a finite field `K`,
 `orthogonalNondegenerateSubspaces Q e σ` is nonempty whenever `Even e`, `e ≤ dim V`, `σ ≠ .zero`,
 `e = 0 → σ = .plus`, and `e = dim V → σ = Q.orthogonalSign`. -/
@@ -641,6 +667,7 @@ theorem exists_mem_orthogonalNondegenerateSubspaces {K V : Type*} [Field K] [Fin
     rw [formClass_prod Q₁ hQ₁_r Q₂ hQ₂_r, RegularFormClass.discr_add,
       discr_formClass_weightedSumSquares w hQ₂_r, hw, squareClass_toMul_out s]
     dsimp only [s]; abel
+
 /-- Orbit-stabilizer identity for `orthogonalNondegenerateSubspaces Q e σ` (even `e`):
 `|\mathcal{O}_{e,\sigma}(V)| \cdot |O(Q|_U)| \cdot |O(Q|_{U^\perp})| = |O(Q)|`. -/
 theorem natCard_orthogonalNondegenerateSubspaces_mul_stabilizer {K V : Type*} [Field K]
@@ -663,6 +690,7 @@ theorem natCard_orthogonalNondegenerateSubspaces_mul_stabilizer {K V : Type*} [F
     (orthogonalStabilizerMulEquiv Q
       (restrict_polarBilin_nondegenerate_of_mem_orthogonalNondegenerateSubspaces hU)).toEquiv,
     Nat.card_prod]
+
 /-- **Exact count of nondegenerate `e`-subspaces of sign `σ` (`[prop:pA(c)]`)**: for even `e ≤ d`
 and `σ ∈ {.plus, .minus}` (`σ ≠ .zero`),
 `|\mathcal{O}_{e,\sigma}(V)| = q^{e(d-e)} \frac{(1 + \sigma q^{-e/2})(1 + \epsilon \sigma

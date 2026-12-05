@@ -65,8 +65,11 @@ $w_\circ^\infty(i) = 1 - i$. -/
   right_inv i := by dsimp; omega
 
 @[simp, grind =] lemma w0Inf_apply (i : ℤ) : w0Inf i = 1 - i := rfl
+
 @[simp] lemma w0Inf_symm : w0Inf.symm = w0Inf := rfl
+
 @[simp] lemma w0Inf_inv : w0Inf⁻¹ = w0Inf := rfl
+
 @[simp] lemma w0Inf_mul_self : w0Inf * w0Inf = 1 := by ext i; simp [Equiv.Perm.mul_apply]
 
 /-- The involution $w_\circ^\infty$ does not belong to $\mathcal{S}_{\mathbb{Z}}$. -/
@@ -86,7 +89,9 @@ $\omega(w)(i) = 1 - w(1 - i)$. -/
 
 @[simp, grind =] lemma omegaPerm_apply (w : Equiv.Perm ℤ) (i : ℤ) :
     omegaPerm w i = 1 - w (1 - i) := rfl
+
 @[simp] lemma omegaPerm_symm : omegaPerm.symm = omegaPerm := rfl
+
 @[simp] lemma omegaPerm_omegaPerm (w : Equiv.Perm ℤ) : omegaPerm (omegaPerm w) = w :=
   omegaPerm.left_inv w
 
@@ -104,9 +109,12 @@ given by conjugation by $w_\circ^\infty$. -/
   map_mul' u v := Subtype.ext (omegaPerm.map_mul u.1 v.1)
 
 @[simp, grind =] lemma omega_coe (w : symmZ) : (omega w : Equiv.Perm ℤ) = omegaPerm w.1 := rfl
+
 @[simp, grind =] lemma omega_apply (w : symmZ) (i : ℤ) :
     (omega w : Equiv.Perm ℤ) i = 1 - w.1 (1 - i) := rfl
+
 @[simp] lemma omega_symm : omega.symm = omega := rfl
+
 @[simp] lemma omega_omega (w : symmZ) : omega (omega w) = w := omega.left_inv w
 
 @[simp]

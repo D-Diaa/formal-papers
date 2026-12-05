@@ -58,11 +58,13 @@ noncomputable def mapRingHom (f : R →+* S) :
   let _ : Algebra R (leavittPathAlgebra S E) := Algebra.compHom (leavittPathAlgebra S E) f
   change lift R (canonicalCKFamily S E) (vertex R v) = _
   rw [lift_vertex, canonicalCKFamily_vertex]
+
 @[simp, grind =] theorem mapRingHom_realArrow (f : R →+* S) {u v : E} (e : u ⟶ v) :
     mapRingHom E f (realArrow R e) = realArrow S e := by
   let _ : Algebra R (leavittPathAlgebra S E) := Algebra.compHom (leavittPathAlgebra S E) f
   change lift R (canonicalCKFamily S E) (realArrow R e) = _
   rw [lift_realArrow, canonicalCKFamily_realArrow]
+
 @[simp, grind =] theorem mapRingHom_ghostArrow (f : R →+* S) {u v : E} (e : u ⟶ v) :
     mapRingHom E f (ghostArrow R e) = ghostArrow S e := by
   let _ : Algebra R (leavittPathAlgebra S E) := Algebra.compHom (leavittPathAlgebra S E) f
@@ -109,6 +111,7 @@ noncomputable def mapRingHom (f : R →+* S) :
       algebraMap S (leavittPathAlgebra S E) (f r) := by
   let _ : Algebra R (leavittPathAlgebra S E) := Algebra.compHom (leavittPathAlgebra S E) f
   exact (mapRingHomAux E f).commutes r
+
 /-- Semilinearity of `mapRingHom E f` with respect to scalar multiplication by `R`. -/
 theorem mapRingHom_smul (f : R →+* S) (r : R) (z : leavittPathAlgebra R E) :
     mapRingHom E f (r • z) = f r • mapRingHom E f z := by
@@ -135,6 +138,7 @@ theorem mapRingHom_unique (f : R →+* S) (ψ : leavittPathAlgebra R E →+* lea
 @[simp] theorem mapRingHom_id :
     mapRingHom E (RingHom.id R) = RingHom.id (leavittPathAlgebra R E) := by
   apply PathAlgebra.ringHom_ext_of_surjective (mk R E) (mk_surjective R E) <;> intro _ <;> simp
+
 /-- Composition functoriality of `mapRingHom`. -/
 @[simp] theorem mapRingHom_comp {T : Type*} [CommRing T] (g : S →+* T) (f : R →+* S) :
     mapRingHom E (g.comp f) = (mapRingHom E g).comp (mapRingHom E f) := by
@@ -150,6 +154,7 @@ noncomputable def mapRingEquiv (e : R ≃+* S) :
 @[simp] theorem mapRingEquiv_apply (e : R ≃+* S) (z : leavittPathAlgebra R E) :
     mapRingEquiv E e z = mapRingHom E e.toRingHom z := by
   rw [mapRingEquiv, RingEquiv.ofRingHom_apply]
+
 @[simp] theorem mapRingEquiv_symm (e : R ≃+* S) :
     (mapRingEquiv E e).symm = mapRingEquiv E e.symm := by
   ext z; rw [mapRingEquiv_apply, mapRingEquiv, RingEquiv.ofRingHom_symm_apply]
@@ -165,6 +170,7 @@ variable (R : Type w) (S : Type z) (E : Type u)
 
 private noncomputable instance : Algebra R (leavittPathAlgebra S E) :=
   Algebra.compHom (leavittPathAlgebra S E) (algebraMap R S)
+
 private instance : IsScalarTower R S (leavittPathAlgebra S E) := IsScalarTower.of_algebraMap_eq' rfl
 
 private noncomputable def coeffAlgHom : leavittPathAlgebra R E →ₐ[R] leavittPathAlgebra S E where
@@ -205,19 +211,24 @@ noncomputable def scalarExtensionEquiv :
 @[simp] theorem scalarExtensionEquiv_tmul (s : S) (z : leavittPathAlgebra R E) :
     scalarExtensionEquiv R S E (s ⊗ₜ[R] z) = s • mapRingHom E (algebraMap R S) z := by
   rw [scalarExtensionEquiv, AlgEquiv.ofAlgHom_apply, scalarExtForward, AlgHom.liftEquiv_tmul]; rfl
+
 @[simp] theorem scalarExtensionEquiv_symm_vertex (v : E) :
     (scalarExtensionEquiv R S E).symm (vertex S v) = 1 ⊗ₜ[R] vertex R v := by
   rw [scalarExtensionEquiv, AlgEquiv.ofAlgHom_symm_apply]; simp [scalarExtInverse]
+
 @[simp] theorem scalarExtensionEquiv_symm_realArrow {u v : E} (e : u ⟶ v) :
     (scalarExtensionEquiv R S E).symm (realArrow S e) = 1 ⊗ₜ[R] realArrow R e := by
   rw [scalarExtensionEquiv, AlgEquiv.ofAlgHom_symm_apply]; simp [scalarExtInverse]
+
 @[simp] theorem scalarExtensionEquiv_symm_ghostArrow {u v : E} (e : u ⟶ v) :
     (scalarExtensionEquiv R S E).symm (ghostArrow S e) = 1 ⊗ₜ[R] ghostArrow R e := by
   rw [scalarExtensionEquiv, AlgEquiv.ofAlgHom_symm_apply]; simp [scalarExtInverse]
+
 @[simp] theorem scalarExtensionEquiv_symm_mapRingHom (z : leavittPathAlgebra R E) :
     (scalarExtensionEquiv R S E).symm (mapRingHom E (algebraMap R S) z) = 1 ⊗ₜ[R] z := by
   apply (scalarExtensionEquiv R S E).injective
   rw [AlgEquiv.apply_symm_apply, scalarExtensionEquiv_tmul, one_smul]
+
 @[simp] theorem scalarExtensionEquiv_symm_mk_ofPath (p : Quiver.TotalPath (Symmetrify E)) :
     (scalarExtensionEquiv R S E).symm (mk S E (ofPath p)) = 1 ⊗ₜ[R] mk R E (ofPath p) := by
   rw [← mapRingHom_mk_ofPath E (algebraMap R S) p, scalarExtensionEquiv_symm_mapRingHom]

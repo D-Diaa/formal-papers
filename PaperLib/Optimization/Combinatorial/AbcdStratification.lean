@@ -127,8 +127,11 @@ theorem rank_def (t : AbcdTier) :
   cases t <;> rfl
 
 @[simp] theorem rank_tierA : tierA.rank = 0 := by rfl
+
 @[simp] theorem rank_tierB : tierB.rank = 1 := by rfl
+
 @[simp] theorem rank_tierC : tierC.rank = 2 := by rfl
+
 @[simp] theorem rank_tierD : tierD.rank = 3 := by rfl
 
 /-- Inverse map from `Fin 4` to `AbcdTier`. -/
@@ -145,10 +148,15 @@ theorem ofRank_def (i : Fin 4) :
   fin_cases i <;> rfl
 
 @[simp] theorem ofRank_zero : ofRank 0 = .tierA := by rfl
+
 @[simp] theorem ofRank_one : ofRank 1 = .tierB := by rfl
+
 @[simp] theorem ofRank_two : ofRank 2 = .tierC := by rfl
+
 @[simp] theorem ofRank_three : ofRank 3 = .tierD := by rfl
+
 @[simp] theorem ofRank_rank (t : AbcdTier) : ofRank t.rank = t := by cases t <;> rfl
+
 @[simp] theorem rank_ofRank (i : Fin 4) : (ofRank i).rank = i := by fin_cases i <;> rfl
 
 /-- `AbcdTier.rank` is injective. -/
@@ -166,6 +174,7 @@ theorem equivFinFour_def :
     equivFinFour = ⟨rank, ofRank, ofRank_rank, rank_ofRank⟩ := by rfl
 
 @[simp] theorem equivFinFour_apply (t : AbcdTier) : equivFinFour t = t.rank := by rfl
+
 @[simp] theorem equivFinFour_symm_apply (i : Fin 4) : equivFinFour.symm i = ofRank i := by rfl
 
 /-- Finite enumeration of the four ABCD tiers. -/
@@ -187,13 +196,20 @@ theorem le_iff_rank_le (a b : AbcdTier) : a ≤ b ↔ a.rank ≤ b.rank := by rf
 theorem lt_iff_rank_lt (a b : AbcdTier) : a < b ↔ a.rank < b.rank := by rfl
 
 @[simp] theorem tierA_lt_tierB : tierA < tierB := by decide
+
 @[simp] theorem tierB_lt_tierC : tierB < tierC := by decide
+
 @[simp] theorem tierC_lt_tierD : tierC < tierD := by decide
+
 @[simp] theorem tierA_lt_tierC : tierA < tierC := by decide
+
 @[simp] theorem tierA_lt_tierD : tierA < tierD := by decide
+
 @[simp] theorem tierB_lt_tierD : tierB < tierD := by decide
+
 @[simp] theorem tierA_le (t : AbcdTier) : tierA ≤ t :=
   (le_iff_rank_le tierA t).mpr (Fin.zero_le t.rank)
+
 @[simp] theorem le_tierD (t : AbcdTier) : t ≤ tierD :=
   (le_iff_rank_le t tierD).mpr (Fin.le_last t.rank)
 

@@ -56,18 +56,24 @@ variable {R : Type*} [Semiring R]
 
 theorem momentFunctional_def (μ : ℕ → R) :
     momentFunctional μ = lsum fun i ↦ LinearMap.mulRight R (μ i) := rfl
+
 theorem momentFunctional_apply (μ : ℕ → R) (p : R[X]) :
     momentFunctional μ p = ∑ i ∈ p.support, p.coeff i * μ i := rfl
+
 @[simp, grind =] theorem momentFunctional_monomial (μ : ℕ → R) (n : ℕ) (c : R) :
     momentFunctional μ (monomial n c) = c * μ n := by
   simp [momentFunctional_def, sum_monomial_index]
+
 @[simp, grind =] theorem momentFunctional_C (μ : ℕ → R) (c : R) :
     momentFunctional μ (C c) = c * μ 0 := by rw [← monomial_zero_left, momentFunctional_monomial]
+
 @[simp, grind =] theorem momentFunctional_one (μ : ℕ → R) : momentFunctional μ 1 = μ 0 := by
   rw [← C_1, momentFunctional_C, one_mul]
+
 @[simp, grind =] theorem momentFunctional_X_pow (μ : ℕ → R) (n : ℕ) :
     momentFunctional μ (X ^ n) = μ n := by
   rw [← monomial_one_right_eq_X_pow, momentFunctional_monomial, one_mul]
+
 @[simp, grind =] theorem momentFunctional_X (μ : ℕ → R) : momentFunctional μ X = μ 1 := by
   simpa using momentFunctional_X_pow μ 1
 
@@ -92,10 +98,13 @@ theorem linearMap_ext_X_pow {L₁ L₂ : R[X] →ₗ[R] R} : L₁ = L₂ ↔ ∀
 
 theorem hankelMatrix_def (L : R[X] →ₗ[R] R) (n : ℕ) :
     hankelMatrix L n = Matrix.of fun i j : Fin n ↦ L (X ^ ((i : ℕ) + (j : ℕ))) := rfl
+
 @[simp, grind =] theorem hankelMatrix_apply (L : R[X] →ₗ[R] R) (n : ℕ) (i j : Fin n) :
     hankelMatrix L n i j = L (X ^ ((i : ℕ) + (j : ℕ))) := rfl
+
 @[simp] theorem transpose_hankelMatrix (L : R[X] →ₗ[R] R) (n : ℕ) :
     (hankelMatrix L n)ᵀ = hankelMatrix L n := by ext i j; simp [add_comm]
+
 theorem isSymm_hankelMatrix (L : R[X] →ₗ[R] R) (n : ℕ) : (hankelMatrix L n).IsSymm :=
   transpose_hankelMatrix L n
 
@@ -110,13 +119,16 @@ Hankel moment matrix `hankelMatrix L n` has nonzero determinant. -/
 
 theorem isQuasiDefinite_def (L : R[X] →ₗ[R] R) :
     IsQuasiDefinite L = ∀ n : ℕ, (hankelMatrix L n).det ≠ 0 := rfl
+
 @[grind =] theorem isQuasiDefinite_iff {L : R[X] →ₗ[R] R} :
     IsQuasiDefinite L ↔ ∀ n : ℕ, (hankelMatrix L n).det ≠ 0 := Iff.rfl
 
 theorem IsQuasiDefinite.det_ne_zero {L : R[X] →ₗ[R] R} (hL : IsQuasiDefinite L) (n : ℕ) :
     (hankelMatrix L n).det ≠ 0 := hL n
+
 theorem IsQuasiDefinite.apply_one_ne_zero {L : R[X] →ₗ[R] R} (hL : IsQuasiDefinite L) : L 1 ≠ 0 :=
   by simpa [Matrix.det_unique] using hL.det_ne_zero 1
+
 theorem IsQuasiDefinite.ne_zero {L : R[X] →ₗ[R] R} (hL : IsQuasiDefinite L) :
     L ≠ 0 := fun h0 ↦ hL.apply_one_ne_zero (by simp [h0])
 
@@ -138,24 +150,31 @@ nonzero of degree `i`, `L (P i * P j) = 0` for `i ≠ j`, and `L (P i ^ 2) ≠ 0
 theorem isOrthogonalFamily_def (L : R[X] →ₗ[R] R) (P : ℕ → R[X]) :
     IsOrthogonalFamily L P = ((∀ i, (P i).natDegree = i ∧ P i ≠ 0) ∧
       (∀ i j, i ≠ j → L (P i * P j) = 0) ∧ ∀ i, L (P i ^ 2) ≠ 0) := rfl
+
 @[grind =] theorem isOrthogonalFamily_iff {L : R[X] →ₗ[R] R} {P : ℕ → R[X]} :
     IsOrthogonalFamily L P ↔ (∀ i, (P i).natDegree = i ∧ P i ≠ 0) ∧
       (∀ i j, i ≠ j → L (P i * P j) = 0) ∧ ∀ i, L (P i ^ 2) ≠ 0 := Iff.rfl
 
 theorem IsOrthogonalFamily.natDegree_eq {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) (i : ℕ) : (P i).natDegree = i := (hP.1 i).1
+
 theorem IsOrthogonalFamily.ne_zero {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) (i : ℕ) : P i ≠ 0 := (hP.1 i).2
+
 theorem IsOrthogonalFamily.degree_eq {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) (i : ℕ) : (P i).degree = i :=
   (degree_eq_natDegree (hP.ne_zero i)).trans (congrArg Nat.cast (hP.natDegree_eq i))
+
 theorem IsOrthogonalFamily.leadingCoeff_ne_zero {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) (i : ℕ) : (P i).leadingCoeff ≠ 0 :=
   Polynomial.leadingCoeff_ne_zero.mpr (hP.ne_zero i)
+
 theorem IsOrthogonalFamily.apply_mul_eq_zero {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) {i j : ℕ} (hij : i ≠ j) : L (P i * P j) = 0 := hP.2.1 i j hij
+
 theorem IsOrthogonalFamily.apply_sq_ne_zero {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) (i : ℕ) : L (P i ^ 2) ≠ 0 := hP.2.2 i
+
 theorem IsOrthogonalFamily.smul_functional [NoZeroDivisors R] {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) {c : R} (hc : c ≠ 0) : IsOrthogonalFamily (c • L) P :=
   ⟨hP.1, fun _ _ hij ↦ by simp [hP.apply_mul_eq_zero hij],
@@ -168,9 +187,11 @@ theorem IsOrthogonalFamily.smul_functional [NoZeroDivisors R] {L : R[X] →ₗ[R
 theorem isOrthogonalPrefix_def (L : R[X] →ₗ[R] R) (P : ℕ → R[X]) (n : ℕ) :
     IsOrthogonalPrefix L P n = ((∀ i < n, (P i).natDegree = i ∧ P i ≠ 0) ∧
       ∀ i < n, ∀ j < n, i ≠ j → L (P i * P j) = 0) := rfl
+
 @[grind =] theorem isOrthogonalPrefix_iff {L : R[X] →ₗ[R] R} {P : ℕ → R[X]} {n : ℕ} :
     IsOrthogonalPrefix L P n ↔ (∀ i < n, (P i).natDegree = i ∧ P i ≠ 0) ∧
       ∀ i < n, ∀ j < n, i ≠ j → L (P i * P j) = 0 := Iff.rfl
+
 theorem IsOrthogonalFamily.isOrthogonalPrefix {L : R[X] →ₗ[R] R} {P : ℕ → R[X]}
     (hP : IsOrthogonalFamily L P) (n : ℕ) : IsOrthogonalPrefix L P n :=
   ⟨fun i _ ↦ hP.1 i, fun _ _ _ _ hij ↦ hP.apply_mul_eq_zero hij⟩
@@ -181,6 +202,7 @@ theorem IsOrthogonalFamily.isOrthogonalPrefix {L : R[X] →ₗ[R] R} {P : ℕ �
 
 theorem coeffPrefixMatrix_def (P : ℕ → R[X]) (n : ℕ) :
     coeffPrefixMatrix P n = Matrix.of fun i j : Fin n ↦ (P i).coeff j := rfl
+
 @[simp, grind =] theorem coeffPrefixMatrix_apply (P : ℕ → R[X]) (n : ℕ) (i j : Fin n) :
     coeffPrefixMatrix P n i j = (P i).coeff j := rfl
 
@@ -336,14 +358,18 @@ variable {R : Type*} [CommRing R]
 @[expose] def evalAtInf : R[X] →ₐ[R] LaurentSeries R := aeval (HahnSeries.single (-1 : ℤ) (1 : R))
 
 theorem evalAtInf_def : (evalAtInf (R := R)) = aeval (HahnSeries.single (-1 : ℤ) (1 : R)) := rfl
+
 @[simp, grind =] theorem evalAtInf_X : evalAtInf (X : R[X]) = HahnSeries.single (-1 : ℤ) (1 : R) :=
   aeval_X _
+
 @[simp, grind =] theorem evalAtInf_C (c : R) : evalAtInf (C c) = HahnSeries.C c := by
   rw [evalAtInf_def, aeval_C, HahnSeries.algebraMap_apply',
     PowerSeries.algebraMap_eq, HahnSeries.ofPowerSeries_C]
+
 @[simp, grind =] theorem evalAtInf_X_pow (n : ℕ) :
     evalAtInf (X ^ n : R[X]) = HahnSeries.single (-(n : ℤ)) (1 : R) := by
   rw [map_pow, evalAtInf_X, HahnSeries.single_pow, one_pow, nsmul_eq_mul, mul_neg_one]
+
 @[simp, grind =] theorem evalAtInf_monomial (n : ℕ) (c : R) :
     evalAtInf (monomial n c) = HahnSeries.single (-(n : ℤ)) c := by
   rw [← C_mul_X_pow_eq_monomial, map_mul, evalAtInf_C, evalAtInf_X_pow,
@@ -354,8 +380,10 @@ theorem evalAtInf_def : (evalAtInf (R := R)) = aeval (HahnSeries.single (-1 : �
 
 theorem seriesFunctional_def (g : R⟦X⟧) :
     seriesFunctional g = momentFunctional fun n ↦ g.coeff n := rfl
+
 @[simp, grind =] theorem seriesFunctional_X_pow (g : R⟦X⟧) (n : ℕ) :
     seriesFunctional g (X ^ n) = g.coeff n := momentFunctional_X_pow _ n
+
 @[simp, grind =] theorem seriesFunctional_C (g : R⟦X⟧) (c : R) :
     seriesFunctional g (C c) = c * g.coeff 0 := momentFunctional_C _ c
 
@@ -366,10 +394,13 @@ to `Ω.coeff n = [u^0] (Ω(u) u^{-n}) = Res_{u=0} Ω(u) u^{-n} du/u`. -/
 
 theorem residueFunctional_def (Ω : LaurentSeries R) :
     residueFunctional Ω = momentFunctional fun n ↦ Ω.coeff (n : ℤ) := rfl
+
 @[simp, grind =] theorem residueFunctional_X_pow (Ω : LaurentSeries R) (n : ℕ) :
     residueFunctional Ω (X ^ n) = Ω.coeff (n : ℤ) := momentFunctional_X_pow _ n
+
 @[simp, grind =] theorem residueFunctional_C (Ω : LaurentSeries R) (c : R) :
     residueFunctional Ω (C c) = c * Ω.coeff 0 := momentFunctional_C _ c
+
 @[simp, grind =] theorem residueFunctional_ofPowerSeries (g : R⟦X⟧) :
     residueFunctional (g : LaurentSeries R) = seriesFunctional g := by
   rw [linearMap_ext_X_pow]; intro n; simp [HahnSeries.ofPowerSeries_apply_coeff]
@@ -459,9 +490,12 @@ theorem monicThreeTerm_def (α β : ℕ → R) (n : ℕ) :
       | m + 2 =>
           (X - C (α (m + 1))) * monicThreeTerm α β (m + 1) - C (β (m + 1)) * monicThreeTerm α β m :=
   match n with | 0 => rfl | 1 => rfl | _ + 2 => rfl
+
 @[simp, grind =] theorem monicThreeTerm_zero (α β : ℕ → R) : monicThreeTerm α β 0 = 1 := rfl
+
 @[simp, grind =] theorem monicThreeTerm_one (α β : ℕ → R) : monicThreeTerm α β 1 = X - C (α 0) :=
   rfl
+
 @[simp, grind =] theorem monicThreeTerm_add_two (α β : ℕ → R) (n : ℕ) :
     monicThreeTerm α β (n + 2) =
       (X - C (α (n + 1))) * monicThreeTerm α β (n + 1) - C (β (n + 1)) * monicThreeTerm α β n := rfl
@@ -484,6 +518,7 @@ private theorem monic_and_natDegree_monicThreeTerm [Nontrivial R] (α β : ℕ �
 /-- Every polynomial in `monicThreeTerm α β` is monic. -/
 theorem monic_monicThreeTerm (α β : ℕ → R) (n : ℕ) : (monicThreeTerm α β n).Monic := by
   nontriviality R; exact (monic_and_natDegree_monicThreeTerm α β n).1
+
 /-- Exact `natDegree` of `monicThreeTerm α β n` over a nontrivial commutative ring. -/
 @[simp, grind =] theorem natDegree_monicThreeTerm [Nontrivial R] (α β : ℕ → R) (n : ℕ) :
     (monicThreeTerm α β n).natDegree = n := (monic_and_natDegree_monicThreeTerm α β n).2

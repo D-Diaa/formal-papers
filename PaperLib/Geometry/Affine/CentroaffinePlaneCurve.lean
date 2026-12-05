@@ -211,10 +211,13 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- The *centro-equiaffine speed* $[C, C_p] := \omega(C(p), C'(p))$ at parameter $p$. -/
 noncomputable def centroEquiaffineSpeed (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) : ℝ :=
   ω ![C p, deriv C p]
+
 lemma centroEquiaffineSpeed_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
     centroEquiaffineSpeed ω C = fun p ↦ ω ![C p, deriv C p] := by rfl
+
 @[grind =] lemma centroEquiaffineSpeed_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     centroEquiaffineSpeed ω C p = ω ![C p, deriv C p] := by rfl
+
 @[simp] lemma centroEquiaffineSpeed_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (p : ℝ) :
     centroEquiaffineSpeed ω (fun _ ↦ c) p = 0 := by
   rw [centroEquiaffineSpeed_apply, deriv_const]; simpa using alt_smul_right ω 0 c c
@@ -223,12 +226,16 @@ lemma centroEquiaffineSpeed_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ →
 $\omega(C(p), C'(p)) \neq 0$. -/
 def IsStarShapedAt (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) : Prop :=
   ContDiffAt ℝ 2 C p ∧ centroEquiaffineSpeed ω C p ≠ 0
+
 lemma isStarShapedAt_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     IsStarShapedAt ω C p = (ContDiffAt ℝ 2 C p ∧ centroEquiaffineSpeed ω C p ≠ 0) := by rfl
+
 @[simp, grind =] lemma isStarShapedAt_iff {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ} :
     IsStarShapedAt ω C p ↔ ContDiffAt ℝ 2 C p ∧ centroEquiaffineSpeed ω C p ≠ 0 := by rfl
+
 lemma IsStarShapedAt.contDiffAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ}
     (h : IsStarShapedAt ω C p) : ContDiffAt ℝ 2 C p := h.1
+
 lemma IsStarShapedAt.centroEquiaffineSpeed_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ}
     (h : IsStarShapedAt ω C p) : centroEquiaffineSpeed ω C p ≠ 0 := h.2
 
@@ -236,21 +243,28 @@ lemma IsStarShapedAt.centroEquiaffineSpeed_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ
 $\omega(C(p), C'(p)) \neq 0$ and $\omega(C'(p), C''(p)) \neq 0$. -/
 def IsRegularCentroaffineAt (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) : Prop :=
   ContDiffAt ℝ 3 C p ∧ centroEquiaffineSpeed ω C p ≠ 0 ∧ affineWronskian ω C p ≠ 0
+
 lemma isRegularCentroaffineAt_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     IsRegularCentroaffineAt ω C p =
       (ContDiffAt ℝ 3 C p ∧ centroEquiaffineSpeed ω C p ≠ 0 ∧ affineWronskian ω C p ≠ 0) := by
   rfl
+
 @[simp, grind =] lemma isRegularCentroaffineAt_iff {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ} :
     IsRegularCentroaffineAt ω C p ↔
       ContDiffAt ℝ 3 C p ∧ centroEquiaffineSpeed ω C p ≠ 0 ∧ affineWronskian ω C p ≠ 0 := by rfl
+
 lemma IsRegularCentroaffineAt.contDiffAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ}
     (h : IsRegularCentroaffineAt ω C p) : ContDiffAt ℝ 3 C p := h.1
+
 lemma IsRegularCentroaffineAt.centroEquiaffineSpeed_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {p : ℝ} (h : IsRegularCentroaffineAt ω C p) : centroEquiaffineSpeed ω C p ≠ 0 := h.2.1
+
 lemma IsRegularCentroaffineAt.affineWronskian_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {p : ℝ} (h : IsRegularCentroaffineAt ω C p) : affineWronskian ω C p ≠ 0 := h.2.2
+
 lemma IsRegularCentroaffineAt.isStarShapedAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ}
     (h : IsRegularCentroaffineAt ω C p) : IsStarShapedAt ω C p := ⟨h.1.of_le (by norm_num), h.2.1⟩
+
 lemma IsRegularCentroaffineAt.isNonInflectionalAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {p : ℝ}
     (h : IsRegularCentroaffineAt ω C p) : IsNonInflectionalAt ω C p :=
   isNonInflectionalAt_iff.mpr ⟨h.1.of_le (by norm_num), h.2.2⟩
@@ -259,21 +273,27 @@ lemma IsRegularCentroaffineAt.isNonInflectionalAt {ω : V [⋀^Fin 2]→ₗ[ℝ]
 $C$ is $C^2$ and $\omega(C(\sigma), C'(\sigma)) = 1$ at every $\sigma \in s$. -/
 def IsCentroEquiaffineArcLengthOn (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (s : Set ℝ) : Prop :=
   ∀ σ ∈ s, ContDiffAt ℝ 2 C σ ∧ centroEquiaffineSpeed ω C σ = 1
+
 lemma isCentroEquiaffineArcLengthOn_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (s : Set ℝ) :
     IsCentroEquiaffineArcLengthOn ω C s =
       (∀ σ ∈ s, ContDiffAt ℝ 2 C σ ∧ centroEquiaffineSpeed ω C σ = 1) := by rfl
+
 @[simp, grind =] lemma isCentroEquiaffineArcLengthOn_iff {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {s : Set ℝ} : IsCentroEquiaffineArcLengthOn ω C s ↔
       ∀ σ ∈ s, ContDiffAt ℝ 2 C σ ∧ centroEquiaffineSpeed ω C σ = 1 := by rfl
+
 lemma IsCentroEquiaffineArcLengthOn.contDiffAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {s : Set ℝ}
     (h : IsCentroEquiaffineArcLengthOn ω C s) {σ : ℝ} (hσ : σ ∈ s) : ContDiffAt ℝ 2 C σ :=
   (h σ hσ).1
+
 lemma IsCentroEquiaffineArcLengthOn.centroEquiaffineSpeed_eq_one {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ}
     {C : ℝ → V} {s : Set ℝ} (h : IsCentroEquiaffineArcLengthOn ω C s) {σ : ℝ} (hσ : σ ∈ s) :
     centroEquiaffineSpeed ω C σ = 1 := (h σ hσ).2
+
 lemma IsCentroEquiaffineArcLengthOn.mono {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {s s' : Set ℝ}
     (h : IsCentroEquiaffineArcLengthOn ω C s) (hss' : s' ⊆ s) :
     IsCentroEquiaffineArcLengthOn ω C s' := fun σ hσ ↦ h σ (hss' hσ)
+
 lemma IsCentroEquiaffineArcLengthOn.isStarShapedAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {s : Set ℝ} (h : IsCentroEquiaffineArcLengthOn ω C s) {σ : ℝ} (hσ : σ ∈ s) :
     IsStarShapedAt ω C σ := ⟨(h σ hσ).1, by rw [(h σ hσ).2]; exact one_ne_zero⟩
@@ -282,10 +302,13 @@ lemma IsCentroEquiaffineArcLengthOn.isStarShapedAt {ω : V [⋀^Fin 2]→ₗ[ℝ
 \omega(C'(\sigma), C''(\sigma))$. -/
 noncomputable def centroEquiaffineCurvature (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (σ : ℝ) : ℝ :=
   affineWronskian ω C σ
+
 lemma centroEquiaffineCurvature_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
     centroEquiaffineCurvature ω C = affineWronskian ω C := by rfl
+
 @[grind =] lemma centroEquiaffineCurvature_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (σ : ℝ) :
     centroEquiaffineCurvature ω C σ = affineWronskian ω C σ := by rfl
+
 @[simp] lemma centroEquiaffineCurvature_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (σ : ℝ) :
     centroEquiaffineCurvature ω (fun _ ↦ c) σ = 0 := by
   rw [centroEquiaffineCurvature_apply, affineWronskian_const]
@@ -294,6 +317,7 @@ lemma centroEquiaffineCurvature_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ
 \omega(C(p), C'(p))\,\mathrm{d}p$. -/
 noncomputable def centroEquiaffineArea (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (a b : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ p in a..b, centroEquiaffineSpeed ω C p
+
 lemma centroEquiaffineArea_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (a b : ℝ) :
     centroEquiaffineArea ω C a b =
       (1 / 2 : ℝ) * ∫ p in a..b, centroEquiaffineSpeed ω C p := by rfl
@@ -378,10 +402,13 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- The *centro-affine ratio* $W_\omega(C)(p) / [C, C'](p)$. -/
 noncomputable def centroaffineRatio (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) : ℝ :=
   affineWronskian ω C p / centroEquiaffineSpeed ω C p
+
 lemma centroaffineRatio_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
     centroaffineRatio ω C = fun p ↦ affineWronskian ω C p / centroEquiaffineSpeed ω C p := by rfl
+
 @[grind =] lemma centroaffineRatio_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     centroaffineRatio ω C p = affineWronskian ω C p / centroEquiaffineSpeed ω C p := by rfl
+
 @[simp] lemma centroaffineRatio_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (p : ℝ) :
     centroaffineRatio ω (fun _ ↦ c) p = 0 := by
   rw [centroaffineRatio_apply, affineWronskian_const, zero_div]
@@ -390,10 +417,13 @@ lemma centroaffineRatio_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) 
 [C, C'](p))$. -/
 noncomputable def centroaffineSign (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) : ℝ :=
   Real.sign (centroaffineRatio ω C p)
+
 lemma centroaffineSign_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
     centroaffineSign ω C = fun p ↦ Real.sign (centroaffineRatio ω C p) := by rfl
+
 @[grind =] lemma centroaffineSign_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     centroaffineSign ω C p = Real.sign (centroaffineRatio ω C p) := by rfl
+
 @[simp] lemma centroaffineSign_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (p : ℝ) :
     centroaffineSign ω (fun _ ↦ c) p = 0 := by
   rw [centroaffineSign_apply, centroaffineRatio_const, Real.sign_zero]
@@ -402,15 +432,20 @@ lemma centroaffineSign_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
 [C, C'](p) \rvert}$. -/
 noncomputable def centroaffineSpeed (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) : ℝ :=
   Real.sqrt |centroaffineRatio ω C p|
+
 lemma centroaffineSpeed_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
     centroaffineSpeed ω C = fun p ↦ Real.sqrt |centroaffineRatio ω C p| := by rfl
+
 @[grind =] lemma centroaffineSpeed_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     centroaffineSpeed ω C p = Real.sqrt |centroaffineRatio ω C p| := by rfl
+
 lemma centroaffineSpeed_nonneg (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     0 ≤ centroaffineSpeed ω C p := Real.sqrt_nonneg _
+
 @[simp] lemma centroaffineSpeed_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (p : ℝ) :
     centroaffineSpeed ω (fun _ ↦ c) p = 0 := by
   rw [centroaffineSpeed_apply, centroaffineRatio_const, abs_zero, Real.sqrt_zero]
+
 /-- At any regular centro-affine point, the centro-affine speed is strictly positive. -/
 theorem IsRegularCentroaffineAt.centroaffineSpeed_pos {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {p : ℝ} (h : IsRegularCentroaffineAt ω C p) : 0 < centroaffineSpeed ω C p := by
@@ -419,8 +454,10 @@ theorem IsRegularCentroaffineAt.centroaffineSpeed_pos {ω : V [⋀^Fin 2]→ₗ[
 /-- The *centro-affine arc length* $\int_a^b v_\omega(C)(p)\,\mathrm{d}p$. -/
 noncomputable def centroaffineArcLength (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (a b : ℝ) : ℝ :=
   ∫ p in a..b, centroaffineSpeed ω C p
+
 lemma centroaffineArcLength_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (a b : ℝ) :
     centroaffineArcLength ω C a b = ∫ p in a..b, centroaffineSpeed ω C p := by rfl
+
 lemma centroaffineArcLength_nonneg (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) {a b : ℝ} (hab : a ≤ b) :
     0 ≤ centroaffineArcLength ω C a b :=
   intervalIntegral.integral_nonneg hab fun p _ ↦ centroaffineSpeed_nonneg ω C p
@@ -435,37 +472,47 @@ is $C^3$, $[C, C'] \neq 0$, and $\lvert W_\omega(C) / [C, C'] \rvert = 1$ at eve
 -/
 def IsCentroaffineArcLengthOn (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (s : Set ℝ) : Prop :=
   ∀ ξ ∈ s, ContDiffAt ℝ 3 C ξ ∧ centroEquiaffineSpeed ω C ξ ≠ 0 ∧ |centroaffineRatio ω C ξ| = 1
+
 lemma isCentroaffineArcLengthOn_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (s : Set ℝ) :
     IsCentroaffineArcLengthOn ω C s = (∀ ξ ∈ s, ContDiffAt ℝ 3 C ξ ∧
       centroEquiaffineSpeed ω C ξ ≠ 0 ∧ |centroaffineRatio ω C ξ| = 1) := by rfl
+
 @[simp, grind =] lemma isCentroaffineArcLengthOn_iff {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {s : Set ℝ} : IsCentroaffineArcLengthOn ω C s ↔ ∀ ξ ∈ s, ContDiffAt ℝ 3 C ξ ∧
       centroEquiaffineSpeed ω C ξ ≠ 0 ∧ |centroaffineRatio ω C ξ| = 1 := by rfl
+
 lemma IsCentroaffineArcLengthOn.contDiffAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {s : Set ℝ}
     (h : IsCentroaffineArcLengthOn ω C s) {ξ : ℝ} (hξ : ξ ∈ s) : ContDiffAt ℝ 3 C ξ :=
   (h ξ hξ).1
+
 lemma IsCentroaffineArcLengthOn.centroEquiaffineSpeed_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ}
     {C : ℝ → V} {s : Set ℝ} (h : IsCentroaffineArcLengthOn ω C s) {ξ : ℝ} (hξ : ξ ∈ s) :
     centroEquiaffineSpeed ω C ξ ≠ 0 := (h ξ hξ).2.1
+
 lemma IsCentroaffineArcLengthOn.abs_centroaffineRatio_eq_one {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ}
     {C : ℝ → V} {s : Set ℝ} (h : IsCentroaffineArcLengthOn ω C s) {ξ : ℝ} (hξ : ξ ∈ s) :
     |centroaffineRatio ω C ξ| = 1 := (h ξ hξ).2.2
+
 lemma IsCentroaffineArcLengthOn.centroaffineSpeed_eq_one {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {s : Set ℝ} (h : IsCentroaffineArcLengthOn ω C s) {ξ : ℝ} (hξ : ξ ∈ s) :
     centroaffineSpeed ω C ξ = 1 := by
   rw [centroaffineSpeed_apply, h.abs_centroaffineRatio_eq_one hξ, Real.sqrt_one]
+
 lemma IsCentroaffineArcLengthOn.affineWronskian_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {s : Set ℝ} (h : IsCentroaffineArcLengthOn ω C s) {ξ : ℝ} (hξ : ξ ∈ s) :
     affineWronskian ω C ξ ≠ 0 := by
   have h1 := h.abs_centroaffineRatio_eq_one hξ
   intro hW; rw [centroaffineRatio_apply, hW, zero_div, abs_zero] at h1; exact zero_ne_one h1
+
 lemma IsCentroaffineArcLengthOn.isRegularCentroaffineAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V}
     {s : Set ℝ} (h : IsCentroaffineArcLengthOn ω C s) {ξ : ℝ} (hξ : ξ ∈ s) :
     IsRegularCentroaffineAt ω C ξ :=
   ⟨h.contDiffAt hξ, h.centroEquiaffineSpeed_ne_zero hξ, h.affineWronskian_ne_zero hξ⟩
+
 lemma IsCentroaffineArcLengthOn.mono {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {C : ℝ → V} {s s' : Set ℝ}
     (h : IsCentroaffineArcLengthOn ω C s) (hss' : s' ⊆ s) : IsCentroaffineArcLengthOn ω C s' :=
   fun ξ hξ ↦ h ξ (hss' hξ)
+
 /-- Along a centro-affine arc-length parametrization on `uIcc a b`, the centro-affine arc length
 equals `b - a`. -/
 theorem IsCentroaffineArcLengthOn.centroaffineArcLength_eq_sub {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ}
@@ -482,16 +529,19 @@ noncomputable def centroaffineCurvature (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C :
   (centroaffineSpeed ω C p)⁻¹ *
     ((3 / 2 : ℝ) * (ω ![C p, deriv (deriv C) p] / centroEquiaffineSpeed ω C p) -
       (1 / 2 : ℝ) * (ω ![deriv C p, deriv (deriv (deriv C)) p] / affineWronskian ω C p))
+
 lemma centroaffineCurvature_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) :
     centroaffineCurvature ω C = fun p ↦ (centroaffineSpeed ω C p)⁻¹ *
       ((3 / 2 : ℝ) * (ω ![C p, deriv (deriv C) p] / centroEquiaffineSpeed ω C p) -
         (1 / 2 : ℝ) * (ω ![deriv C p, deriv (deriv (deriv C)) p] / affineWronskian ω C p)) := by
   rfl
+
 @[grind =] lemma centroaffineCurvature_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (C : ℝ → V) (p : ℝ) :
     centroaffineCurvature ω C p = (centroaffineSpeed ω C p)⁻¹ *
       ((3 / 2 : ℝ) * (ω ![C p, deriv (deriv C) p] / centroEquiaffineSpeed ω C p) -
         (1 / 2 : ℝ) * (ω ![deriv C p, deriv (deriv (deriv C)) p] / affineWronskian ω C p)) := by
   rfl
+
 @[simp] lemma centroaffineCurvature_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (p : ℝ) :
     centroaffineCurvature ω (fun _ ↦ c) p = 0 := by
   rw [centroaffineCurvature_apply, centroaffineSpeed_const, inv_zero, zero_mul]
@@ -842,11 +892,14 @@ private lemma deriv_euc2 {f g f' g' : ℝ → ℝ} (hf : ∀ p, HasDerivAt f (f'
 `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarEllipse (x₀ y₀ a b : ℝ) (p : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x₀ + a * Real.cos p, y₀ + b * Real.sin p]
+
 lemma planarEllipse_def (x₀ y₀ a b p : ℝ) :
     planarEllipse x₀ y₀ a b p = WithLp.toLp 2 ![x₀ + a * Real.cos p, y₀ + b * Real.sin p] := by
   rfl
+
 @[simp, grind =] lemma planarEllipse_apply_zero (x₀ y₀ a b p : ℝ) :
     planarEllipse x₀ y₀ a b p 0 = x₀ + a * Real.cos p := by rfl
+
 @[simp, grind =] lemma planarEllipse_apply_one (x₀ y₀ a b p : ℝ) :
     planarEllipse x₀ y₀ a b p 1 = y₀ + b * Real.sin p := by rfl
 

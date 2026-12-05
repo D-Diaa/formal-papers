@@ -57,6 +57,7 @@ variable {X : Type*} [MeasurableSpace X]
 defined by binding $\Gamma$ against the subtype coercion `ProbabilityMeasure X → Measure X`. -/
 def barycenterMeasure (Γ : Measure (ProbabilityMeasure X)) : Measure X :=
   Γ.bind (fun ν : ProbabilityMeasure X ↦ (ν : Measure X))
+
 lemma barycenterMeasure_def (Γ : Measure (ProbabilityMeasure X)) :
     barycenterMeasure Γ = Γ.bind (fun ν : ProbabilityMeasure X ↦ (ν : Measure X)) := rfl
 
@@ -77,11 +78,14 @@ theorem lintegral_barycenterMeasure (Γ : Measure (ProbabilityMeasure X)) {f : X
 @[simp, grind =] theorem barycenterMeasure_dirac (ν : ProbabilityMeasure X) :
     barycenterMeasure (Measure.dirac ν) = (ν : Measure X) :=
   Measure.dirac_bind measurable_subtype_coe ν
+
 @[simp, grind =] theorem barycenterMeasure_zero :
     barycenterMeasure (0 : Measure (ProbabilityMeasure X)) = 0 := Measure.bind_zero_left _
+
 @[simp] theorem barycenterMeasure_smul (c : ℝ≥0∞) (Γ : Measure (ProbabilityMeasure X)) :
     barycenterMeasure (c • Γ) = c • barycenterMeasure Γ :=
   Measure.bind_smul c Γ measurable_subtype_coe.aemeasurable
+
 @[simp] theorem barycenterMeasure_add (Γ₁ Γ₂ : Measure (ProbabilityMeasure X)) :
     barycenterMeasure (Γ₁ + Γ₂) = barycenterMeasure Γ₁ + barycenterMeasure Γ₂ := by
   ext s hs
@@ -176,9 +180,11 @@ probability measure on $X$. -/
 def barycenterProbMeasure (Γ : ProbabilityMeasure (ProbabilityMeasure X)) :
     ProbabilityMeasure X :=
   ⟨Measure.barycenterMeasure (Γ : Measure (ProbabilityMeasure X)), inferInstance⟩
+
 lemma barycenterProbMeasure_def (Γ : ProbabilityMeasure (ProbabilityMeasure X)) :
     barycenterProbMeasure Γ =
       ⟨Measure.barycenterMeasure (Γ : Measure (ProbabilityMeasure X)), inferInstance⟩ := rfl
+
 @[simp, grind =]
 lemma coe_barycenterProbMeasure (Γ : ProbabilityMeasure (ProbabilityMeasure X)) :
     (barycenterProbMeasure Γ : Measure X) =

@@ -202,13 +202,16 @@ def Iso.subdivideEdge {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 @[simp, grind =]
 theorem Iso.subdivideEdge_apply_inl {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (eG : G ≃g H) (e : Sym2 V) (x : V) : eG.subdivideEdge e (.inl x) = .inl (eG x) := rfl
+
 @[simp, grind =]
 theorem Iso.subdivideEdge_apply_inr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (eG : G ≃g H) (e : Sym2 V) (p : Unit) : eG.subdivideEdge e (.inr p) = .inr p := rfl
+
 @[simp, grind =]
 theorem Iso.subdivideEdge_symm_apply_inl {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (eG : G ≃g H) (e : Sym2 V) (y : W) :
     (eG.subdivideEdge e).symm (.inl y) = .inl (eG.symm y) := rfl
+
 @[simp, grind =]
 theorem Iso.subdivideEdge_symm_apply_inr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (eG : G ≃g H) (e : Sym2 V) (p : Unit) : (eG.subdivideEdge e).symm (.inr p) = .inr p := rfl
@@ -217,14 +220,17 @@ theorem Iso.subdivideEdge_symm_apply_inr {V W : Type*} {G : SimpleGraph V} {H : 
 the half-edge `s(.inl u, .inr ())`. -/
 def twiceSubdivideEdge {V : Type*} (G : SimpleGraph V) (u v : V) :
     SimpleGraph ((V ⊕ Unit) ⊕ Unit) := (G.subdivideEdge s(u, v)).subdivideEdge s(.inl u, .inr ())
+
 /-- Definitional expansion of `SimpleGraph.twiceSubdivideEdge`. -/
 theorem twiceSubdivideEdge_def {V : Type*} (G : SimpleGraph V) (u v : V) :
     G.twiceSubdivideEdge u v = (G.subdivideEdge s(u, v)).subdivideEdge s(.inl u, .inr ()) := rfl
+
 /-- Adjacency characterization for `SimpleGraph.twiceSubdivideEdge`. -/
 @[simp, grind =]
 theorem twiceSubdivideEdge_adj {V : Type*} (G : SimpleGraph V) (u v : V) (a b : (V ⊕ Unit) ⊕ Unit) :
     (G.twiceSubdivideEdge u v).Adj a b ↔
       ((G.subdivideEdge s(u, v)).subdivideEdge s(.inl u, .inr ())).Adj a b := Iff.rfl
+
 /-- Decidability of adjacency in `SimpleGraph.twiceSubdivideEdge`. -/
 instance instDecidableRelTwiceSubdivideEdgeAdj {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u v : V) : DecidableRel (G.twiceSubdivideEdge u v).Adj :=
@@ -403,6 +409,7 @@ theorem wGraph_def (m : ℕ) (a b : Fin (m + 6)) : (wGraph m).Adj a b ↔
     (b.val = 0 ∧ (a.val = m + 2 ∨ a.val = m + 3)) ∨
     (a.val = m + 1 ∧ (b.val = m + 4 ∨ b.val = m + 5)) ∨
     (b.val = m + 1 ∧ (a.val = m + 4 ∨ a.val = m + 5)) := Iff.rfl
+
 /-- Adjacency characterization for `SimpleGraph.wGraph`. -/
 @[simp, grind =]
 theorem wGraph_adj (m : ℕ) (a b : Fin (m + 6)) : (wGraph m).Adj a b ↔
@@ -411,6 +418,7 @@ theorem wGraph_adj (m : ℕ) (a b : Fin (m + 6)) : (wGraph m).Adj a b ↔
     (b.val = 0 ∧ (a.val = m + 2 ∨ a.val = m + 3)) ∨
     (a.val = m + 1 ∧ (b.val = m + 4 ∨ b.val = m + 5)) ∨
     (b.val = m + 1 ∧ (a.val = m + 4 ∨ a.val = m + 5)) := Iff.rfl
+
 /-- Decidability of adjacency in `SimpleGraph.wGraph`. -/
 instance instDecidableRelWGraphAdj (m : ℕ) : DecidableRel (wGraph m).Adj :=
   fun a b ↦ decidable_of_iff _ (wGraph_adj m a b).symm
@@ -523,13 +531,16 @@ theorem adjSpectralRadius_wGraph (m : ℕ) : (wGraph m).adjSpectralRadius = 2 :=
 /-- Predicate asserting that a simple graph `G` is isomorphic to a double-fork spine tree
 `wGraph m` ($W_{m+6}$) for some `m : ℕ`. -/
 def IsWGraph {V : Type*} (G : SimpleGraph V) : Prop := ∃ m : ℕ, Nonempty (G ≃g wGraph m)
+
 /-- Definitional expansion of `SimpleGraph.IsWGraph`. -/
 theorem isWGraph_def {V : Type*} (G : SimpleGraph V) :
     G.IsWGraph = ∃ m : ℕ, Nonempty (G ≃g wGraph m) := rfl
+
 /-- Unfolding characterization of `SimpleGraph.IsWGraph`. -/
 @[simp, grind =]
 theorem isWGraph_iff {V : Type*} (G : SimpleGraph V) :
     G.IsWGraph ↔ ∃ m : ℕ, Nonempty (G ≃g wGraph m) := Iff.rfl
+
 /-- Graph isomorphisms preserve `SimpleGraph.IsWGraph`. -/
 theorem Iso.isWGraph_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.IsWGraph ↔ H.IsWGraph :=

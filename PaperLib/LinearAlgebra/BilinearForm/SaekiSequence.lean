@@ -52,42 +52,52 @@ variable {R P : Type*} [CommRing R] [AddCommGroup P] [Module R P]
 private theorem linearMap_ext_dual {M : Type*} [AddCommMonoid M] [Module R M] {f g : M →ₗ[R] P}
     (h : ∀ m (φ : Module.Dual R P), φ (f m) = φ (g m)) : f = g :=
   LinearMap.ext fun m ↦ eq_of_forall_dual_apply_eq R (h m)
+
 /-- Linear map `Module.Dual R P →ₗ[R] P` associated with `κ : BilinForm R (coker α)`. -/
 noncomputable def saekiLinearMap (α : BilinForm R P)
     (κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) : Module.Dual R P →ₗ[R] P :=
   (Module.evalEquiv R P).symm.toLinearMap ∘ₗ
     κ.flip.compl₁₂ (Submodule.mkQ (LinearMap.range α)) (Submodule.mkQ (LinearMap.range α))
+
 theorem saekiLinearMap_def (α : BilinForm R P)
     (κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) : saekiLinearMap α κ =
       (Module.evalEquiv R P).symm.toLinearMap ∘ₗ
         κ.flip.compl₁₂ (LinearMap.range α).mkQ (LinearMap.range α).mkQ := rfl
+
 @[simp, grind =] theorem apply_saekiLinearMap (α : BilinForm R P)
     (κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) (φ ψ : Module.Dual R P) :
     φ (saekiLinearMap α κ ψ) = κ (Submodule.Quotient.mk φ) (Submodule.Quotient.mk ψ) := by
   change (Module.evalEquiv R P (saekiLinearMap α κ ψ)) φ = _; simp [saekiLinearMap_def]
+
 @[simp, grind =] theorem saekiLinearMap_zero (α : BilinForm R P) : saekiLinearMap α 0 = 0 :=
   linearMap_ext_dual fun _ _ ↦ by simp
+
 @[simp, grind =] theorem saekiLinearMap_add (α : BilinForm R P)
     (κ₁ κ₂ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) :
     saekiLinearMap α (κ₁ + κ₂) = saekiLinearMap α κ₁ + saekiLinearMap α κ₂ :=
   linearMap_ext_dual fun _ _ ↦ by simp
+
 @[simp, grind =] theorem saekiLinearMap_neg (α : BilinForm R P)
     (κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) :
     saekiLinearMap α (-κ) = -saekiLinearMap α κ := linearMap_ext_dual fun _ _ ↦ by simp
+
 @[simp, grind =] theorem dualToModuleTranspose_saekiLinearMap (α : BilinForm R P)
     (κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) :
     LinearMap.dualToModuleTranspose (saekiLinearMap α κ) = saekiLinearMap α κ.flip :=
   linearMap_ext_dual fun _ _ ↦ by simp
+
 @[simp, grind =] theorem saekiLinearMap_comp_self (α : BilinForm R P)
     (κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)) : saekiLinearMap α κ ∘ₗ α = 0 :=
   linearMap_ext_dual fun x _ ↦ by
     simp [(Submodule.Quotient.mk_eq_zero _).mpr (LinearMap.mem_range_self α x)]
+
 /-- `saekiLinearMap α` is injective because `Submodule.mkQ (LinearMap.range α)` is surjective. -/
 theorem saekiLinearMap_injective (α : BilinForm R P) : Function.Injective (saekiLinearMap α) := by
   intro κ₁ κ₂ h; refine LinearMap.ext₂ fun x y ↦ ?_
   induction x using Submodule.Quotient.induction_on with | H φ =>
   induction y using Submodule.Quotient.induction_on with | H ψ =>
   simpa using congr_arg φ (LinearMap.congr_fun h ψ)
+
 /-- For skew-symmetric `κ`, `saekiLinearMap α κ` is a form variation of `α`. -/
 theorem isFormVariation_saekiLinearMap {α : BilinForm R P}
     {κ : BilinForm R (Module.Dual R P ⧸ LinearMap.range α)} (hκ : κ.IsSkewSymm) :
@@ -97,6 +107,7 @@ theorem isFormVariation_saekiLinearMap {α : BilinForm R P}
   simp only [LinearMap.add_apply, map_add, apply_saekiLinearMap,
     LinearMap.apply_dualToModuleTranspose, LinearMap.zero_apply, map_zero]
   rw [hκ.eq (Submodule.Quotient.mk φ) (Submodule.Quotient.mk ψ), neg_add_cancel]
+
 /-- Saeki's homomorphism `Multiplicative (skewSymmSubmodule R (coker α) R) →* FormVariation α`. -/
 noncomputable def saekiSkewHom (α : BilinForm R P) [Fact α.IsSymm] :
     Multiplicative (LinearMap.BilinMap.skewSymmSubmodule R
@@ -114,23 +125,28 @@ variable {α : BilinForm R P} [Fact α.IsSymm]
 theorem toLinearMap_saekiSkewHom (κ : Multiplicative (LinearMap.BilinMap.skewSymmSubmodule R
     (Module.Dual R P ⧸ LinearMap.range α) R)) :
     (saekiSkewHom α κ).toLinearMap = saekiLinearMap α (Multiplicative.toAdd κ).1 := rfl
+
 @[simp, grind =] theorem toEnd_saekiSkewHom (κ : Multiplicative
     (LinearMap.BilinMap.skewSymmSubmodule R (Module.Dual R P ⧸ LinearMap.range α) R)) :
     (saekiSkewHom α κ).toEnd = LinearMap.id := by
   rw [FormVariation.toEnd_def, toLinearMap_saekiSkewHom, saekiLinearMap_comp_self, sub_zero]
+
 /-- Saeki's homomorphism `saekiSkewHom α` is injective. -/
 theorem saekiSkewHom_injective : Function.Injective (saekiSkewHom α) := fun _ _ h ↦
   Multiplicative.toAdd.injective (Subtype.ext (saekiLinearMap_injective α
     (congr_arg FormVariation.toLinearMap h)))
+
 /-- `V ∈ ker toIsometryGroupHom` iff `V.toEnd = LinearMap.id`. -/
 theorem FormVariation.mem_ker_toIsometryGroupHom_iff_toEnd_eq_id {V : FormVariation α} :
     V ∈ (FormVariation.toIsometryGroupHom (α := α)).ker ↔ V.toEnd = LinearMap.id := by
   rw [MonoidHom.mem_ker, Subtype.ext_iff, LinearEquiv.ext_iff, LinearMap.ext_iff]; rfl
+
 /-- `V ∈ ker toIsometryGroupHom` iff `V.toLinearMap ∘ₗ α = 0`. -/
 theorem FormVariation.mem_ker_toIsometryGroupHom_iff_comp_eq_zero {V : FormVariation α} :
     V ∈ (FormVariation.toIsometryGroupHom (α := α)).ker ↔ V.toLinearMap ∘ₗ α = 0 := by
   rw [FormVariation.mem_ker_toIsometryGroupHom_iff_toEnd_eq_id, FormVariation.toEnd_def,
     sub_eq_self]
+
 /-- Any `V ∈ ker toIsometryGroupHom` is dual-skew-symmetric (`V + V* = 0`). -/
 theorem FormVariation.mem_dualSkewSymmSubmodule_of_mem_ker {V : FormVariation α}
     (hV : V ∈ (FormVariation.toIsometryGroupHom (α := α)).ker) :
@@ -138,6 +154,7 @@ theorem FormVariation.mem_dualSkewSymmSubmodule_of_mem_ker {V : FormVariation α
   rw [LinearMap.mem_dualSkewSymmSubmodule_iff, V.add_dualToModuleTranspose_eq,
     ← LinearMap.comp_assoc, FormVariation.mem_ker_toIsometryGroupHom_iff_comp_eq_zero.mp hV,
     LinearMap.zero_comp]
+
 /-- Any `V ∈ ker toIsometryGroupHom` takes values in `LinearMap.ker α` (`α ∘ₗ V = 0`). -/
 theorem FormVariation.comp_toLinearMap_eq_zero_of_mem_ker {V : FormVariation α}
     (hV : V ∈ (FormVariation.toIsometryGroupHom (α := α)).ker) : α ∘ₗ V.toLinearMap = 0 := by
@@ -151,6 +168,7 @@ theorem FormVariation.comp_toLinearMap_eq_zero_of_mem_ker {V : FormVariation α}
     simpa using congr_arg φ (LinearMap.congr_fun hcomp x)
   rw [hskew, LinearMap.neg_apply, LinearMap.map_neg (α x), neg_eq_zero] at h1
   exact (hα.eq _ _).trans h1
+
 /-- Skew-symmetric bilinear form on `coker α` descended from `V ∈ ker toIsometryGroupHom`. -/
 noncomputable def kerToSkewForm (V : (FormVariation.toIsometryGroupHom (α := α)).ker) :
     LinearMap.BilinMap.skewSymmSubmodule R (Module.Dual R P ⧸ LinearMap.range α) R := by
@@ -168,9 +186,11 @@ noncomputable def kerToSkewForm (V : (FormVariation.toIsometryGroupHom (α := α
   refine ⟨LinearMap.IsRefl.liftQ₂ B (LinearMap.range α) hB_skew.isRefl hle, fun x y ↦ ?_⟩
   induction x using Submodule.Quotient.induction_on with | H φ =>
   induction y using Submodule.Quotient.induction_on with | H ψ => exact hB_skew φ ψ
+
 @[simp, grind =] theorem kerToSkewForm_mk_mk
     (V : (FormVariation.toIsometryGroupHom (α := α)).ker) (φ ψ : Module.Dual R P) :
     (kerToSkewForm V).1 (Submodule.Quotient.mk φ) (Submodule.Quotient.mk ψ) = φ (V.1 ψ) := rfl
+
 /-- Exactness at `FormVariation α`: `range (saekiSkewHom α) = ker toIsometryGroupHom`. -/
 theorem range_saekiSkewHom_eq_ker_toIsometryGroupHom :
     (saekiSkewHom α).range = (FormVariation.toIsometryGroupHom (α := α)).ker := by
@@ -202,10 +222,12 @@ noncomputable def kerToIsometryGroupHomEquiv (α : BilinForm R P) [Fact α.IsSym
     have h₁ := FormVariation.mem_ker_toIsometryGroupHom_iff_toEnd_eq_id.mp V₁.2
     change φ ((V₁.1 * V₂.1) ψ) = φ (V₁.1 ψ) + φ (V₂.1 ψ)
     rw [FormVariation.mul_apply, h₁, LinearMap.id_apply, map_add]
+
 @[simp, grind =] theorem kerToIsometryGroupHomEquiv_symm_apply {α : BilinForm R P} [Fact α.IsSymm]
     (κ : Multiplicative (LinearMap.BilinMap.skewSymmSubmodule R
       (Module.Dual R P ⧸ LinearMap.range α) R)) :
     ((kerToIsometryGroupHomEquiv α).symm κ : FormVariation α) = saekiSkewHom α κ := rfl
+
 /-- Over `[NoZeroSMulDivisors ℕ R]`, `(toIsometryGroupHom).ker ≃* Multiplicative (altSubmodule)`. -/
 noncomputable def kerToIsometryGroupHomAltEquiv [NoZeroSMulDivisors ℕ R]
     (α : BilinForm R P) [Fact α.IsSymm] :
@@ -232,15 +254,18 @@ private theorem forall_sub_transpose_mem_iff_symm (e : P ≃ₗ[R] P)
     have hmem := hf (Module.Dual.transpose f.symm.toLinearMap η)
     rw [hc] at hmem; simpa [neg_sub] using S.neg_mem hmem
   exact ⟨key e, key e.symm⟩
+
 /-- `φ : α.isometryGroup` is *rel boundary* if it fixes `ker α` and acts trivially on `coker α`. -/
 def IsRelBoundaryIsometry (α : BilinForm R P) (φ : α.isometryGroup) : Prop :=
   (∀ x ∈ LinearMap.ker α, (φ : P ≃ₗ[R] P) x = x) ∧
     (∀ η : Module.Dual R P, η - Module.Dual.transpose (φ : P ≃ₗ[R] P).toLinearMap η ∈
       LinearMap.range α)
+
 theorem isRelBoundaryIsometry_def (α : BilinForm R P) (φ : α.isometryGroup) :
     α.IsRelBoundaryIsometry φ = ((∀ x ∈ LinearMap.ker α, (φ : P ≃ₗ[R] P) x = x) ∧
       (∀ η : Module.Dual R P, η - Module.Dual.transpose (φ : P ≃ₗ[R] P).toLinearMap η ∈
         LinearMap.range α)) := rfl
+
 @[grind =] theorem isRelBoundaryIsometry_iff {α : BilinForm R P} {φ : α.isometryGroup} :
     α.IsRelBoundaryIsometry φ ↔ (∀ x ∈ LinearMap.ker α, (φ : P ≃ₗ[R] P) x = x) ∧
       (∀ η : Module.Dual R P, η - Module.Dual.transpose (φ : P ≃ₗ[R] P).toLinearMap η ∈
@@ -261,17 +286,20 @@ theorem eq_self_of_mem_ker_of_sub_transpose_mem_range {φ : α.isometryGroup}
     _ = (η - Module.Dual.transpose (φ : P ≃ₗ[R] P).toLinearMap η) k := rfl
     _ = (α k) u := by rw [← hu, hα.eq u k]
     _ = 0 := by rw [LinearMap.mem_ker.mp hk]; rfl
+
 /-- Characterization of `IsRelBoundaryIsometry` solely by `η - φᵀ η ∈ LinearMap.range α`. -/
 theorem isRelBoundaryIsometry_iff_sub_transpose_mem_range {φ : α.isometryGroup} :
     α.IsRelBoundaryIsometry φ ↔ ∀ η : Module.Dual R P,
       η - Module.Dual.transpose (φ : P ≃ₗ[R] P).toLinearMap η ∈ LinearMap.range α :=
   ⟨And.right, fun h ↦ ⟨fun _ hk ↦ eq_self_of_mem_ker_of_sub_transpose_mem_range α h hk, h⟩⟩
+
 /-- Umkehr characterization of `IsRelBoundaryIsometry`: `η - (φ⁻¹)ᵀ η ∈ LinearMap.range α`. -/
 theorem isRelBoundaryIsometry_iff_sub_transpose_symm_mem_range {φ : α.isometryGroup} :
     α.IsRelBoundaryIsometry φ ↔ ∀ η : Module.Dual R P,
       η - Module.Dual.transpose (φ : P ≃ₗ[R] P).symm.toLinearMap η ∈ LinearMap.range α :=
   (isRelBoundaryIsometry_iff_sub_transpose_mem_range α).trans
     (forall_sub_transpose_mem_iff_symm (φ : P ≃ₗ[R] P) (LinearMap.range α))
+
 /-- The subgroup `Aut_∂(P, α) ≤ α.isometryGroup` of isometries rel boundary. -/
 def autBoundarySubgroup : Subgroup α.isometryGroup where
   carrier := {φ | α.IsRelBoundaryIsometry φ}
@@ -292,6 +320,7 @@ def autBoundarySubgroup : Subgroup α.isometryGroup where
     rw [hdecomp, ← hu, hiso]; exact add_mem hψ' (LinearMap.mem_range_self α _)
   inv_mem' {φ} hφ := (isRelBoundaryIsometry_iff_sub_transpose_mem_range α).mpr
     ((isRelBoundaryIsometry_iff_sub_transpose_symm_mem_range α).mp hφ)
+
 @[simp, grind =] theorem mem_autBoundarySubgroup_iff {φ : α.isometryGroup} :
     φ ∈ autBoundarySubgroup α ↔ α.IsRelBoundaryIsometry φ := Iff.rfl
 end SymmetricRelBoundary
@@ -320,6 +349,7 @@ theorem mem_autBoundarySubgroup_iff_exists_comp {α : BilinForm R P} [Fact α.Is
             _root_.LinearMap.apply_apply_bilinForm_eq]
       _ = (η - Module.Dual.transpose (φ : P ≃ₗ[R] P).toLinearMap η) x := by
           rw [← hV₀]; simp [Module.Dual.transpose_apply]
+
 /-- Every form variation induces an isometry rel boundary. -/
 theorem FormVariation.toIsometryGroupHom_mem_autBoundarySubgroup {α : BilinForm R P}
     [Fact α.IsSymm] (V : FormVariation α) :
@@ -331,18 +361,24 @@ section BoyerCharDefs
 variable {P : Type*} [AddCommGroup P]
 /-- A vector `v : P` is *mod-`2` characteristic* for `α` if `2 ∣ (α v y - α y y)` for all `y`. -/
 def IsModTwoCharVec (α : BilinForm ℤ P) (v : P) : Prop := ∀ y : P, (2 : ℤ) ∣ (α v y - α y y)
+
 theorem isModTwoCharVec_def (α : BilinForm ℤ P) (v : P) :
     α.IsModTwoCharVec v = ∀ y : P, (2 : ℤ) ∣ (α v y - α y y) := rfl
+
 @[grind =] theorem isModTwoCharVec_iff {α : BilinForm ℤ P} {v : P} :
     α.IsModTwoCharVec v ↔ ∀ y : P, (2 : ℤ) ∣ (α v y - α y y) := Iff.rfl
+
 /-- `0` is a mod-`2` characteristic vector of `α` iff `α` is even (`∀ y, 2 ∣ α y y`). -/
 theorem isModTwoCharVec_zero_iff {α : BilinForm ℤ P} :
     α.IsModTwoCharVec 0 ↔ ∀ y : P, (2 : ℤ) ∣ α y y := by simp [isModTwoCharVec_iff, dvd_neg]
+
 /-- The mod-`2` characteristic coset set `modTwoCharSet α ⊆ P ⧸ (2 : ℤ) • ⊤`. -/
 def modTwoCharSet (α : BilinForm ℤ P) : Set (P ⧸ (2 : ℤ) • (⊤ : Submodule ℤ P)) :=
   Submodule.mkQ ((2 : ℤ) • (⊤ : Submodule ℤ P)) '' {v : P | α.IsModTwoCharVec v}
+
 theorem modTwoCharSet_def (α : BilinForm ℤ P) : modTwoCharSet α =
     Submodule.mkQ ((2 : ℤ) • (⊤ : Submodule ℤ P)) '' {v : P | α.IsModTwoCharVec v} := rfl
+
 @[simp, grind =] theorem mk_mem_modTwoCharSet_iff {α : BilinForm ℤ P} {v : P} :
     Submodule.Quotient.mk v ∈ modTwoCharSet α ↔ α.IsModTwoCharVec v := by
   refine ⟨?_, fun hv ↦ ⟨v, hv, rfl⟩⟩; rintro ⟨u, hu, heq⟩ y
@@ -351,6 +387,7 @@ theorem modTwoCharSet_def (α : BilinForm ℤ P) : modTwoCharSet α =
   have hv_eq : v = u - (2 : ℤ) • z := by rw [hz]; abel
   rw [show α v y - α y y = (α u y - α y y) - 2 * α z y by rw [hv_eq, map_sub, map_smul]; simp; ring]
   exact dvd_sub (hu y) (dvd_mul_right 2 _)
+
 /-- Mod-`2` linear automorphism of `P ⧸ (2 : ℤ) • ⊤` induced by `e : P ≃ₗ[ℤ] P`. -/
 def modTwoEquiv (e : P ≃ₗ[ℤ] P) :
     (P ⧸ (2 : ℤ) • (⊤ : Submodule ℤ P)) ≃ₗ[ℤ] (P ⧸ (2 : ℤ) • (⊤ : Submodule ℤ P)) :=
@@ -359,8 +396,10 @@ def modTwoEquiv (e : P ≃ₗ[ℤ] P) :
       true_and]
     exact ⟨fun ⟨y, ⟨z, hz⟩, hy⟩ ↦ ⟨e z, by rw [← hy, ← hz]; exact (e.map_smul (2 : ℤ) z).symm⟩,
       fun ⟨z, hz⟩ ↦ ⟨e.symm x, ⟨e.symm z, by rw [← map_smul, hz]⟩, e.apply_symm_apply x⟩⟩
+
 @[simp, grind =] theorem modTwoEquiv_mk (e : P ≃ₗ[ℤ] P) (x : P) :
     modTwoEquiv e (Submodule.Quotient.mk x) = Submodule.Quotient.mk (e x) := rfl
+
 /-- Isometries of `α` preserve `IsModTwoCharVec α`. -/
 theorem IsModTwoCharVec.map_isometry {α : BilinForm ℤ P} (φ : α.isometryGroup) {v : P}
     (hv : α.IsModTwoCharVec v) : α.IsModTwoCharVec ((φ : P ≃ₗ[ℤ] P) v) := fun y ↦ by
@@ -370,6 +409,7 @@ theorem IsModTwoCharVec.map_isometry {α : BilinForm ℤ P} (φ : α.isometryGro
   have hy₂ : α y y = α ((φ : P ≃ₗ[ℤ] P).symm y) ((φ : P ≃ₗ[ℤ] P).symm y) := by
     conv_lhs => rw [← (φ : P ≃ₗ[ℤ] P).apply_symm_apply y]; exact hiso _ _
   rw [hy₁, hy₂]; exact hv _
+
 /-- Boyer's permutation `π_φ : Equiv.Perm (modTwoCharSet α)` induced by an isometry `φ`. -/
 def boyerCharPerm {α : BilinForm ℤ P} (φ : α.isometryGroup) : Equiv.Perm (modTwoCharSet α) where
   toFun c := ⟨modTwoEquiv (φ : P ≃ₗ[ℤ] P) c.1, by
@@ -382,9 +422,11 @@ def boyerCharPerm {α : BilinForm ℤ P} (φ : α.isometryGroup) : Equiv.Perm (m
     induction x using Submodule.Quotient.induction_on with | H v => simp
   right_inv := fun ⟨x, _⟩ ↦ Subtype.ext <| by
     induction x using Submodule.Quotient.induction_on with | H v => simp
+
 @[simp, grind =] theorem coe_boyerCharPerm_apply {α : BilinForm ℤ P} (φ : α.isometryGroup)
     (c : modTwoCharSet α) : (boyerCharPerm φ c : P ⧸ (2 : ℤ) • (⊤ : Submodule ℤ P)) =
       modTwoEquiv (φ : P ≃ₗ[ℤ] P) c.1 := rfl
+
 /-- Boyer's permutation bundled as `α.isometryGroup →* Equiv.Perm (modTwoCharSet α)`. -/
 def boyerCharPermHom (α : BilinForm ℤ P) : α.isometryGroup →* Equiv.Perm (modTwoCharSet α) where
   toFun := boyerCharPerm
@@ -392,8 +434,10 @@ def boyerCharPermHom (α : BilinForm ℤ P) : α.isometryGroup →* Equiv.Perm (
     induction x using Submodule.Quotient.induction_on with | H v => rfl
   map_mul' _ _ := Equiv.ext fun ⟨x, _⟩ ↦ Subtype.ext <| by
     induction x using Submodule.Quotient.induction_on with | H v => rfl
+
 @[simp, grind =] theorem boyerCharPermHom_apply {α : BilinForm ℤ P} (φ : α.isometryGroup) :
     boyerCharPermHom α φ = boyerCharPerm φ := rfl
+
 /-- `boyerCharPerm φ = 1` iff `v - φ v ∈ (2 : ℤ) • ⊤` for every characteristic vector `v : P`. -/
 theorem boyerCharPerm_eq_one_iff {α : BilinForm ℤ P} {φ : α.isometryGroup} :
     boyerCharPerm φ = 1 ↔ ∀ v : P, α.IsModTwoCharVec v →
@@ -468,15 +512,19 @@ theorem exists_isModTwoCharVec : ∃ v : P, α.IsModTwoCharVec v := by
           (α₂.quotKerEquivRange.symm (α₂.rangeRestrict (π y))) = L (π y)
         rw [hq, Submodule.liftQ_apply]
   rw [← hπv] at heval; rw [Int.cast_sub, sub_eq_zero, ← hcast_app v y, ← hcast_app y y]; exact heval
+
 /-- The mod-`2` characteristic set `modTwoCharSet α` is always nonempty. -/
 theorem modTwoCharSet_nonempty : (modTwoCharSet α).Nonempty :=
   let ⟨v, hv⟩ := exists_isModTwoCharVec α
   ⟨Submodule.Quotient.mk v, mk_mem_modTwoCharSet_iff.mpr hv⟩
+
 /-- Subgroup `Aut_∂^fix(P, α)` of rel-boundary isometries fixing `modTwoCharSet α`. -/
 def autBoundaryFixSubgroup : Subgroup α.isometryGroup :=
   autBoundarySubgroup α ⊓ (boyerCharPermHom α).ker
+
 theorem autBoundaryFixSubgroup_def :
     autBoundaryFixSubgroup α = autBoundarySubgroup α ⊓ (boyerCharPermHom α).ker := rfl
+
 /-- `autBoundaryFixSubgroup α` is contained in `autBoundarySubgroup α`. -/
 theorem autBoundaryFixSubgroup_le_autBoundarySubgroup :
     autBoundaryFixSubgroup α ≤ autBoundarySubgroup α := inf_le_left
@@ -485,6 +533,7 @@ section SymmetricBoyer
 variable {α : BilinForm ℤ P} [Fact α.IsSymm]
 @[simp, grind =] theorem mem_autBoundaryFixSubgroup_iff {φ : α.isometryGroup} :
     φ ∈ autBoundaryFixSubgroup α ↔ φ ∈ autBoundarySubgroup α ∧ boyerCharPerm φ = 1 := Iff.rfl
+
 /-- Every form variation over `ℤ` induces an element of `autBoundaryFixSubgroup α`. -/
 theorem FormVariation.toIsometryGroupHom_mem_autBoundaryFixSubgroup (V : FormVariation α) :
     FormVariation.toIsometryGroupHom V ∈ autBoundaryFixSubgroup α := by
@@ -499,6 +548,7 @@ theorem FormVariation.toIsometryGroupHom_mem_autBoundaryFixSubgroup (V : FormVar
   rw [hsub, show ψ (V (α v)) = (α v (W ψ) - α (W ψ) (W ψ)) + 2 * ψ (V ψ) by
     rw [← FormVariation.toLinearMap_apply, _root_.LinearMap.apply_apply_bilinForm_eq, hdiag]; ring]
   exact dvd_add (hv (W ψ)) (dvd_mul_right 2 _)
+
 /-- For `φ ∈ autBoundarySubgroup α`, `v - φ v mod 2` is independent of the characteristic `v`. -/
 theorem sub_apply_sub_mem_two_smul_of_mem_autBoundarySubgroup {φ : α.isometryGroup}
     (hφ : φ ∈ autBoundarySubgroup α) {v v₀ : P}
@@ -512,6 +562,7 @@ theorem sub_apply_sub_mem_two_smul_of_mem_autBoundarySubgroup {φ : α.isometryG
   rw [heq, _root_.LinearMap.apply_apply_bilinForm_eq, map_sub, LinearMap.sub_apply,
     show α v w - α v₀ w = (α v w - α w w) - (α v₀ w - α w w) by ring]
   exact dvd_sub (hv w) (hv₀ w)
+
 /-- When `α` is even (`∀ y, 2 ∣ α y y`), `autBoundaryFixSubgroup α = autBoundarySubgroup α`. -/
 theorem autBoundaryFixSubgroup_eq_autBoundarySubgroup_of_even
     (heven : ∀ y : P, (2 : ℤ) ∣ α y y) : autBoundaryFixSubgroup α = autBoundarySubgroup α := by
@@ -527,24 +578,30 @@ def oddBilinIntProd3 : BilinForm ℤ (ℤ × ℤ × ℤ) :=
   LinearMap.mk₂ ℤ (fun x y : ℤ × ℤ × ℤ ↦ x.2.1 * y.2.1 - x.2.2 * y.2.2)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
+
 @[simp, grind =] theorem oddBilinIntProd3_apply (x y : ℤ × ℤ × ℤ) :
     oddBilinIntProd3 x y = x.2.1 * y.2.1 - x.2.2 * y.2.2 := rfl
+
 instance instFactIsSymmOddBilinIntProd3 : Fact oddBilinIntProd3.IsSymm :=
   ⟨⟨fun x y ↦ by simp [mul_comm]⟩⟩
+
 /-- Radical shear isometry `(x₀, x₁, x₂) ↦ (x₀ + x₁, x₁, x₂)` of `oddBilinIntProd3`. -/
 def shearIsometryIntProd3 : oddBilinIntProd3.isometryGroup :=
   ⟨{ toFun x := (x.1 + x.2.1, x.2.1, x.2.2), invFun x := (x.1 - x.2.1, x.2.1, x.2.2)
      map_add' _ _ := Prod.ext (by dsimp; ring) rfl, map_smul' _ _ := Prod.ext (by dsimp; ring) rfl
      left_inv _ := Prod.ext (by dsimp; ring) rfl, right_inv _ := Prod.ext (by dsimp; ring) rfl },
     mem_isometryGroup.mpr (TauCeti.BilinForm.isIsometry_iff.mpr fun _ _ ↦ rfl)⟩
+
 @[simp, grind =] theorem coe_shearIsometryIntProd3_apply (x : ℤ × ℤ × ℤ) :
     (shearIsometryIntProd3 : (ℤ × ℤ × ℤ) ≃ₗ[ℤ] (ℤ × ℤ × ℤ)) x = (x.1 + x.2.1, x.2.1, x.2.2) := rfl
+
 /-- `shearIsometryIntProd3` is an isometry rel boundary (`∈ autBoundarySubgroup`). -/
 theorem shearIsometryIntProd3_mem_autBoundarySubgroup :
     shearIsometryIntProd3 ∈ autBoundarySubgroup oddBilinIntProd3 :=
   mem_autBoundarySubgroup_iff_exists_comp.mpr
     ⟨(Module.Dual.eval ℤ (ℤ × ℤ × ℤ) (0, -1, 0)).prod
       (0 : Module.Dual ℤ (ℤ × ℤ × ℤ) →ₗ[ℤ] ℤ × ℤ), LinearMap.ext fun _ ↦ by ext <;> simp⟩
+
 /-- `shearIsometryIntProd3` acts nontrivially on `modTwoCharSet oddBilinIntProd3`. -/
 theorem shearIsometryIntProd3_not_mem_autBoundaryFixSubgroup :
     shearIsometryIntProd3 ∉ autBoundaryFixSubgroup oddBilinIntProd3 := fun hmem ↦ by
@@ -559,12 +616,14 @@ theorem shearIsometryIntProd3_not_mem_autBoundaryFixSubgroup :
   have hdvd := (mem_two_smul_top_iff_forall_dual_dvd _).mp
     ((boyerCharPerm_eq_one_iff.mp hmem.2) (0, 1, 1) hchar) (LinearMap.fst ℤ ℤ (ℤ × ℤ))
   norm_num at hdvd
+
 /-- Strict inclusion `autBoundaryFixSubgroup < autBoundarySubgroup` on `oddBilinIntProd3`. -/
 theorem autBoundaryFixSubgroup_lt_autBoundarySubgroup_oddBilinIntProd3 :
     autBoundaryFixSubgroup oddBilinIntProd3 < autBoundarySubgroup oddBilinIntProd3 :=
   lt_of_le_not_ge (autBoundaryFixSubgroup_le_autBoundarySubgroup _) fun hle ↦
     shearIsometryIntProd3_not_mem_autBoundaryFixSubgroup
       (hle shearIsometryIntProd3_mem_autBoundarySubgroup)
+
 /-- Strict subgroup inclusion `autBoundarySubgroup oddBilinIntProd3 < ⊤`. -/
 theorem autBoundarySubgroup_lt_top_oddBilinIntProd3 :
     autBoundarySubgroup oddBilinIntProd3 < ⊤ := lt_top_iff_ne_top.mpr fun htop ↦ by
@@ -599,6 +658,7 @@ private theorem exists_det_ne_zero_smul_mem_range_of_ker_eq_bot {R M : Type*} [C
          ← LinearMap.det_toMatrix b f]; rfl
   exact ⟨LinearMap.det f, hdet, fun η ↦ ⟨g (e η), e.injective <| by
     simpa [f] using LinearMap.congr_fun hfg (e η)⟩⟩
+
 private theorem eq_zero_of_comp_bilinForm_comp_eq_zero_of_ker_eq_bot {R M : Type*} [CommRing R]
     [IsDomain R] [AddCommGroup M] [Module R M] [Module.Free R M] [Module.Finite R M]
     {α_M : BilinForm R M} (hker : LinearMap.ker α_M = ⊥) {L : Module.Dual R M →ₗ[R] M}
@@ -609,6 +669,7 @@ private theorem eq_zero_of_comp_bilinForm_comp_eq_zero_of_ker_eq_bot {R M : Type
   refine LinearMap.ext fun η ↦ ?_; obtain ⟨m, hm⟩ := hmem η
   exact (smul_eq_zero.mp (by rw [← map_smul, ← hm]; exact LinearMap.congr_fun hLα m)).resolve_left
     hd
+
 private theorem exists_add_dualToModuleTranspose_eq_of_even_diag {K : Type*} [AddCommGroup K]
     [Module.Free ℤ K] [Module.Finite ℤ K] {S : Module.Dual ℤ K →ₗ[ℤ] K}
     (hS_symm : LinearMap.dualToModuleTranspose S = S)
@@ -637,6 +698,7 @@ private theorem exists_add_dualToModuleTranspose_eq_of_even_diag {K : Type*} [Ad
     change a i i / 2 + a i i / 2 = a i i; omega
   · simp only [ne_of_gt hji, (ne_of_gt hji).symm, ↓reduceIte, hji, not_lt.mpr (le_of_lt hji),
       zero_add, add_zero]; exact (ha_symm i j).symm
+
 private theorem exists_formVariation_split {K M : Type*}
     [AddCommGroup K] [Module.Free ℤ K] [Module.Finite ℤ K]
     [AddCommGroup M] [Module.Free ℤ M] [Module.Finite ℤ M]
@@ -748,6 +810,7 @@ private theorem exists_formVariation_split {K M : Type*}
   rw [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.coe_comp, Function.comp_apply,
     hα₀_app] at hx
   exact sub_right_injective (hsub.trans (hx.trans (Prod.ext rfl rfl)).symm)
+
 private theorem exists_kerProdQuotientKer_isometryEquiv {P : Type*} [AddCommGroup P]
     [Module.Finite ℤ P] (α : BilinForm ℤ P) [Fact α.IsSymm] :
     Nonempty (((0 : BilinForm ℤ (LinearMap.ker α)).prod
@@ -761,11 +824,13 @@ private theorem exists_kerProdQuotientKer_isometryEquiv {P : Type*} [AddCommGrou
   have hCompl : IsCompl K (LinearMap.ker projK) := _root_.LinearMap.isCompl_of_proj fun ⟨k, hk⟩ ↦
     Subtype.ext <| by simp [projK, (Submodule.Quotient.mk_eq_zero K).mpr hk]
   exact ⟨(hα.isRefl.kerProdQuotientKerIsometryEquiv hCompl).symm⟩
+
 private theorem ker_quotientKer_eq_bot {P : Type*} [AddCommGroup P] (α : BilinForm ℤ P)
     [Fact α.IsSymm] : LinearMap.ker (Fact.out : α.IsSymm).isRefl.quotientKer = ⊥ :=
   LinearMap.ker_eq_bot.mpr fun m₁ m₂ hm ↦ sub_eq_zero.mp <|
     (Fact.out : α.IsSymm).isRefl.nondegenerate_quotientKer.1 (m₁ - m₂) fun y ↦ by
       rw [LinearMap.map_sub, LinearMap.sub_apply, sub_eq_zero]; exact DFunLike.congr_fun hm y
+
 private theorem eq_zero_of_isAlt_of_rank_le_one {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] (hrank : Module.rank K V ≤ 1) {ω : BilinForm K V} (hω : ω.IsAlt) : ω = 0 := by
   obtain ⟨v₀, hv₀⟩ := rank_le_one_iff.mp hrank; refine LinearMap.ext₂ fun u w ↦ ?_
@@ -823,6 +888,7 @@ theorem FormVariation.range_toIsometryGroupHom_eq_autBoundaryFixSubgroup
     change ψ.symm ((φ : P ≃ₗ[ℤ] P) (ψ (ψ.symm x))) = _; rw [ψ.apply_symm_apply]
   change (FormVariation.congr ψ V₀).toEnd x = (φ : P ≃ₗ[ℤ] P) x
   rw [FormVariation.toEnd_congr_apply, hV₀_end, hφ₀_app, ψ.apply_symm_apply]
+
 /-- Rational Poincare–Lefschetz rank identity `rank ℚ (ℚ ⊗[ℤ] coker α) = rank ℤ (ker α)`. -/
 theorem rank_baseChange_rat_coker_eq_rank_ker (α : BilinForm ℤ P) [Fact α.IsSymm] :
     Module.rank ℚ (ℚ ⊗[ℤ] (Module.Dual ℤ P ⧸ LinearMap.range α)) =
@@ -890,6 +956,7 @@ theorem rank_baseChange_rat_coker_eq_rank_ker (α : BilinForm ℤ P) [Fact α.Is
       (Module.Dual ℤ M ⧸ LinearMap.range α_M)).trans projFst
   let bK := Module.Free.chooseBasis ℤ K; let bDualK := bK.dualBasis.baseChange ℚ
   rw [ratEquiv.rank_eq, ← bDualK.mk_eq_rank'', ← bK.mk_eq_rank'']
+
 /-- When `Module.rank ℚ (ℚ ⊗[ℤ] coker α) ≤ 1`, `FormVariation.toIsometryGroupHom` is injective. -/
 theorem FormVariation.toIsometryGroupHom_injective_of_rank_coker_le_one {α : BilinForm ℤ P}
     [Fact α.IsSymm] (hrank : Module.rank ℚ (ℚ ⊗[ℤ] (Module.Dual ℤ P ⧸ LinearMap.range α)) ≤ 1) :
@@ -909,6 +976,7 @@ theorem FormVariation.toIsometryGroupHom_injective_of_rank_coker_le_one {α : Bi
     (eq_zero_of_isAlt_of_rank_le_one hrank hκ_alt_Q)
   exact congr_arg Subtype.val <| (kerToIsometryGroupHomEquiv α).map_eq_one_iff.mp <|
     Multiplicative.toAdd.injective <| Subtype.ext hκ0
+
 /-- When `Module.rank ℚ (ℚ ⊗[ℤ] coker α) ≤ 1`, `FormVariation α ≃* autBoundaryFixSubgroup α`. -/
 noncomputable def FormVariation.mulEquivAutBoundaryFixOfRankCokerLeOne (α : BilinForm ℤ P)
     [Fact α.IsSymm] (hrank : Module.rank ℚ (ℚ ⊗[ℤ] (Module.Dual ℤ P ⧸ LinearMap.range α)) ≤ 1) :
@@ -918,6 +986,7 @@ noncomputable def FormVariation.mulEquivAutBoundaryFixOfRankCokerLeOne (α : Bil
       (congr_arg Subtype.val h),
       (FormVariation.toIsometryGroupHom (α := α)).rangeRestrict_surjective⟩).trans
     (MulEquiv.subgroupCongr (FormVariation.range_toIsometryGroupHom_eq_autBoundaryFixSubgroup α))
+
 /-- When `Module.rank ℤ (LinearMap.ker α) ≤ 1`, `FormVariation α ≃* autBoundaryFixSubgroup α`. -/
 noncomputable def FormVariation.mulEquivAutBoundaryFixOfRankKerLeOne (α : BilinForm ℤ P)
     [Fact α.IsSymm] (hrank : Module.rank ℤ (LinearMap.ker α) ≤ 1) :

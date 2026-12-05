@@ -66,37 +66,56 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private abbrev crH := @CommRingCat.ofHom.{u}
+
 private abbrev oMk := @MorphismProperty.Over.homMk
+
 private abbrev etMk := @Scheme.Etale.mk.{u}
+
 private abbrev ptEt := @Scheme.pointSmallEtale.{u}
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePullback Ab.{u}
+
 private abbrev eF {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePushforward Ab.{u}
+
 private abbrev eA {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleAdjunction Ab.{u}
+
 private abbrev sbc {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleBaseChange
+
 private abbrev sbcP {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtaleBaseChangeProj f
+
 private abbrev pbI {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtaleBaseChangeIsoPullback f
+
 private lemma eA_eq_cb {X Y : Scheme.{u}} (f : X ⟶ Y) :
     eA f = PaperLib.EtaleCohomology.smallEtaleAdjunction Ab.{u} f := f.smallEtaleAdjunction_def _
+
 private lemma pbI_inv_fst_cb {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) {T : Scheme.{u}}
     (u : T ⟶ pullback f V.hom) :
     (u ≫ (pbI f V).inv) ≫ ((sbc f).obj V).hom = u ≫ pullback.fst f V.hom := by
   rw [assoc, ← PaperLib.EtaleCohomology.smallEtaleBaseChangeIsoPullback_hom_fst f V,
     Iso.inv_hom_id_assoc]
+
 private lemma pbI_inv_snd_cb {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) {T : Scheme.{u}}
     (u : T ⟶ pullback f V.hom) : (u ≫ (pbI f V).inv) ≫ sbcP f V = u ≫ pullback.snd f V.hom := by
   dsimp only [sbcP]
   rw [assoc, ← PaperLib.EtaleCohomology.smallEtaleBaseChangeIsoPullback_hom_snd f V,
     Iso.inv_hom_id_assoc]
+
 private lemma isUnit_nat_map_cb {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) {n : ℕ}
     (hn : IsUnit (n : R)) : IsUnit (n : S) := by simpa only [map_natCast] using hn.map φ
+
 private lemma neZero_of_isUnit_nat {R : Type u} [CommRing R] [Nontrivial R] {n : ℕ}
     (hn : IsUnit (n : R)) : n ≠ 0 := by rintro rfl; simp at hn
+
 private def sheafHMapIsoEquiv {X : Scheme.{u}} {F G : EtSh.{u} X} (e : F ≅ G) (q : ℕ) :
     F.H q ≃+ G.H q := ((Sheaf.functorH X.smallEtaleTopology q).mapIso e).addCommGroupIsoToAddEquiv
 

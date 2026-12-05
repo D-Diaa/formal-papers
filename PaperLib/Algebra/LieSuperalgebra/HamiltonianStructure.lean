@@ -33,23 +33,28 @@ open Superalgebra
 private lemma map_units_smul {F M N : Type*} [AddCommGroup M] [AddCommGroup N] [FunLike F M N]
     [AddMonoidHomClass F M N] (f : F) (u : ℤˣ) (x : M) : f (u • x) = u • f x := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma units_smul_comm_smul {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (u : ℤˣ) (c : R) (x : M) : u • (c • x) = c • (u • x) := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma units_smul_mul_left {A : Type*} [Ring A] (u : ℤˣ) (a b : A) :
     (u • a) * b = u • (a * b) := by rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma repr_one_eq_single (R : Type*) [CommRing R] (m n : ℕ)
     (q : (Fin m → ℕ) × Finset (Fin n)) :
     (dpGrassmannBasis R m n).repr (1 : DividedPowerGrassmann R m n) q =
       if (0, (∅ : Finset (Fin n))) = q then 1 else 0 := by
   rw [← dpGrassmannMonomial_zero_empty R (m := m) (n := n), dpGrassmannBasis_repr_monomial]
   exact Finsupp.single_apply
+
 private lemma sum_fin_two_mul {M : Type*} [AddCommMonoid M] (m : ℕ) (F : Fin (2 * m) → M) :
     ∑ i : Fin (2 * m), F i = ∑ i : Fin m, (F ⟨i.val, by omega⟩ + F ⟨i.val + m, by omega⟩) := by
   let he : Fin (2 * m) ≃ Fin m ⊕ Fin m := (finCongr (two_mul m)).trans finSumFinEquiv.symm
   rw [Finset.sum_add_distrib, ← Equiv.sum_comp he.symm, Fintype.sum_sum_type]
   refine congrArg₂ (· + ·) ?_ ?_ <;>
     exact Finset.sum_congr rfl fun i _ ↦ congrArg F (Fin.ext (by simp [he]))
+
 private lemma sum_symplectic_pair_zero {M : Type*} [AddCommMonoid M] (k t : ℕ)
     (F : Fin (2 * k) ⊕ Fin (2 * t) → M) (h : ∀ y, F y + F (symplecticConj y) = 0) :
     ∑ y, F y = 0 := by
@@ -61,15 +66,18 @@ private lemma sum_symplectic_pair_zero {M : Type*} [AddCommMonoid M] (k t : ℕ)
       have hj : halfShift (⟨j.val, by omega⟩ : Fin (2 * t)) = ⟨j.val + t, by omega⟩ :=
         Fin.ext (halfShift_of_lt j.isLt)
       simpa only [symplecticConj_inr, hj] using h (Sum.inr ⟨j.val, by omega⟩), add_zero]
+
 private lemma truncBound_ge_sub_one (p : ℕ) {m : ℕ} {t_vec : Fin m → ℕ}
     (hp : 0 < p) (ht : ∀ i, 0 < t_vec i) (i : Fin m) : p - 1 ≤ truncBound p t_vec i := by
   rw [truncBound_def]; have := Nat.pow_le_pow_right hp (ht i); rw [pow_one] at this; omega
+
 private lemma sum_truncBound_ge_four {p k : ℕ} {t_vec : Fin (2 * k) → ℕ}
     (hp : 2 < p) (hk : 0 < k) (ht : ∀ i, 0 < t_vec i) :
     4 ≤ ∑ i : Fin (2 * k), truncBound p t_vec i := by
   have hle : ∑ _i : Fin (2 * k), 2 ≤ ∑ i : Fin (2 * k), truncBound p t_vec i :=
     Finset.sum_le_sum fun i _ ↦ by have := truncBound_ge_sub_one p (by omega) ht i; omega
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hle; omega
+
 private lemma isAbelianSubalgebra_span_range {R L ι : Type*} [CommRing R] [AddCommGroup L]
     [Module R L] (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSuperalgebra R ℒ]
     (v : ι → L) (h : ∀ a b, LieSuperalgebra.bracket ℒ (v a) (v b) = 0) :
@@ -78,6 +86,7 @@ private lemma isAbelianSubalgebra_span_range {R L ι : Type*} [CommRing R] [AddC
     (fun c _ _ hc ↦ by simp [hc]) hx; rintro _ ⟨a, rfl⟩
   refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ h1 h2 ↦ by simp [h1, h2])
     (fun c _ _ hc ↦ by simp [hc]) hy; rintro _ ⟨b, rfl⟩; exact h a b
+
 private lemma repr_map_eq_of_unique {R : Type*} [CommRing R] {m n : ℕ}
     (L : DividedPowerGrassmann R m n →ₗ[R] DividedPowerGrassmann R m n)
     (f : DividedPowerGrassmann R m n) (q p₀ : (Fin m → ℕ) × Finset (Fin n)) (c : R)
@@ -90,6 +99,7 @@ private lemma repr_map_eq_of_unique {R : Type*} [CommRing R] {m n : ℕ}
     mul_zero, Finset.sum_ite_eq']
   split_ifs with hmem; · rfl
   · rw [Finsupp.notMem_support_iff.mp hmem, zero_mul]
+
 private lemma repr_specialDeriv_inl {R : Type*} [CommRing R] {m n : ℕ} (i : Fin m)
     (f : DividedPowerGrassmann R m n) (β : Fin m → ℕ) (u : Finset (Fin n)) :
     (dpGrassmannBasis R m n).repr (specialDeriv R (Sum.inl i) f) (β, u) =
@@ -107,6 +117,7 @@ private lemma repr_specialDeriv_inl {R : Type*} [CommRing R] {m n : ℕ} (i : Fi
     · simpa [Function.update_of_ne hli] using congrFun hα l
   · rcases Prod.mk.inj heq with ⟨rfl, rfl⟩; simp at hpos
   · simp
+
 private lemma repr_specialDeriv_inr {R : Type*} [CommRing R] {m n : ℕ} (j : Fin n)
     (f : DividedPowerGrassmann R m n) (α : Fin m → ℕ) {v : Finset (Fin n)} (hj : j ∉ v) :
     (dpGrassmannBasis R m n).repr (specialDeriv R (Sum.inr j) f) (α, v) =
@@ -147,6 +158,7 @@ theorem repr_specialDeriv_top_eq_zero (y : Fin (2 * k) ⊕ Fin (2 * t))
         ite_eq_right, smul_zero]
       intro heq; exact Finset.notMem_erase j u ((Prod.mk.inj heq).2.symm ▸ Finset.mem_univ j)
     · simp
+
 /-- Super-divergence identity: `{f, g}` is a sum of total derivations `D_y(D_{y'}f * g)`. -/
 theorem poissonBracket_eq_sum_specialDeriv_of_mem {a : ZMod 2}
     {f : DividedPowerGrassmann R (2 * k) (2 * t)}
@@ -168,6 +180,7 @@ theorem poissonBracket_eq_sum_specialDeriv_of_mem {a : ZMod 2}
         units_smul_mul_left, smul_smul, koszulSign_mul_self, one_smul, hdiag,
         ← units_smul_comm_smul, ← smul_assoc, symplecticSign_symplecticConj, neg_smul,
         neg_add_cancel], zero_add]
+
 /-- The top monomial `(truncBound p t_vec, Finset.univ)` coefficient of `{f, g}` vanishes. -/
 theorem repr_poissonBracket_top_eq_zero [Fact p.Prime] [CharP R p]
     {f g : DividedPowerGrassmann R (2 * k) (2 * t)}
@@ -190,6 +203,7 @@ theorem repr_poissonBracket_top_eq_zero [Fact p.Prime] [CharP R p]
     LinearMap.add_apply, map_add, Finsupp.add_apply,
     hhom (proj_mem _ 0 f) (proj_mem_truncDPGrassmannSubmodule 0 hf),
     hhom (proj_mem _ 1 f) (proj_mem_truncDPGrassmannSubmodule 1 hf), add_zero]
+
 /-- Action of `D_H(x_y)` on `D_H(x^(α) x^u)` under `wittBracket`. -/
 theorem wittBracket_genVar_monomial (y : Fin (2 * k) ⊕ Fin (2 * t))
     (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))) :
@@ -198,6 +212,7 @@ theorem wittBracket_genVar_monomial (y : Fin (2 * k) ⊕ Fin (2 * t))
       (-symplecticSign R (symplecticConj y)) •
         hamiltonianMap R (specialDeriv R (symplecticConj y) (dpGrassmannMonomial R α u)) := by
   rw [wittBracket_hamiltonianMap, poissonBracket_genVar, map_smul]
+
 /-- Every non-top truncated monomial `D_H(x^(α) x^u)` lies in `truncHamiltonian R t p t_vec`. -/
 theorem hamiltonianMap_monomial_mem_truncHamiltonian (hp : 1 < p) (ht_vec : ∀ i, 0 < t_vec i)
     {α : Fin (2 * k) → ℕ} {u : Finset (Fin (2 * t))}
@@ -234,6 +249,7 @@ theorem hamiltonianMap_monomial_mem_truncHamiltonian (hp : 1 < p) (ht_vec : ∀ 
         by_cases hli : l = i <;> simp [β, hli], map_smul] at hbr
     simpa only [smul_smul, neg_mul_neg, symplecticSign_mul_self, one_smul] using
       Submodule.smul_mem _ (-symplecticSign R (t := t) (Sum.inl i)) hbr
+
 /-- Exact characterization of `truncHamiltonian R t p t_vec`. -/
 theorem mem_truncHamiltonian_iff [Fact p.Prime] [CharP R p] (ht_vec : ∀ i, 0 < t_vec i)
     {E : WittSuperalgebra R (2 * k) (2 * t)} :
@@ -276,6 +292,7 @@ theorem mem_truncHamiltonian_iff [Fact p.Prime] [CharP R p] (ht_vec : ∀ i, 0 <
     have hne := Finsupp.mem_support_iff.mp hmem; rw [map_smul, dpGrassmannBasis_apply]
     exact Submodule.smul_mem _ _ (hamiltonianMap_monomial_mem_truncHamiltonian
       (Fact.out : p.Prime).one_lt ht_vec (hf α u hne) fun heq ↦ hne (heq ▸ htop))
+
 /-- Uniqueness of the canonical preimage in `mem_truncHamiltonian_iff`. -/
 theorem existsUnique_preimage_of_mem_truncHamiltonian [Fact p.Prime] [CharP R p]
     (ht_vec : ∀ i, 0 < t_vec i) {E : WittSuperalgebra R (2 * k) (2 * t)}
@@ -341,6 +358,7 @@ variable {R : Type*} [CommRing R] {k t p : ℕ} {t_vec : Fin (2 * k) → ℕ}
     (ht_vec : ∀ i, 0 < t_vec i) (idx : TruncHamiltonianIndex k t p t_vec) :
     (truncHamiltonianBasis R t p t_vec ht_vec idx : WittSuperalgebra R (2 * k) (2 * t)) =
       hamiltonianMap R (dpGrassmannMonomial R idx.1.1 idx.1.2) := by simp [truncHamiltonianBasis]
+
 theorem isHomogeneous_truncHamiltonianBasis [Fact p.Prime] [CharP R p]
     (ht_vec : ∀ i, 0 < t_vec i) (idx : TruncHamiltonianIndex k t p t_vec) :
     truncHamiltonianBasis R t p t_vec ht_vec idx ∈
@@ -348,6 +366,7 @@ theorem isHomogeneous_truncHamiltonianBasis [Fact p.Prime] [CharP R p]
         (idx.1.2.card : ZMod 2) := mem_subGrading_iff.mpr <| by
   rw [coe_truncHamiltonianBasis]
   exact hamiltonianMap_mem_wittGrading (dpGrassmannMonomial_mem_grading idx.1.1 idx.1.2)
+
 /-- Every graded piece `H_r` with `r ≤ |π| + 2t - 3` lies inside `truncHamiltonian`. -/
 theorem truncHamiltonianGradedPart_le_truncHamiltonian (hp : 1 < p) (ht_vec : ∀ i, 0 < t_vec i)
     {r : ℤ} (hr_hi : r ≤ ((∑ i, truncBound p t_vec i + 2 * t : ℕ) : ℤ) - 3) :
@@ -356,6 +375,7 @@ theorem truncHamiltonianGradedPart_le_truncHamiltonian (hp : 1 < p) (ht_vec : �
   refine hamiltonianMap_monomial_mem_truncHamiltonian hp ht_vec hα fun heq ↦ ?_
   rcases Prod.mk.inj heq with ⟨rfl, rfl⟩; simp only [Finset.card_univ, Fintype.card_fin] at hdeg
   omega
+
 theorem truncHamiltonianGradedPart_neg_one_le_truncHamiltonian (hp : 1 < p)
     (ht_vec : ∀ i, 0 < t_vec i) (hkt : 0 < k ∨ 0 < t) :
     truncHamiltonianGradedPart R t p t_vec (-1) ≤ truncHamiltonian R t p t_vec :=
@@ -364,11 +384,13 @@ theorem truncHamiltonianGradedPart_neg_one_le_truncHamiltonian (hp : 1 < p)
       Finset.sum_le_sum fun i _ ↦ by have := truncBound_ge_sub_one p (by omega) ht_vec i; omega
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at hsum
     omega) (fun ht ↦ by omega)
+
 theorem truncHamiltonianGradedPart_zero_le_truncHamiltonian (hp : 2 < p) (hk : 0 < k)
     (ht_vec : ∀ i, 0 < t_vec i) :
     truncHamiltonianGradedPart R t p t_vec 0 ≤ truncHamiltonian R t p t_vec :=
   have := sum_truncBound_ge_four hp hk ht_vec
   truncHamiltonianGradedPart_le_truncHamiltonian (by omega) ht_vec (by omega)
+
 theorem hamiltonianMap_genVar_mem_truncHamiltonian (hp : 1 < p) (ht_vec : ∀ i, 0 < t_vec i)
     (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     hamiltonianMap R (genVar R y) ∈ truncHamiltonian R t p t_vec := by
@@ -379,6 +401,7 @@ theorem hamiltonianMap_genVar_mem_truncHamiltonian (hp : 1 < p) (ht_vec : ∀ i,
   · exact truncHamiltonianGradedPart_neg_one_le_truncHamiltonian hp ht_vec
       (Or.inr (by have := j.isLt; omega)) (hamiltonianMap_monomial_mem_truncHamiltonianGradedPart
         (isTruncMultiIndex_zero p t_vec) (by simp))
+
 theorem hamiltonianMap_genVar_mul_mem_gradedPart_zero (hp : 2 < p) (ht_vec : ∀ i, 0 < t_vec i)
     (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     hamiltonianMap R (genVar R y * genVar R z) ∈ truncHamiltonianGradedPart R t p t_vec 0 := by
@@ -411,6 +434,7 @@ noncomputable def truncHamiltonianGenElem (R : Type*) [CommRing R] {k t p : ℕ}
     (t_vec : Fin (2 * k) → ℕ) (hp : 1 < p) (ht_vec : ∀ i, 0 < t_vec i)
     (y : Fin (2 * k) ⊕ Fin (2 * t)) : ↥(truncHamiltonian R t p t_vec) :=
   ⟨hamiltonianMap R (genVar R y), hamiltonianMap_genVar_mem_truncHamiltonian hp ht_vec y⟩
+
 /-- The quadratic element `D_H(x_y x_z)` in `H_R(2k, 2t; t)`. -/
 noncomputable def truncHamiltonianQuadElem (R : Type*) [CommRing R] {k t p : ℕ}
     (t_vec : Fin (2 * k) → ℕ) (hp : 2 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_vec i)
@@ -418,29 +442,35 @@ noncomputable def truncHamiltonianQuadElem (R : Type*) [CommRing R] {k t p : ℕ
   ⟨hamiltonianMap R (genVar R y * genVar R z),
     truncHamiltonianGradedPart_zero_le_truncHamiltonian hp hk ht_vec
       (hamiltonianMap_genVar_mul_mem_gradedPart_zero hp ht_vec y z)⟩
+
 /-- The toral Hamiltonian superderivation `D_H(x_y x_{y'})` in `W_R(2k, 2t)`. -/
 noncomputable def toralElem (R : Type*) [CommRing R] {k t : ℕ}
     (y : Fin (2 * k) ⊕ Fin (2 * t)) : WittSuperalgebra R (2 * k) (2 * t) :=
   hamiltonianMap R (genVar R y * genVar R (symplecticConj y))
+
 /-- The toral element `D_H(x_y x_{y'})` inside `H_R(2k, 2t; t)`. -/
 noncomputable def toralElemSub (R : Type*) [CommRing R] {k t p : ℕ}
     (t_vec : Fin (2 * k) → ℕ) (hp : 2 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_vec i)
     (y : Fin (2 * k) ⊕ Fin (2 * t)) : ↥(truncHamiltonian R t p t_vec) :=
   truncHamiltonianQuadElem R t_vec hp hk ht_vec y (symplecticConj y)
+
 /-- The standard toral subalgebra `T_H = span_R {D_H(x_y x_{y'}) | y}` of `H_R(2k, 2t; t)`. -/
 noncomputable def toralHamiltonianSubmodule (R : Type*) [CommRing R] {k : ℕ} (t p : ℕ)
     (t_vec : Fin (2 * k) → ℕ) (hp : 2 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_vec i) :
     Submodule R ↥(truncHamiltonian R t p t_vec) :=
   Submodule.span R (Set.range (toralElemSub R t_vec hp hk ht_vec))
+
 /-- Toral eigenvalue of `ad (toralElem R y)` on `D_H(x^(α) x^u)`. -/
 def toralWeight (R : Type*) [CommRing R] {k t : ℕ} (α : Fin (2 * k) → ℕ)
     (u : Finset (Fin (2 * t))) : Fin (2 * k) ⊕ Fin (2 * t) → R
   | Sum.inl i => symplecticSign R (t := t) (Sum.inl i) * ((α (halfShift i) : R) - (α i : R))
   | Sum.inr j => (if halfShift j ∈ u then (1 : R) else 0) - (if j ∈ u then (1 : R) else 0)
+
 @[simp, grind =] theorem toralWeight_inl (R : Type*) [CommRing R] {k t : ℕ}
     (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))) (i : Fin (2 * k)) :
     toralWeight R α u (Sum.inl i) =
       symplecticSign R (t := t) (Sum.inl i) * ((α (halfShift i) : R) - (α i : R)) := rfl
+
 @[simp, grind =] theorem toralWeight_inr (R : Type*) [CommRing R] {k t : ℕ}
     (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))) (j : Fin (2 * t)) :
     toralWeight R α u (Sum.inr j) =
@@ -454,15 +484,18 @@ variable (hp : 1 < p) (ht_vec : ∀ i, 0 < t_vec i)
 @[simp, grind =] theorem coe_truncHamiltonianGenElem (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     (truncHamiltonianGenElem R t_vec hp ht_vec y : WittSuperalgebra R (2 * k) (2 * t)) =
       hamiltonianMap R (genVar R y) := rfl
+
 theorem isHomogeneous_truncHamiltonianGenElem (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     truncHamiltonianGenElem R t_vec hp ht_vec y ∈
       subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec) (varParity y) :=
   mem_subGrading_iff.mpr (hamiltonianMap_mem_wittGrading (genVar_mem_grading y))
+
 theorem truncHamiltonianGenElem_mem_gradedPart_neg_one (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     truncHamiltonianGenElem R t_vec hp ht_vec y ∈
       truncHamiltonianGradedPartSub R t p t_vec (-1) := by
   change hamiltonianMap R (genVar R y) ∈ truncHamiltonianGradedPart R t p t_vec (-1)
   rw [truncHamiltonianGradedPart_neg_one_eq_span hp ht_vec]; exact Submodule.subset_span ⟨y, rfl⟩
+
 theorem bracket_truncHamiltonianGenElem_truncHamiltonianGenElem [Fact p.Prime] [CharP R p]
     (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     LieSuperalgebra.bracket
@@ -472,6 +505,7 @@ theorem bracket_truncHamiltonianGenElem_truncHamiltonianGenElem [Fact p.Prime] [
   rw [coe_bracket_truncHamiltonian, coe_truncHamiltonianGenElem, coe_truncHamiltonianGenElem,
     wittBracket_hamiltonianMap, poissonBracket_genVar_genVar, Submodule.coe_zero]
   split_ifs <;> simp
+
 theorem truncHamiltonianGradedPartSub_neg_one_eq_span :
     truncHamiltonianGradedPartSub R t p t_vec (-1) =
       Submodule.span R (Set.range (truncHamiltonianGenElem R t_vec hp ht_vec)) := by
@@ -480,6 +514,7 @@ theorem truncHamiltonianGradedPartSub_neg_one_eq_span :
         (truncHamiltonianGenElem R t_vec hp ht_vec))), Submodule.map_span, ← Set.range_comp]
   change (truncHamiltonianGradedPart R t p t_vec (-1)).comap _ = _
   rw [truncHamiltonianGradedPart_neg_one_eq_span hp ht_vec]; rfl
+
 theorem bracket_genElem_truncHamiltonianBasis [Fact p.Prime] [CharP R p]
     (y : Fin (2 * k) ⊕ Fin (2 * t)) (idx : TruncHamiltonianIndex k t p t_vec) :
     (LieSuperalgebra.bracket
@@ -490,6 +525,7 @@ theorem bracket_genElem_truncHamiltonianBasis [Fact p.Prime] [CharP R p]
         (specialDeriv R (symplecticConj y) (dpGrassmannMonomial R idx.1.1 idx.1.2)) := by
   rw [coe_bracket_truncHamiltonian, coe_truncHamiltonianGenElem, coe_truncHamiltonianBasis,
     wittBracket_genVar_monomial]
+
 /-- Scalar multiples of a degree-`-1` generator `D_H(x_y)` determine their scalar uniquely. -/
 theorem eq_of_smul_truncHamiltonianGenElem_eq {c₁ c₂ : R} (y : Fin (2 * k) ⊕ Fin (2 * t))
     (h : c₁ • truncHamiltonianGenElem R t_vec hp ht_vec y =
@@ -506,18 +542,21 @@ end GenElemAPI
 
 theorem toralElem_def (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElem R y = hamiltonianMap R (genVar R y * genVar R (symplecticConj y)) := rfl
+
 theorem toralElem_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElem R (symplecticConj y) = koszulSign (varParity y) 1 • toralElem R y := by
   have hdiag : ∀ q : ZMod 2, koszulSign q q = koszulSign q 1 := by decide
   rw [toralElem_def, toralElem_def, symplecticConj_symplecticConj,
     IsSuperCommutative.mul_comm_koszul (genVar_mem_grading (symplecticConj y))
       (genVar_mem_grading y), varParity_symplecticConj, hdiag, map_units_smul]
+
 theorem isHomogeneous_zero_toralElem (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElem R y ∈ wittGrading R (2 * k) (2 * t) 0 := by
   have h0 : varParity y + varParity (symplecticConj y) = 0 := by
     rw [varParity_symplecticConj]; exact (by decide : ∀ q : ZMod 2, q + q = 0) _
   exact hamiltonianMap_mem_wittGrading <|
     h0 ▸ SetLike.mul_mem_graded (genVar_mem_grading y) (genVar_mem_grading (symplecticConj y))
+
 private lemma poissonBracket_toral_genVar (w z : Fin (2 * k) ⊕ Fin (2 * t)) :
     poissonBracket R (genVar R w * genVar R (symplecticConj w)) (genVar R z) =
       (if z = symplecticConj w then symplecticSign R w
@@ -528,6 +567,7 @@ private lemma poissonBracket_toral_genVar (w z : Fin (2 * k) ⊕ Fin (2 * t)) :
   · by_cases hz2 : z = w
     · subst hz2; simp [symplecticConj_ne_self, hz1]
     · simp [hz1, hz2, Ne.symm hz1, Ne.symm hz2]
+
 private lemma poissonBracket_toral_genVar_mul (w y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     poissonBracket R (genVar R w * genVar R (symplecticConj w)) (genVar R y * genVar R z) =
       ((if y = symplecticConj w then symplecticSign R w
@@ -541,6 +581,7 @@ private lemma poissonBracket_toral_genVar_mul (w y z : Fin (2 * k) ⊕ Fin (2 * 
   rw [poissonBracket_leibniz h0 (genVar_mem_grading y) (genVar R z), koszulSign_zero_left,
     one_smul, poissonBracket_toral_genVar, poissonBracket_toral_genVar, smul_mul_assoc,
     mul_smul_comm, ← add_smul]
+
 /-- Any two toral elements commute in `W_R(2k, 2t)`: `[toralElem R y, toralElem R z] = 0`. -/
 theorem wittBracket_toralElem_toralElem (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     wittBracket R (toralElem R y) (toralElem R z) = 0 := by
@@ -557,6 +598,7 @@ theorem wittBracket_toralElem_toralElem (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
             h2 (symplecticConj_injective k t h)
           have h4 : symplecticConj z ≠ y := fun h ↦ h1 (by rw [← h, symplecticConj_symplecticConj])
           simp [h1, h2, h3, h4], zero_smul, map_zero]
+
 private lemma genVar_inl_mul_specialDeriv_monomial (i : Fin (2 * k))
     (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))) :
     genVar R (Sum.inl i) * specialDeriv R (Sum.inl i) (dpGrassmannMonomial R α u) =
@@ -568,6 +610,7 @@ private lemma genVar_inl_mul_specialDeriv_monomial (i : Fin (2 * k))
     · subst hli; simp only [Pi.add_apply, Function.update_self, Pi.single_eq_same]; omega
     · simp [Function.update_of_ne hli, Pi.single_eq_of_ne hli]
   · simp [show α i = 0 by omega]
+
 private lemma genVar_inr_mul_specialDeriv_monomial (j : Fin (2 * t))
     (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))) :
     genVar R (Sum.inr j) * specialDeriv R (Sum.inr j) (dpGrassmannMonomial R α u) =
@@ -580,6 +623,7 @@ private lemma genVar_inr_mul_specialDeriv_monomial (j : Fin (2 * t))
         exact Finset.koszulSign_insert_self _ _, ← mul_smul, Finset.koszulSign_mul_self,
       one_smul, one_smul]
   · simp
+
 /-- Exact toral eigenvalue formula on monomials `D_H(x^(α) x^u)`. -/
 theorem wittBracket_toralElem_monomial (y : Fin (2 * k) ⊕ Fin (2 * t))
     (α : Fin (2 * k) → ℕ) (u : Finset (Fin (2 * t))) :
@@ -597,33 +641,41 @@ variable (hp : 2 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_vec i)
 @[simp, grind =] theorem coe_truncHamiltonianQuadElem (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     (truncHamiltonianQuadElem R t_vec hp hk ht_vec y z : WittSuperalgebra R (2 * k) (2 * t)) =
       hamiltonianMap R (genVar R y * genVar R z) := rfl
+
 theorem isHomogeneous_truncHamiltonianQuadElem (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     truncHamiltonianQuadElem R t_vec hp hk ht_vec y z ∈
       subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec)
         (varParity y + varParity z) := mem_subGrading_iff.mpr <| hamiltonianMap_mem_wittGrading <|
   SetLike.mul_mem_graded (genVar_mem_grading y) (genVar_mem_grading z)
+
 theorem truncHamiltonianQuadElem_mem_gradedPart_zero (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     truncHamiltonianQuadElem R t_vec hp hk ht_vec y z ∈
       truncHamiltonianGradedPartSub R t p t_vec 0 :=
   hamiltonianMap_genVar_mul_mem_gradedPart_zero hp ht_vec y z
+
 @[simp, grind =] theorem coe_toralElemSub (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     (toralElemSub R t_vec hp hk ht_vec y : WittSuperalgebra R (2 * k) (2 * t)) = toralElem R y :=
   rfl
+
 theorem toralElemSub_symplecticConj (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElemSub R t_vec hp hk ht_vec (symplecticConj y) =
       koszulSign (varParity y) 1 • toralElemSub R t_vec hp hk ht_vec y := Subtype.ext <| by
   rw [coe_toralElemSub, toralElem_symplecticConj]
   rcases Int.units_eq_one_or (koszulSign (varParity y) 1) with h | h <;> simp [h]
+
 theorem isHomogeneous_zero_toralElemSub (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElemSub R t_vec hp hk ht_vec y ∈
       subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec) 0 :=
   mem_subGrading_iff.mpr (isHomogeneous_zero_toralElem y)
+
 theorem toralElemSub_mem_gradedPart_zero (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElemSub R t_vec hp hk ht_vec y ∈ truncHamiltonianGradedPartSub R t p t_vec 0 :=
   truncHamiltonianQuadElem_mem_gradedPart_zero hp hk ht_vec y (symplecticConj y)
+
 theorem toralHamiltonianSubmodule_def :
     toralHamiltonianSubmodule R t p t_vec hp hk ht_vec =
       Submodule.span R (Set.range (toralElemSub R t_vec hp hk ht_vec)) := rfl
+
 theorem toralElemSub_mem_toralHamiltonianSubmodule (y : Fin (2 * k) ⊕ Fin (2 * t)) :
     toralElemSub R t_vec hp hk ht_vec y ∈ toralHamiltonianSubmodule R t p t_vec hp hk ht_vec :=
   Submodule.subset_span ⟨y, rfl⟩
@@ -636,12 +688,14 @@ theorem bracket_toralElemSub_toralElemSub (y z : Fin (2 * k) ⊕ Fin (2 * t)) :
       (toralElemSub R t_vec hp hk ht_vec y) (toralElemSub R t_vec hp hk ht_vec z) = 0 :=
   Subtype.ext (by rw [coe_bracket_truncHamiltonian, coe_toralElemSub, coe_toralElemSub,
     Submodule.coe_zero, wittBracket_toralElem_toralElem])
+
 /-- The standard toral subalgebra `T_H` is an abelian subalgebra of `H_R(2k, 2t; t)`. -/
 theorem isAbelianSubalgebra_toralHamiltonianSubmodule :
     IsAbelianSubalgebra
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec))
       (toralHamiltonianSubmodule R t p t_vec hp hk ht_vec) :=
   isAbelianSubalgebra_span_range _ _ (bracket_toralElemSub_toralElemSub hp hk ht_vec)
+
 theorem bracket_toralElemSub_truncHamiltonianBasis (y : Fin (2 * k) ⊕ Fin (2 * t))
     (idx : TruncHamiltonianIndex k t p t_vec) :
     LieSuperalgebra.bracket
@@ -650,6 +704,7 @@ theorem bracket_toralElemSub_truncHamiltonianBasis (y : Fin (2 * k) ⊕ Fin (2 *
       toralWeight R idx.1.1 idx.1.2 y • truncHamiltonianBasis R t p t_vec ht_vec idx :=
   Subtype.ext (by rw [coe_bracket_truncHamiltonian, coe_toralElemSub, Submodule.coe_smul_of_tower,
     coe_truncHamiltonianBasis, wittBracket_toralElem_monomial])
+
 private lemma bracket_toralElemSub_genElem (w z : Fin (2 * k) ⊕ Fin (2 * t)) :
     LieSuperalgebra.bracket
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec))
@@ -660,12 +715,14 @@ private lemma bracket_toralElemSub_genElem (w z : Fin (2 * k) ⊕ Fin (2 * t)) :
   rw [coe_bracket_truncHamiltonian, coe_toralElemSub, coe_truncHamiltonianGenElem,
     Submodule.coe_smul_of_tower, coe_truncHamiltonianGenElem, toralElem_def,
     wittBracket_hamiltonianMap, poissonBracket_toral_genVar, map_smul])
+
 theorem bracket_toralElemSub_genElem_self (w : Fin (2 * k) ⊕ Fin (2 * t)) :
     LieSuperalgebra.bracket
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec))
       (toralElemSub R t_vec hp hk ht_vec w) (truncHamiltonianGenElem R t_vec (by omega) ht_vec w) =
       (-symplecticSign R w) • truncHamiltonianGenElem R t_vec (by omega) ht_vec w := by
   rw [bracket_toralElemSub_genElem, ite_eq_right (symplecticConj_ne_self w).symm, ite_eq_left rfl]
+
 theorem bracket_toralElemSub_genElem_symplecticConj (w : Fin (2 * k) ⊕ Fin (2 * t)) :
     LieSuperalgebra.bracket
       (subGrading (wittGrading R (2 * k) (2 * t)) (truncHamiltonian R t p t_vec))
@@ -674,6 +731,7 @@ theorem bracket_toralElemSub_genElem_symplecticConj (w : Fin (2 * k) ⊕ Fin (2 
       symplecticSign R w •
         truncHamiltonianGenElem R t_vec (by omega) ht_vec (symplecticConj w) := by
   rw [bracket_toralElemSub_genElem, ite_eq_left rfl]
+
 theorem bracket_toralElemSub_genElem_of_ne {w z : Fin (2 * k) ⊕ Fin (2 * t)}
     (h1 : z ≠ w) (h2 : z ≠ symplecticConj w) :
     LieSuperalgebra.bracket
@@ -681,6 +739,7 @@ theorem bracket_toralElemSub_genElem_of_ne {w z : Fin (2 * k) ⊕ Fin (2 * t)}
       (toralElemSub R t_vec hp hk ht_vec w)
       (truncHamiltonianGenElem R t_vec (by omega) ht_vec z) = 0 := by
   rw [bracket_toralElemSub_genElem, ite_eq_right h2, ite_eq_right h1, zero_smul]
+
 /-- Toral action on a general quadratic element `D_H(x_y x_z)`. -/
 theorem bracket_toralElemSub_quadElem (w y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     LieSuperalgebra.bracket
@@ -694,6 +753,7 @@ theorem bracket_toralElemSub_quadElem (w y z : Fin (2 * k) ⊕ Fin (2 * t)) :
   rw [coe_bracket_truncHamiltonian, coe_toralElemSub, coe_truncHamiltonianQuadElem,
     Submodule.coe_smul_of_tower, coe_truncHamiltonianQuadElem, toralElem_def,
     wittBracket_hamiltonianMap, poissonBracket_toral_genVar_mul, map_smul])
+
 /-- Bracket of a degree-`-1` generator `D_H(x_w)` with a quadratic element `D_H(x_y x_z)`. -/
 theorem bracket_genElem_quadElem (w y z : Fin (2 * k) ⊕ Fin (2 * t)) :
     LieSuperalgebra.bracket
@@ -736,6 +796,7 @@ theorem isAbelianSubalgebra_truncHamiltonianGradedPartSub_neg_one (ht_vec : ∀ 
   rw [truncHamiltonianGradedPartSub_neg_one_eq_span hp1 ht_vec]
   exact isAbelianSubalgebra_span_range _ _
     (bracket_truncHamiltonianGenElem_truncHamiltonianGenElem hp1 ht_vec)
+
 /-- `x ∈ H_{-1}` if and only if `x` supercommutes with every degree-`-1` generator `D_H(x_y)`. -/
 theorem mem_truncHamiltonianGradedPartSub_neg_one_iff (ht_vec : ∀ i, 0 < t_vec i)
     (x : ↥(truncHamiltonian R t p t_vec)) :
@@ -801,6 +862,7 @@ theorem mem_truncHamiltonianGradedPartSub_neg_one_iff (ht_vec : ∀ i, 0 < t_vec
   rw [map_smul, dpGrassmannBasis_apply]; have hne := Finsupp.mem_support_iff.mp hp
   refine Submodule.smul_mem _ _ (hamiltonianMap_monomial_mem_truncHamiltonianGradedPart
     (hf α u hne) ?_); dsimp only; have := hdeg α u hne; omega
+
 /-- Centralizer of `H_{-1}` in `H_R(2k, 2t; t)` equals `H_{-1}`: `Z_H(H_{-1}) = H_{-1}`. -/
 theorem centralizer_truncHamiltonianGradedPartSub_neg_one (ht_vec : ∀ i, 0 < t_vec i) :
     centralizerSubmodule
@@ -911,6 +973,7 @@ theorem derived_truncHamiltonian_eq_top :
               by_cases hli : l = i <;> simp [β, hli]])
       simpa only [smul_smul, neg_mul_neg, symplecticSign_mul_self, one_smul] using
         Submodule.smul_mem _ (-symplecticSign R (t := t) (Sum.inl i)) hbr
+
 /-- The modular Hamiltonian Lie superalgebra has trivial center: `Z(H) = 0`. -/
 theorem center_truncHamiltonian_eq_bot :
     centerSubmodule
@@ -949,6 +1012,7 @@ theorem center_truncHamiltonian_eq_bot :
     _ = (-a) * (-b) * (c w * (-a * -b)) := by ring
     _ = (-a) * (-b) * 0 := congrArg (fun r : R ↦ (-a) * (-b) * r) hcoeff
     _ = 0 := mul_zero _
+
 /-- The centralizer of the derived subalgebra `[H, H]` in `H_R(2k, 2t; t)` vanishes. -/
 theorem centralizer_derived_truncHamiltonian_eq_bot :
     centralizerSubmodule
@@ -969,6 +1033,7 @@ variable {R : Type*} [CommRing R] [Nontrivial R] {k t p : ℕ} {t_vec : Fin (2 *
 theorem truncHamiltonianGenElem_ne_zero (hp : 1 < p) (ht_vec : ∀ i, 0 < t_vec i)
     (y : Fin (2 * k) ⊕ Fin (2 * t)) : truncHamiltonianGenElem R t_vec hp ht_vec y ≠ 0 :=
   fun h ↦ hamiltonianMap_genVar_ne_zero y (congrArg Subtype.val h)
+
 /-- Over any nontrivial commutative ring `R`, every toral element is nonzero. -/
 theorem toralElemSub_ne_zero (hp : 2 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_vec i)
     (y : Fin (2 * k) ⊕ Fin (2 * t)) : toralElemSub R t_vec hp hk ht_vec y ≠ 0 := fun h ↦ by
@@ -980,6 +1045,7 @@ theorem toralElemSub_ne_zero (hp : 2 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_ve
   exact genVar_ne_zero y <| by
     simpa only [smul_smul, symplecticSign_mul_self, one_smul, smul_zero] using
       congrArg (fun f ↦ symplecticSign R y • f) (neg_eq_zero.mp hy)
+
 /-- Over any nontrivial commutative ring `R`, `H_R(2k, 2t; t)` is nontrivial when `k > 0`. -/
 theorem nontrivial_truncHamiltonian (hp : 1 < p) (hk : 0 < k) (ht_vec : ∀ i, 0 < t_vec i) :
     Nontrivial ↥(truncHamiltonian R t p t_vec) :=

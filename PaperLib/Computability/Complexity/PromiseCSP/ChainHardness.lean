@@ -528,7 +528,9 @@ theorem isPromiseNPHard_pcsp_of_hom_of_chainMinorSelector {a b a' b' r k l : ℕ
 /-- Canonical triangle template `K_3` as a binary `RelStruct (Fin 3) 2` (`t 0 ≠ t 1`). -/
 @[expose]
 def k3RelStruct : RelStruct (Fin 3) 2 where rel := {t | t 0 ≠ t 1}
+
 lemma k3RelStruct_def : k3RelStruct = ⟨{t : Fin 2 → Fin 3 | t 0 ≠ t 1}⟩ := by rfl
+
 @[simp, grind =]
 lemma mem_k3RelStruct_iff {t : Fin 2 → Fin 3} : t ∈ k3RelStruct.rel ↔ t 0 ≠ t 1 := Iff.rfl
 
@@ -978,7 +980,9 @@ theorem isPromiseNPHard_pcsp_k3RelStruct :
 /-- Canonical single-edge template `K_2` as a binary `RelStruct (Fin 2) 2` (`t 0 ≠ t 1`). -/
 @[expose]
 def k2RelStruct : RelStruct (Fin 2) 2 where rel := {t | t 0 ≠ t 1}
+
 lemma k2RelStruct_def : k2RelStruct = ⟨{t : Fin 2 → Fin 2 | t 0 ≠ t 1}⟩ := by rfl
+
 @[simp, grind =]
 lemma mem_k2RelStruct_iff {t : Fin 2 → Fin 2} : t ∈ k2RelStruct.rel ↔ t 0 ≠ t 1 := Iff.rfl
 

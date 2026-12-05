@@ -116,6 +116,7 @@ theorem translatePhaseForm_def (z : EuclideanSpace ℝ (Fin (2 * d))) (A : ContS
     (φ ψ : 𝓢(Eucl, F)) :
     translateForm z A φ ψ =
       A (SchwartzMap.weylOpCLE (-z) φ) (SchwartzMap.weylOpCLE (-z) ψ) := rfl
+
 @[simp, grind =] theorem translatePhaseForm_apply (z : EuclideanSpace ℝ (Fin (2 * d)))
     (A : ContSesqForm Eucl F G) (φ ψ : 𝓢(Eucl, F)) :
     translatePhaseForm z A φ ψ =
@@ -160,6 +161,7 @@ the linear and conjugate-linear slots, giving `α_{z₁ + z₂} A = α_{z₁} (�
 
 @[simp, grind =] theorem translateForm_zero_right (z : Eucl × Eucl) :
     translateForm z (0 : ContSesqForm Eucl F G) = 0 := by ext φ ψ; simp
+
 @[simp, grind =] theorem translatePhaseForm_zero_right (z : EuclideanSpace ℝ (Fin (2 * d))) :
     translatePhaseForm z (0 : ContSesqForm Eucl F G) = 0 := translateForm_zero_right _
 
@@ -187,18 +189,23 @@ variable [IsTopologicalAddGroup G]
 
 @[simp, grind =] theorem translateForm_add_right (z : Eucl × Eucl) (A B : ContSesqForm Eucl F G) :
     translateForm z (A + B) = translateForm z A + translateForm z B := by ext φ ψ; simp
+
 @[simp, grind =] theorem translateForm_sub (z : Eucl × Eucl) (A B : ContSesqForm Eucl F G) :
     translateForm z (A - B) = translateForm z A - translateForm z B := by ext φ ψ; simp
+
 @[simp, grind =] theorem translateForm_neg (z : Eucl × Eucl) (A : ContSesqForm Eucl F G) :
     translateForm z (-A) = -translateForm z A := by ext φ ψ; simp
+
 @[simp, grind =] theorem translatePhaseForm_add_right (z : EuclideanSpace ℝ (Fin (2 * d)))
     (A B : ContSesqForm Eucl F G) :
     translatePhaseForm z (A + B) = translatePhaseForm z A + translatePhaseForm z B :=
   translateForm_add_right _ A B
+
 @[simp, grind =] theorem translatePhaseForm_sub (z : EuclideanSpace ℝ (Fin (2 * d)))
     (A B : ContSesqForm Eucl F G) :
     translatePhaseForm z (A - B) = translatePhaseForm z A - translatePhaseForm z B :=
   translateForm_sub _ A B
+
 @[simp, grind =] theorem translatePhaseForm_neg (z : EuclideanSpace ℝ (Fin (2 * d)))
     (A : ContSesqForm Eucl F G) :
     translatePhaseForm z (-A) = -translatePhaseForm z A := translateForm_neg _ A
@@ -210,6 +217,7 @@ variable [ContinuousConstSMul ℂ G]
 
 @[simp, grind =] theorem translateForm_smul (z : Eucl × Eucl) (c : ℂ) (A : ContSesqForm Eucl F G) :
     translateForm z (c • A) = c • translateForm z A := by ext φ ψ; simp
+
 @[simp, grind =] theorem translatePhaseForm_smul (z : EuclideanSpace ℝ (Fin (2 * d))) (c : ℂ)
     (A : ContSesqForm Eucl F G) :
     translatePhaseForm z (c • A) = c • translatePhaseForm z A := translateForm_smul _ c A
@@ -275,9 +283,11 @@ def iteratedPhaseCoordDeriv : List (Fin (2 * d)) → ContSesqForm Eucl F G → C
 
 @[simp, grind =] theorem iteratedPhaseCoordDeriv_nil (A : ContSesqForm Eucl F G) :
     iteratedPhaseCoordDeriv [] A = A := rfl
+
 @[simp, grind =] theorem iteratedPhaseCoordDeriv_cons (j : Fin (2 * d)) (js : List (Fin (2 * d)))
     (A : ContSesqForm Eucl F G) :
     iteratedPhaseCoordDeriv (j :: js) A = phaseCoordDeriv j (iteratedPhaseCoordDeriv js A) := rfl
+
 @[simp, grind =] theorem iteratedPhaseCoordDeriv_append (l₁ l₂ : List (Fin (2 * d)))
     (A : ContSesqForm Eucl F G) :
     iteratedPhaseCoordDeriv (l₁ ++ l₂) A =
@@ -356,6 +366,7 @@ theorem phaseDeriv_add_right (w : Eucl × Eucl) (A B : ContSesqForm Eucl F G) :
 @[simp, grind =] theorem phaseDeriv_sub_right (w : Eucl × Eucl) (A B : ContSesqForm Eucl F G) :
     phaseDeriv w (A - B) = phaseDeriv w A - phaseDeriv w B := by
   ext φ ψ; simp only [phaseDeriv_apply, sub_apply, smul_sub]; abel
+
 @[simp, grind =] theorem phaseDeriv_neg_right (w : Eucl × Eucl) (A : ContSesqForm Eucl F G) :
     phaseDeriv w (-A) = -phaseDeriv w A := by
   ext φ ψ; simp only [phaseDeriv_apply, neg_apply, smul_sub, smul_neg]; abel
@@ -368,14 +379,18 @@ theorem phaseDeriv_smul_right (w : Eucl × Eucl) (c : ℂ) (A : ContSesqForm Euc
 
 @[simp, grind =] theorem phaseCoordDeriv_zero (j : Fin (2 * d)) :
     phaseCoordDeriv j (0 : ContSesqForm Eucl F G) = 0 := phaseDeriv_zero_right _
+
 @[simp, grind =] theorem phaseCoordDeriv_add (j : Fin (2 * d)) (A B : ContSesqForm Eucl F G) :
     phaseCoordDeriv j (A + B) = phaseCoordDeriv j A + phaseCoordDeriv j B :=
   phaseDeriv_add_right _ A B
+
 @[simp, grind =] theorem phaseCoordDeriv_sub (j : Fin (2 * d)) (A B : ContSesqForm Eucl F G) :
     phaseCoordDeriv j (A - B) = phaseCoordDeriv j A - phaseCoordDeriv j B :=
   phaseDeriv_sub_right _ A B
+
 @[simp, grind =] theorem phaseCoordDeriv_neg (j : Fin (2 * d)) (A : ContSesqForm Eucl F G) :
     phaseCoordDeriv j (-A) = -phaseCoordDeriv j A := phaseDeriv_neg_right _ A
+
 @[simp, grind =] theorem phaseCoordDeriv_smul (j : Fin (2 * d)) (c : ℂ)
     (A : ContSesqForm Eucl F G) :
     phaseCoordDeriv j (c • A) = c • phaseCoordDeriv j A := phaseDeriv_smul_right _ c A

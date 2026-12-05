@@ -157,8 +157,10 @@ of positive block sizes. -/
 @[expose, instance_reducible]
 def ofFn {p : ℕ} (sz : Fin p → ℕ) (hpos : ∀ i, 0 < sz i) : BlockPartition (∑ i, sz i) :=
   ⟨p, sz, hpos, rfl⟩
+
 @[simp, grind =] theorem numBlocks_ofFn {p : ℕ} (sz : Fin p → ℕ) (hpos : ∀ i, 0 < sz i) :
     (ofFn sz hpos).numBlocks = p := rfl
+
 @[simp, grind =] theorem blockSize_ofFn {p : ℕ} (sz : Fin p → ℕ) (hpos : ∀ i, 0 < sz i)
     (i : Fin p) : (ofFn sz hpos).blockSize i = sz i := rfl
 
@@ -167,8 +169,10 @@ positive block sizes together with `(∑ i, sz i) = n`. -/
 @[expose, instance_reducible]
 def ofFnEq {p : ℕ} (sz : Fin p → ℕ) (hpos : ∀ i, 0 < sz i) (hsum : (∑ i, sz i) = n) :
     BlockPartition n := ⟨p, sz, hpos, hsum⟩
+
 @[simp, grind =] theorem numBlocks_ofFnEq {p : ℕ} (sz : Fin p → ℕ) (hpos : ∀ i, 0 < sz i)
     (hsum : (∑ i, sz i) = n) : (ofFnEq sz hpos hsum).numBlocks = p := rfl
+
 @[simp, grind =] theorem blockSize_ofFnEq {p : ℕ} (sz : Fin p → ℕ) (hpos : ∀ i, 0 < sz i)
     (hsum : (∑ i, sz i) = n) (i : Fin p) : (ofFnEq sz hpos hsum).blockSize i = sz i := rfl
 end Basic
@@ -182,9 +186,11 @@ variable {n : ℕ}
 `k : Fin (α.numBlocks + 1)`. -/
 @[expose] def offset (α : BlockPartition n) (k : Fin (α.numBlocks + 1)) : ℕ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin α.numBlocks ↦ i.1 < k.1), α.blockSize i
+
 theorem offset_def (α : BlockPartition n) (k : Fin (α.numBlocks + 1)) :
     α.offset k = ∑ i ∈ Finset.univ.filter (fun i : Fin α.numBlocks ↦ i.1 < k.1), α.blockSize i :=
   rfl
+
 @[simp, grind =] theorem offset_zero (α : BlockPartition n) : α.offset 0 = 0 := by simp [offset]
 
 @[simp, grind =] theorem offset_last (α : BlockPartition n) :
@@ -496,6 +502,7 @@ private lemma pairSelector_mul_castAdd (α : BlockPartition n) (i j : Fin α.num
     {m : Type*} (M : Matrix (Fin n) m ℝ) (u : Fin (α.blockSize i)) (c : m) :
     (α.pairSelector i j * M) (Fin.castAdd (α.blockSize j) u) c = (α.singleSelector i * M) u c := by
   simp only [Matrix.mul_apply, pairSelector_castAdd]
+
 private lemma pairSelector_mul_natAdd (α : BlockPartition n) (i j : Fin α.numBlocks)
     {m : Type*} (M : Matrix (Fin n) m ℝ) (v : Fin (α.blockSize j)) (c : m) :
     (α.pairSelector i j * M) (Fin.natAdd (α.blockSize i) v) c = (α.singleSelector j * M) v c := by
@@ -832,6 +839,7 @@ theorem le_def {α β : BlockPartition n} : (α ≤ β) ↔ α.Refines β := Iff
 def unit (n : ℕ) : BlockPartition n := ⟨n, fun _ ↦ 1, fun _ ↦ Nat.zero_lt_one, by simp⟩
 
 @[simp, grind =] theorem numBlocks_unit (n : ℕ) : (unit n).numBlocks = n := rfl
+
 @[simp, grind =] theorem blockSize_unit (n : ℕ) (i : Fin n) : (unit n).blockSize i = 1 := rfl
 
 /-- Default `Inhabited` instance on `BlockPartition n` given by `BlockPartition.unit n`. -/
@@ -913,8 +921,10 @@ def twoBlock {n : ℕ} (γ₁ γ₂ : ℕ) (h₁ : 0 < γ₁) (h₂ : 0 < γ₂)
 
 @[simp, grind =] theorem numBlocks_twoBlock {n : ℕ} (γ₁ γ₂ : ℕ) (h₁ : 0 < γ₁) (h₂ : 0 < γ₂)
     (hsum : γ₁ + γ₂ = n) : (twoBlock γ₁ γ₂ h₁ h₂ hsum).numBlocks = 2 := rfl
+
 @[simp, grind =] theorem blockSize_twoBlock_zero {n : ℕ} (γ₁ γ₂ : ℕ) (h₁ : 0 < γ₁)
     (h₂ : 0 < γ₂) (hsum : γ₁ + γ₂ = n) : (twoBlock γ₁ γ₂ h₁ h₂ hsum).blockSize 0 = γ₁ := rfl
+
 @[simp, grind =] theorem blockSize_twoBlock_one {n : ℕ} (γ₁ γ₂ : ℕ) (h₁ : 0 < γ₁)
     (h₂ : 0 < γ₂) (hsum : γ₁ + γ₂ = n) : (twoBlock γ₁ γ₂ h₁ h₂ hsum).blockSize 1 = γ₂ := rfl
 

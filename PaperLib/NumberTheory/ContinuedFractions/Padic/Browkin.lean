@@ -87,10 +87,12 @@ section BrowkinOne
 /-- One step of Browkin I: $\alpha \mapsto (\alpha - s(\alpha))^{-1}$ ($0^{-1} = 0$ sentinel). -/
 noncomputable def browkinOneStep (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) : ℚ_[p] :=
   (x - (browkinS p x : ℚ_[p]))⁻¹
+
 /-- Complete quotients $\alpha_n$ of Browkin I on $x \in \mathbb{Q}_p$ ($0$ upon termination). -/
 noncomputable def browkinOneCQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) : ℕ → ℚ_[p]
   | 0 => x
   | n + 1 => browkinOneStep p (browkinOneCQ p x n)
+
 /-- Partial quotients $b_n = s(\alpha_n)$ of Browkin I on $x \in \mathbb{Q}_p$. -/
 noncomputable def browkinOnePQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (n : ℕ) : ℚ :=
   browkinS p (browkinOneCQ p x n)
@@ -99,11 +101,15 @@ variable {p : ℕ} [hp : Fact p.Prime]
 
 lemma browkinOneStep_def (x : ℚ_[p]) :
     browkinOneStep p x = (x - (browkinS p x : ℚ_[p]))⁻¹ := by rfl
+
 @[simp] lemma browkinOneCQ_zero (x : ℚ_[p]) : browkinOneCQ p x 0 = x := by rfl
+
 @[simp] lemma browkinOneCQ_succ (x : ℚ_[p]) (n : ℕ) :
     browkinOneCQ p x (n + 1) = browkinOneStep p (browkinOneCQ p x n) := by rfl
+
 lemma browkinOnePQ_def (x : ℚ_[p]) (n : ℕ) :
     browkinOnePQ p x n = browkinS p (browkinOneCQ p x n) := by rfl
+
 lemma browkinOneCQ_eq_add_inv (x : ℚ_[p]) (n : ℕ) :
     browkinOneCQ p x n = (browkinOnePQ p x n : ℚ_[p]) + (browkinOneCQ p x (n + 1))⁻¹ := by
   rw [browkinOneCQ_succ, browkinOneStep_def, browkinOnePQ_def, inv_inv, add_sub_cancel]
@@ -118,15 +124,18 @@ private lemma one_lt_norm_browkinOneStep {x : ℚ_[p]} (hx : browkinOneStep p x 
 theorem browkinOneStep_eq_zero_iff {x : ℚ_[p]} :
     browkinOneStep p x = 0 ↔ x = (browkinS p x : ℚ_[p]) := by
   rw [browkinOneStep_def, inv_eq_zero, sub_eq_zero]
+
 /-- Every nonzero successor Browkin I complete quotient satisfies $\|\alpha_{n+1}\|_p > 1$. -/
 theorem one_lt_norm_browkinOneCQ_succ {x : ℚ_[p]} {n : ℕ}
     (hne : browkinOneCQ p x (n + 1) ≠ 0) : 1 < ‖browkinOneCQ p x (n + 1)‖ :=
   one_lt_norm_browkinOneStep hne
+
 /-- Every nonzero successor Browkin I partial quotient satisfies $\|b_{n+1}\|_p > 1$. -/
 theorem one_lt_norm_browkinOnePQ_succ {x : ℚ_[p]} {n : ℕ} (hne : browkinOneCQ p x (n + 1) ≠ 0) :
     1 < ‖(browkinOnePQ p x (n + 1) : ℚ_[p])‖ := by
   have h := one_lt_norm_browkinOneCQ_succ hne
   rwa [browkinOnePQ_def, norm_browkinS_eq_of_one_le h.le]
+
 /-- Odd-prime negation symmetry for Browkin I complete quotients. -/
 theorem browkinOneCQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
     ∀ n : ℕ, browkinOneCQ p (-x) n = -browkinOneCQ p x n
@@ -134,9 +143,11 @@ theorem browkinOneCQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
   | n + 1 => by
     rw [browkinOneCQ_succ, browkinOneStep_def, browkinOneCQ_neg hp2 x n, browkinS_neg hp2,
       Rat.cast_neg, browkinOneCQ_succ, browkinOneStep_def, ← inv_neg]; congr 1; ring
+
 lemma browkinOnePQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) (n : ℕ) :
     browkinOnePQ p (-x) n = -browkinOnePQ p x n := by
   rw [browkinOnePQ_def, browkinOnePQ_def, browkinOneCQ_neg hp2, browkinS_neg hp2]
+
 /-- A nonterminating Browkin I expansion satisfies the ultrametric convergent condition. -/
 theorem browkinOne_convergent_cond {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0) :
     ∀ i ≥ 1, 1 ≤ ‖(browkinOnePQ p x i : ℚ_[p])‖ ∧
@@ -144,14 +155,17 @@ theorem browkinOne_convergent_cond {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p x 
   intro i hi; obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hi
   have h1 := one_lt_norm_browkinOnePQ_succ (hnt m)
   exact ⟨h1.le, one_lt_mul_of_one_le_of_one_lt h1.le (one_lt_norm_browkinOnePQ_succ (hnt (m + 1)))⟩
+
 lemma browkinOne_norm_seqDen_eq_prod {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0)
     (n : ℕ) : ‖seqDen (fun i ↦ (browkinOnePQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.Ico 1 (n + 1), ‖(browkinOnePQ p x i : ℚ_[p])‖ :=
   Padic.norm_seqDen_eq_prod (browkinOne_convergent_cond hnt) n
+
 lemma browkinOne_valuation_seqDen_eq_sum {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0)
     (n : ℕ) : (seqDen (fun i ↦ (browkinOnePQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.Ico 1 (n + 1), ((browkinOnePQ p x i : ℚ_[p])).valuation :=
   Padic.valuation_seqDen_eq_sum (browkinOne_convergent_cond hnt) n
+
 lemma browkinOne_norm_seqNum_eq_prod {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0)
     (hx : 1 ≤ ‖x‖) (n : ℕ) : ‖seqNum (fun i ↦ (browkinOnePQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.range (n + 1), ‖(browkinOnePQ p x i : ℚ_[p])‖ := by
@@ -160,6 +174,7 @@ lemma browkinOne_norm_seqNum_eq_prod {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p 
   exact Padic.norm_seqNum_eq_prod hb0
     (one_lt_mul_of_one_le_of_one_lt hb0 (one_lt_norm_browkinOnePQ_succ (hnt 0)))
     (browkinOne_convergent_cond hnt) n
+
 lemma browkinOne_valuation_seqNum_eq_sum {x : ℚ_[p]} (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0)
     (hx : 1 ≤ ‖x‖) (n : ℕ) : (seqNum (fun i ↦ (browkinOnePQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.range (n + 1), ((browkinOnePQ p x i : ℚ_[p])).valuation := by
@@ -168,6 +183,7 @@ lemma browkinOne_valuation_seqNum_eq_sum {x : ℚ_[p]} (hnt : ∀ n, browkinOneC
   exact Padic.valuation_seqNum_eq_sum hb0
     (one_lt_mul_of_one_le_of_one_lt hb0 (one_lt_norm_browkinOnePQ_succ (hnt 0)))
     (browkinOne_convergent_cond hnt) n
+
 lemma browkinOne_norm_seqNum_eq_prod_of_lt_one {x : ℚ_[p]}
     (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0) (hx : ‖x‖ < 1) {n : ℕ} (hn : 1 ≤ n) :
     ‖seqNum (fun i ↦ (browkinOnePQ p x i : ℚ_[p])) n‖ =
@@ -175,6 +191,7 @@ lemma browkinOne_norm_seqNum_eq_prod_of_lt_one {x : ℚ_[p]}
   Padic.norm_seqNum_eq_prod_of_zero
     (by simp [browkinOnePQ_def, browkinS_eq_zero_of_norm_lt_one hx])
     (browkinOne_convergent_cond hnt) hn
+
 lemma browkinOne_valuation_seqNum_eq_sum_of_lt_one {x : ℚ_[p]}
     (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0) (hx : ‖x‖ < 1) {n : ℕ} (hn : 1 ≤ n) :
     (seqNum (fun i ↦ (browkinOnePQ p x i : ℚ_[p])) n).valuation =
@@ -182,9 +199,11 @@ lemma browkinOne_valuation_seqNum_eq_sum_of_lt_one {x : ℚ_[p]}
   Padic.valuation_seqNum_eq_sum_of_zero
     (by simp [browkinOnePQ_def, browkinS_eq_zero_of_norm_lt_one hx])
     (browkinOne_convergent_cond hnt) hn
+
 /-- If Browkin I terminates on $x \in \mathbb{Q}_p$, then $x \in \mathbb{Q}$. -/
 theorem browkinOne_terminates_rat {x : ℚ_[p]} (hterm : ∃ n, browkinOneCQ p x (n + 1) = 0) :
     ∃ q : ℚ, x = (q : ℚ_[p]) := cf_terminates_rat_aux rfl (fun _ ↦ rfl) hterm
+
 /-- Convergence of Browkin I convergents to $x$ for any nonterminating expansion. -/
 theorem browkinOne_nonterminating_convergence {x : ℚ_[p]}
     (hnt : ∀ n, browkinOneCQ p x (n + 1) ≠ 0) :
@@ -213,17 +232,21 @@ variable {p : ℕ} [hp : Fact p.Prime]
 
 @[simp] lemma browkinTwoOddFloor_zero : browkinTwoOddFloor p (0 : ℚ_[p]) = 0 := by
   classical simp [browkinTwoOddFloor]
+
 lemma browkinTwoOddFloor_eq_zero_of_norm_le_one {x : ℚ_[p]} (hx : ‖x‖ ≤ 1) :
     browkinTwoOddFloor p x = 0 := by
   classical simp only [browkinTwoOddFloor]
   split_ifs <;> [exact browkinTMod_eq_zero_of_norm_le_one hx;
     exact browkinT_eq_zero_of_norm_le_one hx]
+
 lemma browkinTwoOddFloor_eq_browkinT_of_norm_sub_eq_one {x : ℚ_[p]}
     (h : ‖x - (browkinT p x : ℚ_[p])‖ = 1) : browkinTwoOddFloor p x = browkinT p x := by
   classical simp [browkinTwoOddFloor, h]
+
 lemma browkinTwoOddFloor_eq_browkinT_of_eq {x : ℚ_[p]}
     (h : x = (browkinT p x : ℚ_[p])) : browkinTwoOddFloor p x = browkinT p x := by
   classical rw [browkinTwoOddFloor]; exact ite_eq_right_iff.mpr fun h' ↦ (h'.1 h).elim
+
 lemma browkinTwoOddFloor_eq_browkinTMod {x : ℚ_[p]}
     (hne : x ≠ (browkinT p x : ℚ_[p])) (hlt : ‖x - (browkinT p x : ℚ_[p])‖ < 1) :
     browkinTwoOddFloor p x = browkinTMod p x := by classical simp [browkinTwoOddFloor, hne, hlt]
@@ -234,6 +257,7 @@ theorem browkinTwoOddFloor_eq_browkinT_of_valuation_eq_zero {x : ℚ_[p]}
     browkinTwoOddFloor p x = browkinT p x :=
   browkinTwoOddFloor_eq_browkinT_of_norm_sub_eq_one <| by
     rw [Padic.norm_eq_zpow_neg_valuation (sub_ne_zero.mpr hne), hv, neg_zero, zpow_zero]
+
 /-- If $x \ne t(x)$ and $v_p(x - t(x)) \ne 0$, then `browkinTwoOddFloor p x = browkinTMod p x`. -/
 theorem browkinTwoOddFloor_eq_browkinTMod_of_valuation_ne_zero {x : ℚ_[p]}
     (hne : x ≠ (browkinT p x : ℚ_[p])) (hv : (x - (browkinT p x : ℚ_[p])).valuation ≠ 0) :
@@ -242,6 +266,7 @@ theorem browkinTwoOddFloor_eq_browkinTMod_of_valuation_ne_zero {x : ℚ_[p]}
   intro h1; rw [Padic.norm_eq_zpow_neg_valuation (sub_ne_zero.mpr hne), ← zpow_zero (p : ℝ)] at h1
   have h0 := (zpow_right_strictMono₀ (Nat.one_lt_cast.mpr hp.out.one_lt)).injective h1
   exact hv (by omega)
+
 /-- If $\|x\|_p > 1$ and $x \ne t(x)$, then $\|x - \mathrm{browkinTwoOddFloor}(x)\|_p = 1$. -/
 theorem norm_sub_browkinTwoOddFloor_eq_one {x : ℚ_[p]} (hx : 1 < ‖x‖)
     (hne : x ≠ (browkinT p x : ℚ_[p])) : ‖x - (browkinTwoOddFloor p x : ℚ_[p])‖ = 1 := by
@@ -253,6 +278,7 @@ theorem norm_sub_browkinTwoOddFloor_eq_one {x : ℚ_[p]} (hx : 1 < ‖x‖)
       ((SignType.sign (browkinT p x) : ℚ) : ℚ_[p]) by rw [browkinTMod_def, Rat.cast_sub]; ring,
       Padic.add_eq_max_of_ne (h.2.trans_eq hs.symm).ne, hs, max_eq_right h.2.le]
   · exact le_antisymm (norm_sub_browkinT_le_one x) (not_lt.mp fun hlt ↦ h ⟨hne, hlt⟩)
+
 /-- Termination criterion: $x = \mathrm{browkinTwoOddFloor}(x)$ iff $x = t(x)$. -/
 theorem eq_browkinTwoOddFloor_iff {x : ℚ_[p]} :
     x = (browkinTwoOddFloor p x : ℚ_[p]) ↔ x = (browkinT p x : ℚ_[p]) := by
@@ -262,17 +288,20 @@ theorem eq_browkinTwoOddFloor_iff {x : ℚ_[p]} :
     rw [browkinT_eq_zero_of_norm_le_one hle] at hne; exact hne h
   · have h1 := norm_sub_browkinTwoOddFloor_eq_one hgt hne
     rw [sub_eq_zero.mpr h, norm_zero] at h1; norm_num at h1
+
 /-- If $\|x\|_p > 1$, then $\|\mathrm{browkinTwoOddFloor}(x)\|_p = \|x\|_p$. -/
 theorem norm_browkinTwoOddFloor_eq_of_one_lt {x : ℚ_[p]} (hx : 1 < ‖x‖) :
     ‖(browkinTwoOddFloor p x : ℚ_[p])‖ = ‖x‖ := by
   classical simp only [browkinTwoOddFloor]
   split_ifs <;> [exact norm_browkinTMod_eq_of_one_lt hx; exact norm_browkinT_eq_of_one_lt hx]
+
 /-- For an odd prime $p$, $|\mathrm{browkinTwoOddFloor}(x)| < 1$. -/
 theorem abs_browkinTwoOddFloor_lt_one (hp2 : p ≠ 2) (x : ℚ_[p]) :
     |browkinTwoOddFloor p x| < 1 := by
   classical simp only [browkinTwoOddFloor]
   split_ifs <;> [exact abs_browkinTMod_lt_one hp2 x;
     exact (abs_browkinT_lt_half hp2 x).trans (by norm_num)]
+
 /-- For an odd prime $p$, `browkinTwoOddFloor` is odd. -/
 theorem browkinTwoOddFloor_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
     browkinTwoOddFloor p (-x) = -browkinTwoOddFloor p x := by
@@ -292,6 +321,7 @@ section BrowkinTwo
 
 private noncomputable def browkinTwoFloor (p : ℕ) [Fact p.Prime] (n : ℕ) (x : ℚ_[p]) : ℚ :=
   if Even n then browkinS p x else browkinTwoOddFloor p x
+
 private noncomputable def browkinTwoStep (p : ℕ) [Fact p.Prime] (n : ℕ) (x : ℚ_[p]) : ℚ_[p] :=
   (x - (browkinTwoFloor p n x : ℚ_[p]))⁻¹
 
@@ -299,13 +329,16 @@ private noncomputable def browkinTwoStep (p : ℕ) [Fact p.Prime] (n : ℕ) (x :
 noncomputable def browkinTwoCQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) : ℕ → ℚ_[p]
   | 0 => x
   | n + 1 => browkinTwoStep p n (browkinTwoCQ p x n)
+
 /-- Partial quotients $b_n$ of Browkin II on $x \in \mathbb{Q}_p$. -/
 noncomputable def browkinTwoPQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (n : ℕ) : ℚ :=
   browkinTwoFloor p n (browkinTwoCQ p x n)
+
 /-- Complete quotients $\alpha_n^*$ of Browkin II* on $x \in \mathbb{Q}_p$. -/
 noncomputable def browkinTwoStarCQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) : ℕ → ℚ_[p]
   | 0 => x
   | n + 1 => browkinTwoStep p (n + 1) (browkinTwoStarCQ p x n)
+
 /-- Partial quotients $b_n^*$ of Browkin II* on $x \in \mathbb{Q}_p$. -/
 noncomputable def browkinTwoStarPQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (n : ℕ) : ℚ :=
   browkinTwoFloor p (n + 1) (browkinTwoStarCQ p x n)
@@ -313,25 +346,32 @@ noncomputable def browkinTwoStarPQ (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (n : �
 variable {p : ℕ} [hp : Fact p.Prime]
 
 @[simp] lemma browkinTwoCQ_zero (x : ℚ_[p]) : browkinTwoCQ p x 0 = x := by rfl
+
 @[simp] lemma browkinTwoStarCQ_zero (x : ℚ_[p]) : browkinTwoStarCQ p x 0 = x := by rfl
+
 lemma browkinTwoCQ_succ (x : ℚ_[p]) (n : ℕ) :
     browkinTwoCQ p x (n + 1) = (browkinTwoCQ p x n - (browkinTwoPQ p x n : ℚ_[p]))⁻¹ := by rfl
+
 lemma browkinTwoStarCQ_succ (x : ℚ_[p]) (n : ℕ) :
     browkinTwoStarCQ p x (n + 1) =
       (browkinTwoStarCQ p x n - (browkinTwoStarPQ p x n : ℚ_[p]))⁻¹ := by rfl
 
 private lemma browkinTwoStep_zero (n : ℕ) : browkinTwoStep p n (0 : ℚ_[p]) = 0 := by
   unfold browkinTwoStep browkinTwoFloor; split_ifs <;> simp
+
 private lemma browkinTwoFloor_add_even {k : ℕ} (hk : Even k) (n : ℕ) (x : ℚ_[p]) :
     browkinTwoFloor p (n + k) x = browkinTwoFloor p n x := by
   simp [browkinTwoFloor, Nat.even_add, hk]
+
 private lemma browkinTwoStep_add_even {k : ℕ} (hk : Even k) (n : ℕ) (x : ℚ_[p]) :
     browkinTwoStep p (n + k) x = browkinTwoStep p n x := by
   simp [browkinTwoStep, browkinTwoFloor_add_even hk]
+
 private lemma browkinTwoFloor_neg (hp2 : p ≠ 2) (n : ℕ) (x : ℚ_[p]) :
     browkinTwoFloor p n (-x) = -browkinTwoFloor p n x := by
   unfold browkinTwoFloor
   split_ifs <;> [exact browkinS_neg hp2 x; exact browkinTwoOddFloor_neg hp2 x]
+
 private lemma browkinTwoStep_neg (hp2 : p ≠ 2) (n : ℕ) (x : ℚ_[p]) :
     browkinTwoStep p n (-x) = -browkinTwoStep p n x := by
   unfold browkinTwoStep; rw [browkinTwoFloor_neg hp2, Rat.cast_neg, ← inv_neg]; congr 1; ring
@@ -339,25 +379,32 @@ private lemma browkinTwoStep_neg (hp2 : p ≠ 2) (n : ℕ) (x : ℚ_[p]) :
 @[simp] lemma browkinTwoCQ_zero_arg : ∀ n : ℕ, browkinTwoCQ p (0 : ℚ_[p]) n = 0
   | 0 => rfl
   | n + 1 => by change browkinTwoStep p n _ = 0; rw [browkinTwoCQ_zero_arg n, browkinTwoStep_zero]
+
 @[simp] lemma browkinTwoStarCQ_zero_arg : ∀ n : ℕ, browkinTwoStarCQ p (0 : ℚ_[p]) n = 0
   | 0 => rfl
   | n + 1 => by
       change browkinTwoStep p (n + 1) _ = 0; rw [browkinTwoStarCQ_zero_arg n, browkinTwoStep_zero]
+
 lemma browkinTwoPQ_of_even (x : ℚ_[p]) {n : ℕ} (hn : Even n) :
     browkinTwoPQ p x n = browkinS p (browkinTwoCQ p x n) := by
   simp [browkinTwoPQ, browkinTwoFloor, hn]
+
 lemma browkinTwoPQ_of_odd (x : ℚ_[p]) {n : ℕ} (hn : Odd n) :
     browkinTwoPQ p x n = browkinTwoOddFloor p (browkinTwoCQ p x n) := by
   simp [browkinTwoPQ, browkinTwoFloor, Nat.not_even_iff_odd.mpr hn]
+
 lemma browkinTwoStarPQ_of_even (x : ℚ_[p]) {n : ℕ} (hn : Even n) :
     browkinTwoStarPQ p x n = browkinTwoOddFloor p (browkinTwoStarCQ p x n) := by
   simp [browkinTwoStarPQ, browkinTwoFloor, Nat.not_even_iff_odd.mpr hn.add_one]
+
 lemma browkinTwoStarPQ_of_odd (x : ℚ_[p]) {n : ℕ} (hn : Odd n) :
     browkinTwoStarPQ p x n = browkinS p (browkinTwoStarCQ p x n) := by
   simp [browkinTwoStarPQ, browkinTwoFloor, hn.add_one]
+
 lemma browkinTwoCQ_eq_add_inv (x : ℚ_[p]) (n : ℕ) :
     browkinTwoCQ p x n = (browkinTwoPQ p x n : ℚ_[p]) + (browkinTwoCQ p x (n + 1))⁻¹ := by
   rw [browkinTwoCQ_succ, inv_inv, add_sub_cancel]
+
 lemma browkinTwoStarCQ_eq_add_inv (x : ℚ_[p]) (n : ℕ) :
     browkinTwoStarCQ p x n =
       (browkinTwoStarPQ p x n : ℚ_[p]) + (browkinTwoStarCQ p x (n + 1))⁻¹ := by
@@ -368,9 +415,11 @@ theorem browkinTwoCQ_succ_eq_browkinTwoStarCQ (x : ℚ_[p]) :
     ∀ n : ℕ, browkinTwoCQ p x (n + 1) = browkinTwoStarCQ p (browkinTwoCQ p x 1) n
   | 0 => rfl
   | n + 1 => congrArg (browkinTwoStep p (n + 1)) (browkinTwoCQ_succ_eq_browkinTwoStarCQ x n)
+
 lemma browkinTwoPQ_succ_eq_browkinTwoStarPQ (x : ℚ_[p]) (n : ℕ) :
     browkinTwoPQ p x (n + 1) = browkinTwoStarPQ p (browkinTwoCQ p x 1) n := by
   unfold browkinTwoPQ browkinTwoStarPQ; rw [browkinTwoCQ_succ_eq_browkinTwoStarCQ]
+
 /-- **Shift duality (II* → II)** for complete quotients. -/
 theorem browkinTwoStarCQ_succ_eq_browkinTwoCQ (x : ℚ_[p]) :
     ∀ n : ℕ, browkinTwoStarCQ p x (n + 1) = browkinTwoCQ p (browkinTwoStarCQ p x 1) n
@@ -378,11 +427,13 @@ theorem browkinTwoStarCQ_succ_eq_browkinTwoCQ (x : ℚ_[p]) :
   | n + 1 => by
     change browkinTwoStep p (n + 2) _ = browkinTwoStep p n _
     rw [browkinTwoStep_add_even even_two, browkinTwoStarCQ_succ_eq_browkinTwoCQ x n]
+
 lemma browkinTwoStarPQ_succ_eq_browkinTwoPQ (x : ℚ_[p]) (n : ℕ) :
     browkinTwoStarPQ p x (n + 1) = browkinTwoPQ p (browkinTwoStarCQ p x 1) n := by
   unfold browkinTwoStarPQ browkinTwoPQ
   rw [show n + 1 + 1 = n + 2 by omega, browkinTwoFloor_add_even even_two,
     browkinTwoStarCQ_succ_eq_browkinTwoCQ]
+
 /-- Even-shift invariance of Browkin II complete quotients. -/
 theorem browkinTwoCQ_add_two_mul (x : ℚ_[p]) (k : ℕ) :
     ∀ n : ℕ, browkinTwoCQ p x (n + 2 * k) = browkinTwoCQ p (browkinTwoCQ p x (2 * k)) n
@@ -390,9 +441,11 @@ theorem browkinTwoCQ_add_two_mul (x : ℚ_[p]) (k : ℕ) :
   | n + 1 => by
     rw [Nat.succ_add]; change browkinTwoStep p (n + 2 * k) _ = browkinTwoStep p n _
     rw [browkinTwoCQ_add_two_mul x k n, browkinTwoStep_add_even (even_two_mul k)]
+
 lemma browkinTwoPQ_add_two_mul (x : ℚ_[p]) (k n : ℕ) :
     browkinTwoPQ p x (n + 2 * k) = browkinTwoPQ p (browkinTwoCQ p x (2 * k)) n := by
   unfold browkinTwoPQ; rw [browkinTwoFloor_add_even (even_two_mul k), browkinTwoCQ_add_two_mul]
+
 /-- Even-shift invariance of Browkin II* complete quotients. -/
 theorem browkinTwoStarCQ_add_two_mul (x : ℚ_[p]) (k : ℕ) :
     ∀ n : ℕ, browkinTwoStarCQ p x (n + 2 * k) =
@@ -402,11 +455,13 @@ theorem browkinTwoStarCQ_add_two_mul (x : ℚ_[p]) (k : ℕ) :
     rw [Nat.succ_add]; change browkinTwoStep p (n + 2 * k + 1) _ = browkinTwoStep p (n + 1) _
     rw [browkinTwoStarCQ_add_two_mul x k n, show n + 2 * k + 1 = (n + 1) + 2 * k by omega,
       browkinTwoStep_add_even (even_two_mul k)]
+
 lemma browkinTwoStarPQ_add_two_mul (x : ℚ_[p]) (k n : ℕ) :
     browkinTwoStarPQ p x (n + 2 * k) = browkinTwoStarPQ p (browkinTwoStarCQ p x (2 * k)) n := by
   unfold browkinTwoStarPQ
   rw [show n + 2 * k + 1 = (n + 1) + 2 * k by omega, browkinTwoFloor_add_even (even_two_mul k),
     browkinTwoStarCQ_add_two_mul]
+
 /-- Odd-prime negation symmetry for Browkin II complete quotients. -/
 theorem browkinTwoCQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
     ∀ n : ℕ, browkinTwoCQ p (-x) n = -browkinTwoCQ p x n
@@ -414,9 +469,11 @@ theorem browkinTwoCQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
   | n + 1 => by
     change browkinTwoStep p n _ = -browkinTwoStep p n _
     rw [browkinTwoCQ_neg hp2 x n, browkinTwoStep_neg hp2]
+
 lemma browkinTwoPQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) (n : ℕ) :
     browkinTwoPQ p (-x) n = -browkinTwoPQ p x n := by
   unfold browkinTwoPQ; rw [browkinTwoCQ_neg hp2, browkinTwoFloor_neg hp2]
+
 /-- Odd-prime negation symmetry for Browkin II* complete quotients. -/
 theorem browkinTwoStarCQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
     ∀ n : ℕ, browkinTwoStarCQ p (-x) n = -browkinTwoStarCQ p x n
@@ -424,9 +481,11 @@ theorem browkinTwoStarCQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) :
   | n + 1 => by
     change browkinTwoStep p (n + 1) _ = -browkinTwoStep p (n + 1) _
     rw [browkinTwoStarCQ_neg hp2 x n, browkinTwoStep_neg hp2]
+
 lemma browkinTwoStarPQ_neg (hp2 : p ≠ 2) (x : ℚ_[p]) (n : ℕ) :
     browkinTwoStarPQ p (-x) n = -browkinTwoStarPQ p x n := by
   unfold browkinTwoStarPQ; rw [browkinTwoStarCQ_neg hp2, browkinTwoFloor_neg hp2]
+
 /-- Even-step uniqueness for Browkin II. -/
 theorem browkinTwoCQ_even_step (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ} {q : ℚ}
     (hq : q ∈ browkinSetJ p) (h : ‖browkinTwoCQ p x (2 * k) - (q : ℚ_[p])‖ < 1) :
@@ -435,6 +494,7 @@ theorem browkinTwoCQ_even_step (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ} {q : ℚ}
   have hpq : browkinTwoPQ p x (2 * k) = q := by
     rw [browkinTwoPQ_of_even x (even_two_mul k)]; exact browkinS_eq_of_mem_browkinSetJ hp2 hq h
   exact ⟨hpq, by rw [browkinTwoCQ_succ, hpq]⟩
+
 /-- Odd-step uniqueness ($t$-branch) for Browkin II. -/
 theorem browkinTwoCQ_odd_step_T (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ} {q : ℚ}
     (hq : q ∈ browkinSetK p) (h : ‖browkinTwoCQ p x (2 * k + 1) - (q : ℚ_[p])‖ = 1) :
@@ -445,6 +505,7 @@ theorem browkinTwoCQ_odd_step_T (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ} {q : ℚ
     rw [browkinTwoPQ_of_odd x (odd_two_mul_add_one k),
       browkinTwoOddFloor_eq_browkinT_of_norm_sub_eq_one (by rwa [ht]), ht]
   exact ⟨hpq, by rw [browkinTwoCQ_succ, hpq]⟩
+
 /-- Odd-step uniqueness ($\tilde{t}$-branch) for Browkin II. -/
 theorem browkinTwoCQ_odd_step_TMod (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ} {q : ℚ}
     (hq : q ∈ browkinSetK p) (hne : browkinTwoCQ p x (2 * k + 1) ≠ (q : ℚ_[p]))
@@ -464,16 +525,20 @@ lemma one_lt_norm_browkinTwoCQ_odd {x : ℚ_[p]} {k : ℕ}
     (hne : browkinTwoCQ p x (2 * k + 1) ≠ 0) : 1 < ‖browkinTwoCQ p x (2 * k + 1)‖ := by
   rw [browkinTwoCQ_succ, browkinTwoPQ_of_even x (even_two_mul k)] at hne ⊢
   exact one_lt_norm_browkinOneStep hne
+
 lemma norm_browkinTwoPQ_odd_eq {x : ℚ_[p]} {k : ℕ} (hne : browkinTwoCQ p x (2 * k + 1) ≠ 0) :
     ‖(browkinTwoPQ p x (2 * k + 1) : ℚ_[p])‖ = ‖browkinTwoCQ p x (2 * k + 1)‖ := by
   rw [browkinTwoPQ_of_odd x (odd_two_mul_add_one k)]
   exact norm_browkinTwoOddFloor_eq_of_one_lt (one_lt_norm_browkinTwoCQ_odd hne)
+
 lemma one_lt_norm_browkinTwoPQ_odd {x : ℚ_[p]} {k : ℕ} (hne : browkinTwoCQ p x (2 * k + 1) ≠ 0) :
     1 < ‖(browkinTwoPQ p x (2 * k + 1) : ℚ_[p])‖ := by
   rw [norm_browkinTwoPQ_odd_eq hne]; exact one_lt_norm_browkinTwoCQ_odd hne
+
 lemma abs_browkinTwoPQ_odd_lt_one (hp2 : p ≠ 2) (x : ℚ_[p]) (k : ℕ) :
     |browkinTwoPQ p x (2 * k + 1)| < 1 := by
   rw [browkinTwoPQ_of_odd x (odd_two_mul_add_one k)]; exact abs_browkinTwoOddFloor_lt_one hp2 _
+
 /-- At every nonzero positive even index of Browkin II, $\|\alpha_{2(k+1)}\|_p = 1$. -/
 theorem norm_browkinTwoCQ_two_mul_succ {x : ℚ_[p]} {k : ℕ}
     (hne : browkinTwoCQ p x (2 * (k + 1)) ≠ 0) : ‖browkinTwoCQ p x (2 * (k + 1))‖ = 1 := by
@@ -484,11 +549,13 @@ theorem norm_browkinTwoCQ_two_mul_succ {x : ℚ_[p]} {k : ℕ}
     browkinTwoPQ_of_odd x (odd_two_mul_add_one k)] at hne ⊢
   rw [norm_inv, norm_sub_browkinTwoOddFloor_eq_one h1 fun heq ↦ hne (by
     rw [browkinTwoOddFloor_eq_browkinT_of_eq heq, ← heq, sub_self, inv_zero]), inv_one]
+
 lemma norm_browkinTwoPQ_two_mul_succ {x : ℚ_[p]} {k : ℕ}
     (hne : browkinTwoCQ p x (2 * (k + 1)) ≠ 0) :
     ‖(browkinTwoPQ p x (2 * (k + 1)) : ℚ_[p])‖ = 1 := by
   have h1 := norm_browkinTwoCQ_two_mul_succ hne
   rw [browkinTwoPQ_of_even x (even_two_mul (k + 1)), norm_browkinS_eq_of_one_le h1.ge, h1]
+
 /-- Positive even nonterminating Browkin II partial quotients lie in `balancedDigitSet p`. -/
 theorem browkinTwoPQ_two_mul_succ_mem_balancedDigitSet (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ}
     (hne : browkinTwoCQ p x (2 * (k + 1)) ≠ 0) :
@@ -498,6 +565,7 @@ theorem browkinTwoPQ_two_mul_succ_mem_balancedDigitSet (hp2 : p ≠ 2) {x : ℚ_
     browkinS_sub_browkinT_mem_balancedDigitSet hp2 (browkinTwoCQ p x (2 * (k + 1)))
   rw [browkinT_eq_zero_of_norm_le_one (norm_browkinTwoCQ_two_mul_succ hne).le, zero_add] at hEq
   exact ⟨c, hc, hEq⟩
+
 /-- For a nonterminating Browkin II expansion, $\|\alpha_i\|_p = \|b_i\|_p$ for $i \ge 1$. -/
 theorem norm_browkinTwoCQ_eq_norm_pq {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0)
     {i : ℕ} (hi : 1 ≤ i) : ‖browkinTwoCQ p x i‖ = ‖(browkinTwoPQ p x i : ℚ_[p])‖ := by
@@ -506,6 +574,7 @@ theorem norm_browkinTwoCQ_eq_norm_pq {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p 
     rw [← two_mul, norm_browkinTwoCQ_two_mul_succ (hnt (2 * m + 1)),
       norm_browkinTwoPQ_two_mul_succ (hnt (2 * m + 1))]
   · exact (norm_browkinTwoPQ_odd_eq (hnt (2 * k))).symm
+
 /-- A nonterminating Browkin II expansion satisfies the unified ultrametric convergent condition. -/
 theorem browkinTwo_convergent_cond {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0) :
     ∀ i ≥ 1, 1 ≤ ‖(browkinTwoPQ p x i : ℚ_[p])‖ ∧
@@ -525,49 +594,59 @@ private lemma browkinTwo_head_cond {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x 
     rw [browkinTwoPQ_of_even x Even.zero, browkinTwoCQ_zero, norm_browkinS_eq_of_one_le hx]
     exact hx
   exact ⟨hb0, one_lt_mul_of_one_le_of_one_lt hb0 (one_lt_norm_browkinTwoPQ_odd (k := 0) (hnt 0))⟩
+
 private lemma browkinTwoPQ_zero_of_lt_one {x : ℚ_[p]} (hx : ‖x‖ < 1) :
     (browkinTwoPQ p x 0 : ℚ_[p]) = 0 := by
   rw [browkinTwoPQ_of_even x Even.zero, browkinTwoCQ_zero, browkinS_eq_zero_of_norm_lt_one hx,
     Rat.cast_zero]
+
 lemma browkinTwo_norm_seqDen_eq_prod {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0)
     (n : ℕ) : ‖seqDen (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.Ico 1 (n + 1), ‖(browkinTwoPQ p x i : ℚ_[p])‖ :=
   Padic.norm_seqDen_eq_prod (browkinTwo_convergent_cond hnt) n
+
 lemma browkinTwo_valuation_seqDen_eq_sum {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0)
     (n : ℕ) : (seqDen (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.Ico 1 (n + 1), ((browkinTwoPQ p x i : ℚ_[p])).valuation :=
   Padic.valuation_seqDen_eq_sum (browkinTwo_convergent_cond hnt) n
+
 lemma browkinTwo_norm_seqNum_eq_prod {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0)
     (hx : 1 ≤ ‖x‖) (n : ℕ) : ‖seqNum (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.range (n + 1), ‖(browkinTwoPQ p x i : ℚ_[p])‖ :=
   Padic.norm_seqNum_eq_prod (browkinTwo_head_cond hnt hx).1 (browkinTwo_head_cond hnt hx).2
     (browkinTwo_convergent_cond hnt) n
+
 lemma browkinTwo_valuation_seqNum_eq_sum {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0)
     (hx : 1 ≤ ‖x‖) (n : ℕ) : (seqNum (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.range (n + 1), ((browkinTwoPQ p x i : ℚ_[p])).valuation :=
   Padic.valuation_seqNum_eq_sum (browkinTwo_head_cond hnt hx).1 (browkinTwo_head_cond hnt hx).2
     (browkinTwo_convergent_cond hnt) n
+
 lemma browkinTwo_norm_seqNum_eq_prod_of_lt_one {x : ℚ_[p]}
     (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0) (hx : ‖x‖ < 1) {n : ℕ} (hn : 1 ≤ n) :
     ‖seqNum (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.Ico 2 (n + 1), ‖(browkinTwoPQ p x i : ℚ_[p])‖ :=
   Padic.norm_seqNum_eq_prod_of_zero (browkinTwoPQ_zero_of_lt_one hx)
     (browkinTwo_convergent_cond hnt) hn
+
 lemma browkinTwo_valuation_seqNum_eq_sum_of_lt_one {x : ℚ_[p]}
     (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0) (hx : ‖x‖ < 1) {n : ℕ} (hn : 1 ≤ n) :
     (seqNum (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.Ico 2 (n + 1), ((browkinTwoPQ p x i : ℚ_[p])).valuation :=
   Padic.valuation_seqNum_eq_sum_of_zero (browkinTwoPQ_zero_of_lt_one hx)
     (browkinTwo_convergent_cond hnt) hn
+
 /-- Convergence of Browkin II convergents to $x$ for any nonterminating expansion. -/
 theorem browkinTwo_tendsto {x : ℚ_[p]} (hnt : ∀ n, browkinTwoCQ p x (n + 1) ≠ 0) :
     Filter.Tendsto (fun n ↦ seqNum (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n /
         seqDen (fun i ↦ (browkinTwoPQ p x i : ℚ_[p])) n) Filter.atTop (nhds x) :=
   Padic.tendsto_seqNum_div_seqDen (α := browkinTwoCQ p x) (browkinTwoCQ_eq_add_inv x) hnt
     (fun _ hi ↦ norm_browkinTwoCQ_eq_norm_pq hnt hi) (browkinTwo_convergent_cond hnt)
+
 /-- If Browkin II terminates on $x \in \mathbb{Q}_p$, then $x \in \mathbb{Q}$. -/
 theorem browkinTwo_terminates_rat {x : ℚ_[p]} (hterm : ∃ n, browkinTwoCQ p x (n + 1) = 0) :
     ∃ q : ℚ, x = (q : ℚ_[p]) := cf_terminates_rat_aux rfl (fun _ ↦ rfl) hterm
+
 /-- Every Browkin II complete quotient of a $p$-adic quadratic irrational is nonzero. -/
 theorem browkinTwoCQ_ne_zero_of_isQuadraticIrrational {x : ℚ_[p]}
     (hx : IsQuadraticIrrational p x) (n : ℕ) : browkinTwoCQ p x n ≠ 0 := by
@@ -579,6 +658,7 @@ private lemma norm_browkinTwoStarCQ_one {x : ℚ_[p]} (hx : 1 < ‖x‖)
   rw [browkinTwoStarCQ_succ, browkinTwoStarPQ_of_even x Even.zero, browkinTwoStarCQ_zero] at hne ⊢
   rw [norm_inv, norm_sub_browkinTwoOddFloor_eq_one hx fun heq ↦ hne (by
     rw [browkinTwoOddFloor_eq_browkinT_of_eq heq, ← heq, sub_self, inv_zero]), inv_one]
+
 private lemma one_le_norm_browkinTwoStarCQ_one {x : ℚ_[p]} (hne : browkinTwoStarCQ p x 1 ≠ 0) :
     1 ≤ ‖browkinTwoStarCQ p x 1‖ := by
   rcases le_or_gt ‖x‖ 1 with hle | hgt
@@ -587,11 +667,13 @@ private lemma one_le_norm_browkinTwoStarCQ_one {x : ℚ_[p]} (hne : browkinTwoSt
     rw [norm_inv]
     exact one_le_inv_iff₀.mpr ⟨norm_pos_iff.mpr fun h0 ↦ hne (by rw [h0, inv_zero]), hle⟩
   · exact (norm_browkinTwoStarCQ_one hgt hne).ge
+
 /-- At every nonzero positive even index of Browkin II*, $\|\alpha_{2(k+1)}^*\|_p > 1$. -/
 theorem one_lt_norm_browkinTwoStarCQ_two_mul_succ {x : ℚ_[p]} {k : ℕ}
     (hne : browkinTwoStarCQ p x (2 * (k + 1)) ≠ 0) : 1 < ‖browkinTwoStarCQ p x (2 * (k + 1))‖ := by
   rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, browkinTwoStarCQ_succ_eq_browkinTwoCQ] at hne ⊢
   exact one_lt_norm_browkinTwoCQ_odd hne
+
 /-- At every nonzero odd index of Browkin II* when $\|x\|_p > 1$, $\|\alpha_{2k+1}^*\|_p = 1$. -/
 theorem norm_browkinTwoStarCQ_odd {x : ℚ_[p]} (hx : 1 < ‖x‖) {k : ℕ}
     (hne : browkinTwoStarCQ p x (2 * k + 1) ≠ 0) : ‖browkinTwoStarCQ p x (2 * k + 1)‖ = 1 := by
@@ -599,6 +681,7 @@ theorem norm_browkinTwoStarCQ_odd {x : ℚ_[p]} (hx : 1 < ‖x‖) {k : ℕ}
   | zero => exact norm_browkinTwoStarCQ_one hx hne
   | succ m =>
     rw [browkinTwoStarCQ_succ_eq_browkinTwoCQ] at hne ⊢; exact norm_browkinTwoCQ_two_mul_succ hne
+
 /-- For a nonterminating Browkin II* expansion, $\|\alpha_i^*\|_p = \|b_i^*\|_p$ for $i \ge 1$. -/
 theorem norm_browkinTwoStarCQ_eq_norm_pq {x : ℚ_[p]} (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0)
     {i : ℕ} (hi : 1 ≤ i) : ‖browkinTwoStarCQ p x i‖ = ‖(browkinTwoStarPQ p x i : ℚ_[p])‖ := by
@@ -610,6 +693,7 @@ theorem norm_browkinTwoStarCQ_eq_norm_pq {x : ℚ_[p]} (hnt : ∀ n, browkinTwoS
   · rw [browkinTwoStarCQ_succ_eq_browkinTwoCQ, browkinTwoStarPQ_succ_eq_browkinTwoPQ]
     exact norm_browkinTwoCQ_eq_norm_pq (fun n ↦ by
       rw [← browkinTwoStarCQ_succ_eq_browkinTwoCQ]; exact hnt (n + 1)) (Nat.succ_le_succ k.zero_le)
+
 /-- A nonterminating Browkin II* expansion satisfies the ultrametric convergent condition. -/
 theorem browkinTwoStar_convergent_cond {x : ℚ_[p]} (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) :
     ∀ i ≥ 1, 1 ≤ ‖(browkinTwoStarPQ p x i : ℚ_[p])‖ ∧
@@ -626,6 +710,7 @@ theorem browkinTwoStar_convergent_cond {x : ℚ_[p]} (hnt : ∀ n, browkinTwoSta
   · simpa only [browkinTwoStarPQ_succ_eq_browkinTwoPQ] using browkinTwo_convergent_cond
       (fun n ↦ by rw [← browkinTwoStarCQ_succ_eq_browkinTwoCQ]; exact hnt (n + 1))
       (k + 1) (Nat.succ_le_succ k.zero_le)
+
 private lemma browkinTwoStar_head_cond {x : ℚ_[p]} (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0)
     (hx : 1 < ‖x‖) : 1 ≤ ‖(browkinTwoStarPQ p x 0 : ℚ_[p])‖ ∧
       1 < ‖(browkinTwoStarPQ p x 0 : ℚ_[p])‖ * ‖(browkinTwoStarPQ p x 1 : ℚ_[p])‖ := by
@@ -634,38 +719,45 @@ private lemma browkinTwoStar_head_cond {x : ℚ_[p]} (hnt : ∀ n, browkinTwoSta
       norm_browkinTwoOddFloor_eq_of_one_lt hx]; exact hx
   refine ⟨hb0.le, ?_⟩; rw [mul_comm]
   exact one_lt_mul_of_one_le_of_one_lt (browkinTwoStar_convergent_cond hnt 1 le_rfl).1 hb0
+
 lemma browkinTwoStar_norm_seqDen_eq_prod {x : ℚ_[p]}
     (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) (n : ℕ) :
     ‖seqDen (fun i ↦ (browkinTwoStarPQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.Ico 1 (n + 1), ‖(browkinTwoStarPQ p x i : ℚ_[p])‖ :=
   Padic.norm_seqDen_eq_prod (browkinTwoStar_convergent_cond hnt) n
+
 lemma browkinTwoStar_valuation_seqDen_eq_sum {x : ℚ_[p]}
     (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) (n : ℕ) :
     (seqDen (fun i ↦ (browkinTwoStarPQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.Ico 1 (n + 1), ((browkinTwoStarPQ p x i : ℚ_[p])).valuation :=
   Padic.valuation_seqDen_eq_sum (browkinTwoStar_convergent_cond hnt) n
+
 lemma browkinTwoStar_norm_seqNum_eq_prod {x : ℚ_[p]}
     (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) (hx : 1 < ‖x‖) (n : ℕ) :
     ‖seqNum (fun i ↦ (browkinTwoStarPQ p x i : ℚ_[p])) n‖ =
       ∏ i ∈ Finset.range (n + 1), ‖(browkinTwoStarPQ p x i : ℚ_[p])‖ :=
   Padic.norm_seqNum_eq_prod (browkinTwoStar_head_cond hnt hx).1 (browkinTwoStar_head_cond hnt hx).2
     (browkinTwoStar_convergent_cond hnt) n
+
 lemma browkinTwoStar_valuation_seqNum_eq_sum {x : ℚ_[p]}
     (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) (hx : 1 < ‖x‖) (n : ℕ) :
     (seqNum (fun i ↦ (browkinTwoStarPQ p x i : ℚ_[p])) n).valuation =
       ∑ i ∈ Finset.range (n + 1), ((browkinTwoStarPQ p x i : ℚ_[p])).valuation :=
   Padic.valuation_seqNum_eq_sum (browkinTwoStar_head_cond hnt hx).1
     (browkinTwoStar_head_cond hnt hx).2 (browkinTwoStar_convergent_cond hnt) n
+
 /-- Convergence of Browkin II* convergents to $x$ for any nonterminating expansion. -/
 theorem browkinTwoStar_tendsto {x : ℚ_[p]} (hnt : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) :
     Filter.Tendsto (fun n ↦ seqNum (fun i ↦ (browkinTwoStarPQ p x i : ℚ_[p])) n /
         seqDen (fun i ↦ (browkinTwoStarPQ p x i : ℚ_[p])) n) Filter.atTop (nhds x) :=
   Padic.tendsto_seqNum_div_seqDen (α := browkinTwoStarCQ p x) (browkinTwoStarCQ_eq_add_inv x) hnt
     (fun _ hi ↦ norm_browkinTwoStarCQ_eq_norm_pq hnt hi) (browkinTwoStar_convergent_cond hnt)
+
 /-- If Browkin II* terminates on $x \in \mathbb{Q}_p$, then $x \in \mathbb{Q}$. -/
 theorem browkinTwoStar_terminates_rat {x : ℚ_[p]}
     (hterm : ∃ n, browkinTwoStarCQ p x (n + 1) = 0) : ∃ q : ℚ, x = (q : ℚ_[p]) :=
   cf_terminates_rat_aux rfl (fun _ ↦ rfl) hterm
+
 /-- Every Browkin II* complete quotient of a $p$-adic quadratic irrational is nonzero. -/
 theorem browkinTwoStarCQ_ne_zero_of_isQuadraticIrrational {x : ℚ_[p]}
     (hx : IsQuadraticIrrational p x) (n : ℕ) : browkinTwoStarCQ p x n ≠ 0 := by
@@ -681,27 +773,34 @@ section Periodicity
 /-- Pure periodicity of Browkin II with period $k > 0$. -/
 def IsPurelyPeriodicBrowkinTwo (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (k : ℕ) : Prop :=
   0 < k ∧ (∀ n, browkinTwoCQ p x (n + 1) ≠ 0) ∧ ∀ n, browkinTwoPQ p x (n + k) = browkinTwoPQ p x n
+
 /-- Eventual periodicity of Browkin II with preperiod $h$ and period $k > 0$. -/
 def IsPeriodicBrowkinTwo (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (h k : ℕ) : Prop :=
   0 < k ∧ (∀ n, browkinTwoCQ p x (n + 1) ≠ 0) ∧
     ∀ n ≥ h, browkinTwoPQ p x (n + k) = browkinTwoPQ p x n
+
 /-- Minimal preperiod length $h$ of a periodic Browkin II expansion. -/
 def HasMinPreperiodBrowkinTwo (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (h : ℕ) : Prop :=
   (∃ k, IsPeriodicBrowkinTwo p x h k) ∧ ∀ h' < h, ¬ ∃ k, IsPeriodicBrowkinTwo p x h' k
+
 /-- Minimal period length $k$ of a periodic Browkin II expansion. -/
 def HasMinPeriodBrowkinTwo (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (k : ℕ) : Prop :=
   (∃ h, IsPeriodicBrowkinTwo p x h k) ∧ ∀ k' < k, ¬ ∃ h, IsPeriodicBrowkinTwo p x h k'
+
 /-- Pure periodicity of Browkin II* with period $k > 0$. -/
 def IsPurelyPeriodicBrowkinTwoStar (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (k : ℕ) : Prop :=
   0 < k ∧ (∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) ∧
     ∀ n, browkinTwoStarPQ p x (n + k) = browkinTwoStarPQ p x n
+
 /-- Eventual periodicity of Browkin II* with preperiod $h$ and period $k > 0$. -/
 def IsPeriodicBrowkinTwoStar (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (h k : ℕ) : Prop :=
   0 < k ∧ (∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) ∧
     ∀ n ≥ h, browkinTwoStarPQ p x (n + k) = browkinTwoStarPQ p x n
+
 /-- Minimal preperiod length $h$ of a periodic Browkin II* expansion. -/
 def HasMinPreperiodBrowkinTwoStar (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (h : ℕ) : Prop :=
   (∃ k, IsPeriodicBrowkinTwoStar p x h k) ∧ ∀ h' < h, ¬ ∃ k, IsPeriodicBrowkinTwoStar p x h' k
+
 /-- Minimal period length $k$ of a periodic Browkin II* expansion. -/
 def HasMinPeriodBrowkinTwoStar (p : ℕ) [Fact p.Prime] (x : ℚ_[p]) (k : ℕ) : Prop :=
   (∃ h, IsPeriodicBrowkinTwoStar p x h k) ∧ ∀ k' < k, ¬ ∃ h, IsPeriodicBrowkinTwoStar p x h k'
@@ -711,28 +810,37 @@ variable {p : ℕ} [hp : Fact p.Prime]
 lemma isPurelyPeriodicBrowkinTwo_def {x : ℚ_[p]} {k : ℕ} : IsPurelyPeriodicBrowkinTwo p x k ↔
     0 < k ∧ (∀ n, browkinTwoCQ p x (n + 1) ≠ 0) ∧
       ∀ n, browkinTwoPQ p x (n + k) = browkinTwoPQ p x n := by rfl
+
 lemma isPeriodicBrowkinTwo_def {x : ℚ_[p]} {h k : ℕ} : IsPeriodicBrowkinTwo p x h k ↔
     0 < k ∧ (∀ n, browkinTwoCQ p x (n + 1) ≠ 0) ∧
       ∀ n ≥ h, browkinTwoPQ p x (n + k) = browkinTwoPQ p x n := by rfl
+
 lemma hasMinPreperiodBrowkinTwo_def {x : ℚ_[p]} {h : ℕ} : HasMinPreperiodBrowkinTwo p x h ↔
     (∃ k, IsPeriodicBrowkinTwo p x h k) ∧ ∀ h' < h, ¬ ∃ k, IsPeriodicBrowkinTwo p x h' k := by rfl
+
 lemma hasMinPeriodBrowkinTwo_def {x : ℚ_[p]} {k : ℕ} : HasMinPeriodBrowkinTwo p x k ↔
     (∃ h, IsPeriodicBrowkinTwo p x h k) ∧ ∀ k' < k, ¬ ∃ h, IsPeriodicBrowkinTwo p x h k' := by rfl
+
 lemma isPurelyPeriodicBrowkinTwoStar_def {x : ℚ_[p]} {k : ℕ} :
     IsPurelyPeriodicBrowkinTwoStar p x k ↔ 0 < k ∧ (∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) ∧
       ∀ n, browkinTwoStarPQ p x (n + k) = browkinTwoStarPQ p x n := by rfl
+
 lemma isPeriodicBrowkinTwoStar_def {x : ℚ_[p]} {h k : ℕ} : IsPeriodicBrowkinTwoStar p x h k ↔
     0 < k ∧ (∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) ∧
       ∀ n ≥ h, browkinTwoStarPQ p x (n + k) = browkinTwoStarPQ p x n := by rfl
+
 lemma hasMinPreperiodBrowkinTwoStar_def {x : ℚ_[p]} {h : ℕ} : HasMinPreperiodBrowkinTwoStar p x h ↔
     (∃ k, IsPeriodicBrowkinTwoStar p x h k) ∧ ∀ h' < h, ¬ ∃ k, IsPeriodicBrowkinTwoStar p x h' k :=
   by rfl
+
 lemma hasMinPeriodBrowkinTwoStar_def {x : ℚ_[p]} {k : ℕ} : HasMinPeriodBrowkinTwoStar p x k ↔
     (∃ h, IsPeriodicBrowkinTwoStar p x h k) ∧ ∀ k' < k, ¬ ∃ h, IsPeriodicBrowkinTwoStar p x h k' :=
   by rfl
+
 @[simp] lemma isPeriodicBrowkinTwo_zero_iff {x : ℚ_[p]} {k : ℕ} :
     IsPeriodicBrowkinTwo p x 0 k ↔ IsPurelyPeriodicBrowkinTwo p x k := by
   simp [isPeriodicBrowkinTwo_def, isPurelyPeriodicBrowkinTwo_def]
+
 @[simp] lemma isPeriodicBrowkinTwoStar_zero_iff {x : ℚ_[p]} {k : ℕ} :
     IsPeriodicBrowkinTwoStar p x 0 k ↔ IsPurelyPeriodicBrowkinTwoStar p x k := by
   simp [isPeriodicBrowkinTwoStar_def, isPurelyPeriodicBrowkinTwoStar_def]
@@ -743,6 +851,7 @@ theorem browkinTwoCQ_eq_of_pq_eq {x y : ℚ_[p]}
     (heq : ∀ n, browkinTwoPQ p x n = browkinTwoPQ p y n) : x = y := by
   have h1 := browkinTwo_tendsto hx; simp_rw [heq] at h1
   exact tendsto_nhds_unique h1 (browkinTwo_tendsto hy)
+
 /-- Limit-uniqueness bridge for Browkin II*. -/
 theorem browkinTwoStarCQ_eq_of_pq_eq {x y : ℚ_[p]}
     (hx : ∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) (hy : ∀ n, browkinTwoStarCQ p y (n + 1) ≠ 0)
@@ -760,18 +869,21 @@ private lemma cf_periodic_succ_iff {α α' : ℕ → ℚ_[p]} {b b' : ℕ → �
       rw [hα]; exact hnt m, fun n hn ↦ by
       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
       rw [show m + 1 + k = (m + k) + 1 by omega, hb, hb]; exact hpq m (by omega)⟩⟩
+
 /-- Shift duality for periodicity (II → II*). -/
 theorem isPeriodicBrowkinTwo_succ_iff_browkinTwoStar {x : ℚ_[p]} {h k : ℕ} :
     IsPeriodicBrowkinTwo p x (h + 1) k ↔
       browkinTwoCQ p x 1 ≠ 0 ∧ IsPeriodicBrowkinTwoStar p (browkinTwoCQ p x 1) h k :=
   cf_periodic_succ_iff (browkinTwoCQ_succ_eq_browkinTwoStarCQ x)
     (browkinTwoPQ_succ_eq_browkinTwoStarPQ x)
+
 /-- Shift duality for periodicity (II* → II). -/
 theorem isPeriodicBrowkinTwoStar_succ_iff_browkinTwo {x : ℚ_[p]} {h k : ℕ} :
     IsPeriodicBrowkinTwoStar p x (h + 1) k ↔
       browkinTwoStarCQ p x 1 ≠ 0 ∧ IsPeriodicBrowkinTwo p (browkinTwoStarCQ p x 1) h k :=
   cf_periodic_succ_iff (browkinTwoStarCQ_succ_eq_browkinTwoCQ x)
     (browkinTwoStarPQ_succ_eq_browkinTwoPQ x)
+
 /-- Minimal preperiod `h + 1` in Browkin II implies minimal preperiod `h` in Browkin II* for
 $\alpha_1$. -/
 theorem HasMinPreperiodBrowkinTwo.browkinTwoStar {x : ℚ_[p]} {h : ℕ}
@@ -781,6 +893,7 @@ theorem HasMinPreperiodBrowkinTwo.browkinTwoStar {x : ℚ_[p]} {h : ℕ}
   obtain ⟨h1, hstar⟩ := isPeriodicBrowkinTwo_succ_iff_browkinTwoStar.mp hper
   exact ⟨⟨k, hstar⟩, fun h' hh' ⟨k', hper'⟩ ↦ hlt (h' + 1) (Nat.succ_lt_succ hh')
     ⟨k', isPeriodicBrowkinTwo_succ_iff_browkinTwoStar.mpr ⟨h1, hper'⟩⟩⟩
+
 /-- Minimal preperiod `h + 1` in Browkin II* implies minimal preperiod `h` in Browkin II for
 $\alpha_1^*$. -/
 theorem HasMinPreperiodBrowkinTwoStar.browkinTwo {x : ℚ_[p]} {h : ℕ}
@@ -796,6 +909,7 @@ private lemma IsPeriodicBrowkinTwoStar.shift_browkinTwo {x : ℚ_[p]} {h k : ℕ
     IsPeriodicBrowkinTwo p (browkinTwoStarCQ p x 1) h k :=
   (isPeriodicBrowkinTwoStar_succ_iff_browkinTwo.mp ⟨hper.1, hper.2.1,
     fun n hn ↦ hper.2.2 n (by omega)⟩).2
+
 /-- Every period of a periodic Browkin II expansion is even. -/
 theorem IsPeriodicBrowkinTwo.even_period {x : ℚ_[p]} {h k : ℕ}
     (hper : IsPeriodicBrowkinTwo p x h k) : Even k := by
@@ -806,9 +920,11 @@ theorem IsPeriodicBrowkinTwo.even_period {x : ℚ_[p]} {h k : ℕ}
   rw [hper.2.2 (2 * (h + 1)) (by omega), norm_browkinTwoPQ_two_mul_succ (hper.2.1 (2 * h + 1))]
     at hL
   exact lt_irrefl 1 hL
+
 /-- Every period of a periodic Browkin II* expansion is even. -/
 theorem IsPeriodicBrowkinTwoStar.even_period {x : ℚ_[p]} {h k : ℕ}
     (hper : IsPeriodicBrowkinTwoStar p x h k) : Even k := hper.shift_browkinTwo.even_period
+
 /-- Complete-quotient periodicity for Browkin II from partial-quotient periodicity. -/
 theorem IsPeriodicBrowkinTwo.cq_periodic {x : ℚ_[p]} {h k : ℕ}
     (hper : IsPeriodicBrowkinTwo p x h k) {n : ℕ} (hn : h ≤ n) :
@@ -816,6 +932,7 @@ theorem IsPeriodicBrowkinTwo.cq_periodic {x : ℚ_[p]} {h k : ℕ}
   cf_cq_periodic_aux (browkinTwoCQ_eq_add_inv x) hper.2.1
     (fun _ hi ↦ norm_browkinTwoCQ_eq_norm_pq hper.2.1 hi)
     (browkinTwo_convergent_cond hper.2.1) hper.2.2 hn
+
 /-- Complete-quotient periodicity for Browkin II* from partial-quotient periodicity. -/
 theorem IsPeriodicBrowkinTwoStar.cq_periodic {x : ℚ_[p]} {h k : ℕ}
     (hper : IsPeriodicBrowkinTwoStar p x h k) {n : ℕ} (hn : h ≤ n) :
@@ -835,6 +952,7 @@ private lemma cf_periodic_of_return_even {α : ℕ → ℚ_[p]} {s h k : ℕ} (h
         show h + (m + 1) = (h + m) + 1 by omega, hstep, ih,
         show h + m + k + s = (h + m + s) + k by omega, browkinTwoStep_add_even heven]
   intro n hn; obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn; rw [hcq m]
+
 /-- Characterization of Browkin II periodicity via even-period complete-quotient return. -/
 theorem isPeriodicBrowkinTwo_iff_cq {x : ℚ_[p]} {h k : ℕ} : IsPeriodicBrowkinTwo p x h k ↔
     0 < k ∧ Even k ∧ (∀ n, browkinTwoCQ p x (n + 1) ≠ 0) ∧
@@ -843,10 +961,12 @@ theorem isPeriodicBrowkinTwo_iff_cq {x : ℚ_[p]} {h k : ℕ} : IsPeriodicBrowki
     fun ⟨hk, hev, hnt, hret⟩ ↦ ⟨hk, hnt, fun n hn ↦ by
       unfold browkinTwoPQ; rw [browkinTwoFloor_add_even hev]
       simpa using cf_periodic_of_return_even (s := 0) hev (fun _ ↦ rfl) hret n hn⟩⟩
+
 /-- Characterization of pure Browkin II periodicity via even-period complete-quotient return. -/
 theorem isPurelyPeriodicBrowkinTwo_iff_cq {x : ℚ_[p]} {k : ℕ} : IsPurelyPeriodicBrowkinTwo p x k ↔
     0 < k ∧ Even k ∧ (∀ n, browkinTwoCQ p x (n + 1) ≠ 0) ∧ browkinTwoCQ p x k = x := by
   simpa using (isPeriodicBrowkinTwo_iff_cq (p := p) (x := x) (h := 0) (k := k))
+
 /-- Characterization of Browkin II* periodicity via even-period complete-quotient return. -/
 theorem isPeriodicBrowkinTwoStar_iff_cq {x : ℚ_[p]} {h k : ℕ} : IsPeriodicBrowkinTwoStar p x h k ↔
     0 < k ∧ Even k ∧ (∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) ∧
@@ -856,21 +976,26 @@ theorem isPeriodicBrowkinTwoStar_iff_cq {x : ℚ_[p]} {h k : ℕ} : IsPeriodicBr
       unfold browkinTwoStarPQ
       rw [show n + k + 1 = (n + 1) + k by omega, browkinTwoFloor_add_even hev]
       exact cf_periodic_of_return_even (s := 1) hev (fun _ ↦ rfl) hret n hn⟩⟩
+
 /-- Characterization of pure Browkin II* periodicity via even-period complete-quotient return. -/
 theorem isPurelyPeriodicBrowkinTwoStar_iff_cq {x : ℚ_[p]} {k : ℕ} :
     IsPurelyPeriodicBrowkinTwoStar p x k ↔
       0 < k ∧ Even k ∧ (∀ n, browkinTwoStarCQ p x (n + 1) ≠ 0) ∧ browkinTwoStarCQ p x k = x := by
   simpa using (isPeriodicBrowkinTwoStar_iff_cq (p := p) (x := x) (h := 0) (k := k))
+
 lemma isPeriodicBrowkinTwo_neg_iff (hp2 : p ≠ 2) {x : ℚ_[p]} {h k : ℕ} :
     IsPeriodicBrowkinTwo p (-x) h k ↔ IsPeriodicBrowkinTwo p x h k := by
   simp only [isPeriodicBrowkinTwo_def, browkinTwoCQ_neg hp2, browkinTwoPQ_neg hp2, neg_ne_zero,
     neg_inj]
+
 lemma hasMinPreperiodBrowkinTwo_neg_iff (hp2 : p ≠ 2) {x : ℚ_[p]} {h : ℕ} :
     HasMinPreperiodBrowkinTwo p (-x) h ↔ HasMinPreperiodBrowkinTwo p x h := by
   simp only [hasMinPreperiodBrowkinTwo_def, isPeriodicBrowkinTwo_neg_iff hp2]
+
 lemma hasMinPeriodBrowkinTwo_neg_iff (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ} :
     HasMinPeriodBrowkinTwo p (-x) k ↔ HasMinPeriodBrowkinTwo p x k := by
   simp only [hasMinPeriodBrowkinTwo_def, isPeriodicBrowkinTwo_neg_iff hp2]
+
 lemma isPeriodicBrowkinTwoStar_neg_iff (hp2 : p ≠ 2) {x : ℚ_[p]} {h k : ℕ} :
     IsPeriodicBrowkinTwoStar p (-x) h k ↔ IsPeriodicBrowkinTwoStar p x h k := by
   simp only [isPeriodicBrowkinTwoStar_def, browkinTwoStarCQ_neg hp2, browkinTwoStarPQ_neg hp2,
@@ -915,6 +1040,7 @@ theorem IsPurelyPeriodicBrowkinTwo.quad_eq_zero {x : ℚ_[p]} {k : ℕ}
   obtain ⟨hk, ⟨m, hm⟩, hnt, hret⟩ := isPurelyPeriodicBrowkinTwo_iff_cq.mp hper
   exact cf_quad_eq_zero_aux (by omega) (browkinTwoCQ_eq_add_inv x) hnt hret
     (Padic.seqDen_ne_zero (browkinTwo_convergent_cond hnt) (k - 1))
+
 /-- Purely periodic Browkin II* quadratic equation over $\mathbb{Q}$ with $B_{k-1}^* \ne 0$. -/
 theorem IsPurelyPeriodicBrowkinTwoStar.quad_eq_zero {x : ℚ_[p]} {k : ℕ}
     (hper : IsPurelyPeriodicBrowkinTwoStar p x k) :
@@ -1231,6 +1357,7 @@ theorem IsPeriodicBrowkinTwo.isQuadraticIrrational (hp2 : p ≠ 2) {x : ℚ_[p]}
         show h - (m + 1) + 1 = h - m by omega, add_comm]
       exact (ih (by omega)).inv.add_ratCast (browkinTwoPQ p x (h - (m + 1)))
   simpa using hback h le_rfl
+
 /-- For an odd prime $p$, any $p$-adic number with a periodic Browkin II* expansion is quadratic
 irrational. -/
 theorem IsPeriodicBrowkinTwoStar.isQuadraticIrrational (hp2 : p ≠ 2) {x : ℚ_[p]} {h k : ℕ}
@@ -1240,6 +1367,7 @@ theorem IsPeriodicBrowkinTwoStar.isQuadraticIrrational (hp2 : p ≠ 2) {x : ℚ_
     browkinTwoStarCQ_eq_add_inv x 0
   rw [h0, add_comm]
   exact (hper.shift_browkinTwo.isQuadraticIrrational hp2).inv.add_ratCast (browkinTwoStarPQ p x 0)
+
 /-- **Vieta norm bridge (II)**: for an odd prime $p$, $\|x\|_p \|\overline{x}\|_p = \|A_{k-2}\|_p /
 \|B_{k-1}\|_p$. -/
 theorem norm_mul_quadConj_of_purelyPeriodic_browkinTwo (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ}
@@ -1249,6 +1377,7 @@ theorem norm_mul_quadConj_of_purelyPeriodic_browkinTwo (hp2 : p ≠ 2) {x : ℚ_
   norm_mul_quadConj_of_mobius
     ((isPeriodicBrowkinTwo_zero_iff.mpr hper).isQuadraticIrrational hp2)
     hper.quad_eq_zero.1 hper.quad_eq_zero.2
+
 /-- **Vieta bridge (II*)**: for an odd prime $p$, $\|x\|_p \|\overline{x}\|_p = \|A_{k-2}^*\|_p /
 \|B_{k-1}^*\|_p$. -/
 theorem norm_mul_quadConj_of_purelyPeriodic_browkinTwoStar (hp2 : p ≠ 2) {x : ℚ_[p]} {k : ℕ}
@@ -1268,6 +1397,7 @@ section Witnesses
 /-- Negative witness: $0 \in \mathbb{Q}_p$ terminates at step $1$, so it is never periodic. -/
 theorem not_isPeriodicBrowkinTwo_zero (p : ℕ) [Fact p.Prime] (h k : ℕ) :
     ¬ IsPeriodicBrowkinTwo p (0 : ℚ_[p]) h k := fun hper ↦ hper.2.1 0 (browkinTwoCQ_zero_arg 1)
+
 /-- Positive witness on $\mathbb{Q}_5$: $\alpha = (1 + \sqrt{21})/2 \in \mathbb{Q}_5$ ($\alpha^2 -
 \alpha - 5 = 0$, $\alpha \equiv 1 \pmod 5$) has purely periodic Browkin II expansion
 $[\overline{1, 1/5}]$. -/

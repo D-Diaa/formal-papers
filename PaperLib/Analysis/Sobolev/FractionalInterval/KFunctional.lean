@@ -170,6 +170,7 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 `w ∈ L²(a, b; H)` and `v t = ∫ s in a..t, w s` for all `t ∈ [a, b]`. -/
 def HasBochnerH1LeftZero (a b : ℝ) (v w : ℝ → H) : Prop :=
   MemLp w 2 (volume.restrict (Ioo a b)) ∧ ∀ t ∈ Icc a b, v t = ∫ s in a..t, w s
+
 theorem hasBochnerH1LeftZero_iff (a b : ℝ) (v w : ℝ → H) :
     HasBochnerH1LeftZero a b v w ↔
       MemLp w 2 (volume.restrict (Ioo a b)) ∧ ∀ t ∈ Icc a b, v t = ∫ s in a..t, w s := Iff.rfl
@@ -178,6 +179,7 @@ theorem hasBochnerH1LeftZero_iff (a b : ℝ) (v w : ℝ → H) :
 `w ∈ L²(a, b; H)` and `v t = -∫ s in t..b, w s` for all `t ∈ [a, b]`. -/
 def HasBochnerH1RightZero (a b : ℝ) (v w : ℝ → H) : Prop :=
   MemLp w 2 (volume.restrict (Ioo a b)) ∧ ∀ t ∈ Icc a b, v t = -∫ s in t..b, w s
+
 theorem hasBochnerH1RightZero_iff (a b : ℝ) (v w : ℝ → H) :
     HasBochnerH1RightZero a b v w ↔
       MemLp w 2 (volume.restrict (Ioo a b)) ∧ ∀ t ∈ Icc a b, v t = -∫ s in t..b, w s := Iff.rfl
@@ -186,6 +188,7 @@ theorem hasBochnerH1RightZero_iff (a b : ℝ) (v w : ℝ → H) :
 def kFuncSqLeftZero (a b h : ℝ) (v : ℝ → H) : ℝ≥0∞ :=
   ⨅ (g : ℝ → H) (w : ℝ → H) (_ : HasBochnerH1LeftZero a b g w),
     (∫⁻ t in Ioo a b, ‖v t - g t‖ₑ ^ 2) + ENNReal.ofReal (h ^ 2) * (∫⁻ t in Ioo a b, ‖w t‖ₑ ^ 2)
+
 theorem kFuncSqLeftZero_def (a b h : ℝ) (v : ℝ → H) :
     kFuncSqLeftZero a b h v = ⨅ (g : ℝ → H) (w : ℝ → H) (_ : HasBochnerH1LeftZero a b g w),
       (∫⁻ t in Ioo a b, ‖v t - g t‖ₑ ^ 2) +
@@ -195,6 +198,7 @@ theorem kFuncSqLeftZero_def (a b h : ℝ) (v : ℝ → H) :
 def kFuncSqRightZero (a b h : ℝ) (v : ℝ → H) : ℝ≥0∞ :=
   ⨅ (g : ℝ → H) (w : ℝ → H) (_ : HasBochnerH1RightZero a b g w),
     (∫⁻ t in Ioo a b, ‖v t - g t‖ₑ ^ 2) + ENNReal.ofReal (h ^ 2) * (∫⁻ t in Ioo a b, ‖w t‖ₑ ^ 2)
+
 theorem kFuncSqRightZero_def (a b h : ℝ) (v : ℝ → H) :
     kFuncSqRightZero a b h v = ⨅ (g : ℝ → H) (w : ℝ → H) (_ : HasBochnerH1RightZero a b g w),
       (∫⁻ t in Ioo a b, ‖v t - g t‖ₑ ^ 2) +
@@ -204,29 +208,35 @@ theorem kFuncSqRightZero_def (a b h : ℝ) (v : ℝ → H) :
 $H^{1/2}_{0,}(a, b; H)$. -/
 def kInterpHalfLeftZeroEnergy (a b : ℝ) (v : ℝ → H) : ℝ≥0∞ :=
   ∫⁻ h in Ioi (0 : ℝ), kFuncSqLeftZero a b h v / ENNReal.ofReal (h ^ 2)
+
 theorem kInterpHalfLeftZeroEnergy_def (a b : ℝ) (v : ℝ → H) : kInterpHalfLeftZeroEnergy a b v =
     ∫⁻ h in Ioi (0 : ℝ), kFuncSqLeftZero a b h v / ENNReal.ofReal (h ^ 2) := by rfl
 
 /-- The squared $(1/2, 2)$ real-interpolation energy for $H^{1/2}_{,0}(a, b; H)$. -/
 def kInterpHalfRightZeroEnergy (a b : ℝ) (v : ℝ → H) : ℝ≥0∞ :=
   ∫⁻ h in Ioi (0 : ℝ), kFuncSqRightZero a b h v / ENNReal.ofReal (h ^ 2)
+
 theorem kInterpHalfRightZeroEnergy_def (a b : ℝ) (v : ℝ → H) : kInterpHalfRightZeroEnergy a b v =
     ∫⁻ h in Ioi (0 : ℝ), kFuncSqRightZero a b h v / ENNReal.ofReal (h ^ 2) := by rfl
 
 /-- The zero function belongs to $H^1_{0,}(a, b; H)$ with derivative `0`. -/
 theorem hasBochnerH1LeftZero_zero (a b : ℝ) :
     HasBochnerH1LeftZero a b (0 : ℝ → H) (0 : ℝ → H) := ⟨MemLp.zero, fun _ _ ↦ by simp⟩
+
 /-- The zero function belongs to $H^1_{,0}(a, b; H)$ with derivative `0`. -/
 theorem hasBochnerH1RightZero_zero (a b : ℝ) :
     HasBochnerH1RightZero a b (0 : ℝ → H) (0 : ℝ → H) := ⟨MemLp.zero, fun _ _ ↦ by simp⟩
 
 @[simp] theorem kFuncSqLeftZero_zero (a b h : ℝ) : kFuncSqLeftZero a b h (0 : ℝ → H) = 0 :=
   le_antisymm (iInf₂_le_of_le 0 0 (iInf_le_of_le (hasBochnerH1LeftZero_zero a b) (by simp))) zero_le
+
 @[simp] theorem kFuncSqRightZero_zero (a b h : ℝ) : kFuncSqRightZero a b h (0 : ℝ → H) = 0 :=
   le_antisymm (iInf₂_le_of_le 0 0 (iInf_le_of_le (hasBochnerH1RightZero_zero a b) (by simp)))
     zero_le
+
 @[simp] theorem kInterpHalfLeftZeroEnergy_zero (a b : ℝ) :
     kInterpHalfLeftZeroEnergy a b (0 : ℝ → H) = 0 := by simp [kInterpHalfLeftZeroEnergy_def]
+
 @[simp] theorem kInterpHalfRightZeroEnergy_zero (a b : ℝ) :
     kInterpHalfRightZeroEnergy a b (0 : ℝ → H) = 0 := by simp [kInterpHalfRightZeroEnergy_def]
 
@@ -300,9 +310,11 @@ theorem hasBochnerH1LeftZero_iff_rightZero_timeReverse (a b : ℝ) (g w : ℝ �
 @[simp] theorem kFuncSqRightZero_timeReverse (a b h : ℝ) (v : ℝ → H) :
     kFuncSqRightZero a b h (fun t ↦ v (a + b - t)) = kFuncSqLeftZero a b h v := by
   simpa only [sub_sub_cancel] using (kFuncSqLeftZero_timeReverse a b h (fun t ↦ v (a + b - t))).symm
+
 @[simp] theorem kInterpHalfLeftZeroEnergy_timeReverse (a b : ℝ) (v : ℝ → H) :
     kInterpHalfLeftZeroEnergy a b (fun t ↦ v (a + b - t)) = kInterpHalfRightZeroEnergy a b v := by
   simp [kInterpHalfLeftZeroEnergy_def, kInterpHalfRightZeroEnergy_def]
+
 @[simp] theorem kInterpHalfRightZeroEnergy_timeReverse (a b : ℝ) (v : ℝ → H) :
     kInterpHalfRightZeroEnergy a b (fun t ↦ v (a + b - t)) = kInterpHalfLeftZeroEnergy a b v := by
   simp [kInterpHalfLeftZeroEnergy_def, kInterpHalfRightZeroEnergy_def]
@@ -320,6 +332,7 @@ private lemma HasBochnerH1LeftZero.continuousOn {a b : ℝ} (hab : a < b) {g w :
 
 private def leftSteklov (a h : ℝ) (v : ℝ → H) (t : ℝ) : H :=
   h⁻¹ • ∫ r in (0 : ℝ)..h, extendZeroLeft a v (t - r)
+
 private def leftSteklovDeriv (a h : ℝ) (v : ℝ → H) (t : ℝ) : H :=
   h⁻¹ • (extendZeroLeft a v t - extendZeroLeft a v (t - h))
 

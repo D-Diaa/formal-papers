@@ -48,9 +48,12 @@ section BaseCounit
 variable (R : Type*) [CommRing R]
 /-- Counit `MvPolynomial ℕ R →ₐ[R] R` evaluating every `X n` to `0`. -/
 noncomputable def wittCounit : MvPolynomial ℕ R →ₐ[R] R := MvPolynomial.aeval fun _ ↦ (0 : R)
+
 /-- Definitional unfolding of `wittCounit`. -/
 theorem wittCounit_def : wittCounit R = MvPolynomial.aeval fun _ ↦ (0 : R) := rfl
+
 @[simp] theorem wittCounit_X (n : ℕ) : wittCounit R (X n) = 0 := aeval_X _ n
+
 /-- The Witt counit agrees with `MvPolynomial.constantCoeff`. -/
 theorem wittCounit_eq_constantCoeff (f : MvPolynomial ℕ R) :
     wittCounit R f = MvPolynomial.constantCoeff f := by
@@ -64,24 +67,31 @@ noncomputable def wittComul : MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R �
   MvPolynomial.aeval fun n ↦ peval (wittAdd p n)
     ![fun i ↦ (X i : MvPolynomial ℕ R) ⊗ₜ[R] (1 : MvPolynomial ℕ R),
       fun i ↦ (1 : MvPolynomial ℕ R) ⊗ₜ[R] (X i : MvPolynomial ℕ R)]
+
 /-- Definitional unfolding of `wittComul`. -/
 theorem wittComul_def : wittComul p R = MvPolynomial.aeval fun n ↦ peval (wittAdd p n)
     ![fun i ↦ (X i : MvPolynomial ℕ R) ⊗ₜ[R] (1 : MvPolynomial ℕ R),
       fun i ↦ (1 : MvPolynomial ℕ R) ⊗ₜ[R] (X i : MvPolynomial ℕ R)] := rfl
+
 @[simp] theorem wittComul_X (n : ℕ) : wittComul p R (X n) = peval (wittAdd p n)
     ![fun i ↦ (X i : MvPolynomial ℕ R) ⊗ₜ[R] (1 : MvPolynomial ℕ R),
       fun i ↦ (1 : MvPolynomial ℕ R) ⊗ₜ[R] (X i : MvPolynomial ℕ R)] := aeval_X _ n
+
 theorem wittComul_X_zero :
     wittComul p R (X 0) = (X 0 : MvPolynomial ℕ R) ⊗ₜ[R] 1 + 1 ⊗ₜ[R] (X 0 : MvPolynomial ℕ R) := by
   simp [wittComul_X, peval, wittAdd_zero]
+
 /-- Antipode on `MvPolynomial ℕ R` representing $p$-typical Witt vector negation. -/
 noncomputable def wittAntipode : MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R :=
   MvPolynomial.aeval fun n ↦ peval (wittNeg p n) ![fun i ↦ (X i : MvPolynomial ℕ R)]
+
 /-- Definitional unfolding of `wittAntipode`. -/
 theorem wittAntipode_def : wittAntipode p R =
     MvPolynomial.aeval fun n ↦ peval (wittNeg p n) ![fun i ↦ (X i : MvPolynomial ℕ R)] := rfl
+
 @[simp] theorem wittAntipode_X (n : ℕ) :
     wittAntipode p R (X n) = peval (wittNeg p n) ![fun i ↦ (X i : MvPolynomial ℕ R)] := aeval_X _ n
+
 theorem wittAntipode_X_zero : wittAntipode p R (X 0) = -(X 0 : MvPolynomial ℕ R) := by
   simp [wittAntipode_X, peval, wittNeg_zero]
 end PrimeHopf
@@ -93,13 +103,16 @@ noncomputable def wittPointsEquiv (p : ℕ) (R A : Type*) [CommRing R] [CommRing
   invFun x := MvPolynomial.aeval x.coeff
   left_inv φ := MvPolynomial.algHom_ext fun n ↦ by simp
   right_inv x := by ext n; simp
+
 /-- Definitional unfolding of `wittPointsEquiv`. -/
 theorem wittPointsEquiv_def (p : ℕ) (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
     (φ : MvPolynomial ℕ R →ₐ[R] A) :
     wittPointsEquiv p R A φ = WittVector.mk p fun n ↦ φ (X n) := rfl
+
 @[simp] theorem wittPointsEquiv_apply_coeff (p : ℕ) (R A : Type*) [CommRing R] [CommRing A]
     [Algebra R A] (φ : MvPolynomial ℕ R →ₐ[R] A) (n : ℕ) :
     (wittPointsEquiv p R A φ).coeff n = φ (X n) := rfl
+
 @[simp] theorem wittPointsEquiv_symm_apply (p : ℕ) (R A : Type*) [CommRing R] [CommRing A]
     [Algebra R A] (x : WittVector p A) :
     (wittPointsEquiv p R A).symm x = MvPolynomial.aeval x.coeff := rfl
@@ -111,15 +124,18 @@ variable (p : ℕ) [Fact p.Prime] {R A B : Type*} [CommRing R] [CommRing A] [Com
 theorem wittPointsEquiv_comp (ψ : A →ₐ[R] B) (φ : MvPolynomial ℕ R →ₐ[R] A) :
     wittPointsEquiv p R B (ψ.comp φ) = WittVector.map ψ.toRingHom (wittPointsEquiv p R A φ) := by
   ext n; simp
+
 /-- Under `wittPointsEquiv`, convolution along `wittComul` corresponds to Witt addition. -/
 theorem wittPointsEquiv_convMul (f g : MvPolynomial ℕ R →ₐ[R] A) :
     wittPointsEquiv p R A ((Algebra.TensorProduct.lift f g fun _ _ ↦ Commute.all _ _).comp
       (wittComul p R)) = wittPointsEquiv p R A f + wittPointsEquiv p R A g := by
   ext n; simp only [wittPointsEquiv_apply_coeff, AlgHom.comp_apply, wittComul_X, add_coeff]
   rw [← AlgHom.coe_toRingHom, map_peval]; congr 1; funext i k; fin_cases i <;> simp
+
 /-- Under `wittPointsEquiv`, `Algebra.ofId R A ∘ wittCounit R` corresponds to `0`. -/
 theorem wittPointsEquiv_counit :
     wittPointsEquiv p R A ((Algebra.ofId R A).comp (wittCounit R)) = 0 := by ext n; simp
+
 /-- Under `wittPointsEquiv`, precomposition with `wittAntipode p R` corresponds to negation. -/
 theorem wittPointsEquiv_antipode (f : MvPolynomial ℕ R →ₐ[R] A) :
     wittPointsEquiv p R A (f.comp (wittAntipode p R)) = -wittPointsEquiv p R A f := by
@@ -212,10 +228,12 @@ theorem wittAntipode_right :
 @[instance_reducible] noncomputable def wittBialgebra : Bialgebra R (MvPolynomial ℕ R) :=
   Bialgebra.ofAlgHom (wittComul p R) (wittCounit R)
     (wittComul_coassoc p R) (wittCounit_left p R) (wittCounit_right p R)
+
 /-- `HopfAlgebra` structure on `MvPolynomial ℕ R` representing the Witt group scheme. -/
 @[instance_reducible] noncomputable def wittHopfAlgebra : HopfAlgebra R (MvPolynomial ℕ R) :=
   let := wittBialgebra p R
   HopfAlgebra.ofAlgHom (wittAntipode p R) (wittAntipode_left p R) (wittAntipode_right p R)
+
 /-- Cocommutativity witness for the Witt vector coordinate Hopf algebra. -/
 theorem wittIsCocomm :
     @Coalgebra.IsCocomm R (MvPolynomial ℕ R) _ _ (wittBialgebra p R).toAlgebra.toModule
@@ -231,16 +249,20 @@ section GradingAndOperators
 
 /-- The Witt weight function assigning weight `p ^ i` to `X i`. -/
 def wittWeight (p i : ℕ) : ℕ := p ^ i
+
 /-- Definitional unfolding of `wittWeight`. -/
 theorem wittWeight_def (p i : ℕ) : wittWeight p i = p ^ i := rfl
+
 @[simp] theorem wittWeight_apply (p i : ℕ) : wittWeight p i = p ^ i := rfl
 
 /-- Submodule of `MvPolynomial ℕ R` of polynomials weighted homogeneous of Witt weight `d`. -/
 noncomputable def wittGradedSubmodule (p : ℕ) (R : Type*) [CommRing R] (d : ℕ) :
     Submodule R (MvPolynomial ℕ R) := weightedHomogeneousSubmodule R (wittWeight p) d
+
 /-- Definitional unfolding of `wittGradedSubmodule`. -/
 theorem wittGradedSubmodule_def (p : ℕ) (R : Type*) [CommRing R] (d : ℕ) :
     wittGradedSubmodule p R d = weightedHomogeneousSubmodule R (wittWeight p) d := rfl
+
 @[simp] theorem mem_wittGradedSubmodule_iff (p : ℕ) (R : Type*) [CommRing R] (d : ℕ)
     (f : MvPolynomial ℕ R) :
     f ∈ wittGradedSubmodule p R d ↔ f.IsWeightedHomogeneous (wittWeight p) d :=
@@ -328,6 +350,7 @@ noncomputable def wittGradedTensorSubmodule (p : ℕ) (R : Type*) [CommRing R] (
     Submodule R (MvPolynomial ℕ R ⊗[R] MvPolynomial ℕ R) :=
   ⨆ a ∈ Finset.range (d + 1), LinearMap.range (TensorProduct.map
     (wittGradedSubmodule p R a).subtype (wittGradedSubmodule p R (d - a)).subtype)
+
 /-- Definitional unfolding of `wittGradedTensorSubmodule`. -/
 theorem wittGradedTensorSubmodule_def (p : ℕ) (R : Type*) [CommRing R] (d : ℕ) :
     wittGradedTensorSubmodule p R d = ⨆ a ∈ Finset.range (d + 1), LinearMap.range
@@ -434,12 +457,16 @@ variable (R : Type*) [CommRing R]
 /-- Co-Verschiebung `MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R` (`X 0 ↦ 0`, `X (n + 1) ↦ X n`). -/
 noncomputable def coVerschiebung : MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R :=
   MvPolynomial.aeval fun | 0 => 0 | k + 1 => X k
+
 /-- Definitional unfolding of `coVerschiebung`. -/
 theorem coVerschiebung_def :
     coVerschiebung R = MvPolynomial.aeval fun | 0 => 0 | k + 1 => X k := rfl
+
 @[simp] theorem coVerschiebung_X_zero : coVerschiebung R (X 0) = 0 := aeval_X _ 0
+
 @[simp] theorem coVerschiebung_X_succ (n : ℕ) : coVerschiebung R (X (n + 1)) = X n :=
   aeval_X _ (n + 1)
+
 /-- Co-Verschiebung intertwines `wittCounit`. -/
 theorem coVerschiebung_counit : (wittCounit R).comp (coVerschiebung R) = wittCounit R :=
   MvPolynomial.algHom_ext fun n ↦ by cases n <;> simp
@@ -473,28 +500,38 @@ section CoFrobenius
 variable (p : ℕ) (R : Type*) [CommRing R]
 /-- Co-Frobenius `MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R`, sending `X n ↦ X n ^ p`. -/
 noncomputable def coFrobenius : MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R := MvPolynomial.expand p
+
 /-- Definitional unfolding of `coFrobenius`. -/
 theorem coFrobenius_def : coFrobenius p R = MvPolynomial.expand p := rfl
+
 @[simp] theorem coFrobenius_X (n : ℕ) : coFrobenius p R (X n) = X n ^ p := expand_X p n
+
 /-- Iterated co-Frobenius sending `X n ↦ X n ^ (p ^ m)`. -/
 noncomputable def coFrobeniusIter (m : ℕ) : MvPolynomial ℕ R →ₐ[R] MvPolynomial ℕ R :=
   MvPolynomial.expand (p ^ m)
+
 /-- Definitional unfolding of `coFrobeniusIter`. -/
 theorem coFrobeniusIter_def (m : ℕ) : coFrobeniusIter p R m = MvPolynomial.expand (p ^ m) := rfl
+
 @[simp] theorem coFrobeniusIter_X (m n : ℕ) : coFrobeniusIter p R m (X n) = X n ^ (p ^ m) :=
   expand_X (p ^ m) n
+
 @[simp] theorem coFrobeniusIter_zero : coFrobeniusIter p R 0 = AlgHom.id R (MvPolynomial ℕ R) := by
   simp [coFrobeniusIter]
+
 @[simp] theorem coFrobeniusIter_one : coFrobeniusIter p R 1 = coFrobenius p R := by
   simp [coFrobeniusIter, coFrobenius]
+
 /-- Addition law for `coFrobeniusIter`. -/
 theorem coFrobeniusIter_add (m k : ℕ) :
     coFrobeniusIter p R (m + k) = (coFrobeniusIter p R m).comp (coFrobeniusIter p R k) := by
   rw [coFrobeniusIter_def, pow_add, expand_mul_eq_comp]; rfl
+
 /-- Successor law for `coFrobeniusIter`. -/
 theorem coFrobeniusIter_succ (m : ℕ) :
     coFrobeniusIter p R (m + 1) = (coFrobenius p R).comp (coFrobeniusIter p R m) := by
   rw [coFrobeniusIter_def, pow_succ', expand_mul_eq_comp]; rfl
+
 /-- Iterated co-Frobenius scales Witt weights by `p ^ m`. -/
 theorem coFrobeniusIter_mem_wittGradedSubmodule (m : ℕ) {d : ℕ} {f : MvPolynomial ℕ R}
     (hf : f ∈ wittGradedSubmodule p R d) :
@@ -508,9 +545,11 @@ theorem coFrobeniusIter_mem_wittGradedSubmodule (m : ℕ) {d : ℕ} {f : MvPolyn
 /-- The `m`-th Frobenius-image subalgebra `R[X_0^{p^m}, X_1^{p^m}, ...]`. -/
 noncomputable def frobeniusImageSubalgebra (m : ℕ) : Subalgebra R (MvPolynomial ℕ R) :=
   (coFrobeniusIter p R m).range
+
 /-- Definitional unfolding of `frobeniusImageSubalgebra`. -/
 theorem frobeniusImageSubalgebra_def (m : ℕ) :
     frobeniusImageSubalgebra p R m = (coFrobeniusIter p R m).range := rfl
+
 /-- Membership in `frobeniusImageSubalgebra p R m` via `p ^ m`-divisibility of exponents. -/
 theorem mem_frobeniusImageSubalgebra_iff (m : ℕ) (f : MvPolynomial ℕ R) :
     f ∈ frobeniusImageSubalgebra p R m ↔ ∀ d ∈ f.support, ∀ i, p ^ m ∣ d i := by
@@ -522,8 +561,10 @@ theorem mem_frobeniusImageSubalgebra_iff (m : ℕ) (f : MvPolynomial ℕ R) :
     refine Finset.sum_congr rfl fun d hd ↦ ?_
     rw [expand_monomial, show p ^ m • d.mapRange (· / p ^ m) (Nat.zero_div _) = d by
       ext i; simp [Nat.mul_div_cancel' (h d hd i)]]
+
 @[simp] theorem frobeniusImageSubalgebra_zero : frobeniusImageSubalgebra p R 0 = ⊤ := by
   ext f; simp [frobeniusImageSubalgebra]
+
 /-- `frobeniusImageSubalgebra p R m` is graded with respect to the Witt weight grading. -/
 theorem frobeniusImageSubalgebra_graded (m : ℕ) {f : MvPolynomial ℕ R}
     (hf : f ∈ frobeniusImageSubalgebra p R m) (d : ℕ) :
@@ -538,9 +579,11 @@ end CoFrobenius
 /-- Iterated co-Frobenius is injective over every commutative ring `R` whenever `p > 0`. -/
 theorem coFrobeniusIter_injective {p : ℕ} (hp : 0 < p) (R : Type*) [CommRing R] (m : ℕ) :
     Function.Injective (coFrobeniusIter p R m) := expand_injective (pow_pos hp m)
+
 /-- Co-Frobenius is injective over every commutative ring `R` whenever `p > 0`. -/
 theorem coFrobenius_injective {p : ℕ} (hp : 0 < p) (R : Type*) [CommRing R] :
     Function.Injective (coFrobenius p R) := expand_injective hp
+
 /-- Iterated co-Frobenius intertwines `wittCounit` whenever `p > 0`. -/
 theorem coFrobeniusIter_counit {p : ℕ} (hp : 0 < p) (R : Type*) [CommRing R] (m : ℕ) :
     (wittCounit R).comp (coFrobeniusIter p R m) = wittCounit R :=

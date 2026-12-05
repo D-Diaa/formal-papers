@@ -61,7 +61,9 @@ open PaperLib.Matrix
 section GeneralSymbol
 
 private lemma neg_pi_lt_pi : -Real.pi < Real.pi := neg_lt_self Real.pi_pos
+
 private lemma neg_pi_le_pi : -Real.pi ≤ Real.pi := neg_pi_lt_pi.le
+
 private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := mul_pos two_pos Real.pi_pos
 
 private lemma nat_min_mul_left (n s t : ℕ) : min (n * s) (n * t) = n * min s t := by

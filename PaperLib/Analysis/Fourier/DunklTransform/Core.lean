@@ -234,10 +234,13 @@ def IsAdmissibleDunklParam (R : RootSystem E) (k : E → ℝ) (a : ℝ) : Prop :
 
 theorem IsAdmissibleDunklParam.isMultiplicity {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     (h : IsAdmissibleDunklParam R k a) : R.IsMultiplicity k := h.1
+
 theorem IsAdmissibleDunklParam.a_pos {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     (h : IsAdmissibleDunklParam R k a) : 0 < a := h.2.1
+
 theorem IsAdmissibleDunklParam.homogeneousDim_pos {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     (h : IsAdmissibleDunklParam R k a) : 0 < dunklHomogeneousDim R k a := h.2.2
+
 theorem IsAdmissibleDunklParam.nonneg_roots {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     (h : IsAdmissibleDunklParam R k a) (α : E) (hα : α ∈ R.roots) : 0 ≤ k α := h.1.nonneg hα
 
@@ -554,15 +557,19 @@ theorem isDunklTransformKernel_def (R : RootSystem E) (k : E → ℝ) (a : ℝ)
 theorem IsDunklTransformKernel.continuous_uncurry {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     {U : Lp ℂ 2 (dunklMeasure R k a) ≃ₗᵢ[ℂ] Lp ℂ 2 (dunklMeasure R k a)} {B : E → E → ℂ}
     (h : IsDunklTransformKernel R k a U B) : Continuous (Function.uncurry B) := h.1
+
 theorem IsDunklTransformKernel.symm {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     {U : Lp ℂ 2 (dunklMeasure R k a) ≃ₗᵢ[ℂ] Lp ℂ 2 (dunklMeasure R k a)} {B : E → E → ℂ}
     (h : IsDunklTransformKernel R k a U B) (ξ x : E) : B ξ x = B x ξ := h.2.1 ξ x
+
 theorem IsDunklTransformKernel.zero_left {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     {U : Lp ℂ 2 (dunklMeasure R k a) ≃ₗᵢ[ℂ] Lp ℂ 2 (dunklMeasure R k a)} {B : E → E → ℂ}
     (h : IsDunklTransformKernel R k a U B) (x : E) : B 0 x = 1 := h.2.2.1 x
+
 theorem IsDunklTransformKernel.zero_right {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     {U : Lp ℂ 2 (dunklMeasure R k a) ≃ₗᵢ[ℂ] Lp ℂ 2 (dunklMeasure R k a)} {B : E → E → ℂ}
     (h : IsDunklTransformKernel R k a U B) (ξ : E) : B ξ 0 = 1 := by rw [h.symm, h.zero_left]
+
 theorem IsDunklTransformKernel.ae_eq_integral {R : RootSystem E} {k : E → ℝ} {a : ℝ}
     {U : Lp ℂ 2 (dunklMeasure R k a) ≃ₗᵢ[ℂ] Lp ℂ 2 (dunklMeasure R k a)} {B : E → E → ℂ}
     (h : IsDunklTransformKernel R k a U B) (f : Lp ℂ 2 (dunklMeasure R k a))

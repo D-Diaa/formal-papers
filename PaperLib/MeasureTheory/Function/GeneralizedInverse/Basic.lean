@@ -75,6 +75,7 @@ private lemma ereal_eq_of_le_coe_iff {a b : EReal}
       let ⟨x, hbx, hxa⟩ := EReal.lt_iff_exists_real_btwn.mp hba; hxa.not_ge ((h x).mpr hbx.le))
     (le_of_not_gt fun hab ↦
       let ⟨x, hax, hxb⟩ := EReal.lt_iff_exists_real_btwn.mp hab; hxb.not_ge ((h x).mp hax.le))
+
 private lemma ereal_eq_of_coe_le_iff {a b : EReal}
     (h : ∀ x : ℝ, (x : EReal) ≤ a ↔ (x : EReal) ≤ b) : a = b :=
   le_antisymm
@@ -98,6 +99,7 @@ private lemma exists_lt_gt_mem_of_isOpen {s : Set ℝ} (hs : IsOpen s) {x : ℝ}
   have hh : |ε| / 2 < ε := by rw [abs_of_pos hε]; linarith
   exact ⟨x - ε / 2, x + ε / 2, by linarith, by linarith,
     hb (by simp [Metric.mem_ball, hh]), hb (by simp [Metric.mem_ball, hh])⟩
+
 private lemma closure_ereal_Ioo_eq_Icc {a b : EReal}
     (hne : {x : ℝ | a < (x : EReal) ∧ (x : EReal) < b}.Nonempty) :
     closure {x : ℝ | a < (x : EReal) ∧ (x : EReal) < b} =
@@ -127,55 +129,72 @@ section Versions
 
 /-- Left-continuous version `G_l(x) = sup_{y < x} G(y)` of `G : ℝ → EReal`. -/
 noncomputable def leftVersion (G : ℝ → EReal) (x : ℝ) : EReal := sSup (G '' Set.Iio x)
+
 /-- Right-continuous version `G_r(x) = inf_{y > x} G(y)` of `G : ℝ → EReal`. -/
 noncomputable def rightVersion (G : ℝ → EReal) (x : ℝ) : EReal := sInf (G '' Set.Ioi x)
+
 theorem leftVersion_def (G : ℝ → EReal) : leftVersion G = fun x ↦ sSup (G '' Set.Iio x) := (rfl)
+
 theorem leftVersion_apply (G : ℝ → EReal) (x : ℝ) : leftVersion G x = sSup (G '' Set.Iio x) := (rfl)
+
 theorem rightVersion_def (G : ℝ → EReal) : rightVersion G = fun x ↦ sInf (G '' Set.Ioi x) := (rfl)
+
 theorem rightVersion_apply (G : ℝ → EReal) (x : ℝ) :
     rightVersion G x = sInf (G '' Set.Ioi x) := (rfl)
+
 /-- For every `G : ℝ → EReal`, `PaperLib.MeasureTheory.leftVersion G` is monotone. -/
 theorem monotone_leftVersion (G : ℝ → EReal) : Monotone (leftVersion G) := fun _ _ hxy ↦ by
   rw [leftVersion_apply, leftVersion_apply]; exact sSup_le_sSup (image_mono (Iio_subset_Iio hxy))
+
 /-- For every `G : ℝ → EReal`, `PaperLib.MeasureTheory.rightVersion G` is monotone. -/
 theorem monotone_rightVersion (G : ℝ → EReal) : Monotone (rightVersion G) := fun _ _ hxy ↦ by
   rw [rightVersion_apply, rightVersion_apply]; exact sInf_le_sInf (image_mono (Ioi_subset_Ioi hxy))
+
 /-- Monotonicity of `leftVersion` as an operator on functions `ℝ → EReal`. -/
 theorem leftVersion_mono {G F : ℝ → EReal} (h : G ≤ F) : leftVersion G ≤ leftVersion F := fun _ ↦ by
   rw [leftVersion_apply, leftVersion_apply]
   exact sSup_le fun _ ⟨y, hy, hyG⟩ ↦ hyG ▸ (h y).trans (le_sSup (mem_image_of_mem F hy))
+
 /-- Monotonicity of `rightVersion` as an operator on functions `ℝ → EReal`. -/
 theorem rightVersion_mono {G F : ℝ → EReal} (h : G ≤ F) :
     rightVersion G ≤ rightVersion F := fun _ ↦ by
   rw [rightVersion_apply, rightVersion_apply]
   exact le_sInf fun _ ⟨y, hy, hyF⟩ ↦ hyF ▸ (sInf_le (mem_image_of_mem G hy)).trans (h y)
+
 /-- For any `G : ℝ → EReal` and `x < y`, `rightVersion G x ≤ leftVersion G y`. -/
 theorem rightVersion_le_leftVersion_of_lt (G : ℝ → EReal) {x y : ℝ} (hxy : x < y) :
     rightVersion G x ≤ leftVersion G y := by
   obtain ⟨z, hxz, hzy⟩ := exists_between hxy; rw [rightVersion_apply, leftVersion_apply]
   exact (sInf_le (mem_image_of_mem G hxz)).trans (le_sSup (mem_image_of_mem G hzy))
+
 /-- For a monotone function `G : ℝ → EReal`, `leftVersion G ≤ G`. -/
 theorem leftVersion_le {G : ℝ → EReal} (hG : Monotone G) :
     leftVersion G ≤ G := fun _ ↦ by
   rw [leftVersion_apply]; exact sSup_le fun _ ⟨_, hy, hyG⟩ ↦ hyG ▸ hG (le_of_lt hy)
+
 /-- For a monotone function `G : ℝ → EReal`, `G ≤ rightVersion G`. -/
 theorem le_rightVersion {G : ℝ → EReal} (hG : Monotone G) :
     G ≤ rightVersion G := fun _ ↦ by
   rw [rightVersion_apply]; exact le_sInf fun _ ⟨_, hy, hyG⟩ ↦ hyG ▸ hG (le_of_lt hy)
+
 /-- For any `G : ℝ → EReal` and `x < y`, `G x ≤ leftVersion G y`. -/
 theorem le_leftVersion_of_lt {G : ℝ → EReal} {x y : ℝ}
     (hxy : x < y) : G x ≤ leftVersion G y := by rw [leftVersion_apply]; exact le_sSup ⟨x, hxy, rfl⟩
+
 /-- For any `G : ℝ → EReal` and `x < y`, `rightVersion G x ≤ G y`. -/
 theorem rightVersion_le_of_lt {G : ℝ → EReal} {x y : ℝ}
     (hxy : x < y) : rightVersion G x ≤ G y := by
   rw [rightVersion_apply]; exact sInf_le ⟨y, hxy, rfl⟩
+
 /-- A monotone function `G : ℝ → EReal` approaches `leftVersion G x` from the left. -/
 theorem tendsto_nhdsLT_leftVersion {G : ℝ → EReal} (hG : Monotone G) (x : ℝ) :
     Tendsto G (𝓝[<] x) (𝓝 (leftVersion G x)) := by rw [leftVersion_apply]; exact hG.tendsto_nhdsLT x
+
 /-- A monotone function `G : ℝ → EReal` approaches `rightVersion G x` from the right. -/
 theorem tendsto_nhdsGT_rightVersion {G : ℝ → EReal} (hG : Monotone G) (x : ℝ) :
     Tendsto G (𝓝[>] x) (𝓝 (rightVersion G x)) := by
   rw [rightVersion_apply]; exact hG.tendsto_nhdsGT x
+
 /-- Idempotence of `PaperLib.MeasureTheory.leftVersion`. -/
 @[simp, grind =] theorem leftVersion_leftVersion (G : ℝ → EReal) :
     leftVersion (leftVersion G) = leftVersion G := by
@@ -185,6 +204,7 @@ theorem tendsto_nhdsGT_rightVersion {G : ℝ → EReal} (hG : Monotone G) (x : �
   obtain ⟨y, hzy, hyx⟩ := exists_between hz
   exact hzG ▸ (le_sSup (mem_image_of_mem G hzy)).trans
     (le_sSup (mem_image_of_mem (leftVersion G) hyx))
+
 /-- Idempotence of `PaperLib.MeasureTheory.rightVersion`. -/
 @[simp, grind =] theorem rightVersion_rightVersion (G : ℝ → EReal) :
     rightVersion (rightVersion G) = rightVersion G := by
@@ -194,17 +214,20 @@ theorem tendsto_nhdsGT_rightVersion {G : ℝ → EReal} (hG : Monotone G) (x : �
   obtain ⟨y, hxy, hyz⟩ := exists_between hz
   exact hzG ▸ (sInf_le (mem_image_of_mem (rightVersion G) hxy)).trans
     (sInf_le (mem_image_of_mem G hyz))
+
 /-- Left version of the right version recovers the left version for monotone `G`. -/
 theorem leftVersion_rightVersion {G : ℝ → EReal} (hG : Monotone G) :
     leftVersion (rightVersion G) = leftVersion G :=
   le_antisymm (fun _ ↦ by rw [leftVersion_apply]; exact sSup_le fun _ ⟨_, hy, hyr⟩ ↦
     hyr ▸ rightVersion_le_leftVersion_of_lt G hy) (leftVersion_mono (le_rightVersion hG))
+
 /-- Right version of the left version recovers the right version for monotone `G`. -/
 theorem rightVersion_leftVersion {G : ℝ → EReal} (hG : Monotone G) :
     rightVersion (leftVersion G) = rightVersion G :=
   le_antisymm (rightVersion_mono (leftVersion_le hG)) (fun _ ↦ by
     rw [rightVersion_apply]
     exact le_sInf fun _ ⟨_, hy, hyl⟩ ↦ hyl ▸ rightVersion_le_leftVersion_of_lt G hy)
+
 /-- A monotone function `G : ℝ → EReal` has at most countably many jump points. -/
 theorem countable_leftVersion_lt_rightVersion {G : ℝ → EReal} (hG : Monotone G) :
     {x : ℝ | leftVersion G x < rightVersion G x}.Countable := by
@@ -212,21 +235,26 @@ theorem countable_leftVersion_lt_rightVersion {G : ℝ → EReal} (hG : Monotone
   exact hx.ne ((tendsto_nhds_unique (tendsto_nhdsLT_leftVersion hG x)
     hcont.continuousWithinAt).trans
     (tendsto_nhds_unique (tendsto_nhdsGT_rightVersion hG x) hcont.continuousWithinAt).symm)
+
 /-- For any `G : ℝ → EReal`, `leftVersion G` is left-continuous everywhere. -/
 theorem continuousWithinAt_Iio_leftVersion (G : ℝ → EReal)
     (x : ℝ) : ContinuousWithinAt (leftVersion G) (Set.Iio x) x := by
   have h := tendsto_nhdsLT_leftVersion (monotone_leftVersion G) x
   rwa [leftVersion_leftVersion] at h
+
 /-- For any `G : ℝ → EReal`, `rightVersion G` is right-continuous everywhere. -/
 theorem continuousWithinAt_Ioi_rightVersion (G : ℝ → EReal)
     (x : ℝ) : ContinuousWithinAt (rightVersion G) (Set.Ioi x) x := by
   have h := tendsto_nhdsGT_rightVersion (monotone_rightVersion G) x
   rwa [rightVersion_rightVersion] at h
+
 /-- Predicate asserting that `F : ℝ → EReal` is a monotone version of `G : ℝ → EReal`. -/
 def IsMonotoneVersion (G F : ℝ → EReal) : Prop :=
   Monotone F ∧ leftVersion G ≤ F ∧ F ≤ rightVersion G
+
 @[grind =] theorem isMonotoneVersion_iff (G F : ℝ → EReal) :
     IsMonotoneVersion G F ↔ Monotone F ∧ leftVersion G ≤ F ∧ F ≤ rightVersion G := by rfl
+
 /-- Every monotone version `F` of `G` has the same `leftVersion` as `G`. -/
 theorem leftVersion_eq_of_isMonotoneVersion {G F : ℝ → EReal} (h : IsMonotoneVersion G F) :
     leftVersion F = leftVersion G := by
@@ -236,6 +264,7 @@ theorem leftVersion_eq_of_isMonotoneVersion {G F : ℝ → EReal} (h : IsMonoton
     exact sSup_le fun _ ⟨_, hy, hyF⟩ ↦
       hyF ▸ (h.2.2 _).trans (rightVersion_le_leftVersion_of_lt G hy))
     (by simpa only [leftVersion_leftVersion] using leftVersion_mono h.2.1)
+
 /-- Every monotone version `F` of `G` has the same `rightVersion` as `G`. -/
 theorem rightVersion_eq_of_isMonotoneVersion {G F : ℝ → EReal} (h : IsMonotoneVersion G F) :
     rightVersion F = rightVersion G := by
@@ -243,30 +272,36 @@ theorem rightVersion_eq_of_isMonotoneVersion {G F : ℝ → EReal} (h : IsMonoto
   refine le_antisymm (by simpa only [rightVersion_rightVersion] using rightVersion_mono h.2.2)
     (fun _ ↦ by rw [rightVersion_apply]; exact le_sInf fun _ ⟨_, hy, hyF⟩ ↦
       hyF ▸ (rightVersion_le_leftVersion_of_lt G hy).trans (h.2.1 _))
+
 /-- Reflexivity of `PaperLib.MeasureTheory.IsMonotoneVersion` on monotone functions. -/
 theorem IsMonotoneVersion.refl {G : ℝ → EReal} (hG : Monotone G) : IsMonotoneVersion G G :=
   (isMonotoneVersion_iff G G).mpr ⟨hG, leftVersion_le hG, le_rightVersion hG⟩
+
 /-- Symmetry of `PaperLib.MeasureTheory.IsMonotoneVersion` when the base function is monotone. -/
 theorem IsMonotoneVersion.symm {G F : ℝ → EReal} (hG : Monotone G) (h : IsMonotoneVersion G F) :
     IsMonotoneVersion F G :=
   (isMonotoneVersion_iff F G).mpr ⟨hG, (leftVersion_eq_of_isMonotoneVersion h).symm ▸
     leftVersion_le hG, (rightVersion_eq_of_isMonotoneVersion h).symm ▸ le_rightVersion hG⟩
+
 /-- Transitivity of `PaperLib.MeasureTheory.IsMonotoneVersion`. -/
 theorem IsMonotoneVersion.trans {G F K : ℝ → EReal} (h₁ : IsMonotoneVersion G F)
     (h₂ : IsMonotoneVersion F K) : IsMonotoneVersion G K := by
   have hl := leftVersion_eq_of_isMonotoneVersion h₁
   have hr := rightVersion_eq_of_isMonotoneVersion h₁
   rw [isMonotoneVersion_iff] at h₂ ⊢; exact ⟨h₂.1, hl.symm.le.trans h₂.2.1, h₂.2.2.trans hr.le⟩
+
 /-- For monotone `G`, `leftVersion G` is a monotone version of `G`. -/
 theorem isMonotoneVersion_leftVersion {G : ℝ → EReal} (hG : Monotone G) :
     IsMonotoneVersion G (leftVersion G) :=
   (isMonotoneVersion_iff G _).mpr
     ⟨monotone_leftVersion G, le_rfl, (leftVersion_le hG).trans (le_rightVersion hG)⟩
+
 /-- For monotone `G`, `rightVersion G` is a monotone version of `G`. -/
 theorem isMonotoneVersion_rightVersion {G : ℝ → EReal} (hG : Monotone G) :
     IsMonotoneVersion G (rightVersion G) :=
   (isMonotoneVersion_iff G _).mpr
     ⟨monotone_rightVersion G, (leftVersion_le hG).trans (le_rightVersion hG), le_rfl⟩
+
 /-- Any monotone version `F` of a monotone function `G` agrees with `G` Lebesgue-a.e. -/
 theorem ae_eq_of_isMonotoneVersion {G F : ℝ → EReal} (hG : Monotone G)
     (h : IsMonotoneVersion G F) : F =ᵐ[volume] G := by
@@ -284,25 +319,33 @@ section GenInv
 /-- Lower generalized inverse `G⁻(t) = inf {x ∈ ℝ | t ≤ G(x)}` in `EReal`. -/
 noncomputable def leftGenInv (G : ℝ → EReal) (t : ℝ) : EReal :=
   sInf ((↑) '' {x : ℝ | (t : EReal) ≤ G x})
+
 /-- Upper generalized inverse `G⁺(t) = sup {x ∈ ℝ | G(x) ≤ t}` in `EReal`. -/
 noncomputable def rightGenInv (G : ℝ → EReal) (t : ℝ) : EReal :=
   sSup ((↑) '' {x : ℝ | G x ≤ (t : EReal)})
+
 theorem leftGenInv_def (G : ℝ → EReal) :
     leftGenInv G = fun t : ℝ ↦ sInf ((↑) '' {x : ℝ | (t : EReal) ≤ G x}) := (rfl)
+
 theorem leftGenInv_apply (G : ℝ → EReal) (t : ℝ) :
     leftGenInv G t = sInf ((↑) '' {x : ℝ | (t : EReal) ≤ G x}) := (rfl)
+
 theorem rightGenInv_def (G : ℝ → EReal) :
     rightGenInv G = fun t : ℝ ↦ sSup ((↑) '' {x : ℝ | G x ≤ (t : EReal)}) := (rfl)
+
 theorem rightGenInv_apply (G : ℝ → EReal) (t : ℝ) :
     rightGenInv G t = sSup ((↑) '' {x : ℝ | G x ≤ (t : EReal)}) := (rfl)
+
 /-- For every `G : ℝ → EReal`, `PaperLib.MeasureTheory.leftGenInv G` is monotone. -/
 theorem monotone_leftGenInv (G : ℝ → EReal) : Monotone (leftGenInv G) := fun _ _ hst ↦ by
   rw [leftGenInv_apply, leftGenInv_apply]
   exact sInf_le_sInf (image_mono fun _ hx ↦ (EReal.coe_le_coe_iff.mpr hst).trans hx)
+
 /-- For every `G : ℝ → EReal`, `PaperLib.MeasureTheory.rightGenInv G` is monotone. -/
 theorem monotone_rightGenInv (G : ℝ → EReal) : Monotone (rightGenInv G) := fun _ _ hst ↦ by
   rw [rightGenInv_apply, rightGenInv_apply]
   exact sSup_le_sSup (image_mono fun _ hx ↦ hx.trans (EReal.coe_le_coe_iff.mpr hst))
+
 /-- For any `G : ℝ → EReal`, `leftGenInv G ≤ rightGenInv G`. -/
 theorem leftGenInv_le_rightGenInv {G : ℝ → EReal} :
     leftGenInv G ≤ rightGenInv G := by
@@ -311,6 +354,7 @@ theorem leftGenInv_le_rightGenInv {G : ℝ → EReal} :
   rcases le_total (G x) (t : EReal) with hx_le | hx_ge
   · exact hrx.not_ge (le_sSup (mem_image_of_mem ((↑) : ℝ → EReal) hx_le))
   · exact hxl.not_ge (sInf_le (mem_image_of_mem ((↑) : ℝ → EReal) hx_ge))
+
 /-- Galois connection between `leftVersion G` and `rightGenInv G` for monotone `G`. -/
 theorem leftVersion_le_iff_le_rightGenInv {G : ℝ → EReal} (hG : Monotone G)
     (x t : ℝ) : leftVersion G x ≤ (t : EReal) ↔ (x : EReal) ≤ rightGenInv G t := by
@@ -322,10 +366,12 @@ theorem leftVersion_le_iff_le_rightGenInv {G : ℝ → EReal} (hG : Monotone G)
   obtain ⟨y, hry, hyx⟩ := EReal.lt_iff_exists_real_btwn.mp hlt
   exact hry.not_ge (le_sSup (mem_image_of_mem ((↑) : ℝ → EReal)
     ((le_leftVersion_of_lt (EReal.coe_lt_coe_iff.mp hyx)).trans h)))
+
 /-- Strict Galois connection between `leftVersion G` and `rightGenInv G` for monotone `G`. -/
 theorem lt_leftVersion_iff_rightGenInv_lt {G : ℝ → EReal} (hG : Monotone G)
     (x t : ℝ) : (t : EReal) < leftVersion G x ↔ rightGenInv G t < (x : EReal) := by
   simpa only [not_le] using (leftVersion_le_iff_le_rightGenInv hG x t).not
+
 /-- Galois connection between `leftGenInv G` and `rightVersion G` for monotone `G`. -/
 theorem leftGenInv_le_iff_le_rightVersion {G : ℝ → EReal} (hG : Monotone G)
     (t x : ℝ) : leftGenInv G t ≤ (x : EReal) ↔ (t : EReal) ≤ rightVersion G x := by
@@ -338,10 +384,12 @@ theorem leftGenInv_le_iff_le_rightVersion {G : ℝ → EReal} (hG : Monotone G)
   obtain ⟨y, hxy, hyl⟩ := EReal.lt_iff_exists_real_btwn.mp hlt
   exact hyl.not_ge (sInf_le (mem_image_of_mem ((↑) : ℝ → EReal)
     (h.trans (rightVersion_le_of_lt (EReal.coe_lt_coe_iff.mp hxy)))))
+
 /-- Strict Galois connection between `leftGenInv G` and `rightVersion G` for monotone `G`. -/
 theorem lt_leftGenInv_iff_rightVersion_lt {G : ℝ → EReal} (hG : Monotone G)
     (t x : ℝ) : (x : EReal) < leftGenInv G t ↔ rightVersion G x < (t : EReal) := by
   simpa only [not_le] using (leftGenInv_le_iff_le_rightVersion hG t x).not
+
 /-- For monotone `G`, `leftGenInv G` is the left-continuous version of `rightGenInv G`. -/
 theorem leftGenInv_eq_leftVersion_rightGenInv {G : ℝ → EReal} (hG : Monotone G) :
     leftGenInv G = leftVersion (rightGenInv G) := by
@@ -354,6 +402,7 @@ theorem leftGenInv_eq_leftVersion_rightGenInv {G : ℝ → EReal} (hG : Monotone
     fun h y hy ↦ coe_le_ereal_iff_forall_lt.mpr fun s hs ↦
       (lt_leftVersion_iff_rightGenInv_lt hG y s).mpr
         ((ereal_le_coe_iff_forall_lt.mp (h s hs)) y hy)⟩
+
 /-- For monotone `G`, `rightGenInv G` is the right-continuous version of `leftGenInv G`. -/
 theorem rightGenInv_eq_rightVersion_leftGenInv {G : ℝ → EReal} (hG : Monotone G) :
     rightGenInv G = rightVersion (leftGenInv G) := by
@@ -367,35 +416,42 @@ theorem rightGenInv_eq_rightVersion_leftGenInv {G : ℝ → EReal} (hG : Monoton
     fun h y hy ↦ ereal_le_coe_iff_forall_lt.mpr fun s hs ↦
       (lt_leftGenInv_iff_rightVersion_lt hG s y).mp
         ((coe_le_ereal_iff_forall_lt.mp (h s hs)) y hy)⟩
+
 /-- Replacing a monotone function `G` by `rightVersion G` preserves `leftGenInv`. -/
 theorem leftGenInv_rightVersion_eq {G : ℝ → EReal} (hG : Monotone G) :
     leftGenInv (rightVersion G) = leftGenInv G := by
   ext t; refine ereal_eq_of_le_coe_iff fun x ↦ ?_
   rw [leftGenInv_le_iff_le_rightVersion (monotone_rightVersion G), rightVersion_rightVersion,
     ← leftGenInv_le_iff_le_rightVersion hG]
+
 /-- Replacing a monotone function `G` by `leftVersion G` preserves `rightGenInv`. -/
 theorem rightGenInv_leftVersion_eq {G : ℝ → EReal} (hG : Monotone G) :
     rightGenInv (leftVersion G) = rightGenInv G := by
   ext t; refine ereal_eq_of_coe_le_iff fun x ↦ ?_
   rw [← leftVersion_le_iff_le_rightGenInv (monotone_leftVersion G), leftVersion_leftVersion,
     leftVersion_le_iff_le_rightGenInv hG]
+
 /-- Involution law: `rightGenInv (rightGenInv G) = rightVersion G` for monotone `G`. -/
 theorem rightGenInv_rightGenInv {G : ℝ → EReal} (hG : Monotone G) :
     rightGenInv (rightGenInv G) = rightVersion G := by
   ext x; refine ereal_eq_of_coe_le_iff fun t ↦ ?_
   rw [← leftVersion_le_iff_le_rightGenInv (monotone_rightGenInv G),
     ← leftGenInv_eq_leftVersion_rightGenInv hG, leftGenInv_le_iff_le_rightVersion hG]
+
 /-- Involution law: `leftGenInv (leftGenInv G) = leftVersion G` for monotone `G`. -/
 theorem leftGenInv_leftGenInv {G : ℝ → EReal} (hG : Monotone G) :
     leftGenInv (leftGenInv G) = leftVersion G := by
   ext x; refine ereal_eq_of_le_coe_iff fun t ↦ ?_
   rw [leftGenInv_le_iff_le_rightVersion (monotone_leftGenInv G),
     ← rightGenInv_eq_rightVersion_leftGenInv hG, ← leftVersion_le_iff_le_rightGenInv hG]
+
 /-- Predicate asserting that `G, H : ℝ → EReal` form a generalized-inverse pair. -/
 def IsGenInvPair (G H : ℝ → EReal) : Prop :=
   Monotone G ∧ Monotone H ∧ leftGenInv G ≤ H ∧ H ≤ rightGenInv G
+
 @[grind =] theorem isGenInvPair_iff (G H : ℝ → EReal) :
     IsGenInvPair G H ↔ Monotone G ∧ Monotone H ∧ leftGenInv G ≤ H ∧ H ≤ rightGenInv G := by rfl
+
 /-- In a generalized-inverse pair `(G, H)`, `leftVersion H = leftGenInv G`. -/
 theorem IsGenInvPair.leftVersion_eq_leftGenInv {G H : ℝ → EReal} (h : IsGenInvPair G H) :
     leftVersion H = leftGenInv G := by
@@ -403,6 +459,7 @@ theorem IsGenInvPair.leftVersion_eq_leftGenInv {G H : ℝ → EReal} (h : IsGenI
   refine le_antisymm (leftGenInv_eq_leftVersion_rightGenInv h.1 ▸ leftVersion_mono h.2.2.2) ?_
   simpa only [leftGenInv_eq_leftVersion_rightGenInv h.1, leftVersion_leftVersion] using
     leftVersion_mono h.2.2.1
+
 /-- In a generalized-inverse pair `(G, H)`, `rightVersion H = rightGenInv G`. -/
 theorem IsGenInvPair.rightVersion_eq_rightGenInv {G H : ℝ → EReal} (h : IsGenInvPair G H) :
     rightVersion H = rightGenInv G := by
@@ -410,6 +467,7 @@ theorem IsGenInvPair.rightVersion_eq_rightGenInv {G H : ℝ → EReal} (h : IsGe
   refine le_antisymm ?_ (rightGenInv_eq_rightVersion_leftGenInv h.1 ▸ rightVersion_mono h.2.2.1)
   simpa only [rightGenInv_eq_rightVersion_leftGenInv h.1, rightVersion_rightVersion] using
     rightVersion_mono h.2.2.2
+
 /-- Symmetry of `PaperLib.MeasureTheory.IsGenInvPair`. -/
 theorem IsGenInvPair.symm {G H : ℝ → EReal} (h : IsGenInvPair G H) : IsGenInvPair H G := by
   have hl := h.leftVersion_eq_leftGenInv; have hr := h.rightVersion_eq_rightGenInv
@@ -420,6 +478,7 @@ theorem IsGenInvPair.symm {G H : ℝ → EReal} (h : IsGenInvPair G H) : IsGenIn
   · rw [← rightGenInv_leftVersion_eq h.2.1, hl, leftGenInv_eq_leftVersion_rightGenInv h.1,
       rightGenInv_leftVersion_eq (monotone_rightGenInv G), rightGenInv_rightGenInv h.1]
     exact le_rightVersion h.1
+
 /-- Replacing `G` and `H` by monotone versions preserves `PaperLib.MeasureTheory.IsGenInvPair`. -/
 theorem IsGenInvPair.of_isMonotoneVersion {G G' H H' : ℝ → EReal}
     (hGH : IsGenInvPair G H) (hG : IsMonotoneVersion G G') (hH : IsMonotoneVersion H H') :
@@ -432,19 +491,23 @@ theorem IsGenInvPair.of_isMonotoneVersion {G G' H H' : ℝ → EReal}
   · rw [← rightGenInv_leftVersion_eq hG.1, leftVersion_eq_of_isMonotoneVersion hG,
       rightGenInv_leftVersion_eq hGH.1, ← hGr, ← rightVersion_eq_of_isMonotoneVersion hH]
     exact le_rightVersion hH.1
+
 /-- Galois connection `G_l(x) ≤ t ↔ x ≤ H_r(t)` for `(G, H)`. -/
 theorem IsGenInvPair.galois_le {G H : ℝ → EReal} (h : IsGenInvPair G H) (x t : ℝ) :
     leftVersion G x ≤ (t : EReal) ↔ (x : EReal) ≤ rightVersion H t := by
   rw [h.rightVersion_eq_rightGenInv]
   exact leftVersion_le_iff_le_rightGenInv ((isGenInvPair_iff G H).mp h).1 x t
+
 /-- Strict Galois connection `t < G_l(x) ↔ H_r(t) < x` for `(G, H)`. -/
 theorem IsGenInvPair.galois_lt {G H : ℝ → EReal} (h : IsGenInvPair G H) (x t : ℝ) :
     (t : EReal) < leftVersion G x ↔ rightVersion H t < (x : EReal) := by
   rw [h.rightVersion_eq_rightGenInv]
   exact lt_leftVersion_iff_rightGenInv_lt ((isGenInvPair_iff G H).mp h).1 x t
+
 /-- Dual Galois connection `H_l(t) ≤ x ↔ t ≤ G_r(x)` for `(G, H)`. -/
 theorem IsGenInvPair.galois_le' {G H : ℝ → EReal} (h : IsGenInvPair G H) (t x : ℝ) :
     leftVersion H t ≤ (x : EReal) ↔ (t : EReal) ≤ rightVersion G x := h.symm.galois_le t x
+
 /-- Dual strict Galois connection `x < H_l(t) ↔ G_r(x) < t` for `(G, H)`. -/
 theorem IsGenInvPair.galois_lt' {G H : ℝ → EReal} (h : IsGenInvPair G H) (t x : ℝ) :
     (x : EReal) < leftVersion H t ↔ rightVersion G x < (t : EReal) := h.symm.galois_lt t x
@@ -458,17 +521,22 @@ section RegularDomain
 /-- Open regular finiteness domain `I_G = interior (G ⁻¹' Set.range (↑))` of `G : ℝ → EReal`. -/
 def regularDomain (G : ℝ → EReal) : TopologicalSpace.Opens ℝ :=
   TopologicalSpace.Opens.interior (G ⁻¹' Set.range ((↑) : ℝ → EReal))
+
 theorem regularDomain_def (G : ℝ → EReal) :
     regularDomain G = TopologicalSpace.Opens.interior (G ⁻¹' Set.range ((↑) : ℝ → EReal)) := (rfl)
+
 theorem coe_regularDomain (G : ℝ → EReal) :
     (regularDomain G : Set ℝ) = interior (G ⁻¹' Set.range ((↑) : ℝ → EReal)) := (rfl)
+
 theorem mem_regularDomain_iff (G : ℝ → EReal) (x : ℝ) :
     x ∈ regularDomain G ↔ x ∈ interior (G ⁻¹' Set.range ((↑) : ℝ → EReal)) := by rfl
+
 /-- Every point of `PaperLib.MeasureTheory.regularDomain G` has finite `G x` value. -/
 theorem mem_range_coe_of_mem_regularDomain {G : ℝ → EReal} {x : ℝ} (hx : x ∈ regularDomain G) :
     G x ∈ Set.range ((↑) : ℝ → EReal) := by
   rw [mem_regularDomain_iff] at hx
   exact interior_subset (s := G ⁻¹' Set.range ((↑) : ℝ → EReal)) hx
+
 /-- For monotone `G`, `x ∈ regularDomain G` iff `G u ≠ ⊥` and `G s ≠ ⊤` for some `u < x < s`. -/
 theorem mem_regularDomain_iff_exists_finite {G : ℝ → EReal} (hG : Monotone G) {x : ℝ} :
     x ∈ regularDomain G ↔ ∃ u s : ℝ, u < x ∧ x < s ∧ G u ≠ ⊥ ∧ G s ≠ ⊤ := by
@@ -482,6 +550,7 @@ theorem mem_regularDomain_iff_exists_finite {G : ℝ → EReal} (hG : Monotone G
     exact mem_interior.mpr ⟨Set.Ioo u s, fun y hy ↦ exists_coe_eq_of_ne
       (ne_of_lt ((hG hy.2.le).trans_lt (lt_top_iff_ne_top.mpr hs)))
       (ne_of_gt ((bot_lt_iff_ne_bot.mpr hu).trans_le (hG hy.1.le))), isOpen_Ioo, ⟨hux, hxs⟩⟩
+
 /-- For monotone `G : ℝ → EReal`, `(regularDomain G : Set ℝ)` is convex. -/
 theorem convex_regularDomain {G : ℝ → EReal} (hG : Monotone G) :
     Convex ℝ (regularDomain G : Set ℝ) := by
@@ -490,6 +559,7 @@ theorem convex_regularDomain {G : ℝ → EReal} (hG : Monotone G) :
   obtain ⟨_, s, _, hys, _, hs⟩ := (mem_regularDomain_iff_exists_finite hG).mp hy
   exact (mem_regularDomain_iff_exists_finite hG).mpr
     ⟨u, s, hux.trans_le hz.1, hz.2.trans_lt hys, hu, hs⟩
+
 private lemma regularDomain_le_of_isMonotoneVersion {G F : ℝ → EReal} (hG : Monotone G)
     (h : IsMonotoneVersion G F) : regularDomain G ≤ regularDomain F := by
   rw [isMonotoneVersion_iff] at h; intro x hx
@@ -500,12 +570,14 @@ private lemma regularDomain_le_of_isMonotoneVersion {G F : ℝ → EReal} (hG : 
       ((le_leftVersion_of_lt huu').trans (h.2.1 u'))),
     ne_of_lt (((h.2.2 s').trans (rightVersion_le_of_lt hs's)).trans_lt
       (lt_top_iff_ne_top.mpr hs))⟩
+
 /-- Any monotone version `F` of a monotone function `G` has the same `regularDomain` as `G`. -/
 theorem regularDomain_eq_of_isMonotoneVersion {G F : ℝ → EReal} (hG : Monotone G)
     (h : IsMonotoneVersion G F) : regularDomain F = regularDomain G :=
   le_antisymm
     (regularDomain_le_of_isMonotoneVersion ((isMonotoneVersion_iff G F).mp h).1 (h.symm hG))
     (regularDomain_le_of_isMonotoneVersion hG h)
+
 /-- Dual membership characterization of `regularDomain G` in terms of a generalized inverse `H`. -/
 theorem mem_regularDomain_iff_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGenInvPair G H)
     {x : ℝ} : x ∈ regularDomain G ↔ ∃ t₁ t₂ : ℝ, H t₁ < (x : EReal) ∧ (x : EReal) < H t₂ := by
@@ -529,6 +601,7 @@ theorem mem_regularDomain_iff_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGen
         ((leftVersion_le hH t₁).trans hu₁.le)).trans (rightVersion_le_of_lt huu'))),
       ne_of_lt (((le_leftVersion_of_lt hs's).trans ((hGH.galois_le s t₂).mpr
         (hs₂.le.trans (le_rightVersion hH t₂)))).trans_lt (EReal.coe_lt_top t₂))⟩
+
 /-- Representation of `(regularDomain G : Set ℝ)` as `(⨅ t, H t, ⨆ t, H t)` for `(G, H)`. -/
 theorem regularDomain_eq_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGenInvPair G H) :
     (regularDomain G : Set ℝ) =
@@ -536,6 +609,7 @@ theorem regularDomain_eq_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGenInvPa
   ext x; simp only [SetLike.mem_coe, mem_regularDomain_iff_of_isGenInvPair hGH, iInf_lt_iff,
     lt_iSup_iff, Set.mem_ofPred_eq]
   exact ⟨fun ⟨t₁, t₂, h₁, h₂⟩ ↦ ⟨⟨t₁, h₁⟩, ⟨t₂, h₂⟩⟩, fun ⟨⟨t₁, h₁⟩, ⟨t₂, h₂⟩⟩ ↦ ⟨t₁, t₂, h₁, h₂⟩⟩
+
 /-- Shifting `G : ℝ → EReal` by a finite real constant preserves
 `PaperLib.MeasureTheory.regularDomain`. -/
 @[simp] theorem regularDomain_add_const (G : ℝ → EReal) (c : ℝ) :
@@ -547,20 +621,26 @@ theorem regularDomain_eq_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGenInvPa
   ext y; simp only [Set.mem_preimage, Set.mem_range]
   exact ⟨fun ⟨r, hr⟩ ↦ exists_coe_eq_of_ne (fun h ↦ by simp [h] at hr) (fun h ↦ by simp [h] at hr),
     fun ⟨r, hr⟩ ↦ ⟨r + c, by rw [← hr, EReal.coe_add]⟩⟩
+
 /-- Real-valued restriction `x ↦ (G x).toReal` of an extended-real function `G : ℝ → EReal`. -/
 noncomputable def realRestrict (G : ℝ → EReal) (x : ℝ) : ℝ := (G x).toReal
+
 theorem realRestrict_def (G : ℝ → EReal) : realRestrict G = fun x ↦ (G x).toReal := (rfl)
+
 theorem realRestrict_apply (G : ℝ → EReal) (x : ℝ) : realRestrict G x = (G x).toReal := (rfl)
+
 @[simp] theorem coe_realRestrict_of_mem_regularDomain {G : ℝ → EReal} {x : ℝ}
     (hx : x ∈ regularDomain G) : (realRestrict G x : EReal) = G x := by
   obtain ⟨r, hr⟩ := mem_range_coe_of_mem_regularDomain hx
   rw [realRestrict_apply, ← hr, EReal.toReal_coe]
+
 /-- For monotone `G : ℝ → EReal`, `realRestrict G` is monotone on `regularDomain G`. -/
 theorem monotoneOn_realRestrict {G : ℝ → EReal} (hG : Monotone G) :
     MonotoneOn (realRestrict G) (regularDomain G : Set ℝ) := fun _ hx _ hy hxy ↦ by
   rw [← EReal.coe_le_coe_iff, coe_realRestrict_of_mem_regularDomain hx,
     coe_realRestrict_of_mem_regularDomain hy]
   exact hG hxy
+
 /-- On `regularDomain G`, `realRestrict G` tends from the left to
 `realRestrict (leftVersion G) x`. -/
 theorem tendsto_nhdsLT_realRestrict {G : ℝ → EReal} (hG : Monotone G) {x : ℝ}
@@ -572,6 +652,7 @@ theorem tendsto_nhdsLT_realRestrict {G : ℝ → EReal} (hG : Monotone G) {x : �
   refine (tendsto_nhdsLT_leftVersion hG x).congr' ?_
   filter_upwards [nhdsWithin_le_nhds ((regularDomain G).isOpen.mem_nhds hx)] with y hy
   exact (coe_realRestrict_of_mem_regularDomain hy).symm
+
 /-- On `regularDomain G`, `realRestrict G` tends from the right to
 `realRestrict (rightVersion G) x`. -/
 theorem tendsto_nhdsGT_realRestrict {G : ℝ → EReal} (hG : Monotone G) {x : ℝ}
@@ -583,43 +664,52 @@ theorem tendsto_nhdsGT_realRestrict {G : ℝ → EReal} (hG : Monotone G) {x : �
   refine (tendsto_nhdsGT_rightVersion hG x).congr' ?_
   filter_upwards [nhdsWithin_le_nhds ((regularDomain G).isOpen.mem_nhds hx)] with y hy
   exact (coe_realRestrict_of_mem_regularDomain hy).symm
+
 /-- On `regularDomain G`, `Function.leftLim (realRestrict G) x = realRestrict (leftVersion G) x`. -/
 theorem leftVersion_realRestrict {G : ℝ → EReal} (hG : Monotone G) {x : ℝ}
     (hx : x ∈ regularDomain G) :
     Function.leftLim (realRestrict G) x = realRestrict (leftVersion G) x :=
   leftLim_eq_of_tendsto (tendsto_nhdsLT_realRestrict hG hx)
+
 /-- On `regularDomain G`,
 `Function.rightLim (realRestrict G) x = realRestrict (rightVersion G) x`. -/
 theorem rightVersion_realRestrict {G : ℝ → EReal} (hG : Monotone G) {x : ℝ}
     (hx : x ∈ regularDomain G) :
     Function.rightLim (realRestrict G) x = realRestrict (rightVersion G) x :=
   rightLim_eq_of_tendsto (tendsto_nhdsGT_realRestrict hG hx)
+
 /-- Canonical extended-real extension of `g : ℝ → ℝ` on `I ⊆ ℝ`. -/
 noncomputable def realExtend (I : Set ℝ) (g : ℝ → ℝ) (x : ℝ) : EReal :=
   @ite EReal (x ∈ I) (Classical.propDecidable _) (g x : EReal)
     (@ite EReal (∀ y ∈ I, x ≤ y) (Classical.propDecidable _) ⊥ ⊤)
+
 theorem realExtend_def (I : Set ℝ) (g : ℝ → ℝ) :
     realExtend I g = fun x ↦ @ite EReal (x ∈ I) (Classical.propDecidable _) (g x : EReal)
       (@ite EReal (∀ y ∈ I, x ≤ y) (Classical.propDecidable _) ⊥ ⊤) := (rfl)
+
 theorem realExtend_apply (I : Set ℝ) (g : ℝ → ℝ) (x : ℝ) :
     realExtend I g x = @ite EReal (x ∈ I) (Classical.propDecidable _) (g x : EReal)
       (@ite EReal (∀ y ∈ I, x ≤ y) (Classical.propDecidable _) ⊥ ⊤) := (rfl)
+
 @[simp] theorem realExtend_of_mem (I : Set ℝ) (g : ℝ → ℝ) {x : ℝ} (hx : x ∈ I) :
     realExtend I g x = (g x : EReal) := by
   classical
   rw [realExtend_apply, ite_eq_left_iff]; exact fun h ↦ (h hx).elim
+
 /-- Strictly to the left of `I`, `realExtend I g x = ⊥`. -/
 theorem realExtend_of_notMem_forall_le (I : Set ℝ) (g : ℝ → ℝ) {x : ℝ} (hx : x ∉ I)
     (hle : ∀ y ∈ I, x ≤ y) : realExtend I g x = ⊥ := by
   classical
   rw [realExtend_apply, ite_eq_right_iff.mpr (fun h ↦ (hx h).elim),
     ite_eq_left_iff.mpr (fun h ↦ (h hle).elim)]
+
 /-- To the right of `I`, `realExtend I g x = ⊤`. -/
 theorem realExtend_of_notMem_exists_lt (I : Set ℝ) (g : ℝ → ℝ) {x : ℝ} (hx : x ∉ I)
     (hlt : ∃ y ∈ I, y < x) : realExtend I g x = ⊤ := by
   classical
   rw [realExtend_apply, ite_eq_right_iff.mpr (fun h ↦ (hx h).elim),
     ite_eq_right_iff.mpr (fun h ↦ by obtain ⟨y, hy, hyx⟩ := hlt; exact (hyx.not_ge (h y hy)).elim)]
+
 /-- Extending `g` monotone on a convex set `I ⊆ ℝ` via `realExtend` yields a monotone function. -/
 theorem monotone_realExtend {I : Set ℝ} {g : ℝ → ℝ} (hI : Convex ℝ I)
     (hg : MonotoneOn g I) : Monotone (realExtend I g) := by
@@ -635,6 +725,7 @@ theorem monotone_realExtend {I : Set ℝ} {g : ℝ → ℝ} (hI : Convex ℝ I)
     · rw [realExtend_of_notMem_forall_le I g hx hxall]; exact bot_le
     · push Not at hxall; obtain ⟨z, hz, hzx⟩ := hxall
       rw [realExtend_of_notMem_exists_lt I g hy ⟨z, hz, hzx.trans_le hxy⟩]; exact le_top
+
 @[simp] theorem regularDomain_realExtend {I : Set ℝ} (hI : IsOpen I) (g : ℝ → ℝ) :
     (regularDomain (realExtend I g) : Set ℝ) = I := by
   have hpre : realExtend I g ⁻¹' Set.range ((↑) : ℝ → EReal) = I := by
@@ -644,6 +735,7 @@ theorem monotone_realExtend {I : Set ℝ} {g : ℝ → ℝ} (hI : Convex ℝ I)
       · simp [hx, realExtend_of_notMem_forall_le I g hx hb]
       · push Not at hb; simp [hx, realExtend_of_notMem_exists_lt I g hx hb]
   rw [coe_regularDomain, hpre, hI.interior_eq]
+
 @[simp] theorem realRestrict_realExtend {I : Set ℝ} (g : ℝ → ℝ) {x : ℝ} (hx : x ∈ I) :
     realRestrict (realExtend I g) x = g x := by simp [realRestrict_apply, hx]
 
@@ -656,21 +748,26 @@ section MassAndSupport
 /-- Open mass interval `M_G = interior (G ⁻¹' ((↑) '' I_H))` associated with `G, H : ℝ → EReal`. -/
 def massInterval (G H : ℝ → EReal) : TopologicalSpace.Opens ℝ :=
   TopologicalSpace.Opens.interior (G ⁻¹' (((↑) : ℝ → EReal) '' (regularDomain H : Set ℝ)))
+
 theorem massInterval_def (G H : ℝ → EReal) :
     massInterval G H =
       TopologicalSpace.Opens.interior (G ⁻¹' (((↑) : ℝ → EReal) '' (regularDomain H : Set ℝ))) :=
   (rfl)
+
 theorem coe_massInterval (G H : ℝ → EReal) :
     (massInterval G H : Set ℝ) =
       interior (G ⁻¹' (((↑) : ℝ → EReal) '' (regularDomain H : Set ℝ))) := (rfl)
+
 theorem mem_massInterval_iff (G H : ℝ → EReal) (x : ℝ) :
     x ∈ massInterval G H ↔
       x ∈ interior (G ⁻¹' (((↑) : ℝ → EReal) '' (regularDomain H : Set ℝ))) := by rfl
+
 /-- `PaperLib.MeasureTheory.massInterval G H` is contained in
 `PaperLib.MeasureTheory.regularDomain G`. -/
 theorem massInterval_le_regularDomain (G H : ℝ → EReal) : massInterval G H ≤ regularDomain G := by
   intro x hx; rw [mem_massInterval_iff] at hx; rw [mem_regularDomain_iff]
   refine interior_mono (preimage_mono ?_) hx; rintro _ ⟨t, _, rfl⟩; exact ⟨t, rfl⟩
+
 /-- For monotone `G, H : ℝ → EReal`, `(massInterval G H : Set ℝ)` is convex. -/
 theorem convex_massInterval {G H : ℝ → EReal} (hG : Monotone G) (hH : Monotone H) :
     Convex ℝ (massInterval G H : Set ℝ) := by
@@ -686,6 +783,7 @@ theorem convex_massInterval {G H : ℝ → EReal} (hG : Monotone G) (hH : Monoto
   exact mem_interior.mpr ⟨Set.Ioo u s, fun w hw ↦
     (hord_img.preimage_mono hG).out (interior_subset hu) (interior_subset hs) ⟨hw.1.le, hw.2.le⟩,
     isOpen_Ioo, ⟨hux.trans_le hz.1, hz.2.trans_lt hys⟩⟩
+
 private lemma interior_preimage_open_convex_eq {G H : ℝ → EReal} (hGH : IsGenInvPair G H)
     {U : TopologicalSpace.Opens ℝ} (hU_conv : Convex ℝ (U : Set ℝ)) :
     interior (G ⁻¹' (((↑) : ℝ → EReal) '' (U : Set ℝ))) =
@@ -717,6 +815,7 @@ private lemma interior_preimage_open_convex_eq {G H : ℝ → EReal} (hGH : IsGe
       ((le_leftVersion_of_lt hyy'').trans ((hGH.galois_le y'' t₂).mpr
         ((EReal.coe_le_coe_iff.mpr hy''s.le).trans (hs₂.le.trans (le_rightVersion hH t₂)))))
     exact ⟨r, hU_conv.ordConnected.out ht₁ ht₂ ⟨ht₁r, hrt₂⟩, hr⟩
+
 /-- Representation of `(massInterval G H : Set ℝ)` as `(⨅ y ∈ I_H, H y, ⨆ y ∈ I_H, H y)`. -/
 theorem massInterval_eq_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGenInvPair G H) :
     (massInterval G H : Set ℝ) =
@@ -724,6 +823,7 @@ theorem massInterval_eq_of_isGenInvPair {G H : ℝ → EReal} (hGH : IsGenInvPai
         (x : EReal) < (⨆ y : (regularDomain H : Set ℝ), H y)} :=
   (coe_massInterval G H).symm ▸
     interior_preimage_open_convex_eq hGH (convex_regularDomain ((isGenInvPair_iff G H).mp hGH).2.1)
+
 private lemma interior_preimage_le_of_isMonotoneVersion {G G' : ℝ → EReal} {I : Set ℝ}
     (hord : I.OrdConnected) (hGG' : IsMonotoneVersion G G') :
     interior (G ⁻¹' (((↑) : ℝ → EReal) '' I)) ⊆ interior (G' ⁻¹' (((↑) : ℝ → EReal) '' I)) := by
@@ -735,6 +835,7 @@ private lemma interior_preimage_le_of_isMonotoneVersion {G G' : ℝ → EReal} {
     (hGu ▸ (le_leftVersion_of_lt hy.1).trans (hGG'.2.1 y))
     (hGs ▸ (hGG'.2.2 y).trans (rightVersion_le_of_lt hy.2))
   exact ⟨r, hord.out ht₁ ht₂ ⟨ht₁r, hrt₂⟩, hr⟩
+
 /-- Replacing `G` and `H` by monotone versions preserves
 `PaperLib.MeasureTheory.massInterval`. -/
 theorem massInterval_eq_of_isMonotoneVersion {G G' H H' : ℝ → EReal} (hG : Monotone G)
@@ -745,23 +846,29 @@ theorem massInterval_eq_of_isMonotoneVersion {G G' H H' : ℝ → EReal} (hG : M
   ext x; simp only [SetLike.mem_coe, mem_massInterval_iff, hIH]
   exact ⟨fun hx ↦ interior_preimage_le_of_isMonotoneVersion hord (hGG'.symm hG) hx,
     fun hx ↦ interior_preimage_le_of_isMonotoneVersion hord hGG' hx⟩
+
 /-- Closed supporting interval `S_G = [inf_{M_H} H, sup_{M_H} H]` in `ℝ`. -/
 def supportInterval (G H : ℝ → EReal) : Set ℝ :=
   {x : ℝ | (⨅ y : (massInterval H G : Set ℝ), H y) ≤ (x : EReal) ∧
     (x : EReal) ≤ (⨆ y : (massInterval H G : Set ℝ), H y)}
+
 theorem supportInterval_def (G H : ℝ → EReal) :
     supportInterval G H = {x : ℝ | (⨅ y : (massInterval H G : Set ℝ), H y) ≤ (x : EReal) ∧
       (x : EReal) ≤ (⨆ y : (massInterval H G : Set ℝ), H y)} := (rfl)
+
 theorem mem_supportInterval_iff (G H : ℝ → EReal) (x : ℝ) :
     x ∈ supportInterval G H ↔ (⨅ y : (massInterval H G : Set ℝ), H y) ≤ (x : EReal) ∧
       (x : EReal) ≤ (⨆ y : (massInterval H G : Set ℝ), H y) := by rfl
+
 /-- `PaperLib.MeasureTheory.supportInterval G H` is closed in `ℝ`. -/
 theorem isClosed_supportInterval (G H : ℝ → EReal) : IsClosed (supportInterval G H) := by
   rw [supportInterval_def]; exact isClosed_Icc.preimage continuous_coe_real_ereal
+
 /-- `PaperLib.MeasureTheory.supportInterval G H` is convex in `ℝ`. -/
 theorem convex_supportInterval (G H : ℝ → EReal) : Convex ℝ (supportInterval G H) := by
   rw [supportInterval_def]
   exact (ordConnected_Icc.preimage_mono EReal.coe_strictMono.monotone).convex
+
 /-- When `interior (G ⁻¹' ((↑) '' (massInterval H G : Set ℝ)))` is nonempty, its closure equals
 `supportInterval G H`. -/
 theorem supportInterval_eq_closure_interior_preimage_of_nonempty {G H : ℝ → EReal}
@@ -772,6 +879,7 @@ theorem supportInterval_eq_closure_interior_preimage_of_nonempty {G H : ℝ → 
   have hint := interior_preimage_open_convex_eq hGH
     (convex_massInterval ((isGenInvPair_iff G H).mp hGH).2.1 ((isGenInvPair_iff G H).mp hGH).1)
   rw [hint] at hne ⊢; rw [supportInterval_def]; exact (closure_ereal_Ioo_eq_Icc hne).symm
+
 /-- When `massInterval H G = regularDomain H` and `massInterval G H` is nonempty,
 `supportInterval G H = closure (massInterval G H : Set ℝ)`. -/
 theorem supportInterval_eq_closure_massInterval_of_nonempty {G H : ℝ → EReal}
@@ -780,6 +888,7 @@ theorem supportInterval_eq_closure_massInterval_of_nonempty {G H : ℝ → EReal
     supportInterval G H = closure (massInterval G H : Set ℝ) := by
   rw [coe_massInterval, ← hMH] at hne ⊢
   exact supportInterval_eq_closure_interior_preimage_of_nonempty hGH hne
+
 /-- If `x ∈ regularDomain G` lies strictly below `⨅ y : massInterval H G, H y`, then `G x` equals
 the infimum of `G` on `regularDomain G`. -/
 theorem eq_iInf_of_mem_regularDomain_lt {G H : ℝ → EReal} (hGH : IsGenInvPair G H) {x : ℝ}
@@ -803,6 +912,7 @@ theorem eq_iInf_of_mem_regularDomain_lt {G H : ℝ → EReal} (hGH : IsGenInvPai
       ((hGH.galois_lt' t' x).mp (lt_of_not_ge hnot)).le
   exact hlt.not_ge ((iInf_le (fun y : (massInterval H G : Set ℝ) ↦ H y) ⟨t, ht_mem⟩).trans
     ((le_leftVersion_of_lt htt').trans hHl))
+
 /-- If `x ∈ regularDomain G` lies strictly above `⨆ y : massInterval H G, H y`, then `G x` equals
 the supremum of `G` on `regularDomain G`. -/
 theorem eq_iSup_of_mem_regularDomain_lt {G H : ℝ → EReal} (hGH : IsGenInvPair G H) {x : ℝ}
@@ -826,6 +936,7 @@ theorem eq_iSup_of_mem_regularDomain_lt {G H : ℝ → EReal} (hGH : IsGenInvPai
       ((hGH.galois_lt x t').mpr (lt_of_not_ge hnot)).le
   exact hlt.not_ge ((hHr.trans (rightVersion_le_of_lt ht't)).trans
     (le_iSup (fun y : (massInterval H G : Set ℝ) ↦ H y) ⟨t, ht_mem⟩))
+
 /-- If `x₁ ≤ x₂` both lie in `regularDomain G` and either `x₂ < y` for all
 `y ∈ supportInterval G H` or `y < x₁` for all `y ∈ supportInterval G H`, then
 `G x₁ = G x₂`. -/
@@ -859,6 +970,7 @@ theorem eq_of_le_of_compl_supportInterval {G H : ℝ → EReal} (hGH : IsGenInvP
       rw [Set.not_nonempty_iff_eq_empty.mp hne, iInf_of_empty]
     exact (eq_iInf_of_mem_regularDomain_lt hGH hx₁ (htop ▸ EReal.coe_lt_top x₁)).trans
       (eq_iInf_of_mem_regularDomain_lt hGH hx₂ (htop ▸ EReal.coe_lt_top x₂)).symm
+
 /-- On `regularDomain G \ supportInterval G H`, `realRestrict G` equals either the infimum or
 the supremum of `G` on `regularDomain G`. -/
 theorem realRestrict_eq_on_compl_supportInterval {G H : ℝ → EReal} (hGH : IsGenInvPair G H)
@@ -944,6 +1056,7 @@ example :
     rw [hi, hs]; exact ⟨fun ⟨h1, h2⟩ ↦ EReal.coe_eq_coe_iff.mp (le_antisymm h2 h1),
       fun hx ↦ by rw [Set.mem_singleton_iff] at hx; subst hx; simp⟩
   exact ⟨hGH, by rw [hl0, hGr]; simp [G], hIG, hIH, hMG, hMH, hSG⟩
+
 -- Non-vacuity example for `realExtend (Set.Ioo 0 1) id` and its generalized inverse.
 example :
     let G : ℝ → EReal := realExtend (Set.Ioo (0 : ℝ) 1) id

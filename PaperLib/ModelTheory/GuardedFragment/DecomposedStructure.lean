@@ -292,14 +292,19 @@ variable {B : BehaviorBasis nf} {π : OneType V}
 
 @[simp] theorem LBV.zero_baseCoeff (i : Fin (B.numBases π)) :
     (0 : LBV B π).baseCoeff i = 0 := by rfl
+
 @[simp] theorem LBV.zero_periodCoeff (j : Fin (B.numPeriods π)) :
     (0 : LBV B π).periodCoeff j = 0 := by rfl
+
 @[simp] theorem LBV.add_baseCoeff (r s : LBV B π) (i : Fin (B.numBases π)) :
     (r + s).baseCoeff i = r.baseCoeff i + s.baseCoeff i := by rfl
+
 @[simp] theorem LBV.add_periodCoeff (r s : LBV B π) (j : Fin (B.numPeriods π)) :
     (r + s).periodCoeff j = r.periodCoeff j + s.periodCoeff j := by rfl
+
 @[simp] theorem LBV.smul_baseCoeff (n : ℕ) (r : LBV B π) (i : Fin (B.numBases π)) :
     (n • r).baseCoeff i = n * r.baseCoeff i := by rfl
+
 @[simp] theorem LBV.smul_periodCoeff (n : ℕ) (r : LBV B π) (j : Fin (B.numPeriods π)) :
     (n • r).periodCoeff j = n * r.periodCoeff j := by rfl
 
@@ -355,8 +360,10 @@ theorem LBV.isBaseUnit_iff_exists_unique (r : LBV B π) :
 
 /-- A local behavior vector is homogeneously valid if all of its base coefficients vanish. -/
 def LBV.IsHomoValid (r : LBV B π) : Prop := ∀ i : Fin (B.numBases π), r.baseCoeff i = 0
+
 theorem LBV.isHomoValid_def (r : LBV B π) :
     r.IsHomoValid = (∀ i : Fin (B.numBases π), r.baseCoeff i = 0) := by rfl
+
 theorem LBV.isHomoValid_iff (r : LBV B π) :
     r.IsHomoValid ↔ ∀ i : Fin (B.numBases π), r.baseCoeff i = 0 := Iff.rfl
 
@@ -501,27 +508,35 @@ section GBVApi
 variable {B : BehaviorBasis nf}
 
 @[simp] theorem GBV.zero_slice (π : OneType V) : (0 : GBV B).slice π = 0 := by rfl
+
 @[simp] theorem GBV.add_slice (g₁ g₂ : GBV B) (π : OneType V) :
     (g₁ + g₂).slice π = g₁.slice π + g₂.slice π := by rfl
+
 @[simp] theorem GBV.smul_slice (n : ℕ) (g : GBV B) (π : OneType V) :
     (n • g).slice π = n • g.slice π := by rfl
 
 /-- Total base-coefficient count of a global behavior vector at 1-type `π`. -/
 def GBV.baseSizeAt (g : GBV B) (π : OneType V) : ℕ :=
   ∑ i : Fin (B.numBases π), (g.slice π).baseCoeff i
+
 theorem GBV.baseSizeAt_def (g : GBV B) (π : OneType V) :
     g.baseSizeAt π = ∑ i : Fin (B.numBases π), (g.slice π).baseCoeff i := by rfl
+
 @[simp] theorem GBV.baseSizeAt_zero (π : OneType V) : (0 : GBV B).baseSizeAt π = 0 := by
   simp [GBV.baseSizeAt_def]
+
 @[simp] theorem GBV.baseSizeAt_add (g₁ g₂ : GBV B) (π : OneType V) :
     (g₁ + g₂).baseSizeAt π = g₁.baseSizeAt π + g₂.baseSizeAt π := by
   simp [GBV.baseSizeAt_def, Finset.sum_add_distrib]
 
 /-- Total number of base-behavior occurrences summed over all conformant 1-types. -/
 def GBV.baseSize (g : GBV B) : ℕ := ∑ π ∈ nf.conformantOneTypes, g.baseSizeAt π
+
 theorem GBV.baseSize_def (g : GBV B) :
     g.baseSize = ∑ π ∈ nf.conformantOneTypes, g.baseSizeAt π := by rfl
+
 @[simp] theorem GBV.baseSize_zero : (0 : GBV B).baseSize = 0 := by simp [GBV.baseSize_def]
+
 @[simp] theorem GBV.baseSize_add (g₁ g₂ : GBV B) :
     (g₁ + g₂).baseSize = g₁.baseSize + g₂.baseSize := by
   simp [GBV.baseSize_def, Finset.sum_add_distrib]
@@ -531,11 +546,14 @@ def GBV.size (g : GBV B) : ℕ :=
   ∑ π ∈ nf.conformantOneTypes,
     ((∑ i : Fin (B.numBases π), (g.slice π).baseCoeff i) +
       (∑ j : Fin (B.numPeriods π), (g.slice π).periodCoeff j))
+
 theorem GBV.size_def (g : GBV B) :
     g.size = ∑ π ∈ nf.conformantOneTypes,
       ((∑ i : Fin (B.numBases π), (g.slice π).baseCoeff i) +
         (∑ j : Fin (B.numPeriods π), (g.slice π).periodCoeff j)) := by rfl
+
 @[simp] theorem GBV.size_zero : (0 : GBV B).size = 0 := by simp [GBV.size_def]
+
 @[simp] theorem GBV.size_add (g₁ g₂ : GBV B) : (g₁ + g₂).size = g₁.size + g₂.size := by
   simp only [GBV.size_def, GBV.add_slice, LBV.add_baseCoeff, LBV.add_periodCoeff,
     Finset.sum_add_distrib]; omega
@@ -548,8 +566,10 @@ theorem GBV.baseSize_le_size (g : GBV B) : g.baseSize ≤ g.size := by
 /-- `g` incorporates a base behavior of `π` if some base coefficient is positive. -/
 def GBV.IncorporatesBase (g : GBV B) (π : OneType V) : Prop :=
   ∃ i : Fin (B.numBases π), 0 < (g.slice π).baseCoeff i
+
 theorem GBV.incorporatesBase_def (g : GBV B) (π : OneType V) :
     g.IncorporatesBase π = ∃ i : Fin (B.numBases π), 0 < (g.slice π).baseCoeff i := by rfl
+
 theorem GBV.incorporatesBase_iff (g : GBV B) (π : OneType V) :
     g.IncorporatesBase π ↔ ∃ i : Fin (B.numBases π), 0 < (g.slice π).baseCoeff i := Iff.rfl
 
@@ -562,24 +582,30 @@ theorem GBV.incorporatesBase_iff_baseSizeAt_pos (g : GBV B) (π : OneType V) :
 /-- `g` incorporates a period behavior of `π` if some period coefficient is positive. -/
 def GBV.IncorporatesPeriod (g : GBV B) (π : OneType V) : Prop :=
   ∃ j : Fin (B.numPeriods π), 0 < (g.slice π).periodCoeff j
+
 theorem GBV.incorporatesPeriod_def (g : GBV B) (π : OneType V) :
     g.IncorporatesPeriod π = ∃ j : Fin (B.numPeriods π), 0 < (g.slice π).periodCoeff j := by rfl
+
 theorem GBV.incorporatesPeriod_iff (g : GBV B) (π : OneType V) :
     g.IncorporatesPeriod π ↔ ∃ j : Fin (B.numPeriods π), 0 < (g.slice π).periodCoeff j := Iff.rfl
 
 /-- `g` incorporates 1-type `π` if it incorporates a base or period behavior of `π`. -/
 def GBV.IncorporatesOneType (g : GBV B) (π : OneType V) : Prop :=
   g.IncorporatesBase π ∨ g.IncorporatesPeriod π
+
 theorem GBV.incorporatesOneType_def (g : GBV B) (π : OneType V) :
     g.IncorporatesOneType π = (g.IncorporatesBase π ∨ g.IncorporatesPeriod π) := by rfl
+
 theorem GBV.incorporatesOneType_iff (g : GBV B) (π : OneType V) :
     g.IncorporatesOneType π ↔ g.IncorporatesBase π ∨ g.IncorporatesPeriod π := Iff.rfl
 
 /-- `g` incorporates 2-type `η` from `π₁` to `π₂` if `(g.slice π₁).eval η π₂ > 0`. -/
 def GBV.IncorporatesTwoType (g : GBV B) (π₁ : OneType V) (η : TwoType V) (π₂ : OneType V) :
     Prop := 0 < (g.slice π₁).eval η π₂
+
 theorem GBV.incorporatesTwoType_def (g : GBV B) (π₁ : OneType V) (η : TwoType V)
     (π₂ : OneType V) : g.IncorporatesTwoType π₁ η π₂ = (0 < (g.slice π₁).eval η π₂) := by rfl
+
 theorem GBV.incorporatesTwoType_iff (g : GBV B) (π₁ : OneType V) (η : TwoType V)
     (π₂ : OneType V) : g.IncorporatesTwoType π₁ η π₂ ↔ 0 < (g.slice π₁).eval η π₂ := Iff.rfl
 
@@ -588,10 +614,13 @@ theorem GBV.incorporatesTwoType_iff (g : GBV B) (π₁ : OneType V) (η : TwoTyp
 /-- Aggregate connection count from `π₁` along `η` to `π₂` induced by `g`. -/
 def GBV.sumCon (g : GBV B) (π₁ : OneType V) (η : TwoType V) (π₂ : OneType V) : ℕ :=
   (g.slice π₁).eval η π₂
+
 theorem GBV.sumCon_def (g : GBV B) (π₁ : OneType V) (η : TwoType V) (π₂ : OneType V) :
     g.sumCon π₁ η π₂ = (g.slice π₁).eval η π₂ := by rfl
+
 @[simp] theorem GBV.sumCon_zero (π₁ : OneType V) (η : TwoType V) (π₂ : OneType V) :
     (0 : GBV B).sumCon π₁ η π₂ = 0 := by simp [GBV.sumCon_def]
+
 @[simp] theorem GBV.sumCon_add (g₁ g₂ : GBV B) (π₁ : OneType V) (η : TwoType V)
     (π₂ : OneType V) :
     (g₁ + g₂).sumCon π₁ η π₂ = g₁.sumCon π₁ η π₂ + g₂.sumCon π₁ η π₂ := by simp [GBV.sumCon_def]
@@ -600,14 +629,17 @@ theorem GBV.sumCon_def (g : GBV B) (π₁ : OneType V) (η : TwoType V) (π₂ :
 def GBV.SatisfiesMatch (g : GBV B) : Prop :=
   ∀ π₁ ∈ nf.conformantOneTypes, ∀ π₂ ∈ nf.conformantOneTypes,
     ∀ η ∈ nf.conformantTwoTypes π₁ π₂, g.sumCon π₁ η π₂ = g.sumCon π₂ η.dual π₁
+
 theorem GBV.satisfiesMatch_def (g : GBV B) :
     g.SatisfiesMatch = (∀ π₁ ∈ nf.conformantOneTypes, ∀ π₂ ∈ nf.conformantOneTypes,
       ∀ η ∈ nf.conformantTwoTypes π₁ π₂, g.sumCon π₁ η π₂ = g.sumCon π₂ η.dual π₁) := by rfl
+
 theorem GBV.satisfiesMatch_iff (g : GBV B) :
     g.SatisfiesMatch ↔ ∀ π₁ ∈ nf.conformantOneTypes, ∀ π₂ ∈ nf.conformantOneTypes,
       ∀ η ∈ nf.conformantTwoTypes π₁ π₂, g.sumCon π₁ η π₂ = g.sumCon π₂ η.dual π₁ := Iff.rfl
 
 theorem GBV.SatisfiesMatch.zero : (0 : GBV B).SatisfiesMatch := fun _ _ _ _ _ _ ↦ by simp
+
 theorem GBV.SatisfiesMatch.add {g₁ g₂ : GBV B}
     (h₁ : g₁.SatisfiesMatch) (h₂ : g₂.SatisfiesMatch) : (g₁ + g₂).SatisfiesMatch :=
   fun π₁ hπ₁ π₂ hπ₂ η hη ↦ by
@@ -616,9 +648,11 @@ theorem GBV.SatisfiesMatch.add {g₁ g₂ : GBV B}
 /-- Structural consistency: any incorporated period of a conformant 1-type has a base. -/
 def GBV.SatisfiesStructCon (g : GBV B) : Prop :=
   ∀ π ∈ nf.conformantOneTypes, g.IncorporatesPeriod π → g.IncorporatesBase π
+
 theorem GBV.satisfiesStructCon_def (g : GBV B) :
     g.SatisfiesStructCon =
       (∀ π ∈ nf.conformantOneTypes, g.IncorporatesPeriod π → g.IncorporatesBase π) := by rfl
+
 theorem GBV.satisfiesStructCon_iff (g : GBV B) :
     g.SatisfiesStructCon ↔
       ∀ π ∈ nf.conformantOneTypes, g.IncorporatesPeriod π → g.IncorporatesBase π := Iff.rfl
@@ -627,6 +661,7 @@ theorem GBV.satisfiesStructCon_iff (g : GBV B) :
 def GBV.evalAtomicGCCSum (g : GBV B) (a : AtomicGCC V) : ℤ :=
   (a.terms.map fun p ↦
     p.1 * ((∑ π ∈ nf.conformantOneTypes.filter (fun π ↦ π p.2 = true), g.baseSizeAt π) : ℤ)).sum
+
 theorem GBV.evalAtomicGCCSum_def (g : GBV B) (a : AtomicGCC V) :
     g.evalAtomicGCCSum a = (a.terms.map fun p ↦
       p.1 * ((∑ π ∈ nf.conformantOneTypes.filter (fun π ↦ π p.2 = true),
@@ -641,38 +676,50 @@ def GBV.evalGCCBool (g : GBV B) : GCC V → Bool
 
 @[simp] theorem GBV.evalGCCBool_atom (g : GBV B) (a : AtomicGCC V) :
     g.evalGCCBool (.atom a) = decide (g.evalAtomicGCCSum a ≤ a.rhs) := by rfl
+
 @[simp] theorem GBV.evalGCCBool_top (g : GBV B) :
     g.evalGCCBool .top = true := by rfl
+
 @[simp] theorem GBV.evalGCCBool_neg (g : GBV B) (c : GCC V) :
     g.evalGCCBool (.neg c) = !(g.evalGCCBool c) := by rfl
+
 @[simp] theorem GBV.evalGCCBool_and (g : GBV B) (c₁ c₂ : GCC V) :
     g.evalGCCBool (.and c₁ c₂) = (g.evalGCCBool c₁ && g.evalGCCBool c₂) := by rfl
 
 /-- Satisfaction of a global cardinality constraint by a GBV. -/
 def GBV.SatisfiesGCC (g : GBV B) (gcc : GCC V) : Prop := g.evalGCCBool gcc = true
+
 theorem GBV.satisfiesGCC_def (g : GBV B) (gcc : GCC V) :
     g.SatisfiesGCC gcc = (g.evalGCCBool gcc = true) := by rfl
+
 theorem GBV.satisfiesGCC_iff (g : GBV B) (gcc : GCC V) :
     g.SatisfiesGCC gcc ↔ g.evalGCCBool gcc = true := Iff.rfl
 
 @[simp] theorem GBV.satisfiesGCC_atom (g : GBV B) (a : AtomicGCC V) :
     g.SatisfiesGCC (.atom a) ↔ g.evalAtomicGCCSum a ≤ a.rhs := by
   simp [GBV.SatisfiesGCC]
+
 @[simp] theorem GBV.satisfiesGCC_top (g : GBV B) : g.SatisfiesGCC .top := by
   simp [GBV.SatisfiesGCC]
+
 @[simp] theorem GBV.satisfiesGCC_bot (g : GBV B) : ¬g.SatisfiesGCC GCC.bot := by
   simp [GCC.bot_def, GBV.SatisfiesGCC]
+
 @[simp] theorem GBV.satisfiesGCC_neg (g : GBV B) (c : GCC V) :
     g.SatisfiesGCC (.neg c) ↔ ¬g.SatisfiesGCC c := by simp [GBV.SatisfiesGCC]
+
 @[simp] theorem GBV.satisfiesGCC_and (g : GBV B) (c₁ c₂ : GCC V) :
     g.SatisfiesGCC (.and c₁ c₂) ↔ g.SatisfiesGCC c₁ ∧ g.SatisfiesGCC c₂ := by
   simp [GBV.SatisfiesGCC]
+
 @[simp] theorem GBV.satisfiesGCC_or (g : GBV B) (c₁ c₂ : GCC V) :
     g.SatisfiesGCC (c₁.or c₂) ↔ g.SatisfiesGCC c₁ ∨ g.SatisfiesGCC c₂ := by
   simp [GCC.or_def, not_and, Classical.or_iff_not_imp_left]
+
 @[simp] theorem GBV.satisfiesGCC_imp (g : GBV B) (c₁ c₂ : GCC V) :
     g.SatisfiesGCC (c₁.imp c₂) ↔ (g.SatisfiesGCC c₁ → g.SatisfiesGCC c₂) := by
   simp [GCC.imp_def, imp_iff_not_or]
+
 @[simp] theorem GBV.satisfiesGCC_iff_op (g : GBV B) (c₁ c₂ : GCC V) :
     g.SatisfiesGCC (c₁.iff c₂) ↔ (g.SatisfiesGCC c₁ ↔ g.SatisfiesGCC c₂) := by
   simp [GCC.iff_def, iff_iff_implies_and_implies]
@@ -680,9 +727,11 @@ theorem GBV.satisfiesGCC_iff (g : GBV B) (gcc : GCC V) :
 /-- Full overapproximation constraint on a global behavior vector. -/
 def GBV.SatisfiesOverapprox (g : GBV B) (gcc : GCC V) : Prop :=
   g.SatisfiesMatch ∧ g.SatisfiesStructCon ∧ g.SatisfiesGCC gcc
+
 theorem GBV.satisfiesOverapprox_def (g : GBV B) (gcc : GCC V) :
     g.SatisfiesOverapprox gcc =
       (g.SatisfiesMatch ∧ g.SatisfiesStructCon ∧ g.SatisfiesGCC gcc) := by rfl
+
 theorem GBV.satisfiesOverapprox_iff (g : GBV B) (gcc : GCC V) :
     g.SatisfiesOverapprox gcc ↔
       g.SatisfiesMatch ∧ g.SatisfiesStructCon ∧ g.SatisfiesGCC gcc := Iff.rfl
@@ -716,24 +765,30 @@ variable {V : RelVocab} {C : Type u} {P : Type v} {E : Type w} (D : DStructure V
 /-- An explicit `η`-edge from `u` to `v`. -/
 def DStructure.IsExplicitEtaEdge (e : E) (u v : C ⊕ P) (η : TwoType V) : Prop :=
   D.src e = u ∧ D.dst e = v ∧ D.edgeType e = η
+
 theorem DStructure.isExplicitEtaEdge_def (e : E) (u v : C ⊕ P) (η : TwoType V) :
     D.IsExplicitEtaEdge e u v η = (D.src e = u ∧ D.dst e = v ∧ D.edgeType e = η) := by rfl
+
 theorem DStructure.isExplicitEtaEdge_iff (e : E) (u v : C ⊕ P) (η : TwoType V) :
     D.IsExplicitEtaEdge e u v η ↔ D.src e = u ∧ D.dst e = v ∧ D.edgeType e = η := Iff.rfl
 
 /-- An implicit `η`-edge from `u` to `v` (an explicit `η.dual`-edge from `v` to `u`). -/
 def DStructure.IsImplicitEtaEdge (e : E) (u v : C ⊕ P) (η : TwoType V) : Prop :=
   D.src e = v ∧ D.dst e = u ∧ D.edgeType e = η.dual
+
 theorem DStructure.isImplicitEtaEdge_def (e : E) (u v : C ⊕ P) (η : TwoType V) :
     D.IsImplicitEtaEdge e u v η = (D.src e = v ∧ D.dst e = u ∧ D.edgeType e = η.dual) := by rfl
+
 theorem DStructure.isImplicitEtaEdge_iff (e : E) (u v : C ⊕ P) (η : TwoType V) :
     D.IsImplicitEtaEdge e u v η ↔ D.src e = v ∧ D.dst e = u ∧ D.edgeType e = η.dual := Iff.rfl
 
 /-- An `η`-edge from `u` to `v` (either explicit or implicit). -/
 def DStructure.IsEtaEdge (e : E) (u v : C ⊕ P) (η : TwoType V) : Prop :=
   D.IsExplicitEtaEdge e u v η ∨ D.IsImplicitEtaEdge e u v η
+
 theorem DStructure.isEtaEdge_def (e : E) (u v : C ⊕ P) (η : TwoType V) :
     D.IsEtaEdge e u v η = (D.IsExplicitEtaEdge e u v η ∨ D.IsImplicitEtaEdge e u v η) := by rfl
+
 theorem DStructure.isEtaEdge_iff (e : E) (u v : C ⊕ P) (η : TwoType V) :
     D.IsEtaEdge e u v η ↔ D.IsExplicitEtaEdge e u v η ∨ D.IsImplicitEtaEdge e u v η := Iff.rfl
 
@@ -782,28 +837,36 @@ theorem DStructure.behaviorOf_apply [Fintype E] [DecidableEq C] [DecidableEq P]
 
 /-- A D-structure is phantomless if its phantom vertex set `P` is empty. -/
 def DStructure.IsPhantomless (_ : DStructure V C P E) : Prop := IsEmpty P
+
 theorem DStructure.isPhantomless_def : D.IsPhantomless = IsEmpty P := by rfl
+
 theorem DStructure.isPhantomless_iff : D.IsPhantomless ↔ IsEmpty P := Iff.rfl
 
 /-- A D-structure is asymmetric if every edge carries an asymmetric 2-type. -/
 def DStructure.IsAsymmetric : Prop := ∀ e : E, (D.edgeType e).IsAsymmetric
+
 theorem DStructure.isAsymmetric_def : D.IsAsymmetric = ∀ e : E, (D.edgeType e).IsAsymmetric := by
   rfl
+
 theorem DStructure.isAsymmetric_iff : D.IsAsymmetric ↔ ∀ e : E, (D.edgeType e).IsAsymmetric :=
   Iff.rfl
 
 /-- A D-structure has no self-loops if every edge has distinct source and target. -/
 def DStructure.HasNoSelfLoops : Prop := ∀ e : E, D.src e ≠ D.dst e
+
 theorem DStructure.hasNoSelfLoops_def : D.HasNoSelfLoops = ∀ e : E, D.src e ≠ D.dst e := by rfl
+
 theorem DStructure.hasNoSelfLoops_iff : D.HasNoSelfLoops ↔ ∀ e : E, D.src e ≠ D.dst e := Iff.rfl
 
 /-- A D-structure has no multi-edges if parallel edges between an unordered pair coincide. -/
 def DStructure.HasNoMultiEdges : Prop :=
   ∀ e₁ e₂ : E, ((D.src e₁ = D.src e₂ ∧ D.dst e₁ = D.dst e₂) ∨
     (D.src e₁ = D.dst e₂ ∧ D.dst e₁ = D.src e₂)) → e₁ = e₂
+
 theorem DStructure.hasNoMultiEdges_def :
     D.HasNoMultiEdges = (∀ e₁ e₂ : E, ((D.src e₁ = D.src e₂ ∧ D.dst e₁ = D.dst e₂) ∨
       (D.src e₁ = D.dst e₂ ∧ D.dst e₁ = D.src e₂)) → e₁ = e₂) := by rfl
+
 theorem DStructure.hasNoMultiEdges_iff :
     D.HasNoMultiEdges ↔ ∀ e₁ e₂ : E, ((D.src e₁ = D.src e₂ ∧ D.dst e₁ = D.dst e₂) ∨
       (D.src e₁ = D.dst e₂ ∧ D.dst e₁ = D.src e₂)) → e₁ = e₂ := Iff.rfl
@@ -920,6 +983,7 @@ end DStructures
 
 /-- A vocabulary with one unary relation symbol and no binary relation symbols. -/
 def exampleVocab : RelVocab := ⟨1, 0⟩
+
 theorem exampleVocab_def : exampleVocab = ⟨1, 0⟩ := by rfl
 
 /-- Normal-form $\mathrm{GP}^2$ sentence over `exampleVocab` requiring `U₀(x)` everywhere. -/
@@ -942,6 +1006,7 @@ theorem exampleNormalForm_def :
 
 /-- The unique conformant 1-type of `exampleNormalForm`. -/
 def exampleOneType : OneType exampleVocab := fun _ ↦ true
+
 theorem exampleOneType_def : exampleOneType = fun _ ↦ true := by rfl
 
 private lemma exampleTwoType_eq_null (η : TwoType exampleVocab) : η = TwoType.null := by
@@ -1018,6 +1083,7 @@ theorem exampleBehaviorBasis_def :
 
 /-- Global cardinality constraint requiring `|U₀| ≤ 1`. -/
 def exampleGCC : GCC exampleVocab := .atom ⟨[(1, ⟨0, by decide⟩)], 1⟩
+
 theorem exampleGCC_def : exampleGCC = .atom ⟨[(1, ⟨0, by decide⟩)], 1⟩ := by rfl
 
 /-- Global behavior vector assigning multiplicity `1` to `exampleOneType`. -/

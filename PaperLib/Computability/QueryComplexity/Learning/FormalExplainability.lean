@@ -67,8 +67,10 @@ variable {I : Type*} {X : I → Type*}
 in `S` from `x` and coordinates outside `S` from `z`. -/
 def splice [DecidableEq I] (S : Finset I) (x z : ∀ i, X i) : ∀ i, X i :=
   fun i ↦ if i ∈ S then x i else z i
+
 lemma splice_def [DecidableEq I] (S : Finset I) (x z : ∀ i, X i) :
     splice S x z = fun i ↦ if i ∈ S then x i else z i := by rfl
+
 @[simp] lemma splice_apply [DecidableEq I] (S : Finset I) (x z : ∀ i, X i) (i : I) :
     splice S x z i = if i ∈ S then x i else z i := by rfl
 
@@ -126,8 +128,10 @@ lemma splice_union [DecidableEq I] (S T : Finset I) (x z : ∀ i, X i) :
 /-- Two feature vectors agree on a finite feature subset `S` if their coordinates in `S` match. -/
 def AgreesOn (S : Finset I) (x z : ∀ i, X i) : Prop :=
   ∀ i ∈ S, x i = z i
+
 lemma agreesOn_def (S : Finset I) (x z : ∀ i, X i) :
     AgreesOn S x z = (∀ i ∈ S, x i = z i) := by rfl
+
 lemma agreesOn_iff {S : Finset I} {x z : ∀ i, X i} :
     AgreesOn S x z ↔ ∀ i ∈ S, x i = z i := by rfl
 
@@ -186,7 +190,9 @@ lemma agreesOn_iff_splice_eq [DecidableEq I] {S : Finset I} {x z : ∀ i, X i} :
 
 /-- Restrict a feature vector `x` to the coordinates in a finite feature subset `S`. -/
 def restrict (S : Finset I) (x : ∀ i, X i) : (i : S) → X i.1 := fun i ↦ x i.1
+
 lemma restrict_def (S : Finset I) (x : ∀ i, X i) : restrict S x = fun (i : S) ↦ x i.1 := by rfl
+
 @[simp] lemma restrict_apply (S : Finset I) (x : ∀ i, X i) (i : S) : restrict S x i = x i.1 := by
   rfl
 
@@ -209,8 +215,10 @@ variable {I : Type*} {X : I → Type*} {Y : Type*}
 def IsLocalSufficientReason [DecidableEq I] (f : (∀ i, X i) → Y) (x : ∀ i, X i)
     (S : Finset I) : Prop :=
   ∀ z, f (splice S x z) = f x
+
 lemma isLocalSufficientReason_def [DecidableEq I] (f : (∀ i, X i) → Y) (x : ∀ i, X i)
     (S : Finset I) : IsLocalSufficientReason f x S = (∀ z, f (splice S x z) = f x) := by rfl
+
 lemma isLocalSufficientReason_iff [DecidableEq I] {f : (∀ i, X i) → Y} {x : ∀ i, X i}
     {S : Finset I} : IsLocalSufficientReason f x S ↔ ∀ z, f (splice S x z) = f x := by rfl
 
@@ -238,8 +246,10 @@ lemma isLocalSufficientReason_univ [Fintype I] [DecidableEq I] (f : (∀ i, X i)
 any input `x` determines `f x` regardless of the remaining coordinates. -/
 def IsGlobalSufficientReason [DecidableEq I] (f : (∀ i, X i) → Y) (S : Finset I) : Prop :=
   ∀ x z, f (splice S x z) = f x
+
 lemma isGlobalSufficientReason_def [DecidableEq I] (f : (∀ i, X i) → Y) (S : Finset I) :
     IsGlobalSufficientReason f S = (∀ x z, f (splice S x z) = f x) := by rfl
+
 lemma isGlobalSufficientReason_iff [DecidableEq I] {f : (∀ i, X i) → Y} {S : Finset I} :
     IsGlobalSufficientReason f S ↔ ∀ x z, f (splice S x z) = f x := by rfl
 
@@ -266,8 +276,10 @@ coordinates in `S` can alter the prediction `f x`. -/
 def IsLocalContrastiveReason [DecidableEq I] (f : (∀ i, X i) → Y) (x : ∀ i, X i)
     (S : Finset I) : Prop :=
   ∃ z, f (splice S z x) ≠ f x
+
 lemma isLocalContrastiveReason_def [DecidableEq I] (f : (∀ i, X i) → Y) (x : ∀ i, X i)
     (S : Finset I) : IsLocalContrastiveReason f x S = (∃ z, f (splice S z x) ≠ f x) := by rfl
+
 lemma isLocalContrastiveReason_iff [DecidableEq I] {f : (∀ i, X i) → Y} {x : ∀ i, X i}
     {S : Finset I} : IsLocalContrastiveReason f x S ↔ ∃ z, f (splice S z x) ≠ f x := by rfl
 
@@ -299,8 +311,10 @@ lemma isLocalContrastiveReason_iff_not_isLocalSufficientReason_compl [Fintype I]
 at every input `x`. -/
 def IsGlobalContrastiveReason [DecidableEq I] (f : (∀ i, X i) → Y) (S : Finset I) : Prop :=
   ∀ x, ∃ z, f (splice S z x) ≠ f x
+
 lemma isGlobalContrastiveReason_def [DecidableEq I] (f : (∀ i, X i) → Y) (S : Finset I) :
     IsGlobalContrastiveReason f S = (∀ x, ∃ z, f (splice S z x) ≠ f x) := by rfl
+
 lemma isGlobalContrastiveReason_iff [DecidableEq I] {f : (∀ i, X i) → Y} {S : Finset I} :
     IsGlobalContrastiveReason f S ↔ ∀ x, ∃ z, f (splice S z x) ≠ f x := by rfl
 
@@ -327,8 +341,10 @@ lemma not_isGlobalContrastiveReason_empty [DecidableEq I] [Nonempty (∀ i, X i)
 /-- A feature `i` is redundant for `f` if modifying coordinate `i` alone never changes `f`. -/
 def IsRedundantFeature [DecidableEq I] (f : (∀ i, X i) → Y) (i : I) : Prop :=
   ∀ x z, f (splice {i} z x) = f x
+
 lemma isRedundantFeature_def [DecidableEq I] (f : (∀ i, X i) → Y) (i : I) :
     IsRedundantFeature f i = (∀ x z, f (splice {i} z x) = f x) := by rfl
+
 lemma isRedundantFeature_iff [DecidableEq I] {f : (∀ i, X i) → Y} {i : I} :
     IsRedundantFeature f i ↔ ∀ x z, f (splice {i} z x) = f x := by rfl
 
@@ -343,9 +359,11 @@ dataset point `D a` with that of any dataset point `D b` preserves `f (D a)`. -/
 def IsRedundantOnDataset [DecidableEq I] {m : ℕ} (f : (∀ i, X i) → Y)
     (D : Fin m → ∀ i, X i) (i : I) : Prop :=
   ∀ a b : Fin m, f (splice {i} (D b) (D a)) = f (D a)
+
 lemma isRedundantOnDataset_def [DecidableEq I] {m : ℕ} (f : (∀ i, X i) → Y)
     (D : Fin m → ∀ i, X i) (i : I) :
     IsRedundantOnDataset f D i = (∀ a b : Fin m, f (splice {i} (D b) (D a)) = f (D a)) := by rfl
+
 lemma isRedundantOnDataset_iff [DecidableEq I] {m : ℕ} {f : (∀ i, X i) → Y}
     {D : Fin m → ∀ i, X i} {i : I} :
     IsRedundantOnDataset f D i ↔ ∀ a b : Fin m, f (splice {i} (D b) (D a)) = f (D a) := by rfl
@@ -368,8 +386,10 @@ variable {I : Type*} {X : I → Type*}
 $p_i : X_i \to \mathbb{R}$. -/
 def prodProbVec [Fintype I] (p : (i : I) → X i → ℝ) (x : ∀ i, X i) : ℝ :=
   ∏ i : I, p i (x i)
+
 lemma prodProbVec_def [Fintype I] (p : (i : I) → X i → ℝ) :
     prodProbVec p = fun x ↦ ∏ i : I, p i (x i) := by rfl
+
 @[simp] lemma prodProbVec_apply [Fintype I] (p : (i : I) → X i → ℝ) (x : ∀ i, X i) :
     prodProbVec p x = ∏ i : I, p i (x i) := by rfl
 
@@ -386,8 +406,10 @@ lemma isProbVec_prodProbVec [Fintype I] [DecidableEq I] [∀ i, Fintype (X i)]
 /-- Uniform probability weight vector on a finite product feature space $\prod_{i \in I} X_i$. -/
 def unifProbVec [Fintype I] [DecidableEq I] [∀ i, Fintype (X i)] (_ : ∀ i, X i) : ℝ :=
   (Fintype.card (∀ i, X i) : ℝ)⁻¹
+
 lemma unifProbVec_def [Fintype I] [DecidableEq I] [∀ i, Fintype (X i)] :
     (unifProbVec (X := X)) = fun _ ↦ (Fintype.card (∀ i, X i) : ℝ)⁻¹ := by rfl
+
 @[simp] lemma unifProbVec_apply [Fintype I] [DecidableEq I] [∀ i, Fintype (X i)]
     (x : ∀ i, X i) : unifProbVec x = (Fintype.card (∀ i, X i) : ℝ)⁻¹ := by rfl
 
@@ -409,9 +431,11 @@ lemma isProbVec_unifProbVec [Fintype I] [DecidableEq I] [∀ i, Fintype (X i)]
 $0 / 0 = 0$ yields the zero function). -/
 def empProbVec [DecidableEq (∀ i, X i)] {m : ℕ} (D : Fin m → ∀ i, X i) (x : ∀ i, X i) : ℝ :=
   ((Finset.univ.filter fun j : Fin m ↦ D j = x).card : ℝ) / (m : ℝ)
+
 lemma empProbVec_def [DecidableEq (∀ i, X i)] {m : ℕ} (D : Fin m → ∀ i, X i) :
     empProbVec D = fun x ↦ ((Finset.univ.filter fun j : Fin m ↦ D j = x).card : ℝ) / (m : ℝ) := by
   rfl
+
 @[simp] lemma empProbVec_apply [DecidableEq (∀ i, X i)] {m : ℕ} (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) :
     empProbVec D x = ((Finset.univ.filter fun j : Fin m ↦ D j = x).card : ℝ) / (m : ℝ) := by rfl
@@ -454,8 +478,10 @@ variable [Fintype I] [DecidableEq I] [∀ i, Fintype (X i)] [∀ i, DecidableEq 
 /-- Cylinder probability $\mu(\{z \mid z_S = x_S\})$ of agreeing with `x` on feature subset `S`. -/
 def cylProb (μ : (∀ i, X i) → ℝ) (S : Finset I) (x : ∀ i, X i) : ℝ :=
   ∑ z with AgreesOn S z x, μ z
+
 lemma cylProb_def (μ : (∀ i, X i) → ℝ) (S : Finset I) :
     cylProb μ S = fun x ↦ ∑ z with AgreesOn S z x, μ z := by rfl
+
 lemma cylProb_apply (μ : (∀ i, X i) → ℝ) (S : Finset I) (x : ∀ i, X i) :
     cylProb μ S x = ∑ z with AgreesOn S z x, μ z := by rfl
 
@@ -479,9 +505,11 @@ variable [DecidableEq Y]
 def classCylProb (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (S : Finset I) (x : ∀ i, X i) (y : Y) : ℝ :=
   ∑ z with AgreesOn S z x ∧ f z = y, μ z
+
 lemma classCylProb_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (S : Finset I) (x : ∀ i, X i) :
     classCylProb f μ S x = fun y ↦ ∑ z with AgreesOn S z x ∧ f z = y, μ z := by rfl
+
 lemma classCylProb_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (S : Finset I) (x : ∀ i, X i) (y : Y) :
     classCylProb f μ S x y = ∑ z with AgreesOn S z x ∧ f z = y, μ z := by rfl
@@ -492,9 +520,11 @@ yields $0$. -/
 def condClassProb (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (S : Finset I) (x : ∀ i, X i) (y : Y) : ℝ :=
   classCylProb f μ S x y / cylProb μ S x
+
 lemma condClassProb_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (S : Finset I) (x : ∀ i, X i) :
     condClassProb f μ S x = fun y ↦ classCylProb f μ S x y / cylProb μ S x := by rfl
+
 lemma condClassProb_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (S : Finset I) (x : ∀ i, X i) (y : Y) :
     condClassProb f μ S x y = classCylProb f μ S x y / cylProb μ S x := by rfl
@@ -503,8 +533,10 @@ lemma condClassProb_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
 cylinders (`cylProb μ S x = 0`), Lean's real-division totalization $0 / 0 = 0$ yields $0$. -/
 def localSuffVal (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i) (S : Finset I) : ℝ :=
   condClassProb f μ S x (f x)
+
 lemma localSuffVal_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i) :
     localSuffVal f μ x = fun S ↦ condClassProb f μ S x (f x) := by rfl
+
 lemma localSuffVal_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i)
     (S : Finset I) : localSuffVal f μ x S = condClassProb f μ S x (f x) := by rfl
 
@@ -512,8 +544,10 @@ lemma localSuffVal_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x
 S)]$. -/
 def globalSuffVal (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) : ℝ :=
   ∑ x, μ x * localSuffVal f μ x S
+
 lemma globalSuffVal_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) :
     globalSuffVal f μ = fun S ↦ ∑ x, μ x * localSuffVal f μ x S := by rfl
+
 lemma globalSuffVal_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) :
     globalSuffVal f μ S = ∑ x, μ x * localSuffVal f μ x S := by rfl
 
@@ -522,9 +556,11 @@ x_{S^{\mathrm{c}}}]$. On zero-measure cylinders (`cylProb μ Sᶜ x = 0`), Lean'
 totalization $0 / 0 = 0$ yields $0$. -/
 def localConVal (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i) (S : Finset I) : ℝ :=
   (∑ z with AgreesOn Sᶜ z x ∧ f z ≠ f x, μ z) / cylProb μ Sᶜ x
+
 lemma localConVal_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i) :
     localConVal f μ x =
       fun S ↦ (∑ z with AgreesOn Sᶜ z x ∧ f z ≠ f x, μ z) / cylProb μ Sᶜ x := by rfl
+
 lemma localConVal_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i)
     (S : Finset I) :
     localConVal f μ x S =
@@ -534,8 +570,10 @@ lemma localConVal_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x 
 S)]$. -/
 def globalConVal (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) : ℝ :=
   ∑ x, μ x * localConVal f μ x S
+
 lemma globalConVal_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) :
     globalConVal f μ = fun S ↦ ∑ x, μ x * localConVal f μ x S := by rfl
+
 lemma globalConVal_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) :
     globalConVal f μ S = ∑ x, μ x * localConVal f μ x S := by rfl
 
@@ -723,8 +761,10 @@ variable [DecidableEq Y]
 def localSuffValInterv (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (x : ∀ i, X i) (S : Finset I) : ℝ :=
   ∑ z with f (splice S x z) = f x, μ z
+
 lemma localSuffValInterv_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i) :
     localSuffValInterv f μ x = fun S ↦ ∑ z with f (splice S x z) = f x, μ z := by rfl
+
 lemma localSuffValInterv_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (x : ∀ i, X i) (S : Finset I) :
     localSuffValInterv f μ x S = ∑ z with f (splice S x z) = f x, μ z := by rfl
@@ -734,8 +774,10 @@ f(x)]$. -/
 def localConValInterv (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (x : ∀ i, X i) (S : Finset I) : ℝ :=
   ∑ z with f (splice S z x) ≠ f x, μ z
+
 lemma localConValInterv_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (x : ∀ i, X i) :
     localConValInterv f μ x = fun S ↦ ∑ z with f (splice S z x) ≠ f x, μ z := by rfl
+
 lemma localConValInterv_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ)
     (x : ∀ i, X i) (S : Finset I) :
     localConValInterv f μ x S = ∑ z with f (splice S z x) ≠ f x, μ z := by rfl
@@ -744,8 +786,10 @@ lemma localConValInterv_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → �
 \mu, X, S)]$. -/
 def globalSuffValInterv (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) : ℝ :=
   ∑ x, μ x * localSuffValInterv f μ x S
+
 lemma globalSuffValInterv_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) :
     globalSuffValInterv f μ = fun S ↦ ∑ x, μ x * localSuffValInterv f μ x S := by rfl
+
 lemma globalSuffValInterv_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) :
     globalSuffValInterv f μ S = ∑ x, μ x * localSuffValInterv f μ x S := by rfl
 
@@ -753,8 +797,10 @@ lemma globalSuffValInterv_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → 
 \mu, X, S)]$. -/
 def globalConValInterv (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) : ℝ :=
   ∑ x, μ x * localConValInterv f μ x S
+
 lemma globalConValInterv_def (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) :
     globalConValInterv f μ = fun S ↦ ∑ x, μ x * localConValInterv f μ x S := by rfl
+
 lemma globalConValInterv_apply (f : (∀ i, X i) → Y) (μ : (∀ i, X i) → ℝ) (S : Finset I) :
     globalConValInterv f μ S = ∑ x, μ x * localConValInterv f μ x S := by rfl
 
@@ -935,10 +981,12 @@ def empLocalSuffVal {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i
     (x : ∀ i, X i) (S : Finset I) : ℝ :=
   ((Finset.univ.filter fun j : Fin m ↦ AgreesOn S (D j) x ∧ f (D j) = f x).card : ℝ) /
     ((Finset.univ.filter fun j : Fin m ↦ AgreesOn S (D j) x).card : ℝ)
+
 lemma empLocalSuffVal_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) (x : ∀ i, X i) :
     empLocalSuffVal f D x = fun S ↦
       ((Finset.univ.filter fun j : Fin m ↦ AgreesOn S (D j) x ∧ f (D j) = f x).card : ℝ) /
         ((Finset.univ.filter fun j : Fin m ↦ AgreesOn S (D j) x).card : ℝ) := by rfl
+
 lemma empLocalSuffVal_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) :
     empLocalSuffVal f D x S =
@@ -949,8 +997,10 @@ lemma empLocalSuffVal_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → �
 when $m = 0$, Lean's $0 / 0 = 0$ totalization yields $0$). -/
 def empGlobalSuffVal {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) (S : Finset I) : ℝ :=
   (∑ j : Fin m, empLocalSuffVal f D (D j) S) / (m : ℝ)
+
 lemma empGlobalSuffVal_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) :
     empGlobalSuffVal f D = fun S ↦ (∑ j : Fin m, empLocalSuffVal f D (D j) S) / (m : ℝ) := by rfl
+
 lemma empGlobalSuffVal_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (S : Finset I) :
     empGlobalSuffVal f D S = (∑ j : Fin m, empLocalSuffVal f D (D j) S) / (m : ℝ) := by rfl
@@ -968,10 +1018,12 @@ def empLocalConVal {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) : ℝ :=
   ((Finset.univ.filter fun j : Fin m ↦ AgreesOn Sᶜ (D j) x ∧ f (D j) ≠ f x).card : ℝ) /
     ((Finset.univ.filter fun j : Fin m ↦ AgreesOn Sᶜ (D j) x).card : ℝ)
+
 lemma empLocalConVal_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) (x : ∀ i, X i) :
     empLocalConVal f D x = fun S ↦
       ((Finset.univ.filter fun j : Fin m ↦ AgreesOn Sᶜ (D j) x ∧ f (D j) ≠ f x).card : ℝ) /
         ((Finset.univ.filter fun j : Fin m ↦ AgreesOn Sᶜ (D j) x).card : ℝ) := by rfl
+
 lemma empLocalConVal_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) :
     empLocalConVal f D x S =
@@ -982,8 +1034,10 @@ lemma empLocalConVal_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀
 when $m = 0$, Lean's $0 / 0 = 0$ totalization yields $0$). -/
 def empGlobalConVal {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) (S : Finset I) : ℝ :=
   (∑ j : Fin m, empLocalConVal f D (D j) S) / (m : ℝ)
+
 lemma empGlobalConVal_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) :
     empGlobalConVal f D = fun S ↦ (∑ j : Fin m, empLocalConVal f D (D j) S) / (m : ℝ) := by rfl
+
 lemma empGlobalConVal_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) (S : Finset I) :
     empGlobalConVal f D S = (∑ j : Fin m, empLocalConVal f D (D j) S) / (m : ℝ) := by rfl
 
@@ -1022,10 +1076,12 @@ when $m = 0$, Lean's $0 / 0 = 0$ totalization yields $0$). -/
 def empLocalSuffValInterv {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) : ℝ :=
   ((Finset.univ.filter fun j : Fin m ↦ f (splice S x (D j)) = f x).card : ℝ) / (m : ℝ)
+
 lemma empLocalSuffValInterv_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) : empLocalSuffValInterv f D x = fun S ↦
       ((Finset.univ.filter fun j : Fin m ↦ f (splice S x (D j)) = f x).card : ℝ) / (m : ℝ) := by
   rfl
+
 lemma empLocalSuffValInterv_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) : empLocalSuffValInterv f D x S =
       ((Finset.univ.filter fun j : Fin m ↦ f (splice S x (D j)) = f x).card : ℝ) / (m : ℝ) := by
@@ -1036,9 +1092,11 @@ when $m = 0$, Lean's $0 / 0 = 0$ totalization yields $0$). -/
 def empGlobalSuffValInterv {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (S : Finset I) : ℝ :=
   (∑ j : Fin m, empLocalSuffValInterv f D (D j) S) / (m : ℝ)
+
 lemma empGlobalSuffValInterv_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) :
     empGlobalSuffValInterv f D =
       fun S ↦ (∑ j : Fin m, empLocalSuffValInterv f D (D j) S) / (m : ℝ) := by rfl
+
 lemma empGlobalSuffValInterv_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (S : Finset I) : empGlobalSuffValInterv f D S =
       (∑ j : Fin m, empLocalSuffValInterv f D (D j) S) / (m : ℝ) := by rfl
@@ -1048,10 +1106,12 @@ when $m = 0$, Lean's $0 / 0 = 0$ totalization yields $0$). -/
 def empLocalConValInterv {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) : ℝ :=
   ((Finset.univ.filter fun j : Fin m ↦ f (splice S (D j) x) ≠ f x).card : ℝ) / (m : ℝ)
+
 lemma empLocalConValInterv_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) : empLocalConValInterv f D x = fun S ↦
       ((Finset.univ.filter fun j : Fin m ↦ f (splice S (D j) x) ≠ f x).card : ℝ) / (m : ℝ) := by
   rfl
+
 lemma empLocalConValInterv_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (x : ∀ i, X i) (S : Finset I) : empLocalConValInterv f D x S =
       ((Finset.univ.filter fun j : Fin m ↦ f (splice S (D j) x) ≠ f x).card : ℝ) / (m : ℝ) := by
@@ -1062,9 +1122,11 @@ $m > 0$; when $m = 0$, Lean's $0 / 0 = 0$ totalization yields $0$). -/
 def empGlobalConValInterv {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (S : Finset I) : ℝ :=
   (∑ j : Fin m, empLocalConValInterv f D (D j) S) / (m : ℝ)
+
 lemma empGlobalConValInterv_def {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i) :
     empGlobalConValInterv f D =
       fun S ↦ (∑ j : Fin m, empLocalConValInterv f D (D j) S) / (m : ℝ) := by rfl
+
 lemma empGlobalConValInterv_apply {m : ℕ} (f : (∀ i, X i) → Y) (D : Fin m → ∀ i, X i)
     (S : Finset I) : empGlobalConValInterv f D S =
       (∑ j : Fin m, empLocalConValInterv f D (D j) S) / (m : ℝ) := by rfl

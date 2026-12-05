@@ -92,6 +92,7 @@ def IsImproperAffineSphereOn (i ξ : V → E) (U : Set V) : Prop :=
 /-- Definitional equality for `IsImproperAffineSphereOn`. -/
 theorem isImproperAffineSphereOn_def (i ξ : V → E) (U : Set V) : IsImproperAffineSphereOn i ξ U =
     (∀ x ∈ U, IsEquiaffineAt i ξ x ∧ affineShapeOperator i ξ x = 0) := (rfl)
+
 /-- Pointwise characterization of `IsImproperAffineSphereOn`. -/
 @[simp, grind =] theorem isImproperAffineSphereOn_iff {i ξ : V → E} {U : Set V} :
     IsImproperAffineSphereOn i ξ U ↔
@@ -100,13 +101,16 @@ theorem isImproperAffineSphereOn_def (i ξ : V → E) (U : Set V) : IsImproperAf
 /-- An improper affine sphere on `U` is equiaffine at every point `x ∈ U`. -/
 theorem IsImproperAffineSphereOn.isEquiaffineAt {i ξ : V → E} {U : Set V} {x : V}
     (h : IsImproperAffineSphereOn i ξ U) (hx : x ∈ U) : IsEquiaffineAt i ξ x := (h x hx).1
+
 /-- An improper affine sphere on `U` is transversal at every point `x ∈ U`. -/
 theorem IsImproperAffineSphereOn.isTransversalAt {i ξ : V → E} {U : Set V} {x : V}
     (h : IsImproperAffineSphereOn i ξ U) (hx : x ∈ U) : IsTransversalAt i ξ x :=
   (h.isEquiaffineAt hx).isTransversalAt
+
 /-- An improper affine sphere on `U` has vanishing affine shape operator at every `x ∈ U`. -/
 theorem IsImproperAffineSphereOn.affineShapeOperator_eq_zero {i ξ : V → E} {U : Set V} {x : V}
     (h : IsImproperAffineSphereOn i ξ U) (hx : x ∈ U) : affineShapeOperator i ξ x = 0 := (h x hx).2
+
 /-- Being an improper affine sphere restricts to any subset `U' ⊆ U`. -/
 theorem IsImproperAffineSphereOn.mono {i ξ : V → E} {U U' : Set V}
     (h : IsImproperAffineSphereOn i ξ U) (hsub : U' ⊆ U) : IsImproperAffineSphereOn i ξ U' :=
@@ -128,6 +132,7 @@ def IsProperAffineSphereOn (i ξ : V → E) (U : Set V) (c₀ : E) (lam : ℝ) :
 theorem isProperAffineSphereOn_def (i ξ : V → E) (U : Set V) (c₀ : E) (lam : ℝ) :
     IsProperAffineSphereOn i ξ U c₀ lam =
       (lam ≠ 0 ∧ ∀ x ∈ U, IsTransversalAt i ξ x ∧ ξ x = -lam • (i x - c₀)) := (rfl)
+
 /-- Pointwise characterization of `IsProperAffineSphereOn`. -/
 @[simp, grind =] theorem isProperAffineSphereOn_iff {i ξ : V → E} {U : Set V} {c₀ : E} {lam : ℝ} :
     IsProperAffineSphereOn i ξ U c₀ lam ↔
@@ -136,14 +141,17 @@ theorem isProperAffineSphereOn_def (i ξ : V → E) (U : Set V) (c₀ : E) (lam 
 /-- A proper affine sphere has nonzero principal curvature parameter `lam`. -/
 theorem IsProperAffineSphereOn.lam_ne_zero {i ξ : V → E} {U : Set V} {c₀ : E} {lam : ℝ}
     (h : IsProperAffineSphereOn i ξ U c₀ lam) : lam ≠ 0 := h.1
+
 /-- A proper affine sphere on `U` is transversal at every point `x ∈ U`. -/
 theorem IsProperAffineSphereOn.isTransversalAt {i ξ : V → E} {U : Set V} {c₀ : E} {lam : ℝ}
     {x : V} (h : IsProperAffineSphereOn i ξ U c₀ lam) (hx : x ∈ U) : IsTransversalAt i ξ x :=
   (h.2 x hx).1
+
 /-- Along a proper affine sphere on `U`, `ξ x = -lam • (i x - c₀)` for every `x ∈ U`. -/
 theorem IsProperAffineSphereOn.normal_eq {i ξ : V → E} {U : Set V} {c₀ : E} {lam : ℝ}
     {x : V} (h : IsProperAffineSphereOn i ξ U c₀ lam) (hx : x ∈ U) : ξ x = -lam • (i x - c₀) :=
   (h.2 x hx).2
+
 /-- Being a proper affine sphere restricts to any subset `U' ⊆ U`. -/
 theorem IsProperAffineSphereOn.mono {i ξ : V → E} {U U' : Set V} {c₀ : E} {lam : ℝ}
     (h : IsProperAffineSphereOn i ξ U c₀ lam) (hsub : U' ⊆ U) :
@@ -159,6 +167,7 @@ def centroaffineNormal {V E : Type*} [Sub E] (c₀ : E) (i : V → E) (x : V) : 
 /-- Definitional equality for `centroaffineNormal`. -/
 theorem centroaffineNormal_def {V E : Type*} [Sub E] (c₀ : E) (i : V → E) :
     centroaffineNormal c₀ i = fun x ↦ c₀ - i x := (rfl)
+
 /-- Pointwise evaluation of `centroaffineNormal`. -/
 @[simp, grind =] theorem centroaffineNormal_apply {V E : Type*} [Sub E] (c₀ : E) (i : V → E)
     (x : V) : centroaffineNormal c₀ i x = c₀ - i x := (rfl)
@@ -179,6 +188,7 @@ def mongeGraph {V : Type*} (f : V → ℝ) (x : V) : V × ℝ := (x, f x)
 
 /-- Definitional equality for `mongeGraph`. -/
 theorem mongeGraph_def {V : Type*} (f : V → ℝ) : mongeGraph f = fun x ↦ (x, f x) := (rfl)
+
 /-- Pointwise evaluation of `mongeGraph`. -/
 @[simp, grind =] theorem mongeGraph_apply {V : Type*} (f : V → ℝ) (x : V) :
     mongeGraph f x = (x, f x) := (rfl)
@@ -189,6 +199,7 @@ def verticalNormal {V : Type*} [Zero V] : V → V × ℝ := fun _ ↦ (0, 1)
 /-- Definitional equality for `verticalNormal`. -/
 theorem verticalNormal_def {V : Type*} [Zero V] : (verticalNormal : V → V × ℝ) = fun _ ↦ (0, 1) :=
   (rfl)
+
 /-- Pointwise evaluation of `verticalNormal`. -/
 @[simp, grind =] theorem verticalNormal_apply {V : Type*} [Zero V] (x : V) :
     verticalNormal x = (0, 1) := (rfl)
@@ -202,10 +213,12 @@ def tiltedGraphNormal {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 theorem tiltedGraphNormal_def {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (f : V → ℝ) (Z : V → V) (φ : V → ℝ) :
     tiltedGraphNormal f Z φ = fun x ↦ (Z x, fderiv ℝ f x (Z x) + φ x) := (rfl)
+
 /-- Pointwise evaluation of `tiltedGraphNormal`. -/
 @[simp, grind =] theorem tiltedGraphNormal_apply {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (f : V → ℝ) (Z : V → V) (φ : V → ℝ) (x : V) :
     tiltedGraphNormal f Z φ x = (Z x, fderiv ℝ f x (Z x) + φ x) := (rfl)
+
 /-- Setting `Z = 0` and `φ = 1` in `tiltedGraphNormal` recovers `verticalNormal`. -/
 @[simp] theorem tiltedGraphNormal_zero_one {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (f : V → ℝ) : tiltedGraphNormal f 0 (fun _ ↦ 1) = verticalNormal := by ext x <;> simp
@@ -697,6 +710,7 @@ def ellipticParaboloidFn (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (x 0 ^ 2 + x 
 /-- Definitional equality for `ellipticParaboloidFn`. -/
 theorem ellipticParaboloidFn_def :
     ellipticParaboloidFn = fun x : EuclideanSpace ℝ (Fin 2) ↦ (x 0 ^ 2 + x 1 ^ 2) / 2 := (rfl)
+
 /-- Pointwise evaluation of `ellipticParaboloidFn`. -/
 @[simp, grind =] theorem ellipticParaboloidFn_apply (x : EuclideanSpace ℝ (Fin 2)) :
     ellipticParaboloidFn x = (x 0 ^ 2 + x 1 ^ 2) / 2 := (rfl)
@@ -707,12 +721,14 @@ def hyperbolicParaboloidFn (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (x 0 ^ 2 - 
 /-- Definitional equality for `hyperbolicParaboloidFn`. -/
 theorem hyperbolicParaboloidFn_def :
     hyperbolicParaboloidFn = fun x : EuclideanSpace ℝ (Fin 2) ↦ (x 0 ^ 2 - x 1 ^ 2) / 2 := (rfl)
+
 /-- Pointwise evaluation of `hyperbolicParaboloidFn`. -/
 @[simp, grind =] theorem hyperbolicParaboloidFn_apply (x : EuclideanSpace ℝ (Fin 2)) :
     hyperbolicParaboloidFn x = (x 0 ^ 2 - x 1 ^ 2) / 2 := (rfl)
 
 private def proj0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0
+
 private def proj1 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1
 
@@ -723,6 +739,7 @@ private theorem hasFDerivAt_proj_sq (P : EuclideanSpace ℝ (Fin 2) →L[ℝ] �
 
 private theorem contDiff_ellipticParaboloidFn : ContDiff ℝ ⊤ ellipticParaboloidFn :=
   ((proj0.contDiff.pow 2).add (proj1.contDiff.pow 2)).div_const 2
+
 private theorem contDiff_hyperbolicParaboloidFn : ContDiff ℝ ⊤ hyperbolicParaboloidFn :=
   ((proj0.contDiff.pow 2).sub (proj1.contDiff.pow 2)).div_const 2
 
@@ -807,12 +824,15 @@ def upperHyperboloidSheet (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ 
 /-- Definitional equality for `upperHyperboloidSheet`. -/
 theorem upperHyperboloidSheet_def : upperHyperboloidSheet =
     fun x : EuclideanSpace ℝ (Fin 2) ↦ !₂[x 0, x 1, Real.sqrt (1 + x 0 ^ 2 + x 1 ^ 2)] := (rfl)
+
 /-- Zeroth coordinate of `upperHyperboloidSheet x`. -/
 @[simp] theorem upperHyperboloidSheet_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     upperHyperboloidSheet x 0 = x 0 := (rfl)
+
 /-- First coordinate of `upperHyperboloidSheet x`. -/
 @[simp] theorem upperHyperboloidSheet_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     upperHyperboloidSheet x 1 = x 1 := (rfl)
+
 /-- Second coordinate of `upperHyperboloidSheet x`. -/
 @[simp] theorem upperHyperboloidSheet_apply_two (x : EuclideanSpace ℝ (Fin 2)) :
     upperHyperboloidSheet x 2 = Real.sqrt (1 + x 0 ^ 2 + x 1 ^ 2) := (rfl)

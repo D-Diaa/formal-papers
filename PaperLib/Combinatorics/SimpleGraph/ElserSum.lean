@@ -129,14 +129,18 @@ private theorem sum_neg_one_pow_eq_zero_of_shade {α : Type*} [DecidableEq α]
 /-- A walk `p` in `G` is an `F`-walk if every edge traversed by `p` belongs to `F`. -/
 def IsEdgeSubsetWalk (G : Graph V E) (F : Set E) {u w : V} (p : G.Walk u w) : Prop :=
   ∀ e ∈ p.edges, e ∈ F
+
 theorem isEdgeSubsetWalk_def (G : Graph V E) (F : Set E) {u w : V} (p : G.Walk u w) :
     G.IsEdgeSubsetWalk F p ↔ ∀ e ∈ p.edges, e ∈ F := Iff.rfl
+
 @[simp] theorem isEdgeSubsetWalk_nil (G : Graph V E) (F : Set E) (u : V) :
     G.IsEdgeSubsetWalk F (Walk.nil : G.Walk u u) := by simp [isEdgeSubsetWalk_def]
+
 @[simp] theorem isEdgeSubsetWalk_cons (G : Graph V E) (F : Set E) {u x w : V} {e : E}
     (h : G.IsLink e u x) (p : G.Walk x w) :
     G.IsEdgeSubsetWalk F (Walk.cons e h p) ↔ e ∈ F ∧ G.IsEdgeSubsetWalk F p := by
   simp [isEdgeSubsetWalk_def]
+
 @[simp] theorem isEdgeSubsetWalk_append (G : Graph V E) (F : Set E) {u x w : V}
     (p : G.Walk u x) (q : G.Walk x w) :
     G.IsEdgeSubsetWalk F (p.append q) ↔ G.IsEdgeSubsetWalk F p ∧ G.IsEdgeSubsetWalk F q := by
@@ -145,8 +149,10 @@ theorem isEdgeSubsetWalk_def (G : Graph V E) (F : Set E) {u w : V} (p : G.Walk u
 /-- A path `p` in `G` is an `F`-path if `p` is a path whose edges all belong to `F`. -/
 def IsEdgeSubsetPath (G : Graph V E) (F : Set E) {u w : V} (p : G.Walk u w) : Prop :=
   p.IsPath ∧ G.IsEdgeSubsetWalk F p
+
 theorem isEdgeSubsetPath_def (G : Graph V E) (F : Set E) {u w : V} (p : G.Walk u w) :
     G.IsEdgeSubsetPath F p ↔ p.IsPath ∧ G.IsEdgeSubsetWalk F p := Iff.rfl
+
 @[simp] theorem isEdgeSubsetPath_nil (G : Graph V E) (F : Set E) (u : V) :
     G.IsEdgeSubsetPath F (Walk.nil : G.Walk u u) := by simp [isEdgeSubsetPath_def]
 
@@ -154,9 +160,11 @@ theorem isEdgeSubsetPath_def (G : Graph V E) (F : Set E) {u w : V} (p : G.Walk u
 `v` to some endpoint `u ∈ V(G)` of `e`. -/
 def EdgeInfects (G : Graph V E) (v : V) (F : Set E) (e : E) : Prop :=
   e ∈ E(G) ∧ ∃ u ∈ V(G), G.Inc e u ∧ ∃ p : G.Walk v u, G.IsEdgeSubsetPath F p
+
 theorem edgeInfects_def (G : Graph V E) (v : V) (F : Set E) (e : E) :
     G.EdgeInfects v F e ↔
       e ∈ E(G) ∧ ∃ u ∈ V(G), G.Inc e u ∧ ∃ p : G.Walk v u, G.IsEdgeSubsetPath F p := Iff.rfl
+
 theorem edgeInfects_of_inc {G : Graph V E} {v : V} {F : Set E} {e : E} (h : G.Inc e v) :
     G.EdgeInfects v F e :=
   ⟨h.edge_mem, v, h.vertex_mem, h, Walk.nil, isEdgeSubsetPath_nil G F v⟩
@@ -183,6 +191,7 @@ theorem edgeInfects_iff_exists_inc_reachable_restrict (G : Graph V E) (v : V) (F
 `e ∈ E(G)`. -/
 def EdgeInfectsAll (G : Graph V E) (v : V) (F : Set E) : Prop :=
   ∀ e ∈ E(G), G.EdgeInfects v F e
+
 theorem edgeInfectsAll_def (G : Graph V E) (v : V) (F : Set E) :
     G.EdgeInfectsAll v F ↔ ∀ e ∈ E(G), G.EdgeInfects v F e := Iff.rfl
 
@@ -242,10 +251,13 @@ theorem sum_neg_one_pow_edgeInfectsAll {V E : Type*} (G : Graph V E)
 belongs to `W`. -/
 def IsVertexSubsetWalk (G : Graph V E) (W : Set V) {u w : V} (p : G.Walk u w) : Prop :=
   ∀ x ∈ p.support.tail.dropLast, x ∈ W
+
 theorem isVertexSubsetWalk_def (G : Graph V E) (W : Set V) {u w : V} (p : G.Walk u w) :
     G.IsVertexSubsetWalk W p ↔ ∀ x ∈ p.support.tail.dropLast, x ∈ W := Iff.rfl
+
 @[simp] theorem isVertexSubsetWalk_nil (G : Graph V E) (W : Set V) (u : V) :
     G.IsVertexSubsetWalk W (Walk.nil : G.Walk u u) := by simp [isVertexSubsetWalk_def]
+
 @[simp] theorem isVertexSubsetWalk_toWalk {G : Graph V E} (W : Set V) {u w : V} {e : E}
     (h : G.IsLink e u w) : G.IsVertexSubsetWalk W h.toWalk := by simp [isVertexSubsetWalk_def]
 
@@ -253,8 +265,10 @@ theorem isVertexSubsetWalk_def (G : Graph V E) (W : Set V) {u w : V} (p : G.Walk
 to `W`. -/
 def IsVertexSubsetPath (G : Graph V E) (W : Set V) {u w : V} (p : G.Walk u w) : Prop :=
   p.IsPath ∧ G.IsVertexSubsetWalk W p
+
 theorem isVertexSubsetPath_def (G : Graph V E) (W : Set V) {u w : V} (p : G.Walk u w) :
     G.IsVertexSubsetPath W p ↔ p.IsPath ∧ G.IsVertexSubsetWalk W p := Iff.rfl
+
 @[simp] theorem isVertexSubsetPath_nil (G : Graph V E) (W : Set V) (u : V) :
     G.IsVertexSubsetPath W (Walk.nil : G.Walk u u) := by simp [isVertexSubsetPath_def]
 
@@ -262,10 +276,13 @@ theorem isVertexSubsetPath_def (G : Graph V E) (W : Set V) {u w : V} (p : G.Walk
 `w`. -/
 def VertexInfects (G : Graph V E) (v : V) (W : Set V) (w : V) : Prop :=
   ∃ p : G.Walk v w, G.IsVertexSubsetPath W p
+
 theorem vertexInfects_def (G : Graph V E) (v : V) (W : Set V) (w : V) :
     G.VertexInfects v W w ↔ ∃ p : G.Walk v w, G.IsVertexSubsetPath W p := Iff.rfl
+
 @[simp] theorem vertexInfects_self (G : Graph V E) (v : V) (W : Set V) : G.VertexInfects v W v :=
   ⟨Walk.nil, isVertexSubsetPath_nil G W v⟩
+
 theorem vertexInfects_of_adj {G : Graph V E} {v w : V} (W : Set V) (hadj : G.Adj v w)
     (hne : v ≠ w) : G.VertexInfects v W w :=
   let ⟨_, h⟩ := hadj; ⟨h.toWalk, h.isPath_toWalk_iff.mpr hne, isVertexSubsetWalk_toWalk W h⟩
@@ -274,6 +291,7 @@ theorem vertexInfects_of_adj {G : Graph V E} {v w : V} (W : Set V) (hadj : G.Adj
 with `w ≠ v` is vertex-infected by `W` from `v`. -/
 def VertexInfectsAll (G : Graph V E) (v : V) (W : Set V) : Prop :=
   ∀ w ∈ V(G), w ≠ v → G.VertexInfects v W w
+
 theorem vertexInfectsAll_def (G : Graph V E) (v : V) (W : Set V) :
     G.VertexInfectsAll v W ↔ ∀ w ∈ V(G), w ≠ v → G.VertexInfects v W w := Iff.rfl
 
@@ -367,8 +385,10 @@ variable {V : Type u}
 /-- A path `p` in a simple graph `G` is an `F`-path if `p` is a path whose edges lie in `F`. -/
 def IsEdgeSubsetPath (G : SimpleGraph V) (F : Set (Sym2 V)) {u w : V} (p : G.Walk u w) : Prop :=
   p.IsPath ∧ ∀ e ∈ p.edges, e ∈ F
+
 theorem isEdgeSubsetPath_def (G : SimpleGraph V) (F : Set (Sym2 V)) {u w : V} (p : G.Walk u w) :
     G.IsEdgeSubsetPath F p ↔ p.IsPath ∧ ∀ e ∈ p.edges, e ∈ F := Iff.rfl
+
 @[simp] theorem isEdgeSubsetPath_nil (G : SimpleGraph V) (F : Set (Sym2 V)) (u : V) :
     G.IsEdgeSubsetPath F (Walk.nil : G.Walk u u) := by simp [isEdgeSubsetPath_def]
 
@@ -376,6 +396,7 @@ theorem isEdgeSubsetPath_def (G : SimpleGraph V) (F : Set (Sym2 V)) {u w : V} (p
 to an endpoint `u ∈ e`. -/
 def EdgeInfects (G : SimpleGraph V) (v : V) (F : Set (Sym2 V)) (e : Sym2 V) : Prop :=
   e ∈ G.edgeSet ∧ ∃ u ∈ e, ∃ p : G.Walk v u, G.IsEdgeSubsetPath F p
+
 theorem edgeInfects_def (G : SimpleGraph V) (v : V) (F : Set (Sym2 V)) (e : Sym2 V) :
     G.EdgeInfects v F e ↔ e ∈ G.edgeSet ∧ ∃ u ∈ e, ∃ p : G.Walk v u, G.IsEdgeSubsetPath F p :=
   Iff.rfl
@@ -384,6 +405,7 @@ theorem edgeInfects_def (G : SimpleGraph V) (v : V) (F : Set (Sym2 V)) (e : Sym2
 `e ∈ G.edgeSet`. -/
 def EdgeInfectsAll (G : SimpleGraph V) (v : V) (F : Set (Sym2 V)) : Prop :=
   ∀ e ∈ G.edgeSet, G.EdgeInfects v F e
+
 theorem edgeInfectsAll_def (G : SimpleGraph V) (v : V) (F : Set (Sym2 V)) :
     G.EdgeInfectsAll v F ↔ ∀ e ∈ G.edgeSet, G.EdgeInfects v F e := Iff.rfl
 
@@ -429,8 +451,10 @@ theorem sum_neg_one_pow_edgeInfectsAll {V : Type*} (G : SimpleGraph V)
 vertices all belong to `W`. -/
 def IsVertexSubsetPath (G : SimpleGraph V) (W : Set V) {u w : V} (p : G.Walk u w) : Prop :=
   p.IsPath ∧ ∀ x ∈ p.support.tail.dropLast, x ∈ W
+
 theorem isVertexSubsetPath_def (G : SimpleGraph V) (W : Set V) {u w : V} (p : G.Walk u w) :
     G.IsVertexSubsetPath W p ↔ p.IsPath ∧ ∀ x ∈ p.support.tail.dropLast, x ∈ W := Iff.rfl
+
 @[simp] theorem isVertexSubsetPath_nil (G : SimpleGraph V) (W : Set V) (u : V) :
     G.IsVertexSubsetPath W (Walk.nil : G.Walk u u) := by simp [isVertexSubsetPath_def]
 
@@ -438,8 +462,10 @@ theorem isVertexSubsetPath_def (G : SimpleGraph V) (W : Set V) {u w : V} (p : G.
 `v` to `w`. -/
 def VertexInfects (G : SimpleGraph V) (v : V) (W : Set V) (w : V) : Prop :=
   ∃ p : G.Walk v w, G.IsVertexSubsetPath W p
+
 theorem vertexInfects_def (G : SimpleGraph V) (v : V) (W : Set V) (w : V) :
     G.VertexInfects v W w ↔ ∃ p : G.Walk v w, G.IsVertexSubsetPath W p := Iff.rfl
+
 @[simp] theorem vertexInfects_self (G : SimpleGraph V) (v : V) (W : Set V) :
     G.VertexInfects v W v := ⟨Walk.nil, isVertexSubsetPath_nil G W v⟩
 
@@ -447,6 +473,7 @@ theorem vertexInfects_def (G : SimpleGraph V) (v : V) (W : Set V) (w : V) :
 vertex-infected by `W` from `v`. -/
 def VertexInfectsAll (G : SimpleGraph V) (v : V) (W : Set V) : Prop :=
   ∀ w : V, w ≠ v → G.VertexInfects v W w
+
 theorem vertexInfectsAll_def (G : SimpleGraph V) (v : V) (W : Set V) :
     G.VertexInfectsAll v W ↔ ∀ w : V, w ≠ v → G.VertexInfects v W w := Iff.rfl
 

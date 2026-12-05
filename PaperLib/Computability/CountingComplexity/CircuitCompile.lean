@@ -457,8 +457,10 @@ def wireTokPair {q k : ℕ} : BooleanCircuit.Wire (Fin q) k → ℕ × ℕ
 
 @[simp, grind =] lemma wireTokPair_const {q k : ℕ} (b : Bool) :
     wireTokPair (.const b : BooleanCircuit.Wire (Fin q) k) = (0, cond b 1 0) := rfl
+
 @[simp, grind =] lemma wireTokPair_input {q k : ℕ} (i : Fin q) :
     wireTokPair (.input i : BooleanCircuit.Wire (Fin q) k) = (1, i.val) := rfl
+
 @[simp, grind =] lemma wireTokPair_gate {q k : ℕ} (j : Fin k) :
     wireTokPair (.gate j : BooleanCircuit.Wire (Fin q) k) = (2, j.val) := rfl
 
@@ -623,6 +625,7 @@ def ctrlInArity (M : MicroCompiled tm) : ℕ := M.bCtrl + M.nK * M.bSym
 
 /-- Input bit-arity of the per-cell stack transition template. -/
 def cellInArity (M : MicroCompiled tm) : ℕ := 1 + M.bCtrl + 3 * M.bSym
+
 lemma cellInArity_def (M : MicroCompiled tm) : M.cellInArity = 1 + M.bCtrl + 3 * M.bSym := rfl
 
 /-- Input bit-arity of the terminal acceptance check template. -/
@@ -693,40 +696,55 @@ def acceptTemplate (M : MicroCompiled tm) (isAcceptSym : Option (Fin M.C) → Bo
 
 /-- Internal core gate count of `M.ctrlTemplate`. -/
 def ctrlCoreSz (M : MicroCompiled tm) : ℕ := M.bCtrl * synthSize M.ctrlInArity
+
 /-- Total gate count of `M.ctrlTemplate`. -/
 def ctrlSz (M : MicroCompiled tm) : ℕ := M.ctrlCoreSz + M.bCtrl
+
 /-- Internal core gate count of `M.cellTemplate k`. -/
 def cellCoreSz (M : MicroCompiled tm) : ℕ := M.bSym * synthSize M.cellInArity
+
 /-- Total gate count of `M.cellTemplate k`. -/
 def cellSz (M : MicroCompiled tm) : ℕ := M.cellCoreSz + M.bSym
+
 /-- Internal core gate count of `M.acceptTemplate`. -/
 def acceptCoreSz (M : MicroCompiled tm) : ℕ := 1 * synthSize M.acceptInArity
+
 /-- Total gate count of `M.acceptTemplate`. -/
 def acceptSz (M : MicroCompiled tm) : ℕ := M.acceptCoreSz + 1
+
 /-- Gate count of one full micro-step layer across stack height bound `S`. -/
 def stepSz (M : MicroCompiled tm) (S : ℕ) : ℕ := M.ctrlSz + M.nK * (S * M.cellSz)
+
 lemma stepSz_def (M : MicroCompiled tm) (S : ℕ) :
     M.stepSz S = M.ctrlSz + M.nK * (S * M.cellSz) := rfl
+
 /-- Base gate offset of micro-step `t`. -/
 def stepBase (M : MicroCompiled tm) (q S t : ℕ) : ℕ := q + t * M.stepSz S
+
 lemma stepBase_def (M : MicroCompiled tm) (q S t : ℕ) :
     M.stepBase q S t = q + t * M.stepSz S := rfl
+
 /-- Base gate offset of stack `k`, cell `j` within micro-step `t`. -/
 def cellBase (M : MicroCompiled tm) (q S t k j : ℕ) : ℕ :=
   M.stepBase q S t + M.ctrlSz + (k * S + j) * M.cellSz
+
 lemma cellBase_def (M : MicroCompiled tm) (q S t k j : ℕ) :
     M.cellBase q S t k j = M.stepBase q S t + M.ctrlSz + (k * S + j) * M.cellSz := rfl
+
 /-- Total gate count of `microSimCircuit`. -/
 def totalSz (M : MicroCompiled tm) (q T S : ℕ) : ℕ := q + T * M.stepSz S + M.acceptSz
+
 lemma totalSz_def (M : MicroCompiled tm) (q T S : ℕ) :
     M.totalSz q T S = q + T * M.stepSz S + M.acceptSz := rfl
 
 /-- `M.ctrlTemplate.coreSize + M.bCtrl = M.ctrlSz`. -/
 @[simp, grind =] lemma ctrlTemplate_size (M : MicroCompiled tm) :
     M.ctrlTemplate.coreSize + M.bCtrl = M.ctrlSz := rfl
+
 /-- `(M.cellTemplate k).coreSize + M.bSym = M.cellSz`. -/
 @[simp, grind =] lemma cellTemplate_size (M : MicroCompiled tm) (k : Fin M.nK) :
     (M.cellTemplate k).coreSize + M.bSym = M.cellSz := rfl
+
 /-- `(M.acceptTemplate isAcceptSym).coreSize + 1 = M.acceptSz`. -/
 @[simp, grind =] lemma acceptTemplate_size (M : MicroCompiled tm)
     (isAcceptSym : Option (Fin M.C) → Bool) :
@@ -774,6 +792,7 @@ def ctrlWire (M : MicroCompiled tm) (q S t : ℕ) (b : Fin M.bCtrl) :
 
 @[simp, grind =] lemma ctrlWire_zero (M : MicroCompiled tm) (q S : ℕ) (b : Fin M.bCtrl) :
     M.ctrlWire q S 0 b = .const (M.encodeCtrl (some M.pcMain, M.vInit) b) := rfl
+
 @[simp, grind =] lemma ctrlWire_succ (M : MicroCompiled tm) (q S t' : ℕ) (b : Fin M.bCtrl) :
     M.ctrlWire q S (t' + 1) b = .gate ⟨M.stepBase q S t' + M.ctrlCoreSz + b.val, by
       have := b.isLt; simp only [stepBase, stepSz, ctrlSz, Nat.add_one_mul]; omega⟩ := rfl

@@ -82,26 +82,33 @@ variable {E : Type*} [NormedAddCommGroup E]
 open. -/
 def IsOpenBoundaryPatch (Ω Γ : Set (WithLp 2 (ℝ × E))) : Prop :=
   Γ ⊆ frontier Ω ∧ Γ.Nonempty ∧ ∃ U : Set (WithLp 2 (ℝ × E)), IsOpen U ∧ Γ = frontier Ω ∩ U
+
 /-- Definitional formula for `PaperLib.ImpedanceTomography.IsOpenBoundaryPatch`. -/
 theorem isOpenBoundaryPatch_def (Ω Γ : Set (WithLp 2 (ℝ × E))) :
     IsOpenBoundaryPatch Ω Γ = (Γ ⊆ frontier Ω ∧ Γ.Nonempty ∧
       ∃ U : Set (WithLp 2 (ℝ × E)), IsOpen U ∧ Γ = frontier Ω ∩ U) := by rfl
+
 @[grind =] theorem isOpenBoundaryPatch_iff (Ω Γ : Set (WithLp 2 (ℝ × E))) :
     IsOpenBoundaryPatch Ω Γ ↔ Γ ⊆ frontier Ω ∧ Γ.Nonempty ∧
       ∃ U : Set (WithLp 2 (ℝ × E)), IsOpen U ∧ Γ = frontier Ω ∩ U := by rfl
+
 /-- Every open boundary patch of `\Omega` is contained in `\partial\Omega`. -/
 theorem IsOpenBoundaryPatch.subset_frontier {Ω Γ : Set (WithLp 2 (ℝ × E))}
     (hΓ : IsOpenBoundaryPatch Ω Γ) : Γ ⊆ frontier Ω := hΓ.1
+
 /-- Every open boundary patch is nonempty. -/
 theorem IsOpenBoundaryPatch.nonempty {Ω Γ : Set (WithLp 2 (ℝ × E))}
     (hΓ : IsOpenBoundaryPatch Ω Γ) : Γ.Nonempty := hΓ.2.1
+
 /-- Any set `\Omega` admitting an open boundary patch `\Gamma` is itself nonempty. -/
 theorem IsOpenBoundaryPatch.domain_nonempty {Ω Γ : Set (WithLp 2 (ℝ × E))}
     (hΓ : IsOpenBoundaryPatch Ω Γ) : Ω.Nonempty :=
   closure_nonempty_iff.1 (hΓ.nonempty.mono (hΓ.subset_frontier.trans frontier_subset_closure))
+
 /-- When `\partial\Omega` is nonempty, `\partial\Omega` itself is an open boundary patch. -/
 theorem isOpenBoundaryPatch_frontier {Ω : Set (WithLp 2 (ℝ × E))} (hne : (frontier Ω).Nonempty) :
     IsOpenBoundaryPatch Ω (frontier Ω) := ⟨Subset.rfl, hne, univ, isOpen_univ, (inter_univ _).symm⟩
+
 /-- **Frontier preservation under disjointness from a deleted closure**. -/
 theorem subset_frontier_of_disjoint_closure_diff {Ω U : Opens (WithLp 2 (ℝ × E))}
     {Γ : Set (WithLp 2 (ℝ × E))} (hUΩ : U ≤ Ω) (hΓ : Γ ⊆ frontier (SetLike.coe Ω))
@@ -165,21 +172,26 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 `\Gamma`. -/
 def boundaryPatchMeasure (Γ : Set (WithLp 2 (ℝ × E))) : Measure (WithLp 2 (ℝ × E)) :=
   (μHE[finrank ℝ E] : Measure (WithLp 2 (ℝ × E))).restrict Γ
+
 /-- Definitional formula for `TauCeti.boundaryPatchMeasure`. -/
 theorem boundaryPatchMeasure_def (Γ : Set (WithLp 2 (ℝ × E))) :
     boundaryPatchMeasure Γ = (μHE[finrank ℝ E] : Measure (WithLp 2 (ℝ × E))).restrict Γ := by rfl
+
 @[simp] theorem boundaryPatchMeasure_empty :
     boundaryPatchMeasure (∅ : Set (WithLp 2 (ℝ × E))) = 0 := by simp [boundaryPatchMeasure]
+
 @[simp] theorem boundaryPatchMeasure_restrict (Γ S : Set (WithLp 2 (ℝ × E)))
     (hS : MeasurableSet S) :
     (boundaryPatchMeasure Γ).restrict S = boundaryPatchMeasure (S ∩ Γ) := by
   rw [boundaryPatchMeasure_def, boundaryPatchMeasure_def, Measure.restrict_restrict hS]
+
 /-- Restricting `boundaryPatchMeasure` to measurable `S \subseteq \Gamma` gives
 `boundaryPatchMeasure S`. -/
 theorem boundaryPatchMeasure_restrict_of_subset {Γ S : Set (WithLp 2 (ℝ × E))}
     (hS : MeasurableSet S) (hSΓ : S ⊆ Γ) :
     (boundaryPatchMeasure Γ).restrict S = boundaryPatchMeasure S := by
   rw [boundaryPatchMeasure_restrict Γ S hS, inter_eq_self_of_subset_left hSΓ]
+
 /-- Every subset `\Gamma \subseteq \partial\Omega` of a bounded Lipschitz domain carries a finite
 boundary surface measure. -/
 theorem isFiniteMeasure_boundaryPatchMeasure_of_subset_frontier
@@ -190,11 +202,13 @@ theorem isFiniteMeasure_boundaryPatchMeasure_of_subset_frontier
   rw [boundaryPatchMeasure_def]
   exact isFiniteMeasure_restrict.2 (((measure_mono hΓ).trans_lt
     (frontier_euclideanHausdorffMeasure_lt_top (Ω := ⟨Ω, hΩo⟩) hΩ hb)).ne)
+
 /-- **Finiteness of surface measure on an open boundary patch** of a bounded Lipschitz domain. -/
 theorem IsOpenBoundaryPatch.isFiniteMeasure {Ω Γ : Set (WithLp 2 (ℝ × E))} {L : ℝ≥0}
     (hΓ : IsOpenBoundaryPatch Ω Γ) (hΩ : Ω.IsLipschitzDomainWith L) (hb : IsBounded Ω) :
     IsFiniteMeasure (boundaryPatchMeasure Γ) :=
   isFiniteMeasure_boundaryPatchMeasure_of_subset_frontier hΩ hb hΓ.subset_frontier
+
 /-- **Strict positivity of surface measure on an open boundary patch** of a Lipschitz domain. -/
 theorem IsOpenBoundaryPatch.boundaryPatchMeasure_pos {Ω Γ : Set (WithLp 2 (ℝ × E))} {L : ℝ≥0}
     (hΓ : IsOpenBoundaryPatch Ω Γ) (hΩ : Ω.IsLipschitzDomainWith L) :
@@ -216,14 +230,17 @@ theorem IsOpenBoundaryPatch.boundaryPatchMeasure_pos {Ω Γ : Set (WithLp 2 (ℝ
 def l2MeanZeroSubmodule (Γ : Set (WithLp 2 (ℝ × E))) [IsFiniteMeasure (boundaryPatchMeasure Γ)] :
     Submodule ℝ (Lp ℝ 2 (boundaryPatchMeasure Γ)) :=
   LinearMap.ker (innerSL ℝ (Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ))).toLinearMap
+
 /-- Definitional formula for `TauCeti.l2MeanZeroSubmodule`. -/
 theorem l2MeanZeroSubmodule_def (Γ : Set (WithLp 2 (ℝ × E)))
     [IsFiniteMeasure (boundaryPatchMeasure Γ)] : l2MeanZeroSubmodule Γ =
       LinearMap.ker (innerSL ℝ (Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ))).toLinearMap := by rfl
+
 @[simp, grind =] theorem mem_l2MeanZeroSubmodule_iff {Γ : Set (WithLp 2 (ℝ × E))}
     [IsFiniteMeasure (boundaryPatchMeasure Γ)] (f : Lp ℝ 2 (boundaryPatchMeasure Γ)) :
     f ∈ l2MeanZeroSubmodule Γ ↔
       ⟪Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ), f⟫_ℝ = 0 := by simp [l2MeanZeroSubmodule]
+
 /-- Integral characterization `f \in L_\diamond^2(\Gamma) \iff \int_\Gamma f \, d\mu_\Gamma = 0`. -/
 theorem mem_l2MeanZeroSubmodule_iff_integral_eq_zero {Γ : Set (WithLp 2 (ℝ × E))}
     [IsFiniteMeasure (boundaryPatchMeasure Γ)] (f : Lp ℝ 2 (boundaryPatchMeasure Γ)) :
@@ -237,11 +254,13 @@ theorem mem_l2MeanZeroSubmodule_iff_integral_eq_zero {Γ : Set (WithLp 2 (ℝ ×
       rw [real_inner_eq_re_inner, RCLike.inner_apply, RCLike.conj_to_real, RCLike.re_to_real,
         hx, Function.const_apply, mul_one]
   rw [hcongr]
+
 /-- The mean-free subspace `L_\diamond^2(\Gamma)` is closed in `L^2(\Gamma)`. -/
 theorem isClosed_l2MeanZeroSubmodule (Γ : Set (WithLp 2 (ℝ × E)))
     [IsFiniteMeasure (boundaryPatchMeasure Γ)] :
     IsClosed (l2MeanZeroSubmodule Γ : Set (Lp ℝ 2 (boundaryPatchMeasure Γ))) :=
   (innerSL ℝ (Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ))).isClosed_ker
+
 /-- `L_\diamond^2(\Gamma)` is a complete real Hilbert space. -/
 instance instCompleteSpaceL2MeanZeroSubmodule {Γ : Set (WithLp 2 (ℝ × E))}
     {_ : IsFiniteMeasure (boundaryPatchMeasure Γ)} : CompleteSpace (l2MeanZeroSubmodule Γ) :=
@@ -441,19 +460,23 @@ variable (hΩ : (SetLike.coe Ω).IsLipschitzDomainWith L) (hb : IsBounded (SetLi
 theorem h1MeanZeroSubmodule_def : h1MeanZeroSubmodule hΩ hb hΓ hΓm =
     LinearMap.ker ((innerSL ℝ (Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ))).comp
       (patchTraceL hΩ hb hΓ hΓm)).toLinearMap := by rfl
+
 @[simp, grind =] theorem mem_h1MeanZeroSubmodule_iff (u : W1p volume Ω 2) :
     u ∈ h1MeanZeroSubmodule hΩ hb hΓ hΓm ↔
       ⟪Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ), patchTraceL hΩ hb hΓ hΓm u⟫_ℝ = 0 := by
   simp [h1MeanZeroSubmodule]
+
 /-- Membership in `H_\diamond^1(\Omega)` iff `\gamma_\Gamma u \in L_\diamond^2(\Gamma)`. -/
 theorem mem_h1MeanZeroSubmodule_iff_patchTraceL_mem (u : W1p volume Ω 2) :
     u ∈ h1MeanZeroSubmodule hΩ hb hΓ hΓm ↔ patchTraceL hΩ hb hΓ hΓm u ∈ l2MeanZeroSubmodule Γ := by
   rw [mem_h1MeanZeroSubmodule_iff, mem_l2MeanZeroSubmodule_iff]
+
 /-- Integral characterization of `H_\diamond^1(\Omega)`. -/
 theorem mem_h1MeanZeroSubmodule_iff_integral_eq_zero (u : W1p volume Ω 2) :
     u ∈ h1MeanZeroSubmodule hΩ hb hΓ hΓm ↔
       ∫ x, (patchTraceL hΩ hb hΓ hΓm u : WithLp 2 (ℝ × E) → ℝ) x ∂boundaryPatchMeasure Γ = 0 := by
   rw [mem_h1MeanZeroSubmodule_iff_patchTraceL_mem, mem_l2MeanZeroSubmodule_iff_integral_eq_zero]
+
 /-- The subspace `H_\diamond^1(\Omega)` is closed in `H^1(\Omega)`. -/
 theorem isClosed_h1MeanZeroSubmodule :
     IsClosed (h1MeanZeroSubmodule hΩ hb hΓ hΓm : Set (W1p volume Ω 2)) :=
@@ -487,27 +510,32 @@ theorem h1ConductorSubmodule_def : h1ConductorSubmodule hΩ hb hΓ hΓm D hD =
     h1MeanZeroSubmodule hΩ hb hΓ hΓm ⊓
       LinearMap.ker ((W1p.gradientL (mu := volume) (Omega := D) (p := 2)).comp
         (W1p.restrictL hD)).toLinearMap := by rfl
+
 /-- Every element of `H_{\diamond, D}^1(\Omega)` belongs to `H_\diamond^1(\Omega)`. -/
 theorem h1ConductorSubmodule_le :
     h1ConductorSubmodule hΩ hb hΓ hΓm D hD ≤ h1MeanZeroSubmodule hΩ hb hΓ hΓm :=
   inf_le_left
+
 @[simp, grind =] theorem mem_h1ConductorSubmodule_iff (u : W1p volume Ω 2) :
     u ∈ h1ConductorSubmodule hΩ hb hΓ hΓm D hD ↔
       ⟪Lp.const 2 (boundaryPatchMeasure Γ) (1 : ℝ), patchTraceL hΩ hb hΓ hΓm u⟫_ℝ = 0 ∧
         W1p.gradient (W1p.restrictL hD u) = 0 := by
   simp [h1ConductorSubmodule]
+
 /-- Membership in `H_{\diamond, D}^1(\Omega)` in terms of `H_\diamond^1(\Omega)` and vanishing weak
 gradient on `D`. -/
 theorem mem_h1ConductorSubmodule_iff_mem_h1MeanZero (u : W1p volume Ω 2) :
     u ∈ h1ConductorSubmodule hΩ hb hΓ hΓm D hD ↔
       u ∈ h1MeanZeroSubmodule hΩ hb hΓ hΓm ∧ W1p.gradient (W1p.restrictL hD u) = 0 := by
   simp [h1ConductorSubmodule]
+
 /-- The conductor subspace `H_{\diamond, D}^1(\Omega)` is closed in `H^1(\Omega)`. -/
 theorem isClosed_h1ConductorSubmodule :
     IsClosed (h1ConductorSubmodule hΩ hb hΓ hΓm D hD : Set (W1p volume Ω 2)) :=
   (isClosed_h1MeanZeroSubmodule hΩ hb hΓ hΓm).inter
     ((W1p.gradientL (mu := volume) (Omega := D) (p := 2)).comp
       (W1p.restrictL hD)).isClosed_ker
+
 /-- **Mean-free conductor trace operator**
 `\gamma_{\Gamma, D} : H_{\diamond, D}^1(\Omega) \to L_\diamond^2(\Gamma)`. -/
 def meanZeroConductorTraceL : h1ConductorSubmodule hΩ hb hΓ hΓm D hD →L[ℝ] l2MeanZeroSubmodule Γ :=
@@ -516,6 +544,7 @@ def meanZeroConductorTraceL : h1ConductorSubmodule hΩ hb hΓ hΓm D hD →L[ℝ
     (l2MeanZeroSubmodule Γ)
     fun u ↦ (mem_h1MeanZeroSubmodule_iff_patchTraceL_mem hΩ hb hΓ hΓm u.1).1
       (h1ConductorSubmodule_le hΩ hb hΓ hΓm D hD u.2)
+
 /-- Definitional formula for `TauCeti.meanZeroConductorTraceL`. -/
 theorem meanZeroConductorTraceL_def : meanZeroConductorTraceL hΩ hb hΓ hΓm D hD =
     ContinuousLinearMap.codRestrict
@@ -523,10 +552,12 @@ theorem meanZeroConductorTraceL_def : meanZeroConductorTraceL hΩ hb hΓ hΓm D 
       (l2MeanZeroSubmodule Γ)
       fun u ↦ (mem_h1MeanZeroSubmodule_iff_patchTraceL_mem hΩ hb hΓ hΓm u.1).1
         (h1ConductorSubmodule_le hΩ hb hΓ hΓm D hD u.2) := by rfl
+
 @[simp, grind =] theorem coe_meanZeroConductorTraceL_apply
     (u : h1ConductorSubmodule hΩ hb hΓ hΓm D hD) :
     ((meanZeroConductorTraceL hΩ hb hΓ hΓm D hD u : l2MeanZeroSubmodule Γ) :
       Lp ℝ 2 (boundaryPatchMeasure Γ)) = patchTraceL hΩ hb hΓ hΓm u.1 := by rfl
+
 /-- **Compactness of `meanZeroConductorTraceL`** into `L_\diamond^2(\Gamma)`. -/
 theorem isCompactOperator_meanZeroConductorTraceL :
     IsCompactOperator (meanZeroConductorTraceL hΩ hb hΓ hΓm D hD) :=
@@ -546,6 +577,7 @@ theorem gradient_ae_eq_zero_of_mem_h1ConductorSubmodule
   have hg0 : W1p.gradient (W1p.restrictL hD u.1) = 0 :=
     ((mem_h1ConductorSubmodule_iff hΩ hb hΓ hΓm D hD u.1).1 u.2).2
   refine (W1p.gradient_restrictL_ae hD u.1).symm.trans ?_; rw [hg0]; exact Lp.coeFn_zero _ 2 _
+
 @[simp] theorem h1ConductorSubmodule_bot (hΩ : (SetLike.coe Ω).IsLipschitzDomainWith L)
     (hb : IsBounded (SetLike.coe Ω)) (hΓ : Γ ⊆ frontier (SetLike.coe Ω)) (hΓm : MeasurableSet Γ) :
     h1ConductorSubmodule hΩ hb hΓ hΓm ⊥ bot_le = h1MeanZeroSubmodule hΩ hb hΓ hΓm := by
@@ -553,6 +585,7 @@ theorem gradient_ae_eq_zero_of_mem_h1ConductorSubmodule
   simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
     W1p.gradientL_apply, Lp.eq_zero_iff_ae_eq_zero, Filter.EventuallyEq, ae_iff]
   simp
+
 /-- `H_{\diamond, D}^1(\Omega)` is a complete real Hilbert space. -/
 instance instCompleteSpaceH1ConductorSubmodule
     {hΩ : (SetLike.coe Ω).IsLipschitzDomainWith L} {hb : IsBounded (SetLike.coe Ω)}
@@ -575,23 +608,27 @@ def IsEllipticConductivityOn (S : Set (WithLp 2 (ℝ × E)))
     (σ : WithLp 2 (ℝ × E) → ℝ) (σ₀ Mσ : ℝ) : Prop :=
   0 < σ₀ ∧ σ₀ ≤ Mσ ∧ AEStronglyMeasurable σ (volume.restrict S) ∧
     ∀ᵐ x ∂volume.restrict S, σ₀ ≤ σ x ∧ σ x ≤ Mσ
+
 /-- Definitional formula for `PaperLib.ImpedanceTomography.IsEllipticConductivityOn`. -/
 theorem isEllipticConductivityOn_def (S : Set (WithLp 2 (ℝ × E)))
     (σ : WithLp 2 (ℝ × E) → ℝ) (σ₀ Mσ : ℝ) :
     IsEllipticConductivityOn S σ σ₀ Mσ = (0 < σ₀ ∧ σ₀ ≤ Mσ ∧
       AEStronglyMeasurable σ (volume.restrict S) ∧
       ∀ᵐ x ∂volume.restrict S, σ₀ ≤ σ x ∧ σ x ≤ Mσ) := by rfl
+
 @[grind =] theorem isEllipticConductivityOn_iff (S : Set (WithLp 2 (ℝ × E)))
     (σ : WithLp 2 (ℝ × E) → ℝ) (σ₀ Mσ : ℝ) :
     IsEllipticConductivityOn S σ σ₀ Mσ ↔ 0 < σ₀ ∧ σ₀ ≤ Mσ ∧
       AEStronglyMeasurable σ (volume.restrict S) ∧
       ∀ᵐ x ∂volume.restrict S, σ₀ ≤ σ x ∧ σ x ≤ Mσ := by rfl
+
 /-- Essential boundedness `\sigma \in L^\infty(S)` of an elliptic conductivity on `S`. -/
 theorem IsEllipticConductivityOn.memLp_top {S : Set (WithLp 2 (ℝ × E))}
     {σ : WithLp 2 (ℝ × E) → ℝ} {σ₀ Mσ : ℝ} (hσ : IsEllipticConductivityOn S σ σ₀ Mσ) :
     MemLp σ ⊤ (volume.restrict S) :=
   memLp_top_of_bound hσ.2.2.1 Mσ <| hσ.2.2.2.mono fun _ hx ↦ by
     rw [Real.norm_eq_abs, abs_of_pos (hσ.1.trans_le hx.1)]; exact hx.2
+
 /-- Essential boundedness `\mathbf{1}_S \sigma \in L^\infty(\mathbb{R} \times E)` when `S` is
 measurable and `\sigma` is elliptic on `S`. -/
 theorem IsEllipticConductivityOn.memLp_indicator_top {S : Set (WithLp 2 (ℝ × E))}
@@ -599,12 +636,14 @@ theorem IsEllipticConductivityOn.memLp_indicator_top {S : Set (WithLp 2 (ℝ × 
     (hσ : IsEllipticConductivityOn S σ σ₀ Mσ) (hS : MeasurableSet S) :
     MemLp (S.indicator σ) ⊤ volume :=
   (memLp_indicator_iff_restrict hS.nullMeasurableSet).2 hσ.memLp_top
+
 /-- Restricting an elliptic conductivity from `T` to `S \subseteq T` preserves the bounds. -/
 theorem IsEllipticConductivityOn.mono {S T : Set (WithLp 2 (ℝ × E))}
     {σ : WithLp 2 (ℝ × E) → ℝ} {σ₀ Mσ : ℝ}
     (hσ : IsEllipticConductivityOn T σ σ₀ Mσ) (hST : S ⊆ T) : IsEllipticConductivityOn S σ σ₀ Mσ :=
   ⟨hσ.1, hσ.2.1, hσ.2.2.1.mono_measure (Measure.restrict_mono hST le_rfl),
     ae_restrict_of_ae_restrict_of_subset hST hσ.2.2.2⟩
+
 /-- Every positive constant `c > 0` defines an elliptic conductivity on any set `S`. -/
 theorem isEllipticConductivityOn_const (S : Set (WithLp 2 (ℝ × E))) {c : ℝ} (hc : 0 < c) :
     IsEllipticConductivityOn S (fun _ ↦ c) c c :=
@@ -752,6 +791,7 @@ def conductivityFormL {σ : WithLp 2 (ℝ × E) → ℝ}
   (w1pConductivityFormL Ω D hσ).bilinearComp
     (h1ConductorSubmodule hΩ hb hΓ hΓm D hD).subtypeL
     (h1ConductorSubmodule hΩ hb hΓ hΓm D hD).subtypeL
+
 /-- Definitional formula for `TauCeti.conductivityFormL` via `TauCeti.w1pConductivityFormL`. -/
 theorem conductivityFormL_def {σ : WithLp 2 (ℝ × E) → ℝ}
     (hσ : MemLp σ ⊤ (volume.restrict (SetLike.coe Ω \ SetLike.coe D))) :
@@ -759,12 +799,14 @@ theorem conductivityFormL_def {σ : WithLp 2 (ℝ × E) → ℝ}
       (w1pConductivityFormL Ω D hσ).bilinearComp
         (h1ConductorSubmodule hΩ hb hΓ hΓm D hD).subtypeL
         (h1ConductorSubmodule hΩ hb hΓ hΓm D hD).subtypeL := by rfl
+
 @[simp, grind =] theorem conductivityFormL_apply {σ : WithLp 2 (ℝ × E) → ℝ}
     (hσ : MemLp σ ⊤ (volume.restrict (SetLike.coe Ω \ SetLike.coe D)))
     (u v : h1ConductorSubmodule hΩ hb hΓ hΓm D hD) :
     conductivityFormL hΩ hb hΓ hΓm D hD hσ u v =
       ∫ x in SetLike.coe Ω \ SetLike.coe D, σ x * ⟪W1p.gradient u.1 x, W1p.gradient v.1 x⟫_ℝ :=
   w1pConductivityFormL_apply Ω D hσ u.1 v.1
+
 /-- When `\sigma \in L^\infty(\Omega)`, `conductivityFormL` equals the integral over `\Omega` since
 `\nabla u = 0` a.e. on `D`. -/
 theorem conductivityFormL_eq_setIntegral_domain {σ : WithLp 2 (ℝ × E) → ℝ}
@@ -783,6 +825,7 @@ theorem conductivityFormL_eq_setIntegral_domain {σ : WithLp 2 (ℝ × E) → �
   rw [sdiff_union_of_subset hD, hDzero, add_zero] at hsplit
   exact (conductivityFormL_apply hΩ hb hΓ hΓm D hD
     (hσ.mono_measure (Measure.restrict_mono sdiff_subset le_rfl)) u v).trans hsplit.symm
+
 /-- Symmetry of `conductivityFormL` on `H_{\diamond, D}^1(\Omega)`. -/
 theorem conductivityFormL_symm {σ : WithLp 2 (ℝ × E) → ℝ}
     (hσ : MemLp σ ⊤ (volume.restrict (SetLike.coe Ω \ SetLike.coe D)))
@@ -792,6 +835,7 @@ theorem conductivityFormL_symm {σ : WithLp 2 (ℝ × E) → ℝ}
     (integral_congr_ae <| Eventually.of_forall fun x ↦
       congrArg (σ x * ·) (real_inner_comm (W1p.gradient v.1 x) (W1p.gradient u.1 x))).trans
       (conductivityFormL_apply hΩ hb hΓ hΓm D hD hσ v u).symm
+
 /-- Diagonal energy formula for `conductivityFormL`. -/
 theorem conductivityFormL_self_eq {σ : WithLp 2 (ℝ × E) → ℝ}
     (hσ : MemLp σ ⊤ (volume.restrict (SetLike.coe Ω \ SetLike.coe D)))
@@ -800,6 +844,7 @@ theorem conductivityFormL_self_eq {σ : WithLp 2 (ℝ × E) → ℝ}
       ∫ x in SetLike.coe Ω \ SetLike.coe D, σ x * ‖W1p.gradient u.1 x‖ ^ 2 :=
   (conductivityFormL_apply hΩ hb hΓ hΓm D hD hσ u u).trans <|
     integral_congr_ae <| Eventually.of_forall fun _ ↦ by dsimp only; rw [real_inner_self_eq_norm_sq]
+
 /-- Quantitative upper bound `|\mathcal{B}_{\sigma, D}(u, v)| \le M_\sigma \|u\| \|v\|`. -/
 theorem abs_conductivityFormL_le {σ : WithLp 2 (ℝ × E) → ℝ} {σ₀ Mσ : ℝ}
     (hσ : IsEllipticConductivityOn (SetLike.coe Ω \ SetLike.coe D) σ σ₀ Mσ)
@@ -807,6 +852,7 @@ theorem abs_conductivityFormL_le {σ : WithLp 2 (ℝ × E) → ℝ} {σ₀ Mσ :
     |conductivityFormL hΩ hb hΓ hΓm D hD hσ.memLp_top u v| ≤ Mσ * ‖u‖ * ‖v‖ := by
   rw [conductivityFormL_apply, ← w1pConductivityFormL_apply Ω D hσ.memLp_top]
   simpa only [Submodule.norm_coe] using abs_w1pConductivityFormL_le Ω D hσ u.1 v.1
+
 /-- Diagonal gradient lower bound
 `\sigma_0 \|\nabla u\|_{L^2(\Omega)}^2 \le \mathcal{B}_{\sigma, D}(u, u)`. -/
 theorem lower_bound_conductivityFormL_self {σ : WithLp 2 (ℝ × E) → ℝ} {σ₀ Mσ : ℝ}
@@ -935,6 +981,7 @@ theorem conductorPotentialMap_def : conductorPotentialMap hΩ hb hconn hpatch D 
     (isCoercive_conductivityFormL hΩ hb hconn hpatch D hD hσ).solutionOfFunctional.comp
       (ContinuousLinearMap.toSesqForm
         (meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD)) := by rfl
+
 /-- Agreement between `conductorPotentialMap` and `IsCoercive.formSolutionMap`. -/
 theorem conductorPotentialMap_eq_formSolutionMap :
     conductorPotentialMap hΩ hb hconn hpatch D hD hσ =
@@ -943,6 +990,7 @@ theorem conductorPotentialMap_eq_formSolutionMap :
   ContinuousLinearMap.ext fun f ↦
     ((isCoercive_conductivityFormL hΩ hb hconn hpatch D hD hσ).formSolutionMap_apply
       (meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD) f).symm
+
 /-- Variational equation solved by `conductorPotentialMap`. -/
 @[grind =] theorem conductivityFormL_conductorPotentialMap_eq (f : l2MeanZeroSubmodule Γ)
     (v : h1ConductorSubmodule hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD) :
@@ -955,6 +1003,7 @@ theorem conductorPotentialMap_eq_formSolutionMap :
     hD hσ.memLp_top u v) heq).trans <|
     (isCoercive_conductivityFormL hΩ hb hconn hpatch D hD hσ).apply_formSolutionMap
       (meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD) f v
+
 /-- **Uniqueness of the conductor potential** solving the weak Neumann problem. -/
 theorem eq_conductorPotentialMap {f : l2MeanZeroSubmodule Γ}
     {u : h1ConductorSubmodule hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD}
@@ -966,14 +1015,17 @@ theorem eq_conductorPotentialMap {f : l2MeanZeroSubmodule Γ}
     (meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD) hu).trans
     (DFunLike.congr_fun
       (conductorPotentialMap_eq_formSolutionMap hΩ hb hconn hpatch D hD hσ) f).symm
+
 /-- Definitional formula for `TauCeti.localNeumannToDirichlet`. -/
 theorem localNeumannToDirichlet_def : localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ =
     (meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD).comp
       (conductorPotentialMap hΩ hb hconn hpatch D hD hσ) := by rfl
+
 @[simp, grind =] theorem localNeumannToDirichlet_apply (f : l2MeanZeroSubmodule Γ) :
     localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ f =
       meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD
         (conductorPotentialMap hΩ hb hconn hpatch D hD hσ f) := by rfl
+
 /-- **Bilinear energy identity for `localNeumannToDirichlet`**. -/
 theorem localNeumannToDirichlet_inner_eq (f g : l2MeanZeroSubmodule Γ) :
     ⟪localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ f, g⟫_ℝ =
@@ -990,6 +1042,7 @@ theorem localNeumannToDirichlet_inner_eq (f g : l2MeanZeroSubmodule Γ) :
     (conductivityFormL_conductorPotentialMap_eq hΩ hb hconn hpatch D hD hσ g uf).symm.trans
       (conductivityFormL_symm hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD
         hσ.memLp_top ug uf)
+
 /-- **Quadratic power identity for `localNeumannToDirichlet`**. -/
 theorem localNeumannToDirichlet_inner_self_eq (f : l2MeanZeroSubmodule Γ) :
     ⟪localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ f, f⟫_ℝ =
@@ -998,6 +1051,7 @@ theorem localNeumannToDirichlet_inner_self_eq (f : l2MeanZeroSubmodule Γ) :
   (localNeumannToDirichlet_inner_eq hΩ hb hconn hpatch D hD hσ f f).trans
     (conductivityFormL_self_eq hΩ hb hpatch.subset_frontier hpatch.measurableSet D hD
       hσ.memLp_top (conductorPotentialMap hΩ hb hconn hpatch D hD hσ f))
+
 /-- **Self-adjointness of `localNeumannToDirichlet`** on `L_\diamond^2(\Gamma)`. -/
 theorem isSelfAdjoint_localNeumannToDirichlet :
     IsSelfAdjoint (localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ) := by
@@ -1009,6 +1063,7 @@ theorem isSelfAdjoint_localNeumannToDirichlet :
       hσ.memLp_top uf ug).trans <|
     (localNeumannToDirichlet_inner_eq hΩ hb hconn hpatch D hD hσ g f).symm.trans
       (real_inner_comm _ _)
+
 /-- **Loewner positivity (`0 \le \Lambda_D(\sigma)`) of `localNeumannToDirichlet`**. -/
 theorem isPositive_localNeumannToDirichlet :
     0 ≤ localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ := by
@@ -1017,6 +1072,7 @@ theorem isPositive_localNeumannToDirichlet :
   exact ((isCoercive_conductivityFormL hΩ hb hconn hpatch D hD hσ).apply_self_nonneg
     (conductorPotentialMap hΩ hb hconn hpatch D hD hσ f)).trans_eq
     (localNeumannToDirichlet_inner_eq hΩ hb hconn hpatch D hD hσ f f).symm
+
 /-- **Compactness of `localNeumannToDirichlet`** on `L_\diamond^2(\Gamma)`. -/
 theorem isCompactOperator_localNeumannToDirichlet :
     IsCompactOperator (localNeumannToDirichlet hΩ hb hconn hpatch D hD hσ) :=
@@ -1047,6 +1103,7 @@ def potentialMap (hΩ : (SetLike.coe Ω).IsLipschitzDomainWith L) (hb : IsBounde
     l2MeanZeroSubmodule Γ →L[ℝ]
       h1ConductorSubmodule hΩ hb hpatch.subset_frontier hpatch.measurableSet ⊥ bot_le :=
   conductorPotentialMap hΩ hb hconn hpatch ⊥ bot_le (hσ.mono sdiff_subset)
+
 /-- **Full-domain Neumann-to-Dirichlet operator** `\Lambda(\sigma)` (`D = \bot`). -/
 def neumannToDirichlet (hΩ : (SetLike.coe Ω).IsLipschitzDomainWith L)
     (hb : IsBounded (SetLike.coe Ω)) (hconn : IsPreconnected (SetLike.coe Ω))
@@ -1062,13 +1119,16 @@ variable (hΩ : (SetLike.coe Ω).IsLipschitzDomainWith L) (hb : IsBounded (SetLi
 /-- Definitional formula for `TauCeti.potentialMap` at `D = ⊥`. -/
 theorem potentialMap_def : potentialMap hΩ hb hconn hpatch hσ =
     conductorPotentialMap hΩ hb hconn hpatch ⊥ bot_le (hσ.mono sdiff_subset) := by rfl
+
 /-- Definitional formula for `TauCeti.neumannToDirichlet` at `D = ⊥`. -/
 theorem neumannToDirichlet_def : neumannToDirichlet hΩ hb hconn hpatch hσ =
     localNeumannToDirichlet hΩ hb hconn hpatch ⊥ bot_le (hσ.mono sdiff_subset) := by rfl
+
 @[simp, grind =] theorem neumannToDirichlet_apply (f : l2MeanZeroSubmodule Γ) :
     neumannToDirichlet hΩ hb hconn hpatch hσ f =
       meanZeroConductorTraceL hΩ hb hpatch.subset_frontier hpatch.measurableSet ⊥ bot_le
         (potentialMap hΩ hb hconn hpatch hσ f) := by rfl
+
 /-- Quadratic power identity for `neumannToDirichlet` over `\Omega`. -/
 theorem neumannToDirichlet_inner_self_eq (f : l2MeanZeroSubmodule Γ) :
     ⟪neumannToDirichlet hΩ hb hconn hpatch hσ f, f⟫_ℝ =
@@ -1084,15 +1144,18 @@ theorem neumannToDirichlet_inner_self_eq (f : l2MeanZeroSubmodule Γ) :
     (hσ.mono sdiff_subset) f).trans ?_)
   exact congrArg₂ (fun (S : Set (WithLp 2 (ℝ × E))) (g : WithLp 2 (ℝ × E) → ℝ) ↦ ∫ x in S, g x)
     (by simp) (funext fun x ↦ congrArg (fun u ↦ σ x * ‖W1p.gradient u x‖ ^ 2) hpot)
+
 /-- Self-adjointness of `neumannToDirichlet`. -/
 theorem isSelfAdjoint_neumannToDirichlet :
     IsSelfAdjoint (neumannToDirichlet hΩ hb hconn hpatch hσ) := by
   rw [neumannToDirichlet_def]
   exact isSelfAdjoint_localNeumannToDirichlet hΩ hb hconn hpatch ⊥ bot_le (hσ.mono sdiff_subset)
+
 /-- Loewner positivity (`0 \le \Lambda(\sigma)`) of `neumannToDirichlet`. -/
 theorem isPositive_neumannToDirichlet : 0 ≤ neumannToDirichlet hΩ hb hconn hpatch hσ := by
   rw [neumannToDirichlet_def]
   exact isPositive_localNeumannToDirichlet hΩ hb hconn hpatch ⊥ bot_le (hσ.mono sdiff_subset)
+
 /-- Compactness of `neumannToDirichlet`. -/
 theorem isCompactOperator_neumannToDirichlet :
     IsCompactOperator (neumannToDirichlet hΩ hb hconn hpatch hσ) := by
@@ -1112,13 +1175,17 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 Hilbert basis**: `0` at `M = 0`, and `b.finiteProjection n` at `M = n + 1`. -/
 def prefixProj (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) : H →L[ℝ] H :=
   match M with | 0 => 0 | n + 1 => b.finiteProjection n
+
 /-- Definitional formula for `PaperLib.HilbertBasis.prefixProj`. -/
 theorem prefixProj_def (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) :
     prefixProj b M = match M with | 0 => 0 | n + 1 => b.finiteProjection n := by rfl
+
 @[simp, grind =] theorem prefixProj_zero (b : _root_.HilbertBasis ℕ ℝ H) :
     prefixProj b 0 = 0 := by rfl
+
 @[simp, grind =] theorem prefixProj_succ (b : _root_.HilbertBasis ℕ ℝ H) (n : ℕ) :
     prefixProj b (n + 1) = b.finiteProjection n := by rfl
+
 /-- Explicit expansion `prefixProj b M x = \sum_{i < M} \langle b_i, x \rangle b_i`. -/
 theorem prefixProj_apply_eq_sum_range (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) (x : H) :
     prefixProj b M x = ∑ i ∈ Finset.range M, b.repr x i • b i := by
@@ -1127,24 +1194,30 @@ theorem prefixProj_apply_eq_sum_range (b : _root_.HilbertBasis ℕ ℝ H) (M : �
   | succ n =>
       rw [prefixProj_succ, b.finiteProjection_apply]
       exact Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ b.repr x i • b i) (n + 1)
+
 @[simp] theorem adjoint_prefixProj (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) :
     (prefixProj b M).adjoint = prefixProj b M := by
   cases M with | zero => simp | succ n => exact b.adjoint_finiteProjection n
+
 /-- Every finite-basis prefix projection `prefixProj b M` is self-adjoint. -/
 theorem isSelfAdjoint_prefixProj (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) :
     IsSelfAdjoint (prefixProj b M) := by
   rw [IsSelfAdjoint, ContinuousLinearMap.star_eq_adjoint, adjoint_prefixProj]
+
 @[simp] theorem prefixProj_comp_self (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) :
     prefixProj b M ∘L prefixProj b M = prefixProj b M := by
   cases M with | zero => simp | succ n => exact b.finiteProjection_comp_self n
+
 /-- Every finite-basis prefix projection is contractive (`\|\mathcal{P}_M\| \le 1`). -/
 theorem norm_prefixProj_le (b : _root_.HilbertBasis ℕ ℝ H) (M : ℕ) : ‖prefixProj b M‖ ≤ 1 := by
   cases M with | zero => simp | succ n => exact b.norm_finiteProjection_le n
+
 /-- **Strong convergence of finite-basis prefix projections**: `\mathcal{P}_M x \to x` as
 `M \to \infty` for every `x \in H`. -/
 theorem tendsto_prefixProj (b : _root_.HilbertBasis ℕ ℝ H) (x : H) :
     Tendsto (fun M ↦ prefixProj b M x) atTop (𝓝 x) :=
   (tendsto_add_atTop_iff_nat 1).1 (b.tendsto_finiteProjection x)
+
 /-- Matrix-element identity for two-sided compression by `prefixProj b M`. -/
 theorem inner_prefixProj_conj_apply (b : _root_.HilbertBasis ℕ ℝ H) (A : H →L[ℝ] H) (M : ℕ)
     (x y : H) :
@@ -1152,6 +1225,7 @@ theorem inner_prefixProj_conj_apply (b : _root_.HilbertBasis ℕ ℝ H) (A : H �
       ⟪A (prefixProj b M x), prefixProj b M y⟫_ℝ := by
   simp only [ContinuousLinearMap.comp_apply,
     ← ContinuousLinearMap.adjoint_inner_left (prefixProj b M), adjoint_prefixProj]
+
 /-- **Loewner congruence preservation under prefix projections**: if `0 \le A`, then
 `0 \le \mathcal{P}_M A \mathcal{P}_M` for every `M \in \mathbb{N}`. -/
 theorem nonneg_prefixProj_conj (b : _root_.HilbertBasis ℕ ℝ H) {A : H →L[ℝ] H} (hA : 0 ≤ A)
@@ -1160,6 +1234,7 @@ theorem nonneg_prefixProj_conj (b : _root_.HilbertBasis ℕ ℝ H) {A : H →L[�
   rw [ContinuousLinearMap.nonneg_iff_isPositive] at hA ⊢
   simpa only [adjoint_prefixProj b M, ContinuousLinearMap.comp_assoc] using
     hA.conj_adjoint (prefixProj b M)
+
 /-- Quadratic-form characterization of `0 \le \mathcal{P}_M A \mathcal{P}_M` for self-adjoint `A`.
 -/
 theorem nonneg_prefixProj_conj_iff_of_isSelfAdjoint
@@ -1171,6 +1246,7 @@ theorem nonneg_prefixProj_conj_iff_of_isSelfAdjoint
     simpa only [adjoint_prefixProj b M, ContinuousLinearMap.comp_assoc] using
       hA.conj_adjoint (prefixProj b M)
   simp only [hsa, true_and, inner_prefixProj_conj_apply]
+
 /-- **Negative-witness refutation for compressed Loewner positivity**. -/
 theorem not_nonneg_prefixProj_conj_of_inner_lt_zero
     (b : _root_.HilbertBasis ℕ ℝ H) {A : H →L[ℝ] H} {M : ℕ} {g : H}
@@ -1199,6 +1275,7 @@ private lemma mem_frontier_unitSquareOpens {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a 
 def unitSquareBottomPatch : Set (WithLp 2 (ℝ × ℝ)) :=
   frontier (SetLike.coe unitSquareOpens) ∩
     {x : WithLp 2 (ℝ × ℝ) | (0 < x.fst ∧ x.fst < 1) ∧ x.snd < 1 / 2}
+
 /-- Definitional formula for `PaperLib.ImpedanceTomography.unitSquareBottomPatch`. -/
 theorem unitSquareBottomPatch_def :
     unitSquareBottomPatch = frontier (SetLike.coe unitSquareOpens) ∩

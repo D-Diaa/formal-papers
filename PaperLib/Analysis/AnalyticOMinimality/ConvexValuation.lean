@@ -106,8 +106,11 @@ section ConvexValuation
 variable {M : Type w} [LinearOrder M] [Field M] [IsStrictOrderedRing M]
 
 lemma isBoundedVal_zero : IsBoundedVal (0 : M) := ⟨0, by simp⟩
+
 lemma isBoundedVal_one : IsBoundedVal (1 : M) := ⟨1, by simp⟩
+
 lemma isBoundedVal_natCast (n : ℕ) : IsBoundedVal (n : M) := ⟨n, by simp⟩
+
 lemma isBoundedVal_abs {x : M} (hx : IsBoundedVal x) : IsBoundedVal |x| := by
   rcases hx with ⟨n, hn⟩; exact ⟨n, by rwa [abs_abs]⟩
 
@@ -652,6 +655,7 @@ namespace Real
 section AnStarSubstructures
 
 private noncomputable abbrev L_anStar : Language := realExpansion anStarFamily
+
 private noncomputable abbrev T_anStar : L_anStar.Theory := realExpansionTheory anStarFamily
 
 private lemma anStarFamily_inv_mem : dmmInvFun ∈ anStarFamily 1 :=

@@ -40,26 +40,33 @@ universe u v
 variable {R : Type u} {V : Type v} [Ring R] [AddCommGroup V] [Module R V]
 private theorem pow_succ_l (N : V →ₗ[R] V) (r : ℕ) (x : V) :
     (N ^ (r + 1)) x = N ((N ^ r) x) := by rw [pow_succ', mul_apply_eq_comp]
+
 private theorem pow_succ_r (N : V →ₗ[R] V) (r : ℕ) (x : V) :
     (N ^ (r + 1)) x = (N ^ r) (N x) := by rw [pow_succ, mul_apply_eq_comp]
+
 private theorem pow_add_ap (N : V →ₗ[R] V) (a b : ℕ) (x : V) :
     (N ^ (a + b)) x = (N ^ a) ((N ^ b) x) := by rw [pow_add, mul_apply_eq_comp]
+
 private theorem pow_zero_le {N : V →ₗ[R] V} {d r : ℕ} (hd : N ^ d = 0) (hdr : d ≤ r) :
     N ^ r = 0 := by rw [← Nat.add_sub_of_le hdr, pow_add, hd, zero_mul]
+
 /-- Deligne's convolution submodule `⨆_{q - p ≤ k - w} (ker (N ^ (q + 1)) ⊓ range (N ^ p))`. -/
 @[expose] def monodromyConvolutionSubmodule (N : V →ₗ[R] V) (w k : ℤ) : Submodule R V :=
   ⨆ (p : ℕ) (q : ℕ) (_ : (q : ℤ) - (p : ℤ) ≤ k - w),
     LinearMap.ker (N ^ (q + 1)) ⊓ LinearMap.range (N ^ p)
+
 /-- Each kernel-image intersection with `q - p ≤ k - w` lies in `monodromyConvolutionSubmodule`. -/
 theorem ker_inf_range_le_monodromyConvolution (N : V →ₗ[R] V) (w k : ℤ) {p q : ℕ}
     (h : (q : ℤ) - (p : ℤ) ≤ k - w) :
     LinearMap.ker (N ^ (q + 1)) ⊓ LinearMap.range (N ^ p) ≤
       monodromyConvolutionSubmodule N w k :=
   le_iSup_of_le p (le_iSup_of_le q (le_iSup_of_le h le_rfl))
+
 /-- `monodromyConvolutionSubmodule N w` is increasing in `k`. -/
 theorem monodromyConvolutionSubmodule_monotone (N : V →ₗ[R] V) (w : ℤ) :
     Monotone (monodromyConvolutionSubmodule N w) := fun _ _ hjk ↦
   iSup₂_mono fun _ _ ↦ iSup_le fun h ↦ le_iSup_of_le (h.trans (by omega)) le_rfl
+
 /-- `N` maps `monodromyConvolutionSubmodule N w k` into step `k - 2`. -/
 theorem monodromyConvolutionSubmodule_map_le (N : V →ₗ[R] V) (w k : ℤ) :
     (monodromyConvolutionSubmodule N w k).map N ≤ monodromyConvolutionSubmodule N w (k - 2) := by
@@ -73,6 +80,7 @@ theorem monodromyConvolutionSubmodule_map_le (N : V →ₗ[R] V) (w k : ℤ) :
       (by push_cast at hpq ⊢; omega) ⟨?_, ?_⟩
     · change (N ^ (q + 1)) (N x) = 0; rw [← pow_succ_r]; exact hxk
     · obtain ⟨z, rfl⟩ := hxr; exact ⟨z, pow_succ_l N p z⟩
+
 private theorem mem_monodromyWeight_of_ker_range {N : V →ₗ[R] V} {W : ℤ → Submodule R V}
     (hW : IsMonodromyWeightFiltration N 0 W) {p q : ℕ} {x : V}
     (hxker : (N ^ (q + 1)) x = 0) (hxran : x ∈ LinearMap.range (N ^ p)) :
@@ -95,6 +103,7 @@ private theorem mem_monodromyWeight_of_ker_range {N : V →ₗ[R] V} {W : ℤ �
   have hpow := pow_apply_mem_filtration hW.map_mem p (q + p : ℤ)
     (hdec (b₀ - (q + p : ℤ)).toNat b₀ (hb₀.symm ▸ Submodule.mem_top) (by omega))
   rwa [show (q : ℤ) + (p : ℤ) - 2 * (p : ℤ) = (q : ℤ) - (p : ℤ) by ring] at hpow
+
 private theorem monodromyWeight_le_convolution_zero :
     ∀ (d : ℕ) {V : Type v} [AddCommGroup V] [Module R V] {N : V →ₗ[R] V} (hd : N ^ d = 0)
       (m : ℤ), monodromyWeightFiltration N ⟨d, hd⟩ 0 m ≤ monodromyConvolutionSubmodule N 0 m
@@ -225,6 +234,7 @@ private theorem monodromyWeight_le_convolution_zero :
                 rw [← pow_add_ap, show q + 2 + r_exp = d + 2 by omega, hd]; rfl, ⟨u, rfl⟩⟩)
     obtain ⟨y, hy, hyx⟩ := hle_target hπx; rw [show x = y.1 - (y.1 - x) by abel]
     exact Submodule.sub_mem _ hy (hI_le m (le_of_lt hm_gt) ((Submodule.Quotient.eq I).mp hyx))
+
 /-- **Deligne's Convolution Theorem**: `W(N, w)_k = ⨆_{q - p ≤ k - w} (ker(N^{q+1}) ⊓ im(N^p))`. -/
 theorem monodromyConvolutionSubmodule_eq (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ) :
     monodromyConvolutionSubmodule N w k = monodromyWeightFiltration N hN w k := by
@@ -235,12 +245,14 @@ theorem monodromyConvolutionSubmodule_eq (N : V →ₗ[R] V) (hN : IsNilpotent N
   have hW := isMonodromyWeightFiltration_monodromyWeightFiltration N ⟨d, hd⟩ 0
   exact iSup₂_le fun p q ↦ iSup_le fun hpq x ⟨hxk, hxr⟩ ↦
     hW.monotone (by omega) (mem_monodromyWeight_of_ker_range hW (LinearMap.mem_ker.mp hxk) hxr)
+
 /-- `monodromyConvolutionSubmodule N w` satisfies `IsMonodromyWeightFiltration N w`. -/
 theorem isMonodromyWeightFiltration_monodromyConvolution (N : V →ₗ[R] V) (hN : IsNilpotent N)
     (w : ℤ) : IsMonodromyWeightFiltration N w (monodromyConvolutionSubmodule N w) := by
   rw [show monodromyConvolutionSubmodule N w = monodromyWeightFiltration N hN w from
     funext fun k ↦ monodromyConvolutionSubmodule_eq N hN w k]
   exact isMonodromyWeightFiltration_monodromyWeightFiltration N hN w
+
 /-- **Uniqueness via Deligne's Convolution Formula**: any monodromy weight filtration of `N`
 centered at `w` coincides with `monodromyConvolutionSubmodule N w`. -/
 theorem monodromyConvolutionSubmodule_unique {N : V →ₗ[R] V} {w : ℤ} {W : ℤ → Submodule R V}
@@ -248,6 +260,7 @@ theorem monodromyConvolutionSubmodule_unique {N : V →ₗ[R] V} {w : ℤ} {W : 
   have hN := hW.isNilpotent
   exact (hW.eq_monodromyWeightFiltration hN).trans
     (funext fun k ↦ (monodromyConvolutionSubmodule_eq N hN w k).symm)
+
 /-- **Six-case closed form of the monodromy weight filtration when `N ^ 3 = 0`**. -/
 theorem monodromyWeightFiltration_of_cube_eq_zero {N : V →ₗ[R] V} (hN : IsNilpotent N)
     (hN3 : N ^ 3 = 0) (w k : ℤ) :
@@ -302,9 +315,11 @@ variable {R : Type u} {V : Type v} [Ring R] [AddCommGroup V] [Module R V]
 /-- Index-cast linear equivalence on associated graded modules `Gr_a^W ≃ₗ[R] Gr_b^W`. -/
 @[expose] def filtrationGradedCast (W : ℤ → Submodule R V) {a b : ℤ} (h : a = b) :
     filtrationGraded W a ≃ₗ[R] filtrationGraded W b := h ▸ LinearEquiv.refl R (filtrationGraded W a)
+
 private theorem filtrationGradedCast_mk (W : ℤ → Submodule R V) {a b : ℤ} (h : a = b) (x : W a) :
     filtrationGradedCast W h (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨x.1, h ▸ x.2⟩ := by subst h; rfl
+
 /-- Applying `N ^ j` drops weight by `2j` inside `monodromyWeightFiltration`. -/
 theorem monodromyWeightFiltration_pow_mem (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ) (j : ℕ)
     {x : V} (hx : x ∈ monodromyWeightFiltration N hN w (k + 2 * (j : ℤ))) :
@@ -312,12 +327,14 @@ theorem monodromyWeightFiltration_pow_mem (N : V →ₗ[R] V) (hN : IsNilpotent 
   have h := pow_apply_mem_filtration
     (fun m _ hm ↦ monodromyWeightFiltration_map_mem N hN w m hm) j (k + 2 * (j : ℤ)) hx
   rwa [add_sub_cancel_right] at h
+
 /-- The `r`-th monodromy-primitive submodule
 `P_{w + r} = ker (N ^ (r + 1) : Gr_{w + r}^W → Gr_{w - r - 2}^W)`. -/
 @[expose] noncomputable def monodromyPrimitiveSubmodule (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ)
     (r : ℕ) : Submodule R (filtrationGraded (monodromyWeightFiltration N hN w) (w + (r : ℤ))) :=
   LinearMap.ker (monodromyPrimitiveMap (monodromyWeightFiltration N hN w) N
     (fun k _ hx ↦ monodromyWeightFiltration_map_mem N hN w k hx) w r)
+
 /-- Cast-free descending graded map `N ^ j : Gr_{k + 2j}^W →ₗ[R] Gr_k^W`. -/
 @[expose] noncomputable def monodromyGradedDescendMap (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ)
     (j : ℕ) :
@@ -326,6 +343,7 @@ theorem monodromyWeightFiltration_pow_mem (N : V →ₗ[R] V) (hN : IsNilpotent 
   Submodule.mapQ _ _ ((N ^ j).restrict fun _ hx ↦ monodromyWeightFiltration_pow_mem N hN w k j hx)
     fun x hx ↦ monodromyWeightFiltration_pow_mem N hN w (k - 1) j
       (by rwa [show k - 1 + 2 * (j : ℤ) = k + 2 * (j : ℤ) - 1 by ring])
+
 /-- Action of `monodromyGradedDescendMap` on quotient classes. -/
 @[simp]
 theorem monodromyGradedDescendMap_mk (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ) (j : ℕ)
@@ -333,6 +351,7 @@ theorem monodromyGradedDescendMap_mk (N : V →ₗ[R] V) (hN : IsNilpotent N) (w
     monodromyGradedDescendMap N hN w k j (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨(N ^ j) x.1, monodromyWeightFiltration_pow_mem N hN w k j x.2⟩ := by
   rfl
+
 /-- The `j`-th Lefschetz summand `N ^ j P_{k + 2j}` inside `Gr_k^W` (`⊥` if `k + 2j < w`). -/
 @[expose] noncomputable def monodromyLefschetzSummand (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ)
     (j : ℕ) : Submodule R (filtrationGraded (monodromyWeightFiltration N hN w) k) :=
@@ -342,6 +361,7 @@ theorem monodromyGradedDescendMap_mk (N : V →ₗ[R] V) (hN : IsNilpotent N) (w
       (filtrationGradedCast (monodromyWeightFiltration N hN w)
         (by dsimp only [r]; omega)).toLinearMap)
   else ⊥
+
 /-- Single-step descending shift `N : Gr_{w + r + 2}^W →ₗ[R] Gr_{w + r}^W` is injective. -/
 theorem injective_monodromyGradedDescendMap_one (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ)
     (r : ℕ) : Function.Injective (monodromyGradedDescendMap N hN w (w + (r : ℤ)) 1) := by
@@ -361,6 +381,7 @@ theorem injective_monodromyGradedDescendMap_one (N : V →ₗ[R] V) (hN : IsNilp
         push_cast; ring)
   change x₁.1 - x₂.1 ∈ monodromyWeightFiltration N hN w (w + (r : ℤ) + 2 * ((1 : ℕ) : ℤ) - 1)
   convert hfin using 2; push_cast; ring
+
 /-- **Two-term Lefschetz step splitting**: `Gr_{w + r}^W = P_{w + r} ⊕ im(N)`. -/
 theorem isCompl_monodromyPrimitive_range_step (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ)
     (r : ℕ) :
@@ -404,6 +425,7 @@ theorem isCompl_monodromyPrimitive_range_step (N : V →ₗ[R] V) (hN : IsNilpot
       exact Submodule.neg_mem _ (by convert hxy using 2; push_cast; ring)
     rw [show Submodule.Quotient.mk x = (Submodule.Quotient.mk x - q_img) + q_img by abel]
     exact Submodule.add_mem_sup hprim ⟨Submodule.Quotient.mk ⟨y, hy'⟩, rfl⟩
+
 /-- On primitive classes `P_{w + r}`, every descending iterate `N ^ j` with `j ≤ r` is injective. -/
 theorem injective_monodromyGradedDescendMap_primitive (N : V →ₗ[R] V) (hN : IsNilpotent N)
     (w : ℤ) {r j : ℕ} (hjr : j ≤ r) :
@@ -428,6 +450,7 @@ theorem injective_monodromyGradedDescendMap_primitive (N : V →ₗ[R] V) (hN : 
         rw [← map_sub, ← map_sub, ← pow_add_ap, Nat.sub_add_cancel hjr]]
       rwa [show w + (r : ℤ) - 2 * (j : ℤ) - 1 - 2 * ((r - j : ℕ) : ℤ) = w - (r : ℤ) - 1 by
         rw [Nat.cast_sub hjr]; ring] at hpow
+
 /-- The Lefschetz summand `N ^ j P_{k + 2j}` vanishes whenever `j < w - k`. -/
 theorem monodromyLefschetzSummand_eq_bot_of_lt (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ)
     {j : ℕ} (hj : (j : ℤ) < w - k) : monodromyLefschetzSummand N hN w k j = ⊥ := by
@@ -449,6 +472,7 @@ theorem monodromyLefschetzSummand_eq_bot_of_lt (N : V →ₗ[R] V) (hN : IsNilpo
       have hr : (r : ℤ) = k + 2 * (j : ℤ) - w := Int.toNat_of_nonneg (by omega)
       rw [Nat.cast_sub hrj]; push_cast; linarith] at hpow
   · rfl
+
 private theorem monodromyLefschetzSummand_eq_map (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ)
     (j r : ℕ) (hr : w + (r : ℤ) = k + 2 * (j : ℤ)) :
     monodromyLefschetzSummand N hN w k j =
@@ -464,6 +488,7 @@ private theorem monodromyLefschetzSummand_eq_map (N : V →ₗ[R] V) (hN : IsNil
       (monodromyPrimitiveSubmodule N hN w b).map (monodromyGradedDescendMap N hN w k j ∘ₗ
         (filtrationGradedCast _ hb).toLinearMap) := by rintro a _ rfl _ _; rfl
   exact aux (by omega) _ hr
+
 private theorem monodromyLefschetzSummand_zero_eq (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ)
     (r : ℕ) :
     monodromyLefschetzSummand N hN w (w + (r : ℤ)) 0 = monodromyPrimitiveSubmodule N hN w r := by
@@ -475,6 +500,7 @@ private theorem monodromyLefschetzSummand_zero_eq (N : V →ₗ[R] V) (hN : IsNi
   exact ⟨fun ⟨_, hq', hq⟩ ↦ by rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hid] at hq
                                exact hq ▸ hq',
     fun hq ↦ ⟨q, hq, by rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hid]⟩⟩
+
 private theorem monodromyLefschetzSummand_map_shift (N : V →ₗ[R] V) (hN : IsNilpotent N) (w : ℤ)
     {k₁ k₂ : ℤ} {j d : ℕ} (hk : k₁ = k₂ + 2 * (d : ℤ)) (h1 : w ≤ k₁ + 2 * (j : ℤ))
     (g : filtrationGraded (monodromyWeightFiltration N hN w) k₁ →ₗ[R]
@@ -496,6 +522,7 @@ private theorem monodromyLefschetzSummand_map_shift (N : V →ₗ[R] V) (hN : Is
         monodromyGradedDescendMap_mk, hg]
       exact congrArg Submodule.Quotient.mk (Subtype.ext (by
         change (N ^ (j + d)) x.1 = (N ^ d) ((N ^ j) x.1); rw [add_comm j d, pow_add_ap]))]
+
 private theorem isInternal_monodromyLefschetzSummand_nonneg {N : V →ₗ[R] V} (hN : IsNilpotent N)
     (w : ℤ) : ∀ (m r : ℕ), (∀ j ≥ m, N ^ (r + j) = 0) →
       DirectSum.IsInternal (monodromyLefschetzSummand N hN w (w + (r : ℤ)))
@@ -556,6 +583,7 @@ private theorem isInternal_monodromyLefschetzSummand_nonneg {N : V →ₗ[R] V} 
     · rw [← hcompl.codisjoint.eq_top]; refine sup_le (h0 ▸ le_iSup (S (w + (r : ℤ))) 0) ?_
       rw [LinearMap.range_eq_map, ← hih'.2, Submodule.map_iSup]
       exact iSup_le fun j ↦ (hs j).symm ▸ le_iSup (S (w + (r : ℤ))) (j + 1)
+
 /-- **Lefschetz Primitive Decomposition Theorem**: for every nilpotent endomorphism `N` over an
 arbitrary ring `R` and every weight `k : ℤ`, `Gr_k^W = ⨁ j : ℕ, N ^ j P_{k + 2j}`. -/
 theorem isInternal_monodromyLefschetzSummand (N : V →ₗ[R] V) (hN : IsNilpotent N) (w k : ℤ) :
@@ -606,12 +634,15 @@ variable {K : Type u} {V : Type v} [CommRing K] [AddCommGroup V] [Module K V]
 /-- A bilinear form `B` is **weight-`w` symmetric** when `B y x = (-1)^w * B x y`. -/
 @[expose] def IsWeightSymmetric (B : LinearMap.BilinForm K V) (w : ℤ) : Prop :=
   ∀ x y : V, B y x = if Even w then B x y else -B x y
+
 /-- An endomorphism `N` is **skew-adjoint** with respect to `B` when `B (N x) y + B x (N y) = 0`. -/
 @[expose] def IsSkewAdjoint (B : LinearMap.BilinForm K V) (N : Module.End K V) : Prop :=
   ∀ x y : V, B (N x) y + B x (N y) = 0
+
 private theorem nondegenerate_of_separatingLeft {B : LinearMap.BilinForm K V} {w : ℤ}
     (hsym : IsWeightSymmetric B w) (hL : B.SeparatingLeft) : B.Nondegenerate :=
   ⟨hL, fun y hy ↦ hL y fun x ↦ by rw [hsym x y, hy x]; split_ifs <;> simp⟩
+
 /-- Iterated skew-adjointness: `B ((N ^ r) x) y = (-1)^r * B x ((N ^ r) y)`. -/
 theorem bilinForm_pow_left {B : LinearMap.BilinForm K V} {N : Module.End K V}
     (hskew : IsSkewAdjoint B N) :
@@ -620,6 +651,7 @@ theorem bilinForm_pow_left {B : LinearMap.BilinForm K V} {N : Module.End K V}
   | r + 1, x, y => by
     rw [pow_succ_l, eq_neg_of_add_eq_zero_left (hskew ((N ^ r) x) y),
       bilinForm_pow_left hskew r x (N y), ← pow_succ_r, pow_succ]; ring
+
 /-- **Orthogonality of the monodromy weight filtration** (Schmid 1973, Lemma 6.4):
 for nilpotent `B`-skew-adjoint `N`, `B x y = 0` whenever `x ∈ W_k`, `y ∈ W_ℓ`, `k + ℓ < 2w`. -/
 theorem bilinForm_eq_zero_of_add_lt_two_mul {B : LinearMap.BilinForm K V} {N : Module.End K V}
@@ -648,12 +680,14 @@ theorem bilinForm_eq_zero_of_add_lt_two_mul {B : LinearMap.BilinForm K V} {N : M
     (iSup₂_le fun p₂ q₂ ↦ iSup_le fun h2 v hv ↦ hgen p₁ q₁ h1 u hu p₂ q₂ h2 v hv :
       monodromyConvolutionSubmodule N w ℓ ≤ LinearMap.ker (B u)) hy :
     monodromyConvolutionSubmodule N w k ≤ LinearMap.ker (B.flip y)) hx
+
 /-- `W_{2w - 1 - k}` is contained in the `B`-orthogonal complement of `W_k`. -/
 theorem monodromyWeightFiltration_le_orthogonal {B : LinearMap.BilinForm K V} {N : Module.End K V}
     (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) (w k : ℤ) :
     monodromyWeightFiltration N hN w (2 * w - 1 - k) ≤
       B.orthogonal (monodromyWeightFiltration N hN w k) := fun _ hy _ hx ↦
   bilinForm_eq_zero_of_add_lt_two_mul hN hskew w (by omega) hx hy
+
 /-- Induced bilinear pairing `Gr_k^W × Gr_{2w - k}^W → K` from an `N`-skew-adjoint form `B`. -/
 @[expose] noncomputable def monodromyGradedPairing (B : LinearMap.BilinForm K V)
     {N : Module.End K V} (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) (w k : ℤ) :
@@ -665,12 +699,14 @@ theorem monodromyWeightFiltration_le_orthogonal {B : LinearMap.BilinForm K V} {N
       bilinForm_eq_zero_of_add_lt_two_mul hN hskew w (by omega) x.2 hy))
     fun _ hx ↦ LinearMap.ext fun q ↦ Submodule.Quotient.induction_on _ q fun y ↦
       bilinForm_eq_zero_of_add_lt_two_mul hN hskew w (by omega) hx y.2
+
 /-- Evaluation of `monodromyGradedPairing` on quotient classes. -/
 theorem monodromyGradedPairing_mk (B : LinearMap.BilinForm K V) {N : Module.End K V}
     (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) (w k : ℤ)
     (x : monodromyWeightFiltration N hN w k) (y : monodromyWeightFiltration N hN w (2 * w - k)) :
     monodromyGradedPairing B hN hskew w k (Submodule.Quotient.mk x) (Submodule.Quotient.mk y) =
       B x.1 y.1 := by rfl
+
 /-- The induced bilinear form `Q_r(x, y) = B̄(x, N ^ r y)` on `Gr_{w + r}^W`. -/
 @[expose] noncomputable def monodromyPolarizedForm (B : LinearMap.BilinForm K V)
     {N : Module.End K V} (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) (w : ℤ) (r : ℕ) :
@@ -680,6 +716,7 @@ theorem monodromyGradedPairing_mk (B : LinearMap.BilinForm K V) {N : Module.End 
         (show w - (r : ℤ) = 2 * w - (w + (r : ℤ)) by omega)).toLinearMap ∘ₗ
       monodromyGradedMap (monodromyWeightFiltration N hN w) N
         (fun k _ hx ↦ monodromyWeightFiltration_map_mem N hN w k hx) w r)
+
 /-- Evaluation of `monodromyPolarizedForm` on quotient classes. -/
 theorem monodromyPolarizedForm_mk (B : LinearMap.BilinForm K V) {N : Module.End K V}
     (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) (w : ℤ) (r : ℕ)
@@ -689,6 +726,7 @@ theorem monodromyPolarizedForm_mk (B : LinearMap.BilinForm K V) {N : Module.End 
   simp only [monodromyPolarizedForm, LinearMap.compl₂_apply, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, monodromyGradedMap_mk, filtrationGradedCast_mk,
     monodromyGradedPairing_mk]
+
 /-- **Weight-`(w + r)` symmetry parity**: `Q_r` on `Gr_{w + r}^W` is `(-1)^(w + r)`-symmetric. -/
 theorem isWeightSymmetric_monodromyPolarizedForm {B : LinearMap.BilinForm K V}
     {N : Module.End K V} (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) {w : ℤ}
@@ -712,6 +750,7 @@ theorem isWeightSymmetric_monodromyPolarizedForm {B : LinearMap.BilinForm K V}
     · simp only [show ¬ Even (2 * a + 1) from fun ⟨k, hk⟩ ↦ by omega, show Even (2 * a + 1 +
         ((2 * t + 1 : ℕ) : ℤ)) from ⟨a + t + 1, by push_cast; ring⟩, hpo t, ↓reduceIte, neg_one_mul,
         neg_neg]
+
 /-- **Orthogonality of primitive classes and `im(N)` under `Q_r`**. -/
 theorem monodromyPolarizedForm_eq_zero_of_primitive_of_range {B : LinearMap.BilinForm K V}
     {N : Module.End K V} (hN : IsNilpotent N) (hskew : IsSkewAdjoint B N) (w : ℤ) (r : ℕ)
@@ -780,6 +819,7 @@ private theorem finrank_monodromyWeightFiltration_sum {N : Module.End F V} (hN :
     rw [Int.toNat_of_nonneg (by omega), add_sub_cancel] at h; exact h.symm.trans hbase
   · have h := hconst (k - (w + (d : ℤ))).toNat (w + (d : ℤ))
     rw [Int.toNat_of_nonneg (by omega), add_sub_cancel] at h; exact h.trans hbase
+
 /-- **Exact orthogonal complement theorem**: `B.orthogonal (W_k) = W_{2w - 1 - k}`. -/
 theorem orthogonal_monodromyWeightFiltration {B : LinearMap.BilinForm F V} {N : Module.End F V}
     (hN : IsNilpotent N) (hB : B.Nondegenerate) (hskew : IsSkewAdjoint B N) (w k : ℤ) :
@@ -789,6 +829,7 @@ theorem orthogonal_monodromyWeightFiltration {B : LinearMap.BilinForm F V} {N : 
     ?_).symm
   have h1 := LinearMap.BilinForm.finrank_orthogonal hB (monodromyWeightFiltration N hN w k)
   have h2 := finrank_monodromyWeightFiltration_sum hN w k; omega
+
 /-- **Nondegeneracy of the graded pairing** `Gr_k^W × Gr_{2w - k}^W → F`. -/
 theorem monodromyGradedPairing_nondegenerate {B : LinearMap.BilinForm F V} {N : Module.End F V}
     (hN : IsNilpotent N) (hB : B.Nondegenerate) {w : ℤ} (hsym : IsWeightSymmetric B w)
@@ -803,6 +844,7 @@ theorem monodromyGradedPairing_nondegenerate {B : LinearMap.BilinForm F V} {N : 
     rw [hsym x.1 y, hxy]; split_ifs <;> simp
   rw [orthogonal_monodromyWeightFiltration hN hB hskew w (2 * w - k)] at hmem_orth
   rwa [show 2 * w - 1 - (2 * w - k) = k - 1 by omega] at hmem_orth
+
 /-- **Nondegeneracy of `monodromyPolarizedForm` on `Gr_{w + r}^W`**. -/
 theorem monodromyPolarizedForm_nondegenerate {B : LinearMap.BilinForm F V} {N : Module.End F V}
     (hN : IsNilpotent N) (hB : B.Nondegenerate) {w : ℤ} (hsym : IsWeightSymmetric B w)
@@ -818,6 +860,7 @@ theorem monodromyPolarizedForm_nondegenerate {B : LinearMap.BilinForm F V} {N : 
     LinearEquiv.coe_toLinearMap] at hval
   change monodromyGradedPairing B hN hskew w (w + (r : ℤ)) q (ecast _) = 0 at hval
   rwa [hy, LinearEquiv.apply_symm_apply] at hval
+
 /-- **Nondegeneracy of the polarized form restricted to primitive classes `P_{w + r}`**. -/
 theorem monodromyPolarizedForm_primitive_nondegenerate {B : LinearMap.BilinForm F V}
     {N : Module.End F V} (hN : IsNilpotent N) (hB : B.Nondegenerate) {w : ℤ}
@@ -853,8 +896,10 @@ variable {R : Type u} {V : Type v} [Ring R] [AddCommGroup V] [Module R V]
 /-- Standard `sl₂`-commutation relations `[Y, N] = -2 • N`, `[Y, N⁺] = 2 • N⁺`, `[N⁺, N] = Y`. -/
 @[expose] def IsSl2Triple (t : EndTriple R V) : Prop :=
   ⁅t.Y, t.N⁆ = (-2 : ℤ) • t.N ∧ ⁅t.Y, t.Nplus⁆ = (2 : ℤ) • t.Nplus ∧ ⁅t.Nplus, t.N⁆ = t.Y
+
 /-- Dual triple `(N⁺, -Y, N)`. -/
 @[expose] def EndTriple.dual (t : EndTriple R V) : EndTriple R V := ⟨t.Nplus, -t.Y, t.N⟩
+
 /-- The dual of an `sl₂`-triple is again an `sl₂`-triple. -/
 theorem IsSl2Triple.dual {t : EndTriple R V} (ht : IsSl2Triple t) : IsSl2Triple t.dual := by
   rcases ht with ⟨h1, h2, h3⟩
@@ -867,18 +912,22 @@ theorem IsSl2Triple.dual {t : EndTriple R V} (ht : IsSl2Triple t) : IsSl2Triple 
        change _ = -(t.Y * t.N - _); abel,
     by change t.N * t.Nplus - t.Nplus * t.N = -t.Y; rw [← h3]; change _ = -(t.Nplus * t.N - _)
        abel⟩
+
 /-- Componentwise sum `(N₁ + N₂, Y₁ + Y₂, N₁⁺ + N₂⁺)` of two endomorphism triples. -/
 @[expose] def EndTriple.add (t₁ t₂ : EndTriple R V) : EndTriple R V :=
   ⟨t₁.N + t₂.N, t₁.Y + t₂.Y, t₁.Nplus + t₂.Nplus⟩
+
 /-- Pairwise commutation of two endomorphism triples. -/
 @[expose] def CommuteTriples (t₁ t₂ : EndTriple R V) : Prop :=
   Commute t₁.N t₂.N ∧ Commute t₁.N t₂.Y ∧ Commute t₁.N t₂.Nplus ∧
   Commute t₁.Y t₂.N ∧ Commute t₁.Y t₂.Y ∧ Commute t₁.Y t₂.Nplus ∧
   Commute t₁.Nplus t₂.N ∧ Commute t₁.Nplus t₂.Y ∧ Commute t₁.Nplus t₂.Nplus
+
 private theorem lie_add_add_of_commute {a₁ a₂ b₁ b₂ : Module.End R V}
     (h12 : Commute a₁ b₂) (h21 : Commute a₂ b₁) : ⁅a₁ + a₂, b₁ + b₂⁆ = ⁅a₁, b₁⁆ + ⁅a₂, b₂⁆ := by
   change (a₁ + a₂) * (b₁ + b₂) - (b₁ + b₂) * (a₁ + a₂) = (a₁ * b₁ - b₁ * a₁) + (a₂ * b₂ - b₂ * a₂)
   rw [mul_add, add_mul, add_mul, mul_add, add_mul, add_mul, h12.eq, h21.eq]; abel
+
 /-- The sum of two commuting `sl₂`-triples is an `sl₂`-triple. -/
 theorem IsSl2Triple.add_of_commute {t₁ t₂ : EndTriple R V} (h₁ : IsSl2Triple t₁)
     (h₂ : IsSl2Triple t₂) (hc : CommuteTriples t₁ t₂) : IsSl2Triple (t₁.add t₂) := by
@@ -887,6 +936,7 @@ theorem IsSl2Triple.add_of_commute {t₁ t₂ : EndTriple R V} (h₁ : IsSl2Trip
   exact ⟨by rw [EndTriple.add, lie_add_add_of_commute cYN cNY.symm, a1, b1, smul_add],
     by rw [EndTriple.add, lie_add_add_of_commute cYNp cNpY.symm, a2, b2, smul_add],
     by rw [EndTriple.add, lie_add_add_of_commute cNpN cNNp.symm, a3, b3]⟩
+
 /-- Iterated `sl₂` commutator formula: `[N⁺, N ^ (m + 1)] = (m + 1) • N ^ m * (Y - m • 1)`. -/
 theorem IsSl2Triple.lie_Nplus_pow_N {t : EndTriple R V} (ht : IsSl2Triple t) :
     ∀ m : ℕ, ⁅t.Nplus, t.N ^ (m + 1)⁆ =
@@ -919,23 +969,29 @@ variable {K : Type u} {V : Type v} [CommRing K] [AddCommGroup V] [Module K V]
 /-- The weight-`k` eigenspace `ker(Y - (k - w) • id)` of `Y` centered at `w`. -/
 @[expose] def weightEigenspace (Y : Module.End K V) (w k : ℤ) : Submodule K V :=
   Module.End.eigenspace Y ((k - w : ℤ) : K)
+
 /-- Membership criterion for `weightEigenspace`. -/
 theorem mem_weightEigenspace_iff {Y : Module.End K V} {w k : ℤ} {x : V} :
     x ∈ weightEigenspace Y w k ↔ Y x = ((k - w : ℤ) : K) • x := by
   rw [weightEigenspace, Module.End.mem_eigenspace_iff]
+
 /-- Predicate that `V` is spanned by the integer weight eigenspaces of `Y` centered at `w`. -/
 @[expose] def IsWeightSplit (Y : Module.End K V) (w : ℤ) : Prop := ⨆ k, weightEigenspace Y w k = ⊤
+
 /-- The increasing weight filtration `W_k(Y, w) = ⨆_{j ≤ k} V_j` determined by `Y`. -/
 @[expose] def sl2WeightFiltration (Y : Module.End K V) (w k : ℤ) : Submodule K V :=
   ⨆ (j : ℤ) (_ : j ≤ k), weightEigenspace Y w j
+
 /-- `weightEigenspace Y w k` is contained in `sl2WeightFiltration Y w k`. -/
 theorem weightEigenspace_le_sl2Weight (Y : Module.End K V) (w k : ℤ) :
     weightEigenspace Y w k ≤ sl2WeightFiltration Y w k :=
   le_iSup_of_le k (le_iSup_of_le le_rfl le_rfl)
+
 /-- `sl2WeightFiltration Y w` is monotone. -/
 theorem sl2WeightFiltration_monotone (Y : Module.End K V) (w : ℤ) :
     Monotone (sl2WeightFiltration Y w) := fun _ _ h ↦
   iSup_mono fun _ ↦ iSup_le fun hj ↦ le_iSup_of_le (hj.trans h) le_rfl
+
 /-- For an `sl₂`-triple, `N` maps `V_k` into `V_{k - 2}`. -/
 theorem IsSl2Triple.N_mem_weightEigenspace {t : EndTriple K V} (ht : IsSl2Triple t) {w k : ℤ}
     {x : V} (hx : x ∈ weightEigenspace t.Y w k) : t.N x ∈ weightEigenspace t.Y w (k - 2) := by
@@ -943,6 +999,7 @@ theorem IsSl2Triple.N_mem_weightEigenspace {t : EndTriple K V} (ht : IsSl2Triple
   have h1 : t.Y (t.N x) - t.N (t.Y x) = (-2 : ℤ) • t.N x := DFunLike.congr_fun ht.1 x
   rw [sub_eq_iff_eq_add'.mp h1, hx, map_smul, ← Int.cast_smul_eq_zsmul K, ← add_smul]
   congr 1; push_cast; ring
+
 /-- For an `sl₂`-triple, `N⁺` maps `V_k` into `V_{k + 2}`. -/
 theorem IsSl2Triple.Nplus_mem_weightEigenspace {t : EndTriple K V} (ht : IsSl2Triple t) {w k : ℤ}
     {x : V} (hx : x ∈ weightEigenspace t.Y w k) : t.Nplus x ∈ weightEigenspace t.Y w (k + 2) := by
@@ -950,11 +1007,13 @@ theorem IsSl2Triple.Nplus_mem_weightEigenspace {t : EndTriple K V} (ht : IsSl2Tr
   have h1 : t.Y (t.Nplus x) - t.Nplus (t.Y x) = (2 : ℤ) • t.Nplus x := DFunLike.congr_fun ht.2.1 x
   rw [sub_eq_iff_eq_add'.mp h1, hx, map_smul, ← Int.cast_smul_eq_zsmul K, ← add_smul]
   congr 1; push_cast; ring
+
 /-- **Trace vanishing for `sl₂`-triples**: `tr(Y) = 0`. -/
 theorem IsSl2Triple.trace_Y_eq_zero {t : EndTriple K V} (ht : IsSl2Triple t) :
     LinearMap.trace K V t.Y = 0 := by
   rw [← ht.2.2]; change LinearMap.trace K V (t.Nplus * t.N - t.N * t.Nplus) = 0
   rw [map_sub, LinearMap.trace_mul_comm, sub_self]
+
 private theorem pow_N_mem_weightEigenspace {t : EndTriple K V} (ht : IsSl2Triple t) (w : ℤ) :
     ∀ (r : ℕ) (k : ℤ) {x : V}, x ∈ weightEigenspace t.Y w k →
       (t.N ^ r) x ∈ weightEigenspace t.Y w (k - 2 * (r : ℤ))
@@ -962,15 +1021,18 @@ private theorem pow_N_mem_weightEigenspace {t : EndTriple K V} (ht : IsSl2Triple
   | r + 1, k, _, hx => by
     rw [pow_succ_l, show k - 2 * ((r + 1 : ℕ) : ℤ) = k - 2 * (r : ℤ) - 2 by push_cast; ring]
     exact ht.N_mem_weightEigenspace (pow_N_mem_weightEigenspace ht w r k hx)
+
 private theorem mem_weightEigenspace_dual {t : EndTriple K V} {w k : ℤ} {x : V} :
     x ∈ weightEigenspace t.dual.Y (-w) (-k) ↔ x ∈ weightEigenspace t.Y w k := by
   simp only [mem_weightEigenspace_iff]; change (-t.Y) x = _ ↔ _
   rw [LinearMap.neg_apply, neg_eq_iff_eq_neg, ← neg_smul]
   constructor <;> intro h <;> rw [h] <;> congr 1 <;> push_cast <;> ring
+
 private theorem isWeightSplit_dual {t : EndTriple K V} {w : ℤ} (hsplit : IsWeightSplit t.Y w) :
     IsWeightSplit t.dual.Y (-w) := by
   rw [IsWeightSplit, eq_top_iff, ← hsplit]
   exact iSup_le fun k ↦ le_iSup_of_le (-k) fun _ hx ↦ mem_weightEigenspace_dual.mpr hx
+
 private theorem sl2_pow_Nplus_eq_zero_of_pow_N {t : EndTriple K V} (ht : IsSl2Triple t) {w : ℤ}
     {r : ℕ} {v : V} (hv : v ∈ weightEigenspace t.Y w (w + (r : ℤ)))
     (hNr1 : (t.N ^ (r + 1)) v = 0) : (t.N ^ (r + 2)) (t.Nplus v) = 0 := by
@@ -994,15 +1056,18 @@ theorem bilinForm_eq_zero_of_mem_weightEigenspace {B : LinearMap.BilinForm K V} 
   rw [hx, hy, map_smul, LinearMap.smul_apply, map_smul, smul_eq_mul, smul_eq_mul, ← add_mul] at h0
   exact (mul_eq_zero.mp h0).resolve_left fun h ↦ by
     rw [← Int.cast_add, Int.cast_eq_zero] at h; omega
+
 /-- Independence of integer weight eigenspaces in characteristic zero. -/
 theorem iSupIndep_weightEigenspace (Y : Module.End K V) (w : ℤ) :
     iSupIndep (weightEigenspace Y w) :=
   Y.eigenspaces_iSupIndep.comp fun a b hab ↦ by
     have : (a - w : ℤ) = b - w := Int.cast_injective hab; omega
+
 /-- Internal direct sum decomposition `V = ⨁ k : ℤ, V_k` for a weight-split operator. -/
 theorem isInternal_weightEigenspace {Y : Module.End K V} {w : ℤ} (hsplit : IsWeightSplit Y w) :
     DirectSum.IsInternal (weightEigenspace Y w) :=
   DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top (iSupIndep_weightEigenspace Y w) hsplit
+
 /-- Canonical isomorphism `V_k ≃ₗ[K] Gr_k^{W(Y, w)}`. -/
 @[expose] noncomputable def sl2GradedEquiv (Y : Module.End K V) (w k : ℤ) :
     weightEigenspace Y w k ≃ₗ[K] filtrationGraded (sl2WeightFiltration Y w) k :=
@@ -1031,10 +1096,12 @@ theorem isInternal_weightEigenspace {Y : Module.End K V} {w : ℤ} (hsplit : IsW
       refine ⟨⟨z, hz⟩, (Submodule.Quotient.eq _).mpr ?_⟩
       change z - x.1 ∈ sl2WeightFiltration Y w (k - 1)
       rw [show z - x.1 = -y by rw [← hxyz]; abel]; exact Submodule.neg_mem _ hy⟩
+
 /-- Action of `sl2GradedEquiv` on an eigenvector `x ∈ V_k`. -/
 theorem sl2GradedEquiv_apply (Y : Module.End K V) (w k : ℤ) (x : weightEigenspace Y w k) :
     sl2GradedEquiv Y w k x =
       Submodule.Quotient.mk ⟨x.1, weightEigenspace_le_sl2Weight Y w k x.2⟩ := by rfl
+
 private theorem sl2_descend_of_Nplus_eq_zero {t : EndTriple K V} (ht : IsSl2Triple t) {w : ℤ}
     {r m : ℕ} {v : V} (hv : v ∈ weightEigenspace t.Y w (w + (r : ℤ))) (hNp0 : t.Nplus v = 0)
     (hmr : m ≠ r) (hNm1 : (t.N ^ (m + 1)) v = 0) : (t.N ^ m) v = 0 := by
@@ -1066,6 +1133,7 @@ private theorem exists_weight_bounds (Y : Module.End K V) (w : ℤ) :
   by_contra hne; have hmem : k ∈ S := hfin.mem_toFinset.mpr hne; have hS : S.Nonempty := ⟨k, hmem⟩
   have hmin := S.min'_le k hmem; have hmax := S.le_max' k hmem
   rcases hk with h1 | h2 <;> simp only [hS, ↓reduceDIte] at * <;> omega
+
 /-- On a finite-dimensional weight-split space, `t.N` is automatically nilpotent. -/
 theorem IsSl2Triple.isNilpotent_N {t : EndTriple K V} (ht : IsSl2Triple t) {w : ℤ}
     (hsplit : IsWeightSplit t.Y w) : IsNilpotent t.N := by
@@ -1077,6 +1145,7 @@ theorem IsSl2Triple.isNilpotent_N {t : EndTriple K V} (ht : IsSl2Triple t) {w : 
   · have hmem := pow_N_mem_weightEigenspace ht w ((b - a).toNat + 1) k hx
     rw [hvan _ (Or.inl (by omega))] at hmem
     exact LinearMap.mem_ker.mpr ((Submodule.mem_bot K).mp hmem)
+
 private theorem sl2_N_pow_injective_on_weight {t : EndTriple K V} (ht : IsSl2Triple t) {w : ℤ}
     (hsplit : IsWeightSplit t.Y w) :
     ∀ (r : ℕ) {v : V}, v ∈ weightEigenspace t.Y w (w + (r : ℤ)) → (t.N ^ r) v = 0 → v = 0 := by
@@ -1101,6 +1170,7 @@ private theorem sl2_N_pow_injective_on_weight {t : EndTriple K V} (ht : IsSl2Tri
           exact ihm (by omega) (sl2_descend_of_Nplus_eq_zero ht hv hNp0 (by omega) hNm1)
       exact hdesc r le_rfl hNr
   exact fun r {v} hv hNr ↦ hmain s₀ r v hv hNr (by rw [hs₀']; rfl)
+
 /-- **The `sl₂` Weight-Splitting Theorem**: `sl2WeightFiltration t.Y w = W(t.N, w)`. -/
 theorem sl2WeightFiltration_eq_monodromyWeightFiltration {t : EndTriple K V} (ht : IsSl2Triple t)
     {w : ℤ} (hsplit : IsWeightSplit t.Y w) (hN : IsNilpotent t.N := ht.isNilpotent_N hsplit) :
@@ -1148,6 +1218,7 @@ theorem sl2WeightFiltration_eq_monodromyWeightFiltration {t : EndTriple K V} (ht
     rw [hcomm]; exact (sl2GradedEquiv t.Y w (w - (r : ℤ))).bijective.comp
       (hf_bij.comp (sl2GradedEquiv t.Y w (w + (r : ℤ))).symm.bijective)
   exact his.eq_monodromyWeightFiltration hN
+
 /-- **Primitive = Highest Weight**: `v ∈ V_{w + r}` represents a class in `P_{w + r}` iff
 `N⁺ v = 0`. -/
 theorem sl2GradedEquiv_primitive_iff {t : EndTriple K V} (ht : IsSl2Triple t) {w : ℤ}
@@ -1196,13 +1267,16 @@ section GroundRealizations
       fun _ _ ↦ by ext i; fin_cases i <;> simp⟩,
    ⟨⟨fun x ↦ ![0, x 0], fun _ _ ↦ by ext i; fin_cases i <;> simp⟩,
       fun _ _ ↦ by ext i; fin_cases i <;> simp⟩⟩
+
 /-- Standard symplectic polarization form `Q(x, y) = x₁ y₀ - x₀ y₁` on `ℚ^2`. -/
 @[expose] def jordan2SymplecticForm : LinearMap.BilinForm ℚ (Fin 2 → ℚ) :=
   LinearMap.mk₂ ℚ (fun x y : Fin 2 → ℚ ↦ x 1 * y 0 - x 0 * y 1) (fun _ _ _ ↦ by simp; ring)
     (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring)
+
 /-- `jordan2Triple.N ^ 2 = 0`. -/
 theorem jordan2N_sq : jordan2Triple.N ^ 2 = 0 := by
   ext x i; fin_cases i <;> simp [jordan2Triple, sq]
+
 /-- Ground realization 1: exact monodromy filtration `W_{-1} = ⊥ ⊂ W_0 = im N ⊂ W_2 = ⊤`,
 `sl₂` weight splitting, and symplectic polarization compatibility for `jordan2Triple` at `w = 1`. -/
 theorem jordan2_monodromy_and_polarization :
@@ -1245,6 +1319,7 @@ theorem jordan2_monodromy_and_polarization :
   have h0 : x 1 = 0 := by simpa [jordan2SymplecticForm] using hx ![1, 0]
   have h1 : x 0 = 0 := by simpa [jordan2SymplecticForm] using hx ![0, 1]
   ext i; fin_cases i <;> first | exact h1 | exact h0
+
 /-- Explicit `sl₂`-triple `(N, Y, N⁺)` for the rank-`3` Type III K3 degeneration on `ℚ^3`. -/
 @[expose] def jordan3Triple : EndTriple ℚ (Fin 3 → ℚ) :=
   ⟨⟨⟨fun x ↦ ![x 1, x 2, 0], fun _ _ ↦ by ext i; fin_cases i <;> simp⟩,
@@ -1253,14 +1328,17 @@ theorem jordan2_monodromy_and_polarization :
       fun _ _ ↦ by ext i; fin_cases i <;> simp <;> ring⟩,
    ⟨⟨fun x ↦ ![0, 2 * x 0, 2 * x 1], fun _ _ ↦ by ext i; fin_cases i <;> simp <;> ring⟩,
       fun _ _ ↦ by ext i; fin_cases i <;> simp <;> ring⟩⟩
+
 /-- Symmetric polarization form `Q(x, y) = x₀ y₂ - x₁ y₁ + x₂ y₀` on `ℚ^3` (weight `2`). -/
 @[expose] def jordan3SymmetricForm : LinearMap.BilinForm ℚ (Fin 3 → ℚ) :=
   LinearMap.mk₂ ℚ (fun x y : Fin 3 → ℚ ↦ x 0 * y 2 - x 1 * y 1 + x 2 * y 0)
     (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring)
     (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring)
+
 /-- `jordan3Triple.N ^ 3 = 0`. -/
 theorem jordan3N_cube : jordan3Triple.N ^ 3 = 0 := by
   ext x i; fin_cases i <;> simp [jordan3Triple, pow_succ]
+
 /-- Ground realization 2: `jordan3Triple` is a weight-split `sl₂`-triple at `w = 2` compatible with
 `jordan3SymmetricForm`, with exact monodromy filtration and top pairing `Q(e₂, N²e₂) = 1`. -/
 theorem jordan3_monodromy_and_polarization :
@@ -1302,6 +1380,7 @@ theorem jordan3_monodromy_and_polarization :
   have h1 : x 1 = 0 := by simpa [jordan3SymmetricForm] using hx ![0, 1, 0]
   have h2 : x 0 = 0 := by simpa [jordan3SymmetricForm] using hx ![0, 0, 1]
   ext i; fin_cases i <;> first | exact h2 | exact h1 | exact h0
+
 /-- Sharpness 1 (nilpotency necessity): `id` on `ℚ^2` admits no monodromy weight filtration. -/
 theorem not_exists_monodromyWeightFiltration_id (w : ℤ) :
     ¬ ∃ W : ℤ → Submodule ℚ (Fin 2 → ℚ),
@@ -1310,6 +1389,7 @@ theorem not_exists_monodromyWeightFiltration_id (w : ℤ) :
   have h1 : ((1 : Module.End ℚ (Fin 2 → ℚ)) ^ d) ![1, 0] 0 = 0 := by
     rw [show (1 : Module.End ℚ (Fin 2 → ℚ)) = LinearMap.id from rfl, hd]; rfl
   simp at h1
+
 /-- Sharpness 2 (skew-adjointness necessity): the symmetric nondegenerate dot-product form on `ℚ^2`
 (weight `0`) fails `IsSkewAdjoint` and fails `W_{-1} ⊥ W_0` for `jordan2Triple.N` at `w = 0`. -/
 theorem not_orthogonal_monodromy_of_dotProduct :
@@ -1335,6 +1415,7 @@ theorem not_orthogonal_monodromy_of_dotProduct :
     have h0 := horth ![1, 0] he0 ![1, 0]
       (monodromyWeightFiltration_monotone jordan2Triple.N hN 0 (by omega : (-1 : ℤ) ≤ 0) he0)
     simp [B] at h0
+
 /-- Sharpness 3 (center uniqueness): the center-`0` monodromy filtration of `jordan2Triple.N` fails
 to be a monodromy weight filtration at center `1`. -/
 theorem not_isMonodromyWeightFiltration_jordan2_shifted :

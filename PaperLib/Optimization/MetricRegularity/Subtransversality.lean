@@ -510,28 +510,36 @@ noncomputable def eExcess (S Q : Set X) : ℝ≥0∞ := ⨆ y ∈ S, Metric.infE
 
 /-- Definitional unfolding of `VariationalAnalysis.eExcess`. -/
 theorem eExcess_def (S Q : Set X) : eExcess S Q = ⨆ y ∈ S, Metric.infEDist y Q := rfl
+
 /-- The extended directed Hausdorff excess from the empty set vanishes. -/
 @[simp] theorem eExcess_empty_left (Q : Set X) : eExcess (∅ : Set X) Q = 0 := by simp [eExcess_def]
+
 /-- The extended directed Hausdorff excess from any nonempty set to the empty set is `⊤`. -/
 theorem eExcess_of_nonempty_empty_right {S : Set X} (hS : S.Nonempty) :
     eExcess S (∅ : Set X) = ⊤ := by
   obtain ⟨y, hy⟩ := hS; rw [eExcess_def, eq_top_iff]; exact le_iSup₂_of_le y hy (by simp)
+
 /-- Pointwise `Metric.infEDist` at any `y ∈ S` is bounded above by `eExcess S Q`. -/
 theorem infEDist_le_eExcess {S Q : Set X} {y : X} (hy : y ∈ S) :
     Metric.infEDist y Q ≤ eExcess S Q := le_biSup (fun z ↦ Metric.infEDist z Q) hy
+
 /-- Upper-bound characterization of `VariationalAnalysis.eExcess`. -/
 theorem eExcess_le_iff {S Q : Set X} {r : ℝ≥0∞} :
     eExcess S Q ≤ r ↔ ∀ y ∈ S, Metric.infEDist y Q ≤ r := iSup₂_le_iff
+
 /-- Monotonicity of `VariationalAnalysis.eExcess` in the source set. -/
 @[gcongr] theorem eExcess_mono_left {S₁ S₂ Q : Set X} (h : S₁ ⊆ S₂) : eExcess S₁ Q ≤ eExcess S₂ Q :=
   eExcess_le_iff.mpr fun _ hy ↦ infEDist_le_eExcess (h hy)
+
 /-- Antitonicity of `VariationalAnalysis.eExcess` in the target set. -/
 @[gcongr] theorem eExcess_antitone_right {S Q₁ Q₂ : Set X} (h : Q₁ ⊆ Q₂) :
     eExcess S Q₂ ≤ eExcess S Q₁ :=
   eExcess_le_iff.mpr fun _ hy ↦ (Metric.infEDist_anti h).trans (infEDist_le_eExcess hy)
+
 /-- Replacing the target set by its closure preserves `VariationalAnalysis.eExcess`. -/
 @[simp] theorem eExcess_closure_right (S Q : Set X) : eExcess S (closure Q) = eExcess S Q := by
   simp [eExcess_def, Metric.infEDist_closure]
+
 /-- For a closed target `Q`, `eExcess S Q = 0` holds if and only if `S ⊆ Q`. -/
 theorem eExcess_eq_zero_iff_subset {S Q : Set X} (hQ : IsClosed Q) : eExcess S Q = 0 ↔ S ⊆ Q := by
   rw [← nonpos_iff_eq_zero, eExcess_le_iff]

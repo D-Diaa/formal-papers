@@ -628,16 +628,19 @@ private def sharpPosDegLinearMap {X Y : PosDegBoolDG} (n : ℤ) :
   | ⟨true⟩, ⟨true⟩ => LinearMap.id
   | ⟨true⟩, ⟨false⟩ => LinearMap.id
   | ⟨false⟩, ⟨true⟩ => 0
+
 private lemma sharpPosDegLinearMap_d {X Y : PosDegBoolDG} (n : ℤ) (f : DGHom ℤ n X Y) :
     sharpPosDegLinearMap (n + 1) (dgDifferential ℤ n f) =
       dgDifferential ℤ n (sharpPosDegLinearMap n f) := by
   rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;>
     [rfl; simp [sharpPosDegLinearMap]; rfl; rfl]
+
 private lemma sharpPosDegLinearMap_id (X : PosDegBoolDG) :
     sharpPosDegLinearMap 0 (dgId ℤ X) = dgId ℤ (⟨X.val⟩ : DiscreteBoolDG) := by
   rcases X with ⟨_ | _⟩ <;>
     rw [(posDegBoolDGData ℤ).dgId_toDGCategory, (discreteBoolDGData ℤ).dgId_toDGCategory] <;>
     rfl
+
 private lemma posDeg_comp_eq_zero {X Y Z : PosDegBoolDG} {p q n : ℤ}
     (f : DGHom ℤ p X Y) (g : DGHom ℤ q Y Z) (h : p + q = n)
     (hc : (X = ⟨false⟩ ∧ Y = ⟨true⟩ ∧ Z = ⟨false⟩) ∨
@@ -647,6 +650,7 @@ private lemma posDeg_comp_eq_zero {X Y Z : PosDegBoolDG} {p q n : ℤ}
   rcases hc with (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩)
   · rfl
   · rcases Z with ⟨_ | _⟩ <;> rfl
+
 private lemma discreteBool_comp_eq_zero {X Y Z : DiscreteBoolDG} {p q n : ℤ}
     (f : DGHom ℤ p X Y) (g : DGHom ℤ q Y Z) (h : p + q = n) (hc : X ≠ Y ∨ Y ≠ Z) :
     dgComp ℤ f g h = 0 := by
@@ -660,6 +664,7 @@ private lemma discreteBool_comp_eq_zero {X Y Z : DiscreteBoolDG} {p q n : ℤ}
   · rfl
   · rfl
   · exact hc.elim (fun h1 ↦ (h1 rfl).elim) (fun h2 ↦ (h2 rfl).elim)
+
 private lemma sharpPosDegLinearMap_comp {X Y Z : PosDegBoolDG} {p q n : ℤ}
     (f : DGHom ℤ p X Y) (g : DGHom ℤ q Y Z) (h : p + q = n) :
     sharpPosDegLinearMap n (dgComp ℤ f g h) =
@@ -700,6 +705,7 @@ def sharpPosDegFunctor :
 @[simp, grind =] theorem sharpPosDegFunctor_obj (X : PosDegBoolDG) :
     sharpPosDegFunctor.obj X = ⟨X.val⟩ :=
   EnrichedFunctor.ofDGMap_obj _ _ _ _ _ X
+
 private def sharpPosDegInvMap {X Y : DiscreteBoolDG} (n : ℤ) :
     DGHom ℤ n X Y →ₗ[ℤ] DGHom ℤ n (⟨X.val⟩ : PosDegBoolDG) ⟨Y.val⟩ :=
   match X, Y with
@@ -707,16 +713,19 @@ private def sharpPosDegInvMap {X Y : DiscreteBoolDG} (n : ℤ) :
   | ⟨true⟩, ⟨true⟩ => LinearMap.id
   | ⟨true⟩, ⟨false⟩ => LinearMap.id
   | ⟨false⟩, ⟨true⟩ => 0
+
 private lemma sharpPosDegInvMap_d {X Y : DiscreteBoolDG} (n : ℤ) (f : DGHom ℤ n X Y) :
     sharpPosDegInvMap (n + 1) (dgDifferential ℤ n f) =
       dgDifferential ℤ n (sharpPosDegInvMap n f) := by
   rcases X with ⟨_ | _⟩ <;> rcases Y with ⟨_ | _⟩ <;>
     [rfl; simp [sharpPosDegInvMap]; rfl; rfl]
+
 private lemma sharpPosDegInvMap_id (X : DiscreteBoolDG) :
     sharpPosDegInvMap 0 (dgId ℤ X) = dgId ℤ (⟨X.val⟩ : PosDegBoolDG) := by
   rcases X with ⟨_ | _⟩ <;>
     rw [(discreteBoolDGData ℤ).dgId_toDGCategory, (posDegBoolDGData ℤ).dgId_toDGCategory] <;>
     rfl
+
 private lemma sharpPosDegInvMap_comp {X Y Z : DiscreteBoolDG} {p q n : ℤ}
     (f : DGHom ℤ p X Y) (g : DGHom ℤ q Y Z) (h : p + q = n) :
     sharpPosDegInvMap n (dgComp ℤ f g h) =
@@ -738,10 +747,12 @@ private lemma sharpPosDegInvMap_comp {X Y Z : DiscreteBoolDG} {p q n : ℤ}
     rfl
   · rw [(discreteBoolDGData ℤ).dgComp_toDGCategory, (posDegBoolDGData ℤ).dgComp_toDGCategory]
     rfl
+
 private def sharpPosDegInverseDG :
     EnrichedFunctor (CochainComplex (ModuleCat.{0} ℤ) ℤ) DiscreteBoolDG PosDegBoolDG :=
   EnrichedFunctor.ofDGMap (fun X ↦ ⟨X.val⟩) (fun {_ _} n ↦ sharpPosDegInvMap n)
     sharpPosDegInvMap_d sharpPosDegInvMap_id sharpPosDegInvMap_comp
+
 private lemma subsingleton_dgHom_neg_discreteBoolDG (X Y : DiscreteBoolDG) (d : ℤ) (hd : d < 0) :
     Subsingleton (DGHom ℤ d X Y) := by
   change Subsingleton (((discreteBoolDGData ℤ).hom X Y).X d)
@@ -751,6 +762,7 @@ private lemma subsingleton_dgHom_neg_discreteBoolDG (X Y : DiscreteBoolDG) (d : 
   · infer_instance
   · infer_instance
   · exact subsingleton_singleComplex_of_ne (R := ℤ) (k := 0) (by omega)
+
 private lemma subsingleton_dgHom_zero_offdiag_posDegBoolDG {X Y : PosDegBoolDG} (h : X ≠ Y) :
     Subsingleton (DGHom ℤ 0 X Y) := by
   change Subsingleton ((dgHomComplex ℤ X Y).X 0)
@@ -760,6 +772,7 @@ private lemma subsingleton_dgHom_zero_offdiag_posDegBoolDG {X Y : PosDegBoolDG} 
   · exact subsingleton_singleComplex_of_ne (R := ℤ) (k := 1) (by decide)
   · infer_instance
   · exact absurd rfl h
+
 private lemma subsingleton_dgHom_zero_offdiag_discreteBoolDG {X Y : DiscreteBoolDG} (h : X ≠ Y) :
     Subsingleton (DGHom ℤ 0 X Y) := by
   change Subsingleton (((discreteBoolDGData ℤ).hom X Y).X 0)
@@ -769,12 +782,15 @@ private lemma subsingleton_dgHom_zero_offdiag_discreteBoolDG {X Y : DiscreteBool
   · infer_instance
   · infer_instance
   · exact absurd rfl h
+
 private lemma sharpPosDegFunctor_dgMap {A B : PosDegBoolDG} (n : ℤ) (z : DGHom ℤ n A B) :
     sharpPosDegFunctor.dgMap n z = sharpPosDegLinearMap n z :=
   EnrichedFunctor.dgMap_ofDGMap _ _ _ _ _ n z
+
 private lemma sharpPosDegInverseDG_dgMap {A B : DiscreteBoolDG} (n : ℤ) (z : DGHom ℤ n A B) :
     sharpPosDegInverseDG.dgMap n z = sharpPosDegInvMap n z :=
   EnrichedFunctor.dgMap_ofDGMap _ _ _ _ _ n z
+
 private lemma sharpPosDegForget_comp_inverse :
     sharpPosDegFunctor.forget ⋙ sharpPosDegInverseDG.forget = 𝟭 _ := by
   refine CategoryTheory.Functor.hext (fun _ ↦ rfl) fun X Y f ↦ heq_of_eq ?_
@@ -790,6 +806,7 @@ private lemma sharpPosDegForget_comp_inverse :
     exact (sharpPosDegInverseDG_dgMap 0 _).trans
       ((congrArg (sharpPosDegInvMap 0) (sharpPosDegFunctor_dgMap 0 _)).trans (hinv _))
   · exact @Subsingleton.elim _ (subsingleton_dgHom_zero_offdiag_posDegBoolDG hXY) _ _
+
 private lemma sharpPosDegInverse_comp_forget :
     sharpPosDegInverseDG.forget ⋙ sharpPosDegFunctor.forget = 𝟭 _ := by
   refine CategoryTheory.Functor.hext (fun _ ↦ rfl) fun X Y f ↦ heq_of_eq ?_
@@ -814,6 +831,7 @@ private lemma nerveMap_comp_eq {C₁ C₂ C₃ : Type w₁}
     nerveMap G₁ ≫ nerveMap G₂ = nerveMap (G₁ ⋙ G₂) := by
   ext ⟨Δ⟩ X; induction Δ using SimplexCategory.rec with | _ n =>
   exact CategoryTheory.Functor.hext (fun _ ↦ rfl) fun _ _ _ ↦ heq_of_eq rfl
+
 private lemma nerveMap_id_eq (C₁ : Type w₁) [Category.{w₂} C₁] :
     nerveMap (𝟭 C₁) = 𝟙 (nerve C₁) := by
   ext ⟨Δ⟩ X; induction Δ using SimplexCategory.rec with | _ n =>
@@ -896,6 +914,7 @@ theorem sharpQuasiEquivFunctor_def :
     sharpQuasiEquivFunctor =
       DGFullSubcategory.inclusion (R := ℤ) (P := fun X : CodiscreteBoolDG ↦ X = ⟨false⟩) := by
   rw [sharpQuasiEquivFunctor]
+
 /-- Object action of `TauCeti.dgNerve.sharpQuasiEquivFunctor`. -/
 @[simp, grind =] theorem sharpQuasiEquivFunctor_obj
     (X : DGFullSubcategory (fun Y : CodiscreteBoolDG ↦ Y = ⟨false⟩)) :

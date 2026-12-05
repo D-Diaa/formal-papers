@@ -398,7 +398,9 @@ private lemma hilbert_row_weight_le (N s : ℕ) (hs : 1 ≤ s) :
 /-! ## Spectral Proof of the Montgomery–Vaughan Weighted Hilbert Inequality -/
 
 private noncomputable def hilbertLam {N : ℕ} (r : Fin N) : ℝ := Real.log (((r : ℕ) + 1 : ℕ) : ℝ)
+
 private noncomputable def hilbertDel {N : ℕ} (r : Fin N) : ℝ := 1 / (((r : ℕ) + 1 : ℕ) : ℝ)
+
 private noncomputable def hilbertSdel {N : ℕ} (r : Fin N) : ℝ :=
   1 / Real.sqrt (((r : ℕ) + 1 : ℕ) : ℝ)
 

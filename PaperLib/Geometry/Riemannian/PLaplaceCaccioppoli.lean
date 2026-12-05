@@ -67,6 +67,7 @@ section Constants
 
 /-- Uniform ellipticity constant `min 1 (p - 1)` of the linearized `p`-Laplace tensor `𝒜_w`. -/
 def pLaplaceEllipticity (p : ℝ) : ℝ := min 1 (p - 1)
+
 theorem pLaplaceEllipticity_def (p : ℝ) : pLaplaceEllipticity p = min 1 (p - 1) := rfl
 
 @[simp, grind =] theorem pLaplaceEllipticity_two : pLaplaceEllipticity 2 = 1 := by
@@ -92,6 +93,7 @@ theorem pLaplaceEllipticity_le_one (p : ℝ) : pLaplaceEllipticity p ≤ 1 := mi
 
 /-- Structural Sobolev prefactor `4 * pLaplaceEllipticity p / (2 * α₀ + p) ^ 2`. -/
 def pLaplaceMoserC3 (p α₀ : ℝ) : ℝ := 4 * pLaplaceEllipticity p / (2 * α₀ + p) ^ 2
+
 theorem pLaplaceMoserC3_def (p α₀ : ℝ) :
     pLaplaceMoserC3 p α₀ = 4 * pLaplaceEllipticity p / (2 * α₀ + p) ^ 2 := rfl
 
@@ -111,6 +113,7 @@ theorem pLaplaceMoserC3_le_pLaplaceEllipticity {p α₀ : ℝ} (hp : 1 < p) (hα
 `4 * (p + 1) ^ 2 / pLaplaceEllipticity p + 2 * pLaplaceEllipticity p`. -/
 def pLaplaceMoserC4 (p : ℝ) : ℝ :=
   4 * (p + 1) ^ 2 / pLaplaceEllipticity p + 2 * pLaplaceEllipticity p
+
 theorem pLaplaceMoserC4_def (p : ℝ) :
     pLaplaceMoserC4 p = 4 * (p + 1) ^ 2 / pLaplaceEllipticity p + 2 * pLaplaceEllipticity p := rfl
 
@@ -124,6 +127,7 @@ theorem pLaplaceMoserC4_pos {p : ℝ} (hp : 1 < p) : 0 < pLaplaceMoserC4 p := by
 
 /-- Curvature and zero-order Sobolev constant `((n : ℝ) - 1) / 2 + pLaplaceMoserC3 p α₀ / 2`. -/
 def pLaplaceMoserC5 (n : ℕ) (p α₀ : ℝ) : ℝ := ((n : ℝ) - 1) / 2 + pLaplaceMoserC3 p α₀ / 2
+
 theorem pLaplaceMoserC5_def (n : ℕ) (p α₀ : ℝ) :
     pLaplaceMoserC5 n p α₀ = ((n : ℝ) - 1) / 2 + pLaplaceMoserC3 p α₀ / 2 := rfl
 
@@ -137,6 +141,7 @@ theorem pLaplaceMoserC5_pos {n : ℕ} {p α₀ : ℝ} (hn : 2 ≤ n) (hp : 1 < p
 `max (saloffCosteExpConst n + 1) (max 2 (C₁ ^ 2 / (pLaplaceEllipticity p * β)))`. -/
 def pLaplaceMoserBaseCoeff (n : ℕ) (p β C₁ : ℝ) : ℝ :=
   max (saloffCosteExpConst n + 1) (max 2 (C₁ ^ 2 / (pLaplaceEllipticity p * β)))
+
 theorem pLaplaceMoserBaseCoeff_def (n : ℕ) (p β C₁ : ℝ) :
     pLaplaceMoserBaseCoeff n p β C₁ =
       max (saloffCosteExpConst n + 1) (max 2 (C₁ ^ 2 / (pLaplaceEllipticity p * β))) := rfl
@@ -153,6 +158,7 @@ theorem two_le_pLaplaceMoserBaseCoeff (n : ℕ) (p β C₁ : ℝ) :
 `pLaplaceMoserBaseCoeff n p β C₁ * (1 + Real.sqrt κ * R)`. -/
 def pLaplaceMoserBaseExp (n : ℕ) (p β C₁ κ R : ℝ) : ℝ :=
   pLaplaceMoserBaseCoeff n p β C₁ * (1 + Real.sqrt κ * R)
+
 theorem pLaplaceMoserBaseExp_def (n : ℕ) (p β C₁ κ R : ℝ) :
     pLaplaceMoserBaseExp n p β C₁ κ R =
       pLaplaceMoserBaseCoeff n p β C₁ * (1 + Real.sqrt κ * R) := rfl
@@ -411,8 +417,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
 local instance instManifoldOne_PC : IsManifold I 1 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instManifoldZeroAddOne_PC : IsManifold I (0 + 1) M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContMDiffRiemZero_PC :
     IsContMDiffRiemannianBundle I 0 E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.of_le (n := (∞ : ℕ∞ω)) (by simp)
@@ -514,10 +522,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
 local instance instManifoldOne_CB : IsManifold I 1 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instManifoldTwo_CB : IsManifold I 2 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContMDiffRiemOne_CB :
     IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiem_CB : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
     (F := E) (V := fun x : M ↦ TangentSpace I x)

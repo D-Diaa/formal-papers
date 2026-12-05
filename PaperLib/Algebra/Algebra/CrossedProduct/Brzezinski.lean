@@ -94,49 +94,61 @@ namespace BrzezinskiCrossedProduct
 
 section Helpers
 private def mulLeftA (a : A) : A ⊗[k] V →ₗ[k] A ⊗[k] V := (LinearMap.mulLeft k a).rTensor V
+
 private lemma mulLeftA_tmul (a a' : A) (v : V) :
     mulLeftA (k := k) (V := V) a (a' ⊗ₜ[k] v) = (a * a') ⊗ₜ[k] v := rfl
+
 private lemma mulLeftA_one : mulLeftA (k := k) (V := V) (1 : A) = LinearMap.id := by
   apply _root_.TensorProduct.ext'; intro a v; simp [mulLeftA_tmul]
+
 private lemma mulLeftA_mul (a₁ a₂ : A) (z : A ⊗[k] V) :
     mulLeftA (k := k) a₁ (mulLeftA (k := k) a₂ z) = mulLeftA (k := k) (a₁ * a₂) z := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul a v => simp [mulLeftA_tmul, mul_assoc]
   | add x y hx hy => simp [hx, hy]
+
 private lemma mul'_rTensor_assoc_symm_tmul (a : A) (z : A ⊗[k] V) :
     ((LinearMap.mul' k A).rTensor V ∘ₗ (_root_.TensorProduct.assoc k A A V).symm.toLinearMap)
       (a ⊗ₜ[k] z) = mulLeftA (k := k) a z := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul x v => rfl
   | add u w hu hw => simp [_root_.TensorProduct.tmul_add, map_add, hu, hw]
+
 private def twistRight (R : V ⊗[k] A →ₗ[k] A ⊗[k] V) (a' : A) : A ⊗[k] V →ₗ[k] A ⊗[k] V :=
   (LinearMap.mul' k A).rTensor V ∘ₗ (_root_.TensorProduct.assoc k A A V).symm.toLinearMap ∘ₗ
     R.lTensor A ∘ₗ (_root_.TensorProduct.assoc k A V A).toLinearMap ∘ₗ
     (_root_.TensorProduct.mk k (A ⊗[k] V) A).flip a'
+
 private def sigmaRight (σ : V ⊗[k] V →ₗ[k] A ⊗[k] V) (v' : V) : A ⊗[k] V →ₗ[k] A ⊗[k] V :=
   (LinearMap.mul' k A).rTensor V ∘ₗ (_root_.TensorProduct.assoc k A A V).symm.toLinearMap ∘ₗ
     σ.lTensor A ∘ₗ (_root_.TensorProduct.assoc k A V V).toLinearMap ∘ₗ
     (_root_.TensorProduct.mk k (A ⊗[k] V) V).flip v'
+
 private def leftActV (R : V ⊗[k] A →ₗ[k] A ⊗[k] V) (σ : V ⊗[k] V →ₗ[k] A ⊗[k] V) (v : V) :
     A ⊗[k] V →ₗ[k] A ⊗[k] V :=
   (LinearMap.mul' k A).rTensor V ∘ₗ (_root_.TensorProduct.assoc k A A V).symm.toLinearMap ∘ₗ
     σ.lTensor A ∘ₗ (_root_.TensorProduct.assoc k A V V).toLinearMap ∘ₗ R.rTensor V ∘ₗ
     (_root_.TensorProduct.assoc k V A V).symm.toLinearMap ∘ₗ
     _root_.TensorProduct.mk k V (A ⊗[k] V) v
+
 private lemma twistRight_tmul (R : V ⊗[k] A →ₗ[k] A ⊗[k] V) (a a' : A) (v : V) :
     twistRight R a' (a ⊗ₜ[k] v) = mulLeftA (k := k) a (R (v ⊗ₜ[k] a')) :=
   mul'_rTensor_assoc_symm_tmul a (R (v ⊗ₜ[k] a'))
+
 private lemma sigmaRight_tmul (σ : V ⊗[k] V →ₗ[k] A ⊗[k] V) (a : A) (v v' : V) :
     sigmaRight σ v' (a ⊗ₜ[k] v) = mulLeftA (k := k) a (σ (v ⊗ₜ[k] v')) :=
   mul'_rTensor_assoc_symm_tmul a (σ (v ⊗ₜ[k] v'))
+
 private lemma leftActV_tmul (R : V ⊗[k] A →ₗ[k] A ⊗[k] V) (σ : V ⊗[k] V →ₗ[k] A ⊗[k] V)
     (v : V) (a' : A) (v' : V) :
     leftActV R σ v (a' ⊗ₜ[k] v') = sigmaRight σ v' (R (v ⊗ₜ[k] a')) := rfl
+
 private lemma twistRight_mulLeftA (R : V ⊗[k] A →ₗ[k] A ⊗[k] V) (a a' : A) (z : A ⊗[k] V) :
     twistRight R a' (mulLeftA (k := k) a z) = mulLeftA (k := k) a (twistRight R a' z) := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul x v => simp [mulLeftA_tmul, twistRight_tmul, mulLeftA_mul]
   | add u w hu hw => simp [map_add, hu, hw]
+
 private lemma sigmaRight_mulLeftA (σ : V ⊗[k] V →ₗ[k] A ⊗[k] V) (a : A) (v' : V) (z : A ⊗[k] V) :
     sigmaRight σ v' (mulLeftA (k := k) a z) = mulLeftA (k := k) a (sigmaRight σ v' z) := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -173,11 +185,13 @@ private lemma mulMap_left_eq (z : A ⊗[k] V) (a' : A) (v' : V) :
   induction z using _root_.TensorProduct.inductionOn with
   | tmul a v => rw [mulMap_tmul_tmul, twistRight_tmul, sigmaRight_mulLeftA]; rfl
   | add x y hx hy => simp [_root_.TensorProduct.add_tmul, map_add, hx, hy]
+
 private lemma mulMap_right_eq (a : A) (v : V) (z : A ⊗[k] V) :
     mulMap R σ ((a ⊗ₜ[k] v) ⊗ₜ[k] z) = mulLeftA (k := k) a (leftActV R σ v z) := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul a' v' => rw [mulMap_tmul_tmul, leftActV_tmul]; rfl
   | add x y hx hy => simp [_root_.TensorProduct.tmul_add, map_add, hx, hy]
+
 private lemma leftActV_mulLeftA (h : IsBrzezinskiCrossedProduct k A V oneV R σ)
     (v : V) (a : A) (z : A ⊗[k] V) :
     leftActV R σ v (mulLeftA (k := k) a z) = mulMap R σ (R (v ⊗ₜ[k] a) ⊗ₜ[k] z) := by
@@ -187,6 +201,7 @@ private lemma leftActV_mulLeftA (h : IsBrzezinskiCrossedProduct k A V oneV R σ)
       (LinearMap.congr_fun h.comp_lTensor_mul (v ⊗ₜ[k] (a ⊗ₜ[k] d))).symm
     rw [mulLeftA_tmul, leftActV_tmul, mulMap_left_eq, hc]
   | add x y hx hy => simp [_root_.TensorProduct.tmul_add, map_add, hx, hy]
+
 private lemma sigmaRight_leftActV (h : IsBrzezinskiCrossedProduct k A V oneV R σ)
     (v v' : V) (u : A ⊗[k] V) :
     sigmaRight σ v' (leftActV R σ v u) = leftActV R σ v (sigmaRight σ v' u) := by
@@ -200,6 +215,7 @@ private lemma sigmaRight_leftActV (h : IsBrzezinskiCrossedProduct k A V oneV R �
       have hca : leftActV R σ t (σ (w ⊗ₜ[k] v')) = sigmaRight σ v' (σ (t ⊗ₜ[k] w)) :=
         LinearMap.congr_fun h.cocycle_assoc (t ⊗ₜ[k] (w ⊗ₜ[k] v'))
       rw [sigmaRight_tmul, sigmaRight_mulLeftA, mulMap_right_eq, hca]
+
 private lemma twistRight_sigmaRight (h : IsBrzezinskiCrossedProduct k A V oneV R σ)
     (a : A) (v : V) (w : A ⊗[k] V) :
     twistRight R a (sigmaRight σ v w) = mulMap R σ (w ⊗ₜ[k] R (v ⊗ₜ[k] a)) := by
@@ -209,12 +225,14 @@ private lemma twistRight_sigmaRight (h : IsBrzezinskiCrossedProduct k A V oneV R
     have hct : leftActV R σ t (R (v ⊗ₜ[k] a)) = twistRight R a (σ (t ⊗ₜ[k] v)) :=
       LinearMap.congr_fun h.cocycle_twist (t ⊗ₜ[k] (v ⊗ₜ[k] a))
     rw [sigmaRight_tmul, twistRight_mulLeftA, mulMap_right_eq, hct]
+
 private lemma sigmaRight_mulMap (h : IsBrzezinskiCrossedProduct k A V oneV R σ)
     (v' : V) (w₁ w₂ : A ⊗[k] V) :
     sigmaRight σ v' (mulMap R σ (w₁ ⊗ₜ[k] w₂)) = mulMap R σ (w₁ ⊗ₜ[k] sigmaRight σ v' w₂) := by
   induction w₁ using _root_.TensorProduct.inductionOn with
   | add x y hx hy => simp [_root_.TensorProduct.add_tmul, map_add, hx, hy]
   | tmul c t => rw [mulMap_right_eq, mulMap_right_eq, sigmaRight_mulLeftA, sigmaRight_leftActV h]
+
 private lemma mulMap_assoc (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (x y z : A ⊗[k] V) :
     mulMap R σ (mulMap R σ (x ⊗ₜ[k] y) ⊗ₜ[k] z) =
       mulMap R σ (x ⊗ₜ[k] mulMap R σ (y ⊗ₜ[k] z)) := by
@@ -233,11 +251,13 @@ private lemma mulMap_assoc (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (x y
           = mulLeftA a₁ (leftActV R σ v₁ (mulLeftA a₂ (sigmaRight σ v₃ (R (v₂ ⊗ₜ[k] a₃)))))
         rw [twistRight_mulLeftA, sigmaRight_mulLeftA, twistRight_sigmaRight h,
           leftActV_mulLeftA h, sigmaRight_mulMap h]
+
 private lemma sigmaRight_oneV (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (z : A ⊗[k] V) :
     sigmaRight σ oneV z = z := by
   induction z using _root_.TensorProduct.inductionOn with
   | tmul a v => rw [sigmaRight_tmul, h.sigma_tmul_one, mulLeftA_tmul, mul_one]
   | add x y hx hy => simp [map_add, hx, hy]
+
 private lemma mulMap_one_left (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (z : A ⊗[k] V) :
     mulMap R σ (((1 : A) ⊗ₜ[k] oneV) ⊗ₜ[k] z) = z := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -246,6 +266,7 @@ private lemma mulMap_one_left (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (
     change mulLeftA (1 : A) (sigmaRight σ v (a ⊗ₜ[k] oneV)) = a ⊗ₜ[k] v
     rw [sigmaRight_tmul, h.sigma_one_tmul, mulLeftA_tmul, mulLeftA_tmul, one_mul, mul_one]
   | add x y hx hy => simp [_root_.TensorProduct.tmul_add, map_add, hx, hy]
+
 private lemma mulMap_one_right (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (z : A ⊗[k] V) :
     mulMap R σ (z ⊗ₜ[k] ((1 : A) ⊗ₜ[k] oneV)) = z := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -292,6 +313,7 @@ instance instModule : Module k (BrzezinskiCrossedProduct h) where
 /-- Evaluation of `toTensorLinearEquiv`. -/
 @[simp, grind =] theorem toTensorLinearEquiv_apply (x : BrzezinskiCrossedProduct h) :
     toTensorLinearEquiv h x = x.toTensor := rfl
+
 /-- Inverse evaluation of `toTensorLinearEquiv`. -/
 @[simp, grind =] theorem toTensorLinearEquiv_symm_apply (z : A ⊗[k] V) :
     (toTensorLinearEquiv h).symm z = ⟨z⟩ := rfl
@@ -299,6 +321,7 @@ instance instModule : Module k (BrzezinskiCrossedProduct h) where
 /-- Pure tensor $a \otimes_{R, \sigma} v \in A \otimes_{R, \sigma} V$. -/
 @[expose] def tmul (h : IsBrzezinskiCrossedProduct k A V oneV R σ) (a : A) (v : V) :
     BrzezinskiCrossedProduct h := ⟨a ⊗ₜ[k] v⟩
+
 /-- Underlying tensor of `tmul h a v`. -/
 @[simp, grind =] theorem toTensor_tmul (a : A) (v : V) : (tmul h a v).toTensor = a ⊗ₜ[k] v := rfl
 
@@ -333,14 +356,18 @@ instance instSemiring : Semiring (BrzezinskiCrossedProduct h) where
 /-- Underlying tensor of a product in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_mul (x y : BrzezinskiCrossedProduct h) :
     (x * y).toTensor = mulMap R σ (x.toTensor ⊗ₜ[k] y.toTensor) := rfl
+
 /-- Underlying tensor of `1` in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_one :
     (1 : BrzezinskiCrossedProduct h).toTensor = (1 : A) ⊗ₜ[k] oneV := rfl
+
 /-- Underlying tensor of `0` in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_zero : (0 : BrzezinskiCrossedProduct h).toTensor = 0 := rfl
+
 /-- Underlying tensor of a sum in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_add (x y : BrzezinskiCrossedProduct h) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 /-- Underlying tensor of a scalar multiple in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_smul (c : k) (x : BrzezinskiCrossedProduct h) :
     (c • x).toTensor = c • x.toTensor := rfl
@@ -425,6 +452,7 @@ variable {S : Type*} [Semiring S] [_root_.Algebra k S]
 /-- Evaluation of `extractedR` on a pure tensor. -/
 @[simp, grind =] theorem extractedR_tmul (oneV : V) (e : S ≃ₗ[k] A ⊗[k] V) (v : V) (a : A) :
     extractedR oneV e (v ⊗ₜ[k] a) = e (e.symm ((1 : A) ⊗ₜ[k] v) * e.symm (a ⊗ₜ[k] oneV)) := rfl
+
 /-- Evaluation of `extractedSigma` on a pure tensor. -/
 @[simp, grind =] theorem extractedSigma_tmul (e : S ≃ₗ[k] A ⊗[k] V) (v v' : V) :
     extractedSigma e (v ⊗ₜ[k] v') = e (e.symm ((1 : A) ⊗ₜ[k] v) * e.symm ((1 : A) ⊗ₜ[k] v')) := rfl
@@ -439,9 +467,11 @@ private lemma e_mul_left_eq (a : A) (z : A ⊗[k] V) :
   induction z using _root_.TensorProduct.inductionOn with
   | tmul b v => exact he_left a b v
   | add x y hx hy => simp [map_add, mul_add, hx, hy]
+
 private lemma symm_tmul_eq_mul (a : A) (v : V) :
     e.symm (a ⊗ₜ[k] oneV) * e.symm ((1 : A) ⊗ₜ[k] v) = e.symm (a ⊗ₜ[k] v) :=
   e.injective (by rw [he_left a 1 v, mul_one, e.apply_symm_apply])
+
 private lemma twistRight_extractedR (a' : A) (z : A ⊗[k] V) :
     twistRight (extractedR oneV e) a' z = e (e.symm z * e.symm (a' ⊗ₜ[k] oneV)) := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -449,6 +479,7 @@ private lemma twistRight_extractedR (a' : A) (z : A ⊗[k] V) :
   | tmul a v =>
     rw [twistRight_tmul, ← e_mul_left_eq e he_left, extractedR_tmul, e.symm_apply_apply,
       ← mul_assoc, symm_tmul_eq_mul e he_left]
+
 private lemma sigmaRight_extractedSigma (v' : V) (z : A ⊗[k] V) :
     sigmaRight (extractedSigma e) v' z = e (e.symm z * e.symm ((1 : A) ⊗ₜ[k] v')) := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -456,6 +487,7 @@ private lemma sigmaRight_extractedSigma (v' : V) (z : A ⊗[k] V) :
   | tmul a v =>
     rw [sigmaRight_tmul, ← e_mul_left_eq e he_left, extractedSigma_tmul, e.symm_apply_apply,
       ← mul_assoc, symm_tmul_eq_mul e he_left]
+
 private lemma leftActV_extracted (v : V) (z : A ⊗[k] V) :
     leftActV (extractedR oneV e) (extractedSigma e) v z =
       e (e.symm ((1 : A) ⊗ₜ[k] v) * e.symm z) := by
@@ -574,6 +606,7 @@ instance instRing : Ring (BrzezinskiCrossedProduct h) :=
 /-- Underlying tensor of `-x` in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_neg (x : BrzezinskiCrossedProduct h) :
     (-x).toTensor = -x.toTensor := rfl
+
 /-- Underlying tensor of `x - y` in `BrzezinskiCrossedProduct h`. -/
 @[simp, grind =] theorem toTensor_sub (x y : BrzezinskiCrossedProduct h) :
     (x - y).toTensor = x.toTensor - y.toTensor := rfl
@@ -679,6 +712,7 @@ def TwistedTensorProduct.toBrzezinskiAlgEquiv {R : B ⊗[k] A →ₗ[k] A ⊗[k]
     {R : B ⊗[k] A →ₗ[k] A ⊗[k] B} (hR : _root_.Algebra.IsTwistingMap k A B R) (a : A) (b : B) :
     TwistedTensorProduct.toBrzezinskiAlgEquiv hR (_root_.Algebra.TwistedTensorProduct.tmul hR a b) =
       BrzezinskiCrossedProduct.tmul (IsTwistingMap.isBrzezinskiCrossedProduct hR) a b := rfl
+
 /-- Inverse evaluation of `TwistedTensorProduct.toBrzezinskiAlgEquiv` on a pure tensor. -/
 @[simp, grind =] theorem TwistedTensorProduct.toBrzezinskiAlgEquiv_symm_tmul
     {R : B ⊗[k] A →ₗ[k] A ⊗[k] B} (hR : _root_.Algebra.IsTwistingMap k A B R) (a : A) (b : B) :

@@ -888,6 +888,7 @@ theorem quinticCutoff_of_mem_Icc {ξ : ℝ} (h0 : 0 ≤ ξ) (h1 : ξ ≤ 1) :
   · rw [le_antisymm h1 (not_lt.mp hlt1)]; norm_num
 
 @[simp, grind =] theorem quinticCutoff_zero : quinticCutoff 0 = 1 := quinticCutoff_of_nonpos le_rfl
+
 @[simp, grind =] theorem quinticCutoff_one : quinticCutoff 1 = 0 := quinticCutoff_of_one_le le_rfl
 
 /-- `quinticCutoff` is nonnegative everywhere on `ℝ`. -/

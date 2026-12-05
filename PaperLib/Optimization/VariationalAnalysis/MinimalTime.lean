@@ -48,8 +48,10 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Global convex normal cone to `Ω : Set E` at `x : E` in `StrongDual ℝ E`. -/
 def dualNormalCone (Ω : Set E) (x : E) : Set (StrongDual ℝ E) :=
   {xStar | x ∈ Ω ∧ ∀ y ∈ Ω, xStar (y - x) ≤ 0}
+
 theorem dualNormalCone_def (Ω : Set E) (x : E) :
     dualNormalCone Ω x = {xStar | x ∈ Ω ∧ ∀ y ∈ Ω, xStar (y - x) ≤ 0} := rfl
+
 @[simp, grind =] theorem mem_dualNormalCone_iff {Ω : Set E} {x : E} {xStar : StrongDual ℝ E} :
     xStar ∈ dualNormalCone Ω x ↔ x ∈ Ω ∧ ∀ y ∈ Ω, xStar (y - x) ≤ 0 := Iff.rfl
 
@@ -99,21 +101,26 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Real-valued support function $\sigma_F(x^*) := \sup_{x \in F} \langle x^*, x \rangle$. -/
 noncomputable def realSupportFun (F : Set E) (xStar : StrongDual ℝ E) : ℝ :=
   sSup ((fun x : E ↦ xStar x) '' F)
+
 theorem realSupportFun_def (F : Set E) (xStar : StrongDual ℝ E) :
     realSupportFun F xStar = sSup ((fun x : E ↦ xStar x) '' F) := rfl
 
 /-- One-sided polar $F^\circ := \{x^* \in E^* \mid \forall x \in F,\ x^*(x) \le 1\}$. -/
 def oneSidedPolar (F : Set E) : Set (StrongDual ℝ E) := {xStar | ∀ x ∈ F, xStar x ≤ 1}
+
 theorem oneSidedPolar_def (F : Set E) : oneSidedPolar F = {xStar | ∀ x ∈ F, xStar x ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_oneSidedPolar_iff {F : Set E} {xStar : StrongDual ℝ E} :
     xStar ∈ oneSidedPolar F ↔ ∀ x ∈ F, xStar x ≤ 1 := Iff.rfl
 
 /-- Admissibility of a dynamics set `F : Set E`: closed, bounded, convex, and `0 ∈ interior F`. -/
 def IsAdmissibleDynamics (F : Set E) : Prop :=
   IsClosed F ∧ Bornology.IsBounded F ∧ Convex ℝ F ∧ (0 : E) ∈ interior F
+
 theorem isAdmissibleDynamics_def (F : Set E) :
     IsAdmissibleDynamics F ↔
       IsClosed F ∧ Bornology.IsBounded F ∧ Convex ℝ F ∧ (0 : E) ∈ interior F := Iff.rfl
+
 @[simp, grind =] theorem isAdmissibleDynamics_iff {F : Set E} :
     IsAdmissibleDynamics F ↔
       IsClosed F ∧ Bornology.IsBounded F ∧ Convex ℝ F ∧ (0 : E) ∈ interior F := Iff.rfl
@@ -127,12 +134,16 @@ private lemma bddAbove_image_apply_of_isBounded {F : Set E} (hF : Bornology.IsBo
 
 private lemma IsAdmissibleDynamics.mem_nhds_zero {F : Set E} (hF : IsAdmissibleDynamics F) :
     F ∈ 𝓝 (0 : E) := mem_interior_iff_mem_nhds.1 hF.2.2.2
+
 private lemma IsAdmissibleDynamics.zero_mem {F : Set E} (hF : IsAdmissibleDynamics F) :
     (0 : E) ∈ F := interior_subset hF.2.2.2
+
 private lemma IsAdmissibleDynamics.nonempty {F : Set E} (hF : IsAdmissibleDynamics F) :
     F.Nonempty := ⟨0, hF.zero_mem⟩
+
 private lemma IsAdmissibleDynamics.absorbent {F : Set E} (hF : IsAdmissibleDynamics F) :
     Absorbent ℝ F := absorbent_nhds_zero hF.mem_nhds_zero
+
 private lemma IsAdmissibleDynamics.isVonNBounded {F : Set E} (hF : IsAdmissibleDynamics F) :
     Bornology.IsVonNBounded ℝ F := (NormedSpace.isVonNBounded_iff ℝ).2 hF.2.1
 
@@ -325,16 +336,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 \ne \emptyset\}$. -/
 noncomputable def minimalTime (F Ω : Set E) (x : E) : ℝ :=
   sInf {t : ℝ | 0 ≤ t ∧ (Ω ∩ ({x} + t • F)).Nonempty}
+
 theorem minimalTime_def (F Ω : Set E) :
     minimalTime F Ω = fun x ↦ sInf {t : ℝ | 0 ≤ t ∧ (Ω ∩ ({x} + t • F)).Nonempty} := rfl
+
 theorem minimalTime_apply (F Ω : Set E) (x : E) :
     minimalTime F Ω x = sInf {t : ℝ | 0 ≤ t ∧ (Ω ∩ ({x} + t • F)).Nonempty} := rfl
 
 /-- Minimal time projection $P^F_\Omega(x) := (x + \mathcal{T}^F_\Omega(x) F) \cap \Omega$. -/
 noncomputable def minimalTimeProj (F Ω : Set E) (x : E) : Set E :=
   ({x} + minimalTime F Ω x • F) ∩ Ω
+
 theorem minimalTimeProj_def (F Ω : Set E) (x : E) :
     minimalTimeProj F Ω x = ({x} + minimalTime F Ω x • F) ∩ Ω := rfl
+
 @[simp, grind =] theorem mem_minimalTimeProj_iff {F Ω : Set E} {x ω : E} :
     ω ∈ minimalTimeProj F Ω x ↔ ω ∈ {x} + minimalTime F Ω x • F ∧ ω ∈ Ω := Iff.rfl
 
@@ -644,10 +659,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def minimalTimeSubgradSet (F Ω : Set E) (xStar : StrongDual ℝ E) : Set E :=
   {x | xStar ∈
     TauCeti.subdifferential (topDualPairing ℝ E).flip (fun z ↦ (minimalTime F Ω z : EReal)) x}
+
 theorem minimalTimeSubgradSet_def (F Ω : Set E) (xStar : StrongDual ℝ E) :
     minimalTimeSubgradSet F Ω xStar = {x | xStar ∈
       TauCeti.subdifferential (topDualPairing ℝ E).flip (fun z ↦ (minimalTime F Ω z : EReal)) x} :=
   rfl
+
 @[simp, grind =] theorem mem_minimalTimeSubgradSet_iff {F Ω : Set E} {xStar : StrongDual ℝ E}
     {x : E} : x ∈ minimalTimeSubgradSet F Ω xStar ↔ xStar ∈ TauCeti.subdifferential
       (topDualPairing ℝ E).flip (fun z ↦ (minimalTime F Ω z : EReal)) x := Iff.rfl
@@ -655,16 +672,20 @@ theorem minimalTimeSubgradSet_def (F Ω : Set E) (xStar : StrongDual ℝ E) :
 /-- Normal-cone contact set $\{x \in \Omega \mid x^* \in N_\Omega(x)\}$. -/
 def normalConeContactSet (Ω : Set E) (xStar : StrongDual ℝ E) : Set E :=
   {x ∈ Ω | xStar ∈ dualNormalCone Ω x}
+
 theorem normalConeContactSet_def (Ω : Set E) (xStar : StrongDual ℝ E) :
     normalConeContactSet Ω xStar = {x ∈ Ω | xStar ∈ dualNormalCone Ω x} := rfl
+
 @[simp, grind =] theorem mem_normalConeContactSet_iff {Ω : Set E} {xStar : StrongDual ℝ E}
     {x : E} : x ∈ normalConeContactSet Ω xStar ↔ x ∈ Ω ∧ xStar ∈ dualNormalCone Ω x := Iff.rfl
 
 /-- Gauge contact cone $\mathrm{T}(F, x^*) := \{z \in E \mid x^*(z) = \rho_F(-z)\}$. -/
 def gaugeContactCone (F : Set E) (xStar : StrongDual ℝ E) : Set E :=
   {z : E | xStar z = gauge F (-z)}
+
 theorem gaugeContactCone_def (F : Set E) (xStar : StrongDual ℝ E) :
     gaugeContactCone F xStar = {z : E | xStar z = gauge F (-z)} := rfl
+
 @[simp, grind =] theorem mem_gaugeContactCone_iff {F : Set E} {xStar : StrongDual ℝ E} {z : E} :
     z ∈ gaugeContactCone F xStar ↔ xStar z = gauge F (-z) := Iff.rfl
 

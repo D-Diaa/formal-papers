@@ -331,8 +331,11 @@ private noncomputable def reflectCLM :
       ![EuclideanSpace.proj 0, -EuclideanSpace.proj 1, -EuclideanSpace.proj 2])
 
 private lemma reflectCLM_zero (v : EuclideanSpace ℝ (Fin 3)) : reflectCLM v 0 = v 0 := rfl
+
 private lemma reflectCLM_one (v : EuclideanSpace ℝ (Fin 3)) : reflectCLM v 1 = -v 1 := rfl
+
 private lemma reflectCLM_two (v : EuclideanSpace ℝ (Fin 3)) : reflectCLM v 2 = -v 2 := rfl
+
 private lemma norm_reflectCLM (v : EuclideanSpace ℝ (Fin 3)) : ‖reflectCLM v‖ = ‖v‖ := by
   have hsq : ‖reflectCLM v‖ ^ 2 = ‖v‖ ^ 2 := by
     rw [euclidean3_norm_sq_coords, euclidean3_norm_sq_coords, reflectCLM_zero, reflectCLM_one,

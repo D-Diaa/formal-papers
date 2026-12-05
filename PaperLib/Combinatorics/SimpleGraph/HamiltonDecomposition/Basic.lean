@@ -76,13 +76,16 @@ variable {V W : Type*} {G C P : SimpleGraph V} {G' : SimpleGraph W} {u v : V}
 
 private def mapIso (f : V ≃ W) : P ≃g P.map f.toEmbedding :=
   { toEquiv := f, map_rel_iff' := map_adj_apply }
+
 private theorem map_symm_map (f : V ≃ W) : (P.map f.toEmbedding).map f.symm.toEmbedding = P := by
   ext x y; rw [_root_.SimpleGraph.map_map]
   change (P.map (f.trans f.symm).toEmbedding).Adj x y ↔ P.Adj x y; simp
+
 private theorem map_le_of_le (hle : P ≤ G) (e : G ≃g G') : P.map e.toEquiv.toEmbedding ≤ G' :=
   fun x y hxy ↦ by
     obtain ⟨a, b, hab, rfl, rfl⟩ := (P.map_adj e.toEquiv.toEmbedding x y).mp hxy
     exact e.map_adj_iff.mpr (hle hab)
+
 private theorem map_adj_iff_mem_edges_map {a b : V} (p : P.Walk a b)
     (hadj : ∀ x y : V, P.Adj x y ↔ s(x, y) ∈ p.edges) (f : V ≃ W) (x' y' : W) :
     (P.map f.toEmbedding).Adj x' y' ↔ s(x', y') ∈ (p.map (mapIso (P := P) f).toHom).edges := by
@@ -92,6 +95,7 @@ private theorem map_adj_iff_mem_edges_map {a b : V} (p : P.Walk a b)
     Sym2.map.injective (show Injective eP.toHom from eP.injective)
   change (P.map f.toEmbedding).Adj (eP x) (eP y) ↔ Sym2.map eP.toHom s(x, y) ∈ _
   rw [eP.map_adj_iff, hadj x y, Walk.edges_map, List.mem_map_of_injective hinj]
+
 private theorem map_disjoint_and_iSup {ι : Type*} {H : ι → SimpleGraph V}
     (hd : Pairwise (fun i j ↦ Disjoint (H i) (H j))) (hs : ⨆ i, H i = G) (e : G ≃g G') :
     Pairwise (fun i j ↦ Disjoint ((H i).map e.toEquiv.toEmbedding)
@@ -110,17 +114,21 @@ are precisely the edges of some Hamiltonian path in `P` from `u` to `v`. -/
 def IsHamiltonianPathSubgraph (G P : SimpleGraph V) (u v : V) : Prop :=
   let _ := Classical.typeDecidableEq V
   P ≤ G ∧ ∃ p : P.Walk u v, p.IsHamiltonian ∧ ∀ x y : V, P.Adj x y ↔ s(x, y) ∈ p.edges
+
 theorem isHamiltonianPathSubgraph_def [DecidableEq V] (G P : SimpleGraph V) (u v : V) :
     IsHamiltonianPathSubgraph G P u v =
       (P ≤ G ∧ ∃ p : P.Walk u v, p.IsHamiltonian ∧ ∀ x y : V, P.Adj x y ↔ s(x, y) ∈ p.edges) := by
   unfold IsHamiltonianPathSubgraph
   rw [Subsingleton.elim (Classical.typeDecidableEq V) ‹DecidableEq V›]
+
 @[grind =] theorem isHamiltonianPathSubgraph_iff [DecidableEq V] :
     IsHamiltonianPathSubgraph G P u v ↔
       P ≤ G ∧ ∃ p : P.Walk u v, p.IsHamiltonian ∧ ∀ x y : V, P.Adj x y ↔ s(x, y) ∈ p.edges := by
   rw [isHamiltonianPathSubgraph_def]
+
 /-- A Hamiltonian path subgraph of `G` is a spanning subgraph (`P ≤ G`). -/
 theorem IsHamiltonianPathSubgraph.le (h : IsHamiltonianPathSubgraph G P u v) : P ≤ G := h.1
+
 /-- Reversing the witnessing Hamiltonian path swaps the endpoints of `IsHamiltonianPathSubgraph`. -/
 theorem IsHamiltonianPathSubgraph.symm (h : IsHamiltonianPathSubgraph G P u v) :
     IsHamiltonianPathSubgraph G P v u := by
@@ -128,16 +136,20 @@ theorem IsHamiltonianPathSubgraph.symm (h : IsHamiltonianPathSubgraph G P u v) :
   obtain ⟨hle, p, hp, hadj⟩ := isHamiltonianPathSubgraph_iff.mp h
   refine isHamiltonianPathSubgraph_iff.mpr ⟨hle, p.reverse, hp.reverse, fun x y ↦ ?_⟩
   rw [hadj x y, Walk.edges_reverse, List.mem_reverse]
+
 /-- Any graph admitting a Hamiltonian path subgraph has finitely many vertices. -/
 theorem IsHamiltonianPathSubgraph.finite (h : IsHamiltonianPathSubgraph G P u v) : Finite V := by
   classical exact let ⟨_, _, hp, _⟩ := isHamiltonianPathSubgraph_iff.mp h; hp.finite
+
 /-- Every Hamiltonian path subgraph is connected. -/
 theorem IsHamiltonianPathSubgraph.connected (h : IsHamiltonianPathSubgraph G P u v) :
     P.Connected := by
   classical exact let ⟨_, _, hp, _⟩ := isHamiltonianPathSubgraph_iff.mp h; hp.connected
+
 /-- Any graph admitting a Hamiltonian path subgraph has a nonempty vertex type. -/
 theorem IsHamiltonianPathSubgraph.nonempty (h : IsHamiltonianPathSubgraph G P u v) : Nonempty V :=
   h.connected.nonempty
+
 /-- A Hamiltonian path subgraph on `V` has `Nat.card V - 1` edges. -/
 theorem IsHamiltonianPathSubgraph.ncard_edgeSet (h : IsHamiltonianPathSubgraph G P u v) :
     P.edgeSet.ncard = Nat.card V - 1 := by
@@ -147,6 +159,7 @@ theorem IsHamiltonianPathSubgraph.ncard_edgeSet (h : IsHamiltonianPathSubgraph G
     Set.ext fun e ↦ Sym2.ind (fun x y ↦ P.mem_edgeSet.trans (hadj x y)) e,
     ncard_setOf_mem_of_nodup hp.isPath.edges_nodup, Walk.length_edges]
   exact (Walk.isHamiltonian_iff_finite_and_isPath_and_length_eq.mp hp).2.2
+
 /-- Transporting `IsHamiltonianPathSubgraph` along a graph isomorphism `e : G ≃g G'`. -/
 theorem IsHamiltonianPathSubgraph.congr (h : IsHamiltonianPathSubgraph G P u v) (e : G ≃g G') :
     IsHamiltonianPathSubgraph G' (P.map e.toEquiv.toEmbedding) (e u) (e v) := by
@@ -154,6 +167,7 @@ theorem IsHamiltonianPathSubgraph.congr (h : IsHamiltonianPathSubgraph G P u v) 
   obtain ⟨hle, p, hp, hadj⟩ := isHamiltonianPathSubgraph_iff.mp h
   exact isHamiltonianPathSubgraph_iff.mpr ⟨map_le_of_le hle e, p.map (mapIso e.toEquiv).toHom,
     hp.map (mapIso e.toEquiv).bijective, map_adj_iff_mem_edges_map p hadj e.toEquiv⟩
+
 /-- Graph isomorphisms preserve and reflect `IsHamiltonianPathSubgraph`. -/
 theorem Iso.isHamiltonianPathSubgraph_iff (e : G ≃g G') : IsHamiltonianPathSubgraph G P u v ↔
     IsHamiltonianPathSubgraph G' (P.map e.toEquiv.toEmbedding) (e u) (e v) :=
@@ -164,20 +178,24 @@ decomposition** of `G` if each `P i` is a Hamiltonian path subgraph and they par
 def IsHamiltonianPathDecomposition (G : SimpleGraph V) {ι : Type*} (P : ι → SimpleGraph V)
     (u v : ι → V) : Prop := (∀ i, IsHamiltonianPathSubgraph G (P i) (u i) (v i)) ∧
     Pairwise (fun i j ↦ Disjoint (P i) (P j)) ∧ ⨆ i, P i = G
+
 theorem isHamiltonianPathDecomposition_def (G : SimpleGraph V) {ι : Type*}
     (P : ι → SimpleGraph V) (u v : ι → V) : IsHamiltonianPathDecomposition G P u v =
       ((∀ i, IsHamiltonianPathSubgraph G (P i) (u i) (v i)) ∧
         Pairwise (fun i j ↦ Disjoint (P i) (P j)) ∧ ⨆ i, P i = G) := by rfl
+
 @[grind =] theorem isHamiltonianPathDecomposition_iff {ι : Type*} {P : ι → SimpleGraph V}
     {u v : ι → V} : IsHamiltonianPathDecomposition G P u v ↔
       (∀ i, IsHamiltonianPathSubgraph G (P i) (u i) (v i)) ∧
         Pairwise (fun i j ↦ Disjoint (P i) (P j)) ∧ ⨆ i, P i = G := by
   rw [isHamiltonianPathDecomposition_def]
+
 /-- Reindexing a Hamiltonian path decomposition along an equivalence of index types. -/
 theorem IsHamiltonianPathDecomposition.comp_equiv {ι ι' : Type*} {P : ι → SimpleGraph V}
     {u v : ι → V} (hP : IsHamiltonianPathDecomposition G P u v) (e : ι' ≃ ι) :
     IsHamiltonianPathDecomposition G (P ∘ e) (u ∘ e) (v ∘ e) :=
   ⟨fun i ↦ hP.1 (e i), fun _ _ hij ↦ hP.2.1 (e.injective.ne hij), hP.2.2 ▸ e.iSup_comp (g := P)⟩
+
 /-- Transporting a Hamiltonian path decomposition across a graph isomorphism `e : G ≃g G'`. -/
 theorem IsHamiltonianPathDecomposition.congr {ι : Type*} {P : ι → SimpleGraph V} {u v : ι → V}
     (hP : IsHamiltonianPathDecomposition G P u v) (e : G ≃g G') :
@@ -190,27 +208,34 @@ def IsHamiltonianCycleSubgraph (G C : SimpleGraph V) : Prop :=
   let _ := Classical.typeDecidableEq V
   C ≤ G ∧ ∃ (w : V) (p : C.Walk w w),
     p.IsHamiltonianCycle ∧ ∀ x y : V, C.Adj x y ↔ s(x, y) ∈ p.edges
+
 theorem isHamiltonianCycleSubgraph_def [DecidableEq V] (G C : SimpleGraph V) :
     IsHamiltonianCycleSubgraph G C = (C ≤ G ∧ ∃ (w : V) (p : C.Walk w w),
       p.IsHamiltonianCycle ∧ ∀ x y : V, C.Adj x y ↔ s(x, y) ∈ p.edges) := by
   unfold IsHamiltonianCycleSubgraph
   rw [Subsingleton.elim (Classical.typeDecidableEq V) ‹DecidableEq V›]
+
 @[grind =] theorem isHamiltonianCycleSubgraph_iff [DecidableEq V] :
     IsHamiltonianCycleSubgraph G C ↔ C ≤ G ∧ ∃ (w : V) (p : C.Walk w w),
       p.IsHamiltonianCycle ∧ ∀ x y : V, C.Adj x y ↔ s(x, y) ∈ p.edges := by
   rw [isHamiltonianCycleSubgraph_def]
+
 /-- A Hamiltonian cycle subgraph of `G` is a spanning subgraph (`C ≤ G`). -/
 theorem IsHamiltonianCycleSubgraph.le (h : IsHamiltonianCycleSubgraph G C) : C ≤ G := h.1
+
 /-- Any graph admitting a Hamiltonian cycle subgraph has finitely many vertices. -/
 theorem IsHamiltonianCycleSubgraph.finite (h : IsHamiltonianCycleSubgraph G C) : Finite V := by
   classical exact let ⟨_, _, _, hp, _⟩ := isHamiltonianCycleSubgraph_iff.mp h; hp.finite
+
 /-- Every Hamiltonian cycle subgraph is connected. -/
 theorem IsHamiltonianCycleSubgraph.connected (h : IsHamiltonianCycleSubgraph G C) :
     C.Connected := by
   classical exact let ⟨_, _, _, hp, _⟩ := isHamiltonianCycleSubgraph_iff.mp h; hp.connected
+
 /-- Any graph admitting a Hamiltonian cycle subgraph has a nonempty vertex type. -/
 theorem IsHamiltonianCycleSubgraph.nonempty (h : IsHamiltonianCycleSubgraph G C) : Nonempty V :=
   h.connected.nonempty
+
 /-- Any graph admitting a Hamiltonian cycle subgraph has at least `3` vertices. -/
 theorem IsHamiltonianCycleSubgraph.three_le_natCard (h : IsHamiltonianCycleSubgraph G C) :
     3 ≤ Nat.card V := by
@@ -218,6 +243,7 @@ theorem IsHamiltonianCycleSubgraph.three_le_natCard (h : IsHamiltonianCycleSubgr
   have hfin : Finite V := h.finite; cases nonempty_fintype V
   obtain ⟨_, _, p, hp, _⟩ := isHamiltonianCycleSubgraph_iff.mp h
   rw [Nat.card_eq_fintype_card, ← hp.length_eq]; exact hp.three_le_length
+
 /-- A Hamiltonian cycle subgraph on `V` has `Nat.card V` edges. -/
 theorem IsHamiltonianCycleSubgraph.ncard_edgeSet (h : IsHamiltonianCycleSubgraph G C) :
     C.edgeSet.ncard = Nat.card V := by
@@ -227,6 +253,7 @@ theorem IsHamiltonianCycleSubgraph.ncard_edgeSet (h : IsHamiltonianCycleSubgraph
     Set.ext fun e ↦ Sym2.ind (fun x y ↦ C.mem_edgeSet.trans (hadj x y)) e,
     ncard_setOf_mem_of_nodup hp.isCycle.edges_nodup, Walk.length_edges]
   exact (Walk.isHamiltonianCycle_iff_isCycle_and_length_eq_natCard.mp hp).2
+
 /-- Transporting `IsHamiltonianCycleSubgraph` along a graph isomorphism `e : G ≃g G'`. -/
 theorem IsHamiltonianCycleSubgraph.congr (h : IsHamiltonianCycleSubgraph G C) (e : G ≃g G') :
     IsHamiltonianCycleSubgraph G' (C.map e.toEquiv.toEmbedding) := by
@@ -235,6 +262,7 @@ theorem IsHamiltonianCycleSubgraph.congr (h : IsHamiltonianCycleSubgraph G C) (e
   exact isHamiltonianCycleSubgraph_iff.mpr ⟨map_le_of_le hle e, e w,
     p.map (mapIso e.toEquiv).toHom, hp.map (mapIso e.toEquiv).bijective,
     map_adj_iff_mem_edges_map p hadj e.toEquiv⟩
+
 /-- Graph isomorphisms preserve and reflect `IsHamiltonianCycleSubgraph`. -/
 theorem Iso.isHamiltonianCycleSubgraph_iff (e : G ≃g G') : IsHamiltonianCycleSubgraph G C ↔
     IsHamiltonianCycleSubgraph G' (C.map e.toEquiv.toEmbedding) :=
@@ -245,26 +273,32 @@ Hamiltonian cycle subgraph of `G`, distinct factors are edge-disjoint, and `⨆ 
 def IsHamiltonDecomposition (G : SimpleGraph V) {ι : Type*} (H : ι → SimpleGraph V) : Prop :=
   (∀ i, IsHamiltonianCycleSubgraph G (H i)) ∧
     Pairwise (fun i j ↦ Disjoint (H i) (H j)) ∧ ⨆ i, H i = G
+
 theorem isHamiltonDecomposition_def (G : SimpleGraph V) {ι : Type*} (H : ι → SimpleGraph V) :
     IsHamiltonDecomposition G H = ((∀ i, IsHamiltonianCycleSubgraph G (H i)) ∧
       Pairwise (fun i j ↦ Disjoint (H i) (H j)) ∧ ⨆ i, H i = G) := by rfl
+
 @[grind =] theorem isHamiltonDecomposition_iff {ι : Type*} {H : ι → SimpleGraph V} :
     IsHamiltonDecomposition G H ↔ (∀ i, IsHamiltonianCycleSubgraph G (H i)) ∧
       Pairwise (fun i j ↦ Disjoint (H i) (H j)) ∧ ⨆ i, H i = G := by
   rw [isHamiltonDecomposition_def]
+
 /-- Any graph admitting a nonempty Hamilton decomposition is connected. -/
 theorem IsHamiltonDecomposition.connected {ι : Type*} [Nonempty ι] {H : ι → SimpleGraph V}
     (hH : IsHamiltonDecomposition G H) : G.Connected :=
   let ⟨i₀⟩ := ‹Nonempty ι›; (hH.1 i₀).connected.mono (hH.1 i₀).le
+
 /-- Reindexing a Hamilton decomposition along an equivalence of index types. -/
 theorem IsHamiltonDecomposition.comp_equiv {ι ι' : Type*} {H : ι → SimpleGraph V}
     (hH : IsHamiltonDecomposition G H) (e : ι' ≃ ι) : IsHamiltonDecomposition G (H ∘ e) :=
   ⟨fun i ↦ hH.1 (e i), fun _ _ hij ↦ hH.2.1 (e.injective.ne hij), hH.2.2 ▸ e.iSup_comp (g := H)⟩
+
 /-- Transporting a Hamilton decomposition along a graph isomorphism `e : G ≃g G'`. -/
 theorem IsHamiltonDecomposition.congr {ι : Type*} {H : ι → SimpleGraph V}
     (hH : IsHamiltonDecomposition G H) (e : G ≃g G') :
     IsHamiltonDecomposition G' (fun i ↦ (H i).map e.toEquiv.toEmbedding) :=
   ⟨fun i ↦ (hH.1 i).congr e, map_disjoint_and_iSup hH.2.1 hH.2.2 e⟩
+
 /-- Graph isomorphisms preserve and reflect `IsHamiltonDecomposition`. -/
 theorem Iso.isHamiltonDecomposition_iff {ι : Type*} {H : ι → SimpleGraph V} (e : G ≃g G') :
     IsHamiltonDecomposition G H ↔
@@ -274,23 +308,30 @@ theorem Iso.isHamiltonDecomposition_iff {ι : Type*} {H : ι → SimpleGraph V} 
 /-- `G` is **Hamilton-decomposable into `h` cycles** if it has a `Fin h`-indexed decomposition. -/
 def IsHamiltonDecomposableInto (G : SimpleGraph V) (h : ℕ) : Prop :=
   ∃ H : Fin h → SimpleGraph V, IsHamiltonDecomposition G H
+
 theorem isHamiltonDecomposableInto_def (G : SimpleGraph V) (h : ℕ) :
     IsHamiltonDecomposableInto G h = ∃ H : Fin h → SimpleGraph V, IsHamiltonDecomposition G H := by
   rfl
+
 @[grind =] theorem isHamiltonDecomposableInto_iff {h : ℕ} :
     IsHamiltonDecomposableInto G h ↔ ∃ H : Fin h → SimpleGraph V, IsHamiltonDecomposition G H := by
   rw [isHamiltonDecomposableInto_def]
+
 /-- `G` is **Hamilton-decomposable** if `IsHamiltonDecomposableInto G h` for some `h > 0`. -/
 def IsHamiltonDecomposable (G : SimpleGraph V) : Prop := ∃ h > 0, IsHamiltonDecomposableInto G h
+
 theorem isHamiltonDecomposable_def (G : SimpleGraph V) :
     IsHamiltonDecomposable G = ∃ h > 0, IsHamiltonDecomposableInto G h := by rfl
+
 @[grind =] theorem isHamiltonDecomposable_iff :
     IsHamiltonDecomposable G ↔ ∃ h > 0, IsHamiltonDecomposableInto G h := by
   rw [isHamiltonDecomposable_def]
+
 /-- Graph isomorphisms preserve and reflect `IsHamiltonDecomposableInto`. -/
 theorem Iso.isHamiltonDecomposableInto_iff {h : ℕ} (e : G ≃g G') :
     IsHamiltonDecomposableInto G h ↔ IsHamiltonDecomposableInto G' h :=
   ⟨fun ⟨_, hH⟩ ↦ ⟨_, hH.congr e⟩, fun ⟨_, hH⟩ ↦ ⟨_, hH.congr e.symm⟩⟩
+
 /-- Graph isomorphisms preserve and reflect `IsHamiltonDecomposable`. -/
 theorem Iso.isHamiltonDecomposable_iff (e : G ≃g G') :
     IsHamiltonDecomposable G ↔ IsHamiltonDecomposable G' :=
@@ -308,22 +349,28 @@ variable {α β : Type*} {G : Graph α β}
 
 /-- A walk `p : G.Walk x y` is **Hamiltonian** if it is a path visiting every `v ∈ V(G)`. -/
 def Walk.IsHamiltonian {x y : α} (p : G.Walk x y) : Prop := p.IsPath ∧ ∀ v ∈ V(G), v ∈ p.support
+
 theorem Walk.isHamiltonian_def {x y : α} (p : G.Walk x y) :
     Walk.IsHamiltonian p = (p.IsPath ∧ ∀ v ∈ V(G), v ∈ p.support) := by rfl
+
 @[grind =] theorem Walk.isHamiltonian_iff {x y : α} {p : G.Walk x y} :
     Walk.IsHamiltonian p ↔ p.IsPath ∧ ∀ v ∈ V(G), v ∈ p.support := by
   rw [Walk.isHamiltonian_def]
+
 /-- Reversing a multigraph Hamiltonian path yields a Hamiltonian path. -/
 theorem Walk.IsHamiltonian.reverse {x y : α} {p : G.Walk x y} (hp : Walk.IsHamiltonian p) :
     Walk.IsHamiltonian p.reverse :=
   ⟨(Walk.isPath_reverse p).mpr hp.1, fun _ hv ↦ by simpa [Walk.support_reverse] using hp.2 _ hv⟩
+
 /-- Any multigraph admitting a Hamiltonian walk has finite vertex set. -/
 theorem Walk.IsHamiltonian.finite_vertexSet {x y : α} {p : G.Walk x y}
     (hp : Walk.IsHamiltonian p) : V(G).Finite :=
   (List.finite_toSet p.support).subset fun _ hv ↦ hp.2 _ hv
+
 /-- A Hamiltonian walk starting at `x ∈ V(G)` witnesses `V(G).Nonempty`. -/
 theorem Walk.IsHamiltonian.nonempty_vertexSet {x y : α} {p : G.Walk x y}
     (_hp : Walk.IsHamiltonian p) (hx : x ∈ V(G)) : V(G).Nonempty := ⟨x, hx⟩
+
 /-- A Hamiltonian walk starting at `x ∈ V(G)` has length `V(G).ncard - 1`. -/
 theorem Walk.IsHamiltonian.length_eq {x y : α} {p : G.Walk x y} (hp : Walk.IsHamiltonian p)
     (hx : x ∈ V(G)) : p.length = V(G).ncard - 1 := by
@@ -335,24 +382,30 @@ theorem Walk.IsHamiltonian.length_eq {x y : α} {p : G.Walk x y} (hp : Walk.IsHa
 every actual vertex of `G`. -/
 def Walk.IsHamiltonCycle {x : α} (p : G.Walk x x) : Prop :=
   x ∈ V(G) ∧ p.IsCycle ∧ ∀ v ∈ V(G), v ∈ p.support
+
 theorem Walk.isHamiltonCycle_def {x : α} (p : G.Walk x x) :
     Walk.IsHamiltonCycle p = (x ∈ V(G) ∧ p.IsCycle ∧ ∀ v ∈ V(G), v ∈ p.support) := by rfl
+
 @[grind =] theorem Walk.isHamiltonCycle_iff {x : α} {p : G.Walk x x} :
     Walk.IsHamiltonCycle p ↔ x ∈ V(G) ∧ p.IsCycle ∧ ∀ v ∈ V(G), v ∈ p.support := by
   rw [Walk.isHamiltonCycle_def]
+
 /-- Any multigraph admitting a Hamiltonian cycle has finite vertex set. -/
 theorem Walk.IsHamiltonCycle.finite_vertexSet {x : α} {p : G.Walk x x}
     (hp : Walk.IsHamiltonCycle p) : V(G).Finite :=
   (List.finite_toSet p.support).subset fun _ hv ↦ hp.2.2 _ hv
+
 /-- Any multigraph admitting a Hamiltonian cycle has nonempty vertex set. -/
 theorem Walk.IsHamiltonCycle.nonempty_vertexSet {x : α} {p : G.Walk x x}
     (hp : Walk.IsHamiltonCycle p) : V(G).Nonempty := ⟨x, hp.1⟩
+
 private theorem Walk.support_isSuffix_append {a b c : α} (r : G.Walk a b) (s : G.Walk b c) :
     s.support <:+ (r.append s).support := by
   induction r with
   | nil => rw [Walk.nil_append]
   | cons _ _ _ ih =>
     rw [Walk.cons_append, Walk.support_cons]; exact (ih s).trans (List.suffix_cons _ _)
+
 /-- In a multigraph with `2 ≤ V(G).encard`, no edge traversed by a Hamiltonian cycle is a loop. -/
 theorem Walk.IsHamiltonCycle.not_isLoopAt {x : α} {p : G.Walk x x}
     (hp : Walk.IsHamiltonCycle p) (h2 : 2 ≤ V(G).encard) {e : β} (he : e ∈ p.edges) (z : α) :
@@ -376,6 +429,7 @@ theorem Walk.IsHamiltonCycle.not_isLoopAt {x : α} {p : G.Walk x x}
         hp.2.1.support_tail_nodup
     have hcons := (Walk.support_isSuffix_append r₁ (.cons e hlink₁ q₂)).sublist.nodup htail
     rw [Walk.support_cons, List.nodup_cons] at hcons; exact hcons.1 q₂.start_mem_support
+
 /-- The length of any multigraph Hamiltonian cycle equals `V(G).ncard`. -/
 theorem Walk.IsHamiltonCycle.length_eq {x : α} {p : G.Walk x x} (hp : Walk.IsHamiltonCycle p) :
     p.length = V(G).ncard := by
@@ -401,12 +455,14 @@ private theorem inc_edges_insert {w a b z : α} {e₀ : β} (he₀ : C.IsLink e�
   exact ⟨fun ⟨hinc, hm⟩ ↦ hm.elim .inl fun hmq ↦ .inr ⟨hinc, hmq⟩,
     fun hm ↦ hm.elim (fun h ↦ by subst h; exact ⟨hinc₀, .inl rfl⟩)
       fun ⟨hinc, hmq⟩ ↦ ⟨hinc, .inr hmq⟩⟩
+
 private theorem inc_edges_skip {w a b z : α} {e₀ : β} (he₀ : C.IsLink e₀ a b) (q : C.Walk b z)
     (hwa : w ≠ a) (hwb : w ≠ b) : {e ∈ C.incidenceSet w | e ∈ (Walk.cons e₀ he₀ q).edges} =
       {e ∈ C.incidenceSet w | e ∈ q.edges} := by
   ext e; simp only [mem_incidenceSet, Walk.edges_cons, List.mem_cons]
   exact and_congr_right fun hinc ↦ or_iff_right fun he_eq ↦
     ((he_eq ▸ hinc : C.Inc e₀ w).eq_or_eq_of_isLink he₀).elim hwa hwb
+
 private theorem isPath_encard_incidence_edges {u v : α} {p : C.Walk u v}
     (hp : p.IsPath) (huv : u ≠ v) : {e ∈ C.incidenceSet u | e ∈ p.edges}.encard = 1 ∧
       {e ∈ C.incidenceSet v | e ∈ p.edges}.encard = 1 ∧
@@ -450,29 +506,38 @@ private theorem isPath_encard_incidence_edges {u v : α} {p : C.Walk u v}
 of edges of some Hamiltonian cycle in `C`. -/
 def IsHamiltonianCycleSubgraph (G C : Graph α β) : Prop :=
   C ≤s G ∧ ∃ (x : α) (p : C.Walk x x), Walk.IsHamiltonCycle p ∧ E(C) = {e | e ∈ p.edges}
+
 theorem isHamiltonianCycleSubgraph_def (G C : Graph α β) : IsHamiltonianCycleSubgraph G C =
     (C ≤s G ∧ ∃ (x : α) (p : C.Walk x x), Walk.IsHamiltonCycle p ∧ E(C) = {e | e ∈ p.edges}) := by
   rfl
+
 @[grind =] theorem isHamiltonianCycleSubgraph_iff : IsHamiltonianCycleSubgraph G C ↔
     C ≤s G ∧ ∃ (x : α) (p : C.Walk x x), Walk.IsHamiltonCycle p ∧ E(C) = {e | e ∈ p.edges} := by
   rw [isHamiltonianCycleSubgraph_def]
+
 /-- A Hamiltonian cycle subgraph of `G` is a spanning subgraph (`C ≤s G`). -/
 theorem IsHamiltonianCycleSubgraph.isSpanningSubgraph (h : IsHamiltonianCycleSubgraph G C) :
     C ≤s G := h.1
+
 /-- A Hamiltonian cycle subgraph of `G` is a subgraph (`C ≤ G`). -/
 theorem IsHamiltonianCycleSubgraph.le (h : IsHamiltonianCycleSubgraph G C) : C ≤ G := h.1.le
+
 /-- A Hamiltonian cycle subgraph of `G` has the same vertex set as `G`. -/
 theorem IsHamiltonianCycleSubgraph.vertexSet_eq (h : IsHamiltonianCycleSubgraph G C) :
     V(C) = V(G) := h.1.vertexSet_eq
+
 /-- Any multigraph admitting a Hamiltonian cycle subgraph has finite vertex set. -/
 theorem IsHamiltonianCycleSubgraph.finite_vertexSet (h : IsHamiltonianCycleSubgraph G C) :
     V(G).Finite := let ⟨hspan, _, _, hp, _⟩ := h; hspan.vertexSet_eq ▸ hp.finite_vertexSet
+
 /-- Any multigraph admitting a Hamiltonian cycle subgraph has nonempty vertex set. -/
 theorem IsHamiltonianCycleSubgraph.nonempty_vertexSet (h : IsHamiltonianCycleSubgraph G C) :
     V(G).Nonempty := let ⟨hspan, _, _, hp, _⟩ := h; hspan.vertexSet_eq ▸ hp.nonempty_vertexSet
+
 /-- Every Hamiltonian cycle subgraph has finite edge set. -/
 theorem IsHamiltonianCycleSubgraph.finite_edgeSet (h : IsHamiltonianCycleSubgraph G C) :
     E(C).Finite := let ⟨_, _, p, _, hE⟩ := h; hE ▸ List.finite_toSet p.edges
+
 /-- Every Hamiltonian cycle subgraph is connected. -/
 theorem IsHamiltonianCycleSubgraph.connected (h : IsHamiltonianCycleSubgraph G C) :
     C.Connected := by
@@ -481,12 +546,14 @@ theorem IsHamiltonianCycleSubgraph.connected (h : IsHamiltonianCycleSubgraph G C
     let ⟨q, _, _⟩ := Walk.mem_support_iff_exists_append.mp (hp.2.2 _ hy); q.reachable hp.1
   exact connected_iff_forall_reachable.mpr
     ⟨⟨x₀, hp.1⟩, fun x y hx hy ↦ (hreach x hx).symm.trans (hreach y hy)⟩
+
 /-- A Hamiltonian cycle subgraph `C` of `G` has `E(C).ncard = V(G).ncard`. -/
 theorem IsHamiltonianCycleSubgraph.ncard_edgeSet (h : IsHamiltonianCycleSubgraph G C) :
     E(C).ncard = V(G).ncard := by
   obtain ⟨hspan, _, p, hp, hE⟩ := h
   rw [hE, ncard_setOf_mem_of_nodup ((Walk.isTrail_def p).mp hp.2.1.isTrail),
     Walk.length_edges, hp.length_eq, hspan.vertexSet_eq]
+
 /-- When `2 ≤ V(G).encard`, any Hamiltonian cycle subgraph `C` of `G` is loopless. -/
 theorem IsHamiltonianCycleSubgraph.loopless_of_two_le_encard (h : IsHamiltonianCycleSubgraph G C)
     (h2 : 2 ≤ V(G).encard) : C.Loopless where
@@ -494,6 +561,7 @@ theorem IsHamiltonianCycleSubgraph.loopless_of_two_le_encard (h : IsHamiltonianC
     obtain ⟨hspan, _, p, hp, hE⟩ := h
     exact hp.not_isLoopAt (hspan.vertexSet_eq.symm ▸ h2)
       (hE ▸ hloop.edge_mem : e ∈ {d | d ∈ p.edges}) z hloop
+
 /-- Any Hamiltonian cycle subgraph of a loopless multigraph is loopless. -/
 theorem IsHamiltonianCycleSubgraph.loopless [G.Loopless] (h : IsHamiltonianCycleSubgraph G C) :
     C.Loopless := Loopless.anti h.le
@@ -517,10 +585,12 @@ private theorem isRegularOfDegree_two_of_loopless (h : IsHamiltonianCycleSubgrap
         rw [inc_edges_insert he₀ q he₀.inc_right, encard_insert_of_notMem hnot, hq_y₀]; rfl
       · have hm_supp := hp.2.2 x hx; rw [Walk.support_cons, List.mem_cons] at hm_supp
         rw [inc_edges_skip he₀ q hxw hxy₀]; exact hq_int x (hm_supp.resolve_left hxw) hxy₀ hxw
+
 /-- In a loopless multigraph `G`, every Hamiltonian cycle subgraph `C` is `2`-regular. -/
 theorem IsHamiltonianCycleSubgraph.isRegularOfDegree_two [G.Loopless]
     (h : IsHamiltonianCycleSubgraph G C) : C.IsRegularOfDegree 2 :=
   let _ := h.loopless; isRegularOfDegree_two_of_loopless h
+
 /-- When `2 ≤ V(G).encard`, every Hamiltonian cycle subgraph `C` of `G` is `2`-regular. -/
 theorem IsHamiltonianCycleSubgraph.isRegularOfDegree_two_of_two_le_encard
     (h : IsHamiltonianCycleSubgraph G C) (h2 : 2 ≤ V(G).encard) : C.IsRegularOfDegree 2 :=
@@ -584,13 +654,16 @@ subgraph and the edge sets `E(H i)` are pairwise disjoint with union `E(G)`. -/
 def IsHamiltonDecomposition (G : Graph α β) {ι : Type*} (H : ι → Graph α β) : Prop :=
   (∀ i, IsHamiltonianCycleSubgraph G (H i)) ∧
     Pairwise (fun i j ↦ Disjoint E(H i) E(H j)) ∧ (⋃ i, E(H i)) = E(G)
+
 theorem isHamiltonDecomposition_def (G : Graph α β) {ι : Type*} (H : ι → Graph α β) :
     IsHamiltonDecomposition G H = ((∀ i, IsHamiltonianCycleSubgraph G (H i)) ∧
       Pairwise (fun i j ↦ Disjoint E(H i) E(H j)) ∧ (⋃ i, E(H i)) = E(G)) := by rfl
+
 @[grind =] theorem isHamiltonDecomposition_iff {ι : Type*} {H : ι → Graph α β} :
     IsHamiltonDecomposition G H ↔ (∀ i, IsHamiltonianCycleSubgraph G (H i)) ∧
       Pairwise (fun i j ↦ Disjoint E(H i) E(H j)) ∧ (⋃ i, E(H i)) = E(G) := by
   rw [isHamiltonDecomposition_def]
+
 /-- When `2 ≤ V(G).encard`, any multigraph `G` admitting a Hamilton decomposition is loopless. -/
 theorem IsHamiltonDecomposition.loopless_of_two_le_encard {ι : Type*} {H : ι → Graph α β}
     (hH : IsHamiltonDecomposition G H) (h2 : 2 ≤ V(G).encard) : G.Loopless where
@@ -599,6 +672,7 @@ theorem IsHamiltonDecomposition.loopless_of_two_le_encard {ι : Type*} {H : ι �
     obtain ⟨u, v, huv⟩ := (H i).exists_isLink_of_mem_edgeSet hei
     rcases (huv.mono (hH.1 i).le).eq_and_eq_or_eq_and_eq hloop with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       exact ((hH.1 i).loopless_of_two_le_encard h2).not_isLoopAt e _ huv
+
 /-- Loopless `G` with a `Fintype` Hamilton decomposition is `(2 * Fintype.card ι)`-regular. -/
 theorem IsHamiltonDecomposition.isRegularOfDegree [G.Loopless] {ι : Type*} [Fintype ι]
     {H : ι → Graph α β} (hH : IsHamiltonDecomposition G H) :
@@ -626,6 +700,7 @@ theorem IsHamiltonDecomposition.isRegularOfDegree [G.Loopless] {ι : Type*} [Fin
     rw [← Set.ncard_coe_finset, Set.Finite.coe_toFinset, ← (H i).incidenceCount_def]
     exact (hH.1 i).isRegularOfDegree_two.incidenceCount_eq ((hH.1 i).vertexSet_eq.symm ▸ hx)
   simp [hcard_i, Finset.sum_const, smul_eq_mul, mul_comm]
+
 /-- Reindexing a multigraph Hamilton decomposition along an equivalence of index types. -/
 theorem IsHamiltonDecomposition.comp_equiv {ι ι' : Type*} {H : ι → Graph α β}
     (hH : IsHamiltonDecomposition G H) (e : ι' ≃ ι) : IsHamiltonDecomposition G (H ∘ e) :=
@@ -635,16 +710,21 @@ theorem IsHamiltonDecomposition.comp_equiv {ι ι' : Type*} {H : ι → Graph α
 /-- `G` is **Hamilton-decomposable into `h` cycles** if it has a `Fin h`-indexed decomposition. -/
 def IsHamiltonDecomposableInto (G : Graph α β) (h : ℕ) : Prop :=
   ∃ H : Fin h → Graph α β, IsHamiltonDecomposition G H
+
 theorem isHamiltonDecomposableInto_def (G : Graph α β) (h : ℕ) :
     IsHamiltonDecomposableInto G h = ∃ H : Fin h → Graph α β, IsHamiltonDecomposition G H := by
   rfl
+
 @[grind =] theorem isHamiltonDecomposableInto_iff {h : ℕ} :
     IsHamiltonDecomposableInto G h ↔ ∃ H : Fin h → Graph α β, IsHamiltonDecomposition G H := by
   rw [isHamiltonDecomposableInto_def]
+
 /-- `G` is **Hamilton-decomposable** if `IsHamiltonDecomposableInto G h` for some `h > 0`. -/
 def IsHamiltonDecomposable (G : Graph α β) : Prop := ∃ h > 0, IsHamiltonDecomposableInto G h
+
 theorem isHamiltonDecomposable_def (G : Graph α β) :
     IsHamiltonDecomposable G = ∃ h > 0, IsHamiltonDecomposableInto G h := by rfl
+
 @[grind =] theorem isHamiltonDecomposable_iff :
     IsHamiltonDecomposable G ↔ ∃ h > 0, IsHamiltonDecomposableInto G h := by
   rw [isHamiltonDecomposable_def]
@@ -655,6 +735,7 @@ private theorem restrict_symm_mapEdgeSet (f : G.Iso G') (hCG : C ≤s G) :
     f.symm_mapEdgeSet_mapEdgeSet hCG.le.edgeSet_mono]
   exact (Compatible.of_le_le restrict_le hCG.le).ext hCG.vertexSet_eq.symm
     (inter_eq_right.mpr hCG.le.edgeSet_mono)
+
 private def isoSpanning (f : G.Iso G') (hCG : C ≤s G) :
     C.Iso (G'.restrict (f.mapEdgeSet E(C))) where
   vertexEquiv := (Set.equivOfEq hCG.vertexSet_eq).trans f.vertexEquiv
@@ -695,11 +776,13 @@ theorem IsHamiltonianCycleSubgraph.map_iso (hC : IsHamiltonianCycleSubgraph G C)
     let d : E(C) := ψ.edgeEquiv.symm ⟨e', he'⟩
     have hd : (d : β) ∈ {e | e ∈ p.edges} := hE ▸ d.2
     simpa [q, d] using (ψ.edgeEquiv_mem_edges_mapWalk_iff (x := x₀) (y := x₀) p d).mpr hd
+
 /-- Multigraph isomorphisms preserve and reflect `IsHamiltonianCycleSubgraph` on `C ≤s G`. -/
 theorem Iso.isHamiltonianCycleSubgraph_iff (f : G.Iso G') (hCG : C ≤s G) :
     IsHamiltonianCycleSubgraph G' (G'.restrict (f.mapEdgeSet E(C))) ↔
       IsHamiltonianCycleSubgraph G C :=
   ⟨fun h' ↦ restrict_symm_mapEdgeSet f hCG ▸ h'.map_iso f.symm, fun h ↦ h.map_iso f⟩
+
 /-- Transporting `PaperLib.Graph.IsHamiltonDecomposition` along `f : G.Iso G'`. -/
 theorem IsHamiltonDecomposition.map_iso {ι : Type*} {H : ι → Graph α β}
     (hH : IsHamiltonDecomposition G H) (f : G.Iso G') :
@@ -717,16 +800,19 @@ theorem IsHamiltonDecomposition.map_iso {ι : Type*} {H : ι → Graph α β}
       rw [hH.2.2]; exact (f.edgeEquiv.symm ⟨e', he'⟩).2
     obtain ⟨i, hi⟩ := mem_iUnion.mp heG
     exact mem_iUnion.mpr ⟨i, (f.mem_mapEdgeSet_iff E(H i) ⟨e', he'⟩).mpr hi⟩
+
 /-- Multigraph isomorphisms preserve and reflect `IsHamiltonDecomposition` for spanning families. -/
 theorem Iso.isHamiltonDecomposition_iff {ι : Type*} {H : ι → Graph α β} (f : G.Iso G')
     (hHG : ∀ i, H i ≤s G) : IsHamiltonDecomposition G' (fun i ↦ G'.restrict (f.mapEdgeSet E(H i))) ↔
       IsHamiltonDecomposition G H :=
   ⟨fun h' ↦ (funext fun i ↦ restrict_symm_mapEdgeSet f (hHG i)) ▸ h'.map_iso f.symm,
     fun h ↦ h.map_iso f⟩
+
 /-- Multigraph isomorphisms preserve and reflect `IsHamiltonDecomposableInto`. -/
 theorem Iso.isHamiltonDecomposableInto_iff (f : G.Iso G') {h : ℕ} :
     IsHamiltonDecomposableInto G' h ↔ IsHamiltonDecomposableInto G h :=
   ⟨fun ⟨_, hH⟩ ↦ ⟨_, hH.map_iso f.symm⟩, fun ⟨_, hH⟩ ↦ ⟨_, hH.map_iso f⟩⟩
+
 /-- Multigraph isomorphisms preserve and reflect `IsHamiltonDecomposable`. -/
 theorem Iso.isHamiltonDecomposable_iff (f : G.Iso G') :
     IsHamiltonDecomposable G' ↔ IsHamiltonDecomposable G :=
@@ -738,6 +824,7 @@ private theorem ofSimpleGraph_isSpanningSubgraph_iff {V : Type*} {S C : SimpleGr
     fun h ↦ ⟨⟨subset_rfl, fun _ _ _ he ↦ by
       rw [ofSimpleGraph_isLink] at he ⊢; exact ⟨he.1, _root_.SimpleGraph.edgeSet_mono h he.2⟩⟩,
       rfl⟩⟩
+
 /-- `ofSimpleGraph C` is a Hamiltonian cycle subgraph of `ofSimpleGraph S` iff `C` is of `S`. -/
 theorem isHamiltonianCycleSubgraph_ofSimpleGraph_iff {V : Type*} {S C : SimpleGraph V} :
     IsHamiltonianCycleSubgraph (_root_.Graph.ofSimpleGraph S) (_root_.Graph.ofSimpleGraph C) ↔
@@ -755,6 +842,7 @@ theorem isHamiltonianCycleSubgraph_ofSimpleGraph_iff {V : Type*} {S C : SimpleGr
       fun v _ ↦ _root_.SimpleGraph.Walk.support_toGraph p ▸ hp.mem_support v⟩, ?_⟩
     rw [edgeSet_ofSimpleGraph, _root_.SimpleGraph.Walk.edges_toGraph]
     exact Set.ext fun e ↦ Sym2.ind (fun x y ↦ C.mem_edgeSet.trans (hadj x y)) e
+
 /-- `Graph.ofSimpleGraph ∘ H` is a Hamilton decomposition of `Graph.ofSimpleGraph S` iff `H` is. -/
 theorem isHamiltonDecomposition_ofSimpleGraph_iff {V ι : Type*} {S : SimpleGraph V}
     {H : ι → SimpleGraph V} :
@@ -784,6 +872,7 @@ theorem isHamiltonDecomposableInto_ofSimpleGraph_iff {V : Type*} {S : SimpleGrap
     exact (Compatible.of_le_le hspan.le (ofSimpleGraph_isSpanningSubgraph_iff.mpr hCS).le).ext
       hspan.vertexSet_eq (by rw [edgeSet_ofSimpleGraph, hedge])
   rw [funext hM_eq] at hM; exact ⟨H, isHamiltonDecomposition_ofSimpleGraph_iff.mp hM⟩
+
 /-- `Graph.ofSimpleGraph S` is Hamilton-decomposable if and only if `S` is Hamilton-decomposable. -/
 theorem isHamiltonDecomposable_ofSimpleGraph_iff {V : Type*} {S : SimpleGraph V} :
     IsHamiltonDecomposable (_root_.Graph.ofSimpleGraph S) ↔
@@ -812,6 +901,7 @@ private theorem encard_incidenceSet_ofSimpleGraph (C : SimpleGraph V) (v : V) :
     (fun ⟨hx, hy⟩ ↦ by subst hx hy; exact ⟨hvw.symm, .inr rfl⟩),
     fun ⟨hxy, hvx⟩ ↦ hvx.elim (fun h ↦ by subst h; exact ⟨y, hxy, rfl⟩)
       (fun h ↦ by subst h; exact ⟨x, hxy.symm, Sym2.eq_swap⟩)⟩
+
 private theorem path_incidence_eq_ofSimpleGraph {u v : V} {p : P.Walk u v}
     (hadj : ∀ x y : V, P.Adj x y ↔ s(x, y) ∈ p.edges) (w : V) :
     {e ∈ (_root_.Graph.ofSimpleGraph P).incidenceSet w | e ∈ p.toGraph.edges} =
@@ -830,10 +920,12 @@ theorem IsHamiltonianPathSubgraph.encard_neighborSet_left {u v : V}
   rw [← encard_incidenceSet_ofSimpleGraph P u, ← path_incidence_eq_ofSimpleGraph hadj u]
   exact (PaperLib.Graph.isPath_encard_incidence_edges
     ((Walk.isPath_toGraph_iff p).mpr hp.isPath) huv).1
+
 /-- When `u ≠ v`, the end vertex `v` has neighbor-set `encard` equal to `1` in `P`. -/
 theorem IsHamiltonianPathSubgraph.encard_neighborSet_right {u v : V}
     (h : IsHamiltonianPathSubgraph G P u v) (huv : u ≠ v) : (P.neighborSet v).encard = 1 :=
   h.symm.encard_neighborSet_left huv.symm
+
 /-- Any internal vertex `w` (`w ≠ u`, `w ≠ v`) has neighbor-set `encard` equal to `2` in `P`. -/
 theorem IsHamiltonianPathSubgraph.encard_neighborSet_of_ne {u v w : V}
     (h : IsHamiltonianPathSubgraph G P u v) (hwu : w ≠ u) (hwv : w ≠ v) :
@@ -864,9 +956,11 @@ theorem isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected :
   simp only [_root_.Graph.vertexSet_ofSimpleGraph, finite_univ_iff,
     ← Set.nonempty_iff_univ_nonempty, mem_univ, forall_true_left,
     encard_incidenceSet_ofSimpleGraph]; tauto
+
 /-- Every Hamiltonian cycle subgraph of `G` is a `2`-factor of `G`. -/
 theorem IsHamiltonianCycleSubgraph.isKFactor_two (h : IsHamiltonianCycleSubgraph G C) :
     G.IsKFactor C 2 := (isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.mp h).2.2.1
+
 /-- On a finite vertex type, `C` is a Hamiltonian cycle subgraph of `G` iff `C` is a `2`-factor of
 `G` and `C.IsHamiltonian`. -/
 theorem isHamiltonianCycleSubgraph_iff_isKFactor_two_and_isHamiltonian
@@ -876,6 +970,7 @@ theorem isHamiltonianCycleSubgraph_iff_isKFactor_two_and_isHamiltonian
     let ⟨_, _, _, hp, _⟩ := isHamiltonianCycleSubgraph_iff.mp h; hp.isHamiltonian⟩,
     fun ⟨hfac, hham⟩ ↦ isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.mpr
       ⟨inferInstance, hham.nonempty, hfac, hham.connected⟩⟩
+
 /-- A finite simple graph `G` has a Hamiltonian cycle subgraph iff `Fintype.card V ≠ 1` and
 `G.IsHamiltonian`. -/
 theorem exists_isHamiltonianCycleSubgraph_iff_isHamiltonian [Fintype V] [DecidableEq V] :
@@ -902,12 +997,14 @@ theorem exists_isHamiltonianCycleSubgraph_iff_isHamiltonian [Fintype V] [Decidab
 theorem IsHamiltonDecomposition.isKFactorization {ι : Type*} {H : ι → SimpleGraph V}
     (hH : IsHamiltonDecomposition G H) : G.IsKFactorization 2 H :=
   isKFactorization_iff.mpr ⟨fun i ↦ (hH.1 i).isKFactor_two, hH.2.1, hH.2.2⟩
+
 /-- A locally finite graph with a `Fintype` Hamilton decomposition has degree `2 * Fintype.card ι`.
 -/
 theorem IsHamiltonDecomposition.isRegularOfDegree [G.LocallyFinite] {ι : Type*} [Fintype ι]
     {H : ι → SimpleGraph V} (hH : IsHamiltonDecomposition G H) :
     G.IsRegularOfDegree (2 * Fintype.card ι) :=
   Nat.mul_comm (Fintype.card ι) 2 ▸ hH.isKFactorization.isRegularOfDegree
+
 /-- Over nonempty `ι`, `H` is a Hamilton decomposition iff `V` is finite and nonempty, `H` is a
 `2`-factorization, and each `H i` is connected. -/
 theorem isHamiltonDecomposition_iff_isKFactorization_two_and_connected {ι : Type*} [Nonempty ι]
@@ -920,6 +1017,7 @@ theorem isHamiltonDecomposition_iff_isKFactorization_two_and_connected {ι : Typ
     ⟨(hall i₀).1, (hall i₀).2.1, ⟨fun i ↦ (hall i).2.2.1, hdisj, hsup⟩, fun i ↦ (hall i).2.2.2⟩,
     fun ⟨hfin, hne, ⟨hfac, hdisj, hsup⟩, hconn⟩ ↦
       ⟨fun i ↦ ⟨hfin, hne, hfac i, hconn i⟩, hdisj, hsup⟩⟩
+
 /-- For `(2 * h)`-regular locally finite `G` with `0 < h`, `IsHamiltonDecomposable G` iff
 `IsHamiltonDecomposableInto G h`. -/
 theorem isHamiltonDecomposable_iff_of_isRegularOfDegree [G.LocallyFinite] {h : ℕ} (hh : 0 < h)
@@ -943,6 +1041,7 @@ theorem isHamiltonDecomposableInto_cycleGraph {n : ℕ} (hn : 3 ≤ n) :
     isHamiltonianCycleSubgraph_iff_isKFactor_two_and_isHamiltonian.mpr
       ⟨isKFactor_iff_isRegularOfDegree.mpr ⟨le_rfl, hreg⟩, isHamiltonian_cycleGraph hn⟩
   exact ⟨fun _ ↦ cycleGraph n, fun _ ↦ hcyc, Subsingleton.pairwise, iSup_const⟩
+
 /-- Negative witness on `Fin 4`: $K_4$ is Hamiltonian yet not Hamilton-decomposable. -/
 theorem not_isHamiltonDecomposable_top_fin_four :
     ¬ IsHamiltonDecomposable (⊤ : SimpleGraph (Fin 4)) := by
@@ -960,6 +1059,7 @@ open _root_.Graph
 local instance instLooplessBananaBoolFinFour :
     (_root_.Graph.banana false true (Set.univ : Set (Fin 4))).Loopless where
   not_isLoopAt _ _ := by simp [banana_isLoopAt]
+
 /-- The $4$-edge banana multigraph on `Bool` is not simple (`0 ≠ 1` are parallel edges). -/
 theorem not_simple_banana_bool_fin_four :
     ¬ (_root_.Graph.banana false true (Set.univ : Set (Fin 4))).Simple := by
@@ -969,6 +1069,7 @@ theorem not_simple_banana_bool_fin_four :
   have h1 : (_root_.Graph.banana false true (Set.univ : Set (Fin 4))).IsLink 1 false true := by
     simp [banana_isLink]
   exact absurd (h0.eq h1) (by decide)
+
 /-- The $4$-edge banana multigraph `Graph.banana false true (Set.univ : Set (Fin 4))` is
 $4$-regular. -/
 theorem isRegularOfDegree_banana_bool_fin_four :
@@ -978,6 +1079,7 @@ theorem isRegularOfDegree_banana_bool_fin_four :
     rw [← Set.finite_univ.cast_ncard_eq, Set.ncard_univ, Nat.card_eq_fintype_card,
       Fintype.card_fin]
   rintro (_ | _) _ <;> [rw [incidenceSet_banana_left, hcard]; rw [incidenceSet_banana_right, hcard]]
+
 /-- Positive non-simple multigraph witness: `Graph.banana false true (Set.univ : Set (Fin 4))` is
 Hamilton-decomposable into `2` digon Hamiltonian cycles. -/
 theorem isHamiltonDecomposableInto_banana_bool_fin_four :

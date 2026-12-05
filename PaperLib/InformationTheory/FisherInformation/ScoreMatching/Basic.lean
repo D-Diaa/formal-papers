@@ -124,22 +124,29 @@ lemma divVec_apply (v : E → E) (x : E) :
   TauCeti.traceCLM_apply _
 
 @[simp, grind =] theorem divVec_zero (x : E) : divVec (0 : E → E) x = 0 := by simp [divVec_apply]
+
 @[simp] theorem divVec_const (c : E) (x : E) : divVec (fun _ : E ↦ c) x = 0 := by
   simp [divVec_apply]
+
 @[simp, grind =] theorem divVec_fun_id (x : E) :
     divVec (fun y : E ↦ y) x = (Module.finrank ℝ E : ℝ) := by
   rw [divVec_apply, fderiv_fun_id]; exact LinearMap.trace_id ℝ E
+
 theorem divVec_id (x : E) : divVec (id : E → E) x = (Module.finrank ℝ E : ℝ) := divVec_fun_id x
+
 @[simp, grind =] theorem divVec_neg (v : E → E) (x : E) : divVec (-v) x = -divVec v x := by
   rw [divVec_apply, divVec_apply, fderiv_neg, ContinuousLinearMap.toLinearMap_neg, map_neg]
+
 @[simp, grind =] theorem divVec_const_smul (c : ℝ) (v : E → E) (x : E) :
     divVec (c • v) x = c * divVec v x := by
   rw [divVec_apply, divVec_apply, fderiv_const_smul_field, Pi.smul_apply,
     ContinuousLinearMap.toLinearMap_smul, map_smul, smul_eq_mul]
+
 @[simp] theorem divVec_add {v w : E → E} {x : E} (hv : DifferentiableAt ℝ v x)
     (hw : DifferentiableAt ℝ w x) : divVec (v + w) x = divVec v x + divVec w x := by
   rw [divVec_apply, divVec_apply, divVec_apply, fderiv_add hv hw,
     ContinuousLinearMap.toLinearMap_add, map_add]
+
 @[simp] theorem divVec_sub {v w : E → E} {x : E} (hv : DifferentiableAt ℝ v x)
     (hw : DifferentiableAt ℝ w x) : divVec (v - w) x = divVec v x - divVec w x := by
   rw [divVec_apply, divVec_apply, divVec_apply, fderiv_sub hv hw,

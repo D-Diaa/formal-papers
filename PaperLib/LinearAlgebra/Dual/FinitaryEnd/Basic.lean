@@ -486,12 +486,16 @@ theorem tmul_def (v : V) (f : Φ) :
     tmul v f = ⟨TauCeti.BalancedTensorProduct.tmul ℤ D v f⟩ := by rfl
 
 @[simp] theorem toBalanced_zero : (0 : DualTensorRing D V Φ).toBalanced = 0 := by rfl
+
 @[simp] theorem toBalanced_add (x y : DualTensorRing D V Φ) :
     (x + y).toBalanced = x.toBalanced + y.toBalanced := by rfl
+
 @[simp] theorem toBalanced_neg (x : DualTensorRing D V Φ) :
     (-x).toBalanced = -x.toBalanced := by rfl
+
 @[simp] theorem toBalanced_sub (x y : DualTensorRing D V Φ) :
     (x - y).toBalanced = x.toBalanced - y.toBalanced := by rfl
+
 @[simp] theorem toBalanced_tmul (v : V) (f : Φ) :
     (tmul v f).toBalanced = TauCeti.BalancedTensorProduct.tmul ℤ D v f := by rfl
 
@@ -1073,13 +1077,18 @@ instance instSMulCommClass :
     rw [map_smul]
 
 @[simp] theorem toTensor_zero : (0 : DualTensorAlgebra K V Φ).toTensor = 0 := by rfl
+
 @[simp] theorem toTensor_add (x y : DualTensorAlgebra K V Φ) :
     (x + y).toTensor = x.toTensor + y.toTensor := by rfl
+
 @[simp] theorem toTensor_neg (x : DualTensorAlgebra K V Φ) : (-x).toTensor = -x.toTensor := by rfl
+
 @[simp] theorem toTensor_sub (x y : DualTensorAlgebra K V Φ) :
     (x - y).toTensor = x.toTensor - y.toTensor := by rfl
+
 @[simp] theorem toTensor_smul (c : K) (x : DualTensorAlgebra K V Φ) :
     (c • x).toTensor = c • x.toTensor := by rfl
+
 @[simp] theorem toTensor_tmul (v : V) (f : Φ) : (tmul v f).toTensor = v ⊗ₜ[K] f := by rfl
 
 /-- The canonical $K$-linear equivalence `DualTensorAlgebra K V Φ ≃ₗ[K] V ⊗[K] Φ`. -/

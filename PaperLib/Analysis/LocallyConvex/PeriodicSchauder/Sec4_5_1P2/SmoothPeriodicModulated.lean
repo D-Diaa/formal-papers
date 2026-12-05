@@ -266,15 +266,22 @@ instance : SMul ℂ (SmoothPeriodicModulated M γ) where
       fun x ↦ congrArg (c * ·) (f.periodic x)⟩
 
 instance : SMul ℝ (SmoothPeriodicModulated M γ) where smul r f := (r : ℂ) • f
+
 instance : SMul ℕ (SmoothPeriodicModulated M γ) where smul n f := (n : ℂ) • f
+
 instance : SMul ℤ (SmoothPeriodicModulated M γ) where smul z f := (z : ℂ) • f
 
 @[simp] theorem coe_zero : ⇑(0 : SmoothPeriodicModulated M γ) = 0 := rfl
+
 @[simp] theorem coe_add (f g : SmoothPeriodicModulated M γ) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] theorem coe_neg (f : SmoothPeriodicModulated M γ) : ⇑(-f) = -⇑f := rfl
+
 @[simp] theorem coe_sub (f g : SmoothPeriodicModulated M γ) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (f : SmoothPeriodicModulated M γ) :
     ⇑(c • f) = fun x ↦ c * f x := rfl
+
 @[simp] theorem coe_real_smul (r : ℝ) (f : SmoothPeriodicModulated M γ) :
     ⇑(r • f) = fun x ↦ (r : ℂ) * f x := rfl
 

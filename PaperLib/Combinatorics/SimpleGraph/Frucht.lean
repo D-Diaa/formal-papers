@@ -64,8 +64,10 @@ def complAut (Γ : SimpleGraph V) (φ : Γ ≃g Γ) : Γᶜ ≃g Γᶜ where
 
 /-- Definitional unfolding of `complAut` on vertices. -/
 lemma complAut_def (Γ : SimpleGraph V) (φ : Γ ≃g Γ) : (complAut Γ φ : V → V) = φ := rfl
+
 @[simp, grind =] lemma complAut_apply (Γ : SimpleGraph V) (φ : Γ ≃g Γ) (v : V) :
     complAut Γ φ v = φ v := rfl
+
 @[simp, grind =] lemma complAut_symm_apply (Γ : SimpleGraph V) (φ : Γ ≃g Γ) (v : V) :
     (complAut Γ φ).symm v = φ.symm v := rfl
 
@@ -88,8 +90,10 @@ def complAutMulEquiv (Γ : SimpleGraph V) : (Γ ≃g Γ) ≃* (Γᶜ ≃g Γᶜ)
 /-- Definitional unfolding of `complAutMulEquiv`. -/
 lemma complAutMulEquiv_def (Γ : SimpleGraph V) (φ : Γ ≃g Γ) :
     complAutMulEquiv Γ φ = complAut Γ φ := rfl
+
 @[simp, grind =] lemma complAutMulEquiv_apply (Γ : SimpleGraph V) (φ : Γ ≃g Γ) (v : V) :
     complAutMulEquiv Γ φ v = φ v := rfl
+
 @[simp, grind =] lemma complAutMulEquiv_symm_apply (Γ : SimpleGraph V) (φ : Γᶜ ≃g Γᶜ) (v : V) :
     (complAutMulEquiv Γ).symm φ v = φ v := rfl
 
@@ -271,6 +275,7 @@ theorem card_fruchtVertex (G : Type u) [Fintype G] :
   rw [htail]; ring
 
 private def fruchtLe {α : Type u} (x y : α) : Prop := WellOrderingRel x y ∨ x = y
+
 private lemma fruchtLe_refl {α : Type u} (x : α) : fruchtLe x x := Or.inr rfl
 
 private lemma fruchtLe_antisymm {α : Type u} {x y : α} (hxy : fruchtLe x y) (hyx : fruchtLe y x) :
@@ -350,39 +355,51 @@ variable {G : Type u} [Group G]
 @[simp, grind =] lemma fruchtGraph_adj_anchor_anchor (k₁ k₂ : Fin 5) :
     (fruchtGraph G).Adj (.anchor k₁) (.anchor k₂) ↔ k₁ ≠ k₂ := by
   simp [fruchtGraph, fruchtRel, ne_comm]
+
 @[simp, grind =] lemma fruchtGraph_adj_anchor_tail (k k' : Fin 5) (j : Fin (k'.val + 1)) :
     (fruchtGraph G).Adj (.anchor k) (.tail k' j) ↔ k = k' ∧ j.val = 0 := by
   simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_tail_anchor (k : Fin 5) (j : Fin (k.val + 1)) (k' : Fin 5) :
     (fruchtGraph G).Adj (.tail k j) (.anchor k') ↔ k' = k ∧ j.val = 0 := by
   rw [adj_comm, fruchtGraph_adj_anchor_tail]
+
 @[simp, grind =] lemma fruchtGraph_adj_tail_tail (k₁ : Fin 5) (j₁ : Fin (k₁.val + 1))
     (k₂ : Fin 5) (j₂ : Fin (k₂.val + 1)) :
     (fruchtGraph G).Adj (.tail k₁ j₁) (.tail k₂ j₂) ↔
       (k₁ = k₂ ∧ j₁.val + 1 = j₂.val) ∨ (k₂ = k₁ ∧ j₂.val + 1 = j₁.val) := by
   simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_anchor_vert (k : Fin 5) (g : G) :
     (fruchtGraph G).Adj (.anchor k) (.vert g) ↔ k = 0 := by
   fin_cases k <;> simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_anchor_arcA (k : Fin 5) (g s : G) :
     (fruchtGraph G).Adj (.anchor k) (.arcA g s) ↔ k = 1 := by
   fin_cases k <;> simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_anchor_arcB (k : Fin 5) (g s : G) :
     (fruchtGraph G).Adj (.anchor k) (.arcB g s) ↔ k = 2 := by
   fin_cases k <;> simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_anchor_color (k : Fin 5) (s : G) :
     (fruchtGraph G).Adj (.anchor k) (.color s) ↔ k = 3 := by
   fin_cases k <;> simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_anchor_step (k : Fin 5) (s : G) :
     (fruchtGraph G).Adj (.anchor k) (.step s) ↔ k = 4 := by
   fin_cases k <;> simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_vert_arcA (g g' s : G) :
     (fruchtGraph G).Adj (.vert g) (.arcA g' s) ↔ g = g' := by simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_arcA_arcB (g s g' s' : G) :
     (fruchtGraph G).Adj (.arcA g s) (.arcB g' s') ↔ g = g' ∧ s = s' := by
   simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_arcB_vert (g s h : G) :
     (fruchtGraph G).Adj (.arcB g s) (.vert h) ↔ g * s = h := by simp [fruchtGraph, fruchtRel]
+
 @[simp, grind =] lemma fruchtGraph_adj_arcA_color (g s s' : G) :
     (fruchtGraph G).Adj (.arcA g s) (.color s') ↔ s = s' := by simp [fruchtGraph, fruchtRel]
 
@@ -413,16 +430,22 @@ variable {G : Type u} [Group G]
 
 @[simp, grind =] lemma fruchtLeftMulAut_vert (h g : G) :
     fruchtLeftMulAut G h (.vert g) = .vert (h * g) := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulAut_arcA (h g s : G) :
     fruchtLeftMulAut G h (.arcA g s) = .arcA (h * g) s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulAut_arcB (h g s : G) :
     fruchtLeftMulAut G h (.arcB g s) = .arcB (h * g) s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulAut_color (h s : G) :
     fruchtLeftMulAut G h (.color s) = .color s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulAut_step (h s : G) :
     fruchtLeftMulAut G h (.step s) = .step s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulAut_anchor (h : G) (k : Fin 5) :
     fruchtLeftMulAut G h (.anchor k) = .anchor k := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulAut_tail (h : G) (k : Fin 5) (j : Fin (k.val + 1)) :
     fruchtLeftMulAut G h (.tail k j) = .tail k j := by rfl
 
@@ -432,6 +455,7 @@ section BackboneRigidity
 
 private def hasDegOne {V : Type*} (Γ : SimpleGraph V) (v : V) : Prop :=
   ∃ w, ∀ u, Γ.Adj v u ↔ u = w
+
 private def hasDegTwo {V : Type*} (Γ : SimpleGraph V) (v : V) : Prop :=
   ∃ w₁ w₂, w₁ ≠ w₂ ∧ ∀ u, Γ.Adj v u ↔ u = w₁ ∨ u = w₂
 
@@ -458,6 +482,7 @@ private lemma not_hasDegOne_of_two_adj {V : Type*} {Γ : SimpleGraph V} {v w₁ 
 
 private def tailTip (G : Type u) (k : Fin 5) : FruchtVertex G :=
   .tail k ⟨k.val, Nat.lt_succ_self k.val⟩
+
 private def tailChain (G : Type u) (k : Fin 5) (m : ℕ) : FruchtVertex G :=
   if _ : m ≤ k.val then .tail k ⟨k.val - m, by omega⟩ else .anchor k
 
@@ -771,18 +796,25 @@ variable {G : Type u} [Group G]
 
 @[simp, grind =] lemma fruchtLeftMulIso_apply_vert (h g : G) :
     fruchtLeftMulIso G h (.vert g) = .vert (h * g) := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_apply_arcA (h g s : G) :
     fruchtLeftMulIso G h (.arcA g s) = .arcA (h * g) s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_apply_arcB (h g s : G) :
     fruchtLeftMulIso G h (.arcB g s) = .arcB (h * g) s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_apply_color (h s : G) :
     fruchtLeftMulIso G h (.color s) = .color s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_apply_step (h s : G) :
     fruchtLeftMulIso G h (.step s) = .step s := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_apply_anchor (h : G) (k : Fin 5) :
     fruchtLeftMulIso G h (.anchor k) = .anchor k := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_apply_tail (h : G) (k : Fin 5) (j : Fin (k.val + 1)) :
     fruchtLeftMulIso G h (.tail k j) = .tail k j := by rfl
+
 @[simp, grind =] lemma fruchtLeftMulIso_symm_vert_one (φ : fruchtGraph G ≃g fruchtGraph G) :
     .vert ((fruchtLeftMulIso G).symm φ) = φ (.vert 1) := by
   have h := DFunLike.congr_fun ((fruchtLeftMulIso G).apply_symm_apply φ) (.vert 1)

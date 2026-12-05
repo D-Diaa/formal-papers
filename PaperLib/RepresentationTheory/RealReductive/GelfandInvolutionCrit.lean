@@ -1069,7 +1069,8 @@ private theorem exists_compactActionAvg (act : H → G → G)
       ContinuousMap.ext fun h ↦ hT h (F h) fun _ ↦ rfl
     simpa [A, hconst] using (ContinuousLinearMap.haarAverage_comp_comm H T F).symm
 end GroupOrbitalAvg
-/-- **AGRS / Sun–Zhu Codimension-One Bi-Invariant Distribution Theorem on $U(n + 1)$**. -/
+/-- Every $U(n)$-bi-invariant continuous linear functional on $C(U(n + 1), \mathbb{C})$ is
+invariant under transpose pullback. -/
 theorem distTransposePullback_eq_self {n : ℕ}
     {T : C(Matrix.unitaryGroup (Fin (n + 1)) ℂ, ℂ) →L[ℂ] ℂ}
     (hT : IsCodimBiInvariantDist n T) : distTransposePullback (n + 1) T = T := by

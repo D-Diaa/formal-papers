@@ -55,16 +55,19 @@ namespace MulAction
 /-- $G$-orbit saturation $G \cdot Z = \{g \cdot z \mid g \in G, z \in Z\}$ of $Z \subseteq H$. -/
 def orbitSaturation (G : Type*) {H : Type*} [SMul G H] (Z : Set H) : Set H :=
   (fun p : G × H ↦ p.1 • p.2) '' (Set.univ ×ˢ Z)
+
 /-- Definitional equation expressing `MulAction.orbitSaturation G Z` as the image of
 `Set.univ ×ˢ Z` under the scalar action. -/
 lemma orbitSaturation_def (G : Type*) {H : Type*} [SMul G H] (Z : Set H) :
     orbitSaturation G Z = (fun p : G × H ↦ p.1 • p.2) '' (Set.univ ×ˢ Z) := rfl
+
 /-- Membership characterization of the orbit saturation `MulAction.orbitSaturation G Z`. -/
 @[simp, grind =]
 lemma mem_orbitSaturation_iff {G H : Type*} [SMul G H] {Z : Set H} {h : H} :
     h ∈ orbitSaturation G Z ↔ ∃ g : G, ∃ z ∈ Z, g • z = h :=
   ⟨fun ⟨⟨g, z⟩, ⟨_, hz⟩, heq⟩ ↦ ⟨g, z, hz, heq⟩,
    fun ⟨g, z, hz, heq⟩ ↦ ⟨(g, z), ⟨Set.mem_univ g, hz⟩, heq⟩⟩
+
 /-- Under a monoid action of $G$ on $H$, $G \cdot Z$ is $G$-invariant
 (`PaperLib.MulAction.IsInvariantSet`). -/
 theorem isInvariantSet_orbitSaturation {G H : Type*} [Monoid G] [MulAction G H] (Z : Set H) :
@@ -78,38 +81,47 @@ namespace AlgebraicGeometry
 /-- Pointwise group-weight stability: $0 < w(h, \varphi)$ for all $\varphi \in \mathrm{adm}(h)$. -/
 def IsGroupWeightStable {H ΛG k : Type*} [Zero k] [LT k] (adm : H → Set ΛG) (w : H → ΛG → k)
     (h : H) : Prop := ∀ φ ∈ adm h, 0 < w h φ
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsGroupWeightStable`. -/
 lemma isGroupWeightStable_def {H ΛG k : Type*} [Zero k] [LT k] (adm : H → Set ΛG)
     (w : H → ΛG → k) (h : H) : IsGroupWeightStable adm w h = ∀ φ ∈ adm h, 0 < w h φ := rfl
+
 /-- Equivalence characterization of `AlgebraicGeometry.IsGroupWeightStable`. -/
 @[grind =]
 lemma isGroupWeightStable_iff {H ΛG k : Type*} [Zero k] [LT k] {adm : H → Set ΛG}
     {w : H → ΛG → k} {h : H} : IsGroupWeightStable adm w h ↔ ∀ φ ∈ adm h, 0 < w h φ := Iff.rfl
+
 /-- Pointwise torus-weight stability of $h \in H$ along $\iota : \Lambda_T \to \Lambda_G$. -/
 def IsTorusWeightStable {H ΛT ΛG k : Type*} [Zero k] [LT k] (ι : ΛT → ΛG) (adm : H → Set ΛG)
     (w : H → ΛG → k) (h : H) : Prop := ∀ ψ : ΛT, ι ψ ∈ adm h → 0 < w h (ι ψ)
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsTorusWeightStable`. -/
 lemma isTorusWeightStable_def {H ΛT ΛG k : Type*} [Zero k] [LT k] (ι : ΛT → ΛG)
     (adm : H → Set ΛG) (w : H → ΛG → k) (h : H) :
     IsTorusWeightStable ι adm w h = ∀ ψ : ΛT, ι ψ ∈ adm h → 0 < w h (ι ψ) := rfl
+
 /-- Equivalence characterization of `AlgebraicGeometry.IsTorusWeightStable`. -/
 @[grind =]
 lemma isTorusWeightStable_iff {H ΛT ΛG k : Type*} [Zero k] [LT k] {ι : ΛT → ΛG}
     {adm : H → Set ΛG} {w : H → ΛG → k} {h : H} :
     IsTorusWeightStable ι adm w h ↔ ∀ ψ : ΛT, ι ψ ∈ adm h → 0 < w h (ι ψ) := Iff.rfl
+
 /-- Positive non-vacuity witness for `AlgebraicGeometry.IsGroupWeightStable` on $\mathbb{R}$. -/
 theorem isGroupWeightStable_abs_real :
     IsGroupWeightStable (fun _ : ℝ ↦ {φ : ℝ | φ ≠ 0}) (fun h φ : ℝ ↦ (h ^ 2 + 1) * |φ|) (1 : ℝ) :=
   fun _ hφ ↦ mul_pos (by positivity) (abs_pos.mpr hφ)
+
 /-- Negative non-tautology witness for `AlgebraicGeometry.IsGroupWeightStable` on $\mathbb{R}$. -/
 theorem not_isGroupWeightStable_neg_abs_real :
     ¬ IsGroupWeightStable (fun _ : ℝ ↦ {φ : ℝ | φ ≠ 0}) (fun _ φ : ℝ ↦ -|φ|) (1 : ℝ) :=
   fun h ↦ by have h1 := h 1 one_ne_zero; norm_num at h1
+
 /-- Positive non-vacuity witness for `AlgebraicGeometry.IsTorusWeightStable` on $\mathbb{R}$. -/
 theorem isTorusWeightStable_abs_real :
     IsTorusWeightStable (fun ψ : ℝ ↦ 2 * ψ) (fun _ : ℝ ↦ {φ : ℝ | φ ≠ 0})
       (fun h φ : ℝ ↦ (h ^ 2 + 1) * |φ|) (1 : ℝ) :=
   fun _ hψ ↦ mul_pos (by positivity) (abs_pos.mpr hψ)
+
 /-- Negative non-tautology witness for `AlgebraicGeometry.IsTorusWeightStable` on $\mathbb{R}$. -/
 theorem not_isTorusWeightStable_neg_abs_real :
     ¬ IsTorusWeightStable (fun ψ : ℝ ↦ 2 * ψ) (fun _ : ℝ ↦ {φ : ℝ | φ ≠ 0})
@@ -131,6 +143,7 @@ theorem isGroupWeightStable_iff_forall_orbit_isTorusWeightStable
     rwa [← hw g h (g⁻¹ • ι ψ), smul_inv_smul] at hpos
   · obtain ⟨g, ψ, hgψ⟩ := hconj φ
     have hpos := horb g ψ (hgψ ▸ (hadm g h φ).mpr hφ); rwa [← hgψ, hw g h φ] at hpos
+
 /-- Orbit-saturation complement formula for the group-weight stable locus inside a $G$-invariant
 subset `baseLocus` ($H_{\mathrm{normal}} \subseteq H$). -/
 theorem groupStableLocus_eq_sdiff_orbitSaturation (ι : ΛT → ΛG) (adm : H → Set ΛG) (w : H → ΛG → k)
@@ -153,32 +166,39 @@ namespace Topology
 subsets of $X$ to topologically constructible subsets of $Y$. -/
 def IsConstructibleImageMap {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (f : X → Y) : Prop := ∀ E : Set X, IsTopConstructible E → IsTopConstructible (f '' E)
+
 /-- Definitional unfolding of `Topology.IsConstructibleImageMap`. -/
 lemma isConstructibleImageMap_def {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (f : X → Y) : IsConstructibleImageMap f =
       ∀ E : Set X, IsTopConstructible E → IsTopConstructible (f '' E) := rfl
+
 /-- Equivalence characterization of `Topology.IsConstructibleImageMap`. -/
 @[grind =]
 lemma isConstructibleImageMap_iff {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {f : X → Y} : IsConstructibleImageMap f ↔
       ∀ E : Set X, IsTopConstructible E → IsTopConstructible (f '' E) := Iff.rfl
+
 /-- Every homeomorphism $e : X \simeq_t Y$ is a constructible-image map. -/
 theorem isConstructibleImageMap_of_homeomorph {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] (e : X ≃ₜ Y) : IsConstructibleImageMap e :=
   fun _ hE ↦ e.isTopConstructible_image_iff.mpr hE
+
 /-- Positive `[Nontrivial]` witness: $x \mapsto -x$ on $\mathbb{R}$ is a constructible-image map. -/
 theorem isConstructibleImageMap_neg_real : IsConstructibleImageMap (fun x : ℝ ↦ -x) :=
   isConstructibleImageMap_of_homeomorph (Homeomorph.neg ℝ)
+
 /-- Chevalley's theorem for prime spectra of Noetherian commutative rings. -/
 theorem isConstructibleImageMap_primeSpectrum_comap {R S : Type*} [CommRing R]
     [IsNoetherianRing R] [CommRing S] [IsNoetherianRing S] {φ : R →+* S}
     (hφ : φ.FinitePresentation) : IsConstructibleImageMap (PrimeSpectrum.comap φ) := by
   intro E hE; rw [isTopConstructible_iff_isConstructible] at hE ⊢
   exact PrimeSpectrum.isConstructible_comap_image hφ hE
+
 /-- Negative witness: $\mathbb{Q} \hookrightarrow \mathbb{R}$ is not a constructible-image map. -/
 theorem not_isConstructibleImageMap_ratCast_real : ¬ IsConstructibleImageMap ((↑) : ℚ → ℝ) := by
   intro h; have himg := h Set.univ IsTopConstructible.univ
   rw [Set.image_univ] at himg; exact not_isTopConstructible_range_ratCast himg
+
 /-- Under a constructible-image action map $G \times H \to H$, $G \cdot Z$ is topologically
 constructible whenever $Z \subseteq H$ is topologically constructible. -/
 theorem isTopConstructible_orbitSaturation_of_chevalley {G H : Type*} [SMul G H]
@@ -188,6 +208,7 @@ theorem isTopConstructible_orbitSaturation_of_chevalley {G H : Type*} [SMul G H]
     IsTopConstructible (MulAction.orbitSaturation G Z) := by
   have hprod : (Set.univ : Set G) ×ˢ Z = Prod.snd ⁻¹' Z := by ext ⟨g, h⟩; simp
   rw [MulAction.orbitSaturation_def, hprod]; exact hact _ (hZ.preimage continuous_snd)
+
 /-- For any finite group $G$ acting by homeomorphisms on $H$, $G \cdot Z$ is topologically
 constructible whenever $Z \subseteq H$ is topologically constructible. -/
 theorem isTopConstructible_orbitSaturation_of_finite {G H : Type*} [Group G] [Finite G]
@@ -232,22 +253,27 @@ $\tau_{\mathrm{an}}$ is an **analytic refinement** of $\tau_{\mathrm{Zar}}$ if `
 assign the same closure to every $\tau_{\mathrm{Zar}}$-topologically constructible subset. -/
 def IsAnalyticRefinement {S : Type*} (tZar tAn : TopologicalSpace S) : Prop :=
   tAn ≤ tZar ∧ ∀ E : Set S, @IsTopConstructible S tZar E → @closure S tZar E = @closure S tAn E
+
 /-- Definitional unfolding of `Topology.IsAnalyticRefinement`. -/
 lemma isAnalyticRefinement_def {S : Type*} (tZar tAn : TopologicalSpace S) :
     IsAnalyticRefinement tZar tAn = (tAn ≤ tZar ∧
       ∀ E : Set S, @IsTopConstructible S tZar E → @closure S tZar E = @closure S tAn E) := rfl
+
 /-- Equivalence characterization of `Topology.IsAnalyticRefinement`. -/
 @[grind =]
 lemma isAnalyticRefinement_iff {S : Type*} {tZar tAn : TopologicalSpace S} :
     IsAnalyticRefinement tZar tAn ↔ tAn ≤ tZar ∧
       ∀ E : Set S, @IsTopConstructible S tZar E → @closure S tZar E = @closure S tAn E := Iff.rfl
+
 /-- Every analytic refinement `tAn` of `tZar` satisfies `tAn ≤ tZar`. -/
 lemma IsAnalyticRefinement.le {S : Type*} {tZar tAn : TopologicalSpace S}
     (href : IsAnalyticRefinement tZar tAn) : tAn ≤ tZar := href.1
+
 /-- An analytic refinement preserves closures of `tZar`-topologically constructible subsets. -/
 lemma IsAnalyticRefinement.closure_eq {S : Type*} {tZar tAn : TopologicalSpace S}
     (href : IsAnalyticRefinement tZar tAn) {E : Set S} (hE : @IsTopConstructible S tZar E) :
     @closure S tZar E = @closure S tAn E := href.2 E hE
+
 /-- Under an analytic refinement $\tau_{\mathrm{an}}$ of $\tau_{\mathrm{Zar}}$, every
 $\tau_{\mathrm{Zar}}$-topologically constructible $\tau_{\mathrm{an}}$-open subset is
 $\tau_{\mathrm{Zar}}$-open. -/
@@ -257,12 +283,14 @@ theorem IsAnalyticRefinement.isOpen_zariski_of_isOpen_analytic {S : Type*}
   let : TopologicalSpace S := tZar
   rw [← isClosed_compl_iff, ← closure_eq_iff_isClosed, href.closure_eq hcons.compl]
   exact @IsClosed.closure_eq S tAn Uᶜ (@IsOpen.isClosed_compl S tAn U hopen)
+
 /-- Under an analytic refinement, a $\tau_{\mathrm{Zar}}$-topologically constructible subset is
 $\tau_{\mathrm{Zar}}$-open if and only if it is $\tau_{\mathrm{an}}$-open. -/
 theorem IsAnalyticRefinement.isOpen_zariski_iff_isOpen_analytic {S : Type*}
     {tZar tAn : TopologicalSpace S} (href : IsAnalyticRefinement tZar tAn) {U : Set S}
     (hcons : @IsTopConstructible S tZar U) : @IsOpen S tZar U ↔ @IsOpen S tAn U :=
   ⟨fun hU ↦ href.le U hU, href.isOpen_zariski_of_isOpen_analytic hcons⟩
+
 /-- On a $\tau_{\mathrm{Zar}}$-Noetherian space, every retrocompact-constructible subset that is
 $\tau_{\mathrm{an}}$-open under an analytic refinement is $\tau_{\mathrm{Zar}}$-open. -/
 theorem IsAnalyticRefinement.isOpen_zariski_of_isConstructible_of_isOpen_analytic {S : Type*}
@@ -271,6 +299,7 @@ theorem IsAnalyticRefinement.isOpen_zariski_of_isConstructible_of_isOpen_analyti
     (hcons : @IsConstructible S tZar U) (hopen : @IsOpen S tAn U) : @IsOpen S tZar U :=
   href.isOpen_zariski_of_isOpen_analytic
     ((@isTopConstructible_iff_isConstructible S tZar hnoeth U).mpr hcons) hopen
+
 /-- The **affine-line Zariski topology** $\tau_{\mathrm{Zar}}(K)$ on $K$, whose open subsets are
 $\emptyset$ and the cofinite subsets of $K$. -/
 @[instance_reducible]
@@ -286,6 +315,7 @@ def affineLineZariskiTopology (K : Type*) : TopologicalSpace K where
       exact (hS U₀ hU₀).elim (fun h ↦ False.elim (hne h)) fun hfin ↦
         Or.inr (hfin.subset (Set.compl_subset_compl.mpr (Set.subset_sUnion_of_mem hU₀)))
     · push Not at hex; exact Or.inl (Set.sUnion_eq_empty.mpr hex)
+
 /-- Closed subsets in `Topology.affineLineZariskiTopology K` are `Set.univ` and finite subsets. -/
 theorem isClosed_affineLineZariskiTopology_iff {K : Type*} {Z : Set K} :
     @IsClosed K (affineLineZariskiTopology K) Z ↔ Z = Set.univ ∨ Z.Finite := by
@@ -293,6 +323,7 @@ theorem isClosed_affineLineZariskiTopology_iff {K : Type*} {Z : Set K} :
   rw [← isOpen_compl_iff]
   have hdef : @IsOpen K (affineLineZariskiTopology K) Zᶜ ↔ Zᶜ = ∅ ∨ Zᶜᶜ.Finite := Iff.rfl
   rw [hdef, compl_compl, Set.compl_empty_iff]
+
 /-- Topologically constructible subsets in `Topology.affineLineZariskiTopology K` are the finite
 and the cofinite subsets of $K$. -/
 theorem isTopConstructible_affineLineZariskiTopology_iff {K : Type*} {E : Set K} :
@@ -311,6 +342,7 @@ theorem isTopConstructible_affineLineZariskiTopology_iff {K : Type*} {E : Set K}
       Or.inr (hBc.subset (Set.compl_subset_compl.mpr Set.subset_union_right))) fun hAc ↦
       Or.inr (hAc.subset (Set.compl_subset_compl.mpr Set.subset_union_left))
   | compl _ _ hA => rw [compl_compl]; exact hA.symm
+
 private lemma dense_compl_of_finite {X : Type*} [TopologicalSpace X] [T1Space X]
     [∀ x : X, Filter.NeBot (nhdsWithin x {x}ᶜ)] {s : Set X} (hs : s.Finite) : Dense sᶜ := by
   induction s, hs using Set.Finite.induction_on with
@@ -318,6 +350,7 @@ private lemma dense_compl_of_finite {X : Type*} [TopologicalSpace X] [T1Space X]
   | @insert a t _ _ ih =>
     have hins : (insert a t)ᶜ = {a}ᶜ ∩ tᶜ := by ext; simp
     exact hins ▸ (dense_compl_singleton a).inter_of_isOpen_left ih isClosed_singleton.isOpen_compl
+
 /-- Every infinite $T_1$ topological space $(K, \tau_{\mathrm{an}})$ without isolated points is an
 analytic refinement of `Topology.affineLineZariskiTopology K`. -/
 theorem isAnalyticRefinement_affineLineZariskiTopology (K : Type*) [tAn : TopologicalSpace K]
@@ -341,10 +374,12 @@ theorem isAnalyticRefinement_affineLineZariskiTopology (K : Type*) [tAn : Topolo
       have hd : Dense Eᶜᶜ := dense_compl_of_finite hcfin; rw [compl_compl] at hd
       exact hd.closure_eq
     rw [hdZ, hdAn]
+
 /-- Positive witness: Euclidean $\mathbb{R}$ refines `Topology.affineLineZariskiTopology ℝ`. -/
 theorem isAnalyticRefinement_real :
     IsAnalyticRefinement (affineLineZariskiTopology ℝ) inferInstance :=
   isAnalyticRefinement_affineLineZariskiTopology ℝ
+
 /-- Negative witness: `affineLineZariskiTopology ℝ` does not refine Euclidean $\mathbb{R}$. -/
 theorem not_isAnalyticRefinement_euclidean_zariski_real :
     ¬ IsAnalyticRefinement (inferInstance : TopologicalSpace ℝ) (affineLineZariskiTopology ℝ) := by
@@ -387,13 +422,16 @@ orbit equivalence relation $\{(x_1, x_2) \in X \times X \mid \exists g \in G,\; 
 is closed in $X \times X$. -/
 def IsOrbitSpecializationClosed (G X : Type*) [Group G] [MulAction G X] [TopologicalSpace X] :
     Prop := IsClosed {p : X × X | (orbitRel G X).r p.1 p.2}
+
 /-- Definitional unfolding of `MulAction.IsOrbitSpecializationClosed`. -/
 lemma isOrbitSpecializationClosed_def (G X : Type*) [Group G] [MulAction G X] [TopologicalSpace X] :
     IsOrbitSpecializationClosed G X = IsClosed {p : X × X | (orbitRel G X).r p.1 p.2} := rfl
+
 /-- Equivalence characterization of `MulAction.IsOrbitSpecializationClosed`. -/
 @[grind =]
 lemma isOrbitSpecializationClosed_iff {G X : Type*} [Group G] [MulAction G X] [TopologicalSpace X] :
     IsOrbitSpecializationClosed G X ↔ IsClosed {p : X × X | (orbitRel G X).r p.1 p.2} := Iff.rfl
+
 /-- Filter-limit orbit uniqueness on an orbit specialization-closed $G$-space $X$. -/
 theorem orbitRel_of_tendsto_of_isOrbitSpecializationClosed {G X T : Type*} [Group G]
     [MulAction G X] [TopologicalSpace X] (hsep : IsOrbitSpecializationClosed G X) {l : Filter T}
@@ -401,6 +439,7 @@ theorem orbitRel_of_tendsto_of_isOrbitSpecializationClosed {G X T : Type*} [Grou
     (h₂ : Filter.Tendsto u₂ l (nhds x₂)) (horb : ∀ᶠ t in l, ∃ g : G, g • u₂ t = u₁ t) :
     ∃ g : G, g • x₂ = x₁ :=
   hsep.mem_of_tendsto (h₁.prodMk_nhds h₂) horb
+
 /-- If $\pi : X \to M$ is an open geometric quotient map on an orbit specialization-closed
 $G$-space $X$, then $M$ is Hausdorff (`T2Space M`). -/
 theorem IsGeometricQuotient.t2Space_of_isOpenMap_of_isOrbitSpecializationClosed
@@ -418,6 +457,7 @@ theorem IsGeometricQuotient.t2Space_of_isOpenMap_of_isOrbitSpecializationClosed
     obtain ⟨x₁, rfl⟩ := hπ.surjective m₁; obtain ⟨x₂, rfl⟩ := hπ.surjective m₂
     exact ⟨x₁, x₂, mt hπ.eq_iff_mem_orbit.mpr hne, rfl, rfl⟩
   rw [heq]; exact (hop.prodMap hop) _ hsep.isOpen_compl
+
 /-- Every continuous finite-group action on Hausdorff $X$ is orbit specialization-closed. -/
 theorem isOrbitSpecializationClosed_of_finite (G X : Type*) [Group G] [Finite G]
     [MulAction G X] [TopologicalSpace X] [ContinuousConstSMul G X] [T2Space X] :
@@ -427,16 +467,20 @@ theorem isOrbitSpecializationClosed_of_finite (G X : Type*) [Group G] [Finite G]
   rw [isOrbitSpecializationClosed_iff, heq]
   exact isClosed_iUnion_of_finite fun g ↦
     isClosed_eq ((continuous_const_smul g).comp continuous_snd) continuous_fst
+
 /-- A subset $U \subseteq X$ has **finite stabilizers** if `stabilizer G x` is finite on $U$. -/
 def HasFiniteStabilizersOn (G : Type*) {X : Type*} [Group G] [MulAction G X] (U : Set X) : Prop :=
   ∀ x ∈ U, Finite (stabilizer G x)
+
 /-- Definitional unfolding of `MulAction.HasFiniteStabilizersOn`. -/
 lemma hasFiniteStabilizersOn_def (G : Type*) {X : Type*} [Group G] [MulAction G X] (U : Set X) :
     HasFiniteStabilizersOn G U = ∀ x ∈ U, Finite (stabilizer G x) := rfl
+
 /-- Equivalence characterization of `MulAction.HasFiniteStabilizersOn`. -/
 @[grind =]
 lemma hasFiniteStabilizersOn_iff {G X : Type*} [Group G] [MulAction G X] {U : Set X} :
     HasFiniteStabilizersOn G U ↔ ∀ x ∈ U, Finite (stabilizer G x) := Iff.rfl
+
 /-- Restriction of finite stabilizers to a `SubMulAction G X`. -/
 theorem HasFiniteStabilizersOn.stabilizer_subMulAction {G X : Type*} [Group G] [MulAction G X]
     {U : SubMulAction G X} (hU : HasFiniteStabilizersOn G (U : Set X)) (u : U) :
@@ -455,17 +499,20 @@ $\mathrm{Obs}_u = \bot$ for all $u \in U$. -/
 def IsUnobstructedDeformationOn (U : Set H) (T1 : H → Submodule R DefMod)
     (Obs : H → Submodule R ObsMod) (ob : H → DefMod → ObsMod) : Prop :=
   (∀ u ∈ U, ∀ ξ ∈ T1 u, ob u ξ ∈ Obs u) ∧ ∀ u ∈ U, Obs u = ⊥
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsUnobstructedDeformationOn`. -/
 lemma isUnobstructedDeformationOn_def (U : Set H) (T1 : H → Submodule R DefMod)
     (Obs : H → Submodule R ObsMod) (ob : H → DefMod → ObsMod) :
     IsUnobstructedDeformationOn U T1 Obs ob =
       ((∀ u ∈ U, ∀ ξ ∈ T1 u, ob u ξ ∈ Obs u) ∧ ∀ u ∈ U, Obs u = ⊥) := rfl
+
 /-- Equivalence characterization of `AlgebraicGeometry.IsUnobstructedDeformationOn`. -/
 @[grind =]
 lemma isUnobstructedDeformationOn_iff {U : Set H} {T1 : H → Submodule R DefMod}
     {Obs : H → Submodule R ObsMod} {ob : H → DefMod → ObsMod} :
     IsUnobstructedDeformationOn U T1 Obs ob ↔
       (∀ u ∈ U, ∀ ξ ∈ T1 u, ob u ξ ∈ Obs u) ∧ ∀ u ∈ U, Obs u = ⊥ := Iff.rfl
+
 /-- On an unobstructed locus $U \subseteq H$, every deformation $\xi \in T^1_u$ ($u \in U$) has
 $\mathrm{ob}_u(\xi) = 0$. -/
 theorem IsUnobstructedDeformationOn.obstructionMap_eq_zero {U : Set H}
@@ -479,6 +526,7 @@ theorem isUnobstructedDeformationOn_zero_real :
     IsUnobstructedDeformationOn (Set.univ : Set ℝ) (fun _ : ℝ ↦ (⊤ : Submodule ℝ ℝ))
       (fun _ : ℝ ↦ (⊥ : Submodule ℝ ℝ)) (fun _ _ : ℝ ↦ (0 : ℝ)) :=
   ⟨fun _ _ _ _ ↦ Submodule.zero_mem ⊥, fun _ _ ↦ rfl⟩
+
 /-- Negative witness for `IsUnobstructedDeformationOn` on $\mathbb{R}$ via $\xi \mapsto \xi^2$. -/
 theorem not_isUnobstructedDeformationOn_sq_real :
     ¬ IsUnobstructedDeformationOn (Set.univ : Set ℝ) (fun _ : ℝ ↦ (⊤ : Submodule ℝ ℝ))
@@ -506,6 +554,7 @@ def IsSeparatedOrbifoldQuotient (G : Type*) {U : Type u} {M : Type*} (V : Type*)
     (∀ v ∈ Vdom α, φ α v = π (lift α v)) ∧
     (∀ g ∈ Γ α, ∀ v ∈ Vdom α, lift α (σ α g v) = g • lift α v) ∧
     ∀ v₁ ∈ Vdom α, ∀ v₂ ∈ Vdom α, φ α v₁ = φ α v₂ ↔ ∃ g ∈ Γ α, σ α g v₂ = v₁
+
 /-- Definitional unfolding of `MulAction.IsSeparatedOrbifoldQuotient`. -/
 lemma isSeparatedOrbifoldQuotient_def (G : Type*) {U : Type u} {M : Type*} (V : Type*) [Group G]
     [MulAction G U] [TopologicalSpace U] [TopologicalSpace M] [TopologicalSpace V] (π : U → M) :
@@ -519,6 +568,7 @@ lemma isSeparatedOrbifoldQuotient_def (G : Type*) {U : Type u} {M : Type*} (V : 
           (∀ v ∈ Vdom α, φ α v = π (lift α v)) ∧
           (∀ g ∈ Γ α, ∀ v ∈ Vdom α, lift α (σ α g v) = g • lift α v) ∧
           ∀ v₁ ∈ Vdom α, ∀ v₂ ∈ Vdom α, φ α v₁ = φ α v₂ ↔ ∃ g ∈ Γ α, σ α g v₂ = v₁) := rfl
+
 /-- Equivalence characterization of `MulAction.IsSeparatedOrbifoldQuotient`. -/
 @[grind =]
 lemma isSeparatedOrbifoldQuotient_iff {G : Type*} {U : Type u} {M V : Type*} [Group G]
@@ -533,17 +583,20 @@ lemma isSeparatedOrbifoldQuotient_iff {G : Type*} {U : Type u} {M V : Type*} [Gr
           (∀ v ∈ Vdom α, φ α v = π (lift α v)) ∧
           (∀ g ∈ Γ α, ∀ v ∈ Vdom α, lift α (σ α g v) = g • lift α v) ∧
           ∀ v₁ ∈ Vdom α, ∀ v₂ ∈ Vdom α, φ α v₁ = φ α v₂ ↔ ∃ g ∈ Γ α, σ α g v₂ = v₁ := Iff.rfl
+
 /-- Existence of a separated orbifold quotient of a $G$-space $U$ modeled on $V$. -/
 def HasSeparatedOrbifoldQuotient (G : Type*) (U : Type u) (V : Type*)
     [Group G] [MulAction G U] [TopologicalSpace U] [TopologicalSpace V] : Prop :=
   ∃ (M : Type u) (tM : TopologicalSpace M) (π : U → M),
     @IsSeparatedOrbifoldQuotient G U M V _ _ _ tM _ π
+
 /-- Definitional unfolding of `MulAction.HasSeparatedOrbifoldQuotient`. -/
 lemma hasSeparatedOrbifoldQuotient_def (G : Type*) (U : Type u) (V : Type*)
     [Group G] [MulAction G U] [TopologicalSpace U] [TopologicalSpace V] :
     HasSeparatedOrbifoldQuotient G U V =
       ∃ (M : Type u) (tM : TopologicalSpace M) (π : U → M),
         @IsSeparatedOrbifoldQuotient G U M V _ _ _ tM _ π := rfl
+
 /-- Equivalence characterization of `MulAction.HasSeparatedOrbifoldQuotient`. -/
 @[grind =]
 lemma hasSeparatedOrbifoldQuotient_iff {G : Type*} {U : Type u} {V : Type*}
@@ -556,31 +609,38 @@ variable {G : Type*} {U : Type u} {M V : Type*} [Group G] [MulAction G U]
   [TopologicalSpace U] [TopologicalSpace M] [TopologicalSpace V] {π : U → M}
 /-- The target space $M$ of a separated orbifold quotient $\pi : U \to M$ is Hausdorff. -/
 lemma IsSeparatedOrbifoldQuotient.t2Space (h : IsSeparatedOrbifoldQuotient G V π) : T2Space M := h.1
+
 /-- Every separated orbifold quotient $\pi : U \to M$ is a topological quotient map. -/
 lemma IsSeparatedOrbifoldQuotient.isQuotientMap (h : IsSeparatedOrbifoldQuotient G V π) :
     Topology.IsQuotientMap π := h.2.1
+
 /-- Every separated orbifold quotient $\pi : U \to M$ is a geometric quotient for $G$. -/
 lemma IsSeparatedOrbifoldQuotient.isGeometricQuotient (h : IsSeparatedOrbifoldQuotient G V π) :
     PaperLib.MulAction.IsGeometricQuotient G π := h.2.2.1
+
 /-- Every separated orbifold quotient $\pi : U \to M$ is a good quotient
 (`PaperLib.MulAction.IsGoodQuotient`). -/
 theorem IsSeparatedOrbifoldQuotient.isGoodQuotient (h : IsSeparatedOrbifoldQuotient G V π) :
     PaperLib.MulAction.IsGoodQuotient G π :=
   h.isGeometricQuotient.isGoodQuotient_of_isQuotientMap h.isQuotientMap
+
 /-- Canonical homeomorphism $U / G \simeq_t M$ induced by a separated orbifold quotient. -/
 noncomputable def IsSeparatedOrbifoldQuotient.orbitHomeomorph
     (h : IsSeparatedOrbifoldQuotient G V π) : orbitRel.Quotient G U ≃ₜ M :=
   h.isGeometricQuotient.orbitHomeomorph h.isQuotientMap
+
 /-- Evaluation of `IsSeparatedOrbifoldQuotient.orbitHomeomorph` on an orbit class `⟦u⟧`. -/
 @[simp, grind =]
 lemma IsSeparatedOrbifoldQuotient.orbitHomeomorph_mk
     (h : IsSeparatedOrbifoldQuotient G V π) (u : U) : h.orbitHomeomorph ⟦u⟧ = π u :=
   h.isGeometricQuotient.orbitHomeomorph_mk h.isQuotientMap u
+
 /-- Evaluation of the inverse of `IsSeparatedOrbifoldQuotient.orbitHomeomorph` on $\pi(u)$. -/
 @[simp]
 lemma IsSeparatedOrbifoldQuotient.orbitHomeomorph_symm_apply
     (h : IsSeparatedOrbifoldQuotient G V π) (u : U) : h.orbitHomeomorph.symm (π u) = ⟦u⟧ :=
   h.isGeometricQuotient.orbitHomeomorph_symm_apply h.isQuotientMap u
+
 /-- Universal continuous descent along a separated orbifold quotient $\pi : U \to M$. -/
 theorem IsSeparatedOrbifoldQuotient.existsUnique_continuous_factor
     (h : IsSeparatedOrbifoldQuotient G V π) (Z : Type*) [TopologicalSpace Z] (f : U → Z)
@@ -605,6 +665,7 @@ def orbifoldChartMulAction (h1 : ∀ v ∈ Vdom, σ 1 v = v)
   smul g v := ⟨σ g.1 v.1, (hmul g.1 g.2 g.1 g.2 v.1 v.2).1⟩
   one_smul v := Subtype.ext (h1 v.1 v.2)
   mul_smul g₁ g₂ v := Subtype.ext (hmul g₁.1 g₁.2 g₂.1 g₂.2 v.1 v.2).2
+
 /-- Descended local finite-quotient chart map $V_{\mathrm{dom}} / \Gamma \to M$. -/
 def localChartQuotientDesc (h1 : ∀ v ∈ Vdom, σ 1 v = v)
     (hmul : ∀ g₁ ∈ Γ, ∀ g₂ ∈ Γ, ∀ v ∈ Vdom,
@@ -614,6 +675,7 @@ def localChartQuotientDesc (h1 : ∀ v ∈ Vdom, σ 1 v = v)
   let : MulAction Γ Vdom := orbifoldChartMulAction h1 hmul
   exact PaperLib.MulAction.IsInvariantMap.orbitRelQuotientLift (f := fun v : Vdom ↦ φ v.1) fun g v ↦
     (heq (g • v).1 (g • v).2 v.1 v.2).mpr ⟨g.1, g.2, rfl⟩
+
 /-- Evaluation of `MulAction.localChartQuotientDesc` on a chart orbit class. -/
 @[simp, grind =]
 lemma localChartQuotientDesc_mk (h1 : ∀ v ∈ Vdom, σ 1 v = v)
@@ -625,6 +687,7 @@ lemma localChartQuotientDesc_mk (h1 : ∀ v ∈ Vdom, σ 1 v = v)
   let : MulAction Γ Vdom := orbifoldChartMulAction h1 hmul
   dsimp only [localChartQuotientDesc]
   exact PaperLib.MulAction.IsInvariantMap.orbitRelQuotientLift_mk _ v
+
 /-- The descended local chart map $V_{\mathrm{dom}} / \Gamma \to M$ is injective. -/
 theorem injective_localChartQuotientDesc (h1 : ∀ v ∈ Vdom, σ 1 v = v)
     (hmul : ∀ g₁ ∈ Γ, ∀ g₂ ∈ Γ, ∀ v ∈ Vdom,
@@ -637,6 +700,7 @@ theorem injective_localChartQuotientDesc (h1 : ∀ v ∈ Vdom, σ 1 v = v)
   rw [localChartQuotientDesc_mk h1 hmul heq v₁, localChartQuotientDesc_mk h1 hmul heq v₂] at hφ
   obtain ⟨g, hg, hgv⟩ := (heq v₁.1 v₁.2 v₂.1 v₂.2).mp hφ
   exact Quotient.sound (mem_orbit_iff.mpr ⟨⟨g, hg⟩, Subtype.ext hgv⟩)
+
 /-- The range of $V_{\mathrm{dom}} / \Gamma \to M$ equals $\varphi(V_{\mathrm{dom}})$. -/
 theorem range_localChartQuotientDesc (h1 : ∀ v ∈ Vdom, σ 1 v = v)
     (hmul : ∀ g₁ ∈ Γ, ∀ g₂ ∈ Γ, ∀ v ∈ Vdom,
@@ -670,6 +734,7 @@ theorem isSeparatedOrbifoldQuotient_quotientMk_of_finite (G : Type*) (U : Type u
       fun _ _ _ _ _ _ ↦ ⟨Set.mem_univ _, mul_smul _ _ _⟩, fun _ _ ↦ rfl, fun _ _ _ _ ↦ rfl,
       fun v₁ _ v₂ _ ↦ by simp only [hgeom.eq_iff_mem_orbit, Subgroup.mem_top, true_and,
         mem_orbit_iff, eq_comm]⟩
+
 /-- Every continuous action of a finite group $G$ on a Hausdorff space $U$ admits a separated
 orbifold quotient modeled on $U$. -/
 theorem hasSeparatedOrbifoldQuotient_of_finite (G : Type*) (U : Type u)
@@ -677,6 +742,7 @@ theorem hasSeparatedOrbifoldQuotient_of_finite (G : Type*) (U : Type u)
     [T2Space U] : HasSeparatedOrbifoldQuotient G U U :=
   ⟨orbitRel.Quotient G U, inferInstance, Quotient.mk (orbitRel G U),
     isSeparatedOrbifoldQuotient_quotientMk_of_finite G U⟩
+
 /-- For any continuous action of a finite group $G$ on an ambient Hausdorff space $H$ and any open
 `SubMulAction` $U \subseteq H$, $U \to U / G$ is a separated orbifold quotient modeled on $H$. -/
 theorem isSeparatedOrbifoldQuotient_quotientMk_subMulAction_of_finite (G : Type*) {H : Type u}
@@ -713,6 +779,7 @@ theorem isSeparatedOrbifoldQuotient_quotientMk_subMulAction_of_finite (G : Type*
     · dsimp only [φ, lift]
       rw [dite_eq_left hv₁, dite_eq_left hv₂, hgeom.eq_iff_mem_orbit, mem_orbit_iff]
       simp only [Subgroup.mem_top, true_and, Subtype.ext_iff, SubMulAction.val_smul, eq_comm]
+
 /-- Every open `SubMulAction` $U \subseteq H$ inside an ambient Hausdorff $G$-space $H$ for a
 finite group $G$ acting continuously admits a separated orbifold quotient modeled on $H$. -/
 theorem hasSeparatedOrbifoldQuotient_subMulAction_of_finite (G : Type*) {H : Type u}
@@ -721,6 +788,7 @@ theorem hasSeparatedOrbifoldQuotient_subMulAction_of_finite (G : Type*) {H : Typ
     HasSeparatedOrbifoldQuotient G U H :=
   ⟨orbitRel.Quotient G U, inferInstance, Quotient.mk (orbitRel G U),
     isSeparatedOrbifoldQuotient_quotientMk_subMulAction_of_finite G U hU⟩
+
 /-- Every open $G$-invariant subset `U : Set H` of an ambient Hausdorff $G$-space $H$ for a finite
 group $G$ acting continuously admits a separated orbifold quotient modeled on $H$. -/
 theorem hasSeparatedOrbifoldQuotient_invariantOpen_of_finite {G : Type*} {H : Type u}
@@ -736,14 +804,17 @@ section ZModTwoSignWitness
 /-- Scalar action formula of `Multiplicative (ZMod 2)` on $\mathbb{R}$ (`x ↦ -x`). -/
 def zmodTwoSignAct (g : Multiplicative (ZMod 2)) (x : ℝ) : ℝ :=
   if Multiplicative.toAdd g = 0 then x else -x
+
 /-- Definitional equation for `MulAction.zmodTwoSignAct`. -/
 lemma zmodTwoSignAct_def :
     zmodTwoSignAct = fun (g : Multiplicative (ZMod 2)) (x : ℝ) ↦
       if Multiplicative.toAdd g = 0 then x else -x := rfl
+
 /-- Evaluation formula for `MulAction.zmodTwoSignAct`. -/
 @[simp, grind =]
 lemma zmodTwoSignAct_apply (g : Multiplicative (ZMod 2)) (x : ℝ) :
     zmodTwoSignAct g x = if Multiplicative.toAdd g = 0 then x else -x := rfl
+
 /-- Multiplicativity law for `MulAction.zmodTwoSignAct`. -/
 lemma zmodTwoSignAct_mul (g₁ g₂ : Multiplicative (ZMod 2)) (x : ℝ) :
     zmodTwoSignAct (g₁ * g₂) x = zmodTwoSignAct g₁ (zmodTwoSignAct g₂ x) := by
@@ -753,6 +824,7 @@ lemma zmodTwoSignAct_mul (g₁ g₂ : Multiplicative (ZMod 2)) (x : ℝ) :
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide
   rcases h01 (Multiplicative.toAdd g₁) with h₁ | h₁ <;>
     rcases h01 (Multiplicative.toAdd g₂) with h₂ | h₂ <;> simp [h₁, h₂, h10, h11]
+
 /-- Sign-involution `MulAction` of `Multiplicative (ZMod 2)` on $\mathbb{R}$ (`x ↦ -x`). -/
 @[instance_reducible]
 def zmodTwoSignMulAction : MulAction (Multiplicative (ZMod 2)) ℝ :=
@@ -764,6 +836,7 @@ private lemma continuousConstSMul_zmodTwoSign :
   split_ifs
   · exact continuous_id
   · exact continuous_neg⟩
+
 /-- Positive `[Nontrivial]` witness: $\mathbb{R} \to \mathbb{R} / (\mathbb{Z}/2\mathbb{Z})$ is a
 separated orbifold quotient modeled on $\mathbb{R}$. -/
 theorem isSeparatedOrbifoldQuotient_zmodTwoSignReal :
@@ -772,27 +845,32 @@ theorem isSeparatedOrbifoldQuotient_zmodTwoSignReal :
   have : ContinuousConstSMul (Multiplicative (ZMod 2)) ℝ := continuousConstSMul_zmodTwoSign
   have : Finite (Multiplicative (ZMod 2)) := Finite.of_equiv (ZMod 2) Multiplicative.ofAdd
   exact isSeparatedOrbifoldQuotient_quotientMk_of_finite (Multiplicative (ZMod 2)) ℝ
+
 /-- Negative witness: `fun _ : ℝ ↦ (0 : ℝ)` is not a separated orbifold quotient. -/
 theorem not_isSeparatedOrbifoldQuotient_constZero_real :
     ¬ IsSeparatedOrbifoldQuotient (Multiplicative (ZMod 2)) ℝ (fun _ : ℝ ↦ (0 : ℝ)) :=
   fun h ↦ by obtain ⟨_, hu⟩ := h.isGeometricQuotient.surjective (1 : ℝ); exact zero_ne_one hu
+
 /-- Positive `[Nontrivial]` witness for `MulAction.HasSeparatedOrbifoldQuotient` on $\mathbb{R}$. -/
 theorem hasSeparatedOrbifoldQuotient_zmodTwoSignReal :
     HasSeparatedOrbifoldQuotient (Multiplicative (ZMod 2)) ℝ ℝ :=
   ⟨orbitRel.Quotient (Multiplicative (ZMod 2)) ℝ, inferInstance,
     Quotient.mk (orbitRel (Multiplicative (ZMod 2)) ℝ),
     isSeparatedOrbifoldQuotient_zmodTwoSignReal⟩
+
 /-- Positive `[Nontrivial]` witness for `MulAction.IsOrbitSpecializationClosed` on $\mathbb{R}$. -/
 theorem isOrbitSpecializationClosed_zmodTwoSignReal :
     IsOrbitSpecializationClosed (Multiplicative (ZMod 2)) ℝ := by
   have : ContinuousConstSMul (Multiplicative (ZMod 2)) ℝ := continuousConstSMul_zmodTwoSign
   have : Finite (Multiplicative (ZMod 2)) := Finite.of_equiv (ZMod 2) Multiplicative.ofAdd
   exact isOrbitSpecializationClosed_of_finite (Multiplicative (ZMod 2)) ℝ
+
 /-- Positive `[Nontrivial]` witness for `MulAction.HasFiniteStabilizersOn` on $\mathbb{R}$. -/
 theorem hasFiniteStabilizersOn_zmodTwoSignReal :
     HasFiniteStabilizersOn (Multiplicative (ZMod 2)) (Set.univ : Set ℝ) := by
   have : Finite (Multiplicative (ZMod 2)) := Finite.of_equiv (ZMod 2) Multiplicative.ofAdd
   exact fun _ _ ↦ Subtype.finite
+
 /-- Negative witness for `HasFiniteStabilizersOn` under trivial `Multiplicative ℤ` on `ℝ`. -/
 theorem not_hasFiniteStabilizersOn_real_add :
     ¬ @HasFiniteStabilizersOn (Multiplicative ℤ) ℝ _
@@ -803,6 +881,7 @@ theorem not_hasFiniteStabilizersOn_real_add :
   rw [htop] at hfin0
   have : Finite ℤ := Finite.of_equiv (⊤ : Subgroup (Multiplicative ℤ))
     (Subgroup.topEquiv.toEquiv.trans Multiplicative.toAdd); exact not_finite ℤ
+
 /-- For the `Multiplicative (ZMod 2)` sign action on $\mathbb{R}$, $\mathrm{Stab}(0) \ne \bot$. -/
 theorem stabilizer_zmodTwoSignReal_zero_ne_bot :
     stabilizer (Multiplicative (ZMod 2)) (0 : ℝ) ≠ ⊥ := by
@@ -811,6 +890,7 @@ theorem stabilizer_zmodTwoSignReal_zero_ne_bot :
     change zmodTwoSignAct (Multiplicative.ofAdd (1 : ZMod 2)) 0 = 0; simp
   rw [hbot, Subgroup.mem_bot] at hmem
   exact absurd (Multiplicative.ofAdd.injective hmem) (by decide)
+
 /-- For the `Multiplicative (ZMod 2)` sign action on $\mathbb{R}$, $\mathrm{Stab}(1) = \bot$. -/
 theorem stabilizer_zmodTwoSignReal_one_eq_bot :
     stabilizer (Multiplicative (ZMod 2)) (1 : ℝ) = ⊥ := by
@@ -820,6 +900,7 @@ theorem stabilizer_zmodTwoSignReal_one_eq_bot :
   by_cases h0 : Multiplicative.toAdd g = 0
   · exact Multiplicative.toAdd.injective h0
   · rw [ite_eq_right h0] at hg; linarith
+
 /-- Under the `Multiplicative (ZMod 2)` sign action on `ℝ`, no `Fin 2` chart model exists. -/
 theorem not_hasSeparatedOrbifoldQuotient_zmodTwoSignReal_finTwo :
     ¬ HasSeparatedOrbifoldQuotient (Multiplicative (ZMod 2)) ℝ (Fin 2) := by
@@ -850,14 +931,17 @@ section BoundedSignWitness
 negating $(-1, 1)$ and fixing $(-\infty, -1] \cup [1, \infty)$. -/
 noncomputable def boundedSignAct (g : Multiplicative (ZMod 2)) (x : ℝ) : ℝ :=
   if Multiplicative.toAdd g = 0 then x else if |x| < 1 then -x else x
+
 /-- Definitional equation for `MulAction.boundedSignAct`. -/
 lemma boundedSignAct_def :
     boundedSignAct = fun (g : Multiplicative (ZMod 2)) (x : ℝ) ↦
       if Multiplicative.toAdd g = 0 then x else if |x| < 1 then -x else x := rfl
+
 /-- Evaluation formula for `MulAction.boundedSignAct`. -/
 @[simp, grind =]
 lemma boundedSignAct_apply (g : Multiplicative (ZMod 2)) (x : ℝ) :
     boundedSignAct g x = if Multiplicative.toAdd g = 0 then x else if |x| < 1 then -x else x := rfl
+
 /-- Multiplicativity law for `MulAction.boundedSignAct`. -/
 lemma boundedSignAct_mul (g₁ g₂ : Multiplicative (ZMod 2)) (x : ℝ) :
     boundedSignAct (g₁ * g₂) x = boundedSignAct g₁ (boundedSignAct g₂ x) := by
@@ -868,6 +952,7 @@ lemma boundedSignAct_mul (g₁ g₂ : Multiplicative (ZMod 2)) (x : ℝ) :
   by_cases hx : |x| < 1 <;>
     rcases h01 (Multiplicative.toAdd g₁) with h₁ | h₁ <;>
     rcases h01 (Multiplicative.toAdd g₂) with h₂ | h₂ <;> simp [h₁, h₂, hx, h10, h11]
+
 /-- Discontinuous bounded-sign `MulAction` of `Multiplicative (ZMod 2)` on $\mathbb{R}$. -/
 @[instance_reducible]
 noncomputable def boundedSignMulAction : MulAction (Multiplicative (ZMod 2)) ℝ :=
@@ -880,6 +965,7 @@ private lemma tendsto_one_sub_inv_add_two :
   have h2 : (fun n : ℕ ↦ (1 - 1 / ((n : ℝ) + 2) : ℝ)) =
       fun n : ℕ ↦ 1 - (1 : ℝ) / (((n + 1 : ℕ) : ℝ) + 1) := by ext n; push_cast; ring
   rw [h2]; simpa using tendsto_const_nhds.sub (h0.comp (Filter.tendsto_add_atTop_nat 1))
+
 private lemma boundedSign_orbit_seq (n : ℕ) :
     Multiplicative.ofAdd (1 : ZMod 2) • (-(1 - 1 / ((n : ℝ) + 2))) = 1 - 1 / ((n : ℝ) + 2) := by
   have hpos : 0 < (1 : ℝ) / ((n : ℝ) + 2) := by positivity
@@ -888,11 +974,13 @@ private lemma boundedSign_orbit_seq (n : ℕ) :
   have h10 : Multiplicative.toAdd (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 0 := by decide
   change boundedSignAct (Multiplicative.ofAdd (1 : ZMod 2)) (-(1 - 1 / ((n : ℝ) + 2))) = _
   rw [boundedSignAct_apply, ite_eq_right h10, ite_eq_left habs, neg_neg]
+
 private lemma not_boundedSign_orbit_one_neg_one (g : Multiplicative (ZMod 2)) :
     g • (-1 : ℝ) ≠ 1 := by
   intro hg; change boundedSignAct g (-1) = 1 at hg; rw [boundedSignAct_apply] at hg
   have h1 : ¬ |(-1 : ℝ)| < 1 := by norm_num
   split_ifs at hg <;> linarith
+
 /-- The discontinuous bounded-sign action on $\mathbb{R}$ is not orbit specialization-closed. -/
 theorem not_isOrbitSpecializationClosed_boundedSignReal :
     ¬ IsOrbitSpecializationClosed (Multiplicative (ZMod 2)) ℝ := by
@@ -900,6 +988,7 @@ theorem not_isOrbitSpecializationClosed_boundedSignReal :
   obtain ⟨g, hg⟩ := orbitRel_of_tendsto_of_isOrbitSpecializationClosed hcl hlim hlim.neg
     (Filter.Eventually.of_forall fun n ↦ ⟨Multiplicative.ofAdd 1, boundedSign_orbit_seq n⟩)
   exact not_boundedSign_orbit_one_neg_one g hg
+
 /-- Under the discontinuous bounded-sign action of `Multiplicative (ZMod 2)` on $\mathbb{R}$, no
 continuous geometric quotient onto a Hausdorff space exists. -/
 theorem not_exists_t2Space_continuous_isGeometricQuotient_boundedSignReal :
@@ -916,6 +1005,7 @@ theorem not_exists_t2Space_continuous_isGeometricQuotient_boundedSignReal :
   have heq : π 1 = π (-1) := tendsto_nhds_unique ht1' ((hcont.tendsto (-1)).comp hlim.neg)
   obtain ⟨g, hg⟩ := mem_orbit_iff.mp (hgeom.eq_iff_mem_orbit.mp heq)
   exact not_boundedSign_orbit_one_neg_one g hg
+
 /-- The discontinuous bounded-sign action on $\mathbb{R}$ has no separated orbifold quotient. -/
 theorem not_hasSeparatedOrbifoldQuotient_boundedSignReal (V : Type*) [TopologicalSpace V] :
     ¬ HasSeparatedOrbifoldQuotient (Multiplicative (ZMod 2)) ℝ V := fun ⟨M, tM, π, h⟩ ↦ by

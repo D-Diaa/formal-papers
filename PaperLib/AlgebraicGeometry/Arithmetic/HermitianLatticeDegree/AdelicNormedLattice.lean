@@ -364,6 +364,7 @@ def linearEquiv : ArchRealFiber M w ≃ₗ[ℝ] PlaceFiber (w.1.embedding_of_isR
 
 @[simp] lemma linearEquiv_apply (x : ArchRealFiber M w) : linearEquiv M w x = x.val := by
   unfold linearEquiv; rfl
+
 @[simp] lemma linearEquiv_symm_apply (x : PlaceFiber (w.1.embedding_of_isReal w.2) V) :
     (linearEquiv M w).symm x = of x := by unfold linearEquiv; rfl
 
@@ -376,6 +377,7 @@ instance instFiniteDimensional [FiniteDimensional K V] :
 
 /-- Borel measurable space instance on `ArchRealFiber M w`. -/
 noncomputable instance instMeasurableSpace : MeasurableSpace (ArchRealFiber M w) := borel _
+
 /-- Borel space instance on `ArchRealFiber M w`. -/
 instance instBorelSpace : BorelSpace (ArchRealFiber M w) := ⟨rfl⟩
 
@@ -474,6 +476,7 @@ def linearEquiv : ArchComplexFiber M w ≃ₗ[ℂ] PlaceFiber w.1.embedding V wh
 
 @[simp] lemma linearEquiv_apply (x : ArchComplexFiber M w) : linearEquiv M w x = x.val := by
   unfold linearEquiv; rfl
+
 @[simp] lemma linearEquiv_symm_apply (x : PlaceFiber w.1.embedding V) :
     (linearEquiv M w).symm x = of x := by unfold linearEquiv; rfl
 
@@ -598,6 +601,7 @@ instance instFiniteDimensional [FiniteDimensional K V] :
 
 /-- Borel measurable space instance on `WeightedComplexFiber M w`. -/
 noncomputable instance instMeasurableSpace : MeasurableSpace (WeightedComplexFiber M w) := borel _
+
 /-- Borel space instance on `WeightedComplexFiber M w`. -/
 instance instBorelSpace : BorelSpace (WeightedComplexFiber M w) := ⟨rfl⟩
 
@@ -714,6 +718,7 @@ noncomputable instance instInnerProductSpace : InnerProductSpace ℝ (ambientArc
 
 @[simp] lemma smul_realPart (r : ℝ) (x : ambientArchSpace M)
     (w : {w : InfinitePlace K // w.IsReal}) : (r • x).realPart w = r • x.realPart w := rfl
+
 @[simp] lemma smul_complexPart (r : ℝ) (x : ambientArchSpace M)
     (w : {w : InfinitePlace K // w.IsComplex}) : (r • x).complexPart w = r • x.complexPart w := rfl
 
@@ -729,8 +734,10 @@ instance instFiniteDimensional [FiniteDimensional K V] :
 
 /-- Borel measurable space instance on `ambientArchSpace M`. -/
 noncomputable instance instMeasurableSpace : MeasurableSpace (ambientArchSpace M) := borel _
+
 /-- Borel space instance on `ambientArchSpace M`. -/
 instance instBorelSpace : BorelSpace (ambientArchSpace M) := ⟨rfl⟩
+
 /-- Canonical Riemannian measure space instance on `ambientArchSpace M`. -/
 noncomputable instance instMeasureSpace [FiniteDimensional K V] :
     MeasureSpace (ambientArchSpace M) := measureSpaceOfInnerProductSpace
@@ -939,10 +946,13 @@ noncomputable def globalNormSq (E : HermitianLattice K V) (v : V) : ℝ :=
 lemma globalNormSq_def (E : HermitianLattice K V) (v : V) :
     E.globalNormSq v = ∑ w : InfinitePlace K, (w.mult : ℝ) * E.placeNorm w v ^ 2 := by
   unfold globalNormSq; rfl
+
 @[simp] lemma globalNormSq_zero (E : HermitianLattice K V) : E.globalNormSq 0 = 0 := by
   simp [globalNormSq]
+
 @[simp] lemma globalNormSq_neg (E : HermitianLattice K V) (v : V) :
     E.globalNormSq (-v) = E.globalNormSq v := by simp [globalNormSq]
+
 lemma globalNormSq_nonneg (E : HermitianLattice K V) (v : V) : 0 ≤ E.globalNormSq v :=
   Finset.sum_nonneg fun _ _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
 
@@ -977,6 +987,7 @@ noncomputable def archEmbed (E : HermitianLattice K V) : V →ₗ[ℤ] ambientAr
     (w : {w : InfinitePlace K // w.IsReal}) :
     (E.archEmbed v).realPart w = ArchRealFiber.of (M := E.metric) (w := w)
       ((1 : ScalarLift (w.1.embedding_of_isReal w.2)) ⊗ₜ[K] v) := by unfold archEmbed; rfl
+
 @[simp] lemma archEmbed_complexPart (E : HermitianLattice K V) (v : V)
     (w : {w : InfinitePlace K // w.IsComplex}) :
     (E.archEmbed v).complexPart w = WeightedComplexFiber.of (M := E.metric) (w := w)
@@ -1376,6 +1387,7 @@ noncomputable def ofArakelovDivisor (D : ArakelovDivisor K) : HermitianLattice K
     (ofArakelovDivisor D).lattice =
       (D.fractionalIdeal : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule := by
   unfold ofArakelovDivisor; rfl
+
 @[simp] lemma ofArakelovDivisor_metric (D : ArakelovDivisor K) :
     (ofArakelovDivisor D).metric = HermitianMetric.ofArakelovDivisor D := by
   unfold ofArakelovDivisor; rfl
@@ -1416,6 +1428,7 @@ noncomputable def scaleMetric (E : HermitianLattice K V) (r : InfinitePlace K �
 
 @[simp] lemma scaleMetric_lattice (E : HermitianLattice K V) (r : InfinitePlace K → ℝ)
     (hr : ∀ w, 0 < r w) : (E.scaleMetric r hr).lattice = E.lattice := by unfold scaleMetric; rfl
+
 @[simp] lemma scaleMetric_metric (E : HermitianLattice K V) (r : InfinitePlace K → ℝ)
     (hr : ∀ w, 0 < r w) : (E.scaleMetric r hr).metric = E.metric.scale r hr := by
   unfold scaleMetric; rfl
@@ -1451,6 +1464,7 @@ noncomputable def orthSum (E₁ : HermitianLattice K V₁) (E₂ : HermitianLatt
 
 @[simp] lemma orthSum_lattice (E₁ : HermitianLattice K V₁) (E₂ : HermitianLattice K V₂) :
     (E₁.orthSum E₂).lattice = E₁.lattice.prod E₂.lattice := by unfold orthSum; rfl
+
 @[simp] lemma orthSum_metric (E₁ : HermitianLattice K V₁) (E₂ : HermitianLattice K V₂) :
     (E₁.orthSum E₂).metric = E₁.metric.orthSum E₂.metric := by unfold orthSum; rfl
 
@@ -1478,6 +1492,7 @@ end Lattice
 /-- The trivial rank-one adelic Hermitian lattice $\mathcal{O}_K = \mathcal{O}_K(0)$. -/
 noncomputable def HermitianLattice.trivial (K : Type*) [Field K] [NumberField K] :
     HermitianLattice K K := HermitianLattice.ofArakelovDivisor 0
+
 lemma HermitianLattice.trivial_def (K : Type*) [Field K] [NumberField K] :
     HermitianLattice.trivial K = HermitianLattice.ofArakelovDivisor 0 := by unfold trivial; rfl
 end PaperLib.AlgebraicGeometry.Hermitian

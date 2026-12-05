@@ -47,10 +47,13 @@ variable {F ι : Type*} [Semiring F] [Fintype ι]
 /-- The trace-Hermitian symplectic inner product $\sum_{i \in \iota} (u_i v_i^2 + u_i^2 v_i)$ on
 words in `ι → F`. -/
 def traceInnerProd (u v : ι → F) : F := ∑ i, (u i * v i ^ 2 + u i ^ 2 * v i)
+
 theorem traceInnerProd_def (u v : ι → F) :
     traceInnerProd u v = ∑ i, (u i * v i ^ 2 + u i ^ 2 * v i) := by rfl
+
 @[simp, grind =] theorem traceInnerProd_zero_left (v : ι → F) :
     traceInnerProd (0 : ι → F) v = 0 := by simp [traceInnerProd_def]
+
 @[simp, grind =] theorem traceInnerProd_zero_right (u : ι → F) :
     traceInnerProd u (0 : ι → F) = 0 := by simp [traceInnerProd_def]
 
@@ -104,6 +107,7 @@ variable {F ι : Type*} [CommRing F] [CharP F 2] [Fintype ι]
 @[simp] theorem traceInnerProd_neg_left (u v : ι → F) :
     traceInnerProd (-u) v = traceInnerProd u v := by
   simp_rw [traceInnerProd_def, Pi.neg_apply, CharTwo.neg_eq]
+
 @[simp] theorem traceInnerProd_neg_right (u v : ι → F) :
     traceInnerProd u (-v) = traceInnerProd u v := by
   simp_rw [traceInnerProd_def, Pi.neg_apply, CharTwo.neg_eq]
@@ -115,15 +119,18 @@ theorem charP_two_of_natCard_eq_four {F : Type*} [Field F] (hF : Nat.card F = 4)
   have : Finite F := Nat.finite_of_card_ne_zero (by omega)
   let _ : Fintype F := Fintype.ofFinite F
   exact charP_of_card_eq_prime_pow (Nat.card_eq_fintype_card.symm.trans hF : _ = 2 ^ 2)
+
 private lemma pow_three_eq_one_of_natCard_eq_four {F : Type*} [Field F] (hF : Nat.card F = 4)
     {a : F} (ha : a ≠ 0) : a ^ 3 = 1 := by
   by_cases ha1 : a = 1; · subst ha1; norm_num
   exact pow_three_eq_one_of_sq_add_self_add_one_eq_zero
     ((sq_add_self_add_one_eq_zero_iff_of_natCard_eq_four hF).mpr ⟨ha, ha1⟩)
+
 private lemma pow_four_eq_self_of_natCard_eq_four {F : Type*} [Field F] (hF : Nat.card F = 4)
     (a : F) : a ^ 4 = a := by
   by_cases ha : a = 0; · subst ha; norm_num
   rw [show a ^ 4 = a ^ 3 * a by ring, pow_three_eq_one_of_natCard_eq_four hF ha, one_mul]
+
 private lemma mul_sq_add_sq_mul_eq_zero_of_eq_or_zero {F : Type*} [Field F] (hF : Nat.card F = 4)
     {a b : F} (h : a = 0 ∨ b = 0 ∨ a = b) : a * b ^ 2 + a ^ 2 * b = 0 := by
   have _ : CharP F 2 := charP_two_of_natCard_eq_four hF
@@ -131,6 +138,7 @@ private lemma mul_sq_add_sq_mul_eq_zero_of_eq_or_zero {F : Type*} [Field F] (hF 
   · simp
   · rw [show a * a ^ 2 = a ^ 3 by ring, show a ^ 2 * a = a ^ 3 by ring]
     exact CharTwo.add_self_eq_zero (a ^ 3)
+
 private lemma mul_sq_add_sq_mul_eq_one_of_ne {F : Type*} [Field F] (hF : Nat.card F = 4)
     {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) : a * b ^ 2 + a ^ 2 * b = 1 := by
   have _ : CharP F 2 := charP_two_of_natCard_eq_four hF
@@ -140,6 +148,7 @@ private lemma mul_sq_add_sq_mul_eq_one_of_ne {F : Type*} [Field F] (hF : Nat.car
   have ha3 : a ^ 3 = 1 := pow_three_eq_one_of_natCard_eq_four hF ha
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   rw [(mul_inv_cancel_left₀ ha b).symm]; linear_combination (z ^ 2 + z) * ha3 + hz - h2
+
 /-- Over a field `F` of order four viewed as a `ZMod 2`-algebra, `traceInnerProd u v` equals the
 embedded sum of coordinatewise traces $\sum_i \mathrm{Tr}_{F / \mathbb{F}_2}(u_i v_i^2)$. -/
 theorem algebraMap_sum_trace_mul_sq_eq_traceInnerProd {F ι : Type*} [Field F] [Algebra (ZMod 2) F]
@@ -149,6 +158,7 @@ theorem algebraMap_sum_trace_mul_sq_eq_traceInnerProd {F ι : Type*} [Field F] [
   rw [algebraMap_trace_eq_add_sq_of_natCard_eq_four hF,
     show (u i * v i ^ 2) ^ 2 = u i ^ 2 * v i ^ 4 by ring,
     pow_four_eq_self_of_natCard_eq_four hF (v i)]
+
 /-- **Nondegeneracy of `traceInnerProd` over a field of order four**: every nonzero word `u` pairs
 nontrivially with some word `v`. -/
 theorem exists_traceInnerProd_ne_zero {F ι : Type*} [Field F] [Fintype ι]
@@ -176,6 +186,7 @@ def symplecticDual (C : AdditiveCode F ι) : AdditiveCode F ι where
   zero_mem' c _ := traceInnerProd_zero_left c
   add_mem' {u v} hu hv c hc := by rw [traceInnerProd_add_left, hu c hc, hv c hc, add_zero]
   neg_mem' {u} hu c hc := by rw [traceInnerProd_neg_left, hu c hc]
+
 theorem symplecticDual_def (C : AdditiveCode F ι) :
     symplecticDual C =
       { carrier := {u | ∀ c ∈ C, traceInnerProd u c = 0}
@@ -183,17 +194,22 @@ theorem symplecticDual_def (C : AdditiveCode F ι) :
         add_mem' := fun {u v} hu hv c hc ↦ by
           rw [traceInnerProd_add_left, hu c hc, hv c hc, add_zero]
         neg_mem' := fun {u} hu c hc ↦ by rw [traceInnerProd_neg_left, hu c hc] } := by rfl
+
 @[simp, grind =] theorem mem_symplecticDual_iff {C : AdditiveCode F ι} {u : ι → F} :
     u ∈ symplecticDual C ↔ ∀ c ∈ C, traceInnerProd u c = 0 := by rfl
+
 /-- The symplectic dual of the zero additive code is the full word space. -/
 @[simp] theorem symplecticDual_bot : symplecticDual (⊥ : AdditiveCode F ι) = ⊤ := by ext u; simp
+
 /-- Symplectic duality reverses inclusion of additive codes. -/
 theorem symplecticDual_antitone : Antitone (symplecticDual (F := F) (ι := ι)) :=
   fun _ _ hCD _ hu c hc ↦ hu c (hCD hc)
+
 /-- Every additive code is contained in its double symplectic dual. -/
 theorem le_symplecticDual_symplecticDual (C : AdditiveCode F ι) :
     C ≤ symplecticDual (symplecticDual C) :=
   fun c hc u hu ↦ (traceInnerProd_comm c u).trans (hu c hc)
+
 /-- The symplectic dual of a join of additive codes is the intersection of their symplectic
 duals. -/
 @[simp] theorem symplecticDual_sup (C D : AdditiveCode F ι) :
@@ -206,10 +222,13 @@ duals. -/
 
 /-- An additive code is symplectic self-orthogonal if $C \le C^*$. -/
 def IsSymplecticSelfOrthogonal (C : AdditiveCode F ι) : Prop := C ≤ symplecticDual C
+
 theorem isSymplecticSelfOrthogonal_def (C : AdditiveCode F ι) :
     IsSymplecticSelfOrthogonal C = (C ≤ symplecticDual C) := by rfl
+
 @[simp, grind =] theorem isSymplecticSelfOrthogonal_iff {C : AdditiveCode F ι} :
     IsSymplecticSelfOrthogonal C ↔ C ≤ symplecticDual C := by rfl
+
 theorem isSymplecticSelfOrthogonal_iff_forall {C : AdditiveCode F ι} :
     IsSymplecticSelfOrthogonal C ↔ ∀ u ∈ C, ∀ v ∈ C, traceInnerProd u v = 0 := by
   rw [isSymplecticSelfOrthogonal_iff]
@@ -218,10 +237,13 @@ theorem isSymplecticSelfOrthogonal_iff_forall {C : AdditiveCode F ι} :
 
 /-- An additive code is symplectic self-dual if $C = C^*$. -/
 def IsSymplecticSelfDual (C : AdditiveCode F ι) : Prop := C = symplecticDual C
+
 theorem isSymplecticSelfDual_def (C : AdditiveCode F ι) :
     IsSymplecticSelfDual C = (C = symplecticDual C) := by rfl
+
 @[simp, grind =] theorem isSymplecticSelfDual_iff {C : AdditiveCode F ι} :
     IsSymplecticSelfDual C ↔ C = symplecticDual C := by rfl
+
 /-- Every symplectic self-dual additive code is symplectic self-orthogonal. -/
 theorem IsSymplecticSelfDual.isSymplecticSelfOrthogonal {C : AdditiveCode F ι}
     (hC : IsSymplecticSelfDual C) : IsSymplecticSelfOrthogonal C :=
@@ -239,6 +261,7 @@ private def toZModTwoSubmodule [Module (ZMod 2) F] (C : AdditiveCode F ι) :
     rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) a with rfl | rfl
     · rw [zero_smul]; exact C.zero_mem
     · rwa [one_smul]
+
 private def mkZModTwoLinear {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     [Module (ZMod 2) M] [Module (ZMod 2) N] (f : M → N) (hf0 : f 0 = 0)
     (hf : ∀ x y, f (x + y) = f x + f y) : M →ₗ[ZMod 2] N where
@@ -248,10 +271,12 @@ private def mkZModTwoLinear {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) a with rfl | rfl
     · rw [zero_smul, hf0, RingHom.id_apply, zero_smul]
     · rw [one_smul, RingHom.id_apply, one_smul]
+
 private lemma natCard_eq_two_pow_finrank {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [Finite V] : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
   let _ : Fintype V := Fintype.ofFinite V
   simpa [Nat.card_eq_fintype_card] using Module.card_eq_pow_finrank (K := ZMod 2) (V := V)
+
 /-- **Cardinality duality law over a field of order four**: $\lvert C\rvert \cdot \lvert C^*\rvert =
 4^{\lvert\iota\rvert}$. -/
 theorem natCard_mul_natCard_symplecticDual (hF : Nat.card F = 4) (C : AdditiveCode F ι) :
@@ -299,6 +324,7 @@ theorem natCard_mul_natCard_symplecticDual (hF : Nat.card F = 4) (C : AdditiveCo
   rw [hC_eq, hD_eq, natCard_eq_two_pow_finrank (V := C'), natCard_eq_two_pow_finrank (V := D'),
     ← pow_add, hdim_sum, ← natCard_eq_two_pow_finrank (V := ι → F), Nat.card_fun, hF,
     Nat.card_eq_fintype_card]
+
 /-- **Symplectic double duality over a field of order four**: $(C^*)^* = C$. -/
 theorem symplecticDual_symplecticDual (hF : Nat.card F = 4) (C : AdditiveCode F ι) :
     symplecticDual (symplecticDual C) = C := by
@@ -307,16 +333,19 @@ theorem symplecticDual_symplecticDual (hF : Nat.card F = 4) (C : AdditiveCode F 
   have h₁ := natCard_mul_natCard_symplecticDual hF C
   have h₂ := natCard_mul_natCard_symplecticDual hF (symplecticDual C); rw [mul_comm] at h₂
   exact (Nat.mul_right_cancel (Nat.card_pos (α := symplecticDual C)) (h₁.trans h₂.symm)).symm.le
+
 /-- Over a field of order four, the symplectic dual of the full word space is the zero code. -/
 theorem symplecticDual_top (hF : Nat.card F = 4) :
     symplecticDual (⊤ : AdditiveCode F ι) = ⊥ := by
   rw [← symplecticDual_bot, symplecticDual_symplecticDual hF]
+
 /-- Every symplectic self-dual additive code over a field of order four has cardinality
 $2^{\lvert\iota\rvert}$. -/
 theorem IsSymplecticSelfDual.natCard_eq (hF : Nat.card F = 4) {C : AdditiveCode F ι}
     (hC : IsSymplecticSelfDual C) : Nat.card C = 2 ^ Fintype.card ι := by
   have hmul := natCard_mul_natCard_symplecticDual hF C; rw [← hC] at hmul
   exact Nat.mul_self_inj.mp (hmul.trans (by rw [← mul_pow]; norm_num))
+
 /-- A symplectic self-orthogonal additive code over a field of order four of cardinality
 $2^{\lvert\iota\rvert}$ is symplectic self-dual. -/
 theorem isSymplecticSelfDual_of_isSymplecticSelfOrthogonal_of_natCard_eq
@@ -345,6 +374,7 @@ def additiveMonomialEquiv (e : κ ≃ ι) (τ : κ → (A ≃+ B)) : (ι → A) 
   left_inv x := by ext i; simp
   right_inv y := by ext j; simp
   map_add' x y := by ext j; simp
+
 theorem additiveMonomialEquiv_def (e : κ ≃ ι) (τ : κ → (A ≃+ B)) :
     additiveMonomialEquiv e τ =
       { toFun := fun x j ↦ τ j (x (e j))
@@ -352,27 +382,34 @@ theorem additiveMonomialEquiv_def (e : κ ≃ ι) (τ : κ → (A ≃+ B)) :
         left_inv := fun x ↦ by ext i; simp
         right_inv := fun y ↦ by ext j; simp
         map_add' := fun x y ↦ by ext j; simp } := by rfl
+
 @[simp, grind =] theorem additiveMonomialEquiv_apply (e : κ ≃ ι) (τ : κ → (A ≃+ B))
     (x : ι → A) (j : κ) : additiveMonomialEquiv e τ x j = τ j (x (e j)) := by rfl
+
 @[simp, grind =] theorem additiveMonomialEquiv_symm_apply (e : κ ≃ ι) (τ : κ → (A ≃+ B))
     (y : κ → B) (i : ι) :
     (additiveMonomialEquiv e τ).symm y i = (τ (e.symm i)).symm (y (e.symm i)) := by rfl
+
 @[simp] theorem additiveMonomialEquiv_refl :
     additiveMonomialEquiv (Equiv.refl ι) (fun _ : ι ↦ AddEquiv.refl A) =
       AddEquiv.refl (ι → A) := by ext; rfl
+
 /-- Composition of two additive monomial equivalences is an additive monomial equivalence. -/
 theorem additiveMonomialEquiv_trans (e₁ : κ ≃ ι) (τ₁ : κ → (A ≃+ B))
     (e₂ : μ ≃ κ) (τ₂ : μ → (B ≃+ E)) :
     (additiveMonomialEquiv e₁ τ₁).trans (additiveMonomialEquiv e₂ τ₂) =
       additiveMonomialEquiv (e₂.trans e₁) (fun k ↦ (τ₁ (e₂ k)).trans (τ₂ k)) := by ext; rfl
+
 /-- Coercion bridge from `additiveMonomialEquiv` to `hammingIsometry`. -/
 theorem coe_additiveMonomialEquiv_eq_hammingIsometry (e : κ ≃ ι) (τ : κ → (A ≃+ B)) :
     ⇑(additiveMonomialEquiv e τ) = ⇑(hammingIsometry e fun j ↦ (τ j).toEquiv) := by rfl
+
 /-- Every additive monomial equivalence preserves Hamming weight. -/
 @[simp] theorem hammingNorm_additiveMonomialEquiv [Fintype ι] [Fintype κ]
     [DecidableEq A] [DecidableEq B] (e : κ ≃ ι) (τ : κ → (A ≃+ B)) (x : ι → A) :
     hammingNorm (additiveMonomialEquiv e τ x) = hammingNorm x :=
   hammingNorm_hammingIsometry e (fun j ↦ (τ j).toEquiv) (fun j ↦ map_zero (τ j)) x
+
 /-- Every additive monomial equivalence preserves Hamming distance. -/
 @[simp] theorem hammingDist_additiveMonomialEquiv [Fintype ι] [Fintype κ]
     [DecidableEq A] [DecidableEq B] (e : κ ≃ ι) (τ : κ → (A ≃+ B)) (x y : ι → A) :
@@ -411,24 +448,30 @@ variable {A B E ι κ μ : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGrou
 /-- Transport an additive code along an additive monomial equivalence `(e, τ)`. -/
 def mapAdditiveMonomial (C : AdditiveCode A ι) (e : κ ≃ ι) (τ : κ → (A ≃+ B)) :
     AdditiveCode B κ := C.map (additiveMonomialEquiv e τ).toAddMonoidHom
+
 theorem mapAdditiveMonomial_def (C : AdditiveCode A ι) (e : κ ≃ ι) (τ : κ → (A ≃+ B)) :
     mapAdditiveMonomial C e τ = C.map (additiveMonomialEquiv e τ).toAddMonoidHom := by rfl
+
 @[simp] theorem coe_mapAdditiveMonomial (C : AdditiveCode A ι) (e : κ ≃ ι) (τ : κ → (A ≃+ B)) :
     (mapAdditiveMonomial C e τ : Set (κ → B)) =
       additiveMonomialEquiv e τ '' (C : Set (ι → A)) := by
   rw [mapAdditiveMonomial_def]; exact AddSubgroup.coe_map _ _
+
 @[simp, grind =] theorem mem_mapAdditiveMonomial_iff {C : AdditiveCode A ι} {e : κ ≃ ι}
     {τ : κ → (A ≃+ B)} {y : κ → B} :
     y ∈ mapAdditiveMonomial C e τ ↔ (additiveMonomialEquiv e τ).symm y ∈ C := by
   rw [mapAdditiveMonomial_def]; exact AddSubgroup.mem_map_equiv
+
 @[simp] theorem mapAdditiveMonomial_refl (C : AdditiveCode A ι) :
     mapAdditiveMonomial C (Equiv.refl ι) (fun _ : ι ↦ AddEquiv.refl A) = C := by ext x; simp
+
 theorem mapAdditiveMonomial_mapAdditiveMonomial (C : AdditiveCode A ι)
     (e₁ : κ ≃ ι) (τ₁ : κ → (A ≃+ B)) (e₂ : μ ≃ κ) (τ₂ : μ → (B ≃+ E)) :
     mapAdditiveMonomial (mapAdditiveMonomial C e₁ τ₁) e₂ τ₂ =
       mapAdditiveMonomial C (e₂.trans e₁) (fun k ↦ (τ₁ (e₂ k)).trans (τ₂ k)) := by
   rw [mapAdditiveMonomial_def, mapAdditiveMonomial_def, mapAdditiveMonomial_def,
     AddSubgroup.map_map]; rfl
+
 theorem reindex_eq_mapAdditiveMonomial (C : AdditiveCode A ι) (e : κ ≃ ι) :
     reindex C e = mapAdditiveMonomial C e (fun _ ↦ AddEquiv.refl A) := by
   rw [reindex_def, mapAdditiveMonomial_def]; rfl
@@ -437,34 +480,42 @@ theorem reindex_eq_mapAdditiveMonomial (C : AdditiveCode A ι) (e : κ ≃ ι) :
 coordinatewise additive group isomorphisms `τ` carry one onto the other. -/
 def IsAdditiveEquivalent (C : AdditiveCode A ι) (D : AdditiveCode B κ) : Prop :=
   ∃ (e : κ ≃ ι) (τ : κ → (A ≃+ B)), mapAdditiveMonomial C e τ = D
+
 theorem isAdditiveEquivalent_def (C : AdditiveCode A ι) (D : AdditiveCode B κ) :
     IsAdditiveEquivalent C D =
       ∃ (e : κ ≃ ι) (τ : κ → (A ≃+ B)), mapAdditiveMonomial C e τ = D := by rfl
+
 theorem isAdditiveEquivalent_iff {C : AdditiveCode A ι} {D : AdditiveCode B κ} :
     IsAdditiveEquivalent C D ↔
       ∃ (e : κ ≃ ι) (τ : κ → (A ≃+ B)), mapAdditiveMonomial C e τ = D := by rfl
+
 @[refl] theorem IsAdditiveEquivalent.refl (C : AdditiveCode A ι) : IsAdditiveEquivalent C C :=
   ⟨Equiv.refl ι, fun _ ↦ AddEquiv.refl A, mapAdditiveMonomial_refl C⟩
+
 @[symm] theorem IsAdditiveEquivalent.symm {C : AdditiveCode A ι} {D : AdditiveCode B κ}
     (h : IsAdditiveEquivalent C D) : IsAdditiveEquivalent D C := by
   obtain ⟨e, τ, rfl⟩ := h; refine ⟨e.symm, fun i ↦ (τ (e.symm i)).symm, ?_⟩
   rw [mapAdditiveMonomial_mapAdditiveMonomial]; convert mapAdditiveMonomial_refl C <;> (ext; simp)
+
 @[trans] theorem IsAdditiveEquivalent.trans {C : AdditiveCode A ι} {D : AdditiveCode B κ}
     {G : AdditiveCode E μ} (h₁ : IsAdditiveEquivalent C D) (h₂ : IsAdditiveEquivalent D G) :
     IsAdditiveEquivalent C G := by
   obtain ⟨e₁, τ₁, rfl⟩ := h₁; obtain ⟨e₂, τ₂, rfl⟩ := h₂
   exact ⟨e₂.trans e₁, fun k ↦ (τ₁ (e₂ k)).trans (τ₂ k),
     (mapAdditiveMonomial_mapAdditiveMonomial C e₁ τ₁ e₂ τ₂).symm⟩
+
 /-- Every pair of permutation-equivalent additive codes is additively equivalent. -/
 theorem IsPermutationEquivalent.isAdditiveEquivalent {C : AdditiveCode A ι}
     {D : AdditiveCode A κ} (h : IsPermutationEquivalent C D) : IsAdditiveEquivalent C D := by
   obtain ⟨e, rfl⟩ := isPermutationEquivalent_iff.mp h
   exact ⟨e, fun _ ↦ AddEquiv.refl A, (reindex_eq_mapAdditiveMonomial C e).symm⟩
+
 /-- Additively equivalent codes have the same cardinality. -/
 theorem IsAdditiveEquivalent.card_eq {C : AdditiveCode A ι} {D : AdditiveCode B κ}
     (h : IsAdditiveEquivalent C D) : Nat.card C = Nat.card D := by
   obtain ⟨e, τ, rfl⟩ := h; rw [mapAdditiveMonomial_def]
   exact Nat.card_congr ((additiveMonomialEquiv e τ).addSubgroupMap C).toEquiv
+
 /-- Additively equivalent codes have the same minimum Hamming distance. -/
 theorem IsAdditiveEquivalent.hammingMinDist_eq [Fintype ι] [Fintype κ]
     [DecidableEq A] [DecidableEq B] {C : AdditiveCode A ι} {D : AdditiveCode B κ}
@@ -472,6 +523,7 @@ theorem IsAdditiveEquivalent.hammingMinDist_eq [Fintype ι] [Fintype κ]
     Set.hammingMinDist (C : Set (ι → A)) = Set.hammingMinDist (D : Set (κ → B)) := by
   obtain ⟨e, τ, rfl⟩ := h; rw [coe_mapAdditiveMonomial]
   exact (Set.hammingMinDist_image _ fun x _ y _ _ ↦ hammingDist_additiveMonomialEquiv e τ x y).symm
+
 /-- Additively equivalent codes have identical weight distributions. -/
 theorem IsAdditiveEquivalent.weightDistribution_eq [Fintype ι] [Fintype κ]
     [DecidableEq A] [DecidableEq B] {C : AdditiveCode A ι} {D : AdditiveCode B κ}
@@ -497,6 +549,7 @@ variable {F ι κ : Type*} [Field F] [CharP F 2] [Fintype ι] [Fintype κ]
     rwa [traceInnerProd_additiveMonomialEquiv hF e τ (Φ.symm w) c] at h0
   · have h0 := hw (Φ.symm y) (mem_mapAdditiveMonomial_iff.mp hy)
     simpa [Φ] using (traceInnerProd_additiveMonomialEquiv hF e τ (Φ.symm w) (Φ.symm y)).trans h0
+
 /-- Over a field of order four, additive equivalence preserves symplectic self-orthogonality. -/
 theorem IsAdditiveEquivalent.isSymplecticSelfOrthogonal_iff (hF : Nat.card F = 4)
     {C : AdditiveCode F ι} {D : AdditiveCode F κ} (h : IsAdditiveEquivalent C D) :
@@ -506,6 +559,7 @@ theorem IsAdditiveEquivalent.isSymplecticSelfOrthogonal_iff (hF : Nat.card F = 4
     symplecticDual_mapAdditiveMonomial hF C e τ, mapAdditiveMonomial_def, mapAdditiveMonomial_def]
   exact (AddSubgroup.map_le_map_iff_of_injective
     (f := (additiveMonomialEquiv e τ).toAddMonoidHom) (additiveMonomialEquiv e τ).injective).symm
+
 /-- Over a field of order four, additive equivalence preserves symplectic self-duality. -/
 theorem IsAdditiveEquivalent.isSymplecticSelfDual_iff (hF : Nat.card F = 4)
     {C : AdditiveCode F ι} {D : AdditiveCode F κ} (h : IsAdditiveEquivalent C D) :
@@ -526,17 +580,22 @@ variable {F ι : Type*} [CommRing F] [CharP F 2] [Fintype ι] [DecidableEq F]
 even Hamming weight. -/
 def IsTypeII (C : AdditiveCode F ι) : Prop :=
   IsSymplecticSelfDual C ∧ ∀ c ∈ C, Even (hammingNorm c)
+
 theorem isTypeII_def (C : AdditiveCode F ι) :
     IsTypeII C = (IsSymplecticSelfDual C ∧ ∀ c ∈ C, Even (hammingNorm c)) := by rfl
+
 @[simp, grind =] theorem isTypeII_iff {C : AdditiveCode F ι} :
     IsTypeII C ↔ IsSymplecticSelfDual C ∧ ∀ c ∈ C, Even (hammingNorm c) := by rfl
 
 /-- An additive code `C` is **Type I** if it is symplectic self-dual and not Type II. -/
 def IsTypeI (C : AdditiveCode F ι) : Prop := IsSymplecticSelfDual C ∧ ¬ IsTypeII C
+
 theorem isTypeI_def (C : AdditiveCode F ι) :
     IsTypeI C = (IsSymplecticSelfDual C ∧ ¬ IsTypeII C) := by rfl
+
 @[simp, grind =] theorem isTypeI_iff {C : AdditiveCode F ι} :
     IsTypeI C ↔ IsSymplecticSelfDual C ∧ ¬ IsTypeII C := by rfl
+
 theorem isTypeI_iff_exists_odd {C : AdditiveCode F ι} :
     IsTypeI C ↔ IsSymplecticSelfDual C ∧ ∃ c ∈ C, Odd (hammingNorm c) := by
   rw [isTypeI_iff, isTypeII_iff]; refine and_congr_right fun hSD ↦ ?_
@@ -558,6 +617,7 @@ theorem IsAdditiveEquivalent.isTypeII_iff (hF : Nat.card F = 4)
   · have hd : additiveMonomialEquiv e τ c ∈ mapAdditiveMonomial C e τ := by
       rw [mem_mapAdditiveMonomial_iff]; simpa using hc
     simpa [hammingNorm_additiveMonomialEquiv] using hD _ hd
+
 /-- Over a field of order four, the Type I property is invariant under additive equivalence. -/
 theorem IsAdditiveEquivalent.isTypeI_iff (hF : Nat.card F = 4)
     {C : AdditiveCode F ι} {D : AdditiveCode F κ} (h : IsAdditiveEquivalent C D) :
@@ -642,8 +702,10 @@ theorem forall_even_hammingNorm_closure_of_traceInnerProd_eq_zero
   | neg _ _ ihx => rwa [hammingNorm_neg]
 
 private def zmodTwoSign (z : ZMod 2) : ℤ := if z = 0 then 1 else -1
+
 private lemma zmodTwoSign_add (a b : ZMod 2) :
     zmodTwoSign (a + b) = zmodTwoSign a * zmodTwoSign b := by fin_cases a <;> fin_cases b <;> decide
+
 private lemma neg_one_pow_eq_zmodTwoSign (n : ℕ) : (-1 : ℤ) ^ n = zmodTwoSign (n : ZMod 2) := by
   have h2z : ((2 : ℕ) : ZMod 2) = 0 := by decide
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
@@ -755,14 +817,18 @@ section Witnesses
 private noncomputable def gf4Omega : GaloisField 2 2 :=
   Classical.choose (exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four
     (GaloisField.card 2 2 (by decide)))
+
 private lemma gf4Omega_spec : gf4Omega ^ 2 + gf4Omega + 1 = 0 :=
   Classical.choose_spec (exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four
     (GaloisField.card 2 2 (by decide)))
+
 private lemma natCard_gf4 : Nat.card (GaloisField 2 2) = 4 := GaloisField.card 2 2 (by decide)
+
 private lemma natCard_range_of_injective {α β : Type*} [AddGroup α] [AddGroup β]
     (f : α →+ β) (hf : Function.Injective f) : Nat.card f.range = Nat.card α :=
   (Nat.card_congr (Equiv.ofBijective f.rangeRestrict
     ⟨fun _ _ h ↦ hf (congrArg Subtype.val h), f.rangeRestrict_surjective⟩)).symm
+
 private lemma traceInnerProd_algebraMap_zmod_two {F ι : Type*} [CommSemiring F]
     [Algebra (ZMod 2) F] [Fintype ι] (x y : ι → ZMod 2) :
     traceInnerProd (fun i ↦ algebraMap (ZMod 2) F (x i))
@@ -771,6 +837,7 @@ private lemma traceInnerProd_algebraMap_zmod_two {F ι : Type*} [CommSemiring F]
   have hz : x i * y i ^ 2 + x i ^ 2 * y i = 0 := by
     generalize x i = a; generalize y i = b; fin_cases a <;> fin_cases b <;> decide
   simpa only [map_add, map_mul, map_pow, map_zero] using congrArg (algebraMap (ZMod 2) F) hz
+
 private noncomputable def k2EncodeHom : ZMod 2 × ZMod 2 →+ (Fin 2 → GaloisField 2 2) where
   toFun p := ![algebraMap (ZMod 2) (GaloisField 2 2) p.1 +
       algebraMap (ZMod 2) (GaloisField 2 2) p.2 * gf4Omega,
@@ -778,9 +845,11 @@ private noncomputable def k2EncodeHom : ZMod 2 × ZMod 2 →+ (Fin 2 → GaloisF
       algebraMap (ZMod 2) (GaloisField 2 2) p.1 * gf4Omega]
   map_zero' := by ext i; fin_cases i <;> simp
   map_add' p q := by ext i; fin_cases i <;> (dsimp; rw [map_add, map_add]; ring)
+
 /-- **Concrete strictly additive Type II code on `Fin 2` over `GaloisField 2 2`**: the $K_2$ graph
 code $\{(0, 0),\, (\omega, 1),\, (1, \omega),\, (\omega^2, \omega^2)\}$. -/
 noncomputable def quaternaryK2Code : AdditiveCode (GaloisField 2 2) (Fin 2) := k2EncodeHom.range
+
 /-- **Positive `[Nontrivial]` witness for `IsTypeII`**: `quaternaryK2Code` is Type II. -/
 theorem isTypeII_quaternaryK2Code :
     @IsTypeII _ _ _ _ _ (Classical.decEq _) quaternaryK2Code := by
@@ -836,6 +905,7 @@ theorem isTypeII_quaternaryK2Code :
   · dsimp [k2EncodeHom]; simp only [map_zero, map_one, zero_add, one_mul, zero_mul, add_zero,
       hω01.1, one_ne_zero, ↓reduceIte]; decide
   · dsimp [k2EncodeHom]; simp only [map_one, one_mul, h1ω_ne, ↓reduceIte]; decide
+
 /-- `quaternaryK2Code` is genuinely additive and **not** an $\mathbb{F}_4$-linear subspace. -/
 theorem not_exists_submodule_quaternaryK2Code :
     ¬ ∃ L : Submodule (GaloisField 2 2) (Fin 2 → GaloisField 2 2),
@@ -858,9 +928,11 @@ theorem not_exists_submodule_quaternaryK2Code :
   · exact hω01.2 h1.symm
   · exact hω01.1 (by linear_combination hω + h0 - h2)
   · exact one_ne_zero (by linear_combination h1)
+
 private noncomputable def gf4PrimeHom (ι : Type*) : (ι → ZMod 2) →+ (ι → GaloisField 2 2) :=
   AddMonoidHom.mk' (fun x i ↦ algebraMap (ZMod 2) (GaloisField 2 2) (x i))
     (fun x y ↦ by ext i; simp [map_add])
+
 private lemma isTypeI_gf4PrimeHom_range {ι : Type*} [Fintype ι] [Nonempty ι] :
     @IsTypeI _ _ _ _ _ (Classical.decEq _) (gf4PrimeHom ι).range := by
   classical
@@ -880,25 +952,32 @@ private lemma isTypeI_gf4PrimeHom_range {ι : Type*} [Fintype ι] [Nonempty ι] 
   have hfilter : (Finset.univ.filter fun i : ι ↦ gf4PrimeHom ι (Pi.single i₀ 1) i ≠ 0) = {i₀} := by
     ext i; by_cases hi : i = i₀ <;> simp [gf4PrimeHom, hi]
   rw [hammingNorm, hfilter, Finset.card_singleton]; exact odd_one
+
 /-- **Concrete Type I code on `Fin 1` over `GaloisField 2 2`**: $\{0, 1\} \le \mathbb{F}_4^1$. -/
 noncomputable def quaternaryTypeIFinOne : AdditiveCode (GaloisField 2 2) (Fin 1) :=
   (gf4PrimeHom (Fin 1)).range
+
 /-- **Positive `[Nontrivial]` witness for `IsTypeI` at odd length**. -/
 theorem isTypeI_quaternaryTypeIFinOne :
     @IsTypeI _ _ _ _ _ (Classical.decEq _) quaternaryTypeIFinOne := isTypeI_gf4PrimeHom_range
+
 /-- **Concrete Type I code on `Fin 2` over `GaloisField 2 2`**: $\{0, 1\}^2 \le \mathbb{F}_4^2$. -/
 noncomputable def quaternaryTypeIFinTwo : AdditiveCode (GaloisField 2 2) (Fin 2) :=
   (gf4PrimeHom (Fin 2)).range
+
 /-- **Positive `[Nontrivial]` witness for `IsTypeI` at even length**. -/
 theorem isTypeI_quaternaryTypeIFinTwo :
     @IsTypeI _ _ _ _ _ (Classical.decEq _) quaternaryTypeIFinTwo := isTypeI_gf4PrimeHom_range
+
 private noncomputable def gf4DiagHom : ZMod 2 →+ (Fin 2 → GaloisField 2 2) :=
   AddMonoidHom.mk' (fun a _ ↦ algebraMap (ZMod 2) (GaloisField 2 2) a)
     (fun a b ↦ by ext; simp [map_add])
+
 /-- **Concrete proper symplectic self-orthogonal non-self-dual code**: $\{(0, 0),\, (1, 1)\} \le
 \mathbb{F}_4^2$. -/
 noncomputable def quaternaryProperSelfOrthCode : AdditiveCode (GaloisField 2 2) (Fin 2) :=
   gf4DiagHom.range
+
 /-- `quaternaryProperSelfOrthCode` is symplectic self-orthogonal. -/
 theorem isSymplecticSelfOrthogonal_quaternaryProperSelfOrthCode :
     IsSymplecticSelfOrthogonal quaternaryProperSelfOrthCode := by
@@ -906,6 +985,7 @@ theorem isSymplecticSelfOrthogonal_quaternaryProperSelfOrthCode :
   rw [quaternaryProperSelfOrthCode, AddMonoidHom.mem_range] at hu hv
   rcases hu with ⟨a, rfl⟩; rcases hv with ⟨b, rfl⟩
   exact traceInnerProd_algebraMap_zmod_two (fun _ ↦ a) (fun _ ↦ b)
+
 /-- **Negative `[Nontrivial]` witness for `IsSymplecticSelfDual`**: `quaternaryProperSelfOrthCode`
 is not symplectic self-dual. -/
 theorem not_isSymplecticSelfDual_quaternaryProperSelfOrthCode :

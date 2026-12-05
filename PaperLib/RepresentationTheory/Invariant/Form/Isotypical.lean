@@ -152,25 +152,45 @@ variable {k G V W : Type*} [CommRing k] [Monoid G]
 variable {ρ : Representation k G V} {σ : Representation k G W}
 
 @[simp] theorem EndDivRing.unop_op (f : IntertwiningMap ρ ρ) : (EndDivRing.op f).unop = f := (rfl)
+
 @[simp] theorem EndDivRing.op_unop (d : EndDivRing ρ) : EndDivRing.op d.unop = d := (rfl)
+
 instance : Add (EndDivRing ρ) := ⟨fun d₁ d₂ ↦ EndDivRing.op (d₁.unop + d₂.unop)⟩
+
 instance : Zero (EndDivRing ρ) := ⟨EndDivRing.op 0⟩
+
 instance : Neg (EndDivRing ρ) := ⟨fun d ↦ EndDivRing.op (-d.unop)⟩
+
 instance : Sub (EndDivRing ρ) := ⟨fun d₁ d₂ ↦ EndDivRing.op (d₁.unop - d₂.unop)⟩
+
 instance : Mul (EndDivRing ρ) := ⟨fun d₁ d₂ ↦ EndDivRing.op (d₂.unop * d₁.unop)⟩
+
 instance : One (EndDivRing ρ) := ⟨EndDivRing.op 1⟩
+
 instance : SMul ℕ (EndDivRing ρ) := ⟨fun n d ↦ EndDivRing.op (n • d.unop)⟩
+
 instance : SMul ℤ (EndDivRing ρ) := ⟨fun n d ↦ EndDivRing.op (n • d.unop)⟩
+
 instance : SMul k (EndDivRing ρ) := ⟨fun c d ↦ EndDivRing.op (c • d.unop)⟩
+
 instance : NatCast (EndDivRing ρ) := ⟨fun n ↦ EndDivRing.op (n : IntertwiningMap ρ ρ)⟩
+
 instance : IntCast (EndDivRing ρ) := ⟨fun n ↦ EndDivRing.op (n • (1 : IntertwiningMap ρ ρ))⟩
+
 instance : Pow (EndDivRing ρ) ℕ := ⟨fun d n ↦ EndDivRing.op (d.unop ^ n)⟩
+
 @[simp] theorem EndDivRing.unop_zero : (0 : EndDivRing ρ).unop = 0 := (rfl)
+
 @[simp] theorem EndDivRing.unop_one : (1 : EndDivRing ρ).unop = 1 := (rfl)
+
 @[simp] theorem EndDivRing.unop_add (a b : EndDivRing ρ) : (a + b).unop = a.unop + b.unop := (rfl)
+
 @[simp] theorem EndDivRing.unop_neg (a : EndDivRing ρ) : (-a).unop = -a.unop := (rfl)
+
 @[simp] theorem EndDivRing.unop_sub (a b : EndDivRing ρ) : (a - b).unop = a.unop - b.unop := (rfl)
+
 @[simp] theorem EndDivRing.unop_mul (a b : EndDivRing ρ) : (a * b).unop = b.unop * a.unop := (rfl)
+
 @[simp] theorem EndDivRing.unop_smul (c : k) (a : EndDivRing ρ) : (c • a).unop = c • a.unop := (rfl)
 
 instance : Ring (EndDivRing ρ) :=
@@ -220,8 +240,10 @@ def EndDivRing.equivMulOpposite (ρ : Representation k G V) :
 /-- Unfolding formula for `EndDivRing.equivMulOpposite`. -/
 theorem EndDivRing.equivMulOpposite_def (ρ : Representation k G V) (d : EndDivRing ρ) :
     EndDivRing.equivMulOpposite ρ d = MulOpposite.op d.unop := (rfl)
+
 @[simp] theorem EndDivRing.equivMulOpposite_apply (d : EndDivRing ρ) :
     EndDivRing.equivMulOpposite ρ d = MulOpposite.op d.unop := (rfl)
+
 @[simp] theorem EndDivRing.equivMulOpposite_symm_apply (x : (IntertwiningMap ρ ρ)ᵐᵒᵖ) :
     (EndDivRing.equivMulOpposite ρ).symm x = EndDivRing.op (MulOpposite.unop x) := (rfl)
 
@@ -233,6 +255,7 @@ instance instModuleEndDivRingOp : Module (EndDivRing ρ)ᵐᵒᵖ V where
 
 @[simp] theorem op_smul_endDivRing (d : EndDivRing ρ) (v : V) :
     MulOpposite.op d • v = d.unop v := (rfl)
+
 theorem right_smul_endDivRing (v : V) (d : EndDivRing ρ) : v <• d = d.unop v := (rfl)
 
 instance instIsScalarTowerEndDivRingOp : IsScalarTower k (EndDivRing ρ)ᵐᵒᵖ V where
@@ -251,8 +274,10 @@ instance instModuleEndDivRingIntertwiningMap : Module (EndDivRing ρ) (Intertwin
 
 @[simp] theorem smul_intertwiningMap_apply (d : EndDivRing ρ) (u : IntertwiningMap ρ σ) (v : V) :
     (d • u) v = u (v <• d) := (rfl)
+
 instance instIsScalarTowerEndDivRingIntertwiningMap :
     IsScalarTower k (EndDivRing ρ) (IntertwiningMap ρ σ) := ⟨fun _ _ _ ↦ by ext; simp⟩
+
 instance instSMulCommClassEndDivRingIntertwiningMap :
     SMulCommClass k (EndDivRing ρ) (IntertwiningMap ρ σ) := ⟨fun _ _ _ ↦ by ext; simp⟩
 

@@ -63,7 +63,9 @@ namespace Bool
   map_median' a b c := by cases a <;> cases b <;> cases c <;> rfl
 
 lemma notMedianEquiv_def : (notMedianEquiv : Bool → Bool) = Bool.not := rfl
+
 @[simp, grind =] lemma notMedianEquiv_apply (b : Bool) : notMedianEquiv b = !b := rfl
+
 @[simp] lemma notMedianEquiv_symm : notMedianEquiv.symm = notMedianEquiv := rfl
 
 end Bool
@@ -83,6 +85,7 @@ namespace Pi
 @[simp, grind =] lemma medianEquiv_apply {ι : Type*} {M N : ι → Type*} [∀ i, MedianAlgebra (M i)]
     [∀ i, MedianAlgebra (N i)] (e : ∀ i, MedianEquiv (M i) (N i)) (f : ∀ i, M i) (i : ι) :
     medianEquiv e f i = e i (f i) := rfl
+
 @[simp, grind =] lemma medianEquiv_symm_apply {ι : Type*} {M N : ι → Type*}
     [∀ i, MedianAlgebra (M i)] [∀ i, MedianAlgebra (N i)]
     (e : ∀ i, MedianEquiv (M i) (N i)) (g : ∀ i, N i) (i : ι) :
@@ -105,10 +108,13 @@ variable {M : Type*} [MedianAlgebra M]
 
 lemma isGate_def (C : Set M) (x y : M) :
     IsGate C x y = (y ∈ C ∧ ∀ z ∈ C, y ∈ interval x z) := rfl
+
 @[grind =] lemma isGate_iff {C : Set M} {x y : M} :
     IsGate C x y ↔ y ∈ C ∧ ∀ z ∈ C, y ∈ interval x z := Iff.rfl
+
 /-- Membership in `C` extracted from `IsGate C x y`. -/
 theorem IsGate.mem {C : Set M} {x y : M} (h : IsGate C x y) : y ∈ C := h.1
+
 /-- Interval property extracted from `IsGate C x y`. -/
 theorem IsGate.mem_interval {C : Set M} {x y : M} (h : IsGate C x y) {z : M} (hz : z ∈ C) :
     y ∈ interval x z := h.2 z hz
@@ -137,6 +143,7 @@ theorem isGate_interval (x y z : M) : IsGate (interval x y) z (median x y z) := 
 @[expose] def IsGateConvex (C : Set M) : Prop := ∀ x : M, ∃ y, IsGate C x y
 
 lemma isGateConvex_def (C : Set M) : IsGateConvex C = (∀ x : M, ∃ y, IsGate C x y) := rfl
+
 @[grind =] lemma isGateConvex_iff {C : Set M} :
     IsGateConvex C ↔ ∀ x : M, ∃ y, IsGate C x y := Iff.rfl
 
@@ -172,24 +179,31 @@ theorem isGateConvex_singleton (x : M) : IsGateConvex ({x} : Set M) :=
 
 lemma gateProj_def (C : Set M) (hC : IsGateConvex C) :
     gateProj C hC = fun x ↦ (hC x).choose := rfl
+
 /-- `gateProj C hC x` is the gate of `x` in `C`. -/
 theorem isGate_gateProj (C : Set M) (hC : IsGateConvex C) (x : M) :
     IsGate C x (gateProj C hC x) := (hC x).choose_spec
+
 @[simp] theorem gateProj_mem (C : Set M) (hC : IsGateConvex C) (x : M) :
     gateProj C hC x ∈ C := (isGate_gateProj C hC x).1
+
 /-- For any `z ∈ C`, `gateProj C hC x ∈ interval x z`. -/
 theorem mem_interval_gateProj (C : Set M) (hC : IsGateConvex C) (x : M) {z : M} (hz : z ∈ C) :
     gateProj C hC x ∈ interval x z := (isGate_gateProj C hC x).2 z hz
+
 @[simp] theorem gateProj_of_mem {C : Set M} (hC : IsGateConvex C) {x : M} (hx : x ∈ C) :
     gateProj C hC x = x := (isGate_gateProj C hC x).unique (isGate_of_mem hx)
+
 /-- Gate projection is idempotent: `gateProj C hC (gateProj C hC x) = gateProj C hC x`. -/
 theorem gateProj_idem (C : Set M) (hC : IsGateConvex C) (x : M) :
     gateProj C hC (gateProj C hC x) = gateProj C hC x :=
   gateProj_of_mem hC (gateProj_mem C hC x)
+
 /-- Characterization of the gate projection: `y = gateProj C hC x ↔ IsGate C x y`. -/
 theorem eq_gateProj_iff {C : Set M} (hC : IsGateConvex C) {x y : M} :
     y = gateProj C hC x ↔ IsGate C x y :=
   ⟨fun h ↦ h ▸ isGate_gateProj C hC x, fun h ↦ h.unique (isGate_gateProj C hC x)⟩
+
 /-- On an interval `interval a b`, gate projection is given by `median a b x`. -/
 theorem gateProj_interval (a b x : M) :
     gateProj (interval a b) (isGateConvex_interval a b) x = median a b x :=
@@ -250,6 +264,7 @@ theorem gateProj_median (C : Set M) (hC : IsGateConvex C) (x y z : M) :
 
 lemma gateProjHom_def (C : Set M) (hC : IsGateConvex C) :
     ⇑(gateProjHom C hC) = gateProj C hC := rfl
+
 @[simp, grind =] lemma gateProjHom_apply (C : Set M) (hC : IsGateConvex C) (x : M) :
     gateProjHom C hC x = gateProj C hC x := rfl
 
@@ -461,16 +476,20 @@ def intervalBoundedOrder (b d : M) :
 lemma intervalDistribLattice_le_iff (b d : M) (x y : interval b d) :
     @LE.le (interval b d) (intervalDistribLattice b d).toLE x y ↔ median x.1 y.1 b = x.1 :=
   Iff.rfl
+
 @[simp] lemma intervalDistribLattice_inf_coe (b d : M) (x y : interval b d) :
     ((@Min.min (interval b d)
       (@SemilatticeInf.toMin _ (intervalDistribLattice b d).toSemilatticeInf)
       x y : interval b d) : M) = median x.1 y.1 b := rfl
+
 @[simp] lemma intervalDistribLattice_sup_coe (b d : M) (x y : interval b d) :
     ((@Max.max (interval b d)
       (@SemilatticeSup.toMax _ (intervalDistribLattice b d).toSemilatticeSup)
       x y : interval b d) : M) = median x.1 y.1 d := rfl
+
 @[simp] lemma intervalBoundedOrder_bot_coe (b d : M) :
     ((@Bot.bot (interval b d) (intervalBoundedOrder b d).toBot : interval b d) : M) = b := rfl
+
 @[simp] lemma intervalBoundedOrder_top_coe (b d : M) :
     ((@Top.top (interval b d) (intervalBoundedOrder b d).toTop : interval b d) : M) = d := rfl
 

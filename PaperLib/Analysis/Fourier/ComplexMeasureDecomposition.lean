@@ -118,18 +118,23 @@ variable {X : Type*} [MeasurableSpace X]
 /-- Purely atomic part of a complex measure from `SignedMeasure.atomicPart` on `.re` and `.im`. -/
 def discretePart (μ : ComplexMeasure X) : ComplexMeasure X :=
   SignedMeasure.toComplexMeasure μ.re.atomicPart μ.im.atomicPart
+
 /-- Absolutely continuous part of a complex measure relative to `ν`. -/
 def acPart (μ : ComplexMeasure X) (ν : Measure X) : ComplexMeasure X :=
   SignedMeasure.toComplexMeasure (μ.re.acPart ν) (μ.im.acPart ν)
+
 /-- Singular continuous part of a complex measure relative to `ν`. -/
 def singularContinuousPart (μ : ComplexMeasure X) (ν : Measure X) : ComplexMeasure X :=
   SignedMeasure.toComplexMeasure (μ.re.singularContinuousPart ν) (μ.im.singularContinuousPart ν)
+
 theorem discretePart_def (μ : ComplexMeasure X) :
     μ.discretePart = SignedMeasure.toComplexMeasure μ.re.atomicPart μ.im.atomicPart := by
   rw [discretePart]
+
 theorem acPart_def (μ : ComplexMeasure X) (ν : Measure X) :
     μ.acPart ν = SignedMeasure.toComplexMeasure (μ.re.acPart ν) (μ.im.acPart ν) := by
   rw [acPart]
+
 theorem singularContinuousPart_def (μ : ComplexMeasure X) (ν : Measure X) :
     μ.singularContinuousPart ν = SignedMeasure.toComplexMeasure (μ.re.singularContinuousPart ν)
       (μ.im.singularContinuousPart ν) := by
@@ -249,22 +254,29 @@ variable {X : Type*} [MeasurableSpace X]
 /-- A complex measure is purely atomic if its total variation concentrates on a countable set. -/
 def IsPurelyAtomicComplexMeasure (μ : ComplexMeasure X) : Prop :=
   ∃ S : Set X, S.Countable ∧ μ.variation Sᶜ = 0
+
 theorem isPurelyAtomicComplexMeasure_iff (μ : ComplexMeasure X) :
     IsPurelyAtomicComplexMeasure μ ↔ ∃ S : Set X, S.Countable ∧ μ.variation Sᶜ = 0 := Iff.rfl
+
 /-- A complex measure is diffuse if it vanishes on every singleton `{x}`. -/
 def IsDiffuseComplexMeasure (μ : ComplexMeasure X) : Prop := ∀ x : X, μ {x} = 0
+
 theorem isDiffuseComplexMeasure_iff (μ : ComplexMeasure X) :
     IsDiffuseComplexMeasure μ ↔ ∀ x : X, μ {x} = 0 := Iff.rfl
+
 /-- A complex Borel measure on `ℝ` is absolutely continuous if
 `μ ≪ᵥ volume.toENNRealVectorMeasure`. -/
 def IsAbsContComplexMeasure (μ : ComplexMeasure ℝ) : Prop :=
   μ ≪ᵥ (volume : Measure ℝ).toENNRealVectorMeasure
+
 theorem isAbsContComplexMeasure_iff (μ : ComplexMeasure ℝ) :
     IsAbsContComplexMeasure μ ↔ μ ≪ᵥ (volume : Measure ℝ).toENNRealVectorMeasure := Iff.rfl
+
 /-- A complex Borel measure on `ℝ` is singular continuous if `μ ⟂ᵥ volume.toENNRealVectorMeasure`
 and `μ` is diffuse. -/
 def IsSingularContinuousComplexMeasure (μ : ComplexMeasure ℝ) : Prop :=
   μ ⟂ᵥ (volume : Measure ℝ).toENNRealVectorMeasure ∧ IsDiffuseComplexMeasure μ
+
 theorem isSingularContinuousComplexMeasure_iff (μ : ComplexMeasure ℝ) :
     IsSingularContinuousComplexMeasure μ ↔
       μ ⟂ᵥ (volume : Measure ℝ).toENNRealVectorMeasure ∧ IsDiffuseComplexMeasure μ := Iff.rfl
@@ -308,9 +320,11 @@ theorem mutuallySingular_ennreal_iff_variation_mutuallySingular (μ : ComplexMea
 theorem discretePart_isPurelyAtomic [MeasurableSingletonClass X] (μ : ComplexMeasure X) :
     IsPurelyAtomicComplexMeasure μ.discretePart :=
   ComplexMeasure.discretePart_variation_concentrates μ
+
 /-- `μ.acPart volume` is always absolutely continuous relative to `volume`. -/
 theorem acPart_isAbsCont (μ : ComplexMeasure ℝ) : IsAbsContComplexMeasure (μ.acPart volume) :=
   (isAbsContComplexMeasure_iff_variation_ac _).mpr (ComplexMeasure.acPart_variation_ac μ volume)
+
 /-- `μ.singularContinuousPart volume` is always singular continuous relative to `volume`. -/
 theorem singularContinuousPart_isSingularContinuous (μ : ComplexMeasure ℝ) :
     IsSingularContinuousComplexMeasure (μ.singularContinuousPart volume) :=
@@ -445,15 +459,19 @@ def discreteToConvMeasureAlgebra : AddLpOneAlgebra G →ₐ[ℂ] ConvMeasureAlge
   commutes' c := by
     rw [AddLpOneAlgebra.algebraMap_eq_single, algebraMap_eq_dirac]
     exact discreteToLinear_single 0 c
+
 theorem discreteToConvMeasureAlgebra_apply (a : AddLpOneAlgebra G) :
     discreteToConvMeasureAlgebra a = ∑' g : G, dirac g (a.ofConv g) := by
   rw [discreteToConvMeasureAlgebra]; rfl
+
 @[simp] theorem toMeasure_discreteToConvMeasureAlgebra_singleton (a : AddLpOneAlgebra G)
     (x : G) : (discreteToConvMeasureAlgebra a).toMeasure {x} = a.ofConv x :=
   discreteToLinear_toMeasure_singleton a x
+
 @[simp] theorem discreteToConvMeasureAlgebra_single (g : G) (c : ℂ) :
     discreteToConvMeasureAlgebra (AddLpOneAlgebra.single g c) = dirac g c :=
   discreteToLinear_single g c
+
 @[simp] theorem norm_discreteToConvMeasureAlgebra (a : AddLpOneAlgebra G) :
     ‖discreteToConvMeasureAlgebra a‖ = ‖a‖ := norm_discreteToLinear a
 
@@ -511,9 +529,11 @@ theorem fourierStieltjesReal_discreteToConvMeasureAlgebra (a : AddLpOneAlgebra �
 section LpOneIdeal
 /-- Canonical embedding of `f : ℝ → ℂ` into `ConvMeasureAlgebra ℝ` as `volume.withDensityᵥ f`. -/
 def ofIntegrable (f : ℝ → ℂ) : ConvMeasureAlgebra ℝ := toConv (volume.withDensityᵥ f)
+
 theorem ofIntegrable_def (f : ℝ → ℂ) :
     ofIntegrable f = toConv (volume.withDensityᵥ f) := by
   rw [ofIntegrable]
+
 @[simp] theorem toMeasure_ofIntegrable (f : ℝ → ℂ) :
     (ofIntegrable f).toMeasure = volume.withDensityᵥ f := by
   rw [ofIntegrable_def]
@@ -536,9 +556,11 @@ def lpToConvMeasureAlgebra : Lp ℂ 1 (volume : Measure ℝ) →ₗ[ℂ] ConvMea
   map_smul' c f := toMeasure_injective <| by
     rw [RingHom.id_apply, toMeasure_smul, toMeasure_ofIntegrable, toMeasure_ofIntegrable,
       WithDensityᵥEq.congr_ae (Lp.coeFn_smul c f), withDensityᵥ_smul]
+
 @[grind =] theorem lpToConvMeasureAlgebra_apply (f : Lp ℂ 1 (volume : Measure ℝ)) :
     lpToConvMeasureAlgebra f = ofIntegrable f := by
   rw [lpToConvMeasureAlgebra]; rfl
+
 @[simp] theorem norm_lpToConvMeasureAlgebra (f : Lp ℂ 1 (volume : Measure ℝ)) :
     ‖lpToConvMeasureAlgebra f‖ = ‖f‖ := by
   rw [norm_def, lpToConvMeasureAlgebra_apply, toMeasure_ofIntegrable, measureReal_def,
@@ -583,6 +605,7 @@ def absContIdeal : Ideal (ConvMeasureAlgebra ℝ) where
   smul_mem' c {a} ha := by
     obtain ⟨f, rfl⟩ := (mem_range_lpToConvMeasureAlgebra_iff a).mpr ha
     exact complexMeasureConv_withDensityᵥ_right_ac c.toMeasure f
+
 @[simp] theorem mem_absContIdeal_iff (a : ConvMeasureAlgebra ℝ) :
     a ∈ absContIdeal ↔ IsAbsContComplexMeasure a.toMeasure := Iff.rfl
 

@@ -685,6 +685,7 @@ private noncomputable def fin1Iso : EuclideanSpace ℝ (Fin 1) ≃ₗᵢ[ℝ] �
   norm_map' x := by change ‖x 0‖ = ‖x‖; rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
 
 private lemma fin1Iso_apply (x : EuclideanSpace ℝ (Fin 1)) : fin1Iso x = x 0 := rfl
+
 private lemma fin1Iso_symm_apply (t : ℝ) : fin1Iso.symm t = EuclideanSpace.single 0 t := rfl
 
 /-- Change-of-variables reduction for `d = 1` odd power curves (`u = oddRpow α₀ t`, `du / u =

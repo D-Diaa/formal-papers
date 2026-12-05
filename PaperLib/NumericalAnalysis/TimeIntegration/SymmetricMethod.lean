@@ -70,12 +70,15 @@ abbrev StepRelation (E : Type*) : Type _ := ℝ → E → E → Prop
 
 /-- The relational adjoint `R^* τ y₁ y₀ := R (-τ) y₀ y₁` of an implicit step relation `R`. -/
 def adjointStepRel (R : StepRelation E) (τ : ℝ) (y₁ y₀ : E) : Prop := R (-τ) y₀ y₁
+
 /-- Definitional unfolding of `adjointStepRel`. -/
 lemma adjointStepRel_def (R : StepRelation E) :
     adjointStepRel R = fun τ y₁ y₀ ↦ R (-τ) y₀ y₁ := rfl
+
 /-- Characterization of `adjointStepRel` via reversed step size and swapped states. -/
 @[simp, grind =] lemma adjointStepRel_iff {R : StepRelation E} {τ : ℝ} {y₁ y₀ : E} :
     adjointStepRel R τ y₁ y₀ ↔ R (-τ) y₀ y₁ := Iff.rfl
+
 /-- Taking the relational adjoint twice recovers the original step relation. -/
 theorem adjointStepRel_adjointStepRel (R : StepRelation E) :
     adjointStepRel (adjointStepRel R) = R := by funext τ y₁ y₀; simp
@@ -83,36 +86,44 @@ theorem adjointStepRel_adjointStepRel (R : StepRelation E) :
 /-- A step relation `R` is symmetric if `R τ y₁ y₀ ↔ R (-τ) y₀ y₁` for all `τ, y₁, y₀`. -/
 def IsSymmetricStepRelation (R : StepRelation E) : Prop :=
   ∀ τ y₁ y₀, R τ y₁ y₀ ↔ R (-τ) y₀ y₁
+
 /-- Definitional unfolding of `IsSymmetricStepRelation`. -/
 lemma isSymmetricStepRelation_def (R : StepRelation E) :
     IsSymmetricStepRelation R = ∀ τ y₁ y₀, R τ y₁ y₀ ↔ R (-τ) y₀ y₁ := rfl
+
 /-- Characterization of `IsSymmetricStepRelation`. -/
 @[simp, grind =] lemma isSymmetricStepRelation_iff {R : StepRelation E} :
     IsSymmetricStepRelation R ↔ ∀ τ y₁ y₀, R τ y₁ y₀ ↔ R (-τ) y₀ y₁ := Iff.rfl
+
 /-- A step relation is symmetric if and only if it equals its relational adjoint. -/
 theorem isSymmetricStepRelation_iff_adjointStepRel_eq {R : StepRelation E} :
     IsSymmetricStepRelation R ↔ adjointStepRel R = R := by
   refine ⟨fun hR ↦ funext fun τ ↦ funext fun y₁ ↦ funext fun y₀ ↦
     propext (hR τ y₁ y₀).symm, fun hR τ y₁ y₀ ↦ ?_⟩
   simpa [adjointStepRel_iff] using (congrFun (congrFun (congrFun hR τ) y₁) y₀).symm
+
 /-- A symmetric step relation equals its relational adjoint. -/
 theorem IsSymmetricStepRelation.adjointStepRel_eq {R : StepRelation E}
     (hR : IsSymmetricStepRelation R) :
     adjointStepRel R = R := isSymmetricStepRelation_iff_adjointStepRel_eq.mp hR
+
 /-- Forward-to-backward transfer along a symmetric step relation. -/
 theorem IsSymmetricStepRelation.symm {R : StepRelation E} (hR : IsSymmetricStepRelation R)
     {τ : ℝ} {y₁ y₀ : E} (h : R τ y₁ y₀) : R (-τ) y₀ y₁ := (hR τ y₁ y₀).mp h
+
 /-- Symmetry of a step relation is preserved by taking its relational adjoint. -/
 theorem isSymmetricStepRelation_adjointStepRel_iff {R : StepRelation E} :
     IsSymmetricStepRelation (adjointStepRel R) ↔ IsSymmetricStepRelation R := by
   simp only [isSymmetricStepRelation_iff_adjointStepRel_eq, adjointStepRel_adjointStepRel]
   exact ⟨Eq.symm, Eq.symm⟩
+
 /-- An implicit residual equation `F τ y₁ y₀ = 0` is symmetric whenever `F (-τ) y₀ y₁ = F τ y₁ y₀`
 for all `τ, y₁, y₀`. -/
 theorem isSymmetricStepRelation_of_residual_eq {W : Type*} [Zero W] (F : ℝ → E → E → W)
     (hF : ∀ τ y₁ y₀, F (-τ) y₀ y₁ = F τ y₁ y₀) :
     IsSymmetricStepRelation (fun τ y₁ y₀ ↦ F τ y₁ y₀ = 0) := fun τ y₁ y₀ ↦ by
   dsimp only; rw [hF]
+
 /-- An implicit residual equation `F τ y₁ y₀ = 0` is symmetric whenever `F (-τ) y₀ y₁ = -F τ y₁ y₀`
 for all `τ, y₁, y₀`. -/
 theorem isSymmetricStepRelation_of_residual_neg {W : Type*} [AddGroup W] (F : ℝ → E → E → W)
@@ -125,22 +136,27 @@ theorem isSymmetricStepRelation_of_residual_neg {W : Type*} [AddGroup W] (F : �
 `y ∈ U`. -/
 def IsAdjointMethod (Φ ΦStar : ℝ → E → E) (U : Set E) (τ₀ : ℝ) : Prop :=
   ∀ τ, |τ| < τ₀ → ∀ y ∈ U, Φ (-τ) (ΦStar τ y) = y ∧ ΦStar (-τ) (Φ τ y) = y
+
 /-- Definitional unfolding of `IsAdjointMethod`. -/
 lemma isAdjointMethod_def (Φ ΦStar : ℝ → E → E) (U : Set E) (τ₀ : ℝ) :
     IsAdjointMethod Φ ΦStar U τ₀ =
       ∀ τ, |τ| < τ₀ → ∀ y ∈ U, Φ (-τ) (ΦStar τ y) = y ∧ ΦStar (-τ) (Φ τ y) = y := rfl
+
 /-- Characterization of `IsAdjointMethod`. -/
 @[simp, grind =] lemma isAdjointMethod_iff {Φ ΦStar : ℝ → E → E} {U : Set E} {τ₀ : ℝ} :
     IsAdjointMethod Φ ΦStar U τ₀ ↔
       ∀ τ, |τ| < τ₀ → ∀ y ∈ U, Φ (-τ) (ΦStar τ y) = y ∧ ΦStar (-τ) (Φ τ y) = y := Iff.rfl
+
 /-- Local adjointness is symmetric between `Φ` and `ΦStar`. -/
 theorem isAdjointMethod_symm {Φ ΦStar : ℝ → E → E} {U : Set E} {τ₀ : ℝ} :
     IsAdjointMethod Φ ΦStar U τ₀ ↔ IsAdjointMethod ΦStar Φ U τ₀ := by
   simp [isAdjointMethod_iff, and_comm]
+
 /-- Symmetry transfer for `IsAdjointMethod`. -/
 theorem IsAdjointMethod.symm {Φ ΦStar : ℝ → E → E} {U : Set E} {τ₀ : ℝ}
     (h : IsAdjointMethod Φ ΦStar U τ₀) : IsAdjointMethod ΦStar Φ U τ₀ :=
   isAdjointMethod_symm.mp h
+
 /-- Monotonicity of `IsAdjointMethod` under shrinking the spatial domain and step bound. -/
 theorem IsAdjointMethod.mono {Φ ΦStar : ℝ → E → E} {U U' : Set E} {τ₀ τ₁ : ℝ}
     (h : IsAdjointMethod Φ ΦStar U τ₀) (hU : U' ⊆ U) (hτ : τ₁ ≤ τ₀) :
@@ -150,20 +166,25 @@ theorem IsAdjointMethod.mono {Φ ΦStar : ℝ → E → E} {U U' : Set E} {τ₀
 `Φ (-τ) (Φ τ y) = y` for every `|τ| < τ₀` and `y ∈ U`. -/
 def IsSymmetricMethod (Φ : ℝ → E → E) (U : Set E) (τ₀ : ℝ) : Prop :=
   ∀ τ, |τ| < τ₀ → ∀ y ∈ U, Φ (-τ) (Φ τ y) = y
+
 /-- Definitional unfolding of `IsSymmetricMethod`. -/
 lemma isSymmetricMethod_def (Φ : ℝ → E → E) (U : Set E) (τ₀ : ℝ) :
     IsSymmetricMethod Φ U τ₀ = ∀ τ, |τ| < τ₀ → ∀ y ∈ U, Φ (-τ) (Φ τ y) = y := rfl
+
 /-- Characterization of `IsSymmetricMethod`. -/
 @[simp, grind =] lemma isSymmetricMethod_iff {Φ : ℝ → E → E} {U : Set E} {τ₀ : ℝ} :
     IsSymmetricMethod Φ U τ₀ ↔ ∀ τ, |τ| < τ₀ → ∀ y ∈ U, Φ (-τ) (Φ τ y) = y := Iff.rfl
+
 /-- A one-step method is symmetric on `(U, τ₀)` if and only if it is self-adjoint on `(U, τ₀)`. -/
 theorem isSymmetricMethod_iff_isAdjointMethod_self {Φ : ℝ → E → E} {U : Set E} {τ₀ : ℝ} :
     IsSymmetricMethod Φ U τ₀ ↔ IsAdjointMethod Φ Φ U τ₀ := by
   simp [isSymmetricMethod_iff, isAdjointMethod_iff]
+
 /-- Monotonicity of `IsSymmetricMethod` under shrinking the spatial domain and step bound. -/
 theorem IsSymmetricMethod.mono {Φ : ℝ → E → E} {U U' : Set E} {τ₀ τ₁ : ℝ}
     (h : IsSymmetricMethod Φ U τ₀) (hU : U' ⊆ U) (hτ : τ₁ ≤ τ₀) :
     IsSymmetricMethod Φ U' τ₁ := fun τ hτ₁ y hy ↦ h τ (lt_of_lt_of_le hτ₁ hτ) y (hU hy)
+
 /-- Pointwise evaluation of a symmetric method identity `Φ (-τ) (Φ τ y) = y`. -/
 theorem IsSymmetricMethod.at {Φ : ℝ → E → E} {U : Set E} {τ₀ : ℝ}
     (h : IsSymmetricMethod Φ U τ₀) {τ : ℝ} (hτ : |τ| < τ₀) {y : E} (hy : y ∈ U) :
@@ -172,22 +193,27 @@ theorem IsSymmetricMethod.at {Φ : ℝ → E → E} {U : Set E} {τ₀ : ℝ}
 /-- Global adjointness of two one-step methods `Φ, ΦStar : ℝ → E → E`. -/
 def IsGlobalAdjointMethod (Φ ΦStar : ℝ → E → E) : Prop :=
   ∀ τ y, Φ (-τ) (ΦStar τ y) = y ∧ ΦStar (-τ) (Φ τ y) = y
+
 /-- Definitional unfolding of `IsGlobalAdjointMethod`. -/
 lemma isGlobalAdjointMethod_def (Φ ΦStar : ℝ → E → E) :
     IsGlobalAdjointMethod Φ ΦStar =
       ∀ τ y, Φ (-τ) (ΦStar τ y) = y ∧ ΦStar (-τ) (Φ τ y) = y := rfl
+
 /-- Characterization of `IsGlobalAdjointMethod`. -/
 @[simp, grind =] lemma isGlobalAdjointMethod_iff {Φ ΦStar : ℝ → E → E} :
     IsGlobalAdjointMethod Φ ΦStar ↔
       ∀ τ y, Φ (-τ) (ΦStar τ y) = y ∧ ΦStar (-τ) (Φ τ y) = y := Iff.rfl
+
 /-- A global adjoint pair restricts to a local adjoint pair on any `(U, τ₀)`. -/
 theorem IsGlobalAdjointMethod.isAdjointMethod {Φ ΦStar : ℝ → E → E}
     (h : IsGlobalAdjointMethod Φ ΦStar) (U : Set E) (τ₀ : ℝ) :
     IsAdjointMethod Φ ΦStar U τ₀ := fun τ _ y _ ↦ h τ y
+
 /-- Global adjointness is symmetric between `Φ` and `ΦStar`. -/
 theorem isGlobalAdjointMethod_symm {Φ ΦStar : ℝ → E → E} :
     IsGlobalAdjointMethod Φ ΦStar ↔ IsGlobalAdjointMethod ΦStar Φ := by
   simp [isGlobalAdjointMethod_iff, and_comm]
+
 /-- Adjoint of a composition `(Ψ τ ∘ Φ τ)^* = Φ^* τ ∘ Ψ^* τ`. -/
 theorem isGlobalAdjointMethod_comp {Φ ΦStar Ψ ΨStar : ℝ → E → E}
     (hΦ : IsGlobalAdjointMethod Φ ΦStar) (hΨ : IsGlobalAdjointMethod Ψ ΨStar) :
@@ -198,20 +224,25 @@ theorem isGlobalAdjointMethod_comp {Φ ΦStar Ψ ΨStar : ℝ → E → E}
 /-- Global symmetry of a one-step method `Φ : ℝ → E → E`: `Φ (-τ) (Φ τ y) = y` for all
 `τ : ℝ` and `y : E`. -/
 def IsGlobalSymmetricMethod (Φ : ℝ → E → E) : Prop := ∀ τ y, Φ (-τ) (Φ τ y) = y
+
 /-- Definitional unfolding of `IsGlobalSymmetricMethod`. -/
 lemma isGlobalSymmetricMethod_def (Φ : ℝ → E → E) :
     IsGlobalSymmetricMethod Φ = ∀ τ y, Φ (-τ) (Φ τ y) = y := rfl
+
 /-- Characterization of `IsGlobalSymmetricMethod`. -/
 @[simp, grind =] lemma isGlobalSymmetricMethod_iff {Φ : ℝ → E → E} :
     IsGlobalSymmetricMethod Φ ↔ ∀ τ y, Φ (-τ) (Φ τ y) = y := Iff.rfl
+
 /-- A one-step method is globally symmetric if and only if it is globally self-adjoint. -/
 theorem isGlobalSymmetricMethod_iff_isGlobalAdjointMethod_self {Φ : ℝ → E → E} :
     IsGlobalSymmetricMethod Φ ↔ IsGlobalAdjointMethod Φ Φ := by
   simp [isGlobalSymmetricMethod_iff, isGlobalAdjointMethod_iff]
+
 /-- A globally symmetric method restricts to a symmetric method on any `(U, τ₀)`. -/
 theorem IsGlobalSymmetricMethod.isSymmetricMethod {Φ : ℝ → E → E}
     (h : IsGlobalSymmetricMethod Φ) (U : Set E) (τ₀ : ℝ) : IsSymmetricMethod Φ U τ₀ :=
   fun τ _ y _ ↦ h τ y
+
 /-- Palindromic composition `Φ (τ / 2) (ΦStar (τ / 2) y)` of a global adjoint pair is globally
 symmetric. -/
 theorem isGlobalSymmetricMethod_comp_adjoint_left {Φ ΦStar : ℝ → E → E}
@@ -219,6 +250,7 @@ theorem isGlobalSymmetricMethod_comp_adjoint_left {Φ ΦStar : ℝ → E → E}
     IsGlobalSymmetricMethod (fun τ y ↦ Φ (τ / 2) (ΦStar (τ / 2) y)) := fun τ y ↦ by
   dsimp only
   rw [neg_div 2 τ, (h (τ / 2) (ΦStar (τ / 2) y)).2, (h (τ / 2) y).1]
+
 /-- Dual palindromic composition `ΦStar (τ / 2) (Φ (τ / 2) y)` of a global adjoint pair is
 globally symmetric. -/
 theorem isGlobalSymmetricMethod_comp_adjoint_right {Φ ΦStar : ℝ → E → E}
@@ -1038,9 +1070,11 @@ section Witnesses
 the linear ODE `y' = y`. -/
 noncomputable def cayleyStep {E : Type*} [SMul ℝ E] (τ : ℝ) (y : E) : E :=
   ((1 + τ / 2) / (1 - τ / 2)) • y
+
 /-- Definitional unfolding of `cayleyStep`. -/
 lemma cayleyStep_def {E : Type*} [SMul ℝ E] (τ : ℝ) (y : E) :
     cayleyStep τ y = ((1 + τ / 2) / (1 - τ / 2)) • y := rfl
+
 /-- Evaluation formula for `cayleyStep`. -/
 @[simp, grind =] lemma cayleyStep_apply {E : Type*} [SMul ℝ E] (τ : ℝ) (y : E) :
     cayleyStep τ y = ((1 + τ / 2) / (1 - τ / 2)) • y := rfl
@@ -1048,9 +1082,11 @@ lemma cayleyStep_def {E : Type*} [SMul ℝ E] (τ : ℝ) (y : E) :
 /-- Implicit trapezoidal step relation `y₁ - y₀ = (τ / 2) • (y₀ + y₁)` for `y' = y`. -/
 def linearExpStepRel {E : Type*} [AddCommGroup E] [Module ℝ E] (τ : ℝ) (y₁ y₀ : E) : Prop :=
   y₁ - y₀ = (τ / 2) • (y₀ + y₁)
+
 /-- Definitional unfolding of `linearExpStepRel`. -/
 lemma linearExpStepRel_def {E : Type*} [AddCommGroup E] [Module ℝ E] (τ : ℝ) (y₁ y₀ : E) :
     linearExpStepRel τ y₁ y₀ = (y₁ - y₀ = (τ / 2) • (y₀ + y₁)) := rfl
+
 /-- Characterization of `linearExpStepRel`. -/
 @[simp, grind =] lemma linearExpStepRel_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
     {τ : ℝ} {y₁ y₀ : E} : linearExpStepRel τ y₁ y₀ ↔ y₁ - y₀ = (τ / 2) • (y₀ + y₁) := Iff.rfl

@@ -36,10 +36,12 @@ private theorem nonlocalInteraction_preimage_lie (s : ℝ) (L : E ≃ₗᵢ[ℝ]
   refine lintegral_congr fun y ↦ ?_
   rw [← L.measurePreserving.setLIntegral_comp_preimage_emb hemb _ A]
   exact lintegral_congr fun x ↦ by rw [← L.norm_map (x - y), map_sub]
+
 private theorem fractionalPerimeter_preimage_lie (s : ℝ) (L : E ≃ₗᵢ[ℝ] F) (E₀ Ω : Set F) :
     fractionalPerimeter s (L ⁻¹' E₀) (L ⁻¹' Ω) = fractionalPerimeter s E₀ Ω := by
   simp only [fractionalPerimeter_def, ← preimage_inter, ← preimage_compl, ← preimage_sdiff,
     nonlocalInteraction_preimage_lie]
+
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F]
   [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
 private def conjTestFunction (L : E ≃ₗᵢ[ℝ] F) {Ω : Opens F}
@@ -50,6 +52,7 @@ private def conjTestFunction (L : E ≃ₗᵢ[ℝ] F) {Ω : Opens F}
       change y ∈ tsupport ((fun x ↦ L (T x)) ∘ L.symm.toHomeomorph) at hy
       rw [tsupport_comp_eq_preimage (g := fun x ↦ L (T x)) L.symm.toHomeomorph] at hy
       simpa using T.tsupport_subset (tsupport_comp_subset (map_zero L) T hy)⟩
+
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F] in
 private theorem testFieldFlow_conj (L : E ≃ₗᵢ[ℝ] F) {Ω : Opens F}
     (T : 𝓓(Opens.comap (L : C(E, F)) Ω, E)) (x : E) (t : ℝ) :
@@ -61,6 +64,7 @@ private theorem testFieldFlow_conj (L : E ≃ₗᵢ[ℝ] F) {Ω : Opens F}
       change L (T (L.symm (L _))) = _; rw [L.symm_apply_apply]] using
       L.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt τ (hasDerivAt_testFieldFlow T x τ)
   simpa [testFieldFlow_zero] using congrFun (eq_testFieldFlow T' hγ) t
+
 /-- Local `s`-stationarity is invariant under preimage by a linear isometry equivalence
 `L : E ≃ₗᵢ[ℝ] F`. -/
 theorem IsFractionalStationaryOn.preimage_linearIsometryEquiv {s : ℝ} {Ω : Opens F} {E₀ : Set F}
@@ -80,6 +84,7 @@ theorem IsFractionalStationaryOn.preimage_linearIsometryEquiv {s : ℝ} {Ω : Op
         fun ⟨y₀, hy₀, hyx⟩ ↦ ⟨L.symm y₀, by simpa using hy₀,
           L.injective (by rw [testFieldFlow_conj L T (L.symm y₀) t, L.apply_symm_apply, hyx])⟩⟩,
       hV, fractionalPerimeter_preimage_lie]]; exact hstat T'
+
 /-- Global `s`-stationarity is invariant under preimage by a linear isometry equivalence
 `L : E ≃ₗᵢ[ℝ] F`. -/
 theorem IsFractionalStationary.preimage_linearIsometryEquiv {s : ℝ} {E₀ : Set F}
@@ -106,6 +111,7 @@ private theorem strictMono_testFieldFlow_real {Ω : Opens ℝ} (T : 𝓓(Ω, ℝ
       have h1 : testFieldFlow T M t < testFieldFlow T (-M) t := ha (show -M < M by linarith)
       rw [hfix (-M) (by rw [abs_neg, abs_of_pos hM]), hfix M (by rw [abs_of_pos hM])] at h1
       linarith
+
 private theorem isFractionalStationary_Ioi_zero {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     IsFractionalStationary s (Ioi (0 : ℝ)) := by
   have hH_eq : (Ioi (0 : ℝ)) = {r : ℝ | 0 < ⟪r, (1 : ℝ)⟫_ℝ} := by ext r; simp
@@ -131,6 +137,7 @@ private theorem isFractionalStationary_Ioi_zero {s : ℝ} (hs0 : 0 < s) (hs1 : s
     exact le_antisymm (hmin_Ft.2.2 (Ioi 0) measurableSet_Ioi.nullMeasurableSet hagree.symm)
       (hmin_H.2.2 _ hmin_Ft.1 hagree)
   simp_rw [hconst]; exact hasDerivAt_const 0 _
+
 private theorem setLIntegral_add_right_eq {s t : Set ℝ} {c : ℝ}
     (hst : ∀ x, x + c ∈ s ↔ x ∈ t) (g : ℝ → ℝ≥0∞) :
     ∫⁻ x in s, g x = ∫⁻ x in t, g (x + c) := by
@@ -138,9 +145,11 @@ private theorem setLIntegral_add_right_eq {s t : Set ℝ} {c : ℝ}
   have hS : MeasurePreserving S volume volume := measurePreserving_add_right volume c
   rw [← hS.setLIntegral_comp_preimage_emb S.measurableEmbedding _ s,
     show S ⁻¹' s = t by ext x; simpa [S] using hst x]; rfl
+
 private theorem lintegral_Ioi_add_right (a c : ℝ) (g : ℝ → ℝ≥0∞) :
     ∫⁻ x in Ioi (a + c), g x = ∫⁻ x in Ioi a, g (x + c) :=
   setLIntegral_add_right_eq (by simp) g
+
 private theorem lintegral_Ioo_sub_left (a b c : ℝ) (g : ℝ → ℝ≥0∞) :
     ∫⁻ x in Ioo (c - b) (c - a), g x = ∫⁻ x in Ioo a b, g (c - x) := by
   let R := (Homeomorph.neg ℝ).toMeasurableEquiv.trans (Homeomorph.addRight c).toMeasurableEquiv
@@ -151,21 +160,25 @@ private theorem lintegral_Ioo_sub_left (a b c : ℝ) (g : ℝ → ℝ≥0∞) :
       ext x; change -x + c ∈ Ioo (c - b) (c - a) ↔ x ∈ Ioo a b; simp only [mem_Ioo]
       exact ⟨fun ⟨_, _⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨_, _⟩ ↦ ⟨by linarith, by linarith⟩⟩]
   exact lintegral_congr fun x ↦ by simp [R, sub_eq_neg_add]
+
 private theorem setLIntegral_Ioo_split {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) (g : ℝ → ℝ≥0∞) :
     ∫⁻ x in Ioo a c, g x = (∫⁻ x in Ioo a b, g x) + ∫⁻ x in Ioo b c, g x := by
   rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc, ← Ioc_union_Ioc_eq_Ioc hab hbc,
     lintegral_union measurableSet_Ioc
       (Set.disjoint_left.2 fun _ (h1 : _ ∈ Ioc a b) (h2 : _ ∈ Ioc b c) ↦ not_lt_of_ge h1.2 h2.1),
     Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm, Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm]
+
 private theorem setLIntegral_Ioi_split {a b : ℝ} (hab : a ≤ b) (g : ℝ → ℝ≥0∞) :
     ∫⁻ x in Ioi a, g x = (∫⁻ x in Ioo a b, g x) + ∫⁻ x in Ioi b, g x := by
   rw [← Ioc_union_Ioi_eq_Ioi hab, lintegral_union measurableSet_Ioi
     (Set.disjoint_left.2 fun _ (h1 : _ ∈ Ioc a b) (h2 : _ ∈ Ioi b) ↦ not_lt_of_ge h1.2 h2),
     Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm]
+
 private theorem setLIntegral_Ioi_sub {f : ℝ → ℝ≥0∞} (heven : ∀ u, f (-u) = f u) (r c : ℝ) :
     ∫⁻ ρ in Ioi c, f (r - ρ) = ∫⁻ u in Ioi (c - r), f u := by
   rw [show Ioi c = Ioi ((c - r) + r) by rw [sub_add_cancel], lintegral_Ioi_add_right]
   exact lintegral_congr fun u ↦ by rw [show r - (u + r) = -u by ring, heven]
+
 private theorem setLIntegral_Iic_zero_sub (f : ℝ → ℝ≥0∞) (r : ℝ) :
     ∫⁻ ρ in Iic 0, f (r - ρ) = ∫⁻ u in Ioi r, f u := by
   let T : ℝ ≃ᵐ ℝ := (Homeomorph.neg ℝ).toMeasurableEquiv
@@ -175,6 +188,7 @@ private theorem setLIntegral_Iic_zero_sub (f : ℝ → ℝ≥0∞) (r : ℝ) :
     Measure.restrict_congr_set Ioi_ae_eq_Ici.symm, show Ioi r = Ioi (0 + r) by rw [zero_add],
     lintegral_Ioi_add_right]
   exact lintegral_congr fun v ↦ by dsimp [T]; rw [show r - -v = v + r by ring]
+
 private theorem setLIntegral_Ioo_Ioi_symm_le {f : ℝ → ℝ≥0∞} (hf : Measurable f)
     (heven : ∀ u, f (-u) = f u) {C : ℝ≥0∞} (hC : ∀ u, f u ≤ C) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -230,9 +244,11 @@ omit [InnerProductSpace ℝ E'] [FiniteDimensional ℝ E'] [MeasurableSpace E'] 
 private lemma abs_snd_le_norm (z : W₂(E')) : |z.snd| ≤ ‖z‖ := by
   have h := WithLp.prod_norm_sq_eq_of_L2 z; rw [Real.norm_eq_abs, sq_abs] at h
   exact abs_le.mpr (abs_le_of_sq_le_sq' (by linarith [sq_nonneg ‖z.fst‖]) (norm_nonneg z))
+
 omit [MeasurableSpace E'] [BorelSpace E'] in
 private theorem finrank_withLp_prod_real : Module.finrank ℝ W₂(E') = Module.finrank ℝ E' + 1 := by
   rw [(WithLp.linearEquiv 2 ℝ (E' × ℝ)).finrank_eq, Module.finrank_prod, Module.finrank_self]
+
 private theorem measure_graph_eq_zero {g : E' → ℝ} (hg : Continuous g) :
     (volume : Measure W₂(E')) {p : W₂(E') | p.snd = g p.fst} = 0 := by
   let G : Set (E' × ℝ) := {q | q.2 = g q.1}; change (volume : Measure W₂(E')) (ofLp₂ ⁻¹' G) = 0
@@ -240,11 +256,14 @@ private theorem measure_graph_eq_zero {g : E' → ℝ} (hg : Continuous g) :
   rw [(WithLp.volume_preserving_ofLp E' ℝ).measure_preimage hG.nullMeasurableSet,
     Measure.volume_eq_prod, Measure.prod_apply hG]
   simp [show ∀ x', Prod.mk x' ⁻¹' G = {g x'} from fun x' ↦ by ext r; simp [G]]
+
 private theorem ae_ne_graph {g : E' → ℝ} (hg : Continuous g) :
     ∀ᵐ p : W₂(E') ∂volume, p.snd ≠ g p.fst := compl_mem_ae_iff.mpr (measure_graph_eq_zero hg)
+
 private def fiberInteraction (s : ℝ) (A B : Set (E' × ℝ)) (x' y' : E') : ℝ≥0∞ :=
   ∫⁻ r in Prod.mk x' ⁻¹' A, ∫⁻ ρ in Prod.mk y' ⁻¹' B,
     (ENNReal.ofReal √(‖x' - y'‖ ^ 2 + (r - ρ) ^ 2))⁻¹ ^ ((Module.finrank ℝ W₂(E') : ℝ) + s)
+
 private theorem nonlocalInteraction_withLp_eq (s : ℝ) {A B : Set (E' × ℝ)}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     nonlocalInteraction s (ofLp₂ ⁻¹' A) (ofLp₂ ⁻¹' B) =
@@ -304,9 +323,11 @@ private theorem nonlocalInteraction_withLp_eq (s : ℝ) {A B : Set (E' × ℝ)}
       funext fun ⟨x', y'⟩ ↦ (hJF x' y').symm]
     exact (hF_m.comp (by fun_prop : Measurable fun q : ((E' × E') × ℝ) × ℝ ↦
       ((q.1.1.1, q.1.2), (q.1.1.2, q.2)))).lintegral_prod_right'.lintegral_prod_right'
+
 private def quadKernelError (s : ℝ) (u : E' → ℝ) : ℝ≥0∞ :=
   ∫⁻ x' : E', ∫⁻ y' : E', ENNReal.ofReal ((u x' - u y') ^ 2) *
     (ENNReal.ofReal ‖x' - y'‖)⁻¹ ^ ((Module.finrank ℝ W₂(E') : ℝ) + s)
+
 private theorem slab_nonlocalInteraction_le {s : ℝ} (hs0 : 0 < s) {v : E' → ℝ}
     (hv : Continuous v) (hv_nonneg : ∀ x', 0 ≤ v x') :
     nonlocalInteraction s (ofLp₂ ⁻¹' {p : E' × ℝ | 0 < p.2 ∧ p.2 < v p.1})
@@ -356,6 +377,7 @@ private theorem slab_nonlocalInteraction_le {s : ℝ} (hs0 : 0 < s) {v : E' → 
   have h3 := mul_le_mul_right h2 2⁻¹
   rwa [← mul_assoc, ← mul_assoc, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top,
     one_mul, one_mul] at h3
+
 private theorem quadKernelError_le {s R₀ : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (hR₀ : 0 < R₀) :
     ∃ Cq : ℝ, 0 ≤ Cq ∧ ∀ {u : E' → ℝ} {L B : ℝ}, Continuous u → 0 ≤ L → 0 ≤ B →
       (∀ x', |u x'| ≤ B) → (∀ x', x' ∉ ball (0 : E') R₀ → u x' = 0) →
@@ -442,6 +464,7 @@ private theorem quadKernelError_le {s R₀ : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (h
   have hm : L ^ 2 * Cn + B ^ 2 * Cf ≤ max Cn Cf * (L ^ 2 + B ^ 2) := by
     nlinarith [le_max_left Cn Cf, le_max_right Cn Cf, sq_nonneg L, sq_nonneg B]
   nlinarith
+
 omit [InnerProductSpace ℝ E'] [FiniteDimensional ℝ E'] [MeasurableSpace E'] [BorelSpace E'] in
 private def reflectSndEquiv : W₂(E') ≃ₗᵢ[ℝ] W₂(E') where
   toFun p := WithLp.toLp 2 (p.fst, -p.snd)
@@ -452,6 +475,7 @@ private def reflectSndEquiv : W₂(E') ≃ₗᵢ[ℝ] W₂(E') where
   right_inv p := (WithLp.equiv 2 _).injective (by ext <;> simp)
   norm_map' p := by
     change ‖WithLp.toLp 2 (p.fst, -p.snd)‖ = ‖p‖; simp [WithLp.prod_norm_eq_of_L2]
+
 private theorem upper_slab_interaction_le {s : ℝ} (hs0 : 0 < s) {u : E' → ℝ} (hu : Continuous u) :
     nonlocalInteraction s {p : W₂(E') | 0 < p.snd ∧ ¬ u p.fst < p.snd}
         ({p : W₂(E') | 0 < p.snd} \ {p : W₂(E') | 0 < p.snd ∧ ¬ u p.fst < p.snd}) ≤
@@ -477,6 +501,7 @@ private theorem upper_slab_interaction_le {s : ℝ} (hs0 : 0 < s) {u : E' → �
         ofLp₂ ⁻¹' {q : E' × ℝ | q.2 ≤ 0} by ext p; change ¬ 0 < p.snd ↔ p.snd ≤ 0; exact not_lt])]
   exact (slab_nonlocalInteraction_le hs0 hv_c fun _ ↦ le_max_right _ _).trans
     (add_le_add_right (mul_le_mul_right hQ _) _)
+
 private theorem epigraph_fractionalPerimeter_le {s : ℝ} (hs0 : 0 < s) {Ω : Set W₂(E')}
     (hΩ : NullMeasurableSet Ω volume) {u : E' → ℝ} (hu : Continuous u)
     (hPerH : fractionalPerimeter s {p : W₂(E') | 0 < p.snd} Ω < ⊤)
@@ -567,6 +592,7 @@ private theorem epigraph_fractionalPerimeter_le {s : ℝ} (hs0 : 0 < s) {Ω : Se
     rw [← show 2⁻¹ * quadKernelError s u + 2⁻¹ * quadKernelError s u + 2 * quadKernelError s u =
         3 * quadKernelError s u by
       rw [← add_mul, ← add_mul, ENNReal.inv_two_add_inv_two]; norm_num]; ac_rfl)
+
 omit [MeasurableSpace E'] [BorelSpace E'] in
 private theorem exists_lipschitz_epigraph_testFieldFlow {Ω : Opens W₂(E')}
     (hΩ : Bornology.IsBounded (Ω : Set W₂(E'))) (T : 𝓓(Ω, W₂(E'))) :
@@ -670,6 +696,7 @@ private theorem exists_lipschitz_epigraph_testFieldFlow {Ω : Opens W₂(E')}
       ((hu0 (testFieldFlow T q t).fst).trans_lt ?_)
     dsimp [ψ]; rwa [hp_pair, ← testFieldFlow_add, add_neg_cancel, testFieldFlow_zero]
   · have h := (hu0 p.fst).symm.trans_lt (hψ_mono _ hp); dsimp [ψ] at h; rwa [hp_pair] at h
+
 private theorem isFractionalStationary_prod_snd_gt {s : ℝ}
     (hs0 : 0 < s) (hs1 : s < 1) : IsFractionalStationary s {p : W₂(E') | 0 < p.snd} := by
   let H : Set W₂(E') := {p | 0 < p.snd}; let ν₀ : W₂(E') := WithLp.toLp 2 (0, 1)

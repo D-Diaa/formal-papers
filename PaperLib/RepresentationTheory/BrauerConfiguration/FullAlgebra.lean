@@ -52,22 +52,28 @@ namespace FullQuiverVertex
 /-- Canonical equivalence between `BrauerConfiguration.FullQuiverVertex` and `Γ.Polygon`. -/
 def equivPolygon (Γ : BrauerConfiguration H) : Γ.FullQuiverVertex ≃ Γ.Polygon :=
   ⟨FullQuiverVertex.polygon, FullQuiverVertex.mk, fun u ↦ by cases u; rfl, fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `FullQuiverVertex.equivPolygon` extracts the underlying polygon. -/
 @[simp, grind =] lemma equivPolygon_apply (Γ : BrauerConfiguration H) (u : Γ.FullQuiverVertex) :
     equivPolygon Γ u = u.polygon := rfl
+
 /-- Inverse evaluation of `FullQuiverVertex.equivPolygon` wraps a polygon via
 `FullQuiverVertex.mk`. -/
 @[simp, grind =] lemma equivPolygon_symm_apply (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
     (equivPolygon Γ).symm U = FullQuiverVertex.mk U := rfl
+
 /-- The vertex type of $\widetilde{Q}_\Gamma$ is always non-empty. -/
 instance instNonempty (Γ : BrauerConfiguration H) : Nonempty Γ.FullQuiverVertex :=
   let ⟨U⟩ := Γ.polygon_nonempty; ⟨⟨U⟩⟩
+
 /-- Finite vertex instance on `BrauerConfiguration.FullQuiverVertex` when $H$ is finite. -/
 instance instFinite [Finite H] (Γ : BrauerConfiguration H) : Finite Γ.FullQuiverVertex :=
   Finite.of_equiv Γ.Polygon (equivPolygon Γ).symm
+
 /-- `Fintype` instance on `BrauerConfiguration.FullQuiverVertex` when $\psi$ is decidable. -/
 instance instFintype [Fintype H] (Γ : BrauerConfiguration H) [DecidableRel Γ.ψ.r] :
     Fintype Γ.FullQuiverVertex := Fintype.ofEquiv Γ.Polygon (equivPolygon Γ).symm
+
 /-- Decidable equality on `BrauerConfiguration.FullQuiverVertex` when $\psi$ is decidable. -/
 instance instDecidableEq (Γ : BrauerConfiguration H) [DecidableRel Γ.ψ.r] :
     DecidableEq Γ.FullQuiverVertex :=
@@ -76,20 +82,25 @@ end FullQuiverVertex
 
 /-- Canonical quiver-vertex projection $h \mapsto [h]$ in $\widetilde{Q}_\Gamma$. -/
 def fullVertex (Γ : BrauerConfiguration H) (h : H) : Γ.FullQuiverVertex := ⟨Γ.polygonOf h⟩
+
 /-- Definitional unfolding of `BrauerConfiguration.fullVertex`. -/
 lemma fullVertex_def (Γ : BrauerConfiguration H) (h : H) : Γ.fullVertex h = ⟨Γ.polygonOf h⟩ := rfl
+
 /-- The underlying polygon of `Γ.fullVertex h` is `Γ.polygonOf h`. -/
 @[simp, grind =] lemma fullVertex_polygon (Γ : BrauerConfiguration H) (h : H) :
     (Γ.fullVertex h).polygon = Γ.polygonOf h := rfl
+
 /-- Two angles determine the same vertex in $\widetilde{Q}_\Gamma$ iff they are
 $\psi$-equivalent. -/
 @[simp, grind =] lemma fullVertex_eq_iff (Γ : BrauerConfiguration H) {h₁ h₂ : H} :
     Γ.fullVertex h₁ = Γ.fullVertex h₂ ↔ Γ.ψ h₁ h₂ := by
   rw [FullQuiverVertex.ext_iff, fullVertex_polygon, fullVertex_polygon, Γ.polygonOf_eq_iff]
+
 /-- Two angles determine the same vertex in $\widetilde{Q}_\Gamma$ iff they lie in the same
 polygon. -/
 lemma fullVertex_eq_iff_polygonOf_eq (Γ : BrauerConfiguration H) {h₁ h₂ : H} :
     Γ.fullVertex h₁ = Γ.fullVertex h₂ ↔ Γ.polygonOf h₁ = Γ.polygonOf h₂ := FullQuiverVertex.ext_iff
+
 /-- The unpruned quiver-vertex projection `BrauerConfiguration.fullVertex` is surjective. -/
 lemma fullVertex_surjective (Γ : BrauerConfiguration H) : Function.Surjective Γ.fullVertex :=
   fun ⟨U⟩ ↦ let ⟨h, hh⟩ := Γ.polygonOf_surjective U; ⟨h, FullQuiverVertex.ext hh⟩
@@ -109,9 +120,11 @@ namespace FullArrow
 instance instFinite [Finite H] (Γ : BrauerConfiguration H) (u v : Γ.FullQuiverVertex) :
     Finite (Γ.FullArrow u v) :=
   Finite.of_injective (fun α : Γ.FullArrow u v ↦ α.angle) fun _ _ ↦ FullArrow.ext
+
 /-- `Fintype` instance on `BrauerConfiguration.FullArrow` when $H$ carries `Fintype`. -/
 noncomputable instance instFintype [Fintype H] (Γ : BrauerConfiguration H)
     (u v : Γ.FullQuiverVertex) : Fintype (Γ.FullArrow u v) := Fintype.ofFinite (Γ.FullArrow u v)
+
 /-- Decidable equality on `BrauerConfiguration.FullArrow` when $H$ has decidable equality. -/
 instance instDecidableEq [DecidableEq H] (Γ : BrauerConfiguration H) (u v : Γ.FullQuiverVertex) :
     DecidableEq (Γ.FullArrow u v) :=
@@ -121,12 +134,15 @@ end FullArrow
 /-- `Quiver` structure on `BrauerConfiguration.FullQuiverVertex` defining $\widetilde{Q}_\Gamma$. -/
 instance instQuiverFullQuiverVertex (Γ : BrauerConfiguration H) : Quiver Γ.FullQuiverVertex :=
   ⟨Γ.FullArrow⟩
+
 /-- Finite hom-set instance on $\widetilde{Q}_\Gamma$ when $H$ is finite. -/
 instance instFiniteFullQuiverHom [Finite H] (Γ : BrauerConfiguration H)
     (u v : Γ.FullQuiverVertex) : Finite (u ⟶ v) := FullArrow.instFinite Γ u v
+
 /-- `Fintype` hom-set instance on $\widetilde{Q}_\Gamma$ when $H$ carries `Fintype`. -/
 noncomputable instance instFintypeFullQuiverHom [Fintype H] (Γ : BrauerConfiguration H)
     (u v : Γ.FullQuiverVertex) : Fintype (u ⟶ v) := FullArrow.instFintype Γ u v
+
 /-- Decidable equality on hom-sets of $\widetilde{Q}_\Gamma$ when $H$ has decidable equality. -/
 instance instDecidableEqFullQuiverHom [DecidableEq H] (Γ : BrauerConfiguration H)
     (u v : Γ.FullQuiverVertex) : DecidableEq (u ⟶ v) := FullArrow.instDecidableEq Γ u v
@@ -134,9 +150,11 @@ instance instDecidableEqFullQuiverHom [DecidableEq H] (Γ : BrauerConfiguration 
 /-- Canonical arrow $\widetilde{\alpha}_h : [h] \to [\sigma(h)]$ in $\widetilde{Q}_\Gamma$. -/
 def fullArrowOfAngle (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullVertex h ⟶ Γ.fullVertex (Γ.σ h) := ⟨h, rfl, rfl⟩
+
 /-- Definitional unfolding of `BrauerConfiguration.fullArrowOfAngle`. -/
 lemma fullArrowOfAngle_def (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullArrowOfAngle h = ⟨h, rfl, rfl⟩ := rfl
+
 /-- The underlying angle of `Γ.fullArrowOfAngle h` is $h$. -/
 @[simp, grind =] lemma fullArrowOfAngle_angle (Γ : BrauerConfiguration H) (h : H) :
     (Γ.fullArrowOfAngle h).angle = h := rfl
@@ -145,17 +163,21 @@ lemma fullArrowOfAngle_def (Γ : BrauerConfiguration H) (h : H) :
 def fullArrowTotalEquiv (Γ : BrauerConfiguration H) : Quiver.Total Γ.FullQuiverVertex ≃ H :=
   ⟨fun τ ↦ τ.hom.angle, fun h ↦ ⟨Γ.fullVertex h, Γ.fullVertex (Γ.σ h), Γ.fullArrowOfAngle h⟩,
     by rintro ⟨u, v, ⟨h, rfl, rfl⟩⟩; rfl, fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `BrauerConfiguration.fullArrowTotalEquiv` extracts `τ.hom.angle`. -/
 @[simp, grind =] lemma fullArrowTotalEquiv_apply (Γ : BrauerConfiguration H)
     (τ : Quiver.Total Γ.FullQuiverVertex) : Γ.fullArrowTotalEquiv τ = τ.hom.angle := rfl
+
 /-- Inverse evaluation of `BrauerConfiguration.fullArrowTotalEquiv`. -/
 @[simp, grind =] lemma fullArrowTotalEquiv_symm_apply (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullArrowTotalEquiv.symm h =
       ⟨Γ.fullVertex h, Γ.fullVertex (Γ.σ h), Γ.fullArrowOfAngle h⟩ := rfl
+
 private lemma fullTotal_eq_iff_angle_eq (Γ : BrauerConfiguration H)
     {τ₁ τ₂ : Quiver.Total Γ.FullQuiverVertex} : τ₁ = τ₂ ↔ τ₁.hom.angle = τ₂.hom.angle := by
   rw [← Γ.fullArrowTotalEquiv.injective.eq_iff, fullArrowTotalEquiv_apply,
     fullArrowTotalEquiv_apply]
+
 private lemma ofHom_eq_ofHom_fullArrowOfAngle (Γ : BrauerConfiguration H)
     {u v : Γ.FullQuiverVertex} (e : u ⟶ v) :
     TotalPath.ofHom e = TotalPath.ofHom (Γ.fullArrowOfAngle e.angle) := by
@@ -170,13 +192,16 @@ def fullOutArrowEquiv (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
     fun h ↦ ⟨Γ.fullVertex (Γ.σ h.1),
       ⟨h.1, FullQuiverVertex.ext ((Γ.mem_polygonAngles_iff).mp h.2), rfl⟩⟩,
     by rintro ⟨v, ⟨h, hs, rfl⟩⟩; rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 /-- Coercing `Γ.fullOutArrowEquiv U x` to $H$ yields `x.2.angle`. -/
 @[simp, grind =] lemma fullOutArrowEquiv_apply_coe (Γ : BrauerConfiguration H) (U : Γ.Polygon)
     (x : Σ v : Γ.FullQuiverVertex, (⟨U⟩ : Γ.FullQuiverVertex) ⟶ v) :
     (Γ.fullOutArrowEquiv U x : H) = x.2.angle := rfl
+
 /-- Target vertex of `(Γ.fullOutArrowEquiv U).symm h`. -/
 @[simp, grind =] lemma fullOutArrowEquiv_symm_fst (Γ : BrauerConfiguration H) (U : Γ.Polygon)
     (h : Γ.polygonAngles U) : ((Γ.fullOutArrowEquiv U).symm h).1 = Γ.fullVertex (Γ.σ h.1) := rfl
+
 /-- Underlying angle of `(Γ.fullOutArrowEquiv U).symm h`. -/
 @[simp, grind =] lemma fullOutArrowEquiv_symm_snd_angle (Γ : BrauerConfiguration H) (U : Γ.Polygon)
     (h : Γ.polygonAngles U) : ((Γ.fullOutArrowEquiv U).symm h).2.angle = h.1 := rfl
@@ -206,16 +231,20 @@ def fullInArrowEquiv (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
       exact FullQuiverVertex.ext ((Γ.mem_polygonAngles_iff).mp h.2)⟩⟩,
     by exact fullInArrowEquiv_leftInv Γ U,
     fun ⟨h, _⟩ ↦ Subtype.ext (Equiv.apply_symm_apply Γ.σ h)⟩
+
 /-- Coercing `Γ.fullInArrowEquiv U x` to $H$ yields `Γ.σ x.2.angle`. -/
 @[simp, grind =] lemma fullInArrowEquiv_apply_coe (Γ : BrauerConfiguration H) (U : Γ.Polygon)
     (x : Σ u : Γ.FullQuiverVertex, u ⟶ (⟨U⟩ : Γ.FullQuiverVertex)) :
     (Γ.fullInArrowEquiv U x : H) = Γ.σ x.2.angle := rfl
+
 /-- Source vertex of `(Γ.fullInArrowEquiv U).symm h`. -/
 @[simp, grind =] lemma fullInArrowEquiv_symm_fst (Γ : BrauerConfiguration H) (U : Γ.Polygon)
     (h : Γ.polygonAngles U) : ((Γ.fullInArrowEquiv U).symm h).1 = Γ.fullVertex (Γ.σ.symm h.1) := rfl
+
 /-- Underlying angle of `(Γ.fullInArrowEquiv U).symm h`. -/
 @[simp, grind =] lemma fullInArrowEquiv_symm_snd_angle (Γ : BrauerConfiguration H) (U : Γ.Polygon)
     (h : Γ.polygonAngles U) : ((Γ.fullInArrowEquiv U).symm h).2.angle = Γ.σ.symm h.1 := rfl
+
 /-- The single-arrow `TotalPath` of `(Γ.fullInArrowEquiv U).symm h` agrees with
 `TotalPath.ofHom (Γ.fullArrowOfAngle (Γ.σ.symm h.1))`. -/
 lemma ofHom_fullInArrowEquiv_symm (Γ : BrauerConfiguration H) (U : Γ.Polygon)
@@ -227,16 +256,19 @@ theorem card_fullOutArrow [Fintype H] (Γ : BrauerConfiguration H) (U : Γ.Polyg
     Nat.card (Σ v : Γ.FullQuiverVertex, (⟨U⟩ : Γ.FullQuiverVertex) ⟶ v) = Γ.polygonSize U := by
   rw [Nat.card_congr (Γ.fullOutArrowEquiv U), ← Γ.coe_polygonFinset U, Nat.card_coe_set_eq,
     Set.ncard_coe_finset, Γ.polygonSize_def U]
+
 /-- On finite $H$, the in-degree of polygon $U$ in $\widetilde{Q}_\Gamma$ equals `#U`. -/
 theorem card_fullInArrow [Fintype H] (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
     Nat.card (Σ u : Γ.FullQuiverVertex, u ⟶ (⟨U⟩ : Γ.FullQuiverVertex)) = Γ.polygonSize U := by
   rw [Nat.card_congr (Γ.fullInArrowEquiv U), ← Γ.coe_polygonFinset U, Nat.card_coe_set_eq,
     Set.ncard_coe_finset, Γ.polygonSize_def U]
+
 /-- `Fintype.card` form of the polygon out-degree identity in $\widetilde{Q}_\Gamma$. -/
 lemma fintypeCard_fullOutArrow [Fintype H] (Γ : BrauerConfiguration H)
     [DecidableRel Γ.ψ.r] (U : Γ.Polygon) :
     Fintype.card (Σ v : Γ.FullQuiverVertex, (⟨U⟩ : Γ.FullQuiverVertex) ⟶ v) = Γ.polygonSize U := by
   rw [← Nat.card_eq_fintype_card, Γ.card_fullOutArrow U]
+
 /-- `Fintype.card` form of the polygon in-degree identity in $\widetilde{Q}_\Gamma$. -/
 lemma fintypeCard_fullInArrow [Fintype H] (Γ : BrauerConfiguration H)
     [DecidableRel Γ.ψ.r] (U : Γ.Polygon) :
@@ -253,9 +285,11 @@ def fullOrbitPath (Γ : BrauerConfiguration H) (h : H) :
   | 0 => Quiver.Path.nil
   | m + 1 => (Γ.fullOrbitPath h m).cons ⟨(Γ.σ ^ m) h, rfl,
       congrArg Γ.fullVertex (by rw [pow_succ', Equiv.Perm.mul_apply])⟩
+
 /-- The $0$-step `BrauerConfiguration.fullOrbitPath` is `Quiver.Path.nil`. -/
 @[simp, grind =] lemma fullOrbitPath_zero (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullOrbitPath h 0 = Quiver.Path.nil := rfl
+
 /-- The length of `Γ.fullOrbitPath h m` equals $m$. -/
 @[simp, grind =] lemma length_fullOrbitPath (Γ : BrauerConfiguration H) (h : H) :
     (m : ℕ) → (Γ.fullOrbitPath h m).length = m
@@ -266,22 +300,28 @@ def fullOrbitPath (Γ : BrauerConfiguration H) (h : H) :
 def fullOrbitTotalPath (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
     TotalPath Γ.FullQuiverVertex :=
   ⟨Γ.fullVertex h, Γ.fullVertex ((Γ.σ ^ m) h), Γ.fullOrbitPath h m⟩
+
 /-- Definitional unfolding of `BrauerConfiguration.fullOrbitTotalPath`. -/
 lemma fullOrbitTotalPath_def (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
     Γ.fullOrbitTotalPath h m =
       ⟨Γ.fullVertex h, Γ.fullVertex ((Γ.σ ^ m) h), Γ.fullOrbitPath h m⟩ := rfl
+
 /-- The source vertex of `Γ.fullOrbitTotalPath h m` is `Γ.fullVertex h`. -/
 @[simp, grind =] lemma fullOrbitTotalPath_fst (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
     (Γ.fullOrbitTotalPath h m).1 = Γ.fullVertex h := rfl
+
 /-- The target vertex of `Γ.fullOrbitTotalPath h m` is `Γ.fullVertex ((Γ.σ ^ m) h)`. -/
 @[simp, grind =] lemma fullOrbitTotalPath_snd_fst (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
     (Γ.fullOrbitTotalPath h m).2.1 = Γ.fullVertex ((Γ.σ ^ m) h) := rfl
+
 /-- The length of `Γ.fullOrbitTotalPath h m` equals $m$. -/
 @[simp, grind =] lemma length_fullOrbitTotalPath (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
     (Γ.fullOrbitTotalPath h m).2.2.length = m := Γ.length_fullOrbitPath h m
+
 /-- The $0$-step unpruned orbit path $\widetilde{C}(h, 0)$ is the stationary path at $[h]$. -/
 @[simp, grind =] theorem fullOrbitTotalPath_zero (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullOrbitTotalPath h 0 = TotalPath.nil (Γ.fullVertex h) := by rw [TotalPath.nil_def]; rfl
+
 /-- Operator-order recursion $\widetilde{C}(h, m + 1) = \widetilde{\alpha}_{\sigma^m(h)}
 \widetilde{C}(h, m)$ for `TotalPath.mul?`. -/
 theorem fullOrbitTotalPath_succ (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
@@ -291,6 +331,7 @@ theorem fullOrbitTotalPath_succ (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
     ⟨(Γ.σ ^ m) h, rfl, congrArg Γ.fullVertex (by rw [pow_succ', Equiv.Perm.mul_apply])⟩
   rw [← Γ.ofHom_eq_ofHom_fullArrowOfAngle e, TotalPath.ofHom_def, fullOrbitTotalPath_def,
     fullOrbitTotalPath_def, TotalPath.mul?_mk, Quiver.Path.comp_toPath_eq_cons]; rfl
+
 /-- The $1$-step unpruned orbit path $\widetilde{C}(h, 1)$ is $\widetilde{\alpha}_h$. -/
 theorem fullOrbitTotalPath_one (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullOrbitTotalPath h 1 = TotalPath.ofHom (Γ.fullArrowOfAngle h) := by
@@ -299,6 +340,7 @@ theorem fullOrbitTotalPath_one (Γ : BrauerConfiguration H) (h : H) :
   rw [TotalPath.ofHom_fst] at hnil
   rw [fullOrbitTotalPath_zero, pow_zero, Equiv.Perm.coe_one, id_eq, hnil] at hstep
   exact (Option.some.inj hstep).symm
+
 /-- Operator-order addition law $\widetilde{C}(h, a + b) = \widetilde{C}(\sigma^a(h), b)\,
 \widetilde{C}(h, a)$ for `TotalPath.mul?`. -/
 theorem fullOrbitTotalPath_add (Γ : BrauerConfiguration H) (h : H) (a b : ℕ) :
@@ -328,6 +370,7 @@ lemma toTotalList_fullOrbitTotalPath (Γ : BrauerConfiguration H) (h : H) :
     rw [TotalPath.toTotalList_mul? (Γ.fullOrbitTotalPath_succ h m),
       toTotalList_fullOrbitTotalPath Γ h m, TotalPath.toTotalList_ofHom, List.ofFn_succ',
       List.concat_eq_append]; rfl
+
 /-- A bundled arrow $\tau$ occurs in $\widetilde{C}(h, m)$ iff its angle equals $\sigma^j(h)$ for
 some $j < m$. -/
 lemma containsArrow_fullOrbitTotalPath_iff (Γ : BrauerConfiguration H) (h : H) (m : ℕ)
@@ -359,20 +402,25 @@ def toFullPrefunctor (Γ : BrauerConfiguration H) : Γ.QuiverVertex ⥤q Γ.Full
   obj u := ⟨u.polygon⟩
   map α := ⟨α.angle, FullQuiverVertex.ext (congrArg QuiverVertex.polygon α.source_eq),
     FullQuiverVertex.ext (congrArg QuiverVertex.polygon α.target_eq)⟩
+
 /-- Object action of `BrauerConfiguration.toFullPrefunctor`. -/
 @[simp, grind =] lemma toFullPrefunctor_obj (Γ : BrauerConfiguration H) (u : Γ.QuiverVertex) :
     Γ.toFullPrefunctor.obj u = ⟨u.polygon⟩ := rfl
+
 /-- `BrauerConfiguration.toFullPrefunctor` maps `Γ.qVertex h` to `Γ.fullVertex h`. -/
 @[grind =] lemma toFullPrefunctor_obj_qVertex (Γ : BrauerConfiguration H) (h : H) :
     Γ.toFullPrefunctor.obj (Γ.qVertex h) = Γ.fullVertex h := rfl
+
 /-- `BrauerConfiguration.toFullPrefunctor` preserves the underlying angle of arrows. -/
 @[simp, grind =] lemma toFullPrefunctor_map_angle (Γ : BrauerConfiguration H)
     {u v : Γ.QuiverVertex} (α : u ⟶ v) : (Γ.toFullPrefunctor.map α).angle = α.angle := rfl
+
 /-- `BrauerConfiguration.toFullPrefunctor` sends `Γ.arrowOfAngle h ht` to
 `Γ.fullArrowOfAngle h`. -/
 lemma toFullPrefunctor_map_arrowOfAngle (Γ : BrauerConfiguration H) (h : H)
     (ht : ¬ Γ.IsTruncated (Γ.s h)) :
     Γ.toFullPrefunctor.map (Γ.arrowOfAngle h ht) = Γ.fullArrowOfAngle h := FullArrow.ext rfl
+
 /-- `BrauerConfiguration.toFullPrefunctor` is bijective on vertices. -/
 theorem bijective_toFullPrefunctor_obj (Γ : BrauerConfiguration H) :
     Function.Bijective Γ.toFullPrefunctor.obj :=
@@ -385,6 +433,7 @@ private lemma mapTotalPath_mul?_eq_some {Q R : Type*} [Quiver Q] [Quiver R] (φ 
   rcases x, y with ⟨⟨a, b, p⟩, ⟨c, d, q⟩⟩; dsimp only at hyx; subst hyx
   rw [Prefunctor.mapTotalPath_mk, Prefunctor.mapTotalPath_mk, TotalPath.mul?_mk,
     Prefunctor.mapTotalPath_mk, Prefunctor.mapPath_comp]
+
 private lemma mapTotalPath_toFullPrefunctor_ofHom_arrowOfAngle (Γ : BrauerConfiguration H) (h : H)
     (ht : ¬ Γ.IsTruncated (Γ.s h)) :
     Γ.toFullPrefunctor.mapTotalPath (TotalPath.ofHom (Γ.arrowOfAngle h ht)) =
@@ -394,6 +443,7 @@ private lemma mapTotalPath_toFullPrefunctor_ofHom_arrowOfAngle (Γ : BrauerConfi
   exact congrArg (fun e : Γ.fullVertex h ⟶ Γ.fullVertex (Γ.σ h) ↦
     (⟨Γ.fullVertex h, Γ.fullVertex (Γ.σ h), e.toPath⟩ : TotalPath Γ.FullQuiverVertex))
     (Γ.toFullPrefunctor_map_arrowOfAngle h ht)
+
 /-- Pushing $C(h, m)$ along `BrauerConfiguration.toFullPrefunctor` yields $\widetilde{C}(h, m)$. -/
 theorem mapTotalPath_orbitTotalPath (Γ : BrauerConfiguration H) (h : H)
     (ht : ¬ Γ.IsTruncated (Γ.s h)) (m : ℕ) :
@@ -416,34 +466,42 @@ variable {H : Type*}
 $\sigma^{m(h, f)}(h) = f$ when $H$ is finite and $s(h) = s(f)$. -/
 noncomputable def stepExponent [Finite H] (Γ : BrauerConfiguration H) (h f : H)
     (hs : Γ.s h = Γ.s f) : ℕ := (Γ.existsUnique_pow_Icc_valency_of_s_eq hs).choose
+
 /-- Definitional unfolding of `BrauerConfiguration.stepExponent`. -/
 lemma stepExponent_def [Finite H] (Γ : BrauerConfiguration H) (h f : H) (hs : Γ.s h = Γ.s f) :
     Γ.stepExponent h f hs = (Γ.existsUnique_pow_Icc_valency_of_s_eq hs).choose := rfl
+
 /-- Defining specification of `BrauerConfiguration.stepExponent`:
 $1 \le m(h, f) \le \mathrm{val}(s(h))$ and $\sigma^{m(h, f)}(h) = f$. -/
 lemma stepExponent_spec [Finite H] (Γ : BrauerConfiguration H) (h f : H) (hs : Γ.s h = Γ.s f) :
     1 ≤ Γ.stepExponent h f hs ∧ Γ.stepExponent h f hs ≤ Γ.valency (Γ.s h) ∧
       (Γ.σ ^ Γ.stepExponent h f hs) h = f :=
   (Γ.existsUnique_pow_Icc_valency_of_s_eq hs).choose_spec.1
+
 /-- Lower bound $1 \le m(h, f)$ for `BrauerConfiguration.stepExponent`. -/
 lemma one_le_stepExponent [Finite H] (Γ : BrauerConfiguration H) (h f : H) (hs : Γ.s h = Γ.s f) :
     1 ≤ Γ.stepExponent h f hs := (Γ.stepExponent_spec h f hs).1
+
 /-- Positivity $0 < m(h, f)$ for `BrauerConfiguration.stepExponent`. -/
 lemma stepExponent_pos [Finite H] (Γ : BrauerConfiguration H) (h f : H) (hs : Γ.s h = Γ.s f) :
     0 < Γ.stepExponent h f hs := Γ.one_le_stepExponent h f hs
+
 /-- Upper bound $m(h, f) \le \mathrm{val}(s(h))$ for `BrauerConfiguration.stepExponent`. -/
 lemma stepExponent_le_valency [Finite H] (Γ : BrauerConfiguration H) (h f : H)
     (hs : Γ.s h = Γ.s f) : Γ.stepExponent h f hs ≤ Γ.valency (Γ.s h) :=
   (Γ.stepExponent_spec h f hs).2.1
+
 /-- Iterating $\sigma$ by $m(h, f)$ carries $h$ to $f$. -/
 @[simp, grind =] lemma σ_pow_stepExponent_apply [Finite H] (Γ : BrauerConfiguration H) (h f : H)
     (hs : Γ.s h = Γ.s f) : (Γ.σ ^ Γ.stepExponent h f hs) h = f :=
   (Γ.stepExponent_spec h f hs).2.2
+
 /-- Uniqueness characterization of `BrauerConfiguration.stepExponent h f hs`. -/
 lemma stepExponent_eq_iff [Finite H] (Γ : BrauerConfiguration H) {h f : H} (hs : Γ.s h = Γ.s f)
     {m : ℕ} : Γ.stepExponent h f hs = m ↔ 1 ≤ m ∧ m ≤ Γ.valency (Γ.s h) ∧ (Γ.σ ^ m) h = f :=
   ⟨fun hm ↦ hm ▸ Γ.stepExponent_spec h f hs, fun hm ↦
     ((Γ.existsUnique_pow_Icc_valency_of_s_eq hs).choose_spec.2 m hm).symm⟩
+
 /-- The self step exponent $m(h, h)$ equals $\mathrm{val}(s(h))$. -/
 @[simp, grind =] lemma stepExponent_self [Finite H] (Γ : BrauerConfiguration H) (h : H) :
     Γ.stepExponent h h rfl = Γ.valency (Γ.s h) :=
@@ -455,25 +513,30 @@ noncomputable def fullSpecialPath [Finite H] (Γ : BrauerConfiguration H) (h f :
     TotalPath Γ.FullQuiverVertex := by
   classical exact if hs : Γ.s h = Γ.s f then Γ.fullOrbitTotalPath h (Γ.stepExponent h f hs)
     else TotalPath.nil (Γ.fullVertex h)
+
 /-- Evaluation of `BrauerConfiguration.fullSpecialPath h f` when $s(h) = s(f)$. -/
 lemma fullSpecialPath_of_s_eq [Finite H] (Γ : BrauerConfiguration H) {h f : H}
     (hs : Γ.s h = Γ.s f) :
     Γ.fullSpecialPath h f = Γ.fullOrbitTotalPath h (Γ.stepExponent h f hs) := by
   classical exact dite_eq_left hs
+
 /-- Fallback evaluation of `BrauerConfiguration.fullSpecialPath h f` when $s(h) \neq s(f)$. -/
 lemma fullSpecialPath_of_s_ne [Finite H] (Γ : BrauerConfiguration H) {h f : H}
     (hs : Γ.s h ≠ Γ.s f) : Γ.fullSpecialPath h f = TotalPath.nil (Γ.fullVertex h) := by
   classical exact dite_eq_right hs
+
 /-- The source vertex of `Γ.fullSpecialPath h f` is always `Γ.fullVertex h`. -/
 @[simp, grind =] lemma fullSpecialPath_fst [Finite H] (Γ : BrauerConfiguration H) (h f : H) :
     (Γ.fullSpecialPath h f).1 = Γ.fullVertex h := by
   by_cases hs : Γ.s h = Γ.s f
   · rw [Γ.fullSpecialPath_of_s_eq hs, fullOrbitTotalPath_fst]
   · rw [Γ.fullSpecialPath_of_s_ne hs, TotalPath.nil_fst]
+
 /-- The target vertex of `Γ.fullSpecialPath h f` is `Γ.fullVertex f` whenever $s(h) = s(f)$. -/
 lemma fullSpecialPath_snd_fst_of_s_eq [Finite H] (Γ : BrauerConfiguration H) {h f : H}
     (hs : Γ.s h = Γ.s f) : (Γ.fullSpecialPath h f).2.1 = Γ.fullVertex f := by
   rw [Γ.fullSpecialPath_of_s_eq hs, fullOrbitTotalPath_snd_fst, Γ.σ_pow_stepExponent_apply]
+
 /-- When $1 \le m \le \mathrm{val}(s(h))$ and $\sigma^m(h) = f$,
 `BrauerConfiguration.fullSpecialPath` $h$ $f$ equals $\widetilde{C}(h, m)$. -/
 theorem fullSpecialPath_eq_of_step [Finite H] (Γ : BrauerConfiguration H) {h f : H} {m : ℕ}
@@ -481,6 +544,7 @@ theorem fullSpecialPath_eq_of_step [Finite H] (Γ : BrauerConfiguration H) {h f 
     Γ.fullSpecialPath h f = Γ.fullOrbitTotalPath h m := by
   have hs : Γ.s h = Γ.s f := by rw [← hf, Γ.s_σ_pow]
   rw [Γ.fullSpecialPath_of_s_eq hs, (Γ.stepExponent_eq_iff hs).mpr ⟨hm₁, hm₂, hf⟩]
+
 /-- At $f = h$, `BrauerConfiguration.fullSpecialPath` $h$ $h$ is $\widetilde{C}(h,
 \mathrm{val}(s(h)))$. -/
 @[simp, grind =] theorem fullSpecialPath_self [Finite H] (Γ : BrauerConfiguration H) (h : H) :
@@ -490,20 +554,25 @@ theorem fullSpecialPath_eq_of_step [Finite H] (Γ : BrauerConfiguration H) {h f 
 /-- The *unpruned special $h$-cycle* $\widetilde{C}_h := \widetilde{C}(h, \ell(h))$ at $[h]$. -/
 noncomputable def fullSpecialCycleTotalPath (Γ : BrauerConfiguration H) (h : H) :
     TotalPath Γ.FullQuiverVertex := Γ.fullOrbitTotalPath h (Γ.specialCycleLength h)
+
 /-- Definitional unfolding of `BrauerConfiguration.fullSpecialCycleTotalPath`. -/
 lemma fullSpecialCycleTotalPath_def (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullSpecialCycleTotalPath h = Γ.fullOrbitTotalPath h (Γ.specialCycleLength h) := rfl
+
 /-- The source vertex of `Γ.fullSpecialCycleTotalPath h` is `Γ.fullVertex h`. -/
 @[simp, grind =] lemma fullSpecialCycleTotalPath_fst (Γ : BrauerConfiguration H) (h : H) :
     (Γ.fullSpecialCycleTotalPath h).1 = Γ.fullVertex h := rfl
+
 /-- The target vertex of `Γ.fullSpecialCycleTotalPath h` is `Γ.fullVertex h`. -/
 @[simp, grind =] lemma fullSpecialCycleTotalPath_snd_fst (Γ : BrauerConfiguration H) (h : H) :
     (Γ.fullSpecialCycleTotalPath h).2.1 = Γ.fullVertex h := by
   rw [fullSpecialCycleTotalPath_def, fullOrbitTotalPath_snd_fst, Γ.σ_pow_specialCycleLength_apply]
+
 /-- The length of `Γ.fullSpecialCycleTotalPath h` equals `Γ.specialCycleLength h`. -/
 @[simp, grind =] lemma length_fullSpecialCycleTotalPath (Γ : BrauerConfiguration H) (h : H) :
     (Γ.fullSpecialCycleTotalPath h).2.2.length = Γ.specialCycleLength h :=
   Γ.length_fullOrbitTotalPath h (Γ.specialCycleLength h)
+
 /-- Pushing the pruned special cycle $C_h$ along `toFullPrefunctor` yields $\widetilde{C}_h$. -/
 lemma mapTotalPath_specialCycleTotalPath (Γ : BrauerConfiguration H) (h : H)
     (ht : ¬ Γ.IsTruncated (Γ.s h)) :
@@ -511,6 +580,7 @@ lemma mapTotalPath_specialCycleTotalPath (Γ : BrauerConfiguration H) (h : H)
       Γ.fullSpecialCycleTotalPath h := by
   rw [Γ.specialCycleTotalPath_def h ht, Γ.mapTotalPath_orbitTotalPath h ht,
     fullSpecialCycleTotalPath_def]
+
 /-- Whenever $s(h)$ is truncated ($\ell(h) = 1$), $\widetilde{C}_h = \widetilde{\alpha}_h$. -/
 theorem fullSpecialCycleTotalPath_of_isTruncated (Γ : BrauerConfiguration H) {h : H}
     (ht : Γ.IsTruncated (Γ.s h)) :
@@ -529,6 +599,7 @@ $h \in H$. -/
 def IsSubpathOfFullSpecialCycle (Γ : BrauerConfiguration H) {u m v : Γ.FullQuiverVertex}
     (α : u ⟶ m) (β : m ⟶ v) : Prop :=
   ∃ h : H, TotalPath.IsSubpath ⟨u, v, α.toPath.comp β.toPath⟩ (Γ.fullSpecialCycleTotalPath h)
+
 /-- Definitional unfolding of `BrauerConfiguration.IsSubpathOfFullSpecialCycle`. -/
 lemma isSubpathOfFullSpecialCycle_def (Γ : BrauerConfiguration H) {u m v : Γ.FullQuiverVertex}
     (α : u ⟶ m) (β : m ⟶ v) : Γ.IsSubpathOfFullSpecialCycle α β = ∃ h : H,
@@ -591,12 +662,14 @@ theorem ofPath_fullOrbitTotalPath_zero (Γ : BrauerConfiguration H) (h : H) :
     (ofPath (Γ.fullOrbitTotalPath h 0) : pathAlgebra k Γ.FullQuiverVertex) =
       vertexIdempotent k (Γ.fullVertex h) := by
   rw [fullOrbitTotalPath_zero, TotalPath.nil_def, vertexIdempotent_eq_ofPath]
+
 /-- In $k \widetilde{Q}_\Gamma$, $\widetilde{C}(h, 1)$ is the arrow generator
 $\widetilde{\alpha}_h$. -/
 lemma ofPath_fullOrbitTotalPath_one (Γ : BrauerConfiguration H) (h : H) :
     (ofPath (Γ.fullOrbitTotalPath h 1) : pathAlgebra k Γ.FullQuiverVertex) =
       ofArrow (Γ.fullArrowOfAngle h) := by
   rw [fullOrbitTotalPath_one, TotalPath.ofHom_def, ofArrow_eq_ofPath]
+
 /-- Operator-order recursion $\widetilde{C}(h, m + 1) = \widetilde{\alpha}_{\sigma^m(h)}
 \widetilde{C}(h, m)$ in $k \widetilde{Q}_\Gamma$. -/
 theorem ofPath_fullOrbitTotalPath_succ (Γ : BrauerConfiguration H) (h : H) (m : ℕ) :
@@ -604,6 +677,7 @@ theorem ofPath_fullOrbitTotalPath_succ (Γ : BrauerConfiguration H) (h : H) (m :
       ofArrow (Γ.fullArrowOfAngle ((Γ.σ ^ m) h)) * ofPath (Γ.fullOrbitTotalPath h m) := by
   rw [ofArrow_eq_ofPath, ← TotalPath.ofHom_def, ofPath_mul_ofPath, Γ.fullOrbitTotalPath_succ h m,
     Option.elim_some]
+
 /-- Operator-order addition law $\widetilde{C}(h, a + b) = \widetilde{C}(\sigma^a(h), b)\,
 \widetilde{C}(h, a)$ in $k \widetilde{Q}_\Gamma$. -/
 theorem ofPath_fullOrbitTotalPath_add (Γ : BrauerConfiguration H) (h : H) (a b : ℕ) :
@@ -615,9 +689,11 @@ theorem ofPath_fullOrbitTotalPath_add (Γ : BrauerConfiguration H) (h : H) (a b 
 representing the unpruned special $h$-cycle. -/
 noncomputable def fullSpecialCycleElem (Γ : BrauerConfiguration H) (h : H) :
     pathAlgebra k Γ.FullQuiverVertex := ofPath (Γ.fullSpecialCycleTotalPath h)
+
 /-- Definitional unfolding of `BrauerConfiguration.fullSpecialCycleElem`. -/
 lemma fullSpecialCycleElem_def (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullSpecialCycleElem k h = ofPath (Γ.fullSpecialCycleTotalPath h) := rfl
+
 /-- Left multiplication of $\widetilde{C}_h$ by the vertex idempotent $\widetilde{e}_{[h]}$ leaves
 $\widetilde{C}_h$ unchanged. -/
 @[simp] lemma vertexIdempotent_mul_fullSpecialCycleElem (Γ : BrauerConfiguration H) (h : H) :
@@ -625,11 +701,13 @@ $\widetilde{C}_h$ unchanged. -/
       Γ.fullSpecialCycleElem k h := by
   rw [fullSpecialCycleElem_def, ofPath_eq_single, ← Γ.fullSpecialCycleTotalPath_snd_fst h,
     vertexIdempotent_mul_single]
+
 /-- Right multiplication of $\widetilde{C}_h$ by the vertex idempotent $\widetilde{e}_{[h]}$
 leaves $\widetilde{C}_h$ unchanged. -/
 @[simp] lemma fullSpecialCycleElem_mul_vertexIdempotent (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullSpecialCycleElem k h * vertexIdempotent k (Γ.fullVertex h) =
       Γ.fullSpecialCycleElem k h := ofPath_mul_vertexIdempotent _
+
 /-- At a truncated vertex $s(h)$, the unpruned special cycle element $\widetilde{C}_h$ reduces to
 the single loop arrow $\widetilde{\alpha}_h$. -/
 lemma fullSpecialCycleElem_of_isTruncated (Γ : BrauerConfiguration H) {h : H}
@@ -637,6 +715,7 @@ lemma fullSpecialCycleElem_of_isTruncated (Γ : BrauerConfiguration H) {h : H}
     Γ.fullSpecialCycleElem k h = ofArrow (Γ.fullArrowOfAngle h) := by
   rw [fullSpecialCycleElem_def, Γ.fullSpecialCycleTotalPath_of_isTruncated ht, TotalPath.ofHom_def,
     ofArrow_eq_ofPath]
+
 /-- On finite $H$, for any $r \ge 1$, the $r$-th power of the single-turn path
 $\widetilde{C}_{h, h}$ in $k \widetilde{Q}_\Gamma$ equals
 $\widetilde{C}(h, r\,\mathrm{val}(s(h)))$. -/
@@ -653,6 +732,7 @@ lemma ofPath_fullSpecialPath_self_pow [Finite H] (Γ : BrauerConfiguration H) (h
     rw [pow_succ, ih, hmul,
       Γ.ofPath_fullOrbitTotalPath_add k h (Γ.valency (Γ.s h)) ((d + 1) * Γ.valency (Γ.s h)),
       Γ.σ_pow_valency_apply h]
+
 /-- On finite $H$, $\widetilde{C}_h = (\widetilde{C}_{h, h})^{\mathfrak{m}(s(h))}$ in
 $k \widetilde{Q}_\Gamma$. -/
 theorem fullSpecialCycleElem_eq_pow [Finite H] (Γ : BrauerConfiguration H) (h : H) :
@@ -660,15 +740,18 @@ theorem fullSpecialCycleElem_eq_pow [Finite H] (Γ : BrauerConfiguration H) (h :
       (ofPath (Γ.fullSpecialPath h h) : pathAlgebra k Γ.FullQuiverVertex) ^ Γ.m (Γ.s h) := by
   rw [Γ.ofPath_fullSpecialPath_self_pow k h (Γ.one_le_m (Γ.s h)), fullSpecialCycleElem_def,
     fullSpecialCycleTotalPath_def, Γ.specialCycleLength_apply]
+
 /-- Unpruned length-$2$ monomial zero relation set $\widetilde{\rho}_\Gamma^{(2)} \subseteq
 k \widetilde{Q}_\Gamma$ of composable length-$2$ paths not dividing any unpruned special cycle. -/
 def fullBC2Set (Γ : BrauerConfiguration H) : Set (pathAlgebra k Γ.FullQuiverVertex) :=
   {r | ∃ (u m v : Γ.FullQuiverVertex) (α : u ⟶ m) (β : m ⟶ v),
     ¬ Γ.IsSubpathOfFullSpecialCycle α β ∧ r = ofPath ⟨u, v, α.toPath.comp β.toPath⟩}
+
 /-- Definitional unfolding of `BrauerConfiguration.fullBC2Set`. -/
 lemma fullBC2Set_def (Γ : BrauerConfiguration H) :
     Γ.fullBC2Set k = {r | ∃ (u m v : Γ.FullQuiverVertex) (α : u ⟶ m) (β : m ⟶ v),
       ¬ Γ.IsSubpathOfFullSpecialCycle α β ∧ r = ofPath ⟨u, v, α.toPath.comp β.toPath⟩} := rfl
+
 /-- Membership characterization for `BrauerConfiguration.fullBC2Set`. -/
 @[simp, grind =] lemma mem_fullBC2Set_iff (Γ : BrauerConfiguration H)
     {r : pathAlgebra k Γ.FullQuiverVertex} :
@@ -684,27 +767,33 @@ by `BrauerConfiguration.toFullPrefunctor`. -/
 noncomputable def toFullPathAlgHom (Γ : BrauerConfiguration H) :
     pathAlgebra k Γ.QuiverVertex →ₐ[k] pathAlgebra k Γ.FullQuiverVertex :=
   PathAlgebra.mapAlgHom k Γ.toFullPrefunctor Γ.bijective_toFullPrefunctor_obj
+
 /-- Definitional unfolding of `BrauerConfiguration.toFullPathAlgHom`. -/
 lemma toFullPathAlgHom_def (Γ : BrauerConfiguration H) : Γ.toFullPathAlgHom k =
     PathAlgebra.mapAlgHom k Γ.toFullPrefunctor Γ.bijective_toFullPrefunctor_obj := rfl
+
 /-- Action of `BrauerConfiguration.toFullPathAlgHom` on path basis elements. -/
 @[simp] lemma toFullPathAlgHom_ofPath (Γ : BrauerConfiguration H) (x : TotalPath Γ.QuiverVertex) :
     Γ.toFullPathAlgHom k (ofPath x) = ofPath (Γ.toFullPrefunctor.mapTotalPath x) :=
   PathAlgebra.mapAlgHom_ofPath k Γ.toFullPrefunctor Γ.bijective_toFullPrefunctor_obj x
+
 /-- Action of `BrauerConfiguration.toFullPathAlgHom` on vertex idempotents. -/
 @[simp] lemma toFullPathAlgHom_vertexIdempotent (Γ : BrauerConfiguration H) (u : Γ.QuiverVertex) :
     Γ.toFullPathAlgHom k (vertexIdempotent k u) = vertexIdempotent k (Γ.toFullPrefunctor.obj u) :=
   PathAlgebra.mapAlgHom_vertexIdempotent k Γ.toFullPrefunctor Γ.bijective_toFullPrefunctor_obj u
+
 /-- Action of `BrauerConfiguration.toFullPathAlgHom` on arrow generators. -/
 lemma toFullPathAlgHom_ofArrow (Γ : BrauerConfiguration H) {u v : Γ.QuiverVertex} (e : u ⟶ v) :
     Γ.toFullPathAlgHom k (ofArrow e) = ofArrow (Γ.toFullPrefunctor.map e) :=
   PathAlgebra.mapAlgHom_ofArrow k Γ.toFullPrefunctor Γ.bijective_toFullPrefunctor_obj e
+
 /-- `BrauerConfiguration.toFullPathAlgHom` sends each pruned arrow generator $\alpha_h$ to the
 unpruned arrow generator $\widetilde{\alpha}_h$. -/
 lemma toFullPathAlgHom_arrowOfAngle (Γ : BrauerConfiguration H) (h : H)
     (ht : ¬ Γ.IsTruncated (Γ.s h)) :
     Γ.toFullPathAlgHom k (ofArrow (Γ.arrowOfAngle h ht)) = ofArrow (Γ.fullArrowOfAngle h) := by
   rw [Γ.toFullPathAlgHom_ofArrow k, Γ.toFullPrefunctor_map_arrowOfAngle]; rfl
+
 /-- `BrauerConfiguration.toFullPathAlgHom` maps each pruned orbit path element $C(h, m)$ to the
 unpruned orbit path element $\widetilde{C}(h, m)$. -/
 lemma toFullPathAlgHom_orbitTotalPath (Γ : BrauerConfiguration H) (h : H)
@@ -712,6 +801,7 @@ lemma toFullPathAlgHom_orbitTotalPath (Γ : BrauerConfiguration H) (h : H)
     Γ.toFullPathAlgHom k (ofPath (Γ.orbitTotalPath h ht m)) =
       ofPath (Γ.fullOrbitTotalPath h m) := by
   rw [toFullPathAlgHom_ofPath, Γ.mapTotalPath_orbitTotalPath]
+
 /-- `BrauerConfiguration.toFullPathAlgHom` maps each pruned special cycle element $C_h$ to the
 unpruned special cycle element $\widetilde{C}_h$. -/
 lemma toFullPathAlgHom_specialCycleElem (Γ : BrauerConfiguration H) (h : H)
@@ -729,31 +819,38 @@ k \widetilde{Q}_\Gamma$ of $\widetilde{C}_h - \widetilde{C}_f$ for $[h] = [f]$. 
 def fullBC1Set (Γ : BrauerConfiguration H) : Set (pathAlgebra k Γ.FullQuiverVertex) :=
   {r | ∃ h f : H, Γ.polygonOf h = Γ.polygonOf f ∧
     r = Γ.fullSpecialCycleElem k h - Γ.fullSpecialCycleElem k f}
+
 /-- Definitional unfolding of `BrauerConfiguration.fullBC1Set`. -/
 lemma fullBC1Set_def (Γ : BrauerConfiguration H) :
     Γ.fullBC1Set k = {r | ∃ h f : H, Γ.polygonOf h = Γ.polygonOf f ∧
       r = Γ.fullSpecialCycleElem k h - Γ.fullSpecialCycleElem k f} := rfl
+
 /-- Membership characterization for `BrauerConfiguration.fullBC1Set`. -/
 @[simp, grind =] lemma mem_fullBC1Set_iff (Γ : BrauerConfiguration H)
     {r : pathAlgebra k Γ.FullQuiverVertex} :
     r ∈ Γ.fullBC1Set k ↔ ∃ h f : H, Γ.polygonOf h = Γ.polygonOf f ∧
       r = Γ.fullSpecialCycleElem k h - Γ.fullSpecialCycleElem k f := Iff.rfl
+
 /-- Total unpruned Brauer generating relation set $\widetilde{\rho}_\Gamma :=
 \widetilde{\rho}_\Gamma^{(1)} \cup \widetilde{\rho}_\Gamma^{(2)}$. -/
 def fullBrauerRelationSet (Γ : BrauerConfiguration H) : Set (pathAlgebra k Γ.FullQuiverVertex) :=
   Γ.fullBC1Set k ∪ Γ.fullBC2Set k
+
 /-- Definitional unfolding of `BrauerConfiguration.fullBrauerRelationSet`. -/
 lemma fullBrauerRelationSet_def (Γ : BrauerConfiguration H) :
     Γ.fullBrauerRelationSet k = Γ.fullBC1Set k ∪ Γ.fullBC2Set k := rfl
+
 /-- Membership characterization for `BrauerConfiguration.fullBrauerRelationSet`. -/
 @[simp, grind =] lemma mem_fullBrauerRelationSet_iff (Γ : BrauerConfiguration H)
     {r : pathAlgebra k Γ.FullQuiverVertex} :
     r ∈ Γ.fullBrauerRelationSet k ↔ r ∈ Γ.fullBC1Set k ∨ r ∈ Γ.fullBC2Set k := Iff.rfl
+
 /-- Two-sided ideal $\langle \widetilde{\rho}_\Gamma \rangle$ generated by
 $\widetilde{\rho}_\Gamma$, packaged as a `TwoSidedIdeal`. -/
 noncomputable def fullBrauerTwoSidedIdeal (Γ : BrauerConfiguration H) :
     TwoSidedIdeal (pathAlgebra k Γ.FullQuiverVertex) :=
   TwoSidedIdeal.span (Γ.fullBrauerRelationSet k)
+
 /-- Definitional unfolding of `BrauerConfiguration.fullBrauerTwoSidedIdeal`. -/
 lemma fullBrauerTwoSidedIdeal_def (Γ : BrauerConfiguration H) :
     Γ.fullBrauerTwoSidedIdeal k = TwoSidedIdeal.span (Γ.fullBrauerRelationSet k) := rfl
@@ -767,30 +864,36 @@ variable (k : Type*) [CommRing k] {H : Type*} [Finite H]
 \rangle$ in $k \widetilde{Q}_\Gamma$. -/
 noncomputable def fullBrauerIdeal (Γ : BrauerConfiguration H) :
     Ideal (pathAlgebra k Γ.FullQuiverVertex) := (Γ.fullBrauerTwoSidedIdeal k).asIdeal
+
 /-- Definitional unfolding of `BrauerConfiguration.fullBrauerIdeal`. -/
 lemma fullBrauerIdeal_def (Γ : BrauerConfiguration H) :
     Γ.fullBrauerIdeal k = (Γ.fullBrauerTwoSidedIdeal k).asIdeal := rfl
+
 /-- Two-sidedness instance on `BrauerConfiguration.fullBrauerIdeal`. -/
 instance instIsTwoSidedFullBrauerIdeal (Γ : BrauerConfiguration H) :
     (Γ.fullBrauerIdeal k).IsTwoSided :=
   inferInstanceAs (Γ.fullBrauerTwoSidedIdeal k).asIdeal.IsTwoSided
+
 /-- Every generating relation in $\widetilde{\rho}_\Gamma$ belongs to the unpruned Brauer ideal
 $\widetilde{I}_\Gamma$. -/
 lemma fullBrauerRelationSet_subset_fullBrauerIdeal (Γ : BrauerConfiguration H) :
     Γ.fullBrauerRelationSet k ⊆ Γ.fullBrauerIdeal k :=
   fun _ hx ↦ TwoSidedIdeal.mem_asIdeal.mpr (TwoSidedIdeal.subset_span hx)
+
 /-- Every unpruned special-cycle difference $\widetilde{C}_h - \widetilde{C}_f$ with $[h] = [f]$
 belongs to $\widetilde{I}_\Gamma$. -/
 lemma fullBC1_mem_fullBrauerIdeal (Γ : BrauerConfiguration H) {h f : H}
     (hp : Γ.polygonOf h = Γ.polygonOf f) :
     Γ.fullSpecialCycleElem k h - Γ.fullSpecialCycleElem k f ∈ Γ.fullBrauerIdeal k :=
   Γ.fullBrauerRelationSet_subset_fullBrauerIdeal k (Or.inl ⟨h, f, hp, rfl⟩)
+
 /-- Every composable length-$2$ path not dividing any unpruned special cycle belongs to
 $\widetilde{I}_\Gamma$. -/
 lemma fullBC2_mem_fullBrauerIdeal (Γ : BrauerConfiguration H) {u m v : Γ.FullQuiverVertex}
     (α : u ⟶ m) (β : m ⟶ v) (hnot : ¬ Γ.IsSubpathOfFullSpecialCycle α β) :
     ofPath ⟨u, v, α.toPath.comp β.toPath⟩ ∈ Γ.fullBrauerIdeal k :=
   Γ.fullBrauerRelationSet_subset_fullBrauerIdeal k (Or.inr ⟨u, m, v, α, β, hnot, rfl⟩)
+
 /-- Operator-order arrow product form of `BrauerConfiguration.fullBC2_mem_fullBrauerIdeal`:
 $\beta \cdot \alpha \in \widetilde{I}_\Gamma$ whenever $\alpha \to \beta$ is not a subpath of any
 unpruned special cycle. -/
@@ -800,6 +903,7 @@ lemma ofArrow_mul_ofArrow_mem_fullBrauerIdeal (Γ : BrauerConfiguration H)
     (ofArrow β : pathAlgebra k Γ.FullQuiverVertex) * ofArrow α ∈ Γ.fullBrauerIdeal k := by
   rw [ofArrow_eq_ofPath, ofArrow_eq_ofPath, ofPath_mul_ofPath_of_comp]
   exact Γ.fullBC2_mem_fullBrauerIdeal k α β hnot
+
 /-- Universal property of $\widetilde{I}_\Gamma$: it is contained in a two-sided ideal $J$ iff $J$
 contains $\widetilde{\rho}_\Gamma$. -/
 lemma fullBrauerIdeal_le_iff (Γ : BrauerConfiguration H)
@@ -809,6 +913,7 @@ lemma fullBrauerIdeal_le_iff (Γ : BrauerConfiguration H)
   rw [← Ideal.asIdeal_toTwoSided J]
   exact TwoSidedIdeal.asIdeal.monotone
     (TwoSidedIdeal.span_le.mpr fun x hx ↦ Ideal.mem_toTwoSided.mpr (h hx))
+
 /-- A $k$-algebra homomorphism out of $k \widetilde{Q}_\Gamma$ vanishes on $\widetilde{I}_\Gamma$
 iff it vanishes on the generating set $\widetilde{\rho}_\Gamma$. -/
 lemma forall_mem_fullBrauerIdeal_apply_eq_zero_iff {A : Type*} [Ring A] [Algebra k A]
@@ -825,37 +930,46 @@ lemma forall_mem_fullBrauerIdeal_apply_eq_zero_iff {A : Type*} [Ring A] [Algebra
 $\widetilde{\Lambda}_\Gamma(k) := k \widetilde{Q}_\Gamma / \widetilde{I}_\Gamma$. -/
 abbrev FullBrauerAlgebra (Γ : BrauerConfiguration H) : Type _ :=
   pathAlgebra k Γ.FullQuiverVertex ⧸ Γ.fullBrauerIdeal k
+
 /-- Canonical quotient $k$-algebra homomorphism
 $\widetilde{\pi}_\Gamma : k \widetilde{Q}_\Gamma \to \widetilde{\Lambda}_\Gamma(k)$. -/
 noncomputable def mkQFullBrauerAlgebra (Γ : BrauerConfiguration H) :
     pathAlgebra k Γ.FullQuiverVertex →ₐ[k] Γ.FullBrauerAlgebra k :=
   Ideal.Quotient.mkₐ k (Γ.fullBrauerIdeal k)
+
 /-- Definitional unfolding of `BrauerConfiguration.mkQFullBrauerAlgebra`. -/
 lemma mkQFullBrauerAlgebra_def (Γ : BrauerConfiguration H) :
     Γ.mkQFullBrauerAlgebra k = Ideal.Quotient.mkₐ k (Γ.fullBrauerIdeal k) := rfl
+
 /-- Underlying quotient map evaluation of `BrauerConfiguration.mkQFullBrauerAlgebra`. -/
 lemma mkQFullBrauerAlgebra_eq_mk (Γ : BrauerConfiguration H)
     (x : pathAlgebra k Γ.FullQuiverVertex) :
     Γ.mkQFullBrauerAlgebra k x = Ideal.Quotient.mk (Γ.fullBrauerIdeal k) x := rfl
+
 /-- The quotient map $\widetilde{\pi}_\Gamma : k \widetilde{Q}_\Gamma \to
 \widetilde{\Lambda}_\Gamma(k)$ is surjective. -/
 lemma mkQFullBrauerAlgebra_surjective (Γ : BrauerConfiguration H) :
     Function.Surjective (Γ.mkQFullBrauerAlgebra k) := Ideal.Quotient.mk_surjective
+
 /-- Kernel characterization of `BrauerConfiguration.mkQFullBrauerAlgebra`. -/
 @[simp] lemma mkQFullBrauerAlgebra_eq_zero_iff (Γ : BrauerConfiguration H)
     {x : pathAlgebra k Γ.FullQuiverVertex} :
     Γ.mkQFullBrauerAlgebra k x = 0 ↔ x ∈ Γ.fullBrauerIdeal k := Ideal.Quotient.eq_zero_iff_mem
+
 /-- Stationary polygon idempotent coset
 $\widetilde{e}_U = \widetilde{\pi}_\Gamma(e_U) \in \widetilde{\Lambda}_\Gamma(k)$. -/
 noncomputable def fullVertexIdem (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
     Γ.FullBrauerAlgebra k := Γ.mkQFullBrauerAlgebra k (vertexIdempotent k ⟨U⟩)
+
 /-- Definitional unfolding of `BrauerConfiguration.fullVertexIdem`. -/
 lemma fullVertexIdem_def (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
     Γ.fullVertexIdem k U = Γ.mkQFullBrauerAlgebra k (vertexIdempotent k ⟨U⟩) := rfl
+
 /-- Each polygon vertex coset $\widetilde{e}_U$ is idempotent in $\widetilde{\Lambda}_\Gamma(k)$. -/
 @[simp] lemma fullVertexIdem_mul_self (Γ : BrauerConfiguration H) (U : Γ.Polygon) :
     Γ.fullVertexIdem k U * Γ.fullVertexIdem k U = Γ.fullVertexIdem k U := by
   rw [fullVertexIdem_def, ← map_mul, vertexIdempotent_mul_self]
+
 /-- Distinct polygon vertex cosets $\widetilde{e}_U, \widetilde{e}_V$ are orthogonal in
 $\widetilde{\Lambda}_\Gamma(k)$. -/
 @[simp] lemma fullVertexIdem_mul_of_ne (Γ : BrauerConfiguration H) {U V : Γ.Polygon}
@@ -863,25 +977,30 @@ $\widetilde{\Lambda}_\Gamma(k)$. -/
   rw [fullVertexIdem_def, fullVertexIdem_def, ← map_mul,
     vertexIdempotent_mul_vertexIdempotent_of_ne
       (fun huv ↦ h (congrArg FullQuiverVertex.polygon huv)), map_zero]
+
 /-- Arrow coset $\widetilde{\alpha}_h = \widetilde{\pi}_\Gamma(\widetilde{\alpha}_h) \in
 \widetilde{\Lambda}_\Gamma(k)$ for any angle $h \in H$. -/
 noncomputable def fullArrowElem (Γ : BrauerConfiguration H) (h : H) : Γ.FullBrauerAlgebra k :=
   Γ.mkQFullBrauerAlgebra k (ofArrow (Γ.fullArrowOfAngle h))
+
 /-- Definitional unfolding of `BrauerConfiguration.fullArrowElem`. -/
 lemma fullArrowElem_def (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullArrowElem k h = Γ.mkQFullBrauerAlgebra k (ofArrow (Γ.fullArrowOfAngle h)) := rfl
+
 /-- Left multiplication of $\widetilde{\alpha}_h$ by its target polygon idempotent
 $\widetilde{e}_{[\sigma(h)]}$ leaves $\widetilde{\alpha}_h$ unchanged. -/
 @[simp] lemma fullVertexIdem_mul_fullArrowElem (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullVertexIdem k (Γ.polygonOf (Γ.σ h)) * Γ.fullArrowElem k h = Γ.fullArrowElem k h := by
   rw [fullVertexIdem_def, fullArrowElem_def, ← map_mul, ← fullVertex_def, ofArrow_eq_ofPath,
     vertexIdempotent_mul_ofPath]
+
 /-- Right multiplication of $\widetilde{\alpha}_h$ by its source polygon idempotent
 $\widetilde{e}_{[h]}$ leaves $\widetilde{\alpha}_h$ unchanged. -/
 @[simp] lemma fullArrowElem_mul_fullVertexIdem (Γ : BrauerConfiguration H) (h : H) :
     Γ.fullArrowElem k h * Γ.fullVertexIdem k (Γ.polygonOf h) = Γ.fullArrowElem k h := by
   rw [fullArrowElem_def, fullVertexIdem_def, ← map_mul, ← fullVertex_def, ofArrow_eq_ofPath,
     ofPath_mul_vertexIdempotent]
+
 /-- Special cycle elements at angles in the same polygon have equal images in
 $\widetilde{\Lambda}_\Gamma(k)$. -/
 lemma mkQFullBrauerAlgebra_fullSpecialCycleElem_eq (Γ : BrauerConfiguration H) {h f : H}
@@ -915,6 +1034,7 @@ theorem not_fullBrauerIdeal_le_arrowIdeal_sq [Nontrivial k] (Γ : BrauerConfigur
       have hge := (Γ.two_le_specialCycleLength_iff_not_isTruncated h_nt).mpr hnt
       simp only [x, TotalPath.length_ofHom, length_fullSpecialCycleTotalPath] at hlen; omega
   have h2 := hmem x hne; simp only [x, TotalPath.length_ofHom] at h2; omega
+
 /-- Over a nontrivial commutative ring $k$, if some polygon contains both an angle at a truncated
 vertex and an angle at a non-truncated vertex, $\widetilde{I}_\Gamma$ is not admissible. -/
 theorem not_isAdmissibleIdeal_fullBrauerIdeal [Nontrivial k] (Γ : BrauerConfiguration H)
@@ -952,6 +1072,7 @@ theorem ofArrow_mul_fullSpecialCycleElem_mem_fullBrauerIdeal (Γ : BrauerConfigu
   refine Ideal.IsTwoSided.mul_mem_of_left _
     (Γ.ofArrow_mul_ofArrow_mem_fullBrauerIdeal k α_last (Γ.fullArrowOfAngle h) ?_)
   rw [Γ.isSubpathOfFullSpecialCycle_iff]; rintro ⟨heq, -⟩; exact hne (hfix.symm.trans heq.symm)
+
 /-- Automatic pre-cycle annihilation in $\widetilde{I}_\Gamma$: for every angle $h \in H$ on finite
 $H$, $\widetilde{C}_{\sigma(h)} \widetilde{\alpha}_h \in \widetilde{I}_\Gamma$. -/
 lemma fullSpecialCycleElem_mul_ofArrow_mem_fullBrauerIdeal (Γ : BrauerConfiguration H) (h : H) :
@@ -1026,12 +1147,14 @@ theorem not_isAdmissibleIdeal_fullBrauerIdeal_intervalBrauerGraph (k : Type*) [C
   fin_cases h'
   · exact absurd rfl hne
   · exact hp
+
 /-- Positive witness for `BrauerConfiguration.IsSubpathOfFullSpecialCycle` on `loopBrauerGraph`. -/
 theorem isSubpathOfFullSpecialCycle_loopBrauerGraph :
     loopBrauerGraph.IsSubpathOfFullSpecialCycle
       (loopBrauerGraph.fullArrowOfAngle 0)
       (loopBrauerGraph.fullArrowOfAngle (loopBrauerGraph.σ 0)) := by
   rw [loopBrauerGraph.isSubpathOfFullSpecialCycle_iff]; exact ⟨rfl, not_isTruncated_loopBrauerGraph⟩
+
 /-- Negative off-orbit witness for `BrauerConfiguration.IsSubpathOfFullSpecialCycle` on
 `loopBrauerGraph`. -/
 theorem not_isSubpathOfFullSpecialCycle_loopBrauerGraph :
@@ -1043,6 +1166,7 @@ theorem not_isSubpathOfFullSpecialCycle_loopBrauerGraph :
   rw [loopBrauerGraph.isSubpathOfFullSpecialCycle_iff]
   rintro ⟨heq, -⟩; change (0 : Fin 2) = loopBrauerGraph.σ 0 at heq
   rw [loopBrauerGraph_σ] at heq; exact absurd heq (by decide)
+
 /-- Negative truncated-vertex witness for `BrauerConfiguration.IsSubpathOfFullSpecialCycle` on
 `intervalBrauerGraph`: $\widetilde{\alpha}_1 \widetilde{\alpha}_1$ satisfies
 $\beta.\mathrm{angle} = \sigma(\alpha.\mathrm{angle})$ yet is not a subpath of any special cycle. -/

@@ -846,8 +846,9 @@ theorem cuspFormQuotientJ_mem_coeffSubfield (M : ℕ) [NeZero M] (K : Subfield �
   rw [laurentQExpansion_cuspFormQuotientJ]
   simp only [map_neg, map_div₀, map_mul, map_pow, hψF, hψΔ, hψE4, hψE6]
 
-/-- **Product identity at the cusp $\infty$**:
-`(laurentQExpansion g_F) * (laurentQExpansion j)' = q⁻¹ * qExpansion 1 F`. -/
+/-- **Product identity at the cusp $\infty$** for the meromorphic quotient
+`g_F = cuspFormQuotientJ M F`:
+`(laurentQExpansion g_F) * (laurentQExpansion (jFuncX1 M))' = q⁻¹ * qExpansion 1 F`. -/
 theorem qExpansion_cuspFormToRegularDiff {M : ℕ} [NeZero M]
     (F : CuspForm ((Gamma1 M).map (Matrix.SpecialLinearGroup.mapGL ℝ)) 2) :
     Subgroup.CompactifiedQuotient.laurentQExpansion (cuspDatumInftyX1 M)

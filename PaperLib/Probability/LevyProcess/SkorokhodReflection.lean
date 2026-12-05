@@ -51,6 +51,7 @@ private lemma continuousWithinAt_Ici_of_isCadlag {y : ℝ → ℝ}
       eventually_nhdsWithin_of_forall fun _ (hs : t ≤ _) ↦ Real.toNNReal_le_toNNReal hs⟩)).congr'
     (eventually_nhdsWithin_of_forall fun s (hs : t ≤ s) ↦ by
       simp [Real.coe_toNNReal s (ht.trans hs)])
+
 private lemma isBounded_image_Icc_of_isCadlag {y : ℝ → ℝ}
     (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) (t : ℝ) : Bornology.IsBounded (y '' Icc 0 t) := by
   by_cases ht : 0 ≤ t
@@ -58,6 +59,7 @@ private lemma isBounded_image_Icc_of_isCadlag {y : ℝ → ℝ}
       ⟨fun ⟨s, hs, h⟩ ↦ ⟨⟨s, hs.1⟩, ⟨hs.1, hs.2⟩, h⟩, fun ⟨s, hs, h⟩ ↦ ⟨s, ⟨s.2, hs.2⟩, h⟩⟩]
     exact isBounded_image_of_isCadlag_of_isCompact hy isCompact_Icc
   · rw [Icc_eq_empty ht, image_empty]; exact Bornology.isBounded_empty
+
 private lemma isCadlag_of_monotoneOn_rightContinuous {f : ℝ → ℝ}
     (hmono : MonotoneOn f (Ici 0)) (hrc : ∀ t ≥ 0, ContinuousWithinAt f (Ici t) t) :
     IsCadlag (fun t : ℝ≥0 ↦ f t) := by
@@ -78,16 +80,22 @@ private lemma isCadlag_of_monotoneOn_rightContinuous {f : ℝ → ℝ}
 
 /-- Left limit $y^-(\tau)$: $y(0)$ for $\tau \le 0$ and $\lim_{s \uparrow \tau} y(s)$ otherwise. -/
 noncomputable def leftLim0 (y : ℝ → ℝ) (τ : ℝ) : ℝ := if τ ≤ 0 then y 0 else limUnder (𝓝[<] τ) y
+
 lemma leftLim0_def (y : ℝ → ℝ) :
     leftLim0 y = fun τ ↦ if τ ≤ 0 then y 0 else limUnder (𝓝[<] τ) y := rfl
+
 @[simp, grind =] lemma leftLim0_apply (y : ℝ → ℝ) (τ : ℝ) :
     leftLim0 y τ = if τ ≤ 0 then y 0 else limUnder (𝓝[<] τ) y := rfl
+
 lemma leftLim0_of_nonpos (y : ℝ → ℝ) {τ : ℝ} (hτ : τ ≤ 0) : leftLim0 y τ = y 0 := by simp [hτ]
+
 lemma leftLim0_of_pos (y : ℝ → ℝ) {τ : ℝ} (hτ : 0 < τ) :
     leftLim0 y τ = limUnder (𝓝[<] τ) y := by simp [not_le.mpr hτ]
+
 lemma leftLim0_eq_of_tendsto {y : ℝ → ℝ} {τ l : ℝ} (hτ : 0 < τ)
     (hl : Tendsto y (𝓝[<] τ) (𝓝 l)) : leftLim0 y τ = l := by
   have : (𝓝[<] τ).NeBot := nhdsWithin_Iio_neBot le_rfl; rw [leftLim0_of_pos y hτ, hl.limUnder_eq]
+
 lemma tendsto_leftLim0_of_isCadlag {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t))
     {τ : ℝ} (hτ : 0 < τ) : Tendsto y (𝓝[<] τ) (𝓝 (leftLim0 y τ)) := by
   obtain ⟨l, hl⟩ := hy.tendsto_nhdsLT (Real.toNNReal τ)
@@ -97,6 +105,7 @@ lemma tendsto_leftLim0_of_isCadlag {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ
       exact (Real.toNNReal_lt_toNNReal_iff hτ).mpr hs.2⟩)).congr' (by
     filter_upwards [Ioo_mem_nhdsLT hτ] with s hs; simp [Real.coe_toNNReal s hs.1.le])
   rwa [leftLim0_eq_of_tendsto hτ h1]
+
 lemma leftLim0_eq_leftLim_of_isCadlag {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t))
     {τ : ℝ} (hτ : 0 < τ) : leftLim0 y τ = Function.leftLim y τ :=
   have : (𝓝[<] τ).NeBot := nhdsWithin_Iio_neBot le_rfl
@@ -105,25 +114,33 @@ lemma leftLim0_eq_leftLim_of_isCadlag {y : ℝ → ℝ} (hy : IsCadlag (fun t : 
 /-- Skorokhod regulator at $0$: $I(t) = \max(0, -(\inf_{s \in [0, t]} y(s) + z_0))$. -/
 noncomputable def skorokhodRegulator (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   max 0 (-(sInf (y '' Icc 0 t) + z₀))
+
 lemma skorokhodRegulator_def (z₀ : ℝ) (y : ℝ → ℝ) :
     skorokhodRegulator z₀ y = fun t ↦ max 0 (-(sInf (y '' Icc 0 t) + z₀)) := rfl
+
 @[simp, grind =] lemma skorokhodRegulator_apply (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     skorokhodRegulator z₀ y t = max 0 (-(sInf (y '' Icc 0 t) + z₀)) := rfl
 
 /-- Skorokhod reflected path on $[0, \infty)$: $Z(t) = z_0 + y(t) + I(t)$. -/
 noncomputable def skorokhodReflect (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   z₀ + y t + skorokhodRegulator z₀ y t
+
 lemma skorokhodReflect_def (z₀ : ℝ) (y : ℝ → ℝ) :
     skorokhodReflect z₀ y = fun t ↦ z₀ + y t + skorokhodRegulator z₀ y t := rfl
+
 @[simp, grind =] lemma skorokhodReflect_apply (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     skorokhodReflect z₀ y t = z₀ + y t + skorokhodRegulator z₀ y t := rfl
+
 lemma skorokhodRegulator_nonneg (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     0 ≤ skorokhodRegulator z₀ y t := le_max_left _ _
+
 lemma skorokhodRegulator_zero {z₀ : ℝ} {y : ℝ → ℝ} (hz₀ : 0 ≤ z₀) (hy0 : y 0 = 0) :
     skorokhodRegulator z₀ y 0 = 0 := by simp [hy0, hz₀]
+
 lemma skorokhodReflect_zero {z₀ : ℝ} {y : ℝ → ℝ} (hz₀ : 0 ≤ z₀) (hy0 : y 0 = 0) :
     skorokhodReflect z₀ y 0 = z₀ := by
   rw [skorokhodReflect_apply, skorokhodRegulator_zero hz₀ hy0, hy0, add_zero, add_zero]
+
 private lemma neg_sInf_add_le_skorokhodRegulator (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     -(sInf (y '' Icc 0 t) + z₀) ≤ skorokhodRegulator z₀ y t := le_max_right _ _
 
@@ -132,11 +149,13 @@ theorem skorokhodReflect_nonneg (z₀ : ℝ) {y : ℝ → ℝ} (hy : IsCadlag (f
     {t : ℝ} (ht : 0 ≤ t) : 0 ≤ skorokhodReflect z₀ y t := by
   have := csInf_le (isBounded_image_Icc_of_isCadlag hy t).bddBelow ⟨t, right_mem_Icc.mpr ht, rfl⟩
   rw [skorokhodReflect_apply]; linarith [neg_sInf_add_le_skorokhodRegulator z₀ y t]
+
 /-- For càdlàg $y$, `skorokhodRegulator z₀ y` is nondecreasing on $[0, \infty)$. -/
 theorem monotoneOn_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) :
     MonotoneOn (skorokhodRegulator z₀ y) (Ici 0) := fun _ hs _ _ hst ↦ max_le_max_left 0 (by
   linarith [csInf_le_csInf (isBounded_image_Icc_of_isCadlag hy _).bddBelow
     ((nonempty_Icc.mpr hs).image y) (image_mono (Icc_subset_Icc_right hst))])
+
 /-- Minimality of `skorokhodRegulator` among monotone regulators keeping $z_0 + y + I \ge 0$. -/
 theorem skorokhodRegulator_le_of_nonneg {z₀ : ℝ} {y I : ℝ → ℝ} (hI0 : I 0 = 0)
     (hmono : MonotoneOn I (Ici 0)) (hnn : ∀ s ≥ 0, 0 ≤ z₀ + y s + I s) {t : ℝ} (ht : 0 ≤ t) :
@@ -144,6 +163,7 @@ theorem skorokhodRegulator_le_of_nonneg {z₀ : ℝ} {y I : ℝ → ℝ} (hI0 : 
   have : -(I t + z₀) ≤ sInf (y '' Icc 0 t) := le_csInf ((nonempty_Icc.mpr ht).image y)
     fun _ ⟨s, hs, h⟩ ↦ h ▸ by linarith [hnn s hs.1, hmono hs.1 ht hs.2]
   linarith)
+
 /-- For càdlàg $y$, `skorokhodRegulator z₀ y` is càdlàg on $[0, \infty)$. -/
 theorem isCadlag_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) :
     IsCadlag (fun t : ℝ≥0 ↦ skorokhodRegulator z₀ y t) := by
@@ -164,10 +184,12 @@ theorem isCadlag_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} (hy : IsCadla
           rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hu)] at hdist; linarith [hr.2])
         linarith [hd.1, csInf_le hbdd ⟨t, right_mem_Icc.mpr ht, rfl⟩]
   rw [Real.dist_eq, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hle)]; linarith
+
 /-- For càdlàg $y$, `skorokhodReflect z₀ y` is càdlàg on $[0, \infty)$. -/
 theorem isCadlag_skorokhodReflect (z₀ : ℝ) {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) :
     IsCadlag (fun t : ℝ≥0 ↦ skorokhodReflect z₀ y t) :=
   (IsCadlag.const.add hy).add (isCadlag_skorokhodRegulator z₀ hy)
+
 /-- Jump recursion at $t > 0$: $I(t) = \max(I(t-), -(y(t) + z_0))$. -/
 theorem skorokhodRegulator_eq_max_leftLim0 (z₀ : ℝ) {y : ℝ → ℝ}
     (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) {t : ℝ} (ht : 0 < t) :
@@ -193,6 +215,7 @@ theorem skorokhodRegulator_eq_max_leftLim0 (z₀ : ℝ) {y : ℝ → ℝ}
     have := csInf_le (isBounded_image_Icc_of_isCadlag hy t).bddBelow
       ⟨t, right_mem_Icc.mpr ht.le, rfl⟩
     linarith [neg_sInf_add_le_skorokhodRegulator z₀ y t]))
+
 private lemma sSup_sub_eq_sub_sInf {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t))
     {t : ℝ} (ht : 0 ≤ t) : sSup ((fun s ↦ y t - y s) '' Icc 0 t) = y t - sInf (y '' Icc 0 t) := by
   have hbdd := (isBounded_image_Icc_of_isCadlag hy t).bddBelow
@@ -204,6 +227,7 @@ private lemma sSup_sub_eq_sub_sInf {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ
       le_csInf ((nonempty_Icc.mpr ht).image y) fun _ ⟨s, hs, h⟩ ↦
         h ▸ by linarith [le_csSup hsup ⟨s, hs, rfl⟩]
     linarith)
+
 /-- Zero-initial identity: `skorokhodReflect 0 y t = sSup ((fun s ↦ y t - y s) '' Icc 0 t)`. -/
 theorem skorokhodReflect_zero_init_eq_sSup {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t))
     (hy0 : y 0 = 0) {t : ℝ} (ht : 0 ≤ t) :
@@ -212,6 +236,7 @@ theorem skorokhodReflect_zero_init_eq_sSup {y : ℝ → ℝ} (hy : IsCadlag (fun
     ⟨0, left_mem_Icc.mpr ht, rfl⟩).trans_eq hy0
   rw [skorokhodReflect_apply, skorokhodRegulator_apply, zero_add, add_zero,
     max_eq_right (neg_nonneg.mpr hinf), sSup_sub_eq_sub_sInf hy ht]; ring
+
 private lemma sSup_sub_leftLim0_eq_sub_sInf {y : ℝ → ℝ} (hy : IsCadlag (fun t : ℝ≥0 ↦ y t))
     {t : ℝ} (ht : 0 ≤ t) (hjump : leftLim0 y t ≤ y t) :
     sSup ((fun τ ↦ y t - leftLim0 y τ) '' Icc 0 t) = y t - sInf (y '' Icc 0 t) := by
@@ -245,6 +270,7 @@ private lemma sSup_sub_leftLim0_eq_sub_sInf {y : ℝ → ℝ} (hy : IsCadlag (fu
             linarith [hd.2])
         have hmem := le_csSup hsup ⟨τ, ⟨hτp.le, min_le_left _ _⟩, rfl⟩
         dsimp only at hmem; linarith)
+
 private lemma skorokhodReflect_eq_max_sSup_sub_leftLim0_of_leftLim0_le (z₀ : ℝ) {y : ℝ → ℝ}
     (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) {t : ℝ} (ht : 0 ≤ t) (hjump : leftLim0 y t ≤ y t) :
     skorokhodReflect z₀ y t = max (sSup ((fun τ ↦ y t - leftLim0 y τ) '' Icc 0 t)) (z₀ + y t) := by
@@ -252,6 +278,7 @@ private lemma skorokhodReflect_eq_max_sSup_sub_leftLim0_of_leftLim0_le (z₀ : �
   rcases le_total 0 (-(sInf (y '' Icc 0 t) + z₀)) with hle | hge
   · rw [max_eq_right hle, max_eq_left (by linarith)]; ring
   · rw [max_eq_left hge, add_zero, max_eq_right (by linarith)]
+
 /-- Left-limit supremum formula when $y$ has no negative jumps on $(0, t]$. -/
 theorem skorokhodReflect_eq_max_sSup_sub_leftLim0_of_noNegJump (z₀ : ℝ) {y : ℝ → ℝ}
     (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) {t : ℝ} (ht : 0 ≤ t)
@@ -259,11 +286,13 @@ theorem skorokhodReflect_eq_max_sSup_sub_leftLim0_of_noNegJump (z₀ : ℝ) {y :
     skorokhodReflect z₀ y t = max (sSup ((fun τ ↦ y t - leftLim0 y τ) '' Icc 0 t)) (z₀ + y t) :=
   skorokhodReflect_eq_max_sSup_sub_leftLim0_of_leftLim0_le z₀ hy ht <|
     (eq_or_lt_of_le ht).elim (fun h ↦ by subst h; simp) (fun h ↦ hjump t ⟨h, le_rfl⟩)
+
 /-- Left-limit supremum formula for any càdlàg $y$ when `leftLim0 y t = y t`. -/
 theorem skorokhodReflect_eq_max_sSup_sub_leftLim0_of_leftLim_eq (z₀ : ℝ) {y : ℝ → ℝ}
     (hy : IsCadlag (fun t : ℝ≥0 ↦ y t)) {t : ℝ} (ht : 0 ≤ t) (hlim : leftLim0 y t = y t) :
     skorokhodReflect z₀ y t = max (sSup ((fun τ ↦ y t - leftLim0 y τ) '' Icc 0 t)) (z₀ + y t) :=
   skorokhodReflect_eq_max_sSup_sub_leftLim0_of_leftLim0_le z₀ hy ht hlim.le
+
 /-- Left-limit supremum identity when $\inf_{s \in [0, t]} y(s) + z_0 \le 0$ and
 $y^-(t) \le y(t)$. -/
 theorem skorokhodReflect_eq_sSup_sub_leftLim0_of_sInf_add_nonpos (z₀ : ℝ) {y : ℝ → ℝ}
@@ -300,10 +329,13 @@ noncomputable def stieltjesOfNonnegMono : StieltjesFunction ℝ where
     exact h ▸ ContinuousWithinAt.comp (g := I) (f := fun s : ℝ ↦ max s 0)
       (hrc (max t 0) (le_max_right _ _)) (continuous_id.max continuous_const).continuousWithinAt
       fun _ hs ↦ max_le_max_right 0 hs
+
 @[simp, grind =] lemma stieltjesOfNonnegMono_apply (t : ℝ) :
     stieltjesOfNonnegMono I h0 hmono hrc t = if 0 ≤ t then I t else 0 := rfl
+
 lemma stieltjesOfNonnegMono_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
     stieltjesOfNonnegMono I h0 hmono hrc t = I t := by simp [ht]
+
 lemma stieltjesOfNonnegMono_of_neg {t : ℝ} (ht : t < 0) :
     stieltjesOfNonnegMono I h0 hmono hrc t = 0 := by simp [not_le.mpr ht]
 end StieltjesNonneg
@@ -321,6 +353,7 @@ def IsSkorokhodSolution (z₀ : ℝ) (y Z I : ℝ → ℝ) : Prop :=
   (∀ t ≥ 0, 0 ≤ Z t) ∧ I 0 = 0 ∧ MonotoneOn I (Ici 0) ∧ IsCadlag (fun t : ℝ≥0 ↦ I t) ∧
     (∀ t ≥ 0, Z t = z₀ + y t + I t) ∧ ∀ t ≥ 0, ∃ F : StieltjesFunction ℝ,
       (∀ s ≥ 0, F s = I s) ∧ F.measure {u ∈ Ioc 0 t | 0 < Z u} = 0
+
 @[simp, grind =] lemma isSkorokhodSolution_iff (z₀ : ℝ) (y Z I : ℝ → ℝ) :
     IsSkorokhodSolution z₀ y Z I ↔
       (∀ t ≥ 0, 0 ≤ Z t) ∧ I 0 = 0 ∧ MonotoneOn I (Ici 0) ∧ IsCadlag (fun t : ℝ≥0 ↦ I t) ∧
@@ -433,6 +466,7 @@ theorem eq_skorokhodReflect_of_isSkorokhodSolution {z₀ : ℝ} {y Z I : ℝ →
     {t : ℝ} (ht : 0 ≤ t) : Z t = skorokhodReflect z₀ y t := by
   rw [hsol.2.2.2.2.1 t ht, eq_skorokhodRegulator_of_isSkorokhodSolution hy hsol ht,
     skorokhodReflect_apply]
+
 private lemma skorokhodRegulator_mul_of_nonpos {z₀ a t : ℝ} (ha : a ≤ 0) (ht : 0 ≤ t) :
     skorokhodRegulator z₀ (fun s ↦ a * s) t = max 0 (-(a * t + z₀)) := by
   have hbdd : BddBelow ((fun s ↦ a * s) '' Icc 0 t) :=
@@ -452,6 +486,7 @@ theorem exists_isSkorokhodSolution_nontrivial :
       skorokhodRegulator_mul_of_nonpos (by norm_num) zero_le_one]; norm_num [y]
   · rw [skorokhodRegulator_zero zero_le_one (by simp [y]),
       skorokhodRegulator_mul_of_nonpos (by norm_num) zero_le_one]; norm_num
+
 /-- Non-tautology witness for `IsSkorokhodSolution`. -/
 theorem exists_not_isSkorokhodSolution :
     ∃ (z₀ : ℝ) (y Z I : ℝ → ℝ),
@@ -469,17 +504,22 @@ section FirstUpCrossing
 /-- First strict upcrossing time $\tau(u) = \inf \{t \ge 0 \mid z(t) > u\} \in [0, \infty]$. -/
 noncomputable def firstUpCrossing (z : ℝ → ℝ) (u : ℝ) : ℝ≥0∞ :=
   sInf ((fun t : ℝ≥0 ↦ (t : ℝ≥0∞)) '' {t : ℝ≥0 | u < z t})
+
 lemma firstUpCrossing_def (z : ℝ → ℝ) :
     firstUpCrossing z = fun u ↦ sInf ((fun t : ℝ≥0 ↦ (t : ℝ≥0∞)) '' {t : ℝ≥0 | u < z t}) := rfl
+
 @[simp, grind =] lemma firstUpCrossing_apply (z : ℝ → ℝ) (u : ℝ) :
     firstUpCrossing z u = sInf ((fun t : ℝ≥0 ↦ (t : ℝ≥0∞)) '' {t : ℝ≥0 | u < z t}) := rfl
+
 /-- `firstUpCrossing` is monotone in the threshold level $u$. -/
 theorem firstUpCrossing_mono_level (z : ℝ → ℝ) : Monotone (firstUpCrossing z) :=
   fun _ _ huv ↦ sInf_le_sInf (image_mono fun _ ht ↦ huv.trans_lt ht)
+
 /-- `firstUpCrossing` is antitone in the path on $[0, \infty)$. -/
 theorem firstUpCrossing_anti_path {z₁ z₂ : ℝ → ℝ} (h : ∀ t ≥ 0, z₁ t ≤ z₂ t) (u : ℝ) :
     firstUpCrossing z₂ u ≤ firstUpCrossing z₁ u :=
   sInf_le_sInf (image_mono fun t ht ↦ ht.trans_le (h t t.2))
+
 /-- For $t \ge 0$, $\tau(u) < t$ iff $z$ strictly exceeds $u$ at some $s \in [0, t)$. -/
 theorem firstUpCrossing_lt_ofReal_iff (z : ℝ → ℝ) (u : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     firstUpCrossing z u < ENNReal.ofReal t ↔ ∃ s ∈ Ico 0 t, u < z s := by
@@ -488,6 +528,7 @@ theorem firstUpCrossing_lt_ofReal_iff (z : ℝ → ℝ) (u : ℝ) {t : ℝ} (ht 
     fun ⟨s, hs, hzs⟩ ↦ ?_⟩
   let r : ℝ≥0 := ⟨s, hs.1⟩
   exact ⟨(r : ℝ≥0∞), ⟨r, hzs, rfl⟩, ENNReal.coe_lt_coe.mpr (show r < ⟨t, ht⟩ from hs.2)⟩
+
 /-- Running-supremum bridge: for càdlàg $z$ continuous at $t > 0$,
 $\sup_{s \in [0, t]} z(s) > u \iff \tau(u) < t$. -/
 theorem sSup_gt_iff_firstUpCrossing_lt {z : ℝ → ℝ} (hz : IsCadlag (fun s : ℝ≥0 ↦ z s))
@@ -503,6 +544,7 @@ theorem sSup_gt_iff_firstUpCrossing_lt {z : ℝ → ℝ} (hz : IsCadlag (fun s :
       (nhdsWithin_le_nhds (hcont.preimage_mem_nhds (Ioi_mem_nhds hzs))))
     exact ⟨r, ⟨hr1.1.le, hr1.2⟩, hr2⟩
   · exact ⟨s, ⟨hs.1, hst⟩, hzs⟩
+
 /-- Right-continuity of `firstUpCrossing` in the threshold level $u$. -/
 theorem tendsto_firstUpCrossing_nhdsGT (z : ℝ → ℝ) (u : ℝ) :
     Tendsto (fun ε ↦ firstUpCrossing z (u + ε)) (𝓝[>] 0) (𝓝 (firstUpCrossing z u)) := by
@@ -523,18 +565,25 @@ section BoundaryIntegralEquations
 
 /-- Zero-level indicator $\mathbf{1}\{z(s) = 0\}$. -/
 noncomputable def zeroLevelIndicator (z : ℝ → ℝ) (s : ℝ) : ℝ := if z s = 0 then 1 else 0
+
 lemma zeroLevelIndicator_def (z : ℝ → ℝ) :
     zeroLevelIndicator z = fun s ↦ if z s = 0 then 1 else 0 := rfl
+
 @[simp, grind =] lemma zeroLevelIndicator_apply (z : ℝ → ℝ) (s : ℝ) :
     zeroLevelIndicator z s = if z s = 0 then 1 else 0 := rfl
+
 lemma zeroLevelIndicator_of_eq_zero {z : ℝ → ℝ} {s : ℝ} (h : z s = 0) :
     zeroLevelIndicator z s = 1 := by simp [h]
+
 lemma zeroLevelIndicator_of_ne_zero {z : ℝ → ℝ} {s : ℝ} (h : z s ≠ 0) :
     zeroLevelIndicator z s = 0 := by simp [h]
+
 lemma zeroLevelIndicator_of_pos {z : ℝ → ℝ} {s : ℝ} (h : 0 < z s) :
     zeroLevelIndicator z s = 0 := zeroLevelIndicator_of_ne_zero h.ne'
+
 lemma zeroLevelIndicator_nonneg (z : ℝ → ℝ) (s : ℝ) : 0 ≤ zeroLevelIndicator z s := by
   rw [zeroLevelIndicator_apply]; split_ifs <;> norm_num
+
 lemma zeroLevelIndicator_le_one (z : ℝ → ℝ) (s : ℝ) : zeroLevelIndicator z s ≤ 1 := by
   rw [zeroLevelIndicator_apply]; split_ifs <;> norm_num
 
@@ -570,6 +619,7 @@ private lemma integrableOn_zeroLevelIndicator_of_isCadlag {z : ℝ → ℝ}
   exact hind.congr_fun (fun s hs ↦ by
     simp only [ind, zpos, hs.1.le, ↓reduceIte, zeroLevelIndicator_apply, Set.indicator_apply,
       mem_ofPred_eq]) measurableSet_Ioc
+
 private lemma skorokhodRegulator_sub_le {z₀ : ℝ} {y g : ℝ → ℝ}
     (hbdd : ∀ w, BddBelow (y '' Icc 0 w)) (hg_mono : MonotoneOn g (Ici 0))
     (hyg : ∀ ⦃u r : ℝ⦄, 0 ≤ u → u ≤ r → y u - y r ≤ g r - g u) {u v : ℝ} (hu : 0 ≤ u)
@@ -585,6 +635,7 @@ private lemma skorokhodRegulator_sub_le {z₀ : ℝ} {y g : ℝ → ℝ}
             linarith [neg_sInf_add_le_skorokhodRegulator z₀ y u, hyg hu hur.le,
               hg_mono hr.1 hv hr.2]
     linarith)
+
 private lemma lipschitzOnWith_of_mono_sub_le {L g : ℝ → ℝ} {K : ℝ≥0} {t : ℝ} (ht : 0 ≤ t)
     (hg_mono : MonotoneOn g (Ici 0)) (hg_lip : LipschitzOnWith K g (uIcc 0 t))
     (hL_mono : MonotoneOn L (Ici 0)) (hsub : ∀ ⦃u v : ℝ⦄, 0 ≤ u → u ≤ v → L v - L u ≤ g v - g u) :
@@ -600,6 +651,7 @@ private lemma lipschitzOnWith_of_mono_sub_le {L g : ℝ → ℝ} {K : ℝ≥0} {
       exact (hsub hu.1 huv).trans hg
   exact fun u hu v hv ↦ (le_total u v).elim (hstep hu hv) fun hvu ↦ by
     rw [dist_comm, dist_comm u v]; exact hstep hv hu hvu
+
 private lemma skorokhodReflect_eq_add_integral_of_ae_deriv {z₀ t : ℝ} (hz₀ : 0 ≤ z₀) (ht : 0 ≤ t)
     {y d w : ℝ → ℝ} (hy0 : y 0 = 0) (hy : IsCadlag (fun s : ℝ≥0 ↦ y s))
     (hAC : AbsolutelyContinuousOnInterval (skorokhodRegulator z₀ y) 0 t)
@@ -632,6 +684,7 @@ private lemma skorokhodReflect_eq_add_integral_of_ae_deriv {z₀ t : ℝ} (hz₀
   rw [integral_Ioc_eq_integral_Ioo, ← setIntegral_congr_ae measurableSet_Ioo hae,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le ht,
     hAC.integral_deriv_eq_sub, skorokhodRegulator_zero hz₀ hy0, sub_zero, skorokhodReflect_apply]
+
 private lemma eq_skorokhodReflect_of_integral_comparison {z₀ : ℝ} {y z w : ℝ → ℝ}
     (hw_nn : ∀ s, 0 ≤ w s) (hZ_nn : ∀ s ≥ 0, 0 ≤ skorokhodReflect z₀ y s)
     (hZ_eq : ∀ t ≥ 0, skorokhodReflect z₀ y t =
@@ -666,6 +719,7 @@ private lemma eq_skorokhodReflect_of_integral_comparison {z₀ : ℝ} {y z w : �
 def IsStorageIntegralSolution (z₀ : ℝ) (x z : ℝ → ℝ) : Prop :=
   IsCadlag (fun t : ℝ≥0 ↦ z t) ∧ (∀ t ≥ 0, 0 ≤ z t) ∧
     ∀ t ≥ 0, z t = z₀ + (x t - t) + ∫ s in Ioc 0 t, zeroLevelIndicator z s
+
 @[simp, grind =] lemma isStorageIntegralSolution_iff (z₀ : ℝ) (x z : ℝ → ℝ) :
     IsStorageIntegralSolution z₀ x z ↔
       IsCadlag (fun t : ℝ≥0 ↦ z t) ∧ (∀ t ≥ 0, 0 ≤ z t) ∧
@@ -691,6 +745,7 @@ theorem isStorageIntegralSolution_skorokhodReflect_of_ae_hasDerivAt_zero {z₀ :
       filter_upwards [(ae_restrict_iff' measurableSet_Ioi).mp hder] with s hs_x hs
       have hsub : HasDerivAt y (0 - 1) s := (hs_x hs.1).sub (hasDerivAt_id s)
       rwa [zero_sub] at hsub) fun _ _ _ _ _ ↦ by norm_num
+
 /-- Uniqueness for `IsStorageIntegralSolution` under singular derivative. -/
 theorem eq_skorokhodReflect_of_isStorageIntegralSolution {z₀ : ℝ} (hz₀ : 0 ≤ z₀) {x z : ℝ → ℝ}
     (hx0 : x 0 = 0) (hmono : MonotoneOn x (Ici 0)) (hx : IsCadlag (fun t : ℝ≥0 ↦ x t))
@@ -705,6 +760,7 @@ theorem eq_skorokhodReflect_of_isStorageIntegralSolution {z₀ : ℝ} (hz₀ : 0
     hsol.2.1 (fun u hu ↦ by simp only [mul_one]; exact hsol.2.2 u hu)
     (fun _ _ ↦ by
       simp only [mul_one]; exact integrableOn_zeroLevelIndicator_of_isCadlag hsol.1 (by simp)) ht
+
 /-- For $0 < c < 1$, no càdlàg nonnegative $z$ solves `IsStorageIntegralSolution 0 (c * ·)`. -/
 theorem not_exists_isStorageIntegralSolution_linear_drift {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
     ¬ ∃ z : ℝ → ℝ, IsStorageIntegralSolution 0 (fun t ↦ c * t) z := by
@@ -729,6 +785,7 @@ theorem not_exists_isStorageIntegralSolution_linear_drift {c : ℝ} (hc0 : 0 < c
     · exact zeroLevelIndicator_of_ne_zero hz0
   have h1 := heq 1 zero_le_one
   rw [setIntegral_congr_ae measurableSet_Ioc hae, integral_zero] at h1; linarith [hnn 1 zero_le_one]
+
 /-- Nontrivial positive witness for `IsStorageIntegralSolution`. -/
 theorem exists_isStorageIntegralSolution_nontrivial :
     ∃ (z₀ : ℝ) (x z : ℝ → ℝ), z 0 ≠ z 2 ∧ IsStorageIntegralSolution z₀ x z := by
@@ -744,6 +801,7 @@ $z(t) = z_0 + (t - (F(t) - F(0))) + \int_{(0, t]} \mathbf{1}\{z(s) = 0\}\,dF(s)$
 def IsInventoryStieltjesSolution (z₀ : ℝ) (F : StieltjesFunction ℝ) (z : ℝ → ℝ) : Prop :=
   IsCadlag (fun t : ℝ≥0 ↦ z t) ∧ (∀ t ≥ 0, 0 ≤ z t) ∧
     ∀ t ≥ 0, z t = z₀ + (t - (F t - F 0)) + ∫ s in Ioc 0 t, zeroLevelIndicator z s ∂F.measure
+
 @[simp, grind =] lemma isInventoryStieltjesSolution_iff (z₀ : ℝ) (F : StieltjesFunction ℝ)
     (z : ℝ → ℝ) : IsInventoryStieltjesSolution z₀ F z ↔
       IsCadlag (fun t : ℝ≥0 ↦ z t) ∧ (∀ t ≥ 0, 0 ≤ z t) ∧
@@ -756,6 +814,7 @@ def IsInventoryNetDeficitSolution (z₀ : ℝ) (x z : ℝ → ℝ) : Prop :=
   IsCadlag (fun t : ℝ≥0 ↦ z t) ∧ (∀ t ≥ 0, 0 ≤ z t) ∧
     ∀ t ≥ 0, z t = z₀ + (t - x t) +
       ∫ s in Ioc 0 t, zeroLevelIndicator z s * max (deriv x s - 1) 0
+
 @[simp, grind =] lemma isInventoryNetDeficitSolution_iff (z₀ : ℝ) (x z : ℝ → ℝ) :
     IsInventoryNetDeficitSolution z₀ x z ↔
       IsCadlag (fun t : ℝ≥0 ↦ z t) ∧ (∀ t ≥ 0, 0 ≤ z t) ∧
@@ -884,6 +943,7 @@ theorem isInventoryNetDeficitSolution_skorokhodReflect_of_lipschitz {z₀ : ℝ}
       exact div_nonneg (sub_nonneg.mpr (hLm hs.1.le (hs.1.le.trans hu.le) hu.le))
         (sub_pos.mpr hu).le)
   rw [show -(1 - deriv x s) = deriv x s - 1 by ring, max_eq_left (by linarith)]
+
 /-- Uniqueness for `IsInventoryNetDeficitSolution` under locally Lipschitz monotone demand. -/
 theorem eq_skorokhodReflect_of_isInventoryNetDeficitSolution {z₀ : ℝ} (hz₀ : 0 ≤ z₀)
     {x z : ℝ → ℝ} (hx0 : x 0 = 0) (hmono : MonotoneOn x (Ici 0))
@@ -924,6 +984,7 @@ theorem isInventoryStieltjesSolution_skorokhodReflect_of_pos_margin {z₀ : ℝ}
       rw [setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ zeroLevelIndicator_of_pos (by
           rw [skorokhodReflect_apply, hreg0 s hs.1.le, add_zero]; exact hpos s hs.1),
         integral_zero, skorokhodReflect_apply, hreg0 t ht]⟩
+
 /-- Subcritical positive-margin uniqueness for `IsInventoryStieltjesSolution`. -/
 theorem eq_skorokhodReflect_of_isInventoryStieltjesSolution_of_pos_margin {z₀ : ℝ} (hz₀ : 0 ≤ z₀)
     (F : StieltjesFunction ℝ) (hpos : ∀ s > 0, 0 < z₀ + (s - (F s - F 0))) {z : ℝ → ℝ}
@@ -938,10 +999,12 @@ theorem eq_skorokhodReflect_of_isInventoryStieltjesSolution_of_pos_margin {z₀ 
         fun r _ ↦ zeroLevelIndicator_nonneg W r
       linarith [hW s hs.1.le, hpos s hs.1]), integral_zero]
   rw [hsol.2.2 t ht, hZ.2.2 t ht, hzero hsol.2.2, hzero hZ.2.2]
+
 private lemma skorokhodReflect_sub_two_mul {z₀ t : ℝ} (ht : 0 ≤ t) :
     skorokhodReflect z₀ (fun s ↦ s - 2 * s) t = z₀ - t + max 0 (t - z₀) := by
   have heq : (fun s : ℝ ↦ s - 2 * s) = fun s ↦ (-1) * s := by ext s; ring
   rw [skorokhodReflect_apply, heq, skorokhodRegulator_mul_of_nonpos (by norm_num) ht]; ring_nf
+
 private lemma lipschitzOnWith_two_mul (t : ℝ) :
     LipschitzOnWith 2 (fun s : ℝ ↦ 2 * s) (uIcc 0 t) :=
   lipschitzOnWith_iff_dist_le_mul.mpr fun _ _ _ _ ↦ by
@@ -965,6 +1028,7 @@ theorem not_isInventoryStieltjesSolution_linear_two :
   change skorokhodReflect 0 (fun s ↦ s - 2 * s) 1 = 0 + (1 - (2 * 1 - 2 * 0)) +
     ∫ s in Ioc 0 1, zeroLevelIndicator (skorokhodReflect 0 (fun s ↦ s - 2 * s)) s ∂F.measure at h1
   rw [hz0 1 zero_le_one, hint] at h1; linarith
+
 /-- Nontrivial positive witness for `IsInventoryStieltjesSolution`. -/
 theorem exists_isInventoryStieltjesSolution_nontrivial :
     ∃ (z₀ : ℝ) (F : StieltjesFunction ℝ) (z : ℝ → ℝ),
@@ -979,6 +1043,7 @@ theorem exists_isInventoryStieltjesSolution_nontrivial :
   have hnn := setIntegral_nonneg (μ := F.measure) (s := Ioc 0 1) measurableSet_Ioc
     fun r _ ↦ zeroLevelIndicator_nonneg (skorokhodReflect 0 (fun s ↦ s - (F s - F 0))) r
   linarith [hsol.2.2 1 zero_le_one, hpos 1 zero_lt_one]
+
 /-- Active-reflection positive witness for `IsInventoryNetDeficitSolution`. -/
 theorem exists_isInventoryNetDeficitSolution_nontrivial :
     ∃ (z₀ : ℝ) (x z : ℝ → ℝ), x 0 ≠ x 1 ∧ z 0 ≠ z 1 ∧ IsInventoryNetDeficitSolution z₀ x z := by
@@ -987,6 +1052,7 @@ theorem exists_isInventoryNetDeficitSolution_nontrivial :
       (fun _ _ _ _ huv ↦ by linarith) fun t _ ↦ ⟨2, lipschitzOnWith_two_mul t⟩⟩
   rw [skorokhodReflect_zero zero_le_one (by norm_num), skorokhodReflect_sub_two_mul zero_le_one]
   norm_num
+
 /-- Non-tautology witness for `IsInventoryNetDeficitSolution`. -/
 theorem exists_not_isInventoryNetDeficitSolution :
     ∃ (z₀ : ℝ) (x z : ℝ → ℝ), (∀ t ≥ 0, 0 ≤ z t) ∧ ¬ IsInventoryNetDeficitSolution z₀ x z :=

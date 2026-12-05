@@ -72,6 +72,7 @@ private theorem starProjection_eq_of_mem_of_sub_mem_orthogonal {H : Type*}
     {x u : H} (hu : u ∈ U) (horth : x - u ∈ Uᗮ) : U.starProjection x = u := by
   rw [show x = u + (x - u) from (add_sub_cancel u x).symm, map_add,
     Submodule.starProjection_eq_self_iff.2 hu, U.starProjection_apply_eq_zero_iff.2 horth, add_zero]
+
 private theorem comp_starProjection_of_map_mem_iff {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {U W : Submodule ℂ H} [U.HasOrthogonalProjection]
     [W.HasOrthogonalProjection] (Φ : H ≃ₗᵢ[ℂ] H) (hmem : ∀ x : H, Φ x ∈ W ↔ x ∈ U) :
@@ -84,6 +85,7 @@ private theorem comp_starProjection_of_map_mem_iff {H : Type*} [NormedAddCommGro
   have hv : Φ.symm w ∈ U := (hmem (Φ.symm w)).1 (by rwa [Φ.apply_symm_apply])
   rw [show w = Φ (Φ.symm w) from (Φ.apply_symm_apply w).symm, ← map_sub, Φ.inner_map_map]
   exact (Submodule.mem_orthogonal' U _).1 (U.sub_starProjection_mem_orthogonal x) _ hv
+
 private def slepianRestrictTargetEigenspaceEquiv {H Y : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [NormedAddCommGroup Y] [InnerProductSpace ℂ Y]
     {U V : Submodule ℂ H} [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
@@ -106,6 +108,7 @@ private def slepianRestrictTargetEigenspaceEquiv {H Y : Type*}
   left_inv u := Subtype.ext (e.symm_apply_apply u.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   norm_map' u := e.norm_map u.1
+
 private theorem countable_of_orthonormal_of_separable {H ι : Type*}
     [SeminormedAddCommGroup H] [InnerProductSpace ℂ H] [TopologicalSpace.SeparableSpace H]
     {v : ι → H} (hv : Orthonormal ℂ v) : Countable ι := by
@@ -148,15 +151,18 @@ def slepianSpaceSubspace (R : Set E) : Submodule ℂ (Lp ℂ 2 (volume : Measure
     change ∀ᵐ x ∂volume, x ∉ R → (c • f) x = 0
     filter_upwards [Lp.coeFn_smul c f, hf'] with x hsmul hfx hxR
     rw [hsmul, Pi.smul_apply, hfx hxR, smul_zero]
+
 /-- Definitional unfolding of `MeasureTheory.slepianSpaceSubspace`. -/
 theorem slepianSpaceSubspace_def (R : Set E) :
     (slepianSpaceSubspace R : Set (Lp ℂ 2 (volume : Measure E))) =
       {f : Lp ℂ 2 (volume : Measure E) | ∀ᵐ x ∂volume, x ∉ R → f x = 0} := by
   unfold slepianSpaceSubspace; rfl
+
 @[simp, grind =]
 theorem mem_slepianSpaceSubspace_iff {R : Set E} {f : Lp ℂ 2 (volume : Measure E)} :
     f ∈ slepianSpaceSubspace R ↔ ∀ᵐ x ∂volume, x ∉ R → f x = 0 := by
   rw [← SetLike.mem_coe, slepianSpaceSubspace_def, Set.mem_ofPred_eq]
+
 @[simp, grind =]
 theorem slepianSpaceSubspace_empty : slepianSpaceSubspace (∅ : Set E) = ⊥ := by
   ext f; rw [mem_slepianSpaceSubspace_iff, Submodule.mem_bot, Lp.ext_iff]
@@ -165,8 +171,10 @@ theorem slepianSpaceSubspace_empty : slepianSpaceSubspace (∅ : Set E) = ⊥ :=
     rw [hfx (Set.notMem_empty x), h0, Pi.zero_apply]
   · filter_upwards [hf, Lp.coeFn_zero ℂ 2 (volume : Measure E)] with x hfx h0 _
     rw [hfx, h0, Pi.zero_apply]
+
 @[simp, grind =]
 theorem slepianSpaceSubspace_univ : slepianSpaceSubspace (Set.univ : Set E) = ⊤ := by ext f; simp
+
 /-- `slepianSpaceSubspace R` is a topologically closed linear subspace of `Lp ℂ 2 volume`. -/
 theorem isClosed_slepianSpaceSubspace (R : Set E) :
     IsClosed (slepianSpaceSubspace R : Set (Lp ℂ 2 (volume : Measure E))) := by
@@ -177,18 +185,22 @@ theorem isClosed_slepianSpaceSubspace (R : Set E) :
     with x hx hlim hxR
   rw [show (fun k : ℕ ↦ u (φ k) x) = fun _ ↦ 0 from funext fun k ↦ hx k hxR] at hlim
   exact tendsto_nhds_unique hlim tendsto_const_nhds
+
 /-- `↥(slepianSpaceSubspace R)` is a complete Hilbert space. -/
 instance instCompleteSpaceSlepianSpaceSubspace (R : Set E) :
     CompleteSpace ↥(slepianSpaceSubspace R) :=
   (isClosed_slepianSpaceSubspace R).isComplete.completeSpace_coe
+
 /-- Every `slepianSpaceSubspace R` admits an orthogonal projection on `Lp ℂ 2 volume`. -/
 instance instHasOrthogonalProjectionSlepianSpaceSubspace (R : Set E) :
     (slepianSpaceSubspace R).HasOrthogonalProjection := .ofCompleteSpace _
+
 private theorem indicator_ae_eq_self_of_mem_slepianSpaceSubspace {R : Set E}
     {f : Lp ℂ 2 (volume : Measure E)} (hf : f ∈ slepianSpaceSubspace R) :
     R.indicator (f : E → ℂ) =ᵐ[volume] f := by
   filter_upwards [mem_slepianSpaceSubspace_iff.1 hf] with x hx
   by_cases hxR : x ∈ R <;> simp [hxR, hx]
+
 /-- For measurable `R`, the orthogonal projection onto `slepianSpaceSubspace R` acts almost
 everywhere by pointwise multiplication with the indicator of `R`. -/
 theorem coeFn_starProjection_slepianSpaceSubspace {R : Set E} (hR : MeasurableSet R)
@@ -210,6 +222,7 @@ theorem coeFn_starProjection_slepianSpaceSubspace {R : Set E} (hR : MeasurableSe
       · rw [hux hxR, inner_zero_right]
   rw [starProjection_eq_of_mem_of_sub_mem_orthogonal (slepianSpaceSubspace R) hp_mem hfp_orth]
   exact hm.coeFn_toLp
+
 /-- **Spatial restriction linear isometry equivalence** identifying `↥(slepianSpaceSubspace R)`
 with `Lp ℂ 2 (volume.restrict R)` for any measurable set `R : Set E`. -/
 def slepianSpaceEquivRestrict {R : Set E} (hR : MeasurableSet R) :
@@ -241,21 +254,25 @@ def slepianSpaceEquivRestrict {R : Set E} (hR : MeasurableSet R) :
     rw [eLpNorm_congr_ae (LpToLpRestrictCLM_coeFn ℂ R u.1),
       ← eLpNorm_indicator_eq_eLpNorm_restrict hR.nullMeasurableSet,
       eLpNorm_congr_ae (indicator_ae_eq_self_of_mem_slepianSpaceSubspace u.2)]
+
 /-- Definitional unfolding of `MeasureTheory.slepianSpaceEquivRestrict`. -/
 theorem slepianSpaceEquivRestrict_def {R : Set E} (hR : MeasurableSet R)
     (u : slepianSpaceSubspace R) : slepianSpaceEquivRestrict hR u =
       LpToLpRestrictCLM E ℂ ℂ (volume : Measure E) 2 R (u : Lp ℂ 2 (volume : Measure E)) := by
   unfold slepianSpaceEquivRestrict; rfl
+
 @[simp, grind =]
 theorem slepianSpaceEquivRestrict_apply {R : Set E} (hR : MeasurableSet R)
     (u : slepianSpaceSubspace R) : slepianSpaceEquivRestrict hR u =
       LpToLpRestrictCLM E ℂ ℂ (volume : Measure E) 2 R (u : Lp ℂ 2 (volume : Measure E)) :=
   slepianSpaceEquivRestrict_def hR u
+
 /-- Almost-everywhere evaluation of `slepianSpaceEquivRestrict` on `volume.restrict R`. -/
 theorem coeFn_slepianSpaceEquivRestrict {R : Set E} (hR : MeasurableSet R)
     (u : slepianSpaceSubspace R) : (slepianSpaceEquivRestrict hR u : E → ℂ) =ᵐ[volume.restrict R]
       (u : Lp ℂ 2 (volume : Measure E)) := by
   rw [slepianSpaceEquivRestrict_def]; exact LpToLpRestrictCLM_coeFn ℂ R u.1
+
 /-- Almost-everywhere evaluation of `(slepianSpaceEquivRestrict hR).symm` on `volume` as zero
 extension `R.indicator g`. -/
 theorem coeFn_slepianSpaceEquivRestrict_symm {R : Set E} (hR : MeasurableSet R)
@@ -264,6 +281,7 @@ theorem coeFn_slepianSpaceEquivRestrict_symm {R : Set E} (hR : MeasurableSet R)
       R.indicator g := by
   unfold slepianSpaceEquivRestrict
   exact ((memLp_indicator_iff_restrict hR.nullMeasurableSet).2 (Lp.memLp g)).coeFn_toLp
+
 /-- On `volume.restrict R`, `(slepianSpaceEquivRestrict hR).symm g` agrees a.e. with `g`. -/
 theorem coeFn_slepianSpaceEquivRestrict_symm_restrict {R : Set E} (hR : MeasurableSet R)
     (g : Lp ℂ 2 ((volume : Measure E).restrict R)) :
@@ -271,38 +289,47 @@ theorem coeFn_slepianSpaceEquivRestrict_symm_restrict {R : Set E} (hR : Measurab
       (g : E → ℂ) :=
   Filter.EventuallyEq.trans (ae_restrict_of_ae (s := R) (coeFn_slepianSpaceEquivRestrict_symm hR g))
     (indicator_ae_eq_restrict hR.nullMeasurableSet)
+
 /-- The **angular-frequency band-limited subspace**
 $V_K = \mathcal{F}_B^{-1}(U_K) \le L^2(E, \mathbb{C})$ consisting of classes whose unitary
 Bochner–Plancherel transform vanishes almost everywhere outside `K`. -/
 def slepianFreqSubspace (K : Set E) : Submodule ℂ (Lp ℂ 2 (volume : Measure E)) :=
   (slepianSpaceSubspace K).comap (Lp.bochnerPlancherelEquiv E ℂ).toLinearMap
+
 /-- Definitional unfolding of `MeasureTheory.slepianFreqSubspace`. -/
 theorem slepianFreqSubspace_def (K : Set E) : slepianFreqSubspace K =
     (slepianSpaceSubspace K).comap (Lp.bochnerPlancherelEquiv E ℂ).toLinearMap := by
   unfold slepianFreqSubspace; rfl
+
 @[simp, grind =]
 theorem mem_slepianFreqSubspace_iff {K : Set E} {f : Lp ℂ 2 (volume : Measure E)} :
     f ∈ slepianFreqSubspace K ↔ ∀ᵐ k ∂volume, k ∉ K → Lp.bochnerPlancherelEquiv E ℂ f k = 0 := by
   rw [slepianFreqSubspace_def, Submodule.mem_comap, mem_slepianSpaceSubspace_iff]; rfl
+
 @[simp, grind =]
 theorem slepianFreqSubspace_empty : slepianFreqSubspace (∅ : Set E) = ⊥ := by
   rw [slepianFreqSubspace_def, slepianSpaceSubspace_empty, Submodule.comap_bot,
     LinearMap.ker_eq_bot.2 (Lp.bochnerPlancherelEquiv E ℂ).injective]
+
 @[simp, grind =]
 theorem slepianFreqSubspace_univ : slepianFreqSubspace (Set.univ : Set E) = ⊤ := by
   rw [slepianFreqSubspace_def, slepianSpaceSubspace_univ, Submodule.comap_top]
+
 /-- `slepianFreqSubspace K` is a topologically closed linear subspace of `Lp ℂ 2 volume`. -/
 theorem isClosed_slepianFreqSubspace (K : Set E) :
     IsClosed (slepianFreqSubspace K : Set (Lp ℂ 2 (volume : Measure E))) := by
   rw [slepianFreqSubspace_def]
   exact (isClosed_slepianSpaceSubspace K).preimage (Lp.bochnerPlancherelEquiv E ℂ).continuous
+
 /-- `↥(slepianFreqSubspace K)` is a complete Hilbert space. -/
 instance instCompleteSpaceSlepianFreqSubspace (K : Set E) :
     CompleteSpace ↥(slepianFreqSubspace K) :=
   (isClosed_slepianFreqSubspace K).isComplete.completeSpace_coe
+
 /-- Every `slepianFreqSubspace K` admits an orthogonal projection on `Lp ℂ 2 volume`. -/
 instance instHasOrthogonalProjectionSlepianFreqSubspace (K : Set E) :
     (slepianFreqSubspace K).HasOrthogonalProjection := .ofCompleteSpace _
+
 /-- Fourier intertwining of frequency projections:
 $\mathcal{F}_B \circ P_{V_K} = P_{U_K} \circ \mathcal{F}_B$. -/
 theorem bochnerPlancherelEquiv_comp_starProjection_slepianFreqSubspace (K : Set E) :
@@ -312,6 +339,7 @@ theorem bochnerPlancherelEquiv_comp_starProjection_slepianFreqSubspace (K : Set 
         (Lp.bochnerPlancherelEquiv E ℂ).toLinearIsometry.toContinuousLinearMap :=
   comp_starProjection_of_map_mem_iff (Lp.bochnerPlancherelEquiv E ℂ)
     fun _ ↦ by rw [mem_slepianFreqSubspace_iff, mem_slepianSpaceSubspace_iff]
+
 /-- **Plancherel conjugation formula** for the frequency band-limiting projection:
 $P_{V_K} = \mathcal{F}_B^{-1} P_{U_K} \mathcal{F}_B$. -/
 theorem starProjection_slepianFreqSubspace (K : Set E) :
@@ -322,15 +350,18 @@ theorem starProjection_slepianFreqSubspace (K : Set E) :
   ext1 x; apply (Lp.bochnerPlancherelEquiv E ℂ).injective
   have h := DFunLike.congr_fun (bochnerPlancherelEquiv_comp_starProjection_slepianFreqSubspace K) x
   simpa [ContinuousLinearMap.comp_apply] using h
+
 /-- The **Euclidean Slepian concentration sandwich operator**
 $A_{R, K} = P_{U_R} P_{V_K} P_{U_R}$ on `Lp ℂ 2 (volume : Measure E)`. -/
 def slepianEuclideanOp (R K : Set E) :
     Lp ℂ 2 (volume : Measure E) →L[ℂ] Lp ℂ 2 (volume : Measure E) :=
   (slepianSpaceSubspace R).slepianOp (slepianFreqSubspace K)
+
 /-- Definitional unfolding of `MeasureTheory.slepianEuclideanOp`. -/
 theorem slepianEuclideanOp_def (R K : Set E) :
     slepianEuclideanOp R K = (slepianSpaceSubspace R).slepianOp (slepianFreqSubspace K) := by
   unfold slepianEuclideanOp; rfl
+
 @[simp, grind =]
 theorem slepianEuclideanOp_apply (R K : Set E) (f : Lp ℂ 2 (volume : Measure E)) :
     slepianEuclideanOp R K f =
@@ -353,6 +384,7 @@ def slepianFourierKernel (R K : Set E) : E × E → ℂ :=
   fun (k, x) ↦ ((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ) / 2) : ℝ) •
     (K.indicator (fun _ ↦ (1 : ℂ)) k * R.indicator (fun _ ↦ (1 : ℂ)) x *
       Complex.exp (-Complex.I * (⟪x, k⟫_ℝ : ℂ)))
+
 /-- Definitional unfolding of `MeasureTheory.slepianFourierKernel`. -/
 theorem slepianFourierKernel_def (R K : Set E) :
     slepianFourierKernel R K = fun (k, x) ↦
@@ -360,6 +392,7 @@ theorem slepianFourierKernel_def (R K : Set E) :
         (K.indicator (fun _ ↦ (1 : ℂ)) k * R.indicator (fun _ ↦ (1 : ℂ)) x *
           Complex.exp (-Complex.I * (⟪x, k⟫_ℝ : ℂ))) := by
   unfold slepianFourierKernel; rfl
+
 @[simp, grind =]
 theorem slepianFourierKernel_apply (R K : Set E) (k x : E) :
     slepianFourierKernel R K (k, x) =
@@ -367,6 +400,7 @@ theorem slepianFourierKernel_apply (R K : Set E) (k x : E) :
         (K.indicator (fun _ ↦ (1 : ℂ)) k * R.indicator (fun _ ↦ (1 : ℂ)) x *
           Complex.exp (-Complex.I * (⟪x, k⟫_ℝ : ℂ))) := by
   rw [slepianFourierKernel_def]
+
 private theorem slepianFourierKernel_eq_prod_indicator (R K : Set E) :
     slepianFourierKernel R K = (K ×ˢ R).indicator fun p : E × E ↦
       ((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ) / 2) : ℝ) •
@@ -386,15 +420,18 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDi
 private lemma isFiniteMeasure_restrict_of_volume_ne_top {s : Set E} (hs : volume s ≠ ⊤) :
     IsFiniteMeasure (volume.restrict s) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact hs.lt_top⟩
+
 private lemma norm_cexp_neg_I_mul_ofReal (r : ℝ) : ‖Complex.exp (-Complex.I * (r : ℂ))‖ = 1 := by
   rw [show -Complex.I * (r : ℂ) = ((-r : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I]
+
 private lemma slepianEuclideanOp_subtype_conj (R K : Set E) (u : slepianSpaceSubspace R) :
     slepianEuclideanOp R K ((slepianSpaceSubspace R).subtypeₗᵢ u) =
       (slepianSpaceSubspace R).subtypeₗᵢ
         (((slepianSpaceSubspace R).slepianRestrict (slepianFreqSubspace K)) u) := by
   rw [Submodule.coe_subtypeₗᵢ, Submodule.coe_subtype, Submodule.coe_slepianRestrict_apply,
     slepianEuclideanOp_def]
+
 private lemma integrable_indicator_of_memLp_two {s : Set E} (hs : MeasurableSet s)
     (hs_vol : volume s ≠ ⊤) {g : E → ℂ} (hg : MemLp g 2 (volume : Measure E)) :
     Integrable (s.indicator g) (volume : Measure E) := by
@@ -414,6 +451,7 @@ theorem memLp_slepianFourierKernel {R K : Set E} (hR : MeasurableSet R) (hK : Me
     (MemLp.of_bound (Continuous.aestronglyMeasurable (by fun_prop))
       ((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ) / 2)) (Eventually.of_forall fun _ ↦ ?_))
   rw [norm_smul, Real.norm_of_nonneg (by positivity), norm_cexp_neg_I_mul_ofReal, mul_one]
+
 /-- Exact squared $L^2(\mathrm{volume} \otimes \mathrm{volume})$ norm of `slepianFourierKernel R K`:
 $\|M\|_{L^2}^2 = (2\pi)^{-\dim E}\,\mathrm{vol}(R)\,\mathrm{vol}(K)$. -/
 theorem sq_norm_toLp_slepianFourierKernel {R K : Set E} (hR : MeasurableSet R)
@@ -440,6 +478,7 @@ theorem sq_norm_toLp_slepianFourierKernel {R K : Set E} (hR : MeasurableSet R)
     ← ENNReal.rpow_natCast (_ ^ _), ← ENNReal.rpow_mul, show (1 / (2 : ℝ)) * (2 : ℕ) = 1 by
       norm_num, ENNReal.rpow_one, ENNReal.toReal_mul, ← Measure.real_def, ← Measure.real_def]
   ring
+
 private theorem coeFn_bochnerPlancherelEquiv_starProjection_comp
     {R K : Set E} (hR : MeasurableSet R) (hK : MeasurableSet K) (hR_vol : volume R ≠ ⊤)
     (f : Lp ℂ 2 (volume : Measure E)) :
@@ -460,6 +499,7 @@ private theorem coeFn_bochnerPlancherelEquiv_starProjection_comp
       (Lp.bochnerPlancherelEquiv E ℂ (hg₂.toLp (R.indicator f))),
     hg₁.coeFn_bochnerPlancherelEquiv_toLp hg₂] with k hk hfk
   rw [hk]; by_cases hkK : k ∈ K <;> simp [hkK, hfk]
+
 /-- **Fourier–space Hilbert–Schmidt integral operator realization**: for finite-volume measurable
 `R, K : Set E`, $\mathcal{F}_B \circ P_{V_K} \circ P_{U_R}$ agrees with `hilbertSchmidtIntegralCLM`
 of `slepianFourierKernel R K` on `Lp ℂ 2 volume`. -/
@@ -488,6 +528,7 @@ theorem bochnerPlancherelEquiv_comp_starProjection_eq_hilbertSchmidtIntegralCLM
     refine integral_eq_zero_of_ae (Eventually.of_forall fun x ↦ ?_); dsimp only [Pi.zero_apply]
     rw [slepianFourierKernel_apply, indicator_of_notMem hkK, zero_mul, zero_mul, smul_zero,
       zero_mul]
+
 /-- **Exact Hilbert–Schmidt energy** of $P_{V_K} P_{U_R}$ in any Hilbert basis of
 `Lp ℂ 2 volume`. -/
 theorem hilbertSchmidtEnergy_slepianFreq_comp_space {ι : Type*}
@@ -513,6 +554,7 @@ theorem hilbertSchmidtEnergy_slepianFreq_comp_space {ι : Type*}
       (fun x ↦ (Lp.bochnerPlancherelEquiv E ℂ).symm.norm_map x),
     hilbertSchmidtEnergy_hilbertSchmidtIntegralCLM_eq_of_separable b M,
     sq_norm_toLp_slepianFourierKernel hR hK hR_vol hK_vol]
+
 /-- **Compactness of the cross-projection $P_{V_K} P_{U_R}$** for finite-volume measurable sets
 `R, K : Set E`. -/
 theorem isCompactOperator_slepianFreq_comp_space
@@ -524,6 +566,7 @@ theorem isCompactOperator_slepianFreq_comp_space
   refine ContinuousLinearMap.isCompactOperator_of_hilbertSchmidtEnergy_ne_top (b := b) ?_
   rw [hilbertSchmidtEnergy_slepianFreq_comp_space hR hK hR_vol hK_vol b]
   exact ENNReal.ofReal_ne_top
+
 /-- **Exact squared Hilbert–Schmidt norm** of $P_{V_K} P_{U_R}$:
 $\|P_{V_K} P_{U_R}\|_{\mathrm{HS}}^2 = (2\pi)^{-\dim E}\,\mathrm{vol}(R)\,\mathrm{vol}(K)$. -/
 theorem sq_hilbertSchmidtNorm_slepianFreq_comp_space
@@ -536,6 +579,7 @@ theorem sq_hilbertSchmidtNorm_slepianFreq_comp_space
   rw [ContinuousLinearMap.sq_hilbertSchmidtNorm _ b,
     hilbertSchmidtEnergy_slepianFreq_comp_space hR hK hR_vol hK_vol b,
     ENNReal.toReal_ofReal (by positivity)]
+
 /-- **Compactness of the Euclidean Slepian operator** `slepianEuclideanOp R K` for finite-volume
 measurable sets `R, K : Set E`. -/
 theorem isCompactOperator_slepianEuclideanOp
@@ -545,12 +589,14 @@ theorem isCompactOperator_slepianEuclideanOp
   rw [slepianEuclideanOp_def, Submodule.slepianOp_def]
   exact (isCompactOperator_slepianFreq_comp_space hR hK hR_vol hK_vol).clm_comp
     (slepianSpaceSubspace R).starProjection
+
 private lemma bochnerFourier_indicator_eq {s : Set E} (hs : MeasurableSet s) (g : E → ℂ) (ξ : E) :
     bochnerFourier (s.indicator g) ξ =
       ((2 * Real.pi) ^ (-(Module.finrank ℝ E : ℝ) / 2) : ℝ) •
         ∫ x in s, Complex.exp (-(⟪x, ξ⟫_ℝ : ℂ) * Complex.I) * g x := by
   rw [bochnerFourier_def, ← integral_indicator hs]; congr 1
   exact integral_congr_ae (Eventually.of_forall fun x ↦ by by_cases hx : x ∈ s <;> simp [hx])
+
 private lemma bochnerFourierInv_indicator_bochnerFourier_eq
     {R K : Set E} (hR : MeasurableSet R) (hK : MeasurableSet K)
     (hR_vol : volume R ≠ ⊤) (hK_vol : volume K ≠ ⊤) {f : E → ℂ}
@@ -593,6 +639,7 @@ private lemma bochnerFourierInv_indicator_bochnerFourier_eq
     ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun _ ↦ ?_)
   dsimp only; rw [integral_mul_const, ← mul_assoc, ← slepianFreqKernel_def]
+
 /-- **Integral-operator kernel representation of $P_{V_K} P_{U_R}$**: for finite-volume measurable
 `R, K : Set E` and any `f : Lp ℂ 2 volume`, $(P_{V_K} P_{U_R} f)(x) = \int_R D_K(x, x') f(x')\,dx'$
 for Lebesgue-almost every `x : E`. -/
@@ -614,6 +661,7 @@ theorem coeFn_starProjection_slepianFreq_comp_space
   rw [heq]
   filter_upwards [hh₁.coeFn_bochnerPlancherelEquiv_symm_toLp hh₂] with x hx
   rw [hx, bochnerFourierInv_indicator_bochnerFourier_eq hR hK hR_vol hK_vol hg₁ x]
+
 /-- **Integral-operator kernel representation of `slepianEuclideanOp R K`**: for finite-volume
 measurable `R, K : Set E` and any `f : Lp ℂ 2 volume`,
 `slepianEuclideanOp R K f x = R.indicator (fun y ↦ ∫ x' in R, slepianFreqKernel K y x' * f x') x`
@@ -628,6 +676,7 @@ theorem coeFn_slepianEuclideanOp
       ((slepianFreqSubspace K).starProjection ((slepianSpaceSubspace R).starProjection f)),
     coeFn_starProjection_slepianFreq_comp_space hR hK hR_vol hK_vol f] with x hx1 hx2
   rw [hx1]; by_cases hxR : x ∈ R <;> simp [hxR, hx2]
+
 /-- **Unitary conjugation to a restricted Hilbert–Schmidt integral operator**: conjugating
 `(slepianSpaceSubspace R).slepianRestrict (slepianFreqSubspace K)` by `slepianSpaceEquivRestrict hR`
 yields `hilbertSchmidtIntegralCLM` on `Lp ℂ 2 (volume.restrict R)` with kernel
@@ -655,6 +704,7 @@ theorem slepianSpaceEquivRestrict_conj_slepianRestrict
     LinearIsometryEquiv.coe_toLinearIsometry]
   rw [hx1, Submodule.coe_slepianRestrict_apply, ← slepianEuclideanOp_def, hx2, indicator_of_mem hxR]
   exact integral_congr_ae (hu_res.mono fun _ hx' ↦ by dsimp only; rw [hx'])
+
 private theorem slepianSpaceEquivRestrict_slepianRestrict_apply
     {R K : Set E} (hR : MeasurableSet R) (hK : MeasurableSet K)
     (hR_vol : volume R ≠ ⊤) (hK_vol : volume K ≠ ⊤) (u : slepianSpaceSubspace R) :
@@ -672,6 +722,7 @@ private theorem slepianSpaceEquivRestrict_slepianRestrict_apply
     LinearIsometryEquiv.coe_toLinearIsometry, LinearIsometryEquiv.coe_toLinearIsometry,
     LinearIsometryEquiv.symm_apply_apply] at h
   exact h
+
 private theorem sq_hilbertSchmidtNorm_slepianRestrict
     {R K : Set E} (hR : MeasurableSet R) (hK : MeasurableSet K)
     (hR_vol : volume R ≠ ⊤) (hK_vol : volume K ≠ ⊤) :
@@ -703,6 +754,7 @@ private theorem sq_hilbertSchmidtNorm_slepianRestrict
     integral_congr_ae ((memLp_slepianFreqKernel hR_vol hK_vol).coeFn_toLp.mono fun p hp ↦ by
       dsimp only [DK] at hp ⊢; rw [hp])
   rw [hnorm_sq, hcongr, Measure.prod_restrict, ← Measure.volume_eq_prod]
+
 /-- **Exact squared Hilbert–Schmidt norm of `slepianEuclideanOp R K`**:
 $\|A_{R, K}\|_{\mathrm{HS}}^2 = \int_{R \times R} \|D_K(x, x')\|^2\,d(x, x')$. -/
 theorem sq_hilbertSchmidtNorm_slepianEuclideanOp
@@ -717,6 +769,7 @@ theorem sq_hilbertSchmidtNorm_slepianEuclideanOp
           rw [slepianEuclideanOp_def]; exact Submodule.slepianOp_apply_mem _ _ f⟩, rfl⟩)
     (by rw [slepianEuclideanOp_def]; exact Submodule.isSelfAdjoint_slepianOp _ _)
   rw [← hHS, sq_hilbertSchmidtNorm_slepianRestrict hR hK hR_vol hK_vol]
+
 /-- **Existence of a countable orthonormal Hilbert basis of Slepian eigenfunctions** on
 `slepianSpaceSubspace R` for finite-volume measurable `R, K : Set E`. -/
 theorem exists_countable_hilbertBasis_slepianEuclideanOp
@@ -751,6 +804,7 @@ theorem exists_countable_hilbertBasis_slepianEuclideanOp
   refine Submodule.eigenvalue_mem_Icc_of_slepianOp_eq_smul (V := V) (φ i).2
     (fun h0 ↦ φ.orthonormal.ne_zero i (Subtype.ext h0)) ?_
   rw [← slepianEuclideanOp_def]; exact hφ_eig i
+
 /-- **Eigenvalue trace formula for `slepianEuclideanOp R K`**: for any Hilbert basis `φ` of
 `slepianSpaceSubspace R` consisting of eigenfunctions of `slepianEuclideanOp R K` with eigenvalues
 `lam : ι → ℝ`, `lam` is summable with sum `(2π)^(-dim E) * volume.real R * volume.real K`, matching
@@ -778,6 +832,7 @@ theorem summable_and_tsum_eq_of_slepianEuclideanOp {ι : Type*}
   rw [sq_hilbertSchmidtNorm_slepianFreq_comp_space hR hK hR_vol hK_vol] at htsum
   exact ⟨hsum, htsum, by
     rw [← Complex.ofReal_tsum, htsum, integral_slepianFreqKernel_self hR_vol hK_vol]⟩
+
 /-- **Quadratic eigenvalue trace formula**: for any Hilbert basis `φ` of `slepianSpaceSubspace R`
 consisting of eigenfunctions of `slepianEuclideanOp R K` with eigenvalues `lam : ι → ℝ`, `lam ^ 2`
 is summable with `∑' i, (lam i) ^ 2 = ∫ p in R ×ˢ R, ‖slepianFreqKernel K p.1 p.2‖ ^ 2`. -/
@@ -822,6 +877,7 @@ private lemma volume_neg_set_eq (R : Set E) : volume (-R) = volume R := by
   change volume ((LinearIsometryEquiv.neg ℝ (E := E)) ⁻¹' R) = volume R
   exact (LinearIsometryEquiv.neg ℝ (E := E)).measurePreserving.measure_preimage_emb
     (LinearIsometryEquiv.neg ℝ (E := E)).toHomeomorph.measurableEmbedding R
+
 /-- **Kernel reflection–duality identity**:
 `slepianFreqKernel (-R) k k' = slepianSpaceKernel R k k'`. -/
 theorem slepianFreqKernel_neg (R : Set E) (k k' : E) :
@@ -832,10 +888,12 @@ theorem slepianFreqKernel_neg (R : Set E) (k k' : E) :
   rw [slepianFreqKernel_def, slepianFreqKernel_def]; congr 1
   exact integral_congr_ae (Eventually.of_forall fun _ ↦ by
     dsimp only; rw [show -k - -k' = k' - k by abel])
+
 @[simp, grind =]
 theorem slepianFreqKernel_neg_eq_swap (R : Set E) (k k' : E) :
     slepianFreqKernel (-R) k k' = slepianFreqKernel R k' k := by
   rw [slepianFreqKernel_neg, slepianSpaceKernel_eq_slepianFreqKernel_swap]
+
 /-- Square-integrability of `slepianSpaceKernel R` on `(volume.restrict K).prod (volume.restrict K)`
 when `volume K ≠ ⊤` and `volume R ≠ ⊤`. -/
 theorem memLp_slepianSpaceKernel {K R : Set E} (hK_vol : volume K ≠ ⊤) (hR_vol : volume R ≠ ⊤) :
@@ -846,6 +904,7 @@ theorem memLp_slepianSpaceKernel {K R : Set E} (hK_vol : volume K ≠ ⊤) (hR_v
     fun p : E × E ↦ slepianFreqKernel (-R) p.1 p.2 from
     funext fun p ↦ (slepianFreqKernel_neg R p.1 p.2).symm]
   exact memLp_slepianFreqKernel hK_vol hnegR
+
 private theorem slepianSpaceEquivRestrict_slepianRestrict_neg_apply
     {K R : Set E} (hK : MeasurableSet K) (hR : MeasurableSet R)
     (hK_vol : volume K ≠ ⊤) (hR_vol : volume R ≠ ⊤) (w : slepianSpaceSubspace K) :
@@ -862,6 +921,7 @@ private theorem slepianSpaceEquivRestrict_slepianRestrict_neg_apply
       (fun p : E × E ↦ slepianSpaceKernel R p.1 p.2) from
     MemLp.toLp_congr _ _ (Eventually.of_forall fun p ↦ slepianFreqKernel_neg R p.1 p.2)]
   exact slepianSpaceEquivRestrict_slepianRestrict_apply hK hR.neg hK_vol hnegR_vol w
+
 private theorem bochnerPlancherelEquiv_trans_self :
     (Lp.bochnerPlancherelEquiv E ℂ).trans (Lp.bochnerPlancherelEquiv E ℂ) =
       Lp.dilateLinearIsometryEquiv E ℂ (-1) (by norm_num) := by
@@ -883,6 +943,7 @@ private theorem bochnerPlancherelEquiv_trans_self :
   rw [LinearIsometryEquiv.trans_apply, ← hdil
     (Lp.bochnerPlancherelEquiv E ℂ (Lp.bochnerPlancherelEquiv E ℂ f))]
   exact h.symm
+
 private theorem bochnerPlancherelEquiv_mem_slepianFreqSubspace_neg_iff
     {R : Set E} {f : Lp ℂ 2 (volume : Measure E)} :
     Lp.bochnerPlancherelEquiv E ℂ f ∈ slepianFreqSubspace (-R) ↔ f ∈ slepianSpaceSubspace R := by
@@ -903,6 +964,7 @@ private theorem bochnerPlancherelEquiv_mem_slepianFreqSubspace_neg_iff
     have hx' : -x ∉ R → f (-x) = 0 := hx
     rw [hcx, abs_neg, abs_one, Real.one_rpow, one_smul, neg_one_smul,
       hx' (by simpa [Set.mem_neg] using hxR)]
+
 /-- Fourier intertwining of spatial projections:
 $\mathcal{F}_B \circ P_{U_R} = P_{V_{-R}} \circ \mathcal{F}_B$. -/
 theorem bochnerPlancherelEquiv_comp_starProjection_slepianSpaceSubspace (R : Set E) :
@@ -912,6 +974,7 @@ theorem bochnerPlancherelEquiv_comp_starProjection_slepianSpaceSubspace (R : Set
         (Lp.bochnerPlancherelEquiv E ℂ).toLinearIsometry.toContinuousLinearMap :=
   comp_starProjection_of_map_mem_iff (Lp.bochnerPlancherelEquiv E ℂ)
     fun _ ↦ bochnerPlancherelEquiv_mem_slepianFreqSubspace_neg_iff
+
 /-- **Spatial–spectral Fourier intertwining of Slepian operators**:
 $\mathcal{F}_B \circ B_{R, K} = A_{K, -R} \circ \mathcal{F}_B$ for arbitrary sets `R, K : Set E`. -/
 theorem bochnerPlancherelEquiv_comp_slepianOp_eq (R K : Set E) :
@@ -928,6 +991,7 @@ theorem bochnerPlancherelEquiv_comp_slepianOp_eq (R K : Set E) :
   simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
     LinearIsometryEquiv.coe_toLinearIsometry] at h1 h2 h3 ⊢
   rw [Submodule.slepianOp_apply, slepianEuclideanOp_apply, h1, h2, h3]
+
 /-- When `-R` equals `R` up to a Lebesgue null set (`volume ((-R) ∆ R) = 0`),
 `slepianEuclideanOp K (-R) = slepianEuclideanOp K R`. -/
 theorem slepianEuclideanOp_neg_of_symmDiff_null {R : Set E} (K : Set E)
@@ -942,6 +1006,7 @@ theorem slepianEuclideanOp_neg_of_symmDiff_null {R : Set E} (K : Set E)
   have hfreq : slepianFreqSubspace (-R) = slepianFreqSubspace R := by
     rw [slepianFreqSubspace_def, slepianFreqSubspace_def, hsub]
   simp only [slepianEuclideanOp_def, hfreq]
+
 private def bochnerFreqToSpaceEigenspaceEquiv (R K : Set E) (μ : ℝ) :
     ↥((slepianFreqSubspace K).slepianEigenspace (slepianSpaceSubspace R) μ) ≃ₗᵢ[ℂ]
       ↥((slepianSpaceSubspace K).slepianEigenspace (slepianFreqSubspace (-R)) μ) where
@@ -970,6 +1035,7 @@ private def bochnerFreqToSpaceEigenspaceEquiv (R K : Set E) (μ : ℝ) :
   left_inv v := Subtype.ext (Subtype.ext ((Lp.bochnerPlancherelEquiv E ℂ).symm_apply_apply v.1.1))
   right_inv w := Subtype.ext (Subtype.ext ((Lp.bochnerPlancherelEquiv E ℂ).apply_symm_apply w.1.1))
   norm_map' v := (Lp.bochnerPlancherelEquiv E ℂ).norm_map v.1.1
+
 /-- **Spatial–spectral integral-operator positive-eigenspace linear isometry** (`0 < μ`):
 constructive `LinearIsometryEquiv` between the `μ`-eigenspace of the spatial integral operator
 `g ↦ (x ↦ ∫ x' in R, slepianFreqKernel K x x' * g x')` on `Lp ℂ 2 (volume.restrict R)` and the
@@ -992,6 +1058,7 @@ def slepianEuclideanEigenspaceEquiv
       ((bochnerFreqToSpaceEigenspaceEquiv R K μ).trans
         (slepianRestrictTargetEigenspaceEquiv (slepianSpaceEquivRestrict hK)
           (slepianSpaceEquivRestrict_slepianRestrict_neg_apply hK hR hK_vol hR_vol) μ)))
+
 /-- Evaluation formula for `MeasureTheory.slepianEuclideanEigenspaceEquiv`. -/
 theorem slepianEuclideanEigenspaceEquiv_def
     {R K : Set E} (hR : MeasurableSet R) (hK : MeasurableSet K)
@@ -1018,6 +1085,7 @@ theorem slepianEuclideanEigenspaceEquiv_def
       slepianFreqSubspace K) : Lp ℂ 2 (volume : Measure E))) = _
   rw [Submodule.coe_slepianEigenspaceEquiv_apply, hu₀,
     ← Complex.coe_smul, map_smul, ContinuousLinearMap.map_smul, Complex.coe_smul]; rfl
+
 private theorem slepianEuclideanOp_star
     {K R : Set E} (hK : MeasurableSet K) (hR : MeasurableSet R)
     (hK_vol : volume K ≠ ⊤) (hR_vol : volume R ≠ ⊤) (f : Lp ℂ 2 (volume : Measure E)) :
@@ -1035,6 +1103,7 @@ private theorem slepianEuclideanOp_star
     rw [hfk', Pi.star_apply, RCLike.star_def, map_mul, slepianFreqKernel_neg_eq_swap,
       ← slepianFreqKernel_swap]
   · simp [hkK]
+
 private theorem star_mem_slepianEigenspace_neg
     {K R : Set E} (hK : MeasurableSet K) (hR : MeasurableSet R)
     (hK_vol : volume K ≠ ⊤) (hR_vol : volume R ≠ ⊤) {μ : ℝ}
@@ -1049,6 +1118,7 @@ private theorem star_mem_slepianEigenspace_neg
   rw [Submodule.mem_slepianEigenspace, ← slepianEuclideanOp_def]
   change slepianEuclideanOp K R (star w.1.1) = (μ : ℂ) • star w.1.1
   rw [slepianEuclideanOp_star hK hR hK_vol hR_vol w.1.1, hw, star_smul]; simp
+
 /-- **Four-way spatial–spectral complex eigenspace dimension duality** (`0 < μ`): for finite-volume
 measurable sets `R, K : Set E`, all four positive `μ`-eigenspaces of $A_{R, K}$, $B_{R, K}$,
 $A_{K, -R}$, and $A_{K, R}$ have equal complex `finrank`. -/
@@ -1083,6 +1153,7 @@ theorem finrank_slepianEigenspace_duality
       map_add' := fun w₁ w₂ ↦ Subtype.ext (Subtype.ext (star_add w₁.1.1 w₂.1.1)) }
   exact congrArg Cardinal.toNat (rank_eq_of_equiv_equiv (starRingEnd ℂ) j star_involutive.bijective
     fun c w ↦ Subtype.ext (Subtype.ext (star_smul c w.1.1)))
+
 /-- **Positive-volume non-vacuity and eigenvalue existence**: whenever `R` and `K` are measurable
 sets of strictly positive finite Lebesgue volume (`0 < volume R < ⊤`, `0 < volume K < ⊤`),
 `slepianEuclideanOp R K ≠ 0` and admits a unit eigenfunction in `slepianSpaceSubspace R` with
@@ -1111,6 +1182,7 @@ theorem slepianEuclideanOp_ne_zero_and_exists_pos_eigenvalue
     rw [← heq, norm_zero]
   rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hμ_pos.le, hu_norm, mul_one] at hnorm0
   linarith
+
 /-- **Concrete 1D interval intended-domain witness**: for any `0 < T` and `0 < Ω`, the 1D Slepian
 operator `slepianEuclideanOp (Set.Icc (-T) T) (Set.Icc (-Ω) Ω)` on `Lp ℂ 2 (volume : Measure ℝ)` is
 nonzero and admits a unit eigenfunction supported on `[-T, T]` with eigenvalue `0 < μ ≤ 1`. -/

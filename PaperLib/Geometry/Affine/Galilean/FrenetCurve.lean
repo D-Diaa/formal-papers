@@ -162,7 +162,9 @@ $\mathbb{G}_3$. -/
 lemma arcCurve_def (y z : ℝ → ℝ) (s : ℝ) : arcCurve y z s = vec3 s (y s) (z s) := rfl
 
 @[simp, grind =] lemma arcCurve_zero (y z : ℝ → ℝ) (s : ℝ) : arcCurve y z s 0 = s := rfl
+
 @[simp, grind =] lemma arcCurve_one (y z : ℝ → ℝ) (s : ℝ) : arcCurve y z s 1 = y s := rfl
+
 @[simp, grind =] lemma arcCurve_two (y z : ℝ → ℝ) (s : ℝ) : arcCurve y z s 2 = z s := rfl
 
 /-- A curve $\gamma : \mathbb{R} \to \mathbb{G}_3$ is *parameterized by Galilean arc length* if
@@ -636,20 +638,28 @@ lemma galileanFrenetMatrix_def (κ τ : ℝ) :
 
 @[simp, grind =] lemma galileanFrenetMatrix_zero_zero (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 0 0 = 0 := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_zero_one (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 0 1 = κ := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_zero_two (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 0 2 = 0 := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_one_zero (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 1 0 = 0 := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_one_one (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 1 1 = 0 := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_one_two (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 1 2 = τ := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_two_zero (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 2 0 = 0 := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_two_one (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 2 1 = -τ := rfl
+
 @[simp, grind =] lemma galileanFrenetMatrix_two_two (κ τ : ℝ) :
     galileanFrenetMatrix κ τ 2 2 = 0 := rfl
 

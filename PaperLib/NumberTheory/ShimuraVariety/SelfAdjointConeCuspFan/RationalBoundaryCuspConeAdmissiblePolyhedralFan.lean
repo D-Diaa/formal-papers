@@ -42,6 +42,7 @@ private lemma div_two_mul_norm_add_one_lt {V : Type*} [NormedAddCommGroup V] {δ
   calc (δ / (2 * (‖y‖ + 1))) * ‖y‖ = (δ / 2) * (‖y‖ / (‖y‖ + 1)) := by field_simp
     _ ≤ (δ / 2) * 1 := mul_le_mul_of_nonneg_left hle (by positivity)
     _ < δ := by linarith
+
 private lemma zero_mem_closure_convexCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {C : ConvexCone ℝ V} (hne : (C : Set V).Nonempty) : (0 : V) ∈ closure (C : Set V) :=
   let ⟨y, hy⟩ := hne
@@ -55,31 +56,40 @@ def IsSelfAdjointOpenCone (C : ConvexCone ℝ V) : Prop :=
   IsOpen (C : Set V) ∧ (C : Set V).Nonempty ∧
     closure (C : Set V) ∩ -(closure (C : Set V)) ⊆ {0} ∧
     ∀ y : V, y ∈ C ↔ ∀ x ∈ closure (C : Set V), x ≠ 0 → 0 < ⟪x, y⟫_ℝ
+
 theorem isSelfAdjointOpenCone_iff (C : ConvexCone ℝ V) :
     IsSelfAdjointOpenCone C ↔ IsOpen (C : Set V) ∧ (C : Set V).Nonempty ∧
       closure (C : Set V) ∩ -(closure (C : Set V)) ⊆ {0} ∧
       ∀ y : V, y ∈ C ↔ ∀ x ∈ closure (C : Set V), x ≠ 0 → 0 < ⟪x, y⟫_ℝ := Iff.rfl
+
 theorem isSelfAdjointOpenCone_def (C : ConvexCone ℝ V) : IsSelfAdjointOpenCone C =
     (IsOpen (C : Set V) ∧ (C : Set V).Nonempty ∧
       closure (C : Set V) ∩ -(closure (C : Set V)) ⊆ {0} ∧
       ∀ y : V, y ∈ C ↔ ∀ x ∈ closure (C : Set V), x ≠ 0 → 0 < ⟪x, y⟫_ℝ) :=
   propext (isSelfAdjointOpenCone_iff C)
+
 theorem IsSelfAdjointOpenCone.isOpen {C : ConvexCone ℝ V} (hC : IsSelfAdjointOpenCone C) :
     IsOpen (C : Set V) := hC.1
+
 theorem IsSelfAdjointOpenCone.nonempty {C : ConvexCone ℝ V} (hC : IsSelfAdjointOpenCone C) :
     (C : Set V).Nonempty := hC.2.1
+
 theorem IsSelfAdjointOpenCone.closure_inter_neg_subset {C : ConvexCone ℝ V}
     (hC : IsSelfAdjointOpenCone C) :
     closure (C : Set V) ∩ -(closure (C : Set V)) ⊆ {0} := hC.2.2.1
+
 theorem IsSelfAdjointOpenCone.mem_iff {C : ConvexCone ℝ V} (hC : IsSelfAdjointOpenCone C)
     (y : V) : y ∈ C ↔ ∀ x ∈ closure (C : Set V), x ≠ 0 → 0 < ⟪x, y⟫_ℝ := hC.2.2.2 y
+
 theorem IsSelfAdjointOpenCone.zero_mem_closure {C : ConvexCone ℝ V}
     (hC : IsSelfAdjointOpenCone C) : (0 : V) ∈ closure (C : Set V) :=
   zero_mem_closure_convexCone hC.nonempty
+
 theorem IsSelfAdjointOpenCone.closure_inter_neg_eq {C : ConvexCone ℝ V}
     (hC : IsSelfAdjointOpenCone C) : closure (C : Set V) ∩ -(closure (C : Set V)) = {0} :=
   Set.Subset.antisymm hC.closure_inter_neg_subset <| Set.singleton_subset_iff.2
     ⟨hC.zero_mem_closure, by simpa only [Set.mem_neg, neg_zero] using hC.zero_mem_closure⟩
+
 private lemma open_convexCone_closure_add_mem {C : ConvexCone ℝ V} (hopen : IsOpen (C : Set V))
     {x y : V} (hx : x ∈ closure (C : Set V)) (hy : y ∈ C) : x + y ∈ C := by
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hopen y hy
@@ -87,6 +97,7 @@ private lemma open_convexCone_closure_add_mem {C : ConvexCone ℝ V} (hopen : Is
   have hy' : y + (x - z) ∈ Metric.ball y δ := by
     rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left]; exact dist_eq_norm x z ▸ hzx
   exact (show z + (y + (x - z)) = x + y by abel) ▸ C.add_mem hzC (hball hy')
+
 theorem IsSelfAdjointOpenCone.interior_closure_eq {C : ConvexCone ℝ V}
     (hC : IsSelfAdjointOpenCone C) : interior (closure (C : Set V)) = (C : Set V) := by
   refine Set.Subset.antisymm (fun x hx ↦ ?_) (interior_maximal subset_closure hC.isOpen)
@@ -98,6 +109,7 @@ theorem IsSelfAdjointOpenCone.interior_closure_eq {C : ConvexCone ℝ V}
       Real.norm_of_nonneg ht.le]; exact div_two_mul_norm_add_one_lt hδ y₀
   exact SetLike.mem_coe.2 (by simpa only [sub_add_cancel] using
     open_convexCone_closure_add_mem hC.isOpen hmem (C.smul_mem ht hy₀))
+
 theorem IsSelfAdjointOpenCone.mem_closure_iff {C : ConvexCone ℝ V}
     (hC : IsSelfAdjointOpenCone C) (x : V) :
     x ∈ closure (C : Set V) ↔ ∀ y ∈ C, 0 ≤ ⟪x, y⟫_ℝ := by
@@ -121,17 +133,22 @@ variable {N V : Type*} [AddCommGroup N] [NormedAddCommGroup V] [NormedSpace ℝ 
 /-- Rational vectors in `V` with respect to an integral lattice `i : N →+ V`. -/
 def rationalSpanSet (i : N →+ V) : Set V :=
   {v : V | ∃ (m : ℕ) (n : N), 0 < m ∧ (m : ℝ) • v = i n}
+
 @[simp] theorem mem_rationalSpanSet_iff (i : N →+ V) (v : V) :
     v ∈ rationalSpanSet i ↔ ∃ (m : ℕ) (n : N), 0 < m ∧ (m : ℝ) • v = i n := Iff.rfl
+
 /-- The Ash–Mumford–Rapoport–Tai rational polyhedral closure `C^*(F)` of `C` for `i : N →+ V`. -/
 def rationalPolyhedralClosure (i : N →+ V) (C : ConvexCone ℝ V) : PointedCone ℝ V :=
   PointedCone.hull ℝ (closure (C : Set V) ∩ rationalSpanSet i)
+
 @[simp] theorem mem_rationalPolyhedralClosure_iff (i : N →+ V) (C : ConvexCone ℝ V) (x : V) :
     x ∈ rationalPolyhedralClosure i C ↔
       x ∈ PointedCone.hull ℝ (closure (C : Set V) ∩ rationalSpanSet i) := Iff.rfl
+
 theorem rationalPolyhedralClosure_def (i : N →+ V) (C : ConvexCone ℝ V) :
     rationalPolyhedralClosure i C = PointedCone.hull ℝ (closure (C : Set V) ∩ rationalSpanSet i) :=
   PointedCone.ext (mem_rationalPolyhedralClosure_iff i C)
+
 /-- When `C` is nonempty, `rationalPolyhedralClosure i C` is contained in `closure C`. -/
 theorem rationalPolyhedralClosure_subset_closure (i : N →+ V) {C : ConvexCone ℝ V}
     (hne : (C : Set V).Nonempty) :
@@ -140,6 +157,7 @@ theorem rationalPolyhedralClosure_subset_closure (i : N →+ V) {C : ConvexCone 
   rw [← ConvexCone.coe_closure C]; change (rationalPolyhedralClosure i C : Set V) ⊆ (K : Set V)
   rw [rationalPolyhedralClosure_def]
   exact Submodule.span_le.2 fun _ hx ↦ ConvexCone.mem_closure.2 hx.1
+
 private lemma sum_rat_smul_mem_rationalSpanSet {i : N →+ V} {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (q : Fin d → ℚ) :
     (∑ j : Fin d, (q j : ℝ) • i (bN j)) ∈ rationalSpanSet i := by
@@ -152,6 +170,7 @@ private lemma sum_rat_smul_mem_rationalSpanSet {i : N →+ V} {d : ℕ}
     exact_mod_cast Nat.div_mul_cancel (Finset.dvd_prod_of_mem _ (Finset.mem_univ j))
   rw [Rat.cast_def, ← hdiv, mul_assoc, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 (q j).den_nz)]
   push_cast; rfl
+
 /-- Every open convex cone `C` is contained in its rational polyhedral closure `C^*(F)`. -/
 theorem mem_rationalPolyhedralClosure_of_mem_cone {i : N →+ V}
     (hi : TauCeti.Toric.IsIntegralLattice i) {C : ConvexCone ℝ V} (hopen : IsOpen (C : Set V))
@@ -221,6 +240,7 @@ theorem mem_rationalPolyhedralClosure_of_mem_cone {i : N →+ V}
       hv_rat p⟩)) (Submodule.sum_mem _ fun k _ ↦ PointedCone.smul_mem _
       (div_nonneg (sub_pos.2 (hp_hi k)).le hr_pos.le)
       (PointedCone.subset_hull ⟨subset_closure (hball (hvk_ball k)), hvQ k⟩))
+
 theorem subset_rationalPolyhedralClosure_of_isOpen {i : N →+ V}
     (hi : TauCeti.Toric.IsIntegralLattice i) {C : ConvexCone ℝ V} (hopen : IsOpen (C : Set V)) :
     (C : Set V) ⊆ rationalPolyhedralClosure i C :=
@@ -235,12 +255,14 @@ theorem IsSelfAdjointOpenCone.interior_rationalPolyhedralClosure_eq
   Set.Subset.antisymm ((interior_mono (rationalPolyhedralClosure_subset_closure i
     hC.nonempty)).trans hC.interior_closure_eq.subset)
     (interior_maximal (subset_rationalPolyhedralClosure_of_isOpen hi hC.isOpen) hC.isOpen)
+
 theorem IsSelfAdjointOpenCone.salient_rationalPolyhedralClosure
     (i : N →+ V) {C : ConvexCone ℝ V} (hC : IsSelfAdjointOpenCone C) :
     ((rationalPolyhedralClosure i C : PointedCone ℝ V) : ConvexCone ℝ V).Salient :=
   fun _ hx hx0 hnx ↦ hx0 (hC.closure_inter_neg_subset
     ⟨rationalPolyhedralClosure_subset_closure i hC.nonempty hx,
       by simpa using rationalPolyhedralClosure_subset_closure i hC.nonempty hnx⟩)
+
 theorem IsSelfAdjointOpenCone.span_rationalPolyhedralClosure_eq_top
     {i : N →+ V} (hi : TauCeti.Toric.IsIntegralLattice i) {C : ConvexCone ℝ V}
     (hC : IsSelfAdjointOpenCone C) :
@@ -263,11 +285,14 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 def coneRelInterior (σ : PointedCone ℝ V) : Set V :=
   {x ∈ (σ : Set V) | ∃ U : Set V, IsOpen U ∧ x ∈ U ∧
     U ∩ (Submodule.span ℝ (σ : Set V) : Set V) ⊆ σ}
+
 @[simp] theorem mem_coneRelInterior_iff (σ : PointedCone ℝ V) (x : V) :
     x ∈ coneRelInterior σ ↔ x ∈ σ ∧ ∃ U : Set V, IsOpen U ∧ x ∈ U ∧
       U ∩ (Submodule.span ℝ (σ : Set V) : Set V) ⊆ σ := Iff.rfl
+
 theorem coneRelInterior_subset (σ : PointedCone ℝ V) : coneRelInterior σ ⊆ (σ : Set V) :=
   fun _ hx ↦ hx.1
+
 theorem coneRelInterior_eq_interior_of_span_eq_top {σ : PointedCone ℝ V}
     (hspan : Submodule.span ℝ (σ : Set V) = ⊤) :
     coneRelInterior σ = interior (σ : Set V) := by
@@ -275,6 +300,7 @@ theorem coneRelInterior_eq_interior_of_span_eq_top {σ : PointedCone ℝ V}
     mem_interior]
   exact ⟨fun ⟨_, U, hU, hxU, hs⟩ ↦ ⟨U, hs, hU, hxU⟩, fun ⟨U, hs, hU, hxU⟩ ↦ ⟨hs hxU, U, hU, hxU,
     hs⟩⟩
+
 private lemma affineSpan_cone_eq_span (σ : PointedCone ℝ V) :
     (affineSpan ℝ (σ : Set V) : Set V) = (Submodule.span ℝ (σ : Set V) : Set V) :=
   Set.Subset.antisymm (fun _ hx ↦ (affineSpan_le (Q := (Submodule.span ℝ
@@ -285,6 +311,7 @@ private lemma affineSpan_cone_eq_span (σ : PointedCone ℝ V) :
           (subset_affineSpan ℝ _ (zero_mem σ))
     simpa using AffineSubspace.vadd_mem_of_mem_direction (hdir hx)
       (subset_affineSpan ℝ _ (zero_mem σ))
+
 private lemma coneRelInterior_eq_intrinsicInterior (σ : PointedCone ℝ V) :
     coneRelInterior σ = intrinsicInterior ℝ (σ : Set V) := by
   have haff := affineSpan_cone_eq_span σ
@@ -296,9 +323,11 @@ private lemma coneRelInterior_eq_intrinsicInterior (σ : PointedCone ℝ V) :
   exact ⟨hWsub hyW, U, hUopen, hyW, fun z ⟨hzU, hzs⟩ ↦
     hWsub (show (⟨z, SetLike.mem_coe.1 (haff.symm ▸ hzs)⟩ :
       affineSpan ℝ (σ : Set V)) ∈ Subtype.val ⁻¹' U from hzU)⟩
+
 theorem nonempty_coneRelInterior [FiniteDimensional ℝ V] (σ : PointedCone ℝ V) :
     (coneRelInterior σ).Nonempty := (coneRelInterior_eq_intrinsicInterior σ).symm ▸
   Set.Nonempty.intrinsicInterior σ.convex ⟨0, zero_mem σ⟩
+
 theorem coneRelInterior_sub_smul_mem {σ : PointedCone ℝ V} {x y : V}
     (hx : x ∈ coneRelInterior σ) (hy : y ∈ σ) : ∃ t : ℝ, 0 < t ∧ x - t • y ∈ σ := by
   obtain ⟨hxσ, U, hUopen, hxU, hUsub⟩ := hx
@@ -308,11 +337,13 @@ theorem coneRelInterior_sub_smul_mem {σ : PointedCone ℝ V} {x y : V}
     (Submodule.smul_mem _ t (Submodule.subset_span hy))⟩⟩
   rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht.le]
   exact div_two_mul_norm_add_one_lt hδ y
+
 theorem zero_notMem_coneRelInterior_of_ne_bot {σ : PointedCone ℝ V}
     (hsal : (σ : ConvexCone ℝ V).Salient) (hne : σ ≠ ⊥) : (0 : V) ∉ coneRelInterior σ := by
   intro h0; obtain ⟨y, hyσ, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   obtain ⟨t, ht, hneg⟩ := coneRelInterior_sub_smul_mem h0 hyσ
   rw [zero_sub] at hneg; exact hsal (t • y) (σ.smul_mem ht.le hyσ) (smul_ne_zero ht.ne' hy0) hneg
+
 theorem coneRelInterior_map_injective {V₁ V₂ : Type*} [NormedAddCommGroup V₁] [NormedSpace ℝ V₁]
     [FiniteDimensional ℝ V₁] [NormedAddCommGroup V₂] [NormedSpace ℝ V₂]
     (e : V₁ →ₗ[ℝ] V₂) (he : Function.Injective e) (σ : PointedCone ℝ V₁) :
@@ -362,6 +393,7 @@ structure RationalCuspCone (N : Type u) (V : Type v) [AddCommGroup N]
   arithGroup : Subgroup (N ≃ₗ[ℤ] N)
   arithGroup_preserves_cone : ∀ γ ∈ arithGroup, ∀ x ∈ cone,
     isIntegralLattice.extend latticeMap γ.toAddMonoidHom x ∈ cone
+
 /-- Alias for `RationalCuspCone` preserving the datum naming convention. -/
 abbrev RationalCuspConeDatum (N : Type u) (V : Type v) [AddCommGroup N]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] := RationalCuspCone N V
@@ -371,36 +403,45 @@ variable {N : Type u} {V : Type v} [AddCommGroup N]
 @[ext] theorem ext {D₁ D₂ : RationalCuspCone N V} (hlat : D₁.latticeMap = D₂.latticeMap)
     (hcone : D₁.cone = D₂.cone) (hgroup : D₁.arithGroup = D₂.arithGroup) : D₁ = D₂ := by
   cases D₁; cases D₂; simp only [mk.injEq]; exact ⟨hlat, hcone, hgroup⟩
+
 private lemma extend_symm_comp_apply (D : RationalCuspCone N V) (γ : N ≃ₗ[ℤ] N) (x : V) :
     (D.isIntegralLattice.extend D.latticeMap γ.symm.toAddMonoidHom)
       ((D.isIntegralLattice.extend D.latticeMap γ.toAddMonoidHom) x) = x := by
   change (D.isIntegralLattice.extend D.latticeMap γ.symm.toAddMonoidHom).comp _ x = x
   rw [D.isIntegralLattice.extend_comp D.isIntegralLattice, show γ.symm.toAddMonoidHom.comp
     γ.toAddMonoidHom = AddMonoidHom.id N by ext; simp, D.isIntegralLattice.extend_id]; rfl
+
 /-- Real linear automorphism of `V` induced by an integral automorphism `γ : N ≃ₗ[ℤ] N`. -/
 noncomputable def realAction (D : RationalCuspCone N V) (γ : N ≃ₗ[ℤ] N) : V ≃ₗ[ℝ] V :=
   { D.isIntegralLattice.extend D.latticeMap γ.toAddMonoidHom with
     invFun := D.isIntegralLattice.extend D.latticeMap γ.symm.toAddMonoidHom
     left_inv := extend_symm_comp_apply D γ, right_inv := extend_symm_comp_apply D γ.symm }
+
 @[simp] theorem realAction_apply_lattice (D : RationalCuspCone N V) (γ : N ≃ₗ[ℤ] N) (n : N) :
     D.realAction γ (D.latticeMap n) = D.latticeMap (γ n) :=
   D.isIntegralLattice.extend_apply D.latticeMap γ.toAddMonoidHom n
+
 theorem realAction_one (D : RationalCuspCone N V) : D.realAction 1 = LinearEquiv.refl ℝ V :=
   LinearEquiv.ext fun x ↦ LinearMap.congr_fun
     (D.isIntegralLattice.eq_extend (f := AddMonoidHom.id N) fun _ ↦ by simp).symm x
+
 theorem realAction_mul (D : RationalCuspCone N V) (γ δ : N ≃ₗ[ℤ] N) :
     D.realAction (γ * δ) = (D.realAction δ).trans (D.realAction γ) := LinearEquiv.ext fun x ↦
   (LinearMap.congr_fun (D.isIntegralLattice.extend_comp D.isIntegralLattice
     δ.toAddMonoidHom γ.toAddMonoidHom) x).symm
+
 @[simp] theorem realAction_symm (D : RationalCuspCone N V) (γ : N ≃ₗ[ℤ] N) :
     (D.realAction γ).symm = D.realAction γ⁻¹ := LinearEquiv.ext fun _ ↦ rfl
+
 theorem realAction_mem_cone (D : RationalCuspCone N V) {γ : N ≃ₗ[ℤ] N}
     (hγ : γ ∈ D.arithGroup) {x : V} (hx : x ∈ D.cone) : D.realAction γ x ∈ D.cone :=
   D.arithGroup_preserves_cone γ hγ x hx
+
 @[simp] theorem realAction_mem_cone_iff (D : RationalCuspCone N V) {γ : N ≃ₗ[ℤ] N}
     (hγ : γ ∈ D.arithGroup) (x : V) : D.realAction γ x ∈ D.cone ↔ x ∈ D.cone :=
   ⟨fun hx ↦ by simpa [← realAction_symm] using D.realAction_mem_cone (D.arithGroup.inv_mem hγ) hx,
     D.realAction_mem_cone hγ⟩
+
 theorem realAction_mem_closure_cone_iff (D : RationalCuspCone N V) {γ : N ≃ₗ[ℤ] N}
     (hγ : γ ∈ D.arithGroup) (x : V) :
     D.realAction γ x ∈ closure (D.cone : Set V) ↔ x ∈ closure (D.cone : Set V) := by
@@ -411,28 +452,36 @@ theorem realAction_mem_closure_cone_iff (D : RationalCuspCone N V) {γ : N ≃�
       D.realAction_mem_cone (D.arithGroup.inv_mem hγ) hy, (D.realAction γ).apply_symm_apply y⟩
   change h x ∈ closure (D.cone : Set V) ↔ _; conv_lhs => rw [← himg, ← h.image_closure]
   exact h.injective.mem_set_image
+
 /-- The rational polyhedral closure `C^*(D)` attached to a `RationalCuspCone`. -/
 def rationalClosure (D : RationalCuspCone N V) : PointedCone ℝ V :=
   rationalPolyhedralClosure D.latticeMap D.cone
+
 theorem rationalClosure_def (D : RationalCuspCone N V) :
     D.rationalClosure = rationalPolyhedralClosure D.latticeMap D.cone :=
   PointedCone.ext fun _ ↦ .rfl
+
 theorem subset_rationalClosure (D : RationalCuspCone N V) : (D.cone : Set V) ⊆ D.rationalClosure :=
   subset_rationalPolyhedralClosure_of_isOpen D.isIntegralLattice D.isSelfAdjointOpen.isOpen
+
 theorem rationalClosure_subset_closure (D : RationalCuspCone N V) :
     (D.rationalClosure : Set V) ⊆ closure (D.cone : Set V) :=
   rationalPolyhedralClosure_subset_closure D.latticeMap D.isSelfAdjointOpen.nonempty
+
 theorem salient_rationalClosure (D : RationalCuspCone N V) :
     ((D.rationalClosure : PointedCone ℝ V) : ConvexCone ℝ V).Salient :=
   D.isSelfAdjointOpen.salient_rationalPolyhedralClosure D.latticeMap
+
 theorem coneRelInterior_rationalClosure_eq (D : RationalCuspCone N V) :
     coneRelInterior D.rationalClosure = (D.cone : Set V) :=
   D.isSelfAdjointOpen.coneRelInterior_rationalPolyhedralClosure_eq D.isIntegralLattice
+
 theorem realAction_mem_rationalSpanSet_iff (D : RationalCuspCone N V) (γ : N ≃ₗ[ℤ] N) (x : V) :
     D.realAction γ x ∈ rationalSpanSet D.latticeMap ↔ x ∈ rationalSpanSet D.latticeMap := by
   refine ⟨fun ⟨m, n, hm, hmn⟩ ↦ ⟨m, γ⁻¹ n, hm, ?_⟩, fun ⟨m, n, hm, hmn⟩ ↦ ⟨m, γ n, hm, ?_⟩⟩
   · apply (D.realAction γ).injective; rw [map_smul, hmn, realAction_apply_lattice]; simp
   · rw [← map_smul, hmn, realAction_apply_lattice]
+
 theorem map_rationalClosure_eq (D : RationalCuspCone N V) {γ : N ≃ₗ[ℤ] N}
     (hγ : γ ∈ D.arithGroup) :
     D.rationalClosure.map (D.realAction γ : V →ₗ[ℝ] V) = D.rationalClosure := by
@@ -445,6 +494,7 @@ theorem map_rationalClosure_eq (D : RationalCuspCone N V) {γ : N ≃ₗ[ℤ] N}
       (D.realAction γ).apply_symm_apply y⟩)
   rw [rationalClosure_def, rationalPolyhedralClosure_def, PointedCone.map, Submodule.map_span]
   exact congrArg (PointedCone.hull ℝ) hS
+
 theorem realAction_mem_rationalClosure_iff (D : RationalCuspCone N V) {γ : N ≃ₗ[ℤ] N}
     (hγ : γ ∈ D.arithGroup) (x : V) :
     D.realAction γ x ∈ D.rationalClosure ↔ x ∈ D.rationalClosure := by
@@ -453,6 +503,7 @@ theorem realAction_mem_rationalClosure_iff (D : RationalCuspCone N V) {γ : N �
       (D.realAction γ⁻¹ : V →ₗ[ℝ] V) := PointedCone.mem_map.2 ⟨D.realAction γ x, hx, rfl⟩
   rwa [D.map_rationalClosure_eq (D.arithGroup.inv_mem hγ), ← realAction_symm,
     (D.realAction γ).symm_apply_apply x] at hx'
+
 /-- Level-`ℓ` principal congruence subgroup `Γ_ℓ = {γ ∈ Γ | γ ≡ id (mod ℓ)}` in `D.arithGroup`. -/
 def principalCongruence (D : RationalCuspCone N V) (ℓ : ℕ) : Subgroup (N ≃ₗ[ℤ] N) where
   carrier := {γ ∈ D.arithGroup | ∀ n : N, ∃ m : N, γ n - n = (ℓ : ℤ) • m}
@@ -464,15 +515,19 @@ def principalCongruence (D : RationalCuspCone N V) (ℓ : ℕ) : Subgroup (N ≃
   inv_mem' := fun {γ} ⟨hγ, hγc⟩ ↦ ⟨D.arithGroup.inv_mem hγ, fun n ↦
     let ⟨m, hm⟩ := hγc (γ⁻¹ n)
     ⟨-m, by rw [show γ⁻¹ n - n = -(γ (γ⁻¹ n) - γ⁻¹ n) by simp, hm, smul_neg]⟩⟩
+
 @[simp] theorem mem_principalCongruence_iff (D : RationalCuspCone N V) (ℓ : ℕ) {γ : N ≃ₗ[ℤ] N} :
     γ ∈ D.principalCongruence ℓ ↔ γ ∈ D.arithGroup ∧ ∀ n : N, ∃ m : N, γ n - n = (ℓ : ℤ) • m :=
   Iff.rfl
+
 theorem principalCongruence_le (D : RationalCuspCone N V) (ℓ : ℕ) :
     D.principalCongruence ℓ ≤ D.arithGroup := fun _ h ↦ h.1
+
 theorem principalCongruence_anti (D : RationalCuspCone N V) {d ℓ : ℕ} (hd : d ∣ ℓ) :
     D.principalCongruence ℓ ≤ D.principalCongruence d := fun _ ⟨hγ, hcong⟩ ↦
   ⟨hγ, fun n ↦ let ⟨m, hm⟩ := hcong n; let ⟨k, hk⟩ := hd
     ⟨(k : ℤ) • m, by rw [hm, hk, Nat.cast_mul, smul_smul]⟩⟩
+
 private noncomputable def basisConjGL {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) : (N ≃ₗ[ℤ] N) →* Matrix.GeneralLinearGroup (Fin d) ℤ where
   toFun γ := ⟨LinearMap.toMatrix bN bN (γ : N →ₗ[ℤ] N),
@@ -488,13 +543,16 @@ private noncomputable def basisConjGL {d : ℕ}
     change LinearMap.toMatrix bN bN ((γ : N →ₗ[ℤ] N).comp (δ : N →ₗ[ℤ] N)) =
       LinearMap.toMatrix bN bN (γ : N →ₗ[ℤ] N) * LinearMap.toMatrix bN bN (δ : N →ₗ[ℤ] N)
     rw [LinearMap.toMatrix_comp bN bN bN])
+
 private lemma basisConjGL_injective {d : ℕ} (bN : Module.Basis (Fin d) ℤ N) :
     Function.Injective (basisConjGL (N := N) bN) := fun _ _ h ↦
   LinearEquiv.ext <| LinearMap.congr_fun <| (LinearMap.toMatrix bN bN).injective <|
     congrArg (fun g : Matrix.GeneralLinearGroup (Fin d) ℤ ↦ (g : Matrix (Fin d) (Fin d) ℤ)) h
+
 private lemma basisConjGL_entry {d : ℕ} (bN : Module.Basis (Fin d) ℤ N) (γ : N ≃ₗ[ℤ] N)
     (i j : Fin d) : ((basisConjGL bN γ : Matrix (Fin d) (Fin d) ℤ) i j) = bN.repr (γ (bN j)) i :=
   LinearMap.toMatrix_apply bN bN (γ : N →ₗ[ℤ] N) i j
+
 private lemma mem_principalCongruence_iff_mem_zmod (D : RationalCuspCone N V) {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (ℓ : ℕ) {γ : N ≃ₗ[ℤ] N} (hγ : γ ∈ D.arithGroup) :
     γ ∈ D.principalCongruence ℓ ↔
@@ -517,21 +575,25 @@ private lemma mem_principalCongruence_iff_mem_zmod (D : RationalCuspCone N V) {d
     refine ⟨∑ j : Fin d, bN.repr n j • mj j, ?_⟩; conv_lhs => rw [← bN.sum_repr n]
     simp only [map_sum, map_zsmul, ← Finset.sum_sub_distrib, ← smul_sub, hb, Finset.smul_sum,
       smul_comm (bN.repr n _ : ℤ) (ℓ : ℤ)]
+
 private noncomputable def congruenceQuotHom (D : RationalCuspCone N V) {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (ℓ : ℕ) :
     D.arithGroup →* Matrix.GeneralLinearGroup (Fin d) (ZMod ℓ) :=
   (Matrix.GeneralLinearGroup.map (Int.castRingHom (ZMod ℓ))).comp
     ((basisConjGL bN).comp D.arithGroup.subtype)
+
 private lemma ker_congruenceQuotHom (D : RationalCuspCone N V) {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (ℓ : ℕ) :
     (congruenceQuotHom D bN ℓ).ker = (D.principalCongruence ℓ).subgroupOf D.arithGroup := by
   ext ⟨γ, hγ⟩; simp only [MonoidHom.mem_ker, congruenceQuotHom, MonoidHom.comp_apply,
     Subgroup.coe_subtype, Subgroup.mem_subgroupOf, mem_principalCongruence_iff_mem_zmod D bN ℓ hγ,
     Matrix.GeneralLinearGroup.principalCongruenceSubgroupZMod_def]
+
 theorem normal_principalCongruence_subgroupOf (D : RationalCuspCone N V) (ℓ : ℕ) :
     ((D.principalCongruence ℓ).subgroupOf D.arithGroup).Normal :=
   let _ := D.isIntegralLattice.free; let _ := D.isIntegralLattice.finite
   ker_congruenceQuotHom D (Module.finBasis ℤ N) ℓ ▸ (congruenceQuotHom _ _ ℓ).normal_ker
+
 theorem finiteIndex_principalCongruence (D : RationalCuspCone N V) {ℓ : ℕ} (hℓ : 0 < ℓ) :
     ((D.principalCongruence ℓ).subgroupOf D.arithGroup).FiniteIndex :=
   let _ := D.isIntegralLattice.free; let _ := D.isIntegralLattice.finite
@@ -569,15 +631,19 @@ variable {ℬ : Type w} [PartialOrder ℬ] (S : CuspBoundaryPoset ℬ)
 /-- Real-linear embedding `V(F₁) →ₗ[ℝ] V(F₂)` induced by `S.faceEmbed h` for `F₁ ≤ F₂`. -/
 noncomputable def realFaceEmbed {F₁ F₂ : ℬ} (h : F₁ ≤ F₂) : S.space F₁ →ₗ[ℝ] S.space F₂ :=
   (S.datum F₁).isIntegralLattice.extend (S.datum F₂).latticeMap (S.faceEmbed h)
+
 @[simp] theorem realFaceEmbed_apply {F₁ F₂ : ℬ} (h : F₁ ≤ F₂) (n : S.lattice F₁) :
     S.realFaceEmbed h ((S.datum F₁).latticeMap n) = (S.datum F₂).latticeMap (S.faceEmbed h n) :=
   (S.datum F₁).isIntegralLattice.extend_apply (S.datum F₂).latticeMap (S.faceEmbed h) n
+
 theorem realFaceEmbed_refl (F : ℬ) : S.realFaceEmbed (le_refl F) = LinearMap.id := by
   rw [realFaceEmbed, S.faceEmbed_refl, (S.datum F).isIntegralLattice.extend_id]
+
 theorem realFaceEmbed_trans {F₁ F₂ F₃ : ℬ} (h₁₂ : F₁ ≤ F₂) (h₂₃ : F₂ ≤ F₃) :
     S.realFaceEmbed (h₁₂.trans h₂₃) = (S.realFaceEmbed h₂₃).comp (S.realFaceEmbed h₁₂) := by
   rw [realFaceEmbed, S.faceEmbed_trans]; exact ((S.datum F₁).isIntegralLattice.extend_comp
     (S.datum F₂).isIntegralLattice (S.faceEmbed h₁₂) (S.faceEmbed h₂₃)).symm
+
 theorem realFaceEmbed_injective {F₁ F₂ : ℬ} (h : F₁ ≤ F₂) :
     Function.Injective (S.realFaceEmbed h) := by
   let h₁ := (S.datum F₁).isIntegralLattice; let h₂ := (S.datum F₂).isIntegralLattice
@@ -595,6 +661,7 @@ theorem realFaceEmbed_injective {F₁ F₂ : ℬ} (h : F₁ ≤ F₂) :
         simpa [b₁V] using h₁.isBaseChange.basis_apply b₁ j, S.realFaceEmbed_apply]
   have hz := (linearIndependent_iff'.1 hliR) Finset.univ (fun j ↦ b₁V.repr x j) hsum
   rw [← b₁V.sum_repr x]; exact Finset.sum_eq_zero fun j hj ↦ by rw [hz j hj, zero_smul]
+
 theorem map_rationalClosure_isFaceOf {F₁ F₂ : ℬ} (h : F₁ ≤ F₂) :
     ((S.datum F₁).rationalClosure.map (S.realFaceEmbed h)).IsFaceOf
       (S.datum F₂).rationalClosure := S.faceEmbed_real_isFaceOf h
@@ -631,37 +698,48 @@ variable {D : RationalCuspCone N V} {Γ : Subgroup (N ≃ₗ[ℤ] N)}
 
 @[ext] theorem ext {fan₁ fan₂ : AdmissibleCuspFan D Γ} (h : fan₁.cones = fan₂.cones) :
     fan₁ = fan₂ := by cases fan₁; cases fan₂; simp only [mk.injEq]; exact h
+
 theorem isToricCone (fan : AdmissibleCuspFan D Γ) {σ : PointedCone ℝ V} (hσ : σ ∈ fan.cones) :
     TauCeti.Toric.IsToricCone D.latticeMap σ := fan.isAdmissible.isToricCone hσ
+
 theorem mem_of_isFaceOf (fan : AdmissibleCuspFan D Γ) {σ τ : PointedCone ℝ V}
     (hσ : σ ∈ fan.cones) (hτ : τ.IsFaceOf σ) : τ ∈ fan.cones :=
   fan.isAdmissible.mem_of_isFaceOf hσ hτ
+
 theorem inf_isFaceOf (fan : AdmissibleCuspFan D Γ) {σ τ : PointedCone ℝ V}
     (hσ : σ ∈ fan.cones) (hτ : τ ∈ fan.cones) : (σ ⊓ τ).IsFaceOf σ :=
   fan.isAdmissible.inf_isFaceOf hσ hτ
+
 theorem inf_mem (fan : AdmissibleCuspFan D Γ) {σ τ : PointedCone ℝ V} (hσ : σ ∈ fan.cones)
     (hτ : τ ∈ fan.cones) : σ ⊓ τ ∈ fan.cones := fan.mem_of_isFaceOf hσ (fan.inf_isFaceOf hσ hτ)
+
 theorem cover_eq (fan : AdmissibleCuspFan D Γ) :
     (⋃ σ ∈ fan.cones, (σ : Set V)) = (D.rationalClosure : Set V) := fan.isAdmissible.cover_eq
+
 theorem act_mem (fan : AdmissibleCuspFan D Γ) {γ : N ≃ₗ[ℤ] N} (hγ : γ ∈ Γ) {σ : PointedCone ℝ V}
     (hσ : σ ∈ fan.cones) : σ.map (D.realAction γ : V →ₗ[ℝ] V) ∈ fan.cones :=
   fan.isAdmissible.act_mem hγ hσ
+
 theorem cone_le_rationalClosure (fan : AdmissibleCuspFan D Γ) {σ : PointedCone ℝ V}
     (hσ : σ ∈ fan.cones) : σ ≤ D.rationalClosure := fun _ hx ↦ by
   rw [← SetLike.mem_coe, ← fan.cover_eq]; exact Set.mem_biUnion hσ hx
+
 theorem bot_mem (fan : AdmissibleCuspFan D Γ) : (⊥ : PointedCone ℝ V) ∈ fan.cones :=
   let ⟨_, hσ, _⟩ := Set.mem_iUnion₂.1 (fan.cover_eq ▸ SetLike.mem_coe.2 (zero_mem _))
   fan.mem_of_isFaceOf hσ (fan.isToricCone hσ).salient.bot_isFaceOf
+
 theorem cone_eq_dual_finset (fan : AdmissibleCuspFan D Γ) {σ : PointedCone ℝ V}
     (hσ : σ ∈ fan.cones) : ∃ S : Finset (Module.Dual ℝ V), ∀ x : V, x ∈ σ ↔ ∀ f ∈ S, 0 ≤ f x := by
   have _ := D.isIntegralLattice.finiteDimensional
   obtain ⟨K, ⟨S, hSK⟩, hK⟩ := ((fan.isToricCone hσ).fg.cone_dualFG).exists_fg_dual
   exact ⟨S, fun x ↦ by change x ∈ (σ : Set V) ↔ _; rw [← hK, ← hSK, PointedCone.dual_hull]; rfl⟩
+
 theorem face_exists_supporting_functional (fan : AdmissibleCuspFan D Γ) {σ τ : PointedCone ℝ V}
     (hσ : σ ∈ fan.cones) (hτ : τ.IsFaceOf σ) :
     ∃ f : Module.Dual ℝ V, (∀ x ∈ σ, 0 ≤ f x) ∧ ∀ x ∈ σ, f x = 0 ↔ x ∈ τ :=
   have _ := D.isIntegralLattice.finiteDimensional
   hτ.exists_nonneg_linear_zero_iff (fan.isToricCone hσ).fg
+
 theorem latticeCharacter_eq_zero_of_mem_cone (fan : AdmissibleCuspFan D Γ)
     {σ : PointedCone ℝ V} (hσ : σ ∈ fan.cones) (m : N →+ ℤ)
     (hm : ∀ n : N, D.latticeMap n ∈ σ → m n = 0) {y : V} (hy : y ∈ σ) :
@@ -671,6 +749,7 @@ theorem latticeCharacter_eq_zero_of_mem_cone (fan : AdmissibleCuspFan D Γ)
     rw [D.isIntegralLattice.realCharacter_apply,
       hm v (hs ▸ PointedCone.subset_hull ⟨v, hv, rfl⟩), Int.cast_zero])
     (by simp) (fun _ _ _ _ ha hb ↦ by simp [map_add, ha, hb]) (fun a _ _ ha ↦ by simp [ha]) hy
+
 theorem primitiveGenerator_realAction (fan : AdmissibleCuspFan D Γ) {γ : N ≃ₗ[ℤ] N}
     (hγ : γ ∈ Γ) {σ : PointedCone ℝ V} (hσ : σ ∈ fan.cones) (ρ : TauCeti.Toric.ToricRay σ) :
     γ (TauCeti.Toric.primitiveGenerator D.isIntegralLattice (fan.isToricCone hσ) ρ) =
@@ -678,11 +757,13 @@ theorem primitiveGenerator_realAction (fan : AdmissibleCuspFan D Γ) {γ : N ≃
         (fan.isToricCone (fan.act_mem hγ hσ)) (ρ.map (D.realAction γ)) :=
   TauCeti.Toric.primitiveGenerator_map_equiv (f := γ.toAddEquiv) (e := D.realAction γ)
     (fun n ↦ D.realAction_apply_lattice γ n) D.isIntegralLattice (fan.isToricCone hσ) ρ
+
 /-- Finite `TauCeti.Toric.Fan` generated by any finite subset `S ⊆ fan.cones`. -/
 noncomputable def toFiniteFan (fan : AdmissibleCuspFan D Γ) (S : Set (PointedCone ℝ V))
     (hS : S.Finite) (hSsub : S ⊆ fan.cones) : TauCeti.Toric.Fan D.latticeMap :=
   TauCeti.Toric.Fan.ofCones D.isIntegralLattice S hS (fun _ h ↦ fan.isToricCone (hSsub h))
     (fun _ _ h₁ h₂ ↦ fan.inf_isFaceOf (hSsub h₁) (hSsub h₂))
+
 theorem toFiniteFan_cones_subset (fan : AdmissibleCuspFan D Γ) (S : Set (PointedCone ℝ V))
     (hS : S.Finite) (hSsub : S ⊆ fan.cones) : (fan.toFiniteFan S hS hSsub).cones ⊆ fan.cones :=
   fun _ hτ ↦ let ⟨_, hσ, hface⟩ := (TauCeti.Toric.Fan.mem_ofCones_cones ..).1 hτ
@@ -718,6 +799,7 @@ def AdmissibleCuspFan.restrictFiniteIndex {D : RationalCuspCone N V}
     {Γ' Γ : Subgroup (N ≃ₗ[ℤ] N)} (hΓ : Γ' ≤ Γ) [(Γ'.subgroupOf Γ).FiniteIndex]
     (fan : AdmissibleCuspFan D Γ) : AdmissibleCuspFan D Γ' :=
   ⟨fan.cones, fan.isAdmissible.mono_finiteIndex hΓ⟩
+
 /-- Every `D.arithGroup`-admissible fan restricts to `D.principalCongruence ℓ` for `0 < ℓ`. -/
 def AdmissibleCuspFan.restrictPrincipalCongruence {D : RationalCuspCone N V}
     (fan : AdmissibleCuspFan D D.arithGroup) {ℓ : ℕ} (hℓ : 0 < ℓ) :
@@ -781,13 +863,16 @@ variable {N : Type u} {V : Type v} [AddCommGroup N]
 @[expose] noncomputable def latticeConeRealCone (D : RationalCuspCone N V) {d m : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (C : TauCeti.Toric.LatticeCone d m) : PointedCone ℝ V :=
   PointedCone.hull ℝ (Set.range fun r : Fin m ↦ D.latticeMap (bN.equivFun.symm (C.vec r)))
+
 theorem latticeConeRealCone_def (D : RationalCuspCone N V) {d m : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (C : TauCeti.Toric.LatticeCone d m) :
     latticeConeRealCone D bN C = PointedCone.hull ℝ
       (Set.range fun r : Fin m ↦ D.latticeMap (bN.equivFun.symm (C.vec r))) := rfl
+
 private noncomputable def realCoordEquiv (D : RationalCuspCone N V) {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) : (Fin d → ℝ) ≃ₗ[ℝ] V :=
   (D.isIntegralLattice.isBaseChange.basis bN).equivFun.symm
+
 private lemma realCoordEquiv_intVec (D : RationalCuspCone N V) {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) (v : Fin d → ℤ) :
     realCoordEquiv D bN (fun j ↦ (v j : ℝ)) = D.latticeMap (bN.equivFun.symm v) := by
@@ -821,6 +906,7 @@ theorem isToricCone_latticeConeRealCone (D : RationalCuspCone N V) {d m : ℕ}
   refine ⟨?_, hsal⟩; rw [latticeConeRealCone_def, show Set.range (fun r : Fin m ↦
     D.latticeMap (bN.equivFun.symm (C.vec r))) = D.latticeMap '' (S : Set N) by ext x; simp [S]]
   exact isLatticeRational_hull_image D.latticeMap S
+
 theorem isToricCone_latticeConeRealCone_of_isNondegenerate (D : RationalCuspCone N V) {d : ℕ}
     (bN : Module.Basis (Fin d) ℤ N) {C : LatticeCone d d} (hC : C.IsNondegenerate) :
     IsToricCone D.latticeMap (latticeConeRealCone D bN C) :=
@@ -913,25 +999,31 @@ variable {ℬ : Type w} [PartialOrder ℬ]
 /-- Open cusp cone `C(F')` embedded into `S.space F` via `S.realFaceEmbed h` for `F' ≤ F`. -/
 @[expose] noncomputable def embeddedCuspCone (S : CuspBoundaryPoset ℬ) {F' F : ℬ} (h : F' ≤ F) :
     ConvexCone ℝ (S.space F) := (S.datum F').cone.map (S.realFaceEmbed h)
+
 /-- Rational polyhedral closure `C^*(F')` embedded into `S.space F` for `F' ≤ F`. -/
 @[expose] noncomputable def embeddedRationalClosure (S : CuspBoundaryPoset ℬ) {F' F : ℬ}
     (h : F' ≤ F) : PointedCone ℝ (S.space F) :=
   (S.datum F').rationalClosure.map (S.realFaceEmbed h)
+
 @[simp] theorem mem_embeddedCuspCone_iff (S : CuspBoundaryPoset ℬ) {F' F : ℬ} (h : F' ≤ F)
     (x : S.space F) :
     x ∈ embeddedCuspCone S h ↔ ∃ u ∈ (S.datum F').cone, S.realFaceEmbed h u = x := Iff.rfl
+
 @[simp] theorem mem_embeddedRationalClosure_iff (S : CuspBoundaryPoset ℬ) {F' F : ℬ} (h : F' ≤ F)
     (x : S.space F) : x ∈ embeddedRationalClosure S h ↔
       ∃ u ∈ (S.datum F').rationalClosure, S.realFaceEmbed h u = x := PointedCone.mem_map
+
 theorem embeddedCuspCone_subset_embeddedRationalClosure (S : CuspBoundaryPoset ℬ) {F' F : ℬ}
     (h : F' ≤ F) : (embeddedCuspCone S h : Set (S.space F)) ⊆ embeddedRationalClosure S h :=
   fun _ ⟨u, hu, hux⟩ ↦ ⟨u, (S.datum F').subset_rationalClosure hu, hux⟩
+
 theorem embeddedRationalClosure_mono (S : CuspBoundaryPoset ℬ) {F₁ F₂ F : ℬ}
     (h₁₂ : F₁ ≤ F₂) (h₂ : F₂ ≤ F) :
     embeddedRationalClosure S (h₁₂.trans h₂) ≤ embeddedRationalClosure S h₂ := by
   rintro _ ⟨u, hu, rfl⟩
   exact ⟨S.realFaceEmbed h₁₂ u, (S.map_rationalClosure_isFaceOf h₁₂).le ⟨u, hu, rfl⟩,
     (LinearMap.congr_fun (S.realFaceEmbed_trans h₁₂ h₂) u).symm⟩
+
 theorem embeddedRationalClosure_subset_closure (S : CuspBoundaryPoset ℬ) {F' F : ℬ} (h : F' ≤ F) :
     (embeddedRationalClosure S h : Set (S.space F)) ⊆
       closure (embeddedCuspCone S h : Set (S.space F)) := by
@@ -954,6 +1046,7 @@ theorem cone_le_embeddedRationalClosure_of_relInterior_mem {F' F : ℬ} (hF' : F
     (by simpa [sub_add_cancel] using embeddedCuspCone_subset_embeddedRationalClosure S hF' hxC)
   simpa [smul_smul, inv_mul_cancel₀ ht.ne'] using
     (embeddedRationalClosure S hF').smul_mem (inv_pos.2 ht).le hmem.2
+
 theorem coneRelInterior_subset_embeddedCuspCone_of_mem {F' F : ℬ} (hF' : F' ≤ F)
     {σ : PointedCone ℝ (S.space F)} (hσ : σ ∈ (ℱ.fan F).cones)
     {x : S.space F} (hx : x ∈ coneRelInterior σ) (hxC : x ∈ embeddedCuspCone S hF') :
@@ -970,6 +1063,7 @@ theorem coneRelInterior_subset_embeddedCuspCone_of_mem {F' F : ℬ} (hF' : F' �
     (S.datum F').isSelfAdjointOpen.isOpen ((S.datum F').rationalClosure_subset_closure
       ((ℱ.fan F').cone_le_rationalClosure hσ₀ hsub))
     ((S.datum F').cone.smul_mem ht ((hinj (hx₀eq.trans hu_eq.symm)) ▸ hu)), rfl⟩
+
 theorem exists_unique_cuspStratum_of_cone {F : ℬ} {σ : PointedCone ℝ (S.space F)}
     (hσ : σ ∈ (ℱ.fan F).cones) (hne : σ ≠ ⊥) :
     ∃! F' : {F' : ℬ // F' ≤ F}, coneRelInterior σ ⊆ embeddedCuspCone S F'.2 := by
@@ -980,33 +1074,41 @@ theorem exists_unique_cuspStratum_of_cone {F : ℬ} {σ : PointedCone ℝ (S.spa
       ((ℱ.fan F).isToricCone hσ).salient hne (h0 ▸ hx)
   exact ⟨F', coneRelInterior_subset_embeddedCuspCone_of_mem S ℱ F'.2 hσ hx hF'x,
     fun G hG ↦ hF'uniq G (hG hx)⟩
+
 /-- Nonzero cones of `ℱ.fan F` ordered by face inclusion (`τ ≤ σ ↔ τ.cone.IsFaceOf σ.cone`). -/
 structure ToroidalBoundaryStratum (F : ℬ) where
   /-- Underlying nonzero toric cone in the fan at `F`. -/
   cone : PointedCone ℝ (S.space F)
   mem_cones : cone ∈ (ℱ.fan F).cones
   ne_bot : cone ≠ ⊥
+
 @[ext] theorem ToroidalBoundaryStratum.ext (F : ℬ) {τ σ : ToroidalBoundaryStratum S ℱ F}
     (h : τ.cone = σ.cone) : τ = σ := by cases τ; cases σ; congr
+
 instance instPartialOrderToroidalBoundaryStratum (F : ℬ) :
     PartialOrder (ToroidalBoundaryStratum S ℱ F) where
   le τ σ := τ.cone ≤ σ.cone; le_refl _ := le_rfl; le_trans _ _ _ := le_trans
   le_antisymm _ _ h₁ h₂ := ToroidalBoundaryStratum.ext S ℱ F (le_antisymm h₁ h₂)
+
 theorem toroidalBoundaryStratum_le_iff_isFaceOf (F : ℬ)
     (τ σ : ToroidalBoundaryStratum S ℱ F) : τ ≤ σ ↔ τ.cone.IsFaceOf σ.cone :=
   ⟨fun h ↦ by simpa [inf_eq_right.2 (show τ.cone ≤ σ.cone from h)] using
     (ℱ.fan F).inf_isFaceOf σ.mem_cones τ.mem_cones, fun h ↦ h.le⟩
+
 /-- Unique Baily–Borel boundary stratum `F' ≤ F` whose cusp cone contains `coneRelInterior σ`. -/
 noncomputable def strataMap (F : ℬ) (σ : ToroidalBoundaryStratum S ℱ F) : {F' : ℬ // F' ≤ F} :=
   Classical.choose (exists_unique_cuspStratum_of_cone S ℱ σ.mem_cones σ.ne_bot).exists
+
 theorem strataMap_subset_embeddedCuspCone (F : ℬ) (σ : ToroidalBoundaryStratum S ℱ F) :
     coneRelInterior σ.cone ⊆ embeddedCuspCone S (strataMap S ℱ F σ).2 :=
   Classical.choose_spec (exists_unique_cuspStratum_of_cone S ℱ σ.mem_cones σ.ne_bot).exists
+
 theorem strataMap_eq_iff (F : ℬ) (σ : ToroidalBoundaryStratum S ℱ F) (F' : {F' : ℬ // F' ≤ F}) :
     strataMap S ℱ F σ = F' ↔ coneRelInterior σ.cone ⊆ embeddedCuspCone S F'.2 :=
   ⟨fun h ↦ h ▸ strataMap_subset_embeddedCuspCone S ℱ F σ, fun h ↦
     (exists_unique_cuspStratum_of_cone S ℱ σ.mem_cones σ.ne_bot).unique
       (strataMap_subset_embeddedCuspCone S ℱ F σ) h⟩
+
 theorem strataMap_mono (F : ℬ) {τ σ : ToroidalBoundaryStratum S ℱ F} (hle : τ ≤ σ) :
     (strataMap S ℱ F τ).1 ≤ (strataMap S ℱ F σ).1 := by
   have _ := (S.datum F).isIntegralLattice.finiteDimensional
@@ -1023,9 +1125,11 @@ theorem strataMap_mono (F : ℬ) {τ σ : ToroidalBoundaryStratum S ℱ F} (hle 
       rw [S.realFaceEmbed_trans F''.2 (strataMap S ℱ F σ).2, LinearMap.comp_apply]
       exact (congrArg (S.realFaceEmbed (strataMap S ℱ F σ).2) hwu).trans hux⟩)
   rw [congrArg Subtype.val hτeq]; exact F''.2
+
 /-- Monotone incidence map from toroidal boundary strata at `F` to Baily–Borel strata `ℬ`. -/
 noncomputable def strataMapHom (F : ℬ) : ToroidalBoundaryStratum S ℱ F →o ℬ where
   toFun σ := (strataMap S ℱ F σ).1; monotone' _ _ h := strataMap_mono S ℱ F h
+
 /-- Normal-crossing incidence / minimal-boundary closure theorem for `ℱ.fan F`. -/
 theorem cuspIncidencePoset_minimalBoundary_closure (F : ℬ) :
     (∀ σ : ToroidalBoundaryStratum S ℱ F,
@@ -1057,6 +1161,7 @@ section ConcreteWitnesses
 def posHalfLineCone : ConvexCone ℝ ℝ where
   carrier := Set.Ioi (0 : ℝ); smul_mem' _ hc _ hx := by simpa [Set.mem_Ioi] using mul_pos hc hx
   add_mem' _ hx _ hy := add_pos hx hy
+
 theorem isSelfAdjointOpenCone_posHalfLine : IsSelfAdjointOpenCone posHalfLineCone :=
   ⟨isOpen_Ioi, ⟨1, zero_lt_one⟩, fun x ⟨h1, h2⟩ ↦ by
     simp only [Set.mem_singleton_iff]
@@ -1065,10 +1170,12 @@ theorem isSelfAdjointOpenCone_posHalfLine : IsSelfAdjointOpenCone posHalfLineCon
     fun y ↦ ⟨fun hy x hx hx0 ↦ mul_pos hy
       (lt_of_le_of_ne (by simpa [posHalfLineCone, closure_Ioi] using hx) hx0.symm),
       fun h ↦ by simpa [posHalfLineCone] using h 1 (subset_closure zero_lt_one) one_ne_zero⟩⟩
+
 /-- The open positive orthant `(0, ∞)^d` in `EuclideanSpace ℝ (Fin d)`. -/
 @[expose] def posOrthantCone (d : ℕ) : ConvexCone ℝ (EuclideanSpace ℝ (Fin d)) where
   carrier := {x | ∀ j : Fin d, 0 < x j}
   smul_mem' _ hc _ hx j := mul_pos hc (hx j); add_mem' _ hx _ hy j := add_pos (hx j) (hy j)
+
 theorem closure_posOrthantCone_eq (d : ℕ) :
     closure (posOrthantCone d : Set (EuclideanSpace ℝ (Fin d))) = {x | ∀ j : Fin d, 0 ≤ x j} :=
   Set.Subset.antisymm (closure_minimal (fun _ hx j ↦ (hx j).le) (by
@@ -1080,6 +1187,7 @@ theorem closure_posOrthantCone_eq (d : ℕ) :
         ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const
           (WithLp.toLp 2 (fun _ ↦ (1 : ℝ))))) (Filter.Eventually.of_forall fun n j ↦ by
       dsimp; simpa using add_pos_of_nonneg_of_pos (hx j) (by positivity : (0 : ℝ) < 1 / (n + 1)))
+
 theorem isSelfAdjointOpenCone_posOrthant (d : ℕ) : IsSelfAdjointOpenCone (posOrthantCone d) := by
   refine ⟨?_, ⟨WithLp.toLp 2 (fun _ ↦ 1), fun _ ↦ zero_lt_one⟩, fun x ⟨h1, h2⟩ ↦ ?_,
     fun y ↦ ⟨fun hy x hx hx0 ↦ ?_, fun h j ↦ ?_⟩⟩
@@ -1099,23 +1207,28 @@ theorem isSelfAdjointOpenCone_posOrthant (d : ℕ) : IsSelfAdjointOpenCone (posO
       change 0 ≤ (Pi.single j (1 : ℝ) : Fin d → ℝ) i; by_cases hij : i = j <;> simp [hij]
     have hyj := h e he fun h0 ↦ by have h' := congrFun (congrArg WithLp.ofLp h0) j; simp [e] at h'
     rw [PiLp.inner_apply] at hyj; simpa [e, Pi.single_apply] using hyj
+
 /-- Standard integral lattice map `(Fin d → ℤ) →+ EuclideanSpace ℝ (Fin d)`. -/
 @[expose] def posOrthantLatticeMap (d : ℕ) : (Fin d → ℤ) →+ EuclideanSpace ℝ (Fin d) where
   toFun v := WithLp.toLp 2 (fun j ↦ (v j : ℝ))
   map_zero' := (by ext j; simp); map_add' _ _ := (by ext j; simp)
+
 private lemma posOrthantLatticeMap_basis (d : ℕ) (j : Fin d) :
     posOrthantLatticeMap d (Pi.basisFun ℤ (Fin d) j) = EuclideanSpace.basisFun (Fin d) ℝ j := by
   ext i; simp [posOrthantLatticeMap, EuclideanSpace.basisFun_apply, EuclideanSpace.single,
     PiLp.single_apply, Pi.single_apply]
+
 theorem isIntegralLattice_posOrthantLatticeMap (d : ℕ) :
     TauCeti.Toric.IsIntegralLattice (posOrthantLatticeMap d) :=
   TauCeti.Toric.isIntegralLattice_of_basis (Pi.basisFun ℤ (Fin d))
     (EuclideanSpace.basisFun (Fin d) ℝ).toBasis (posOrthantLatticeMap_basis d)
+
 /-- Coordinate-swap automorphism on `Fin 2 → ℤ` generating the order-2 arithmetic group. -/
 def orthantSwapAut : (Fin 2 → ℤ) ≃ₗ[ℤ] (Fin 2 → ℤ) where
   toFun v j := v (Equiv.swap 0 1 j); invFun v j := v (Equiv.swap 0 1 j)
   left_inv v := (by ext j; simp); right_inv v := (by ext j; simp)
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Order-2 coordinate-swap subgroup of `Aut_ℤ(ℤ²)`. -/
 def orthantSwapGroup : Subgroup ((Fin 2 → ℤ) ≃ₗ[ℤ] (Fin 2 → ℤ)) where
   carrier := {γ | γ = 1 ∨ γ = orthantSwapAut}; one_mem' := Or.inl rfl
@@ -1123,6 +1236,7 @@ def orthantSwapGroup : Subgroup ((Fin 2 → ℤ) ≃ₗ[ℤ] (Fin 2 → ℤ)) wh
     [exact Or.inl (mul_one 1); exact Or.inr (one_mul _); exact Or.inr (mul_one _);
       exact Or.inl (LinearEquiv.ext fun v ↦ funext fun j ↦ by simp [orthantSwapAut])]
   inv_mem' := by rintro a (rfl | rfl) <;> [exact Or.inl inv_one; exact Or.inr rfl]
+
 /-- Concrete `RationalCuspCone` witness on `(0, ∞)^2` with coordinate-swap group. -/
 noncomputable def orthantSwapCuspCone :
     RationalCuspCone (Fin 2 → ℤ) (EuclideanSpace ℝ (Fin 2)) where

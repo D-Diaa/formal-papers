@@ -203,10 +203,13 @@ theorem ext_tmul {σ τ : TwoCocycle R K} (h : ∀ x y : K, σ (x ⊗ₜ[R] y) =
   ext fun t ↦ LinearMap.congr_fun (TensorProduct.ext' h) t
 
 @[simp, grind =] theorem coe_toLinearMap (σ : TwoCocycle R K) : ⇑σ.toLinearMap = σ := rfl
+
 @[simp, grind =] theorem toLinearMap_apply (σ : TwoCocycle R K) (t : K ⊗[R] K) :
     σ.toLinearMap t = σ t := rfl
+
 @[simp, grind =] theorem one_left_apply (σ : TwoCocycle R K) (x : K) :
     σ (1 ⊗ₜ[R] x) = Coalgebra.counit (R := R) x := σ.one_left x
+
 @[simp, grind =] theorem one_right_apply (σ : TwoCocycle R K) (x : K) :
     σ (x ⊗ₜ[R] 1) = Coalgebra.counit (R := R) x := σ.one_right x
 
@@ -315,9 +318,12 @@ private noncomputable def projN : (K ⊗[R] K) ⊗[R] K →ₗc[R] K ⊗[R] K :=
 
 private lemma projL_tmul (a b c : K) :
     projL R K ((a ⊗ₜ[R] b) ⊗ₜ[R] c) = Coalgebra.counit (R := R) c • (a ⊗ₜ[R] b) := rfl
+
 private lemma projM_tmul (a b c : K) : projM R K ((a ⊗ₜ[R] b) ⊗ₜ[R] c) = (a * b) ⊗ₜ[R] c := rfl
+
 private lemma projR_tmul (a b c : K) :
     projR R K ((a ⊗ₜ[R] b) ⊗ₜ[R] c) = Coalgebra.counit (R := R) a • (b ⊗ₜ[R] c) := rfl
+
 private lemma projN_tmul (a b c : K) : projN R K ((a ⊗ₜ[R] b) ⊗ₜ[R] c) = a ⊗ₜ[R] (b * c) := rfl
 
 private lemma convPrecomp_twoCocycleLHS (σ : K ⊗[R] K →ₗ[R] R) :
@@ -688,16 +694,23 @@ def equiv (σ : TwoCocycle R K) : CocycleDeform σ ≃ K :=
   ⟨ofDeform, toDeform, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem equiv_apply (x : CocycleDeform σ) : equiv σ x = x.ofDeform := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : K) : (equiv σ).symm x = toDeform x := rfl
+
 @[simp] theorem ofDeform_toDeform (x : K) : (toDeform (σ := σ) x).ofDeform = x := rfl
+
 @[simp] theorem toDeform_ofDeform (x : CocycleDeform σ) : toDeform x.ofDeform = x := rfl
+
 @[simp, grind =] theorem ofDeform_inj {x y : CocycleDeform σ} : x.ofDeform = y.ofDeform ↔ x = y :=
   (equiv σ).injective.eq_iff
 
 instance instNontrivial [Nontrivial K] : Nontrivial (CocycleDeform σ) := (equiv σ).nontrivial
+
 instance instSubsingleton [Subsingleton K] : Subsingleton (CocycleDeform σ) :=
   (equiv σ).subsingleton
+
 instance instUnique [Unique K] : Unique (CocycleDeform σ) := (equiv σ).unique
+
 instance instDecidableEq [DecidableEq K] : DecidableEq (CocycleDeform σ) := (equiv σ).decidableEq
 
 /-- Unchanged `AddCommMonoid` structure on `CocycleDeform σ`. -/
@@ -717,13 +730,18 @@ instance instModule : Module R (CocycleDeform σ) where
   add_smul r s x := ext (add_smul r s x.ofDeform); zero_smul x := ext (zero_smul R x.ofDeform)
 
 @[simp, grind =] theorem toDeform_zero : toDeform (σ := σ) 0 = 0 := rfl
+
 @[simp, grind =] theorem ofDeform_zero : (0 : CocycleDeform σ).ofDeform = 0 := rfl
+
 @[simp, grind =] theorem toDeform_add (a b : K) :
     toDeform (σ := σ) (a + b) = toDeform a + toDeform b := rfl
+
 @[simp, grind =] theorem ofDeform_add (a b : CocycleDeform σ) :
     (a + b).ofDeform = a.ofDeform + b.ofDeform := rfl
+
 @[simp, grind =] theorem toDeform_smul (r : R) (a : K) :
     toDeform (σ := σ) (r • a) = r • toDeform a := rfl
+
 @[simp, grind =] theorem ofDeform_smul (r : R) (a : CocycleDeform σ) :
     (r • a).ofDeform = r • a.ofDeform := rfl
 
@@ -741,6 +759,7 @@ def linearEquiv (σ : TwoCocycle R K) : CocycleDeform σ ≃ₗ[R] K :=
 
 @[simp, grind =] theorem linearEquiv_apply (x : CocycleDeform σ) :
     linearEquiv σ x = x.ofDeform := rfl
+
 @[simp, grind =] theorem linearEquiv_symm_apply (x : K) :
     (linearEquiv σ).symm x = toDeform x := rfl
 
@@ -770,10 +789,13 @@ noncomputable instance instCoalgebra : Coalgebra R (CocycleDeform σ) :=
 
 @[simp, grind =] theorem coalgEquiv_apply (x : CocycleDeform σ) :
     coalgEquiv σ x = x.ofDeform := rfl
+
 @[simp, grind =] theorem coalgEquiv_symm_apply (x : K) :
     (coalgEquiv σ).symm x = toDeform x := rfl
+
 @[simp, grind =] theorem counit_toDeform (x : K) :
     Coalgebra.counit (R := R) (toDeform (σ := σ) x) = Coalgebra.counit (R := R) x := rfl
+
 @[simp, grind =] theorem counit_eq (x : CocycleDeform σ) :
     Coalgebra.counit (R := R) x = Coalgebra.counit (R := R) x.ofDeform := rfl
 
@@ -1129,7 +1151,9 @@ noncomputable instance instSemiring : Semiring (CocycleDeform σ) where
     rw [TensorProduct.add_tmul, map_add]; rfl)
 
 @[simp, grind =] theorem toDeform_one : toDeform (σ := σ) 1 = 1 := rfl
+
 @[simp, grind =] theorem ofDeform_one : (1 : CocycleDeform σ).ofDeform = 1 := rfl
+
 @[simp, grind =] theorem ofDeform_mul (a b : CocycleDeform σ) :
     (a * b).ofDeform = deformedMulMap σ (a.ofDeform ⊗ₜ[R] b.ofDeform) := rfl
 
@@ -1221,6 +1245,7 @@ noncomputable instance instRing : Ring (CocycleDeform σ) where
   __ := instAddCommGroup
 
 @[simp, grind =] theorem ofDeform_neg (a : CocycleDeform σ) : (-a).ofDeform = -a.ofDeform := rfl
+
 @[simp, grind =] theorem ofDeform_sub (a b : CocycleDeform σ) :
     (a - b).ofDeform = a.ofDeform - b.ofDeform := rfl
 
@@ -1304,6 +1329,7 @@ noncomputable def invCocycle (σ : TwoCocycle R K) : TwoCocycle R (CocycleDeform
 
 @[simp, grind =] theorem invCocycle_tmul (σ : TwoCocycle R K) (x y : CocycleDeform σ) :
     σ.invCocycle (x ⊗ₜ[R] y) = σ.inv (x.ofDeform ⊗ₜ[R] y.ofDeform) := rfl
+
 @[simp, grind =] theorem invCocycle_inv_tmul (σ : TwoCocycle R K) (x y : CocycleDeform σ) :
     σ.invCocycle.inv (x ⊗ₜ[R] y) = σ (x.ofDeform ⊗ₜ[R] y.ofDeform) := rfl
 
@@ -1373,6 +1399,7 @@ noncomputable def invCocycleBialgEquiv (σ : TwoCocycle R K) :
 
 @[simp, grind =] theorem invCocycleBialgEquiv_apply (σ : TwoCocycle R K)
     (x : CocycleDeform σ.invCocycle) : invCocycleBialgEquiv σ x = x.ofDeform.ofDeform := rfl
+
 @[simp, grind =] theorem invCocycleBialgEquiv_symm_apply (σ : TwoCocycle R K) (x : K) :
     (invCocycleBialgEquiv σ).symm x = toDeform (toDeform x) := rfl
 

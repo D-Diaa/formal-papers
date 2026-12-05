@@ -103,23 +103,30 @@ theorem satisfiesStrongWolfe_iff (φ : ℝ → ℝ) (c₁ c₂ α : ℝ) :
 variable {φ ψ : ℝ → ℝ} {c₁ c₂ α d₀ dα : ℝ}
 
 theorem SatisfiesArmijo.pos (h : SatisfiesArmijo φ c₁ α) : 0 < α := h.1
+
 theorem SatisfiesArmijo.le (h : SatisfiesArmijo φ c₁ α) : φ α ≤ φ 0 + c₁ * α * deriv φ 0 := h.2
 
 /-- Weak Wolfe implies the Armijo sufficient-decrease condition. -/
 theorem SatisfiesWeakWolfe.satisfiesArmijo (h : SatisfiesWeakWolfe φ c₁ c₂ α) :
     SatisfiesArmijo φ c₁ α := h.1
+
 theorem SatisfiesWeakWolfe.pos (h : SatisfiesWeakWolfe φ c₁ c₂ α) : 0 < α := h.1.1
+
 theorem SatisfiesWeakWolfe.armijo_le (h : SatisfiesWeakWolfe φ c₁ c₂ α) :
     φ α ≤ φ 0 + c₁ * α * deriv φ 0 := h.1.2
+
 theorem SatisfiesWeakWolfe.curvature_le (h : SatisfiesWeakWolfe φ c₁ c₂ α) :
     c₂ * deriv φ 0 ≤ deriv φ α := h.2
 
 /-- Strong Wolfe implies the Armijo sufficient-decrease condition. -/
 theorem SatisfiesStrongWolfe.satisfiesArmijo (h : SatisfiesStrongWolfe φ c₁ c₂ α) :
     SatisfiesArmijo φ c₁ α := h.1
+
 theorem SatisfiesStrongWolfe.pos (h : SatisfiesStrongWolfe φ c₁ c₂ α) : 0 < α := h.1.1
+
 theorem SatisfiesStrongWolfe.armijo_le (h : SatisfiesStrongWolfe φ c₁ c₂ α) :
     φ α ≤ φ 0 + c₁ * α * deriv φ 0 := h.1.2
+
 theorem SatisfiesStrongWolfe.abs_deriv_le (h : SatisfiesStrongWolfe φ c₁ c₂ α) :
     |deriv φ α| ≤ c₂ * |deriv φ 0| := h.2
 

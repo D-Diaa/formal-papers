@@ -201,7 +201,9 @@ lemma isProbabilityWeights_def (q : ι → ℝ) :
 lemma isProbabilityWeights_iff : IsProbabilityWeights q ↔ (∀ j, 0 < q j) ∧ ∑ j, q j = 1 := Iff.rfl
 
 lemma IsProbabilityWeights.pos (hq : IsProbabilityWeights q) (j : ι) : 0 < q j := hq.1 j
+
 lemma IsProbabilityWeights.nonneg (hq : IsProbabilityWeights q) (j : ι) : 0 ≤ q j := (hq.pos j).le
+
 lemma IsProbabilityWeights.sum_eq_one (hq : IsProbabilityWeights q) : ∑ j, q j = 1 := hq.2
 
 /-- Every probability weight $q_j$ is at most $1$. -/
@@ -1102,14 +1104,20 @@ section RealWitnesses
 
 /-- Binary contraction weight vector $a = (1/4, 1/4)$ on $\mathrm{Fin}\,2$ with sum $1/2 < 1$. -/
 noncomputable def quarterBinaryWeights : Fin 2 → ℝ := ![1 / 4, 1 / 4]
+
 lemma quarterBinaryWeights_def : quarterBinaryWeights = ![1 / 4, 1 / 4] := rfl
+
 @[simp, grind =] lemma quarterBinaryWeights_zero : quarterBinaryWeights 0 = 1 / 4 := rfl
+
 @[simp, grind =] lemma quarterBinaryWeights_one : quarterBinaryWeights 1 = 1 / 4 := rfl
 
 /-- Uniform binary probability weight vector $q = (1/2, 1/2)$ on $\mathrm{Fin}\,2$. -/
 noncomputable def uniformBinaryProbWeights : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+
 lemma uniformBinaryProbWeights_def : uniformBinaryProbWeights = ![1 / 2, 1 / 2] := rfl
+
 @[simp, grind =] lemma uniformBinaryProbWeights_zero : uniformBinaryProbWeights 0 = 1 / 2 := rfl
+
 @[simp, grind =] lemma uniformBinaryProbWeights_one : uniformBinaryProbWeights 1 = 1 / 2 := rfl
 
 /-- Positive witness: `Dynamics.halfBinaryGIFS` ($\phi_0(x) = (x_0 + x_1)/4$,

@@ -84,8 +84,10 @@ abbrev HistWord (M : MicroCompiled tm) := List (Fin (histSymCount M))
 
 /-- Positivity of `histSymCount M`. -/
 lemma histSymCount_pos (M : MicroCompiled tm) : 0 < histSymCount M := by simp [histSymCount]
+
 lemma histBlockLen_pos (M : MicroCompiled tm) (B : ℕ) : 0 < histBlockLen M B := by
   simp [histBlockLen]
+
 lemma histStateMod_pos (M : MicroCompiled tm) (B : ℕ) : 0 < histStateMod M B := by
   simp [histStateMod]
 
@@ -714,19 +716,24 @@ def runCode2 (M : MicroCompiled tm) (B idx : ℕ) :
 
 @[simp] lemma runCode0_nil (M : MicroCompiled tm) (x : List Bool) (B pos : ℕ) (c : Fin 6) :
     runCode0 e₁ e₂ M x B pos c [] = (pos, c) := rfl
+
 @[simp] lemma runCode0_cons (M : MicroCompiled tm) (x : List Bool) (B pos : ℕ) (c : Fin 6)
     (a : Fin (histSymCount M)) (w : HistWord M) :
     runCode0 e₁ e₂ M x B pos c (a :: w) =
       let r := stepCode0 e₁ e₂ M x B pos c (decodeHistToken M a)
       runCode0 e₁ e₂ M x B r.1 r.2 w := rfl
+
 @[simp] lemma runCode1_nil (M : MicroCompiled tm) (B pos : ℕ) (c : HistCode1 M) :
     runCode1 M B pos c [] = (pos, c) := rfl
+
 @[simp] lemma runCode1_cons (M : MicroCompiled tm) (B pos : ℕ) (c : HistCode1 M)
     (a : Fin (histSymCount M)) (w : HistWord M) :
     runCode1 M B pos c (a :: w) =
       let r := stepCode1 M B pos c (decodeHistToken M a); runCode1 M B r.1 r.2 w := rfl
+
 @[simp] lemma runCode2_nil (M : MicroCompiled tm) (B idx pos : ℕ) (c : HistCode2 M) :
     runCode2 M B idx pos c [] = (pos, c) := rfl
+
 @[simp] lemma runCode2_cons (M : MicroCompiled tm) (B idx pos : ℕ) (c : HistCode2 M)
     (a : Fin (histSymCount M)) (w : HistWord M) :
     runCode2 M B idx pos c (a :: w) =

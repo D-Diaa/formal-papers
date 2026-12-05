@@ -567,6 +567,7 @@ theorem IsProjectiveSigma.exists_uniformization_of_forall_exists
 /-- Every $\boldsymbol{\Sigma}^1_1$ subset of `InfSubNat` is completely Ramsey. -/
 theorem IsProjectiveSigma.isCompletelyRamsey {A : Set InfSubNat} (hA : IsProjectiveSigma 1 A) :
     IsCompletelyRamsey A := hA.analyticSet.isCompletelyRamsey
+
 /-- Every $\boldsymbol{\Pi}^1_1$ subset of `InfSubNat` is completely Ramsey. -/
 theorem IsProjectivePi.isCompletelyRamsey {A : Set InfSubNat} (hA : IsProjectivePi 1 A) :
     IsCompletelyRamsey A :=
@@ -614,6 +615,7 @@ theorem ellentuckSet_subset_of_mem {t : Finset ℕ} {A B : InfSubNat}
 /-- Every basic Mathias–Ellentuck set `ellentuckSet t A` is nonempty as a subtype. -/
 instance instNonemptyEllentuckSet (t : Finset ℕ) (A : InfSubNat) :
     Nonempty (ellentuckSet t A) := (ellentuckSet_nonempty t A).to_subtype
+
 /-- Every basic Mathias–Ellentuck set `ellentuckSet t A` is a Polish subspace of `InfSubNat`. -/
 instance instPolishSpaceEllentuckSet (t : Finset ℕ) (A : InfSubNat) :
     PolishSpace (ellentuckSet t A) := (isClosed_ellentuckSet t A).polishSpace
@@ -752,8 +754,10 @@ section BenchmarkWitnesses
 /-- Closed relation `{(x, α) ∈ (ℕ → ℕ) × (ℕ → ℕ) | x 0 = 0 ∧ x 1 ≤ α 0}` on Baire space. -/
 def thresholdRelation : Set ((ℕ → ℕ) × (ℕ → ℕ)) :=
   {p : (ℕ → ℕ) × (ℕ → ℕ) | p.1 0 = 0 ∧ p.1 1 ≤ p.2 0}
+
 lemma thresholdRelation_def :
     thresholdRelation = {p : (ℕ → ℕ) × (ℕ → ℕ) | p.1 0 = 0 ∧ p.1 1 ≤ p.2 0} := rfl
+
 @[simp, grind =] lemma mem_thresholdRelation_iff {p : (ℕ → ℕ) × (ℕ → ℕ)} :
     p ∈ thresholdRelation ↔ p.1 0 = 0 ∧ p.1 1 ≤ p.2 0 := Iff.rfl
 
@@ -789,6 +793,7 @@ theorem baireLeftmostSelector_thresholdRelation_of_ne_zero {x : ℕ → ℕ} (hx
 /-- Indicator map taking `infSubCube InfSubNat.evens` to `univ` and its complement to `Ici 1`. -/
 noncomputable def evensCubeIndicator (X : InfSubNat) : InfSubNat := by
   classical exact if X ∈ infSubCube InfSubNat.evens then InfSubNat.univ else InfSubNat.Ici 1
+
 lemma evensCubeIndicator_def (X : InfSubNat) : evensCubeIndicator X = (by
   classical exact if X ∈ infSubCube InfSubNat.evens then InfSubNat.univ else InfSubNat.Ici 1) := rfl
 
@@ -835,6 +840,7 @@ theorem not_measurableSet_sigmaAlgebraGeneratedByProjectiveSigma_one_shiftTailPa
 /-- Two-valued indicator map on `InfSubNat` determined by `shiftTailParityColor`. -/
 noncomputable def shiftTailParityIndicator (X : InfSubNat) : InfSubNat :=
   if shiftTailParityColor X then InfSubNat.univ else InfSubNat.Ici 1
+
 lemma shiftTailParityIndicator_def (X : InfSubNat) : shiftTailParityIndicator X =
   if shiftTailParityColor X then InfSubNat.univ else InfSubNat.Ici 1 := rfl
 

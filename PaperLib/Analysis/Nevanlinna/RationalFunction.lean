@@ -163,8 +163,11 @@ theorem evalRatFunc_def (r : RatFunc ℂ) (z : ℂ) :
     evalRatFunc r z = r.num.eval z / r.denom.eval z := by rfl
 
 @[simp] theorem evalRatFunc_zero (z : ℂ) : evalRatFunc 0 z = 0 := by simp [evalRatFunc]
+
 @[simp] theorem evalRatFunc_one (z : ℂ) : evalRatFunc 1 z = 1 := by simp [evalRatFunc]
+
 @[simp] theorem evalRatFunc_C (c z : ℂ) : evalRatFunc (RatFunc.C c) z = c := by simp [evalRatFunc]
+
 @[simp] theorem evalRatFunc_X (z : ℂ) : evalRatFunc RatFunc.X z = z := by simp [evalRatFunc]
 
 /-- Evaluation of a polynomial embedded in `RatFunc ℂ` agrees pointwise with `Polynomial.eval`. -/
@@ -463,10 +466,13 @@ theorem evalRatPoly_def (P : Polynomial (RatFunc ℂ)) (f : ℂ → ℂ) (z : �
 
 @[simp] theorem evalRatPoly_zero (f : ℂ → ℂ) (z : ℂ) : evalRatPoly 0 f z = 0 := by
   simp [evalRatPoly]
+
 @[simp] theorem evalRatPoly_one (f : ℂ → ℂ) (z : ℂ) : evalRatPoly 1 f z = 1 := by
   rw [evalRatPoly, ← C_1, sum_C_index (by simp)]; simp
+
 @[simp] theorem evalRatPoly_C (c : RatFunc ℂ) (f : ℂ → ℂ) (z : ℂ) :
     evalRatPoly (C c) f z = evalRatFunc c z := by rw [evalRatPoly, sum_C_index (by simp)]; simp
+
 @[simp] theorem evalRatPoly_X (f : ℂ → ℂ) (z : ℂ) : evalRatPoly X f z = f z := by
   rw [evalRatPoly, X, sum_monomial_index _ _ (by simp)]; simp
 

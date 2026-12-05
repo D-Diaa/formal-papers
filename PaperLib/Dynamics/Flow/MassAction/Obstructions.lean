@@ -213,8 +213,10 @@ variable (N : ReactionNetwork n m)
 /-- Active reactions on a species face `S : Finset (Fin n)`. -/
 @[expose] def activeReactions (S : Finset (Fin n)) : Finset (Fin m) :=
   Finset.univ.filter fun j ↦ ∀ i ∉ S, N.source j i = 0
+
 theorem activeReactions_def (S : Finset (Fin n)) :
     N.activeReactions S = Finset.univ.filter fun j ↦ ∀ i ∉ S, N.source j i = 0 := rfl
+
 theorem mem_activeReactions_iff (S : Finset (Fin n)) (j : Fin m) :
     j ∈ N.activeReactions S ↔ ∀ i ∉ S, N.source j i = 0 := by simp [activeReactions_def]
 
@@ -223,14 +225,17 @@ theorem mem_activeReactions_iff (S : Finset (Fin n)) (j : Fin m) :
     ReactionNetwork S.card (N.activeReactions S).card where
   source j' i' := N.source ((N.activeReactions S).orderEmbOfFin rfl j') (S.orderEmbOfFin rfl i')
   target j' i' := N.target ((N.activeReactions S).orderEmbOfFin rfl j') (S.orderEmbOfFin rfl i')
+
 @[simp] theorem restrictToFace_source (S : Finset (Fin n))
     (j' : Fin (N.activeReactions S).card) (i' : Fin S.card) :
     (N.restrictToFace S).source j' i' =
       N.source ((N.activeReactions S).orderEmbOfFin rfl j') (S.orderEmbOfFin rfl i') := rfl
+
 @[simp] theorem restrictToFace_target (S : Finset (Fin n))
     (j' : Fin (N.activeReactions S).card) (i' : Fin S.card) :
     (N.restrictToFace S).target j' i' =
       N.target ((N.activeReactions S).orderEmbOfFin rfl j') (S.orderEmbOfFin rfl i') := rfl
+
 @[simp] theorem restrictToFace_stoichMatrix (S : Finset (Fin n)) :
     (N.restrictToFace S).stoichMatrix =
       N.stoichMatrix.submatrix (S.orderEmbOfFin rfl) ((N.activeReactions S).orderEmbOfFin rfl) := by
@@ -263,21 +268,27 @@ theorem restrictToFace_isSourceMolecularityLe (S : Finset (Fin n)) {d : ℕ}
     (h : N.IsSourceMolecularityLe d) : (N.restrictToFace S).IsSourceMolecularityLe d :=
   fun j' ↦ (sum_comp_emb_le (S.orderEmbOfFin rfl).toEmbedding
     (N.source ((N.activeReactions S).orderEmbOfFin rfl j'))).trans (h _)
+
 theorem restrictToFace_isTargetMolecularityLe (S : Finset (Fin n)) {d : ℕ}
     (h : N.IsTargetMolecularityLe d) : (N.restrictToFace S).IsTargetMolecularityLe d :=
   fun j' ↦ (sum_comp_emb_le (S.orderEmbOfFin rfl).toEmbedding
     (N.target ((N.activeReactions S).orderEmbOfFin rfl j'))).trans (h _)
+
 theorem restrictToFace_isQuadratic (S : Finset (Fin n)) (h : N.IsQuadratic) :
     (N.restrictToFace S).IsQuadratic := N.restrictToFace_isSourceMolecularityLe S h
+
 theorem restrictToFace_isBimolecular (S : Finset (Fin n)) (h : N.IsBimolecular) :
     (N.restrictToFace S).IsBimolecular :=
   ⟨N.restrictToFace_isSourceMolecularityLe S h.1, N.restrictToFace_isTargetMolecularityLe S h.2⟩
+
 theorem restrictToFace_isTrimolecular (S : Finset (Fin n)) (h : N.IsTrimolecular) :
     (N.restrictToFace S).IsTrimolecular :=
   ⟨N.restrictToFace_isSourceMolecularityLe S h.1, N.restrictToFace_isTargetMolecularityLe S h.2⟩
+
 theorem restrictToFace_isTetramolecular (S : Finset (Fin n)) (h : N.IsTetramolecular) :
     (N.restrictToFace S).IsTetramolecular :=
   ⟨N.restrictToFace_isSourceMolecularityLe S h.1, N.restrictToFace_isTargetMolecularityLe S h.2⟩
+
 theorem restrictToFace_source_proportional (S : Finset (Fin n))
     {j₁ j₂ : Fin (N.activeReactions S).card} {c : ℕ}
     (h : ∀ i, N.source ((N.activeReactions S).orderEmbOfFin rfl j₁) i =
@@ -564,8 +575,10 @@ variable {n m : ℕ}
 /-- Two-by-two minor `M k₁ p * M k₂ q - M k₁ q * M k₂ p`. -/
 @[expose] def minor2 (M : Matrix (Fin n) (Fin m) ℝ) (k₁ k₂ : Fin n) (p q : Fin m) : ℝ :=
   M k₁ p * M k₂ q - M k₁ q * M k₂ p
+
 theorem minor2_def (M : Matrix (Fin n) (Fin m) ℝ) (k₁ k₂ : Fin n)
     (p q : Fin m) : minor2 M k₁ k₂ p q = M k₁ p * M k₂ q - M k₁ q * M k₂ p := rfl
+
 theorem minor2_eq_det_submatrix (M : Matrix (Fin n) (Fin m) ℝ) (k₁ k₂ : Fin n)
     (p q : Fin m) :
     minor2 M k₁ k₂ p q = Matrix.det (M.submatrix ![k₁, k₂] ![p, q]) := by
@@ -590,14 +603,17 @@ to `N.stoichSubspace`. -/
     Module.End ℝ N.stoichSubspace :=
   (N.jacobianMatrix κ x).mulVecLin.restrict
     fun v _ ↦ N.jacobianMatrix_mulVec_mem_stoichSubspace κ x v
+
 @[simp] theorem reducedJacobian_apply (κ : Fin m → ℝ) (x : Fin n → ℝ) (v : N.stoichSubspace) :
     ((N.reducedJacobian κ x v : N.stoichSubspace) : Fin n → ℝ) = N.jacobianMatrix κ x *ᵥ v.1 := rfl
 
 /-- The reduced Jacobian determinant `det(J(x)|_S)` on the stoichiometric subspace. -/
 @[expose] noncomputable def reducedJacobianDet (κ : Fin m → ℝ) (x : Fin n → ℝ) : ℝ :=
   LinearMap.det (N.reducedJacobian κ x)
+
 theorem reducedJacobianDet_def (κ : Fin m → ℝ) (x : Fin n → ℝ) :
     N.reducedJacobianDet κ x = LinearMap.det (N.reducedJacobian κ x) := rfl
+
 theorem reducedJacobianDet_eq_det_toMatrix (κ : Fin m → ℝ) (x : Fin n → ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ N.stoichSubspace) :
     N.reducedJacobianDet κ x = Matrix.det (LinearMap.toMatrix b b (N.reducedJacobian κ x)) :=
@@ -606,8 +622,10 @@ theorem reducedJacobianDet_eq_det_toMatrix (κ : Fin m → ℝ) (x : Fin n → �
 /-- Nondegenerate equilibrium: `N.IsEquilibrium κ x` with nonzero reduced Jacobian determinant. -/
 @[expose] def IsNondegenerateEquilibrium (κ : Fin m → ℝ) (x : Fin n → ℝ) : Prop :=
   N.IsEquilibrium κ x ∧ N.reducedJacobianDet κ x ≠ 0
+
 theorem isNondegenerateEquilibrium_def (κ : Fin m → ℝ) (x : Fin n → ℝ) :
     N.IsNondegenerateEquilibrium κ x = (N.IsEquilibrium κ x ∧ N.reducedJacobianDet κ x ≠ 0) := rfl
+
 @[grind =] theorem isNondegenerateEquilibrium_iff (κ : Fin m → ℝ) (x : Fin n → ℝ) :
     N.IsNondegenerateEquilibrium κ x ↔ N.IsEquilibrium κ x ∧ N.reducedJacobianDet κ x ≠ 0 := Iff.rfl
 
@@ -615,8 +633,10 @@ theorem isNondegenerateEquilibrium_def (κ : Fin m → ℝ) (x : Fin n → ℝ) 
 determinant. -/
 @[expose] def IsSaddle (κ : Fin m → ℝ) (x : Fin n → ℝ) : Prop :=
   N.IsPosEquilibrium κ x ∧ N.reducedJacobianDet κ x < 0
+
 theorem isSaddle_def (κ : Fin m → ℝ) (x : Fin n → ℝ) :
     N.IsSaddle κ x = (N.IsPosEquilibrium κ x ∧ N.reducedJacobianDet κ x < 0) := rfl
+
 @[grind =] theorem isSaddle_iff (κ : Fin m → ℝ) (x : Fin n → ℝ) :
     N.IsSaddle κ x ↔ N.IsPosEquilibrium κ x ∧ N.reducedJacobianDet κ x < 0 := Iff.rfl
 

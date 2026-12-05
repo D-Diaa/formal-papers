@@ -414,74 +414,89 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] [Norm X
 /-- The weighted nonlinear approximation quasi-norm `‖x‖_{\mathcal{A}_q^\omega}`. -/
 noncomputable def approxNorm (ω : ℕ → ℝ) (q : ENNReal) (x : X) : ENNReal :=
   approxClassNorm x (fun n ↦ b.sigmaError n x) ω q
+
 theorem approxNorm_def (ω : ℕ → ℝ) (q : ENNReal) (x : X) :
     b.approxNorm ω q x = approxClassNorm x (fun n ↦ b.sigmaError n x) ω q := (rfl)
 
 /-- The weighted greedy approximation quasi-norm `‖x‖_{\mathcal{G}_q^\omega}`. -/
 noncomputable def greedyNorm (ω : ℕ → ℝ) (q : ENNReal) (x : X) : ENNReal :=
   approxClassNorm x (fun n ↦ b.gammaError n x) ω q
+
 theorem greedyNorm_def (ω : ℕ → ℝ) (q : ENNReal) (x : X) :
     b.greedyNorm ω q x = approxClassNorm x (fun n ↦ b.gammaError n x) ω q := (rfl)
 
 /-- The weighted Chebyshev-greedy approximation quasi-norm `‖x‖_{\mathcal{CG}_q^\omega}`. -/
 noncomputable def chebyshevGreedyNorm (ω : ℕ → ℝ) (q : ENNReal) (x : X) : ENNReal :=
   approxClassNorm x (fun n ↦ b.thetaError n x) ω q
+
 theorem chebyshevGreedyNorm_def (ω : ℕ → ℝ) (q : ENNReal) (x : X) :
     b.chebyshevGreedyNorm ω q x = approxClassNorm x (fun n ↦ b.thetaError n x) ω q := (rfl)
 
 /-- The weighted partially greedy approximation quasi-norm `‖x‖_{\mathcal{PG}_q^\omega}`. -/
 noncomputable def partiallyGreedyNorm (ω : ℕ → ℝ) (q : ENNReal) (x : X) : ENNReal :=
   approxClassNorm x (fun n ↦ b.betaError n x) ω q
+
 theorem partiallyGreedyNorm_def (ω : ℕ → ℝ) (q : ENNReal) (x : X) :
     b.partiallyGreedyNorm ω q x = approxClassNorm x (fun n ↦ b.betaError n x) ω q := (rfl)
 
 /-- The weighted nonlinear approximation class `\mathcal{A}_q^\omega`. -/
 noncomputable def approxClass (ω : ℕ → ℝ) (q : ENNReal) : Set X :=
   GreedyBasis.approxClass (fun x n ↦ b.sigmaError n x) ω q
+
 theorem approxClass_def (ω : ℕ → ℝ) (q : ENNReal) :
     b.approxClass ω q = GreedyBasis.approxClass (fun x n ↦ b.sigmaError n x) ω q := (rfl)
+
 @[simp, grind =] theorem mem_approxClass_iff {ω : ℕ → ℝ} {q : ENNReal} {x : X} :
     x ∈ b.approxClass ω q ↔ b.approxNorm ω q x < ⊤ := Iff.rfl
 
 /-- The weighted greedy approximation class `\mathcal{G}_q^\omega`. -/
 noncomputable def greedyClass (ω : ℕ → ℝ) (q : ENNReal) : Set X :=
   GreedyBasis.approxClass (fun x n ↦ b.gammaError n x) ω q
+
 theorem greedyClass_def (ω : ℕ → ℝ) (q : ENNReal) :
     b.greedyClass ω q = GreedyBasis.approxClass (fun x n ↦ b.gammaError n x) ω q := (rfl)
+
 @[simp, grind =] theorem mem_greedyClass_iff {ω : ℕ → ℝ} {q : ENNReal} {x : X} :
     x ∈ b.greedyClass ω q ↔ b.greedyNorm ω q x < ⊤ := Iff.rfl
 
 /-- The weighted Chebyshev-greedy approximation class `\mathcal{CG}_q^\omega`. -/
 noncomputable def chebyshevGreedyClass (ω : ℕ → ℝ) (q : ENNReal) : Set X :=
   GreedyBasis.approxClass (fun x n ↦ b.thetaError n x) ω q
+
 theorem chebyshevGreedyClass_def (ω : ℕ → ℝ) (q : ENNReal) :
     b.chebyshevGreedyClass ω q = GreedyBasis.approxClass (fun x n ↦ b.thetaError n x) ω q := (rfl)
+
 @[simp, grind =] theorem mem_chebyshevGreedyClass_iff {ω : ℕ → ℝ} {q : ENNReal} {x : X} :
     x ∈ b.chebyshevGreedyClass ω q ↔ b.chebyshevGreedyNorm ω q x < ⊤ := Iff.rfl
 
 /-- The weighted partially greedy approximation class `\mathcal{PG}_q^\omega`. -/
 noncomputable def partiallyGreedyClass (ω : ℕ → ℝ) (q : ENNReal) : Set X :=
   GreedyBasis.approxClass (fun x n ↦ b.betaError n x) ω q
+
 theorem partiallyGreedyClass_def (ω : ℕ → ℝ) (q : ENNReal) :
     b.partiallyGreedyClass ω q = GreedyBasis.approxClass (fun x n ↦ b.betaError n x) ω q := (rfl)
+
 @[simp, grind =] theorem mem_partiallyGreedyClass_iff {ω : ℕ → ℝ} {q : ENNReal} {x : X} :
     x ∈ b.partiallyGreedyClass ω q ↔ b.partiallyGreedyNorm ω q x < ⊤ := Iff.rfl
 
 /-- Classical nonlinear approximation quasi-norm `‖x‖_{\mathcal{A}_q^\alpha}` for `n ↦ n ^ α`. -/
 noncomputable def classicalApproxNorm (α : ℝ) (q : ENNReal) (x : X) : ENNReal :=
   b.approxNorm (WeightDilation.powerWeight α) q x
+
 @[simp, grind =] theorem classicalApproxNorm_eq (α : ℝ) (q : ENNReal) (x : X) :
     b.classicalApproxNorm α q x = b.approxNorm (WeightDilation.powerWeight α) q x := (rfl)
 
 /-- Classical greedy approximation quasi-norm `‖x‖_{\mathcal{G}_q^\alpha}` for `n ↦ n ^ α`. -/
 noncomputable def classicalGreedyNorm (α : ℝ) (q : ENNReal) (x : X) : ENNReal :=
   b.greedyNorm (WeightDilation.powerWeight α) q x
+
 @[simp, grind =] theorem classicalGreedyNorm_eq (α : ℝ) (q : ENNReal) (x : X) :
     b.classicalGreedyNorm α q x = b.greedyNorm (WeightDilation.powerWeight α) q x := (rfl)
 
 /-- Classical Chebyshev-greedy approximation quasi-norm `‖x‖_{\mathcal{CG}_q^\alpha}`. -/
 noncomputable def classicalChebyshevGreedyNorm (α : ℝ) (q : ENNReal) (x : X) : ENNReal :=
   b.chebyshevGreedyNorm (WeightDilation.powerWeight α) q x
+
 @[simp, grind =] theorem classicalChebyshevGreedyNorm_eq (α : ℝ) (q : ENNReal) (x : X) :
     b.classicalChebyshevGreedyNorm α q x =
       b.chebyshevGreedyNorm (WeightDilation.powerWeight α) q x := (rfl)
@@ -489,6 +504,7 @@ noncomputable def classicalChebyshevGreedyNorm (α : ℝ) (q : ENNReal) (x : X) 
 /-- Classical partially greedy approximation quasi-norm `‖x‖_{\mathcal{PG}_q^\alpha}`. -/
 noncomputable def classicalPartiallyGreedyNorm (α : ℝ) (q : ENNReal) (x : X) : ENNReal :=
   b.partiallyGreedyNorm (WeightDilation.powerWeight α) q x
+
 @[simp, grind =] theorem classicalPartiallyGreedyNorm_eq (α : ℝ) (q : ENNReal) (x : X) :
     b.classicalPartiallyGreedyNorm α q x =
       b.partiallyGreedyNorm (WeightDilation.powerWeight α) q x := (rfl)
@@ -496,18 +512,21 @@ noncomputable def classicalPartiallyGreedyNorm (α : ℝ) (q : ENNReal) (x : X) 
 /-- Classical nonlinear approximation class `\mathcal{A}_q^\alpha` for `n ↦ n ^ α`. -/
 noncomputable def classicalApproxClass (α : ℝ) (q : ENNReal) : Set X :=
   b.approxClass (WeightDilation.powerWeight α) q
+
 @[simp, grind =] theorem classicalApproxClass_eq (α : ℝ) (q : ENNReal) :
     b.classicalApproxClass α q = b.approxClass (WeightDilation.powerWeight α) q := (rfl)
 
 /-- Classical greedy approximation class `\mathcal{G}_q^\alpha` for `n ↦ n ^ α`. -/
 noncomputable def classicalGreedyClass (α : ℝ) (q : ENNReal) : Set X :=
   b.greedyClass (WeightDilation.powerWeight α) q
+
 @[simp, grind =] theorem classicalGreedyClass_eq (α : ℝ) (q : ENNReal) :
     b.classicalGreedyClass α q = b.greedyClass (WeightDilation.powerWeight α) q := (rfl)
 
 /-- Classical Chebyshev-greedy approximation class `\mathcal{CG}_q^\alpha` for `n ↦ n ^ α`. -/
 noncomputable def classicalChebyshevGreedyClass (α : ℝ) (q : ENNReal) : Set X :=
   b.chebyshevGreedyClass (WeightDilation.powerWeight α) q
+
 @[simp, grind =] theorem classicalChebyshevGreedyClass_eq (α : ℝ) (q : ENNReal) :
     b.classicalChebyshevGreedyClass α q =
       b.chebyshevGreedyClass (WeightDilation.powerWeight α) q := (rfl)
@@ -515,6 +534,7 @@ noncomputable def classicalChebyshevGreedyClass (α : ℝ) (q : ENNReal) : Set X
 /-- Classical partially greedy approximation class `\mathcal{PG}_q^\alpha` for `n ↦ n ^ α`. -/
 noncomputable def classicalPartiallyGreedyClass (α : ℝ) (q : ENNReal) : Set X :=
   b.partiallyGreedyClass (WeightDilation.powerWeight α) q
+
 @[simp, grind =] theorem classicalPartiallyGreedyClass_eq (α : ℝ) (q : ENNReal) :
     b.classicalPartiallyGreedyClass α q =
       b.partiallyGreedyClass (WeightDilation.powerWeight α) q := (rfl)

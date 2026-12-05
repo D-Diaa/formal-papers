@@ -64,9 +64,11 @@ variable {V : Type*} {G T : SimpleGraph V}
 /-- Deleting any edge set from an acyclic simple graph preserves acyclicity. -/
 theorem isAcyclic_deleteEdges (hG : G.IsAcyclic) (s : Set (Sym2 V)) :
     (G.deleteEdges s).IsAcyclic := hG.anti (G.deleteEdges_le s)
+
 /-- Every edge of a tree is a bridge. -/
 theorem IsTree.isBridge_of_adj (hT : T.IsTree) {u v : V} (hadj : T.Adj u v) :
     T.IsBridge s(u, v) := isAcyclic_iff_forall_adj_isBridge.mp hT.isAcyclic hadj
+
 /-- In a tree `T`, `T.induce (T.bridgeReachSet u v)` is again a tree. -/
 theorem IsTree.isTree_induce_bridgeReachSet (hT : T.IsTree) (u v : V) :
     (T.induce (T.bridgeReachSet u v)).IsTree :=
@@ -90,16 +92,19 @@ theorem Preconnected.reachable_deleteEdges_pair (hG : G.Preconnected) (u v w : V
   rcases hG.mem_bridgeReachSet_or_swap u v w with hw | hw
   · exact Or.inl (mem_bridgeReachSet.mp hw)
   · rw [mem_bridgeReachSet, Sym2.eq_swap] at hw; exact Or.inr hw
+
 /-- In a tree, after deleting `s(u, v)` every vertex `w` remains reachable from `u` or `v`. -/
 theorem IsTree.reachable_deleteEdges_pair (hT : T.IsTree) (u v w : V) :
     (T.deleteEdges {s(u, v)}).Reachable u w ∨ (T.deleteEdges {s(u, v)}).Reachable v w :=
   hT.connected.preconnected.reachable_deleteEdges_pair u v w
+
 /-- If `r ∈ G.bridgeReachSet u v`, reachability from `r` without `s(u, v)` characterizes
 `G.bridgeReachSet u v`. -/
 theorem reachable_root_iff_mem_bridgeReachSet {r u v : V} (hr : r ∈ G.bridgeReachSet u v) (w : V) :
     (G.deleteEdges {s(u, v)}).Reachable r w ↔ w ∈ G.bridgeReachSet u v :=
   ⟨fun h ↦ mem_bridgeReachSet.mpr ((mem_bridgeReachSet.mp hr).trans h),
     fun h ↦ (mem_bridgeReachSet.mp hr).symm.trans (mem_bridgeReachSet.mp h)⟩
+
 /-- In a tree `T` with `u ~ v` oriented so `r ∈ T.bridgeReachSet u v`, `w` is reachable from `v`
 without `s(u, v)` iff `w` is not reachable from `r`. -/
 theorem IsTree.reachable_pos_iff_not_reachable_root (hT : T.IsTree) {r u v : V} (hadj : T.Adj u v)
@@ -117,6 +122,7 @@ theorem IsTree.oriented_endpoints_eq (hT : T.IsTree) {r u₁ v₁ u₂ v₂ : V}
   rcases Sym2.eq_iff.mp heq with hsame | ⟨rfl, rfl⟩
   · exact hsame
   · exact (Set.disjoint_left.mp (hT.isBridge_of_adj hadj).disjoint_bridgeReachSet h₁ h₂).elim
+
 /-- Every edge `e ∈ T.edgeSet` of a tree `T` has a unique orientation `(u, v)` relative to any
 root `r` such that `s(u, v) = e` and `r ∈ T.bridgeReachSet u v`. -/
 theorem IsTree.existsUnique_oriented_endpoints (hT : T.IsTree) (r : V) {e : Sym2 V}
@@ -137,36 +143,46 @@ variable (hT : T.IsTree) (r : V) {e : Sym2 V} (he : e ∈ T.edgeSet)
 /-- The negative (root-side) endpoint of a tree edge `e ∈ T.edgeSet` relative to root `r`. -/
 noncomputable def IsTree.negEndpoint : V :=
   (Classical.choose (hT.existsUnique_oriented_endpoints r he)).1
+
 /-- The positive (far-side) endpoint of a tree edge `e ∈ T.edgeSet` relative to root `r`. -/
 noncomputable def IsTree.posEndpoint : V :=
   (Classical.choose (hT.existsUnique_oriented_endpoints r he)).2
+
 theorem IsTree.negEndpoint_def :
     hT.negEndpoint r he = (Classical.choose (hT.existsUnique_oriented_endpoints r he)).1 := rfl
+
 theorem IsTree.posEndpoint_def :
     hT.posEndpoint r he = (Classical.choose (hT.existsUnique_oriented_endpoints r he)).2 := rfl
+
 @[simp, grind =] theorem IsTree.sym2_negEndpoint_posEndpoint :
     s(hT.negEndpoint r he, hT.posEndpoint r he) = e :=
   (Classical.choose_spec (hT.existsUnique_oriented_endpoints r he)).1.1
+
 /-- The root `r` lies in the negative-side reachability set of `e`. -/
 theorem IsTree.root_mem_bridgeReachSet_negEndpoint_posEndpoint :
     r ∈ T.bridgeReachSet (hT.negEndpoint r he) (hT.posEndpoint r he) :=
   (Classical.choose_spec (hT.existsUnique_oriented_endpoints r he)).1.2
+
 /-- The oriented endpoints of `e ∈ T.edgeSet` are adjacent in `T`. -/
 theorem IsTree.adj_negEndpoint_posEndpoint : T.Adj (hT.negEndpoint r he) (hT.posEndpoint r he) := by
   rw [← T.mem_edgeSet, hT.sym2_negEndpoint_posEndpoint r he]; exact he
+
 /-- The oriented endpoints of `e ∈ T.edgeSet` are distinct. -/
 theorem IsTree.negEndpoint_ne_posEndpoint : hT.negEndpoint r he ≠ hT.posEndpoint r he :=
   (hT.adj_negEndpoint_posEndpoint r he).ne
+
 /-- The root `r` never lies in the positive-side reachability set of `e`. -/
 theorem IsTree.root_notMem_bridgeReachSet_posEndpoint_negEndpoint :
     r ∉ T.bridgeReachSet (hT.posEndpoint r he) (hT.negEndpoint r he) :=
   Set.disjoint_left.mp
     (hT.isBridge_of_adj (hT.adj_negEndpoint_posEndpoint r he)).disjoint_bridgeReachSet
     (hT.root_mem_bridgeReachSet_negEndpoint_posEndpoint r he)
+
 /-- The positive endpoint of `e` relative to `r` is never equal to `r`. -/
 theorem IsTree.posEndpoint_ne_root : hT.posEndpoint r he ≠ r := fun h ↦
   hT.root_notMem_bridgeReachSet_posEndpoint_negEndpoint r he
     (Set.mem_of_eq_of_mem h.symm (T.self_mem_bridgeReachSet _ _))
+
 /-- Characterizes `(hT.negEndpoint r he, hT.posEndpoint r he)` by the defining pair condition. -/
 theorem IsTree.negEndpoint_posEndpoint_eq_iff {u v : V} :
     (hT.negEndpoint r he = u ∧ hT.posEndpoint r he = v) ↔
@@ -175,14 +191,17 @@ theorem IsTree.negEndpoint_posEndpoint_eq_iff {u v : V} :
     hT.root_mem_bridgeReachSet_negEndpoint_posEndpoint r he⟩, fun ⟨huv, hr⟩ ↦ ?_⟩
   have huniq := (Classical.choose_spec (hT.existsUnique_oriented_endpoints r he)).2 (u, v) ⟨huv, hr⟩
   exact ⟨congrArg Prod.fst huniq.symm, congrArg Prod.snd huniq.symm⟩
+
 /-- Recovery of `negEndpoint` when `(u, v)` matches `e` with `r ∈ T.bridgeReachSet u v`. -/
 theorem IsTree.negEndpoint_eq_of_mem_bridgeReachSet {u v : V} (huv : s(u, v) = e)
     (hr : r ∈ T.bridgeReachSet u v) : hT.negEndpoint r he = u :=
   ((hT.negEndpoint_posEndpoint_eq_iff r he).mpr ⟨huv, hr⟩).1
+
 /-- Recovery of `posEndpoint` when `(u, v)` matches `e` with `r ∈ T.bridgeReachSet u v`. -/
 theorem IsTree.posEndpoint_eq_of_mem_bridgeReachSet {u v : V} (huv : s(u, v) = e)
     (hr : r ∈ T.bridgeReachSet u v) : hT.posEndpoint r he = v :=
   ((hT.negEndpoint_posEndpoint_eq_iff r he).mpr ⟨huv, hr⟩).2
+
 /-- The positive endpoint of `e` is one step farther from `r` than the negative endpoint. -/
 theorem IsTree.dist_negEndpoint_add_one_eq_posEndpoint :
     T.dist r (hT.negEndpoint r he) + 1 = T.dist r (hT.posEndpoint r he) := by
@@ -195,12 +214,15 @@ end OrientedEndpoints
 @[simp] theorem IsTree.negEndpoint_self_left (hT : T.IsTree) {u v : V} (he : s(u, v) ∈ T.edgeSet) :
     hT.negEndpoint u he = u :=
   hT.negEndpoint_eq_of_mem_bridgeReachSet u he rfl (T.self_mem_bridgeReachSet u v)
+
 @[simp] theorem IsTree.posEndpoint_self_left (hT : T.IsTree) {u v : V} (he : s(u, v) ∈ T.edgeSet) :
     hT.posEndpoint u he = v :=
   hT.posEndpoint_eq_of_mem_bridgeReachSet u he rfl (T.self_mem_bridgeReachSet u v)
+
 @[simp] theorem IsTree.negEndpoint_self_right (hT : T.IsTree) {u v : V}
     (he : s(u, v) ∈ T.edgeSet) : hT.negEndpoint v he = v :=
   hT.negEndpoint_eq_of_mem_bridgeReachSet v he Sym2.eq_swap (T.self_mem_bridgeReachSet v u)
+
 @[simp] theorem IsTree.posEndpoint_self_right (hT : T.IsTree) {u v : V}
     (he : s(u, v) ∈ T.edgeSet) : hT.posEndpoint v he = u :=
   hT.posEndpoint_eq_of_mem_bridgeReachSet v he Sym2.eq_swap (T.self_mem_bridgeReachSet v u)
@@ -224,11 +246,14 @@ noncomputable def IsTree.compSumEquiv (hT : T.IsTree) {u v : V} (hadj : T.Adj u 
 
 @[simp, grind =] theorem IsTree.compSumEquiv_inl (hT : T.IsTree) {u v : V} (hadj : T.Adj u v)
     (x : T.bridgeReachSet u v) : hT.compSumEquiv hadj (.inl x) = x.1 := rfl
+
 @[simp, grind =] theorem IsTree.compSumEquiv_inr (hT : T.IsTree) {u v : V} (hadj : T.Adj u v)
     (y : T.bridgeReachSet v u) : hT.compSumEquiv hadj (.inr y) = y.1 := rfl
+
 @[simp] theorem IsTree.compSumEquiv_symm_of_mem_neg (hT : T.IsTree) {u v x : V} (hadj : T.Adj u v)
     (hx : x ∈ T.bridgeReachSet u v) : (hT.compSumEquiv hadj).symm x = .inl ⟨x, hx⟩ := by
   apply (hT.compSumEquiv hadj).injective; simp
+
 @[simp] theorem IsTree.compSumEquiv_symm_of_mem_pos (hT : T.IsTree) {u v x : V} (hadj : T.Adj u v)
     (hx : x ∈ T.bridgeReachSet v u) : (hT.compSumEquiv hadj).symm x = .inr ⟨x, hx⟩ := by
   apply (hT.compSumEquiv hadj).injective; simp
@@ -263,6 +288,7 @@ def IsTreeCut (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
 lemma isTreeCut_def (G : SimpleGraph V) (S : Set V) (u v : V) :
     G.IsTreeCut S u v = (u ∈ S ∧ v ∉ S ∧ G.Adj u v ∧
       ∀ ⦃x y : V⦄, G.Adj x y → x ∈ S → y ∉ S → x = u ∧ y = v) := rfl
+
 @[simp, grind =] lemma isTreeCut_iff : G.IsTreeCut S u v ↔ u ∈ S ∧ v ∉ S ∧ G.Adj u v ∧
     ∀ ⦃x y : V⦄, G.Adj x y → x ∈ S → y ∉ S → x = u ∧ y = v := Iff.rfl
 
@@ -273,17 +299,25 @@ theorem isTreeCut_iff_isBridgeCut : G.IsTreeCut S u v ↔ G.IsBridgeCut S u v :=
     fun ⟨hadj, hu, hv, huniq⟩ ↦ ⟨hu, hv, hadj, huniq⟩⟩
 
 theorem IsTreeCut.u_mem (h : G.IsTreeCut S u v) : u ∈ S := h.1
+
 theorem IsTreeCut.v_notMem (h : G.IsTreeCut S u v) : v ∉ S := h.2.1
+
 theorem IsTreeCut.adj (h : G.IsTreeCut S u v) : G.Adj u v := h.2.2.1
+
 theorem IsTreeCut.unique_crossing (h : G.IsTreeCut S u v) {x y : V}
     (hxy : G.Adj x y) (hx : x ∈ S) (hy : y ∉ S) : x = u ∧ y = v := h.2.2.2 hxy hx hy
+
 theorem IsTreeCut.isBridgeCut (h : G.IsTreeCut S u v) : G.IsBridgeCut S u v :=
   isTreeCut_iff_isBridgeCut.mp h
+
 theorem IsBridgeCut.isTreeCut (h : G.IsBridgeCut S u v) : G.IsTreeCut S u v :=
   isTreeCut_iff_isBridgeCut.mpr h
+
 theorem IsTreeCut.isBridge (h : G.IsTreeCut S u v) : G.IsBridge s(u, v) := h.isBridgeCut.isBridge
+
 /-- Complementing the cut set swaps the oriented crossing edge `(u, v)` to `(v, u)`. -/
 theorem IsTreeCut.symm (h : G.IsTreeCut S u v) : G.IsTreeCut Sᶜ v u := h.isBridgeCut.compl.isTreeCut
+
 theorem isTreeCut_compl_iff : G.IsTreeCut Sᶜ v u ↔ G.IsTreeCut S u v := by
   rw [isTreeCut_iff_isBridgeCut, isTreeCut_iff_isBridgeCut, isBridgeCut_compl_iff]
 
@@ -302,10 +336,12 @@ theorem IsTreeCut.eq_endpoints {u₁ v₁ u₂ v₂ : V} (h₁ : G.IsTreeCut S u
 /-- In a preconnected graph, any tree cut `S` for `(u, v)` equals `G.bridgeReachSet u v`. -/
 theorem IsTreeCut.bridgeReachSet_eq_of_preconnected (h : G.IsTreeCut S u v) (hG : G.Preconnected) :
     G.bridgeReachSet u v = S := h.isBridgeCut.bridgeReachSet_eq_of_preconnected hG
+
 /-- In a preconnected graph, the complement `Sᶜ` of a tree cut equals `G.bridgeReachSet v u`. -/
 theorem IsTreeCut.bridgeReachSet_swap_eq_of_preconnected (h : G.IsTreeCut S u v)
     (hG : G.Preconnected) : G.bridgeReachSet v u = Sᶜ :=
   h.symm.bridgeReachSet_eq_of_preconnected hG
+
 /-- For any edge `u ~ v` of a tree `T`, `T.bridgeReachSet u v` is a tree cut for `(u, v)`. -/
 theorem IsTree.isTreeCut_bridgeReachSet {T : SimpleGraph V} (hT : T.IsTree) {u v : V}
     (hadj : T.Adj u v) : T.IsTreeCut (T.bridgeReachSet u v) u v :=
@@ -315,6 +351,7 @@ theorem IsTree.isTreeCut_bridgeReachSet {T : SimpleGraph V} (hT : T.IsTree) {u v
 theorem Iso.isTreeCut_image_iff (e : G ≃g H) :
     H.IsTreeCut (e '' S) (e u) (e v) ↔ G.IsTreeCut S u v := by
   rw [isTreeCut_iff_isBridgeCut, isTreeCut_iff_isBridgeCut, e.isBridgeCut_image_iff]
+
 /-- Transport of a tree cut along a graph isomorphism `e : G ≃g H`. -/
 theorem IsTreeCut.map_iso (h : G.IsTreeCut S u v) (e : G ≃g H) :
     H.IsTreeCut (e '' S) (e u) (e v) := e.isTreeCut_image_iff.mpr h
@@ -325,24 +362,30 @@ def IsTreeCut.induceNegIso (h : G.IsTreeCut S u v) (hG : G.Preconnected) :
   ⟨⟨fun x ↦ ⟨x.1, (h.bridgeReachSet_eq_of_preconnected hG).symm ▸ x.2⟩,
     fun y ↦ ⟨y.1, (h.bridgeReachSet_eq_of_preconnected hG) ▸ y.2⟩,
     fun _ ↦ Subtype.ext rfl, fun _ ↦ Subtype.ext rfl⟩, Iff.rfl⟩
+
 @[simp] theorem IsTreeCut.induceNegIso_apply_val (h : G.IsTreeCut S u v) (hG : G.Preconnected)
     (x : S) : (h.induceNegIso hG x).1 = x.1 := rfl
+
 @[simp] theorem IsTreeCut.induceNegIso_symm_apply_val (h : G.IsTreeCut S u v) (hG : G.Preconnected)
     (y : G.bridgeReachSet u v) : ((h.induceNegIso hG).symm y).1 = y.1 := rfl
+
 /-- Canonical isomorphism identifying `G.induce Sᶜ` with `G.induce (G.bridgeReachSet v u)`. -/
 def IsTreeCut.inducePosIso (h : G.IsTreeCut S u v) (hG : G.Preconnected) :
     G.induce Sᶜ ≃g G.induce (G.bridgeReachSet v u) :=
   ⟨⟨fun x ↦ ⟨x.1, (h.bridgeReachSet_swap_eq_of_preconnected hG).symm ▸ x.2⟩,
     fun y ↦ ⟨y.1, (h.bridgeReachSet_swap_eq_of_preconnected hG) ▸ y.2⟩,
     fun _ ↦ Subtype.ext rfl, fun _ ↦ Subtype.ext rfl⟩, Iff.rfl⟩
+
 @[simp] theorem IsTreeCut.inducePosIso_apply_val (h : G.IsTreeCut S u v) (hG : G.Preconnected)
     (x : (Sᶜ : Set V)) : (h.inducePosIso hG x).1 = x.1 := rfl
+
 @[simp] theorem IsTreeCut.inducePosIso_symm_apply_val (h : G.IsTreeCut S u v) (hG : G.Preconnected)
     (y : G.bridgeReachSet v u) : ((h.inducePosIso hG).symm y).1 = y.1 := rfl
 
 /-- The left side `S` of a tree cut in a tree `G` induces a tree. -/
 theorem IsTreeCut.isTree_left (h : G.IsTreeCut S u v) (hG : G.IsTree) : (G.induce S).IsTree :=
   (h.induceNegIso hG.connected.preconnected).isTree_iff.mpr (hG.isTree_induce_bridgeReachSet u v)
+
 /-- The right side `Sᶜ` of a tree cut in a tree `G` induces a tree. -/
 theorem IsTreeCut.isTree_right (h : G.IsTreeCut S u v) (hG : G.IsTree) : (G.induce Sᶜ).IsTree :=
   h.symm.isTree_left hG
@@ -460,25 +503,33 @@ variable (T₁ : SimpleGraph I₁) (T₂ : SimpleGraph I₂) (a : I₁) (b : I�
 lemma attachTree_def (x y : I₁ ⊕ I₂) : (attachTree T₁ T₂ a b).Adj x y = match x, y with
     | .inl x₁, .inl y₁ => T₁.Adj x₁ y₁ | .inr x₂, .inr y₂ => T₂.Adj x₂ y₂
     | .inl x₁, .inr y₂ => x₁ = a ∧ y₂ = b | .inr x₂, .inl y₁ => x₂ = b ∧ y₁ = a := rfl
+
 @[simp, grind =] lemma attachTree_adj (x y : I₁ ⊕ I₂) : (attachTree T₁ T₂ a b).Adj x y ↔
     match x, y with
     | .inl x₁, .inl y₁ => T₁.Adj x₁ y₁ | .inr x₂, .inr y₂ => T₂.Adj x₂ y₂
     | .inl x₁, .inr y₂ => x₁ = a ∧ y₂ = b | .inr x₂, .inl y₁ => x₂ = b ∧ y₁ = a := Iff.rfl
+
 lemma attachTree_adj_inl_inl (x y : I₁) :
     (attachTree T₁ T₂ a b).Adj (.inl x) (.inl y) ↔ T₁.Adj x y := Iff.rfl
+
 lemma attachTree_adj_inr_inr (x y : I₂) :
     (attachTree T₁ T₂ a b).Adj (.inr x) (.inr y) ↔ T₂.Adj x y := Iff.rfl
+
 lemma attachTree_adj_inl_inr (x : I₁) (y : I₂) :
     (attachTree T₁ T₂ a b).Adj (.inl x) (.inr y) ↔ x = a ∧ y = b := Iff.rfl
+
 lemma attachTree_adj_inr_inl (x : I₂) (y : I₁) :
     (attachTree T₁ T₂ a b).Adj (.inr x) (.inl y) ↔ x = b ∧ y = a := Iff.rfl
 
 /-- Canonical homomorphism embedding `T₁` into the left summand of `attachTree T₁ T₂ a b`. -/
 def attachTreeInlHom : T₁ →g attachTree T₁ T₂ a b := ⟨Sum.inl, fun h ↦ h⟩
+
 @[simp, grind =] theorem attachTreeInlHom_apply (x : I₁) :
     attachTreeInlHom T₁ T₂ a b x = Sum.inl x := rfl
+
 /-- Canonical homomorphism embedding `T₂` into the right summand of `attachTree T₁ T₂ a b`. -/
 def attachTreeInrHom : T₂ →g attachTree T₁ T₂ a b := ⟨Sum.inr, fun h ↦ h⟩
+
 @[simp, grind =] theorem attachTreeInrHom_apply (y : I₂) :
     attachTreeInrHom T₁ T₂ a b y = Sum.inr y := rfl
 
@@ -491,9 +542,11 @@ def attachTreeInduceInlIso : (attachTree T₁ T₂ a b).induce (Set.range Sum.in
   map_rel_iff' := by
     rintro ⟨_ | _, hx⟩ ⟨_ | _, hy⟩
     exacts [Iff.rfl, absurd hy (by simp), absurd hx (by simp), absurd hx (by simp)]
+
 @[simp] theorem attachTreeInduceInlIso_apply (x : I₁)
     (hx : Sum.inl x ∈ Set.range (Sum.inl : I₁ → I₁ ⊕ I₂)) :
     attachTreeInduceInlIso T₁ T₂ a b ⟨.inl x, hx⟩ = x := rfl
+
 @[simp] theorem attachTreeInduceInlIso_symm_apply (x : I₁) :
     (attachTreeInduceInlIso T₁ T₂ a b).symm x = ⟨.inl x, ⟨x, rfl⟩⟩ := rfl
 
@@ -506,9 +559,11 @@ def attachTreeInduceInrIso : (attachTree T₁ T₂ a b).induce (Set.range Sum.in
   map_rel_iff' := by
     rintro ⟨_ | _, hx⟩ ⟨_ | _, hy⟩
     exacts [absurd hx (by simp), absurd hx (by simp), absurd hy (by simp), Iff.rfl]
+
 @[simp] theorem attachTreeInduceInrIso_apply (y : I₂)
     (hy : Sum.inr y ∈ Set.range (Sum.inr : I₂ → I₁ ⊕ I₂)) :
     attachTreeInduceInrIso T₁ T₂ a b ⟨.inr y, hy⟩ = y := rfl
+
 @[simp] theorem attachTreeInduceInrIso_symm_apply (y : I₂) :
     (attachTreeInduceInrIso T₁ T₂ a b).symm y = ⟨.inr y, ⟨y, rfl⟩⟩ := rfl
 
@@ -516,12 +571,16 @@ def attachTreeInduceInrIso : (attachTree T₁ T₂ a b).induce (Set.range Sum.in
 def attachTreeSymmIso : attachTree T₁ T₂ a b ≃g attachTree T₂ T₁ b a where
   toEquiv := Equiv.sumComm I₁ I₂
   map_rel_iff' := by rintro (x | x) (y | y) <;> simp [and_comm]
+
 @[simp] theorem attachTreeSymmIso_inl (x : I₁) :
     attachTreeSymmIso T₁ T₂ a b (.inl x) = .inr x := rfl
+
 @[simp] theorem attachTreeSymmIso_inr (y : I₂) :
     attachTreeSymmIso T₁ T₂ a b (.inr y) = .inl y := rfl
+
 @[simp] theorem attachTreeSymmIso_symm_inl (y : I₂) :
     (attachTreeSymmIso T₁ T₂ a b).symm (.inl y) = .inr y := rfl
+
 @[simp] theorem attachTreeSymmIso_symm_inr (x : I₁) :
     (attachTreeSymmIso T₁ T₂ a b).symm (.inr x) = .inl x := rfl
 
@@ -536,6 +595,7 @@ theorem isTreeCut_attachTree :
   cases y with
   | inl y₁ => exact (hy ⟨y₁, rfl⟩).elim
   | inr y₂ => obtain ⟨rfl, rfl⟩ := (attachTree_adj_inl_inr T₁ T₂ a b x₁ y₂).mp hxy; exact ⟨rfl, rfl⟩
+
 /-- The right summand `Set.range Sum.inr` is a tree cut of `attachTree T₁ T₂ a b`. -/
 theorem isTreeCut_attachTree_inr :
     (attachTree T₁ T₂ a b).IsTreeCut (Set.range Sum.inr) (.inr b) (.inl a) := by
@@ -576,12 +636,16 @@ def attachTreeCongr : attachTree T₁ T₂ a b ≃g attachTree T₁' T₂' a' b'
     · simp [e₁.injective.eq_iff, e₂.injective.eq_iff]
     · simp [e₁.injective.eq_iff, e₂.injective.eq_iff]
     · exact e₂.map_rel_iff
+
 @[simp] theorem attachTreeCongr_inl (x : I₁) :
     attachTreeCongr e₁ e₂ ha hb (.inl x) = .inl (e₁ x) := rfl
+
 @[simp] theorem attachTreeCongr_inr (y : I₂) :
     attachTreeCongr e₁ e₂ ha hb (.inr y) = .inr (e₂ y) := rfl
+
 @[simp] theorem attachTreeCongr_symm_inl (x : J₁) :
     (attachTreeCongr e₁ e₂ ha hb).symm (.inl x) = .inl (e₁.symm x) := rfl
+
 @[simp] theorem attachTreeCongr_symm_inr (y : J₂) :
     (attachTreeCongr e₁ e₂ ha hb).symm (.inr y) = .inr (e₂.symm y) := rfl
 end AttachTreeCongr
@@ -651,12 +715,16 @@ noncomputable def IsTreeCut.attachTreeIso (h : G.IsTreeCut S u v) :
     · refine ⟨fun hxy ↦ ?_, fun ⟨h1, h2⟩ ↦ by subst h1 h2; exact h.adj.symm⟩
       obtain ⟨h1, h2⟩ := h.unique_crossing hxy.symm y.2 x.2; exact ⟨Subtype.ext h2, Subtype.ext h1⟩
     · rfl
+
 @[simp, grind =] theorem IsTreeCut.attachTreeIso_inl (h : G.IsTreeCut S u v) (x : S) :
     h.attachTreeIso (.inl x) = x.1 := rfl
+
 @[simp, grind =] theorem IsTreeCut.attachTreeIso_inr (h : G.IsTreeCut S u v) (y : (Sᶜ : Set V₁)) :
     h.attachTreeIso (.inr y) = y.1 := rfl
+
 @[simp] theorem IsTreeCut.attachTreeIso_symm_of_mem (h : G.IsTreeCut S u v) {x : V₁} (hx : x ∈ S) :
     h.attachTreeIso.symm x = .inl ⟨x, hx⟩ := by apply h.attachTreeIso.injective; simp
+
 @[simp] theorem IsTreeCut.attachTreeIso_symm_of_notMem (h : G.IsTreeCut S u v) {x : V₁}
     (hx : x ∉ S) : h.attachTreeIso.symm x = .inr ⟨x, hx⟩ := by
   apply h.attachTreeIso.injective; simp
@@ -665,16 +733,19 @@ noncomputable def IsTreeCut.attachTreeIso (h : G.IsTreeCut S u v) :
 theorem IsTreeCut.card_add_card_compl [Finite V₁] (h : G.IsTreeCut S u v) :
     Nat.card S + Nat.card (Sᶜ : Set V₁) = Nat.card V₁ := by
   rw [← Nat.card_sum]; exact Nat.card_congr h.attachTreeIso.toEquiv
+
 /-- On a finite vertex type, the left side of a tree cut has strictly fewer vertices than `V₁`. -/
 theorem IsTreeCut.card_lt [Finite V₁] (h : G.IsTreeCut S u v) : Nat.card S < Nat.card V₁ := by
   have hsum := h.card_add_card_compl
   have hpos : 0 < Nat.card (Sᶜ : Set V₁) :=
     Nat.card_pos_iff.mpr ⟨⟨⟨v, h.v_notMem⟩⟩, inferInstance⟩
   omega
+
 /-- Gluing two trees across a unique crossing edge yields a tree. -/
 theorem IsTreeCut.isTree_of_induce (h : G.IsTreeCut S u v) (hL : (G.induce S).IsTree)
     (hR : (G.induce Sᶜ).IsTree) : G.IsTree :=
   h.attachTreeIso.isTree_iff.mp (isTree_attachTree hL hR ⟨u, h.u_mem⟩ ⟨v, h.v_notMem⟩)
+
 /-- For a tree cut `G.IsTreeCut S u v`, `G` is a tree iff `G.induce S` and `G.induce Sᶜ` are. -/
 theorem IsTreeCut.isTree_iff_induce (h : G.IsTreeCut S u v) :
     G.IsTree ↔ (G.induce S).IsTree ∧ (G.induce Sᶜ).IsTree :=
@@ -690,16 +761,20 @@ noncomputable def IsTree.attachTreeCompIso {T : SimpleGraph V₁} (hT : T.IsTree
   (attachTreeCongr Iso.refl
     ((hT.isTreeCut_bridgeReachSet hadj).inducePosIso hT.connected.preconnected).symm
     rfl (Subtype.ext rfl)).trans (hT.isTreeCut_bridgeReachSet hadj).attachTreeIso
+
 @[simp, grind =] theorem IsTree.attachTreeCompIso_inl {T : SimpleGraph V₁} (hT : T.IsTree)
     {u v : V₁} (hadj : T.Adj u v) (x : T.bridgeReachSet u v) :
     hT.attachTreeCompIso hadj (.inl x) = x.1 := rfl
+
 @[simp, grind =] theorem IsTree.attachTreeCompIso_inr {T : SimpleGraph V₁} (hT : T.IsTree)
     {u v : V₁} (hadj : T.Adj u v) (y : T.bridgeReachSet v u) :
     hT.attachTreeCompIso hadj (.inr y) = y.1 := rfl
+
 @[simp] theorem IsTree.attachTreeCompIso_symm_of_mem_neg {T : SimpleGraph V₁} (hT : T.IsTree)
     {u v x : V₁} (hadj : T.Adj u v) (hx : x ∈ T.bridgeReachSet u v) :
     (hT.attachTreeCompIso hadj).symm x = .inl ⟨x, hx⟩ := by
   apply (hT.attachTreeCompIso hadj).injective; simp
+
 @[simp] theorem IsTree.attachTreeCompIso_symm_of_mem_pos {T : SimpleGraph V₁} (hT : T.IsTree)
     {u v x : V₁} (hadj : T.Adj u v) (hx : x ∈ T.bridgeReachSet v u) :
     (hT.attachTreeCompIso hadj).symm x = .inr ⟨x, hx⟩ := by
@@ -716,12 +791,16 @@ variable {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} {S₁ : Set V₁} {
 noncomputable def IsTreeCut.glueIso : G₁ ≃g G₂ :=
   (h₁.attachTreeIso.symm.trans
     (attachTreeCongr eL eR (Subtype.ext hu) (Subtype.ext hv))).trans h₂.attachTreeIso
+
 @[simp] theorem IsTreeCut.glueIso_apply_of_mem {x : V₁} (hx : x ∈ S₁) :
     h₁.glueIso h₂ eL eR hu hv x = (eL ⟨x, hx⟩).1 := by simp [IsTreeCut.glueIso, hx]
+
 @[simp] theorem IsTreeCut.glueIso_apply_of_notMem {x : V₁} (hx : x ∉ S₁) :
     h₁.glueIso h₂ eL eR hu hv x = (eR ⟨x, hx⟩).1 := by simp [IsTreeCut.glueIso, hx]
+
 @[simp] theorem IsTreeCut.glueIso_symm_apply_of_mem {y : V₂} (hy : y ∈ S₂) :
     (h₁.glueIso h₂ eL eR hu hv).symm y = (eL.symm ⟨y, hy⟩).1 := by simp [IsTreeCut.glueIso, hy]
+
 @[simp] theorem IsTreeCut.glueIso_symm_apply_of_notMem {y : V₂} (hy : y ∉ S₂) :
     (h₁.glueIso h₂ eL eR hu hv).symm y = (eR.symm ⟨y, hy⟩).1 := by simp [IsTreeCut.glueIso, hy]
 end CutGlueIso
@@ -740,15 +819,19 @@ noncomputable def IsTree.glueEquiv : T₁ ≃g T₂ :=
   ((h₁.attachTreeCompIso hadj₁).symm.trans
     (attachTreeCongr eNeg ePos (Subtype.ext hu) (Subtype.ext hv))).trans
     (h₂.attachTreeCompIso hadj₂)
+
 @[simp] theorem IsTree.glueEquiv_apply_neg {x : V₁} (hx : x ∈ T₁.bridgeReachSet u₁ v₁) :
     h₁.glueEquiv h₂ hadj₁ hadj₂ eNeg ePos hu hv x = (eNeg ⟨x, hx⟩).1 := by
   simp [IsTree.glueEquiv, hx]
+
 @[simp] theorem IsTree.glueEquiv_apply_pos {x : V₁} (hx : x ∈ T₁.bridgeReachSet v₁ u₁) :
     h₁.glueEquiv h₂ hadj₁ hadj₂ eNeg ePos hu hv x = (ePos ⟨x, hx⟩).1 := by
   simp [IsTree.glueEquiv, hx]
+
 @[simp] theorem IsTree.glueEquiv_symm_apply_neg {y : V₂} (hy : y ∈ T₂.bridgeReachSet u₂ v₂) :
     (h₁.glueEquiv h₂ hadj₁ hadj₂ eNeg ePos hu hv).symm y = (eNeg.symm ⟨y, hy⟩).1 := by
   simp [IsTree.glueEquiv, hy]
+
 @[simp] theorem IsTree.glueEquiv_symm_apply_pos {y : V₂} (hy : y ∈ T₂.bridgeReachSet v₂ u₂) :
     (h₁.glueEquiv h₂ hadj₁ hadj₂ eNeg ePos hu hv).symm y = (ePos.symm ⟨y, hy⟩).1 := by
   simp [IsTree.glueEquiv, hy]
@@ -792,6 +875,7 @@ theorem pathGraph_two_isTreeCut_zero_one :
   fin_cases y
   · exact (hy rfl).elim
   · exact ⟨rfl, rfl⟩
+
 /-- Positive witness: in `pathGraph 3`, relative to root `0`, the edge `s(1, 2)` has negative
 endpoint `1` and positive endpoint `2`. -/
 theorem pathGraph_three_oriented_endpoints_witness :
@@ -803,14 +887,17 @@ theorem pathGraph_three_oriented_endpoints_witness :
     deleteEdges_adj.mpr ⟨by decide, by decide⟩
   exact (hT.negEndpoint_posEndpoint_eq_iff 0 he).mpr
     ⟨rfl, mem_bridgeReachSet.mpr h01.symm.reachable⟩
+
 /-- Positive witness: attaching two copies of `pathGraph 2` yields a tree on `Fin 2 ⊕ Fin 2`. -/
 theorem isTree_attachTree_pathGraph_two :
     (attachTree (pathGraph 2) (pathGraph 2) (1 : Fin 2) (0 : Fin 2)).IsTree :=
   isTree_attachTree (isTree_pathGraph_add_one 1) (isTree_pathGraph_add_one 1) 1 0
+
 /-- Negative witness: `cycleGraph 3` admits no tree cut separating `(0, 1)`. -/
 theorem cycleGraph_three_not_exists_isTreeCut_zero_one :
     ¬∃ S : Set (Fin 3), (cycleGraph 3).IsTreeCut S 0 1 := by
   rintro ⟨S, hcut⟩; exact cycleGraph_three_not_exists_isBridgeCut_zero_one ⟨S, hcut.isBridgeCut⟩
+
 /-- Negative witness: attaching `⊥ : SimpleGraph (Fin 2)` to `pathGraph 2` is not a tree. -/
 theorem not_isTree_attachTree_bot_fin_two :
     ¬(attachTree (⊥ : SimpleGraph (Fin 2)) (pathGraph 2) (0 : Fin 2) (0 : Fin 2)).IsTree := by

@@ -130,14 +130,17 @@ theorem toMeasure_injective :
 
 /-- The zero measure as a compactly supported finite measure. -/
 instance : Zero (CompactSupportMeasure X) := ⟨⟨0, inferInstance, by simp⟩⟩
+
 @[simp] theorem toMeasure_zero : (0 : CompactSupportMeasure X).toMeasure = 0 := (rfl)
 
 /-- The finite real total mass `μ(X)` of a compactly supported finite measure. -/
 def mass (μ : CompactSupportMeasure X) : ℝ := μ.toMeasure.real Set.univ
+
 theorem mass_def (μ : CompactSupportMeasure X) : μ.mass = μ.toMeasure.real Set.univ := (rfl)
 
 /-- The total mass of a compactly supported finite measure is nonnegative. -/
 theorem mass_nonneg (μ : CompactSupportMeasure X) : 0 ≤ μ.mass := measureReal_nonneg
+
 @[simp] theorem mass_zero : (0 : CompactSupportMeasure X).mass = 0 := by simp [mass]
 
 /-- A compactly supported finite measure has zero total mass if and only if it is zero. -/
@@ -157,12 +160,16 @@ def smulNNReal (c : ℝ≥0) (μ : CompactSupportMeasure X) : CompactSupportMeas
 
 @[simp] theorem toMeasure_smulNNReal (c : ℝ≥0) (μ : CompactSupportMeasure X) :
     (smulNNReal c μ).toMeasure = (c : ℝ≥0∞) • μ.toMeasure := (rfl)
+
 @[simp] theorem mass_smulNNReal (c : ℝ≥0) (μ : CompactSupportMeasure X) :
     (smulNNReal c μ).mass = c * μ.mass := by simp [mass, Measure.real, ENNReal.toReal_mul]
+
 @[simp] theorem smulNNReal_zero_left (μ : CompactSupportMeasure X) : smulNNReal 0 μ = 0 := by
   ext; simp
+
 @[simp] theorem smulNNReal_zero_right (c : ℝ≥0) :
     smulNNReal c (0 : CompactSupportMeasure X) = 0 := by ext; simp
+
 @[simp] theorem smulNNReal_one (μ : CompactSupportMeasure X) : smulNNReal 1 μ = μ := by
   ext; simp
 
@@ -184,6 +191,7 @@ def dirac (x : X) : CompactSupportMeasure X where
   isCompact_support := isCompact_support_dirac x
 
 @[simp] theorem toMeasure_dirac (x : X) : (dirac x).toMeasure = Measure.dirac x := (rfl)
+
 @[simp] theorem mass_dirac (x : X) : (dirac x).mass = 1 := by simp [mass]
 
 end Dirac
@@ -203,19 +211,24 @@ def map (μ : CompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
 
 @[simp] theorem toMeasure_map (μ : CompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
     (μ.map f hf).toMeasure = μ.toMeasure.map f := (rfl)
+
 @[simp] theorem map_zero (f : X → Y) (hf : Continuous f) :
     (0 : CompactSupportMeasure X).map f hf = 0 := by ext; simp
+
 @[simp] theorem mass_map (μ : CompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
     (μ.map f hf).mass = μ.mass := by
   simp only [mass, toMeasure_map, Measure.real,
     Measure.map_apply hf.measurable MeasurableSet.univ, Set.preimage_univ]
+
 @[simp] theorem map_dirac [T1Space X] (x : X) (f : X → Y) (hf : Continuous f) :
     (dirac x).map f hf = dirac (f x) := by ext; simp [Measure.map_dirac' hf.measurable]
+
 @[simp] theorem map_smulNNReal (c : ℝ≥0) (μ : CompactSupportMeasure X) (f : X → Y)
     (hf : Continuous f) : (smulNNReal c μ).map f hf = smulNNReal c (μ.map f hf) := by
   apply ext
   rw [toMeasure_map, toMeasure_smulNNReal, toMeasure_smulNNReal, toMeasure_map,
     Measure.map_smul _ hf.measurable.aemeasurable]
+
 @[simp] theorem map_id {W : Type*} [TopologicalSpace W] [HereditarilyLindelofSpace W] [T2Space W]
     [MeasurableSpace W] [BorelSpace W] (μ : CompactSupportMeasure W) :
     μ.map id continuous_id = μ := by ext; simp
@@ -252,6 +265,7 @@ instance : CoeOut (PosCompactSupportMeasure X) (CompactSupportMeasure X) :=
 
 /-- The underlying `Measure X` of a nonzero compactly supported finite measure. -/
 def toMeasure (μ : PosCompactSupportMeasure X) : Measure X := μ.toCompactSupportMeasure.toMeasure
+
 theorem toMeasure_def (μ : PosCompactSupportMeasure X) :
     μ.toMeasure = μ.toCompactSupportMeasure.toMeasure := (rfl)
 
@@ -277,17 +291,21 @@ theorem toMeasure_injective :
 
 /-- The total mass `μ(X)` of a nonzero compactly supported measure. -/
 def mass (μ : PosCompactSupportMeasure X) : ℝ := μ.toCompactSupportMeasure.mass
+
 theorem mass_def (μ : PosCompactSupportMeasure X) :
     μ.mass = μ.toCompactSupportMeasure.mass := (rfl)
 
 /-- The total mass of a nonzero compactly supported measure is strictly positive. -/
 theorem mass_pos (μ : PosCompactSupportMeasure X) : 0 < μ.mass :=
   (CompactSupportMeasure.mass_pos_iff _).2 μ.ne_zero
+
 theorem mass_ne_zero (μ : PosCompactSupportMeasure X) : μ.mass ≠ 0 := μ.mass_pos.ne'
 
 /-- The total mass bundled as an element of `Set.Ioi (0 : ℝ)`. -/
 def posMass (μ : PosCompactSupportMeasure X) : Set.Ioi (0 : ℝ) := ⟨μ.mass, μ.mass_pos⟩
+
 theorem posMass_def (μ : PosCompactSupportMeasure X) : μ.posMass = ⟨μ.mass, μ.mass_pos⟩ := (rfl)
+
 @[simp] theorem coe_posMass (μ : PosCompactSupportMeasure X) : (μ.posMass : ℝ) = μ.mass := (rfl)
 
 end Basic
@@ -312,12 +330,16 @@ def map (μ : PosCompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
 @[simp] theorem toCompactSupportMeasure_map (μ : PosCompactSupportMeasure X) (f : X → Y)
     (hf : Continuous f) :
     (μ.map f hf).toCompactSupportMeasure = μ.toCompactSupportMeasure.map f hf := (rfl)
+
 @[simp] theorem toMeasure_map (μ : PosCompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
     (μ.map f hf).toMeasure = μ.toMeasure.map f := (rfl)
+
 @[simp] theorem mass_map (μ : PosCompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
     (μ.map f hf).mass = μ.mass := CompactSupportMeasure.mass_map _ f hf
+
 @[simp] theorem posMass_map (μ : PosCompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
     (μ.map f hf).posMass = μ.posMass := Subtype.ext (mass_map μ f hf)
+
 @[simp] theorem map_id {W : Type*} [TopologicalSpace W] [HereditarilyLindelofSpace W] [T2Space W]
     [MeasurableSpace W] [BorelSpace W] (μ : PosCompactSupportMeasure W) :
     μ.map id continuous_id = μ := by ext; simp
@@ -390,6 +412,7 @@ def toCompactSupportMeasure (μ : CompactSupportProbabilityMeasure X) :
 
 @[simp] theorem toCompactSupportMeasure_toMeasure (μ : CompactSupportProbabilityMeasure X) :
     μ.toCompactSupportMeasure.toMeasure = μ.toMeasure := (rfl)
+
 @[simp] theorem toCompactSupportMeasure_mass (μ : CompactSupportProbabilityMeasure X) :
     μ.toCompactSupportMeasure.mass = 1 := by
   simp [CompactSupportMeasure.mass, toCompactSupportMeasure]
@@ -408,8 +431,10 @@ def toPosCompactSupportMeasure (μ : CompactSupportProbabilityMeasure X) :
 @[simp] theorem toPosCompactSupportMeasure_toCompactSupportMeasure
     (μ : CompactSupportProbabilityMeasure X) :
     μ.toPosCompactSupportMeasure.toCompactSupportMeasure = μ.toCompactSupportMeasure := (rfl)
+
 @[simp] theorem toPosCompactSupportMeasure_toMeasure (μ : CompactSupportProbabilityMeasure X) :
     μ.toPosCompactSupportMeasure.toMeasure = μ.toMeasure := (rfl)
+
 @[simp] theorem toPosCompactSupportMeasure_mass (μ : CompactSupportProbabilityMeasure X) :
     μ.toPosCompactSupportMeasure.mass = 1 := μ.toCompactSupportMeasure_mass
 
@@ -427,6 +452,7 @@ def dirac (x : X) : CompactSupportProbabilityMeasure X where
 
 @[simp] theorem toProbabilityMeasure_dirac (x : X) :
     (dirac x).toProbabilityMeasure = diracProba x := (rfl)
+
 @[simp] theorem toMeasure_dirac (x : X) : (dirac x).toMeasure = Measure.dirac x := (rfl)
 
 /-- The symmetric two-point average `½ δ_a + ½ δ_b` as a compactly supported probability measure. -/
@@ -444,6 +470,7 @@ def twoPointHalf (a b : X) : CompactSupportProbabilityMeasure X where
 @[simp] theorem toMeasure_twoPointHalf (a b : X) :
     (twoPointHalf a b).toMeasure =
       (2⁻¹ : ℝ≥0∞) • Measure.dirac a + (2⁻¹ : ℝ≥0∞) • Measure.dirac b := (rfl)
+
 @[simp] theorem twoPointHalf_self (a : X) : twoPointHalf a a = dirac a :=
   toMeasure_injective <| by simp [← add_smul, ENNReal.inv_two_add_inv_two]
 
@@ -468,11 +495,14 @@ def map (μ : CompactSupportProbabilityMeasure X) (f : X → Y) (hf : Continuous
 @[simp] theorem toProbabilityMeasure_map (μ : CompactSupportProbabilityMeasure X) (f : X → Y)
     (hf : Continuous f) :
     (μ.map f hf).toProbabilityMeasure = μ.toProbabilityMeasure.map f := (rfl)
+
 @[simp] theorem toMeasure_map (μ : CompactSupportProbabilityMeasure X) (f : X → Y)
     (hf : Continuous f) : (μ.map f hf).toMeasure = μ.toMeasure.map f := (rfl)
+
 @[simp] theorem map_dirac [T1Space X] (x : X) (f : X → Y) (hf : Continuous f) :
     (dirac x).map f hf = dirac (f x) :=
   toMeasure_injective <| by simp [Measure.map_dirac' hf.measurable]
+
 @[simp] theorem map_id {W : Type*} [TopologicalSpace W] [HereditarilyLindelofSpace W] [T2Space W]
     [MeasurableSpace W] [BorelSpace W] (μ : CompactSupportProbabilityMeasure W) :
     μ.map id continuous_id = μ := toMeasure_injective <| by simp
@@ -508,13 +538,16 @@ def smulPos (m : Set.Ioi (0 : ℝ)) (μ : CompactSupportProbabilityMeasure X) :
 
 @[simp] theorem smulPos_toMeasure (m : Set.Ioi (0 : ℝ)) (μ : CompactSupportProbabilityMeasure X) :
     (smulPos m μ).toMeasure = ENNReal.ofReal (m : ℝ) • μ.toMeasure := (rfl)
+
 @[simp] theorem smulPos_mass (m : Set.Ioi (0 : ℝ)) (μ : CompactSupportProbabilityMeasure X) :
     (smulPos m μ).mass = m := by
   have hm : 0 ≤ (m : ℝ) := le_of_lt m.2
   simp [PosCompactSupportMeasure.mass, CompactSupportMeasure.mass,
     ← PosCompactSupportMeasure.toMeasure_def, Measure.real, ENNReal.toReal_ofReal hm]
+
 @[simp] theorem smulPos_posMass (m : Set.Ioi (0 : ℝ)) (μ : CompactSupportProbabilityMeasure X) :
     (smulPos m μ).posMass = m := Subtype.ext (smulPos_mass m μ)
+
 @[simp] theorem map_smulPos [HereditarilyLindelofSpace X] [OpensMeasurableSpace X]
     [TopologicalSpace Y] [T2Space Y] [MeasurableSpace Y] [BorelSpace Y]
     (m : Set.Ioi (0 : ℝ)) (μ : CompactSupportProbabilityMeasure X)
@@ -575,11 +608,13 @@ def normalize (μ : PosCompactSupportMeasure X) : CompactSupportProbabilityMeasu
 
 @[simp] theorem toMeasure_normalize (μ : PosCompactSupportMeasure X) :
     μ.normalize.toMeasure = (μ.toMeasure Set.univ)⁻¹ • μ.toMeasure := (rfl)
+
 @[simp] theorem normalize_smulPos (m : Set.Ioi (0 : ℝ)) (μ : CompactSupportProbabilityMeasure X) :
     (CompactSupportProbabilityMeasure.smulPos m μ).normalize = μ :=
   CompactSupportProbabilityMeasure.toMeasure_injective <| by
     have hm0 : ENNReal.ofReal (m : ℝ) ≠ 0 := (ENNReal.ofReal_pos.2 m.2).ne'
     simp [smul_smul, ENNReal.inv_mul_cancel hm0 ENNReal.ofReal_ne_top]
+
 @[simp] theorem smulPos_normalize (μ : PosCompactSupportMeasure X) :
     CompactSupportProbabilityMeasure.smulPos μ.posMass μ.normalize = μ :=
   toMeasure_injective <| by
@@ -587,6 +622,7 @@ def normalize (μ : PosCompactSupportMeasure X) : CompactSupportProbabilityMeasu
       mass_def, CompactSupportMeasure.mass_def, ← toMeasure_def, Measure.real,
       ENNReal.ofReal_toReal (measure_ne_top _ _), smul_smul,
       ENNReal.mul_inv_cancel (measure_univ_ne_zero μ) (measure_ne_top _ _), one_smul]
+
 @[simp] theorem map_normalize [HereditarilyLindelofSpace X] [OpensMeasurableSpace X]
     [TopologicalSpace Y] [T2Space Y] [MeasurableSpace Y] [BorelSpace Y]
     (μ : PosCompactSupportMeasure X) (f : X → Y) (hf : Continuous f) :
@@ -608,6 +644,7 @@ def polarEquiv :
 
 @[simp] theorem polarEquiv_apply (μ : PosCompactSupportMeasure X) :
     polarEquiv μ = (μ.posMass, μ.normalize) := (rfl)
+
 @[simp] theorem polarEquiv_symm_apply (p : Set.Ioi (0 : ℝ) × CompactSupportProbabilityMeasure X) :
     polarEquiv.symm p = CompactSupportProbabilityMeasure.smulPos p.1 p.2 := (rfl)
 
@@ -640,12 +677,15 @@ def optionEquiv : CompactSupportMeasure X ≃ Option (PosCompactSupportMeasure X
 @[simp] theorem optionEquiv_zero : optionEquiv (0 : CompactSupportMeasure X) = none := by
   classical
   simp [optionEquiv]
+
 @[simp] theorem optionEquiv_coe (μ : PosCompactSupportMeasure X) :
     optionEquiv (μ : CompactSupportMeasure X) = some μ := by
   classical
   simp [optionEquiv, μ.ne_zero]
+
 @[simp] theorem optionEquiv_symm_none :
     optionEquiv.symm (none : Option (PosCompactSupportMeasure X)) = 0 := (rfl)
+
 @[simp] theorem optionEquiv_symm_some (μ : PosCompactSupportMeasure X) :
     optionEquiv.symm (some μ) = μ := (rfl)
 
@@ -658,14 +698,17 @@ def optionPolarEquiv :
 
 @[simp] theorem optionPolarEquiv_zero : optionPolarEquiv (0 : CompactSupportMeasure X) = none := by
   simp [optionPolarEquiv]
+
 @[simp] theorem optionPolarEquiv_smulPos (m : Set.Ioi (0 : ℝ))
     (μ : CompactSupportProbabilityMeasure X) :
     optionPolarEquiv
       (CompactSupportProbabilityMeasure.smulPos m μ : CompactSupportMeasure X) =
       some (m, μ) := by simp [optionPolarEquiv]
+
 @[simp] theorem optionPolarEquiv_symm_none :
     optionPolarEquiv.symm
       (none : Option (Set.Ioi (0 : ℝ) × CompactSupportProbabilityMeasure X)) = 0 := (rfl)
+
 @[simp] theorem optionPolarEquiv_symm_some
     (p : Set.Ioi (0 : ℝ) × CompactSupportProbabilityMeasure X) :
     optionPolarEquiv.symm (some p) =

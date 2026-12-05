@@ -68,13 +68,18 @@ def unop {a b : Vᵒᵖ} : Path a b → Path b.unop a.unop
   | .cons p e => e.unop.toPath.comp p.unop
 
 @[simp, grind =] theorem op_nil (a : V) : (Path.nil : Path a a).op = Path.nil := rfl
+
 @[simp, grind =] theorem op_cons {a b c : V} (p : Path a b) (e : b ⟶ c) :
     (p.cons e).op = e.op.toPath.comp p.op := rfl
+
 @[simp, grind =] theorem op_toPath {a b : V} (e : a ⟶ b) : e.toPath.op = e.op.toPath := by
   change e.op.toPath.comp Path.nil = e.op.toPath; simp
+
 @[simp, grind =] theorem unop_nil (a : Vᵒᵖ) : (Path.nil : Path a a).unop = Path.nil := rfl
+
 @[simp, grind =] theorem unop_cons {a b c : Vᵒᵖ} (p : Path a b) (e : b ⟶ c) :
     (p.cons e).unop = e.unop.toPath.comp p.unop := rfl
+
 @[simp, grind =] theorem unop_toPath {a b : Vᵒᵖ} (e : a ⟶ b) : e.toPath.unop = e.unop.toPath := by
   change e.unop.toPath.comp Path.nil = e.unop.toPath; simp
 
@@ -92,10 +97,13 @@ def unop {a b : Vᵒᵖ} : Path a b → Path b.unop a.unop
 
 @[simp, grind =] theorem unop_op {a b : V} (p : Path a b) : p.op.unop = p := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih]; rfl
+
 @[simp, grind =] theorem op_unop {a b : Vᵒᵖ} (p : Path a b) : p.unop.op = p := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih]; rfl
+
 @[simp, grind =] theorem length_op {a b : V} (p : Path a b) : p.op.length = p.length := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih, Nat.add_comm]
+
 @[simp, grind =] theorem length_unop {a b : Vᵒᵖ} (p : Path a b) : p.unop.length = p.length := by
   induction p with | nil => rfl | cons _ _ ih => simp [ih, Nat.add_comm]
 
@@ -132,24 +140,34 @@ variable {V : Type u} [Quiver.{v} V] {x : V}
 
 /-- Extend an outgoing path `p : OutPath V x` on the right by `r : Path p.target z`. -/
 def comp (p : OutPath V x) {z : V} (r : Path p.target z) : OutPath V x := ⟨z, p.path.comp r⟩
+
 lemma comp_def (p : OutPath V x) {z : V} (r : Path p.target z) :
     p.comp r = ⟨z, p.path.comp r⟩ := rfl
+
 @[simp, grind =] lemma comp_target (p : OutPath V x) {z : V} (r : Path p.target z) :
     (p.comp r).target = z := rfl
+
 @[simp, grind =] lemma comp_path (p : OutPath V x) {z : V} (r : Path p.target z) :
     (p.comp r).path = p.path.comp r := rfl
+
 @[simp, grind =] lemma comp_nil (p : OutPath V x) : p.comp Path.nil = p := rfl
+
 @[simp, grind =] lemma comp_comp (p : OutPath V x) {y z : V} (r : Path p.target y) (s : Path y z) :
     (p.comp r).comp s = p.comp (r.comp s) := OutPath.ext rfl (heq_of_eq (Path.comp_assoc _ _ _))
 
 /-- Extend an outgoing path `p : OutPath V x` by a single outgoing arrow `e : p.target ⟶ z`. -/
 def cons (p : OutPath V x) {z : V} (e : p.target ⟶ z) : OutPath V x := ⟨z, p.path.cons e⟩
+
 lemma cons_def (p : OutPath V x) {z : V} (e : p.target ⟶ z) : p.cons e = ⟨z, p.path.cons e⟩ := rfl
+
 @[simp, grind =] lemma cons_target (p : OutPath V x) {z : V} (e : p.target ⟶ z) :
     (p.cons e).target = z := rfl
+
 @[simp, grind =] lemma cons_path (p : OutPath V x) {z : V} (e : p.target ⟶ z) :
     (p.cons e).path = p.path.cons e := rfl
+
 lemma comp_toPath (p : OutPath V x) {z : V} (e : p.target ⟶ z) : p.comp e.toPath = p.cons e := rfl
+
 @[grind =] lemma toTotalList_cons (p : OutPath V x) {z : V} (e : p.target ⟶ z) :
     (p.cons e).path.toTotalList = p.path.toTotalList ++ [⟨p.target, z, e⟩] :=
   Path.toTotalList_cons p.path e
@@ -184,8 +202,10 @@ instance instPartialOrder : PartialOrder (OutPath V x) where
 
 @[grind =] theorem le_iff {p q : OutPath V x} :
     p ≤ q ↔ ∃ r : Path q.target p.target, p.path = q.path.comp r := Iff.rfl
+
 @[simp] theorem comp_le_self (p : OutPath V x) {z : V} (r : Path p.target z) : p.comp r ≤ p :=
   ⟨r, rfl⟩
+
 @[simp] theorem cons_le_self (p : OutPath V x) {z : V} (e : p.target ⟶ z) : p.cons e ≤ p :=
   ⟨e.toPath, rfl⟩
 
@@ -255,8 +275,11 @@ instance instOrderTop : OrderTop (OutPath V x) where
   le_top p := ⟨p.path, (Path.nil_comp p.path).symm⟩
 
 lemma top_def : (⊤ : OutPath V x) = ⟨x, Path.nil⟩ := rfl
+
 @[simp, grind =] lemma top_target : (⊤ : OutPath V x).target = x := rfl
+
 @[simp, grind =] lemma top_path : (⊤ : OutPath V x).path = Path.nil := rfl
+
 @[simp] theorem eq_top_iff_length_eq_zero {p : OutPath V x} : p = ⊤ ↔ p.path.length = 0 := by
   refine ⟨fun h ↦ by rw [h]; rfl, fun h ↦ ?_⟩
   rcases p with ⟨y, path⟩; obtain rfl := path.eq_of_length_zero h
@@ -266,10 +289,12 @@ lemma top_def : (⊤ : OutPath V x) = ⟨x, Path.nil⟩ := rfl
 under right path composition `p ∈ I → p.comp r ∈ I`. -/
 def IsLeftPathIdeal (I : Set (OutPath V x)) : Prop :=
   I.Nonempty ∧ ∀ ⦃p : OutPath V x⦄, p ∈ I → ∀ {z : V} (r : Path p.target z), p.comp r ∈ I
+
 lemma isLeftPathIdeal_def (I : Set (OutPath V x)) :
     IsLeftPathIdeal I =
       (I.Nonempty ∧ ∀ ⦃p : OutPath V x⦄, p ∈ I → ∀ {z : V} (r : Path p.target z), p.comp r ∈ I) :=
   rfl
+
 @[simp, grind =] theorem isLeftPathIdeal_iff {I : Set (OutPath V x)} :
     IsLeftPathIdeal I ↔
       I.Nonempty ∧ ∀ ⦃p : OutPath V x⦄, p ∈ I → ∀ {z : V} (r : Path p.target z), p.comp r ∈ I :=
@@ -324,10 +349,13 @@ variable {V : Type u} [Quiver.{v} V] {x : V}
 
 /-- Extend an incoming path `p : InPath V x` on the left by `r : Path z p.source`. -/
 def precomp (p : InPath V x) {z : V} (r : Path z p.source) : InPath V x := ⟨z, r.comp p.path⟩
+
 lemma precomp_def (p : InPath V x) {z : V} (r : Path z p.source) :
     p.precomp r = ⟨z, r.comp p.path⟩ := rfl
+
 @[simp, grind =] lemma precomp_source (p : InPath V x) {z : V} (r : Path z p.source) :
     (p.precomp r).source = z := rfl
+
 @[simp, grind =] lemma precomp_path (p : InPath V x) {z : V} (r : Path z p.source) :
     (p.precomp r).path = r.comp p.path := rfl
 
@@ -348,6 +376,7 @@ instance instPartialOrder : PartialOrder (InPath V x) where
 
 @[grind =] theorem le_iff {p q : InPath V x} :
     p ≤ q ↔ ∃ r : Path p.source q.source, p.path = r.comp q.path := Iff.rfl
+
 @[simp] theorem precomp_le_self (p : InPath V x) {z : V} (r : Path z p.source) :
     p.precomp r ≤ p := ⟨r, rfl⟩
 
@@ -357,17 +386,21 @@ instance instOrderTop : OrderTop (InPath V x) where
   le_top p := ⟨p.path, (Path.comp_nil p.path).symm⟩
 
 lemma top_def : (⊤ : InPath V x) = ⟨x, Path.nil⟩ := rfl
+
 @[simp, grind =] lemma top_source : (⊤ : InPath V x).source = x := rfl
+
 @[simp, grind =] lemma top_path : (⊤ : InPath V x).path = Path.nil := rfl
 
 /-- A subset `I ⊆ InPath V x` is a *right path ideal* terminating at `x` if `I` is nonempty and
 closed under left path precomposition `p ∈ I → p.precomp r ∈ I`. -/
 def IsRightPathIdeal (I : Set (InPath V x)) : Prop :=
   I.Nonempty ∧ ∀ ⦃p : InPath V x⦄, p ∈ I → ∀ {z : V} (r : Path z p.source), p.precomp r ∈ I
+
 lemma isRightPathIdeal_def (I : Set (InPath V x)) :
     IsRightPathIdeal I =
       (I.Nonempty ∧ ∀ ⦃p : InPath V x⦄, p ∈ I → ∀ {z : V} (r : Path z p.source), p.precomp r ∈ I) :=
   rfl
+
 @[simp, grind =] theorem isRightPathIdeal_iff {I : Set (InPath V x)} :
     IsRightPathIdeal I ↔
       I.Nonempty ∧ ∀ ⦃p : InPath V x⦄, p ∈ I → ∀ {z : V} (r : Path z p.source), p.precomp r ∈ I :=
@@ -429,10 +462,13 @@ variable {V : Type u} [Quiver.{v} V]
 vertex `x : V`. -/
 def IsLeftNoetherian (V : Type u) [Quiver.{v} V] : Prop :=
   ∀ x : V, Order.IsNoetherianPoset (OutPath V x)
+
 lemma isLeftNoetherian_def (V : Type u) [Quiver.{v} V] :
     IsLeftNoetherian V = ∀ x : V, Order.IsNoetherianPoset (OutPath V x) := rfl
+
 @[simp, grind =] theorem isLeftNoetherian_iff :
     IsLeftNoetherian V ↔ ∀ x : V, Order.IsNoetherianPoset (OutPath V x) := Iff.rfl
+
 /-- Extract `Order.IsNoetherianPoset (OutPath V x)` at a vertex `x` from `IsLeftNoetherian V`. -/
 theorem IsLeftNoetherian.isNoetherianPoset (h : IsLeftNoetherian V) (x : V) :
     Order.IsNoetherianPoset (OutPath V x) := h x
@@ -441,25 +477,32 @@ theorem IsLeftNoetherian.isNoetherianPoset (h : IsLeftNoetherian V) (x : V) :
 vertex `x : V`. -/
 def IsRightNoetherian (V : Type u) [Quiver.{v} V] : Prop :=
   ∀ x : V, Order.IsNoetherianPoset (InPath V x)
+
 lemma isRightNoetherian_def (V : Type u) [Quiver.{v} V] :
     IsRightNoetherian V = ∀ x : V, Order.IsNoetherianPoset (InPath V x) := rfl
+
 @[simp, grind =] theorem isRightNoetherian_iff :
     IsRightNoetherian V ↔ ∀ x : V, Order.IsNoetherianPoset (InPath V x) := Iff.rfl
+
 /-- Extract `Order.IsNoetherianPoset (InPath V x)` at a vertex `x` from `IsRightNoetherian V`. -/
 theorem IsRightNoetherian.isNoetherianPoset (h : IsRightNoetherian V) (x : V) :
     Order.IsNoetherianPoset (InPath V x) := h x
 
 /-- A quiver `V` is *left finite* if `OutPath V x` is finite for every vertex `x : V`. -/
 def IsLeftFinite (V : Type u) [Quiver.{v} V] : Prop := ∀ x : V, Finite (OutPath V x)
+
 lemma isLeftFinite_def (V : Type u) [Quiver.{v} V] :
     IsLeftFinite V = ∀ x : V, Finite (OutPath V x) := rfl
+
 @[simp, grind =] theorem isLeftFinite_iff :
     IsLeftFinite V ↔ ∀ x : V, Finite (OutPath V x) := Iff.rfl
 
 /-- A quiver `V` is *right finite* if `InPath V x` is finite for every vertex `x : V`. -/
 def IsRightFinite (V : Type u) [Quiver.{v} V] : Prop := ∀ x : V, Finite (InPath V x)
+
 lemma isRightFinite_def (V : Type u) [Quiver.{v} V] :
     IsRightFinite V = ∀ x : V, Finite (InPath V x) := rfl
+
 @[simp, grind =] theorem isRightFinite_iff :
     IsRightFinite V ↔ ∀ x : V, Finite (InPath V x) := Iff.rfl
 

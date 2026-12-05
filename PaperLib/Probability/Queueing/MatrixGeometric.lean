@@ -33,6 +33,7 @@ namespace ProbabilityTheory
 /-- Countable state space $\mathcal{S}_\infty(J)$ of the $M/\mathrm{Hypo}/1/\infty$ queue: `none`
 is empty, and `some (n, j)` is $n$ customers waiting plus $1$ in service at phase $j$. -/
 abbrev HypoQueueInfState (J : ℕ) : Type := Option (ℕ × Fin J)
+
 private lemma hasSum_three {α : Type*} (f : α → ℝ) {a b c : α}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hz : ∀ x, x ≠ a → x ≠ b → x ≠ c → f x = 0) :
     HasSum f (f a + f b + f c) := by
@@ -65,6 +66,7 @@ lemma hasSum_hypoQueueInfState_of_ge_eq_zero (f : HypoQueueInfState J → ℝ) (
 def hypoInfOutgoingRate (lam : ℝ) (μ : Fin J → ℝ) : HypoQueueInfState J → ℝ
   | none => lam
   | some (_, j) => lam + μ j
+
 /-- Outgoing transition rate from the empty state `none`. -/
 @[simp, grind =] lemma hypoInfOutgoingRate_none (lam : ℝ) (μ : Fin J → ℝ) :
     hypoInfOutgoingRate lam μ none = lam := rfl
@@ -192,6 +194,7 @@ theorem hasSum_hypoInfGen_right (lam : ℝ) (μ : Fin J → ℝ) (x : HypoQueueI
 def hypoMeasureLevelVec (ν : HypoQueueInfState J → ℝ) : ℕ → Fin J → ℝ
   | 0 => fun j ↦ if j = 0 then ν none else 0
   | k + 1 => fun j ↦ ν (some (k, j))
+
 /-- Level-$0$ phase slice of `ProbabilityTheory.hypoMeasureLevelVec` supported on phase $0$. -/
 @[simp, grind =] lemma hypoMeasureLevelVec_zero (ν : HypoQueueInfState J → ℝ) (j : Fin J) :
     hypoMeasureLevelVec ν 0 j = if j = 0 then ν none else 0 := rfl
@@ -521,6 +524,7 @@ theorem sum_range_hypoInfLevelProb_eq_one_sub_tsum {lam : ℝ} {μ : Fin J → �
   rw [show (fun k : ℕ ↦ hypoInfLevelProb lam μ (k + M)) = fun k ↦ hypoInfLevelProb lam μ (M + k)
     from funext fun k ↦ congr_arg (hypoInfLevelProb lam μ) (add_comm k M)] at h2
   linarith
+
 private lemma hypoInfBalanceResidual_some_add_mulVec (lam : ℝ) (μ : Fin J → ℝ)
     (ν : HypoQueueInfState J → ℝ) (n : ℕ) (j : Fin J) :
     let jlast : Fin J := ⟨J - 1, Nat.sub_lt (NeZero.pos J) zero_lt_one⟩
@@ -542,6 +546,7 @@ private lemma hypoInfBalanceResidual_some_add_mulVec (lam : ℝ) (μ : Fin J →
         smul_eq_mul, mul_one, ← mul_sum]
     rw [hypoInfBalanceResidual_some_zero, dite_eq_right hj, ite_eq_left rfl, he0]
     simp only [hypoMeasureLevelVec_succ, jlast]; ring
+
 private lemma isHypoInfBalanced_iff_level_rateMatrix {lam : ℝ} {μ : Fin J → ℝ}
     (hlam : 0 < lam) (hμ : ∀ j, 0 < μ j) (ν : HypoQueueInfState J → ℝ) :
     IsHypoInfBalanced lam μ ν ↔ ∀ n : ℕ, hypoMeasureLevelVec ν (n + 1) =

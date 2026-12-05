@@ -64,6 +64,7 @@ variable (X : Scheme.{u}) [IsLocallyNoetherian X]
 /-- The canonical `ℤ`-linear cycle-class map `Z_k(X) →ₗ[ℤ] CH_k(X)`. -/
 noncomputable def cycleClassLinear (k : ℤ) : cyclesOfDimension X k →ₗ[ℤ] ChowGroup X k :=
   cycleClass.toIntLinearMap
+
 @[simp, grind =] lemma cycleClassLinear_apply {k : ℤ} (α : cyclesOfDimension X k) :
     cycleClassLinear X k α = cycleClass α := (rfl)
 
@@ -84,6 +85,7 @@ variable {X} {k : ℤ} {M : Type*} [AddCommGroup M]
 noncomputable def liftLinear (f : cyclesOfDimension X k →ₗ[ℤ] M)
     (hf : ∀ α ∈ RatEquiv X k, f α = 0) : ChowGroup X k →ₗ[ℤ] M :=
   (ChowGroup.lift f.toAddMonoidHom fun α hα ↦ hf α hα).toIntLinearMap
+
 @[simp, grind =] lemma liftLinear_cycleClass (f : cyclesOfDimension X k →ₗ[ℤ] M)
     (hf : ∀ α ∈ RatEquiv X k, f α = 0) (α : cyclesOfDimension X k) :
     liftLinear f hf (cycleClass α) = f α := ChowGroup.lift_cycleClass f.toAddMonoidHom _ α
@@ -110,6 +112,7 @@ private lemma rationalChowGroup_linearMap_ext {k : ℤ} {V : Type*} [AddCommGrou
 noncomputable def rationalCycleClass (k : ℤ) :
     (ℚ ⊗[ℤ] cyclesOfDimension X k) →ₗ[ℚ] rationalChowGroup X k :=
   (cycleClassLinear X k).baseChange ℚ
+
 @[simp, grind =] lemma rationalCycleClass_tmul {k : ℤ} (q : ℚ) (α : cyclesOfDimension X k) :
     rationalCycleClass X k (q ⊗ₜ[ℤ] α) = q ⊗ₜ[ℤ] cycleClass α := (rfl)
 
@@ -134,6 +137,7 @@ private noncomputable def rationalLiftAux (f : (ℚ ⊗[ℤ] cyclesOfDimension X
 noncomputable def rationalLift (f : (ℚ ⊗[ℤ] cyclesOfDimension X k) →ₗ[ℚ] V)
     (hf : ∀ α ∈ RatEquiv X k, f (1 ⊗ₜ[ℤ] α) = 0) : rationalChowGroup X k →ₗ[ℚ] V :=
   (liftLinear (rationalLiftAux f) hf).liftBaseChange ℚ
+
 @[simp, grind =] lemma rationalLift_tmul (f : (ℚ ⊗[ℤ] cyclesOfDimension X k) →ₗ[ℚ] V)
     (hf : ∀ α ∈ RatEquiv X k, f (1 ⊗ₜ[ℤ] α) = 0) (q : ℚ) (α : cyclesOfDimension X k) :
     rationalLift f hf (q ⊗ₜ[ℤ] cycleClass α) = f (q ⊗ₜ[ℤ] α) := by
@@ -175,6 +179,7 @@ noncomputable def rationalChowGroupEquivRatOfUnique [Unique X] :
     rationalChowGroup X 0 ≃ₗ[ℚ] ℚ :=
   (LinearEquiv.baseChange ℤ ℚ _ _ (ChowGroup.equivIntOfUnique X).toIntLinearEquiv).trans
     (TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ)
+
 @[simp, grind =] lemma rationalChowGroupEquivRatOfUnique_tmul [Unique X] (q : ℚ)
     (α : cyclesOfDimension X 0) : rationalChowGroupEquivRatOfUnique X (q ⊗ₜ[ℤ] cycleClass α) =
       q * ((α : AlgebraicCycle X ℤ) default : ℚ) := by
@@ -193,11 +198,14 @@ variable {Z X Y : Scheme.{u}} [IsLocallyNoetherian Z] [IsLocallyNoetherian X]
 /-- Closed-immersion pushforward `i_* : CH_k(Z) →ₗ[ℤ] CH_k(X)` as a `ℤ`-linear map. -/
 noncomputable def pushforwardLinear (i : Z ⟶ X) [IsClosedImmersion i] (k : ℤ) :
     ChowGroup Z k →ₗ[ℤ] ChowGroup X k := (ChowGroup.pushforward i (k := k)).toIntLinearMap
+
 @[simp, grind =] lemma pushforwardLinear_apply (i : Z ⟶ X) [IsClosedImmersion i] (k : ℤ)
     (a : ChowGroup Z k) : pushforwardLinear i k a = ChowGroup.pushforward i a := (rfl)
+
 variable (X) in
 @[simp] theorem pushforwardLinear_id (k : ℤ) : pushforwardLinear (𝟙 X) k = LinearMap.id := by
   ext; simp
+
 /-- Linearized closed-immersion pushforward is covariantly functorial. -/
 theorem pushforwardLinear_comp (i' : Z ⟶ X) (i : X ⟶ Y) [IsClosedImmersion i']
     [IsClosedImmersion i] (k : ℤ) :
@@ -207,8 +215,10 @@ theorem pushforwardLinear_comp (i' : Z ⟶ X) (i : X ⟶ Y) [IsClosedImmersion i
 /-- Scheme isomorphism equivalence `CH_k(Z) ≃ₗ[ℤ] CH_k(X)` as a `ℤ`-linear equivalence. -/
 noncomputable def equivOfIsoLinear (e : Z ≅ X) (k : ℤ) : ChowGroup Z k ≃ₗ[ℤ] ChowGroup X k :=
   (ChowGroup.equivOfIso e (k := k)).toIntLinearEquiv
+
 @[simp, grind =] lemma equivOfIsoLinear_apply (e : Z ≅ X) (k : ℤ) (a : ChowGroup Z k) :
     equivOfIsoLinear e k a = ChowGroup.pushforward e.hom a := ChowGroup.equivOfIso_apply e a
+
 @[simp, grind =] lemma equivOfIsoLinear_symm_apply (e : Z ≅ X) (k : ℤ) (a : ChowGroup X k) :
     (equivOfIsoLinear e k).symm a = ChowGroup.pushforward e.inv a :=
   ChowGroup.equivOfIso_symm_apply e a
@@ -225,8 +235,10 @@ noncomputable def rationalEquivOfIso (e : Z ≅ X) (k : ℤ) :
       change rationalPushforward e.inv k (rationalPushforward e.hom k (1 ⊗ₜ[ℤ] c)) = 1 ⊗ₜ[ℤ] c
       rw [rationalPushforward_one_tmul, rationalPushforward_one_tmul, ← ChowGroup.equivOfIso_apply,
         ← ChowGroup.equivOfIso_symm_apply, AddEquiv.symm_apply_apply])
+
 @[simp, grind =] lemma rationalEquivOfIso_apply (e : Z ≅ X) (k : ℤ) (a : rationalChowGroup Z k) :
     rationalEquivOfIso e k a = rationalPushforward e.hom k a := (rfl)
+
 @[simp, grind =] lemma rationalEquivOfIso_symm_apply (e : Z ≅ X) (k : ℤ)
     (a : rationalChowGroup X k) :
     (rationalEquivOfIso e k).symm a = rationalPushforward e.inv k a := (rfl)
@@ -241,11 +253,14 @@ variable (κ : Type u) [Field κ] {U : Scheme.{u}}
 noncomputable def openPullbackLinear (j : U ⟶ X) [Scheme.Hom.IsOver j (Spec (.of κ))]
     [IsOpenImmersion j] (k : ℤ) : ChowGroup X k →ₗ[ℤ] ChowGroup U k :=
   (ChowGroup.openPullback κ j (n := k)).toIntLinearMap
+
 @[simp, grind =] lemma openPullbackLinear_apply (j : U ⟶ X) [Scheme.Hom.IsOver j (Spec (.of κ))]
     [IsOpenImmersion j] (k : ℤ) (a : ChowGroup X k) :
     openPullbackLinear κ j k a = ChowGroup.openPullback κ j a := (rfl)
+
 @[simp] theorem openPullbackLinear_id (k : ℤ) : openPullbackLinear κ (𝟙 X) k = LinearMap.id := by
   ext; simp
+
 /-- Linearized open-immersion pullback is contravariantly functorial. -/
 theorem openPullbackLinear_comp (j : U ⟶ X) (j' : X ⟶ Y) [Scheme.Hom.IsOver j (Spec (.of κ))]
     [Scheme.Hom.IsOver j' (Spec (.of κ))] [IsOpenImmersion j] [IsOpenImmersion j'] (k : ℤ) :
@@ -271,6 +286,7 @@ noncomputable def thickeningLift : W ⟶ Z :=
   IsClosedImmersion.lift i f <|
     ((isThickening_iff_ker_le_nilradical i).mp inferInstance).trans
       (nilradical_le_ker_of_isReduced f)
+
 @[reassoc (attr := simp)] theorem thickeningLift_comp : thickeningLift i f ≫ i = f :=
   IsClosedImmersion.lift_fac i f _
 
@@ -347,8 +363,10 @@ noncomputable def chowGroupThickeningEquiv (k : ℤ) : ChowGroup Z k ≃ₗ[ℤ]
         obtain ⟨β, rfl⟩ := cycleClass_surjective c
         obtain ⟨α, rfl⟩ := (cyclesPushforward_bijective_of_isThickening i k).2 β
         exact ⟨cycleClass α, ChowGroup.pushforward_cycleClass α⟩⟩
+
 @[simp, grind =] lemma chowGroupThickeningEquiv_apply (k : ℤ) (a : ChowGroup Z k) :
     chowGroupThickeningEquiv i k a = ChowGroup.pushforward i a := (rfl)
+
 /-- On cycle classes, `chowGroupThickeningEquiv i k` pushes forward along `i`. -/
 theorem chowGroupThickeningEquiv_cycleClass (k : ℤ) (α : cyclesOfDimension Z k) :
     chowGroupThickeningEquiv i k (cycleClass α) = cycleClass (cyclesPushforward i α) :=
@@ -358,6 +376,7 @@ theorem chowGroupThickeningEquiv_cycleClass (k : ℤ) (α : cyclesOfDimension Z 
 noncomputable def rationalChowGroupThickeningEquiv (k : ℤ) :
     rationalChowGroup Z k ≃ₗ[ℚ] rationalChowGroup X k :=
   LinearEquiv.baseChange ℤ ℚ _ _ (chowGroupThickeningEquiv i k)
+
 @[simp, grind =] lemma rationalChowGroupThickeningEquiv_apply (k : ℤ)
     (a : rationalChowGroup Z k) :
     rationalChowGroupThickeningEquiv i k a = rationalPushforward i k a := (rfl)
@@ -367,6 +386,7 @@ end ThickeningChow
 noncomputable def chowGroupReducedEquiv (X : Scheme.{u}) [IsLocallyNoetherian X] (k : ℤ) :
     ChowGroup X.nilradical.subscheme k ≃ₗ[ℤ] ChowGroup X k :=
   chowGroupThickeningEquiv X.nilradical.subschemeι k
+
 @[simp, grind =] lemma chowGroupReducedEquiv_apply (X : Scheme.{u}) [IsLocallyNoetherian X]
     (k : ℤ) (a : ChowGroup X.nilradical.subscheme k) :
     chowGroupReducedEquiv X k a = ChowGroup.pushforward X.nilradical.subschemeι a := (rfl)
@@ -375,6 +395,7 @@ noncomputable def chowGroupReducedEquiv (X : Scheme.{u}) [IsLocallyNoetherian X]
 noncomputable def rationalChowGroupReducedEquiv (X : Scheme.{u}) [IsLocallyNoetherian X] (k : ℤ) :
     rationalChowGroup X.nilradical.subscheme k ≃ₗ[ℚ] rationalChowGroup X k :=
   rationalChowGroupThickeningEquiv X.nilradical.subschemeι k
+
 @[simp, grind =] lemma rationalChowGroupReducedEquiv_apply (X : Scheme.{u}) [IsLocallyNoetherian X]
     (k : ℤ) (a : rationalChowGroup X.nilradical.subscheme k) :
     rationalChowGroupReducedEquiv X k a = rationalPushforward X.nilradical.subschemeι k a := (rfl)
@@ -419,6 +440,7 @@ noncomputable def cyclesClopenPullback (k : ℤ) :
         simpa only [mem_pointsOfDimension, Scheme.Hom.height_apply_eq_height j] using
           mem_cyclesOfDimension_iff.mp γ.2 hu⟩)
     fun _ _ ↦ Subtype.ext (by ext u; rfl)
+
 @[simp, grind =] lemma cyclesClopenPullback_apply (k : ℤ) (γ : cyclesOfDimension S k) (u : U) :
     (cyclesClopenPullback j k γ : AlgebraicCycle U ℤ) u = (γ : AlgebraicCycle S ℤ) (j u) := (rfl)
 
@@ -546,15 +568,18 @@ noncomputable def chowGroupCoprodEquiv :
         rw [map_add, chowGroupClopenPullback_pushforward_disjoint _ _
           (isCompl_range_inl_inr X Y).disjoint.symm, chowGroupClopenPullback_pushforward_self,
           zero_add]))
+
 @[simp, grind =] lemma chowGroupCoprodEquiv_apply (a : ChowGroup X k) (b : ChowGroup Y k) :
     chowGroupCoprodEquiv X Y k (a, b) =
       ChowGroup.pushforward (coprod.inl : X ⟶ X ⨿ Y) a +
         ChowGroup.pushforward (coprod.inr : Y ⟶ X ⨿ Y) b := (rfl)
+
 @[simp, grind =] lemma chowGroupCoprodEquiv_symm_pushforward_inl (a : ChowGroup X k) :
     (chowGroupCoprodEquiv X Y k).symm (ChowGroup.pushforward (coprod.inl : X ⟶ X ⨿ Y) a) =
       (a, 0) :=
   (chowGroupCoprodEquiv X Y k).injective <| by
     rw [LinearEquiv.apply_symm_apply, chowGroupCoprodEquiv_apply, map_zero, add_zero]
+
 @[simp, grind =] lemma chowGroupCoprodEquiv_symm_pushforward_inr (b : ChowGroup Y k) :
     (chowGroupCoprodEquiv X Y k).symm (ChowGroup.pushforward (coprod.inr : Y ⟶ X ⨿ Y) b) =
       (0, b) :=
@@ -567,6 +592,7 @@ noncomputable def rationalChowGroupCoprodEquiv :
     (rationalChowGroup X k × rationalChowGroup Y k) ≃ₗ[ℚ] rationalChowGroup (X ⨿ Y) k :=
   (TensorProduct.prodRight ℤ ℚ ℚ (ChowGroup X k) (ChowGroup Y k)).symm.trans
     (LinearEquiv.baseChange ℤ ℚ _ _ (chowGroupCoprodEquiv X Y k))
+
 @[simp, grind =] lemma rationalChowGroupCoprodEquiv_apply (a : rationalChowGroup X k)
     (b : rationalChowGroup Y k) : rationalChowGroupCoprodEquiv X Y k (a, b) =
       rationalPushforward (coprod.inl : X ⟶ X ⨿ Y) k a +
@@ -592,11 +618,13 @@ noncomputable def rationalChowGroupCoprodEquiv :
         map_zero, zero_add, rationalPushforward_one_tmul]
   rw [show (a, b) = (a, 0) + (0, b) from Prod.ext (add_zero a).symm (zero_add b).symm, map_add]
   exact congrArg₂ (· + ·) (LinearMap.congr_fun hl a) (LinearMap.congr_fun hr b)
+
 @[simp, grind =] lemma rationalChowGroupCoprodEquiv_symm_rationalPushforward_inl
     (a : rationalChowGroup X k) : (rationalChowGroupCoprodEquiv X Y k).symm
       (rationalPushforward (coprod.inl : X ⟶ X ⨿ Y) k a) = (a, 0) :=
   (rationalChowGroupCoprodEquiv X Y k).injective <| by
     rw [LinearEquiv.apply_symm_apply, rationalChowGroupCoprodEquiv_apply, map_zero, add_zero]
+
 @[simp, grind =] lemma rationalChowGroupCoprodEquiv_symm_rationalPushforward_inr
     (b : rationalChowGroup Y k) : (rationalChowGroupCoprodEquiv X Y k).symm
       (rationalPushforward (coprod.inr : Y ⟶ X ⨿ Y) k b) = (0, b) :=
@@ -650,10 +678,12 @@ noncomputable def chowGroupTopEquivInt (hn : topologicalKrullDim X = n) :
       · rw [AlgebraicCycle.primeCycle_apply_of_ne hx, mul_zero]; by_contra hne
         exact hx ((mem_pointsOfDimension_iff_eq_genericPoint κ hn).mp
           (mem_cyclesOfDimension_iff.mp α.2 (Ne.symm hne))))
+
 @[simp, grind =] lemma chowGroupTopEquivInt_cycleClass (hn : topologicalKrullDim X = n)
     (α : cyclesOfDimension X n) :
     chowGroupTopEquivInt κ hn (cycleClass α) = (α : AlgebraicCycle X ℤ) (genericPoint X) := by
   change liftLinear _ _ (cycleClass α) = _; rw [liftLinear_cycleClass]; rfl
+
 @[simp, grind =] lemma chowGroupTopEquivInt_symm_one (hn : topologicalKrullDim X = n) :
     (chowGroupTopEquivInt κ hn).symm 1 =
       cycleClass ⟨AlgebraicCycle.primeCycle (genericPoint X),
@@ -664,6 +694,7 @@ noncomputable def rationalChowGroupTopEquivRat (hn : topologicalKrullDim X = n) 
     rationalChowGroup X n ≃ₗ[ℚ] ℚ :=
   (LinearEquiv.baseChange ℤ ℚ _ _ (chowGroupTopEquivInt κ hn)).trans
     (TensorProduct.AlgebraTensorModule.rid ℤ ℚ ℚ)
+
 @[simp, grind =] lemma rationalChowGroupTopEquivRat_tmul (hn : topologicalKrullDim X = n) (q : ℚ)
     (α : cyclesOfDimension X n) : rationalChowGroupTopEquivRat κ hn (q ⊗ₜ[ℤ] cycleClass α) =
       q * ((α : AlgebraicCycle X ℤ) (genericPoint X) : ℚ) := by
@@ -688,11 +719,13 @@ variable [IsIntegral X] [AlgebraicGeometry.IsNoetherian X] {n : ℕ}
 noncomputable def classGroupEquivChowGroupLinear (hn : topologicalKrullDim X = n) :
     (WeilDivisor.OrderSystem.ofScheme X).ClassGroup ≃ₗ[ℤ] ChowGroup X (n - 1) :=
   (classGroupEquivChowGroup κ hn).toIntLinearEquiv
+
 @[simp, grind =] lemma classGroupEquivChowGroupLinear_divisorClass (hn : topologicalKrullDim X = n)
     (D : SchemeWeilDivisor X) :
     classGroupEquivChowGroupLinear κ hn ((WeilDivisor.OrderSystem.ofScheme X).divisorClass D) =
       cycleClass (weilDivisorEquivCyclesOfDimension κ hn D) :=
   classGroupEquivChowGroup_divisorClass κ hn D
+
 @[simp, grind =] lemma classGroupEquivChowGroupLinear_symm_cycleClass
     (hn : topologicalKrullDim X = n) (α : cyclesOfDimension X (n - 1)) :
     (classGroupEquivChowGroupLinear κ hn).symm (cycleClass α) =

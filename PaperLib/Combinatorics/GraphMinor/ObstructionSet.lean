@@ -442,6 +442,7 @@ whenever `G` is a finite simple graph satisfying `P G` and `H` is a finite minor
 def IsMinorClosedPred (P : ∀ {X : Type u}, SimpleGraph X → Prop) : Prop :=
   ∀ ⦃Y X : Type u⦄ [Finite Y] [Finite X] {H : SimpleGraph Y} {G : SimpleGraph X},
     P G → IsMinor H G → P H
+
 /-- Definitional expansion of `SimpleGraph.IsMinorClosedPred`. -/
 lemma isMinorClosedPred_def (P : ∀ {X : Type u}, SimpleGraph X → Prop) :
     IsMinorClosedPred P =
@@ -474,51 +475,62 @@ theorem isMinorClosedPred_iff_iso_and_isMinor {P : ∀ {X : Type u}, SimpleGraph
 /-- The universal graph predicate is minor-closed. -/
 @[simp] theorem isMinorClosedPred_true :
     IsMinorClosedPred (fun {_ : Type u} (_ : SimpleGraph _) ↦ True) := fun _ _ _ _ _ _ _ _ ↦ trivial
+
 /-- The empty graph predicate is minor-closed. -/
 @[simp] theorem isMinorClosedPred_false :
     IsMinorClosedPred (fun {_ : Type u} (_ : SimpleGraph _) ↦ False) := fun _ _ _ _ _ _ h _ ↦ h
+
 /-- The conjunction of two minor-closed graph predicates is minor-closed. -/
 theorem IsMinorClosedPred.and {P Q : ∀ {X : Type u}, SimpleGraph X → Prop}
     (hP : IsMinorClosedPred P) (hQ : IsMinorClosedPred Q) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ P G ∧ Q G) :=
   fun _ _ _ _ _ _ hG hHG ↦ ⟨hP hG.1 hHG, hQ hG.2 hHG⟩
+
 /-- The disjunction of two minor-closed graph predicates is minor-closed. -/
 theorem IsMinorClosedPred.or {P Q : ∀ {X : Type u}, SimpleGraph X → Prop}
     (hP : IsMinorClosedPred P) (hQ : IsMinorClosedPred Q) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ P G ∨ Q G) :=
   fun _ _ _ _ _ _ hG hHG ↦ hG.elim (fun h ↦ Or.inl (hP h hHG)) (fun h ↦ Or.inr (hQ h hHG))
+
 /-- An arbitrary indexed intersection of minor-closed graph predicates is minor-closed. -/
 theorem isMinorClosedPred_iInter {ι : Sort*} {C : ι → ∀ {X : Type u}, SimpleGraph X → Prop}
     (hC : ∀ i, IsMinorClosedPred (C i)) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ ∀ i, C i G) :=
   fun _ _ _ _ _ _ hG hHG i ↦ hC i (hG i) hHG
+
 /-- An arbitrary indexed union of minor-closed graph predicates is minor-closed. -/
 theorem isMinorClosedPred_iUnion {ι : Sort*} {C : ι → ∀ {X : Type u}, SimpleGraph X → Prop}
     (hC : ∀ i, IsMinorClosedPred (C i)) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ ∃ i, C i G) :=
   fun _ _ _ _ _ _ ⟨i, hi⟩ hHG ↦ ⟨i, hC i hi hHG⟩
+
 /-- Excluding a fixed graph `F₀` as a minor defines a minor-closed graph predicate. -/
 theorem isMinorClosedPred_not_isMinor {W₀ : Type*} (F₀ : SimpleGraph W₀) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ ¬ IsMinor F₀ G) :=
   fun _ _ _ _ _ _ hG hHG hmin ↦ hG (hmin.trans hHG)
+
 /-- Excluding every graph in a family `F` as a minor defines a minor-closed graph predicate. -/
 theorem isMinorClosedPred_forall_not_isMinor {ι : Sort*} {W : ι → Type*}
     (F : ∀ i, SimpleGraph (W i)) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ ∀ i, ¬ IsMinor (F i) G) :=
   isMinorClosedPred_iInter fun i ↦ isMinorClosedPred_not_isMinor (F i)
+
 /-- The predicate of being edgeless (`G = ⊥`) is minor-closed. -/
 theorem isMinorClosedPred_eq_bot :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ G = ⊥) :=
   fun _ _ _ _ _ _ hG hHG ↦ hHG.eq_bot_of_eq_bot hG
+
 /-- The predicate of being acyclic (`SimpleGraph.IsAcyclic`) is minor-closed. -/
 theorem isMinorClosedPred_isAcyclic :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ G.IsAcyclic) :=
   fun _ _ _ _ _ _ hG hHG ↦ isAcyclic_iff_not_isMinor_completeGraph_fin3.mpr fun hmin ↦
     isAcyclic_iff_not_isMinor_completeGraph_fin3.mp hG (hmin.trans hHG)
+
 /-- Having treewidth at most `k` (`SimpleGraph.HasTreewidthLe k`) is minor-closed. -/
 theorem isMinorClosedPred_hasTreewidthLe (k : ℕ) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ G.HasTreewidthLe k) :=
   fun _ _ _ _ _ _ hG hHG ↦ HasTreewidthLe.of_isMinor hHG hG
+
 /-- Having pathwidth at most `k` (`SimpleGraph.HasPathwidthLe k`) is minor-closed. -/
 theorem isMinorClosedPred_hasPathwidthLe (k : ℕ) :
     IsMinorClosedPred (fun {X : Type u} (G : SimpleGraph X) ↦ G.HasPathwidthLe k) :=
@@ -541,6 +553,7 @@ def IsMinorMinimalObstruction (P : ∀ {X : Type u}, SimpleGraph X → Prop)
     {W : Type u} (F : SimpleGraph W) : Prop :=
   ¬ P F ∧ ∀ ⦃U : Type u⦄ [Finite U] {H : SimpleGraph U},
     IsMinor H F → ¬ Nonempty (H ≃g F) → P H
+
 /-- Definitional expansion of `SimpleGraph.IsMinorMinimalObstruction`. -/
 lemma isMinorMinimalObstruction_def (P : ∀ {X : Type u}, SimpleGraph X → Prop)
     {W : Type u} (F : SimpleGraph W) :
@@ -763,6 +776,7 @@ theorem isMinorMinimalObstruction_eq_bot_iff {W : Type u} [Finite W] (F : Simple
       Nonempty (F ≃g completeGraph (Fin 2)) := by
   rw [pred_eq_not_isMinor_of_iff (fun _ ↦ eq_bot_iff_not_isMinor_completeGraph_fin2),
     isMinorMinimalObstruction_isMinorFree_iff]
+
 /-- Under standard Lean axioms, obstruction set of edgeless graphs: `{skeletalRepr (completeGraph
 (Fin 2))}`. -/
 theorem minorObstructionSet_eq_bot :
@@ -777,6 +791,7 @@ theorem isMinorMinimalObstruction_isAcyclic_iff {W : Type u} [Finite W] (F : Sim
       Nonempty (F ≃g completeGraph (Fin 3)) := by
   rw [pred_eq_not_isMinor_of_iff (fun _ ↦ isAcyclic_iff_not_isMinor_completeGraph_fin3),
     isMinorMinimalObstruction_isMinorFree_iff]
+
 /-- Under standard Lean axioms, obstruction set of forests: `{skeletalRepr (completeGraph (Fin
 3))}`. -/
 theorem minorObstructionSet_isAcyclic :
@@ -790,16 +805,19 @@ theorem isMinorMinimalObstruction_eq_bot_completeGraph_fin2 :
     IsMinorMinimalObstruction (fun {X : Type} (G : SimpleGraph X) ↦ G = ⊥)
       (completeGraph (Fin 2)) :=
   (isMinorMinimalObstruction_eq_bot_iff (completeGraph (Fin 2))).mpr ⟨Iso.refl⟩
+
 /-- Negative separation witness: $K_3$ is not a minor-minimal obstruction to edgeless graphs. -/
 theorem not_isMinorMinimalObstruction_eq_bot_completeGraph_fin3 :
     ¬ IsMinorMinimalObstruction (fun {X : Type} (G : SimpleGraph X) ↦ G = ⊥)
       (completeGraph (Fin 3)) := by
   rw [isMinorMinimalObstruction_eq_bot_iff]; rintro ⟨e⟩; simpa using Nat.card_congr e.toEquiv
+
 /-- Positive separation witness: $K_3$ is a minor-minimal obstruction to forests. -/
 theorem isMinorMinimalObstruction_isAcyclic_completeGraph_fin3 :
     IsMinorMinimalObstruction (fun {X : Type} (G : SimpleGraph X) ↦ G.IsAcyclic)
       (completeGraph (Fin 3)) :=
   (isMinorMinimalObstruction_isAcyclic_iff (completeGraph (Fin 3))).mpr ⟨Iso.refl⟩
+
 /-- Negative separation witness: $K_4$ is not a minor-minimal obstruction to forests. -/
 theorem not_isMinorMinimalObstruction_isAcyclic_completeGraph_fin4 :
     ¬ IsMinorMinimalObstruction (fun {X : Type} (G : SimpleGraph X) ↦ G.IsAcyclic)

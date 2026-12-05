@@ -754,14 +754,21 @@ end KuhnTuckerStationarity
 section Witnesses
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E1 := EuclideanSpace ℝ (Fin 1)
+
 private noncomputable abbrev projE2 (i : Fin 2) : StrongDual ℝ E2 :=
   EuclideanSpace.proj (𝕜 := ℝ) i
+
 private noncomputable abbrev projE1 (i : Fin 1) : StrongDual ℝ E1 :=
   EuclideanSpace.proj (𝕜 := ℝ) i
+
 private def diskIneq (x : E2) (_ : Fin 1) : ℝ := (x 0) ^ 2 + (x 1) ^ 2 - 1
+
 private def diskObj (x : E2) : Fin 2 → ℝ := ![x 0, (x 1) ^ 2]
+
 private noncomputable def negE0 : E2 := WithLp.toLp 2 ![-1, 0]
+
 private noncomputable def posE0 : E2 := WithLp.toLp 2 ![1, 0]
 
 private lemma hasFDerivAt_diskIneq (x : E2) :
@@ -868,6 +875,7 @@ theorem exists_hasKuhnTuckerCQ_isKuhnTuckerTriple_fin2 :
     isKuhnTuckerTriple_unitDisk_witness⟩
 
 private def cuspIneq (x : E1) (_ : Fin 1) : ℝ := (x 0) ^ 2
+
 private def cuspObj (x : E1) (_ : Fin 1) : ℝ := x 0
 
 private lemma ineqFeasibleSet_cuspIneq :

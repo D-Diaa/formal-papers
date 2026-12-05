@@ -138,7 +138,9 @@ theorem negPhi_def (S : ParacontactStructure V) :
     S.negPhi = ⟨-S.φ, S.ξ, S.η, S.η_ξ, fun v ↦ by simp⟩ := rfl
 
 @[simp, grind =] theorem negPhi_φ (S : ParacontactStructure V) : S.negPhi.φ = -S.φ := rfl
+
 @[simp, grind =] theorem negPhi_ξ (S : ParacontactStructure V) : S.negPhi.ξ = S.ξ := rfl
+
 @[simp, grind =] theorem negPhi_η (S : ParacontactStructure V) : S.negPhi.η = S.η := rfl
 
 theorem φ_mem_ker_η (S : ParacontactStructure V) (v : V) : S.φ v ∈ LinearMap.ker S.η :=
@@ -480,18 +482,27 @@ def v (p : HyperbolicHeisenbergGroup n) : EuclideanSpace ℝ (Fin n) := (toProd 
 def t (p : HyperbolicHeisenbergGroup n) : ℝ := (toProd p).2.2
 
 @[simp] theorem u_mk (a b : EuclideanSpace ℝ (Fin n)) (c : ℝ) : (mk a b c).u = a := (rfl)
+
 @[simp] theorem v_mk (a b : EuclideanSpace ℝ (Fin n)) (c : ℝ) : (mk a b c).v = b := (rfl)
+
 @[simp] theorem t_mk (a b : EuclideanSpace ℝ (Fin n)) (c : ℝ) : (mk a b c).t = c := (rfl)
+
 @[simp] theorem toProd_mk (a b : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     toProd (mk a b c) = (a, b, c) := (rfl)
+
 @[simp] theorem u_toProd_symm (r : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) × ℝ) :
     (toProd.symm r).u = r.1 := (rfl)
+
 @[simp] theorem v_toProd_symm (r : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) × ℝ) :
     (toProd.symm r).v = r.2.1 := (rfl)
+
 @[simp] theorem t_toProd_symm (r : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) × ℝ) :
     (toProd.symm r).t = r.2.2 := (rfl)
+
 @[simp] theorem fst_toProd (p : HyperbolicHeisenbergGroup n) : (toProd p).1 = p.u := (rfl)
+
 @[simp] theorem fst_snd_toProd (p : HyperbolicHeisenbergGroup n) : (toProd p).2.1 = p.v := (rfl)
+
 @[simp] theorem snd_snd_toProd (p : HyperbolicHeisenbergGroup n) : (toProd p).2.2 = p.t := (rfl)
 
 /-- A point of `HyperbolicHeisenbergGroup n` is determined by its coordinates `(u, v, t)`. -/
@@ -514,6 +525,7 @@ def toProdDiffeomorph (n : ℕ) :
   contMDiff_invFun := contMDiff_id
 
 @[simp] theorem coe_toProdDiffeomorph : ⇑(toProdDiffeomorph n) = toProd := (rfl)
+
 @[simp] theorem coe_toProdDiffeomorph_symm : ⇑(toProdDiffeomorph n).symm = toProd.symm := (rfl)
 
 /-! #### Group and Lie-group structure -/
@@ -523,17 +535,26 @@ instance : Mul (HyperbolicHeisenbergGroup n) :=
   ⟨fun p q ↦ mk (p.u + q.u) (p.v + q.v) (p.t + q.t - (⟪p.u, q.v⟫_ℝ - ⟪p.v, q.u⟫_ℝ))⟩
 
 instance : One (HyperbolicHeisenbergGroup n) := ⟨mk 0 0 0⟩
+
 instance : Inv (HyperbolicHeisenbergGroup n) := ⟨fun p ↦ mk (-p.u) (-p.v) (-p.t)⟩
 
 @[simp] theorem u_mul (p q : HyperbolicHeisenbergGroup n) : (p * q).u = p.u + q.u := (rfl)
+
 @[simp] theorem v_mul (p q : HyperbolicHeisenbergGroup n) : (p * q).v = p.v + q.v := (rfl)
+
 @[simp] theorem t_mul (p q : HyperbolicHeisenbergGroup n) :
     (p * q).t = p.t + q.t - (⟪p.u, q.v⟫_ℝ - ⟪p.v, q.u⟫_ℝ) := (rfl)
+
 @[simp] theorem u_one : (1 : HyperbolicHeisenbergGroup n).u = 0 := (rfl)
+
 @[simp] theorem v_one : (1 : HyperbolicHeisenbergGroup n).v = 0 := (rfl)
+
 @[simp] theorem t_one : (1 : HyperbolicHeisenbergGroup n).t = 0 := (rfl)
+
 @[simp] theorem u_inv (p : HyperbolicHeisenbergGroup n) : p⁻¹.u = -p.u := (rfl)
+
 @[simp] theorem v_inv (p : HyperbolicHeisenbergGroup n) : p⁻¹.v = -p.v := (rfl)
+
 @[simp] theorem t_inv (p : HyperbolicHeisenbergGroup n) : p⁻¹.t = -p.t := (rfl)
 
 /-- `HyperbolicHeisenbergGroup n` is a group. -/

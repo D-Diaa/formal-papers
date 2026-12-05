@@ -33,9 +33,11 @@ local instance instBoundarylessProd {E H E' H' : Type*} [NormedAddCommGroup E] [
     [NormedSpace ℝ E'] [TopologicalSpace H'] (I' : ModelWithCorners ℝ E' H') [I'.Boundaryless] :
     (I.prod I').Boundaryless :=
   ⟨by rw [ModelWithCorners.range_prod, I.range_eq_univ, I'.range_eq_univ, univ_prod_univ]⟩
+
 private noncomputable def modelLinearEquiv (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] : E ≃L[ℝ] (Fin (Module.finrank ℝ E) → ℝ) :=
   (LinearEquiv.ofFinrankEq E (Fin (Module.finrank ℝ E) → ℝ) (by simp)).toContinuousLinearEquiv
+
 private noncomputable abbrev mChart {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     [TopologicalSpace M] [ChartedSpace H M] (x : M) :=
@@ -46,22 +48,26 @@ variable {M : Type*} [TopologicalSpace M]
 /-- Intrinsic submanifold dimension of `s ⊆ M`. -/
 noncomputable def subanalyticDim (s : Set M) : WithBot ℕ∞ := ⨆ (t : Set M) (_ : t ⊆ s)
   (_ : t.Nonempty) (d : ℕ) (_ : ∃ f : t → (Fin d → ℝ), IsOpenEmbedding f), (d : WithBot ℕ∞)
+
 /-- Defining formula for `Manifold.subanalyticDim`. -/
 theorem subanalyticDim_def (s : Set M) : subanalyticDim s = ⨆ (t : Set M) (_ : t ⊆ s)
     (_ : t.Nonempty) (d : ℕ) (_ : ∃ f : t → (Fin d → ℝ), IsOpenEmbedding f), (d : WithBot ℕ∞) :=
   by rfl
+
 /-- Upper-bound characterization of `Manifold.subanalyticDim`. -/
 theorem subanalyticDim_le_iff {s : Set M} {k : WithBot ℕ∞} :
     subanalyticDim s ≤ k ↔ ∀ t ⊆ s, t.Nonempty → ∀ (d : ℕ) (f : t → (Fin d → ℝ)),
       IsOpenEmbedding f → (d : WithBot ℕ∞) ≤ k := by
   simp only [subanalyticDim, iSup_le_iff]; exact forall₂_congr fun _ _ ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ ⟨fun h f hf ↦ h ⟨f, hf⟩, fun h ⟨f, hf⟩ ↦ h f hf⟩
+
 /-- A nonempty space embedding into `s` and openly into `Fin d → ℝ` bounds `subanalyticDim s`. -/
 theorem le_subanalyticDim {X : Type*} [TopologicalSpace X] [Nonempty X] {s : Set M} {g : X → M}
     (hg : IsEmbedding g) (hgs : range g ⊆ s) {d : ℕ} {f : X → (Fin d → ℝ)}
     (hf : IsOpenEmbedding f) : (d : WithBot ℕ∞) ≤ subanalyticDim s :=
   le_iSup₂_of_le (range g) hgs <| le_iSup_of_le (range_nonempty g) <| le_iSup₂_of_le d
     ⟨f ∘ hg.toHomeomorph.symm, hf.comp hg.toHomeomorph.symm.isOpenEmbedding⟩ le_rfl
+
 /-- `Manifold.subanalyticDim s = ⊥` iff `s = ∅`. -/
 @[simp] theorem subanalyticDim_eq_bot_iff {s : Set M} : subanalyticDim s = ⊥ ↔ s = ∅ :=
   ⟨fun h ↦ by_contra fun hs ↦ by
@@ -71,13 +77,16 @@ theorem le_subanalyticDim {X : Type*} [TopologicalSpace X] [Nonempty X] {s : Set
     simp [h] at h0,
    fun h ↦ h ▸ le_bot_iff.1 (subanalyticDim_le_iff.2 fun _ ht hne ↦
     absurd (subset_empty_iff.1 ht) hne.ne_empty)⟩
+
 /-- The empty set has `Manifold.subanalyticDim` equal to `⊥`. -/
 @[simp] theorem subanalyticDim_empty : subanalyticDim (∅ : Set M) = ⊥ :=
   subanalyticDim_eq_bot_iff.2 rfl
+
 /-- Monotonicity of `Manifold.subanalyticDim` under inclusion. -/
 theorem subanalyticDim_mono {s t : Set M} (h : s ⊆ t) : subanalyticDim s ≤ subanalyticDim t :=
   subanalyticDim_le_iff.2 fun _ hu hne _ _ hf ↦
     have := hne.to_subtype; le_subanalyticDim .subtypeVal (by simpa using hu.trans h) hf
+
 /-- On `Fin n → ℝ`, `Manifold.subanalyticDim` agrees with `TauCeti.semialgebraicDim`. -/
 theorem subanalyticDim_eq_semialgebraicDim {n : ℕ} (s : Set (Fin n → ℝ)) :
     subanalyticDim s = TauCeti.semialgebraicDim s :=
@@ -85,21 +94,25 @@ theorem subanalyticDim_eq_semialgebraicDim {n : ℕ} (s : Set (Fin n → ℝ)) :
       TauCeti.le_semialgebraicDim .subtypeVal (by simpa using ht) hf)
     (TauCeti.semialgebraicDim_le_iff.2 fun _ ht hne _ _ hf ↦ have := hne.to_subtype
       le_subanalyticDim .subtypeVal (by simpa using ht) hf)
+
 /-- Topological embeddings do not increase `Manifold.subanalyticDim`. -/
 theorem subanalyticDim_le_of_isEmbedding {N : Type*} [TopologicalSpace N] {t : Set N} {s : Set M}
     {g : t → M} (hg : IsEmbedding g) (hgs : range g ⊆ s) : subanalyticDim t ≤ subanalyticDim s :=
   subanalyticDim_le_iff.2 fun _ hu hne _ _ hf ↦ have := hne.to_subtype
     le_subanalyticDim (hg.comp (.inclusion hu)) ((range_comp_subset_range _ _).trans hgs) hf
+
 /-- Topological embeddings preserve `Manifold.subanalyticDim` on images. -/
 @[simp] theorem subanalyticDim_image_of_isEmbedding {N : Type*} [TopologicalSpace N] {f : M → N}
     (hf : IsEmbedding f) (s : Set M) : subanalyticDim (f '' s) = subanalyticDim s :=
   le_antisymm (subanalyticDim_le_of_isEmbedding (hf.toHomeomorph.symm.isEmbedding.comp
       (.inclusion (image_subset_range f s))) (by rintro _ ⟨⟨_, x, hx, rfl⟩, rfl⟩; simpa using hx))
     (subanalyticDim_le_of_isEmbedding (hf.comp .subtypeVal) fun _ ⟨x, h⟩ ↦ h ▸ ⟨x.1, x.2, rfl⟩)
+
 /-- Homeomorphisms preserve `Manifold.subanalyticDim`. -/
 @[simp] theorem subanalyticDim_image_homeomorph {N : Type*} [TopologicalSpace N] (e : M ≃ₜ N)
     (s : Set M) : subanalyticDim (e '' s) = subanalyticDim s :=
   subanalyticDim_image_of_isEmbedding e.isEmbedding s
+
 /-- A nonempty subset openly embedding into `Fin d → ℝ` has `subanalyticDim` equal to `d`. -/
 theorem subanalyticDim_eq_of_isOpenEmbedding {s : Set M} (hs : s.Nonempty) {d : ℕ}
     {f : s → (Fin d → ℝ)} (hf : IsOpenEmbedding f) : subanalyticDim s = d :=
@@ -109,6 +122,7 @@ theorem subanalyticDim_eq_of_isOpenEmbedding {s : Set M} (hs : s.Nonempty) {d : 
     have h := hg.finrank_le_of_isEmbedding (E := Fin d → ℝ) (hf.isEmbedding.comp (.inclusion ht))
     simp only [Module.finrank_fin_fun] at h; exact_mod_cast h)
     (le_subanalyticDim .subtypeVal (by simp) hf)
+
 private lemma isEmbedding_oph_restrict {N : Type*} [TopologicalSpace N]
     (φ : OpenPartialHomeomorph M N) (t : Set M) :
     IsEmbedding (fun u : ((Subtype.val : t → M) ⁻¹' φ.source) ↦ φ u.1.1) :=
@@ -116,6 +130,7 @@ private lemma isEmbedding_oph_restrict {N : Type*} [TopologicalSpace N]
     (f := fun u : ((Subtype.val : t → M) ⁻¹' φ.source) ↦ (⟨u.1.1, u.2⟩ : φ.source)) (by continuity)
     continuous_subtype_val (by simpa [Function.comp_def] using
       IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal))
+
 private theorem subanalyticDim_oph_image {N : Type*} [TopologicalSpace N]
     (φ : OpenPartialHomeomorph M N) {s : Set M} (hs : s ⊆ φ.source) :
     subanalyticDim (φ '' s) = subanalyticDim s := by
@@ -125,6 +140,7 @@ private theorem subanalyticDim_oph_image {N : Type*} [TopologicalSpace N]
       (IsEmbedding.subtypeVal.comp φ.toHomeomorphSourceTarget.isEmbedding),
     ← subanalyticDim_image_of_isEmbedding IsEmbedding.subtypeVal, Subtype.image_preimage_coe,
     inter_eq_right.2 hs]
+
 private theorem isLocallyClosed_oph_symm_image {N : Type*} [TopologicalSpace N]
     (φ : OpenPartialHomeomorph M N) {C : Set N} (hCt : C ⊆ φ.target) (hC : IsLocallyClosed C) :
     IsLocallyClosed (φ.symm '' C) := by
@@ -137,6 +153,7 @@ private theorem isLocallyClosed_oph_symm_image {N : Type*} [TopologicalSpace N]
     (φ.continuousOn.isOpen_inter_preimage φ.open_source hUo).isLocallyClosed.inter
       (φ.continuousOn.isOpen_inter_preimage
         φ.open_source hFc.isOpen_compl).isClosed_compl.isLocallyClosed
+
 /-- On a boundaryless charted space modeled on `E`, `subanalyticDim s ≤ Module.finrank ℝ E`. -/
 theorem subanalyticDim_le_finrank {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
@@ -148,6 +165,7 @@ theorem subanalyticDim_le_finrank {E H : Type*} [NormedAddCommGroup E] [NormedSp
     have h := (hf.comp (φ.open_source.preimage continuous_subtype_val).isOpenEmbedding_subtypeVal
       ).finrank_le_of_isEmbedding (isEmbedding_oph_restrict φ t)
     simp only [Module.finrank_fin_fun] at h; exact_mod_cast h
+
 /-- Every nonempty open subset of a boundaryless charted space has `subanalyticDim = finrank`. -/
 theorem subanalyticDim_eq_of_isOpen {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [I.Boundaryless]
@@ -162,6 +180,7 @@ theorem subanalyticDim_eq_of_isOpen {E H : Type*} [NormedAddCommGroup E] [Normed
         fun v ↦ v.2.2) (fun a b h ↦ Subtype.ext (φ.injOn a.2.2 b.2.2 h)) fun W hW ↦ by
       simpa [image_image] using φ.isOpen_image_of_subset_source
         ((hU.inter φ.open_source).isOpenMap_subtype_val W hW) fun _ ⟨v, _, h⟩ ↦ h ▸ v.2.2)
+
 /-- For `1 ≤ q`, `subanalyticDim s < q ↔ subanalyticDim s ≤ q - 1`. -/
 theorem subanalyticDim_lt_natCast_iff_le_pred {s : Set M} {q : ℕ} (hq : 1 ≤ q) :
     subanalyticDim s < (q : WithBot ℕ∞) ↔ subanalyticDim s ≤ ((q - 1 : ℕ) : WithBot ℕ∞) :=
@@ -169,6 +188,7 @@ theorem subanalyticDim_lt_natCast_iff_le_pred {s : Set M} {q : ℕ} (hq : 1 ≤ 
     have := hne.to_subtype; exact_mod_cast Nat.le_sub_one_of_lt
       (by exact_mod_cast (le_subanalyticDim .subtypeVal (by simpa using ht) hf).trans_lt hlt),
    fun hle ↦ hle.trans_lt (by exact_mod_cast Nat.sub_lt hq zero_lt_one)⟩
+
 /-- Countable locally closed union law for `Manifold.subanalyticDim`. -/
 theorem subanalyticDim_iUnion_of_isLocallyClosed {ι : Sort*} [Countable ι] {u : ι → Set M}
     (hu : ∀ i, IsLocallyClosed (u i)) : subanalyticDim (⋃ i, u i) = ⨆ i, subanalyticDim (u i) := by
@@ -186,6 +206,7 @@ theorem subanalyticDim_iUnion_of_isLocallyClosed {ι : Sort*} [Countable ι] {u 
   exact le_iSup_of_le i <| le_subanalyticDim (X := interior ((Subtype.val : t → M) ⁻¹' u i))
     (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal) (fun _ ⟨y, h⟩ ↦ h ▸ interior_subset
       (s := (Subtype.val : t → M) ⁻¹' u i) y.2) (hf.comp isOpen_interior.isOpenEmbedding_subtypeVal)
+
 /-- Countable set-indexed locally closed union law for `Manifold.subanalyticDim`. -/
 theorem subanalyticDim_biUnion_of_isLocallyClosed {ι : Type*} {J : Set ι} (hJ : J.Countable)
     {u : ι → Set M} (hu : ∀ i ∈ J, IsLocallyClosed (u i)) :
@@ -203,29 +224,37 @@ def SubanalyticAt (I : ModelWithCorners ℝ E H) (s : Set M) (x : M) : Prop :=
   ∃ U : Set M, IsOpen U ∧ x ∈ U ∧ ∃ (m : ℕ) (A : Set (M × (Fin m → ℝ))),
     IsCompact (closure A) ∧ TauCeti.IsMSemianalytic (I.prod 𝓘(ℝ, Fin m → ℝ)) A ∧
     s ∩ U = Prod.fst '' A
+
 /-- Defining formula for `Manifold.SubanalyticAt`. -/
 theorem subanalyticAt_def {I : ModelWithCorners ℝ E H} {s : Set M} {x : M} :
     SubanalyticAt I s x ↔ ∃ U : Set M, IsOpen U ∧ x ∈ U ∧ ∃ (m : ℕ) (A : Set (M × (Fin m → ℝ))),
       IsCompact (closure A) ∧ TauCeti.IsMSemianalytic (I.prod 𝓘(ℝ, Fin m → ℝ)) A ∧
       s ∩ U = Prod.fst '' A := by rfl
+
 /-- Global subanalyticity of `s ⊆ M` with respect to `I`. -/
 def IsSubanalytic (I : ModelWithCorners ℝ E H) (s : Set M) : Prop := ∀ x : M, SubanalyticAt I s x
+
 /-- Defining formula for `Manifold.IsSubanalytic`. -/
 theorem isSubanalytic_def {I : ModelWithCorners ℝ E H} {s : Set M} :
     IsSubanalytic I s ↔ ∀ x : M, SubanalyticAt I s x := by rfl
+
 /-- Pointwise characterization of `Manifold.IsSubanalytic`. -/
 theorem isSubanalytic_iff {I : ModelWithCorners ℝ E H} {s : Set M} :
     IsSubanalytic I s ↔ ∀ x : M, SubanalyticAt I s x := by rfl
+
 /-- Global subanalyticity implies local subanalyticity at every point. -/
 theorem IsSubanalytic.subanalyticAt {I : ModelWithCorners ℝ E H} {s : Set M}
     (hs : IsSubanalytic I s) (x : M) : SubanalyticAt I s x := hs x
+
 /-- The empty subset is subanalytic at every point. -/
 @[simp] theorem subanalyticAt_empty {I : ModelWithCorners ℝ E H} {x : M} :
     SubanalyticAt I (∅ : Set M) x :=
   ⟨univ, isOpen_univ, mem_univ x, 0, ∅, by simp, TauCeti.isMSemianalytic_empty, by simp⟩
+
 /-- The empty subset is globally subanalytic. -/
 @[simp] theorem isSubanalytic_empty (I : ModelWithCorners ℝ E H) : IsSubanalytic I (∅ : Set M) :=
   fun _ ↦ subanalyticAt_empty
+
 private theorem isMSemianalytic_oph_image {E' H' M' : Type*} {I : ModelWithCorners ℝ E H}
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
     {I' : ModelWithCorners ℝ E' H'} [I'.Boundaryless] [TopologicalSpace M'] [ChartedSpace H' M']
@@ -242,6 +271,7 @@ private theorem isMSemianalytic_oph_image {E' H' M' : Type*} {I : ModelWithCorne
       filter_upwards [(hK.image_of_continuousOn (φ.continuousOn.mono hKsrc)).isClosed.isOpen_compl
         |>.mem_nhds (fun ⟨_, hy, h⟩ ↦ hv (h ▸ φ.map_source (hKsrc hy)))] with _ hw
       exact ⟨False.elim, fun h ↦ hw (image_mono hSK h)⟩
+
 private theorem contMDiffAt_extendTrans_symm (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     [IsManifold I ω M] {N : ℕ} (Ψ : E ≃L[ℝ] (Fin N → ℝ)) (x : M) {w : Fin N → ℝ}
     (hw : w ∈ ((chartAt H x).extendTrans I Ψ.toHomeomorph).target) :
@@ -251,6 +281,7 @@ private theorem contMDiffAt_extendTrans_symm (I : ModelWithCorners ℝ E H) [I.B
     Ψ.symm.contDiff.contMDiff.contMDiffAt).congr_of_eventuallyEq (.of_forall fun _ ↦ by
       simp only [Function.comp_apply, extendTrans_symm_apply, extChartAt,
         OpenPartialHomeomorph.extend_coe_symm]; rfl)
+
 private theorem exists_open_compact_mSemianalytic_chart_ball [FiniteDimensional ℝ E]
     (I : ModelWithCorners ℝ E H) [I.Boundaryless] [IsManifold I ω M] [T2Space M] {W : Set M}
     (hW : IsOpen W) {x : M} (hxW : x ∈ W) :
@@ -280,6 +311,7 @@ private theorem exists_open_compact_mSemianalytic_chart_ball [FiniteDimensional 
     fun _ ⟨_, hw, h⟩ ↦ h ▸ ⟨(hsub hw).2, φ.map_target (hCt hw)⟩,
     hmk Metric.ball_subset_closedBall (TauCeti.isSemialgebraic_ball _ _),
     hmk Subset.rfl (TauCeti.isSemialgebraic_closedBall _ _)⟩
+
 private theorem liftFiber_props (I : ModelWithCorners ℝ E H) [I.Boundaryless] [T2Space M]
     {k m : ℕ} (h : k ≤ m) {A : Set (M × (Fin k → ℝ))} (hAc : IsCompact (closure A))
     (hAs : TauCeti.IsMSemianalytic (I.prod 𝓘(ℝ, Fin k → ℝ)) A) :
@@ -307,6 +339,7 @@ private theorem liftFiber_props (I : ModelWithCorners ℝ E H) [I.Boundaryless] 
         ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ ↦ ℝ) j.1).contDiff.comp_contMDiff
           contMDiff_snd).contMDiffAt.mSemianalyticAt_setOf_eq_zero),
     by rw [heq, ← image_comp]; rfl⟩
+
 private lemma inter_subset_fst_image {M α : Type*} {s U V : Set M} {A : Set (M × α)}
     (hV : V ⊆ U) (hA : s ∩ U = Prod.fst '' A) : s ∩ V = Prod.fst '' (A ∩ (V ×ˢ univ)) :=
   Set.ext fun y ↦ ⟨fun ⟨hys, hyV⟩ ↦ let ⟨p, hp, hpy⟩ := (hA ▸ ⟨hys, hV hyV⟩ : y ∈ Prod.fst '' A)
@@ -326,6 +359,7 @@ theorem SubanalyticAt.congr {s t : Set M} {x : M} (hs : SubanalyticAt I s x)
       (closure_mono inter_subset_left), hAs.inter (hVsa.prod TauCeti.isMSemianalytic_univ),
     (Set.ext fun _ ↦ and_congr_left fun h ↦ (interior_subset (hVW h).2).symm : t ∩ V = s ∩ V
       ).trans (inter_subset_fst_image (fun _ hy ↦ (hVW hy).1) hsU)⟩
+
 /-- Binary union stability of `Manifold.SubanalyticAt`. -/
 theorem SubanalyticAt.union {s₁ s₂ : Set M} {x : M} (hs₁ : SubanalyticAt I s₁ x)
     (hs₂ : SubanalyticAt I s₂ x) : SubanalyticAt I (s₁ ∪ s₂) x := by
@@ -344,9 +378,11 @@ theorem SubanalyticAt.union {s₁ s₂ : Set M} {x : M} (hs₁ : SubanalyticAt I
     hs₁'.union hs₂', by rw [image_union, hp₁, hp₂, union_inter_distrib_right,
       inter_subset_fst_image (hVU.trans inter_subset_left) h₁,
       inter_subset_fst_image (hVU.trans inter_subset_right) h₂]⟩
+
 /-- Binary union stability of `Manifold.IsSubanalytic`. -/
 theorem IsSubanalytic.union {s₁ s₂ : Set M} (hs₁ : IsSubanalytic I s₁)
     (hs₂ : IsSubanalytic I s₂) : IsSubanalytic I (s₁ ∪ s₂) := fun x ↦ (hs₁ x).union (hs₂ x)
+
 /-- Finite set-indexed union stability of `Manifold.IsSubanalytic`. -/
 theorem IsSubanalytic.biUnion {ι : Type*} {J : Set ι} (hJ : J.Finite) {f : ι → Set M}
     (hf : ∀ i ∈ J, IsSubanalytic I (f i)) : IsSubanalytic I (⋃ i ∈ J, f i) := by
@@ -356,6 +392,7 @@ theorem IsSubanalytic.biUnion {ι : Type*} {J : Set ι} (hJ : J.Finite) {f : ι 
       rw [Finset.set_biUnion_insert]
       exact (hF a (by simp)).union (ih fun i hi ↦ hF i (by simp [hi]))
   simpa using this hJ.toFinset fun i hi ↦ hf i (hJ.mem_toFinset.1 hi)
+
 /-- Any locally finite union of subanalytic subsets is subanalytic. -/
 theorem isSubanalytic_iUnion_of_locallyFinite {ι : Type*} {f : ι → Set M} (hfin : LocallyFinite f)
     (hf : ∀ i, IsSubanalytic I (f i)) : IsSubanalytic I (⋃ i, f i) := fun x ↦ by
@@ -363,10 +400,12 @@ theorem isSubanalytic_iUnion_of_locallyFinite {ι : Type*} {f : ι → Set M} (h
   refine ((IsSubanalytic.biUnion hJ fun i _ ↦ hf i) x).congr (eventuallyEqSet_iff.2 ?_)
   filter_upwards [hW_nhds] with y hyW; simp only [mem_iUnion, exists_prop]
   exact ⟨fun ⟨i, _, hyi⟩ ↦ ⟨i, hyi⟩, fun ⟨i, hyi⟩ ↦ ⟨i, ⟨y, hyi, hyW⟩, hyi⟩⟩
+
 /-- Any finite indexed union of subanalytic subsets is subanalytic. -/
 theorem IsSubanalytic.iUnion {ι : Type*} [Finite ι] {f : ι → Set M}
     (hf : ∀ i, IsSubanalytic I (f i)) : IsSubanalytic I (⋃ i, f i) :=
   isSubanalytic_iUnion_of_locallyFinite (locallyFinite_of_finite f) hf
+
 /-- Every manifold semianalytic subset is subanalytic. -/
 theorem isSubanalytic_of_isMSemianalytic {s : Set M} (hs : TauCeti.IsMSemianalytic I s) :
     IsSubanalytic I s := fun x ↦ by
@@ -423,6 +462,7 @@ theorem isMSemianalytic_and_subanalyticDim_zeroSet_lt {I : ModelWithCorners ℝ 
       (by rw [hq0]; exact WithBot.bot_lt_coe 0)
   · exact (subanalyticDim_lt_natCast_iff_le_pred hq_pos).2 (subanalyticDim_le_iff.2 fun t ht htne
       d h hh ↦ by exact_mod_cast Nat.le_sub_one_of_lt (hlt t ht htne d h hh))
+
 /-- Positive-dimension bound from `Manifold.isMSemianalytic_and_subanalyticDim_zeroSet_lt`. -/
 theorem subanalyticDim_zeroSet_le_pred {I : ModelWithCorners ℝ E H} [I.Boundaryless]
     [IsManifold I ω M] [PreconnectedSpace M] {𝕂 : Type*} [RCLike 𝕂] (hq : 1 ≤ Module.finrank ℝ E)
@@ -430,6 +470,7 @@ theorem subanalyticDim_zeroSet_le_pred {I : ModelWithCorners ℝ E H} [I.Boundar
     subanalyticDim (f ⁻¹' {0}) ≤ ((Module.finrank ℝ E - 1 : ℕ) : WithBot ℕ∞) :=
   (subanalyticDim_lt_natCast_iff_le_pred hq).1
     (isMSemianalytic_and_subanalyticDim_zeroSet_lt hf hne).2
+
 private theorem exists_countable_chart_seq (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     [IsManifold I ω M] [SecondCountableTopology M] [T2Space M] [Nonempty M] :
     ∃ (g : ℕ → M) (K : ℕ → Set M), (⋃ n, K n) = univ ∧ ∀ n, IsCompact (K n) ∧
@@ -442,6 +483,7 @@ private theorem exists_countable_chart_seq (I : ModelWithCorners ℝ E H) [I.Bou
     (Set.univ_nonempty : (univ : Set M).Nonempty).ne_empty (by simpa [hs0] using hcov.symm)
   exact ⟨g, fun n ↦ Kpt (g n), by simpa [biUnion_range] using hcov,
     fun n ↦ ⟨hKc (g n), (hKsrc (g n)).trans inter_subset_right, hKsa (g n)⟩⟩
+
 /-- Second-countable real-analytic manifolds have countable compact semianalytic covers. -/
 theorem exists_countable_compact_isMSemianalytic_cover (I : ModelWithCorners ℝ E H)
     [I.Boundaryless] [IsManifold I ω M] [SecondCountableTopology M] [T2Space M] :
@@ -459,6 +501,7 @@ section FiberAndNullity
 open Real (OMinimalStructure)
 open Real.OMinimalStructure (CellType splitLeft splitRight splitLeft_append splitRight_append)
 private abbrev Ran := Real.restrictedAnalyticOMinimalStructure
+
 private noncomputable def appendCLE {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
     [FiniteDimensional ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
     {p n : ℕ} (Ψ₁ : E₁ ≃L[ℝ] (Fin p → ℝ)) (Ψ₂ : E₂ ≃L[ℝ] (Fin n → ℝ)) :
@@ -470,6 +513,7 @@ private noncomputable def appendCLE {E₁ E₂ : Type*} [NormedAddCommGroup E₁
       map_smul' := fun _ _ ↦ by ext j; refine Fin.addCases (fun _ ↦ ?_) (fun _ ↦ ?_) j <;> simp
       left_inv := fun _ ↦ by simp
       right_inv := fun _ ↦ by simp }
+
 private noncomputable abbrev prodMChart {E₁ H₁ M₁ E₂ H₂ M₂ : Type*} [NormedAddCommGroup E₁]
     [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁] [TopologicalSpace H₁]
     (I₁ : ModelWithCorners ℝ E₁ H₁) [I₁.Boundaryless] [TopologicalSpace M₁] [ChartedSpace H₁ M₁]
@@ -478,10 +522,12 @@ private noncomputable abbrev prodMChart {E₁ H₁ M₁ E₂ H₂ M₂ : Type*} 
     (x₁ : M₁) (x₂ : M₂) :=
   (chartAt (ModelProd H₁ H₂) (x₁, x₂)).extendTrans (I₁.prod I₂)
     (appendCLE (modelLinearEquiv E₁) (modelLinearEquiv E₂)).toHomeomorph
+
 private lemma lipschitzWith_comp_coord {M N : ℕ} (f : Fin M → Fin N) :
     LipschitzWith 1 (fun z : Fin N → ℝ ↦ fun i ↦ z (f i)) := .of_dist_le_mul fun x y ↦ by
   simp only [NNReal.coe_one, one_mul, dist_eq_norm]; exact (pi_norm_le_iff_of_nonneg
     (norm_nonneg (x - y))).2 fun i ↦ by simpa [Pi.sub_apply] using norm_le_pi_norm (x - y) (f i)
+
 private theorem isDefinable_restrictedAnalytic_of_isSemianalytic {N : ℕ} {A : Set (Fin N → ℝ)}
     (hAc : IsCompact (closure A)) (hAs : TauCeti.IsSemianalytic A) : Ran.IsDefinable A := by
   have hloc (x : Fin N → ℝ) : ∃ δ > (0 : ℝ),
@@ -521,6 +567,7 @@ private theorem isDefinable_restrictedAnalytic_of_isSemianalytic {N : ℕ} {A : 
     fun h ↦ (mem_iUnion₂.1 h).choose_spec.2.1⟩ :
       A = ⋃ x ∈ F, A ∩ Real.compactBox (fun i ↦ x i - δ x) (fun i ↦ x i + δ x)) ▸
     OMinimalStructure.IsDefinable.biUnion_finset F fun x _ ↦ hBox_def x
+
 private theorem isDefinable_prod_mChart_image {E₁ H₁ M₁ E₂ H₂ M₂ : Type*} [NormedAddCommGroup E₁]
     [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁] [TopologicalSpace H₁]
     (I₁ : ModelWithCorners ℝ E₁ H₁) [I₁.Boundaryless] [TopologicalSpace M₁] [ChartedSpace H₁ M₁]
@@ -544,6 +591,7 @@ private theorem isDefinable_prod_mChart_image {E₁ H₁ M₁ E₂ H₂ M₂ : T
       (TauCeti.isMSemianalytic_model_iff.1 (isMSemianalytic_oph_image (I := I₁.prod I₂)
         (I' := 𝓘(ℝ, _)) φ hK hsrc hSK hS fun _ hv ↦ contMDiffAt_extendTrans_symm (I₁.prod I₂)
           (appendCLE (modelLinearEquiv E₁) (modelLinearEquiv E₂)) (x₁, x₂) hv))⟩
+
 private theorem smoothCell_geom {D : OMinimalStructure} {N : ℕ} {τ : CellType N}
     {C : Set (Fin N → ℝ)} (hC : D.IsSmoothCell 1 τ C) :
     IsLocallyClosed C ∧ subanalyticDim C = (τ.dim : WithBot ℕ∞) ∧ dimH C = (τ.dim : ℝ≥0∞) := by
@@ -566,6 +614,7 @@ private theorem smoothCell_geom {D : OMinimalStructure} {N : ℕ} {τ : CellType
       (hWo.isOpenEmbedding_subtypeVal.comp e.isOpenEmbedding),
     le_antisymm (hΨW ▸ hWd ▸ (hΨ_cd.differentiableOn (by simp)).dimH_image_le)
       (hWd ▸ (lipschitzWith_comp_coord τ.coordIdx).dimH_image_le C)⟩
+
 private theorem smoothCell_splitLeft {D : OMinimalStructure} {p : ℕ} :
     ∀ {n : ℕ} {τ : CellType (p + n)} {C : Set (Fin (p + n) → ℝ)}, D.IsSmoothCell 1 τ C →
       D.IsSmoothCell 1 (CellType.leftPrefix (p := p) (n := n) τ) (splitLeft '' C)
@@ -594,6 +643,7 @@ private theorem smoothCell_splitLeft {D : OMinimalStructure} {p : ℕ} :
           have h2 : Fin.snoc (α := fun _ ↦ ℝ) x ((f x + g x) / 2) (Fin.last (p.add n)) =
               (f x + g x) / 2 := Fin.snoc_last _ _
           refine ⟨h1.symm ▸ hx, ?_, ?_⟩ <;> rw [h1, h2] <;> linarith [hfg x hx]⟩
+
 private theorem definable_cells_and_dim {N : ℕ} {A : Set (Fin N → ℝ)} (hA : Ran.IsDefinable A) :
     (∃ 𝒞 : Finset (Set (Fin N → ℝ)), A = ⋃ C ∈ 𝒞, C ∧
       ∀ C ∈ 𝒞, ∃ τ : CellType N, Ran.IsSmoothCell 1 τ C) ∧
@@ -616,6 +666,7 @@ private theorem definable_cells_and_dim {N : ℕ} {A : Set (Fin N → ℝ)} (hA 
   refine forall_congr' fun C ↦ ?_
   obtain ⟨_, hsd, hhd⟩ := smoothCell_geom (h𝒞 C.1 C.2).choose_spec
   rw [hsd, hhd]; exact ⟨fun h ↦ by exact_mod_cast h, fun h ↦ by exact_mod_cast h⟩
+
 private theorem subanalyticDim_le_of_countable_definable_cover {Z ι : Type*} [TopologicalSpace Z]
     [Countable ι] {N : ℕ} (φ : ι → OpenPartialHomeomorph Z (Fin N → ℝ)) {S : Set Z}
     {F : ι → Set Z} (hcov : S = ⋃ i, F i) (hFsrc : ∀ i, F i ⊆ (φ i).source)
@@ -675,6 +726,7 @@ private theorem isSubanalytic_snd_of_compact_chart [T2Space Y] {E_tilde : Set (X
   exact ⟨fun ⟨⟨x, _, ⟨hE, hxK⟩, rfl⟩, hy⟩ ↦ ⟨y, φ x, ⟨x, y, ⟨hE, hxK, hy⟩, rfl⟩, rfl⟩,
     fun ⟨_, _, ⟨x, _, ⟨hE, hxK, hy⟩, h1⟩, h2⟩ ↦ by
       obtain ⟨rfl, _⟩ := Prod.mk.inj h1; subst h2; exact ⟨⟨x, _, ⟨hE, hxK⟩, rfl⟩, hy⟩⟩
+
 /-- Fiber-dimension bound and second-projection subanalyticity on real-analytic manifolds. -/
 theorem subanalyticDim_prod_and_isSubanalytic_snd [SecondCountableTopology Y] [T2Space Y]
     {P : Set X} (hPc : IsCompact (closure P)) {p : ℕ}
@@ -843,6 +895,7 @@ theorem manifoldDimH_le_of_isSubanalytic_of_subanalyticDim_le {s : Set M} (hs : 
     exact iSup₂_le fun x _ ↦ hVdimH x
   · have := not_nonempty_iff.1 hM
     simp [eq_empty_iff_forall_notMem.2 fun x (_ : x ∈ s) ↦ isEmptyElim x]
+
 /-- Codimension-one Haar-nullity theorem for subanalytic sets. -/
 theorem isNullSet_of_isSubanalytic_of_subanalyticDim_lt [MeasurableSpace E] [BorelSpace E]
     {s : Set M} (hs : IsSubanalytic I s)
@@ -869,6 +922,7 @@ private lemma isMSemianalytic_Ioo_real (a b : ℝ) : TauCeti.IsMSemianalytic �
     (show Ioo a b = {x : ℝ | 0 < x - a} ∩ {x : ℝ | 0 < b - x} by ext; simp [Ioo, sub_pos]) ▸
       ((analyticOnNhd_id.fun_sub analyticOnNhd_const).isSemianalytic_setOf_pos).inter
         ((analyticOnNhd_const.fun_sub analyticOnNhd_id).isSemianalytic_setOf_pos)
+
 /-- Benchmark: the unit circle in `Fin 2 → ℝ` is subanalytic of dimension ≤ 1 and Haar-null. -/
 theorem isSubanalytic_unitCircle_and_isNullSet :
     let S1 : Set (Fin 2 → ℝ) := {p | p 0 * p 0 + p 1 * p 1 - 1 = 0}
@@ -885,6 +939,7 @@ theorem isSubanalytic_unitCircle_and_isNullSet :
   exact ⟨hsub, by simpa [hS1, Module.finrank_fin_fun] using
     (subanalyticDim_lt_natCast_iff_le_pred (by simp : 1 ≤ Module.finrank ℝ _)).1 hdim,
     by simpa [hS1] using hdimH, hnull⟩
+
 /-- Benchmark: every nonempty open interval `(a, b) ⊆ ℝ` has dimension 1 and is not Haar-null. -/
 theorem isSubanalytic_and_not_isNullSet_Ioo_real {a b : ℝ} (hab : a < b) :
     IsSubanalytic 𝓘(ℝ, ℝ) (Ioo a b) ∧ subanalyticDim (Ioo a b) = 1 ∧
@@ -893,6 +948,7 @@ theorem isSubanalytic_and_not_isNullSet_Ioo_real {a b : ℝ} (hab : a < b) :
     by simpa using subanalyticDim_eq_of_isOpen 𝓘(ℝ, ℝ) isOpen_Ioo (nonempty_Ioo.2 hab),
     fun hnull ↦ (nonempty_Ioo.2 hab).ne_empty
       ((isOpen_Ioo (a := a) (b := b)).interior_eq ▸ hnull.interior_eq_empty)⟩
+
 /-- Benchmark: the restricted parabola projects to `[0, 1) ⊆ ℝ` (subanalytic of dim ≤ 1). -/
 theorem isSubanalytic_snd_openParabola_real :
     let Γ : Set (ℝ × ℝ) := {p | p.1 ∈ Ioo (-1) 1 ∧ p.2 = p.1 ^ 2}

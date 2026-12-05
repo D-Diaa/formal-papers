@@ -53,9 +53,11 @@ variable {n : ℕ}
 /-- Planar cylindrical lift `u(t, x) := φ(axialCoord x + c * t)` on `ℝ × ℝⁿ`. -/
 def planarCylWave (φ : ℝ → ℝ) (c : ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   φ (axialCoord x + c * t)
+
 /-- One-dimensional axial Fife–McLeod cylindrical lower barrier `φ(axialCoord x + ξ t) - q t`. -/
 def axialSubBarrier (φ ξ q : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   φ (axialCoord x + ξ t) - q t
+
 /-- One-dimensional axial Fife–McLeod cylindrical upper barrier `φ(axialCoord x + ξ t) + q t`. -/
 def axialSuperBarrier (φ ξ q : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   φ (axialCoord x + ξ t) + q t
@@ -64,26 +66,32 @@ def axialSuperBarrier (φ ξ q : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ 
 theorem planarCylWave_def (φ : ℝ → ℝ) (c : ℝ) :
     planarCylWave (n := n) φ c = fun t x ↦ φ (axialCoord x + c * t) := by
   ext t x; rw [planarCylWave]
+
 /-- Pointwise evaluation formula for `planarCylWave φ c t x`. -/
 @[simp, grind =] theorem planarCylWave_apply (φ : ℝ → ℝ) (c : ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : planarCylWave φ c t x = φ (axialCoord x + c * t) := by
   rw [planarCylWave]
+
 /-- Definitional equation for `axialSubBarrier`. -/
 theorem axialSubBarrier_def (φ ξ q : ℝ → ℝ) :
     axialSubBarrier (n := n) φ ξ q = fun t x ↦ φ (axialCoord x + ξ t) - q t := by
   ext t x; rw [axialSubBarrier]
+
 /-- Pointwise evaluation formula for `axialSubBarrier φ ξ q t x`. -/
 @[simp, grind =] theorem axialSubBarrier_apply (φ ξ q : ℝ → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : axialSubBarrier φ ξ q t x = φ (axialCoord x + ξ t) - q t := by
   rw [axialSubBarrier]
+
 /-- Definitional equation for `axialSuperBarrier`. -/
 theorem axialSuperBarrier_def (φ ξ q : ℝ → ℝ) :
     axialSuperBarrier (n := n) φ ξ q = fun t x ↦ φ (axialCoord x + ξ t) + q t := by
   ext t x; rw [axialSuperBarrier]
+
 /-- Pointwise evaluation formula for `axialSuperBarrier φ ξ q t x`. -/
 @[simp, grind =] theorem axialSuperBarrier_apply (φ ξ q : ℝ → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     axialSuperBarrier φ ξ q t x = φ (axialCoord x + ξ t) + q t := by rw [axialSuperBarrier]
+
 private lemma contDiff_two_of_isPosInvadingBistableWave {f φ : ℝ → ℝ} {c : ℝ}
     (hf_cont : ContinuousOn f (Icc 0 1)) (hφ : IsPosInvadingBistableWave f φ c) :
     ContDiff ℝ 2 φ := by
@@ -132,8 +140,10 @@ theorem uniformContinuous_of_isPosInvadingBistableWave {f φ : ℝ → ℝ} {c :
         · exact hleft ⟨by linarith [(abs_lt.mp hz_1).2], by linarith⟩
         · exact hright ⟨by linarith [(abs_lt.mp hz_1).1], by linarith⟩
       exact hδ₁ z₁ hz₁_mem z₂ hz₂_mem (hz.trans_le (min_le_left _ _))
+
 private def axialShift (φ ξ r : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   φ (axialCoord x + ξ t) + r t
+
 private lemma hasDerivAt_time_axialShift {φ ξ r : ℝ → ℝ} {t : ℝ}
     (hφ : Differentiable ℝ φ) (hξ : DifferentiableAt ℝ ξ t) (hr : DifferentiableAt ℝ r t)
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -141,6 +151,7 @@ private lemma hasDerivAt_time_axialShift {φ ξ r : ℝ → ℝ} {t : ℝ}
       (deriv φ (axialCoord x + ξ t) * deriv ξ t + deriv r t) t :=
   ((hφ (axialCoord x + ξ t)).hasDerivAt.comp t
     (by simpa using hξ.hasDerivAt.const_add (axialCoord x))).add hr.hasDerivAt
+
 private lemma fderiv_axialShift (hn : 0 < n) {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
     (ξ r : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (axialShift φ ξ r t) x =
@@ -153,6 +164,7 @@ private lemma fderiv_axialShift (hn : 0 < n) {φ : ℝ → ℝ} (hφ : Different
     simpa using ((hφ (L x + ξ t)).hasDerivAt.comp_hasFDerivAt x hinner).add_const (r t)
   rw [show axialShift (n := n) φ ξ r t = fun y ↦ φ (L y + ξ t) + r t from
     funext fun y ↦ by simp [axialShift, L, hn], hcomp.fderiv]; simp [L, hn]
+
 private lemma gradient_axialShift (hn : 0 < n) {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ)
     (ξ r : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     gradient (axialShift φ ξ r t) x =
@@ -160,6 +172,7 @@ private lemma gradient_axialShift (hn : 0 < n) {φ : ℝ → ℝ} (hφ : Differe
   apply ext_inner_right ℝ; intro v
   rw [gradient, InnerProductSpace.toDual_symm_apply, fderiv_axialShift hn hφ ξ r t x,
     inner_smul_left, EuclideanSpace.inner_single_left]; simp
+
 private lemma inner_grad_cylLiftNormal_axialShift (hn : 0 < n) {φ : ℝ → ℝ}
     (hφ : Differentiable ℝ φ) (ξ r : ℝ → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n))
     (ν' : EuclideanSpace ℝ (Fin (n - 1))) :
@@ -168,6 +181,7 @@ private lemma inner_grad_cylLiftNormal_axialShift (hn : 0 < n) {φ : ℝ → ℝ
   have h0 : (cylLiftNormal ν') ⟨0, hn⟩ = 0 := by
     rw [← axialCoord_of_pos hn, axialCoord_cylLiftNormal]
   simp [h0]
+
 private lemma deriv_add_stationaryDriftOp_axialShift (hn : 0 < n)
     {k : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {φ ξ r : ℝ → ℝ} {t : ℝ}
     (hφ : Differentiable ℝ φ) (hdφ : Differentiable ℝ (deriv φ))
@@ -200,6 +214,7 @@ private lemma deriv_add_stationaryDriftOp_axialShift (hn : 0 < n)
     rw [gradient_axialShift hn hφ ξ r t x, inner_smul_right, EuclideanSpace.inner_single_right]
     simp [hn, mul_comm]
   rw [(hasDerivAt_time_axialShift hφ hξ hr x).deriv, stationaryDriftOp_apply, hlap, hdrift]; ring
+
 private lemma radiatesFromWaveAtBot_axialShift
     (Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))) {φ ξ r : ℝ → ℝ} {c : ℝ}
     (hφ_uc : UniformContinuous φ) (hξ : Tendsto (fun t ↦ ξ t - c * t) atBot (𝓝 0))
@@ -218,6 +233,7 @@ private lemma radiatesFromWaveAtBot_axialShift
     simpa [axialShift, add_sub_right_comm] using
       abs_add_le (φ (axialCoord x + ξ t) - φ (axialCoord x + c * t)) (r t)
   linarith
+
 private lemma axialShift_regularity (hn : 0 < n) (Ω : Set (EuclideanSpace ℝ (Fin (n - 1))))
     {φ ξ r : ℝ → ℝ} (hφ_c2 : ContDiff ℝ 2 φ) (hξ : Differentiable ℝ ξ) (hr : Differentiable ℝ r) :
     ContinuousOn (Function.uncurry (axialShift (n := n) φ ξ r)) (univ ×ˢ closure (cylDomain Ω)) ∧
@@ -234,10 +250,12 @@ private lemma axialShift_regularity (hn : 0 < n) (Ω : Set (EuclideanSpace ℝ (
     fun t x _ ↦ (hasDerivAt_time_axialShift (hφ_c2.differentiable (by decide))
       (hξ t) (hr t) x).differentiableAt,
     fun t x _ ↦ ((hc2 t).of_le one_le_two).contDiffAt, fun t x _ ↦ (hc2 t).contDiffAt⟩
+
 private lemma differentiable_deriv_of_contDiff_two {φ : ℝ → ℝ} (hφ_c2 : ContDiff ℝ 2 φ) :
     Differentiable ℝ (deriv φ) :=
   (contDiff_succ_iff_deriv.mp (hφ_c2 : ContDiff ℝ ((1 : WithTop ℕ∞) + 1) φ)).2.2.differentiable
     one_ne_zero
+
 private lemma cylEmpty_of_not_pos {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} (hn : ¬ 0 < n) :
     cylDomain Ω = ∅ ∧ cylLateralBoundary Ω = ∅ :=
   ⟨by ext x; simp [hn], by ext x; simp [hn]⟩
@@ -368,18 +386,22 @@ def extendRightByOne (a : ℝ) (w_inf : EuclideanSpace ℝ (Fin n) → ℝ)
 theorem extendRightByOne_def (a : ℝ) (w_inf : EuclideanSpace ℝ (Fin n) → ℝ) :
     extendRightByOne a w_inf = fun x ↦ if axialCoord x ≤ a then w_inf x else 1 := by
   ext x; rw [extendRightByOne]
+
 /-- Pointwise evaluation formula for `extendRightByOne a w_inf x`. -/
 @[simp, grind =] theorem extendRightByOne_apply (a : ℝ) (w_inf : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     extendRightByOne a w_inf x = if axialCoord x ≤ a then w_inf x else 1 := by rw [extendRightByOne]
+
 /-- Evaluation of `extendRightByOne` on `{axialCoord x ≤ a}`. -/
 theorem extendRightByOne_of_le {a : ℝ} (w_inf : EuclideanSpace ℝ (Fin n) → ℝ)
     {x : EuclideanSpace ℝ (Fin n)} (hx : axialCoord x ≤ a) :
     extendRightByOne a w_inf x = w_inf x := by rw [extendRightByOne_apply]; simp [hx]
+
 /-- Evaluation of `extendRightByOne` on `{a < axialCoord x}`. -/
 theorem extendRightByOne_of_gt {a : ℝ} (w_inf : EuclideanSpace ℝ (Fin n) → ℝ)
     {x : EuclideanSpace ℝ (Fin n)} (hx : a < axialCoord x) :
     extendRightByOne a w_inf x = 1 := by rw [extendRightByOne_apply]; simp [not_le.mpr hx]
+
 /-- `extendRightByOne` preserves confinement to `[0, 1]` on `closure (cylDomain Ω)`. -/
 theorem extendRightByOne_mem_Icc {Ω : Set (EuclideanSpace ℝ (Fin (n - 1)))} {a : ℝ}
     {w_inf : EuclideanSpace ℝ (Fin n) → ℝ}

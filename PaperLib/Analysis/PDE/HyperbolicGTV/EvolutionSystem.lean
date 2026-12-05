@@ -642,6 +642,7 @@ theorem satisfiesLinearizedGTVEquation_of_perturbed_conservation
 /-! ### Section 4: Positive and Negative Witnesses on `Fin 2 → ℝ` -/
 
 private def constDiagMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
+
 private def linTravelingWave (t x : ℝ) : Fin 2 → ℝ := fun i ↦ x - (![1, 2] : Fin 2 → ℝ) i * t
 
 private lemma hasDerivAt_linTravelingWave_t (t x : ℝ) :

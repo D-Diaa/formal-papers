@@ -615,6 +615,7 @@ end SpinorAndPolar
 section ReducedAction
 
 private def redDom : Set (ℝ × (ℝ × ℝ)) := {x | |x.2.1| < x.1}
+
 private def energyAngDom (p δ : ℝ) : Set (ℝ × (ℝ × ℝ)) :=
   {x | 2 * (2 * |x.2.1| + δ ^ 2) ^ (p / 2) < x.1}
 

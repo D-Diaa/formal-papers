@@ -38,9 +38,11 @@ class IsMaximalLatticeIdeal (G : Type*) [AddGroup G] [Lattice G] (M : AddSubgrou
       ∀ ⦃J : AddSubgroup G⦄ [IsLatticeIdeal G J], M ≤ J → J = M ∨ J = ⊤ :=
   ⟨fun h ↦ ⟨h.toIsLatticeIdeal, h.ne_top, fun _ _ hMJ ↦ h.eq_or_eq_top hMJ⟩,
    fun ⟨hI, hne, hm⟩ ↦ { toIsLatticeIdeal := hI, ne_top := hne, eq_or_eq_top := hm }⟩
+
 /-- The improper subgroup `⊤` is never a maximal $\ell$-ideal. -/
 theorem not_isMaximalLatticeIdeal_top (G : Type*) [AddGroup G] [Lattice G] :
     ¬ IsMaximalLatticeIdeal G (⊤ : AddSubgroup G) := fun h ↦ h.ne_top rfl
+
 /-- On `ℤ`, the trivial subgroup `⊥` is a maximal $\ell$-ideal. -/
 theorem isMaximalLatticeIdeal_bot_int : IsMaximalLatticeIdeal ℤ (⊥ : AddSubgroup ℤ) where
   ne_top h := by have h1 : (1 : ℤ) ∈ (⊤ : AddSubgroup ℤ) := trivial; rw [← h, mem_bot] at h1; omega
@@ -51,6 +53,7 @@ theorem isMaximalLatticeIdeal_bot_int : IsMaximalLatticeIdeal ℤ (⊥ : AddSubg
       have h1J : (1 : ℤ) ∈ J := IsConvexLatticeSubgroup.mem_of_nonneg_of_le (by decide)
         (Int.one_le_abs hx0) (IsConvexLatticeSubgroup.abs_mem hxJ)
       exact eq_top_iff.mpr fun z _ ↦ by simpa using J.zsmul_mem h1J z
+
 /-- On `ℤ × ℤ`, `⊥` is an $\ell$-ideal that is not maximal (properly contained in `ker fst`). -/
 theorem not_isMaximalLatticeIdeal_bot_int_prod :
     ¬ IsMaximalLatticeIdeal (ℤ × ℤ) (⊥ : AddSubgroup (ℤ × ℤ)) := fun h ↦ by
@@ -86,6 +89,7 @@ theorem exists_isMaximalLatticeIdeal_notMem_of_isStrongOrderUnit {u : A}
   · exact Or.inr (eq_top_iff.mpr ((Order.isStrongOrderUnit_iff_principalLatticeIdeal_eq_top.mp hu).2
       ▸ principalLatticeIdeal_le_iff.mpr huJ))
   · exact Or.inl (le_antisymm (hMmax.le_of_ge ⟨inferInstance, hIM.trans hMJ, huJ⟩ hMJ) hMJ)
+
 /-- Any proper $\ell$-ideal `I ≠ ⊤` extends to a maximal $\ell$-ideal avoiding strong unit `u`. -/
 theorem exists_isMaximalLatticeIdeal_of_isStrongOrderUnit_of_ne_top {u : A}
     (hu : Order.IsStrongOrderUnit u) {I : AddSubgroup A} [IsLatticeIdeal A I] (hI : I ≠ ⊤) :
@@ -93,6 +97,7 @@ theorem exists_isMaximalLatticeIdeal_of_isStrongOrderUnit_of_ne_top {u : A}
   exists_isMaximalLatticeIdeal_notMem_of_isStrongOrderUnit hu fun huI ↦ hI <| eq_top_iff.mpr
     ((Order.isStrongOrderUnit_iff_principalLatticeIdeal_eq_top.mp hu).2 ▸
       principalLatticeIdeal_le_iff.mpr huI)
+
 /-- Every nontrivial commutative $\ell$-group with strong unit `u` has a maximal $\ell$-ideal. -/
 theorem exists_isMaximalLatticeIdeal_of_isStrongOrderUnit [Nontrivial A] {u : A}
     (hu : Order.IsStrongOrderUnit u) :
@@ -122,6 +127,7 @@ class IsArchimedeanLatticeGroup (G : Type*) [AddMonoid G] [LE G] : Prop where
     IsArchimedeanLatticeGroup G ↔
       ∀ ⦃x y : G⦄, 0 ≤ x → 0 ≤ y → (∀ n : ℕ, n • x ≤ y) → x = 0 :=
   ⟨fun h ↦ h.eq_zero_of_forall_nsmul_le, fun h ↦ ⟨h⟩⟩
+
 /-- Any `IsArchimedeanAddGroup` partially ordered additive group with left-monotone addition
 satisfies `IsArchimedeanLatticeGroup`. -/
 theorem isArchimedeanLatticeGroup_of_isArchimedeanAddGroup (G : Type*) [AddGroup G]
@@ -133,10 +139,12 @@ theorem isArchimedeanLatticeGroup_of_isArchimedeanAddGroup (G : Type*) [AddGroup
     obtain ⟨n, hn⟩ := IsArchimedeanAddGroup.arch y hpos
     exact (hn.trans_lt (by simpa [succ_nsmul] using add_lt_add_right hpos (n • x))).not_ge
       (hbound (n + 1))
+
 /-- Any `Archimedean` partially ordered abelian group satisfies `IsArchimedeanLatticeGroup`. -/
 theorem isArchimedeanLatticeGroup_of_archimedean (G : Type*) [AddCommGroup G] [PartialOrder G]
     [IsOrderedAddMonoid G] [Archimedean G] : IsArchimedeanLatticeGroup G :=
   isArchimedeanLatticeGroup_of_isArchimedeanAddGroup G
+
 /-- On a linearly ordered abelian group, `IsArchimedeanLatticeGroup G ↔ Archimedean G`. -/
 theorem isArchimedeanLatticeGroup_iff_archimedean {G : Type*} [AddCommGroup G] [LinearOrder G]
     [IsOrderedAddMonoid G] : IsArchimedeanLatticeGroup G ↔ Archimedean G := by
@@ -181,16 +189,20 @@ end AddSubgroup
 /-- `ℤ` is an Archimedean $\ell$-group. -/
 instance instIsArchimedeanLatticeGroupInt : IsArchimedeanLatticeGroup ℤ :=
   isArchimedeanLatticeGroup_of_archimedean ℤ
+
 /-- `ℝ` is an Archimedean $\ell$-group. -/
 instance instIsArchimedeanLatticeGroupReal : IsArchimedeanLatticeGroup ℝ :=
   isArchimedeanLatticeGroup_of_archimedean ℝ
+
 /-- Positive witness: `ℤ × ℤ` is an Archimedean $\ell$-group. -/
 theorem isArchimedeanLatticeGroup_int_prod_int : IsArchimedeanLatticeGroup (ℤ × ℤ) := inferInstance
+
 /-- Separation from `Archimedean`: `ℤ × ℤ` is `IsArchimedeanLatticeGroup` yet NOT `Archimedean`. -/
 theorem not_archimedean_int_prod_int : ¬ Archimedean (ℤ × ℤ) := fun h ↦ by
   have hy : ((0, 0) : ℤ × ℤ) < (1, 0) := lt_of_le_of_ne ⟨by decide, by decide⟩ (by decide)
   obtain ⟨n, hn⟩ := @Archimedean.arch (ℤ × ℤ) _ _ h (0, 1) (1, 0) hy
   have hn2 : (1 : ℤ) ≤ (n • ((1, 0) : ℤ × ℤ)).2 := hn.2; simp at hn2
+
 /-- Negative witness: `LexLatticeProd ℤ ℤ` is not `IsArchimedeanLatticeGroup`. -/
 theorem LexLatticeProd.not_isArchimedeanLatticeGroup_int :
     ¬ IsArchimedeanLatticeGroup (LexLatticeProd ℤ ℤ) := fun h ↦ by
@@ -218,6 +230,7 @@ theorem nsmul_le_of_inf_conj_eq_zero {x g : G} (hg : 0 ≤ g)
       exact (show -g + x + k • x = (-g + x + g) + (-g + k • x) by simp [add_assoc]) ▸
         (add_le_add_right ih _).trans_eq (add_zero _)
     exact (le_inf h1 h2).trans hdisj.le
+
 /-- Orthogonality `x ⊓ y = 0` (`0 ≤ x, y`) is preserved under `-g + · + g` (`0 ≤ g`). -/
 theorem IsArchimedeanLatticeGroup.orth_conj_neg_add_nonneg [IsArchimedeanLatticeGroup G]
     {x y g : G} (hx : 0 ≤ x) (hy : 0 ≤ y) (hg : 0 ≤ g) (hxy : x ⊓ y = 0) :
@@ -233,6 +246,7 @@ theorem IsArchimedeanLatticeGroup.orth_conj_neg_add_nonneg [IsArchimedeanLattice
     rw [hvw]; exact le_antisymm ((inf_le_inf hvx inf_le_right).trans hxy.le) (le_inf hv0 hw0)
   rw [← hvw, eq_zero_of_forall_nsmul_le hv0 hg (nsmul_le_of_inf_conj_eq_zero hg hv_orth),
     add_zero, neg_add_cancel]
+
 /-- Orthogonality `x ⊓ y = 0` (`0 ≤ x, y`) is preserved under `g + · + -g` (`0 ≤ g`). -/
 theorem IsArchimedeanLatticeGroup.orth_conj_add_neg_nonneg [IsArchimedeanLatticeGroup G]
     {x y g : G} (hx : 0 ≤ x) (hy : 0 ≤ y) (hg : 0 ≤ g) (hxy : x ⊓ y = 0) :
@@ -245,6 +259,7 @@ theorem IsArchimedeanLatticeGroup.orth_conj_add_neg_nonneg [IsArchimedeanLattice
     le_antisymm ((inf_comm w _).trans_le ((inf_le_inf h1 inf_le_right).trans hxy.le))
       (le_inf hw0 (by simpa using map_nonneg (OrderAddMonoidIso.conj (-g)) hw0))
   exact eq_zero_of_forall_nsmul_le hw0 hg (nsmul_le_of_inf_conj_eq_zero hg hw_orth)
+
 /-- Every polar `AddSubgroup.polar s` in an Archimedean $\ell$-group is normal. -/
 theorem IsArchimedeanLatticeGroup.normal_polar [IsArchimedeanLatticeGroup G] (s : Set G) :
     (AddSubgroup.polar s).Normal where
@@ -279,6 +294,7 @@ private lemma mk_polar_singleton_le_of_le [IsArchimedeanLatticeGroup G]
     have hg1 : |g| ⊓ y₁ = 0 := by simpa [abs_of_nonneg hy₁] using hg y₁ (Set.mem_singleton y₁)
     exact le_antisymm ((inf_le_inf_left |g| hle).trans hg1.le) (le_inf (abs_nonneg g) hy₂)
   simpa [I₁, I₂] using OrderHomClass.mono ((LatticeAddMonoidHom.mkQ I₂).quotientLift I₁ hsub) hab
+
 private lemma not_le_zero_mk_polar_singleton {y z : G}
     [AddSubgroup.IsLatticeIdeal G (AddSubgroup.polar {y})] (hy : 0 < y) (hyz : y ≤ z)
     (hz : (z : G ⧸ AddSubgroup.polar {y}) ≤ 0) : False := by
@@ -289,6 +305,7 @@ private lemma not_le_zero_mk_polar_singleton {y z : G}
     (le_antisymm ((OrderHomClass.mono π hyz).trans hz) h0le)
   have hy_orth := AddSubgroup.mem_polar_iff.mp hy_mem y (Set.mem_singleton y)
   rw [abs_of_nonneg hy.le, inf_idem] at hy_orth; exact hy.ne' hy_orth
+
 /-- **Polar-Sandwich Lemma**: for `0 < y₀ ≤ x` and `0 ≤ b`, some `0 < y ≤ y₀` and `m : ℕ` satisfy
 `(m • x : G ⧸ polar {y}) ≤ b ≤ (m + 1) • x`, with equality when `x` is singular. -/
 theorem IsArchimedeanLatticeGroup.exists_polar_nsmul_sandwich [IsArchimedeanLatticeGroup G]
@@ -384,6 +401,7 @@ theorem IsArchimedeanLatticeGroup.exists_polar_nsmul_sandwich [IsArchimedeanLatt
   simpa [add_assoc, ← QuotientAddGroup.mk_nsmul] using
     (congrArg ((b : G ⧸ I) + ·) (by simpa using congrArg (· + -(x : G ⧸ I)) hmk_u :
       -(b : G ⧸ I) + m • (x : G ⧸ I) = 0)).symm
+
 /-- **Iwasawa–Birkhoff Theorem**: every Archimedean additive $\ell$-group is commutative. -/
 theorem IsArchimedeanLatticeGroup.add_comm [IsArchimedeanLatticeGroup G] (a b : G) :
     a + b = b + a := by
@@ -471,6 +489,7 @@ theorem IsArchimedeanLatticeGroup.add_comm [IsArchimedeanLatticeGroup G] (a b : 
       (hcone_comm (negPart_nonneg a) (posPart_nonneg b)).neg_left).add_right
       ((hcone_comm (posPart_nonneg a) (negPart_nonneg b)).neg_right.add_left
         (hcone_comm (negPart_nonneg a) (negPart_nonneg b)).neg_left.neg_right)).eq
+
 variable (G) in
 /-- Canonical `AddCommGroup` structure on an Archimedean $\ell$-group via Iwasawa's theorem. -/
 @[instance_reducible]
@@ -559,6 +578,7 @@ theorem IsArchimedeanLatticeGroup.existsUnique_latticeAddMonoidHom_real_of_pos
     · have h0 := OrderHomClass.mono s₂ hle
       rw [map_nsmul, map_zsmul, h₂, zsmul_eq_mul, mul_one, nsmul_eq_mul] at h0; linarith
   ext x; exact le_antisymm (not_lt.mp (hnotlt f g hfe hge x)) (not_lt.mp (hnotlt g f hge hfe x))
+
 /-- Every totally ordered Archimedean commutative $\ell$-group embeds into `ℝ`. -/
 theorem IsArchimedeanLatticeGroup.exists_latticeAddMonoidHom_real_injective
     (L : Type*) [AddCommGroup L] [Lattice L] [IsOrderedAddMonoid L]
@@ -572,12 +592,14 @@ theorem IsArchimedeanLatticeGroup.exists_latticeAddMonoidHom_real_injective
       le_antisymm ((le_abs_self g).trans h0.le) (neg_nonpos.mp ((neg_le_abs g).trans h0.le)))
     obtain ⟨f, ⟨hf, _⟩, _⟩ := existsUnique_latticeAddMonoidHom_real_of_pos hpos
     exact ⟨f, hf⟩
+
 /-- For a maximal $\ell$-ideal `M` of `A`, `A ⧸ M` embeds injectively into `ℝ`. -/
 theorem AddSubgroup.IsMaximalLatticeIdeal.exists_quotient_latticeAddMonoidHom_real_injective
     {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A] (M : AddSubgroup A)
     [AddSubgroup.IsMaximalLatticeIdeal A M] :
     ∃ φ : LatticeAddMonoidHom (A ⧸ M) ℝ, Function.Injective φ :=
   IsArchimedeanLatticeGroup.exists_latticeAddMonoidHom_real_injective (A ⧸ M)
+
 private theorem existsUnique_real_hom_of_nonneg_notMem
     {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A] (M : AddSubgroup A)
     [AddSubgroup.IsMaximalLatticeIdeal A M] {a : A} (ha0 : 0 ≤ a) (haM : a ∉ M) :
@@ -602,6 +624,7 @@ private theorem existsUnique_real_hom_of_nonneg_notMem
     have hψ_eq : ψ = φ := hφ_uniq ψ ⟨hψ_inj, hg_a⟩
     calc g = ψ.comp π := (g.quotientLift_comp_mkQ M hsub).symm
       _ = φ.comp π := by rw [hψ_eq]
+
 /-- Every maximal $\ell$-ideal `M` of `A` is the kernel of a real character sending some `a ↦ 1`. -/
 theorem AddSubgroup.IsMaximalLatticeIdeal.exists_latticeAddMonoidHom_real
     {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A] (M : AddSubgroup A)
@@ -612,6 +635,7 @@ theorem AddSubgroup.IsMaximalLatticeIdeal.exists_latticeAddMonoidHom_real
   obtain ⟨f, ⟨hf_ker, hf_a⟩, _⟩ := existsUnique_real_hom_of_nonneg_notMem M (abs_nonneg g)
     fun h ↦ hgM (AddSubgroup.IsConvexLatticeSubgroup.abs_mem_iff.mp h)
   exact ⟨f, hf_ker, |g|, hf_a⟩
+
 /-- Unique normalized real character with kernel `M` sending a strong order unit `u ↦ 1`. -/
 theorem AddSubgroup.IsMaximalLatticeIdeal.existsUnique_latticeAddMonoidHom_real_of_isStrongOrderUnit
     {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A] {u : A}
@@ -621,6 +645,7 @@ theorem AddSubgroup.IsMaximalLatticeIdeal.existsUnique_latticeAddMonoidHom_real_
   existsUnique_real_hom_of_nonneg_notMem M hu.nonneg fun hmem ↦ hM.ne_top <| eq_top_iff.mpr
     ((Order.isStrongOrderUnit_iff_principalLatticeIdeal_eq_top.mp hu).2 ▸
       AddSubgroup.principalLatticeIdeal_le_iff.mpr hmem)
+
 /-- The kernel of any nonzero `LatticeAddMonoidHom A ℝ` is a maximal $\ell$-ideal of `A`. -/
 theorem LatticeAddMonoidHom.isMaximalLatticeIdeal_ker_of_ne_zero
     {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A]
@@ -647,6 +672,7 @@ theorem LatticeAddMonoidHom.isMaximalLatticeIdeal_ker_of_ne_zero
         ((sub_le_iff_le_add.mp (le_posPart z)).trans (le_abs_self _))
         (J.add_mem (hker_le hz_ker)
           (J.nsmul_mem (AddSubgroup.IsConvexLatticeSubgroup.abs_mem hyJ) N))
+
 /-- Maximal $\ell$-ideals of `A` are precisely the kernels of nonzero `LatticeAddMonoidHom A ℝ`. -/
 theorem AddSubgroup.isMaximalLatticeIdeal_iff_exists_latticeAddMonoidHom_real
     {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A] {M : AddSubgroup A} :
@@ -671,6 +697,7 @@ variable {A : Type*} [AddCommGroup A]
 /-- Extensionality for `LatticeDivisibleHull A`. -/
 @[ext] theorem ext {x y : LatticeDivisibleHull A} (h : x.toDivisibleHull = y.toDivisibleHull) :
     x = y := by cases x; cases y; cases h; rfl
+
 /-- Construct the fraction `m / s` in `LatticeDivisibleHull A`. -/
 def mk (m : A) (s : ℕ+) : LatticeDivisibleHull A := ⟨DivisibleHull.mk m s⟩
 
@@ -764,17 +791,20 @@ variable {A : Type*} [AddCommGroup A] [Lattice A] [IsOrderedAddMonoid A]
     mk m s = mk m' s' ↔ s'.val • m = s.val • m' :=
   ⟨fun h ↦ DivisibleHull.mk_eq_mk_iff_smul_eq_smul.mp (congrArg toDivisibleHull h),
    fun h ↦ ext (DivisibleHull.mk_eq_mk_iff_smul_eq_smul.mpr h)⟩
+
 private lemma mul_nsmul_smul_left {m m' : A} {s t s' t' : ℕ+}
     (h : DivisibleHull.mk m s = DivisibleHull.mk m' s') :
     (s'.val * t'.val) • (t.val • m) = (s.val * t.val) • (t'.val • m') := by
   rw [DivisibleHull.mk_eq_mk_iff_smul_eq_smul] at h
   simp_rw [smul_smul, mul_rotate s'.val, ← smul_smul, h, smul_smul]
   exact congrArg (· • m') (by ring)
+
 private lemma mul_nsmul_smul_right {n n' : A} {s t s' t' : ℕ+}
     (h' : DivisibleHull.mk n t = DivisibleHull.mk n' t') :
     (s'.val * t'.val) • (s.val • n) = (s.val * t.val) • (s'.val • n') := by
   simpa only [mul_comm t'.val s'.val, mul_comm t.val s.val] using
     mul_nsmul_smul_left (s := t) (t := s) (s' := t') (t' := s') h'
+
 /-- Fraction `Lattice` structure `(a / s) ⊔ (b / t) = ((t • a) ⊔ (s • b)) / (s * t)`. -/
 instance instLattice : Lattice (LatticeDivisibleHull A) where
   le x y := DivisibleHull.liftOn₂ x.toDivisibleHull y.toDivisibleHull
@@ -848,9 +878,11 @@ instance instLattice : Lattice (LatticeDivisibleHull A) where
 /-- Common-denominator binary supremum in `LatticeDivisibleHull A`. -/
 theorem mk_sup_mk_same (m₁ m₂ : A) (s : ℕ+) : mk m₁ s ⊔ mk m₂ s = mk (m₁ ⊔ m₂) s := by
   rw [mk_sup_mk, mk_eq_mk_iff, ← (AddCommute.all m₁ m₂).nsmul_sup, PNat.mul_coe, mul_smul]
+
 /-- Common-denominator binary infimum in `LatticeDivisibleHull A`. -/
 theorem mk_inf_mk_same (m₁ m₂ : A) (s : ℕ+) : mk m₁ s ⊓ mk m₂ s = mk (m₁ ⊓ m₂) s := by
   rw [mk_inf_mk, mk_eq_mk_iff, ← (AddCommute.all m₁ m₂).nsmul_inf, PNat.mul_coe, mul_smul]
+
 /-- Translation-invariant order (`IsOrderedAddMonoid`) on `LatticeDivisibleHull A`. -/
 instance instIsOrderedAddMonoid : IsOrderedAddMonoid (LatticeDivisibleHull A) where
   add_le_add_left a b hab c := by
@@ -864,6 +896,7 @@ instance instIsOrderedAddMonoid : IsOrderedAddMonoid (LatticeDivisibleHull A) wh
       mk_add_mk_same, mk_add_mk_same, mk_le_mk]
     refine nsmul_le_nsmul_right (add_le_add_left ?_ _) (sa * sb * sc).val
     simpa [smul_smul, mul_comm sc.val] using nsmul_le_nsmul_right (mk_le_mk.mp hab) sc.val
+
 variable (A) in
 /-- Canonical embedding `A → LatticeDivisibleHull A` (`a ↦ a / 1`) as a `LatticeAddMonoidHom`. -/
 def coeLatticeAddMonoidHom : LatticeAddMonoidHom A (LatticeDivisibleHull A) where
@@ -933,6 +966,7 @@ lemma nsmul_liftLatticeAddMonoidHom_mk (f : LatticeAddMonoidHom A D) (m : A) (s 
 @[simp, grind =] lemma liftLatticeAddMonoidHom_comp_coe (f : LatticeAddMonoidHom A D) :
     (liftLatticeAddMonoidHom f).comp (coeLatticeAddMonoidHom A) = f :=
   LatticeAddMonoidHom.ext fun m ↦ by simpa using nsmul_liftLatticeAddMonoidHom_mk f m 1
+
 /-- If `f : LatticeAddMonoidHom A D` is injective, `liftLatticeAddMonoidHom f` is injective. -/
 theorem liftLatticeAddMonoidHom_injective {f : LatticeAddMonoidHom A D}
     (hf : Function.Injective f) : Function.Injective (liftLatticeAddMonoidHom f) := by
@@ -943,6 +977,7 @@ theorem liftLatticeAddMonoidHom_injective {f : LatticeAddMonoidHom A D}
   have hr : (s₁ * s₂).val • liftLatticeAddMonoidHom f (mk m₂ s₂) = f (s₁.val • m₂) := by
     rw [PNat.mul_coe, mul_smul, nsmul_liftLatticeAddMonoidHom_mk, map_nsmul]
   exact mk_eq_mk_iff.mpr (hf (hl.symm.trans (h.trans hr)))
+
 /-- Uniqueness of the `LatticeAddMonoidHom` extension to `LatticeDivisibleHull A`. -/
 theorem eq_liftLatticeAddMonoidHom {f : LatticeAddMonoidHom A D}
     {g : LatticeAddMonoidHom (LatticeDivisibleHull A) D}
@@ -953,12 +988,14 @@ theorem eq_liftLatticeAddMonoidHom {f : LatticeAddMonoidHom A D}
     rw [coeLatticeAddMonoidHom_apply, mk_eq_mk_iff, PNat.one_coe, one_smul]
   rw [← map_nsmul, nsmul_mk, hmk, nsmul_liftLatticeAddMonoidHom_mk]
   exact DFunLike.congr_fun hg m
+
 /-- Universal property of `LatticeDivisibleHull A` into `ℕ`-divisible commutative $\ell$-groups. -/
 theorem existsUnique_latticeAddMonoidHom (f : LatticeAddMonoidHom A D) :
     ∃! g : LatticeAddMonoidHom (LatticeDivisibleHull A) D,
       g.comp (coeLatticeAddMonoidHom A) = f :=
   ⟨liftLatticeAddMonoidHom f, liftLatticeAddMonoidHom_comp_coe f,
     fun _ hg ↦ eq_liftLatticeAddMonoidHom hg⟩
+
 /-- Universal property of `LatticeDivisibleHull A` for injective `LatticeAddMonoidHom`s. -/
 theorem existsUnique_injective_latticeAddMonoidHom (f : LatticeAddMonoidHom A D)
     (hf : Function.Injective f) :
@@ -985,6 +1022,7 @@ theorem isStrongOrderUnit_coe_iff {u : A} :
       _ ≤ s.val • (n • u) := by
           rw [hk, add_nsmul, one_nsmul]
           exact le_add_of_nonneg_right (nsmul_nonneg (nsmul_nonneg hu0 n) k)
+
 /-- `LatticeDivisibleHull A` is Archimedean iff `A` is Archimedean. -/
 theorem isArchimedeanLatticeGroup_iff :
     IsArchimedeanLatticeGroup (LatticeDivisibleHull A) ↔ IsArchimedeanLatticeGroup A := by

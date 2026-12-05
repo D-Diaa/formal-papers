@@ -34,8 +34,10 @@ variable {R : Type*} [Monoid R]
 /-- A **$p$-tilting perfection sequence** $x : \mathbb{N} \to R$ satisfies $x(n + 1)^p = x(n)$
 for every $n \in \mathbb{N}$. -/
 def IsTiltingSequence (p : ℕ) (x : ℕ → R) : Prop := ∀ n : ℕ, (x (n + 1)) ^ p = x n
+
 theorem isTiltingSequence_def (p : ℕ) (x : ℕ → R) :
     IsTiltingSequence p x = ∀ n : ℕ, (x (n + 1)) ^ p = x n := rfl
+
 @[simp, grind =]
 theorem isTiltingSequence_iff {p : ℕ} {x : ℕ → R} :
     IsTiltingSequence p x ↔ ∀ n : ℕ, (x (n + 1)) ^ p = x n := Iff.rfl
@@ -54,7 +56,9 @@ theorem isTiltingSequence_one (p : ℕ) : IsTiltingSequence p (fun _ : ℕ ↦ (
 
 /-- The **Frobenius $p$-power shift** on sequences $x : \mathbb{N} \to R$: $n \mapsto x(n)^p$. -/
 def tiltingFrob (p : ℕ) (x : ℕ → R) : ℕ → R := fun n ↦ (x n) ^ p
+
 theorem tiltingFrob_def (p : ℕ) (x : ℕ → R) : tiltingFrob p x = fun n ↦ (x n) ^ p := rfl
+
 @[simp, grind =]
 theorem tiltingFrob_apply (p : ℕ) (x : ℕ → R) (n : ℕ) : tiltingFrob p x n = (x n) ^ p := rfl
 
@@ -80,15 +84,19 @@ variable {R Γ : Type*}
 
 /-- Valuation readout $v(x(0))$ of a sequence $x : \mathbb{N} \to R$ along $v : R \to \Gamma$. -/
 def tiltingValuation (v : R → Γ) (x : ℕ → R) : Γ := v (x 0)
+
 theorem tiltingValuation_def (v : R → Γ) (x : ℕ → R) : tiltingValuation v x = v (x 0) := rfl
+
 @[simp, grind =]
 theorem tiltingValuation_apply (v : R → Γ) (x : ℕ → R) : tiltingValuation v x = v (x 0) := rfl
 
 /-- A sequence $x : \mathbb{N} \to R$ is **integral** for $v : R \to \Gamma$ if $0 \le v(x(0))$. -/
 def IsIntegralTiltingSequence [LE Γ] [Zero Γ] (v : R → Γ) (x : ℕ → R) : Prop :=
   0 ≤ tiltingValuation v x
+
 theorem isIntegralTiltingSequence_def [LE Γ] [Zero Γ] (v : R → Γ) (x : ℕ → R) :
     IsIntegralTiltingSequence v x = (0 ≤ tiltingValuation v x) := rfl
+
 @[simp, grind =]
 theorem isIntegralTiltingSequence_iff [LE Γ] [Zero Γ] {v : R → Γ} {x : ℕ → R} :
     IsIntegralTiltingSequence v x ↔ 0 ≤ v (x 0) := Iff.rfl
@@ -124,11 +132,14 @@ variable {B : Type*} [CommRing B]
 sending $c \mapsto \varphi_B(c)$ and $X \mapsto p X$. -/
 noncomputable def polyFrob (φB : B →+* B) (p : B) : B[X] →+* B[X] :=
   Polynomial.eval₂RingHom (Polynomial.C.comp φB) (Polynomial.C p * Polynomial.X)
+
 theorem polyFrob_def (φB : B →+* B) (p : B) : polyFrob φB p =
     Polynomial.eval₂RingHom (Polynomial.C.comp φB) (Polynomial.C p * Polynomial.X) := rfl
+
 @[simp, grind =]
 theorem polyFrob_C (φB : B →+* B) (p c : B) :
     polyFrob φB p (Polynomial.C c) = Polynomial.C (φB c) := Polynomial.eval₂_C _ _
+
 @[simp, grind =]
 theorem polyFrob_X (φB : B →+* B) (p : B) :
     polyFrob φB p Polynomial.X = Polynomial.C p * Polynomial.X := Polynomial.eval₂_X _ _
@@ -154,13 +165,17 @@ theorem polyFrob_coeff (φB : B →+* B) (p : B) (P : B[X]) (n : ℕ) :
 variable (B) in
 /-- The **monodromy derivation** $N = -d/dX : B[X] \to_B B[X]$ on $B[X]$. -/
 noncomputable def polyMonodromy : B[X] →ₗ[B] B[X] := -(Polynomial.derivative : B[X] →ₗ[B] B[X])
+
 theorem polyMonodromy_def : polyMonodromy B = -(Polynomial.derivative : B[X] →ₗ[B] B[X]) := rfl
+
 @[simp, grind =]
 theorem polyMonodromy_C (c : B) : polyMonodromy B (Polynomial.C c) = 0 := by
   rw [polyMonodromy_def, LinearMap.neg_apply, Polynomial.derivative_C, neg_zero]
+
 @[simp, grind =]
 theorem polyMonodromy_X : polyMonodromy B Polynomial.X = -1 := by
   rw [polyMonodromy_def, LinearMap.neg_apply, Polynomial.derivative_X]
+
 @[simp, grind =]
 theorem polyMonodromy_X_pow (n : ℕ) :
     polyMonodromy B (Polynomial.X ^ n) = -(Polynomial.C (n : B) * Polynomial.X ^ (n - 1)) := by
@@ -232,11 +247,14 @@ variable {B R : Type*} [CommRing B] [CommSemiring R]
 $X \mapsto \mathrm{logP}$. -/
 noncomputable def bstEmbedding (i : B →+* R) (logP : R) : B[X] →+* R :=
   Polynomial.eval₂RingHom i logP
+
 theorem bstEmbedding_def (i : B →+* R) (logP : R) :
     bstEmbedding i logP = Polynomial.eval₂RingHom i logP := rfl
+
 @[simp, grind =]
 theorem bstEmbedding_C (i : B →+* R) (logP : R) (c : B) :
     bstEmbedding i logP (Polynomial.C c) = i c := Polynomial.eval₂_C _ _
+
 @[simp, grind =]
 theorem bstEmbedding_X (i : B →+* R) (logP : R) :
     bstEmbedding i logP Polynomial.X = logP := Polynomial.eval₂_X _ _
@@ -262,12 +280,15 @@ variable {K : Type*} [Ring K]
 $t \in K^\times$: $\mathrm{Fil}^j K = \mathrm{span}_A \{t^j\}$. -/
 def principalPowerFiltration (A : Subring K) (t : Kˣ) (j : ℤ) : Submodule A K :=
   Submodule.span A {((t ^ j : Kˣ) : K)}
+
 theorem principalPowerFiltration_def (A : Subring K) (t : Kˣ) (j : ℤ) :
     principalPowerFiltration A t j = Submodule.span A {((t ^ j : Kˣ) : K)} := rfl
+
 @[simp, grind =]
 theorem mem_principalPowerFiltration_iff (A : Subring K) (t : Kˣ) (j : ℤ) {x : K} :
     x ∈ principalPowerFiltration A t j ↔ ∃ a : A, (a : K) * ((t ^ j : Kˣ) : K) = x := by
   rw [principalPowerFiltration_def, Submodule.mem_span_singleton]; rfl
+
 theorem mem_principalPowerFiltration_zero_iff (A : Subring K) (t : Kˣ) {x : K} :
     x ∈ principalPowerFiltration A t 0 ↔ x ∈ A := by
   simp only [mem_principalPowerFiltration_iff, zpow_zero, Units.val_one, mul_one,
@@ -500,8 +521,10 @@ variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 /-- An integer $j \in \mathbb{Z}$ is a **graded jump** of $F : \mathbb{Z} \to
 \mathrm{Submodule}\,R\,M$ if $F(j) \neq F(j + 1)$. -/
 def HasGradedJump (F : ℤ → Submodule R M) (j : ℤ) : Prop := F j ≠ F (j + 1)
+
 theorem hasGradedJump_def (F : ℤ → Submodule R M) (j : ℤ) :
     HasGradedJump F j = (F j ≠ F (j + 1)) := rfl
+
 @[simp, grind =]
 theorem hasGradedJump_iff {F : ℤ → Submodule R M} {j : ℤ} :
     HasGradedJump F j ↔ F j ≠ F (j + 1) := Iff.rfl
@@ -521,8 +544,10 @@ theorem hasGradedJump_stepZFiltration_iff [Nontrivial M] (k j : ℤ) :
 /-- An integer $j \in \mathbb{Z}$ is a **Hodge–Tate weight** of $F$ under the arithmetic
 convention if $F(-j) \neq F(-j + 1)$. -/
 def IsHodgeTateWeight (F : ℤ → Submodule R M) (j : ℤ) : Prop := F (-j) ≠ F (-j + 1)
+
 theorem isHodgeTateWeight_def (F : ℤ → Submodule R M) (j : ℤ) :
     IsHodgeTateWeight F j = (F (-j) ≠ F (-j + 1)) := rfl
+
 @[simp, grind =]
 theorem isHodgeTateWeight_iff {F : ℤ → Submodule R M} {j : ℤ} :
     IsHodgeTateWeight F j ↔ F (-j) ≠ F (-j + 1) := Iff.rfl
@@ -594,6 +619,7 @@ end GradedJumpSemiring
 /-- The **Hodge–Tate multiplicity** of weight $j \in \mathbb{Z}$, equal to `zGradedDim F (-j)`. -/
 noncomputable def hodgeTateMultiplicity {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (F : ℤ → Submodule R M) (j : ℤ) : ℕ := Submodule.zGradedDim F (-j)
+
 theorem hodgeTateMultiplicity_def {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     (F : ℤ → Submodule R M) (j : ℤ) : hodgeTateMultiplicity F j = Submodule.zGradedDim F (-j) := rfl
 
@@ -660,11 +686,14 @@ variable {m : ℕ}
 
 /-- The **weight level set** $\{i \in \mathrm{Fin}\,m \mid w \le k(i)\}$. -/
 def weightLevelSet (k : Fin m → ℕ) (w : ℕ) : Finset (Fin m) := Finset.univ.filter fun i ↦ w ≤ k i
+
 theorem weightLevelSet_def (k : Fin m → ℕ) (w : ℕ) :
     weightLevelSet k w = Finset.univ.filter (fun i ↦ w ≤ k i) := rfl
+
 @[simp, grind =]
 theorem mem_weightLevelSet_iff (k : Fin m → ℕ) (w : ℕ) {i : Fin m} :
     i ∈ weightLevelSet k w ↔ w ≤ k i := by simp [weightLevelSet_def]
+
 @[simp]
 theorem weightLevelSet_zero (k : Fin m → ℕ) : weightLevelSet k 0 = Finset.univ := by ext i; simp
 
@@ -681,8 +710,10 @@ theorem weightLevelSet_eq_empty_of_sup_lt {k : Fin m → ℕ} {w : ℕ} (hw : Fi
 
 /-- The finset of indices of strictly positive weight: $\{i \in \mathrm{Fin}\,m \mid 0 < k(i)\}$. -/
 def posWeightFinset (k : Fin m → ℕ) : Finset (Fin m) := Finset.univ.filter fun i ↦ 0 < k i
+
 theorem posWeightFinset_def (k : Fin m → ℕ) :
     posWeightFinset k = Finset.univ.filter (fun i ↦ 0 < k i) := rfl
+
 @[simp, grind =]
 theorem mem_posWeightFinset_iff (k : Fin m → ℕ) {i : Fin m} :
     i ∈ posWeightFinset k ↔ 0 < k i := by simp [posWeightFinset_def]
@@ -815,19 +846,25 @@ variable {m : ℕ}
 /-- The strictly increasing list of distinct weights occurring in $k : \mathrm{Fin}\,m \to
 \mathbb{N}$. -/
 def orderedWeights (k : Fin m → ℕ) : List ℕ := (Finset.univ.image k).sort
+
 theorem orderedWeights_def (k : Fin m → ℕ) : orderedWeights k = (Finset.univ.image k).sort := rfl
+
 theorem orderedWeights_nodup (k : Fin m → ℕ) : (orderedWeights k).Nodup := Finset.sort_nodup _ _
+
 theorem orderedWeights_sortedLT (k : Fin m → ℕ) : (orderedWeights k).SortedLT :=
   Finset.sortedLT_sort _
+
 @[simp, grind =]
 theorem mem_orderedWeights_iff (k : Fin m → ℕ) {w : ℕ} :
     w ∈ orderedWeights k ↔ ∃ i : Fin m, k i = w := by
   rw [orderedWeights_def, Finset.mem_sort, Finset.mem_image]; simp
+
 theorem orderedWeights_length (k : Fin m → ℕ) :
     (orderedWeights k).length = (Finset.univ.image k).card := Finset.length_sort _
 
 /-- The $r$-th distinct weight of $k$ in strictly increasing order. -/
 def orderedWeightAt (k : Fin m → ℕ) (r : Fin (orderedWeights k).length) : ℕ := (orderedWeights k)[r]
+
 theorem orderedWeightAt_def (k : Fin m → ℕ) (r : Fin (orderedWeights k).length) :
     orderedWeightAt k r = (orderedWeights k)[r] := rfl
 
@@ -839,10 +876,13 @@ theorem strictMono_orderedWeightAt (k : Fin m → ℕ) : StrictMono (orderedWeig
 beyond `(orderedWeights k).length`. -/
 def levelSetSeq (k : Fin m → ℕ) (r : ℕ) : Finset (Fin m) :=
   if h : r < (orderedWeights k).length then weightLevelSet k (orderedWeights k)[r] else ∅
+
 theorem levelSetSeq_def (k : Fin m → ℕ) (r : ℕ) : levelSetSeq k r =
     if h : r < (orderedWeights k).length then weightLevelSet k (orderedWeights k)[r] else ∅ := rfl
+
 theorem levelSetSeq_of_lt (k : Fin m → ℕ) {r : ℕ} (hr : r < (orderedWeights k).length) :
     levelSetSeq k r = weightLevelSet k (orderedWeights k)[r] := by simp [levelSetSeq_def, hr]
+
 theorem levelSetSeq_of_ge (k : Fin m → ℕ) {r : ℕ} (hr : (orderedWeights k).length ≤ r) :
     levelSetSeq k r = ∅ := by simp [levelSetSeq_def, not_lt.mpr hr]
 

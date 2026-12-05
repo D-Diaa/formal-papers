@@ -56,33 +56,40 @@ theorem exists_maximal_isMetricSegment [CompactSpace X] [Nonempty X] [TauCeti.Is
 
 private abbrev IsNet (r : ℝ → X) (L a b D : ℝ) (A : Set X) : Prop :=
   ∀ y ∈ r '' Set.Icc a b, ∃ z ∈ metricProjImage (r '' Set.Icc 0 L) A, dist y z < 3 * D
+
 omit [MetricSpace X] in
 private lemma image_Icc_reverse_eq_of {r : ℝ → X} {L a b : ℝ} :
     (fun t ↦ r (L - t)) '' Set.Icc a b = r '' Set.Icc (L - b) (L - a) :=
   Set.ext fun _ ↦ ⟨fun ⟨t, h, e⟩ ↦ ⟨L - t, ⟨by linarith [h.2], by linarith [h.1]⟩, e⟩,
     fun ⟨t, h, e⟩ ↦ ⟨L - t, ⟨by linarith [h.2], by linarith [h.1]⟩, by simpa using e⟩⟩
+
 omit [MetricSpace X] in
 private lemma image_Icc_reverse_eq {r : ℝ → X} {L : ℝ} :
     (fun t ↦ r (L - t)) '' Set.Icc 0 L = r '' Set.Icc 0 L := by
   rw [image_Icc_reverse_eq_of, sub_self, sub_zero]
+
 omit [MetricSpace X] in
 private lemma collars_reverse_eq {r : ℝ → X} {L c : ℝ} :
     (fun t ↦ r (L - t)) '' Set.Icc 0 c ∪ (fun t ↦ r (L - t)) '' Set.Icc (L - c) L =
       r '' Set.Icc 0 c ∪ r '' Set.Icc (L - c) L := by
   rw [image_Icc_reverse_eq_of, image_Icc_reverse_eq_of, sub_zero, sub_self, sub_sub_cancel,
     union_comm]
+
 private lemma IsMetricSegment.dist_eq_sub {r : ℝ → X} {L u v : ℝ} (hr : IsMetricSegment r L)
     (hu : u ∈ Set.Icc 0 L) (hv : v ∈ Set.Icc 0 L) (huv : u ≤ v) : dist (r u) (r v) = v - u := by
   rw [hr.dist_eq hu hv, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 huv)]
+
 private lemma IsMetricSegment.lipschitzOnWith {r : ℝ → X} {L : ℝ} (hr : IsMetricSegment r L) :
     LipschitzOnWith 1 r (Set.Icc 0 L) := LipschitzOnWith.of_dist_le_mul fun _ hs _ ht ↦ by
   rw [hr.dist_eq hs ht, NNReal.coe_one, one_mul, Real.dist_eq]
+
 private lemma IsMetricSegment.dist_midpoint_endpoints {r : ℝ → X} {L : ℝ}
     (hr : IsMetricSegment r L) :
     dist (r (L / 2)) (r 0) = L / 2 ∧ dist (r (L / 2)) (r L) = L / 2 :=
   have h := hr.nonneg
   ⟨by rw [dist_comm, hr.dist_eq_sub ⟨le_rfl, h⟩ ⟨by linarith, by linarith⟩ (by linarith)]; ring,
    by rw [hr.dist_eq_sub ⟨by linarith, by linarith⟩ ⟨h, le_rfl⟩ (by linarith)]; ring⟩
+
 private lemma IsThinSpace.exists_close_of_net {R D L : ℝ} (hX : IsThinSpace R D X) {r : ℝ → X}
     {A S : Set X} (hr : IsMetricSegment r L) (hL : 2 * R < L) (s : ℝ)
     (hs : s ∈ Set.Icc (R + 3 * D) (L - R - 3 * D))
@@ -90,6 +97,7 @@ private lemma IsThinSpace.exists_close_of_net {R D L : ℝ} (hX : IsThinSpace R 
     (hmem : r s ∈ S) : ∃ x ∈ A, dist (r s) x < 4 * D :=
   let ⟨_, hz, hdz⟩ := hnet (r s) hmem
   hX.exists_dist_lt_four_mul_of_dist_lt_three_mul hr hL hs hz hdz
+
 private lemma IsThinSpace.exists_close_left_of_net {R D L w : ℝ} (hX : IsThinSpace R D X)
     {r : ℝ → X} {A : Set X} (hr : IsMetricSegment r L) (hL : 10 * R ≤ L) (hw : R + 3 * D ≤ w)
     (hnet : IsNet r L R w D A) : ∃ x ∈ A, dist (r 0) x < R + 7 * D := by
@@ -99,6 +107,7 @@ private lemma IsThinSpace.exists_close_left_of_net {R D L w : ℝ} (hX : IsThinS
   have h0 := hr.dist_eq_sub (u := 0) (v := R + 3 * D) ⟨le_rfl, hr.nonneg⟩
     ⟨by linarith, by linarith⟩ (by linarith)
   exact ⟨x, hx, by linarith [dist_triangle (r 0) (r (R + 3 * D)) x]⟩
+
 private lemma IsThinSpace.exists_close_right_of_net {R D L w : ℝ} (hX : IsThinSpace R D X)
     {r : ℝ → X} {A : Set X} (hr : IsMetricSegment r L) (hL : 10 * R ≤ L) (hw : w ≤ L - R - 3 * D)
     (hnet : IsNet r L w (L - R) D A) : ∃ x ∈ A, dist (r L) x < R + 7 * D := by
@@ -108,11 +117,13 @@ private lemma IsThinSpace.exists_close_right_of_net {R D L w : ℝ} (hX : IsThin
   have h1 := hr.dist_eq_sub (u := L - R - 3 * D) (v := L) ⟨by linarith, by linarith⟩
     ⟨hr.nonneg, le_rfl⟩ (by linarith)
   rw [dist_comm] at h1; exact ⟨x, hx, by linarith [dist_triangle (r L) (r (L - R - 3 * D)) x]⟩
+
 private lemma IsMetricSegment.dist_proj_param_lt {r : ℝ → X} {L s u c : ℝ} {x : X}
     (hr : IsMetricSegment r L) (hs : s ∈ Set.Icc 0 L) (hu : u ∈ Set.Icc 0 L)
     (hproj : r u ∈ metricProj (r '' Set.Icc 0 L) x) (hx : dist x (r s) < c) : |u - s| < 2 * c := by
   have hdu := (mem_metricProj_iff.1 hproj).2.le.trans (infDist_le_dist_of_mem ⟨s, hs, rfl⟩)
   have ht := dist_triangle (r u) x (r s); rw [dist_comm (r u) x, hr.dist_eq hu hs] at ht; linarith
+
 private lemma side_len_ge_of_infDist {L₀ L₁ t₀ c : ℝ} {l b : ℝ → X} {p : X}
     (ht₀ : t₀ ∈ Set.Icc 0 L₀) (hb : IsMetricSegment b L₁)
     (hp : c ≤ Metric.infDist p (l '' Set.Icc 0 L₀))
@@ -242,6 +253,7 @@ private lemma metricProj_endpoint_subset_collars {R D L₀ L₁ : ℝ} (hX : IsT
   have ht1 := dist_triangle q (b w) (b L₁); rw [hb.dist_eq_sub hw ⟨hb.nonneg, le_rfl⟩ hw.2] at ht1
   have ht2 := dist_triangle (b 0) (b w) q
   rw [hd0, hb.dist_eq_sub ⟨le_rfl, hb.nonneg⟩ hw hw.1, dist_comm (b w)] at ht2; linarith
+
 private lemma metricProjImage_side_l_subset_collars {R D L₀ L₁ : ℝ} (hX : IsThinSpace R D X)
     {l b : ℝ → X} {p : X} (hl : IsMetricSegment l L₀) (hmax : ∀ x y : X, dist x y ≤ L₀)
     (hp : 10 * R ≤ Metric.infDist p (l '' Set.Icc 0 L₀)) (hb : IsMetricSegment b L₁)
@@ -261,6 +273,7 @@ private lemma metricProjImage_side_l_subset_collars {R D L₀ L₁ : ℝ} (hX : 
     (hX.metricProjImage_net_of_segment_interior hb hL₁_ge hl (Or.inl hb0.symm)
       hend ⟨t₀, ht₀, t, ⟨h.le, h'.le⟩, hy_p⟩)
   rw [hb1] at hdq; linarith [infDist_le_dist_of_mem (x := p) hq_m]
+
 private lemma metricProjImage_side_side_subset_collars {R D L₀ L₁ L₂ : ℝ} (hX : IsThinSpace R D X)
     {l γ₁ γ₂ : ℝ → X} {p : X} (hl : IsMetricSegment l L₀) (hmax : ∀ x y : X, dist x y ≤ L₀)
     (hp : 10 * R ≤ Metric.infDist p (l '' Set.Icc 0 L₀)) (hγ₁ : IsMetricSegment γ₁ L₁)
@@ -457,11 +470,14 @@ theorem IsThinSpace.dist_midpoint_midpoint_ge_of_maximal_triangle [TauCeti.IsGeo
 
 private noncomputable abbrev midSeg (b : ℝ → X) (L R : ℝ) : Set X :=
   b '' Set.Icc (L / 2 - 5 * R) (L / 2 + 5 * R)
+
 private abbrev HitsMid (b : ℝ → X) (L R : ℝ) (x : X) : Prop :=
   (metricProj (b '' Set.Icc 0 L) x ∩ midSeg b L R).Nonempty
+
 private abbrev IsMinLoop (R : ℝ) (b : Fin 3 → ℝ → X) (Lb : Fin 3 → ℝ) (T : ℝ) : Prop :=
   ∀ (S : ℝ) (ψ : ℝ → X), 0 ≤ S → LipschitzOnWith 1 ψ (Set.Icc 0 S) → ψ 0 = ψ S →
     (∀ i : Fin 3, ∃ u ∈ Set.Icc 0 S, HitsMid (b i) (Lb i) R (ψ u)) → T ≤ S
+
 private abbrev ThinTri (R : ℝ) (b : Fin 3 → ℝ → X) (Lb : Fin 3 → ℝ) : Prop :=
   (∀ i, IsMetricSegment (b i) (Lb i)) ∧ (∀ i, 200 * R ≤ Lb i) ∧
   (∀ i, b i (Lb i) = b (i + 1) 0) ∧
@@ -471,26 +487,33 @@ private abbrev ThinTri (R : ℝ) (b : Fin 3 → ℝ → X) (Lb : Fin 3 → ℝ) 
   (∀ i j : Fin 3, i ≠ j → Lb i / 2 + Lb j / 2 - 10 * R ≤ dist (b i (Lb i / 2)) (b j (Lb j / 2)))
 
 private lemma fin3_add2 (i : Fin 3) : i + 1 + 1 = i + 2 := by fin_cases i <;> rfl
+
 private lemma fin3_add3 (i : Fin 3) : i + 2 + 1 = i := by fin_cases i <;> rfl
+
 private lemma fin3_ne_succ (i : Fin 3) : i ≠ i + 1 := by fin_cases i <;> decide
+
 private lemma addCircle_coe_add_period {T : ℝ} (t : ℝ) :
     ((t + T : ℝ) : AddCircle T) = (t : AddCircle T) := by
   rw [QuotientAddGroup.mk_add, AddCircle.coe_period, add_zero]
+
 private lemma addCircle_exists_Ico {T : ℝ} (hT : 0 < T) (x : AddCircle T) :
     ∃ u ∈ Set.Ico 0 T, (u : AddCircle T) = x := by
   let _ : Fact (0 < T) := ⟨hT⟩
   exact ⟨_, by simpa using (AddCircle.equivIco T 0 x).2, AddCircle.coe_equivIco⟩
+
 private lemma addCircle_coe_injOn_Ico {T u v : ℝ} (hT : 0 < T) (hu : u ∈ Set.Ico 0 T)
     (hv : v ∈ Set.Ico 0 T) (h : (u : AddCircle T) = (v : AddCircle T)) : u = v := by
   let _ : Fact (0 < T) := ⟨hT⟩
   simpa [AddCircle.equivIco_coe_eq (p := T) (a := 0), zero_add, hu, hv] using
     congrArg (fun z ↦ (AddCircle.equivIco T 0 z : ℝ)) h
+
 private lemma IsMetricSegment.dist_shift_sub {f : ℝ → X} {a b : ℝ}
     (hf : IsMetricSegment (fun s ↦ f (a + s)) (b - a)) (u v : ℝ)
     (hu : u ∈ Set.Icc a b) (hv : v ∈ Set.Icc a b) (huv : u ≤ v) : dist (f u) (f v) = v - u := by
   simpa only [add_sub_cancel, sub_sub_sub_cancel_right] using
     hf.dist_eq_sub ⟨sub_nonneg.2 hu.1, sub_le_sub_right hu.2 a⟩
       ⟨sub_nonneg.2 hv.1, sub_le_sub_right hv.2 a⟩ (sub_le_sub_right huv a)
+
 private lemma continuousOn_glue {f₁ f₂ : ℝ → X} {a c d : ℝ} (hac : a ≤ c) (hcd : c ≤ d)
     (hf₁ : ContinuousOn f₁ (Set.Icc a c)) (hf₂ : ContinuousOn f₂ (Set.Icc c d))
     (hglue : f₁ c = f₂ c) :
@@ -499,6 +522,7 @@ private lemma continuousOn_glue {f₁ f₂ : ℝ → X} {a c d : ℝ} (hac : a �
   exact (hf₁.congr fun _ ht ↦ by simp [ht.2]).union_of_isClosed (hf₂.congr fun t ht ↦ by
     by_cases h : t ≤ c; · rw [le_antisymm h ht.1]; simp [hglue]
     simp [h]) isClosed_Icc isClosed_Icc
+
 private lemma ball_hit_middle {R D L : ℝ} (hX : IsThinSpace R D X) {b : ℝ → X} {y : X}
     (hb : IsMetricSegment b L) (hL : 200 * R ≤ L) (hy : dist y (b (L / 2)) < 2 * R + 4 * D) :
     HitsMid b L R y := by
@@ -506,6 +530,7 @@ private lemma ball_hit_middle {R D L : ℝ} (hX : IsThinSpace R D X) {b : ℝ �
   obtain ⟨_, hz⟩ := hb.nonempty_metricProj y; obtain ⟨u, hu, rfl⟩ := metricProj_subset _ _ hz
   have hlt := abs_lt.1 (hb.dist_proj_param_lt ⟨by linarith, by linarith⟩ hu hz hy)
   exact ⟨b u, hz, ⟨u, ⟨by linarith [hlt.1], by linarith [hlt.2]⟩, rfl⟩⟩
+
 private lemma dist_mid_lt_of_hit {R D L : ℝ} (hX : IsThinSpace R D X) {b : ℝ → X} {y : X}
     (hb : IsMetricSegment b L) (hL : 200 * R ≤ L) (hh : HitsMid b L R y) :
     dist y (b (L / 2)) < 5 * R + D := by
@@ -517,10 +542,12 @@ private lemma dist_mid_lt_of_hit {R D L : ℝ} (hX : IsThinSpace R D X) {b : ℝ
     rw [hb.dist_eq ⟨by linarith [hw.1], by linarith [hw.2]⟩ ⟨by linarith, by linarith⟩, abs_le]
     exact ⟨by linarith [hw.1], by linarith [hw.2]⟩
   linarith [dist_triangle y (b w) (b (L / 2))]
+
 private lemma lip1_dist_le {f : ℝ → X} {a b u v : ℝ} (hf : LipschitzOnWith 1 f (Set.Icc a b))
     (hu : u ∈ Set.Icc a b) (hv : v ∈ Set.Icc a b) (huv : u ≤ v) : dist (f u) (f v) ≤ v - u := by
   have h := hf.dist_le_mul u hu v hv
   rwa [NNReal.coe_one, one_mul, Real.dist_eq, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 huv)] at h
+
 private lemma lipschitzOnWith_one_glue {f₁ f₂ : ℝ → X} {a c d : ℝ}
     (hf₁ : LipschitzOnWith 1 f₁ (Set.Icc a c)) (hf₂ : LipschitzOnWith 1 f₂ (Set.Icc c d))
     (hglue : f₁ c = f₂ c) :
@@ -540,6 +567,7 @@ private lemma lipschitzOnWith_one_glue {f₁ f₂ : ℝ → X} {a c d : ℝ}
       linarith [dist_triangle (f₁ s) (f₁ c) (f₂ t), hglue.symm ▸ hb]
     simp only [hsc, not_le.2 htc, ↓reduceIte]
     exact lip1_dist_le hf₂ ⟨le_of_not_ge hsc, hs.2⟩ ⟨htc.le, ht.2⟩ hst
+
 private lemma addCircle_dist_eq_min {T u v : ℝ} (hT : 0 < T) (huv : u ≤ v) (hvu : v - u ≤ T) :
     dist (u : AddCircle T) (v : AddCircle T) = min (v - u) (T - (v - u)) := by
   rw [dist_eq_norm, norm_sub_rev, ← QuotientAddGroup.mk_sub]
@@ -552,12 +580,14 @@ private lemma addCircle_dist_eq_min {T u v : ℝ} (hT : 0 < T) (huv : u ≤ v) (
   rw [hcoe, (AddCircle.norm_coe_eq_abs_iff T hT.ne').2 (by
     rw [abs_of_pos hT, abs_of_nonpos (by linarith)]; linarith),
     abs_of_nonpos (by linarith), neg_sub, min_eq_right (by linarith)]
+
 private lemma addCircle_dist_le_abs {T u v : ℝ} (hT : 0 < T) :
     dist (u : AddCircle T) (v : AddCircle T) ≤ |u - v| := by
   rw [dist_eq_norm, ← QuotientAddGroup.mk_sub, AddCircle.norm_eq]
   have h0 := round_le (T⁻¹ * (u - v)) 0; rw [Int.cast_zero, sub_zero] at h0
   have hmul := mul_le_mul_of_nonneg_left h0 (abs_nonneg T)
   rwa [← abs_mul, ← abs_mul, mul_sub, mul_inv_cancel_left₀ hT.ne', mul_comm T (round _ : ℝ)] at hmul
+
 private lemma exists_minimal_admissible_loop [CompactSpace X] {R D : ℝ} (hX : IsThinSpace R D X)
     {b : Fin 3 → ℝ → X} {Lb : Fin 3 → ℝ} (htri : ThinTri R b Lb) :
     ∃ T : ℝ, 500 * R < T ∧ ∃ φ : AddCircle T → X,
@@ -735,6 +765,7 @@ private lemma exists_minimal_admissible_loop [CompactSpace X] {R D : ℝ} (hX : 
       hψ_var.symm ▸ (sInf_le (mem_image_of_mem _ hη'_adm)).trans hvar_η').trans_eq
       (ENNReal.toReal_ofReal hS)
   exact ⟨T, hT_gt, φ, hφ_lip, hmin, s, fun i ↦ by rw [hφ_Icc (s i) (hs_Icc i)]; exact hgs_hit i⟩
+
 private lemma shortcut_loop_length_ge {R T a b Lη : ℝ} {φ : AddCircle T → X} {η : ℝ → X}
     {b_seg : Fin 3 → ℝ → X} {Lb : Fin 3 → ℝ} (hT : 0 < T)
     (hφ_lip : ∀ x y : AddCircle T, dist (φ x) (φ y) ≤ dist x y) (hmin : IsMinLoop R b_seg Lb T)
@@ -778,6 +809,7 @@ private lemma shortcut_loop_length_ge {R T a b Lη : ℝ} {φ : AddCircle T → 
         (by rw [show b + -1 * (b - a) = a by ring]) fun i ↦
           let ⟨x, hx, hp⟩ := hhit i; hx.elim (fun h ↦ ⟨x, Or.inl h, hp⟩) fun ⟨t, ht, h⟩ ↦
             ⟨x, Or.inr ⟨b - t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, by ring_nf; exact h⟩, hp⟩]⟩
+
 private lemma isMetricSegment_of_addCircle_ge {T a b : ℝ} {φ : AddCircle T → X} (hT : 0 < T)
     (hφ_lip : ∀ x y : AddCircle T, dist (φ x) (φ y) ≤ dist x y) (hab : a ≤ b)
     (hge : b - a ≤ dist (φ (a : AddCircle T)) (φ (b : AddCircle T))) :
@@ -794,6 +826,7 @@ private lemma isMetricSegment_of_addCircle_ge {T a b : ℝ} {φ : AddCircle T �
     have h3 := hle t (b - a) ht.2; rw [add_sub_cancel] at h3
     linarith [hle s t hst, dist_triangle4 (φ (a : AddCircle T)) (φ ((a + s : ℝ) : AddCircle T))
       (φ ((a + t : ℝ) : AddCircle T)) (φ (b : AddCircle T))]⟩
+
 private lemma orient_minimal_loop {T : ℝ} {φ : AddCircle T → X} {s : Fin 3 → ℝ} (hT : 0 < T)
     (hdist_pos : ∀ i j : Fin 3, i ≠ j → 0 < dist (φ (s i : AddCircle T)) (φ (s j : AddCircle T))) :
     ∃ (e : AddCircle T ≃ᵢ AddCircle T) (t₁ t₂ : ℝ), 0 < t₁ ∧ t₁ < t₂ ∧ t₂ < T ∧
@@ -825,12 +858,16 @@ private lemma orient_minimal_loop {T : ℝ} {φ : AddCircle T → X} {s : Fin 3 
       sub_pos.2 (hu_Ico 1).2, by linarith, by linarith [hpos (i := 2) (by decide)], by simp [shift],
       by simp only [IsometryEquiv.trans_apply, IsometryEquiv.neg_apply, hneg, hu_eq],
       by simp only [IsometryEquiv.trans_apply, IsometryEquiv.neg_apply, hneg, hu_eq]⟩
+
 private noncomputable abbrev arcSeg {T : ℝ} (φ : AddCircle T → X) (t₁ t₂ : ℝ) (i : Fin 3) :
     ℝ → X := fun u ↦ φ ((![0, t₁, t₂] i + u : ℝ) : AddCircle T)
+
 private noncomputable abbrev arcLen (T t₁ t₂ : ℝ) (i : Fin 3) : ℝ := ![t₁, t₂, T] i - ![0, t₁, t₂] i
+
 private lemma fin3_tn_eq {T t₁ t₂ : ℝ} (i : Fin 3) :
     ((![t₁, t₂, T] i : ℝ) : AddCircle T) = ((![0, t₁, t₂] (i + 1) : ℝ) : AddCircle T) := by
   fin_cases i <;> simp [AddCircle.coe_period]
+
 private lemma fin3_sum_arc {T t₁ t₂ : ℝ} (i : Fin 3) :
     arcLen T t₁ t₂ i + arcLen T t₁ t₂ (i + 1) + arcLen T t₁ t₂ (i + 2) = T := by
   fin_cases i <;> dsimp [arcLen] <;> ring
@@ -958,6 +995,7 @@ private lemma minimal_loop_step1 [TauCeti.IsGeodesicSpace X] {R D T t₁ t₂ : 
           dist (b (i + 2) 0) (b i (Lb i / 2)) := by rw [dist_comm, hcyc (i + 1), fin3_add2]
       rw [h1, dist_comm (b (i + 1) (Lb (i + 1))), (hb (i + 1)).dist_midpoint_endpoints.2]
       linarith [hvsep i, le_min (hLb (i + 1)) (hLb (i + 2))]
+
 private lemma minimal_loop_step2 [TauCeti.IsGeodesicSpace X] {R D T t₁ t₂ : ℝ}
     (hX : IsThinSpace R D X) {b : Fin 3 → ℝ → X} {Lb w : Fin 3 → ℝ} (htri : ThinTri R b Lb)
     (hT : 500 * R < T) {φ : AddCircle T → X}
@@ -1083,6 +1121,7 @@ private lemma minimal_loop_step2 [TauCeti.IsGeodesicSpace X] {R D T t₁ t₂ : 
       ⟨by linarith [harc_gt i], le_rfl⟩ (by linarith)
     have ht := dist_triangle (Φ c) (Φ (c + 3 * R)) (Φ (a + u))
     rw [dist_comm (Φ c) (Φ (a + u)), dist_comm (Φ c) (Φ (c + 3 * R))] at ht; linarith
+
 private lemma minimal_loop_isometry [TauCeti.IsGeodesicSpace X] {R D T : ℝ}
     (hX : IsThinSpace R D X) {b : Fin 3 → ℝ → X} {Lb : Fin 3 → ℝ} (htri : ThinTri R b Lb)
     (hT : 500 * R < T) {φ₀ : AddCircle T → X}
@@ -1394,6 +1433,7 @@ theorem isGeodesicSpace_Icc {a b : ℝ} (hab : a ≤ b) : TauCeti.IsGeodesicSpac
         ⟨by nlinarith [hu.1, hu.2, x.2.1, y.2.1], by nlinarith [hu.1, hu.2, x.2.2, y.2.2]⟩
       rw [Subtype.dist_eq, Set.projIcc_of_mem hab (hm s hs), Set.projIcc_of_mem hab (hm t ht),
         Real.dist_eq, Subtype.dist_eq, Real.dist_eq, ← abs_mul, ← abs_neg]; congr 1; ring⟩⟩
+
 /-- Every closed interval `[a, b]` in `ℝ` is `(R, D)`-thin whenever `0 < D` and `20 * D ≤ R`. -/
 theorem isThinSpace_Icc {a b R D : ℝ} (hD : 0 < D) (h20 : 20 * D ≤ R) :
     IsThinSpace R D (Set.Icc a b) := by

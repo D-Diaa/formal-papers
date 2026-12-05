@@ -670,6 +670,7 @@ Heisenberg grids. -/
 theorem quadBasis0_def : quadBasis0 = (1, 0) := rfl
 
 @[simp, grind =] theorem quadBasis0_fst : quadBasis0.1 = 1 := rfl
+
 @[simp, grind =] theorem quadBasis0_snd : quadBasis0.2 = 0 := rfl
 
 /-- Second $\mathbb{R}$-basis vector $(i\sqrt{d}, 0) \in \mathbb{C} \times \mathbb{R}$ for
@@ -690,6 +691,7 @@ Heisenberg grids. -/
 theorem quadBasis2_def (d : ℕ) : quadBasis2 d = (0, Real.sqrt d) := rfl
 
 @[simp, grind =] theorem quadBasis2_fst (d : ℕ) : (quadBasis2 d).1 = 0 := rfl
+
 @[simp, grind =] theorem quadBasis2_snd (d : ℕ) : (quadBasis2 d).2 = Real.sqrt d := rfl
 
 /-- Exact integer arithmetic predicate deciding whether the grid point

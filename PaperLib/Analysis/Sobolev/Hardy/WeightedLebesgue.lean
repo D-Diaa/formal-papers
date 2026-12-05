@@ -135,6 +135,7 @@ private lemma eHardyOp_le_holder_power_theta {p θ : ℝ} (hp : 1 < p) (hθ0 : 0
         show -(1 / p) * (p / (p - 1)) = -(1 / (p - 1)) by field_simp [hp0.ne', hp1.ne']]]
   gcongr; simpa only [W, eHardyOp_def] using lintegral_Ioo_mul_setLIntegral_Ioo_rpow_neg_le
     ((aemeasurable_dualPowerWeightENNReal (p := p) hω).mono_measure hsub) ht0 hθ0 hθ1
+
 private lemma setLIntegral_Ioi_rpow_inner_le_theta {p q θ : ℝ} (hp : 1 < p) (hpq : p ≤ q)
     (hθ0 : 0 < θ) (hθ1 : θ < 1) {h ω : ℝ → ℝ≥0∞}
     (hh : AEMeasurable h (volume.restrict (Ioi 0))) (hB0 : hardyBradleyConst p q h ω ≠ 0)
@@ -183,6 +184,7 @@ private lemma setLIntegral_Ioi_rpow_inner_le_theta {p q θ : ℝ} (hp : 1 < p) (
   rw [ENNReal.mul_rpow_of_nonneg _ _ (div_pos hp0 hq0).le, ENNReal.mul_rpow_of_nonneg _ _
     (div_pos hp0 hq0).le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
     show ((1 - θ) * q) * (p / q) = (1 - θ) * p by field_simp [hq0.ne']]; ring
+
 private lemma lintegral_eHardyOp_rpow_mul_le_theta_main {p q θ : ℝ} (hp : 1 < p) (hpq : p ≤ q)
     (hθ0 : 0 < θ) (hθ1 : θ < 1) {h ω f : ℝ → ℝ≥0∞}
     (hh : AEMeasurable h (volume.restrict (Ioi 0))) (hω : AEMeasurable ω (volume.restrict (Ioi 0)))
@@ -274,6 +276,7 @@ private lemma setLIntegral_Ioo_add_left (a c d : ℝ) (g : ℝ → ℝ≥0∞) :
       fun _ ↦ ⟨x - a, ⟨by linarith, by linarith⟩, add_sub_cancel a x⟩⟩
   rw [← himg, ← (measurePreserving_add_left (volume : Measure ℝ) a).setLIntegral_comp_emb
     (measurableEmbedding_addLeft a) g (Ioo c d)]
+
 private lemma ae_add_left_Ioo {a b : ℝ} {P : ℝ → Prop}
     (hP : ∀ᵐ x ∂(volume.restrict (Ioo a b)), P x) :
     ∀ᵐ u ∂(volume.restrict (Ioo 0 (b - a))), P (a + u) :=
@@ -282,6 +285,7 @@ private lemma ae_add_left_Ioo {a b : ℝ} {P : ℝ → Prop}
     exact ⟨fun _ ↦ ⟨by linarith, by linarith⟩, fun _ ↦ ⟨by linarith, by linarith⟩⟩) ▸
       (measurePreserving_add_left (volume : Measure ℝ) a).restrict_preimage
         measurableSet_Ioo).quasiMeasurePreserving.ae hP
+
 private lemma setLIntegral_Ioo_ofReal_pos {u v : ℝ} (huv : u < v) {g : ℝ → ℝ}
     (hg : AEMeasurable g (volume.restrict (Ioo u v)))
     (hpos : ∀ᵐ x ∂(volume.restrict (Ioo u v)), 0 < g x) :
@@ -291,10 +295,12 @@ private lemma setLIntegral_Ioo_ofReal_pos {u v : ℝ} (huv : u < v) {g : ℝ →
     rw [← ae_restrict_eq_bot, ← eventually_false_iff_eq_bot]
     exact (h0.and hpos).mono fun _ ⟨hx0, hxpos⟩ ↦ (ENNReal.ofReal_pos.mpr hxpos).ne' hx0
   rw [Real.volume_Ioo, ENNReal.ofReal_eq_zero] at hvol0; linarith
+
 private lemma tendsto_add_sub_div_nat (a x : ℝ) :
     Tendsto (fun n : ℕ ↦ a + (x - a) / ((n : ℝ) + 2)) atTop (𝓝 a) := by
   simpa only [add_zero] using (tendsto_const_nhds (x := a)).add
     (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
+
 private lemma ennreal_ofReal_abs_le_lintegral_deriv {a b : ℝ} {φ : ℝ → ℝ}
     (hφ : IsLocallyAbsContOnIoo φ a b) {x : ℝ} (hx : x ∈ Ioo a b) :
     ENNReal.ofReal |φ x| ≤ ∫⁻ t in Ioo a x, ENNReal.ofReal |deriv φ t| := by

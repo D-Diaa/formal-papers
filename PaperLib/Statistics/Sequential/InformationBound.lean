@@ -75,6 +75,7 @@ theorem binaryKLDiv_one_sub (p q : ℝ) : binaryKLDiv (1 - p) (1 - q) = binaryKL
 private lemma mul_log_div_eq_sub {x y : ℝ} (hy : y ≠ 0) :
     x * Real.log (x / y) = x * Real.log x - x * Real.log y := by
   by_cases hx : x = 0 <;> [simp [hx]; (rw [Real.log_div hx hy]; ring)]
+
 private lemma binaryKLDiv_eq_neg_binEntropy_sub (p : ℝ) {q : ℝ} (hq0 : q ≠ 0) (hq1 : q ≠ 1) :
     binaryKLDiv p q = -Real.binEntropy p - p * Real.log q - (1 - p) * Real.log (1 - q) := by
   rw [binaryKLDiv, mul_log_div_eq_sub hq0, mul_log_div_eq_sub (sub_ne_zero.mpr (Ne.symm hq1)),
@@ -194,6 +195,7 @@ private lemma measureReal_compl_prob {Ω : Type*} [MeasurableSpace Ω] (ν : Mea
     [IsProbabilityMeasure ν] {E : Set Ω} (hE : MeasurableSet E) : ν.real Eᶜ = 1 - ν.real E := by
   linarith [show ν.real E + ν.real Eᶜ = 1 by
     rw [← measureReal_union disjoint_compl_right hE.compl, Set.union_compl_self, probReal_univ]]
+
 private lemma mul_klFun_div_le_setIntegral {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
     [IsFiniteMeasure ν] {g : Ω → ℝ} {S : Set Ω} (hS_pos : 0 < ν.real S)
     (hg_nn : ∀ᵐ ω ∂ν, 0 ≤ g ω) (hg_int : Integrable g ν)
@@ -269,6 +271,7 @@ private lemma prefixFiltration_succ_eq_sup {Ω 𝓧 : Type*} [MeasurableSpace Ω
       (le_iSup₂_of_le n (Nat.lt_succ_self n) le_rfl))
   exact (Nat.lt_succ_iff_lt_or_eq.mp hk).elim
     (fun hlt ↦ le_sup_of_le_left (le_iSup₂_of_le k hlt le_rfl)) (fun h ↦ h ▸ le_sup_right)
+
 private lemma trim_sup_eq_of_inter_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ ν : Measure Ω}
     {m₁ m₂ : MeasurableSpace Ω} (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ) (hfin : μ Set.univ ≠ ⊤)
     (hinter : ∀ A B : Set Ω, MeasurableSet[m₁] A → MeasurableSet[m₂] B →
@@ -297,6 +300,7 @@ private lemma trim_sup_eq_of_inter_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {�
   · rw [trim_measurableSet_eq hm (@MeasurableSet.univ _ (m₁ ⊔ m₂)),
       trim_measurableSet_eq hm (@MeasurableSet.univ _ (m₁ ⊔ m₂)), ← Set.univ_inter Set.univ]
     exact hinter Set.univ Set.univ (@MeasurableSet.univ _ m₁) (@MeasurableSet.univ _ m₂)
+
 private lemma trim_iSup_filtration_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ ν : Measure Ω}
     [IsFiniteMeasure μ] (ℱ : Filtration ℕ mΩ)
     (heq : ∀ n : ℕ, μ.trim (ℱ.le n) = ν.trim (ℱ.le n)) :
@@ -317,6 +321,7 @@ private lemma trim_iSup_filtration_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {�
       trim_measurableSet_eq hm (@MeasurableSet.univ _ (⨆ k, ℱ k)),
       ← trim_measurableSet_eq (ℱ.le 0) (@MeasurableSet.univ _ (ℱ 0)),
       ← trim_measurableSet_eq (ℱ.le 0) (@MeasurableSet.univ _ (ℱ 0)), heq 0]
+
 private lemma setIntegral_stoppedValue_min_const {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℕ mΩ} {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) (N : ℕ)
     {Q : Measure Ω} {u : ℕ → Ω → ℝ} (hu : Integrable (stoppedValue u (fun ω ↦ min (τ ω) N)) Q)
@@ -345,6 +350,7 @@ private lemma setIntegral_stoppedValue_min_const {Ω : Type*} [mΩ : MeasurableS
     (fun _ _ ↦ hu.integrableOn)]
   refine Finset.sum_congr rfl fun k _ ↦ setIntegral_congr_fun (hHk_amb k) fun ω hω ↦ ?_
   change u (τN ω).untopA ω = u k ω; rw [hω.2]; rfl
+
 private lemma stopped_trunc_limits {Ω : Type*} [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℕ mΩ}
     {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) {D : Set Ω}
     (hD : MeasurableSet[hτ.measurableSpace] D) :
@@ -401,14 +407,18 @@ section ProdRNDerivAlgebra
 variable {Ω 𝓧 : Type*} [MeasurableSpace 𝓧]
 private noncomputable def prodRNDeriv (μ₀ μ₁ : Measure 𝓧) (X : ℕ → Ω → 𝓧) (n : ℕ) (ω : Ω) : ℝ :=
   ∏ k ∈ Finset.range n, (μ₀.rnDeriv μ₁ (X k ω)).toReal
+
 private lemma prodRNDeriv_zero (μ₀ μ₁ : Measure 𝓧) (X : ℕ → Ω → 𝓧) (ω : Ω) :
     prodRNDeriv μ₀ μ₁ X 0 ω = 1 := by simp [prodRNDeriv]
+
 private lemma prodRNDeriv_succ (μ₀ μ₁ : Measure 𝓧) (X : ℕ → Ω → 𝓧) (n : ℕ) (ω : Ω) :
     prodRNDeriv μ₀ μ₁ X (n + 1) ω =
       prodRNDeriv μ₀ μ₁ X n ω * (μ₀.rnDeriv μ₁ (X n ω)).toReal :=
   Finset.prod_range_succ (fun k ↦ (μ₀.rnDeriv μ₁ (X k ω)).toReal) n
+
 private lemma prodRNDeriv_nonneg (μ₀ μ₁ : Measure 𝓧) (X : ℕ → Ω → 𝓧) (n : ℕ) (ω : Ω) :
     0 ≤ prodRNDeriv μ₀ μ₁ X n ω := Finset.prod_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
+
 private lemma prodRNDeriv_mul_log_eq (μ₀ μ₁ : Measure 𝓧) (X : ℕ → Ω → 𝓧) (n : ℕ) (ω : Ω) :
     prodRNDeriv μ₀ μ₁ X n ω * Real.log (prodRNDeriv μ₀ μ₁ X n ω) =
       prodRNDeriv μ₀ μ₁ X n ω * partialSumProcess (fun j ω' ↦ llr μ₀ μ₁ (X j ω')) n ω := by
@@ -508,6 +518,7 @@ private lemma withDensity_prodRNDeriv_trim_eq (h_ac : μ₀ ≪ μ₁) (hX : ∀
       prefixFiltration_succ_eq_sup X hX n ▸ hS
     rw [trim_measurableSet_eq (ℱ.le (n + 1)) hS, trim_measurableSet_eq (ℱ.le (n + 1)) hS,
       ← trim_measurableSet_eq hm_sup hS', hsup, trim_measurableSet_eq hm_sup hS']
+
 private lemma integrable_and_setIntegral_mul_prodRNDeriv (h_ac : μ₀ ≪ μ₁)
     (hX : ∀ k, Measurable (X k)) (hindep₀ : iIndepFun X P₀) (hmap₀ : ∀ k, P₀.map (X k) = μ₀)
     (hindep₁ : iIndepFun X P₁) (hmap₁ : ∀ k, P₁.map (X k) = μ₁) {n : ℕ} {h : Ω → ℝ}
@@ -541,6 +552,7 @@ private lemma integrable_and_setIntegral_mul_prodRNDeriv (h_ac : μ₀ ≪ μ₁
       F.indicator (fun ω ↦ prodRNDeriv μ₀ μ₁ X n ω * h ω) := by
     ext ω; by_cases hω : ω ∈ F <;> simp [hω]
   rwa [hlhs, integral_indicator hF_amb, integral_indicator hF_amb] at h_ind
+
 private lemma bounded_wald_hoeffding_step (h_ac : μ₀ ≪ μ₁) (h_int : Integrable (llr μ₀ μ₁) μ₀)
     (hX : ∀ k, Measurable (X k)) (hindep₀ : iIndepFun X P₀) (hmap₀ : ∀ k, P₀.map (X k) = μ₀)
     (hindep₁ : iIndepFun X P₁) (hmap₁ : ∀ k, P₁.map (X k) = μ₁) {τ : Ω → WithTop ℕ}
@@ -873,12 +885,14 @@ end WaldHoeffdingTheorems
 section NontrivialWitness
 private noncomputable def boolMixMeasure (p : ℝ) : Measure Bool :=
   ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false
+
 private lemma isProbabilityMeasure_boolMixMeasure {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     IsProbabilityMeasure (boolMixMeasure p) := by
   refine ⟨?_⟩
   simp only [boolMixMeasure, add_apply, smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
     Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add hp0 (sub_nonneg.mpr hp1), add_sub_cancel, ENNReal.ofReal_one]
+
 private lemma boolMixMeasure_real_true {p : ℝ} (hp0 : 0 ≤ p) :
     (boolMixMeasure p).real {true} = p := by
   simp only [measureReal_def, boolMixMeasure, add_apply, smul_apply,

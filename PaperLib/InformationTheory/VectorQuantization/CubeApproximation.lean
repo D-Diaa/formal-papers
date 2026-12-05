@@ -49,18 +49,22 @@ section CubePartitions
 
 /-- The closed symmetric hypercube `[-R, R]^d` in `EuclideanSpace ℝ (Fin d)`. -/
 def symmBox (d : ℕ) (R : ℝ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, x i ∈ Set.Icc (-R) R}
+
 /-- Definitional expansion of `InformationTheory.symmBox`. -/
 theorem symmBox_def (d : ℕ) (R : ℝ) :
     symmBox d R = {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Icc (-R) R} := rfl
+
 @[simp, grind =] theorem mem_symmBox_iff {d : ℕ} {R : ℝ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ symmBox d R ↔ ∀ i, x i ∈ Set.Icc (-R) R := Iff.rfl
 
 /-- Half-open hypercube `∏ i, [x0 i, x0 i + L)` with origin `x0` and side `L`. -/
 def box {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {ξ | ∀ i, ξ i ∈ Set.Ico (x0 i) (x0 i + L)}
+
 /-- Definitional expansion of `InformationTheory.box`. -/
 theorem box_def {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) :
     box x0 L = {ξ | ∀ i, ξ i ∈ Set.Ico (x0 i) (x0 i + L)} := rfl
+
 @[simp, grind =] theorem mem_box_iff {d : ℕ} {x0 : EuclideanSpace ℝ (Fin d)} {L : ℝ}
     {ξ : EuclideanSpace ℝ (Fin d)} :
     ξ ∈ box x0 L ↔ ∀ i, ξ i ∈ Set.Ico (x0 i) (x0 i + L) := Iff.rfl
@@ -68,9 +72,11 @@ theorem box_def {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) :
 /-- Closed hypercube `∏ i, [x0 i, x0 i + L]` with origin `x0` and side `L`. -/
 def boxClosed {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {ξ | ∀ i, ξ i ∈ Set.Icc (x0 i) (x0 i + L)}
+
 /-- Definitional expansion of `InformationTheory.boxClosed`. -/
 theorem boxClosed_def {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) :
     boxClosed x0 L = {ξ | ∀ i, ξ i ∈ Set.Icc (x0 i) (x0 i + L)} := rfl
+
 @[simp, grind =] theorem mem_boxClosed_iff {d : ℕ} {x0 : EuclideanSpace ℝ (Fin d)} {L : ℝ}
     {ξ : EuclideanSpace ℝ (Fin d)} :
     ξ ∈ boxClosed x0 L ↔ ∀ i, ξ i ∈ Set.Icc (x0 i) (x0 i + L) := Iff.rfl
@@ -86,10 +92,12 @@ def boxCell {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ) (j :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {ξ | ∀ i, ξ i ∈ Set.Ico
     (x0 i + ((j i : ℕ) : ℝ) * (L / k)) (x0 i + (((j i : ℕ) + 1 : ℕ) : ℝ) * (L / k))}
+
 /-- Definitional expansion of `InformationTheory.boxCell`. -/
 theorem boxCell_def {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ)
     (j : Fin d → Fin k) : boxCell x0 L k j = {ξ | ∀ i, ξ i ∈ Set.Ico
       (x0 i + ((j i : ℕ) : ℝ) * (L / k)) (x0 i + (((j i : ℕ) + 1 : ℕ) : ℝ) * (L / k))} := rfl
+
 @[simp, grind =] theorem mem_boxCell_iff {d : ℕ} {x0 : EuclideanSpace ℝ (Fin d)} {L : ℝ} {k : ℕ}
     {j : Fin d → Fin k} {ξ : EuclideanSpace ℝ (Fin d)} : ξ ∈ boxCell x0 L k j ↔ ∀ i, ξ i ∈
       Set.Ico (x0 i + ((j i : ℕ) : ℝ) * (L / k))
@@ -99,6 +107,7 @@ private def boxCellIoo {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k 
     (j : Fin d → Fin k) : Set (EuclideanSpace ℝ (Fin d)) :=
   {ξ | ∀ i, ξ i ∈ Set.Ioo
     (x0 i + ((j i : ℕ) : ℝ) * (L / k)) (x0 i + (((j i : ℕ) + 1 : ℕ) : ℝ) * (L / k))}
+
 private lemma mem_boxCellIoo_iff {d : ℕ} {x0 : EuclideanSpace ℝ (Fin d)} {L : ℝ} {k : ℕ}
     {j : Fin d → Fin k} {ξ : EuclideanSpace ℝ (Fin d)} : ξ ∈ boxCellIoo x0 L k j ↔ ∀ i, ξ i ∈
       Set.Ioo (x0 i + ((j i : ℕ) : ℝ) * (L / k))
@@ -149,8 +158,10 @@ theorem convex_boxClosed {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) :
 
 theorem measurableSet_boxClosed {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) :
     MeasurableSet (boxClosed x0 L) := measurableSet_piBox _ fun _ ↦ measurableSet_Icc
+
 theorem measurableSet_box {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) :
     MeasurableSet (box x0 L) := measurableSet_piBox _ fun _ ↦ measurableSet_Ico
+
 theorem measurableSet_boxCell {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ)
     (j : Fin d → Fin k) : MeasurableSet (boxCell x0 L k j) :=
   measurableSet_piBox _ fun _ ↦ measurableSet_Ico
@@ -220,20 +231,25 @@ private lemma volume_piBox_eq {d : ℕ} (I : Fin d → Set ℝ) (hI : ∀ i, Mea
 theorem volume_box {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 ≤ L) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (box x0 L) = ENNReal.ofReal (L ^ d) :=
   volume_piBox_eq _ (fun _ ↦ measurableSet_Ico) hL fun _ ↦ by simp [Real.volume_Ico]
+
 theorem volume_boxClosed {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 ≤ L) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (boxClosed x0 L) = ENNReal.ofReal (L ^ d) :=
   volume_piBox_eq _ (fun _ ↦ measurableSet_Icc) hL fun _ ↦ by simp [Real.volume_Icc]
+
 theorem volume_symmBox (d : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))) (symmBox d R) = ENNReal.ofReal ((2 * R) ^ d) := by
   rw [symmBox_eq_boxClosed]; exact volume_boxClosed _ (by positivity)
+
 theorem volume_boxCell {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 ≤ L) (k : ℕ)
     (j : Fin d → Fin k) : (volume : Measure (EuclideanSpace ℝ (Fin d))) (boxCell x0 L k j) =
       ENNReal.ofReal ((L / k) ^ d) :=
   volume_piBox_eq _ (fun _ ↦ measurableSet_Ico) (div_nonneg hL (Nat.cast_nonneg k)) fun _ ↦ by
     rw [Real.volume_Ico]; congr 1; push_cast; ring
+
 theorem volume_real_box {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 ≤ L) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))).real (box x0 L) = L ^ d := by
   rw [measureReal_def, volume_box x0 hL, ENNReal.toReal_ofReal (pow_nonneg hL d)]
+
 theorem volume_real_boxCell {d : ℕ} (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 ≤ L)
     (k : ℕ) (j : Fin d → Fin k) :
     (volume : Measure (EuclideanSpace ℝ (Fin d))).real (boxCell x0 L k j) = (L / k) ^ d := by
@@ -270,6 +286,7 @@ def cubeAverage {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ) (x0 : Euclide
     (L : ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin d) → ℝ :=
   fun ξ ↦ ∑ j : Fin d → Fin k,
     (boxCell x0 L k j).indicator (fun _ ↦ ((L / k) ^ d)⁻¹ * ∫ y in boxCell x0 L k j, h y) ξ
+
 /-- Definitional expansion of `InformationTheory.cubeAverage`. -/
 theorem cubeAverage_def {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ) (ξ : EuclideanSpace ℝ (Fin d)) :
@@ -329,11 +346,13 @@ theorem cubeAverage_eq_of_mem_boxCell {d : ℕ} (h : EuclideanSpace ℝ (Fin d) 
   (Finset.sum_eq_single j (fun j' _ hj' ↦ by simp [Set.disjoint_left.mp
     (pairwiseDisjoint_boxCell x0 L k (Set.mem_univ j) (Set.mem_univ j') hj'.symm) hξ])
     (fun hj ↦ absurd (Finset.mem_univ j) hj)).trans (by simp [hξ])
+
 theorem cubeAverage_eq_zero_of_notMem_box {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 < L) {k : ℕ} (hk : 1 ≤ k)
     {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ξ ∉ box x0 L) : cubeAverage h x0 L k ξ = 0 :=
   Finset.sum_eq_zero fun j _ ↦ by
     simp [show ξ ∉ boxCell x0 L k j from fun hm ↦ hξ (boxCell_subset_box x0 hL.le hk j hm)]
+
 theorem cubeAverage_nonneg {d : ℕ} {h : EuclideanSpace ℝ (Fin d) → ℝ} (hh : ∀ x, 0 ≤ h x)
     (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ) (ξ : EuclideanSpace ℝ (Fin d)) :
     0 ≤ cubeAverage h x0 L k ξ := by
@@ -350,6 +369,7 @@ theorem cubeAverage_nonneg {d : ℕ} {h : EuclideanSpace ℝ (Fin d) → ℝ} (h
         have hη : L / k < 0 := div_neg_of_neg_of_pos (lt_of_not_ge hL) hk_pos
         simp [show ξ ∉ boxCell x0 L k j from fun hm ↦ by
           have h0 := hm ⟨0, hd⟩; push_cast at h0; nlinarith [h0.1, h0.2]]
+
 theorem cubeAverage_sub {d : ℕ} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
     (x0 : EuclideanSpace ℝ (Fin d)) {L : ℝ} (hL : 0 ≤ L) {k : ℕ} (hk : 1 ≤ k)
     (hf : IntegrableOn f (box x0 L) volume) (hg : IntegrableOn g (box x0 L) volume) :
@@ -359,10 +379,12 @@ theorem cubeAverage_sub {d : ℕ} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
   have hsub := boxCell_subset_box x0 hL hk j
   rw [integral_sub (hf.mono_set hsub) (hg.mono_set hsub), mul_sub]
   by_cases hξ : ξ ∈ boxCell x0 L k j <;> simp [hξ]
+
 theorem measurable_cubeAverage {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ) : Measurable (cubeAverage h x0 L k) :=
   Finset.measurable_sum Finset.univ fun j _ ↦
     measurable_const.indicator (measurableSet_boxCell x0 L k j)
+
 theorem integrable_cubeAverage {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (x0 : EuclideanSpace ℝ (Fin d)) (L : ℝ) (k : ℕ) :
     Integrable (cubeAverage h x0 L k) volume := integrable_sum_indicator_boxCell x0 L k _

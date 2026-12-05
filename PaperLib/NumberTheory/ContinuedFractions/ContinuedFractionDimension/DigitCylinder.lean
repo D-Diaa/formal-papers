@@ -1025,6 +1025,7 @@ theorem cfDigit_mono_of_mem_nondecDigitSet {x : ℝ} (hx : x ∈ nondecDigitSet)
   | succ k ih => exact (ih (by omega)).trans (hx.2 (m + k) (by omega))
 
 private abbrev NondecWord (m : ℕ) := {w : Fin m → ℕ // (∀ i, 1 ≤ w i) ∧ Monotone w}
+
 private abbrev NondecTwoWord (k : ℕ) := {b : Fin k → ℕ // (∀ i, 2 ≤ b i) ∧ Monotone b}
 
 private def wordExt {m : ℕ} (w : NondecWord m) (k : ℕ) : ℕ :=

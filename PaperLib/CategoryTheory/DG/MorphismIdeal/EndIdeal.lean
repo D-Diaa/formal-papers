@@ -43,6 +43,7 @@ private lemma lof_apply_mem_iff (I : DGMorphismIdeal R C) (X : C) {p n : ℤ} (f
   by_cases h : p = n
   · subst h; simp
   · rw [lof_eq_of, DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]; simp [h]
+
 private lemma decompose_dgEnd_eq_lof (X : C) (x : DGEnd R X) (p : ℤ) :
     (DirectSum.decompose (DGEnd.grading R X) x p : DGEnd R X) =
       lof R ℤ (fun k ↦ DGHom R k X X) p (x p) := by
@@ -59,6 +60,7 @@ private lemma decompose_dgEnd_eq_lof (X : C) (x : DGEnd R X) (p : ℤ) :
     · have happ : (lof R ℤ (fun k ↦ DGHom R k X X) q f) p = 0 := by
         rw [lof_eq_of]; exact DirectSum.of_eq_of_ne _ _ _ h
       rw [DirectSum.decompose_of_mem_ne _ hmem (Ne.symm h), happ, map_zero]
+
 /-- The **endomorphism corner ideal** `I.endIdeal X : TwoSidedIdeal (DGEnd R X)` of `I` at `X`. -/
 noncomputable def endIdeal (I : DGMorphismIdeal R C) (X : C) : TwoSidedIdeal (DGEnd R X) :=
   TwoSidedIdeal.mk' {x : DGEnd R X | ∀ n : ℤ, x n ∈ I.hom X X n} (fun _ ↦ by simp)
@@ -96,14 +98,17 @@ noncomputable def endIdeal (I : DGMorphismIdeal R C) (X : C) : TwoSidedIdeal (DG
         refine sum_mem fun q _ ↦ ?_
         rw [DGEnd.lof_mul_lof (a q) f rfl, I.lof_apply_mem_iff X]; rintro rfl; rw [Units.smul_def]
         exact (I.hom X X (p + q)).toAddSubgroup.zsmul_mem (I.dgComp_mem_left f rfl (ha q)) _)
+
 /-- Membership in `I.endIdeal X` holds iff every homogeneous component lies in `I.hom X X n`. -/
 @[grind =] theorem mem_endIdeal_iff (I : DGMorphismIdeal R C) (X : C) {x : DGEnd R X} :
     x ∈ I.endIdeal X ↔ ∀ n : ℤ, x n ∈ I.hom X X n := TwoSidedIdeal.mem_mk' _ _ _ _ _ _ _
+
 /-- A homogeneous summand `lof p f` belongs to `I.endIdeal X` iff `f ∈ I.hom X X p`. -/
 @[grind =] theorem lof_mem_endIdeal_iff (I : DGMorphismIdeal R C) (X : C) {p : ℤ}
     (f : DGHom R p X X) : lof R ℤ (fun k ↦ DGHom R k X X) p f ∈ I.endIdeal X ↔ f ∈ I.hom X X p := by
   rw [mem_endIdeal_iff]; refine ⟨fun h ↦ by simpa using h p, fun hf n ↦ ?_⟩
   rw [I.lof_apply_mem_iff X]; rintro rfl; exact hf
+
 /-- `I.endIdeal X` is a differential graded two-sided ideal of `DGEnd R X`. -/
 instance isDGIdeal_endIdeal (I : DGMorphismIdeal R C) (X : C) :
     IsDGIdeal (DGEnd.grading R X) (DGEnd.differential R X) (I.endIdeal X) where
@@ -142,6 +147,7 @@ private lemma decompose_d_apply (hA : IsDGAlgebra 𝒜 d) (a : A) (p : ℤ) :
     rw [ha0, Submodule.coe_zero, map_zero]; refine Finset.sum_eq_zero fun q hq ↦ ?_
     have hqp : q ≠ p := fun h_eq ↦ hp (h_eq ▸ hq)
     exact DirectSum.decompose_of_mem_ne 𝒜 (hA.map_mem (DirectSum.decompose 𝒜 a q).2) (by omega)
+
 /-- Differential graded morphism ideal on `DGSingleObj hA` associated to `J : TwoSidedIdeal A`. -/
 noncomputable def ofDGIdeal (hA : IsDGAlgebra 𝒜 d) (J : TwoSidedIdeal A) [hJ : IsDGIdeal 𝒜 d J] :
     DGMorphismIdeal R (DGSingleObj hA) where
@@ -164,23 +170,28 @@ noncomputable def ofDGIdeal (hA : IsDGAlgebra 𝒜 d) (J : TwoSidedIdeal A) [hJ 
     rw [dgHomEquiv_dgComp, Units.smul_def]
     exact J.asIdeal.toAddSubgroup.zsmul_mem
       (TwoSidedIdeal.mem_asIdeal.mpr (J.mul_mem_left _ _ (TwoSidedIdeal.mem_asIdeal.mp hf))) _
+
 /-- Membership in `ofDGIdeal hA J` holds iff the image under `dgHomEquiv` lies in `J`. -/
 @[simp, grind =] theorem mem_ofDGIdeal_hom (hA : IsDGAlgebra 𝒜 d) (J : TwoSidedIdeal A)
     [IsDGIdeal 𝒜 d J] {X Y : DGSingleObj hA} {n : ℤ} {f : DGHom R n X Y} :
     f ∈ (ofDGIdeal hA J).hom X Y n ↔ (dgHomEquiv X Y n f : A) ∈ J := TwoSidedIdeal.mem_asIdeal
+
 /-- Differential graded two-sided ideal of `A` transported from `I.endIdeal (star hA)`. -/
 noncomputable def toDGIdeal (hA : IsDGAlgebra 𝒜 d) (I : DGMorphismIdeal R (DGSingleObj hA)) :
     TwoSidedIdeal A := (I.endIdeal (star hA)).comap (dgEndAlgEquiv hA).symm.toAlgHom.toRingHom
+
 /-- Membership in `toDGIdeal hA I` holds iff `(dgEndAlgEquiv hA).symm a ∈ I.endIdeal (star hA)`. -/
 @[simp, grind =] theorem mem_toDGIdeal_iff (hA : IsDGAlgebra 𝒜 d)
     (I : DGMorphismIdeal R (DGSingleObj hA)) {a : A} :
     a ∈ toDGIdeal hA I ↔ (dgEndAlgEquiv hA).symm a ∈ I.endIdeal (star hA) :=
   TwoSidedIdeal.mem_comap _
+
 private lemma dgEndAlgEquiv_symm_eq_lof (hA : IsDGAlgebra 𝒜 d) (n : ℤ) (x : 𝒜 n) :
     (dgEndAlgEquiv hA).symm (x : A) = lof R ℤ (fun k ↦ DGHom R k (star hA) (star hA)) n
       ((dgHomEquiv (star hA) (star hA) n).symm x) :=
   (dgEndAlgEquiv hA).injective <| by
     rw [AlgEquiv.apply_symm_apply, dgEndAlgEquiv_lof, LinearEquiv.apply_symm_apply]
+
 /-- `toDGIdeal hA I` is a differential graded two-sided ideal of `(A, 𝒜, d)`. -/
 instance isDGIdeal_toDGIdeal (hA : IsDGAlgebra 𝒜 d) (I : DGMorphismIdeal R (DGSingleObj hA)) :
     IsDGIdeal 𝒜 d (toDGIdeal hA I) where
@@ -213,6 +224,7 @@ instance isDGIdeal_toDGIdeal (hA : IsDGAlgebra 𝒜 d) (I : DGMorphismIdeal R (D
       (dgEndAlgEquiv hA).injective <| by
         rw [AlgEquiv.apply_symm_apply, dgEndAlgEquiv_differential, AlgEquiv.apply_symm_apply]
     rw [hcomm]; exact (I.isDGIdeal_endIdeal (star hA)).map_mem ha
+
 /-- A morphism `f` lies in `I.hom X Y n` iff `dgHomEquiv X Y n f` lies in `toDGIdeal`. -/
 theorem dgHomEquiv_mem_toDGIdeal_iff (hA : IsDGAlgebra 𝒜 d)
     (I : DGMorphismIdeal R (DGSingleObj hA)) {X Y : DGSingleObj hA} {n : ℤ} {f : DGHom R n X Y} :
@@ -221,6 +233,7 @@ theorem dgHomEquiv_mem_toDGIdeal_iff (hA : IsDGAlgebra 𝒜 d)
   obtain rfl : Y = star hA := Subsingleton.elim _ _
   rw [mem_toDGIdeal_iff, dgEndAlgEquiv_symm_eq_lof hA n (dgHomEquiv (star hA) (star hA) n f),
     LinearEquiv.symm_apply_apply, I.lof_mem_endIdeal_iff]
+
 /-- Order isomorphism between differential graded morphism ideals of `DGSingleObj hA` and
 differential graded two-sided ideals of `A`. -/
 noncomputable def dgMorphismIdealOrderIso (hA : IsDGAlgebra 𝒜 d) :
@@ -246,15 +259,18 @@ noncomputable def dgMorphismIdealOrderIso (hA : IsDGAlgebra 𝒜 d) :
     · rw [← dgHomEquiv_mem_toDGIdeal_iff hA] at hf ⊢; exact h hf
     · rw [mem_toDGIdeal_iff, DGMorphismIdeal.mem_endIdeal_iff] at ha ⊢
       exact fun n ↦ h (star hA) (star hA) n (ha n)
+
 /-- Underlying two-sided ideal of `dgMorphismIdealOrderIso hA I` is `toDGIdeal hA I`. -/
 @[simp, grind =] theorem dgMorphismIdealOrderIso_apply_coe (hA : IsDGAlgebra 𝒜 d)
     (I : DGMorphismIdeal R (DGSingleObj hA)) :
     ((dgMorphismIdealOrderIso hA I : {J : TwoSidedIdeal A // IsDGIdeal 𝒜 d J}) :
       TwoSidedIdeal A) = toDGIdeal hA I := rfl
+
 /-- Inverse of `dgMorphismIdealOrderIso hA` sends `J` to `ofDGIdeal hA J.1`. -/
 @[simp, grind =] theorem dgMorphismIdealOrderIso_symm_apply (hA : IsDGAlgebra 𝒜 d)
     (J : {J : TwoSidedIdeal A // IsDGIdeal 𝒜 d J}) :
     (dgMorphismIdealOrderIso hA).symm J = @ofDGIdeal R A _ _ _ 𝒜 _ d hA J.1 J.2 := rfl
+
 /-- Under `dgMorphismIdealOrderIso hA`, acyclicity of differential graded morphism ideals matches
 `IsDGIdeal.IsAcyclic d` on differential graded two-sided ideals of `A`. -/
 theorem isAcyclic_dgMorphismIdealOrderIso_symm_iff (hA : IsDGAlgebra 𝒜 d)

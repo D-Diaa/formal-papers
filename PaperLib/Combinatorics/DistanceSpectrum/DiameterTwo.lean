@@ -78,16 +78,20 @@ theorem Iso.reindex_lapMatrix {W : Type*} [Fintype W] [DecidableEq W]
 /-- The real combinatorial Laplacian spectrum multiset of `G`. -/
 @[expose] noncomputable def lapSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] : Multiset ℝ :=
   ((G.lapMatrix ℝ).charpoly).roots
+
 theorem lapSpectrum_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.lapSpectrum = ((G.lapMatrix ℝ).charpoly).roots := rfl
+
 /-- `G.lapSpectrum` equals the multiset of sorted Hermitian eigenvalues of `G.lapMatrix ℝ`. -/
 theorem lapSpectrum_eq_map_univ_eigenvalues₀ (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.lapSpectrum = Multiset.map (G.isHermitian_lapMatrix ℝ).eigenvalues₀ Finset.univ.val :=
   (G.isHermitian_lapMatrix ℝ).roots_charpoly_eq_eigenvalues₀
+
 @[simp] theorem card_lapSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.lapSpectrum.card = Fintype.card V := by
   rw [G.lapSpectrum_eq_map_univ_eigenvalues₀, Multiset.card_map, Finset.card_val, Finset.card_univ,
     Fintype.card_fin]
+
 /-- Isomorphic finite simple graphs have equal real combinatorial Laplacian spectra. -/
 theorem Iso.lapSpectrum_eq {W : Type*} [Fintype W] [DecidableEq W]
     {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
@@ -98,17 +102,21 @@ theorem Iso.lapSpectrum_eq {W : Type*} [Fintype W] [DecidableEq W]
 @[expose] noncomputable def signlessLapSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] :
     Multiset ℝ :=
   ((G.signlessLapMatrix ℝ).charpoly).roots
+
 theorem signlessLapSpectrum_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.signlessLapSpectrum = ((G.signlessLapMatrix ℝ).charpoly).roots := rfl
+
 /-- `G.signlessLapSpectrum` equals the multiset of sorted eigenvalues of `G.signlessLapMatrix ℝ`. -/
 theorem signlessLapSpectrum_eq_map_univ_eigenvalues₀ (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.signlessLapSpectrum =
       Multiset.map (G.isHermitian_signlessLapMatrix ℝ).eigenvalues₀ Finset.univ.val :=
   (G.isHermitian_signlessLapMatrix ℝ).roots_charpoly_eq_eigenvalues₀
+
 @[simp] theorem card_signlessLapSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.signlessLapSpectrum.card = Fintype.card V := by
   rw [G.signlessLapSpectrum_eq_map_univ_eigenvalues₀, Multiset.card_map, Finset.card_val,
     Finset.card_univ, Fintype.card_fin]
+
 /-- Isomorphic finite simple graphs have equal real signless Laplacian spectra. -/
 theorem Iso.signlessLapSpectrum_eq {W : Type*} [Fintype W] [DecidableEq W] {G : SimpleGraph V}
     {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
@@ -119,16 +127,20 @@ theorem Iso.signlessLapSpectrum_eq {W : Type*} [Fintype W] [DecidableEq W] {G : 
 /-- The real distance Laplacian spectrum multiset of `G`. -/
 @[expose] noncomputable def distLapSpectrum (G : SimpleGraph V) : Multiset ℝ :=
   ((G.distLapMatrix ℝ).charpoly).roots
+
 theorem distLapSpectrum_def (G : SimpleGraph V) :
     G.distLapSpectrum = ((G.distLapMatrix ℝ).charpoly).roots := rfl
+
 /-- `G.distLapSpectrum` equals the multiset of sorted eigenvalues of `G.distLapMatrix ℝ`. -/
 theorem distLapSpectrum_eq_map_univ_eigenvalues₀ (G : SimpleGraph V) :
     G.distLapSpectrum = Multiset.map (G.isHermitian_distLapMatrix ℝ).eigenvalues₀ Finset.univ.val :=
   (G.isHermitian_distLapMatrix ℝ).roots_charpoly_eq_eigenvalues₀
+
 @[simp] theorem card_distLapSpectrum (G : SimpleGraph V) :
     G.distLapSpectrum.card = Fintype.card V := by
   rw [G.distLapSpectrum_eq_map_univ_eigenvalues₀, Multiset.card_map, Finset.card_val,
     Finset.card_univ, Fintype.card_fin]
+
 /-- Isomorphic finite simple graphs have equal real distance Laplacian spectra. -/
 theorem Iso.distLapSpectrum_eq {W : Type*} [Fintype W] [DecidableEq W] {G : SimpleGraph V}
     {H : SimpleGraph W} (e : G ≃g H) : G.distLapSpectrum = H.distLapSpectrum := by
@@ -138,21 +150,26 @@ theorem Iso.distLapSpectrum_eq {W : Type*} [Fintype W] [DecidableEq W] {G : Simp
 /-- A finite simple graph `G` is **Laplacian integral** if `(G.lapMatrix ℝ).HasIntegralSpectrum`. -/
 @[expose] def IsLaplacianIntegral (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   (G.lapMatrix ℝ).HasIntegralSpectrum
+
 theorem isLaplacianIntegral_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsLaplacianIntegral ↔ (G.lapMatrix ℝ).HasIntegralSpectrum := Iff.rfl
+
 @[simp, grind =] theorem isLaplacianIntegral_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsLaplacianIntegral ↔ ∀ r ∈ (G.lapMatrix ℝ).charpoly.roots, ∃ k : ℤ, r = (k : ℝ) := by
   rw [isLaplacianIntegral_def, Matrix.hasIntegralSpectrum_iff]
+
 /-- Characterizing `SimpleGraph.IsLaplacianIntegral` via membership in `G.lapSpectrum`. -/
 theorem isLaplacianIntegral_iff_forall_mem_lapSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsLaplacianIntegral ↔ ∀ μ ∈ G.lapSpectrum, ∃ k : ℤ, μ = (k : ℝ) := by
   rw [isLaplacianIntegral_iff, ← lapSpectrum_def]
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.IsLaplacianIntegral`. -/
 theorem Iso.isLaplacianIntegral_iff {W : Type*} [Fintype W] [DecidableEq W] {G : SimpleGraph V}
     {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) :
     G.IsLaplacianIntegral ↔ H.IsLaplacianIntegral := by
   rw [isLaplacianIntegral_iff_forall_mem_lapSpectrum,
     isLaplacianIntegral_iff_forall_mem_lapSpectrum, e.lapSpectrum_eq]
+
 /-- Any simple graph on an empty vertex type is vacuously Laplacian integral. -/
 theorem isLaplacianIntegral_of_isEmpty [IsEmpty V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.IsLaplacianIntegral := by
@@ -161,44 +178,57 @@ theorem isLaplacianIntegral_of_isEmpty [IsEmpty V] (G : SimpleGraph V) [Decidabl
 /-- Distance Laplacian integrality: `(G.distLapMatrix ℝ).HasIntegralSpectrum`. -/
 @[expose] def IsDistLapIntegral (G : SimpleGraph V) : Prop :=
   (G.distLapMatrix ℝ).HasIntegralSpectrum
+
 theorem isDistLapIntegral_def (G : SimpleGraph V) :
     G.IsDistLapIntegral ↔ (G.distLapMatrix ℝ).HasIntegralSpectrum := Iff.rfl
+
 @[simp, grind =] theorem isDistLapIntegral_iff (G : SimpleGraph V) :
     G.IsDistLapIntegral ↔ ∀ r ∈ (G.distLapMatrix ℝ).charpoly.roots, ∃ k : ℤ, r = (k : ℝ) := by
   rw [isDistLapIntegral_def, Matrix.hasIntegralSpectrum_iff]
+
 /-- Characterizing `SimpleGraph.IsDistLapIntegral` via membership in `G.distLapSpectrum`. -/
 theorem isDistLapIntegral_iff_forall_mem_distLapSpectrum (G : SimpleGraph V) :
     G.IsDistLapIntegral ↔ ∀ μ ∈ G.distLapSpectrum, ∃ k : ℤ, μ = (k : ℝ) := by
   rw [isDistLapIntegral_iff, ← distLapSpectrum_def]
+
 /-- Graph isomorphisms preserve and reflect `SimpleGraph.IsDistLapIntegral`. -/
 theorem Iso.isDistLapIntegral_iff {W : Type*} [Fintype W] [DecidableEq W] {G : SimpleGraph V}
     {H : SimpleGraph W} (e : G ≃g H) : G.IsDistLapIntegral ↔ H.IsDistLapIntegral := by
   rw [isDistLapIntegral_iff_forall_mem_distLapSpectrum,
     isDistLapIntegral_iff_forall_mem_distLapSpectrum, e.distLapSpectrum_eq]
+
 /-- Any simple graph on an empty vertex type is vacuously distance Laplacian integral. -/
 theorem isDistLapIntegral_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.IsDistLapIntegral := by
   rw [isDistLapIntegral_iff, Matrix.charpoly_isEmpty, Polynomial.roots_one]; rintro _ ⟨⟩
+
 /-- The real combinatorial Laplacian eigenspace of `G` for scalar `μ : ℝ`. -/
 @[expose] noncomputable def lapEigenspace (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     Submodule ℝ (V → ℝ) := LinearMap.ker ((G.lapMatrix ℝ).toLin' - μ • LinearMap.id)
+
 theorem lapEigenspace_def (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ) :
     G.lapEigenspace μ = LinearMap.ker ((G.lapMatrix ℝ).toLin' - μ • LinearMap.id) := rfl
+
 @[simp, grind =] theorem mem_lapEigenspace_iff (G : SimpleGraph V) [DecidableRel G.Adj] (μ : ℝ)
     (x : V → ℝ) : x ∈ G.lapEigenspace μ ↔ G.lapMatrix ℝ *ᵥ x = μ • x := by
   simp [lapEigenspace_def, LinearMap.mem_ker, sub_eq_zero]
+
 /-- The real distance Laplacian eigenspace of `G` for scalar `μ : ℝ`. -/
 @[expose] noncomputable def distLapEigenspace (G : SimpleGraph V) (μ : ℝ) :
     Submodule ℝ (V → ℝ) :=
   LinearMap.ker ((G.distLapMatrix ℝ).toLin' - μ • LinearMap.id)
+
 theorem distLapEigenspace_def (G : SimpleGraph V) (μ : ℝ) :
     G.distLapEigenspace μ = LinearMap.ker ((G.distLapMatrix ℝ).toLin' - μ • LinearMap.id) := rfl
+
 @[simp, grind =] theorem mem_distLapEigenspace_iff (G : SimpleGraph V) (μ : ℝ) (x : V → ℝ) :
     x ∈ G.distLapEigenspace μ ↔ G.distLapMatrix ℝ *ᵥ x = μ • x := by
   simp [distLapEigenspace_def, LinearMap.mem_ker, sub_eq_zero]
+
 /-- At `α = 0`, Nikiforov's $A_\alpha$-spectrum coincides with `G.spectrumMultiset`. -/
 theorem convexAdjSpectrum_zero_eq_spectrumMultiset (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.convexAdjSpectrum 0 = G.spectrumMultiset := by
   rw [convexAdjSpectrum_def, convexAdjCharpoly_def, convexAdjMatrix_zero, spectrumMultiset_def]
+
 /-- Since `Q = 2 • A_{1/2}`, `G.signlessLapSpectrum = (G.convexAdjSpectrum (1 / 2)).map (2 * ·)`. -/
 theorem signlessLapSpectrum_eq_map_two_mul_convexAdjSpectrum_half (G : SimpleGraph V)
     [DecidableRel G.Adj] : G.signlessLapSpectrum = (G.convexAdjSpectrum (1 / 2)).map (2 * ·) := by
@@ -209,6 +239,7 @@ theorem signlessLapSpectrum_eq_map_two_mul_convexAdjSpectrum_half (G : SimpleGra
       (Polynomial.monic_prod_of_monic Finset.univ _ fun _ _ ↦ Polynomial.monic_X_sub_C _).ne_zero]
   simp only [Polynomial.roots_X_sub_C, Multiset.bind_singleton, Multiset.map_map,
     Function.comp_def, RCLike.ofReal_real_eq_id, id_eq]
+
 /-- Nikiforov's difference-quotient recovery of the combinatorial Laplacian for `α ≠ β`. -/
 theorem sub_convexAdjMatrix_div_eq_lapMatrix (G : SimpleGraph V) [DecidableRel G.Adj] {α β : ℝ}
     (hαβ : α ≠ β) : (α - β)⁻¹ • (G.convexAdjMatrix α - G.convexAdjMatrix β) = G.lapMatrix ℝ := by

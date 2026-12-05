@@ -47,6 +47,7 @@ theorem largestPrimeFactor_def (n : ℕ) :
     largestPrimeFactor n = if n ≤ 1 then 1 else n.maxPrimeFac := by rfl
 
 @[simp] theorem largestPrimeFactor_zero : largestPrimeFactor 0 = 1 := by rfl
+
 @[simp] theorem largestPrimeFactor_one : largestPrimeFactor 1 = 1 := by rfl
 
 /-- For `n ≥ 1`, `largestPrimeFactor n = n.maxPrimeFac`. -/
@@ -226,9 +227,11 @@ section PrimeFiltrations
 
 private lemma measurable_const_aux {Ω : Type*} [MeasurableSpace Ω] (c : ℂ) :
     Measurable (fun _ : Ω ↦ c) := measurable_const
+
 private lemma measurable_sum_aux {Ω ι : Type*} [MeasurableSpace Ω] (s : Finset ι)
     (g : ι → Ω → ℂ) (hg : ∀ i ∈ s, Measurable (g i)) :
     Measurable (fun ω ↦ ∑ i ∈ s, g i ω) := Finset.measurable_sum s hg
+
 private lemma measurable_prod_aux {Ω ι : Type*} [MeasurableSpace Ω] (s : Finset ι)
     (g : ι → Ω → ℂ) (hg : ∀ i ∈ s, Measurable (g i)) :
     Measurable (fun ω ↦ ∏ i ∈ s, g i ω) := Finset.measurable_prod s hg

@@ -65,10 +65,15 @@ namespace Quadrature
 
 private lemma neg_one_lt_natCast (k : ℕ) : (-1 : ℝ) < (k : ℝ) := by
   linarith [Nat.cast_nonneg (α := ℝ) k]
+
 private lemma vec2_zero (x y : ℝ) : ![x, y] 0 = x := rfl
+
 private lemma vec2_one (x y : ℝ) : ![x, y] 1 = y := rfl
+
 private lemma vec3_zero (x y z : ℝ) : ![x, y, z] 0 = x := rfl
+
 private lemma vec3_one (x y z : ℝ) : ![x, y, z] 1 = y := rfl
+
 private lemma vec3_two (x y z : ℝ) : ![x, y, z] 2 = z := rfl
 
 private lemma integral_one_sub_pow_unit (k : ℕ) :
@@ -76,6 +81,7 @@ private lemma integral_one_sub_pow_unit (k : ℕ) :
   have h := intervalIntegral.integral_comp_sub_left (fun t : ℝ ↦ t ^ k) (1 : ℝ)
     (a := (0 : ℝ)) (b := 1)
   norm_num at h; rw [h, one_div]
+
 private lemma integral_one_sub_pow_sub_unit (a b : ℕ) :
     ∫ s in (0 : ℝ)..1, ((1 - s) ^ a - (1 - s) ^ b) =
       1 / ((a : ℝ) + 1) - 1 / ((b : ℝ) + 1) := by
@@ -83,15 +89,18 @@ private lemma integral_one_sub_pow_sub_unit (a b : ℕ) :
     ((by fun_prop : Continuous fun s : ℝ ↦ (1 - s) ^ a).intervalIntegrable _ _)
     ((by fun_prop : Continuous fun s : ℝ ↦ (1 - s) ^ b).intervalIntegrable _ _),
     integral_one_sub_pow_unit a, integral_one_sub_pow_unit b]
+
 private lemma integral_pow_zero_right (r : ℝ) (n : ℕ) :
     ∫ t in (0 : ℝ)..r, t ^ n = r ^ (n + 1) / ((n : ℝ) + 1) := by
   rw [integral_pow, zero_pow (Nat.succ_ne_zero n), sub_zero]
+
 private lemma integral_sum_mul_of_cont {ι : Type*} (s : Finset ι) (a b : ℝ) (c : ι → ℝ)
     (f : ι → ℝ → ℝ) (hf : ∀ i ∈ s, Continuous (f i)) :
     ∫ x in a..b, ∑ i ∈ s, c i * f i x = ∑ i ∈ s, c i * ∫ x in a..b, f i x := by
   rw [intervalIntegral.integral_finsetSum fun i hi ↦
     ((hf i hi).const_mul (c i)).intervalIntegrable _ _]
   exact Finset.sum_congr rfl fun _ _ ↦ intervalIntegral.integral_const_mul _ _
+
 private lemma integral_pow_mul_sub_pow (r : ℝ) (b c : ℕ) :
     ∫ y in (0 : ℝ)..r, y ^ b * (r - y) ^ c =
       r ^ (b + c + 1) * ∫ v in (0 : ℝ)..1, v ^ b * (1 - v) ^ c := by
@@ -115,22 +124,27 @@ private lemma natDegree_X_pow_mul_one_sub_X_pow_le (a b : ℕ) :
   have h2 : ((1 - Polynomial.X : ℝ[X]) ^ b).natDegree ≤ b :=
     Polynomial.natDegree_pow_le.trans (by simpa using Nat.mul_le_mul_left b h1)
   exact Polynomial.natDegree_mul_le.trans (Nat.add_le_add (Polynomial.natDegree_X_pow_le a) h2)
+
 private lemma eval_mvPoly_fin2 (P : MvPolynomial (Fin 2) ℝ) (x : Fin 2 → ℝ) :
     MvPolynomial.eval x P = ∑ d ∈ P.support, P.coeff d * (x 0 ^ d 0 * x 1 ^ d 1) := by
   rw [MvPolynomial.eval_eq']; exact Finset.sum_congr rfl fun d _ ↦ by rw [Fin.prod_univ_two]
+
 private lemma eval_mvPoly_fin3 (P : MvPolynomial (Fin 3) ℝ) (x : Fin 3 → ℝ) :
     MvPolynomial.eval x P = ∑ d ∈ P.support, P.coeff d * (x 0 ^ d 0 * x 1 ^ d 1 * x 2 ^ d 2) := by
   rw [MvPolynomial.eval_eq']; exact Finset.sum_congr rfl fun d _ ↦ by rw [Fin.prod_univ_three]
+
 private lemma sum_weighted_finsetSum {ι κ : Type*} [Fintype ι] (s : Finset κ) (w : ι → ℝ)
     (c : κ → ℝ) (g : κ → ι → ℝ) :
     ∑ p : ι, w p * (∑ d ∈ s, c d * g d p) = ∑ d ∈ s, c d * (∑ p : ι, w p * g d p) := by
   simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sum_le_totalDegree_fin2 {P : MvPolynomial (Fin 2) ℝ} {d : Fin 2 →₀ ℕ}
     (hd : d ∈ P.support) : d 0 + d 1 ≤ P.totalDegree := by
   have hsum : d.sum (fun _ e ↦ e) = d 0 + d 1 := by
     rw [Finsupp.sum_fintype _ _ (fun _ ↦ rfl), Fin.sum_univ_two]
   rw [← hsum]; exact Finset.le_sup (f := fun s : Fin 2 →₀ ℕ ↦ s.sum fun _ e ↦ e) hd
+
 private lemma sum_le_totalDegree_fin3 {P : MvPolynomial (Fin 3) ℝ} {d : Fin 3 →₀ ℕ}
     (hd : d ∈ P.support) : d 0 + d 1 + d 2 ≤ P.totalDegree := by
   have hsum : d.sum (fun _ e ↦ e) = d 0 + d 1 + d 2 := by
@@ -143,6 +157,7 @@ private lemma sum_le_totalDegree_fin3 {P : MvPolynomial (Fin 3) ℝ} {d : Fin 3 
 `(1 - s) ^ k`, mapped from `Polynomial.jacobiZero k 0 m i` by `s = (1 + t) / 2`. -/
 noncomputable def unitJacobiNode (k m : ℕ) (i : Fin m) : ℝ :=
   (1 + Polynomial.jacobiZero (k : ℝ) 0 m i) / 2
+
 theorem unitJacobiNode_def (k m : ℕ) (i : Fin m) :
     unitJacobiNode k m i = (1 + Polynomial.jacobiZero (k : ℝ) 0 m i) / 2 := rfl
 
@@ -150,6 +165,7 @@ theorem unitJacobiNode_def (k m : ℕ) (i : Fin m) :
 `(1 - s) ^ k`, scaled from `Polynomial.gaussJacobiWeight k 0 m i` by `2 ^ (-(k + 1))`. -/
 noncomputable def unitJacobiWeight (k m : ℕ) (i : Fin m) : ℝ :=
   Polynomial.gaussJacobiWeight (k : ℝ) 0 m i / 2 ^ (k + 1)
+
 theorem unitJacobiWeight_def (k m : ℕ) (i : Fin m) :
     unitJacobiWeight k m i = Polynomial.gaussJacobiWeight (k : ℝ) 0 m i / 2 ^ (k + 1) := rfl
 
@@ -158,6 +174,7 @@ theorem strictMono_unitJacobiNode (k m : ℕ) : StrictMono (unitJacobiNode k m) 
   have h := Polynomial.strictMono_jacobiZero (α := (k : ℝ)) (β := 0)
     (neg_one_lt_natCast k) (by norm_num) m hij
   rw [unitJacobiNode_def, unitJacobiNode_def]; linarith
+
 /-- The unit-interval Jacobi nodes `unitJacobiNode k m` are pairwise distinct. -/
 theorem injective_unitJacobiNode (k m : ℕ) : Function.Injective (unitJacobiNode k m) :=
   (strictMono_unitJacobiNode k m).injective
@@ -168,12 +185,15 @@ theorem unitJacobiNode_mem_Ioo (k m : ℕ) (i : Fin m) :
   have hmem := Polynomial.jacobiZero_mem_Ioo (α := (k : ℝ)) (β := 0)
     (neg_one_lt_natCast k) (by norm_num) m i
   rw [unitJacobiNode_def]; exact ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
+
 /-- Strict positivity of every unit-interval Jacobi node. -/
 theorem unitJacobiNode_pos (k m : ℕ) (i : Fin m) : 0 < unitJacobiNode k m i :=
   (unitJacobiNode_mem_Ioo k m i).1
+
 /-- Every unit-interval Jacobi node is strictly less than `1`. -/
 theorem unitJacobiNode_lt_one (k m : ℕ) (i : Fin m) : unitJacobiNode k m i < 1 :=
   (unitJacobiNode_mem_Ioo k m i).2
+
 /-- Strict positivity of every unit-interval Jacobi quadrature weight. -/
 theorem unitJacobiWeight_pos (k m : ℕ) (i : Fin m) : 0 < unitJacobiWeight k m i :=
   div_pos (Polynomial.gaussJacobiWeight_pos (α := (k : ℝ)) (β := 0)
@@ -231,6 +251,7 @@ theorem sum_unitJacobiWeight (k : ℕ) {m : ℕ} (hm : 0 < m) :
   have hquad := integral_one_sub_pow_mul_eq_sum_unitJacobi (k := k) (p := (1 : ℝ[X]))
     (by simp; omega)
   simpa [integral_one_sub_pow_unit] using hquad.symm
+
 /-- The unique `1`-point unit-interval Jacobi node for weight `(1 - s) ^ k` is `1 / (k + 2)`. -/
 theorem unitJacobiNode_one (k : ℕ) : unitJacobiNode k 1 0 = 1 / ((k : ℝ) + 2) := by
   have hz : Polynomial.jacobiZero (k : ℝ) 0 1 0 = -(k : ℝ) / ((k : ℝ) + 2) := by
@@ -240,6 +261,7 @@ theorem unitJacobiNode_one (k : ℕ) : unitJacobiNode k 1 0 = 1 / ((k : ℝ) + 2
       add_zero] at h
     simpa using h
   rw [unitJacobiNode_def, hz]; field_simp [(by positivity : (k : ℝ) + 2 ≠ 0)]; ring
+
 /-- The unique `1`-point unit-interval Jacobi weight for weight `(1 - s) ^ k` is `1 / (k + 1)`. -/
 theorem unitJacobiWeight_one (k : ℕ) : unitJacobiWeight k 1 0 = 1 / ((k : ℝ) + 1) := by
   simpa [Fin.sum_univ_one] using sum_unitJacobiWeight k Nat.zero_lt_one
@@ -250,23 +272,28 @@ theorem unitJacobiWeight_one (k : ℕ) : unitJacobiWeight k 1 0 = 1 / ((k : ℝ)
 `{(x, y) | 0 ≤ x, 0 ≤ y, x + y ≤ 1}` via the Duffy map `(u, v) ↦ (u, (1 - u) v)`. -/
 noncomputable def triangleStroudNode (m : ℕ) (p : Fin m × Fin m) : Fin 2 → ℝ :=
   ![unitJacobiNode 1 m p.1, (1 - unitJacobiNode 1 m p.1) * unitJacobiNode 0 m p.2]
+
 theorem triangleStroudNode_def (m : ℕ) (p : Fin m × Fin m) :
     triangleStroudNode m p =
       ![unitJacobiNode 1 m p.1, (1 - unitJacobiNode 1 m p.1) * unitJacobiNode 0 m p.2] := rfl
+
 @[simp, grind =] theorem triangleStroudNode_zero (m : ℕ) (p : Fin m × Fin m) :
     triangleStroudNode m p 0 = unitJacobiNode 1 m p.1 := rfl
+
 @[simp, grind =] theorem triangleStroudNode_one (m : ℕ) (p : Fin m × Fin m) :
     triangleStroudNode m p 1 = (1 - unitJacobiNode 1 m p.1) * unitJacobiNode 0 m p.2 := rfl
 
 /-- The `p`-th Stroud conical-product quadrature weight on the reference triangle. -/
 noncomputable def triangleStroudWeight (m : ℕ) (p : Fin m × Fin m) : ℝ :=
   unitJacobiWeight 1 m p.1 * unitJacobiWeight 0 m p.2
+
 theorem triangleStroudWeight_def (m : ℕ) (p : Fin m × Fin m) :
     triangleStroudWeight m p = unitJacobiWeight 1 m p.1 * unitJacobiWeight 0 m p.2 := rfl
 
 /-- The `m ^ 2`-point Stroud conical-product quadrature functional on the reference triangle. -/
 noncomputable def triangleStroudQuad (m : ℕ) (f : (Fin 2 → ℝ) → ℝ) : ℝ :=
   ∑ p : Fin m × Fin m, triangleStroudWeight m p * f (triangleStroudNode m p)
+
 theorem triangleStroudQuad_def (m : ℕ) (f : (Fin 2 → ℝ) → ℝ) :
     triangleStroudQuad m f =
       ∑ p : Fin m × Fin m, triangleStroudWeight m p * f (triangleStroudNode m p) := rfl
@@ -274,6 +301,7 @@ theorem triangleStroudQuad_def (m : ℕ) (f : (Fin 2 → ℝ) → ℝ) :
 /-- Exact iterated integral over the unit reference triangle. -/
 noncomputable def triangleIntegral (f : (Fin 2 → ℝ) → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), f ![x, y]
+
 theorem triangleIntegral_def (f : (Fin 2 → ℝ) → ℝ) :
     triangleIntegral f = ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), f ![x, y] := rfl
 
@@ -323,20 +351,24 @@ theorem card_image_triangleStroudNode (m : ℕ) :
 
 @[simp] theorem triangleStroudQuad_zero (m : ℕ) : triangleStroudQuad m (fun _ ↦ 0) = 0 := by
   simp [triangleStroudQuad_def]
+
 /-- Additivity of `triangleStroudQuad`. -/
 theorem triangleStroudQuad_add (m : ℕ) (f g : (Fin 2 → ℝ) → ℝ) :
     triangleStroudQuad m (fun x ↦ f x + g x) =
       triangleStroudQuad m f + triangleStroudQuad m g := by
   simp only [triangleStroudQuad_def, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `triangleStroudQuad`. -/
 theorem triangleStroudQuad_smul (m : ℕ) (c : ℝ) (f : (Fin 2 → ℝ) → ℝ) :
     triangleStroudQuad m (fun x ↦ c * f x) = c * triangleStroudQuad m f := by
   simp only [triangleStroudQuad_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Constant integration by `triangleStroudQuad` for `0 < m`. -/
 theorem triangleStroudQuad_const {m : ℕ} (hm : 0 < m) (c : ℝ) :
     triangleStroudQuad m (fun _ ↦ c) = c / 2 := by
   rw [triangleStroudQuad_def, ← Finset.sum_mul, sum_triangleStroudWeight hm]; ring
+
 /-- Nonnegativity of `triangleStroudQuad` on nonnegative functions on the triangle interior. -/
 theorem triangleStroudQuad_nonneg (m : ℕ) {f : (Fin 2 → ℝ) → ℝ}
     (hf : ∀ x : Fin 2 → ℝ, 0 < x 0 → 0 < x 1 → x 0 + x 1 < 1 → 0 ≤ f x) :
@@ -414,16 +446,20 @@ noncomputable def tetraStroudNode (m : ℕ) (p : Fin m × Fin m × Fin m) : Fin 
   ![unitJacobiNode 2 m p.1,
     (1 - unitJacobiNode 2 m p.1) * unitJacobiNode 1 m p.2.1,
     (1 - unitJacobiNode 2 m p.1) * (1 - unitJacobiNode 1 m p.2.1) * unitJacobiNode 0 m p.2.2]
+
 theorem tetraStroudNode_def (m : ℕ) (p : Fin m × Fin m × Fin m) :
     tetraStroudNode m p =
       ![unitJacobiNode 2 m p.1,
         (1 - unitJacobiNode 2 m p.1) * unitJacobiNode 1 m p.2.1,
         (1 - unitJacobiNode 2 m p.1) * (1 - unitJacobiNode 1 m p.2.1) *
           unitJacobiNode 0 m p.2.2] := rfl
+
 @[simp, grind =] theorem tetraStroudNode_zero (m : ℕ) (p : Fin m × Fin m × Fin m) :
     tetraStroudNode m p 0 = unitJacobiNode 2 m p.1 := rfl
+
 @[simp, grind =] theorem tetraStroudNode_one (m : ℕ) (p : Fin m × Fin m × Fin m) :
     tetraStroudNode m p 1 = (1 - unitJacobiNode 2 m p.1) * unitJacobiNode 1 m p.2.1 := rfl
+
 @[simp, grind =] theorem tetraStroudNode_two (m : ℕ) (p : Fin m × Fin m × Fin m) :
     tetraStroudNode m p 2 =
       (1 - unitJacobiNode 2 m p.1) * (1 - unitJacobiNode 1 m p.2.1) *
@@ -432,6 +468,7 @@ theorem tetraStroudNode_def (m : ℕ) (p : Fin m × Fin m × Fin m) :
 /-- The `p`-th Stroud conical-product quadrature weight on the reference tetrahedron. -/
 noncomputable def tetraStroudWeight (m : ℕ) (p : Fin m × Fin m × Fin m) : ℝ :=
   unitJacobiWeight 2 m p.1 * unitJacobiWeight 1 m p.2.1 * unitJacobiWeight 0 m p.2.2
+
 theorem tetraStroudWeight_def (m : ℕ) (p : Fin m × Fin m × Fin m) :
     tetraStroudWeight m p =
       unitJacobiWeight 2 m p.1 * unitJacobiWeight 1 m p.2.1 * unitJacobiWeight 0 m p.2.2 := rfl
@@ -439,6 +476,7 @@ theorem tetraStroudWeight_def (m : ℕ) (p : Fin m × Fin m × Fin m) :
 /-- The `m ^ 3`-point Stroud conical-product quadrature functional on the reference tetrahedron. -/
 noncomputable def tetraStroudQuad (m : ℕ) (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
   ∑ p : Fin m × Fin m × Fin m, tetraStroudWeight m p * f (tetraStroudNode m p)
+
 theorem tetraStroudQuad_def (m : ℕ) (f : (Fin 3 → ℝ) → ℝ) :
     tetraStroudQuad m f =
       ∑ p : Fin m × Fin m × Fin m, tetraStroudWeight m p * f (tetraStroudNode m p) := rfl
@@ -446,6 +484,7 @@ theorem tetraStroudQuad_def (m : ℕ) (f : (Fin 3 → ℝ) → ℝ) :
 /-- Exact iterated integral over the unit reference tetrahedron. -/
 noncomputable def tetraIntegral (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), ∫ z in (0 : ℝ)..(1 - x - y), f ![x, y, z]
+
 theorem tetraIntegral_def (f : (Fin 3 → ℝ) → ℝ) :
     tetraIntegral f =
       ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), ∫ z in (0 : ℝ)..(1 - x - y), f ![x, y, z] := rfl
@@ -502,11 +541,13 @@ theorem sum_tetraStroudWeight {m : ℕ} (hm : 0 < m) :
 /-- Cardinality of the Stroud tetrahedron quadrature index set `Fin m × Fin m × Fin m`. -/
 theorem card_tetraStroudIndex (m : ℕ) : Fintype.card (Fin m × Fin m × Fin m) = m ^ 3 := by
   simp [pow_succ, mul_assoc]
+
 /-- The `m`-point-per-axis Stroud tetrahedron rule has `m ^ 3` distinct nodes. -/
 theorem card_image_tetraStroudNode (m : ℕ) :
     (Finset.univ.image (tetraStroudNode m)).card = m ^ 3 := by
   rw [Finset.card_image_of_injective _ (tetraStroudNode_injective m), Finset.card_univ,
     card_tetraStroudIndex]
+
 /-- Cardinality of the `max 2 (N + 1)`-per-axis Stroud tetrahedron index set. -/
 theorem card_tetraStroudIndex_max (N : ℕ) :
     Fintype.card (Fin (max 2 (N + 1)) × Fin (max 2 (N + 1)) × Fin (max 2 (N + 1))) =
@@ -515,6 +556,7 @@ theorem card_tetraStroudIndex_max (N : ℕ) :
   rcases le_total 2 (N + 1) with h | h
   · rw [max_eq_right h, max_eq_right (Nat.pow_le_pow_left h 3)]
   · rw [max_eq_left h, max_eq_left (Nat.pow_le_pow_left h 3)]
+
 /-- The `max 2 (N + 1)`-per-axis Stroud tetrahedron rule has `max 8 ((N + 1) ^ 3)` distinct
 nodes. -/
 theorem card_image_tetraStroudNode_max (N : ℕ) :
@@ -524,19 +566,23 @@ theorem card_image_tetraStroudNode_max (N : ℕ) :
 
 @[simp] theorem tetraStroudQuad_zero (m : ℕ) : tetraStroudQuad m (fun _ ↦ 0) = 0 := by
   simp [tetraStroudQuad_def]
+
 /-- Additivity of `tetraStroudQuad`. -/
 theorem tetraStroudQuad_add (m : ℕ) (f g : (Fin 3 → ℝ) → ℝ) :
     tetraStroudQuad m (fun x ↦ f x + g x) = tetraStroudQuad m f + tetraStroudQuad m g := by
   simp only [tetraStroudQuad_def, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `tetraStroudQuad`. -/
 theorem tetraStroudQuad_smul (m : ℕ) (c : ℝ) (f : (Fin 3 → ℝ) → ℝ) :
     tetraStroudQuad m (fun x ↦ c * f x) = c * tetraStroudQuad m f := by
   simp only [tetraStroudQuad_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Constant integration by `tetraStroudQuad` for `0 < m`. -/
 theorem tetraStroudQuad_const {m : ℕ} (hm : 0 < m) (c : ℝ) :
     tetraStroudQuad m (fun _ ↦ c) = c / 6 := by
   rw [tetraStroudQuad_def, ← Finset.sum_mul, sum_tetraStroudWeight hm]; ring
+
 /-- Nonnegativity of `tetraStroudQuad` on nonnegative functions on the tetrahedron interior. -/
 theorem tetraStroudQuad_nonneg (m : ℕ) {f : (Fin 3 → ℝ) → ℝ}
     (hf : ∀ x : Fin 3 → ℝ, 0 < x 0 → 0 < x 1 → 0 < x 2 → x 0 + x 1 + x 2 < 1 → 0 ≤ f x) :
@@ -659,25 +705,31 @@ theorem tetraIntegral_mvPolynomial_eq_stroudQuad_max {N : ℕ} {P : MvPolynomial
 combining a reference-triangle Stroud node `(ζ₁, ζ₂)` with a `[0, 1]` Gauss–Legendre node `τ`. -/
 noncomputable def prismStroudNode (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) : Fin 3 → ℝ :=
   ![triangleStroudNode ms p.1 0, triangleStroudNode ms p.1 1, unitJacobiNode 0 mt p.2]
+
 theorem prismStroudNode_def (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) :
     prismStroudNode ms mt p =
       ![triangleStroudNode ms p.1 0, triangleStroudNode ms p.1 1, unitJacobiNode 0 mt p.2] := rfl
+
 @[simp, grind =] theorem prismStroudNode_zero (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) :
     prismStroudNode ms mt p 0 = triangleStroudNode ms p.1 0 := rfl
+
 @[simp, grind =] theorem prismStroudNode_one (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) :
     prismStroudNode ms mt p 1 = triangleStroudNode ms p.1 1 := rfl
+
 @[simp, grind =] theorem prismStroudNode_two (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) :
     prismStroudNode ms mt p 2 = unitJacobiNode 0 mt p.2 := rfl
 
 /-- The `p`-th tensor-product Stroud quadrature weight on the reference triangular prism. -/
 noncomputable def prismStroudWeight (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) : ℝ :=
   triangleStroudWeight ms p.1 * unitJacobiWeight 0 mt p.2
+
 theorem prismStroudWeight_def (ms mt : ℕ) (p : (Fin ms × Fin ms) × Fin mt) :
     prismStroudWeight ms mt p = triangleStroudWeight ms p.1 * unitJacobiWeight 0 mt p.2 := rfl
 
 /-- The `(ms ^ 2 * mt)`-point tensor-product Stroud quadrature functional on `T̂ × [0, 1]`. -/
 noncomputable def prismStroudQuad (ms mt : ℕ) (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
   ∑ p : (Fin ms × Fin ms) × Fin mt, prismStroudWeight ms mt p * f (prismStroudNode ms mt p)
+
 theorem prismStroudQuad_def (ms mt : ℕ) (f : (Fin 3 → ℝ) → ℝ) :
     prismStroudQuad ms mt f =
       ∑ p : (Fin ms × Fin ms) × Fin mt,
@@ -686,6 +738,7 @@ theorem prismStroudQuad_def (ms mt : ℕ) (f : (Fin 3 → ℝ) → ℝ) :
 /-- Exact iterated integral over the unit reference triangular prism `T̂ × [0, 1]`. -/
 noncomputable def prismIntegral (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..1, ∫ ζ₁ in (0 : ℝ)..1, ∫ ζ₂ in (0 : ℝ)..(1 - ζ₁), f ![ζ₁, ζ₂, τ]
+
 theorem prismIntegral_def (f : (Fin 3 → ℝ) → ℝ) :
     prismIntegral f =
       ∫ τ in (0 : ℝ)..1, ∫ ζ₁ in (0 : ℝ)..1, ∫ ζ₂ in (0 : ℝ)..(1 - ζ₁), f ![ζ₁, ζ₂, τ] := rfl
@@ -727,6 +780,7 @@ theorem sum_prismStroudWeight {ms mt : ℕ} (hms : 0 < ms) (hmt : 0 < mt) :
 /-- Cardinality of the tensor-product Stroud prism index set `(Fin ms × Fin ms) × Fin mt`. -/
 theorem card_prismStroudIndex (ms mt : ℕ) :
     Fintype.card ((Fin ms × Fin ms) × Fin mt) = ms ^ 2 * mt := by simp [sq]
+
 /-- The `(ms, mt)` tensor-product Stroud prism rule has `ms ^ 2 * mt` distinct nodes. -/
 theorem card_image_prismStroudNode (ms mt : ℕ) :
     (Finset.univ.image (prismStroudNode ms mt)).card = ms ^ 2 * mt := by
@@ -735,20 +789,24 @@ theorem card_image_prismStroudNode (ms mt : ℕ) :
 
 @[simp] theorem prismStroudQuad_zero (ms mt : ℕ) : prismStroudQuad ms mt (fun _ ↦ 0) = 0 := by
   simp [prismStroudQuad_def]
+
 /-- Additivity of `prismStroudQuad`. -/
 theorem prismStroudQuad_add (ms mt : ℕ) (f g : (Fin 3 → ℝ) → ℝ) :
     prismStroudQuad ms mt (fun x ↦ f x + g x) =
       prismStroudQuad ms mt f + prismStroudQuad ms mt g := by
   simp only [prismStroudQuad_def, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `prismStroudQuad`. -/
 theorem prismStroudQuad_smul (ms mt : ℕ) (c : ℝ) (f : (Fin 3 → ℝ) → ℝ) :
     prismStroudQuad ms mt (fun x ↦ c * f x) = c * prismStroudQuad ms mt f := by
   simp only [prismStroudQuad_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Constant integration by `prismStroudQuad` for `0 < ms` and `0 < mt`. -/
 theorem prismStroudQuad_const {ms mt : ℕ} (hms : 0 < ms) (hmt : 0 < mt) (c : ℝ) :
     prismStroudQuad ms mt (fun _ ↦ c) = c / 2 := by
   rw [prismStroudQuad_def, ← Finset.sum_mul, sum_prismStroudWeight hms hmt]; ring
+
 /-- Nonnegativity of `prismStroudQuad` on nonnegative functions on the prism interior. -/
 theorem prismStroudQuad_nonneg (ms mt : ℕ) {f : (Fin 3 → ℝ) → ℝ}
     (hf : ∀ x : Fin 3 → ℝ, 0 < x 0 → 0 < x 1 → x 0 + x 1 < 1 → 0 < x 2 → x 2 < 1 → 0 ≤ f x) :
@@ -868,6 +926,7 @@ theorem prismIntegral_mvPolynomial_eq_stroudQuad_max_plus_two {N : ℕ} {P : MvP
 theorem triangleStroudNode_one_eq : triangleStroudNode 1 (0, 0) = ![(1 / 3 : ℝ), 1 / 3] := by
   ext i; fin_cases i <;>
     simp [triangleStroudNode_zero, triangleStroudNode_one, unitJacobiNode_one] <;> norm_num
+
 /-- At `m = 1`, the unique Stroud weight on the reference triangle is `1 / 2`. -/
 theorem triangleStroudWeight_one_eq : triangleStroudWeight 1 (0, 0) = 1 / 2 := by
   simp [triangleStroudWeight_def, unitJacobiWeight_one]; norm_num
@@ -877,6 +936,7 @@ theorem tetraStroudNode_one_eq : tetraStroudNode 1 (0, 0, 0) = ![(1 / 4 : ℝ), 
   ext i; fin_cases i <;>
     simp [tetraStroudNode_zero, tetraStroudNode_one, tetraStroudNode_two, unitJacobiNode_one] <;>
     norm_num
+
 /-- At `m = 1`, the unique Stroud weight on the reference tetrahedron is `1 / 6`. -/
 theorem tetraStroudWeight_one_eq : tetraStroudWeight 1 (0, 0, 0) = 1 / 6 := by
   simp [tetraStroudWeight_def, unitJacobiWeight_one]; norm_num
@@ -887,6 +947,7 @@ theorem prismStroudNode_one_eq :
   ext i; fin_cases i <;>
     simp [prismStroudNode_zero, prismStroudNode_one, prismStroudNode_two,
       triangleStroudNode_zero, triangleStroudNode_one, unitJacobiNode_one] <;> norm_num
+
 /-- At `ms = mt = 1`, the unique Stroud weight on the reference triangular prism is `1 / 2`. -/
 theorem prismStroudWeight_one_eq : prismStroudWeight 1 1 ((0, 0), 0) = 1 / 2 := by
   simp [prismStroudWeight_def, triangleStroudWeight_one_eq, unitJacobiWeight_one]

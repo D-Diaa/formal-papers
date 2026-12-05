@@ -189,43 +189,54 @@ theorem weylXPow_trace (q : ℕ) [NeZero q] (a : ZMod q) :
 
 /-- Generalized Weyl shift operator `X = weylXPow q 1` on `ZMod q`. -/
 def weylX (q : ℕ) : Matrix (ZMod q) (ZMod q) ℂ := weylXPow q 1
+
 /-- Definitional expansion of `weylX`. -/
 theorem weylX_def (q : ℕ) : weylX q = weylXPow q 1 := rfl
+
 /-- Entrywise evaluation of `weylX`. -/
 @[simp, grind =]
 theorem weylX_apply (q : ℕ) (i j : ZMod q) :
     weylX q i j = if i = j + 1 then 1 else 0 := rfl
+
 /-- Transpose of `weylX q` equals `weylXPow q (-1)`. -/
 theorem weylX_transpose (q : ℕ) : (weylX q)ᵀ = weylXPow q (-1) := by
   rw [weylX_def, weylXPow_transpose]
+
 /-- Entrywise complex conjugation leaves `weylX q` invariant. -/
 theorem weylX_map_star (q : ℕ) : (weylX q).map star = weylX q := by
   rw [weylX_def, weylXPow_map_star]
+
 /-- Conjugate transpose of `weylX q` equals `weylXPow q (-1)`. -/
 theorem weylX_conjTranspose (q : ℕ) : (weylX q)ᴴ = weylXPow q (-1) := by
   rw [weylX_def, weylXPow_conjTranspose]
+
 /-- The generalized Weyl shift `weylX q` is unitary. -/
 theorem weylX_mem_unitaryGroup (q : ℕ) [NeZero q] :
     weylX q ∈ Matrix.unitaryGroup (ZMod q) ℂ := by
   rw [weylX_def]; exact weylXPow_mem_unitaryGroup q 1
+
 /-- Trace of `weylX q` is `1` when `q = 1` and `0` for `q ≥ 2`. -/
 theorem weylX_trace (q : ℕ) [NeZero q] :
     (weylX q).trace = if q = 1 then 1 else 0 := by
   rw [weylX_def, weylXPow_trace]; simp only [zmod_one_eq_zero_iff]; split_ifs with h <;> simp [h]
+
 /-- Action of `weylX q` on a standard basis vector: `X|j⟩ = |j + 1⟩`. -/
 theorem weylX_mulVec_single (q : ℕ) [NeZero q] (j : ZMod q) :
     weylX q *ᵥ Pi.single j 1 = Pi.single (j + 1) 1 := by
   rw [weylX_def]; exact weylXPow_mulVec_single q 1 j
+
 /-- Natural powers of `weylX q` recover `weylXPow q (k : ZMod q)`. -/
 theorem weylX_pow (q : ℕ) [NeZero q] (k : ℕ) :
     weylX q ^ k = weylXPow q (k : ZMod q) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, ih, weylX_def, weylXPow_mul, Nat.cast_succ]
+
 /-- Residue-indexed power `(weylX q) ^ a.val = weylXPow q a`. -/
 theorem weylX_pow_val (q : ℕ) [NeZero q] (a : ZMod q) :
     weylX q ^ a.val = weylXPow q a := by
   rw [weylX_pow, ZMod.natCast_zmod_val]
+
 /-- The generalized Weyl shift `weylX q` has torsion `q`: `X^q = 1`. -/
 theorem weylX_pow_order (q : ℕ) [NeZero q] : weylX q ^ q = 1 := by
   rw [weylX_pow, ZMod.natCast_self, weylXPow_zero]
@@ -335,6 +346,7 @@ theorem weylZPow_trace (q : ℕ) [NeZero q] (b : ZMod q) :
 
 /-- Generalized Weyl clock operator `Z = weylZPow q 1` on `ZMod q`. -/
 def weylZ (q : ℕ) : Matrix (ZMod q) (ZMod q) ℂ := weylZPow q 1
+
 /-- Definitional expansion of `weylZ`. -/
 theorem weylZ_def (q : ℕ) : weylZ q = weylZPow q 1 := rfl
 
@@ -353,41 +365,51 @@ theorem weylZ_apply (q : ℕ) (i j : ZMod q) :
   split_ifs
   · exact stdPrimitiveRoot_pow_one_val_mul q i
   · rfl
+
 /-- Diagonal representation of `weylZ q`. -/
 theorem weylZ_eq_diagonal (q : ℕ) :
     weylZ q = Matrix.diagonal fun i ↦ stdPrimitiveRoot q ^ i.val := by
   ext i j; simp [Matrix.diagonal_apply]
+
 /-- Transpose leaves `weylZ q` invariant. -/
 theorem weylZ_transpose (q : ℕ) : (weylZ q)ᵀ = weylZ q := by
   rw [weylZ_def, weylZPow_transpose]
+
 /-- Entrywise complex conjugation sends `weylZ q` to `weylZPow q (-1)`. -/
 theorem weylZ_map_star (q : ℕ) : (weylZ q).map star = weylZPow q (-1) := by
   rw [weylZ_def, weylZPow_map_star]
+
 /-- Conjugate transpose of `weylZ q` equals `weylZPow q (-1)`. -/
 theorem weylZ_conjTranspose (q : ℕ) : (weylZ q)ᴴ = weylZPow q (-1) := by
   rw [weylZ_def, weylZPow_conjTranspose]
+
 /-- The generalized Weyl clock `weylZ q` is unitary. -/
 theorem weylZ_mem_unitaryGroup (q : ℕ) [NeZero q] :
     weylZ q ∈ Matrix.unitaryGroup (ZMod q) ℂ := by
   rw [weylZ_def]; exact weylZPow_mem_unitaryGroup q 1
+
 /-- Trace of `weylZ q` is `1` when `q = 1` and `0` for `q ≥ 2`. -/
 theorem weylZ_trace (q : ℕ) [NeZero q] :
     (weylZ q).trace = if q = 1 then 1 else 0 := by
   rw [weylZ_def, weylZPow_trace]; simp only [zmod_one_eq_zero_iff]; split_ifs with h <;> simp [h]
+
 /-- Action of `weylZ q` on a standard basis vector: `Z|j⟩ = ζ^j |j⟩`. -/
 theorem weylZ_mulVec_single (q : ℕ) [NeZero q] (j : ZMod q) :
     weylZ q *ᵥ Pi.single j 1 = (stdPrimitiveRoot q ^ j.val) • Pi.single j 1 := by
   rw [weylZ_def, weylZPow_mulVec_single, stdPrimitiveRoot_pow_one_val_mul]
+
 /-- Natural powers of `weylZ q` recover `weylZPow q (k : ZMod q)`. -/
 theorem weylZ_pow (q : ℕ) [NeZero q] (k : ℕ) :
     weylZ q ^ k = weylZPow q (k : ZMod q) := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, ih, weylZ_def, weylZPow_mul, Nat.cast_succ]
+
 /-- Residue-indexed power `(weylZ q) ^ b.val = weylZPow q b`. -/
 theorem weylZ_pow_val (q : ℕ) [NeZero q] (b : ZMod q) :
     weylZ q ^ b.val = weylZPow q b := by
   rw [weylZ_pow, ZMod.natCast_zmod_val]
+
 /-- The generalized Weyl clock `weylZ q` has torsion `q`: `Z^q = 1`. -/
 theorem weylZ_pow_order (q : ℕ) [NeZero q] : weylZ q ^ q = 1 := by
   rw [weylZ_pow, ZMod.natCast_self, weylZPow_zero]
@@ -837,23 +859,30 @@ theorem conjScalar_qubitPauliMat (p : Fin 2 × Fin 2) :
 
 /-- Canonical equivalence between `Fin 2` and `ZMod 2`. -/
 def finTwoEquivZModTwo : Fin 2 ≃ ZMod 2 := (ZMod.finEquiv 2).toEquiv
+
 /-- Definitional expansion of `finTwoEquivZModTwo`. -/
 theorem finTwoEquivZModTwo_def : finTwoEquivZModTwo = (ZMod.finEquiv 2).toEquiv := rfl
+
 /-- Evaluation of `finTwoEquivZModTwo` as the natural cast into `ZMod 2`. -/
 @[simp, grind =]
 theorem finTwoEquivZModTwo_apply (i : Fin 2) :
     finTwoEquivZModTwo i = ((i : ℕ) : ZMod 2) := by
   fin_cases i <;> rfl
+
 /-- Evaluating `finTwoEquivZModTwo` at `0` gives `0 : ZMod 2`. -/
 theorem finTwoEquivZModTwo_zero : finTwoEquivZModTwo 0 = 0 := by simp
+
 /-- Evaluating `finTwoEquivZModTwo` at `1` gives `1 : ZMod 2`. -/
 theorem finTwoEquivZModTwo_one : finTwoEquivZModTwo 1 = 1 := by simp
+
 /-- Evaluating `finTwoEquivZModTwo.symm` at `0` gives `0 : Fin 2`. -/
 theorem finTwoEquivZModTwo_symm_zero : finTwoEquivZModTwo.symm 0 = 0 := by
   rw [Equiv.symm_apply_eq, finTwoEquivZModTwo_zero]
+
 /-- Evaluating `finTwoEquivZModTwo.symm` at `1` gives `1 : Fin 2`. -/
 theorem finTwoEquivZModTwo_symm_one : finTwoEquivZModTwo.symm 1 = 1 := by
   rw [Equiv.symm_apply_eq, finTwoEquivZModTwo_one]
+
 /-- The standard primitive `2`-nd root of unity `stdPrimitiveRoot 2` equals `-1`. -/
 theorem stdPrimitiveRoot_two : stdPrimitiveRoot 2 = -1 := by
   rw [stdPrimitiveRoot_def]
@@ -897,6 +926,7 @@ section ConcreteWitnesses
 /-- At `q = 2`, the Weyl shift `weylX 2` is Hermitian. -/
 theorem weylX_two_isHermitian : (weylX 2).IsHermitian := by
   rw [Matrix.IsHermitian, weylX_conjTranspose, weylX_def]; congr 1
+
 /-- At `q = 2`, the Weyl clock `weylZ 2` is Hermitian. -/
 theorem weylZ_two_isHermitian : (weylZ 2).IsHermitian := by
   rw [Matrix.IsHermitian, weylZ_conjTranspose, weylZ_def]; congr 1

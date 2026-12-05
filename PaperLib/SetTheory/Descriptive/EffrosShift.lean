@@ -62,10 +62,12 @@ section PrunedInfSubTree
 
 private lemma bool_le_iff_imp {a b : Bool} : a ≤ b ↔ (a = true → b = true) := by
   cases a <;> cases b <;> decide
+
 private lemma isClopen_eval_bool (s : Finset ℕ) (b : Bool) :
     IsClopen {T : Finset ℕ → Bool | T s = b} :=
   (isClopen_discrete ({b} : Set Bool)).preimage
     (continuous_apply (A := fun _ : Finset ℕ ↦ Bool) s)
+
 private lemma isClopen_imp_eval_bool (s t : Finset ℕ) :
     IsClopen {T : Finset ℕ → Bool | T t = true → T s = true} := by
   have hEq : {T : Finset ℕ → Bool | T t = true → T s = true} =
@@ -77,21 +79,26 @@ private lemma isClopen_imp_eval_bool (s t : Finset ℕ) :
 value `true` on `s` iff some `X ∈ F` has `s` as an initial segment. -/
 noncomputable def infSubTreeOfSet (F : Set InfSubNat) : Finset ℕ → Bool := by
   classical exact fun s ↦ decide (∃ X ∈ F, IsNatInitialSegment s (X : Set ℕ))
+
 lemma infSubTreeOfSet_def (F : Set InfSubNat) :
     infSubTreeOfSet F =
       (by classical exact fun s ↦ decide (∃ X ∈ F, IsNatInitialSegment s (X : Set ℕ))) := rfl
+
 @[simp, grind =]
 lemma infSubTreeOfSet_eq_true_iff {F : Set InfSubNat} {s : Finset ℕ} :
     infSubTreeOfSet F s = true ↔ ∃ X ∈ F, IsNatInitialSegment s (X : Set ℕ) := by
   classical simp [infSubTreeOfSet]
+
 @[simp, grind =]
 lemma infSubTreeOfSet_eq_false_iff {F : Set InfSubNat} {s : Finset ℕ} :
     infSubTreeOfSet F s = false ↔ ∀ X ∈ F, ¬ IsNatInitialSegment s (X : Set ℕ) := by
   classical simp [infSubTreeOfSet]
+
 lemma infSubTreeOfSet_eq_true_iff_inter_nonempty {F : Set InfSubNat} {s : Finset ℕ} :
     infSubTreeOfSet F s = true ↔ (F ∩ infSubCylinder s).Nonempty := by
   rw [infSubTreeOfSet_eq_true_iff]
   simp only [Set.Nonempty, mem_inter_iff, mem_infSubCylinder_iff]
+
 lemma infSubTreeOfSet_mono {F G : Set InfSubNat} (h : F ⊆ G) :
     infSubTreeOfSet F ≤ infSubTreeOfSet G := fun _ ↦
   bool_le_iff_imp.mpr fun hs ↦
@@ -102,11 +109,14 @@ lemma infSubTreeOfSet_mono {F G : Set InfSubNat} (h : F ⊆ G) :
 whose finite initial prefixes `X.initialFinset m` belong to `T` for all `m : ℕ`. -/
 noncomputable def bodyOfInfSubTree (T : Finset ℕ → Bool) : Set InfSubNat :=
   {X : InfSubNat | ∀ m : ℕ, T (X.initialFinset m) = true}
+
 lemma bodyOfInfSubTree_def (T : Finset ℕ → Bool) :
     bodyOfInfSubTree T = {X : InfSubNat | ∀ m : ℕ, T (X.initialFinset m) = true} := rfl
+
 @[simp, grind =]
 lemma mem_bodyOfInfSubTree_iff {T : Finset ℕ → Bool} {X : InfSubNat} :
     X ∈ bodyOfInfSubTree T ↔ ∀ m : ℕ, T (X.initialFinset m) = true := Iff.rfl
+
 lemma mem_bodyOfInfSubTree_iff_forall_initialSegment {T : Finset ℕ → Bool} {X : InfSubNat} :
     X ∈ bodyOfInfSubTree T ↔ ∀ s : Finset ℕ, IsNatInitialSegment s (X : Set ℕ) → T s = true := by
   refine ⟨fun hX s hs ↦ ?_, fun hX m ↦ hX _ (X.isNatInitialSegment_initialFinset m)⟩
@@ -114,10 +124,12 @@ lemma mem_bodyOfInfSubTree_iff_forall_initialSegment {T : Finset ℕ → Bool} {
     (isNatInitialSegment_coe_iff_eq_image_enum_Iio.mp hs).trans (X.coe_initialFinset s.card).symm
   rw [Finset.coe_injective hcoe]
   exact hX s.card
+
 lemma mem_bodyOfInfSubTree_iff_forall_cylinder {T : Finset ℕ → Bool} {X : InfSubNat} :
     X ∈ bodyOfInfSubTree T ↔ ∀ s : Finset ℕ, X ∈ infSubCylinder s → T s = true := by
   rw [mem_bodyOfInfSubTree_iff_forall_initialSegment]
   simp only [mem_infSubCylinder_iff]
+
 lemma bodyOfInfSubTree_mono {T₁ T₂ : Finset ℕ → Bool} (h : T₁ ≤ T₂) :
     bodyOfInfSubTree T₁ ⊆ bodyOfInfSubTree T₂ := fun _ hX m ↦ bool_le_iff_imp.mp (h _) (hX m)
 
@@ -140,11 +152,13 @@ def IsPrunedInfSubTree (T : Finset ℕ → Bool) : Prop :=
   (∀ ⦃s t : Finset ℕ⦄, IsNatInitialSegment s ↑t → T t = true → T s = true) ∧
     (∀ s : Finset ℕ, T s = true →
       ∃ t : Finset ℕ, IsNatInitialSegment s ↑t ∧ s.card < t.card ∧ T t = true)
+
 lemma isPrunedInfSubTree_def (T : Finset ℕ → Bool) :
     IsPrunedInfSubTree T =
       ((∀ ⦃s t : Finset ℕ⦄, IsNatInitialSegment s ↑t → T t = true → T s = true) ∧
         (∀ s : Finset ℕ, T s = true →
           ∃ t : Finset ℕ, IsNatInitialSegment s ↑t ∧ s.card < t.card ∧ T t = true)) := rfl
+
 @[simp, grind =]
 lemma isPrunedInfSubTree_iff {T : Finset ℕ → Bool} :
     IsPrunedInfSubTree T ↔
@@ -306,20 +320,24 @@ noncomputable def effrosOrderIsoPrunedTree :
 lemma effrosOrderIsoPrunedTree_apply (F : TopologicalSpace.LowerPowerspace InfSubNat) :
     effrosOrderIsoPrunedTree F =
       ⟨infSubTreeOfSet (F : Set InfSubNat), isPrunedInfSubTree_infSubTreeOfSet F⟩ := rfl
+
 @[simp, grind =]
 lemma effrosOrderIsoPrunedTree_apply_val (F : TopologicalSpace.LowerPowerspace InfSubNat) :
     (effrosOrderIsoPrunedTree F).1 = infSubTreeOfSet (F : Set InfSubNat) := rfl
+
 @[simp, grind =]
 lemma coe_effrosOrderIsoPrunedTree_symm_apply
     (T : {T : Finset ℕ → Bool // IsPrunedInfSubTree T}) :
     ((effrosOrderIsoPrunedTree.symm T : TopologicalSpace.LowerPowerspace InfSubNat) :
       Set InfSubNat) = bodyOfInfSubTree T.1 := rfl
+
 @[grind =]
 lemma effrosOrderIsoPrunedTree_apply_eq_true_iff
     (F : TopologicalSpace.LowerPowerspace InfSubNat) (s : Finset ℕ) :
     (effrosOrderIsoPrunedTree F).1 s = true ↔
       ((F : Set InfSubNat) ∩ infSubCylinder s).Nonempty := by
   rw [effrosOrderIsoPrunedTree_apply_val, infSubTreeOfSet_eq_true_iff_inter_nonempty]
+
 @[simp, grind =]
 lemma mem_effrosOrderIsoPrunedTree_symm_iff
     (T : {T : Finset ℕ → Bool // IsPrunedInfSubTree T}) (X : InfSubNat) :
@@ -472,6 +490,7 @@ private lemma isOpen_setOf_notMem_bodyOfInfSubTree_ambient :
     exact ⟨fun ⟨s, hs, hTs⟩ ↦ ⟨s, hTs, hs⟩, fun ⟨s, hTs, hs⟩ ↦ ⟨s, hs, hTs⟩⟩
   rw [hEq]
   exact isOpen_iUnion fun s ↦ (isClopen_eval_bool s false).isOpen.prod (isOpen_infSubCylinder s)
+
 private lemma isClosed_setOf_mem_bodyOfInfSubTree_ambient :
     IsClosed {p : (Finset ℕ → Bool) × InfSubNat | p.2 ∈ bodyOfInfSubTree p.1} :=
   isOpen_compl_iff.mp isOpen_setOf_notMem_bodyOfInfSubTree_ambient
@@ -502,9 +521,11 @@ section ShiftInvariantPrunedTrees
 element of `t` and `insert n t` belongs to `T`, `t` also belongs to `T`. -/
 def IsShiftInvariantInfSubTree (T : Finset ℕ → Bool) : Prop :=
   ∀ (t : Finset ℕ) (n : ℕ), (∀ m ∈ t, n < m) → T (insert n t) = true → T t = true
+
 lemma isShiftInvariantInfSubTree_def (T : Finset ℕ → Bool) :
     IsShiftInvariantInfSubTree T =
       ∀ (t : Finset ℕ) (n : ℕ), (∀ m ∈ t, n < m) → T (insert n t) = true → T t = true := rfl
+
 @[simp, grind =]
 lemma isShiftInvariantInfSubTree_iff {T : Finset ℕ → Bool} :
     IsShiftInvariantInfSubTree T ↔
@@ -638,8 +659,10 @@ theorem isOpen_setOf_notMem_bodyOfInfSubTree_shift :
 -/
 def IsShiftInvariantEffros (F : TopologicalSpace.LowerPowerspace InfSubNat) : Prop :=
   InfSubNat.IsShiftInvariant (F : Set InfSubNat)
+
 lemma isShiftInvariantEffros_def (F : TopologicalSpace.LowerPowerspace InfSubNat) :
     IsShiftInvariantEffros F = InfSubNat.IsShiftInvariant (F : Set InfSubNat) := rfl
+
 @[simp, grind =]
 lemma isShiftInvariantEffros_iff {F : TopologicalSpace.LowerPowerspace InfSubNat} :
     IsShiftInvariantEffros F ↔ InfSubNat.IsShiftInvariant (F : Set InfSubNat) := Iff.rfl
@@ -667,14 +690,17 @@ lemma effrosShiftOrderIsoPrunedTree_apply
       ⟨infSubTreeOfSet (F.1 : Set InfSubNat), (effrosOrderIsoPrunedTree F.1).2,
         (isShiftInvariant_iff_isShiftInvariantInfSubTree_infSubTreeOfSet F.1.isClosed).mp F.2⟩ :=
   rfl
+
 @[simp, grind =]
 lemma effrosShiftOrderIsoPrunedTree_apply_val
     (F : {F : TopologicalSpace.LowerPowerspace InfSubNat // IsShiftInvariantEffros F}) :
     (effrosShiftOrderIsoPrunedTree F).1 = infSubTreeOfSet (F.1 : Set InfSubNat) := rfl
+
 @[simp, grind =]
 lemma coe_effrosShiftOrderIsoPrunedTree_symm_apply
     (T : {T : Finset ℕ → Bool // IsPrunedInfSubTree T ∧ IsShiftInvariantInfSubTree T}) :
     ((effrosShiftOrderIsoPrunedTree.symm T).1 : Set InfSubNat) = bodyOfInfSubTree T.1 := rfl
+
 @[grind =]
 lemma effrosShiftOrderIsoPrunedTree_apply_eq_true_iff
     (F : {F : TopologicalSpace.LowerPowerspace InfSubNat // IsShiftInvariantEffros F})
@@ -682,6 +708,7 @@ lemma effrosShiftOrderIsoPrunedTree_apply_eq_true_iff
     (effrosShiftOrderIsoPrunedTree F).1 s = true ↔
       ((F.1 : Set InfSubNat) ∩ infSubCylinder s).Nonempty := by
   rw [effrosShiftOrderIsoPrunedTree_apply_val, infSubTreeOfSet_eq_true_iff_inter_nonempty]
+
 @[simp, grind =]
 lemma mem_effrosShiftOrderIsoPrunedTree_symm_iff
     (T : {T : Finset ℕ → Bool // IsPrunedInfSubTree T ∧ IsShiftInvariantInfSubTree T})
@@ -709,12 +736,17 @@ theorem measurableSet_setOf_isShiftInvariantEffros :
 
 /-- The empty initial-segment tree `fun _ ↦ false`. -/
 def prunedTreeEmpty : Finset ℕ → Bool := fun _ ↦ false
+
 lemma prunedTreeEmpty_def : prunedTreeEmpty = fun _ : Finset ℕ ↦ false := rfl
+
 @[simp, grind =] lemma prunedTreeEmpty_apply (s : Finset ℕ) : prunedTreeEmpty s = false := rfl
+
 lemma isPrunedInfSubTree_prunedTreeEmpty : IsPrunedInfSubTree prunedTreeEmpty :=
   ⟨fun _ _ _ ht ↦ Bool.noConfusion ht, fun _ hs ↦ Bool.noConfusion hs⟩
+
 lemma isShiftInvariantInfSubTree_prunedTreeEmpty : IsShiftInvariantInfSubTree prunedTreeEmpty :=
   fun _ _ _ hins ↦ Bool.noConfusion hins
+
 @[simp, grind =]
 lemma bodyOfInfSubTree_prunedTreeEmpty : bodyOfInfSubTree prunedTreeEmpty = ∅ := by
   ext X; simp only [mem_bodyOfInfSubTree_iff, prunedTreeEmpty_apply, Bool.false_eq_true,
@@ -722,7 +754,9 @@ lemma bodyOfInfSubTree_prunedTreeEmpty : bodyOfInfSubTree prunedTreeEmpty = ∅ 
 
 /-- The full initial-segment tree `infSubTreeOfSet Set.univ`. -/
 noncomputable def prunedTreeUniv : Finset ℕ → Bool := infSubTreeOfSet Set.univ
+
 lemma prunedTreeUniv_def : prunedTreeUniv = infSubTreeOfSet Set.univ := rfl
+
 @[simp, grind =]
 lemma prunedTreeUniv_apply (s : Finset ℕ) : prunedTreeUniv s = true := by
   rw [prunedTreeUniv_def, infSubTreeOfSet_eq_true_iff]
@@ -730,10 +764,13 @@ lemma prunedTreeUniv_apply (s : Finset ℕ) : prunedTreeUniv s = true := by
     have h1 : a ≤ s.sup id := Finset.le_sup (f := id) ha
     have h2 : s.sup id + 1 ≤ b := InfSubNat.mem_Ici.mp hb; omega
   exact ⟨InfSubNat.appendFinset s _, trivial, InfSubNat.isNatInitialSegment_appendFinset hsY⟩
+
 lemma isPrunedInfSubTree_prunedTreeUniv : IsPrunedInfSubTree prunedTreeUniv :=
   isPrunedInfSubTree_infSubTreeOfSet Set.univ
+
 lemma isShiftInvariantInfSubTree_prunedTreeUniv : IsShiftInvariantInfSubTree prunedTreeUniv :=
   fun _ _ _ _ ↦ prunedTreeUniv_apply _
+
 @[simp, grind =]
 lemma bodyOfInfSubTree_prunedTreeUniv : bodyOfInfSubTree prunedTreeUniv = Set.univ :=
   isClosed_univ.bodyOfInfSubTree_infSubTreeOfSet
@@ -766,10 +803,13 @@ instance instNontrivialShiftInvariantEffros :
 
 /-- Root-only tree `fun s ↦ decide (s = ∅)`: shift-invariant, yet fails `IsPrunedInfSubTree`. -/
 def nonPrunedRootTree : Finset ℕ → Bool := fun s ↦ decide (s = ∅)
+
 lemma nonPrunedRootTree_def : nonPrunedRootTree = fun s : Finset ℕ ↦ decide (s = ∅) := rfl
+
 @[simp, grind =]
 lemma nonPrunedRootTree_eq_true_iff {s : Finset ℕ} : nonPrunedRootTree s = true ↔ s = ∅ := by
   simp [nonPrunedRootTree]
+
 lemma isShiftInvariantInfSubTree_nonPrunedRootTree :
     IsShiftInvariantInfSubTree nonPrunedRootTree := fun t n _ hins ↦ by
   simp only [nonPrunedRootTree_eq_true_iff] at hins
@@ -784,7 +824,9 @@ theorem not_isPrunedInfSubTree_nonPrunedRootTree : ¬ IsPrunedInfSubTree nonPrun
 /-- Initial-segment tree `infSubTreeOfSet {InfSubNat.univ}` of the closed singleton
 `{InfSubNat.univ}`: pruned (`IsPrunedInfSubTree`), yet fails `IsShiftInvariantInfSubTree`. -/
 noncomputable def singletonUnivTree : Finset ℕ → Bool := infSubTreeOfSet {InfSubNat.univ}
+
 lemma singletonUnivTree_def : singletonUnivTree = infSubTreeOfSet {InfSubNat.univ} := rfl
+
 lemma isPrunedInfSubTree_singletonUnivTree : IsPrunedInfSubTree singletonUnivTree :=
   isPrunedInfSubTree_infSubTreeOfSet {InfSubNat.univ}
 

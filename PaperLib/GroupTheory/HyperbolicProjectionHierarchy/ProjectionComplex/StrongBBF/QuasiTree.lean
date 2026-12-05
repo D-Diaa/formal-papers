@@ -59,17 +59,20 @@ private def SPieceChain.cost {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι
   | .refl _ => 0
   | .intra p p' rest => dist p p' + rest.cost L
   | .jump _ _ _ rest => L + rest.cost L
+
 private lemma SPieceChain.cost_nonneg {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K L : ℝ}
     (hL : 0 ≤ L) {u v : Σ i, X i} (c : SPieceChain D π K u v) : 0 ≤ c.cost L := by
   induction c with
   | refl _ => exact le_rfl
   | intra p p' _ ih => simp only [SPieceChain.cost]; linarith [dist_nonneg (x := p) (y := p')]
   | jump _ _ _ _ ih => simp only [SPieceChain.cost]; linarith
+
 private def SPieceChain.append {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     {u v w : Σ i, X i} : SPieceChain D π K u v → SPieceChain D π K v w → SPieceChain D π K u w
   | .refl _, c₂ => c₂
   | .intra p p' rest, c₂ => .intra p p' (rest.append c₂)
   | .jump hadj hp hq rest, c₂ => .jump hadj hp hq (rest.append c₂)
+
 private lemma SPieceChain.cost_append {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     (L : ℝ) {u v w : Σ i, X i} (c₁ : SPieceChain D π K u v) (c₂ : SPieceChain D π K v w) :
     (c₁.append c₂).cost L = c₁.cost L + c₂.cost L := by
@@ -77,11 +80,13 @@ private lemma SPieceChain.cost_append {D : ι → ι → ι → ℝ} {π : ∀ i
   | refl _ => simp [SPieceChain.append, SPieceChain.cost]
   | intra _ _ _ ih => simp only [SPieceChain.append, SPieceChain.cost, ih]; ring
   | jump _ _ _ _ ih => simp only [SPieceChain.append, SPieceChain.cost, ih]; ring
+
 private def SPieceChain.symm {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     {u v : Σ i, X i} : SPieceChain D π K u v → SPieceChain D π K v u
   | .refl u => .refl u
   | .intra p p' rest => rest.symm.append (.intra p' p (.refl _))
   | .jump hadj hp hq rest => rest.symm.append (.jump hadj.symm hq hp (.refl _))
+
 private lemma SPieceChain.cost_symm {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     (L : ℝ) {u v : Σ i, X i} (c : SPieceChain D π K u v) : c.symm.cost L = c.cost L := by
   induction c with
@@ -94,8 +99,10 @@ private lemma SPieceChain.cost_symm {D : ι → ι → ι → ℝ} {π : ∀ i :
 
 private noncomputable def sClampDist (L : ℝ) (i₀ : ι) (p₀ : X i₀) (u : Σ i, X i) : ℝ :=
   by classical exact if h : u.1 = i₀ then min (dist p₀ (h ▸ u.2)) (2 * L) else L
+
 private lemma sClampDist_same (L : ℝ) (i₀ : ι) (p₀ p : X i₀) :
     sClampDist L i₀ p₀ ⟨i₀, p⟩ = min (dist p₀ p) (2 * L) := by simp [sClampDist]
+
 private lemma sClampDist_ne (L : ℝ) (i₀ : ι) (p₀ : X i₀) {j : ι} (hj : j ≠ i₀) (q : X j) :
     sClampDist L i₀ p₀ ⟨j, q⟩ = L := by simp [sClampDist, hj]
 
@@ -150,22 +157,28 @@ section SPieceDistLemmas
 variable {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K L : ℝ}
 private lemma bddBelow_sPieceCostSet (hL : 0 ≤ L) (u v : Σ i, X i) :
     BddBelow (sPieceCostSet D π K L u v) := ⟨0, fun _ ⟨c, hc⟩ ↦ hc ▸ c.cost_nonneg hL⟩
+
 private lemma sPieceDist_nonneg (hL : 0 ≤ L) (u v : Σ i, X i) : 0 ≤ sPieceDist D π K L u v :=
   Real.sInf_nonneg fun _ ⟨c, hc⟩ ↦ hc ▸ c.cost_nonneg hL
+
 private lemma sPieceDist_self (hL : 0 ≤ L) (u : Σ i, X i) : sPieceDist D π K L u u = 0 :=
   le_antisymm (csInf_le (bddBelow_sPieceCostSet hL u u) ⟨.refl u, rfl⟩) (sPieceDist_nonneg hL u u)
+
 private lemma sPieceDist_comm (u v : Σ i, X i) :
     sPieceDist D π K L u v = sPieceDist D π K L v u := by
   have hset : sPieceCostSet D π K L u v = sPieceCostSet D π K L v u := Set.ext fun _ ↦
     ⟨fun ⟨c, hc⟩ ↦ ⟨c.symm, c.cost_symm L ▸ hc⟩, fun ⟨c, hc⟩ ↦ ⟨c.symm, c.cost_symm L ▸ hc⟩⟩
   rw [sPieceDist, sPieceDist, hset]
+
 private lemma sPieceDist_le_dist (hL : 0 ≤ L) (i : ι) (p p' : X i) :
     sPieceDist D π K L ⟨i, p⟩ ⟨i, p'⟩ ≤ dist p p' :=
   csInf_le (bddBelow_sPieceCostSet hL _ _) ⟨.intra p p' (.refl _), by simp [SPieceChain.cost]⟩
+
 private lemma min_le_sPieceDist (hL : 0 ≤ L) (i : ι) (p p' : X i) :
     min (dist p p') (2 * L) ≤ sPieceDist D π K L ⟨i, p⟩ ⟨i, p'⟩ :=
   le_csInf ⟨dist p p', .intra p p' (.refl _), by simp [SPieceChain.cost]⟩ fun _ ⟨c, hr⟩ ↦ by
     simpa [← hr, sClampDist_same] using sClampDist_le_cost hL i p c
+
 private lemma sPieceDist_eq_of_adj (hL : 0 ≤ L) {i j : ι}
     (hadj : (strongProjectionGraph D K).Adj i j)
     {p : X i} (hp : p ∈ π i j) {q : X j} (hq : q ∈ π j i) :
@@ -175,6 +188,7 @@ private lemma sPieceDist_eq_of_adj (hL : 0 ≤ L) {i j : ι}
       ⟨.jump hadj hp hq (.refl _), by simp [SPieceChain.cost]⟩)
     (le_csInf ⟨L, .jump hadj hp hq (.refl _), by simp [SPieceChain.cost]⟩ fun _ ⟨c, hr⟩ ↦ by
       simpa [← hr, sClampDist_ne L i p hadj.1.symm q] using sClampDist_le_cost hL i p c)
+
 private lemma sPieceDist_jump_le (hL : 0 ≤ L) {i j : ι}
     (hadj : (strongProjectionGraph D K).Adj i j)
     {p : X i} (hp : p ∈ π i j) {q : X j} (hq : q ∈ π j i) (w : Σ k, X k) :
@@ -187,6 +201,7 @@ private lemma sPieceDist_jump_le (hL : 0 ≤ L) {i j : ι}
   · have hne' : ¬ (sPieceCostSet D π K L ⟨i, p⟩ w).Nonempty := fun ⟨_, c, _⟩ ↦
       hne ⟨L + c.cost L, .jump hadj.symm hq hp c, rfl⟩
     rw [not_nonempty_iff_eq_empty] at hne hne'; simp [sPieceDist, hne, hne', hL]
+
 private lemma sPieceDist_triangle (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty)
     (hconn : (strongProjectionGraph D K).Connected) (hL : 0 ≤ L) (u v w : Σ i, X i) :
     sPieceDist D π K L u w ≤ sPieceDist D π K L u v + sPieceDist D π K L v w := by
@@ -200,12 +215,14 @@ private lemma sPieceDist_triangle (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j
   have hle : sPieceDist D π K L u w ≤ (d₁.append d₂).cost L :=
     csInf_le (bddBelow_sPieceCostSet hL u w) ⟨d₁.append d₂, rfl⟩
   rw [d₁.cost_append] at hle; linarith
+
 private lemma le_sPieceDist_of_ne (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty)
     (hconn : (strongProjectionGraph D K).Connected) (hL : 0 ≤ L) {i j : ι} (hij : i ≠ j)
     (p : X i) (q : X j) : L ≤ sPieceDist D π K L ⟨i, p⟩ ⟨j, q⟩ := by
   obtain ⟨c₀⟩ := nonempty_sPieceChain hπ hconn ⟨i, p⟩ ⟨j, q⟩
   exact le_csInf ⟨c₀.cost L, c₀, rfl⟩ fun _ ⟨c, hr⟩ ↦ by
     simpa [← hr, sClampDist_ne L i p hij.symm q] using sClampDist_le_cost hL i p c
+
 private lemma eq_of_sPieceDist_eq_zero (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty)
     (hconn : (strongProjectionGraph D K).Connected) (hL : 0 < L) {u v : Σ i, X i}
     (hd : sPieceDist D π K L u v = 0) : u = v := by
@@ -219,19 +236,24 @@ end SPieceDistLemmas
 private abbrev SEdgePair (D : ι → ι → ι → ℝ) (π : ∀ i : ι, ι → Set (X i)) (K : ℝ) : Type _ :=
   {e : (Σ i, X i) × (Σ i, X i) //
     (strongProjectionGraph D K).Adj e.1.1 e.2.1 ∧ e.1.2 ∈ π e.1.1 e.2.1 ∧ e.2.2 ∈ π e.2.1 e.1.1}
+
 private def SEdgePair.rev {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     (e : SEdgePair D π K) : SEdgePair D π K :=
   ⟨(e.1.2, e.1.1), e.2.1.symm, e.2.2.2, e.2.2.1⟩
+
 omit [∀ i, MetricSpace (X i)] in
 private lemma SEdgePair.rev_rev {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     (e : SEdgePair D π K) : e.rev.rev = e := rfl
+
 omit [∀ i, MetricSpace (X i)] in
 private lemma SEdgePair.rev_ne_self {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     (e : SEdgePair D π K) : e.rev ≠ e :=
   fun h ↦ e.2.1.1 (congrArg (fun d : SEdgePair D π K ↦ d.1.1.1) h).symm
+
 private lemma sPieceDist_edgePair {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K L : ℝ}
     (hL : 0 ≤ L) (e : SEdgePair D π K) : sPieceDist D π K L e.1.1 e.1.2 = L :=
   sPieceDist_eq_of_adj hL e.2.1 e.2.2.1 e.2.2.2
+
 private lemma sPieceDist_edgePair_symm {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K L : ℝ}
     (hL : 0 ≤ L) (e : SEdgePair D π K) : sPieceDist D π K L e.1.2 e.1.1 = L := by
   rw [sPieceDist_comm, sPieceDist_edgePair hL e]
@@ -267,11 +289,13 @@ variable {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K L
 private def sRawAnchor (L : ℝ) (x : SRawPoint D π K L) (a : Bool) : (Σ i, X i) × ℝ :=
   match x, a with
   | .inl u, _ => (u, 0) | .inr (e, t), false => (e.1.1, t) | .inr (e, t), true => (e.1.2, L - t)
+
 omit [∀ i, MetricSpace (X i)] in
 private lemma sRawAnchor_snd_nonneg (x : SRawPoint D π K L) (a : Bool) :
     0 ≤ (sRawAnchor L x a).2 := by
   rcases x with _ | ⟨_, t⟩; · exact le_rfl
   cases a <;> [exact t.2.1; exact sub_nonneg.mpr t.2.2]
+
 private lemma sPieceDist_rawAnchor_le (hL : 0 ≤ L) (x : SRawPoint D π K L) (a b : Bool) :
     sPieceDist D π K L (sRawAnchor L x a).1 (sRawAnchor L x b).1 ≤
       (sRawAnchor L x a).2 + (sRawAnchor L x b).2 := by
@@ -279,14 +303,17 @@ private lemma sPieceDist_rawAnchor_le (hL : 0 ≤ L) (x : SRawPoint D π K L) (a
   cases a <;> cases b <;>
     simp only [sRawAnchor, sPieceDist_self hL, sPieceDist_edgePair hL e,
       sPieceDist_edgePair_symm hL e] <;> linarith [t.2.1, t.2.2]
+
 private noncomputable def sBridgeBranch (D : ι → ι → ι → ℝ) (π : ∀ i : ι, ι → Set (X i)) (K L : ℝ)
     (x y : SRawPoint D π K L) (a b : Bool) : ℝ :=
   (sRawAnchor L x a).2 + sPieceDist D π K L (sRawAnchor L x a).1 (sRawAnchor L y b).1 +
     (sRawAnchor L y b).2
+
 private noncomputable def sBridgeDist (D : ι → ι → ι → ℝ) (π : ∀ i : ι, ι → Set (X i)) (K L : ℝ)
     (x y : SRawPoint D π K L) : ℝ :=
   min (min (sBridgeBranch D π K L x y false false) (sBridgeBranch D π K L x y false true))
       (min (sBridgeBranch D π K L x y true false) (sBridgeBranch D π K L x y true true))
+
 private lemma sBridgeDist_le_branch (x y : SRawPoint D π K L) (a b : Bool) :
     sBridgeDist D π K L x y ≤ sBridgeBranch D π K L x y a b := by
   cases a <;> cases b <;> first
@@ -294,6 +321,7 @@ private lemma sBridgeDist_le_branch (x y : SRawPoint D π K L) (a b : Bool) :
     | exact (min_le_left _ _).trans (min_le_right _ _)
     | exact (min_le_right _ _).trans (min_le_left _ _)
     | exact (min_le_right _ _).trans (min_le_right _ _)
+
 private lemma exists_branch_eq_sBridgeDist (x y : SRawPoint D π K L) :
     ∃ a b : Bool, sBridgeDist D π K L x y = sBridgeBranch D π K L x y a b := by
   rcases min_choice
@@ -308,16 +336,19 @@ private lemma exists_branch_eq_sBridgeDist (x y : SRawPoint D π K L) :
         (sBridgeBranch D π K L x y true true) with h21 | h22 <;>
       [exact ⟨true, false, by rw [sBridgeDist, h2, h21]⟩;
        exact ⟨true, true, by rw [sBridgeDist, h2, h22]⟩]
+
 private lemma le_sBridgeDist_iff {x y : SRawPoint D π K L} {c : ℝ} :
     c ≤ sBridgeDist D π K L x y ↔ ∀ a b : Bool, c ≤ sBridgeBranch D π K L x y a b :=
   ⟨fun h a b ↦ h.trans (sBridgeDist_le_branch x y a b),
     fun h ↦ let ⟨a, b, hab⟩ := exists_branch_eq_sBridgeDist x y; hab ▸ h a b⟩
+
 private lemma sBridgeDist_comm (x y : SRawPoint D π K L) :
     sBridgeDist D π K L x y = sBridgeDist D π K L y x := by
   have hbr (a b : Bool) : sBridgeBranch D π K L x y a b = sBridgeBranch D π K L y x b a := by
     simp only [sBridgeBranch, sPieceDist_comm (u := (sRawAnchor L x a).1)]; ring
   exact le_antisymm (le_sBridgeDist_iff.mpr fun a b ↦ hbr b a ▸ sBridgeDist_le_branch x y b a)
     (le_sBridgeDist_iff.mpr fun a b ↦ hbr a b ▸ sBridgeDist_le_branch y x b a)
+
 private noncomputable def sRawDist (D : ι → ι → ι → ℝ) (π : ∀ i : ι, ι → Set (X i)) (K L : ℝ)
     (x y : SRawPoint D π K L) : ℝ :=
   match x, y with
@@ -326,6 +357,7 @@ private noncomputable def sRawDist (D : ι → ι → ι → ℝ) (π : ∀ i : 
         else if e₁ = e₂.rev then |(s : ℝ) - (L - (t : ℝ))|
         else sBridgeDist D π K L (.inr (e₁, s)) (.inr (e₂, t))
   | x, y => sBridgeDist D π K L x y
+
 private lemma sRawDist_comm (x y : SRawPoint D π K L) :
     sRawDist D π K L x y = sRawDist D π K L y x := by
   rcases x with u | ⟨e₁, s⟩ <;> rcases y with v | ⟨e₂, t⟩ <;> try exact sBridgeDist_comm _ _
@@ -336,6 +368,7 @@ private lemma sRawDist_comm (x y : SRawPoint D π K L) :
     congr 1; ring
   · have h2' : e₂ ≠ e₁.rev := fun h ↦ h2 (by rw [h, SEdgePair.rev_rev])
     simp only [h1, Ne.symm h1, h2, h2', ↓reduceIte]; exact sBridgeDist_comm _ _
+
 private lemma sBridgeDist_rev_left (e : SEdgePair D π K) (t s : Icc (0 : ℝ) L)
     (hts : (s : ℝ) = L - (t : ℝ)) (z : SRawPoint D π K L) :
     sBridgeDist D π K L (.inr (e, t)) z = sBridgeDist D π K L (.inr (e.rev, s)) z := by
@@ -346,6 +379,7 @@ private lemma sBridgeDist_rev_left (e : SEdgePair D π K) (t s : Icc (0 : ℝ) L
   refine le_antisymm (le_sBridgeDist_iff.mpr fun a b ↦ ?_) (le_sBridgeDist_iff.mpr fun a b ↦ ?_)
   · rw [hbr a b]; exact sBridgeDist_le_branch _ z (!a) b
   · simpa [hbr (!a) b] using sBridgeDist_le_branch (.inr (e.rev, s)) z (!a) b
+
 private lemma sRawDist_le_sBridgeDist (hL : 0 ≤ L) (x y : SRawPoint D π K L) :
     sRawDist D π K L x y ≤ sBridgeDist D π K L x y := by
   rcases x with u | ⟨e₁, s⟩ <;> rcases y with v | ⟨e₂, t⟩ <;> try exact le_rfl
@@ -365,6 +399,7 @@ private lemma sRawDist_le_sBridgeDist (hL : 0 ≤ L) (x y : SRawPoint D π K L) 
     rw [sBridgeDist_comm, sBridgeDist_rev_left e₂ t t' rfl, sBridgeDist_comm]
     exact hsame e₂.rev s t'
   · exact le_rfl
+
 private lemma sRawDist_revEdge_left (e : SEdgePair D π K) (t s : Icc (0 : ℝ) L)
     (hts : (s : ℝ) = L - (t : ℝ)) (z : SRawPoint D π K L) :
     sRawDist D π K L (.inr (e, t)) z = sRawDist D π K L (.inr (e.rev, s)) z := by
@@ -380,6 +415,7 @@ private lemma sRawDist_revEdge_left (e : SEdgePair D π K) (t s : Icc (0 : ℝ) 
         simpa [SEdgePair.rev_rev] using congrArg SEdgePair.rev h)
       simp only [h1, h2, hne1, hne2, ↓reduceIte]
       exact sBridgeDist_rev_left e t s hts (.inr (e₂, u))
+
 private lemma sRawDist_attachSrc_left (e : SEdgePair D π K) (t : Icc (0 : ℝ) L)
     (ht : (t : ℝ) = 0) (z : SRawPoint D π K L) :
     sRawDist D π K L (.inr (e, t)) z = sRawDist D π K L (.inl e.1.1) z := by
@@ -409,6 +445,7 @@ private lemma sRawDist_attachSrc_left (e : SEdgePair D π K) (t : Icc (0 : ℝ) 
     rw [ht, zero_sub, abs_neg, abs_of_nonneg u'.2.1, sBridgeDist_comm,
       sBridgeDist_rev_left e₂ u u' rfl, sBridgeDist_comm, hsrc e₂.rev u']
   · exact hbr_eq (.inr (e₂, u))
+
 private lemma sRawDist_step_left {a b : SRawPoint D π K L} (hs : SRawStep D π K L a b)
     (z : SRawPoint D π K L) : sRawDist D π K L a z = sRawDist D π K L b z := by
   rcases hs with ⟨e, t, ht⟩ | ⟨e, t, ht⟩ | ⟨e, t, s, hts⟩
@@ -417,6 +454,7 @@ private lemma sRawDist_step_left {a b : SRawPoint D π K L} (hs : SRawStep D π 
     exact (sRawDist_revEdge_left e t z0 (by simp [z0, ht]) z).trans
       (sRawDist_attachSrc_left e.rev z0 rfl z)
   · exact sRawDist_revEdge_left e t s hts z
+
 private lemma sRawDist_step_right {a b : SRawPoint D π K L} (hs : SRawStep D π K L a b)
     (z : SRawPoint D π K L) : sRawDist D π K L z a = sRawDist D π K L z b := by
   rw [sRawDist_comm z a, sRawDist_step_left hs z, sRawDist_comm b z]
@@ -445,6 +483,7 @@ private lemma sRawDist_self (hL : 0 ≤ L) (x : SRawPoint D π K L) : sRawDist D
         sBridgeDist_le_branch (D := D) (π := π) (K := K) (L := L) (.inl u) (.inl u) false false
     · simp [sBridgeBranch, sRawAnchor, sPieceDist_self hL]
   · classical simp [sRawDist]
+
 private lemma sBridgeDist_triangle (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty)
     (hconn : (strongProjectionGraph D K).Connected) (hL : 0 ≤ L) (x y z : SRawPoint D π K L) :
     sBridgeDist D π K L x z ≤ sBridgeDist D π K L x y + sBridgeDist D π K L y z := by
@@ -456,13 +495,16 @@ private lemma sBridgeDist_triangle (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i 
   have htri2 := sPieceDist_triangle hπ hconn hL (sRawAnchor L y c₁).1
     (sRawAnchor L y c₂).1 (sRawAnchor L z b).1
   have hbr := sBridgeDist_le_branch x z a b; simp only [sBridgeBranch] at hbr ⊢; linarith
+
 private def SSameUndirEdge : SRawPoint D π K L → SRawPoint D π K L → Prop
   | .inr (e₁, _), .inr (e₂, _) => e₁ = e₂ ∨ e₁ = e₂.rev | _, _ => False
+
 omit [∀ i, MetricSpace (X i)] in
 private lemma sSameUndirEdge_symm {x y : SRawPoint D π K L} (h : SSameUndirEdge x y) :
     SSameUndirEdge y x := by
   rcases x with _ | ⟨e₁, _⟩ <;> rcases y with _ | ⟨e₂, _⟩ <;> try exact h
   exact h.elim (fun h1 ↦ Or.inl h1.symm) (fun h2 ↦ Or.inr (by rw [h2, SEdgePair.rev_rev]))
+
 omit [∀ i, MetricSpace (X i)] in
 private lemma sSameUndirEdge_trans {x y z : SRawPoint D π K L} (hxy : SSameUndirEdge x y)
     (hyz : SSameUndirEdge y z) : SSameUndirEdge x z := by
@@ -471,11 +513,13 @@ private lemma sSameUndirEdge_trans {x y z : SRawPoint D π K L} (hxy : SSameUndi
   · exact False.elim hyz
   · rcases hxy with rfl | rfl <;> rcases hyz with rfl | rfl <;>
       simp [SSameUndirEdge, SEdgePair.rev_rev]
+
 private lemma sRawDist_eq_sBridgeDist_of_not_same {x y : SRawPoint D π K L}
     (h : ¬ SSameUndirEdge x y) : sRawDist D π K L x y = sBridgeDist D π K L x y := by
   rcases x with _ | ⟨e₁, s⟩ <;> rcases y with _ | ⟨e₂, t⟩ <;> try rfl
   classical simp [sRawDist, show e₁ ≠ e₂ from fun heq ↦ h (Or.inl heq),
     show e₁ ≠ e₂.rev from fun heq ↦ h (Or.inr heq)]
+
 private lemma sBridgeDist_le_same_add_bridge {x y : SRawPoint D π K L} (hxy : SSameUndirEdge x y)
     (z : SRawPoint D π K L) :
     sBridgeDist D π K L x z ≤ sRawDist D π K L x y + sBridgeDist D π K L y z := by
@@ -490,6 +534,7 @@ private lemma sBridgeDist_le_same_add_bridge {x y : SRawPoint D π K L} (hxy : S
     cases c <;> simp only [sBridgeBranch, sRawAnchor, SEdgePair.rev, Bool.not_false,
       Bool.not_true] at hbr ⊢ <;>
       linarith [le_abs_self ((s : ℝ) - (L - (t : ℝ))), neg_le_abs ((s : ℝ) - (L - (t : ℝ)))]
+
 private lemma sRawDist_triangle (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty)
     (hconn : (strongProjectionGraph D K).Connected) (hL : 0 ≤ L) (x y z : SRawPoint D π K L) :
     sRawDist D π K L x z ≤ sRawDist D π K L x y + sRawDist D π K L y z := by
@@ -519,6 +564,7 @@ private lemma sRawDist_triangle (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).
     exact (sBridgeDist_le_same_add_bridge (sSameUndirEdge_symm hyz) x).trans_eq (add_comm _ _)
   · rw [sRawDist_eq_sBridgeDist_of_not_same hxy, sRawDist_eq_sBridgeDist_of_not_same hyz]
     exact (sRawDist_le_sBridgeDist hL x z).trans (sBridgeDist_triangle hπ hconn hL x y z)
+
 omit [∀ i, MetricSpace (X i)] in
 private lemma sQuot_eq_anchor_of_snd_zero (x : SRawPoint D π K L) (a : Bool)
     (ha : (sRawAnchor L x a).2 = 0) :
@@ -527,6 +573,7 @@ private lemma sQuot_eq_anchor_of_snd_zero (x : SRawPoint D π K L) (a : Bool)
   cases a
   · exact Quot.sound (SRawStep.attachSrc e t ha)
   · simp only [sRawAnchor] at ha; exact Quot.sound (SRawStep.attachTgt e t (by linarith))
+
 private lemma sQuot_eq_of_sRawDist_eq_zero (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty)
     (hconn : (strongProjectionGraph D K).Connected) (hL : 0 < L) {x y : SRawPoint D π K L}
     (hd : sRawDist D π K L x y = 0) :
@@ -759,9 +806,11 @@ inductive StrongQuasiTreeOfSpaces.WalkChain (D : ι → ι → ι → ℝ) (π :
     {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} (L : ℝ) {u v : Σ i, X i} : WalkChain D π K u v → ℝ
   | .single p q => dist p q
   | .step p (a := a) _ _ _ rest => dist p a + L + rest.cost L
+
 @[simp] theorem StrongQuasiTreeOfSpaces.WalkChain.cost_single {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} (L : ℝ) {i : ι} (p q : X i) :
     (WalkChain.single (D := D) (π := π) (K := K) p q).cost L = dist p q := rfl
+
 @[simp] theorem StrongQuasiTreeOfSpaces.WalkChain.cost_step {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} (L : ℝ) {i j : ι} (p : X i) {a : X i} (ha : a ∈ π i j)
     (hadj : (strongProjectionGraph D K).Adj i j) {b : X j} (hb : b ∈ π j i)
@@ -773,17 +822,20 @@ private def StrongQuasiTreeOfSpaces.WalkChain.prependIntra {D : ι → ι → ι
     WalkChain D π K ⟨i, p'⟩ v → WalkChain D π K ⟨i, p⟩ v
   | .single _ q => .single p q
   | .step _ ha hadj hb rest => .step p ha hadj hb rest
+
 private lemma StrongQuasiTreeOfSpaces.WalkChain.cost_prependIntra {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} (L : ℝ) {i : ι} (p p' : X i) {v : Σ k, X k}
     (w : WalkChain D π K ⟨i, p'⟩ v) : (w.prependIntra p).cost L ≤ dist p p' + w.cost L := by
   cases w with
   | single _ q => exact dist_triangle p p' q
   | @step _ _ _ a _ _ _ _ _ _ => simp only [prependIntra, cost]; linarith [dist_triangle p p' a]
+
 private def SPieceChain.toWalkChain {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)} {K : ℝ}
     {u v : Σ i, X i} : SPieceChain D π K u v → StrongQuasiTreeOfSpaces.WalkChain D π K u v
   | .refl ⟨_, p⟩ => .single p p
   | .intra p _ rest => rest.toWalkChain.prependIntra p
   | .jump hadj hp hq rest => .step _ hp hadj hq rest.toWalkChain
+
 private lemma SPieceChain.cost_toWalkChain_le {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)}
     {K : ℝ} (L : ℝ) {u v : Σ i, X i} (c : SPieceChain D π K u v) :
     c.toWalkChain.cost L ≤ c.cost L := by
@@ -795,11 +847,13 @@ private lemma SPieceChain.cost_toWalkChain_le {D : ι → ι → ι → ℝ} {π
   | jump _ _ _ _ ih =>
     simp only [toWalkChain, StrongQuasiTreeOfSpaces.WalkChain.cost_step, dist_self, zero_add, cost]
     linarith
+
 private def StrongQuasiTreeOfSpaces.WalkChain.toPieceChain {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} {u v : Σ i, X i} :
     WalkChain D π K u v → SPieceChain D π K u v
   | .single p q => .intra p q (.refl _)
   | .step p ha hadj hb rest => .intra p _ (.jump hadj ha hb rest.toPieceChain)
+
 private lemma StrongQuasiTreeOfSpaces.WalkChain.cost_toPieceChain {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} {K : ℝ} (L : ℝ) {u v : Σ i, X i} (w : WalkChain D π K u v) :
     w.toPieceChain.cost L = w.cost L := by
@@ -814,6 +868,7 @@ theorem StrongQuasiTreeOfSpaces.dist_pieceIncl_le_walkChain_cost {D : ι → ι 
     dist (pieceIncl D π K L i p) (pieceIncl D π K L j q) ≤ w.cost L := by
   rw [dist_sPieceIncl_eq_sPieceDist, ← w.cost_toPieceChain L]
   exact csInf_le (bddBelow_sPieceCostSet hL _ _) ⟨w.toPieceChain, rfl⟩
+
 /-- Lower bound on piece distance from a uniform lower bound on all `WalkChain` costs. -/
 theorem StrongQuasiTreeOfSpaces.le_dist_pieceIncl_of_walkChain {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty) {K : ℝ}
@@ -824,6 +879,7 @@ theorem StrongQuasiTreeOfSpaces.le_dist_pieceIncl_of_walkChain {D : ι → ι �
   obtain ⟨c₀⟩ := nonempty_sPieceChain hπ hconn ⟨i, p⟩ ⟨j, q⟩
   exact le_csInf ⟨c₀.cost L, c₀, rfl⟩ fun _ ⟨c, hc⟩ ↦
     hc ▸ (h c.toWalkChain).trans (c.cost_toWalkChain_le L)
+
 /-- Existence of a `WalkChain` of cost strictly less than any upper bound `r`. -/
 theorem StrongQuasiTreeOfSpaces.exists_walkChain_cost_lt {D : ι → ι → ι → ℝ}
     {π : ∀ i : ι, ι → Set (X i)} (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty) {K : ℝ}
@@ -845,6 +901,7 @@ private lemma sMkRaw_inr_eq_edgeCurve {D : ι → ι → ι → ℝ} {π : ∀ i
   rw [sEdgeCurve_eq_sMkRaw hL.le e.2.1 e.2.2.1 e.2.2.2 ht]
   exact congrArg sMkRaw (congrArg Sum.inr (Prod.ext (Subtype.ext rfl)
     (Subtype.ext (div_mul_cancel₀ (t : ℝ) hL.ne').symm)))
+
 private lemma exists_sGeodesic_to_rawAnchor {D : ι → ι → ι → ℝ} {π : ∀ i : ι, ι → Set (X i)}
     (hπ : ∀ ⦃i j : ι⦄, i ≠ j → (π i j).Nonempty) {K : ℝ}
     (hconn : (strongProjectionGraph D K).Connected) {L : ℝ} (hL : 0 < L)

@@ -145,19 +145,26 @@ section FourierWarnock
 private abbrev NZ := {k : ℤ // k ≠ 0}
 
 private noncomputable def exp2pi (x : ℝ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * (x : ℂ))
+
 private lemma norm_exp2pi (x : ℝ) : ‖exp2pi x‖ = 1 := by
   rw [exp2pi, show 2 * (Real.pi : ℂ) * Complex.I * (x : ℂ) =
     ((2 * Real.pi * x : ℝ) : ℂ) * Complex.I by push_cast; ring, Complex.norm_exp_ofReal_mul_I]
+
 private lemma norm_one_sub_exp2pi (x : ℝ) : ‖(1 : ℂ) - exp2pi x‖ ≤ 2 :=
   (norm_sub_le _ _).trans (by rw [norm_one, norm_exp2pi]; norm_num)
+
 private lemma exp2pi_zero : exp2pi 0 = 1 := by simp [exp2pi]
+
 private lemma exp2pi_add (x y : ℝ) : exp2pi (x + y) = exp2pi x * exp2pi y := by
   rw [exp2pi, exp2pi, exp2pi, ← Complex.exp_add]; congr 1; push_cast; ring
+
 private lemma exp2pi_int (m : ℤ) : exp2pi (m : ℝ) = 1 := by
   rw [exp2pi, show 2 * (Real.pi : ℂ) * Complex.I * ((m : ℝ) : ℂ) =
     (m : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring, Complex.exp_int_mul_two_pi_mul_I]
+
 private lemma exp2pi_add_int (x : ℝ) (m : ℤ) : exp2pi (x + (m : ℝ)) = exp2pi x := by
   rw [exp2pi_add, exp2pi_int, mul_one]
+
 private lemma conj_exp2pi (x : ℝ) : starRingEnd ℂ (exp2pi x) = exp2pi (-x) := by
   rw [exp2pi, exp2pi, ← Complex.exp_conj]; congr 1
   simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg]; ring
@@ -727,12 +734,16 @@ section PeriodicAndExtreme
 private lemma dvd_mul_iff_of_coprime {p q : ℤ} (hcop : IsCoprime p q) (k : ℤ) :
     q ∣ k * p ↔ q ∣ k :=
   ⟨fun hd ↦ hcop.symm.dvd_of_dvd_mul_right hd, fun hd ↦ dvd_mul_of_dvd_left hd p⟩
+
 private lemma dvd_add_mul_iff_left {p q k₁ k₂ : ℤ} (hcop : IsCoprime p q) (h1 : q ∣ k₁) :
     q ∣ (k₁ + k₂ * p) ↔ q ∣ k₂ := (dvd_add_right h1).trans (dvd_mul_iff_of_coprime hcop k₂)
+
 private lemma dvd_sub_mul_iff_left {p q k₁ k₂ : ℤ} (hcop : IsCoprime p q) (h1 : q ∣ k₁) :
     q ∣ (k₁ - k₂ * p) ↔ q ∣ k₂ := (dvd_sub_right h1).trans (dvd_mul_iff_of_coprime hcop k₂)
+
 private lemma dvd_add_mul_iff_right {p q k₁ k₂ : ℤ} (h2 : q ∣ k₂) :
     q ∣ (k₁ + k₂ * p) ↔ q ∣ k₁ := dvd_add_left (dvd_mul_of_dvd_left h2 p)
+
 private lemma dvd_sub_mul_iff_right {p q k₁ k₂ : ℤ} (h2 : q ∣ k₂) :
     q ∣ (k₁ - k₂ * p) ↔ q ∣ k₁ := dvd_sub_left (dvd_mul_of_dvd_left h2 p)
 

@@ -30,12 +30,10 @@ import TauCeti.RingTheory.DedekindDomain.AdicValuation.Approximation
 import TauCeti.RingTheory.DedekindDomain.AdicValuation.FieldNorm
 
 /-!
-# Quartic Kummer Realizations ($C_3 \to A_4$ and $S_3 \to S_4$) for Sonn's Theorem
+# Quartic Kummer Realization ($C_3 \to A_4$) for Sonn's Theorem
 
 This module constructs totally real Galois biquadratic Kummer extensions lifting a cyclic cubic
-extension $K_3 / \mathbb{Q}$ to an $A_4$-extension $K_4 / \mathbb{Q}$ and lifting an
-$S_3$-extension $K_6 / \mathbb{Q}$ (over a real quadratic base $E_2 = \mathbb{Q}(\sqrt{\ell_1
-\ell_2})$) to an $S_4$-extension $K_4 / \mathbb{Q}$, with complete local ramification and
+extension $K_3 / \mathbb{Q}$ to an $A_4$-extension $K_4 / \mathbb{Q}$, with local ramification and
 splitting control for J. Sonn's rational admissibility theorem (*$\mathbb{Q}$-admissibility of
 solvable groups*, Journal of Algebra **84** (1983), 411–419).
 

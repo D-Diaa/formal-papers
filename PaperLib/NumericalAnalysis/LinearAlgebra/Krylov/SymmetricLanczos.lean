@@ -86,15 +86,20 @@ theorem symReflect_def (p q : I) (c s : ℝ) :
 
 @[simp, grind =] theorem symReflect_apply_pp (p q : I) (c s : ℝ) :
     symReflect p q c s p p = c := by simp [symReflect]
+
 @[simp, grind =] theorem symReflect_apply_pq {p q : I} (hpq : p ≠ q) (c s : ℝ) :
     symReflect p q c s p q = s := by simp [symReflect, hpq.symm]
+
 @[simp, grind =] theorem symReflect_apply_qp {p q : I} (hpq : p ≠ q) (c s : ℝ) :
     symReflect p q c s q p = s := by simp [symReflect, hpq.symm]
+
 @[simp, grind =] theorem symReflect_apply_qq {p q : I} (hpq : p ≠ q) (c s : ℝ) :
     symReflect p q c s q q = -c := by simp [symReflect, hpq.symm]
+
 @[simp, grind =] theorem symReflect_apply_of_ne_row {p q i : I} (hip : i ≠ p) (hiq : i ≠ q)
     (c s : ℝ) (j : I) : symReflect p q c s i j = if i = j then 1 else 0 := by
   simp [symReflect, hip, hiq]
+
 @[simp, grind =] theorem symReflect_apply_of_ne_col {p q j : I} (hjp : j ≠ p) (hjq : j ≠ q)
     (c s : ℝ) (i : I) : symReflect p q c s i j = if i = j then 1 else 0 := by
   by_cases hip : i = p
@@ -252,12 +257,14 @@ section SymOrthoParams
 
 /-- Constructive symmetric orthogonal reflection radius `r = √(a² + b²)`. -/
 noncomputable def symOrthoRadius (a b : ℝ) : ℝ := Real.sqrt (a ^ 2 + b ^ 2)
+
 /-- Definitional expansion of `Matrix.symOrthoRadius`. -/
 theorem symOrthoRadius_def (a b : ℝ) : symOrthoRadius a b = Real.sqrt (a ^ 2 + b ^ 2) := rfl
 
 /-- Constructive symmetric reflection cosine: `1` if `a = b = 0`, else `a / √(a² + b²)`. -/
 noncomputable def symOrthoCos (a b : ℝ) : ℝ :=
   if a = 0 ∧ b = 0 then 1 else a / Real.sqrt (a ^ 2 + b ^ 2)
+
 /-- Definitional expansion of `Matrix.symOrthoCos`. -/
 theorem symOrthoCos_def (a b : ℝ) :
     symOrthoCos a b = if a = 0 ∧ b = 0 then 1 else a / Real.sqrt (a ^ 2 + b ^ 2) := rfl
@@ -265,13 +272,16 @@ theorem symOrthoCos_def (a b : ℝ) :
 /-- Constructive symmetric reflection sine: `0` if `a = b = 0`, else `b / √(a² + b²)`. -/
 noncomputable def symOrthoSin (a b : ℝ) : ℝ :=
   if a = 0 ∧ b = 0 then 0 else b / Real.sqrt (a ^ 2 + b ^ 2)
+
 /-- Definitional expansion of `Matrix.symOrthoSin`. -/
 theorem symOrthoSin_def (a b : ℝ) :
     symOrthoSin a b = if a = 0 ∧ b = 0 then 0 else b / Real.sqrt (a ^ 2 + b ^ 2) := rfl
 
 @[simp, grind =] theorem symOrthoRadius_zero_zero : symOrthoRadius 0 0 = 0 := by
   simp [symOrthoRadius]
+
 @[simp, grind =] theorem symOrthoCos_zero_zero : symOrthoCos 0 0 = 1 := by simp [symOrthoCos]
+
 @[simp, grind =] theorem symOrthoSin_zero_zero : symOrthoSin 0 0 = 0 := by simp [symOrthoSin]
 
 /-- The reflection radius `symOrthoRadius a b` is nonnegative. -/
@@ -354,13 +364,17 @@ variable [Fintype I]
 /-- Initial Lanczos state `(0, ‖b‖⁻¹ • b, ‖b‖)` for a right-hand side `b`. -/
 noncomputable def lanczosInit (b : EuclideanSpace ℝ I) : LanczosState I :=
   ⟨0, (‖b‖)⁻¹ • b, ‖b‖⟩
+
 /-- Definitional expansion of `Matrix.lanczosInit`. -/
 theorem lanczosInit_def (b : EuclideanSpace ℝ I) :
     lanczosInit b = ⟨0, (‖b‖)⁻¹ • b, ‖b‖⟩ := rfl
+
 @[simp, grind =] theorem lanczosInit_vPrev (b : EuclideanSpace ℝ I) :
     (lanczosInit b).vPrev = 0 := rfl
+
 @[simp, grind =] theorem lanczosInit_vCurr (b : EuclideanSpace ℝ I) :
     (lanczosInit b).vCurr = (‖b‖)⁻¹ • b := rfl
+
 @[simp, grind =] theorem lanczosInit_beta (b : EuclideanSpace ℝ I) :
     (lanczosInit b).beta = ‖b‖ := rfl
 
@@ -369,6 +383,7 @@ variable [DecidableEq I]
 /-- Intermediate Lanczos vector $q = A v_{\mathrm{curr}} - \beta v_{\mathrm{prev}}$. -/
 noncomputable def lanczosStepQ (A : Matrix I I ℝ) (st : LanczosState I) : EuclideanSpace ℝ I :=
   A.toEuclideanLin st.vCurr - st.beta • st.vPrev
+
 /-- Definitional expansion of `Matrix.lanczosStepQ`. -/
 theorem lanczosStepQ_def (A : Matrix I I ℝ) (st : LanczosState I) :
     lanczosStepQ A st = A.toEuclideanLin st.vCurr - st.beta • st.vPrev := rfl
@@ -376,6 +391,7 @@ theorem lanczosStepQ_def (A : Matrix I I ℝ) (st : LanczosState I) :
 /-- Lanczos diagonal coefficient $\alpha = \langle v_{\mathrm{curr}}, q \rangle$. -/
 noncomputable def lanczosStepAlpha (A : Matrix I I ℝ) (st : LanczosState I) : ℝ :=
   ⟪st.vCurr, lanczosStepQ A st⟫_ℝ
+
 /-- Definitional expansion of `Matrix.lanczosStepAlpha`. -/
 theorem lanczosStepAlpha_def (A : Matrix I I ℝ) (st : LanczosState I) :
     lanczosStepAlpha A st = ⟪st.vCurr, lanczosStepQ A st⟫_ℝ := rfl
@@ -383,6 +399,7 @@ theorem lanczosStepAlpha_def (A : Matrix I I ℝ) (st : LanczosState I) :
 /-- Orthogonalized Lanczos residual vector $w = q - \alpha v_{\mathrm{curr}}$. -/
 noncomputable def lanczosStepW (A : Matrix I I ℝ) (st : LanczosState I) : EuclideanSpace ℝ I :=
   lanczosStepQ A st - lanczosStepAlpha A st • st.vCurr
+
 /-- Definitional expansion of `Matrix.lanczosStepW`. -/
 theorem lanczosStepW_def (A : Matrix I I ℝ) (st : LanczosState I) :
     lanczosStepW A st = lanczosStepQ A st - lanczosStepAlpha A st • st.vCurr := rfl
@@ -393,25 +410,32 @@ noncomputable def lanczosStep (A : Matrix I I ℝ) (st : LanczosState I) : Lancz
   let w := lanczosStepW A st
   let β' := ‖w‖
   ⟨st.vCurr, β'⁻¹ • w, β'⟩
+
 /-- Definitional expansion of `Matrix.lanczosStep`. -/
 theorem lanczosStep_def (A : Matrix I I ℝ) (st : LanczosState I) :
     lanczosStep A st = ⟨st.vCurr, (‖lanczosStepW A st‖)⁻¹ • lanczosStepW A st,
       ‖lanczosStepW A st‖⟩ := rfl
+
 @[simp, grind =] theorem lanczosStep_vPrev (A : Matrix I I ℝ) (st : LanczosState I) :
     (lanczosStep A st).vPrev = st.vCurr := rfl
+
 @[simp, grind =] theorem lanczosStep_vCurr (A : Matrix I I ℝ) (st : LanczosState I) :
     (lanczosStep A st).vCurr = (‖lanczosStepW A st‖)⁻¹ • lanczosStepW A st := rfl
+
 @[simp, grind =] theorem lanczosStep_beta (A : Matrix I I ℝ) (st : LanczosState I) :
     (lanczosStep A st).beta = ‖lanczosStepW A st‖ := rfl
 
 /-- The `k`-th symmetric Lanczos state `(lanczosStep A)^[k] (lanczosInit b)`. -/
 noncomputable def lanczosIter (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     LanczosState I := (lanczosStep A)^[k] (lanczosInit b)
+
 /-- Definitional expansion of `Matrix.lanczosIter`. -/
 theorem lanczosIter_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosIter A b k = (lanczosStep A)^[k] (lanczosInit b) := rfl
+
 @[simp, grind =] theorem lanczosIter_zero (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) :
     lanczosIter A b 0 = lanczosInit b := rfl
+
 @[simp, grind =] theorem lanczosIter_succ (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosIter A b (k + 1) = lanczosStep A (lanczosIter A b k) :=
   Function.iterate_succ_apply' (lanczosStep A) k (lanczosInit b)
@@ -419,6 +443,7 @@ theorem lanczosIter_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ
 /-- The `k`-th symmetric Lanczos vector (`v_{k+1}` in 1-based notation). -/
 noncomputable def lanczosV (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     EuclideanSpace ℝ I := (lanczosIter A b k).vCurr
+
 /-- Definitional expansion of `Matrix.lanczosV`. -/
 theorem lanczosV_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosV A b k = (lanczosIter A b k).vCurr := rfl
@@ -426,6 +451,7 @@ theorem lanczosV_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
 /-- The `k`-th symmetric Lanczos subdiagonal scalar (`β_{k+1}` in 1-based notation). -/
 noncomputable def lanczosBeta (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) : ℝ :=
   (lanczosIter A b k).beta
+
 /-- Definitional expansion of `Matrix.lanczosBeta`. -/
 theorem lanczosBeta_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosBeta A b k = (lanczosIter A b k).beta := rfl
@@ -433,21 +459,26 @@ theorem lanczosBeta_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ
 /-- The `k`-th symmetric Lanczos diagonal scalar (`α_{k+1}` in 1-based notation). -/
 noncomputable def lanczosAlpha (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) : ℝ :=
   lanczosStepAlpha A (lanczosIter A b k)
+
 /-- Definitional expansion of `Matrix.lanczosAlpha`. -/
 theorem lanczosAlpha_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosAlpha A b k = lanczosStepAlpha A (lanczosIter A b k) := rfl
 
 @[simp, grind =] theorem lanczosV_zero (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) :
     lanczosV A b 0 = (‖b‖)⁻¹ • b := rfl
+
 @[simp, grind =] theorem lanczosBeta_zero (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) :
     lanczosBeta A b 0 = ‖b‖ := rfl
+
 /-- The previous Lanczos vector at step `k + 1` equals `lanczosV A b k`. -/
 theorem lanczosIter_succ_vPrev (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I)
     (k : ℕ) : (lanczosIter A b (k + 1)).vPrev = lanczosV A b k := by
   rw [lanczosIter_succ, lanczosStep_vPrev, lanczosV_def]
+
 @[simp, grind =] theorem lanczosBeta_succ (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosBeta A b (k + 1) = ‖lanczosStepW A (lanczosIter A b k)‖ := by
   rw [lanczosBeta_def, lanczosIter_succ, lanczosStep_beta]
+
 @[simp, grind =] theorem lanczosV_succ (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosV A b (k + 1) =
       (lanczosBeta A b (k + 1))⁻¹ • lanczosStepW A (lanczosIter A b k) := by
@@ -456,9 +487,11 @@ theorem lanczosIter_succ_vPrev (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I)
 /-- The `k`-column Lanczos basis matrix $V_k$ with `j`-th column `lanczosV A b j`. -/
 noncomputable def lanczosBasis (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     Matrix I (Fin k) ℝ := of fun i (j : Fin k) ↦ (lanczosV A b j).ofLp i
+
 /-- Definitional expansion of `Matrix.lanczosBasis`. -/
 theorem lanczosBasis_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosBasis A b k = of fun i (j : Fin k) ↦ (lanczosV A b j).ofLp i := rfl
+
 @[simp, grind =] theorem lanczosBasis_apply (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ)
     (i : I) (j : Fin k) : lanczosBasis A b k i j = (lanczosV A b j).ofLp i := rfl
 
@@ -470,6 +503,7 @@ noncomputable def lanczosTridiag (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I)
     else if (i : ℕ) = (j : ℕ) + 1 then lanczosBeta A b i
     else if (j : ℕ) = (i : ℕ) + 1 then lanczosBeta A b j
     else 0
+
 /-- Definitional expansion of `Matrix.lanczosTridiag`. -/
 theorem lanczosTridiag_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosTridiag A b k = of fun (i j : Fin k) ↦
@@ -481,10 +515,12 @@ theorem lanczosTridiag_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : 
 @[simp, grind =] theorem lanczosTridiag_apply_self (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I)
     (k : ℕ) (i : Fin k) : lanczosTridiag A b k i i = lanczosAlpha A b i := by
   simp [lanczosTridiag]
+
 @[simp, grind =] theorem lanczosTridiag_apply_subdiag (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I)
     (k : ℕ) {i j : Fin k} (hij : (i : ℕ) = (j : ℕ) + 1) :
     lanczosTridiag A b k i j = lanczosBeta A b ((j : ℕ) + 1) := by
   simp [lanczosTridiag, hij]
+
 @[simp, grind =] theorem lanczosTridiag_apply_superdiag (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I)
     (k : ℕ) {i j : Fin k} (hij : (j : ℕ) = (i : ℕ) + 1) :
     lanczosTridiag A b k i j = lanczosBeta A b ((i : ℕ) + 1) := by
@@ -530,6 +566,7 @@ noncomputable def lanczosRectTridiag (A : Matrix I I ℝ) (b : EuclideanSpace �
     else if (i : ℕ) = (j : ℕ) + 1 then lanczosBeta A b ((j : ℕ) + 1)
     else if (j : ℕ) = (i : ℕ) + 1 then lanczosBeta A b ((i : ℕ) + 1)
     else 0
+
 /-- Definitional expansion of `Matrix.lanczosRectTridiag`. -/
 theorem lanczosRectTridiag_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (k : ℕ) :
     lanczosRectTridiag A b k = of fun (i : Fin (k + 1)) (j : Fin k) ↦
@@ -541,10 +578,12 @@ theorem lanczosRectTridiag_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (
 @[simp, grind =] theorem lanczosRectTridiag_apply_castSucc (A : Matrix I I ℝ)
     (b : EuclideanSpace ℝ I) (k : ℕ) (j : Fin k) :
     lanczosRectTridiag A b k j.castSucc j = lanczosAlpha A b j := by simp [lanczosRectTridiag]
+
 @[simp, grind =] theorem lanczosRectTridiag_apply_succ (A : Matrix I I ℝ)
     (b : EuclideanSpace ℝ I) (k : ℕ) (j : Fin k) :
     lanczosRectTridiag A b k j.succ j = lanczosBeta A b ((j : ℕ) + 1) := by
   simp [lanczosRectTridiag]
+
 @[simp, grind =] theorem lanczosRectTridiag_apply_superdiag (A : Matrix I I ℝ)
     (b : EuclideanSpace ℝ I) (k : ℕ) {i : Fin (k + 1)} {j : Fin k} (hij : (j : ℕ) = (i : ℕ) + 1) :
     lanczosRectTridiag A b k i j = lanczosBeta A b ((i : ℕ) + 1) := by
@@ -553,6 +592,7 @@ theorem lanczosRectTridiag_def (A : Matrix I I ℝ) (b : EuclideanSpace ℝ I) (
   · omega
   · omega
   · rfl
+
 @[simp, grind =] theorem lanczosRectTridiag_apply_last (A : Matrix I I ℝ)
     (b : EuclideanSpace ℝ I) (k : ℕ) (j : Fin k) :
     lanczosRectTridiag A b k (Fin.last k) j =

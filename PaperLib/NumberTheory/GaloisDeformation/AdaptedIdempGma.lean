@@ -67,6 +67,7 @@ theorem peirce_corner_mul_of_ne {e : Fin r → E} (he : IsPeirceFrame e) (x y : 
     noncomm_ring
   rw [hmid, he.2.1 j k hjk]
   noncomm_ring
+
 private theorem peirce_corner_mul_same {e : Fin r → E} (he : IsPeirceFrame e)
     (x y : E) (i j k : Fin r) : (e i * x * e j) * (e j * y * e k) = e i * (x * e j * y) * e k := by
   have hmid : (e i * x * e j) * (e j * y * e k) = e i * (x * (e j * e j) * y) * e k := by
@@ -481,6 +482,7 @@ def cutRedIdeal (A : IdealGmaAlgebra R r) (S : Finset (Fin r)) : Ideal R :=
 /-- Total complete-reducibility ideal `totalRedIdeal A = ∑_{i ≠ j} pairTraceIdeal A i j`. -/
 def totalRedIdeal (A : IdealGmaAlgebra R r) : Ideal R :=
   ∑ i : Fin r, ∑ j ∈ Finset.univ.filter (fun j : Fin r => i ≠ j), pairTraceIdeal A i j
+
 private theorem partRedIdeal_le_iff_forall {s : ℕ} (A : IdealGmaAlgebra R r)
     (π : Fin r → Fin s) (J : Ideal R) :
     partRedIdeal A π ≤ J ↔ ∀ i j : Fin r, π i ≠ π j → pairTraceIdeal A i j ≤ J := by
@@ -489,6 +491,7 @@ private theorem partRedIdeal_le_iff_forall {s : ℕ} (A : IdealGmaAlgebra R r)
     (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hij⟩), fun h i _ => ?_⟩
   rw [ideal_finset_sum_le_iff]
   exact fun j hj => h i j (Finset.mem_filter.mp hj).2
+
 private theorem cutRedIdeal_le_iff_forall (A : IdealGmaAlgebra R r)
     (S : Finset (Fin r)) (J : Ideal R) :
     cutRedIdeal A S ≤ J ↔ ∀ i ∈ S, ∀ j ∉ S, pairTraceIdeal A i j ≤ J := by
@@ -497,9 +500,11 @@ private theorem cutRedIdeal_le_iff_forall (A : IdealGmaAlgebra R r)
     (Finset.mem_compl.mpr hj), fun h i hi => ?_⟩
   rw [ideal_finset_sum_le_iff]
   exact fun j hj => h i hi j (Finset.mem_compl.mp hj)
+
 private theorem totalRedIdeal_le_iff_forall (A : IdealGmaAlgebra R r) (J : Ideal R) :
     totalRedIdeal A ≤ J ↔ ∀ i j : Fin r, i ≠ j → pairTraceIdeal A i j ≤ J :=
   partRedIdeal_le_iff_forall A (id : Fin r → Fin r) J
+
 private theorem pairTraceIdeal_le_totalRedIdeal (A : IdealGmaAlgebra R r)
     {i j : Fin r} (hij : i ≠ j) : pairTraceIdeal A i j ≤ totalRedIdeal A :=
   (totalRedIdeal_le_iff_forall A (totalRedIdeal A)).mp le_rfl i j hij
@@ -527,6 +532,7 @@ theorem partRedIdeal_cutColor_eq (A : IdealGmaAlgebra R r) (S : Finset (Fin r)) 
   · rw [cutRedIdeal_le_iff_forall]
     exact fun i hi j hj =>
       ((partRedIdeal_le_iff_forall A (cutColor S) _).mp le_rfl) i j (by simp [cutColor, hi, hj])
+
 private theorem blockProjMat_elemIdealMat_eq_zero {s : ℕ} (A : IdealGmaAlgebra R r)
     (hA : IsIdealGma A) (π : Fin r → Fin s) (b : Fin s) {i j : Fin r} (hij : π i ≠ π j)
     (a : R) (ha : a ∈ A.entryIdeal i j) : blockProjMat π b (elemIdealMat A hA i j a ha).1 = 0 := by
@@ -537,6 +543,7 @@ private theorem blockProjMat_elemIdealMat_eq_zero {s : ℕ} (A : IdealGmaAlgebra
   · simp [hpq, show ¬ (i = p ∧ j = q) from
       fun ⟨hp, hq⟩ => hij ((hp ▸ hpq.1).trans (hq ▸ hpq.2).symm)]
   · simp [hpq]
+
 private theorem sum_blockProjMat_trace_mul {s : ℕ} (π : Fin r → Fin s)
     (M N : Matrix (Fin r) (Fin r) R) :
     (∑ b : Fin s, (blockProjMat π b M * blockProjMat π b N).trace) =
@@ -744,6 +751,7 @@ variable {E : Type*} [Ring E]
 
 /-- Characteristic-free Newton idempotent-lifting polynomial `3 e^2 - 2 e^3`. -/
 def newtonIdemp (e : E) : E := 3 * e ^ 2 - 2 * e ^ 3
+
 private theorem newtonIdemp_sub_self (e : E) : newtonIdemp e - e = (e ^ 2 - e) * (1 - 2 * e) := by
   rw [newtonIdemp]
   noncomm_ring
@@ -784,6 +792,7 @@ theorem isIdempotentElem_iterNewton (k : ℕ) :
 
 /-- Orthogonalized Newton step `orthIdempStep p f = newtonIdemp ((1 - p) * f * (1 - p))`. -/
 def orthIdempStep (p f : E) : E := newtonIdemp ((1 - p) * f * (1 - p))
+
 private theorem mul_orthIdempStep_eq_zero {d p f : E} (hdp : d * (1 - p) = 0) :
     d * orthIdempStep p f = 0 := by
   let g := (1 - p) * f * (1 - p)
@@ -795,6 +804,7 @@ private theorem mul_orthIdempStep_eq_zero {d p f : E} (hdp : d * (1 - p) = 0) :
   change d * (3 * g ^ 2 - 2 * g ^ 3) = 0
   rw [hlin, hdg]
   noncomm_ring
+
 private theorem orthIdempStep_mul_eq_zero {d p f : E} (hpd : (1 - p) * d = 0) :
     orthIdempStep p f * d = 0 := by
   let g := (1 - p) * f * (1 - p)
@@ -818,6 +828,7 @@ def liftPrefix {r : ℕ} (e₀ : Fin r → E) (m : ℕ) : m ≤ r → Fin r → 
 
 /-- Finite-rank orthogonal Peirce frame lift `liftPeirce e₀ : Fin r → E`. -/
 def liftPeirce {r : ℕ} (e₀ : Fin r → E) : Fin r → E := liftPrefix e₀ r le_rfl
+
 private theorem sum_idem_of_pairwise_orth {ι : Type*}
     (s : Finset ι) (f : ι → E) (hidem : ∀ i ∈ s, IsIdempotentElem (f i))
     (horth : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → f i * f j = 0) : IsIdempotentElem (∑ i ∈ s, f i) := by
@@ -883,11 +894,13 @@ theorem map_iterNewton_of_idem (π : E →+* B) (k : ℕ) :
     intro e he
     exact (ih (newtonIdemp e) ((map_newtonIdemp_of_idem π he).symm ▸ he)).trans
       (map_newtonIdemp_of_idem π he)
+
 private theorem map_sandwich_eq_of_orth (π : E →+* B) {p f : E}
     (hpf : π p * π f = 0) (hfp : π f * π p = 0) : π ((1 - p) * f * (1 - p)) = π f := by
   simp only [map_mul, map_sub, map_one]
   rw [show (1 - π p) * π f * (1 - π p) = π f - π p * π f - π f * π p + (π p * π f) * π p by
     noncomm_ring, hpf, hfp, zero_mul, sub_zero, sub_zero, add_zero]
+
 private theorem map_orthIdempStep_eq (π : E →+* B) {p f : E}
     (hf : IsIdempotentElem (π f)) (hpf : π p * π f = 0) (hfp : π f * π p = 0) :
     π (orthIdempStep p f) = π f :=
@@ -903,6 +916,7 @@ theorem isIdempotentElem_orthIdempStep {π : E →+* B}
   have hmem : g ^ 2 - g ∈ RingHom.ker π := by
     rw [RingHom.mem_ker, map_sub, map_pow, sq, map_sandwich_eq_of_orth π hpf hfp, hf.eq, sub_self]
   exact isIdempotentElem_newtonIdemp (sq (g ^ 2 - g) ▸ hker _ hmem _ hmem)
+
 private theorem liftPrefix_props {π : E →+* B}
     (hker : ∀ x ∈ RingHom.ker π, ∀ y ∈ RingHom.ker π, x * y = 0)
     {r : ℕ} {e₀ : Fin r → E} (hbar : IsPeirceFrame (fun i => π (e₀ i))) :

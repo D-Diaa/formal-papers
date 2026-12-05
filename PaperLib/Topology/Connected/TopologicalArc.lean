@@ -205,6 +205,7 @@ def IsTopologicalArc : Prop := Nonempty (X ≃ₜ unitInterval)
 
 variable (X) in
 lemma isTopologicalArc_def : IsTopologicalArc X = Nonempty (X ≃ₜ unitInterval) := rfl
+
 @[simp, grind =]
 lemma isTopologicalArc_iff : IsTopologicalArc X ↔ Nonempty (X ≃ₜ unitInterval) := Iff.rfl
 
@@ -212,6 +213,7 @@ lemma isTopologicalArc_iff : IsTopologicalArc X ↔ Nonempty (X ≃ₜ unitInter
 def IsArcSubset (A : Set X) : Prop := IsTopologicalArc A
 
 lemma isArcSubset_def (A : Set X) : IsArcSubset A = IsTopologicalArc A := rfl
+
 @[simp, grind =]
 lemma isArcSubset_iff {A : Set X} : IsArcSubset A ↔ IsTopologicalArc A := Iff.rfl
 

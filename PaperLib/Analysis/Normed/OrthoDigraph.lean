@@ -33,17 +33,21 @@ theorem outNeighborSet_twinQuotient_mk_subset_iff (D : Digraph V) (u v : V) :
   ⟨fun h _ hw ↦ twinQuotient_adj_mk.mp (h (twinQuotient_adj_mk.mpr hw)), fun h q hq ↦
     Quotient.inductionOn' q (fun _ hw ↦ twinQuotient_adj_mk.mpr (h (twinQuotient_adj_mk.mp hw)))
       hq⟩
+
 theorem outNeighborSet_twinQuotient_mk_eq_iff (D : Digraph V) (u v : V) :
     D.twinQuotient.outNeighborSet ⟦u⟧ = D.twinQuotient.outNeighborSet ⟦v⟧ ↔
       D.outNeighborSet u = D.outNeighborSet v := by
   simp only [Set.Subset.antisymm_iff, outNeighborSet_twinQuotient_mk_subset_iff]
+
 theorem outNeighborSet_twinQuotient_mk_ssubset_iff (D : Digraph V) (u v : V) :
     D.twinQuotient.outNeighborSet ⟦u⟧ ⊂ D.twinQuotient.outNeighborSet ⟦v⟧ ↔
       D.outNeighborSet u ⊂ D.outNeighborSet v := by
   simp only [Set.ssubset_iff_subset_ne, ne_eq, outNeighborSet_twinQuotient_mk_subset_iff,
     outNeighborSet_twinQuotient_mk_eq_iff]
+
 theorem twinQuotient_adj_self_mk_iff (D : Digraph V) (x : V) :
     D.twinQuotient.Adj ⟦x⟧ ⟦x⟧ ↔ D.Adj x x := twinQuotient_adj_mk
+
 /-- Transport a digraph isomorphism `φ : D₁.Iso D₂` to their twin quotients. -/
 def Iso.twinQuotient {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) :
     D₁.twinQuotient.Iso D₂.twinQuotient where
@@ -52,11 +56,14 @@ def Iso.twinQuotient {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) 
     intro a b; refine Quotient.inductionOn₂' a b fun u v ↦ ?_
     change D₂.twinQuotient.Adj ⟦φ u⟧ ⟦φ v⟧ ↔ D₁.twinQuotient.Adj ⟦u⟧ ⟦v⟧
     simp only [twinQuotient_adj_mk, φ.map_rel_iff]
+
 lemma Iso.twinQuotient_def {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) :
     φ.twinQuotient.toEquiv =
       Quotient.congr φ.toEquiv fun a b ↦ (φ.sameNeighbor_iff a b).symm := by rfl
+
 @[simp, grind =] theorem Iso.twinQuotient_apply_mk {D₁ : Digraph V} {D₂ : Digraph W}
     (φ : D₁.Iso D₂) (v : V) : φ.twinQuotient ⟦v⟧ = ⟦φ v⟧ := by rfl
+
 @[simp, grind =] theorem Iso.twinQuotient_symm_apply_mk {D₁ : Digraph V} {D₂ : Digraph W}
     (φ : D₁.Iso D₂) (w : W) : φ.twinQuotient.symm ⟦w⟧ = ⟦φ.symm w⟧ := by rfl
 end TwinQuotientExtensions
@@ -66,55 +73,74 @@ variable {V W : Type*}
 
 /-- A vertex `x` is left-symmetric if every outgoing arc `D.Adj x y` has reverse `D.Adj y x`. -/
 def IsLeftSymmetricVertex (D : Digraph V) (x : V) : Prop := ∀ y : V, D.Adj x y → D.Adj y x
+
 lemma isLeftSymmetricVertex_def (D : Digraph V) (x : V) :
     D.IsLeftSymmetricVertex x = ∀ y : V, D.Adj x y → D.Adj y x := by rfl
+
 @[grind =] theorem isLeftSymmetricVertex_iff {D : Digraph V} {x : V} :
     D.IsLeftSymmetricVertex x ↔ ∀ y : V, D.Adj x y → D.Adj y x := .rfl
+
 theorem Iso.isLeftSymmetricVertex_iff {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) (x : V) :
     D₂.IsLeftSymmetricVertex (φ x) ↔ D₁.IsLeftSymmetricVertex x := by
   simp [Digraph.isLeftSymmetricVertex_iff, φ.surjective.forall, φ.map_rel_iff]
+
 /-- A vertex `x` is right-symmetric if every incoming arc `D.Adj y x` has reverse `D.Adj x y`. -/
 def IsRightSymmetricVertex (D : Digraph V) (x : V) : Prop := ∀ y : V, D.Adj y x → D.Adj x y
+
 lemma isRightSymmetricVertex_def (D : Digraph V) (x : V) :
     D.IsRightSymmetricVertex x = ∀ y : V, D.Adj y x → D.Adj x y := by rfl
+
 @[grind =] theorem isRightSymmetricVertex_iff {D : Digraph V} {x : V} :
     D.IsRightSymmetricVertex x ↔ ∀ y : V, D.Adj y x → D.Adj x y := .rfl
+
 theorem Iso.isRightSymmetricVertex_iff {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂)
     (x : V) : D₂.IsRightSymmetricVertex (φ x) ↔ D₁.IsRightSymmetricVertex x := by
   simp [Digraph.isRightSymmetricVertex_iff, φ.surjective.forall, φ.map_rel_iff]
+
 /-- An ortho-chain is a set of loopless vertices with strictly comparable out-neighborhoods. -/
 def IsOrthoChain (D : Digraph V) (C : Set V) : Prop := (∀ x ∈ C, ¬ D.Adj x x) ∧ ∀ x ∈ C,
   ∀ y ∈ C, x ≠ y → D.outNeighborSet x ⊂ D.outNeighborSet y ∨ D.outNeighborSet y ⊂ D.outNeighborSet x
+
 lemma isOrthoChain_def (D : Digraph V) (C : Set V) : D.IsOrthoChain C = ((∀ x ∈ C, ¬ D.Adj x x) ∧
     ∀ x ∈ C, ∀ y ∈ C, x ≠ y → D.outNeighborSet x ⊂ D.outNeighborSet y ∨
       D.outNeighborSet y ⊂ D.outNeighborSet x) := by rfl
+
 @[grind =] theorem isOrthoChain_iff {D : Digraph V} {C : Set V} : D.IsOrthoChain C ↔
     (∀ x ∈ C, ¬ D.Adj x x) ∧ ∀ x ∈ C, ∀ y ∈ C, x ≠ y →
       D.outNeighborSet x ⊂ D.outNeighborSet y ∨ D.outNeighborSet y ⊂ D.outNeighborSet x := .rfl
+
 theorem IsOrthoChain.not_adj_self {D : Digraph V} {C : Set V} (hC : D.IsOrthoChain C) {x : V}
     (hx : x ∈ C) : ¬ D.Adj x x := hC.1 x hx
+
 theorem IsOrthoChain.ssubset_or_ssubset {D : Digraph V} {C : Set V} (hC : D.IsOrthoChain C)
     {x y : V} (hx : x ∈ C) (hy : y ∈ C) (hxy : x ≠ y) :
     D.outNeighborSet x ⊂ D.outNeighborSet y ∨ D.outNeighborSet y ⊂ D.outNeighborSet x :=
   hC.2 x hx y hy hxy
+
 @[simp] theorem isOrthoChain_empty (D : Digraph V) : D.IsOrthoChain ∅ := by simp [isOrthoChain_iff]
+
 @[simp] theorem isOrthoChain_singleton (D : Digraph V) (x : V) :
     D.IsOrthoChain {x} ↔ ¬ D.Adj x x := by simp [isOrthoChain_iff]
+
 theorem IsOrthoChain.mono {D : Digraph V} {C₁ C₂ : Set V} (hsub : C₁ ⊆ C₂)
     (hC₂ : D.IsOrthoChain C₂) : D.IsOrthoChain C₁ :=
   ⟨fun x hx ↦ hC₂.1 x (hsub hx), fun x hx y hy hxy ↦ hC₂.2 x (hsub hx) y (hsub hy) hxy⟩
+
 private lemma image_ssubset_image_iff {α β : Type*} {f : α → β} (hf : Function.Injective f)
     {s t : Set α} : f '' s ⊂ f '' t ↔ s ⊂ t := by
   simp only [Set.ssubset_iff_subset_ne, ne_eq, Set.image_subset_image_iff hf, Set.image_eq_image hf]
+
 theorem Iso.isOrthoChain_image {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) {C : Set V} :
     D₂.IsOrthoChain (φ '' C) ↔ D₁.IsOrthoChain C := by
   simp only [isOrthoChain_iff, Set.forall_mem_image, φ.map_rel_iff, ← φ.image_outNeighborSet,
     image_ssubset_image_iff φ.injective, ne_eq, φ.injective.eq_iff]
+
 theorem isOrthoChain_range_iff {D : Digraph V} {ι : Type*} {f : ι → V}
     (hf : Function.Injective f) : D.IsOrthoChain (Set.range f) ↔
       (∀ i : ι, ¬ D.Adj (f i) (f i)) ∧ ∀ i j : ι, i ≠ j → D.outNeighborSet (f i) ⊂
         D.outNeighborSet (f j) ∨ D.outNeighborSet (f j) ⊂ D.outNeighborSet (f i) := by
   simp only [isOrthoChain_iff, Set.forall_mem_range, ne_eq, hf.eq_iff]
+
 /-- Every finite ortho-chain `C` admits a strictly increasing enumeration `Fin C.ncard → V`. -/
 theorem IsOrthoChain.strictMono_fin {D : Digraph V} {C : Set V} (hC : D.IsOrthoChain C)
     (hfin : C.Finite) : ∃ f : Fin C.ncard → V, Function.Injective f ∧ Set.range f = C ∧
@@ -134,6 +160,7 @@ theorem IsOrthoChain.strictMono_fin {D : Digraph V} {C : Set V} (hC : D.IsOrthoC
   refine ⟨fun i ↦ (e i).1, Subtype.val_injective.comp e.injective, ?_, fun _ _ hij ↦
     e.strictMono hij⟩
   ext v; exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (e i).2, fun hv ↦ ⟨e.symm ⟨v, hv⟩, by simp⟩⟩
+
 /-- Every finite nonempty ortho-chain `C` has a member with strictly largest out-neighborhood. -/
 theorem IsOrthoChain.exists_mem_maximal_outNeighborSet {D : Digraph V} {C : Set V}
     (hC : D.IsOrthoChain C) (hfin : C.Finite) (hne : C.Nonempty) :
@@ -142,18 +169,24 @@ theorem IsOrthoChain.exists_mem_maximal_outNeighborSet {D : Digraph V} {C : Set 
   let last : Fin C.ncard := ⟨C.ncard - 1, Nat.sub_lt (hne.ncard_pos hfin) Nat.one_pos⟩
   refine ⟨f last, hf_range ▸ ⟨last, rfl⟩, fun x hx hxm ↦ ?_⟩; obtain ⟨i, rfl⟩ := hf_range ▸ hx
   exact hf_mono i last (lt_of_le_of_ne (Nat.le_pred_of_lt i.2) fun h ↦ hxm (congrArg f h))
+
 /-- A maximal ortho-chain in `D` is an ortho-chain contained in no strictly larger one. -/
 def IsMaximalOrthoChain (D : Digraph V) (C : Set V) : Prop :=
   D.IsOrthoChain C ∧ ∀ C', D.IsOrthoChain C' → C ⊆ C' → C' = C
+
 lemma isMaximalOrthoChain_def (D : Digraph V) (C : Set V) : D.IsMaximalOrthoChain C =
     (D.IsOrthoChain C ∧ ∀ C', D.IsOrthoChain C' → C ⊆ C' → C' = C) := by rfl
+
 @[grind =] theorem isMaximalOrthoChain_iff {D : Digraph V} {C : Set V} :
     D.IsMaximalOrthoChain C ↔ D.IsOrthoChain C ∧ ∀ C', D.IsOrthoChain C' → C ⊆ C' → C' = C := .rfl
+
 theorem IsMaximalOrthoChain.isOrthoChain {D : Digraph V} {C : Set V}
     (hC : D.IsMaximalOrthoChain C) : D.IsOrthoChain C := hC.1
+
 theorem IsMaximalOrthoChain.eq_of_subset {D : Digraph V} {C C' : Set V}
     (hC : D.IsMaximalOrthoChain C) (hC' : D.IsOrthoChain C') (hsub : C ⊆ C') : C' = C :=
   hC.2 C' hC' hsub
+
 /-- Single-element insertion characterization of maximal ortho-chains. -/
 theorem isMaximalOrthoChain_iff_forall_not_mem {D : Digraph V} {C : Set V}
     (hC : D.IsOrthoChain C) : D.IsMaximalOrthoChain C ↔ ∀ z : V, z ∉ C → ¬ D.Adj z z →
@@ -169,6 +202,7 @@ theorem isMaximalOrthoChain_iff_forall_not_mem {D : Digraph V} {C : Set V}
     exact hzC ((hmax.2 (insert z C) hins (Set.subset_insert z C)) ▸ Set.mem_insert z C)
   · by_contra hzC; obtain ⟨x, hxC, hxnot⟩ := hno z hzC (hC'.1 z hzC')
     exact hxnot (hC'.2 x (hsub hxC) z hzC' fun h ↦ hzC (h ▸ hxC))
+
 theorem Iso.isMaximalOrthoChain_image {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂)
     {C : Set V} : D₂.IsMaximalOrthoChain (φ '' C) ↔ D₁.IsMaximalOrthoChain C := by
   refine ⟨fun h ↦ ⟨φ.isOrthoChain_image.mp h.1, fun C' hC' hsub ↦ (Set.image_eq_image
@@ -177,6 +211,7 @@ theorem Iso.isMaximalOrthoChain_image {D₁ : Digraph V} {D₂ : Digraph W} (φ 
   have himg : φ '' (φ.symm '' C') = C' := by ext w; simp
   exact himg ▸ congrArg (φ '' ·) (h.2 (φ.symm '' C') (φ.isOrthoChain_image.mp (himg.symm ▸ hC'))
     fun x hx ↦ ⟨φ x, hsub ⟨x, hx, rfl⟩, by simp⟩)
+
 theorem IsMaximalOrthoChain.not_outNeighborSet_ssubset_of_not_adj_self {D : Digraph V}
     {C : Set V} (hC : D.IsMaximalOrthoChain C) {m : V}
     (hmax : ∀ x ∈ C, D.outNeighborSet x ⊆ D.outNeighborSet m) {z : V} (hz : ¬ D.Adj z z) :
@@ -184,6 +219,7 @@ theorem IsMaximalOrthoChain.not_outNeighborSet_ssubset_of_not_adj_self {D : Digr
   intro hlt; have hzC : z ∉ C := fun hmem ↦ (hmax z hmem).not_ssubset hlt
   obtain ⟨x, hxC, hxnot⟩ := (isMaximalOrthoChain_iff_forall_not_mem hC.1).mp hC z hzC hz
   exact hxnot (Or.inl (ssubset_of_subset_of_ssubset (hmax x hxC) hlt))
+
 /-- Every finite nonempty maximal ortho-chain has a globally maximal out-neighborhood member. -/
 theorem IsMaximalOrthoChain.exists_mem_maximal_outNeighborSet {D : Digraph V} {C : Set V}
     (hC : D.IsMaximalOrthoChain C) (hfin : C.Finite) (hne : C.Nonempty) :
@@ -201,11 +237,14 @@ variable {V W : Type*}
 adjacent. -/
 def HasInfiniteLooplessClique (D : Digraph V) : Prop :=
   ∃ S : Set V, S.Infinite ∧ (∀ x ∈ S, ¬ D.Adj x x) ∧ ∀ x ∈ S, ∀ y ∈ S, x ≠ y → D.Adj x y
+
 lemma hasInfiniteLooplessClique_def (D : Digraph V) : D.HasInfiniteLooplessClique = (∃ S : Set V,
     S.Infinite ∧ (∀ x ∈ S, ¬ D.Adj x x) ∧ ∀ x ∈ S, ∀ y ∈ S, x ≠ y → D.Adj x y) := by rfl
+
 theorem hasInfiniteLooplessClique_iff {D : Digraph V} : D.HasInfiniteLooplessClique ↔
     ∃ S : Set V, S.Infinite ∧ (∀ x ∈ S, ¬ D.Adj x x) ∧
       ∀ x ∈ S, ∀ y ∈ S, x ≠ y → D.Adj x y := .rfl
+
 private lemma hasInfiniteLooplessClique_map {A B : Type*} {G₁ : Digraph A} {G₂ : Digraph B}
     (ψ : G₁.Iso G₂) (h : G₁.HasInfiniteLooplessClique) : G₂.HasInfiniteLooplessClique := by
   rcases h with ⟨S, hSinf, hSloop, hSadj⟩
@@ -213,9 +252,11 @@ private lemma hasInfiniteLooplessClique_map {A B : Type*} {G₁ : Digraph A} {G�
   · rintro _ ⟨x, hx, rfl⟩; exact ψ.map_rel_iff.not.mpr (hSloop x hx)
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hxy
     exact ψ.map_rel_iff.mpr (hSadj x hx y hy fun h ↦ hxy (congrArg ψ h))
+
 theorem Iso.hasInfiniteLooplessClique_iff {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) :
     D₁.HasInfiniteLooplessClique ↔ D₂.HasInfiniteLooplessClique :=
   ⟨hasInfiniteLooplessClique_map φ, hasInfiniteLooplessClique_map φ.symm⟩
+
 /-- The twin quotient `D.twinQuotient` has an infinite loopless clique iff `D` does. -/
 theorem hasInfiniteLooplessClique_twinQuotient_iff (D : Digraph V) :
     D.twinQuotient.HasInfiniteLooplessClique ↔ D.HasInfiniteLooplessClique := by
@@ -235,21 +276,25 @@ theorem hasInfiniteLooplessClique_twinQuotient_iff (D : Digraph V) :
     · rintro _ ⟨x, hx, rfl⟩; rw [twinQuotient_adj_self_mk_iff]; exact hSloop x hx
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hne
       rw [twinQuotient_adj_mk]; exact hSadj x hx y hy fun h ↦ hne (congrArg _ h)
+
 /-- Graphological dimension of `D`: `⊤` if `D` has an infinite loopless clique, else the infimum
 cardinality of finite `Ω` with common out-neighborhood equal to `{y | D.Adj y y}`. -/
 noncomputable def orthoDim (D : Digraph V) : ℕ∞ := by
   classical
   exact if D.HasInfiniteLooplessClique then ⊤ else sInf {n : ℕ∞ | ∃ Ω : Set V, Ω.Finite ∧
     (⋂ x ∈ Ω, D.outNeighborSet x) = {y | D.Adj y y} ∧ (Ω.ncard : ℕ∞) = n}
+
 theorem orthoDim_eq_top_of_hasInfiniteLooplessClique {D : Digraph V}
     (h : D.HasInfiniteLooplessClique) : D.orthoDim = ⊤ := by
   classical
   dsimp only [orthoDim]; exact ite_eq_left_iff.mpr (absurd h)
+
 theorem orthoDim_eq_sInf_of_not_hasInfiniteLooplessClique {D : Digraph V}
     (h : ¬ D.HasInfiniteLooplessClique) : D.orthoDim = sInf {n : ℕ∞ | ∃ Ω : Set V, Ω.Finite ∧
       (⋂ x ∈ Ω, D.outNeighborSet x) = {y | D.Adj y y} ∧ (Ω.ncard : ℕ∞) = n} := by
   classical
   dsimp only [orthoDim]; exact ite_eq_right_iff.mpr fun hp ↦ (h hp).elim
+
 theorem orthoDim_def (D : Digraph V) [Decidable D.HasInfiniteLooplessClique] :
     D.orthoDim = if D.HasInfiniteLooplessClique then ⊤ else sInf {n : ℕ∞ | ∃ Ω : Set V,
       Ω.Finite ∧ (⋂ x ∈ Ω, D.outNeighborSet x) = {y | D.Adj y y} ∧ (Ω.ncard : ℕ∞) = n} := by
@@ -257,15 +302,18 @@ theorem orthoDim_def (D : Digraph V) [Decidable D.HasInfiniteLooplessClique] :
   · rw [orthoDim_eq_top_of_hasInfiniteLooplessClique h, ite_eq_left_iff.mpr (absurd h)]
   · rw [orthoDim_eq_sInf_of_not_hasInfiniteLooplessClique h,
       ite_eq_right_iff.mpr fun hp ↦ (h hp).elim]
+
 theorem orthoDim_le_ncard {D : Digraph V} (h : ¬ D.HasInfiniteLooplessClique) {Ω : Set V}
     (hfin : Ω.Finite) (hinter : (⋂ x ∈ Ω, D.outNeighborSet x) = {y | D.Adj y y}) :
     D.orthoDim ≤ Ω.ncard := by
   rw [orthoDim_eq_sInf_of_not_hasInfiniteLooplessClique h]; exact sInf_le ⟨Ω, hfin, hinter, rfl⟩
+
 theorem le_orthoDim_of_forall {D : Digraph V} (h : ¬ D.HasInfiniteLooplessClique) {k : ℕ∞}
     (hk : ∀ Ω : Set V, Ω.Finite → (⋂ x ∈ Ω, D.outNeighborSet x) = {y | D.Adj y y} → k ≤ Ω.ncard) :
     k ≤ D.orthoDim := by
   rw [orthoDim_eq_sInf_of_not_hasInfiniteLooplessClique h]
   exact le_sInf fun _ ⟨Ω, hfin, hinter, heq⟩ ↦ heq ▸ hk Ω hfin hinter
+
 private lemma biInter_outNeighborSet_image_eq {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂)
     {Ω : Set V} (h : (⋂ x ∈ Ω, D₁.outNeighborSet x) = {y | D₁.Adj y y}) :
     (⋂ w ∈ φ '' Ω, D₂.outNeighborSet w) = {z | D₂.Adj z z} := by
@@ -273,6 +321,7 @@ private lemma biInter_outNeighborSet_image_eq {D₁ : Digraph V} {D₂ : Digraph
   have hv : v ∈ ⋂ x ∈ Ω, D₁.outNeighborSet x ↔ v ∈ {y | D₁.Adj y y} := by rw [h]
   simpa only [Set.mem_iInter, Set.mem_image, forall_exists_index, and_imp,
     forall_apply_eq_imp_iff₂, mem_outNeighborSet_iff, φ.map_rel_iff, Set.mem_ofPred_eq] using hv
+
 /-- Graphological dimension is invariant under digraph isomorphism. -/
 theorem Iso.orthoDim_eq {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D₂) :
     D₁.orthoDim = D₂.orthoDim := by
@@ -287,6 +336,7 @@ theorem Iso.orthoDim_eq {D₁ : Digraph V} {D₂ : Digraph W} (φ : D₁.Iso D�
       rwa [Set.ncard_image_of_injective Ω φ.symm.injective] at hle
     · have hle := orthoDim_le_ncard h2 (hfin.image φ) (biInter_outNeighborSet_image_eq φ hinter)
       rwa [Set.ncard_image_of_injective Ω φ.injective] at hle
+
 /-- The twin quotient `D.twinQuotient` has the same graphological dimension as `D`. -/
 theorem orthoDim_twinQuotient (D : Digraph V) : D.twinQuotient.orthoDim = D.orthoDim := by
   by_cases h : D.HasInfiniteLooplessClique
@@ -327,21 +377,27 @@ section SemiDefinitions
 /-- The spatial Birkhoff--James orthogonality digraph on `E`. -/
 def spatialOrthoDigraph (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] :
     Digraph E where Adj := IsBirkhoffOrthogonal 𝕜
+
 lemma spatialOrthoDigraph_def (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] :
     spatialOrthoDigraph 𝕜 E = ⟨IsBirkhoffOrthogonal 𝕜⟩ := by rfl
+
 /-- The reduced ortho-digraph on the twin quotient of `spatialOrthoDigraph 𝕜 E`. -/
 def reducedOrthoDigraph (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] :
     Digraph (spatialOrthoDigraph 𝕜 E).TwinClass := (spatialOrthoDigraph 𝕜 E).twinQuotient
+
 lemma reducedOrthoDigraph_def (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] :
     reducedOrthoDigraph 𝕜 E = (spatialOrthoDigraph 𝕜 E).twinQuotient := by rfl
 section
 variable {𝕜 E : Type*} [Semiring 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E]
 @[simp, grind =] theorem spatialOrthoDigraph_adj (x y : E) :
     (spatialOrthoDigraph 𝕜 E).Adj x y ↔ IsBirkhoffOrthogonal 𝕜 x y := .rfl
+
 theorem spatialOrthoDigraph_adj_zero_left (y : E) : (spatialOrthoDigraph 𝕜 E).Adj 0 y :=
   isBirkhoffOrthogonal_zero_left y
+
 theorem spatialOrthoDigraph_adj_zero_right (x : E) : (spatialOrthoDigraph 𝕜 E).Adj x 0 :=
   isBirkhoffOrthogonal_zero_right x
+
 @[simp] theorem reducedOrthoDigraph_adj_mk (x y : E) :
     (reducedOrthoDigraph 𝕜 E).Adj ⟦x⟧ ⟦y⟧ ↔ IsBirkhoffOrthogonal 𝕜 x y := by
   rw [reducedOrthoDigraph_def, Digraph.twinQuotient_adj_mk, spatialOrthoDigraph_adj]
@@ -349,6 +405,7 @@ end
 @[simp] theorem spatialOrthoDigraph_outNeighborSet_zero (𝕜 E : Type*) [Semiring 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] :
     (spatialOrthoDigraph 𝕜 E).outNeighborSet 0 = Set.univ := by ext y; simp
+
 theorem reducedOrthoDigraph_isTwinFree (𝕜 E : Type*) [Semiring 𝕜] [SeminormedAddCommGroup E]
     [Module 𝕜 E] : (reducedOrthoDigraph 𝕜 E).IsTwinFree :=
   (spatialOrthoDigraph 𝕜 E).isTwinFree_twinQuotient
@@ -359,9 +416,11 @@ section
 variable {𝕜 E : Type*} [Ring 𝕜] [NormedAddCommGroup E] [Module 𝕜 E]
 theorem spatialOrthoDigraph_adj_self_iff (x : E) :
     (spatialOrthoDigraph 𝕜 E).Adj x x ↔ x = 0 := isBirkhoffOrthogonal_self_iff_eq_zero
+
 theorem reducedOrthoDigraph_adj_self_mk_iff (x : E) :
     (reducedOrthoDigraph 𝕜 E).Adj ⟦x⟧ ⟦x⟧ ↔ x = 0 := by
   rw [reducedOrthoDigraph_adj_mk, isBirkhoffOrthogonal_self_iff_eq_zero]
+
 @[simp] theorem reducedOrthoDigraph_mk_eq_zero_iff (x : E) :
     (⟦x⟧ : (spatialOrthoDigraph 𝕜 E).TwinClass) = ⟦0⟧ ↔ x = 0 := by
   refine ⟨fun h ↦ (reducedOrthoDigraph_adj_self_mk_iff (𝕜 := 𝕜) x).mp ?_, fun h ↦ by subst h; rfl⟩
@@ -370,6 +429,7 @@ end
 variable (𝕜 E : Type*) [Ring 𝕜] [NormedAddCommGroup E] [Module 𝕜 E]
 theorem spatialOrthoDigraph_loopSet :
     {y : E | (spatialOrthoDigraph 𝕜 E).Adj y y} = {0} := by ext y; simp
+
 @[simp] theorem reducedOrthoDigraph_loopSet :
     {q : (spatialOrthoDigraph 𝕜 E).TwinClass | (reducedOrthoDigraph 𝕜 E).Adj q q} = {⟦0⟧} := by
   ext q; refine Quotient.inductionOn' q fun x ↦ ?_
@@ -382,12 +442,15 @@ section ProjectiveDefs
 noncomputable def projectiveOrthoDigraph (𝕜 E : Type*) [DivisionRing 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] : Digraph (ℙ 𝕜 E) where
   Adj p q := IsBirkhoffOrthogonal 𝕜 p.rep q.rep
+
 lemma projectiveOrthoDigraph_def (𝕜 E : Type*) [DivisionRing 𝕜] [SeminormedAddCommGroup E]
     [Module 𝕜 E] :
     projectiveOrthoDigraph 𝕜 E = ⟨fun p q ↦ IsBirkhoffOrthogonal 𝕜 p.rep q.rep⟩ := by rfl
+
 theorem projectiveOrthoDigraph_adj_iff {𝕜 E : Type*} [DivisionRing 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] (p q : ℙ 𝕜 E) :
     (projectiveOrthoDigraph 𝕜 E).Adj p q ↔ IsBirkhoffOrthogonal 𝕜 p.rep q.rep := .rfl
+
 @[simp, grind =] theorem projectiveOrthoDigraph_adj_mk {𝕜 E : Type*} [NormedDivisionRing 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] [NormSMulClass 𝕜 E] {x y : E} (hx : x ≠ 0)
     (hy : y ≠ 0) : (projectiveOrthoDigraph 𝕜 E).Adj (Projectivization.mk 𝕜 x hx)
@@ -397,12 +460,15 @@ theorem projectiveOrthoDigraph_adj_iff {𝕜 E : Type*} [DivisionRing 𝕜]
   obtain ⟨b, hb⟩ := Projectivization.exists_smul_eq_mk_rep 𝕜 y hy
   rw [← ha, ← hb, Units.smul_def, Units.smul_def, isBirkhoffOrthogonal_smul_left_iff a.ne_zero,
     isBirkhoffOrthogonal_smul_right_iff b.ne_zero]
+
 theorem projectiveOrthoDigraph_isLoopless (𝕜 E : Type*) [DivisionRing 𝕜]
     [NormedAddCommGroup E] [Module 𝕜 E] : (projectiveOrthoDigraph 𝕜 E).IsLoopless :=
   fun p hp ↦ p.rep_ne_zero (isBirkhoffOrthogonal_self_iff_eq_zero.mp hp)
+
 @[simp] theorem projectiveOrthoDigraph_adj_self {𝕜 E : Type*} [DivisionRing 𝕜]
     [NormedAddCommGroup E] [Module 𝕜 E] (p : ℙ 𝕜 E) :
     ¬ (projectiveOrthoDigraph 𝕜 E).Adj p p := projectiveOrthoDigraph_isLoopless 𝕜 E p
+
 theorem projectiveOrthoDigraph_loopSet (𝕜 E : Type*) [DivisionRing 𝕜]
     [NormedAddCommGroup E] [Module 𝕜 E] :
     {q : ℙ 𝕜 E | (projectiveOrthoDigraph 𝕜 E).Adj q q} = ∅ := by ext q; simp
@@ -413,6 +479,7 @@ private lemma eq_singleton_iff_encard_eq_one_of_mem {α : Type*} {S : Set α} {a
     S = {a} ↔ S.encard = 1 := by
   rw [Set.encard_eq_one]; refine ⟨fun h ↦ ⟨a, h⟩, fun ⟨b, hb⟩ ↦ ?_⟩
   have hab : a = b := Set.mem_singleton_iff.mp (hb ▸ ha); rwa [← hab] at hb
+
 private lemma eq_singleton_iff_ncard_eq_one_of_mem {α : Type*} {S : Set α} {a : α} (ha : a ∈ S) :
     S = {a} ↔ S.ncard = 1 := by
   rw [Set.ncard_eq_one]; refine ⟨fun h ↦ ⟨a, h⟩, fun ⟨b, hb⟩ ↦ ?_⟩
@@ -434,11 +501,13 @@ theorem projectiveOrthoDigraph_outNeighborSet_mk_subset_iff {x y : E} (hx : x �
   · induction q using Projectivization.ind with | h z hz =>
     exact (projectiveOrthoDigraph_adj_mk hy hz).mpr
       (h ((projectiveOrthoDigraph_adj_mk hx hz).mp hq))
+
 theorem projectiveOrthoDigraph_outNeighborSet_mk_eq_iff {x y : E} (hx : x ≠ 0) (hy : y ≠ 0) :
     (projectiveOrthoDigraph 𝕜 E).outNeighborSet (Projectivization.mk 𝕜 x hx) =
       (projectiveOrthoDigraph 𝕜 E).outNeighborSet (Projectivization.mk 𝕜 y hy) ↔
       (spatialOrthoDigraph 𝕜 E).outNeighborSet x = (spatialOrthoDigraph 𝕜 E).outNeighborSet y := by
   simp only [Set.Subset.antisymm_iff, projectiveOrthoDigraph_outNeighborSet_mk_subset_iff]
+
 theorem projectiveOrthoDigraph_outNeighborSet_mk_ssubset_iff {x y : E} (hx : x ≠ 0) (hy : y ≠ 0) :
     (projectiveOrthoDigraph 𝕜 E).outNeighborSet (Projectivization.mk 𝕜 x hx) ⊂
       (projectiveOrthoDigraph 𝕜 E).outNeighborSet (Projectivization.mk 𝕜 y hy) ↔
@@ -454,31 +523,37 @@ theorem reducedOrthoDigraph_outNeighborSet_mk_subset_iff (x y : E) :
     (reducedOrthoDigraph 𝕜 E).outNeighborSet ⟦x⟧ ⊆ (reducedOrthoDigraph 𝕜 E).outNeighborSet ⟦y⟧ ↔
       (spatialOrthoDigraph 𝕜 E).outNeighborSet x ⊆ (spatialOrthoDigraph 𝕜 E).outNeighborSet y :=
   (spatialOrthoDigraph 𝕜 E).outNeighborSet_twinQuotient_mk_subset_iff x y
+
 theorem reducedOrthoDigraph_outNeighborSet_mk_eq_iff (x y : E) :
     (reducedOrthoDigraph 𝕜 E).outNeighborSet ⟦x⟧ = (reducedOrthoDigraph 𝕜 E).outNeighborSet ⟦y⟧ ↔
       (spatialOrthoDigraph 𝕜 E).outNeighborSet x = (spatialOrthoDigraph 𝕜 E).outNeighborSet y :=
   (spatialOrthoDigraph 𝕜 E).outNeighborSet_twinQuotient_mk_eq_iff x y
+
 theorem reducedOrthoDigraph_outNeighborSet_mk_ssubset_iff (x y : E) :
     (reducedOrthoDigraph 𝕜 E).outNeighborSet ⟦x⟧ ⊂ (reducedOrthoDigraph 𝕜 E).outNeighborSet ⟦y⟧ ↔
       (spatialOrthoDigraph 𝕜 E).outNeighborSet x ⊂ (spatialOrthoDigraph 𝕜 E).outNeighborSet y :=
   (spatialOrthoDigraph 𝕜 E).outNeighborSet_twinQuotient_mk_ssubset_iff x y
+
 theorem spatialOrthoDigraph_biInter_outNeighborSet_eq_loops_iff (Ω : Set E) :
     (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x) =
       {y : E | (spatialOrthoDigraph 𝕜 E).Adj y y} ↔
       (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x) = {0} := by
   rw [spatialOrthoDigraph_loopSet]
+
 theorem spatialOrthoDigraph_biInter_outNeighborSet_encard_eq_one_iff (Ω : Set E) :
     (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x) =
       {y : E | (spatialOrthoDigraph 𝕜 E).Adj y y} ↔
       (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x).encard = 1 := by
   rw [spatialOrthoDigraph_biInter_outNeighborSet_eq_loops_iff]
   exact eq_singleton_iff_encard_eq_one_of_mem (by simp)
+
 theorem spatialOrthoDigraph_biInter_outNeighborSet_ncard_eq_one_iff (Ω : Set E) :
     (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x) =
       {y : E | (spatialOrthoDigraph 𝕜 E).Adj y y} ↔
       (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x).ncard = 1 := by
   rw [spatialOrthoDigraph_biInter_outNeighborSet_eq_loops_iff]
   exact eq_singleton_iff_ncard_eq_one_of_mem (by simp)
+
 /-- Elementwise common out-neighborhood loop condition in `spatialOrthoDigraph 𝕜 E`. -/
 theorem spatialOrthoDigraph_biInter_outNeighborSet_eq_loops_iff_forall (Ω : Set E) :
     (⋂ x ∈ Ω, (spatialOrthoDigraph 𝕜 E).outNeighborSet x) =
@@ -488,16 +563,19 @@ theorem spatialOrthoDigraph_biInter_outNeighborSet_eq_loops_iff_forall (Ω : Set
   simp only [Set.mem_iInter, Digraph.mem_outNeighborSet_iff, spatialOrthoDigraph_adj,
     Set.mem_singleton_iff]
   exact ⟨fun h y hy ↦ (h y).mp hy, fun h y ↦ ⟨h y, fun hy ↦ by simp [hy]⟩⟩
+
 private lemma mem_biInter_reduced_zero (Ω : Set (spatialOrthoDigraph 𝕜 E).TwinClass) :
     ⟦(0 : E)⟧ ∈ ⋂ q ∈ Ω, (reducedOrthoDigraph 𝕜 E).outNeighborSet q := by
   simp only [Set.mem_iInter, Digraph.mem_outNeighborSet_iff]
   exact fun q _ ↦ Quotient.inductionOn' q fun x ↦ by simp
+
 theorem reducedOrthoDigraph_biInter_outNeighborSet_eq_loops_iff
     (Ω : Set (spatialOrthoDigraph 𝕜 E).TwinClass) :
     (⋂ q ∈ Ω, (reducedOrthoDigraph 𝕜 E).outNeighborSet q) =
       {r | (reducedOrthoDigraph 𝕜 E).Adj r r} ↔
       (⋂ q ∈ Ω, (reducedOrthoDigraph 𝕜 E).outNeighborSet q) = {⟦0⟧} := by
   rw [reducedOrthoDigraph_loopSet]
+
 theorem reducedOrthoDigraph_biInter_outNeighborSet_encard_eq_one_iff
     (Ω : Set (spatialOrthoDigraph 𝕜 E).TwinClass) :
     (⋂ q ∈ Ω, (reducedOrthoDigraph 𝕜 E).outNeighborSet q) =
@@ -505,6 +583,7 @@ theorem reducedOrthoDigraph_biInter_outNeighborSet_encard_eq_one_iff
       (⋂ q ∈ Ω, (reducedOrthoDigraph 𝕜 E).outNeighborSet q).encard = 1 := by
   rw [reducedOrthoDigraph_biInter_outNeighborSet_eq_loops_iff]
   exact eq_singleton_iff_encard_eq_one_of_mem (mem_biInter_reduced_zero Ω)
+
 theorem reducedOrthoDigraph_biInter_outNeighborSet_ncard_eq_one_iff
     (Ω : Set (spatialOrthoDigraph 𝕜 E).TwinClass) :
     (⋂ q ∈ Ω, (reducedOrthoDigraph 𝕜 E).outNeighborSet q) =
@@ -521,11 +600,13 @@ theorem projectiveOrthoDigraph_biInter_outNeighborSet_eq_loops_iff (Ω : Set (�
       {q : ℙ 𝕜 E | (projectiveOrthoDigraph 𝕜 E).Adj q q} ↔
       (⋂ p ∈ Ω, (projectiveOrthoDigraph 𝕜 E).outNeighborSet p) = ∅ := by
   rw [projectiveOrthoDigraph_loopSet]
+
 theorem projectiveOrthoDigraph_biInter_outNeighborSet_encard_eq_zero_iff (Ω : Set (ℙ 𝕜 E)) :
     (⋂ p ∈ Ω, (projectiveOrthoDigraph 𝕜 E).outNeighborSet p) =
       {q : ℙ 𝕜 E | (projectiveOrthoDigraph 𝕜 E).Adj q q} ↔
       (⋂ p ∈ Ω, (projectiveOrthoDigraph 𝕜 E).outNeighborSet p).encard = 0 := by
   rw [projectiveOrthoDigraph_biInter_outNeighborSet_eq_loops_iff, Set.encard_eq_zero]
+
 /-- Elementwise common out-neighborhood loop condition in `projectiveOrthoDigraph 𝕜 E`. -/
 theorem projectiveOrthoDigraph_biInter_outNeighborSet_eq_loops_iff_forall (Ω : Set (ℙ 𝕜 E)) :
     (⋂ p ∈ Ω, (projectiveOrthoDigraph 𝕜 E).outNeighborSet p) =
@@ -547,20 +628,27 @@ variable {𝕜 E₁ E₂ : Type*} [Semiring 𝕜] [SeminormedAddCommGroup E₁]
 def toSpatialOrthoDigraphIso (e : E₁ ≃ₗᵢ[𝕜] E₂) :
     (NormedSpace.spatialOrthoDigraph 𝕜 E₁).Iso (NormedSpace.spatialOrthoDigraph 𝕜 E₂) where
   toEquiv := e.toEquiv; map_rel_iff' := e.isBirkhoffOrthogonal_iff
+
 lemma toSpatialOrthoDigraphIso_def (e : E₁ ≃ₗᵢ[𝕜] E₂) :
     e.toSpatialOrthoDigraphIso.toEquiv = e.toEquiv := by rfl
+
 @[simp] theorem toSpatialOrthoDigraphIso_apply (e : E₁ ≃ₗᵢ[𝕜] E₂) (x : E₁) :
     e.toSpatialOrthoDigraphIso x = e x := by rfl
+
 @[simp] theorem toSpatialOrthoDigraphIso_symm_apply (e : E₁ ≃ₗᵢ[𝕜] E₂) (y : E₂) :
     e.toSpatialOrthoDigraphIso.symm y = e.symm y := by rfl
+
 /-- A linear isometry equivalence induces an isomorphism between reduced ortho-digraphs. -/
 def toReducedOrthoDigraphIso (e : E₁ ≃ₗᵢ[𝕜] E₂) :
     (NormedSpace.reducedOrthoDigraph 𝕜 E₁).Iso (NormedSpace.reducedOrthoDigraph 𝕜 E₂) :=
   e.toSpatialOrthoDigraphIso.twinQuotient
+
 lemma toReducedOrthoDigraphIso_def (e : E₁ ≃ₗᵢ[𝕜] E₂) :
     e.toReducedOrthoDigraphIso.toEquiv = e.toSpatialOrthoDigraphIso.twinQuotient.toEquiv := by rfl
+
 @[simp] theorem toReducedOrthoDigraphIso_apply_mk (e : E₁ ≃ₗᵢ[𝕜] E₂) (x : E₁) :
     e.toReducedOrthoDigraphIso ⟦x⟧ = ⟦e x⟧ := by rfl
+
 @[simp] theorem toReducedOrthoDigraphIso_symm_apply_mk (e : E₁ ≃ₗᵢ[𝕜] E₂) (y : E₂) :
     e.toReducedOrthoDigraphIso.symm ⟦y⟧ = ⟦e.symm y⟧ := by rfl
 end Spatial
@@ -595,12 +683,15 @@ noncomputable def toProjectiveOrthoDigraphIso (e : E₁ ≃ₗᵢ[𝕜] E₂) :
     simp only [Projectivization.map_mk, LinearIsometryEquiv.coe_toLinearEquiv,
       LinearEquiv.coe_toLinearMap, NormedSpace.projectiveOrthoDigraph_adj_mk,
       e.isBirkhoffOrthogonal_iff]
+
 lemma toProjectiveOrthoDigraphIso_def (e : E₁ ≃ₗᵢ[𝕜] E₂) :
     (e.toProjectiveOrthoDigraphIso : ℙ 𝕜 E₁ → ℙ 𝕜 E₂) =
       Projectivization.map e.toLinearEquiv.toLinearMap e.injective := by rfl
+
 @[simp] theorem toProjectiveOrthoDigraphIso_apply_mk (e : E₁ ≃ₗᵢ[𝕜] E₂) {x : E₁}
     (hx : x ≠ 0) : e.toProjectiveOrthoDigraphIso (Projectivization.mk 𝕜 x hx) =
       Projectivization.mk 𝕜 (e x) (map_zero e ▸ e.injective.ne hx) := by rfl
+
 @[simp] theorem toProjectiveOrthoDigraphIso_symm_apply_mk (e : E₁ ≃ₗᵢ[𝕜] E₂) {y : E₂}
     (hy : y ≠ 0) : e.toProjectiveOrthoDigraphIso.symm (Projectivization.mk 𝕜 y hy) =
       Projectivization.mk 𝕜 (e.symm y) (map_zero e.symm ▸ e.symm.injective.ne hy) := by rfl
@@ -957,14 +1048,17 @@ section Witnesses
 /-- Sanity check: `spatialOrthoDigraph ℝ ℝ` has graphological dimension `1`. -/
 theorem orthoDim_spatial_real : (spatialOrthoDigraph ℝ ℝ).orthoDim = 1 := by
   rw [finiteDimensional_orthoDim_spatial_eq_finrank, Module.finrank_self, Nat.cast_one]
+
 /-- Boundary check: `spatialOrthoDigraph ℝ (Fin 0 → ℝ)` has graphological dimension `0`. -/
 theorem orthoDim_spatial_fin_zero : (spatialOrthoDigraph ℝ (Fin 0 → ℝ)).orthoDim = 0 := by
   rw [finiteDimensional_orthoDim_spatial_eq_finrank, Module.finrank_fin_fun, Nat.cast_zero]
+
 /-- Negative witness on `Fin 2 → ℝ`: some vertex is not left-symmetric. -/
 theorem exists_not_isLeftSymmetricVertex_spatial_fin_two :
     ∃ x : Fin 2 → ℝ, ¬ (spatialOrthoDigraph ℝ (Fin 2 → ℝ)).IsLeftSymmetricVertex x := by
   obtain ⟨x, y, hxy, hyx⟩ := exists_isBirkhoffOrthogonal_and_not_symm
   exact ⟨x, fun h ↦ hyx (h y hxy)⟩
+
 /-- Nontrivial ortho-chain witness on `Fin 2 → ℝ`: `{![1, 0], ![1, 1]}`. -/
 theorem exists_orthoChain_fin_two_spatial :
     ∃ C : Set (Fin 2 → ℝ), C.ncard = 2 ∧ (spatialOrthoDigraph ℝ (Fin 2 → ℝ)).IsOrthoChain C := by

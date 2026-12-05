@@ -185,9 +185,13 @@ section CoordEuler
 variable (K : Type u) [Field K] (d : ℕ)
 
 private abbrev 𝒜mv := MvPolynomial.homogeneousSubmodule (Fin (d + 1)) K
+
 private abbrev Pmv := coordProjectiveSpace K (Fin (d + 1))
+
 private abbrev Umv (i : Fin (d + 1)) : (Pmv K d).Opens := coordBasicOpen K (Fin (d + 1)) i
+
 private abbrev Ωmv : (Pmv K d).Modules := (Pmv K d).relativeDifferentials K
+
 /-- The `m`-th twisting sheaf `𝒪_P(m)` on `P = coordProjectiveSpace K (Fin (d + 1))`. -/
 @[expose] def coordProjTwistingSheaf (m : ℤ) : (coordProjectiveSpace K (Fin (d + 1))).Modules :=
   Proj.twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin (d + 1)) K) m

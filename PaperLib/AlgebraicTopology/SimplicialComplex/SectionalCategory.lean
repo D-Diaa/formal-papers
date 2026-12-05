@@ -44,36 +44,45 @@ private theorem iInf_natCast_le_natCast_iff {P : ℕ → Prop} (hmono : ∀ ⦃m
   rw [iInf_lt_iff] at hlt; obtain ⟨k, hk⟩ := hlt
   rw [iInf_lt_iff] at hk; obtain ⟨hPk, hkn⟩ := hk
   exact hmono (Nat.lt_succ_iff.mp (by exact_mod_cast hkn)) hPk
+
 private theorem iInf_natCast_eq_top_iff {P : ℕ → Prop} :
     (⨅ (k : ℕ) (_ : P k), (k : ℕ∞)) = ⊤ ↔ ∀ n, ¬ P n := by simp [iInf_eq_top]
+
 private theorem iInf_natCast_eq_zero_iff {P : ℕ → Prop} :
     (⨅ (k : ℕ) (_ : P k), (k : ℕ∞)) = 0 ↔ P 0 := by simp
+
 private theorem cover_zero_eq_self {α : Type*} {L : PreAbstractSimplicialComplex α}
     {Ω : Fin 1 → PreAbstractSimplicialComplex α} (hle : Ω 0 ≤ L)
     (hcov : ∀ σ ∈ L, ∃ i, σ ∈ Ω i) : Ω 0 = L :=
   le_antisymm hle fun σ hσ ↦ by obtain ⟨i, hi⟩ := hcov σ hσ; rwa [Fin.eq_zero i] at hi
+
 private theorem inclusion_eq_id {α : Type*} [DecidableEq α] {K : PreAbstractSimplicialComplex α}
     (h : K ≤ K) : SimplicialMap.inclusion h = SimplicialMap.id K := DFunLike.ext _ _ fun _ ↦ by simp
+
 private theorem comp_inclusion_eq_domainRestrict {α β : Type*} [DecidableEq α] [DecidableEq β]
     {K K' : PreAbstractSimplicialComplex α} {L : PreAbstractSimplicialComplex β}
     (f : SimplicialMap K L) (h : K' ≤ K) :
     f.comp (SimplicialMap.inclusion h) = f.domainRestrict h := DFunLike.ext _ _ fun _ ↦ by simp
+
 private theorem const_comp_eq_const {α β γ : Type*} [DecidableEq β] [DecidableEq γ]
     {K : PreAbstractSimplicialComplex α} {L : PreAbstractSimplicialComplex β}
     {P : PreAbstractSimplicialComplex γ} (f : SimplicialMap K L) (v : γ)
     (hv : ({v} : Finset γ) ∈ P) :
     (SimplicialMap.const L P v hv).comp f = SimplicialMap.const K P v hv :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 private theorem comp_const_eq_const {α β γ : Type*} [DecidableEq β] [DecidableEq γ]
     {K : PreAbstractSimplicialComplex α} {L : PreAbstractSimplicialComplex β}
     {P : PreAbstractSimplicialComplex γ} (g : SimplicialMap L P) (v : β)
     (hv : ({v} : Finset β) ∈ L) (hgv : ({g v} : Finset γ) ∈ P) :
     g.comp (SimplicialMap.const K L v hv) = SimplicialMap.const K P (g v) hgv :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 private theorem map_mem_vertices_of_mem_inf_comap {α β : Type*} [DecidableEq β]
     {K : PreAbstractSimplicialComplex α} {Ω : PreAbstractSimplicialComplex β}
     {f : α → β} {v : α} (hv : v ∈ (K ⊓ Ω.comap f).vertices) : f v ∈ Ω.vertices := by
   simpa [mem_vertices] using mem_comap.mp hv.2
+
 private theorem exists_cover_mono {α : Type*} {K : PreAbstractSimplicialComplex α}
     {P : PreAbstractSimplicialComplex α → Prop} {m n : ℕ} (hmn : m ≤ n)
     (h : ∃ Ω : Fin (m + 1) → PreAbstractSimplicialComplex α,
@@ -114,28 +123,35 @@ theorem hasStrictSectionOn_iff {p : SimplicialMap E L} {Ω : PreAbstractSimplici
     (hΩ : Ω ≤ L) :
     p.HasStrictSectionOn hΩ ↔
       Ω = ⊥ ∨ ∃ s : SimplicialMap Ω E, Set.EqOn (p.comp s) (inclusion hΩ) Ω.vertices := Iff.rfl
+
 theorem hasHomotopySectionOn_iff {p : SimplicialMap E L} {Ω : PreAbstractSimplicialComplex β}
     (hΩ : Ω ≤ L) :
     p.HasHomotopySectionOn hΩ ↔
       Ω = ⊥ ∨ ∃ s : SimplicialMap Ω E, SameContiguityClass (p.comp s) (inclusion hΩ) := Iff.rfl
+
 theorem hasStrictSectionOn_iff_of_ne_bot {p : SimplicialMap E L}
     {Ω : PreAbstractSimplicialComplex β} (hΩ : Ω ≤ L) (hne : Ω ≠ ⊥) :
     p.HasStrictSectionOn hΩ ↔
       ∃ s : SimplicialMap Ω E, Set.EqOn (p.comp s) (inclusion hΩ) Ω.vertices := by
   simp [hasStrictSectionOn_iff, hne]
+
 theorem hasHomotopySectionOn_iff_of_ne_bot {p : SimplicialMap E L}
     {Ω : PreAbstractSimplicialComplex β} (hΩ : Ω ≤ L) (hne : Ω ≠ ⊥) :
     p.HasHomotopySectionOn hΩ ↔
       ∃ s : SimplicialMap Ω E, SameContiguityClass (p.comp s) (inclusion hΩ) := by
   simp [hasHomotopySectionOn_iff, hne]
+
 @[simp] theorem hasStrictSectionOn_bot (p : SimplicialMap E L)
     (hΩ : (⊥ : PreAbstractSimplicialComplex β) ≤ L) : p.HasStrictSectionOn hΩ := Or.inl rfl
+
 @[simp] theorem hasHomotopySectionOn_bot (p : SimplicialMap E L)
     (hΩ : (⊥ : PreAbstractSimplicialComplex β) ≤ L) : p.HasHomotopySectionOn hΩ := Or.inl rfl
+
 /-- Every strict section on a subcomplex is in particular a homotopy section. -/
 theorem HasStrictSectionOn.hasHomotopySectionOn {p : SimplicialMap E L}
     {Ω : PreAbstractSimplicialComplex β} {hΩ : Ω ≤ L} (h : p.HasStrictSectionOn hΩ) :
     p.HasHomotopySectionOn hΩ := h.elim Or.inl fun ⟨s, hs⟩ ↦ Or.inr ⟨s, .of_eqOn hs⟩
+
 /-- Strict sections restrict to smaller subcomplexes. -/
 theorem HasStrictSectionOn.mono {p : SimplicialMap E L}
     {Ω Ω' : PreAbstractSimplicialComplex β} {hΩ : Ω ≤ L}
@@ -143,6 +159,7 @@ theorem HasStrictSectionOn.mono {p : SimplicialMap E L}
   rcases h with rfl | ⟨s, hs⟩
   · exact Or.inl (le_bot_iff.mp hsub)
   · exact Or.inr ⟨s.domainRestrict hsub, fun x hx ↦ by simpa using hs (vertices_mono hsub hx)⟩
+
 /-- Homotopy sections restrict to smaller subcomplexes. -/
 theorem HasHomotopySectionOn.mono {p : SimplicialMap E L}
     {Ω Ω' : PreAbstractSimplicialComplex β} {hΩ : Ω ≤ L}
@@ -155,16 +172,19 @@ theorem HasHomotopySectionOn.mono {p : SimplicialMap E L}
       show inclusion (hsub.trans hΩ) = (inclusion hΩ).domainRestrict hsub from
         DFunLike.ext _ _ fun _ ↦ by simp]
     exact hs.domainRestrict hsub
+
 /-- A strict section of `p.comp q` pushes forward along `q` to a strict section of `p`. -/
 theorem HasStrictSectionOn.of_comp_right [DecidableEq γ] {E' : PreAbstractSimplicialComplex γ}
     {p : SimplicialMap E L} {q : SimplicialMap E' E} {Ω : PreAbstractSimplicialComplex β}
     {hΩ : Ω ≤ L} (h : (p.comp q).HasStrictSectionOn hΩ) : p.HasStrictSectionOn hΩ :=
   h.elim Or.inl fun ⟨s, hs⟩ ↦ Or.inr ⟨q.comp s, by simpa [comp_assoc] using hs⟩
+
 /-- A homotopy section of `p.comp q` pushes forward along `q` to a homotopy section of `p`. -/
 theorem HasHomotopySectionOn.of_comp_right [DecidableEq γ] {E' : PreAbstractSimplicialComplex γ}
     {p : SimplicialMap E L} {q : SimplicialMap E' E} {Ω : PreAbstractSimplicialComplex β}
     {hΩ : Ω ≤ L} (h : (p.comp q).HasHomotopySectionOn hΩ) : p.HasHomotopySectionOn hΩ :=
   h.elim Or.inl fun ⟨s, hs⟩ ↦ Or.inr ⟨q.comp s, by simpa [comp_assoc] using hs⟩
+
 /-- Existence of a homotopy section on a subcomplex depends only on the contiguity class of `p`. -/
 theorem HasHomotopySectionOn.of_sameContiguityClass {p p' : SimplicialMap E L}
     {Ω : PreAbstractSimplicialComplex β} {hΩ : Ω ≤ L}
@@ -189,10 +209,12 @@ theorem hasSecatCover_iff {p : SimplicialMap E L} {n : ℕ} :
     p.HasSecatCover n ↔
       ∃ (Ω : Fin (n + 1) → PreAbstractSimplicialComplex β) (hΩ : ∀ i, Ω i ≤ L),
         (∀ σ ∈ L, ∃ i, σ ∈ Ω i) ∧ ∀ i, p.HasStrictSectionOn (hΩ i) := Iff.rfl
+
 theorem hasHsecatCover_iff {p : SimplicialMap E L} {n : ℕ} :
     p.HasHsecatCover n ↔
       ∃ (Ω : Fin (n + 1) → PreAbstractSimplicialComplex β) (hΩ : ∀ i, Ω i ≤ L),
         (∀ σ ∈ L, ∃ i, σ ∈ Ω i) ∧ ∀ i, p.HasHomotopySectionOn (hΩ i) := Iff.rfl
+
 /-- Strict sectional category covers are monotone in the cover bound. -/
 theorem HasSecatCover.mono {p : SimplicialMap E L} {m n : ℕ} (hmn : m ≤ n)
     (h : p.HasSecatCover m) : p.HasSecatCover n := by
@@ -200,6 +222,7 @@ theorem HasSecatCover.mono {p : SimplicialMap E L} {m n : ℕ} (hmn : m ≤ n)
   obtain ⟨Ω', hcov', hP⟩ := exists_cover_mono (P := fun U ↦ ∃ hU : U ≤ L, p.HasStrictSectionOn hU)
     hmn ⟨Ω, hcov, fun i ↦ ⟨hΩ i, hsec i⟩⟩
   exact ⟨Ω', fun i ↦ (hP i).1, hcov', fun i ↦ (hP i).2⟩
+
 /-- Homotopy sectional category covers are monotone in the cover bound. -/
 theorem HasHsecatCover.mono {p : SimplicialMap E L} {m n : ℕ} (hmn : m ≤ n)
     (h : p.HasHsecatCover m) : p.HasHsecatCover n := by
@@ -207,6 +230,7 @@ theorem HasHsecatCover.mono {p : SimplicialMap E L} {m n : ℕ} (hmn : m ≤ n)
   obtain ⟨Ω', hcov', hP⟩ := exists_cover_mono (P := fun U ↦ ∃ hU : U ≤ L, p.HasHomotopySectionOn hU)
     hmn ⟨Ω, hcov, fun i ↦ ⟨hΩ i, hsec i⟩⟩
   exact ⟨Ω', fun i ↦ (hP i).1, hcov', fun i ↦ (hP i).2⟩
+
 /-- Every strict sectional category cover is a homotopy sectional category cover. -/
 theorem HasSecatCover.hasHsecatCover {p : SimplicialMap E L} {n : ℕ} (h : p.HasSecatCover n) :
     p.HasHsecatCover n := by
@@ -227,18 +251,24 @@ noncomputable def simplicialHsecatENat (p : SimplicialMap E L) : ℕ∞ :=
 
 theorem simplicialSecatENat_def (p : SimplicialMap E L) :
     p.simplicialSecatENat = ⨅ (n : ℕ) (_ : p.HasSecatCover n), (n : ℕ∞) := rfl
+
 theorem simplicialHsecatENat_def (p : SimplicialMap E L) :
     p.simplicialHsecatENat = ⨅ (n : ℕ) (_ : p.HasHsecatCover n), (n : ℕ∞) := rfl
+
 theorem simplicialSecatENat_le_iff {p : SimplicialMap E L} {n : ℕ} :
     p.simplicialSecatENat ≤ (n : ℕ∞) ↔ p.HasSecatCover n :=
   iInf_natCast_le_natCast_iff fun _ _ hmn ↦ HasSecatCover.mono hmn
+
 theorem simplicialHsecatENat_le_iff {p : SimplicialMap E L} {n : ℕ} :
     p.simplicialHsecatENat ≤ (n : ℕ∞) ↔ p.HasHsecatCover n :=
   iInf_natCast_le_natCast_iff fun _ _ hmn ↦ HasHsecatCover.mono hmn
+
 theorem simplicialSecatENat_eq_top_iff {p : SimplicialMap E L} :
     p.simplicialSecatENat = ⊤ ↔ ∀ n, ¬ p.HasSecatCover n := iInf_natCast_eq_top_iff
+
 theorem simplicialHsecatENat_eq_top_iff {p : SimplicialMap E L} :
     p.simplicialHsecatENat = ⊤ ↔ ∀ n, ¬ p.HasHsecatCover n := iInf_natCast_eq_top_iff
+
 /-- A simplicial map has strict sectional category `0` iff it admits a global strict section. -/
 theorem simplicialSecatENat_eq_zero_iff {p : SimplicialMap E L} :
     p.simplicialSecatENat = 0 ↔ p.HasStrictSectionOn le_rfl := by
@@ -247,6 +277,7 @@ theorem simplicialSecatENat_eq_zero_iff {p : SimplicialMap E L} :
     fun h ↦ ⟨fun _ ↦ L, fun _ ↦ le_rfl, fun _ hσ ↦ ⟨0, hσ⟩, fun _ ↦ h⟩⟩
   have heq : Ω 0 = L := cover_zero_eq_self (hΩ 0) hcov
   subst heq; exact hsec 0
+
 /-- A simplicial map has homotopy sectional category `0` iff it admits a global homotopy section. -/
 theorem simplicialHsecatENat_eq_zero_iff {p : SimplicialMap E L} :
     p.simplicialHsecatENat = 0 ↔ p.HasHomotopySectionOn le_rfl := by
@@ -255,28 +286,34 @@ theorem simplicialHsecatENat_eq_zero_iff {p : SimplicialMap E L} :
     fun h ↦ ⟨fun _ ↦ L, fun _ ↦ le_rfl, fun _ hσ ↦ ⟨0, hσ⟩, fun _ ↦ h⟩⟩
   have heq : Ω 0 = L := cover_zero_eq_self (hΩ 0) hcov
   subst heq; exact hsec 0
+
 @[simp] theorem simplicialSecatENat_id (K : PreAbstractSimplicialComplex α) :
     (id K).simplicialSecatENat = 0 :=
   simplicialSecatENat_eq_zero_iff.mpr <| Or.inr ⟨id K, fun _ _ ↦ by simp⟩
+
 @[simp] theorem simplicialHsecatENat_id (K : PreAbstractSimplicialComplex α) :
     (id K).simplicialHsecatENat = 0 :=
   simplicialHsecatENat_eq_zero_iff.mpr <| Or.inr ⟨id K, .of_eqOn fun _ _ ↦ by simp⟩
+
 /-- Homotopy sectional category is bounded above by strict sectional category. -/
 theorem simplicialHsecatENat_le_simplicialSecatENat (p : SimplicialMap E L) :
     p.simplicialHsecatENat ≤ p.simplicialSecatENat :=
   le_iInf₂ fun _ hn ↦ simplicialHsecatENat_le_iff.mpr hn.hasHsecatCover
+
 /-- Strict sectional category does not increase when factoring out a right factor. -/
 theorem simplicialSecatENat_le_comp_right [DecidableEq γ] {E' : PreAbstractSimplicialComplex γ}
     (p : SimplicialMap E L) (q : SimplicialMap E' E) :
     p.simplicialSecatENat ≤ (p.comp q).simplicialSecatENat :=
   le_iInf₂ fun _ ⟨Ω, hΩ, hcov, hsec⟩ ↦
     simplicialSecatENat_le_iff.mpr ⟨Ω, hΩ, hcov, fun i ↦ (hsec i).of_comp_right⟩
+
 /-- Homotopy sectional category does not increase when factoring out a right factor. -/
 theorem simplicialHsecatENat_le_comp_right [DecidableEq γ] {E' : PreAbstractSimplicialComplex γ}
     (p : SimplicialMap E L) (q : SimplicialMap E' E) :
     p.simplicialHsecatENat ≤ (p.comp q).simplicialHsecatENat :=
   le_iInf₂ fun _ ⟨Ω, hΩ, hcov, hsec⟩ ↦
     simplicialHsecatENat_le_iff.mpr ⟨Ω, hΩ, hcov, fun i ↦ (hsec i).of_comp_right⟩
+
 /-- Homotopy sectional category depends only on the contiguity class of the map. -/
 theorem simplicialHsecatENat_eq_of_sameContiguityClass {p p' : SimplicialMap E L}
     (h : SameContiguityClass p p') : p.simplicialHsecatENat = p'.simplicialHsecatENat :=
@@ -285,6 +322,7 @@ theorem simplicialHsecatENat_eq_of_sameContiguityClass {p p' : SimplicialMap E L
       ⟨Ω, hΩ, hcov, fun i ↦ (hsec i).of_sameContiguityClass h.symm⟩)
     (le_iInf₂ fun _ ⟨Ω, hΩ, hcov, hsec⟩ ↦ simplicialHsecatENat_le_iff.mpr
       ⟨Ω, hΩ, hcov, fun i ↦ (hsec i).of_sameContiguityClass h⟩)
+
 /-- Every strong homotopy equivalence has homotopy sectional category `0`. -/
 theorem simplicialHsecatENat_eq_zero_of_isStrongHomotopyEquiv {p : SimplicialMap E L}
     (hp : IsStrongHomotopyEquiv p) : p.simplicialHsecatENat = 0 := by
@@ -385,6 +423,7 @@ theorem isFarberSubcomplex_iff_hasHomotopySectionOn_diag
     {Ω : PreAbstractSimplicialComplex (α × α)} :
     K.IsFarberSubcomplex Ω ↔
       ∃ hΩ : Ω ≤ K.categoricalProd K, (SimplicialMap.diag K).HasHomotopySectionOn hΩ := Iff.rfl
+
 /-- A subcomplex `Ω ≤ K.categoricalProd K` is a Farber subcomplex iff the two restricted
 projections `fst|_Ω` and `snd|_Ω` lie in the same contiguity class. -/
 theorem isFarberSubcomplex_iff_fst_snd_sameContiguityClass
@@ -412,10 +451,13 @@ theorem isFarberSubcomplex_iff_fst_snd_sameContiguityClass
           ((SimplicialMap.diag K).comp ((SimplicialMap.fst K K).domainRestrict hΩ)) =
           (SimplicialMap.fst K K).domainRestrict hΩ from DFunLike.ext _ _ fun _ ↦ by simp,
         comp_inclusion_eq_domainRestrict]; exact hfs
+
 theorem IsFarberSubcomplex.le {Ω : PreAbstractSimplicialComplex (α × α)}
     (h : K.IsFarberSubcomplex Ω) : Ω ≤ K.categoricalProd K := h.1
+
 @[simp] theorem isFarberSubcomplex_bot (K : PreAbstractSimplicialComplex α) :
     K.IsFarberSubcomplex ⊥ := ⟨bot_le, Or.inl rfl⟩
+
 /-- Any subcomplex of a Farber subcomplex is a Farber subcomplex. -/
 theorem IsFarberSubcomplex.mono {Ω Ω' : PreAbstractSimplicialComplex (α × α)}
     (h : K.IsFarberSubcomplex Ω) (hsub : Ω' ≤ Ω) : K.IsFarberSubcomplex Ω' :=
@@ -428,12 +470,14 @@ def HasDiscreteTCCover (K : PreAbstractSimplicialComplex α) (n : ℕ) : Prop :=
 
 theorem hasDiscreteTCCover_def {n : ℕ} :
     K.HasDiscreteTCCover n ↔ (SimplicialMap.diag K).HasHsecatCover n := Iff.rfl
+
 theorem hasDiscreteTCCover_iff {n : ℕ} :
     K.HasDiscreteTCCover n ↔
       ∃ Ω : Fin (n + 1) → PreAbstractSimplicialComplex (α × α),
         (∀ σ ∈ K.categoricalProd K, ∃ i, σ ∈ Ω i) ∧ ∀ i, K.IsFarberSubcomplex (Ω i) :=
   ⟨fun ⟨Ω, hΩ, hcov, hsec⟩ ↦ ⟨Ω, hcov, fun i ↦ ⟨hΩ i, hsec i⟩⟩,
     fun ⟨Ω, hcov, hfarb⟩ ↦ ⟨Ω, fun i ↦ (hfarb i).1, hcov, fun i ↦ (hfarb i).2⟩⟩
+
 theorem HasDiscreteTCCover.mono {m n : ℕ} (hmn : m ≤ n) (h : K.HasDiscreteTCCover m) :
     K.HasDiscreteTCCover n := SimplicialMap.HasHsecatCover.mono hmn h
 
@@ -444,15 +488,19 @@ noncomputable def discreteTCENat (K : PreAbstractSimplicialComplex α) : ℕ∞ 
 
 theorem discreteTCENat_def (K : PreAbstractSimplicialComplex α) :
     K.discreteTCENat = (SimplicialMap.diag K).simplicialHsecatENat := rfl
+
 theorem discreteTCENat_le_iff {n : ℕ} :
     K.discreteTCENat ≤ (n : ℕ∞) ↔ K.HasDiscreteTCCover n :=
   SimplicialMap.simplicialHsecatENat_le_iff
+
 theorem discreteTCENat_eq_top_iff :
     K.discreteTCENat = ⊤ ↔ ∀ n, ¬ K.HasDiscreteTCCover n :=
   SimplicialMap.simplicialHsecatENat_eq_top_iff
+
 @[simp] theorem discreteTCENat_bot : (⊥ : PreAbstractSimplicialComplex α).discreteTCENat = 0 :=
   SimplicialMap.simplicialHsecatENat_eq_zero_iff.mpr <|
     Or.inl (categoricalProd_bot_left (⊥ : PreAbstractSimplicialComplex α))
+
 /-- A nonempty complex has discrete topological complexity `0` iff it is strongly collapsible. -/
 theorem discreteTCENat_eq_zero_iff (hK : K.vertices.Nonempty) :
     K.discreteTCENat = 0 ↔ K.IsStronglyCollapsible := by
@@ -483,6 +531,7 @@ theorem discreteTCENat_eq_zero_iff (hK : K.vertices.Nonempty) :
       simpa [← comp_inclusion_eq_domainRestrict, inclusion_eq_id, const_comp_eq_const] using
         hid.comp_right (SimplicialMap.snd K K)
     exact h1.trans h2.symm
+
 /-- Discrete topological complexity is a strong homotopy invariant. -/
 theorem discreteTCENat_eq_of_sameStrongHomotopyType (h : SameStrongHomotopyType K L) :
     K.discreteTCENat = L.discreteTCENat := by
@@ -491,6 +540,7 @@ theorem discreteTCENat_eq_of_sameStrongHomotopyType (h : SameStrongHomotopyType 
       (SimplicialMap.diag L).comp f := DFunLike.ext _ _ fun _ ↦ by simp
   exact SimplicialMap.simplicialHsecatENat_eq_of_isStrongHomotopyEquiv hf (hf.prodMap hf)
     (hcomm ▸ .refl _)
+
 /-- Every disconnected nonempty complex has infinite discrete topological complexity. -/
 theorem discreteTCENat_eq_top_of_not_isConnected (hne : K.vertices.Nonempty)
     (hdisc : ¬ K.IsConnected) : K.discreteTCENat = ⊤ := by
@@ -537,6 +587,7 @@ theorem isCategoricalSubcomplex_iff {Ω : PreAbstractSimplicialComplex α} :
         ∃ (v : α) (hv : v ∈ K.vertices),
           SameContiguityClass (SimplicialMap.inclusion hΩ)
             (SimplicialMap.const Ω K v (mem_vertices.mp hv)) := Iff.rfl
+
 theorem isCategoricalSubcomplex_iff_of_ne_bot {Ω : PreAbstractSimplicialComplex α}
     (hne : Ω ≠ ⊥) :
     K.IsCategoricalSubcomplex Ω ↔
@@ -544,10 +595,13 @@ theorem isCategoricalSubcomplex_iff_of_ne_bot {Ω : PreAbstractSimplicialComplex
         SameContiguityClass (SimplicialMap.inclusion hΩ)
           (SimplicialMap.const Ω K v (mem_vertices.mp hv)) := by
   simp [isCategoricalSubcomplex_iff, hne]
+
 theorem IsCategoricalSubcomplex.le {Ω : PreAbstractSimplicialComplex α}
     (h : K.IsCategoricalSubcomplex Ω) : Ω ≤ K := h.1
+
 @[simp] theorem isCategoricalSubcomplex_bot (K : PreAbstractSimplicialComplex α) :
     K.IsCategoricalSubcomplex ⊥ := ⟨bot_le, Or.inl rfl⟩
+
 /-- Any subcomplex of a categorical subcomplex is categorical. -/
 theorem IsCategoricalSubcomplex.mono {Ω Ω' : PreAbstractSimplicialComplex α}
     (h : K.IsCategoricalSubcomplex Ω) (hsub : Ω' ≤ Ω) : K.IsCategoricalSubcomplex Ω' := by
@@ -560,6 +614,7 @@ theorem IsCategoricalSubcomplex.mono {Ω Ω' : PreAbstractSimplicialComplex α}
           (SimplicialMap.const Ω K v (mem_vertices.mp hv)).domainRestrict hsub from
         DFunLike.ext _ _ fun _ ↦ by simp]
     exact hcc.domainRestrict hsub
+
 /-- Every strongly collapsible subcomplex of `K` is categorical in `K`. -/
 theorem isCategoricalSubcomplex_of_isStronglyCollapsible {Ω : PreAbstractSimplicialComplex α}
     (hΩ : Ω ≤ K) (h : Ω.IsStronglyCollapsible) : K.IsCategoricalSubcomplex Ω := by
@@ -571,10 +626,12 @@ theorem isCategoricalSubcomplex_of_isStronglyCollapsible {Ω : PreAbstractSimpli
         (SimplicialMap.const Ω Ω v (mem_vertices.mp hv)).codomainExtend hΩ from
       DFunLike.ext _ _ fun _ ↦ by simp]
   exact hid.codomainExtend hΩ
+
 /-- Every cone subcomplex of `K` is categorical in `K`. -/
 theorem isCategoricalSubcomplex_of_isCone {Ω : PreAbstractSimplicialComplex α} {v : α}
     (hΩ : Ω ≤ K) (h : Ω.IsCone v) : K.IsCategoricalSubcomplex Ω :=
   isCategoricalSubcomplex_of_isStronglyCollapsible hΩ h.isStronglyCollapsible
+
 /-- Every face `σ ∈ K` spans a categorical simplex subcomplex `simplex σ ≤ K`. -/
 theorem isCategoricalSubcomplex_of_mem_faces {σ : Finset α} (hσ : σ ∈ K) :
     K.IsCategoricalSubcomplex (simplex σ) := by
@@ -591,6 +648,7 @@ theorem hasLSCatCover_iff {n : ℕ} :
     K.HasLSCatCover n ↔
       ∃ Ω : Fin (n + 1) → PreAbstractSimplicialComplex α,
         (∀ σ ∈ K, ∃ i, σ ∈ Ω i) ∧ ∀ i, K.IsCategoricalSubcomplex (Ω i) := Iff.rfl
+
 /-- Simplicial Lusternik--Schnirelmann covers are monotone in the cover bound. -/
 theorem HasLSCatCover.mono {m n : ℕ} (hmn : m ≤ n) (h : K.HasLSCatCover m) :
     K.HasLSCatCover n := exists_cover_mono hmn h
@@ -603,15 +661,19 @@ noncomputable def simplicialLSCatENat (K : PreAbstractSimplicialComplex α) : �
 
 theorem simplicialLSCatENat_def (K : PreAbstractSimplicialComplex α) :
     K.simplicialLSCatENat = ⨅ (n : ℕ) (_ : K.HasLSCatCover n), (n : ℕ∞) := rfl
+
 theorem simplicialLSCatENat_le_iff {n : ℕ} :
     K.simplicialLSCatENat ≤ (n : ℕ∞) ↔ K.HasLSCatCover n :=
   iInf_natCast_le_natCast_iff fun _ _ hmn ↦ HasLSCatCover.mono hmn
+
 theorem simplicialLSCatENat_eq_top_iff :
     K.simplicialLSCatENat = ⊤ ↔ ∀ n, ¬ K.HasLSCatCover n := iInf_natCast_eq_top_iff
+
 @[simp] theorem simplicialLSCatENat_bot :
     (⊥ : PreAbstractSimplicialComplex α).simplicialLSCatENat = 0 := by
   rw [simplicialLSCatENat_def, iInf_natCast_eq_zero_iff]
   exact ⟨fun _ ↦ ⊥, fun _ hσ ↦ False.elim hσ, fun _ ↦ isCategoricalSubcomplex_bot ⊥⟩
+
 /-- A nonempty complex has simplicial Lusternik--Schnirelmann category `0` iff it is strongly
 collapsible. -/
 theorem simplicialLSCatENat_eq_zero_iff (hK : K.vertices.Nonempty) :
@@ -740,10 +802,12 @@ theorem IsFinite.exists_hasLSCatCover (hK : K.IsFinite) : ∃ n, K.HasLSCatCover
     · refine ⟨Fin.cast hcard.symm (F.equivFin ⟨σ, hfin.mem_toFinset.mpr hσ⟩), ?_⟩
       simpa [e] using self_mem_simplex.mpr (K.isRelLowerSet_faces hσ).1
     · exact isCategoricalSubcomplex_of_mem_faces (hfin.mem_toFinset.mp (e i).2)
+
 /-- Every finite complex has finite simplicial Lusternik--Schnirelmann category. -/
 theorem IsFinite.simplicialLSCatENat_lt_top (hK : K.IsFinite) : K.simplicialLSCatENat < ⊤ := by
   obtain ⟨n, hn⟩ := hK.exists_hasLSCatCover
   exact lt_of_le_of_lt (simplicialLSCatENat_le_iff.mpr hn) (ENat.natCast_lt_top n)
+
 /-- Every finite connected complex admits a finite discrete topological complexity cover. -/
 theorem IsFinite.exists_hasDiscreteTCCover_of_isConnected (hK : K.IsFinite)
     (hconn : K.IsConnected) : ∃ n, K.HasDiscreteTCCover n := by
@@ -751,6 +815,7 @@ theorem IsFinite.exists_hasDiscreteTCCover_of_isConnected (hK : K.IsFinite)
   exact ⟨n, discreteTCENat_le_iff.mp
     ((discreteTCENat_le_simplicialLSCatENat_prod hconn).trans
       (simplicialLSCatENat_le_iff.mpr hn))⟩
+
 /-- Every finite connected complex has finite discrete topological complexity. -/
 theorem IsFinite.discreteTCENat_lt_top_of_isConnected (hK : K.IsFinite)
     (hconn : K.IsConnected) : K.discreteTCENat < ⊤ := by
@@ -767,6 +832,7 @@ section Witnesses
 theorem hasStrictSectionOn_id_simplex_univ_fin_two :
     (SimplicialMap.id (simplex (Finset.univ : Finset (Fin 2)))).HasStrictSectionOn le_rfl :=
   Or.inr ⟨SimplicialMap.id _, fun _ _ ↦ by simp⟩
+
 /-- The constant map at `0` on the standard `1`-simplex on `Fin 2` admits no strict section. -/
 theorem not_hasStrictSectionOn_const_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
@@ -777,6 +843,7 @@ theorem not_hasStrictSectionOn_const_simplex_univ_fin_two :
   obtain ⟨_, hs⟩ := (SimplicialMap.hasStrictSectionOn_iff_of_ne_bot le_rfl hne).mp h
   have h01 : (0 : Fin 2) = 1 := by simpa using hs (singleton_mem_simplex.mpr (Finset.mem_univ 1))
   exact absurd h01 (by decide)
+
 /-- The constant map at `0` on the standard `1`-simplex on `Fin 2` admits a homotopy section,
 separating `HasHomotopySectionOn` from `HasStrictSectionOn`. -/
 theorem hasHomotopySectionOn_const_simplex_univ_fin_two :
@@ -789,6 +856,7 @@ theorem hasHomotopySectionOn_const_simplex_univ_fin_two :
   exact (SameContiguityClass.of_areContiguous
     (AreContiguous.of_isCone (isCone_simplex (Finset.mem_univ (0 : Fin 2)))
       (SimplicialMap.id K))).symm
+
 /-- The constant map at `0` on the discrete two-point complex on `Fin 2` admits no homotopy
 section. -/
 theorem not_hasHomotopySectionOn_const_simplexBoundary_univ_fin_two :
@@ -801,12 +869,14 @@ theorem not_hasHomotopySectionOn_const_simplexBoundary_univ_fin_two :
   rw [inclusion_eq_id, const_comp_eq_const] at hs
   exact not_isStronglyCollapsible_simplexBoundary_univ_fin_two
     ⟨0, singleton_mem_simplexBoundary_univ_fin_two 0, hs.symm⟩
+
 /-- The constant map at `0` on the standard `1`-simplex on `Fin 2` has `hsecat = 0`. -/
 theorem simplicialHsecatENat_const_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
     (SimplicialMap.const K K 0
       (singleton_mem_simplex.mpr (Finset.mem_univ 0))).simplicialHsecatENat = 0 :=
   SimplicialMap.simplicialHsecatENat_eq_zero_iff.mpr hasHomotopySectionOn_const_simplex_univ_fin_two
+
 /-- The constant map at `0` on the standard `1`-simplex on `Fin 2` has `secat = ⊤`. -/
 theorem simplicialSecatENat_const_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
@@ -819,11 +889,13 @@ theorem simplicialSecatENat_const_simplex_univ_fin_two :
   obtain ⟨_, hs⟩ := (SimplicialMap.hasStrictSectionOn_iff_of_ne_bot (hΩ i)
     (vertices_nonempty_iff.mp ⟨1, hi⟩)).mp (hsec i)
   exact absurd (show (0 : Fin 2) = 1 by simpa using hs hi) (by decide)
+
 /-- The standard `1`-simplex on `Fin 2` is a categorical subcomplex of itself. -/
 theorem isCategoricalSubcomplex_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
     K.IsCategoricalSubcomplex K :=
   isCategoricalSubcomplex_of_isStronglyCollapsible le_rfl isStronglyCollapsible_simplex_univ_fin_two
+
 /-- The discrete two-point complex on `Fin 2` is not categorical in itself. -/
 theorem not_isCategoricalSubcomplex_simplexBoundary_univ_fin_two :
     let D := simplexBoundary (Finset.univ : Finset (Fin 2))
@@ -833,6 +905,7 @@ theorem not_isCategoricalSubcomplex_simplexBoundary_univ_fin_two :
   obtain ⟨hDD, v, hv, hcc⟩ := (isCategoricalSubcomplex_iff_of_ne_bot hne).mp h
   rw [inclusion_eq_id hDD] at hcc
   exact not_isStronglyCollapsible_simplexBoundary_univ_fin_two ⟨v, hv, hcc⟩
+
 /-- The full product of the standard `1`-simplex on `Fin 2` is a Farber subcomplex. -/
 theorem isFarberSubcomplex_simplex_univ_fin_two :
     let K := simplex (Finset.univ : Finset (Fin 2))
@@ -841,6 +914,7 @@ theorem isFarberSubcomplex_simplex_univ_fin_two :
     (isStronglyCollapsible_simplex_univ_fin_two.categoricalProd
       isStronglyCollapsible_simplex_univ_fin_two)).isFarberSubcomplex_of_isConnected
     isConnected_simplex_univ_fin_two
+
 /-- The full product of the discrete two-point complex on `Fin 2` is not a Farber subcomplex. -/
 theorem not_isFarberSubcomplex_simplexBoundary_univ_fin_two :
     let D := simplexBoundary (Finset.univ : Finset (Fin 2))
@@ -849,18 +923,21 @@ theorem not_isFarberSubcomplex_simplexBoundary_univ_fin_two :
   exact not_isStronglyCollapsible_simplexBoundary_univ_fin_two
     ((discreteTCENat_eq_zero_iff ⟨0, singleton_mem_simplexBoundary_univ_fin_two 0⟩).mp
       (SimplicialMap.simplicialHsecatENat_eq_zero_iff.mpr h))
+
 /-- The standard `1`-simplex on `Fin 2` has simplicial Lusternik--Schnirelmann category `0`. -/
 theorem simplicialLSCatENat_simplex_univ_fin_two :
     (simplex (Finset.univ : Finset (Fin 2))).simplicialLSCatENat = 0 :=
   (simplicialLSCatENat_eq_zero_iff
     isConnected_simplex_univ_fin_two.vertices_nonempty).mpr
     isStronglyCollapsible_simplex_univ_fin_two
+
 /-- The standard `1`-simplex on `Fin 2` has discrete topological complexity `0`. -/
 theorem discreteTCENat_simplex_univ_fin_two :
     (simplex (Finset.univ : Finset (Fin 2))).discreteTCENat = 0 :=
   (discreteTCENat_eq_zero_iff
     isConnected_simplex_univ_fin_two.vertices_nonempty).mpr
     isStronglyCollapsible_simplex_univ_fin_two
+
 /-- The discrete two-point complex on `Fin 2` has simplicial Lusternik--Schnirelmann category
 `1`. -/
 theorem simplicialLSCatENat_simplexBoundary_univ_fin_two :
@@ -884,6 +961,7 @@ theorem simplicialLSCatENat_simplexBoundary_univ_fin_two :
     have hk0 : k ≠ 0 := fun h0 ↦ hne0 (by simp [h0])
     omega
   simp [this]
+
 /-- The discrete two-point complex on `Fin 2` has discrete topological complexity `⊤`. -/
 theorem discreteTCENat_simplexBoundary_univ_fin_two :
     (simplexBoundary (Finset.univ : Finset (Fin 2))).discreteTCENat = ⊤ :=

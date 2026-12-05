@@ -194,11 +194,16 @@ lemma tetraMate_ne (h : Fin 4 × Fin 3) : tetraMate h ≠ h := by
   edgeFraming_mate := fun _ => rfl
 
 @[simp] lemma unknot_numVertices (f : ℤ) : (unknot f).numVertices = 0 := rfl
+
 @[simp] lemma unknot_numEdges (f : ℤ) : (unknot f).numEdges = 1 := by simp [numEdges, unknot]
+
 @[simp] lemma theta_numVertices (f₀ f₁ f₂ : ℤ) : (theta f₀ f₁ f₂).numVertices = 2 := rfl
+
 @[simp] lemma theta_numEdges (f₀ f₁ f₂ : ℤ) : (theta f₀ f₁ f₂).numEdges = 3 := by
   simp [numEdges, theta]
+
 @[simp] lemma tetrahedron_numVertices : tetrahedron.numVertices = 4 := rfl
+
 @[simp] lemma tetrahedron_numEdges : tetrahedron.numEdges = 6 := by simp [numEdges, tetrahedron]
 
 /-- Framing twist on a closed circle component: adds $k$ to the framing of circle $c$. -/

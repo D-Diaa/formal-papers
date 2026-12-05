@@ -58,9 +58,11 @@ noncomputable def bergmanSpace (μ : Measure E) (U : Set E) : Submodule ℂ (Lp 
     ⟨f + g, hf.add hg, (Lp.coeFn_add u v).trans (hu.add hv)⟩
   smul_mem' := fun c {u} ⟨f, hf, hu⟩ ↦
     ⟨c • f, hf.const_smul c, (Lp.coeFn_smul c u).trans (hu.const_smul c)⟩
+
 lemma bergmanSpace_def (μ : Measure E) (U : Set E) : (bergmanSpace μ U : Set (Lp ℂ 2 (μ.restrict
     U))) = {u : Lp ℂ 2 (μ.restrict U) | ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧ u =ᵐ[μ.restrict U] f}
     := by rfl
+
 @[simp, grind =] theorem mem_bergmanSpace_iff {μ : Measure E} {U : Set E} {u : Lp ℂ 2 (μ.restrict
     U)} : u ∈ bergmanSpace μ U ↔ ∃ f : E → ℂ, DifferentiableOn ℂ f U ∧ u =ᵐ[μ.restrict U] f :=
   by rfl
@@ -68,52 +70,65 @@ namespace BergmanSpace
 variable {μ : Measure E} {U : Set E}
 /-- Canonical ambient `ℂ`-differentiable representative on `U` of `u : bergmanSpace μ U`. -/
 noncomputable def representative (u : bergmanSpace μ U) : E → ℂ := u.property.choose
+
 /-- `BergmanSpace.representative u` is complex differentiable on `U`. -/
 theorem differentiableOn_representative (u : bergmanSpace μ U) : DifferentiableOn ℂ (representative
     u) U := u.property.choose_spec.1
+
 /-- `BergmanSpace.representative u` represents `u` almost everywhere wrt `μ.restrict U`. -/
 theorem coeFn_ae_eq_representative (u : bergmanSpace μ U) : (u : Lp ℂ 2 (μ.restrict U))
     =ᵐ[μ.restrict U] representative u := u.property.choose_spec.2
+
 /-- Construct an element of `bergmanSpace μ U` from a holomorphic `L²` function on `U`. -/
 noncomputable def of (f : E → ℂ) (hf : DifferentiableOn ℂ f U) (hm : MemLp f 2 (μ.restrict U)) :
     bergmanSpace μ U := ⟨hm.toLp f, ⟨f, hf, hm.coeFn_toLp⟩⟩
+
 /-- `BergmanSpace.of f hf hm` agrees with `f` almost everywhere wrt `μ.restrict U`. -/
 theorem coeFn_of (f : E → ℂ) (hf : DifferentiableOn ℂ f U) (hm : MemLp f 2 (μ.restrict U)) : (of f
     hf hm : Lp ℂ 2 (μ.restrict U)) =ᵐ[μ.restrict U] f := hm.coeFn_toLp
+
 /-- The `L²` norm of `BergmanSpace.of f hf hm` equals `(eLpNorm f 2 (μ.restrict U)).toReal`. -/
 theorem norm_of (f : E → ℂ) (hf : DifferentiableOn ℂ f U) (hm : MemLp f 2 (μ.restrict U)) : ‖of f
     hf hm‖ = (eLpNorm f 2 (μ.restrict U)).toReal := Lp.norm_toLp f hm
+
 /-- Any holomorphic function a.e. equal to `u` on open `U` agrees with `representative u` on `U`. -/
 theorem eqOn_representative (hU : IsOpen U) [μ.IsAddHaarMeasure] {u : bergmanSpace μ U} {f : E → ℂ}
     (hf : DifferentiableOn ℂ f U) (hu : (u : Lp ℂ 2 (μ.restrict U)) =ᵐ[μ.restrict U] f) : EqOn
     (representative u) f U := Measure.eqOn_open_of_ae_eq
   ((coeFn_ae_eq_representative u).symm.trans hu) hU
   (differentiableOn_representative u).continuousOn hf.continuousOn
+
 /-- Elements of `bergmanSpace μ U` on open `U` are determined by their representatives on `U`. -/
 @[ext] theorem ext [BorelSpace E] (hU : IsOpen U) {u v : bergmanSpace μ U} (h : ∀ x ∈ U,
     representative u x = representative v x) : u = v := by
   apply Subtype.ext; apply Lp.ext
   filter_upwards [coeFn_ae_eq_representative u, coeFn_ae_eq_representative v, ae_restrict_mem
     hU.measurableSet] with x h1 h2 hx using h1.trans ((h x hx).trans h2.symm)
+
 @[simp, grind =] theorem representative_of (hU : IsOpen U) [μ.IsAddHaarMeasure] (f : E → ℂ) (hf :
     DifferentiableOn ℂ f U) (hm : MemLp f 2 (μ.restrict U)) {z : E} (hz : z ∈ U) : representative
     (of f hf hm) z = f z := eqOn_representative hU hf (coeFn_of f hf hm) hz
+
 @[simp] theorem representative_zero (hU : IsOpen U) [μ.IsAddHaarMeasure] {z : E} (hz : z ∈ U) :
     representative (0 : bergmanSpace μ U) z = 0 :=
   eqOn_representative hU (differentiableOn_const 0) (Lp.coeFn_zero ℂ 2 _) hz
+
 @[simp] theorem representative_add (hU : IsOpen U) [μ.IsAddHaarMeasure] (u v : bergmanSpace μ U) {z
     : E} (hz : z ∈ U) : representative (u + v) z = representative u z + representative v z :=
   eqOn_representative hU ((differentiableOn_representative u).add (differentiableOn_representative
     v)) ((Lp.coeFn_add _ _).trans ((coeFn_ae_eq_representative u).add (coeFn_ae_eq_representative
     v))) hz
+
 @[simp] theorem representative_smul (hU : IsOpen U) [μ.IsAddHaarMeasure] (c : ℂ) (u : bergmanSpace
     μ U) {z : E} (hz : z ∈ U) : representative (c • u) z = c • representative u z :=
   eqOn_representative hU ((differentiableOn_representative u).const_smul c)
     ((Lp.coeFn_smul c _).trans ((coeFn_ae_eq_representative u).const_smul c)) hz
+
 @[simp] theorem representative_neg (hU : IsOpen U) [μ.IsAddHaarMeasure] (u : bergmanSpace μ U) {z :
     E} (hz : z ∈ U) : representative (-u) z = -representative u z :=
   eqOn_representative hU (differentiableOn_representative u).neg
     ((Lp.coeFn_neg _).trans (coeFn_ae_eq_representative u).neg) hz
+
 @[simp] theorem representative_sub (hU : IsOpen U) [μ.IsAddHaarMeasure] (u v : bergmanSpace μ U) {z
     : E} (hz : z ∈ U) : representative (u - v) z = representative u z - representative v z :=
   eqOn_representative hU ((differentiableOn_representative u).sub (differentiableOn_representative
@@ -130,10 +145,12 @@ private lemma measurePreserving_restrict_of_equiv {α β : Type*} [MeasurableSpa
     (μ.restrict s) (ν.restrict t) := ⟨e.measurable, Measure.ext fun u hu ↦ by
   rw [e.map_apply, Measure.restrict_apply (e.measurable hu), Measure.restrict_apply hu, ← hst, ←
     preimage_inter, hmp.measure_preimage (hu.inter ht).nullMeasurableSet]⟩
+
 private noncomputable def circleRotCLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (θ : ℝ)
     : E ≃L[ℂ] E := ContinuousLinearEquiv.equivOfInverse
   (exp (θ * I) • ContinuousLinearMap.id ℂ E) (exp (-(θ : ℂ) * I) • ContinuousLinearMap.id ℂ E)
   (fun x ↦ by simp [smul_smul, ← exp_add]) (fun x ↦ by simp [smul_smul, ← exp_add])
+
 private lemma circleRotCLM_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (θ : ℝ) (x :
     E) : circleRotCLM θ x = exp (θ * I) • x := rfl
 section CompletenessAndEval
@@ -150,6 +167,7 @@ private lemma measurePreserving_circleRotCLM (μ : Measure E) [μ.IsAddHaarMeasu
   refine ⟨(circleRotCLM θ).continuous.measurable, ?_⟩
   rw [hcoe, Measure.map_linearMap_addHaar_eq_smul_addHaar μ (by rw [hdet]; exact one_ne_zero),
     hdet]; simp
+
 private lemma measurePreserving_circleRotCLM_restrict (μ : Measure E) [μ.IsAddHaarMeasure] {U : Set
     E} (hU : MeasurableSet U) (hbal : ∀ z ∈ U, ∀ c : ℂ, ‖c‖ ≤ 1 → c • z ∈ U) (θ : ℝ) :
     MeasurePreserving (circleRotCLM θ) (μ.restrict U) (μ.restrict U) := by
@@ -159,6 +177,7 @@ private lemma measurePreserving_circleRotCLM_restrict (μ : Measure E) [μ.IsAdd
       (by simpa using (norm_exp_ofReal_mul_I (-θ)).le)
   exact measurePreserving_restrict_of_equiv (e := (circleRotCLM θ).toHomeomorph.toMeasurableEquiv)
     (measurePreserving_circleRotCLM μ θ) hU hpre
+
 /-- **Balanced-domain mean value property**: for a bounded open balanced domain `U ⊆ E` and a
 holomorphic integrable function `f : E → ℂ`, `∫ w in U, f w ∂μ = μ.real U • f 0`. -/
 theorem integral_balanced_eq_measureReal_smul (μ : Measure E) [μ.IsAddHaarMeasure] {U : Set E} (hU
@@ -204,6 +223,7 @@ theorem integral_balanced_eq_measureReal_smul (μ : Measure E) [μ.IsAddHaarMeas
           have hae : (fun w ↦ (2 * Real.pi)⁻¹ • ∫ θ, F (θ, w) ∂ν) =ᵐ[μ.restrict U] fun _ ↦ f 0 := by
             filter_upwards [ae_restrict_mem hU.measurableSet] with w hw using hslice hw
           rw [← integral_smul, integral_congr_ae hae, setIntegral_const]
+
 /-- **Solid-ball mean value property** for multivariate holomorphic functions: if `closedBall z
 r ⊆ U` and `DifferentiableOn ℂ f U`, then `∫ w in ball z r, f w ∂μ = μ.real (ball z r) • f z`. -/
 theorem integral_ball_eq_measureReal_smul (μ : Measure E) [μ.IsAddHaarMeasure] {U : Set E} {f : E →
@@ -221,6 +241,7 @@ theorem integral_ball_eq_measureReal_smul (μ : Measure E) [μ.IsAddHaarMeasure]
     isOpen_ball isBounded_ball hbal (hg_cb.mono ball_subset_closedBall)
     ((hg_cb.continuousOn.integrableOn_compact (isCompact_closedBall (0 : E) r)).mono_set
       ball_subset_closedBall), Measure.addHaar_real_ball_center μ z r]; simp [g]
+
 private lemma norm_le_ball_Lp_norm {μ : Measure E} [μ.IsAddHaarMeasure] {U : Set E} {u : Lp ℂ 2
     (μ.restrict U)} {f : E → ℂ} (hf : DifferentiableOn ℂ f U) (hu : u =ᵐ[μ.restrict U] f) {z : E}
     {r : ℝ} (hr : 0 < r) (hball : closedBall z r ⊆ U) : ‖f z‖ ≤ ((μ.real (ball (0 : E) r))⁻¹ * ((μ
@@ -263,6 +284,7 @@ theorem exists_norm_representative_le {μ : Measure E} {U : Set E} (hU : IsOpen 
   exact ⟨(μ.real (ball (0 : E) r))⁻¹ * ((μ (ball (0 : E) r)) ^ (1 / 2 : ℝ)).toReal, by positivity,
     fun u z hz ↦ norm_le_ball_Lp_norm (differentiableOn_representative u)
       (coeFn_ae_eq_representative u) hr ((closedBall_subset_cthickening hz r).trans hrU)⟩
+
 private lemma uniformCauchySeqOn_of_cauchySeq {μ : Measure E} {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] {v : ℕ → Lp ℂ 2 (μ.restrict U)} {f : ℕ → E → ℂ} (hf : ∀ n,
     DifferentiableOn ℂ (f n) U) (hv : ∀ n, v n =ᵐ[μ.restrict U] f n) (hc : CauchySeq v) {K : Set E}
@@ -281,6 +303,7 @@ private lemma uniformCauchySeqOn_of_cauchySeq {μ : Measure E} {U : Set E} (hU :
           rw [dist_eq_norm]; exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
     _ < (C + 1) * (ε / (C + 1)) := mul_lt_mul_of_pos_left (hN m hm n hn) (by positivity)
     _ = ε := mul_div_cancel₀ ε (by positivity)
+
 /-- For open `U ⊆ E` and `[μ.IsAddHaarMeasure]`, `bergmanSpace μ U` is closed in `L²`. -/
 theorem isClosed {μ : Measure E} {U : Set E} (hU : IsOpen U) [μ.IsAddHaarMeasure] : IsClosed
     (bergmanSpace μ U : Set (Lp ℂ 2 (μ.restrict U))) := by
@@ -303,9 +326,11 @@ theorem isClosed {μ : Measure E} {U : Set E} (hU : IsOpen U) [μ.IsAddHaarMeasu
   filter_upwards [hns_lim, ae_all_iff.mpr hvf, ae_restrict_mem hU.measurableSet] with z hz hzu hzU
   exact tendsto_nhds_unique hz (((hpoint z hzU).comp hns.tendsto_atTop).congr fun n ↦ (hzu (ns
     n)).symm)
+
 /-- `bergmanSpace μ U` is a complete Hilbert space when `IsOpen U` and `[μ.IsAddHaarMeasure]`. -/
 theorem completeSpace {μ : Measure E} {U : Set E} (hU : IsOpen U) [μ.IsAddHaarMeasure] :
     CompleteSpace (bergmanSpace μ U) := (isClosed hU).completeSpace_coe
+
 /-- `CompleteSpace` instance on `bergmanSpace μ U` when `[Fact (IsOpen U)]`. -/
 instance instCompleteSpace {μ : Measure E} {U : Set E} [Fact (IsOpen U)] [μ.IsAddHaarMeasure] :
     CompleteSpace (bergmanSpace μ U) := completeSpace (Fact.out (p := IsOpen U))
@@ -322,15 +347,19 @@ noncomputable def bergmanEvalCLM (μ : Measure E) {U : Set E} (hU : IsOpen U) [�
       (singleton_subset_iff.mpr hz)).choose
     (fun u ↦ (BergmanSpace.exists_norm_representative_le hU isCompact_singleton
       (singleton_subset_iff.mpr hz)).choose_spec.2 u z (mem_singleton z))) (fun _ ↦ 0)
+
 lemma bergmanEvalCLM_def (μ : Measure E) {U : Set E} (hU : IsOpen U) [μ.IsAddHaarMeasure] (z : E)
     (u : bergmanSpace μ U) : bergmanEvalCLM μ hU z u = @ite _ (z ∈ U) (Classical.propDecidable _)
     (BergmanSpace.representative u z) 0 := by unfold bergmanEvalCLM; split_ifs <;> rfl
+
 @[simp, grind =] theorem bergmanEvalCLM_apply_of_mem (μ : Measure E) {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] {z : E} (hz : z ∈ U) (u : bergmanSpace μ U) : bergmanEvalCLM μ hU z u =
     BergmanSpace.representative u z := by rw [bergmanEvalCLM_def]; split_ifs; rfl
+
 @[simp, grind =] theorem bergmanEvalCLM_apply_of_notMem (μ : Measure E) {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] {z : E} (hz : z ∉ U) (u : bergmanSpace μ U) : bergmanEvalCLM μ hU z u = 0
     := by rw [bergmanEvalCLM_def]; split_ifs; rfl
+
 /-- Non-vacuity positive witness: on any nontrivial finite-dimensional complex Hilbert space `E`,
 `ball (0 : E) 1` admits a nonzero element in `bergmanSpace μ (ball 0 1)`. -/
 theorem exists_mem_bergmanSpace_witness [Nontrivial E] (μ : Measure E) [μ.IsAddHaarMeasure] : ∃ u :
@@ -356,6 +385,7 @@ theorem exists_mem_bergmanSpace_witness [Nontrivial E] (μ : Measure E) [μ.IsAd
   simp only [f, z₀, inner_smul_right, inner_self_eq_norm_sq_to_K, mul_eq_zero] at eval₀
   exact eval₀.elim (Complex.ofReal_ne_zero.mpr (by positivity)) (pow_ne_zero 2
     (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hv)))
+
 /-- Non-tautology negative witness: on any nontrivial finite-dimensional complex Hilbert space `E`,
 there exists `u : Lp ℂ 2 (μ.restrict (ball 0 1))` outside `bergmanSpace μ (ball 0 1)`. -/
 theorem exists_not_mem_bergmanSpace_witness [Nontrivial E] (μ : Measure E) [μ.IsAddHaarMeasure] : ∃
@@ -404,40 +434,48 @@ noncomputable def bergmanKernel (μ : Measure E) (U : Set E) (z w : E) : ℂ :=
       BergmanSpace.representative
         ((InnerProductSpace.toDual ℂ (bergmanSpace μ U)).symm (bergmanEvalCLM μ h.1 w)) z)
     (fun _ ↦ 0)
+
 lemma bergmanKernel_def (μ : Measure E) (U : Set E) (z w : E) : bergmanKernel μ U z w =
   @dite _ (IsOpen U ∧ μ.IsAddHaarMeasure ∧ z ∈ U ∧ w ∈ U) (Classical.propDecidable _)
     (fun h ↦ have : Fact (IsOpen U) := ⟨h.1⟩; have : μ.IsAddHaarMeasure := h.2.1
       BergmanSpace.representative
         ((InnerProductSpace.toDual ℂ (bergmanSpace μ U)).symm (bergmanEvalCLM μ h.1 w)) z)
     (fun _ ↦ 0) := by rfl
+
 private noncomputable def bergmanRepresenter (μ : Measure E) {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] (w : E) : bergmanSpace μ U :=
   have : Fact (IsOpen U) := ⟨hU⟩
   (InnerProductSpace.toDual ℂ (bergmanSpace μ U)).symm (bergmanEvalCLM μ hU w)
+
 private lemma inner_bergmanRepresenter (μ : Measure E) {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] (w : E) (u : bergmanSpace μ U) : inner ℂ (bergmanRepresenter μ hU w) u =
     bergmanEvalCLM μ hU w u := by
   have : Fact (IsOpen U) := ⟨hU⟩; exact InnerProductSpace.toDual_symm_apply
+
 private lemma bergmanKernel_eq_representer {μ : Measure E} {U : Set E} (hU : IsOpen U) [hm :
     μ.IsAddHaarMeasure] {z w : E} (hz : z ∈ U) (hw : w ∈ U) : bergmanKernel μ U z w =
     BergmanSpace.representative (bergmanRepresenter μ hU w) z := by
   have hc : IsOpen U ∧ μ.IsAddHaarMeasure ∧ z ∈ U ∧ w ∈ U := ⟨hU, hm, hz, hw⟩
   rw [bergmanKernel_def]; split_ifs; rfl
+
 private lemma bergmanKernel_eq_inner_representer {μ : Measure E} {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] {z w : E} (hz : z ∈ U) (hw : w ∈ U) : bergmanKernel μ U z w = inner ℂ
     (bergmanRepresenter μ hU z) (bergmanRepresenter μ hU w) := by
   rw [bergmanKernel_eq_representer hU hz hw, ← bergmanEvalCLM_apply_of_mem μ hU hz,
     inner_bergmanRepresenter]
+
 /-- When `z ∉ U`, `bergmanKernel μ U z w = 0`. -/
 @[simp] theorem bergmanKernel_of_notMem_left (μ : Measure E) {U : Set E} {z : E} (hz : z ∉ U) (w :
     E) : bergmanKernel μ U z w = 0 := by
   have hc : ¬(IsOpen U ∧ μ.IsAddHaarMeasure ∧ z ∈ U ∧ w ∈ U) := fun h ↦ hz h.2.2.1
   rw [bergmanKernel_def]; split_ifs; rfl
+
 /-- When `w ∉ U`, `bergmanKernel μ U z w = 0`. -/
 @[simp] theorem bergmanKernel_of_notMem_right (μ : Measure E) {U : Set E} (z : E) {w : E} (hw : w ∉
     U) : bergmanKernel μ U z w = 0 := by
   have hc : ¬(IsOpen U ∧ μ.IsAddHaarMeasure ∧ z ∈ U ∧ w ∈ U) := fun h ↦ hw h.2.2.2
   rw [bergmanKernel_def]; split_ifs; rfl
+
 /-- Hermitian conjugate symmetry `K_U(w, z) = conj (K_U(z, w))` of the Bergman kernel. -/
 theorem bergmanKernel_conj_symm (μ : Measure E) (U : Set E) (z w : E) : bergmanKernel μ U w z =
     conj (bergmanKernel μ U z w) := by
@@ -448,17 +486,20 @@ theorem bergmanKernel_conj_symm (μ : Measure E) (U : Set E) (z w : E) : bergman
   · have h' : ¬(IsOpen U ∧ μ.IsAddHaarMeasure ∧ w ∈ U ∧ z ∈ U) :=
       fun ⟨h1, h2, hw, hz⟩ ↦ h ⟨h1, h2, hz, hw⟩
     rw [bergmanKernel_def, bergmanKernel_def]; split_ifs; simp
+
 /-- For fixed `w ∈ U` on open `U`, `z ↦ bergmanKernel μ U z w` is complex differentiable on `U`. -/
 theorem differentiableOn_bergmanKernel_left {μ : Measure E} {U : Set E} (hU : IsOpen U)
     [μ.IsAddHaarMeasure] {w : E} (hw : w ∈ U) : DifferentiableOn ℂ (fun z ↦ bergmanKernel μ U z w)
     U := (BergmanSpace.differentiableOn_representative (bergmanRepresenter μ hU w)).congr
   fun _ hz ↦ bergmanKernel_eq_representer hU hz hw
+
 /-- For fixed `w ∈ U` on open `U`, `z ↦ bergmanKernel μ U z w` belongs to `L²(μ.restrict U)`. -/
 theorem memLp_bergmanKernel_left {μ : Measure E} {U : Set E} (hU : IsOpen U) [μ.IsAddHaarMeasure]
     {w : E} (hw : w ∈ U) : MemLp (fun z ↦ bergmanKernel μ U z w) 2 (μ.restrict U) := by
   let k := bergmanRepresenter μ hU w; refine (Lp.memLp (k : Lp ℂ 2 (μ.restrict U))).ae_eq ?_
   filter_upwards [BergmanSpace.coeFn_ae_eq_representative k, ae_restrict_mem hU.measurableSet] with
     z hk hz using hk.trans (bergmanKernel_eq_representer hU hz hw).symm
+
 /-- **Reproducing property of the Bergman kernel**: for every `z ∈ U` and holomorphic `f ∈
 L²(μ.restrict U)`, `∫ w in U, bergmanKernel μ U z w * f w ∂μ = f z`. -/
 theorem integral_bergmanKernel_mul_eq {μ : Measure E} {U : Set E} (hU : IsOpen U)
@@ -470,6 +511,7 @@ theorem integral_bergmanKernel_mul_eq {μ : Measure E} {U : Set E} (hU : IsOpen 
   rw [hrep, inner_bergmanSpace_eq_setIntegral (BergmanSpace.coeFn_ae_eq_representative _)
     (BergmanSpace.coeFn_of f hf hm)]; exact setIntegral_congr_fun hU.measurableSet fun w hw ↦ by
     rw [← bergmanKernel_eq_representer hU hw hz, ← bergmanKernel_conj_symm]
+
 /-- **Riesz uniqueness of the Bergman kernel**: if `g` is holomorphic and `L²` on `U` and
 reproduces evaluation at `w ∈ U`, then `bergmanKernel μ U z w = g z` for all `z ∈ U`. -/
 theorem eq_bergmanKernel_of_reproducing {μ : Measure E} {U : Set E} (hU : IsOpen U)
@@ -484,9 +526,11 @@ theorem eq_bergmanKernel_of_reproducing {μ : Measure E} {U : Set E} (hU : IsOpe
       inner_bergmanRepresenter, bergmanEvalCLM_apply_of_mem μ hU hw]
   intro z hz
   rw [bergmanKernel_eq_representer hU hz hw, ← hv_eq, BergmanSpace.representative_of hU g hg hgm hz]
+
 /-- On the diagonal, `bergmanKernel μ U z z` has vanishing imaginary part. -/
 @[simp] theorem im_bergmanKernel_self (μ : Measure E) (U : Set E) (z : E) : (bergmanKernel μ U z
     z).im = 0 := conj_eq_iff_im.mp (bergmanKernel_conj_symm μ U z z).symm
+
 /-- On the diagonal, `0 ≤ (bergmanKernel μ U z z).re`. -/
 theorem re_bergmanKernel_self_nonneg (μ : Measure E) (U : Set E) (z : E) : 0 ≤ (bergmanKernel μ U z
     z).re := by
@@ -497,6 +541,7 @@ theorem re_bergmanKernel_self_nonneg (μ : Measure E) (U : Set E) (z : E) : 0 �
   · have hc : ¬(IsOpen U ∧ μ.IsAddHaarMeasure ∧ z ∈ U ∧ z ∈ U) := fun h' ↦
       h ⟨h'.1, h'.2.1, h'.2.2.1⟩
     rw [bergmanKernel_def]; split_ifs; simp
+
 /-- For bounded open `U ⊆ E` with `[μ.IsAddHaarMeasure]` and `z ∈ U`,
 `0 < (bergmanKernel μ U z z).re`. -/
 theorem re_bergmanKernel_self_pos {μ : Measure E} {U : Set E} (hU : IsOpen U) (hbdd :
@@ -513,6 +558,7 @@ theorem re_bergmanKernel_self_pos {μ : Measure E} {U : Set E} (hU : IsOpen U) (
     rw [h0, inner_zero_left] at h1; exact zero_ne_one h1
   rw [bergmanKernel_eq_inner_representer hU hz hz, ← RCLike.re_eq_complex_re,
     ← norm_sq_eq_re_inner (𝕜 := ℂ)]; exact pow_pos (norm_pos_iff.mpr hk_ne) 2
+
 /-- **Bergman kernel at the origin of a bounded open balanced domain**: if `0 ∈ U` and `U` is
 balanced, then `bergmanKernel μ U z 0 = ((μ.real U)⁻¹ : ℂ)` for every `z ∈ U`. -/
 theorem bergmanKernel_zero_right {μ : Measure E} {U : Set E} (hU : IsOpen U) (hbdd :
@@ -526,6 +572,7 @@ theorem bergmanKernel_zero_right {μ : Measure E} {U : Set E} (hU : IsOpen U) (h
     μ.restrict U) _) (fun f hf hfm ↦ ?_) z hz; simp only [map_inv₀, conj_ofReal]
   rw [integral_const_mul, integral_balanced_eq_measureReal_smul μ hU hbdd hbal hf (hfm.integrable
     one_le_two), real_smul, ← mul_assoc, inv_mul_cancel₀ (ofReal_ne_zero.mpr hvol_pos.ne'), one_mul]
+
 /-- Diagonal origin value `bergmanKernel μ U 0 0 = ((μ.real U)⁻¹ : ℂ)` on bounded open balanced
 `U`. -/
 theorem bergmanKernel_zero_zero {μ : Measure E} {U : Set E} (hU : IsOpen U) (hbdd :
@@ -544,6 +591,7 @@ private lemma differentiableOn_det_fderiv {E : Type*} [NormedAddCommGroup E] [In
   exact (((ContinuousLinearMap.contDiff_det (𝕜 := ℂ) (E := E) (r := 1)).differentiable one_ne_zero
     (fderiv ℂ φ x)).comp x ((hc2.fderiv_right (m := 1) (by norm_num)).differentiableAt
     one_ne_zero)).differentiableWithinAt
+
 private lemma abs_det_fderiv_real_eq_norm_sq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] {φ : E → E} {x : E} (hd : DifferentiableAt ℂ φ x) :
     |(fderiv ℝ φ x).det| = ‖LinearMap.det (fderiv ℂ φ x).toLinearMap‖ ^ 2 := by
@@ -570,6 +618,7 @@ private lemma memLp_pullback_of_biholomorphic {μ : Measure E} [μ.IsAddHaarMeas
   refine hjac.congr_fun (fun x hx ↦ ?_) hU.measurableSet; dsimp only
   rw [abs_det_fderiv_real_eq_norm_sq (hφd.differentiableAt (hU.mem_nhds hx)), smul_eq_mul]
   simp only [P, norm_mul, mul_pow, mul_comm]
+
 /-- **Bergman kernel transformation law under biholomorphic automorphisms**: for open `U ⊆ E` and
 `hφ : IsBiholomorphicOn φ U U`, `K_U(z, w) = K_U(φ z, φ w) * (det dφ_z * conj (det dφ_w))`. -/
 theorem bergmanKernel_of_automorphism {μ : Measure E} [μ.IsAddHaarMeasure] {U : Set E} (hU : IsOpen
@@ -643,9 +692,11 @@ section ProductBergman
 noncomputable def piLpMeasure {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ i, MeasurableSpace (E i)]
     (μ : ∀ i, Measure (E i)) : Measure (PiLp 2 E) :=
   (Measure.pi μ).map (WithLp.equiv 2 (∀ i, E i)).symm
+
 lemma piLpMeasure_def {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ i, MeasurableSpace (E i)] (μ : ∀
     i, Measure (E i)) : piLpMeasure μ = (Measure.pi μ).map (WithLp.equiv 2 (∀ i, E i)).symm :=
   by rfl
+
 /-- When each factor measure `μ i` is an additive Haar measure, so is `piLpMeasure μ`. -/
 instance instIsAddHaarMeasurePiLpMeasure {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ i,
     NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℂ (E i)] [∀ i, FiniteDimensional ℂ (E i)] [∀
@@ -654,11 +705,13 @@ instance instIsAddHaarMeasurePiLpMeasure {ι : Type*} [Fintype ι] {E : ι → T
   have (i : ι) : ProperSpace (E i) := FiniteDimensional.proper ℂ (E i)
   change ((Measure.pi μ).map (PiLp.continuousLinearEquiv 2 ℂ E).symm).IsAddHaarMeasure
   infer_instance
+
 private lemma isOpen_piLp_setOf {ι : Type*} [Finite ι] {E : ι → Type*} [∀ i,
     SeminormedAddCommGroup (E i)] {U : ∀ i, Set (E i)} (hU : ∀ i, IsOpen (U i)) : IsOpen {x : PiLp
     2 E | ∀ i, x i ∈ U i} := by
   have h : {x : PiLp 2 E | ∀ i, x i ∈ U i} = ⋂ i, (fun x : PiLp 2 E ↦ x i) ⁻¹' U i := by ext; simp
   rw [h]; exact isOpen_iInter_of_finite fun i ↦ (hU i).preimage (PiLp.continuous_apply 2 E i)
+
 private lemma bergmanKernel_comp_continuousLinearEquiv {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
     [InnerProductSpace ℂ E₁] [FiniteDimensional ℂ E₁] [MeasurableSpace E₁] [BorelSpace E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] [FiniteDimensional ℂ E₂] [MeasurableSpace E₂]
@@ -687,6 +740,7 @@ private lemma bergmanKernel_comp_continuousLinearEquiv {E₁ E₂ : Type*} [Norm
       (hmp_U.integral_comp e.measurableEmbedding (fun y ↦ bergmanKernel μ₂ U₂ (L w) y * f₂ y))
   rw [hint, integral_bergmanKernel_mul_eq hU₂ hLw hf₂d (hfm.comp_measurePreserving hmp_U.symm)]
   simp [f₂]
+
 private lemma bergmanKernel_prodLp {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [FiniteDimensional ℂ E₁] [MeasurableSpace E₁] [BorelSpace E₁] [NormedAddCommGroup E₂]
     [InnerProductSpace ℂ E₂] [FiniteDimensional ℂ E₂] [MeasurableSpace E₂] [BorelSpace E₂] (μ₁ :
@@ -790,6 +844,7 @@ private lemma bergmanKernel_prodLp {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
             fun _ _ ↦ by dsimp only [g₁]; rw [← bergmanKernel_conj_symm]
           rw [setIntegral_congr_fun hU₁.measurableSet hg₁]
           exact integral_bergmanKernel_mul_eq hU₁ hw.1 hslice_d2 hslice_w₂_m
+
 private lemma bergmanKernel_piLp_fin :
     ∀ (n : ℕ) {E : Fin n → Type*} [∀ i, NormedAddCommGroup (E i)]
       [∀ i, InnerProductSpace ℂ (E i)] [∀ i, FiniteDimensional ℂ (E i)]
@@ -851,6 +906,7 @@ private lemma bergmanKernel_piLp_fin :
           ((hmem z).mp hz) ((hmem w).mp hw),
         bergmanKernel_piLp_fin n μ' (fun j ↦ hU (Fin.succ j))
           (fun j ↦ hz (Fin.succ j)) (fun j ↦ hw (Fin.succ j)), Fin.prod_univ_succ]; rfl
+
 /-- **Multiplicativity of product Bergman kernels**: on a finite `L²` product `PiLp 2 E` of open
 domains `U i ⊆ E i` equipped with `piLpMeasure μ`, the Bergman kernel factors as `∏ i,
 bergmanKernel (μ i) (U i) (z i) (w i)` for all `z, w ∈ {x : PiLp 2 E | ∀ i, x i ∈ U i}`. -/
@@ -889,13 +945,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
 /-- Real Kähler potential `log Re K_U(z, z)` of the Bergman metric on `(E, μ, U)`. -/
 noncomputable def bergmanPotential (μ : Measure E) (U : Set E) (z : E) : ℝ :=
   Real.log (bergmanKernel μ U z z).re
+
 lemma bergmanPotential_def (μ : Measure E) (U : Set E) (z : E) : bergmanPotential μ U z = Real.log
     (bergmanKernel μ U z z).re := by rfl
+
 /-- Hermitian Bergman metric `L(log Re K_U(·, ·))` on `(E, μ, U)` defined via `TauCeti.leviForm`. -/
 noncomputable def bergmanMetric (μ : Measure E) (U : Set E) : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ :=
   TauCeti.leviForm (bergmanPotential μ U)
+
 lemma bergmanMetric_def (μ : Measure E) (U : Set E) : bergmanMetric μ U = TauCeti.leviForm
     (bergmanPotential μ U) := by rfl
+
 @[simp, grind =] theorem bergmanMetric_apply (μ : Measure E) (U : Set E) (z : E) : bergmanMetric μ
     U z = TauCeti.leviForm (bergmanPotential μ U) z := by rfl
 end PotentialAndMetric

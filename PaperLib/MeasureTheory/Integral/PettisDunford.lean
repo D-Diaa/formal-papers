@@ -75,6 +75,7 @@ $\omega \mapsto x^*(X(\omega))$ for $x^* \in B^*$. -/
 @[instance_reducible] def weakGeneratedSigmaAlgebra {Ω B : Type*} [NormedAddCommGroup B]
     [NormedSpace ℝ B] (X : Ω → B) : MeasurableSpace Ω :=
   ⨆ xStar : StrongDual ℝ B, MeasurableSpace.comap (fun ω ↦ xStar (X ω)) inferInstance
+
 /-- Definitional characterization of `weakGeneratedSigmaAlgebra X` as a supremum of comaps. -/
 lemma weakGeneratedSigmaAlgebra_def {Ω B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B]
     (X : Ω → B) : weakGeneratedSigmaAlgebra X =
@@ -304,6 +305,7 @@ theorem not_isWeaklyAESeparablyValued_lpSingleReal_count :
 theorem not_isAESeparablyValued_lpSingleReal_count :
     ¬ IsAESeparablyValued lpSingleReal (Measure.count : Measure ℝ) :=
   fun h ↦ not_isWeaklyAESeparablyValued_lpSingleReal_count h.isWeaklyAESeparablyValued
+
 private lemma not_integrable_const_one_volume : ¬ Integrable (fun _ : ℝ ↦ (1 : ℝ)) volume :=
   fun h ↦ (integrable_const_iff.mp h).elim one_ne_zero fun hfin ↦
     absurd (@measure_lt_top _ _ volume hfin univ) (by simp)
@@ -318,6 +320,7 @@ theorem not_hasFiniteUpperNormIntegral_const_one_volume :
 $\omega \mapsto x^*(X(\omega))$ is Bochner integrable for every $x^* \in B^*$. -/
 def IsDunfordIntegrable (X : Ω → B) (μ : Measure Ω) : Prop :=
   ∀ xStar : StrongDual ℝ B, Integrable (fun ω ↦ xStar (X ω)) μ
+
 /-- Unfolding equivalence for `IsDunfordIntegrable`. -/
 @[simp, grind =] lemma isDunfordIntegrable_iff {X : Ω → B} :
     IsDunfordIntegrable X μ ↔ ∀ xStar : StrongDual ℝ B, Integrable (fun ω ↦ xStar (X ω)) μ :=
@@ -645,6 +648,7 @@ theorem not_isDunfordIntegrable_const_one_volume :
 integrable and $\exists y \in B$ with $x^*(y) = \int_\Omega x^*(X)\,d\mu$ for all $x^* \in B^*$. -/
 def HasPettisExpectation (X : Ω → B) (μ : Measure Ω) : Prop :=
   IsDunfordIntegrable X μ ∧ ∃ y : B, ∀ xStar : StrongDual ℝ B, xStar y = ∫ ω, xStar (X ω) ∂μ
+
 /-- Unfolding equivalence for `HasPettisExpectation`. -/
 @[simp, grind =] lemma hasPettisExpectation_iff {X : Ω → B} : HasPettisExpectation X μ ↔
     IsDunfordIntegrable X μ ∧ ∃ y : B, ∀ xStar : StrongDual ℝ B, xStar y = ∫ ω, xStar (X ω) ∂μ :=
@@ -1029,6 +1033,7 @@ variable [NormedAddCommGroup B₁] [NormedSpace ℝ B₁] [NormedAddCommGroup B�
 /-- Bounded linear operators preserve Dunford integrability. -/
 theorem IsDunfordIntegrable.comp_continuousLinearMap {X : Ω → B₁} (hX : IsDunfordIntegrable X μ)
     (A : B₁ →L[ℝ] B₂) : IsDunfordIntegrable (fun ω ↦ A (X ω)) μ := fun yStar ↦ hX (yStar.comp A)
+
 /-- Composing a Dunford integrable map with a bounded linear operator $A$ dualizes
 `dunfordExpectation` via precomposition with $A$. -/
 lemma dunfordExpectation_comp_continuousLinearMap {X : Ω → B₁} (hX : IsDunfordIntegrable X μ)

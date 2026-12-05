@@ -65,11 +65,13 @@ def formPreservingSubgroup (φ : Matrix ι ι R) : Subgroup (GL ι R) where
 theorem formPreservingSubgroup_def (φ : Matrix ι ι R) :
     (formPreservingSubgroup φ : Set (GL ι R)) =
       {g : GL ι R | (g : Matrix ι ι R)ᵀ * φ * (g : Matrix ι ι R) = φ} := by rfl
+
 /-- Membership in `formPreservingSubgroup φ` is `gᵀ * φ * g = φ`. -/
 @[simp, grind =]
 theorem mem_formPreservingSubgroup_iff {φ : Matrix ι ι R} {g : GL ι R} :
     g ∈ formPreservingSubgroup φ ↔ (g : Matrix ι ι R)ᵀ * φ * (g : Matrix ι ι R) = φ :=
   Iff.rfl
+
 /-- If `φ` has unit determinant and `g ∈ formPreservingSubgroup φ`, then `g * φ⁻¹ * gᵀ = φ⁻¹`. -/
 theorem formPreservingSubgroup_mul_transpose {φ : Matrix ι ι R} (hφ : IsUnit φ.det)
     {g : GL ι R} (hg : g ∈ formPreservingSubgroup φ) :
@@ -87,6 +89,7 @@ theorem formPreservingSubgroup_mul_transpose {φ : Matrix ι ι R} (hφ : IsUnit
       = (G * φ⁻¹ * Gᵀ) * (φ * φ⁻¹) := by rw [Matrix.mul_nonsing_inv _ hφ, Matrix.mul_one]
     _ = (G * φ⁻¹ * Gᵀ * φ) * φ⁻¹ := by simp only [Matrix.mul_assoc]
     _ = φ⁻¹ := by rw [hmul, Matrix.one_mul]
+
 /-- A ring homomorphism `f : R →+* S` carries `formPreservingSubgroup φ` into
 `formPreservingSubgroup (φ.map f)`. -/
 theorem formPreservingSubgroup_map_mem {S : Type*} [CommRing S] (f : R →+* S)
@@ -95,12 +98,14 @@ theorem formPreservingSubgroup_map_mem {S : Type*} [CommRing S] (f : R →+* S)
   rw [mem_formPreservingSubgroup_iff] at hg ⊢
   simpa only [GeneralLinearGroup.val_map_apply, ← Matrix.transpose_map, ← Matrix.map_mul] using
     congrArg (Matrix.map · f) hg
+
 /-- Group homomorphism between form-preserving subgroups induced by `f : R →+* S`. -/
 def formPreservingSubgroupMapHom {S : Type*} [CommRing S] (φ : Matrix ι ι R) (f : R →+* S) :
     formPreservingSubgroup φ →* formPreservingSubgroup (φ.map f) where
   toFun g := ⟨Matrix.GeneralLinearGroup.map f (g : GL ι R), formPreservingSubgroup_map_mem f g.2⟩
   map_one' := Subtype.ext (map_one (Matrix.GeneralLinearGroup.map (n := ι) f))
   map_mul' a b := Subtype.ext (map_mul (Matrix.GeneralLinearGroup.map (n := ι) f) a.1 b.1)
+
 /-- Coercing `formPreservingSubgroupMapHom φ f g` to `GL ι S` gives `map f g`. -/
 @[simp, grind =]
 theorem coe_formPreservingSubgroupMapHom {S : Type*} [CommRing S]
@@ -112,14 +117,17 @@ theorem coe_formPreservingSubgroupMapHom {S : Type*} [CommRing S]
 def formCongruenceSubgroup (φ : Matrix ι ι R) (I : Ideal R) : Subgroup (GL ι R) :=
   ((formPreservingSubgroupMapHom φ (Ideal.Quotient.mk I)).ker).map
     (formPreservingSubgroup φ).subtype
+
 /-- Definitional unfolding of `formCongruenceSubgroup`. -/
 theorem formCongruenceSubgroup_def (φ : Matrix ι ι R) (I : Ideal R) :
     formCongruenceSubgroup φ I =
       ((formPreservingSubgroupMapHom φ (Ideal.Quotient.mk I)).ker).map
         (formPreservingSubgroup φ).subtype := by rfl
+
 /-- Every element of `formCongruenceSubgroup φ I` preserves `φ`. -/
 theorem formCongruenceSubgroup_le_formPreservingSubgroup (φ : Matrix ι ι R) (I : Ideal R) :
     formCongruenceSubgroup φ I ≤ formPreservingSubgroup φ := Subgroup.map_subtype_le _
+
 /-- Membership in `formCongruenceSubgroup φ I` iff `g` preserves `φ` and reduces to `1` mod `I`. -/
 @[simp]
 theorem mem_formCongruenceSubgroup_iff {φ : Matrix ι ι R} {I : Ideal R} {g : GL ι R} :
@@ -132,6 +140,7 @@ theorem mem_formCongruenceSubgroup_iff {φ : Matrix ι ι R} {I : Ideal R} {g : 
   · rintro ⟨hg, hmap⟩
     refine ⟨⟨g, hg⟩, ?_, rfl⟩
     rw [MonoidHom.mem_ker, Subtype.ext_iff, coe_formPreservingSubgroupMapHom]; exact hmap
+
 /-- For the unit ideal `⊤`, `formCongruenceSubgroup φ ⊤ = formPreservingSubgroup φ`. -/
 @[simp]
 theorem formCongruenceSubgroup_top (φ : Matrix ι ι R) :
@@ -142,6 +151,7 @@ theorem formCongruenceSubgroup_top (φ : Matrix ι ι R) :
   have h1 : Matrix.GeneralLinearGroup.map (n := ι) (Ideal.Quotient.mk (⊤ : Ideal R)) g = 1 :=
     Units.ext <| Matrix.ext fun _ _ ↦ Subsingleton.elim _ _
   simp [h1]
+
 /-- For the zero ideal `⊥`, `formCongruenceSubgroup φ ⊥ = ⊥`. -/
 @[simp]
 theorem formCongruenceSubgroup_bot (φ : Matrix ι ι R) :
@@ -153,6 +163,7 @@ theorem formCongruenceSubgroup_bot (φ : Matrix ι ι R) :
       rw [Ideal.Quotient.eq, Ideal.mem_bot, sub_eq_zero] at hab; exact hab
     exact Matrix.GeneralLinearGroup.map_injective hinj (hmap.trans (map_one _).symm)
   · rintro rfl; exact ⟨one_mem _, map_one _⟩
+
 /-- Monotonicity of `formCongruenceSubgroup` in the ideal `I`. -/
 @[gcongr]
 theorem formCongruenceSubgroup_mono (φ : Matrix ι ι R) {I J : Ideal R} (hIJ : I ≤ J) :
@@ -167,6 +178,7 @@ theorem formCongruenceSubgroup_mono (φ : Matrix ι ι R) {I J : Ideal R} (hIJ :
     rw [← map_one (Ideal.Quotient.mk J), Ideal.Quotient.eq]; exact hIJ hij
   · simp only [h, ↓reduceIte] at hij ⊢
     rw [Ideal.Quotient.eq_zero_iff_mem] at hij ⊢; exact hIJ hij
+
 /-- `formCongruenceSubgroup φ I` is normal inside `formPreservingSubgroup φ`. -/
 instance formCongruenceSubgroup_normal (φ : Matrix ι ι R) (I : Ideal R) :
     ((formCongruenceSubgroup φ I).subgroupOf (formPreservingSubgroup φ)).Normal where
@@ -203,11 +215,13 @@ theorem mem_formPreservingSubgroup_iff_conj {φ φ' : Matrix ι ι R} {h : GL ι
       _ = Hᵀ * (Hinvᵀ * (Gᵀ * Hᵀ) * φ' * (H * G * Hinv)) * H := by simp only [Matrix.mul_assoc]
       _ = Hᵀ * φ' * H := by rw [hg]
       _ = φ := hφ.symm
+
 /-- Pullback form of congruence conjugation invariance for `formPreservingSubgroup`. -/
 theorem formPreservingSubgroup_eq_comap_conj {φ φ' : Matrix ι ι R} {h : GL ι R}
     (hφ : φ = (h : Matrix ι ι R)ᵀ * φ' * (h : Matrix ι ι R)) :
     formPreservingSubgroup φ = (formPreservingSubgroup φ').comap (MulAut.conj h).toMonoidHom := by
   ext g; simpa [Subgroup.mem_comap] using mem_formPreservingSubgroup_iff_conj hφ g
+
 /-- Congruence conjugation invariance for principal congruence subgroups: under `φ = hᵀ * φ' * h`,
 `g ∈ formCongruenceSubgroup φ I ↔ h * g * h⁻¹ ∈ formCongruenceSubgroup φ' I`. -/
 theorem mem_formCongruenceSubgroup_iff_conj {φ φ' : Matrix ι ι R} {h : GL ι R}
@@ -221,6 +235,7 @@ theorem mem_formCongruenceSubgroup_iff_conj {φ φ' : Matrix ι ι R} {h : GL ι
   · intro hconj
     let mh := Matrix.GeneralLinearGroup.map (Ideal.Quotient.mk I) h
     simpa [mh, mul_assoc] using congrArg (fun x ↦ mh⁻¹ * x * mh) hconj
+
 /-- Pullback form of congruence conjugation invariance for `formCongruenceSubgroup`. -/
 theorem formCongruenceSubgroup_eq_comap_conj {φ φ' : Matrix ι ι R} {h : GL ι R}
     (hφ : φ = (h : Matrix ι ι R)ᵀ * φ' * (h : Matrix ι ι R)) (I : Ideal R) :
@@ -253,12 +268,15 @@ def symplecticInterleaveEquiv (m : ℕ) : Fin m ⊕ Fin m ≃ Fin (2 * m) where
     by_cases h : (i : ℕ) % 2 = 0
     · simp only [h, ↓reduceIte, Sum.elim_inr, Fin.ext_iff]; omega
     · simp only [h, ↓reduceIte, Sum.elim_inl, Fin.ext_iff]; omega
+
 /-- Action of `Matrix.symplecticInterleaveEquiv m` on `Sum.inl r`. -/
 @[simp] theorem symplecticInterleaveEquiv_inl (m : ℕ) (r : Fin m) :
     symplecticInterleaveEquiv m (Sum.inl r) = ⟨2 * (r : ℕ) + 1, by omega⟩ := by rfl
+
 /-- Action of `Matrix.symplecticInterleaveEquiv m` on `Sum.inr r`. -/
 @[simp] theorem symplecticInterleaveEquiv_inr (m : ℕ) (r : Fin m) :
     symplecticInterleaveEquiv m (Sum.inr r) = ⟨2 * (r : ℕ), by omega⟩ := by rfl
+
 /-- Explicit inverse formula for `Matrix.symplecticInterleaveEquiv m`. -/
 theorem symplecticInterleaveEquiv_symm_apply (m : ℕ) (i : Fin (2 * m)) :
     (symplecticInterleaveEquiv m).symm i =

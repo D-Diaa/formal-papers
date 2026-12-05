@@ -881,16 +881,20 @@ variable {Λ H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The locus of parameter points `ω` where `T ω` fails `w(T ω) = ‖T ω‖`. -/
 def nonNormaloidLocus (T : Λ → (H →L[ℂ] H)) : Set Λ := {ω | (T ω).numericalRadius < ‖T ω‖}
+
 lemma nonNormaloidLocus_def (T : Λ → (H →L[ℂ] H)) :
     nonNormaloidLocus T = {ω | (T ω).numericalRadius < ‖T ω‖} := rfl
+
 @[simp, grind =] lemma mem_nonNormaloidLocus_iff {T : Λ → (H →L[ℂ] H)} {ω : Λ} :
     ω ∈ nonNormaloidLocus T ↔ (T ω).numericalRadius < ‖T ω‖ := Iff.rfl
 
 /-- The `k`-th quantitative slice `{ω | w(T ω) + 1 / (k + 1) < ‖T ω‖}` of `nonNormaloidLocus T`. -/
 def nonNormaloidSlice (T : Λ → (H →L[ℂ] H)) (k : ℕ) : Set Λ :=
   {ω | (T ω).numericalRadius + (1 : ℝ) / ((k : ℝ) + 1) < ‖T ω‖}
+
 lemma nonNormaloidSlice_def (T : Λ → (H →L[ℂ] H)) (k : ℕ) :
     nonNormaloidSlice T k = {ω | (T ω).numericalRadius + (1 : ℝ) / ((k : ℝ) + 1) < ‖T ω‖} := rfl
+
 @[simp, grind =] lemma mem_nonNormaloidSlice_iff {T : Λ → (H →L[ℂ] H)} {k : ℕ} {ω : Λ} :
     ω ∈ nonNormaloidSlice T k ↔ (T ω).numericalRadius + (1 : ℝ) / ((k : ℝ) + 1) < ‖T ω‖ := Iff.rfl
 

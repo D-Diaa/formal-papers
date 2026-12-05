@@ -324,6 +324,7 @@ noncomputable def simpleSat (n : ℕ) (G : SimpleGraph U) : ℕ := sInf (simpleS
 noncomputable def simpleSsat (n : ℕ) (G : SimpleGraph U) : ℕ := sInf (simpleSsatSet n G)
 
 lemma simpleSat_def (n : ℕ) (G : SimpleGraph U) : simpleSat n G = sInf (simpleSatSet n G) := rfl
+
 lemma simpleSsat_def (n : ℕ) (G : SimpleGraph U) : simpleSsat n G = sInf (simpleSsatSet n G) := rfl
 
 /-- `simpleSatSet n G` is nonempty iff `(⊥ : SimpleGraph (Fin n))` is `G`-free. -/

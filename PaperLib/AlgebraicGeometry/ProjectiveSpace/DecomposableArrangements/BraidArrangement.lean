@@ -550,16 +550,22 @@ two-element opposite pairs (`{0, 5}`, `{1, 4}`, `{2, 3}`). -/
 
 /-- Index set `{0, 1, 3}` of the `0`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_zero : braidA3FlatIndices 0 = {0, 1, 3} := rfl
+
 /-- Index set `{0, 2, 4}` of the `1`-st `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_one : braidA3FlatIndices 1 = {0, 2, 4} := rfl
+
 /-- Index set `{1, 2, 5}` of the `2`-nd `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_two : braidA3FlatIndices 2 = {1, 2, 5} := rfl
+
 /-- Index set `{3, 4, 5}` of the `3`-rd `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_three : braidA3FlatIndices 3 = {3, 4, 5} := rfl
+
 /-- Index set `{0, 5}` of the `4`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_four : braidA3FlatIndices 4 = {0, 5} := rfl
+
 /-- Index set `{1, 4}` of the `5`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_five : braidA3FlatIndices 5 = {1, 4} := rfl
+
 /-- Index set `{2, 3}` of the `6`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatIndices_six : braidA3FlatIndices 6 = {2, 3} := rfl
 
@@ -571,16 +577,22 @@ two-element opposite pairs (`{0, 5}`, `{1, 4}`, `{2, 3}`). -/
 
 /-- Generating index pair `(0, 1)` of the `0`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_zero : braidA3FlatPair 0 = (0, 1) := rfl
+
 /-- Generating index pair `(0, 2)` of the `1`-st `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_one : braidA3FlatPair 1 = (0, 2) := rfl
+
 /-- Generating index pair `(1, 2)` of the `2`-nd `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_two : braidA3FlatPair 2 = (1, 2) := rfl
+
 /-- Generating index pair `(3, 4)` of the `3`-rd `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_three : braidA3FlatPair 3 = (3, 4) := rfl
+
 /-- Generating index pair `(0, 5)` of the `4`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_four : braidA3FlatPair 4 = (0, 5) := rfl
+
 /-- Generating index pair `(1, 4)` of the `5`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_five : braidA3FlatPair 5 = (1, 4) := rfl
+
 /-- Generating index pair `(2, 3)` of the `6`-th `A₃` rank-two flat. -/
 @[simp] theorem braidA3FlatPair_six : braidA3FlatPair 6 = (2, 3) := rfl
 
@@ -793,8 +805,10 @@ instance instModuleBraidObstructionLie : Module R (BraidObstructionLie R) :=
 
 /-- Degree-one component of `0 : BraidObstructionLie R`. -/
 @[simp] theorem BraidObstructionLie.zero_fst : (0 : BraidObstructionLie R).1 = 0 := by rfl
+
 /-- Degree-two component of `0 : BraidObstructionLie R`. -/
 @[simp] theorem BraidObstructionLie.zero_snd_fst : (0 : BraidObstructionLie R).2.1 = 0 := by rfl
+
 /-- Degree-three component of `0 : BraidObstructionLie R`. -/
 @[simp] theorem BraidObstructionLie.zero_snd_snd : (0 : BraidObstructionLie R).2.2 = 0 := by rfl
 

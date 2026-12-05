@@ -46,6 +46,7 @@ private lemma isCompact_eroded {K : Set E} (hK : IsCompact K) {R : ℝ} (hR : 0 
       fun h z hz ↦ by simpa using h (z - y) (by simpa [dist_eq_norm] using hz)⟩
   hK.of_isClosed_subset (heq ▸ isClosed_biInter fun _ _ ↦ hK.isClosed.preimage
     (continuous_id.add continuous_const)) fun _ hy ↦ hy (Metric.mem_closedBall_self hR)
+
 private lemma ball_subset_eroded {K : Set E} {x : E} {r R : ℝ} (hx : Metric.ball x (r + R) ⊆ K) :
     Metric.ball x r ⊆ {y | Metric.closedBall y R ⊆ K} := fun y hy z hz ↦ hx <| by
   rw [Metric.mem_ball] at hy ⊢; rw [Metric.mem_closedBall] at hz; linarith [dist_triangle z y x]
@@ -54,36 +55,45 @@ variable [NormedSpace ℝ E]
 compact, `W` is monotone increasing, and `W n` contains open balls of arbitrarily large radius. -/
 def IsAveragingSeq (W : ℕ → Set E) : Prop := (∀ n, Convex ℝ (W n)) ∧ (∀ n, IsCompact (W n)) ∧
   Monotone W ∧ ∀ R : ℝ, ∃ n, ∃ x, Metric.ball x R ⊆ W n
+
 /-- Definitional expansion of `Convex.IsAveragingSeq`. -/
 theorem isAveragingSeq_def (W : ℕ → Set E) : IsAveragingSeq W = ((∀ n, Convex ℝ (W n)) ∧
     (∀ n, IsCompact (W n)) ∧ Monotone W ∧ ∀ R : ℝ, ∃ n, ∃ x, Metric.ball x R ⊆ W n) := rfl
+
 /-- Equivalent characterization of `Convex.IsAveragingSeq`. -/
 @[simp, grind =] theorem isAveragingSeq_iff {W : ℕ → Set E} : IsAveragingSeq W ↔
     (∀ n, Convex ℝ (W n)) ∧ (∀ n, IsCompact (W n)) ∧ Monotone W ∧
       ∀ R : ℝ, ∃ n, ∃ x, Metric.ball x R ⊆ W n := Iff.rfl
+
 /-- Every term of a convex averaging sequence is convex. -/
 theorem IsAveragingSeq.convex {W : ℕ → Set E} (hW : IsAveragingSeq W) (n : ℕ) :
     Convex ℝ (W n) := hW.1 n
+
 /-- Every term of a convex averaging sequence is compact. -/
 theorem IsAveragingSeq.isCompact {W : ℕ → Set E} (hW : IsAveragingSeq W) (n : ℕ) :
     IsCompact (W n) := hW.2.1 n
+
 /-- A convex averaging sequence is monotone increasing. -/
 theorem IsAveragingSeq.monotone {W : ℕ → Set E} (hW : IsAveragingSeq W) : Monotone W := hW.2.2.1
+
 /-- A convex averaging sequence contains open balls of arbitrarily large radius. -/
 theorem IsAveragingSeq.exists_ball_subset {W : ℕ → Set E} (hW : IsAveragingSeq W) (R : ℝ) :
     ∃ n, ∃ x, Metric.ball x R ⊆ W n := hW.2.2.2 R
+
 /-- For any radius `R`, `W n` eventually contains some closed ball of radius `R`. -/
 theorem IsAveragingSeq.eventually_exists_closedBall_subset {W : ℕ → Set E}
     (hW : IsAveragingSeq W) (R : ℝ) : ∀ᶠ n in atTop, ∃ x : E, Metric.closedBall x R ⊆ W n :=
   let ⟨N, x, hx⟩ := hW.exists_ball_subset (max R 0 + 1)
   eventually_atTop.mpr ⟨N, fun _ hn ↦ ⟨x, (Metric.closedBall_subset_ball
     (by linarith [le_max_left R 0])).trans (hx.trans (hW.monotone hn))⟩⟩
+
 /-- Eventually every term of a convex averaging sequence is a full-dimensional convex body. -/
 theorem IsAveragingSeq.isConvexBody_eventually {W : ℕ → Set E} (hW : IsAveragingSeq W) :
     ∀ᶠ n in atTop, IsConvexBody (W n) := let ⟨N, x, hx⟩ := hW.exists_ball_subset 1
   (eventually_ge_atTop N).mono fun _ hn ↦ ⟨hW.convex _, hW.isCompact _, ⟨x, mem_interior.mpr
     ⟨Metric.ball x 1, hx.trans (hW.monotone hn), Metric.isOpen_ball,
       Metric.mem_ball_self zero_lt_one⟩⟩⟩
+
 private lemma convex_eroded {K : Set E} (hK : Convex ℝ K) (R : ℝ) :
     Convex ℝ {y : E | Metric.closedBall y R ⊆ K} := fun y₁ hy₁ y₂ hy₂ a b ha hb hab z hz ↦ by
   have hxy (y : E) : y + (z - (a • y₁ + b • y₂)) ∈ Metric.closedBall y R := by
@@ -91,10 +101,12 @@ private lemma convex_eroded {K : Set E} (hK : Convex ℝ K) (R : ℝ) :
   convert hK (hy₁ (hxy y₁)) (hy₂ (hxy y₂)) ha hb hab using 1
   rw [show a • (y₁ + (z - (a • y₁ + b • y₂))) + b • (y₂ + (z - (a • y₁ + b • y₂))) =
     (a + b) • z - (a + b - 1) • (a • y₁ + b • y₂) by module, hab]; simp
+
 private lemma mem_scale_add {K : Set E} {x v : E} {r R : ℝ} (hsub : Metric.closedBall x r ⊆ K)
     (hr : 0 < r) (hR : 0 < R) (hv : ‖v‖ ≤ R) : x + (r / R) • v ∈ K := hsub <| by
   rw [Metric.mem_closedBall, dist_self_add_left, norm_smul, Real.norm_of_nonneg (by positivity)]
   exact (mul_le_mul_of_nonneg_left hv (by positivity)).trans_eq (by field_simp)
+
 private lemma add_closedBall_subset_vadd_smul {K : Set E} (hK : Convex ℝ K) {x : E} {r R : ℝ}
     (hsub : Metric.closedBall x r ⊆ K) (hr : 0 < r) (hR : 0 ≤ R) :
     K + Metric.closedBall (0 : E) R ⊆ x +ᵥ ((1 + R / r) • ((-x) +ᵥ K)) := by
@@ -107,6 +119,7 @@ private lemma add_closedBall_subset_vadd_smul {K : Set E} (hK : Convex ℝ K) {x
   simp only [smul_add, smul_neg, smul_smul, show (1 + R / r) * (r / (r + R)) = 1 by field_simp,
     show (1 + R / r) * (R / (r + R) * (r / R)) = 1 by field_simp,
     show (1 + R / r) * (R / (r + R)) = R / r by field_simp, one_smul]; module
+
 private lemma vadd_smul_subset_eroded {K : Set E} (hK : Convex ℝ K) {x : E} {r R : ℝ}
     (hsub : Metric.closedBall x r ⊆ K) (hR : 0 ≤ R) (hRr : R < r) :
     x +ᵥ ((1 - R / r) • ((-x) +ᵥ K)) ⊆ {y : E | Metric.closedBall y R ⊆ K} := by
@@ -117,6 +130,7 @@ private lemma vadd_smul_subset_eroded {K : Set E} (hK : Convex ℝ K) {x : E} {r
     (sub_nonneg.mpr (div_le_one_of_le₀ hRr.le hr.le)) (by positivity) (sub_add_cancel _ _) using 1
   rw [show z = y + (z - y) by simp]; dsimp only [y]; simp only [smul_add, smul_neg, smul_smul,
     show (R / r) * (r / R) = 1 by field_simp, one_smul]; module
+
 /-- Dilating a convex averaging sequence by `Metric.closedBall 0 R` (`0 ≤ R`) preserves it. -/
 theorem IsAveragingSeq.add_closedBall [FiniteDimensional ℝ E] {W : ℕ → Set E}
     (hW : IsAveragingSeq W) {R : ℝ} (hR : 0 ≤ R) :
@@ -125,6 +139,7 @@ theorem IsAveragingSeq.add_closedBall [FiniteDimensional ℝ E] {W : ℕ → Set
     (isCompact_closedBall 0 R), fun _ _ hmn ↦ add_subset_add (hW.monotone hmn) Subset.rfl,
     fun r ↦ let ⟨n, x, hx⟩ := hW.exists_ball_subset r
       ⟨n, x, hx.trans fun w hw ↦ ⟨w, hw, 0, Metric.mem_closedBall_self hR, add_zero w⟩⟩⟩
+
 /-- Eroding a convex averaging sequence by radius `R ≥ 0` yields a convex averaging sequence. -/
 theorem IsAveragingSeq.eroded {W : ℕ → Set E} (hW : IsAveragingSeq W) {R : ℝ} (hR : 0 ≤ R) :
     IsAveragingSeq (fun n ↦ {y : E | Metric.closedBall y R ⊆ W n}) :=
@@ -132,6 +147,7 @@ theorem IsAveragingSeq.eroded {W : ℕ → Set E} (hW : IsAveragingSeq W) {R : �
     fun _ _ hmn _ hy ↦ hy.trans (hW.monotone hmn), fun r ↦
       let ⟨n, x, hx⟩ := hW.exists_ball_subset (max r 0 + R)
       ⟨n, x, (Metric.ball_subset_ball (le_max_left r 0)).trans (ball_subset_eroded hx)⟩⟩
+
 /-- Tail-shifting an eroded convex averaging sequence makes every term a convex body. -/
 theorem IsAveragingSeq.eroded_shift {W : ℕ → Set E} (hW : IsAveragingSeq W) {R : ℝ} (hR : 0 ≤ R) :
     ∃ N₀ : ℕ, IsAveragingSeq (fun n ↦ {y : E | Metric.closedBall y R ⊆ W (n + N₀)}) ∧
@@ -150,13 +166,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Eventually `0 < volume (W n)` for any convex averaging sequence. -/
 theorem IsAveragingSeq.volume_pos {W : ℕ → Set E} (hW : IsAveragingSeq W) :
     ∀ᶠ n in atTop, 0 < volume (W n) := hW.isConvexBody_eventually.mono fun _ hn ↦ hn.volume_pos
+
 /-- Eventually `0 < volume.real (W n)` for any convex averaging sequence. -/
 theorem IsAveragingSeq.volumeReal_pos {W : ℕ → Set E} (hW : IsAveragingSeq W) :
     ∀ᶠ n in atTop, 0 < volume.real (W n) :=
   hW.isConvexBody_eventually.mono fun _ hn ↦ hn.volumeReal_pos
+
 /-- Every term of a convex averaging sequence has finite Lebesgue measure. -/
 theorem IsAveragingSeq.volume_ne_top {W : ℕ → Set E} (hW : IsAveragingSeq W) (n : ℕ) :
     volume (W n) ≠ ∞ := (hW.isCompact n).measure_lt_top.ne
+
 /-- Lebesgue measure of `W n` tends to `∞` whenever `E` is nontrivial. -/
 theorem IsAveragingSeq.tendsto_volume_atTop [Nontrivial E] {W : ℕ → Set E}
     (hW : IsAveragingSeq W) : Tendsto (fun n ↦ volume (W n)) atTop (𝓝 ∞) :=
@@ -173,6 +192,7 @@ theorem IsAveragingSeq.tendsto_volume_atTop [Nontrivial E] {W : ℕ → Set E}
           (by positivity) _), measureReal_def, ENNReal.ofReal_toReal (isCompact_closedBall 0
           1).measure_lt_top.ne, Measure.addHaar_closedBall' volume x (by positivity)]) |>.trans
         (measure_mono hx))
+
 /-- Real Lebesgue volume `volume.real (W n)` diverges to `∞` when `E` is nontrivial. -/
 theorem IsAveragingSeq.tendsto_volumeReal_atTop [Nontrivial E] {W : ℕ → Set E}
     (hW : IsAveragingSeq W) : Tendsto (fun n ↦ volume.real (W n)) atTop atTop :=
@@ -180,9 +200,11 @@ theorem IsAveragingSeq.tendsto_volumeReal_atTop [Nontrivial E] {W : ℕ → Set 
     ((ENNReal.tendsto_nhds_top_iff_nat.mp hW.tendsto_volume_atTop k).and
       hW.isConvexBody_eventually).mono fun _ ⟨hn, hbody⟩ ↦
       hk.trans (by simpa [measureReal_def] using ENNReal.toReal_mono hbody.volume_ne_top hn.le)
+
 private lemma volumeReal_vadd_smul {S : Set E} (x : E) {c : ℝ} (hc : 0 ≤ c) :
     volume.real (x +ᵥ (c • ((-x) +ᵥ S))) = c ^ Module.finrank ℝ E * volume.real S := by
   simp [measureReal_def, measure_vadd, abs_of_nonneg hc, pow_nonneg hc]
+
 private lemma tendsto_one_of_pow_bound (d : ℕ) (a b : ℝ) {r : ℕ → ℝ} (h : ∀ k : ℕ, ∀ᶠ n in atTop,
     |r n - 1| ≤ |(1 + a / ((k : ℝ) + b)) ^ d - 1|) : Tendsto r atTop (𝓝 1) := by
   rw [Metric.tendsto_nhds]; intro ε hε
@@ -190,6 +212,7 @@ private lemma tendsto_one_of_pow_bound (d : ℕ) (a b : ℝ) {r : ℕ → ℝ} (
     (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add
       tendsto_const_nhds))).pow d)) ε hε
   exact (h k).mono fun _ hn ↦ hn.trans_lt (by simpa [Real.dist_eq] using hk k le_rfl)
+
 /-- The asymptotic volume ratio of the closed `R`-dilation to `W n` converges to `1`. -/
 theorem IsAveragingSeq.tendsto_volumeReal_add_closedBall_ratio {W : ℕ → Set E}
     (hW : IsAveragingSeq W) {R : ℝ} (hR : 0 ≤ R) : Tendsto (fun n ↦
@@ -208,6 +231,7 @@ theorem IsAveragingSeq.tendsto_volumeReal_add_closedBall_ratio {W : ℕ → Set 
       (volumeReal_vadd_smul x (by positivity))
     rw [abs_of_nonneg (sub_nonneg.mpr hlow), abs_of_nonneg (sub_nonneg.mpr
       (one_le_pow₀ (le_add_of_nonneg_right (by positivity))))]; linarith
+
 /-- The asymptotic volume ratio of the closed `R`-erosion to `W n` converges to `1`. -/
 theorem IsAveragingSeq.tendsto_volumeReal_eroded_ratio {W : ℕ → Set E} (hW : IsAveragingSeq W)
     {R : ℝ} (hR : 0 ≤ R) : Tendsto (fun n ↦
@@ -234,30 +258,37 @@ namespace MeasureTheory
 /-- The spatial Birkhoff average `⨍ x in W, f (γ x ω) ∂volume` on a measure space `E`. -/
 def spatialBirkhoffAvg {E Ω : Type*} [MeasureSpace E] (W : Set E) (γ : E → Ω → Ω)
     (f : Ω → ℝ) (ω : Ω) : ℝ := addActionSetAvg (volume : Measure E) W γ f ω
+
 /-- Definitional expansion of `MeasureTheory.spatialBirkhoffAvg`. -/
 theorem spatialBirkhoffAvg_def {E Ω : Type*} [MeasureSpace E] (W : Set E) (γ : E → Ω → Ω)
     (f : Ω → ℝ) (ω : Ω) : spatialBirkhoffAvg W γ f ω = ⨍ x in W, f (γ x ω) ∂volume := rfl
+
 /-- Identification of `MeasureTheory.spatialBirkhoffAvg` with
 `PaperLib.MeasureTheory.addActionSetAvg`. -/
 theorem spatialBirkhoffAvg_eq_addActionSetAvg {E Ω : Type*} [MeasureSpace E] (W : Set E)
     (γ : E → Ω → Ω) (f : Ω → ℝ) (ω : Ω) :
     spatialBirkhoffAvg W γ f ω = addActionSetAvg volume W γ f ω := rfl
+
 /-- Spatial Birkhoff average over the empty set is `0`. -/
 @[simp, grind =] theorem spatialBirkhoffAvg_empty {E Ω : Type*} [MeasureSpace E] (γ : E → Ω → Ω)
     (f : Ω → ℝ) (ω : Ω) : spatialBirkhoffAvg (∅ : Set E) γ f ω = 0 := by simp [spatialBirkhoffAvg]
+
 /-- Spatial Birkhoff average of the zero function is `0`. -/
 @[simp, grind =] theorem spatialBirkhoffAvg_zero_fun {E Ω : Type*} [MeasureSpace E] (W : Set E)
     (γ : E → Ω → Ω) (ω : Ω) :
     spatialBirkhoffAvg W γ (0 : Ω → ℝ) ω = 0 := by simp [spatialBirkhoffAvg]
+
 /-- Scalar homogeneity of `MeasureTheory.spatialBirkhoffAvg`. -/
 @[simp, grind =] theorem spatialBirkhoffAvg_smul {E Ω : Type*} [MeasureSpace E] (W : Set E)
     (γ : E → Ω → Ω) (c : ℝ) (f : Ω → ℝ) (ω : Ω) : spatialBirkhoffAvg W γ (c • f) ω =
     c * spatialBirkhoffAvg W γ f ω := by simp [spatialBirkhoffAvg]
+
 /-- Negation covariance of `MeasureTheory.spatialBirkhoffAvg`. -/
 @[simp, grind =] theorem spatialBirkhoffAvg_neg {E Ω : Type*} [MeasureSpace E] (W : Set E)
     (γ : E → Ω → Ω) (f : Ω → ℝ) (ω : Ω) : spatialBirkhoffAvg W γ (-f) ω =
     -spatialBirkhoffAvg W γ f ω := by
   simp [spatialBirkhoffAvg_eq_addActionSetAvg, addActionSetAvg_def, average, integral_neg]
+
 /-- Spatial Birkhoff average of a constant `c` on a window of positive finite volume equals `c`. -/
 theorem spatialBirkhoffAvg_const {E Ω : Type*} [MeasureSpace E] {W : Set E} (h0 : volume W ≠ 0)
     (htop : volume W ≠ ∞) (γ : E → Ω → Ω) (c : ℝ) (ω : Ω) :
@@ -266,6 +297,7 @@ theorem spatialBirkhoffAvg_const {E Ω : Type*} [MeasureSpace E] {W : Set E} (h0
   have : IsProbabilityMeasure ((volume W)⁻¹ • (volume : Measure E).restrict W) :=
     ⟨by simp [ENNReal.inv_mul_cancel h0 htop]⟩
   exact addActionMeasureAvg_const _ γ c ω
+
 private lemma isPointwiseAveragingSetSeq_image_addEquiv' {G : Type v} {G' : Type w}
     [AddMonoid G] [AddMonoid G'] [MeasurableSpace G] [MeasurableSpace G']
     {μ : Measure G} {μ' : Measure G'} (e : G ≃+ G') (he_m : Measurable e)
@@ -289,6 +321,7 @@ private lemma isPointwiseAveragingSetSeq_image_addEquiv' {G : Type v} {G' : Type
   congr 2; change _ = ∫ x in e '' T n, f (γ x ω) ∂Measure.map eM μ
   rw [setIntegral_map_equiv eM (fun g' ↦ f (γ g' ω)) (e '' T n),
     show (eM : G → G') ⁻¹' (e '' T n) = T n from by ext; simp [eM]]; rfl
+
 /-- Every convex averaging sequence on a finite-dimensional real inner product space `E` is a
 pointwise averaging sequence of sets with respect to Lebesgue measure `volume`. -/
 theorem isPointwiseAveragingSetSeq_of_isAveragingSeq {E : Type v} [NormedAddCommGroup E]
@@ -324,6 +357,7 @@ theorem isPointwiseAveragingSetSeq_of_isAveragingSeq {E : Type v} [NormedAddComm
     ⟨(hW.isCompact n).isClosed.measurableSet, hn.ne', hW.volume_ne_top n⟩, fun P _ γ hγ f hf ↦
       ((isPointwiseAveragingSetSeq_iff.mp hshift_pt).2 P γ hγ f hf).mono fun _ hω ↦
         (tendsto_add_atTop_iff_nat n₀).mp hω⟩
+
 /-- Every convex averaging sequence on a finite-dimensional real inner product space `E` is a mean
 `L²` averaging sequence for Lebesgue measure. -/
 theorem isMeanAveragingSetSeq_of_isAveragingSeq {E : Type v} [NormedAddCommGroup E]
@@ -343,6 +377,7 @@ theorem IsAveragingSeq.ae_tendsto_spatialBirkhoffAvg_condExp [IsProbabilityMeasu
     (hf : Integrable f P) : ∀ᵐ ω ∂P, Tendsto (fun n ↦ spatialBirkhoffAvg (W n) γ f ω) atTop
       (𝓝 (P[f | addActionInvariantSigma γ P] ω)) :=
   (isPointwiseAveragingSetSeq_of_isAveragingSeq.{u, v} hW).2 P γ hγ f hf
+
 /-- Pointwise ergodic theorem for an ergodic additive action along a convex averaging sequence. -/
 theorem IsAveragingSeq.ae_tendsto_spatialBirkhoffAvg_integral [IsProbabilityMeasure P]
     (hW : IsAveragingSeq W) (hγ : IsMeasurePreservingAddAction γ P) (herg : IsErgodicAddAction γ P)
@@ -350,6 +385,7 @@ theorem IsAveragingSeq.ae_tendsto_spatialBirkhoffAvg_integral [IsProbabilityMeas
       Tendsto (fun n ↦ spatialBirkhoffAvg (W n) γ f ω) atTop (𝓝 (∫ ω', f ω' ∂P)) :=
   (isPointwiseAveragingSetSeq_of_isAveragingSeq.{u, v} hW).tendsto_integral_of_isErgodicAddAction
     hγ herg hf
+
 /-- Mean `L²` ergodic theorem for an ergodic additive action along a convex averaging sequence. -/
 theorem IsAveragingSeq.tendsto_l2_spatialBirkhoffAvg_integral [IsProbabilityMeasure P]
     (hW : IsAveragingSeq W) (hγ : IsMeasurePreservingAddAction γ P) (herg : IsErgodicAddAction γ P)
@@ -365,28 +401,34 @@ end Convex
 namespace ProbabilityTheory
 section MarkedPoissonErgodic
 private abbrev unitBall (E : Type*) [NormedAddCommGroup E] : Set E := Metric.closedBall (0 : E) 1
+
 private lemma unitBall_vol_pos {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] :
     0 < (volume : Measure E) (unitBall E) :=
   (Convex.isConvexBody_closedBall (0 : E) zero_lt_one).volume_pos
+
 private lemma measurable_insertZero {E M α : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [MeasurableSpace M] [MeasurableSpace α] {f : M × Measure (E × M) → α} (hf : Measurable f) :
     Measurable fun q : M × Measure (E × M) ↦ f (q.1, q.2 + Measure.dirac (0, q.1)) :=
   hf.comp <| measurable_fst.prodMk <| Measure.measurable_add_measure.comp <|
     measurable_snd.prodMk <| Measure.measurable_dirac.comp (measurable_const.prodMk measurable_fst)
+
 private abbrev coverSet (E : Type*) {M : Type*} [NormedAddCommGroup E] [MeasurableSpace M]
     (ν : Measure M) [SigmaFinite ν] (n : ℕ) : Set (E × M) :=
   Metric.closedBall (0 : E) (n : ℝ) ×ˢ spanningSets ν n
+
 private lemma measurableSet_coverSet (E : Type*) {M : Type*} [NormedAddCommGroup E]
     [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableSpace M] (ν : Measure M) [SigmaFinite ν]
     (n : ℕ) : MeasurableSet (coverSet E ν n) :=
   measurableSet_closedBall.prod (measurableSet_spanningSets ν n)
+
 private lemma iUnion_coverSet (E : Type*) {M : Type*} [NormedAddCommGroup E] [MeasurableSpace M]
     (ν : Measure M) [SigmaFinite ν] : ⋃ n, coverSet E ν n = univ :=
   eq_univ_iff_forall.mpr fun ⟨x, m⟩ ↦ mem_iUnion.mpr <| let ⟨n₁, hn₁⟩ := exists_nat_ge ‖x‖
     let ⟨n₂, hn₂⟩ := mem_iUnion.mp ((iUnion_spanningSets ν).symm ▸ mem_univ m)
     ⟨max n₁ n₂, Metric.mem_closedBall.mpr ((dist_zero_right x).symm ▸ hn₁.trans (Nat.cast_le.mpr
       (le_max_left _ _))), monotone_spanningSets ν (le_max_right _ _) hn₂⟩
+
 private def goodConfigs (E : Type*) {M : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [MeasurableSpace M] (ν : Measure M) [SigmaFinite ν] : Set (Measure (E × M)) :=
   {μ | ∀ n : ℕ, μ (coverSet E ν n) < ∞}
@@ -397,6 +439,7 @@ private lemma measurableSet_goodConfigs [OpensMeasurableSpace E] (ν : Measure M
   (show goodConfigs E ν = ⋂ n : ℕ, {μ | μ (coverSet E ν n) < ∞} by ext; simp [goodConfigs]) ▸
     MeasurableSet.iInter fun n ↦ measurableSet_lt
       (Measure.measurable_coe (measurableSet_coverSet E ν n)) measurable_const
+
 private lemma markedShift_mem_goodConfigs [BorelSpace E] {ν : Measure M} [SigmaFinite ν]
     {μ : Measure (E × M)} (hμ : μ ∈ goodConfigs E ν) (x : E) : μ.markedShift x ∈ goodConfigs E ν :=
   fun n ↦ let ⟨k₀, _⟩ := exists_nat_ge (‖x‖ + (n : ℝ))
@@ -405,6 +448,7 @@ private lemma markedShift_mem_goodConfigs [BorelSpace E] {ν : Measure M} [Sigma
       exact ⟨(norm_add_le (y - x) x).trans' (by rw [sub_add_cancel]) |>.trans
         (by linarith [show (k₀ : ℝ) ≤ max n k₀ from Nat.cast_le.mpr (le_max_right n k₀)]),
         monotone_spanningSets ν (le_max_left n k₀) hm⟩).trans_lt (hμ (max n k₀))
+
 private lemma ae_mem_goodConfigs_poissonLaw_prod [OpensMeasurableSpace E] [ProperSpace E]
     {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ] {ν : Measure M} [SigmaFinite ν] :
     ∀ᵐ μ ∂(Λ.prod ν).poissonLaw, μ ∈ goodConfigs E ν :=
@@ -413,11 +457,14 @@ private lemma ae_mem_goodConfigs_poissonLaw_prod [OpensMeasurableSpace E] [Prope
       rw [coverSet, Measure.prod_prod]
       exact ENNReal.mul_lt_top (isCompact_closedBall 0 n).measure_lt_top
         (measure_spanningSets_lt_top ν n))
+
 private def safeMarkedShift (ν : Measure M) [SigmaFinite ν] (x : E) (μ : Measure (E × M)) :
     Measure (E × M) := by classical exact if μ ∈ goodConfigs E ν then μ.markedShift x else μ
+
 private lemma safeMarkedShift_eq (ν : Measure M) [SigmaFinite ν] {μ : Measure (E × M)}
     (hμ : μ ∈ goodConfigs E ν) (x : E) : safeMarkedShift ν x μ = μ.markedShift x := by
   simp [safeMarkedShift, hμ]
+
 private lemma measurable_safeMarkedShift [ProperSpace E] [BorelSpace E] (ν : Measure M)
     [SigmaFinite ν] : Measurable (Function.uncurry (safeMarkedShift (E := E) ν)) := by
   classical
@@ -437,12 +484,14 @@ private lemma measurable_safeMarkedShift [ProperSpace E] [BorelSpace E] (ν : Me
     · rfl
   exact heq ▸ Measurable.ite
     ((measurableSet_goodConfigs ν).preimage measurable_snd) htr measurable_snd
+
 private lemma mp_markedShift [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
     {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ] [Λ.IsAddRightInvariant] {ν : Measure M}
     [SigmaFinite ν] (x : E) :
     MeasurePreserving (Measure.markedShift x) (Λ.prod ν).poissonLaw (Λ.prod ν).poissonLaw :=
   ⟨Measure.measurable_markedShift x,
     isStationaryMarkedMeasureLaw_iff.mp (isStationaryMarkedMeasureLaw_poissonLaw_prod Λ ν) x⟩
+
 private lemma isMeasurePreservingAddAction_safeMarkedShift [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [BorelSpace E] {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ]
     [Λ.IsAddRightInvariant] {ν : Measure M} [SigmaFinite ν] :
@@ -454,6 +503,7 @@ private lemma isMeasurePreservingAddAction_safeMarkedShift [InnerProductSpace �
       (measurable_const.prodMk measurable_id), (Measure.map_congr
       (ae_mem_goodConfigs_poissonLaw_prod.mono fun μ hμ ↦ safeMarkedShift_eq ν hμ x)).trans
       (mp_markedShift x).map_eq⟩⟩
+
 private lemma isErgodicAddAction_safeMarkedShift [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [BorelSpace E] [Nontrivial E] {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ]
     [Λ.IsAddRightInvariant] {ν : Measure M} [SigmaFinite ν] :
@@ -467,11 +517,13 @@ end SafeShift
 private abbrev setLIntegralMarkedShift {E M : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [MeasurableSpace M] (W : Set E) (f : M × Measure (E × M) → ℝ≥0∞) (μ : Measure (E × M)) :
     ℝ≥0∞ := ∫⁻ p in W ×ˢ (univ : Set M), f (p.2, μ.markedShift p.1) ∂μ
+
 private def smearedObsMeas {E M : Type*} [NormedAddCommGroup E] [MeasureSpace E] [MeasurableSpace M]
     (ν : Measure M) [SigmaFinite ν] (f : M × Measure (E × M) → ℝ≥0∞) (μ : Measure (E × M)) :
     ℝ≥0∞ := (volume (unitBall E))⁻¹ * ∑' k : ℕ, {μ : Measure (E × M) |
   μ (unitBall E ×ˢ disjointed (spanningSets ν) k) < ∞}.indicator (fun μ ↦ ∫⁻ p in
     unitBall E ×ˢ disjointed (spanningSets ν) k, f (p.2, safeMarkedShift ν p.1 μ) ∂μ) μ
+
 private lemma measurable_smearedObsMeas {E M : Type*} [NormedAddCommGroup E] [ProperSpace E]
     [MeasureSpace E] [BorelSpace E] [MeasurableSpace M] (ν : Measure M) [SigmaFinite ν]
     {f : M × Measure (E × M) → ℝ≥0∞} (hf : Measurable f) : Measurable (smearedObsMeas ν f) :=
@@ -479,6 +531,7 @@ private lemma measurable_smearedObsMeas {E M : Type*} [NormedAddCommGroup E] [Pr
     (measurableSet_closedBall.prod (MeasurableSet.disjointed (measurableSet_spanningSets ν) k))
     (hf.comp ((measurable_snd.comp measurable_fst).prodMk ((measurable_safeMarkedShift ν).comp
       ((measurable_fst.comp measurable_fst).prodMk measurable_snd))))).const_mul _
+
 private lemma smearedObsMeas_eq {E M : Type*} [NormedAddCommGroup E] [MeasureSpace E]
     [OpensMeasurableSpace E] [MeasurableSpace M] (ν : Measure M) [SigmaFinite ν]
     (f : M × Measure (E × M) → ℝ≥0∞) {μ : Measure (E × M)} (hμ : μ ∈ goodConfigs E ν) :
@@ -537,6 +590,7 @@ private lemma lintegral_set_smearedObsMeas {ν : Measure M} [SigmaFinite ν]
       simp [Metric.mem_closedBall, dist_eq_norm, norm_sub_rev]
     by_cases hy : y ∈ Metric.closedBall p.1 1 <;> simp [K, hy, hm, safeMarkedShift_eq ν hμ]
   rw [hcol, setLIntegral_indicator measurableSet_closedBall, setLIntegral_const, inter_comm]
+
 private lemma lintegral_smearedObsMeas_bounds {ν : Measure M} [SigmaFinite ν]
     {f : M × Measure (E × M) → ℝ≥0∞} (hf : Measurable f) {μ : Measure (E × M)}
     (hμ : μ ∈ goodConfigs E ν) {W : Set E} (hWc : IsCompact W) :
@@ -567,6 +621,7 @@ private lemma lintegral_smearedObsMeas_bounds {ν : Measure M} [SigmaFinite ν]
         by simpa [Metric.mem_closedBall, dist_eq_norm] using hy, add_sub_cancel p.1 y⟩
     simp [hp, hsub]
   · simp [hp]
+
 private lemma lintegral_smearedObsMeas_poissonLaw_prod {Λ : Measure E}
     [IsFiniteMeasureOnCompacts Λ] [Λ.IsAddRightInvariant] {ν : Measure M} [SigmaFinite ν]
     {f : M × Measure (E × M) → ℝ≥0∞} (hf : Measurable f) :
@@ -611,6 +666,7 @@ private lemma lintegral_smearedObsMeas_poissonLaw_prod {Λ : Measure E}
   rw [hind_eq, lintegral_indicator (measurableSet_closedBall.prod MeasurableSet.univ),
     ← Measure.prod_restrict, Measure.restrict_univ, lintegral_prod _ hH_m.aemeasurable]
   simp only [setLIntegral_const, div_eq_mul_inv, unitBall]; ring
+
 private lemma ae_lintegral_smearedObsMeas_lt_top {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ]
     [Λ.IsAddRightInvariant] {ν : Measure M} [SigmaFinite ν] {W : ℕ → Set E}
     (hW : ∀ n, IsCompact (W n)) {f : M × Measure (E × M) → ℝ≥0∞} (hf : Measurable f)
@@ -631,6 +687,7 @@ private lemma ae_lintegral_smearedObsMeas_lt_top {Λ : Measure E} [IsFiniteMeasu
         (lintegral_smearedObsMeas_poissonLaw_prod hf), setLIntegral_const, mul_comm]
     exact ae_lt_top (Measurable.lintegral_prod_right' hm_j)
       (hton ▸ ENNReal.mul_ne_top ((hW n).add (isCompact_closedBall 0 1)).measure_lt_top.ne hI.ne)
+
 private lemma ratio_mul_spatialBirkhoffAvg_smeared (ν : Measure M) [SigmaFinite ν]
     {f : M × Measure (E × M) → ℝ≥0∞} (hf : Measurable f) (W V : Set E) (μ : Measure (E × M))
     (hWp : volume.real W ≠ 0) (hVp : volume.real V ≠ 0)
@@ -644,6 +701,7 @@ private lemma ratio_mul_spatialBirkhoffAvg_smeared (ν : Measure M) [SigmaFinite
   rw [spatialBirkhoffAvg_def, setAverage_eq, smul_eq_mul, integral_toReal hm_y.aemeasurable
     (ae_lt_top hm_y hfin.ne), ENNReal.toReal_mul, ENNReal.toReal_inv, ← measureReal_def]
   field_simp [hWp, hVp]
+
 private theorem tendsto_spatialAvg_markedShift_poissonLaw_ennreal_of_lt_top [Nontrivial E]
     {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ] [Λ.IsAddRightInvariant] {ν : Measure M}
     [SigmaFinite ν] {W : ℕ → Set E} (hW : Convex.IsAveragingSeq W)
@@ -700,6 +758,7 @@ private theorem tendsto_spatialAvg_markedShift_poissonLaw_ennreal_of_lt_top [Non
   exact (ENNReal.ofReal_toReal hI.ne ▸ ht).congr' (hW.volume_pos.mono fun n hWn ↦
     ENNReal.ofReal_toReal (ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr hWn.ne')
       ((hbnd n).2.trans_lt (hfin_μ n)).ne))
+
 /-- **Daley–Vere-Jones Proposition 13.4.I (nonnegative `ℝ≥0∞` form, Poisson law)**: for any
 convex averaging sequence `W` on `E`, locally finite translation-invariant `Λ`, `SigmaFinite`
 mark measure `ν`, and measurable `f : M × Measure (E × M) → ℝ≥0∞`, the spatial average
@@ -761,6 +820,7 @@ theorem ae_tendsto_spatialAvg_markedShift_poissonLaw_ennreal [Nontrivial E] {Λ 
   filter_upwards [(hμ K).eventually (eventually_gt_nhds hK)] with n hn
   refine hn.trans_le (mul_le_mul_of_nonneg_left (lintegral_mono fun p ↦ ?_) (by positivity))
   by_cases hp : p.2 ∈ spanningSets ν K <;> simp [fK, hp]
+
 /-- **Matthes–Mecke marked Palm measure equivalence** for product-marked Poisson random measures
 with `SigmaFinite` mark measure `ν`. -/
 theorem lintegral_markedPalmMeasure_poissonLaw_prod {Λ : Measure E} [IsFiniteMeasureOnCompacts Λ]
@@ -812,6 +872,7 @@ theorem IsPoissonRandomMeasure.ae_tendsto_spatialAvg_markedShift_ennreal
         ∫⁻ m, ∫⁻ η, f (m, η + Measure.dirac (0, m)) ∂(Λ.prod ν).poissonLaw ∂ν)) :=
   ae_of_ae_map hN.measurable.aemeasurable <| congrArg ae hN.map_eq_poissonLaw ▸
     ae_tendsto_spatialAvg_markedShift_poissonLaw_ennreal (Λ := Λ) (ν := ν) hW hf
+
 /-- **Daley–Vere-Jones Proposition 13.4.I (signed `ℝ` pointwise form)** with `[SigmaFinite ν]`. -/
 theorem IsPoissonRandomMeasure.ae_tendsto_spatialAvg_markedShift
     (hN : IsPoissonRandomMeasure P N (Λ.prod ν)) {W : ℕ → Set E} (hW : Convex.IsAveragingSeq W)
@@ -872,6 +933,7 @@ theorem IsPoissonRandomMeasure.ae_tendsto_spatialAvg_markedShift
     rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_inv, ← measureReal_def, ← mul_sub]
     exact congrArg (_ * ·) hsub.symm
   exact ae_of_ae_map hN.measurable.aemeasurable (by rwa [hN.map_eq_poissonLaw])
+
 /-- **Reduced-Palm spatial ergodic theorem** for stationary marked Poisson random measures with
 `SigmaFinite` mark measure `ν`. -/
 theorem IsPoissonRandomMeasure.ae_tendsto_reduced_spatialAvg_markedShift_ennreal
@@ -939,6 +1001,7 @@ private lemma ae_tendsto_count_div_volume_unit {E : Type*} [NormedAddCommGroup E
   simp only [lintegral_const, measure_univ, mul_one] at h
   exact h.mono fun μ hμ ↦ by simpa only [setLIntegral_const, MeasurableSet.univ,
     Measure.restrict_apply, univ_inter, one_mul] using hμ
+
 /-- Concrete spatial ergodic benchmark on `ℝ`: the empirical point density on `[-n-1, n+1]` of a
 unit-rate marked Poisson process converges almost surely to `1`. -/
 theorem ae_tendsto_count_div_volume_poissonLaw_real :
@@ -946,6 +1009,7 @@ theorem ae_tendsto_count_div_volume_poissonLaw_real :
       Tendsto (fun n : ℕ ↦ (volume (Metric.closedBall (0 : ℝ) ((n : ℝ) + 1)))⁻¹ *
         μ (Metric.closedBall (0 : ℝ) ((n : ℝ) + 1) ×ˢ (univ : Set ℝ))) atTop (𝓝 1) :=
   ae_tendsto_count_div_volume_unit
+
 /-- Concrete spatial ergodic benchmark on `ℝ²` (`EuclideanSpace ℝ (Fin 2)`): the empirical point
 density on closed disks `closedBall 0 (n + 1)` converges almost surely to `1`. -/
 theorem ae_tendsto_count_div_volume_poissonLaw_plane :

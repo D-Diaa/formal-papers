@@ -11,14 +11,16 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Kashiwara--Vergne Pluriharmonic Polynomials for Compact-Hermitian Unitary Dual Pairs
+# Pluriharmonic Fock Polynomials for Compact-Hermitian Unitary Dual Pairs
 
-This module formalizes M. Kashiwara and M. Vergne's pluriharmonic polynomial Fock theory (1978,
-*Invent. Math.* 44, pp. 1--47, Theorem 6.3; R. Howe, 1989, *Trans. Amer. Math. Soc.* 313,
-pp. 539--570, Theorem 8) for $(\mathrm{U}(m), \mathrm{U}(r, s))$: guarded arithmetic and unit
-inversions, bimodule coordinates, bigraded Fock polynomials and mixed Laplacians, group
-equivariance and Fischer projection, Weyl dimensions, determinantal highest-weight vectors,
-multiplicity-free linear independence, sharpness counterexamples, and closed ground realizations.
+This module formalizes foundational Fock-space polynomial calculus motivated by the
+Kashiwara--Vergne (1978) and Howe (1989) theory for $(\mathrm{U}(m), \mathrm{U}(r, s))$:
+guarded arithmetic and unit inversions, bimodule matrix coordinates, bigraded Fock polynomials
+and mixed Laplacians, left $\mathrm{GL}_m(\mathbb{C})$ contragredient equivariance and right
+$\mathrm{U}(r) \times \mathrm{U}(s)$ stability, bi-degree $(1, 1)$ Fischer harmonic projection,
+admissible weight pairs and the algebraic Type $A_{m - 1}$ Weyl dimension formula, pluriharmonic
+determinantal minor products with diagonal-torus weight eigenvalues and linear independence,
+sharpness counterexamples, and closed ground realizations.
 -/
 
 @[expose] public section
@@ -407,7 +409,7 @@ theorem holoVar_mem_pluriharmonic (m r s : ℕ) (i : Fin m) (a : Fin r) : holoVa
 theorem antiVar_mem_pluriharmonic (m r s : ℕ) (i : Fin m) (b : Fin s) : antiVar m r s i b ∈
     pluriharmonicSubmodule m r s := bideg_anti_le_pluriharmonic m r s 1 (antiVar_mem_bideg m r s i
     b)
-/-! ### Section 3: Contragredient Equivariance, Group Stability, and Fischer--Fock Projection -/
+/-! ### Section 3: Contragredient Equivariance, Group Stability, and Bi-degree (1, 1) Projection -/
 private theorem pderiv_aeval_fintype {σ : Type*} [Fintype σ] (f : σ → MvPolynomial σ ℂ) (v : σ)
     (P : MvPolynomial σ ℂ) : pderiv v (aeval f P) = ∑ u : σ, aeval f (pderiv u P) *
     pderiv v (f u) := by
@@ -662,7 +664,7 @@ noncomputable def fischerProjOne (m r s : ℕ) (hm : 1 ≤ m) (P : MvPolynomial 
     s)) ℂ) : MvPolynomial (Fin m × (Fin r ⊕ Fin s)) ℂ := P - ∑ a : Fin r, ∑ b : Fin s, C
     (fieldDivGuard 1 (m : ℂ) (Nat.cast_ne_zero.mpr (one_le_iff_ne_zero.mp hm))) * traceQuad m r s a
     b * mixedLaplacian m r s a b P
-/-- Harmonic-invariant Fischer decomposition of bi-degree $(1, 1)$ polynomials ($m \ge 1$). -/
+/-- Pluriharmonic and trace-quadratic decomposition in bi-degree $(1, 1)$ for $m \ge 1$. -/
 theorem fischerProjOne_decomp {m r s : ℕ} (hm : 1 ≤ m) {P : MvPolynomial (Fin m × (Fin r ⊕ Fin s))
     ℂ} (hP : P ∈ bidegSubmodule m r s 1 1) : IsPluriharmonic m r s (fischerProjOne m r s hm P) ∧ P
     = fischerProjOne m r s hm P + ∑ a : Fin r, ∑ b : Fin s, fieldDivGuard ((mixedLaplacian m r s a
@@ -707,7 +709,7 @@ theorem fischerProjOne_decomp {m r s : ℕ} (hm : 1 ≤ m) {P : MvPolynomial (Fi
       rw [Algebra.smul_def, algebraMap_eq, ← C_mul, fieldDivGuard_mul_cancel, ← hc a₀ b₀]
     rw [hsum, sub_self]
   · rw [hrew, sub_add_cancel]
-/-! ### Section 4: Dominant Weight Pairs, Weyl Dimensions, and Minor Highest-Weight Vectors -/
+/-! ### Section 4: Dominant Weight Pairs, Weyl Dimension Formula, and Determinantal Minors -/
 /-- Candidate partition sequences $(\lambda^+, \lambda^-)$ and support depths $(k, l)$. -/
 structure WeightPair (m r s : ℕ) where
   /-- Positive partition parts $\lambda^+ : \mathrm{Fin}\,r \to \mathbb{N}$. -/
@@ -840,7 +842,7 @@ theorem weylDenom_ne_zero (K : Type*) [Field K] [CharZero K] (m : ℕ) : weylDen
   · have hlt : i.val < j.val := hij
     exact Int.cast_ne_zero.mpr (by omega)
   · exact one_ne_zero
-/-- Characteristic-zero guarded Type $A_{m - 1}$ Weyl dimension `weylNum / weylDenom`. -/
+/-- Algebraic Type $A_{m - 1}$ Weyl dimension formula `weylNum / weylDenom` over `K`. -/
 noncomputable def weylDim (K : Type*) [Field K] [CharZero K] {m : ℕ} (μ : Fin m → ℤ) : K :=
     fieldDivGuard (weylNum K μ) (weylDenom K m) (weylDenom_ne_zero K m)
 /-- Clearing the Weyl denominator recovers `weylNum K μ`. -/
@@ -898,7 +900,7 @@ theorem lowerMinorPoly_mem_bideg (m r s d : ℕ) (hdm : d ≤ m) (hds : d ≤ s)
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs
   · simpa [hs] using hp
   · simpa [hs, Units.neg_smul] using Submodule.neg_mem _ hp
-/-- Kashiwara--Vergne determinantal highest-weight polynomial $v_W \in \mathcal{H}_{m; r, s}$. -/
+/-- Determinantal minor product $v_W$ associated to an admissible weight pair $W$. -/
 noncomputable def highestWeightPoly {m r s : ℕ} (W : WeightPair m r s) (hW : IsAdmissibleWeight W)
     : MvPolynomial (Fin m × (Fin r ⊕ Fin s)) ℂ := (∏ c : Fin W.posLen, upperMinorPoly m r s (c.val
     + 1) (le_trans c.isLt (le_trans (le_add_right W.posLen W.negLen) hW.2.2.2.2.1)) (le_trans
@@ -1121,7 +1123,7 @@ private theorem algHom_prod_pow_scale {σ ι : Type*} [Fintype ι] (φ : MvPolyn
   congr 2
   exact if hpi : p i then by simp only [hpi, ↓reduceIte]
     else by simp only [hpi, ↓reduceIte, one_pow, pow_zero]
-/-- Torus eigenvalue law $L_{D_{i_0}}(v_W) = 2^{\mu(W)_{i_0}} v_W$ at slot $i_0$. -/
+/-- Diagonal slot-scaling eigenvalue law $L_{D_{i_0}}(v_W) = 2^{\mu(W)_{i_0}} v_W$ at $i_0$. -/
 theorem glLeftPoly_slot_highestWeight {m r s : ℕ} (W : WeightPair m r s) (hW : IsAdmissibleWeight
     W) (i₀ : Fin m) (hg : IsUnit (diagonal (fun i : Fin m => if i = i₀ then (2 : ℂ) else 1)).det) :
     glLeftPoly (diagonal (fun i : Fin m => if i = i₀ then (2 : ℂ) else 1)) hg (highestWeightPoly W
@@ -1194,7 +1196,7 @@ theorem glLeftPoly_slot_highestWeight {m r s : ℕ} (W : WeightPair m r s) (hW :
       zpowGuard_add, neg_add_cancel, zpowGuard_zero]
   rw [← hzpow, C_mul]
   ring
-/-- Multiplicity-free linear independence of Kashiwara--Vergne highest-weight polynomials. -/
+/-- Linear independence of `highestWeightPoly` over any finite set of admissible weight pairs. -/
 theorem highestWeight_linearIndependent {m r s : ℕ} (S : Finset (WeightPair m r s)) (hS : ∀ W ∈ S,
     IsAdmissibleWeight W) : LinearIndependent ℂ (fun W : S => highestWeightPoly W.1 (hS W.1 W.2))
     := by

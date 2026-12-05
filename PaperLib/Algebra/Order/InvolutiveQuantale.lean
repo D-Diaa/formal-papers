@@ -381,17 +381,22 @@ variable {Q R S T : Type*} [SupSet Q] [Mul Q] [Star Q] [SupSet R] [Mul R] [Star 
   [SupSet S] [Mul S] [Star S] [SupSet T] [Mul T] [Star T]
 /-- Underlying `sSupHom` of an `InvolutiveQuantaleHom`. -/
 def tosSupHom (f : InvolutiveQuantaleHom Q R) : sSupHom Q R := f.1
+
 /-- Construct an `InvolutiveQuantaleHom` from a `sSupHom` preserving `*` and `star`. -/
 def mk (f : sSupHom Q R) (hmul : ∀ a b : Q, f (a * b) = f a * f b)
     (hstar : ∀ a : Q, f (star a) = star (f a)) : InvolutiveQuantaleHom Q R := ⟨f, hmul, hstar⟩
+
 /-- `FunLike` instance for `InvolutiveQuantaleHom`. -/
 instance instFunLike : FunLike (InvolutiveQuantaleHom Q R) Q R where
   coe f := f.1
   coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
+
 /-- `sSupHomClass` instance for `InvolutiveQuantaleHom`. -/
 instance instsSupHomClass : sSupHomClass (InvolutiveQuantaleHom Q R) Q R := ⟨fun f ↦ map_sSup f.1⟩
+
 /-- `MulHomClass` instance for `InvolutiveQuantaleHom`. -/
 instance instMulHomClass : MulHomClass (InvolutiveQuantaleHom Q R) Q R := ⟨fun f ↦ f.2.1⟩
+
 /-- `StarHomClass` instance for `InvolutiveQuantaleHom`. -/
 instance instStarHomClass : StarHomClass (InvolutiveQuantaleHom Q R) Q R := ⟨fun f ↦ f.2.2⟩
 
@@ -457,23 +462,29 @@ variable {Q R S T : Type*} [SupSet Q] [MulOneClass Q] [Star Q]
 /-- Underlying `InvolutiveQuantaleHom` of a `UnitalInvolutiveQuantaleHom`. -/
 @[coe] def toInvolutiveQuantaleHom (f : UnitalInvolutiveQuantaleHom Q R) :
     InvolutiveQuantaleHom Q R := f.1
+
 /-- Coercion from `UnitalInvolutiveQuantaleHom` to `InvolutiveQuantaleHom`. -/
 instance instCoe : Coe (UnitalInvolutiveQuantaleHom Q R) (InvolutiveQuantaleHom Q R) :=
   ⟨toInvolutiveQuantaleHom⟩
+
 /-- Construct a `UnitalInvolutiveQuantaleHom` from an `InvolutiveQuantaleHom` preserving `1`. -/
 def mk (f : InvolutiveQuantaleHom Q R) (hone : f 1 = 1) : UnitalInvolutiveQuantaleHom Q R :=
   ⟨f, hone⟩
+
 /-- `FunLike` instance for `UnitalInvolutiveQuantaleHom`. -/
 instance instFunLike : FunLike (UnitalInvolutiveQuantaleHom Q R) Q R where
   coe f := f.1
   coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
+
 /-- `sSupHomClass` instance for `UnitalInvolutiveQuantaleHom`. -/
 instance instsSupHomClass : sSupHomClass (UnitalInvolutiveQuantaleHom Q R) Q R :=
   ⟨fun f ↦ map_sSup f.1⟩
+
 /-- `MonoidHomClass` instance for `UnitalInvolutiveQuantaleHom`. -/
 instance instMonoidHomClass : MonoidHomClass (UnitalInvolutiveQuantaleHom Q R) Q R where
   map_mul f := map_mul f.1
   map_one f := f.2
+
 /-- `StarHomClass` instance for `UnitalInvolutiveQuantaleHom`. -/
 instance instStarHomClass : StarHomClass (UnitalInvolutiveQuantaleHom Q R) Q R :=
   ⟨fun f ↦ map_star f.1⟩
@@ -533,33 +544,47 @@ section NonInvolutiveWitness
 @[ext]
 private structure NonInvolutiveSetNat where
   val : Set ℕ
+
 private instance instLENonInvolutiveSetNat : LE NonInvolutiveSetNat := ⟨fun a b ↦ a.val ≤ b.val⟩
+
 private instance instLTNonInvolutiveSetNat : LT NonInvolutiveSetNat := ⟨fun a b ↦ a.val < b.val⟩
+
 private instance instMaxNonInvolutiveSetNat : Max NonInvolutiveSetNat :=
   ⟨fun a b ↦ ⟨a.val ⊔ b.val⟩⟩
+
 private instance instMinNonInvolutiveSetNat : Min NonInvolutiveSetNat :=
   ⟨fun a b ↦ ⟨a.val ⊓ b.val⟩⟩
+
 private instance instSupSetNonInvolutiveSetNat : SupSet NonInvolutiveSetNat :=
   ⟨fun s ↦ ⟨⨆ a ∈ s, a.val⟩⟩
+
 private instance instInfSetNonInvolutiveSetNat : InfSet NonInvolutiveSetNat :=
   ⟨fun s ↦ ⟨⨅ a ∈ s, a.val⟩⟩
+
 private instance instTopNonInvolutiveSetNat : Top NonInvolutiveSetNat := ⟨⟨⊤⟩⟩
+
 private instance instBotNonInvolutiveSetNat : Bot NonInvolutiveSetNat := ⟨⟨⊥⟩⟩
+
 private instance instCompleteLatticeNonInvolutiveSetNat : CompleteLattice NonInvolutiveSetNat :=
   Function.Injective.completeLattice NonInvolutiveSetNat.val (fun _ _ ↦ NonInvolutiveSetNat.ext)
     (fun {_ _} ↦ Iff.rfl) (fun {_ _} ↦ Iff.rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ ↦ rfl) rfl rfl
+
 @[simp] private lemma NonInvolutiveSetNat.val_sSup (s : Set NonInvolutiveSetNat) :
     (sSup s).val = ⋃ a ∈ s, a.val := rfl
+
 @[simp] private lemma NonInvolutiveSetNat.val_iSup {ι : Sort*} (f : ι → NonInvolutiveSetNat) :
     (⨆ i, f i).val = ⋃ i, (f i).val := by rw [iSup, val_sSup]; ext; simp
+
 private instance instSemigroupNonInvolutiveSetNat : Semigroup NonInvolutiveSetNat where
   mul a b := ⟨{n : ℕ | n = 0 ∧ a.val.Nonempty ∧ b.val.Nonempty}⟩
   mul_assoc _ _ _ := NonInvolutiveSetNat.ext <| Set.ext fun _ ↦
     ⟨fun ⟨hn, ⟨_, _, ha, hb⟩, hc⟩ ↦ ⟨hn, ha, ⟨0, rfl, hb, hc⟩⟩,
       fun ⟨hn, ha, ⟨_, _, hb, hc⟩⟩ ↦ ⟨hn, ⟨0, rfl, ha, hb⟩, hc⟩⟩
+
 @[simp] private lemma NonInvolutiveSetNat.mem_val_mul (a b : NonInvolutiveSetNat) (n : ℕ) :
     n ∈ (a * b).val ↔ n = 0 ∧ a.val.Nonempty ∧ b.val.Nonempty := Iff.rfl
+
 private instance instIsQuantaleNonInvolutiveSetNat : IsQuantale NonInvolutiveSetNat where
   mul_sSup_distrib a s := NonInvolutiveSetNat.ext <| Set.ext fun _ ↦ by
     simp only [NonInvolutiveSetNat.mem_val_mul, NonInvolutiveSetNat.val_sSup,
@@ -574,16 +599,22 @@ private instance instIsQuantaleNonInvolutiveSetNat : IsQuantale NonInvolutiveSet
 
 private def starNatSet (A : Set ℕ) : Set ℕ :=
   {n : ℕ | (A = {1} ∧ (n = 1 ∨ n = 2)) ∨ (A = {1, 2} ∧ n = 1) ∨ (A ≠ {1} ∧ A ≠ {1, 2} ∧ n ∈ A)}
+
 private lemma singleton_one_ne_pair : ({1} : Set ℕ) ≠ {1, 2} :=
   fun h ↦ by simpa using congrArg (2 ∈ ·) h
+
 private lemma starNatSet_one : starNatSet {1} = {1, 2} := by
   ext; simp [starNatSet, singleton_one_ne_pair]
+
 private lemma starNatSet_pair : starNatSet {1, 2} = {1} := by
   ext; simp [starNatSet, singleton_one_ne_pair.symm]
+
 private lemma starNatSet_of_ne {A : Set ℕ} (h1 : A ≠ {1}) (h2 : A ≠ {1, 2}) : starNatSet A = A := by
   ext; simp [starNatSet, h1, h2]
+
 private instance instStarNonInvolutiveSetNat : Star NonInvolutiveSetNat :=
   ⟨fun a ↦ ⟨starNatSet a.val⟩⟩
+
 private instance instStarMulNonInvolutiveSetNat : StarMul NonInvolutiveSetNat where
   star_involutive a := NonInvolutiveSetNat.ext <| by
     change starNatSet (starNatSet a.val) = a.val
@@ -600,6 +631,7 @@ private instance instStarMulNonInvolutiveSetNat : StarMul NonInvolutiveSetNat wh
     change starNatSet (a * b).val = (star b * star a).val
     rw [starNatSet_of_ne (h0 rfl) (h0 (Or.inl rfl))]; ext
     exact and_congr_right' ((and_congr (hne a.val) (hne b.val)).symm.trans and_comm)
+
 /-- **Non-Involutive Quantale Witness.** There exists a nontrivial quantale equipped with a
 `StarMul` involution that is not an involutive quantale. -/
 theorem IsInvolutiveQuantale.exists_isQuantale_and_not_isInvolutiveQuantale :
@@ -729,33 +761,39 @@ namespace IsPartialUnitRel
 variable {b a c : Q}
 /-- `⊥` is a partial unit relative to every `b : Q`. -/
 theorem bot [IsInvolutiveQuantale Q] (b : Q) : IsPartialUnitRel b (⊥ : Q) := by simp
+
 /-- For self-adjoint `b`, `IsPartialUnitRel b` is closed under `star`. -/
 theorem star [IsInvolutiveQuantale Q] (hb : Star.star b = b) (ha : IsPartialUnitRel b a) :
     IsPartialUnitRel b (Star.star a) :=
   isPartialUnitRel_iff_mem_partialUnitsRel.mpr
     (star_mem_partialUnitsRel hb (isPartialUnitRel_iff_mem_partialUnitsRel.mp ha))
+
 /-- `IsPartialUnitRel b` is closed under multiplication. -/
 theorem mul [IsInvolutiveQuantale Q] (ha : IsPartialUnitRel b a) (hc : IsPartialUnitRel b c) :
     IsPartialUnitRel b (a * c) :=
   isPartialUnitRel_iff_mem_partialUnitsRel.mpr
     (mul_mem_partialUnitsRel (isPartialUnitRel_iff_mem_partialUnitsRel.mp ha)
       (isPartialUnitRel_iff_mem_partialUnitsRel.mp hc))
+
 /-- Order restriction of `IsPartialUnitRel b` when `c * b ≤ c` and `b * c ≤ c`. -/
 theorem mono [IsInvolutiveQuantale Q] (hca : c ≤ a) (hcb : c * b ≤ c) (hbc : b * c ≤ c)
     (ha : IsPartialUnitRel b a) : IsPartialUnitRel b c :=
   ⟨(mul_le_mul' (IsInvolutiveQuantale.star_mono hca) hca).trans ha.1,
     (mul_le_mul' hca (IsInvolutiveQuantale.star_mono hca)).trans ha.2.1, hcb, hbc⟩
+
 /-- In a conditionally stably Gelfand quantale, every `a ∈ partialUnitsRel b` satisfies
 `a * star a * a = a`. -/
 theorem mul_star_mul_self [IsCondStablyGelfand Q] (ha : IsPartialUnitRel b a) :
     a * Star.star a * a = a :=
   IsCondStablyGelfand.mul_star_mul_self_eq_self_of_le
     ((mul_assoc a (Star.star a) a).trans_le ((mul_le_mul' le_rfl ha.1).trans ha.2.2.1))
+
 /-- In a conditionally stably Gelfand quantale, every `a ∈ partialUnitsRel b` satisfies
 `star a * a * star a = star a`. -/
 theorem star_mul_self_mul_star [IsCondStablyGelfand Q] (ha : IsPartialUnitRel b a) :
     Star.star a * a * Star.star a = Star.star a := by
   simpa only [star_mul, star_star, mul_assoc] using congrArg Star.star ha.mul_star_mul_self
+
 /-- In a conditionally stably Gelfand quantale, every `a ∈ partialUnitsRel b` satisfies
 `a * b = a`. -/
 theorem mul_right_eq [IsCondStablyGelfand Q] (ha : IsPartialUnitRel b a) : a * b = a :=
@@ -941,6 +979,7 @@ section IntPowersetQuantaleWitnesses
 open scoped Pointwise
 /-- `Set ℤ` under pointwise multiplication and trivial `star` is an involutive quantale. -/
 theorem isInvolutiveQuantale_set_int : IsInvolutiveQuantale (Set ℤ) := inferInstance
+
 /-- `Set ℤ` under pointwise multiplication and trivial `star` is not conditionally stably Gelfand.
 -/
 theorem not_isCondStablyGelfand_set_int : ¬ IsCondStablyGelfand (Set ℤ) := fun hSG ↦ by
@@ -953,16 +992,20 @@ theorem not_isCondStablyGelfand_set_int : ¬ IsCondStablyGelfand (Set ℤ) := fu
   have h4 : (2 * 2) * (k₁ * b * k₃) = 2 := by
     simpa only [mul_comm, mul_left_comm, mul_assoc] using h
   omega
+
 /-- `Set ℤ` under pointwise multiplication and trivial `star` is not stably Gelfand. -/
 theorem not_isStablyGelfandQuantale_set_int : ¬ IsStablyGelfandQuantale (Set ℤ) :=
   fun h ↦ not_isCondStablyGelfand_set_int (@instIsCondStablyGelfandOfIsStablyGelfandQuantale
     (Set ℤ) _ _ _ h)
+
 /-- `{1}` is a quantale projection in `Set ℤ`. -/
 theorem isQuantaleProjection_singleton_one_int : IsQuantaleProjection ({(1 : ℤ)} : Set ℤ) :=
   ⟨Set.star_singleton 1, by simp⟩
+
 /-- `{2}` is not a quantale projection in `Set ℤ`. -/
 theorem not_isQuantaleProjection_singleton_two_int : ¬ IsQuantaleProjection ({(2 : ℤ)} : Set ℤ) :=
   by simp
+
 /-- `{1}` is a partial unit relative to `{1}` in `Set ℤ`. -/
 theorem isPartialUnitRel_singleton_one_int :
     IsPartialUnitRel ({(1 : ℤ)} : Set ℤ) ({(1 : ℤ)} : Set ℤ) := by
@@ -976,14 +1019,17 @@ theorem not_isPartialUnitRel_singleton_two_int :
 /-- `{1}` is a partial unit in `Set ℤ`. -/
 theorem isPartialUnit_singleton_one_int : IsPartialUnit ({(1 : ℤ)} : Set ℤ) := by
   simp [Set.singleton_one]
+
 /-- `{2}` is not a partial unit in `Set ℤ`. -/
 theorem not_isPartialUnit_singleton_two_int : ¬ IsPartialUnit ({(2 : ℤ)} : Set ℤ) := by
   simp [← Set.singleton_one]
+
 /-- `{0}` lies in the two-sided downsegment below `{0, 1}` in `Set ℤ`. -/
 theorem isTwoSidedBelow_singleton_zero_int :
     IsTwoSidedBelow ({(0 : ℤ), 1} : Set ℤ) ({(0 : ℤ)} : Set ℤ) :=
   ⟨by simp, fun _ ⟨a, ha, _, _, h⟩ ↦ h ▸ by simp [Set.mem_singleton_iff.mp ha],
     fun _ ⟨_, _, b, hb, h⟩ ↦ h ▸ by simp [Set.mem_singleton_iff.mp hb]⟩
+
 /-- `{2}` does not lie in the two-sided downsegment below `{1}` in `Set ℤ`. -/
 theorem not_isTwoSidedBelow_singleton_two_int :
     ¬ IsTwoSidedBelow ({(1 : ℤ)} : Set ℤ) ({(2 : ℤ)} : Set ℤ) := by simp

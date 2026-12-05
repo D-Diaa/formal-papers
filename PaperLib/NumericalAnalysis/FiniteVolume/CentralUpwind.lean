@@ -107,8 +107,11 @@ theorem minmod3_comm_right (a b c : ℝ) : minmod3 a b c = minmod3 a c b := by
       simp [hp, hp', hn, hn']
 
 @[simp, grind =] theorem minmod3_self (a : ℝ) : minmod3 a a a = a := by simp [minmod3_def]
+
 @[simp, grind =] theorem minmod3_zero_left (b c : ℝ) : minmod3 0 b c = 0 := by simp [minmod3_def]
+
 @[simp, grind =] theorem minmod3_zero_mid (a c : ℝ) : minmod3 a 0 c = 0 := by simp [minmod3_def]
+
 @[simp, grind =] theorem minmod3_zero_right (a b : ℝ) : minmod3 a b 0 = 0 := by simp [minmod3_def]
 
 /-- Oddness: $\mathrm{minmod3}(-a, -b, -c) = -\mathrm{minmod3}(a, b, c)$. -/
@@ -135,29 +138,37 @@ theorem abs_minmod3_le (a b c : ℝ) : |minmod3 a b c| ≤ min |a| (min |b| |c|)
 /-- Componentwise contraction bounds for `minmod3`. -/
 theorem abs_minmod3_le_left (a b c : ℝ) : |minmod3 a b c| ≤ |a| :=
   (abs_minmod3_le a b c).trans (min_le_left _ _)
+
 theorem abs_minmod3_le_mid (a b c : ℝ) : |minmod3 a b c| ≤ |b| :=
   (abs_minmod3_le a b c).trans ((min_le_right _ _).trans (min_le_left _ _))
+
 theorem abs_minmod3_le_right (a b c : ℝ) : |minmod3 a b c| ≤ |c| :=
   (abs_minmod3_le a b c).trans ((min_le_right _ _).trans (min_le_right _ _))
 
 /-- Sign preservation and one-sided bounds for `minmod3`. -/
 theorem minmod3_nonneg_of_nonneg {a b c : ℝ} (ha : 0 ≤ a) : 0 ≤ minmod3 a b c := by
   rw [minmod3_def]; exact minmod_nonneg_of_nonneg (minmod_nonneg_of_nonneg ha)
+
 theorem minmod3_nonpos_of_nonpos {a b c : ℝ} (ha : a ≤ 0) : minmod3 a b c ≤ 0 := by
   rw [minmod3_def]; exact minmod_nonpos_of_nonpos (minmod_nonpos_of_nonpos ha)
+
 theorem minmod3_le_left_of_nonneg {a b c : ℝ} (ha : 0 ≤ a) : minmod3 a b c ≤ a := by
   rw [minmod3_def]
   exact (minmod_le_left_of_nonneg (minmod_nonneg_of_nonneg ha)).trans (minmod_le_left_of_nonneg ha)
+
 theorem minmod3_le_right_of_nonneg {a b c : ℝ} (hc : 0 ≤ c) : minmod3 a b c ≤ c := by
   rw [minmod3_comm_right, minmod3_comm_left]; exact minmod3_le_left_of_nonneg hc
+
 theorem left_le_minmod3_of_nonpos {a b c : ℝ} (ha : a ≤ 0) : a ≤ minmod3 a b c := by
   rw [minmod3_def]
   exact (minmod_ge_left_of_nonpos ha).trans (minmod_ge_left_of_nonpos (minmod_nonpos_of_nonpos ha))
+
 theorem right_le_minmod3_of_nonpos {a b c : ℝ} (hc : c ≤ 0) : c ≤ minmod3 a b c := by
   rw [minmod3_comm_right, minmod3_comm_left]; exact left_le_minmod3_of_nonpos hc
 
 /-- Concrete witnesses for `minmod3`: active positive selection and sign-mismatch clipping. -/
 theorem minmod3_one_two_three : minmod3 1 2 3 = 1 := by rw [minmod3_eq_ite]; norm_num
+
 theorem minmod3_one_neg_one_two : minmod3 1 (-1) 2 = 0 := by rw [minmod3_eq_ite]; norm_num
 end Minmod3
 /-! ### 2. Generalized $\theta$-Minmod Slope and MUSCL Reconstruction -/
@@ -220,12 +231,15 @@ noncomputable def genMusclRightMinus (θ uL uC uR : ℝ) : ℝ :=
 theorem genMinmodSlope_def (θ dx uL uC uR : ℝ) :
     genMinmodSlope θ dx uL uC uR =
       minmod3 (θ * ((uC - uL) / dx)) ((uR - uL) / (2 * dx)) (θ * ((uR - uC) / dx)) := rfl
+
 theorem genMinmodInterp_def (θ dx uL uC uR xC x : ℝ) :
     genMinmodInterp θ dx uL uC uR xC x =
       uC + genMinmodSlope θ dx uL uC uR * (x - xC) := rfl
+
 theorem genMusclLeftPlus_def (θ uL uC uR : ℝ) :
     genMusclLeftPlus θ uL uC uR =
       uC - (1 / 2 : ℝ) * minmod3 (θ * (uC - uL)) ((uR - uL) / 2) (θ * (uR - uC)) := rfl
+
 theorem genMusclRightMinus_def (θ uL uC uR : ℝ) :
     genMusclRightMinus θ uL uC uR =
       uC + (1 / 2 : ℝ) * minmod3 (θ * (uC - uL)) ((uR - uL) / 2) (θ * (uR - uC)) := rfl
@@ -247,10 +261,12 @@ theorem genMinmodSlope_one_eq_minmodSlope {dx : ℝ} (hdx : 0 < dx) (uL uC uR : 
   apply mul_left_cancel₀ hdx.ne'
   rw [dx_mul_genMinmodSlope hdx, dx_mul_minmodSlope hdx, one_mul, one_mul,
     show (uR - uL) / 2 = ((uC - uL) + (uR - uC)) / 2 by ring, minmod3_mid_avg]
+
 theorem genMusclLeftPlus_one_eq_musclLeftPlus (uL uC uR : ℝ) :
     genMusclLeftPlus 1 uL uC uR = musclLeftPlus uL uC uR := by
   rw [genMusclLeftPlus_def, musclLeftPlus_def, one_mul, one_mul,
     show (uR - uL) / 2 = ((uC - uL) + (uR - uC)) / 2 by ring, minmod3_mid_avg]
+
 theorem genMusclRightMinus_one_eq_musclRightMinus (uL uC uR : ℝ) :
     genMusclRightMinus 1 uL uC uR = musclRightMinus uL uC uR := by
   rw [genMusclRightMinus_def, musclRightMinus_def, one_mul, one_mul,
@@ -267,6 +283,7 @@ theorem genMinmodInterp_cellLeftEdge {dx : ℝ} (hdx : 0 < dx) (θ uL uC uR : �
       -(1 / 2 : ℝ) * (dx * genMinmodSlope θ dx uL uC uR) by ring,
     dx_mul_genMinmodSlope hdx]
   ring
+
 theorem genMinmodInterp_cellRightEdge {dx : ℝ} (hdx : 0 < dx) (θ uL uC uR : ℝ) (j : ℤ) :
     genMinmodInterp θ dx uL uC uR (cellCenter dx j) (cellRightEdge dx j) =
       genMusclRightMinus θ uL uC uR := by
@@ -316,10 +333,13 @@ theorem intervalIntegral_genMinmodInterp_cell {dx : ℝ} (hdx : 0 < dx)
 
 @[simp, grind =] theorem genMinmodSlope_const (θ dx u : ℝ) :
     genMinmodSlope θ dx u u u = 0 := by simp [genMinmodSlope_def]
+
 @[simp, grind =] theorem genMinmodInterp_const (θ dx u xC x : ℝ) :
     genMinmodInterp θ dx u u u xC x = u := by simp [genMinmodInterp_def]
+
 @[simp, grind =] theorem genMusclLeftPlus_const (θ u : ℝ) :
     genMusclLeftPlus θ u u u = u := by simp [genMusclLeftPlus_def]
+
 @[simp, grind =] theorem genMusclRightMinus_const (θ u : ℝ) :
     genMusclRightMinus θ u u u = u := by simp [genMusclRightMinus_def]
 
@@ -330,13 +350,16 @@ theorem genMinmodSlope_affine {θ dx : ℝ} (hθ : 1 ≤ θ) (hdx : 0 < dx) (a s
   rw [dx_mul_genMinmodSlope hdx, show a - (a - s * dx) = s * dx by ring,
     show (a + s * dx - (a - s * dx)) / 2 = s * dx by ring,
     show a + s * dx - a = s * dx by ring, minmod3_mul_self_mul hθ, mul_comm]
+
 theorem genMinmodInterp_affine {θ dx : ℝ} (hθ : 1 ≤ θ) (hdx : 0 < dx) (a s xC x : ℝ) :
     genMinmodInterp θ dx (a - s * dx) a (a + s * dx) xC x = a + s * (x - xC) := by
   rw [genMinmodInterp_def, genMinmodSlope_affine hθ hdx]
+
 theorem genMusclLeftPlus_affine {θ : ℝ} (hθ : 1 ≤ θ) (a s : ℝ) :
     genMusclLeftPlus θ (a - s) a (a + s) = a - (1 / 2 : ℝ) * s := by
   rw [genMusclLeftPlus_def, show a - (a - s) = s by ring,
     show (a + s - (a - s)) / 2 = s by ring, show a + s - a = s by ring, minmod3_mul_self_mul hθ]
+
 theorem genMusclRightMinus_affine {θ : ℝ} (hθ : 1 ≤ θ) (a s : ℝ) :
     genMusclRightMinus θ (a - s) a (a + s) = a + (1 / 2 : ℝ) * s := by
   rw [genMusclRightMinus_def, show a - (a - s) = s by ring,
@@ -348,9 +371,11 @@ theorem genMinmodSlope_eq_zero_of_extremum {θ : ℝ} (hθ : 0 ≤ θ) (dx : ℝ
     (hext : (uC - uL) * (uR - uC) ≤ 0) : genMinmodSlope θ dx uL uC uR = 0 := by
   rw [genMinmodSlope_def]; apply minmod3_eq_zero_of_mul_nonpos hθ
   rw [div_mul_div_comm, ← sq]; exact div_nonpos_of_nonpos_of_nonneg hext (sq_nonneg dx)
+
 theorem genMusclLeftPlus_eq_of_extremum {θ : ℝ} (hθ : 0 ≤ θ) {uL uC uR : ℝ}
     (hext : (uC - uL) * (uR - uC) ≤ 0) : genMusclLeftPlus θ uL uC uR = uC := by
   rw [genMusclLeftPlus_def, minmod3_eq_zero_of_mul_nonpos hθ hext, mul_zero, sub_zero]
+
 theorem genMusclRightMinus_eq_of_extremum {θ : ℝ} (hθ : 0 ≤ θ) {uL uC uR : ℝ}
     (hext : (uC - uL) * (uR - uC) ≤ 0) : genMusclRightMinus θ uL uC uR = uC := by
   rw [genMusclRightMinus_def, minmod3_eq_zero_of_mul_nonpos hθ hext, mul_zero, add_zero]
@@ -400,6 +425,7 @@ $0 \le \theta \le 2$. -/
 theorem genMusclLeftPlus_nonneg {θ uL uC : ℝ} (hθ0 : 0 ≤ θ) (hθ2 : θ ≤ 2)
     (huL : 0 ≤ uL) (huC : 0 ≤ uC) (uR : ℝ) : 0 ≤ genMusclLeftPlus θ uL uC uR :=
   le_trans (le_min huL huC) (genMusclLeftPlus_mem_Icc hθ0 hθ2 uL uC uR).1
+
 theorem genMusclRightMinus_nonneg {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ2 : θ ≤ 2) (uL : ℝ)
     {uC uR : ℝ} (huC : 0 ≤ uC) (huR : 0 ≤ uR) : 0 ≤ genMusclRightMinus θ uL uC uR :=
   le_trans (le_min huC huR) (genMusclRightMinus_mem_Icc hθ0 hθ2 uL uC uR).1
@@ -435,12 +461,16 @@ noncomputable def piMinmod {m : ℕ} (a b : Fin m → ℝ) : Fin m → ℝ :=
 
 theorem piMinmod_def {m : ℕ} (a b : Fin m → ℝ) :
     piMinmod a b = fun k ↦ minmod (a k) (b k) := rfl
+
 @[simp, grind =] theorem piMinmod_apply {m : ℕ} (a b : Fin m → ℝ) (k : Fin m) :
     piMinmod a b k = minmod (a k) (b k) := rfl
+
 @[simp, grind =] theorem piMinmod_self {m : ℕ} (a : Fin m → ℝ) :
     piMinmod a a = a := by ext k; simp
+
 @[simp, grind =] theorem piMinmod_zero_left {m : ℕ} (b : Fin m → ℝ) :
     piMinmod 0 b = 0 := by ext k; simp
+
 @[simp, grind =] theorem piMinmod_zero_right {m : ℕ} (a : Fin m → ℝ) :
     piMinmod a 0 = 0 := by ext k; simp
 
@@ -450,9 +480,11 @@ noncomputable def piGenMinmodSlope {m : ℕ} (θ dx : ℝ) (uL uC uR : Fin m →
 
 theorem piGenMinmodSlope_def {m : ℕ} (θ dx : ℝ) (uL uC uR : Fin m → ℝ) :
     piGenMinmodSlope θ dx uL uC uR = fun k ↦ genMinmodSlope θ dx (uL k) (uC k) (uR k) := rfl
+
 @[simp, grind =] theorem piGenMinmodSlope_apply {m : ℕ} (θ dx : ℝ)
     (uL uC uR : Fin m → ℝ) (k : Fin m) :
     piGenMinmodSlope θ dx uL uC uR k = genMinmodSlope θ dx (uL k) (uC k) (uR k) := rfl
+
 @[simp, grind =] theorem piGenMinmodSlope_const {m : ℕ} (θ dx : ℝ) (u : Fin m → ℝ) :
     piGenMinmodSlope θ dx u u u = 0 := by ext k; simp
 
@@ -462,9 +494,11 @@ noncomputable def piGenMusclLeftPlus {m : ℕ} (θ : ℝ) (uL uC uR : Fin m → 
 
 theorem piGenMusclLeftPlus_def {m : ℕ} (θ : ℝ) (uL uC uR : Fin m → ℝ) :
     piGenMusclLeftPlus θ uL uC uR = fun k ↦ genMusclLeftPlus θ (uL k) (uC k) (uR k) := rfl
+
 @[simp, grind =] theorem piGenMusclLeftPlus_apply {m : ℕ} (θ : ℝ)
     (uL uC uR : Fin m → ℝ) (k : Fin m) :
     piGenMusclLeftPlus θ uL uC uR k = genMusclLeftPlus θ (uL k) (uC k) (uR k) := rfl
+
 @[simp, grind =] theorem piGenMusclLeftPlus_const {m : ℕ} (θ : ℝ) (u : Fin m → ℝ) :
     piGenMusclLeftPlus θ u u u = u := by ext k; simp
 
@@ -474,9 +508,11 @@ noncomputable def piGenMusclRightMinus {m : ℕ} (θ : ℝ) (uL uC uR : Fin m �
 
 theorem piGenMusclRightMinus_def {m : ℕ} (θ : ℝ) (uL uC uR : Fin m → ℝ) :
     piGenMusclRightMinus θ uL uC uR = fun k ↦ genMusclRightMinus θ (uL k) (uC k) (uR k) := rfl
+
 @[simp, grind =] theorem piGenMusclRightMinus_apply {m : ℕ} (θ : ℝ)
     (uL uC uR : Fin m → ℝ) (k : Fin m) :
     piGenMusclRightMinus θ uL uC uR k = genMusclRightMinus θ (uL k) (uC k) (uR k) := rfl
+
 @[simp, grind =] theorem piGenMusclRightMinus_const {m : ℕ} (θ : ℝ) (u : Fin m → ℝ) :
     piGenMusclRightMinus θ u u u = u := by ext k; simp
 
@@ -491,6 +527,7 @@ theorem charMusclLeftPlus_def {m : ℕ} (R Rinv : Matrix (Fin m) (Fin m) ℝ)
     (θ : ℝ) (uL uC uR : Fin m → ℝ) :
     charMusclLeftPlus R Rinv θ uL uC uR =
       R *ᵥ piGenMusclLeftPlus θ (Rinv *ᵥ uL) (Rinv *ᵥ uC) (Rinv *ᵥ uR) := rfl
+
 @[simp, grind =] theorem charMusclLeftPlus_apply {m : ℕ} (R Rinv : Matrix (Fin m) (Fin m) ℝ)
     (θ : ℝ) (uL uC uR : Fin m → ℝ) (k : Fin m) :
     charMusclLeftPlus R Rinv θ uL uC uR k =
@@ -507,6 +544,7 @@ theorem charMusclRightMinus_def {m : ℕ} (R Rinv : Matrix (Fin m) (Fin m) ℝ)
     (θ : ℝ) (uL uC uR : Fin m → ℝ) :
     charMusclRightMinus R Rinv θ uL uC uR =
       R *ᵥ piGenMusclRightMinus θ (Rinv *ᵥ uL) (Rinv *ᵥ uC) (Rinv *ᵥ uR) := rfl
+
 @[simp, grind =] theorem charMusclRightMinus_apply {m : ℕ} (R Rinv : Matrix (Fin m) (Fin m) ℝ)
     (θ : ℝ) (uL uC uR : Fin m → ℝ) (k : Fin m) :
     charMusclRightMinus R Rinv θ uL uC uR k =
@@ -595,6 +633,7 @@ theorem cuAntiDiffusion_def {m : ℕ} (aMinus aPlus : ℝ)
     cuAntiDiffusion aMinus aPlus uMinus uPlus fMinus fPlus =
       piMinmod (uPlus - hllState aMinus aPlus uMinus uPlus fMinus fPlus)
         (hllState aMinus aPlus uMinus uPlus fMinus fPlus - uMinus) := rfl
+
 @[simp, grind =] theorem cuAntiDiffusion_apply {m : ℕ} (aMinus aPlus : ℝ)
     (uMinus uPlus fMinus fPlus : Fin m → ℝ) (k : Fin m) :
     cuAntiDiffusion aMinus aPlus uMinus uPlus fMinus fPlus k =
@@ -616,6 +655,7 @@ theorem cuFlux_def {m : ℕ} (aMinus aPlus : ℝ)
       (aPlus / (aPlus - aMinus)) • fMinus - (aMinus / (aPlus - aMinus)) • fPlus +
         ((aPlus * aMinus) / (aPlus - aMinus)) •
           (uPlus - uMinus - cuAntiDiffusion aMinus aPlus uMinus uPlus fMinus fPlus) := rfl
+
 @[simp, grind =] theorem cuFlux_apply {m : ℕ} (aMinus aPlus : ℝ)
     (uMinus uPlus fMinus fPlus : Fin m → ℝ) (k : Fin m) :
     cuFlux aMinus aPlus uMinus uPlus fMinus fPlus k =
@@ -631,6 +671,7 @@ noncomputable def cuSemiDiscreteRhs {m : ℕ} (dx : ℝ)
 
 theorem cuSemiDiscreteRhs_def {m : ℕ} (dx : ℝ) (flux : ℤ → Fin m → ℝ) (j : ℤ) :
     cuSemiDiscreteRhs dx flux j = -(1 / dx) • (flux j - flux (j - 1)) := rfl
+
 @[simp, grind =] theorem cuSemiDiscreteRhs_apply {m : ℕ} (dx : ℝ)
     (flux : ℤ → Fin m → ℝ) (j : ℤ) (k : Fin m) :
     cuSemiDiscreteRhs dx flux j k = -(1 / dx) * (flux j k - flux (j - 1) k) := rfl
@@ -665,6 +706,7 @@ theorem cuFlux_zero_left {m : ℕ} {aPlus : ℝ} (haPlus : aPlus ≠ 0)
     cuFlux 0 aPlus uMinus uPlus fMinus fPlus = fMinus := by
   rw [cuFlux_eq_hllStarFlux_sub haPlus.symm, hllStarFlux_zero_left haPlus, mul_zero, zero_div,
     zero_smul, sub_zero]
+
 theorem cuFlux_zero_right {m : ℕ} {aMinus : ℝ} (haMinus : aMinus ≠ 0)
     (uMinus uPlus fMinus fPlus : Fin m → ℝ) :
     cuFlux aMinus 0 uMinus uPlus fMinus fPlus = fPlus := by

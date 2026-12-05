@@ -59,6 +59,7 @@ lemma isChainGraph_def (G : SimpleGraph V) :
 /-- Every chain graph is `2K₂`-free. -/
 theorem IsChainGraph.isEmpty_twoK2Graph_embedding (h : G.IsChainGraph) :
     IsEmpty (twoK2Graph ↪g G) := h.1
+
 /-- Every chain graph is `{C₃, C₅}`-free. -/
 theorem IsChainGraph.isC3C5Free (h : G.IsChainGraph) : G.IsC3C5Free := h.2
 
@@ -88,15 +89,19 @@ lemma isNestedBipartition_def (G : SimpleGraph V) (U W : Set V) :
 /-- A nested bipartition `(U, W)` is a bipartition of `G`. -/
 theorem IsNestedBipartition.isBipartiteWith {U W : Set V} (h : G.IsNestedBipartition U W) :
     G.IsBipartiteWith U W := h.1
+
 /-- The parts `U` and `W` of a nested bipartition are disjoint. -/
 theorem IsNestedBipartition.disjoint {U W : Set V} (h : G.IsNestedBipartition U W) :
     Disjoint U W := h.1.disjoint
+
 /-- The parts `U` and `W` of a nested bipartition cover `Set.univ`. -/
 theorem IsNestedBipartition.union_eq_univ {U W : Set V} (h : G.IsNestedBipartition U W) :
     U ∪ W = Set.univ := h.2.1
+
 /-- Swapping `(U, W) ↦ (W, U)` preserves `SimpleGraph.IsNestedBipartition`. -/
 theorem IsNestedBipartition.symm {U W : Set V} (h : G.IsNestedBipartition U W) :
     G.IsNestedBipartition W U := ⟨h.1.symm, Set.union_comm U W ▸ h.2.1, h.2.2.2, h.2.2.1⟩
+
 theorem isNestedBipartition_comm {U W : Set V} :
     G.IsNestedBipartition U W ↔ G.IsNestedBipartition W U := ⟨.symm, .symm⟩
 
@@ -114,9 +119,11 @@ theorem isNestedBipartition_of_left {U W : Set V} (hbip : G.IsBipartiteWith U W)
 /-- Pulling back along an induced graph embedding `f : G ↪g H` preserves `IsChainGraph`. -/
 theorem IsChainGraph.of_embedding (h : H.IsChainGraph) (f : G ↪g H) : G.IsChainGraph :=
   ⟨⟨fun e ↦ h.1.false (f.comp e)⟩, h.2.of_embedding f⟩
+
 /-- Graph isomorphisms preserve and reflect `IsChainGraph`. -/
 theorem Iso.isChainGraph_iff (e : G ≃g H) : G.IsChainGraph ↔ H.IsChainGraph :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 /-- Every induced subgraph `G.induce S` of a chain graph `G` is a chain graph. -/
 theorem IsChainGraph.induce (h : G.IsChainGraph) (S : Set V) : (G.induce S).IsChainGraph :=
   h.of_embedding (Embedding.induce S)
@@ -141,9 +148,11 @@ private noncomputable def liftEmbeddingSumBot {I : Type*} {α : Type} {P : Simpl
     ⟨⟨fun f ↦ h.1.false (liftEmbeddingSumBot (by decide) f)⟩,
       fun ⟨f⟩ ↦ h.2.1 ⟨liftEmbeddingSumBot (by decide) f⟩,
       fun ⟨f⟩ ↦ h.2.2 ⟨liftEmbeddingSumBot (by decide) f⟩⟩⟩
+
 @[simp] theorem isChainGraph_bot_sum_iff (I : Type*) :
     ((⊥ : SimpleGraph I) ⊕g G).IsChainGraph ↔ G.IsChainGraph :=
   Iso.sumComm.isChainGraph_iff.trans (isChainGraph_sum_bot_iff I)
+
 /-- The edgeless graph `⊥` on any vertex type is a chain graph. -/
 @[simp] theorem isChainGraph_bot : (⊥ : SimpleGraph V).IsChainGraph :=
   ⟨⟨fun f ↦ f.map_adj_iff.mpr (by decide : twoK2Graph.Adj (.inl 0) (.inl 1))⟩, isC3C5Free_bot⟩
@@ -321,9 +330,11 @@ theorem tfae_isChainGraph (G : SimpleGraph V) :
 /-- A simple graph is a chain graph iff it is bipartite and `2K₂`-free. -/
 theorem isChainGraph_iff_isBipartite_and_isEmpty_twoK2Graph :
     G.IsChainGraph ↔ G.IsBipartite ∧ IsEmpty (twoK2Graph ↪g G) := (tfae_isChainGraph G).out 1 2
+
 /-- A simple graph is a chain graph iff it admits a nested bipartition `(U, W)`. -/
 theorem isChainGraph_iff_exists_isNestedBipartition :
     G.IsChainGraph ↔ ∃ U W : Set V, G.IsNestedBipartition U W := (tfae_isChainGraph G).out 1 3
+
 /-- A simple graph is a chain graph iff it is bipartite and `cycleGraph 4` avoids `Gᶜ`. -/
 theorem isChainGraph_iff_isBipartite_and_isEmpty_cycleGraph_four_compl :
     G.IsChainGraph ↔ G.IsBipartite ∧ IsEmpty (cycleGraph 4 ↪g Gᶜ) := (tfae_isChainGraph G).out 1 4
@@ -416,11 +427,14 @@ lemma doubleNestedGraph_def {h : ℕ} (s t : Fin h → ℕ) :
 @[simp, grind =] theorem doubleNestedGraph_adj_inl_inr {h : ℕ} {s t : Fin h → ℕ}
     {u : Σ i : Fin h, Fin (s i)} {w : Σ j : Fin h, Fin (t j)} :
     (doubleNestedGraph s t).Adj (.inl u) (.inr w) ↔ u.1.val + w.1.val < h := Iff.rfl
+
 @[simp, grind =] theorem doubleNestedGraph_adj_inr_inl {h : ℕ} {s t : Fin h → ℕ}
     {w : Σ j : Fin h, Fin (t j)} {u : Σ i : Fin h, Fin (s i)} :
     (doubleNestedGraph s t).Adj (.inr w) (.inl u) ↔ u.1.val + w.1.val < h := Iff.rfl
+
 @[simp] theorem not_doubleNestedGraph_adj_inl_inl {h : ℕ} {s t : Fin h → ℕ}
     (u₁ u₂ : Σ i : Fin h, Fin (s i)) : ¬ (doubleNestedGraph s t).Adj (.inl u₁) (.inl u₂) := id
+
 @[simp] theorem not_doubleNestedGraph_adj_inr_inr {h : ℕ} {s t : Fin h → ℕ}
     (w₁ w₂ : Σ j : Fin h, Fin (t j)) : ¬ (doubleNestedGraph s t).Adj (.inr w₁) (.inr w₂) := id
 
@@ -438,8 +452,10 @@ def doubleNestedGraphCommIso {h : ℕ} (s t : Fin h → ℕ) :
 
 @[simp] theorem doubleNestedGraphCommIso_apply_inl {h : ℕ} (s t : Fin h → ℕ)
     (u : Σ i : Fin h, Fin (s i)) : doubleNestedGraphCommIso s t (.inl u) = .inr u := rfl
+
 @[simp] theorem doubleNestedGraphCommIso_apply_inr {h : ℕ} (s t : Fin h → ℕ)
     (w : Σ j : Fin h, Fin (t j)) : doubleNestedGraphCommIso s t (.inr w) = .inl w := rfl
+
 @[simp] theorem doubleNestedGraphCommIso_symm {h : ℕ} (s t : Fin h → ℕ) :
     (doubleNestedGraphCommIso s t).symm = doubleNestedGraphCommIso t s := by ext (_ | _) <;> rfl
 
@@ -475,6 +491,7 @@ theorem isNestedBipartition_doubleNestedGraph {h : ℕ} (s t : Fin h → ℕ) :
 theorem isChainGraph_doubleNestedGraph {h : ℕ} (s t : Fin h → ℕ) :
     (doubleNestedGraph s t).IsChainGraph :=
   isChainGraph_iff_exists_isNestedBipartition.mpr ⟨_, _, isNestedBipartition_doubleNestedGraph s t⟩
+
 /-- Every double nested graph `doubleNestedGraph s t` is bipartite. -/
 theorem isBipartite_doubleNestedGraph {h : ℕ} (s t : Fin h → ℕ) :
     (doubleNestedGraph s t).IsBipartite :=
@@ -1013,10 +1030,13 @@ def doubleNestedGraphOneIsoCompleteBipartite (s₀ t₀ : ℕ) :
 
 @[simp] theorem doubleNestedGraphOneIsoCompleteBipartite_apply_inl (s₀ t₀ : ℕ) (a : Fin s₀) :
     doubleNestedGraphOneIsoCompleteBipartite s₀ t₀ (.inl ⟨0, a⟩) = .inl a := rfl
+
 @[simp] theorem doubleNestedGraphOneIsoCompleteBipartite_apply_inr (s₀ t₀ : ℕ) (b : Fin t₀) :
     doubleNestedGraphOneIsoCompleteBipartite s₀ t₀ (.inr ⟨0, b⟩) = .inr b := rfl
+
 @[simp] theorem doubleNestedGraphOneIsoCompleteBipartite_symm_apply_inl (s₀ t₀ : ℕ) (a : Fin s₀) :
     (doubleNestedGraphOneIsoCompleteBipartite s₀ t₀).symm (.inl a) = .inl ⟨0, a⟩ := rfl
+
 @[simp] theorem doubleNestedGraphOneIsoCompleteBipartite_symm_apply_inr (s₀ t₀ : ℕ) (b : Fin t₀) :
     (doubleNestedGraphOneIsoCompleteBipartite s₀ t₀).symm (.inr b) = .inr ⟨0, b⟩ := rfl
 
@@ -1042,18 +1062,25 @@ def doubleStarIsoDoubleNestedGraph (m n : ℕ) :
 
 @[simp] theorem doubleStarIsoDoubleNestedGraph_apply_inl_none (m n : ℕ) :
     doubleStarIsoDoubleNestedGraph m n (.inl none) = .inr ⟨0, ⟨0, Nat.zero_lt_one⟩⟩ := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_apply_inl_some (m n : ℕ) (i : Fin m) :
     doubleStarIsoDoubleNestedGraph m n (.inl (some i)) = .inl ⟨1, (i : Fin (![1, m] 1))⟩ := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_apply_inr_none (m n : ℕ) :
     doubleStarIsoDoubleNestedGraph m n (.inr none) = .inl ⟨0, ⟨0, Nat.zero_lt_one⟩⟩ := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_apply_inr_some (m n : ℕ) (j : Fin n) :
     doubleStarIsoDoubleNestedGraph m n (.inr (some j)) = .inr ⟨1, (j : Fin (![1, n] 1))⟩ := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_symm_apply_inl_zero (m n : ℕ) (a : Fin (![1, m] 0)) :
     (doubleStarIsoDoubleNestedGraph m n).symm (.inl ⟨0, a⟩) = .inr none := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_symm_apply_inl_one (m n : ℕ) (i : Fin (![1, m] 1)) :
     (doubleStarIsoDoubleNestedGraph m n).symm (.inl ⟨1, i⟩) = .inl (some i) := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_symm_apply_inr_zero (m n : ℕ) (b : Fin (![1, n] 0)) :
     (doubleStarIsoDoubleNestedGraph m n).symm (.inr ⟨0, b⟩) = .inl none := rfl
+
 @[simp] theorem doubleStarIsoDoubleNestedGraph_symm_apply_inr_one (m n : ℕ) (j : Fin (![1, n] 1)) :
     (doubleStarIsoDoubleNestedGraph m n).symm (.inr ⟨1, j⟩) = .inr (some j) := rfl
 
@@ -1134,11 +1161,14 @@ theorem nonempty_iso_doubleStar_doubleNestedGraph_two_iff {m n s₁ s₂ t₁ t�
 /-- Positive witness: `doubleStar 1 1` (the `4`-vertex path `P₄`) is a chain graph. -/
 theorem isChainGraph_doubleStar_one_one : (doubleStar 1 1).IsChainGraph :=
   isChainGraph_doubleStar 1 1
+
 /-- Negative witness (`2K₂`): `twoK2Graph` is not a chain graph. -/
 theorem not_isChainGraph_twoK2Graph : ¬ twoK2Graph.IsChainGraph := fun h ↦ h.1.false Embedding.refl
+
 /-- Negative witness (`K₃`): the triangle `⊤ : SimpleGraph (Fin 3)` is not a chain graph. -/
 theorem not_isChainGraph_top_fin_three : ¬ (⊤ : SimpleGraph (Fin 3)).IsChainGraph :=
   fun h ↦ not_isC3C5Free_completeGraph_of_three_le le_rfl h.isC3C5Free
+
 /-- Negative witness (`C₅`): the `5`-cycle `cycleGraph 5` is not a chain graph. -/
 theorem not_isChainGraph_cycleGraph_five : ¬ (cycleGraph 5).IsChainGraph :=
   fun h ↦ not_isC3C5Free_cycleGraph_five h.isC3C5Free

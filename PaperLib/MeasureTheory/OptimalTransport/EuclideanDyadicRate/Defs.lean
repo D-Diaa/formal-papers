@@ -38,26 +38,33 @@ section RateSchedule
 def euclideanWassersteinRate (d n : ℕ) : ℝ :=
   if n = 0 ∨ d = 0 then 0 else if d = 1 then (n : ℝ) ^ (-(1 / 2 : ℝ))
   else if d = 2 then Real.log ((n : ℝ) + 2) / Real.sqrt n else (n : ℝ) ^ (-(1 / (d : ℝ)))
+
 /-- Definitional equation for `MeasureTheory.euclideanWassersteinRate`. -/
 theorem euclideanWassersteinRate_def (d n : ℕ) : euclideanWassersteinRate d n =
     if n = 0 ∨ d = 0 then 0 else if d = 1 then (n : ℝ) ^ (-(1 / 2 : ℝ))
     else if d = 2 then Real.log ((n : ℝ) + 2) / Real.sqrt n
     else (n : ℝ) ^ (-(1 / (d : ℝ))) := by rfl
+
 @[simp] theorem euclideanWassersteinRate_zero_left (n : ℕ) :
     euclideanWassersteinRate 0 n = 0 := by simp [euclideanWassersteinRate_def]
+
 @[simp] theorem euclideanWassersteinRate_zero_right (d : ℕ) :
     euclideanWassersteinRate d 0 = 0 := by simp [euclideanWassersteinRate_def]
+
 @[simp] theorem euclideanWassersteinRate_one {n : ℕ} (hn : n ≠ 0) :
     euclideanWassersteinRate 1 n = (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
   simp [euclideanWassersteinRate_def, hn]
+
 @[simp] theorem euclideanWassersteinRate_two {n : ℕ} (hn : n ≠ 0) :
     euclideanWassersteinRate 2 n = Real.log ((n : ℝ) + 2) / Real.sqrt n := by
   simp [euclideanWassersteinRate_def, hn]
+
 /-- Formula for `MeasureTheory.euclideanWassersteinRate d n` when `3 ≤ d` and `n ≠ 0`. -/
 theorem euclideanWassersteinRate_of_three_le {d n : ℕ} (hd : 3 ≤ d) (hn : n ≠ 0) :
     euclideanWassersteinRate d n = (n : ℝ) ^ (-(1 / (d : ℝ))) := by
   rw [euclideanWassersteinRate_def, ite_eq_right (by omega), ite_eq_right (by omega),
     ite_eq_right (by omega)]
+
 /-- `MeasureTheory.euclideanWassersteinRate d n` is nonnegative for all `d, n : ℕ`. -/
 theorem euclideanWassersteinRate_nonneg (d n : ℕ) : 0 ≤ euclideanWassersteinRate d n := by
   rw [euclideanWassersteinRate_def]; split_ifs
@@ -66,6 +73,7 @@ theorem euclideanWassersteinRate_nonneg (d n : ℕ) : 0 ≤ euclideanWasserstein
   · exact div_nonneg (Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) n]))
       (Real.sqrt_nonneg _)
   · positivity
+
 /-- For `1 ≤ d` and `1 ≤ n`, `MeasureTheory.euclideanWassersteinRate d n` is strictly positive. -/
 theorem euclideanWassersteinRate_pos {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) :
     0 < euclideanWassersteinRate d n := by
@@ -75,8 +83,10 @@ theorem euclideanWassersteinRate_pos {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) :
   · exact div_pos (Real.log_pos (by linarith [show (1 : ℝ) ≤ n by exact_mod_cast hn]))
       (Real.sqrt_pos.2 hn_pos)
   · exact Real.rpow_pos_of_pos hn_pos _
+
 private lemma one_lt_log_three : (1 : ℝ) < Real.log 3 := by
   rw [← Real.log_exp 1]; exact Real.log_lt_log (Real.exp_pos 1) Real.exp_one_lt_three
+
 /-- The Euclidean empirical rate schedule dominates `(Real.sqrt n)⁻¹` for `1 ≤ d` and `1 ≤ n`. -/
 theorem inv_sqrt_le_euclideanWassersteinRate {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) :
     (Real.sqrt n)⁻¹ ≤ euclideanWassersteinRate d n := by
@@ -95,6 +105,7 @@ theorem inv_sqrt_le_euclideanWassersteinRate {d n : ℕ} (hd : 1 ≤ d) (hn : 1 
     refine Real.rpow_le_rpow_of_exponent_le hn1 ?_
     linarith [div_le_div_of_nonneg_left zero_le_one (by norm_num : (0 : ℝ) < 2)
       (by exact_mod_cast (by omega : 2 ≤ d) : (2 : ℝ) ≤ d)]
+
 /-- For every fixed dimension `d : ℕ`, `euclideanWassersteinRate d n → 0` as `n → ∞`. -/
 theorem tendsto_euclideanWassersteinRate_zero (d : ℕ) :
     Tendsto (fun n : ℕ ↦ euclideanWassersteinRate d n) atTop (𝓝 0) := by
@@ -138,31 +149,39 @@ section DyadicShells
 /-- `MeasureTheory.closedBox (n := d) R` is closed. -/
 theorem isClosed_closedBox (d : ℕ) (R : ℝ) : IsClosed (closedBox (n := d) R) :=
   (isCompact_closedBox R).isClosed
+
 /-- `MeasureTheory.closedBox (n := d) R` is Borel measurable. -/
 theorem measurableSet_closedBox (d : ℕ) (R : ℝ) : MeasurableSet (closedBox (n := d) R) :=
   (isCompact_closedBox R).measurableSet
+
 /-- Monotonicity of `MeasureTheory.closedBox (n := d) R` in `R`. -/
 theorem closedBox_mono (d : ℕ) {R₁ R₂ : ℝ} (hR : R₁ ≤ R₂) :
     closedBox (n := d) R₁ ⊆ closedBox (n := d) R₂ :=
   fun _ hx j ↦ (hx j).trans hR
+
 /-- Dyadic $\ell_\infty$-shell `B_m` around the origin in `EuclideanSpace ℝ (Fin d)`. -/
 def dyadicBoxShell (d m : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   if m = 0 then closedBox (n := d) 1
   else closedBox (n := d) ((2 : ℝ) ^ m) \ closedBox (n := d) ((2 : ℝ) ^ (m - 1))
+
 @[simp] theorem dyadicBoxShell_zero (d : ℕ) : dyadicBoxShell d 0 = closedBox (n := d) 1 := by
   rw [dyadicBoxShell]; simp
+
 @[simp] theorem dyadicBoxShell_succ (d m : ℕ) :
     dyadicBoxShell d (m + 1) =
       closedBox (n := d) ((2 : ℝ) ^ (m + 1)) \ closedBox (n := d) ((2 : ℝ) ^ m) := by
   rw [dyadicBoxShell]; simp
+
 /-- Every dyadic shell `MeasureTheory.dyadicBoxShell d m` is Borel measurable. -/
 theorem measurableSet_dyadicBoxShell (d m : ℕ) : MeasurableSet (dyadicBoxShell d m) := by
   cases m <;> [exact measurableSet_closedBox d 1;
     exact (measurableSet_closedBox d _).diff (measurableSet_closedBox d _)]
+
 /-- Every `MeasureTheory.dyadicBoxShell d m` is contained in `closedBox (n := d) (2 ^ m)`. -/
 theorem dyadicBoxShell_subset_closedBox (d m : ℕ) :
     dyadicBoxShell d m ⊆ closedBox (n := d) ((2 : ℝ) ^ m) := by
   cases m <;> [simp [dyadicBoxShell_zero]; exact sdiff_subset]
+
 /-- The dyadic shells `MeasureTheory.dyadicBoxShell d m` are pairwise disjoint. -/
 theorem pairwise_disjoint_dyadicBoxShell (d : ℕ) : Pairwise (Disjoint on dyadicBoxShell d) := by
   intro m₁ m₂ hne; wlog hlt : m₁ < m₂ generalizing m₁ m₂
@@ -171,6 +190,7 @@ theorem pairwise_disjoint_dyadicBoxShell (d : ℕ) : Pairwise (Disjoint on dyadi
   dsimp only [onFun]; rw [show k.succ = k + 1 from rfl, dyadicBoxShell_succ]
   exact disjoint_sdiff_self_right.mono_left ((dyadicBoxShell_subset_closedBox d m₁).trans
     (closedBox_mono d (pow_le_pow_right₀ (by norm_num) (by omega : m₁ ≤ k))))
+
 /-- The dyadic shells `MeasureTheory.dyadicBoxShell d m` cover `EuclideanSpace ℝ (Fin d)`. -/
 theorem iUnion_dyadicBoxShell (d : ℕ) : (⋃ m : ℕ, dyadicBoxShell d m) = Set.univ := by
   classical
@@ -184,10 +204,12 @@ theorem iUnion_dyadicBoxShell (d : ℕ) : (⋃ m : ℕ, dyadicBoxShell d m) = Se
   cases hm_eq : m₀ with
   | zero => exact ⟨0, by simpa [dyadicBoxShell_zero, hm_eq] using hm₀⟩
   | succ k => exact ⟨k + 1, by simpa [hm_eq] using hm₀, Nat.find_min hex (by omega)⟩
+
 /-- On `MeasureTheory.dyadicBoxShell d m`, `‖x‖ ≤ Real.sqrt d * 2 ^ m`. -/
 theorem norm_le_of_mem_dyadicBoxShell {d m : ℕ} {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ dyadicBoxShell d m) : ‖x‖ ≤ Real.sqrt d * (2 : ℝ) ^ m :=
   norm_le_of_mem_closedBox (pow_nonneg (by norm_num) m) (dyadicBoxShell_subset_closedBox d m hx)
+
 /-- On `MeasureTheory.dyadicBoxShell d (m + 1)`, `(2 : ℝ) ^ m < ‖x‖`. -/
 theorem pow_lt_norm_of_mem_dyadicBoxShell_succ {d m : ℕ} {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ dyadicBoxShell d (m + 1)) : (2 : ℝ) ^ m < ‖x‖ := by
@@ -195,20 +217,24 @@ theorem pow_lt_norm_of_mem_dyadicBoxShell_succ {d m : ℕ} {x : EuclideanSpace �
   have hnot : ¬ ∀ j : Fin d, |x j| ≤ (2 : ℝ) ^ m := hx.2
   push Not at hnot; obtain ⟨j, hj⟩ := hnot
   exact hj.trans_le (by simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le x j)
+
 /-- Half-open/closed `k`-th dyadic subinterval of `[-(2 : ℝ)^m, (2 : ℝ)^m]` at depth `l`. -/
 def dyadicBoxInterval (m l : ℕ) (k : Fin (2 ^ l)) : Set ℝ :=
   let R : ℝ := (2 : ℝ) ^ m; let h : ℝ := (2 : ℝ) ^ (m + 1) / (2 ^ l : ℝ)
   if (k : ℕ) + 1 < 2 ^ l then Set.Ico (-R + (k : ℝ) * h) (-R + ((k : ℕ) + 1 : ℝ) * h)
   else Set.Icc (-R + (k : ℝ) * h) (-R + ((k : ℕ) + 1 : ℝ) * h)
+
 /-- Definitional equation for `MeasureTheory.dyadicBoxInterval`. -/
 theorem dyadicBoxInterval_def (m l : ℕ) (k : Fin (2 ^ l)) : dyadicBoxInterval m l k =
     let R : ℝ := (2 : ℝ) ^ m; let h : ℝ := (2 : ℝ) ^ (m + 1) / (2 ^ l : ℝ)
     if (k : ℕ) + 1 < 2 ^ l then Set.Ico (-R + (k : ℝ) * h) (-R + ((k : ℕ) + 1 : ℝ) * h)
     else Set.Icc (-R + (k : ℝ) * h) (-R + ((k : ℕ) + 1 : ℝ) * h) := by rfl
+
 /-- Every `MeasureTheory.dyadicBoxInterval m l k` is Borel measurable. -/
 theorem measurableSet_dyadicBoxInterval (m l : ℕ) (k : Fin (2 ^ l)) :
     MeasurableSet (dyadicBoxInterval m l k) := by
   rw [dyadicBoxInterval_def]; split_ifs <;> [exact measurableSet_Ico; exact measurableSet_Icc]
+
 /-- The intervals `MeasureTheory.dyadicBoxInterval m l k` are pairwise disjoint in `k`. -/
 theorem pairwise_disjoint_dyadicBoxInterval (m l : ℕ) :
     Pairwise (Disjoint on dyadicBoxInterval m l) := by
@@ -221,6 +247,7 @@ theorem pairwise_disjoint_dyadicBoxInterval (m l : ℕ) :
     split_ifs at ht₂ <;> exact ht₂.1
   have hle : ((k₁ : ℕ) + 1 : ℝ) ≤ (k₂ : ℝ) := by exact_mod_cast (hlt : (k₁ : ℕ) + 1 ≤ k₂)
   nlinarith [ht₁.2, ht₂_lo, (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (m + 1) / (2 ^ l : ℝ))]
+
 /-- Every `MeasureTheory.dyadicBoxInterval m l k` is a subset of `[-(2 : ℝ)^m, (2 : ℝ)^m]`. -/
 theorem dyadicBoxInterval_subset_Icc (m l : ℕ) (k : Fin (2 ^ l)) :
     dyadicBoxInterval m l k ⊆ Set.Icc (-((2 : ℝ) ^ m)) ((2 : ℝ) ^ m) := by
@@ -237,6 +264,7 @@ theorem dyadicBoxInterval_subset_Icc (m l : ℕ) (k : Fin (2 ^ l)) :
     rw [pow_succ] at hmul ⊢; linarith
   split_ifs at ht <;>
     [exact ⟨hlo.trans ht.1, ht.2.le.trans hhi⟩; exact ⟨hlo.trans ht.1, ht.2.trans hhi⟩]
+
 /-- The intervals `MeasureTheory.dyadicBoxInterval m l k` cover `[-(2 : ℝ)^m, (2 : ℝ)^m]`. -/
 theorem iUnion_dyadicBoxInterval (m l : ℕ) :
     (⋃ k : Fin (2 ^ l), dyadicBoxInterval m l k) = Set.Icc (-((2 : ℝ) ^ m)) ((2 : ℝ) ^ m) := by
@@ -262,6 +290,7 @@ theorem iUnion_dyadicBoxInterval (m l : ℕ) :
         by linarith [(div_lt_iff₀ hpos).1 (Nat.lt_floor_add_one ((t + R) / h))]⟩;
        exact ⟨by linarith [(le_div_iff₀ hpos).1 (Nat.floor_le hq_nn)],
         by linarith [(div_lt_iff₀ hpos).1 (Nat.lt_floor_add_one ((t + R) / h))]⟩]
+
 /-- Two points in the same `dyadicBoxInterval m l k` differ by at most `2^(m+1) / 2^l`. -/
 theorem abs_sub_le_of_mem_dyadicBoxInterval {m l : ℕ} {k : Fin (2 ^ l)} {u v : ℝ}
     (hu : u ∈ dyadicBoxInterval m l k) (hv : v ∈ dyadicBoxInterval m l k) :
@@ -278,6 +307,7 @@ theorem abs_sub_le_of_mem_dyadicBoxInterval {m l : ℕ} {k : Fin (2 ^ l)} {u v :
     exact (Real.rpow_sub (by norm_num) _ _).symm
   rw [← heq, ← show (-R + ((k : ℕ) + 1 : ℝ) * h) - (-R + (k : ℝ) * h) = h by ring, abs_le]
   constructor <;> linarith
+
 /-- Nestedness of `MeasureTheory.dyadicBoxInterval`: level `l + 1` refines level `l`. -/
 theorem dyadicBoxInterval_succ_subset (m l : ℕ) (k : Fin (2 ^ (l + 1))) :
     dyadicBoxInterval m (l + 1) k ⊆ dyadicBoxInterval m l ⟨(k : ℕ) / 2,
@@ -302,16 +332,20 @@ theorem dyadicBoxInterval_succ_subset (m l : ℕ) (k : Fin (2 ^ (l + 1))) :
     rw [ite_eq_left hk_lt] at ht; rw [ite_eq_left hp]; exact ⟨ha.trans ht.1, ht.2.trans_le hb⟩
   · rw [ite_eq_right hp]; split_ifs at ht <;>
       [exact ⟨ha.trans ht.1, ht.2.le.trans hb⟩; exact ⟨ha.trans ht.1, ht.2.trans hb⟩]
+
 /-- Axis-aligned sub-cube of `MeasureTheory.dyadicBoxShell d m` at refinement level `l`. -/
 def dyadicSubCube (d m l : ℕ) (i : Fin d → Fin (2 ^ l)) : Set (EuclideanSpace ℝ (Fin d)) :=
   dyadicBoxShell d m ∩ {x | ∀ j : Fin d, x j ∈ dyadicBoxInterval m l (i j)}
+
 /-- Definitional equation for `MeasureTheory.dyadicSubCube`. -/
 theorem dyadicSubCube_def (d m l : ℕ) (i : Fin d → Fin (2 ^ l)) : dyadicSubCube d m l i =
     dyadicBoxShell d m ∩
       {x : EuclideanSpace ℝ (Fin d) | ∀ j : Fin d, x j ∈ dyadicBoxInterval m l (i j)} := by rfl
+
 /-- Every `MeasureTheory.dyadicSubCube` lies inside its ambient `dyadicBoxShell d m`. -/
 theorem dyadicSubCube_subset_dyadicBoxShell (d m l : ℕ) (i : Fin d → Fin (2 ^ l)) :
     dyadicSubCube d m l i ⊆ dyadicBoxShell d m := inter_subset_left
+
 /-- Every `MeasureTheory.dyadicSubCube` is Borel measurable. -/
 theorem measurableSet_dyadicSubCube (d m l : ℕ) (i : Fin d → Fin (2 ^ l)) :
     MeasurableSet (dyadicSubCube d m l i) := by
@@ -321,6 +355,7 @@ theorem measurableSet_dyadicSubCube (d m l : ℕ) (i : Fin d → Fin (2 ^ l)) :
   exact (measurableSet_dyadicBoxShell d m).inter (MeasurableSet.iInter fun j ↦
     (measurableSet_dyadicBoxInterval m l (i j)).preimage
       (EuclideanSpace.proj j).continuous.measurable)
+
 /-- At fixed `(d, m, l)`, the sub-cubes `MeasureTheory.dyadicSubCube d m l i` are pairwise
 disjoint. -/
 theorem pairwise_disjoint_dyadicSubCube (d m l : ℕ) :
@@ -328,6 +363,7 @@ theorem pairwise_disjoint_dyadicSubCube (d m l : ℕ) :
   intro i₁ i₂ hne; rw [onFun, Set.disjoint_left]; intro x hx₁ hx₂
   obtain ⟨j, hj⟩ := (by by_contra h; push Not at h; exact hne (funext h) : ∃ j, i₁ j ≠ i₂ j)
   exact (pairwise_disjoint_dyadicBoxInterval m l hj).notMem_of_mem_left (hx₁.2 j) (hx₂.2 j)
+
 /-- At fixed `(d, m, l)`, the sub-cubes `MeasureTheory.dyadicSubCube d m l i` partition
 `dyadicBoxShell d m`. -/
 theorem iUnion_dyadicSubCube (d m l : ℕ) :
@@ -339,11 +375,13 @@ theorem iUnion_dyadicSubCube (d m l : ℕ) :
       mem_Icc.2 (abs_le.1 (mem_closedBox_iff.1 (dyadicBoxShell_subset_closedBox d m hx) j))
     rwa [← iUnion_dyadicBoxInterval m l, mem_iUnion] at hmem
   choose i hi using hcoord; exact mem_iUnion.2 ⟨i, hx, hi⟩
+
 /-- Nestedness of `MeasureTheory.dyadicSubCube`: level `l + 1` refines level `l`. -/
 theorem dyadicSubCube_succ_subset (d m l : ℕ) (i : Fin d → Fin (2 ^ (l + 1))) :
     dyadicSubCube d m (l + 1) i ⊆ dyadicSubCube d m l (fun j ↦ ⟨(i j : ℕ) / 2,
       Nat.div_lt_of_lt_mul (by simpa [pow_succ', mul_comm] using (i j).isLt)⟩) :=
   fun _ ⟨hxs, hxi⟩ ↦ ⟨hxs, fun j ↦ dyadicBoxInterval_succ_subset m l (i j) (hxi j)⟩
+
 /-- Euclidean diameter bound on `MeasureTheory.dyadicSubCube`. -/
 theorem dist_le_of_mem_dyadicSubCube {d m l : ℕ} {i : Fin d → Fin (2 ^ l)}
     {x y : EuclideanSpace ℝ (Fin d)} (hx : x ∈ dyadicSubCube d m l i)
@@ -369,14 +407,17 @@ private noncomputable def cellCenter (d m l : ℕ) (i : Fin d → Fin (2 ^ l)) :
     EuclideanSpace ℝ (Fin d) := by
   classical exact if l = 0 then 0
     else if h : (dyadicSubCube d m l i).Nonempty then Classical.choose h else 0
+
 private lemma cellCenter_mem {d m l : ℕ} (hl : 1 ≤ l) {i : Fin d → Fin (2 ^ l)}
     (h : (dyadicSubCube d m l i).Nonempty) : cellCenter d m l i ∈ dyadicSubCube d m l i := by
   classical
   dsimp only [cellCenter]; rw [ite_eq_right (by omega : l ≠ 0)]; split_ifs
   exact Classical.choose_spec h
+
 private noncomputable def parentCellIdx {d k : ℕ}
     (i : Fin d → Fin (2 ^ (k + 1))) : Fin d → Fin (2 ^ k) := fun j ↦
   ⟨(i j : ℕ) / 2, Nat.div_lt_of_lt_mul (by simpa [pow_succ', mul_comm] using (i j).isLt)⟩
+
 private lemma setIntegral_sub_setIntegral_le_of_bound {E : Type*} [MeasurableSpace E]
     (μ ν : Measure E) [IsFiniteMeasure μ] [IsFiniteMeasure ν] {S : Set E} (hS : MeasurableSet S)
     {g : E → ℝ} {B : ℝ} (hgμ : IntegrableOn g S μ) (hgν : IntegrableOn g S ν)
@@ -389,10 +430,12 @@ private lemma setIntegral_sub_setIntegral_le_of_bound {E : Type*} [MeasurableSpa
       ((setIntegral_mono_on hρ.abs (integrableOn_const (hs := measure_ne_top ρ S)) hS
         hg_le).trans_eq (by rw [setIntegral_const, smul_eq_mul, mul_comm]))
   linarith [(abs_le.1 (hb μ hgμ)).2, (abs_le.1 (hb ν hgν)).1]
+
 private noncomputable def dyadicFBar (d m : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (l : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   if l = 0 then 0 else ∑ i : Fin d → Fin (2 ^ l),
     (dyadicSubCube d m l i).indicator (fun _ ↦ f (cellCenter d m l i)) x
+
 private lemma integrable_dyadicFBar (d m : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (ρ : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure ρ] (l : ℕ) :
     Integrable (dyadicFBar d m f l) ρ := by
@@ -400,6 +443,7 @@ private lemma integrable_dyadicFBar (d m : ℕ) (f : EuclideanSpace ℝ (Fin d) 
   · exact integrable_const 0
   · exact integrable_finsetSum _ fun i _ ↦ (integrableOn_const
       (hs := measure_ne_top ρ _)).integrable_indicator (measurableSet_dyadicSubCube d m l i)
+
 private lemma dyadicFBar_eval {d m : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) {l : ℕ} (hl : 1 ≤ l)
     {i : Fin d → Fin (2 ^ l)} {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ dyadicSubCube d m l i) :
     dyadicFBar d m f l x = f (cellCenter d m l i) := by
@@ -593,6 +637,7 @@ theorem integral_mul_sq_le_of_integrable {Ω : Type*} [MeasurableSpace Ω] (P : 
   · have h1 := hquad (b / a)
     rw [show (b / a) ^ 2 * a - 2 * (b / a) * b + c = c - b ^ 2 / a by field_simp; ring] at h1
     change b ^ 2 ≤ a * c; rw [mul_comm]; exact (div_le_iff₀ ha_pos).1 (by linarith)
+
 private lemma integral_pi_mul_eq_zero_of_ne {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι] {f : X → ℝ}
     (hf0 : ∫ y, f y ∂μ = 0) {j k : ι} (hjk : j ≠ k) :
@@ -608,6 +653,7 @@ private lemma integral_pi_mul_eq_zero_of_ne {X : Type*} [MeasurableSpace X]
     simp [h, hjk.symm, hrest]
   simp_rw [hpt, integral_fintype_prod_eq_prod]
   exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [h, hf0])
+
 /-- Variance of a sum of i.i.d. zero-mean square-integrable coordinates under product measure. -/
 theorem integral_pi_sum_sq_eq {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι] {f : X → ℝ}

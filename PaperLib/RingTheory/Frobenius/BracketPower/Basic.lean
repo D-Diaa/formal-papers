@@ -47,6 +47,7 @@ variable {R : Type*} [CommSemiring R]
 of exponential characteristic `p`, defined as `I.map (iterateFrobenius R p e)`. -/
 def frobeniusBracketPow (I : Ideal R) (p e : ℕ) [ExpChar R p] : Ideal R :=
   I.map (iterateFrobenius R p e)
+
 /-- Definitional formula for `Ideal.frobeniusBracketPow`. -/
 theorem frobeniusBracketPow_def (I : Ideal R) (p e : ℕ) [ExpChar R p] :
     I.frobeniusBracketPow p e = I.map (iterateFrobenius R p e) := rfl

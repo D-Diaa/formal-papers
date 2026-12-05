@@ -72,32 +72,42 @@ class IsDoublePhase (μ : Measure α) (p q : ℝ) (a : α → ℝ) : Prop where
   weight_nonneg_ae : ∀ᵐ x ∂μ, 0 ≤ a x
 
 theorem IsDoublePhase.p_pos (h : IsDoublePhase μ p q a) : 0 < p := zero_lt_one.trans h.one_lt_p
+
 theorem IsDoublePhase.one_lt_q (h : IsDoublePhase μ p q a) : 1 < q := h.one_lt_p.trans_le h.p_le_q
+
 theorem IsDoublePhase.q_pos (h : IsDoublePhase μ p q a) : 0 < q := zero_lt_one.trans h.one_lt_q
+
 theorem IsDoublePhase.aemeasurable_weight (h : IsDoublePhase μ p q a) : AEMeasurable a μ :=
   h.aestronglyMeasurable_weight.aemeasurable
+
 theorem IsDoublePhase.fact_one_le_ofReal_p (h : IsDoublePhase μ p q a) :
     Fact (1 ≤ ENNReal.ofReal p) := ⟨ENNReal.one_le_ofReal.mpr h.one_lt_p.le⟩
+
 theorem IsDoublePhase.fact_one_le_ofReal_q (h : IsDoublePhase μ p q a) :
     Fact (1 ≤ ENNReal.ofReal q) := ⟨ENNReal.one_le_ofReal.mpr h.one_lt_q.le⟩
 
 /-- The weighted measure `a(x) dμ` given by `μ.withDensity (fun x ↦ ENNReal.ofReal (a x))`. -/
 def weightedMeasure (μ : Measure α) (a : α → ℝ) : Measure α :=
   μ.withDensity (fun x ↦ ENNReal.ofReal (a x))
+
 theorem weightedMeasure_def (μ : Measure α) (a : α → ℝ) :
     weightedMeasure μ a = μ.withDensity (fun x ↦ ENNReal.ofReal (a x)) := by rfl
+
 theorem weightedMeasure_absolutelyContinuous (μ : Measure α) (a : α → ℝ) :
     weightedMeasure μ a ≪ μ := withDensity_absolutelyContinuous μ _
+
 theorem lintegral_weightedMeasure (ha : AEMeasurable a μ) (g : α → ℝ≥0∞) :
     ∫⁻ x, g x ∂weightedMeasure μ a = ∫⁻ x, ENNReal.ofReal (a x) * g x ∂μ :=
   lintegral_withDensity_eq_lintegral_mul_non_measurable₀ μ ha.ennreal_ofReal
     (.of_forall fun _ ↦ ENNReal.ofReal_lt_top) g
+
 theorem integral_weightedMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (ha : AEMeasurable a μ) (ha_nn : ∀ᵐ x ∂μ, 0 ≤ a x) (g : α → F) :
     ∫ x, g x ∂weightedMeasure μ a = ∫ x, a x • g x ∂μ := by
   rw [weightedMeasure_def, integral_withDensity_eq_integral_toReal_smul₀ ha.ennreal_ofReal
     (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integral_congr_ae (ha_nn.mono fun _ hx ↦ by dsimp only; rw [ENNReal.toReal_ofReal hx])
+
 instance instSigmaFiniteWeightedMeasure [SigmaFinite μ] (a : α → ℝ) :
     SigmaFinite (weightedMeasure μ a) :=
   SigmaFinite.withDensity_of_ne_top' fun _ ↦ ENNReal.ofReal_ne_top
@@ -108,25 +118,33 @@ variable {α : Type*}
 /-- Symmetric double-phase density `|t|^p + max (a x) 0 * |t|^q`. -/
 def doublePhaseDensity (p q : ℝ) (a : α → ℝ) (x : α) (t : ℝ) : ℝ :=
   |t| ^ p + max (a x) 0 * |t| ^ q
+
 theorem doublePhaseDensity_def (p q : ℝ) (a : α → ℝ) (x : α) :
     doublePhaseDensity p q a x = fun t ↦ |t| ^ p + max (a x) 0 * |t| ^ q := by rfl
+
 @[simp, grind =] theorem doublePhaseDensity_apply (p q : ℝ) (a : α → ℝ) (x : α) (t : ℝ) :
     doublePhaseDensity p q a x t = |t| ^ p + max (a x) 0 * |t| ^ q := by rfl
+
 theorem doublePhaseDensity_zero {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (a : α → ℝ) (x : α) :
     doublePhaseDensity p q a x 0 = 0 := by simp [Real.zero_rpow hp.ne', Real.zero_rpow hq.ne']
+
 theorem doublePhaseDensity_nonneg (p q : ℝ) (a : α → ℝ) (x : α) (t : ℝ) :
     0 ≤ doublePhaseDensity p q a x t := by rw [doublePhaseDensity_apply]; positivity
+
 theorem doublePhaseDensity_neg (p q : ℝ) (a : α → ℝ) (x : α) (t : ℝ) :
     doublePhaseDensity p q a x (-t) = doublePhaseDensity p q a x t := by
   simp [doublePhaseDensity_apply]
+
 theorem doublePhaseDensity_of_nonneg {p q : ℝ} {a : α → ℝ} {x : α} {t : ℝ}
     (ha : 0 ≤ a x) (ht : 0 ≤ t) : doublePhaseDensity p q a x t = t ^ p + a x * t ^ q := by
   simp [doublePhaseDensity_apply, abs_of_nonneg ht, max_eq_left ha]
+
 theorem monotoneOn_doublePhaseDensity {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (a : α → ℝ) (x : α) :
     MonotoneOn (doublePhaseDensity p q a x) (Ici 0) := fun _ hs _ ht hst ↦ by
   simp only [doublePhaseDensity_apply, abs_of_nonneg hs, abs_of_nonneg ht]
   exact add_le_add (Real.rpow_le_rpow hs hst hp)
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hs hst hq) (le_max_right _ _))
+
 theorem convexOn_doublePhaseDensity {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) (a : α → ℝ) (x : α) :
     ConvexOn ℝ univ (doublePhaseDensity p q a x) := by
   have hpow : ∀ {r : ℝ}, 1 ≤ r → ConvexOn ℝ univ (fun t : ℝ ↦ |t| ^ r) := fun {r} hr ↦
@@ -145,41 +163,54 @@ variable {α E F : Type*} [MeasurableSpace α] [NormedAddCommGroup E] [NormedAdd
 /-- Extended-real double-phase modular `∫⁻ x, ofReal (‖u x‖ ^ p + max (a x) 0 * ‖u x‖ ^ q) ∂μ`. -/
 def eModular (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) : ℝ≥0∞ :=
   ∫⁻ x, ENNReal.ofReal (‖u x‖ ^ p + max (a x) 0 * ‖u x‖ ^ q) ∂μ
+
 theorem eModular_def (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     eModular μ p q a u = ∫⁻ x, ENNReal.ofReal (‖u x‖ ^ p + max (a x) 0 * ‖u x‖ ^ q) ∂μ := by rfl
+
 /-- Real-valued double-phase modular `∫ x, (‖u x‖ ^ p + a x * ‖u x‖ ^ q) ∂μ`. -/
 def modular (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) : ℝ :=
   ∫ x, (‖u x‖ ^ p + a x * ‖u x‖ ^ q) ∂μ
+
 theorem modular_def (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     modular μ p q a u = ∫ x, (‖u x‖ ^ p + a x * ‖u x‖ ^ q) ∂μ := by rfl
+
 /-- Membership predicate: `u` is `μ`-a.e. strongly measurable with `eModular μ p q a u < ⊤`. -/
 def MemDoublePhaseLp (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) : Prop :=
   AEStronglyMeasurable u μ ∧ eModular μ p q a u < ⊤
+
 @[simp, grind =] theorem memDoublePhaseLp_iff {u : α → E} :
     MemDoublePhaseLp μ p q a u ↔ AEStronglyMeasurable u μ ∧ eModular μ p q a u < ⊤ := Iff.rfl
+
 /-- Extended Luxemburg norm on raw functions `u : α → E`. -/
 def eLuxemburgNorm (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) : ℝ≥0∞ :=
   ⨅ (lam : ℝ≥0) (_ : 0 < lam)
     (_ : eModular μ p q a (fun x ↦ (lam : ℝ)⁻¹ * ‖u x‖) ≤ 1), (lam : ℝ≥0∞)
+
 theorem eLuxemburgNorm_def (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     eLuxemburgNorm μ p q a u = ⨅ (lam : ℝ≥0) (_ : 0 < lam)
       (_ : eModular μ p q a (fun x ↦ (lam : ℝ)⁻¹ * ‖u x‖) ≤ 1), (lam : ℝ≥0∞) := by rfl
+
 /-- Real-valued Luxemburg norm `(eLuxemburgNorm μ p q a u).toReal`. -/
 def luxemburgNorm (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) : ℝ :=
   (eLuxemburgNorm μ p q a u).toReal
+
 theorem luxemburgNorm_def (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     luxemburgNorm μ p q a u = (eLuxemburgNorm μ p q a u).toReal := by rfl
+
 theorem luxemburgNorm_nonneg (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     0 ≤ luxemburgNorm μ p q a u := ENNReal.toReal_nonneg
 
 private lemma eModular_congr_norm_ae {u : α → E} {v : α → F}
     (h : (fun x ↦ ‖u x‖) =ᵐ[μ] fun x ↦ ‖v x‖) : eModular μ p q a u = eModular μ p q a v :=
   lintegral_congr_ae (h.mono fun _ hx ↦ by dsimp only at hx ⊢; rw [hx])
+
 theorem eModular_congr_ae {u v : α → E} (h : u =ᵐ[μ] v) :
     eModular μ p q a u = eModular μ p q a v :=
   eModular_congr_norm_ae (h.mono fun _ hx ↦ congrArg norm hx)
+
 theorem modular_congr_ae {u v : α → E} (h : u =ᵐ[μ] v) : modular μ p q a u = modular μ p q a v :=
   integral_congr_ae (h.mono fun _ hx ↦ by dsimp only; rw [hx])
+
 private lemma eLuxemburgNorm_congr_norm_ae {u : α → E} {v : α → F}
     (h : (fun x ↦ ‖u x‖) =ᵐ[μ] fun x ↦ ‖v x‖) :
     eLuxemburgNorm μ p q a u = eLuxemburgNorm μ p q a v := by
@@ -187,23 +218,30 @@ private lemma eLuxemburgNorm_congr_norm_ae {u : α → E} {v : α → F}
   exact congrArg (fun P : Prop ↦ ⨅ (_ : P), (lam : ℝ≥0∞)) (congrArg (· ≤ 1)
     (eModular_congr_norm_ae (p := p) (q := q) (a := a)
       (h.mono fun _ hx ↦ by dsimp only at hx ⊢; rw [hx])))
+
 theorem eLuxemburgNorm_congr_ae {u v : α → E} (h : u =ᵐ[μ] v) :
     eLuxemburgNorm μ p q a u = eLuxemburgNorm μ p q a v :=
   eLuxemburgNorm_congr_norm_ae (h.mono fun _ hx ↦ congrArg norm hx)
+
 theorem luxemburgNorm_congr_ae {u v : α → E} (h : u =ᵐ[μ] v) :
     luxemburgNorm μ p q a u = luxemburgNorm μ p q a v := by
   rw [luxemburgNorm_def, luxemburgNorm_def, eLuxemburgNorm_congr_ae h]
+
 @[simp] theorem eModular_zero (μ : Measure α) (hp : 0 < p) (hq : 0 < q) (a : α → ℝ) :
     eModular μ p q a (0 : α → E) = 0 := by
   simp [eModular_def, Real.zero_rpow hp.ne', Real.zero_rpow hq.ne']
+
 @[simp] theorem modular_zero (μ : Measure α) (hp : 0 < p) (hq : 0 < q) (a : α → ℝ) :
     modular μ p q a (0 : α → E) = 0 := by
   simp [modular_def, Real.zero_rpow hp.ne', Real.zero_rpow hq.ne']
+
 @[simp] theorem eModular_neg (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     eModular μ p q a (-u) = eModular μ p q a u := by simp [eModular_def]
+
 @[simp] theorem eLuxemburgNorm_neg (μ : Measure α) (p q : ℝ) (a : α → ℝ) (u : α → E) :
     eLuxemburgNorm μ p q a (-u) = eLuxemburgNorm μ p q a u :=
   eLuxemburgNorm_congr_norm_ae (.of_forall fun x ↦ norm_neg (u x))
+
 @[simp] theorem eLuxemburgNorm_zero (μ : Measure α) (hp : 0 < p) (hq : 0 < q) (a : α → ℝ) :
     eLuxemburgNorm μ p q a (0 : α → E) = 0 := by
   refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_) zero_le
@@ -566,51 +604,73 @@ namespace DoublePhaseLp
 /-- Coercion of `DoublePhaseLp E μ p q a` to its canonical `AEEqFun` representative `α → E`. -/
 instance instCoeFun : CoeFun (DoublePhaseLp E μ p q a) (fun _ ↦ α → E) :=
   ⟨fun u ↦ ((u : α →ₘ[μ] E) : α → E)⟩
+
 @[ext high] theorem ext {u v : DoublePhaseLp E μ p q a} (huv : (u : α → E) =ᵐ[μ] v) : u = v := by
   ext; exact huv
+
 @[simp, grind =] theorem mem_iff {f : α →ₘ[μ] E} :
     f ∈ DoublePhaseLp E μ p q a ↔ eModular μ p q a f < ⊤ := Iff.rfl
+
 theorem eModular_lt_top (u : DoublePhaseLp E μ p q a) : eModular μ p q a u < ⊤ := u.prop
+
 theorem eLuxemburgNorm_lt_top (u : DoublePhaseLp E μ p q a) : eLuxemburgNorm μ p q a u < ⊤ :=
   eLuxemburgNorm_lt_top_iff_eModular_lt_top.mpr u.prop
+
 theorem eLuxemburgNorm_ne_top (u : DoublePhaseLp E μ p q a) : eLuxemburgNorm μ p q a u ≠ ⊤ :=
   (eLuxemburgNorm_lt_top u).ne
+
 @[fun_prop] protected theorem stronglyMeasurable (u : DoublePhaseLp E μ p q a) :
     StronglyMeasurable u := u.val.stronglyMeasurable
+
 @[fun_prop] protected theorem aestronglyMeasurable (u : DoublePhaseLp E μ p q a) :
     AEStronglyMeasurable u μ := u.val.aestronglyMeasurable
+
 protected theorem memDoublePhaseLp (u : DoublePhaseLp E μ p q a) :
     MemDoublePhaseLp μ p q a u := ⟨DoublePhaseLp.aestronglyMeasurable u, eModular_lt_top u⟩
+
 theorem coeFn_zero : ⇑(0 : DoublePhaseLp E μ p q a) =ᵐ[μ] 0 := AEEqFun.coeFn_zero
+
 theorem coeFn_neg (u : DoublePhaseLp E μ p q a) : ⇑(-u) =ᵐ[μ] -u := AEEqFun.coeFn_neg _
+
 theorem coeFn_add (u v : DoublePhaseLp E μ p q a) : ⇑(u + v) =ᵐ[μ] u + v := AEEqFun.coeFn_add _ _
+
 theorem coeFn_sub (u v : DoublePhaseLp E μ p q a) : ⇑(u - v) =ᵐ[μ] u - v := AEEqFun.coeFn_sub _ _
+
 theorem coeFn_toDoublePhaseLp {u : α → E} (hu : MemDoublePhaseLp μ p q a u) :
     ⇑(hu.toDoublePhaseLp u) =ᵐ[μ] u := AEEqFun.coeFn_mk u hu.1
+
 @[simp] theorem toDoublePhaseLp_eq_iff {u v : α → E} (hu : MemDoublePhaseLp μ p q a u)
     (hv : MemDoublePhaseLp μ p q a v) : hu.toDoublePhaseLp u = hv.toDoublePhaseLp v ↔ u =ᵐ[μ] v :=
   ⟨fun heq ↦ (coeFn_toDoublePhaseLp hu).symm.trans
     ((DoublePhaseLp.ext_iff.mp heq).trans (coeFn_toDoublePhaseLp hv)),
    fun huv ↦ ext <| (coeFn_toDoublePhaseLp hu).trans (huv.trans (coeFn_toDoublePhaseLp hv).symm)⟩
+
 @[simp] theorem toDoublePhaseLp_coeFn (u : DoublePhaseLp E μ p q a) :
     (DoublePhaseLp.memDoublePhaseLp u).toDoublePhaseLp u = u := ext (coeFn_toDoublePhaseLp _)
 
 /-- Luxemburg norm on `DoublePhaseLp E μ p q a`. -/
 instance instNorm : Norm (DoublePhaseLp E μ p q a) where norm u := luxemburgNorm μ p q a u
+
 /-- Nonnegative Luxemburg norm on `DoublePhaseLp E μ p q a`. -/
 instance instNNNorm : NNNorm (DoublePhaseLp E μ p q a) where
   nnNorm u := ⟨‖u‖, luxemburgNorm_nonneg μ p q a u⟩
+
 /-- Metric distance induced by the Luxemburg norm on `DoublePhaseLp E μ p q a`. -/
 instance instDist : Dist (DoublePhaseLp E μ p q a) where dist u v := ‖-u + v‖
+
 /-- Extended metric distance induced by `eLuxemburgNorm` on `DoublePhaseLp E μ p q a`. -/
 instance instEDist : EDist (DoublePhaseLp E μ p q a) where
   edist u v := eLuxemburgNorm μ p q a (-⇑u + ⇑v)
+
 theorem norm_def (u : DoublePhaseLp E μ p q a) : ‖u‖ = luxemburgNorm μ p q a u := rfl
+
 @[simp] theorem norm_toDoublePhaseLp {u : α → E} (hu : MemDoublePhaseLp μ p q a u) :
     ‖hu.toDoublePhaseLp u‖ = luxemburgNorm μ p q a u := by
   rw [norm_def, luxemburgNorm_congr_ae (coeFn_toDoublePhaseLp hu)]
+
 theorem eq_zero_iff_ae_eq_zero {u : DoublePhaseLp E μ p q a} : u = 0 ↔ (u : α → E) =ᵐ[μ] 0 := by
   rw [DoublePhaseLp.ext_iff]; exact EventuallyEq.congr_right coeFn_zero
+
 protected theorem edist_dist (u v : DoublePhaseLp E μ p q a) : edist u v = .ofReal (dist u v) := by
   change eLuxemburgNorm μ p q a (-⇑u + ⇑v) = .ofReal (luxemburgNorm μ p q a ⇑(-u + v))
   rw [luxemburgNorm_def, ENNReal.ofReal_toReal (eLuxemburgNorm_ne_top (-u + v))]
@@ -644,10 +704,12 @@ instance instNormedAddCommGroup : NormedAddCommGroup (DoublePhaseLp E μ p q a) 
 
 theorem enorm_def (u : DoublePhaseLp E μ p q a) : ‖u‖ₑ = eLuxemburgNorm μ p q a u := by
   rw [← ofReal_norm, norm_def, luxemburgNorm_def, ENNReal.ofReal_toReal (eLuxemburgNorm_ne_top u)]
+
 theorem norm_le_norm_of_ae_le {u : DoublePhaseLp E μ p q a} {v : DoublePhaseLp F μ p q a}
     (huv : ∀ᵐ x ∂μ, ‖u x‖ ≤ ‖v x‖) : ‖u‖ ≤ ‖v‖ := by
   rw [norm_def, norm_def, luxemburgNorm_def, luxemburgNorm_def]
   exact ENNReal.toReal_mono (eLuxemburgNorm_ne_top v) (eLuxemburgNorm_mono_ae huv)
+
 theorem norm_eq_norm_of_ae_norm_eq {u : DoublePhaseLp E μ p q a} {v : DoublePhaseLp F μ p q a}
     (huv : ∀ᵐ x ∂μ, ‖u x‖ = ‖v x‖) : ‖u‖ = ‖v‖ :=
   le_antisymm (norm_le_norm_of_ae_le (huv.mono fun _ hx ↦ hx.le))
@@ -690,14 +752,19 @@ instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] :
 
 /-- The real double-phase modular `∫ x, (‖u x‖ ^ p + a x * ‖u x‖ ^ q) ∂μ` on `DoublePhaseLp`. -/
 def lpModular (u : DoublePhaseLp E μ p q a) : ℝ := modular μ p q a u
+
 theorem lpModular_def (u : DoublePhaseLp E μ p q a) : lpModular u = modular μ p q a u := by rfl
+
 theorem lpModular_eq_toReal_eModular (u : DoublePhaseLp E μ p q a) :
     lpModular u = (eModular μ p q a u).toReal :=
   modular_eq_toReal_eModular (DoublePhaseLp.memDoublePhaseLp u)
+
 theorem lpModular_nonneg (u : DoublePhaseLp E μ p q a) : 0 ≤ lpModular u := by
   rw [lpModular_eq_toReal_eModular]; exact ENNReal.toReal_nonneg
+
 @[simp] theorem lpModular_zero : lpModular (0 : DoublePhaseLp E μ p q a) = 0 := by
   rw [lpModular_def, modular_congr_ae coeFn_zero, modular_zero μ h.p_pos h.q_pos a]
+
 @[simp] theorem lpModular_neg (u : DoublePhaseLp E μ p q a) : lpModular (-u) = lpModular u := by
   rw [lpModular_def, lpModular_def, modular_congr_ae (coeFn_neg u)]; simp [modular_def]
 
@@ -820,8 +887,10 @@ theorem norm_lt_one_iff_modular_lt_one (u : DoublePhaseLp E μ p q a) :
     ‖u‖ < 1 ↔ lpModular u < 1 := by
   simp only [lt_iff_le_and_ne, ne_eq, norm_le_one_iff_modular_le_one,
     norm_eq_one_iff_modular_eq_one]
+
 theorem norm_gt_one_iff_modular_gt_one (u : DoublePhaseLp E μ p q a) :
     1 < ‖u‖ ↔ 1 < lpModular u := by rw [← not_le, ← not_le, norm_le_one_iff_modular_le_one]
+
 theorem one_le_norm_iff_one_le_modular (u : DoublePhaseLp E μ p q a) :
     1 ≤ ‖u‖ ↔ 1 ≤ lpModular u := by rw [← not_lt, ← not_lt, norm_lt_one_iff_modular_lt_one]
 

@@ -69,33 +69,46 @@ variable {Var : Type u} {Cont : Type v}
 
 /-- Player answer $\bar{p}(x)$ returning fresh variable $x$ along continuation $p$. -/
 def pa (p : Cont) (x : Var) : OgsAction Var Cont := .bout (.inr p) [.inl x]
+
 /-- Opponent answer $p(x)$ supplying fresh variable $x$ along continuation $p$. -/
 def oa (p : Cont) (x : Var) : OgsAction Var Cont := .inp (.inr p) [.inl x]
+
 /-- Player question $\bar{x}(y, q)$ invoking $x$ with fresh argument $y$ and continuation $q$. -/
 def pq (x y : Var) (q : Cont) : OgsAction Var Cont := .bout (.inl x) [.inl y, .inr q]
+
 /-- Opponent question $x(y, p)$ invoking $x$ with fresh argument $y$ and continuation $p$. -/
 def oq (x y : Var) (p : Cont) : OgsAction Var Cont := .inp (.inl x) [.inl y, .inr p]
+
 /-- Initial Opponent question $(p)$ introducing the initial continuation name $p$. -/
 def ioq (p : Cont) : OgsAction Var Cont := .abs [.inr p]
 
 /-- Unfolding equation for `pa`. -/
 theorem pa_def (p : Cont) (x : Var) : pa p x = .bout (.inr p) [.inl x] := by rfl
+
 /-- Simplification lemma for `pa`. -/
 @[simp] theorem pa_eq (p : Cont) (x : Var) : pa p x = .bout (.inr p) [.inl x] := by rfl
+
 /-- Unfolding equation for `oa`. -/
 theorem oa_def (p : Cont) (x : Var) : oa p x = .inp (.inr p) [.inl x] := by rfl
+
 /-- Simplification lemma for `oa`. -/
 @[simp] theorem oa_eq (p : Cont) (x : Var) : oa p x = .inp (.inr p) [.inl x] := by rfl
+
 /-- Unfolding equation for `pq`. -/
 theorem pq_def (x y : Var) (q : Cont) : pq x y q = .bout (.inl x) [.inl y, .inr q] := by rfl
+
 /-- Simplification lemma for `pq`. -/
 @[simp] theorem pq_eq (x y : Var) (q : Cont) : pq x y q = .bout (.inl x) [.inl y, .inr q] := by rfl
+
 /-- Unfolding equation for `oq`. -/
 theorem oq_def (x y : Var) (p : Cont) : oq x y p = .inp (.inl x) [.inl y, .inr p] := by rfl
+
 /-- Simplification lemma for `oq`. -/
 @[simp] theorem oq_eq (x y : Var) (p : Cont) : oq x y p = .inp (.inl x) [.inl y, .inr p] := by rfl
+
 /-- Unfolding equation for `ioq`. -/
 theorem ioq_def (p : Cont) : ioq (Var := Var) p = .abs [.inr p] := by rfl
+
 /-- Simplification lemma for `ioq`. -/
 @[simp] theorem ioq_eq (p : Cont) : ioq (Var := Var) p = .abs [.inr p] := by rfl
 
@@ -123,9 +136,11 @@ variable {Var : Type u} {Cont : Type v}
 /-- Domain key (`Var ⊕ Cont`) bound by an environment entry. -/
 def key : EnvEntry Var Cont → OgsName Var Cont
   | .val x _ => .inl x | .cont q _ _ => .inr q
+
 /-- Key of a value binding. -/
 @[simp] theorem key_val (x : Var) (V : Val Var) :
     (EnvEntry.val x V : EnvEntry Var Cont).key = .inl x := by rfl
+
 /-- Key of a continuation binding. -/
 @[simp] theorem key_cont (q : Cont) (E : EvalCtx Var) (p : Cont) :
     (EnvEntry.cont q E p : EnvEntry Var Cont).key = .inr q := by rfl
@@ -135,9 +150,11 @@ variable [DecidableEq Var] [DecidableEq Cont]
 /-- Free names appearing on the right-hand side of an environment entry. -/
 def rhsNames : EnvEntry Var Cont → Finset (OgsName Var Cont)
   | .val _ V => V.fv.image Sum.inl | .cont _ E p => insert (.inr p) (E.fv.image Sum.inl)
+
 /-- Right-hand side names of a value binding. -/
 @[simp] theorem rhsNames_val (x : Var) (V : Val Var) :
     (EnvEntry.val x V : EnvEntry Var Cont).rhsNames = V.fv.image Sum.inl := by rfl
+
 /-- Right-hand side names of a continuation binding. -/
 @[simp] theorem rhsNames_cont (q : Cont) (E : EvalCtx Var) (p : Cont) :
     (EnvEntry.cont q E p : EnvEntry Var Cont).rhsNames =
@@ -152,16 +169,21 @@ section Dom
 variable [DecidableEq Var] [DecidableEq Cont]
 /-- Finite domain of keys bound in an environment `γ`. -/
 def dom (γ : OgsEnv Var Cont) : Finset (OgsName Var Cont) := (γ.map EnvEntry.key).toFinset
+
 /-- Definitional expansion of `OgsEnv.dom`. -/
 theorem dom_def (γ : OgsEnv Var Cont) : dom γ = (γ.map EnvEntry.key).toFinset := by rfl
+
 /-- Empty environment has empty domain. -/
 @[simp] theorem dom_nil : dom ([] : OgsEnv Var Cont) = ∅ := by rfl
+
 /-- Consing an entry inserts its key into the domain. -/
 @[simp] theorem dom_cons (e : EnvEntry Var Cont) (γ : OgsEnv Var Cont) :
     dom (e :: γ) = insert e.key (dom γ) := by simp [dom_def]
+
 /-- Membership characterization for `OgsEnv.dom`. -/
 theorem mem_dom_iff {γ : OgsEnv Var Cont} {a : OgsName Var Cont} :
     a ∈ dom γ ↔ ∃ e ∈ γ, e.key = a := by simp [dom_def]
+
 /-- Domain of a concatenated environment is the union of the domains. -/
 theorem dom_append (γ₁ γ₂ : OgsEnv Var Cont) : dom (γ₁ ++ γ₂) = dom γ₁ ∪ dom γ₂ := by
   simp [dom_def]
@@ -174,11 +196,14 @@ variable [DecidableEq Var]
   | [], _ => none
   | .val y V :: rest, x => if y = x then some V else lookupVal rest x
   | .cont _ _ _ :: rest, x => lookupVal rest x
+
 /-- Value lookup in the empty environment returns `none`. -/
 @[simp] theorem lookupVal_nil (x : Var) : lookupVal ([] : OgsEnv Var Cont) x = none := by rfl
+
 /-- Value lookup at a head value entry. -/
 @[simp] theorem lookupVal_cons_val (y x : Var) (V : Val Var) (γ : OgsEnv Var Cont) :
     lookupVal (EnvEntry.val y V :: γ) x = if y = x then some V else lookupVal γ x := by rfl
+
 /-- Value lookup skips continuation entries. -/
 @[simp] theorem lookupVal_cons_cont (q p : Cont) (E : EvalCtx Var) (γ : OgsEnv Var Cont)
     (x : Var) : lookupVal (EnvEntry.cont q E p :: γ) x = lookupVal γ x := by rfl
@@ -191,11 +216,14 @@ variable [DecidableEq Cont]
   | [], _ => none
   | .val _ _ :: rest, q => lookupCont rest q
   | .cont r E p :: rest, q => if r = q then some (E, p) else lookupCont rest q
+
 /-- Continuation lookup in the empty environment returns `none`. -/
 @[simp] theorem lookupCont_nil (q : Cont) : lookupCont ([] : OgsEnv Var Cont) q = none := by rfl
+
 /-- Continuation lookup skips value entries. -/
 @[simp] theorem lookupCont_cons_val (x : Var) (V : Val Var) (γ : OgsEnv Var Cont) (q : Cont) :
     lookupCont (EnvEntry.val x V :: γ) q = lookupCont γ q := by rfl
+
 /-- Continuation lookup at a head continuation entry. -/
 @[simp] theorem lookupCont_cons_cont (r p q : Cont) (E : EvalCtx Var) (γ : OgsEnv Var Cont) :
     lookupCont (EnvEntry.cont r E p :: γ) q = if r = q then some (E, p) else lookupCont γ q := by
@@ -206,11 +234,14 @@ variable [DecidableEq Cont]
   | [], _ => []
   | .val y V :: rest, q => .val y V :: removeCont rest q
   | .cont r E p :: rest, q => if r = q then rest else .cont r E p :: removeCont rest q
+
 /-- Removing a continuation from the empty environment yields `[]`. -/
 @[simp] theorem removeCont_nil (q : Cont) : removeCont ([] : OgsEnv Var Cont) q = [] := by rfl
+
 /-- Removing a continuation preserves a head value entry. -/
 @[simp] theorem removeCont_cons_val (x : Var) (V : Val Var) (γ : OgsEnv Var Cont) (q : Cont) :
     removeCont (EnvEntry.val x V :: γ) q = .val x V :: removeCont γ q := by rfl
+
 /-- Removing a continuation at a head continuation entry. -/
 @[simp] theorem removeCont_cons_cont (r p q : Cont) (E : EvalCtx Var) (γ : OgsEnv Var Cont) :
     removeCont (EnvEntry.cont r E p :: γ) q =
@@ -219,9 +250,11 @@ end LookupCont
 
 /-- Order-independent predicate asserting that `[x ↦ V]` belongs to `γ`. -/
 def HasVal (γ : OgsEnv Var Cont) (x : Var) (V : Val Var) : Prop := EnvEntry.val x V ∈ γ
+
 /-- Definitional expansion of `OgsEnv.HasVal`. -/
 theorem hasVal_def (γ : OgsEnv Var Cont) (x : Var) (V : Val Var) :
     HasVal γ x V = (EnvEntry.val x V ∈ γ) := by rfl
+
 /-- Membership characterization of `OgsEnv.HasVal`. -/
 @[simp] theorem hasVal_iff (γ : OgsEnv Var Cont) (x : Var) (V : Val Var) :
     HasVal γ x V ↔ EnvEntry.val x V ∈ γ := Iff.rfl
@@ -307,15 +340,19 @@ theorem SplitCont.length_eq {γ γ' : OgsEnv Var Cont} {q p : Cont} {E : EvalCtx
 \in \gamma\}$. -/
 def contStruct (γ : OgsEnv Var Cont) : SetRel Cont Cont :=
   {pair | ∃ E : EvalCtx Var, EnvEntry.cont pair.1 E pair.2 ∈ γ}
+
 /-- Definitional expansion of `OgsEnv.contStruct`. -/
 theorem contStruct_def (γ : OgsEnv Var Cont) :
     contStruct γ = {pair | ∃ E : EvalCtx Var, EnvEntry.cont pair.1 E pair.2 ∈ γ} := by rfl
+
 /-- Membership characterization for `OgsEnv.contStruct`. -/
 theorem mem_contStruct_iff {γ : OgsEnv Var Cont} {q p : Cont} :
     (q, p) ∈ contStruct γ ↔ ∃ E : EvalCtx Var, EnvEntry.cont q E p ∈ γ := Iff.rfl
+
 /-- Empty environment has empty continuation structure. -/
 @[simp] theorem contStruct_nil : contStruct ([] : OgsEnv Var Cont) = ∅ := by
   ext ⟨q, p⟩; simp [mem_contStruct_iff]
+
 /-- An environment has empty continuation structure iff it has no continuation entries. -/
 theorem contStruct_eq_empty_iff (γ : OgsEnv Var Cont) :
     contStruct γ = ∅ ↔ ∀ q E p, EnvEntry.cont q E p ∉ γ := by
@@ -331,14 +368,18 @@ def contNames : OgsEnv Var Cont → Finset Cont
   | [] => ∅
   | .val _ _ :: rest => contNames rest
   | .cont q _ p :: rest => insert q (insert p (contNames rest))
+
 /-- Empty environment has no continuation names. -/
 @[simp] theorem contNames_nil : contNames ([] : OgsEnv Var Cont) = ∅ := by rfl
+
 /-- Value entries do not contribute to `contNames`. -/
 @[simp] theorem contNames_cons_val (x : Var) (V : Val Var) (γ : OgsEnv Var Cont) :
     contNames (EnvEntry.val x V :: γ) = contNames γ := by rfl
+
 /-- Continuation entry `[q ↦ (E, p)]` contributes `q` and `p` to `contNames`. -/
 @[simp] theorem contNames_cons_cont (q p : Cont) (E : EvalCtx Var) (γ : OgsEnv Var Cont) :
     contNames (EnvEntry.cont q E p :: γ) = insert q (insert p (contNames γ)) := by rfl
+
 /-- `c ∈ contNames γ` iff `c` occurs on either side of some pair in `contStruct γ`. -/
 theorem mem_contNames_iff {γ : OgsEnv Var Cont} {c : Cont} :
     c ∈ contNames γ ↔ ∃ r : Cont, (c, r) ∈ contStruct γ ∨ (r, c) ∈ contStruct γ := by
@@ -382,12 +423,15 @@ variable {Var : Type u} {Cont : Type v}
 /-- Name-support $\phi$ of an AOGS configuration. -/
 def support : AogsConf Var Cont → Finset (OgsName Var Cont)
   | .active _ _ _ φ => φ | .passive _ φ => φ | .init _ φ => φ
+
 /-- Support of an active AOGS configuration. -/
 @[simp] theorem support_active (M p γ φ) :
     (AogsConf.active M p γ φ : AogsConf Var Cont).support = φ := by rfl
+
 /-- Support of a passive AOGS configuration. -/
 @[simp] theorem support_passive (γ φ) :
     (AogsConf.passive γ φ : AogsConf Var Cont).support = φ := by rfl
+
 /-- Support of an initial AOGS configuration. -/
 @[simp] theorem support_init (M φ) :
     (AogsConf.init M φ : AogsConf Var Cont).support = φ := by rfl
@@ -395,12 +439,15 @@ def support : AogsConf Var Cont → Finset (OgsName Var Cont)
 /-- Underlying environment $\gamma$ of an AOGS configuration (`[]` for initial configurations). -/
 @[expose] def env : AogsConf Var Cont → OgsEnv Var Cont
   | .active _ _ γ _ => γ | .passive γ _ => γ | .init _ _ => []
+
 /-- Environment of an active AOGS configuration. -/
 @[simp] theorem env_active (M p γ φ) :
     (AogsConf.active M p γ φ : AogsConf Var Cont).env = γ := by rfl
+
 /-- Environment of a passive AOGS configuration. -/
 @[simp] theorem env_passive (γ φ) :
     (AogsConf.passive γ φ : AogsConf Var Cont).env = γ := by rfl
+
 /-- Environment of an initial AOGS configuration. -/
 @[simp] theorem env_init (M φ) :
     (AogsConf.init M φ : AogsConf Var Cont).env = [] := by rfl
@@ -408,12 +455,15 @@ def support : AogsConf Var Cont → Finset (OgsName Var Cont)
 /-- Predicate characterizing active AOGS configurations. -/
 def IsActive : AogsConf Var Cont → Prop
   | .active _ _ _ _ => True | .passive _ _ => False | .init _ _ => False
+
 /-- Active configurations satisfy `IsActive`. -/
 @[simp] theorem isActive_active (M p γ φ) :
     (AogsConf.active M p γ φ : AogsConf Var Cont).IsActive := trivial
+
 /-- Passive configurations are not active. -/
 @[simp] theorem not_isActive_passive (γ φ) :
     ¬ (AogsConf.passive γ φ : AogsConf Var Cont).IsActive := id
+
 /-- Initial configurations are not active. -/
 @[simp] theorem not_isActive_init (M φ) :
     ¬ (AogsConf.init M φ : AogsConf Var Cont).IsActive := id
@@ -421,15 +471,19 @@ def IsActive : AogsConf Var Cont → Prop
 /-- Predicate characterizing passive AOGS configurations (including initial configurations). -/
 @[expose] def IsPassive : AogsConf Var Cont → Prop
   | .active _ _ _ _ => False | .passive _ _ => True | .init _ _ => True
+
 /-- Active configurations are not passive. -/
 @[simp] theorem not_isPassive_active (M p γ φ) :
     ¬ (AogsConf.active M p γ φ : AogsConf Var Cont).IsPassive := id
+
 /-- Passive configurations satisfy `IsPassive`. -/
 @[simp] theorem isPassive_passive (γ φ) :
     (AogsConf.passive γ φ : AogsConf Var Cont).IsPassive := trivial
+
 /-- Initial configurations are passive. -/
 @[simp] theorem isPassive_init (M φ) :
     (AogsConf.init M φ : AogsConf Var Cont).IsPassive := trivial
+
 /-- An AOGS configuration is active iff it is not passive. -/
 theorem isActive_iff_not_isPassive (F : AogsConf Var Cont) : F.IsActive ↔ ¬ F.IsPassive := by
   cases F <;> simp
@@ -443,14 +497,17 @@ variable [DecidableEq Var] [DecidableEq Cont]
       (insert p (OgsEnv.contNames γ)).filter (fun c => (.inr c : OgsName Var Cont) ∈ φ)
   | .passive γ φ => (OgsEnv.contNames γ).filter (fun c => (.inr c : OgsName Var Cont) ∈ φ)
   | .init _ _ => ∅
+
 /-- Available continuations of an active AOGS configuration. -/
 @[simp] theorem availableConts_active (M p γ φ) :
     (AogsConf.active M p γ φ : AogsConf Var Cont).availableConts =
       (insert p (OgsEnv.contNames γ)).filter (fun c => (.inr c : OgsName Var Cont) ∈ φ) := by rfl
+
 /-- Available continuations of a passive AOGS configuration. -/
 @[simp] theorem availableConts_passive (γ φ) :
     (AogsConf.passive γ φ : AogsConf Var Cont).availableConts =
       (OgsEnv.contNames γ).filter (fun c => (.inr c : OgsName Var Cont) ∈ φ) := by rfl
+
 /-- Initial AOGS configurations have no available continuation names. -/
 @[simp] theorem availableConts_init (M φ) :
     (AogsConf.init M φ : AogsConf Var Cont).availableConts = ∅ := by rfl
@@ -538,12 +595,15 @@ end PolarityValid
 /-- Singleton AOGS configuration: active with empty environment, or passive with one entry. -/
 @[expose] def IsSingleton : AogsConf Var Cont → Prop
   | .active _ _ γ _ => γ = [] | .passive γ _ => γ.length = 1 | .init _ _ => False
+
 /-- Active configuration is singleton iff its environment is empty. -/
 @[simp] theorem isSingleton_active (M p γ φ) :
     (AogsConf.active M p γ φ : AogsConf Var Cont).IsSingleton ↔ γ = [] := Iff.rfl
+
 /-- Passive configuration is singleton iff its environment has length `1`. -/
 @[simp] theorem isSingleton_passive (γ φ) :
     (AogsConf.passive γ φ : AogsConf Var Cont).IsSingleton ↔ γ.length = 1 := Iff.rfl
+
 /-- Initial AOGS configuration is not singleton. -/
 @[simp] theorem not_isSingleton_init (M φ) :
     ¬ (AogsConf.init M φ : AogsConf Var Cont).IsSingleton := id
@@ -551,17 +611,21 @@ end PolarityValid
 /-- Strongly passive AOGS configuration: passive with empty continuation structure. -/
 def IsStronglyPassive (F : AogsConf Var Cont) : Prop :=
   F.IsPassive ∧ OgsEnv.contStruct F.env = ∅
+
 /-- Definitional expansion of `AogsConf.IsStronglyPassive`. -/
 theorem isStronglyPassive_def (F : AogsConf Var Cont) :
     F.IsStronglyPassive = (F.IsPassive ∧ OgsEnv.contStruct F.env = ∅) := by rfl
+
 /-- Active AOGS configuration is not strongly passive. -/
 @[simp] theorem not_isStronglyPassive_active (M p γ φ) :
     ¬ (AogsConf.active M p γ φ : AogsConf Var Cont).IsStronglyPassive := by
   simp [isStronglyPassive_def]
+
 /-- Passive AOGS configuration is strongly passive iff its continuation structure is empty. -/
 @[simp] theorem isStronglyPassive_passive (γ φ) :
     (AogsConf.passive γ φ : AogsConf Var Cont).IsStronglyPassive ↔ OgsEnv.contStruct γ = ∅ := by
   simp [isStronglyPassive_def]
+
 /-- Initial AOGS configuration is strongly passive. -/
 @[simp] theorem isStronglyPassive_init (M φ) :
     (AogsConf.init M φ : AogsConf Var Cont).IsStronglyPassive := by simp [isStronglyPassive_def]
@@ -610,16 +674,20 @@ variable {Var : Type u} {Cont : Type v} [DecidableEq Var] [DecidableEq Cont] [In
 /-- Alternating OGS LTS as an action-indexed `SetRel` family. -/
 def aogsLTS : OgsAction Var Cont → SetRel (AogsConf Var Cont) (AogsConf Var Cont) :=
   fun μ => {pair | AogsStep μ pair.1 pair.2}
+
 /-- Definitional expansion of `aogsLTS`. -/
 theorem aogsLTS_def (μ : OgsAction Var Cont) :
     (aogsLTS μ : SetRel (AogsConf Var Cont) (AogsConf Var Cont)) =
       {pair | AogsStep μ pair.1 pair.2} := by rfl
+
 /-- Membership characterization for `aogsLTS`. -/
 @[simp] theorem mem_aogsLTS_iff {μ : OgsAction Var Cont} {F₁ F₂ : AogsConf Var Cont} :
     (F₁, F₂) ∈ aogsLTS μ ↔ AogsStep μ F₁ F₂ := Iff.rfl
+
 /-- Weak bisimilarity on alternating OGS configurations. -/
 abbrev AogsWeakBisim : AogsConf Var Cont → AogsConf Var Cont → Prop :=
   SetRel.WeakBisim aogsLTS .tau
+
 /-- Weak trace equivalence on alternating OGS configurations. -/
 abbrev AogsTraceEquiv : AogsConf Var Cont → AogsConf Var Cont → Prop :=
   SetRel.WeakTraceEquiv aogsLTS .tau
@@ -638,13 +706,17 @@ section Dom
 variable [DecidableEq Cont]
 /-- Finite domain of continuation names assigned to threads in `A`. -/
 def dom (A : RunningTerm Var Cont) : Finset Cont := (A.map Prod.fst).toFinset
+
 /-- Definitional expansion of `RunningTerm.dom`. -/
 theorem dom_def (A : RunningTerm Var Cont) : dom A = (A.map Prod.fst).toFinset := by rfl
+
 /-- Empty running term has empty domain. -/
 @[simp] theorem dom_nil : dom ([] : RunningTerm Var Cont) = ∅ := by rfl
+
 /-- Consing a thread inserts its continuation name into the domain. -/
 @[simp] theorem dom_cons (p : Cont) (M : Term Var) (A : RunningTerm Var Cont) :
     dom ((p, M) :: A) = insert p (dom A) := by simp [dom_def]
+
 /-- Membership characterization for `RunningTerm.dom`. -/
 theorem mem_dom_iff {A : RunningTerm Var Cont} {p : Cont} :
     p ∈ dom A ↔ ∃ M : Term Var, (p, M) ∈ A := by simp [dom_def]
@@ -703,16 +775,20 @@ variable {Var : Type u} {Cont : Type v}
 /-- Canonical embedding of AOGS configurations into COGS configurations. -/
 @[expose] def ofAogs : AogsConf Var Cont → CogsConf Var Cont
   | .active M p γ φ => .run [(p, M)] γ φ | .passive γ φ => .run [] γ φ | .init M φ => .init M φ
+
 /-- Embedding of an active AOGS configuration into COGS. -/
 @[simp] theorem ofAogs_active (M : Term Var) (p : Cont) (γ : OgsEnv Var Cont)
     (φ : Finset (OgsName Var Cont)) :
     ofAogs (AogsConf.active M p γ φ) = .run [(p, M)] γ φ := by rfl
+
 /-- Embedding of a passive AOGS configuration into COGS. -/
 @[simp] theorem ofAogs_passive (γ : OgsEnv Var Cont) (φ : Finset (OgsName Var Cont)) :
     ofAogs (AogsConf.passive γ φ) = .run [] γ φ := by rfl
+
 /-- Embedding of an initial AOGS configuration into COGS. -/
 @[simp] theorem ofAogs_init (M : Term Var) (φ : Finset (OgsName Var Cont)) :
     ofAogs (AogsConf.init M φ : AogsConf Var Cont) = .init M φ := by rfl
+
 /-- The canonical embedding `CogsConf.ofAogs` is injective. -/
 theorem ofAogs_injective : Function.Injective (@ofAogs Var Cont) := by
   intro F₁ F₂ h
@@ -722,12 +798,15 @@ theorem ofAogs_injective : Function.Injective (@ofAogs Var Cont) := by
 /-- Name-support $\phi$ of a concurrent OGS configuration. -/
 def support : CogsConf Var Cont → Finset (OgsName Var Cont)
   | .run _ _ φ => φ | .init _ φ => φ
+
 /-- Support of a running COGS configuration. -/
 @[simp] theorem support_run (A : RunningTerm Var Cont) (γ : OgsEnv Var Cont)
     (φ : Finset (OgsName Var Cont)) : (CogsConf.run A γ φ).support = φ := by rfl
+
 /-- Support of an initial COGS configuration. -/
 @[simp] theorem support_init (M : Term Var) (φ : Finset (OgsName Var Cont)) :
     (CogsConf.init M φ : CogsConf Var Cont).support = φ := by rfl
+
 /-- `CogsConf.ofAogs` preserves name-support. -/
 @[simp] theorem support_ofAogs (F : AogsConf Var Cont) : (ofAogs F).support = F.support := by
   cases F <;> rfl
@@ -740,15 +819,18 @@ variable [DecidableEq Var] [DecidableEq Cont]
   | .run A γ φ =>
       (RunningTerm.dom A ∪ OgsEnv.contNames γ).filter (fun c => (.inr c : OgsName Var Cont) ∈ φ)
   | .init _ _ => ∅
+
 /-- Available continuations of a running COGS configuration. -/
 @[simp] theorem availableConts_run (A : RunningTerm Var Cont) (γ : OgsEnv Var Cont)
     (φ : Finset (OgsName Var Cont)) :
     (CogsConf.run A γ φ).availableConts =
       (RunningTerm.dom A ∪ OgsEnv.contNames γ).filter
         (fun c => (.inr c : OgsName Var Cont) ∈ φ) := by rfl
+
 /-- Initial COGS configurations have no available continuation names. -/
 @[simp] theorem availableConts_init (M : Term Var) (φ : Finset (OgsName Var Cont)) :
     (CogsConf.init M φ : CogsConf Var Cont).availableConts = ∅ := by rfl
+
 /-- `CogsConf.ofAogs` preserves available continuation names. -/
 @[simp] theorem availableConts_ofAogs (F : AogsConf Var Cont) :
     (ofAogs F).availableConts = F.availableConts := by
@@ -789,13 +871,16 @@ end Polarity
 /-- Singleton COGS configuration: `A.length + γ.length = 1`. -/
 @[expose] def IsSingleton : CogsConf Var Cont → Prop
   | .run A γ _ => A.length + γ.length = 1 | .init _ _ => False
+
 /-- Running COGS configuration is singleton iff `A.length + γ.length = 1`. -/
 @[simp] theorem isSingleton_run (A : RunningTerm Var Cont) (γ : OgsEnv Var Cont)
     (φ : Finset (OgsName Var Cont)) :
     (CogsConf.run A γ φ).IsSingleton ↔ A.length + γ.length = 1 := Iff.rfl
+
 /-- Initial COGS configuration is not singleton. -/
 @[simp] theorem not_isSingleton_init (M : Term Var) (φ : Finset (OgsName Var Cont)) :
     ¬ (CogsConf.init M φ : CogsConf Var Cont).IsSingleton := id
+
 /-- `CogsConf.ofAogs` reflects and preserves singleton configurations. -/
 @[simp] theorem isSingleton_ofAogs (F : AogsConf Var Cont) :
     (ofAogs F).IsSingleton ↔ F.IsSingleton := by
@@ -804,13 +889,16 @@ end Polarity
 /-- Strongly passive COGS configuration: empty running term and empty continuation structure. -/
 def IsStronglyPassive : CogsConf Var Cont → Prop
   | .run A γ _ => A = [] ∧ OgsEnv.contStruct γ = ∅ | .init _ _ => True
+
 /-- Strong passivity criterion for a running COGS configuration. -/
 @[simp] theorem isStronglyPassive_run (A : RunningTerm Var Cont) (γ : OgsEnv Var Cont)
     (φ : Finset (OgsName Var Cont)) :
     (CogsConf.run A γ φ).IsStronglyPassive ↔ A = [] ∧ OgsEnv.contStruct γ = ∅ := Iff.rfl
+
 /-- Initial COGS configuration is strongly passive. -/
 @[simp] theorem isStronglyPassive_init (M : Term Var) (φ : Finset (OgsName Var Cont)) :
     (CogsConf.init M φ : CogsConf Var Cont).IsStronglyPassive := trivial
+
 /-- `CogsConf.ofAogs` reflects and preserves strong passivity. -/
 @[simp] theorem isStronglyPassive_ofAogs (F : AogsConf Var Cont) :
     (ofAogs F).IsStronglyPassive ↔ F.IsStronglyPassive := by cases F <;> simp
@@ -861,16 +949,20 @@ variable {Var : Type u} {Cont : Type v} [DecidableEq Var] [DecidableEq Cont] [In
 /-- Concurrent OGS LTS as an action-indexed `SetRel` family. -/
 def cogsLTS : OgsAction Var Cont → SetRel (CogsConf Var Cont) (CogsConf Var Cont) :=
   fun μ => {pair | CogsStep μ pair.1 pair.2}
+
 /-- Definitional expansion of `cogsLTS`. -/
 theorem cogsLTS_def (μ : OgsAction Var Cont) :
     (cogsLTS μ : SetRel (CogsConf Var Cont) (CogsConf Var Cont)) =
       {pair | CogsStep μ pair.1 pair.2} := by rfl
+
 /-- Membership characterization for `cogsLTS`. -/
 @[simp] theorem mem_cogsLTS_iff {μ : OgsAction Var Cont} {F₁ F₂ : CogsConf Var Cont} :
     (F₁, F₂) ∈ cogsLTS μ ↔ CogsStep μ F₁ F₂ := Iff.rfl
+
 /-- Weak bisimilarity on concurrent OGS configurations. -/
 abbrev CogsWeakBisim : CogsConf Var Cont → CogsConf Var Cont → Prop :=
   SetRel.WeakBisim cogsLTS .tau
+
 /-- Weak trace equivalence on concurrent OGS configurations. -/
 abbrev CogsTraceEquiv : CogsConf Var Cont → CogsConf Var Cont → Prop :=
   SetRel.WeakTraceEquiv cogsLTS .tau

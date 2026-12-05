@@ -66,71 +66,94 @@ namespace OrliczSpace
 /-- Coercion of an element of `OrliczSpace E Φ μ` to its canonical `AEEqFun` representative. -/
 instance instCoeFun : CoeFun (OrliczSpace E Φ μ) (fun _ ↦ α → E) :=
   ⟨fun f ↦ ((f : α →ₘ[μ] E) : α → E)⟩
+
 @[ext high] theorem ext {f g : OrliczSpace E Φ μ} (h : (f : α → E) =ᵐ[μ] g) : f = g := by
   ext; exact h
+
 @[simp, grind =] theorem mem_iff {f : α →ₘ[μ] E} :
     f ∈ OrliczSpace E Φ μ ↔ eLuxemburgNorm (toYoungFunction Φ) f μ < ∞ := Iff.rfl
+
 /-- Every element of `OrliczSpace E Φ μ` has finite extended Luxemburg norm. -/
 theorem eLuxemburgNorm_lt_top (f : OrliczSpace E Φ μ) :
     eLuxemburgNorm (toYoungFunction Φ) f μ < ∞ := f.prop
+
 /-- The extended Luxemburg norm of an element of `OrliczSpace E Φ μ` is non-top. -/
 theorem eLuxemburgNorm_ne_top (f : OrliczSpace E Φ μ) :
     eLuxemburgNorm (toYoungFunction Φ) f μ ≠ ∞ := (eLuxemburgNorm_lt_top f).ne
+
 /-- Representatives of `OrliczSpace E Φ μ` are strongly measurable. -/
 @[fun_prop] protected theorem stronglyMeasurable (f : OrliczSpace E Φ μ) : StronglyMeasurable f :=
   f.val.stronglyMeasurable
+
 /-- Representatives of `OrliczSpace E Φ μ` are `μ`-a.e. strongly measurable. -/
 @[fun_prop] protected theorem aestronglyMeasurable (f : OrliczSpace E Φ μ) :
     AEStronglyMeasurable f μ := f.val.aestronglyMeasurable
+
 /-- Every element of `OrliczSpace E Φ μ` satisfies `MemOrlicz`. -/
 protected theorem memOrlicz (f : OrliczSpace E Φ μ) : MemOrlicz (toYoungFunction Φ) f μ :=
   memOrlicz_iff.2 ⟨OrliczSpace.aestronglyMeasurable f, eLuxemburgNorm_lt_top f⟩
+
 /-- The representative of `0` in `OrliczSpace E Φ μ` vanishes `μ`-a.e. -/
 theorem coeFn_zero : ⇑(0 : OrliczSpace E Φ μ) =ᵐ[μ] 0 := AEEqFun.coeFn_zero
+
 /-- The representative of `-f` in `OrliczSpace E Φ μ` equals `-⇑f` `μ`-a.e. -/
 theorem coeFn_neg (f : OrliczSpace E Φ μ) : ⇑(-f) =ᵐ[μ] -f := AEEqFun.coeFn_neg _
+
 /-- The representative of `f + g` in `OrliczSpace E Φ μ` equals `⇑f + ⇑g` `μ`-a.e. -/
 theorem coeFn_add (f g : OrliczSpace E Φ μ) : ⇑(f + g) =ᵐ[μ] f + g := AEEqFun.coeFn_add _ _
+
 /-- The representative of `f - g` in `OrliczSpace E Φ μ` equals `⇑f - ⇑g` `μ`-a.e. -/
 theorem coeFn_sub (f g : OrliczSpace E Φ μ) : ⇑(f - g) =ᵐ[μ] f - g := AEEqFun.coeFn_sub _ _
+
 /-- The representative of a finite sum in `OrliczSpace E Φ μ` equals the pointwise sum `μ`-a.e. -/
 theorem coeFn_finsetSum {ι : Type*} (s : Finset ι) (f : ι → OrliczSpace E Φ μ) :
     ⇑(∑ i ∈ s, f i) =ᵐ[μ] ∑ i ∈ s, ⇑(f i) := by
   simpa using AEEqFun.coeFn_finsetSum s (fun i ↦ (f i : α →ₘ[μ] E))
+
 /-- The representative of `hf.toOrliczSpace f` agrees `μ`-a.e. with `f`. -/
 theorem coeFn_toOrliczSpace {f : α → E} (hf : MemOrlicz (toYoungFunction Φ) f μ) :
     ⇑(hf.toOrliczSpace f) =ᵐ[μ] f := AEEqFun.coeFn_mk f hf.aestronglyMeasurable
+
 /-- Almost-everywhere equal `MemOrlicz` functions yield equal elements of `OrliczSpace E Φ μ`. -/
 theorem toOrliczSpace_congr {f g : α → E} (hf : MemOrlicz (toYoungFunction Φ) f μ)
     (hg : MemOrlicz (toYoungFunction Φ) g μ) (hfg : f =ᵐ[μ] g) :
     hf.toOrliczSpace f = hg.toOrliczSpace g :=
   ext <| (coeFn_toOrliczSpace hf).trans (hfg.trans (coeFn_toOrliczSpace hg).symm)
+
 @[simp] theorem toOrliczSpace_eq_iff {f g : α → E} (hf : MemOrlicz (toYoungFunction Φ) f μ)
     (hg : MemOrlicz (toYoungFunction Φ) g μ) :
     hf.toOrliczSpace f = hg.toOrliczSpace g ↔ f =ᵐ[μ] g :=
   ⟨fun h ↦ (coeFn_toOrliczSpace hf).symm.trans
       ((OrliczSpace.ext_iff.1 h).trans (coeFn_toOrliczSpace hg)), toOrliczSpace_congr hf hg⟩
+
 @[simp] theorem toOrliczSpace_coeFn (f : OrliczSpace E Φ μ) :
     (OrliczSpace.memOrlicz f).toOrliczSpace f = f := ext (coeFn_toOrliczSpace _)
 
 /-- Luxemburg norm on `OrliczSpace E Φ μ`. -/
 instance instNorm : Norm (OrliczSpace E Φ μ) where norm f := luxemburgNorm Φ f μ
+
 /-- Nonnegative Luxemburg norm on `OrliczSpace E Φ μ`. -/
 instance instNNNorm : NNNorm (OrliczSpace E Φ μ) where nnNorm f := ⟨‖f‖, luxemburgNorm_nonneg Φ f μ⟩
+
 /-- Metric distance induced by the Luxemburg norm on `OrliczSpace E Φ μ`. -/
 instance instDist : Dist (OrliczSpace E Φ μ) where dist f g := ‖-f + g‖
+
 /-- Extended metric distance induced by `eLuxemburgNorm` on `OrliczSpace E Φ μ`. -/
 instance instEDist : EDist (OrliczSpace E Φ μ) where
   edist f g := eLuxemburgNorm (toYoungFunction Φ) (-⇑f + ⇑g) μ
+
 /-- Definitional unfolding of the Luxemburg norm on `OrliczSpace E Φ μ`. -/
 theorem norm_def (f : OrliczSpace E Φ μ) : ‖f‖ = luxemburgNorm Φ f μ := rfl
+
 @[simp] theorem norm_toOrliczSpace {f : α → E} (hf : MemOrlicz (toYoungFunction Φ) f μ) :
     ‖hf.toOrliczSpace f‖ = luxemburgNorm Φ f μ := by
   rw [norm_def, luxemburgNorm_def, luxemburgNorm_def,
     eLuxemburgNorm_congr_ae (coeFn_toOrliczSpace hf)]
+
 /-- An element of `OrliczSpace E Φ μ` is zero if and only if its representative vanishes `μ`-a.e. -/
 theorem eq_zero_iff_ae_eq_zero {f : OrliczSpace E Φ μ} : f = 0 ↔ (f : α → E) =ᵐ[μ] 0 := by
   rw [OrliczSpace.ext_iff]; exact EventuallyEq.congr_right coeFn_zero
+
 /-- Compatibility of `edist` and `dist` on `OrliczSpace E Φ μ`. -/
 protected theorem edist_dist (f g : OrliczSpace E Φ μ) : edist f g = .ofReal (dist f g) := by
   change eLuxemburgNorm (toYoungFunction Φ) (-⇑f + ⇑g) μ = .ofReal (luxemburgNorm Φ ⇑(-f + g) μ)
@@ -159,6 +182,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (OrliczSpace E Φ μ) :=
 /-- The extended norm on `OrliczSpace E Φ μ` equals `eLuxemburgNorm`. -/
 theorem enorm_def (f : OrliczSpace E Φ μ) : ‖f‖ₑ = eLuxemburgNorm (toYoungFunction Φ) f μ := by
   rw [← ofReal_norm, norm_def, luxemburgNorm_def, ENNReal.ofReal_toReal (eLuxemburgNorm_ne_top f)]
+
 /-- Pointwise a.e. norm domination implies Luxemburg norm domination in `OrliczSpace`. -/
 theorem norm_le_norm_of_ae_le {f : OrliczSpace E Φ μ} {g : OrliczSpace F Φ μ}
     (h : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖) : ‖f‖ ≤ ‖g‖ := by
@@ -175,12 +199,15 @@ def orliczSubmoduleAEEqFun (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E
       rw [eLuxemburgNorm_congr_ae (AEEqFun.coeFn_smul k f),
         eLuxemburgNorm_const_smul hΦ.out.isYoungFunction]
       exact ENNReal.mul_lt_top eNorm_lt_top hf }
+
 /-- `𝕜`-module structure on `OrliczSpace E Φ μ` inherited from `α →ₘ[μ] E`. -/
 instance instModule [NormedField 𝕜] [NormedSpace 𝕜 E] : Module 𝕜 (OrliczSpace E Φ μ) :=
   fast_instance% (orliczSubmoduleAEEqFun (E := E) (Φ := Φ) (μ := μ) 𝕜).module
+
 /-- The representative of `k • f` in `OrliczSpace E Φ μ` equals `k • ⇑f` `μ`-a.e. -/
 theorem coeFn_smul [NormedField 𝕜] [NormedSpace 𝕜 E] (k : 𝕜) (f : OrliczSpace E Φ μ) :
     ⇑(k • f) =ᵐ[μ] k • ⇑f := AEEqFun.coeFn_smul k (f : α →ₘ[μ] E)
+
 /-- `OrliczSpace E Φ μ` is a normed `𝕜`-vector space for any normed field `𝕜`. -/
 instance instNormedSpace [NormedField 𝕜] [NormedSpace 𝕜 E] : NormedSpace 𝕜 (OrliczSpace E Φ μ) where
   norm_smul_le k f := by
@@ -242,15 +269,18 @@ def indicatorConst {s : Set α} (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (c 
   MemOrlicz.toOrliczSpace (s.indicator fun _ ↦ c)
     (memOrlicz_iff.2 ⟨aestronglyMeasurable_const.indicator hs, by
       rw [eLuxemburgNorm_indicator_const hs hμs c]; exact ENNReal.ofReal_lt_top⟩)
+
 /-- Representative of `indicatorConst hs hμs c`. -/
 theorem coeFn_indicatorConst {s : Set α} (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (c : E) :
     ⇑(indicatorConst (Φ := Φ) hs hμs c) =ᵐ[μ] s.indicator (fun _ ↦ c) := coeFn_toOrliczSpace _
+
 /-- Exact Luxemburg norm of a constant indicator function `c • 1_s`. -/
 theorem norm_indicatorConst {s : Set α} (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (c : E) :
     ‖indicatorConst (Φ := Φ) hs hμs c‖ = ‖c‖ / nFunctionInv Φ ((μ s).toReal)⁻¹ := by
   rw [indicatorConst, norm_toOrliczSpace, luxemburgNorm_def,
     eLuxemburgNorm_indicator_const hs hμs c,
     ENNReal.toReal_ofReal (div_nonneg (norm_nonneg c) (hΦ.out.nFunctionInv_nonneg _))]
+
 /-- Subtraction of constant indicators on the same set. -/
 theorem indicatorConst_sub {s : Set α} (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (a b : E) :
     indicatorConst (Φ := Φ) hs hμs a - indicatorConst hs hμs b = indicatorConst hs hμs (a - b) := by
@@ -258,6 +288,7 @@ theorem indicatorConst_sub {s : Set α} (hs : MeasurableSet s) (hμs : μ s ≠ 
     coeFn_indicatorConst (Φ := Φ) hs hμs a, coeFn_indicatorConst (Φ := Φ) hs hμs b,
     coeFn_indicatorConst (Φ := Φ) hs hμs (a - b)] with x hsub ha hb hab
   simp only [Pi.sub_apply] at hsub; rw [hsub, ha, hb, hab]; by_cases hx : x ∈ s <;> simp [hx]
+
 /-- Scalar multiplication of a constant indicator. -/
 theorem indicatorConst_smul [NormedField 𝕜] [NormedSpace 𝕜 E] {s : Set α} (hs : MeasurableSet s)
     (hμs : μ s ≠ ∞) (k : 𝕜) (c : E) :
@@ -266,6 +297,7 @@ theorem indicatorConst_smul [NormedField 𝕜] [NormedSpace 𝕜 E] {s : Set α}
     coeFn_indicatorConst (Φ := Φ) hs hμs c, coeFn_indicatorConst (Φ := Φ) hs hμs (k • c)]
     with x hsm hc hkc
   simp only [Pi.smul_apply] at hsm; rw [hsm, hc, hkc]; by_cases hx : x ∈ s <;> simp [hx]
+
 /-- Luxemburg norm of the difference of two indicators of the same vector `c`. -/
 theorem norm_indicatorConst_sub_indicatorConst {s t : Set α} (hs : MeasurableSet s)
     (ht : MeasurableSet t) (hμs : μ s ≠ ∞) (hμt : μ t ≠ ∞) (c : E) :
@@ -491,10 +523,12 @@ def orliczClosure : Submodule ℝ (OrliczSpace E Φ μ) :=
   (Submodule.span ℝ {f : OrliczSpace E Φ μ |
     ∃ (s : Set α) (hs : MeasurableSet s) (hμs : μ s ≠ ∞) (c : E),
       f = OrliczSpace.indicatorConst hs hμs c}).topologicalClosure
+
 /-- Every constant indicator on a finite-measure measurable set belongs to `orliczClosure E Φ μ`. -/
 theorem indicatorConst_mem_orliczClosure {s : Set α} (hs : MeasurableSet s) (hμs : μ s ≠ ∞)
     (c : E) : OrliczSpace.indicatorConst (Φ := Φ) hs hμs c ∈ orliczClosure E Φ μ :=
   Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨s, hs, hμs, c, rfl⟩)
+
 /-- `orliczClosure E Φ μ` is a closed subset of `OrliczSpace E Φ μ`. -/
 theorem isClosed_orliczClosure : IsClosed (orliczClosure E Φ μ : Set (OrliczSpace E Φ μ)) :=
   Submodule.isClosed_topologicalClosure _

@@ -62,18 +62,22 @@ noncomputable def polarDualLattice (L : Submodule ℤ E) : Submodule ℤ E where
   smul_mem' m {y} hy x hx := by
     obtain ⟨k, hk⟩ := hy x hx
     exact ⟨m * k, by rw [← Int.cast_smul_eq_zsmul ℝ m y, real_inner_smul_right, hk, Int.cast_mul]⟩
+
 /-- Membership in `polarDualLattice L` means integral real inner pairing with all vectors of `L`. -/
 @[simp] theorem mem_polarDualLattice_iff {L : Submodule ℤ E} {y : E} :
     y ∈ polarDualLattice L ↔ ∀ x ∈ L, ∃ k : ℤ, inner ℝ x y = (k : ℝ) := Iff.rfl
+
 /-- Prefix-uniform membership characterization of `polarDualLattice L`. -/
 theorem polarDualLattice_mem_iff {L : Submodule ℤ E} {y : E} :
     y ∈ polarDualLattice L ↔ ∀ x ∈ L, ∃ k : ℤ, inner ℝ x y = (k : ℝ) := Iff.rfl
+
 /-- The polar dual of the zero submodule `{0}` is the entire ambient space `E`. -/
 @[simp] theorem polarDualLattice_bot : polarDualLattice (⊥ : Submodule ℤ E) = ⊤ := by
   ext y
   simp only [mem_polarDualLattice_iff, Submodule.mem_bot, Submodule.mem_top, iff_true]
   rintro _ rfl
   exact ⟨0, by simp⟩
+
 /-- The polar dual of the full ambient space `E` (viewed as a `ℤ`-submodule) is `{0}`. -/
 @[simp] theorem polarDualLattice_top : polarDualLattice (⊤ : Submodule ℤ E) = ⊥ := by
   ext y
@@ -91,12 +95,15 @@ theorem polarDualLattice_mem_iff {L : Submodule ℤ E} {y : E} :
     omega
   · subst hy
     exact fun _ ↦ ⟨0, by simp⟩
+
 /-- Inclusion of `ℤ`-submodules reverses under `polarDualLattice`. -/
 theorem polarDualLattice_le_of_le {L₁ L₂ : Submodule ℤ E} (h : L₁ ≤ L₂) :
     polarDualLattice L₂ ≤ polarDualLattice L₁ := fun _ hy x hx ↦ hy x (h hx)
+
 /-- `polarDualLattice` is antitone on `Submodule ℤ E`. -/
 theorem polarDualLattice_antitone : Antitone (polarDualLattice (E := E)) :=
   fun _ _ h ↦ polarDualLattice_le_of_le h
+
 /-- Symmetry of the real inner product makes `L₁ ≤ polarDualLattice L₂` symmetric in `L₁, L₂`. -/
 theorem polarDualLattice_le_comm {L₁ L₂ : Submodule ℤ E} :
     L₁ ≤ polarDualLattice L₂ ↔ L₂ ≤ polarDualLattice L₁ := by
@@ -105,13 +112,16 @@ theorem polarDualLattice_le_comm {L₁ L₂ : Submodule ℤ E} :
     exact ⟨k, by rwa [real_inner_comm]⟩
   · obtain ⟨k, hk⟩ := h hy x hx
     exact ⟨k, by rwa [real_inner_comm]⟩
+
 /-- `polarDualLattice` defines an antitone Galois connection on `Submodule ℤ E`. -/
 theorem polarDualLattice_galoisConnection :
     GaloisConnection (OrderDual.toDual ∘ polarDualLattice (E := E))
       (polarDualLattice (E := E) ∘ OrderDual.ofDual) := fun _ _ ↦ polarDualLattice_le_comm.symm
+
 /-- Every `ℤ`-submodule is contained in its double polar dual. -/
 theorem polarDualLattice_le_bidual (L : Submodule ℤ E) :
     L ≤ polarDualLattice (polarDualLattice L) := polarDualLattice_le_comm.mpr le_rfl
+
 /-- Polar duality sends joins (`L₁ ⊔ L₂`) to meets (`polarDualLattice L₁ ⊓ polarDualLattice L₂`). -/
 @[simp] theorem polarDualLattice_sup (L₁ L₂ : Submodule ℤ E) :
     polarDualLattice (L₁ ⊔ L₂) = polarDualLattice L₁ ⊓ polarDualLattice L₂ :=
@@ -119,11 +129,13 @@ theorem polarDualLattice_le_bidual (L : Submodule ℤ E) :
     (le_inf (polarDualLattice_le_of_le le_sup_left) (polarDualLattice_le_of_le le_sup_right))
     (polarDualLattice_le_comm.mp (sup_le (polarDualLattice_le_comm.mpr inf_le_left)
       (polarDualLattice_le_comm.mpr inf_le_right)))
+
 /-- Applying `polarDualLattice` three times reduces to a single application. -/
 @[simp] theorem polarDualLattice_triple (L : Submodule ℤ E) :
     polarDualLattice (polarDualLattice (polarDualLattice L)) = polarDualLattice L :=
   le_antisymm (polarDualLattice_le_of_le (polarDualLattice_le_bidual L))
     (polarDualLattice_le_bidual (polarDualLattice L))
+
 /-- Homothety scaling law: for `c ≠ 0`, `(c • L)^∨ = c⁻¹ • L^∨`. -/
 theorem polarDualLattice_smul (L : Submodule ℤ E) {c : ℝ} (hc : c ≠ 0) :
     polarDualLattice (c • L) = c⁻¹ • polarDualLattice L := by
@@ -138,6 +150,7 @@ theorem polarDualLattice_smul (L : Submodule ℤ E) {c : ℝ} (hc : c ≠ 0) :
     exact ⟨k, by
       rw [real_inner_smul_left, real_inner_smul_right, ← mul_assoc, mul_inv_cancel₀ hc, one_mul,
         hk]⟩
+
 /-- Forward linear-isometry equivariance of `polarDualLattice` along `e : E ≃ₗᵢ[ℝ] F`. -/
 @[simp] theorem polarDualLattice_map_linearIsometryEquiv (L : Submodule ℤ E) (e : E ≃ₗᵢ[ℝ] F) :
     polarDualLattice (L.map (e.toLinearEquiv.toLinearMap.restrictScalars ℤ)) =
@@ -151,6 +164,7 @@ theorem polarDualLattice_smul (L : Submodule ℤ E) {c : ℝ} (hc : c ≠ 0) :
   · rintro ⟨y, hy, rfl⟩ _ ⟨x, hx, rfl⟩
     obtain ⟨k, hk⟩ := hy x hx
     exact ⟨k, by rw [e.inner_map_map, hk]⟩
+
 /-- Pullback linear-isometry equivariance of `polarDualLattice` under `ZLattice.comap`. -/
 @[simp] theorem polarDualLattice_comap_linearIsometryEquiv (L : Submodule ℤ E) (e : F ≃ₗᵢ[ℝ] E) :
     polarDualLattice (ZLattice.comap ℝ L e.toLinearEquiv.toLinearMap) =
@@ -179,15 +193,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Fréchet–Riesz vector representing the `j`-th coordinate functional `B.coord j` of `B`. -/
 noncomputable def polarDualCoordVec {ι : Type*} (B : Basis ι ℝ E) (j : ι) : E :=
   (InnerProductSpace.toDual ℝ E).symm (LinearMap.toContinuousLinearMap (B.coord j))
+
 /-- Pairing `x : E` against `polarDualCoordVec B j` extracts the coordinate `B.repr x j`. -/
 @[simp] theorem polarDualCoordVec_inner_right {ι : Type*} (B : Basis ι ℝ E) (x : E) (j : ι) :
     inner ℝ x (polarDualCoordVec B j) = B.repr x j := by
   rw [real_inner_comm, polarDualCoordVec, InnerProductSpace.toDual_symm_apply]
   rfl
+
 /-- Biorthogonality of `B` and `polarDualCoordVec B`. -/
 theorem polarDualCoordVec_inner_basis {ι : Type*} [DecidableEq ι] (B : Basis ι ℝ E) (i j : ι) :
     inner ℝ (B i) (polarDualCoordVec B j) = if i = j then 1 else 0 := by
   rw [polarDualCoordVec_inner_right, Basis.repr_self, Finsupp.single_apply]
+
 /-- The Riesz dual `ℝ`-basis `B^∨` of `E` biorthogonal to a finite `ℝ`-basis `B : Basis ι ℝ E`. -/
 noncomputable def polarDualBasis {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) : Basis ι ℝ E :=
   Basis.ofEquivFun
@@ -217,9 +234,11 @@ noncomputable def polarDualBasis {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) 
         rw [hsum, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ i)]
       map_add' := fun y₁ y₂ ↦ funext fun i ↦ inner_add_right (B i) y₁ y₂
       map_smul' := fun r y ↦ funext fun i ↦ real_inner_smul_right (B i) y r }
+
 /-- The `i`-th coordinate of `y` in `polarDualBasis B` is `inner ℝ (B i) y`. -/
 @[simp] theorem polarDualBasis_repr_apply {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) (y : E)
     (i : ι) : (polarDualBasis B).repr y i = inner ℝ (B i) y := rfl
+
 /-- Evaluating `polarDualBasis B` at `j` recovers `polarDualCoordVec B j`. -/
 @[simp] theorem polarDualBasis_apply {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) (j : ι) :
     polarDualBasis B j = polarDualCoordVec B j := by
@@ -230,6 +249,7 @@ noncomputable def polarDualBasis {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) 
   rcases eq_or_ne j i with rfl | hij
   · rfl
   · rw [ite_eq_right hij, ite_eq_right hij.symm]
+
 private theorem polarDualBasis_involutive {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) :
     polarDualBasis (polarDualBasis B) = B := by
   classical
@@ -244,6 +264,7 @@ private theorem polarDualBasis_involutive {ι : Type*} [Fintype ι] (B : Basis �
   rcases eq_or_ne j i with rfl | hij
   · rfl
   · rw [ite_eq_right hij, ite_eq_right hij.symm]
+
 /-- The polar dual of `Submodule.span ℤ (Set.range B)` is `Submodule.span ℤ (Set.range B^∨)`. -/
 theorem polarDualLattice_eq_span_polarDualBasis {ι : Type*} [Fintype ι] (B : Basis ι ℝ E) :
     polarDualLattice (Submodule.span ℤ (Set.range B)) =
@@ -260,10 +281,12 @@ theorem polarDualLattice_eq_span_polarDualBasis {ι : Type*} [Fintype ι] (B : B
     conv_lhs => rw [← B.sum_repr x]
     rw [sum_inner, Int.cast_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [real_inner_smul_left, ← hm i, ← hk i, Int.cast_mul]
+
 /-- Vectors in `E` biorthogonal to `Module.Free.chooseBasis ℤ L` for a full lattice `L`. -/
 noncomputable def polarDualChooseBasisVec (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] : Module.Free.ChooseBasisIndex ℤ L → E :=
   polarDualBasis ((Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L)
+
 /-- Biorthogonality of `Module.Free.chooseBasis ℤ L` and `polarDualChooseBasisVec L`. -/
 theorem polarDualChooseBasisVec_inner (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     [DecidableEq (Module.Free.ChooseBasisIndex ℤ L)] (i j : Module.Free.ChooseBasisIndex ℤ L) :
@@ -271,17 +294,20 @@ theorem polarDualChooseBasisVec_inner (L : Submodule ℤ E) [DiscreteTopology L]
       if i = j then 1 else 0 := by
   rw [polarDualChooseBasisVec, polarDualBasis_apply,
     ← (Module.Free.chooseBasis ℤ L).ofZLatticeBasis_apply ℝ L i, polarDualCoordVec_inner_basis]
+
 /-- `polarDualLattice L` equals the `ℤ`-span of `polarDualChooseBasisVec L`. -/
 theorem polarDualLattice_eq_span_chooseBasis (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
     polarDualLattice L = Submodule.span ℤ (Set.range (polarDualChooseBasisVec L)) := by
   conv_lhs => rw [← (Module.Free.chooseBasis ℤ L).ofZLatticeBasis_span ℝ L]
   exact polarDualLattice_eq_span_polarDualBasis ((Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L)
+
 /-- Canonical biorthogonal `ℤ`-basis of `polarDualLattice L` dual to `chooseBasis ℤ L`. -/
 noncomputable def polarDualChooseBasis (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     Basis (Module.Free.ChooseBasisIndex ℤ L) ℤ (polarDualLattice L) :=
   ((polarDualBasis ((Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L)).restrictScalars ℤ).map
     (LinearEquiv.ofEq _ _ (polarDualLattice_eq_span_chooseBasis L).symm)
+
 /-- Coercing `polarDualChooseBasis L j` into `E` yields `polarDualChooseBasisVec L j`. -/
 @[simp] theorem polarDualChooseBasis_coe (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (j : Module.Free.ChooseBasisIndex ℤ L) :
@@ -289,11 +315,13 @@ noncomputable def polarDualChooseBasis (L : Submodule ℤ E) [DiscreteTopology L
   rw [polarDualChooseBasis, Basis.map_apply]
   exact (polarDualBasis ((Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L)).restrictScalars_apply
     ℤ j
+
 /-- The polar dual of a full `ℤ`-lattice carries the discrete topology. -/
 theorem polarDualLattice_discreteTopology (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] : DiscreteTopology (polarDualLattice L) := by
   rw [polarDualLattice_eq_span_chooseBasis L, polarDualChooseBasisVec]
   infer_instance
+
 /-- The polar dual of a full `ℤ`-lattice spans `E` over `ℝ` (`IsZLattice ℝ`). -/
 theorem polarDualLattice_isZLattice (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     @IsZLattice ℝ _ E _ _ (polarDualLattice L) (polarDualLattice_discreteTopology L) := by
@@ -301,6 +329,7 @@ theorem polarDualLattice_isZLattice (L : Submodule ℤ E) [DiscreteTopology L] [
   refine ⟨?_⟩
   rw [polarDualLattice_eq_span_chooseBasis L, polarDualChooseBasisVec]
   exact ZSpan.span_top _
+
 /-- Biduality / involutivity: for a full `ℤ`-lattice `L` in `E`, `(L^∨)^∨ = L`. -/
 @[simp] theorem polarDualLattice_involutive (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] : polarDualLattice (polarDualLattice L) = L := by
@@ -354,11 +383,13 @@ theorem polarDualLattice_covolume_mul_covolume (L : Submodule ℤ E) [DiscreteTo
     rw [mul_comm, Basis.det_apply, Basis.det_apply, ← Matrix.det_transpose (o.toBasis.toMatrix B),
       ← Matrix.det_mul, hmat, Matrix.det_one]
   rw [hcovD, hcovL, ← abs_mul, hdet, abs_one]
+
 /-- Inverse covolume reciprocity: `covolume (L^∨) = (covolume L)⁻¹`. -/
 @[simp] theorem polarDualLattice_covolume (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
     ZLattice.covolume (polarDualLattice L) volume = (ZLattice.covolume L volume)⁻¹ :=
   eq_inv_of_mul_eq_one_left (polarDualLattice_covolume_mul_covolume L)
+
 /-- Arakelov degree reciprocity: `-log covolume (L^∨) = log covolume L`. -/
 theorem polarDualLattice_neg_log_covolume (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
@@ -381,10 +412,12 @@ theorem polarDualLattice_one_le_abs_inner {L : Submodule ℤ E} {x y : E} (hx : 
   have hk0 : k ≠ 0 := fun h0 ↦ hxy (by rw [hk, h0, Int.cast_zero])
   have habsR : (1 : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast Int.one_le_abs hk0
   rwa [← hk] at habsR
+
 /-- Cauchy–Schwarz pairing bound: non-orthogonal `x ∈ L`, `y ∈ L^∨` satisfy `1 ≤ ‖x‖ * ‖y‖`. -/
 theorem polarDualLattice_one_le_norm_mul_norm {L : Submodule ℤ E} {x y : E} (hx : x ∈ L)
     (hy : y ∈ polarDualLattice L) (hxy : inner ℝ x y ≠ 0) : 1 ≤ ‖x‖ * ‖y‖ :=
   (polarDualLattice_one_le_abs_inner hx hy hxy).trans (abs_real_inner_le_norm x y)
+
 /-- Contrapositive orthogonality: `x ∈ L`, `y ∈ L^∨`, `‖x‖ * ‖y‖ < 1` force `inner ℝ x y = 0`. -/
 theorem polarDualLattice_inner_eq_zero_of_norm_mul_lt_one {L : Submodule ℤ E} {x y : E}
     (hx : x ∈ L) (hy : y ∈ polarDualLattice L) (hlt : ‖x‖ * ‖y‖ < 1) : inner ℝ x y = 0 := by
@@ -402,18 +435,22 @@ noncomputable def polarDualUnitBall (E : Type*) [NormedAddCommGroup E] [NormedSp
   convex' := convex_closedBall 0 1
   isCompact' := isCompact_closedBall 0 1
   nonempty' := Metric.nonempty_closedBall.2 zero_le_one
+
 /-- The underlying set of `polarDualUnitBall E` is `Metric.closedBall 0 1`. -/
 @[simp] theorem polarDualUnitBall_coe (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] :
     ((polarDualUnitBall E : ConvexBody E) : Set E) = Metric.closedBall 0 1 := rfl
+
 /-- Membership in `polarDualUnitBall E` is `‖x‖ ≤ 1`. -/
 @[simp] theorem polarDualUnitBall_mem_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {x : E} : x ∈ polarDualUnitBall E ↔ ‖x‖ ≤ 1 := mem_closedBall_zero_iff
+
 /-- The origin lies in the interior of `polarDualUnitBall E`. -/
 theorem polarDualUnitBall_zero_mem_interior (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] : (0 : E) ∈ interior (polarDualUnitBall E : Set E) :=
   mem_interior.2 ⟨Metric.ball 0 1, Metric.ball_subset_closedBall, Metric.isOpen_ball,
     Metric.mem_ball_self zero_lt_one⟩
+
 /-- For `t ≥ 0`, membership in `t • polarDualUnitBall E` is equivalent to `‖x‖ ≤ t`. -/
 theorem polarDualUnitBall_mem_smul_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {t : ℝ} (ht : 0 ≤ t) {x : E} :
@@ -430,6 +467,7 @@ theorem polarDualUnitBall_mem_smul_iff {E : Type*} [NormedAddCommGroup E] [Norme
     · refine ⟨t⁻¹ • x, ?_, smul_inv_smul₀ htpos.ne' x⟩
       rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr ht)]
       exact inv_mul_le_one_of_le₀ hx ht
+
 /-- The Minkowski gauge of `polarDualUnitBall E` is the norm `‖x‖`. -/
 theorem polarDualUnitBall_gauge {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] (x : E) : gauge (polarDualUnitBall E : Set E) x = ‖x‖ := by
@@ -498,6 +536,7 @@ theorem polarDualLattice_index_transference (L : Submodule ℤ E) [DiscreteTopol
   rw [hnorm_u, hnorm_w] at h1
   exact h1.trans (mul_le_mul hle_u hle_w (ZLattice.successiveMin_nonneg _ _ _)
     (ZLattice.successiveMin_nonneg _ _ _))
+
 /-- Gillet–Soulé / Banaszczyk lower transference: `1 ≤ λ_1(L) * λ_n(L^∨)` for `finrank ℝ E ≥ 1`. -/
 theorem polarDualLattice_transference (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (hn : 0 < finrank ℝ E) :
@@ -505,6 +544,7 @@ theorem polarDualLattice_transference (L : Submodule ℤ E) [DiscreteTopology L]
       ZLattice.successiveMin (polarDualLattice L) (polarDualUnitBall E)
         ⟨finrank ℝ E - 1, Nat.sub_lt hn zero_lt_one⟩ := by
   simpa using polarDualLattice_index_transference L ⟨0, hn⟩
+
 /-- Body-polymorphic transference bound for any `K : ConvexBody E` with `K = closedBall 0 1`. -/
 theorem polarDualLattice_transference_of_eq_closedBall (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {K : ConvexBody E} (hK : (K : Set E) = Metric.closedBall 0 1)
@@ -515,6 +555,7 @@ theorem polarDualLattice_transference_of_eq_closedBall (L : Submodule ℤ E) [Di
   have hKB : K = polarDualUnitBall E := ConvexBody.ext hK
   rw [hKB]
   exact polarDualLattice_transference L hn
+
 /-- Rank-one exact reciprocity: when `finrank ℝ E = 1`, `λ_1(L) * λ_1(L^∨) = 1`. -/
 theorem polarDualLattice_rank_one_reciprocity (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (h1 : finrank ℝ E = 1) :
@@ -585,14 +626,17 @@ section OrthonormalAndStdLattice
     rw [polarDualBasis_apply, polarDualCoordVec_inner_basis, OrthonormalBasis.coe_toBasis,
       o.inner_eq_ite]
   rw [← o.coe_toBasis, polarDualLattice_eq_span_polarDualBasis o.toBasis, ho]
+
 /-- The standard self-dual Euclidean integer lattice `ℤⁿ ⊆ EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def polarDualStdLattice (n : ℕ) : Submodule ℤ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ))
+
 /-- `polarDualStdLattice n` carries the discrete topology. -/
 theorem polarDualStdLattice_discreteTopology (n : ℕ) :
     DiscreteTopology (polarDualStdLattice n) := by
   rw [polarDualStdLattice, ← (EuclideanSpace.basisFun (Fin n) ℝ).coe_toBasis]
   infer_instance
+
 /-- `polarDualStdLattice n` spans `EuclideanSpace ℝ (Fin n)` over `ℝ`. -/
 theorem polarDualStdLattice_isZLattice (n : ℕ) :
     @IsZLattice ℝ _ (EuclideanSpace ℝ (Fin n)) _ _ (polarDualStdLattice n)
@@ -601,10 +645,12 @@ theorem polarDualStdLattice_isZLattice (n : ℕ) :
   refine ⟨?_⟩
   rw [polarDualStdLattice, ← (EuclideanSpace.basisFun (Fin n) ℝ).coe_toBasis]
   exact ZSpan.span_top _
+
 /-- Self-duality of `ℤⁿ`: `polarDualLattice (polarDualStdLattice n) = polarDualStdLattice n`. -/
 @[simp] theorem polarDualLattice_stdLattice (n : ℕ) :
     polarDualLattice (polarDualStdLattice n) = polarDualStdLattice n :=
   polarDualLattice_span_orthonormalBasis (EuclideanSpace.basisFun (Fin n) ℝ)
+
 /-- `polarDualStdLattice n` is unimodular (`covolume = 1`). -/
 @[simp] theorem polarDualStdLattice_covolume (n : ℕ) :
     ZLattice.covolume (polarDualStdLattice n) volume = 1 := by
@@ -624,6 +670,7 @@ theorem polarDualStdLattice_isZLattice (n : ℕ) :
       simp only [Function.comp_apply, bZ, Basis.map_apply, LinearEquiv.coe_ofEq_apply,
         Basis.restrictScalars_apply]
   rw [hvol, mul_one, hfun, Basis.det_self, abs_one]
+
 /-- Every Euclidean successive minimum of `polarDualStdLattice n` equals `1`. -/
 @[simp] theorem polarDualStdLattice_successiveMin {n : ℕ}
     (i : Fin (finrank ℝ (EuclideanSpace ℝ (Fin n)))) :
@@ -670,21 +717,27 @@ section DiagonalLatticeAndSharpness
 /-- Generating vectors `(α e₀, β e₁)` of the planar diagonal lattice in `ℝ²`. -/
 noncomputable def polarDualDiagVec (α β : ℝ) : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
   fun i ↦ (if i = 0 then α else β) • EuclideanSpace.basisFun (Fin 2) ℝ i
+
 /-- Planar diagonal `ℤ`-submodule $\Lambda(\alpha, \beta) \subseteq \mathbb{R}^2$. -/
 noncomputable def polarDualDiagLattice (α β : ℝ) : Submodule ℤ (EuclideanSpace ℝ (Fin 2)) :=
   Submodule.span ℤ (Set.range (polarDualDiagVec α β))
+
 private theorem polarDualDiagVec_apply_zero (α β : ℝ) :
     (polarDualDiagVec α β 0) 0 = α ∧ (polarDualDiagVec α β 0) 1 = 0 := by
   simp [polarDualDiagVec, EuclideanSpace.basisFun_apply]
+
 private theorem polarDualDiagVec_apply_one (α β : ℝ) :
     (polarDualDiagVec α β 1) 0 = 0 ∧ (polarDualDiagVec α β 1) 1 = β := by
   simp [polarDualDiagVec, EuclideanSpace.basisFun_apply]
+
 private theorem inner_fin_two (x y : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]
   simp [mul_comm]
+
 private theorem norm_sq_fin_two (x : EuclideanSpace ℝ (Fin 2)) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_fin_two, sq, sq]
+
 private theorem polarDualDiagVec_norm_zero {α : ℝ} (hα : 0 ≤ α) (β : ℝ) :
     ‖polarDualDiagVec α β 0‖ = α := by
   have h0 := polarDualDiagVec_apply_zero α β
@@ -692,6 +745,7 @@ private theorem polarDualDiagVec_norm_zero {α : ℝ} (hα : 0 ≤ α) (β : ℝ
     rw [norm_sq_fin_two, h0.1, h0.2]
     ring
   nlinarith [norm_nonneg (polarDualDiagVec α β 0)]
+
 private theorem polarDualDiagVec_norm_one (α : ℝ) {β : ℝ} (hβ : 0 ≤ β) :
     ‖polarDualDiagVec α β 1‖ = β := by
   have h1 := polarDualDiagVec_apply_one α β
@@ -699,6 +753,7 @@ private theorem polarDualDiagVec_norm_one (α : ℝ) {β : ℝ} (hβ : 0 ≤ β)
     rw [norm_sq_fin_two, h1.1, h1.2]
     ring
   nlinarith [norm_nonneg (polarDualDiagVec α β 1)]
+
 /-- Coordinate characterization of membership in `polarDualDiagLattice α β`. -/
 @[simp] theorem polarDualDiagLattice_mem_iff {α β : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ polarDualDiagLattice α β ↔
@@ -721,6 +776,7 @@ private theorem polarDualDiagVec_norm_one (α : ℝ) {β : ℝ} (hβ : 0 ≤ β)
     fin_cases i
     · simp [← Int.cast_smul_eq_zsmul ℝ, h0.1, h1.1, hm]
     · simp [← Int.cast_smul_eq_zsmul ℝ, h0.2, h1.2, hn]
+
 /-- For `α, β ≠ 0`, `polarDualDiagVec α β` forms an `ℝ`-basis of `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def polarDualDiagBasis {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
     Basis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)) :=
@@ -751,6 +807,7 @@ noncomputable def polarDualDiagBasis {α β : ℝ} (hα : α ≠ 0) (hβ : β �
         fin_cases i
         · simp [mul_left_comm]
         · simp [mul_left_comm] }
+
 /-- Evaluating `polarDualDiagBasis hα hβ` at `j` recovers `polarDualDiagVec α β j`. -/
 @[simp] theorem polarDualDiagBasis_apply {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) (j : Fin 2) :
     polarDualDiagBasis hα hβ j = polarDualDiagVec α β j := by
@@ -762,17 +819,20 @@ noncomputable def polarDualDiagBasis {α β : ℝ} (hα : α ≠ 0) (hβ : β �
   fin_cases j
   · simp
   · simp
+
 /-- `polarDualDiagLattice α β` is the `ℤ`-span of `polarDualDiagBasis hα hβ`. -/
 theorem polarDualDiagLattice_eq_span_basis {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
     polarDualDiagLattice α β = Submodule.span ℤ (Set.range (polarDualDiagBasis hα hβ)) := by
   rw [polarDualDiagLattice]
   exact congrArg (Submodule.span ℤ)
     (congrArg Set.range (funext fun j ↦ (polarDualDiagBasis_apply hα hβ j).symm))
+
 /-- When `α ≠ 0` and `β ≠ 0`, `polarDualDiagLattice α β` carries the discrete topology. -/
 theorem polarDualDiagLattice_discreteTopology {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
     DiscreteTopology (polarDualDiagLattice α β) := by
   rw [polarDualDiagLattice_eq_span_basis hα hβ]
   infer_instance
+
 /-- When `α ≠ 0` and `β ≠ 0`, `polarDualDiagLattice α β` is a full `ℤ`-lattice in `ℝ²`. -/
 theorem polarDualDiagLattice_isZLattice {α β : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0) :
     @IsZLattice ℝ _ (EuclideanSpace ℝ (Fin 2)) _ _ (polarDualDiagLattice α β)
@@ -781,6 +841,7 @@ theorem polarDualDiagLattice_isZLattice {α β : ℝ} (hα : α ≠ 0) (hβ : β
   refine ⟨?_⟩
   rw [polarDualDiagLattice_eq_span_basis hα hβ]
   exact ZSpan.span_top _
+
 /-- Explicit polar dual of a diagonal lattice: `(Λ(α, β))^∨ = Λ(α⁻¹, β⁻¹)` for `α, β > 0`. -/
 @[simp] theorem polarDualLattice_diagLattice {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
     polarDualLattice (polarDualDiagLattice α β) = polarDualDiagLattice α⁻¹ β⁻¹ := by
@@ -805,6 +866,7 @@ theorem polarDualDiagLattice_isZLattice {α β : ℝ} (hα : α ≠ 0) (hβ : β
           (p : ℝ) * (m : ℝ) * (α * α⁻¹) + (q : ℝ) * (n : ℝ) * (β * β⁻¹) := by ring
       _ = (p : ℝ) * (m : ℝ) + (q : ℝ) * (n : ℝ) := by
           rw [mul_inv_cancel₀ hα0, mul_inv_cancel₀ hβ0, mul_one, mul_one]
+
 /-- For `α, β > 0`, the covolume of `polarDualDiagLattice α β` is `α * β`. -/
 @[simp] theorem polarDualDiagLattice_covolume {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
     ZLattice.covolume (polarDualDiagLattice α β) volume = α * β := by
@@ -834,10 +896,12 @@ theorem polarDualDiagLattice_isZLattice {α β : ℝ} (hα : α ≠ 0) (hβ : β
     rw [Basis.det_apply, Matrix.det_fin_two, hM 0 0, hM 1 1, hM 0 1, hM 1 0, h0.1, h1.2, h1.1, h0.2]
     ring
   rw [hdet, abs_of_pos (mul_pos hα hβ)]
+
 /-- For every `α > 0`, `polarDualDiagLattice α α⁻¹` is unimodular (`covolume = 1`). -/
 theorem polarDualDiagLattice_covolume_unimodular {α : ℝ} (hα : 0 < α) :
     ZLattice.covolume (polarDualDiagLattice α α⁻¹) volume = 1 := by
   rw [polarDualDiagLattice_covolume hα (inv_pos.mpr hα), mul_inv_cancel₀ hα.ne']
+
 /-- For `α, β > 0`, the first successive minimum of `polarDualDiagLattice α β` equals `min α β`. -/
 @[simp] theorem polarDualDiagLattice_successiveMin_zero {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
     ZLattice.successiveMin (polarDualDiagLattice α β)
@@ -890,6 +954,7 @@ theorem polarDualDiagLattice_covolume_unimodular {α : ℝ} (hα : 0 < α) :
       have hnsq : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith [sq_abs (n : ℝ)]
       nlinarith [pow_le_pow_left₀ hmin_nn (min_le_right α β) 2, sq_nonneg ((m : ℝ) * α)]
   nlinarith [norm_nonneg x]
+
 /-- For `α, β > 0`, the second successive minimum of `polarDualDiagLattice α β` equals `max α β`. -/
 @[simp] theorem polarDualDiagLattice_successiveMin_one {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
     ZLattice.successiveMin (polarDualDiagLattice α β)
@@ -934,6 +999,7 @@ theorem polarDualDiagLattice_covolume_unimodular {α : ℝ} (hα : 0 < α) :
   rw [hmin_inv] at htr
   have hmul := mul_le_mul_of_nonneg_left htr hmax_pos.le
   rwa [mul_one, ← mul_assoc, mul_inv_cancel₀ hmax_pos.ne', one_mul] at hmul
+
 /-- Explicit planar sharpness (`0 < ε < 2`): `α = √(ε / 2)` gives `λ_1(L) * λ_1(L^∨) = α^2 < ε`. -/
 theorem polarDualDiagLattice_sharpness_of_lt_two {ε : ℝ} (hε0 : 0 < ε) (hε2 : ε < 2) :
     let α := Real.sqrt (ε / 2)
@@ -960,6 +1026,7 @@ theorem polarDualDiagLattice_sharpness_of_lt_two {ε : ℝ} (hε0 : 0 < ε) (hε
     polarDualDiagLattice_successiveMin_zero hα_pos (inv_pos.mpr hα_pos),
     polarDualDiagLattice_successiveMin_zero (inv_pos.mpr hα_pos) hα_pos,
     min_comm α⁻¹ α, min_eq_left hα_le_inv, sq]
+
 /-- Unconditional dimension-2 sharpness: for every `ε > 0`, `λ_1(L) * λ_1(L^∨) < ε` is realized. -/
 theorem polarDualDiagLattice_exists_sharpness {ε : ℝ} (hε : 0 < ε) : ∃ α : ℝ, 0 < α ∧ α < 1 ∧
       ZLattice.covolume (polarDualDiagLattice α α⁻¹) volume = 1 ∧
@@ -974,6 +1041,7 @@ theorem polarDualDiagLattice_exists_sharpness {ε : ℝ} (hε : 0 < ε) : ∃ α
   obtain ⟨hα_pos, hα_lt, hcov, hprod, hsq_lt⟩ :=
     polarDualDiagLattice_sharpness_of_lt_two hδ_pos hδ_lt_two
   exact ⟨Real.sqrt (δ / 2), hα_pos, hα_lt, hcov, hprod, hsq_lt.trans_le (min_le_left ε 1)⟩
+
 /-- Refutation of `1 ≤ λ_1(L) * λ_1(L^∨)` on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem polarDualDiagLattice_not_forall_one_le_first_min_mul :
     ¬ (∀ (L : Submodule ℤ (EuclideanSpace ℝ (Fin 2))) [DiscreteTopology L] [IsZLattice ℝ L],

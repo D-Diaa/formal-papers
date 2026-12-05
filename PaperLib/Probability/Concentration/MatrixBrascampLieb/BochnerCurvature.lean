@@ -45,9 +45,13 @@ open scoped ContDiff ENNReal InnerProductSpace Matrix.Norms.L2Operator MatrixOrd
 namespace PaperLib.ProbabilityTheory
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev eVec {n : ℕ} (i : Fin n) : E n := EuclideanSpace.single i (1 : ℝ)
+
 private abbrev ballSet (n : ℕ) (R : ℝ) : Set (E n) := Metric.ball (0 : E n) (3 * R)
+
 private abbrev ballMeas (n : ℕ) (R : ℝ) : Measure (E n) := volume.restrict (ballSet n R)
+
 private abbrev ballOpens (n : ℕ) (R : ℝ) : TopologicalSpace.Opens (E n) :=
   ⟨ballSet n R, Metric.isOpen_ball⟩
 

@@ -803,27 +803,48 @@ section AlgSimp
 variable (r : ℝ) (c : ℂ) (n : ℕ) (m : ℤ) (f g : CircleC1Holder β) (w : Circle)
 
 @[simp] theorem toHolder_zero : (0 : CircleC1Holder β).toHolder = 0 := by rfl
+
 @[simp] theorem toHolder_add : (f + g).toHolder = f.toHolder + g.toHolder := by rfl
+
 @[simp] theorem toHolder_neg : (-f).toHolder = -f.toHolder := by rfl
+
 @[simp] theorem toHolder_sub : (f - g).toHolder = f.toHolder - g.toHolder := by rfl
+
 @[simp] theorem toHolder_smul : (r • f).toHolder = r • f.toHolder := by rfl
+
 @[simp] theorem toHolder_nsmul : (n • f).toHolder = n • f.toHolder := by rfl
+
 @[simp] theorem toHolder_zsmul : (m • f).toHolder = m • f.toHolder := by rfl
+
 @[simp] theorem toHolder_smul_complex : (c • f).toHolder = c • f.toHolder := by rfl
+
 @[simp] theorem circleDeriv_zero : (0 : CircleC1Holder β).circleDeriv = 0 := by rfl
+
 @[simp] theorem circleDeriv_add : (f + g).circleDeriv = f.circleDeriv + g.circleDeriv := by rfl
+
 @[simp] theorem circleDeriv_neg : (-f).circleDeriv = -f.circleDeriv := by rfl
+
 @[simp] theorem circleDeriv_sub : (f - g).circleDeriv = f.circleDeriv - g.circleDeriv := by rfl
+
 @[simp] theorem circleDeriv_smul : (r • f).circleDeriv = r • f.circleDeriv := by rfl
+
 @[simp] theorem circleDeriv_nsmul : (n • f).circleDeriv = n • f.circleDeriv := by rfl
+
 @[simp] theorem circleDeriv_zsmul : (m • f).circleDeriv = m • f.circleDeriv := by rfl
+
 @[simp] theorem circleDeriv_smul_complex : (c • f).circleDeriv = c • f.circleDeriv := by rfl
+
 @[simp, grind =] theorem zero_apply : (0 : CircleC1Holder β) w = 0 :=
   TauCeti.HolderSpace.zero_apply w
+
 @[simp, grind =] theorem add_apply : (f + g) w = f w + g w := by rw [← toHolder_apply]; simp
+
 @[simp, grind =] theorem neg_apply : (-f) w = -f w := TauCeti.HolderSpace.neg_apply f.toHolder w
+
 @[simp, grind =] theorem sub_apply : (f - g) w = f w - g w := by rw [← toHolder_apply]; simp
+
 @[simp, grind =] theorem smul_apply : (r • f) w = r • f w := by rw [← toHolder_apply]; simp
+
 @[simp, grind =] theorem smul_complex_apply : (c • f) w = c * f w := by
   rw [← toHolder_apply, toHolder_smul_complex, CircleAnalysis.smul_complex_apply]; rfl
 

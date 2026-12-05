@@ -80,6 +80,7 @@ section AbstractGelfandTrick
 theorem mul_comm_of_antiInv {A : Type*} [Mul A] {τ : A → A} {x y : A}
     (hanti : τ (x * y) = τ y * τ x) (hx : τ x = x) (hy : τ y = y) (hxy : τ (x * y) = x * y) :
     x * y = y * x := by rw [← hxy, hanti, hx, hy]
+
 /-- **Two-map Gelfand–Kazhdan trick**: if `σ : A → A` is injective and multiplicative on `(y, x)`,
 `τ : A → A` is anti-multiplicative on `(x, y)`, and `τ` agrees with `σ` on `x`, `y`, and `x * y`,
 then `x` and `y` commute. -/
@@ -88,28 +89,35 @@ theorem mul_comm_of_hom_eq_antiHom {A : Type*} [Mul A] {σ τ : A → A} {x y : 
     (hτ_anti : τ (x * y) = τ y * τ x) (hx : τ x = σ x) (hy : τ y = σ y)
     (hxy : τ (x * y) = σ (x * y)) : x * y = y * x :=
   hσ_inj <| by rw [← hxy, hτ_anti, hx, hy, ← hσ_mul]
+
 /-- A function `f : G → E` is *`K`-conjugation-invariant* if `f (k * g * k⁻¹) = f g` for all
 `g : G` and `k : K`. -/
 def IsConjInvariant {G E : Type*} [Group G] (K : Subgroup G) (f : G → E) : Prop :=
   ∀ (g : G) (k : K), f ((k : G) * g * (k : G)⁻¹) = f g
+
 /-- Definitional characterization of `TauCeti.IsConjInvariant`. -/
 theorem isConjInvariant_def {G E : Type*} [Group G] (K : Subgroup G) (f : G → E) :
     IsConjInvariant K f = ∀ (g : G) (k : K), f ((k : G) * g * (k : G)⁻¹) = f g := rfl
+
 /-- Characterization of `TauCeti.IsConjInvariant`. -/
 @[simp, grind =] theorem isConjInvariant_iff {G E : Type*} [Group G] {K : Subgroup G} {f : G → E} :
     IsConjInvariant K f ↔ ∀ (g : G) (k : K), f ((k : G) * g * (k : G)⁻¹) = f g := Iff.rfl
+
 /-- Every class function is `K`-conjugation-invariant for every subgroup `K ≤ G`. -/
 theorem IsClassFunction.isConjInvariant {G E : Type*} [Group G] {f : G → E}
     (hf : IsClassFunction f) (K : Subgroup G) : IsConjInvariant K f :=
   fun g k ↦ isClassFunction_iff.mp hf g (k : G)
+
 /-- `⊤`-conjugation-invariance coincides with being a class function. -/
 theorem isConjInvariant_top_iff_isClassFunction {G E : Type*} [Group G] {f : G → E} :
     IsConjInvariant (⊤ : Subgroup G) f ↔ IsClassFunction f :=
   ⟨fun h ↦ isClassFunction_iff.mpr fun g u ↦ h g ⟨u, trivial⟩, fun h ↦ h.isConjInvariant ⊤⟩
+
 /-- Every `K`-bi-invariant function is `K`-conjugation-invariant. -/
 theorem IsBiInvariant.isConjInvariant {G E : Type*} [Group G] {K : Subgroup G} {f : G → E}
     (hf : IsBiInvariant K f) : IsConjInvariant K f :=
   fun g k ↦ by simpa [Subgroup.coe_inv] using hf.apply g k k⁻¹
+
 /-- A continuous involutive self-map `ι : α → α` upgrades to a self-inverse homeomorphism
 `α ≃ₜ α`. -/
 def involutiveHomeomorph {α : Type*} [TopologicalSpace α] (ι : α → α)
@@ -120,14 +128,17 @@ def involutiveHomeomorph {α : Type*} [TopologicalSpace α] (ι : α → α)
   right_inv := hinv
   continuous_toFun := hcont
   continuous_invFun := hcont
+
 /-- Definitional unfolding of `TauCeti.involutiveHomeomorph`. -/
 theorem involutiveHomeomorph_def {α : Type*} [TopologicalSpace α] (ι : α → α)
     (hinv : Function.Involutive ι) (hcont : Continuous ι) :
     (involutiveHomeomorph ι hinv hcont : α → α) = ι := rfl
+
 /-- Pointwise evaluation of `TauCeti.involutiveHomeomorph`. -/
 @[simp, grind =] theorem involutiveHomeomorph_apply {α : Type*} [TopologicalSpace α] (ι : α → α)
     (hinv : Function.Involutive ι) (hcont : Continuous ι) (x : α) :
     involutiveHomeomorph ι hinv hcont x = ι x := rfl
+
 /-- `TauCeti.involutiveHomeomorph` is its own inverse. -/
 @[simp, grind =] theorem involutiveHomeomorph_symm {α : Type*} [TopologicalSpace α] (ι : α → α)
     (hinv : Function.Involutive ι) (hcont : Continuous ι) :
@@ -143,16 +154,20 @@ private lemma antiAut_map_one {G : Type*} [Group G] {τ : G → G}
     (hanti : ∀ x y, τ (x * y) = τ y * τ x) : τ 1 = 1 :=
   mul_left_cancel (by calc τ 1 * τ 1 = τ (1 * 1) := (hanti 1 1).symm
     _ = τ 1 * 1 := by simp)
+
 private lemma antiAut_map_inv {G : Type*} [Group G] {τ : G → G}
     (hanti : ∀ x y, τ (x * y) = τ y * τ x) (x : G) : τ x⁻¹ = (τ x)⁻¹ :=
   eq_inv_of_mul_eq_one_right <| by rw [← hanti, inv_mul_cancel, antiAut_map_one hanti]
+
 private lemma aut_map_one {G : Type*} [Group G] {σ : G → G}
     (hmul : ∀ x y, σ (x * y) = σ x * σ y) : σ 1 = 1 :=
   mul_left_cancel (by calc σ 1 * σ 1 = σ (1 * 1) := (hmul 1 1).symm
     _ = σ 1 * 1 := by simp)
+
 private lemma aut_map_inv {G : Type*} [Group G] {σ : G → G}
     (hmul : ∀ x y, σ (x * y) = σ x * σ y) (x : G) : σ x⁻¹ = (σ x)⁻¹ :=
   eq_inv_of_mul_eq_one_right <| by rw [← hmul, mul_inv_cancel, aut_map_one hmul]
+
 private lemma map_iterate_eq_pow_smul {α : Type*} [MeasurableSpace α] {f : α → α}
     (hf : Measurable f) {μ : Measure α} {c : ℝ≥0∞} (hmap : μ.map f = c • μ) :
     ∀ n : ℕ, μ.map f^[n] = c ^ n • μ
@@ -175,6 +190,7 @@ theorem IsUnimodularGroup.isMulRightInvariant_of_regular
     μ.IsMulRightInvariant where
   map_mul_right_eq_self g := by
     rw [Measure.map_right_mul_eq_modularCharacter_smul_of_regular μ g, huni g, one_smul]
+
 /-- Every regular left Haar measure on a unimodular locally compact group is inversion-invariant. -/
 theorem IsUnimodularGroup.isInvInvariant_of_regular
     (huni : IsUnimodularGroup G) (μ : Measure G) [μ.IsHaarMeasure] [μ.Regular] :
@@ -533,18 +549,23 @@ def glTranspose (g : GL n F) : GL n F where
   inv := ((g⁻¹ : GL n F) : Matrix n n F)ᵀ
   val_inv := by rw [← Matrix.transpose_mul, Units.inv_mul, Matrix.transpose_one]
   inv_val := by rw [← Matrix.transpose_mul, Units.mul_inv, Matrix.transpose_one]
+
 /-- Definitional unfolding of the matrix underlying `TauCeti.glTranspose`. -/
 theorem glTranspose_def (g : GL n F) : (glTranspose g : Matrix n n F) = (g : Matrix n n F)ᵀ := rfl
+
 /-- Matrix coercion of `TauCeti.glTranspose`. -/
 @[simp, grind =] theorem coe_glTranspose (g : GL n F) :
     (glTranspose g : Matrix n n F) = (g : Matrix n n F)ᵀ := rfl
+
 /-- `TauCeti.glTranspose` is an anti-automorphism of `GL n F`. -/
 @[simp] theorem glTranspose_mul (a b : GL n F) :
     glTranspose (a * b) = glTranspose b * glTranspose a :=
   Units.ext (Matrix.transpose_mul (a : Matrix n n F) (b : Matrix n n F))
+
 /-- `TauCeti.glTranspose` is an involution on `GL n F`. -/
 @[simp] theorem glTranspose_involutive (g : GL n F) : glTranspose (glTranspose g) = g :=
   Units.ext (Matrix.transpose_transpose (g : Matrix n n F))
+
 /-- `TauCeti.glTranspose` fixes every invertible diagonal matrix in `GL n F`. -/
 theorem glTranspose_eq_self_of_diagonal {g : GL n F} {d : n → F}
     (hg : (g : Matrix n n F) = Matrix.diagonal d) : glTranspose g = g :=
@@ -573,9 +594,11 @@ def orthogonalGLSubgroup : Subgroup (GL n F) where
         _ = (a : Matrix n n F)ᵀ := by rw [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
     rw [hinv, Matrix.mem_orthogonalGroup_iff, Matrix.transpose_transpose]
     exact (Matrix.mem_orthogonalGroup_iff' n F).mp ha
+
 /-- Membership characterization for `TauCeti.orthogonalGLSubgroup`. -/
 @[simp, grind =] theorem mem_orthogonalGLSubgroup_iff (g : GL n F) :
     g ∈ orthogonalGLSubgroup n F ↔ (g : Matrix n n F) ∈ Matrix.orthogonalGroup n F := Iff.rfl
+
 /-- `TauCeti.glTranspose` preserves `TauCeti.orthogonalGLSubgroup n F`. -/
 theorem glTranspose_mem_orthogonalGLSubgroup_iff (g : GL n F) :
     glTranspose g ∈ orthogonalGLSubgroup n F ↔ g ∈ orthogonalGLSubgroup n F := by
@@ -660,6 +683,7 @@ theorem exists_orthogonal_svd_real (g : GL n ℝ) :
     _ = A * (U : Matrix n n ℝ) * (Dinv * D) * (U : Matrix n n ℝ)ᵀ := by
           rw [hDinvD, Matrix.mul_one, Matrix.mul_assoc]
     _ = Vmat * D * (U : Matrix n n ℝ)ᵀ := by simp [Vmat, Matrix.mul_assoc]
+
 /-- **Cartan transpose double-coset symmetry on `GL n ℝ` (matrix form)**: for every `g : GL n ℝ`,
 there exist `k₁, k₂ ∈ O(n, ℝ)` (in fact `k₁ = k₂`) such that `gᵀ = k₁ * g * k₂`. -/
 theorem exists_orthogonal_transpose_eq_mul_mul (g : GL n ℝ) :
@@ -683,6 +707,7 @@ theorem exists_orthogonal_transpose_eq_mul_mul (g : GL n ℝ) :
     _ = (U : Matrix n n ℝ) * (V : Matrix n n ℝ)ᵀ *
           ((V : Matrix n n ℝ) * Matrix.diagonal σ * (U : Matrix n n ℝ)ᵀ) *
           ((U : Matrix n n ℝ) * (V : Matrix n n ℝ)ᵀ) := by simp [Matrix.mul_assoc]
+
 /-- **Cartan transpose double-coset symmetry in `GL n ℝ`**: every `g : GL n ℝ` satisfies
 `glTranspose g = k₁ * g * k₂` for some `k₁, k₂ : orthogonalGLSubgroup n ℝ`. -/
 theorem exists_orthogonalGLSubgroup_glTranspose_eq_mul_mul (g : GL n ℝ) :
@@ -713,17 +738,21 @@ degree-`2n` standard alternating polynomial `Algebra.standardIdentity (2 * n)` v
 identically on `A`. -/
 def IsNCommutative (n : ℕ) (A : Type*) [Ring A] : Prop :=
   ∀ x : Fin (2 * n) → A, Algebra.standardIdentity (2 * n) x = 0
+
 /-- Definitional unfolding of `TauCeti.IsNCommutative`. -/
 theorem isNCommutative_def (n : ℕ) (A : Type*) [Ring A] :
     IsNCommutative n A = ∀ x : Fin (2 * n) → A, Algebra.standardIdentity (2 * n) x = 0 := rfl
+
 /-- Characterization of `TauCeti.IsNCommutative`. -/
 @[simp, grind =] theorem isNCommutative_iff (n : ℕ) (A : Type*) [Ring A] :
     IsNCommutative n A ↔ ∀ x : Fin (2 * n) → A, Algebra.standardIdentity (2 * n) x = 0 := Iff.rfl
+
 /-- A ring `A` is `0`-commutative iff it is subsingleton (`1 = 0`). -/
 theorem isNCommutative_zero_iff (A : Type*) [Ring A] : IsNCommutative 0 A ↔ Subsingleton A := by
   rw [isNCommutative_iff]
   refine ⟨fun h ↦ subsingleton_of_zero_eq_one ?_, fun _ x ↦ Subsingleton.elim _ _⟩
   simpa using (h Fin.elim0).symm
+
 /-- A ring `A` is `1`-commutative iff its multiplication is commutative. -/
 theorem isNCommutative_one_iff (A : Type*) [Ring A] :
     IsNCommutative 1 A ↔ ∀ x y : A, x * y = y * x := by
@@ -732,14 +761,17 @@ theorem isNCommutative_one_iff (A : Type*) [Ring A] :
   · simpa using h ![a, b]
   · change Algebra.standardIdentity 2 x = 0
     rw [Algebra.standardIdentity_two, h (x 0) (x 1), sub_self]
+
 /-- Every commutative ring is `n`-commutative for every `n ≥ 1`. -/
 theorem isNCommutative_of_commRing (A : Type*) [CommRing A] {n : ℕ} (hn : 1 ≤ n) :
     IsNCommutative n A := fun x ↦ Algebra.standardIdentity_eq_zero_of_commRing (by omega) x
+
 /-- Upward monotonicity of `TauCeti.IsNCommutative`: if `n ≤ m` and `A` is `n`-commutative, then
 `A` is `m`-commutative. -/
 theorem IsNCommutative.mono {A : Type*} [Ring A] {n m : ℕ} (hnm : n ≤ m)
     (h : IsNCommutative n A) : IsNCommutative m A :=
   fun x ↦ Algebra.standardIdentity_eq_zero_of_le (by omega) h x
+
 /-- Surjective ring homomorphisms preserve `n`-commutativity. -/
 theorem IsNCommutative.of_ringHom_surjective {A B : Type*} [Ring A] [Ring B] {n : ℕ}
     (f : A →+* B) (hf : Function.Surjective f) (h : IsNCommutative n A) : IsNCommutative n B := by
@@ -747,22 +779,27 @@ theorem IsNCommutative.of_ringHom_surjective {A B : Type*} [Ring A] [Ring B] {n 
   choose x hx using fun i ↦ hf (y i)
   have hcomp : f ∘ x = y := funext hx
   rw [← hcomp, ← f.map_standardIdentity, h x, map_zero]
+
 /-- Surjective algebra homomorphisms preserve `n`-commutativity. -/
 theorem IsNCommutative.of_algHom_surjective {R A B : Type*} [CommSemiring R] [Ring A] [Ring B]
     [Algebra R A] [Algebra R B] {n : ℕ} (f : A →ₐ[R] B) (hf : Function.Surjective f)
     (h : IsNCommutative n A) : IsNCommutative n B := h.of_ringHom_surjective f.toRingHom hf
+
 /-- Injective ring homomorphisms reflect `n`-commutativity. -/
 theorem IsNCommutative.of_ringHom_injective {A B : Type*} [Ring A] [Ring B] {n : ℕ}
     (f : A →+* B) (hf : Function.Injective f) (h : IsNCommutative n B) : IsNCommutative n A :=
   fun x ↦ hf <| by rw [f.map_standardIdentity, h (f ∘ x), map_zero]
+
 /-- Subrings of an `n`-commutative ring are `n`-commutative. -/
 theorem IsNCommutative.subring {A : Type*} [Ring A] {n : ℕ}
     (h : IsNCommutative n A) (S : Subring A) : IsNCommutative n S :=
   h.of_ringHom_injective S.subtype Subtype.val_injective
+
 /-- Subalgebras of an `n`-commutative algebra over a commutative ring are `n`-commutative. -/
 theorem IsNCommutative.subalgebra {R A : Type*} [CommRing R] [Ring A] [Algebra R A] {n : ℕ}
     (h : IsNCommutative n A) (S : Subalgebra R A) : IsNCommutative n S :=
   h.of_ringHom_injective S.val.toRingHom Subtype.val_injective
+
 /-- Binary products of `n`-commutative rings are `n`-commutative. -/
 theorem IsNCommutative.prod {A B : Type*} [Ring A] [Ring B] {n : ℕ}
     (hA : IsNCommutative n A) (hB : IsNCommutative n B) : IsNCommutative n (A × B) := by
@@ -771,12 +808,14 @@ theorem IsNCommutative.prod {A B : Type*} [Ring A] [Ring B] {n : ℕ}
     rw [(RingHom.fst A B).map_standardIdentity, hA]
   · change (RingHom.snd A B) (Algebra.standardIdentity (2 * n) x) = 0
     rw [(RingHom.snd A B).map_standardIdentity, hB]
+
 /-- Arbitrary products of `n`-commutative rings are `n`-commutative. -/
 theorem IsNCommutative.pi {ι : Type*} {A : ι → Type*} [∀ i, Ring (A i)] {n : ℕ}
     (hA : ∀ i, IsNCommutative n (A i)) : IsNCommutative n (∀ i, A i) := by
   intro x; ext i
   change (Pi.evalRingHom A i) (Algebra.standardIdentity (2 * n) x) = 0
   rw [(Pi.evalRingHom A i).map_standardIdentity, hA i]
+
 /-- A ring `A` is `n`-commutative iff its opposite ring `Aᵐᵒᵖ` is `n`-commutative. -/
 theorem isNCommutative_mulOpposite_iff (n : ℕ) (A : Type*) [Ring A] :
     IsNCommutative n Aᵐᵒᵖ ↔ IsNCommutative n A := by
@@ -790,10 +829,12 @@ theorem isNCommutative_mulOpposite_iff (n : ℕ) (A : Type*) [Ring A] :
   · apply MulOpposite.unop_injective
     have hx : x = MulOpposite.op ∘ (MulOpposite.unop ∘ x) := funext fun i ↦ by simp
     rw [hx, Algebra.unop_standardIdentity_op, hA, smul_zero, MulOpposite.unop_zero]
+
 /-- **Amitsur–Levitzki theorem in size two**: `Matrix (Fin 2) (Fin 2) R` is `2`-commutative over
 every commutative ring `R`. -/
 theorem isNCommutative_two_matrix_fin_two (R : Type*) [CommRing R] :
     IsNCommutative 2 (Matrix (Fin 2) (Fin 2) R) := Matrix.standardIdentity_four_fin_two
+
 /-- **Staircase lower bound for matrix rings**: over any nontrivial ring `R`,
 `Matrix (Fin d) (Fin d) R` is not `n`-commutative whenever `n < d`. -/
 theorem not_isNCommutative_matrix_of_lt (R : Type*) [Ring R] [Nontrivial R] {n d : ℕ}
@@ -808,6 +849,7 @@ theorem not_isNCommutative_matrix_of_lt (R : Type*) [Ring R] [Nontrivial R] {n d
       Matrix.exists_standardIdentity_ne_zero_of_lt_two_mul R (n := d) (d := 2 * n)
         (by omega) (by omega)
     exact hM (hcomm M)
+
 /-- Over any field `k`, `Module.End k V` is not `n`-commutative whenever
 `n < Module.finrank k V`. -/
 theorem not_isNCommutative_end_of_lt_finrank (k V : Type*) [Field k] [AddCommGroup V]
@@ -927,11 +969,14 @@ theorem isCompactGelfandPair_diagonal_of_antiInv (H : Type*) [Group H] [Topologi
 
 /-- Discrete topology on `Equiv.Perm (Fin 3)` for the non-abelian Gelfand–Kazhdan witness. -/
 local instance instTopologicalSpacePermFinThreeGK : TopologicalSpace (Equiv.Perm (Fin 3)) := ⊥
+
 /-- `DiscreteTopology` instance on `Equiv.Perm (Fin 3)`. -/
 local instance instDiscreteTopologyPermFinThreeGK : DiscreteTopology (Equiv.Perm (Fin 3)) := ⟨rfl⟩
+
 /-- Borel measurable space on `Equiv.Perm (Fin 3)`. -/
 local instance instMeasurableSpacePermFinThreeGK : MeasurableSpace (Equiv.Perm (Fin 3)) :=
   borel (Equiv.Perm (Fin 3))
+
 /-- `BorelSpace` instance on `Equiv.Perm (Fin 3)`. -/
 local instance instBorelSpacePermFinThreeGK : BorelSpace (Equiv.Perm (Fin 3)) := ⟨rfl⟩
 
@@ -950,19 +995,23 @@ theorem isCompactGelfandPair_permFinThree_swap01 :
   rcases hconj g with hsq | hsw
   · exact ⟨1, 1, by simp [hsq]⟩
   · exact ⟨⟨Equiv.swap 0 1, hs_mem⟩, ⟨Equiv.swap 0 1, hs_mem⟩, hsw⟩
+
 /-- **Positive `[Nontrivial]` witness for `2`-commutativity**: `Matrix (Fin 2) (Fin 2) ℚ` is
 `2`-commutative. -/
 theorem isNCommutative_two_matrix_fin_two_rat : IsNCommutative 2 (Matrix (Fin 2) (Fin 2) ℚ) :=
   isNCommutative_two_matrix_fin_two ℚ
+
 /-- **Negative `[Nontrivial]` witness for `2`-commutativity**: `Matrix (Fin 3) (Fin 3) ℚ` is not
 `2`-commutative. -/
 theorem not_isNCommutative_two_matrix_fin_three_rat :
     ¬ IsNCommutative 2 (Matrix (Fin 3) (Fin 3) ℚ) :=
   not_isNCommutative_matrix_of_lt ℚ (by omega : 2 < 3)
+
 /-- **Sharpness witness**: `Matrix (Fin 2) (Fin 2) ℚ` is `2`-commutative but not `1`-commutative. -/
 theorem not_isNCommutative_one_matrix_fin_two_rat :
     ¬ IsNCommutative 1 (Matrix (Fin 2) (Fin 2) ℚ) :=
   not_isNCommutative_matrix_of_lt ℚ (by omega : 1 < 2)
+
 /-- Bundled `[Nontrivial]` positive and negative witness for `TauCeti.IsNCommutative 2`. -/
 theorem exists_nontrivial_isNCommutative_and_not :
     (∃ (A : Type) (_ : Ring A) (_ : Nontrivial A), IsNCommutative 2 A) ∧
@@ -971,6 +1020,7 @@ theorem exists_nontrivial_isNCommutative_and_not :
       isNCommutative_two_matrix_fin_two_rat⟩,
    ⟨Matrix (Fin 3) (Fin 3) ℚ, inferInstance, inferInstance,
       not_isNCommutative_two_matrix_fin_three_rat⟩⟩
+
 /-- **Active sharp witness for the finite-dimensional Godement bound**: `Matrix (Fin 2) (Fin 2) ℂ`
 is `2`-commutative and acts irreducibly on `Fin 2 → ℂ`, achieving equality `finrank ℂ (Fin 2 → ℂ)
 = 2` in `TauCeti.finrank_le_of_isNCommutative_of_isSimple`. -/

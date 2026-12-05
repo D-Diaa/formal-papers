@@ -64,13 +64,16 @@ namespace SpaceForm
 
 /-- Radius `1 / λ` of a Euclidean $\lambda$-ball. -/
 def euclideanLambdaRadius (lam : ℝ) : ℝ := 1 / lam
+
 theorem euclideanLambdaRadius_def (lam : ℝ) : euclideanLambdaRadius lam = 1 / lam := by rfl
 
 /-- Closed Euclidean $\lambda$-ball of radius `1 / λ` around `z`. -/
 def euclideanLambdaBall {n : ℕ} (lam : ℝ) (z : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) := Metric.closedBall z (euclideanLambdaRadius lam)
+
 theorem euclideanLambdaBall_def {n : ℕ} (lam : ℝ) (z : EuclideanSpace ℝ (Fin n)) :
     euclideanLambdaBall lam z = Metric.closedBall z (euclideanLambdaRadius lam) := by rfl
+
 @[simp, grind =] theorem mem_euclideanLambdaBall {n : ℕ} {lam : ℝ}
     {z x : EuclideanSpace ℝ (Fin n)} : x ∈ euclideanLambdaBall lam z ↔ dist x z ≤ 1 / lam := Iff.rfl
 
@@ -83,6 +86,7 @@ theorem curvatureCosine_zero_euclideanLambdaRadius {lam : ℝ} (hlam : lam ≠ 0
 
 /-- Radius `arctan(√c / λ) / √c` of a spherical $\lambda$-ball in curvature `c > 0`. -/
 def sphereLambdaRadius (c lam : ℝ) : ℝ := Real.arctan (Real.sqrt c / lam) / Real.sqrt c
+
 theorem sphereLambdaRadius_def (c lam : ℝ) :
     sphereLambdaRadius c lam = Real.arctan (Real.sqrt c / lam) / Real.sqrt c := by rfl
 
@@ -112,8 +116,10 @@ theorem curvatureCosine_sphereLambdaRadius {c lam : ℝ} (hc : 0 < c) (hlam : 0 
 /-- Closed spherical $\lambda$-ball of radius `sphereLambdaRadius c lam` around `z`. -/
 def sphereLambdaBall {n : ℕ} (c lam : ℝ) (z : SphereSpace n c) : Set (SphereSpace n c) :=
   Metric.closedBall z (sphereLambdaRadius c lam)
+
 theorem sphereLambdaBall_def {n : ℕ} (c lam : ℝ) (z : SphereSpace n c) :
     sphereLambdaBall c lam z = Metric.closedBall z (sphereLambdaRadius c lam) := by rfl
+
 @[simp, grind =] theorem mem_sphereLambdaBall {n : ℕ} {c lam : ℝ} {z x : SphereSpace n c} :
     x ∈ sphereLambdaBall c lam z ↔ dist x z ≤ sphereLambdaRadius c lam := Iff.rfl
 
@@ -175,6 +181,7 @@ local notation "M" => ℝ × EuclideanSpace ℝ (Fin n)
 /-- Admissible ambient parameter `w : ℝ × E` for a hyperbolic $\lambda$-ball. -/
 def IsHyperbolicLambdaParam (c lam : ℝ) (w : M) : Prop :=
   TauCeti.minkowskiNormSq w = (lam / Real.sqrt (-c)) ^ 2 - 1 ∧ (Real.sqrt (-c) ≤ lam → 0 < w.1)
+
 theorem isHyperbolicLambdaParam_iff {c lam : ℝ} {w : M} : IsHyperbolicLambdaParam c lam w ↔
     TauCeti.minkowskiNormSq w = (lam / Real.sqrt (-c)) ^ 2 - 1 ∧
       (Real.sqrt (-c) ≤ lam → 0 < w.1) := Iff.rfl
@@ -182,8 +189,10 @@ theorem isHyperbolicLambdaParam_iff {c lam : ℝ} {w : M} : IsHyperbolicLambdaPa
 /-- Closed hyperbolic $\lambda$-ball defined by `-lorentzForm p w ≤ λ / √(-c)`. -/
 def hyperbolicLambdaBall (c lam : ℝ) (w : M) : Set (HyperbolicSpace n c) :=
   {p | -TauCeti.lorentzForm (p.toHyperboloid : M) w ≤ lam / Real.sqrt (-c)}
+
 theorem hyperbolicLambdaBall_def (c lam : ℝ) (w : M) : hyperbolicLambdaBall c lam w =
     {p | -TauCeti.lorentzForm (p.toHyperboloid : M) w ≤ lam / Real.sqrt (-c)} := by rfl
+
 @[simp, grind =] theorem mem_hyperbolicLambdaBall {c lam : ℝ} {w : M} {p : HyperbolicSpace n c} :
     p ∈ hyperbolicLambdaBall c lam w ↔
       -TauCeti.lorentzForm (p.toHyperboloid : M) w ≤ lam / Real.sqrt (-c) := Iff.rfl
@@ -215,11 +224,13 @@ theorem isHyperbolicConvex_hyperbolicLambdaBall {c lam : ℝ} (hc : c < 0) (hlam
 
 /-- Radius `artanh(√(-c) / λ) / √(-c)` of a hyperbolic geodesic $\lambda$-ball (`√(-c) < λ`). -/
 def hyperbolicLambdaRadius (c lam : ℝ) : ℝ := Real.artanh (Real.sqrt (-c) / lam) / Real.sqrt (-c)
+
 theorem hyperbolicLambdaRadius_def (c lam : ℝ) :
     hyperbolicLambdaRadius c lam = Real.artanh (Real.sqrt (-c) / lam) / Real.sqrt (-c) := by rfl
 
 /-- Characteristic equidistant radius `artanh(λ / √(-c)) / √(-c)` for `0 < λ < √(-c)`. -/
 def equidistantRadius (c lam : ℝ) : ℝ := Real.artanh (lam / Real.sqrt (-c)) / Real.sqrt (-c)
+
 theorem equidistantRadius_def (c lam : ℝ) :
     equidistantRadius c lam = Real.artanh (lam / Real.sqrt (-c)) / Real.sqrt (-c) := by rfl
 
@@ -477,6 +488,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The metric inradius of `K`: supremum of radii `r ≥ 0` of closed metric balls in `K`. -/
 def inradius (K : Set X) : ℝ := sSup {r : ℝ | 0 ≤ r ∧ ∃ x : X, Metric.closedBall x r ⊆ K}
+
 theorem inradius_def (K : Set X) :
     inradius K = sSup {r : ℝ | 0 ≤ r ∧ ∃ x : X, Metric.closedBall x r ⊆ K} := by rfl
 
@@ -897,6 +909,7 @@ theorem exists_finset_touching_euclidean (hn : 1 ≤ n) {K : Set E} (hKc : IsCom
 
 /-- Canonical equatorial embedding `ℝⁿ → ℝⁿ⁺¹` orthogonal to `SphereSpace.northPole`. -/
 def sphereEquatorialLift (v : E) : E₁ := WithLp.toLp 2 (Fin.snoc (fun i ↦ v i) 0)
+
 theorem sphereEquatorialLift_def (v : E) :
     sphereEquatorialLift v = WithLp.toLp 2 (Fin.snoc (fun i ↦ v i) 0) := by rfl
 

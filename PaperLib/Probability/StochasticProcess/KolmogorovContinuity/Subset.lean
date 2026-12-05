@@ -36,6 +36,7 @@ open scoped ENNReal NNReal Real Topology
 section HolderExtension
 private lemma isometry_inclusion {α : Type*} [PseudoEMetricSpace α] {T S : Set α} (hTS : T ⊆ S) :
     Isometry (Set.inclusion hTS) := fun _ _ ↦ rfl
+
 private lemma denseRange_inclusion_of_subset_closure {α : Type*} [PseudoMetricSpace α]
     {T S : Set α} (hTS : T ⊆ S) (hS : S ⊆ closure T) : DenseRange (Set.inclusion hTS) := by
   intro x; rw [Metric.mem_closure_iff]; intro ε hε
@@ -163,14 +164,17 @@ section BoundedSubsetChaining
 
 private noncomputable def subsetSeqExp (p q : ℝ) (j : ℕ) : ℝ≥0 :=
   (((j : ℝ) + 1) / ((j : ℝ) + 2) * ((q - 1) / p)).toNNReal
+
 private lemma subsetSeqExp_pos {p q : ℝ} (hp : 0 < p) (hq : 1 < q) (j : ℕ) :
     0 < subsetSeqExp p q j :=
   have : 0 < q - 1 := sub_pos.mpr hq; Real.toNNReal_pos.mpr (by positivity)
+
 private lemma coe_subsetSeqExp_lt {p q : ℝ} (hp : 0 < p) (hq : 1 < q) (j : ℕ) :
     (subsetSeqExp p q j : ℝ) < (q - 1) / p := by
   have hqp : 0 < (q - 1) / p := div_pos (sub_pos.mpr hq) hp
   rw [subsetSeqExp, Real.coe_toNNReal _ (by positivity)]
   exact mul_lt_of_lt_one_left hqp ((div_lt_one (by positivity)).mpr (by linarith))
+
 private lemma exists_le_subsetSeqExp {p q : ℝ} (hp : 0 < p) (hq : 1 < q)
     {γ : ℝ≥0} (hγ : (γ : ℝ) < (q - 1) / p) : ∃ j : ℕ, γ ≤ subsetSeqExp p q j := by
   have htop : 0 < (q - 1) / p := div_pos (sub_pos.mpr hq) hp
@@ -180,6 +184,7 @@ private lemma exists_le_subsetSeqExp {p q : ℝ} (hp : 0 < p) (hq : 1 < q)
   rw [← NNReal.coe_le_coe, subsetSeqExp, Real.coe_toNNReal _ (by positivity),
     ← mul_div_right_comm, le_div_iff₀ (by positivity : (0 : ℝ) < (j : ℝ) + 2)]
   nlinarith [(div_lt_iff₀ hgap).mp hj, γ.coe_nonneg]
+
 private lemma exists_edist_le_of_isBounded {S : Set ℝ} (hS : Bornology.IsBounded S) :
     ∃ D : ℝ≥0, ∀ x y : S, edist x y ≤ D := by
   obtain ⟨R, hR⟩ := hS.subset_closedBall (0 : ℝ)
@@ -193,6 +198,7 @@ private lemma exists_edist_le_of_isBounded {S : Set ℝ} (hS : Bornology.IsBound
     exact ⟨by linarith [(abs_le.mp hx).1, (abs_le.mp hy).2],
       by linarith [(abs_le.mp hx).2, (abs_le.mp hy).1]⟩
   simpa only [edist_dist, ENNReal.ofReal_coe_nnreal] using ENNReal.ofReal_le_ofReal hd
+
 private lemma exists_scale_of_lt_one {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
     ∃ m : ℕ, (2⁻¹ : ℝ) ^ (m + 1) ≤ δ ∧ δ < (2⁻¹ : ℝ) ^ m := by
   classical
@@ -202,6 +208,7 @@ private lemma exists_scale_of_lt_one {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ <
   have hN_pos : 0 < N := by by_contra h0; rw [show N = 0 by omega, pow_zero] at hN_le; linarith
   exact ⟨N - 1, Nat.sub_add_cancel hN_pos ▸ hN_le,
     lt_of_not_ge (Nat.find_min hex (Nat.sub_lt hN_pos zero_lt_one))⟩
+
 private lemma floor_mul_two_pow_succ_dichotomy {u : ℝ} (hu : 0 ≤ u) (n : ℕ) :
     ⌊u * (2 : ℝ) ^ (n + 1)⌋₊ = 2 * ⌊u * (2 : ℝ) ^ n⌋₊ ∨
       ⌊u * (2 : ℝ) ^ (n + 1)⌋₊ = 2 * ⌊u * (2 : ℝ) ^ n⌋₊ + 1 := by
@@ -214,6 +221,7 @@ private lemma floor_mul_two_pow_succ_dichotomy {u : ℝ} (hu : 0 ≤ u) (n : ℕ
     rw [pow_succ]; push_cast; linarith [Nat.lt_floor_add_one (u * (2 : ℝ) ^ n)]
   have := (Nat.le_floor_iff (mul_nonneg hu h2n1)).mpr hlo
   have := (Nat.floor_lt (mul_nonneg hu h2n1)).mpr hhi; omega
+
 private lemma floor_mul_two_pow_close {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) {m : ℕ}
     (huv : |u - v| < (2⁻¹ : ℝ) ^ m) :
     ⌊u * (2 : ℝ) ^ m⌋₊ = ⌊v * (2 : ℝ) ^ m⌋₊ ∨
@@ -230,11 +238,13 @@ private lemma floor_mul_two_pow_close {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) 
     push_cast; linarith [(abs_sub_lt_iff.mp hdiff).1, Nat.lt_floor_add_one (v * (2 : ℝ) ^ m)]
   have := (Nat.floor_lt (mul_nonneg hv h2m.le)).mpr h1
   have := (Nat.floor_lt (mul_nonneg hu h2m.le)).mpr h2; omega
+
 private lemma summable_two_inv_rpow {β : ℝ} (hβ : 0 < β) (C : ℝ) :
     Summable (fun n : ℕ ↦ C * (2⁻¹ : ℝ) ^ ((n : ℝ) * β)) := by
   have hlt1 : (2⁻¹ : ℝ) ^ β < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) hβ
   refine ((summable_geometric_of_lt_one (by positivity) hlt1).mul_left C).congr fun n ↦ ?_
   rw [← Real.rpow_natCast ((2⁻¹ : ℝ) ^ β) n, ← Real.rpow_mul (by norm_num), mul_comm β]
+
 private lemma tsum_shift_two_inv_rpow {β : ℝ} (hβ : 0 < β) (C : ℝ) (m : ℕ) :
     (∑' k : ℕ, C * (2⁻¹ : ℝ) ^ (((m + k : ℕ) : ℝ) * β)) =
       C / (1 - (2⁻¹ : ℝ) ^ β) * (2⁻¹ : ℝ) ^ ((m : ℝ) * β) := by
@@ -244,6 +254,7 @@ private lemma tsum_shift_two_inv_rpow {β : ℝ} (hβ : 0 < β) (C : ℝ) (m : �
     rw [← Real.rpow_natCast ((2⁻¹ : ℝ) ^ β) k, ← Real.rpow_mul (by norm_num), mul_assoc,
       ← Real.rpow_add (by norm_num)]; congr 2; push_cast; ring
   simp_rw [hterm]; rw [tsum_mul_left, tsum_geometric_of_lt_one (by positivity) hlt1]; ring
+
 private lemma measure_dist_gt_le_of_isKolmogorovProcess
     {α Ω E : Type*} [PseudoMetricSpace α] {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [PseudoMetricSpace E] {p q : ℝ} {M : ℝ≥0} {Z : α → Ω → E}
@@ -282,24 +293,32 @@ private lemma measure_dist_gt_le_of_isKolmogorovProcess
     (meas_ge_le_lintegral_div (hZ.measurable_edist.pow_const p).aemeasurable
       hεp_ne_zero hεp_ne_top)).trans ((ENNReal.div_le_div_right hkol_u (ε ^ p)).trans_eq ?_)
   rw [div_eq_mul_inv, hεp_inv, mul_assoc, mul_assoc, hmul, ← mul_assoc]
+
 private noncomputable def subsetNormCoord {T : Set ℝ} (a L : ℝ) (t : T) : ℝ := ((t : ℝ) - a) / L
+
 private def subsetOpenCell {T : Set ℝ} (a L : ℝ) (n k : ℕ) : Set T :=
   {t : T | ((k : ℝ) - 1) * (2⁻¹ : ℝ) ^ n < subsetNormCoord a L t ∧
     subsetNormCoord a L t < ((k : ℝ) + 1) * (2⁻¹ : ℝ) ^ n}
+
 private def subsetActivePred {T : Set ℝ} (a L : ℝ) (d : ℕ → T) (n k : ℕ) : Prop :=
   k < 2 ^ n ∧ ∃ m : ℕ, d m ∈ subsetOpenCell a L n k
+
 private noncomputable def subsetCellRep {T : Set ℝ} (a L : ℝ) (d : ℕ → T) (n k : ℕ) : T := by
   classical exact if h : ∃ m : ℕ, d m ∈ subsetOpenCell a L n k then d (Nat.find h) else d 0
+
 private noncomputable def subsetProjCell {T : Set ℝ} (a L : ℝ) (n : ℕ) (t : T) : ℕ :=
   ⌊subsetNormCoord a L t * (2 : ℝ) ^ n⌋₊
+
 private noncomputable def subsetProjNet {T : Set ℝ} (a L : ℝ) (d : ℕ → T) (n : ℕ) (t : T) : T :=
   subsetCellRep a L d n (subsetProjCell a L n t)
+
 private lemma dist_eq_mul_subsetNormCoord {T : Set ℝ} {a L : ℝ} (hL : 0 < L) (s t : T) :
     dist s t = L * |subsetNormCoord a L s - subsetNormCoord a L t| := by
   rw [Subtype.dist_eq, Real.dist_eq,
     show subsetNormCoord a L s - subsetNormCoord a L t = ((s : ℝ) - (t : ℝ)) / L by
       dsimp [subsetNormCoord]; ring,
     abs_div, abs_of_pos hL, mul_div_cancel₀ _ hL.ne']
+
 private lemma subsetCellRep_mem {T : Set ℝ} {a L : ℝ} {d : ℕ → T} {n k : ℕ}
     (hk : subsetActivePred a L d n k) : subsetCellRep a L d n k ∈ subsetOpenCell a L n k := by
   classical
@@ -329,6 +348,7 @@ private lemma subsetProjCell_active_and_mem {T : Set ℝ} {a L : ℝ} {d : ℕ �
     (continuous_subtype_val.sub continuous_const).div_const L
   obtain ⟨_, hyV, m, rfl⟩ := mem_closure_iff.mp (hd t) _ (isOpen_Ioo.preimage hcont) htV
   exact ⟨⟨hlt, m, hyV⟩, htV⟩
+
 private lemma dist_subsetProjNet_le {T : Set ℝ} {a L : ℝ} {d : ℕ → T} (hL : 0 < L)
     (hbounds : ∀ t : T, 0 < subsetNormCoord a L t ∧ subsetNormCoord a L t < 1)
     (hd : DenseRange d) (n : ℕ) (t : T) :
@@ -342,17 +362,23 @@ private lemma dist_subsetProjNet_le {T : Set ℝ} {a L : ℝ} {d : ℕ → T} (h
     constructor <;> linarith [hrep.1, hrep.2, htV.1, htV.2]
   rw [dist_eq_mul_subsetNormCoord hL]
   exact (mul_le_mul_of_nonneg_left habs hL.le).trans_eq (by ring)
+
 private def edgeDstLevel (n : ℕ) (c : Fin 3) : ℕ := if c.1 = 0 then n else n + 1
+
 private def edgeDstCell (k : ℕ) (c : Fin 3) : ℕ := if c.1 = 0 then k + 1 else 2 * k + (c.1 - 1)
+
 private def subsetEdgeActive {T : Set ℝ} (a L : ℝ) (d : ℕ → T) (n : ℕ)
     (e : Fin 3 × Fin (2 ^ n)) : Prop :=
   subsetActivePred a L d n e.2.1 ∧
     subsetActivePred a L d (edgeDstLevel n e.1) (edgeDstCell e.2.1 e.1)
+
 private noncomputable def subsetEdgeSrc {T : Set ℝ} (a L : ℝ) (d : ℕ → T) (n : ℕ)
     (e : Fin 3 × Fin (2 ^ n)) : T := subsetCellRep a L d n e.2.1
+
 private noncomputable def subsetEdgeDst {T : Set ℝ} (a L : ℝ) (d : ℕ → T) (n : ℕ)
     (e : Fin 3 × Fin (2 ^ n)) : T :=
   subsetCellRep a L d (edgeDstLevel n e.1) (edgeDstCell e.2.1 e.1)
+
 private lemma dist_subsetEdge_le {T : Set ℝ} {a L : ℝ} {d : ℕ → T} (hL : 0 < L)
     {n : ℕ} {e : Fin 3 × Fin (2 ^ n)} (hact : subsetEdgeActive a L d n e) :
     dist (subsetEdgeSrc a L d n e) (subsetEdgeDst a L d n e) ≤ 3 * L * (2⁻¹ : ℝ) ^ n := by
@@ -374,14 +400,17 @@ private lemma dist_subsetEdge_le {T : Set ℝ} {a L : ℝ} {d : ℕ → T} (hL :
       constructor <;> nlinarith [h1.1, h1.2, h2.1, h2.2]
   rw [dist_eq_mul_subsetNormCoord hL]
   exact (mul_le_mul_of_nonneg_left habs hL.le).trans_eq (by ring)
+
 private def subsetEdgeOk {T : Set ℝ} {Ω E : Type*} [PseudoMetricSpace E]
     (a L p q : ℝ) (d : ℕ → T) (Z : T → Ω → E) (j n : ℕ) (e : Fin 3 × Fin (2 ^ n)) (ω : Ω) : Prop :=
   subsetEdgeActive a L d n e →
     dist (Z (subsetEdgeSrc a L d n e) ω) (Z (subsetEdgeDst a L d n e) ω) ≤
       (2⁻¹ : ℝ) ^ ((n : ℝ) * (subsetSeqExp p q j : ℝ))
+
 private def subsetGoodSet {T : Set ℝ} {Ω E : Type*} [PseudoMetricSpace E]
     (a L p q : ℝ) (d : ℕ → T) (Z : T → Ω → E) : Set Ω :=
   {ω | ∀ j : ℕ, ∀ᶠ n : ℕ in atTop, ∀ e : Fin 3 × Fin (2 ^ n), subsetEdgeOk a L p q d Z j n e ω}
+
 private lemma measurableSet_subsetGoodSet
     {T : Set ℝ} {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [PseudoMetricSpace E]
     {a L p q : ℝ} {M : ℝ≥0} {d : ℕ → T} {Z : T → Ω → E}
@@ -401,6 +430,7 @@ private lemma measurableSet_subsetGoodSet
   · rw [show {ω | subsetEdgeOk a L p q d Z j n e ω} = univ from
       eq_univ_of_forall fun _ ha ↦ (hact ha).elim]
     exact MeasurableSet.univ
+
 private lemma ae_mem_subsetGoodSet
     {T : Set ℝ} {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [PseudoMetricSpace E]
     {a L p q : ℝ} {M : ℝ≥0} {d : ℕ → T} {Z : T → Ω → E}

@@ -89,26 +89,34 @@ theorem map_def (φ : R →+* S) (q : ℍ[R]) :
 /-- Real part of `Quaternion.map φ q`. -/
 @[simp, grind =] theorem re_map (φ : R →+* S) (q : ℍ[R]) :
     (Quaternion.map φ q).re = φ q.re := by rfl
+
 /-- `i`-imaginary component of `Quaternion.map φ q`. -/
 @[simp, grind =] theorem imI_map (φ : R →+* S) (q : ℍ[R]) :
     (Quaternion.map φ q).imI = φ q.imI := by rfl
+
 /-- `j`-imaginary component of `Quaternion.map φ q`. -/
 @[simp, grind =] theorem imJ_map (φ : R →+* S) (q : ℍ[R]) :
     (Quaternion.map φ q).imJ = φ q.imJ := by rfl
+
 /-- `k`-imaginary component of `Quaternion.map φ q`. -/
 @[simp, grind =] theorem imK_map (φ : R →+* S) (q : ℍ[R]) :
     (Quaternion.map φ q).imK = φ q.imK := by rfl
+
 /-- `Quaternion.map` of the identity ring homomorphism is the identity. -/
 @[simp] theorem map_id : Quaternion.map (RingHom.id R) = RingHom.id ℍ[R] := by ext <;> rfl
+
 /-- `Quaternion.map` preserves composition of ring homomorphisms. -/
 @[simp] theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
     Quaternion.map (ψ.comp φ) = (Quaternion.map ψ).comp (Quaternion.map φ) := by ext <;> rfl
+
 /-- `Quaternion.map φ` is `φ`-semilinear for scalar multiplication. -/
 @[simp, grind =] theorem map_smul (φ : R →+* S) (r : R) (q : ℍ[R]) :
     Quaternion.map φ (r • q) = φ r • Quaternion.map φ q := by ext <;> simp
+
 /-- `Quaternion.map φ` commutes with quaternion conjugation `star`. -/
 @[simp, grind =] theorem map_star (φ : R →+* S) (q : ℍ[R]) :
     Quaternion.map φ (star q) = star (Quaternion.map φ q) := by ext <;> simp
+
 /-- `Quaternion.map φ` commutes with the quaternion norm squared `normSq`. -/
 @[simp, grind =] theorem normSq_map (φ : R →+* S) (q : ℍ[R]) :
     normSq (Quaternion.map φ q) = φ (normSq q) := by simp [normSq_def']
@@ -138,16 +146,20 @@ theorem map_def (f : A →+* B) (hf : ∀ a : A, f (star a) = star (f a)) (x : C
 /-- First half of `TauCeti.CayleyDickson.map f hf x`. -/
 @[simp, grind =] theorem map_fst (f : A →+* B) (hf : ∀ a : A, f (star a) = star (f a))
     (x : CayleyDickson A) : (map f hf x).fst = f x.fst := by rfl
+
 /-- Second half of `TauCeti.CayleyDickson.map f hf x`. -/
 @[simp, grind =] theorem map_snd (f : A →+* B) (hf : ∀ a : A, f (star a) = star (f a))
     (x : CayleyDickson A) : (map f hf x).snd = f x.snd := by rfl
+
 /-- `TauCeti.CayleyDickson.map` of the identity ring homomorphism is the identity. -/
 @[simp] theorem map_id : map (RingHom.id A) (fun _ ↦ rfl) = RingHom.id (CayleyDickson A) := by
   ext <;> rfl
+
 /-- `TauCeti.CayleyDickson.map` preserves composition of star-preserving ring homomorphisms. -/
 @[simp] theorem map_comp (g : B →+* C) (hg : ∀ b : B, g (star b) = star (g b))
     (f : A →+* B) (hf : ∀ a : A, f (star a) = star (f a)) :
     map (g.comp f) (fun a ↦ by simp [hf, hg]) = (map g hg).comp (map f hf) := by ext <;> rfl
+
 /-- `TauCeti.CayleyDickson.map f hf` commutes with `star`. -/
 @[simp, grind =] theorem map_star (f : A →+* B) (hf : ∀ a : A, f (star a) = star (f a))
     (x : CayleyDickson A) : map f hf (star x) = star (map f hf x) := by ext <;> simp [hf]
@@ -222,13 +234,16 @@ theorem det_eq_rotate (A : CompactAlbertAlgebra R) (i : Fin 3) :
 
 /-- Determinant of `0 : CompactAlbertAlgebra R` is `0`. -/
 @[simp, grind =] theorem det_zero : (0 : CompactAlbertAlgebra R).det = 0 := by simp [det_def]
+
 /-- Determinant of `1 : CompactAlbertAlgebra R` is `1`. -/
 @[simp, grind =] theorem det_one : (1 : CompactAlbertAlgebra R).det = 1 := by simp [det_def]
+
 /-- Cubic homogeneity of `CompactAlbertAlgebra.det`: `det (r • A) = r ^ 3 * det A`. -/
 @[simp, grind =] theorem det_smul (r : R) (A : CompactAlbertAlgebra R) :
     (r • A).det = r ^ 3 * A.det := by
   simp only [det_def, smul_diag, smul_offDiag, Pi.smul_apply, smul_eq_mul,
     CayleyDickson.normSq_smul, smul_mul_assoc, mul_smul_comm, smul_smul, map_smul]; ring
+
 /-- Determinant of `-A` equals `-A.det`. -/
 @[simp, grind =] theorem det_neg (A : CompactAlbertAlgebra R) : (-A).det = -A.det := by
   rw [← neg_one_smul R A, det_smul]; ring
@@ -247,13 +262,16 @@ theorem spur_def (A : CompactAlbertAlgebra R) :
 
 /-- Quadratic spur of `0 : CompactAlbertAlgebra R` is `0`. -/
 @[simp, grind =] theorem spur_zero : (0 : CompactAlbertAlgebra R).spur = 0 := by simp [spur_def]
+
 /-- Quadratic spur of `1 : CompactAlbertAlgebra R` is `3`. -/
 @[simp, grind =] theorem spur_one : (1 : CompactAlbertAlgebra R).spur = 3 := by norm_num [spur_def]
+
 /-- Quadratic homogeneity of `CompactAlbertAlgebra.spur`: `spur (r • A) = r ^ 2 * spur A`. -/
 @[simp, grind =] theorem spur_smul (r : R) (A : CompactAlbertAlgebra R) :
     (r • A).spur = r ^ 2 * A.spur := by
   simp only [spur_def, smul_diag, smul_offDiag, Pi.smul_apply, smul_eq_mul,
     CayleyDickson.normSq_smul]; ring
+
 /-- Quadratic spur of `-A` equals `A.spur`. -/
 @[simp, grind =] theorem spur_neg (A : CompactAlbertAlgebra R) : (-A).spur = A.spur := by
   rw [← neg_one_smul R A, spur_smul]; ring
@@ -274,6 +292,7 @@ theorem adjoint_def (A : CompactAlbertAlgebra R) :
 @[simp, grind =] theorem adjoint_diag (A : CompactAlbertAlgebra R) (i : Fin 3) :
     A.adjoint.diag i = A.diag (i + 1) * A.diag (i + 2) - CayleyDickson.normSq (A.offDiag i) := by
   rw [adjoint_def]
+
 /-- `i`-th off-diagonal octonion entry of the Freudenthal adjoint `A.adjoint`. -/
 @[simp, grind =] theorem adjoint_offDiag (A : CompactAlbertAlgebra R) (i : Fin 3) :
     A.adjoint.offDiag i =
@@ -325,23 +344,28 @@ theorem map_def (φ : R →+* S) (A : CompactAlbertAlgebra R) :
 /-- `i`-th diagonal entry of the base-changed matrix `CompactAlbertAlgebra.map φ A`. -/
 @[simp, grind =] theorem map_diag (φ : R →+* S) (A : CompactAlbertAlgebra R) (i : Fin 3) :
     (map φ A).diag i = φ (A.diag i) := by rfl
+
 /-- `i`-th off-diagonal octonion entry of `CompactAlbertAlgebra.map φ A`. -/
 @[simp, grind =] theorem map_offDiag (φ : R →+* S) (A : CompactAlbertAlgebra R) (i : Fin 3) :
     (map φ A).offDiag i =
       CayleyDickson.map (Quaternion.map φ) (Quaternion.map_star φ) (A.offDiag i) := by rfl
+
 /-- Base change along `RingHom.id R` is the identity on `CompactAlbertAlgebra R`. -/
 @[simp] theorem map_id : map (RingHom.id R) = AddMonoidHom.id (CompactAlbertAlgebra R) := by
   ext A : 1
   exact CompactAlbertAlgebra.ext (funext fun _ ↦ rfl) (funext fun _ ↦ by ext <;> rfl)
+
 /-- Base change `CompactAlbertAlgebra.map` preserves composition of ring homomorphisms. -/
 @[simp] theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
     CompactAlbertAlgebra.map (ψ.comp φ) =
       (CompactAlbertAlgebra.map ψ).comp (CompactAlbertAlgebra.map φ) := by
   ext A : 1
   exact CompactAlbertAlgebra.ext (funext fun _ ↦ rfl) (funext fun _ ↦ by ext <;> rfl)
+
 /-- Base change `CompactAlbertAlgebra.map φ` preserves the basepoint `1`. -/
 @[simp, grind =] theorem map_one (φ : R →+* S) : map φ (1 : CompactAlbertAlgebra R) = 1 :=
   CompactAlbertAlgebra.ext (funext fun _ ↦ by simp) (funext fun _ ↦ by simp)
+
 /-- Base change `CompactAlbertAlgebra.map φ` is `φ`-semilinear for scalar multiplication. -/
 @[simp, grind =] theorem map_smul (φ : R →+* S) (r : R) (A : CompactAlbertAlgebra R) :
     map φ (r • A) = φ r • map φ A :=
@@ -493,15 +517,19 @@ theorem adjoint_adjoint {R : Type*} [CommRing R] (A : CompactAlbertAlgebra R) :
     rw [hprod, hmouf, det_eq_rotate A i]; module
 
 private abbrev Poly54Z := MvPolynomial (Fin 54) ℤ
+
 private abbrev Poly54Q := MvPolynomial (Fin 54) ℚ
 
 private def cdFromFun {S : Type*} [Zero S] [One S] [Neg S] (f : Fin 8 → S) :
     CayleyDickson ℍ[S] := ⟨⟨f 0, f 1, f 2, f 3⟩, ⟨f 4, f 5, f 6, f 7⟩⟩
+
 private def cdToFun {S : Type*} [Zero S] [One S] [Neg S] (x : CayleyDickson ℍ[S]) : Fin 8 → S :=
   ![x.fst.re, x.fst.imI, x.fst.imJ, x.fst.imK, x.snd.re, x.snd.imI, x.snd.imJ, x.snd.imK]
+
 private def fromFun27 {S : Type*} [CommRing S] (f : Fin 27 → S) : CompactAlbertAlgebra S :=
   ⟨fun i ↦ f ⟨i.val, by omega⟩,
     fun i ↦ cdFromFun (fun k ↦ f ⟨3 + 8 * i.val + k.val, by omega⟩)⟩
+
 private def toFun27 {S : Type*} [CommRing S] (A : CompactAlbertAlgebra S) (m : Fin 27) : S :=
   if hm : m.val < 3 then A.diag ⟨m.val, hm⟩
   else cdToFun (A.offDiag ⟨(m.val - 3) / 8, by omega⟩) ⟨(m.val - 3) % 8, by omega⟩
@@ -515,6 +543,7 @@ private lemma fromFun27_toFun27 {S : Type*} [CommRing S] (A : CompactAlbertAlgeb
 
 private noncomputable def genAZ : CompactAlbertAlgebra Poly54Z :=
   fromFun27 (fun m ↦ MvPolynomial.X (Fin.castAdd 27 m))
+
 private noncomputable def genBZ : CompactAlbertAlgebra Poly54Z :=
   fromFun27 (fun m ↦ MvPolynomial.X (Fin.natAdd 27 m))
 
@@ -615,16 +644,20 @@ variable {R : Type*} [CommRing R]
 /-- `CubicJordan.norm` on `CompactAlbertAlgebra R` equals `CompactAlbertAlgebra.det`. -/
 @[simp, grind =] theorem cubicNorm_eq_det (A : CompactAlbertAlgebra R) :
     CubicJordan.norm R A = A.det := by rw [CubicJordan.norm_def]; rfl
+
 /-- `CubicJordan.adjoint` on `CompactAlbertAlgebra R` equals `CompactAlbertAlgebra.adjoint`. -/
 @[simp, grind =] theorem cubicAdjoint_eq_adjoint (A : CompactAlbertAlgebra R) :
     CubicJordan.adjoint R A = A.adjoint := by rw [CubicJordan.adjoint_def]; rfl
+
 /-- `CubicJordan.traceForm` on `CompactAlbertAlgebra R` equals `traceBilin`. -/
 @[simp, grind =] theorem cubicTraceForm_eq_traceBilin (A B : CompactAlbertAlgebra R) :
     CubicJordan.traceForm R A B = traceBilin R A B := by rw [CubicJordan.traceForm_def]; rfl
+
 /-- `CubicJordan.trace` on `CompactAlbertAlgebra R` equals `CompactAlbertAlgebra.trace`. -/
 @[simp, grind =] theorem cubicTrace_eq_trace (A : CompactAlbertAlgebra R) :
     CubicJordan.trace R A = A.trace := by
   rw [CubicJordan.trace_apply, cubicTraceForm_eq_traceBilin, traceBilin_apply, trace_apply]; simp
+
 /-- `CubicJordan.spur` on `CompactAlbertAlgebra R` equals `CompactAlbertAlgebra.spur`. -/
 @[simp, grind =] theorem cubicSpur_eq_spur (A : CompactAlbertAlgebra R) :
     CubicJordan.spur R A = A.spur := by

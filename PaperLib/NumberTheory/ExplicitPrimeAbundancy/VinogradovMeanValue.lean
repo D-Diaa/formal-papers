@@ -29,9 +29,12 @@ namespace RiemannZeta
 
 private def powSum {s : ℕ} (k : ℕ) (x : Fin s → ℤ) : Fin k → ℤ :=
   fun j ↦ ∑ i : Fin s, (x i) ^ ((j : ℕ) + 1)
+
 private def momentCount {s : ℕ} (k : ℕ) (T : Finset (Fin s → ℤ)) : ℕ :=
   ((T ×ˢ T).filter fun p ↦ powSum k p.1 = powSum k p.2).card
+
 private def intRange (X : ℕ) : Finset ℤ := (Finset.range X).image (Nat.cast : ℕ → ℤ)
+
 private def boxFinset (s X : ℕ) : Finset (Fin s → ℤ) :=
   Fintype.piFinset fun _ : Fin s ↦ intRange X
 
@@ -46,16 +49,20 @@ def vinogradovCount (s k X : ℕ) : ℕ :=
 private lemma vinogradovCount_eq (s k X : ℕ) :
     vinogradovCount s k X = momentCount k (boxFinset s X) := by
   simp only [vinogradovCount, momentCount, boxFinset, intRange, powSum, funext_iff]
+
 private lemma card_boxFinset (s X : ℕ) : (boxFinset s X).card = X ^ s := by
   simp [boxFinset, intRange, Fintype.card_piFinset,
     Finset.card_image_of_injective _ Nat.cast_injective]
+
 private lemma vinogradovCount_le_pow (s k X : ℕ) : vinogradovCount s k X ≤ X ^ (2 * s) := by
   rw [vinogradovCount_eq, momentCount]
   exact (Finset.card_le_card (Finset.filter_subset _ _)).trans_eq <| by
     rw [Finset.card_product, card_boxFinset, ← pow_add, two_mul]
+
 private lemma nat_choose_le_pow (n r : ℕ) : n.choose r ≤ n ^ r := by
   rw [Nat.choose_eq_descFactorial_div_factorial]
   exact (Nat.div_le_self _ _).trans (Nat.descFactorial_le_pow n r)
+
 private lemma nat_descFactorial_le_left {a b : ℕ} (h : a ≤ b) (k : ℕ) :
     a.descFactorial k ≤ b.descFactorial k := by
   induction k with
@@ -67,14 +74,18 @@ private lemma nat_descFactorial_le_left {a b : ℕ} (h : a ≤ b) (k : ℕ) :
 /-! ### Discrete Fourier Orthogonality and Hölder Bounds -/
 
 private noncomputable def eM (M : ℕ) (n : ℤ) : ℂ := Complex.exp (2 * π * I * (n : ℂ) / (M : ℂ))
+
 private lemma eM_add (M : ℕ) (a b : ℤ) : eM M (a + b) = eM M a * eM M b := by
   simp only [eM, Int.cast_add, mul_add, add_div, Complex.exp_add]
+
 private lemma eM_neg (M : ℕ) (a : ℤ) : eM M (-a) = conj (eM M a) := by
   simp only [eM, Int.cast_neg, mul_neg, neg_div, ← Complex.exp_conj]; congr 1
   simp only [map_div₀, map_mul, Complex.conj_ofReal, Complex.conj_I, map_ofNat,
     Complex.conj_natCast, map_intCast]; ring
+
 private lemma eM_nat_mul (M a : ℕ) (m : ℤ) : eM M ((a : ℤ) * m) = (eM M m) ^ a := by
   simp only [eM, ← Complex.exp_nat_mul, Int.cast_mul, Int.cast_natCast]; congr 1; ring
+
 private lemma eM_sum {ι : Type*} (M : ℕ) (S : Finset ι) (f : ι → ℤ) :
     eM M (∑ i ∈ S, f i) = ∏ i ∈ S, eM M (f i) := by
   classical

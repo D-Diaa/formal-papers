@@ -560,6 +560,7 @@ lemma isGraphRay_iff {Y : Graph α β} {γ : ℕ → V(Y)} :
 abbrev GraphRay (Y : Graph α β) : Type _ := {γ : ℕ → V(Y) // IsGraphRay Y γ}
 
 lemma GraphRay.injective {Y : Graph α β} (γ : GraphRay Y) : Function.Injective γ.1 := γ.2.1
+
 lemma GraphRay.adj {Y : Graph α β} (γ : GraphRay Y) (k : ℕ) :
     Y.Adj (γ.1 k).1 (γ.1 (k + 1)).1 := γ.2.2 k
 

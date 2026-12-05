@@ -34,29 +34,41 @@ noncomputable section
 
 /-- Geometric exponent `(6 / 5)^j` controlling scale `j` of the iteration. -/
 noncomputable def mrE (j : ℕ) : ℝ := (6 / 5 : ℝ) ^ j
+
 /-- Lower log-prime cutoff `L₁^((11/12) * mrE j)` at scale `j`. -/
 noncomputable def mrU (L₁ : ℝ) (j : ℕ) : ℝ := L₁ ^ ((11 / 12 : ℝ) * mrE j)
+
 /-- Upper log-prime cutoff `L₁^(mrE j)` at scale `j`. -/
 noncomputable def mrV (L₁ : ℝ) (j : ℕ) : ℝ := L₁ ^ (mrE j)
+
 /-- Large-value exponent `1/50 - 1/(100 * (j + 2))` at scale `j`. -/
 noncomputable def mrAlpha (j : ℕ) : ℝ := (1 / 50 : ℝ) - 1 / (100 * ((j + 2 : ℕ) : ℝ))
+
 /-- Log-grid resolution `⌈L₁^((1/20) * mrE j)⌉₊` at scale `j`. -/
 noncomputable def mrW (L₁ : ℝ) (j : ℕ) : ℕ := ⌈L₁ ^ ((1 / 20 : ℝ) * mrE j)⌉₊
+
 /-- Lower index `⌈mrW * mrU⌉₊` of the prime partition at scale `j`. -/
 noncomputable def mrKlo (L₁ : ℝ) (j : ℕ) : ℕ := ⌈(mrW L₁ j : ℝ) * mrU L₁ j⌉₊
+
 /-- Upper index `⌊mrW * mrV⌋₊` of the prime partition at scale `j`. -/
 noncomputable def mrKhi (L₁ : ℝ) (j : ℕ) : ℕ := ⌊(mrW L₁ j : ℝ) * mrV L₁ j⌋₊
+
 /-- Index set `[mrKlo, mrKhi)` of prime intervals at scale `j`. -/
 noncomputable def mrI (L₁ : ℝ) (j : ℕ) : Finset ℕ := Finset.Ico (mrKlo L₁ j) (mrKhi L₁ j)
+
 /-- Grid endpoint `⌊exp(k / mrW)⌋₊` at scale `j` and index `k`. -/
 noncomputable def mrA (L₁ : ℝ) (j k : ℕ) : ℕ := ⌊Real.exp ((k : ℝ) / (mrW L₁ j : ℝ))⌋₊
+
 /-- Primes in the `k`-th interval `(mrA k, mrA (k + 1)]` at scale `j`. -/
 noncomputable def mrS (L₁ : ℝ) (j k : ℕ) : Finset ℕ :=
   (Finset.Ioc (mrA L₁ j k) (mrA L₁ j (k + 1))).filter Nat.Prime
+
 /-- Lower prime endpoint `mrA (mrKlo)` at scale `j`. -/
 noncomputable def mrP (L₁ : ℝ) (j : ℕ) : ℕ := mrA L₁ j (mrKlo L₁ j)
+
 /-- Upper prime endpoint `mrA (mrKhi)` at scale `j`. -/
 noncomputable def mrQ (L₁ : ℝ) (j : ℕ) : ℕ := mrA L₁ j (mrKhi L₁ j)
+
 /-- Large-values set at scale `j`: points in `[-T, T]` where some prime polynomial exceeds
 `mrA^(-mrAlpha j)`. -/
 def mrBad (f : ℕ → ℂ) (T L₁ : ℝ) (j : ℕ) : Set ℝ :=
@@ -65,13 +77,19 @@ def mrBad (f : ℕ → ℂ) (T L₁ : ℝ) (j : ℕ) : Set ℝ :=
 
 @[simp]
 lemma mrE_zero : mrE 0 = 1 := by simp [mrE]
+
 lemma mrE_succ (j : ℕ) : mrE (j + 1) = (6 / 5 : ℝ) * mrE j := by simp only [mrE, pow_succ]; ring
+
 lemma mrU_eq (L₁ : ℝ) (j : ℕ) : mrU L₁ j = L₁ ^ ((11 / 12 : ℝ) * mrE j) := by rfl
+
 lemma mrV_eq (L₁ : ℝ) (j : ℕ) : mrV L₁ j = L₁ ^ (mrE j) := by rfl
+
 lemma mrAlpha_eq (j : ℕ) : mrAlpha j = (1 / 50 : ℝ) - 1 / (100 * ((j + 2 : ℕ) : ℝ)) := by rfl
+
 lemma mrS_mem_iff (L₁ : ℝ) (j k p : ℕ) :
     p ∈ mrS L₁ j k ↔ (mrA L₁ j k < p ∧ p ≤ mrA L₁ j (k + 1)) ∧ p.Prime := by
   simp [mrS]
+
 lemma mrBad_mem_iff (f : ℕ → ℂ) (T L₁ : ℝ) (j : ℕ) (t : ℝ) :
     t ∈ mrBad f T L₁ j ↔ t ∈ Set.Icc (-T) T ∧ ∃ k ∈ mrI L₁ j,
       ((mrA L₁ j k : ℝ) ^ (-mrAlpha j)) < ‖Pretentious.primeDirichletPoly (mrS L₁ j k) f t‖ := by

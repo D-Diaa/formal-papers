@@ -68,13 +68,17 @@ variable {V : Type*} [Fintype V]
 
 /-- The total degree `d^+(v) + d^-(v)` of a vertex `v` in a finite digraph `D`. -/
 noncomputable def totalDegree (D : Digraph V) (v : V) : ℕ := D.outDegree v + D.inDegree v
+
 lemma totalDegree_def (D : Digraph V) (v : V) :
     D.totalDegree v = D.outDegree v + D.inDegree v := by rfl
+
 @[simp] theorem totalDegree_reverse (D : Digraph V) (v : V) :
     D.reverse.totalDegree v = D.totalDegree v := by
   rw [totalDegree_def, totalDegree_def, outDegree_reverse, inDegree_reverse, add_comm]
+
 @[simp] theorem totalDegree_bot (v : V) : (⊥ : Digraph V).totalDegree v = 0 := by
   simp [totalDegree_def]
+
 @[gcongr] theorem totalDegree_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (v : V) :
     D₁.totalDegree v ≤ D₂.totalDegree v := by
   rw [totalDegree_def, totalDegree_def]
@@ -82,31 +86,42 @@ lemma totalDegree_def (D : Digraph V) (v : V) :
 
 /-- The minimum outdegree `δ^+(D) = inf_{v ∈ V} d^+(v)` of a finite digraph `D`. -/
 noncomputable def minOutDegree (D : Digraph V) : ℕ := sInf (Set.range D.outDegree)
+
 lemma minOutDegree_def (D : Digraph V) : D.minOutDegree = sInf (Set.range D.outDegree) := by rfl
+
 /-- The minimum indegree `δ^-(D) = inf_{v ∈ V} d^-(v)` of a finite digraph `D`. -/
 noncomputable def minInDegree (D : Digraph V) : ℕ := sInf (Set.range D.inDegree)
+
 lemma minInDegree_def (D : Digraph V) : D.minInDegree = sInf (Set.range D.inDegree) := by rfl
+
 /-- The minimum semidegree `δ^0(D) = min (δ^+(D), δ^-(D))` of a finite digraph `D`. -/
 noncomputable def minSemidegree (D : Digraph V) : ℕ := min D.minOutDegree D.minInDegree
+
 lemma minSemidegree_def (D : Digraph V) :
     D.minSemidegree = min D.minOutDegree D.minInDegree := by rfl
+
 /-- The minimum total degree `δ(D) = inf_{v ∈ V} (d^+(v) + d^-(v))` of a finite digraph `D`. -/
 noncomputable def minTotalDegree (D : Digraph V) : ℕ := sInf (Set.range D.totalDegree)
+
 lemma minTotalDegree_def (D : Digraph V) :
     D.minTotalDegree = sInf (Set.range D.totalDegree) := by rfl
 
 /-- Every vertex has outdegree at least `D.minOutDegree`. -/
 theorem minOutDegree_le (D : Digraph V) (v : V) : D.minOutDegree ≤ D.outDegree v := by
   rw [minOutDegree_def]; exact Nat.sInf_le ⟨v, rfl⟩
+
 /-- Every vertex has indegree at least `D.minInDegree`. -/
 theorem minInDegree_le (D : Digraph V) (v : V) : D.minInDegree ≤ D.inDegree v := by
   rw [minInDegree_def]; exact Nat.sInf_le ⟨v, rfl⟩
+
 /-- Every vertex has total degree at least `D.minTotalDegree`. -/
 theorem minTotalDegree_le (D : Digraph V) (v : V) : D.minTotalDegree ≤ D.totalDegree v := by
   rw [minTotalDegree_def]; exact Nat.sInf_le ⟨v, rfl⟩
+
 /-- Every vertex has outdegree at least `D.minSemidegree`. -/
 theorem minSemidegree_le_outDegree (D : Digraph V) (v : V) : D.minSemidegree ≤ D.outDegree v := by
   rw [minSemidegree_def]; exact (min_le_left _ _).trans (D.minOutDegree_le v)
+
 /-- Every vertex has indegree at least `D.minSemidegree`. -/
 theorem minSemidegree_le_inDegree (D : Digraph V) (v : V) : D.minSemidegree ≤ D.inDegree v := by
   rw [minSemidegree_def]; exact (min_le_right _ _).trans (D.minInDegree_le v)
@@ -114,12 +129,15 @@ theorem minSemidegree_le_inDegree (D : Digraph V) (v : V) : D.minSemidegree ≤ 
 theorem le_minOutDegree_iff [Nonempty V] {D : Digraph V} {k : ℕ} :
     k ≤ D.minOutDegree ↔ ∀ v : V, k ≤ D.outDegree v := by
   rw [minOutDegree_def, le_csInf_iff (OrderBot.bddBelow _) (Set.range_nonempty _)]; simp
+
 theorem le_minInDegree_iff [Nonempty V] {D : Digraph V} {k : ℕ} :
     k ≤ D.minInDegree ↔ ∀ v : V, k ≤ D.inDegree v := by
   rw [minInDegree_def, le_csInf_iff (OrderBot.bddBelow _) (Set.range_nonempty _)]; simp
+
 theorem le_minSemidegree_iff [Nonempty V] {D : Digraph V} {k : ℕ} :
     k ≤ D.minSemidegree ↔ ∀ v : V, k ≤ D.outDegree v ∧ k ≤ D.inDegree v := by
   rw [minSemidegree_def, le_min_iff, le_minOutDegree_iff, le_minInDegree_iff, forall_and]
+
 theorem le_minTotalDegree_iff [Nonempty V] {D : Digraph V} {k : ℕ} :
     k ≤ D.minTotalDegree ↔ ∀ v : V, k ≤ D.totalDegree v := by
   rw [minTotalDegree_def, le_csInf_iff (OrderBot.bddBelow _) (Set.range_nonempty _)]; simp
@@ -129,16 +147,19 @@ theorem real_le_minOutDegree_iff [Nonempty V] {D : Digraph V} {r : ℝ} :
   refine ⟨fun h v ↦ h.trans (Nat.cast_le.mpr (D.minOutDegree_le v)), fun h ↦ ?_⟩
   obtain ⟨v, hv⟩ := Nat.sInf_mem (Set.range_nonempty D.outDegree)
   rw [minOutDegree_def, ← hv]; exact h v
+
 theorem real_le_minInDegree_iff [Nonempty V] {D : Digraph V} {r : ℝ} :
     r ≤ (D.minInDegree : ℝ) ↔ ∀ v : V, r ≤ (D.inDegree v : ℝ) := by
   refine ⟨fun h v ↦ h.trans (Nat.cast_le.mpr (D.minInDegree_le v)), fun h ↦ ?_⟩
   obtain ⟨v, hv⟩ := Nat.sInf_mem (Set.range_nonempty D.inDegree)
   rw [minInDegree_def, ← hv]; exact h v
+
 theorem real_le_minSemidegree_iff [Nonempty V] {D : Digraph V} {r : ℝ} :
     r ≤ (D.minSemidegree : ℝ) ↔
       ∀ v : V, r ≤ (D.outDegree v : ℝ) ∧ r ≤ (D.inDegree v : ℝ) := by
   rw [minSemidegree_def, Nat.cast_min, le_min_iff, real_le_minOutDegree_iff,
     real_le_minInDegree_iff, forall_and]
+
 theorem real_le_minTotalDegree_iff [Nonempty V] {D : Digraph V} {r : ℝ} :
     r ≤ (D.minTotalDegree : ℝ) ↔ ∀ v : V, r ≤ (D.totalDegree v : ℝ) := by
   refine ⟨fun h v ↦ h.trans (Nat.cast_le.mpr (D.minTotalDegree_le v)), fun h ↦ ?_⟩
@@ -149,13 +170,16 @@ theorem real_le_minTotalDegree_iff [Nonempty V] {D : Digraph V} {r : ℝ} :
     D.reverse.minOutDegree = D.minInDegree := by
   rw [minOutDegree_def, minInDegree_def,
     show D.reverse.outDegree = D.inDegree from funext (outDegree_reverse D)]
+
 @[simp] theorem minInDegree_reverse (D : Digraph V) :
     D.reverse.minInDegree = D.minOutDegree := by
   rw [minInDegree_def, minOutDegree_def,
     show D.reverse.inDegree = D.outDegree from funext (inDegree_reverse D)]
+
 @[simp] theorem minSemidegree_reverse (D : Digraph V) :
     D.reverse.minSemidegree = D.minSemidegree := by
   rw [minSemidegree_def, minSemidegree_def, minOutDegree_reverse, minInDegree_reverse, min_comm]
+
 @[simp] theorem minTotalDegree_reverse (D : Digraph V) :
     D.reverse.minTotalDegree = D.minTotalDegree := by
   rw [minTotalDegree_def, minTotalDegree_def,
@@ -165,10 +189,13 @@ theorem real_le_minTotalDegree_iff [Nonempty V] {D : Digraph V} {r : ℝ} :
   rcases isEmpty_or_nonempty V with hV | hV
   · rw [minOutDegree_def, Set.range_eq_empty_iff.mpr hV, Nat.sInf_empty]
   · have h := (⊥ : Digraph V).minOutDegree_le (Classical.arbitrary V); simpa using h
+
 @[simp] theorem minInDegree_bot : (⊥ : Digraph V).minInDegree = 0 := by
   rw [← minOutDegree_reverse, reverse_bot, minOutDegree_bot]
+
 @[simp] theorem minSemidegree_bot : (⊥ : Digraph V).minSemidegree = 0 := by
   rw [minSemidegree_def, minOutDegree_bot, minInDegree_bot, min_self]
+
 @[simp] theorem minTotalDegree_bot : (⊥ : Digraph V).minTotalDegree = 0 := by
   rcases isEmpty_or_nonempty V with hV | hV
   · rw [minTotalDegree_def, Set.range_eq_empty_iff.mpr hV, Nat.sInf_empty]
@@ -183,6 +210,7 @@ variable {V : Type*}
 /-- The number `e_D(A, B)` of directed arcs of `D` with tail in `A` and head in `B`. -/
 noncomputable def arcCountBetween (D : Digraph V) (A B : Finset V) : ℕ := by
   classical exact #{p ∈ A ×ˢ B | D.Adj p.1 p.2}
+
 lemma arcCountBetween_def (D : Digraph V) (A B : Finset V) :
     D.arcCountBetween A B = (((A : Set V) ×ˢ (B : Set V)) ∩ D.arcSet).ncard := by
   classical rw [arcCountBetween, ← Set.ncard_coe_finset]; congr 1; ext p; simp
@@ -230,8 +258,10 @@ theorem arcCountBetween_eq_sum_inNeighbor (D : Digraph V) (A B : Finset V) :
 
 @[simp] theorem arcCountBetween_empty_left (D : Digraph V) (B : Finset V) :
     D.arcCountBetween ∅ B = 0 := by rw [arcCountBetween_eq_sum_outNeighbor, sum_empty]
+
 @[simp] theorem arcCountBetween_empty_right (D : Digraph V) (A : Finset V) :
     D.arcCountBetween A ∅ = 0 := by rw [arcCountBetween_eq_sum_inNeighbor, sum_empty]
+
 @[simp] theorem arcCountBetween_bot (A B : Finset V) :
     (⊥ : Digraph V).arcCountBetween A B = 0 := by simp [arcCountBetween_eq_sum_outNeighbor]
 
@@ -239,6 +269,7 @@ theorem arcCountBetween_eq_sum_inNeighbor (D : Digraph V) (A B : Finset V) :
     (B : Finset V) : D.arcCountBetween A₁ B ≤ D.arcCountBetween A₂ B := by
   rw [arcCountBetween_eq_sum_outNeighbor, arcCountBetween_eq_sum_outNeighbor]
   exact sum_le_sum_of_subset h
+
 @[gcongr] theorem arcCountBetween_mono_right (D : Digraph V) (A : Finset V) {B₁ B₂ : Finset V}
     (h : B₁ ⊆ B₂) : D.arcCountBetween A B₁ ≤ D.arcCountBetween A B₂ := by
   rw [arcCountBetween_eq_sum_inNeighbor, arcCountBetween_eq_sum_inNeighbor]
@@ -249,6 +280,7 @@ theorem arcCountBetween_univ_right [Fintype V] (D : Digraph V) (A : Finset V) :
     D.arcCountBetween A univ = ∑ u ∈ A, D.outDegree u := by
   rw [arcCountBetween_eq_sum_outNeighbor]
   exact sum_congr rfl fun u _ ↦ by rw [coe_univ, Set.inter_univ, outDegree_def]
+
 /-- Summing incoming arcs from `univ` to `B` equals the sum of indegrees over `B`. -/
 theorem arcCountBetween_univ_left [Fintype V] (D : Digraph V) (B : Finset V) :
     D.arcCountBetween univ B = ∑ v ∈ B, D.inDegree v := by
@@ -306,16 +338,20 @@ a vertex subset `S : Finset V` in a finite directed graph `D`, defined as the ro
 out-neighborhood of `S` in `D.reverse`. -/
 noncomputable def robustInNeighborhood (D : Digraph V) (ν : ℝ) (S : Finset V) : Finset V :=
   D.reverse.robustOutNeighborhood ν S
+
 lemma robustInNeighborhood_def (D : Digraph V) (ν : ℝ) (S : Finset V) :
     D.robustInNeighborhood ν S = D.reverse.robustOutNeighborhood ν S := by rfl
+
 @[simp, grind =] theorem mem_robustInNeighborhood_iff {D : Digraph V} {ν : ℝ}
     {S : Finset V} {v : V} :
     v ∈ D.robustInNeighborhood ν S ↔
       ν * (Fintype.card V : ℝ) ≤ ((D.outNeighborSet v ∩ (S : Set V)).ncard : ℝ) := by
   rw [robustInNeighborhood_def, mem_robustOutNeighborhood_iff, inNeighborSet_reverse]
+
 @[simp] theorem robustInNeighborhood_reverse (D : Digraph V) (ν : ℝ) (S : Finset V) :
     D.reverse.robustInNeighborhood ν S = D.robustOutNeighborhood ν S := by
   rw [robustInNeighborhood_def, reverse_reverse]
+
 @[simp] theorem robustOutNeighborhood_reverse (D : Digraph V) (ν : ℝ) (S : Finset V) :
     D.reverse.robustOutNeighborhood ν S = D.robustInNeighborhood ν S := by rfl
 
@@ -338,17 +374,21 @@ theorem robustInNeighborhood_mono {D₁ D₂ : Digraph V} {ν₁ ν₂ : ℝ} {S
 /-- A finite directed graph `D` on `V` is a **robust `(ν, τ)`-in-expander** if its converse
 `D.reverse` is a robust `(ν, τ)`-out-expander. -/
 def IsRobustInExpander (D : Digraph V) (ν τ : ℝ) : Prop := D.reverse.IsRobustOutExpander ν τ
+
 lemma isRobustInExpander_def (D : Digraph V) (ν τ : ℝ) :
     D.IsRobustInExpander ν τ = D.reverse.IsRobustOutExpander ν τ := by rfl
+
 @[simp, grind =] theorem isRobustInExpander_iff {D : Digraph V} {ν τ : ℝ} :
     D.IsRobustInExpander ν τ ↔
       ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →
         (#S : ℝ) ≤ (1 - τ) * (Fintype.card V : ℝ) →
         (#S : ℝ) + ν * (Fintype.card V : ℝ) ≤ (#(D.robustInNeighborhood ν S) : ℝ) := by
   rw [isRobustInExpander_def, isRobustOutExpander_iff]; rfl
+
 theorem isRobustInExpander_reverse_iff {D : Digraph V} {ν τ : ℝ} :
     D.reverse.IsRobustInExpander ν τ ↔ D.IsRobustOutExpander ν τ := by
   rw [isRobustInExpander_def, reverse_reverse]
+
 theorem isRobustOutExpander_reverse_iff {D : Digraph V} {ν τ : ℝ} :
     D.reverse.IsRobustOutExpander ν τ ↔ D.IsRobustInExpander ν τ := by rfl
 
@@ -365,11 +405,13 @@ def IsRobustParamOutExpander (D : Digraph V) (μ ν τ : ℝ) : Prop :=
   ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →
     (#S : ℝ) ≤ (1 - τ) * (Fintype.card V : ℝ) →
     (#S : ℝ) + μ * (Fintype.card V : ℝ) ≤ (#(D.robustOutNeighborhood ν S) : ℝ)
+
 lemma isRobustParamOutExpander_def (D : Digraph V) (μ ν τ : ℝ) :
     D.IsRobustParamOutExpander μ ν τ =
       ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →
         (#S : ℝ) ≤ (1 - τ) * (Fintype.card V : ℝ) →
         (#S : ℝ) + μ * (Fintype.card V : ℝ) ≤ (#(D.robustOutNeighborhood ν S) : ℝ) := by rfl
+
 @[simp, grind =] theorem isRobustParamOutExpander_iff {D : Digraph V} {μ ν τ : ℝ} :
     D.IsRobustParamOutExpander μ ν τ ↔
       ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →
@@ -380,8 +422,10 @@ lemma isRobustParamOutExpander_def (D : Digraph V) (μ ν τ : ℝ) :
 `D.reverse` is a robust `(μ, ν, τ)`-out-expander. -/
 def IsRobustParamInExpander (D : Digraph V) (μ ν τ : ℝ) : Prop :=
   D.reverse.IsRobustParamOutExpander μ ν τ
+
 lemma isRobustParamInExpander_def (D : Digraph V) (μ ν τ : ℝ) :
     D.IsRobustParamInExpander μ ν τ = D.reverse.IsRobustParamOutExpander μ ν τ := by rfl
+
 @[simp, grind =] theorem isRobustParamInExpander_iff {D : Digraph V} {μ ν τ : ℝ} :
     D.IsRobustParamInExpander μ ν τ ↔
       ∀ S : Finset V, τ * (Fintype.card V : ℝ) ≤ (#S : ℝ) →
@@ -392,9 +436,11 @@ lemma isRobustParamInExpander_def (D : Digraph V) (μ ν τ : ℝ) :
 `(μ, ν, τ)`-out-expander and a robust `(μ, ν, τ)`-in-expander. -/
 def IsRobustExpander (D : Digraph V) (μ ν τ : ℝ) : Prop :=
   D.IsRobustParamOutExpander μ ν τ ∧ D.IsRobustParamInExpander μ ν τ
+
 lemma isRobustExpander_def (D : Digraph V) (μ ν τ : ℝ) :
     D.IsRobustExpander μ ν τ =
       (D.IsRobustParamOutExpander μ ν τ ∧ D.IsRobustParamInExpander μ ν τ) := by rfl
+
 @[simp, grind =] theorem isRobustExpander_iff {D : Digraph V} {μ ν τ : ℝ} :
     D.IsRobustExpander μ ν τ ↔
       D.IsRobustParamOutExpander μ ν τ ∧ D.IsRobustParamInExpander μ ν τ := by rfl
@@ -402,14 +448,18 @@ lemma isRobustExpander_def (D : Digraph V) (μ ν τ : ℝ) :
 theorem isRobustOutExpander_iff_isRobustParamOutExpander {D : Digraph V} {ν τ : ℝ} :
     D.IsRobustOutExpander ν τ ↔ D.IsRobustParamOutExpander ν ν τ := by
   rw [isRobustOutExpander_iff, isRobustParamOutExpander_iff]
+
 theorem isRobustInExpander_iff_isRobustParamInExpander {D : Digraph V} {ν τ : ℝ} :
     D.IsRobustInExpander ν τ ↔ D.IsRobustParamInExpander ν ν τ := by
   rw [isRobustInExpander_iff, isRobustParamInExpander_iff]
+
 theorem isRobustParamInExpander_reverse_iff {D : Digraph V} {μ ν τ : ℝ} :
     D.reverse.IsRobustParamInExpander μ ν τ ↔ D.IsRobustParamOutExpander μ ν τ := by
   rw [isRobustParamInExpander_def, reverse_reverse]
+
 theorem isRobustParamOutExpander_reverse_iff {D : Digraph V} {μ ν τ : ℝ} :
     D.reverse.IsRobustParamOutExpander μ ν τ ↔ D.IsRobustParamInExpander μ ν τ := by rfl
+
 theorem isRobustExpander_reverse_iff {D : Digraph V} {μ ν τ : ℝ} :
     D.reverse.IsRobustExpander μ ν τ ↔ D.IsRobustExpander μ ν τ := by
   rw [isRobustExpander_iff, isRobustExpander_iff, isRobustParamOutExpander_reverse_iff,
@@ -484,15 +534,18 @@ theorem Iso.isRobustParamOutExpander_iff {W : Type*} [Fintype W] {D : Digraph V}
     (φ : D.Iso E) {μ ν τ : ℝ} :
     D.IsRobustParamOutExpander μ ν τ ↔ E.IsRobustParamOutExpander μ ν τ :=
   ⟨isRobustParamOutExpander_of_iso φ, isRobustParamOutExpander_of_iso φ.symm⟩
+
 /-- Digraph isomorphisms preserve and reflect three-parameter robust in-expansion. -/
 theorem Iso.isRobustParamInExpander_iff {W : Type*} [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {μ ν τ : ℝ} :
     D.IsRobustParamInExpander μ ν τ ↔ E.IsRobustParamInExpander μ ν τ :=
   (isoReverse φ).isRobustParamOutExpander_iff
+
 /-- Digraph isomorphisms preserve and reflect robust `(ν, τ)`-in-expansion. -/
 theorem Iso.isRobustInExpander_iff {W : Type*} [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {ν τ : ℝ} : D.IsRobustInExpander ν τ ↔ E.IsRobustInExpander ν τ :=
   (isoReverse φ).isRobustOutExpander_iff
+
 /-- Digraph isomorphisms preserve and reflect two-sided robust `(μ, ν, τ)`-expansion. -/
 theorem Iso.isRobustExpander_iff {W : Type*} [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {μ ν τ : ℝ} : D.IsRobustExpander μ ν τ ↔ E.IsRobustExpander μ ν τ :=

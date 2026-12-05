@@ -38,27 +38,34 @@ open TauCeti (skewSchurPoly BoundedSkewSSYT)
 
 private lemma mem_sc {a b : YoungDiagram} {c : ℕ × ℕ} :
     c ∈ a.cells \ b.cells ↔ c ∈ a ∧ c ∉ b := by simp [YoungDiagram.mem_cells]
+
 private lemma nmem_sc {a b : YoungDiagram} {c : ℕ × ℕ} (h : c ∉ a) : c ∉ a.cells \ b.cells :=
   fun x ↦ h (mem_sc.mp x).1
+
 private lemma eq_of_not_lt (P : ℕ → Prop) {a b : ℕ} (ha : P a) (hb : P b)
     (h : ∀ x y, P x → P y → x < y → False) : a = b :=
   (lt_trichotomy a b).elim (fun h' ↦ (h a b ha hb h').elim) fun h' ↦
     h'.elim id fun h' ↦ (h b a hb ha h').elim
+
 private lemma up_left_sdiff {μ ν : YoungDiagram} {i₁ i₂ j₁ j₂ : ℕ}
     (hi : i₁ ≤ i₂) (hj : j₁ ≤ j₂) (h₁ : (i₁, j₁) ∉ μ) (h₂ : (i₂, j₂) ∈ ν) :
     (i₁, j₁) ∈ ν.cells \ μ.cells ∧ (i₂, j₂) ∈ ν.cells \ μ.cells :=
   ⟨mem_sc.mpr ⟨ν.up_left_mem hi hj h₂, h₁⟩,
    mem_sc.mpr ⟨h₂, fun hm ↦ h₁ (μ.up_left_mem hi hj hm)⟩⟩
+
 /-- Decidable equality on `YoungDiagram` via underlying cell finsets. -/
 scoped instance instDecidableEqYoungDiagram : DecidableEq YoungDiagram := fun μ ν ↦
   decidable_of_iff (μ.cells = ν.cells)
     ⟨fun h ↦ by cases μ; cases ν; congr, fun h ↦ congrArg YoungDiagram.cells h⟩
+
 /-- Decidable containment on `YoungDiagram` via `cells_subset_iff`. -/
 scoped instance instDecidableLEYoungDiagram : DecidableLE YoungDiagram := fun μ ν ↦
   decidable_of_iff (μ.cells ⊆ ν.cells) cells_subset_iff.symm
+
 private lemma subdiag_empty {μ lam : YoungDiagram} (h : ¬ μ ≤ lam) :
     lam.subdiagrams.filter (μ ≤ ·) = ∅ :=
   filter_eq_empty_iff.mpr fun _ hν hμν ↦ h (hμν.trans (mem_subdiagrams.mp hν))
+
 /-- Cell-level characterization of horizontal strips (`YoungDiagram.InterlacedBy`). -/
 theorem interlacedBy_iff_forall_col_eq {μ lam : YoungDiagram} : lam.InterlacedBy μ ↔
     μ ≤ lam ∧ ∀ i₁ i₂ j : ℕ, (i₁, j) ∈ lam.cells \ μ.cells → (i₂, j) ∈ lam.cells \ μ.cells →
@@ -72,6 +79,7 @@ theorem interlacedBy_iff_forall_col_eq {μ lam : YoungDiagram} : lam.InterlacedB
   obtain ⟨h1, h2⟩ := up_left_sdiff (Nat.le_succ i) le_rfl hi_not
     (YoungDiagram.mem_iff_lt_rowLen.mpr hlt)
   have := hcol i (i + 1) (μ.rowLen i) h1 h2; omega
+
 /-- Decidability of horizontal strips `lam.InterlacedBy μ`. -/
 scoped instance instDecidableInterlacedBy (lam μ : YoungDiagram) :
     Decidable (lam.InterlacedBy μ) :=
@@ -80,6 +88,7 @@ scoped instance instDecidableInterlacedBy (lam μ : YoungDiagram) :
     ⟨fun ⟨hle, hc⟩ ↦ interlacedBy_iff_forall_col_eq.mpr ⟨hle, fun _ _ _ h₁ h₂ ↦ hc _ h₁ _ h₂ rfl⟩,
      fun h ↦ let ⟨hle, hc⟩ := interlacedBy_iff_forall_col_eq.mp h
        ⟨hle, fun ⟨_, _⟩ h₁ ⟨_, _⟩ h₂ hj ↦ by subst hj; exact hc _ _ _ h₁ h₂⟩⟩
+
 /-- Cell-level characterization of vertical strips (`YoungDiagram.IsVerticalStrip`). -/
 theorem isVerticalStrip_iff_forall_row_eq {μ lam : YoungDiagram} : lam.IsVerticalStrip μ ↔
     μ ≤ lam ∧ ∀ i j₁ j₂ : ℕ, (i, j₁) ∈ lam.cells \ μ.cells → (i, j₂) ∈ lam.cells \ μ.cells →
@@ -90,11 +99,13 @@ theorem isVerticalStrip_iff_forall_row_eq {μ lam : YoungDiagram} : lam.IsVertic
       (by simpa [mem_sc, mem_transpose] using h₂),
      fun h i₁ i₂ j h₁ h₂ ↦ h j i₁ i₂ (by simpa [mem_sc, mem_transpose] using h₁)
       (by simpa [mem_sc, mem_transpose] using h₂)⟩
+
 /-- Decidability of vertical strips `lam.IsVerticalStrip μ`. -/
 scoped instance instDecidableIsVerticalStrip (lam μ : YoungDiagram) :
     Decidable (lam.IsVerticalStrip μ) :=
   decidable_of_iff (lam.transpose.InterlacedBy μ.transpose)
     isVerticalStrip_iff_interlacedBy_transpose.symm
+
 private def fd (μ lam : YoungDiagram) (P : ℕ × ℕ → Prop) [DecidablePred P]
     (hdown : ∀ c₁ c₂, c₁ ∈ lam.cells \ μ.cells → c₂ ∈ lam.cells \ μ.cells →
       c₁ ≤ c₂ → P c₂ → P c₁) : YoungDiagram where
@@ -110,15 +121,19 @@ variable {μ ν lam : YoungDiagram} {P : ℕ × ℕ → Prop} [DecidablePred P]
 variable {hdown : ∀ c₁ c₂, c₁ ∈ lam.cells \ μ.cells → c₂ ∈ lam.cells \ μ.cells →
   c₁ ≤ c₂ → P c₂ → P c₁}
 private lemma fd_l : μ ≤ fd μ lam P hdown := cells_subset_iff.mp subset_union_left
+
 private lemma fd_r (hle : μ ≤ lam) : fd μ lam P hdown ≤ lam :=
   cells_subset_iff.mp (union_subset (cells_subset_iff.mpr hle)
     ((filter_subset _ _).trans sdiff_subset))
+
 private lemma mem_fd {c} :
     c ∈ (fd μ lam P hdown).cells \ μ.cells ↔ c ∈ lam.cells \ μ.cells ∧ P c := by
   simp only [fd, mem_sdiff, mem_union, mem_filter]; tauto
+
 private lemma mem_sfd {c} :
     c ∈ lam.cells \ (fd μ lam P hdown).cells ↔ c ∈ lam.cells \ μ.cells ∧ ¬ P c := by
   simp only [fd, mem_sdiff, mem_union, mem_filter]; tauto
+
 private lemma fd_eq (hμν : μ ≤ ν) (hνlam : ν ≤ lam)
     (hP : ∀ c ∈ lam.cells \ μ.cells, P c ↔ c ∈ ν) : fd μ lam P hdown = ν := by
   ext c; simp only [fd, YoungDiagram.mem_cells, mem_union, mem_filter]
@@ -132,6 +147,7 @@ private def peelOneShape {μ lam : YoungDiagram} (T : BoundedWAT 1 (lam.cells \ 
     have hle := T.isWeaklyAmenable.entry_le_of_le (isSkewDiagram_sdiff μ lam) h₁ h₂ hc
     have h2eq : T.entry c₂ = primed 0 := by ext <;> simp [Nat.lt_one_iff.mp (T.rank_lt h₂), h2]
     rw [h2eq] at hle; rw [SignedLetter.eq_primed_zero_of_le hle]; simp
+
 private def stripToWAT {μ ν lam : YoungDiagram} (hvert : ν.IsVerticalStrip μ)
     (hhor : lam.InterlacedBy ν) : BoundedWAT 1 (lam.cells \ μ.cells) where
   entry c := if c ∈ lam.cells \ ν.cells then unprimed 0 else primed 0
@@ -151,9 +167,11 @@ private def stripToWAT {μ ν lam : YoungDiagram} (hvert : ν.IsVerticalStrip μ
   out_of_bounds hc := ite_eq_right fun h ↦
     hc (mem_sc.mpr ⟨(mem_sc.mp h).1, fun hm ↦ (mem_sc.mp h).2 (hvert.le hm)⟩)
   rank_lt _ := by split_ifs <;> simp
+
 private lemma stripToWAT_e {μ ν lam : YoungDiagram} (hvert : ν.IsVerticalStrip μ)
     (hhor : lam.InterlacedBy ν) (c : ℕ × ℕ) : (stripToWAT hvert hhor).entry c =
       if c ∈ lam.cells \ ν.cells then unprimed 0 else primed 0 := rfl
+
 /-- Bijection identifying `BoundedWAT 1 (lam.cells \ μ.cells)` with intermediate diagrams `ν`
 such that `ν / μ` is a vertical strip and `lam / ν` is a horizontal strip. -/
 def boundedWATOneEquivStrip {μ lam : YoungDiagram} (hle : μ ≤ lam) :
@@ -196,6 +214,7 @@ def boundedWATOneEquivStrip {μ lam : YoungDiagram} (hle : μ ≤ lam) :
     change peelOneShape (stripToWAT hvert hhor) = ν; rw [peelOneShape]
     exact fd_eq hvert.le hhor.le fun c hc ↦ by
       rw [stripToWAT_e]; by_cases hν : c ∈ ν <;> simp [(mem_sc.mp hc).1, hν]
+
 @[simp] theorem boundedWATOneEquivStrip_symm_entry {μ lam : YoungDiagram} (hle : μ ≤ lam)
     (x : {ν : YoungDiagram // ν.IsVerticalStrip μ ∧ lam.InterlacedBy ν}) (c : ℕ × ℕ) :
     ((boundedWATOneEquivStrip hle).symm x).entry c =
@@ -223,17 +242,21 @@ noncomputable def vhSum (μ lam : YoungDiagram) (t u : A) : A :=
   ∑ ν ∈ lam.subdiagrams.filter (μ ≤ ·),
     if ν.IsVerticalStrip μ ∧ lam.InterlacedBy ν then
       t ^ (ν.card - μ.card) * u ^ (lam.card - ν.card) else 0
+
 /-- Single-step weighted sum over `ν` with `ν / μ` horizontal strip and `lam / ν` vertical strip. -/
 noncomputable def hvSum (μ lam : YoungDiagram) (t u : A) : A :=
   ∑ ν ∈ lam.subdiagrams.filter (μ ≤ ·),
     if ν.InterlacedBy μ ∧ lam.IsVerticalStrip ν then
       u ^ (ν.card - μ.card) * t ^ (lam.card - ν.card) else 0
+
 theorem vhSum_def (μ lam : YoungDiagram) (t u : A) : vhSum μ lam t u =
     ∑ ν ∈ lam.subdiagrams.filter (μ ≤ ·), if ν.IsVerticalStrip μ ∧ lam.InterlacedBy ν then
       t ^ (ν.card - μ.card) * u ^ (lam.card - ν.card) else 0 := (rfl)
+
 theorem hvSum_def (μ lam : YoungDiagram) (t u : A) : hvSum μ lam t u =
     ∑ ν ∈ lam.subdiagrams.filter (μ ≤ ·), if ν.InterlacedBy μ ∧ lam.IsVerticalStrip ν then
       u ^ (ν.card - μ.card) * t ^ (lam.card - ν.card) else 0 := (rfl)
+
 /-- `hvSum` is the transpose of `vhSum` with the two weights swapped. -/
 theorem hvSum_eq_vhSum_transpose (μ lam : YoungDiagram) (t u : A) :
     hvSum μ lam t u = vhSum μ.transpose lam.transpose u t := by
@@ -242,6 +265,7 @@ theorem hvSum_eq_vhSum_transpose (μ lam : YoungDiagram) (t u : A) :
   have h1 : ν.InterlacedBy μ ↔ ν.transpose.IsVerticalStrip μ.transpose := by
     rw [isVerticalStrip_iff_interlacedBy_transpose, transpose_transpose, transpose_transpose]
   simp only [h1, isVerticalStrip_iff_interlacedBy_transpose, card_transpose]
+
 private lemma vhSum_eq_sum_wat {μ lam : YoungDiagram} (h : μ ≤ lam) (t u : A) : vhSum μ lam t u =
     ∑ T : BoundedWAT 1 (lam.cells \ μ.cells),
       t ^ ((peelOneShape T).card - μ.card) * u ^ (lam.card - (peelOneShape T).card) := by
@@ -254,6 +278,7 @@ private lemma vhSum_eq_sum_wat {μ lam : YoungDiagram} (h : μ ≤ lam) (t u : A
     Fintype.ofEquiv _ (boundedWATOneEquivStrip h)
   rw [vhSum_def, ← sum_filter, sum_subtype s hms, ← Equiv.sum_comp (boundedWATOneEquivStrip h)]
   exact Fintype.sum_congr _ _ fun _ ↦ rfl
+
 /-- Closed-form evaluation of `vhSum` when `μ ≤ lam` and `lam \ μ` is `2×2`-free. -/
 theorem vhSum_eq_of_not_containsTwoByTwo {μ lam : YoungDiagram} (hle : μ ≤ lam)
     (hfree : ¬ ContainsTwoByTwo (lam.cells \ μ.cells)) (t u : A) : vhSum μ lam t u =
@@ -302,12 +327,14 @@ theorem vhSum_eq_of_not_containsTwoByTwo {μ lam : YoungDiagram} (hle : μ ≤ l
     simpa only [Fintype.piFinset_univ] using
       (Fintype.prod_sum (fun (_ : ↥F) (b : Bool) ↦ if b then u else t))
   rw [hsum, ← hps, prod_const, card_univ, Fintype.card_coe, hcardF]; simp [add_comm]
+
 /-- If `lam \ μ` contains a `2×2` block, `vhSum μ lam t u = 0`. -/
 theorem vhSum_eq_zero_of_containsTwoByTwo {μ lam : YoungDiagram}
     (h : ContainsTwoByTwo (lam.cells \ μ.cells)) (t u : A) : vhSum μ lam t u = 0 := by
   rw [vhSum_def]; exact sum_eq_zero fun ν _ ↦ ite_eq_right fun ⟨hvert, hhor⟩ ↦
     (isEmpty_boundedWAT_one_of_containsTwoByTwo h).false
       ((boundedWATOneEquivStrip (hvert.le.trans hhor.le)).symm ⟨ν, hvert, hhor⟩)
+
 private lemma containsTwoByTwo_transpose_iff (μ lam : YoungDiagram) :
     ContainsTwoByTwo (lam.transpose.cells \ μ.transpose.cells) ↔
       ContainsTwoByTwo (lam.cells \ μ.cells) := by
@@ -316,6 +343,7 @@ private lemma containsTwoByTwo_transpose_iff (μ lam : YoungDiagram) :
     exact ⟨j, i, by simpa [mem_sc, mem_transpose] using h00,
       by simpa [mem_sc, mem_transpose] using h10, by simpa [mem_sc, mem_transpose] using h01,
       by simpa [mem_sc, mem_transpose] using h11⟩
+
 private lemma card_vertEdges_transpose (μ lam : YoungDiagram) :
     (vertEdges (lam.transpose.cells \ μ.transpose.cells)).card =
       (horizEdges (lam.cells \ μ.cells)).card := by
@@ -329,6 +357,7 @@ private lemma card_vertEdges_transpose (μ lam : YoungDiagram) :
       Prod.ext rfl (Nat.sub_add_cancel hp)⟩
     rw [show (c.2 - 1 + 1, c.1) = c.swap from Prod.ext (Nat.sub_add_cancel hp) rfl]
     simpa [mem_sc, mem_transpose] using hcS
+
 /-- **Vertical-horizontal strip commutation**: over every commutative semiring `A` and for all
 Young diagrams `μ, lam`, `vhSum μ lam t u = hvSum μ lam t u`. -/
 theorem vhSum_eq_hvSum (μ lam : YoungDiagram) (t u : A) : vhSum μ lam t u = hvSum μ lam t u := by
@@ -353,10 +382,12 @@ theorem vhSum_eq_hvSum (μ lam : YoungDiagram) (t u : A) : vhSum μ lam t u = hv
         (horizEdges (lam.cells \ μ.cells)).card from by omega]; ring
   · rw [vhSum_def, vhSum_def, subdiag_empty hle, subdiag_empty (mt transpose_le_iff.mp hle),
       sum_empty, sum_empty]
+
 @[simp] theorem vhSum_self (μ : YoungDiagram) (t u : A) : vhSum μ μ t u = 1 := by
   have hs : μ.subdiagrams.filter (μ ≤ ·) = {μ} := by ext ν; simp [le_antisymm_iff]
   rw [vhSum_def, hs, sum_singleton, ite_eq_left ⟨isVerticalStrip_iff_forall_row_eq.mpr
     ⟨le_rfl, by simp⟩, interlacedBy_iff_forall_col_eq.mpr ⟨le_rfl, by simp⟩⟩]; simp
+
 @[simp] theorem hvSum_self (μ : YoungDiagram) (t u : A) : hvSum μ μ t u = 1 := by
   rw [← vhSum_eq_hvSum, vhSum_self]
 end Vh
@@ -388,6 +419,7 @@ private lemma monomial_glue_eq {N : ℕ} {R : Type*} [CommSemiring R] {μ ν lam
     by_cases hν : c ∈ ν
     · exact ⟨⟨hν, hm⟩, (hg_in c (mem_sc.mpr ⟨hν, hm⟩)).symm.trans hv⟩
     · rw [hg_out c (mem_sc.mpr ⟨hl, hν⟩)] at hv; have := i.isLt; omega
+
 /-- `TauCeti.skewSchurPoly 0 R μ lam` equals `1` if `μ = lam` and `0` otherwise. -/
 theorem skewSchurPoly_zero (R : Type*) [CommSemiring R] (μ lam : YoungDiagram) :
     skewSchurPoly 0 R μ lam = if μ = lam then 1 else 0 := by
@@ -399,6 +431,7 @@ theorem skewSchurPoly_zero (R : Type*) [CommSemiring R] (μ lam : YoungDiagram) 
         h (le_antisymm T.1.le (cells_subset_iff.mp (sdiff_eq_empty_iff_subset.mp he)))
       exact Nat.not_lt_zero _ (T.entry_lt hc)⟩
     simp [TauCeti.skewSchurPoly_eq_sum]
+
 private def peelSSYT {N : ℕ} {μ lam : YoungDiagram} (T : BoundedSkewSSYT (N + 1) μ lam) :
     YoungDiagram :=
   fd μ lam (fun c ↦ T.1 c.1 c.2 < N) fun c₁ c₂ _ h₂ hc hlt ↦ by
@@ -407,6 +440,7 @@ private def peelSSYT {N : ℕ} {μ lam : YoungDiagram} (T : BoundedSkewSSYT (N +
       if hm : (c₁.1, c₂.2) ∈ μ then by rw [T.1.zeros_of_mem_inner hm]; exact Nat.zero_le _
       else (T.1.col_strict h' hm hl).le
     exact ((T.1.row_weak_of_le hc.2 (lam.up_left_mem hc.1 le_rfl hl)).trans hc').trans_lt hlt
+
 private def glueSSYT {N : ℕ} {μ ν lam : YoungDiagram} (hle : μ ≤ lam) (hμν : μ ≤ ν)
     (hhor : lam.InterlacedBy ν) (U : BoundedSkewSSYT N μ ν) : BoundedSkewSSYT (N + 1) μ lam :=
   ⟨{ entry := fun i j ↦
@@ -436,10 +470,12 @@ private def glueSSYT {N : ℕ} {μ ν lam : YoungDiagram} (hle : μ ≤ lam) (h�
    fun _ _ _ ↦ by
     change (if _ ∈ ν.cells \ μ.cells then U.1 _ _ else if _ ∈ lam.cells \ ν.cells then N else 0) < _
     split_ifs with h1 _ <;> [exact (U.entry_lt h1).trans (Nat.lt_succ_self N); omega; omega]⟩
+
 private lemma glueSSYT_e {N : ℕ} {μ ν lam : YoungDiagram} (hle : μ ≤ lam) (hμν : μ ≤ ν)
     (hhor : lam.InterlacedBy ν) (U : BoundedSkewSSYT N μ ν) (i j : ℕ) :
     (glueSSYT hle hμν hhor U).1 i j = if (i, j) ∈ ν.cells \ μ.cells then U.1 i j
       else if (i, j) ∈ lam.cells \ ν.cells then N else 0 := rfl
+
 private def restrictSSYT {N : ℕ} {μ lam : YoungDiagram} (hle : μ ≤ lam)
     (T : BoundedSkewSSYT (N + 1) μ lam) : BoundedSkewSSYT N μ (peelSSYT T) :=
   ⟨{ entry := fun i j ↦ if (i, j) ∈ (peelSSYT T).cells \ μ.cells then T.1 i j else 0
@@ -455,6 +491,7 @@ private def restrictSSYT {N : ℕ} {μ lam : YoungDiagram} (hle : μ ≤ lam)
    fun _ _ hc ↦ by
     change (if _ ∈ (peelSSYT T).cells \ μ.cells then T.1 _ _ else 0) < N
     rw [ite_eq_left hc]; rw [peelSSYT] at hc; exact (mem_fd.mp hc).2⟩
+
 private lemma restrictSSYT_e {N : ℕ} {μ lam : YoungDiagram} (hle : μ ≤ lam)
     (T : BoundedSkewSSYT (N + 1) μ lam) (i j : ℕ) :
     (restrictSSYT hle T).1 i j = if (i, j) ∈ (peelSSYT T).cells \ μ.cells then T.1 i j else 0 := rfl
@@ -524,6 +561,7 @@ theorem skewSchurPoly_succ (N : ℕ) (R : Type*) [CommSemiring R] (μ lam : Youn
       (fun _ ↦ by rw [BoundedSkewSSYT.weight_apply,
         TauCeti.SkewSemistandardYoungTableau.content_apply])
   · rw [TauCeti.skewSchurPoly_eq_zero_of_not_le hle, subdiag_empty hle, sum_empty]
+
 /-- Transpose version of `skewSchurPoly_succ`, splitting along vertical strips `lam / ν`. -/
 theorem skewSchurPoly_transpose_succ (N : ℕ) (R : Type*) [CommSemiring R] (μ lam : YoungDiagram) :
     skewSchurPoly (N + 1) R μ.transpose lam.transpose = ∑ ν ∈ lam.subdiagrams.filter (μ ≤ ·),
@@ -533,6 +571,7 @@ theorem skewSchurPoly_transpose_succ (N : ℕ) (R : Type*) [CommSemiring R] (μ 
   rw [skewSchurPoly_succ, sum_transpose_subdiagrams]
   exact sum_congr rfl fun _ _ ↦ by
     simp only [card_transpose, isVerticalStrip_iff_interlacedBy_transpose]
+
 private lemma rerank_wa {a b : SignedLetter} {r m : ℕ} {flag : Bool}
     (ha : a.rank = r) (hb : b.rank = r) (h : a ≤ b ∧ (a = b → a.isUnprimed = flag)) :
     (⟨m, a.isUnprimed⟩ : SignedLetter) ≤ ⟨m, b.isUnprimed⟩ ∧
@@ -542,11 +581,13 @@ private lemma rerank_wa {a b : SignedLetter} {r m : ℕ} {flag : Bool}
     exact .inr ⟨rfl, hle⟩
   · have hb' := congrArg SignedLetter.isUnprimed heq
     exact h.2 (SignedLetter.ext (ha.trans hb.symm) hb')
+
 private def peelWAT {N : ℕ} {μ lam : YoungDiagram} (T : BoundedWAT (N + 1) (lam.cells \ μ.cells)) :
     YoungDiagram :=
   fd μ lam (fun c ↦ (T.entry c).rank < N) fun _ _ h₁ h₂ hc hlt ↦
     (SignedLetter.rank_le_of_le
       (T.isWeaklyAmenable.entry_le_of_le (isSkewDiagram_sdiff μ lam) h₁ h₂ hc)).trans_lt hlt
+
 private lemma glueWAT_step {N : ℕ} {μ ρ lam : YoungDiagram}
     {U : BoundedWAT N (ρ.cells \ μ.cells)} {W : BoundedWAT 1 (lam.cells \ ρ.cells)}
     {c₁ c₂ : ℕ × ℕ} {flag : Bool} (hle : c₁ ≤ c₂)
@@ -571,6 +612,7 @@ private lemma glueWAT_step {N : ℕ} {μ ρ lam : YoungDiagram}
     · have d1 := mem_sc.mpr ⟨h1l, h1ρ⟩; rw [ite_eq_right (nmem_sc h1ρ), ite_eq_left d1]
       exact rerank_wa (Nat.lt_one_iff.mp (W.rank_lt d1)) (Nat.lt_one_iff.mp (W.rank_lt d2))
         (hW d1 d2)
+
 private def glueWAT {N : ℕ} {μ ρ lam : YoungDiagram} (hμρ : μ ≤ ρ) (hρlam : ρ ≤ lam)
     (U : BoundedWAT N (ρ.cells \ μ.cells)) (W : BoundedWAT 1 (lam.cells \ ρ.cells)) :
     BoundedWAT (N + 1) (lam.cells \ μ.cells) where
@@ -586,10 +628,12 @@ private def glueWAT {N : ℕ} {μ ρ lam : YoungDiagram} (hμρ : μ ≤ ρ) (h�
       ite_eq_right fun h ↦ hc (mem_sc.mpr ⟨(mem_sc.mp h).1, fun hm ↦ (mem_sc.mp h).2 (hμρ hm)⟩)]
   rank_lt _ := by
     split_ifs with h1 _ <;> [exact (U.rank_lt h1).trans (Nat.lt_succ_self N); simp; simp]
+
 private lemma glueWAT_e {N : ℕ} {μ ρ lam : YoungDiagram} (hμρ : μ ≤ ρ) (hρlam : ρ ≤ lam)
     (U : BoundedWAT N (ρ.cells \ μ.cells)) (W : BoundedWAT 1 (lam.cells \ ρ.cells)) (c : ℕ × ℕ) :
     (glueWAT hμρ hρlam U W).entry c = if c ∈ ρ.cells \ μ.cells then U.entry c
       else if c ∈ lam.cells \ ρ.cells then ⟨N, (W.entry c).isUnprimed⟩ else primed 0 := rfl
+
 private def splitWAT {N : ℕ} {μ lam : YoungDiagram} (hle : μ ≤ lam)
     (T : BoundedWAT (N + 1) (lam.cells \ μ.cells)) :
     BoundedWAT N ((peelWAT T).cells \ μ.cells) × BoundedWAT 1 (lam.cells \ (peelWAT T).cells) :=
@@ -612,18 +656,21 @@ private def splitWAT {N : ℕ} {μ lam : YoungDiagram} (hle : μ ≤ lam)
            (T.isWeaklyAmenable.col (mem_sfd.mp h₁).1 (mem_sfd.mp h₂).1 hi)⟩
      out_of_bounds := fun hc ↦ ite_eq_right hc
      rank_lt := fun {c} _ ↦ by by_cases h : c ∈ lam.cells \ (peelWAT T).cells <;> simp [h] })
+
 private lemma heq_wat_prod {N : ℕ} {μ ρ₁ ρ₂ lam : YoungDiagram} (h : ρ₁ = ρ₂)
     {P : BoundedWAT N (ρ₁.cells \ μ.cells) × BoundedWAT 1 (lam.cells \ ρ₁.cells)}
     {Q : BoundedWAT N (ρ₂.cells \ μ.cells) × BoundedWAT 1 (lam.cells \ ρ₂.cells)}
     (h1 : ∀ c ∈ ρ₁.cells \ μ.cells, P.1.entry c = Q.1.entry c)
     (h2 : ∀ c ∈ lam.cells \ ρ₁.cells, P.2.entry c = Q.2.entry c) : HEq P Q := by
   subst h; exact heq_of_eq (Prod.ext (BoundedWAT.ext h1) (BoundedWAT.ext h2))
+
 private lemma vhSum_diag {A : Type*} [CommSemiring A] {ρ lam : YoungDiagram} (h : ρ ≤ lam) (x : A) :
     vhSum ρ lam x x = ∑ _ : BoundedWAT 1 (lam.cells \ ρ.cells), x ^ (lam.card - ρ.card) := by
   rw [vhSum_eq_sum_wat h]; refine Fintype.sum_congr _ _ fun W ↦ ?_
   have h1 := card_le_card (cells_subset_iff.mpr (show ρ ≤ peelOneShape W from fd_l))
   have h2 := card_le_card (cells_subset_iff.mpr (show peelOneShape W ≤ lam from fd_r h))
   rw [← pow_add]; congr 1; simp only [YoungDiagram.card] at *; omega
+
 /-- One-variable strip-peeling recurrence for `skewSchurQPoly`. -/
 theorem skewSchurQPoly_succ (N : ℕ) (R : Type*) [CommSemiring R] {μ lam : YoungDiagram}
     (hle : μ ≤ lam) :
@@ -682,6 +729,7 @@ section Conv
 variable {A : Type*} [CommSemiring A]
 private noncomputable def conv (F G : YoungDiagram → YoungDiagram → A) (μ lam : YoungDiagram) : A :=
   ∑ ν ∈ lam.subdiagrams.filter (μ ≤ ·), F μ ν * G ν lam
+
 private lemma conv_assoc (F G K : YoungDiagram → YoungDiagram → A) :
     conv (conv F G) K = conv F (conv G K) := by
   funext μ lam; simp only [conv, sum_mul, mul_sum]; set s := lam.subdiagrams.filter (μ ≤ ·)
@@ -698,25 +746,32 @@ private lemma conv_assoc (F G K : YoungDiagram → YoungDiagram → A) :
     have hμα := (mem_filter.mp hα).2; simp only [s, mem_filter, mem_subdiagrams]
     exact ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨h1, hμα.trans h2⟩, h2⟩, fun ⟨⟨h1, _⟩, h2⟩ ↦ ⟨h1, h2⟩⟩
   rw [sum_congr rfl hl, sum_comm, ← sum_congr rfl hr]
+
 private lemma conv_congr {F₁ F₂ G₁ G₂ : YoungDiagram → YoungDiagram → A} {μ lam : YoungDiagram}
     (hF : ∀ ν, μ ≤ ν → ν ≤ lam → F₁ μ ν = F₂ μ ν)
     (hG : ∀ ν, μ ≤ ν → ν ≤ lam → G₁ ν lam = G₂ ν lam) : conv F₁ G₁ μ lam = conv F₂ G₂ μ lam :=
   sum_congr rfl fun ν hν ↦ by
     obtain ⟨h1, h2⟩ := mem_filter.mp hν
     rw [hF ν h2 (mem_subdiagrams.mp h1), hG ν h2 (mem_subdiagrams.mp h1)]
+
 private lemma conv_dl (G : YoungDiagram → YoungDiagram → A) {μ lam : YoungDiagram} (h : μ ≤ lam) :
     conv (fun a b ↦ if a = b then (1 : A) else 0) G μ lam = G μ lam := by simp [conv, h]
+
 private lemma conv_dr (F : YoungDiagram → YoungDiagram → A) {μ lam : YoungDiagram} (h : μ ≤ lam) :
     conv F (fun a b ↦ if a = b then (1 : A) else 0) μ lam = F μ lam := by simp [conv, h]
+
 private def hMat (t : A) (μ lam : YoungDiagram) : A :=
   if lam.InterlacedBy μ then t ^ (lam.card - μ.card) else 0
+
 private def vMat (t : A) (μ lam : YoungDiagram) : A :=
   if lam.IsVerticalStrip μ then t ^ (lam.card - μ.card) else 0
+
 private lemma conv_vh (t u : A) (μ lam : YoungDiagram) :
     conv (vMat t) (hMat u) μ lam = vhSum μ lam t u :=
   sum_congr rfl fun ν _ ↦ by
     by_cases h1 : ν.IsVerticalStrip μ <;> by_cases h2 : lam.InterlacedBy ν <;>
       simp only [vMat, hMat, h1, h2, and_self, and_false, false_and, ↓reduceIte, mul_zero, zero_mul]
+
 private lemma conv_hv (t u : A) (μ lam : YoungDiagram) :
     conv (hMat u) (vMat t) μ lam = hvSum μ lam t u :=
   sum_congr rfl fun ν _ ↦ by
@@ -731,6 +786,7 @@ private lemma aeval_s_succ (N : ℕ) (f : Fin (N + 1) → A) (μ lam : YoungDiag
         (hMat (f (Fin.last N))) μ lam := by
   rw [skewSchurPoly_succ, map_sum]
   exact sum_congr rfl fun _ _ ↦ by simp only [hMat]; split_ifs <;> simp [aeval_rename]
+
 private lemma conv_s_vMat : ∀ (N : ℕ) (f : Fin N → A) (t : A) (μ lam : YoungDiagram),
     conv (fun a b ↦ aeval f (skewSchurPoly N R a b)) (vMat t) μ lam =
       conv (vMat t) (fun a b ↦ aeval f (skewSchurPoly N R a b)) μ lam
@@ -750,6 +806,7 @@ private lemma conv_s_vMat : ∀ (N : ℕ) (f : Fin N → A) (t : A) (μ lam : Yo
         conv (vMat t) (fun a b ↦ aeval (f ∘ Fin.castSucc) (skewSchurPoly N R a b)) :=
       funext fun _ ↦ funext fun _ ↦ conv_s_vMat N (f ∘ Fin.castSucc) t _ _
     rw [hs, conv_assoc, h1, ← conv_assoc, h2, conv_assoc]
+
 private lemma conv_st_hMat (N : ℕ) (f : Fin N → A) (t : A) (μ lam : YoungDiagram) :
     conv (fun a b ↦ aeval f (skewSchurPoly N R a.transpose b.transpose)) (hMat t) μ lam =
       conv (hMat t) (fun a b ↦ aeval f (skewSchurPoly N R a.transpose b.transpose)) μ lam := by
@@ -762,6 +819,7 @@ end Alg
 private lemma rename_eq_aeval {N : ℕ} {R : Type*} [CommSemiring R] (p : MvPolynomial (Fin N) R) :
     rename Fin.castSucc p = aeval (X ∘ Fin.castSucc) p := by
   rw [← aeval_X_left_apply (rename Fin.castSucc p), aeval_rename]
+
 private lemma skewSchurQPoly_eq_conv_of_step {R : Type*} [CommSemiring R]
     (F G : ∀ n, YoungDiagram → YoungDiagram → MvPolynomial (Fin n) R)
     (stepF stepG : ∀ n, YoungDiagram → YoungDiagram → MvPolynomial (Fin (n + 1)) R)
@@ -799,22 +857,26 @@ private lemma skewSchurQPoly_eq_conv_of_step {R : Type*} [CommSemiring R]
     rw [conv_congr hih (fun _ _ _ ↦ hvh N _ outer), conv_assoc, ← conv_assoc _ (stepF N) (stepG N),
       hc, conv_assoc (stepF N), ← conv_assoc]
     exact conv_congr (fun _ _ _ ↦ (hF N _ _).symm) (fun _ _ _ ↦ (hG N _ _).symm)
+
 private lemma skewSchurPoly_zero_transpose (R : Type*) [CommSemiring R] (a b : YoungDiagram) :
     skewSchurPoly 0 R a.transpose b.transpose = if a = b then 1 else 0 := by
   have : a.transpose = b.transpose ↔ a = b :=
     ⟨fun he ↦ by simpa using congrArg YoungDiagram.transpose he, fun he ↦ by rw [he]⟩
   rw [skewSchurPoly_zero]; simp [this]
+
 private lemma s_step (R : Type*) [CommSemiring R] (n : ℕ) (a b : YoungDiagram) :
     skewSchurPoly (n + 1) R a b = conv (fun c d ↦ aeval (X ∘ Fin.castSucc) (skewSchurPoly n R c d))
       (hMat (X (Fin.last n))) a b := by
   rw [skewSchurPoly_succ (R := R)]
   exact sum_congr rfl fun _ _ ↦ by simp only [hMat]; split_ifs <;> simp [rename_eq_aeval]
+
 private lemma st_step (R : Type*) [CommSemiring R] (n : ℕ) (a b : YoungDiagram) :
     skewSchurPoly (n + 1) R a.transpose b.transpose =
       conv (fun c d ↦ aeval (X ∘ Fin.castSucc) (skewSchurPoly n R c.transpose d.transpose))
         (vMat (X (Fin.last n))) a b := by
   rw [skewSchurPoly_transpose_succ (R := R)]
   exact sum_congr rfl fun _ _ ↦ by simp only [vMat]; split_ifs <;> simp [rename_eq_aeval]
+
 /-- **Exact convolution theorem**: `Q_{outer/inner} = ∑ s_{νᵀ/innerᵀ} * s_{outer/ν}`. -/
 theorem skewSchurQPoly_eq_sum_skewSchurPoly (N : ℕ) (R : Type*) [CommSemiring R]
     {inner outer : YoungDiagram} (h : inner ≤ outer) :
@@ -827,6 +889,7 @@ theorem skewSchurQPoly_eq_sum_skewSchurPoly (N : ℕ) (R : Type*) [CommSemiring 
     (skewSchurPoly_zero_transpose R) (skewSchurPoly_zero R) (st_step R) (s_step R)
     (fun _ a b ↦ (conv_vh _ _ a b).symm)
     (fun n a b ↦ conv_s_vMat n (X ∘ Fin.castSucc) _ a b) N h
+
 /-- **Dual exact convolution theorem**: `Q_{outer/inner} = ∑ s_{ν/inner} * s_{outerᵀ/νᵀ}`. -/
 theorem skewSchurQPoly_eq_sum_skewSchurPoly_dual (N : ℕ) (R : Type*) [CommSemiring R]
     {inner outer : YoungDiagram} (h : inner ≤ outer) :
@@ -839,6 +902,7 @@ theorem skewSchurQPoly_eq_sum_skewSchurPoly_dual (N : ℕ) (R : Type*) [CommSemi
     (skewSchurPoly_zero R) (skewSchurPoly_zero_transpose R) (s_step R) (st_step R)
     (fun _ a b ↦ by rw [vhSum_eq_hvSum, ← conv_hv])
     (fun n a b ↦ conv_st_hMat n (X ∘ Fin.castSucc) _ a b) N h
+
 /-- **Transpose invariance**: `Q_{outerᵀ / innerᵀ} = Q_{outer / inner}` over every `R`. -/
 theorem skewSchurQPoly_transpose (N : ℕ) (R : Type*) [CommSemiring R]
     {inner outer : YoungDiagram} (h : inner ≤ outer) :
@@ -847,6 +911,7 @@ theorem skewSchurQPoly_transpose (N : ℕ) (R : Type*) [CommSemiring R]
   rw [skewSchurQPoly_eq_sum_skewSchurPoly N R (transpose_mono h),
     skewSchurQPoly_eq_sum_skewSchurPoly_dual N R h, sum_transpose_subdiagrams]
   simp only [transpose_transpose]
+
 /-- **Symmetry**: `skewSchurQPoly N R (outer.cells \ inner.cells)` is symmetric in `Fin N`. -/
 theorem isSymmetric_skewSchurQPoly (N : ℕ) (R : Type*) [CommSemiring R]
     {inner outer : YoungDiagram} (h : inner ≤ outer) :
@@ -867,16 +932,19 @@ theorem vhSum_bot_hookThree {A : Type*} [CommSemiring A] (t u : A) :
   simp only [YoungDiagram.cells_bot, sdiff_empty]
   have hc : ({(0, 0), (0, 1), (1, 0)} : Finset (ℕ × ℕ)).card = 3 := by decide
   rw [vertEdges_hookThree, horizEdges_hookThree, hookThree_cells, hc]; simp
+
 /-- Vanishing of `vhSum` on the `2×2` square Young diagram over every commutative semiring. -/
 theorem vhSum_bot_twoByTwo {A : Type*} [CommSemiring A] (t u : A) :
     vhSum ⊥ twoByTwo t u = 0 :=
   vhSum_eq_zero_of_containsTwoByTwo
     (by simpa [YoungDiagram.cells_bot] using containsTwoByTwo_twoByTwo) t u
+
 /-- The 3-cell hook admits `2` vertical-then-horizontal strip factorizations `⊥ ≤ ν ≤ (2, 1)`. -/
 theorem card_stripFactorizations_hookThree :
     Nat.card {ν : YoungDiagram // ν.IsVerticalStrip ⊥ ∧ hookThree.InterlacedBy ν} = 2 := by
   have h := Nat.card_congr (boundedWATOneEquivStrip (μ := ⊥) (lam := hookThree) bot_le).symm
   simpa [YoungDiagram.cells_bot, Nat.card_eq_fintype_card, card_boundedWAT_one_hookThree] using h
+
 /-- Non-vacuous transpose invariance witness on the 3-cell hook over `ℤ`. -/
 theorem skewSchurQPoly_transpose_hookThree :
     skewSchurQPoly 3 ℤ hookThree.transpose.cells = skewSchurQPoly 3 ℤ hookThree.cells ∧

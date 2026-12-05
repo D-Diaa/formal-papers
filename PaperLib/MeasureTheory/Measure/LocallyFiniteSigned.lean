@@ -153,8 +153,10 @@ def ofMeasure (μ : Measure X) [IsFiniteMeasureOnCompacts μ] : LocallyFiniteSig
 /-- Definitional characterization of `ofMeasure μ`. -/
 theorem ofMeasure_def (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
     ofMeasure μ = ⟨μ, 0, inferInstance, inferInstance, Measure.MutuallySingular.zero_right⟩ := rfl
+
 @[simp, grind =] theorem posPart_ofMeasure (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
     (ofMeasure μ).posPart = μ := rfl
+
 @[simp, grind =] theorem negPart_ofMeasure (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
     (ofMeasure μ).negPart = 0 := rfl
 
@@ -162,7 +164,9 @@ theorem ofMeasure_def (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
 instance instZero : Zero (LocallyFiniteSignedMeasure X) := ⟨ofMeasure 0⟩
 
 @[simp, grind =] theorem posPart_zero : (0 : LocallyFiniteSignedMeasure X).posPart = 0 := rfl
+
 @[simp, grind =] theorem negPart_zero : (0 : LocallyFiniteSignedMeasure X).negPart = 0 := rfl
+
 @[simp, grind =] theorem ofMeasure_zero : ofMeasure (0 : Measure X) = 0 := rfl
 
 /-- Negation of a locally finite signed measure swaps its positive and negative variations. -/
@@ -171,6 +175,7 @@ instance instNeg : Neg (LocallyFiniteSignedMeasure X) where
 
 @[simp, grind =] theorem posPart_neg (m : LocallyFiniteSignedMeasure X) :
     (-m).posPart = m.negPart := rfl
+
 @[simp, grind =] theorem negPart_neg (m : LocallyFiniteSignedMeasure X) :
     (-m).negPart = m.posPart := rfl
 
@@ -192,10 +197,13 @@ instance instIsFiniteMeasureOnCompactsTotalVariation (m : LocallyFiniteSignedMea
 
 @[simp, grind =] theorem totalVariation_zero :
     (0 : LocallyFiniteSignedMeasure X).totalVariation = 0 := by simp [totalVariation_def]
+
 @[simp, grind =] theorem totalVariation_neg (m : LocallyFiniteSignedMeasure X) :
     (-m).totalVariation = m.totalVariation := by simp [totalVariation_def, add_comm]
+
 @[simp, grind =] theorem totalVariation_ofMeasure (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
     (ofMeasure μ).totalVariation = μ := by simp [totalVariation_def]
+
 @[simp] theorem totalVariation_eq_zero_iff {m : LocallyFiniteSignedMeasure X} :
     m.totalVariation = 0 ↔ m = 0 :=
   ⟨fun h ↦ LocallyFiniteSignedMeasure.ext
@@ -214,13 +222,17 @@ theorem restrict_def (m : LocallyFiniteSignedMeasure X) (s : Set X) :
     m.restrict s = ⟨m.posPart.restrict s, m.negPart.restrict s, inferInstance, inferInstance,
       m.mutuallySingular.mono_ac Measure.restrict_le_self.absolutelyContinuous
         Measure.restrict_le_self.absolutelyContinuous⟩ := rfl
+
 @[simp, grind =] theorem posPart_restrict (m : LocallyFiniteSignedMeasure X) (s : Set X) :
     (m.restrict s).posPart = m.posPart.restrict s := rfl
+
 @[simp, grind =] theorem negPart_restrict (m : LocallyFiniteSignedMeasure X) (s : Set X) :
     (m.restrict s).negPart = m.negPart.restrict s := rfl
+
 @[simp, grind =] theorem totalVariation_restrict (m : LocallyFiniteSignedMeasure X) (s : Set X) :
     (m.restrict s).totalVariation = m.totalVariation.restrict s := by
   simp [totalVariation_def, Measure.restrict_add]
+
 @[simp] theorem restrict_univ (m : LocallyFiniteSignedMeasure X) : m.restrict univ = m :=
   LocallyFiniteSignedMeasure.ext (by simp) (by simp)
 
@@ -248,14 +260,17 @@ instance instSMulReal : SMul ℝ (LocallyFiniteSignedMeasure X) where
     (c • m).posPart = ENNReal.ofReal c • m.posPart := by
   change ENNReal.ofReal c • m.posPart + ENNReal.ofReal (-c) • m.negPart = _
   simp [ENNReal.ofReal_eq_zero.mpr (neg_nonpos.mpr hc)]
+
 @[simp] theorem negPart_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (m : LocallyFiniteSignedMeasure X) :
     (c • m).negPart = ENNReal.ofReal c • m.negPart := by
   change ENNReal.ofReal (-c) • m.posPart + ENNReal.ofReal c • m.negPart = _
   simp [ENNReal.ofReal_eq_zero.mpr (neg_nonpos.mpr hc)]
+
 @[simp] theorem posPart_smul_of_nonpos {c : ℝ} (hc : c ≤ 0) (m : LocallyFiniteSignedMeasure X) :
     (c • m).posPart = ENNReal.ofReal (-c) • m.negPart := by
   change ENNReal.ofReal c • m.posPart + ENNReal.ofReal (-c) • m.negPart = _
   simp [ENNReal.ofReal_eq_zero.mpr hc]
+
 @[simp] theorem negPart_smul_of_nonpos {c : ℝ} (hc : c ≤ 0) (m : LocallyFiniteSignedMeasure X) :
     (c • m).negPart = ENNReal.ofReal (-c) • m.posPart := by
   change ENNReal.ofReal (-c) • m.posPart + ENNReal.ofReal c • m.negPart = _
@@ -371,6 +386,7 @@ theorem eq_ofMeasureSub_iff {m : LocallyFiniteSignedMeasure X} {μ ν : Measure 
 
 @[simp] theorem ofMeasureSub_zero_right (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
     ofMeasureSub μ 0 = ofMeasure μ := (eq_ofMeasureSub_iff.mpr (by simp)).symm
+
 @[simp] theorem ofMeasureSub_zero_left (μ : Measure X) [IsFiniteMeasureOnCompacts μ] :
     ofMeasureSub 0 μ = -ofMeasure μ := (eq_ofMeasureSub_iff.mpr (by simp)).symm
 
@@ -568,12 +584,15 @@ def withDensity (ν : Measure X) [SFinite ν] (g : X → ℝ)
 @[simp, grind =] theorem posPart_withDensity (ν : Measure X) [SFinite ν] (g : X → ℝ)
     (hg : LocallyIntegrable g ν) :
     (withDensity ν g hg).posPart = ν.withDensity fun x ↦ ENNReal.ofReal (g x) := rfl
+
 @[simp, grind =] theorem negPart_withDensity (ν : Measure X) [SFinite ν] (g : X → ℝ)
     (hg : LocallyIntegrable g ν) :
     (withDensity ν g hg).negPart = ν.withDensity fun x ↦ ENNReal.ofReal (-g x) := rfl
+
 @[simp] theorem neg_withDensity (ν : Measure X) [SFinite ν] (g : X → ℝ)
     (hg : LocallyIntegrable g ν) : -withDensity ν g hg = withDensity ν (-g) hg.neg :=
   LocallyFiniteSignedMeasure.ext (by simp) (by simp)
+
 @[simp] theorem withDensity_zero (ν : Measure X) [SFinite ν] :
     withDensity ν (0 : X → ℝ) locallyIntegrable_zero = 0 :=
   LocallyFiniteSignedMeasure.ext (by simp) (by simp)
@@ -612,6 +631,7 @@ def Integrable (m : LocallyFiniteSignedMeasure X) (φ : X → ℝ) : Prop :=
 theorem integrable_def (m : LocallyFiniteSignedMeasure X) (φ : X → ℝ) :
     m.Integrable φ =
       (MeasureTheory.Integrable φ m.posPart ∧ MeasureTheory.Integrable φ m.negPart) := rfl
+
 @[simp, grind =] theorem integrable_iff (m : LocallyFiniteSignedMeasure X) (φ : X → ℝ) :
     m.Integrable φ ↔ MeasureTheory.Integrable φ m.posPart ∧ MeasureTheory.Integrable φ m.negPart :=
   Iff.rfl
@@ -635,12 +655,16 @@ def integral (m : LocallyFiniteSignedMeasure X) (φ : X → ℝ) : ℝ :=
 /-- Definitional characterization of `m.integral φ`. -/
 theorem integral_def (m : LocallyFiniteSignedMeasure X) (φ : X → ℝ) :
     m.integral φ = ∫ x, φ x ∂m.posPart - ∫ x, φ x ∂m.negPart := rfl
+
 @[simp, grind =] theorem integral_zero (φ : X → ℝ) :
     (0 : LocallyFiniteSignedMeasure X).integral φ = 0 := by simp [integral_def]
+
 @[simp, grind =] theorem integral_neg (m : LocallyFiniteSignedMeasure X) (φ : X → ℝ) :
     (-m).integral φ = -m.integral φ := by simp [integral_def]
+
 @[simp, grind =] theorem integral_ofMeasure (μ : Measure X) [IsFiniteMeasureOnCompacts μ]
     (φ : X → ℝ) : (ofMeasure μ).integral φ = ∫ x, φ x ∂μ := by simp [integral_def]
+
 @[simp] theorem integral_const_mul (m : LocallyFiniteSignedMeasure X) (c : ℝ) (φ : X → ℝ) :
     m.integral (fun x ↦ c * φ x) = c * m.integral φ := by
   simp [integral_def, MeasureTheory.integral_const_mul, mul_sub]
@@ -747,6 +771,7 @@ def AbsolutelyContinuous (m : LocallyFiniteSignedMeasure X) (ρ : Measure X) : P
 /-- Definitional characterization of `m.AbsolutelyContinuous ρ`. -/
 theorem absolutelyContinuous_def (m : LocallyFiniteSignedMeasure X) (ρ : Measure X) :
     m.AbsolutelyContinuous ρ = (m.posPart ≪ ρ ∧ m.negPart ≪ ρ) := rfl
+
 @[simp, grind =] theorem absolutelyContinuous_iff (m : LocallyFiniteSignedMeasure X)
     (ρ : Measure X) : m.AbsolutelyContinuous ρ ↔ m.posPart ≪ ρ ∧ m.negPart ≪ ρ := Iff.rfl
 

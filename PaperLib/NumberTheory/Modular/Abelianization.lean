@@ -186,6 +186,7 @@ theorem charMod3Fun_inv (A : SL(2, ℤ)) : charMod3Fun A⁻¹ = -charMod3Fun A :
 
 /-- On the translation generator $T$, $\phi_3(T) = 1 \in \mathbb{Z}/3\mathbb{Z}$. -/
 @[simp, grind =] theorem charMod3Fun_T : charMod3Fun T = 1 := by simpa using charMod3Fun_mul_T 1
+
 /-- On the inversion generator $S$, $\phi_3(S) = 0 \in \mathbb{Z}/3\mathbb{Z}$. -/
 @[simp, grind =] theorem charMod3Fun_S : charMod3Fun S = 0 := by simpa using charMod3Fun_mul_S 1
 
@@ -262,6 +263,7 @@ theorem charMod4Fun_inv (A : SL(2, ℤ)) : charMod4Fun A⁻¹ = -charMod4Fun A :
 
 /-- On the translation generator $T$, $\phi_4(T) = 1 \in \mathbb{Z}/4\mathbb{Z}$. -/
 @[simp, grind =] theorem charMod4Fun_T : charMod4Fun T = 1 := by simpa using charMod4Fun_mul_T 1
+
 /-- On the inversion generator $S$, $\phi_4(S) = 1 \in \mathbb{Z}/4\mathbb{Z}$. -/
 @[simp, grind =] theorem charMod4Fun_S : charMod4Fun S = 1 := by simpa using charMod4Fun_mul_S 1
 
@@ -421,6 +423,7 @@ theorem pslCharMod6Fun_coe (A : SL(2, ℤ)) :
 
 /-- On the identity element of $\mathrm{PSL}_2(\mathbb{Z})$, $\bar{\phi}_6(1) = 0$. -/
 @[simp, grind =] theorem pslCharMod6Fun_one : pslCharMod6Fun 1 = 0 := by simp [pslCharMod6Fun]
+
 /-- Additivity of $\bar{\phi}_6 : \mathrm{PSL}_2(\mathbb{Z}) \to \mathbb{Z}/6\mathbb{Z}$ on
 products. -/
 @[simp, grind =] theorem pslCharMod6Fun_mul (g h : PSL(2, ℤ)) :
@@ -732,6 +735,7 @@ theorem commutator_sl2z_inf_center :
 
 private lemma val_add_six_lt_six_iff (x : ZMod 12) : (x + 6).val < 6 ↔ ¬ x.val < 6 := by
   revert x; decide
+
 private lemma eq_zero_or_eq_six_of_castHom_eq_zero {x : ZMod 12}
     (hx : ZMod.castHom (by decide : 6 ∣ 12) (ZMod 6) x = 0) : x = 0 ∨ x = 6 := by
   revert x hx; decide
@@ -893,6 +897,7 @@ instance instIsCancelSMulCommutatorPSL2Z : IsCancelSMul (commutator PSL(2, ℤ))
 private lemma intCast_zmod_eq_one_of_dvd {m N : ℕ} (hm : m ∣ N) {x : ℤ} (hx : (x : ZMod N) = 1) :
     (x : ZMod m) = 1 := by
   simpa only [map_intCast, map_one] using congrArg (ZMod.castHom hm (ZMod m)) hx
+
 private lemma intCast_zmod_eq_zero_of_dvd {m N : ℕ} (hm : m ∣ N) {x : ℤ} (hx : (x : ZMod N) = 0) :
     (x : ZMod m) = 0 := by
   simpa only [map_intCast, map_zero] using congrArg (ZMod.castHom hm (ZMod m)) hx

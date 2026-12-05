@@ -31,16 +31,20 @@ variable {ι : Type*} [Fintype ι]
 /-- The 0--1 knapsack feasible set $\{x \in \{0,1\}^\iota \mid \sum_j a_j x_j \le b\}$. -/
 def knapsackPoints (a : ι → ℕ) (b : ℕ) : Set (ι → ℝ) :=
   {x | (∀ j, x j = 0 ∨ x j = 1) ∧ ∑ j : ι, (a j : ℝ) * x j ≤ (b : ℝ)}
+
 lemma knapsackPoints_def (a : ι → ℕ) (b : ℕ) : knapsackPoints a b =
     {x | (∀ j, x j = 0 ∨ x j = 1) ∧ ∑ j : ι, (a j : ℝ) * x j ≤ (b : ℝ)} := by rfl
+
 @[simp, grind =] lemma mem_knapsackPoints_iff {a : ι → ℕ} {b : ℕ} {x : ι → ℝ} :
     x ∈ knapsackPoints a b ↔
       (∀ j, x j = 0 ∨ x j = 1) ∧ ∑ j : ι, (a j : ℝ) * x j ≤ (b : ℝ) := by rfl
 
 /-- The 0--1 knapsack polytope $\mathrm{conv}(X_{a, b})$ in `ι → ℝ`. -/
 def knapsackPolytope (a : ι → ℕ) (b : ℕ) : Set (ι → ℝ) := convexHull ℝ (knapsackPoints a b)
+
 lemma knapsackPolytope_def (a : ι → ℕ) (b : ℕ) :
     knapsackPolytope a b = convexHull ℝ (knapsackPoints a b) := by rfl
+
 lemma knapsackPoints_subset_knapsackPolytope (a : ι → ℕ) (b : ℕ) :
     knapsackPoints a b ⊆ knapsackPolytope a b := subset_convexHull ℝ (knapsackPoints a b)
 
@@ -77,6 +81,7 @@ theorem isCompact_knapsackPolytope (a : ι → ℕ) (b : ℕ) : IsCompact (knaps
 
 lemma zero_mem_knapsackPoints (a : ι → ℕ) (b : ℕ) : (0 : ι → ℝ) ∈ knapsackPoints a b :=
   ⟨fun _ ↦ Or.inl rfl, by simp⟩
+
 @[simp] lemma zero_mem_knapsackPolytope (a : ι → ℕ) (b : ℕ) :
     (0 : ι → ℝ) ∈ knapsackPolytope a b :=
   knapsackPoints_subset_knapsackPolytope a b (zero_mem_knapsackPoints a b)
@@ -136,8 +141,10 @@ theorem affineDim_knapsackPolytope {a : ι → ℕ} {b : ℕ} (ha : ∀ j, a j �
 /-- The hyperplane slice `{x ∈ knapsackPolytope a b | ∑ j, γ j * x j = β}`. -/
 def cutHyperplaneFace (a : ι → ℕ) (b : ℕ) (γ : ι → ℝ) (β : ℝ) : Set (ι → ℝ) :=
   {x ∈ knapsackPolytope a b | ∑ j, γ j * x j = β}
+
 lemma cutHyperplaneFace_def (a : ι → ℕ) (b : ℕ) (γ : ι → ℝ) (β : ℝ) :
     cutHyperplaneFace a b γ β = {x ∈ knapsackPolytope a b | ∑ j, γ j * x j = β} := by rfl
+
 @[simp, grind =] lemma mem_cutHyperplaneFace_iff {a : ι → ℕ} {b : ℕ} {γ : ι → ℝ} {β : ℝ}
     {x : ι → ℝ} : x ∈ cutHyperplaneFace a b γ β ↔
       x ∈ knapsackPolytope a b ∧ ∑ j, γ j * x j = β := by rfl
@@ -145,8 +152,10 @@ lemma cutHyperplaneFace_def (a : ι → ℕ) (b : ℕ) (γ : ι → ℝ) (β : �
 /-- The tight feasible binary points `{x ∈ knapsackPoints a b | ∑ j, γ j * x j = β}`. -/
 def tightKnapsackPoints (a : ι → ℕ) (b : ℕ) (γ : ι → ℝ) (β : ℝ) : Set (ι → ℝ) :=
   {x ∈ knapsackPoints a b | ∑ j, γ j * x j = β}
+
 lemma tightKnapsackPoints_def (a : ι → ℕ) (b : ℕ) (γ : ι → ℝ) (β : ℝ) :
     tightKnapsackPoints a b γ β = {x ∈ knapsackPoints a b | ∑ j, γ j * x j = β} := by rfl
+
 @[simp, grind =] lemma mem_tightKnapsackPoints_iff {a : ι → ℕ} {b : ℕ} {γ : ι → ℝ} {β : ℝ}
     {x : ι → ℝ} : x ∈ tightKnapsackPoints a b γ β ↔
       x ∈ knapsackPoints a b ∧ ∑ j, γ j * x j = β := by rfl
@@ -277,8 +286,10 @@ variable {ι : Type*}
 
 /-- A subset `C : Finset ι` is a **cover** for `(a, b)` if `b < ∑ j ∈ C, a j`. -/
 def IsCover (a : ι → ℕ) (b : ℕ) (C : Finset ι) : Prop := b < ∑ j ∈ C, a j
+
 lemma isCover_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     IsCover a b C = (b < ∑ j ∈ C, a j) := by rfl
+
 @[simp, grind =] lemma isCover_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} :
     IsCover a b C ↔ b < ∑ j ∈ C, a j := by rfl
 
@@ -291,12 +302,16 @@ theorem IsCover.nonempty {a : ι → ℕ} {b : ℕ} {C : Finset ι} (hC : IsCove
 /-- A subset `C` is a **minimal cover** if it is a cover and every `C.erase i` fits in `b`. -/
 def IsMinimalCover [DecidableEq ι] (a : ι → ℕ) (b : ℕ) (C : Finset ι) : Prop :=
   IsCover a b C ∧ ∀ i ∈ C, ∑ j ∈ C.erase i, a j ≤ b
+
 lemma isMinimalCover_def [DecidableEq ι] (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     IsMinimalCover a b C = (IsCover a b C ∧ ∀ i ∈ C, ∑ j ∈ C.erase i, a j ≤ b) := by rfl
+
 @[simp, grind =] lemma isMinimalCover_iff [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι} :
     IsMinimalCover a b C ↔ IsCover a b C ∧ ∀ i ∈ C, ∑ j ∈ C.erase i, a j ≤ b := by rfl
+
 lemma IsMinimalCover.isCover [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) : IsCover a b C := hC.1
+
 lemma IsMinimalCover.erase_sum_le [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     (hC : IsMinimalCover a b C) {i : ι} (hi : i ∈ C) : ∑ j ∈ C.erase i, a j ≤ b := hC.2 i hi
 
@@ -314,11 +329,14 @@ theorem IsMinimalCover.two_le_card [DecidableEq ι] {a : ι → ℕ} {b : ℕ} {
 /-- Coefficient vector `j ↦ if j ∈ C then 1 else α j` for a lifted cover inequality. -/
 def liftedCutCoeffs [DecidableEq ι] (C : Finset ι) (α : ι → ℝ) (j : ι) : ℝ :=
   if j ∈ C then 1 else α j
+
 lemma liftedCutCoeffs_def [DecidableEq ι] (C : Finset ι) (α : ι → ℝ) (j : ι) :
     liftedCutCoeffs C α j = if j ∈ C then 1 else α j := by rfl
+
 @[simp] lemma liftedCutCoeffs_of_mem [DecidableEq ι] {C : Finset ι} {α : ι → ℝ} {j : ι}
     (hj : j ∈ C) : liftedCutCoeffs C α j = 1 := by
   rw [liftedCutCoeffs_def]; exact ite_eq_left_iff.mpr (absurd hj)
+
 @[simp] lemma liftedCutCoeffs_of_notMem [DecidableEq ι] {C : Finset ι} {α : ι → ℝ} {j : ι}
     (hj : j ∉ C) : liftedCutCoeffs C α j = α j := by
   rw [liftedCutCoeffs_def]; exact ite_eq_right_iff.mpr (absurd · hj)
@@ -370,11 +388,14 @@ variable {ι : Type*}
 /-- Maximum cardinality of a subset `S ⊆ C` with total weight at most `(b : ℝ) - z`. -/
 noncomputable def maxCoverPack (a : ι → ℕ) (b : ℕ) (C : Finset ι) (z : ℝ) : ℕ :=
   (C.powerset.filter fun S ↦ (∑ j ∈ S, (a j : ℝ)) ≤ (b : ℝ) - z).sup Finset.card
+
 lemma maxCoverPack_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (z : ℝ) : maxCoverPack a b C z =
     (C.powerset.filter fun S ↦ (∑ j ∈ S, (a j : ℝ)) ≤ (b : ℝ) - z).sup Finset.card := by rfl
+
 lemma card_le_maxCoverPack {a : ι → ℕ} {b : ℕ} {C S : Finset ι} {z : ℝ}
     (hSC : S ⊆ C) (hS : (∑ j ∈ S, (a j : ℝ)) ≤ (b : ℝ) - z) : S.card ≤ maxCoverPack a b C z :=
   Finset.le_sup (f := Finset.card) (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hSC, hS⟩)
+
 lemma maxCoverPack_le_card (a : ι → ℕ) (b : ℕ) (C : Finset ι) (z : ℝ) :
     maxCoverPack a b C z ≤ C.card :=
   Finset.sup_le fun _ hS ↦
@@ -394,6 +415,7 @@ theorem exists_subset_sum_le_and_card_eq {a : ι → ℕ} {b : ℕ} {C : Finset 
 /-- Exact sequential lifting function `f(z) = |C| - 1 - maxCoverPack a b C z`. -/
 noncomputable def liftingFn (a : ι → ℕ) (b : ℕ) (C : Finset ι) (z : ℝ) : ℝ :=
   (C.card : ℝ) - 1 - (maxCoverPack a b C z : ℝ)
+
 lemma liftingFn_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) (z : ℝ) :
     liftingFn a b C z = (C.card : ℝ) - 1 - (maxCoverPack a b C z : ℝ) := by rfl
 
@@ -507,6 +529,7 @@ variable {ι : Type*}
 /-- Weights of `C` sorted in nonincreasing order (`k = 0` is heaviest), padded with `0`. -/
 noncomputable def sortedWeights (a : ι → ℕ) (C : Finset ι) : ℕ → ℕ :=
   fun k ↦ ((C.toList.map a).mergeSort (· ≥ ·)).getD k 0
+
 lemma sortedWeights_def (a : ι → ℕ) (C : Finset ι) (k : ℕ) :
     sortedWeights a C k = ((C.toList.map a).mergeSort (· ≥ ·)).getD k 0 := by rfl
 
@@ -585,10 +608,13 @@ theorem exists_coverOrder (a : ι → ℕ) (C : Finset ι) :
 /-- Prefix sum $\mu_h = \sum_{k < h} a_{k+1}$ of the sorted cover weights. -/
 noncomputable def prefixSum (a : ι → ℕ) (C : Finset ι) (h : ℕ) : ℕ :=
   ∑ k ∈ Finset.range h, sortedWeights a C k
+
 lemma prefixSum_def (a : ι → ℕ) (C : Finset ι) (h : ℕ) :
     prefixSum a C h = ∑ k ∈ Finset.range h, sortedWeights a C k := by rfl
+
 @[simp] lemma prefixSum_zero (a : ι → ℕ) (C : Finset ι) : prefixSum a C 0 = 0 := by
   rw [prefixSum_def, Finset.range_zero, Finset.sum_empty]
+
 lemma prefixSum_succ (a : ι → ℕ) (C : Finset ι) (h : ℕ) :
     prefixSum a C (h + 1) = prefixSum a C h + sortedWeights a C h := by
   rw [prefixSum_def, Finset.sum_range_succ, prefixSum_def]
@@ -608,6 +634,7 @@ theorem prefixSum_card_eq_sum (a : ι → ℕ) (C : Finset ι) :
 /-- Cover excess $\lambda = \mu_t - b = \sum_{j \in C} a_j - b$. -/
 noncomputable def coverExcess (a : ι → ℕ) (b : ℕ) (C : Finset ι) : ℝ :=
   (prefixSum a C C.card : ℝ) - (b : ℝ)
+
 lemma coverExcess_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     coverExcess a b C = (prefixSum a C C.card : ℝ) - (b : ℝ) := by rfl
 

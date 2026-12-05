@@ -92,12 +92,14 @@ private lemma differentiableAt_deriv_hermiteCell (a b f₀ f₁ d₀ d₁ t : �
 $\alpha(\Delta x^L, \Delta x^R) = -\Delta x^L / (2 (\Delta x^R + \Delta x^L))$. -/
 @[expose]
 def slopeAlpha (dxL dxR : ℝ) : ℝ := -(dxL / (2 * (dxR + dxL)))
+
 theorem slopeAlpha_def (dxL dxR : ℝ) : slopeAlpha dxL dxR = -(dxL / (2 * (dxR + dxL))) := rfl
 
 /-- Ahlberg–Nilson–Walsh left-neighbor slope coupling weight
 $\beta(\Delta x^L, \Delta x^R) = -\Delta x^R / (2 (\Delta x^R + \Delta x^L))$. -/
 @[expose]
 def slopeBeta (dxL dxR : ℝ) : ℝ := -(dxR / (2 * (dxR + dxL)))
+
 theorem slopeBeta_def (dxL dxR : ℝ) : slopeBeta dxL dxR = -(dxR / (2 * (dxR + dxL))) := rfl
 
 /-- Ahlberg–Nilson–Walsh divided-difference forcing term
@@ -105,6 +107,7 @@ $\gamma(\Delta x^L, \Delta x^R, f_0, f_1, f_2)$ for $C^2$ cubic Hermite slope co
 @[expose]
 def slopeGamma (dxL dxR f₀ f₁ f₂ : ℝ) : ℝ :=
   (3 / (2 * (dxR + dxL))) * (dxR * ((f₁ - f₀) / dxL) + dxL * ((f₂ - f₁) / dxR))
+
 theorem slopeGamma_def (dxL dxR f₀ f₁ f₂ : ℝ) :
     slopeGamma dxL dxR f₀ f₁ f₂ =
       (3 / (2 * (dxR + dxL))) * (dxR * ((f₁ - f₀) / dxL) + dxL * ((f₂ - f₁) / dxR)) := rfl
@@ -220,6 +223,7 @@ theorem deriv2_hermiteCell_eq_iff_threeSlope {a₁ b₁ a₂ b₂ : ℝ} (h₁ :
 @[expose]
 def interiorStepL {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) : ℝ :=
   x i.succ.castSucc - x i.castSucc.castSucc
+
 theorem interiorStepL_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
     interiorStepL x i = x i.succ.castSucc - x i.castSucc.castSucc := rfl
 
@@ -227,6 +231,7 @@ theorem interiorStepL_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
 @[expose]
 def interiorStepR {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) : ℝ :=
   x i.succ.succ - x i.succ.castSucc
+
 theorem interiorStepR_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
     interiorStepR x i = x i.succ.succ - x i.succ.castSucc := rfl
 
@@ -234,6 +239,7 @@ theorem interiorStepR_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
 @[expose]
 def interiorAlpha {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) : ℝ :=
   slopeAlpha (interiorStepL x i) (interiorStepR x i)
+
 theorem interiorAlpha_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
     interiorAlpha x i = slopeAlpha (interiorStepL x i) (interiorStepR x i) := rfl
 
@@ -241,6 +247,7 @@ theorem interiorAlpha_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
 @[expose]
 def interiorBeta {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) : ℝ :=
   slopeBeta (interiorStepL x i) (interiorStepR x i)
+
 theorem interiorBeta_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
     interiorBeta x i = slopeBeta (interiorStepL x i) (interiorStepR x i) := rfl
 
@@ -249,6 +256,7 @@ theorem interiorBeta_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin N) :
 def interiorGamma {N : ℕ} (x f : Fin (N + 2) → ℝ) (i : Fin N) : ℝ :=
   slopeGamma (interiorStepL x i) (interiorStepR x i)
     (f i.castSucc.castSucc) (f i.succ.castSucc) (f i.succ.succ)
+
 theorem interiorGamma_def {N : ℕ} (x f : Fin (N + 2) → ℝ) (i : Fin N) :
     interiorGamma x f i = slopeGamma (interiorStepL x i) (interiorStepR x i)
       (f i.castSucc.castSucc) (f i.succ.castSucc) (f i.succ.succ) := rfl
@@ -422,6 +430,7 @@ theorem deriv2_piecewiseHermite_of_mem_Icc {N : ℕ} {x : Fin (N + 2) → ℝ} (
 @[expose]
 def periodicNext {N : ℕ} (i : Fin (N + 1)) : Fin (N + 1) :=
   ⟨(i.val + 1) % (N + 1), Nat.mod_lt _ (Nat.succ_pos N)⟩
+
 theorem periodicNext_def {N : ℕ} (i : Fin (N + 1)) :
     periodicNext i = ⟨(i.val + 1) % (N + 1), Nat.mod_lt _ (Nat.succ_pos N)⟩ := rfl
 
@@ -429,12 +438,14 @@ theorem periodicNext_def {N : ℕ} (i : Fin (N + 1)) :
 @[expose]
 def periodicPrev {N : ℕ} (i : Fin (N + 1)) : Fin (N + 1) :=
   ⟨(i.val + N) % (N + 1), Nat.mod_lt _ (Nat.succ_pos N)⟩
+
 theorem periodicPrev_def {N : ℕ} (i : Fin (N + 1)) :
     periodicPrev i = ⟨(i.val + N) % (N + 1), Nat.mod_lt _ (Nat.succ_pos N)⟩ := rfl
 
 /-- Cell length $h_m = x_{m+1} - x_m$ on cell `m : Fin (N + 1)`. -/
 @[expose]
 def cellStep {N : ℕ} (x : Fin (N + 2) → ℝ) (m : Fin (N + 1)) : ℝ := x m.succ - x m.castSucc
+
 theorem cellStep_def {N : ℕ} (x : Fin (N + 2) → ℝ) (m : Fin (N + 1)) :
     cellStep x m = x m.succ - x m.castSucc := rfl
 
@@ -442,12 +453,14 @@ theorem cellStep_def {N : ℕ} (x : Fin (N + 2) → ℝ) (m : Fin (N + 1)) :
 @[expose]
 def periodicStepL {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) : ℝ :=
   cellStep x (periodicPrev i)
+
 theorem periodicStepL_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) :
     periodicStepL x i = cellStep x (periodicPrev i) := rfl
 
 /-- Periodic right step $\Delta x_i^{R,\mathrm{per}} = h_i$ at `i : Fin (N + 1)`. -/
 @[expose]
 def periodicStepR {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) : ℝ := cellStep x i
+
 theorem periodicStepR_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) :
     periodicStepR x i = cellStep x i := rfl
 
@@ -455,6 +468,7 @@ theorem periodicStepR_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) 
 @[expose]
 def periodicAlpha {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) : ℝ :=
   slopeAlpha (periodicStepL x i) (periodicStepR x i)
+
 theorem periodicAlpha_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) :
     periodicAlpha x i = slopeAlpha (periodicStepL x i) (periodicStepR x i) := rfl
 
@@ -462,6 +476,7 @@ theorem periodicAlpha_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) 
 @[expose]
 def periodicBeta {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) : ℝ :=
   slopeBeta (periodicStepL x i) (periodicStepR x i)
+
 theorem periodicBeta_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) :
     periodicBeta x i = slopeBeta (periodicStepL x i) (periodicStepR x i) := rfl
 
@@ -470,6 +485,7 @@ theorem periodicBeta_def {N : ℕ} (x : Fin (N + 2) → ℝ) (i : Fin (N + 1)) :
 def periodicGamma {N : ℕ} (x f : Fin (N + 2) → ℝ) (i : Fin (N + 1)) : ℝ :=
   slopeGamma (periodicStepL x i) (periodicStepR x i)
     (f (periodicPrev i).castSucc) (f i.castSucc) (f (periodicNext i).castSucc)
+
 theorem periodicGamma_def {N : ℕ} (x f : Fin (N + 2) → ℝ) (i : Fin (N + 1)) :
     periodicGamma x f i = slopeGamma (periodicStepL x i) (periodicStepR x i)
       (f (periodicPrev i).castSucc) (f i.castSucc) (f (periodicNext i).castSucc) := rfl

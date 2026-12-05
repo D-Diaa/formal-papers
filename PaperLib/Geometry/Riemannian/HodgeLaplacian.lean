@@ -684,10 +684,15 @@ def bumpLoc (c : HodgeChart I o) : ContDiffBump c.center where
   rIn_lt_rOut := by linarith [c.hR_pos]
 
 theorem bumpCut_rIn (c : HodgeChart I o) : (bumpCut c).rIn = 3 * c.R / 4 := (rfl)
+
 theorem bumpCut_rOut (c : HodgeChart I o) : (bumpCut c).rOut = 7 * c.R / 8 := (rfl)
+
 theorem bumpBlend_rIn (c : HodgeChart I o) : (bumpBlend c).rIn = c.R / 2 := (rfl)
+
 theorem bumpBlend_rOut (c : HodgeChart I o) : (bumpBlend c).rOut = 5 * c.R / 8 := (rfl)
+
 theorem bumpLoc_rIn (c : HodgeChart I o) : (bumpLoc c).rIn = 3 * c.R / 8 := (rfl)
+
 theorem bumpLoc_rOut (c : HodgeChart I o) : (bumpLoc c).rOut = 7 * c.R / 16 := (rfl)
 
 end BumpLadder

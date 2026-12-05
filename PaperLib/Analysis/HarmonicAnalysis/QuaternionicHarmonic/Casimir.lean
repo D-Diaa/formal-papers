@@ -377,9 +377,11 @@ def spnBasisUNeg (n : ℕ) (i : Fin n) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin
 
 theorem spnBasisH_mem_sp (n : ℕ) (i : Fin n) : spnBasisH n i ∈ LieAlgebra.Symplectic.sp (Fin n) ℂ :=
   Matrix.single_inl_inl_sub_single_inr_inr_mem_sp i i
+
 theorem spnBasisX_mem_sp (n : ℕ) (i j : Fin n) :
     spnBasisX n i j ∈ LieAlgebra.Symplectic.sp (Fin n) ℂ :=
   Matrix.single_inl_inl_sub_single_inr_inr_mem_sp i j
+
 theorem spnBasisXNeg_mem_sp (n : ℕ) (i j : Fin n) :
     spnBasisXNeg n i j ∈ LieAlgebra.Symplectic.sp (Fin n) ℂ := spnBasisX_mem_sp n j i
 
@@ -401,6 +403,7 @@ theorem spnBasisYNeg_mem_sp (n : ℕ) (i j : Fin n) :
 
 theorem spnBasisU_mem_sp (n : ℕ) (i : Fin n) : spnBasisU n i ∈ LieAlgebra.Symplectic.sp (Fin n) ℂ :=
   Matrix.single_inl_inr_mem_sp i
+
 theorem spnBasisUNeg_mem_sp (n : ℕ) (i : Fin n) :
     spnBasisUNeg n i ∈ LieAlgebra.Symplectic.sp (Fin n) ℂ := Matrix.single_inr_inl_mem_sp i
 
@@ -477,8 +480,10 @@ def sl2BasisUNeg : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 1 0 1
 
 theorem sl2BasisH_mem_sl : sl2BasisH ∈ LieAlgebra.SpecialLinear.sl (Fin 2) ℂ :=
   (LieAlgebra.SpecialLinear.singleSubSingle (0 : Fin 2) 1 (1 : ℂ)).2
+
 theorem sl2BasisU_mem_sl : sl2BasisU ∈ LieAlgebra.SpecialLinear.sl (Fin 2) ℂ :=
   (LieAlgebra.SpecialLinear.single (0 : Fin 2) 1 (by decide) (1 : ℂ)).2
+
 theorem sl2BasisUNeg_mem_sl : sl2BasisUNeg ∈ LieAlgebra.SpecialLinear.sl (Fin 2) ℂ :=
   (LieAlgebra.SpecialLinear.single (1 : Fin 2) 0 (by decide) (1 : ℂ)).2
 

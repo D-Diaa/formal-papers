@@ -90,6 +90,7 @@ theorem isBasepointHyperbolic_iff {o : X} {δ : ℝ} :
 
 theorem IsBasepointHyperbolic.nonneg {o : X} {δ : ℝ} (h : IsBasepointHyperbolic o δ) :
     0 ≤ δ := h.1
+
 theorem IsBasepointHyperbolic.le_gromovProduct {o : X} {δ : ℝ} (h : IsBasepointHyperbolic o δ)
     (x y z : X) : min (gromovProduct o x y) (gromovProduct o y z) - δ ≤ gromovProduct o x z :=
   h.2 x y z
@@ -137,6 +138,7 @@ def IsGromovSeq (o : X) (u : ℕ → X) : Prop :=
 theorem isGromovSeq_def (o : X) (u : ℕ → X) :
     IsGromovSeq o u =
       (∀ M : ℝ, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, M ≤ gromovProduct o (u m) (u n)) := rfl
+
 @[simp, grind =] theorem isGromovSeq_iff {o : X} {u : ℕ → X} :
     IsGromovSeq o u ↔
       ∀ M : ℝ, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, M ≤ gromovProduct o (u m) (u n) := Iff.rfl
@@ -149,6 +151,7 @@ def GromovSeqEquiv (o : X) (u v : ℕ → X) : Prop :=
 theorem gromovSeqEquiv_def (o : X) (u v : ℕ → X) :
     GromovSeqEquiv o u v =
       (∀ M : ℝ, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, M ≤ gromovProduct o (u m) (v n)) := rfl
+
 @[simp, grind =] theorem gromovSeqEquiv_iff {o : X} {u v : ℕ → X} :
     GromovSeqEquiv o u v ↔
       ∀ M : ℝ, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, M ≤ gromovProduct o (u m) (v n) := Iff.rfl
@@ -196,6 +199,7 @@ theorem GromovSeqEquiv.trans [IsGromovHyperbolic X] {o : X} {u v w : ℕ → X}
 
 theorem GromovSeqEquiv.isGromovSeq_left [IsGromovHyperbolic X] {o : X} {u v : ℕ → X}
     (h : GromovSeqEquiv o u v) : IsGromovSeq o u := h.trans h.symm
+
 theorem GromovSeqEquiv.isGromovSeq_right [IsGromovHyperbolic X] {o : X} {u v : ℕ → X}
     (h : GromovSeqEquiv o u v) : IsGromovSeq o v := h.symm.isGromovSeq_left
 
@@ -419,18 +423,25 @@ namespace GromovCompactification
 
 /-- Canonical inclusion of the interior space $X$ into $\overline{X}$. -/
 def inl (o : X) : X → GromovCompactification o := Sum.inl
+
 /-- Canonical inclusion of the Gromov boundary $\partial_\infty X$ into $\overline{X}$. -/
 def inr (o : X) : GromovBoundary o → GromovCompactification o := Sum.inr
+
 /-- Underlying equivalence `GromovCompactification o ≃ X ⊕ GromovBoundary o`. -/
 def equivSum (o : X) : GromovCompactification o ≃ X ⊕ GromovBoundary o := Equiv.refl _
 
 theorem inl_injective (o : X) : Function.Injective (inl o) := Sum.inl_injective
+
 theorem inr_injective (o : X) : Function.Injective (inr o) := Sum.inr_injective
+
 @[simp] theorem inl_inj {o : X} {x y : X} : inl o x = inl o y ↔ x = y := (inl_injective o).eq_iff
+
 @[simp] theorem inr_inj {o : X} {ξ η : GromovBoundary o} : inr o ξ = inr o η ↔ ξ = η :=
   (inr_injective o).eq_iff
+
 @[simp] theorem inl_ne_inr {o : X} (x : X) (ξ : GromovBoundary o) : inl o x ≠ inr o ξ :=
   Sum.inl_ne_inr
+
 @[simp] theorem inr_ne_inl {o : X} (ξ : GromovBoundary o) (x : X) : inr o ξ ≠ inl o x :=
   Sum.inr_ne_inl
 
@@ -446,6 +457,7 @@ def IsRep (o : X) : GromovCompactification o → (ℕ → X) → Prop
 
 @[simp] theorem isRep_inl_iff {o : X} (x : X) (u : ℕ → X) :
     IsRep o (inl o x) u ↔ u = fun _ ↦ x := Iff.rfl
+
 @[simp] theorem isRep_inr_iff {o : X} (ξ : GromovBoundary o) (u : ℕ → X) :
     IsRep o (inr o ξ) u ↔ ∃ hu : IsGromovSeq o u, GromovBoundary.mk u hu = ξ := Iff.rfl
 
@@ -1149,7 +1161,9 @@ theorem exists_metricSpace_bool_isEmpty_gromovBoundary :
   exact ⟨m, h, isEmpty_gromovBoundary_of_boundedSpace false⟩
 
 private abbrev TruncatedRays : Type := Option {p : ℕ × ℕ // p.1 ≤ p.2}
+
 private def trRay : TruncatedRays → ℕ | none => 0 | some p => p.1.1
+
 private def trRad : TruncatedRays → ℝ | none => 0 | some p => (p.1.2 : ℝ) + 1
 
 private lemma trRad_nonneg (x : TruncatedRays) : 0 ≤ trRad x := by

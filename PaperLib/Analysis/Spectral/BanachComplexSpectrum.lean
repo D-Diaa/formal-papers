@@ -45,44 +45,57 @@ section
 variable (K : ThreeTermComplex 𝕜 X₀ X₁ X₂)
 @[simp] theorem ThreeTermComplex.d1_d0 (x : X₀) : K.d1 (K.d0 x) = 0 :=
   DFunLike.congr_fun K.d1_comp_d0 x
+
 /-- The range of `d0` is contained in the kernel of `d1`. -/
 theorem ThreeTermComplex.range_d0_le_ker_d1 :
     LinearMap.range K.d0.toLinearMap ≤ LinearMap.ker K.d1.toLinearMap :=
   fun _ ⟨x, hx⟩ ↦ hx ▸ K.d1_d0 x
+
 /-- Zeroth cohomology $H^0(K) = \ker d^0$. -/
 abbrev ThreeTermComplex.H0 : Type _ := LinearMap.ker K.d0.toLinearMap
+
 /-- Coboundaries $\mathrm{ran}(d^0)$ inside $\ker d^1$. -/
 abbrev ThreeTermComplex.H1Submodule : Submodule 𝕜 (LinearMap.ker K.d1.toLinearMap) :=
   (LinearMap.range K.d0.toLinearMap).comap (LinearMap.ker K.d1.toLinearMap).subtype
+
 /-- First cohomology $H^1(K) = \ker d^1 / \mathrm{ran}(d^0)$. -/
 abbrev ThreeTermComplex.H1 : Type _ := (LinearMap.ker K.d1.toLinearMap) ⧸ K.H1Submodule
+
 /-- Second cohomology $H^2(K) = X_2 / \mathrm{ran}(d^1)$. -/
 abbrev ThreeTermComplex.H2 : Type _ := X₂ ⧸ LinearMap.range K.d1.toLinearMap
+
 theorem ThreeTermComplex.mem_h1Submodule_iff (x : LinearMap.ker K.d1.toLinearMap) :
     x ∈ K.H1Submodule ↔ (x : X₁) ∈ LinearMap.range K.d0.toLinearMap := Iff.rfl
+
 theorem ThreeTermComplex.mk_h1_eq_zero_iff (x : LinearMap.ker K.d1.toLinearMap) :
     (Submodule.Quotient.mk x : K.H1) = 0 ↔ (x : X₁) ∈ LinearMap.range K.d0.toLinearMap :=
   Submodule.Quotient.mk_eq_zero _
+
 /-- Vanishing of `H0` is equivalent to injectivity of `d0`. -/
 theorem ThreeTermComplex.subsingleton_h0_iff_injective :
     Subsingleton K.H0 ↔ Function.Injective K.d0 :=
   Submodule.subsingleton_iff_eq_bot.trans LinearMap.ker_eq_bot
+
 /-- Vanishing of `H1` is equivalent to $\mathrm{ran}(d^0) = \ker d^1$. -/
 theorem ThreeTermComplex.subsingleton_h1_iff_range_eq_ker :
     Subsingleton K.H1 ↔ LinearMap.range K.d0.toLinearMap = LinearMap.ker K.d1.toLinearMap := by
   rw [Submodule.Quotient.subsingleton_iff, eq_top_iff]
   exact ⟨fun h ↦ le_antisymm K.range_d0_le_ker_d1 fun y hy ↦ h (x := ⟨y, hy⟩) trivial,
     fun h ⟨y, hy⟩ _ ↦ show y ∈ LinearMap.range K.d0.toLinearMap from h ▸ hy⟩
+
 /-- Vanishing of `H2` is equivalent to surjectivity of `d1`. -/
 theorem ThreeTermComplex.subsingleton_h2_iff_surjective :
     Subsingleton K.H2 ↔ Function.Surjective K.d1 :=
   Submodule.Quotient.subsingleton_iff.trans LinearMap.range_eq_top
+
 /-- Exactness of a three-term complex. -/
 def ThreeTermComplex.IsExact : Prop := Function.Injective K.d0 ∧
   LinearMap.range K.d0.toLinearMap = LinearMap.ker K.d1.toLinearMap ∧ Function.Surjective K.d1
+
 theorem ThreeTermComplex.isExact_def : K.IsExact ↔ Function.Injective K.d0 ∧
     LinearMap.range K.d0.toLinearMap = LinearMap.ker K.d1.toLinearMap ∧
       Function.Surjective K.d1 := Iff.rfl
+
 /-- Exactness is equivalent to vanishing of all three cohomology spaces. -/
 theorem ThreeTermComplex.isExact_iff_subsingleton_cohomology :
     K.IsExact ↔ Subsingleton K.H0 ∧ Subsingleton K.H1 ∧ Subsingleton K.H2 := by
@@ -117,21 +130,25 @@ private def continuousQuotientEquiv (e : X₀ ≃L[𝕜] Y₀) (P : Submodule �
       (show (eLin.invFun ∘ ⇑Q.mkQ) = fun y ↦ P.mkQ (e.symm y) from funext fun y ↦ by
         change eLin.symm (Submodule.Quotient.mk y) = _; rw [Submodule.Quotient.equiv_symm]; rfl)
         ▸ (Submodule.continuous_mkQ P).comp e.symm.continuous }
+
 private lemma continuousQuotientEquiv_mk (e : X₀ ≃L[𝕜] Y₀) (P : Submodule 𝕜 X₀)
     (Q : Submodule 𝕜 Y₀) (hmap : P.map (e : X₀ →ₗ[𝕜] Y₀) = Q) (x : X₀) :
     continuousQuotientEquiv e P Q hmap (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (e x) := by
   change Submodule.Quotient.equiv P Q e.toLinearEquiv hmap (Submodule.Quotient.mk x) = _
   rw [Submodule.Quotient.equiv_apply]; rfl
+
 private lemma ker_mem_map_of_comm (d : X₀ →L[𝕜] X₁) (d' : Y₀ →L[𝕜] Y₁) (eA : X₀ ≃L[𝕜] Y₀)
     (eB : X₁ ≃L[𝕜] Y₁) (hcomm : ∀ x, eB (d x) = d' (eA x)) (x : LinearMap.ker d.toLinearMap) :
     eA x.1 ∈ LinearMap.ker d'.toLinearMap := by
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ← hcomm, show d x.1 = 0 from x.2, map_zero]
+
 private lemma ker_mem_symm_of_comm (d : X₀ →L[𝕜] X₁) (d' : Y₀ →L[𝕜] Y₁) (eA : X₀ ≃L[𝕜] Y₀)
     (eB : X₁ ≃L[𝕜] Y₁) (hcomm : ∀ x, eB (d x) = d' (eA x)) (y : LinearMap.ker d'.toLinearMap) :
     eA.symm y.1 ∈ LinearMap.ker d.toLinearMap := by
   apply eB.injective; change eB (d (eA.symm y.1)) = eB 0
   rw [hcomm, eA.apply_symm_apply, show d' y.1 = 0 from y.2, map_zero]
+
 private def equivKer (d : X₀ →L[𝕜] X₁) (d' : Y₀ →L[𝕜] Y₁) (eA : X₀ ≃L[𝕜] Y₀) (eB : X₁ ≃L[𝕜] Y₁)
     (hcomm : ∀ x, eB (d x) = d' (eA x)) :
     LinearMap.ker d.toLinearMap ≃L[𝕜] LinearMap.ker d'.toLinearMap where
@@ -143,6 +160,7 @@ private def equivKer (d : X₀ →L[𝕜] X₁) (d' : Y₀ →L[𝕜] Y₁) (eA 
   map_smul' c x := Subtype.ext (eA.map_smul c x.1)
   continuous_toFun := (eA.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (eA.symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 private lemma isClosed_range_of_comm (d : X₀ →L[𝕜] X₁) (d' : Y₀ →L[𝕜] Y₁) (eA : X₀ ≃L[𝕜] Y₀)
     (eB : X₁ ≃L[𝕜] Y₁) (hcomm : ∀ x, eB (d x) = d' (eA x)) :
     IsClosed (LinearMap.range d.toLinearMap : Set X₁) ↔
@@ -158,12 +176,15 @@ end
 variable {K : ThreeTermComplex 𝕜 X₀ X₁ X₂} {K' : ThreeTermComplex 𝕜 Y₀ Y₁ Y₂}
 @[simp] theorem comm0_apply (e : ThreeTermComplexIso K K') (x : X₀) :
     e.e1 (K.d0 x) = K'.d0 (e.e0 x) := DFunLike.congr_fun e.comm0 x
+
 @[simp] theorem comm1_apply (e : ThreeTermComplexIso K K') (x : X₁) :
     e.e2 (K.d1 x) = K'.d1 (e.e1 x) := DFunLike.congr_fun e.comm1 x
+
 /-- Identity isomorphism of a three-term complex. -/
 def refl (K : ThreeTermComplex 𝕜 X₀ X₁ X₂) : ThreeTermComplexIso K K where
   e0 := .refl 𝕜 X₀; e1 := .refl 𝕜 X₁; e2 := .refl 𝕜 X₂
   comm0 := (by ext; rfl); comm1 := (by ext; rfl)
+
 /-- Composition of complex isomorphisms. -/
 def trans {Z₀ Z₁ Z₂ : Type*} [AddCommGroup Z₀] [Module 𝕜 Z₀] [TopologicalSpace Z₀]
     [AddCommGroup Z₁] [Module 𝕜 Z₁] [TopologicalSpace Z₁] [AddCommGroup Z₂] [Module 𝕜 Z₂]
@@ -181,9 +202,12 @@ def symm : ThreeTermComplexIso K' K where
   e0 := e.e0.symm; e1 := e.e1.symm; e2 := e.e2.symm
   comm0 := (by ext y; apply e.e1.injective; simp)
   comm1 := (by ext y; apply e.e2.injective; simp)
+
 /-- Induced continuous linear equivalence on `H0`. -/
 def equivH0 : K.H0 ≃L[𝕜] K'.H0 := equivKer K.d0 K'.d0 e.e0 e.e1 e.comm0_apply
+
 @[simp] theorem equivH0_apply (x : K.H0) : ((e.equivH0 x : K'.H0) : Y₀) = e.e0 (x : X₀) := (rfl)
+
 /-- Induced continuous linear equivalence on `H1`. -/
 def equivH1 : K.H1 ≃L[𝕜] K'.H1 :=
   continuousQuotientEquiv (equivKer K.d1 K'.d1 e.e1 e.e2 e.comm1_apply) K.H1Submodule
@@ -194,11 +218,13 @@ def equivH1 : K.H1 ≃L[𝕜] K'.H1 :=
         fun ⟨v, hv⟩ ↦ ⟨⟨e.e1.symm y, ker_mem_symm_of_comm K.d1 K'.d1 e.e1 e.e2 e.comm1_apply
             ⟨y, hy⟩⟩, ⟨e.e0.symm v, e.e1.injective (by simp [hv])⟩,
           Subtype.ext (e.e1.apply_symm_apply y)⟩⟩)
+
 @[simp] theorem equivH1_mk (x : LinearMap.ker K.d1.toLinearMap) :
     e.equivH1 (Submodule.Quotient.mk x) = Submodule.Quotient.mk ⟨e.e1 x.1, by
       rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, ← e.comm1_apply,
         show K.d1 x.1 = 0 from x.2, map_zero]⟩ :=
   continuousQuotientEquiv_mk _ _ _ _ x
+
 /-- Induced continuous linear equivalence on `H2`. -/
 def equivH2 : K.H2 ≃L[𝕜] K'.H2 :=
   continuousQuotientEquiv e.e2 (LinearMap.range K.d1.toLinearMap)
@@ -207,18 +233,22 @@ def equivH2 : K.H2 ≃L[𝕜] K'.H2 :=
       exact ⟨fun ⟨_, ⟨x, hx⟩, hy⟩ ↦ ⟨e.e1 x, by rw [← e.comm1_apply, hx]; exact hy⟩,
         fun ⟨u, hu⟩ ↦ ⟨K.d1 (e.e1.symm u), ⟨e.e1.symm u, rfl⟩, by
           change e.e2 (K.d1 (e.e1.symm u)) = y; rw [e.comm1_apply, e.e1.apply_symm_apply, hu]⟩⟩)
+
 @[simp] theorem equivH2_mk (x : X₂) :
     e.equivH2 (Submodule.Quotient.mk x) = Submodule.Quotient.mk (e.e2 x) :=
   continuousQuotientEquiv_mk _ _ _ _ x
+
 /-- Isomorphic complexes are simultaneously exact. -/
 theorem isExact_iff : K.IsExact ↔ K'.IsExact :=
   (K.isExact_iff_subsingleton_cohomology.trans <| and_congr e.equivH0.toEquiv.subsingleton_congr
     (and_congr e.equivH1.toEquiv.subsingleton_congr e.equivH2.toEquiv.subsingleton_congr)).trans
     K'.isExact_iff_subsingleton_cohomology.symm
+
 /-- Isomorphic complexes simultaneously have closed range in degree 0. -/
 theorem isClosed_range_d0_iff : IsClosed (LinearMap.range K.d0.toLinearMap : Set X₁) ↔
     IsClosed (LinearMap.range K'.d0.toLinearMap : Set Y₁) :=
   isClosed_range_of_comm K.d0 K'.d0 e.e0 e.e1 e.comm0_apply
+
 /-- Isomorphic complexes simultaneously have closed range in degree 1. -/
 theorem isClosed_range_d1_iff : IsClosed (LinearMap.range K.d1.toLinearMap : Set X₂) ↔
     IsClosed (LinearMap.range K'.d1.toLinearMap : Set Y₂) :=
@@ -233,10 +263,14 @@ variable (K : Ω → ThreeTermComplex 𝕜 X₀ X₁ X₂)
 def cohomologySupport : ℕ → Set Ω
   | 0 => {ω | Nontrivial (K ω).H0} | 1 => {ω | Nontrivial (K ω).H1}
   | 2 => {ω | Nontrivial (K ω).H2} | _ + 3 => ∅
+
 @[simp] theorem cohomologySupport_zero :
     cohomologySupport K 0 = {ω | Nontrivial (K ω).H0} := (rfl)
+
 @[simp] theorem cohomologySupport_one : cohomologySupport K 1 = {ω | Nontrivial (K ω).H1} := (rfl)
+
 @[simp] theorem cohomologySupport_two : cohomologySupport K 2 = {ω | Nontrivial (K ω).H2} := (rfl)
+
 @[simp] theorem cohomologySupport_of_two_lt {n : ℕ} (hn : 2 < n) :
     cohomologySupport K n = ∅ := by rcases n with _ | _ | _ | k <;> first | omega | rfl
 
@@ -246,10 +280,13 @@ def slodkowskiPi : ℕ → Set Ω
   | 1 => {ω | Nontrivial (K ω).H0 ∨ Nontrivial (K ω).H1 ∨
       ¬ IsClosed (LinearMap.range (K ω).d1.toLinearMap : Set X₂)}
   | _ + 2 => {ω | ¬ (K ω).IsExact}
+
 @[simp] theorem slodkowskiPi_zero : slodkowskiPi K 0 = {ω | Nontrivial (K ω).H0 ∨
     ¬ IsClosed (LinearMap.range (K ω).d0.toLinearMap : Set X₁)} := (rfl)
+
 @[simp] theorem slodkowskiPi_one : slodkowskiPi K 1 = {ω | Nontrivial (K ω).H0 ∨
     Nontrivial (K ω).H1 ∨ ¬ IsClosed (LinearMap.range (K ω).d1.toLinearMap : Set X₂)} := (rfl)
+
 @[simp] theorem slodkowskiPi_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     slodkowskiPi K n = {ω | ¬ (K ω).IsExact} := by rcases n with _ | _ | k <;> first | omega | rfl
 
@@ -257,23 +294,32 @@ def slodkowskiPi : ℕ → Set Ω
 def slodkowskiDelta : ℕ → Set Ω
   | 0 => {ω | ¬ (K ω).IsExact} | 1 => {ω | Nontrivial (K ω).H1 ∨ Nontrivial (K ω).H2}
   | 2 => {ω | Nontrivial (K ω).H2} | _ + 3 => ∅
+
 @[simp] theorem slodkowskiDelta_zero : slodkowskiDelta K 0 = {ω | ¬ (K ω).IsExact} := (rfl)
+
 @[simp] theorem slodkowskiDelta_one :
     slodkowskiDelta K 1 = {ω | Nontrivial (K ω).H1 ∨ Nontrivial (K ω).H2} := (rfl)
+
 @[simp] theorem slodkowskiDelta_two : slodkowskiDelta K 2 = {ω | Nontrivial (K ω).H2} := (rfl)
+
 @[simp] theorem slodkowskiDelta_of_two_lt {n : ℕ} (hn : 2 < n) :
     slodkowskiDelta K n = ∅ := by rcases n with _ | _ | _ | k <;> first | omega | rfl
 
 /-- The Taylor spectrum of a parametrized three-term complex: the locus of non-exactness. -/
 def taylorSpectrum : Set Ω := {ω | ¬ (K ω).IsExact}
+
 theorem taylorSpectrum_def : taylorSpectrum K = {ω | ¬ (K ω).IsExact} := (rfl)
+
 @[simp] theorem mem_taylorSpectrum_iff (ω : Ω) : ω ∈ taylorSpectrum K ↔ ¬ (K ω).IsExact := Iff.rfl
+
 /-- $\sigma_T(K) = \sigma^{\pi, 2}(K)$. -/
 theorem taylorSpectrum_eq_slodkowskiPi_two : taylorSpectrum K = slodkowskiPi K 2 :=
   taylorSpectrum_def K ▸ (slodkowskiPi_of_two_le K le_rfl).symm
+
 /-- $\sigma_T(K) = \sigma^{\delta, 0}(K)$. -/
 theorem taylorSpectrum_eq_slodkowskiDelta_zero : taylorSpectrum K = slodkowskiDelta K 0 :=
   taylorSpectrum_def K ▸ (slodkowskiDelta_zero K).symm
+
 /-- $\sigma_T(K) = \bigcup_n \Sigma^n(K)$. -/
 theorem taylorSpectrum_eq_iUnion_cohomologySupport :
     taylorSpectrum K = ⋃ n : ℕ, cohomologySupport K n := by
@@ -317,10 +363,12 @@ theorem slodkowskiDelta_antitone : Antitone (slodkowskiDelta K) := by
 theorem cohomologySupport_subset_taylorSpectrum (n : ℕ) :
     cohomologySupport K n ⊆ taylorSpectrum K :=
   (taylorSpectrum_eq_iUnion_cohomologySupport K).symm ▸ Set.subset_iUnion _ n
+
 /-- Every Słodkowski $\delta$-spectrum lies inside the Taylor spectrum. -/
 theorem slodkowskiDelta_subset_taylorSpectrum (n : ℕ) :
     slodkowskiDelta K n ⊆ taylorSpectrum K :=
   (taylorSpectrum_eq_slodkowskiDelta_zero K).symm ▸ slodkowskiDelta_antitone K (Nat.zero_le n)
+
 /-- Every Słodkowski $\pi$-spectrum lies inside the Taylor spectrum when $X_2$ is $T_1$. -/
 theorem slodkowskiPi_subset_taylorSpectrum [T1Space X₂] (n : ℕ) :
     slodkowskiPi K n ⊆ taylorSpectrum K := by
@@ -338,6 +386,7 @@ theorem cohomologySupport_eq_of_iso (n : ℕ) : cohomologySupport K n = cohomolo
   ext ω; rcases n with _ | _ | _ | k <;> [exact (e ω).equivH0.toEquiv.nontrivial_congr;
     exact (e ω).equivH1.toEquiv.nontrivial_congr;
     exact (e ω).equivH2.toEquiv.nontrivial_congr; rfl]
+
 /-- Invariance of Słodkowski $\pi$-spectra under pointwise complex isomorphism. -/
 theorem slodkowskiPi_eq_of_iso (n : ℕ) : slodkowskiPi K n = slodkowskiPi K' n := by
   ext ω; rcases n with _ | _ | k <;> [exact or_congr (e ω).equivH0.toEquiv.nontrivial_congr
@@ -345,11 +394,13 @@ theorem slodkowskiPi_eq_of_iso (n : ℕ) : slodkowskiPi K n = slodkowskiPi K' n 
     exact or_congr (e ω).equivH0.toEquiv.nontrivial_congr
       (or_congr (e ω).equivH1.toEquiv.nontrivial_congr (not_congr (e ω).isClosed_range_d1_iff));
     exact not_congr (e ω).isExact_iff]
+
 /-- Invariance of Słodkowski $\delta$-spectra under pointwise complex isomorphism. -/
 theorem slodkowskiDelta_eq_of_iso (n : ℕ) : slodkowskiDelta K n = slodkowskiDelta K' n := by
   ext ω; rcases n with _ | _ | _ | k <;> [exact not_congr (e ω).isExact_iff;
     exact or_congr (e ω).equivH1.toEquiv.nontrivial_congr (e ω).equivH2.toEquiv.nontrivial_congr;
     exact (e ω).equivH2.toEquiv.nontrivial_congr; rfl]
+
 /-- Invariance of the Taylor spectrum under pointwise complex isomorphism. -/
 theorem taylorSpectrum_eq_of_iso : taylorSpectrum K = taylorSpectrum K' :=
   Set.ext fun ω ↦ not_congr (e ω).isExact_iff
@@ -367,14 +418,17 @@ variable {Ω 𝕜 X₀ X₁ X₂ Y₀ Y₁ Y₂ : Type*} [DivisionRing 𝕜]
 /-- A three-term complex is Fredholm if `H0`, `H1`, `H2` are finite dimensional. -/
 def ThreeTermComplex.IsFredholmComplex (K : ThreeTermComplex 𝕜 X₀ X₁ X₂) : Prop :=
   FiniteDimensional 𝕜 K.H0 ∧ FiniteDimensional 𝕜 K.H1 ∧ FiniteDimensional 𝕜 K.H2
+
 theorem ThreeTermComplex.isFredholmComplex_def (K : ThreeTermComplex 𝕜 X₀ X₁ X₂) :
     K.IsFredholmComplex ↔
       FiniteDimensional 𝕜 K.H0 ∧ FiniteDimensional 𝕜 K.H1 ∧ FiniteDimensional 𝕜 K.H2 := Iff.rfl
+
 /-- Every exact three-term complex is Fredholm. -/
 theorem ThreeTermComplex.IsExact.isFredholmComplex {K : ThreeTermComplex 𝕜 X₀ X₁ X₂}
     (h : K.IsExact) : K.IsFredholmComplex :=
   let ⟨_, _, _⟩ := K.isExact_iff_subsingleton_cohomology.mp h
   ⟨inferInstance, inferInstance, inferInstance⟩
+
 /-- Isomorphic complexes over a division ring are simultaneously Fredholm. -/
 theorem ThreeTermComplexIso.isFredholmComplex_iff {K : ThreeTermComplex 𝕜 X₀ X₁ X₂}
     {K' : ThreeTermComplex 𝕜 Y₀ Y₁ Y₂} (e : ThreeTermComplexIso K K') :
@@ -382,16 +436,21 @@ theorem ThreeTermComplexIso.isFredholmComplex_iff {K : ThreeTermComplex 𝕜 X�
   ⟨fun ⟨a, b, c⟩ ↦ ⟨a.equiv e.equivH0.toLinearEquiv, b.equiv e.equivH1.toLinearEquiv,
       c.equiv e.equivH2.toLinearEquiv⟩, fun ⟨a, b, c⟩ ↦ ⟨a.equiv e.equivH0.symm.toLinearEquiv,
       b.equiv e.equivH1.symm.toLinearEquiv, c.equiv e.equivH2.symm.toLinearEquiv⟩⟩
+
 /-- The essential spectrum of a parametrized three-term complex: the non-Fredholm locus. -/
 def essentialSpectrum (K : Ω → ThreeTermComplex 𝕜 X₀ X₁ X₂) : Set Ω :=
   {ω | ¬ (K ω).IsFredholmComplex}
+
 theorem essentialSpectrum_def (K : Ω → ThreeTermComplex 𝕜 X₀ X₁ X₂) :
     essentialSpectrum K = {ω | ¬ (K ω).IsFredholmComplex} := (rfl)
+
 @[simp] theorem mem_essentialSpectrum_iff (K : Ω → ThreeTermComplex 𝕜 X₀ X₁ X₂) (ω : Ω) :
     ω ∈ essentialSpectrum K ↔ ¬ (K ω).IsFredholmComplex := Iff.rfl
+
 /-- $\sigma_{\mathrm{ess}}(K) \subseteq \sigma_T(K)$. -/
 theorem essentialSpectrum_subset_taylorSpectrum (K : Ω → ThreeTermComplex 𝕜 X₀ X₁ X₂) :
     essentialSpectrum K ⊆ taylorSpectrum K := fun _ hω hex ↦ hω hex.isFredholmComplex
+
 /-- Invariance of the essential spectrum under pointwise complex isomorphism. -/
 theorem essentialSpectrum_eq_of_iso {K : Ω → ThreeTermComplex 𝕜 X₀ X₁ X₂}
     {K' : Ω → ThreeTermComplex 𝕜 Y₀ Y₁ Y₂} (e : ∀ ω, ThreeTermComplexIso (K ω) (K' ω)) :
@@ -501,6 +560,7 @@ def c0Submodule : Submodule 𝕜 (lp (fun _ : ℕ ↦ E) ⊤) where
   carrier := {f | Tendsto (fun n ↦ f n) atTop (𝓝 0)}
   zero_mem' := tendsto_const_nhds; add_mem' hf hg := by simpa using hf.add hg
   smul_mem' c _ hf := by simpa using hf.const_smul c
+
 /-- `c0Submodule` is closed inside $\ell^\infty(\mathbb{N}, E)$. -/
 theorem isClosed_c0Submodule : IsClosed (c0Submodule 𝕜 E : Set (lp (fun _ : ℕ ↦ E) ⊤)) := by
   rw [← closure_subset_iff_isClosed]; intro f hf
@@ -533,12 +593,15 @@ def lpMap (L : E →L[𝕜] F) : lp (fun _ : ℕ ↦ E) ⊤ →L[𝕜] lp (fun _
       map_add' := fun _ _ ↦ by ext n; simp; rfl
       map_smul' := fun _ _ ↦ by ext n; simp }
     ‖L‖ fun f ↦ lp.norm_le_of_forall_le (by positivity) (lpMap_norm_le_aux L f)
+
 @[simp] theorem lpMap_apply (L : E →L[𝕜] F) (f : lp (fun _ : ℕ ↦ E) ⊤) (n : ℕ) :
     lpMap L f n = L (f n) := (rfl)
+
 /-- Operator norm bound for `lpMap`. -/
 theorem norm_lpMap_le (L : E →L[𝕜] F) : ‖lpMap L‖ ≤ ‖L‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg L) fun f ↦
     lp.norm_le_of_forall_le (by positivity) (lpMap_norm_le_aux L f)
+
 /-- `lpMap L` preserves `c0Submodule`. -/
 theorem lpMap_maps_c0 (L : E →L[𝕜] F) {f : lp (fun _ : ℕ ↦ E) ⊤}
     (hf : f ∈ c0Submodule 𝕜 E) : lpMap L f ∈ c0Submodule 𝕜 F := by
@@ -560,20 +623,26 @@ def lpQuotMap (L : E →L[𝕜] F) : (lp (fun _ : ℕ ↦ E) ⊤ ⧸ c0Submodule
       nlinarith [mul_le_mul_of_nonneg_left hf.le (norm_nonneg L),
         div_nonneg hε.le (by positivity : 0 ≤ ‖L‖ + 1),
         mul_div_cancel₀ ε (by positivity : ‖L‖ + 1 ≠ 0)])
+
 @[simp] theorem lpQuotMap_mk (L : E →L[𝕜] F) (f : lp (fun _ : ℕ ↦ E) ⊤) :
     lpQuotMap L (Submodule.Quotient.mk f) = Submodule.Quotient.mk (lpMap L f) := (rfl)
+
 private lemma lpQuotMap_ext {L₁ L₂ : (lp (fun _ : ℕ ↦ E) ⊤ ⧸ c0Submodule 𝕜 E) →L[𝕜]
     (lp (fun _ : ℕ ↦ F) ⊤ ⧸ c0Submodule 𝕜 F)}
     (h : ∀ f, L₁ (Submodule.Quotient.mk f) = L₂ (Submodule.Quotient.mk f)) : L₁ = L₂ :=
   ContinuousLinearMap.ext fun x ↦ let ⟨f, hf⟩ := Submodule.Quotient.mk_surjective _ x; hf ▸ h f
+
 /-- Functoriality of `lpQuotMap` under composition. -/
 theorem lpQuotMap_comp (L₂ : F →L[𝕜] G) (L₁ : E →L[𝕜] F) :
     lpQuotMap (L₂.comp L₁) = (lpQuotMap L₂).comp (lpQuotMap L₁) := lpQuotMap_ext fun _ ↦ rfl
+
 @[simp] theorem lpQuotMap_id : lpQuotMap (ContinuousLinearMap.id 𝕜 E) =
     ContinuousLinearMap.id 𝕜 (lp (fun _ : ℕ ↦ E) ⊤ ⧸ c0Submodule 𝕜 E) :=
   lpQuotMap_ext fun _ ↦ rfl
+
 @[simp] theorem lpQuotMap_smul (c : 𝕜) (L : E →L[𝕜] F) : lpQuotMap (c • L) = c • lpQuotMap L :=
   lpQuotMap_ext fun f ↦ by simp [← Submodule.Quotient.mk_smul]; congr 1
+
 @[simp] theorem lpQuotMap_sub (L₁ L₂ : E →L[𝕜] F) :
     lpQuotMap (L₁ - L₂) = lpQuotMap L₁ - lpQuotMap L₂ :=
   lpQuotMap_ext fun f ↦ by simp [← Submodule.Quotient.mk_sub]; congr 1
@@ -839,6 +908,7 @@ theorem mem_taylor_not_essential_koszulFamily_zero :
       exact ⟨inferInstance, inferInstance, inferInstance⟩⟩
 
 private def shiftSeq (f : ℕ → ℂ) : ℕ → ℂ | 0 => 0 | n + 1 => f n
+
 private lemma memℓp_shiftSeq (f : lp (fun _ : ℕ ↦ ℂ) 2) : Memℓp (shiftSeq f) 2 := by
   refine memℓp_gen ?_; rw [ENNReal.toReal_ofNat, ← summable_nat_add_iff 1]
   simpa [shiftSeq] using (lp.memℓp f).summable (by norm_num)
@@ -856,8 +926,10 @@ noncomputable def unilateralShift : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun
           ENNReal.toReal_ofNat]
         congr 1; exact (Summable.tsum_eq_zero_add
           ((memℓp_shiftSeq f).summable (by norm_num))).trans (by simp [shiftSeq]) }
+
 @[simp] theorem unilateralShift_apply_zero (f : lp (fun _ : ℕ ↦ ℂ) 2) :
     unilateralShift f 0 = 0 := (rfl)
+
 @[simp] theorem unilateralShift_apply_succ (f : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) :
     unilateralShift f (n + 1) = f n := (rfl)
 

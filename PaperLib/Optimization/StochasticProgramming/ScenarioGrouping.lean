@@ -103,9 +103,11 @@ def IsScenarioPartition (G : Γ → Finset Ω) : Prop :=
   (∀ g : Γ, (G g).Nonempty) ∧
     Pairwise (fun g₁ g₂ ↦ Disjoint (G g₁) (G g₂)) ∧
     ∀ ω : Ω, ∃ g : Γ, ω ∈ G g
+
 lemma isScenarioPartition_def (G : Γ → Finset Ω) :
     IsScenarioPartition G = ((∀ g : Γ, (G g).Nonempty) ∧
       Pairwise (fun g₁ g₂ ↦ Disjoint (G g₁) (G g₂)) ∧ ∀ ω : Ω, ∃ g : Γ, ω ∈ G g) := rfl
+
 @[simp, grind =] lemma isScenarioPartition_iff {G : Γ → Finset Ω} :
     IsScenarioPartition G ↔ (∀ g : Γ, (G g).Nonempty) ∧
       Pairwise (fun g₁ g₂ ↦ Disjoint (G g₁) (G g₂)) ∧ ∀ ω : Ω, ∃ g : Γ, ω ∈ G g := Iff.rfl
@@ -113,38 +115,46 @@ lemma isScenarioPartition_def (G : Γ → Finset Ω) :
 /-- Every group in a scenario partition is nonempty. -/
 theorem IsScenarioPartition.nonempty_group {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) (g : Γ) : (G g).Nonempty := hG.1 g
+
 /-- Distinct indices in a scenario partition map to disjoint scenario groups. -/
 theorem IsScenarioPartition.disjoint {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) {g₁ g₂ : Γ} (hNe : g₁ ≠ g₂) : Disjoint (G g₁) (G g₂) := hG.2.1 hNe
+
 /-- Every scenario `ω : Ω` belongs to at least one group of the partition. -/
 theorem IsScenarioPartition.exists_mem {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) (ω : Ω) : ∃ g : Γ, ω ∈ G g := hG.2.2 ω
+
 /-- Every scenario `ω : Ω` belongs to a unique group of the partition. -/
 theorem IsScenarioPartition.existsUnique_mem {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) (ω : Ω) : ∃! g : Γ, ω ∈ G g := by
   obtain ⟨g, hg⟩ := hG.exists_mem ω
   refine ⟨g, hg, fun g' hg' ↦ ?_⟩
   by_contra hNe; exact Finset.disjoint_left.mp (hG.disjoint hNe) hg' hg
+
 /-- Any scenario partition of a nonempty scenario space has a nonempty index type. -/
 theorem IsScenarioPartition.nonempty_index [Nonempty Ω] {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) : Nonempty Γ :=
   let ⟨ω⟩ := ‹Nonempty Ω›; ⟨(hG.exists_mem ω).choose⟩
+
 /-- Reindexing a scenario partition by an equivalence `e : Γ' ≃ Γ` yields a scenario partition. -/
 theorem IsScenarioPartition.comp_equiv {G : Γ → Finset Ω} (hG : IsScenarioPartition G)
     (e : Γ' ≃ Γ) : IsScenarioPartition (G ∘ e) :=
   ⟨fun g ↦ hG.nonempty_group (e g), fun _ _ hNe ↦ hG.disjoint (fun h ↦ hNe (e.injective h)),
     fun ω ↦ let ⟨g, hg⟩ := hG.exists_mem ω; ⟨e.symm g, by simpa using hg⟩⟩
+
 /-- The disjoint union of all groups in a scenario partition equals `Finset.univ`. -/
 theorem IsScenarioPartition.disjiUnion_eq_univ [Fintype Ω] [Fintype Γ] {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) :
     Finset.univ.disjiUnion G (fun _ _ _ _ h ↦ hG.disjoint h) = Finset.univ :=
   Finset.eq_univ_iff_forall.mpr fun ω ↦
     let ⟨g, hg⟩ := hG.exists_mem ω; Finset.mem_disjiUnion.mpr ⟨g, Finset.mem_univ g, hg⟩
+
 /-- The union of all groups in a scenario partition equals `Finset.univ`. -/
 theorem IsScenarioPartition.biUnion_eq_univ [Fintype Ω] [Fintype Γ] [DecidableEq Ω]
     {G : Γ → Finset Ω} (hG : IsScenarioPartition G) : Finset.univ.biUnion G = Finset.univ :=
   Finset.eq_univ_iff_forall.mpr fun ω ↦
     let ⟨g, hg⟩ := hG.exists_mem ω; Finset.mem_biUnion.mpr ⟨g, Finset.mem_univ g, hg⟩
+
 /-- Summing `f : Ω → M` over each group and then over `Γ` equals the total sum over `Ω`. -/
 theorem IsScenarioPartition.sum_eq_sum [Fintype Ω] [Fintype Γ] {M : Type*} [AddCommMonoid M]
     {G : Γ → Finset Ω} (hG : IsScenarioPartition G) (f : Ω → M) :
@@ -152,10 +162,12 @@ theorem IsScenarioPartition.sum_eq_sum [Fintype Ω] [Fintype Γ] {M : Type*} [Ad
   have hDisj : (↑(Finset.univ : Finset Γ) : Set Γ).PairwiseDisjoint G :=
     fun _ _ _ _ h ↦ hG.disjoint h
   rw [← Finset.sum_disjiUnion Finset.univ G hDisj, hG.disjiUnion_eq_univ]
+
 /-- The cardinalities of all groups in a scenario partition sum to `Fintype.card Ω`. -/
 theorem IsScenarioPartition.sum_card_eq [Fintype Ω] [Fintype Γ] {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) : ∑ g : Γ, (G g).card = Fintype.card Ω := by
   simpa using hG.sum_eq_sum (fun _ ↦ (1 : ℕ))
+
 /-- The number of groups in a scenario partition is at most `Fintype.card Ω`. -/
 theorem IsScenarioPartition.card_le [Fintype Ω] [Fintype Γ] {G : Γ → Finset Ω}
     (hG : IsScenarioPartition G) : Fintype.card Γ ≤ Fintype.card Ω := by
@@ -169,9 +181,12 @@ section CanonicalPartitions
 
 /-- The finest (singleton) scenario partition `ω ↦ {ω}` on `Ω`. -/
 def singletonPartition (Ω : Type*) : Ω → Finset Ω := fun ω ↦ {ω}
+
 lemma singletonPartition_def (Ω : Type*) : singletonPartition Ω = fun ω ↦ {ω} := rfl
+
 @[simp, grind =] lemma singletonPartition_apply (Ω : Type*) (ω : Ω) :
     singletonPartition Ω ω = {ω} := rfl
+
 /-- The singleton family `singletonPartition Ω` is a scenario partition of `Ω`. -/
 theorem isScenarioPartition_singletonPartition (Ω : Type*) :
     IsScenarioPartition (singletonPartition Ω) :=
@@ -180,10 +195,13 @@ theorem isScenarioPartition_singletonPartition (Ω : Type*) :
 
 /-- The coarsest (trivial single-group) scenario partition `Fin 1 → Finset Ω`. -/
 def trivialPartition (Ω : Type*) [Fintype Ω] : Fin 1 → Finset Ω := fun _ ↦ Finset.univ
+
 lemma trivialPartition_def (Ω : Type*) [Fintype Ω] :
     trivialPartition Ω = fun _ ↦ Finset.univ := rfl
+
 @[simp, grind =] lemma trivialPartition_apply (Ω : Type*) [Fintype Ω] (g : Fin 1) :
     trivialPartition Ω g = Finset.univ := rfl
+
 /-- On any nonempty finite scenario space `Ω`, `trivialPartition Ω` is a scenario partition. -/
 theorem isScenarioPartition_trivialPartition (Ω : Type*) [Fintype Ω] [Nonempty Ω] :
     IsScenarioPartition (trivialPartition Ω) :=
@@ -200,22 +218,27 @@ variable {Ω Γ₁ Γ₂ Γ₃ : Type*}
 contained in some group `G₂ g₂`. -/
 def RefinesPartition (G₁ : Γ₁ → Finset Ω) (G₂ : Γ₂ → Finset Ω) : Prop :=
   ∀ g₁ : Γ₁, ∃ g₂ : Γ₂, G₁ g₁ ⊆ G₂ g₂
+
 lemma refinesPartition_def (G₁ : Γ₁ → Finset Ω) (G₂ : Γ₂ → Finset Ω) :
     RefinesPartition G₁ G₂ = (∀ g₁ : Γ₁, ∃ g₂ : Γ₂, G₁ g₁ ⊆ G₂ g₂) := rfl
+
 @[simp, grind =] lemma refinesPartition_iff {G₁ : Γ₁ → Finset Ω} {G₂ : Γ₂ → Finset Ω} :
     RefinesPartition G₁ G₂ ↔ ∀ g₁ : Γ₁, ∃ g₂ : Γ₂, G₁ g₁ ⊆ G₂ g₂ := Iff.rfl
 
 /-- Partition refinement is reflexive. -/
 theorem RefinesPartition.refl (G : Γ₁ → Finset Ω) : RefinesPartition G G :=
   fun g ↦ ⟨g, Finset.Subset.rfl⟩
+
 /-- Partition refinement is transitive. -/
 theorem RefinesPartition.trans {G₁ : Γ₁ → Finset Ω} {G₂ : Γ₂ → Finset Ω} {G₃ : Γ₃ → Finset Ω}
     (h₁₂ : RefinesPartition G₁ G₂) (h₂₃ : RefinesPartition G₂ G₃) : RefinesPartition G₁ G₃ :=
   fun g₁ ↦ let ⟨g₂, h₁₂'⟩ := h₁₂ g₁; let ⟨g₃, h₂₃'⟩ := h₂₃ g₂; ⟨g₃, h₁₂'.trans h₂₃'⟩
+
 /-- `singletonPartition Ω` refines every scenario partition `G` of `Ω`. -/
 theorem refinesPartition_singletonPartition {G : Γ₁ → Finset Ω} (hG : IsScenarioPartition G) :
     RefinesPartition (singletonPartition Ω) G := fun ω ↦
   let ⟨g, hg⟩ := hG.exists_mem ω; ⟨g, by simpa [singletonPartition_apply] using hg⟩
+
 /-- Every scenario family `G` on a finite space `Ω` refines `trivialPartition Ω`. -/
 theorem refinesPartition_trivialPartition [Fintype Ω] (G : Γ₁ → Finset Ω) :
     RefinesPartition G (trivialPartition Ω) := fun _ ↦ ⟨0, Finset.subset_univ _⟩
@@ -245,6 +268,7 @@ noncomputable def IsScenarioPartition.refinementMap {G₁ : Γ₁ → Finset Ω}
     (hG₁ : IsScenarioPartition G₁) (hG₂ : IsScenarioPartition G₂)
     (hRef : RefinesPartition G₁ G₂) : Γ₁ → Γ₂ :=
   Classical.choose (hG₁.exists_fiber_map hG₂ hRef).exists
+
 /-- Specification of `IsScenarioPartition.refinementMap`. -/
 theorem IsScenarioPartition.refinementMap_spec {G₁ : Γ₁ → Finset Ω} {G₂ : Γ₂ → Finset Ω}
     (hG₁ : IsScenarioPartition G₁) (hG₂ : IsScenarioPartition G₂)
@@ -252,6 +276,7 @@ theorem IsScenarioPartition.refinementMap_spec {G₁ : Γ₁ → Finset Ω} {G�
     Function.Surjective (hG₁.refinementMap hG₂ hRef) ∧
       ∀ g₁ : Γ₁, G₁ g₁ ⊆ G₂ (hG₁.refinementMap hG₂ hRef g₁) :=
   Classical.choose_spec (hG₁.exists_fiber_map hG₂ hRef).exists
+
 /-- Uniqueness characterization of `IsScenarioPartition.refinementMap`. -/
 theorem IsScenarioPartition.refinementMap_eq {G₁ : Γ₁ → Finset Ω} {G₂ : Γ₂ → Finset Ω}
     (hG₁ : IsScenarioPartition G₁) (hG₂ : IsScenarioPartition G₂)
@@ -309,22 +334,29 @@ variable {Ω X Γ Γ₁ Γ₂ : Type*}
 
 /-- Total probability weight `∑ ω ∈ G, w ω` of a scenario group `G : Finset Ω`. -/
 def groupWeight (w : Ω → ℝ) (G : Finset Ω) : ℝ := ∑ ω ∈ G, w ω
+
 lemma groupWeight_def (w : Ω → ℝ) (G : Finset Ω) : groupWeight w G = ∑ ω ∈ G, w ω := rfl
+
 @[simp, grind =] lemma groupWeight_apply (w : Ω → ℝ) (G : Finset Ω) :
     groupWeight w G = ∑ ω ∈ G, w ω := rfl
+
 /-- Nonnegativity of `groupWeight w G` when scenario weights are nonnegative on `G`. -/
 theorem groupWeight_nonneg {w : Ω → ℝ} {G : Finset Ω} (hw : ∀ ω ∈ G, 0 ≤ w ω) :
     0 ≤ groupWeight w G := Finset.sum_nonneg hw
+
 /-- The weight of the empty scenario group is `0`. -/
 @[grind =] theorem groupWeight_empty (w : Ω → ℝ) : groupWeight w ∅ = 0 := by
   simp [groupWeight_apply]
+
 /-- The weight of a singleton scenario group `{ω}` equals `w ω`. -/
 @[grind =] theorem groupWeight_singleton (w : Ω → ℝ) (ω : Ω) : groupWeight w {ω} = w ω := by
   simp [groupWeight_apply]
+
 /-- Under probability weights `IsProbWeights w`, group weights of a partition sum to `1`. -/
 theorem sum_groupWeight_eq_one [Fintype Ω] [Fintype Γ] {w : Ω → ℝ} {G : Γ → Finset Ω}
     (hw : IsProbWeights w) (hG : IsScenarioPartition G) : ∑ g : Γ, groupWeight w (G g) = 1 := by
   simp only [groupWeight_apply]; rw [hG.sum_eq_sum w, hw.sum_eq_one]
+
 /-- Fiber decomposition of coarse group weights under a refinement `G₁ ⪯ G₂`. -/
 theorem IsScenarioPartition.groupWeight_eq_sum_fiber [Fintype Γ₁] [DecidableEq Γ₂]
     {G₁ : Γ₁ → Finset Ω} {G₂ : Γ₂ → Finset Ω}
@@ -337,8 +369,10 @@ theorem IsScenarioPartition.groupWeight_eq_sum_fiber [Fintype Γ₁] [DecidableE
 /-- Conditional group recourse objective `(groupWeight w G)⁻¹ * ∑ ω ∈ G, w ω * q ω x`. -/
 noncomputable def groupRecourseObjective (w : Ω → ℝ) (q : Ω → X → ℝ) (G : Finset Ω)
     (x : X) : ℝ := (groupWeight w G)⁻¹ * ∑ ω ∈ G, w ω * q ω x
+
 lemma groupRecourseObjective_def (w : Ω → ℝ) (q : Ω → X → ℝ) (G : Finset Ω) (x : X) :
     groupRecourseObjective w q G x = (groupWeight w G)⁻¹ * ∑ ω ∈ G, w ω * q ω x := rfl
+
 @[simp, grind =] lemma groupRecourseObjective_apply (w : Ω → ℝ) (q : Ω → X → ℝ) (G : Finset Ω)
     (x : X) : groupRecourseObjective w q G x = (groupWeight w G)⁻¹ * ∑ ω ∈ G, w ω * q ω x := rfl
 
@@ -430,20 +464,25 @@ variable {Ω X Γ Γ₁ Γ₂ : Type*}
 /-- Optimal value of the conditional subproblem on scenario group `G : Finset Ω`. -/
 noncomputable def groupSubproblemVal (S : Set X) (w : Ω → ℝ) (q : Ω → X → ℝ)
     (G : Finset Ω) : ℝ := sInf (groupRecourseObjective w q G '' S)
+
 lemma groupSubproblemVal_def (S : Set X) (w : Ω → ℝ) (q : Ω → X → ℝ) (G : Finset Ω) :
     groupSubproblemVal S w q G = sInf (groupRecourseObjective w q G '' S) := rfl
+
 @[simp, grind =] lemma groupSubproblemVal_apply (S : Set X) (w : Ω → ℝ) (q : Ω → X → ℝ)
     (G : Finset Ω) : groupSubproblemVal S w q G = sInf (groupRecourseObjective w q G '' S) := rfl
+
 /-- Any feasible `x ∈ S` upper-bounds `groupSubproblemVal S w q G` when bounded below. -/
 theorem groupSubproblemVal_le {S : Set X} {w : Ω → ℝ} {q : Ω → X → ℝ} {G : Finset Ω} {x : X}
     (hBdd : BddBelow (groupRecourseObjective w q G '' S)) (hx : x ∈ S) :
     groupSubproblemVal S w q G ≤ groupRecourseObjective w q G x := csInf_le hBdd ⟨x, hx, rfl⟩
+
 /-- Any uniform lower bound `m` on `groupRecourseObjective w q G` over nonempty `S` bounds
 `groupSubproblemVal S w q G` below. -/
 theorem le_groupSubproblemVal {S : Set X} {w : Ω → ℝ} {q : Ω → X → ℝ} {G : Finset Ω} {m : ℝ}
     (hNe : S.Nonempty) (hLe : ∀ x ∈ S, m ≤ groupRecourseObjective w q G x) :
     m ≤ groupSubproblemVal S w q G :=
   le_csInf (hNe.image _) (by rintro _ ⟨x, hx, rfl⟩; exact hLe x hx)
+
 /-- If `x ∈ S` minimizes `groupRecourseObjective w q G` on `S`, then `groupSubproblemVal S w q G`
 equals `groupRecourseObjective w q G x`. -/
 theorem groupSubproblemVal_eq_of_isMinOn {S : Set X} {w : Ω → ℝ} {q : Ω → X → ℝ} {G : Finset Ω}
@@ -453,10 +492,12 @@ theorem groupSubproblemVal_eq_of_isMinOn {S : Set X} {w : Ω → ℝ} {q : Ω �
 /-- Scenario-grouping decomposition lower bound associated with partition `G : Γ → Finset Ω`. -/
 noncomputable def partitionLowerBound [Fintype Γ] (S : Set X) (w : Ω → ℝ) (q : Ω → X → ℝ)
     (G : Γ → Finset Ω) : ℝ := ∑ g : Γ, groupWeight w (G g) * groupSubproblemVal S w q (G g)
+
 lemma partitionLowerBound_def [Fintype Γ] (S : Set X) (w : Ω → ℝ) (q : Ω → X → ℝ)
     (G : Γ → Finset Ω) :
     partitionLowerBound S w q G =
       ∑ g : Γ, groupWeight w (G g) * groupSubproblemVal S w q (G g) := rfl
+
 @[simp, grind =] lemma partitionLowerBound_apply [Fintype Γ] (S : Set X) (w : Ω → ℝ)
     (q : Ω → X → ℝ) (G : Γ → Finset Ω) :
     partitionLowerBound S w q G =
@@ -585,8 +626,10 @@ variable {Ω X Γ : Type*}
 /-- Master-evaluation upper bound `sInf (Set.range (fun g ↦ recourseObjective w q (x g)))`. -/
 noncomputable def sgbdUpperBound [Fintype Ω] (w : Ω → ℝ) (q : Ω → X → ℝ) (x : Γ → X) : ℝ :=
   sInf (Set.range (fun g : Γ ↦ recourseObjective w q (x g)))
+
 lemma sgbdUpperBound_def [Fintype Ω] (w : Ω → ℝ) (q : Ω → X → ℝ) (x : Γ → X) :
     sgbdUpperBound w q x = sInf (Set.range (fun g : Γ ↦ recourseObjective w q (x g))) := rfl
+
 @[simp, grind =] lemma sgbdUpperBound_apply [Fintype Ω] (w : Ω → ℝ) (q : Ω → X → ℝ)
     (x : Γ → X) :
     sgbdUpperBound w q x = sInf (Set.range (fun g : Γ ↦ recourseObjective w q (x g))) := rfl
@@ -740,13 +783,17 @@ section IncrementalCentroid
 /-- Incremental centroid update rule `((z : ℝ) + 1)⁻¹ • ((z : ℝ) • r + t)`. -/
 noncomputable def incrementalCentroid {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (z : ℕ) (r t : E) : E := ((z : ℝ) + 1)⁻¹ • ((z : ℝ) • r + t)
+
 lemma incrementalCentroid_def {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (z : ℕ) (r t : E) : incrementalCentroid z r t = ((z : ℝ) + 1)⁻¹ • ((z : ℝ) • r + t) := rfl
+
 @[simp, grind =] lemma incrementalCentroid_apply {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (z : ℕ) (r t : E) : incrementalCentroid z r t = ((z : ℝ) + 1)⁻¹ • ((z : ℝ) • r + t) := rfl
+
 /-- At `z = 0`, `incrementalCentroid 0 r t = t`. -/
 @[grind =] theorem incrementalCentroid_zero {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (r t : E) : incrementalCentroid 0 r t = t := by simp [incrementalCentroid_apply]
+
 /-- Difference form `incrementalCentroid z r t = r + ((z : ℝ) + 1)⁻¹ • (t - r)`. -/
 theorem incrementalCentroid_eq_add_smul_sub {E : Type*} [AddCommGroup E] [Module ℝ E]
     (z : ℕ) (r t : E) : incrementalCentroid z r t = r + ((z : ℝ) + 1)⁻¹ • (t - r) := by
@@ -755,12 +802,14 @@ theorem incrementalCentroid_eq_add_smul_sub {E : Type*} [AddCommGroup E] [Module
   match_scalars
   · field_simp [hNe]; ring
   · field_simp [hNe]
+
 /-- Exact equivalence between `incrementalCentroid` and `TauCeti.finiteMean` after `Fin.snoc`,
 proved from `TauCeti.finiteMean_snoc`. -/
 theorem incrementalCentroid_eq_finiteMean_snoc {E : Type*} [AddCommGroup E] [Module ℝ E]
     {n : ℕ} (z : Fin n → E) (t : E) :
     incrementalCentroid n (TauCeti.finiteMean ℝ z) t = TauCeti.finiteMean ℝ (Fin.snoc z t) := by
   rw [incrementalCentroid_eq_add_smul_sub, TauCeti.finiteMean_snoc]
+
 /-- Iterative centroid recursion starting from `0` computes `TauCeti.finiteMean` on prefixes. -/
 theorem incrementalCentroid_rec_eq_finiteMean {E : Type*} [AddCommGroup E] [Module ℝ E]
     (t : ℕ → E) (n : ℕ) :
@@ -784,21 +833,28 @@ section ConsecutiveBlocks
 
 /-- Ceiling integer-division block count `(m + α - 1) / α` for consecutive blocks of size `≤ α`. -/
 def blockCount (m α : ℕ) : ℕ := (m + α - 1) / α
+
 lemma blockCount_def (m α : ℕ) : blockCount m α = (m + α - 1) / α := rfl
+
 @[simp, grind =] lemma blockCount_apply (m α : ℕ) : blockCount m α = (m + α - 1) / α := rfl
+
 /-- Zero items produce `0` blocks. -/
 @[grind =] theorem blockCount_zero_left (α : ℕ) : blockCount 0 α = 0 := by
   rcases Nat.eq_zero_or_pos α with rfl | hα
   · simp [blockCount_apply]
   · rw [blockCount_apply, zero_add]; exact Nat.div_eq_of_lt (by omega)
+
 /-- Block size `0` produces `0` blocks by truncated natural division. -/
 @[grind =] theorem blockCount_zero_right (m : ℕ) : blockCount m 0 = 0 := by simp [blockCount_apply]
+
 private lemma blockCount_eq_succ_div {m α : ℕ} (hm : 0 < m) (hα : 0 < α) :
     blockCount m α = (m - 1) / α + 1 := by
   rw [blockCount_apply, show m + α - 1 = (m - 1) + α by omega, Nat.add_div_right _ hα]
+
 /-- When `0 < m` and `0 < α`, `0 < blockCount m α`. -/
 theorem blockCount_pos {m α : ℕ} (hm : 0 < m) (hα : 0 < α) : 0 < blockCount m α := by
   rw [blockCount_eq_succ_div hm hα]; exact Nat.succ_pos _
+
 /-- Identification of `blockCount m α` with `Nat.ceil ((m : ℝ) / (α : ℝ))`. -/
 theorem blockCount_eq_natCeil (m α : ℕ) : blockCount m α = ⌈(m : ℝ) / (α : ℝ)⌉₊ := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
@@ -816,6 +872,7 @@ theorem blockCount_eq_natCeil (m α : ℕ) : blockCount m α = ⌈(m : ℝ) / (�
         have hModLt := Nat.mod_lt (m - 1) hα
         have hLt : m - 1 < ((m - 1) / α + 1) * α := by nlinarith
         exact_mod_cast (by omega : m ≤ ((m - 1) / α + 1) * α)
+
 /-- Nested integer-division block-count identity:
 `blockCount (blockCount m α) β = blockCount m (α * β)`. -/
 theorem blockCount_blockCount (m α β : ℕ) :
@@ -833,10 +890,13 @@ theorem blockCount_blockCount (m α β : ℕ) :
 /-- The `g`-th consecutive block `{i : Fin m | i.val / α = g.val}` of size at most `α`. -/
 def consecBlock (m α : ℕ) (g : Fin (blockCount m α)) : Finset (Fin m) :=
   Finset.univ.filter (fun i : Fin m ↦ i.val / α = g.val)
+
 lemma consecBlock_def (m α : ℕ) (g : Fin (blockCount m α)) :
     consecBlock m α g = Finset.univ.filter (fun i : Fin m ↦ i.val / α = g.val) := rfl
+
 @[simp, grind =] lemma mem_consecBlock_iff {m α : ℕ} {g : Fin (blockCount m α)} {i : Fin m} :
     i ∈ consecBlock m α g ↔ i.val / α = g.val := by simp [consecBlock_def]
+
 private lemma consecBlock_bounds {m α : ℕ} (g : Fin (blockCount m α)) :
     0 < m ∧ 0 < α ∧ g.val * α < m := by
   have hg : g.val < blockCount m α := g.isLt
@@ -850,6 +910,7 @@ private lemma consecBlock_bounds {m α : ℕ} (g : Fin (blockCount m α)) :
   have hMul : g.val * α ≤ ((m - 1) / α) * α := Nat.mul_le_mul_right α (by omega)
   have hDiv : ((m - 1) / α) * α ≤ m - 1 := Nat.div_mul_le_self (m - 1) α
   exact ⟨hm, hα, by omega⟩
+
 /-- For any `m : ℕ` and positive `α > 0`, `consecBlock m α` is a scenario partition of `Fin m`. -/
 theorem isScenarioPartition_consecBlock (m : ℕ) {α : ℕ} (hα : 0 < α) :
     IsScenarioPartition (consecBlock m α) := by
@@ -862,6 +923,7 @@ theorem isScenarioPartition_consecBlock (m : ℕ) {α : ℕ} (hα : 0 < α) :
       rw [blockCount_eq_succ_div (Fin.pos i) hα]
       exact Nat.lt_succ_of_le (Nat.div_le_div_right (by omega : i.val ≤ m - 1))
     exact ⟨⟨i.val / α, hDivLt⟩, mem_consecBlock_iff.mpr rfl⟩
+
 /-- Exact cardinality formula `(consecBlock m α g).card = min α (m - g.val * α)`. -/
 theorem card_consecBlock_eq (m α : ℕ) (g : Fin (blockCount m α)) :
     (consecBlock m α g).card = min α (m - g.val * α) := by
@@ -882,9 +944,11 @@ theorem card_consecBlock_eq (m α : ℕ) (g : Fin (blockCount m α)) :
           _ = i.val := Nat.div_add_mod i.val α
       exact ⟨⟨i.val % α, lt_min_iff.mpr ⟨Nat.mod_lt i.val hα, by omega⟩⟩, Fin.ext hDivAdd⟩
   rw [← hImg, Finset.card_image_of_injective _ hfInj, Finset.card_fin]
+
 /-- Every consecutive block has cardinality at most `α`. -/
 theorem card_consecBlock_le (m α : ℕ) (g : Fin (blockCount m α)) :
     (consecBlock m α g).card ≤ α := (card_consecBlock_eq m α g).symm ▸ min_le_left _ _
+
 /-- Every non-terminal consecutive block (`g.val + 1 < blockCount m α`) has exact size `α`. -/
 theorem card_consecBlock_eq_of_lt {m α : ℕ} {g : Fin (blockCount m α)}
     (hg : g.val + 1 < blockCount m α) : (consecBlock m α g).card = α := by
@@ -894,6 +958,7 @@ theorem card_consecBlock_eq_of_lt {m α : ℕ} {g : Fin (blockCount m α)}
   have hDiv : ((m - 1) / α) * α ≤ m - 1 := Nat.div_mul_le_self (m - 1) α
   have hExp : (g.val + 1) * α = g.val * α + α := Nat.succ_mul g.val α
   rw [card_consecBlock_eq, min_eq_left (by omega)]
+
 /-- The final consecutive block `⟨blockCount m α - 1, _⟩` has cardinality
 `m - (blockCount m α - 1) * α`. -/
 theorem card_consecBlock_last {m α : ℕ} (hm : 0 < m) (hα : 0 < α) :
@@ -903,6 +968,7 @@ theorem card_consecBlock_last {m α : ℕ} (hm : 0 < m) (hα : 0 < α) :
   have hMul : (blockCount m α - 1) * α = α * ((m - 1) / α) := by
     rw [blockCount_eq_succ_div hm hα, Nat.add_sub_cancel, Nat.mul_comm]
   exact (card_consecBlock_eq m α _).trans (min_eq_right (by rw [hMul]; omega))
+
 /-- The final consecutive block has full size `α` if and only if `α ∣ m`. -/
 theorem card_consecBlock_last_eq_iff_dvd {m α : ℕ} (hm : 0 < m) (hα : 0 < α) :
     (consecBlock m α ⟨blockCount m α - 1, Nat.sub_lt (blockCount_pos hm hα) Nat.one_pos⟩).card =
@@ -920,6 +986,7 @@ theorem card_consecBlock_last_eq_iff_dvd {m α : ℕ} (hm : 0 < m) (hα : 0 < α
       rw [show m - 1 = (α - 1) + (k - 1) * α by rw [Nat.mul_comm]; omega,
         Nat.add_mul_div_right _ _ hα, Nat.div_eq_of_lt (by omega), zero_add]
     rw [hDivEq, show (k - 1) * α = α * (k - 1) from Nat.mul_comm _ _]; omega
+
 /-- Grouping consecutive `α`-blocks further by `β > 0` yields `consecBlock m (α * β)` refined by
 `consecBlock m α`. -/
 theorem refinesPartition_consecBlock_mul (m α : ℕ) {β : ℕ} (hβ : 0 < β) :

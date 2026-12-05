@@ -531,15 +531,20 @@ theorem not_isConjugate_groupG10_groupG15 :
   exact neg_one_ne_one_units hdet1
 
 private noncomputable def iUnit : ℂˣ := Units.mk0 Complex.I Complex.I_ne_zero
+
 private noncomputable def g4A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) := zaunerMatrix * zaunerConjS⁻¹
+
 private noncomputable def g4B : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) := zaunerConjS⁻¹ * zaunerMatrix
+
 private def g4NegOne : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) := scalarLinearEquiv ℂ (Fin 2 → ℂ) (-1)
+
 private noncomputable def g4Q8 : Subgroup ((Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)) :=
   Subgroup.closure {g4A, g4B}
 
 private lemma zaunerConjS_apply_zero (v : Fin 2 → ℂ) :
     zaunerConjS v 0 = zaunerMatrix (shiftReflection ℂ v) 1 := by
   simp [zaunerConjS_def, mul_apply_eq_comp]
+
 private lemma zaunerConjS_apply_one (v : Fin 2 → ℂ) :
     zaunerConjS v 1 = zaunerMatrix (shiftReflection ℂ v) 0 := by
   simp [zaunerConjS_def, mul_apply_eq_comp]
@@ -569,13 +574,18 @@ private lemma g4B_eq_diag : g4B = diagLinearEquiv ![-iUnit, iUnit] := by
 
 private lemma g4A_apply_zero (v : Fin 2 → ℂ) : g4A v 0 = v 1 := by
   rw [g4A_eq_monomial, monomialLinearEquiv_apply]; simp [Equiv.Perm.inv_def]
+
 private lemma g4A_apply_one (v : Fin 2 → ℂ) : g4A v 1 = -v 0 := by
   rw [g4A_eq_monomial, monomialLinearEquiv_apply]; simp [Equiv.Perm.inv_def]
+
 private lemma g4B_apply_zero (v : Fin 2 → ℂ) : g4B v 0 = -Complex.I * v 0 := by
   rw [g4B_eq_diag, diagLinearEquiv_apply]; simp [iUnit]
+
 private lemma g4B_apply_one (v : Fin 2 → ℂ) : g4B v 1 = Complex.I * v 1 := by
   rw [g4B_eq_diag, diagLinearEquiv_apply]; simp [iUnit]
+
 private lemma g4NegOne_apply (v : Fin 2 → ℂ) : g4NegOne v = (-1 : ℂ) • v := rfl
+
 private lemma g4NegOne_comm (g : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)) : Commute g4NegOne g :=
   commute_scalarLinearEquiv (-1) g
 
@@ -589,6 +599,7 @@ private lemma g4B_sq : g4B ^ 2 = g4NegOne := by
   · simp [mul_apply_eq_comp, g4B_apply_one, g4NegOne_apply]; ring_nf; rw [Complex.I_sq]; ring
 
 private lemma g4NegOne_sq : g4NegOne ^ 2 = 1 := by rw [g4NegOne, ← map_pow]; norm_num
+
 private lemma g4NegOne_ne_one : g4NegOne ≠ 1 := fun h ↦ by
   have h0 := congr_fun (LinearEquiv.congr_fun h ![1, 0]) 0
   simp [g4NegOne_apply] at h0; norm_num at h0
@@ -597,6 +608,7 @@ private lemma g4A_mul_g4B : g4A * g4B = g4NegOne * (g4B * g4A) := by
   refine LinearEquiv.ext fun v ↦ fin2_ext ?_ ?_ <;>
     simp [mul_apply_eq_comp, g4A_apply_zero, g4A_apply_one, g4B_apply_zero, g4B_apply_one,
       g4NegOne_apply]
+
 private lemma g4B_mul_g4A : g4B * g4A = g4NegOne * (g4A * g4B) := by
   rw [g4A_mul_g4B, ← mul_assoc, ← sq, g4NegOne_sq, one_mul]
 
@@ -635,10 +647,13 @@ private lemma zaunerConjS_eq : zaunerConjS = zaunerMatrix * (g4NegOne * g4B) := 
 private lemma orderOf_det_zaunerMatrix : orderOf zaunerMatrix.det = 3 :=
   (orderOf_det_of_isUnitary_of_isReflection isUnitary_zaunerMatrix
     isReflection_zaunerMatrix).trans orderOf_zaunerMatrix
+
 private lemma det_g4A : g4A.det = 1 := by
   rw [g4A_eq_monomial, det_monomialLinearEquiv]; simp [Fin.prod_univ_two]
+
 private lemma det_g4B : g4B.det = 1 := by
   rw [g4B_eq_diag, det_diagLinearEquiv]; apply Units.ext; simp [Fin.prod_univ_two, iUnit]
+
 private lemma det_g4NegOne : g4NegOne.det = 1 := by
   rw [g4NegOne, det_scalarLinearEquiv, Module.finrank_fin_fun]; norm_num
 

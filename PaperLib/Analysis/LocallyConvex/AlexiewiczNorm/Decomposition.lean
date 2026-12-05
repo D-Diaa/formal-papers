@@ -205,17 +205,22 @@ noncomputable def finVecToSpikeTrain {N : ℕ} (t : Fin N → ℝ) (x : Fin N �
 
 theorem finVecToSpikeTrain_def {N : ℕ} (t : Fin N → ℝ) (x : Fin N → ℝ) :
     finVecToSpikeTrain t x = ∑ i, Finsupp.single (t i) (x i) := by rfl
+
 @[simp] theorem finVecToSpikeTrain_zero {N : ℕ} (t : Fin N → ℝ) : finVecToSpikeTrain t 0 = 0 := by
   simp [finVecToSpikeTrain_def]
+
 theorem finVecToSpikeTrain_add {N : ℕ} (t : Fin N → ℝ) (x₁ x₂ : Fin N → ℝ) :
     finVecToSpikeTrain t (x₁ + x₂) = finVecToSpikeTrain t x₁ + finVecToSpikeTrain t x₂ := by
   simp_rw [finVecToSpikeTrain_def, Pi.add_apply, Finsupp.single_add, Finset.sum_add_distrib]
+
 theorem finVecToSpikeTrain_neg {N : ℕ} (t : Fin N → ℝ) (x : Fin N → ℝ) :
     finVecToSpikeTrain t (-x) = -finVecToSpikeTrain t x := by
   simp_rw [finVecToSpikeTrain_def, Pi.neg_apply, Finsupp.single_neg, Finset.sum_neg_distrib]
+
 theorem finVecToSpikeTrain_sub {N : ℕ} (t : Fin N → ℝ) (x₁ x₂ : Fin N → ℝ) :
     finVecToSpikeTrain t (x₁ - x₂) = finVecToSpikeTrain t x₁ - finVecToSpikeTrain t x₂ := by
   rw [sub_eq_add_neg, finVecToSpikeTrain_add, finVecToSpikeTrain_neg, sub_eq_add_neg]
+
 theorem finVecToSpikeTrain_smul {N : ℕ} (t : Fin N → ℝ) (c : ℝ) (x : Fin N → ℝ) :
     finVecToSpikeTrain t (c • x) = c • finVecToSpikeTrain t x := by
   rw [finVecToSpikeTrain_def, finVecToSpikeTrain_def, Finset.smul_sum]
@@ -307,19 +312,25 @@ theorem sum_abs_le_two_mul_sub_one_of_alexiewiczNorm_le_one {M : ℕ} {t : Fin (
 def IsIntValued (η : ℝ →₀ ℝ) : Prop := ∀ t : ℝ, ∃ k : ℤ, η t = k
 
 theorem isIntValued_iff (η : ℝ →₀ ℝ) : IsIntValued η ↔ ∀ t : ℝ, ∃ k : ℤ, η t = k := Iff.rfl
+
 theorem IsIntValued.zero : IsIntValued 0 := fun _ ↦ ⟨0, by simp⟩
+
 theorem IsIntValued.add {η₁ η₂ : ℝ →₀ ℝ} (h₁ : IsIntValued η₁) (h₂ : IsIntValued η₂) :
     IsIntValued (η₁ + η₂) := fun t ↦ by
   obtain ⟨k₁, hk₁⟩ := h₁ t; obtain ⟨k₂, hk₂⟩ := h₂ t
   exact ⟨k₁ + k₂, by rw [Finsupp.add_apply, hk₁, hk₂, Int.cast_add]⟩
+
 theorem IsIntValued.neg {η : ℝ →₀ ℝ} (hη : IsIntValued η) : IsIntValued (-η) := fun t ↦ by
   obtain ⟨k, hk⟩ := hη t; exact ⟨-k, by rw [Finsupp.neg_apply, hk, Int.cast_neg]⟩
+
 theorem IsIntValued.sub {η₁ η₂ : ℝ →₀ ℝ} (h₁ : IsIntValued η₁) (h₂ : IsIntValued η₂) :
     IsIntValued (η₁ - η₂) := by rw [sub_eq_add_neg]; exact h₁.add h₂.neg
+
 theorem IsIntValued.single (t : ℝ) (k : ℤ) : IsIntValued (Finsupp.single t (k : ℝ)) := fun s ↦ by
   by_cases hs : t = s
   · subst hs; exact ⟨k, Finsupp.single_eq_same⟩
   · exact ⟨0, by rw [Finsupp.single_eq_of_ne (Ne.symm hs), Int.cast_zero]⟩
+
 theorem IsIntValued.zsmul {η : ℝ →₀ ℝ} (z : ℤ) (hη : IsIntValued η) :
     IsIntValued (z • η) := fun t ↦ by
   obtain ⟨k, hk⟩ := hη t; exact ⟨z * k, by rw [Finsupp.smul_apply, zsmul_eq_mul, hk, Int.cast_mul]⟩
@@ -359,6 +370,7 @@ theorem unitNormLayer_def (η : ℝ →₀ ℝ) :
     unitNormLayer η = let e := η.support.orderEmbOfFin rfl
       finVecToSpikeTrain e ((bidiagonalMatrix η.support.card).mulVec
         fun i ↦ (Int.sign (Real.truncZero (dampedPartialSum 0 η (e i))) : ℝ)) := by rfl
+
 @[simp] theorem unitNormLayer_zero : unitNormLayer 0 = 0 := by
   rw [unitNormLayer_def]; simp [finVecToSpikeTrain_def]
 
@@ -504,10 +516,13 @@ noncomputable def l2LeakyNorm (α : ℝ≥0∞) (η : ℝ →₀ ℝ) : ℝ :=
 
 theorem l2LeakyNorm_def (α : ℝ≥0∞) (η : ℝ →₀ ℝ) :
     l2LeakyNorm α η = Real.sqrt (∑ t ∈ η.support, (dampedPartialSum α η t) ^ 2) := by rfl
+
 theorem l2LeakyNormOn_def (α : ℝ≥0∞) (S : Finset ℝ) (η : ℝ →₀ ℝ) :
     l2LeakyNormOn α S η = Real.sqrt (∑ t ∈ S, (dampedPartialSum α η t) ^ 2) := by rfl
+
 @[simp, grind =] theorem l2LeakyNorm_zero (α : ℝ≥0∞) : l2LeakyNorm α 0 = 0 := by
   simp [l2LeakyNorm_def]
+
 @[simp, grind =] theorem l2LeakyNorm_single (α : ℝ≥0∞) (t a : ℝ) :
     l2LeakyNorm α (Finsupp.single t a) = |a| := by
   by_cases ha : a = 0
@@ -515,7 +530,9 @@ theorem l2LeakyNormOn_def (α : ℝ≥0∞) (S : Finset ℝ) (η : ℝ →₀ �
   · rw [l2LeakyNorm_def, Finsupp.support_single t ha, Finset.sum_singleton,
       dampedPartialSum_single, ite_eq_left le_rfl, sub_self, dampedKernel_zero, mul_one,
       Real.sqrt_sq_eq_abs]
+
 theorem l2LeakyNorm_nonneg (α : ℝ≥0∞) (η : ℝ →₀ ℝ) : 0 ≤ l2LeakyNorm α η := Real.sqrt_nonneg _
+
 theorem l2LeakyNormOn_nonneg (α : ℝ≥0∞) (S : Finset ℝ) (η : ℝ →₀ ℝ) : 0 ≤ l2LeakyNormOn α S η :=
   Real.sqrt_nonneg _
 
@@ -649,6 +666,7 @@ noncomputable def leakyL2Norm (α : ℝ≥0∞) (η : ℝ →₀ ℝ) : ℝ := R
 theorem leakyInner_def (α : ℝ≥0∞) (η₁ η₂ : ℝ →₀ ℝ) :
     leakyInner α η₁ η₂ =
       ∑ s ∈ η₁.support, ∑ u ∈ η₂.support, η₁ s * η₂ u * dampedKernel α |s - u| := by rfl
+
 theorem leakyL2Norm_def (α : ℝ≥0∞) (η : ℝ →₀ ℝ) :
     leakyL2Norm α η = Real.sqrt (leakyInner α η η) := by rfl
 

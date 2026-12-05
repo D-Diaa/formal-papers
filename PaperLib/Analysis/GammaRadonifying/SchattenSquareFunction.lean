@@ -246,9 +246,11 @@ theorem enorm_eq_gauge {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp
 /-- The Hilbert-space adjoint on Schatten carriers. -/
 def adjoint {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp) : SchattenSpace 𝕜 F E p hp :=
   ⟨ContinuousLinearMap.adjoint A.toContinuousLinearMap, adjoint_mem_schatten A.mem_finiteSubmodule⟩
+
 @[simp, grind =] theorem toContinuousLinearMap_adjoint {p : ℝ} {hp : 1 ≤ p}
     (A : SchattenSpace 𝕜 E F p hp) :
     A.adjoint.toContinuousLinearMap = ContinuousLinearMap.adjoint A.toContinuousLinearMap := (rfl)
+
 @[simp] theorem norm_adjoint {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp) :
     ‖A.adjoint‖ = ‖A‖ := by simp [norm_def]
 
@@ -256,9 +258,11 @@ def adjoint {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp) : Schatte
 def modulus {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp) : SchattenEnd 𝕜 E p hp :=
   ⟨A.toContinuousLinearMap.modulus,
     by simpa [OperatorGauge.mem_finiteSubmodule] using A.gauge_lt_top⟩
+
 @[simp, grind =] theorem toContinuousLinearMap_modulus {p : ℝ} {hp : 1 ≤ p}
     (A : SchattenSpace 𝕜 E F p hp) :
     A.modulus.toContinuousLinearMap = A.toContinuousLinearMap.modulus := (rfl)
+
 @[simp] theorem norm_modulus {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp) :
     ‖A.modulus‖ = ‖A‖ := by simp [norm_def]
 
@@ -266,9 +270,11 @@ def modulus {p : ℝ} {hp : 1 ≤ p} (A : SchattenSpace 𝕜 E F p hp) : Schatte
 def ofLe {p q : ℝ} {hp : 1 ≤ p} (hq : 1 ≤ q) (hpq : p ≤ q) (A : SchattenSpace 𝕜 E F p hp) :
     SchattenSpace 𝕜 E F q hq :=
   ⟨A.toContinuousLinearMap, finiteSubmodule_schatten_le_of_le E F hp hq hpq A.mem_finiteSubmodule⟩
+
 @[simp, grind =] theorem toContinuousLinearMap_ofLe {p q : ℝ} {hp : 1 ≤ p} (hq : 1 ≤ q)
     (hpq : p ≤ q) (A : SchattenSpace 𝕜 E F p hp) :
     (A.ofLe hq hpq).toContinuousLinearMap = A.toContinuousLinearMap := (rfl)
+
 theorem norm_le_of_le {p q : ℝ} {hp : 1 ≤ p} (hq : 1 ≤ q) (hpq : p ≤ q)
     (A : SchattenSpace 𝕜 E F p hp) : ‖A.ofLe hq hpq‖ ≤ ‖A‖ := by
   rw [norm_def, norm_def]; exact ENNReal.toReal_mono (gauge_lt_top_of_mem A.mem_finiteSubmodule).ne
@@ -279,8 +285,10 @@ def rankOne (p : ℝ) (hp : 1 ≤ p) (h : E) (v : F) : SchattenSpace 𝕜 E F p 
   ⟨(innerSL 𝕜 h).smulRight v, by
     rw [OperatorGauge.mem_finiteSubmodule, operatorGauge_apply, gauge_schatten_smulRight]
     exact ENNReal.mul_lt_top eNorm_lt_top eNorm_lt_top⟩
+
 @[simp, grind =] theorem toContinuousLinearMap_rankOne (p : ℝ) (hp : 1 ≤ p) (h : E) (v : F) :
     (rankOne p hp h v).toContinuousLinearMap = (innerSL 𝕜 h).smulRight v := (rfl)
+
 @[simp] theorem norm_rankOne (p : ℝ) (hp : 1 ≤ p) (h : E) (v : F) :
     ‖rankOne (𝕜 := 𝕜) p hp h v‖ = ‖h‖ * ‖v‖ := by
   rw [norm_def, toContinuousLinearMap_rankOne, gauge_schatten_smulRight, ENNReal.toReal_mul,
@@ -382,14 +390,17 @@ def schattenSpaceOfMatrix (p : ℝ) (hp : 1 ≤ p) :
     exact ENNReal.ofReal_lt_top⟩
   map_add' A B := by ext x; simp [map_add]
   map_smul' c A := by ext x; simp [map_smul]
+
 @[simp, grind =] theorem toContinuousLinearMap_schattenSpaceOfMatrix (p : ℝ) (hp : 1 ≤ p)
     (A : Matrix m n 𝕜) :
     (schattenSpaceOfMatrix p hp A).toContinuousLinearMap =
       A.toEuclideanLin.toContinuousLinearMap := (rfl)
+
 theorem norm_schattenSpaceOfMatrix (p : ℝ) (hp : 1 ≤ p) (A : Matrix m n 𝕜) :
     ‖schattenSpaceOfMatrix p hp A‖ = Matrix.schattenNorm p A := by
   rw [SchattenSpace.norm_def, toContinuousLinearMap_schattenSpaceOfMatrix,
     schatten_gauge_toEuclideanLin, ENNReal.toReal_ofReal (Matrix.schattenNorm_nonneg p A)]
+
 theorem norm_schattenSpaceOfMatrix_eq_tauCeti_schatten {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (A : Matrix m n 𝕜) :
     ‖schattenSpaceOfMatrix p.toReal
@@ -506,6 +517,7 @@ variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 omit [CompleteSpace H] in
 private lemma clm_sum_comp {ι : Type*} (s : Finset ι) (f : ι → H →L[ℂ] H) (g : H →L[ℂ] H) :
     (∑ i ∈ s, f i).comp g = ∑ i ∈ s, (f i).comp g := by ext x; simp
+
 omit [CompleteSpace H] in
 private lemma clm_comp_sum {ι : Type*} (s : Finset ι) (g : H →L[ℂ] H) (f : ι → H →L[ℂ] H) :
     g.comp (∑ i ∈ s, f i) = ∑ i ∈ s, g.comp (f i) := by ext x; simp
@@ -790,24 +802,30 @@ variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 /-- The discrete **column square function** `C_A = (∑ i, (A i)† ∘L A i)^{1/2}`. -/
 def colSquare {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) : H →L[ℂ] H :=
   CFC.sqrt (∑ i, (adjoint (A i)).comp (A i))
+
 theorem colSquare_def {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) :
     colSquare A = CFC.sqrt (∑ i, (adjoint (A i)).comp (A i)) := (rfl)
 
 /-- The discrete **row square function** `R_A = (∑ i, A i ∘L (A i)†)^{1/2}`. -/
 def rowSquare {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) : H →L[ℂ] H :=
   CFC.sqrt (∑ i, (A i).comp (adjoint (A i)))
+
 theorem rowSquare_def {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) :
     rowSquare A = CFC.sqrt (∑ i, (A i).comp (adjoint (A i))) := (rfl)
 
 theorem rowSquare_eq_colSquare_adjoint {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) :
     rowSquare A = colSquare (fun i ↦ adjoint (A i)) := by simp [rowSquare_def, colSquare_def]
+
 theorem colSquare_nonneg {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) : 0 ≤ colSquare A :=
   CFC.sqrt_nonneg _
+
 theorem rowSquare_nonneg {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) : 0 ≤ rowSquare A :=
   CFC.sqrt_nonneg _
+
 @[simp] theorem adjoint_colSquare {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) :
     adjoint (colSquare A) = colSquare A :=
   (nonneg_iff_isPositive.1 (colSquare_nonneg A)).isSelfAdjoint.adjoint_eq
+
 @[simp] theorem adjoint_rowSquare {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) :
     adjoint (rowSquare A) = rowSquare A := by rw [rowSquare_eq_colSquare_adjoint, adjoint_colSquare]
 
@@ -816,6 +834,7 @@ theorem colSquare_comp_colSquare {ι : Type*} [Fintype ι] (A : ι → H →L[�
     (colSquare A).comp (colSquare A) = ∑ i, (adjoint (A i)).comp (A i) :=
   CFC.sqrt_mul_sqrt_self _ (Finset.sum_nonneg fun _ _ ↦
     nonneg_iff_isPositive.2 (ContinuousLinearMap.isPositive_adjoint_comp_self _))
+
 /-- Squaring `rowSquare A` recovers `∑ i, A i ∘L (A i)†`. -/
 theorem rowSquare_comp_rowSquare {ι : Type*} [Fintype ι] (A : ι → H →L[ℂ] H) :
     (rowSquare A).comp (rowSquare A) = ∑ i, (A i).comp (adjoint (A i)) := by
@@ -869,9 +888,11 @@ def colGram (A : SchattenEnd ℂ H 4 (by norm_num)) : SchattenEnd ℂ H 2 one_le
   ⟨(adjoint A.toContinuousLinearMap).comp A.toContinuousLinearMap,
     (mem_schatten_two_iff_isHilbertSchmidt _).2
       ((mem_schatten_four_iff_adjoint_comp_self_hs _).1 A.mem_finiteSubmodule)⟩
+
 @[simp, grind =] theorem toContinuousLinearMap_colGram (A : SchattenEnd ℂ H 4 (by norm_num)) :
     (colGram A).toContinuousLinearMap =
       (adjoint A.toContinuousLinearMap).comp A.toContinuousLinearMap := (rfl)
+
 @[simp] theorem norm_colGram (A : SchattenEnd ℂ H 4 (by norm_num)) : ‖colGram A‖ = ‖A‖ ^ 2 := by
   rw [SchattenSpace.norm_two_eq_hilbertSchmidtNorm, toContinuousLinearMap_colGram,
     ← norm_schatten_four_sq_eq_hilbertSchmidtNorm_adjoint_comp_self, SchattenSpace.norm_def]
@@ -879,21 +900,25 @@ def colGram (A : SchattenEnd ℂ H 4 (by norm_num)) : SchattenEnd ℂ H 2 one_le
 /-- The row Gram map `A ↦ A ∘L A†` from `S^4(H)` to `S^2(H)`. -/
 def rowGram (A : SchattenEnd ℂ H 4 (by norm_num)) : SchattenEnd ℂ H 2 one_le_two :=
   colGram A.adjoint
+
 @[simp, grind =] theorem toContinuousLinearMap_rowGram (A : SchattenEnd ℂ H 4 (by norm_num)) :
     (rowGram A).toContinuousLinearMap =
       A.toContinuousLinearMap.comp (adjoint A.toContinuousLinearMap) := by rw [rowGram]; simp
+
 @[simp] theorem norm_rowGram (A : SchattenEnd ℂ H 4 (by norm_num)) : ‖rowGram A‖ = ‖A‖ ^ 2 := by
   rw [rowGram]; simp
 
 /-- The integral **column square function** `C_G = (∫ G(ξ)† G(ξ) dμ(ξ))^{1/2}`. -/
 def integralColSquare {α : Type*} [MeasurableSpace α] (G : α → H →L[ℂ] H) (μ : Measure α) :
     H →L[ℂ] H := CFC.sqrt (∫ ξ, (adjoint (G ξ)).comp (G ξ) ∂μ)
+
 theorem integralColSquare_def {α : Type*} [MeasurableSpace α] (G : α → H →L[ℂ] H) (μ : Measure α) :
     integralColSquare G μ = CFC.sqrt (∫ ξ, (adjoint (G ξ)).comp (G ξ) ∂μ) := (rfl)
 
 /-- The integral **row square function** `R_G = (∫ G(ξ) G(ξ)† dμ(ξ))^{1/2}`. -/
 def integralRowSquare {α : Type*} [MeasurableSpace α] (G : α → H →L[ℂ] H) (μ : Measure α) :
     H →L[ℂ] H := CFC.sqrt (∫ ξ, (G ξ).comp (adjoint (G ξ)) ∂μ)
+
 theorem integralRowSquare_def {α : Type*} [MeasurableSpace α] (G : α → H →L[ℂ] H) (μ : Measure α) :
     integralRowSquare G μ = CFC.sqrt (∫ ξ, (G ξ).comp (adjoint (G ξ)) ∂μ) := (rfl)
 
@@ -901,8 +926,10 @@ theorem integralRowSquare_eq_integralColSquare_adjoint {α : Type*} [MeasurableS
     (G : α → H →L[ℂ] H) (μ : Measure α) :
     integralRowSquare G μ = integralColSquare (fun ξ ↦ adjoint (G ξ)) μ := by
   simp [integralRowSquare_def, integralColSquare_def]
+
 theorem integralColSquare_nonneg {α : Type*} [MeasurableSpace α] (G : α → H →L[ℂ] H)
     (μ : Measure α) : 0 ≤ integralColSquare G μ := CFC.sqrt_nonneg _
+
 theorem integralRowSquare_nonneg {α : Type*} [MeasurableSpace α] (G : α → H →L[ℂ] H)
     (μ : Measure α) : 0 ≤ integralRowSquare G μ := CFC.sqrt_nonneg _
 

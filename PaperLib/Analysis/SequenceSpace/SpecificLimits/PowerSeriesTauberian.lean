@@ -372,7 +372,9 @@ namespace PaperLib.Real
 open Filter
 
 private noncomputable def karamataKernel (x : ℝ) : ℝ := if exp (-1) ≤ x then x⁻¹ else 0
+
 private noncomputable def clampedInv (x : ℝ) : ℝ := (max x (exp (-1)))⁻¹
+
 private noncomputable def karamataRamp (b w x : ℝ) : ℝ := max 0 (min 1 ((x - b) / w))
 
 private lemma continuous_clampedInv : Continuous clampedInv :=

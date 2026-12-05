@@ -88,12 +88,15 @@ theorem toAffineSubspace_injective (n q : ℕ) :
       (EuclideanGeometry.AffineGrassmannian.toAffineSubspace :
         AffineGrassmannian n q → AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))) :=
   fun _ _ ↦ EuclideanGeometry.AffineGrassmannian.ext
+
 /-- Coercion of `E : AffineGrassmannian n q` to a subtype is nonempty. -/
 scoped instance instNonemptyElem (E : AffineGrassmannian n q) : Nonempty E := E.nonempty.to_subtype
+
 /-- Every $E \in A(n, q)$ satisfies $q \le n$. -/
 theorem le_dim (E : AffineGrassmannian n q) : q ≤ n := by
   have h := Submodule.finrank_le E.toAffineSubspace.direction
   rwa [E.finrank_direction, finrank_euclideanSpace_fin] at h
+
 /-- Every affine subspace $E \in A(n, q)$ is closed in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isClosed_coe (E : AffineGrassmannian n q) :
     IsClosed (E : Set (EuclideanSpace ℝ (Fin n))) :=
@@ -103,18 +106,22 @@ theorem isClosed_coe (E : AffineGrassmannian n q) :
 /-- Direction linear subspace $\mathrm{lin}(E) \in G(n, q)$ of $E \in A(n, q)$. -/
 def directionGrassmannian (E : AffineGrassmannian n q) : Grassmannian n q :=
   ⟨E.toAffineSubspace.direction, E.finrank_direction⟩
+
 /-- Definitional unfolding of `AffineGrassmannian.directionGrassmannian`. -/
 theorem directionGrassmannian_def (E : AffineGrassmannian n q) :
     E.directionGrassmannian = ⟨E.toAffineSubspace.direction, E.finrank_direction⟩ := rfl.symm
+
 @[simp, grind =] theorem toSubmodule_directionGrassmannian (E : AffineGrassmannian n q) :
     E.directionGrassmannian.toSubmodule = E.toAffineSubspace.direction := rfl.symm
 
 /-- Canonical orthogonal basepoint $x_E \in E \cap \mathrm{lin}(E)^\perp$. -/
 def orthBasepoint (E : AffineGrassmannian n q) : EuclideanSpace ℝ (Fin n) :=
   E.toAffineSubspace.directionᗮ.starProjection E.nonempty.some
+
 /-- Definitional unfolding of `AffineGrassmannian.orthBasepoint`. -/
 theorem orthBasepoint_def (E : AffineGrassmannian n q) :
     E.orthBasepoint = E.toAffineSubspace.directionᗮ.starProjection E.nonempty.some := rfl.symm
+
 /-- Independence of representative: for $x \in E$, `E.orthBasepoint` equals
 `E.toAffineSubspace.directionᗮ.starProjection x`. -/
 theorem orthBasepoint_eq_starProjection_of_mem {E : AffineGrassmannian n q}
@@ -123,6 +130,7 @@ theorem orthBasepoint_eq_starProjection_of_mem {E : AffineGrassmannian n q}
   rw [orthBasepoint_def, ← sub_eq_zero, ← map_sub]
   exact starProjection_orth_eq_zero_of_mem
     (AffineSubspace.vsub_mem_direction E.nonempty.some_mem hx)
+
 /-- The canonical orthogonal basepoint $x_E$ belongs to $E$. -/
 theorem orthBasepoint_mem (E : AffineGrassmannian n q) : E.orthBasepoint ∈ E := by
   let x₀ := E.nonempty.some
@@ -132,10 +140,12 @@ theorem orthBasepoint_mem (E : AffineGrassmannian n q) : E.orthBasepoint ∈ E :
   rw [vadd_eq_add, neg_add_eq_sub, ← ContinuousLinearMap.orthCompl_apply,
     ContinuousLinearMap.starProjection_orthCompl] at hmem
   exact orthBasepoint_def E ▸ hmem
+
 /-- The canonical orthogonal basepoint $x_E$ lies in `E.toAffineSubspace.directionᗮ`. -/
 theorem orthBasepoint_mem_orthogonal (E : AffineGrassmannian n q) :
     E.orthBasepoint ∈ E.toAffineSubspace.directionᗮ :=
   orthBasepoint_def E ▸ starProjection_apply_mem E.toAffineSubspace.directionᗮ E.nonempty.some
+
 /-- Uniqueness characterization of `E.orthBasepoint` in $E \cap \mathrm{lin}(E)^\perp$. -/
 theorem eq_orthBasepoint_iff {E : AffineGrassmannian n q} {z : EuclideanSpace ℝ (Fin n)} :
     z = E.orthBasepoint ↔ z ∈ E ∧ z ∈ E.toAffineSubspace.directionᗮ := by
@@ -148,26 +158,32 @@ def mkOfPoint (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) : AffineGr
   toAffineSubspace := AffineSubspace.mk' x L.toSubmodule
   nonempty := ⟨x, AffineSubspace.self_mem_mk' x L.toSubmodule⟩
   finrank_direction := by rw [AffineSubspace.direction_mk']; exact L.finrank_eq
+
 /-- Definitional unfolding of `AffineGrassmannian.mkOfPoint`. -/
 theorem mkOfPoint_def (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     (mkOfPoint L x).toAffineSubspace = AffineSubspace.mk' x L.toSubmodule := rfl.symm
+
 @[simp, grind =] theorem directionGrassmannian_mkOfPoint (L : Grassmannian n q)
     (x : EuclideanSpace ℝ (Fin n)) : (mkOfPoint L x).directionGrassmannian = L :=
   Grassmannian.ext (by rw [toSubmodule_directionGrassmannian, mkOfPoint_def,
     AffineSubspace.direction_mk'])
+
 @[simp, grind =] theorem mem_mkOfPoint_iff {L : Grassmannian n q}
     {x y : EuclideanSpace ℝ (Fin n)} : y ∈ mkOfPoint L x ↔ y - x ∈ L := by
   rw [← EuclideanGeometry.AffineGrassmannian.mem_toAffineSubspace, mkOfPoint_def,
     AffineSubspace.mem_mk', vsub_eq_sub, Grassmannian.mem_toSubmodule]
+
 /-- Every point $x$ belongs to `mkOfPoint L x`. -/
 theorem self_mem_mkOfPoint (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ mkOfPoint L x := by
   rw [mem_mkOfPoint_iff, sub_self, ← Grassmannian.mem_toSubmodule]; exact L.toSubmodule.zero_mem
+
 @[simp, grind =] theorem orthBasepoint_mkOfPoint (L : Grassmannian n q)
     (x : EuclideanSpace ℝ (Fin n)) :
     (mkOfPoint L x).orthBasepoint = L.toSubmoduleᗮ.starProjection x := by
   rw [orthBasepoint_eq_starProjection_of_mem (self_mem_mkOfPoint L x), mkOfPoint_def,
     AffineSubspace.direction_mk']
+
 @[simp] theorem mkOfPoint_directionGrassmannian_orthBasepoint (E : AffineGrassmannian n q) :
     mkOfPoint E.directionGrassmannian E.orthBasepoint = E :=
   SetLike.ext fun y ↦ by
@@ -176,6 +192,7 @@ theorem self_mem_mkOfPoint (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n
     have h := AffineSubspace.vadd_mem_of_mem_direction hy E.orthBasepoint_mem
     rwa [vadd_eq_add, sub_add_cancel,
       EuclideanGeometry.AffineGrassmannian.mem_toAffineSubspace] at h
+
 @[simp] theorem mkOfPoint_eq_iff {L₁ L₂ : Grassmannian n q}
     {x₁ x₂ : EuclideanSpace ℝ (Fin n)} :
     mkOfPoint L₁ x₁ = mkOfPoint L₂ x₂ ↔
@@ -191,6 +208,7 @@ theorem self_mem_mkOfPoint (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n
     simp only [mem_mkOfPoint_iff, ← Grassmannian.mem_toSubmodule]
     exact ⟨fun hy ↦ by simpa only [sub_add_sub_cancel] using L₁.toSubmodule.add_mem hy hsub,
       fun hy ↦ by simpa only [sub_sub_sub_cancel_right] using L₁.toSubmodule.sub_mem hy hsub⟩
+
 /-- `AffineGrassmannian n q` is nonempty if and only if `q ≤ n`. -/
 @[simp] theorem nonempty_iff : Nonempty (AffineGrassmannian n q) ↔ q ≤ n :=
   ⟨fun ⟨E⟩ ↦ E.le_dim, fun hq ↦ ⟨mkOfPoint (Grassmannian.stdCoord n q hq) 0⟩⟩
@@ -242,6 +260,7 @@ theorem directionGrassmannian_prod_orthBasepoint_injective :
             le_add_of_nonneg_right (norm_nonneg _)
         _ = dist E₁ E₂ := (EuclideanGeometry.AffineGrassmannian.dist_eq E₁ E₂).symm
   exact hlip.continuous
+
 /-- Continuity of `orthBasepoint`. -/
 @[continuity, fun_prop] theorem continuous_orthBasepoint :
     Continuous (orthBasepoint : AffineGrassmannian n q → EuclideanSpace ℝ (Fin n)) :=
@@ -327,6 +346,7 @@ theorem isClosedEmbedding_directionGrassmannian_prod_orthBasepoint :
 /-- Canonical Borel measurable space on `AffineGrassmannian n q`. -/
 scoped instance instMeasurableSpace : MeasurableSpace (AffineGrassmannian n q) :=
   borel (AffineGrassmannian n q)
+
 /-- `AffineGrassmannian n q` is a `BorelSpace`. -/
 scoped instance instBorelSpace : BorelSpace (AffineGrassmannian n q) := ⟨rfl⟩
 
@@ -334,20 +354,24 @@ scoped instance instBorelSpace : BorelSpace (AffineGrassmannian n q) := ⟨rfl�
 @[fun_prop] theorem measurable_directionGrassmannian :
     Measurable (directionGrassmannian : AffineGrassmannian n q → Grassmannian n q) :=
   (continuous_directionGrassmannian n q).measurable
+
 /-- Borel measurability of `orthBasepoint`. -/
 @[fun_prop] theorem measurable_orthBasepoint :
     Measurable (orthBasepoint : AffineGrassmannian n q → EuclideanSpace ℝ (Fin n)) :=
   (continuous_orthBasepoint n q).measurable
+
 /-- Joint Borel measurability of `(L, x) ↦ mkOfPoint L x`. -/
 @[fun_prop] theorem measurable_mkOfPoint :
     Measurable fun p : Grassmannian n q × EuclideanSpace ℝ (Fin n) ↦ mkOfPoint p.1 p.2 :=
   (continuous_mkOfPoint n q).measurable
+
 /-- Continuity of origin distance `E ↦ Metric.infDist 0 (E : Set _)`. -/
 @[continuity, fun_prop] theorem continuous_infDist_zero :
     Continuous fun E : AffineGrassmannian n q ↦
       Metric.infDist (0 : EuclideanSpace ℝ (Fin n)) (E : Set (EuclideanSpace ℝ (Fin n))) :=
   (continuous_norm.comp (continuous_orthBasepoint n q)).congr
     fun E ↦ (infDist_zero_eq_norm_orthBasepoint E).symm
+
 /-- Borel measurability of origin distance `E ↦ Metric.infDist 0 (E : Set _)`. -/
 @[fun_prop] theorem measurable_infDist_zero :
     Measurable fun E : AffineGrassmannian n q ↦
@@ -449,23 +473,27 @@ private lemma coe_mapLinearIsometryEquiv_eq_base
       U '' (E : Set (EuclideanSpace ℝ (Fin n))) := by
   rw [coe_mapLinearIsometryEquiv_eq_base]
   exact AffineSubspace.coe_map U.toLinearMap.toAffineMap E.toAffineSubspace
+
 @[simp, grind =] theorem mem_mapLinearIsometryEquiv_iff
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (E : AffineGrassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ mapLinearIsometryEquiv U E ↔ U.symm x ∈ E := by
   rw [← SetLike.mem_coe, coe_mapLinearIsometryEquiv]
   exact ⟨by rintro ⟨y, hy, rfl⟩; simpa using hy, fun hx ↦ ⟨U.symm x, hx, U.apply_symm_apply x⟩⟩
+
 @[simp, grind =] theorem directionGrassmannian_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (E : AffineGrassmannian n q) :
     (mapLinearIsometryEquiv U E).directionGrassmannian =
       Grassmannian.mapLinearIsometryEquiv U E.directionGrassmannian := by
   rw [coe_mapLinearIsometryEquiv_eq_base]; exact directionGrassmannian_mapLinearIsometryBase U E
+
 @[simp, grind =] theorem orthBasepoint_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (E : AffineGrassmannian n q) :
     (mapLinearIsometryEquiv U E).orthBasepoint = U E.orthBasepoint := by
   rw [coe_mapLinearIsometryEquiv_eq_base]; exact orthBasepoint_mapLinearIsometryBase U E
+
 @[simp, grind =] theorem mapLinearIsometryEquiv_mkOfPoint
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
@@ -480,6 +508,7 @@ private lemma coe_mapLinearIsometryEquiv_eq_base
     rintro ⟨w, hw, hw_eq⟩
     have h : U.symm y - x = w := by simpa [map_sub] using congrArg U.symm hw_eq.symm
     rwa [h]
+
 @[simp, grind =] theorem mapLinearIsometryEquiv_symm
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)) :
     (mapLinearIsometryEquiv (q := q) U).symm = mapLinearIsometryEquiv U.symm := rfl.symm
@@ -488,31 +517,38 @@ private lemma coe_mapLinearIsometryEquiv_eq_base
 def orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ) (E : AffineGrassmannian n q) :
     AffineGrassmannian n q :=
   mapLinearIsometryEquiv (MeasureTheory.orthToLinearIsometryEquiv Q) E
+
 /-- Definitional unfolding of `AffineGrassmannian.orthAct`. -/
 theorem orthAct_def (Q : Matrix.orthogonalGroup (Fin n) ℝ) (E : AffineGrassmannian n q) :
     orthAct Q E = mapLinearIsometryEquiv (MeasureTheory.orthToLinearIsometryEquiv Q) E := rfl.symm
+
 @[simp, grind =] theorem coe_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
     (orthAct Q E : Set (EuclideanSpace ℝ (Fin n))) =
       MeasureTheory.orthToLinearIsometryEquiv Q '' (E : Set (EuclideanSpace ℝ (Fin n))) :=
   orthAct_def Q E ▸ coe_mapLinearIsometryEquiv _ E
+
 @[simp, grind =] theorem mem_orthAct_iff (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ orthAct Q E ↔ (MeasureTheory.orthToLinearIsometryEquiv Q).symm x ∈ E :=
   orthAct_def Q E ▸ mem_mapLinearIsometryEquiv_iff _ E x
+
 @[simp, grind =] theorem directionGrassmannian_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
     (orthAct Q E).directionGrassmannian = Grassmannian.orthAct Q E.directionGrassmannian :=
   orthAct_def Q E ▸ directionGrassmannian_mapLinearIsometryEquiv _ E
+
 @[simp, grind =] theorem orthBasepoint_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
     (orthAct Q E).orthBasepoint = MeasureTheory.orthToLinearIsometryEquiv Q E.orthBasepoint :=
   orthAct_def Q E ▸ orthBasepoint_mapLinearIsometryEquiv _ E
+
 @[simp, grind =] theorem orthAct_mkOfPoint (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     orthAct Q (mkOfPoint L x) =
       mkOfPoint (Grassmannian.orthAct Q L) (MeasureTheory.orthToLinearIsometryEquiv Q x) :=
   orthAct_def Q _ ▸ mapLinearIsometryEquiv_mkOfPoint _ L x
+
 /-- Orthogonal transformations preserve distance from the origin. -/
 theorem infDist_zero_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
@@ -521,16 +557,20 @@ theorem infDist_zero_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
       Metric.infDist (0 : EuclideanSpace ℝ (Fin n)) (E : Set (EuclideanSpace ℝ (Fin n))) := by
   rw [infDist_zero_eq_norm_orthBasepoint, orthBasepoint_orthAct, LinearIsometryEquiv.norm_map,
     infDist_zero_eq_norm_orthBasepoint]
+
 @[simp, grind =] theorem orthAct_one (E : AffineGrassmannian n q) :
     orthAct (1 : Matrix.orthogonalGroup (Fin n) ℝ) E = E :=
   directionGrassmannian_prod_orthBasepoint_injective n q (by ext <;> simp)
+
 @[simp, grind =] theorem orthAct_mul (Q₁ Q₂ : Matrix.orthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) : orthAct (Q₁ * Q₂) E = orthAct Q₁ (orthAct Q₂ E) :=
   directionGrassmannian_prod_orthBasepoint_injective n q (by ext <;> simp)
+
 /-- `MulAction` of `Matrix.orthogonalGroup (Fin n) ℝ` on `AffineGrassmannian n q`. -/
 scoped instance instMulActionOrthogonalGroup (n q : ℕ) :
     MulAction (Matrix.orthogonalGroup (Fin n) ℝ) (AffineGrassmannian n q) :=
   { smul := orthAct, one_smul := orthAct_one, mul_smul := orthAct_mul }
+
 /-- Joint continuity of `(Q, E) ↦ orthAct Q E`. -/
 @[continuity, fun_prop] theorem continuous_orthAct (n q : ℕ) :
     Continuous fun p : Matrix.orthogonalGroup (Fin n) ℝ × AffineGrassmannian n q ↦
@@ -544,6 +584,7 @@ scoped instance instMulActionOrthogonalGroup (n q : ℕ) :
       (MeasureTheory.orthToLinearIsometryEquiv p.1 p.2.orthBasepoint) = orthAct p.1 p.2
     rw [← directionGrassmannian_orthAct, ← orthBasepoint_orthAct,
       mkOfPoint_directionGrassmannian_orthBasepoint]
+
 /-- Joint Borel measurability of `(Q, E) ↦ orthAct Q E`. -/
 @[fun_prop] theorem measurable_orthAct (n q : ℕ) :
     Measurable fun p : Matrix.orthogonalGroup (Fin n) ℝ × AffineGrassmannian n q ↦
@@ -555,28 +596,34 @@ scoped instance instMulActionOrthogonalGroup (n q : ℕ) :
 def rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (E : AffineGrassmannian n q) :
     AffineGrassmannian n q :=
   orthAct (MeasureTheory.specialOrthogonalToOrthogonal n g) E
+
 /-- Definitional unfolding of `AffineGrassmannian.rotAct`. -/
 theorem rotAct_def (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (E : AffineGrassmannian n q) :
     rotAct g E = orthAct (MeasureTheory.specialOrthogonalToOrthogonal n g) E := rfl.symm
+
 @[simp, grind =] theorem coe_rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
     (rotAct g E : Set (EuclideanSpace ℝ (Fin n))) =
       MeasureTheory.specialOrthogonalToLinearIsometryEquiv g ''
         (E : Set (EuclideanSpace ℝ (Fin n))) := by
   rw [rotAct_def, coe_orthAct, MeasureTheory.specialOrthogonalToLinearIsometryEquiv_def]
+
 @[simp, grind =] theorem mem_rotAct_iff (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ rotAct g E ↔ (MeasureTheory.specialOrthogonalToLinearIsometryEquiv g).symm x ∈ E := by
   rw [rotAct_def, mem_orthAct_iff, MeasureTheory.specialOrthogonalToLinearIsometryEquiv_def]
+
 @[simp, grind =] theorem directionGrassmannian_rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
     (rotAct g E).directionGrassmannian = Grassmannian.rotAct g E.directionGrassmannian := by
   rw [rotAct_def, directionGrassmannian_orthAct, Grassmannian.rotAct_def]
+
 @[simp, grind =] theorem orthBasepoint_rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
     (rotAct g E).orthBasepoint =
       MeasureTheory.specialOrthogonalToLinearIsometryEquiv g E.orthBasepoint := by
   rw [rotAct_def, orthBasepoint_orthAct, MeasureTheory.specialOrthogonalToLinearIsometryEquiv_def]
+
 @[simp, grind =] theorem rotAct_mkOfPoint (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     rotAct g (mkOfPoint L x) =
@@ -584,6 +631,7 @@ theorem rotAct_def (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (E : AffineGr
         (MeasureTheory.specialOrthogonalToLinearIsometryEquiv g x) := by
   rw [rotAct_def, orthAct_mkOfPoint, Grassmannian.rotAct_def,
     MeasureTheory.specialOrthogonalToLinearIsometryEquiv_def]
+
 /-- Rotations preserve distance from the origin. -/
 theorem infDist_zero_rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) :
@@ -591,16 +639,20 @@ theorem infDist_zero_rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
         (rotAct g E : Set (EuclideanSpace ℝ (Fin n))) =
       Metric.infDist (0 : EuclideanSpace ℝ (Fin n)) (E : Set (EuclideanSpace ℝ (Fin n))) := by
   rw [rotAct_def, infDist_zero_orthAct]
+
 @[simp, grind =] theorem rotAct_one (E : AffineGrassmannian n q) :
     rotAct (1 : Matrix.specialOrthogonalGroup (Fin n) ℝ) E = E := by
   rw [rotAct_def, map_one, orthAct_one]
+
 @[simp, grind =] theorem rotAct_mul (g₁ g₂ : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (E : AffineGrassmannian n q) : rotAct (g₁ * g₂) E = rotAct g₁ (rotAct g₂ E) := by
   rw [rotAct_def, rotAct_def, rotAct_def, map_mul, orthAct_mul]
+
 /-- `MulAction` of `Matrix.specialOrthogonalGroup (Fin n) ℝ` on `AffineGrassmannian n q`. -/
 scoped instance instMulActionSpecialOrthogonalGroup (n q : ℕ) :
     MulAction (Matrix.specialOrthogonalGroup (Fin n) ℝ) (AffineGrassmannian n q) :=
   { smul := rotAct, one_smul := rotAct_one, mul_smul := rotAct_mul }
+
 /-- Joint continuity of `(g, E) ↦ rotAct g E`. -/
 @[continuity, fun_prop] theorem continuous_rotAct (n q : ℕ) :
     Continuous fun p : Matrix.specialOrthogonalGroup (Fin n) ℝ × AffineGrassmannian n q ↦
@@ -608,6 +660,7 @@ scoped instance instMulActionSpecialOrthogonalGroup (n q : ℕ) :
   ((continuous_orthAct n q).comp
     (((MeasureTheory.continuous_specialOrthogonalToOrthogonal n).comp continuous_fst).prodMk
       continuous_snd)).congr fun p ↦ (rotAct_def p.1 p.2).symm
+
 /-- Joint Borel measurability of `(g, E) ↦ rotAct g E`. -/
 @[fun_prop] theorem measurable_rotAct (n q : ℕ) :
     Measurable fun p : Matrix.specialOrthogonalGroup (Fin n) ℝ × AffineGrassmannian n q ↦
@@ -639,24 +692,29 @@ def vadd (v : EuclideanSpace ℝ (Fin n)) (E : AffineGrassmannian n q) : AffineG
   toAffineSubspace := v +ᵥ E.toAffineSubspace
   nonempty := by rw [AffineSubspace.coe_pointwise_vadd]; exact E.nonempty.vadd_set
   finrank_direction := by rw [direction_pointwise_vadd, E.finrank_direction]
+
 /-- Definitional unfolding of `AffineGrassmannian.vadd`. -/
 theorem vadd_def (v : EuclideanSpace ℝ (Fin n)) (E : AffineGrassmannian n q) :
     (vadd v E).toAffineSubspace = v +ᵥ E.toAffineSubspace := rfl.symm
+
 @[simp, grind =] theorem coe_vadd (v : EuclideanSpace ℝ (Fin n)) (E : AffineGrassmannian n q) :
     (vadd v E : Set (EuclideanSpace ℝ (Fin n))) = v +ᵥ (E : Set (EuclideanSpace ℝ (Fin n))) := by
   rw [← EuclideanGeometry.AffineGrassmannian.coe_toAffineSubspace, vadd_def,
     AffineSubspace.coe_pointwise_vadd, EuclideanGeometry.AffineGrassmannian.coe_toAffineSubspace]
+
 @[simp, grind =] theorem mem_vadd_iff (v : EuclideanSpace ℝ (Fin n)) (E : AffineGrassmannian n q)
     (y : EuclideanSpace ℝ (Fin n)) : y ∈ vadd v E ↔ y - v ∈ E := by
   rw [← SetLike.mem_coe, coe_vadd, Set.mem_vadd_set]
   exact ⟨by rintro ⟨x, hx, rfl⟩; simpa [vadd_eq_add] using hx,
     fun hy ↦ ⟨y - v, hy, by simp [vadd_eq_add]⟩⟩
+
 @[simp, grind =] theorem directionGrassmannian_vadd (v : EuclideanSpace ℝ (Fin n))
     (E : AffineGrassmannian n q) :
     (vadd v E).directionGrassmannian = E.directionGrassmannian := by
   apply Grassmannian.ext
   rw [toSubmodule_directionGrassmannian, toSubmodule_directionGrassmannian, vadd_def,
     direction_pointwise_vadd]
+
 @[simp, grind =] theorem orthBasepoint_vadd (v : EuclideanSpace ℝ (Fin n))
     (E : AffineGrassmannian n q) :
     (vadd v E).orthBasepoint =
@@ -664,17 +722,22 @@ theorem vadd_def (v : EuclideanSpace ℝ (Fin n)) (E : AffineGrassmannian n q) :
   have hmem : v + E.orthBasepoint ∈ vadd v E := by simp [E.orthBasepoint_mem]
   rw [orthBasepoint_eq_starProjection_of_mem hmem, vadd_def, direction_pointwise_vadd, map_add,
     Submodule.starProjection_eq_self_iff.mpr E.orthBasepoint_mem_orthogonal, add_comm]
+
 @[simp, grind =] theorem vadd_mkOfPoint (v : EuclideanSpace ℝ (Fin n)) (L : Grassmannian n q)
     (x : EuclideanSpace ℝ (Fin n)) : vadd v (mkOfPoint L x) = mkOfPoint L (v + x) :=
   SetLike.ext fun y ↦ by rw [mem_vadd_iff, mem_mkOfPoint_iff, mem_mkOfPoint_iff, sub_sub, add_comm]
+
 @[simp, grind =] theorem zero_vadd (E : AffineGrassmannian n q) :
     vadd (0 : EuclideanSpace ℝ (Fin n)) E = E := SetLike.ext fun y ↦ by simp
+
 @[simp, grind =] theorem add_vadd (v₁ v₂ : EuclideanSpace ℝ (Fin n)) (E : AffineGrassmannian n q) :
     vadd (v₁ + v₂) E = vadd v₁ (vadd v₂ E) := SetLike.ext fun y ↦ by simp [sub_sub, add_comm v₁ v₂]
+
 /-- `AddAction` of `EuclideanSpace ℝ (Fin n)` on `AffineGrassmannian n q` via translation. -/
 scoped instance instAddAction (n q : ℕ) :
     AddAction (EuclideanSpace ℝ (Fin n)) (AffineGrassmannian n q) :=
   { vadd := vadd, zero_vadd := zero_vadd, add_vadd := add_vadd }
+
 /-- Joint continuity of `(v, E) ↦ vadd v E`. -/
 @[continuity, fun_prop] theorem continuous_vadd (n q : ℕ) :
     Continuous fun p : EuclideanSpace ℝ (Fin n) × AffineGrassmannian n q ↦ vadd p.1 p.2 :=
@@ -684,6 +747,7 @@ scoped instance instAddAction (n q : ℕ) :
     fun p ↦ by
       change mkOfPoint p.2.directionGrassmannian (p.1 + p.2.orthBasepoint) = vadd p.1 p.2
       rw [← vadd_mkOfPoint, mkOfPoint_directionGrassmannian_orthBasepoint]
+
 /-- Joint Borel measurability of `(v, E) ↦ vadd v E`. -/
 @[fun_prop] theorem measurable_vadd (n q : ℕ) :
     Measurable fun p : EuclideanSpace ℝ (Fin n) × AffineGrassmannian n q ↦ vadd p.1 p.2 :=
@@ -727,6 +791,7 @@ private lemma continuous_measureParamMap (n q : ℕ) (hq : q ≤ n) :
 def measure (n q : ℕ) (hq : q ≤ n) : Measure (AffineGrassmannian n q) :=
   ((MeasureTheory.orthogonalHaarProbMeasure n).prod
     (volume : Measure (Grassmannian.stdCoord n q hq).toSubmoduleᗮ)).map (measureParamMap n q hq)
+
 /-- Definitional unfolding of `AffineGrassmannian.measure`. -/
 theorem measure_def (n q : ℕ) (hq : q ≤ n) :
     measure n q hq =

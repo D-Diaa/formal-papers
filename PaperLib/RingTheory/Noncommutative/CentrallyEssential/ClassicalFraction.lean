@@ -150,8 +150,10 @@ namespace IsRightClassicalQuotient
 variable {h : R →ₙ+* Q}
 
 lemma injective (hh : IsRightClassicalQuotient h) : Function.Injective h := hh.1
+
 lemma isUnit (hh : IsRightClassicalQuotient h) (b : R) (hb : IsRegular b) : IsUnit (h b) :=
   hh.2.1 b hb
+
 lemma exists_mul_eq (hh : IsRightClassicalQuotient h) (q : Q) :
     ∃ a b : R, IsRegular b ∧ q * h b = h a := hh.2.2 q
 
@@ -199,8 +201,10 @@ namespace IsLeftClassicalQuotient
 variable {h : R →ₙ+* Q}
 
 lemma injective (hh : IsLeftClassicalQuotient h) : Function.Injective h := hh.1
+
 lemma isUnit (hh : IsLeftClassicalQuotient h) (b : R) (hb : IsRegular b) : IsUnit (h b) :=
   hh.2.1 b hb
+
 lemma exists_mul_eq (hh : IsLeftClassicalQuotient h) (q : Q) :
     ∃ a b : R, IsRegular b ∧ h b * q = h a := hh.2.2 q
 

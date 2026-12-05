@@ -277,6 +277,7 @@ private lemma sum_card_neighborFinset_inter [Fintype V] [DecidableEq V] [Decidab
 
 private abbrev NoEqCol (G : SimpleGraph V) [Fintype V] (r s : ℕ) : Prop :=
   ¬ ∃ c : G.Coloring (Fin r), ∀ i : Fin r, #(c.fiber i) = s
+
 private lemma coloring_of_indep_partition [Fintype V] {Q : Fin r → Finset V}
     (hdisj : (Set.univ : Set (Fin r)).PairwiseDisjoint Q) (hcov : ∀ v : V, ∃ i : Fin r, v ∈ Q i)
     (hind : ∀ i : Fin r, G.IsIndepSet (Q i : Set V)) (hcard : ∀ i : Fin r, #(Q i) = s) :
@@ -291,11 +292,13 @@ private lemma coloring_of_indep_partition [Fintype V] {Q : Fin r → Finset V}
     ext v; simp only [Coloring.mem_fiber]; refine ⟨fun hv ↦ hv ▸ hmem v, fun hvi ↦ ?_⟩
     by_contra hne; exact Finset.disjoint_left.mp (hdisj trivial trivial hne) (hmem v) hvi
   rw [hfib, hcard i]
+
 private lemma isIndepSet_insert_of_forall_not_adj [DecidableEq V] {S : Finset V} {x : V}
     (hS : G.IsIndepSet (S : Set V)) (hx : ∀ z ∈ S, ¬ G.Adj x z) :
     G.IsIndepSet (insert x S : Finset V) := fun a ha b hb hab hadj ↦ by
   rcases Finset.mem_insert.mp ha with rfl | ha' <;> rcases Finset.mem_insert.mp hb with rfl | hb'
   exacts [hab rfl, hx b hb' hadj, hx a ha' hadj.symm, hS ha' hb' hab hadj]
+
 private structure IsAlmostEquitable (G : SimpleGraph V) {r : ℕ} (s : ℕ)
     (P : Fin r → Finset V) (i₀ : Fin r) (x₀ : V) : Prop where
   notMem : ∀ i : Fin r, x₀ ∉ P i
@@ -304,6 +307,7 @@ private structure IsAlmostEquitable (G : SimpleGraph V) {r : ℕ} (s : ℕ)
   isIndepSet : ∀ i : Fin r, G.IsIndepSet (P i : Set V)
   card_target : #(P i₀) = s - 1
   card_other : ∀ i : Fin r, i ≠ i₀ → #(P i) = s
+
 private lemma false_of_isAlmostEquitable_of_no_adj [Fintype V] (hs : 1 ≤ s) (hno : NoEqCol G r s)
     {u : Fin r} {x₀ : V} (hcfg : IsAlmostEquitable G s P u x₀)
     (hx₀ : ∀ z ∈ P u, ¬ G.Adj x₀ z) : False := by
@@ -327,6 +331,7 @@ private lemma false_of_isAlmostEquitable_of_no_adj [Fintype V] (hs : 1 ≤ s) (h
   · intro i; dsimp only [Q]; split_ifs with hiu
     · rw [Finset.card_insert_of_notMem (hcfg.notMem u), hcfg.card_target]; omega
     · exact hcfg.card_other i hiu
+
 private lemma move_almostEquitable [DecidableEq V] (hs : 1 ≤ s) {u w : Fin r} {x₀ x : V}
     (hcfg : IsAlmostEquitable G s P u x₀) (hwu : w ≠ u) (hxw : x ∈ P w)
     (hxnadj : ∀ z ∈ P u, ¬ G.Adj x z) :
@@ -367,8 +372,10 @@ private lemma move_almostEquitable [DecidableEq V] (hs : 1 ≤ s) {u w : Fin r} 
         (Finset.disjoint_left.mp (hcfg.pairwiseDisjoint trivial trivial hwu) hxw),
         hcfg.card_target]; omega
     · exact hcfg.card_other c hcu
+
 private def AuxAdj (G : SimpleGraph V) {r : ℕ} (P : Fin r → Finset V) (i j : Fin r) : Prop :=
   i ≠ j ∧ ∃ x ∈ P i, ∀ w ∈ P j, ¬ G.Adj x w
+
 private inductive AuxWalk (G : SimpleGraph V) {r : ℕ} (P : Fin r → Finset V)
     (S : Finset (Fin r)) : Fin r → Fin r → List (Fin r) → Prop
   | nil {u : Fin r} (hu : u ∈ S) : AuxWalk G P S u u [u]
@@ -377,27 +384,33 @@ private inductive AuxWalk (G : SimpleGraph V) {r : ℕ} (P : Fin r → Finset V)
 
 private lemma AuxWalk.start_mem_list {S : Finset (Fin r)} {u v : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S u v L) : u ∈ L := by cases hw <;> simp
+
 private lemma AuxWalk.start_mem {S : Finset (Fin r)} {u v : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S u v L) : u ∈ S := by cases hw <;> assumption
+
 private lemma AuxWalk.end_mem {S : Finset (Fin r)} {u v : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S u v L) : v ∈ S := by induction hw <;> assumption
+
 private lemma AuxWalk.mem_of_mem_list {S : Finset (Fin r)} {u v z : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S u v L) (hz : z ∈ L) : z ∈ S := by
   induction hw with
   | nil hu => exact List.mem_singleton.mp hz ▸ hu
   | cons ha _ _ ih => exact (List.mem_cons.mp hz).elim (· ▸ ha) ih
+
 private lemma AuxWalk.of_forall_mem {S₁ S₂ : Finset (Fin r)} {u v : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S₁ u v L) (hall : ∀ z ∈ L, z ∈ S₂) : AuxWalk G P S₂ u v L := by
   induction hw with
   | nil _ => exact .nil (hall _ (List.mem_singleton_self _))
   | cons _ hadj _ ih =>
     exact .cons (hall _ List.mem_cons_self) hadj (ih fun z hz ↦ hall z (List.mem_cons_of_mem _ hz))
+
 private lemma AuxWalk.of_forall_auxAdj {S : Finset (Fin r)} {u v : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P₁ S u v L) (hadj_imp : ∀ a ∈ S, ∀ b ∈ S, AuxAdj G P₁ a b → AuxAdj G P₂ a b) :
     AuxWalk G P₂ S u v L := by
   induction hw with
   | nil hu => exact .nil hu
   | cons hu hadj htail ih => exact .cons hu (hadj_imp _ hu _ htail.start_mem hadj) ih
+
 private lemma AuxWalk.suffix_of_mem {S : Finset (Fin r)} {u v z : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S u v L) (hz : z ∈ L) :
     ∃ M : List (Fin r), List.Sublist M L ∧ AuxWalk G P S z v M := by
@@ -407,6 +420,7 @@ private lemma AuxWalk.suffix_of_mem {S : Finset (Fin r)} {u v z : Fin r} {L : Li
     rcases List.mem_cons.mp hz with rfl | hmem
     · exact ⟨z :: tail, List.Sublist.refl _, .cons ha hadj htail⟩
     · obtain ⟨M, hsub, hM⟩ := ih hmem; exact ⟨M, List.sublist_cons_of_sublist a hsub, hM⟩
+
 private lemma AuxWalk.toNodup {S : Finset (Fin r)} {u v : Fin r} {L : List (Fin r)}
     (hw : AuxWalk G P S u v L) :
     ∃ M : List (Fin r), List.Sublist M L ∧ M.Nodup ∧ AuxWalk G P S u v M := by
@@ -421,14 +435,18 @@ private lemma AuxWalk.toNodup {S : Finset (Fin r)} {u v : Fin r} {L : List (Fin 
 private def ReachableIn (G : SimpleGraph V) {r : ℕ} (P : Fin r → Finset V)
     (S : Finset (Fin r)) (u v : Fin r) : Prop :=
   ∃ L : List (Fin r), L.Nodup ∧ AuxWalk G P S u v L
+
 private lemma ReachableIn.refl {S : Finset (Fin r)} {u : Fin r} (hu : u ∈ S) :
     ReachableIn G P S u u := ⟨[u], List.nodup_singleton u, .nil hu⟩
+
 private lemma ReachableIn.mono {S₁ S₂ : Finset (Fin r)} (hsub : S₁ ⊆ S₂) {u v : Fin r}
     (h : ReachableIn G P S₁ u v) : ReachableIn G P S₂ u v :=
   let ⟨L, hnd, hw⟩ := h; ⟨L, hnd, hw.of_forall_mem fun _ hz ↦ hsub (hw.mem_of_mem_list hz)⟩
+
 private lemma ReachableIn.step_left {S : Finset (Fin r)} {u w v : Fin r} (hu : u ∈ S)
     (hadj : AuxAdj G P u w) (hw : ReachableIn G P S w v) : ReachableIn G P S u v :=
   let ⟨_, _, hL⟩ := hw; let ⟨M, _, hnd, hM⟩ := (AuxWalk.cons hu hadj hL).toNodup; ⟨M, hnd, hM⟩
+
 private lemma shift_auxWalk (hs : 1 ≤ s) {S : Finset (Fin r)} {u i₀ : Fin r} {x₀ : V}
     {L : List (Fin r)} (hw : AuxWalk G P S u i₀ L) (hcfg : IsAlmostEquitable G s P i₀ x₀)
     (hnd : L.Nodup) : ∃ P' : Fin r → Finset V,
@@ -450,31 +468,40 @@ private lemma shift_auxWalk (hs : 1 ≤ s) {S : Finset (Fin r)} {u i₀ : Fin r}
 private noncomputable def reachSet (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ : Fin r) : Finset (Fin r) := by
   classical exact Finset.univ.filter (fun i ↦ ReachableIn G P Finset.univ i i₀)
+
 @[simp]
 private lemma mem_reachSet {i₀ i : Fin r} :
     i ∈ reachSet G P i₀ ↔ ReachableIn G P Finset.univ i i₀ := by simp [reachSet]
+
 private noncomputable def nonReachSet (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ : Fin r) : Finset (Fin r) := Finset.univ \ reachSet G P i₀
+
 @[simp]
 private lemma mem_nonReachSet {i₀ i : Fin r} : i ∈ nonReachSet G P i₀ ↔ i ∉ reachSet G P i₀ := by
   simp [nonReachSet]
+
 private lemma i₀_mem_reachSet (G : SimpleGraph V) (P : Fin r → Finset V) (i₀ : Fin r) :
     i₀ ∈ reachSet G P i₀ := mem_reachSet.mpr (.refl (Finset.mem_univ i₀))
+
 private lemma card_reachSet_add_card_nonReachSet (P : Fin r → Finset V) (i₀ : Fin r) :
     #(reachSet G P i₀) + #(nonReachSet G P i₀) = r := by
   rw [nonReachSet, ← Finset.card_union_of_disjoint disjoint_sdiff_self_right,
     Finset.union_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
+
 private lemma reachableIn_univ_iff_reachSet {i₀ u : Fin r} :
     ReachableIn G P Finset.univ u i₀ ↔ ReachableIn G P (reachSet G P i₀) u i₀ :=
   ⟨fun ⟨L, hnd, hw⟩ ↦ ⟨L, hnd, hw.of_forall_mem fun _ hz ↦
     let ⟨M, hsub, hM⟩ := hw.suffix_of_mem hz; mem_reachSet.mpr ⟨M, hnd.sublist hsub, hM⟩⟩,
    fun h ↦ h.mono (Finset.subset_univ _)⟩
+
 private noncomputable def bVerts [DecidableEq V] (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ : Fin r) (x₀ : V) : Finset V :=
   insert x₀ ((nonReachSet G P i₀).biUnion P)
+
 @[simp]
 private lemma mem_bVerts [DecidableEq V] {i₀ : Fin r} {x₀ y : V} :
     y ∈ bVerts G P i₀ x₀ ↔ y = x₀ ∨ ∃ c ∈ nonReachSet G P i₀, y ∈ P c := by simp [bVerts]
+
 private lemma disjoint_bVerts_biUnion_reachSet [DecidableEq V] {i₀ : Fin r} {x₀ : V}
     (hcfg : IsAlmostEquitable G s P i₀ x₀) :
     Disjoint (bVerts G P i₀ x₀) ((reachSet G P i₀).biUnion P) := by
@@ -483,6 +510,7 @@ private lemma disjoint_bVerts_biUnion_reachSet [DecidableEq V] {i₀ : Fin r} {x
   · exact hcfg.notMem j hyj
   · exact Finset.disjoint_left.mp (hcfg.pairwiseDisjoint trivial trivial
       fun (h : c = j) ↦ (mem_nonReachSet.mp hcB) (h ▸ hjA)) hyc hyj
+
 private lemma bVerts_union_biUnion_reachSet [Fintype V] [DecidableEq V] {i₀ : Fin r} {x₀ : V}
     (hcfg : IsAlmostEquitable G s P i₀ x₀) :
     bVerts G P i₀ x₀ ∪ (reachSet G P i₀).biUnion P = Finset.univ := by
@@ -490,6 +518,7 @@ private lemma bVerts_union_biUnion_reachSet [Fintype V] [DecidableEq V] {i₀ : 
   exact if hv : v = x₀ then Or.inl (Or.inl hv) else let ⟨c, hc⟩ := hcfg.cover v hv
     if hcA : c ∈ reachSet G P i₀ then Or.inr ⟨c, hcA, hc⟩
     else Or.inl (Or.inr ⟨c, mem_nonReachSet.mpr hcA, hc⟩)
+
 private lemma card_bVerts [DecidableEq V] {i₀ : Fin r} {x₀ : V}
     (hcfg : IsAlmostEquitable G s P i₀ x₀) :
     #(bVerts G P i₀ x₀) = #(nonReachSet G P i₀) * s + 1 := by
@@ -500,6 +529,7 @@ private lemma card_bVerts [DecidableEq V] {i₀ : Fin r} {x₀ : V}
     Finset.sum_congr rfl (fun c hc ↦ hcfg.card_other c
       fun h ↦ (mem_nonReachSet.mp hc) (h ▸ i₀_mem_reachSet G P i₀)),
     Finset.sum_const, smul_eq_mul]
+
 private lemma nonempty_neighborFinset_inter_of_mem_bVerts [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (hs : 1 ≤ s) (hno : NoEqCol G r s) {i₀ j : Fin r} {x₀ y : V}
     (hcfg : IsAlmostEquitable G s P i₀ x₀) (hy : y ∈ bVerts G P i₀ x₀) (hj : j ∈ reachSet G P i₀) :
@@ -513,6 +543,7 @@ private lemma nonempty_neighborFinset_inter_of_mem_bVerts [Fintype V] [Decidable
     exact false_of_isAlmostEquitable_of_no_adj hs hno hcfg' fun z hz ↦ hnadj z (hsub' hz)
   · exact (mem_nonReachSet.mp hcB) (mem_reachSet.mpr (ReachableIn.step_left (Finset.mem_univ c)
       ⟨fun h ↦ (mem_nonReachSet.mp hcB) (h ▸ hj), y, hyc, hnadj⟩ (mem_reachSet.mp hj)))
+
 private lemma degree_split_bVerts_reachSet [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     {i₀ : Fin r} {x₀ v : V} (hcfg : IsAlmostEquitable G s P i₀ x₀) :
     #(G.neighborFinset v ∩ bVerts G P i₀ x₀) +
@@ -521,6 +552,7 @@ private lemma degree_split_bVerts_reachSet [Fintype V] [DecidableEq V] [Decidabl
       Finset.inter_subset_right Finset.inter_subset_right),
     ← Finset.inter_union_distrib_left, bVerts_union_biUnion_reachSet hcfg,
     Finset.inter_univ, card_neighborFinset_eq_degree]
+
 private lemma card_neighborFinset_inter_biUnion_eq_sum [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] {i₀ : Fin r} {x₀ v : V} (hcfg : IsAlmostEquitable G s P i₀ x₀)
     (S : Finset (Fin r)) :
@@ -528,6 +560,7 @@ private lemma card_neighborFinset_inter_biUnion_eq_sum [Fintype V] [DecidableEq 
   rw [Finset.inter_biUnion, Finset.card_biUnion]
   exact fun _ _ _ _ hne ↦ (hcfg.pairwiseDisjoint trivial trivial hne).mono
     Finset.inter_subset_right Finset.inter_subset_right
+
 private lemma card_le_inter_biUnion_of_forall [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     {i₀ : Fin r} {x₀ v : V} (hcfg : IsAlmostEquitable G s P i₀ x₀) {J S : Finset (Fin r)}
     (hJS : J ⊆ S) (hne : ∀ j ∈ J, (G.neighborFinset v ∩ P j).Nonempty) :
@@ -539,12 +572,14 @@ private lemma card_le_inter_biUnion_of_forall [Fintype V] [DecidableEq V] [Decid
         (card_neighborFinset_inter_biUnion_eq_sum hcfg J).symm
     _ ≤ #(G.neighborFinset v ∩ S.biUnion P) := Finset.card_le_card
         (Finset.inter_subset_inter_left (Finset.biUnion_subset_biUnion_of_subset_left P hJS))
+
 private lemma card_reachSet_le_inter_of_mem_bVerts [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hs : 1 ≤ s) (hno : NoEqCol G r s) {i₀ : Fin r} {x₀ y : V}
     (hcfg : IsAlmostEquitable G s P i₀ x₀) (hy : y ∈ bVerts G P i₀ x₀) :
     #(reachSet G P i₀) ≤ #(G.neighborFinset y ∩ (reachSet G P i₀).biUnion P) :=
   card_le_inter_biUnion_of_forall hcfg (Finset.Subset.refl _) fun _ hj ↦
     nonempty_neighborFinset_inter_of_mem_bVerts hs hno hcfg hy hj
+
 private lemma one_le_and_lt_card_nonReachSet [Fintype V] [DecidableRel G.Adj] (hs : 1 ≤ s)
     (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s) {i₀ : Fin r} {x₀ : V}
     (hcfg : IsAlmostEquitable G s P i₀ x₀) :
@@ -554,14 +589,17 @@ private lemma one_le_and_lt_card_nonReachSet [Fintype V] [DecidableRel G.Adj] (h
   have hab := card_reachSet_add_card_nonReachSet (G := G) P i₀
   have h1 := card_reachSet_le_inter_of_mem_bVerts hs hno hcfg (mem_bVerts.mpr (Or.inl rfl))
   have h2 := degree_split_bVerts_reachSet hcfg (v := x₀); have h3 := hdeg x₀; omega
+
 private abbrev IndHypR (r : ℕ) : Prop :=
   ∀ b' < r, 1 ≤ b' → ∀ (s' : ℕ) {W : Type u} [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj],
     Fintype.card W = b' * s' → (∀ w, H.degree w < b') →
     ∃ c : H.Coloring (Fin b'), ∀ i : Fin b', #(c.fiber i) = s'
+
 private abbrev IsMinNonReach (G : SimpleGraph V) {r : ℕ} (s : ℕ)
     (P : Fin r → Finset V) (i₀ : Fin r) : Prop :=
   ∀ (P' : Fin r → Finset V) (i₀' : Fin r) (x₀' : V),
     IsAlmostEquitable G s P' i₀' x₀' → #(nonReachSet G P i₀) ≤ #(nonReachSet G P' i₀')
+
 private lemma recolor_bVerts_erase [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (hs : 1 ≤ s)
     (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {i₀ : Fin r} {x₀ y : V} (hcfg : IsAlmostEquitable G s P i₀ x₀) (hy : y ∈ bVerts G P i₀ x₀) :
@@ -607,24 +645,31 @@ private lemma recolor_bVerts_erase [Fintype V] [DecidableEq V] [DecidableRel G.A
       Set.mem_image] at ha hb'
     rcases ha with ⟨ua, hua, rfl⟩; rcases hb' with ⟨ub, hub, rfl⟩
     exact cB.isIndepSet_fiber _ hua hub (fun h ↦ hab (congrArg Subtype.val h)) hadj
+
 private noncomputable def domSubtree (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ i : Fin r) : Finset (Fin r) := by
   classical
   exact (reachSet G P i₀).filter fun u ↦ ¬ ReachableIn G P ((reachSet G P i₀).erase i) u i₀
+
 @[simp]
 private lemma mem_domSubtree {i₀ i u : Fin r} : u ∈ domSubtree G P i₀ i ↔
     u ∈ reachSet G P i₀ ∧ ¬ ReachableIn G P ((reachSet G P i₀).erase i) u i₀ := by simp [domSubtree]
+
 private lemma domSubtree_subset_reachSet (P : Fin r → Finset V) (i₀ i : Fin r) :
     domSubtree G P i₀ i ⊆ reachSet G P i₀ := fun _ hu ↦ (mem_domSubtree.mp hu).1
+
 private lemma domSubtree_i₀ (P : Fin r → Finset V) (i₀ : Fin r) :
     domSubtree G P i₀ i₀ = reachSet G P i₀ := by
   ext u; simp only [mem_domSubtree, and_iff_left_iff_imp]
   exact fun _ ⟨_, _, hw⟩ ↦ Finset.notMem_erase i₀ _ hw.end_mem
+
 private lemma mem_domSubtree_self {i₀ i : Fin r} (hi : i ∈ reachSet G P i₀) :
     i ∈ domSubtree G P i₀ i :=
   mem_domSubtree.mpr ⟨hi, fun ⟨_, _, hw⟩ ↦ Finset.notMem_erase i _ hw.start_mem⟩
+
 private lemma i₀_notMem_domSubtree {i₀ i : Fin r} (hne : i ≠ i₀) : i₀ ∉ domSubtree G P i₀ i :=
   fun h ↦ (mem_domSubtree.mp h).2 (.refl (Finset.mem_erase.mpr ⟨hne.symm, i₀_mem_reachSet G P i₀⟩))
+
 private lemma domSubtree_subset_of_mem {i₀ u v : Fin r} (huv : u ∈ domSubtree G P i₀ v) :
     domSubtree G P i₀ u ⊆ domSubtree G P i₀ v := fun z hz ↦ by
   obtain ⟨_, huv_nr⟩ := mem_domSubtree.mp huv; obtain ⟨hzA, hzu_nr⟩ := mem_domSubtree.mp hz
@@ -632,6 +677,7 @@ private lemma domSubtree_subset_of_mem {i₀ u v : Fin r} (huv : u ∈ domSubtre
   · obtain ⟨M, hsub, hM⟩ := hw.suffix_of_mem huL; exact huv_nr ⟨M, hnd.sublist hsub, hM⟩
   · exact hzu_nr ⟨L, hnd, hw.of_forall_mem fun w hwL ↦ Finset.mem_erase.mpr
       ⟨fun h ↦ huL (h ▸ hwL), Finset.mem_of_mem_erase (hw.mem_of_mem_list hwL)⟩⟩
+
 private lemma eq_of_mem_domSubtree {i₀ u v : Fin r} (huv : u ∈ domSubtree G P i₀ v)
     (hvu : v ∈ domSubtree G P i₀ u) : u = v := by
   by_contra hne; obtain ⟨hvA, hvu_nr⟩ := mem_domSubtree.mp hvu
@@ -647,20 +693,24 @@ private lemma eq_of_mem_domSubtree {i₀ u v : Fin r} (huv : u ∈ domSubtree G 
         ⟨fun hzv ↦ hv_not_tail (hzv ▸ hsub.subset hzM), hM.mem_of_mem_list hzM⟩⟩
   · exact hvu_nr ⟨L, hnd, hw.of_forall_mem fun z hzL ↦ Finset.mem_erase.mpr
       ⟨fun hzu ↦ huL (hzu ▸ hzL), hw.mem_of_mem_list hzL⟩⟩
+
 private lemma auxAdj_mem_domSubtree_of_ne {i₀ c w j : Fin r} (hw : w ∈ domSubtree G P i₀ c)
     (hwc : w ≠ c) (hjA : j ∈ reachSet G P i₀) (hadj : AuxAdj G P w j) :
     j ∈ domSubtree G P i₀ c :=
   mem_domSubtree.mpr ⟨hjA, fun hj_r ↦ (mem_domSubtree.mp hw).2
     (ReachableIn.step_left (Finset.mem_erase.mpr ⟨hwc, (mem_domSubtree.mp hw).1⟩) hadj hj_r)⟩
+
 private def IsTerminalClass (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ w : Fin r) : Prop :=
   w ∈ reachSet G P i₀ ∧ w ≠ i₀ ∧ domSubtree G P i₀ w = {w}
+
 private lemma IsTerminalClass.reachableIn_erase {i₀ w j : Fin r}
     (hterm : IsTerminalClass G P i₀ w) (hj : j ∈ (reachSet G P i₀).erase w) :
     ReachableIn G P ((reachSet G P i₀).erase w) j i₀ := by
   by_contra hnr; have hmem : j ∈ domSubtree G P i₀ w :=
     mem_domSubtree.mpr ⟨Finset.mem_of_mem_erase hj, hnr⟩
   rw [hterm.2.2, Finset.mem_singleton] at hmem; exact (Finset.ne_of_mem_erase hj) hmem
+
 private lemma exists_isTerminalClass_mem_domSubtree {i₀ c : Fin r} (hcA : c ∈ reachSet G P i₀)
     (hci₀ : c ≠ i₀) : ∃ w ∈ domSubtree G P i₀ c, IsTerminalClass G P i₀ w := by
   obtain ⟨w, hw_mem, hw_min⟩ := Finset.exists_min_image (domSubtree G P i₀ c)
@@ -672,25 +722,32 @@ private lemma exists_isTerminalClass_mem_domSubtree {i₀ c : Fin r} (hcA : c �
   have hlt := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨domSubtree_subset_of_mem hu,
     fun hEq ↦ huw (eq_of_mem_domSubtree hu (hEq ▸ mem_domSubtree_self hwA))⟩)
   have hle := hw_min u (domSubtree_subset_of_mem hw_mem hu); omega
+
 private noncomputable def movableVerts (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ w : Fin r) : Finset V := by
   classical exact (P w).filter fun x ↦ ∃ j ∈ (reachSet G P i₀).erase w, ∀ z ∈ P j, ¬ G.Adj x z
+
 @[simp]
 private lemma mem_movableVerts {i₀ w : Fin r} {x : V} : x ∈ movableVerts G P i₀ w ↔
     x ∈ P w ∧ ∃ j ∈ (reachSet G P i₀).erase w, ∀ z ∈ P j, ¬ G.Adj x z := by simp [movableVerts]
+
 private noncomputable def nonMovableVerts [DecidableEq V] (G : SimpleGraph V) {r : ℕ}
     (P : Fin r → Finset V) (i₀ w : Fin r) : Finset V := P w \ movableVerts G P i₀ w
+
 @[simp]
 private lemma mem_nonMovableVerts [DecidableEq V] {i₀ w : Fin r} {x : V} :
     x ∈ nonMovableVerts G P i₀ w ↔ x ∈ P w ∧ x ∉ movableVerts G P i₀ w := by simp [nonMovableVerts]
+
 private noncomputable def soloB [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {r : ℕ} (P : Fin r → Finset V) (i₀ : Fin r) (x₀ : V) (w : Fin r) (z : V) :
     Finset V := (bVerts G P i₀ x₀).filter fun y ↦ G.neighborFinset y ∩ P w = {z}
+
 @[simp]
 private lemma mem_soloB [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {i₀ w : Fin r}
     {x₀ z y : V} :
     y ∈ soloB G P i₀ x₀ w z ↔ y ∈ bVerts G P i₀ x₀ ∧ G.neighborFinset y ∩ P w = {z} := by
   simp [soloB]
+
 private lemma nonempty_movableVerts {i₀ w : Fin r} (hwA : w ∈ reachSet G P i₀) (hwi₀ : w ≠ i₀) :
     (movableVerts G P i₀ w).Nonempty := by
   obtain ⟨L, _, hw⟩ := reachableIn_univ_iff_reachSet.mp (mem_reachSet.mp hwA)
@@ -700,6 +757,7 @@ private lemma nonempty_movableVerts {i₀ w : Fin r} (hwA : w ∈ reachSet G P i
     obtain ⟨hwj, x, hxw, hxnadj⟩ := hadj
     exact ⟨x, mem_movableVerts.mpr ⟨hxw, j, Finset.mem_erase.mpr ⟨hwj.symm, htail.start_mem⟩,
       hxnadj⟩⟩
+
 private lemma replace_bVerts_isAlmostEquitable [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hs : 1 ≤ s) (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {PA : Fin r → Finset V} {i₀ t w : Fin r} {x₀ z u : V}
@@ -775,6 +833,7 @@ private lemma replace_bVerts_isAlmostEquitable [Fintype V] [DecidableEq V] [Deci
         (Finset.mem_of_mem_erase hu') huB), Finset.card_erase_of_mem hzw,
         hPA.card_other w hwt]; omega
     · exact hPA.card_other c hct
+
 private lemma not_mem_soloB_of_mem_movableVerts [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hs : 1 ≤ s) (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {i₀ w : Fin r} {x₀ x y : V} (hcfg : IsAlmostEquitable G s P i₀ x₀)
@@ -793,6 +852,7 @@ private lemma not_mem_soloB_of_mem_movableVerts [Fintype V] [DecidableEq V] [Dec
     fun h ↦ (mem_nonReachSet.mp h) (Finset.mem_of_mem_erase hjAw),
     Finset.ne_of_mem_erase hjAw, ↓reduceIte] at hz
   exact hxnadj z (hsub₁ hz)
+
 private lemma not_forall_card_inter_bVerts_le_two_mul [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (hs : 1 ≤ s) (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r)
     (hno : NoEqCol G r s) {i₀ w : Fin r} {x₀ : V} (hcfg : IsAlmostEquitable G s P i₀ x₀)
@@ -862,6 +922,7 @@ private lemma not_forall_card_inter_bVerts_le_two_mul [Fintype V] [DecidableEq V
       #(movableVerts G P i₀ w) * #(nonReachSet G P i₀) = #(nonReachSet G P i₀) * s := by
     rw [← add_mul, Nat.sub_add_cancel hm_le_s, mul_comm]
   omega
+
 private lemma isClique_soloB_of_min [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (hs : 1 ≤ s)
     (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {i₀ w : Fin r} {x₀ z : V} (hcfg : IsAlmostEquitable G s P i₀ x₀)
@@ -909,6 +970,7 @@ private lemma isClique_soloB_of_min [Fintype V] [DecidableEq V] [DecidableRel G.
   have hab := card_reachSet_add_card_nonReachSet (G := G) P i₀
   have hab' := card_reachSet_add_card_nonReachSet (G := G) P' i₀
   have hmin_le := hmin P' i₀ z hcfg'; omega
+
 private lemma card_soloB_le_inter_bVerts_add_one [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hs : 1 ≤ s) (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {i₀ w : Fin r} {x₀ z y : V} (hcfg : IsAlmostEquitable G s P i₀ x₀)
@@ -923,10 +985,12 @@ private lemma card_soloB_le_inter_bVerts_add_one [Fintype V] [DecidableEq V] [De
       (mem_soloB.mp huS).1⟩)
   rw [Finset.card_erase_of_mem hy] at hle
   have hpos : 1 ≤ #(soloB G P i₀ x₀ w z) := Finset.card_pos.mpr ⟨y, hy⟩; omega
+
 private noncomputable def chargeWeight [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {r : ℕ} (P : Fin r → Finset V) (i₀ : Fin r) (x₀ : V) (M : ℕ)
     (c : Fin r) (z y : V) : ℕ :=
   if y ∈ soloB G P i₀ x₀ c z then M / #(soloB G P i₀ x₀ c z) else 0
+
 private lemma lower_bound_charge_at_vertex [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {M : ℕ}
     (hs : 1 ≤ s) (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {i₀ : Fin r} {x₀ y : V} (hcfg : IsAlmostEquitable G s P i₀ x₀) (hmin : IsMinNonReach G s P i₀)
@@ -1004,6 +1068,7 @@ private lemma lower_bound_charge_at_vertex [Fintype V] [DecidableEq V] [Decidabl
     _ ≤ #(nonReachSet G P i₀) * ((dB + 1) * S) := Nat.mul_le_mul_left _ hsum_K₁
     _ = (dB + 1) * (#(nonReachSet G P i₀) * S) := by
         rw [← mul_assoc, mul_comm #(nonReachSet G P i₀), mul_assoc]
+
 private lemma false_of_all_children_terminal [Fintype V] [DecidableRel G.Adj] (hs : 1 ≤ s)
     (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {i₀ : Fin r} {x₀ : V} (hcfg : IsAlmostEquitable G s P i₀ x₀) (hmin : IsMinNonReach G s P i₀)
@@ -1059,6 +1124,7 @@ private lemma false_of_all_children_terminal [Fintype V] [DecidableRel G.Adj] (h
       _ < (#(nonReachSet G P i₀) * s + 1) * (#K * M) := Nat.mul_lt_mul_of_pos_right
           (Nat.lt_succ_self _) (Nat.mul_pos (lt_of_lt_of_le hb_pos hk_ge_b) hM_pos)
   exact not_lt_of_ge (htot_lower.trans (Nat.mul_le_mul_left _ htot_upper)) hstrict
+
 private lemma false_of_exists_isAlmostEquitable [Fintype V] [DecidableRel G.Adj] (hs : 1 ≤ s)
     (ih_r : IndHypR.{u} r) (hdeg : ∀ v, G.degree v < r) (hno : NoEqCol G r s)
     {P₀ : Fin r → Finset V} {i₀₀ : Fin r} {x₀₀ : V}
@@ -1141,6 +1207,7 @@ private lemma false_of_exists_isAlmostEquitable [Fintype V] [DecidableRel G.Adj]
         obtain ⟨u, hu⟩ := Finset.card_eq_one.mp
           (le_antisymm hle1 (Finset.card_pos.mpr ⟨c, hc_self⟩))
         rw [hu, Finset.mem_singleton] at hc_self; exact ⟨hcA, hK_ne_i₀ c hcK, hc_self ▸ hu⟩
+
 private theorem exists_coloring_card_fiber_eq_of_forall_degree_lt :
     ∀ (r : ℕ), 1 ≤ r → ∀ (s : ℕ) {W : Type u} [Fintype W]
       (G : SimpleGraph W) [DecidableRel G.Adj], Fintype.card W = r * s → (∀ v, G.degree v < r) →

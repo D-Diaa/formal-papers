@@ -34,6 +34,7 @@ open scoped Convolution ContDiff ENNReal Laplacian NNReal RealInnerProductSpace 
 namespace TauCeti.PDE
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev ST (N : ℕ) := WithLp 2 (Euc N × ℝ)
 
 /-! ### Section 1: Zero-order and first-order spatial `Lᵖ` bounds -/

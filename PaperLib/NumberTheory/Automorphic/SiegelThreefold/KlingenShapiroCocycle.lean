@@ -86,10 +86,15 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G] [TopologicalSpace G]
   {χ : G →ₜ* ℤ_[ℓ]ˣ} {j : ℤ}
 
 instance : Zero (DivisibleTateTwist ℓ χ j) := ⟨⟨0⟩⟩
+
 instance : Add (DivisibleTateTwist ℓ χ j) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (DivisibleTateTwist ℓ χ j) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (DivisibleTateTwist ℓ χ j) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (DivisibleTateTwist ℓ χ j) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (DivisibleTateTwist ℓ χ j) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 instance : AddCommGroup (DivisibleTateTwist ℓ χ j) :=
@@ -107,7 +112,9 @@ instance : Module ℤ_[ℓ] (DivisibleTateTwist ℓ χ j) where
   zero_smul x := DivisibleTateTwist.ext (zero_smul ℤ_[ℓ] x.val)
 
 instance : TopologicalSpace (DivisibleTateTwist ℓ χ j) := ⊥
+
 instance : DiscreteTopology (DivisibleTateTwist ℓ χ j) := ⟨rfl⟩
+
 instance : IsTopologicalAddGroup (DivisibleTateTwist ℓ χ j) := inferInstance
 
 instance : SMul G (DivisibleTateTwist ℓ χ j) :=
@@ -944,10 +951,15 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {R : Type*} [CommRing R] [Algebra ℤ_[ℓ
   {χ_cyc : G →ₜ* ℤ_[ℓ]ˣ} {j : ℤ} {χ_tw : G →* Rˣ}
 
 instance : Zero (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨⟨0⟩⟩
+
 instance : Add (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 instance : AddCommGroup (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) :=
@@ -965,7 +977,9 @@ instance : Module R (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) where
   zero_smul x := TwistedDivisibleTate.ext (zero_smul R x.val)
 
 instance : TopologicalSpace (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⊥
+
 instance : DiscreteTopology (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := ⟨rfl⟩
+
 instance : IsTopologicalAddGroup (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) := inferInstance
 
 instance : SMul G (TwistedDivisibleTate ℓ R χ_cyc j χ_tw) :=

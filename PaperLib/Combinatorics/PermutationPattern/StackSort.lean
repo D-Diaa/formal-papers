@@ -65,6 +65,7 @@ def splitMax : List α → List α × Option α × List α
     | (L, some m, R) => if m ≤ a then ([], some a, t) else (a :: L, some m, R)
 
 @[simp, grind =] theorem splitMax_nil : ([] : List α).splitMax = ([], none, []) := rfl
+
 @[simp, grind =] theorem splitMax_singleton (a : α) : [a].splitMax = ([], some a, []) := rfl
 
 /-- The middle `Option` component of `l.splitMax` is `none` iff `l = []`. -/
@@ -237,6 +238,7 @@ private theorem stackSortAux_eq_of_le :
 def stackSort (l : List α) : List α := stackSortAux l.length l
 
 @[simp, grind =] theorem stackSort_nil : ([] : List α).stackSort = [] := rfl
+
 @[simp, grind =] theorem stackSort_singleton (a : α) : [a].stackSort = [a] := rfl
 
 /-- Recursive splitting equation for `List.stackSort` on `L ++ m :: R`. -/
@@ -594,6 +596,7 @@ def stackSort (π : PatternPerm) : PatternPerm :=
   ofPerm π.size_pos π.perm.stackSort
 
 @[simp, grind =] theorem size_stackSort (π : PatternPerm) : π.stackSort.size = π.size := rfl
+
 @[simp, grind =] theorem perm_stackSort (π : PatternPerm) :
     π.stackSort.perm = π.perm.stackSort := rfl
 

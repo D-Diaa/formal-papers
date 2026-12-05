@@ -99,21 +99,26 @@ variable {E F : Type*} [MeasureSpace E]
 $(\mathcal{P}_K p)(x') = \int_E K(x, x')\,p(x)\,d\mathrm{vol}(x)$ on a measure space $E$. -/
 def chapmanKolmogorovDensity (p : E → ℝ) (K : E → F → ℝ) (x' : F) : ℝ :=
   ∫ x, K x x' * p x ∂volume
+
 /-- Definitional unfolding of `chapmanKolmogorovDensity p K`. -/
 lemma chapmanKolmogorovDensity_def (p : E → ℝ) (K : E → F → ℝ) :
     chapmanKolmogorovDensity p K = fun x' ↦ ∫ x, K x x' * p x ∂volume := by rfl
+
 @[simp, grind =] lemma chapmanKolmogorovDensity_apply (p : E → ℝ) (K : E → F → ℝ) (x' : F) :
     chapmanKolmogorovDensity p K x' = ∫ x, K x x' * p x ∂volume := by rfl
+
 /-- Pointwise nonnegativity of `chapmanKolmogorovDensity p K` for nonnegative $p$ and $K$. -/
 theorem chapmanKolmogorovDensity_nonneg {p : E → ℝ} {K : E → F → ℝ}
     (hp : ∀ x, 0 ≤ p x) (hK : ∀ x x', 0 ≤ K x x') (x' : F) :
     0 ≤ chapmanKolmogorovDensity p K x' :=
   integral_nonneg fun x ↦ mul_nonneg (hK x x') (hp x)
+
 /-- Scalar homogeneity of `chapmanKolmogorovDensity` in the input density. -/
 theorem chapmanKolmogorovDensity_smul_left (c : ℝ) (p : E → ℝ) (K : E → F → ℝ) (x' : F) :
     chapmanKolmogorovDensity (fun x ↦ c * p x) K x' = c * chapmanKolmogorovDensity p K x' := by
   simp only [chapmanKolmogorovDensity_apply, ← integral_const_mul]
   exact integral_congr_ae (.of_forall fun _ ↦ by ring)
+
 /-- Additivity of `chapmanKolmogorovDensity` in the input density under integrability at $x'$. -/
 theorem chapmanKolmogorovDensity_add_left {p₁ p₂ : E → ℝ} {K : E → F → ℝ} {x' : F}
     (h₁ : Integrable (fun x ↦ K x x' * p₁ x) volume)
@@ -131,17 +136,21 @@ def additiveGaussianKernel (f : E → EuclideanSpace ℝ κ) (hf : Measurable f)
     (Q : Matrix κ κ ℝ) : Kernel E (EuclideanSpace ℝ κ) where
   toFun x := multivariateGaussian (f x) Q
   measurable' := measurable_multivariateGaussian.comp (hf.prodMk measurable_const)
+
 /-- Definitional function coercion of `additiveGaussianKernel f hf Q`. -/
 lemma additiveGaussianKernel_coe_def (f : E → EuclideanSpace ℝ κ) (hf : Measurable f)
     (Q : Matrix κ κ ℝ) :
     ⇑(additiveGaussianKernel f hf Q) = fun x ↦ multivariateGaussian (f x) Q := by rfl
+
 @[simp, grind =] lemma additiveGaussianKernel_apply (f : E → EuclideanSpace ℝ κ) (hf : Measurable f)
     (Q : Matrix κ κ ℝ) (x : E) :
     additiveGaussianKernel f hf Q x = multivariateGaussian (f x) Q := by rfl
+
 /-- `additiveGaussianKernel f hf Q` is a Markov kernel for every measurable $f$ and matrix $Q$. -/
 instance instIsMarkovKernelAdditiveGaussianKernel (f : E → EuclideanSpace ℝ κ) (hf : Measurable f)
     (Q : Matrix κ κ ℝ) : IsMarkovKernel (additiveGaussianKernel f hf Q) :=
   ⟨fun x ↦ inferInstanceAs (IsProbabilityMeasure (multivariateGaussian (f x) Q))⟩
+
 /-- A multivariate Gaussian density with positive-definite covariance $Q$ is uniformly bounded
 above by $(2\pi)^{-|\kappa|/2} (\det Q)^{-1/2}$. -/
 theorem multivariateGaussianPDFReal_le_const {Q : Matrix κ κ ℝ} (hQ : Q.PosDef)
@@ -156,6 +165,7 @@ theorem multivariateGaussianPDFReal_le_const {Q : Matrix κ κ ℝ} (hQ : Q.PosD
     rw [← exp_zero]; exact exp_le_exp.mpr (by linarith)
   exact mul_le_of_le_one_right
     (mul_nonneg (rpow_nonneg (by positivity) _) (rpow_nonneg hQ.det_pos.le _)) hexp
+
 /-- For $S \succ 0$, `multivariateGaussianPDFReal m S` is Bochner-integrable wrt `volume`. -/
 theorem integrable_multivariateGaussianPDFReal (m : EuclideanSpace ℝ κ) {S : Matrix κ κ ℝ}
     (hS : S.PosDef) : Integrable (multivariateGaussianPDFReal m S) volume := by
@@ -164,6 +174,7 @@ theorem integrable_multivariateGaussianPDFReal (m : EuclideanSpace ℝ κ) {S : 
     rw [multivariateGaussian_eq_withDensity hS m, multivariateGaussianPDF_def]
   exact integrable_of_eq_withDensity hlaw (measurable_multivariateGaussianPDFReal m S).aemeasurable
     (.of_forall (multivariateGaussianPDFReal_nonneg m S))
+
 /-- For $S \succ 0$, the Lebesgue integral of `multivariateGaussianPDFReal m S` equals $1$. -/
 theorem integral_multivariateGaussianPDFReal_eq_one (m : EuclideanSpace ℝ κ) {S : Matrix κ κ ℝ}
     (hS : S.PosDef) : ∫ x, multivariateGaussianPDFReal m S x ∂volume = 1 := by
@@ -174,6 +185,7 @@ theorem integral_multivariateGaussianPDFReal_eq_one (m : EuclideanSpace ℝ κ) 
   rw [Measure.restrict_univ] at hm
   rw [← hm, ← funext fun x ↦ congrFun (multivariateGaussianPDF_def m S) x,
     ← multivariateGaussian_eq_withDensity hS m, probReal_univ]
+
 private lemma measurable_uncurry_gaussianPDFReal_comp (f : E → EuclideanSpace ℝ κ)
     (hf : Measurable f) (Q : Matrix κ κ ℝ) :
     Measurable fun q : E × EuclideanSpace ℝ κ ↦ multivariateGaussianPDFReal (f q.1) Q q.2 := by
@@ -188,6 +200,7 @@ private lemma measurable_uncurry_gaussianPDFReal_comp (f : E → EuclideanSpace 
     Q⁻¹.toEuclideanLin.toContinuousLinearMap.measurable.comp hsub
   exact measurable_const.mul
     (((Continuous.measurable2 continuous_inner hsub hlin).neg.div_const 2).exp)
+
 /-- Pushing any measure $\mu$ forward through `additiveGaussianKernel f hf Q` equals the
 convolution `(μ.map f) ∗ multivariateGaussian 0 Q`. -/
 theorem bind_additiveGaussianKernel_eq_map_conv (μ : Measure E) (f : E → EuclideanSpace ℝ κ)
@@ -224,6 +237,7 @@ theorem integrable_chapmanKolmogorov_gaussian_mul {p : E → ℝ} (hp_int : Inte
     ← Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (multivariateGaussianPDFReal_le_const hQ (f x) y)
     (norm_nonneg (p x))
+
 private lemma integrable_prod_chapmanKolmogorov_gaussian {p : E → ℝ} (hp_nonneg : ∀ x, 0 ≤ p x)
     (hp_int : Integrable p volume) {f : E → EuclideanSpace ℝ κ} (hf : Measurable f)
     {Q : Matrix κ κ ℝ} (hQ : Q.PosDef) :
@@ -294,6 +308,7 @@ theorem withDensity_bind_additiveGaussianKernel {p : E → ℝ} (hp_nonneg : ∀
     (integrable_chapmanKolmogorov_gaussian_mul hp_int hf hQ y)
     (.of_forall fun x ↦ mul_nonneg (multivariateGaussianPDFReal_nonneg (f x) Q y) (hp_nonneg x)),
     chapmanKolmogorovDensity_apply]
+
 /-- Named-measure variant of `withDensity_bind_additiveGaussianKernel` for
 `μ = volume.withDensity (ENNReal.ofReal ∘ p)`. -/
 theorem bind_additiveGaussianKernel_eq_withDensity {μ : Measure E} {p : E → ℝ}
@@ -303,6 +318,7 @@ theorem bind_additiveGaussianKernel_eq_withDensity {μ : Measure E} {p : E → �
       volume.withDensity fun y ↦ ENNReal.ofReal
         (chapmanKolmogorovDensity p (fun x y' ↦ multivariateGaussianPDFReal (f x) Q y') y) := by
   rw [hμ]; exact withDensity_bind_additiveGaussianKernel hp_nonneg hp_int hf hQ
+
 /-- Bochner integrability of the Chapman–Kolmogorov propagated density under $Q \succ 0$. -/
 theorem integrable_chapmanKolmogorovDensity_gaussian {p : E → ℝ} (hp_nonneg : ∀ x, 0 ≤ p x)
     (hp_int : Integrable p volume) {f : E → EuclideanSpace ℝ κ} (hf : Measurable f)
@@ -310,6 +326,7 @@ theorem integrable_chapmanKolmogorovDensity_gaussian {p : E → ℝ} (hp_nonneg 
     Integrable (chapmanKolmogorovDensity p (fun x y ↦ multivariateGaussianPDFReal (f x) Q y))
       volume :=
   (integrable_prod_chapmanKolmogorov_gaussian hp_nonneg hp_int hf hQ).integral_prod_right
+
 /-- Mass-conservation identity $\int (\mathcal{P}_K p)(y)\,dy = \int p(x)\,dx$ for
 Chapman–Kolmogorov propagation under an additive-Gaussian kernel with $Q \succ 0$. -/
 theorem integral_chapmanKolmogorovDensity_gaussian {p : E → ℝ} (hp_nonneg : ∀ x, 0 ≤ p x)
@@ -351,52 +368,65 @@ section ContinuousBayes
 variable {E : Type*} [MeasureSpace E]
 /-- Continuous Bayes marginal evidence $Z(p, L) = \int_E L(x)\,p(x)\,d\mathrm{vol}(x)$. -/
 def continuousBayesEvidence (p L : E → ℝ) : ℝ := ∫ x, L x * p x ∂volume
+
 /-- Definitional unfolding of `continuousBayesEvidence p L`. -/
 lemma continuousBayesEvidence_def (p L : E → ℝ) :
     continuousBayesEvidence p L = ∫ x, L x * p x ∂volume := by rfl
+
 /-- Nonnegativity of `continuousBayesEvidence p L` when $p \ge 0$ and $L \ge 0$ pointwise. -/
 theorem continuousBayesEvidence_nonneg {p L : E → ℝ}
     (hp : ∀ x, 0 ≤ p x) (hL : ∀ x, 0 ≤ L x) : 0 ≤ continuousBayesEvidence p L :=
   integral_nonneg fun x ↦ mul_nonneg (hL x) (hp x)
+
 /-- Scaling the likelihood $L$ by $c$ scales `continuousBayesEvidence p L` by $c$. -/
 theorem continuousBayesEvidence_const_mul (c : ℝ) (p L : E → ℝ) :
     continuousBayesEvidence p (fun x ↦ c * L x) = c * continuousBayesEvidence p L := by
   simp only [continuousBayesEvidence_def, mul_assoc, integral_const_mul]
+
 /-- Positive evidence `0 < continuousBayesEvidence p L` forces integrability of $L \cdot p$. -/
 theorem integrable_mul_of_continuousBayesEvidence_pos {p L : E → ℝ}
     (hEv : 0 < continuousBayesEvidence p L) : Integrable (fun x ↦ L x * p x) volume :=
   Integrable.of_integral_ne_zero hEv.ne'
+
 /-- Normalized continuous Bayes posterior density $p^+(x) = (L(x)\,p(x)) / Z(p, L)$. -/
 def continuousBayesPosterior (p L : E → ℝ) (x : E) : ℝ :=
   (L x * p x) / continuousBayesEvidence p L
+
 /-- Definitional unfolding of `continuousBayesPosterior p L`. -/
 lemma continuousBayesPosterior_def (p L : E → ℝ) :
     continuousBayesPosterior p L = fun x ↦ (L x * p x) / continuousBayesEvidence p L := by rfl
+
 @[simp, grind =] lemma continuousBayesPosterior_apply (p L : E → ℝ) (x : E) :
     continuousBayesPosterior p L x = (L x * p x) / continuousBayesEvidence p L := by rfl
+
 /-- Scale-invariance of `continuousBayesPosterior` under positive likelihood scaling $c > 0$. -/
 theorem continuousBayesPosterior_const_mul {c : ℝ} (hc : 0 < c) (p L : E → ℝ) (x : E) :
     continuousBayesPosterior p (fun y ↦ c * L y) x = continuousBayesPosterior p L x := by
   rw [continuousBayesPosterior_apply, continuousBayesPosterior_apply,
     continuousBayesEvidence_const_mul, mul_assoc, mul_div_mul_left _ _ hc.ne']
+
 /-- Pointwise nonnegativity of `continuousBayesPosterior p L` when $p \ge 0$ and $L \ge 0$. -/
 theorem continuousBayesPosterior_nonneg {p L : E → ℝ}
     (hp : ∀ x, 0 ≤ p x) (hL : ∀ x, 0 ≤ L x) (x : E) : 0 ≤ continuousBayesPosterior p L x :=
   div_nonneg (mul_nonneg (hL x) (hp x)) (continuousBayesEvidence_nonneg hp hL)
+
 /-- Bochner integrability of `continuousBayesPosterior p L` from integrability of $L \cdot p$. -/
 theorem integrable_continuousBayesPosterior {p L : E → ℝ}
     (hInt : Integrable (fun x ↦ L x * p x) volume) :
     Integrable (continuousBayesPosterior p L) volume :=
   hInt.div_const (continuousBayesEvidence p L)
+
 /-- Bochner integrability of `continuousBayesPosterior p L` from positive marginal evidence. -/
 theorem integrable_continuousBayesPosterior_of_pos {p L : E → ℝ}
     (hEv : 0 < continuousBayesEvidence p L) : Integrable (continuousBayesPosterior p L) volume :=
   integrable_continuousBayesPosterior (integrable_mul_of_continuousBayesEvidence_pos hEv)
+
 /-- Unit-mass normalization $\int_E p^+(x)\,d\mathrm{vol}(x) = 1$ when
 `0 < continuousBayesEvidence p L`. -/
 theorem integral_continuousBayesPosterior_eq_one {p L : E → ℝ}
     (hEv : 0 < continuousBayesEvidence p L) : ∫ x, continuousBayesPosterior p L x ∂volume = 1 := by
   simp only [continuousBayesPosterior_apply, integral_div]; exact div_self hEv.ne'
+
 /-- When $p, L \ge 0$ and `0 < continuousBayesEvidence p L`, `volume.withDensity` of
 `continuousBayesPosterior p L` is an `IsProbabilityMeasure`. -/
 theorem isProbabilityMeasure_withDensity_continuousBayesPosterior {p L : E → ℝ}
@@ -408,6 +438,7 @@ theorem isProbabilityMeasure_withDensity_continuousBayesPosterior {p L : E → �
     ← ofReal_integral_eq_lintegral_ofReal (integrable_continuousBayesPosterior_of_pos hEv)
       (.of_forall (continuousBayesPosterior_nonneg hp hL)),
     integral_continuousBayesPosterior_eq_one hEv, ENNReal.ofReal_one]
+
 /-- Set-integral Bayes identity
 $\int_A L(x)\,p(x)\,d\mathrm{vol}(x) = Z(p, L) \int_A p^+(x)\,d\mathrm{vol}(x)$ whenever
 `0 < continuousBayesEvidence p L`. -/
@@ -415,6 +446,7 @@ theorem setIntegral_mul_eq_continuousBayesEvidence_mul_posterior {p L : E → �
     (hEv : 0 < continuousBayesEvidence p L) (A : Set E) : ∫ x in A, L x * p x ∂volume =
       continuousBayesEvidence p L * ∫ x in A, continuousBayesPosterior p L x ∂volume := by
   simp only [continuousBayesPosterior_apply, integral_div]; exact (mul_div_cancel₀ _ hEv.ne').symm
+
 /-- For measurable $A \subseteq E$, the posterior probability mass of $A$ under
 `volume.withDensity` equals $(\int_A L(x)\,p(x)\,d\mathrm{vol}(x)) / Z(p, L)$. -/
 theorem measureReal_withDensity_continuousBayesPosterior {p L : E → ℝ}
@@ -434,17 +466,21 @@ $p_1(x_1) = \int_{\mathbb{R}^{\iota_2}} p(\Phi^{-1}(x_1, x_2))\,dx_2$ along
 `EuclideanSpace.sumEquivProd`. -/
 def blockMarginalDensity₁ (p : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ) (x₁ : EuclideanSpace ℝ ι₁) : ℝ :=
   ∫ x₂ : EuclideanSpace ℝ ι₂, p (EuclideanSpace.sumEquivProd.symm (x₁, x₂)) ∂volume
+
 /-- Definitional unfolding of `blockMarginalDensity₁ p`. -/
 lemma blockMarginalDensity₁_def (p : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ) : blockMarginalDensity₁ p =
     fun x₁ ↦ ∫ x₂ : EuclideanSpace ℝ ι₂, p (EuclideanSpace.sumEquivProd.symm (x₁, x₂)) ∂volume := by
   rfl
+
 @[simp, grind =] lemma blockMarginalDensity₁_apply (p : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ)
     (x₁ : EuclideanSpace ℝ ι₁) : blockMarginalDensity₁ p x₁ =
       ∫ x₂ : EuclideanSpace ℝ ι₂, p (EuclideanSpace.sumEquivProd.symm (x₁, x₂)) ∂volume := by rfl
+
 /-- Nonnegativity of `blockMarginalDensity₁ p` when $p \ge 0$ pointwise. -/
 theorem blockMarginalDensity₁_nonneg {p : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ}
     (hp : ∀ x, 0 ≤ p x) (x₁ : EuclideanSpace ℝ ι₁) : 0 ≤ blockMarginalDensity₁ p x₁ :=
   integral_nonneg fun x₂ ↦ hp (EuclideanSpace.sumEquivProd.symm (x₁, x₂))
+
 /-- `EuclideanSpace.sumEquivProd` preserves Lebesgue measure between `EuclideanSpace ℝ (ι₁ ⊕ ι₂)`
 and `EuclideanSpace ℝ ι₁ × EuclideanSpace ℝ ι₂`. -/
 theorem measurePreserving_sumEquivProd :
@@ -453,6 +489,7 @@ theorem measurePreserving_sumEquivProd :
   (WithLp.volume_preserving_ofLp (EuclideanSpace ℝ ι₁) (EuclideanSpace ℝ ι₂)).comp
     (LinearIsometryEquiv.measurePreserving
       (PiLp.sumPiLpEquivProdLpPiLp 2 (fun _ : ι₁ ⊕ ι₂ ↦ ℝ)))
+
 /-- `EuclideanSpace.sumEquivProd.symm` preserves Lebesgue measure from
 `EuclideanSpace ℝ ι₁ × EuclideanSpace ℝ ι₂` onto `EuclideanSpace ℝ (ι₁ ⊕ ι₂)`. -/
 theorem measurePreserving_sumEquivProd_symm :
@@ -460,26 +497,31 @@ theorem measurePreserving_sumEquivProd_symm :
       (volume.prod volume) volume :=
   measurePreserving_sumEquivProd.symm
     (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ι₁) (κ := ι₂)).toHomeomorph.toMeasurableEquiv
+
 private lemma integrable_comp_sumEquivProd_symm {g : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ}
     (hg : Integrable g volume) :
     Integrable (fun z : EuclideanSpace ℝ ι₁ × EuclideanSpace ℝ ι₂ ↦
       g (EuclideanSpace.sumEquivProd.symm z)) (volume.prod volume) := by
   let e := (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ι₁) (κ := ι₂)).toHomeomorph.toMeasurableEquiv
   exact (measurePreserving_sumEquivProd_symm.integrable_comp_emb e.symm.measurableEmbedding).mpr hg
+
 private lemma integral_comp_sumEquivProd_symm (g : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ) :
     ∫ z : EuclideanSpace ℝ ι₁ × EuclideanSpace ℝ ι₂,
       g (EuclideanSpace.sumEquivProd.symm z) ∂(volume.prod volume) = ∫ x, g x ∂volume := by
   let e := (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ι₁) (κ := ι₂)).toHomeomorph.toMeasurableEquiv
   exact measurePreserving_sumEquivProd_symm.integral_comp e.symm.measurableEmbedding g
+
 /-- Bochner integrability of `blockMarginalDensity₁ p` when $p$ is integrable. -/
 theorem integrable_blockMarginalDensity₁ {p : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ}
     (hp : Integrable p volume) : Integrable (blockMarginalDensity₁ p) volume :=
   (integrable_comp_sumEquivProd_symm hp).integral_prod_left
+
 /-- Total-mass conservation $\int p_1(x_1)\,dx_1 = \int p(x)\,dx$ under block marginalization. -/
 theorem integral_blockMarginalDensity₁ {p : EuclideanSpace ℝ (ι₁ ⊕ ι₂) → ℝ}
     (hp : Integrable p volume) : ∫ x₁, blockMarginalDensity₁ p x₁ ∂volume = ∫ x, p x ∂volume :=
   (integral_prod _ (integrable_comp_sumEquivProd_symm hp)).symm.trans
     (integral_comp_sumEquivProd_symm p)
+
 /-- Pushing `volume.withDensity (ENNReal.ofReal ∘ p)` forward along `x ↦ (sumEquivProd x).1`
 yields `volume.withDensity` of `blockMarginalDensity₁ p`. -/
 theorem map_fst_withDensity_eq_withDensity_blockMarginalDensity₁
@@ -511,6 +553,7 @@ theorem map_fst_withDensity_eq_withDensity_blockMarginalDensity₁
     ENNReal.ofReal (p (EuclideanSpace.sumEquivProd.symm (x₁, y))) ∂volume = _
   rw [← ofReal_integral_eq_lintegral_ofReal hx₁
     (.of_forall fun x₂ ↦ hp_nonneg (EuclideanSpace.sumEquivProd.symm (x₁, x₂)))]; rfl
+
 /-- **Block-Marginal Bayes Evidence Identity**: when $L$ factors through the first block via $L_1$
 and $x \mapsto L(x)\,p(x)$ is integrable, the joint evidence equals the first-block marginal
 evidence `continuousBayesEvidence (blockMarginalDensity₁ p) L₁`. -/
@@ -530,6 +573,7 @@ theorem continuousBayesEvidence_eq_blockMarginalDensity₁
       rw [continuousBayesEvidence_def]
       refine integral_congr_ae (.of_forall fun x₁ ↦ ?_); dsimp only
       simp_rw [hL x₁]; rw [integral_const_mul, blockMarginalDensity₁_apply]
+
 /-- **Block-Marginal Bayes Posterior Commutation**: when $L$ factors through the first block via
 $L_1$ and $x \mapsto L(x)\,p(x)$ is integrable, marginalizing the joint Bayes posterior over the
 second block coincides everywhere with the Bayes posterior of `blockMarginalDensity₁ p`. -/
@@ -579,14 +623,17 @@ $m^+(y) = m + K^*(H, R, P)\,(y - H m)$ in `EuclideanSpace ℝ ι`. -/
 def kalmanUpdatedMean (H : Matrix κ ι ℝ) (R : Matrix κ κ ℝ) (P : Matrix ι ι ℝ)
     (m : EuclideanSpace ℝ ι) (y : EuclideanSpace ℝ κ) : EuclideanSpace ℝ ι :=
   m + (kalmanFilterGain H R P).toEuclideanLin (y - H.toEuclideanLin m)
+
 /-- Definitional unfolding of `kalmanUpdatedMean H R P m`. -/
 lemma kalmanUpdatedMean_def (H : Matrix κ ι ℝ) (R : Matrix κ κ ℝ) (P : Matrix ι ι ℝ)
     (m : EuclideanSpace ℝ ι) : kalmanUpdatedMean H R P m =
       fun y ↦ m + (kalmanFilterGain H R P).toEuclideanLin (y - H.toEuclideanLin m) := by rfl
+
 @[simp, grind =] lemma kalmanUpdatedMean_apply (H : Matrix κ ι ℝ) (R : Matrix κ κ ℝ)
     (P : Matrix ι ι ℝ) (m : EuclideanSpace ℝ ι) (y : EuclideanSpace ℝ κ) :
     kalmanUpdatedMean H R P m y =
       m + (kalmanFilterGain H R P).toEuclideanLin (y - H.toEuclideanLin m) := by rfl
+
 /-- **Weinstein–Aronszajn / Schur Determinant Factorization** for the Kalman measurement update:
 $\det(H P H^\top + R)\,\det(\mathcal{U}(H, R, P)) = \det(R)\,\det(P)$ for $P, R \succ 0$. -/
 theorem det_kalmanInnovCov_mul_det_kalmanMeasUpdateCov (H : Matrix κ ι ℝ)
@@ -615,6 +662,7 @@ theorem det_kalmanInnovCov_mul_det_kalmanMeasUpdateCov (H : Matrix κ ι ℝ)
     (kalmanInnovCov H R P).det * Pplus.det
       = (Pplus.det * Pplus⁻¹.det) * (R.det * P.det) := by rw [hdetS]; ring
     _ = R.det * P.det := by rw [hdet_cancel, one_mul]
+
 /-- Precision-gain cancellation $(P^+)^{-1} K^*(H, R, P) = H^\top R^{-1}$ for $P, R \succ 0$. -/
 theorem inv_kalmanMeasUpdateCov_mul_kalmanFilterGain (H : Matrix κ ι ℝ)
     {R : Matrix κ κ ℝ} {P : Matrix ι ι ℝ} (hP : P.PosDef) (hR : R.PosDef) :
@@ -628,6 +676,7 @@ theorem inv_kalmanMeasUpdateCov_mul_kalmanFilterGain (H : Matrix κ ι ℝ)
     Pplus⁻¹ * (Pplus * Hᵀ * R⁻¹) = (Pplus⁻¹ * Pplus) * (Hᵀ * R⁻¹) := by
       simp only [Matrix.mul_assoc]
     _ = Hᵀ * R⁻¹ := by rw [hinv, Matrix.one_mul]
+
 private lemma inner_toEuclideanLin_symm_sub {d : Type*} [Fintype d] [DecidableEq d]
     {M : Matrix d d ℝ} (hM : M.IsSymm) (a b : EuclideanSpace ℝ d) :
     ⟪a - b, M.toEuclideanLin (a - b)⟫ =
@@ -639,15 +688,18 @@ private lemma inner_toEuclideanLin_symm_sub {d : Type*} [Fintype d] [DecidableEq
           Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]
       _ = ⟪a, M.toEuclideanLin b⟫ := by rw [hM.eq, real_inner_comm]
   rw [map_sub, inner_sub_left, inner_sub_right, inner_sub_right, hadj]; ring
+
 private lemma inner_transpose_toEuclideanLin {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (A : Matrix β α ℝ) (u : EuclideanSpace ℝ α)
     (v : EuclideanSpace ℝ β) : ⟪A.toEuclideanLin u, v⟫ = ⟪u, Aᵀ.toEuclideanLin v⟫ := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial A,
     Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_right]
+
 private lemma toEuclideanLin_mul_apply {α β γ : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (A : Matrix γ β ℝ) (B : Matrix β α ℝ) (v : EuclideanSpace ℝ α) :
     A.toEuclideanLin (B.toEuclideanLin v) = (A * B).toEuclideanLin v := by
   ext i; simp [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+
 /-- **Mahalanobis Quadratic-Form Completion of Squares** for linear-Gaussian Bayes–Kalman updates:
 $\langle y - H x, R^{-1}(y - H x)\rangle + \langle x - m, P^{-1}(x - m)\rangle =
 \langle y - H m, R_e^{-1}(y - H m)\rangle + \langle x - m^+, (P^+)^{-1}(x - m^+)\rangle$. -/
@@ -704,6 +756,7 @@ theorem kalman_mahalanobis_completion_of_squares (H : Matrix κ ι ℝ)
       hPplusK, hKe]
     linarith [he_sum]
   exact hLHS.trans hRHS.symm
+
 /-- **Exact Pointwise Gaussian Product Identity**: for $P, R \succ 0$, the product
 $\mathcal{N}(y; H x, R)\,\mathcal{N}(x; m, P)$ factors identically at every $(x, y)$ into
 $\mathcal{N}(y; H m, H P H^\top + R)\,\mathcal{N}(x; m^+(y), \mathcal{U}(H, R, P))$. -/
@@ -746,6 +799,7 @@ theorem multivariateGaussianPDFReal_mul_linear (H : Matrix κ ι ℝ)
             (kalmanMeasUpdateCov H R P).det ^ (-(1 : ℝ) / 2)) *
           (exp (-q₃ / 2) * exp (-q₄ / 2)) := by rw [hdet_rpow, hexp]
     _ = _ := by ring
+
 /-- **Closed-Form Linear-Gaussian Bayes Evidence**: for $P, R \succ 0$, the marginal evidence of
 $\mathcal{N}(m, P)$ under $x \mapsto \mathcal{N}(y; H x, R)$ equals
 $\mathcal{N}(y; H m, H P H^\top + R)$ at every $y$. -/
@@ -759,6 +813,7 @@ theorem continuousBayesEvidence_multivariateGaussian_linear (H : Matrix κ ι �
   rw [continuousBayesEvidence_def]; simp_rw [multivariateGaussianPDFReal_mul_linear H hP hR m _ y]
   rw [integral_const_mul,
     integral_multivariateGaussianPDFReal_eq_one (kalmanUpdatedMean H R P m y) hPplus, mul_one]
+
 /-- Strict positivity of the linear-Gaussian marginal Bayes evidence at every measurement $y$. -/
 theorem continuousBayesEvidence_multivariateGaussian_linear_pos (H : Matrix κ ι ℝ)
     {R : Matrix κ κ ℝ} {P : Matrix ι ι ℝ} (hP : P.PosDef) (hR : R.PosDef)
@@ -767,6 +822,7 @@ theorem continuousBayesEvidence_multivariateGaussian_linear_pos (H : Matrix κ �
         (fun x ↦ multivariateGaussianPDFReal (H.toEuclideanLin x) R y) := by
   rw [continuousBayesEvidence_multivariateGaussian_linear H hP hR m y]
   exact multivariateGaussianPDFReal_pos (det_kalmanInnovCov_pos H hP.posSemidef hR) _ y
+
 /-- **Exact Linear-Gaussian Bayes–Kalman Posterior Density Theorem**: for $P, R \succ 0$, the
 continuous Bayes posterior density of $\mathcal{N}(m, P)$ under $x \mapsto \mathcal{N}(y; H x, R)$
 equals $\mathcal{N}(x; m^+(y), \mathcal{U}(H, R, P))$ pointwise for every $x$ and $y$. -/
@@ -780,6 +836,7 @@ theorem continuousBayesPosterior_multivariateGaussian_linear (H : Matrix κ ι �
     (det_kalmanInnovCov_pos H hP.posSemidef hR) (H.toEuclideanLin m) y
   rw [continuousBayesPosterior_apply, continuousBayesEvidence_multivariateGaussian_linear H hP hR m,
     multivariateGaussianPDFReal_mul_linear H hP hR m x y, mul_div_cancel_left₀ _ hpos.ne']
+
 /-- Measure-level Bayes–Kalman posterior identity: Lebesgue measure weighted by the continuous
 Bayes posterior density equals
 `multivariateGaussian (kalmanUpdatedMean H R P m y) (kalmanMeasUpdateCov H R P)`. -/
@@ -793,6 +850,7 @@ theorem withDensity_continuousBayesPosterior_multivariateGaussian_linear (H : Ma
   have hPplus : (kalmanMeasUpdateCov H R P).PosDef := posDef_kalmanMeasUpdateCov_of_posDef H hP hR
   simp_rw [continuousBayesPosterior_multivariateGaussian_linear H hP hR m _ y]
   rw [multivariateGaussian_eq_withDensity hPplus, multivariateGaussianPDF_def]
+
 /-- **Pointwise Affine-Gaussian Chapman–Kolmogorov Density Identity**: for $P, Q \succ 0$,
 `chapmanKolmogorovDensity` propagates $\mathcal{N}(m, P)$ through
 $(x, y) \mapsto \mathcal{N}(y; F x + u, Q)$ to $\mathcal{N}(y; F m + u, F P F^\top + Q)$. -/
@@ -809,6 +867,7 @@ theorem chapmanKolmogorovDensity_multivariateGaussian_affine (F : Matrix κ ι �
   rw [← continuousBayesEvidence_def,
     continuousBayesEvidence_multivariateGaussian_linear F hP hQ m (y - u),
     kalmanInnovCov_def, ← hshift (F.toEuclideanLin m) (F * P * Fᵀ + Q)]
+
 /-- **Loewner Covariance Reduction** in the Kalman measurement update: for $P \succeq 0$ and
 $R \succ 0$, the covariance reduction $P - \mathcal{U}(H, R, P)$ is positive semidefinite. -/
 theorem posSemidef_sub_kalmanMeasUpdateCov (H : Matrix κ ι ℝ)
@@ -827,6 +886,7 @@ end LinearGaussianExactness
 section FinTwoBenchmarks
 private def finTwoCoupledPriorCov : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else 1
+
 private lemma posDef_finTwoCoupledPriorCov : finTwoCoupledPriorCov.PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr
     ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [finTwoCoupledPriorCov], fun x hx ↦ ?_⟩
@@ -839,6 +899,7 @@ private lemma posDef_finTwoCoupledPriorCov : finTwoCoupledPriorCov.PosDef := by
   rcases hne with h0 | h1
   · have hpos : 0 < x 0 ^ 2 := sq_pos_of_ne_zero h0; positivity
   · have hpos : 0 < x 1 ^ 2 := sq_pos_of_ne_zero h1; positivity
+
 /-- Positive `Fin 2` benchmark: an off-diagonally coupled SPD prior covariance $P$ on `Fin 2`,
 observation matrix $H$, SPD noise covariance $R$, mean $m$, and measurement $y$ simultaneously
 realizing positive Bayes evidence, exact Bayes–Kalman posterior density, Loewner covariance
@@ -875,6 +936,7 @@ theorem exists_coupled_kalman_bayes_exactness_fin_two :
     simpa [H, hK] using hKS.symm
   have hP00 : P 0 0 = 0 := by rw [hP0]; rfl
   simp [P, finTwoCoupledPriorCov] at hP00
+
 /-- Positive `Fin 2 ⊕ Fin 2` benchmark: on 4-dimensional `EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)`, a
 positive-definite Gaussian joint prior density $p$ and first-block Gaussian likelihood $L$ realize
 positive evidence and exact block-marginal Bayes commutation at every $x_1 \in \mathbb{R}^2$. -/
@@ -910,6 +972,7 @@ theorem exists_coupled_blockMarginal_commutation_fin_two :
     fun x ↦ multivariateGaussianPDFReal_pos posDef_finTwoCoupledPriorCov.det_pos _ y₀,
     hL_fac, hEv_pos, continuousBayesEvidence_eq_blockMarginalDensity₁ hL_fac hInt,
     blockMarginalDensity₁_continuousBayesPosterior hL_fac hInt⟩
+
 /-- Negative sharpness benchmark on `Fin 2`: dropping positive definiteness of $R$ (even when
 $P \succ 0$ and both $R$ and $H P H^\top + R$ are symmetric and invertible) refutes Loewner
 covariance reduction `(P - kalmanMeasUpdateCov H R P).PosSemidef`. -/
@@ -940,6 +1003,7 @@ theorem exists_not_posSemidef_sub_kalmanMeasUpdateCov_fin_two :
   rw [hsub] at hpsd
   have hnn := hpsd.dotProduct_mulVec_nonneg (![1, 0] : Fin 2 → ℝ)
   simp [Fin.sum_univ_two, dotProduct, Matrix.mulVec] at hnn; linarith
+
 /-- Negative sharpness benchmark on `Fin 2`: omitting `0 < continuousBayesEvidence p L` allows a
 positive-definite Gaussian prior density $p$ and nonnegative likelihood $L \equiv 0$ with
 `∫ x, continuousBayesPosterior p L x ∂volume ≠ 1`. -/

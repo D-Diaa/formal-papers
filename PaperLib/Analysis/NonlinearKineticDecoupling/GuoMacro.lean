@@ -301,7 +301,7 @@ theorem torus_poincare_zero_mean {d : ℕ} {φ : UnitAddTorus (Fin d) → ℝ}
 
 end TorusPoincare
 
-/-! ### Section 2: Macroscopic Coordinates, Moments, and Korn Inequality -/
+/-! ### Section 2: Orthogonal Symmetries and Maxwellian Moments -/
 
 section MacroscopicMoments
 
@@ -841,7 +841,7 @@ lemma integral_four_coords_standardMaxwellian {d : ℕ} (hd : 2 ≤ d) (i j k m 
 
 end MacroscopicMoments
 
-/-! ### Section 3: Macroscopic Coordinates, Dual Test Functions, and Torus Korn Inequality -/
+/-! ### Section 3: Macroscopic Coordinates, Velocity Pairings, and Linearized Operator Bounds -/
 
 section MacroscopicStructure
 

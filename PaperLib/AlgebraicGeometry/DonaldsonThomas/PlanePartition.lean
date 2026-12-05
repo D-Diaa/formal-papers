@@ -53,43 +53,58 @@ namespace SolidYoungDiagram
 instance instSetLike : SetLike SolidYoungDiagram (ℕ × ℕ × ℕ) where
   coe D := D.cells
   coe_injective _ _ h := by rwa [SolidYoungDiagram.ext_iff, ← Finset.coe_inj]
+
 /-- Inclusion partial order on $3$-dimensional Young diagrams. -/
 instance instPartialOrder : PartialOrder SolidYoungDiagram := .ofSetLike SolidYoungDiagram
+
 /-- The empty solid diagram as bottom element. -/
 instance instOrderBot : OrderBot SolidYoungDiagram where
   bot := ⟨∅, by rw [Finset.coe_empty]; exact isLowerSet_empty⟩
   bot_le _ _ hx := absurd hx (Finset.notMem_empty _)
+
 /-- Membership in `D.cells` is equivalent to `SetLike` membership in `D`. -/
 @[simp, grind =] theorem mem_cells {D : SolidYoungDiagram} {x : ℕ × ℕ × ℕ} :
     x ∈ D.cells ↔ x ∈ D := Iff.rfl
+
 /-- Membership in `SolidYoungDiagram.mk cells h` is membership in `cells`. -/
 @[simp] theorem mem_mk {cells : Finset (ℕ × ℕ × ℕ)} {h : IsLowerSet (cells : Set (ℕ × ℕ × ℕ))}
     {x : ℕ × ℕ × ℕ} : x ∈ mk cells h ↔ x ∈ cells := Iff.rfl
+
 /-- The cell finset of the empty solid diagram `⊥` is `∅`. -/
 @[simp] theorem cells_bot : (⊥ : SolidYoungDiagram).cells = ∅ := by rfl
+
 /-- No lattice cell belongs to the empty solid diagram `⊥`. -/
 @[simp] theorem notMem_bot (x : ℕ × ℕ × ℕ) : x ∉ (⊥ : SolidYoungDiagram) := Finset.notMem_empty x
+
 /-- Decidable cell membership in a `SolidYoungDiagram`. -/
 instance decidableMem (D : SolidYoungDiagram) : DecidablePred (· ∈ D) :=
   inferInstanceAs (DecidablePred (· ∈ D.cells))
+
 /-- Downward closure of membership in a `SolidYoungDiagram` along all three coordinates. -/
 theorem mem_of_le (D : SolidYoungDiagram) {x y : ℕ × ℕ × ℕ} (hxy : x ≤ y) (hy : y ∈ D) :
     x ∈ D := D.isLowerSet hxy hy
+
 /-- The **volume** (number of cells) $|\Pi|$ of a $3$-dimensional Young diagram. -/
 def volume (D : SolidYoungDiagram) : ℕ := D.cells.card
+
 /-- Explicit cardinality formula for `SolidYoungDiagram.volume`. -/
 theorem volume_def (D : SolidYoungDiagram) : D.volume = D.cells.card := by rfl
+
 /-- The empty solid diagram `⊥` has volume `0`. -/
 @[simp] theorem volume_bot : (⊥ : SolidYoungDiagram).volume = 0 := by rfl
+
 /-- The volume of `SolidYoungDiagram.mk cells h` is `cells.card`. -/
 @[simp] theorem volume_mk (cells : Finset (ℕ × ℕ × ℕ)) (h : IsLowerSet (cells : Set (ℕ × ℕ × ℕ))) :
     (mk cells h).volume = cells.card := by rfl
+
 /-- The single-box solid diagram $\{(0, 0, 0)\} \subseteq \mathbb{N}^3$. -/
 def unitBox : SolidYoungDiagram := ⟨{(0, 0, 0)}, fun _ _ hxy hy ↦ by
   rw [Finset.coe_singleton, Set.mem_singleton_iff] at hy ⊢; subst hy
   exact nonpos_iff_eq_zero.mp hxy⟩
+
 /-- The single-box solid diagram `unitBox` has volume `1`. -/
 @[simp] theorem volume_unitBox : unitBox.volume = 1 := by rfl
+
 /-- Distinct $3$-dimensional Young diagrams (`⊥` vs `unitBox`). -/
 instance instNontrivial : Nontrivial SolidYoungDiagram :=
   ⟨⟨⊥, unitBox, fun h ↦ by have := congrArg volume h; simp at this⟩⟩
@@ -126,6 +141,7 @@ def permEquiv (σ : Equiv.Perm (Fin 3)) : SolidYoungDiagram ≃o SolidYoungDiagr
       (permTuple σ).toEquiv.toEmbedding.injective heq ▸ hy,
      fun h _ hy ↦ Finset.mem_map.mp hy |> fun ⟨x, hx, heq⟩ ↦
       heq ▸ Finset.mem_map.mpr ⟨x, h hx, rfl⟩⟩
+
 /-- Coordinate permutations preserve the volume of a $3$-dimensional Young diagram. -/
 @[simp] theorem volume_permEquiv (σ : Equiv.Perm (Fin 3)) (D : SolidYoungDiagram) :
     (D.permEquiv σ).volume = D.volume := Finset.card_map _
@@ -148,42 +164,56 @@ namespace PlanePartition
 instance instFunLike : FunLike PlanePartition ℕ (ℕ → ℕ) where
   coe π := π.entry
   coe_injective π₁ π₂ h := by cases π₁; cases π₂; congr
+
 /-- The `entry` field of a `PlanePartition` agrees with its `FunLike` coercion. -/
 @[simp] theorem entry_eq_coe (π : PlanePartition) : π.entry = (π : ℕ → ℕ → ℕ) := by rfl
+
 /-- Evaluating `PlanePartition.mk e ha hf` at `(i, j)` returns `e i j`. -/
 @[simp] theorem mk_apply (e : ℕ → ℕ → ℕ) (ha hf) (i j : ℕ) :
     (mk e ha hf : PlanePartition) i j = e i j := by rfl
+
 /-- Pointwise extensionality of plane partitions. -/
 theorem ext_iff_apply {π₁ π₂ : PlanePartition} : π₁ = π₂ ↔ ∀ i j, π₁ i j = π₂ i j :=
   ⟨fun h _ _ ↦ h ▸ rfl, fun h ↦ PlanePartition.ext (funext fun i ↦ funext (h i))⟩
+
 /-- Pointwise partial order on `PlanePartition`. -/
 instance instPartialOrder : PartialOrder PlanePartition where
   le π₁ π₂ := ∀ i j, π₁ i j ≤ π₂ i j
   le_refl _ _ _ := le_rfl
   le_trans _ _ _ h₁₂ h₂₃ i j := (h₁₂ i j).trans (h₂₃ i j)
   le_antisymm _ _ h₁₂ h₂₁ := ext_iff_apply.mpr fun i j ↦ le_antisymm (h₁₂ i j) (h₂₁ i j)
+
 /-- Pointwise characterization of the partial order on `PlanePartition`. -/
 @[grind =] theorem le_def {π₁ π₂ : PlanePartition} :
     π₁ ≤ π₂ ↔ ∀ i j, π₁ i j ≤ π₂ i j := Iff.rfl
+
 /-- The identically zero plane partition as bottom element. -/
 instance instOrderBot : OrderBot PlanePartition where
   bot := ⟨fun _ _ ↦ 0, fun _ _ _ _ _ _ ↦ le_rfl, by simp⟩
   bot_le _ _ _ := Nat.zero_le _
+
 /-- Every entry of the empty plane partition `⊥` equals `0`. -/
 @[simp] theorem bot_apply (i j : ℕ) : (⊥ : PlanePartition) i j = 0 := by rfl
+
 /-- The finite support $\{(i, j) \in \mathbb{N}^2 \mid \pi(i, j) \neq 0\}$ of a plane partition. -/
 noncomputable def support (π : PlanePartition) : Finset (ℕ × ℕ) := π.finite_support.toFinset
+
 /-- A pair `(i, j)` lies in `π.support` if and only if `π i j ≠ 0`. -/
 @[simp, grind =] theorem mem_support {π : PlanePartition} {p : ℕ × ℕ} :
     p ∈ π.support ↔ π p.1 p.2 ≠ 0 := π.finite_support.mem_toFinset
+
 /-- The support of the empty plane partition `⊥` is `∅`. -/
 @[simp] theorem support_bot : (⊥ : PlanePartition).support = ∅ := by ext; simp
+
 /-- The **volume** $|\pi| = \sum_{(i, j) \in \mathrm{supp}(\pi)} \pi(i, j)$ of a plane partition. -/
 noncomputable def volume (π : PlanePartition) : ℕ := ∑ p ∈ π.support, π p.1 p.2
+
 /-- Explicit support-sum formula for `PlanePartition.volume`. -/
 theorem volume_def (π : PlanePartition) : π.volume = ∑ p ∈ π.support, π p.1 p.2 := by rfl
+
 /-- The empty plane partition `⊥` has volume `0`. -/
 @[simp] theorem volume_bot : (⊥ : PlanePartition).volume = 0 := by simp [volume]
+
 /-- Single-cell plane partition of height $1$ at $(0, 0)$. -/
 def unitPart : PlanePartition :=
   ⟨fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0, fun _ _ _ _ _ _ ↦ by split_ifs <;> omega,
@@ -191,10 +221,12 @@ def unitPart : PlanePartition :=
       simp only [Set.mem_ofPred_eq, ne_eq, ite_eq_right_iff, Classical.not_forall, one_ne_zero,
         not_false_eq_true, exists_prop, and_true] at h
       exact Prod.ext h.1 h.2⟩
+
 /-- The single-cell plane partition `unitPart` has volume `1`. -/
 @[simp] theorem volume_unitPart : unitPart.volume = 1 := by
   have hs : unitPart.support = {(0, 0)} := by ext ⟨i, j⟩; simp [unitPart]
   rw [volume, hs, Finset.sum_singleton]; rfl
+
 /-- Distinct plane partitions (`⊥` vs `unitPart`). -/
 instance instNontrivial : Nontrivial PlanePartition :=
   ⟨⟨⊥, unitPart, fun h ↦ by have := congrArg volume h; simp at this⟩⟩
@@ -203,15 +235,19 @@ instance instNontrivial : Nontrivial PlanePartition :=
 $\pi(i, j) \le c$ everywhere and $\pi(i, j) = 0$ whenever $a \le i$ or $b \le j$. -/
 def FitsInBox (a b c : ℕ) (π : PlanePartition) : Prop :=
   (∀ i j, π i j ≤ c) ∧ ∀ i j, (a ≤ i ∨ b ≤ j) → π i j = 0
+
 /-- Explicit proposition formula for `PlanePartition.FitsInBox`. -/
 theorem fitsInBox_def (a b c : ℕ) (π : PlanePartition) :
     π.FitsInBox a b c = ((∀ i j, π i j ≤ c) ∧ ∀ i j, (a ≤ i ∨ b ≤ j) → π i j = 0) := by rfl
+
 /-- Pointwise characterization of `PlanePartition.FitsInBox`. -/
 @[grind =] theorem fitsInBox_iff {a b c : ℕ} {π : PlanePartition} :
     π.FitsInBox a b c ↔ (∀ i j, π i j ≤ c) ∧ ∀ i j, (a ≤ i ∨ b ≤ j) → π i j = 0 := Iff.rfl
+
 /-- The empty plane partition fits inside every $a \times b \times c$ box. -/
 theorem fitsInBox_bot (a b c : ℕ) : (⊥ : PlanePartition).FitsInBox a b c :=
   ⟨fun _ _ ↦ Nat.zero_le c, fun _ _ _ ↦ rfl⟩
+
 /-- When $\pi \in \mathrm{PP}(a, b, c)$, its volume equals $\sum_{i < a} \sum_{j < b} \pi(i, j)$. -/
 theorem volume_eq_sum_range_of_fitsInBox {a b c : ℕ} {π : PlanePartition}
     (hπ : π.FitsInBox a b c) :
@@ -221,11 +257,13 @@ theorem volume_eq_sum_range_of_fitsInBox {a b c : ℕ} {π : PlanePartition}
     by_contra hne; exact hnot (mem_support.mpr hne)
   rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]
   by_contra h; exact (mem_support.mp hp) (hπ.2 p.1 p.2 (by omega))
+
 /-- Positive `[Nontrivial]` witness for `PlanePartition.FitsInBox`. -/
 theorem exists_nontrivial_fitsInBox : ∃ π : PlanePartition, π ≠ ⊥ ∧ π.FitsInBox 1 1 1 :=
   ⟨unitPart, fun h ↦ by have := congrArg volume h; simp at this,
     ⟨fun _ _ ↦ by simp only [unitPart, mk_apply]; split_ifs <;> omega,
      fun _ _ _ ↦ by simp only [unitPart, mk_apply]; exact ite_eq_right_iff.mpr fun _ ↦ by omega⟩⟩
+
 /-- Negative `[Nontrivial]` witness for `PlanePartition.FitsInBox`. -/
 theorem exists_nontrivial_not_fitsInBox (a b c : ℕ) :
     ∃ π : PlanePartition, ¬ π.FitsInBox a b c :=
@@ -251,9 +289,11 @@ private lemma lt_volume_add_one_of_mem (D : SolidYoungDiagram) {i j k : ℕ} (h 
     fun _ hx ↦ Finset.mem_map.mp hx |> fun ⟨m, hm, hr⟩ ↦ hr ▸ D.mem_of_le (x := (i, j, m))
       (y := (i, j, k)) ⟨le_rfl, le_rfl, Nat.le_of_lt_succ (Finset.mem_range.mp hm)⟩ h)
   rw [Finset.card_map, Finset.card_range] at hc; rw [volume]; omega
+
 /-- Vertical column height $\pi_D(i, j) = |\{k \in \mathbb{N} \mid (i, j, k) \in D\}|$. -/
 def colHeight (D : SolidYoungDiagram) (i j : ℕ) : ℕ :=
   ((Finset.range (D.volume + 1)).filter fun k ↦ (i, j, k) ∈ D).card
+
 private lemma mem_iff_lt_colHeight (D : SolidYoungDiagram) {i j k : ℕ} :
     (i, j, k) ∈ D ↔ k < D.colHeight i j := by
   classical
@@ -294,6 +334,7 @@ noncomputable def ofPlanePartition (π : PlanePartition) : SolidYoungDiagram whe
     exact ⟨(i₁, j₁),
       PlanePartition.mem_support.mpr (Nat.pos_iff_ne_zero.mp (Nat.zero_lt_of_lt hk₁)),
       k₁, hk₁, rfl⟩
+
 /-- Membership in `SolidYoungDiagram.ofPlanePartition π` is `x.2.2 < π x.1 x.2.1`. -/
 @[simp, grind =] theorem mem_ofPlanePartition {π : PlanePartition} {x : ℕ × ℕ × ℕ} :
     x ∈ ofPlanePartition π ↔ x.2.2 < π x.1 x.2.1 := by
@@ -323,12 +364,15 @@ noncomputable def equivPlanePartition : SolidYoungDiagram ≃o PlanePartition wh
      fun h i j ↦ by
       by_contra hlt; exact lt_irrefl _
         ((D₂.mem_iff_lt_colHeight).mp (h ((D₁.mem_iff_lt_colHeight).mpr (not_le.mp hlt))))⟩
+
 /-- Evaluating `SolidYoungDiagram.equivPlanePartition D` at `(i, j)` gives `D.colHeight i j`. -/
 @[simp] theorem equivPlanePartition_apply (D : SolidYoungDiagram) (i j : ℕ) :
     equivPlanePartition D i j = D.colHeight i j := by rfl
+
 /-- Membership in `SolidYoungDiagram.equivPlanePartition.symm π` is `x.2.2 < π x.1 x.2.1`. -/
 @[simp] theorem mem_equivPlanePartition_symm {π : PlanePartition} {x : ℕ × ℕ × ℕ} :
     x ∈ equivPlanePartition.symm π ↔ x.2.2 < π x.1 x.2.1 := mem_ofPlanePartition
+
 /-- Volume preservation of `SolidYoungDiagram.equivPlanePartition.symm`: $|\Pi(\pi)| = |\pi|$. -/
 @[simp] theorem volume_symm_equivPlanePartition (π : PlanePartition) :
     (equivPlanePartition.symm π).volume = π.volume := by
@@ -341,6 +385,7 @@ noncomputable def equivPlanePartition : SolidYoungDiagram ≃o PlanePartition wh
       obtain ⟨k₁, _, rfl⟩ := Finset.mem_map.mp hx₁; obtain ⟨k₂, _, heq⟩ := Finset.mem_map.mp hx₂
       change (p₂.1, p₂.2, k₂) = (p₁.1, p₁.2, k₁) at heq
       injection heq with h1 heq'; injection heq' with h2 _; exact hne (Prod.ext h1 h2).symm
+
 /-- Volume preservation of `SolidYoungDiagram.equivPlanePartition`: $|\pi_\Pi| = |\Pi|$. -/
 @[simp] theorem volume_equivPlanePartition (D : SolidYoungDiagram) :
     (equivPlanePartition D).volume = D.volume := by
@@ -381,18 +426,21 @@ private noncomputable def vec3Equiv : (ℕ × ℕ × ℕ) ≃ (Fin 3 →₀ ℕ)
     change (Finsupp.equivFunOnFinite.symm _ 0, Finsupp.equivFunOnFinite.symm _ 1,
       Finsupp.equivFunOnFinite.symm _ 2) = x; simp
   right_inv d := by ext i; change (![d 0, d 1, d 2] : Fin 3 → ℕ) i = d i; fin_cases i <;> rfl
+
 private lemma monom3_eq_monomial (k : Type*) [CommSemiring k] (x : ℕ × ℕ × ℕ) :
     (MvPolynomial.X 0 ^ x.1 * MvPolynomial.X 1 ^ x.2.1 * MvPolynomial.X 2 ^ x.2.2 :
       MvPolynomial (Fin 3) k) = MvPolynomial.monomial (vec3Equiv x) 1 := by
   rw [MvPolynomial.monomial_eq, map_one, one_mul,
     Finsupp.prod_fintype _ _ (fun i ↦ pow_zero (MvPolynomial.X i)), Fin.prod_univ_three]
   simp [vec3Equiv, mul_assoc]
+
 /-- The zero-dimensional torus-invariant **monomial ideal** $I_D \subseteq k[X_0, X_1, X_2]$
 spanned by $\{X_0^i X_1^j X_2^m \mid (i, j, m) \notin D\}$. -/
 noncomputable def monomialIdeal (k : Type*) [CommSemiring k] (D : SolidYoungDiagram) :
     Ideal (MvPolynomial (Fin 3) k) :=
   Ideal.span {MvPolynomial.X 0 ^ x.1 * MvPolynomial.X 1 ^ x.2.1 * MvPolynomial.X 2 ^ x.2.2 |
     (x : ℕ × ℕ × ℕ) (_ : x ∉ D)}
+
 /-- Definitional span formula for `SolidYoungDiagram.monomialIdeal`. -/
 theorem monomialIdeal_def (k : Type*) [CommSemiring k] (D : SolidYoungDiagram) :
     D.monomialIdeal k = Ideal.span
@@ -481,10 +529,12 @@ noncomputable def quotientBasis (k : Type*) [Field k] (D : SolidYoungDiagram) :
   · simp [monom3_eq_monomial]
   · intro y _ hyx; simp [Pi.single_eq_of_ne hyx]
   · exact fun h ↦ absurd (Finset.mem_univ x) h
+
 /-- **Colength formula**: $\dim_k(k[X_0, X_1, X_2] / I_D) = |D|$. -/
 theorem finrank_quotient_monomialIdeal (k : Type*) [Field k] (D : SolidYoungDiagram) :
     Module.finrank k (MvPolynomial (Fin 3) k ⧸ D.monomialIdeal k) = D.volume := by
   rw [Module.finrank_eq_card_basis (D.quotientBasis k), Fintype.card_coe, volume]
+
 /-- Over a field $k$, the assignment $D \mapsto I_D$ is injective on $3$-dimensional Young
 diagrams. -/
 theorem monomialIdeal_injective (k : Type*) [Field k] :
@@ -512,19 +562,23 @@ private lemma support_row_bound (π : PlanePartition) :
   refine ⟨(π.support.sup fun p ↦ max p.1 p.2) + 1, fun i j hij ↦ ?_⟩
   by_contra hne; have hm : (i, j) ∈ π.support := mem_support.mpr hne
   have hle : max i j ≤ _ := Finset.le_sup (f := fun p : ℕ × ℕ ↦ max p.1 p.2) hm; omega
+
 /-- Row lengths of the $d$-th anti-diagonal slice $\lambda^{(d)}(\pi)$ ($d \in \mathbb{Z}$):
 $\pi(r, r + |d|)$ for $d \ge 0$ and $\pi(r + |-d|, r)$ for $d < 0$. -/
 def diagRowLen (π : PlanePartition) (d : ℤ) (r : ℕ) : ℕ :=
   if 0 ≤ d then π r (r + d.natAbs) else π (r + (-d).natAbs) r
+
 private lemma antitone_diagRowLen (π : PlanePartition) (d : ℤ) :
     Antitone (π.diagRowLen d) := fun _ _ hr ↦ by
   simp only [diagRowLen]; split_ifs
   · exact π.antitone hr (Nat.add_le_add_right hr _)
   · exact π.antitone (Nat.add_le_add_right hr _) hr
+
 /-- The $2$-dimensional Young diagram $\lambda^{(d)}(\pi)$ along anti-diagonal $j - i = d$. -/
 noncomputable def diagSlice (π : PlanePartition) (d : ℤ) : YoungDiagram :=
   YoungDiagram.ofRowLensFin (fun r : Fin (support_row_bound π).choose ↦ π.diagRowLen d r)
     (fun _ _ hr ↦ antitone_diagRowLen π d hr)
+
 /-- The $r$-th row length of `π.diagSlice d` equals `π.diagRowLen d r`. -/
 @[simp, grind =] theorem rowLen_diagSlice (π : PlanePartition) (d : ℤ) (r : ℕ) :
     (π.diagSlice d).rowLen r = π.diagRowLen d r := by
@@ -546,6 +600,7 @@ def IsInterlacingDiagChain (Λ : ℤ → YoungDiagram) : Prop :=
   {d : ℤ | Λ d ≠ ⊥}.Finite ∧
     (∀ d : ℕ, YoungDiagram.InterlacedBy (Λ d) (Λ (d + 1))) ∧
     (∀ m : ℕ, YoungDiagram.InterlacedBy (Λ (-(m : ℤ))) (Λ (-((m + 1 : ℕ) : ℤ))))
+
 /-- Characterization of `PlanePartition.IsInterlacingDiagChain` by finite support and outward
 interlacing along non-negative and non-positive diagonals. -/
 @[grind =] theorem isInterlacingDiagChain_iff {Λ : ℤ → YoungDiagram} :
@@ -672,13 +727,16 @@ noncomputable def diagSliceEquiv :
     · change (Λ.1 ((r : ℤ) - ((r + (-d).natAbs : ℕ) : ℤ))).rowLen (min (r + (-d).natAbs) r) = _
       rw [show ((r : ℤ) - ((r + (-d).natAbs : ℕ) : ℤ)) = d by omega,
         Nat.min_eq_right (Nat.le_add_right r _)]))
+
 /-- Forward evaluation of `PlanePartition.diagSliceEquiv` on diagonal index `d`. -/
 @[simp] theorem diagSliceEquiv_apply (π : PlanePartition) (d : ℤ) :
     (diagSliceEquiv π).1 d = π.diagSlice d := by rfl
+
 /-- Inverse evaluation of `PlanePartition.diagSliceEquiv` at entry `(i, j)`. -/
 @[simp] theorem diagSliceEquiv_symm_apply
     (Λ : {Λ : ℤ → YoungDiagram // IsInterlacingDiagChain Λ}) (i j : ℕ) :
     diagSliceEquiv.symm Λ i j = (Λ.1 ((j : ℤ) - (i : ℤ))).rowLen (min i j) := by rfl
+
 /-- Finiteness of the set of non-empty diagonal slices of a plane partition. -/
 theorem finite_diagSlice_support (π : PlanePartition) : {d : ℤ | π.diagSlice d ≠ ⊥}.Finite :=
   π.isInterlacingDiagChain_diagSlice.1
@@ -854,15 +912,18 @@ def equivBoundedSSYT (a b c : ℕ) :
       omega
     · simp only [h, ↓reduceIte]
       exact (T.1.zeros (by rwa [YoungDiagram.BoxDiagram.mem_boxTop_iff])).symm)
+
 /-- Entry formula for the forward bijection `BoxPlanePartition.equivBoundedSSYT`. -/
 @[simp, grind =] theorem equivBoundedSSYT_apply (a b c : ℕ) (π : BoxPlanePartition a b c)
     (i j : ℕ) : (equivBoundedSSYT a b c π).1 i j =
       if i < a ∧ j < b then π.1 (a - 1 - i) (b - 1 - j) + i else 0 := by rfl
+
 /-- Entry formula for the inverse bijection `(BoxPlanePartition.equivBoundedSSYT a b c).symm`. -/
 @[simp, grind =] theorem equivBoundedSSYT_symm_apply (a b c : ℕ)
     (T : TauCeti.BoundedSSYT (a + c) (YoungDiagram.BoxDiagram.boxTop a b).1) (u v : ℕ) :
     ((equivBoundedSSYT a b c).symm T).1 u v =
       if u < a ∧ v < b then T.1 (a - 1 - u) (b - 1 - v) - (a - 1 - u) else 0 := by rfl
+
 /-- Finite enumeration of `BoxPlanePartition a b c` via `equivBoundedSSYT`. -/
 noncomputable instance instFintype (a b c : ℕ) : Fintype (BoxPlanePartition a b c) :=
   Fintype.ofEquiv _ (equivBoundedSSYT a b c).symm
@@ -1067,6 +1128,7 @@ theorem finite_volume_eq (n : ℕ) : {π : PlanePartition | π.volume = n}.Finit
         (⟨π.1, fitsInBox_of_volume_le π.2.le⟩ : BoxPlanePartition n n n))
       fun _ _ h ↦ Subtype.ext (congrArg (fun b : BoxPlanePartition n n n ↦ b.1) h)
   exact Set.toFinite _
+
 /-- Finite-type instance on `{π : PlanePartition // π.volume = n}`. -/
 instance instFiniteVolumeSubtype (n : ℕ) : Finite {π : PlanePartition // π.volume = n} :=
   finite_volume_eq n
@@ -1076,11 +1138,13 @@ open PowerSeries in
 $\sum_{n \ge 0} |\mathrm{PP}_n| X^n \in R\llbracket X \rrbracket$. -/
 noncomputable def generatingSeries (R : Type*) [CommRing R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (Nat.card {π : PlanePartition // π.volume = n} : R)
+
 open PowerSeries in
 /-- Explicit power-series formula for `PlanePartition.generatingSeries`. -/
 theorem generatingSeries_def (R : Type*) [CommRing R] :
     generatingSeries R =
       PowerSeries.mk fun n ↦ (Nat.card {π : PlanePartition // π.volume = n} : R) := by rfl
+
 open PowerSeries in
 /-- The $n$-th coefficient of `PlanePartition.generatingSeries R` counts plane partitions of
 volume $n$. -/
@@ -1199,14 +1263,17 @@ theorem tprod_macMahon_eq_generatingSeries (R : Type*) [CommRing R] [Topological
 @[simp] theorem natCard_volume_zero : Nat.card {π : PlanePartition // π.volume = 0} = 1 :=
   Nat.cast_injective (R := ℤ) <| by
     simpa [generatingSeries_eq_macMahonSeries] using (coeff_generatingSeries ℤ 0).symm
+
 /-- There is $1$ plane partition of volume $1$. -/
 @[simp] theorem natCard_volume_one : Nat.card {π : PlanePartition // π.volume = 1} = 1 :=
   Nat.cast_injective (R := ℤ) <| by
     simpa [generatingSeries_eq_macMahonSeries] using (coeff_generatingSeries ℤ 1).symm
+
 /-- There are $3$ plane partitions of volume $2$. -/
 @[simp] theorem natCard_volume_two : Nat.card {π : PlanePartition // π.volume = 2} = 3 :=
   Nat.cast_injective (R := ℤ) <| by
     simpa [generatingSeries_eq_macMahonSeries] using (coeff_generatingSeries ℤ 2).symm
+
 /-- There are $6$ plane partitions of volume $3$. -/
 @[simp] theorem natCard_volume_three : Nat.card {π : PlanePartition // π.volume = 3} = 6 :=
   Nat.cast_injective (R := ℤ) <| by

@@ -723,8 +723,11 @@ private lemma hpDelMap_adj : ∀ i j : Fin 8, i ≠ 0 → j ≠ 0 →
   decide
 
 private lemma hp_deg_0 : hararyPalmerEightGraph.degree 0 = 4 := by decide
+
 private lemma hp_deg_1 : hararyPalmerEightGraph.degree 1 = 4 := by decide
+
 private lemma hp_deg_3 : hararyPalmerEightGraph.degree 3 = 4 := by decide
+
 private lemma hp_deg_7 : hararyPalmerEightGraph.degree 7 = 2 := by decide
 
 private lemma hp_eq_7_of_deg_2 :
@@ -736,8 +739,11 @@ private lemma hp_mem_N7 :
   decide
 
 private lemma hp_adj_7_2 : hararyPalmerEightGraph.Adj 7 2 := by decide
+
 private lemma hp_adj_7_6 : hararyPalmerEightGraph.Adj 7 6 := by decide
+
 private lemma hp_adj_2_0 : hararyPalmerEightGraph.Adj 2 0 := by decide
+
 private lemma hp_adj_2_3 : hararyPalmerEightGraph.Adj 2 3 := by decide
 
 private lemma hp_N6_deg4 :
@@ -749,6 +755,7 @@ private lemma hp_mem_N6 :
   decide
 
 private lemma hp_adj_6_1 : hararyPalmerEightGraph.Adj 6 1 := by decide
+
 private lemma hp_adj_6_5 : hararyPalmerEightGraph.Adj 6 5 := by decide
 
 private lemma hp_N5_deg4 :
@@ -760,6 +767,7 @@ private lemma hp_mem_N5 :
   decide
 
 private lemma hp_adj_5_0 : hararyPalmerEightGraph.Adj 5 0 := by decide
+
 private lemma hp_adj_5_4 : hararyPalmerEightGraph.Adj 5 4 := by decide
 
 private lemma hp_eq_3_of_ne :

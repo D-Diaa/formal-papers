@@ -548,7 +548,9 @@ theorem oddSineBasis_def (α xBar : ℝ) :
     oddSineBasis α xBar = ![fun _ ↦ 1, fun x ↦ x - xBar, fun x ↦ Real.sin (α * (x - xBar))] := rfl
 
 @[simp, grind =] theorem oddSineBasis_zero (α xBar x : ℝ) : oddSineBasis α xBar 0 x = 1 := rfl
+
 @[simp, grind =] theorem oddSineBasis_one (α xBar x : ℝ) : oddSineBasis α xBar 1 x = x - xBar := rfl
+
 @[simp, grind =] theorem oddSineBasis_two (α xBar x : ℝ) :
     oddSineBasis α xBar 2 x = Real.sin (α * (x - xBar)) := rfl
 
@@ -633,8 +635,10 @@ theorem trigBasis_def (α xBar : ℝ) :
       ![fun _ ↦ 1, fun x ↦ Real.cos (α * (x - xBar)), fun x ↦ Real.sin (α * (x - xBar))] := rfl
 
 @[simp, grind =] theorem trigBasis_zero (α xBar x : ℝ) : trigBasis α xBar 0 x = 1 := rfl
+
 @[simp, grind =] theorem trigBasis_one (α xBar x : ℝ) :
     trigBasis α xBar 1 x = Real.cos (α * (x - xBar)) := rfl
+
 @[simp, grind =] theorem trigBasis_two (α xBar x : ℝ) :
     trigBasis α xBar 2 x = Real.sin (α * (x - xBar)) := rfl
 

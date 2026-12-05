@@ -86,6 +86,7 @@ section VerblunskyApprox
 $\rho_N^2 / \|\Phi_N^*(z)\|^2$ on `ℂ`. -/
 def verblunskyApproxDensity (a : ℕ → ℂ) (N : ℕ) (z : ℂ) : ℝ :=
   szegoRhoSq a N / ‖(szegoReversePoly a N).eval z‖ ^ 2
+
 theorem verblunskyApproxDensity_def (a : ℕ → ℂ) (N : ℕ) (z : ℂ) :
     verblunskyApproxDensity a N z =
       szegoRhoSq a N / ‖(szegoReversePoly a N).eval z‖ ^ 2 := by rfl
@@ -93,6 +94,7 @@ theorem verblunskyApproxDensity_def (a : ℕ → ℂ) (N : ℕ) (z : ℂ) :
 /-- The parameter-indexed $N$-th Bernstein–Szegő approximation measure on `Circle`. -/
 def verblunskyApproxMeasure (a : ℕ → ℂ) (N : ℕ) : Measure Circle :=
   TauCeti.circleDensityMeasure (verblunskyApproxDensity a N)
+
 theorem verblunskyApproxMeasure_def (a : ℕ → ℂ) (N : ℕ) :
     verblunskyApproxMeasure a N =
       TauCeti.circleDensityMeasure (verblunskyApproxDensity a N) := by rfl
@@ -484,6 +486,7 @@ section VerblunskyTheorem
 /-- Canonical Verblunsky measure on `Circle` built from stabilized Bernstein–Szegő moments. -/
 def verblunskyMeasure (a : ℕ → ℂ) : Measure Circle :=
   TauCeti.herglotzMeasure (fun k : ℤ ↦ circleZMoment (verblunskyApproxMeasure a k.natAbs) k)
+
 theorem verblunskyMeasure_def (a : ℕ → ℂ) :
     verblunskyMeasure a =
       TauCeti.herglotzMeasure

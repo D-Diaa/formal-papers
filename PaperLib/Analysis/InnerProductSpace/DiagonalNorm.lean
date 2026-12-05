@@ -45,6 +45,7 @@ def coordProj (i : ℕ) : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] H :=
 
 theorem coordProj_def (i : ℕ) :
     coordProj (𝕜 := 𝕜) (H := H) i = lp.evalCLM 𝕜 (fun _ : ℕ ↦ H) 2 i := rfl
+
 @[simp, grind =]
 theorem coordProj_apply (i : ℕ) (x : lp (fun _ : ℕ ↦ H) 2) :
     coordProj (𝕜 := 𝕜) (H := H) i x = x i := rfl
@@ -60,6 +61,7 @@ def coordSingle (j : ℕ) : H →L[𝕜] lp (fun _ : ℕ ↦ H) 2 :=
 
 theorem coordSingle_def (j : ℕ) :
     coordSingle (𝕜 := 𝕜) (H := H) j = lp.singleContinuousLinearMap 𝕜 (fun _ : ℕ ↦ H) 2 j := rfl
+
 @[simp, grind =]
 theorem coordSingle_apply (j : ℕ) (v : H) :
     coordSingle (𝕜 := 𝕜) (H := H) j v = lp.single 2 j v := rfl
@@ -114,6 +116,7 @@ def blockEntry (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2
 
 theorem blockEntry_def (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2) (i j : ℕ) :
     blockEntry T i j = (coordProj i).comp (T.comp (coordSingle j)) := rfl
+
 @[simp, grind =]
 theorem blockEntry_apply (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2)
     (i j : ℕ) (v : H) : blockEntry T i j v = T (lp.single 2 j v) i := rfl
@@ -129,12 +132,16 @@ theorem opNorm_blockEntry_le (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ 
 
 @[simp] theorem blockEntry_zero (i j : ℕ) :
     blockEntry (0 : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2) i j = 0 := by ext v; simp
+
 @[simp] theorem blockEntry_add (S T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2)
     (i j : ℕ) : blockEntry (S + T) i j = blockEntry S i j + blockEntry T i j := by ext v; simp
+
 @[simp] theorem blockEntry_neg (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2)
     (i j : ℕ) : blockEntry (-T) i j = -blockEntry T i j := by ext v; simp
+
 @[simp] theorem blockEntry_sub (S T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2)
     (i j : ℕ) : blockEntry (S - T) i j = blockEntry S i j - blockEntry T i j := by ext v; simp
+
 @[simp] theorem blockEntry_smul (c : 𝕜) (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2)
     (i j : ℕ) : blockEntry (c • T) i j = c • blockEntry T i j := by ext v; simp
 
@@ -174,8 +181,10 @@ def diagIndex (d : ℤ) (k : ℕ) : ℕ × ℕ :=
 
 theorem diagIndex_def (d : ℤ) (k : ℕ) :
     diagIndex d k = if 0 ≤ d then (k, k + d.toNat) else (k + (-d).toNat, k) := rfl
+
 theorem diagIndex_of_nonneg {d : ℤ} (hd : 0 ≤ d) (k : ℕ) :
     diagIndex d k = (k, k + d.toNat) := ite_eq_left_iff.mpr fun h ↦ absurd hd h
+
 theorem diagIndex_of_neg {d : ℤ} (hd : d < 0) (k : ℕ) :
     diagIndex d k = (k + (-d).toNat, k) := ite_eq_right_iff.mpr fun h ↦ absurd h hd.not_ge
 
@@ -242,6 +251,7 @@ theorem norm_blockEntry_diagIndex_le_diagSup
 /-- Each diagonal supremum `diagSup T d` is bounded by `‖T‖`. -/
 theorem diagSup_le_opNorm (T : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2) (d : ℤ) :
     diagSup T d ≤ ‖T‖ := Real.iSup_le (fun _ ↦ opNorm_blockEntry_le T _ _) (norm_nonneg T)
+
 @[simp] theorem diagSup_zero (d : ℤ) :
     diagSup (0 : lp (fun _ : ℕ ↦ H) 2 →L[𝕜] lp (fun _ : ℕ ↦ H) 2) d = 0 := by simp [diagSup_def]
 

@@ -851,10 +851,13 @@ def singularQuadricVec₂ : Fin 2 → ℤ | 0 => 0 | 1 => 1
 
 /-- First coordinate of `singularQuadricVec₁`. -/
 @[simp, grind =] theorem singularQuadricVec₁_zero : singularQuadricVec₁ 0 = 2 := (rfl)
+
 /-- Second coordinate of `singularQuadricVec₁`. -/
 @[simp, grind =] theorem singularQuadricVec₁_one : singularQuadricVec₁ 1 = -1 := (rfl)
+
 /-- First coordinate of `singularQuadricVec₂`. -/
 @[simp, grind =] theorem singularQuadricVec₂_zero : singularQuadricVec₂ 0 = 0 := (rfl)
+
 /-- Second coordinate of `singularQuadricVec₂`. -/
 @[simp, grind =] theorem singularQuadricVec₂_one : singularQuadricVec₂ 1 = 1 := (rfl)
 

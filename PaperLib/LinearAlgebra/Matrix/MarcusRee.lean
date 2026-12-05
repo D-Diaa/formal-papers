@@ -111,12 +111,14 @@ theorem frobInner_sum_left {α m n : Type*} [Fintype m] [Fintype n] (s : Finset 
   induction s using Finset.induction_on with
   | empty => simp
   | insert _ _ ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Finite-sum linearity of `Matrix.frobInner` in its second argument. -/
 theorem frobInner_sum_right {α m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ)
     (s : Finset α) (g : α → Matrix m n ℝ) :
     A.frobInner (∑ a ∈ s, g a) = ∑ a ∈ s, A.frobInner (g a) := by
   rw [frobInner_comm, frobInner_sum_left]
   exact Finset.sum_congr rfl fun a _ ↦ frobInner_comm (g a) A
+
 /-- Simultaneous row and column reindexing by equivalences preserves `Matrix.frobInner`. -/
 theorem frobInner_submatrix_equiv {m n m' n' : Type*} [Fintype m] [Fintype n]
     [Fintype m'] [Fintype n'] (A B : Matrix m n ℝ) (e₁ : m' ≃ m) (e₂ : n' ≃ n) :
@@ -124,6 +126,7 @@ theorem frobInner_submatrix_equiv {m n m' n' : Type*} [Fintype m] [Fintype n]
   rw [frobInner_eq_sum, frobInner_eq_sum]
   exact (Equiv.sum_comp e₁ fun i ↦ ∑ j', A i (e₂ j') * B i (e₂ j')).trans
     (Finset.sum_congr rfl fun i _ ↦ Equiv.sum_comp e₂ fun j ↦ A i j * B i j)
+
 /-- Pairing a square real matrix against `σ.permMatrix ℝ` extracts `∑ i, A i (σ i)`. -/
 theorem frobInner_permMatrix_right {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (σ : Equiv.Perm ι) :
@@ -139,58 +142,73 @@ variable {ι : Type*} [Fintype ι]
 /-- The squared Frobenius norm `∑ i, ∑ j, (A i j) ^ 2` of a square real matrix `A`. -/
 @[expose]
 def frobNormSq (A : Matrix ι ι ℝ) : ℝ := ∑ i, ∑ j, (A i j) ^ 2
+
 theorem frobNormSq_def (A : Matrix ι ι ℝ) : frobNormSq A = ∑ i, ∑ j, (A i j) ^ 2 := rfl
+
 /-- `PaperLib.Matrix.frobNormSq` coincides with the self Frobenius inner product `A.frobInner A`. -/
 theorem frobNormSq_eq_frobInner_self (A : Matrix ι ι ℝ) : frobNormSq A = A.frobInner A := by
   rw [frobNormSq_def, frobInner_eq_sum]; simp_rw [sq]
+
 /-- The squared Frobenius norm of any square real matrix is nonnegative. -/
 theorem frobNormSq_nonneg (A : Matrix ι ι ℝ) : 0 ≤ frobNormSq A :=
   Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ sq_nonneg (A i j)
+
 @[simp, grind =]
 theorem frobNormSq_zero : frobNormSq (0 : Matrix ι ι ℝ) = 0 := by simp [frobNormSq_def]
+
 /-- `frobNormSq A = 0` if and only if `A = 0`. -/
 @[simp, grind =]
 theorem frobNormSq_eq_zero_iff {A : Matrix ι ι ℝ} : frobNormSq A = 0 ↔ A = 0 := by
   rw [frobNormSq_eq_frobInner_self, frobInner_self_eq_zero_iff]
+
 /-- Scalar homogeneity `frobNormSq (c • A) = c ^ 2 * frobNormSq A`. -/
 theorem frobNormSq_smul (c : ℝ) (A : Matrix ι ι ℝ) :
     frobNormSq (c • A) = c ^ 2 * frobNormSq A := by
   rw [frobNormSq_eq_frobInner_self, frobInner_smul_left, frobInner_smul_right,
     ← frobNormSq_eq_frobInner_self]; ring
+
 /-- Quadratic expansion of `frobNormSq (A + B)`. -/
 theorem frobNormSq_add (A B : Matrix ι ι ℝ) :
     frobNormSq (A + B) = frobNormSq A + 2 * A.frobInner B + frobNormSq B := by
   simp only [frobNormSq_eq_frobInner_self, frobInner_add_self]
+
 /-- Quadratic expansion of `frobNormSq (A - B)`. -/
 theorem frobNormSq_sub (A B : Matrix ι ι ℝ) :
     frobNormSq (A - B) = frobNormSq A - 2 * A.frobInner B + frobNormSq B := by
   rw [frobNormSq_eq_frobInner_self, frobInner_sub_left, frobInner_sub_right, frobInner_sub_right,
     frobInner_comm B A, ← frobNormSq_eq_frobInner_self, ← frobNormSq_eq_frobInner_self]; ring
+
 /-- Transposition preserves `PaperLib.Matrix.frobNormSq`. -/
 @[simp, grind =]
 theorem frobNormSq_transpose (A : Matrix ι ι ℝ) : frobNormSq Aᵀ = frobNormSq A := by
   rw [frobNormSq_eq_frobInner_self, frobInner_transpose, ← frobNormSq_eq_frobInner_self]
+
 /-- Simultaneous row and column reindexing by equivalences preserves
 `PaperLib.Matrix.frobNormSq`. -/
 theorem frobNormSq_submatrix_equiv {κ : Type*} [Fintype κ] (A : Matrix ι ι ℝ) (e₁ e₂ : κ ≃ ι) :
     frobNormSq (A.submatrix e₁ e₂) = frobNormSq A := by
   rw [frobNormSq_eq_frobInner_self, frobInner_submatrix_equiv, ← frobNormSq_eq_frobInner_self]
+
 /-- Permutation-equivalent square real matrices have equal squared Frobenius norms. -/
 theorem PermEquiv.frobNormSq_eq {A B : Matrix ι ι ℝ} (h : A.PermEquiv B) :
     frobNormSq A = frobNormSq B := by
   rw [permEquiv_iff] at h; rcases h with ⟨σ, τ, rfl⟩; exact (frobNormSq_submatrix_equiv A σ τ).symm
+
 /-- Block-diagonal additivity of `PaperLib.Matrix.frobNormSq`. -/
 theorem frobNormSq_fromBlocks_zero {κ : Type*} [Fintype κ] (A : Matrix ι ι ℝ) (B : Matrix κ κ ℝ) :
     frobNormSq (fromBlocks A 0 0 B) = frobNormSq A + frobNormSq B := by
   simp [frobNormSq_def, Fintype.sum_sum_type]
+
 /-- Every permutation matrix on `ι` has squared Frobenius norm `Fintype.card ι`. -/
 theorem frobNormSq_permMatrix [DecidableEq ι] (σ : Equiv.Perm ι) :
     frobNormSq (σ.permMatrix ℝ) = Fintype.card ι := by
   rw [frobNormSq_eq_frobInner_self, frobInner_permMatrix_right]
   simp [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
+
 /-- The identity matrix on `ι` has squared Frobenius norm `Fintype.card ι`. -/
 theorem frobNormSq_one [DecidableEq ι] : frobNormSq (1 : Matrix ι ι ℝ) = Fintype.card ι := by
   simpa only [permMatrix_one] using frobNormSq_permMatrix (1 : Equiv.Perm ι)
+
 /-- Continuity of `PaperLib.Matrix.frobNormSq` on `Matrix ι ι ℝ`. -/
 theorem continuous_frobNormSq : Continuous (frobNormSq (ι := ι)) :=
   continuous_sum_aux Finset.univ fun i _ ↦
@@ -208,28 +226,34 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 @[expose]
 noncomputable def maxtrace (A : Matrix ι ι ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun σ : Equiv.Perm ι ↦ ∑ i, A i (σ i)
+
 theorem maxtrace_def (A : Matrix ι ι ℝ) :
     maxtrace A = Finset.univ.sup' Finset.univ_nonempty fun σ : Equiv.Perm ι ↦ ∑ i, A i (σ i) :=
   rfl
+
 /-- Every permutation diagonal sum of `A` is bounded above by `maxtrace A`. -/
 theorem sum_perm_le_maxtrace (A : Matrix ι ι ℝ) (σ : Equiv.Perm ι) :
     ∑ i, A i (σ i) ≤ maxtrace A :=
   Finset.le_sup' (fun τ : Equiv.Perm ι ↦ ∑ i, A i (τ i)) (Finset.mem_univ σ)
+
 /-- Pairing `A` with any permutation matrix is bounded above by `maxtrace A`. -/
 theorem frobInner_permMatrix_le_maxtrace (A : Matrix ι ι ℝ) (σ : Equiv.Perm ι) :
     A.frobInner (σ.permMatrix ℝ) ≤ maxtrace A := by
   rw [frobInner_permMatrix_right]; exact sum_perm_le_maxtrace A σ
+
 /-- Attainment of `maxtrace A` at a maximizing permutation `σ : Equiv.Perm ι`. -/
 theorem exists_perm_sum_eq_maxtrace (A : Matrix ι ι ℝ) :
     ∃ σ : Equiv.Perm ι, ∑ i, A i (σ i) = maxtrace A := by
   obtain ⟨σ, _, hσ⟩ :=
     Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun τ : Equiv.Perm ι ↦ ∑ i, A i (τ i))
   exact ⟨σ, hσ.symm⟩
+
 /-- Upper-bound characterization of `PaperLib.Matrix.maxtrace`. -/
 theorem maxtrace_le_iff {A : Matrix ι ι ℝ} {c : ℝ} :
     maxtrace A ≤ c ↔ ∀ σ : Equiv.Perm ι, ∑ i, A i (σ i) ≤ c := by
   simpa only [maxtrace_def, Finset.mem_univ, forall_true_left] using
     (Finset.sup'_le_iff Finset.univ_nonempty (fun σ : Equiv.Perm ι ↦ ∑ i, A i (σ i)))
+
 /-- Equality characterization of `PaperLib.Matrix.maxtrace`. -/
 theorem maxtrace_eq_iff {A : Matrix ι ι ℝ} {c : ℝ} :
     maxtrace A = c ↔
@@ -276,6 +300,7 @@ theorem maxtrace_add_le (A B : Matrix ι ι ℝ) : maxtrace (A + B) ≤ maxtrace
     change ∑ i, (A i (σ i) + B i (σ i)) ≤ maxtrace A + maxtrace B
     rw [Finset.sum_add_distrib]
     exact add_le_add (sum_perm_le_maxtrace A σ) (sum_perm_le_maxtrace B σ)
+
 /-- Positive-homogeneous scaling of `PaperLib.Matrix.maxtrace` for nonnegative real scalars. -/
 theorem maxtrace_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (A : Matrix ι ι ℝ) :
     maxtrace (c • A) = c * maxtrace A := by
@@ -332,9 +357,11 @@ theorem maxtrace_permMatrix (σ : Equiv.Perm ι) : maxtrace (σ.permMatrix ℝ) 
       ≤ ∑ _i : ι, (1 : ℝ) := Finset.sum_le_sum fun _ _ ↦
         le_one_of_mem_doublyStochastic permMatrix_mem_doublyStochastic
     _ = Fintype.card ι := by simp
+
 /-- The identity matrix on `ι` has maximal trace `Fintype.card ι`. -/
 theorem maxtrace_one : maxtrace (1 : Matrix ι ι ℝ) = Fintype.card ι := by
   simpa only [permMatrix_one] using maxtrace_permMatrix (1 : Equiv.Perm ι)
+
 /-- Continuity of `PaperLib.Matrix.maxtrace` on `Matrix ι ι ℝ`. -/
 theorem continuous_maxtrace : Continuous (maxtrace (ι := ι)) :=
   Continuous.finset_sup'_apply Finset.univ_nonempty fun σ _ ↦
@@ -343,21 +370,26 @@ theorem continuous_maxtrace : Continuous (maxtrace (ι := ι)) :=
 /-- The Marcus–Ree defect functional `maxtrace A - frobNormSq A`. -/
 @[expose]
 noncomputable def marcusReeDelta (A : Matrix ι ι ℝ) : ℝ := maxtrace A - frobNormSq A
+
 theorem marcusReeDelta_def (A : Matrix ι ι ℝ) : marcusReeDelta A = maxtrace A - frobNormSq A := rfl
+
 /-- Transposition preserves `PaperLib.Matrix.marcusReeDelta`. -/
 @[simp, grind =]
 theorem marcusReeDelta_transpose (A : Matrix ι ι ℝ) : marcusReeDelta Aᵀ = marcusReeDelta A := by
   rw [marcusReeDelta_def, marcusReeDelta_def, maxtrace_transpose, frobNormSq_transpose]
+
 /-- Simultaneous row and column reindexing by equivalences preserves
 `PaperLib.Matrix.marcusReeDelta`. -/
 theorem marcusReeDelta_submatrix_equiv {κ : Type*} [Fintype κ] [DecidableEq κ]
     (A : Matrix ι ι ℝ) (e₁ e₂ : κ ≃ ι) :
     marcusReeDelta (A.submatrix e₁ e₂) = marcusReeDelta A := by
   rw [marcusReeDelta_def, marcusReeDelta_def, maxtrace_submatrix_equiv, frobNormSq_submatrix_equiv]
+
 /-- Permutation-equivalent square real matrices have equal Marcus–Ree functionals. -/
 theorem PermEquiv.marcusReeDelta_eq {A B : Matrix ι ι ℝ} (h : A.PermEquiv B) :
     marcusReeDelta A = marcusReeDelta B := by
   rw [marcusReeDelta_def, marcusReeDelta_def, PermEquiv.maxtrace_eq h, PermEquiv.frobNormSq_eq h]
+
 /-- Block-diagonal additivity of `PaperLib.Matrix.marcusReeDelta` for entrywise nonnegative
 matrices. -/
 theorem marcusReeDelta_fromBlocks_zero {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -365,6 +397,7 @@ theorem marcusReeDelta_fromBlocks_zero {κ : Type*} [Fintype κ] [DecidableEq κ
     marcusReeDelta (fromBlocks A 0 0 B) = marcusReeDelta A + marcusReeDelta B := by
   rw [marcusReeDelta_def, maxtrace_fromBlocks_zero hA hB, frobNormSq_fromBlocks_zero,
     marcusReeDelta_def, marcusReeDelta_def]; ring
+
 /-- Continuity of `PaperLib.Matrix.marcusReeDelta` on `Matrix ι ι ℝ`. -/
 theorem continuous_marcusReeDelta : Continuous (marcusReeDelta (ι := ι)) :=
   continuous_maxtrace.sub continuous_frobNormSq
@@ -441,6 +474,7 @@ private lemma sum_perm_completeConsensus (σ : Equiv.Perm ι) :
   have hne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   simp only [completeConsensus_apply, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   exact mul_inv_cancel₀ hne
+
 private lemma frobNormSq_completeConsensus : frobNormSq (completeConsensus ι) = 1 := by
   have hne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   simp only [frobNormSq_def, completeConsensus_apply, Finset.sum_const, Finset.card_univ,
@@ -452,6 +486,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 private lemma maxtrace_completeConsensus [Nonempty ι] : maxtrace (completeConsensus ι) = 1 := by
   rw [maxtrace_eq_iff]
   exact ⟨fun σ ↦ (sum_perm_completeConsensus σ).le, 1, sum_perm_completeConsensus 1⟩
+
 private lemma frobInner_completeConsensus_left [Nonempty ι] {B : Matrix ι ι ℝ}
     (hB : B ∈ doublyStochastic ℝ ι) : (completeConsensus ι).frobInner B = 1 := by
   have hne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -461,6 +496,7 @@ private lemma frobInner_completeConsensus_left [Nonempty ι] {B : Matrix ι ι �
         mul_one]
   rw [frobInner_eq_sum]; simp_rw [hrow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   exact mul_inv_cancel₀ hne
+
 private lemma affine_sub_mem_doublyStochastic {A P : Matrix ι ι ℝ}
     (hA : A ∈ doublyStochastic ℝ ι) (hP : P ∈ doublyStochastic ℝ ι) {c : ℝ}
     (hc : c < 1) (hnn : ∀ i j, c * P i j ≤ A i j) :
@@ -482,38 +518,49 @@ private lemma affine_sub_mem_doublyStochastic {A P : Matrix ι ι ℝ}
 @[expose]
 def IsErdosMatrix (A : Matrix ι ι ℝ) : Prop :=
   A ∈ doublyStochastic ℝ ι ∧ marcusReeDelta A = 0
+
 theorem isErdosMatrix_def (A : Matrix ι ι ℝ) :
     IsErdosMatrix A = (A ∈ doublyStochastic ℝ ι ∧ marcusReeDelta A = 0) := rfl
+
 @[simp, grind =]
 theorem isErdosMatrix_iff {A : Matrix ι ι ℝ} :
     IsErdosMatrix A ↔ A ∈ doublyStochastic ℝ ι ∧ marcusReeDelta A = 0 := Iff.rfl
+
 /-- Every Erdős matrix is doubly stochastic. -/
 theorem IsErdosMatrix.mem_doublyStochastic {A : Matrix ι ι ℝ} (hA : IsErdosMatrix A) :
     A ∈ doublyStochastic ℝ ι := hA.1
+
 /-- Every Erdős matrix has vanishing Marcus–Ree defect. -/
 theorem IsErdosMatrix.marcusReeDelta_eq_zero {A : Matrix ι ι ℝ} (hA : IsErdosMatrix A) :
     marcusReeDelta A = 0 := hA.2
+
 /-- For an Erdős matrix `A`, `frobNormSq A = maxtrace A`. -/
 theorem IsErdosMatrix.frobNormSq_eq_maxtrace {A : Matrix ι ι ℝ} (hA : IsErdosMatrix A) :
     frobNormSq A = maxtrace A := by linarith [hA.marcusReeDelta_eq_zero, marcusReeDelta_def A]
+
 /-- The transpose of an Erdős matrix is an Erdős matrix. -/
 theorem IsErdosMatrix.transpose {A : Matrix ι ι ℝ} (hA : IsErdosMatrix A) : IsErdosMatrix Aᵀ :=
   ⟨transpose_mem_doublyStochastic_iff.mpr hA.1, by rw [marcusReeDelta_transpose, hA.2]⟩
+
 /-- Transposition invariance of `PaperLib.Matrix.IsErdosMatrix`. -/
 theorem isErdosMatrix_transpose_iff {A : Matrix ι ι ℝ} : IsErdosMatrix Aᵀ ↔ IsErdosMatrix A :=
   ⟨fun h ↦ h.transpose, IsErdosMatrix.transpose⟩
+
 /-- Permutation equivalence preserves `PaperLib.Matrix.IsErdosMatrix`. -/
 theorem PermEquiv.isErdosMatrix_iff {A B : Matrix ι ι ℝ} (h : A.PermEquiv B) :
     IsErdosMatrix A ↔ IsErdosMatrix B := by
   rw [PaperLib.Matrix.isErdosMatrix_iff, PaperLib.Matrix.isErdosMatrix_iff,
     PermEquiv.mem_doublyStochastic_iff h, PermEquiv.marcusReeDelta_eq h]
+
 /-- Every permutation matrix is an Erdős matrix. -/
 theorem isErdosMatrix_permMatrix (σ : Equiv.Perm ι) : IsErdosMatrix (σ.permMatrix ℝ) :=
   ⟨permMatrix_mem_doublyStochastic, by
     rw [marcusReeDelta_def, maxtrace_permMatrix, frobNormSq_permMatrix, sub_self]⟩
+
 /-- The identity matrix is an Erdős matrix. -/
 theorem isErdosMatrix_one : IsErdosMatrix (1 : Matrix ι ι ℝ) := by
   simpa only [permMatrix_one] using isErdosMatrix_permMatrix (1 : Equiv.Perm ι)
+
 /-- The uniform averaging matrix `Matrix.completeConsensus ι` is an Erdős matrix. -/
 theorem isErdosMatrix_completeConsensus : IsErdosMatrix (completeConsensus ι) := by
   refine ⟨completeConsensus_mem_doublyStochastic, ?_⟩
@@ -521,6 +568,7 @@ theorem isErdosMatrix_completeConsensus : IsErdosMatrix (completeConsensus ι) :
   | inl _ => simp [marcusReeDelta_def, maxtrace_def, frobNormSq_def]
   | inr _ =>
     rw [marcusReeDelta_def, maxtrace_completeConsensus, frobNormSq_completeConsensus, sub_self]
+
 /-- Block-diagonal direct sums of Erdős matrices are Erdős matrices. -/
 theorem IsErdosMatrix.fromBlocks_zero {κ : Type*} [Fintype κ] [DecidableEq κ]
     {A : Matrix ι ι ℝ} {B : Matrix κ κ ℝ} (hA : IsErdosMatrix A) (hB : IsErdosMatrix B) :
@@ -702,6 +750,7 @@ section OttoliniTripathi
 @[expose]
 noncomputable def ottoliniTripathiMatrix (ι : Type*) [Fintype ι] [DecidableEq ι] : Matrix ι ι ℝ :=
   (1 / 2 : ℝ) • 1 + (1 / 2 : ℝ) • completeConsensus ι
+
 theorem ottoliniTripathiMatrix_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     ottoliniTripathiMatrix ι = (1 / 2 : ℝ) • 1 + (1 / 2 : ℝ) • completeConsensus ι := rfl
 
@@ -712,6 +761,7 @@ theorem ottoliniTripathiMatrix_apply (i j : ι) :
     ottoliniTripathiMatrix ι i j =
       (1 / 2 : ℝ) * (if i = j then 1 else 0) + (1 / 2 : ℝ) * (Fintype.card ι : ℝ)⁻¹ := by
   simp [ottoliniTripathiMatrix_def, _root_.Matrix.one_apply]
+
 /-- `PaperLib.Matrix.ottoliniTripathiMatrix ι` is symmetric. -/
 theorem isSymm_ottoliniTripathiMatrix : (ottoliniTripathiMatrix ι).IsSymm := by
   ext i j; simp [ottoliniTripathiMatrix_apply, eq_comm]
@@ -898,6 +948,7 @@ theorem completeConsensus_fin_two_isErdosMatrix :
     IsErdosMatrix (completeConsensus (Fin 2)) ∧
       ∀ i j : Fin 2, 0 < completeConsensus (Fin 2) i j :=
   ⟨isErdosMatrix_completeConsensus, fun _ _ ↦ by norm_num [completeConsensus_apply]⟩
+
 /-- Explicit invariants of `ottoliniTripathiMatrix (Fin 2)`: doubly stochastic, `maxtrace = 3 / 2`,
 `frobNormSq = 5 / 4`, and `marcusReeDelta = 1 / 4`. -/
 theorem ottoliniTripathiMatrix_fin_two_properties :
@@ -914,11 +965,13 @@ theorem ottoliniTripathiMatrix_fin_two_properties :
   have hmax : maxtrace (ottoliniTripathiMatrix (Fin 2)) = 3 / 2 := by
     linarith [marcusReeDelta_def (ottoliniTripathiMatrix (Fin 2)), hdelta, hfrob]
   exact ⟨hmem, hmax, hfrob, hdelta⟩
+
 /-- `ottoliniTripathiMatrix (Fin 2)` is doubly stochastic yet not an Erdős matrix. -/
 theorem not_isErdosMatrix_ottoliniTripathiMatrix_fin_two :
     ¬ IsErdosMatrix (ottoliniTripathiMatrix (Fin 2)) := by
   rw [isErdosMatrix_iff]; rintro ⟨_, h0⟩
   linarith [ottoliniTripathiMatrix_fin_two_properties.2.2.2]
+
 /-- `completeConsensus (Fin 2)` and `ottoliniTripathiMatrix (Fin 2)` share the same full entry
 support `Set.univ` while being distinct matrices, demonstrating sharpness of the Erdős hypothesis
 in `IsErdosMatrix.eq_of_entrySupport_eq`. -/

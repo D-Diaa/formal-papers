@@ -66,9 +66,12 @@ namespace GraphClass
 /-- The graph-complement class $\{G \mid \mathcal{X}(\overline{G})\}$ of graphs whose edge
 complement belongs to `X`. -/
 def graphCompl (X : GraphClass) : GraphClass := fun ⦃_⦄ G ↦ X Gᶜ
+
 lemma graphCompl_def (X : GraphClass) : X.graphCompl = fun ⦃_⦄ G ↦ X Gᶜ := by funext _ _; rfl
+
 @[simp, grind =] lemma graphCompl_apply (X : GraphClass) {V : Type} (G : SimpleGraph V) :
     X.graphCompl G ↔ X Gᶜ := by rfl
+
 @[simp] lemma graphCompl_graphCompl (X : GraphClass) : X.graphCompl.graphCompl = X := by
   funext V G; simp [graphCompl_def]
 
@@ -103,6 +106,7 @@ def AdmitsImplicitRepresentation (X : GraphClass) : Prop :=
       ∀ G : SimpleGraph (Fin n), X G →
         ∃ lab : Fin n → (Fin b → Bool),
           ∀ u v : Fin n, u ≠ v → (G.Adj u v ↔ dec (lab u) (lab v) = true)
+
 lemma admitsImplicitRepresentation_def (X : GraphClass) :
     AdmitsImplicitRepresentation X =
       ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n →
@@ -112,6 +116,7 @@ lemma admitsImplicitRepresentation_def (X : GraphClass) :
             ∃ lab : Fin n → (Fin b → Bool),
               ∀ u v : Fin n, u ≠ v → (G.Adj u v ↔ dec (lab u) (lab v) = true) :=
   propext Iff.rfl
+
 @[simp, grind =] theorem admitsImplicitRepresentation_iff (X : GraphClass) :
     AdmitsImplicitRepresentation X ↔
       ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n →
@@ -616,12 +621,16 @@ theorem universalChainGraph_adj_iff {n : ℕ} (x y : Fin n ⊕ Fin n) :
       (∃ i j : Fin n, x = .inl i ∧ y = .inr j ∧ i ≤ j) ∨
       (∃ i j : Fin n, x = .inr j ∧ y = .inl i ∧ i ≤ j) := by
   cases x <;> cases y <;> simp [universalChainGraph]
+
 @[simp, grind =] theorem universalChainGraph_adj_inl_inr {n : ℕ} (i j : Fin n) :
     (universalChainGraph n).Adj (.inl i) (.inr j) ↔ i ≤ j := by simp [universalChainGraph]
+
 @[simp, grind =] theorem universalChainGraph_adj_inr_inl {n : ℕ} (j i : Fin n) :
     (universalChainGraph n).Adj (.inr j) (.inl i) ↔ i ≤ j := by simp [universalChainGraph]
+
 @[simp] theorem not_universalChainGraph_adj_inl_inl {n : ℕ} (i₁ i₂ : Fin n) :
     ¬ (universalChainGraph n).Adj (.inl i₁) (.inl i₂) := by simp [universalChainGraph]
+
 @[simp] theorem not_universalChainGraph_adj_inr_inr {n : ℕ} (j₁ j₂ : Fin n) :
     ¬ (universalChainGraph n).Adj (.inr j₁) (.inr j₂) := by simp [universalChainGraph]
 
@@ -641,10 +650,13 @@ def universalChainGraphSwapIso (n : ℕ) : universalChainGraph n ≃g universalC
   left_inv x := by cases x <;> simp
   right_inv x := by cases x <;> simp
   map_rel_iff' := fun {x y} ↦ by cases x <;> cases y <;> simp [Fin.rev_le_rev]
+
 @[simp, grind =] theorem universalChainGraphSwapIso_apply_inl (n : ℕ) (i : Fin n) :
     universalChainGraphSwapIso n (.inl i) = .inr i.rev := by simp [universalChainGraphSwapIso]
+
 @[simp, grind =] theorem universalChainGraphSwapIso_apply_inr (n : ℕ) (j : Fin n) :
     universalChainGraphSwapIso n (.inr j) = .inl j.rev := by simp [universalChainGraphSwapIso]
+
 @[simp] theorem universalChainGraphSwapIso_symm (n : ℕ) :
     (universalChainGraphSwapIso n).symm = universalChainGraphSwapIso n := by
   ext x; cases x <;> simp [universalChainGraphSwapIso]
@@ -794,11 +806,13 @@ $c \, n \log n \le \log |\mathcal{X}_n|$ for all $n \ge N_0$. -/
 def HasAtLeastFactorialSpeed (X : GraphClass) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
     c * (n : ℝ) * Real.log (n : ℝ) ≤ Real.log (classSpeed X n : ℝ)
+
 lemma hasAtLeastFactorialSpeed_def (X : GraphClass) :
     HasAtLeastFactorialSpeed X =
       ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
         c * (n : ℝ) * Real.log (n : ℝ) ≤ Real.log (classSpeed X n : ℝ) :=
   propext Iff.rfl
+
 @[simp, grind =] theorem hasAtLeastFactorialSpeed_iff (X : GraphClass) :
     HasAtLeastFactorialSpeed X ↔
       ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
@@ -824,9 +838,11 @@ theorem HasAtLeastFactorialSpeed.mono {X Y : GraphClass}
 if it has both at most factorial speed and at least factorial speed. -/
 def IsFactorialGraphClass (X : GraphClass) : Prop :=
   HasAtMostFactorialSpeed X ∧ HasAtLeastFactorialSpeed X
+
 lemma isFactorialGraphClass_def (X : GraphClass) :
     IsFactorialGraphClass X = (HasAtMostFactorialSpeed X ∧ HasAtLeastFactorialSpeed X) :=
   propext Iff.rfl
+
 @[simp, grind =] theorem isFactorialGraphClass_iff (X : GraphClass) :
     IsFactorialGraphClass X ↔ HasAtMostFactorialSpeed X ∧ HasAtLeastFactorialSpeed X := by rfl
 
@@ -983,9 +999,11 @@ theorem not_hasAtLeastFactorialSpeed_cliqueOrIndepClass :
 $|\mathcal{X}_n| \le c^n \, n!$ for all $n \in \mathbb{N}$. -/
 def IsSmallGraphClass (X : GraphClass) : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ n : ℕ, classSpeed X n ≤ c ^ n * n.factorial
+
 lemma isSmallGraphClass_def (X : GraphClass) :
     IsSmallGraphClass X = ∃ c : ℕ, 1 ≤ c ∧ ∀ n : ℕ, classSpeed X n ≤ c ^ n * n.factorial :=
   propext Iff.rfl
+
 @[simp, grind =] theorem isSmallGraphClass_iff (X : GraphClass) :
     IsSmallGraphClass X ↔ ∃ c : ℕ, 1 ≤ c ∧ ∀ n : ℕ, classSpeed X n ≤ c ^ n * n.factorial := by rfl
 
@@ -1053,10 +1071,12 @@ Geniet, Kim, Thomassé, and Watrigant, *Twin-width II: small classes*, Combinato
 (2022), Paper No. 10. -/
 def HypercubeSubgraphSmallConjecture : Prop :=
   IsSmallGraphClass (fun ⦃_⦄ G ↦ ∃ m : ℕ, Nonempty (G ↪g hypercubeGraph m))
+
 lemma hypercubeSubgraphSmallConjecture_def :
     HypercubeSubgraphSmallConjecture =
       IsSmallGraphClass (fun ⦃_⦄ G ↦ ∃ m : ℕ, Nonempty (G ↪g hypercubeGraph m)) :=
   propext Iff.rfl
+
 @[simp, grind =] theorem hypercubeSubgraphSmallConjecture_iff :
     HypercubeSubgraphSmallConjecture ↔
       IsSmallGraphClass (fun ⦃_⦄ G ↦ ∃ m : ℕ, Nonempty (G ↪g hypercubeGraph m)) := by rfl

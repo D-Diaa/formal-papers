@@ -78,12 +78,16 @@ instance instDecidableIsSingleComponentPretzel (p : List ℤ) :
 
 /-- Positive all-odd witness: `[1, 1, 1]` satisfies `IsSingleComponentPretzel`. -/
 theorem isSingleComponentPretzel_one_one_one : IsSingleComponentPretzel [1, 1, 1] := by decide
+
 /-- Positive unique-even witness: `[2, 1, 1]` satisfies `IsSingleComponentPretzel`. -/
 theorem isSingleComponentPretzel_two_one_one : IsSingleComponentPretzel [2, 1, 1] := by decide
+
 /-- Negative empty witness: `[]` fails `IsSingleComponentPretzel`. -/
 theorem not_isSingleComponentPretzel_nil : ¬ IsSingleComponentPretzel [] := by decide
+
 /-- Negative even-length all-odd witness: `[1, 1]` fails `IsSingleComponentPretzel`. -/
 theorem not_isSingleComponentPretzel_one_one : ¬ IsSingleComponentPretzel [1, 1] := by decide
+
 /-- Negative multiple-even witness: `[2, 2]` fails `IsSingleComponentPretzel`. -/
 theorem not_isSingleComponentPretzel_two_two : ¬ IsSingleComponentPretzel [2, 2] := by decide
 

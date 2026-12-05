@@ -800,41 +800,58 @@ variable {S R : Type*}
 
 /-- Zero element `⟨0, 0⟩` of `NonNovikovBicommutative R`. -/
 instance instZero [Zero R] : Zero (NonNovikovBicommutative R) := ⟨⟨0, 0⟩⟩
+
 /-- Default inhabited witness `0` on `NonNovikovBicommutative R`. -/
 instance instInhabited [Zero R] : Inhabited (NonNovikovBicommutative R) := ⟨0⟩
+
 /-- Coordinatewise addition on `NonNovikovBicommutative R`. -/
 instance instAdd [Add R] : Add (NonNovikovBicommutative R) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Coordinatewise negation on `NonNovikovBicommutative R`. -/
 instance instNeg [Neg R] : Neg (NonNovikovBicommutative R) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Coordinatewise subtraction on `NonNovikovBicommutative R`. -/
 instance instSub [Sub R] : Sub (NonNovikovBicommutative R) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Coordinatewise scalar multiplication on `NonNovikovBicommutative R`. -/
 instance instSMul [SMul S R] : SMul S (NonNovikovBicommutative R) :=
   ⟨fun s x ↦ ⟨s • x.fst, s • x.snd⟩⟩
+
 /-- Asymmetric bilinear multiplication `⟨a₁, a₂⟩ * ⟨b₁, b₂⟩ = ⟨a₁ * b₂, 0⟩`. -/
 instance instMul [Zero R] [Mul R] : Mul (NonNovikovBicommutative R) :=
   ⟨fun x y ↦ ⟨x.fst * y.snd, 0⟩⟩
 
 @[simp, grind =] theorem zero_fst [Zero R] : (0 : NonNovikovBicommutative R).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd [Zero R] : (0 : NonNovikovBicommutative R).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst [Add R] (x y : NonNovikovBicommutative R) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem add_snd [Add R] (x y : NonNovikovBicommutative R) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst [Neg R] (x : NonNovikovBicommutative R) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem neg_snd [Neg R] (x : NonNovikovBicommutative R) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem sub_fst [Sub R] (x y : NonNovikovBicommutative R) :
     (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem sub_snd [Sub R] (x y : NonNovikovBicommutative R) :
     (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem smul_fst [SMul S R] (s : S) (x : NonNovikovBicommutative R) :
     (s • x).fst = s • x.fst := rfl
+
 @[simp, grind =] theorem smul_snd [SMul S R] (s : S) (x : NonNovikovBicommutative R) :
     (s • x).snd = s • x.snd := rfl
+
 @[simp, grind =] theorem mul_fst [Zero R] [Mul R] (x y : NonNovikovBicommutative R) :
     (x * y).fst = x.fst * y.snd := rfl
+
 @[simp, grind =] theorem mul_snd [Zero R] [Mul R] (x y : NonNovikovBicommutative R) :
     (x * y).snd = 0 := rfl
 

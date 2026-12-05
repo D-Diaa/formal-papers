@@ -1355,6 +1355,7 @@ theorem ncLpRaw_mul_mul_le {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (h
     ncLpRaw τ r (a * x * b) ≤ ‖a‖ * ncLpRaw τ r x * ‖b‖ :=
   (ncLpRaw_mul_le_right hτ r (a * x) b).trans
     (mul_le_mul_of_nonneg_right (ncLpRaw_mul_le_left hτ r a x) (norm_nonneg b))
+
 /-- Exponent inclusion bound: for `0 < r₁ ≤ r₂`,
 `ncLpRaw τ r₁ x ≤ (τ 1).re ^ (1 / r₁ - 1 / r₂) * ncLpRaw τ r₂ x`. -/
 theorem ncLpRaw_le_of_le_exponent {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ}
@@ -1412,11 +1413,13 @@ def ncLpSeminorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (hτ : IsTra
   add_le' := ncLpRaw_add_le hτ hr
   neg' := ncLpRaw_neg τ r
   smul' := ncLpRaw_smul τ r
+
 @[simp, grind =]
 theorem ncLpSeminorm_apply {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ)
     (r : ℝ) (hr : 1 ≤ r) (x : M) :
     ncLpSeminorm hτ r hr x = ncLpRaw τ r x := by
   rw [ncLpSeminorm]; rfl
+
 theorem continuous_ncLpSeminorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} (hτ : IsTracialMap τ)
     (r : ℝ) (hr : 1 ≤ r) :
     Continuous (ncLpSeminorm hτ r hr) := by
@@ -1432,6 +1435,7 @@ theorem continuous_ncLpSeminorm {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] �
   change ncLpSeminorm hτ r hr x ≤ (C • normSeminorm ℂ M) x
   rw [ncLpSeminorm_apply, congrFun hq_eq x]
   exact ncLpRaw_le_rpow_trace_one_mul_norm τ (zero_lt_one.trans_le hr) x
+
 /-- Non-degenerate witness on $\mathcal{B}(\mathbb{C}^2)$: there exist a faithful tracial state
 `τ` on $\mathcal{B}(\mathbb{C}^2)$ and a nonzero positive operator `b` with
 `ncLpRaw τ 2 b = (2⁻¹ : ℝ) ^ (1 / 2 : ℝ)` and `0 < ncLpRaw τ 1 b`. -/

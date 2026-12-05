@@ -295,14 +295,19 @@ theorem cospanDeltaTensor_def : cospanDeltaTensor.{u} = Cospan.flip cospanMuTens
 
 @[simp, grind =] theorem flip_cospanMu : Cospan.flip cospanMu.{u} = cospanDelta.{u} := by
   rw [cospanDelta_def]
+
 @[simp, grind =] theorem flip_cospanDelta : Cospan.flip cospanDelta.{u} = cospanMu.{u} := by
   rw [cospanDelta_def, Cospan.flip_flip]
+
 @[simp, grind =] theorem flip_cospanEta : Cospan.flip cospanEta.{u} = cospanEpsilon.{u} := by
   rw [cospanEpsilon_def]
+
 @[simp, grind =] theorem flip_cospanEpsilon : Cospan.flip cospanEpsilon.{u} = cospanEta.{u} := by
   rw [cospanEpsilon_def, Cospan.flip_flip]
+
 @[simp, grind =] theorem flip_cospanMuTensor :
     Cospan.flip cospanMuTensor.{u} = cospanDeltaTensor.{u} := by rw [cospanDeltaTensor_def]
+
 @[simp, grind =] theorem flip_cospanDeltaTensor :
     Cospan.flip cospanDeltaTensor.{u} = cospanMuTensor.{u} := by
   rw [cospanDeltaTensor_def, Cospan.flip_flip]
@@ -582,6 +587,7 @@ section SymmetricMonoidalGeneration
   | n + 1 => finTensor n ⊗ Cospan.of (finObj.{u} 1)
 
 @[simp, grind =] theorem finTensor_zero : finTensor.{u} 0 = 𝟙_ Cospan.{u} := rfl
+
 @[simp, grind =] theorem finTensor_succ (n : ℕ) :
     finTensor.{u} (n + 1) = finTensor.{u} n ⊗ Cospan.of (finObj.{u} 1) := rfl
 

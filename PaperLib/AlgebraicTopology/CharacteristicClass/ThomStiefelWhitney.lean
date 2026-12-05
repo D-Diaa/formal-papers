@@ -67,6 +67,7 @@ namespace PaperLib.AlgebraicTopology
 open _root_.AlgebraicTopology CategoryTheory Limits MonoidalCategory TauCeti Bundle
 
 private abbrev M₂ : ModuleCat.{0} (ZMod 2) := ModuleCat.of (ZMod 2) (ZMod 2)
+
 private abbrev R₀ : ModuleCat.{0} (ZMod 2) := 𝟙_ (ModuleCat.{0} (ZMod 2))
 
 /-! ### 1. Connectedness of γ₁¹ ∖ 0 -/

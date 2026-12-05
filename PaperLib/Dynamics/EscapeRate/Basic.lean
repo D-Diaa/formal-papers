@@ -61,10 +61,13 @@ variable {Λ : Type*} {Φ : ℝ → Λ → Λ} {H : Set Λ} {t : ℝ}
 
 lemma continuousSurvivalSet_eq_biInter :
     continuousSurvivalSet Φ H t = ⋂ s ∈ Icc 0 t, Φ s ⁻¹' Hᶜ := by ext x; simp
+
 @[simp] lemma continuousSurvivalSet_zero : continuousSurvivalSet Φ H 0 = Φ 0 ⁻¹' Hᶜ := by
   ext x; simp
+
 lemma continuousSurvivalSet_zero_of_id (h0 : ∀ x, Φ 0 x = x) :
     continuousSurvivalSet Φ H 0 = Hᶜ := by ext x; simp [h0]
+
 @[simp] lemma continuousSurvivalSet_empty : continuousSurvivalSet Φ ∅ t = univ := by ext x; simp
 
 lemma continuousSurvivalSet_of_neg (ht : t < 0) : continuousSurvivalSet Φ H t = univ := by
@@ -94,10 +97,13 @@ noncomputable def continuousLogSurvival (ν : Measure Λ) (Φ : ℝ → Λ → �
 
 lemma continuousLogSurvival_def (ν : Measure Λ) (Φ : ℝ → Λ → Λ) (H : Set Λ) (t : ℝ) :
     continuousLogSurvival ν Φ H t = ENNReal.log (ν (continuousSurvivalSet Φ H t)) := rfl
+
 @[simp] lemma continuousLogSurvival_empty [IsProbabilityMeasure ν] :
     continuousLogSurvival ν Φ ∅ t = 0 := by simp [continuousLogSurvival]
+
 lemma continuousLogSurvival_nonpos [IsProbabilityMeasure ν] :
     continuousLogSurvival ν Φ H t ≤ 0 := ENNReal.log_le_zero_iff.2 prob_le_one
+
 @[simp] lemma continuousLogSurvival_eq_bot_iff :
     continuousLogSurvival ν Φ H t = ⊥ ↔ ν (continuousSurvivalSet Φ H t) = 0 :=
   ENNReal.log_eq_bot_iff
@@ -109,9 +115,11 @@ theorem continuousLogSurvival_anti {t₁ t₂ : ℝ} (h : t₁ ≤ t₂) :
 
 lemma antitone_continuousLogSurvival : Antitone (continuousLogSurvival ν Φ H) :=
   fun _ _ h ↦ continuousLogSurvival_anti h
+
 lemma continuousLogSurvival_anti_hole {H₁ H₂ : Set Λ} (h : H₁ ⊆ H₂) :
     continuousLogSurvival ν Φ H₂ t ≤ continuousLogSurvival ν Φ H₁ t :=
   ENNReal.log_monotone (measure_mono (continuousSurvivalSet_anti_hole h))
+
 lemma continuousLogSurvival_eq_coe_log (h0 : ν (continuousSurvivalSet Φ H t) ≠ 0)
     (htop : ν (continuousSurvivalSet Φ H t) ≠ ⊤) :
     continuousLogSurvival ν Φ H t = (Real.log (ν.real (continuousSurvivalSet Φ H t)) : EReal) :=
@@ -125,6 +133,7 @@ noncomputable def continuousEscapeRate (ν : Measure Λ) (Φ : ℝ → Λ → Λ
 lemma continuousEscapeRate_def (ν : Measure Λ) (Φ : ℝ → Λ → Λ) (H : Set Λ) :
     continuousEscapeRate ν Φ H =
       -limsup (fun t : ℝ ↦ ((1 / t : ℝ) : EReal) * continuousLogSurvival ν Φ H t) atTop := rfl
+
 @[simp] lemma continuousEscapeRate_empty [IsProbabilityMeasure ν] :
     continuousEscapeRate ν Φ ∅ = 0 := by simp [continuousEscapeRate]
 
@@ -172,6 +181,7 @@ lemma discreteSurvivalSet_eq_biInter :
     discreteSurvivalSet T H k = ⋂ i < k, T^[i] ⁻¹' Hᶜ := by ext x; simp
 
 @[simp] lemma discreteSurvivalSet_one : discreteSurvivalSet T H 1 = Hᶜ := by ext x; simp
+
 @[simp] lemma discreteSurvivalSet_empty : discreteSurvivalSet T ∅ k = univ := by ext x; simp
 
 lemma discreteSurvivalSet_succ :
@@ -227,10 +237,13 @@ lemma discreteLogSurvival_def (μ : Measure X) (T : X → X) (H : Set X) (k : �
 
 @[simp] lemma discreteLogSurvival_zero [IsProbabilityMeasure μ] :
     discreteLogSurvival μ T H 0 = 0 := by simp [discreteLogSurvival]
+
 @[simp] lemma discreteLogSurvival_empty [IsProbabilityMeasure μ] :
     discreteLogSurvival μ T ∅ k = 0 := by simp [discreteLogSurvival]
+
 lemma discreteLogSurvival_nonpos [IsProbabilityMeasure μ] :
     discreteLogSurvival μ T H k ≤ 0 := ENNReal.log_le_zero_iff.2 prob_le_one
+
 @[simp] lemma discreteLogSurvival_eq_bot_iff :
     discreteLogSurvival μ T H k = ⊥ ↔ μ (discreteSurvivalSet T H k) = 0 := ENNReal.log_eq_bot_iff
 
@@ -626,6 +639,7 @@ lemma IsNestedHoleSeq.mem {μ : Measure (OneSidedMarkovSpace T)}
     {I : ℕ → Set (OneSidedMarkovSpace T)} {z : OneSidedMarkovSpace T}
     (h : IsNestedHoleSeq T μ I z) (n : ℕ) : z ∈ I n :=
   mem_iInter.mp (h.2.2.1.symm ▸ mem_singleton z) n
+
 lemma IsNestedHoleSeq.antitone {μ : Measure (OneSidedMarkovSpace T)}
     {I : ℕ → Set (OneSidedMarkovSpace T)} {z : OneSidedMarkovSpace T}
     (h : IsNestedHoleSeq T μ I z) : Antitone I := antitone_nat_of_succ_le h.2.1

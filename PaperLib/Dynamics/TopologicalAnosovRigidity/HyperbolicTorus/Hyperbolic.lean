@@ -436,8 +436,11 @@ noncomputable def catUnstableSubmodule : Submodule ℝ (EuclideanSpace ℝ (Fin 
 lemma catUnstableSubmodule_def : catUnstableSubmodule = (ℝ ∙ catUnstableVec) := rfl
 
 private lemma catMap_entry_00 : TauCeti.catMap 0 0 = 2 := by rw [TauCeti.catMap_def]; rfl
+
 private lemma catMap_entry_01 : TauCeti.catMap 0 1 = 1 := by rw [TauCeti.catMap_def]; rfl
+
 private lemma catMap_entry_10 : TauCeti.catMap 1 0 = 1 := by rw [TauCeti.catMap_def]; rfl
+
 private lemma catMap_entry_11 : TauCeti.catMap 1 1 = 1 := by rw [TauCeti.catMap_def]; rfl
 
 private lemma cat_sqrt_five_bounds : 2 < Real.sqrt 5 ∧ Real.sqrt 5 < 3 := by

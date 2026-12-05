@@ -73,12 +73,14 @@ namespace NumberTheory.Automorphic.HermitianFourierOrbit
 def splitSkewForm (m : ℕ) (K : Type*) [Zero K] [One K] [Neg K] :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K :=
   Matrix.fromBlocks 0 1 (-1) 0
+
 /-- Skew-Hermitian symmetry `J_mᴴ = -J_m` of `splitSkewForm`. -/
 @[scoped simp] theorem conjTranspose_splitSkewForm (m : ℕ) (K : Type*) [CommRing K] [StarRing K] :
     (splitSkewForm m K)ᴴ = -splitSkewForm m K := by
   unfold splitSkewForm
   rw [Matrix.fromBlocks_conjTranspose, Matrix.ext_iff_blocks]
   simp [Matrix.toBlocks₁₁, Matrix.toBlocks₁₂, Matrix.toBlocks₂₁, Matrix.toBlocks₂₂]
+
 /-- Involution identity `J_m * J_m = -I_{2m}`. -/
 @[scoped simp] theorem splitSkewForm_mul_self (m : ℕ) (K : Type*) [CommRing K] :
     splitSkewForm m K * splitSkewForm m K = -1 := by
@@ -94,6 +96,7 @@ def splitSkewForm (m : ℕ) (K : Type*) [Zero K] [One K] [Neg K] :
     cases j with
     | inl j => simp
     | inr j => simp [Matrix.one_apply]
+
 /-- Determinant `det(J_m) = 1` of the split skew-Hermitian form in every genus `m`. -/
 theorem det_splitSkewForm (m : ℕ) (K : Type*) [CommRing K] :
     (splitSkewForm m K).det = 1 := by
@@ -110,24 +113,29 @@ theorem det_splitSkewForm (m : ℕ) (K : Type*) [CommRing K] :
   rw [hdet, Matrix.det_fromBlocks_zero₁₂, ← Matrix.det_mul]
   have hneg : (-1 : Matrix (Fin m) (Fin m) K) * (-1) = 1 := by simp
   rw [hneg, Matrix.det_one]
+
 /-- The determinant of `splitSkewForm m K` is a unit in `K`. -/
 theorem isUnit_det_splitSkewForm (m : ℕ) (K : Type*) [CommRing K] :
     IsUnit (splitSkewForm m K).det :=
   (det_splitSkewForm m K).symm ▸ isUnit_one
+
 /-- Membership predicate `gᴴ * J_m * g = J_m` for the quasi-split unitary group `U(m, m)(K)`. -/
 def IsSplitUnitary (m : ℕ) {K : Type*} [CommRing K] [StarRing K]
     (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) : Prop :=
   gᴴ * splitSkewForm m K * g = splitSkewForm m K
+
 /-- The `2m × 2m` identity matrix lies in `U(m, m)(K)`. -/
 theorem isSplitUnitary_one (m : ℕ) (K : Type*) [CommRing K] [StarRing K] :
     IsSplitUnitary m (1 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) := by
   unfold IsSplitUnitary
   rw [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
+
 /-- The split form `J_m` itself lies in the quasi-split unitary group `U(m, m)(K)`. -/
 theorem isSplitUnitary_splitSkewForm (m : ℕ) (K : Type*) [CommRing K] [StarRing K] :
     IsSplitUnitary m (splitSkewForm m K) := by
   unfold IsSplitUnitary
   rw [conjTranspose_splitSkewForm, neg_mul, splitSkewForm_mul_self, neg_neg, Matrix.one_mul]
+
 /-- Multiplicative closure of `IsSplitUnitary`. -/
 theorem isSplitUnitary_mul {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {g₁ g₂ : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K}
@@ -139,14 +147,17 @@ theorem isSplitUnitary_mul {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
       = g₂ᴴ * (g₁ᴴ * splitSkewForm m K * g₁) * g₂ := by simp only [Matrix.mul_assoc]
     _ = g₂ᴴ * splitSkewForm m K * g₂ := by rw [h₁]
     _ = splitSkewForm m K := h₂
+
 /-- Siegel parabolic subgroup predicate `P_m(K) ⊆ U(m, m)(K)` (`toBlocks₂₁ = 0`). -/
 def IsSiegelParabolic (m : ℕ) {K : Type*} [CommRing K] [StarRing K]
     (p : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) : Prop :=
   IsSplitUnitary m p ∧ p.toBlocks₂₁ = 0
+
 /-- The identity `2m × 2m` matrix belongs to `P_m(K)`. -/
 theorem isSiegelParabolic_one (m : ℕ) (K : Type*) [CommRing K] [StarRing K] :
     IsSiegelParabolic m (1 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) :=
   ⟨isSplitUnitary_one m K, by rw [← Matrix.fromBlocks_one, Matrix.toBlocks_fromBlocks₂₁]⟩
+
 /-- Multiplicative closure of `IsSiegelParabolic`. -/
 theorem isSiegelParabolic_mul {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {p₁ p₂ : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K}
@@ -156,14 +167,17 @@ theorem isSiegelParabolic_mul {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
   rw [← Matrix.fromBlocks_toBlocks p₁, ← Matrix.fromBlocks_toBlocks p₂,
     Matrix.fromBlocks_multiply, Matrix.toBlocks_fromBlocks₂₁, h₁.2, h₂.2]
   simp
+
 /-- Upper-triangular unipotent Siegel block matrix `n(X) = [[1, X], [0, 1]]`. -/
 def siegelRadical {m : ℕ} {K : Type*} [Zero K] [One K] (X : Matrix (Fin m) (Fin m) K) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K :=
   Matrix.fromBlocks 1 X 0 1
+
 /-- Identity normalization `siegelRadical 0 = 1`. -/
 @[scoped simp] theorem siegelRadical_zero (m : ℕ) (K : Type*) [Zero K] [One K] :
     siegelRadical (0 : Matrix (Fin m) (Fin m) K) = 1 :=
   Matrix.fromBlocks_one
+
 /-- Homomorphism law `n(X) * n(Y) = n(X + Y)` on `siegelRadical`. -/
 @[scoped simp] theorem siegelRadical_mul {m : ℕ} {K : Type*} [CommRing K]
     (X Y : Matrix (Fin m) (Fin m) K) :
@@ -171,15 +185,18 @@ def siegelRadical {m : ℕ} {K : Type*} [Zero K] [One K] (X : Matrix (Fin m) (Fi
   unfold siegelRadical
   rw [Matrix.fromBlocks_multiply]
   simp [add_comm]
+
 /-- Normalized determinant `det(n(X)) = 1` of every unipotent Siegel matrix. -/
 @[scoped simp] theorem det_siegelRadical {m : ℕ} {K : Type*} [CommRing K]
     (X : Matrix (Fin m) (Fin m) K) : (siegelRadical X).det = 1 := by
   unfold siegelRadical
   rw [Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, one_mul]
+
 /-- Inverse relation `n(X) * n(-X) = 1`. -/
 theorem siegelRadical_mul_neg {m : ℕ} {K : Type*} [CommRing K] (X : Matrix (Fin m) (Fin m) K) :
     siegelRadical X * siegelRadical (-X) = 1 := by
   rw [siegelRadical_mul, add_neg_cancel, siegelRadical_zero]
+
 /-- `siegelRadical X` lies in `U(m, m)(K)` if and only if `X` is Hermitian (`Xᴴ = X`). -/
 theorem isSplitUnitary_siegelRadical_iff {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {X : Matrix (Fin m) (Fin m) K} : IsSplitUnitary m (siegelRadical X) ↔ X.IsHermitian := by
@@ -189,43 +206,51 @@ theorem isSplitUnitary_siegelRadical_iff {m : ℕ} {K : Type*} [CommRing K] [Sta
     Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add, neg_mul, Matrix.fromBlocks_inj, true_and]
   rw [add_comm (-X) Xᴴ, ← sub_eq_add_neg, sub_eq_zero]
   exact Iff.rfl
+
 /-- For Hermitian `X`, `siegelRadical X` belongs to `P_m(K)`. -/
 theorem isSiegelParabolic_siegelRadical {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {X : Matrix (Fin m) (Fin m) K} (hX : X.IsHermitian) :
     IsSiegelParabolic m (siegelRadical X) :=
   ⟨isSplitUnitary_siegelRadical_iff.mpr hX, rfl⟩
+
 /-- Siegel Levi congruence action `(g, X) ↦ g * X * gᴴ` on `m × m` matrices. -/
 def leviCongruence {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (g X : Matrix (Fin m) (Fin m) K) : Matrix (Fin m) (Fin m) K :=
   g * X * gᴴ
+
 /-- Identity law `leviCongruence 1 X = X`. -/
 @[scoped simp] theorem leviCongruence_one {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (X : Matrix (Fin m) (Fin m) K) : leviCongruence 1 X = X := by
   unfold leviCongruence
   rw [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
+
 /-- Associativity `leviCongruence (g₁ * g₂) X = leviCongruence g₁ (leviCongruence g₂ X)`. -/
 theorem leviCongruence_mul {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (g₁ g₂ X : Matrix (Fin m) (Fin m) K) :
     leviCongruence (g₁ * g₂) X = leviCongruence g₁ (leviCongruence g₂ X) := by
   unfold leviCongruence
   simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
 /-- Preservation of `Matrix.IsHermitian` under `leviCongruence`. -/
 theorem isHermitian_leviCongruence {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (g : Matrix (Fin m) (Fin m) K) {X : Matrix (Fin m) (Fin m) K} (hX : X.IsHermitian) :
     (leviCongruence g X).IsHermitian :=
   Matrix.isHermitian_mul_mul_conjTranspose g hX
+
 /-- Determinant scaling `det(g * X * gᴴ) = det g * det X * star (det g)`. -/
 theorem det_leviCongruence {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (g X : Matrix (Fin m) (Fin m) K) :
     (leviCongruence g X).det = g.det * X.det * star g.det := by
   unfold leviCongruence
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_conjTranspose]
+
 /-- Preservation of nonsingularity `IsUnit β.det` under invertible `leviCongruence g`. -/
 theorem isUnit_det_leviCongruence {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {g β : Matrix (Fin m) (Fin m) K} (hg : IsUnit g.det) (hβ : IsUnit β.det) :
     IsUnit (leviCongruence g β).det := by
   rw [det_leviCongruence]
   exact (hg.mul hβ).mul hg.star
+
 /-- Equivalence `IsUnit (leviCongruence g β).det ↔ IsUnit β.det` when `IsUnit g.det`. -/
 theorem isUnit_det_leviCongruence_iff {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {g β : Matrix (Fin m) (Fin m) K} (hg : IsUnit g.det) :
@@ -234,10 +259,12 @@ theorem isUnit_det_leviCongruence_iff {m : ℕ} {K : Type*} [CommRing K] [StarRi
   have hinv : IsUnit (g⁻¹).det := (Matrix.det_nonsing_inv g).symm ▸ hg.ringInverse
   have hback := isUnit_det_leviCongruence hinv h
   rwa [← leviCongruence_mul, Matrix.nonsing_inv_mul _ hg, leviCongruence_one] at hback
+
 /-- Block-diagonal Siegel Levi matrix `m(g) = [[g, 0], [0, (gᴴ)⁻¹]]`. -/
 noncomputable def siegelLevi {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (g : Matrix (Fin m) (Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K :=
   Matrix.fromBlocks g 0 0 (gᴴ)⁻¹
+
 /-- Whenever `IsUnit g.det`, `siegelLevi g` belongs to `P_m(K) ⊆ U(m, m)(K)`. -/
 theorem isSiegelParabolic_siegelLevi {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {g : Matrix (Fin m) (Fin m) K} (hg : IsUnit g.det) :
@@ -251,6 +278,7 @@ theorem isSiegelParabolic_siegelLevi {m : ℕ} {K : Type*} [CommRing K] [StarRin
     rw [Matrix.conjTranspose_nonsing_inv, Matrix.conjTranspose_conjTranspose]
     exact Matrix.nonsing_inv_mul _ hg
   simp [hleft, hright]
+
 /-- Conjugation law `m(g) * n(X) * m(g⁻¹) = n(g X gᴴ)` for `IsUnit g.det`. -/
 theorem siegelLevi_conj_siegelRadical {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {g : Matrix (Fin m) (Fin m) K} (hg : IsUnit g.det) (X : Matrix (Fin m) (Fin m) K) :
@@ -263,6 +291,7 @@ theorem siegelLevi_conj_siegelRadical {m : ℕ} {K : Type*} [CommRing K] [StarRi
   rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
   simp only [Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
   rw [hinv_conj, Matrix.mul_nonsing_inv _ hg, Matrix.nonsing_inv_mul _ hgh]
+
 /-- Weyl–Levi intertwining `J_m * n(g Y gᴴ) * m(g) = m((gᴴ)⁻¹) * J_m * n(Y)`. -/
 theorem splitSkew_radical_levi {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {g : Matrix (Fin m) (Fin m) K} (hg : IsUnit g.det) (Y : Matrix (Fin m) (Fin m) K) :
@@ -284,32 +313,38 @@ theorem splitSkew_radical_levi {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
 /-- Canonical bilinear matrix trace pairing `⟨B, X⟩ = tr(B * X)` on `m × m` matrices. -/
 def tracePairing {m : ℕ} {K : Type*} [CommRing K] (B X : Matrix (Fin m) (Fin m) K) : K :=
   (B * X).trace
+
 /-- Left zero absorption `tracePairing 0 X = 0`. -/
 @[scoped simp] theorem tracePairing_zero_left {m : ℕ} {K : Type*} [CommRing K]
     (X : Matrix (Fin m) (Fin m) K) : tracePairing 0 X = 0 := by
   unfold tracePairing
   rw [Matrix.zero_mul, Matrix.trace_zero]
+
 /-- Right zero absorption `tracePairing B 0 = 0`. -/
 @[scoped simp] theorem tracePairing_zero_right {m : ℕ} {K : Type*} [CommRing K]
     (B : Matrix (Fin m) (Fin m) K) : tracePairing B 0 = 0 := by
   unfold tracePairing
   rw [Matrix.mul_zero, Matrix.trace_zero]
+
 /-- Symmetry `tracePairing B X = tracePairing X B`. -/
 theorem tracePairing_comm {m : ℕ} {K : Type*} [CommRing K] (B X : Matrix (Fin m) (Fin m) K) :
     tracePairing B X = tracePairing X B :=
   Matrix.trace_mul_comm B X
+
 /-- Left additivity of `tracePairing`. -/
 theorem tracePairing_add_left {m : ℕ} {K : Type*} [CommRing K]
     (B₁ B₂ X : Matrix (Fin m) (Fin m) K) :
     tracePairing (B₁ + B₂) X = tracePairing B₁ X + tracePairing B₂ X := by
   unfold tracePairing
   rw [Matrix.add_mul, Matrix.trace_add]
+
 /-- Right additivity of `tracePairing`. -/
 theorem tracePairing_add_right {m : ℕ} {K : Type*} [CommRing K]
     (B X₁ X₂ : Matrix (Fin m) (Fin m) K) :
     tracePairing B (X₁ + X₂) = tracePairing B X₁ + tracePairing B X₂ := by
   unfold tracePairing
   rw [Matrix.mul_add, Matrix.trace_add]
+
 /-- Adjointness `⟨B, g X gᴴ⟩ = ⟨gᴴ B g, X⟩` of `leviCongruence` under `tracePairing`. -/
 theorem tracePairing_leviCongruence {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     (g B X : Matrix (Fin m) (Fin m) K) :
@@ -318,6 +353,7 @@ theorem tracePairing_leviCongruence {m : ℕ} {K : Type*} [CommRing K] [StarRing
   rw [Matrix.conjTranspose_conjTranspose, ← Matrix.mul_assoc B (g * X) gᴴ,
     Matrix.trace_mul_comm _ gᴴ]
   simp only [Matrix.mul_assoc]
+
 /-- Bundled `K`-linear functional `X ↦ tr(B * X)` induced by `B`. -/
 def tracePairingLinear {m : ℕ} {K : Type*} [CommRing K]
     (B : Matrix (Fin m) (Fin m) K) : Matrix (Fin m) (Fin m) K →ₗ[K] K where
@@ -326,10 +362,12 @@ def tracePairingLinear {m : ℕ} {K : Type*} [CommRing K]
   map_smul' c X := by
     unfold tracePairing
     rw [Matrix.mul_smul, Matrix.trace_smul, RingHom.id_apply]
+
 /-- Evaluation rule for `tracePairingLinear`. -/
 @[scoped simp] theorem tracePairingLinear_apply {m : ℕ} {K : Type*} [CommRing K]
     (B X : Matrix (Fin m) (Fin m) K) : tracePairingLinear B X = tracePairing B X :=
   rfl
+
 /-- Nondegeneracy: if `tracePairing B X = 0` for all `B`, then `X = 0`. -/
 theorem eq_zero_of_forall_tracePairing {m : ℕ} {K : Type*} [CommRing K]
     {X : Matrix (Fin m) (Fin m) K}
@@ -338,11 +376,13 @@ theorem eq_zero_of_forall_tracePairing {m : ℕ} {K : Type*} [CommRing K]
   intro B
   rw [Matrix.mul_zero, Matrix.trace_zero]
   exact h B
+
 /-- Exact separation equivalence `(∀ B, tracePairing B X = 0) ↔ X = 0`. -/
 theorem tracePairing_eq_zero_forall_iff {m : ℕ} {K : Type*} [CommRing K]
     {X : Matrix (Fin m) (Fin m) K} :
     (∀ B : Matrix (Fin m) (Fin m) K, tracePairing B X = 0) ↔ X = 0 :=
   ⟨eq_zero_of_forall_tracePairing, fun hX B => by rw [hX, tracePairing_zero_right]⟩
+
 /-- Star-invariance `star ⟨B, X⟩ = ⟨B, X⟩` on Hermitian matrices `B, X`. -/
 theorem star_tracePairing_of_isHermitian {m : ℕ} {K : Type*} [CommRing K] [StarRing K]
     {B X : Matrix (Fin m) (Fin m) K} (hB : B.IsHermitian) (hX : X.IsHermitian) :
@@ -350,11 +390,13 @@ theorem star_tracePairing_of_isHermitian {m : ℕ} {K : Type*} [CommRing K] [Sta
   unfold tracePairing
   rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hX.eq, hB.eq]
   exact Matrix.trace_mul_comm X B
+
 /-- Real-valuedness `(tracePairing B X).im = 0` for complex Hermitian matrices `B, X`. -/
 theorem im_tracePairing_eq_zero {m : ℕ} {B X : Matrix (Fin m) (Fin m) ℂ}
     (hB : B.IsHermitian) (hX : X.IsHermitian) : (tracePairing B X).im = 0 := by
   have hstar := star_tracePairing_of_isHermitian hB hX
   rwa [Complex.star_def, Complex.conj_eq_iff_im] at hstar
+
 /-- Nonnegativity and realness of `tracePairing Aᴴ A = ∑ i, ∑ j, ‖A j i‖²` over `ℂ`. -/
 theorem tracePairing_conjTranspose_self_nonneg {m : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) :
     0 ≤ (tracePairing Aᴴ A).re ∧ (tracePairing Aᴴ A).im = 0 := by
@@ -368,6 +410,7 @@ theorem tracePairing_conjTranspose_self_nonneg {m : ℕ} (A : Matrix (Fin m) (Fi
   refine ⟨?_, by simp only [Complex.im_sum, Complex.ofReal_im, Finset.sum_const_zero]⟩
   simp only [Complex.re_sum, Complex.ofReal_re]
   exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
+
 /-- Positive-definiteness `tracePairing Aᴴ A = 0 ↔ A = 0` over `ℂ`. -/
 theorem tracePairing_conjTranspose_self_eq_zero {m : ℕ} {A : Matrix (Fin m) (Fin m) ℂ} :
     tracePairing Aᴴ A = 0 ↔ A = 0 := by
@@ -384,29 +427,35 @@ theorem tracePairing_conjTranspose_self_eq_zero {m : ℕ} {A : Matrix (Fin m) (F
     Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _).mp hre i (Finset.mem_univ i)
   exact Complex.normSq_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
     fun _ _ => Complex.normSq_nonneg _).mp hi j (Finset.mem_univ j))
+
 /-- Self-duality of complex Hermitian `m × m` matrices under `tracePairing`. -/
 theorem eq_zero_of_hermitian_tracePairing {m : ℕ} {X : Matrix (Fin m) (Fin m) ℂ}
     (hX : X.IsHermitian)
     (h : ∀ B : Matrix (Fin m) (Fin m) ℂ, B.IsHermitian → tracePairing B X = 0) : X = 0 :=
   tracePairing_conjTranspose_self_eq_zero.mp (hX.eq.symm ▸ h X hX)
+
 /-- Unitary additive Fourier character `ψ_B(X) = exp(2πi · tr(B * X))` on `m × m` matrices. -/
 noncomputable def fourierChar {m : ℕ} (B X : Matrix (Fin m) (Fin m) ℂ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * tracePairing B X)
+
 /-- Identity evaluation `fourierChar B 0 = 1`. -/
 @[scoped simp] theorem fourierChar_zero_right {m : ℕ} (B : Matrix (Fin m) (Fin m) ℂ) :
     fourierChar B 0 = 1 := by
   unfold fourierChar
   rw [tracePairing_zero_right, mul_zero, Complex.exp_zero]
+
 /-- Character additivity `fourierChar B (X + Y) = fourierChar B X * fourierChar B Y`. -/
 theorem fourierChar_add_right {m : ℕ} (B X Y : Matrix (Fin m) (Fin m) ℂ) :
     fourierChar B (X + Y) = fourierChar B X * fourierChar B Y := by
   unfold fourierChar
   rw [tracePairing_add_right, mul_add, Complex.exp_add]
+
 /-- Contragredient Levi covariance `ψ_B(g X gᴴ) = ψ_{gᴴ B g}(X)`. -/
 theorem fourierChar_leviCongruence {m : ℕ} (g B X : Matrix (Fin m) (Fin m) ℂ) :
     fourierChar B (leviCongruence g X) = fourierChar (leviCongruence gᴴ B) X := by
   unfold fourierChar
   rw [tracePairing_leviCongruence]
+
 /-- Modulus-one law `‖fourierChar B X‖ = 1` for complex Hermitian matrices `B, X`. -/
 theorem norm_fourierChar_of_isHermitian {m : ℕ} {B X : Matrix (Fin m) (Fin m) ℂ}
     (hB : B.IsHermitian) (hX : X.IsHermitian) : ‖fourierChar B X‖ = 1 := by
@@ -426,9 +475,11 @@ theorem norm_fourierChar_of_isHermitian {m : ℕ} {B X : Matrix (Fin m) (Fin m) 
 /-- Upper `(m - r)`-block coordinate projection on `Fin m` (`1` on `i + r < m`). -/
 def upperProj (m r : ℕ) : Matrix (Fin m) (Fin m) ℂ :=
   Matrix.diagonal fun i : Fin m => if (i : ℕ) + r < m then 1 else 0
+
 /-- Complementary lower `r`-block coordinate projection `1 - upperProj m r` on `Fin m`. -/
 def lowerProj (m r : ℕ) : Matrix (Fin m) (Fin m) ℂ :=
   1 - upperProj m r
+
 /-- Diagonal characterization of `upperProj m r` via `m - r` whenever `r ≤ m`. -/
 theorem upperProj_apply_of_le {m r : ℕ} (hr : r ≤ m) (i : Fin m) :
     upperProj m r i i = if (i : ℕ) < m - r then 1 else 0 := by
@@ -438,10 +489,12 @@ theorem upperProj_apply_of_le {m r : ℕ} (hr : r ≤ m) (i : Fin m) :
   by_cases hlt : (i : ℕ) < m - r
   · simp [hlt, hiff.mpr hlt]
   · simp [hlt, mt hiff.mp hlt]
+
 /-- Partition of unity `upperProj m r + lowerProj m r = 1`. -/
 theorem upperProj_add_lowerProj (m r : ℕ) : upperProj m r + lowerProj m r = 1 := by
   unfold lowerProj
   abel
+
 /-- Idempotence `P₀ * P₀ = P₀` of `upperProj m r`. -/
 theorem upperProj_mul_self (m r : ℕ) : upperProj m r * upperProj m r = upperProj m r := by
   unfold upperProj
@@ -451,17 +504,20 @@ theorem upperProj_mul_self (m r : ℕ) : upperProj m r * upperProj m r = upperPr
   by_cases h : (i : ℕ) + r < m
   · simp [h]
   · simp [h]
+
 /-- Idempotence `P₁ * P₁ = P₁` of `lowerProj m r`. -/
 theorem lowerProj_mul_self (m r : ℕ) : lowerProj m r * lowerProj m r = lowerProj m r := by
   unfold lowerProj
   simp only [mul_sub, sub_mul, Matrix.mul_one, Matrix.one_mul, upperProj_mul_self]
   abel
+
 /-- Mutual orthogonality `P₀ * P₁ = 0` and `P₁ * P₀ = 0` of `upperProj` and `lowerProj`. -/
 theorem upperProj_mul_lowerProj (m r : ℕ) :
     upperProj m r * lowerProj m r = 0 ∧ lowerProj m r * upperProj m r = 0 := by
   unfold lowerProj
   exact ⟨by rw [mul_sub, Matrix.mul_one, upperProj_mul_self, sub_self],
     by rw [sub_mul, Matrix.one_mul, upperProj_mul_self, sub_self]⟩
+
 /-- Hermitian symmetry of both `upperProj m r` and `lowerProj m r`. -/
 theorem isHermitian_upperProj_lowerProj (m r : ℕ) :
     (upperProj m r).IsHermitian ∧ (lowerProj m r).IsHermitian := by
@@ -474,6 +530,7 @@ theorem isHermitian_upperProj_lowerProj (m r : ℕ) :
     · simp [h]
     · simp [h]
   exact ⟨hup, Matrix.isHermitian_one.sub hup⟩
+
 /-- Endpoint projections `upperProj m 0 = 1` and `upperProj m m = 0`. -/
 theorem upperProj_zero_and_self (m : ℕ) : upperProj m 0 = 1 ∧ upperProj m m = 0 := by
   refine ⟨?_, ?_⟩
@@ -489,6 +546,7 @@ theorem upperProj_zero_and_self (m : ℕ) : upperProj m 0 = 1 ∧ upperProj m m 
     · subst hij
       simp
     · simp [Matrix.diagonal_apply_ne _ hij]
+
 /-- Nonvanishing `upperProj m r ≠ 0` whenever `r < m`. -/
 theorem upperProj_ne_zero_of_lt {m r : ℕ} (hr : r < m) : upperProj m r ≠ 0 := by
   intro hzero
@@ -501,9 +559,11 @@ theorem upperProj_ne_zero_of_lt {m r : ℕ} (hr : r < m) : upperProj m r ≠ 0 :
     omega
   simp only [hlt, ↓reduceIte] at hentry
   exact one_ne_zero hentry
+
 /-- Explicit `2m × 2m` Bruhat Weyl representative `w_r = [[P₀, P₁], [-P₁, P₀]]`. -/
 def bruhatWeyl (m : ℕ) (r : Fin (m + 1)) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℂ :=
   Matrix.fromBlocks (upperProj m r) (lowerProj m r) (-lowerProj m r) (upperProj m r)
+
 /-- Every Weyl partial inversion `bruhatWeyl m r` lies in `U(m, m)(ℂ)`. -/
 theorem isSplitUnitary_bruhatWeyl (m : ℕ) (r : Fin (m + 1)) :
     IsSplitUnitary m (bruhatWeyl m r) := by
@@ -518,6 +578,7 @@ theorem isSplitUnitary_bruhatWeyl (m : ℕ) (r : Fin (m + 1)) :
     add_comm (lowerProj m r) (upperProj m r), upperProj_add_lowerProj]
   have hneg : -upperProj m r + -lowerProj m r = -(upperProj m r + lowerProj m r) := by abel
   rw [hneg, upperProj_add_lowerProj]
+
 /-- Unitarity `(bruhatWeyl m r)ᴴ * bruhatWeyl m r = 1`. -/
 theorem bruhatWeyl_conjTranspose_mul_self (m : ℕ) (r : Fin (m + 1)) :
     (bruhatWeyl m r)ᴴ * bruhatWeyl m r = 1 := by
@@ -530,6 +591,7 @@ theorem bruhatWeyl_conjTranspose_mul_self (m : ℕ) (r : Fin (m + 1)) :
   rw [upperProj_mul_self, lowerProj_mul_self, h01, h10,
     add_comm (lowerProj m r) (upperProj m r), upperProj_add_lowerProj]
   simp
+
 /-- Normalized determinant `det(bruhatWeyl m r) = 1` for every `r ∈ Fin (m + 1)`. -/
 theorem det_bruhatWeyl (m : ℕ) (r : Fin (m + 1)) : (bruhatWeyl m r).det = 1 := by
   let P₀ := upperProj m r
@@ -555,6 +617,7 @@ theorem det_bruhatWeyl (m : ℕ) (r : Fin (m + 1)) : (bruhatWeyl m r).det = 1 :=
     rw [sub_mul, mul_sub, mul_sub, upperProj_mul_self, lowerProj_mul_self, h01, h10]
     simp [upperProj_add_lowerProj]
   rw [hsq, Matrix.det_one]
+
 /-- Endpoint Bruhat representatives `w_0 = I_{2m}` and `w_m = J_m`. -/
 theorem bruhatWeyl_zero_and_last (m : ℕ) :
     bruhatWeyl m 0 = 1 ∧ bruhatWeyl m (Fin.last m) = splitSkewForm m ℂ := by
@@ -568,12 +631,15 @@ theorem bruhatWeyl_zero_and_last (m : ℕ) :
     change Matrix.fromBlocks (upperProj m m) (1 - upperProj m m)
       (-(1 - upperProj m m)) (upperProj m m) = Matrix.fromBlocks 0 1 (-1) 0
     rw [hum, sub_zero]
+
 /-- Stabilizer radical predicate `X.IsHermitian ∧ P₁ X P₁ = 0` for the `r`-th Bruhat cell. -/
 def IsBruhatStabilizer (m : ℕ) (r : Fin (m + 1)) (X : Matrix (Fin m) (Fin m) ℂ) : Prop :=
   X.IsHermitian ∧ lowerProj m r * X * lowerProj m r = 0
+
 /-- Zero matrix membership in `IsBruhatStabilizer m r`. -/
 theorem isBruhatStabilizer_zero (m : ℕ) (r : Fin (m + 1)) : IsBruhatStabilizer m r 0 :=
   ⟨Matrix.isHermitian_zero, by rw [Matrix.mul_zero, Matrix.zero_mul]⟩
+
 /-- Symmetrized upper-block matrices `P₀ Z + Zᴴ P₀` belong to `IsBruhatStabilizer m r`. -/
 theorem isBruhatStabilizer_symmBlock (m : ℕ) (r : Fin (m + 1)) (Z : Matrix (Fin m) (Fin m) ℂ) :
     IsBruhatStabilizer m r (upperProj m r * Z + Zᴴ * upperProj m r) := by
@@ -589,6 +655,7 @@ theorem isBruhatStabilizer_symmBlock (m : ℕ) (r : Fin (m + 1)) (Z : Matrix (Fi
           rw [mul_add, add_mul]
           simp only [Matrix.mul_assoc]
       _ = 0 := by rw [h10, h01, Matrix.zero_mul, Matrix.mul_zero, Matrix.mul_zero, add_zero]
+
 /-- Hermitian `X` satisfies `w_r n(X) w_rᴴ ∈ P_m(ℂ)` iff `IsBruhatStabilizer m r X`. -/
 theorem bruhatWeyl_conj_radical_iff {m : ℕ} (r : Fin (m + 1))
     {X : Matrix (Fin m) (Fin m) ℂ} (hX : X.IsHermitian) :
@@ -620,6 +687,7 @@ theorem bruhatWeyl_conj_radical_iff {m : ℕ} (r : Fin (m + 1))
   unfold IsSiegelParabolic IsBruhatStabilizer
   rw [hbl, neg_eq_zero]
   exact ⟨fun h => ⟨hX, h.2⟩, fun h => ⟨hunit, h.2⟩⟩
+
 /-- `tracePairing β X` vanishes on `IsBruhatStabilizer m r` iff `β * upperProj m r = 0`. -/
 theorem bruhat_stabilizer_trace_zero_iff {m : ℕ} (r : Fin (m + 1))
     {β : Matrix (Fin m) (Fin m) ℂ} (hβ : β.IsHermitian) :
@@ -673,6 +741,7 @@ theorem bruhat_stabilizer_trace_zero_iff {m : ℕ} (r : Fin (m + 1))
       rw [← Matrix.mul_assoc β, Matrix.trace_mul_comm _ (upperProj m r),
         ← Matrix.mul_assoc (upperProj m r) β, hP₀β, Matrix.zero_mul, Matrix.trace_zero]
     rw [hleft, Matrix.trace_zero, hright, add_zero]
+
 /-- For `IsUnit β.det` and `1 ≤ m`, `β * upperProj m r = 0` holds iff `r = Fin.last m`. -/
 theorem nonsingular_mul_upperProj_iff {m : ℕ} (hm : 1 ≤ m) (r : Fin (m + 1))
     {β : Matrix (Fin m) (Fin m) ℂ} (hdet : IsUnit β.det) :
@@ -691,6 +760,7 @@ theorem nonsingular_mul_upperProj_iff {m : ℕ} (hm : 1 ≤ m) (r : Fin (m + 1))
   · subst hr
     change β * upperProj m m = 0
     rw [(upperProj_zero_and_self m).2, Matrix.mul_zero]
+
 /-- On any lower cell `0 ≤ r < m`, nonsingular Hermitian `β` has `fourierChar β X = -1` on some
 stabilizer element `X`. -/
 theorem exists_bruhat_oscillation {m : ℕ} (r : Fin (m + 1)) (hr : (r : ℕ) < m)
@@ -727,6 +797,7 @@ theorem exists_bruhat_oscillation {m : ℕ} (r : Fin (m + 1)) (hr : (r : ℕ) < 
       field_simp [hcc]
     have hexp : (2 : ℂ) * Real.pi * Complex.I * (2 : ℂ)⁻¹ = Real.pi * Complex.I := by ring
     rw [htr, hexp, Complex.exp_pi_mul_I]
+
 /-- Any lower Bruhat cell contribution `c` (`0 ≤ r < m`) satisfying stabilizer character
 equivariance vanishes identically when `IsUnit β.det`. -/
 theorem bruhat_lower_cell_eq_zero {m : ℕ} (r : Fin (m + 1)) (hr : (r : ℕ) < m)
@@ -737,6 +808,7 @@ theorem bruhat_lower_cell_eq_zero {m : ℕ} (r : Fin (m + 1)) (hr : (r : ℕ) < 
   have heq : (-1 : ℂ) * c = c := hchar ▸ hc X hX
   have htwo : (2 : ℂ) * c = 0 := by linear_combination -heq
   exact (mul_eq_zero.mp htwo).resolve_left (by norm_num)
+
 /-- Summing over all `m + 1` Bruhat double cosets isolates the open top cell `Fin.last m` for
 every nonsingular Hermitian `β`. -/
 theorem bruhat_sum_eq_top_cell {m : ℕ}
@@ -755,50 +827,62 @@ theorem bruhat_sum_eq_top_cell {m : ℕ}
 
 /-- Unramified quadratic Frobenius sign `(-1)^e ∈ {1, -1} ⊂ ℂ` for `e ∈ ZMod 2`. -/
 def quadSign (e : ZMod 2) : ℂ := (-1 : ℂ) ^ e.val
+
 /-- Evaluations `quadSign 0 = 1` (split) and `quadSign 1 = -1` (inert). -/
 theorem quadSign_zero_and_one : quadSign 0 = 1 ∧ quadSign 1 = -1 := by
   unfold quadSign
   rw [ZMod.val_zero, ZMod.val_one, pow_zero, pow_one]
   exact ⟨rfl, rfl⟩
+
 /-- Involution law `quadSign e ^ 2 = 1` and unit modulus `‖quadSign e‖ = 1`. -/
 theorem quadSign_sq_and_norm (e : ZMod 2) : quadSign e ^ 2 = 1 ∧ ‖quadSign e‖ = 1 := by
   unfold quadSign
   refine ⟨?_, by rw [norm_pow, norm_neg, norm_one, one_pow]⟩
   rw [← pow_mul, mul_comm, pow_mul]
   norm_num
+
 /-- Local Satake uniformizer parameter `X_v = q_v^{-2s}`. -/
 noncomputable def localUniformizer (q : ℕ) (s : ℂ) : ℂ := (q : ℂ) ^ (-2 * s)
+
 /-- Shifted inverse local Euler factor `1 - ω_v(ϖ_v)^j q_v^{-(2s + j)}`. -/
 noncomputable def localInvEuler (q : ℕ) (e : ZMod 2) (j : ℕ) (s : ℂ) : ℂ :=
   1 - quadSign e ^ j * (q : ℂ) ^ (-(2 * s + (j : ℂ)))
+
 /-- Shifted local `L`-factor `L_v(2s + j, ω_{E_v / F_v}^j) = (localInvEuler q e j s)⁻¹`. -/
 noncomputable def localEulerFactor (q : ℕ) (e : ZMod 2) (j : ℕ) (s : ℂ) : ℂ :=
   (localInvEuler q e j s)⁻¹
+
 /-- Product `∏_{j=0}^{m-1} (1 - ω_v(ϖ_v)^j q_v^{-(2s + j)})` of inverse local Euler factors in
 genus `m`. -/
 noncomputable def siegelInvEuler (m q : ℕ) (e : ZMod 2) (s : ℂ) : ℂ :=
   ∏ j ∈ Finset.range m, localInvEuler q e j s
+
 /-- Critical convergence abscissa `ρ_m = m / 2` for unitary Siegel Eisenstein series. -/
 noncomputable def siegelAbscissa (m : ℕ) : ℝ := (m : ℝ) / 2
+
 /-- Genus additivity `siegelAbscissa (m₁ + m₂) = siegelAbscissa m₁ + siegelAbscissa m₂`. -/
 theorem siegelAbscissa_add (m₁ m₂ : ℕ) :
     siegelAbscissa (m₁ + m₂) = siegelAbscissa m₁ + siegelAbscissa m₂ := by
   unfold siegelAbscissa
   push_cast
   ring
+
 /-- Right half-plane absolute convergence condition `m / 2 < Re(s)`. -/
 def IsSiegelConvergent (m : ℕ) (s : ℂ) : Prop := siegelAbscissa m < s.re
+
 /-- Every integer point `m + 1` lies inside `IsSiegelConvergent m`. -/
 theorem isSiegelConvergent_nat_succ (m : ℕ) : IsSiegelConvergent m ((m : ℂ) + 1) := by
   unfold IsSiegelConvergent siegelAbscissa
   simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]
   linarith
+
 /-- Shifting `m / 2` by any `t > 0` yields a point in `IsSiegelConvergent m`. -/
 theorem isSiegelConvergent_add_pos {m : ℕ} {t : ℝ} (ht : 0 < t) :
     IsSiegelConvergent m (((m : ℝ) / 2 + t : ℝ) : ℂ) := by
   unfold IsSiegelConvergent siegelAbscissa
   rw [Complex.ofReal_re]
   linarith
+
 /-- Strict contraction `‖ω_v^j q_v^{-(2s + j)}‖ < 1` on `IsSiegelConvergent m s` for `2 ≤ q`. -/
 theorem norm_euler_term_lt_one {m q : ℕ} (hq : 2 ≤ q) (e : ZMod 2) (j : ℕ)
     {s : ℂ} (hs : IsSiegelConvergent m s) :
@@ -814,6 +898,7 @@ theorem norm_euler_term_lt_one {m q : ℕ} (hq : 2 ≤ q) (e : ZMod 2) (j : ℕ)
       Complex.im_ofNat, zero_mul, sub_zero, Complex.natCast_re]
     linarith
   exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hq) hre
+
 /-- Nonvanishing of `localInvEuler` and `localEulerFactor` across `IsSiegelConvergent m s`. -/
 theorem localEulerFactor_ne_zero {m q : ℕ} (hq : 2 ≤ q) (e : ZMod 2) (j : ℕ)
     {s : ℂ} (hs : IsSiegelConvergent m s) :
@@ -825,6 +910,7 @@ theorem localEulerFactor_ne_zero {m q : ℕ} (hq : 2 ≤ q) (e : ZMod 2) (j : �
     rw [heq, norm_one] at hlt
     exact lt_irrefl (1 : ℝ) hlt
   exact ⟨hinv_ne, inv_ne_zero hinv_ne⟩
+
 /-- Equivalence of `siegelInvEuler` with `(∏ L_v)⁻¹` when every `localEulerFactor` is nonzero. -/
 theorem siegelInvEuler_eq_inv_prod {m q : ℕ} (e : ZMod 2) {s : ℂ}
     (hL : ∀ j < m, localEulerFactor q e j s ≠ 0) :
@@ -835,10 +921,12 @@ theorem siegelInvEuler_eq_inv_prod {m q : ℕ} (e : ZMod 2) {s : ℂ}
   have hne : localEulerFactor q e j s ≠ 0 := hL j (Finset.mem_range.mp hj)
   unfold localEulerFactor at hne ⊢
   exact (inv_inv (localInvEuler q e j s)).symm
+
 /-- Nonvanishing of `siegelInvEuler m q e s` on `IsSiegelConvergent m s` for `2 ≤ q`. -/
 theorem siegelInvEuler_ne_zero {m q : ℕ} (hq : 2 ≤ q) (e : ZMod 2)
     {s : ℂ} (hs : IsSiegelConvergent m s) : siegelInvEuler m q e s ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun j _ => (localEulerFactor_ne_zero hq e j hs).1
+
 /-- Decomposition `localInvEuler q e j s = 1 - ω_v^j q^{-j} X_v` for `2 ≤ q`. -/
 theorem localInvEuler_eq_uniformizer {q : ℕ} (hq : 2 ≤ q) (e : ZMod 2) (j : ℕ) (s : ℂ) :
     localInvEuler q e j s = 1 - quadSign e ^ j * (q : ℂ) ^ (-(j : ℂ)) * localUniformizer q s := by

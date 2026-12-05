@@ -559,12 +559,15 @@ def euclideanConsEquiv (m : ℕ) :
 
 @[simp, grind =] theorem euclideanConsEquiv_apply_fst {m : ℕ}
     (x : EuclideanSpace ℝ (Fin (m + 1))) : (euclideanConsEquiv m x).fst = x.ofLp 0 := by rfl
+
 @[simp, grind =] theorem euclideanConsEquiv_apply_snd {m : ℕ}
     (x : EuclideanSpace ℝ (Fin (m + 1))) (i : Fin m) :
     ((euclideanConsEquiv m x).snd).ofLp i = x.ofLp i.succ := by rfl
+
 @[simp, grind =] theorem euclideanConsEquiv_symm_apply_zero {m : ℕ}
     (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin m))) :
     ((euclideanConsEquiv m).symm z).ofLp 0 = z.fst := by rfl
+
 @[simp, grind =] theorem euclideanConsEquiv_symm_apply_succ {m : ℕ}
     (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin m))) (i : Fin m) :
     ((euclideanConsEquiv m).symm z).ofLp i.succ = z.snd.ofLp i := by rfl

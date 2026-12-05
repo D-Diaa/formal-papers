@@ -52,6 +52,7 @@ section SimpleQuantity
 /-- The simple quantity $\underline{T} = \sum_{g \in T} g$ in `MonoidAlgebra R G`. -/
 noncomputable def simpleQuantity (R : Type*) {G : Type*} [Semiring R] (T : Finset G) :
     MonoidAlgebra R G := ∑ g ∈ T, single g (1 : R)
+
 /-- Definitional unfolding of `MonoidAlgebra.simpleQuantity`. -/
 theorem simpleQuantity_def (R : Type*) {G : Type*} [Semiring R] (T : Finset G) :
     simpleQuantity R T = ∑ g ∈ T, single g (1 : R) := (rfl)
@@ -70,27 +71,33 @@ theorem simpleQuantity_def (R : Type*) {G : Type*} [Semiring R] (T : Finset G) :
 theorem simpleQuantity_coeff_of_mem (R : Type*) {G : Type*} [Semiring R]
     {T : Finset G} {g : G} (hg : g ∈ T) : (simpleQuantity R T).coeff g = 1 := by
   classical simp [hg]
+
 /-- Coefficient of `MonoidAlgebra.simpleQuantity R T` at `g ∉ T`. -/
 theorem simpleQuantity_coeff_of_notMem (R : Type*) {G : Type*} [Semiring R]
     {T : Finset G} {g : G} (hg : g ∉ T) : (simpleQuantity R T).coeff g = 0 := by
   classical simp [hg]
+
 /-- The simple quantity of the empty subset is `0`. -/
 @[simp, grind =] theorem simpleQuantity_empty (R : Type*) {G : Type*} [Semiring R] :
     simpleQuantity R (∅ : Finset G) = 0 := by rw [simpleQuantity_def, Finset.sum_empty]
+
 /-- The simple quantity of a singleton `{g}` is `single g 1`. -/
 @[simp, grind =] theorem simpleQuantity_singleton (R : Type*) {G : Type*} [Semiring R] (g : G) :
     simpleQuantity R ({g} : Finset G) = single g 1 := by
   rw [simpleQuantity_def, Finset.sum_singleton]
+
 /-- Additivity of `MonoidAlgebra.simpleQuantity` on disjoint unions. -/
 theorem simpleQuantity_union (R : Type*) {G : Type*} [Semiring R] [DecidableEq G]
     {S T : Finset G} (hST : Disjoint S T) :
     simpleQuantity R (S ∪ T) = simpleQuantity R S + simpleQuantity R T := by
   rw [simpleQuantity_def, Finset.sum_union hST, simpleQuantity_def, simpleQuantity_def]
+
 /-- Additivity of `MonoidAlgebra.simpleQuantity` on pairwise disjoint `Finset.biUnion`s. -/
 theorem simpleQuantity_biUnion (R : Type*) {G ι : Type*} [Semiring R] [DecidableEq G]
     {s : Finset ι} {f : ι → Finset G} (hs : (s : Set ι).PairwiseDisjoint f) :
     simpleQuantity R (s.biUnion f) = ∑ i ∈ s, simpleQuantity R (f i) := by
   simp only [simpleQuantity_def]; exact Finset.sum_biUnion hs
+
 /-- Over a nontrivial semiring, `MonoidAlgebra.simpleQuantity R` is injective on `Finset G`. -/
 theorem simpleQuantity_inj (R : Type*) {G : Type*} [Semiring R] [Nontrivial R] {S T : Finset G} :
     simpleQuantity R S = simpleQuantity R T ↔ S = T := by
@@ -99,6 +106,7 @@ theorem simpleQuantity_inj (R : Type*) {G : Type*} [Semiring R] [Nontrivial R] {
   have hg := congrArg (fun x : MonoidAlgebra R G ↦ x.coeff g) h
   simp only [simpleQuantity_coeff] at hg
   by_cases hS : g ∈ S <;> by_cases hT : g ∈ T <;> simp_all
+
 /-- Convolution formula for the coefficient of a product of two simple quantities. -/
 theorem simpleQuantity_mul_coeff (R : Type*) {G : Type*} [Semiring R] [Mul G] [DecidableEq G]
     (T₁ T₂ : Finset G) (g : G) : (simpleQuantity R T₁ * simpleQuantity R T₂).coeff g =
@@ -136,32 +144,41 @@ namespace SchurPartition
 
 /-- The unique part of `P` containing `g : G`. -/
 noncomputable def partOf (P : SchurPartition G) (g : G) : Finset G := P.toFinpartition.part g
+
 /-- Definitional unfolding of `SchurPartition.partOf`. -/
 theorem partOf_def (P : SchurPartition G) (g : G) : P.partOf g = P.toFinpartition.part g := (rfl)
+
 /-- Every group element `g` belongs to `P.partOf g`. -/
 @[simp] theorem mem_partOf (P : SchurPartition G) (g : G) : g ∈ P.partOf g :=
   P.toFinpartition.mem_part (Finset.mem_univ g)
+
 /-- For every `g : G`, `P.partOf g` belongs to `P.parts`. -/
 @[simp] theorem partOf_mem_parts (P : SchurPartition G) (g : G) : P.partOf g ∈ P.parts :=
   P.toFinpartition.part_mem.mpr (Finset.mem_univ g)
+
 /-- For `T ∈ P.parts`, `P.partOf g = T` if and only if `g ∈ T`. -/
 theorem partOf_eq_iff (P : SchurPartition G) {T : Finset G} (hT : T ∈ P.parts) (g : G) :
     P.partOf g = T ↔ g ∈ T := P.toFinpartition.part_eq_iff_mem hT
+
 /-- `x ∈ P.partOf y` if and only if `P.partOf x = P.partOf y`. -/
 theorem mem_partOf_iff (P : SchurPartition G) (x y : G) :
     x ∈ P.partOf y ↔ P.partOf x = P.partOf y :=
   P.toFinpartition.mem_part_iff_part_eq_part (Finset.mem_univ x) (Finset.mem_univ y)
+
 /-- The part of `1 : G` in a Schur partition is `{1}`. -/
 @[simp, grind =] theorem partOf_one (P : SchurPartition G) : P.partOf (1 : G) = {1} :=
   (P.partOf_eq_iff P.one_mem_parts 1).mpr (Finset.mem_singleton_self 1)
+
 /-- The part of `g⁻¹` is the pointwise inverse of `P.partOf g`. -/
 @[simp, grind =] theorem partOf_inv (P : SchurPartition G) (g : G) :
     P.partOf g⁻¹ = (P.partOf g).image (·⁻¹) :=
   (P.partOf_eq_iff (P.inv_mem_parts _ (P.partOf_mem_parts g)) g⁻¹).mpr
     (Finset.mem_image_of_mem _ (P.mem_partOf g))
+
 /-- Every part of a Schur partition is nonempty. -/
 theorem nonempty_of_mem_parts (P : SchurPartition G) {T : Finset G} (hT : T ∈ P.parts) :
     T.Nonempty := P.toFinpartition.nonempty_of_mem_parts hT
+
 /-- The sum of the simple quantities of all parts equals the simple quantity of `Finset.univ`. -/
 theorem sum_simpleQuantity_parts (R : Type*) [Semiring R] (P : SchurPartition G) :
     ∑ T ∈ P.parts, MonoidAlgebra.simpleQuantity R T =
@@ -182,6 +199,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 /-- A finset `X : Finset G` is an *$S$-set* for `P` if every part meeting `X` lies in `X`. -/
 def IsSSet (P : SchurPartition G) (X : Finset G) : Prop :=
   ∀ T ∈ P.parts, ∀ x ∈ T, ∀ y ∈ T, x ∈ X → y ∈ X
+
 /-- Definitional unfolding of `SchurRing.IsSSet`. -/
 theorem isSSet_def (P : SchurPartition G) (X : Finset G) :
     IsSSet P X ↔ ∀ T ∈ P.parts, ∀ x ∈ T, ∀ y ∈ T, x ∈ X → y ∈ X := (Iff.rfl)
@@ -207,38 +225,46 @@ theorem isSSet_iff_partOf_subset (P : SchurPartition G) (X : Finset G) :
 /-- The empty finset is an $S$-set. -/
 @[simp] theorem isSSet_empty (P : SchurPartition G) : IsSSet P ∅ :=
   fun _ _ _ _ _ _ hx ↦ (Finset.notMem_empty _ hx).elim
+
 /-- The whole group `Finset.univ` is an $S$-set. -/
 @[simp] theorem isSSet_univ (P : SchurPartition G) : IsSSet P Finset.univ :=
   fun _ _ _ _ _ _ _ ↦ Finset.mem_univ _
+
 /-- The identity singleton `{1}` is an $S$-set. -/
 @[simp] theorem isSSet_singleton_one (P : SchurPartition G) : IsSSet P ({1} : Finset G) := by
   intro T hT x hxT y hyT hx1; rw [Finset.mem_singleton] at hx1 ⊢; subst hx1
   exact Finset.mem_singleton.mp
     ((P.toFinpartition.eq_of_mem_parts hT P.one_mem_parts hxT
       (Finset.mem_singleton_self 1)) ▸ hyT)
+
 /-- Every part of `P` is an $S$-set. -/
 theorem isSSet_of_mem_parts (P : SchurPartition G) {T : Finset G} (hT : T ∈ P.parts) :
     IsSSet P T := fun _ hT' _ hxT' _ hyT' hxT ↦
   (P.toFinpartition.eq_of_mem_parts hT' hT hxT' hxT) ▸ hyT'
+
 /-- The union of two $S$-sets is an $S$-set. -/
 theorem IsSSet.union {P : SchurPartition G} {X Y : Finset G} (hX : IsSSet P X) (hY : IsSSet P Y) :
     IsSSet P (X ∪ Y) := fun T hT x hxT y hyT hxy ↦ (Finset.mem_union.mp hxy).elim
   (fun hx ↦ Finset.mem_union_left _ (hX T hT x hxT y hyT hx))
   (fun hy ↦ Finset.mem_union_right _ (hY T hT x hxT y hyT hy))
+
 /-- The intersection of two $S$-sets is an $S$-set. -/
 theorem IsSSet.inter {P : SchurPartition G} {X Y : Finset G} (hX : IsSSet P X) (hY : IsSSet P Y) :
     IsSSet P (X ∩ Y) := fun T hT x hxT y hyT hxy ↦ Finset.mem_inter.mpr
   ⟨hX T hT x hxT y hyT (Finset.mem_inter.mp hxy).1,
     hY T hT x hxT y hyT (Finset.mem_inter.mp hxy).2⟩
+
 /-- The set difference of two $S$-sets is an $S$-set. -/
 theorem IsSSet.sdiff {P : SchurPartition G} {X Y : Finset G} (hX : IsSSet P X) (hY : IsSSet P Y) :
     IsSSet P (X \ Y) := fun T hT x hxT y hyT hxy ↦ Finset.mem_sdiff.mpr
   ⟨hX T hT x hxT y hyT (Finset.mem_sdiff.mp hxy).1,
     fun hy ↦ (Finset.mem_sdiff.mp hxy).2 (hY T hT y hyT x hxT hy)⟩
+
 /-- The complement of an $S$-set is an $S$-set. -/
 theorem IsSSet.compl {P : SchurPartition G} {X : Finset G} (hX : IsSSet P X) : IsSSet P Xᶜ :=
   fun T hT x hxT y hyT hx ↦
   Finset.mem_compl.mpr fun hy ↦ Finset.mem_compl.mp hx (hX T hT y hyT x hxT hy)
+
 /-- The image of an $S$-set under group inversion is an $S$-set. -/
 theorem IsSSet.image_inv {P : SchurPartition G} {X : Finset G} (hX : IsSSet P X) :
     IsSSet P (X.image (·⁻¹)) := fun T hT x hxT y hyT hxinv ↦ by
@@ -284,17 +310,22 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 /-- A set `X : Set G` is an *$S$-set* for `P` if every part meeting `X` lies in `X`. -/
 def IsSSetSet (P : SchurPartition G) (X : Set G) : Prop :=
   ∀ T ∈ P.parts, ∀ x ∈ T, ∀ y ∈ T, x ∈ X → y ∈ X
+
 /-- Definitional unfolding of `SchurRing.IsSSetSet`. -/
 theorem isSSetSet_def (P : SchurPartition G) (X : Set G) :
     IsSSetSet P X ↔ ∀ T ∈ P.parts, ∀ x ∈ T, ∀ y ∈ T, x ∈ X → y ∈ X := (Iff.rfl)
+
 /-- Compatibility between `IsSSet` on `Finset G` and `IsSSetSet` on `Set G`. -/
 theorem isSSet_iff_isSSetSet (P : SchurPartition G) (X : Finset G) :
     IsSSet P X ↔ IsSSetSet P (X : Set G) := (Iff.rfl)
+
 /-- A subgroup `H : Subgroup G` is an *$S$-subgroup* for `P` if its carrier is an $S$-set. -/
 def IsSSubgroup (P : SchurPartition G) (H : Subgroup G) : Prop := IsSSetSet P (H : Set G)
+
 /-- Definitional unfolding of `SchurRing.IsSSubgroup`. -/
 theorem isSSubgroup_def (P : SchurPartition G) (H : Subgroup G) :
     IsSSubgroup P H ↔ IsSSetSet P (H : Set G) := (Iff.rfl)
+
 /-- Characterization of `IsSSubgroup` in terms of `IsSSet` on the finset of elements of `H`. -/
 theorem isSSubgroup_iff_isSSet (P : SchurPartition G) (H : Subgroup G) [DecidablePred (· ∈ H)] :
     IsSSubgroup P H ↔ IsSSet P (Finset.univ.filter (· ∈ H)) := by
@@ -307,9 +338,11 @@ theorem isSSubgroup_iff_isSSet (P : SchurPartition G) (H : Subgroup G) [Decidabl
   exact Subgroup.mem_bot.mpr (Finset.mem_singleton.mp
     ((P.toFinpartition.eq_of_mem_parts hT P.one_mem_parts hxT
       (Finset.mem_singleton_self 1)) ▸ hyT))
+
 /-- The whole group `⊤` is an $S$-subgroup. -/
 @[simp] theorem isSSubgroup_top (P : SchurPartition G) : IsSSubgroup P ⊤ :=
   fun _ _ _ _ _ _ _ ↦ Set.mem_univ _
+
 /-- The intersection of two $S$-subgroups is an $S$-subgroup. -/
 theorem IsSSubgroup.inf {P : SchurPartition G} {H₁ H₂ : Subgroup G}
     (h₁ : IsSSubgroup P H₁) (h₂ : IsSSubgroup P H₂) : IsSSubgroup P (H₁ ⊓ H₂) :=
@@ -370,6 +403,7 @@ noncomputable def structureConst (P : SchurPartition G) (T₁ T₂ T₃ : Finset
   if h : T₃ ∈ P.parts then
     ((T₁ ×ˢ T₂).filter (fun p ↦ p.1 * p.2 = (P.nonempty_of_mem_parts h).choose)).card
   else 0
+
 /-- Definitional unfolding of `SchurRing.structureConst`. -/
 theorem structureConst_def (P : SchurPartition G) (T₁ T₂ T₃ : Finset G) :
     structureConst P T₁ T₂ T₃ = if h : T₃ ∈ P.parts then
@@ -460,9 +494,11 @@ noncomputable def subalgebra (P : SchurPartition G) : Subalgebra R (MonoidAlgebr
   algebraMap_mem' r _ hT _ ha _ hb := by
     simpa only [MonoidAlgebra.coe_algebraMap, Function.comp_apply, Algebra.algebraMap_self,
       RingHom.id_apply] using one_const_on_parts P hT ha hb r
+
 /-- Membership characterization for `SchurRing.subalgebra`. -/
 @[simp] theorem mem_subalgebra_iff (P : SchurPartition G) {x : MonoidAlgebra R G} :
     x ∈ subalgebra R P ↔ ∀ T ∈ P.parts, ∀ a ∈ T, ∀ b ∈ T, x.coeff a = x.coeff b := (Iff.rfl)
+
 /-- Definitional carrier characterization of `SchurRing.subalgebra`. -/
 theorem subalgebra_def (P : SchurPartition G) :
     (subalgebra R P : Set (MonoidAlgebra R G)) =
@@ -478,10 +514,12 @@ theorem simpleQuantity_mem_subalgebra_of_isSSet (P : SchurPartition G) {X : Fins
       ite_eq_left_iff.mpr fun h ↦ (h (hX T hT a ha b hb haX)).elim]
   · rw [ite_eq_right_iff.mpr fun h ↦ (haX h).elim,
       ite_eq_right_iff.mpr fun hbX ↦ (haX (hX T hT b hb a ha hbX)).elim]
+
 /-- The simple quantity of any part of `P` belongs to `SchurRing.subalgebra R P`. -/
 theorem simpleQuantity_mem_subalgebra_of_parts (P : SchurPartition G) {T : Finset G}
     (hT : T ∈ P.parts) : MonoidAlgebra.simpleQuantity R T ∈ subalgebra R P :=
   simpleQuantity_mem_subalgebra_of_isSSet R P (isSSet_of_mem_parts P hT)
+
 /-- Over a nontrivial commutative semiring, `simpleQuantity R X ∈ subalgebra R P ↔ IsSSet P X`. -/
 theorem simpleQuantity_mem_subalgebra_iff [Nontrivial R] (P : SchurPartition G) (X : Finset G) :
     MonoidAlgebra.simpleQuantity R X ∈ subalgebra R P ↔ IsSSet P X := by
@@ -499,6 +537,7 @@ theorem subalgebra_toSubmodule_eq_span (P : SchurPartition G) :
     rw [eq_sum_parts_of_const_coeff P hx]; exact Submodule.sum_mem _ fun T hT ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨T, hT, rfl⟩)
   · rintro _ ⟨T, hT, rfl⟩; exact simpleQuantity_mem_subalgebra_of_parts R P hT
+
 /-- `SchurRing.subalgebra R P` is generated as an `R`-subalgebra by simple quantities of parts. -/
 theorem adjoin_simpleQuantity_parts (P : SchurPartition G) :
     Algebra.adjoin R (MonoidAlgebra.simpleQuantity R '' (P.parts : Set (Finset G))) =
@@ -518,6 +557,7 @@ section OrbitPartition
 private noncomputable def orbitFinset {G : Type*} [Group G] [Fintype G]
     (K : Subgroup (MulAut G)) (g : G) : Finset G := by
   classical exact Finset.univ.filter (fun x ↦ x ∈ MulAction.orbit K g)
+
 private lemma mem_orbitFinset_iff {G : Type*} [Group G] [Fintype G]
     (K : Subgroup (MulAut G)) (g x : G) : x ∈ orbitFinset K g ↔ x ∈ MulAction.orbit K g := by
   classical
@@ -601,6 +641,7 @@ theorem orbit_isSSetSet_iff (K : Subgroup (MulAut G)) (X : Set G) :
 theorem orbit_isSSubgroup_iff (K : Subgroup (MulAut G)) (H : Subgroup G) :
     IsSSubgroup (orbitSchurPartition K) H ↔ ∀ φ ∈ K, ∀ x ∈ H, φ x ∈ H :=
   orbit_isSSetSet_iff K (H : Set G)
+
 /-- If `X : Set G` is `K`-invariant, `Subgroup.closure X` is an $S$-subgroup. -/
 theorem orbit_isSSubgroup_closure (K : Subgroup (MulAut G)) {X : Set G}
     (hX : ∀ φ ∈ K, ∀ x ∈ X, φ x ∈ X) :
@@ -706,12 +747,14 @@ private lemma zmodFourOrbit_parts_eq :
 theorem zmodFourOrbitPartition_card_parts :
     (orbitSchurPartition (⊤ : Subgroup (MulAut (Multiplicative (ZMod 4))))).parts.card = 3 := by
   rw [zmodFourOrbit_parts_eq]; decide
+
 /-- `{1, 3}` is a part of `orbitSchurPartition ⊤` on `Multiplicative (ZMod 4)`. -/
 theorem zmodFourOrbitPartition_mem_parts :
     ({Multiplicative.ofAdd (1 : ZMod 4), Multiplicative.ofAdd (3 : ZMod 4)} :
       Finset (Multiplicative (ZMod 4))) ∈
       (orbitSchurPartition (⊤ : Subgroup (MulAut (Multiplicative (ZMod 4))))).parts := by
   rw [zmodFourOrbit_parts_eq]; decide
+
 /-- The subgroup generated by `2` in `Multiplicative (ZMod 4)` is an $S$-subgroup. -/
 theorem zmodFourOrbitPartition_isSSubgroup :
     IsSSubgroup (orbitSchurPartition (⊤ : Subgroup (MulAut (Multiplicative (ZMod 4)))))
@@ -719,6 +762,7 @@ theorem zmodFourOrbitPartition_isSSubgroup :
         Set (Multiplicative (ZMod 4)))) := by
   refine orbit_isSSubgroup_closure _ fun φ _ x hx ↦ ?_
   rw [Set.mem_singleton_iff] at hx ⊢; exact hx ▸ zmodFour_aut_two φ
+
 /-- Explicit structure constant in `Multiplicative (ZMod 4)`: `p_{{1,3},{1,3}}^{{2}} = 2`. -/
 theorem zmodFourOrbitPartition_structureConst :
     structureConst (orbitSchurPartition (⊤ : Subgroup (MulAut (Multiplicative (ZMod 4)))))

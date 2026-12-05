@@ -48,7 +48,9 @@ namespace PaperLib.SymplecticFloer.ClarkeContactTorunczykCore
 section ApproxHelpers
 
 private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Phase (n : ℕ) := E n × E n
+
 private abbrev PhaseEuc (n : ℕ) := EuclideanSpace ℝ (Fin (n + n))
 
 private noncomputable def phaseEquiv (n : ℕ) : PhaseEuc n ≃L[ℝ] Phase n :=

@@ -52,23 +52,27 @@ $\bigl(\int u^2\,\mathrm{d}\mu\bigr)^{1 + 2 / \nu} \le C_{\mathrm{N}}\,\mathcal{
 def SatisfiesNashInequality (μ : Measure E) (ℰ : (E → ℝ) → (E → ℝ) → ℝ)
     (C_set : Set (E → ℝ)) (ν C_N : ℝ) : Prop :=
   ∀ u ∈ C_set, (∫ x, u x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤ C_N * ℰ u u * (∫ x, |u x| ∂μ) ^ (4 / ν)
+
 /-- Definitional unfolding of `ProbabilityTheory.SatisfiesNashInequality`. -/
 lemma satisfiesNashInequality_def (μ : Measure E) (ℰ : (E → ℝ) → (E → ℝ) → ℝ)
     (C_set : Set (E → ℝ)) (ν C_N : ℝ) :
     SatisfiesNashInequality μ ℰ C_set ν C_N =
       (∀ u ∈ C_set,
         (∫ x, u x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤ C_N * ℰ u u * (∫ x, |u x| ∂μ) ^ (4 / ν)) := rfl
+
 /-- Equivalence characterization of `ProbabilityTheory.SatisfiesNashInequality`. -/
 @[simp, grind =] lemma satisfiesNashInequality_iff {μ : Measure E} {ℰ : (E → ℝ) → (E → ℝ) → ℝ}
     {C_set : Set (E → ℝ)} {ν C_N : ℝ} :
     SatisfiesNashInequality μ ℰ C_set ν C_N ↔
       ∀ u ∈ C_set,
         (∫ x, u x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤ C_N * ℰ u u * (∫ x, |u x| ∂μ) ^ (4 / ν) := Iff.rfl
+
 /-- Evaluates a `ProbabilityTheory.SatisfiesNashInequality` bound on $u \in C_{\mathrm{set}}$. -/
 lemma SatisfiesNashInequality.apply {μ : Measure E} {ℰ : (E → ℝ) → (E → ℝ) → ℝ}
     {C_set : Set (E → ℝ)} {ν C_N : ℝ} (hN : SatisfiesNashInequality μ ℰ C_set ν C_N)
     {u : E → ℝ} (hu : u ∈ C_set) :
     (∫ x, u x ^ 2 ∂μ) ^ (1 + 2 / ν) ≤ C_N * ℰ u u * (∫ x, |u x| ∂μ) ^ (4 / ν) := hN u hu
+
 /-- Monotonicity of `ProbabilityTheory.SatisfiesNashInequality` in $C_{\mathrm{N}}$ when
 $\mathcal{E}(u, u) \ge 0$ on $C_{\mathrm{set}}$. -/
 theorem SatisfiesNashInequality.mono_const {μ : Measure E} {ℰ : (E → ℝ) → (E → ℝ) → ℝ}
@@ -77,6 +81,7 @@ theorem SatisfiesNashInequality.mono_const {μ : Measure E} {ℰ : (E → ℝ) �
   fun u hu ↦ (hN u hu).trans <| mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hC (hℰ u hu))
     (Real.rpow_nonneg (integral_nonneg fun _ ↦ abs_nonneg _) _)
+
 /-- Anti-monotonicity of `ProbabilityTheory.SatisfiesNashInequality` in $C_{\mathrm{set}}$. -/
 theorem SatisfiesNashInequality.anti_set {μ : Measure E} {ℰ : (E → ℝ) → (E → ℝ) → ℝ}
     {C₁ C₂ : Set (E → ℝ)} {ν C_N : ℝ} (hN : SatisfiesNashInequality μ ℰ C₂ ν C_N)
@@ -85,13 +90,16 @@ theorem SatisfiesNashInequality.anti_set {μ : Measure E} {ℰ : (E → ℝ) →
 /-- Nash $L^1 \to L^2$ prefactor
 $M_{1 \to 2}(\nu, C_{\mathrm{N}}, t) = \bigl(\frac{\nu C_{\mathrm{N}}}{4 t}\bigr)^{\nu / 4}$. -/
 noncomputable def nashL1ToL2Factor (ν C_N t : ℝ) : ℝ := (ν * C_N / (4 * t)) ^ (ν / 4)
+
 /-- Evaluation formula for `ProbabilityTheory.nashL1ToL2Factor`. -/
 @[simp, grind =] lemma nashL1ToL2Factor_apply (ν C_N t : ℝ) :
     nashL1ToL2Factor ν C_N t = (ν * C_N / (4 * t)) ^ (ν / 4) := rfl
+
 /-- Strict positivity of `ProbabilityTheory.nashL1ToL2Factor` for $\nu, C_{\mathrm{N}}, t > 0$. -/
 theorem nashL1ToL2Factor_pos {ν C_N t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N) (ht : 0 < t) :
     0 < nashL1ToL2Factor ν C_N t := by
   rw [nashL1ToL2Factor_apply]; exact Real.rpow_pos_of_pos (by positivity) _
+
 /-- Nonnegativity of `ProbabilityTheory.nashL1ToL2Factor` for $\nu, C_{\mathrm{N}}, t \ge 0$. -/
 theorem nashL1ToL2Factor_nonneg {ν C_N t : ℝ} (hν : 0 ≤ ν) (hCN : 0 ≤ C_N) (ht : 0 ≤ t) :
     0 ≤ nashL1ToL2Factor ν C_N t := by
@@ -101,19 +109,23 @@ theorem nashL1ToL2Factor_nonneg {ν C_N t : ℝ} (hν : 0 ≤ ν) (hCN : 0 ≤ C
 $M_{1 \to \infty}(\nu, C_{\mathrm{N}}, t) = \bigl(\frac{\nu C_{\mathrm{N}}}{2 t}\bigr)^{\nu / 2}$.
 -/
 noncomputable def nashUltracontractiveFactor (ν C_N t : ℝ) : ℝ := (ν * C_N / (2 * t)) ^ (ν / 2)
+
 /-- Evaluation formula for `ProbabilityTheory.nashUltracontractiveFactor`. -/
 @[simp, grind =] lemma nashUltracontractiveFactor_apply (ν C_N t : ℝ) :
     nashUltracontractiveFactor ν C_N t = (ν * C_N / (2 * t)) ^ (ν / 2) := rfl
+
 /-- Strict positivity of `ProbabilityTheory.nashUltracontractiveFactor` for
 $\nu, C_{\mathrm{N}}, t > 0$. -/
 theorem nashUltracontractiveFactor_pos {ν C_N t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N) (ht : 0 < t) :
     0 < nashUltracontractiveFactor ν C_N t := by
   rw [nashUltracontractiveFactor_apply]; exact Real.rpow_pos_of_pos (by positivity) _
+
 /-- Nonnegativity of `ProbabilityTheory.nashUltracontractiveFactor` for
 $\nu, C_{\mathrm{N}}, t \ge 0$. -/
 theorem nashUltracontractiveFactor_nonneg {ν C_N t : ℝ}
     (hν : 0 ≤ ν) (hCN : 0 ≤ C_N) (ht : 0 ≤ t) : 0 ≤ nashUltracontractiveFactor ν C_N t := by
   rw [nashUltracontractiveFactor_apply]; exact Real.rpow_nonneg (by positivity) _
+
 /-- Half-time squaring identity
 $M_{1 \to 2}(\nu, C_{\mathrm{N}}, t / 2)^2 = M_{1 \to \infty}(\nu, C_{\mathrm{N}}, t)$ for
 $\nu > 0$, $C_{\mathrm{N}} > 0$, and $t > 0$. -/
@@ -129,12 +141,15 @@ theorem sq_nashL1ToL2Factor_half {ν C_N t : ℝ} (hν : 0 < ν) (hCN : 0 < C_N)
 theorem. -/
 noncomputable def converseNashConst (ν M : ℝ) : ℝ :=
   (1 + 2 / ν) * (1 + ν / 2) ^ (2 / ν) * M ^ (2 / ν)
+
 /-- Evaluation formula for `ProbabilityTheory.converseNashConst`. -/
 @[simp, grind =] lemma converseNashConst_apply (ν M : ℝ) :
     converseNashConst ν M = (1 + 2 / ν) * (1 + ν / 2) ^ (2 / ν) * M ^ (2 / ν) := rfl
+
 /-- Strict positivity of `ProbabilityTheory.converseNashConst` for $\nu > 0$ and $M > 0$. -/
 theorem converseNashConst_pos {ν M : ℝ} (hν : 0 < ν) (hM : 0 < M) :
     0 < converseNashConst ν M := by rw [converseNashConst_apply]; positivity
+
 /-- Nonnegativity of `ProbabilityTheory.converseNashConst` for $\nu > 0$ and $M \ge 0$. -/
 theorem converseNashConst_nonneg {ν M : ℝ} (hν : 0 < ν) (hM : 0 ≤ M) :
     0 ≤ converseNashConst ν M := by
@@ -567,6 +582,7 @@ theorem integral_markovStepOp_mul_eq (μ : Measure E) [IsFiniteMeasure μ] (κ :
       ((isBoundedMeasurable_markovStepOp κ hf).mul hg).integrable_finite]
     rfl
   linarith
+
 private lemma exists_local_bound_poissonSemigroup (κ : Kernel E E) [IsMarkovKernel κ]
     {f : E → ℝ} (hf : IsBoundedMeasurable f) (t₀ : ℝ) :
     ∃ B : ℝ, 0 ≤ B ∧
@@ -586,6 +602,7 @@ private lemma exists_local_bound_poissonSemigroup (κ : Kernel E E) [IsMarkovKer
   refine ⟨B, hB_nn, hu_bdd, fun s hs x ↦ ?_⟩
   rw [markovDiffGenerator_apply]
   exact (abs_sub _ _).trans (by linarith [abs_markovStepOp_le κ (hu_bdd s hs) x, hu_bdd s hs x])
+
 private lemma hasDerivAt_integral_ball {μ : Measure E} [IsFiniteMeasure μ]
     {F F' : ℝ → E → ℝ} {t₀ C : ℝ}
     (hF_bm : ∀ s, IsBoundedMeasurable (F s)) (hF'_bm : IsBoundedMeasurable (F' t₀))
@@ -597,6 +614,7 @@ private lemma hasDerivAt_integral_ball {μ : Measure E} [IsFiniteMeasure μ]
     (hF_bm t₀).integrable_finite hF'_bm.measurable.aestronglyMeasurable
     (ae_of_all _ fun x s hs ↦ (Real.norm_eq_abs _).trans_le (hbound x s hs))
     (integrable_const C) (ae_of_all _ hdiff)).2
+
 private lemma integral_diffGenerator_symm (μ : Measure E) [IsFiniteMeasure μ] (κ : Kernel E E)
     [IsMarkovKernel κ] (hrev : κ.IsReversible μ) {u v : E → ℝ}
     (hu : IsBoundedMeasurable u) (hv : IsBoundedMeasurable v) :
@@ -701,6 +719,7 @@ theorem hasDerivAt_integral_sq_poissonSemigroup (μ : Measure E) [IsFiniteMeasur
   rw [integral_const_mul,
     jumpDirichletForm_compProd_eq_neg_integral_diffGenerator μ κ hrev (hPt_bm t) (hPt_bm t)]
   ring
+
 private lemma hasDerivAt_integral_mul_poissonSemigroup (μ : Measure E) [IsFiniteMeasure μ]
     (κ : Kernel E E) [IsMarkovKernel κ] (hrev : κ.IsReversible μ)
     {f : E → ℝ} (hf : IsBoundedMeasurable f) (s : ℝ) :
@@ -741,6 +760,7 @@ private lemma hasDerivAt_integral_mul_poissonSemigroup (μ : Measure E) [IsFinit
   rw [hcomm_gen, hcomm_mul, hsymm, hcomm_mul2,
     jumpDirichletForm_compProd_eq_neg_integral_diffGenerator μ κ hrev huh_bm huh_bm]
   ring
+
 private lemma hasDerivAt_jumpDirichletForm_poissonSemigroup (μ : Measure E) [IsFiniteMeasure μ]
     (κ : Kernel E E) [IsMarkovKernel κ] (hrev : κ.IsReversible μ)
     {f : E → ℝ} (hf : IsBoundedMeasurable f) (r : ℝ) :
@@ -867,12 +887,14 @@ private lemma integral_bool_unif (f : Bool → ℝ) :
   rw [integral_smul_measure, integral_add_measure hint_f hint_t,
     integral_dirac, integral_dirac, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
     smul_eq_mul]
+
 private lemma isProbabilityMeasure_bool_unif :
     IsProbabilityMeasure ((1 / 2 : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)) := by
   refine ⟨?_⟩
   rw [smul_apply, add_apply, Measure.dirac_apply_of_mem (mem_univ _),
     Measure.dirac_apply_of_mem (mem_univ _), smul_eq_mul, one_div, one_add_one_eq_two,
     ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
+
 private lemma jumpDirichletForm_boolFlipKernel_one_unif (u : Bool → ℝ) :
     jumpDirichletForm
       (((1 / 2 : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)).compProd (boolFlipKernel 1))

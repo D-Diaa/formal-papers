@@ -49,10 +49,15 @@ open scoped ENNReal Interval Topology InnerProductSpace
 /-! ### Private analytic and Hilbert-space helpers on `(-1, 1)` -/
 
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev O1 : Set ℝ := Set.Ioo (-1 : ℝ) 1
+
 private abbrev L2O1 : Type := MeasureTheory.Lp ℂ 2 (volume.restrict O1)
+
 private lemma neg_one_lt_one : (-1 : ℝ) < 1 := by norm_num
+
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num
+
 private lemma uniqueDiffOn_I1 : UniqueDiffOn ℝ I1 := uniqueDiffOn_Icc neg_one_lt_one
 
 private lemma derivWithin_I1_eq_deriv_of_mem {u : ℝ → ℂ} {y : ℝ} (hy : y ∈ O1) :
@@ -210,21 +215,28 @@ private lemma isInH1Interval_congr_on_I1 {u v : ℝ → ℂ} (huv : EqOn u v I1)
 
 private noncomputable def h1ZeroStar (u : H1ZeroComplex) : H1ZeroComplex :=
   ⟨fun y ↦ star (u.1 y), u.2.star, fun y hy ↦ by simp [u.3 y hy]⟩
+
 private noncomputable def h2ZeroStar (u : H2ZeroComplex) : H2ZeroComplex :=
   ⟨fun y ↦ star (u.1 y), u.2.star, fun y hy ↦ by simp [u.3 y hy]⟩
+
 private lemma h1ZeroStar_h1ZeroStar (u : H1ZeroComplex) : h1ZeroStar (h1ZeroStar u) = u := by
   ext y; simp [h1ZeroStar]
+
 private lemma h2ZeroStar_h2ZeroStar (u : H2ZeroComplex) : h2ZeroStar (h2ZeroStar u) = u := by
   ext y; simp [h2ZeroStar]
+
 private lemma h1ZeroStar_add (u v : H1ZeroComplex) :
     h1ZeroStar (u + v) = h1ZeroStar u + h1ZeroStar v := by
   ext y; change star (u.1 y + v.1 y) = star (u.1 y) + star (v.1 y); rw [star_add]
+
 private lemma h1ZeroStar_smul (c : ℂ) (u : H1ZeroComplex) :
     h1ZeroStar (c • u) = star c • h1ZeroStar u := by
   ext y; change star (c * u.1 y) = star c * star (u.1 y); rw [star_mul']
+
 private lemma deriv_h1ZeroStar_ae (u : H1ZeroComplex) :
     deriv (h1ZeroStar u).1 =ᵐ[volume.restrict O1] fun y ↦ star (deriv u.1 y) :=
   deriv_star_ae_of_isInH1 u.2.isInH1Interval
+
 private lemma deriv2_h2ZeroStar_ae (u : H2ZeroComplex) :
     deriv (deriv (h2ZeroStar u).1) =ᵐ[volume.restrict O1] fun y ↦ star (deriv (deriv u.1) y) := by
   have h2 : deriv (derivWithin (h2ZeroStar u).1 I1) =ᵐ[volume.restrict O1]

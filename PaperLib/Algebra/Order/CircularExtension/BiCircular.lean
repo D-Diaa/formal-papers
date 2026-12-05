@@ -68,10 +68,12 @@ section BiInvariantCircularOrder
 /-- Circular order cocycle `φ` on `G` invariant under right multiplication. -/
 def IsRightInvariantCircularOrder {G : Type*} [Mul G] (φ : G × G × G → ℤ) : Prop :=
   IsCircularOrderCocycle φ ∧ ∀ h g₀ g₁ g₂ : G, φ (g₀, g₁, g₂) = φ (g₀ * h, g₁ * h, g₂ * h)
+
 /-- Definitional unfolding of `Order.Circular.IsRightInvariantCircularOrder`. -/
 theorem isRightInvariantCircularOrder_def {G : Type*} [Mul G] (φ : G × G × G → ℤ) :
     IsRightInvariantCircularOrder φ = (IsCircularOrderCocycle φ ∧
       ∀ h g₀ g₁ g₂ : G, φ (g₀, g₁, g₂) = φ (g₀ * h, g₁ * h, g₂ * h)) := rfl
+
 @[simp, grind =] theorem isRightInvariantCircularOrder_iff {G : Type*} [Mul G]
     {φ : G × G × G → ℤ} :
     IsRightInvariantCircularOrder φ ↔ IsCircularOrderCocycle φ ∧
@@ -80,6 +82,7 @@ theorem isRightInvariantCircularOrder_def {G : Type*} [Mul G] (φ : G × G × G 
 /-- Every right-invariant circular order on `G` is a circular order cocycle. -/
 theorem IsRightInvariantCircularOrder.isCircularOrderCocycle {G : Type*} [Mul G]
     {φ : G × G × G → ℤ} (hφ : IsRightInvariantCircularOrder φ) : IsCircularOrderCocycle φ := hφ.1
+
 /-- Right-multiplication invariance of a right-invariant circular order `φ` on `G`. -/
 theorem IsRightInvariantCircularOrder.map_mul_right {G : Type*} [Mul G] {φ : G × G × G → ℤ}
     (hφ : IsRightInvariantCircularOrder φ) (h g₀ g₁ g₂ : G) :
@@ -98,10 +101,12 @@ theorem isRightInvariantCircularOrder_circularOrderCocycle_iff {G : Type*} [Mul 
 /-- Circular order cocycle `φ` on `G` invariant under both left and right multiplication. -/
 def IsBiInvariantCircularOrder {G : Type*} [Mul G] (φ : G × G × G → ℤ) : Prop :=
   IsLeftInvariantCircularOrder φ ∧ IsRightInvariantCircularOrder φ
+
 /-- Definitional unfolding of `Order.Circular.IsBiInvariantCircularOrder`. -/
 theorem isBiInvariantCircularOrder_def {G : Type*} [Mul G] (φ : G × G × G → ℤ) :
     IsBiInvariantCircularOrder φ =
       (IsLeftInvariantCircularOrder φ ∧ IsRightInvariantCircularOrder φ) := rfl
+
 @[simp, grind =] theorem isBiInvariantCircularOrder_iff {G : Type*} [Mul G] {φ : G × G × G → ℤ} :
     IsBiInvariantCircularOrder φ ↔
       IsLeftInvariantCircularOrder φ ∧ IsRightInvariantCircularOrder φ := Iff.rfl
@@ -110,27 +115,33 @@ theorem isBiInvariantCircularOrder_def {G : Type*} [Mul G] (φ : G × G × G →
 theorem IsBiInvariantCircularOrder.isLeftInvariantCircularOrder {G : Type*} [Mul G]
     {φ : G × G × G → ℤ} (hφ : IsBiInvariantCircularOrder φ) : IsLeftInvariantCircularOrder φ :=
   hφ.1
+
 /-- Every bi-invariant circular order is right-invariant. -/
 theorem IsBiInvariantCircularOrder.isRightInvariantCircularOrder {G : Type*} [Mul G]
     {φ : G × G × G → ℤ} (hφ : IsBiInvariantCircularOrder φ) : IsRightInvariantCircularOrder φ :=
   hφ.2
+
 /-- Every bi-invariant circular order is a circular order cocycle. -/
 theorem IsBiInvariantCircularOrder.isCircularOrderCocycle {G : Type*} [Mul G]
     {φ : G × G × G → ℤ} (hφ : IsBiInvariantCircularOrder φ) : IsCircularOrderCocycle φ :=
   hφ.1.isCircularOrderCocycle
+
 /-- Left-multiplication invariance of a bi-invariant circular order `φ`. -/
 theorem IsBiInvariantCircularOrder.map_mul_left {G : Type*} [Mul G] {φ : G × G × G → ℤ}
     (hφ : IsBiInvariantCircularOrder φ) (h g₀ g₁ g₂ : G) :
     φ (h * g₀, h * g₁, h * g₂) = φ (g₀, g₁, g₂) := hφ.1.map_mul_left h g₀ g₁ g₂
+
 /-- Right-multiplication invariance of a bi-invariant circular order `φ`. -/
 theorem IsBiInvariantCircularOrder.map_mul_right {G : Type*} [Mul G] {φ : G × G × G → ℤ}
     (hφ : IsBiInvariantCircularOrder φ) (h g₀ g₁ g₂ : G) :
     φ (g₀ * h, g₁ * h, g₂ * h) = φ (g₀, g₁, g₂) := hφ.2.map_mul_right h g₀ g₁ g₂
+
 /-- Conjugation invariance of a bi-invariant circular order `φ` on a group `G`. -/
 theorem IsBiInvariantCircularOrder.map_conj {G : Type*} [Group G] {φ : G × G × G → ℤ}
     (hφ : IsBiInvariantCircularOrder φ) (h g₀ g₁ g₂ : G) :
     φ (h * g₀ * h⁻¹, h * g₁ * h⁻¹, h * g₂ * h⁻¹) = φ (g₀, g₁, g₂) := by
   rw [hφ.map_mul_right, hφ.map_mul_left]
+
 /-- Inverse-conjugation invariance of a bi-invariant circular order `φ` on a group `G`. -/
 theorem IsBiInvariantCircularOrder.map_inv_conj {G : Type*} [Group G] {φ : G × G × G → ℤ}
     (hφ : IsBiInvariantCircularOrder φ) (h g₀ g₁ g₂ : G) :
@@ -174,9 +185,11 @@ theorem IsBiInvariantCircularOrder.compHom_of_injective {G H : Type*} [Mul G] [M
 cocycle. -/
 def IsRightCircularlyOrderable (G : Type*) [Group G] : Prop :=
   ∃ φ : G × G × G → ℤ, IsRightInvariantCircularOrder φ
+
 /-- Definitional unfolding of `Order.Circular.IsRightCircularlyOrderable`. -/
 theorem isRightCircularlyOrderable_def (G : Type*) [Group G] :
     IsRightCircularlyOrderable G = ∃ φ : G × G × G → ℤ, IsRightInvariantCircularOrder φ := rfl
+
 @[simp, grind =] theorem isRightCircularlyOrderable_iff {G : Type*} [Group G] :
     IsRightCircularlyOrderable G ↔ ∃ φ : G × G × G → ℤ, IsRightInvariantCircularOrder φ := Iff.rfl
 
@@ -184,6 +197,7 @@ theorem isRightCircularlyOrderable_def (G : Type*) [Group G] :
 theorem IsRightCircularlyOrderable.of_injective {G H : Type*} [Group G] [Group H]
     (hG : IsRightCircularlyOrderable G) (ι : H →* G) (hι : Function.Injective ι) :
     IsRightCircularlyOrderable H := let ⟨_, hφ⟩ := hG; ⟨_, hφ.compHom_of_injective ι hι⟩
+
 /-- Every subgroup of a right-circularly orderable group is right-circularly orderable. -/
 theorem IsRightCircularlyOrderable.subgroup {G : Type*} [Group G]
     (hG : IsRightCircularlyOrderable G) (K : Subgroup G) : IsRightCircularlyOrderable K :=
@@ -193,9 +207,11 @@ theorem IsRightCircularlyOrderable.subgroup {G : Type*} [Group G]
 cocycle. -/
 def IsBiCircularlyOrderable (G : Type*) [Group G] : Prop :=
   ∃ φ : G × G × G → ℤ, IsBiInvariantCircularOrder φ
+
 /-- Definitional unfolding of `Order.Circular.IsBiCircularlyOrderable`. -/
 theorem isBiCircularlyOrderable_def (G : Type*) [Group G] :
     IsBiCircularlyOrderable G = ∃ φ : G × G × G → ℤ, IsBiInvariantCircularOrder φ := rfl
+
 @[simp, grind =] theorem isBiCircularlyOrderable_iff {G : Type*} [Group G] :
     IsBiCircularlyOrderable G ↔ ∃ φ : G × G × G → ℤ, IsBiInvariantCircularOrder φ := Iff.rfl
 
@@ -204,14 +220,17 @@ theorem IsBiCircularlyOrderable.isCircularlyOrderable {G : Type*} [Group G]
     (hG : IsBiCircularlyOrderable G) : IsCircularlyOrderable G :=
   let ⟨φ, hφ⟩ := hG
   ⟨ofHomCircularOrder φ, hφ.isLeftInvariantCircularOrder.isInhomCircularOrder_ofHom⟩
+
 /-- Every bi-circularly orderable group is right-circularly orderable. -/
 theorem IsBiCircularlyOrderable.isRightCircularlyOrderable {G : Type*} [Group G]
     (hG : IsBiCircularlyOrderable G) : IsRightCircularlyOrderable G :=
   let ⟨φ, hφ⟩ := hG; ⟨φ, hφ.isRightInvariantCircularOrder⟩
+
 /-- Bi-circular orderability pulls back along injective group homomorphisms. -/
 theorem IsBiCircularlyOrderable.of_injective {G H : Type*} [Group G] [Group H]
     (hG : IsBiCircularlyOrderable G) (ι : H →* G) (hι : Function.Injective ι) :
     IsBiCircularlyOrderable H := let ⟨_, hφ⟩ := hG; ⟨_, hφ.compHom_of_injective ι hι⟩
+
 /-- Every subgroup of a bi-circularly orderable group is bi-circularly orderable. -/
 theorem IsBiCircularlyOrderable.subgroup {G : Type*} [Group G]
     (hG : IsBiCircularlyOrderable G) (K : Subgroup G) : IsBiCircularlyOrderable K :=
@@ -723,11 +742,13 @@ theorem unitAddCircleMulEquivCircle_def :
 /-- Forward evaluation of `unitAddCircleMulEquivCircle`. -/
 theorem unitAddCircleMulEquivCircle_apply (x : Multiplicative UnitAddCircle) :
     unitAddCircleMulEquivCircle x = AddCircle.homeomorphCircle one_ne_zero x.toAdd := rfl
+
 /-- Inverse evaluation of `unitAddCircleMulEquivCircle`. -/
 @[simp, grind =]
 theorem unitAddCircleMulEquivCircle_symm_apply (z : Circle) :
     unitAddCircleMulEquivCircle.symm z =
       Multiplicative.ofAdd ((AddCircle.homeomorphCircle one_ne_zero).symm z) := rfl
+
 /-- Evaluation of `unitAddCircleMulEquivCircle` in terms of `AddCircle.toCircle`. -/
 @[simp, grind =]
 theorem unitAddCircleMulEquivCircle_eq_toCircle (x : Multiplicative UnitAddCircle) :
@@ -758,6 +779,7 @@ theorem prodCircleCircularOrder_def (Γ : Type*) [LinearOrder Γ] :
 noncomputable def prodCircleCocycle (Γ : Type*) [LinearOrder Γ] :
     (Γ × Circle) × (Γ × Circle) × (Γ × Circle) → ℤ :=
   @circularOrderCocycle (Γ × Circle) (prodCircleCircularOrder Γ)
+
 /-- Definitional unfolding of `Order.Circular.prodCircleCocycle`. -/
 theorem prodCircleCocycle_def (Γ : Type*) [LinearOrder Γ] :
     prodCircleCocycle Γ = @circularOrderCocycle (Γ × Circle) (prodCircleCircularOrder Γ) := rfl
@@ -1284,7 +1306,9 @@ theorem not_isBiCircularlyOrderable_of_conj_inv {G : Type*} [Group G] {g h : G}
 private def signPow (k : ℤ) : ℤ := Units.val ((-1 : ℤˣ) ^ k)
 
 private lemma signPow_zero : signPow 0 = 1 := rfl
+
 private lemma signPow_one : signPow 1 = -1 := rfl
+
 private lemma signPow_add (k l : ℤ) : signPow (k + l) = signPow k * signPow l := by
   simp only [signPow, zpow_add, Units.val_mul]
 

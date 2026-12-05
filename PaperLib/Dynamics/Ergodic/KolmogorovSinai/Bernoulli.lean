@@ -89,6 +89,7 @@ theorem measurePreserving_shift_infinitePi {A : Type*} [MeasurableSpace A]
   measurable := measurable_shift
   map_eq := by rw [show shift A = fun ω i ↦ ω (i + 1) from funext fun ω ↦ funext (shift_apply ω)]
                exact Measure.map_infinitePi_infinitePi_of_inj fun _ _ h ↦ Nat.succ.inj h
+
 private lemma partitionEntropy_ofFibers {X κ : Type*} [MeasurableSpace X] [Fintype κ]
     (μ : Measure X) (g : X → κ) : partitionEntropy μ (Finpartition.ofFibers g) =
       ∑ w : κ, Real.negMulLog (μ.real (g ⁻¹' {w})) := by
@@ -101,6 +102,7 @@ private lemma partitionEntropy_ofFibers {X κ : Type*} [MeasurableSpace X] [Fint
     exact ⟨x, by simpa using hx ▸ rfl⟩
   rw [partitionEntropy_def, hparts]; exact sum_erase_empty_image univ (fun w : κ ↦ g ⁻¹' {w})
     (fun _ _ _ _ hne ↦ (Set.disjoint_singleton.mpr hne).preimage g) _ (by simp)
+
 private lemma sum_negMulLog_prod_fin {A : Type*} [Fintype A] {f : A → ℝ}
     (hf : ∑ a : A, f a = 1) (n : ℕ) : ∑ w : Fin n → A, Real.negMulLog (∏ i : Fin n, f (w i)) =
       (n : ℝ) * ∑ a : A, Real.negMulLog (f a) := by
@@ -121,6 +123,7 @@ private lemma sum_negMulLog_prod_fin {A : Type*} [Fintype A] {f : A → ℝ}
       rw [← Fintype.prod_sum (fun (_ : Fin n) (a : A) ↦ f a)]; simp [hf]
     simp_rw [hstep, sum_add_distrib, ← sum_mul, hp1, one_mul, ← mul_sum, ← sum_mul, hf, one_mul,
       ih, Nat.cast_add, Nat.cast_one]; ring
+
 private lemma dynamicalRefinement_coordZero_shift {A : Type*} [Finite A] [Nonempty A] (n : ℕ) :
     (Finpartition.ofFibers (fun ω : ℕ → A ↦ ω 0)).dynamicalRefinement (shift A) n =
       Finpartition.ofFibers (prefixProj A n) := by induction n with
@@ -140,6 +143,7 @@ private lemma dynamicalRefinement_coordZero_shift {A : Type*} [Finite A] [Nonemp
         from funext fun ω ↦ funext fun i ↦ Fin.cases (by simp) (fun _ ↦ by simp) i]
     exact (Finpartition.ofFibers_comp_injective
       (Fin.consEquiv fun _ : Fin (n + 1) ↦ A).injective _).symm
+
 private lemma generateFrom_coordZero_shift {A : Type*} [Finite A] [MeasurableSpace A]
     [DiscreteMeasurableSpace A] : (MeasurableSpace.pi : MeasurableSpace (ℕ → A)) =
       MeasurableSpace.generateFrom (⋃ j : ℕ, (((Finpartition.ofFibers fun ω : ℕ → A ↦ ω 0).preimage
@@ -155,6 +159,7 @@ private lemma generateFrom_coordZero_shift {A : Type*} [Finite A] [MeasurableSpa
     rw [hPj j, mem_coe, Finpartition.mem_ofFibers_parts]; exact ⟨fun _ ↦ a, rfl⟩
   · obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hB
     exact Finpartition.measurableSet_of_mem_ofFibers (measurable_pi_apply j) (hPj j ▸ hj)
+
 /-- Kolmogorov–Sinai entropy of the one-sided Bernoulli shift on `ℕ → A` with finite alphabet `A`
 and single-coordinate probability law `p`: `h_{p^ℕ}(σ) = ∑_{a : A} -p({a}) log p({a})`. -/
 theorem kolmogorovSinaiEntropy_shift_infinitePi {A : Type*} [Fintype A] [Nonempty A]
@@ -183,6 +188,7 @@ theorem kolmogorovSinaiEntropy_shift_infinitePi {A : Type*} [Fintype A] [Nonempt
     (tendsto_const_nhds.congr' ((eventually_ne_atTop 0).mono fun n hn ↦ ?_))
   dsimp only; rw [dynamicalRefinement_coordZero_shift, partitionEntropy_ofFibers]; simp_rw [hcyl n]
   rw [sum_negMulLog_prod_fin hp1 n, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hn)]
+
 /-- Entropy of the one-sided Bernoulli shift on `ℕ → A` with uniform symbol law (`log |A|`). -/
 theorem kolmogorovSinaiEntropy_shift_infinitePi_uniformOn {A : Type*} [Fintype A] [Nonempty A]
     [MeasurableSpace A] [DiscreteMeasurableSpace A] :
@@ -195,18 +201,22 @@ theorem kolmogorovSinaiEntropy_shift_infinitePi_uniformOn {A : Type*} [Fintype A
       ENNReal.toReal_one, ENNReal.toReal_natCast, one_div]
   simp_rw [hpt, Real.negMulLog, Real.log_inv, mul_neg, neg_mul, neg_neg, sum_const, card_univ,
     nsmul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hcard_pos.ne', one_mul]
+
 /-- The uniform coin-flip Bernoulli shift on `ℕ → Bool` has Kolmogorov–Sinai entropy `log 2`. -/
 theorem kolmogorovSinaiEntropy_shift_bool_uniform : kolmogorovSinaiEntropy (shift Bool)
     (Measure.infinitePi fun _ : ℕ ↦ uniformOn (Set.univ : Set Bool)) = .ofReal (Real.log 2) := by
   simpa using kolmogorovSinaiEntropy_shift_infinitePi_uniformOn (A := Bool)
+
 /-- The uniform coin-flip Bernoulli shift on `ℕ → Bool` has strictly positive entropy. -/
 theorem kolmogorovSinaiEntropy_shift_bool_uniform_pos : 0 < kolmogorovSinaiEntropy (shift Bool)
     (Measure.infinitePi fun _ : ℕ ↦ uniformOn (Set.univ : Set Bool)) :=
   kolmogorovSinaiEntropy_shift_bool_uniform ▸ ENNReal.ofReal_pos.mpr (Real.log_pos one_lt_two)
+
 /-- The uniform `3`-symbol Bernoulli shift on `ℕ → Fin 3` has Kolmogorov–Sinai entropy `log 3`. -/
 theorem kolmogorovSinaiEntropy_shift_fin_three_uniform : kolmogorovSinaiEntropy (shift (Fin 3))
     (Measure.infinitePi fun _ : ℕ ↦ uniformOn (Set.univ : Set (Fin 3))) = .ofReal (Real.log 3) := by
   simpa using kolmogorovSinaiEntropy_shift_infinitePi_uniformOn (A := Fin 3)
+
 /-- The uniform coin-flip Bernoulli shift on `ℕ → Bool` is not measurably conjugate to any periodic
 measure-preserving probability transformation. -/
 theorem not_exists_semiconj_shift_bool_of_iterate_eq_id {Y : Type*} [MeasurableSpace Y]
@@ -218,6 +228,7 @@ theorem not_exists_semiconj_shift_bool_of_iterate_eq_id {Y : Type*} [MeasurableS
     (uniformOn (Set.univ : Set Bool))).kolmogorovSinaiEntropy_congr_equiv hS he hconj
   rw [hS.kolmogorovSinaiEntropy_eq_zero_of_iterate_eq_id hp hSp] at heq
   exact kolmogorovSinaiEntropy_shift_bool_uniform_pos.ne' heq
+
 /-- The uniform `2`-shift (`Bool`) and `3`-shift (`Fin 3`) are not measurably conjugate. -/
 theorem not_exists_semiconj_shift_bool_shift_fin_three : ¬ ∃ e : (ℕ → Bool) ≃ᵐ (ℕ → Fin 3),
     MeasurePreserving e (Measure.infinitePi fun _ : ℕ ↦ uniformOn (Set.univ : Set Bool))
@@ -230,6 +241,7 @@ theorem not_exists_semiconj_shift_bool_shift_fin_three : ¬ ∃ e : (ℕ → Boo
     at heq; exact (Real.log_lt_log (by norm_num) (by norm_num : (2 : ℝ) < 3)).ne
     ((ENNReal.ofReal_eq_ofReal_iff (Real.log_pos one_lt_two).le
       (Real.log_pos (by norm_num : (1 : ℝ) < 3)).le).mp heq)
+
 /-- Non-vacuity witness: a nontrivial probability space with strictly positive finite entropy. -/
 theorem exists_nontrivial_kolmogorovSinaiEntropy_pos : ∃ (X : Type) (_ : MeasurableSpace X)
     (_ : Nontrivial X) (μ : Measure X) (_ : IsProbabilityMeasure μ) (T : X → X),
@@ -238,6 +250,7 @@ theorem exists_nontrivial_kolmogorovSinaiEntropy_pos : ∃ (X : Type) (_ : Measu
     _, inferInstance, shift Bool, measurePreserving_shift_infinitePi _,
     kolmogorovSinaiEntropy_shift_bool_uniform_pos,
     kolmogorovSinaiEntropy_shift_bool_uniform ▸ ENNReal.ofReal_lt_top⟩
+
 /-- Non-vacuity witness: a nontrivial probability space with a non-identity zero-entropy map. -/
 theorem exists_nontrivial_ne_id_kolmogorovSinaiEntropy_eq_zero : ∃ (X : Type)
     (_ : MeasurableSpace X) (_ : Nontrivial X) (μ : Measure X) (_ : IsProbabilityMeasure μ)
@@ -252,6 +265,7 @@ theorem exists_nontrivial_ne_id_kolmogorovSinaiEntropy_eq_zero : ∃ (X : Type)
     fun h ↦ Bool.false_ne_true.symm (congrFun h false), hmp,
     hmp.kolmogorovSinaiEntropy_eq_zero_of_iterate_eq_id (p := 2) (by omega)
       (funext fun b ↦ by cases b <;> rfl)⟩
+
 /-- Non-vacuity and non-tautology witness on a nontrivial space for `IsOneSidedGenerator`. -/
 theorem exists_nontrivial_isOneSidedGenerator_and_not : ∃ (X : Type) (_ : MeasurableSpace X)
     (_ : Nontrivial X) (μ : Measure X) (_ : IsProbabilityMeasure μ) (T : X → X),

@@ -49,26 +49,33 @@ variable {V : Type*}
 same out-neighborhood set `D.outNeighborSet u = D.outNeighborSet v`. -/
 def SameOutNeighbor (D : Digraph V) (u v : V) : Prop :=
   D.outNeighborSet u = D.outNeighborSet v
+
 /-- Definitional unfolding of `Digraph.SameOutNeighbor`. -/
 lemma sameOutNeighbor_def (D : Digraph V) (u v : V) :
     D.SameOutNeighbor u v = (D.outNeighborSet u = D.outNeighborSet v) := rfl
+
 /-- Two vertices are out-neighborhood equivalent if and only if they have the same outgoing
 adjacencies to every vertex `w`. -/
 @[grind =] theorem sameOutNeighbor_iff {D : Digraph V} {u v : V} :
     D.SameOutNeighbor u v ↔ ∀ w, D.Adj u w ↔ D.Adj v w := by
   rw [sameOutNeighbor_def, Set.ext_iff]; simp only [mem_outNeighborSet_iff]
+
 /-- Extracting out-neighborhood set equality from `Digraph.SameOutNeighbor`. -/
 theorem SameOutNeighbor.outNeighborSet_eq {D : Digraph V} {u v : V}
     (h : D.SameOutNeighbor u v) : D.outNeighborSet u = D.outNeighborSet v := h
+
 /-- Out-neighborhood equivalence is reflexive. -/
 @[refl] theorem SameOutNeighbor.refl (D : Digraph V) (v : V) : D.SameOutNeighbor v v := rfl
+
 /-- Out-neighborhood equivalence is symmetric. -/
 @[symm] theorem SameOutNeighbor.symm {D : Digraph V} {u v : V} (h : D.SameOutNeighbor u v) :
     D.SameOutNeighbor v u := Eq.symm h
+
 /-- Out-neighborhood equivalence is transitive. -/
 @[trans] theorem SameOutNeighbor.trans {D : Digraph V} {u v w : V}
     (h₁ : D.SameOutNeighbor u v) (h₂ : D.SameOutNeighbor v w) : D.SameOutNeighbor u w :=
   Eq.trans h₁ h₂
+
 /-- `D.SameOutNeighbor` is an equivalence relation on `V`. -/
 theorem equivalence_sameOutNeighbor (D : Digraph V) : Equivalence D.SameOutNeighbor :=
   ⟨SameOutNeighbor.refl D, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
@@ -77,26 +84,33 @@ theorem equivalence_sameOutNeighbor (D : Digraph V) : Equivalence D.SameOutNeigh
 same in-neighborhood set `D.inNeighborSet u = D.inNeighborSet v`. -/
 def SameInNeighbor (D : Digraph V) (u v : V) : Prop :=
   D.inNeighborSet u = D.inNeighborSet v
+
 /-- Definitional unfolding of `Digraph.SameInNeighbor`. -/
 lemma sameInNeighbor_def (D : Digraph V) (u v : V) :
     D.SameInNeighbor u v = (D.inNeighborSet u = D.inNeighborSet v) := rfl
+
 /-- Two vertices are in-neighborhood equivalent if and only if they have the same incoming
 adjacencies from every vertex `w`. -/
 @[grind =] theorem sameInNeighbor_iff {D : Digraph V} {u v : V} :
     D.SameInNeighbor u v ↔ ∀ w, D.Adj w u ↔ D.Adj w v := by
   rw [sameInNeighbor_def, Set.ext_iff]; simp only [mem_inNeighborSet_iff]
+
 /-- Extracting in-neighborhood set equality from `Digraph.SameInNeighbor`. -/
 theorem SameInNeighbor.inNeighborSet_eq {D : Digraph V} {u v : V}
     (h : D.SameInNeighbor u v) : D.inNeighborSet u = D.inNeighborSet v := h
+
 /-- In-neighborhood equivalence is reflexive. -/
 @[refl] theorem SameInNeighbor.refl (D : Digraph V) (v : V) : D.SameInNeighbor v v := rfl
+
 /-- In-neighborhood equivalence is symmetric. -/
 @[symm] theorem SameInNeighbor.symm {D : Digraph V} {u v : V} (h : D.SameInNeighbor u v) :
     D.SameInNeighbor v u := Eq.symm h
+
 /-- In-neighborhood equivalence is transitive. -/
 @[trans] theorem SameInNeighbor.trans {D : Digraph V} {u v w : V}
     (h₁ : D.SameInNeighbor u v) (h₂ : D.SameInNeighbor v w) : D.SameInNeighbor u w :=
   Eq.trans h₁ h₂
+
 /-- `D.SameInNeighbor` is an equivalence relation on `V`. -/
 theorem equivalence_sameInNeighbor (D : Digraph V) : Equivalence D.SameInNeighbor :=
   ⟨SameInNeighbor.refl D, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
@@ -105,28 +119,36 @@ theorem equivalence_sameInNeighbor (D : Digraph V) : Equivalence D.SameInNeighbo
 both the same out-neighborhood and the same in-neighborhood. -/
 def SameNeighbor (D : Digraph V) (u v : V) : Prop :=
   D.SameOutNeighbor u v ∧ D.SameInNeighbor u v
+
 /-- Definitional unfolding of `Digraph.SameNeighbor`. -/
 lemma sameNeighbor_def (D : Digraph V) (u v : V) :
     D.SameNeighbor u v = (D.SameOutNeighbor u v ∧ D.SameInNeighbor u v) := rfl
+
 /-- Characterization of `Digraph.SameNeighbor` as simultaneous out- and in-neighborhood
 equivalence. -/
 @[grind =] theorem sameNeighbor_iff {D : Digraph V} {u v : V} :
     D.SameNeighbor u v ↔ D.SameOutNeighbor u v ∧ D.SameInNeighbor u v := .rfl
+
 /-- Twins share the same out-neighborhood. -/
 theorem SameNeighbor.sameOutNeighbor {D : Digraph V} {u v : V} (h : D.SameNeighbor u v) :
     D.SameOutNeighbor u v := h.1
+
 /-- Twins share the same in-neighborhood. -/
 theorem SameNeighbor.sameInNeighbor {D : Digraph V} {u v : V} (h : D.SameNeighbor u v) :
     D.SameInNeighbor u v := h.2
+
 /-- Neighborhood equivalence is reflexive. -/
 @[refl] theorem SameNeighbor.refl (D : Digraph V) (v : V) : D.SameNeighbor v v := ⟨rfl, rfl⟩
+
 /-- Neighborhood equivalence is symmetric. -/
 @[symm] theorem SameNeighbor.symm {D : Digraph V} {u v : V} (h : D.SameNeighbor u v) :
     D.SameNeighbor v u := ⟨h.1.symm, h.2.symm⟩
+
 /-- Neighborhood equivalence is transitive. -/
 @[trans] theorem SameNeighbor.trans {D : Digraph V} {u v w : V}
     (h₁ : D.SameNeighbor u v) (h₂ : D.SameNeighbor v w) : D.SameNeighbor u w :=
   ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
+
 /-- `D.SameNeighbor` is an equivalence relation on `V`. -/
 theorem equivalence_sameNeighbor (D : Digraph V) : Equivalence D.SameNeighbor :=
   ⟨SameNeighbor.refl D, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
@@ -135,10 +157,12 @@ theorem equivalence_sameNeighbor (D : Digraph V) : Equivalence D.SameNeighbor :=
 @[simp] theorem sameOutNeighbor_reverse_iff {D : Digraph V} {u v : V} :
     D.reverse.SameOutNeighbor u v ↔ D.SameInNeighbor u v := by
   simp only [sameOutNeighbor_def, sameInNeighbor_def, outNeighborSet_reverse]
+
 /-- In-neighborhood equivalence in `D.reverse` is out-neighborhood equivalence in `D`. -/
 @[simp] theorem sameInNeighbor_reverse_iff {D : Digraph V} {u v : V} :
     D.reverse.SameInNeighbor u v ↔ D.SameOutNeighbor u v := by
   simp only [sameInNeighbor_def, sameOutNeighbor_def, inNeighborSet_reverse]
+
 /-- Neighborhood equivalence is invariant under arc reversal. -/
 @[simp] theorem sameNeighbor_reverse_iff {D : Digraph V} {u v : V} :
     D.reverse.SameNeighbor u v ↔ D.SameNeighbor u v := by
@@ -153,28 +177,35 @@ variable {V : Type*}
 /-- The out-neighborhood equivalence class `{u | D.SameOutNeighbor u v}` of a vertex `v` in `D`. -/
 def outEquivClass (D : Digraph V) (v : V) : Set V :=
   {u : V | D.SameOutNeighbor u v}
+
 /-- Definitional unfolding of `Digraph.outEquivClass`. -/
 lemma outEquivClass_def (D : Digraph V) (v : V) :
     D.outEquivClass v = {u : V | D.SameOutNeighbor u v} := rfl
+
 /-- Membership characterization for `Digraph.outEquivClass`. -/
 @[simp, grind =] theorem mem_outEquivClass_iff {D : Digraph V} {u v : V} :
     u ∈ D.outEquivClass v ↔ D.SameOutNeighbor u v := .rfl
+
 /-- Every vertex belongs to its own out-neighborhood equivalence class. -/
 theorem self_mem_outEquivClass (D : Digraph V) (v : V) : v ∈ D.outEquivClass v :=
   SameOutNeighbor.refl D v
+
 /-- Every out-neighborhood equivalence class is nonempty. -/
 theorem outEquivClass_nonempty (D : Digraph V) (v : V) : (D.outEquivClass v).Nonempty :=
   ⟨v, self_mem_outEquivClass D v⟩
+
 /-- Vertices in the same out-neighborhood equivalence class determine the same class. -/
 theorem outEquivClass_eq_of_mem {D : Digraph V} {u v : V} (h : u ∈ D.outEquivClass v) :
     D.outEquivClass u = D.outEquivClass v := by
   ext w; exact ⟨fun hwu ↦ hwu.trans h, fun hwv ↦ hwv.trans h.symm⟩
+
 /-- Two vertices have equal out-neighborhood equivalence classes if and only if they are
 out-neighborhood equivalent. -/
 theorem outEquivClass_eq_iff {D : Digraph V} {u v : V} :
     D.outEquivClass u = D.outEquivClass v ↔ D.SameOutNeighbor u v :=
   ⟨fun h ↦ mem_outEquivClass_iff.mp (h ▸ self_mem_outEquivClass D u),
     outEquivClass_eq_of_mem⟩
+
 /-- Any two out-neighborhood equivalence classes are either disjoint or equal. -/
 theorem disjoint_or_eq_outEquivClass (D : Digraph V) (u v : V) :
     Disjoint (D.outEquivClass u) (D.outEquivClass v) ∨ D.outEquivClass u = D.outEquivClass v := by
@@ -186,27 +217,34 @@ theorem disjoint_or_eq_outEquivClass (D : Digraph V) (u v : V) :
 /-- The in-neighborhood equivalence class `{u | D.SameInNeighbor u v}` of a vertex `v` in `D`. -/
 def inEquivClass (D : Digraph V) (v : V) : Set V :=
   {u : V | D.SameInNeighbor u v}
+
 /-- Definitional unfolding of `Digraph.inEquivClass`. -/
 lemma inEquivClass_def (D : Digraph V) (v : V) :
     D.inEquivClass v = {u : V | D.SameInNeighbor u v} := rfl
+
 /-- Membership characterization for `Digraph.inEquivClass`. -/
 @[simp, grind =] theorem mem_inEquivClass_iff {D : Digraph V} {u v : V} :
     u ∈ D.inEquivClass v ↔ D.SameInNeighbor u v := .rfl
+
 /-- Every vertex belongs to its own in-neighborhood equivalence class. -/
 theorem self_mem_inEquivClass (D : Digraph V) (v : V) : v ∈ D.inEquivClass v :=
   SameInNeighbor.refl D v
+
 /-- Every in-neighborhood equivalence class is nonempty. -/
 theorem inEquivClass_nonempty (D : Digraph V) (v : V) : (D.inEquivClass v).Nonempty :=
   ⟨v, self_mem_inEquivClass D v⟩
+
 /-- Vertices in the same in-neighborhood equivalence class determine the same class. -/
 theorem inEquivClass_eq_of_mem {D : Digraph V} {u v : V} (h : u ∈ D.inEquivClass v) :
     D.inEquivClass u = D.inEquivClass v := by
   ext w; exact ⟨fun hwu ↦ hwu.trans h, fun hwv ↦ hwv.trans h.symm⟩
+
 /-- Two vertices have equal in-neighborhood equivalence classes if and only if they are
 in-neighborhood equivalent. -/
 theorem inEquivClass_eq_iff {D : Digraph V} {u v : V} :
     D.inEquivClass u = D.inEquivClass v ↔ D.SameInNeighbor u v :=
   ⟨fun h ↦ mem_inEquivClass_iff.mp (h ▸ self_mem_inEquivClass D u), inEquivClass_eq_of_mem⟩
+
 /-- Any two in-neighborhood equivalence classes are either disjoint or equal. -/
 theorem disjoint_or_eq_inEquivClass (D : Digraph V) (u v : V) :
     Disjoint (D.inEquivClass u) (D.inEquivClass v) ∨ D.inEquivClass u = D.inEquivClass v := by
@@ -220,6 +258,7 @@ equivalence class in `D`. -/
 @[simp] theorem outEquivClass_reverse (D : Digraph V) (v : V) :
     D.reverse.outEquivClass v = D.inEquivClass v := by
   ext u; rw [mem_outEquivClass_iff, mem_inEquivClass_iff, sameOutNeighbor_reverse_iff]
+
 /-- The in-neighborhood equivalence class of `v` in `D.reverse` equals its out-neighborhood
 equivalence class in `D`. -/
 @[simp] theorem inEquivClass_reverse (D : Digraph V) (v : V) :
@@ -235,15 +274,18 @@ variable {V : Type*}
 and the same in-neighborhood. -/
 def IsTwinFree (D : Digraph V) : Prop :=
   ∀ ⦃u v : V⦄, D.SameOutNeighbor u v → D.SameInNeighbor u v → u = v
+
 /-- Definitional unfolding of `Digraph.IsTwinFree`. -/
 lemma isTwinFree_def (D : Digraph V) :
     D.IsTwinFree = ∀ ⦃u v : V⦄, D.SameOutNeighbor u v → D.SameInNeighbor u v → u = v :=
   rfl
+
 /-- A digraph is twin-free if and only if simultaneous out- and in-neighborhood equivalence forces
 vertex equality. -/
 @[grind =] theorem isTwinFree_iff {D : Digraph V} :
     D.IsTwinFree ↔ ∀ ⦃u v : V⦄, D.SameOutNeighbor u v → D.SameInNeighbor u v → u = v :=
   .rfl
+
 /-- A digraph is twin-free if and only if `D.SameNeighbor` implies equality. -/
 theorem isTwinFree_iff_sameNeighbor_eq {D : Digraph V} :
     D.IsTwinFree ↔ ∀ ⦃u v : V⦄, D.SameNeighbor u v → u = v :=
@@ -256,6 +298,7 @@ theorem IsTwinFree.inEquivClass_inter_outEquivClass_eq_singleton {D : Digraph V}
   ext u
   exact ⟨fun ⟨hin, hout⟩ ↦ h hout hin, by
     rintro rfl; exact ⟨self_mem_inEquivClass D u, self_mem_outEquivClass D u⟩⟩
+
 /-- A digraph is twin-free if and only if `D.inEquivClass v ∩ D.outEquivClass v = {v}` for every
 vertex `v`. -/
 theorem isTwinFree_iff_inter_eq_singleton {D : Digraph V} :
@@ -269,9 +312,11 @@ theorem isTwinFree_iff_inter_eq_singleton {D : Digraph V} :
   refine ⟨fun h u v hout hin ↦ h (sameOutNeighbor_reverse_iff.mpr hin)
     (sameInNeighbor_reverse_iff.mpr hout), fun h u v hout hin ↦
     h (sameInNeighbor_reverse_iff.mp hin) (sameOutNeighbor_reverse_iff.mp hout)⟩
+
 /-- Every digraph on a subsingleton (in particular, empty or one-vertex) carrier is twin-free. -/
 theorem isTwinFree_of_subsingleton [Subsingleton V] (D : Digraph V) : D.IsTwinFree :=
   fun _ _ _ _ ↦ Subsingleton.elim _ _
+
 /-- On any nontrivial vertex type, the empty digraph `⊥` is not twin-free. -/
 theorem not_isTwinFree_bot [Nontrivial V] : ¬ (⊥ : Digraph V).IsTwinFree := by
   intro h; obtain ⟨u, v, huv⟩ := exists_pair_ne V
@@ -288,6 +333,7 @@ theorem Iso.image_outNeighborSet (φ : D.Iso E) (v : V) :
     φ '' D.outNeighborSet v = E.outNeighborSet (φ v) := by
   ext w; refine ⟨fun ⟨u, hu, hfu⟩ ↦ hfu ▸ φ.map_rel_iff.mpr hu, fun hw ↦ ?_⟩
   obtain ⟨u, rfl⟩ := φ.surjective w; exact ⟨u, φ.map_rel_iff.mp hw, rfl⟩
+
 /-- A digraph isomorphism carries in-neighborhoods onto in-neighborhoods. -/
 theorem Iso.image_inNeighborSet (φ : D.Iso E) (v : V) :
     φ '' D.inNeighborSet v = E.inNeighborSet (φ v) := by
@@ -299,11 +345,13 @@ theorem Iso.sameOutNeighbor_iff (φ : D.Iso E) (u v : V) :
     E.SameOutNeighbor (φ u) (φ v) ↔ D.SameOutNeighbor u v := by
   rw [sameOutNeighbor_def, sameOutNeighbor_def, ← φ.image_outNeighborSet u,
     ← φ.image_outNeighborSet v, Set.image_eq_image φ.injective]
+
 /-- Digraph isomorphisms preserve and reflect in-neighborhood equivalence. -/
 theorem Iso.sameInNeighbor_iff (φ : D.Iso E) (u v : V) :
     E.SameInNeighbor (φ u) (φ v) ↔ D.SameInNeighbor u v := by
   rw [sameInNeighbor_def, sameInNeighbor_def, ← φ.image_inNeighborSet u,
     ← φ.image_inNeighborSet v, Set.image_eq_image φ.injective]
+
 /-- Digraph isomorphisms preserve and reflect neighborhood equivalence. -/
 theorem Iso.sameNeighbor_iff (φ : D.Iso E) (u v : V) :
     E.SameNeighbor (φ u) (φ v) ↔ D.SameNeighbor u v := by
@@ -317,6 +365,7 @@ theorem Iso.image_outEquivClass (φ : D.Iso E) (v : V) :
   ext w
   refine ⟨fun ⟨u, hu, hfu⟩ ↦ hfu ▸ (φ.sameOutNeighbor_iff u v).mpr hu, fun hw ↦ ?_⟩
   obtain ⟨u, rfl⟩ := φ.surjective w; exact ⟨u, (φ.sameOutNeighbor_iff u v).mp hw, rfl⟩
+
 /-- A digraph isomorphism carries in-neighborhood equivalence classes onto in-neighborhood
 equivalence classes. -/
 theorem Iso.image_inEquivClass (φ : D.Iso E) (v : V) :
@@ -324,6 +373,7 @@ theorem Iso.image_inEquivClass (φ : D.Iso E) (v : V) :
   ext w
   refine ⟨fun ⟨u, hu, hfu⟩ ↦ hfu ▸ (φ.sameInNeighbor_iff u v).mpr hu, fun hw ↦ ?_⟩
   obtain ⟨u, rfl⟩ := φ.surjective w; exact ⟨u, (φ.sameInNeighbor_iff u v).mp hw, rfl⟩
+
 /-- Digraph isomorphisms preserve and reflect being twin-free. -/
 theorem Iso.isTwinFree_iff (φ : D.Iso E) : D.IsTwinFree ↔ E.IsTwinFree := by
   constructor
@@ -341,12 +391,15 @@ def Iso.toPermHom (D : Digraph V) : (D.Iso D) →* Equiv.Perm V where
   toFun φ := φ.toEquiv
   map_one' := rfl
   map_mul' _ _ := rfl
+
 /-- Definitional unfolding of `Digraph.Iso.toPermHom`. -/
 lemma Iso.toPermHom_def (D : Digraph V) (φ : D.Iso D) :
     Iso.toPermHom D φ = φ.toEquiv := rfl
+
 /-- Evaluation of `Digraph.Iso.toPermHom D φ` on a vertex `v : V`. -/
 @[simp, grind =] theorem Iso.toPermHom_apply (φ : D.Iso D) (v : V) :
     Iso.toPermHom D φ v = φ v := rfl
+
 /-- The canonical homomorphism `Digraph.Iso.toPermHom D` is injective. -/
 theorem Iso.injective_toPermHom (D : Digraph V) : Function.Injective (Iso.toPermHom D) :=
   fun _ _ h ↦ RelIso.ext fun v ↦ Equiv.congr_fun h v

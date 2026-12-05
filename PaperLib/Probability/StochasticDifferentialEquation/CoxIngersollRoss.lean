@@ -87,22 +87,27 @@ section ParametersAndKernel
 /-- Stationary Gamma shape parameter `2 * b / ε ^ 2` of the CIR diffusion
 `dX_t = (b - a X_t) dt + ε √(X_t) dB_t`. -/
 def cirShape (b ε : ℝ) : ℝ := 2 * b / ε ^ 2
+
 theorem cirShape_def (b ε : ℝ) : cirShape b ε = 2 * b / ε ^ 2 := by rfl
 
 /-- Stationary Gamma rate parameter `2 * a / ε ^ 2` of the CIR diffusion. -/
 def cirInfRate (a ε : ℝ) : ℝ := 2 * a / ε ^ 2
+
 theorem cirInfRate_def (a ε : ℝ) : cirInfRate a ε = 2 * a / ε ^ 2 := by rfl
 
 /-- Finite-horizon rate scaling `c(t) = (2 * a / ε ^ 2) / (1 - exp (-a * t))` of the CIR
 transition law at horizon `t : ℝ≥0`. -/
 def cirRate (a ε : ℝ) (t : ℝ≥0) : ℝ := (2 * a / ε ^ 2) / (1 - Real.exp (-a * t))
+
 theorem cirRate_def (a ε : ℝ) (t : ℝ≥0) :
     cirRate a ε t = (2 * a / ε ^ 2) / (1 - Real.exp (-a * t)) := by rfl
 
 private lemma cirShape_pos {b ε : ℝ} (hb : 0 < b) (hε : 0 < ε) : 0 < cirShape b ε := by
   rw [cirShape_def]; positivity
+
 private lemma cirInfRate_pos {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) : 0 < cirInfRate a ε := by
   rw [cirInfRate_def]; positivity
+
 private lemma cirRate_pos {a ε : ℝ} {t : ℝ≥0} (ha : 0 < a) (hε : 0 < ε) (ht : 0 < t) :
     0 < cirRate a ε t := by
   rw [cirRate_def]
@@ -113,6 +118,7 @@ private lemma cirRate_pos {a ε : ℝ} {t : ℝ≥0} (ha : 0 < a) (hε : 0 < ε)
 diffusion `dX_t = (b - a X_t) dt + ε √(X_t) dB_t`. -/
 def cirStationaryMeasure (a b ε : ℝ) : Measure ℝ :=
   gammaMeasure (cirShape b ε) (cirInfRate a ε)
+
 theorem cirStationaryMeasure_def (a b ε : ℝ) :
     cirStationaryMeasure a b ε = gammaMeasure (cirShape b ε) (cirInfRate a ε) := by rfl
 

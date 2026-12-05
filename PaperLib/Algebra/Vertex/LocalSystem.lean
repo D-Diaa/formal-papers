@@ -46,9 +46,11 @@ private lemma sum_neg_one_pow_mul_choose_range_succ (k u : ℕ) :
   induction u with
   | zero => simp
   | succ u ih => rw [sum_range_succ, ih, Nat.choose_succ_succ, Nat.cast_add, pow_succ]; ring
+
 private lemma sum_neg_one_pow_mul_choose_full (k : ℕ) :
     ∑ r ∈ range (k + 2), (-1 : ℤ) ^ r * ((k + 1).choose r : ℤ) = 0 := by
   rw [sum_neg_one_pow_mul_choose_range_succ, Nat.choose_eq_zero_of_lt (Nat.lt_succ_self k)]; simp
+
 private lemma sum_neg_one_pow_mul_choose_tail (k t : ℕ) (ht : t ≤ k) :
     ∑ r ∈ (range (k + 2)).filter (fun r ↦ k + 1 ≤ t + r),
       (-1 : ℤ) ^ r * ((k + 1).choose r : ℤ) = -((-1 : ℤ) ^ (k - t) * (k.choose t : ℤ)) := by
@@ -57,6 +59,7 @@ private lemma sum_neg_one_pow_mul_choose_tail (k t : ℕ) (ht : t ≤ k) :
     show (range (k + 2)).filter (fun r ↦ ¬ k + 1 ≤ t + r) = range (k - t + 1) by
       ext r; simp only [mem_filter, mem_range]; omega,
     sum_neg_one_pow_mul_choose_range_succ, Nat.choose_symm ht] at hfull; linarith
+
 private lemma ncoeff_nonnegResidueProduct_range (j : ℕ) (X Y : VertexOperator R M) (m : ℤ)
     (v : M) :
     ((nonnegResidueProduct j X Y)[[m]]) v =
@@ -70,6 +73,7 @@ private lemma ncoeff_nonnegResidueProduct_range (j : ℕ) (X Y : VertexOperator 
   exact sum_congr rfl fun r hr ↦ by
     rw [Nat.choose_symm (Nat.lt_succ_iff.mp (mem_range.mp hr))]
     simp only [LinearMap.smul_apply, LinearMap.sub_apply, mul_apply_eq_comp]
+
 private lemma comm_ncoeff_natCast_apply {C A : VertexOperator R M} {N : ℕ}
     (hCA : C.IsLocalOfOrder A N) (p : ℕ) (u : ℤ) (w : M) :
     (C[[(p : ℤ)]]) ((A[[u]]) w) - (A[[u]]) ((C[[(p : ℤ)]]) w) =
@@ -95,6 +99,7 @@ private lemma comm_ncoeff_natCast_apply {C A : VertexOperator R M} {N : ℕ}
   rw [hlhs, hzero (fun i ↦ (C[[(p : ℤ) + 0 - i]]) ((A[[u + i]]) w)),
     hzero (fun i ↦ ((0 : ℤ).negOnePow : ℤ) • (A[[u + 0 - i]]) ((C[[(p : ℤ) + i]]) w))] at hb
   simpa using hb.symm
+
 private lemma localSystem_inner_succ (D B : VertexOperator R M) (k P Q : ℕ) (m : ℤ) (v : M)
     (hkP : k + 1 ≤ P) (hkQ : k + 1 ≤ Q) (hB : ∀ t : ℕ, P ≤ t → (B[[m + t]]) v = 0)
     (hD : ∀ t : ℕ, Q ≤ t → (D[[(t : ℤ)]]) v = 0) :
@@ -227,6 +232,7 @@ private lemma localSystem_inner_succ (D B : VertexOperator R M) (k P Q : ℕ) (m
         have htk : t ≤ k := Nat.lt_succ_iff.mp (mem_range.mp ht)
         rw [Nat.choose_symm htk, Nat.sub_sub_self htk]
   rw [h2', ← sum_sub_distrib]; exact sum_congr rfl fun _ _ ↦ by rw [smul_sub, smul_sub]
+
 /-- **Li's Local-System Commutator Identity**: over any commutative ring `R`, if `C` and `A` are
 mutually local vertex operators of order `N`, then for any vertex operator `B` and `j : ℕ`,
 `nonnegResidueProduct j C (normalOrder A B) = normalOrder A (nonnegResidueProduct j C B) +
@@ -412,12 +418,15 @@ variable {R V M N : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 /-- A vector `ρ : M` in a formal vertex module `W` is **vacuum-like** with respect to `ω : V` if
 the `0`-mode of `ω` annihilates `ρ`: `((W.field ω)[[0]]) ρ = 0`. -/
 def IsVacuumLike (W : FormalVertexModule A M) (ω : V) (ρ : M) : Prop := ((W.field ω)[[0]]) ρ = 0
+
 /-- Definitional unfolding of `VertexAlgebra.IsVacuumLike`. -/
 lemma isVacuumLike_def (W : FormalVertexModule A M) (ω : V) (ρ : M) :
     IsVacuumLike W ω ρ = (((W.field ω)[[0]]) ρ = 0) := by rfl
+
 /-- Characterization of `VertexAlgebra.IsVacuumLike`: `((W.field ω)[[0]]) ρ = 0`. -/
 @[simp, grind =] theorem isVacuumLike_iff {W : FormalVertexModule A M} {ω : V} {ρ : M} :
     IsVacuumLike W ω ρ ↔ ((W.field ω)[[0]]) ρ = 0 := Iff.rfl
+
 /-- The zero vector is vacuum-like for every `ω : V`. -/
 theorem isVacuumLike_zero (W : FormalVertexModule A M) (ω : V) : IsVacuumLike W ω 0 := by simp
 namespace IsVacuumLike
@@ -425,15 +434,19 @@ variable {W : FormalVertexModule A M} {W₂ : FormalVertexModule A N} {ω : V} {
 /-- Closure of `IsVacuumLike` under addition. -/
 theorem add (h₁ : IsVacuumLike W ω ρ₁) (h₂ : IsVacuumLike W ω ρ₂) :
     IsVacuumLike W ω (ρ₁ + ρ₂) := by rw [isVacuumLike_iff, map_add, h₁, h₂, add_zero]
+
 /-- Closure of `IsVacuumLike` under negation. -/
 theorem neg (h : IsVacuumLike W ω ρ) : IsVacuumLike W ω (-ρ) := by
   rw [isVacuumLike_iff, map_neg, h, neg_zero]
+
 /-- Closure of `IsVacuumLike` under subtraction. -/
 theorem sub (h₁ : IsVacuumLike W ω ρ₁) (h₂ : IsVacuumLike W ω ρ₂) :
     IsVacuumLike W ω (ρ₁ - ρ₂) := by rw [isVacuumLike_iff, map_sub, h₁, h₂, sub_zero]
+
 /-- Closure of `IsVacuumLike` under scalar multiplication. -/
 theorem smul (h : IsVacuumLike W ω ρ) (r : R) : IsVacuumLike W ω (r • ρ) := by
   rw [isVacuumLike_iff, map_smul, h, smul_zero]
+
 /-- Module homomorphisms preserve vacuum-like vectors. -/
 theorem map (h : IsVacuumLike W ω ρ) (f : FormalVertexModuleHom W W₂) :
     IsVacuumLike W₂ ω (f ρ) := by rw [isVacuumLike_iff, ← f.map_ncoeff, h, map_zero]
@@ -467,6 +480,7 @@ theorem ncoeff_apply_eq_zero_of_nonneg (hω : A.IsConformalVector ω c) (hρ : I
       rwa [smul_smul, ← map_mul, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)),
         map_one, one_smul, smul_zero] at hinv
   lift n to ℕ using hn; exact hdown K n (by omega)
+
 /-- **DLM Lemma 9.6 (part 2)**: over a $\mathbb{Q}$-algebra `R`, a vacuum-like vector `ρ` for a
 conformal vector `ω` induces a canonical module homomorphism `A.selfModule → W` sending
 `v ↦ ((W.field v)[[-1]]) ρ`. -/
@@ -481,21 +495,26 @@ def toHom (hω : A.IsConformalVector ω c) (hρ : IsVacuumLike W ω ρ) :
       PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule_field, W.field_ncoeff_apply]
     exact PaperLib.Algebra.Vertex.VertexOperator.ncoeff_neg_one_nthProduct_apply_of_nonneg
       (hρ.ncoeff_apply_eq_zero_of_nonneg hω a) (hρ.ncoeff_apply_eq_zero_of_nonneg hω b) n
+
 /-- Definitional formula for `IsVacuumLike.toHom`. -/
 lemma toHom_def (hω : A.IsConformalVector ω c) (hρ : IsVacuumLike W ω ρ) (v : V) :
     hρ.toHom hω v = ((W.field v)[[-1]]) ρ := by rfl
+
 /-- Evaluating `IsVacuumLike.toHom` on `v : V` yields `((W.field v)[[-1]]) ρ`. -/
 @[simp, grind =] theorem toHom_apply (hω : A.IsConformalVector ω c) (hρ : IsVacuumLike W ω ρ)
     (v : V) : hρ.toHom hω v = ((W.field v)[[-1]]) ρ := by rfl
+
 /-- `IsVacuumLike.toHom` maps the vacuum vector `A.vacuum` to `ρ`. -/
 theorem toHom_vacuum (hω : A.IsConformalVector ω c) (hρ : IsVacuumLike W ω ρ) :
     hρ.toHom hω A.vacuum = ρ := by simp [toHom_apply]
+
 /-- If `A.selfModule` is irreducible and `ρ ≠ 0`, then `hρ.toHom hω` is injective. -/
 theorem toHom_injective (hω : A.IsConformalVector ω c) (hρ : IsVacuumLike W ω ρ)
     (hIrr : (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule A).IsIrreducible)
     (hρ0 : ρ ≠ 0) : Function.Injective (hρ.toHom hω) :=
   (hρ.toHom hω).injective_of_isIrreducible hIrr fun h0 ↦
     hρ0 (by simpa [h0] using (hρ.toHom_vacuum hω).symm)
+
 /-- Any module homomorphism `ψ : W → A.selfModule` mapping `ρ ↦ A.vacuum` splits `hρ.toHom hω`
 on the left: `ψ.comp (hρ.toHom hω) = FormalVertexModuleHom.id A.selfModule`. -/
 theorem comp_toHom_eq_id (hω : A.IsConformalVector ω c) (hρ : IsVacuumLike W ω ρ)
@@ -513,28 +532,34 @@ variable {R V M N : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 /-- The smallest vertex submodule of `W` containing a subset `S ⊆ M`. -/
 def generatedSubmodule (W : FormalVertexModule A M) (S : Set M) : Submodule R M :=
   sInf {U : Submodule R M | W.IsSubmodule U ∧ S ⊆ (U : Set M)}
+
 /-- Definitional equation for `VertexAlgebra.generatedSubmodule`. -/
 lemma generatedSubmodule_def (W : FormalVertexModule A M) (S : Set M) :
     generatedSubmodule W S = sInf {U : Submodule R M | W.IsSubmodule U ∧ S ⊆ (U : Set M)} := by rfl
+
 /-- `generatedSubmodule W S` is a vertex submodule of `W`. -/
 theorem isSubmodule_generatedSubmodule (W : FormalVertexModule A M) (S : Set M) :
     W.IsSubmodule (generatedSubmodule W S) :=
   FormalVertexModule.isSubmodule_sInf fun _ hU ↦ hU.1
+
 /-- The generating set `S` is contained in `generatedSubmodule W S`. -/
 theorem subset_generatedSubmodule (W : FormalVertexModule A M) (S : Set M) :
     S ⊆ (generatedSubmodule W S : Set M) := fun _ hx ↦ by
   change _ ∈ generatedSubmodule W S; rw [generatedSubmodule_def, Submodule.mem_sInf]
   exact fun _ hU ↦ hU.2 hx
+
 /-- Universal property of `generatedSubmodule W S`: `generatedSubmodule W S ≤ U` iff `S ⊆ U` for
 any vertex submodule `U`. -/
 theorem generatedSubmodule_le_iff {W : FormalVertexModule A M} {S : Set M} {U : Submodule R M}
     (hU : W.IsSubmodule U) : generatedSubmodule W S ≤ U ↔ S ⊆ (U : Set M) :=
   ⟨fun hle ↦ (subset_generatedSubmodule W S).trans hle, fun hSU ↦ sInf_le ⟨hU, hSU⟩⟩
+
 /-- Monotonicity of `generatedSubmodule W` in the generating subset `S`. -/
 theorem generatedSubmodule_mono (W : FormalVertexModule A M) {S₁ S₂ : Set M} (h : S₁ ⊆ S₂) :
     generatedSubmodule W S₁ ≤ generatedSubmodule W S₂ :=
   (generatedSubmodule_le_iff (isSubmodule_generatedSubmodule W S₂)).mpr
     (h.trans (subset_generatedSubmodule W S₂))
+
 /-- Module homomorphisms map generated submodules onto the submodule generated by the image. -/
 theorem map_generatedSubmodule {W₁ : FormalVertexModule A M} {W₂ : FormalVertexModule A N}
     (f : FormalVertexModuleHom W₁ W₂) (S : Set M) :
@@ -545,6 +570,7 @@ theorem map_generatedSubmodule {W₁ : FormalVertexModule A M} {W₂ : FormalVer
     exact fun x hx ↦ subset_generatedSubmodule W₂ (f '' S) ⟨x, hx, rfl⟩
   · rw [generatedSubmodule_le_iff (f.isSubmodule_map (isSubmodule_generatedSubmodule W₁ S))]
     rintro _ ⟨x, hx, rfl⟩; exact Submodule.mem_map_of_mem (subset_generatedSubmodule W₁ S hx)
+
 /-- **Spanning characterization of generated submodules** (valid over any commutative ring `R`,
 hence in particular over any `ℚ`-algebra): `generatedSubmodule W S` equals the `R`-linear span of
 all single-mode vectors `((W.field v)[[n]]) s` with `v : V`, `n : ℤ`, `s ∈ S`. -/
@@ -622,6 +648,7 @@ structure IsNatGradable (W : FormalVertexModule A M) (weight : ℤ → Submodule
   ncoeff_mem : ∀ {k : ℤ} {a : V}, a ∈ weight k → ∀ {n : ℕ} {u : M}, u ∈ grad n → ∀ m : ℤ,
     (k + (n : ℤ) - m - 1 < 0 → ((W.field a)[[m]]) u = 0) ∧
     (∀ r : ℕ, (r : ℤ) = k + (n : ℤ) - m - 1 → ((W.field a)[[m]]) u ∈ grad r)
+
 /-- Explicit characterization of `VertexAlgebra.IsNatGradable`. -/
 theorem isNatGradable_iff {W : FormalVertexModule A M} {weight : ℤ → Submodule K V}
     {grad : ℕ → Submodule K M} :
@@ -638,13 +665,16 @@ namespace Submodule
 /-- A submodule `U ≤ M` is **graded** with respect to `grad` if `U ≤ ⨆ n, U ⊓ grad n`. -/
 def IsGradedSubmodule (grad : ℕ → Submodule K M) (U : Submodule K M) : Prop :=
   U ≤ ⨆ n : ℕ, U ⊓ grad n
+
 /-- Definitional unfolding of `Submodule.IsGradedSubmodule`. -/
 lemma isGradedSubmodule_def (grad : ℕ → Submodule K M) (U : Submodule K M) :
     IsGradedSubmodule grad U = (U ≤ ⨆ n : ℕ, U ⊓ grad n) := by rfl
+
 /-- Characterization of `Submodule.IsGradedSubmodule`: `U = ⨆ n, U ⊓ grad n`. -/
 theorem isGradedSubmodule_iff_eq_iSup {grad : ℕ → Submodule K M} {U : Submodule K M} :
     IsGradedSubmodule grad U ↔ U = ⨆ n : ℕ, U ⊓ grad n :=
   ⟨fun h ↦ le_antisymm h (iSup_le fun _ ↦ inf_le_left), fun h ↦ h.le⟩
+
 /-- Equivalence of `Submodule.IsGradedSubmodule` with componentwise closure under
 `DirectSum.decomposeLinearEquiv grad`. -/
 theorem isGradedSubmodule_iff_decomposeLinearEquiv {grad : ℕ → Submodule K M}
@@ -669,6 +699,7 @@ theorem isGradedSubmodule_iff_decomposeLinearEquiv {grad : ℕ → Submodule K M
     rw [hsum]
     exact Submodule.sum_mem _ fun i _ ↦
       Submodule.mem_iSup_of_mem i ⟨hcomp x hx i, (DirectSum.decomposeLinearEquiv grad x i).2⟩
+
 /-- Equivalence of `Submodule.IsGradedSubmodule` with
 `DirectSum.IsInternal (fun n ↦ (U ⊓ grad n).comap U.subtype)` when `DirectSum.IsInternal grad`. -/
 theorem isGradedSubmodule_iff_isInternal {grad : ℕ → Submodule K M}
@@ -694,9 +725,11 @@ theorem isGradedSubmodule_iff_isInternal {grad : ℕ → Submodule K M}
     have hle : (⨆ n : ℕ, (U ⊓ grad n).comap U.subtype).map U.subtype ≤ ⨆ n : ℕ, U ⊓ grad n := by
       rw [Submodule.map_iSup]; exact iSup_mono fun n ↦ Submodule.map_comap_le U.subtype (U ⊓ grad n)
     exact hle ⟨⟨x, hx⟩, hxtop, rfl⟩
+
 /-- `⊥` is a graded submodule for any `ℕ`-grading. -/
 @[simp] theorem isGradedSubmodule_bot (grad : ℕ → Submodule K M) :
     IsGradedSubmodule grad (⊥ : Submodule K M) := bot_le
+
 /-- `⊤` is a graded submodule whenever `DirectSum.IsInternal grad` holds. -/
 theorem isGradedSubmodule_top {grad : ℕ → Submodule K M} (hgrad : DirectSum.IsInternal grad) :
     IsGradedSubmodule grad (⊤ : Submodule K M) := by
@@ -720,6 +753,7 @@ theorem submodule (hW : IsNatGradable W weight grad) {U : Submodule K M}
   obtain ⟨hneg, hpos⟩ := hW.ncoeff_mem ha hu.2 m
   exact ⟨fun hlt ↦ Subtype.ext (by simpa using hneg hlt),
     fun r hr ↦ ⟨by simpa using hUsub.ncoeff_mem a u.2 m, by simpa using hpos r hr⟩⟩
+
 /-- Induced `ℕ`-grading on `hUsub.quotient` modulo a graded vertex submodule `U`. -/
 theorem quotient (hW : IsNatGradable W weight grad) {U : Submodule K M}
     (hUsub : W.IsSubmodule U) (hUgr : Submodule.IsGradedSubmodule grad U) :
@@ -755,6 +789,7 @@ theorem quotient (hW : IsNatGradable W weight grad) {U : Submodule K M}
       rw [hUsub.ncoeff_quotient_field_mk, hneg hlt, Submodule.Quotient.mk_zero]
     · change ((hUsub.quotient.field a)[[m]]) (Submodule.Quotient.mk u) ∈ (grad r).map U.mkQ
       rw [hUsub.ncoeff_quotient_field_mk]; exact Submodule.mem_map_of_mem (hpos r hr)
+
 /-- Shifting an `ℕ`-grading upward by `d : ℕ` (`n ↦ if d ≤ n then grad (n - d) else ⊥`) preserves
 `IsNatGradable`. -/
 theorem shift (hW : IsNatGradable W weight grad) (d : ℕ) :
@@ -784,6 +819,7 @@ theorem shift (hW : IsNatGradable W weight grad) (d : ℕ) :
       · rw [hneg (by omega)]; exact Submodule.zero_mem _
     · simp only [hdn, ↓reduceIte, Submodule.mem_bot] at hu; subst hu
       exact ⟨fun _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- Shifting an `ℕ`-grading downward by `d : ℕ` when `grad n = ⊥` for all `n < d` preserves
 `IsNatGradable`. -/
 theorem shiftDown (hW : IsNatGradable W weight grad) (d : ℕ)
@@ -807,6 +843,7 @@ theorem shiftDown (hW : IsNatGradable W weight grad) (d : ℕ)
     · exact hneg hneg'
     · set r := (k + ((n + d : ℕ) : ℤ) - m - 1).toNat
       have hmem := hpos r (by omega); rwa [hbot r (by omega), Submodule.mem_bot] at hmem
+
 /-- If `S ⊆ M` consists of homogeneous elements and `V = ⨁ k, weight k`, then
 `generatedSubmodule W S` is a graded submodule of `W`. -/
 theorem isGradedSubmodule_generatedSubmodule (hW : IsNatGradable W weight grad)
@@ -824,6 +861,7 @@ theorem isGradedSubmodule_generatedSubmodule (hW : IsNatGradable W weight grad)
   · rw [hneg hlt]; exact Submodule.zero_mem _
   · set r := (k + (n : ℤ) - m - 1).toNat
     exact Submodule.mem_iSup_of_mem r ⟨Submodule.subset_span ⟨a, m, s, hs, rfl⟩, hpos r (by omega)⟩
+
 /-- The kernel of a degree-preserving module homomorphism between `ℕ`-gradable modules is a graded
 submodule. -/
 theorem isGradedSubmodule_ker (hW : IsNatGradable W weight grad)
@@ -854,6 +892,7 @@ theorem isGradedSubmodule_ker (hW : IsNatGradable W weight grad)
         simp [map_add, congrArg Subtype.val hz₁, congrArg Subtype.val hz₂]) y
   have h0 := congrArg Subtype.val (hmap_dec x)
   rw [hx, map_zero, DirectSum.zero_apply, Submodule.coe_zero] at h0; exact h0.symm
+
 /-- In characteristic zero, if a linear operator `T` acts on each graded piece `grad n` as scalar
 multiplication by `c₀ + n`, then every `T`-invariant submodule `U` is a graded submodule. -/
 theorem isGradedSubmodule_of_eigenspace [CharZero K] (hW : IsNatGradable W weight grad)
@@ -933,6 +972,7 @@ def IsDirectSumOfCopies.{u, v, uK, uV} {K : Type uK} {V : Type uV} {M : Type u} 
     (W₀ : FormalVertexModule A N) : Prop :=
   ∃ (ι : Type u) (_ : DecidableEq ι) (U : ι → Submodule K M) (hU : ∀ i, W.IsSubmodule (U i)),
     DirectSum.IsInternal U ∧ ∀ i, Nonempty (FormalVertexModuleEquiv (hU i).submodule W₀)
+
 /-- Definitional unfolding of `VertexAlgebra.IsDirectSumOfCopies`. -/
 lemma isDirectSumOfCopies_def.{u, v, uK, uV} {K : Type uK} {V : Type uV} {M : Type u} {N : Type v}
     [Field K] [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V} [AddCommGroup M]
@@ -941,6 +981,7 @@ lemma isDirectSumOfCopies_def.{u, v, uK, uV} {K : Type uK} {V : Type uV} {M : Ty
       ∃ (ι : Type u) (_ : DecidableEq ι) (U : ι → Submodule K M) (hU : ∀ i, W.IsSubmodule (U i)),
         DirectSum.IsInternal U ∧ ∀ i, Nonempty (FormalVertexModuleEquiv (hU i).submodule W₀) := by
   rfl
+
 /-- Characterization of `VertexAlgebra.IsDirectSumOfCopies`. -/
 @[simp, grind =] theorem isDirectSumOfCopies_iff.{u, v, uK, uV} {K : Type uK} {V : Type uV}
     {M : Type u} {N : Type v} [Field K] [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V}
@@ -949,6 +990,7 @@ lemma isDirectSumOfCopies_def.{u, v, uK, uV} {K : Type uK} {V : Type uV} {M : Ty
       ∃ (ι : Type u) (_ : DecidableEq ι) (U : ι → Submodule K M) (hU : ∀ i, W.IsSubmodule (U i)),
         DirectSum.IsInternal U ∧ ∀ i, Nonempty (FormalVertexModuleEquiv (hU i).submodule W₀) :=
   Iff.rfl
+
 /-- A module `W` over `A` is **completely reducible** (semisimple) if `M` decomposes internally as
 a direct sum of irreducible vertex submodules. -/
 def IsCompletelyReducible.{u, uK, uV} {K : Type uK} {V : Type uV} {M : Type u} [Field K]
@@ -956,18 +998,21 @@ def IsCompletelyReducible.{u, uK, uV} {K : Type uK} {V : Type uV} {M : Type u} [
     (W : FormalVertexModule A M) : Prop :=
   ∃ (ι : Type u) (_ : DecidableEq ι) (U : ι → Submodule K M) (hU : ∀ i, W.IsSubmodule (U i)),
     DirectSum.IsInternal U ∧ ∀ i, (hU i).submodule.IsIrreducible
+
 /-- Definitional unfolding of `VertexAlgebra.IsCompletelyReducible`. -/
 lemma isCompletelyReducible_def.{u, uK, uV} {K : Type uK} {V : Type uV} {M : Type u} [Field K]
     [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V} [AddCommGroup M] [Module K M]
     (W : FormalVertexModule A M) : IsCompletelyReducible W =
       ∃ (ι : Type u) (_ : DecidableEq ι) (U : ι → Submodule K M) (hU : ∀ i, W.IsSubmodule (U i)),
         DirectSum.IsInternal U ∧ ∀ i, (hU i).submodule.IsIrreducible := by rfl
+
 /-- Characterization of `VertexAlgebra.IsCompletelyReducible`. -/
 @[simp, grind =] theorem isCompletelyReducible_iff.{u, uK, uV} {K : Type uK} {V : Type uV}
     {M : Type u} [Field K] [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V}
     [AddCommGroup M] [Module K M] {W : FormalVertexModule A M} : IsCompletelyReducible W ↔
       ∃ (ι : Type u) (_ : DecidableEq ι) (U : ι → Submodule K M) (hU : ∀ i, W.IsSubmodule (U i)),
         DirectSum.IsInternal U ∧ ∀ i, (hU i).submodule.IsIrreducible := Iff.rfl
+
 /-- Every irreducible vertex module is completely reducible. -/
 theorem isCompletelyReducible_of_isIrreducible.{u, uK, uV} {K : Type uK} {V : Type uV}
     {M : Type u} [Field K] [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V}
@@ -986,20 +1031,24 @@ section CftHolomorphicRational
 def IsCftType {K V : Type*} [Field K] [AddCommGroup V] [Module K V] (A : FormalVertexAxioms K V)
     (weight : ℤ → Submodule K V) : Prop :=
   A.vacuum ≠ 0 ∧ (∀ n : ℤ, n < 0 → weight n = ⊥) ∧ weight 0 = Submodule.span K {A.vacuum}
+
 /-- Definitional unfolding of `VertexAlgebra.IsCftType`. -/
 lemma isCftType_def {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (weight : ℤ → Submodule K V) : IsCftType A weight =
       (A.vacuum ≠ 0 ∧ (∀ n : ℤ, n < 0 → weight n = ⊥) ∧
         weight 0 = Submodule.span K {A.vacuum}) := by rfl
+
 /-- Characterization of `VertexAlgebra.IsCftType`. -/
 @[simp, grind =] theorem isCftType_iff {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {A : FormalVertexAxioms K V} {weight : ℤ → Submodule K V} : IsCftType A weight ↔
       A.vacuum ≠ 0 ∧ (∀ n : ℤ, n < 0 → weight n = ⊥) ∧
         weight 0 = Submodule.span K {A.vacuum} := Iff.rfl
+
 /-- Every CFT-type formal vertex algebra has a nontrivial underlying vector space. -/
 theorem IsCftType.nontrivial {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {A : FormalVertexAxioms K V} {weight : ℤ → Submodule K V} (h : IsCftType A weight) :
     Nontrivial V := ⟨⟨A.vacuum, 0, h.1⟩⟩
+
 /-- Every grading-restricted CFT-type formal vertex algebra over a characteristic-zero field has an
 `ℕ`-gradable adjoint module `A.selfModule` with grading `n ↦ weight (n : ℤ)`. -/
 theorem IsCftType.selfModule_isNatGradable {K V : Type*} [Field K] [CharZero K]
@@ -1029,6 +1078,7 @@ theorem IsCftType.selfModule_isNatGradable {K V : Type*} [Field K] [CharZero K]
           weight (k + (n : ℤ) - m - 1) := by
       simpa using hgr.ncoeff_mem m ha hu
     refine ⟨fun hlt ↦ ?_, fun r hr ↦ hr ▸ hmem⟩; rwa [hcft.2.1 _ hlt, Submodule.mem_bot] at hmem
+
 /-- A formal vertex algebra `A` over a characteristic-zero field `K` (carrier `V : Type u`) with
 `ℤ`-grading `weight` is **holomorphic** if `A.selfModule` is irreducible and every `ℕ`-gradable
 irreducible `A`-module in `Type u` is isomorphic to `A.selfModule`. -/
@@ -1039,6 +1089,7 @@ def IsHolomorphic.{u, uK} {K : Type uK} {V : Type u} [Field K] [CharZero K] [Add
       (grad : ℕ → Submodule K M), IsNatGradable W weight grad → W.IsIrreducible →
         Nonempty (FormalVertexModuleEquiv W
           (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule A))
+
 /-- Definitional unfolding of `VertexAlgebra.IsHolomorphic`. -/
 lemma isHolomorphic_def.{u, uK} {K : Type uK} {V : Type u} [Field K] [CharZero K] [AddCommGroup V]
     [Module K V] (A : FormalVertexAxioms K V) (weight : ℤ → Submodule K V) :
@@ -1048,6 +1099,7 @@ lemma isHolomorphic_def.{u, uK} {K : Type uK} {V : Type u} [Field K] [CharZero K
           (grad : ℕ → Submodule K M), IsNatGradable W weight grad → W.IsIrreducible →
             Nonempty (FormalVertexModuleEquiv W
               (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule A))) := by rfl
+
 /-- Characterization of `VertexAlgebra.IsHolomorphic`. -/
 @[simp, grind =] theorem isHolomorphic_iff.{u, uK} {K : Type uK} {V : Type u} [Field K] [CharZero K]
     [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V} {weight : ℤ → Submodule K V} :
@@ -1057,32 +1109,38 @@ lemma isHolomorphic_def.{u, uK} {K : Type uK} {V : Type u} [Field K] [CharZero K
           (grad : ℕ → Submodule K M), IsNatGradable W weight grad → W.IsIrreducible →
             Nonempty (FormalVertexModuleEquiv W
               (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule A)) := Iff.rfl
+
 /-- A formal vertex algebra `A` with `ℤ`-grading `weight` is **rational in universe `v`** if every
 `ℕ`-gradable `A`-module on a carrier `M : Type v` is completely reducible. -/
 def IsRationalIn.{v, uK, uV} {K : Type uK} {V : Type uV} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (weight : ℤ → Submodule K V) : Prop :=
   ∀ (M : Type v) [AddCommGroup M] [Module K M] (W : FormalVertexModule A M)
     (grad : ℕ → Submodule K M), IsNatGradable W weight grad → IsCompletelyReducible W
+
 /-- Definitional unfolding of `VertexAlgebra.IsRationalIn`. -/
 lemma isRationalIn_def.{v, uK, uV} {K : Type uK} {V : Type uV} [Field K] [AddCommGroup V]
     [Module K V] (A : FormalVertexAxioms K V) (weight : ℤ → Submodule K V) :
     IsRationalIn.{v} A weight = ∀ (M : Type v) [AddCommGroup M] [Module K M]
       (W : FormalVertexModule A M) (grad : ℕ → Submodule K M),
       IsNatGradable W weight grad → IsCompletelyReducible W := by rfl
+
 /-- Characterization of `VertexAlgebra.IsRationalIn`. -/
 @[simp, grind =] theorem isRationalIn_iff.{v, uK, uV} {K : Type uK} {V : Type uV} [Field K]
     [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V} {weight : ℤ → Submodule K V} :
     IsRationalIn.{v} A weight ↔ ∀ (M : Type v) [AddCommGroup M] [Module K M]
       (W : FormalVertexModule A M) (grad : ℕ → Submodule K M),
       IsNatGradable W weight grad → IsCompletelyReducible W := Iff.rfl
+
 /-- A formal vertex algebra `A` (carrier `V : Type u`) with `ℤ`-grading `weight` is **rational** if
 every `ℕ`-gradable `A`-module in `Type u` is completely reducible (`IsRationalIn.{u}`). -/
 def IsRational.{u, uK} {K : Type uK} {V : Type u} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (weight : ℤ → Submodule K V) : Prop := IsRationalIn.{u} A weight
+
 /-- Definitional unfolding of `VertexAlgebra.IsRational`. -/
 lemma isRational_def.{u, uK} {K : Type uK} {V : Type u} [Field K] [AddCommGroup V] [Module K V]
     (A : FormalVertexAxioms K V) (weight : ℤ → Submodule K V) :
     IsRational A weight = IsRationalIn.{u} A weight := by rfl
+
 /-- Characterization of `VertexAlgebra.IsRational`. -/
 @[simp, grind =] theorem isRational_iff.{u, uK} {K : Type uK} {V : Type u} [Field K]
     [AddCommGroup V] [Module K V] {A : FormalVertexAxioms K V} {weight : ℤ → Submodule K V} :
@@ -1103,6 +1161,7 @@ theorem isDirectSumOfCopies_of_isHolomorphic_of_isCompletelyReducible.{u, uK}
   exact ⟨ι, hdec, U, hU, hInt, fun i ↦
     hHol.2 (U i) (hU i).submodule (fun n ↦ (U i ⊓ grad n).comap (U i).subtype)
       (hW.submodule (hU i) (hgr (U i) (hU i))) (hIrr i)⟩
+
 /-- Over a holomorphic vertex algebra `A`, any completely reducible `ℕ`-gradable module `W` whose
 grading `grad n` consists of `(c₀ + n)`-eigenvectors of `(W.field ω)[[1]]` decomposes as a direct
 sum of copies of `A.selfModule`. -/
@@ -1126,11 +1185,13 @@ private lemma ncoeff_module_zero_derivation_complex {M : Type*} [AddCommGroup M]
   have ha : a = a • (0 : Derivation ℂ ℂ ℂ).formalVertexAxioms.vacuum := by simp
   rw [ha, map_smul, map_smul, Pi.smul_apply, LinearMap.smul_apply, W.ncoeff_field_vacuum]
   split_ifs <;> simp
+
 private lemma isSubmodule_of_zero_derivation_complex {M : Type*} [AddCommGroup M] [Module ℂ M]
     (W : FormalVertexModule (0 : Derivation ℂ ℂ ℂ).formalVertexAxioms M) (U : Submodule ℂ M) :
     W.IsSubmodule U := by
   rw [FormalVertexModule.isSubmodule_iff]; intro a u hu n
   rw [ncoeff_module_zero_derivation_complex]; split_ifs <;> simp [U.smul_mem a hu]
+
 /-- **Positive witness (CFT-type)**: `(ℂ, 0)` with weight concentrated in degree `0` is of CFT
 type. -/
 theorem isCftType_zero_derivation_complex : IsCftType ((0 : Derivation ℂ ℂ ℂ).formalVertexAxioms)
@@ -1138,6 +1199,7 @@ theorem isCftType_zero_derivation_complex : IsCftType ((0 : Derivation ℂ ℂ �
   refine ⟨by simp, fun n hn ↦ by simp [hn.ne], ?_⟩
   simp only [↓reduceIte, Derivation.formalVertexAxioms_vacuum]
   exact (eq_top_iff.mpr fun c _ ↦ Submodule.mem_span_singleton.mpr ⟨c, by simp⟩).symm
+
 /-- **Positive witness (holomorphic)**: `(ℂ, 0)` with weight concentrated in degree `0` is
 holomorphic. -/
 theorem isHolomorphic_zero_derivation_complex :
@@ -1164,6 +1226,7 @@ theorem isHolomorphic_zero_derivation_complex :
       FormalVertexModuleEquiv
         (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule
           (0 : Derivation ℂ ℂ ℂ).formalVertexAxioms) W).symm⟩
+
 /-- **Positive witness (rational in any universe `v`)**: `(ℂ, 0)` with weight concentrated in
 degree `0` is rational in every universe `v`. -/
 theorem isRationalIn_zero_derivation_complex.{v} :
@@ -1190,9 +1253,11 @@ theorem isRationalIn_zero_derivation_complex.{v} :
     exact eq_top_iff.mpr fun y _ ↦ by
       obtain ⟨d, hd⟩ := Submodule.mem_span_singleton.mp y.2
       convert S.smul_mem d hbi using 1; exact Subtype.ext hd.symm
+
 /-- **Positive witness (rational)**: `(ℂ, 0)` with weight concentrated in degree `0` is rational. -/
 theorem isRational_zero_derivation_complex : IsRational ((0 : Derivation ℂ ℂ ℂ).formalVertexAxioms)
     (fun n : ℤ ↦ if n = 0 then (⊤ : Submodule ℂ ℂ) else ⊥) := isRationalIn_zero_derivation_complex
+
 private lemma isSubmodule_ideal_poly_complex (I : Ideal (Polynomial ℂ)) :
     (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule
       (0 : Derivation ℂ (Polynomial ℂ) (Polynomial ℂ)).formalVertexAxioms).IsSubmodule
@@ -1205,6 +1270,7 @@ private lemma isSubmodule_ideal_poly_complex (I : Ideal (Polynomial ℂ)) :
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = -(k : ℤ) - 1 := ⟨(-n - 1).toNat, by omega⟩
     rw [Derivation.ncoeff_formalVertexAxioms_field_neg, LinearMap.mulLeft_apply]
     exact Ideal.mul_mem_left _ _ hp
+
 /-- **Positive witness (CFT-type on `ℂ[X]`)**: `(ℂ[X], 0)` with `eulerWeightComplex` is CFT-type. -/
 theorem isCftType_euler_polynomial_complex :
     IsCftType ((0 : Derivation ℂ (Polynomial ℂ) (Polynomial ℂ)).formalVertexAxioms)
@@ -1212,6 +1278,7 @@ theorem isCftType_euler_polynomial_complex :
   refine ⟨by simp, fun n hn ↦ TauCeti.FormalVertexAxioms.eulerWeightComplex_of_neg hn, ?_⟩
   rw [show (0 : ℤ) = ((0 : ℕ) : ℤ) from rfl, TauCeti.FormalVertexAxioms.eulerWeightComplex_natCast,
     pow_zero, Derivation.formalVertexAxioms_vacuum]
+
 /-- **Negative witness (non-holomorphic CFT-type VOA)**: `(ℂ[X], 0)` with `eulerWeightComplex` is
 not holomorphic because `(X)` is a proper nonzero submodule of its adjoint module. -/
 theorem not_isHolomorphic_euler_polynomial_complex :
@@ -1225,6 +1292,7 @@ theorem not_isHolomorphic_euler_polynomial_complex :
   · have h1 : (1 : Polynomial ℂ) ∈ I.restrictScalars ℂ := by rw [htop]; trivial
     obtain ⟨q, hq⟩ := Ideal.mem_span_singleton.mp (by exact h1)
     have hev := congrArg (Polynomial.eval 0) hq; simp at hev
+
 /-- **Negative witness (non-rational CFT-type VOA)**: `(ℂ[X], 0)` with `eulerWeightComplex` is not
 rational because its `ℕ`-gradable adjoint module contains no irreducible submodule. -/
 theorem not_isRational_euler_polynomial_complex :
@@ -1272,6 +1340,7 @@ theorem isVacuumLike_zero_derivation_complex :
       (1 : ℂ) ≠ 0 := by
   rw [FormalVertexAxioms.isConformalVector_iff]
   refine ⟨⟨by simp, by simp, by simp, by simp, fun j _ ↦ by simp⟩, by simp, one_ne_zero⟩
+
 /-- Any state `v` with `A.translation v ≠ 0` is not vacuum-like with respect to a conformal vector
 `ω` in `A.selfModule`. -/
 theorem not_isVacuumLike_of_translation_ne_zero {K V : Type*} [Field K] [CharZero K]
@@ -1280,6 +1349,7 @@ theorem not_isVacuumLike_of_translation_ne_zero {K V : Type*} [Field K] [CharZer
     ¬ IsVacuumLike (PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule A) ω v := fun hvac ↦
   hv (by simpa [IsVacuumLike, PaperLib.Algebra.Vertex.FormalVertexAxioms.selfModule_field,
     hω.ncoeff_zero_eq_translation] using hvac)
+
 private lemma exists_not_isVacuumLike_of_two_mode {K V : Type*} [Field K] [CharZero K]
     [AddCommGroup V] [Module K V] (A : FormalVertexAxioms K V) (ω v : V) (c : K)
     (hω : A.IsConformalVector ω c) (hv2 : ((A.field v)[[2]]) v = 0)

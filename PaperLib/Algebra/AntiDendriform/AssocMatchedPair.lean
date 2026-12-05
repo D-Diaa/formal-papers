@@ -454,24 +454,37 @@ variable {l₁ r₁ : A₁ →ₗ[R] Module.End R A₂}
   {l₂ r₂ : A₂ →ₗ[R] Module.End R A₁}
 
 instance : Zero (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨⟨0⟩⟩
+
 instance : Inhabited (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨0⟩
+
 instance : Add (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance : Neg (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance : Sub (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 instance : SMul ℕ (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance : SMul ℤ (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨fun z u ↦ ⟨z • u.val⟩⟩
+
 instance : SMul R (AssocBicrossed l₁ r₁ l₂ r₂) := ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : AssocBicrossed l₁ r₁ l₂ r₂).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (u v : AssocBicrossed l₁ r₁ l₂ r₂) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem neg_val (u : AssocBicrossed l₁ r₁ l₂ r₂) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem sub_val (u v : AssocBicrossed l₁ r₁ l₂ r₂) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp] theorem nsmul_val (n : ℕ) (u : AssocBicrossed l₁ r₁ l₂ r₂) :
     (n • u).val = n • u.val := rfl
+
 @[simp] theorem zsmul_val (z : ℤ) (u : AssocBicrossed l₁ r₁ l₂ r₂) :
     (z • u).val = z • u.val := rfl
+
 @[simp, grind =] theorem smul_val (c : R) (u : AssocBicrossed l₁ r₁ l₂ r₂) :
     (c • u).val = c • u.val := rfl
 
@@ -510,6 +523,7 @@ def toProdEquiv : AssocBicrossed l₁ r₁ l₂ r₂ ≃ₗ[R] A₁ × A₂ wher
 
 @[simp, grind =] theorem toProdEquiv_apply (u : AssocBicrossed l₁ r₁ l₂ r₂) :
     toProdEquiv l₁ r₁ l₂ r₂ u = u.val := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_apply (u : A₁ × A₂) :
     ((toProdEquiv l₁ r₁ l₂ r₂).symm u).val = u := rfl
 

@@ -50,20 +50,26 @@ def zeroExtension (G : SimpleGraph V) (N : Set V) : SimpleGraph (Option V) where
       | some u, none => u ∈ N | none, none => False
   symm := ⟨fun x y h ↦ by cases x <;> cases y <;> first | exact h | exact h.symm⟩
   loopless := ⟨fun x ↦ by cases x <;> simp⟩
+
 theorem zeroExtension_def (G : SimpleGraph V) (N : Set V) (x y : Option V) :
     (G.zeroExtension N).Adj x y = match x, y with
       | some u, some v => G.Adj u v | none, some v => v ∈ N
       | some u, none => u ∈ N | none, none => False := rfl
+
 @[grind =] theorem zeroExtension_adj (G : SimpleGraph V) (N : Set V) (x y : Option V) :
     (G.zeroExtension N).Adj x y ↔ match x, y with
       | some u, some v => G.Adj u v | none, some v => v ∈ N
       | some u, none => u ∈ N | none, none => False := Iff.rfl
+
 @[simp, grind =] theorem zeroExtension_adj_some_some (G : SimpleGraph V) (N : Set V) (u v : V) :
     (G.zeroExtension N).Adj (some u) (some v) ↔ G.Adj u v := Iff.rfl
+
 @[simp, grind =] theorem zeroExtension_adj_none_some (G : SimpleGraph V) (N : Set V) (v : V) :
     (G.zeroExtension N).Adj none (some v) ↔ v ∈ N := Iff.rfl
+
 @[simp, grind =] theorem zeroExtension_adj_some_none (G : SimpleGraph V) (N : Set V) (u : V) :
     (G.zeroExtension N).Adj (some u) none ↔ u ∈ N := Iff.rfl
+
 @[grind =] theorem zeroExtension_adj_none_none (G : SimpleGraph V) (N : Set V) :
     (G.zeroExtension N).Adj none none ↔ False := Iff.rfl
 
@@ -78,22 +84,28 @@ def oneExtension (G : SimpleGraph V) (u v : V) (N : Set V) : SimpleGraph (Option
     cases x <;> cases y <;>
       first | exact h | exact ⟨h.1.symm, fun e ↦ h.2 (Sym2.eq_swap.trans e)⟩⟩
   loopless := ⟨fun x ↦ by cases x <;> simp⟩
+
 theorem oneExtension_def (G : SimpleGraph V) (u v : V) (N : Set V) (x y : Option V) :
     (G.oneExtension u v N).Adj x y = match x, y with
       | some a, some b => G.Adj a b ∧ s(a, b) ≠ s(u, v)
       | none, some w => w = u ∨ w = v ∨ w ∈ N
       | some w, none => w = u ∨ w = v ∨ w ∈ N | none, none => False := rfl
+
 @[grind =] theorem oneExtension_adj (G : SimpleGraph V) (u v : V) (N : Set V) (x y : Option V) :
     (G.oneExtension u v N).Adj x y ↔ match x, y with
       | some a, some b => G.Adj a b ∧ s(a, b) ≠ s(u, v)
       | none, some w => w = u ∨ w = v ∨ w ∈ N
       | some w, none => w = u ∨ w = v ∨ w ∈ N | none, none => False := Iff.rfl
+
 @[simp, grind =] theorem oneExtension_adj_some_some (G : SimpleGraph V) (u v a b : V) (N : Set V) :
     (G.oneExtension u v N).Adj (some a) (some b) ↔ G.Adj a b ∧ s(a, b) ≠ s(u, v) := Iff.rfl
+
 @[simp, grind =] theorem oneExtension_adj_none_some (G : SimpleGraph V) (u v w : V) (N : Set V) :
     (G.oneExtension u v N).Adj none (some w) ↔ w = u ∨ w = v ∨ w ∈ N := Iff.rfl
+
 @[simp, grind =] theorem oneExtension_adj_some_none (G : SimpleGraph V) (u v w : V) (N : Set V) :
     (G.oneExtension u v N).Adj (some w) none ↔ w = u ∨ w = v ∨ w ∈ N := Iff.rfl
+
 @[grind =] theorem oneExtension_adj_none_none (G : SimpleGraph V) (u v : V) (N : Set V) :
     (G.oneExtension u v N).Adj none none ↔ False := Iff.rfl
 end GeneralHennebergDefs
@@ -162,9 +174,11 @@ variable {V W : Type*}
 for some $d$-element `N : Finset V`. -/
 def IsZeroExtensionStep (d : ℕ) (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∃ N : Finset V, N.card = d ∧ Nonempty (G.zeroExtension (N : Set V) ≃g H)
+
 theorem isZeroExtensionStep_def (d : ℕ) (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsZeroExtensionStep d H =
       (∃ N : Finset V, N.card = d ∧ Nonempty (G.zeroExtension (N : Set V) ≃g H)) := rfl
+
 @[grind =] theorem isZeroExtensionStep_iff {d : ℕ} {G : SimpleGraph V} {H : SimpleGraph W} :
     G.IsZeroExtensionStep d H ↔
       ∃ N : Finset V, N.card = d ∧ Nonempty (G.zeroExtension (N : Set V) ≃g H) := Iff.rfl
@@ -179,10 +193,12 @@ for some `G.Adj u v` and `N : Finset V` with `u, v ∉ N` and `N.card + 1 = d`. 
 def IsOneExtensionStep (d : ℕ) (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∃ (u v : V) (N : Finset V), G.Adj u v ∧ u ∉ N ∧ v ∉ N ∧ N.card + 1 = d ∧
     Nonempty (G.oneExtension u v (N : Set V) ≃g H)
+
 theorem isOneExtensionStep_def (d : ℕ) (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsOneExtensionStep d H =
       (∃ (u v : V) (N : Finset V), G.Adj u v ∧ u ∉ N ∧ v ∉ N ∧ N.card + 1 = d ∧
         Nonempty (G.oneExtension u v (N : Set V) ≃g H)) := rfl
+
 @[grind =] theorem isOneExtensionStep_iff {d : ℕ} {G : SimpleGraph V} {H : SimpleGraph W} :
     G.IsOneExtensionStep d H ↔
       ∃ (u v : V) (N : Finset V), G.Adj u v ∧ u ∉ N ∧ v ∉ N ∧ N.card + 1 = d ∧
@@ -198,8 +214,10 @@ theorem isOneExtensionStep_oneExtension {d : ℕ} (G : SimpleGraph V) {u v : V} 
 /-- `H` is a $d$-dimensional Henneberg step of `G` if it is a $0$- or $1$-extension step. -/
 def IsHennebergStep (d : ℕ) (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   G.IsZeroExtensionStep d H ∨ G.IsOneExtensionStep d H
+
 theorem isHennebergStep_def (d : ℕ) (G : SimpleGraph V) (H : SimpleGraph W) :
     G.IsHennebergStep d H = (G.IsZeroExtensionStep d H ∨ G.IsOneExtensionStep d H) := rfl
+
 @[simp, grind =] theorem isHennebergStep_iff {d : ℕ} {G : SimpleGraph V} {H : SimpleGraph W} :
     G.IsHennebergStep d H ↔ G.IsZeroExtensionStep d H ∨ G.IsOneExtensionStep d H := Iff.rfl
 
@@ -305,10 +323,13 @@ variable {V E : Type*} [AddCommMonoid E] [Module ℝ E]
 and retaining `p` on `some`. -/
 noncomputable def midpointConfig (u v : V) (p : V → E) : Option V → E :=
   Option.elim' ((1 / 2 : ℝ) • (p u + p v)) p
+
 theorem midpointConfig_def (u v : V) (p : V → E) :
     midpointConfig u v p = Option.elim' ((1 / 2 : ℝ) • (p u + p v)) p := rfl
+
 @[simp, grind =] theorem midpointConfig_none (u v : V) (p : V → E) :
     midpointConfig u v p none = (1 / 2 : ℝ) • (p u + p v) := rfl
+
 @[simp, grind =] theorem midpointConfig_some (u v : V) (p : V → E) (w : V) :
     midpointConfig u v p (some w) = p w := rfl
 end MidpointConfig
@@ -342,6 +363,7 @@ family `v : ι → ℝ^d`. -/
 noncomputable def solveInnerEq {ι : Type*} [Fintype ι] {d : ℕ} (hcard : Fintype.card ι = d)
     {v : ι → EuclideanSpace ℝ (Fin d)} (hli : LinearIndependent ℝ v) (r : ι → ℝ) :
     EuclideanSpace ℝ (Fin d) := (existsUnique_inner_eq_of_linearIndependent hcard hli r).choose
+
 @[simp] theorem solveInnerEq_spec {ι : Type*} [Fintype ι] {d : ℕ}
     (hcard : Fintype.card ι = d) {v : ι → EuclideanSpace ℝ (Fin d)} (hli : LinearIndependent ℝ v)
     (r : ι → ℝ) (i : ι) : ⟪v i, solveInnerEq hcard hli r⟫_ℝ = r i :=
@@ -435,10 +457,12 @@ theorem kerZeroExtensionLinearEquiv_def (hN : N.card = d)
     (hli : LinearIndependent ℝ (fun w : N ↦ x₀ - p w.1))
     (ξ : LinearMap.ker (asimowRothRigidityMap (G.zeroExtension (N : Set V)) (Option.elim' x₀ p))) :
     (kerZeroExtensionLinearEquiv G p hN hli ξ : V → _) = fun w ↦ ξ.1 (some w) := rfl
+
 @[simp, grind =] theorem kerZeroExtensionLinearEquiv_apply (hN : N.card = d)
     (hli : LinearIndependent ℝ (fun w : N ↦ x₀ - p w.1))
     (ξ : LinearMap.ker (asimowRothRigidityMap (G.zeroExtension (N : Set V)) (Option.elim' x₀ p)))
     (w : V) : (kerZeroExtensionLinearEquiv G p hN hli ξ : V → _) w = ξ.1 (some w) := rfl
+
 @[simp, grind =] theorem kerZeroExtensionLinearEquiv_symm_apply_some (hN : N.card = d)
     (hli : LinearIndependent ℝ (fun w : N ↦ x₀ - p w.1))
     (η : LinearMap.ker (asimowRothRigidityMap G p)) (w : V) :
@@ -542,6 +566,7 @@ variable {V : Type*} {d : ℕ} (G : SimpleGraph V) (p : V → EuclideanSpace ℝ
 private lemma midpoint_sub_left (p : V → EuclideanSpace ℝ (Fin d)) (u v : V) :
     midpointConfig u v p none - p u = -(1 / 2 : ℝ) • (p u - p v) := by
   simp only [midpointConfig_none]; module
+
 private lemma midpoint_sub_right (p : V → EuclideanSpace ℝ (Fin d)) (u v : V) :
     midpointConfig u v p none - p v = (1 / 2 : ℝ) • (p u - p v) := by
   simp only [midpointConfig_none]; module
@@ -629,12 +654,14 @@ theorem kerOneExtensionLinearEquiv_def (huv : G.Adj u v) (huN : u ∉ N) (hvN : 
     (ξ : LinearMap.ker (asimowRothRigidityMap (G.oneExtension u v (N : Set V))
       (midpointConfig u v p))) :
     (kerOneExtensionLinearEquiv G p huv huN hvN hN haff ξ : V → _) = fun w ↦ ξ.1 (some w) := rfl
+
 @[simp, grind =] theorem kerOneExtensionLinearEquiv_apply (huv : G.Adj u v) (huN : u ∉ N)
     (hvN : v ∉ N) (hN : N.card + 1 = d)
     (haff : AffineIndependent ℝ (fun w : ({u, v} ∪ (N : Set V) : Set V) ↦ p w.1))
     (ξ : LinearMap.ker (asimowRothRigidityMap (G.oneExtension u v (N : Set V))
       (midpointConfig u v p))) (w : V) :
     (kerOneExtensionLinearEquiv G p huv huN hvN hN haff ξ : V → _) w = ξ.1 (some w) := rfl
+
 @[simp, grind =] theorem kerOneExtensionLinearEquiv_symm_apply_some (huv : G.Adj u v)
     (huN : u ∉ N) (hvN : v ∉ N) (hN : N.card + 1 = d)
     (haff : AffineIndependent ℝ (fun w : ({u, v} ∪ (N : Set V) : Set V) ↦ p w.1))
@@ -834,17 +861,22 @@ def oneExtensionStress (ω : V → V → ℝ) (u v : V) : Option V → Option V 
   | some a, some b => if s(a, b) = s(u, v) then 0 else ω a b
   | none, some a => if a = u ∨ a = v then 2 * ω u v else 0
   | some a, none => if a = u ∨ a = v then 2 * ω u v else 0 | none, none => 0
+
 theorem oneExtensionStress_def (ω : V → V → ℝ) (u v : V) (x y : Option V) :
     oneExtensionStress ω u v x y = match x, y with
       | some a, some b => if s(a, b) = s(u, v) then 0 else ω a b
       | none, some a => if a = u ∨ a = v then 2 * ω u v else 0
       | some a, none => if a = u ∨ a = v then 2 * ω u v else 0 | none, none => 0 := rfl
+
 @[simp, grind =] theorem oneExtensionStress_none_none (ω : V → V → ℝ) (u v : V) :
     oneExtensionStress ω u v none none = 0 := rfl
+
 @[simp, grind =] theorem oneExtensionStress_none_some (ω : V → V → ℝ) (u v a : V) :
     oneExtensionStress ω u v none (some a) = if a = u ∨ a = v then 2 * ω u v else 0 := rfl
+
 @[simp, grind =] theorem oneExtensionStress_some_none (ω : V → V → ℝ) (u v a : V) :
     oneExtensionStress ω u v (some a) none = if a = u ∨ a = v then 2 * ω u v else 0 := rfl
+
 @[simp, grind =] theorem oneExtensionStress_some_some (ω : V → V → ℝ) (u v a b : V) :
     oneExtensionStress ω u v (some a) (some b) = if s(a, b) = s(u, v) then 0 else ω a b := rfl
 

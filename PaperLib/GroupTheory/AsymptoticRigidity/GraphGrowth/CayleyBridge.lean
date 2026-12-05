@@ -62,6 +62,7 @@ def mulCayleyLeftIsoHom (s : Set Γ) : Γ →* (mulCayley s ≃g mulCayley s) wh
   toFun := mulCayleyLeftIso s
   map_one' := mulCayleyLeftIso_one s
   map_mul' := mulCayleyLeftIso_mul s
+
 /-- Unfolding identity for `SimpleGraph.mulCayleyLeftIsoHom`. -/
 theorem mulCayleyLeftIsoHom_def (s : Set Γ) :
     mulCayleyLeftIsoHom s =
@@ -315,6 +316,7 @@ def prodIntSymmGenSet : Set (Multiplicative ℤ × Multiplicative ℤ) :=
   ({(1, 1), (Multiplicative.ofAdd 1, 1), (Multiplicative.ofAdd (-1), 1),
     (1, Multiplicative.ofAdd 1), (1, Multiplicative.ofAdd (-1))} :
       Finset (Multiplicative ℤ × Multiplicative ℤ))
+
 /-- Unfolding identity for `Group.prodIntSymmGenSet`. -/
 theorem prodIntSymmGenSet_def :
     prodIntSymmGenSet =

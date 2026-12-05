@@ -101,7 +101,9 @@ theorem posPartSq_nonneg (r : EReal) : 0 ≤ posPartSq r :=
   EReal.mul_nonneg (le_max_left 0 r) (le_max_left 0 r)
 
 @[simp] theorem posPartSq_top : posPartSq ⊤ = ⊤ := by simp [posPartSq_def]
+
 @[simp] theorem posPartSq_bot : posPartSq ⊥ = 0 := by simp [posPartSq_def]
+
 @[simp] theorem posPartSq_zero : posPartSq 0 = 0 := by simp [posPartSq_def]
 
 @[simp, grind =]
@@ -860,8 +862,11 @@ private theorem not_infeasDom_quad_tradeoff_witness :
   · have hh := h21.2.2.2.1; rw [h2, h1] at hh; norm_num at hh
 
 private def witnessKnown : ℕ → Finset ℝ | 0 => {-2} | 1 => {-2, -1} | _ + 2 => {-2, -1, 0}
+
 private def witnessXF : ℕ → Option ℝ | 0 => none | 1 => none | _ + 2 => some 0
+
 private def witnessXI : ℕ → Option ℝ | 0 => some (-2) | _ + 1 => some (-1)
+
 private def witnessHMax : ℕ → EReal | 0 => ⊤ | _ + 1 => (1 : EReal)
 
 /-- Concrete Progressive Barrier trajectory witness on `ℝ`: satisfies all trajectory axioms

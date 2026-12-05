@@ -86,19 +86,23 @@ lemma kripkeTruthSet_def (R : I → SetRel W W) (V : P → Set W) (φ : Formula 
 
 @[simp, grind =] theorem kripkeTruthSet_top (R : I → SetRel W W) (V : P → Set W) :
     (Formula.top : Formula I P).kripkeTruthSet R V = Set.univ := by simp [top_def]
+
 @[simp, grind =] theorem kripkeTruthSet_or (R : I → SetRel W W) (V : P → Set W)
     (φ ψ : Formula I P) :
     (φ.or ψ).kripkeTruthSet R V = φ.kripkeTruthSet R V ∪ ψ.kripkeTruthSet R V := by
   simp [or_def]
+
 @[simp, grind =] theorem kripkeTruthSet_imp (R : I → SetRel W W) (V : P → Set W)
     (φ ψ : Formula I P) :
     (φ.imp ψ).kripkeTruthSet R V = (φ.kripkeTruthSet R V)ᶜ ∪ ψ.kripkeTruthSet R V := by
   simp [imp_def]
+
 @[simp, grind =] theorem kripkeTruthSet_iff (R : I → SetRel W W) (V : P → Set W)
     (φ ψ : Formula I P) :
     (φ.iff ψ).kripkeTruthSet R V =
       ((φ.kripkeTruthSet R V)ᶜ ∪ ψ.kripkeTruthSet R V) ∩
         ((ψ.kripkeTruthSet R V)ᶜ ∪ φ.kripkeTruthSet R V) := by simp [iff_def]
+
 @[simp, grind =] theorem kripkeTruthSet_dia (R : I → SetRel W W) (V : P → Set W) (i : I)
     (φ : Formula I P) :
     (Formula.dia i φ).kripkeTruthSet R V =
@@ -112,45 +116,57 @@ def KripkeSatisfies (R : I → SetRel W W) (V : P → Set W) (w : W) (φ : Formu
 
 lemma kripkeSatisfies_def (R : I → SetRel W W) (V : P → Set W) (w : W) (φ : Formula I P) :
     φ.KripkeSatisfies R V w = (w ∈ φ.kripkeTruthSet R V) := rfl
+
 lemma mem_kripkeTruthSet_iff {R : I → SetRel W W} {V : P → Set W} {w : W} {φ : Formula I P} :
     w ∈ φ.kripkeTruthSet R V ↔ φ.KripkeSatisfies R V w := Iff.rfl
 
 @[simp, grind =] theorem kripkeSatisfies_bot {R : I → SetRel W W} {V : P → Set W} {w : W} :
     (Formula.bot : Formula I P).KripkeSatisfies R V w ↔ False := Iff.rfl
+
 @[simp, grind =] theorem kripkeSatisfies_var {R : I → SetRel W W} {V : P → Set W} {w : W}
     {p : P} : (Formula.var p : Formula I P).KripkeSatisfies R V w ↔ w ∈ V p := Iff.rfl
+
 @[simp, grind =] theorem kripkeSatisfies_neg {R : I → SetRel W W} {V : P → Set W} {w : W}
     {φ : Formula I P} : φ.neg.KripkeSatisfies R V w ↔ ¬ φ.KripkeSatisfies R V w := Iff.rfl
+
 @[simp, grind =] theorem kripkeSatisfies_and {R : I → SetRel W W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.and ψ).KripkeSatisfies R V w ↔ φ.KripkeSatisfies R V w ∧ ψ.KripkeSatisfies R V w := Iff.rfl
+
 @[simp, grind =] theorem kripkeSatisfies_box {R : I → SetRel W W} {V : P → Set W} {w : W}
     {i : I} {φ : Formula I P} :
     (Formula.box i φ).KripkeSatisfies R V w ↔ ∀ v : W, (w, v) ∈ R i → φ.KripkeSatisfies R V v :=
   Iff.rfl
+
 @[simp, grind =] theorem kripkeSatisfies_top {R : I → SetRel W W} {V : P → Set W} {w : W} :
     (Formula.top : Formula I P).KripkeSatisfies R V w ↔ True := by simp [kripkeSatisfies_def]
+
 @[simp, grind =] theorem kripkeSatisfies_or {R : I → SetRel W W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.or ψ).KripkeSatisfies R V w ↔ φ.KripkeSatisfies R V w ∨ ψ.KripkeSatisfies R V w := by
   simp [kripkeSatisfies_def]
+
 @[simp, grind =] theorem kripkeSatisfies_imp {R : I → SetRel W W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.imp ψ).KripkeSatisfies R V w ↔ (φ.KripkeSatisfies R V w → ψ.KripkeSatisfies R V w) := by
   simp [kripkeSatisfies_def, imp_iff_not_or]
+
 @[simp, grind =] theorem kripkeSatisfies_iff {R : I → SetRel W W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.iff ψ).KripkeSatisfies R V w ↔
       (φ.KripkeSatisfies R V w ↔ ψ.KripkeSatisfies R V w) := by
   simp [iff_def, iff_iff_implies_and_implies]
+
 @[simp, grind =] theorem kripkeSatisfies_dia {R : I → SetRel W W} {V : P → Set W} {w : W}
     {i : I} {φ : Formula I P} :
     (Formula.dia i φ).KripkeSatisfies R V w ↔
       ∃ v : W, (w, v) ∈ R i ∧ φ.KripkeSatisfies R V v := by simp [kripkeSatisfies_def]
+
 @[simp, grind =] theorem kripkeSatisfies_conjList {R : I → SetRel W W} {V : P → Set W} {w : W}
     {l : List (Formula I P)} :
     (conjList l).KripkeSatisfies R V w ↔ ∀ φ ∈ l, φ.KripkeSatisfies R V w := by
   induction l with | nil => simp | cons ψ tl ih => simp [ih]
+
 @[simp, grind =] theorem kripkeSatisfies_disjList {R : I → SetRel W W} {V : P → Set W} {w : W}
     {l : List (Formula I P)} :
     (disjList l).KripkeSatisfies R V w ↔ ∃ φ ∈ l, φ.KripkeSatisfies R V w := by
@@ -159,8 +175,10 @@ lemma mem_kripkeTruthSet_iff {R : I → SetRel W W} {V : P → Set W} {w : W} {�
 /-- Kripke model validity $(R, V) \models \varphi$: $\varphi$ holds at every world $w \in W$. -/
 def KripkeValidInModel (R : I → SetRel W W) (V : P → Set W) (φ : Formula I P) : Prop :=
   ∀ w : W, φ.KripkeSatisfies R V w
+
 lemma kripkeValidInModel_def (R : I → SetRel W W) (V : P → Set W) (φ : Formula I P) :
     φ.KripkeValidInModel R V = ∀ w : W, φ.KripkeSatisfies R V w := rfl
+
 @[simp, grind =] theorem kripkeValidInModel_iff {R : I → SetRel W W} {V : P → Set W}
     {φ : Formula I P} : φ.KripkeValidInModel R V ↔ ∀ w : W, φ.KripkeSatisfies R V w := Iff.rfl
 
@@ -173,8 +191,10 @@ theorem kripkeValidInModel_iff_truthSet_eq_univ {R : I → SetRel W W} {V : P �
 $V : P \to \mathcal{P}(W)$. -/
 def KripkeValidOnFrame (R : I → SetRel W W) (φ : Formula I P) : Prop :=
   ∀ V : P → Set W, φ.KripkeValidInModel R V
+
 lemma kripkeValidOnFrame_def (R : I → SetRel W W) (φ : Formula I P) :
     φ.KripkeValidOnFrame R = ∀ V : P → Set W, φ.KripkeValidInModel R V := rfl
+
 @[simp, grind =] theorem kripkeValidOnFrame_iff {R : I → SetRel W W} {φ : Formula I P} :
     φ.KripkeValidOnFrame R ↔ ∀ (V : P → Set W) (w : W), φ.KripkeSatisfies R V w := Iff.rfl
 
@@ -229,8 +249,10 @@ variable {I : Type u} {P : Type v} {W : Type w}
 modality indices $I$ and variables $P$. -/
 def kripkeFrameLogic (R : I → SetRel W W) : Set (Formula I P) :=
   {φ : Formula I P | φ.KripkeValidOnFrame R}
+
 lemma kripkeFrameLogic_def (R : I → SetRel W W) :
     (kripkeFrameLogic R : Set (Formula I P)) = {φ : Formula I P | φ.KripkeValidOnFrame R} := rfl
+
 @[simp, grind =] theorem mem_kripkeFrameLogic_iff {R : I → SetRel W W} {φ : Formula I P} :
     φ ∈ (kripkeFrameLogic R : Set (Formula I P)) ↔ φ.KripkeValidOnFrame R := Iff.rfl
 
@@ -262,17 +284,21 @@ lemma nhdTruthSet_def (τ : I → W → Filter W) (V : P → Set W) (φ : Formul
 
 @[simp, grind =] theorem nhdTruthSet_top (τ : I → W → Filter W) (V : P → Set W) :
     (Formula.top : Formula I P).nhdTruthSet τ V = Set.univ := by simp [top_def]
+
 @[simp, grind =] theorem nhdTruthSet_or (τ : I → W → Filter W) (V : P → Set W)
     (φ ψ : Formula I P) :
     (φ.or ψ).nhdTruthSet τ V = φ.nhdTruthSet τ V ∪ ψ.nhdTruthSet τ V := by simp [or_def]
+
 @[simp, grind =] theorem nhdTruthSet_imp (τ : I → W → Filter W) (V : P → Set W)
     (φ ψ : Formula I P) :
     (φ.imp ψ).nhdTruthSet τ V = (φ.nhdTruthSet τ V)ᶜ ∪ ψ.nhdTruthSet τ V := by simp [imp_def]
+
 @[simp, grind =] theorem nhdTruthSet_iff (τ : I → W → Filter W) (V : P → Set W)
     (φ ψ : Formula I P) :
     (φ.iff ψ).nhdTruthSet τ V =
       ((φ.nhdTruthSet τ V)ᶜ ∪ ψ.nhdTruthSet τ V) ∩
         ((ψ.nhdTruthSet τ V)ᶜ ∪ φ.nhdTruthSet τ V) := by simp [iff_def]
+
 @[simp, grind =] theorem nhdTruthSet_dia (τ : I → W → Filter W) (V : P → Set W) (i : I)
     (φ : Formula I P) :
     (Formula.dia i φ).nhdTruthSet τ V = {w : W | (φ.nhdTruthSet τ V)ᶜ ∉ τ i w} := rfl
@@ -284,42 +310,54 @@ def NhdSatisfies (τ : I → W → Filter W) (V : P → Set W) (w : W) (φ : For
 
 lemma nhdSatisfies_def (τ : I → W → Filter W) (V : P → Set W) (w : W) (φ : Formula I P) :
     φ.NhdSatisfies τ V w = (w ∈ φ.nhdTruthSet τ V) := rfl
+
 lemma mem_nhdTruthSet_iff {τ : I → W → Filter W} {V : P → Set W} {w : W} {φ : Formula I P} :
     w ∈ φ.nhdTruthSet τ V ↔ φ.NhdSatisfies τ V w := Iff.rfl
 
 @[simp, grind =] theorem nhdSatisfies_bot {τ : I → W → Filter W} {V : P → Set W} {w : W} :
     (Formula.bot : Formula I P).NhdSatisfies τ V w ↔ False := Iff.rfl
+
 @[simp, grind =] theorem nhdSatisfies_var {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {p : P} : (Formula.var p : Formula I P).NhdSatisfies τ V w ↔ w ∈ V p := Iff.rfl
+
 @[simp, grind =] theorem nhdSatisfies_neg {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {φ : Formula I P} : φ.neg.NhdSatisfies τ V w ↔ ¬ φ.NhdSatisfies τ V w := Iff.rfl
+
 @[simp, grind =] theorem nhdSatisfies_and {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.and ψ).NhdSatisfies τ V w ↔ φ.NhdSatisfies τ V w ∧ ψ.NhdSatisfies τ V w := Iff.rfl
+
 @[simp, grind =] theorem nhdSatisfies_box {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {i : I} {φ : Formula I P} :
     (Formula.box i φ).NhdSatisfies τ V w ↔ φ.nhdTruthSet τ V ∈ τ i w := Iff.rfl
+
 @[simp, grind =] theorem nhdSatisfies_top {τ : I → W → Filter W} {V : P → Set W} {w : W} :
     (Formula.top : Formula I P).NhdSatisfies τ V w ↔ True := by simp [nhdSatisfies_def]
+
 @[simp, grind =] theorem nhdSatisfies_or {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.or ψ).NhdSatisfies τ V w ↔ φ.NhdSatisfies τ V w ∨ ψ.NhdSatisfies τ V w := by
   simp [nhdSatisfies_def]
+
 @[simp, grind =] theorem nhdSatisfies_imp {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.imp ψ).NhdSatisfies τ V w ↔ (φ.NhdSatisfies τ V w → ψ.NhdSatisfies τ V w) := by
   simp [nhdSatisfies_def, imp_iff_not_or]
+
 @[simp, grind =] theorem nhdSatisfies_iff {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {φ ψ : Formula I P} :
     (φ.iff ψ).NhdSatisfies τ V w ↔ (φ.NhdSatisfies τ V w ↔ ψ.NhdSatisfies τ V w) := by
   simp [iff_def, iff_iff_implies_and_implies]
+
 @[simp, grind =] theorem nhdSatisfies_dia {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {i : I} {φ : Formula I P} :
     (Formula.dia i φ).NhdSatisfies τ V w ↔ (φ.nhdTruthSet τ V)ᶜ ∉ τ i w := Iff.rfl
+
 @[simp, grind =] theorem nhdSatisfies_conjList {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {l : List (Formula I P)} :
     (conjList l).NhdSatisfies τ V w ↔ ∀ φ ∈ l, φ.NhdSatisfies τ V w := by
   induction l with | nil => simp | cons ψ tl ih => simp [ih]
+
 @[simp, grind =] theorem nhdSatisfies_disjList {τ : I → W → Filter W} {V : P → Set W} {w : W}
     {l : List (Formula I P)} :
     (disjList l).NhdSatisfies τ V w ↔ ∃ φ ∈ l, φ.NhdSatisfies τ V w := by
@@ -329,8 +367,10 @@ lemma mem_nhdTruthSet_iff {τ : I → W → Filter W} {V : P → Set W} {w : W} 
 world $w \in W$. -/
 def NhdValidInModel (τ : I → W → Filter W) (V : P → Set W) (φ : Formula I P) : Prop :=
   ∀ w : W, φ.NhdSatisfies τ V w
+
 lemma nhdValidInModel_def (τ : I → W → Filter W) (V : P → Set W) (φ : Formula I P) :
     φ.NhdValidInModel τ V = ∀ w : W, φ.NhdSatisfies τ V w := rfl
+
 @[simp, grind =] theorem nhdValidInModel_iff {τ : I → W → Filter W} {V : P → Set W}
     {φ : Formula I P} : φ.NhdValidInModel τ V ↔ ∀ w : W, φ.NhdSatisfies τ V w := Iff.rfl
 
@@ -343,8 +383,10 @@ theorem nhdValidInModel_iff_truthSet_eq_univ {τ : I → W → Filter W} {V : P 
 for all valuations $V : P \to \mathcal{P}(W)$. -/
 def NhdValidOnFrame (τ : I → W → Filter W) (φ : Formula I P) : Prop :=
   ∀ V : P → Set W, φ.NhdValidInModel τ V
+
 lemma nhdValidOnFrame_def (τ : I → W → Filter W) (φ : Formula I P) :
     φ.NhdValidOnFrame τ = ∀ V : P → Set W, φ.NhdValidInModel τ V := rfl
+
 @[simp, grind =] theorem nhdValidOnFrame_iff {τ : I → W → Filter W} {φ : Formula I P} :
     φ.NhdValidOnFrame τ ↔ ∀ (V : P → Set W) (w : W), φ.NhdSatisfies τ V w := Iff.rfl
 
@@ -413,8 +455,10 @@ variable {I : Type u} {P : Type v} {W : Type w}
 \varphi\}$ over modality indices $I$ and variables $P$. -/
 def nhdFrameLogic (τ : I → W → Filter W) : Set (Formula I P) :=
   {φ : Formula I P | φ.NhdValidOnFrame τ}
+
 lemma nhdFrameLogic_def (τ : I → W → Filter W) :
     (nhdFrameLogic τ : Set (Formula I P)) = {φ : Formula I P | φ.NhdValidOnFrame τ} := rfl
+
 @[simp, grind =] theorem mem_nhdFrameLogic_iff {τ : I → W → Filter W} {φ : Formula I P} :
     φ ∈ (nhdFrameLogic τ : Set (Formula I P)) ↔ φ.NhdValidOnFrame τ := Iff.rfl
 
@@ -445,8 +489,10 @@ variable {I : Type u} {P : Type v} {W : Type w}
 (w, v) \in R_i\}$ associated with Kripke accessibility relations `R : I → SetRel W W`. -/
 def kripkeToNhd (R : I → SetRel W W) : I → W → Filter W :=
   fun i w ↦ Filter.principal {v : W | (w, v) ∈ R i}
+
 lemma kripkeToNhd_def (R : I → SetRel W W) :
     kripkeToNhd R = fun i w ↦ Filter.principal {v : W | (w, v) ∈ R i} := rfl
+
 lemma kripkeToNhd_apply (R : I → SetRel W W) (i : I) (w : W) :
     kripkeToNhd R i w = Filter.principal {v : W | (w, v) ∈ R i} := rfl
 
@@ -531,14 +577,17 @@ def toNeighborhood {I : Type u} (F : KripkeFrame.{u, w} I) : NeighborhoodFrame.{
 
 lemma toNeighborhood_world {I : Type u} (F : KripkeFrame.{u, w} I) :
     F.toNeighborhood.World = F.World := rfl
+
 @[simp] theorem toNeighborhood_nhds {I : Type u} (F : KripkeFrame.{u, w} I) :
     F.toNeighborhood.nhds = kripkeToNhd F.rel := rfl
 
 /-- The logic $\mathrm{Log}(F) \subseteq \mathcal{L}(I, P)$ of a bundled Kripke frame $F$. -/
 def logic {I : Type u} {P : Type v} (F : KripkeFrame.{u, w} I) : Set (Formula I P) :=
   kripkeFrameLogic F.rel
+
 lemma logic_def {I : Type u} {P : Type v} (F : KripkeFrame.{u, w} I) :
     (F.logic : Set (Formula I P)) = kripkeFrameLogic F.rel := rfl
+
 @[simp, grind =] theorem mem_logic_iff {I : Type u} {P : Type v} {F : KripkeFrame.{u, w} I}
     {φ : Formula I P} : φ ∈ (F.logic : Set (Formula I P)) ↔ φ.KripkeValidOnFrame F.rel := Iff.rfl
 
@@ -554,8 +603,10 @@ namespace NeighborhoodFrame
 filter-neighborhood frame $\mathcal{X}$. -/
 def logic {I : Type u} {P : Type v} (F : NeighborhoodFrame.{u, w} I) : Set (Formula I P) :=
   nhdFrameLogic F.nhds
+
 lemma logic_def {I : Type u} {P : Type v} (F : NeighborhoodFrame.{u, w} I) :
     (F.logic : Set (Formula I P)) = nhdFrameLogic F.nhds := rfl
+
 @[simp, grind =] theorem mem_logic_iff {I : Type u} {P : Type v}
     {F : NeighborhoodFrame.{u, w} I} {φ : Formula I P} :
     φ ∈ (F.logic : Set (Formula I P)) ↔ φ.NhdValidOnFrame F.nhds := Iff.rfl
@@ -579,9 +630,11 @@ variable {I : Type u} {P : Type v}
 /-- The logic $\mathrm{Log}(\mathcal{C})$ of a class $\mathcal{C}$ of bundled Kripke frames. -/
 def kripkeClassLogic (C : Set (KripkeFrame.{u, w} I)) : Set (Formula I P) :=
   {φ : Formula I P | ∀ F ∈ C, φ.KripkeValidOnFrame F.rel}
+
 lemma kripkeClassLogic_def (C : Set (KripkeFrame.{u, w} I)) :
     (kripkeClassLogic C : Set (Formula I P)) =
       {φ : Formula I P | ∀ F ∈ C, φ.KripkeValidOnFrame F.rel} := rfl
+
 @[simp, grind =] theorem mem_kripkeClassLogic_iff {C : Set (KripkeFrame.{u, w} I)}
     {φ : Formula I P} :
     φ ∈ (kripkeClassLogic C : Set (Formula I P)) ↔ ∀ F ∈ C, φ.KripkeValidOnFrame F.rel := Iff.rfl
@@ -608,9 +661,11 @@ theorem kripkeClassLogic_antitone {C₁ C₂ : Set (KripkeFrame.{u, w} I)} (h : 
 filter-neighborhood frames. -/
 def nhdClassLogic (C : Set (NeighborhoodFrame.{u, w} I)) : Set (Formula I P) :=
   {φ : Formula I P | ∀ F ∈ C, φ.NhdValidOnFrame F.nhds}
+
 lemma nhdClassLogic_def (C : Set (NeighborhoodFrame.{u, w} I)) :
     (nhdClassLogic C : Set (Formula I P)) =
       {φ : Formula I P | ∀ F ∈ C, φ.NhdValidOnFrame F.nhds} := rfl
+
 @[simp, grind =] theorem mem_nhdClassLogic_iff {C : Set (NeighborhoodFrame.{u, w} I)}
     {φ : Formula I P} :
     φ ∈ (nhdClassLogic C : Set (Formula I P)) ↔ ∀ F ∈ C, φ.NhdValidOnFrame F.nhds := Iff.rfl
@@ -637,9 +692,11 @@ theorem nhdClassLogic_antitone {C₁ C₂ : Set (NeighborhoodFrame.{u, w} I)} (h
 $\Gamma$. -/
 def kripkeFrameClass (Γ : Set (Formula I P)) : Set (KripkeFrame.{u, w} I) :=
   {F : KripkeFrame.{u, w} I | Γ ⊆ F.logic}
+
 lemma kripkeFrameClass_def (Γ : Set (Formula I P)) :
     (kripkeFrameClass Γ : Set (KripkeFrame.{u, w} I)) =
       {F : KripkeFrame.{u, w} I | Γ ⊆ F.logic} := rfl
+
 @[simp, grind =] theorem mem_kripkeFrameClass_iff {Γ : Set (Formula I P)}
     {F : KripkeFrame.{u, w} I} :
     F ∈ (kripkeFrameClass Γ : Set (KripkeFrame.{u, w} I)) ↔ Γ ⊆ F.logic := Iff.rfl
@@ -663,9 +720,11 @@ theorem normalLogicClosure_subset_kripkeClassLogic_kripkeFrameClass (Γ : Set (F
 formula in $\Gamma$. -/
 def nhdFrameClass (Γ : Set (Formula I P)) : Set (NeighborhoodFrame.{u, w} I) :=
   {F : NeighborhoodFrame.{u, w} I | Γ ⊆ F.logic}
+
 lemma nhdFrameClass_def (Γ : Set (Formula I P)) :
     (nhdFrameClass Γ : Set (NeighborhoodFrame.{u, w} I)) =
       {F : NeighborhoodFrame.{u, w} I | Γ ⊆ F.logic} := rfl
+
 @[simp, grind =] theorem mem_nhdFrameClass_iff {Γ : Set (Formula I P)}
     {F : NeighborhoodFrame.{u, w} I} :
     F ∈ (nhdFrameClass Γ : Set (NeighborhoodFrame.{u, w} I)) ↔ Γ ⊆ F.logic := Iff.rfl

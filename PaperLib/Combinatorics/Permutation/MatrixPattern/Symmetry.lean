@@ -64,10 +64,13 @@ private theorem mk_sub_eq_rev {m : ℕ} (i : Fin m) (h : m - 1 - i.val < m) :
 @[expose]
 def reflectRows {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Matrix (Fin m) (Fin n) Bool :=
   Matrix.of fun i j ↦ M ⟨m - 1 - i.val, by omega⟩ j
+
 theorem reflectRows_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     reflectRows M = Matrix.of fun i j ↦ M ⟨m - 1 - i.val, by omega⟩ j := rfl
+
 @[simp, grind =] theorem reflectRows_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) : reflectRows M i j = M ⟨m - 1 - i.val, by omega⟩ j := rfl
+
 private theorem reflectRows_apply_rev {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) : reflectRows M i j = M i.rev j := by
   rw [reflectRows_apply, mk_sub_eq_rev]
@@ -76,8 +79,10 @@ private theorem reflectRows_apply_rev {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bo
 @[expose]
 def reflectCols {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Matrix (Fin m) (Fin n) Bool :=
   Matrix.of fun i j ↦ M i ⟨n - 1 - j.val, by omega⟩
+
 theorem reflectCols_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     reflectCols M = Matrix.of fun i j ↦ M i ⟨n - 1 - j.val, by omega⟩ := rfl
+
 @[simp, grind =] theorem reflectCols_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) : reflectCols M i j = M i ⟨n - 1 - j.val, by omega⟩ := rfl
 
@@ -85,10 +90,13 @@ theorem reflectCols_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
 @[expose]
 def rotate90CW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Matrix (Fin n) (Fin m) Bool :=
   Matrix.of fun i j ↦ M ⟨m - 1 - j.val, by omega⟩ i
+
 theorem rotate90CW_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CW M = Matrix.of fun i j ↦ M ⟨m - 1 - j.val, by omega⟩ i := rfl
+
 @[simp, grind =] theorem rotate90CW_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin n) (j : Fin m) : rotate90CW M i j = M ⟨m - 1 - j.val, by omega⟩ i := rfl
+
 private theorem rotate90CW_apply_rev {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin n) (j : Fin m) : rotate90CW M i j = M j.rev i := by
   rw [rotate90CW_apply, mk_sub_eq_rev]
@@ -97,10 +105,13 @@ private theorem rotate90CW_apply_rev {m n : ℕ} (M : Matrix (Fin m) (Fin n) Boo
 @[expose]
 def rotate90CCW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Matrix (Fin n) (Fin m) Bool :=
   Matrix.of fun i j ↦ M j ⟨n - 1 - i.val, by omega⟩
+
 theorem rotate90CCW_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CCW M = Matrix.of fun i j ↦ M j ⟨n - 1 - i.val, by omega⟩ := rfl
+
 @[simp, grind =] theorem rotate90CCW_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin n) (j : Fin m) : rotate90CCW M i j = M j ⟨n - 1 - i.val, by omega⟩ := rfl
+
 private theorem rotate90CCW_apply_rev {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin n) (j : Fin m) : rotate90CCW M i j = M j i.rev := by
   rw [rotate90CCW_apply, mk_sub_eq_rev]
@@ -109,8 +120,10 @@ private theorem rotate90CCW_apply_rev {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bo
 @[expose]
 def rotate180 {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Matrix (Fin m) (Fin n) Bool :=
   reflectRows (reflectCols M)
+
 theorem rotate180_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate180 M = reflectRows (reflectCols M) := rfl
+
 @[simp, grind =] theorem rotate180_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) :
     rotate180 M i j = M ⟨m - 1 - i.val, by omega⟩ ⟨n - 1 - j.val, by omega⟩ := rfl
@@ -118,15 +131,19 @@ theorem rotate180_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
 @[simp, grind =] theorem reflectRows_reflectRows {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     reflectRows (reflectRows M) = M := by
   ext i j; rw [reflectRows_apply_rev, reflectRows_apply_rev, Fin.rev_rev]
+
 @[simp, grind =] theorem reflectCols_reflectCols {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     reflectCols (reflectCols M) = M := by
   ext i j; simp only [reflectCols_apply, mk_sub_eq_rev, Fin.rev_rev]
+
 @[simp, grind =] theorem rotate90CCW_rotate90CW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CCW (rotate90CW M) = M := by
   ext i j; rw [rotate90CCW_apply_rev, rotate90CW_apply_rev, Fin.rev_rev]
+
 @[simp, grind =] theorem rotate90CW_rotate90CCW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CW (rotate90CCW M) = M := by
   ext i j; rw [rotate90CW_apply_rev, rotate90CCW_apply_rev, Fin.rev_rev]
+
 @[simp, grind =] theorem rotate180_rotate180 {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate180 (rotate180 M) = M := by
   ext i j; simp only [rotate180_apply, mk_sub_eq_rev, Fin.rev_rev]
@@ -134,26 +151,33 @@ theorem rotate180_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
 /-- Row and column reflections commute and compose to `rotate180`. -/
 theorem reflectCols_reflectRows {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     reflectCols (reflectRows M) = rotate180 M := rfl
+
 @[simp, grind =] theorem rotate90CW_rotate90CW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CW (rotate90CW M) = rotate180 M := rfl
+
 @[simp, grind =] theorem rotate90CCW_rotate90CCW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CCW (rotate90CCW M) = rotate180 M := rfl
 
 /-- Decomposition of `rotate90CW` as transpose of `reflectRows`. -/
 theorem rotate90CW_eq_transpose_reflectRows {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CW M = (reflectRows M)ᵀ := rfl
+
 /-- Decomposition of `rotate90CCW` as `reflectRows` of transpose. -/
 theorem rotate90CCW_eq_reflectRows_transpose {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     rotate90CCW M = reflectRows Mᵀ := rfl
 
 @[simp, grind =] theorem reflectRows_transpose {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (reflectRows M)ᵀ = reflectCols Mᵀ := rfl
+
 @[simp, grind =] theorem reflectCols_transpose {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (reflectCols M)ᵀ = reflectRows Mᵀ := rfl
+
 @[simp, grind =] theorem rotate90CW_transpose {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (rotate90CW M)ᵀ = rotate90CCW Mᵀ := rfl
+
 @[simp, grind =] theorem rotate90CCW_transpose {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (rotate90CCW M)ᵀ = rotate90CW Mᵀ := rfl
+
 @[simp, grind =] theorem rotate180_transpose {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (rotate180 M)ᵀ = rotate180 Mᵀ := rfl
 
@@ -163,18 +187,22 @@ theorem rotate90CCW_eq_reflectRows_transpose {m n : ℕ} (M : Matrix (Fin m) (Fi
     IsPattern (reflectRows P) ↔ IsPattern P := by
   simp only [isPattern_iff, reflectRows_apply_rev]
   exact ⟨fun ⟨i, j, h⟩ ↦ ⟨i.rev, j, h⟩, fun ⟨i, j, h⟩ ↦ ⟨i.rev, j, by simpa using h⟩⟩
+
 @[simp, grind =] theorem isPattern_reflectCols_iff {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) :
     IsPattern (reflectCols P) ↔ IsPattern P := by
   rw [← isPattern_transpose_iff (reflectCols P), reflectCols_transpose]
   simp only [isPattern_reflectRows_iff, isPattern_transpose_iff]
+
 @[simp, grind =] theorem isPattern_rotate90CW_iff {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) :
     IsPattern (rotate90CW P) ↔ IsPattern P := by
   rw [rotate90CW_eq_transpose_reflectRows]
   simp only [isPattern_transpose_iff, isPattern_reflectRows_iff]
+
 @[simp, grind =] theorem isPattern_rotate90CCW_iff {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) :
     IsPattern (rotate90CCW P) ↔ IsPattern P := by
   rw [rotate90CCW_eq_reflectRows_transpose]
   simp only [isPattern_reflectRows_iff, isPattern_transpose_iff]
+
 @[simp, grind =] theorem isPattern_rotate180_iff {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) :
     IsPattern (rotate180 P) ↔ IsPattern P := by
   rw [rotate180_def]
@@ -186,18 +214,22 @@ theorem rotate90CCW_eq_reflectRows_transpose {m n : ℕ} (M : Matrix (Fin m) (Fi
   refine and_congr ⟨fun h i ↦ by simpa using h i.rev, fun h i ↦ h i.rev⟩
     ⟨fun h j ↦ match h j with | ⟨i, hi⟩ => ⟨i.rev, hi⟩,
      fun h j ↦ match h j with | ⟨i, hi⟩ => ⟨i.rev, by simpa using hi⟩⟩
+
 @[simp, grind =] theorem noEmptyRowCol_reflectCols_iff {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) : NoEmptyRowCol (reflectCols M) ↔ NoEmptyRowCol M := by
   rw [← noEmptyRowCol_transpose_iff (reflectCols M), reflectCols_transpose]
   simp only [noEmptyRowCol_reflectRows_iff, noEmptyRowCol_transpose_iff]
+
 @[simp, grind =] theorem noEmptyRowCol_rotate90CW_iff {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) : NoEmptyRowCol (rotate90CW M) ↔ NoEmptyRowCol M := by
   rw [rotate90CW_eq_transpose_reflectRows]
   simp only [noEmptyRowCol_transpose_iff, noEmptyRowCol_reflectRows_iff]
+
 @[simp, grind =] theorem noEmptyRowCol_rotate90CCW_iff {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) : NoEmptyRowCol (rotate90CCW M) ↔ NoEmptyRowCol M := by
   rw [rotate90CCW_eq_reflectRows_transpose]
   simp only [noEmptyRowCol_reflectRows_iff, noEmptyRowCol_transpose_iff]
+
 @[simp, grind =] theorem noEmptyRowCol_rotate180_iff {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) : NoEmptyRowCol (rotate180 M) ↔ NoEmptyRowCol M := by
   rw [rotate180_def]
@@ -220,18 +252,22 @@ private theorem isPermMatrix_reflectRows_imp {k : ℕ} (P : Matrix (Fin k) (Fin 
     IsPermMatrix (reflectRows P) ↔ IsPermMatrix P :=
   ⟨fun h ↦ by simpa only [reflectRows_reflectRows] using isPermMatrix_reflectRows_imp _ h,
    isPermMatrix_reflectRows_imp P⟩
+
 @[simp, grind =] theorem isPermMatrix_reflectCols_iff {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) :
     IsPermMatrix (reflectCols P) ↔ IsPermMatrix P := by
   rw [← isPermMatrix_transpose_iff (reflectCols P), reflectCols_transpose]
   simp only [isPermMatrix_reflectRows_iff, isPermMatrix_transpose_iff]
+
 @[simp, grind =] theorem isPermMatrix_rotate90CW_iff {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) :
     IsPermMatrix (rotate90CW P) ↔ IsPermMatrix P := by
   rw [rotate90CW_eq_transpose_reflectRows]
   simp only [isPermMatrix_transpose_iff, isPermMatrix_reflectRows_iff]
+
 @[simp, grind =] theorem isPermMatrix_rotate90CCW_iff {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) :
     IsPermMatrix (rotate90CCW P) ↔ IsPermMatrix P := by
   rw [rotate90CCW_eq_reflectRows_transpose]
   simp only [isPermMatrix_reflectRows_iff, isPermMatrix_transpose_iff]
+
 @[simp, grind =] theorem isPermMatrix_rotate180_iff {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) :
     IsPermMatrix (rotate180 P) ↔ IsPermMatrix P := by
   rw [rotate180_def]
@@ -247,16 +283,20 @@ private theorem isPermMatrix_reflectRows_imp {k : ℕ} (P : Matrix (Fin k) (Fin 
     (fun y hy ↦ ⟨(y.1.rev, y.2), Finset.mem_filter.mpr ⟨Finset.mem_univ _,
       by rw [reflectRows_apply_rev, Fin.rev_rev]; exact (Finset.mem_filter.mp hy).2⟩,
       Prod.ext (Fin.rev_rev _) rfl⟩)
+
 @[simp, grind =] theorem weight_reflectCols {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     weight (reflectCols M) = weight M := by
   rw [← weight_transpose (reflectCols M), reflectCols_transpose]
   simp only [weight_reflectRows, weight_transpose]
+
 @[simp, grind =] theorem weight_rotate90CW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     weight (rotate90CW M) = weight M := by
   rw [rotate90CW_eq_transpose_reflectRows]; simp only [weight_transpose, weight_reflectRows]
+
 @[simp, grind =] theorem weight_rotate90CCW {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     weight (rotate90CCW M) = weight M := by
   rw [rotate90CCW_eq_reflectRows_transpose]; simp only [weight_reflectRows, weight_transpose]
+
 @[simp, grind =] theorem weight_rotate180 {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     weight (rotate180 M) = weight M := by
   rw [rotate180_def]; simp only [weight_reflectRows, weight_reflectCols]
@@ -274,22 +314,26 @@ private theorem contains_reflectRows_imp {m n p q : ℕ}
     Contains (reflectRows M) (reflectRows P) ↔ Contains M P :=
   ⟨fun h ↦ by simpa only [reflectRows_reflectRows] using contains_reflectRows_imp _ _ h,
    contains_reflectRows_imp M P⟩
+
 @[simp, grind =] theorem contains_reflectCols_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Contains (reflectCols M) (reflectCols P) ↔ Contains M P := by
   rw [← contains_transpose_iff (reflectCols M) (reflectCols P), reflectCols_transpose,
     reflectCols_transpose]
   simp only [contains_reflectRows_iff, contains_transpose_iff]
+
 @[simp, grind =] theorem contains_rotate90CW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Contains (rotate90CW M) (rotate90CW P) ↔ Contains M P := by
   rw [rotate90CW_eq_transpose_reflectRows, rotate90CW_eq_transpose_reflectRows]
   simp only [contains_transpose_iff, contains_reflectRows_iff]
+
 @[simp, grind =] theorem contains_rotate90CCW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Contains (rotate90CCW M) (rotate90CCW P) ↔ Contains M P := by
   rw [rotate90CCW_eq_reflectRows_transpose, rotate90CCW_eq_reflectRows_transpose]
   simp only [contains_reflectRows_iff, contains_transpose_iff]
+
 @[simp, grind =] theorem contains_rotate180_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Contains (rotate180 M) (rotate180 P) ↔ Contains M P := by
@@ -299,15 +343,19 @@ private theorem contains_reflectRows_imp {m n p q : ℕ}
 @[simp, grind =] theorem avoids_reflectRows_iff {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (P : Matrix (Fin p) (Fin q) Bool) : Avoids (reflectRows M) (reflectRows P) ↔ Avoids M P := by
   simp only [avoids_iff, contains_reflectRows_iff]
+
 @[simp, grind =] theorem avoids_reflectCols_iff {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (P : Matrix (Fin p) (Fin q) Bool) : Avoids (reflectCols M) (reflectCols P) ↔ Avoids M P := by
   simp only [avoids_iff, contains_reflectCols_iff]
+
 @[simp, grind =] theorem avoids_rotate90CW_iff {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (P : Matrix (Fin p) (Fin q) Bool) : Avoids (rotate90CW M) (rotate90CW P) ↔ Avoids M P := by
   simp only [avoids_iff, contains_rotate90CW_iff]
+
 @[simp, grind =] theorem avoids_rotate90CCW_iff {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (P : Matrix (Fin p) (Fin q) Bool) : Avoids (rotate90CCW M) (rotate90CCW P) ↔ Avoids M P := by
   simp only [avoids_iff, contains_rotate90CCW_iff]
+
 @[simp, grind =] theorem avoids_rotate180_iff {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (P : Matrix (Fin p) (Fin q) Bool) : Avoids (rotate180 M) (rotate180 P) ↔ Avoids M P := by
   simp only [avoids_iff, contains_rotate180_iff]
@@ -322,6 +370,7 @@ private theorem contains_reflectRows_imp {m n p q : ℕ}
   · subst ha; simp [Fin.rev_rev]
   · have ha' : a.rev ≠ i := fun h ↦ ha (by rw [← h, Fin.rev_rev])
     simp [beq_false_of_ne ha, beq_false_of_ne ha']
+
 @[simp, grind =] theorem insertEntry_reflectCols {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) (j : Fin n) :
     reflectCols (insertEntry M i j) =
@@ -332,16 +381,19 @@ private theorem contains_reflectRows_imp {m n p q : ℕ}
   · subst hb; simp [Fin.rev_rev]
   · have hb' : b.rev ≠ j := fun h ↦ hb (by rw [← h, Fin.rev_rev])
     simp [beq_false_of_ne hb, beq_false_of_ne hb']
+
 @[simp, grind =] theorem insertEntry_rotate90CW {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) (j : Fin n) :
     rotate90CW (insertEntry M i j) =
       insertEntry (rotate90CW M) j ⟨m - 1 - i.val, by omega⟩ := by
   rw [rotate90CW_eq_transpose_reflectRows, insertEntry_reflectRows, insertEntry_transpose]; rfl
+
 @[simp, grind =] theorem insertEntry_rotate90CCW {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) (j : Fin n) :
     rotate90CCW (insertEntry M i j) =
       insertEntry (rotate90CCW M) ⟨n - 1 - j.val, by omega⟩ i := by
   rw [rotate90CCW_eq_reflectRows_transpose, insertEntry_transpose, insertEntry_reflectRows]; rfl
+
 @[simp, grind =] theorem insertEntry_rotate180 {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) (j : Fin n) :
     rotate180 (insertEntry M i j) =
@@ -364,22 +416,26 @@ private theorem isSaturated_reflectRows_imp {m n p q : ℕ}
     IsSaturated (reflectRows M) (reflectRows P) ↔ IsSaturated M P :=
   ⟨fun h ↦ by simpa only [reflectRows_reflectRows] using isSaturated_reflectRows_imp _ _ h,
    isSaturated_reflectRows_imp M P⟩
+
 @[simp, grind =] theorem isSaturated_reflectCols_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsSaturated (reflectCols M) (reflectCols P) ↔ IsSaturated M P := by
   rw [← isSaturated_transpose_iff (reflectCols M) (reflectCols P), reflectCols_transpose,
     reflectCols_transpose]
   simp only [isSaturated_reflectRows_iff, isSaturated_transpose_iff]
+
 @[simp, grind =] theorem isSaturated_rotate90CW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsSaturated (rotate90CW M) (rotate90CW P) ↔ IsSaturated M P := by
   rw [rotate90CW_eq_transpose_reflectRows, rotate90CW_eq_transpose_reflectRows]
   simp only [isSaturated_transpose_iff, isSaturated_reflectRows_iff]
+
 @[simp, grind =] theorem isSaturated_rotate90CCW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsSaturated (rotate90CCW M) (rotate90CCW P) ↔ IsSaturated M P := by
   rw [rotate90CCW_eq_reflectRows_transpose, rotate90CCW_eq_reflectRows_transpose]
   simp only [isSaturated_reflectRows_iff, isSaturated_transpose_iff]
+
 @[simp, grind =] theorem isSaturated_rotate180_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsSaturated (rotate180 M) (rotate180 P) ↔ IsSaturated M P := by
@@ -401,18 +457,22 @@ private theorem sat_of_symm {p q p' q' : ℕ}
     sat (reflectRows P) m n = sat P m n :=
   sat_of_symm P (reflectRows P) m n m n reflectRows reflectRows reflectRows_reflectRows
     (fun M ↦ isSaturated_reflectRows_iff M P) weight_reflectRows
+
 @[simp, grind =] theorem sat_reflectCols {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
     sat (reflectCols P) m n = sat P m n :=
   sat_of_symm P (reflectCols P) m n m n reflectCols reflectCols reflectCols_reflectCols
     (fun M ↦ isSaturated_reflectCols_iff M P) weight_reflectCols
+
 @[simp, grind =] theorem sat_rotate90CW {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
     sat (rotate90CW P) n m = sat P m n :=
   sat_of_symm P (rotate90CW P) m n n m rotate90CW rotate90CCW rotate90CW_rotate90CCW
     (fun M ↦ isSaturated_rotate90CW_iff M P) weight_rotate90CW
+
 @[simp, grind =] theorem sat_rotate90CCW {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
     sat (rotate90CCW P) n m = sat P m n :=
   sat_of_symm P (rotate90CCW P) m n n m rotate90CCW rotate90CW rotate90CCW_rotate90CW
     (fun M ↦ isSaturated_rotate90CCW_iff M P) weight_rotate90CCW
+
 @[simp, grind =] theorem sat_rotate180 {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
     sat (rotate180 P) m n = sat P m n :=
   sat_of_symm P (rotate180 P) m n m n rotate180 rotate180 rotate180_rotate180
@@ -451,43 +511,51 @@ private theorem isVerticalWitness_reflectRows_imp {m n p q : ℕ}
     IsVerticalWitness (reflectRows M) (reflectRows P) ↔ IsVerticalWitness M P :=
   ⟨fun h ↦ by simpa only [reflectRows_reflectRows] using isVerticalWitness_reflectRows_imp _ _ h,
    isVerticalWitness_reflectRows_imp M P⟩
+
 @[simp, grind =] theorem isHorizontalWitness_reflectCols_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsHorizontalWitness (reflectCols M) (reflectCols P) ↔ IsHorizontalWitness M P := by
   rw [← isVerticalWitness_transpose_iff (reflectCols M) (reflectCols P), reflectCols_transpose,
     reflectCols_transpose]
   simp only [isVerticalWitness_reflectRows_iff, isVerticalWitness_transpose_iff]
+
 @[simp, grind =] theorem isVerticalWitness_reflectCols_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness (reflectCols M) (reflectCols P) ↔ IsVerticalWitness M P := by
   rw [← isHorizontalWitness_transpose_iff (reflectCols M) (reflectCols P), reflectCols_transpose,
     reflectCols_transpose]
   simp only [isHorizontalWitness_reflectRows_iff, isHorizontalWitness_transpose_iff]
+
 @[simp, grind =] theorem isHorizontalWitness_rotate90CW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsHorizontalWitness (rotate90CW M) (rotate90CW P) ↔ IsVerticalWitness M P := by
   rw [rotate90CW_eq_transpose_reflectRows, rotate90CW_eq_transpose_reflectRows]
   simp only [isHorizontalWitness_transpose_iff, isVerticalWitness_reflectRows_iff]
+
 @[simp, grind =] theorem isVerticalWitness_rotate90CW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness (rotate90CW M) (rotate90CW P) ↔ IsHorizontalWitness M P := by
   rw [rotate90CW_eq_transpose_reflectRows, rotate90CW_eq_transpose_reflectRows]
   simp only [isVerticalWitness_transpose_iff, isHorizontalWitness_reflectRows_iff]
+
 @[simp, grind =] theorem isHorizontalWitness_rotate90CCW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsHorizontalWitness (rotate90CCW M) (rotate90CCW P) ↔ IsVerticalWitness M P := by
   rw [rotate90CCW_eq_reflectRows_transpose, rotate90CCW_eq_reflectRows_transpose]
   simp only [isHorizontalWitness_reflectRows_iff, isHorizontalWitness_transpose_iff]
+
 @[simp, grind =] theorem isVerticalWitness_rotate90CCW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness (rotate90CCW M) (rotate90CCW P) ↔ IsHorizontalWitness M P := by
   rw [rotate90CCW_eq_reflectRows_transpose, rotate90CCW_eq_reflectRows_transpose]
   simp only [isVerticalWitness_reflectRows_iff, isVerticalWitness_transpose_iff]
+
 @[simp, grind =] theorem isHorizontalWitness_rotate180_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsHorizontalWitness (rotate180 M) (rotate180 P) ↔ IsHorizontalWitness M P := by
   rw [rotate180_def, rotate180_def]
   simp only [isHorizontalWitness_reflectRows_iff, isHorizontalWitness_reflectCols_iff]
+
 @[simp, grind =] theorem isVerticalWitness_rotate180_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness (rotate180 M) (rotate180 P) ↔ IsVerticalWitness M P := by
@@ -498,20 +566,24 @@ private theorem isVerticalWitness_reflectRows_imp {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness (reflectRows M) (reflectRows P) ↔ IsWitness M P := by
   simp only [isWitness_iff, isHorizontalWitness_reflectRows_iff, isVerticalWitness_reflectRows_iff]
+
 @[simp, grind =] theorem isWitness_reflectCols_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness (reflectCols M) (reflectCols P) ↔ IsWitness M P := by
   simp only [isWitness_iff, isHorizontalWitness_reflectCols_iff, isVerticalWitness_reflectCols_iff]
+
 @[simp, grind =] theorem isWitness_rotate90CW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness (rotate90CW M) (rotate90CW P) ↔ IsWitness M P := by
   simp only [isWitness_iff, isHorizontalWitness_rotate90CW_iff, isVerticalWitness_rotate90CW_iff]
   exact and_comm
+
 @[simp, grind =] theorem isWitness_rotate90CCW_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness (rotate90CCW M) (rotate90CCW P) ↔ IsWitness M P := by
   simp only [isWitness_iff, isHorizontalWitness_rotate90CCW_iff, isVerticalWitness_rotate90CCW_iff]
   exact and_comm
+
 @[simp, grind =] theorem isWitness_rotate180_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness (rotate180 M) (rotate180 P) ↔ IsWitness M P := by

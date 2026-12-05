@@ -98,8 +98,10 @@ def centerGroup : CommGroup (center L) where
 @[simp] theorem coe_one_centerGroup :
     ((@OfNat.ofNat (center L) 1 (@One.toOfNat1 _ (centerGroup L).toOne) : center L) : L) = 1 :=
   rfl
+
 @[simp] theorem coe_mul_centerGroup (a b : center L) :
     ((@HMul.hMul _ _ _ (@instHMul _ (centerGroup L).toMul) a b : center L) : L) = a.1 * b.1 := rfl
+
 @[simp] theorem coe_inv_centerGroup (a : center L) :
     ((@Inv.inv _ (centerGroup L).toInv a : center L) : L) = leftInv a.1 := rfl
 
@@ -109,8 +111,10 @@ def powLeft (x : L) : ℕ → L
   | n + 1 => powLeft x n * x
 
 @[simp, grind =] theorem powLeft_zero (x : L) : powLeft L x 0 = 1 := rfl
+
 @[simp, grind =] theorem powLeft_succ (x : L) (n : ℕ) :
     powLeft L x (n + 1) = powLeft L x n * x := rfl
+
 @[grind =] theorem powLeft_one (x : L) : powLeft L x 1 = x := one_mul x
 
 /-- For any `z ∈ center L`, left-associated loop powers `powLeft L z k` agree with group powers in

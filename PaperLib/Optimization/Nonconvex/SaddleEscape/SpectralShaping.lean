@@ -344,6 +344,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 on each `λ`-eigenspace by `|λ| ^ p / ∑ j, |λ_j| ^ p`. -/
 noncomputable def powerShapingOp (H : E →L[ℝ] E) (hH : IsSelfAdjoint H) (p : ℝ) : E →L[ℝ] E :=
   spectralMap H hH (fun t ↦ |t| ^ p / ∑ j, |hH.isSymmetric.eigenvalues rfl j| ^ p)
+
 /-- Definitional unfolding of `powerShapingOp`. -/
 theorem powerShapingOp_def (H : E →L[ℝ] E) (hH : IsSelfAdjoint H) (p : ℝ) :
     powerShapingOp H hH p =
@@ -509,6 +510,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Active (nonzero) spectral modes `{i | ν i ≠ 0}` of a finite eigenvalue tuple `ν : ι → ℝ`. -/
 noncomputable def activeModes (ν : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ ν i ≠ 0) (fun _ ↦ Classical.propDecidable _) Finset.univ
+
 /-- Definitional unfolding of `activeModes` for any `DecidablePred`. -/
 theorem activeModes_def (ν : ι → ℝ) [DecidablePred fun i ↦ ν i ≠ 0] :
     activeModes ν = Finset.univ.filter (fun i ↦ ν i ≠ 0) := by ext i; simp [activeModes]
@@ -642,6 +644,7 @@ private lemma tendsto_effectiveCondNumber_of_rescaled {α : Type*} {l : Filter �
 
 /-- Regularized `p`-power spectral shaper `φ_{p, δ}(lam) = |lam| ^ p / (|lam| ^ p + δ)`. -/
 noncomputable def powerRegShaper (p δ lam : ℝ) : ℝ := |lam| ^ p / (|lam| ^ p + δ)
+
 /-- Definitional unfolding of `powerRegShaper`. -/
 theorem powerRegShaper_def (p δ lam : ℝ) :
     powerRegShaper p δ lam = |lam| ^ p / (|lam| ^ p + δ) := by rfl
@@ -742,6 +745,7 @@ theorem not_tendsto_effectiveCondNumber_powerRegShaper_one {p : ℝ} (hp : 0 < p
 
 /-- Inverse-saturation spectral shaper `ψ_δ(lam) = δ / (|lam| + δ)`. -/
 noncomputable def invSatShaper (δ lam : ℝ) : ℝ := δ / (|lam| + δ)
+
 /-- Definitional unfolding of `invSatShaper`. -/
 theorem invSatShaper_def (δ lam : ℝ) : invSatShaper δ lam = δ / (|lam| + δ) := by rfl
 
@@ -809,6 +813,7 @@ noncomputable def empiricalGram (g : κ → E) : E →L[ℝ] E :=
 /-- Definitional unfolding of `empiricalGram`. -/
 theorem empiricalGram_def (g : κ → E) :
     empiricalGram g = ∑ j : κ, InnerProductSpace.rankOne ℝ (g j) (g j) := by rfl
+
 /-- Pointwise expansion of `empiricalGram g x`. -/
 @[simp, grind =] theorem empiricalGram_apply (g : κ → E) (x : E) :
     empiricalGram g x = ∑ j : κ, ⟪g j, x⟫_ℝ • g j := by simp [empiricalGram_def]
@@ -1010,8 +1015,11 @@ section ConcreteWitnesses
 
 /-- Eigenvalue pair `(-1, 2)` of a prototype indefinite 2D saddle Hessian. -/
 private def saddleEigenvaluesTwo : Fin 2 → ℝ := ![-1, 2]
+
 private theorem saddleEigenvaluesTwo_def : saddleEigenvaluesTwo = ![-1, 2] := by rfl
+
 private theorem saddleEigenvaluesTwo_zero : saddleEigenvaluesTwo 0 = -1 := by rfl
+
 private theorem saddleEigenvaluesTwo_one : saddleEigenvaluesTwo 1 = 2 := by rfl
 
 /-- Concrete indefinite self-adjoint saddle operator `diag(-1, 2)` on `EuclideanSpace ℝ (Fin 2)`. -/
@@ -1019,6 +1027,7 @@ private noncomputable def saddleDiagTwo :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   ∑ i : Fin 2, saddleEigenvaluesTwo i • InnerProductSpace.rankOne ℝ
     (EuclideanSpace.basisFun (Fin 2) ℝ i) (EuclideanSpace.basisFun (Fin 2) ℝ i)
+
 private theorem saddleDiagTwo_def :
     saddleDiagTwo = ∑ i : Fin 2, saddleEigenvaluesTwo i • InnerProductSpace.rankOne ℝ
       (EuclideanSpace.basisFun (Fin 2) ℝ i) (EuclideanSpace.basisFun (Fin 2) ℝ i) := by rfl

@@ -910,25 +910,31 @@ open scoped TensorProduct
 private lemma subsingleton_of_inj {α β : Sort*} {f : α → β} (hf : Function.Injective f)
     (h : Subsingleton β) : Subsingleton α :=
   ⟨fun x y ↦ hf (h.elim (f x) (f y))⟩
+
 private lemma isSepClosed_res_of_field (k : Type u) [Field k] [IsSepClosed k] :
     IsSepClosed (IsLocalRing.ResidueField k) :=
   IsSepClosed.of_ringEquiv <| RingEquiv.ofBijective (IsLocalRing.residue k)
     ⟨(IsLocalRing.residue k).injective, IsLocalRing.residue_surjective⟩
+
 private lemma isUnit_nat_map_hom {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
     {n : ℕ} (hn : IsUnit (n : R)) : IsUnit (n : S) := by
   simpa only [map_natCast] using hn.map φ
+
 private lemma neZero_of_isUnit_nat {R : Type u} [CommRing R] [Nontrivial R] {n : ℕ}
     (hn : IsUnit (n : R)) : NeZero n :=
   ⟨by rintro rfl; simp at hn⟩
+
 private lemma h90_surj (X : Scheme.{u}) :
     Function.Surjective (zariskiToEtaleLerayEdge X X.smallEtaleGm 1) := fun y ↦
   ⟨(zariskiToEtaleLerayEdgeGmOneAddEquiv X).symm y,
     (zariskiToEtaleLerayEdgeGmOneAddEquiv_apply X _).symm.trans
       ((zariskiToEtaleLerayEdgeGmOneAddEquiv X).apply_symm_apply y)⟩
+
 private def sheafHAddEquiv {X : Scheme.{u}}
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (e : F ≅ G) (q : ℕ) :
     F.H q ≃+ G.H q :=
   ((Sheaf.functorH X.smallEtaleTopology q).mapIso e).addCommGroupIsoToAddEquiv
+
 private def uliftZModTensorEquiv (n : ℕ) :
     TensorProduct ℤ (ULift.{u} (ZMod n)) (ULift.{u} (ZMod n)) ≃+ ULift.{u} (ZMod n) :=
   let f := TensorProduct.lift (LinearMap.mul ℤ (ULift.{u} (ZMod n)))
@@ -949,6 +955,7 @@ private def uliftZModTensorEquiv (n : ℕ) :
         change ULift.up (1 : ZMod n) ⊗ₜ[ℤ] (f (x ⊗ₜ[ℤ] y)) = x ⊗ₜ[ℤ] y
         rw [hf, hx, TensorProduct.smul_tmul]
       | add _ _ h₁ h₂ => rw [map_add, map_add, h₁, h₂] }
+
 private def zmodAddEquivRootsOfUnity {A : Type u} [CommRing A] [Nontrivial A] {n : ℕ}
     (hn : IsUnit (n : A)) (ζ : rootsOfUnity n A)
     (hsep : ∀ i j : Fin n, i ≠ j → IsUnit (((ζ : Aˣ) : A) ^ i.val - ((ζ : Aˣ) : A) ^ j.val))
@@ -958,16 +965,19 @@ private def zmodAddEquivRootsOfUnity {A : Type u} [CommRing A] [Nontrivial A] {n
   have : IsCyclic (rootsOfUnity n A) :=
     ⟨⟨ζ, fun u ↦ let ⟨i, hi⟩ := hpow u; ⟨i.val, by simp [hi]⟩⟩⟩
   (isPrimitiveRoot_of_sep hn ζ hsep).zmodEquivRootsOfUnity
+
 private def tensorULiftZModStep {n : ℕ} {M N : Type u} [AddCommGroup M] [AddCommGroup N]
     (eM : M ≃+ ULift.{u} (ZMod n)) (eN : N ≃+ ULift.{u} (ZMod n)) :
     TensorProduct ℤ M N ≃+ ULift.{u} (ZMod n) :=
   (TensorProduct.congr eM.toIntLinearEquiv eN.toIntLinearEquiv).toAddEquiv.trans
     (uliftZModTensorEquiv.{u} n)
+
 private def muTensorGroupAddEquivULiftZModAux {A : Type u} [CommRing A] {n : ℕ}
     (e1 : muTensorGroup A n 1 ≃+ ULift.{u} (ZMod n)) :
     ∀ r : ℕ, muTensorGroup A n (r + 1) ≃+ ULift.{u} (ZMod n)
   | 0 => e1
   | r + 1 => tensorULiftZModStep (muTensorGroupAddEquivULiftZModAux e1 r) e1
+
 private def muTensorGroupAddEquivULiftZMod (A : Type u) [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {n : ℕ} (hn : IsUnit (n : A)) :
     ∀ r : ℕ, muTensorGroup A n r ≃+ ULift.{u} (ZMod n)
@@ -978,6 +988,7 @@ private def muTensorGroupAddEquivULiftZMod (A : Type u) [CommRing A] [HenselianL
       (ULift.ringEquiv.toAddEquiv.trans
         (zmodAddEquivRootsOfUnity hn hζ.choose hζ.choose_spec.1 hζ.choose_spec.2)).symm
     muTensorGroupAddEquivULiftZModAux e1 r
+
 private def smallEtaleMuTensorIsoConstULiftZMod {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
@@ -987,6 +998,7 @@ private def smallEtaleMuTensorIsoConstULiftZMod {A : Type u} [CommRing A] [Hense
   (asIso (smallEtaleMuTensorConstHom π n r)).symm ≪≫
     (constantSheaf X.smallEtaleTopology AddCommGrpCat.{u}).mapIso
       (muTensorGroupAddEquivULiftZMod A hn r).toAddCommGrpIso
+
 private def smallEtaleMuTensorIsoMu {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) (r : ℕ) :
@@ -994,11 +1006,13 @@ private def smallEtaleMuTensorIsoMu {A : Type u} [CommRing A] [HenselianLocalRin
   smallEtaleMuTensorIsoConstULiftZMod π hn r ≪≫
     (smallEtaleMuTensorIsoConstULiftZMod π hn 1).symm ≪≫
     smallEtaleMuTensorOneIso X n
+
 private def twistBasisElem (A : Type u) [CommRing A] (n : ℕ) (ζ : rootsOfUnity n A) :
     ∀ s : ℕ, muTensorGroup A n s
   | 0 => ULift.up (1 : ZMod n)
   | 1 => Additive.ofMul ζ
   | s + 2 => twistBasisElem A n ζ (s + 1) ⊗ₜ[ℤ] Additive.ofMul ζ
+
 private lemma exists_zsmul_twistBasisElem {A : Type u} [CommRing A] {n : ℕ}
     (ζ : rootsOfUnity n A) (hpow : ∀ u : rootsOfUnity n A, ∃ i : Fin n, u = ζ ^ i.val) :
     ∀ (r : ℕ) (v : muTensorGroup A n r), ∃ m : ℤ, v = m • twistBasisElem A n ζ r
@@ -1022,6 +1036,7 @@ private lemma exists_zsmul_twistBasisElem {A : Type u} [CommRing A] {n : ℕ}
         rw [toMul_zsmul, toMul_ofMul, zpow_natCast]; exact hi₂)
       refine ⟨m₁ * (i₂.val : ℤ), ?_⟩
       rw [hw₂, TensorProduct.tmul_smul, TensorProduct.smul_tmul', smul_smul, mul_comm]; rfl
+
 private lemma isIso_twistSheafHom_unit {A : Type u} [CommRing A] [HenselianLocalRing A]
     [IsSepClosed (IsLocalRing.ResidueField A)] {X : Scheme.{u}} (π : X ⟶ Spec (.of A))
     {n : ℕ} (hn : IsUnit (n : A)) (ζ : rootsOfUnity n A)
@@ -1074,6 +1089,7 @@ private lemma isIso_twistSheafHom_unit {A : Type u} [CommRing A] [HenselianLocal
       twistSheafHom π n s (twistBasisElem A n ζ s)) :=
     IsIso.of_isIso_comp_left (smallEtaleMuTensorConstHom π n 1) _
   exact IsIso.of_isIso_comp_left (smallEtaleMuTensorOneIso X n).hom _
+
 private lemma exists_zsmul_twistingEtaleClass (A : Type u) [CommRing A] [IsLocalRing A]
     (p : (projectiveLine A).smallEtaleGm.H 1) : ∃ m : ℤ, m • twistingEtaleClass A = p := by
   let X := projectiveLine A
@@ -1170,6 +1186,7 @@ private lemma kummer_δ1_surj_iff_gmH2_nTorsion (X : Scheme.{u}) (n : ℕ)
     exact (Scheme.map_smallEtalePowHom_apply X n 2
       (Sheaf.H.map (X.smallEtaleMuToGm n) 2 z)).symm.trans
       ((Sheaf.H.exact_map_map hK 2 _).mpr ⟨z, rfl⟩)
+
 private lemma bijective_iff_injective_of_comp {α β γ : Type*} {f : α → β} {g : β → γ} {h : α → γ}
     (hf : Function.Injective f) (hcomp : g ∘ f = h) (hh : Function.Bijective h) :
     Function.Bijective f ↔ Function.Injective g := by

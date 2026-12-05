@@ -64,10 +64,13 @@ section InvariantMean
 private def DiscGrp (H : Type*) := H
 
 private instance instTopologicalSpaceDiscGrp (H : Type*) : TopologicalSpace (DiscGrp H) := ⊥
+
 private instance instDiscreteTopologyDiscGrp (H : Type*) : DiscreteTopology (DiscGrp H) :=
   discreteTopology_bot (DiscGrp H)
+
 private instance instCommGroupDiscGrp (H : Type*) [CommGroup H] : CommGroup (DiscGrp H) :=
   ‹CommGroup H›
+
 private instance instIsTopologicalGroupDiscGrp (H : Type*) [CommGroup H] :
     IsTopologicalGroup (DiscGrp H) :=
   inferInstance

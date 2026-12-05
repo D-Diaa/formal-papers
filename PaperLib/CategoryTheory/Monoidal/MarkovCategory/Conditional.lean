@@ -154,17 +154,22 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [MarkovCategory.
 
 /-- The first marginal `A ⟶ X` of `f : A ⟶ X ⊗ Y`, obtained by discarding `Y`. -/
 def marginalFst {A X Y : C} (f : A ⟶ X ⊗ Y) : A ⟶ X := f ≫ (𝟙 X ⊗ₘ ε[Y]) ≫ (ρ_ X).hom
+
 /-- The second marginal `A ⟶ Y` of `f : A ⟶ X ⊗ Y`, obtained by discarding `X`. -/
 def marginalSnd {A X Y : C} (f : A ⟶ X ⊗ Y) : A ⟶ Y := f ≫ (ε[X] ⊗ₘ 𝟙 Y) ≫ (λ_ Y).hom
+
 /-- Definitional formula for `marginalFst`. -/
 theorem marginalFst_def {A X Y : C} (f : A ⟶ X ⊗ Y) :
     marginalFst f = f ≫ (𝟙 X ⊗ₘ ε[Y]) ≫ (ρ_ X).hom := by with_unfolding_all rfl
+
 /-- Definitional formula for `marginalSnd`. -/
 theorem marginalSnd_def {A X Y : C} (f : A ⟶ X ⊗ Y) :
     marginalSnd f = f ≫ (ε[X] ⊗ₘ 𝟙 Y) ≫ (λ_ Y).hom := by with_unfolding_all rfl
+
 /-- Pre-composition commutes with `marginalFst`. -/
 theorem marginalFst_comp {B A X Y : C} (k : B ⟶ A) (f : A ⟶ X ⊗ Y) :
     marginalFst (k ≫ f) = k ≫ marginalFst f := by simp [marginalFst_def]
+
 /-- Pre-composition commutes with `marginalSnd`. -/
 theorem marginalSnd_comp {B A X Y : C} (k : B ⟶ A) (f : A ⟶ X ⊗ Y) :
     marginalSnd (k ≫ f) = k ≫ marginalSnd f := by simp [marginalSnd_def]
@@ -188,39 +193,52 @@ theorem marginalSnd_comp {B A X Y : C} (k : B ⟶ A) (f : A ⟶ X ⊗ Y) :
 @[simp, grind =] theorem marginalFst_comp_whiskerLeft {A X Y Z : C} (f : A ⟶ X ⊗ Y)
     (h : Y ⟶ Z) : marginalFst (f ≫ (X ◁ h)) = marginalFst f := by
   simpa using marginalFst_comp_tensorHom f (𝟙 X) h
+
 @[simp, grind =] theorem marginalFst_comp_whiskerRight {A X X' Y : C} (f : A ⟶ X ⊗ Y)
     (g : X ⟶ X') : marginalFst (f ≫ (g ▷ Y)) = marginalFst f ≫ g := by
   simpa using marginalFst_comp_tensorHom f g (𝟙 Y)
+
 @[simp, grind =] theorem marginalSnd_comp_whiskerLeft {A X Y Z : C} (f : A ⟶ X ⊗ Y)
     (h : Y ⟶ Z) : marginalSnd (f ≫ (X ◁ h)) = marginalSnd f ≫ h := by
   simpa using marginalSnd_comp_tensorHom f (𝟙 X) h
+
 @[simp, grind =] theorem marginalSnd_comp_whiskerRight {A X X' Y : C} (f : A ⟶ X ⊗ Y)
     (g : X ⟶ X') : marginalSnd (f ≫ (g ▷ Y)) = marginalSnd f := by
   simpa using marginalSnd_comp_tensorHom f g (𝟙 Y)
+
 @[simp, grind =] theorem marginalFst_copy (X : C) : marginalFst Δ[X] = 𝟙 X := by
   simp [marginalFst_def]
+
 @[simp, grind =] theorem marginalSnd_copy (X : C) : marginalSnd Δ[X] = 𝟙 X := by
   simp [marginalSnd_def]
+
 @[simp, grind =] theorem marginalFst_comp_copy {A X : C} (p : A ⟶ X) :
     marginalFst (p ≫ Δ[X]) = p := by rw [marginalFst_comp, marginalFst_copy, Category.comp_id]
+
 @[simp, grind =] theorem marginalSnd_comp_copy {A X : C} (p : A ⟶ X) :
     marginalSnd (p ≫ Δ[X]) = p := by rw [marginalSnd_comp, marginalSnd_copy, Category.comp_id]
+
 @[simp, grind =] theorem marginalFst_comp_braiding {A X Y : C} (f : A ⟶ X ⊗ Y) :
     marginalFst (f ≫ (β_ X Y).hom) = marginalSnd f := by
   rw [marginalFst_def, marginalSnd_def]; simp only [Category.assoc, id_tensorHom, tensorHom_id]
   slice_lhs 2 3 => rw [← braiding_naturality_left]
   simp
+
 @[simp, grind =] theorem marginalSnd_comp_braiding {A X Y : C} (f : A ⟶ X ⊗ Y) :
     marginalSnd (f ≫ (β_ X Y).hom) = marginalFst f := by
   rw [marginalSnd_def, marginalFst_def]; simp only [Category.assoc, id_tensorHom, tensorHom_id]
   slice_lhs 2 3 => rw [← braiding_naturality_right]
   simp
+
 @[simp, grind =] theorem marginalFst_tensorUnit_right {A X : C} (f : A ⟶ X ⊗ 𝟙_ C) :
     marginalFst f = f ≫ (ρ_ X).hom := by simp [marginalFst_def, discard_unit]
+
 @[simp, grind =] theorem marginalSnd_tensorUnit_left {A Y : C} (f : A ⟶ 𝟙_ C ⊗ Y) :
     marginalSnd f = f ≫ (λ_ Y).hom := by simp [marginalSnd_def, discard_unit]
+
 @[simp, grind =] theorem marginalFst_tensorUnit_left {A Y : C} (f : A ⟶ 𝟙_ C ⊗ Y) :
     marginalFst f = ε[A] := eq_discard A _
+
 @[simp, grind =] theorem marginalSnd_tensorUnit_right {A X : C} (f : A ⟶ X ⊗ 𝟙_ C) :
     marginalSnd f = ε[A] := eq_discard A _
 
@@ -234,10 +252,12 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [MarkovCategory.
 /-- The conditioning source `A ⟶ X ⊗ (X ⊗ A)` associated to `p : A ⟶ X`. -/
 def condSource {A X : C} (p : A ⟶ X) : A ⟶ X ⊗ (X ⊗ A) :=
   Δ[A] ≫ ((p ≫ Δ[X]) ⊗ₘ 𝟙 A) ≫ (α_ X X A).hom
+
 /-- Definitional formula for `condSource`. -/
 theorem condSource_def {A X : C} (p : A ⟶ X) :
     condSource p = Δ[A] ≫ ((p ≫ Δ[X]) ⊗ₘ 𝟙 A) ≫ (α_ X X A).hom := by
   with_unfolding_all rfl
+
 /-- Whisker-normalized form of `condSource`. -/
 theorem condSource_eq {A X : C} (p : A ⟶ X) :
     condSource p = Δ[A] ≫ ((p ≫ Δ[X]) ▷ A) ≫ (α_ X X A).hom := by simp [condSource_def]
@@ -321,10 +341,12 @@ private lemma condSource_counit (A : C) : condSource ε[A] = (λ_ A).inv ≫ (�
 `condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ c) = f`. -/
 def IsConditional {A X Y : C} (f : A ⟶ X ⊗ Y) (c : X ⊗ A ⟶ Y) : Prop :=
   condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ c) = f
+
 /-- Definitional characterization of `IsConditional`. -/
 theorem isConditional_def {A X Y : C} (f : A ⟶ X ⊗ Y) (c : X ⊗ A ⟶ Y) :
     IsConditional f c = (condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ c) = f) := by
   with_unfolding_all rfl
+
 @[simp, grind =] theorem isConditional_iff {A X Y : C} (f : A ⟶ X ⊗ Y) (c : X ⊗ A ⟶ Y) :
     IsConditional f c ↔ condSource (marginalFst f) ≫ (X ◁ c) = f := by simp [isConditional_def]
 
@@ -332,21 +354,26 @@ namespace IsConditional
 /-- Defining equation of a conditional. -/
 theorem eq {A X Y : C} {f : A ⟶ X ⊗ Y} {c : X ⊗ A ⟶ Y} (h : IsConditional f c) :
     condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ c) = f := (isConditional_def f c).mp h
+
 /-- Whisker-normalized defining equation of a conditional. -/
 @[reassoc] theorem comp_whiskerLeft {A X Y : C} {f : A ⟶ X ⊗ Y} {c : X ⊗ A ⟶ Y}
     (h : IsConditional f c) : condSource (marginalFst f) ≫ (X ◁ c) = f :=
   (isConditional_iff f c).mp h
+
 /-- Any `p` satisfying `condSource p ≫ (𝟙 X ⊗ₘ c) = f` equals `marginalFst f`. -/
 theorem marginalFst_eq {A X Y : C} {f : A ⟶ X ⊗ Y} {p : A ⟶ X} {c : X ⊗ A ⟶ Y}
     (h : condSource p ≫ (𝟙 X ⊗ₘ c) = f) : marginalFst f = p := by rw [← h]; simp
+
 /-- Second marginal formula for a conditional `c`. -/
 theorem marginalSnd_eq {A X Y : C} {f : A ⟶ X ⊗ Y} {c : X ⊗ A ⟶ Y} (h : IsConditional f c) :
     marginalSnd f = Δ[A] ≫ (marginalFst f ▷ A) ≫ c := by
   rw [← h.comp_whiskerLeft]; simp [Category.assoc]
+
 /-- Post-composition on the second factor preserves conditionals. -/
 theorem comp_id_tensor {A X Y Z : C} {f : A ⟶ X ⊗ Y} {c : X ⊗ A ⟶ Y}
     (h : IsConditional f c) (g : Y ⟶ Z) : IsConditional (f ≫ (𝟙 X ⊗ₘ g)) (c ≫ g) := by
   rw [isConditional_iff, marginalFst_comp_tensorHom, Category.comp_id, ← h.comp_whiskerLeft]; simp
+
 /-- Pre-composition with a deterministic morphism preserves conditionals. -/
 theorem deterministic_comp {B A X Y : C} {f : A ⟶ X ⊗ Y} {c : X ⊗ A ⟶ Y}
     (h : IsConditional f c) (k : B ⟶ A) [Deterministic k] :
@@ -359,9 +386,11 @@ end IsConditional
 theorem isConditional_of_condSource_comp {A X Y : C} {f : A ⟶ X ⊗ Y} {p : A ⟶ X}
     {c : X ⊗ A ⟶ Y} (h : condSource p ≫ (𝟙 X ⊗ₘ c) = f) : IsConditional f c := by
   rw [isConditional_def, IsConditional.marginalFst_eq h, h]
+
 /-- Discarding `X ⊗ A` is a conditional of any `f : A ⟶ X ⊗ 𝟙_ C`. -/
 theorem isConditional_counit {A X : C} (f : A ⟶ X ⊗ 𝟙_ C) : IsConditional f ε[X ⊗ A] := by
   rw [isConditional_iff, condSource_comp_whiskerLeft_counit, marginalFst_tensorUnit_right]; simp
+
 /-- When `X = 𝟙_ C`, `f : A ⟶ 𝟙_ C ⊗ Y` has unique conditional `(λ_ A).hom ≫ f ≫ (λ_ Y).hom`. -/
 theorem isConditional_tensorUnit_left_iff {A Y : C} (f : A ⟶ 𝟙_ C ⊗ Y) (c : 𝟙_ C ⊗ A ⟶ Y) :
     IsConditional f c ↔ c = (λ_ A).hom ≫ f ≫ (λ_ Y).hom := by
@@ -460,24 +489,30 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [MarkovCategory.
 /-- Two-argument `p`-almost-sure equality of `f g : X ⊗ A ⟶ Y` along `p : A ⟶ X`. -/
 def IsGASEq₂ {A X Y : C} (p : A ⟶ X) (f g : X ⊗ A ⟶ Y) : Prop :=
   condSource p ≫ (𝟙 X ⊗ₘ f) = condSource p ≫ (𝟙 X ⊗ₘ g)
+
 /-- Definitional characterization of `IsGASEq₂`. -/
 theorem isGASEq₂_def {A X Y : C} (p : A ⟶ X) (f g : X ⊗ A ⟶ Y) :
     IsGASEq₂ p f g = (condSource p ≫ (𝟙 X ⊗ₘ f) = condSource p ≫ (𝟙 X ⊗ₘ g)) := by
   with_unfolding_all rfl
+
 @[simp, grind =] theorem isGASEq₂_iff {A X Y : C} (p : A ⟶ X) (f g : X ⊗ A ⟶ Y) :
     IsGASEq₂ p f g ↔ condSource p ≫ (X ◁ f) = condSource p ≫ (X ◁ g) := by simp [isGASEq₂_def]
 
 namespace IsGASEq₂
 @[refl] theorem refl {A X Y : C} (p : A ⟶ X) (f : X ⊗ A ⟶ Y) : IsGASEq₂ p f f := by
   rw [isGASEq₂_def]
+
 @[symm] theorem symm {A X Y : C} {p : A ⟶ X} {f g : X ⊗ A ⟶ Y}
     (h : IsGASEq₂ p f g) : IsGASEq₂ p g f := by rw [isGASEq₂_def] at h ⊢; exact h.symm
+
 @[trans] theorem trans {A X Y : C} {p : A ⟶ X} {f g k : X ⊗ A ⟶ Y}
     (h₁ : IsGASEq₂ p f g) (h₂ : IsGASEq₂ p g k) : IsGASEq₂ p f k := by
   rw [isGASEq₂_def] at h₁ h₂ ⊢; exact h₁.trans h₂
+
 /-- Strict equality implies `IsGASEq₂`. -/
 theorem of_eq {A X Y : C} (p : A ⟶ X) {f g : X ⊗ A ⟶ Y} (h : f = g) :
     IsGASEq₂ p f g := h ▸ refl p f
+
 /-- Post-composition preserves `IsGASEq₂`. -/
 theorem comp {A X Y Z : C} {p : A ⟶ X} {f g : X ⊗ A ⟶ Y}
     (hfg : IsGASEq₂ p f g) (h : Y ⟶ Z) : IsGASEq₂ p (f ≫ h) (g ≫ h) := by
@@ -487,10 +522,12 @@ end IsGASEq₂
 /-- `IsGASEq₂ p` is an equivalence relation on `X ⊗ A ⟶ Y`. -/
 theorem isGASEq₂_equivalence {A X Y : C} (p : A ⟶ X) : _root_.Equivalence (IsGASEq₂ (Y := Y) p) :=
   ⟨IsGASEq₂.refl p, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Any two conditionals of `f` are `(marginalFst f)`-g.a.s. equal. -/
 theorem IsConditional.isGASEq₂ {A X Y : C} {f : A ⟶ X ⊗ Y} {c₁ c₂ : X ⊗ A ⟶ Y}
     (h₁ : IsConditional f c₁) (h₂ : IsConditional f c₂) : IsGASEq₂ (marginalFst f) c₁ c₂ :=
   (isGASEq₂_def _ _ _).mpr (h₁.eq.trans h₂.eq.symm)
+
 /-- A morphism `(marginalFst f)`-g.a.s. equal to a conditional of `f` is also a conditional. -/
 theorem IsConditional.of_isGASEq₂ {A X Y : C} {f : A ⟶ X ⊗ Y} {c₁ c₂ : X ⊗ A ⟶ Y}
     (h₁ : IsConditional f c₁) (heq : IsGASEq₂ (marginalFst f) c₁ c₂) : IsConditional f c₂ :=
@@ -508,21 +545,25 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [MarkovCategory.
 def IsConditionalDeterministic {A X Y : C} (f : A ⟶ X ⊗ Y) (c : X ⊗ A ⟶ Y) : Prop :=
   condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ (c ≫ Δ[Y])) =
     condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ (Δ[X ⊗ A] ≫ (c ⊗ₘ c)))
+
 /-- Definitional characterization of `IsConditionalDeterministic`. -/
 theorem isConditionalDeterministic_def {A X Y : C} (f : A ⟶ X ⊗ Y) (c : X ⊗ A ⟶ Y) :
     IsConditionalDeterministic f c = (condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ (c ≫ Δ[Y])) =
       condSource (marginalFst f) ≫ (𝟙 X ⊗ₘ (Δ[X ⊗ A] ≫ (c ⊗ₘ c)))) := by
   with_unfolding_all rfl
+
 @[simp, grind =] theorem isConditionalDeterministic_iff {A X Y : C} (f : A ⟶ X ⊗ Y)
     (c : X ⊗ A ⟶ Y) : IsConditionalDeterministic f c ↔
       condSource (marginalFst f) ≫ (X ◁ (c ≫ Δ[Y])) =
         condSource (marginalFst f) ≫ (X ◁ (Δ[X ⊗ A] ≫ (c ⊗ₘ c))) := by
   simp [isConditionalDeterministic_def]
+
 /-- Characterization of `IsConditionalDeterministic` via `IsGASEq₂`. -/
 theorem isConditionalDeterministic_iff_isGASEq₂ {A X Y : C} (f : A ⟶ X ⊗ Y) (c : X ⊗ A ⟶ Y) :
     IsConditionalDeterministic f c ↔
       IsGASEq₂ (marginalFst f) (c ≫ Δ[Y]) (Δ[X ⊗ A] ≫ (c ⊗ₘ c)) := by
   rw [isConditionalDeterministic_def, isGASEq₂_def]
+
 /-- Rewriting the LHS of `IsConditionalDeterministic f c` to `f ≫ (𝟙 X ⊗ₘ Δ[Y])` when
 `IsConditional f c`. -/
 theorem isConditionalDeterministic_iff_comp_copy {A X Y : C} {f : A ⟶ X ⊗ Y} {c : X ⊗ A ⟶ Y}
@@ -534,6 +575,7 @@ theorem isConditionalDeterministic_iff_comp_copy {A X Y : C} {f : A ⟶ X ⊗ Y}
 conditional. -/
 @[expose] def IsDeterministicGiven {A X Y : C} (f : A ⟶ X ⊗ Y) : Prop :=
   ∃ c : X ⊗ A ⟶ Y, IsConditional f c ∧ IsConditionalDeterministic f c
+
 /-- Definitional characterization of `IsDeterministicGiven`. -/
 theorem isDeterministicGiven_def {A X Y : C} (f : A ⟶ X ⊗ Y) :
     IsDeterministicGiven f =
@@ -796,6 +838,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [MarkovCategory.
 conditional of `p ≫ Δ[Θ] ≫ (𝟙 Θ ⊗ₘ f) ≫ (β_ Θ X).hom`. -/
 def IsBayesianInverse {Φ Θ X : C} (p : Φ ⟶ Θ) (f : Θ ⟶ X) (g : X ⊗ Φ ⟶ Θ) : Prop :=
   IsConditional (p ≫ Δ[Θ] ≫ (𝟙 Θ ⊗ₘ f) ≫ (β_ Θ X).hom) g
+
 /-- Definitional characterization of `IsBayesianInverse`. -/
 theorem isBayesianInverse_def {Φ Θ X : C} (p : Φ ⟶ Θ) (f : Θ ⟶ X) (g : X ⊗ Φ ⟶ Θ) :
     IsBayesianInverse p f g = IsConditional (p ≫ Δ[Θ] ≫ (𝟙 Θ ⊗ₘ f) ≫ (β_ Θ X).hom) g := by
@@ -815,6 +858,7 @@ namespace IsBayesianInverse
 theorem isGASEq₂ {Φ Θ X : C} {p : Φ ⟶ Θ} {f : Θ ⟶ X} {g₁ g₂ : X ⊗ Φ ⟶ Θ}
     (h₁ : IsBayesianInverse p f g₁) (h₂ : IsBayesianInverse p f g₂) :
     IsGASEq₂ (p ≫ f) g₁ g₂ := marginalFst_bayesianJoint p f ▸ IsConditional.isGASEq₂ h₁ h₂
+
 /-- A morphism `(p ≫ f)`-g.a.s. equal to a Bayesian inverse of `f` w.r.t. `p` is one too. -/
 theorem of_isGASEq₂ {Φ Θ X : C} {p : Φ ⟶ Θ} {f : Θ ⟶ X} {g₁ g₂ : X ⊗ Φ ⟶ Θ}
     (h₁ : IsBayesianInverse p f g₁) (heq : IsGASEq₂ (p ≫ f) g₁ g₂) :

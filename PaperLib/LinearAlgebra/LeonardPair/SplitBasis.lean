@@ -907,10 +907,13 @@ lemma paramArray_def (Φ : LeonardSys K V d) :
 
 @[simp, grind =] lemma paramArray_theta (Φ : LeonardSys K V d) :
     Φ.paramArray.theta = Φ.theta := rfl
+
 @[simp, grind =] lemma paramArray_thetaStar (Φ : LeonardSys K V d) :
     Φ.paramArray.thetaStar = Φ.thetaStar := rfl
+
 @[simp, grind =] lemma paramArray_varphi (Φ : LeonardSys K V d) :
     Φ.paramArray.varphi = Φ.firstSplitSeq := rfl
+
 @[simp, grind =] lemma paramArray_phi (Φ : LeonardSys K V d) :
     Φ.paramArray.phi = Φ.secondSplitSeq := rfl
 

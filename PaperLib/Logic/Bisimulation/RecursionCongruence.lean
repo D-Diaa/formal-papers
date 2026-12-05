@@ -177,12 +177,16 @@ theorem plug_def (C : RecContext A) (e : RecExpr A) :
 
 @[simp, grind =] theorem plug_hole (e : RecExpr A) :
     (RecContext.hole : RecContext A).plug e = e := rfl
+
 @[simp, grind =] theorem plug_pre (a : A) (C : RecContext A) (e : RecExpr A) :
     (RecContext.pre a C).plug e = .pre a (C.plug e) := rfl
+
 @[simp, grind =] theorem plug_sumL (C : RecContext A) (r e : RecExpr A) :
     (RecContext.sumL C r).plug e = .sum (C.plug e) r := rfl
+
 @[simp, grind =] theorem plug_sumR (l : RecExpr A) (C : RecContext A) (e : RecExpr A) :
     (RecContext.sumR l C).plug e = .sum l (C.plug e) := rfl
+
 @[simp, grind =] theorem plug_mu (C : RecContext A) (e : RecExpr A) :
     (RecContext.mu C).plug e = .mu (C.plug e) := rfl
 

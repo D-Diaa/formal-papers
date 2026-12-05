@@ -171,6 +171,7 @@ private noncomputable def densityResampleProbAux (u v : V) : ℝ :=
   let p := (G.edgeDensity A B : ℝ)
   if A = B then (if G.Adj u v then 1 else 0) else if G.Adj u v then (if p ≤ t then 1 else t / p)
   else (if t ≤ p then 0 else (t - p) / (1 - p))
+
 private lemma densityResampleProbAux_symm (u v : V) :
     densityResampleProbAux G P d u v = densityResampleProbAux G P d v u := by
   dsimp only [densityResampleProbAux]; simp_rw [eq_comm (a := P.part u) (b := P.part v),
@@ -339,17 +340,20 @@ private noncomputable def edgePairMap (A B : Finset V) (hdisj : Disjoint A B) :
     A × B → (⊤ : SimpleGraph V).edgeFinset := fun p ↦ ⟨s(p.1.1, p.2.1),
   (⊤ : SimpleGraph V).mem_edgeFinset.2 fun h ↦
     Finset.disjoint_left.1 hdisj p.1.2 (by dsimp at h; rw [h]; exact p.2.2)⟩
+
 private lemma edgePairMap_injective (A B : Finset V) (hdisj : Disjoint A B) :
     Function.Injective (edgePairMap A B hdisj) := by
   rintro ⟨⟨a₁, ha₁⟩, ⟨b₁, hb₁⟩⟩ ⟨⟨a₂, ha₂⟩, ⟨b₂, hb₂⟩⟩ h
   have h1 := congrArg Subtype.val h; simp only [edgePairMap, Sym2.eq_iff] at h1
   rcases h1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; · rfl
   · exact absurd hb₂ (Finset.disjoint_left.1 hdisj ha₁)
+
 private lemma graphFromEdgeBool_adj_edgePairMap {A B : Finset V} (hdisj : Disjoint A B)
     (x : (⊤ : SimpleGraph V).edgeFinset → Bool) (a : A) (b : B) :
     (graphFromEdgeBool x).Adj a.1 b.1 ↔ x (edgePairMap A B hdisj (a, b)) = true :=
   (graphFromEdgeBool_adj_iff x a.1 b.1).trans
     ⟨fun ⟨_, hx⟩ ↦ hx, fun hx ↦ ⟨fun h ↦ Finset.disjoint_left.1 hdisj a.2 (h ▸ b.2), hx⟩⟩
+
 private lemma sum_sum_densityResampleProb_eq (G : SimpleGraph V) [DecidableRel G.Adj]
     (P : Finpartition (univ : Finset V)) {d : Finset V → Finset V → ℝ}
     (hd01 : ∀ A ∈ P.parts, ∀ B ∈ P.parts, 0 ≤ d A B ∧ d A B ≤ 1)
@@ -491,6 +495,7 @@ theorem sum_bernoulliEdgeWeight_mul_interedges_sub_sq {V : Type*} [Fintype V] [D
 
 private noncomputable def c4Term {V : Type*} {A B : Finset V} (M : A → B → ℝ)
     (a₁ a₂ : A) (b₁ b₂ : B) : ℝ := M a₁ b₁ * M a₁ b₂ * M a₂ b₁ * M a₂ b₂
+
 private lemma c4Sum_split_nondeg_deg {V : Type*} [DecidableEq V] {A B : Finset V} (M : A → B → ℝ) :
     c4Sum M = (∑ a₁ : A, ∑ a₂ : A, ∑ b₁ : B, ∑ b₂ : B,
       if a₁ ≠ a₂ ∧ b₁ ≠ b₂ then c4Term M a₁ a₂ b₁ b₂ else 0) +
@@ -663,18 +668,22 @@ private noncomputable def editSlack (η : ℝ) (x : (⊤ : SimpleGraph V).edgeFi
   ((#(G.edgeFinset ∆ (graphFromEdgeBool x).edgeFinset) : ℝ) - (1 / 2 : ℝ) * ∑ A ∈ P.parts,
     ∑ B ∈ P.parts with A ≠ B, |d A B - (G.edgeDensity A B : ℝ)| * (#A : ℝ) * (#B : ℝ)) ^ 2 /
     (η * (Fintype.card V : ℝ) ^ 2) ^ 2
+
 private noncomputable def densitySlack (η : ℝ) (x : (⊤ : SimpleGraph V).edgeFinset → Bool) : ℝ :=
   ∑ A ∈ P.parts, ∑ B ∈ P.parts with A ≠ B,
     ((#((graphFromEdgeBool x).interedges A B) : ℝ) - d A B * (#A : ℝ) * (#B : ℝ)) ^ 2 /
       (η * (#A : ℝ) * (#B : ℝ)) ^ 2
+
 private noncomputable def c4Slack (ε_in ε_out : ℝ) [∀ A B, Decidable (G.IsUniform ε_in A B)]
     (x : (⊤ : SimpleGraph V).edgeFinset → Bool) : ℝ :=
   ∑ A ∈ P.parts, ∑ B ∈ P.parts with A ≠ B ∧ G.IsUniform ε_in A B,
     c4Sum (centeredMatrix (graphFromEdgeBool x) A B (d A B)) /
       ((ε_out ^ 12 / 256) * (#A : ℝ) ^ 2 * (#B : ℝ) ^ 2)
+
 private lemma card_parts_pos (hV : Nonempty V) : (0 : ℝ) < #P.parts := by
   obtain ⟨v⟩ := hV; exact Nat.cast_pos.2 (Finset.Nonempty.card_pos ⟨P.part v,
     P.part_mem.2 (mem_univ v)⟩)
+
 private lemma sum_bernoulli_mul_sum_parts_filter_le (q : Sym2 V → ℝ) (R : Finset V → Finset V →
     Prop)
     [∀ A B, Decidable (R A B)] (F : ((⊤ : SimpleGraph V).edgeFinset → Bool) → Finset V → Finset V →

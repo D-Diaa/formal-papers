@@ -64,14 +64,20 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 
 /-- Canonical polar-axis vector `(0, 0, k)` in `EuclideanSpace ℝ (Fin 3)`. -/
 @[expose] def polarAxisVec (k : ℝ) : E3 := WithLp.toLp 2 ![0, 0, k]
+
 lemma polarAxisVec_def (k : ℝ) : polarAxisVec k = WithLp.toLp 2 ![0, 0, k] := rfl
+
 @[simp, grind =] lemma polarAxisVec_zero (k : ℝ) : polarAxisVec k 0 = 0 := rfl
+
 @[simp, grind =] lemma polarAxisVec_one (k : ℝ) : polarAxisVec k 1 = 0 := rfl
+
 @[simp, grind =] lemma polarAxisVec_two (k : ℝ) : polarAxisVec k 2 = k := rfl
+
 @[simp, grind =] theorem norm_polarAxisVec (k : ℝ) : ‖polarAxisVec k‖ = |k| := by
   have hsq : ‖polarAxisVec k‖ ^ 2 = k ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]; simp [Real.norm_eq_abs, sq_abs]
   rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq_eq_abs]
+
 @[simp, grind =] theorem inner_polarAxisVec_left (k : ℝ) (p : E3) :
     ⟪polarAxisVec k, p⟫_ℝ = k * p 2 := by
   rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [mul_comm]
@@ -80,16 +86,20 @@ lemma polarAxisVec_def (k : ℝ) : polarAxisVec k = WithLp.toLp 2 ![0, 0, k] := 
 `kVec`. -/
 @[expose] def polarAxisAlignEquiv (kVec : E3) : E3 ≃ₗᵢ[ℝ] E3 :=
   (ℝ ∙ (polarAxisVec ‖kVec‖ - kVec))ᗮ.reflection
+
 lemma polarAxisAlignEquiv_def (kVec : E3) :
     polarAxisAlignEquiv kVec = (ℝ ∙ (polarAxisVec ‖kVec‖ - kVec))ᗮ.reflection := rfl
+
 @[simp, grind =] theorem polarAxisAlignEquiv_polarAxisVec (kVec : E3) :
     polarAxisAlignEquiv kVec (polarAxisVec ‖kVec‖) = kVec := Submodule.reflection_sub (by simp)
+
 /-- `polarAxisAlignEquiv kVec` maps `kVec` back to `polarAxisVec ‖kVec‖`. -/
 theorem polarAxisAlignEquiv_apply_self (kVec : E3) :
     polarAxisAlignEquiv kVec kVec = polarAxisVec ‖kVec‖ := by
   have h := Submodule.reflection_reflection
     (ℝ ∙ (polarAxisVec ‖kVec‖ - kVec))ᗮ (polarAxisVec ‖kVec‖)
   rwa [← polarAxisAlignEquiv_def, polarAxisAlignEquiv_polarAxisVec] at h
+
 /-- `polarAxisAlignEquiv kVec` is self-inverse. -/
 theorem polarAxisAlignEquiv_symm (kVec : E3) :
     (polarAxisAlignEquiv kVec).symm = polarAxisAlignEquiv kVec := rfl
@@ -97,6 +107,7 @@ theorem polarAxisAlignEquiv_symm (kVec : E3) :
 private lemma isOpen_twoCenterCutoffSet (kVec : E3) (Λ : ℝ) :
     IsOpen {p : E3 | ‖p‖ + ‖kVec - p‖ < Λ} :=
   isOpen_lt (continuous_norm.add (continuous_const.sub continuous_id).norm) continuous_const
+
 private lemma indicator_twoCenterCutoff_eq {α : Type*} [Zero α] (v : E3) (Λ : ℝ) (F : ℝ × ℝ → α) :
     Set.indicator {p : E3 | ‖p‖ + ‖v - p‖ < Λ} (fun p ↦ F (‖p‖, ‖v - p‖)) =
       fun p ↦ Set.indicator {q : ℝ × ℝ | q.1 + q.2 < Λ} F (‖p‖, ‖v - p‖) := by
@@ -112,6 +123,7 @@ theorem integrable_axisymmetric_linearIsometryEquiv_iff (U : E3 ≃ₗᵢ[ℝ] E
   rw [← U.measurePreserving.integrable_comp_emb U.toMeasurableEquiv.measurableEmbedding]
   exact integrable_congr (Filter.Eventually.of_forall fun p ↦ by
     simp only [Function.comp_apply, U.norm_map, U.inner_map_map])
+
 /-- Integrability of `p ↦ F (‖p‖, ‖kVec - p‖)` is invariant under every `U : E3 ≃ₗᵢ[ℝ] E3`. -/
 theorem integrable_twoCenter_linearIsometryEquiv_iff (U : E3 ≃ₗᵢ[ℝ] E3) (kVec : E3)
     (F : ℝ × ℝ → E) :
@@ -120,6 +132,7 @@ theorem integrable_twoCenter_linearIsometryEquiv_iff (U : E3 ≃ₗᵢ[ℝ] E3) 
   rw [← U.measurePreserving.integrable_comp_emb U.toMeasurableEquiv.measurableEmbedding]
   exact integrable_congr (Filter.Eventually.of_forall fun p ↦ by
     simp only [Function.comp_apply, ← map_sub, U.norm_map])
+
 /-- Integrability on `{p | ‖p‖ + ‖kVec - p‖ < Λ}` is invariant under every `U : E3 ≃ₗᵢ[ℝ] E3`. -/
 theorem integrableOn_twoCenter_cutoff_linearIsometryEquiv_iff (U : E3 ≃ₗᵢ[ℝ] E3) (kVec : E3)
     (Λ : ℝ) (F : ℝ × ℝ → E) :
@@ -139,11 +152,13 @@ theorem integral_axisymmetric_linearIsometryEquiv (U : E3 ≃ₗᵢ[ℝ] E3) (kV
       ∫ p : E3, G ‖p‖ (⟪kVec, p⟫_ℝ / (‖kVec‖ * ‖p‖)) := by
   rw [← U.measurePreserving.integral_comp U.toMeasurableEquiv.measurableEmbedding]
   congr 1 with p; simp only [U.norm_map, U.inner_map_map]
+
 /-- Orthogonal invariance of two-center Bochner integrals on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem integral_twoCenter_linearIsometryEquiv (U : E3 ≃ₗᵢ[ℝ] E3) (kVec : E3) (F : ℝ × ℝ → E) :
     (∫ p : E3, F (‖p‖, ‖U kVec - p‖)) = ∫ p : E3, F (‖p‖, ‖kVec - p‖) := by
   rw [← U.measurePreserving.integral_comp U.toMeasurableEquiv.measurableEmbedding]
   congr 1 with p; simp only [← map_sub, U.norm_map]
+
 /-- Orthogonal invariance of ellipsoidal-cutoff two-center Bochner integrals. -/
 theorem setIntegral_twoCenter_cutoff_linearIsometryEquiv (U : E3 ≃ₗᵢ[ℝ] E3) (kVec : E3) (Λ : ℝ)
     (F : ℝ × ℝ → E) :
@@ -153,6 +168,7 @@ theorem setIntegral_twoCenter_cutoff_linearIsometryEquiv (U : E3 ≃ₗᵢ[ℝ] 
     ← integral_indicator (isOpen_twoCenterCutoffSet kVec Λ).measurableSet,
     indicator_twoCenterCutoff_eq, indicator_twoCenterCutoff_eq]
   exact integral_twoCenter_linearIsometryEquiv U kVec _
+
 /-- Exchange symmetry `p ↦ kVec - p` of two-center Bochner integrals on
 `EuclideanSpace ℝ (Fin 3)`. -/
 theorem integral_twoCenter_swap (kVec : E3) (F : ℝ × ℝ → E) :
@@ -167,6 +183,7 @@ end OrthogonalIntegral
 private def cylPolarFin3 (v : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![v 1 * Real.sqrt (1 - v 2 ^ 2) * Real.cos (v 0),
     v 1 * Real.sqrt (1 - v 2 ^ 2) * Real.sin (v 0), v 1 * v 2]
+
 private def cylPolarJacobian (v : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => -(v 1 * Real.sqrt (1 - v 2 ^ 2) * Real.sin (v 0))
@@ -211,6 +228,7 @@ private lemma hasFDerivAt_cylPolarFin3 {v : Fin 3 → ℝ} (hw : v 2 ∈ Set.Ioo
   · exact ((hc 1).mul (hc 2)).congr_fderiv
       (hL 2 _ fun u ↦ by
         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, cylPolarJacobian]; ring)
+
 private lemma det_cylPolarJacobian {v : Fin 3 → ℝ} (hw : v 2 ∈ Set.Ioo (-1 : ℝ) 1) :
     ((Matrix.toLin' (cylPolarJacobian v)).toContinuousLinearMap).det = -(v 1 ^ 2) := by
   have hpos : 0 < 1 - v 2 ^ 2 := by nlinarith [hw.1, hw.2]
@@ -220,18 +238,23 @@ private lemma det_cylPolarJacobian {v : Fin 3 → ℝ} (hw : v 2 ∈ Set.Ioo (-1
   simp only [cylPolarJacobian, Matrix.of_apply]; field_simp [hρne]
   linear_combination -(v 1 ^ 2) * (Real.cos (v 0) ^ 2 + Real.sin (v 0) ^ 2) * hρsq -
     v 1 ^ 2 * Real.cos_sq_add_sin_sq (v 0)
+
 private def fin3MeasEquivProd : (Fin 3 → ℝ) ≃ᵐ ℝ × (ℝ × ℝ) :=
   (MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 0).trans
     ((MeasurableEquiv.refl ℝ).prodCongr MeasurableEquiv.finTwoArrow)
+
 private lemma volume_preserving_fin3MeasEquivProd :
     MeasurePreserving fin3MeasEquivProd volume volume :=
   ((MeasurePreserving.id (volume : Measure ℝ)).prod
     (MeasureTheory.volume_preserving_finTwoArrow ℝ)).comp
     (MeasureTheory.volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 0)
+
 private def cylPolarDomain : Set (Fin 3 → ℝ) :=
   fin3MeasEquivProd ⁻¹' (Set.Ioo (-π) π ×ˢ (Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-1 : ℝ) 1))
+
 private lemma measurableSet_cylPolarDomain : MeasurableSet cylPolarDomain :=
   fin3MeasEquivProd.measurable (measurableSet_Ioo.prod (measurableSet_Ioi.prod measurableSet_Ioo))
+
 private lemma norm_toLp_cylPolarFin3 {v : Fin 3 → ℝ} (hr : 0 < v 1)
     (hw : v 2 ∈ Set.Ioo (-1 : ℝ) 1) : ‖WithLp.toLp 2 (cylPolarFin3 v)‖ = v 1 := by
   have hpos : 0 < 1 - v 2 ^ 2 := by nlinarith [hw.1, hw.2]
@@ -245,6 +268,7 @@ private lemma norm_toLp_cylPolarFin3 {v : Fin 3 → ℝ} (hr : 0 < v 1)
     linear_combination v 1 ^ 2 * (Real.cos (v 0) ^ 2 + Real.sin (v 0) ^ 2) * hρsq +
       v 1 ^ 2 * (1 - v 2 ^ 2) * Real.cos_sq_add_sin_sq (v 0)
   rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq hr.le]
+
 private lemma injOn_cylPolarFin3 : Set.InjOn cylPolarFin3 cylPolarDomain := by
   rintro u hu v hv heq
   have hu1 : 0 < u 1 := hu.2.1; have hu2 : u 2 ∈ Set.Ioo (-1 : ℝ) 1 := hu.2.2
@@ -266,6 +290,7 @@ private lemma injOn_cylPolarFin3 : Set.InjOn cylPolarFin3 cylPolarDomain := by
       Complex.arg_cos_add_sin_mul_I ⟨hθ.1, hθ.2.le⟩
   have hθ : u 0 = v 0 := by rw [← harg (u 0) hu.1, ← harg (v 0) hv.1, hc, hs]
   ext i; fin_cases i <;> assumption
+
 private lemma cylPolarFin3_image_compl_null :
     volume (((MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm ⁻¹'
       (cylPolarFin3 '' cylPolarDomain) : Set E3)ᶜ) = 0 := by
@@ -440,6 +465,7 @@ private lemma norm_sub_eq_sqrt_ae {kVec : E3} (hk : kVec ≠ 0) :
   have hppos : (‖p‖ : ℝ) ≠ 0 := norm_ne_zero_iff.mpr hp
   rw [← Real.sqrt_sq (norm_nonneg (kVec - p)), norm_sub_sq_real]; congr 1
   field_simp [hkpos, hppos]; ring
+
 /-- Spherical product-domain integrability characterization for two-center functions. -/
 theorem integrable_twoCenter_spherical_iff {kVec : E3} (hk : kVec ≠ 0) (F : ℝ × ℝ → E) :
     Integrable (fun p : E3 ↦ F (‖p‖, ‖kVec - p‖)) volume ↔
@@ -449,6 +475,7 @@ theorem integrable_twoCenter_spherical_iff {kVec : E3} (hk : kVec ≠ 0) (F : �
   rw [integrable_congr ((norm_sub_eq_sqrt_ae hk).mono fun p hp ↦ by rw [hp])]
   exact integrable_axisymmetric_fin_three_iff hk
     (fun r w ↦ F (r, Real.sqrt (‖kVec‖ ^ 2 + r ^ 2 - 2 * ‖kVec‖ * r * w)))
+
 /-- Unconditional two-dimensional spherical product-domain Bochner integral formula for two-center
 functions on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem integral_twoCenter_spherical_prod {kVec : E3} (hk : kVec ≠ 0) (F : ℝ × ℝ → E) :
@@ -459,6 +486,7 @@ theorem integral_twoCenter_spherical_prod {kVec : E3} (hk : kVec ≠ 0) (F : ℝ
     integral_axisymmetric_fin_three_prod hk
       (fun r w ↦ F (r, Real.sqrt (‖kVec‖ ^ 2 + r ^ 2 - 2 * ‖kVec‖ * r * w))), ← integral_smul]
   exact setIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioo) fun _ _ ↦ by rw [smul_smul]
+
 /-- Iterated spherical Bochner integral formula for integrable two-center functions. -/
 theorem integral_twoCenter_spherical {kVec : E3} (hk : kVec ≠ 0) {F : ℝ × ℝ → E}
     (hF : Integrable (fun p : E3 ↦ F (‖p‖, ‖kVec - p‖)) volume) :
@@ -476,6 +504,7 @@ theorem integral_twoCenter_spherical {kVec : E3} (hk : kVec ≠ 0) {F : ℝ × �
       (measurableSet_Ioi.prod measurableSet_Ioo)
   rw [integral_twoCenter_spherical_prod hk F]
   rw [Measure.volume_eq_prod] at hprod ⊢; exact setIntegral_prod _ hprod
+
 private lemma not_integrable_exp_add_cos {kVec : E3} (hk : kVec ≠ 0) :
     ¬ Integrable (fun p : E3 ↦ Real.exp (-‖p‖) + ⟪kVec, p⟫_ℝ / (‖kVec‖ * ‖p‖)) volume := by
   rw [integrable_axisymmetric_fin_three_iff hk (fun r w ↦ Real.exp (-r) + w)]; intro hint
@@ -496,6 +525,7 @@ private lemma not_integrable_exp_add_cos {kVec : E3} (hk : kVec ≠ 0) :
       Real.volume_Ioo, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ENNReal.top_mul hpos,
       ENNReal.mul_top hpos]
   exact (hinf ▸ lintegral_mono_ae hle).not_gt hint_sub.hasFiniteIntegral
+
 /-- Sharpness witness for joint product integrability in `integral_axisymmetric_fin_three`: for
 `G r w = Real.exp (-r) + w`, the lifted function on `EuclideanSpace ℝ (Fin 3)` is not integrable,
 whereas the iterated spherical integral evaluates to `8 * π > 0`. -/
@@ -532,21 +562,26 @@ private def prodCLM (a b c d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   ContinuousLinearMap.prod
     (a • ContinuousLinearMap.fst ℝ ℝ ℝ + b • ContinuousLinearMap.snd ℝ ℝ ℝ)
     (c • ContinuousLinearMap.fst ℝ ℝ ℝ + d • ContinuousLinearMap.snd ℝ ℝ ℝ)
+
 private lemma det_prodCLM (a b c d : ℝ) : (prodCLM a b c d).det = a * d - b * c := by
   rw [ContinuousLinearMap.det, ← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ),
     Matrix.det_fin_two]; simp [prodCLM, LinearMap.toMatrix_apply]
 
 /-- Open two-center bipolar domain `{(p, l) ∈ ℝ × ℝ | |p - l| < k ∧ k < p + l}`. -/
 @[expose] def twoCenterRegion (k : ℝ) : Set (ℝ × ℝ) := {q | |q.1 - q.2| < k ∧ k < q.1 + q.2}
+
 lemma twoCenterRegion_def (k : ℝ) :
     twoCenterRegion k = {q : ℝ × ℝ | |q.1 - q.2| < k ∧ k < q.1 + q.2} := rfl
+
 @[simp, grind =] lemma mem_twoCenterRegion_iff (k : ℝ) (q : ℝ × ℝ) :
     q ∈ twoCenterRegion k ↔ |q.1 - q.2| < k ∧ k < q.1 + q.2 := Iff.rfl
 
 /-- Closed two-center bipolar domain `{(p, l) ∈ ℝ × ℝ | |p - l| ≤ k ∧ k ≤ p + l}`. -/
 @[expose] def twoCenterClosedRegion (k : ℝ) : Set (ℝ × ℝ) := {q | |q.1 - q.2| ≤ k ∧ k ≤ q.1 + q.2}
+
 lemma twoCenterClosedRegion_def (k : ℝ) :
     twoCenterClosedRegion k = {q : ℝ × ℝ | |q.1 - q.2| ≤ k ∧ k ≤ q.1 + q.2} := rfl
+
 @[simp, grind =] lemma mem_twoCenterClosedRegion_iff (k : ℝ) (q : ℝ × ℝ) :
     q ∈ twoCenterClosedRegion k ↔ |q.1 - q.2| ≤ k ∧ k ≤ q.1 + q.2 := Iff.rfl
 
@@ -554,28 +589,35 @@ lemma twoCenterClosedRegion_def (k : ℝ) :
 theorem isOpen_twoCenterRegion (k : ℝ) : IsOpen (twoCenterRegion k) :=
   (isOpen_lt (continuous_fst.sub continuous_snd).abs continuous_const).inter
     (isOpen_lt continuous_const (continuous_fst.add continuous_snd))
+
 /-- `twoCenterRegion k` is Borel measurable in `ℝ × ℝ`. -/
 theorem measurableSet_twoCenterRegion (k : ℝ) : MeasurableSet (twoCenterRegion k) :=
   (isOpen_twoCenterRegion k).measurableSet
+
 /-- `twoCenterClosedRegion k` is a closed subset of `ℝ × ℝ`. -/
 theorem isClosed_twoCenterClosedRegion (k : ℝ) : IsClosed (twoCenterClosedRegion k) :=
   (isClosed_le (continuous_fst.sub continuous_snd).abs continuous_const).inter
     (isClosed_le continuous_const (continuous_fst.add continuous_snd))
+
 /-- `twoCenterClosedRegion k` is Borel measurable in `ℝ × ℝ`. -/
 theorem measurableSet_twoCenterClosedRegion (k : ℝ) : MeasurableSet (twoCenterClosedRegion k) :=
   (isClosed_twoCenterClosedRegion k).measurableSet
+
 /-- Every point `(p, l) ∈ twoCenterRegion k` has strictly positive coordinates and `k > 0`. -/
 theorem pos_of_mem_twoCenterRegion {k : ℝ} {q : ℝ × ℝ} (hq : q ∈ twoCenterRegion k) :
     0 < q.1 ∧ 0 < q.2 ∧ 0 < k := by
   obtain ⟨h1, h2⟩ := abs_lt.mp hq.1
   exact ⟨by linarith [hq.2], by linarith [hq.2], lt_of_le_of_lt (abs_nonneg _) hq.1⟩
+
 /-- `twoCenterRegion k` is empty whenever `k ≤ 0`. -/
 theorem twoCenterRegion_eq_empty_of_nonpos {k : ℝ} (hk : k ≤ 0) : twoCenterRegion k = ∅ := by
   ext q; simp only [mem_twoCenterRegion_iff, mem_empty_iff_false, iff_false]
   intro hq; linarith [abs_nonneg (q.1 - q.2), hq.1]
+
 /-- Inclusion `twoCenterRegion k ⊆ twoCenterClosedRegion k`. -/
 theorem twoCenterRegion_subset_twoCenterClosedRegion (k : ℝ) :
     twoCenterRegion k ⊆ twoCenterClosedRegion k := fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩
+
 /-- Every pair `(‖p‖, ‖kVec - p‖)` lies in `twoCenterClosedRegion ‖kVec‖`. -/
 theorem norm_sub_mem_twoCenterClosedRegion (kVec p : E3) :
     (‖p‖, ‖kVec - p‖) ∈ twoCenterClosedRegion ‖kVec‖ := by
@@ -629,6 +671,7 @@ theorem twoCenterRegion_ae_eq_twoCenterClosedRegion (k : ℝ) :
 
 private def bipolarToSpherical (k : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   (q.1, (k ^ 2 + q.1 ^ 2 - q.2 ^ 2) / (2 * k * q.1))
+
 private def bipolarToSphericalFDeriv (k : ℝ) (q : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   prodCLM 1 0 ((q.1 ^ 2 - k ^ 2 + q.2 ^ 2) / (2 * k * q.1 ^ 2)) (-q.2 / (k * q.1))
 

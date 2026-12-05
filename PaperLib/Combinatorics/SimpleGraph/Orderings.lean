@@ -303,10 +303,13 @@ lemma addUniversalVertex_def (G : SimpleGraph V) :
 
 @[simp, grind =] theorem addUniversalVertex_adj_some_some (G : SimpleGraph V) (u v : V) :
     (addUniversalVertex G).Adj (some u) (some v) ↔ G.Adj u v := Iff.rfl
+
 @[simp] theorem addUniversalVertex_adj_some_none (G : SimpleGraph V) (u : V) :
     (addUniversalVertex G).Adj (some u) none := trivial
+
 @[simp] theorem addUniversalVertex_adj_none_some (G : SimpleGraph V) (u : V) :
     (addUniversalVertex G).Adj none (some u) := trivial
+
 theorem not_addUniversalVertex_adj_none_none (G : SimpleGraph V) :
     ¬ (addUniversalVertex G).Adj none none := id
 
@@ -339,10 +342,13 @@ def Iso.addUniversalVertex (φ : G ≃g H) : addUniversalVertex G ≃g addUniver
   map_rel_iff' {x y} := by cases x <;> cases y <;> simp [φ.map_adj_iff]
 
 @[simp] theorem Iso.addUniversalVertex_none (φ : G ≃g H) : φ.addUniversalVertex none = none := rfl
+
 @[simp] theorem Iso.addUniversalVertex_some (φ : G ≃g H) (v : V) :
     φ.addUniversalVertex (some v) = some (φ v) := rfl
+
 @[simp] theorem Iso.addUniversalVertex_symm_none (φ : G ≃g H) :
     φ.addUniversalVertex.symm none = none := rfl
+
 @[simp] theorem Iso.addUniversalVertex_symm_some (φ : G ≃g H) (w : W) :
     φ.addUniversalVertex.symm (some w) = some (φ.symm w) := rfl
 

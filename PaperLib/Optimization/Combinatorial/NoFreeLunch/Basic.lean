@@ -50,67 +50,86 @@ section SearchDataSection
 
 /-- Partial black-box evaluation history on search domain `X` with codomain `Y`. -/
 abbrev SearchData (X Y : Type*) : Type _ := X → Option Y
+
 /-- Unfolding of `Optimization.SearchData`. -/
 theorem searchData_def (X Y : Type*) : SearchData X Y = (X → Option Y) := rfl
+
 /-- Empty search history recording no evaluations. -/
 def emptySearchData {X Y : Type*} : SearchData X Y := fun _ ↦ none
+
 /-- Unfolding of `Optimization.emptySearchData`. -/
 theorem emptySearchData_def {X Y : Type*} : (emptySearchData : SearchData X Y) = fun _ ↦ none := rfl
+
 /-- Pointwise evaluation of `emptySearchData`. -/
 @[simp, grind =] theorem emptySearchData_apply {X Y : Type*} (x : X) :
     (emptySearchData : SearchData X Y) x = none := rfl
+
 /-- Updating search history `d` with the observation `(x, y)`. -/
 def updateSearchData {X Y : Type*} [DecidableEq X]
     (d : SearchData X Y) (x : X) (y : Y) : SearchData X Y :=
   fun z ↦ if z = x then some y else d z
+
 /-- Unfolding of `Optimization.updateSearchData`. -/
 theorem updateSearchData_def {X Y : Type*} [DecidableEq X] (d : SearchData X Y) (x : X) (y : Y) :
     updateSearchData d x y = fun z ↦ if z = x then some y else d z := rfl
+
 /-- Pointwise evaluation of `updateSearchData`. -/
 @[simp, grind =] theorem updateSearchData_apply {X Y : Type*} [DecidableEq X]
     (d : SearchData X Y) (x : X) (y : Y) (z : X) :
     updateSearchData d x y z = if z = x then some y else d z := rfl
+
 /-- Finite set of domain points already sampled in search history `d`. -/
 def sampledSupport {X Y : Type*} [Fintype X] (d : SearchData X Y) : Finset X :=
   Finset.univ.filter fun x ↦ (d x).isSome
+
 /-- Unfolding of `Optimization.sampledSupport`. -/
 theorem sampledSupport_def {X Y : Type*} [Fintype X] (d : SearchData X Y) :
     sampledSupport d = Finset.univ.filter fun x ↦ (d x).isSome := rfl
+
 /-- Membership characterization for `sampledSupport`. -/
 @[simp, grind =] theorem mem_sampledSupport_iff {X Y : Type*} [Fintype X]
     (d : SearchData X Y) (x : X) : x ∈ sampledSupport d ↔ (d x).isSome := by
   simp [sampledSupport_def]
+
 /-- Sampled support of `emptySearchData` is empty. -/
 @[simp, grind =] theorem sampledSupport_emptySearchData {X Y : Type*} [Fintype X] :
     sampledSupport (emptySearchData : SearchData X Y) = ∅ := by ext x; simp
+
 /-- Updating `d` at `x` inserts `x` into `sampledSupport d`. -/
 @[simp, grind =] theorem sampledSupport_updateSearchData {X Y : Type*} [Fintype X] [DecidableEq X]
     (d : SearchData X Y) (x : X) (y : Y) :
     sampledSupport (updateSearchData d x y) = insert x (sampledSupport d) := by
   ext z; by_cases hzx : z = x <;> simp [hzx]
+
 /-- Number of distinct domain points recorded in search history `d`. -/
 def sampledCount {X Y : Type*} [Fintype X] (d : SearchData X Y) : ℕ := (sampledSupport d).card
+
 /-- Unfolding of `Optimization.sampledCount`. -/
 theorem sampledCount_def {X Y : Type*} [Fintype X] (d : SearchData X Y) :
     sampledCount d = (sampledSupport d).card := rfl
+
 /-- Empty search history has `sampledCount = 0`. -/
 @[simp, grind =] theorem sampledCount_emptySearchData {X Y : Type*} [Fintype X] :
     sampledCount (emptySearchData : SearchData X Y) = 0 := by simp [sampledCount_def]
+
 /-- Upper bound `sampledCount d ≤ Fintype.card X`. -/
 theorem sampledCount_le_card {X Y : Type*} [Fintype X] (d : SearchData X Y) :
     sampledCount d ≤ Fintype.card X := by rw [sampledCount_def]; exact Finset.card_le_univ _
+
 /-- Updating `d` at an unsampled point `(d x).isNone` increments `sampledCount d`. -/
 @[simp, grind =] theorem sampledCount_updateSearchData_of_isNone {X Y : Type*} [Fintype X]
     [DecidableEq X] {d : SearchData X Y} {x : X} (hx : (d x).isNone) (y : Y) :
     sampledCount (updateSearchData d x y) = sampledCount d + 1 := by
   rw [sampledCount_def, sampledSupport_updateSearchData, Finset.card_insert_of_notMem
     (by simpa [mem_sampledSupport_iff, ← Option.isNone_iff_eq_none] using hx)]; rfl
+
 /-- Updating `d` at an already-sampled point `(d x).isSome` preserves `sampledCount d`. -/
 @[simp, grind =] theorem sampledCount_updateSearchData_of_isSome {X Y : Type*} [Fintype X]
     [DecidableEq X] {d : SearchData X Y} {x : X} (hx : (d x).isSome) (y : Y) :
     sampledCount (updateSearchData d x y) = sampledCount d := by
   rw [sampledCount_def, sampledSupport_updateSearchData, Finset.insert_eq_of_mem
     (mem_sampledSupport_iff d x |>.mpr hx)]; rfl
+
 /-- Whenever `sampledCount d < Fintype.card X`, some `x : X` satisfies `(d x).isNone`. -/
 theorem exists_isNone_of_sampledCount_lt {X Y : Type*} [Fintype X] {d : SearchData X Y}
     (hlt : sampledCount d < Fintype.card X) : ∃ x : X, (d x).isNone := by
@@ -131,43 +150,54 @@ section SamplingPolicySection
 
 /-- Deterministic adaptive black-box sampling policy mapping `SearchData X Y` to `X`. -/
 abbrev SamplingPolicy (X Y : Type*) : Type _ := SearchData X Y → X
+
 /-- Unfolding of `Optimization.SamplingPolicy`. -/
 theorem samplingPolicy_def (X Y : Type*) : SamplingPolicy X Y = (SearchData X Y → X) := rfl
+
 /-- Non-repeating sampling policy: either `(d (s d)).isNone` or `sampledCount d = card X`. -/
 def IsNonRepeatingPolicy {X Y : Type*} [Fintype X] (s : SamplingPolicy X Y) : Prop :=
   ∀ d, (d (s d)).isNone ∨ sampledCount d = Fintype.card X
+
 /-- Unfolding of `Optimization.IsNonRepeatingPolicy`. -/
 theorem isNonRepeatingPolicy_def {X Y : Type*} [Fintype X] (s : SamplingPolicy X Y) :
     IsNonRepeatingPolicy s ↔ ∀ d, (d (s d)).isNone ∨ sampledCount d = Fintype.card X := Iff.rfl
+
 /-- Characterization of `IsNonRepeatingPolicy`. -/
 theorem isNonRepeatingPolicy_iff {X Y : Type*} [Fintype X]
     (s : SamplingPolicy X Y) :
     IsNonRepeatingPolicy s ↔ ∀ d, (d (s d)).isNone ∨ sampledCount d = Fintype.card X := Iff.rfl
+
 /-- Search history accumulated after `k` steps of running policy `s` on `f`. -/
 def policyState {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) : ℕ → SearchData X Y
   | 0 => emptySearchData
   | k + 1 => let d := policyState s f k; updateSearchData d (s d) (f (s d))
+
 /-- Unfolding of `Optimization.policyState`. -/
 theorem policyState_def {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (k : ℕ) :
     policyState s f k =
       Nat.rec emptySearchData (fun _ d ↦ updateSearchData d (s d) (f (s d))) k := by
   induction k with | zero => rfl | succ k ih => simp [policyState, ih]
+
 /-- At step `0`, `policyState s f 0` is `emptySearchData`. -/
 @[simp, grind =] theorem policyState_zero {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) : policyState s f 0 = emptySearchData := rfl
+
 /-- Query point chosen by policy `s` at step `k` when optimizing `f`. -/
 def policyQuery {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (k : ℕ) : X := s (policyState s f k)
+
 /-- Unfolding of `Optimization.policyQuery`. -/
 theorem policyQuery_def {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (k : ℕ) :
     policyQuery s f k = s (policyState s f k) := rfl
+
 /-- Pointwise evaluation of `policyQuery`. -/
 theorem policyQuery_apply {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (k : ℕ) :
     policyQuery s f k = s (policyState s f k) := rfl
+
 /-- Inductive step of `policyState s f (k + 1)`. -/
 @[simp, grind =] theorem policyState_succ {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (k : ℕ) :
@@ -246,6 +276,7 @@ theorem isSome_policyState_iff {X Y : Type*} [DecidableEq X]
     (policyState s f k x).isSome ↔ ∃ j < k, policyQuery s f j = x := by
   simp only [policyQuery_apply, policyState_eq_recState]
   exact isSome_recState_of_update s _ k (fun _ _ d ↦ ⟨f (s d), rfl⟩) k le_rfl x
+
 /-- Every recorded entry in `policyState s f k` agrees with `f`. -/
 theorem eq_apply_of_policyState_eq_some {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (k : ℕ) {x : X} {y : Y}
@@ -257,20 +288,24 @@ theorem eq_apply_of_policyState_eq_some {X Y : Type*} [DecidableEq X]
       split_ifs at hxy with hx
       · subst hx; exact (Option.some.inj hxy).symm
       · exact ih hxy
+
 /-- Trace of the first `m` `(query, value)` pairs observed by policy `s` on `f`. -/
 def policyTrace {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (m : ℕ) : List (X × Y) :=
   List.ofFn fun i : Fin m ↦ (policyQuery s f i.1, f (policyQuery s f i.1))
+
 /-- Unfolding of `Optimization.policyTrace`. -/
 theorem policyTrace_def {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (m : ℕ) :
     policyTrace s f m =
       List.ofFn fun i : Fin m ↦ (policyQuery s f i.1, f (policyQuery s f i.1)) := rfl
+
 /-- Evaluational equation for `policyTrace`. -/
 theorem policyTrace_apply {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (m : ℕ) :
     policyTrace s f m =
       List.ofFn fun i : Fin m ↦ (policyQuery s f i.1, f (policyQuery s f i.1)) := rfl
+
 /-- Inductive step of `policyTrace`. -/
 theorem policyTrace_succ {X Y : Type*} [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (m : ℕ) :
@@ -278,24 +313,29 @@ theorem policyTrace_succ {X Y : Type*} [DecidableEq X]
       policyTrace s f m ++ [(policyQuery s f m, f (policyQuery s f m))] := by
   simp only [policyTrace_def, List.ofFn_succ', List.concat_eq_append,
     Fin.val_castSucc, Fin.val_last]
+
 /-- Complete sequence of `Fintype.card X` observed values produced by running `s` on `f`. -/
 def obsValueSeq {X Y : Type*} [Fintype X] [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) : Fin (Fintype.card X) → Y :=
   fun i ↦ f (policyQuery s f i.1)
+
 /-- Unfolding of `Optimization.obsValueSeq`. -/
 theorem obsValueSeq_def {X Y : Type*} [Fintype X] [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) :
     obsValueSeq s f = fun i ↦ f (policyQuery s f i.1) := rfl
+
 /-- Pointwise evaluation of `obsValueSeq`. -/
 @[simp, grind =] theorem obsValueSeq_apply {X Y : Type*} [Fintype X] [DecidableEq X]
     (s : SamplingPolicy X Y) (f : X → Y) (i : Fin (Fintype.card X)) :
     obsValueSeq s f i = f (policyQuery s f i.1) := rfl
+
 /-- After `k ≤ Fintype.card X` steps of a non-repeating policy `s`, `sampledCount` equals `k`. -/
 theorem IsNonRepeatingPolicy.sampledCount_policyState {X Y : Type*} [Fintype X] [DecidableEq X]
     {s : SamplingPolicy X Y} (hs : IsNonRepeatingPolicy s) (f : X → Y)
     {k : ℕ} (hk : k ≤ Fintype.card X) : sampledCount (policyState s f k) = k := by
   rw [policyState_eq_recState]
   exact sampledCount_recState_of_update hs _ (fun _ _ d ↦ ⟨f (s d), rfl⟩) k hk
+
 /-- For any non-repeating policy `s`, queries at steps `j < k < Fintype.card X` are distinct. -/
 theorem IsNonRepeatingPolicy.pairwise_ne_policyQuery {X Y : Type*} [Fintype X] [DecidableEq X]
     {s : SamplingPolicy X Y} (hs : IsNonRepeatingPolicy s) (f : X → Y)
@@ -303,6 +343,7 @@ theorem IsNonRepeatingPolicy.pairwise_ne_policyQuery {X Y : Type*} [Fintype X] [
     policyQuery s f j ≠ policyQuery s f k := by
   simp only [policyQuery_apply, policyState_eq_recState]
   exact pairwise_ne_recState_of_update hs _ (fun _ _ d ↦ ⟨f (s d), rfl⟩) hjk hk
+
 /-- Query-order equivalence `Fin (Fintype.card X) ≃ X` induced by a non-repeating policy. -/
 noncomputable def IsNonRepeatingPolicy.policyQueryEquiv {X Y : Type*} [Fintype X] [DecidableEq X]
     {s : SamplingPolicy X Y} (hs : IsNonRepeatingPolicy s) (f : X → Y) :
@@ -313,11 +354,13 @@ noncomputable def IsNonRepeatingPolicy.policyQueryEquiv {X Y : Type*} [Fintype X
       · exact False.elim (hs.pairwise_ne_policyQuery f hlt b.2 hab)
       · exact Fin.ext heq
       · exact False.elim (hs.pairwise_ne_policyQuery f hgt a.2 hab.symm), by simp⟩)
+
 /-- Evaluation of `IsNonRepeatingPolicy.policyQueryEquiv`. -/
 @[simp, grind =] theorem IsNonRepeatingPolicy.policyQueryEquiv_apply {X Y : Type*}
     [Fintype X] [DecidableEq X] {s : SamplingPolicy X Y} (hs : IsNonRepeatingPolicy s)
     (f : X → Y) (i : Fin (Fintype.card X)) :
     hs.policyQueryEquiv f i = policyQuery s f i.1 := rfl
+
 /-- Explicit trajectory equivalence `(X → Y) ≃ (Fin (Fintype.card X) → Y)` induced by a
 non-repeating sampling policy `s`. -/
 noncomputable def IsNonRepeatingPolicy.obsValueSeqEquiv {X Y : Type*} [Fintype X] [DecidableEq X]
@@ -371,30 +414,36 @@ noncomputable def IsNonRepeatingPolicy.obsValueSeqEquiv {X Y : Type*} [Fintype X
             y ⟨k, hk_lt⟩ from congrArg y (q.symm_apply_apply ⟨k, hk_lt⟩)]
     simp only [obsValueSeq_apply, policyQuery_apply, hst i.1 (Nat.le_of_lt i.2)]
     exact congrArg y (q.symm_apply_apply i)
+
 /-- Evaluation of `IsNonRepeatingPolicy.obsValueSeqEquiv`. -/
 @[simp, grind =] theorem IsNonRepeatingPolicy.obsValueSeqEquiv_apply {X Y : Type*} [Fintype X]
     [DecidableEq X] {s : SamplingPolicy X Y} (hs : IsNonRepeatingPolicy s) (f : X → Y) :
     hs.obsValueSeqEquiv f = obsValueSeq s f := rfl
+
 /-- For every non-repeating policy `s`, `f ↦ obsValueSeq s f` is a bijection. -/
 theorem IsNonRepeatingPolicy.bijective_obsValueSeq {X Y : Type*} [Fintype X] [DecidableEq X]
     {s : SamplingPolicy X Y} (hs : IsNonRepeatingPolicy s) :
     Function.Bijective (obsValueSeq s : (X → Y) → (Fin (Fintype.card X) → Y)) :=
   hs.obsValueSeqEquiv.bijective
+
 /-- Non-adaptive permutation sampling policy associated with `σ : Fin (Fintype.card X) ≃ X`. -/
 def permPolicy {X Y : Type*} [Fintype X] [Nonempty X]
     (σ : Fin (Fintype.card X) ≃ X) : SamplingPolicy X Y :=
   fun d ↦ match Fin.find? (fun t : Fin (Fintype.card X) ↦ (d (σ t)).isNone) with
     | some t => σ t | none => σ ⟨0, Fintype.card_pos⟩
+
 /-- Unfolding of `Optimization.permPolicy`. -/
 theorem permPolicy_def {X Y : Type*} [Fintype X] [Nonempty X] (σ : Fin (Fintype.card X) ≃ X) :
     permPolicy (Y := Y) σ = fun d ↦
       match Fin.find? (fun t : Fin (Fintype.card X) ↦ (d (σ t)).isNone) with
       | some t => σ t | none => σ ⟨0, Fintype.card_pos⟩ := rfl
+
 /-- Pointwise evaluation of `permPolicy`. -/
 @[simp, grind =] theorem permPolicy_apply {X Y : Type*} [Fintype X] [Nonempty X]
     (σ : Fin (Fintype.card X) ≃ X) (d : SearchData X Y) :
     permPolicy σ d = match Fin.find? (fun t : Fin (Fintype.card X) ↦ (d (σ t)).isNone) with
       | some t => σ t | none => σ ⟨0, Fintype.card_pos⟩ := rfl
+
 /-- Every non-adaptive permutation policy `permPolicy σ` is non-repeating. -/
 theorem isNonRepeatingPolicy_permPolicy {X Y : Type*} [Fintype X] [Nonempty X]
     (σ : Fin (Fintype.card X) ≃ X) : IsNonRepeatingPolicy (permPolicy (Y := Y) σ) := by
@@ -405,6 +454,7 @@ theorem isNonRepeatingPolicy_permPolicy {X Y : Type*} [Fintype X] [Nonempty X]
       (lt_of_le_of_ne (sampledCount_le_card d) hfull)
     have hex : ∃ t : Fin (Fintype.card X), (d (σ t)).isNone = true := ⟨σ.symm x, by simpa using hx⟩
     rw [permPolicy_apply, Fin.find?_eq_some_find_of_exists hex]; exact Fin.find_spec hex
+
 /-- Running `permPolicy σ` on `f` yields the observation sequence `f ∘ σ`. -/
 theorem obsValueSeq_permPolicy {X Y : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
     (σ : Fin (Fintype.card X) ≃ X) (f : X → Y) : obsValueSeq (permPolicy σ) f = f ∘ σ := by
@@ -439,51 +489,66 @@ section PermutationAndNFL
 
 /-- Right action of `π : Equiv.Perm X` on objective functions `f : X → Y`, defined by `f ∘ π`. -/
 def domainPermAct {X Y : Type*} (π : Equiv.Perm X) (f : X → Y) : X → Y := f ∘ π
+
 /-- Unfolding of `Optimization.domainPermAct`. -/
 theorem domainPermAct_def {X Y : Type*} (π : Equiv.Perm X) (f : X → Y) :
     domainPermAct π f = f ∘ π := rfl
+
 /-- Pointwise evaluation of `domainPermAct`. -/
 @[simp, grind =] theorem domainPermAct_apply {X Y : Type*} (π : Equiv.Perm X) (f : X → Y) (x : X) :
     domainPermAct π f x = f (π x) := rfl
+
 /-- Composition law for `domainPermAct`. -/
 theorem domainPermAct_mul {X Y : Type*} (π₁ π₂ : Equiv.Perm X) (f : X → Y) :
     domainPermAct (π₁ * π₂) f = domainPermAct π₂ (domainPermAct π₁ f) := rfl
+
 /-- Equivalence `(X → Y) ≃ (X → Y)` induced by `domainPermAct π`. -/
 def domainPermActEquiv {X Y : Type*} (π : Equiv.Perm X) : (X → Y) ≃ (X → Y) where
   toFun := domainPermAct π
   invFun := domainPermAct π⁻¹
   left_inv f := by ext x; simp
   right_inv f := by ext x; simp
+
 /-- Closure under permutation (`IsCUP`): `domainPermAct π f ∈ F` for all `f ∈ F` and `π`. -/
 def IsCUP {X Y : Type*} (F : Set (X → Y)) : Prop :=
   ∀ f ∈ F, ∀ π : Equiv.Perm X, domainPermAct π f ∈ F
+
 /-- Unfolding of `Optimization.IsCUP`. -/
 theorem isCUP_def {X Y : Type*} (F : Set (X → Y)) :
     IsCUP F ↔ ∀ f ∈ F, ∀ π : Equiv.Perm X, domainPermAct π f ∈ F := Iff.rfl
+
 /-- Characterization of `IsCUP`. -/
 theorem isCUP_iff {X Y : Type*} (F : Set (X → Y)) :
     IsCUP F ↔ ∀ f ∈ F, ∀ π : Equiv.Perm X, domainPermAct π f ∈ F := Iff.rfl
+
 /-- `Set.univ` is closed under permutation. -/
 theorem isCUP_univ {X Y : Type*} : IsCUP (Set.univ : Set (X → Y)) := fun _ _ _ ↦ Set.mem_univ _
+
 /-- Permutation closure of `F : Set (X → Y)`. -/
 def permClosure {X Y : Type*} (F : Set (X → Y)) : Set (X → Y) :=
   {g | ∃ f ∈ F, ∃ π : Equiv.Perm X, domainPermAct π f = g}
+
 /-- Unfolding of `Optimization.permClosure`. -/
 theorem permClosure_def {X Y : Type*} (F : Set (X → Y)) :
     permClosure F = {g | ∃ f ∈ F, ∃ π : Equiv.Perm X, domainPermAct π f = g} := rfl
+
 /-- Membership characterization for `permClosure`. -/
 @[simp, grind =] theorem mem_permClosure_iff {X Y : Type*} (F : Set (X → Y)) (g : X → Y) :
     g ∈ permClosure F ↔ ∃ f ∈ F, ∃ π : Equiv.Perm X, domainPermAct π f = g := Iff.rfl
+
 /-- Every function class `F` is contained in `permClosure F`. -/
 theorem subset_permClosure {X Y : Type*} (F : Set (X → Y)) : F ⊆ permClosure F :=
   fun f hf ↦ ⟨f, hf, 1, rfl⟩
+
 /-- `permClosure F` is closed under permutation. -/
 theorem isCUP_permClosure {X Y : Type*} (F : Set (X → Y)) : IsCUP (permClosure F) := by
   rintro g ⟨f, hf, π₁, rfl⟩ π₂; exact ⟨f, hf, π₁ * π₂, rfl⟩
+
 /-- `permClosure F` is the smallest `IsCUP` superset of `F`. -/
 theorem permClosure_minimal {X Y : Type*} {F G : Set (X → Y)}
     (hFG : F ⊆ G) (hG : IsCUP G) : permClosure F ⊆ G := by
   rintro g ⟨f, hf, π, rfl⟩; exact hG f (hFG hf) π
+
 /-- `permClosure F = F` if and only if `IsCUP F`. -/
 theorem permClosure_eq_self_iff {X Y : Type*} {F : Set (X → Y)} : permClosure F = F ↔ IsCUP F :=
   ⟨fun h ↦ h ▸ isCUP_permClosure F,
@@ -538,6 +603,7 @@ theorem weighted_sum_obsPhi_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X
   have hF' : IsCUP ((Finset.univ.filter (· ∈ F) : Finset (X → Y)) : Set (X → Y)) := by rwa [hset]
   exact finset_weighted_sum_obsPhi_eq_of_isCUP (Finset.univ.filter (· ∈ F)) hF' w
     (fun f hf π ↦ hw f (Finset.mem_filter.mp hf).2 π) s₁ s₂ hs₁ hs₂ Φ
+
 /-- Unweighted No Free Lunch sum invariance over a permutation-closed class `F`. -/
 theorem sum_obsPhi_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
     (F : Set (X → Y)) [DecidablePred (· ∈ F)] (hF : IsCUP F)
@@ -547,6 +613,7 @@ theorem sum_obsPhi_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintyp
       ∑ f ∈ Finset.univ.filter (· ∈ F), Φ (obsValueSeq s₂ f) := by
   simpa using weighted_sum_obsPhi_eq_of_isCUP F hF (fun _ ↦ (1 : ℝ)) (fun _ _ _ ↦ rfl)
     s₁ s₂ hs₁ hs₂ Φ
+
 /-- Finset-level No Free Lunch theorem (without `[Fintype Y]`). -/
 theorem finsetTraceNFL_iff_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] (F : Finset (X → Y)) :
     (∀ s₁ s₂ : SamplingPolicy X Y, IsNonRepeatingPolicy s₁ → IsNonRepeatingPolicy s₂ →
@@ -578,6 +645,7 @@ theorem finsetTraceNFL_iff_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] (F : 
       ext x; simpa [domainPermAct_apply, σ₂] using (congrFun hgy (σ₁.symm (π x))).symm) ▸ hgF
   · have hemp : IsEmpty X := not_nonempty_iff.mp hne
     rw [Subsingleton.elim (domainPermAct π f₀) f₀]; exact hf₀
+
 /-- Wolpert–Macready / Igel–Toussaint No Free Lunch theorem: all non-repeating sampling
 policies have identical summed trace performance over `F` iff `IsCUP F`. -/
 theorem traceNFL_iff_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
@@ -588,18 +656,22 @@ theorem traceNFL_iff_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
           ∑ f ∈ Finset.univ.filter (· ∈ F), Φ (obsValueSeq s₂ f)) ↔ IsCUP F := by
   have hset : ((Finset.univ.filter (· ∈ F) : Finset (X → Y)) : Set (X → Y)) = F := by ext f; simp
   have hiff := finsetTraceNFL_iff_isCUP (Finset.univ.filter (· ∈ F)); rwa [hset] at hiff
+
 /-- Prefix of length `m ≤ Fintype.card X` of `obsValueSeq s f`. -/
 def obsPrefix {X Y : Type*} [Fintype X] [DecidableEq X]
     {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X Y) (f : X → Y) : Fin m → Y :=
   fun i ↦ obsValueSeq s f (Fin.castLE hm i)
+
 /-- Unfolding of `Optimization.obsPrefix`. -/
 theorem obsPrefix_def {X Y : Type*} [Fintype X] [DecidableEq X]
     {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X Y) (f : X → Y) :
     obsPrefix hm s f = fun i ↦ obsValueSeq s f (Fin.castLE hm i) := rfl
+
 /-- Pointwise evaluation of `obsPrefix`. -/
 @[simp, grind =] theorem obsPrefix_apply {X Y : Type*} [Fintype X] [DecidableEq X]
     {m : ℕ} (hm : m ≤ Fintype.card X) (s : SamplingPolicy X Y) (f : X → Y) (i : Fin m) :
     obsPrefix hm s f i = obsValueSeq s f (Fin.castLE hm i) := rfl
+
 /-- Budgeted `m`-step No Free Lunch invariance over an `IsCUP` class `F`. -/
 theorem sum_obsPrefix_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
     (F : Set (X → Y)) [DecidablePred (· ∈ F)] (hF : IsCUP F)
@@ -609,6 +681,7 @@ theorem sum_obsPrefix_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fin
     ∑ f ∈ Finset.univ.filter (· ∈ F), Φ (obsPrefix hm s₁ f) =
       ∑ f ∈ Finset.univ.filter (· ∈ F), Φ (obsPrefix hm s₂ f) :=
   sum_obsPhi_eq_of_isCUP F hF s₁ s₂ hs₁ hs₂ (fun y ↦ Φ (fun i ↦ y (Fin.castLE hm i)))
+
 /-- Uniform-average No Free Lunch invariance over a permutation-closed class `F` (under
 extended real division by `|F|`). -/
 theorem avg_obsPhi_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
@@ -620,6 +693,7 @@ theorem avg_obsPhi_eq_of_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintyp
       (∑ f ∈ Finset.univ.filter (· ∈ F), Φ (obsValueSeq s₂ f)) /
         ((Finset.univ.filter (· ∈ F)).card : ℝ) := by
   rw [sum_obsPhi_eq_of_isCUP F hF s₁ s₂ hs₁ hs₂ Φ]
+
 /-- Whenever `¬ IsCUP F`, two non-repeating policies and a trace functional separate `F`. -/
 theorem exists_sum_ne_of_not_isCUP {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
     (F : Set (X → Y)) [DecidablePred (· ∈ F)] (hnot : ¬ IsCUP F) :

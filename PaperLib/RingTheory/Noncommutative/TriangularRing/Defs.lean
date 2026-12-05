@@ -326,29 +326,37 @@ variable {A B M}
 
 @[simp, grind =] theorem diagLeft_fst [Zero B] [Zero M] (a : A) :
     (diagLeft A B M a).fst = a := rfl
+
 @[simp, grind =] theorem diagLeft_offDiag [Zero B] [Zero M] (a : A) :
     (diagLeft A B M a).offDiag = 0 := rfl
+
 @[simp, grind =] theorem diagLeft_snd [Zero B] [Zero M] (a : A) :
     (diagLeft A B M a).snd = 0 := rfl
 
 @[simp, grind =] theorem offDiagMk_fst [Zero A] [Zero B] (m : M) :
     (offDiagMk A B M m).fst = 0 := rfl
+
 @[simp, grind =] theorem offDiagMk_offDiag [Zero A] [Zero B] (m : M) :
     (offDiagMk A B M m).offDiag = m := rfl
+
 @[simp, grind =] theorem offDiagMk_snd [Zero A] [Zero B] (m : M) :
     (offDiagMk A B M m).snd = 0 := rfl
 
 @[simp, grind =] theorem diagRight_fst [Zero A] [Zero M] (b : B) :
     (diagRight A B M b).fst = 0 := rfl
+
 @[simp, grind =] theorem diagRight_offDiag [Zero A] [Zero M] (b : B) :
     (diagRight A B M b).offDiag = 0 := rfl
+
 @[simp, grind =] theorem diagRight_snd [Zero A] [Zero M] (b : B) :
     (diagRight A B M b).snd = b := rfl
 
 @[simp] theorem diagLeft_zero [Zero A] [Zero B] [Zero M] :
     diagLeft A B M 0 = 0 := rfl
+
 @[simp] theorem offDiagMk_zero [Zero A] [Zero B] [Zero M] :
     offDiagMk A B M 0 = 0 := rfl
+
 @[simp] theorem diagRight_zero [Zero A] [Zero B] [Zero M] :
     diagRight A B M 0 = 0 := rfl
 

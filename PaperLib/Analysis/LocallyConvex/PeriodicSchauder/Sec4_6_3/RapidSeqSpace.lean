@@ -202,12 +202,16 @@ instance instIsScalarTowerRealComplexRapidSeqSpace :
     rw [mul_smul]
 
 @[simp] theorem RapidSeqSpace.coeff_zero (i : ι) : (0 : RapidSeqSpace w q).coeff i = 0 := by rfl
+
 @[simp] theorem RapidSeqSpace.coeff_add (x y : RapidSeqSpace w q) (i : ι) :
     (x + y).coeff i = x.coeff i + y.coeff i := by rfl
+
 @[simp] theorem RapidSeqSpace.coeff_neg (x : RapidSeqSpace w q) (i : ι) :
     (-x).coeff i = -x.coeff i := by rfl
+
 @[simp] theorem RapidSeqSpace.coeff_sub (x y : RapidSeqSpace w q) (i : ι) :
     (x - y).coeff i = x.coeff i - y.coeff i := by rfl
+
 @[simp] theorem RapidSeqSpace.coeff_smul (c : ℂ) (x : RapidSeqSpace w q) (i : ι) :
     (c • x).coeff i = c • x.coeff i := by rfl
 

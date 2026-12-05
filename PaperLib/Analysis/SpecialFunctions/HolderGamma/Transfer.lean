@@ -30,13 +30,17 @@ open Filter Set Topology
 open scoped Polynomial PowerSeries
 namespace Complex
 private abbrev PS := PowerSeries ℂ
+
 private abbrev FK := FractionRing (PowerSeries ℂ)
+
 private theorem ps_algebraMap_ne_zero {b : PS} (hb : b ≠ 0) : algebraMap PS FK b ≠ 0 := by
   rw [← map_zero (algebraMap PS FK)]; exact (IsFractionRing.injective PS FK).ne hb
+
 private theorem ratFunc_algebraMap_ne_zero {p : Polynomial ℂ} (hp : p ≠ 0) :
     algebraMap (Polynomial ℂ) (RatFunc ℂ) p ≠ 0 := by
   rw [← map_zero (algebraMap (Polynomial ℂ) (RatFunc ℂ))]
   exact (RatFunc.algebraMap_injective ℂ).ne hp
+
 private theorem exists_mul_C_eq_map {n : ℕ} (Q : MvPolynomial (Fin (n + 1)) (RatFunc ℂ)) :
     ∃ (D : Polynomial ℂ) (P : MvPolynomial (Fin (n + 1)) (Polynomial ℂ)),
       D ≠ 0 ∧ MvPolynomial.map (algebraMap (Polynomial ℂ) (RatFunc ℂ)) P =
@@ -71,6 +75,7 @@ private theorem exists_mul_C_eq_map {n : ℕ} (Q : MvPolynomial (Fin (n + 1)) (R
       simp only [P, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
       exact Finset.sum_eq_zero fun b hb ↦ ite_eq_right fun h : b = d ↦ hd (h ▸ hb)
     rw [hc, MvPolynomial.notMem_support_iff.mp hd, map_zero, mul_zero]
+
 private noncomputable def fracDeriv (x : FK) : FK :=
   Localization.liftOn x
     (fun a b ↦ algebraMap PS FK (PowerSeries.derivative a * b.1 - a * PowerSeries.derivative b.1) /
@@ -90,12 +95,16 @@ private noncomputable def fracDeriv (x : FK) : FK :=
       rw [div_eq_div_iff (pow_ne_zero 2 (ps_algebraMap_ne_zero (nonZeroDivisors.ne_zero b₁.2)))
         (pow_ne_zero 2 (ps_algebraMap_ne_zero (nonZeroDivisors.ne_zero b₂.2)))]
       simpa only [map_mul, map_pow] using congrArg (algebraMap PS FK) hnum)
+
 private theorem fracDeriv_algebraMap (a : PS) :
     fracDeriv (algebraMap PS FK a) = algebraMap PS FK (PowerSeries.derivative a) := by
   change Localization.liftOn (Localization.mk a 1) _ _ = _; rw [Localization.liftOn_mk]; simp
+
 private theorem fracDeriv_zero : fracDeriv 0 = 0 := by simpa using fracDeriv_algebraMap 0
+
 private theorem fracDeriv_one : fracDeriv 1 = 0 := by
   simpa [PowerSeries.derivative_one] using fracDeriv_algebraMap 1
+
 private theorem fracDeriv_add (x y : FK) : fracDeriv (x + y) = fracDeriv x + fracDeriv y := by
   induction x, y using Localization.induction_on₂ with | H p q =>
   rcases p with ⟨a₁, b₁⟩; rcases q with ⟨a₂, b₂⟩; rw [Localization.add_mk]
@@ -103,6 +112,7 @@ private theorem fracDeriv_add (x y : FK) : fracDeriv (x + y) = fracDeriv x + fra
   have hb₂ := ps_algebraMap_ne_zero (nonZeroDivisors.ne_zero b₂.2)
   simp only [fracDeriv, Localization.liftOn_mk, Submonoid.coe_mul, map_add, map_sub, map_mul,
     Derivation.leibniz, smul_eq_mul]; field_simp [hb₁, hb₂]; ring
+
 private theorem fracDeriv_mul (x y : FK) :
     fracDeriv (x * y) = x * fracDeriv y + y * fracDeriv x := by
   induction x, y using Localization.induction_on₂ with | H p q =>
@@ -116,11 +126,13 @@ private theorem fracDeriv_mul (x y : FK) :
   simp only [fracDeriv, Localization.liftOn_mk]; rw [h1, h2]
   simp only [Submonoid.coe_mul, map_add, map_sub, map_mul, Derivation.leibniz, smul_eq_mul]
   field_simp [hb₁, hb₂]; ring
+
 private theorem fracDeriv_inv (x : FK) : fracDeriv x⁻¹ = -(x⁻¹ ^ 2) * fracDeriv x := by
   by_cases hx : x = 0; · simp [hx, fracDeriv_zero]
   have h := fracDeriv_mul x x⁻¹; rw [mul_inv_cancel₀ hx, fracDeriv_one] at h
   rw [show fracDeriv x⁻¹ = x⁻¹ * (x * fracDeriv x⁻¹) by
     rw [← mul_assoc, inv_mul_cancel₀ hx, one_mul], eq_neg_of_add_eq_zero_left h.symm]; ring
+
 private theorem fracDeriv_pow (x : FK) (n : ℕ) :
     fracDeriv (x ^ n) = (n : FK) * x ^ (n - 1) * fracDeriv x := by
   induction n with
@@ -129,6 +141,7 @@ private theorem fracDeriv_pow (x : FK) (n : ℕ) :
     rw [pow_succ, fracDeriv_mul, ih]; cases n with
     | zero => simp
     | succ k => simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]; rw [pow_succ x k]; ring
+
 private def closedSubfield (M : IntermediateField ℂ FK) : IntermediateField ℂ FK where
   carrier := {a : FK | a ∈ M ∧ fracDeriv a ∈ M}
   mul_mem' ha hb := ⟨M.mul_mem ha.1 hb.1, by
@@ -141,6 +154,7 @@ private def closedSubfield (M : IntermediateField ℂ FK) : IntermediateField �
   algebraMap_mem' c := ⟨M.algebraMap_mem c, by
     rw [IsScalarTower.algebraMap_apply ℂ PS FK, fracDeriv_algebraMap]
     change algebraMap PS FK (PowerSeries.derivative (PowerSeries.C c)) ∈ M; simp⟩
+
 private theorem fracDeriv_mem_of_isAlgebraic {M₁ M₂ : IntermediateField ℂ FK}
     (hM : ∀ a ∈ M₁, a ∈ M₂ ∧ fracDeriv a ∈ M₂) {u : FK} (hu₂ : u ∈ M₂) (halg : IsAlgebraic M₁ u) :
     fracDeriv u ∈ M₂ := by
@@ -188,14 +202,19 @@ private theorem fracDeriv_mem_of_isAlgebraic {M₁ M₂ : IntermediateField ℂ 
       Polynomial.aeval u (μ.derivative.map (algebraMap M₁ FK)) by
     rw [eq_div_iff hderiv_ne]; linear_combination hdiff.symm]
   exact M₂.div_mem (M₂.neg_mem hsum_mem) hderiv_mem
+
 private theorem analyticAt_iteratedDeriv {f : ℂ → ℂ} {z₀ : ℂ} (hf : AnalyticAt ℂ f z₀) (k : ℕ) :
     AnalyticAt ℂ (iteratedDeriv k f) z₀ := by
   induction k with | zero => simpa using hf | succ _ ih => simpa [iteratedDeriv_succ] using ih.deriv
+
 private noncomputable def taylorSeries (z₀ : ℂ) (f : ℂ → ℂ) : PS :=
   PowerSeries.mk fun n ↦ iteratedDeriv n f z₀ / (n.factorial : ℂ)
+
 private noncomputable def taylorK (z₀ : ℂ) (f : ℂ → ℂ) : FK := algebraMap PS FK (taylorSeries z₀ f)
+
 private theorem taylorSeries_const (z₀ c : ℂ) : taylorSeries z₀ (fun _ ↦ c) = PowerSeries.C c := by
   ext n; cases n <;> simp [taylorSeries, PowerSeries.coeff_C, iteratedDeriv_const]
+
 private theorem taylorSeries_id (z₀ : ℂ) :
     taylorSeries z₀ id = PowerSeries.C z₀ + PowerSeries.X := by
   ext n; simp only [taylorSeries, PowerSeries.coeff_mk, map_add, PowerSeries.coeff_C,
@@ -205,12 +224,14 @@ private theorem taylorSeries_id (z₀ : ℂ) :
   | n + 2 =>
     rw [show n + 2 = (n + 1) + 1 by omega, iteratedDeriv_succ',
       show deriv (id : ℂ → ℂ) = fun _ ↦ 1 by ext; simp, iteratedDeriv_const]; simp
+
 private theorem taylorSeries_add {z₀ : ℂ} {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f z₀)
     (hg : AnalyticAt ℂ g z₀) :
     taylorSeries z₀ (fun z ↦ f z + g z) = taylorSeries z₀ f + taylorSeries z₀ g := by
   ext n; simp only [taylorSeries, map_add, PowerSeries.coeff_mk]
   change iteratedDeriv n (f + g) z₀ / (n.factorial : ℂ) = _
   rw [iteratedDeriv_add (hf.contDiffAt.of_le le_top) (hg.contDiffAt.of_le le_top), add_div]
+
 private theorem taylorSeries_mul {z₀ : ℂ} {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f z₀)
     (hg : AnalyticAt ℂ g z₀) :
     taylorSeries z₀ (fun z ↦ f z * g z) = taylorSeries z₀ f * taylorSeries z₀ g := by
@@ -228,18 +249,21 @@ private theorem taylorSeries_mul {z₀ : ℂ} {f g : ℂ → ℂ} (hf : Analytic
   have hnkf : ((n - k).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (n - k))
   field_simp [hnf, hkf, hnkf]
   linear_combination iteratedDeriv k f z₀ * iteratedDeriv (n - k) g z₀ * hbin
+
 private theorem derivative_taylorSeries (z₀ : ℂ) (f : ℂ → ℂ) :
     PowerSeries.derivative (taylorSeries z₀ f) = taylorSeries z₀ (deriv f) := by
   ext n; simp only [taylorSeries, PowerSeries.coeff_derivative, PowerSeries.coeff_mk,
     iteratedDeriv_succ', Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   have h1 : ((n : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
   field_simp [h1, (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n) : (n.factorial : ℂ) ≠ 0)]
+
 private theorem iterate_fracDeriv_taylorK (z₀ : ℂ) (f : ℂ → ℂ) (k : ℕ) :
     fracDeriv^[k] (taylorK z₀ f) = taylorK z₀ (iteratedDeriv k f) := by
   induction k generalizing f with
   | zero => simp
   | succ k ih => rw [Function.iterate_succ_apply, taylorK, fracDeriv_algebraMap,
       derivative_taylorSeries, ← taylorK, ih, iteratedDeriv_succ']
+
 private theorem analyticAt_mvPolynomial_eval {ι : Type*} {z₀ : ℂ} {v : ι → ℂ → ℂ}
     (hv : ∀ i, AnalyticAt ℂ (v i) z₀) (P : MvPolynomial ι ℂ) :
     AnalyticAt ℂ (fun z ↦ MvPolynomial.eval (fun i ↦ v i z) P) z₀ := by
@@ -247,6 +271,7 @@ private theorem analyticAt_mvPolynomial_eval {ι : Type*} {z₀ : ℂ} {v : ι �
   | C _ => simpa using analyticAt_const
   | add _ _ ha hb => exact (ha.add hb).congr (Eventually.of_forall fun _ ↦ by simp)
   | mul_X _ i ha => exact (ha.mul (hv i)).congr (Eventually.of_forall fun _ ↦ by simp)
+
 private theorem analyticAt_eval_option {z₀ : ℂ} {f : ℂ → ℂ} (hf : AnalyticAt ℂ f z₀) {n : ℕ}
     (P : MvPolynomial (Option (Fin (n + 1))) ℂ) :
     AnalyticAt ℂ (fun z ↦ MvPolynomial.eval (Option.elim' z fun k : Fin (n + 1) ↦
@@ -255,6 +280,7 @@ private theorem analyticAt_eval_option {z₀ : ℂ} {f : ℂ → ℂ} (hf : Anal
     (fun i ↦ by cases i with | none => exact analyticAt_id
                              | some k => exact analyticAt_iteratedDeriv hf k.1) P).congr
     (Eventually.of_forall fun z ↦ congrArg (MvPolynomial.eval · P) (by ext (_ | _) <;> rfl))
+
 private theorem taylorK_mvPolynomial_eval {ι : Type*} {z₀ : ℂ} {v : ι → ℂ → ℂ}
     (hv : ∀ i, AnalyticAt ℂ (v i) z₀) (P : MvPolynomial ι ℂ) :
     taylorK z₀ (fun z ↦ MvPolynomial.eval (fun i ↦ v i z) P) =
@@ -268,6 +294,7 @@ private theorem taylorK_mvPolynomial_eval {ι : Type*} {z₀ : ℂ} {v : ι → 
     simp only [map_mul, MvPolynomial.eval_X, MvPolynomial.aeval_X]
     rw [taylorK, taylorSeries_mul (analyticAt_mvPolynomial_eval hv a) (hv i),
       map_mul, ← taylorK, ← taylorK, ha]
+
 private theorem taylorK_eq_zero_iff {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : IsConnected U)
     {z₀ : ℂ} (hz₀ : z₀ ∈ U) {h : ℂ → ℂ} (hh : AnalyticOnNhd ℂ h U) :
     taylorK z₀ h = 0 ↔ ∀ z ∈ U, h z = 0 := by
@@ -284,6 +311,7 @@ private theorem taylorK_eq_zero_iff {U : Set ℂ} (hU_open : IsOpen U) (hU_conn 
       Filter.eventuallyEq_iff_exists_mem.mpr ⟨U, hU_open.mem_nhds hz₀, hvan⟩
     simp [taylorK, show taylorSeries z₀ h = 0 by
       ext n; simp [taylorSeries, (hev.iteratedDeriv n).eq_of_nhds]]
+
 private theorem transcendental_taylorK_id (z₀ : ℂ) : Transcendental ℂ (taylorK z₀ id) := by
   rw [transcendental_iff_injective]; intro p q hpq
   have h0 : Polynomial.aeval (taylorK z₀ id) (p - q) = 0 := by simp [hpq]
@@ -302,11 +330,14 @@ private theorem transcendental_taylorK_id (z₀ : ℂ) : Transcendental ℂ (tay
   have h6 : (Polynomial.X + Polynomial.C z₀).comp (Polynomial.X - Polynomial.C z₀) = Polynomial.X :=
     by simp [Polynomial.add_comp, Polynomial.X_comp, Polynomial.C_comp]
   rw [h6, Polynomial.comp_X] at h5; exact sub_eq_zero.mp h5
+
 private noncomputable def baseField (z₀ : ℂ) : IntermediateField ℂ FK :=
   IntermediateField.adjoin ℂ {taylorK z₀ id}
+
 private noncomputable def ratEmbed (z₀ : ℂ) : RatFunc ℂ →+* FK :=
   (algebraMap (baseField z₀) FK).comp
     (RatFunc.algEquivOfTranscendental (taylorK z₀ id) (transcendental_taylorK_id z₀)).toRingHom
+
 private theorem ratEmbed_algebraMap (z₀ : ℂ) (p : Polynomial ℂ) :
     ratEmbed z₀ (algebraMap (Polynomial ℂ) (RatFunc ℂ) p) = Polynomial.aeval (taylorK z₀ id) p := by
   change ((RatFunc.algEquivOfTranscendental (taylorK z₀ id) (transcendental_taylorK_id z₀))
@@ -315,15 +346,18 @@ private theorem ratEmbed_algebraMap (z₀ : ℂ) (p : Polynomial ℂ) :
   induction p using Polynomial.induction_on' with
   | add _ _ ha hb => rw [map_add, map_add, IntermediateField.coe_add, ha, hb]
   | monomial _ _ => simp [Polynomial.aeval_monomial]
+
 private theorem baseField_le_closedSubfield {z₀ : ℂ} {M : IntermediateField ℂ FK}
     (hx : taylorK z₀ id ∈ M) : baseField z₀ ≤ closedSubfield M := by
   rw [baseField, IntermediateField.adjoin_le_iff]; intro y hy; rw [Set.mem_singleton_iff] at hy
   subst hy; refine ⟨hx, ?_⟩
   rw [taylorK, taylorSeries_id, fracDeriv_algebraMap, map_add, PowerSeries.derivative_C,
     PowerSeries.derivative_X, zero_add, map_one]; exact M.one_mem
+
 private def subfieldIncl {A B : IntermediateField ℂ FK} (h : A ≤ B) : A →+* B where
   toFun a := ⟨a.1, h a.2⟩
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl
+
 private theorem eval_ratPoly_eq_taylorK {z₀ : ℂ} {f : ℂ → ℂ} (hf : AnalyticAt ℂ f z₀)
     {n : ℕ} (P : MvPolynomial (Fin (n + 1)) (Polynomial ℂ)) :
     MvPolynomial.eval₂ (ratEmbed z₀) (fun k : Fin (n + 1) ↦ fracDeriv^[k.1] (taylorK z₀ f))
@@ -351,6 +385,7 @@ private theorem eval_ratPoly_eq_taylorK {z₀ : ℂ} {f : ℂ → ℂ} (hf : Ana
     rw [map_mul, map_mul, map_mul, MvPolynomial.eval₂_mul, MvPolynomial.map_X,
       MvPolynomial.eval₂_X, ha]; congr 1
     simp [MvPolynomial.optionEquivRight, v, iterate_fracDeriv_taylorK]
+
 private theorem exists_finTrdeg_closed_of_isDiffAlgOn {U : Set ℂ} (hU_open : IsOpen U)
     (hU_conn : IsConnected U) {z₀ : ℂ} (hz₀ : z₀ ∈ U) {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g U)
     (halg : IsDiffAlgOn U g) : ∃ M : IntermediateField ℂ FK, baseField z₀ ≤ M ∧ taylorK z₀ g ∈ M ∧
@@ -452,6 +487,7 @@ private theorem exists_finTrdeg_closed_of_isDiffAlgOn {U : Set ℂ} (hU_open : I
       · simpa [show k.1 = m by omega] using hderiv_top
   exact ⟨M₂, hE₀_M₂, hG_M₂ 0, fun a ha ↦ (hM₂_closed ha).2,
     Set.range fun k : Fin (m + 1) ↦ fracDeriv^[k.1] G, Set.finite_range _, rfl⟩
+
 private theorem isDiffAlgOn_of_mem_finTrdeg_closed {U : Set ℂ} (hU_open : IsOpen U)
     (hU_conn : IsConnected U) {z₀ : ℂ} (hz₀ : z₀ ∈ U) {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f U)
     {M : IntermediateField ℂ FK} (hE₀ : baseField z₀ ≤ M) (hfM : taylorK z₀ f ∈ M)
@@ -528,6 +564,7 @@ private theorem isDiffAlgOn_of_mem_finTrdeg_closed {U : Set ℂ} (hU_open : IsOp
     (taylorK_eq_zero_iff hU_open hU_conn hz₀
       (fun z hz ↦ analyticAt_eval_option (hf z hz) Popt)).mp ?_⟩
   rw [← eval_ratPoly_eq_taylorK (hf z₀ hz₀), hmap, MvPolynomial.eval₂_mul, h2, hQ₁_zero, mul_zero]
+
 private theorem adjoin_union_le_of_eq {z₀ : ℂ} {M : IntermediateField ℂ FK} {s : Set FK}
     (hMs : M = IntermediateField.adjoin ℂ ({taylorK z₀ id} ∪ s)) (u : FK) :
     IntermediateField.adjoin ℂ ((M : Set FK) ∪ {u}) ≤
@@ -537,6 +574,7 @@ private theorem adjoin_union_le_of_eq {z₀ : ℂ} {M : IntermediateField ℂ FK
     exact hy.elim Or.inl (Or.inr ∘ Or.inl)
   · rw [Set.mem_singleton_iff] at hb; subst hb
     exact IntermediateField.subset_adjoin _ _ (Or.inr (Or.inr rfl))
+
 private theorem isDiffAlgOn_of_adjoin_closed {U : Set ℂ} (hU_open : IsOpen U)
     (hU_conn : IsConnected U) {z₀ : ℂ} (hz₀ : z₀ ∈ U) {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f U)
     {M : IntermediateField ℂ FK} (hE₀ : baseField z₀ ≤ M) (hM_closed : ∀ a ∈ M, fracDeriv a ∈ M)
@@ -694,12 +732,14 @@ theorem isDiffTransOn_inv_iff {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : IsCo
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) (hf0 : ∀ z ∈ U, f z ≠ 0) :
     IsDiffTransOn U (fun z ↦ (f z)⁻¹) ↔ IsDiffTransOn U f := by
   simp [isDiffAlgOn_inv_iff hU_open hU_conn hf hf0]
+
 /-- If `f` is holomorphic, nonvanishing, and differentially transcendental on an open connected
 set `U`, then `z ↦ (f z)⁻¹` is differentially transcendental on `U`. -/
 theorem IsDiffTransOn.inv {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : IsConnected U)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) (hf0 : ∀ z ∈ U, f z ≠ 0)
     (htrans : IsDiffTransOn U f) : IsDiffTransOn U (fun z ↦ (f z)⁻¹) :=
   (isDiffTransOn_inv_iff hU_open hU_conn hf hf0).mpr htrans
+
 /-- On an open connected set `U`, a nonvanishing holomorphic function is differentially algebraic
 if and only if its logarithmic derivative is differentially algebraic. -/
 theorem isDiffAlgOn_logDeriv_iff {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : IsConnected U)
@@ -730,12 +770,14 @@ theorem isDiffAlgOn_logDeriv_iff {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : I
     exact isDiffAlgOn_of_mem_finTrdeg_closed hU_open hU_conn hz₀ hld_an hE₀
       ((eq_div_of_mul_eq hf_ne hprod) ▸ M.div_mem (hM_closed _ hfM) hfM) hM_closed
       ⟨s, hs_fin, fun _ hy ↦ hMs ▸ IntermediateField.subset_adjoin _ _ (Or.inr hy), hMs.le⟩
+
 /-- On an open connected set `U`, a nonvanishing holomorphic function is differentially
 transcendental if and only if its logarithmic derivative is differentially transcendental. -/
 theorem isDiffTransOn_logDeriv_iff {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : IsConnected U)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) (hf0 : ∀ z ∈ U, f z ≠ 0) :
     IsDiffTransOn U (logDeriv f) ↔ IsDiffTransOn U f := by
   simp [isDiffAlgOn_logDeriv_iff hU_open hU_conn hf hf0]
+
 /-- If `f` is holomorphic, nonvanishing, and differentially transcendental on an open connected
 set `U`, then `logDeriv f` is differentially transcendental on `U`. -/
 theorem IsDiffTransOn.logDeriv {U : Set ℂ} (hU_open : IsOpen U) (hU_conn : IsConnected U)

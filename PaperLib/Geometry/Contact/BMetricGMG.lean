@@ -418,6 +418,7 @@ theorem isGMGBasicClass_def (k : Fin 11) : S.IsGMGBasicClass k ↔ S.IsInGMGClas
 theorem isF4_def :
     S.IsF4 ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 3 x u v w :=
   Iff.rfl
+
 @[simp, grind =] theorem isF4_iff :
     S.IsF4 ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 3 x u v w :=
   Iff.rfl
@@ -425,6 +426,7 @@ theorem isF4_def :
 theorem isF5_def :
     S.IsF5 ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 4 x u v w :=
   Iff.rfl
+
 @[simp, grind =] theorem isF5_iff :
     S.IsF5 ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 4 x u v w :=
   Iff.rfl
@@ -432,6 +434,7 @@ theorem isF5_def :
 theorem isF10_def :
     S.IsF10 ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 9 x u v w :=
   Iff.rfl
+
 @[simp, grind =] theorem isF10_iff :
     S.IsF10 ↔ ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 9 x u v w :=
   Iff.rfl
@@ -440,6 +443,7 @@ theorem isF11_def :
     S.IsF11 ↔
       ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 10 x u v w :=
   Iff.rfl
+
 @[simp, grind =] theorem isF11_iff :
     S.IsF11 ↔
       ∀ (x : M) (u v w : TangentSpace I x), S.tensorF x u v w = S.gmgComponent 10 x u v w :=
@@ -1140,6 +1144,7 @@ end Components
 section Witnesses
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev idE2 : E2 →L[ℝ] E2 := ContinuousLinearMap.id ℝ E2
 
 /-- Positive witness for `IsInGMGClassSet ∅` (`𝓕₀`): `semidirectBMetric3 0` is cosymplectic. -/

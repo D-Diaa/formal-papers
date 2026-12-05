@@ -51,6 +51,7 @@ private lemma contDiffAt_zpow_of_ne_zero {𝕜 : Type*} [NontriviallyNormedField
       (Eventually.of_forall fun y ↦ by dsimp; rw [zpow_natCast])
   · exact ((hf.pow k).fun_inv (pow_ne_zero k hx)).congr_of_eventuallyEq
       (Eventually.of_forall fun y ↦ by dsimp; rw [zpow_neg, zpow_natCast])
+
 private lemma real_ofReal_deriv_comp (f : ℝ → ℝ) (x : ℝ) (hf : DifferentiableAt ℝ f x) :
     deriv (fun y : ℝ ↦ (f y : ℂ)) x = ((deriv f x : ℝ) : ℂ) :=
   ((Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt x hf.hasDerivAt).congr_of_eventuallyEq
@@ -64,6 +65,7 @@ namespace Elasticity
 extended by `0` at the origin. -/
 def polarPhasor (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   if x = 0 then 0 else ((x 0 : ℂ) + Complex.I * (x 1 : ℂ)) / (‖x‖ : ℂ)
+
 /-- Definitional unfolding of `polarPhasor`. -/
 lemma polarPhasor_def (x : EuclideanSpace ℝ (Fin 2)) :
     polarPhasor x = if x = 0 then 0 else ((x 0 : ℂ) + Complex.I * (x 1 : ℂ)) / (‖x‖ : ℂ) := by rfl
@@ -106,12 +108,15 @@ def outgoingHelmholtzMultipole (n : ℤ) (k : ℝ) (x : EuclideanSpace ℝ (Fin 
 lemma outgoingHelmholtzMultipole_def (n : ℤ) (k : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     outgoingHelmholtzMultipole n k x =
       cylindricalMultipole (fun r ↦ Complex.hankelH1Int n (k * r)) n x := by rfl
+
 private def toComplexCLM : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℂ :=
   (Complex.ofRealCLM.comp (EuclideanSpace.proj 0)) +
     Complex.I • (Complex.ofRealCLM.comp (EuclideanSpace.proj 1))
+
 private def perpCLM : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   -(ContinuousLinearMap.smulRight (EuclideanSpace.proj 1) (EuclideanSpace.single 0 (1 : ℝ))) +
     ContinuousLinearMap.smulRight (EuclideanSpace.proj 0) (EuclideanSpace.single 1 (1 : ℝ))
+
 private lemma norm_toComplexCLM (x : EuclideanSpace ℝ (Fin 2)) : ‖toComplexCLM x‖ = ‖x‖ := by
   have hsq : ‖toComplexCLM x‖ ^ 2 = ‖x‖ ^ 2 := by
     rw [show toComplexCLM x = (x 0 : ℂ) + (x 1 : ℂ) * Complex.I by simp [toComplexCLM, mul_comm],
@@ -119,6 +124,7 @@ private lemma norm_toComplexCLM (x : EuclideanSpace ℝ (Fin 2)) : ‖toComplexC
       Fin.sum_univ_two]
     simp
   exact sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _) |>.mp hsq
+
 /-- For `x ≠ 0`, `polarPhasor x` has unit modulus `‖polarPhasor x‖ = 1`. -/
 @[simp, grind =] theorem norm_polarPhasor {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     ‖polarPhasor x‖ = 1 := by
@@ -126,9 +132,11 @@ private lemma norm_toComplexCLM (x : EuclideanSpace ℝ (Fin 2)) : ‖toComplexC
   rw [polarPhasor, ite_eq_right hx, show (x 0 : ℂ) + Complex.I * (x 1 : ℂ) = toComplexCLM x by
     simp [toComplexCLM], norm_div, norm_toComplexCLM, Complex.norm_real,
     Real.norm_of_nonneg hpos.le, div_self hpos.ne']
+
 /-- For `x ≠ 0`, `polarPhasor x ≠ 0`. -/
 theorem polarPhasor_ne_zero {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) : polarPhasor x ≠ 0 := by
   intro h0; have := norm_polarPhasor hx; simp [h0] at this
+
 /-- Complex conjugate of `polarPhasor x` equals `(polarPhasor x)⁻¹`. -/
 @[simp, grind =] theorem star_polarPhasor (x : EuclideanSpace ℝ (Fin 2)) :
     star (polarPhasor x) = (polarPhasor x)⁻¹ := by
@@ -138,6 +146,7 @@ theorem polarPhasor_ne_zero {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) : po
     change starRingEnd ℂ (polarPhasor x) * polarPhasor x = 1
     rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, norm_polarPhasor hx, one_pow,
       Complex.ofReal_one]
+
 private lemma hasFDerivAt_norm_euclidean {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y‖) ((‖x‖)⁻¹ • innerSL ℝ x) x := by
   have hpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
@@ -148,6 +157,7 @@ private lemma hasFDerivAt_norm_euclidean {x : EuclideanSpace ℝ (Fin 2)} (hx : 
     ?_
   ext v; simp only [smul_apply, innerSL_apply_apply, Real.sqrt_sq hpos.le, smul_eq_mul,
     nsmul_eq_mul, Nat.cast_ofNat]; field_simp [hpos.ne']
+
 private lemma hasFDerivAt_polarPhasor {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     HasFDerivAt polarPhasor
       ((Complex.I * polarPhasor x / (‖x‖ ^ 2 : ℂ)) •
@@ -184,6 +194,7 @@ private lemma hasFDerivAt_polarPhasor {x : EuclideanSpace ℝ (Fin 2)} (hx : x �
   field_simp [hnorm_c]; rw [hnorm_r]
   linear_combination ((x 1 : ℂ) ^ 2 * (v 0 : ℂ) - (x 0 : ℂ) * (x 1 : ℂ) * (v 1 : ℂ)) *
     Complex.I_sq
+
 private lemma hasFDerivAt_polarPhasor_zpow (n : ℤ) {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ (polarPhasor y) ^ n)
       (((Complex.I * (n : ℂ) * (polarPhasor x) ^ n) / (‖x‖ ^ 2 : ℂ)) •
@@ -199,6 +210,7 @@ private lemma hasFDerivAt_polarPhasor_zpow (n : ℤ) {x : EuclideanSpace ℝ (Fi
     Complex.ofRealCLM_apply, smul_eq_mul, ContinuousLinearMap.coe_restrictScalars',
     ContinuousLinearMap.toSpanSingleton_apply]
   linear_combination (Complex.I * (n : ℂ) * (⟪perpCLM x, v⟫ : ℂ) / (‖x‖ ^ 2 : ℂ)) * hp_pow
+
 /-- Explicit Fréchet derivative of `cylindricalMultipole Z n` at `x ≠ 0` decomposed into radial and
 tangential components. -/
 theorem hasFDerivAt_cylindricalMultipole {Z : ℝ → ℂ} {Z' : ℂ} (n : ℤ)
@@ -220,6 +232,7 @@ theorem hasFDerivAt_cylindricalMultipole {Z : ℝ → ℂ} {Z' : ℂ} (n : ℤ)
     ContinuousLinearMap.toSpanSingleton_apply, Complex.real_smul, Complex.ofReal_mul,
     Complex.ofReal_inv]
   field_simp [hnorm_c]; ring
+
 /-- Directional Fréchet derivative evaluation for `cylindricalMultipole Z n` at `x ≠ 0`. -/
 theorem fderiv_cylindricalMultipole_apply {Z : ℝ → ℂ} (n : ℤ)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) (hZ : DifferentiableAt ℝ Z ‖x‖)
@@ -236,6 +249,7 @@ theorem fderiv_cylindricalMultipole_apply {Z : ℝ → ℂ} (n : ℤ)
     rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm, sub_eq_add_neg, add_comm]
   simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
     Complex.ofRealCLM_apply, smul_eq_mul, hx_v, hp_v]; ring
+
 private lemma contDiffAt_polarPhasor {m : WithTop ℕ∞} {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
     ContDiffAt ℝ m polarPhasor x := by
   have hnorm_c : ((‖x‖ : ℂ)) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_pos_iff.mpr hx).ne'
@@ -246,12 +260,14 @@ private lemma contDiffAt_polarPhasor {m : WithTop ℕ∞} {x : EuclideanSpace �
   exact ((toComplexCLM.contDiff.contDiffAt (x := x)).mul
     ((Complex.ofRealCLM.contDiff.contDiffAt.comp x (contDiffAt_norm ℝ hx)).inv hnorm_c))
     |>.congr_of_eventuallyEq hev
+
 /-- If `Z` is `C^m` at `‖x‖` with `x ≠ 0`, then `cylindricalMultipole Z n` is `C^m` at `x`. -/
 theorem contDiffAt_cylindricalMultipole {m : WithTop ℕ∞} {Z : ℝ → ℂ} (n : ℤ)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) (hZ : ContDiffAt ℝ m Z ‖x‖) :
     ContDiffAt ℝ m (cylindricalMultipole Z n) x :=
   (hZ.comp x (contDiffAt_norm ℝ hx)).mul
     (contDiffAt_zpow_of_ne_zero (contDiffAt_polarPhasor hx) (polarPhasor_ne_zero hx) n)
+
 private lemma second_partials_cylindricalMultipole_eq {Z : ℝ → ℂ} (n : ℤ)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) (hZ : ContDiffAt ℝ 2 Z ‖x‖) :
     fderiv ℝ (fun y ↦ fderiv ℝ (cylindricalMultipole Z n) y (EuclideanSpace.single 0 1)) x
@@ -327,6 +343,7 @@ private lemma second_partials_cylindricalMultipole_eq {Z : ℝ → ℂ} (n : ℤ
   push_cast; field_simp [hnorm_c]; rw [hnorm_r]
   linear_combination
     (polarPhasor x ^ n * (n : ℂ) ^ 2 * Z ‖x‖ * ((x 0 : ℂ) ^ 2 + (x 1 : ℂ) ^ 2)) * Complex.I_sq
+
 private lemma laplacian_eq_second_partials {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : ContDiffAt ℝ 2 f x) :
     Δ f x =
@@ -340,6 +357,7 @@ private lemma laplacian_eq_second_partials {f : EuclideanSpace ℝ (Fin 2) → �
     rw [fderiv_clm_apply hdf (differentiableAt_const v)]; simp
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis f (EuclideanSpace.basisFun (Fin 2) ℝ)]
   simp [Fin.sum_univ_two, iteratedFDeriv_two_apply, EuclideanSpace.basisFun_apply, heval]
+
 /-- **Two-dimensional Helmholtz equation (coordinate partial form)** for a general cylindrical
 multipole `Z(‖x‖) e^{i n θ(x)}` whose radial profile satisfies the scaled Bessel equation. -/
 theorem second_partials_cylindricalMultipole_add_sq_eq_zero {Z : ℝ → ℂ} (n : ℤ) (k : ℝ)
@@ -354,6 +372,7 @@ theorem second_partials_cylindricalMultipole_add_sq_eq_zero {Z : ℝ → ℂ} (n
   have hnorm_c : ((‖x‖ : ℂ)) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_pos_iff.mpr hx).ne'
   rw [second_partials_cylindricalMultipole_eq n hx hZ, cylindricalMultipole]
   push_cast at hode ⊢; field_simp [hnorm_c]; linear_combination (polarPhasor x) ^ n * hode
+
 /-- **Two-dimensional Helmholtz equation (`Δ` form)** for a general cylindrical multipole
 `Z(‖x‖) e^{i n θ(x)}` whose radial profile satisfies the scaled Bessel equation at `‖x‖`. -/
 theorem laplacian_cylindricalMultipole_add_sq_eq_zero {Z : ℝ → ℂ} (n : ℤ) (k : ℝ)
@@ -363,6 +382,7 @@ theorem laplacian_cylindricalMultipole_add_sq_eq_zero {Z : ℝ → ℂ} (n : ℤ
     Δ (cylindricalMultipole Z n) x + (k ^ 2 : ℂ) * cylindricalMultipole Z n x = 0 := by
   rw [laplacian_eq_second_partials (contDiffAt_cylindricalMultipole n hx hZ)]
   exact second_partials_cylindricalMultipole_add_sq_eq_zero n k hx hZ hode
+
 private lemma scaled_bessel_ode {F : ℝ → ℂ} (n : ℤ) (k : ℝ) {r : ℝ}
     (hF : ContDiffAt ℝ 2 F (k * r))
     (hode : ((k * r : ℝ) : ℂ) ^ 2 * deriv (deriv F) (k * r) + ((k * r : ℝ) : ℂ) * deriv F (k * r) +
@@ -385,6 +405,7 @@ private lemma scaled_bessel_ode {F : ℝ → ℂ} (n : ℤ) (k : ℝ) {r : ℝ}
     (((hdF2.scomp r ((hasDerivAt_id' r).const_mul k)).const_mul (k : ℂ)).congr_of_eventuallyEq
       hev1).deriv.trans (by simp [Complex.real_smul, sq, mul_assoc])
   rw [hd1_r, hd2_r]; push_cast at hode ⊢; linear_combination hode
+
 /-- Smoothness (`C^∞`) of `regularHelmholtzMultipole n k` at every `x ≠ 0`. -/
 theorem contDiffAt_regularHelmholtzMultipole (n : ℤ) (k : ℝ)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
@@ -393,6 +414,7 @@ theorem contDiffAt_regularHelmholtzMultipole (n : ℤ) (k : ℝ)
   exact contDiffAt_cylindricalMultipole n hx
     ((Complex.ofRealCLM.contDiff.comp
       ((Real.contDiff_besselJ_int n).comp (contDiff_const.mul contDiff_id))).contDiffAt)
+
 /-- Coordinate second-partial Helmholtz equation for `regularHelmholtzMultipole n k` at `x ≠ 0`. -/
 theorem second_partials_regularHelmholtzMultipole_add_sq_eq_zero (n : ℤ) (k : ℝ)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
@@ -425,6 +447,7 @@ theorem second_partials_regularHelmholtzMultipole_add_sq_eq_zero (n : ℤ) (k : 
     (k ^ 2 : ℂ) * cylindricalMultipole (fun r ↦ F (k * r)) n x = 0
   exact second_partials_cylindricalMultipole_add_sq_eq_zero n k hx hZ
     (scaled_bessel_ode n k ((hF_smooth.contDiffAt (x := k * ‖x‖)).of_le (by simp)) hF_ode)
+
 /-- **Two-dimensional Helmholtz equation (`Δ` form)** for `regularHelmholtzMultipole n k` at
 `x ≠ 0`. -/
 theorem laplacian_regularHelmholtzMultipole_add_sq_eq_zero (n : ℤ) (k : ℝ)
@@ -432,6 +455,7 @@ theorem laplacian_regularHelmholtzMultipole_add_sq_eq_zero (n : ℤ) (k : ℝ)
     Δ (regularHelmholtzMultipole n k) x + (k ^ 2 : ℂ) * regularHelmholtzMultipole n k x = 0 := by
   rw [laplacian_eq_second_partials ((contDiffAt_regularHelmholtzMultipole n k hx).of_le (by simp))]
   exact second_partials_regularHelmholtzMultipole_add_sq_eq_zero n k hx
+
 /-- Smoothness (`C^∞`) of `outgoingHelmholtzMultipole n k` at every `x ≠ 0` when `0 < k`. -/
 theorem contDiffAt_outgoingHelmholtzMultipole (n : ℤ) {k : ℝ} (hk : 0 < k)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ 0) :
@@ -440,6 +464,7 @@ theorem contDiffAt_outgoingHelmholtzMultipole (n : ℤ) {k : ℝ} (hk : 0 < k)
   exact contDiffAt_cylindricalMultipole n hx
     ((Complex.contDiffAt_hankelH1Int n (mul_pos hk (norm_pos_iff.mpr hx))).comp ‖x‖
       (contDiffAt_const.mul contDiffAt_id))
+
 /-- Coordinate second-partial Helmholtz equation for `outgoingHelmholtzMultipole n k` at `x ≠ 0`
 when `0 < k`. -/
 theorem second_partials_outgoingHelmholtzMultipole_add_sq_eq_zero (n : ℤ) {k : ℝ} (hk : 0 < k)
@@ -460,6 +485,7 @@ theorem second_partials_outgoingHelmholtzMultipole_add_sq_eq_zero (n : ℤ) {k :
   exact second_partials_cylindricalMultipole_add_sq_eq_zero n k hx
     (hH2.comp ‖x‖ (contDiffAt_const.mul contDiffAt_id))
     (scaled_bessel_ode n k hH2 (Complex.sq_mul_deriv_deriv_hankelH1Int_add n hkr))
+
 /-- **Two-dimensional Helmholtz equation (`Δ` form)** for `outgoingHelmholtzMultipole n k` at
 `x ≠ 0` when `0 < k`. -/
 theorem laplacian_outgoingHelmholtzMultipole_add_sq_eq_zero (n : ℤ) {k : ℝ} (hk : 0 < k)

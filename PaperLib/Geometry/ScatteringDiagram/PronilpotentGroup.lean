@@ -61,29 +61,35 @@ noncomputable def pronilpotentGroupTower : ℕᵒᵖ ⥤ GrpCat where
       NilpotentBCHGroup.map (d.truncationMap ℒ (leOfHom g.unop))
         (NilpotentBCHGroup.map (d.truncationMap ℒ (leOfHom f.unop)) x)
     rw [← MonoidHom.comp_apply, ← NilpotentBCHGroup.map_comp, d.truncationMap_comp]
+
 /-- Object evaluation of `pronilpotentGroupTower d ℒ` at `op k`. -/
 @[simp, grind =] theorem pronilpotentGroupTower_obj (k : ℕ) :
     (pronilpotentGroupTower d ℒ).obj (op k) = GrpCat.of (NilpotentBCHGroup (d.truncatedLie ℒ k)) :=
   rfl
+
 /-- Morphism evaluation of `pronilpotentGroupTower d ℒ`. -/
 @[simp, grind =] theorem pronilpotentGroupTower_map {k l : ℕ} (f : op l ⟶ op k) :
     (pronilpotentGroupTower d ℒ).map f =
       GrpCat.ofHom (NilpotentBCHGroup.map (d.truncationMap ℒ (leOfHom f.unop))) := rfl
+
 /-- The pronilpotent Lie group $\widehat{G}_d(\mathfrak{g}) = \varprojlim_k
 \mathrm{Exp}(\mathfrak{g}_{\le k})$ realized as the carrier of `TauCeti.completedGroup` on
 `TauCeti.pronilpotentGroupTower`. -/
 abbrev PronilpotentGroup : Type _ := ↥(completedGroup (pronilpotentGroupTower d ℒ))
+
 /-- Every group transition $\mathrm{Exp}(\tau_{k, l})$ in the pronilpotent BCH tower is
 surjective. -/
 theorem pronilpotentGroupTower_map_surjective {k l : ℕ} (h : k ≤ l) :
     Function.Surjective (NilpotentBCHGroup.map (d.truncationMap ℒ h)) :=
   NilpotentBCHGroup.map_surjective (d.truncationMap_surjective ℒ h)
+
 /-- Every finite-order projection $\pi_k \colon \widehat{G}_d(\mathfrak{g}) \to
 \mathrm{Exp}(\mathfrak{g}_{\le k})$ is surjective. -/
 theorem PronilpotentGroup.projection_surjective (k : ℕ) :
     Function.Surjective (CompletedGroup.projection (F := pronilpotentGroupTower d ℒ) k) :=
   CompletedGroup.projection_surjective (pronilpotentGroupTower d ℒ)
     (fun n ↦ pronilpotentGroupTower_map_surjective d ℒ (Nat.le_succ n)) k
+
 /-- Quotienting `PronilpotentGroup d ℒ` by the $(k + 1)$-st degree filtration subgroup recovers
 $\mathrm{Exp}(\mathfrak{g}_{\le k})$. -/
 noncomputable def PronilpotentGroup.quotientDegreeFiltrationEquiv (k : ℕ) :
@@ -92,6 +98,7 @@ noncomputable def PronilpotentGroup.quotientDegreeFiltrationEquiv (k : ℕ) :
       NilpotentBCHGroup (d.truncatedLie ℒ k) :=
   CompletedGroup.quotientEquiv (pronilpotentGroupTower d ℒ)
     (fun n ↦ pronilpotentGroupTower_map_surjective d ℒ (Nat.le_succ n)) k
+
 /-- Quotient equivalence `quotientDegreeFiltrationEquiv` sends `mk g` to `projection k g`. -/
 @[simp, grind =]
 theorem PronilpotentGroup.quotientDegreeFiltrationEquiv_mk (k : ℕ) (g : PronilpotentGroup d ℒ) :
@@ -99,11 +106,13 @@ theorem PronilpotentGroup.quotientDegreeFiltrationEquiv_mk (k : ℕ) (g : Pronil
       CompletedGroup.projection k g :=
   CompletedGroup.quotientEquiv_mk (pronilpotentGroupTower d ℒ)
     (fun n ↦ pronilpotentGroupTower_map_surjective d ℒ (Nat.le_succ n)) k g
+
 /-- The degree filtration on `PronilpotentGroup d ℒ` is separated:
 $\bigcap_{k \ge 0} F^k \widehat{G}_d(\mathfrak{g}) = \{1\}$. -/
 theorem PronilpotentGroup.iInf_degreeFiltration :
     ⨅ k, CompletedGroup.degreeFiltration (pronilpotentGroupTower d ℒ) k = ⊥ :=
   CompletedGroup.iInf_degreeFiltration (pronilpotentGroupTower d ℒ)
+
 /-- At each step $k$, the kernel of the one-step group transition
 $\mathrm{Exp}(\tau_{k, k + 1}) \colon \mathrm{Exp}(\mathfrak{g}_{\le k + 1}) \to
 \mathrm{Exp}(\mathfrak{g}_{\le k})$ is central in $\mathrm{Exp}(\mathfrak{g}_{\le k + 1})$. -/
@@ -143,58 +152,74 @@ private theorem truncationMap_smul {S : Type*} [Semiring S] [SMul S R] [Module S
     fun m u ↦ ((d.degreeIdeal ℒ m).toSubmodule.mkQ.map_smul_of_tower s u).symm
   rw [hsmul l w, hmk l (s • w), hmk l w, d.truncationMap_mk ℒ h (s • w), d.truncationMap_mk ℒ h w,
     ← hmk k (s • w), ← hmk k w, hsmul k w]
+
 /-- Zero element of `CompletedLie d ℒ`, given by `0` in every truncation. -/
 instance instZero : Zero (CompletedLie d ℒ) := ⟨⟨0, fun _ _ _ ↦ map_zero _⟩⟩
+
 /-- Componentwise addition on `CompletedLie d ℒ`. -/
 instance instAdd : Add (CompletedLie d ℒ) :=
   ⟨fun x y ↦ ⟨x.toTrunc + y.toTrunc, fun _ _ h ↦ by
     simp only [Pi.add_apply, map_add, x.compat' h, y.compat' h]⟩⟩
+
 /-- Componentwise negation on `CompletedLie d ℒ`. -/
 instance instNeg : Neg (CompletedLie d ℒ) :=
   ⟨fun x ↦ ⟨-x.toTrunc, fun _ _ h ↦ by simp only [Pi.neg_apply, map_neg, x.compat' h]⟩⟩
+
 /-- Componentwise subtraction on `CompletedLie d ℒ`. -/
 instance instSub : Sub (CompletedLie d ℒ) :=
   ⟨fun x y ↦ ⟨x.toTrunc - y.toTrunc, fun _ _ h ↦ by
     simp only [Pi.sub_apply, map_sub, x.compat' h, y.compat' h]⟩⟩
+
 /-- Natural scalar multiplication on `CompletedLie d ℒ`. -/
 instance instSMulNat : SMul ℕ (CompletedLie d ℒ) :=
   ⟨fun n x ↦ ⟨n • x.toTrunc, fun _ _ h ↦ by simp only [Pi.smul_apply, map_nsmul, x.compat' h]⟩⟩
+
 /-- Integer scalar multiplication on `CompletedLie d ℒ`. -/
 instance instSMulInt : SMul ℤ (CompletedLie d ℒ) :=
   ⟨fun n x ↦ ⟨n • x.toTrunc, fun _ _ h ↦ by simp only [Pi.smul_apply, map_zsmul, x.compat' h]⟩⟩
+
 /-- Componentwise additive commutative group structure on `CompletedLie d ℒ`. -/
 instance instAddCommGroup : AddCommGroup (CompletedLie d ℒ) :=
   Function.Injective.addCommGroup toTrunc (fun _ _ ↦ CompletedLie.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Default zero element of `CompletedLie d ℒ`. -/
 instance instInhabited : Inhabited (CompletedLie d ℒ) := ⟨0⟩
+
 /-- Compatible scalar action of any semiring `S` with `[SMul S R] [Module S L]
 [IsScalarTower S R L]` on `CompletedLie d ℒ` (covering both `R` and `ℚ`). -/
 instance instSMul {S : Type*} [Semiring S] [SMul S R] [Module S L] [IsScalarTower S R L] :
     SMul S (CompletedLie d ℒ) :=
   ⟨fun s x ↦ ⟨s • x.toTrunc, fun _ _ h ↦ by
     simp only [Pi.smul_apply, truncationMap_smul h, x.compat' h]⟩⟩
+
 /-- Level-`k` truncation of `0` in `CompletedLie d ℒ` is `0`. -/
 @[simp, grind =] theorem toTrunc_zero (k : ℕ) : (0 : CompletedLie d ℒ).toTrunc k = 0 := rfl
+
 /-- Level-`k` truncation of `x + y` in `CompletedLie d ℒ` is componentwise addition. -/
 @[simp, grind =] theorem toTrunc_add (x y : CompletedLie d ℒ) (k : ℕ) :
     (x + y).toTrunc k = x.toTrunc k + y.toTrunc k := rfl
+
 /-- Level-`k` truncation of `-x` in `CompletedLie d ℒ` is componentwise negation. -/
 @[simp, grind =] theorem toTrunc_neg (x : CompletedLie d ℒ) (k : ℕ) :
     (-x).toTrunc k = -x.toTrunc k := rfl
+
 /-- Level-`k` truncation of `x - y` in `CompletedLie d ℒ` is componentwise subtraction. -/
 @[simp, grind =] theorem toTrunc_sub (x y : CompletedLie d ℒ) (k : ℕ) :
     (x - y).toTrunc k = x.toTrunc k - y.toTrunc k := rfl
+
 /-- Level-`k` truncation of `s • x` in `CompletedLie d ℒ` is componentwise scalar action. -/
 @[simp, grind =] theorem toTrunc_smul {S : Type*} [Semiring S] [SMul S R] [Module S L]
     [IsScalarTower S R L] (s : S) (x : CompletedLie d ℒ) (k : ℕ) :
     (s • x).toTrunc k = s • x.toTrunc k := rfl
+
 /-- Componentwise `S`-module structure on `CompletedLie d ℒ` (synthesizing both `Module R` and
 `Module ℚ` cleanly without diamonds). -/
 instance instModule {S : Type*} [Semiring S] [SMul S R] [Module S L] [IsScalarTower S R L] :
     Module S (CompletedLie d ℒ) :=
   Function.Injective.module S ⟨⟨toTrunc, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ CompletedLie.ext)
     (fun _ _ ↦ rfl)
+
 /-- Scalar tower compatibility on `CompletedLie d ℒ` (in particular `IsScalarTower ℚ R`). -/
 instance instIsScalarTower {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [SMul S₁ S₂]
     [SMul S₁ R] [SMul S₂ R] [Module S₁ L] [Module S₂ L]
@@ -207,44 +232,56 @@ instance instIsScalarTower {S₁ S₂ : Type*} [Semiring S₁] [Semiring S₂] [
       DFunLike.congr_fun (LieIdeal.coe_mkQ (d.degreeIdeal ℒ k)) _
     rw [toTrunc_smul, toTrunc_smul, toTrunc_smul, ← hw, hq w, ← q.map_smul_of_tower (s₁ • s₂) w,
       ← q.map_smul_of_tower s₂ w, ← q.map_smul_of_tower s₁ (s₂ • w), smul_assoc]
+
 /-- Componentwise Lie bracket on `CompletedLie d ℒ`. -/
 instance instBracket : Bracket (CompletedLie d ℒ) (CompletedLie d ℒ) :=
   ⟨fun x y ↦ ⟨fun k ↦ ⁅x.toTrunc k, y.toTrunc k⁆, fun _ _ h ↦ by
     rw [LieHom.map_lie, x.compat' h, y.compat' h]⟩⟩
+
 /-- Level-`k` truncation of `⁅x, y⁆` in `CompletedLie d ℒ` is the componentwise bracket. -/
 @[simp, grind =] theorem toTrunc_lie (x y : CompletedLie d ℒ) (k : ℕ) :
     ⁅x, y⁆.toTrunc k = ⁅x.toTrunc k, y.toTrunc k⁆ := rfl
+
 /-- Componentwise Lie ring structure on `CompletedLie d ℒ`. -/
 instance instLieRing : LieRing (CompletedLie d ℒ) where
   add_lie a b c := by ext k; exact add_lie (a.toTrunc k) (b.toTrunc k) (c.toTrunc k)
   lie_add a b c := by ext k; exact lie_add (a.toTrunc k) (b.toTrunc k) (c.toTrunc k)
   lie_self a := by ext k; exact lie_self (a.toTrunc k)
   leibniz_lie a b c := by ext k; exact leibniz_lie (a.toTrunc k) (b.toTrunc k) (c.toTrunc k)
+
 /-- Componentwise `R`-Lie algebra structure on `CompletedLie d ℒ`. -/
 instance instLieAlgebra : LieAlgebra R (CompletedLie d ℒ) where
   lie_smul r x y := by ext k; exact lie_smul r (x.toTrunc k) (y.toTrunc k)
+
 /-- Compatible `ℚ`-Lie algebra structure on `CompletedLie d ℒ` over a `ℚ`-algebra `R`. -/
 instance instLieAlgebraRat [Algebra ℚ R] [Module ℚ L] [IsScalarTower ℚ R L] :
     LieAlgebra ℚ (CompletedLie d ℒ) where lie_smul := by exact lie_rat_smul
+
 /-- Level-`k` Lie projection $\widehat{\mathfrak{g}}_d \to \mathfrak{g}_{\le k}$. -/
 def proj (k : ℕ) : CompletedLie d ℒ →ₗ⁅R⁆ d.truncatedLie ℒ k where
   toFun x := x.toTrunc k
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   map_lie' := rfl
+
 /-- Definitional expansion of `CompletedLie.proj`. -/
 theorem proj_def (k : ℕ) (x : CompletedLie d ℒ) : x.proj k = x.toTrunc k := rfl
+
 /-- Evaluating `CompletedLie.proj k` extracts `toTrunc k`. -/
 @[simp, grind =] theorem proj_apply (k : ℕ) (x : CompletedLie d ℒ) : proj k x = x.toTrunc k := rfl
+
 /-- Compatibility of `CompletedLie.proj` with transition maps `d.truncationMap ℒ h`. -/
 @[grind =] theorem truncationMap_proj {k l : ℕ} (h : k ≤ l) (x : CompletedLie d ℒ) :
     d.truncationMap ℒ h (x.proj l) = x.proj k := x.compat' h
+
 /-- Compatibility of `CompletedLie.toTrunc` with transition maps `d.truncationMap ℒ h`. -/
 @[simp, grind =] theorem truncationMap_toTrunc {k l : ℕ} (h : k ≤ l) (x : CompletedLie d ℒ) :
     d.truncationMap ℒ h (x.toTrunc l) = x.toTrunc k := x.compat' h
+
 /-- Extensionality of `CompletedLie d ℒ` via `CompletedLie.proj`. -/
 theorem ext_proj {x y : CompletedLie d ℒ} (h : ∀ k, x.proj k = y.proj k) : x = y :=
   CompletedLie.ext (funext h)
+
 /-- Canonical Lie algebra homomorphism $\eta \colon L \to \widehat{\mathfrak{g}}_d$ sending $x$ to
 its thread of residue classes `(x mod 𝔤_{> k})_k`. -/
 def ofLie : L →ₗ⁅R⁆ CompletedLie d ℒ where
@@ -252,20 +289,25 @@ def ofLie : L →ₗ⁅R⁆ CompletedLie d ℒ where
   map_add' x y := by ext k; exact (d.degreeIdeal ℒ k).mkQ.map_add x y
   map_smul' r x := by ext k; exact (d.degreeIdeal ℒ k).mkQ.map_smul r x
   map_lie' {x y} := by ext k; exact (d.degreeIdeal ℒ k).mkQ.map_lie x y
+
 /-- Definitional expansion of `CompletedLie.ofLie`. -/
 theorem ofLie_def (x : L) :
     ofLie (d := d) (ℒ := ℒ) x =
       ⟨fun _ ↦ LieSubmodule.Quotient.mk x, fun _ _ h ↦ d.truncationMap_mk ℒ h x⟩ := rfl
+
 /-- Level-`k` truncation of `CompletedLie.ofLie x` is the residue class of `x`. -/
 @[simp, grind =] theorem toTrunc_ofLie (x : L) (k : ℕ) :
     (ofLie (d := d) (ℒ := ℒ) x).toTrunc k = LieSubmodule.Quotient.mk x := rfl
+
 /-- Level-`k` projection of `CompletedLie.ofLie x` is the residue class of `x`. -/
 @[simp, grind =] theorem proj_ofLie (x : L) (k : ℕ) :
     (ofLie (d := d) (ℒ := ℒ) x).proj k = LieSubmodule.Quotient.mk x := rfl
+
 /-- Every level-`k` projection `CompletedLie.proj k : CompletedLie d ℒ →ₗ⁅R⁆ d.truncatedLie ℒ k`
 is surjective. -/
 theorem proj_surjective (k : ℕ) : Function.Surjective (proj (d := d) (ℒ := ℒ) k) := fun y ↦ by
   obtain ⟨x, rfl⟩ := (d.degreeIdeal ℒ k).surjective_mkQ y; exact ⟨ofLie x, rfl⟩
+
 /-- The canonical Lie homomorphism `CompletedLie.ofLie : L →ₗ⁅R⁆ CompletedLie d ℒ` is injective
 because the degree ideals `d.degreeIdeal ℒ k` have trivial intersection. -/
 theorem ofLie_injective : Function.Injective (ofLie (d := d) (ℒ := ℒ)) := by
@@ -277,6 +319,7 @@ theorem ofLie_injective : Function.Injective (ofLie (d := d) (ℒ := ℒ)) := by
     exact congrArg (fun z ↦ z.toTrunc (d.degree n).toNat) hsub
   rw [DirectSum.decompose_zero, DirectSum.zero_apply, ZeroMemClass.coe_zero]
   exact (d.mem_degreeIdeal_iff ℒ).mp hmem n (Int.self_le_toNat (d.degree n))
+
 /-- `CompletedLie d ℒ` is nontrivial whenever `L` is nontrivial. -/
 instance instNontrivial [Nontrivial L] : Nontrivial (CompletedLie d ℒ) := ofLie_injective.nontrivial
 end AlgebraicInstances
@@ -289,6 +332,7 @@ variable {Γ : Type} [AddCommMonoid Γ] [DecidableEq Γ] {R L : Type*} [CommRing
 private noncomputable def projBCH (k : ℕ) :
     PronilpotentGroup d ℒ →* NilpotentBCHGroup (d.truncatedLie ℒ k) :=
   CompletedGroup.projection (F := pronilpotentGroupTower d ℒ) k
+
 /-- Formal exponential map $\widehat{\exp} \colon \widehat{\mathfrak{g}}_d \to
 \widehat{G}_d(\mathfrak{g})$ acting levelwise by `NilpotentBCHGroup.exp`. -/
 noncomputable def exp (x : CompletedLie d ℒ) : PronilpotentGroup d ℒ :=
@@ -297,9 +341,11 @@ noncomputable def exp (x : CompletedLie d ℒ) : PronilpotentGroup d ℒ :=
       change NilpotentBCHGroup.map (d.truncationMap ℒ h) (NilpotentBCHGroup.exp (x.proj l)) =
         NilpotentBCHGroup.exp (x.proj k)
       rw [NilpotentBCHGroup.map_exp, truncationMap_proj]⟩
+
 /-- Definitional expansion of `CompletedLie.exp`. -/
 theorem exp_def (x : CompletedLie d ℒ) : (exp x).val = fun k ↦ NilpotentBCHGroup.exp (x.proj k) :=
   rfl
+
 /-- Formal logarithm $\widehat{\log} \colon \widehat{G}_d(\mathfrak{g}) \to
 \widehat{\mathfrak{g}}_d$ acting levelwise by `NilpotentBCHGroup.log`. -/
 noncomputable def _root_.TauCeti.PronilpotentGroup.log (g : PronilpotentGroup d ℒ) :
@@ -309,61 +355,78 @@ noncomputable def _root_.TauCeti.PronilpotentGroup.log (g : PronilpotentGroup d 
     have hproj : NilpotentBCHGroup.map (d.truncationMap ℒ h) (projBCH l g) = projBCH k g :=
       CompletedGroup.map_projection (F := pronilpotentGroupTower d ℒ) k l h g
     have hlog := congrArg NilpotentBCHGroup.log hproj; rwa [NilpotentBCHGroup.log_map] at hlog
+
 /-- Level-`k` projection of `CompletedLie.exp x` equals `NilpotentBCHGroup.exp (x.proj k)`. -/
 @[grind =] theorem projection_exp (k : ℕ) (x : CompletedLie d ℒ) :
     CompletedGroup.projection k (exp x) = NilpotentBCHGroup.exp (x.proj k) :=
   CompletedGroup.projection_apply k (exp x)
+
 private theorem projBCH_exp (k : ℕ) (x : CompletedLie d ℒ) :
     projBCH k (exp x) = NilpotentBCHGroup.exp (x.proj k) := projection_exp k x
+
 /-- Level-`k` truncation of `PronilpotentGroup.log g` is `(projection k g).log`. -/
 @[simp, grind =] theorem toTrunc_log (g : PronilpotentGroup d ℒ) (k : ℕ) :
     (PronilpotentGroup.log g).toTrunc k = (CompletedGroup.projection k g).log := rfl
+
 /-- Level-`k` projection of `PronilpotentGroup.log g` is `(projection k g).log`. -/
 @[simp, grind =] theorem proj_log (g : PronilpotentGroup d ℒ) (k : ℕ) :
     (PronilpotentGroup.log g).proj k = (CompletedGroup.projection k g).log := rfl
+
 /-- Left inverse: `PronilpotentGroup.log (CompletedLie.exp x) = x`. -/
 @[simp, grind =] theorem log_exp (x : CompletedLie d ℒ) : PronilpotentGroup.log (exp x) = x := by
   ext k; rw [toTrunc_log, projection_exp, NilpotentBCHGroup.log_exp, proj_apply]
+
 /-- Right inverse: `CompletedLie.exp (PronilpotentGroup.log g) = g`. -/
 @[simp, grind =] theorem exp_log (g : PronilpotentGroup d ℒ) : exp (PronilpotentGroup.log g) = g :=
   CompletedGroup.ext fun k ↦ by
     change projBCH k (exp (PronilpotentGroup.log g)) = projBCH k g
     rw [projBCH_exp, proj_log]; exact NilpotentBCHGroup.exp_log (projBCH k g)
+
 /-- The levelwise exponential/logarithm bijection $\widehat{\exp} \colon
 \widehat{\mathfrak{g}}_d \xrightarrow{\sim} \widehat{G}_d(\mathfrak{g})$. -/
 noncomputable def expEquiv : CompletedLie d ℒ ≃ PronilpotentGroup d ℒ :=
   ⟨exp, PronilpotentGroup.log, log_exp, exp_log⟩
+
 /-- Definitional expansion of `CompletedLie.expEquiv`. -/
 theorem expEquiv_def :
     expEquiv (d := d) (ℒ := ℒ) = ⟨exp, PronilpotentGroup.log, log_exp, exp_log⟩ := rfl
+
 /-- Forward action of `CompletedLie.expEquiv` is `CompletedLie.exp`. -/
 @[simp, grind =] theorem expEquiv_apply (x : CompletedLie d ℒ) : expEquiv x = exp x := rfl
+
 /-- Inverse action of `CompletedLie.expEquiv` is `PronilpotentGroup.log`. -/
 @[simp, grind =] theorem expEquiv_symm_apply (g : PronilpotentGroup d ℒ) :
     expEquiv.symm g = PronilpotentGroup.log g := rfl
+
 /-- Formal exponential of `0` in `CompletedLie d ℒ` is `1`. -/
 @[simp, grind =] theorem exp_zero : exp (0 : CompletedLie d ℒ) = 1 :=
   CompletedGroup.ext fun k ↦ by
     change projBCH k (exp 0) = projBCH k 1
     rw [projBCH_exp, map_zero, map_one, NilpotentBCHGroup.exp_zero]
+
 /-- Formal logarithm of `1` in `PronilpotentGroup d ℒ` is `0`. -/
 @[simp, grind =] theorem _root_.TauCeti.PronilpotentGroup.log_one :
     PronilpotentGroup.log (1 : PronilpotentGroup d ℒ) = 0 := by
   ext k; change (projBCH k 1).log = 0; rw [map_one, NilpotentBCHGroup.log_one]
+
 /-- `CompletedLie.exp x = 1` if and only if `x = 0`. -/
 @[simp, grind =] theorem exp_eq_one_iff {x : CompletedLie d ℒ} : exp x = 1 ↔ x = 0 :=
   ⟨fun h ↦ by simpa using congrArg PronilpotentGroup.log h, fun h ↦ by rw [h, exp_zero]⟩
+
 /-- Inverse of a formal exponential in `PronilpotentGroup d ℒ` equals `exp (-x)`. -/
 @[simp, grind =] theorem inv_exp (x : CompletedLie d ℒ) : (exp x)⁻¹ = exp (-x) :=
   CompletedGroup.ext fun k ↦ by
     change projBCH k (exp x)⁻¹ = projBCH k (exp (-x))
     rw [map_inv, projBCH_exp, projBCH_exp, map_neg, NilpotentBCHGroup.inv_exp]
+
 /-- Formal exponential of `-x` equals the group inverse `(exp x)⁻¹`. -/
 theorem exp_neg (x : CompletedLie d ℒ) : exp (-x) = (exp x)⁻¹ := (inv_exp x).symm
+
 /-- Formal logarithm of `g⁻¹` in `PronilpotentGroup d ℒ` is `-g.log`. -/
 @[simp, grind =] theorem _root_.TauCeti.PronilpotentGroup.log_inv (g : PronilpotentGroup d ℒ) :
     PronilpotentGroup.log g⁻¹ = -PronilpotentGroup.log g := by
   ext k; change (projBCH k g⁻¹).log = -(projBCH k g).log; rw [map_inv, NilpotentBCHGroup.log_inv]
+
 /-- Whenever `⁅x, y⁆ = 0` in `CompletedLie d ℒ`, their formal exponentials multiply additively:
 $\widehat{\exp}(x + y) = \widehat{\exp}(x)\, \widehat{\exp}(y)$. -/
 theorem exp_add_of_lie_eq_zero {x y : CompletedLie d ℒ} (hxy : ⁅x, y⁆ = 0) :
@@ -373,6 +436,7 @@ theorem exp_add_of_lie_eq_zero {x y : CompletedLie d ℒ} (hxy : ⁅x, y⁆ = 0)
     change projBCH k (exp (x + y)) = projBCH k (exp x * exp y)
     rw [map_mul, projBCH_exp, projBCH_exp, projBCH_exp, map_add,
       NilpotentBCHGroup.exp_mul_exp, bchMul_of_commute hk]
+
 /-- Two formal exponentials in `PronilpotentGroup d ℒ` commute if and only if their Lie bracket in
 `CompletedLie d ℒ` vanishes. -/
 @[simp, grind =] theorem commute_exp_iff {x y : CompletedLie d ℒ} :
@@ -383,11 +447,13 @@ theorem exp_add_of_lie_eq_zero {x y : CompletedLie d ℒ} (hxy : ⁅x, y⁆ = 0)
     simpa only [LieHom.map_lie, map_zero] using hk
   · have hyx : ⁅y, x⁆ = 0 := by rw [← lie_skew, hxy, neg_zero]
     rw [Commute, SemiconjBy, ← exp_add_of_lie_eq_zero hxy, ← exp_add_of_lie_eq_zero hyx, add_comm]
+
 /-- Natural powers of `CompletedLie.exp x` equal `exp (n • x)`. -/
 @[simp, grind =] theorem exp_pow (x : CompletedLie d ℒ) (n : ℕ) : (exp x) ^ n = exp (n • x) :=
   CompletedGroup.ext fun k ↦ by
     change projBCH k ((exp x) ^ n) = projBCH k (exp (n • x))
     rw [map_pow, projBCH_exp, projBCH_exp, NilpotentBCHGroup.exp_pow]; rfl
+
 /-- Integer powers of `CompletedLie.exp x` equal `exp (n • x)`. -/
 @[simp, grind =] theorem exp_zpow (x : CompletedLie d ℒ) (n : ℤ) : (exp x) ^ n = exp (n • x) :=
   CompletedGroup.ext fun k ↦ by
@@ -420,6 +486,7 @@ private theorem isNilpotent_lieSubalgebra {R' L' : Type*} [CommRing R'] [LieRing
     [LieAlgebra R' L'] [LieRing.IsNilpotent L'] (K : LieSubalgebra R' L') :
     LieRing.IsNilpotent K :=
   Function.Injective.lieAlgebra_isNilpotent (f := K.incl) Subtype.val_injective
+
 private theorem ker_truncationMap_isHomogeneous {k l : ℕ} (h : k ≤ l) :
     DirectSum.SetLike.IsHomogeneous (d.truncatedGrading ℒ l)
       (d.truncationMap ℒ h).ker.toSubmodule := by
@@ -433,12 +500,14 @@ private theorem ker_truncationMap_isHomogeneous {k l : ℕ} (h : k ≤ l) :
   by_cases hmn : m = n.val
   · subst hmn; rw [DirectSum.decompose_of_mem_same _ hy]; exact Submodule.mem_iSup_of_mem n hy
   · rw [DirectSum.decompose_of_mem_ne _ hy (Ne.symm hmn)]; exact Submodule.zero_mem _
+
 private theorem truncationMap_mem_signSubalgebra {k l : ℕ} (h : k ≤ l) {s : SignType}
     {x : d.truncatedLie ℒ l} (hx : x ∈ signSubalgebra (d.truncatedGrading ℒ l) θ s) :
     d.truncationMap ℒ h x ∈ signSubalgebra (d.truncatedGrading ℒ k) θ s :=
   map_mem_signSubalgebra (d.truncatedGrading ℒ l) θ (d.truncatedGrading ℒ k)
     (d.truncationMap ℒ h).toAddMonoidHom
     (fun n _ hy ↦ d.map_truncationMap_truncatedGrading ℒ h n ▸ Submodule.mem_map_of_mem hy) hx
+
 private theorem signDecomposition_neg_add_zero_add_pos (k : ℕ) (z : d.truncatedLie ℒ k) :
     (signDecomposition (d.truncatedGrading ℒ k) θ z .neg : d.truncatedLie ℒ k) +
       (signDecomposition (d.truncatedGrading ℒ k) θ z .zero : d.truncatedLie ℒ k) +
@@ -449,6 +518,7 @@ private theorem signDecomposition_neg_add_zero_add_pos (k : ℕ) (z : d.truncate
   exact (by rw [SignType.neg_eq_neg_one, SignType.zero_eq_zero, SignType.pos_eq_one]; abel :
     (sd .neg : d.truncatedLie ℒ k) + (sd .zero : _) + (sd .pos : _) =
       (sd 0 : _) + ((sd (-1) : _) + (sd 1 : _))).trans h
+
 private theorem eq_zero_of_add_signSubalgebra_eq_zero (k : ℕ)
     {w_neg w_zero w_pos : d.truncatedLie ℒ k}
     (hneg : w_neg ∈ signSubalgebra (d.truncatedGrading ℒ k) θ .neg)
@@ -485,6 +555,7 @@ private theorem eq_zero_of_add_signSubalgebra_eq_zero (k : ℕ)
     rw [hcomp .neg t hneg, hcomp .zero t hzero, hcomp .pos t hpos] at ht
     exact ht
   exact ⟨by simpa using heval .neg, by simpa using heval .zero, by simpa using heval .pos⟩
+
 private theorem lie_eq_zero_of_mem_ker_truncationMap_succ {k : ℕ}
     {z : d.truncatedLie ℒ (k + 1)} (hz : z ∈ (d.truncationMap ℒ (Nat.le_succ k)).ker)
     (x : d.truncatedLie ℒ (k + 1)) : ⁅z, x⁆ = 0 := by
@@ -517,16 +588,19 @@ noncomputable def truncatedSignSubgroup (k : ℕ) (s : SignType) :
     rw [Set.mem_ofPred_eq, NilpotentBCHGroup.log_mul, ← hlog]
     exact (bchMul (⟨g.log, hg⟩ : K) ⟨h.log, hh⟩).property
   inv_mem' {g} hg := by rw [Set.mem_ofPred_eq, NilpotentBCHGroup.log_inv]; exact neg_mem hg
+
 /-- Membership in `truncatedSignSubgroup` holds iff `g.log` lies in `signSubalgebra`. -/
 @[simp, grind =] theorem mem_truncatedSignSubgroup_iff {k : ℕ} {s : SignType}
     {g : NilpotentBCHGroup (d.truncatedLie ℒ k)} :
     g ∈ truncatedSignSubgroup d ℒ θ k s ↔ g.log ∈ signSubalgebra (d.truncatedGrading ℒ k) θ s :=
   Iff.rfl
+
 /-- Exponential `exp x` lies in `truncatedSignSubgroup` iff `x` lies in `signSubalgebra`. -/
 @[grind =] theorem exp_mem_truncatedSignSubgroup_iff {k : ℕ} {s : SignType}
     {x : d.truncatedLie ℒ k} :
     NilpotentBCHGroup.exp x ∈ truncatedSignSubgroup d ℒ θ k s ↔
       x ∈ signSubalgebra (d.truncatedGrading ℒ k) θ s := Iff.rfl
+
 /-- Pronilpotent sign subgroup $\widehat{G}_d^{\theta, s}(\mathfrak{g}) \subseteq
 \widehat{G}_d(\mathfrak{g})$, consisting of compatible group threads whose level-$k$ logarithm lies
 in `signSubalgebra (d.truncatedGrading ℒ k) θ s` for every $k \in \mathbb{N}$. -/
@@ -534,12 +608,14 @@ noncomputable def pronilpotentSignSubgroup (s : SignType) : Subgroup (Pronilpote
   ⨅ k : ℕ, (truncatedSignSubgroup d ℒ θ k s).comap
     (CompletedGroup.projection (F := pronilpotentGroupTower d ℒ) k :
       PronilpotentGroup d ℒ →* NilpotentBCHGroup (d.truncatedLie ℒ k))
+
 /-- Definitional expansion of `pronilpotentSignSubgroup`. -/
 theorem pronilpotentSignSubgroup_def (s : SignType) :
     pronilpotentSignSubgroup d ℒ θ s =
       ⨅ k : ℕ, (truncatedSignSubgroup d ℒ θ k s).comap
         (CompletedGroup.projection (F := pronilpotentGroupTower d ℒ) k :
           PronilpotentGroup d ℒ →* NilpotentBCHGroup (d.truncatedLie ℒ k)) := rfl
+
 /-- Membership in `pronilpotentSignSubgroup` holds iff every projection log has sign `s`. -/
 @[simp, grind =] theorem mem_pronilpotentSignSubgroup_iff {s : SignType}
     {g : PronilpotentGroup d ℒ} :
@@ -549,6 +625,7 @@ theorem pronilpotentSignSubgroup_def (s : SignType) :
 by
   rw [pronilpotentSignSubgroup_def, Subgroup.mem_iInf]
   exact forall_congr' fun _ ↦ Iff.rfl
+
 /-- `CompletedLie.exp x` lies in `pronilpotentSignSubgroup` iff every `x.proj k` has sign `s`. -/
 @[grind =] theorem exp_mem_pronilpotentSignSubgroup_iff {s : SignType}
     {x : CompletedLie d ℒ} :
@@ -556,6 +633,7 @@ by
       ∀ k : ℕ, x.proj k ∈ signSubalgebra (d.truncatedGrading ℒ k) θ s :=
   (mem_pronilpotentSignSubgroup_iff d ℒ θ).trans
     (forall_congr' fun k ↦ by rw [CompletedLie.projection_exp, NilpotentBCHGroup.log_exp])
+
 /-- Finite-order sign-chamber triangular multiplication map
 $(u_-, u_0, u_+) \mapsto \exp(u_-)\, \exp(u_0)\, \exp(u_+)$ into
 $\mathrm{Exp}(\mathfrak{g}_{\le k})$. -/
@@ -565,27 +643,32 @@ noncomputable def truncatedSignMul (k : ℕ) :
       signSubalgebra (d.truncatedGrading ℒ k) θ .pos → NilpotentBCHGroup (d.truncatedLie ℒ k) :=
   fun ⟨u_neg, u_zero, u_pos⟩ ↦
     NilpotentBCHGroup.exp u_neg.1 * NilpotentBCHGroup.exp u_zero.1 * NilpotentBCHGroup.exp u_pos.1
+
 /-- Definitional expansion of `truncatedSignMul`. -/
 theorem truncatedSignMul_def (k : ℕ) (p) : truncatedSignMul d ℒ θ k p =
     NilpotentBCHGroup.exp p.1.1 * NilpotentBCHGroup.exp p.2.1.1 * NilpotentBCHGroup.exp p.2.2.1 :=
   rfl
+
 /-- Evaluation of `truncatedSignMul` on a triple `(u_neg, u_zero, u_pos)`. -/
 @[simp, grind =] theorem truncatedSignMul_apply (k : ℕ) (u_neg u_zero u_pos) :
     truncatedSignMul d ℒ θ k (u_neg, u_zero, u_pos) =
       NilpotentBCHGroup.exp u_neg.1 * NilpotentBCHGroup.exp u_zero.1 *
         NilpotentBCHGroup.exp u_pos.1 := rfl
+
 private theorem exp_add_left_of_mem_ker_truncationMap_succ {k : ℕ}
     {z : d.truncatedLie ℒ (k + 1)} (hz : z ∈ (d.truncationMap ℒ (Nat.le_succ k)).ker)
     (x : d.truncatedLie ℒ (k + 1)) :
     NilpotentBCHGroup.exp (z + x) = NilpotentBCHGroup.exp z * NilpotentBCHGroup.exp x := by
   rw [NilpotentBCHGroup.exp_mul_exp,
     bchMul_of_commute (lie_eq_zero_of_mem_ker_truncationMap_succ d ℒ hz x)]
+
 private theorem exp_add_right_of_mem_ker_truncationMap_succ {k : ℕ}
     {z : d.truncatedLie ℒ (k + 1)} (hz : z ∈ (d.truncationMap ℒ (Nat.le_succ k)).ker)
     (x : d.truncatedLie ℒ (k + 1)) :
     NilpotentBCHGroup.exp (x + z) = NilpotentBCHGroup.exp x * NilpotentBCHGroup.exp z := by
   rw [NilpotentBCHGroup.exp_mul_exp, bchMul_of_commute
     (by rw [← lie_skew, lie_eq_zero_of_mem_ker_truncationMap_succ d ℒ hz x, neg_zero])]
+
 private theorem commute_exp_of_mem_ker_truncationMap_succ {k : ℕ}
     {z : d.truncatedLie ℒ (k + 1)} (hz : z ∈ (d.truncationMap ℒ (Nat.le_succ k)).ker)
     (g : NilpotentBCHGroup (d.truncatedLie ℒ (k + 1))) :
@@ -593,6 +676,7 @@ private theorem commute_exp_of_mem_ker_truncationMap_succ {k : ℕ}
   rw [← NilpotentBCHGroup.exp_log g]
   exact NilpotentBCHGroup.commute_exp_of_lie_eq_zero
     (lie_eq_zero_of_mem_ker_truncationMap_succ d ℒ hz g.log)
+
 private theorem truncatedSignMul_injective_step {k : ℕ}
     (ih_inj : Function.Injective (truncatedSignMul d ℒ θ k)) :
     Function.Injective (truncatedSignMul d ℒ θ (k + 1)) := by
@@ -644,6 +728,7 @@ private theorem truncatedSignMul_injective_step {k : ℕ}
     (sub_mem v_neg.2 u_neg.2) (sub_mem v_zero.2 u_zero.2) (sub_mem v_pos.2 u_pos.2) hw_prod
   exact Prod.ext (Subtype.ext (sub_eq_zero.mp hw1).symm)
     (Prod.ext (Subtype.ext (sub_eq_zero.mp hw2).symm) (Subtype.ext (sub_eq_zero.mp hw3).symm))
+
 private theorem truncatedSignMul_surjective_step {k : ℕ}
     (ih_surj : Function.Surjective (truncatedSignMul d ℒ θ k)) :
     Function.Surjective (truncatedSignMul d ℒ θ (k + 1)) := by
@@ -704,6 +789,7 @@ private theorem truncatedSignMul_surjective_step {k : ℕ}
       _ = a₁ * (b₁ * b₂ * b₃) * a₂ * a₃ := by rw [← hc]; group
   rw [hrearr hc_pos, ← hexp_z, NilpotentBCHGroup.exp_log]
   dsimp only [h]; group
+
 /-- **Finite-order sign-chamber triangular factorization**: for every truncation order $k \in
 \mathbb{N}$, the map $(u_-, u_0, u_+) \mapsto \exp(u_-)\, \exp(u_0)\, \exp(u_+)$ is a bijection
 from $\mathfrak{g}_{\le k}^{\theta, -} \times \mathfrak{g}_{\le k}^{\theta, 0} \times
@@ -718,9 +804,11 @@ theorem truncatedSignMul_bijective (k : ℕ) : Function.Bijective (truncatedSign
       fun _ ↦ ⟨(0, 0, 0), Subsingleton.elim _ _⟩⟩
   | succ _ ih =>
     exact ⟨truncatedSignMul_injective_step d ℒ θ ih.1, truncatedSignMul_surjective_step d ℒ θ ih.2⟩
+
 private noncomputable def pronilpotentProjBCH (k : ℕ) :
     PronilpotentGroup d ℒ →* NilpotentBCHGroup (d.truncatedLie ℒ k) :=
   CompletedGroup.projection (F := pronilpotentGroupTower d ℒ) k
+
 /-- **Unique sign-chamber triangular factorization in `PronilpotentGroup`**: the group
 multiplication map
 $\widehat{G}_d^{\theta, -}(\mathfrak{g}) \times \widehat{G}_d^{\theta, 0}(\mathfrak{g}) \times
@@ -790,6 +878,7 @@ theorem pronilpotentSignMul_bijective :
       pronilpotentProjBCH d ℒ k g
     rw [map_mul, map_mul, hexp_eq, hexp_eq, hexp_eq]
     exact ht k
+
 /-- Equivalence packaging the unique sign-chamber triangular factorization
 $\widehat{G}_d^{\theta, -}(\mathfrak{g}) \times \widehat{G}_d^{\theta, 0}(\mathfrak{g}) \times
 \widehat{G}_d^{\theta, +}(\mathfrak{g}) \xrightarrow{\sim} \widehat{G}_d(\mathfrak{g})$. -/
@@ -798,11 +887,13 @@ noncomputable def pronilpotentSignFactorEquiv :
       pronilpotentSignSubgroup d ℒ θ 1) ≃ PronilpotentGroup d ℒ :=
   Equiv.ofBijective (fun p ↦ (p.1 : PronilpotentGroup d ℒ) * p.2.1 * p.2.2)
     (pronilpotentSignMul_bijective d ℒ θ)
+
 /-- Forward evaluation of `pronilpotentSignFactorEquiv` multiplies the three sign factors. -/
 @[simp, grind =] theorem pronilpotentSignFactorEquiv_apply
     (p : pronilpotentSignSubgroup d ℒ θ (-1) × pronilpotentSignSubgroup d ℒ θ 0 ×
       pronilpotentSignSubgroup d ℒ θ 1) :
     pronilpotentSignFactorEquiv d ℒ θ p = (p.1 : PronilpotentGroup d ℒ) * p.2.1 * p.2.2 := rfl
+
 /-- Multiplying the three sign components of `(pronilpotentSignFactorEquiv d ℒ θ).symm g`
 recovers `g`. -/
 @[simp, grind =] theorem mul_pronilpotentSignFactorEquiv_symm (g : PronilpotentGroup d ℒ) :
@@ -830,39 +921,48 @@ def nonnegQuadrantPositiveDegrees : PositiveDegrees (ℤ × ℤ) where
       fun ⟨a, b⟩ ⟨hab, hd⟩ ↦ by
         obtain ⟨ha, hb⟩ := mem_nonnegQuadrant_iff.mp hab; change a + b ≤ k at hd
         dsimp only at ha hb; exact ⟨⟨ha, by omega⟩, ⟨hb, by omega⟩⟩
+
 /-- Support submonoid of `nonnegQuadrantPositiveDegrees` is `nonnegQuadrant`. -/
 @[simp, grind =] theorem nonnegQuadrantPositiveDegrees_monoid :
     nonnegQuadrantPositiveDegrees.monoid = nonnegQuadrant := rfl
+
 /-- Degree functional of `nonnegQuadrantPositiveDegrees` sums coordinates `p.1 + p.2`. -/
 @[simp, grind =] theorem nonnegQuadrantPositiveDegrees_degree (p : ℤ × ℤ) :
     nonnegQuadrantPositiveDegrees.degree p = p.1 + p.2 := rfl
+
 /-- `tropicalVertexGrade ℚ (ℤ × ℤ) nonnegQuadrant` is positively graded over
 `nonnegQuadrantPositiveDegrees`. -/
 instance instIsPositiveGradingNonnegQuadrant :
     IsPositiveGrading nonnegQuadrantPositiveDegrees
       (tropicalVertexGrade ℚ (ℤ × ℤ) nonnegQuadrant) where
   eq_bot n hn := tropicalVertexGrade_eq_bot_of_not_mem_or_eq_zero n hn
+
 /-- Completed Lie algebra of `TropicalVertexLie ℚ (ℤ × ℤ) nonnegQuadrant` with respect to
 `nonnegQuadrantPositiveDegrees`. -/
 abbrev RankTwoCompletedLie : Type :=
   CompletedLie nonnegQuadrantPositiveDegrees (tropicalVertexGrade ℚ (ℤ × ℤ) nonnegQuadrant)
+
 /-- Pronilpotent BCH Lie group of `TropicalVertexLie ℚ (ℤ × ℤ) nonnegQuadrant` with respect to
 `nonnegQuadrantPositiveDegrees`. -/
 abbrev RankTwoPronilpotentGroup : Type :=
   PronilpotentGroup nonnegQuadrantPositiveDegrees (tropicalVertexGrade ℚ (ℤ × ℤ) nonnegQuadrant)
+
 private theorem rankTwoFstWallGen_ne_zero : rankTwoFstWallGen ≠ 0 := fun h ↦ by
   have h01 := DFunLike.congr_fun (TropicalVertexLie.ofHomogeneous_eq_zero_iff.mp h) (0, 1)
   simp at h01
+
 /-- Domain-authentic `[Nontrivial]` instance on `RankTwoCompletedLie`. -/
 scoped instance instNontrivialRankTwoCompletedLie : Nontrivial RankTwoCompletedLie :=
   have : Nontrivial (TropicalVertexLie ℚ (ℤ × ℤ) nonnegQuadrant) :=
     ⟨⟨rankTwoFstWallGen, 0, rankTwoFstWallGen_ne_zero⟩⟩
   inferInstance
+
 /-- Domain-authentic `[Nontrivial]` instance on `RankTwoPronilpotentGroup`. -/
 scoped instance instNontrivialRankTwoPronilpotentGroup : Nontrivial RankTwoPronilpotentGroup :=
   have : Nontrivial (TropicalVertexLie ℚ (ℤ × ℤ) nonnegQuadrant) :=
     ⟨⟨rankTwoFstWallGen, 0, rankTwoFstWallGen_ne_zero⟩⟩
   inferInstance
+
 /-- Non-commutativity witness in `RankTwoPronilpotentGroup`: the exponentials of the coordinate
 wall generators in degrees `(1, 0)` and `(0, 1)` do not commute. -/
 theorem exists_noncommuting_rankTwoPronilpotentGroup :
@@ -877,6 +977,7 @@ theorem exists_noncommuting_rankTwoPronilpotentGroup :
       ⁅rankTwoFstWallGen, rankTwoSndWallGen⁆ = 0 := by rwa [LieHom.map_lie]
   exact lie_rankTwoFstWallGen_rankTwoSndWallGen_ne_zero
     (CompletedLie.ofLie_injective (hbr.trans (map_zero _).symm))
+
 /-- Positive non-vacuity witness for `pronilpotentSignSubgroup`: under `(a, b) ↦ a - b`,
 `exp (ofLie rankTwoFstWallGen)` is a non-identity element of the positive sign subgroup. -/
 theorem exists_ne_one_mem_rankTwoPronilpotentSignSubgroup_pos :
@@ -892,6 +993,7 @@ theorem exists_ne_one_mem_rankTwoPronilpotentSignSubgroup_pos :
   exact hsign ▸ le_signSubalgebra _ θ (1, 0)
     ((nonnegQuadrantPositiveDegrees.mem_truncatedGrading_iff _).mpr ⟨rankTwoFstWallGen,
       ofHomogeneous_mem_tropicalVertexGrade (1, 0) (by simp) (by decide) _ (by simp), rfl⟩)
+
 /-- Negative non-vacuity witness for `pronilpotentSignSubgroup`: under `(a, b) ↦ a - b`,
 `exp (ofLie rankTwoSndWallGen)` does not belong to the positive sign subgroup. -/
 theorem exists_not_mem_rankTwoPronilpotentSignSubgroup_pos :

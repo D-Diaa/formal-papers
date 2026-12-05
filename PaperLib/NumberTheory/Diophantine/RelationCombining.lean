@@ -73,6 +73,7 @@ public theorem exists_squarefree_mul_sq {n : ℕ} (hn : 1 ≤ n) : ∃ d u : ℕ
   have heq : n = d * u ^ 2 := by linarith
   exact ⟨d, u, hsq, hd_pos, hu_pos,
     le_trans hu_sq (heq.symm ▸ Nat.le_mul_of_pos_left (u ^ 2) hd_pos), heq⟩
+
 private lemma rat_sq_eq_nat_of_squarefree {m : ℕ} (hm : Squarefree m) {r : ℚ} (hr : r ^ 2 = (m :
     ℚ)) : m = 1 := by
   rcases eq_or_ne r 0 with rfl | hr0
@@ -83,6 +84,7 @@ private lemma rat_sq_eq_nat_of_squarefree {m : ℕ} (hm : Squarefree m) {r : ℚ
       ring
     exact Int.ofNat.inj
       (Rat.sq_mul_squarefree_unique (Int.squarefree_natCast.mpr hm) squarefree_one r (m : ℚ) hr0 hq)
+
 /-- Uniqueness of the squarefree-times-square factorization `d₁ * u₁ ^ 2 = d₂ * u₂ ^ 2` for
 positive `u₁, u₂`. -/
 public theorem squarefree_mul_sq_unique {d₁ d₂ u₁ u₂ : ℕ} (hd₁ : Squarefree d₁) (hd₂ : Squarefree
@@ -95,6 +97,7 @@ public theorem squarefree_mul_sq_unique {d₁ d₂ u₁ u₂ : ℕ} (hd₁ : Squ
   subst hd_eq
   have hsq_eq : u₁ ^ 2 = u₂ ^ 2 := Nat.mul_left_cancel (Nat.pos_of_ne_zero hd₁.ne_zero) h
   exact ⟨rfl, by nlinarith⟩
+
 private lemma quadExt_inv_mem (K : Subfield ℝ) {r : ℝ} (hr : r ^ 2 ∈ K) {a b : ℝ} (ha : a ∈ K)
     (hb : b ∈ K) : ∃ c ∈ K, ∃ d ∈ K, (a + b * r)⁻¹ = c + d * r := by
   by_cases hrK : r ∈ K
@@ -116,6 +119,7 @@ private lemma quadExt_inv_mem (K : Subfield ℝ) {r : ℝ} (hr : r ^ 2 ∈ K) {a
         K.neg_mem (K.mul_mem hb (K.inv_mem hden_mem)), inv_eq_of_mul_eq_one_right ?_⟩
       rw [show (a + b * r) * (a * den⁻¹ + -(b * den⁻¹) * r) = den * den⁻¹ by ring,
         mul_inv_cancel₀ hden_ne]
+
 /-- Quadratic extension `K(r)` inside `ℝ` of a subfield `K : Subfield ℝ` by `r : ℝ` with
 `r ^ 2 ∈ K`, consisting of all real numbers `a + b * r` with `a, b ∈ K`. -/
 public noncomputable def quadExtSubfield (K : Subfield ℝ) (r : ℝ) (hr : r ^ 2 ∈ K) : Subfield ℝ
@@ -137,16 +141,20 @@ public noncomputable def quadExtSubfield (K : Subfield ℝ) (r : ℝ) (hr : r ^ 
   inv_mem' := by
     rintro x ⟨a, ha, b, hb, rfl⟩
     exact quadExt_inv_mem K hr ha hb
+
 /-- Membership in `quadExtSubfield K r hr` is given by `K`-linear combinations of `1` and `r`. -/
 @[scoped simp]
 public theorem mem_quadExtSubfield_iff {K : Subfield ℝ} {r : ℝ} (hr : r ^ 2 ∈ K) {x : ℝ} : x ∈
     quadExtSubfield K r hr ↔ ∃ a ∈ K, ∃ b ∈ K, x = a + b * r := by rfl
+
 /-- Every subfield `K` is contained in its quadratic extension `quadExtSubfield K r hr`. -/
 public theorem le_quadExtSubfield (K : Subfield ℝ) {r : ℝ} (hr : r ^ 2 ∈ K) : K ≤ quadExtSubfield K
     r hr := fun x hx ↦ ⟨x, hx, 0, K.zero_mem, by ring⟩
+
 /-- The adjoined generator `r` belongs to `quadExtSubfield K r hr`. -/
 public theorem mem_quadExtSubfield_self (K : Subfield ℝ) {r : ℝ} (hr : r ^ 2 ∈ K) : r ∈
     quadExtSubfield K r hr := ⟨0, K.zero_mem, 1, K.one_mem, by ring⟩
+
 /-- If `r ∉ K` and `a + b * r = 0` with `a, b ∈ K`, then `a = 0` and `b = 0`. -/
 public theorem eq_zero_and_eq_zero_of_add_mul_eq_zero {K : Subfield ℝ} {r : ℝ} (hr_not : r ∉ K)
     {a b : ℝ} (ha : a ∈ K) (hb : b ∈ K) (hab : a + b * r = 0) : a = 0 ∧ b = 0 := by
@@ -156,24 +164,29 @@ public theorem eq_zero_and_eq_zero_of_add_mul_eq_zero {K : Subfield ℝ} {r : �
       rw [show -a = b * r by linarith]
       field_simp [hb0]
     exact False.elim (hr_not (hr_eq ▸ K.mul_mem (K.neg_mem ha) (K.inv_mem hb)))
+
 /-- Subfield of `ℝ` generated over `ℚ` by `{√p : p ∈ ps}` for a finite list `ps : List ℕ`. -/
 public noncomputable def sqrtSubfield : List ℕ → Subfield ℝ
   | [] => (Rat.castHom ℝ).fieldRange
   | p :: ps => quadExtSubfield (sqrtSubfield ps) (Real.sqrt (p : ℝ)) (by
         rw [Real.sq_sqrt (Nat.cast_nonneg p)]
         exact natCast_mem (sqrtSubfield ps) p)
+
 /-- At the empty list, `sqrtSubfield []` is the rational subfield `ℚ ↪ ℝ`. -/
 @[scoped simp] public theorem mem_sqrtSubfield_nil_iff {x : ℝ} : x ∈ sqrtSubfield [] ↔ ∃ q : ℚ, (q
     : ℝ) = x := by rfl
+
 /-- At `p :: ps`, `sqrtSubfield (p :: ps)` consists of `a + b * √p` for `a, b ∈ sqrtSubfield ps`. -/
 @[scoped simp] public theorem mem_sqrtSubfield_cons_iff {p : ℕ} {ps : List ℕ} {x : ℝ} : x ∈
     sqrtSubfield (p :: ps) ↔ ∃ a ∈ sqrtSubfield ps, ∃ b ∈ sqrtSubfield ps, x = a + b * Real.sqrt (p
     : ℝ) := by rfl
+
 /-- Every rational cast `(q : ℝ)` belongs to `sqrtSubfield ps` for any `ps : List ℕ`. -/
 public theorem ratCast_mem_sqrtSubfield (ps : List ℕ) (q : ℚ) : (q : ℝ) ∈ sqrtSubfield ps := by
   induction ps with
   | nil => exact ⟨q, rfl⟩
   | cons p qs ih => exact le_quadExtSubfield (sqrtSubfield qs) _ ih
+
 /-- Every generator `√p` with `p ∈ ps` belongs to `sqrtSubfield ps`. -/
 public theorem sqrt_mem_sqrtSubfield_of_mem {p : ℕ} {ps : List ℕ} (hp : p ∈ ps) : Real.sqrt (p : ℝ)
     ∈ sqrtSubfield ps := by
@@ -183,6 +196,7 @@ public theorem sqrt_mem_sqrtSubfield_of_mem {p : ℕ} {ps : List ℕ} (hp : p �
     rcases List.mem_cons.mp hp with rfl | hmem
     · exact mem_quadExtSubfield_self (sqrtSubfield qs) _
     · exact le_quadExtSubfield (sqrtSubfield qs) _ (ih hmem)
+
 private lemma eq_self_of_mem_sqrtSubfield {p : ℕ} {qs : List ℕ} (hp : p ∈ qs) : sqrtSubfield (p ::
     qs) = sqrtSubfield qs := by
   refine le_antisymm (fun x hx ↦ ?_) (le_quadExtSubfield (sqrtSubfield qs) _)
@@ -287,10 +301,12 @@ public theorem sqrt_mem_sqrtSubfield_iff {ps : List ℕ} (hps : ∀ p ∈ ps, p.
           rcases List.mem_cons.mp (hall q hq hqm) with rfl | hq_in
           · exact absurd hqm hpm
           · exact hq_in
+
 /-- If `p` is prime and `p ∉ ps` for a list of primes `ps`, then `√p ∉ sqrtSubfield ps`. -/
 public theorem sqrt_prime_notMem_sqrtSubfield {p : ℕ} (hp : p.Prime) {ps : List ℕ} (hps : ∀ q ∈ ps,
     q.Prime) (hp_not : p ∉ ps) : Real.sqrt (p : ℝ) ∉ sqrtSubfield ps :=
   fun hmem ↦ hp_not ((sqrt_mem_sqrtSubfield_iff hps hp.squarefree).mp hmem p hp (dvd_refl p))
+
 private lemma sum_rat_mul_sqrt_eq_zero_of_subset {ps : List ℕ} (hps : ∀ p ∈ ps, p.Prime) : ∀ {s :
     Finset ℕ}, (∀ d ∈ s, Squarefree d) → (∀ d ∈ s, ∀ q : ℕ, q.Prime → q ∣ d → q ∈ ps) → ∀ c : ℕ →
     ℚ, (∑ d ∈ s, (c d : ℝ) * Real.sqrt (d : ℝ) = 0) → ∀ d ∈ s, c d = 0 := by
@@ -369,6 +385,7 @@ private lemma sum_rat_mul_sqrt_eq_zero_of_subset {ps : List ℕ} (hps : ∀ p �
         have hc_eq := hc₁_img (d / p) (Finset.mem_image_of_mem (fun x ↦ x / p) hd₁)
         rwa [(hs₁_div d hd₁).2.2] at hc_eq
       · exact hc₀ d (Finset.mem_filter.mpr ⟨hd, hpd⟩)
+
 /-- **Besicovitch's Theorem (1940)** for squarefree square roots: any vanishing `ℚ`-linear
 combination `∑ d ∈ s, c d * √d = 0` over a finite set `s` of squarefree integers has `c d = 0`
 for all `d ∈ s`. -/
@@ -381,6 +398,7 @@ public theorem sum_rat_mul_sqrt_squarefree_eq_zero {s : Finset ℕ} (hs : ∀ d 
   exact sum_rat_mul_sqrt_eq_zero_of_subset hps hs (fun d hd q hq hqd ↦
     Finset.mem_toList.mpr (Finset.mem_biUnion.mpr
       ⟨d, hd, Nat.mem_primeFactors.mpr ⟨hq, hqd, (hs d hd).ne_zero⟩⟩)) c hsum
+
 /-- Global `ℚ`-linear independence of the family `d ↦ √d` indexed by `{d : ℕ // Squarefree d}`. -/
 public theorem linearIndependent_sqrt_squarefree : LinearIndependent ℚ (fun d : {d : ℕ //
     Squarefree d} ↦ Real.sqrt (d.1 : ℝ)) := by
@@ -396,6 +414,7 @@ public theorem linearIndependent_sqrt_squarefree : LinearIndependent ℚ (fun d 
     exact (Finset.sum_congr rfl fun x _ ↦ by simp only [c, x.2, ↓reduceDIte, Rat.smul_def]).trans hg
   simpa [c, d.2] using
     sum_rat_mul_sqrt_squarefree_eq_zero hs_nat hsum d.1 (Finset.mem_image_of_mem _ hd)
+
 /-- For any natural number `n`, `√n` lies in the image of `ℚ → ℝ` if and only if `IsSquare n`. -/
 public theorem sqrt_nat_mem_rat_iff_isSquare (n : ℕ) : Real.sqrt (n : ℝ) ∈ Set.range ((↑) : ℚ → ℝ)
     ↔ IsSquare n := by
@@ -428,18 +447,22 @@ public theorem sqrt_nat_mem_rat_iff_isSquare (n : ℕ) : Real.sqrt (n : ℝ) ∈
 
 /-- Radix separation base `sepBase B = 1 + ∑ i, (B i) ^ 2` for `B : Fin k → ℤ`. -/
 public def sepBase {k : ℕ} (B : Fin k → ℤ) : ℤ := 1 + ∑ i : Fin k, (B i) ^ 2
+
 /-- At `k = 0`, the separation base equals `1`. -/
 @[scoped simp] public theorem sepBase_zero (B : Fin 0 → ℤ) : sepBase B = 1 := by simp [sepBase]
+
 /-- The separation base `sepBase B` is always at least `1`. -/
 public theorem one_le_sepBase {k : ℕ} (B : Fin k → ℤ) : 1 ≤ sepBase B := by
   unfold sepBase
   linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ sq_nonneg (B i)]
+
 /-- Whenever at least one coordinate `B i` is nonzero, `2 ≤ sepBase B`. -/
 public theorem two_le_sepBase_of_ne_zero {k : ℕ} {B : Fin k → ℤ} {i : Fin k} (hi : B i ≠ 0) : 2 ≤
     sepBase B := by
   unfold sepBase
   have hbi_pos : 1 ≤ (B i) ^ 2 := by nlinarith [Int.one_le_abs hi, sq_abs (B i)]
   linarith [Finset.single_le_sum (fun j _ ↦ sq_nonneg (B j)) (Finset.mem_univ i)]
+
 /-- Every input coordinate satisfies the strict bound `|B i| < sepBase B`. -/
 public theorem abs_lt_sepBase {k : ℕ} (B : Fin k → ℤ) (i : Fin k) : |B i| < sepBase B := by
   unfold sepBase
@@ -448,6 +471,7 @@ public theorem abs_lt_sepBase {k : ℕ} (B : Fin k → ℤ) (i : Fin k) : |B i| 
     · simp [h0]
     · nlinarith [Int.one_le_abs h0, sq_abs (B i)]
   linarith [Finset.single_le_sum (fun j _ ↦ sq_nonneg (B j)) (Finset.mem_univ i)]
+
 /-- **Base-`H` Digit Non-Vanishing**: bounded nonzero digits yield a nonzero base-`H` sum. -/
 public theorem sum_mul_pow_ne_zero_of_abs_lt {k : ℕ} {H : ℤ} (hH : 2 ≤ H) {I : Finset (Fin k)}
     (hI : I.Nonempty) {u : Fin k → ℤ} (hu : ∀ i ∈ I, 1 ≤ |u i| ∧ |u i| < H) :
@@ -479,19 +503,25 @@ public theorem sum_mul_pow_ne_zero_of_abs_lt {k : ℕ} {H : ℤ} (hH : 2 ≤ H) 
     rw [hum_eq, abs_mul, abs_of_nonneg (by omega : 0 ≤ H)]
     nlinarith [Int.one_le_abs hq_ne]
   exact absurd hH_le (not_le_of_gt (hu m hm_mem).2)
+
 /-- Principal complex square root of `b : ℤ` (`√b` for `0 ≤ b`, `i * √(-b)` for `b < 0`). -/
 public noncomputable def cpxSqrtInt (b : ℤ) : ℂ :=
   if 0 ≤ b then (Real.sqrt (b : ℝ) : ℂ) else Complex.I * (Real.sqrt (-b : ℝ) : ℂ)
+
 /-- At `0`, `cpxSqrtInt 0 = 0`. -/
 @[scoped simp] public theorem cpxSqrtInt_zero : cpxSqrtInt 0 = 0 := by simp [cpxSqrtInt]
+
 /-- At `1`, `cpxSqrtInt 1 = 1`. -/
 @[scoped simp] public theorem cpxSqrtInt_one : cpxSqrtInt 1 = 1 := by simp [cpxSqrtInt]
+
 /-- For `0 ≤ b`, `cpxSqrtInt b` is the real cast `√b`. -/
 public theorem cpxSqrtInt_of_nonneg {b : ℤ} (hb : 0 ≤ b) : cpxSqrtInt b = (Real.sqrt (b : ℝ) : ℂ)
     := by simp [cpxSqrtInt, hb]
+
 /-- For `b < 0`, `cpxSqrtInt b = i * √(-b)`. -/
 public theorem cpxSqrtInt_of_neg {b : ℤ} (hb : b < 0) : cpxSqrtInt b = Complex.I * (Real.sqrt (-b :
     ℝ) : ℂ) := by simp [cpxSqrtInt, not_le_of_gt hb]
+
 /-- Squaring `cpxSqrtInt b` recovers `(b : ℂ)` for every integer `b : ℤ`. -/
 @[scoped simp] public theorem sq_cpxSqrtInt (b : ℤ) : (cpxSqrtInt b) ^ 2 = (b : ℂ) := by
   by_cases hb : 0 ≤ b
@@ -503,9 +533,11 @@ public theorem cpxSqrtInt_of_neg {b : ℤ} (hb : b < 0) : cpxSqrtInt b = Complex
       Real.sq_sqrt (by linarith [show (b : ℝ) < 0 by exact_mod_cast hb_neg])]
     push_cast
     ring
+
 private lemma intCast_mul_cpxSqrtInt_im_of_nonneg (a : ℤ) {b : ℤ} (hb : 0 ≤ b) : ((a : ℂ) *
     cpxSqrtInt b).im = 0 := by
   rw [cpxSqrtInt_of_nonneg hb, ← Complex.ofReal_intCast, ← Complex.ofReal_mul, Complex.ofReal_im]
+
 private lemma intCast_mul_cpxSqrtInt_im_of_neg (a : ℤ) {b : ℤ} (hb : b < 0) : ((a : ℂ) * cpxSqrtInt
     b).im = (a : ℝ) * Real.sqrt ((b.natAbs : ℕ) : ℝ) := by
   have hz : -b = (b.natAbs : ℤ) := by omega
@@ -513,24 +545,30 @@ private lemma intCast_mul_cpxSqrtInt_im_of_neg (a : ℤ) {b : ℤ} (hb : b < 0) 
     rw [← Int.cast_neg, hz, Int.cast_natCast]
   rw [cpxSqrtInt_of_neg hb, hna, ← mul_assoc, mul_comm (a : ℂ) Complex.I, mul_assoc,
     ← Complex.ofReal_intCast, ← Complex.ofReal_mul, Complex.I_mul_im, Complex.ofReal_re]
+
 private lemma intCast_mul_cpxSqrtInt_re_of_nonneg (a : ℤ) {b : ℤ} (hb : 0 ≤ b) : ((a : ℂ) *
     cpxSqrtInt b).re = (a : ℝ) * Real.sqrt (b : ℝ) := by
   rw [cpxSqrtInt_of_nonneg hb, ← Complex.ofReal_intCast, ← Complex.ofReal_mul, Complex.ofReal_re]
+
 private noncomputable def natSqfreeCore (n : ℕ) : ℕ :=
   if hn : 1 ≤ n then (exists_squarefree_mul_sq hn).choose else 1
+
 private noncomputable def natSqFactor (n : ℕ) : ℕ :=
   if hn : 1 ≤ n then (exists_squarefree_mul_sq hn).choose_spec.choose else 0
+
 private lemma natSqfreeCore_decomp {n : ℕ} (hn : 1 ≤ n) : Squarefree (natSqfreeCore n) ∧ 1 ≤
     natSqfreeCore n ∧ 1 ≤ natSqFactor n ∧ natSqFactor n ≤ n ∧ n = natSqfreeCore n * (natSqFactor n)
     ^ 2 := by
   simp only [natSqfreeCore, natSqFactor, hn, ↓reduceDIte]
   exact (exists_squarefree_mul_sq hn).choose_spec.choose_spec
+
 private lemma sqrt_eq_natSqFactor_mul {n : ℕ} (hn : 1 ≤ n) : Real.sqrt (n : ℝ) = (natSqFactor n :
     ℝ) * Real.sqrt (natSqfreeCore n : ℝ) := by
   obtain ⟨-, -, -, -, hdecomp⟩ := natSqfreeCore_decomp hn
   conv_lhs => rw [hdecomp]
   push_cast
   rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _), mul_comm]
+
 private lemma not_mem_of_sum_weighted_sqrt_eq_rat {k : ℕ} {B : Fin k → ℤ} {ε : Fin k → ℤ} (hε : ∀
     i, ε i = 1 ∨ ε i = -1) {I : Finset (Fin k)} {q₀ : ℚ} (hI_ne : ∀ i ∈ I, B i ≠ 0) (hd1 : q₀ = 0 ∨
     ∀ i ∈ I, natSqfreeCore (B i).natAbs ≠ 1) (hsum : ∑ i ∈ I, ((ε i * (natSqFactor (B i).natAbs :
@@ -600,6 +638,7 @@ private lemma not_mem_of_sum_weighted_sqrt_eq_rat {k : ℕ} {B : Fin k → ℤ} 
     rw [← Int.natCast_natAbs]
     exact_mod_cast hu_le
   exact ⟨by exact_mod_cast hu1, lt_of_le_of_lt hle_abs (abs_lt_sepBase B i)⟩
+
 /-- **Base-`H` Signed Complex Square-Root Rationality Criterion**: for any `B : Fin k → ℤ` and
 any sign vector `ε : Fin k → ℤ` with `ε i ∈ {1, -1}`, the weighted sum
 `∑ i, ε i * (sepBase B) ^ (i + 1) * cpxSqrtInt (B i)` belongs to `ℚ ↪ ℂ` if and only if every
@@ -710,9 +749,11 @@ private noncomputable def parityShift {R : Type*} [CommRing R] (oddPart : Bool) 
   p.sum fun m a ↦ ∑ j ∈ Finset.range (m + 1), if decide (Even j) = !oddPart then
       Polynomial.C (a * (m.choose j : R) * d ^ (j / 2)) * Polynomial.X ^ (m - j)
     else 0
+
 private noncomputable def quadNormPoly {R : Type*} [CommRing R] (p : Polynomial R) (d : R) :
     Polynomial R :=
   (parityShift false p d) ^ 2 - Polynomial.C d * (parityShift true p d) ^ 2
+
 private lemma parityShift_eq_sum_range {R : Type*} [CommRing R] (oddPart : Bool) (p : Polynomial R)
     (d : R) {N : ℕ} (hN : p.natDegree ≤ N) : parityShift oddPart p d = ∑ m ∈ Finset.range (N + 1),
     ∑ j ∈ Finset.range (m + 1), if decide (Even j) = !oddPart then Polynomial.C (p.coeff m *
@@ -723,6 +764,7 @@ private lemma parityShift_eq_sum_range {R : Type*} [CommRing R] (oddPart : Bool)
   split_ifs
   · simp
   · simp
+
 private lemma parityShift_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (oddPart :
     Bool) (p : Polynomial R) (d : R) : (parityShift oddPart p d).map f = parityShift oddPart (p.map
     f) (f d) := by
@@ -733,10 +775,12 @@ private lemma parityShift_map {R S : Type*} [CommRing R] [CommRing S] (f : R →
   split_ifs
   · simp [Polynomial.coeff_map, map_mul, map_pow, map_natCast]
   · simp
+
 private lemma quadNormPoly_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (p :
     Polynomial R) (d : R) : (quadNormPoly p d).map f = quadNormPoly (p.map f) (f d) := by
   simp only [quadNormPoly, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_mul,
     Polynomial.map_C, parityShift_map]
+
 private lemma eval₂_parityShift {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (oddPart :
     Bool) (p : Polynomial R) (d : R) (x : S) : Polynomial.eval₂ f x (parityShift oddPart p d) = ∑ m
     ∈ Finset.range (p.natDegree + 1), ∑ j ∈ Finset.range (m + 1), if decide (Even j) = !oddPart
@@ -749,6 +793,7 @@ private lemma eval₂_parityShift {R S : Type*} [CommRing R] [CommRing S] (f : R
   split_ifs
   · simp [ev, Polynomial.eval₂_C, map_mul, map_pow, map_natCast]
   · simp [ev]
+
 private lemma eval₂_shift_decomp {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (p :
     Polynomial R) (d : R) (x γ : S) (hγ : γ ^ 2 = f d) : Polynomial.eval₂ f (x + γ) p =
     Polynomial.eval₂ f x (parityShift false p d) + γ * Polynomial.eval₂ f x (parityShift true p d)
@@ -771,6 +816,7 @@ private lemma eval₂_shift_decomp {R S : Type*} [CommRing R] [CommRing S] (f : 
       ring
     simp [hj, hpow]
     ring
+
 private lemma eval₂_quadNormPoly {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (p : Polynomial R) (d : R) (x γ : S) (hγ : γ ^ 2 = f d) :
     Polynomial.eval₂ f x (quadNormPoly p d) =
@@ -781,6 +827,7 @@ private lemma eval₂_quadNormPoly {R S : Type*} [CommRing R] [CommRing S] (f : 
   simp only [Polynomial.eval₂_sub, Polynomial.eval₂_pow, Polynomial.eval₂_mul, Polynomial.eval₂_C]
   rw [h1, h2, ← hγ]
   ring
+
 private lemma quadNormPoly_monic_and_natDegree {R : Type*} [CommRing R] [Nontrivial R]
     {p : Polynomial R} (hp : p.Monic) {n : ℕ} (hn_deg : p.natDegree = n) (hn_pos : 1 ≤ n) (d : R) :
     (quadNormPoly p d).Monic ∧ (quadNormPoly p d).natDegree = 2 * n := by
@@ -849,15 +896,18 @@ private lemma quadNormPoly_monic_and_natDegree {R : Type*} [CommRing R] [Nontriv
   refine ⟨hev_sq_monic.sub_of_left hsub_lt, Polynomial.natDegree_eq_of_degree_eq_some ?_⟩
   unfold quadNormPoly
   exact (Polynomial.degree_sub_eq_left_of_degree_lt hsub_lt).trans hev_sq_wb
+
 /-- Universal degree-`2 ^ k` square-elimination polynomial over any commutative ring `R`, such
 that when `(γ i) ^ 2 = c i`, evaluating `sqElimPoly k c` at `X` equals
 `∏ ε : Fin k → Bool, (X - ∑ i, (±1) * γ i)`. -/
 public noncomputable def sqElimPoly {R : Type*} [CommRing R] : (k : ℕ) → (Fin k → R) → Polynomial R
   | 0, _ => Polynomial.X
   | k + 1, c => quadNormPoly (sqElimPoly k (c ∘ Fin.castSucc)) (c (Fin.last k))
+
 /-- At `k = 0`, `sqElimPoly 0 c = X`. -/
 @[scoped simp] public theorem sqElimPoly_zero {R : Type*} [CommRing R] (c : Fin 0 → R) : sqElimPoly
     0 c = Polynomial.X := by rfl
+
 /-- `sqElimPoly k c` commutes with every ring homomorphism `f : R →+* S`. -/
 public theorem sqElimPoly_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (k : ℕ) (c :
     Fin k → R) : (sqElimPoly k c).map f = sqElimPoly k (f ∘ c) := by
@@ -867,6 +917,7 @@ public theorem sqElimPoly_map {R S : Type*} [CommRing R] [CommRing S] (f : R →
     simp only [sqElimPoly]
     rw [quadNormPoly_map, ih (c ∘ Fin.castSucc)]
     rfl
+
 private lemma sqElimPoly_monic_and_natDegree_nontrivial {R : Type*} [CommRing R] [Nontrivial R] (k
     : ℕ) (c : Fin k → R) : (sqElimPoly k c).Monic ∧ (sqElimPoly k c).natDegree = 2 ^ k := by
   induction k with
@@ -878,20 +929,24 @@ private lemma sqElimPoly_monic_and_natDegree_nontrivial {R : Type*} [CommRing R]
     refine ⟨hm', ?_⟩
     change (quadNormPoly _ _).natDegree = 2 ^ (k + 1)
     rw [hd', pow_succ']
+
 /-- Over any commutative ring `R`, `sqElimPoly k c` is monic. -/
 public theorem sqElimPoly_monic {R : Type*} [CommRing R] (k : ℕ) (c : Fin k → R) : (sqElimPoly k
     c).Monic := by
   rcases subsingleton_or_nontrivial R with hsub | hnt
   · exact Subsingleton.elim _ _
   · exact (sqElimPoly_monic_and_natDegree_nontrivial k c).1
+
 /-- Over any nontrivial commutative ring `R`, `(sqElimPoly k c).natDegree = 2 ^ k`. -/
 public theorem sqElimPoly_natDegree {R : Type*} [CommRing R] [Nontrivial R] (k : ℕ) (c : Fin k → R)
     : (sqElimPoly k c).natDegree = 2 ^ k :=
   (sqElimPoly_monic_and_natDegree_nontrivial k c).2
+
 /-- Over any nontrivial commutative ring `R`, `(sqElimPoly k c).degree = 2 ^ k`. -/
 public theorem sqElimPoly_degree {R : Type*} [CommRing R] [Nontrivial R] (k : ℕ) (c : Fin k → R) :
     (sqElimPoly k c).degree = ((2 ^ k : ℕ) : WithBot ℕ) := by
   rw [Polynomial.degree_eq_natDegree (sqElimPoly_monic k c).ne_zero, sqElimPoly_natDegree k c]
+
 /-- Over any commutative ring `R`, `(sqElimPoly k c).natDegree ≤ 2 ^ k`. -/
 public theorem sqElimPoly_natDegree_le {R : Type*} [CommRing R] (k : ℕ) (c : Fin k → R) :
     (sqElimPoly k c).natDegree ≤ 2 ^ k := by
@@ -899,6 +954,7 @@ public theorem sqElimPoly_natDegree_le {R : Type*} [CommRing R] (k : ℕ) (c : F
   · rw [Subsingleton.elim (sqElimPoly k c) 0, Polynomial.natDegree_zero]
     exact Nat.zero_le (2 ^ k)
   · exact le_of_eq (sqElimPoly_natDegree k c)
+
 /-- **Signed-Root Product Identity (`eval₂` form)**: whenever `(γ i) ^ 2 = f (c i)` for all
 `i : Fin k`, evaluating `sqElimPoly k c` via `f : R →+* S` at `x : S` yields the `2 ^ k`-fold
 product over all sign vectors `ε : Fin k → Bool`. -/
@@ -941,6 +997,7 @@ public theorem eval₂_sqElimPoly_eq_prod {R S : Type*} [CommRing R] [CommRing S
         ring
       rw [htrue, hfalse, mul_comm]
     simp_rw [hprod_bool, Finset.prod_mul_distrib]
+
 /-- **Signed-Root Product Identity (`aeval` form)**: algebraic evaluation of `sqElimPoly k c`
 over any `R`-algebra `S` factors into linear signed-root factors whenever `(γ i) ^ 2 = c i`. -/
 public theorem aeval_sqElimPoly_eq_prod {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {k :
@@ -948,6 +1005,7 @@ public theorem aeval_sqElimPoly_eq_prod {R S : Type*} [CommRing R] [CommRing S] 
     : Polynomial.aeval x (sqElimPoly k c) = ∏ ε : Fin k → Bool, (x - ∑ i : Fin k, (if ε i then (1 :
     S) else -1) * γ i) :=
   eval₂_sqElimPoly_eq_prod (algebraMap R S) c x hγ
+
 /-- Explicit formula for `sqElimPoly 1 c = X ^ 2 - C (c 0)`. -/
 public theorem sqElimPoly_one {R : Type*} [CommRing R] (c : Fin 1 → R) : sqElimPoly 1 c =
     Polynomial.X ^ 2 - Polynomial.C (c 0) := by
@@ -960,6 +1018,7 @@ public theorem sqElimPoly_one {R : Type*} [CommRing R] (c : Fin 1 → R) : sqEli
     simp [Finset.sum_range_succ]
   rw [hev, hod, Fin.last_zero]
   ring
+
 /-- Explicit biquadratic formula for `sqElimPoly 2 c`. -/
 public theorem sqElimPoly_two {R : Type*} [CommRing R] (c : Fin 2 → R) : sqElimPoly 2 c =
     Polynomial.X ^ 4 - Polynomial.C (2 * (c 0 + c 1)) * Polynomial.X ^ 2 + Polynomial.C ((c 0 - c
@@ -998,10 +1057,12 @@ public theorem sqElimPoly_two {R : Type*} [CommRing R] (c : Fin 2 → R) : sqEli
 /-- Degree-`D` homogenization `∑ j ≤ D, P.coeff j * x ^ j * s ^ (D - j)` of `P : Polynomial R`. -/
 public noncomputable def homogEval {R : Type*} [CommRing R] (D : ℕ) (P : Polynomial R) (s x : R) :
     R := ∑ j ∈ Finset.range (D + 1), P.coeff j * x ^ j * s ^ (D - j)
+
 /-- `homogEval` commutes with every ring homomorphism `φ : R →+* S`. -/
 public theorem map_homogEval {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (D : ℕ)
     (P : Polynomial R) (s x : R) : φ (homogEval D P s x) = homogEval D (P.map φ) (φ s) (φ x) := by
   simp only [homogEval, map_sum, map_mul, map_pow, Polynomial.coeff_map]
+
 /-- At zero scale `s = 0`, `homogEval D P 0 x = P.coeff D * x ^ D`. -/
 @[scoped simp] public theorem homogEval_zero_scale {R : Type*} [CommRing R] (D : ℕ)
     (P : Polynomial R) (x : R) : homogEval D P 0 x = P.coeff D * x ^ D := by
@@ -1010,6 +1071,7 @@ public theorem map_homogEval {R S : Type*} [CommRing R] [CommRing S] (φ : R →
     Finset.sum_eq_zero fun j hj ↦ by
       rw [zero_pow (Nat.sub_ne_zero_of_lt (Finset.mem_range.mp hj)), mul_zero],
     zero_add]
+
 private lemma homogEval_mul_scale {R : Type*} [CommRing R] {D : ℕ} (P : Polynomial R)
     (hdeg : P.natDegree ≤ D) (s w : R) : homogEval D P s (w * s) = s ^ D * P.eval w := by
   unfold homogEval
@@ -1018,27 +1080,33 @@ private lemma homogEval_mul_scale {R : Type*} [CommRing R] {D : ℕ} (P : Polyno
   rw [show P.coeff j * (w * s) ^ j * s ^ (D - j) = P.coeff j * w ^ j * (s ^ j * s ^ (D - j)) by
       ring, ← pow_add, Nat.add_sub_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
   ring
+
 private lemma homogEval_field_div {K : Type*} [Field K] {D : ℕ} (P : Polynomial K)
     (hdeg : P.natDegree ≤ D) {s : K} (hs : s ≠ 0) (x : K) :
     homogEval D P s x = s ^ D * P.eval (x / s) := by
   conv_lhs => rw [← div_mul_cancel₀ x hs]
   exact homogEval_mul_scale P hdeg s (x / s)
+
 /-- Multivariate polynomial representing `1 + ∑ i, X_i ^ 2` in `MvPolynomial (Fin k ⊕ Fin 3) ℤ`. -/
 public noncomputable def sepBasePoly (k : ℕ) : MvPolynomial (Fin k ⊕ Fin 3) ℤ :=
   1 + ∑ i : Fin k, (MvPolynomial.X (Sum.inl i)) ^ 2
+
 /-- Weighted square-input polynomial `(sepBasePoly k) ^ (2 * (i + 1)) * X_i`. -/
 public noncomputable def weightedInputPoly (k : ℕ) (i : Fin k) : MvPolynomial (Fin k ⊕ Fin 3) ℤ :=
   (sepBasePoly k) ^ (2 * (i.1 + 1)) * MvPolynomial.X (Sum.inl i)
+
 /-- **Matiyasevich--Robinson Relation-Combining Polynomial**: multivariate integer polynomial in
 variables `Sum.inl i` (`B i`), `Sum.inr 0` (`S`), `Sum.inr 1` (`T`), and `Sum.inr 2` (`M`),
 homogenizing `sqElimPoly k (weightedInputPoly k)` at degree `2 ^ k` on `(S, T - M * S)`. -/
 public noncomputable def combinePoly (k : ℕ) : MvPolynomial (Fin k ⊕ Fin 3) ℤ :=
   homogEval (2 ^ k) (sqElimPoly k (weightedInputPoly k)) (MvPolynomial.X (Sum.inr 0))
     (MvPolynomial.X (Sum.inr 1) - MvPolynomial.X (Sum.inr 2) * MvPolynomial.X (Sum.inr 0))
+
 /-- Evaluating `sepBasePoly k` at `(B, S, T, M)` yields `sepBase B`. -/
 @[scoped simp] public theorem eval_sepBasePoly {k : ℕ} (B : Fin k → ℤ) (S T M : ℤ) :
     MvPolynomial.eval (Sum.elim B ![S, T, M]) (sepBasePoly k) = sepBase B := by
   simp [sepBasePoly, sepBase, map_sum]
+
 /-- Evaluating `weightedInputPoly k i` at `(B, S, T, M)` gives
 `(sepBase B) ^ (2 * (i + 1)) * B i`. -/
 @[scoped simp]
@@ -1046,6 +1114,7 @@ public theorem eval_weightedInputPoly {k : ℕ} (B : Fin k → ℤ) (S T M : ℤ
     MvPolynomial.eval (Sum.elim B ![S, T, M]) (weightedInputPoly k i) = (sepBase B) ^ (2 * (i.1 +
     1)) * B i := by
   simp [weightedInputPoly]
+
 /-- Evaluating `combinePoly k` at `(B, S, T, M)` equals `homogEval (2 ^ k)` of the specialized
 integer square-elimination polynomial at scale `S` and shifted argument `T - M * S`. -/
 public theorem eval_combinePoly_eq_homogEval {k : ℕ} (B : Fin k → ℤ) (S T M : ℤ) :
@@ -1057,6 +1126,7 @@ public theorem eval_combinePoly_eq_homogEval {k : ℕ} (B : Fin k → ℤ) (S T 
       fun i : Fin k ↦ (sepBase B) ^ (2 * (i.1 + 1)) * B i from
       funext fun i ↦ eval_weightedInputPoly B S T M i]
   simp
+
 /-- **Zero-Modulus Evaluation**: when `S = 0`, `combinePoly k` evaluates to `T ^ (2 ^ k)`
 independently of `B` and `M`. -/
 public theorem eval_combinePoly_zero_modulus {k : ℕ} (B : Fin k → ℤ) (T M : ℤ) : MvPolynomial.eval
@@ -1067,6 +1137,7 @@ public theorem eval_combinePoly_zero_modulus {k : ℕ} (B : Fin k → ℤ) (T M 
   have hcoeff : (sqElimPoly k c_Z).coeff (2 ^ k) = 1 :=
     sqElimPoly_natDegree k c_Z ▸ (sqElimPoly_monic k c_Z).leadingCoeff
   rw [hcoeff, one_mul]
+
 /-- Unconditional sufficiency: whenever every `B i` is a square in `ℤ` and `S ∣ T` (even if
 `S = 0`), there exists `M : ℤ` at which `combinePoly k` vanishes. -/
 public theorem exists_eval_combinePoly_eq_zero_of_isSquare_of_dvd {k : ℕ} {B : Fin k → ℤ} {S T : ℤ}
@@ -1092,6 +1163,7 @@ public theorem exists_eval_combinePoly_eq_zero_of_isSquare_of_dvd {k : ℕ} {B :
     refine Finset.prod_eq_zero (Finset.mem_univ (fun _ ↦ true)) ?_
     simp [w]
   rw [hprod0, mul_zero]
+
 /-- **Matiyasevich--Robinson Relation-Combining Theorem (`S ≠ 0`)**: for any `k` integers
 `B : Fin k → ℤ` and integers `S, T : ℤ` with `S ≠ 0`, there exists `M : ℤ` such that
 `combinePoly k` vanishes at `(B, S, T, M)` if and only if every `B i` is a square in `ℤ` and
@@ -1148,8 +1220,10 @@ public theorem exists_eval_combinePoly_eq_zero_iff {k : ℕ} (B : Fin k → ℤ)
     · simp
     · simp
   exact ⟨(signed_cpxSqrt_sum_mem_rat_iff B hsigns).mp hsum_rat, hST⟩
+
 /-- Product `(2 * R + 1) * (3 * R + 1)` of coprime-slope linear forms. -/
 public def coprimeLinearProd (R : ℤ) : ℤ := (2 * R + 1) * (3 * R + 1)
+
 /-- For every integer `R`, `coprimeLinearProd R ≠ 0`. -/
 public theorem coprimeLinearProd_ne_zero (R : ℤ) : coprimeLinearProd R ≠ 0 := by
   unfold coprimeLinearProd
@@ -1157,13 +1231,16 @@ public theorem coprimeLinearProd_ne_zero (R : ℤ) : coprimeLinearProd R ≠ 0 :
   rcases mul_eq_zero.mp h0 with h2 | h3
   · omega
   · omega
+
 private lemma bezout_crt_linear_dvd {k m n u v x y w : ℤ} (hku : k * u + m * v = 1) (hcrt : m * x +
     n * y = 1) : m ∣ k * (n * y * (-u) + m * x * w) + 1 :=
   ⟨n * y * v + x * (1 + k * w), by linear_combination -(n * y) * hku - hcrt⟩
+
 private lemma nat_coprime_bezout {a b : ℕ} (h : a.Coprime b) :
     (a : ℤ) * Nat.gcdA a b + (b : ℤ) * Nat.gcdB a b = 1 := by
   have hg := (Nat.gcd_eq_gcd_ab a b).symm
   rwa [h.gcd_eq_one, Nat.cast_one] at hg
+
 /-- `S` is nonzero iff `S ∣ (2 * R + 1) * (3 * R + 1)` for some integer `R : ℤ`. -/
 public theorem exists_dvd_coprimeLinearProd_iff (S : ℤ) :
     (∃ R : ℤ, S ∣ coprimeLinearProd R) ↔ S ≠ 0 := by
@@ -1195,6 +1272,7 @@ public theorem exists_dvd_coprimeLinearProd_iff (S : ℤ) :
   refine ⟨R_sol, Int.natAbs_dvd.mp ?_⟩
   rw [hm_eq, coprimeLinearProd]
   exact mul_dvd_mul hdvd_d hdvd_p2
+
 /-- **Unconditional Nonzero-Modulus Relation-Combining Theorem**: for any `B : Fin k → ℤ` and any
 `S : ℤ`, `combinePoly k` vanishes at `(B, S, (2 * R + 1) * (3 * R + 1), M)` for some `R, M : ℤ`
 iff every `B i` is a square in `ℤ` and `S ≠ 0`. -/
@@ -1212,10 +1290,12 @@ public theorem exists_eval_combinePoly_coprimeLinear_iff {k : ℕ} (B : Fin k �
     obtain ⟨R, hR_dvd⟩ := (exists_dvd_coprimeLinearProd_iff S).mpr hS
     obtain ⟨M, hM⟩ := (exists_eval_combinePoly_eq_zero_iff B hS).mpr ⟨hB, hR_dvd⟩
     exact ⟨R, M, hM⟩
+
 /-- Substitution of `σ`-variate integer polynomials `(B, S, T, M)` into `combinePoly k`. -/
 public noncomputable def substCombinePoly {σ : Type*} {k : ℕ} (B : Fin k → MvPolynomial σ ℤ) (S T M
     : MvPolynomial σ ℤ) : MvPolynomial σ ℤ :=
   MvPolynomial.bind₁ (Sum.elim B ![S, T, M]) (combinePoly k)
+
 /-- Evaluating `substCombinePoly B S T M` at `x : σ → ℤ` evaluates `combinePoly k` at the
 evaluated polynomial tuple. -/
 @[scoped simp] public theorem eval_substCombinePoly {σ : Type*} {k : ℕ} (B : Fin k → MvPolynomial σ
@@ -1233,6 +1313,7 @@ evaluated polynomial tuple. -/
     · rfl
     · rfl
     · rfl
+
 /-- Multivariate substitution equivalence at `x : σ → ℤ` when `MvPolynomial.eval x S ≠ 0`. -/
 public theorem exists_eval_substCombinePoly_eq_zero_iff {σ : Type*} {k : ℕ} (B : Fin k →
     MvPolynomial σ ℤ) (S T : MvPolynomial σ ℤ) (x : σ → ℤ) (hS : MvPolynomial.eval x S ≠ 0) : (∃ m
@@ -1261,10 +1342,12 @@ public theorem isNonneg_iff_exists_three_sq_isSquare (g : ℤ) : 0 ≤ g ↔ ∃
     linarith
   · rintro ⟨u₁, u₂, u₃, u₄, hu₄⟩
     nlinarith [sq_nonneg u₁, sq_nonneg u₂, sq_nonneg u₃, mul_self_nonneg u₄, hu₄]
+
 /-- Strict integer inequality `a < b` reduced to `IsSquare` with three auxiliary variables. -/
 public theorem lt_iff_exists_three_sq_isSquare (a b : ℤ) : a < b ↔ ∃ u₁ u₂ u₃ : ℤ, IsSquare (b - a
     - 1 - u₁ ^ 2 - u₂ ^ 2 - u₃ ^ 2) := by
   rw [show (a < b) ↔ 0 ≤ b - a - 1 by omega, isNonneg_iff_exists_three_sq_isSquare]
+
 /-- **Simultaneous `k`-Square + `r`-Inequality + Divisibility Combiner**: for `S ≠ 0`, `k` square
 conditions `IsSquare (B i)`, `r` non-negativity bounds `0 ≤ G j`, and `S ∣ T` combine into one
 equation `combinePoly (k + r) = 0` using `3 * r` auxiliary variables `U` and `1` shared `M`. -/
@@ -1297,6 +1380,7 @@ public theorem exists_eval_combinePoly_squares_nonneg_iff {k r : ℕ} (B : Fin k
         exact hU j
     obtain ⟨M, hM⟩ := (exists_eval_combinePoly_eq_zero_iff _ hS).mpr ⟨hall, hST⟩
     exact ⟨U, M, hM⟩
+
 /-- **Unconditional `k`-Square + `r`-Inequality + Nonzero Combiner**: without any side hypothesis
 on `S`, `k` square conditions, `r` non-negativity bounds, and `S ≠ 0` combine into a single
 equation `combinePoly (k + r) = 0`. -/
@@ -1314,11 +1398,13 @@ public theorem exists_eval_combinePoly_squares_nonneg_nonzero_iff {k r : ℕ} (B
     obtain ⟨R, hR⟩ := (exists_dvd_coprimeLinearProd_iff S).mpr hS
     obtain ⟨U, M, hM⟩ := (exists_eval_combinePoly_squares_nonneg_iff B G hS).mpr ⟨hB, hG, hR⟩
     exact ⟨U, R, M, hM⟩
+
 /-- Ground evaluation at `k = 0`: `combinePoly 0` evaluates directly to `T - M * S`. -/
 @[scoped simp] public theorem eval_combinePoly_zero (B : Fin 0 → ℤ) (S T M : ℤ) : MvPolynomial.eval
     (Sum.elim B ![S, T, M]) (combinePoly 0) = T - M * S := by
   rw [eval_combinePoly_eq_homogEval]
   simp [homogEval, Finset.sum_range_succ]
+
 /-- Ground evaluation at `k = 1`: `combinePoly 1` evaluates to
 `(T - M * S) ^ 2 - (1 + (B 0) ^ 2) ^ 2 * B 0 * S ^ 2`. -/
 public theorem eval_combinePoly_one (B : Fin 1 → ℤ) (S T M : ℤ) : MvPolynomial.eval (Sum.elim B
@@ -1331,6 +1417,7 @@ public theorem eval_combinePoly_one (B : Fin 1 → ℤ) (S T M : ℤ) : MvPolyno
     Fin.val_zero, sepBase, Fin.sum_univ_one]
   norm_num
   ring
+
 private lemma not_isSquare_two : ¬ IsSquare (2 : ℤ) := by
   rintro ⟨u, hu⟩
   have hle : u ≤ 1 := by nlinarith
@@ -1339,6 +1426,7 @@ private lemma not_isSquare_two : ¬ IsSquare (2 : ℤ) := by
   · omega
   · omega
   · omega
+
 /-- Concrete two-square ground witness (`k = 2`, `B = ![4, 9]`, `S = 5`, `T = 15`) admitting an
 explicit integer root `M` of `combinePoly 2`. -/
 public theorem exists_eval_combinePoly_two_example : ∃ M : ℤ, MvPolynomial.eval (Sum.elim (![4, 9]
@@ -1348,12 +1436,14 @@ public theorem exists_eval_combinePoly_two_example : ∃ M : ℤ, MvPolynomial.e
   fin_cases i
   · exact ⟨2, by decide⟩
   · exact ⟨3, by decide⟩
+
 /-- Concrete two-input non-square refutation (`k = 2`, `B = ![2, 9]`, `S = 5`, `T = 15`) where
 `combinePoly 2` is nonzero for every integer `M`. -/
 public theorem eval_combinePoly_two_nonsquare_ne_zero (M : ℤ) : MvPolynomial.eval (Sum.elim (![2,
     9] : Fin 2 → ℤ) ![5, 15, M]) (combinePoly 2) ≠ 0 :=
   fun h0 ↦ not_isSquare_two (((exists_eval_combinePoly_eq_zero_iff (![2, 9] : Fin 2 → ℤ)
     (by decide : (5 : ℤ) ≠ 0)).mp ⟨M, h0⟩).1 0)
+
 /-- **Sharpness of `S ≠ 0` **: at `S = 0` and `T = 0`, `combinePoly 1` vanishes for the
 non-square input `B = ![2]`, proving that `S ≠ 0` cannot be omitted in
 `exists_eval_combinePoly_eq_zero_iff`. -/
@@ -1362,6 +1452,7 @@ public theorem zero_modulus_sharpness_counterexample : MvPolynomial.eval (Sum.el
   refine ⟨?_, not_isSquare_two⟩
   rw [eval_combinePoly_zero_modulus]
   decide
+
 /-- **Sharpness of `sepBase` Exponential Separation**: without separation weights, the unweighted
 two-input polynomial `sqElimPoly 2 ![2, 2]` vanishes at the integer `0` (via `√2 - √2 = 0`) even
 though `2` is not a square in `ℤ`. -/

@@ -74,17 +74,20 @@ open Language Structure BoundedFormula
 /-- Associativity of addition `∀ x y z, (x + y) + z = x + (y + z)` in `Language.arithmetic`. -/
 def addAssocSentence : Language.arithmetic.Sentence :=
   ∀' ∀' ∀' (((&0 + &1) + &2) =' (&0 + (&1 + &2)))
+
 /-- Definitional equation unfolding `addAssocSentence`. -/
 theorem addAssocSentence_def :
     addAssocSentence = (∀' ∀' ∀' (((&0 + &1) + &2) =' (&0 + (&1 + &2)))) := rfl
 
 /-- Commutativity of addition `∀ x y, x + y = y + x` in `Language.arithmetic`. -/
 def addCommSentence : Language.arithmetic.Sentence := ∀' ∀' ((&0 + &1) =' (&1 + &0))
+
 /-- Definitional equation unfolding `addCommSentence`. -/
 theorem addCommSentence_def : addCommSentence = (∀' ∀' ((&0 + &1) =' (&1 + &0))) := rfl
 
 /-- Right additive identity `∀ x, x + 0 = x` in `Language.arithmetic`. -/
 def addZeroSentence : Language.arithmetic.Sentence := ∀' ((&0 + 0) =' &0)
+
 /-- Definitional equation unfolding `addZeroSentence`. -/
 theorem addZeroSentence_def : addZeroSentence = (∀' ((&0 + 0) =' &0)) := rfl
 
@@ -92,28 +95,33 @@ theorem addZeroSentence_def : addZeroSentence = (∀' ((&0 + 0) =' &0)) := rfl
 `Language.arithmetic`. -/
 def mulAssocSentence : Language.arithmetic.Sentence :=
   ∀' ∀' ∀' (((&0 * &1) * &2) =' (&0 * (&1 * &2)))
+
 /-- Definitional equation unfolding `mulAssocSentence`. -/
 theorem mulAssocSentence_def :
     mulAssocSentence = (∀' ∀' ∀' (((&0 * &1) * &2) =' (&0 * (&1 * &2)))) := rfl
 
 /-- Commutativity of multiplication `∀ x y, x * y = y * x` in `Language.arithmetic`. -/
 def mulCommSentence : Language.arithmetic.Sentence := ∀' ∀' ((&0 * &1) =' (&1 * &0))
+
 /-- Definitional equation unfolding `mulCommSentence`. -/
 theorem mulCommSentence_def : mulCommSentence = (∀' ∀' ((&0 * &1) =' (&1 * &0))) := rfl
 
 /-- Right multiplicative identity `∀ x, x * 1 = x` in `Language.arithmetic`. -/
 def mulOneSentence : Language.arithmetic.Sentence := ∀' ((&0 * 1) =' &0)
+
 /-- Definitional equation unfolding `mulOneSentence`. -/
 theorem mulOneSentence_def : mulOneSentence = (∀' ((&0 * 1) =' &0)) := rfl
 
 /-- Right annihilation by zero `∀ x, x * 0 = 0` in `Language.arithmetic`. -/
 def mulZeroSentence : Language.arithmetic.Sentence := ∀' ((&0 * 0) =' 0)
+
 /-- Definitional equation unfolding `mulZeroSentence`. -/
 theorem mulZeroSentence_def : mulZeroSentence = (∀' ((&0 * 0) =' 0)) := rfl
 
 /-- Left distributivity `∀ x y z, x * (y + z) = x * y + x * z` in `Language.arithmetic`. -/
 def leftDistribSentence : Language.arithmetic.Sentence :=
   ∀' ∀' ∀' ((&0 * (&1 + &2)) =' ((&0 * &1) + (&0 * &2)))
+
 /-- Definitional equation unfolding `leftDistribSentence`. -/
 theorem leftDistribSentence_def :
     leftDistribSentence = (∀' ∀' ∀' ((&0 * (&1 + &2)) =' ((&0 * &1) + (&0 * &2)))) := rfl
@@ -121,6 +129,7 @@ theorem leftDistribSentence_def :
 /-- Nontriviality `0 ≠ 1` in `Language.arithmetic`. -/
 def zeroNeOneSentence : Language.arithmetic.Sentence :=
   ∼((0 : Language.arithmetic.Term _) =' 1)
+
 /-- Definitional equation unfolding `zeroNeOneSentence`. -/
 theorem zeroNeOneSentence_def :
     zeroNeOneSentence = (∼((0 : Language.arithmetic.Term _) =' 1)) := rfl
@@ -130,6 +139,7 @@ theorem zeroNeOneSentence_def :
 def addLtAddRightSentence : Language.arithmetic.Sentence :=
   ∀' ∀' ∀' (Term.lt (L := Language.arithmetic) (&0) (&1) ⟹
     Term.lt (L := Language.arithmetic) (&0 + &2) (&1 + &2))
+
 /-- Definitional equation unfolding `addLtAddRightSentence`. -/
 theorem addLtAddRightSentence_def :
     addLtAddRightSentence = (∀' ∀' ∀' (Term.lt (L := Language.arithmetic) (&0) (&1) ⟹
@@ -141,6 +151,7 @@ def mulLtMulRightPosSentence : Language.arithmetic.Sentence :=
   ∀' ∀' ∀' ((Term.lt (L := Language.arithmetic) (&0) (&1) ⊓
     Term.lt (L := Language.arithmetic) 0 (&2)) ⟹
       Term.lt (L := Language.arithmetic) (&0 * &2) (&1 * &2))
+
 /-- Definitional equation unfolding `mulLtMulRightPosSentence`. -/
 theorem mulLtMulRightPosSentence_def :
     mulLtMulRightPosSentence =
@@ -151,6 +162,7 @@ theorem mulLtMulRightPosSentence_def :
 /-- Canonical subtractibility `∀ x y, x ≤ y ↔ ∃ z, x + z = y` in `Language.arithmetic`. -/
 def leIffExistsAddSentence : Language.arithmetic.Sentence :=
   ∀' ∀' (Term.le (L := Language.arithmetic) (&0) (&1) ⇔ ∃' ((&0 + &2) =' &1))
+
 /-- Definitional equation unfolding `leIffExistsAddSentence`. -/
 theorem leIffExistsAddSentence_def :
     leIffExistsAddSentence =
@@ -160,6 +172,7 @@ theorem leIffExistsAddSentence_def :
 def discreteArithSentence : Language.arithmetic.Sentence :=
   ∀' ∀' (Term.lt (L := Language.arithmetic) (&0) (&1) ⇔
     Term.le (L := Language.arithmetic) (&0 + 1) (&1))
+
 /-- Definitional equation unfolding `discreteArithSentence`. -/
 theorem discreteArithSentence_def :
     discreteArithSentence =
@@ -170,6 +183,7 @@ theorem discreteArithSentence_def :
 `Language.arithmetic`. -/
 def paritySentence : Language.arithmetic.Sentence :=
   ∀' ∃' ((&0 =' ((1 + 1) * &1)) ⊔ (&0 =' ((1 + 1) * &1 + 1)))
+
 /-- Definitional equation unfolding `paritySentence`. -/
 theorem paritySentence_def :
     paritySentence = (∀' ∃' ((&0 =' ((1 + 1) * &1)) ⊔ (&0 =' ((1 + 1) * &1 + 1)))) := rfl
@@ -184,6 +198,7 @@ def paMinusTheory : Language.arithmetic.Theory :=
       mulOneSentence, mulZeroSentence, leftDistribSentence, zeroNeOneSentence,
       addLtAddRightSentence, mulLtMulRightPosSentence, leIffExistsAddSentence,
       discreteArithSentence}
+
 /-- Definitional equation unfolding `paMinusTheory`. -/
 theorem paMinusTheory_def :
     paMinusTheory = Language.arithmetic.linearOrderTheory ∪
@@ -207,42 +222,52 @@ variable [Zero M] [One M] [Add M] [Mul M] [LE M] [CompatibleArithmetic M]
 @[simp, grind =] theorem realize_addAssocSentence :
     M ⊨ Arithmetic.addAssocSentence ↔ ∀ x y z : M, (x + y) + z = x + (y + z) := by
   simp [addAssocSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `addCommSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_addCommSentence :
     M ⊨ Arithmetic.addCommSentence ↔ ∀ x y : M, x + y = y + x := by
   simp [addCommSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `addZeroSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_addZeroSentence :
     M ⊨ Arithmetic.addZeroSentence ↔ ∀ x : M, x + 0 = x := by
   simp [addZeroSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `mulAssocSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_mulAssocSentence :
     M ⊨ mulAssocSentence ↔ ∀ x y z : M, (x * y) * z = x * (y * z) := by
   simp [mulAssocSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `mulCommSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_mulCommSentence :
     M ⊨ mulCommSentence ↔ ∀ x y : M, x * y = y * x := by
   simp [mulCommSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `mulOneSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_mulOneSentence :
     M ⊨ mulOneSentence ↔ ∀ x : M, x * 1 = x := by
   simp [mulOneSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `mulZeroSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_mulZeroSentence :
     M ⊨ mulZeroSentence ↔ ∀ x : M, x * 0 = 0 := by
   simp [mulZeroSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `leftDistribSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_leftDistribSentence :
     M ⊨ leftDistribSentence ↔ ∀ x y z : M, x * (y + z) = x * y + x * z := by
   simp [leftDistribSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `zeroNeOneSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_zeroNeOneSentence :
     M ⊨ Arithmetic.zeroNeOneSentence ↔ (0 : M) ≠ 1 := by
   simp [zeroNeOneSentence, Sentence.Realize, Formula.Realize]
+
 /-- Semantics of `leIffExistsAddSentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_leIffExistsAddSentence :
     M ⊨ Arithmetic.leIffExistsAddSentence ↔ ∀ x y : M, x ≤ y ↔ ∃ z : M, x + z = y := by
   simp [leIffExistsAddSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `paritySentence` in a compatible arithmetic structure. -/
 @[simp, grind =] theorem realize_paritySentence :
     M ⊨ paritySentence ↔ ∀ x : M, ∃ q : M, x = (1 + 1) * q ∨ x = (1 + 1) * q + 1 := by
@@ -257,10 +282,12 @@ variable [Zero M] [One M] [Add M] [Mul M] [Preorder M] [CompatibleArithmetic M]
 @[simp, grind =] theorem realize_addLtAddRightSentence :
     M ⊨ Arithmetic.addLtAddRightSentence ↔ ∀ x y z : M, x < y → x + z < y + z := by
   simp [addLtAddRightSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `mulLtMulRightPosSentence` in a compatible preordered arithmetic structure. -/
 @[simp, grind =] theorem realize_mulLtMulRightPosSentence :
     M ⊨ mulLtMulRightPosSentence ↔ ∀ x y z : M, x < y ∧ 0 < z → x * z < y * z := by
   simp [mulLtMulRightPosSentence, Sentence.Realize, Formula.Realize, Fin.snoc]
+
 /-- Semantics of `discreteArithSentence` in a compatible preordered arithmetic structure. -/
 @[simp, grind =] theorem realize_discreteArithSentence :
     M ⊨ discreteArithSentence ↔ ∀ x y : M, x < y ↔ x + 1 ≤ y := by
@@ -738,23 +765,29 @@ namespace NonnegIntPoly
 
 /-- Underlying integer polynomial of an element of `NonnegIntPoly`. -/
 def val (p : NonnegIntPoly) : Polynomial ℤ := p.1
+
 /-- `NonnegIntPoly.val p` coincides with the subtype coercion `(p : Polynomial ℤ)`. -/
 @[simp, grind =] theorem val_eq_coe (p : NonnegIntPoly) : p.val = (p : Polynomial ℤ) := rfl
 
 /-- Explicit constructor packaging `p : Polynomial ℤ` with `hp : p ∈ nonnegIntPolySubsemiring`. -/
 def mk (p : Polynomial ℤ) (hp : p ∈ nonnegIntPolySubsemiring) : NonnegIntPoly := ⟨p, hp⟩
+
 /-- Definitional equation unfolding `NonnegIntPoly.mk`. -/
 theorem mk_def (p : Polynomial ℤ) (hp : p ∈ nonnegIntPolySubsemiring) : mk p hp = ⟨p, hp⟩ := rfl
+
 /-- Coercion of `NonnegIntPoly.mk p hp` to `Polynomial ℤ` equals `p`. -/
 @[simp, grind =] theorem coe_mk (p : Polynomial ℤ) (hp : p ∈ nonnegIntPolySubsemiring) :
     (mk p hp : Polynomial ℤ) = p := rfl
 
 /-- The indeterminate `X` as an element of `NonnegIntPoly`. -/
 noncomputable def X : NonnegIntPoly := ⟨Polynomial.X, Or.inr (by simp)⟩
+
 /-- Definitional equation unfolding `NonnegIntPoly.X`. -/
 theorem X_def : X = ⟨Polynomial.X, Or.inr (by simp)⟩ := rfl
+
 /-- The underlying polynomial of `NonnegIntPoly.X` is `Polynomial.X`. -/
 @[simp, grind =] theorem val_X : (X : Polynomial ℤ) = Polynomial.X := rfl
+
 /-- Coercing `(n : NonnegIntPoly)` to `Polynomial ℤ` yields `(n : Polynomial ℤ)`. -/
 @[simp, grind =] theorem val_natCast (n : ℕ) :
     ((n : NonnegIntPoly) : Polynomial ℤ) = (n : Polynomial ℤ) := rfl

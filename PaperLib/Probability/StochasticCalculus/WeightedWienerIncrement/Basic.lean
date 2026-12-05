@@ -55,11 +55,14 @@ variable {Ω E H : Type*}
 /-- The raw Wiener increment `W t ω - W s ω` over `[s, t]`. -/
 @[expose] public def wienerIncrement [Sub E] (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (ω : Ω) : E :=
   W t ω - W s ω
+
 public theorem wienerIncrement_def [Sub E] (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) :
     wienerIncrement W s t = fun ω ↦ W t ω - W s ω := rfl
+
 @[simp, grind =]
 public theorem wienerIncrement_apply [Sub E] (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (ω : Ω) :
     wienerIncrement W s t ω = W t ω - W s ω := rfl
+
 public theorem wienerIncrement_self [AddGroup E] (W : ℝ≥0 → Ω → E) (s : ℝ≥0) (ω : Ω) :
     wienerIncrement W s s ω = 0 := sub_self (W s ω)
 
@@ -76,13 +79,16 @@ variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The first-order time-weighted Wiener increment `((t : ℝ) - s) • W t ω - ∫ r in s..t, W r ω`. -/
 @[expose] public def weightedWienerIncrement (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (ω : Ω) : E :=
   ((t : ℝ) - (s : ℝ)) • W t ω - ∫ r in (s : ℝ)..(t : ℝ), W r.toNNReal ω
+
 public theorem weightedWienerIncrement_def (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) :
     weightedWienerIncrement W s t =
       fun ω ↦ ((t : ℝ) - (s : ℝ)) • W t ω - ∫ r in (s : ℝ)..(t : ℝ), W r.toNNReal ω := rfl
+
 @[simp, grind =]
 public theorem weightedWienerIncrement_apply (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (ω : Ω) :
     weightedWienerIncrement W s t ω =
       ((t : ℝ) - (s : ℝ)) • W t ω - ∫ r in (s : ℝ)..(t : ℝ), W r.toNNReal ω := rfl
+
 public theorem weightedWienerIncrement_self (W : ℝ≥0 → Ω → E) (s : ℝ≥0) (ω : Ω) :
     weightedWienerIncrement W s s ω = 0 := by simp [weightedWienerIncrement_apply]
 
@@ -114,13 +120,16 @@ variable [AddCommGroup E] [Module ℝ E]
     (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (m : ℕ) (ω : Ω) : E :=
   ((t : ℝ) - (s : ℝ)) • W t ω -
     (((t : ℝ) - (s : ℝ)) / m) • ∑ ℓ : Fin m, W (s + (ℓ : ℝ≥0) * ((t - s) / m)) ω
+
 public theorem approxWeightedWienerIncrement_def (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (m : ℕ) :
     approxWeightedWienerIncrement W s t m = fun ω ↦ ((t : ℝ) - (s : ℝ)) • W t ω -
       (((t : ℝ) - (s : ℝ)) / m) • ∑ ℓ : Fin m, W (s + (ℓ : ℝ≥0) * ((t - s) / m)) ω := rfl
+
 @[simp, grind =]
 public theorem approxWeightedWienerIncrement_apply (W : ℝ≥0 → Ω → E) (s t : ℝ≥0) (m : ℕ) (ω : Ω) :
     approxWeightedWienerIncrement W s t m ω = ((t : ℝ) - (s : ℝ)) • W t ω -
       (((t : ℝ) - (s : ℝ)) / m) • ∑ ℓ : Fin m, W (s + (ℓ : ℝ≥0) * ((t - s) / m)) ω := rfl
+
 public theorem approxWeightedWienerIncrement_self (W : ℝ≥0 → Ω → E) (s : ℝ≥0) (m : ℕ) (ω : Ω) :
     approxWeightedWienerIncrement W s s m ω = 0 := by simp [approxWeightedWienerIncrement_apply]
 
@@ -142,9 +151,11 @@ variable {M : ℕ}
 /-- Finite-dimensional Hilbert-space Wiener process `∑ j : Fin M, β j t ω • e j`. -/
 @[expose] public def finiteDimWiener [AddCommMonoid H] [Module ℝ H]
     (β : Fin M → ℝ≥0 → Ω → ℝ) (e : Fin M → H) (t : ℝ≥0) (ω : Ω) : H := ∑ j : Fin M, β j t ω • e j
+
 public theorem finiteDimWiener_def [AddCommMonoid H] [Module ℝ H]
     (β : Fin M → ℝ≥0 → Ω → ℝ) (e : Fin M → H) (t : ℝ≥0) :
     finiteDimWiener β e t = fun ω ↦ ∑ j : Fin M, β j t ω • e j := rfl
+
 @[simp, grind =] public theorem finiteDimWiener_apply [AddCommMonoid H] [Module ℝ H]
     (β : Fin M → ℝ≥0 → Ω → ℝ) (e : Fin M → H) (t : ℝ≥0) (ω : Ω) :
     finiteDimWiener β e t ω = ∑ j : Fin M, β j t ω • e j := rfl

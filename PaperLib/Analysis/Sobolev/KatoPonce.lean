@@ -556,7 +556,9 @@ theorem one_le_gnConst1D (m k : ℕ) : 1 ≤ gnConst1D m k := by
 /-- `TauCeti.gnConst1D m k > 0` for all `m, k : ℕ`. -/
 theorem gnConst1D_pos (m k : ℕ) : 0 < gnConst1D m k :=
   lt_of_lt_of_le zero_lt_one (one_le_gnConst1D m k)
+
 @[simp] theorem gnConst1D_zero (m : ℕ) : gnConst1D m 0 = 1 := by simp [gnConst1D_def]
+
 @[simp] theorem gnConst1D_self (m : ℕ) : gnConst1D m m = 1 := by simp [gnConst1D_def]
 
 /-- Exact second-order Gagliardo–Nirenberg constant `gnConst1D 2 1 = √3`. -/

@@ -316,12 +316,16 @@ lemma elemGateSupport_def {n : ℕ} (g : ElementaryGate n) :
 
 @[simp, grind =] lemma elemGateSupport_h {n : ℕ} (t : Fin n) :
     elemGateSupport (ElementaryGate.h t) = {t} := by rfl
+
 @[simp, grind =] lemma elemGateSupport_z {n : ℕ} (t : Fin n) :
     elemGateSupport (ElementaryGate.z t) = {t} := by rfl
+
 @[simp, grind =] lemma elemGateSupport_x {n : ℕ} (t : Fin n) :
     elemGateSupport (ElementaryGate.x t) = {t} := by rfl
+
 @[simp, grind =] lemma elemGateSupport_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t) :
     elemGateSupport (ElementaryGate.cx c t hc) = {c, t} := by rfl
+
 @[simp, grind =] lemma elemGateSupport_toffoli {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t) :
     elemGateSupport (ElementaryGate.toffoli c₁ c₂ t h₁ h₂) = {c₁, c₂, t} := by rfl
@@ -345,12 +349,16 @@ lemma elemGateUnitary_def {n : ℕ} (g : ElementaryGate n) :
 
 @[simp, grind =] lemma elemGateUnitary_h {n : ℕ} (t : Fin n) :
     elemGateUnitary (ElementaryGate.h t) = hadamardOp t := by rfl
+
 @[simp, grind =] lemma elemGateUnitary_z {n : ℕ} (t : Fin n) :
     elemGateUnitary (ElementaryGate.z t) = pauliZLinearIsometryEquiv t := by rfl
+
 @[simp, grind =] lemma elemGateUnitary_x {n : ℕ} (t : Fin n) :
     elemGateUnitary (ElementaryGate.x t) = pauliXLinearIsometryEquiv t := by rfl
+
 @[simp, grind =] lemma elemGateUnitary_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t) :
     elemGateUnitary (ElementaryGate.cx c t hc) = cnotOp hc := by rfl
+
 @[simp, grind =] lemma elemGateUnitary_toffoli {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t) :
     elemGateUnitary (ElementaryGate.toffoli c₁ c₂ t h₁ h₂) = toffoliOp h₁ h₂ := by rfl
@@ -382,9 +390,11 @@ lemma elemCircuitUnitary_def {n : ℕ} (gs : List (ElementaryGate n)) :
 @[simp] lemma elemCircuitUnitary_nil (n : ℕ) :
     elemCircuitUnitary ([] : List (ElementaryGate n)) =
       LinearIsometryEquiv.refl ℂ (QubitSpace n) := by rfl
+
 @[simp] lemma elemCircuitUnitary_cons {n : ℕ} (g : ElementaryGate n)
     (gs : List (ElementaryGate n)) :
     elemCircuitUnitary (g :: gs) = (elemGateUnitary g).trans (elemCircuitUnitary gs) := by rfl
+
 @[simp] lemma elemCircuitUnitary_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCircuitUnitary (gs₁ ++ gs₂) =
       (elemCircuitUnitary gs₁).trans (elemCircuitUnitary gs₂) := by
@@ -415,15 +425,19 @@ lemma elemCircuitUnitary_append_reverse {n : ℕ} (gs : List (ElementaryGate n))
 /-- Number of Hadamard gates in a circuit. -/
 def elemCountH {n : ℕ} : List (ElementaryGate n) → ℕ
   | [] => 0 | .h _ :: gs => elemCountH gs + 1 | _ :: gs => elemCountH gs
+
 /-- Number of Pauli-$Z$ gates in a circuit. -/
 def elemCountZ {n : ℕ} : List (ElementaryGate n) → ℕ
   | [] => 0 | .z _ :: gs => elemCountZ gs + 1 | _ :: gs => elemCountZ gs
+
 /-- Number of Pauli-$X$ gates in a circuit. -/
 def elemCountX {n : ℕ} : List (ElementaryGate n) → ℕ
   | [] => 0 | .x _ :: gs => elemCountX gs + 1 | _ :: gs => elemCountX gs
+
 /-- Number of $\mathrm{CX}$ gates in a circuit. -/
 def elemCountCX {n : ℕ} : List (ElementaryGate n) → ℕ
   | [] => 0 | .cx _ _ _ :: gs => elemCountCX gs + 1 | _ :: gs => elemCountCX gs
+
 /-- Number of Toffoli ($\mathrm{CCX}$) gates in a circuit. -/
 def elemCountToffoli {n : ℕ} : List (ElementaryGate n) → ℕ
   | [] => 0 | .toffoli _ _ _ _ _ :: gs => elemCountToffoli gs + 1 | _ :: gs => elemCountToffoli gs
@@ -431,100 +445,134 @@ def elemCountToffoli {n : ℕ} : List (ElementaryGate n) → ℕ
 lemma elemCountH_def {n : ℕ} (gs : List (ElementaryGate n)) :
     elemCountH gs = (gs.filter fun g ↦ match g with | .h _ => true | _ => false).length := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [elemCountH, ih]
+
 lemma elemCountZ_def {n : ℕ} (gs : List (ElementaryGate n)) :
     elemCountZ gs = (gs.filter fun g ↦ match g with | .z _ => true | _ => false).length := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [elemCountZ, ih]
+
 lemma elemCountX_def {n : ℕ} (gs : List (ElementaryGate n)) :
     elemCountX gs = (gs.filter fun g ↦ match g with | .x _ => true | _ => false).length := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [elemCountX, ih]
+
 lemma elemCountCX_def {n : ℕ} (gs : List (ElementaryGate n)) :
     elemCountCX gs =
       (gs.filter fun g ↦ match g with | .cx _ _ _ => true | _ => false).length := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [elemCountCX, ih]
+
 lemma elemCountToffoli_def {n : ℕ} (gs : List (ElementaryGate n)) :
     elemCountToffoli gs =
       (gs.filter fun g ↦ match g with | .toffoli _ _ _ _ _ => true | _ => false).length := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [elemCountToffoli, ih]
 
 @[simp] lemma elemCountH_nil (n : ℕ) : elemCountH ([] : List (ElementaryGate n)) = 0 := by rfl
+
 @[simp] lemma elemCountH_cons_h {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountH (.h t :: gs) = elemCountH gs + 1 := by rfl
+
 @[simp] lemma elemCountH_cons_z {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountH (.z t :: gs) = elemCountH gs := by rfl
+
 @[simp] lemma elemCountH_cons_x {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountH (.x t :: gs) = elemCountH gs := by rfl
+
 @[simp] lemma elemCountH_cons_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t)
     (gs : List (ElementaryGate n)) : elemCountH (.cx c t hc :: gs) = elemCountH gs := by rfl
+
 @[simp] lemma elemCountH_cons_toffoli {n : ℕ} (c₁ c₂ t : Fin n) (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t)
     (gs : List (ElementaryGate n)) :
     elemCountH (.toffoli c₁ c₂ t h₁ h₂ :: gs) = elemCountH gs := by rfl
+
 @[simp] lemma elemCountH_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCountH (gs₁ ++ gs₂) = elemCountH gs₁ + elemCountH gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => cases g <;> simp [ih]; omega
 
 @[simp] lemma elemCountZ_nil (n : ℕ) : elemCountZ ([] : List (ElementaryGate n)) = 0 := by rfl
+
 @[simp] lemma elemCountZ_cons_h {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountZ (.h t :: gs) = elemCountZ gs := by rfl
+
 @[simp] lemma elemCountZ_cons_z {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountZ (.z t :: gs) = elemCountZ gs + 1 := by rfl
+
 @[simp] lemma elemCountZ_cons_x {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountZ (.x t :: gs) = elemCountZ gs := by rfl
+
 @[simp] lemma elemCountZ_cons_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t)
     (gs : List (ElementaryGate n)) : elemCountZ (.cx c t hc :: gs) = elemCountZ gs := by rfl
+
 @[simp] lemma elemCountZ_cons_toffoli {n : ℕ} (c₁ c₂ t : Fin n) (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t)
     (gs : List (ElementaryGate n)) :
     elemCountZ (.toffoli c₁ c₂ t h₁ h₂ :: gs) = elemCountZ gs := by rfl
+
 @[simp] lemma elemCountZ_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCountZ (gs₁ ++ gs₂) = elemCountZ gs₁ + elemCountZ gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => cases g <;> simp [ih]; omega
 
 @[simp] lemma elemCountX_nil (n : ℕ) : elemCountX ([] : List (ElementaryGate n)) = 0 := by rfl
+
 @[simp] lemma elemCountX_cons_h {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountX (.h t :: gs) = elemCountX gs := by rfl
+
 @[simp] lemma elemCountX_cons_z {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountX (.z t :: gs) = elemCountX gs := by rfl
+
 @[simp] lemma elemCountX_cons_x {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountX (.x t :: gs) = elemCountX gs + 1 := by rfl
+
 @[simp] lemma elemCountX_cons_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t)
     (gs : List (ElementaryGate n)) : elemCountX (.cx c t hc :: gs) = elemCountX gs := by rfl
+
 @[simp] lemma elemCountX_cons_toffoli {n : ℕ} (c₁ c₂ t : Fin n) (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t)
     (gs : List (ElementaryGate n)) :
     elemCountX (.toffoli c₁ c₂ t h₁ h₂ :: gs) = elemCountX gs := by rfl
+
 @[simp] lemma elemCountX_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCountX (gs₁ ++ gs₂) = elemCountX gs₁ + elemCountX gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => cases g <;> simp [ih]; omega
 
 @[simp] lemma elemCountCX_nil (n : ℕ) : elemCountCX ([] : List (ElementaryGate n)) = 0 := by rfl
+
 @[simp] lemma elemCountCX_cons_h {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountCX (.h t :: gs) = elemCountCX gs := by rfl
+
 @[simp] lemma elemCountCX_cons_z {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountCX (.z t :: gs) = elemCountCX gs := by rfl
+
 @[simp] lemma elemCountCX_cons_x {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountCX (.x t :: gs) = elemCountCX gs := by rfl
+
 @[simp] lemma elemCountCX_cons_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t)
     (gs : List (ElementaryGate n)) :
     elemCountCX (.cx c t hc :: gs) = elemCountCX gs + 1 := by rfl
+
 @[simp] lemma elemCountCX_cons_toffoli {n : ℕ} (c₁ c₂ t : Fin n) (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t)
     (gs : List (ElementaryGate n)) :
     elemCountCX (.toffoli c₁ c₂ t h₁ h₂ :: gs) = elemCountCX gs := by rfl
+
 @[simp] lemma elemCountCX_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCountCX (gs₁ ++ gs₂) = elemCountCX gs₁ + elemCountCX gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => cases g <;> simp [ih]; omega
 
 @[simp] lemma elemCountToffoli_nil (n : ℕ) :
     elemCountToffoli ([] : List (ElementaryGate n)) = 0 := by rfl
+
 @[simp] lemma elemCountToffoli_cons_h {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountToffoli (.h t :: gs) = elemCountToffoli gs := by rfl
+
 @[simp] lemma elemCountToffoli_cons_z {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountToffoli (.z t :: gs) = elemCountToffoli gs := by rfl
+
 @[simp] lemma elemCountToffoli_cons_x {n : ℕ} (t : Fin n) (gs : List (ElementaryGate n)) :
     elemCountToffoli (.x t :: gs) = elemCountToffoli gs := by rfl
+
 @[simp] lemma elemCountToffoli_cons_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t)
     (gs : List (ElementaryGate n)) :
     elemCountToffoli (.cx c t hc :: gs) = elemCountToffoli gs := by rfl
+
 @[simp] lemma elemCountToffoli_cons_toffoli {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t) (gs : List (ElementaryGate n)) :
     elemCountToffoli (.toffoli c₁ c₂ t h₁ h₂ :: gs) = elemCountToffoli gs + 1 := by rfl
+
 @[simp] lemma elemCountToffoli_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCountToffoli (gs₁ ++ gs₂) = elemCountToffoli gs₁ + elemCountToffoli gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => cases g <;> simp [ih]; omega
@@ -675,12 +723,16 @@ lemma elemGateIsClassical_def {n : ℕ} (g : ElementaryGate n) :
 
 @[simp, grind =] lemma elemGateIsClassical_h {n : ℕ} (t : Fin n) :
     elemGateIsClassical (ElementaryGate.h t) ↔ False := by simp [elemGateIsClassical]
+
 @[simp, grind =] lemma elemGateIsClassical_z {n : ℕ} (t : Fin n) :
     elemGateIsClassical (ElementaryGate.z t) ↔ False := by simp [elemGateIsClassical]
+
 @[simp, grind =] lemma elemGateIsClassical_x {n : ℕ} (t : Fin n) :
     elemGateIsClassical (ElementaryGate.x t) ↔ True := by simp [elemGateIsClassical]
+
 @[simp, grind =] lemma elemGateIsClassical_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t) :
     elemGateIsClassical (ElementaryGate.cx c t hc) ↔ True := by simp [elemGateIsClassical]
+
 @[simp, grind =] lemma elemGateIsClassical_toffoli {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t) :
     elemGateIsClassical (ElementaryGate.toffoli c₁ c₂ t h₁ h₂) ↔ True := by
@@ -695,10 +747,12 @@ lemma elemCircuitIsClassical_def {n : ℕ} (gs : List (ElementaryGate n)) :
 
 @[simp] lemma elemCircuitIsClassical_nil (n : ℕ) :
     elemCircuitIsClassical ([] : List (ElementaryGate n)) := fun _ h ↦ by simp at h
+
 @[simp] lemma elemCircuitIsClassical_cons {n : ℕ} (g : ElementaryGate n)
     (gs : List (ElementaryGate n)) :
     elemCircuitIsClassical (g :: gs) ↔ elemGateIsClassical g ∧ elemCircuitIsClassical gs := by
   simp [elemCircuitIsClassical]
+
 @[simp] lemma elemCircuitIsClassical_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCircuitIsClassical (gs₁ ++ gs₂) ↔
       elemCircuitIsClassical gs₁ ∧ elemCircuitIsClassical gs₂ := by
@@ -732,9 +786,11 @@ lemma elemGateEquiv_def {n : ℕ} (g : ElementaryGate n) :
 
 @[simp, grind =] lemma elemGateEquiv_x {n : ℕ} (t : Fin n) (x : Fin n → Bool) :
     elemGateEquiv (ElementaryGate.x t) x = bitFlip t x := by simp [elemGateEquiv]
+
 @[simp, grind =] lemma elemGateEquiv_cx {n : ℕ} (c t : Fin n) (hc : c ≠ t) (x : Fin n → Bool) :
     elemGateEquiv (ElementaryGate.cx c t hc) x = if x c then bitFlip t x else x := by
   simp [elemGateEquiv, ctrlCond_def]
+
 @[simp, grind =] lemma elemGateEquiv_toffoli {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t) (x : Fin n → Bool) :
     elemGateEquiv (ElementaryGate.toffoli c₁ c₂ t h₁ h₂) x =
@@ -773,9 +829,11 @@ lemma elemCircuitEquiv_def {n : ℕ} (gs : List (ElementaryGate n)) :
 
 @[simp] lemma elemCircuitEquiv_nil (n : ℕ) :
     elemCircuitEquiv ([] : List (ElementaryGate n)) = Equiv.refl (Fin n → Bool) := by rfl
+
 @[simp] lemma elemCircuitEquiv_cons {n : ℕ} (g : ElementaryGate n)
     (gs : List (ElementaryGate n)) :
     elemCircuitEquiv (g :: gs) = (elemGateEquiv g).trans (elemCircuitEquiv gs) := by rfl
+
 @[simp] lemma elemCircuitEquiv_append {n : ℕ} (gs₁ gs₂ : List (ElementaryGate n)) :
     elemCircuitEquiv (gs₁ ++ gs₂) =
       (elemCircuitEquiv gs₁).trans (elemCircuitEquiv gs₂) := by
@@ -857,13 +915,17 @@ lemma embedElemGate_def {m n : ℕ} (f : Fin m ↪ Fin n) (g : ElementaryGate m)
 
 @[simp, grind =] lemma embedElemGate_h {m n : ℕ} (f : Fin m ↪ Fin n) (t : Fin m) :
     embedElemGate f (ElementaryGate.h t) = ElementaryGate.h (f t) := by rfl
+
 @[simp, grind =] lemma embedElemGate_z {m n : ℕ} (f : Fin m ↪ Fin n) (t : Fin m) :
     embedElemGate f (ElementaryGate.z t) = ElementaryGate.z (f t) := by rfl
+
 @[simp, grind =] lemma embedElemGate_x {m n : ℕ} (f : Fin m ↪ Fin n) (t : Fin m) :
     embedElemGate f (ElementaryGate.x t) = ElementaryGate.x (f t) := by rfl
+
 @[simp, grind =] lemma embedElemGate_cx {m n : ℕ} (f : Fin m ↪ Fin n) (c t : Fin m)
     (hc : c ≠ t) : embedElemGate f (ElementaryGate.cx c t hc) =
       ElementaryGate.cx (f c) (f t) (f.injective.ne hc) := by rfl
+
 @[simp, grind =] lemma embedElemGate_toffoli {m n : ℕ} (f : Fin m ↪ Fin n) (c₁ c₂ t : Fin m)
     (h₁ : c₁ ≠ t) (h₂ : c₂ ≠ t) :
     embedElemGate f (ElementaryGate.toffoli c₁ c₂ t h₁ h₂) =
@@ -873,6 +935,7 @@ lemma embedElemGate_def {m n : ℕ} (f : Fin m ↪ Fin n) (g : ElementaryGate m)
 @[simp] lemma elemGateSupport_embedElemGate {m n : ℕ} (f : Fin m ↪ Fin n) (g : ElementaryGate m) :
     elemGateSupport (embedElemGate f g) = (elemGateSupport g).image f := by
   cases g <;> simp [Finset.image_insert]
+
 @[simp] lemma elemGateIsClassical_embedElemGate {m n : ℕ} (f : Fin m ↪ Fin n)
     (g : ElementaryGate m) :
     elemGateIsClassical (embedElemGate f g) ↔ elemGateIsClassical g := by cases g <;> simp
@@ -886,9 +949,11 @@ lemma embedElemCircuit_def {m n : ℕ} (f : Fin m ↪ Fin n) (gs : List (Element
 
 @[simp] lemma embedElemCircuit_nil {m n : ℕ} (f : Fin m ↪ Fin n) :
     embedElemCircuit f [] = [] := by rfl
+
 @[simp] lemma embedElemCircuit_cons {m n : ℕ} (f : Fin m ↪ Fin n) (g : ElementaryGate m)
     (gs : List (ElementaryGate m)) :
     embedElemCircuit f (g :: gs) = embedElemGate f g :: embedElemCircuit f gs := by rfl
+
 @[simp] lemma embedElemCircuit_append {m n : ℕ} (f : Fin m ↪ Fin n)
     (gs₁ gs₂ : List (ElementaryGate m)) :
     embedElemCircuit f (gs₁ ++ gs₂) =
@@ -897,15 +962,19 @@ lemma embedElemCircuit_def {m n : ℕ} (f : Fin m ↪ Fin n) (gs : List (Element
 @[simp] lemma elemCountH_embedElemCircuit {m n : ℕ} (f : Fin m ↪ Fin n)
     (gs : List (ElementaryGate m)) : elemCountH (embedElemCircuit f gs) = elemCountH gs := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [ih]
+
 @[simp] lemma elemCountZ_embedElemCircuit {m n : ℕ} (f : Fin m ↪ Fin n)
     (gs : List (ElementaryGate m)) : elemCountZ (embedElemCircuit f gs) = elemCountZ gs := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [ih]
+
 @[simp] lemma elemCountX_embedElemCircuit {m n : ℕ} (f : Fin m ↪ Fin n)
     (gs : List (ElementaryGate m)) : elemCountX (embedElemCircuit f gs) = elemCountX gs := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [ih]
+
 @[simp] lemma elemCountCX_embedElemCircuit {m n : ℕ} (f : Fin m ↪ Fin n)
     (gs : List (ElementaryGate m)) : elemCountCX (embedElemCircuit f gs) = elemCountCX gs := by
   induction gs with | nil => rfl | cons g gs ih => cases g <;> simp [ih]
+
 @[simp] lemma elemCountToffoli_embedElemCircuit {m n : ℕ} (f : Fin m ↪ Fin n)
     (gs : List (ElementaryGate m)) :
     elemCountToffoli (embedElemCircuit f gs) = elemCountToffoli gs := by

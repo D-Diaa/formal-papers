@@ -54,8 +54,10 @@ variable {X Y Z : Type*}
 $\omega : X \times X \to Y \times Y$ satisfying $\omega \circ r = r' \circ \omega$. -/
 def IsDrinfeldHom (r : X × X → X × X) (r' : Y × Y → Y × Y) (ω : X × X → Y × Y) : Prop :=
   ω ∘ r = r' ∘ ω
+
 theorem isDrinfeldHom_def (r : X × X → X × X) (r' : Y × Y → Y × Y) (ω : X × X → Y × Y) :
     IsDrinfeldHom r r' ω = (ω ∘ r = r' ∘ ω) := by rfl
+
 @[simp, grind =] theorem isDrinfeldHom_iff (r : X × X → X × X) (r' : Y × Y → Y × Y)
     (ω : X × X → Y × Y) : IsDrinfeldHom r r' ω ↔ ω ∘ r = r' ∘ ω := by rfl
 
@@ -105,8 +107,10 @@ instance instEquivLike : EquivLike (DrinfeldEquiv r r') (X × X) (Y × Y) where
 
 @[ext] theorem ext {e₁ e₂ : DrinfeldEquiv r r'} (h : ∀ p : X × X, e₁ p = e₂ p) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem coe_toEquiv (e : DrinfeldEquiv r r') (p : X × X) :
     e.toEquiv p = e p := by rfl
+
 @[simp] theorem map_sol (e : DrinfeldEquiv r r') (p : X × X) : e (r p) = r' (e p) := e.map_sol' p
 
 /-- Every Drinfel'd equivalence is a Drinfel'd homomorphism. -/
@@ -115,7 +119,9 @@ theorem isDrinfeldHom (e : DrinfeldEquiv r r') : IsDrinfeldHom r r' e :=
 
 /-- Identity Drinfel'd equivalence on $(X, r)$. -/
 def refl (r : X × X → X × X) : DrinfeldEquiv r r := ⟨Equiv.refl (X × X), fun _ ↦ rfl⟩
+
 theorem refl_def (r : X × X → X × X) : refl r = ⟨Equiv.refl (X × X), fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] theorem refl_apply (r : X × X → X × X) (p : X × X) : refl r p = p := by rfl
 
 /-- Inverse Drinfel'd equivalence from $(Y, r')$ to $(X, r)$. -/
@@ -124,12 +130,16 @@ def symm (e : DrinfeldEquiv r r') : DrinfeldEquiv r' r where
   map_sol' q := e.toEquiv.injective <|
     (e.right_inv (r' q)).trans
       ((congr_arg r' (e.right_inv q)).symm.trans (e.map_sol' (e.invFun q)).symm)
+
 @[simp, grind =] theorem symm_toEquiv (e : DrinfeldEquiv r r') :
     e.symm.toEquiv = e.toEquiv.symm := by rfl
+
 @[simp, grind =] theorem apply_symm_apply (e : DrinfeldEquiv r r') (q : Y × Y) :
     e (e.symm q) = q := e.right_inv q
+
 @[simp, grind =] theorem symm_apply_apply (e : DrinfeldEquiv r r') (p : X × X) :
     e.symm (e p) = p := e.left_inv p
+
 @[simp, grind =] theorem symm_symm (e : DrinfeldEquiv r r') : e.symm.symm = e :=
   ext fun _ ↦ by rfl
 
@@ -137,8 +147,10 @@ def symm (e : DrinfeldEquiv r r') : DrinfeldEquiv r' r where
 def trans (e₁ : DrinfeldEquiv r r') (e₂ : DrinfeldEquiv r' r'') : DrinfeldEquiv r r'' where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
   map_sol' p := (e₂.map_sol' (e₁.toFun p)) ▸ congr_arg e₂.toFun (e₁.map_sol' p)
+
 theorem trans_def (e₁ : DrinfeldEquiv r r') (e₂ : DrinfeldEquiv r' r'') :
     (e₁.trans e₂).toEquiv = e₁.toEquiv.trans e₂.toEquiv := by rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : DrinfeldEquiv r r') (e₂ : DrinfeldEquiv r' r'')
     (p : X × X) : e₁.trans e₂ p = e₂ (e₁ p) := by rfl
 
@@ -175,10 +187,12 @@ def SolEquiv.toDrinfeldEquiv {r : X × X → X × X} {r' : Y × Y → Y × Y} (e
     DrinfeldEquiv r r' where
   toEquiv := Equiv.prodCongr e.toEquiv e.toEquiv
   map_sol' p := (e.map_prod p).symm
+
 theorem SolEquiv.toDrinfeldEquiv_def {r : X × X → X × X} {r' : Y × Y → Y × Y}
     (e : SolEquiv r r') :
     e.toDrinfeldEquiv =
       ⟨Equiv.prodCongr e.toEquiv e.toEquiv, fun p ↦ (e.map_prod p).symm⟩ := by rfl
+
 @[simp, grind =] theorem SolEquiv.toDrinfeldEquiv_apply {r : X × X → X × X}
     {r' : Y × Y → Y × Y} (e : SolEquiv r r') (p : X × X) :
     e.toDrinfeldEquiv p = Prod.map e e p := by rfl
@@ -204,8 +218,10 @@ $a \triangleright_r b := \lambda_a(\rho_{\lambda_b^{-1}(a)}(b))$ associated to a
 non-degenerate set-theoretic map $r : X \times X \to X \times X$. -/
 noncomputable def derivedOp (hr : IsLeftNondegenerate r) (a b : X) : X :=
   ybeLeft r a (ybeRight r ((hr.leftPerm b).symm a) b)
+
 theorem derivedOp_def (hr : IsLeftNondegenerate r) :
     derivedOp hr = fun a b ↦ ybeLeft r a (ybeRight r ((hr.leftPerm b).symm a) b) := by rfl
+
 theorem derivedOp_apply (hr : IsLeftNondegenerate r) (a b : X) :
     derivedOp hr a b = ybeLeft r a (ybeRight r ((hr.leftPerm b).symm a) b) := by rfl
 
@@ -219,8 +235,10 @@ for Soloviev's derived operation. -/
 non-degenerate map $r : X \times X \to X \times X$. -/
 noncomputable def derivedSol (hr : IsLeftNondegenerate r) : X × X → X × X :=
   fun p ↦ (derivedOp hr p.1 p.2, p.1)
+
 theorem derivedSol_def (hr : IsLeftNondegenerate r) :
     derivedSol hr = fun p ↦ (derivedOp hr p.1 p.2, p.1) := by rfl
+
 @[simp, grind =] theorem derivedSol_apply (hr : IsLeftNondegenerate r) (a b : X) :
     derivedSol hr (a, b) = (derivedOp hr a b, a) := by rfl
 
@@ -231,13 +249,16 @@ noncomputable def derivedDrinfeldPerm (hr : IsLeftNondegenerate r) : Equiv.Perm 
   invFun q := (q.2, (hr.leftPerm q.2).symm q.1)
   left_inv := fun ⟨a, b⟩ ↦ Prod.ext rfl (hr.leftPerm_symm_apply_ybeLeft a b)
   right_inv := fun ⟨u, v⟩ ↦ Prod.ext (hr.ybeLeft_leftPerm_symm_apply v u) rfl
+
 theorem derivedDrinfeldPerm_def (hr : IsLeftNondegenerate r) :
     derivedDrinfeldPerm hr =
       ⟨fun p ↦ (ybeLeft r p.1 p.2, p.1), fun q ↦ (q.2, (hr.leftPerm q.2).symm q.1),
         fun ⟨a, b⟩ ↦ Prod.ext rfl (hr.leftPerm_symm_apply_ybeLeft a b),
         fun ⟨u, v⟩ ↦ Prod.ext (hr.ybeLeft_leftPerm_symm_apply v u) rfl⟩ := by rfl
+
 @[simp, grind =] theorem derivedDrinfeldPerm_apply (hr : IsLeftNondegenerate r) (a b : X) :
     derivedDrinfeldPerm hr (a, b) = (ybeLeft r a b, a) := by rfl
+
 @[simp, grind =] theorem derivedDrinfeldPerm_symm_apply (hr : IsLeftNondegenerate r) (u v : X) :
     (derivedDrinfeldPerm hr).symm (u, v) = (v, (hr.leftPerm v).symm u) := by rfl
 
@@ -254,10 +275,13 @@ noncomputable def derivedDrinfeldEquiv (hr : IsLeftNondegenerate r) :
     DrinfeldEquiv r (derivedSol hr) where
   toEquiv := derivedDrinfeldPerm hr
   map_sol' := derivedDrinfeldPerm_apply_sol hr
+
 theorem derivedDrinfeldEquiv_def (hr : IsLeftNondegenerate r) :
     derivedDrinfeldEquiv hr = ⟨derivedDrinfeldPerm hr, derivedDrinfeldPerm_apply_sol hr⟩ := by rfl
+
 @[simp, grind =] theorem derivedDrinfeldEquiv_apply (hr : IsLeftNondegenerate r) (a b : X) :
     derivedDrinfeldEquiv hr (a, b) = (ybeLeft r a b, a) := by rfl
+
 @[simp, grind =] theorem derivedDrinfeldEquiv_symm_apply (hr : IsLeftNondegenerate r) (u v : X) :
     (derivedDrinfeldEquiv hr).symm (u, v) = (v, (hr.leftPerm v).symm u) := by rfl
 
@@ -405,12 +429,15 @@ noncomputable def involutiveDrinfeldEquivSwap (hinv : IsInvolutiveYBESolution r)
   map_sol' p := by
     change derivedDrinfeldPerm hr (r p) = Prod.swap (derivedDrinfeldPerm hr p)
     rw [derivedDrinfeldPerm_apply_sol hr p, derivedSol_eq_swap_of_involutive hinv hr]
+
 theorem involutiveDrinfeldEquivSwap_def (hinv : IsInvolutiveYBESolution r)
     (hr : IsLeftNondegenerate r) :
     (involutiveDrinfeldEquivSwap hinv hr).toEquiv = derivedDrinfeldPerm hr := by rfl
+
 @[simp, grind =] theorem involutiveDrinfeldEquivSwap_apply (hinv : IsInvolutiveYBESolution r)
     (hr : IsLeftNondegenerate r) (a b : X) :
     involutiveDrinfeldEquivSwap hinv hr (a, b) = (ybeLeft r a b, a) := by rfl
+
 @[simp, grind =] theorem involutiveDrinfeldEquivSwap_symm_apply (hinv : IsInvolutiveYBESolution r)
     (hr : IsLeftNondegenerate r) (u v : X) :
     (involutiveDrinfeldEquivSwap hinv hr).symm (u, v) = (v, (hr.leftPerm v).symm u) := by rfl

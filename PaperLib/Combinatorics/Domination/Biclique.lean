@@ -219,6 +219,7 @@ section BicliquesAndTypeKS
 variable {V W : Type*}
 
 private lemma isIndepSet_empty' (G : SimpleGraph V) : G.IsIndepSet ∅ := by simp [isIndepSet_iff]
+
 private lemma isIndepSet_singleton' (G : SimpleGraph V) (v : V) : G.IsIndepSet {v} := by
   simp [isIndepSet_iff]
 

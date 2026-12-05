@@ -67,24 +67,34 @@ abbrev mk (numVerts numEdges : ℕ) (graph : Graph (Fin numVerts) (Fin numEdges)
 
 /-- Number of vertices of a canonical finite loopless multigraph skeleton. -/
 abbrev numVerts (G : FinLooplessGraph) : ℕ := G.1.1
+
 /-- Number of edges of a canonical finite loopless multigraph skeleton. -/
 abbrev numEdges (G : FinLooplessGraph) : ℕ := G.1.2.1
+
 /-- Underlying `Graph` of a canonical finite loopless multigraph skeleton. -/
 abbrev graph (G : FinLooplessGraph) : Graph (Fin G.numVerts) (Fin G.numEdges) := G.1.2.2
 
 theorem vertexSet_eq (G : FinLooplessGraph) : V(G.graph) = Set.univ := G.2.1
+
 theorem edgeSet_eq (G : FinLooplessGraph) : E(G.graph) = Set.univ := G.2.2.1
+
 instance loopless (G : FinLooplessGraph) : G.graph.Loopless := G.2.2.2
+
 theorem mem_vertexSet (G : FinLooplessGraph) (v : Fin G.numVerts) : v ∈ V(G.graph) :=
   G.vertexSet_eq.symm ▸ Set.mem_univ v
+
 theorem mem_edgeSet (G : FinLooplessGraph) (e : Fin G.numEdges) : e ∈ E(G.graph) :=
   G.edgeSet_eq.symm ▸ Set.mem_univ e
+
 theorem natCard_vertexSet (G : FinLooplessGraph) : Nat.card V(G.graph) = G.numVerts := by
   rw [G.vertexSet_eq, Nat.card_coe_set_eq, Set.ncard_univ, Nat.card_fin]
+
 theorem natCard_edgeSet (G : FinLooplessGraph) : Nat.card E(G.graph) = G.numEdges := by
   rw [G.edgeSet_eq, Nat.card_coe_set_eq, Set.ncard_univ, Nat.card_fin]
+
 theorem ncard_vertexSet (G : FinLooplessGraph) : V(G.graph).ncard = G.numVerts := by
   rw [G.vertexSet_eq, Set.ncard_univ, Nat.card_fin]
+
 theorem ncard_edgeSet (G : FinLooplessGraph) : E(G.graph).ncard = G.numEdges := by
   rw [G.edgeSet_eq, Set.ncard_univ, Nat.card_fin]
 
@@ -191,8 +201,10 @@ theorem IsImmersion.injective {H : Graph α₁ β₁} {G : Graph α₂ β₂} {f
 /-- A host multigraph `G` *contains an immersion* of `H` if some vertex map extends to an
 immersion of `H` in `G`. -/
 def HasImmersion (G : Graph α₂ β₂) (H : Graph α₁ β₁) : Prop := ∃ f : V(H) → V(G), IsImmersion H G f
+
 theorem hasImmersion_def (G : Graph α₂ β₂) (H : Graph α₁ β₁) :
     G.HasImmersion H = ∃ f : V(H) → V(G), IsImmersion H G f := rfl
+
 @[grind =] theorem hasImmersion_iff (G : Graph α₂ β₂) (H : Graph α₁ β₁) :
     G.HasImmersion H ↔ ∃ f : V(H) → V(G), IsImmersion H G f := Iff.rfl
 
@@ -546,9 +558,11 @@ def liftEdges (G : Graph α β) (e₁ e₂ : β) (x y z : α) (hne : e₁ ≠ e�
 @[simp, grind =] theorem vertexSet_liftEdges (G : Graph α β) (e₁ e₂ : β) (x y z : α) (hne : e₁ ≠ e₂)
     (h₁ : G.IsLink e₁ x y) (h₂ : G.IsLink e₂ y z) :
     V(G.liftEdges e₁ e₂ x y z hne h₁ h₂) = V(G) := rfl
+
 @[simp, grind =] theorem edgeSet_liftEdges (G : Graph α β) (e₁ e₂ : β) (x y z : α) (hne : e₁ ≠ e₂)
     (h₁ : G.IsLink e₁ x y) (h₂ : G.IsLink e₂ y z) :
     E(G.liftEdges e₁ e₂ x y z hne h₁ h₂) = E(G) \ {e₂} := rfl
+
 @[simp, grind =] theorem isLink_liftEdges (G : Graph α β) (e₁ e₂ : β) (x y z : α) (hne : e₁ ≠ e₂)
     (h₁ : G.IsLink e₁ x y) (h₂ : G.IsLink e₂ y z) (e : β) (a b : α) :
     (G.liftEdges e₁ e₂ x y z hne h₁ h₂).IsLink e a b ↔
@@ -854,16 +868,20 @@ theorem HasImmersion.natCard_add_lt_of_not_iso {H : Graph α₁ β₁} {G : Grap
 @[instance_reducible] def finLooplessGraphIsoSetoid : Setoid FinLooplessGraph where
   r G H := Nonempty (G.graph.Iso H.graph)
   iseqv := ⟨fun G ↦ ⟨Iso.refl G.graph⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
+
 @[simp, grind =] theorem finLooplessGraphIsoSetoid_rel_iff {G H : FinLooplessGraph} :
     finLooplessGraphIsoSetoid.r G H ↔ Nonempty (G.graph.Iso H.graph) := Iff.rfl
 
 /-- Isomorphism classes of finite loopless multigraphs. -/
 def FinLooplessGraphIso : Type := Quotient finLooplessGraphIsoSetoid
+
 /-- Canonical projection from `Graph.FinLooplessGraph` to `Graph.FinLooplessGraphIso`. -/
 def FinLooplessGraphIso.mk (G : FinLooplessGraph) : FinLooplessGraphIso :=
   Quotient.mk finLooplessGraphIsoSetoid G
+
 theorem FinLooplessGraphIso.mk_def (G : FinLooplessGraph) :
     FinLooplessGraphIso.mk G = Quotient.mk finLooplessGraphIsoSetoid G := rfl
+
 @[simp, grind =] theorem mk_eq_mk_finLooplessGraphIso_iff {G H : FinLooplessGraph} :
     FinLooplessGraphIso.mk G = FinLooplessGraphIso.mk H ↔ Nonempty (G.graph.Iso H.graph) :=
   ⟨Quotient.exact, fun h ↦ Quotient.sound h⟩
@@ -873,15 +891,18 @@ multigraph `G`. -/
 noncomputable def toFinLooplessGraphIso {α β : Type*} (G : Graph α β)
     [G.Loopless] [Finite V(G)] [Finite E(G)] : FinLooplessGraphIso :=
   FinLooplessGraphIso.mk (toFinLooplessGraph G)
+
 theorem toFinLooplessGraphIso_def {α β : Type*} (G : Graph α β)
     [G.Loopless] [Finite V(G)] [Finite E(G)] :
     toFinLooplessGraphIso G = FinLooplessGraphIso.mk (toFinLooplessGraph G) := rfl
+
 theorem nonempty_iso_out_toFinLooplessGraphIso {α β : Type*} (G : Graph α β)
     [G.Loopless] [Finite V(G)] [Finite E(G)] :
     Nonempty ((toFinLooplessGraphIso G).out.graph.Iso G) := by
   obtain ⟨e₀⟩ : Nonempty ((toFinLooplessGraphIso G).out.graph.Iso (toFinLooplessGraph G).graph) :=
     Quotient.exact (Quotient.out_eq (toFinLooplessGraphIso G))
   exact ⟨e₀.trans (isoToFinLooplessGraph G).symm⟩
+
 @[simp, grind =] theorem toFinLooplessGraphIso_eq_iff {H : Graph α₁ β₁} {G : Graph α₂ β₂}
     [H.Loopless] [G.Loopless] [Finite V(H)] [Finite V(G)] [Finite E(H)] [Finite E(G)] :
     toFinLooplessGraphIso H = toFinLooplessGraphIso G ↔ Nonempty (H.Iso G) := by
@@ -903,12 +924,14 @@ instance instPartialOrderFinLooplessGraphIso : PartialOrder FinLooplessGraphIso 
 
 @[simp, grind =] theorem mk_le_mk_finLooplessGraphIso_iff {H G : FinLooplessGraph} :
     FinLooplessGraphIso.mk H ≤ FinLooplessGraphIso.mk G ↔ G.graph.HasImmersion H.graph := Iff.rfl
+
 theorem mk_lt_mk_finLooplessGraphIso_iff {H G : FinLooplessGraph} :
     FinLooplessGraphIso.mk H < FinLooplessGraphIso.mk G ↔
       G.graph.HasImmersion H.graph ∧ ¬ Nonempty (H.graph.Iso G.graph) := by
   rw [lt_iff_le_not_ge, mk_le_mk_finLooplessGraphIso_iff, mk_le_mk_finLooplessGraphIso_iff]
   exact and_congr_right fun hHG ↦ not_congr
     ⟨fun hGH ↦ hHG.nonempty_iso hGH, fun ⟨e⟩ ↦ e.symm.hasImmersion⟩
+
 @[simp, grind =] theorem toFinLooplessGraphIso_le_iff {H : Graph α₁ β₁} {G : Graph α₂ β₂}
     [H.Loopless] [G.Loopless] [Finite V(H)] [Finite V(G)] [Finite E(H)] [Finite E(G)] :
     toFinLooplessGraphIso H ≤ toFinLooplessGraphIso G ↔ G.HasImmersion H :=
@@ -926,7 +949,9 @@ instance instWellFoundedLTFinLooplessGraphIso : WellFoundedLT FinLooplessGraphIs
       rwa [c₁.out.natCard_vertexSet, c₁.out.natCard_edgeSet,
         c₂.out.natCard_vertexSet, c₂.out.natCard_edgeSet] at hcard)
     (InvImage.wf _ wellFounded_lt)
+
 instance instCountableFinLooplessGraphIso : Countable FinLooplessGraphIso := Quotient.countable
+
 instance instNontrivialFinLooplessGraphIso : Nontrivial FinLooplessGraphIso := by
   let G₀ : FinLooplessGraph := FinLooplessGraph.mk 0 0 (Graph.noEdge Set.univ (Fin 0))
     rfl (by ext e; exact e.elim0) ⟨fun e ↦ e.elim0⟩

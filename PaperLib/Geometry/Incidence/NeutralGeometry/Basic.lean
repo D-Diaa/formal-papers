@@ -88,6 +88,7 @@ lemma isHalfPlanePairFor_def (L : Set (Set P)) (d : P → P → ℝ) (l h₁ h�
     IsHalfPlanePairFor L d l h₁ h₂ =
       (h₁ ∪ h₂ = lᶜ ∧ Disjoint h₁ h₂ ∧ IsMetricConvex L d h₁ ∧ IsMetricConvex L d h₂ ∧
         ∀ a ∈ h₁, ∀ b ∈ h₂, (metricSegment L d a b ∩ l).Nonempty) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsHalfPlanePairFor`. -/
 @[grind =] lemma isHalfPlanePairFor_iff {L : Set (Set P)} {d : P → P → ℝ} {l h₁ h₂ : Set P} :
     IsHalfPlanePairFor L d l h₁ h₂ ↔
@@ -98,6 +99,7 @@ lemma isHalfPlanePairFor_def (L : Set (Set P)) (d : P → P → ℝ) (l h₁ h�
 lemma IsHalfPlanePairFor.notMem_line_left {L : Set (Set P)} {d : P → P → ℝ} {l h₁ h₂ : Set P}
     (hh : IsHalfPlanePairFor L d l h₁ h₂) {a : P} (ha : a ∈ h₁) : a ∉ l := by
   have hmem : a ∈ h₁ ∪ h₂ := Or.inl ha; rwa [hh.1, Set.mem_compl_iff] at hmem
+
 /-- Points of the second half-plane in a half-plane pair for $l$ do not lie on $l$. -/
 lemma IsHalfPlanePairFor.notMem_line_right {L : Set (Set P)} {d : P → P → ℝ} {l h₁ h₂ : Set P}
     (hh : IsHalfPlanePairFor L d l h₁ h₂) {b : P} (hb : b ∈ h₂) : b ∉ l := by
@@ -135,6 +137,7 @@ def SatisfiesPlaneSeparation (L : Set (Set P)) (d : P → P → ℝ) : Prop :=
 
 lemma satisfiesPlaneSeparation_def (L : Set (Set P)) (d : P → P → ℝ) :
     SatisfiesPlaneSeparation L d = (∀ l ∈ L, ∃ h₁ h₂ : Set P, IsHalfPlanePairFor L d l h₁ h₂) := rfl
+
 /-- Characterization of `BirkhoffGeometry.SatisfiesPlaneSeparation`. -/
 @[grind =] lemma satisfiesPlaneSeparation_iff {L : Set (Set P)} {d : P → P → ℝ} :
     SatisfiesPlaneSeparation L d ↔ ∀ l ∈ L, ∃ h₁ h₂ : Set P, IsHalfPlanePairFor L d l h₁ h₂ :=
@@ -147,12 +150,15 @@ def IsPaschGeometry (L : Set (Set P)) (d : P → P → ℝ) : Prop :=
 
 lemma isPaschGeometry_def (L : Set (Set P)) (d : P → P → ℝ) :
     IsPaschGeometry L d = (IsMetricGeometry L d ∧ SatisfiesPlaneSeparation L d) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsPaschGeometry`. -/
 @[grind =] lemma isPaschGeometry_iff {L : Set (Set P)} {d : P → P → ℝ} :
     IsPaschGeometry L d ↔ IsMetricGeometry L d ∧ SatisfiesPlaneSeparation L d := Iff.rfl
+
 /-- A Pasch geometry has an underlying metric geometry. -/
 lemma IsPaschGeometry.isMetricGeometry {L : Set (Set P)} {d : P → P → ℝ}
     (hP : IsPaschGeometry L d) : IsMetricGeometry L d := hP.1
+
 /-- A Pasch geometry satisfies the Plane Separation Axiom. -/
 lemma IsPaschGeometry.satisfiesPlaneSeparation {L : Set (Set P)} {d : P → P → ℝ}
     (hP : IsPaschGeometry L d) : SatisfiesPlaneSeparation L d := hP.2
@@ -171,6 +177,7 @@ lemma satisfiesPaschAxiom_def (L : Set (Set P)) (d : P → P → ℝ) :
         (openMetricSegment L d a b ∩ l).Nonempty →
           (openMetricSegment L d a c ∩ l).Nonempty ∨ (openMetricSegment L d b c ∩ l).Nonempty) :=
   rfl
+
 /-- Characterization of `BirkhoffGeometry.SatisfiesPaschAxiom`. -/
 @[grind =] lemma satisfiesPaschAxiom_iff {L : Set (Set P)} {d : P → P → ℝ} :
     SatisfiesPaschAxiom L d ↔
@@ -192,6 +199,7 @@ def SameSide (L : Set (Set P)) (d : P → P → ℝ) (l : Set P) (p q : P) : Pro
 
 lemma sameSide_def (L : Set (Set P)) (d : P → P → ℝ) (l : Set P) (p q : P) :
     SameSide L d l p q = (p ∉ l ∧ q ∉ l ∧ (p = q ∨ metricSegment L d p q ∩ l = ∅)) := rfl
+
 /-- Characterization of `BirkhoffGeometry.SameSide`. -/
 @[grind =] lemma sameSide_iff {L : Set (Set P)} {d : P → P → ℝ} {l : Set P} {p q : P} :
     SameSide L d l p q ↔ p ∉ l ∧ q ∉ l ∧ (p = q ∨ metricSegment L d p q ∩ l = ∅) := Iff.rfl
@@ -305,6 +313,7 @@ def angleInterior (L : Set (Set P)) (d : P → P → ℝ) (a b c : P) : Set P :=
 lemma angleInterior_def (L : Set (Set P)) (d : P → P → ℝ) (a b c : P) :
     angleInterior L d a b c =
       {p | SameSide L d (lineThrough L a b) p c ∧ SameSide L d (lineThrough L a c) p b} := rfl
+
 /-- Characterization of membership in `BirkhoffGeometry.angleInterior`. -/
 @[grind =] lemma mem_angleInterior_iff {L : Set (Set P)} {d : P → P → ℝ} {a b c p : P} :
     p ∈ angleInterior L d a b c ↔
@@ -642,6 +651,7 @@ def planeCross (a b c : ℝ × ℝ) : ℝ := (b.1 - a.1) * (c.2 - a.2) - (b.2 - 
 
 lemma planeCross_def :
     planeCross = fun a b c : ℝ × ℝ ↦ (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1) := rfl
+
 @[simp, grind =] lemma planeCross_apply (a b c : ℝ × ℝ) :
     planeCross a b c = (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1) := rfl
 

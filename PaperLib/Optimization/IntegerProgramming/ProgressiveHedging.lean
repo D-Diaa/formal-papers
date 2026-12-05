@@ -64,8 +64,10 @@ variable {Ω Ξ ι : Type*}
 
 /-- Probability weight predicate on `Ω`: nonnegative weights summing to `1`. -/
 def IsProbWeight [Fintype Ω] (p : Ω → ℝ) : Prop := (∀ ω : Ω, 0 ≤ p ω) ∧ ∑ ω : Ω, p ω = 1
+
 lemma isProbWeight_def [Fintype Ω] (p : Ω → ℝ) :
     IsProbWeight p = ((∀ ω : Ω, 0 ≤ p ω) ∧ ∑ ω : Ω, p ω = 1) := by rfl
+
 @[simp, grind =] lemma isProbWeight_iff [Fintype Ω] {p : Ω → ℝ} :
     IsProbWeight p ↔ (∀ ω : Ω, 0 ≤ p ω) ∧ ∑ ω : Ω, p ω = 1 := Iff.rfl
 
@@ -86,7 +88,9 @@ theorem IsProbWeight.nonempty [Fintype Ω] {p : Ω → ℝ} (hp : IsProbWeight p
 
 /-- Total probability weight `∑ ω ∈ ξ, p ω` of a finite scenario bundle `ξ : Finset Ω`. -/
 def bundleWeight (p : Ω → ℝ) (ξ : Finset Ω) : ℝ := ∑ ω ∈ ξ, p ω
+
 lemma bundleWeight_def (p : Ω → ℝ) (ξ : Finset Ω) : bundleWeight p ξ = ∑ ω ∈ ξ, p ω := by rfl
+
 @[simp, grind =] lemma bundleWeight_apply (p : Ω → ℝ) (ξ : Finset Ω) :
     bundleWeight p ξ = ∑ ω ∈ ξ, p ω := by rfl
 
@@ -114,8 +118,10 @@ theorem sum_bundleWeight_mul_cond_eq {p : Ω → ℝ} {ξ : Finset Ω}
 
 /-- Bundle partition predicate: every scenario `ω : Ω` lies in a unique bundle `B ξ`. -/
 def IsBundlePartition (B : Ξ → Finset Ω) : Prop := ∀ ω : Ω, ∃! ξ : Ξ, ω ∈ B ξ
+
 lemma isBundlePartition_def (B : Ξ → Finset Ω) :
     IsBundlePartition B = (∀ ω : Ω, ∃! ξ : Ξ, ω ∈ B ξ) := by rfl
+
 @[simp, grind =] lemma isBundlePartition_iff {B : Ξ → Finset Ω} :
     IsBundlePartition B ↔ ∀ ω : Ω, ∃! ξ : Ξ, ω ∈ B ξ := Iff.rfl
 
@@ -154,8 +160,10 @@ theorem sum_bundleWeight_eq_one [Fintype Ω] [Fintype Ξ] {p : Ω → ℝ} {B : 
 
 /-- Scenario-weighted coordinate average `∑ ω, p ω * x ω i`. -/
 def scenarioAvg [Fintype Ω] (p : Ω → ℝ) (x : Ω → ι → ℝ) (i : ι) : ℝ := ∑ ω : Ω, p ω * x ω i
+
 lemma scenarioAvg_def [Fintype Ω] (p : Ω → ℝ) (x : Ω → ι → ℝ) (i : ι) :
     scenarioAvg p x i = ∑ ω : Ω, p ω * x ω i := by rfl
+
 @[simp, grind =] lemma scenarioAvg_apply [Fintype Ω] (p : Ω → ℝ) (x : Ω → ι → ℝ) (i : ι) :
     scenarioAvg p x i = ∑ ω : Ω, p ω * x ω i := by rfl
 
@@ -187,9 +195,11 @@ variable {Ω Ξ X Y : Type*}
 noncomputable def extensiveObj [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (x : X) (y : Ω → Y) : ℝ :=
   c x + weightedRecourse p (fun ω (xy : X × (Ω → Y)) ↦ q ω xy.1 (xy.2 ω)) (x, y)
+
 lemma extensiveObj_def [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (x : X) (y : Ω → Y) : extensiveObj p c q x y =
       c x + weightedRecourse p (fun ω (xy : X × (Ω → Y)) ↦ q ω xy.1 (xy.2 ω)) (x, y) := by rfl
+
 @[simp, grind =] lemma extensiveObj_apply [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ)
     (q : Ω → X → Y → ℝ) (x : X) (y : Ω → Y) :
     extensiveObj p c q x y = c x + ∑ ω : Ω, p ω * q ω x (y ω) := by
@@ -199,9 +209,11 @@ lemma extensiveObj_def [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ) (q : Ω →
 noncomputable def bundleObj (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (ξ : Finset Ω) (x : X) (y : Ω → Y) : ℝ :=
   c x + ∑ ω ∈ ξ, (p ω / bundleWeight p ξ) * q ω x (y ω)
+
 lemma bundleObj_def (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (ξ : Finset Ω) (x : X) (y : Ω → Y) :
     bundleObj p c q ξ x y = c x + ∑ ω ∈ ξ, (p ω / bundleWeight p ξ) * q ω x (y ω) := by rfl
+
 @[simp, grind =] lemma bundleObj_apply (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (ξ : Finset Ω) (x : X) (y : Ω → Y) :
     bundleObj p c q ξ x y = c x + ∑ ω ∈ ξ, (p ω / bundleWeight p ξ) * q ω x (y ω) := by rfl
@@ -210,9 +222,11 @@ lemma bundleObj_def (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ
 noncomputable def bundleRelaxObj [Fintype Ξ] (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (B : Ξ → Finset Ω) (x : Ξ → X) (y : Ω → Y) : ℝ :=
   ∑ ξ : Ξ, bundleWeight p (B ξ) * bundleObj p c q (B ξ) (x ξ) y
+
 lemma bundleRelaxObj_def [Fintype Ξ] (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (B : Ξ → Finset Ω) (x : Ξ → X) (y : Ω → Y) : bundleRelaxObj p c q B x y =
       ∑ ξ : Ξ, bundleWeight p (B ξ) * bundleObj p c q (B ξ) (x ξ) y := by rfl
+
 @[simp, grind =] lemma bundleRelaxObj_apply [Fintype Ξ] (p : Ω → ℝ) (c : X → ℝ)
     (q : Ω → X → Y → ℝ) (B : Ξ → Finset Ω) (x : Ξ → X) (y : Ω → Y) :
     bundleRelaxObj p c q B x y =
@@ -221,25 +235,31 @@ lemma bundleRelaxObj_def [Fintype Ξ] (p : Ω → ℝ) (c : X → ℝ) (q : Ω �
 /-- Single-scenario splitting relaxation objective `∑ ω, p ω * (c (x ω) + q ω (x ω) (y ω))`. -/
 noncomputable def singleScenarioObj [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (x : Ω → X) (y : Ω → Y) : ℝ := ∑ ω : Ω, p ω * (c (x ω) + q ω (x ω) (y ω))
+
 lemma singleScenarioObj_def [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ) (q : Ω → X → Y → ℝ)
     (x : Ω → X) (y : Ω → Y) :
     singleScenarioObj p c q x y = ∑ ω : Ω, p ω * (c (x ω) + q ω (x ω) (y ω)) := by rfl
+
 @[simp, grind =] lemma singleScenarioObj_apply [Fintype Ω] (p : Ω → ℝ) (c : X → ℝ)
     (q : Ω → X → Y → ℝ) (x : Ω → X) (y : Ω → Y) :
     singleScenarioObj p c q x y = ∑ ω : Ω, p ω * (c (x ω) + q ω (x ω) (y ω)) := by rfl
 
 /-- Non-anticipativity predicate: all bundle/scenario copies agree with some common `x₀`. -/
 def IsNonAnticipative (x : Ξ → X) : Prop := ∃ x₀ : X, ∀ ξ : Ξ, x ξ = x₀
+
 lemma isNonAnticipative_def (x : Ξ → X) :
     IsNonAnticipative x = (∃ x₀ : X, ∀ ξ : Ξ, x ξ = x₀) := by rfl
+
 @[simp, grind =] lemma isNonAnticipative_iff {x : Ξ → X} :
     IsNonAnticipative x ↔ ∃ x₀ : X, ∀ ξ : Ξ, x ξ = x₀ := Iff.rfl
 
 /-- Extensive-form feasibility: `x₀ ∈ P` and `(x₀, y ω) ∈ C ω` for all scenarios `ω`. -/
 def ExtensiveFeasible (P : Set X) (C : Ω → Set (X × Y)) (x₀ : X) (y : Ω → Y) : Prop :=
   x₀ ∈ P ∧ ∀ ω : Ω, (x₀, y ω) ∈ C ω
+
 lemma extensiveFeasible_def (P : Set X) (C : Ω → Set (X × Y)) (x₀ : X) (y : Ω → Y) :
     ExtensiveFeasible P C x₀ y = (x₀ ∈ P ∧ ∀ ω : Ω, (x₀, y ω) ∈ C ω) := by rfl
+
 @[simp, grind =] lemma extensiveFeasible_iff {P : Set X} {C : Ω → Set (X × Y)}
     {x₀ : X} {y : Ω → Y} : ExtensiveFeasible P C x₀ y ↔ x₀ ∈ P ∧ ∀ ω : Ω, (x₀, y ω) ∈ C ω :=
   Iff.rfl
@@ -247,8 +267,10 @@ lemma extensiveFeasible_def (P : Set X) (C : Ω → Set (X × Y)) (x₀ : X) (y 
 /-- Extensive-form feasible set as a subset of `X × (Ω → Y)`. -/
 def extensiveFeasibleSet (P : Set X) (C : Ω → Set (X × Y)) : Set (X × (Ω → Y)) :=
   {z | ExtensiveFeasible P C z.1 z.2}
+
 lemma extensiveFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) :
     extensiveFeasibleSet P C = {z | ExtensiveFeasible P C z.1 z.2} := by rfl
+
 @[simp, grind =] lemma mem_extensiveFeasibleSet_iff {P : Set X} {C : Ω → Set (X × Y)}
     {z : X × (Ω → Y)} : z ∈ extensiveFeasibleSet P C ↔ ExtensiveFeasible P C z.1 z.2 := Iff.rfl
 
@@ -256,9 +278,11 @@ lemma extensiveFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) :
 def BundleFeasible (P : Set X) (C : Ω → Set (X × Y)) (B : Ξ → Finset Ω)
     (x : Ξ → X) (y : Ω → Y) : Prop :=
   (∀ ξ : Ξ, x ξ ∈ P) ∧ ∀ ξ : Ξ, ∀ ω ∈ B ξ, (x ξ, y ω) ∈ C ω
+
 lemma bundleFeasible_def (P : Set X) (C : Ω → Set (X × Y)) (B : Ξ → Finset Ω)
     (x : Ξ → X) (y : Ω → Y) : BundleFeasible P C B x y =
       ((∀ ξ : Ξ, x ξ ∈ P) ∧ ∀ ξ : Ξ, ∀ ω ∈ B ξ, (x ξ, y ω) ∈ C ω) := by rfl
+
 @[simp, grind =] lemma bundleFeasible_iff {P : Set X} {C : Ω → Set (X × Y)}
     {B : Ξ → Finset Ω} {x : Ξ → X} {y : Ω → Y} : BundleFeasible P C B x y ↔
       (∀ ξ : Ξ, x ξ ∈ P) ∧ ∀ ξ : Ξ, ∀ ω ∈ B ξ, (x ξ, y ω) ∈ C ω := Iff.rfl
@@ -266,8 +290,10 @@ lemma bundleFeasible_def (P : Set X) (C : Ω → Set (X × Y)) (B : Ξ → Finse
 /-- Bundle-split relaxation feasible set as a subset of `(Ξ → X) × (Ω → Y)`. -/
 def bundleFeasibleSet (P : Set X) (C : Ω → Set (X × Y)) (B : Ξ → Finset Ω) :
     Set ((Ξ → X) × (Ω → Y)) := {z | BundleFeasible P C B z.1 z.2}
+
 lemma bundleFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) (B : Ξ → Finset Ω) :
     bundleFeasibleSet P C B = {z | BundleFeasible P C B z.1 z.2} := by rfl
+
 @[simp, grind =] lemma mem_bundleFeasibleSet_iff {P : Set X} {C : Ω → Set (X × Y)}
     {B : Ξ → Finset Ω} {z : (Ξ → X) × (Ω → Y)} :
     z ∈ bundleFeasibleSet P C B ↔ BundleFeasible P C B z.1 z.2 := Iff.rfl
@@ -275,8 +301,10 @@ lemma bundleFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) (B : Ξ → Fi
 /-- Single-bundle subproblem feasible set for bundle `ξ : Finset Ω`. -/
 def bundleSubFeasibleSet (P : Set X) (C : Ω → Set (X × Y)) (ξ : Finset Ω) :
     Set (X × (Ω → Y)) := {z | z.1 ∈ P ∧ ∀ ω ∈ ξ, (z.1, z.2 ω) ∈ C ω}
+
 lemma bundleSubFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) (ξ : Finset Ω) :
     bundleSubFeasibleSet P C ξ = {z | z.1 ∈ P ∧ ∀ ω ∈ ξ, (z.1, z.2 ω) ∈ C ω} := by rfl
+
 @[simp, grind =] lemma mem_bundleSubFeasibleSet_iff {P : Set X} {C : Ω → Set (X × Y)}
     {ξ : Finset Ω} {z : X × (Ω → Y)} :
     z ∈ bundleSubFeasibleSet P C ξ ↔ z.1 ∈ P ∧ ∀ ω ∈ ξ, (z.1, z.2 ω) ∈ C ω := Iff.rfl
@@ -284,9 +312,11 @@ lemma bundleSubFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) (ξ : Finse
 /-- Single-scenario splitting feasibility of `(x, y) : (Ω → X) × (Ω → Y)`. -/
 def SingleScenarioFeasible (P : Set X) (C : Ω → Set (X × Y))
     (x : Ω → X) (y : Ω → Y) : Prop := ∀ ω : Ω, x ω ∈ P ∧ (x ω, y ω) ∈ C ω
+
 lemma singleScenarioFeasible_def (P : Set X) (C : Ω → Set (X × Y))
     (x : Ω → X) (y : Ω → Y) :
     SingleScenarioFeasible P C x y = (∀ ω : Ω, x ω ∈ P ∧ (x ω, y ω) ∈ C ω) := by rfl
+
 @[simp, grind =] lemma singleScenarioFeasible_iff {P : Set X} {C : Ω → Set (X × Y)}
     {x : Ω → X} {y : Ω → Y} :
     SingleScenarioFeasible P C x y ↔ ∀ ω : Ω, x ω ∈ P ∧ (x ω, y ω) ∈ C ω := Iff.rfl
@@ -294,8 +324,10 @@ lemma singleScenarioFeasible_def (P : Set X) (C : Ω → Set (X × Y))
 /-- Single-scenario splitting feasible set as a subset of `(Ω → X) × (Ω → Y)`. -/
 def singleScenarioFeasibleSet (P : Set X) (C : Ω → Set (X × Y)) :
     Set ((Ω → X) × (Ω → Y)) := {z | SingleScenarioFeasible P C z.1 z.2}
+
 lemma singleScenarioFeasibleSet_def (P : Set X) (C : Ω → Set (X × Y)) :
     singleScenarioFeasibleSet P C = {z | SingleScenarioFeasible P C z.1 z.2} := by rfl
+
 @[simp, grind =] lemma mem_singleScenarioFeasibleSet_iff {P : Set X} {C : Ω → Set (X × Y)}
     {z : (Ω → X) × (Ω → Y)} :
     z ∈ singleScenarioFeasibleSet P C ↔ SingleScenarioFeasible P C z.1 z.2 := Iff.rfl
@@ -434,24 +466,30 @@ variable {Ω Ξ ι Y : Type*}
 `∑ i ∈ S, (w i * x i + (ρ / 2) * (x i - xBar i) ^ 2)`. -/
 noncomputable def phQuadPenalty (S : Finset ι) (ρ : ℝ) (w xBar x : ι → ℝ) : ℝ :=
   ∑ i ∈ S, (w i * x i + (ρ / 2) * (x i - xBar i) ^ 2)
+
 lemma phQuadPenalty_def (S : Finset ι) (ρ : ℝ) (w xBar x : ι → ℝ) :
     phQuadPenalty S ρ w xBar x = ∑ i ∈ S, (w i * x i + (ρ / 2) * (x i - xBar i) ^ 2) := by rfl
+
 @[simp, grind =] lemma phQuadPenalty_apply (S : Finset ι) (ρ : ℝ) (w xBar x : ι → ℝ) :
     phQuadPenalty S ρ w xBar x = ∑ i ∈ S, (w i * x i + (ρ / 2) * (x i - xBar i) ^ 2) := by rfl
 
 /-- Linearized PH penalty `∑ i ∈ S, (w i + ρ / 2 - ρ * xBar i) * x i`. -/
 noncomputable def phLinearPenalty (S : Finset ι) (ρ : ℝ) (w xBar x : ι → ℝ) : ℝ :=
   ∑ i ∈ S, (w i + ρ / 2 - ρ * xBar i) * x i
+
 lemma phLinearPenalty_def (S : Finset ι) (ρ : ℝ) (w xBar x : ι → ℝ) :
     phLinearPenalty S ρ w xBar x = ∑ i ∈ S, (w i + ρ / 2 - ρ * xBar i) * x i := by rfl
+
 @[simp, grind =] lemma phLinearPenalty_apply (S : Finset ι) (ρ : ℝ) (w xBar x : ι → ℝ) :
     phLinearPenalty S ρ w xBar x = ∑ i ∈ S, (w i + ρ / 2 - ρ * xBar i) * x i := by rfl
 
 /-- Constant quadratic shift `∑ i ∈ S, (ρ / 2) * (xBar i) ^ 2`. -/
 noncomputable def phQuadShift (S : Finset ι) (ρ : ℝ) (xBar : ι → ℝ) : ℝ :=
   ∑ i ∈ S, (ρ / 2) * (xBar i) ^ 2
+
 lemma phQuadShift_def (S : Finset ι) (ρ : ℝ) (xBar : ι → ℝ) :
     phQuadShift S ρ xBar = ∑ i ∈ S, (ρ / 2) * (xBar i) ^ 2 := by rfl
+
 @[simp, grind =] lemma phQuadShift_apply (S : Finset ι) (ρ : ℝ) (xBar : ι → ℝ) :
     phQuadShift S ρ xBar = ∑ i ∈ S, (ρ / 2) * (xBar i) ^ 2 := by rfl
 
@@ -525,8 +563,10 @@ theorem exists_nonbinary_phQuad_not_isMinOn_phLinear {ρ : ℝ} (hρ : 0 < ρ) :
 
 /-- Progressive Hedging weighted average vector `fun i ↦ scenarioAvg p x i`. -/
 def phAvg [Fintype Ξ] (p : Ξ → ℝ) (x : Ξ → ι → ℝ) : ι → ℝ := fun i ↦ scenarioAvg p x i
+
 lemma phAvg_def [Fintype Ξ] (p : Ξ → ℝ) (x : Ξ → ι → ℝ) :
     phAvg p x = fun i ↦ scenarioAvg p x i := by rfl
+
 @[simp, grind =] lemma phAvg_apply [Fintype Ξ] (p : Ξ → ℝ) (x : Ξ → ι → ℝ) (i : ι) :
     phAvg p x i = scenarioAvg p x i := by rfl
 
@@ -537,8 +577,10 @@ theorem phAvg_const [Fintype Ξ] {p : Ξ → ℝ} (hp : ∑ ξ : Ξ, p ξ = 1) (
 /-- Progressive Hedging dual price update `w ξ i + ρ * (x ξ i - phAvg p x i)`. -/
 def phPriceUpdate [Fintype Ξ] (p : Ξ → ℝ) (ρ : ℝ) (w x : Ξ → ι → ℝ) : Ξ → ι → ℝ :=
   fun ξ i ↦ w ξ i + ρ * (x ξ i - phAvg p x i)
+
 lemma phPriceUpdate_def [Fintype Ξ] (p : Ξ → ℝ) (ρ : ℝ) (w x : Ξ → ι → ℝ) :
     phPriceUpdate p ρ w x = fun ξ i ↦ w ξ i + ρ * (x ξ i - phAvg p x i) := by rfl
+
 @[simp, grind =] lemma phPriceUpdate_apply [Fintype Ξ] (p : Ξ → ℝ) (ρ : ℝ)
     (w x : Ξ → ι → ℝ) (ξ : Ξ) (i : ι) :
     phPriceUpdate p ρ w x ξ i = w ξ i + ρ * (x ξ i - phAvg p x i) := by rfl

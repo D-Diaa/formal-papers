@@ -611,7 +611,9 @@ private lemma add_self_X_charTwo : ((Polynomial.X : (ZMod 2)[X]) + Polynomial.X)
   ext k; rw [Polynomial.coeff_add, Polynomial.coeff_zero, Polynomial.coeff_X]; split_ifs <;> decide
 
 private lemma icc_zero_two_fin3 : Icc (0 : Fin 3) 2 = {0, 1, 2} := by decide
+
 private lemma icc_zero_one_fin3 : Icc (0 : Fin 3) 1 = {0, 1} := by decide
+
 private lemma icc_one_two_fin3 : Icc (1 : Fin 3) 2 = {1, 2} := by decide
 
 /-- `PaperLib.IncidenceAlgebra.charTwoCounterexampleKernel` is a $P$-kernel on $\mathrm{Fin}\, 3$

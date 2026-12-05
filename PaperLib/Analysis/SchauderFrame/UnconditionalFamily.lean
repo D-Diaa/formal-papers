@@ -90,16 +90,21 @@ lemma unconditionalFrameConst_def (a : ι → E) (bDual : ι → StrongDual 𝕜
 
 @[simp, grind =] lemma schauderFrameFinsetSum_empty : schauderFrameFinsetSum 𝕜 a bDual ∅ = 0 := by
   simp [schauderFrameFinsetSum_def]
+
 @[simp, grind =] lemma schauderFrameFinsetMul_empty (c : ι → 𝕜) :
     schauderFrameFinsetMul 𝕜 a bDual ∅ c = 0 := by simp [schauderFrameFinsetMul_def]
+
 @[simp, grind =] lemma schauderFrameFinsetSum_apply (F : Finset ι) (x : E) :
     schauderFrameFinsetSum 𝕜 a bDual F x = ∑ k ∈ F, bDual k x • a k := by
   simp [schauderFrameFinsetSum_def]
+
 @[simp, grind =] lemma schauderFrameFinsetMul_apply (F : Finset ι) (c : ι → 𝕜) (x : E) :
     schauderFrameFinsetMul 𝕜 a bDual F c x = ∑ k ∈ F, c k • bDual k x • a k := by
   simp [schauderFrameFinsetMul_def]
+
 @[simp] lemma schauderFrameFinsetMul_one (F : Finset ι) :
     schauderFrameFinsetMul 𝕜 a bDual F 1 = schauderFrameFinsetSum 𝕜 a bDual F := by ext x; simp
+
 @[simp] lemma schauderFrameFinsetSum_range {a₀ : ℕ → E} {b₀ : ℕ → StrongDual 𝕜 E} (n : ℕ) :
     schauderFrameFinsetSum 𝕜 a₀ b₀ (Finset.range n) = schauderFramePartialSum 𝕜 a₀ b₀ n := by
   ext x; simp [schauderFramePartialSum_apply]
@@ -457,15 +462,18 @@ theorem isBesselianPair_iff_bddAbove_opNorm_finsetSum :
     IsBesselianPair 𝕜 a₀ b₀ ↔
       BddAbove (Set.range fun F : Finset ℕ ↦ ‖schauderFrameFinsetSum 𝕜 a₀ b₀ F‖) :=
   (isBesselianPair_tfae (𝕜 := 𝕜) (a₀ := a₀) (b₀ := b₀)).out 1 2
+
 theorem isBesselianPair_iff_exists_opNorm_range_units_le :
     IsBesselianPair 𝕜 a₀ b₀ ↔
       ∃ C : ℝ, ∀ (n : ℕ) (ε : ℕ → ℤˣ),
         ‖schauderFrameFinsetMul 𝕜 a₀ b₀ (Finset.range n) (fun k ↦ ((ε k : ℤ) : 𝕜))‖ ≤ C :=
   (isBesselianPair_tfae (𝕜 := 𝕜) (a₀ := a₀) (b₀ := b₀)).out 1 3
+
 theorem IsUnconditionalSchauderFrame.isBesselianPairWith [CompleteSpace E]
     (hf : IsUnconditionalSchauderFrame 𝕜 a₀ b₀) :
     IsBesselianPairWith 𝕜 a₀ b₀ (4 * unconditionalFrameConst 𝕜 a₀ b₀) :=
   hf.isUnconditionalSchauderFrameWith.isBesselianPairWith
+
 private lemma isBesselianSchauderFrame_of_isUnconditionalSchauderFrame [CompleteSpace E]
     (hf : IsUnconditionalSchauderFrame 𝕜 a₀ b₀) : IsBesselianSchauderFrame 𝕜 a₀ b₀ :=
   isBesselianSchauderFrame_iff.2 ⟨hf.isSchauderFrame, hf.isBesselianPairWith.isBesselianPair⟩
@@ -583,19 +591,23 @@ noncomputable def unconditionalFrameMultiplier
 lemma unconditionalFrameMultiplier_def (hf : IsUnconditionalSchauderFrameFamily 𝕜 a bDual)
     (c : ℓ^∞(ι, 𝕜)) (x : E) :
     unconditionalFrameMultiplier hf c x = ∑' i, c i • bDual i x • a i := by rfl
+
 @[simp, grind =] lemma unconditionalFrameMultiplier_apply
     (hf : IsUnconditionalSchauderFrameFamily 𝕜 a bDual) (c : ℓ^∞(ι, 𝕜)) (x : E) :
     unconditionalFrameMultiplier hf c x = ∑' i, c i • bDual i x • a i := by rfl
+
 theorem hasSum_unconditionalFrameMultiplier (hf : IsUnconditionalSchauderFrameFamily 𝕜 a bDual)
     (c : ℓ^∞(ι, 𝕜)) (x : E) :
     HasSum (fun i ↦ c i • bDual i x • a i) (unconditionalFrameMultiplier hf c x) :=
   (hf.summable_smul c x).hasSum
+
 theorem norm_unconditionalFrameMultiplier_apply_le
     (hf : IsUnconditionalSchauderFrameFamily 𝕜 a bDual) (c : ℓ^∞(ι, 𝕜)) :
     ‖unconditionalFrameMultiplier hf c‖ ≤ 4 * unconditionalFrameConst 𝕜 a bDual * ‖c‖ :=
   (unconditionalFrameMultiplier hf c).opNorm_le_bound
     (mul_nonneg (mul_nonneg (by positivity) (unconditionalFrameConst_nonneg a bDual))
       (norm_nonneg c)) (norm_tsum_smul_family_le hf c)
+
 @[simp] theorem unconditionalFrameMultiplier_one
     (hf : IsUnconditionalSchauderFrameFamily 𝕜 a bDual) :
     unconditionalFrameMultiplier hf 1 = ContinuousLinearMap.id 𝕜 E := by

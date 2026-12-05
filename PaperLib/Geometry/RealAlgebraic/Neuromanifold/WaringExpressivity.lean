@@ -71,6 +71,7 @@ theorem linearFormPow_def (r : ℕ) (a : σ → K) :
     linearFormPow r a =
       ⟨(∑ i : σ, a i • X i) ^ r,
         _root_.TauCeti.sum_smul_X_pow_mem_homogeneousSubmodule a r⟩ := by rfl
+
 /-- Coercing `linearFormPow r a` to `MvPolynomial σ K` gives `(∑ i, a i • X i) ^ r`. -/
 @[simp, grind =] theorem coe_linearFormPow (r : ℕ) (a : σ → K) :
     (linearFormPow r a : MvPolynomial σ K) = (∑ i : σ, a i • X i) ^ r := by rfl
@@ -151,6 +152,7 @@ namespace MLPSpec
 open TauCeti.Neuromanifold.MLPSpec
 private theorem finCongr_cast_symm {m n : ℕ} (h : m = n) (x : Fin n) :
     finCongr h (Fin.cast h.symm x) = x := by subst h; rfl
+
 private theorem isHomogeneous_rename_aux {K σ τ : Type*} [CommSemiring K] (f : σ → τ)
     {p : MvPolynomial σ K} {n : ℕ} (hp : p.IsHomogeneous n) : (rename f p).IsHomogeneous n := by
   have hev := hp.eval₂ C (fun i ↦ X (f i)) (fun a ↦ isHomogeneous_C _ a)
@@ -170,6 +172,7 @@ variable {K : Type*} [CommSemiring K] {L : ℕ}
 theorem fillsHomogeneousSpace_def (d : Fin (L + 1) → ℕ) (r : Fin (L - 1) → ℕ) :
     FillsHomogeneousSpace K d r =
       Function.Surjective (monomialHomogeneousCoefficientMap (K := K) d r) := by rfl
+
 /-- Characterization of `MLPSpec.FillsHomogeneousSpace` as surjectivity of
 `MLPSpec.monomialHomogeneousCoefficientMap`. -/
 @[simp, grind =] theorem fillsHomogeneousSpace_iff {d : Fin (L + 1) → ℕ} {r : Fin (L - 1) → ℕ} :
@@ -346,9 +349,11 @@ variable {K : Type*}
 private def mkWeightsTwo (A : MLPSpec K 2) (W₀ : Matrix (Fin (A.width 1)) (Fin (A.width 0)) K)
     (W₁ : Matrix (Fin (A.width 2)) (Fin (A.width 1)) K) : A.Weights :=
   Fin.cons W₀ (Fin.cons W₁ fun i ↦ i.elim0)
+
 private theorem mkWeightsTwo_zero (A : MLPSpec K 2)
     (W₀ : Matrix (Fin (A.width 1)) (Fin (A.width 0)) K)
     (W₁ : Matrix (Fin (A.width 2)) (Fin (A.width 1)) K) : mkWeightsTwo A W₀ W₁ 0 = W₀ := rfl
+
 private theorem mkWeightsTwo_one (A : MLPSpec K 2)
     (W₀ : Matrix (Fin (A.width 1)) (Fin (A.width 0)) K)
     (W₁ : Matrix (Fin (A.width 2)) (Fin (A.width 1)) K) : mkWeightsTwo A W₀ W₁ 1 = W₁ := rfl

@@ -685,9 +685,12 @@ def tvCat4 [Nonempty Ω] (Z : Ω → ℝ) : Set Ω :=
   {ω | Z ω = Finset.univ.sup' Finset.univ_nonempty Z}
 
 lemma tvCat1_def (q : Ω → ℝ) (γ : ℝ) (Z : Ω → ℝ) : tvCat1 q γ Z = {ω | Z ω < finVaR q γ Z} := rfl
+
 lemma tvCat2_def (q : Ω → ℝ) (γ : ℝ) (Z : Ω → ℝ) : tvCat2 q γ Z = {ω | Z ω = finVaR q γ Z} := rfl
+
 lemma tvCat3_def [Nonempty Ω] (q : Ω → ℝ) (γ : ℝ) (Z : Ω → ℝ) :
     tvCat3 q γ Z = {ω | finVaR q γ Z < Z ω ∧ Z ω < Finset.univ.sup' Finset.univ_nonempty Z} := rfl
+
 lemma tvCat4_def [Nonempty Ω] (Z : Ω → ℝ) :
     tvCat4 Z = {ω | Z ω = Finset.univ.sup' Finset.univ_nonempty Z} := rfl
 

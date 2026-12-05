@@ -96,11 +96,13 @@ variable {n : ℕ}
 @[expose] public def isFrozenBridge (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : Bool :=
   isBridge u β p && (List.finRange (n - 1)).any (soapFilm u β p 0).reg
+
 /-- Definitional unfolding of `isFrozenBridge`. -/
 public theorem isFrozenBridge_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) :
     isFrozenBridge u β p =
       (isBridge u β p && (List.finRange (n - 1)).any (soapFilm u β p 0).reg) := by rfl
+
 /-- Characterization of frozen bridges. -/
 public theorem isFrozenBridge_iff (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) :
@@ -112,11 +114,13 @@ public theorem isFrozenBridge_iff (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 
 @[expose] public def isMutableBridge (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : Bool :=
   isBridge u β p && !(List.finRange (n - 1)).any (soapFilm u β p 0).reg
+
 /-- Definitional unfolding of `isMutableBridge`. -/
 public theorem isMutableBridge_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) :
     isMutableBridge u β p =
       (isBridge u β p && !(List.finRange (n - 1)).any (soapFilm u β p 0).reg) := by rfl
+
 /-- Characterization of mutable bridges. -/
 public theorem isMutableBridge_iff (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) :
@@ -130,6 +134,7 @@ public theorem isBridge_iff_mutable_or_frozen (u : Equiv.Perm (Fin n)) (β : Lis
     isBridge u β p = true ↔ isMutableBridge u β p = true ∨ isFrozenBridge u β p = true := by
   rw [isMutableBridge_def, isFrozenBridge_def]
   cases isBridge u β p <;> cases (List.finRange (n - 1)).any (soapFilm u β p 0).reg <;> simp
+
 /-- No position is simultaneously a mutable bridge and a frozen bridge. -/
 public theorem not_isMutableBridge_and_isFrozenBridge (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (p : Fin β.length) :
@@ -141,41 +146,53 @@ public theorem not_isMutableBridge_and_isFrozenBridge (u : Equiv.Perm (Fin n))
 @[expose] public def mutableBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     List (Fin β.length) :=
   (List.finRange β.length).filter (isMutableBridge u β)
+
 /-- Definitional unfolding of `mutableBridges`. -/
 public theorem mutableBridges_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     mutableBridges u β = (List.finRange β.length).filter (isMutableBridge u β) := by rfl
+
 /-- Frozen bridge indices ordered from left to right. -/
 @[expose] public def frozenBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     List (Fin β.length) :=
   (List.finRange β.length).filter (isFrozenBridge u β)
+
 /-- Definitional unfolding of `frozenBridges`. -/
 public theorem frozenBridges_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     frozenBridges u β = (List.finRange β.length).filter (isFrozenBridge u β) := by rfl
+
 /-- All bridge indices ordered with mutable bridges first, then frozen bridges. -/
 @[expose] public def orderedBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     List (Fin β.length) :=
   mutableBridges u β ++ frozenBridges u β
+
 /-- Definitional unfolding of `orderedBridges`. -/
 public theorem orderedBridges_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     orderedBridges u β = mutableBridges u β ++ frozenBridges u β := by rfl
+
 /-- Number of mutable vertices of the plabic quiver. -/
 @[expose] public def numMutable (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) : ℕ :=
   (mutableBridges u β).length
+
 /-- Definitional unfolding of `numMutable`. -/
 public theorem numMutable_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     numMutable u β = (mutableBridges u β).length := by rfl
+
 /-- Number of frozen vertices of the plabic quiver. -/
 @[expose] public def numFrozen (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) : ℕ :=
   (frozenBridges u β).length
+
 /-- Definitional unfolding of `numFrozen`. -/
 public theorem numFrozen_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     numFrozen u β = (frozenBridges u β).length := by rfl
+
 /-- Total number of vertices of the plabic quiver. -/
 @[expose] public def numVertices (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) : ℕ :=
   (orderedBridges u β).length
+
 /-- Definitional unfolding of `numVertices`. -/
 public theorem numVertices_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     numVertices u β = (orderedBridges u β).length := by rfl
+
 /-- Total vertex count equals mutable count plus frozen count. -/
 @[simp] public theorem numVertices_eq (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     numVertices u β = numMutable u β + numFrozen u β := by
@@ -185,21 +202,26 @@ public theorem numVertices_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))
 @[simp] public theorem mem_mutableBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : p ∈ mutableBridges u β ↔ isMutableBridge u β p = true := by
   simp [mutableBridges_def]
+
 /-- Membership characterization for `frozenBridges`. -/
 @[simp] public theorem mem_frozenBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : p ∈ frozenBridges u β ↔ isFrozenBridge u β p = true := by
   simp [frozenBridges_def]
+
 /-- Membership characterization for `orderedBridges`. -/
 @[simp] public theorem mem_orderedBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : p ∈ orderedBridges u β ↔ isBridge u β p = true := by
   rw [orderedBridges_def, List.mem_append, mem_mutableBridges, mem_frozenBridges,
     isBridge_iff_mutable_or_frozen]
+
 /-- `mutableBridges` is strictly increasing. -/
 public theorem pairwise_lt_mutableBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     (mutableBridges u β).Pairwise (· < ·) := (List.pairwise_lt_finRange β.length).filter _
+
 /-- `frozenBridges` is strictly increasing. -/
 public theorem pairwise_lt_frozenBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     (frozenBridges u β).Pairwise (· < ·) := (List.pairwise_lt_finRange β.length).filter _
+
 /-- `orderedBridges` contains no duplicates. -/
 public theorem nodup_orderedBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     (orderedBridges u β).Nodup := by
@@ -215,10 +237,12 @@ public theorem nodup_orderedBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n 
     Fin (numMutable u β) ↪ Fin (numVertices u β) where
   toFun k := ⟨k.val, by rw [numVertices_eq]; omega⟩
   inj' _ _ h := Fin.ext (by have := congrArg Fin.val h; exact this)
+
 /-- Definitional unfolding of `mutableEmb`. -/
 public theorem mutableEmb_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (k : Fin (numMutable u β)) :
     mutableEmb u β k = ⟨k.val, by rw [numVertices_eq]; omega⟩ := by rfl
+
 /-- Underlying natural index of `mutableEmb`. -/
 @[simp] public theorem val_mutableEmb (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (k : Fin (numMutable u β)) : ((mutableEmb u β k) : ℕ) = k.val := by rfl
@@ -228,10 +252,12 @@ public theorem mutableEmb_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     Fin (numFrozen u β) ↪ Fin (numVertices u β) where
   toFun j := ⟨numMutable u β + j.val, by rw [numVertices_eq]; omega⟩
   inj' _ _ h := Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)
+
 /-- Definitional unfolding of `frozenEmb`. -/
 public theorem frozenEmb_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (j : Fin (numFrozen u β)) :
     frozenEmb u β j = ⟨numMutable u β + j.val, by rw [numVertices_eq]; omega⟩ := by rfl
+
 /-- Underlying natural index of `frozenEmb`. -/
 @[simp] public theorem val_frozenEmb (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (j : Fin (numFrozen u β)) : ((frozenEmb u β j) : ℕ) = numMutable u β + j.val := by rfl
@@ -240,6 +266,7 @@ public theorem frozenEmb_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
 public theorem mem_range_mutableEmb (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (x : Fin (numVertices u β)) : x ∈ Set.range (mutableEmb u β) ↔ x.val < numMutable u β :=
   ⟨fun ⟨k, hk⟩ ↦ hk ▸ k.isLt, fun hx ↦ ⟨⟨x.val, hx⟩, Fin.ext rfl⟩⟩
+
 /-- Every frozen vertex lies outside the range of `mutableEmb`. -/
 public theorem frozenEmb_not_mem_range_mutableEmb (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (j : Fin (numFrozen u β)) :
@@ -259,6 +286,7 @@ public theorem frozenEmb_not_mem_range_mutableEmb (u : Equiv.Perm (Fin n))
     have hx := (mem_range_mutableEmb u β x.1).not.mp x.2
     change numMutable u β + (x.1.val - numMutable u β) = x.1.val; omega
   right_inv j := Fin.ext <| by simp
+
 /-- Inverse action of `frozenComplEquiv` recovers `frozenEmb`. -/
 @[simp] public theorem frozenComplEquiv_symm_coe (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (j : Fin (numFrozen u β)) : ((frozenComplEquiv u β).symm j).1 = frozenEmb u β j := by rfl
@@ -271,6 +299,7 @@ public theorem getElem_orderedBridges_mutableEmb (u : Equiv.Perm (Fin n)) (β : 
       (mutableBridges u β)[k.val]'(by rw [← numMutable_def]; exact k.isLt) := by
   simp only [orderedBridges_def, val_mutableEmb]
   exact List.getElem_append_left (by rw [← numMutable_def]; exact k.isLt)
+
 /-- Lookup in `orderedBridges` at a frozen index agrees with `frozenBridges`. -/
 public theorem getElem_orderedBridges_frozenEmb (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (j : Fin (numFrozen u β)) :
@@ -280,11 +309,13 @@ public theorem getElem_orderedBridges_frozenEmb (u : Equiv.Perm (Fin n)) (β : L
   simp only [orderedBridges_def, val_frozenEmb]
   rw [List.getElem_append_right (by rw [← numMutable_def]; omega)]
   congr 1; rw [← numMutable_def]; omega
+
 /-- Every entry of `orderedBridges` is a bridge. -/
 @[simp] public theorem isBridge_orderedBridges (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (x : Fin (numVertices u β)) :
     isBridge u β ((orderedBridges u β)[x.val]'(by rw [← numVertices_def]; exact x.isLt)) = true :=
   (mem_orderedBridges u β _).mp (List.getElem_mem _)
+
 /-- An entry of `orderedBridges` is mutable iff its index is less than `numMutable u β`. -/
 public theorem isMutableBridge_orderedBridges_iff (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (x : Fin (numVertices u β)) :
@@ -303,12 +334,14 @@ public theorem isMutableBridge_orderedBridges_iff (u : Equiv.Perm (Fin n))
     rw [getElem_orderedBridges_frozenEmb] at hm
     exact not_isMutableBridge_and_isFrozenBridge u β _
       ⟨hm, (mem_frozenBridges u β _).mp (List.getElem_mem _)⟩
+
 /-- The soap film of every mutable bridge vanishes at slice `0`. -/
 public theorem soapFilm_zero_mutableBridges_reg (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (k : Fin (numMutable u β)) (r : Fin (n - 1)) :
     (soapFilm u β ((mutableBridges u β)[k.val]'(by rw [← numMutable_def]; exact k.isLt)) 0).reg r =
       false :=
   ((isMutableBridge_iff u β _).mp ((mem_mutableBridges u β _).mp (List.getElem_mem _))).2 r
+
 /-- The soap film of every mutable vertex in `orderedBridges` vanishes at slice `0`. -/
 public theorem soapFilm_zero_mutableEmb_reg (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (k : Fin (numMutable u β)) (r : Fin (n - 1)) :
@@ -366,30 +399,37 @@ public theorem orderedBridges_lt_iff (u : Equiv.Perm (Fin n)) (β : List (Fin (n
 @[expose] public def multTop (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) : ℤ :=
   (((soapFilm u β p (j.val + 1)).above (strandSucc β[j])).toNat : ℤ)
+
 /-- Definitional unfolding of `multTop`. -/
 public theorem multTop_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) :
     multTop u β p j = (((soapFilm u β p (j.val + 1)).above (strandSucc β[j])).toNat : ℤ) := by rfl
+
 /-- Multiplicity `c` below simple index `β[j]` for soap film `p` at step `j`. -/
 @[expose] public def multBot (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) : ℤ :=
   (((soapFilm u β p (j.val + 1)).below (strand β[j])).toNat : ℤ)
+
 /-- Definitional unfolding of `multBot`. -/
 public theorem multBot_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) :
     multBot u β p j = (((soapFilm u β p (j.val + 1)).below (strand β[j])).toNat : ℤ) := by rfl
+
 /-- Multiplicity `b` to the right of step `j` at region `β[j]` for soap film `p`. -/
 @[expose] public def multRight (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) : ℤ :=
   (((soapFilm u β p (j.val + 1)).reg β[j]).toNat : ℤ)
+
 /-- Definitional unfolding of `multRight`. -/
 public theorem multRight_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) :
     multRight u β p j = (((soapFilm u β p (j.val + 1)).reg β[j]).toNat : ℤ) := by rfl
+
 /-- Multiplicity `d` to the left of step `j` at region `β[j]` for soap film `p`. -/
 @[expose] public def multLeft (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) : ℤ :=
   (((soapFilm u β p j.val).reg β[j]).toNat : ℤ)
+
 /-- Definitional unfolding of `multLeft`. -/
 public theorem multLeft_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p j : Fin β.length) :
@@ -401,6 +441,7 @@ public theorem multLeft_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
   2 * (multLeft u β py j * multRight u β px j - multLeft u β px j * multRight u β py j) +
     (multRight u β py j - multLeft u β py j) * (multTop u β px j + multBot u β px j) -
     (multRight u β px j - multLeft u β px j) * (multTop u β py j + multBot u β py j)
+
 /-- Definitional unfolding of `localDoubleHalfArrow`. -/
 public theorem localDoubleHalfArrow_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (py px j : Fin β.length) :
@@ -418,6 +459,7 @@ bridges `j : Fin β.length`. -/
     let px := (orderedBridges u β)[x.val]'(by rw [← numVertices_def]; exact x.isLt)
     ∑ j : Fin β.length,
       if isBridge u β j then (localDoubleHalfArrow u β py px j : ℚ) / 2 else 0
+
 /-- Definitional unfolding of `halfArrowMatrix`. -/
 public theorem halfArrowMatrix_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     halfArrowMatrix u β = Matrix.of fun y x ↦
@@ -425,6 +467,7 @@ public theorem halfArrowMatrix_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n -
       let px := (orderedBridges u β)[x.val]'(by rw [← numVertices_def]; exact x.isLt)
       ∑ j : Fin β.length,
         if isBridge u β j then (localDoubleHalfArrow u β py px j : ℚ) / 2 else 0 := by rfl
+
 /-- Entrywise expansion of `halfArrowMatrix` in terms of local multiplicities. -/
 public theorem halfArrowMatrix_apply (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (y x : Fin (numVertices u β)) :
@@ -446,6 +489,7 @@ public theorem halfArrowMatrix_apply (u : Equiv.Perm (Fin n)) (β : List (Fin (n
   split_ifs
   · rw [localDoubleHalfArrow_def]; push_cast; ring
   · rfl
+
 /-- Diagonal entries of `halfArrowMatrix` vanish. -/
 @[simp] public theorem halfArrowMatrix_self (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (x : Fin (numVertices u β)) : halfArrowMatrix u β x x = 0 := by
@@ -456,6 +500,7 @@ public theorem halfArrowMatrix_apply (u : Equiv.Perm (Fin n)) (β : List (Fin (n
   · have h0 : localDoubleHalfArrow u β px px j = 0 := by rw [localDoubleHalfArrow_def]; ring
     simp [h0]
   · rfl
+
 /-- `halfArrowMatrix` is skew-symmetric entrywise. -/
 public theorem halfArrowMatrix_swap (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (y x : Fin (numVertices u β)) : halfArrowMatrix u β y x = -halfArrowMatrix u β x y := by
@@ -466,6 +511,7 @@ public theorem halfArrowMatrix_swap (u : Equiv.Perm (Fin n)) (β : List (Fin (n 
   split_ifs
   · rw [localDoubleHalfArrow_def, localDoubleHalfArrow_def]; push_cast; ring
   · simp
+
 /-- `halfArrowMatrix` is skew-symmetric as a matrix. -/
 @[simp] public theorem halfArrowMatrix_transpose (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) :
@@ -674,24 +720,29 @@ quiver, formed by the mutable columns of `halfArrowMatrix u β`. -/
 @[expose] public def plabicExtendedMatrix (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     Matrix (Fin (numVertices u β)) (Fin (numMutable u β)) ℤ :=
   Matrix.of fun y k ↦ Int.floor (halfArrowMatrix u β y (mutableEmb u β k))
+
 /-- Definitional unfolding of `plabicExtendedMatrix`. -/
 public theorem plabicExtendedMatrix_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     plabicExtendedMatrix u β =
       Matrix.of fun y k ↦ Int.floor (halfArrowMatrix u β y (mutableEmb u β k)) := by rfl
+
 /-- Entrywise evaluation of `plabicExtendedMatrix`. -/
 public theorem plabicExtendedMatrix_apply (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (y : Fin (numVertices u β)) (k : Fin (numMutable u β)) :
     plabicExtendedMatrix u β y k = Int.floor (halfArrowMatrix u β y (mutableEmb u β k)) := by rfl
+
 /-- Casting an entry of `plabicExtendedMatrix` to `ℚ` recovers `halfArrowMatrix`. -/
 @[simp] public theorem plabicExtendedMatrix_cast (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (y : Fin (numVertices u β)) (k : Fin (numMutable u β)) :
     ((plabicExtendedMatrix u β y k : ℤ) : ℚ) = halfArrowMatrix u β y (mutableEmb u β k) := by
   obtain ⟨z, hz⟩ := halfArrowMatrix_mutable_int u β y k
   rw [plabicExtendedMatrix_apply, hz, Int.floor_intCast]
+
 /-- Mutable diagonal entries of `plabicExtendedMatrix` vanish. -/
 @[simp] public theorem plabicExtendedMatrix_self (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (k : Fin (numMutable u β)) : plabicExtendedMatrix u β (mutableEmb u β k) k = 0 :=
   Int.cast_injective (α := ℚ) (by simp)
+
 /-- The principal mutable submatrix of `plabicExtendedMatrix` is skew-symmetric. -/
 public theorem plabicExtendedMatrix_mutable_swap (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (k₁ k₂ : Fin (numMutable u β)) :
@@ -709,6 +760,7 @@ public theorem plabicExtendedMatrix_mutable_swap (u : Equiv.Perm (Fin n)) (β : 
   isSkewSymmetrizer :=
     { pos := fun _ ↦ Int.one_pos
       mul_apply := fun k₁ k₂ ↦ by simp [plabicExtendedMatrix_mutable_swap u β k₁ k₂] }
+
 /-- Definitional unfolding of `plabicExchangeMatrix`. -/
 public theorem plabicExchangeMatrix_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (hsub : IsSubword u β) :
@@ -716,10 +768,12 @@ public theorem plabicExchangeMatrix_def (u : Equiv.Perm (Fin n)) (β : List (Fin
       ⟨plabicExtendedMatrix u β, fun _ ↦ 1,
         ⟨fun _ ↦ Int.one_pos, fun k₁ k₂ ↦ by
           simp [plabicExtendedMatrix_mutable_swap u β k₁ k₂]⟩⟩ := by rfl
+
 /-- Underlying matrix of `plabicExchangeMatrix`. -/
 @[simp] public theorem plabicExchangeMatrix_matrix (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (hsub : IsSubword u β) :
     (plabicExchangeMatrix u β hsub).matrix = plabicExtendedMatrix u β := by rfl
+
 /-- Symmetrizer of `plabicExchangeMatrix` is identically `1`. -/
 @[simp] public theorem plabicExchangeMatrix_symmetrizer (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (hsub : IsSubword u β) :
@@ -731,10 +785,12 @@ public theorem plabicExchangeMatrix_def (u : Equiv.Perm (Fin n)) (β : List (Fin
     IceSeed (Fin (numVertices u β)) (Fin (numMutable u β))
       (FractionRing (MvPolynomial (Fin (numVertices u β)) k)) (mutableEmb u β) :=
   initialSeed k (plabicExchangeMatrix u β hsub)
+
 /-- Definitional unfolding of `plabicInitialSeed`. -/
 public theorem plabicInitialSeed_def (k : Type*) [Field k] (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (hsub : IsSubword u β) :
     plabicInitialSeed k u β hsub = initialSeed k (plabicExchangeMatrix u β hsub) := by rfl
+
 /-- Initial cluster variables of `plabicInitialSeed`. -/
 @[simp] public theorem plabicInitialSeed_x (k : Type*) [Field k] (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (hsub : IsSubword u β) (x : Fin (numVertices u β)) :
@@ -742,6 +798,7 @@ public theorem plabicInitialSeed_def (k : Type*) [Field k] (u : Equiv.Perm (Fin 
       algebraMap (MvPolynomial (Fin (numVertices u β)) k)
         (FractionRing (MvPolynomial (Fin (numVertices u β)) k)) (MvPolynomial.X x) := by
   rw [plabicInitialSeed_def, initialSeed_x]
+
 /-- Exchange matrix field of `plabicInitialSeed`. -/
 @[simp] public theorem plabicInitialSeed_B (k : Type*) [Field k] (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (hsub : IsSubword u β) :
@@ -754,6 +811,7 @@ frozen inverses of `plabicInitialSeed k u β hsub`. -/
     (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (hsub : IsSubword u β) :
     Subalgebra k (FractionRing (MvPolynomial (Fin (numVertices u β)) k)) :=
   (plabicInitialSeed k u β hsub).clusterAlgebra k
+
 /-- Definitional unfolding of `plabicClusterAlgebra`. -/
 public theorem plabicClusterAlgebra_def (k : Type*) [Field k] (u : Equiv.Perm (Fin n))
     (β : List (Fin (n - 1))) (hsub : IsSubword u β) :

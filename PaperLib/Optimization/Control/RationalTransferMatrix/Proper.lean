@@ -575,14 +575,18 @@ noncomputable instance instSMulInt : SMul ℤ (RHInfty m p) :=
 noncomputable instance instSMulReal : SMul ℝ (RHInfty m p) := ⟨fun c A ↦ ⟨c • A.1, A.2.smul c⟩⟩
 
 @[simp] theorem coe_zero : ((0 : RHInfty m p) : Matrix m p (RatFunc ℝ)) = 0 := rfl
+
 @[simp] theorem coe_neg (A : RHInfty m p) :
     ((-A : RHInfty m p) : Matrix m p (RatFunc ℝ)) = -(A : Matrix m p (RatFunc ℝ)) := rfl
+
 @[simp] theorem coe_add (A B : RHInfty m p) :
     ((A + B : RHInfty m p) : Matrix m p (RatFunc ℝ)) =
       (A : Matrix m p (RatFunc ℝ)) + (B : Matrix m p (RatFunc ℝ)) := rfl
+
 @[simp] theorem coe_sub (A B : RHInfty m p) :
     ((A - B : RHInfty m p) : Matrix m p (RatFunc ℝ)) =
       (A : Matrix m p (RatFunc ℝ)) - (B : Matrix m p (RatFunc ℝ)) := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (A : RHInfty m p) :
     ((c • A : RHInfty m p) : Matrix m p (RatFunc ℝ)) = c • (A : Matrix m p (RatFunc ℝ)) := rfl
 

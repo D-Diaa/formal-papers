@@ -78,6 +78,7 @@ theorem isStartShutConsistent_def [AddGroup R] (u v w : Fin T → R) :
       (∀ (h : 0 < T), v ⟨0, h⟩ = 0 ∧ w ⟨0, h⟩ = 0) ∧
         (∀ (t : Fin T) (h : t.val + 1 < T),
           u ⟨t.val + 1, h⟩ - u t = v ⟨t.val + 1, h⟩ - w ⟨t.val + 1, h⟩) := Iff.rfl
+
 @[grind =] theorem isStartShutConsistent_iff [AddGroup R] {u v w : Fin T → R} :
     IsStartShutConsistent u v w ↔
       (∀ (h : 0 < T), v ⟨0, h⟩ = 0 ∧ w ⟨0, h⟩ = 0) ∧
@@ -90,8 +91,10 @@ theorem isStartShutConsistent_def [AddGroup R] (u v w : Fin T → R) :
 
 theorem isStartShutExclusive_def [One R] [Add R] [LE R] (v w : Fin T → R) :
     IsStartShutExclusive v w ↔ ∀ t : Fin T, v t + w t ≤ 1 := Iff.rfl
+
 @[grind =] theorem isStartShutExclusive_iff [One R] [Add R] [LE R]
     {v w : Fin T → R} : IsStartShutExclusive v w ↔ ∀ t : Fin T, v t + w t ≤ 1 := Iff.rfl
+
 theorem isStartShutConsistent_const [AddGroup R] (c : R) :
     IsStartShutConsistent (fun _ : Fin T ↦ c) 0 0 := ⟨fun _ ↦ ⟨rfl, rfl⟩, fun _ _ ↦ by simp⟩
 
@@ -158,20 +161,27 @@ theorem shutDownVec_def (u : Fin T → R) (t : Fin T) :
 
 @[simp, grind =] theorem startUpVec_zero (u : Fin T → R) (h : 0 < T) :
     startUpVec u ⟨0, h⟩ = 0 := by simp [startUpVec]
+
 @[simp, grind =] theorem shutDownVec_zero (u : Fin T → R) (h : 0 < T) :
     shutDownVec u ⟨0, h⟩ = 0 := by simp [shutDownVec]
+
 @[simp, grind =] theorem startUpVec_succ (u : Fin T → R) {k : ℕ} (hk : k + 1 < T) :
     startUpVec u ⟨k + 1, hk⟩ =
       if u ⟨k + 1, hk⟩ = 1 ∧ u ⟨k, Nat.lt_of_succ_lt hk⟩ = 0 then 1 else 0 := by simp [startUpVec]
+
 @[simp, grind =] theorem shutDownVec_succ (u : Fin T → R) {k : ℕ} (hk : k + 1 < T) :
     shutDownVec u ⟨k + 1, hk⟩ =
       if u ⟨k + 1, hk⟩ = 0 ∧ u ⟨k, Nat.lt_of_succ_lt hk⟩ = 1 then 1 else 0 := by simp [shutDownVec]
+
 theorem startUpVec_binary (u : Fin T → R) (t : Fin T) :
     startUpVec u t = 0 ∨ startUpVec u t = 1 := by unfold startUpVec; split_ifs <;> simp
+
 theorem shutDownVec_binary (u : Fin T → R) (t : Fin T) :
     shutDownVec u t = 0 ∨ shutDownVec u t = 1 := by unfold shutDownVec; split_ifs <;> simp
+
 theorem startUpVec_nonneg [Preorder R] [ZeroLEOneClass R] (u : Fin T → R) (t : Fin T) :
     0 ≤ startUpVec u t := by rcases startUpVec_binary u t with h | h <;> simp [h]
+
 theorem shutDownVec_nonneg [Preorder R] [ZeroLEOneClass R] (u : Fin T → R) (t : Fin T) :
     0 ≤ shutDownVec u t := by rcases shutDownVec_binary u t with h | h <;> simp [h]
 end Basic
@@ -267,15 +277,20 @@ variable {T : ℕ} {R : Type*}
 theorem backwardWindow_def (T m : ℕ) (t : Fin T) :
     backwardWindow T m t =
       Finset.univ.filter fun h : Fin T ↦ t.val + 1 ≤ h.val + m ∧ h.val ≤ t.val := rfl
+
 @[simp, grind =] theorem mem_backwardWindow {m : ℕ} {t h : Fin T} :
     h ∈ backwardWindow T m t ↔ t.val + 1 ≤ h.val + m ∧ h.val ≤ t.val := by simp [backwardWindow]
+
 @[simp, grind =] theorem backwardWindow_zero (t : Fin T) : backwardWindow T 0 t = ∅ := by
   ext h; simp only [mem_backwardWindow, Finset.notMem_empty, iff_false]; omega
+
 @[simp, grind =] theorem backwardWindow_one (t : Fin T) : backwardWindow T 1 t = {t} := by
   ext h; simp only [mem_backwardWindow, Finset.mem_singleton, Fin.ext_iff]; omega
+
 theorem backwardWindow_mono {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (t : Fin T) :
     backwardWindow T m₁ t ⊆ backwardWindow T m₂ t := fun h hh ↦ by
   rw [mem_backwardWindow] at hh ⊢; omega
+
 theorem self_mem_backwardWindow {m : ℕ} (hm : 0 < m) (t : Fin T) :
     t ∈ backwardWindow T m t := by rw [mem_backwardWindow]; omega
 
@@ -288,23 +303,31 @@ variable [AddCommMonoid R]
 
 theorem windowSum_def (m : ℕ) (x : Fin T → R) (t : Fin T) :
     windowSum m x t = ∑ h ∈ backwardWindow T m t, x h := rfl
+
 @[simp, grind =] theorem windowSum_zero_len (x : Fin T → R) (t : Fin T) :
     windowSum 0 x t = 0 := by simp [windowSum]
+
 @[simp, grind =] theorem windowSum_one_len (x : Fin T → R) (t : Fin T) :
     windowSum 1 x t = x t := by simp [windowSum]
+
 @[simp, grind =] theorem windowSum_zero (m : ℕ) (t : Fin T) :
     windowSum m (0 : Fin T → R) t = 0 := by simp [windowSum]
+
 @[simp, grind =] theorem windowSum_add (m : ℕ) (x y : Fin T → R) (t : Fin T) :
     windowSum m (x + y) t = windowSum m x t + windowSum m y t := by
   simp [windowSum, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem windowSum_smul {S : Type*} [DistribSMul S R] (m : ℕ) (c : S)
     (x : Fin T → R) (t : Fin T) : windowSum m (c • x) t = c • windowSum m x t := by
   simp [windowSum, Finset.smul_sum]
+
 theorem windowSum_nonneg [PartialOrder R] [IsOrderedAddMonoid R] {m : ℕ} {x : Fin T → R}
     (hx : ∀ h, 0 ≤ x h) (t : Fin T) : 0 ≤ windowSum m x t := Finset.sum_nonneg fun h _ ↦ hx h
+
 theorem windowSum_mono_len [PartialOrder R] [IsOrderedAddMonoid R] {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂)
     {x : Fin T → R} (hx : ∀ h, 0 ≤ x h) (t : Fin T) : windowSum m₁ x t ≤ windowSum m₂ x t :=
   Finset.sum_le_sum_of_subset_of_nonneg (backwardWindow_mono hm t) fun h _ _ ↦ hx h
+
 theorem windowSum_mono_val [PartialOrder R] [IsOrderedAddMonoid R] {m : ℕ} {x y : Fin T → R}
     (hxy : ∀ h, x h ≤ y h) (t : Fin T) : windowSum m x t ≤ windowSum m y t :=
   Finset.sum_le_sum fun h _ ↦ hxy h
@@ -322,6 +345,7 @@ variable {T : ℕ} {R : Type*}
 
 theorem isMinUpWindow_def [AddCommMonoid R] [LE R] (mUp : ℕ) (u v : Fin T → R) :
     IsMinUpWindow mUp u v ↔ ∀ t : Fin T, windowSum mUp v t ≤ u t := Iff.rfl
+
 @[grind =] theorem isMinUpWindow_iff [AddCommMonoid R] [LE R] {mUp : ℕ} {u v : Fin T → R} :
     IsMinUpWindow mUp u v ↔ ∀ t : Fin T, windowSum mUp v t ≤ u t := Iff.rfl
 
@@ -333,6 +357,7 @@ theorem isMinUpWindow_def [AddCommMonoid R] [LE R] (mUp : ℕ) (u v : Fin T → 
 theorem isMinDownWindow_def [AddCommMonoid R] [One R] [Sub R] [LE R] (mDown : ℕ)
     (u w : Fin T → R) :
     IsMinDownWindow mDown u w ↔ ∀ t : Fin T, windowSum mDown w t ≤ 1 - u t := Iff.rfl
+
 @[grind =] theorem isMinDownWindow_iff [AddCommMonoid R] [One R] [Sub R] [LE R] {mDown : ℕ}
     {u w : Fin T → R} :
     IsMinDownWindow mDown u w ↔ ∀ t : Fin T, windowSum mDown w t ≤ 1 - u t := Iff.rfl
@@ -422,10 +447,13 @@ theorem IsMinDownWindow.mono [AddCommMonoid R] [One R] [Sub R] [PartialOrder R]
 
 theorem isMinUpWindow_zero [AddCommMonoid R] [Preorder R] (mUp : ℕ) :
     IsMinUpWindow mUp (0 : Fin T → R) 0 := fun _ ↦ by simp
+
 theorem isMinDownWindow_zero [AddCommGroup R] [One R] [Preorder R] [ZeroLEOneClass R]
     (mDown : ℕ) : IsMinDownWindow mDown (0 : Fin T → R) 0 := fun _ ↦ by simp
+
 theorem isMinUpWindow_one [AddCommMonoid R] [One R] [Preorder R] [ZeroLEOneClass R]
     (mUp : ℕ) : IsMinUpWindow mUp (fun _ : Fin T ↦ (1 : R)) 0 := fun _ ↦ by simp
+
 theorem isMinDownWindow_one [AddCommGroup R] [One R] [Preorder R] (mDown : ℕ) :
     IsMinDownWindow mDown (fun _ : Fin T ↦ (1 : R)) 0 := fun _ ↦ by simp
 end MinUpDown
@@ -442,13 +470,17 @@ otherwise. -/
 
 theorem blockIndicator_def [Zero R] [One R] (a b : ℕ) :
     (blockIndicator a b : Fin T → R) = fun t ↦ if a ≤ t.val ∧ t.val < b then 1 else 0 := rfl
+
 @[simp, grind =] theorem blockIndicator_apply [Zero R] [One R] (a b : ℕ) (t : Fin T) :
     (blockIndicator a b t : R) = if a ≤ t.val ∧ t.val < b then 1 else 0 := rfl
+
 theorem blockIndicator_binary [Zero R] [One R] (a b : ℕ) (t : Fin T) :
     (blockIndicator a b t : R) = 0 ∨ (blockIndicator a b t : R) = 1 := by
   unfold blockIndicator; split_ifs <;> simp
+
 theorem blockIndicator_nonneg [Zero R] [One R] [Preorder R] [ZeroLEOneClass R] (a b : ℕ)
     (t : Fin T) : (0 : R) ≤ blockIndicator a b t := by rw [blockIndicator_apply]; split_ifs <;> simp
+
 theorem blockIndicator_le_one [Zero R] [One R] [Preorder R] [ZeroLEOneClass R] (a b : ℕ)
     (t : Fin T) : (blockIndicator a b t : R) ≤ 1 := by rw [blockIndicator_apply]; split_ifs <;> simp
 

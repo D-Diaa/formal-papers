@@ -62,33 +62,43 @@ open scoped Distributions ENNReal InnerProductSpace Interval Real Topology
 section Helpers
 private lemma isFiniteMeasure_Ioo_local (a b : ℝ) :
     IsFiniteMeasure (volume.restrict (Ioo a b)) := isFiniteMeasure_restrict.2 (by simp)
+
 private lemma intervalIntegral_eq_setIntegral_Ioo {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) :
     ∫ x in a..b, f x = ∫ x in Ioo a b, f x := by
   rw [intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
+
 private lemma inner_lp_eq_setIntegral_Ioo {a b : ℝ} (f g : Lp ℝ 2 (volume.restrict (Ioo a b))) :
     ⟪f, g⟫_ℝ = ∫ x in Ioo a b, f x * g x := by
   rw [L2.inner_def]
   exact integral_congr_ae (.of_forall fun x ↦ by
     dsimp only; rw [RCLike.inner_apply, conj_trivial, mul_comm])
+
 private lemma inner_lp_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b)
     (f g : Lp ℝ 2 (volume.restrict (Ioo a b))) : ⟪f, g⟫_ℝ = ∫ x in a..b, f x * g x := by
   rw [inner_lp_eq_setIntegral_Ioo, intervalIntegral_eq_setIntegral_Ioo hab]
+
 private lemma w1p_value_zero (a b : ℝ) :
     W1p.value (0 : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) = 0 := by rw [← W1p.valueL_apply, map_zero]
+
 private lemma w1p_value_add {a b : ℝ} (u v : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) :
     W1p.value (u + v) = W1p.value u + W1p.value v := by
   rw [← W1p.valueL_apply, map_add, W1p.valueL_apply, W1p.valueL_apply]
+
 private lemma w1p_value_smul {a b : ℝ} (c : ℝ) (u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) :
     W1p.value (c • u) = c • W1p.value u := by rw [← W1p.valueL_apply, map_smul, W1p.valueL_apply]
+
 private lemma w1p_gradient_zero (a b : ℝ) :
     W1p.gradient (0 : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) = 0 := by
   rw [← W1p.gradientL_apply, map_zero]
+
 private lemma w1p_gradient_add {a b : ℝ} (u v : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) :
     W1p.gradient (u + v) = W1p.gradient u + W1p.gradient v := by
   rw [← W1p.gradientL_apply, map_add, W1p.gradientL_apply, W1p.gradientL_apply]
+
 private lemma w1p_gradient_smul {a b : ℝ} (c : ℝ) (u : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2) :
     W1p.gradient (c • u) = c • W1p.gradient u := by
   rw [← W1p.gradientL_apply, map_smul, W1p.gradientL_apply]
+
 private lemma norm_clm_real_eq_abs_apply_one (A : ℝ →L[ℝ] ℝ) : ‖A‖ = |A 1| := by
   refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg _) fun x ↦ ?_)
     (by simpa only [Real.norm_eq_abs, norm_one, mul_one] using A.le_opNorm (1 : ℝ))
@@ -329,13 +339,17 @@ section SpectralExistence
 private def modeCoeff (κ μ c₀ : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (-(μ / κ) * t) * c₀ +
     κ⁻¹ * Real.exp (-(μ / κ) * t) * ∫ s in (0 : ℝ)..t, Real.exp ((μ / κ) * s) * g s
+
 private def modeDeriv (κ μ c₀ : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
   κ⁻¹ * (g t - μ * modeCoeff κ μ c₀ g t)
+
 private lemma modeCoeff_zero (κ μ c₀ : ℝ) (g : ℝ → ℝ) : modeCoeff κ μ c₀ g 0 = c₀ := by
   simp [modeCoeff]
+
 private lemma mode_ode_pointwise {κ : ℝ} (hκ : 0 < κ) (μ c₀ : ℝ) (g : ℝ → ℝ) (t : ℝ) :
     κ * modeDeriv κ μ c₀ g t + μ * modeCoeff κ μ c₀ g t = g t := by
   dsimp only [modeDeriv]; rw [← mul_assoc, mul_inv_cancel₀ hκ.ne', one_mul]; ring
+
 private lemma exp_mul_integrableOn {T : ℝ} (α : ℝ) {g : ℝ → ℝ}
     (hg : IntegrableOn g (Ioo 0 T) volume) :
     IntegrableOn (fun s ↦ Real.exp (α * s) * g s) (Ioo 0 T) volume := by
@@ -345,12 +359,14 @@ private lemma exp_mul_integrableOn {T : ℝ} (α : ℝ) {g : ℝ → ℝ}
   refine (hg.norm.const_mul M).mono' (hcont.aestronglyMeasurable.mul hg.aestronglyMeasurable) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
   rw [norm_mul]; exact mul_le_mul_of_nonneg_right (hM s (Ioo_subset_Icc_self hs)) (norm_nonneg _)
+
 private lemma continuousOn_modeCoeff {T : ℝ} (hT : 0 ≤ T) (κ μ c₀ : ℝ) {g : ℝ → ℝ}
     (hg : IntegrableOn g (Ioo 0 T) volume) : ContinuousOn (modeCoeff κ μ c₀ g) (Icc 0 T) :=
   ((by fun_prop : Continuous fun t : ℝ ↦ Real.exp (-(μ / κ) * t) * c₀).continuousOn).add <|
     ((by fun_prop : Continuous fun t : ℝ ↦ κ⁻¹ * Real.exp (-(μ / κ) * t)).continuousOn).mul
       (TauCeti.intervalIntegral.continuousOn_primitive_interval_of_integrableOn_Ioo
         (exp_mul_integrableOn (μ / κ) hg) ⟨le_rfl, hT⟩)
+
 private lemma modeCoeff_ftc {T : ℝ} (hT : 0 ≤ T) {κ : ℝ} (hκ : 0 < κ) (μ c₀ : ℝ) {g : ℝ → ℝ}
     (hg : IntegrableOn g (Ioo 0 T) volume) {t : ℝ} (ht : t ∈ Icc 0 T) :
     modeCoeff κ μ c₀ g t = c₀ + ∫ s in (0 : ℝ)..t, modeDeriv κ μ c₀ g s := by
@@ -387,6 +403,7 @@ private lemma modeCoeff_ftc {T : ℝ} (hT : 0 ≤ T) {κ : ℝ} (hκ : 0 < κ) (
             ∫ r in (0 : ℝ)..s, Real.exp ((μ / κ) * r) * g r) := by field_simp [hκ.ne']; ring
     rw [hrew, hexp, mul_one]; field_simp [hκ.ne']; ring
   linarith
+
 private lemma memLp_modeDeriv {T : ℝ} (hT : 0 ≤ T) (κ μ c₀ : ℝ)
     {g : ℝ → ℝ} (hg : MemLp g 2 (volume.restrict (Ioo 0 T))) :
     MemLp (modeDeriv κ μ c₀ g) 2 (volume.restrict (Ioo 0 T)) := by
@@ -394,6 +411,7 @@ private lemma memLp_modeDeriv {T : ℝ} (hT : 0 ≤ T) (κ μ c₀ : ℝ)
   exact (hg.sub (((continuousOn_modeCoeff hT κ μ c₀ (hg.integrable one_le_two))
     |>.memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo Ioo_subset_Icc_self 2)
     |>.const_mul μ)).const_mul κ⁻¹
+
 private lemma sq_intervalIntegral_le_mul_setIntegral_sq {T t : ℝ} (hT : 0 ≤ T) (ht : t ∈ Icc 0 T)
     {f : ℝ → ℝ} (hf : MemLp f 2 (volume.restrict (Ioo 0 T))) :
     (∫ s in (0 : ℝ)..t, f s) ^ 2 ≤ T * ∫ s in Ioo 0 T, f s ^ 2 := by
@@ -424,6 +442,7 @@ private lemma sq_intervalIntegral_le_mul_setIntegral_sq {T t : ℝ} (hT : 0 ≤ 
       _ ≤ (‖h1.toLp _‖ * ‖hf_t.toLp f‖) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hcs 2
       _ = t * ‖hf_t.toLp f‖ ^ 2 := by rw [mul_pow, hn1]
       _ ≤ T * ∫ s in Ioo 0 T, f s ^ 2 := mul_le_mul ht.2 hnf (sq_nonneg _) hT
+
 private lemma mode_energy_identity {T : ℝ} (hT : 0 ≤ T) {κ : ℝ} (hκ : 0 < κ) {μ : ℝ} (hμ : 0 ≤ μ)
     (c₀ : ℝ) {g : ℝ → ℝ} (hg : MemLp g 2 (volume.restrict (Ioo 0 T))) {t : ℝ} (ht : t ∈ Icc 0 T) :
     κ * (∫ s in (0 : ℝ)..t, modeDeriv κ μ c₀ g s ^ 2) + (μ / 2) * modeCoeff κ μ c₀ g t ^ 2 =
@@ -493,6 +512,7 @@ private lemma mode_energy_identity {T : ℝ} (hT : 0 ≤ T) {κ : ℝ} (hκ : 0 
   have hc'_nn : 0 ≤ ∫ s in (0 : ℝ)..t, c' s ^ 2 :=
     intervalIntegral.integral_nonneg ht.1 fun s _ ↦ sq_nonneg (c' s)
   nlinarith [hc'_nn, show 0 ≤ (μ / 2) * c T ^ 2 by positivity]
+
 private lemma hasSum_setIntegral_inner_sq_of_hilbertBasis {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] (b : HilbertBasis ℕ ℝ H) {T : ℝ} {h : ℝ → H}
     (hh : MemLp h 2 (volume.restrict (Ioo 0 T))) :
@@ -533,6 +553,7 @@ private lemma hasSum_setIntegral_inner_sq_of_hilbertBasis {H : Type*}
   rw [← (ENNReal.ofReal_eq_ofReal_iff (tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
     (integral_nonneg fun _ ↦ sq_nonneg _)).mp h1]
   exact hsummable.hasSum
+
 private lemma hasSum_intervalIntegral_inner_of_hilbertBasis {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] (b : HilbertBasis ℕ ℝ H) {T t : ℝ}
     (ht : t ∈ Icc 0 T) {h u' : ℝ → H} {c' : ℕ → ℝ → ℝ}
@@ -565,6 +586,7 @@ private lemma hasSum_intervalIntegral_inner_of_hilbertBasis {H : Type*}
   rw [← integral_sub hp_int hm_int, ← integral_const_mul]; refine integral_congr_ae ?_
   filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hu'_coord] with s hs
   rw [inner_add_left, inner_sub_left, hs i]; ring
+
 private lemma exists_continuousOn_of_hilbertBasis_modes {V : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] (fV : HilbertBasis ℕ ℝ V) {T : ℝ} (hT : 0 ≤ T)
     (u₀ : V) {q : ℕ → ℝ → ℝ} {M : ℕ → ℝ} (hM_sum : Summable M)
@@ -619,6 +641,7 @@ private lemma exists_continuousOn_of_hilbertBasis_modes {V : Type*}
   have hfin_val := (le_abs_self _).trans_lt hf
   rw [dist_eq_norm]
   nlinarith [norm_nonneg (u t - u t₀), show ‖u t - u t₀‖ ^ 2 < ε ^ 2 by linarith]
+
 private lemma exists_memLp_of_hilbertBasis_sq_summable {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] (b : HilbertBasis ℕ ℝ H) {T : ℝ}
     {c' : ℕ → ℝ → ℝ} (hc'_mem : ∀ i, MemLp (c' i) 2 (volume.restrict (Ioo 0 T)))

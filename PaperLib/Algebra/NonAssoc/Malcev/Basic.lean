@@ -163,18 +163,23 @@ theorem malcev_jacobi_eq (x y z : M) : malcevJacobian x y ⁅x, z⁆ = ⁅malcev
 /-- Vanishing of the Malcev bracket with `0` on the left. -/
 @[simp, grind =] theorem zero_lie (x : M) : ⁅(0 : M), x⁆ = 0 :=
   zero_lie_of_biadd MalcevRing.add_lie x
+
 /-- Vanishing of the Malcev bracket with `0` on the right. -/
 @[simp, grind =] theorem lie_zero (x : M) : ⁅x, (0 : M)⁆ = 0 :=
   lie_zero_of_biadd MalcevRing.lie_add x
+
 /-- Compatibility of the Malcev bracket with negation in its first argument. -/
 @[simp, grind =] theorem neg_lie (x y : M) : ⁅-x, y⁆ = -⁅x, y⁆ :=
   neg_lie_of_biadd MalcevRing.add_lie x y
+
 /-- Compatibility of the Malcev bracket with negation in its second argument. -/
 @[simp, grind =] theorem lie_neg (x y : M) : ⁅x, -y⁆ = -⁅x, y⁆ :=
   lie_neg_of_biadd MalcevRing.lie_add x y
+
 /-- Compatibility of the Malcev bracket with subtraction in its first argument. -/
 @[simp, grind =] theorem sub_lie (x y z : M) : ⁅x - y, z⁆ = ⁅x, z⁆ - ⁅y, z⁆ :=
   sub_lie_of_biadd MalcevRing.add_lie x y z
+
 /-- Compatibility of the Malcev bracket with subtraction in its second argument. -/
 @[simp, grind =] theorem lie_sub (x y z : M) : ⁅x, y - z⁆ = ⁅x, y⁆ - ⁅x, z⁆ :=
   lie_sub_of_biadd MalcevRing.lie_add x y z
@@ -189,12 +194,15 @@ theorem lie_add_swap (x y : M) : ⁅x, y⁆ + ⁅y, x⁆ = 0 := by rw [lie_skew 
 /-- Natural-number scalar compatibility `⁅n • x, y⁆ = n • ⁅x, y⁆` in any Malcev ring. -/
 @[simp, grind =] theorem nsmul_lie (n : ℕ) (x y : M) : ⁅n • x, y⁆ = n • ⁅x, y⁆ :=
   AddMonoidHom.map_nsmul ⟨⟨fun a ↦ ⁅a, y⁆, zero_lie y⟩, fun a b ↦ MalcevRing.add_lie a b y⟩ n x
+
 /-- Natural-number scalar compatibility `⁅x, n • y⁆ = n • ⁅x, y⁆` in any Malcev ring. -/
 @[simp, grind =] theorem lie_nsmul (n : ℕ) (x y : M) : ⁅x, n • y⁆ = n • ⁅x, y⁆ :=
   AddMonoidHom.map_nsmul ⟨⟨fun b ↦ ⁅x, b⁆, lie_zero x⟩, fun a b ↦ MalcevRing.lie_add x a b⟩ n y
+
 /-- Integer scalar compatibility `⁅a • x, y⁆ = a • ⁅x, y⁆` in any Malcev ring. -/
 theorem zsmul_lie (a : ℤ) (x y : M) : ⁅a • x, y⁆ = a • ⁅x, y⁆ :=
   AddMonoidHom.map_zsmul ⟨⟨fun b ↦ ⁅b, y⁆, zero_lie y⟩, fun b c ↦ MalcevRing.add_lie b c y⟩ a x
+
 /-- Integer scalar compatibility `⁅x, a • y⁆ = a • ⁅x, y⁆` in any Malcev ring. -/
 theorem lie_zsmul (a : ℤ) (x y : M) : ⁅x, a • y⁆ = a • ⁅x, y⁆ :=
   AddMonoidHom.map_zsmul ⟨⟨fun b ↦ ⁅x, b⁆, lie_zero x⟩, fun b c ↦ MalcevRing.lie_add x b c⟩ a y
@@ -222,20 +230,25 @@ theorem malcevJacobian_add_right (x y z₁ z₂ : M) :
 /-- Vanishing of `malcevJacobian` when its first argument is `0`. -/
 @[simp, grind =] theorem malcevJacobian_zero_left (y z : M) : malcevJacobian (0 : M) y z = 0 := by
   simp [malcevJacobian_apply]
+
 /-- Vanishing of `malcevJacobian` when its second argument is `0`. -/
 @[simp, grind =] theorem malcevJacobian_zero_middle (x z : M) :
     malcevJacobian x (0 : M) z = 0 := by simp [malcevJacobian_apply]
+
 /-- Vanishing of `malcevJacobian` when its third argument is `0`. -/
 @[simp, grind =] theorem malcevJacobian_zero_right (x y : M) : malcevJacobian x y (0 : M) = 0 := by
   simp [malcevJacobian_apply]
+
 /-- Compatibility of `malcevJacobian` with negation in its first argument. -/
 @[simp, grind =] theorem malcevJacobian_neg_left (x y z : M) :
     malcevJacobian (-x) y z = -malcevJacobian x y z := by
   simp only [malcevJacobian_apply, neg_lie, lie_neg]; abel
+
 /-- Compatibility of `malcevJacobian` with negation in its second argument. -/
 @[simp, grind =] theorem malcevJacobian_neg_middle (x y z : M) :
     malcevJacobian x (-y) z = -malcevJacobian x y z := by
   simp only [malcevJacobian_apply, neg_lie, lie_neg]; abel
+
 /-- Compatibility of `malcevJacobian` with negation in its third argument. -/
 @[simp, grind =] theorem malcevJacobian_neg_right (x y z : M) :
     malcevJacobian x y (-z) = -malcevJacobian x y z := by
@@ -280,10 +293,12 @@ variable {R : Type u} {M : Type v} [CommRing R] [MalcevRing M] [MalcevAlgebra R 
 @[simp, grind =] theorem malcevJacobian_smul_left (r : R) (x y z : M) :
     malcevJacobian (r • x) y z = r • malcevJacobian x y z := by
   simp only [malcevJacobian_apply, MalcevAlgebra.smul_lie, MalcevAlgebra.lie_smul, smul_add]
+
 /-- `R`-linearity of `malcevJacobian` in its second argument. -/
 @[simp, grind =] theorem malcevJacobian_smul_middle (r : R) (x y z : M) :
     malcevJacobian x (r • y) z = r • malcevJacobian x y z := by
   simp only [malcevJacobian_apply, MalcevAlgebra.smul_lie, MalcevAlgebra.lie_smul, smul_add]
+
 /-- `R`-linearity of `malcevJacobian` in its third argument. -/
 @[simp, grind =] theorem malcevJacobian_smul_right (r : R) (x y z : M) :
     malcevJacobian x y (r • z) = r • malcevJacobian x y z := by
@@ -387,38 +402,50 @@ instance instLinearMapClass : LinearMapClass (MalcevHom R M N) R M N where
 
 /-- Coercion of a `MalcevHom` agrees with its underlying function `toFun`. -/
 @[simp] theorem toFun_eq_coe (f : MalcevHom R M N) : f.toFun = ⇑f := rfl
+
 /-- Coercing a `MalcevHom` to a linear map preserves its underlying function. -/
 @[simp, norm_cast] theorem coe_toLinearMap (f : MalcevHom R M N) : ⇑(f : M →ₗ[R] N) = f := rfl
+
 /-- Evaluation of a constructed `MalcevHom` agrees with its underlying linear map. -/
 @[simp] theorem mk_apply (f : M →ₗ[R] N) (h) (x : M) : (⟨f, h⟩ : MalcevHom R M N) x = f x := rfl
+
 /-- Coercing a constructed `MalcevHom` to a linear map recovers the underlying linear map. -/
 @[simp] theorem toLinearMap_mk (f : M →ₗ[R] N) (h) :
     ((⟨f, h⟩ : MalcevHom R M N) : M →ₗ[R] N) = f := rfl
+
 /-- A Malcev algebra homomorphism preserves the binary bracket. -/
 @[simp, grind =] theorem map_lie (f : MalcevHom R M N) (x y : M) : f ⁅x, y⁆ = ⁅f x, f y⁆ :=
   f.map_lie' x y
+
 /-- A Malcev algebra homomorphism preserves `malcevJacobian`. -/
 @[simp] theorem map_malcevJacobian (f : MalcevHom R M N) (x y z : M) :
     f (malcevJacobian x y z) = malcevJacobian (f x) (f y) (f z) := by simp [malcevJacobian_apply]
+
 /-- A Malcev algebra homomorphism preserves `sagleDefect`. -/
 @[simp] theorem map_sagleDefect (f : MalcevHom R M N) (x y z t : M) :
     f (sagleDefect x y z t) = sagleDefect (f x) (f y) (f z) (f t) := by simp [sagleDefect_apply]
+
 /-- Extensionality for `MalcevHom`: two homomorphisms agreeing pointwise are equal. -/
 @[ext] theorem ext {f g : MalcevHom R M N} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
 
 /-- The identity Malcev algebra homomorphism on `M`. -/
 def id : MalcevHom R M M := ⟨LinearMap.id, fun _ _ ↦ rfl⟩
+
 /-- Coercing `MalcevHom.id` to a function yields the identity function. -/
 @[simp, norm_cast] theorem coe_id : ⇑(id : MalcevHom R M M) = _root_.id := rfl
+
 /-- Application of `MalcevHom.id` to an element. -/
 theorem id_apply (x : M) : (id : MalcevHom R M M) x = x := rfl
+
 /-- The underlying linear map of `MalcevHom.id` is `LinearMap.id`. -/
 @[simp] theorem toLinearMap_id : ((id : MalcevHom R M M) : M →ₗ[R] M) = LinearMap.id := rfl
 
 /-- The zero homomorphism between Malcev algebras. -/
 instance instZero : Zero (MalcevHom R M N) := ⟨{ toLinearMap := 0, map_lie' := fun _ _ ↦ by simp }⟩
+
 /-- Application of the zero `MalcevHom` to an element. -/
 @[simp] theorem zero_apply (x : M) : (0 : MalcevHom R M N) x = 0 := rfl
+
 /-- `MalcevHom R M N` is inhabited by `0`. -/
 instance instInhabited : Inhabited (MalcevHom R M N) := ⟨0⟩
 
@@ -429,14 +456,18 @@ def comp (f : MalcevHom R N P) (g : MalcevHom R M N) : MalcevHom R M P :=
 /-- Coercing a composition of `MalcevHom`s yields function composition. -/
 @[simp, norm_cast] theorem coe_comp (f : MalcevHom R N P) (g : MalcevHom R M N) :
     ⇑(f.comp g) = f ∘ g := rfl
+
 /-- Pointwise evaluation of a composition of `MalcevHom`s. -/
 theorem comp_apply (f : MalcevHom R N P) (g : MalcevHom R M N) (x : M) :
     f.comp g x = f (g x) := rfl
+
 /-- The underlying linear map of a composition of `MalcevHom`s is the linear composition. -/
 @[simp] theorem toLinearMap_comp (f : MalcevHom R N P) (g : MalcevHom R M N) :
     (f.comp g : M →ₗ[R] P) = (f : N →ₗ[R] P).comp (g : M →ₗ[R] N) := rfl
+
 /-- Right identity law for composition of `MalcevHom`s. -/
 @[simp] theorem comp_id (f : MalcevHom R M N) : f.comp id = f := rfl
+
 /-- Left identity law for composition of `MalcevHom`s. -/
 @[simp] theorem id_comp (f : MalcevHom R M N) : id.comp f = f := rfl
 
@@ -484,36 +515,47 @@ instance instLinearEquivClass : LinearEquivClass (MalcevEquiv R M N) R M N where
 
 /-- Coercion of a `MalcevEquiv` agrees with its underlying function `toFun`. -/
 @[simp] theorem toFun_eq_coe (e : MalcevEquiv R M N) : e.toFun = ⇑e := rfl
+
 /-- Coercing a `MalcevEquiv` to a linear equivalence preserves its underlying function. -/
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : MalcevEquiv R M N) : ⇑(e : M ≃ₗ[R] N) = e := rfl
+
 /-- Coercing the underlying `MalcevHom` of a `MalcevEquiv` agrees with coercing the equivalence. -/
 @[simp] theorem coe_toMalcevHom (e : MalcevEquiv R M N) : ⇑e.toMalcevHom = e := rfl
+
 /-- Evaluating the underlying `MalcevHom` of a `MalcevEquiv` agrees with evaluating the
 equivalence. -/
 theorem toMalcevHom_apply (e : MalcevEquiv R M N) (x : M) : e.toMalcevHom x = e x := rfl
+
 /-- Evaluation of a constructed `MalcevEquiv` agrees with its underlying linear equivalence. -/
 @[simp] theorem mk_apply (e : M ≃ₗ[R] N) (h) (x : M) : (⟨e, h⟩ : MalcevEquiv R M N) x = e x := rfl
+
 /-- A Malcev algebra equivalence preserves the binary bracket. -/
 @[simp, grind =] theorem map_lie (e : MalcevEquiv R M N) (x y : M) : e ⁅x, y⁆ = ⁅e x, e y⁆ :=
   e.map_lie' x y
+
 /-- A Malcev algebra equivalence preserves `malcevJacobian`. -/
 @[simp] theorem map_malcevJacobian (e : MalcevEquiv R M N) (x y z : M) :
     e (malcevJacobian x y z) = malcevJacobian (e x) (e y) (e z) :=
   e.toMalcevHom.map_malcevJacobian x y z
+
 /-- A Malcev algebra equivalence preserves `sagleDefect`. -/
 @[simp] theorem map_sagleDefect (e : MalcevEquiv R M N) (x y z t : M) :
     e (sagleDefect x y z t) = sagleDefect (e x) (e y) (e z) (e t) :=
   e.toMalcevHom.map_sagleDefect x y z t
+
 /-- Extensionality for `MalcevEquiv`: two equivalences agreeing pointwise are equal. -/
 @[ext] theorem ext {e₁ e₂ : MalcevEquiv R M N} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
 /-- The identity Malcev algebra equivalence on `M`. -/
 def refl : MalcevEquiv R M M := ⟨LinearEquiv.refl R M, fun _ _ ↦ rfl⟩
+
 /-- Application of `MalcevEquiv.refl` to an element. -/
 @[simp] theorem refl_apply (x : M) : (refl : MalcevEquiv R M M) x = x := rfl
+
 /-- The underlying `MalcevHom` of `MalcevEquiv.refl` is `MalcevHom.id`. -/
 @[simp] theorem toMalcevHom_refl : (refl : MalcevEquiv R M M).toMalcevHom = MalcevHom.id := rfl
+
 /-- `MalcevEquiv R M M` is inhabited by `refl`. -/
 instance instInhabited : Inhabited (MalcevEquiv R M M) := ⟨refl⟩
 
@@ -530,14 +572,18 @@ instance instInhabited : Inhabited (MalcevEquiv R M M) := ⟨refl⟩
 /-- Left inverse cancellation for `MalcevEquiv.symm`. -/
 @[simp] theorem symm_apply_apply (e : MalcevEquiv R M N) (x : M) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 /-- Right inverse cancellation for `MalcevEquiv.symm`. -/
 @[simp] theorem apply_symm_apply (e : MalcevEquiv R M N) (x : N) : e (e.symm x) = x :=
   e.toLinearEquiv.apply_symm_apply x
+
 /-- The underlying linear equivalence of `e.symm` is the inverse linear equivalence. -/
 @[simp] theorem toLinearEquiv_symm (e : MalcevEquiv R M N) :
     (e.symm : N ≃ₗ[R] M) = (e : M ≃ₗ[R] N).symm := rfl
+
 /-- Double inversion of a `MalcevEquiv` recovers the original equivalence. -/
 @[simp] theorem symm_symm (e : MalcevEquiv R M N) : e.symm.symm = e := rfl
+
 /-- The inverse of `MalcevEquiv.refl` is `MalcevEquiv.refl`. -/
 @[simp] theorem symm_refl : (refl : MalcevEquiv R M M).symm = refl := rfl
 
@@ -548,16 +594,21 @@ instance instInhabited : Inhabited (MalcevEquiv R M M) := ⟨refl⟩
 /-- Pointwise evaluation of a composition of `MalcevEquiv`s. -/
 @[simp] theorem trans_apply (e₁ : MalcevEquiv R M N) (e₂ : MalcevEquiv R N P) (x : M) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 /-- The underlying `MalcevHom` of a composition of `MalcevEquiv`s is the hom composition. -/
 @[simp] theorem toMalcevHom_trans (e₁ : MalcevEquiv R M N) (e₂ : MalcevEquiv R N P) :
     (e₁.trans e₂).toMalcevHom = e₂.toMalcevHom.comp e₁.toMalcevHom := rfl
+
 /-- Left identity law for composition of `MalcevEquiv`s. -/
 @[simp] theorem refl_trans (e : MalcevEquiv R M N) : refl.trans e = e := rfl
+
 /-- Right identity law for composition of `MalcevEquiv`s. -/
 @[simp] theorem trans_refl (e : MalcevEquiv R M N) : e.trans refl = e := rfl
+
 /-- Composing a `MalcevEquiv` with its inverse yields `MalcevEquiv.refl`. -/
 @[simp] theorem self_trans_symm (e : MalcevEquiv R M N) : e.trans e.symm = refl :=
   ext e.symm_apply_apply
+
 /-- Composing the inverse of a `MalcevEquiv` with itself yields `MalcevEquiv.refl`. -/
 @[simp] theorem symm_trans_self (e : MalcevEquiv R M N) : e.symm.trans e = refl :=
   ext e.apply_symm_apply
@@ -582,18 +633,23 @@ namespace MalcevBracketRing
 
 /-- Converts an element of `M` to `MalcevBracketRing M`. -/
 def of {M : Type v} (x : M) : MalcevBracketRing M := x
+
 /-- Extracts the underlying element of `M` from `MalcevBracketRing M`. -/
 def toMalcev {M : Type v} (x : MalcevBracketRing M) : M := x
+
 /-- Unwrapping after wrapping in `MalcevBracketRing M` is the identity. -/
 @[simp] theorem toMalcev_of {M : Type v} (x : M) : toMalcev (of x) = x := rfl
+
 /-- Wrapping after unwrapping in `MalcevBracketRing M` is the identity. -/
 @[simp] theorem of_toMalcev {M : Type v} (x : MalcevBracketRing M) : of (toMalcev x) = x := rfl
 
 /-- `Nonempty` instance on `MalcevBracketRing M`. -/
 instance instNonempty {M : Type v} [Nonempty M] : Nonempty (MalcevBracketRing M) := ‹Nonempty M›
+
 /-- `Nontrivial` instance on `MalcevBracketRing M`. -/
 instance instNontrivial {M : Type v} [Nontrivial M] : Nontrivial (MalcevBracketRing M) :=
   ‹Nontrivial M›
+
 /-- `Inhabited` instance on `MalcevBracketRing M`. -/
 instance instInhabited {M : Type v} [Inhabited M] : Inhabited (MalcevBracketRing M) :=
   ‹Inhabited M›
@@ -612,35 +668,46 @@ instance instNonUnitalNonAssocRing {M : Type v} [MalcevRing M] :
 /-- Explicit formula for multiplication in `MalcevBracketRing M` via the Malcev bracket. -/
 @[simp, grind =] theorem mul_def {M : Type v} [MalcevRing M] (x y : MalcevBracketRing M) :
     x * y = of ⁅toMalcev x, toMalcev y⁆ := rfl
+
 /-- Wrapping `0` into `MalcevBracketRing M`. -/
 @[simp] theorem of_zero {M : Type v} [MalcevRing M] : of (0 : M) = 0 := rfl
+
 /-- Unwrapping `0` from `MalcevBracketRing M`. -/
 @[simp] theorem toMalcev_zero {M : Type v} [MalcevRing M] :
     toMalcev (0 : MalcevBracketRing M) = 0 := rfl
+
 /-- Wrapping addition into `MalcevBracketRing M`. -/
 @[simp] theorem of_add {M : Type v} [MalcevRing M] (x y : M) : of (x + y) = of x + of y := rfl
+
 /-- Unwrapping addition from `MalcevBracketRing M`. -/
 @[simp] theorem toMalcev_add {M : Type v} [MalcevRing M] (x y : MalcevBracketRing M) :
     toMalcev (x + y) = toMalcev x + toMalcev y := rfl
+
 /-- Wrapping negation into `MalcevBracketRing M`. -/
 @[simp] theorem of_neg {M : Type v} [MalcevRing M] (x : M) : of (-x) = -of x := rfl
+
 /-- Unwrapping negation from `MalcevBracketRing M`. -/
 @[simp] theorem toMalcev_neg {M : Type v} [MalcevRing M] (x : MalcevBracketRing M) :
     toMalcev (-x) = -toMalcev x := rfl
+
 /-- Wrapping subtraction into `MalcevBracketRing M`. -/
 @[simp] theorem of_sub {M : Type v} [MalcevRing M] (x y : M) : of (x - y) = of x - of y := rfl
+
 /-- Unwrapping subtraction from `MalcevBracketRing M`. -/
 @[simp] theorem toMalcev_sub {M : Type v} [MalcevRing M] (x y : MalcevBracketRing M) :
     toMalcev (x - y) = toMalcev x - toMalcev y := rfl
+
 /-- `MalcevBracketRing.of` sends the Malcev bracket `⁅x, y⁆` to the ring product `of x * of y`. -/
 theorem of_lie {M : Type v} [MalcevRing M] (x y : M) : of ⁅x, y⁆ = of x * of y := rfl
 
 /-- Underlying `Module R` structure on `MalcevBracketRing M` for a `MalcevAlgebra R M`. -/
 instance instModule {R : Type u} {M : Type v} [CommRing R] [MalcevRing M] [MalcevAlgebra R M] :
     Module R (MalcevBracketRing M) := inferInstanceAs (Module R M)
+
 /-- Wrapping scalar multiplication into `MalcevBracketRing M`. -/
 @[simp] theorem of_smul {R : Type u} {M : Type v} [CommRing R] [MalcevRing M] [MalcevAlgebra R M]
     (r : R) (x : M) : of (r • x) = r • of x := rfl
+
 /-- Unwrapping scalar multiplication from `MalcevBracketRing M`. -/
 @[simp] theorem toMalcev_smul {R : Type u} {M : Type v} [CommRing R] [MalcevRing M]
     [MalcevAlgebra R M] (r : R) (x : MalcevBracketRing M) :

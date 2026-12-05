@@ -49,8 +49,11 @@ section TransferHelpers
 variable {α : Type u} {M : Type w} [(fullOn α).Structure M]
 
 private abbrev fun2Sym (f : α → α → α) : (fullOn α).Functions 2 := fun v ↦ f (v 0) (v 1)
+
 private abbrev rel1Sym (A : Set α) : (fullOn α).Relations 1 := fun v ↦ v 0 ∈ A
+
 private abbrev rel2Sym (S : Set (α × α)) : (fullOn α).Relations 2 := fun v ↦ (v 0, v 1) ∈ S
+
 private abbrev relKSym {k : ℕ} (S : Set (Fin k → α)) : (fullOn α).Relations k := fun v ↦ v ∈ S
 
 private lemma forall_fin_transfer (e : α ↪ₑ[fullOn α] M) {k : ℕ}

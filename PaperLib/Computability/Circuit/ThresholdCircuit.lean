@@ -76,48 +76,64 @@ instance instNontrivial : Nontrivial (ThresholdGate α k) :=
 
 /-- Input wire list of a threshold gate. -/
 def wires : ThresholdGate α k → List (Wire α k) | .compl w => [w] | .atLeast _ ws => ws
+
 /-- Definitional unfolding of `ThresholdGate.wires`. -/
 lemma wires_def (g : ThresholdGate α k) :
     g.wires = match g with | .compl w => [w] | .atLeast _ ws => ws := by cases g <;> rfl
+
 /-- Input fan-in (arity) of a threshold gate. -/
 def arity : ThresholdGate α k → ℕ | .compl _ => 1 | .atLeast _ ws => ws.length
+
 /-- Definitional unfolding of `ThresholdGate.arity`. -/
 lemma arity_def (g : ThresholdGate α k) :
     g.arity = match g with | .compl _ => 1 | .atLeast _ ws => ws.length := by cases g <;> rfl
+
 /-- Complement gates have arity $1$. -/
 @[simp, grind =] lemma arity_compl (w : Wire α k) : (ThresholdGate.compl w).arity = 1 := by rfl
+
 /-- Threshold gates have arity `ws.length`. -/
 @[simp, grind =] lemma arity_atLeast (θ : ℕ) (ws : List (Wire α k)) :
     (ThresholdGate.atLeast θ ws).arity = ws.length := by rfl
+
 /-- Unbounded-fan-in conjunction gate $\bigwedge_{w \in ws} w$ encoded with threshold
 `ws.length`. -/
 def conj (ws : List (Wire α k)) : ThresholdGate α k := .atLeast ws.length ws
+
 /-- Definitional unfolding of `ThresholdGate.conj`. -/
 lemma conj_def (ws : List (Wire α k)) :
     (conj ws : ThresholdGate α k) = .atLeast ws.length ws := by rfl
+
 /-- Conjunction gates have arity `ws.length`. -/
 @[simp, grind =] lemma arity_conj (ws : List (Wire α k)) : (conj ws).arity = ws.length := by rfl
+
 /-- Unbounded-fan-in disjunction gate $\bigvee_{w \in ws} w$ encoded as threshold $1$. -/
 def disj (ws : List (Wire α k)) : ThresholdGate α k := .atLeast 1 ws
+
 /-- Definitional unfolding of `ThresholdGate.disj`. -/
 lemma disj_def (ws : List (Wire α k)) : (disj ws : ThresholdGate α k) = .atLeast 1 ws := by rfl
+
 /-- Disjunction gates have arity `ws.length`. -/
 @[simp, grind =] lemma arity_disj (ws : List (Wire α k)) : (disj ws).arity = ws.length := by rfl
+
 /-- Strict majority gate over `ws`, testing `ws.length / 2 + 1 ≤ count`. -/
 def maj (ws : List (Wire α k)) : ThresholdGate α k := .atLeast (ws.length / 2 + 1) ws
+
 /-- Definitional unfolding of `ThresholdGate.maj`. -/
 lemma maj_def (ws : List (Wire α k)) :
     (maj ws : ThresholdGate α k) = .atLeast (ws.length / 2 + 1) ws := by rfl
+
 /-- Majority gates have arity `ws.length`. -/
 @[simp, grind =] lemma arity_maj (ws : List (Wire α k)) : (maj ws).arity = ws.length := by rfl
 
 /-- Embeds a stage-$k$ threshold gate into stage $m$ when $k \le m$. -/
 def castLE (h : k ≤ m) : ThresholdGate α k → ThresholdGate α m
   | .compl w => .compl (w.castLE h) | .atLeast θ ws => .atLeast θ (ws.map (Wire.castLE h))
+
 /-- Definitional unfolding of `ThresholdGate.castLE`. -/
 lemma castLE_def (h : k ≤ m) (g : ThresholdGate α k) : g.castLE h = match g with
     | .compl w => .compl (w.castLE h)
     | .atLeast θ ws => .atLeast θ (ws.map (Wire.castLE h)) := by cases g <;> rfl
+
 /-- `ThresholdGate.castLE` along `le_rfl` is the identity. -/
 @[simp, grind =] lemma castLE_rfl (g : ThresholdGate α k) : g.castLE le_rfl = g := by
   have hid : (Wire.castLE le_rfl : Wire α k → Wire α k) = id := funext Wire.castLE_rfl
@@ -126,10 +142,12 @@ lemma castLE_def (h : k ≤ m) (g : ThresholdGate α k) : g.castLE h = match g w
 /-- Relabels input variables along $f : \alpha \to \beta$ in a threshold gate. -/
 def mapInput (f : α → β) : ThresholdGate α k → ThresholdGate β k
   | .compl w => .compl (w.mapInput f) | .atLeast θ ws => .atLeast θ (ws.map (Wire.mapInput f))
+
 /-- Definitional unfolding of `ThresholdGate.mapInput`. -/
 lemma mapInput_def (f : α → β) (g : ThresholdGate α k) : g.mapInput f = match g with
     | .compl w => .compl (w.mapInput f)
     | .atLeast θ ws => .atLeast θ (ws.map (Wire.mapInput f)) := by cases g <;> rfl
+
 /-- `ThresholdGate.mapInput` along `id` is the identity. -/
 @[simp, grind =] lemma mapInput_id (g : ThresholdGate α k) : g.mapInput id = g := by
   have hid : (Wire.mapInput id : Wire α k → Wire α k) = id := funext Wire.mapInput_id
@@ -139,18 +157,22 @@ lemma mapInput_def (f : α → β) (g : ThresholdGate α k) : g.mapInput f = mat
 def evalVal (v : α → Bool) (prev : Fin k → Bool) : ThresholdGate α k → Bool
   | .compl w => !(w.evalVal v prev)
   | .atLeast θ ws => decide (θ ≤ ws.countP (fun w ↦ w.evalVal v prev))
+
 /-- Definitional unfolding of `ThresholdGate.evalVal`. -/
 lemma evalVal_def (v : α → Bool) (prev : Fin k → Bool) (g : ThresholdGate α k) :
     g.evalVal v prev = match g with
     | .compl w => !(w.evalVal v prev)
     | .atLeast θ ws => decide (θ ≤ ws.countP (fun w ↦ w.evalVal v prev)) := by cases g <;> rfl
+
 /-- Evaluating `compl` negates the operand wire value. -/
 @[simp, grind =] lemma evalVal_compl (v : α → Bool) (prev : Fin k → Bool) (w : Wire α k) :
     (ThresholdGate.compl w).evalVal v prev = !(w.evalVal v prev) := by rfl
+
 /-- Evaluating `atLeast θ ws` tests whether at least $\theta$ wires evaluate to `true`. -/
 @[simp, grind =] lemma evalVal_atLeast (v : α → Bool) (prev : Fin k → Bool) (θ : ℕ)
     (ws : List (Wire α k)) : (ThresholdGate.atLeast θ ws).evalVal v prev =
       decide (θ ≤ ws.countP (fun w ↦ w.evalVal v prev)) := by rfl
+
 /-- Evaluating `conj` takes the Boolean conjunction across `ws`. -/
 @[simp, grind =] lemma evalVal_conj (v : α → Bool) (prev : Fin k → Bool) (ws : List (Wire α k)) :
     (conj ws).evalVal v prev = ws.all (fun w ↦ w.evalVal v prev) := by
@@ -158,21 +180,25 @@ lemma evalVal_def (v : α → Bool) (prev : Fin k → Bool) (g : ThresholdGate �
     ⟨fun h ↦ List.all_eq_true.mpr (List.countP_eq_length.mp
        (Nat.le_antisymm List.countP_le_length (decide_eq_true_eq.mp h))),
      fun h ↦ decide_eq_true_eq.mpr (List.countP_eq_length.mpr (List.all_eq_true.mp h)).ge⟩
+
 /-- Evaluating `disj` takes the Boolean disjunction across `ws`. -/
 @[simp, grind =] lemma evalVal_disj (v : α → Bool) (prev : Fin k → Bool) (ws : List (Wire α k)) :
     (disj ws).evalVal v prev = ws.any (fun w ↦ w.evalVal v prev) := by
   rw [disj_def, evalVal_atLeast]; exact Bool.eq_iff_iff.mpr
     ⟨fun h ↦ List.any_eq_true.mpr (List.countP_pos_iff.mp (decide_eq_true_eq.mp h)),
      fun h ↦ decide_eq_true_eq.mpr (List.countP_pos_iff.mpr (List.any_eq_true.mp h))⟩
+
 /-- Evaluating `maj ws` tests strict majority `ws.length / 2 + 1 ≤ count`. -/
 @[simp, grind =] lemma evalVal_maj (v : α → Bool) (prev : Fin k → Bool) (ws : List (Wire α k)) :
     (maj ws).evalVal v prev =
       decide (ws.length / 2 + 1 ≤ ws.countP (fun w ↦ w.evalVal v prev)) := by rfl
+
 /-- Evaluating a stage-cast gate pulls back `prev` along `Fin.castLE h`. -/
 @[simp, grind =] lemma evalVal_castLE (h : k ≤ m) (v : α → Bool) (prev : Fin m → Bool)
     (g : ThresholdGate α k) :
     (g.castLE h).evalVal v prev = g.evalVal v (fun j ↦ prev (j.castLE h)) := by
   cases g <;> simp [castLE_def, List.countP_map, Function.comp_def]
+
 /-- Evaluating a relabeled gate at $v$ equals evaluating at $v \circ f$. -/
 @[simp, grind =] lemma evalVal_mapInput (f : α → β) (v : β → Bool) (prev : Fin k → Bool)
     (g : ThresholdGate α k) : (g.mapInput f).evalVal v prev = g.evalVal (v ∘ f) prev := by
@@ -183,30 +209,38 @@ lemma evalVal_def (v : α → Bool) (prev : Fin k → Bool) (g : ThresholdGate �
 def depthVal (prev : Fin k → ℕ) : ThresholdGate α k → ℕ
   | .compl w => w.depthVal prev + 1
   | .atLeast _ ws => (ws.map (Wire.depthVal prev)).foldr max 0 + 1
+
 /-- Definitional unfolding of `ThresholdGate.depthVal`. -/
 lemma depthVal_def (prev : Fin k → ℕ) (g : ThresholdGate α k) : g.depthVal prev = match g with
     | .compl w => w.depthVal prev + 1
     | .atLeast _ ws => (ws.map (Wire.depthVal prev)).foldr max 0 + 1 := by cases g <;> rfl
+
 /-- Depth of `compl` is one plus its operand wire depth. -/
 @[simp, grind =] lemma depthVal_compl (prev : Fin k → ℕ) (w : Wire α k) :
     (ThresholdGate.compl w).depthVal prev = w.depthVal prev + 1 := by rfl
+
 /-- Depth of `atLeast` is one plus the maximum wire depth. -/
 @[simp, grind =] lemma depthVal_atLeast (prev : Fin k → ℕ) (θ : ℕ) (ws : List (Wire α k)) :
     (ThresholdGate.atLeast θ ws).depthVal prev =
       (ws.map (Wire.depthVal prev)).foldr max 0 + 1 := by rfl
+
 /-- Depth of `conj` is one plus the maximum wire depth. -/
 @[simp, grind =] lemma depthVal_conj (prev : Fin k → ℕ) (ws : List (Wire α k)) :
     (conj ws).depthVal prev = (ws.map (Wire.depthVal prev)).foldr max 0 + 1 := by rfl
+
 /-- Depth of `disj` is one plus the maximum wire depth. -/
 @[simp, grind =] lemma depthVal_disj (prev : Fin k → ℕ) (ws : List (Wire α k)) :
     (disj ws).depthVal prev = (ws.map (Wire.depthVal prev)).foldr max 0 + 1 := by rfl
+
 /-- Uniform expression for `ThresholdGate.depthVal` via `ThresholdGate.wires`. -/
 lemma depthVal_eq_foldr (prev : Fin k → ℕ) (g : ThresholdGate α k) :
     g.depthVal prev = (g.wires.map (Wire.depthVal prev)).foldr max 0 + 1 := by
   cases g <;> simp [wires_def]
+
 /-- Every threshold gate contributes at least $1$ to combinational depth. -/
 lemma one_le_depthVal (prev : Fin k → ℕ) (g : ThresholdGate α k) : 1 ≤ g.depthVal prev := by
   cases g <;> simp
+
 /-- Relabeling input variables leaves `ThresholdGate.depthVal` unchanged. -/
 @[simp, grind =] lemma depthVal_mapInput (f : α → β) (prev : Fin k → ℕ) (g : ThresholdGate α k) :
     (g.mapInput f).depthVal prev = g.depthVal prev := by
@@ -240,6 +274,7 @@ instance instNontrivial : Nontrivial (ThresholdCircuit α) :=
 def gateVal (C : ThresholdCircuit α) (v : α → Bool) (k : Fin C.size) : Bool :=
   (C.gates k).evalVal v (fun j : Fin k.val ↦ C.gateVal v ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 /-- Explicit unfolding equation for `ThresholdCircuit.gateVal`. -/
 lemma gateVal_eq (C : ThresholdCircuit α) (v : α → Bool) (k : Fin C.size) :
     C.gateVal v k = (C.gates k).evalVal v
@@ -260,37 +295,48 @@ lemma gateVal_congr_prefix {C₁ C₂ : ThresholdCircuit α} {m : ℕ} (hm₁ : 
 def wireVal (C : ThresholdCircuit α) (v : α → Bool) {k : ℕ} (hk : k ≤ C.size)
     (w : Wire α k) : Bool :=
   w.evalVal v (fun j : Fin k ↦ C.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩)
+
 /-- Definitional unfolding of `ThresholdCircuit.wireVal`. -/
 lemma wireVal_def (C : ThresholdCircuit α) (v : α → Bool) {k : ℕ} (hk : k ≤ C.size)
     (w : Wire α k) : C.wireVal v hk w =
       w.evalVal v (fun j : Fin k ↦ C.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := by rfl
+
 /-- Constant wire `.const b` evaluates to `b`. -/
 @[simp, grind =] lemma wireVal_const_bool (C : ThresholdCircuit α) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (b : Bool) : C.wireVal v hk (.const b) = b := by cases b <;> rfl
+
 /-- Input wire `.input x` evaluates to `v x`. -/
 @[simp, grind =] lemma wireVal_input (C : ThresholdCircuit α) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (x : α) : C.wireVal v hk (.input x) = v x := by rfl
+
 /-- Internal gate wire `.gate j` evaluates to `C.gateVal`. -/
 @[simp, grind =] lemma wireVal_gate (C : ThresholdCircuit α) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (j : Fin k) :
     C.wireVal v hk (.gate j) = C.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := by rfl
+
 /-- Stage inclusion `Wire.castLE` preserves threshold circuit wire evaluation. -/
 @[simp, grind =] lemma wireVal_castLE (C : ThresholdCircuit α) (v : α → Bool) {k m : ℕ}
     (hkm : k ≤ m) (hm : m ≤ C.size) (w : Wire α k) :
     C.wireVal v hm (w.castLE hkm) = C.wireVal v (le_trans hkm hm) w := by simp [wireVal_def]
+
 /-- Boolean output value computed by threshold circuit $C$ on $v$. -/
 def eval (C : ThresholdCircuit α) (v : α → Bool) : Bool := C.wireVal v le_rfl C.output
+
 /-- Definitional unfolding of `ThresholdCircuit.eval`. -/
 lemma eval_def (C : ThresholdCircuit α) (v : α → Bool) :
     C.eval v = C.wireVal v le_rfl C.output := by rfl
+
 /-- A threshold circuit $C$ computes $f$ if `C.eval v = f v` for all $v$. -/
 def Computes (C : ThresholdCircuit α) (f : (α → Bool) → Bool) : Prop := ∀ v, C.eval v = f v
+
 /-- Definitional unfolding of `ThresholdCircuit.Computes`. -/
 lemma computes_def (C : ThresholdCircuit α) (f : (α → Bool) → Bool) :
     C.Computes f = ∀ v, C.eval v = f v := by rfl
+
 /-- Equivalence unfolding `ThresholdCircuit.Computes`. -/
 @[simp, grind =] lemma computes_iff {C : ThresholdCircuit α} {f : (α → Bool) → Bool} :
     C.Computes f ↔ ∀ v, C.eval v = f v := Iff.rfl
+
 /-- Positive and negative non-vacuity witness for `ThresholdCircuit.Computes`. -/
 lemma exists_computes_and_not_computes : ∃ (C₁ C₂ : ThresholdCircuit α),
     C₁.Computes (fun _ ↦ true) ∧ ¬ C₂.Computes (fun _ ↦ true) :=
@@ -301,6 +347,7 @@ lemma exists_computes_and_not_computes : ∃ (C₁ C₂ : ThresholdCircuit α),
 def gateDepth (C : ThresholdCircuit α) (k : Fin C.size) : ℕ :=
   (C.gates k).depthVal (fun j : Fin k.val ↦ C.gateDepth ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 /-- Explicit unfolding equation for `ThresholdCircuit.gateDepth`. -/
 lemma gateDepth_eq (C : ThresholdCircuit α) (k : Fin C.size) :
     C.gateDepth k = (C.gates k).depthVal
@@ -320,28 +367,36 @@ lemma gateDepth_congr_prefix {C₁ C₂ : ThresholdCircuit α} {m : ℕ} (hm₁ 
 /-- Combinational depth of a stage-$k$ wire $w$ in $C$. -/
 def wireDepth (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) : ℕ :=
   w.depthVal (fun j : Fin k ↦ C.gateDepth ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩)
+
 /-- Definitional unfolding of `ThresholdCircuit.wireDepth`. -/
 lemma wireDepth_def (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) :
     C.wireDepth hk w =
       w.depthVal (fun j : Fin k ↦ C.gateDepth ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := by rfl
+
 /-- Constant wires have combinational depth $0$. -/
 @[simp, grind =] lemma wireDepth_const (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size)
     (b : Bool) : C.wireDepth hk (.const b) = 0 := by rfl
+
 /-- Input wires have combinational depth $0$. -/
 @[simp, grind =] lemma wireDepth_input (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size)
     (x : α) : C.wireDepth hk (.input x) = 0 := by rfl
+
 /-- Internal gate wire `.gate j` has depth `C.gateDepth`. -/
 @[simp, grind =] lemma wireDepth_gate (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size)
     (j : Fin k) :
     C.wireDepth hk (.gate j) = C.gateDepth ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := by rfl
+
 /-- Stage inclusion `Wire.castLE` preserves wire depth. -/
 @[simp, grind =] lemma wireDepth_castLE (C : ThresholdCircuit α) {k m : ℕ} (hkm : k ≤ m)
     (hm : m ≤ C.size) (w : Wire α k) :
     C.wireDepth hm (w.castLE hkm) = C.wireDepth (le_trans hkm hm) w := by simp [wireDepth_def]
+
 /-- Combinational depth of threshold circuit $C$. -/
 def depth (C : ThresholdCircuit α) : ℕ := C.wireDepth le_rfl C.output
+
 /-- Definitional unfolding of `ThresholdCircuit.depth`. -/
 lemma depth_def (C : ThresholdCircuit α) : C.depth = C.wireDepth le_rfl C.output := by rfl
+
 /-- Every internal gate has combinational depth at least $1$. -/
 lemma one_le_gateDepth (C : ThresholdCircuit α) (k : Fin C.size) : 1 ≤ C.gateDepth k := by
   rw [gateDepth_eq]; exact ThresholdGate.one_le_depthVal _ _
@@ -374,23 +429,30 @@ lemma wireDepth_le (C : ThresholdCircuit α) {k : ℕ} (hk : k ≤ C.size) (w : 
 
 /-- Combinational depth of $C$ never exceeds `C.size`. -/
 lemma depth_le_size (C : ThresholdCircuit α) : C.depth ≤ C.size := C.wireDepth_le le_rfl C.output
+
 /-- Total input wire fan-in across all internal gates of $C$. -/
 def wireCount (C : ThresholdCircuit α) : ℕ := ∑ k : Fin C.size, (C.gates k).arity
+
 /-- Definitional unfolding of `ThresholdCircuit.wireCount`. -/
 lemma wireCount_def (C : ThresholdCircuit α) :
     C.wireCount = ∑ k : Fin C.size, (C.gates k).arity := by rfl
+
 /-- Every internal gate's arity is bounded above by `C.wireCount`. -/
 lemma arity_le_wireCount (C : ThresholdCircuit α) (k : Fin C.size) :
     (C.gates k).arity ≤ C.wireCount :=
   Finset.single_le_sum (f := fun j : Fin C.size ↦ (C.gates j).arity)
     (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k)
+
 /-- Total circuit complexity size `C.size + C.wireCount`. -/
 def totalSize (C : ThresholdCircuit α) : ℕ := C.size + C.wireCount
+
 /-- Definitional unfolding of `ThresholdCircuit.totalSize`. -/
 lemma totalSize_def (C : ThresholdCircuit α) : C.totalSize = C.size + C.wireCount := by rfl
+
 /-- Every internal gate's arity never exceeds `C.totalSize`. -/
 lemma arity_le_totalSize (C : ThresholdCircuit α) (k : Fin C.size) :
     (C.gates k).arity ≤ C.totalSize := le_trans (C.arity_le_wireCount k) (Nat.le_add_left _ _)
+
 /-- Combinational depth never exceeds `C.totalSize`. -/
 lemma depth_le_totalSize (C : ThresholdCircuit α) : C.depth ≤ C.totalSize :=
   le_trans C.depth_le_size (Nat.le_add_right _ _)
@@ -403,16 +465,20 @@ variable {α β : Type*}
 
 /-- Constant threshold circuit of size $0$ and depth $0$ outputting $b$. -/
 def const (b : Bool) : ThresholdCircuit α := ⟨0, fun k ↦ Fin.elim0 k, .const b⟩
+
 /-- `ThresholdCircuit.const b` has gate size $0$. -/
 @[simp, grind =] lemma size_const (b : Bool) :
     (ThresholdCircuit.const b : ThresholdCircuit α).size = 0 := by rfl
+
 /-- `ThresholdCircuit.const b` has total size $0$. -/
 @[simp, grind =] lemma totalSize_const (b : Bool) :
     (ThresholdCircuit.const b : ThresholdCircuit α).totalSize = 0 := by
   simp [totalSize_def, wireCount_def]
+
 /-- `ThresholdCircuit.const b` has depth $0$. -/
 @[simp, grind =] lemma depth_const (b : Bool) :
     (ThresholdCircuit.const b : ThresholdCircuit α).depth = 0 := by rfl
+
 /-- `ThresholdCircuit.const b` evaluates to `b`. -/
 @[simp, grind =] lemma eval_const (b : Bool) (v : α → Bool) :
     (ThresholdCircuit.const b : ThresholdCircuit α).eval v = b := by cases b <;> rfl
@@ -423,12 +489,15 @@ def compl (C : ThresholdCircuit α) : ThresholdCircuit α where
   gates k := if hk : k.val < C.size then C.gates ⟨k.val, hk⟩
     else .compl (C.output.castLE (Nat.not_lt.mp hk))
   output := .gate (Fin.last C.size)
+
 /-- `C.compl` has gate size `C.size + 1`. -/
 @[simp, grind =] lemma size_compl (C : ThresholdCircuit α) : C.compl.size = C.size + 1 := by rfl
+
 private lemma gates_compl_lt (C : ThresholdCircuit α) (k : Fin C.compl.size)
     (hk : k.val < C.size) :
     C.compl.gates k = C.gates ⟨k.val, hk⟩ := by
   simp only [ThresholdCircuit.compl, hk, ↓reduceDIte]
+
 private lemma gates_compl_ge (C : ThresholdCircuit α) (k : Fin C.compl.size)
     (hk : C.size ≤ k.val) :
     C.compl.gates k = .compl (C.output.castLE hk) := by
@@ -465,9 +534,11 @@ private lemma gates_compl_ge (C : ThresholdCircuit α) (k : Fin C.compl.size)
 /-- Relabels input variables along $f : \alpha \to \beta$ throughout a threshold circuit $C$. -/
 def mapInput (f : α → β) (C : ThresholdCircuit α) : ThresholdCircuit β :=
   ⟨C.size, fun k ↦ (C.gates k).mapInput f, C.output.mapInput f⟩
+
 /-- `ThresholdCircuit.mapInput` preserves gate size. -/
 @[simp, grind =] lemma size_mapInput (f : α → β) (C : ThresholdCircuit α) :
     (C.mapInput f).size = C.size := by rfl
+
 /-- `ThresholdCircuit.mapInput` preserves total size. -/
 @[simp, grind =] lemma totalSize_mapInput (f : α → β) (C : ThresholdCircuit α) :
     (C.mapInput f).totalSize = C.totalSize := by
@@ -475,6 +546,7 @@ def mapInput (f : α → β) (C : ThresholdCircuit α) : ThresholdCircuit β :=
   change C.size + (∑ k : Fin C.size, ((C.gates k).mapInput f).arity) = _
   congr 1; exact Finset.sum_congr rfl fun k _ ↦ by
     cases C.gates k <;> simp [ThresholdGate.mapInput_def]
+
 /-- `(C.mapInput f).eval v` equals `C.eval (v ∘ f)`. -/
 @[simp, grind =] lemma eval_mapInput (f : α → β) (C : ThresholdCircuit α) (v : β → Bool) :
     (C.mapInput f).eval v = C.eval (v ∘ f) := by
@@ -485,6 +557,7 @@ def mapInput (f : α → β) (C : ThresholdCircuit α) : ThresholdCircuit β :=
       rw [ThresholdGate.evalVal_mapInput]; congr 1; ext j; exact ih j.val j.isLt _
   rw [eval_def, eval_def, wireVal_def, wireVal_def]; dsimp only [mapInput]
   rw [Wire.evalVal_mapInput]; congr 1; ext j; exact hg j.val j.isLt
+
 /-- `ThresholdCircuit.mapInput` preserves combinational depth. -/
 @[simp, grind =] lemma depth_mapInput (f : α → β) (C : ThresholdCircuit α) :
     (C.mapInput f).depth = C.depth := by
@@ -500,6 +573,7 @@ private def substWire {Psize : ℕ} (subst : β → Wire α Psize) {k : ℕ} :
     Wire β k → Wire α (Psize + k)
   | .const b => .const b | .input b => (subst b).castLE (Nat.le_add_right Psize k)
   | .gate j => .gate ⟨Psize + j.val, by omega⟩
+
 private def substGate {Psize : ℕ} (subst : β → Wire α Psize) {k : ℕ} :
     ThresholdGate β k → ThresholdGate α (Psize + k)
   | .compl w => .compl (substWire subst w)
@@ -568,6 +642,7 @@ def substWires (P : ThresholdCircuit α) (subst : β → Wire α P.size)
     else (substGate subst (C.gates ⟨k.val - P.size, by omega⟩)).castLE
       (Nat.add_sub_of_le (Nat.not_lt.mp hk)).le
   output := substWire subst C.output
+
 /-- `substWires P subst C` has gate size `P.size + C.size`. -/
 @[simp, grind =] lemma size_substWires (P : ThresholdCircuit α) (subst : β → Wire α P.size)
     (C : ThresholdCircuit β) : (substWires P subst C).size = P.size + C.size := by rfl
@@ -668,6 +743,7 @@ private def packAux {α : Type*} : {m : ℕ} → (Fin m → ThresholdCircuit α)
 
 /-- Packs a finite tuple `D : Fin m → ThresholdCircuit α` into a single shared circuit. -/
 def pack {m : ℕ} (D : Fin m → ThresholdCircuit α) : ThresholdCircuit α := (packAux D).circuit
+
 /-- Designated output wire inside `pack D` carrying the output of subcircuit `D i`. -/
 def packWire {m : ℕ} (D : Fin m → ThresholdCircuit α) (i : Fin m) :
     Wire α (pack D).size := (packAux D).wires i
@@ -700,13 +776,16 @@ private lemma packAux_spec {m : ℕ} (D : Fin m → ThresholdCircuit α) :
 /-- Gate count of `pack D` equals the sum of subcircuit gate counts. -/
 @[simp, grind =] lemma size_pack {m : ℕ} (D : Fin m → ThresholdCircuit α) :
     (pack D).size = ∑ i : Fin m, (D i).size := (packAux_spec D).1
+
 /-- Total size of `pack D` equals the sum of subcircuit total sizes. -/
 @[simp, grind =] lemma totalSize_pack {m : ℕ} (D : Fin m → ThresholdCircuit α) :
     (pack D).totalSize = ∑ i : Fin m, (D i).totalSize := (packAux_spec D).2.1
+
 /-- Output wire `packWire D i` evaluates inside `pack D` to `(D i).eval v`. -/
 @[simp, grind =] lemma wireVal_packWire {m : ℕ} (D : Fin m → ThresholdCircuit α) (i : Fin m)
     (v : α → Bool) : (pack D).wireVal v le_rfl (packWire D i) = (D i).eval v :=
   (packAux_spec D).2.2.1 i v
+
 /-- Output wire `packWire D i` has combinational depth at most `(D i).depth`. -/
 lemma wireDepth_packWire_le {m : ℕ} (D : Fin m → ThresholdCircuit α) (i : Fin m) :
     (pack D).wireDepth le_rfl (packWire D i) ≤ (D i).depth := (packAux_spec D).2.2.2 i
@@ -714,21 +793,25 @@ lemma wireDepth_packWire_le {m : ℕ} (D : Fin m → ThresholdCircuit α) (i : F
 /-- Composes outer `C : ThresholdCircuit (Fin m)` with inner `D : Fin m → ThresholdCircuit α`. -/
 def composeFin {m : ℕ} (C : ThresholdCircuit (Fin m)) (D : Fin m → ThresholdCircuit α) :
     ThresholdCircuit α := substWires (pack D) (packWire D) C
+
 /-- Gate size of `composeFin C D` equals `(∑ i, (D i).size) + C.size`. -/
 @[simp, grind =] lemma size_composeFin {m : ℕ} (C : ThresholdCircuit (Fin m))
     (D : Fin m → ThresholdCircuit α) :
     (composeFin C D).size = (∑ i : Fin m, (D i).size) + C.size := by
   simp only [composeFin, size_substWires, size_pack]
+
 /-- Total size of `composeFin C D` equals `(∑ i, (D i).totalSize) + C.totalSize`. -/
 @[simp, grind =] lemma totalSize_composeFin {m : ℕ} (C : ThresholdCircuit (Fin m))
     (D : Fin m → ThresholdCircuit α) :
     (composeFin C D).totalSize = (∑ i : Fin m, (D i).totalSize) + C.totalSize := by
   simp only [composeFin, totalSize_substWires, totalSize_pack]
+
 /-- Evaluation of `composeFin C D` equals `C.eval (fun i ↦ (D i).eval v)`. -/
 @[simp, grind =] lemma eval_composeFin {m : ℕ} (C : ThresholdCircuit (Fin m))
     (D : Fin m → ThresholdCircuit α) (v : α → Bool) :
     (composeFin C D).eval v = C.eval (fun i ↦ (D i).eval v) := by
   simp only [composeFin, eval_substWires, wireVal_packWire]
+
 /-- Combinational depth of `composeFin C D` is at most `C.depth + max_i (D i).depth`. -/
 lemma depth_composeFin_le {m : ℕ} (C : ThresholdCircuit (Fin m))
     (D : Fin m → ThresholdCircuit α) :
@@ -747,13 +830,16 @@ namespace Gate
 /-- Embeds a fan-in-2 De Morgan gate `Gate α k` into `ThresholdGate α k`. -/
 def toThresholdGate {α : Type*} {k : ℕ} : Gate α k → ThresholdGate α k
   | .compl w => .compl w | .inf w₁ w₂ => .conj [w₁, w₂] | .sup w₁ w₂ => .disj [w₁, w₂]
+
 /-- Every embedded De Morgan gate has threshold arity at most $2$. -/
 lemma arity_toThresholdGate_le {α : Type*} {k : ℕ} (g : Gate α k) :
     g.toThresholdGate.arity ≤ 2 := by cases g <;> simp [toThresholdGate]
+
 /-- Boolean evaluation is preserved by `Gate.toThresholdGate`. -/
 @[simp, grind =] lemma evalVal_toThresholdGate {α : Type*} {k : ℕ} (g : Gate α k)
     (v : α → Bool) (prev : Fin k → Bool) :
     g.toThresholdGate.evalVal v prev = g.evalVal v prev := by cases g <;> simp [toThresholdGate]
+
 /-- Combinational depth is preserved identically by `Gate.toThresholdGate`. -/
 @[simp, grind =] lemma depthVal_toThresholdGate {α : Type*} {k : ℕ} (g : Gate α k)
     (prev : Fin k → ℕ) : g.toThresholdGate.depthVal prev = g.depthVal prev := by
@@ -768,9 +854,11 @@ variable {α : Type*}
 /-- Embeds a straight-line De Morgan circuit into `ThresholdCircuit α`. -/
 def toThresholdCircuit (C : Circuit α) : ThresholdCircuit α :=
   ⟨C.size, fun k ↦ (C.gates k).toThresholdGate, C.output⟩
+
 /-- `Circuit.toThresholdCircuit` preserves gate count. -/
 @[simp, grind =] lemma size_toThresholdCircuit (C : Circuit α) :
     C.toThresholdCircuit.size = C.size := by rfl
+
 /-- `Circuit.toThresholdCircuit` has total size at most `3 * C.size`. -/
 lemma totalSize_toThresholdCircuit_le (C : Circuit α) :
     C.toThresholdCircuit.totalSize ≤ 3 * C.size := by
@@ -809,18 +897,22 @@ namespace Formula
 /-- Compiles a De Morgan formula `φ : Formula α` into an equivalent `ThresholdCircuit α`. -/
 def toThresholdCircuit {α : Type*} (φ : Formula α) : ThresholdCircuit α :=
   φ.toCircuit.toThresholdCircuit
+
 /-- `Formula.toThresholdCircuit` preserves Boolean evaluation. -/
 @[simp, grind =] lemma eval_toThresholdCircuit {α : Type*} (φ : Formula α) (v : α → Bool) :
     φ.toThresholdCircuit.eval v = φ.eval v := by
   rw [toThresholdCircuit, Circuit.eval_toThresholdCircuit, eval_toCircuit]
+
 /-- `Formula.toThresholdCircuit` preserves depth identically. -/
 @[simp, grind =] lemma depth_toThresholdCircuit {α : Type*} (φ : Formula α) :
     φ.toThresholdCircuit.depth = φ.depth := by
   rw [toThresholdCircuit, Circuit.depth_toThresholdCircuit, depth_toCircuit]
+
 /-- `Formula.toThresholdCircuit` has gate size equal to `φ.gateSize`. -/
 @[simp, grind =] lemma size_toThresholdCircuit {α : Type*} (φ : Formula α) :
     φ.toThresholdCircuit.size = φ.gateSize := by
   rw [toThresholdCircuit, Circuit.size_toThresholdCircuit, size_toCircuit]
+
 /-- `Formula.toThresholdCircuit` has total size at most `3 * φ.gateSize`. -/
 lemma totalSize_toThresholdCircuit_le {α : Type*} (φ : Formula α) :
     φ.toThresholdCircuit.totalSize ≤ 3 * φ.gateSize := by
@@ -889,16 +981,19 @@ def lookupTableCircuit (k : ℕ) (f : (Fin k → Bool) → Bool) : ThresholdCirc
 
 private lemma lookupTableCircuit_size (k : ℕ) (f : (Fin k → Bool) → Bool) :
     (lookupTableCircuit k f).size = k + (lookupAccepts k f).length + 1 := rfl
+
 private lemma lookupTableCircuit_gate_lt (k : ℕ) (f : (Fin k → Bool) → Bool)
     (i : ℕ) (hi : i < k) : (lookupTableCircuit k f).gates ⟨i, by
       rw [lookupTableCircuit_size]; omega⟩ = .compl (.input ⟨i, hi⟩) := by
   simp [lookupTableCircuit, hi]
+
 private lemma lookupTableCircuit_gate_mid (k : ℕ) (f : (Fin k → Bool) → Bool)
     (j : ℕ) (hj : j < (lookupAccepts k f).length) :
     (lookupTableCircuit k f).gates ⟨k + j, by rw [lookupTableCircuit_size]; omega⟩ =
       .conj (lookupTermWires k (lookupAccepts k f)[j] (k + j) (Nat.le_add_right k j)) := by
   simp only [lookupTableCircuit, show ¬ k + j < k by omega, ↓reduceDIte,
     show k + j < k + (lookupAccepts k f).length by omega, Nat.add_sub_cancel_left]
+
 private lemma lookupTableCircuit_gate_last (k : ℕ) (f : (Fin k → Bool) → Bool) :
     (lookupTableCircuit k f).gates
         ⟨k + (lookupAccepts k f).length, by rw [lookupTableCircuit_size]; omega⟩ =
@@ -1060,10 +1155,12 @@ open BooleanCircuit
 def InTC0 (L : (n : ℕ) → (Fin n → Bool) → Bool) : Prop :=
   ∃ (d c : ℕ) (C : ∀ n, ThresholdCircuit (Fin n)), (∀ n, (C n).depth ≤ d) ∧
     (∀ n, (C n).totalSize ≤ (n + 2) ^ c) ∧ (∀ n x, (C n).eval x = L n x)
+
 /-- Definitional unfolding of `Computability.InTC0`. -/
 lemma inTC0_def (L : (n : ℕ) → (Fin n → Bool) → Bool) : InTC0 L =
     ∃ (d c : ℕ) (C : ∀ n, ThresholdCircuit (Fin n)), (∀ n, (C n).depth ≤ d) ∧
       (∀ n, (C n).totalSize ≤ (n + 2) ^ c) ∧ (∀ n x, (C n).eval x = L n x) := by rfl
+
 /-- Equivalence unfolding `Computability.InTC0`. -/
 @[simp, grind =] lemma inTC0_iff {L : (n : ℕ) → (Fin n → Bool) → Bool} : InTC0 L ↔
     ∃ (d c : ℕ) (C : ∀ n, ThresholdCircuit (Fin n)), (∀ n, (C n).depth ≤ d) ∧
@@ -1071,15 +1168,20 @@ lemma inTC0_def (L : (n : ℕ) → (Fin n → Bool) → Bool) : InTC0 L =
 
 /-- Open complexity-theoretic conjecture asserting $\mathrm{TC}^0 = \mathrm{NC}^1$. -/
 def TC0EqNC1 : Prop := ∀ L, InTC0 L ↔ BooleanCircuit.InNC1 L
+
 /-- Definitional unfolding of `Computability.TC0EqNC1`. -/
 lemma tc0EqNC1_def : TC0EqNC1 = ∀ L, InTC0 L ↔ BooleanCircuit.InNC1 L := by rfl
+
 /-- Equivalence unfolding `Computability.TC0EqNC1`. -/
 @[simp, grind =] lemma tc0EqNC1_iff :
     TC0EqNC1 ↔ ∀ L, InTC0 L ↔ BooleanCircuit.InNC1 L := Iff.rfl
+
 /-- Open complexity-theoretic conjecture asserting $\mathrm{TC}^0 \ne \mathrm{NC}^1$. -/
 def TC0NeNC1 : Prop := ¬ TC0EqNC1
+
 /-- Definitional unfolding of `Computability.TC0NeNC1`. -/
 lemma tc0NeNC1_def : TC0NeNC1 = ¬ TC0EqNC1 := by rfl
+
 /-- Equivalence unfolding `Computability.TC0NeNC1`. -/
 @[simp, grind =] lemma tc0NeNC1_iff : TC0NeNC1 ↔ ¬ TC0EqNC1 := Iff.rfl
 

@@ -80,34 +80,45 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x ≤ g x)) := (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x < g x)) := (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) (hg :
     ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x = g x)) := (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ (f x).getD (g x) false) := (hf.prodMk hg).comp computableInPolyTime_list_getD
@@ -819,17 +830,22 @@ private lemma threeSATToNBC_sound (Φ : ThreeSATInstance)
     simpa [clauseLit3Var_of_lt hj, clauseLit3Pol_of_lt hj] using hp2.symm.trans h2
 
 private def signInt (b : Bool) : ℤ := if b then 1 else -1
+
 private def t5Col (b : Bool) : ℕ → Bool | 0 | 3 => b | 1 | 2 | 4 | 5 => !b | _ => b
+
 private def wireCol (b : Bool) : ℕ → Bool | 0 | 5 | 6 => b | _ => !b
+
 private def naeCol (A B C : Bool) (r : ℕ) : Bool :=
   let t := (A && B) || (A && C) || (B && C)
   match r with | 2 | 3 | 5 | 6 | 9 | 10 => t | _ => !t
+
 private def clauseCol (b0 b1 b2 : Bool) (r : ℕ) : Bool :=
   let y := !(b0 || b1)
   if r = 0 then b0 else if r = 1 then b1 else if r = 2 then b2
   else if r < 11 then wireCol b0 (r - 3) else if r < 19 then wireCol b1 (r - 11)
   else if r < 27 then wireCol b2 (r - 19) else if r < 34 then t5Col y (r - 27)
   else if r < 46 then naeCol b0 b1 y (r - 34) else naeCol (!y) b2 false (r - 46)
+
 private def nbcColorNat (Φ : ThreeSATInstance) (τ : Fin Φ.numVars → Bool) (u : ℕ) : Bool :=
   let off := 7 + 7 * Φ.numVars
   if h7 : u < 7 then t5Col true u

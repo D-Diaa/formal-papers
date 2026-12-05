@@ -40,6 +40,7 @@ universe u v
 
 /-- Canonical unary atomic test formula $A_k \coloneqq P^1_k(x_0)$. -/
 def unaryAtom (k : ℕ) : CondFormula := .atom 1 k (fun _ ↦ 0)
+
 theorem unaryAtom_def (k : ℕ) : unaryAtom k = .atom 1 k (fun _ ↦ 0) := by rfl
 
 /-- Axiom instances of the Hilbert-style quantified conditional calculus `CQ`, comprising
@@ -81,7 +82,9 @@ inductive CQProves : CondFormula → Prop
 
 /-- The set $\mathrm{Thm}(\mathsf{CQ}) \subseteq \mathcal{L}$ of formulas provable in `CQ`. -/
 def cqLogic : Set CondFormula := {φ | CQProves φ}
+
 theorem cqLogic_def : cqLogic = {φ | CQProves φ} := by rfl
+
 @[simp, grind =] theorem mem_cqLogic_iff (φ : CondFormula) : φ ∈ cqLogic ↔ CQProves φ := by rfl
 
 /-! ### 2. Exact Frame Correspondence and Soundness -/
@@ -96,9 +99,11 @@ private def threeSetInterp (F : SelectionFrame.{u, v}) (S₀ S₁ S₂ : Set F.W
 private lemma truthSet_unaryAtom_zero (F : SelectionFrame.{u, v}) (S₀ S₁ S₂ : Set F.World)
     (g : ℕ → F.Domain) : (unaryAtom 0).truthSet ⟨F, threeSetInterp F S₀ S₁ S₂⟩ g = S₀ := by
   ext v; rw [CondFormula.mem_truthSet_iff, unaryAtom_def, CondFormula.satisfies_atom]; rfl
+
 private lemma truthSet_unaryAtom_one (F : SelectionFrame.{u, v}) (S₀ S₁ S₂ : Set F.World)
     (g : ℕ → F.Domain) : (unaryAtom 1).truthSet ⟨F, threeSetInterp F S₀ S₁ S₂⟩ g = S₁ := by
   ext v; rw [CondFormula.mem_truthSet_iff, unaryAtom_def, CondFormula.satisfies_atom]; rfl
+
 private lemma truthSet_unaryAtom_two (F : SelectionFrame.{u, v}) (S₀ S₁ S₂ : Set F.World)
     (g : ℕ → F.Domain) : (unaryAtom 2).truthSet ⟨F, threeSetInterp F S₀ S₁ S₂⟩ g = S₂ := by
   ext v; rw [CondFormula.mem_truthSet_iff, unaryAtom_def, CondFormula.satisfies_atom]; rfl
@@ -299,20 +304,29 @@ theorem validSet_cqLogic_iff_isWeaklyStalnakerian (F : SelectionFrame.{u, v}) :
 /-! ### 3. Primitive-Recursive Proof Checking and Recursive Enumerability -/
 
 private def negSub (c : ℕ) : ℕ := c.unpair.2
+
 private def binLeft (c : ℕ) : ℕ := c.unpair.2.unpair.1
+
 private def binRight (c : ℕ) : ℕ := c.unpair.2.unpair.2
+
 private lemma primrec_negSub : Primrec negSub := Primrec.snd.comp Primrec.unpair
+
 private lemma primrec_binLeft : Primrec binLeft :=
   Primrec.fst.comp (Primrec.unpair.comp primrec_negSub)
+
 private lemma primrec_binRight : Primrec binRight :=
   Primrec.snd.comp (Primrec.unpair.comp primrec_negSub)
+
 private lemma isCondCode_encode (φ : CondFormula) : isCondCode (encodeCondFormula φ) = true :=
   (isCondCode_iff _).2 ⟨φ, rfl⟩
 
 private def bExists (bound : ℕ) (p : ℕ → Bool) : Bool := (List.range bound).any p
+
 private def bForall (bound : ℕ) (p : ℕ → Bool) : Bool := (List.range bound).all p
+
 private lemma bExists_iff {b : ℕ} {p : ℕ → Bool} : bExists b p = true ↔ ∃ k < b, p k = true := by
   simp [bExists, List.any_eq_true, List.mem_range]
+
 private lemma bForall_iff {b : ℕ} {p : ℕ → Bool} : bForall b p = true ↔ ∀ k < b, p k = true := by
   simp [bForall, List.all_eq_true, List.mem_range]
 
@@ -536,10 +550,12 @@ theorem primrec_isCQProofCode : Primrec isCQProofCode := by
 private lemma getD_append_left {l₁ l₂ : List ℕ} {k : ℕ} (hk : k < l₁.length) :
     (l₁ ++ l₂).getD k 0 = l₁.getD k 0 := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left hk]
+
 private lemma getD_append_right {l₁ l₂ : List ℕ} {s : ℕ} :
     (l₁ ++ l₂).getD (l₁.length + s) 0 = l₂.getD s 0 := by
   simp only [List.getD_eq_getElem?_getD,
     List.getElem?_append_right (Nat.le_add_right l₁.length s), Nat.add_sub_cancel_left]
+
 private lemma getD_snoc_last (l : List ℕ) (c : ℕ) : (l ++ [c]).getD l.length 0 = c := by
   have h := getD_append_right (l₁ := l) (l₂ := [c]) (s := 0); rwa [Nat.add_zero] at h
 
@@ -748,6 +764,7 @@ theorem isFrameIncomplete_cqLogic_of_not_rePred
 
 theorem cqProves_imp_self (φ : CondFormula) : CQProves (φ.imp φ) :=
   .mp (.ax (.id φ)) (.ax (.mpCond φ φ))
+
 theorem cqProves_top : CQProves .top := CondFormula.top_def ▸ cqProves_imp_self _
 
 theorem not_cqProves_bot : ¬ CQProves .bot := fun hbot ↦ by

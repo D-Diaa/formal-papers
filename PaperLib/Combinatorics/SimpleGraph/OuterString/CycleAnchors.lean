@@ -108,9 +108,12 @@ private lemma reflectX_inter_nonempty {V : Type*}
 
 /-- Zero-based even vertex index `2 * i` in `Fin (2 * m)`. -/
 @[expose] def evenCycleVert (m : ℕ) (i : Fin m) : Fin (2 * m) := ⟨2 * i.1, by omega⟩
+
 lemma evenCycleVert_def (m : ℕ) (i : Fin m) : evenCycleVert m i = ⟨2 * i.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma val_evenCycleVert (m : ℕ) (i : Fin m) :
     (evenCycleVert m i).1 = 2 * i.1 := rfl
+
 lemma evenCycleVert_injective (m : ℕ) : Function.Injective (evenCycleVert m) :=
   fun _ _ h ↦ Fin.ext (by have := congrArg Fin.val h; simp at this; omega)
 
@@ -118,10 +121,12 @@ private lemma cycleGraph_adj_succ {n : ℕ} (hn : 2 ≤ n) {x : ℕ} (hx : x + 1
     (cycleGraph n).Adj ⟨x, by omega⟩ ⟨x + 1, hx⟩ := by
   rw [cycleGraph_adj']; right; change (n - x + (x + 1)) % n = 1
   rw [show n - x + (x + 1) = n + 1 by omega, Nat.add_mod_left]; exact Nat.mod_eq_of_lt (by omega)
+
 private lemma cycleGraph_adj_last_zero {n : ℕ} (hn : 2 ≤ n) :
     (cycleGraph n).Adj ⟨n - 1, by omega⟩ ⟨0, by omega⟩ := by
   rw [cycleGraph_adj']; right; change (n - (n - 1) + 0) % n = 1
   rw [show n - (n - 1) + 0 = 1 by omega]; exact Nat.mod_eq_of_lt (by omega)
+
 private lemma cycleGraph_not_adj_of_val {n : ℕ} {x y : Fin n}
     (h1 : x.1 + 1 ≠ y.1) (h2 : y.1 + 1 ≠ x.1)
     (h3 : ¬ (x.1 = 0 ∧ y.1 + 1 = n)) (h4 : ¬ (y.1 = 0 ∧ x.1 + 1 = n)) :
@@ -142,6 +147,7 @@ private def forwardWalk (n : ℕ) (hn : 2 ≤ n) (a : ℕ) :
   | 0, _ => Walk.nil
   | d + 1, hd => (forwardWalk n hn a d (by omega)).append
       (Walk.cons (cycleGraph_adj_succ hn (x := a + d) hd) Walk.nil)
+
 private lemma mem_support_forwardWalk {n : ℕ} (hn : 2 ≤ n) (a d : ℕ) (hd : a + d < n)
     {v : Fin n} (hv : v ∈ (forwardWalk n hn a d hd).support) : a ≤ v.1 ∧ v.1 ≤ a + d := by
   induction d with
@@ -158,6 +164,7 @@ private def wrapWalk (n : ℕ) (hn : 2 ≤ n) (a : ℕ) (ha : a < n) :
     (cycleGraph n).Walk ⟨a, ha⟩ ⟨0, by omega⟩ :=
   ((forwardWalk n hn a (n - 1 - a) (by omega)).copy rfl (Fin.ext (by dsimp; omega))).append
     (Walk.cons (cycleGraph_adj_last_zero hn) Walk.nil)
+
 private lemma mem_support_wrapWalk {n : ℕ} (hn : 2 ≤ n) (a : ℕ) (ha : a < n)
     {v : Fin n} (hv : v ∈ (wrapWalk n hn a ha).support) : v.1 = 0 ∨ a ≤ v.1 := by
   simp only [wrapWalk, Walk.support_append, List.mem_append] at hv
@@ -172,6 +179,7 @@ private lemma circle_separates_of_angleDiff_lt_aux {u x y z : Circle}
     (hyz : Circle.angleDiff u y < Circle.angleDiff u z) : Circle.Separates u y x z :=
   Circle.separates_iff.mpr <| Or.inl ⟨Circle.isStrictCyclicTriple_iff_angleDiff_lt.mpr ⟨h0, hxy⟩,
     (Circle.isStrictCyclicTriple_iff_angleDiff_lt.mpr ⟨h0.trans hxy, hyz⟩).rotate⟩
+
 private lemma circle_isStrictCyclicTriple_of_angleDiff_mono {u x y z : Circle}
     (hxy : Circle.angleDiff u x < Circle.angleDiff u y)
     (hyz : Circle.angleDiff u y < Circle.angleDiff u z) : Circle.IsStrictCyclicTriple x y z := by

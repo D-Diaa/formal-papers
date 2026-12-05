@@ -70,7 +70,9 @@ noncomputable def towerTwo : ℕ → ℝ → ℝ
   | 0, x => x | 1, x => x | k + 2, x => (2 : ℝ) ^ towerTwo (k + 1) x
 
 @[simp, grind =] lemma towerTwo_zero (x : ℝ) : towerTwo 0 x = x := rfl
+
 @[simp, grind =] lemma towerTwo_one (x : ℝ) : towerTwo 1 x = x := rfl
+
 @[simp, grind =] lemma towerTwo_two (x : ℝ) : towerTwo 2 x = (2 : ℝ) ^ x := rfl
 
 /-- Step recurrence `towerTwo (k + 1) x = 2 ^ towerTwo k x` for `0 < k`. -/
@@ -173,9 +175,11 @@ private lemma mem_restrictFin_edges_iff (hNN' : N ≤ N') (H : UniformHypergraph
 /-- Two-color **semi-algebraic Ramsey predicate** on `Fin N`. -/
 def IsSemiAlgRamsey (r d D m s n N : ℕ) : Prop :=
   ∀ H : UniformHypergraph r (Fin N), H.IsSemiAlg d D m → s ≤ H.cliqueNum ∨ n ≤ H.indepNum
+
 lemma isSemiAlgRamsey_def (r d D m s n N : ℕ) : IsSemiAlgRamsey r d D m s n N =
     (∀ H : UniformHypergraph r (Fin N), H.IsSemiAlg d D m → s ≤ H.cliqueNum ∨ n ≤ H.indepNum) :=
   rfl
+
 @[simp, grind =] lemma isSemiAlgRamsey_iff : IsSemiAlgRamsey r d D m s n N ↔
     ∀ H : UniformHypergraph r (Fin N), H.IsSemiAlg d D m → s ≤ H.cliqueNum ∨ n ≤ H.indepNum :=
   Iff.rfl
@@ -183,6 +187,7 @@ lemma isSemiAlgRamsey_def (r d D m s n N : ℕ) : IsSemiAlgRamsey r d D m s n N 
 /-- The **semi-algebraic Ramsey number** `R_r^{d,D,m}(s, n)`. -/
 noncomputable def semiAlgRamsey (r d D m s n : ℕ) : ℕ :=
   sInf {N : ℕ | IsSemiAlgRamsey r d D m s n N}
+
 lemma semiAlgRamsey_def (r d D m s n : ℕ) :
     semiAlgRamsey r d D m s n = sInf {N : ℕ | IsSemiAlgRamsey r d D m s n N} := rfl
 
@@ -274,17 +279,21 @@ theorem semiAlgRamsey_self_right (hr : 1 ≤ r) (hrs : r ≤ s) : semiAlgRamsey 
 /-- A family `F : Fin p → UniformHypergraph r V` is a **covering `p`-coloring** of `V`. -/
 def IsCoveringColoring (F : Fin p → UniformHypergraph r V) : Prop :=
   ∀ e : Finset V, #e = r → ∃ c : Fin p, e ∈ (F c).edges
+
 lemma isCoveringColoring_def (F : Fin p → UniformHypergraph r V) :
     IsCoveringColoring F = (∀ e : Finset V, #e = r → ∃ c : Fin p, e ∈ (F c).edges) := rfl
+
 @[simp, grind =] lemma isCoveringColoring_iff {F : Fin p → UniformHypergraph r V} :
     IsCoveringColoring F ↔ ∀ e : Finset V, #e = r → ∃ c : Fin p, e ∈ (F c).edges := Iff.rfl
 
 /-- A covering `p`-coloring whose color classes all satisfy `IsSemiAlg d D m`. -/
 def IsSemiAlgCoveringColoring [Fintype V] (d D m : ℕ) (F : Fin p → UniformHypergraph r V) : Prop :=
   IsCoveringColoring F ∧ ∀ c : Fin p, (F c).IsSemiAlg d D m
+
 lemma isSemiAlgCoveringColoring_def [Fintype V] (d D m : ℕ) (F : Fin p → UniformHypergraph r V) :
     IsSemiAlgCoveringColoring d D m F =
       (IsCoveringColoring F ∧ ∀ c : Fin p, (F c).IsSemiAlg d D m) := rfl
+
 @[simp, grind =] lemma isSemiAlgCoveringColoring_iff [Fintype V] {d D m : ℕ}
     {F : Fin p → UniformHypergraph r V} : IsSemiAlgCoveringColoring d D m F ↔
       IsCoveringColoring F ∧ ∀ c : Fin p, (F c).IsSemiAlg d D m := Iff.rfl
@@ -293,9 +302,11 @@ lemma isSemiAlgCoveringColoring_def [Fintype V] (d D m : ℕ) (F : Fin p → Uni
 def IsSemiAlgCoveringColoringOrder [Fintype V] [LinearOrder V] (d D m : ℕ)
     (F : Fin p → UniformHypergraph r V) : Prop :=
   IsCoveringColoring F ∧ ∀ c : Fin p, (F c).IsSemiAlgOrder d D m
+
 lemma isSemiAlgCoveringColoringOrder_def [Fintype V] [LinearOrder V] (d D m : ℕ)
     (F : Fin p → UniformHypergraph r V) : IsSemiAlgCoveringColoringOrder d D m F =
       (IsCoveringColoring F ∧ ∀ c : Fin p, (F c).IsSemiAlgOrder d D m) := rfl
+
 @[simp, grind =] lemma isSemiAlgCoveringColoringOrder_iff [Fintype V] [LinearOrder V] {d D m : ℕ}
     {F : Fin p → UniformHypergraph r V} : IsSemiAlgCoveringColoringOrder d D m F ↔
       IsCoveringColoring F ∧ ∀ c : Fin p, (F c).IsSemiAlgOrder d D m := Iff.rfl
@@ -303,17 +314,21 @@ lemma isSemiAlgCoveringColoringOrder_def [Fintype V] [LinearOrder V] (d D m : �
 /-- `F` has a **monochromatic `n`-clique** if some color class satisfies `n ≤ (F c).cliqueNum`. -/
 def HasMonoClique (F : Fin p → UniformHypergraph r V) (n : ℕ) : Prop :=
   ∃ c : Fin p, n ≤ (F c).cliqueNum
+
 lemma hasMonoClique_def (F : Fin p → UniformHypergraph r V) (n : ℕ) :
     HasMonoClique F n = (∃ c : Fin p, n ≤ (F c).cliqueNum) := rfl
+
 @[simp, grind =] lemma hasMonoClique_iff {F : Fin p → UniformHypergraph r V} {n : ℕ} :
     HasMonoClique F n ↔ ∃ c : Fin p, n ≤ (F c).cliqueNum := Iff.rfl
 
 /-- Multicolor **semi-algebraic Ramsey predicate** for covering `p`-colorings on `Fin N`. -/
 def IsMulticolorSemiAlgRamsey (r d D m p n N : ℕ) : Prop :=
   ∀ F : Fin p → UniformHypergraph r (Fin N), IsSemiAlgCoveringColoring d D m F → HasMonoClique F n
+
 lemma isMulticolorSemiAlgRamsey_def (r d D m p n N : ℕ) :
     IsMulticolorSemiAlgRamsey r d D m p n N = (∀ F : Fin p → UniformHypergraph r (Fin N),
       IsSemiAlgCoveringColoring d D m F → HasMonoClique F n) := rfl
+
 @[simp, grind =] lemma isMulticolorSemiAlgRamsey_iff : IsMulticolorSemiAlgRamsey r d D m p n N ↔
     ∀ F : Fin p → UniformHypergraph r (Fin N), IsSemiAlgCoveringColoring d D m F →
       HasMonoClique F n := Iff.rfl
@@ -321,6 +336,7 @@ lemma isMulticolorSemiAlgRamsey_def (r d D m p n N : ℕ) :
 /-- The **multicolor semi-algebraic Ramsey number** for `p` covering color classes. -/
 noncomputable def multicolorSemiAlgRamsey (r d D m p n : ℕ) : ℕ :=
   sInf {N : ℕ | IsMulticolorSemiAlgRamsey r d D m p n N}
+
 lemma multicolorSemiAlgRamsey_def (r d D m p n : ℕ) :
     multicolorSemiAlgRamsey r d D m p n = sInf {N : ℕ | IsMulticolorSemiAlgRamsey r d D m p n N} :=
   rfl
@@ -379,10 +395,12 @@ theorem multicolorSemiAlgRamsey_mono (hd : d ≤ d') (hD : D ≤ D') (hm : m ≤
 def HasSemiAlgDescOrder [Fintype V] [LinearOrder V]
     (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ) (Φ : (Fin m → SignType) → Bool)
     (H : UniformHypergraph r V) : Prop := ∃ P : V → Fin d → ℝ, H = semiAlgHypergraph P f Φ
+
 lemma hasSemiAlgDescOrder_def [Fintype V] [LinearOrder V]
     (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ) (Φ : (Fin m → SignType) → Bool)
     (H : UniformHypergraph r V) :
     H.HasSemiAlgDescOrder f Φ = (∃ P : V → Fin d → ℝ, H = semiAlgHypergraph P f Φ) := rfl
+
 @[simp, grind =] lemma hasSemiAlgDescOrder_iff [Fintype V] [LinearOrder V]
     {f : Fin m → MvPolynomial (Fin r × Fin d) ℝ} {Φ : (Fin m → SignType) → Bool}
     {H : UniformHypergraph r V} :
@@ -392,9 +410,11 @@ lemma hasSemiAlgDescOrder_def [Fintype V] [LinearOrder V]
 def HasSemiAlgDesc [Fintype W] (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool) (H : UniformHypergraph r W) : Prop :=
   ∃ σ : W ≃ Fin (Fintype.card W), (H.mapEquiv σ).HasSemiAlgDescOrder f Φ
+
 lemma hasSemiAlgDesc_def [Fintype W] (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool) (H : UniformHypergraph r W) : H.HasSemiAlgDesc f Φ =
     (∃ σ : W ≃ Fin (Fintype.card W), (H.mapEquiv σ).HasSemiAlgDescOrder f Φ) := rfl
+
 @[simp, grind =] lemma hasSemiAlgDesc_iff [Fintype W] {f : Fin m → MvPolynomial (Fin r × Fin d) ℝ}
     {Φ : (Fin m → SignType) → Bool} {H : UniformHypergraph r W} : H.HasSemiAlgDesc f Φ ↔
     ∃ σ : W ≃ Fin (Fintype.card W), (H.mapEquiv σ).HasSemiAlgDescOrder f Φ := Iff.rfl
@@ -439,10 +459,12 @@ theorem HasSemiAlgDesc.isSemiAlg [Fintype W] {f : Fin m → MvPolynomial (Fin r 
 def IsSemiAlgDescRamsey (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool) (s n N : ℕ) : Prop :=
   ∀ H : UniformHypergraph r (Fin N), H.HasSemiAlgDesc f Φ → s ≤ H.cliqueNum ∨ n ≤ H.indepNum
+
 lemma isSemiAlgDescRamsey_def (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool) (s n N : ℕ) : IsSemiAlgDescRamsey f Φ s n N =
     (∀ H : UniformHypergraph r (Fin N), H.HasSemiAlgDesc f Φ → s ≤ H.cliqueNum ∨ n ≤ H.indepNum) :=
   rfl
+
 @[simp, grind =] lemma isSemiAlgDescRamsey_iff {f : Fin m → MvPolynomial (Fin r × Fin d) ℝ}
     {Φ : (Fin m → SignType) → Bool} : IsSemiAlgDescRamsey f Φ s n N ↔
     ∀ H : UniformHypergraph r (Fin N), H.HasSemiAlgDesc f Φ → s ≤ H.cliqueNum ∨ n ≤ H.indepNum :=
@@ -452,6 +474,7 @@ lemma isSemiAlgDescRamsey_def (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
 noncomputable def semiAlgDescRamsey (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool) (s n : ℕ) : ℕ :=
   sInf {N : ℕ | IsSemiAlgDescRamsey f Φ s n N}
+
 lemma semiAlgDescRamsey_def (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool) (s n : ℕ) :
     semiAlgDescRamsey f Φ s n = sInf {N : ℕ | IsSemiAlgDescRamsey f Φ s n N} := rfl
@@ -497,9 +520,11 @@ variable {r d D m k N : ℕ} {V : Type*}
 def IsRobustSemiAlgWitnessAt (P : V → Fin d → ℝ)
     (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ) : Prop :=
   ∀ (j : Fin m) (v : Fin r → V), semiAlgEval P (f j) v ≠ 0
+
 lemma isRobustSemiAlgWitnessAt_def (P : V → Fin d → ℝ)
     (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ) :
     IsRobustSemiAlgWitnessAt P f = (∀ (j : Fin m) (v : Fin r → V), semiAlgEval P (f j) v ≠ 0) := rfl
+
 @[simp, grind =] lemma isRobustSemiAlgWitnessAt_iff {P : V → Fin d → ℝ}
     {f : Fin m → MvPolynomial (Fin r × Fin d) ℝ} :
     IsRobustSemiAlgWitnessAt P f ↔ ∀ (j : Fin m) (v : Fin r → V), semiAlgEval P (f j) v ≠ 0 :=
@@ -511,6 +536,7 @@ def IsRobustSemiAlgOrderAt [Fintype V] [LinearOrder V] (d D m : ℕ)
   ∃ (P : V → Fin d → ℝ) (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ)
     (Φ : (Fin m → SignType) → Bool),
     (∀ j, (f j).totalDegree ≤ D) ∧ IsRobustSemiAlgWitnessAt P f ∧ H = semiAlgHypergraph P f Φ
+
 lemma isRobustSemiAlgOrderAt_def [Fintype V] [LinearOrder V] (d D m : ℕ)
     (H : UniformHypergraph r V) : H.IsRobustSemiAlgOrderAt d D m = (∃ (P : V → Fin d → ℝ)
       (f : Fin m → MvPolynomial (Fin r × Fin d) ℝ) (Φ : (Fin m → SignType) → Bool),

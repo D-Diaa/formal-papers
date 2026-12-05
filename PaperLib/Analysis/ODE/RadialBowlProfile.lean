@@ -568,7 +568,9 @@ private lemma bowlSeries_ode {s : ℝ} (hs : |s| < 1 / 32) :
   rw [hlhs, hrhs]
 
 private noncomputable def bowlRadius : ℝ := 1 / 200
+
 private lemma bowlRadius_pos : 0 < bowlRadius := by dsimp [bowlRadius]; norm_num
+
 private lemma bowlSeries_zero : bowlSeries 0 = 1 / 2 := by
   rw [bowlSeries_eq_half_add (by norm_num)]; simp
 
@@ -757,8 +759,10 @@ private lemma continuous_clampedField (T q : ℝ) : Continuous (fun t ↦ clampe
 
 private noncomputable def bowlFlow (T : ℝ) : ℝ → ℝ :=
   fun t ↦ _root_.ODE.timeDependentFlow (clampedField T) bowlT1 t bowlQ1
+
 private lemma bowlFlow_init (T : ℝ) : bowlFlow T bowlT1 = bowlQ1 :=
   _root_.ODE.timeDependentFlow_self (clampedField T) bowlT1 bowlQ1
+
 private lemma hasDerivAt_bowlFlow (T t : ℝ) :
     HasDerivAt (bowlFlow T) (clampedField T t (bowlFlow T t)) t :=
   _root_.ODE.hasDerivAt_timeDependentFlow (lipschitzWith_clampedField T)

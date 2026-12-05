@@ -159,7 +159,8 @@ private def ellStep (n L : ℕ) (rows : List (List ℤ)) (rhs : List ℤ) (st : 
           (false, (cNew, eNew))
 
 /-- Executable fixed-precision dyadic rounded ellipsoid decision procedure for
-`intPolyhedron n rows rhs` with ball radius parameters $R = 2^L$ and $r = 2^{-L}$. -/
+`intPolyhedron n rows rhs`, parameterized by dimension `n` and precision `L` (corresponding to
+outer radius $R = 2^L$ and inner radius $r = 2^{-L}$). -/
 def decideRoundedEllipsoid (n L : ℕ) (rows : List (List ℤ)) (rhs : List ℤ) : Bool :=
   if n = 0 then
     (List.range rows.length).all fun i => decide (0 ≤ rhs.getD i 0)

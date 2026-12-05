@@ -373,10 +373,15 @@ theorem thirdIdx_thirdIdx_right (i j : Fin 3) : thirdIdx (thirdIdx i j) j = i :=
   revert i j; decide
 
 @[simp, grind =] theorem thirdIdx_zero_one : thirdIdx 0 1 = 2 := rfl
+
 @[simp, grind =] theorem thirdIdx_one_zero : thirdIdx 1 0 = 2 := rfl
+
 @[simp, grind =] theorem thirdIdx_zero_two : thirdIdx 0 2 = 1 := rfl
+
 @[simp, grind =] theorem thirdIdx_two_zero : thirdIdx 2 0 = 1 := rfl
+
 @[simp, grind =] theorem thirdIdx_one_two : thirdIdx 1 2 = 0 := rfl
+
 @[simp, grind =] theorem thirdIdx_two_one : thirdIdx 2 1 = 0 := rfl
 
 /-! ### Orthogonal binary bounds and `OrthomodularPoset` instance -/

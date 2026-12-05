@@ -17,19 +17,17 @@ import TauCeti.Analysis.Complex.Conformal.Area
 import TauCeti.Analysis.Complex.Wirtinger.DolbeaultLemma
 
 /-!
-# Wolff's Proof of the Two-Generator Carleson Corona Theorem on $B(0, 1)$
+# Polar Green–Laplacian, Littlewood–Paley, and Carleson-Measure Estimates on $B(0, 1)$
 
-This module develops a self-contained, pure-proof under standard Lean axioms of the $n = 2$
-Carleson corona theorem on the
-unit disc $B(0, 1) \subset \mathbb{C}$ via Wolff's $\bar{\partial}$ method:
+This module develops the Littlewood–Paley and conformal Carleson-measure estimates on the
+unit disc $B(0, 1) \subset \mathbb{C}$ used in Wolff's $\bar{\partial}$ approach to the
+Carleson corona problem:
 
-1. **Polar Green–Laplacian and Littlewood–Paley identities** for $C^2$ functions on $B(0, R)$
-   ($R > 1$) using 1D radial integration by parts.
-2. **Conformal Carleson-measure estimate** for $|f'|^2 \log(1/|z|)\, dA$ when $\|f\|_\infty \le 1$.
-3. **Carleson $H^2$ embedding on $B(0, 1)$** via Poisson-kernel majorization and
-   `PaperLib.Analysis.HarmonicAnalysis.CarlesonMeasure`.
-4. **Wolff's $H^1$-duality estimate** for $\bar{\partial} b = G$, elementary polynomial
-   $H^1 = H^2 \cdot H^2$ factorization, Hahn–Banach / $L^\infty$ correction, and Montel exhaustion.
+1. **Polar Green–Laplacian identity** for $C^2$ functions on $B(0, R)$ ($R > 1$) via 1D radial
+   integration by parts (`integral_circle_sub_eq_polar_laplacian`).
+2. **Littlewood–Paley identity and conformal Carleson-measure estimate** for
+   $|f'|^2 \log(1/|z|)\, dA$ when $\|f\|_\infty \le 1$, yielding an explicit Carleson constant
+   in Carleson coordinates (`isCarlesonMeasureWith_norm_deriv_sq_mul_neg_log`).
 -/
 
 public section

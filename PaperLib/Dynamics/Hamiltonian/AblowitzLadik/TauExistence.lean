@@ -182,10 +182,12 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 /-- Univariate formal exponential series on `PowerSeries R`. -/
 def formalExp1 (f : PowerSeries R) : PowerSeries R := MvPowerSeries.formalExp f
+
 theorem formalExp1_def (f : PowerSeries R) : formalExp1 f = MvPowerSeries.formalExp f := (rfl)
 
 /-- Univariate formal logarithm series on `PowerSeries R`. -/
 def formalLog1 (u : PowerSeries R) : PowerSeries R := MvPowerSeries.formalLog u
+
 theorem formalLog1_def (u : PowerSeries R) : formalLog1 u = MvPowerSeries.formalLog u := (rfl)
 
 @[simp] theorem constantCoeff_formalExp1 {f : PowerSeries R}

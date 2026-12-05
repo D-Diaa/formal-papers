@@ -40,6 +40,7 @@ private def preimageHomeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSp
   left_inv x := Subtype.ext (e.left_inv x.1); right_inv y := Subtype.ext (e.right_inv y.1)
   continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 private lemma hasCoveringDimLT_of_isClosed_subset_countable_isClosed {X : Type*}
     [TopologicalSpace X] [NormalSpace X] {S : Set X} (hS : IsClosed S) {ι : Type*} [Countable ι]
     {F : ι → Set X} (hF_closed : ∀ i, IsClosed (F i)) {m : ℕ}
@@ -50,6 +51,7 @@ private lemma hasCoveringDimLT_of_isClosed_subset_countable_isClosed {X : Type*}
     (eq_univ_of_forall fun x ↦ let ⟨i, hxi⟩ := mem_iUnion.mp (hsub x.2); mem_iUnion.mpr ⟨i, hxi⟩)
     fun i ↦ ((Set.subtypeInterHomeomorph S (F i)).hasCoveringDimLT m).mpr
       ((hS.inter (hF_closed i)).hasCoveringDimLT_of_subset inter_subset_right (hF_dim i))
+
 private noncomputable def homeomorphBall {n : ℕ} (x₀ : EuclideanSpace ℝ (Fin n)) {r : ℝ}
     (hr : 0 < r) : EuclideanSpace ℝ (Fin n) ≃ₜ ball x₀ r :=
   Homeomorph.unitBall.trans
@@ -66,6 +68,7 @@ private noncomputable def homeomorphBall {n : ℕ} (x₀ : EuclideanSpace ℝ (F
       continuous_toFun := (continuous_const.add (continuous_subtype_val.const_smul r)).subtype_mk _
       continuous_invFun :=
         ((continuous_subtype_val.sub continuous_const).const_smul r⁻¹).subtype_mk _ }
+
 private lemma inter_frontier_nonempty_of_isPreconnected {X : Type*} [TopologicalSpace X]
     {t s : Set X} (ht : IsPreconnected t) (h₁ : (t ∩ s).Nonempty) (h₂ : (t ∩ sᶜ).Nonempty) :
     (t ∩ frontier s).Nonempty := by
@@ -111,6 +114,7 @@ space $\mathbb{R}^n \setminus \{0\}$. -/
   continuous_invFun := (((continuous_subtype_val.norm.pow 2).inv₀ fun x ↦ pow_ne_zero 2
     (norm_ne_zero_iff.mpr (mem_compl_singleton_iff.mp x.2))).smul continuous_subtype_val).subtype_mk
       _
+
 /-- Definitional formula for `puncturedEuclideanInversion` on $\mathbb{R}^n \setminus \{0\}$. -/
 theorem puncturedEuclideanInversion_def (n : ℕ) (x : ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n)))) :
     puncturedEuclideanInversion n x =
@@ -118,19 +122,23 @@ theorem puncturedEuclideanInversion_def (n : ℕ) (x : ({0}ᶜ : Set (EuclideanS
         mem_compl_singleton_iff.mpr (smul_ne_zero (inv_ne_zero (pow_ne_zero 2
           (norm_ne_zero_iff.mpr (mem_compl_singleton_iff.mp x.2))))
           (mem_compl_singleton_iff.mp x.2))⟩ := rfl
+
 /-- Coercion of `puncturedEuclideanInversion n x` to $\mathbb{R}^n$. -/
 @[simp, grind =] theorem coe_puncturedEuclideanInversion_apply (n : ℕ)
     (x : ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n)))) :
     (puncturedEuclideanInversion n x : EuclideanSpace ℝ (Fin n)) =
       (‖(x : EuclideanSpace ℝ (Fin n))‖ ^ 2)⁻¹ • (x : EuclideanSpace ℝ (Fin n)) := rfl
+
 /-- `puncturedEuclideanInversion n` is its own inverse. -/
 @[simp, grind =] theorem puncturedEuclideanInversion_symm (n : ℕ) :
     (puncturedEuclideanInversion n).symm = puncturedEuclideanInversion n := rfl
+
 /-- `puncturedEuclideanInversion n` is involutive. -/
 @[simp, grind =] theorem puncturedEuclideanInversion_apply_apply (n : ℕ)
     (x : ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n)))) :
     puncturedEuclideanInversion n (puncturedEuclideanInversion n x) = x :=
   (puncturedEuclideanInversion n).left_inv x
+
 /-- Norm identity $\|\iota_n(x)\|_2 = \|x\|_2^{-1}$ for `puncturedEuclideanInversion`. -/
 @[grind =] theorem norm_puncturedEuclideanInversion (n : ℕ)
     (x : ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n)))) :
@@ -145,6 +153,7 @@ private lemma unitNormalize_mem_sphere {n : ℕ} {v : EuclideanSpace ℝ (Fin n)
     ‖v‖⁻¹ • v ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
   rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)]
+
 /-- **Bounded open frontier dimension obstruction**: for $1 \le n$, the frontier $\partial V$ of
 every nonempty bounded open subset $V \subseteq \mathbb{R}^n$ does not satisfy
 `HasCoveringDimLT (frontier V) (n - 1)`. -/
@@ -197,6 +206,7 @@ theorem not_hasCoveringDimLT_frontier_of_isBounded_isOpen {n : ℕ} (hn : 1 ≤ 
   dsimp only [G]; rw [dite_eq_right hnotV]; exact Subtype.ext <| by
     dsimp only; rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hR_pos.le, hu_norm, mul_one,
       smul_smul, inv_mul_cancel₀ hR_pos.ne', one_smul]
+
 /-- Guard-free `m + 1` form of `not_hasCoveringDimLT_frontier_of_isBounded_isOpen`. -/
 theorem not_hasCoveringDimLT_frontier_of_isBounded_isOpen_succ {m : ℕ}
     {V : Set (EuclideanSpace ℝ (Fin (m + 1)))} (hV_ne : V.Nonempty)
@@ -208,6 +218,7 @@ private def invPull {n : ℕ} (S : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {z | ∃ hz : z ∈ ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n))),
     (puncturedEuclideanInversion n ⟨z, hz⟩ : EuclideanSpace ℝ (Fin n)) ∈ S}
+
 private lemma isOpen_invPull {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsOpen S) :
     IsOpen (invPull S) := by
   have heq : invPull S = (Subtype.val : ({0}ᶜ : Set (EuclideanSpace ℝ (Fin n))) → _) ''
@@ -216,6 +227,7 @@ private lemma isOpen_invPull {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin n))} (h
       fun ⟨⟨_, hy⟩, hmem, hyz⟩ ↦ hyz ▸ ⟨hy, hmem⟩⟩
   exact heq ▸ isClosed_singleton.isOpen_compl.isOpenMap_subtype_val _
     ((hS.preimage continuous_subtype_val).preimage (puncturedEuclideanInversion n).continuous)
+
 /-- **Mazurkiewicz–Hurewicz–Wallman non-separation on $\mathbb{R}^n$** (path-connectedness): for
 every $n \in \mathbb{N}$ and closed $C \subseteq \mathbb{R}^n$ with `HasCoveringDimLT C (n - 1)`
 ($n - 1 = 0$ for $n \le 1$), $\mathbb{R}^n \setminus C$ is path-connected. -/
@@ -315,21 +327,25 @@ theorem isPathConnected_compl_of_isClosed_hasCoveringDimLT {n : ℕ}
                 EuclideanSpace ℝ (Fin n))‖
               exact mem_iUnion.mpr ⟨some N, hx0, hxC', mem_closedBall_zero_iff.mpr
                 (hN.le.trans (by linarith))⟩
+
 /-- **Mazurkiewicz–Hurewicz–Wallman non-separation on $\mathbb{R}^n$** (connectedness). -/
 theorem isConnected_compl_of_isClosed_hasCoveringDimLT {n : ℕ}
     {C : Set (EuclideanSpace ℝ (Fin n))} (hC : IsClosed C) (hdim : HasCoveringDimLT C (n - 1)) :
     IsConnected (Cᶜ : Set (EuclideanSpace ℝ (Fin n))) :=
   (isPathConnected_compl_of_isClosed_hasCoveringDimLT hC hdim).isConnected
+
 /-- **Mazurkiewicz–Hurewicz–Wallman non-separation on $\mathbb{R}^n$** (nonemptiness). -/
 theorem nonempty_compl_of_isClosed_hasCoveringDimLT {n : ℕ}
     {C : Set (EuclideanSpace ℝ (Fin n))} (hC : IsClosed C) (hdim : HasCoveringDimLT C (n - 1)) :
     (Cᶜ : Set (EuclideanSpace ℝ (Fin n))).Nonempty :=
   (isPathConnected_compl_of_isClosed_hasCoveringDimLT hC hdim).nonempty
+
 /-- Guard-free `m + 1` form of `isPathConnected_compl_of_isClosed_hasCoveringDimLT`. -/
 theorem isPathConnected_compl_of_isClosed_hasCoveringDimLT_succ {m : ℕ}
     {C : Set (EuclideanSpace ℝ (Fin (m + 1)))} (hC : IsClosed C) (hdim : HasCoveringDimLT C m) :
     IsPathConnected (Cᶜ : Set (EuclideanSpace ℝ (Fin (m + 1)))) :=
   isPathConnected_compl_of_isClosed_hasCoveringDimLT hC hdim
+
 /-- **Euclidean ball Cantor-manifold non-separation** (path-connectedness): for $x_0 \in
 \mathbb{R}^n$, $r > 0$, and $C \subseteq \mathbb{R}^n$ relatively closed in $B(x_0, r)$ with
 $B(x_0, r) \cap C \subseteq \bigcup_i K_i$ for countably many closed $K_i$ satisfying
@@ -381,6 +397,7 @@ theorem isPathConnected_ball_diff_of_countable_isClosed {n : ℕ} {ι : Type*} [
     fun ⟨u, huC', huy⟩ ↦ huy ▸ ⟨(e u).2, huC'⟩⟩
   exact himg ▸ (isPathConnected_compl_of_isClosed_hasCoveringDimLT hC'_closed hC'_dim).image
     (continuous_subtype_val.comp e.continuous)
+
 /-- **Euclidean ball Cantor-manifold non-separation** (connectedness). -/
 theorem isConnected_ball_diff_of_countable_isClosed {n : ℕ} {ι : Type*} [Countable ι]
     (x₀ : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) {C : Set (EuclideanSpace ℝ (Fin n))}
@@ -389,6 +406,7 @@ theorem isConnected_ball_diff_of_countable_isClosed {n : ℕ} {ι : Type*} [Coun
     (hK_dim : ∀ i, HasCoveringDimLT (K i) (n - 1)) (hcov : ball x₀ r ∩ C ⊆ ⋃ i, K i) :
     IsConnected (ball x₀ r \ C) :=
   (isPathConnected_ball_diff_of_countable_isClosed x₀ hr hC_rel hK_closed hK_dim hcov).isConnected
+
 /-- **Euclidean ball Cantor-manifold non-separation** (nonemptiness). -/
 theorem nonempty_ball_diff_of_countable_isClosed {n : ℕ} {ι : Type*} [Countable ι]
     (x₀ : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) {C : Set (EuclideanSpace ℝ (Fin n))}
@@ -482,6 +500,7 @@ theorem isPathConnected_open_diff_of_countable_isCompact {ι : Type*} [Countable
   exact ⟨p₀, hp₀_UC, fun {y} hy ↦ let ⟨q, hq, hj⟩ := hP_all ⟨y, hy.1⟩
     hj.trans (((hB_pc ⟨y, hy.1⟩).joinedIn q hq y ⟨hxB ⟨y, hy.1⟩, hy.2⟩).mono
       (sdiff_subset_sdiff_left (hBU ⟨y, hy.1⟩)))⟩
+
 /-- **Manifold Cantor-manifold non-separation** (connectedness, countable compact cover form). -/
 theorem isConnected_open_diff_of_countable_isCompact {ι : Type*} [Countable ι] {U C : Set M}
     (hU_open : IsOpen U) (hU_conn : IsConnected U)
@@ -490,6 +509,7 @@ theorem isConnected_open_diff_of_countable_isCompact {ι : Type*} [Countable ι]
     (hcov : U ∩ C ⊆ ⋃ i, K i) : IsConnected (U \ C) :=
   (isPathConnected_open_diff_of_countable_isCompact hU_open hU_conn hC_rel hK_comp hK_dim
     hcov).isConnected
+
 /-- **Manifold Cantor-manifold non-separation** (nonemptiness, countable compact cover form). -/
 theorem nonempty_open_diff_of_countable_isCompact {ι : Type*} [Countable ι] {U C : Set M}
     (hU_open : IsOpen U) (hU_conn : IsConnected U)
@@ -498,6 +518,7 @@ theorem nonempty_open_diff_of_countable_isCompact {ι : Type*} [Countable ι] {U
     (hcov : U ∩ C ⊆ ⋃ i, K i) : (U \ C).Nonempty :=
   (isPathConnected_open_diff_of_countable_isCompact hU_open hU_conn hC_rel hK_comp hK_dim
     hcov).nonempty
+
 /-- **Manifold frontier dichotomy**: if $U \subseteq M$ is connected and open in a Hausdorff
 $n$-manifold and $U \cap \partial S \subseteq \bigcup_i K_i$ for countably many compact $K_i$ with
 `HasCoveringDimLT (K i) (n - 1)`, then $U \cap \mathrm{int}(S) = \emptyset$ or
@@ -533,16 +554,19 @@ theorem isPathConnected_open_diff_of_isClosed_hasCoveringDimLT {U C : Set M}
     (fun r ↦ (hK_comp r).isClosed.hasCoveringDimLT_of_subset inter_subset_left hdim)
     fun x ⟨_, hxC⟩ ↦ let ⟨r, hxr⟩ := mem_iUnion.mp (iUnion_compactCovering M ▸ mem_univ x)
       mem_iUnion.mpr ⟨r, hxC, hxr⟩
+
 /-- **Manifold Cantor-manifold non-separation** (second-countable closed subset, connectedness). -/
 theorem isConnected_open_diff_of_isClosed_hasCoveringDimLT {U C : Set M}
     (hU_open : IsOpen U) (hU_conn : IsConnected U) (hC : IsClosed C)
     (hdim : HasCoveringDimLT C (n - 1)) : IsConnected (U \ C) :=
   (isPathConnected_open_diff_of_isClosed_hasCoveringDimLT hU_open hU_conn hC hdim).isConnected
+
 /-- **Manifold Cantor-manifold non-separation** (second-countable closed subset, nonemptiness). -/
 theorem nonempty_open_diff_of_isClosed_hasCoveringDimLT {U C : Set M}
     (hU_open : IsOpen U) (hU_conn : IsConnected U) (hC : IsClosed C)
     (hdim : HasCoveringDimLT C (n - 1)) : (U \ C).Nonempty :=
   (isPathConnected_open_diff_of_isClosed_hasCoveringDimLT hU_open hU_conn hC hdim).nonempty
+
 /-- Whole-manifold specialization on a connected second-countable Hausdorff $n$-manifold $M$. -/
 theorem isPathConnected_compl_of_isClosed_hasCoveringDimLT [ConnectedSpace M] {C : Set M}
     (hC : IsClosed C) (hdim : HasCoveringDimLT C (n - 1)) : IsPathConnected (Cᶜ : Set M) :=
@@ -625,6 +649,7 @@ theorem exists_seq_isCompact_hasCoveringDimLT_of_codim_one_slices (hn : 1 ≤ n)
   rcases n with _ | d
   · exact (Nat.not_succ_le_zero 0 hn).elim
   · exact exists_seq_isCompact_hasCoveringDimLT_of_codim_slices hF_chart hA_open hA_dense
+
 /-- **Codimension-one slice non-separation** (path-connectedness): on a second-countable Hausdorff
 $n$-manifold $M$ ($1 \le n$), if $U \subseteq M$ is connected and open, $C$ is relatively closed in
 $U$, and $U \cap C \subseteq \bigcup_i (F_i \setminus A_i)$ for countably many $(n - 1)$-manifold
@@ -640,6 +665,7 @@ theorem isPathConnected_open_diff_of_codim_one_slices (hn : 1 ≤ n) {ι : Type*
     exists_seq_isCompact_hasCoveringDimLT_of_codim_one_slices hn hF_chart hA_open hA_dense
   isPathConnected_open_diff_of_countable_isCompact hU_open hU_conn hC_rel hK_comp hK_dim
     (hcov.trans hK_sub)
+
 /-- **Codimension-one slice non-separation** (connectedness). -/
 theorem isConnected_open_diff_of_codim_one_slices (hn : 1 ≤ n) {ι : Type*} [Countable ι]
     {F A : ι → Set M} (hF_chart : ∀ i, ChartedSpace (EuclideanSpace ℝ (Fin (n - 1))) (F i))
@@ -650,6 +676,7 @@ theorem isConnected_open_diff_of_codim_one_slices (hn : 1 ≤ n) {ι : Type*} [C
     IsConnected (U \ C) :=
   (isPathConnected_open_diff_of_codim_one_slices hn hF_chart hA_open hA_dense hU_open hU_conn
     hC_rel hcov).isConnected
+
 /-- **Codimension-one slice frontier dichotomy**: on a second-countable Hausdorff $n$-manifold $M$
 ($1 \le n$), if $U \subseteq M$ is connected and open and $U \cap \partial S \subseteq \bigcup_i
 (F_i \setminus A_i)$ for countably many $(n - 1)$-manifold slices $F_i$ with open dense subsets
@@ -675,18 +702,23 @@ section CodimensionSharpnessWitnesses
 /-- The vertical coordinate line $L_2 = \{x \in \mathbb{R}^2 \mid x_0 = 0\}$ separating
 $\mathbb{R}^2$ at codimension $1$. -/
 @[expose] def coordLineTwo : Set (EuclideanSpace ℝ (Fin 2)) := {x | x 0 = 0}
+
 /-- Definitional formula for `coordLineTwo`. -/
 theorem coordLineTwo_def : coordLineTwo = {x : EuclideanSpace ℝ (Fin 2) | x 0 = 0} := rfl
+
 /-- Membership characterization of `coordLineTwo`. -/
 @[simp, grind =] theorem mem_coordLineTwo_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ coordLineTwo ↔ x 0 = 0 := Iff.rfl
+
 /-- `coordLineTwo` is a nontrivial subspace of $\mathbb{R}^2$. -/
 theorem nontrivial_coordLineTwo : Nontrivial coordLineTwo :=
   ⟨⟨⟨0, rfl⟩, ⟨PiLp.single 2 (1 : Fin 2) 1, by simp⟩, fun h ↦ by
     have h1 := congr_arg (fun z : coordLineTwo ↦ z.1 1) h; simp at h1⟩⟩
+
 /-- `coordLineTwo` is closed in $\mathbb{R}^2$. -/
 theorem isClosed_coordLineTwo : IsClosed coordLineTwo :=
   isClosed_eq (PiLp.continuous_apply 2 _ 0) continuous_const
+
 /-- `coordLineTwo` has empty interior in $\mathbb{R}^2$. -/
 theorem interior_coordLineTwo : interior coordLineTwo = ∅ :=
   eq_empty_iff_forall_notMem.mpr fun x hx ↦ by
@@ -698,9 +730,11 @@ theorem interior_coordLineTwo : interior coordLineTwo = ∅ :=
     have hy_mem : y 0 = 0 := interior_subset (hr_sub hy_ball)
     have hx0 : x 0 = 0 := interior_subset hx
     dsimp [y] at hy_mem; simp [hx0, hr_pos.ne'] at hy_mem
+
 /-- `coordLineTwo` satisfies `HasCoveringDimLT coordLineTwo 2`. -/
 theorem hasCoveringDimLT_coordLineTwo : HasCoveringDimLT coordLineTwo 2 :=
   isClosed_coordLineTwo.hasCoveringDimLT_iff_interior_eq_empty.mpr interior_coordLineTwo
+
 /-- The complement $\mathbb{R}^2 \setminus L_2$ is not preconnected. -/
 theorem not_isPreconnected_compl_coordLineTwo :
     ¬ IsPreconnected (coordLineTwoᶜ : Set (EuclideanSpace ℝ (Fin 2))) := fun hpc ↦ by
@@ -713,29 +747,37 @@ theorem not_isPreconnected_compl_coordLineTwo :
     (isOpen_lt (PiLp.continuous_apply 2 _ 0) continuous_const) hcov
     ⟨PiLp.single 2 (0 : Fin 2) 1, by simp [U₁]⟩ ⟨-PiLp.single 2 (0 : Fin 2) 1, by simp [U₂]⟩
   exact lt_asymm (show 0 < z 0 from hz₁) (show z 0 < 0 from hz₂)
+
 /-- The complement $\mathbb{R}^2 \setminus L_2$ is disconnected. -/
 theorem not_isConnected_compl_coordLineTwo :
     ¬ IsConnected (coordLineTwoᶜ : Set (EuclideanSpace ℝ (Fin 2))) :=
   fun h ↦ not_isPreconnected_compl_coordLineTwo h.isPreconnected
+
 /-- The vertical coordinate line $L_3 = \{x \in \mathbb{R}^3 \mid x_0 = 0 \wedge x_1 = 0\}$ at
 codimension $2$ in $\mathbb{R}^3$. -/
 @[expose] def coordLineThree : Set (EuclideanSpace ℝ (Fin 3)) := {x | x 0 = 0 ∧ x 1 = 0}
+
 /-- Definitional formula for `coordLineThree`. -/
 theorem coordLineThree_def :
     coordLineThree = {x : EuclideanSpace ℝ (Fin 3) | x 0 = 0 ∧ x 1 = 0} := rfl
+
 /-- Membership characterization of `coordLineThree`. -/
 @[simp, grind =] theorem mem_coordLineThree_iff {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ coordLineThree ↔ x 0 = 0 ∧ x 1 = 0 := Iff.rfl
+
 /-- `coordLineThree` is a nontrivial subspace of $\mathbb{R}^3$. -/
 theorem nontrivial_coordLineThree : Nontrivial coordLineThree :=
   ⟨⟨⟨0, rfl, rfl⟩, ⟨PiLp.single 2 (2 : Fin 3) 1, by simp⟩, fun h ↦ by
     have h2 := congr_arg (fun z : coordLineThree ↦ z.1 2) h; simp at h2⟩⟩
+
 /-- `coordLineThree` is closed in $\mathbb{R}^3$. -/
 theorem isClosed_coordLineThree : IsClosed coordLineThree :=
   (isClosed_eq (PiLp.continuous_apply 2 _ 0) continuous_const).inter
     (isClosed_eq (PiLp.continuous_apply 2 _ 1) continuous_const)
+
 private lemma toLp_ite_two_mem_coordLineThree (t : ℝ) :
     (WithLp.toLp 2 fun i : Fin 3 ↦ if i = 2 then t else 0) ∈ coordLineThree := by simp
+
 private noncomputable def coordLineThreeHomeomorphReal : coordLineThree ≃ₜ ℝ where
   toFun x := x.1 2
   invFun t := ⟨WithLp.toLp 2 (fun i : Fin 3 ↦ if i = 2 then t else 0),
@@ -748,20 +790,24 @@ private noncomputable def coordLineThreeHomeomorphReal : coordLineThree ≃ₜ �
   continuous_invFun := ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun i ↦ by
     split_ifs <;> [exact continuous_id; exact continuous_const])).subtype_mk
     toLp_ite_two_mem_coordLineThree
+
 /-- `coordLineThree` satisfies `HasCoveringDimLT coordLineThree 2` ($\dim L_3 < 3 - 1$). -/
 theorem hasCoveringDimLT_coordLineThree : HasCoveringDimLT coordLineThree 2 :=
   (coordLineThreeHomeomorphReal.hasCoveringDimLT 2).mpr
     (((Homeomorph.funUnique (Fin 1) ℝ).hasCoveringDimLE 1).mp (hasCoveringDimLE_pi_real 1))
+
 /-- The complement $\mathbb{R}^3 \setminus L_3$ is path-connected. -/
 theorem isPathConnected_compl_coordLineThree :
     IsPathConnected (coordLineThreeᶜ : Set (EuclideanSpace ℝ (Fin 3))) :=
   isPathConnected_compl_of_isClosed_hasCoveringDimLT isClosed_coordLineThree
     hasCoveringDimLT_coordLineThree
+
 /-- The unit square $[0, 1]^2 \subseteq \mathbb{R}^2$ has nonempty interior. -/
 theorem nonempty_interior_unitSquare : (interior (euclideanBox (0 : EuclideanSpace ℝ (Fin 2))
     (WithLp.toLp 2 fun _ ↦ 1))).Nonempty :=
   ⟨WithLp.toLp 2 (fun _ ↦ (1 / 2 : ℝ)), interior_maximal (euclideanOpenBox_subset_euclideanBox _ _)
     (isOpen_euclideanOpenBox _ _) fun _ ↦ by change (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1; norm_num⟩
+
 /-- The unit square $[0, 1]^2 \subseteq \mathbb{R}^2$ does not satisfy `HasCoveringDimLT _ 2`. -/
 theorem not_hasCoveringDimLT_unitSquare : ¬ HasCoveringDimLT
     (euclideanBox (0 : EuclideanSpace ℝ (Fin 2)) (WithLp.toLp 2 fun _ ↦ 1)) 2 :=

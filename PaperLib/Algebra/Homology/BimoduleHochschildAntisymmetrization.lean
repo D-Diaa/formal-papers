@@ -56,7 +56,9 @@ namespace CommutatorLie
 /-- Extensionality for `CommutatorLie A` via the underlying element of `A`. -/
 @[ext] theorem ext {A : Type v} {x y : CommutatorLie A} (h : x.toAssoc = y.toAssoc) : x = y := by
   cases x; cases y; congr
+
 @[simp] lemma toAssoc_ofAssoc {A : Type v} (a : A) : (ofAssoc a).toAssoc = a := rfl
+
 @[simp] lemma ofAssoc_toAssoc {A : Type v} (x : CommutatorLie A) : ofAssoc x.toAssoc = x := rfl
 variable {R : Type u} {A : Type v} [NonUnitalRing A] (x y : CommutatorLie A)
 /-- Componentwise additive commutative group structure on `CommutatorLie A` inherited from `A`.
@@ -70,18 +72,26 @@ instance instAddCommGroup : AddCommGroup (CommutatorLie A) where
   nsmul_zero _ := ext (zero_smul ℕ _); nsmul_succ _ _ := ext (succ_nsmul _ _)
   zsmul_zero' _ := ext (zero_smul ℤ _); zsmul_succ' _ _ := ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := ext (SubNegMonoid.zsmul_neg' _ _)
+
 @[simp, grind =] lemma toAssoc_zero : (0 : CommutatorLie A).toAssoc = 0 := rfl
+
 @[simp, grind =] lemma toAssoc_add : (x + y).toAssoc = x.toAssoc + y.toAssoc := rfl
+
 @[simp, grind =] lemma toAssoc_neg : (-x).toAssoc = -x.toAssoc := rfl
+
 @[simp, grind =] lemma toAssoc_sub : (x - y).toAssoc = x.toAssoc - y.toAssoc := rfl
+
 @[simp, grind =] lemma toAssoc_zsmul (n : ℤ) : (n • x).toAssoc = n • x.toAssoc := rfl
+
 /-- Scalar `R`-module structure on `CommutatorLie A` inherited from `A`. -/
 instance instModule [Semiring R] [Module R A] : Module R (CommutatorLie A) where
   smul c x := ⟨c • x.toAssoc⟩; one_smul _ := ext (one_smul _ _); smul_zero _ := ext (smul_zero _)
   mul_smul _ _ _ := ext (mul_smul _ _ _); zero_smul _ := ext (zero_smul _ _)
   smul_add _ _ _ := ext (smul_add _ _ _); add_smul _ _ _ := ext (add_smul _ _ _)
+
 @[simp, grind =] lemma toAssoc_smul [Semiring R] [Module R A] (c : R) :
     (c • x).toAssoc = c • x.toAssoc := rfl
+
 /-- Commutator `LieRing` structure `[x, y] = x * y - y * x` on `CommutatorLie A`. -/
 instance instLieRing : LieRing (CommutatorLie A) where
   bracket x y := ⟨x.toAssoc * y.toAssoc - y.toAssoc * x.toAssoc⟩
@@ -89,8 +99,10 @@ instance instLieRing : LieRing (CommutatorLie A) where
   lie_add _ _ _ := ext <| by simp only [toAssoc_add, add_mul, mul_add]; abel
   lie_self _ := ext <| sub_self _
   leibniz_lie _ _ _ := ext <| by simp only [toAssoc_add, mul_sub, sub_mul, mul_assoc]; abel
+
 @[simp, grind =] lemma toAssoc_bracket :
     ⁅x, y⁆.toAssoc = x.toAssoc * y.toAssoc - y.toAssoc * x.toAssoc := rfl
+
 /-- Commutator `LieAlgebra R` structure on `CommutatorLie A`. -/
 instance instLieAlgebra [CommRing R] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] :
     LieAlgebra R (CommutatorLie A) where
@@ -108,15 +120,20 @@ def toCommutatorLieHom (f : A →ₙₐ[R] A') : CommutatorLie A →ₗ⁅R⁆ C
   toFun x := .ofAssoc (f x.toAssoc); map_add' _ _ := CommutatorLie.ext (by simp)
   map_smul' _ _ := CommutatorLie.ext (by simp)
   map_lie' := CommutatorLie.ext (by simp [map_sub, map_mul])
+
 lemma toCommutatorLieHom_def (f : A →ₙₐ[R] A') (x : CommutatorLie A) :
     f.toCommutatorLieHom x = .ofAssoc (f x.toAssoc) := by rfl
+
 @[simp, grind =] lemma toAssoc_toCommutatorLieHom_apply (f : A →ₙₐ[R] A') (x : CommutatorLie A) :
     (f.toCommutatorLieHom x).toAssoc = f x.toAssoc := by rfl
+
 @[simp, grind =] lemma toCommutatorLieHom_ofAssoc (f : A →ₙₐ[R] A') (a : A) :
     f.toCommutatorLieHom (.ofAssoc a) = .ofAssoc (f a) := by rfl
+
 /-- Functorial identity law for `toCommutatorLieHom`. -/
 @[simp, grind =] theorem toCommutatorLieHom_id :
     (NonUnitalAlgHom.id R A).toCommutatorLieHom = LieHom.id := by ext x; simp
+
 /-- Functorial composition law for `toCommutatorLieHom`. -/
 @[simp, grind =] theorem toCommutatorLieHom_comp (g : A' →ₙₐ[R] A'') (f : A →ₙₐ[R] A') :
     (g.comp f).toCommutatorLieHom = g.toCommutatorLieHom.comp f.toCommutatorLieHom := by
@@ -138,8 +155,11 @@ variable {B : Bimodule R A M} (x y : B.CommutatorLieMod)
 /-- Extensionality for `B.CommutatorLieMod` via the underlying element of `M`. -/
 @[ext] theorem ext {x y : B.CommutatorLieMod} (h : x.toMod = y.toMod) : x = y := by
   cases x; cases y; congr
+
 @[simp] lemma toMod_ofMod (m : M) : (ofMod (_B := B) m).toMod = m := rfl
+
 @[simp] lemma ofMod_toMod : ofMod x.toMod = x := rfl
+
 /-- Componentwise additive commutative group structure on `B.CommutatorLieMod`. -/
 instance instAddCommGroup (B : Bimodule R A M) : AddCommGroup B.CommutatorLieMod where
   zero := ⟨0⟩; add x y := ⟨x.toMod + y.toMod⟩; neg x := ⟨-x.toMod⟩
@@ -150,17 +170,25 @@ instance instAddCommGroup (B : Bimodule R A M) : AddCommGroup B.CommutatorLieMod
   nsmul_zero _ := ext (zero_smul ℕ _); nsmul_succ _ _ := ext (succ_nsmul _ _)
   zsmul_zero' _ := ext (zero_smul ℤ _); zsmul_succ' _ _ := ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := ext (SubNegMonoid.zsmul_neg' _ _)
+
 @[simp, grind =] lemma toMod_zero : (0 : B.CommutatorLieMod).toMod = 0 := rfl
+
 @[simp, grind =] lemma toMod_add : (x + y).toMod = x.toMod + y.toMod := rfl
+
 @[simp, grind =] lemma toMod_neg : (-x).toMod = -x.toMod := rfl
+
 @[simp, grind =] lemma toMod_sub : (x - y).toMod = x.toMod - y.toMod := rfl
+
 @[simp, grind =] lemma toMod_zsmul (n : ℤ) : (n • x).toMod = n • x.toMod := rfl
+
 /-- Scalar `R`-module structure on `B.CommutatorLieMod` inherited from `M`. -/
 instance instModule (B : Bimodule R A M) : Module R B.CommutatorLieMod where
   smul c x := ⟨c • x.toMod⟩; one_smul _ := ext (one_smul R _); zero_smul _ := ext (zero_smul R _)
   mul_smul _ _ _ := ext (mul_smul _ _ _); smul_zero _ := ext (smul_zero _)
   smul_add _ _ _ := ext (smul_add _ _ _); add_smul _ _ _ := ext (add_smul _ _ _)
+
 @[simp, grind =] lemma toMod_smul (c : R) : (c • x).toMod = c • x.toMod := rfl
+
 /-- Commutator `LieRingModule` action `[a, m] = a ⬝ m - m ⬝ a` over `CommutatorLie A`. -/
 instance instLieRingModule (B : Bimodule R A M) :
     LieRingModule (CommutatorLie A) B.CommutatorLieMod where
@@ -171,8 +199,10 @@ instance instLieRingModule (B : Bimodule R A M) :
   leibniz_lie _ _ _ := ext <| by
     simp only [toMod_add, CommutatorLie.toAssoc_bracket, map_sub, LinearMap.sub_apply,
       B.lsmul_mul, B.rsmul_mul, B.rsmul_lsmul]; abel
+
 @[simp, grind =] lemma toMod_bracket (a : CommutatorLie A) :
     ⁅a, x⁆.toMod = B.lsmul a.toAssoc x.toMod - B.rsmul x.toMod a.toAssoc := rfl
+
 /-- Commutator `LieModule R` structure on `B.CommutatorLieMod` over `CommutatorLie A`. -/
 instance instLieModule [IsScalarTower R A A] [SMulCommClass R A A] (B : Bimodule R A M) :
     LieModule R (CommutatorLie A) B.CommutatorLieMod where
@@ -181,12 +211,15 @@ instance instLieModule [IsScalarTower R A A] [SMulCommClass R A A] (B : Bimodule
 end CommutatorLieMod
 private def toAssocLM : CommutatorLie A →ₗ[R] A :=
   { toFun := CommutatorLie.toAssoc, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private def ofModLM (B : Bimodule R A M) : M →ₗ[R] B.CommutatorLieMod :=
   { toFun := .ofMod, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] lemma CommutatorLieMod.toMod_sum {B : Bimodule R A M} {ι : Type*} (s : Finset ι)
     (g : ι → B.CommutatorLieMod) : (∑ i ∈ s, g i).toMod = ∑ i ∈ s, (g i).toMod :=
   map_sum ({ toFun := CommutatorLieMod.toMod, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } :
     B.CommutatorLieMod →+ M) g s
+
 /-- Total antisymmetrization of Hochschild $n$-cochains into alternating $n$-cochains. -/
 def hochschildToCE (B : Bimodule R A M) (n : ℕ) :
     ((Fin n → A) →ₘₗ[R] M) →ₗ[R] (CommutatorLie A [⋀^Fin n]→ₗ[R] B.CommutatorLieMod) where
@@ -199,11 +232,13 @@ def hochschildToCE (B : Bimodule R A M) (n : ℕ) :
       MultilinearMap.compLinearMap_apply, smul_apply, CommutatorLieMod.toMod_ofMod,
       CommutatorLieMod.toMod_smul, Finset.smul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ smul_comm _ _ _
+
 @[simp, grind =] theorem hochschildToCE_apply (B : Bimodule R A M) (n : ℕ)
     (f : (Fin n → A) →ₘₗ[R] M) (v : Fin n → CommutatorLie A) : B.hochschildToCE n f v =
       .ofMod (∑ σ : Equiv.Perm (Fin n), Equiv.Perm.sign σ • f (fun i ↦ (v (σ i)).toAssoc)) := by
   ext; simp [hochschildToCE, ofModLM, toAssocLM, MultilinearMap.alternatization_apply,
     Units.smul_def]
+
 @[grind =] theorem toMod_hochschildToCE_apply (B : Bimodule R A M) (n : ℕ)
     (f : (Fin n → A) →ₘₗ[R] M) (v : Fin n → CommutatorLie A) : (B.hochschildToCE n f v).toMod =
       ∑ σ : Equiv.Perm (Fin n), Equiv.Perm.sign σ • f (fun i ↦ (v (σ i)).toAssoc) := by simp
@@ -214,14 +249,18 @@ variable {R : Type u} {A : Type v} {M : Type w} [CommRing R] [NonUnitalRing A] [
   [IsScalarTower R A A] [SMulCommClass R A A] [AddCommGroup M] [Module R M]
 private def insPerm {N : ℕ} (q : Fin (N + 1)) (τ : Perm (Fin N)) : Perm (Fin (N + 1)) :=
   (q.cycleRange)⁻¹ * Perm.decomposeFin.symm (0, τ)
+
 private lemma insPerm_zero {N : ℕ} (q : Fin (N + 1)) (τ : Perm (Fin N)) : insPerm q τ 0 = q := by
   simp [insPerm, Perm.inv_def, Fin.cycleRange_symm_zero]
+
 private lemma insPerm_succ {N : ℕ} (q : Fin (N + 1)) (τ : Perm (Fin N)) (j : Fin N) :
     insPerm q τ j.succ = q.succAbove (τ j) := by
   simp [insPerm, Perm.inv_def, Fin.cycleRange_symm_succ]
+
 private lemma sign_insPerm {N : ℕ} (q : Fin (N + 1)) (τ : Perm (Fin N)) :
     Perm.sign (insPerm q τ) = (-1) ^ (q : ℕ) * Perm.sign τ := by
   simp [insPerm, Fin.sign_cycleRange]
+
 private def insPermEquiv {N : ℕ} : Fin (N + 1) × Perm (Fin N) ≃ Perm (Fin (N + 1)) where
   toFun p := insPerm p.1 p.2; invFun σ := (σ 0, (Perm.decomposeFin ((σ 0).cycleRange * σ)).2)
   left_inv := fun ⟨q, τ⟩ ↦ by
@@ -234,6 +273,7 @@ private def insPermEquiv {N : ℕ} : Fin (N + 1) × Perm (Fin N) ≃ Perm (Fin (
       rw [Prod.mk.eta, symm_apply_apply] at h; simpa [ρ, Fin.cycleRange_self] using h.symm
     simp [insPerm, show Perm.decomposeFin.symm (0, (Perm.decomposeFin ρ).2) = ρ by
       rw [← hfst, Prod.mk.eta, symm_apply_apply], ρ, ← mul_assoc]
+
 omit [IsScalarTower R A A] [SMulCommClass R A A] in
 private lemma outer_sum_aux (B : Bimodule R A M) (g : A →ₗ[R] M →ₗ[R] M) {m : ℕ}
     (f : (Fin (m + 1) → A) →ₘₗ[R] M) (v : Fin (m + 2) → CommutatorLie A) :
@@ -249,6 +289,7 @@ private lemma outer_sum_aux (B : Bimodule R A M) (g : A →ₗ[R] M →ₗ[R] M)
     fun j ↦ ((i.removeNth v) (τ j)).toAssoc by ext j; simp [Fin.tail, insPerm_succ,
       Fin.removeNth_apply], Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
     mul_smul]
+
 omit [IsScalarTower R A A] [SMulCommClass R A A] in
 private lemma outer_right_sum_eq (B : Bimodule R A M) {m : ℕ}
     (f : (Fin (m + 1) → A) →ₘₗ[R] M) (v : Fin (m + 2) → CommutatorLie A) :
@@ -276,12 +317,15 @@ private lemma outer_right_sum_eq (B : Bimodule R A M) {m : ℕ}
   rw [hrot, smul_smul, show (-1 : ℤ) ^ (m + 2) * (-1 : ℤ) ^ (m + 1) = -1 by
     rw [← pow_add, show m + 2 + (m + 1) = 2 * m + 3 by omega, pow_add, pow_mul]; norm_num,
     neg_one_smul]; exact congrArg (-·) (B.outer_sum_aux B.rsmul.flip f v)
+
 private def shiftPairPerm {m : ℕ} (k : Fin (m + 1)) : Perm (Fin (m + 2)) :=
   (insPerm k.castSucc (insPerm k 1))⁻¹
+
 private lemma sign_shiftPairPerm {m : ℕ} (k : Fin (m + 1)) : Perm.sign (shiftPairPerm k) = 1 := by
   ext; simp only [shiftPairPerm, Perm.sign_inv, sign_insPerm, Perm.sign_one, mul_one,
     Fin.val_castSucc, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
   rw [← pow_add, ← two_mul, pow_mul]; norm_num
+
 private lemma contractNth_comp_shiftPairPerm {m : ℕ} (k : Fin (m + 1)) (b : Fin (m + 2) → A) :
     Fin.contractNth k.castSucc (· * ·) (b ∘ shiftPairPerm k) =
       (Fin.contractNth 0 (· * ·) b) ∘ k.cycleRange := by
@@ -301,6 +345,7 @@ private lemma contractNth_comp_shiftPairPerm {m : ℕ} (k : Fin (m + 1)) (b : Fi
     rw [Fin.cycleRange_symm_succ, Fin.contractNth_apply_of_gt 0 _ _ _ (Fin.succ_pos l),
       Fin.contractNth_apply_of_ne _ _ _ _ (Fin.val_ne_of_ne (Fin.succAbove_ne k l).symm),
       Function.comp_apply]; congr 1; rw [ρ.symm_apply_eq]; simp [ρ, insPerm_succ]
+
 omit [IsScalarTower R A A] [SMulCommClass R A A] in
 private lemma map_cons_comp_cycleRange_sub {m : ℕ} (f : (Fin (m + 1) → A) →ₘₗ[R] M)
     (k : Fin (m + 1)) (x y : A) (t : Fin m → A) :
@@ -314,6 +359,7 @@ private lemma map_cons_comp_cycleRange_sub {m : ℕ} (f : (Fin (m + 1) → A) �
         hjk (k.cycleRange.injective (h.trans (Fin.cycleRange_self k).symm))
       rw [Function.update_of_ne hjk, Function.comp_apply, Function.comp_apply, hr]; rfl
   rw [hupd x, hupd y, hupd (x - y), ← f.map_update_sub]
+
 private lemma sum_perm_lt_swap {m : ℕ} {G : Type*} [AddCommGroup G] (H : Perm (Fin (m + 2)) → G) :
     ∑ σ : Perm (Fin (m + 2)), H σ = ∑ σ ∈ Finset.univ.filter
       (fun σ : Perm (Fin (m + 2)) ↦ σ 0 < σ 1), (H σ + H (σ * swap 0 1)) := by
@@ -327,6 +373,7 @@ private lemma sum_perm_lt_swap {m : ℕ} {G : Type*} [AddCommGroup G] (H : Perm 
       not_lt] at hσ'; refine ⟨σ' * swap 0 1, ?_, by simp [mul_assoc]⟩
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Perm.mul_apply, swap_apply_left,
       swap_apply_right]; exact lt_of_le_of_ne hσ' (σ'.injective.ne (by simp)).symm
+
 private lemma sum_filter_lt_eq_sum_Ici {m : ℕ} {G : Type*} [AddCommGroup G]
     (F : Perm (Fin (m + 2)) → G) :
     ∑ σ ∈ Finset.univ.filter (fun σ : Perm (Fin (m + 2)) ↦ σ 0 < σ 1), F σ =
@@ -360,8 +407,10 @@ private lemma sum_filter_lt_eq_sum_Ici {m : ℕ} {G : Type*} [AddCommGroup G]
         fun q ↦ by by_cases h : i ≤ q <;> simp [ge_iff_le, h, hc],
     ← Finset.sum_filter, show Finset.univ.filter (fun q : Fin (m + 1) ↦ q ≥ i) = Finset.Ici i by
       ext x; simp]; rfl
+
 private def cycleInsEquiv (m : ℕ) : Fin (m + 1) × Perm (Fin m) ≃ Perm (Fin (m + 1)) :=
   ((Equiv.refl _).prodCongr (Equiv.inv _)).trans insPermEquiv |>.trans (Equiv.inv _)
+
 private lemma cycleInsEquiv_apply {m : ℕ} (k : Fin (m + 1)) (τ : Perm (Fin m)) :
     cycleInsEquiv m (k, τ) = insPerm 0 τ * k.cycleRange := by
   have h : insPerm 0 τ * k.cycleRange * insPerm k τ⁻¹ = 1 := by
@@ -369,16 +418,19 @@ private lemma cycleInsEquiv_apply {m : ℕ} (k : Fin (m + 1)) (τ : Perm (Fin m)
     | zero => simp [insPerm_zero, Fin.cycleRange_self]
     | succ l => simp [insPerm_succ, Fin.cycleRange_succAbove]
   exact (eq_inv_of_mul_eq_one_left h).symm
+
 private lemma sign_cycleInsEquiv {m : ℕ} (k : Fin (m + 1)) (τ : Perm (Fin m)) :
     Perm.sign (cycleInsEquiv m (k, τ)) = (-1) ^ (k : ℕ) * Perm.sign τ := by
   rw [cycleInsEquiv_apply, map_mul, sign_insPerm, Fin.val_zero, pow_zero, one_mul,
     Fin.sign_cycleRange, mul_comm]
+
 private lemma contractNth_zero_eq {m : ℕ} (g : Fin (m + 2) → A) :
     Fin.contractNth 0 (· * ·) g = Fin.cons (g 0 * g 1) (fun l ↦ g l.succ.succ) := by
   ext r; cases r using Fin.cases with
   | zero => rw [Fin.contractNth_apply_of_eq _ _ _ _ rfl, Fin.cons_zero, Fin.castSucc_zero,
       Fin.succ_zero_eq_one]
   | succ l => rw [Fin.contractNth_apply_of_gt _ _ _ _ (Fin.succ_pos l), Fin.cons_succ]
+
 omit [IsScalarTower R A A] [SMulCommClass R A A] in
 private lemma inner_sum_eq (B : Bimodule R A M) {m : ℕ}
     (f : (Fin (m + 1) → A) →ₘₗ[R] M) (v : Fin (m + 2) → CommutatorLie A) :
@@ -445,6 +497,7 @@ private lemma inner_sum_eq (B : Bimodule R A M) {m : ℕ}
       (-1 : ℤ) ^ ((i : ℕ) + (j : ℕ) + 1) * Perm.sign (cycleInsEquiv m (k, τ)) by
     rw [sign_cycleInsEquiv, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
       pow_succ (-1 : ℤ) (k : ℕ), pow_succ (-1 : ℤ) ((i : ℕ) + (j : ℕ))]; ring, mul_smul]
+
 /-- Total antisymmetrization commutes with the Hochschild coboundary and Chevalley–Eilenberg
 differential: $d_{\mathrm{CE}}^n(\varepsilon_n(f)) = \varepsilon_{n+1}(\delta^n f)$. -/
 theorem d_hochschildToCE (B : Bimodule R A M) (n : ℕ) (f : (Fin n → A) →ₘₗ[R] M) :
@@ -472,6 +525,7 @@ theorem d_hochschildToCE (B : Bimodule R A M) (n : ℕ) (f : (Fin n → A) →�
     rw [B.outer_sum_aux B.lsmul f v, B.outer_right_sum_eq f v, B.inner_sum_eq f v]
     simp only [CommutatorLieMod.toMod_sum, CommutatorLieMod.toMod_zsmul,
       CommutatorLieMod.toMod_bracket, smul_sub, Finset.sum_sub_distrib]; abel
+
 /-- Total antisymmetrization bundled as a morphism of cochain complexes. -/
 noncomputable def hochschildToCEComplex (B : Bimodule R A M) :
     B.hochschildCochainComplex ⟶
@@ -492,9 +546,11 @@ noncomputable def hochschildToCEComplex (B : Bimodule R A M) :
       B.hochschildCochainComplex_d_apply n x
     exact (hL.trans (B.d_hochschildToCE n _)).trans
       (congrArg (B.hochschildToCE (n + 1)) hR.symm)
+
 @[simp, grind =] theorem hochschildToCEComplex_f (B : Bimodule R A M) (n : ℕ) :
     B.hochschildToCEComplex.f n =
       (B.hochschildCochainComplexXIso n).hom ≫ ModuleCat.ofHom (B.hochschildToCE n) := by rfl
+
 /-- Map sending each Hochschild $n$-cocycle to its Chevalley–Eilenberg cohomology class. -/
 noncomputable def hochschildCocyclesToCE (B : Bimodule R A M) (n : ℕ) :
     B.hochschildCocycles n →ₗ[R] Cohomology.cohomology R (CommutatorLie A) B.CommutatorLieMod n :=
@@ -502,6 +558,7 @@ noncomputable def hochschildCocyclesToCE (B : Bimodule R A M) (n : ℕ) :
     (CochainComplex.next ℕ n) (B.hochschildToCE n ∘ₗ (B.hochschildCocycles n).subtype) fun z ↦ by
       rw [Cohomology.cochainComplex_d_succ]; exact (B.d_hochschildToCE n z.1).trans
         (by rw [(B.mem_hochschildCocycles_iff).1 z.2]; exact map_zero _)
+
 theorem hochschildCocyclesToCE_eq (B : Bimodule R A M) (n : ℕ) (z : B.hochschildCocycles n)
     (hj : ∀ w : B.hochschildCocycles n,
       (Cohomology.cochainComplex R (CommutatorLie A) B.CommutatorLieMod).d n (n + 1)
@@ -510,6 +567,7 @@ theorem hochschildCocyclesToCE_eq (B : Bimodule R A M) (n : ℕ) (z : B.hochschi
       (Cohomology.cochainComplex R (CommutatorLie A) B.CommutatorLieMod).moduleCatHomologyClass
         (CochainComplex.next ℕ n)
         (B.hochschildToCE n ∘ₗ (B.hochschildCocycles n).subtype) hj z := by rfl
+
 /-- Explicit $R$-linear map induced by antisymmetrization on module-level cohomology. -/
 noncomputable def hochschildToCECohomology (B : Bimodule R A M) (n : ℕ) :
     B.hochschildCohomology n →ₗ[R]
@@ -526,11 +584,13 @@ noncomputable def hochschildToCECohomology (B : Bimodule R A M) (n : ℕ) :
           (CochainComplex.prev_nat_succ n) ψ).2 ⟨B.hochschildToCE n φ, by
             rw [Cohomology.cochainComplex_d_succ]
             exact (B.d_hochschildToCE n φ).trans (congrArg _ hφ)⟩
+
 @[simp, grind =] theorem hochschildToCECohomology_mk (B : Bimodule R A M) (n : ℕ)
     (ψ : B.hochschildCocycles n) :
     B.hochschildToCECohomology n (B.hochschildCohomologyMk n ψ) =
       B.hochschildCocyclesToCE n ψ :=
   B.hochschildCohomologyDesc_hochschildCohomologyMk n _ _ ψ
+
 /-- Compatibility of `hochschildToCECohomology` with `HomologicalComplex.homologyMap`. -/
 theorem homologyMap_hochschildToCEComplex (B : Bimodule R A M) (n : ℕ) :
     (HomologicalComplex.homologyMap B.hochschildToCEComplex n).hom =
@@ -571,9 +631,11 @@ def mulCochain (R : Type u) (A : Type v) [CommSemiring R]
   MultilinearMap.mk' (fun a ↦ a 0 * a 1)
     (fun _ i _ _ ↦ by fin_cases i <;> simp [add_mul, mul_add])
     (fun _ i _ _ ↦ by fin_cases i <;> simp [smul_mul_assoc, mul_smul_comm])
+
 @[simp, grind =] lemma mulCochain_apply {R : Type u} {A : Type v} [CommSemiring R]
     [NonUnitalSemiring A] [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]
     (a : Fin 2 → A) : mulCochain R A a = a 0 * a 1 := by rfl
+
 /-- The multiplication $2$-cochain `mulCochain R A` is a Hochschild $2$-cocycle of
 `Bimodule.adjoint R A`. -/
 theorem mulCochain_mem_hochschildCocycles (R : Type u) (A : Type v) [CommRing R]
@@ -582,6 +644,7 @@ theorem mulCochain_mem_hochschildCocycles (R : Type u) (A : Type v) [CommRing R]
   rw [mem_hochschildCocycles_iff]; ext a; rw [hochschildCoboundary_two_apply]
   simp only [adjoint_lsmul_apply, adjoint_rsmul_apply, mulCochain_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one, mul_assoc, zero_apply]; abel
+
 /-- Total antisymmetrization of `mulCochain R A` evaluates to the commutator bracket
 $x y - y x$. -/
 theorem hochschildToCE_mulCochain_apply {R : Type u} {A : Type v} [CommRing R] [NonUnitalRing A]
@@ -591,6 +654,7 @@ theorem hochschildToCE_mulCochain_apply {R : Type u} {A : Type v} [CommRing R] [
   rw [toMod_hochschildToCE_apply, show (Finset.univ : Finset (Equiv.Perm (Fin 2))) =
     {1, Equiv.swap 0 1} by decide, Finset.sum_pair (by decide), Equiv.Perm.sign_one,
     Equiv.Perm.sign_swap (by decide)]; simp [sub_eq_add_neg]
+
 /-- Over any nontrivial commutative ring `R`, the identity matrix defines a nonzero $0$-th
 Hochschild cohomology class on $M_2(R)$. -/
 theorem hochschildCohomologyMk_zero_id_matrix_ne_zero (R : Type u) [CommRing R] [Nontrivial R] :
@@ -599,6 +663,7 @@ theorem hochschildCohomologyMk_zero_id_matrix_ne_zero (R : Type u) [CommRing R] 
         rw [mem_hochschildCocycles_zero_iff]; intro x; simp⟩ ≠ 0 := by
   rw [ne_eq, hochschildCohomologyMk_eq_zero_iff, mem_hochschildCoboundaries_zero_iff']; intro h
   have h1 := congrArg (fun φ ↦ φ ![] (0 : Fin 2) (0 : Fin 2)) h; simp at h1
+
 /-- Over any nontrivial commutative ring `R`, antisymmetrization of `mulCochain` on $M_2(R)$
 is a nonzero Chevalley–Eilenberg $2$-cochain. -/
 theorem hochschildToCE_mulCochain_matrix_ne_zero (R : Type u) [CommRing R] [Nontrivial R] :

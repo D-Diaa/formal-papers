@@ -389,17 +389,21 @@ include hzK₁ hcK₂ hcC₂ hu₁ hu₂
 noncomputable def snakeKerMap₁ : K₁ ⟶ K₂ :=
   (E.isKernelCokernelPair _ hcK₂).lift (κ₁ ≫ A.f)
     (ker_factor_zero E φ.comm₁₂.symm hzK₁ hcC₂ hu₁ hu₂)
+
 /-- Explicit kernel-lift formula for `snakeKerMap₁`. -/
 theorem snakeKerMap₁_def (h : (κ₁ ≫ A.f) ≫ p₂ = 0) : snakeKerMap₁ E φ hzK₁ hcK₂ hcC₂ hu₁ hu₂ =
     (E.isKernelCokernelPair _ hcK₂).lift (κ₁ ≫ A.f) h := by rfl
+
 /-- Composing `snakeKerMap₁` with `κ₂` equals `κ₁ ≫ A.f`. -/
 @[reassoc (attr := simp)]
 theorem snakeKerMap₁_comp : snakeKerMap₁ E φ hzK₁ hcK₂ hcC₂ hu₁ hu₂ ≫ κ₂ = κ₁ ≫ A.f :=
   (E.isKernelCokernelPair _ hcK₂).lift_f _ _
+
 /-- Uniqueness of `snakeKerMap₁` as the morphism `K₁ ⟶ K₂` intertwining `κ₁, κ₂` with `A.f`. -/
 theorem eq_snakeKerMap₁ (l : K₁ ⟶ K₂) (hl : l ≫ κ₂ = κ₁ ≫ A.f) :
     l = snakeKerMap₁ E φ hzK₁ hcK₂ hcC₂ hu₁ hu₂ :=
   (E.isKernelCokernelPair _ hcK₂).eq_lift _ _ l hl
+
 /-- When `A` and `(κ₁, p₁)` are `E`-conflations, `snakeKerMap₁` is a monomorphism. -/
 theorem mono_snakeKerMap₁ (hA : E.Conflation A)
     (hcK₁ : E.Conflation (ShortComplex.mk κ₁ p₁ hzK₁)) :
@@ -423,13 +427,16 @@ include hzK₂ hcK₃ hcC₃ hu₂ hu₃
 noncomputable def snakeKerMap₂ : K₂ ⟶ K₃ :=
   (E.isKernelCokernelPair _ hcK₃).lift (κ₂ ≫ A.g)
     (ker_factor_zero E φ.comm₂₃.symm hzK₂ hcC₃ hu₂ hu₃)
+
 /-- Explicit kernel-lift formula for `snakeKerMap₂`. -/
 theorem snakeKerMap₂_def (h : (κ₂ ≫ A.g) ≫ p₃ = 0) : snakeKerMap₂ E φ hzK₂ hcK₃ hcC₃ hu₂ hu₃ =
     (E.isKernelCokernelPair _ hcK₃).lift (κ₂ ≫ A.g) h := by rfl
+
 /-- Composing `snakeKerMap₂` with `κ₃` equals `κ₂ ≫ A.g`. -/
 @[reassoc (attr := simp)]
 theorem snakeKerMap₂_comp : snakeKerMap₂ E φ hzK₂ hcK₃ hcC₃ hu₂ hu₃ ≫ κ₃ = κ₂ ≫ A.g :=
   (E.isKernelCokernelPair _ hcK₃).lift_f _ _
+
 /-- Uniqueness of `snakeKerMap₂` as the morphism `K₂ ⟶ K₃` intertwining `κ₂, κ₃` with `A.g`. -/
 theorem eq_snakeKerMap₂ (l : K₂ ⟶ K₃) (hl : l ≫ κ₃ = κ₂ ≫ A.g) :
     l = snakeKerMap₂ E φ hzK₂ hcK₃ hcC₃ hu₂ hu₃ :=
@@ -448,14 +455,17 @@ include hzC₂ hcK₁ hcC₁ hu₁ hu₂
 noncomputable def snakeCokerMap₁ : C₁ ⟶ C₂ :=
   (E.isKernelCokernelPair _ hcC₁).desc (B.f ≫ π₂)
     (coker_factor_zero E φ.comm₁₂.symm hzC₂ hcK₁ hu₁ hu₂)
+
 /-- Explicit cokernel-descend formula for `snakeCokerMap₁`. -/
 theorem snakeCokerMap₁_def (h : m₁ ≫ (B.f ≫ π₂) = 0) :
     snakeCokerMap₁ E φ hzC₂ hcK₁ hcC₁ hu₁ hu₂ =
     (E.isKernelCokernelPair _ hcC₁).desc (B.f ≫ π₂) h := by rfl
+
 /-- Precomposing `snakeCokerMap₁` with `π₁` equals `B.f ≫ π₂`. -/
 @[reassoc (attr := simp)]
 theorem comp_snakeCokerMap₁ : π₁ ≫ snakeCokerMap₁ E φ hzC₂ hcK₁ hcC₁ hu₁ hu₂ = B.f ≫ π₂ :=
   (E.isKernelCokernelPair _ hcC₁).g_desc _ _
+
 /-- Uniqueness of `snakeCokerMap₁` as the morphism `C₁ ⟶ C₂` intertwining `π₁, π₂` with `B.f`. -/
 theorem eq_snakeCokerMap₁ (l : C₁ ⟶ C₂) (hl : π₁ ≫ l = B.f ≫ π₂) :
     l = snakeCokerMap₁ E φ hzC₂ hcK₁ hcC₁ hu₁ hu₂ :=
@@ -474,18 +484,22 @@ include hzC₃ hcK₂ hcC₂ hu₂ hu₃
 noncomputable def snakeCokerMap₂ : C₂ ⟶ C₃ :=
   (E.isKernelCokernelPair _ hcC₂).desc (B.g ≫ π₃)
     (coker_factor_zero E φ.comm₂₃.symm hzC₃ hcK₂ hu₂ hu₃)
+
 /-- Explicit cokernel-descend formula for `snakeCokerMap₂`. -/
 theorem snakeCokerMap₂_def (h : m₂ ≫ (B.g ≫ π₃) = 0) :
     snakeCokerMap₂ E φ hzC₃ hcK₂ hcC₂ hu₂ hu₃ =
     (E.isKernelCokernelPair _ hcC₂).desc (B.g ≫ π₃) h := by rfl
+
 /-- Precomposing `snakeCokerMap₂` with `π₂` equals `B.g ≫ π₃`. -/
 @[reassoc (attr := simp)]
 theorem comp_snakeCokerMap₂ : π₂ ≫ snakeCokerMap₂ E φ hzC₃ hcK₂ hcC₂ hu₂ hu₃ = B.g ≫ π₃ :=
   (E.isKernelCokernelPair _ hcC₂).g_desc _ _
+
 /-- Uniqueness of `snakeCokerMap₂` as the morphism `C₂ ⟶ C₃` intertwining `π₂, π₃` with `B.g`. -/
 theorem eq_snakeCokerMap₂ (l : C₂ ⟶ C₃) (hl : π₂ ≫ l = B.g ≫ π₃) :
     l = snakeCokerMap₂ E φ hzC₃ hcK₂ hcC₂ hu₂ hu₃ :=
   (E.isKernelCokernelPair _ hcC₂).eq_desc _ _ l hl
+
 /-- When `B` and `(m₃, π₃)` are `E`-conflations, `snakeCokerMap₂` is an epimorphism. -/
 theorem epi_snakeCokerMap₂ (hB : E.Conflation B)
     (hcC₃ : E.Conflation (ShortComplex.mk m₃ π₃ hzC₃)) :
@@ -515,6 +529,7 @@ theorem snakeKerMap_comp_zero (hzK₁ : κ₁ ≫ p₁ = 0)
   have : Mono κ₃ := (E.isKernelCokernelPair _ hcK₃).mono_f
   exact (cancel_mono κ₃).mp (by rw [zero_comp, Category.assoc, snakeKerMap₂_comp,
     snakeKerMap₁_comp_assoc, A.zero, comp_zero])
+
 /-- The induced cokernel maps satisfy `f_C ≫ g_C = 0`. -/
 @[reassoc (attr := simp)]
 theorem snakeCokerMap_comp_zero {hzK₁ : κ₁ ≫ p₁ = 0} {hzC₁ : m₁ ≫ π₁ = 0}
@@ -569,6 +584,7 @@ noncomputable def snakeConnecting : K₃ ⟶ C₁ :=
       (by rw [Category.assoc, hBpair.lift_f, ← Category.assoc, baseChangeι_fst, φ.comm₁₂])
     change baseChangeι A sq ≫ (b ≫ π₁) = 0
     rw [← Category.assoc, hlb, ← hu₁, Category.assoc, hzC₁, comp_zero]
+
 /-- Explicit pullback/base-change formula for `snakeConnecting`. -/
 theorem snakeConnecting_def
     (hp : HasPullback A.g κ₃ := E.hasPullbacks_deflations.hasPullback κ₃ (E.isDeflation_g hA))
@@ -581,6 +597,7 @@ theorem snakeConnecting_def
       ((E.isKernelCokernelPair B hB).lift (pullback.fst A.g κ₃ ≫ φ.τ₂) hbz ≫ π₁) hdesc := by
   have : Subsingleton (HasPullback A.g κ₃) := inferInstance
   cases Subsingleton.elim hp (E.hasPullbacks_deflations.hasPullback κ₃ (E.isDeflation_g hA)); rfl
+
 /-- Universal diagram-chase property of `snakeConnecting`: for any test object `T` and morphisms
 `t : T ⟶ K₃`, `a₂ : T ⟶ A.X₂`, `b₁ : T ⟶ B.X₁` with `a₂ ≫ A.g = t ≫ κ₃` and
 `a₂ ≫ φ.τ₂ = b₁ ≫ B.f`, one has `t ≫ snakeConnecting ... = b₁ ≫ π₁`. -/
@@ -598,6 +615,7 @@ theorem comp_snakeConnecting_of_diagram {T : C} (t : T ⟶ K₃) (a₂ : T ⟶ A
   have hδ : pullback.snd A.g κ₃ ≫ snakeConnecting E φ hA hB hcC₁ hcK₃ hu₁ hu₃ = b ≫ π₁ :=
     (E.isKernelCokernelPair _ hbase).g_desc _ _
   rw [← sq.lift_snd a₂ t ht, Category.assoc, hδ, ← Category.assoc, hwb]
+
 /-- Uniqueness of `snakeConnecting`: any morphism `δ' : K₃ ⟶ C₁` satisfying the universal
 diagram-chase specification equals `snakeConnecting`. -/
 theorem eq_snakeConnecting_of_spec (δ' : K₃ ⟶ C₁)
@@ -632,6 +650,7 @@ theorem snakeKerMap₂_snakeConnecting (hcC₁ : E.Conflation (ShortComplex.mk m
   rw [comp_snakeConnecting_of_diagram E φ hA hB hcC₁ hcK₃ hu₁ hu₃
     (snakeKerMap₂ E φ hzK₂ hcK₃ hcC₃ hu₂ hu₃) κ₂ 0 (snakeKerMap₂_comp _ _ _ _ _ _ _).symm hb,
     zero_comp]
+
 /-- The composite `δ ≫ f_C : K₃ ⟶ C₂` vanishes. -/
 @[reassoc (attr := simp)]
 theorem snakeConnecting_snakeCokerMap₁ (hcK₁ : E.Conflation (ShortComplex.mk κ₁ p₁ hzK₁))
@@ -825,6 +844,7 @@ theorem exists_conflation_snakeConnecting :
       _ = (barp₂ ≫ j_W) ≫ (c₁ ≫ eC.hom) := by rw [← hjWc₁]; simp [Category.assoc]
       _ = q ≫ δ := by rw [hp₂_jW, heC, hqδ]
   exact ⟨V, q_δ, j_δ, hgK_qδ, hjδ_fC, hKKV, hVCC, hfac_δ⟩
+
 /-- In a weakly idempotent complete exact category `(C, E)`, under the hypotheses of the snake
 lemma (`φ.τ₁` an `E`-inflation, `φ.τ₃` an `E`-deflation, and `φ.τ₂` factored via `E`-conflations),
 the connecting morphism `snakeConnecting` is `E`-admissible. -/
@@ -838,7 +858,9 @@ end SnakeLemma
 
 section SnakeWitnesses
 private def q2Obj : notIsoOneDim.FullSubcategory := ⟨FGModuleCat.of ℚ (ℚ × ℚ), by simp⟩
+
 private def q3Obj : notIsoOneDim.FullSubcategory := ⟨FGModuleCat.of ℚ (ℚ × (ℚ × ℚ)), by simp⟩
+
 private def q5Obj : notIsoOneDim.FullSubcategory :=
   ⟨FGModuleCat.of ℚ ((ℚ × (ℚ × ℚ)) × (ℚ × ℚ)), by simp⟩
 

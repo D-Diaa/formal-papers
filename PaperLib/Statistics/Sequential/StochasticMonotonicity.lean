@@ -72,16 +72,20 @@ variable {Ω : Type*}
 
 private lemma sm_const_loc (m : MeasurableSpace Ω) (c : ℝ) :
     StronglyMeasurable[m] (fun _ : Ω ↦ c) := @stronglyMeasurable_const _ _ m _ c
+
 private lemma sm_sup_loc {m : MeasurableSpace Ω} {f g : Ω → ℝ}
     (hf : StronglyMeasurable[m] f) (hg : StronglyMeasurable[m] g) :
     StronglyMeasurable[m] (fun ω ↦ max (f ω) (g ω)) := by
   let _ : MeasurableSpace Ω := m; exact hf.sup hg
+
 private lemma natCast_eq_some_loc : ∀ m : ℕ, (m : WithTop ℕ) = WithTop.some m
   | 0 => rfl
   | m + 1 => by rw [Nat.cast_succ, natCast_eq_some_loc m]; rfl
+
 private lemma stoppedValue_eq_of_coe (u : ℕ → Ω → ℝ) {τ : Ω → WithTop ℕ} {k : ℕ} {ω : Ω}
     (h : τ ω = (k : WithTop ℕ)) : stoppedValue u τ ω = u k ω := by
   rw [stoppedValue, h, natCast_eq_some_loc]; rfl
+
 private lemma sInf_image_one_le_eq_hittingAfter (u : ℕ → Ω → ℝ) (S : Set ℝ) (ω : Ω) :
     sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ u n ω ∈ S}) =
       hittingAfter u S 1 ω := by
@@ -100,25 +104,31 @@ private lemma sInf_image_one_le_eq_hittingAfter (u : ℕ → Ω → ℝ) (S : Se
 noncomputable def headCusumProcess (Z : ℕ → Ω → ℝ) (x : ℝ) : ℕ → Ω → ℝ
   | 0, _ => x
   | n + 1, ω => max (headCusumProcess Z x n ω + Z n ω) 0
+
 /-- Definitional recursion for `headCusumProcess`. -/
 theorem headCusumProcess_def (Z : ℕ → Ω → ℝ) (x : ℝ) (n : ℕ) (ω : Ω) :
     headCusumProcess Z x n ω =
       match n with | 0 => x | k + 1 => max (headCusumProcess Z x k ω + Z k ω) 0 := by
   cases n <;> rfl
+
 /-- At time `0`, `headCusumProcess Z x 0 ω` equals the head-start value `x`. -/
 @[simp, grind =] theorem headCusumProcess_zero (Z : ℕ → Ω → ℝ) (x : ℝ) (ω : Ω) :
     headCusumProcess Z x 0 ω = x := by rfl
+
 /-- One-step recursion `W_{n + 1}^{(x)}(ω) = max (W_n^{(x)}(ω) + Z_n(ω)) 0`. -/
 @[simp, grind =] theorem headCusumProcess_succ (Z : ℕ → Ω → ℝ) (x : ℝ) (n : ℕ) (ω : Ω) :
     headCusumProcess Z x (n + 1) ω = max (headCusumProcess Z x n ω + Z n ω) 0 := by rfl
+
 /-- At zero head start `x = 0`, `headCusumProcess Z 0` coincides with `cusumProcess Z`. -/
 @[simp, grind =] theorem headCusumProcess_zero_headStart (Z : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     headCusumProcess Z 0 n ω = cusumProcess Z n ω := by
   induction n with | zero => rfl | succ n ih => simp [ih]
+
 /-- For `0 ≤ x`, `headCusumProcess Z x n ω` is everywhere nonnegative. -/
 theorem headCusumProcess_nonneg {x : ℝ} (hx : 0 ≤ x) (Z : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     0 ≤ headCusumProcess Z x n ω := by
   cases n with | zero => exact hx | succ _ => exact le_max_right _ _
+
 /-- If each `Z n` is `ℱ (n + 1)`-strongly measurable, `headCusumProcess Z x` is strongly adapted. -/
 theorem stronglyAdapted_headCusumProcess {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
     {Z : ℕ → Ω → ℝ} (hZ : ∀ n, StronglyMeasurable[ℱ (n + 1)] (Z n)) (x : ℝ) :
@@ -127,6 +137,7 @@ theorem stronglyAdapted_headCusumProcess {m0 : MeasurableSpace Ω} {ℱ : Filtra
   | n + 1 => sm_sup_loc
       (((stronglyAdapted_headCusumProcess hZ x n).mono (ℱ.mono (Nat.le_succ n))).add (hZ n))
       (sm_const_loc (ℱ (n + 1)) 0)
+
 /-- **Closed-form decomposition**: for `0 ≤ x`, `W_n^{(x)}(ω) = max (x + S_n(ω)) (W_n(ω))`. -/
 theorem headCusumProcess_eq_max {x : ℝ} (hx : 0 ≤ x) (Z : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     headCusumProcess Z x n ω = max (x + partialSumProcess Z n ω) (cusumProcess Z n ω) := by
@@ -140,12 +151,14 @@ theorem headCusumProcess_eq_max {x : ℝ} (hx : 0 ≤ x) (Z : ℕ → Ω → ℝ
       · rw [max_eq_right h, max_eq_right (by linarith)]
       · rw [max_eq_left h, max_eq_left (by linarith)]
     rw [hadd, max_assoc, add_assoc]
+
 /-- **Pathwise monotonicity in the head start**: `x₁ ≤ x₂` implies `W_n^{(x₁)} ≤ W_n^{(x₂)}`. -/
 theorem headCusumProcess_mono_headStart {x₁ x₂ : ℝ} (hx : x₁ ≤ x₂) (Z : ℕ → Ω → ℝ) (n : ℕ)
     (ω : Ω) : headCusumProcess Z x₁ n ω ≤ headCusumProcess Z x₂ n ω := by
   induction n with
   | zero => exact hx
   | succ _ ih => exact max_le_max_right 0 (add_le_add_left ih _)
+
 /-- **Subadditivity in the head start**: for `0 ≤ x`, `W_n^{(x)}(ω) ≤ W_n(ω) + x`. -/
 theorem headCusumProcess_le_cusumProcess_add {x : ℝ} (hx : 0 ≤ x) (Z : ℕ → Ω → ℝ) (n : ℕ)
     (ω : Ω) : headCusumProcess Z x n ω ≤ cusumProcess Z n ω + x := by
@@ -153,6 +166,7 @@ theorem headCusumProcess_le_cusumProcess_add {x : ℝ} (hx : 0 ≤ x) (Z : ℕ �
   refine max_le ?_ (le_add_of_nonneg_right hx)
   have hsum : partialSumProcess Z n ω ≤ cusumProcess Z n ω := sum_range_le_cusumProcess Z n ω
   linarith
+
 /-- **Pathwise Markov shift composition**: at horizon `k + m`, `headCusumProcess Z x` equals the
 head-started CUSUM process of the `k`-shifted increments initialized at `W_k^{(x)}(ω)`. -/
 theorem headCusumProcess_add_time (Z : ℕ → Ω → ℝ) (x : ℝ) (k m : ℕ) (ω : Ω) :
@@ -166,46 +180,55 @@ theorem headCusumProcess_add_time (Z : ℕ → Ω → ℝ) (x : ℝ) (k m : ℕ)
 `T^{(x)}(b)(ω) = inf {n ∈ ℕ | 1 ≤ n ∧ b ≤ W_n^{(x)}(ω)}` in `WithTop ℕ`. -/
 noncomputable def headCusumStoppingTime (Z : ℕ → Ω → ℝ) (x b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b ≤ headCusumProcess Z x n ω})
+
 /-- Definitional formula for `headCusumStoppingTime`. -/
 theorem headCusumStoppingTime_def (Z : ℕ → Ω → ℝ) (x b : ℝ) (ω : Ω) :
     headCusumStoppingTime Z x b ω =
       sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b ≤ headCusumProcess Z x n ω}) := by rfl
+
 /-- `headCusumStoppingTime Z x b` equals `hittingAfter (headCusumProcess Z x) (Set.Ici b) 1`. -/
 theorem headCusumStoppingTime_eq_hittingAfter (Z : ℕ → Ω → ℝ) (x b : ℝ) :
     headCusumStoppingTime Z x b = hittingAfter (headCusumProcess Z x) (Set.Ici b) 1 :=
   funext (sInf_image_one_le_eq_hittingAfter (headCusumProcess Z x) (Set.Ici b))
+
 /-- `headCusumStoppingTime Z x b ω ≤ n` iff `W_k^{(x)}(ω) ≥ b` for some `1 ≤ k ≤ n`. -/
 theorem headCusumStoppingTime_le_iff {Z : ℕ → Ω → ℝ} {x b : ℝ} {n : ℕ} {ω : Ω} :
     headCusumStoppingTime Z x b ω ≤ (n : WithTop ℕ) ↔
       ∃ k, 1 ≤ k ∧ k ≤ n ∧ b ≤ headCusumProcess Z x k ω := by
   rw [headCusumStoppingTime_eq_hittingAfter, natCast_eq_some_loc, hittingAfter_le_iff]
   simp [and_assoc]
+
 /-- `headCusumStoppingTime Z x b ω = ⊤` iff `W_n^{(x)}(ω) < b` for all `1 ≤ n`. -/
 theorem headCusumStoppingTime_eq_top_iff {Z : ℕ → Ω → ℝ} {x b : ℝ} {ω : Ω} :
     headCusumStoppingTime Z x b ω = ⊤ ↔ ∀ n, 1 ≤ n → headCusumProcess Z x n ω < b := by
   rw [headCusumStoppingTime_eq_hittingAfter, hittingAfter_eq_top_iff]; simp
+
 /-- `headCusumStoppingTime` is everywhere at least `1`. -/
 theorem one_le_headCusumStoppingTime (Z : ℕ → Ω → ℝ) (x b : ℝ) (ω : Ω) :
     (1 : WithTop ℕ) ≤ headCusumStoppingTime Z x b ω := by
   refine le_sInf ?_; rintro _ ⟨n, ⟨hn1, _⟩, rfl⟩; exact WithTop.coe_le_coe.mpr hn1
+
 /-- `headCusumStoppingTime Z x b` is an `ℱ`-stopping time when `Z n` is `ℱ (n + 1)`-measurable. -/
 theorem isStoppingTime_headCusumStoppingTime {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
     {Z : ℕ → Ω → ℝ} (hZ : ∀ n, StronglyMeasurable[ℱ (n + 1)] (Z n)) (x b : ℝ) :
     IsStoppingTime ℱ (headCusumStoppingTime Z x b) :=
   headCusumStoppingTime_eq_hittingAfter Z x b ▸
     (stronglyAdapted_headCusumProcess hZ x).adapted.isStoppingTime_hittingAfter measurableSet_Ici
+
 /-- On `{headCusumStoppingTime Z x b ≠ ⊤}`, the stopped head-started CUSUM process is at least
 `b`. -/
 theorem stoppedValue_headCusumProcess_ge_of_ne_top {Z : ℕ → Ω → ℝ} {x b : ℝ} {ω : Ω}
     (hne : headCusumStoppingTime Z x b ω ≠ ⊤) :
     b ≤ stoppedValue (headCusumProcess Z x) (headCusumStoppingTime Z x b) ω := by
   rw [headCusumStoppingTime_eq_hittingAfter] at hne ⊢; exact hittingAfter_mem_set_of_ne_top hne
+
 /-- For `1 ≤ k` with `(k : WithTop ℕ) < headCusumStoppingTime Z x b ω`, `W_k^{(x)}(ω) < b`. -/
 theorem headCusumProcess_lt_of_lt_headCusumStoppingTime {Z : ℕ → Ω → ℝ} {x b : ℝ} {k : ℕ} {ω : Ω}
     (hk1 : 1 ≤ k) (hk : (k : WithTop ℕ) < headCusumStoppingTime Z x b ω) :
     headCusumProcess Z x k ω < b := by
   rw [headCusumStoppingTime_eq_hittingAfter, natCast_eq_some_loc] at hk
   exact not_le.mp (notMem_of_lt_hittingAfter hk hk1)
+
 /-- For `0 < b`, `headCusumStoppingTime Z 0 b` coincides with `cusumStoppingTime Z b`. -/
 theorem headCusumStoppingTime_zero_headStart_eq_cusumStoppingTime {b : ℝ} (hb : 0 < b)
     (Z : ℕ → Ω → ℝ) : headCusumStoppingTime Z 0 b = cusumStoppingTime Z b := by
@@ -215,15 +238,18 @@ theorem headCusumStoppingTime_zero_headStart_eq_cusumStoppingTime {b : ℝ} (hb 
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact absurd h (by simp [hb.not_ge])
   · exact hn
+
 /-- `headCusumStoppingTime Z x b` is antitone in the head start `x`. -/
 theorem headCusumStoppingTime_antitone_headStart {x₁ x₂ : ℝ} (hx : x₁ ≤ x₂) (Z : ℕ → Ω → ℝ)
     (b : ℝ) (ω : Ω) : headCusumStoppingTime Z x₂ b ω ≤ headCusumStoppingTime Z x₁ b ω := by
   refine le_sInf ?_; rintro _ ⟨n, ⟨hn1, hbn⟩, rfl⟩
   exact sInf_le ⟨n, ⟨hn1, hbn.trans (headCusumProcess_mono_headStart hx Z n ω)⟩, rfl⟩
+
 /-- `headCusumStoppingTime Z x b` is monotone in the threshold `b`. -/
 theorem headCusumStoppingTime_mono_threshold {b₁ b₂ : ℝ} (hb : b₁ ≤ b₂) (Z : ℕ → Ω → ℝ) (x : ℝ)
     (ω : Ω) : headCusumStoppingTime Z x b₁ ω ≤ headCusumStoppingTime Z x b₂ ω := by
   refine le_sInf ?_; rintro _ ⟨n, ⟨hn1, hbn⟩, rfl⟩; exact sInf_le ⟨n, ⟨hn1, hb.trans hbn⟩, rfl⟩
+
 /-- **Threshold-shift lower bound**: for `0 ≤ x`,
 `headCusumStoppingTime Z 0 (b - x) ω ≤ headCusumStoppingTime Z x b ω`. -/
 theorem headCusumStoppingTime_sub_le {x : ℝ} (hx : 0 ≤ x) (Z : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
@@ -231,6 +257,7 @@ theorem headCusumStoppingTime_sub_le {x : ℝ} (hx : 0 ≤ x) (Z : ℕ → Ω �
   refine le_sInf ?_; rintro _ ⟨n, ⟨hn1, hbn⟩, rfl⟩; refine sInf_le ⟨n, ⟨hn1, ?_⟩, rfl⟩
   have hle := headCusumProcess_le_cusumProcess_add hx Z n ω
   rw [headCusumProcess_zero_headStart]; linarith
+
 /-- **Pathwise post-`k` shift identity**: if `W_j^{(x)}(ω) < b` for all `1 ≤ j ≤ k`, then
 `T^{(x)}(b)` equals `k` plus the stopping time of the `k`-shifted increments from `W_k^{(x)}(ω)`. -/
 theorem headCusumStoppingTime_eq_add_shift {Z : ℕ → Ω → ℝ} {x b : ℝ} {k : ℕ} {ω : Ω}
@@ -288,32 +315,38 @@ variable {Ω : Type*}
 noncomputable def twoSidedExitTime (Z : ℕ → Ω → ℝ) (x b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) ''
     {n : ℕ | 1 ≤ n ∧ (partialSumProcess Z n ω ≤ -x ∨ b - x ≤ partialSumProcess Z n ω)})
+
 /-- Definitional formula for `twoSidedExitTime`. -/
 theorem twoSidedExitTime_def (Z : ℕ → Ω → ℝ) (x b : ℝ) (ω : Ω) :
     twoSidedExitTime Z x b ω = sInf ((Nat.cast : ℕ → WithTop ℕ) ''
       {n : ℕ | 1 ≤ n ∧ (partialSumProcess Z n ω ≤ -x ∨ b - x ≤ partialSumProcess Z n ω)}) := by
   rfl
+
 /-- `twoSidedExitTime Z x b` equals
 `hittingAfter (partialSumProcess Z) (Set.Iic (-x) ∪ Set.Ici (b - x)) 1`. -/
 theorem twoSidedExitTime_eq_hittingAfter (Z : ℕ → Ω → ℝ) (x b : ℝ) :
     twoSidedExitTime Z x b =
       hittingAfter (partialSumProcess Z) (Set.Iic (-x) ∪ Set.Ici (b - x)) 1 :=
   funext (sInf_image_one_le_eq_hittingAfter (partialSumProcess Z) (Set.Iic (-x) ∪ Set.Ici (b - x)))
+
 /-- `twoSidedExitTime Z x b ω ≤ n` iff `partialSumProcess Z` exits `(-x, b - x)` by time `n`. -/
 theorem twoSidedExitTime_le_iff {Z : ℕ → Ω → ℝ} {x b : ℝ} {n : ℕ} {ω : Ω} :
     twoSidedExitTime Z x b ω ≤ (n : WithTop ℕ) ↔
       ∃ k, 1 ≤ k ∧ k ≤ n ∧ (partialSumProcess Z k ω ≤ -x ∨ b - x ≤ partialSumProcess Z k ω) := by
   rw [twoSidedExitTime_eq_hittingAfter, natCast_eq_some_loc, hittingAfter_le_iff]; simp [and_assoc]
+
 /-- `twoSidedExitTime Z x b ω = ⊤` iff `-x < S_n(ω) < b - x` for all `1 ≤ n`. -/
 theorem twoSidedExitTime_eq_top_iff {Z : ℕ → Ω → ℝ} {x b : ℝ} {ω : Ω} :
     twoSidedExitTime Z x b ω = ⊤ ↔
       ∀ n, 1 ≤ n → -x < partialSumProcess Z n ω ∧ partialSumProcess Z n ω < b - x := by
   rw [twoSidedExitTime_eq_hittingAfter, hittingAfter_eq_top_iff]
   simp only [mem_union, mem_Iic, mem_Ici, not_or, not_le]
+
 /-- `twoSidedExitTime` is everywhere at least `1`. -/
 theorem one_le_twoSidedExitTime (Z : ℕ → Ω → ℝ) (x b : ℝ) (ω : Ω) :
     (1 : WithTop ℕ) ≤ twoSidedExitTime Z x b ω := by
   refine le_sInf ?_; rintro _ ⟨n, ⟨hn1, _⟩, rfl⟩; exact WithTop.coe_le_coe.mpr hn1
+
 /-- `twoSidedExitTime Z x b` is an `ℱ`-stopping time when `Z n` is `ℱ (n + 1)`-measurable. -/
 theorem isStoppingTime_twoSidedExitTime {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
     {Z : ℕ → Ω → ℝ} (hZ : ∀ n, StronglyMeasurable[ℱ (n + 1)] (Z n)) (x b : ℝ) :
@@ -400,6 +433,7 @@ section IID
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ}
 
 private abbrev wtToENN (t : WithTop ℕ) : ℝ≥0∞ := ENat.toENNReal t
+
 private lemma measurable_wtToENN : Measurable wtToENN := measurable_of_countable _
 
 omit [IsProbabilityMeasure P] in
@@ -1252,12 +1286,14 @@ end PollakSiegmund
 section Witness
 private noncomputable def bernoulliQuarter : Measure Bool :=
   ((1 / 4 : ℝ≥0) : ℝ≥0∞) • Measure.dirac true + ((3 / 4 : ℝ≥0) : ℝ≥0∞) • Measure.dirac false
+
 private lemma isProbabilityMeasure_bernoulliQuarter : IsProbabilityMeasure bernoulliQuarter := by
   refine ⟨?_⟩
   have h1 : ((1 / 4 : ℝ≥0) : ℝ≥0∞) + ((3 / 4 : ℝ≥0) : ℝ≥0∞) = 1 := by
     rw [← ENNReal.coe_add]
     exact_mod_cast (by norm_num : (1 / 4 : ℝ≥0) + 3 / 4 = 1)
   simpa [bernoulliQuarter] using h1
+
 private lemma integral_bernoulliQuarter (g : Bool → ℝ) :
     ∫ b, g b ∂bernoulliQuarter = (1 / 4 : ℝ) * g true + (3 / 4 : ℝ) * g false := by
   rw [bernoulliQuarter,

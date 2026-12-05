@@ -828,7 +828,9 @@ end PadicSpecialization
 section ConcreteWitnesses
 
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Concrete finite-field witness ($p = 5, m = 4$): the quartic power-residue image of $2 \in

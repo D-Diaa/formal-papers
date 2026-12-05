@@ -411,13 +411,18 @@ private lemma diam_foldedCubeGraph_seven : (foldedCubeGraph 7).diam = 3 := by
     have : (foldedCubeGraph 7).dist (fun _ ↦ false) v₀ = 3 := by
       rw [dist_foldedCubeGraph_seven]; decide
     omega
+
 private abbrev wt6 (w : Fin 6 → Bool) : ℕ := hammingDist (fun _ ↦ false) w
+
 private lemma wt6_le_six (w : Fin 6 → Bool) : wt6 w ≤ 6 :=
   (hammingDist_le_card_fintype (x := fun _ ↦ false) (y := w)).trans_eq (Fintype.card_fin 6)
+
 private lemma wt6_eq_card_true (w : Fin 6 → Bool) :
     wt6 w = (Finset.univ.filter fun t : Fin 6 ↦ w t = true).card :=
   congrArg Finset.card (Finset.filter_congr fun t _ ↦ by cases w t <;> simp)
+
 private def canonVec6 (r : Fin 7) : Fin 6 → Bool := fun t ↦ decide (t.val < r.val)
+
 private lemma hammingDist_zero_canonVec6 (r : Fin 7) :
     hammingDist (fun _ ↦ false) (canonVec6 r) = r.val := by fin_cases r <;> decide
 
@@ -537,7 +542,9 @@ theorem isDistanceRegular_foldedCubeGraph_seven :
     fin_cases i <;> fin_cases r <;> revert huv <;> decide
 
 private def walshBitInt (b c : Bool) : ℤ := if b && c then -1 else 1
+
 private def walsh6Int (s u : Fin 6 → Bool) : ℤ := ∏ t : Fin 6, walshBitInt (s t) (u t)
+
 private def walsh6 (s u : Fin 6 → Bool) : ℝ := (walsh6Int s u : ℝ)
 
 private lemma walsh6_mul_left (s₁ s₂ u : Fin 6 → Bool) :

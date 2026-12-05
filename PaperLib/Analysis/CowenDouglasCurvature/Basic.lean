@@ -140,13 +140,16 @@ spaces are *unitarily equivalent* if there exists a linear isometric equivalence
 `U : H₁ ≃ₗᵢ[ℂ] H₂` intertwining them (`U ∘L T₁ = T₂ ∘L U`). -/
 def AreUnitarilyEquivalent (T₁ : H₁ →L[ℂ] H₁) (T₂ : H₂ →L[ℂ] H₂) : Prop :=
   ∃ U : H₁ ≃ₗᵢ[ℂ] H₂, (U : H₁ →L[ℂ] H₂) ∘L T₁ = T₂ ∘L (U : H₁ →L[ℂ] H₂)
+
 theorem areUnitarilyEquivalent_def (T₁ : H₁ →L[ℂ] H₁) (T₂ : H₂ →L[ℂ] H₂) :
     T₁.AreUnitarilyEquivalent T₂ =
       (∃ U : H₁ ≃ₗᵢ[ℂ] H₂, (U : H₁ →L[ℂ] H₂) ∘L T₁ = T₂ ∘L (U : H₁ →L[ℂ] H₂)) := rfl
+
 @[simp, grind =]
 theorem areUnitarilyEquivalent_iff {T₁ : H₁ →L[ℂ] H₁} {T₂ : H₂ →L[ℂ] H₂} :
     T₁.AreUnitarilyEquivalent T₂ ↔
       ∃ U : H₁ ≃ₗᵢ[ℂ] H₂, (U : H₁ →L[ℂ] H₂) ∘L T₁ = T₂ ∘L (U : H₁ →L[ℂ] H₂) := Iff.rfl
+
 private lemma intertwine_symm {T₁ : H₁ →L[ℂ] H₁} {T₂ : H₂ →L[ℂ] H₂} (U : H₁ ≃ₗᵢ[ℂ] H₂)
     (hU : (U : H₁ →L[ℂ] H₂) ∘L T₁ = T₂ ∘L (U : H₁ →L[ℂ] H₂)) :
     (U.symm : H₂ →L[ℂ] H₁) ∘L T₂ = T₁ ∘L (U.symm : H₂ →L[ℂ] H₁) := by
@@ -154,15 +157,18 @@ private lemma intertwine_symm {T₁ : H₁ →L[ℂ] H₁} {T₂ : H₂ →L[ℂ
   have hy : U (T₁ (U.symm y)) = T₂ (U (U.symm y)) := DFunLike.congr_fun hU (U.symm y)
   change U.symm (T₂ y) = T₁ (U.symm y)
   rw [U.apply_symm_apply] at hy; rw [← hy, U.symm_apply_apply]
+
 /-- Unitary equivalence is reflexive. -/
 @[refl]
 theorem AreUnitarilyEquivalent.refl (T : H₁ →L[ℂ] H₁) : T.AreUnitarilyEquivalent T :=
   ⟨LinearIsometryEquiv.refl ℂ H₁, by ext x; simp⟩
+
 /-- Unitary equivalence is symmetric. -/
 @[symm]
 theorem AreUnitarilyEquivalent.symm {T₁ : H₁ →L[ℂ] H₁} {T₂ : H₂ →L[ℂ] H₂}
     (h : T₁.AreUnitarilyEquivalent T₂) : T₂.AreUnitarilyEquivalent T₁ := by
   obtain ⟨U, hU⟩ := h; exact ⟨U.symm, intertwine_symm U hU⟩
+
 /-- Unitary equivalence is transitive. -/
 @[trans]
 theorem AreUnitarilyEquivalent.trans {T₁ : H₁ →L[ℂ] H₁} {T₂ : H₂ →L[ℂ] H₂}
@@ -174,6 +180,7 @@ theorem AreUnitarilyEquivalent.trans {T₁ : H₁ →L[ℂ] H₁} {T₂ : H₂ �
   have hx₁ : U₁ (T₁ x) = T₂ (U₁ x) := DFunLike.congr_fun hU₁ x
   have hx₂ : U₂ (T₂ (U₁ x)) = T₃ (U₂ (U₁ x)) := DFunLike.congr_fun hU₂ (U₁ x)
   change U₂ (U₁ (T₁ x)) = T₃ (U₂ (U₁ x)); rw [hx₁, hx₂]
+
 private lemma adjoint_linearIsometryEquiv_coe [CompleteSpace H₁] [CompleteSpace H₂]
     (U : H₁ ≃ₗᵢ[ℂ] H₂) : (U : H₁ →L[ℂ] H₂)† = (U.symm : H₂ →L[ℂ] H₁) := by
   refine ((eq_adjoint_iff _ _).mpr fun y x ↦ ?_).symm
@@ -491,35 +498,44 @@ theorem isHolomorphicEigensection_def (T : H →L[ℂ] H) (U : Set ℂ) (γ : �
       (IsOpen U ∧ DifferentiableOn ℂ γ U ∧
         ∀ ω ∈ U, γ ω ≠ 0 ∧
           (ℂ ∙ γ ω) = LinearMap.ker ((T - ω • (1 : H →L[ℂ] H)) : H →ₗ[ℂ] H)) := rfl
+
 @[simp, grind =]
 theorem isHolomorphicEigensection_iff {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H} :
     T.IsHolomorphicEigensection U γ ↔
       IsOpen U ∧ DifferentiableOn ℂ γ U ∧
       ∀ ω ∈ U, γ ω ≠ 0 ∧
         (ℂ ∙ γ ω) = LinearMap.ker ((T - ω • (1 : H →L[ℂ] H)) : H →ₗ[ℂ] H) := Iff.rfl
+
 theorem IsHolomorphicEigensection.isOpen {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) : IsOpen U := hγ.1
+
 theorem IsHolomorphicEigensection.differentiableOn {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) : DifferentiableOn ℂ γ U := hγ.2.1
+
 theorem IsHolomorphicEigensection.ne_zero {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) {ω : ℂ} (hω : ω ∈ U) : γ ω ≠ 0 := (hγ.2.2 ω hω).1
+
 theorem IsHolomorphicEigensection.span_eq_ker {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) {ω : ℂ} (hω : ω ∈ U) :
     (ℂ ∙ γ ω) = LinearMap.ker ((T - ω • (1 : H →L[ℂ] H)) : H →ₗ[ℂ] H) := (hγ.2.2 ω hω).2
+
 theorem IsHolomorphicEigensection.mem_ker {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) {ω : ℂ} (hω : ω ∈ U) :
     γ ω ∈ LinearMap.ker ((T - ω • (1 : H →L[ℂ] H)) : H →ₗ[ℂ] H) := by
   rw [← hγ.span_eq_ker hω]; exact Submodule.mem_span_singleton_self (γ ω)
+
 theorem IsHolomorphicEigensection.apply_eq_smul {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) {ω : ℂ} (hω : ω ∈ U) : T (γ ω) = ω • γ ω := by
   have h0 : (T - ω • (1 : H →L[ℂ] H)) (γ ω) = 0 := hγ.mem_ker hω
   simpa only [sub_apply, smul_apply, one_apply_eq_self, sub_eq_zero] using h0
+
 /-- Restricting a holomorphic eigensection to an open subset preserves
 `IsHolomorphicEigensection`. -/
 theorem IsHolomorphicEigensection.mono {T : H →L[ℂ] H} {U V : Set ℂ} {γ : ℂ → H}
     (hγ : T.IsHolomorphicEigensection U γ) (hV : IsOpen V) (hVU : V ⊆ U) :
     T.IsHolomorphicEigensection V γ :=
   ⟨hV, hγ.differentiableOn.mono hVU, fun ω hω ↦ hγ.2.2 ω (hVU hω)⟩
+
 /-- Scaling a holomorphic eigensection by a nonvanishing holomorphic scalar function produces
 another holomorphic eigensection on the same open set. -/
 theorem IsHolomorphicEigensection.smul {T : H →L[ℂ] H} {U : Set ℂ} {γ : ℂ → H} {φ : ℂ → ℂ}

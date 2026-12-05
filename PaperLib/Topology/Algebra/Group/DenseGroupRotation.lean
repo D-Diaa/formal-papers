@@ -107,11 +107,14 @@ theorem evalPontryagin_def (x : G) :
 
 @[simp, grind =] theorem evalPontryagin_apply (x : G) (χ : PontryaginDual (Multiplicative G)) :
     evalPontryagin x χ = χ (Multiplicative.ofAdd x) := rfl
+
 @[simp] theorem evalPontryagin_zero : evalPontryagin (0 : G) = 1 :=
   PontryaginDual.ext fun χ ↦ by simp
+
 @[simp] theorem evalPontryagin_add (x y : G) :
     evalPontryagin (x + y) = evalPontryagin x * evalPontryagin y :=
   PontryaginDual.ext fun χ ↦ by simp [ofAdd_add, map_mul]
+
 @[simp] theorem evalPontryagin_neg (x : G) : evalPontryagin (-x) = (evalPontryagin x)⁻¹ :=
   PontryaginDual.ext fun χ ↦ by simp [ofAdd_neg, map_inv]
 
@@ -133,47 +136,66 @@ variable {α : Type*}
 
 /-- Canonical bijection from `α` to `WithDiscrete α`. -/
 def toDiscrete : α ≃ WithDiscrete α := Equiv.refl α
+
 /-- Canonical bijection from `WithDiscrete α` to `α`. -/
 def ofDiscrete : WithDiscrete α ≃ α := Equiv.refl α
+
 /-- Definitional unfolding of `WithDiscrete.toDiscrete`. -/
 theorem toDiscrete_def : (toDiscrete : α ≃ WithDiscrete α) = Equiv.refl α := rfl
+
 /-- Definitional unfolding of `WithDiscrete.ofDiscrete`. -/
 theorem ofDiscrete_def : (ofDiscrete : WithDiscrete α ≃ α) = Equiv.refl α := rfl
 
 @[simp, grind =] theorem toDiscrete_ofDiscrete (x : WithDiscrete α) :
     toDiscrete (ofDiscrete x) = x := rfl
+
 @[simp, grind =] theorem ofDiscrete_toDiscrete (x : α) : ofDiscrete (toDiscrete x) = x := rfl
+
 @[simp] theorem toDiscrete_symm : (toDiscrete : α ≃ WithDiscrete α).symm = ofDiscrete := rfl
+
 @[simp] theorem ofDiscrete_symm : (ofDiscrete : WithDiscrete α ≃ α).symm = toDiscrete := rfl
 
 /-- Discrete topology `⊥` on `WithDiscrete α`. -/
 instance instTopologicalSpace (α : Type*) : TopologicalSpace (WithDiscrete α) := ⊥
+
 /-- `WithDiscrete α` always carries the discrete topology. -/
 instance instDiscreteTopology (α : Type*) : DiscreteTopology (WithDiscrete α) := ⟨rfl⟩
+
 /-- `WithDiscrete α` inherits `Inhabited` from `α`. -/
 instance instInhabited [Inhabited α] : Inhabited (WithDiscrete α) := ⟨toDiscrete default⟩
+
 /-- `WithDiscrete α` inherits `Countable` from `α`. -/
 instance instCountable [Countable α] : Countable (WithDiscrete α) := inferInstanceAs (Countable α)
+
 /-- `WithDiscrete α` inherits `Finite` from `α`. -/
 instance instFinite [Finite α] : Finite (WithDiscrete α) := inferInstanceAs (Finite α)
+
 /-- `WithDiscrete α` inherits `Nontrivial` from `α`. -/
 instance instNontrivial [Nontrivial α] : Nontrivial (WithDiscrete α) :=
   inferInstanceAs (Nontrivial α)
+
 /-- `WithDiscrete α` inherits `Subsingleton` from `α`. -/
 instance instSubsingleton [Subsingleton α] : Subsingleton (WithDiscrete α) :=
   inferInstanceAs (Subsingleton α)
+
 /-- `WithDiscrete α` inherits `CommGroup` identically from `α`. -/
 instance instCommGroup [CommGroup α] : CommGroup (WithDiscrete α) := inferInstanceAs (CommGroup α)
+
 /-- `WithDiscrete α` is a topological group because it is discrete. -/
 instance instIsTopologicalGroup [CommGroup α] : IsTopologicalGroup (WithDiscrete α) := inferInstance
 
 @[simp] theorem toDiscrete_one [CommGroup α] : toDiscrete (1 : α) = 1 := rfl
+
 @[simp] theorem toDiscrete_mul [CommGroup α] (a b : α) :
     toDiscrete (a * b) = toDiscrete a * toDiscrete b := rfl
+
 @[simp] theorem toDiscrete_inv [CommGroup α] (a : α) : toDiscrete a⁻¹ = (toDiscrete a)⁻¹ := rfl
+
 @[simp] theorem ofDiscrete_one [CommGroup α] : ofDiscrete (1 : WithDiscrete α) = 1 := rfl
+
 @[simp] theorem ofDiscrete_mul [CommGroup α] (a b : WithDiscrete α) :
     ofDiscrete (a * b) = ofDiscrete a * ofDiscrete b := rfl
+
 @[simp] theorem ofDiscrete_inv [CommGroup α] (a : WithDiscrete α) :
     ofDiscrete a⁻¹ = (ofDiscrete a)⁻¹ := rfl
 
@@ -190,22 +212,29 @@ variable {Λ : Type*} [CommGroup Λ]
 /-- Additive commutative group structure on `DiscreteDual Λ`. -/
 instance instAddCommGroup : AddCommGroup (DiscreteDual Λ) :=
   inferInstanceAs (AddCommGroup (Additive (PontryaginDual (WithDiscrete Λ))))
+
 /-- Zero element of `DiscreteDual Λ`. -/
 instance instInhabited : Inhabited (DiscreteDual Λ) := ⟨0⟩
+
 /-- Compact Hausdorff topology on `DiscreteDual Λ`, inherited from `PontryaginDual`. -/
 instance instTopologicalSpace : TopologicalSpace (DiscreteDual Λ) :=
   inferInstanceAs (TopologicalSpace (Additive (PontryaginDual (WithDiscrete Λ))))
+
 /-- `DiscreteDual Λ` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (DiscreteDual Λ) :=
   inferInstanceAs (IsTopologicalAddGroup (Additive (PontryaginDual (WithDiscrete Λ))))
+
 /-- `DiscreteDual Λ` is compact, being the Pontryagin dual of a discrete group. -/
 instance instCompactSpace : CompactSpace (DiscreteDual Λ) :=
   inferInstanceAs (CompactSpace (Additive (PontryaginDual (WithDiscrete Λ))))
+
 /-- `DiscreteDual Λ` is Hausdorff. -/
 instance instT2Space : T2Space (DiscreteDual Λ) :=
   inferInstanceAs (T2Space (PontryaginDual (WithDiscrete Λ)))
+
 /-- Canonical Borel measurable space on `DiscreteDual Λ`. -/
 instance instMeasurableSpace : MeasurableSpace (DiscreteDual Λ) := borel (DiscreteDual Λ)
+
 /-- `DiscreteDual Λ` carries its Borel $\sigma$-algebra. -/
 instance instBorelSpace : BorelSpace (DiscreteDual Λ) := ⟨rfl⟩
 
@@ -230,12 +259,17 @@ def mk (f : Λ →* Circle) : DiscreteDual Λ :=
       PontryaginDual (WithDiscrete Λ))
 
 @[simp, grind =] theorem mk_apply (f : Λ →* Circle) (χ : Λ) : mk f χ = f χ := rfl
+
 @[simp, grind =] theorem zero_apply (χ : Λ) : (0 : DiscreteDual Λ) χ = 1 := rfl
+
 @[simp, grind =] theorem add_apply (ψ₁ ψ₂ : DiscreteDual Λ) (χ : Λ) :
     (ψ₁ + ψ₂) χ = ψ₁ χ * ψ₂ χ := rfl
+
 @[simp, grind =] theorem neg_apply (ψ : DiscreteDual Λ) (χ : Λ) : (-ψ) χ = (ψ χ)⁻¹ := rfl
+
 @[simp, grind =] theorem sub_apply (ψ₁ ψ₂ : DiscreteDual Λ) (χ : Λ) :
     (ψ₁ - ψ₂) χ = ψ₁ χ * (ψ₂ χ)⁻¹ := by rw [sub_eq_add_neg, add_apply, neg_apply]
+
 @[simp, grind =] theorem zsmul_apply (k : ℤ) (ψ : DiscreteDual Λ) (χ : Λ) :
     (k • ψ) χ = (ψ χ) ^ k := by
   induction k using Int.induction_on with
@@ -243,14 +277,18 @@ def mk (f : Λ →* Circle) : DiscreteDual Λ :=
   | succ _ ih => rw [add_zsmul, one_zsmul, add_apply, ih, zpow_add_one]
   | pred _ ih =>
     rw [sub_zsmul, one_zsmul, sub_eq_add_neg, add_apply, neg_apply, ih, ← zpow_neg_one, ← zpow_add]
+
 @[simp, grind =] theorem apply_one (ψ : DiscreteDual Λ) : ψ 1 = 1 :=
   map_one (Additive.toMul (α := PontryaginDual (WithDiscrete Λ)) ψ)
+
 @[simp, grind =] theorem apply_mul (ψ : DiscreteDual Λ) (χ₁ χ₂ : Λ) :
     ψ (χ₁ * χ₂) = ψ χ₁ * ψ χ₂ :=
   map_mul (Additive.toMul (α := PontryaginDual (WithDiscrete Λ)) ψ)
     (WithDiscrete.toDiscrete χ₁) (WithDiscrete.toDiscrete χ₂)
+
 @[simp, grind =] theorem apply_inv (ψ : DiscreteDual Λ) (χ : Λ) : ψ χ⁻¹ = (ψ χ)⁻¹ :=
   map_inv (Additive.toMul (α := PontryaginDual (WithDiscrete Λ)) ψ) (WithDiscrete.toDiscrete χ)
+
 @[simp, grind =] theorem apply_zpow (ψ : DiscreteDual Λ) (χ : Λ) (k : ℤ) :
     ψ (χ ^ k) = (ψ χ) ^ k :=
   map_zpow (Additive.toMul (α := PontryaginDual (WithDiscrete Λ)) ψ) (WithDiscrete.toDiscrete χ) k
@@ -326,10 +364,13 @@ def evalChar (χ : Λ) : PontryaginDual (Multiplicative (DiscreteDual Λ)) where
 
 @[simp, grind =] theorem evalChar_apply (χ : Λ) (z : Multiplicative (DiscreteDual Λ)) :
     evalChar Λ χ z = (Multiplicative.toAdd z) χ := rfl
+
 @[simp] theorem evalChar_one : evalChar Λ 1 = 1 :=
   PontryaginDual.ext fun z ↦ DiscreteDual.apply_one (Multiplicative.toAdd z)
+
 @[simp] theorem evalChar_mul (χ₁ χ₂ : Λ) : evalChar Λ (χ₁ * χ₂) = evalChar Λ χ₁ * evalChar Λ χ₂ :=
   PontryaginDual.ext fun z ↦ DiscreteDual.apply_mul (Multiplicative.toAdd z) χ₁ χ₂
+
 @[simp] theorem evalChar_inv (χ : Λ) : evalChar Λ χ⁻¹ = (evalChar Λ χ)⁻¹ :=
   PontryaginDual.ext fun z ↦ DiscreteDual.apply_inv (Multiplicative.toAdd z) χ
 
@@ -418,6 +459,7 @@ def evalCharEquiv : Λ ≃* PontryaginDual (Multiplicative (DiscreteDual Λ)) :=
     ⟨injective_evalChar Λ, surjective_evalChar Λ⟩
 
 @[simp, grind =] theorem evalCharEquiv_apply (χ : Λ) : evalCharEquiv Λ χ = evalChar Λ χ := rfl
+
 @[simp] theorem evalChar_evalCharEquiv_symm (γ : PontryaginDual (Multiplicative (DiscreteDual Λ))) :
     evalChar Λ ((evalCharEquiv Λ).symm γ) = γ := (evalCharEquiv Λ).apply_symm_apply γ
 
@@ -549,6 +591,7 @@ def inducedDualEndo (Λ : Subgroup (PontryaginDual (Multiplicative G)))
 @[simp, grind =] theorem inducedDualEndo_apply (Λ : Subgroup (PontryaginDual (Multiplicative G)))
     (φ : G →ₜ+ G) (hΛ : ∀ χ ∈ Λ, dualMap φ χ ∈ Λ) (ψ : DiscreteDual Λ) (χ : Λ) :
     inducedDualEndo Λ φ hΛ ψ χ = ψ ⟨dualMap φ χ.1, hΛ χ.1 χ.2⟩ := rfl
+
 @[simp] theorem inducedDualEndo_evalToDual (Λ : Subgroup (PontryaginDual (Multiplicative G)))
     (φ : G →ₜ+ G) (hΛ : ∀ χ ∈ Λ, dualMap φ χ ∈ Λ) (g : G) :
     inducedDualEndo Λ φ hΛ (evalToDual Λ g) = evalToDual Λ (φ g) := DiscreteDual.ext fun _ ↦ rfl
@@ -641,6 +684,7 @@ theorem inducedDualEndoDiscrete_def [DiscreteTopology G]
     (ψ : DiscreteDual Λ) (χ : Λ) :
     inducedDualEndoDiscrete Λ φ hΛ ψ χ =
       ψ ⟨compChar φ continuous_of_discreteTopology χ.1, hΛ χ.1 χ.2⟩ := rfl
+
 @[simp] theorem inducedDualEndoDiscrete_evalToDual [DiscreteTopology G]
     (Λ : Subgroup (PontryaginDual (Multiplicative G))) (φ : G →+ G)
     (hΛ : ∀ χ ∈ Λ, compChar φ continuous_of_discreteTopology χ ∈ Λ) (g : G) :
@@ -838,9 +882,11 @@ def restrictDual {Λ₁ Λ₂ : Subgroup M} (h : Λ₁ ≤ Λ₂) : DiscreteDual
 
 @[simp, grind =] theorem restrictDual_apply {Λ₁ Λ₂ : Subgroup M} (h : Λ₁ ≤ Λ₂)
     (ψ : DiscreteDual Λ₂) (χ : Λ₁) : restrictDual h ψ χ = ψ ⟨χ.1, h χ.2⟩ := rfl
+
 @[simp] theorem restrictDual_refl (Λ : Subgroup M) :
     restrictDual (le_refl Λ) = ContinuousAddMonoidHom.id (DiscreteDual Λ) :=
   ContinuousAddMonoidHom.ext fun _ ↦ DiscreteDual.ext fun _ ↦ rfl
+
 @[simp] theorem restrictDual_comp {Λ₁ Λ₂ Λ₃ : Subgroup M} (h₁₂ : Λ₁ ≤ Λ₂) (h₂₃ : Λ₂ ≤ Λ₃) :
     (restrictDual h₁₂).comp (restrictDual h₂₃) = restrictDual (h₁₂.trans h₂₃) :=
   ContinuousAddMonoidHom.ext fun _ ↦ DiscreteDual.ext fun _ ↦ rfl

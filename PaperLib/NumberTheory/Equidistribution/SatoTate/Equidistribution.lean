@@ -1229,21 +1229,27 @@ section Witnesses
 
 /-- Discrete topology on `Multiplicative (ZMod 2)` for equidistribution witnesses. -/
 local instance instTopologicalSpaceMulZModTwo : TopologicalSpace (Multiplicative (ZMod 2)) := ⊥
+
 local instance instDiscreteTopologyMulZModTwo : DiscreteTopology (Multiplicative (ZMod 2)) := ⟨rfl⟩
+
 /-- Borel measurable space on `Multiplicative (ZMod 2)` for equidistribution witnesses. -/
 local instance instMeasurableSpaceMulZModTwo : MeasurableSpace (Multiplicative (ZMod 2)) :=
   borel (Multiplicative (ZMod 2))
+
 local instance instBorelSpaceMulZModTwo : BorelSpace (Multiplicative (ZMod 2)) := ⟨rfl⟩
 
 /-- Discrete topology on `Gal(ℚ(ζ₃)/ℚ)` for Chebotarev equidistribution witnesses. -/
 local instance instTopologicalSpaceGalCycloThree :
     TopologicalSpace (CyclotomicField 3 ℚ ≃ₐ[ℚ] CyclotomicField 3 ℚ) := ⊥
+
 local instance instDiscreteTopologyGalCycloThree :
     DiscreteTopology (CyclotomicField 3 ℚ ≃ₐ[ℚ] CyclotomicField 3 ℚ) := ⟨rfl⟩
+
 /-- Borel measurable space on `Gal(ℚ(ζ₃)/ℚ)` for Chebotarev equidistribution witnesses. -/
 local instance instMeasurableSpaceGalCycloThree :
     MeasurableSpace (CyclotomicField 3 ℚ ≃ₐ[ℚ] CyclotomicField 3 ℚ) :=
   borel (CyclotomicField 3 ℚ ≃ₐ[ℚ] CyclotomicField 3 ℚ)
+
 local instance instBorelSpaceGalCycloThree :
     BorelSpace (CyclotomicField 3 ℚ ≃ₐ[ℚ] CyclotomicField 3 ℚ) := ⟨rfl⟩
 

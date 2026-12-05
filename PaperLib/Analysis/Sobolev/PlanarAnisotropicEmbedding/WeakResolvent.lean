@@ -47,15 +47,20 @@ local notation "e₀" => EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
 local notation "e₁" => EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 local instance instFactOneLeOfRealSixFifths : Fact (1 ≤ ENNReal.ofReal (6 / 5 : ℝ)) :=
   ⟨by norm_num⟩
+
 local instance instFactOneLeOfRealTwo : Fact (1 ≤ ENNReal.ofReal (2 : ℝ)) :=
   PaperLib.Analysis.Fourier.fact_one_le_ofReal (by norm_num)
+
 local instance instFactOneLeOfRealSix : Fact (1 ≤ ENNReal.ofReal (6 : ℝ)) :=
   PaperLib.Analysis.Fourier.fact_one_le_ofReal (by norm_num)
+
 private lemma memLp_two_of_memLp_ofReal (f : Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂)) :
     MemLp (f : E₂ → ℝ) 2 volume := by simpa using Lp.memLp f
+
 private def castLpRealTwoFun (f : Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂)) :
     Lp ℝ 2 (volume : Measure E₂) :=
   (memLp_two_of_memLp_ofReal f).toLp f
+
 private lemma castLpRealTwoFun_add (f g : Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂)) :
     castLpRealTwoFun (f + g) = castLpRealTwoFun f + castLpRealTwoFun g := Lp.ext <| by
   filter_upwards [(memLp_two_of_memLp_ofReal (f + g)).coeFn_toLp,
@@ -63,6 +68,7 @@ private lemma castLpRealTwoFun_add (f g : Lp ℝ (ENNReal.ofReal 2) (volume : Me
     Lp.coeFn_add f g, Lp.coeFn_add (castLpRealTwoFun f) (castLpRealTwoFun g)] with z h1 h2 h3 ha hb
   dsimp only [castLpRealTwoFun] at hb ⊢; simp only [Pi.add_apply] at ha hb ⊢
   rw [h1, ha, hb, h2, h3]
+
 private lemma castLpRealTwoFun_smul (c : ℝ) (f : Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂)) :
     castLpRealTwoFun (c • f) = c • castLpRealTwoFun f := Lp.ext <| by
   filter_upwards [(memLp_two_of_memLp_ofReal (c • f)).coeFn_toLp,
@@ -70,6 +76,7 @@ private lemma castLpRealTwoFun_smul (c : ℝ) (f : Lp ℝ (ENNReal.ofReal 2) (vo
     Lp.coeFn_smul c (castLpRealTwoFun f)] with z h1 h2 ha hb
   dsimp only [castLpRealTwoFun] at hb ⊢; simp only [Pi.smul_apply, smul_eq_mul] at ha hb ⊢
   rw [h1, ha, hb, h2]
+
 private lemma norm_castLpRealTwoFun (f : Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂)) :
     ‖castLpRealTwoFun f‖ ≤ 1 * ‖f‖ := by
   have he : eLpNorm (castLpRealTwoFun f : E₂ → ℝ) 2 volume =
@@ -77,12 +84,14 @@ private lemma norm_castLpRealTwoFun (f : Lp ℝ (ENNReal.ofReal 2) (volume : Mea
     (eLpNorm_congr_ae (memLp_two_of_memLp_ofReal f).coeFn_toLp).trans
       (by congr 1; exact (ENNReal.ofReal_ofNat (n := 2)).symm)
   rw [one_mul, Lp.norm_def, Lp.norm_def, he]
+
 private def castLpRealTwo :
     Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂) →L[ℝ] Lp ℝ 2 (volume : Measure E₂) :=
   LinearMap.mkContinuous
     { toFun := castLpRealTwoFun
       map_add' := castLpRealTwoFun_add
       map_smul' := castLpRealTwoFun_smul } 1 norm_castLpRealTwoFun
+
 private lemma coeFn_castLpRealTwo (f : Lp ℝ (ENNReal.ofReal 2) (volume : Measure E₂)) :
     (castLpRealTwo f : E₂ → ℝ) =ᵐ[volume] f :=
   (memLp_two_of_memLp_ofReal f).coeFn_toLp
@@ -509,8 +518,10 @@ local notation "e₀" => EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
 local notation "e₁" => EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 local instance instFactOneLeOfRealSixFifths2 : Fact (1 ≤ ENNReal.ofReal (6 / 5 : ℝ)) :=
   ⟨by norm_num⟩
+
 local instance instFactOneLeOfRealTwo2 : Fact (1 ≤ ENNReal.ofReal (2 : ℝ)) :=
   PaperLib.Analysis.Fourier.fact_one_le_ofReal (by norm_num)
+
 local instance instFactOneLeOfRealSix2 : Fact (1 ≤ ENNReal.ofReal (6 : ℝ)) :=
   PaperLib.Analysis.Fourier.fact_one_le_ofReal (by norm_num)
 
@@ -531,10 +542,13 @@ private lemma kpEmbedSym0_memLp_top :
     (.of_forall norm_anisotropicEmbedSym0_le)
 
 private def kpCutBump : ContDiffBump (0 : ℝ) := ⟨1, 2, zero_lt_one, one_lt_two⟩
+
 private def kpHalfBump : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def kpChi (ε t : ℝ) : ℝ := 1 - kpCutBump (ε⁻¹ * t)
 
 private lemma kpChi_nonneg (ε t : ℝ) : 0 ≤ kpChi ε t := sub_nonneg.2 kpCutBump.le_one
+
 private lemma kpChi_le_one (ε t : ℝ) : kpChi ε t ≤ 1 := sub_le_self 1 kpCutBump.nonneg
 
 private lemma kpChi_zero_of_abs_le {ε : ℝ} (hε : 0 < ε) {t : ℝ} (ht : |t| ≤ ε) :
@@ -885,6 +899,7 @@ private lemma weak_kp_complex_schwartz {u : PlanarKPEnergy} {lambda_ : ℝ} {f :
   rw [hre, him]
 
 private def kpCutEps (n : ℕ) : ℝ := ((n : ℝ) + 1)⁻¹
+
 private lemma kpCutEps_pos (n : ℕ) : 0 < kpCutEps n := by dsimp [kpCutEps]; positivity
 
 private def kpCutM (n : ℕ) (ξ : E₂) : ℂ :=

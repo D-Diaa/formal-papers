@@ -57,15 +57,22 @@ section HorizontalCoordinates
 def horizProj (x : Vec3) : ℂ := ⟨x 0, x 1⟩
 
 lemma horizProj_def (x : Vec3) : horizProj x = ⟨x 0, x 1⟩ := rfl
+
 @[simp, grind =] lemma horizProj_re (x : Vec3) : (horizProj x).re = x 0 := rfl
+
 @[simp, grind =] lemma horizProj_im (x : Vec3) : (horizProj x).im = x 1 := rfl
+
 @[simp, grind =] lemma horizProj_zero : horizProj 0 = 0 := Complex.ext rfl rfl
+
 @[simp, grind =] lemma horizProj_add (x y : Vec3) :
     horizProj (x + y) = horizProj x + horizProj y := Complex.ext rfl rfl
+
 @[simp, grind =] lemma horizProj_sub (x y : Vec3) :
     horizProj (x - y) = horizProj x - horizProj y := Complex.ext rfl rfl
+
 @[simp, grind =] lemma horizProj_neg (x : Vec3) : horizProj (-x) = -horizProj x :=
   Complex.ext rfl rfl
+
 @[simp, grind =] lemma horizProj_smul (c : ℝ) (x : Vec3) :
     horizProj (c • x) = c • horizProj x := by apply Complex.ext <;> simp
 
@@ -73,16 +80,23 @@ lemma horizProj_def (x : Vec3) : horizProj x = ⟨x 0, x 1⟩ := rfl
 def slabVec (w : ℂ) (z : ℝ) : Vec3 := WithLp.toLp 2 ![w.re, w.im, z]
 
 lemma slabVec_def (w : ℂ) (z : ℝ) : slabVec w z = WithLp.toLp 2 ![w.re, w.im, z] := rfl
+
 @[simp, grind =] lemma slabVec_zero (w : ℂ) (z : ℝ) : slabVec w z 0 = w.re := rfl
+
 @[simp, grind =] lemma slabVec_one (w : ℂ) (z : ℝ) : slabVec w z 1 = w.im := rfl
+
 @[simp, grind =] lemma slabVec_two (w : ℂ) (z : ℝ) : slabVec w z 2 = z := rfl
+
 @[simp, grind =] lemma horizProj_slabVec (w : ℂ) (z : ℝ) : horizProj (slabVec w z) = w :=
   Complex.ext rfl rfl
+
 @[simp, grind =] lemma slabVec_horizProj_two (x : Vec3) : slabVec (horizProj x) (x 2) = x := by
   ext i; fin_cases i <;> rfl
+
 lemma slabVec_add (w₁ w₂ : ℂ) (z₁ z₂ : ℝ) :
     slabVec (w₁ + w₂) (z₁ + z₂) = slabVec w₁ z₁ + slabVec w₂ z₂ := by
   ext i; fin_cases i <;> simp
+
 lemma slabVec_smul (c : ℝ) (w : ℂ) (z : ℝ) :
     slabVec (c • w) (c * z) = c • slabVec w z := by ext i; fin_cases i <;> simp
 
@@ -90,12 +104,18 @@ lemma slabVec_smul (c : ℝ) (w : ℂ) (z : ℝ) :
 def horizVec (w : ℂ) : Vec3 := slabVec w 0
 
 lemma horizVec_def (w : ℂ) : horizVec w = slabVec w 0 := rfl
+
 @[simp, grind =] lemma horizVec_zero_coord (w : ℂ) : horizVec w 0 = w.re := rfl
+
 @[simp, grind =] lemma horizVec_one_coord (w : ℂ) : horizVec w 1 = w.im := rfl
+
 @[simp, grind =] lemma horizVec_two_coord (w : ℂ) : horizVec w 2 = 0 := rfl
+
 @[simp, grind =] lemma horizProj_horizVec (w : ℂ) : horizProj (horizVec w) = w :=
   horizProj_slabVec w 0
+
 @[simp] lemma horizVec_one : horizVec 1 = single 0 1 := by ext i; fin_cases i <;> simp
+
 @[simp] lemma horizVec_I : horizVec Complex.I = single 1 1 := by ext i; fin_cases i <;> simp
 
 /-- Continuous linear equivalence $(\mathbb{C} \times \mathbb{R}) \simeq_L \mathbb{R}^3$ via
@@ -107,10 +127,15 @@ def slabVecCLE : (ℂ × ℝ) ≃L[ℝ] Vec3 :=
       right_inv := slabVec_horizProj_two,
       map_add' := fun ⟨w₁, z₁⟩ ⟨w₂, z₂⟩ ↦ slabVec_add w₁ w₂ z₁ z₂,
       map_smul' := fun c ⟨w, z⟩ ↦ slabVec_smul c w z }
+
 lemma slabVecCLE_apply (p : ℂ × ℝ) : slabVecCLE p = slabVec p.1 p.2 := rfl
+
 lemma slabVecCLE_symm_apply (x : Vec3) : slabVecCLE.symm x = (horizProj x, x 2) := rfl
+
 lemma slabVecCLE_one_zero : slabVecCLE (1, 0) = single 0 1 := horizVec_one
+
 lemma slabVecCLE_I_zero : slabVecCLE (Complex.I, 0) = single 1 1 := horizVec_I
+
 lemma slabVecCLE_zero_one : slabVecCLE (0, 1) = single 2 1 := by
   ext i; fin_cases i <;> simp [slabVecCLE_apply]
 
@@ -213,21 +238,27 @@ def windingKernel (B_y : Vec3) (w₁ w₂ : ℂ) : Vec3 :=
 lemma windingKernel_def (B_y : Vec3) (w₁ w₂ : ℂ) :
     windingKernel B_y w₁ w₂ =
       crossProduct3D B_y ((‖w₁ - w₂‖ ^ 2)⁻¹ • horizVec (w₁ - w₂)) := rfl
+
 @[simp, grind =] lemma windingKernel_zero_coord (B_y : Vec3) (w₁ w₂ : ℂ) :
     windingKernel B_y w₁ w₂ 0 = -B_y 2 * ((‖w₁ - w₂‖ ^ 2)⁻¹ * (w₁.im - w₂.im)) := by
   simp [windingKernel]
+
 @[simp, grind =] lemma windingKernel_one_coord (B_y : Vec3) (w₁ w₂ : ℂ) :
     windingKernel B_y w₁ w₂ 1 = B_y 2 * ((‖w₁ - w₂‖ ^ 2)⁻¹ * (w₁.re - w₂.re)) := by
   simp [windingKernel]
+
 @[simp, grind =] lemma windingKernel_two_coord (B_y : Vec3) (w₁ w₂ : ℂ) :
     windingKernel B_y w₁ w₂ 2 =
       B_y 0 * ((‖w₁ - w₂‖ ^ 2)⁻¹ * (w₁.im - w₂.im)) -
         B_y 1 * ((‖w₁ - w₂‖ ^ 2)⁻¹ * (w₁.re - w₂.re)) := by simp [windingKernel]
+
 @[simp] lemma windingKernel_zero_left (w₁ w₂ : ℂ) : windingKernel 0 w₁ w₂ = 0 := by
   ext i; fin_cases i <;> simp
+
 lemma windingKernel_add_left (B₁ B₂ : Vec3) (w₁ w₂ : ℂ) :
     windingKernel (B₁ + B₂) w₁ w₂ = windingKernel B₁ w₁ w₂ + windingKernel B₂ w₁ w₂ := by
   ext i; fin_cases i <;> simp <;> ring
+
 lemma windingKernel_smul_left (c : ℝ) (B_y : Vec3) (w₁ w₂ : ℂ) :
     windingKernel (c • B_y) w₁ w₂ = c • windingKernel B_y w₁ w₂ := by
   ext i; fin_cases i <;> simp <;> ring
@@ -250,6 +281,7 @@ def windingPotentialOn (S : Set ℂ) (B : Vec3 → Vec3) (x : Vec3) : Vec3 :=
 lemma windingPotentialOn_def (S : Set ℂ) (B : Vec3 → Vec3) (x : Vec3) :
     windingPotentialOn S B x =
       (2 * Real.pi)⁻¹ • ∫ y in S, windingKernel (B (slabVec y (x 2))) (horizProj x) y := rfl
+
 @[simp, grind =] lemma windingPotentialOn_apply (S : Set ℂ) (B : Vec3 → Vec3) (x : Vec3) :
     windingPotentialOn S B x =
       (2 * Real.pi)⁻¹ • ∫ y in S, windingKernel (B (slabVec y (x 2))) (horizProj x) y := rfl
@@ -259,6 +291,7 @@ def windingPotential (B : Vec3 → Vec3) : Vec3 → Vec3 := windingPotentialOn S
 
 lemma windingPotential_def (B : Vec3 → Vec3) :
     windingPotential B = windingPotentialOn Set.univ B := rfl
+
 @[simp, grind =] lemma windingPotential_apply (B : Vec3 → Vec3) (x : Vec3) :
     windingPotential B x =
       (2 * Real.pi)⁻¹ • ∫ y : ℂ, windingKernel (B (slabVec y (x 2))) (horizProj x) y := by
@@ -272,9 +305,11 @@ def planarDiv (A : Vec3 → Vec3) (x : Vec3) : ℝ :=
 lemma planarDiv_def (A : Vec3 → Vec3) (x : Vec3) :
     planarDiv A x =
       fderiv ℝ (fun y ↦ A y 0) x (single 0 1) + fderiv ℝ (fun y ↦ A y 1) x (single 1 1) := rfl
+
 @[simp, grind =] lemma planarDiv_apply (A : Vec3 → Vec3) (x : Vec3) :
     planarDiv A x =
       fderiv ℝ (fun y ↦ A y 0) x (single 0 1) + fderiv ℝ (fun y ↦ A y 1) x (single 1 1) := rfl
+
 lemma spatialDiv_eq_planarDiv_add (A : Vec3 → Vec3) (x : Vec3) :
     spatialDiv A x = planarDiv A x + fderiv ℝ (fun y ↦ A y 2) x (single 2 1) := by
   rw [spatialDiv_apply, Fin.sum_univ_three, planarDiv_apply, add_assoc]
@@ -286,6 +321,7 @@ def sliceNewtonianPotential (B : Vec3 → Vec3) (i : Fin 3) (w : ℂ) (z : ℝ) 
 lemma sliceNewtonianPotential_def (B : Vec3 → Vec3) (i : Fin 3) (w : ℂ) (z : ℝ) :
     sliceNewtonianPotential B i w z =
       (planarNewtonianKernel ⋆ (fun ζ : ℂ ↦ B (slabVec ζ z) i)) w := rfl
+
 @[simp, grind =] lemma sliceNewtonianPotential_apply (B : Vec3 → Vec3) (i : Fin 3) (w : ℂ) (z : ℝ) :
     sliceNewtonianPotential B i w z =
       (planarNewtonianKernel ⋆ (fun ζ : ℂ ↦ B (slabVec ζ z) i)) w := rfl

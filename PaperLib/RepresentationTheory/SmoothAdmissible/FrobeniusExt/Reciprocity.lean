@@ -55,10 +55,12 @@ variable {R : Type u₀} {A : Type u} {H : Type v}
     (τ : Rep.Smooth.{u, v, max u v w} A K) : Rep.Smooth.{u, v, max u v w} A H :=
   ⟨Rep.of (Representation.compactSmoothInd K τ.obj.ρ),
     Representation.isSmooth_compactSmoothInd K τ.obj.ρ⟩
+
 /-- Unfolding definition of `compactSmoothIndObj`. -/
 theorem compactSmoothIndObj_def [IsTopologicalGroup H] (K : Subgroup H)
     (τ : Rep.Smooth.{u, v, max u v w} A K) :
     (compactSmoothIndObj K τ).obj = Rep.of (Representation.compactSmoothInd K τ.obj.ρ) := rfl
+
 /-- The compact smooth induction functor `c-Ind_K^H : Rep.Smooth A K ⥤ Rep.Smooth A H` on
 `Rep.Smooth.{u, v, max u v w}` (avoiding universe bumps since `max v (max u v w) = max u v w`). -/
 @[expose] noncomputable def compactSmoothIndFunctor [IsTopologicalGroup H] (K : Subgroup H) :
@@ -67,19 +69,23 @@ theorem compactSmoothIndObj_def [IsTopologicalGroup H] (K : Subgroup H)
   map f := ObjectProperty.homMk (Rep.ofHom f.hom.hom.compactSmoothIndMap)
   map_id _ := hom_ext_apply fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)
   map_comp _ _ := hom_ext_apply fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)
+
 /-- Pointwise evaluation of `(compactSmoothIndFunctor K).map f` at `F` and `h : H`. -/
 @[simp, grind =] theorem coe_compactSmoothIndFunctor_map_apply [IsTopologicalGroup H]
     (K : Subgroup H) {τ₁ τ₂ : Rep.Smooth.{u, v, max u v w} A K} (f : τ₁ ⟶ τ₂)
     (F : Representation.compactSmoothIndSubmodule K τ₁.obj.ρ) (h : H) :
     (((compactSmoothIndFunctor K).map f).hom.hom F).1 h = f.hom.hom (F.1 h) := rfl
+
 /-- `compactSmoothIndFunctor K` is an additive functor. -/
 instance instAdditiveCompactSmoothIndFunctor [IsTopologicalGroup H] (K : Subgroup H) :
     (compactSmoothIndFunctor.{u, v, w} (A := A) K).Additive :=
   ⟨hom_ext_apply fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)⟩
+
 /-- `compactSmoothIndFunctor K` is an `A`-linear functor. -/
 instance instLinearCompactSmoothIndFunctor [IsTopologicalGroup H] (K : Subgroup H) :
     (compactSmoothIndFunctor.{u, v, w} (A := A) K).Linear A :=
   ⟨fun _ _ ↦ hom_ext_apply fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)⟩
+
 /-- For locally compact nonarchimedean `H`, `compactSmoothIndFunctor K` preserves short exact
 sequences. -/
 theorem compactSmoothIndFunctor_map_shortExact [NonarchimedeanGroup H] [LocallyCompactSpace H]
@@ -103,6 +109,7 @@ theorem compactSmoothIndFunctor_map_shortExact [NonarchimedeanGroup H] [LocallyC
         ((mono_iff_injective S.f).mp hS.mono_f)))
       ((Rep.epi_iff_surjective _).mpr (Representation.IntertwiningMap.compactSmoothIndMap_surjective
         S.X₂.property ((epi_iff_surjective S.g).mp hS.epi_g))))
+
 /-- `compactSmoothIndFunctor K` preserves finite limits (is left exact). -/
 theorem preservesFiniteLimits_compactSmoothIndFunctor [NonarchimedeanGroup H]
     [LocallyCompactSpace H] (K : Subgroup H) :
@@ -110,6 +117,7 @@ theorem preservesFiniteLimits_compactSmoothIndFunctor [NonarchimedeanGroup H]
   (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono (compactSmoothIndFunctor K)).mpr
     fun _ hS ↦ ⟨(compactSmoothIndFunctor_map_shortExact K hS).exact,
       (compactSmoothIndFunctor_map_shortExact K hS).mono_f⟩
+
 /-- `compactSmoothIndFunctor K` preserves finite colimits (is right exact). -/
 theorem preservesFiniteColimits_compactSmoothIndFunctor [NonarchimedeanGroup H]
     [LocallyCompactSpace H] (K : Subgroup H) :
@@ -117,6 +125,7 @@ theorem preservesFiniteColimits_compactSmoothIndFunctor [NonarchimedeanGroup H]
   (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi (compactSmoothIndFunctor K)).mpr
     fun _ hS ↦ ⟨(compactSmoothIndFunctor_map_shortExact K hS).exact,
       (compactSmoothIndFunctor_map_shortExact K hS).epi_g⟩
+
 /-- `compactSmoothIndFunctor K` commutes with arbitrary small direct sums (`directSumCofan`). -/
 noncomputable def compactSmoothIndFunctorDirectSumIso [NonarchimedeanGroup H]
     [LocallyCompactSpace H] (K : Subgroup H) {ι : Type (max u v w)} [DecidableEq ι]
@@ -237,6 +246,7 @@ noncomputable def compactSmoothIndFunctorDirectSumIso [NonarchimedeanGroup H]
     · rw [Finset.sum_eq_single j (fun _ _ hij ↦ by simp [hij.symm]) (fun h ↦ (h hj).elim)]; simp
     · rw [show compAt j (Φ.1 x) = 0 by rw [← hcomp_val Φ x j, (hfin_supp Φ).choose_spec j hj]; rfl]
       exact Finset.sum_eq_zero fun i hi ↦ by simp [show j ≠ i from fun h ↦ hj (h ▸ hi)]
+
 /-- Canonical isomorphism `c-Ind_K^H (c-Ind_⊥^K (V_triv)) ≅ c-Ind_⊥^H (V_triv)` in
 `Rep.Smooth A H` for closed `K ≤ H` and `A`-module `V`. -/
 noncomputable def compactSmoothIndFunctorBotTrivialIso [NonarchimedeanGroup H]
@@ -340,12 +350,14 @@ noncomputable def compactSmoothIndFunctorBotTrivialIso [NonarchimedeanGroup H]
           rw [Representation.coe_compactSmoothInd_apply, one_mul]))
       inv_hom_id := hom_ext_apply fun (φ : CcH) ↦ Subtype.ext (funext fun h ↦ by
         change (φ : H → V) (((1 : K) : H) * h) = (φ : H → V) h; rw [Subgroup.coe_one, one_mul]) }
+
 /-- Specialization of `compactSmoothIndFunctorBotTrivialIso` to `rightRegularCcObj`:
 `c-Ind_K^H (C_c^∞(K, A)) ≅ C_c^∞(H, A)` in `Rep.Smooth.{u, v, max u v} A H`. -/
 noncomputable def compactSmoothIndFunctorRightRegularCcIso [NonarchimedeanGroup H]
     [LocallyCompactSpace H] {K : Subgroup H} (hK : IsClosed (K : Set H)) :
     (compactSmoothIndFunctor.{u, v, u} (A := A) K).obj (rightRegularCcObj A K) ≅
       rightRegularCcObj A H := compactSmoothIndFunctorBotTrivialIso hK A
+
 /-- On a locally compact, first-countable nonarchimedean group `H` with an open subgroup `U₀` of
 `R`-invertible pro-order, `compactSmoothIndFunctor K` preserves projectives for closed `K ≤ H`. -/
 theorem preservesProjectiveObjects_compactSmoothIndFunctor [NonarchimedeanGroup H]
@@ -393,6 +405,7 @@ variable {R : Type u₀} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
       (Representation.trivial A G W)),
     Representation.isSmooth_iff.mpr fun _ ↦ ⟨⟨χ.ker, hχ⟩, fun _ hg ↦ by
       simp [MonoidHom.mem_ker.mp hg]⟩⟩
+
 /-- Unfolding definition of `trivialCharTwistObj`. -/
 theorem trivialCharTwistObj_def {G : Type v} [Group G] [TopologicalSpace G]
     (χ : G →* Rˣ) (hχ : IsOpen (χ.ker : Set G)) (W : Type (max u v w))
@@ -400,6 +413,7 @@ theorem trivialCharTwistObj_def {G : Type v} [Group G] [TopologicalSpace G]
     (trivialCharTwistObj (A := A) χ hχ W).obj =
       Rep.of (Representation.charTwist ((Units.map (algebraMap R A : R →* A)).comp χ)
         (Representation.trivial A G W)) := rfl
+
 /-- Functoriality of `trivialCharTwistObj` in the `A`-module `W`. -/
 @[expose] def trivialCharTwistMap {G : Type v} [Group G] [TopologicalSpace G]
     (χ : G →* Rˣ) (hχ : IsOpen (χ.ker : Set G))
@@ -407,10 +421,12 @@ theorem trivialCharTwistObj_def {G : Type v} [Group G] [TopologicalSpace G]
     (f : W₁ →ₗ[A] W₂) :
     trivialCharTwistObj (A := A) χ hχ W₁ ⟶ trivialCharTwistObj (A := A) χ hχ W₂ :=
   ObjectProperty.homMk <| Rep.ofHom ⟨f, fun _ ↦ LinearMap.ext fun _ ↦ by simp⟩
+
 @[simp, grind =] theorem coe_trivialCharTwistMap_apply {G : Type v} [Group G] [TopologicalSpace G]
     (χ : G →* Rˣ) (hχ : IsOpen (χ.ker : Set G))
     {W₁ W₂ : Type (max u v w)} [AddCommGroup W₁] [Module A W₁] [AddCommGroup W₂] [Module A W₂]
     (f : W₁ →ₗ[A] W₂) (x : W₁) : (trivialCharTwistMap (A := A) χ hχ f).hom.hom x = f x := rfl
+
 private def trivialCharTwistCongrIso {G : Type v} [Group G] [TopologicalSpace G]
     {χ₁ χ₂ : G →* Rˣ} (hχ : χ₁ = χ₂) (h₁ : IsOpen (χ₁.ker : Set G))
     (h₂ : IsOpen (χ₂.ker : Set G)) (W : Type (max u v w)) [AddCommGroup W] [Module A W] :
@@ -418,6 +434,7 @@ private def trivialCharTwistCongrIso {G : Type v} [Group G] [TopologicalSpace G]
   { hom := ObjectProperty.homMk <| Rep.ofHom ⟨LinearMap.id, hχ ▸ fun _ ↦ rfl⟩
     inv := ObjectProperty.homMk <| Rep.ofHom ⟨LinearMap.id, hχ.symm ▸ fun _ ↦ rfl⟩
     hom_inv_id := hom_ext_apply fun _ ↦ rfl, inv_hom_id := hom_ext_apply fun _ ↦ rfl }
+
 private noncomputable def extPostcompIso {C : Type*} [Category.{w} C] [Abelian C] [Linear A C]
     [HasExt.{w} C] (X : C) {Y₁ Y₂ : C} (eY : Y₁ ≅ Y₂) (k : ℕ) :
     Abelian.Ext.{w} X Y₁ k ≃ₗ[A] Abelian.Ext.{w} X Y₂ k where
@@ -431,6 +448,7 @@ private noncomputable def extPostcompIso {C : Type*} [Category.{w} C] [Abelian C
   right_inv y := by
     dsimp only; rw [Abelian.Ext.comp_assoc_of_second_deg_zero, Abelian.Ext.mk₀_comp_mk₀,
       eY.inv_hom_id, Abelian.Ext.comp_mk₀_id]
+
 private theorem extPostcompIso_apply {C : Type*} [Category.{w} C] [Abelian C] [Linear A C]
     [HasExt.{w} C] (X : C) {Y₁ Y₂ : C} (eY : Y₁ ≅ Y₂) (k : ℕ) (x : Abelian.Ext.{w} X Y₁ k) :
     extPostcompIso (A := A) X eY k x = x.comp (Abelian.Ext.mk₀ eY.hom) (add_zero k) := rfl
@@ -451,6 +469,7 @@ private theorem exists_good_openSubgroup {K : Subgroup H} {η : H →* Rˣ}
     (hΩ_open.mem_nhds (show (1 : K) ∈ Subtype.val ⁻¹' Ω from hΩ_eq.symm ▸ WK.one_mem))
   exact ⟨U₀ ⊓ ⟨η.ker, hη⟩ ⊓ U', hU₀.mono (inf_le_left.trans inf_le_left),
     fun _ hu ↦ hu.1.2, fun k hk ↦ hWK k ((SetLike.mem_coe (p := WK)).mp (hΩ_eq ▸ hU'Ω hk.2))⟩
+
 /-- Shorthand for the smooth `H`-representation `W ⊗ (δ_H η)` in `Rep.Smooth.{u, v, max u v w}`. -/
 noncomputable abbrev algModCharTwistObj {η : H →* Rˣ} (hη : IsOpen (η.ker : Set H))
     (W : Type (max u v w)) [AddCommGroup W] [Module A W] : Rep.Smooth.{u, v, max u v w} A H :=
@@ -466,12 +485,14 @@ noncomputable abbrev algModCharTwistClosedObj (W : Type (max u v w))
       (hU₀.comap_closed hK) * η.comp K.subtype)
     (isOpen_ker_mul_char (OpenSubgroup.isOpen_ker_algModularChar _ (hU₀.comap_closed hK))
       (hη.preimage continuous_subtype_val)) W
+
 /-- The algebraic quotient integral `∫_{K \ H} : c-Ind_K^H (W ⊗ δ_K η|_K) ⟶ W ⊗ δ_H η`. -/
 @[expose] noncomputable def algQuotIntegralHom (W : Type (max u v w))
     [AddCommGroup W] [Module A W] :
     (compactSmoothIndFunctor.{u, v, w} (A := A) K).obj
       (algModCharTwistClosedObj U₀ hU₀ hK hη W) ⟶ algModCharTwistObj U₀ hU₀ hη W :=
   ObjectProperty.homMk (Rep.ofHom (Representation.algQuotIntegral U₀ hU₀ hK hη W))
+
 include U₀ hU₀ K hK in
 private theorem cancel_algHaarVol_smul {U : OpenSubgroup H} (hU : U.IsProOrderInvertible R)
     {M : Type*} [AddCommGroup M] [Module A M] (m : M) :
@@ -493,6 +514,7 @@ private theorem cancel_algHaarVol_smul {U : OpenSubgroup H} (hU : U.IsProOrderIn
       rw [mul_assoc, ← mul_assoc ((uH⁻¹ : Rˣ) : R), ← Units.val_mul, inv_mul_cancel,
         Units.val_one, one_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one],
     map_one, one_smul]
+
 /-- Degree-`0` factorization: the inverse of `compactSmoothIndClosedFrobeniusEquivMod` sends every
 `K`-morphism `ℓ : τ ⟶ W ⊗ δ_K η|_K` to `(c-Ind_K^H ℓ) ≫ algQuotIntegralHom`. -/
 theorem compactSmoothIndClosedFrobeniusEquivMod_symm_eq_comp_algQuotIntegral
@@ -550,6 +572,7 @@ private noncomputable def frobExtInvLinearMap (W : Type (max u v w)) [AddCommGro
     map_add' := fun _ _ ↦ by rw [Abelian.Ext.mapExactFunctor_add, Abelian.Ext.add_comp]
     map_smul' := fun _ _ ↦ by
       rw [Functor.mapExactFunctor_smul, Abelian.Ext.smul_comp, RingHom.id_apply] }
+
 private theorem frobExtInvLinearMap_bijective (W : Type (max u v w)) [AddCommGroup W] [Module A W]
     (τ : Rep.Smooth.{u, v, max u v w} A K) (k : ℕ) :
     Function.Bijective (frobExtInvLinearMap (A := A) U₀ hU₀ hK hη W τ k) := by
@@ -622,6 +645,7 @@ private theorem frobExtInvLinearMap_bijective (W : Type (max u v w)) [AddCommGro
         Abelian.Ext.contravariant_sequence_exact₃ hFS YH y₃ (hsub₂.elim _ _) (Nat.add_comm 1 k)
       obtain ⟨x₁, rfl⟩ := (ih S.X₁).2 y₁
       exact ⟨hS.extClass.comp x₁ (Nat.add_comm 1 k), (hcomm₂ x₁).symm⟩
+
 /-- **Higher-degree closed-subgroup Frobenius reciprocity (general modular form)** for all
 degrees `k : ℕ`: `Ext^k_H(c-Ind_K^H τ, W ⊗ δ_H η) ≃ₗ[A] Ext^k_K(τ, W ⊗ δ_K η|_K)`
 in `Rep.Smooth.{u, v, max u v w}` (without assuming `H` unimodular). -/
@@ -632,6 +656,7 @@ noncomputable def compactSmoothIndClosedFrobeniusExtEquivMod (W : Type (max u v 
       Abelian.Ext.{max u v w} τ (algModCharTwistClosedObj (A := A) U₀ hU₀ hK hη W) k :=
   (LinearEquiv.ofBijective (frobExtInvLinearMap (A := A) U₀ hU₀ hK hη W τ k)
     (frobExtInvLinearMap_bijective (A := A) U₀ hU₀ hK hη W τ k)).symm
+
 /-- Inverse evaluation of `compactSmoothIndClosedFrobeniusExtEquivMod`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquivMod_symm_apply (W : Type (max u v w))
     [AddCommGroup W] [Module A W] (τ : Rep.Smooth.{u, v, max u v w} A K) (k : ℕ)
@@ -642,6 +667,7 @@ theorem compactSmoothIndClosedFrobeniusExtEquivMod_symm_apply (W : Type (max u v
       (e.mapExactFunctor (compactSmoothIndFunctor.{u, v, w} (A := A) K)).comp
         (Abelian.Ext.mk₀ (algQuotIntegralHom (A := A) U₀ hU₀ hK hη W)) (add_zero k) := by
   dsimp only [compactSmoothIndClosedFrobeniusExtEquivMod, frobExtInvLinearMap]; rfl
+
 /-- Degree-`0` compatibility of `compactSmoothIndClosedFrobeniusExtEquivMod` with `Ext.mk₀`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquivMod_mk₀ (W : Type (max u v w))
     [AddCommGroup W] [Module A W] (τ : Rep.Smooth.{u, v, max u v w} A K)
@@ -663,6 +689,7 @@ theorem compactSmoothIndClosedFrobeniusExtEquivMod_mk₀ (W : Type (max u v w))
   exact (DFunLike.congr_fun (hfac.symm.trans
     ((Representation.compactSmoothIndClosedFrobeniusEquivMod U₀ hU₀ hK hη W
       τ.property).symm_apply_apply Λ.hom.hom)) Φ).symm
+
 /-- Contravariant naturality of `compactSmoothIndClosedFrobeniusExtEquivMod` in `τ`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquivMod_precomp (W : Type (max u v w))
     [AddCommGroup W] [Module A W] {τ₁ τ₂ : Rep.Smooth.{u, v, max u v w} A K} (f : τ₁ ⟶ τ₂) (k : ℕ)
@@ -686,6 +713,7 @@ theorem compactSmoothIndClosedFrobeniusExtEquivMod_precomp (W : Type (max u v w)
   exact congrArg (fun x ↦ (Abelian.Ext.mk₀ (F.map f)).comp x (zero_add k))
     ((eqv₂.symm_apply_apply e).symm.trans
       (compactSmoothIndClosedFrobeniusExtEquivMod_symm_apply U₀ hU₀ hK hη W τ₂ k (eqv₂ e)))
+
 /-- Covariant naturality of `compactSmoothIndClosedFrobeniusExtEquivMod` in `W`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquivMod_postcomp
     {W₁ W₂ : Type (max u v w)} [AddCommGroup W₁] [Module A W₁] [AddCommGroup W₂] [Module A W₂]
@@ -766,6 +794,7 @@ private noncomputable def unimodularTwistIso (W : Type (max u v w)) [AddCommGrou
       rw [MonoidHom.mul_apply, (OpenSubgroup.isAlgUnimodular_iff U₀ hU₀).mp hunim,
         MonoidHom.one_apply, one_mul]).symm hη
     (isOpen_ker_mul_char (OpenSubgroup.isOpen_ker_algModularChar U₀ hU₀) hη) W
+
 /-- **Higher-degree closed-subgroup Frobenius reciprocity (unimodular `H`)** for all degrees
 `k : ℕ`: `Ext^k_H(c-Ind_K^H τ, W ⊗ η) ≃ₗ[A] Ext^k_K(τ, W ⊗ δ_K η|_K)`. -/
 noncomputable def compactSmoothIndClosedFrobeniusExtEquiv (W : Type (max u v w))
@@ -776,6 +805,7 @@ noncomputable def compactSmoothIndClosedFrobeniusExtEquiv (W : Type (max u v w))
   (extPostcompIso (A := A) ((compactSmoothIndFunctor.{u, v, w} (A := A) K).obj τ)
     (unimodularTwistIso (A := A) U₀ hU₀ hunim hη W) k).trans
     (compactSmoothIndClosedFrobeniusExtEquivMod (A := A) U₀ hU₀ hK hη W τ k)
+
 /-- Degree-`0` compatibility of `compactSmoothIndClosedFrobeniusExtEquiv` with `Ext.mk₀`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquiv_mk₀ (W : Type (max u v w))
     [AddCommGroup W] [Module A W] (τ : Rep.Smooth.{u, v, max u v w} A K)
@@ -795,6 +825,7 @@ theorem compactSmoothIndClosedFrobeniusExtEquiv_mk₀ (W : Type (max u v w))
       v U hU hUη hv).trans
     (Representation.compactSmoothIndClosedFrobeniusEquiv_apply U₀ hU₀ hunim hK hη W τ.property
       Λ.hom.hom v U hU hUη hv).symm
+
 /-- Contravariant naturality of `compactSmoothIndClosedFrobeniusExtEquiv` in `τ`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquiv_precomp (W : Type (max u v w))
     [AddCommGroup W] [Module A W] {τ₁ τ₂ : Rep.Smooth.{u, v, max u v w} A K} (f : τ₁ ⟶ τ₂) (k : ℕ)
@@ -809,6 +840,7 @@ theorem compactSmoothIndClosedFrobeniusExtEquiv_precomp (W : Type (max u v w))
   dsimp only [compactSmoothIndClosedFrobeniusExtEquiv, LinearEquiv.trans_apply]
   rw [extPostcompIso_apply, extPostcompIso_apply, Abelian.Ext.comp_assoc_of_third_deg_zero,
     compactSmoothIndClosedFrobeniusExtEquivMod_precomp]
+
 /-- Covariant naturality of `compactSmoothIndClosedFrobeniusExtEquiv` in `W`. -/
 theorem compactSmoothIndClosedFrobeniusExtEquiv_postcomp
     {W₁ W₂ : Type (max u v w)} [AddCommGroup W₁] [Module A W₁] [AddCommGroup W₂] [Module A W₂]
@@ -849,14 +881,17 @@ variable {R : Type u₀} {A : Type u} {H : Type v} {V : Type w} [CommRing R] [Co
     simpa [LinearMap.comp_apply] using IntertwiningMap.isIntertwining _ _ f g m
   left_inv _ := Coinvariants.hom_ext (LinearMap.ext fun _ ↦ by simp)
   right_inv _ := IntertwiningMap.ext (LinearMap.ext fun _ ↦ by simp)
+
 @[simp, grind =] theorem coe_coinvariantsLiftEquiv_apply_mk {G M W : Type*} [Monoid G]
     [AddCommGroup M] [Module A M] [AddCommGroup W] [Module A W] (ρ : Representation A G M)
     (l : Coinvariants ρ →ₗ[A] W) (m : M) :
     coinvariantsLiftEquiv ρ l m = l (Coinvariants.mk ρ m) := by simp [coinvariantsLiftEquiv]
+
 @[simp, grind =] theorem coinvariantsLiftEquiv_symm_apply_mk {G M W : Type*} [Monoid G]
     [AddCommGroup M] [Module A M] [AddCommGroup W] [Module A W] (ρ : Representation A G M)
     (f : IntertwiningMap ρ (trivial A G W)) (m : M) :
     (coinvariantsLiftEquiv ρ).symm f (Coinvariants.mk ρ m) = f m := by simp [coinvariantsLiftEquiv]
+
 /-- Twisting by `χ⁻¹` identifies `Hom_G(ρ, σ ⊗ χ) ≃ₗ[A] Hom_G(ρ ⊗ χ⁻¹, σ)`. -/
 @[expose] def charTwistIntertwiningEquiv {G M N : Type*} [Group G] [AddCommGroup M] [Module A M]
     [AddCommGroup N] [Module A N] (χ : G →* Aˣ) (ρ : Representation A G M)
@@ -875,11 +910,13 @@ variable {R : Type u₀} {A : Type u} {H : Type v} {V : Type w} [CommRing R] [Co
     rw [← h', smul_smul, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_smul]⟩
   left_inv _ := IntertwiningMap.ext (LinearMap.ext fun _ ↦ rfl)
   right_inv _ := IntertwiningMap.ext (LinearMap.ext fun _ ↦ rfl)
+
 @[simp, grind =] theorem coe_charTwistIntertwiningEquiv_apply {G M N : Type*} [Group G]
     [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] (χ : G →* Aˣ)
     (ρ : Representation A G M) (σ : Representation A G N)
     (f : IntertwiningMap ρ (charTwist χ σ)) (m : M) :
     charTwistIntertwiningEquiv χ ρ σ f m = f m := by simp [charTwistIntertwiningEquiv]
+
 private noncomputable def yonedaModuleEquiv.{u₁, u₂} {t : Type*} [CommRing t]
     {M : Type u₁} {N : Type u₂} [AddCommGroup M] [Module t M] [AddCommGroup N] [Module t N]
     (α : ∀ W : Type (max u₁ u₂), [AddCommGroup W] → [Module t W] → (M →ₗ[t] W) ≃ₗ[t] (N →ₗ[t] W))
@@ -910,6 +947,7 @@ private noncomputable def yonedaModuleEquiv.{u₁, u₂} {t : Type*} [CommRing t
             ext m; dsimp only [fwd, LinearMap.comp_apply]; simp,
           (α (ULift.{u₁} N)).apply_symm_apply]
       simpa using congrArg eN (LinearMap.congr_fun hid' n) }
+
 private def charTwistCongrIntertwiningEquiv {G M N : Type*} [Group G]
     [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
     {χ₁ χ₂ : G →* Aˣ} (hχ : χ₁ = χ₂) (ρ : Representation A G M) (σ : Representation A G N) :
@@ -920,6 +958,7 @@ private def charTwistCongrIntertwiningEquiv {G M N : Type*} [Group G]
     invFun := fun f ↦ ⟨f.toLinearMap, hχ.symm ▸ f.isIntertwining'⟩
     left_inv := fun _ ↦ IntertwiningMap.ext (LinearMap.ext fun _ ↦ rfl)
     right_inv := fun _ ↦ IntertwiningMap.ext (LinearMap.ext fun _ ↦ rfl) }
+
 /-- **General coinvariant reciprocity** (without assuming `H` unimodular):
 `(c-Ind_K^H τ ⊗ δ_H⁻¹)_H ≃ₗ[A] (τ ⊗ δ_K⁻¹)_K` for closed `K ≤ H` and smooth `τ`. -/
 noncomputable def compactSmoothIndCoinvariantsEquivMod [NonarchimedeanGroup H]
@@ -968,6 +1007,7 @@ noncomputable def compactSmoothIndCoinvariantsEquivMod [NonarchimedeanGroup H]
   rw [compactSmoothIndClosedFrobeniusEquivMod_apply U₀ hU₀ hK hη1 W₂ hτ _ v U hU (fun _ _ ↦ rfl) hv,
     compactSmoothIndClosedFrobeniusEquivMod_apply U₀ hU₀ hK hη1 W₁ hτ _ v U hU (fun _ _ ↦ rfl) hv,
     map_smul]; rfl
+
 /-- **Coinvariant Frobenius reciprocity (unimodular `H`)**:
 `(c-Ind_K^H τ)_H ≃ₗ[A] (τ ⊗ δ_K⁻¹)_K` for closed `K ≤ H` and smooth `τ`. -/
 noncomputable def compactSmoothIndCoinvariantsEquiv [NonarchimedeanGroup H]

@@ -60,11 +60,14 @@ diagonal-free cylindric Boolean algebra $B$, defined by equality of direct `cylO
 $\{\exists_i x \mid x \in \alpha\} = \{\exists_i x \mid x \in \beta\}$. -/
 def cylFilterRel (i : I) : SetRel (BoolProperFilter B) (BoolProperFilter B) :=
   {p | cylOp i '' (p.1 : Set B) = cylOp i '' (p.2 : Set B)}
+
 lemma cylFilterRel_def (i : I) :
     cylFilterRel (I := I) (B := B) i =
       {p | cylOp i '' (p.1 : Set B) = cylOp i '' (p.2 : Set B)} := rfl
+
 @[simp, grind =] lemma mem_cylFilterRel_iff {i : I} {α β : BoolProperFilter B} :
     α ~[cylFilterRel i] β ↔ cylOp i '' (α : Set B) = cylOp i '' (β : Set B) := Iff.rfl
+
 /-- `BoolProperFilter.cylFilterRel i` agrees with `BoolProperFilter.monadicFilterRel` on the
 $i$-th coordinate monadic reduct `DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i`. -/
 lemma cylFilterRel_eq_monadicFilterRel (i : I) :
@@ -73,11 +76,13 @@ lemma cylFilterRel_eq_monadicFilterRel (i : I) :
   rw [cylFilterRel_def,
     @monadicFilterRel_def B (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i)]
   rfl
+
 /-- `BoolProperFilter.cylFilterRel i` is an equivalence relation (`SetRel.IsEquiv`) on
 `BoolProperFilter B`. -/
 instance instIsEquivCylFilterRel (i : I) : (cylFilterRel (I := I) (B := B) i).IsEquiv := by
   rw [cylFilterRel_eq_monadicFilterRel]
   exact @instIsEquivMonadicFilterRel B (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i)
+
 /-- Quantifier-closed membership characterization of `BoolProperFilter.cylFilterRel i`:
 $\alpha \sim_{E_i} \beta$ iff $\exists_i a \in \alpha \leftrightarrow \exists_i a \in \beta$ for
 every $a \in B$. -/
@@ -94,17 +99,21 @@ $\exists_i a \in \beta$, reusing `monadicWitnessFilter` on the $i$-th coordinate
 def cylWitnessFilter (i : I) (β : BoolProperFilter B) {a : B} (ha : cylOp i a ∈ β) :
     BoolProperFilter B :=
   @monadicWitnessFilter B (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i) β a ha
+
 lemma cylWitnessFilter_def (i : I) (β : BoolProperFilter B) {a : B} (ha : cylOp i a ∈ β) :
     (cylWitnessFilter i β ha : Set B) = {z : B | ∃ b ∈ β, a ⊓ cylOp i b ≤ z} :=
   @monadicWitnessFilter_def B (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i) β a ha
+
 @[grind =] lemma mem_cylWitnessFilter_iff {i : I} {β : BoolProperFilter B} {a z : B}
     {ha : cylOp i a ∈ β} : z ∈ cylWitnessFilter i β ha ↔ ∃ b ∈ β, a ⊓ cylOp i b ≤ z :=
   @mem_monadicWitnessFilter_iff B (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i) β a z ha
+
 /-- For any proper filter $\beta$ on $B$ and $a \in B$ with $\exists_i a \in \beta$, the generating
 element $a$ belongs to `BoolProperFilter.cylWitnessFilter i β ha`. -/
 theorem self_mem_cylWitnessFilter (i : I) (β : BoolProperFilter B) {a : B}
     (ha : cylOp i a ∈ β) : a ∈ cylWitnessFilter i β ha :=
   @self_mem_monadicWitnessFilter B (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i) β a ha
+
 /-- For any proper filter $\beta$ on $B$ and $a \in B$ with $\exists_i a \in \beta$,
 `BoolProperFilter.cylWitnessFilter i β ha` is related to $\beta$ under `cylFilterRel i`. -/
 theorem cylFilterRel_cylWitnessFilter (i : I) (β : BoolProperFilter B) {a : B}
@@ -112,6 +121,7 @@ theorem cylFilterRel_cylWitnessFilter (i : I) (β : BoolProperFilter B) {a : B}
   rw [cylFilterRel_eq_monadicFilterRel]
   exact @monadicFilterRel_monadicWitnessFilter B
     (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i) β a ha
+
 /-- Constructive coordinate cylinder saturation on `BoolProperFilter B`:
 $E_i[\widehat{a}] = \widehat{\exists_i a}$. -/
 @[simp, grind =] theorem image_cylFilterRel_basicOpen (i : I) (a : B) :
@@ -119,6 +129,7 @@ $E_i[\widehat{a}] = \widehat{\exists_i a}$. -/
   rw [cylFilterRel_eq_monadicFilterRel]
   exact @image_monadicFilterRel_basicOpen B
     (DiagFreeCylindricBooleanAlgebra.monadicBooleanAlgebra i) a
+
 /-- On `BoolProperFilter B`, each coordinate relation `cylFilterRel i` satisfies
 `IsMonadicUVRel`. -/
 theorem isMonadicUVRel_cylFilterRel (i : I) :
@@ -182,10 +193,12 @@ def cylCommWitnessFilter {i k : I} {α β γ : BoolProperFilter B}
       have hc₄ : cylOp k (cylOp i c) ∈ α := by
         rw [cylOp_comm]; exact (cylFilterRel_iff_forall_cylOp.mp h₁ (cylOp k c)).mpr hc₃
       exact α.bot_notMem (α.mem_of_le hle (α.inf_mem (α.mem_of_le (le_cylOp k a) ha) hc₄)))
+
 lemma cylCommWitnessFilter_def {i k : I} {α β γ : BoolProperFilter B}
     (h₁ : α ~[cylFilterRel i] β) (h₂ : β ~[cylFilterRel k] γ) :
     (cylCommWitnessFilter h₁ h₂ : Set B) =
       {z : B | ∃ a ∈ α, ∃ c ∈ γ, cylOp k a ⊓ cylOp i c ≤ z} := rfl
+
 @[grind =] lemma mem_cylCommWitnessFilter_iff {i k : I} {α β γ : BoolProperFilter B}
     {h₁ : α ~[cylFilterRel i] β} {h₂ : β ~[cylFilterRel k] γ} {z : B} :
     z ∈ cylCommWitnessFilter h₁ h₂ ↔
@@ -239,6 +252,7 @@ instance instDiagFreeCylindricUVSpace : DiagFreeCylindricUVSpace I (BoolProperFi
   rel := cylFilterRel
   isMonadicUVRel := isMonadicUVRel_cylFilterRel
   rel_comm := cylFilterRel_comm
+
 lemma diagFreeCylindricUVSpace_rel_eq (i : I) :
     (DiagFreeCylindricUVSpace.rel (I := I) (X := BoolProperFilter B) i) = cylFilterRel i := rfl
 
@@ -251,7 +265,9 @@ variable {I B : Type*} [CylindricBooleanAlgebra I B]
 /-- The spectral diagonal subset $\Delta_{i,k} := \widehat{\delta_{i,k}}$ on
 `BoolProperFilter B`. -/
 def cylDiag (i k : I) : Set (BoolProperFilter B) := basicOpen (diag i k)
+
 lemma cylDiag_def (i k : I) : cylDiag (I := I) (B := B) i k = basicOpen (diag i k) := rfl
+
 @[simp, grind =] lemma mem_cylDiag_iff {i k : I} {F : BoolProperFilter B} :
     F ∈ cylDiag (I := I) i k ↔ diag i k ∈ F := Iff.rfl
 
@@ -273,6 +289,7 @@ instance instCylindricUVSpace : CylindricUVSpace I (BoolProperFilter B) where
       ← basicOpen_inf, ← basicOpen_inf, image_cylFilterRel_basicOpen,
       image_cylFilterRel_basicOpen, ← basicOpen_inf,
       cylOp_diag_inf_inf_cylOp_diag_inf_compl hik b, basicOpen_bot]
+
 lemma cylindricUVSpace_diag_eq (i k : I) :
     (CylindricUVSpace.diag (I := I) (X := BoolProperFilter B) i k) = cylDiag i k := rfl
 
@@ -295,13 +312,17 @@ noncomputable def basicOpenCylindricEquiv :
       ((CylindricBooleanAlgebra.diag (B := CoReg (BoolProperFilter B)) i k :
         CoReg (BoolProperFilter B)) : Set (BoolProperFilter B))
     rw [coe_basicOpenOrderIso_apply, CoReg.coe_diag, cylindricUVSpace_diag_eq, cylDiag_def]
+
 lemma basicOpenCylindricEquiv_apply (b : B) :
     basicOpenCylindricEquiv (I := I) b = basicOpenOrderIso b := rfl
+
 @[simp, grind =] lemma coe_basicOpenCylindricEquiv_apply (b : B) :
     (basicOpenCylindricEquiv (I := I) b : Set (BoolProperFilter B)) = basicOpen b :=
   coe_basicOpenOrderIso_apply b
+
 @[simp, grind =] lemma mem_basicOpenCylindricEquiv_iff {b : B} {F : BoolProperFilter B} :
     F ∈ basicOpenCylindricEquiv (I := I) b ↔ b ∈ F := mem_basicOpenOrderIso_iff
+
 @[simp, grind =] lemma basicOpenCylindricEquiv_symm_apply (U : CoReg (BoolProperFilter B)) :
     (basicOpenCylindricEquiv (I := I)).symm U = basicOpenOrderIso.symm U := rfl
 
@@ -332,9 +353,11 @@ by a cylindric Boolean algebra homomorphism $h : A \to B$. -/
 def spectrumCylindricUVMap (h : CylindricBooleanHom I A B) :
     CylindricUVMap I (BoolProperFilter B) (BoolProperFilter A) :=
   CylindricUVMap.mk (comap h.toBoundedLatticeHom) (isCylindricUVMap_comap h)
+
 lemma spectrumCylindricUVMap_def (h : CylindricBooleanHom I A B) :
     spectrumCylindricUVMap h =
       CylindricUVMap.mk (comap h.toBoundedLatticeHom) (isCylindricUVMap_comap h) := rfl
+
 @[simp, grind =] lemma spectrumCylindricUVMap_apply (h : CylindricBooleanHom I A B)
     (F : BoolProperFilter B) : spectrumCylindricUVMap h F = comap h.toBoundedLatticeHom F :=
   CylindricUVMap.mk_apply (comap h.toBoundedLatticeHom) (isCylindricUVMap_comap h) F
@@ -398,11 +421,14 @@ noncomputable def pointSpectrumIndexedRelHomeomorph :
         pointSpectrumHomeomorph X x₂ ↔ x₁ ~[DiagFreeCylindricUVSpace.rel (I := I) i] x₂
     rw [pointSpectrumHomeomorph_apply, pointSpectrumHomeomorph_apply,
       BoolProperFilter.diagFreeCylindricUVSpace_rel_eq, pointSpectrumMap_cylRel_iff]
+
 lemma toHomeomorph_pointSpectrumIndexedRelHomeomorph :
     (pointSpectrumIndexedRelHomeomorph I X).toHomeomorph = pointSpectrumHomeomorph X := rfl
+
 @[simp, grind =] lemma pointSpectrumIndexedRelHomeomorph_apply (x : X) :
     pointSpectrumIndexedRelHomeomorph I X x = pointSpectrumMap X x :=
   pointSpectrumHomeomorph_apply x
+
 @[simp, grind =] lemma pointSpectrumIndexedRelHomeomorph_symm_apply
     (F : BoolProperFilter (CoReg X)) :
     (pointSpectrumIndexedRelHomeomorph I X).symm F = (pointSpectrumHomeomorph X).symm F := rfl
@@ -430,12 +456,15 @@ noncomputable def pointSpectrumCylindricRelHomeomorph :
       x ∈ CylindricUVSpace.diag (I := I) i k
     rw [pointSpectrumHomeomorph_apply, BoolProperFilter.cylindricUVSpace_diag_eq,
       pointSpectrumMap_mem_cylDiag_iff]
+
 lemma toIndexedRelHomeomorph_pointSpectrumCylindricRelHomeomorph :
     (pointSpectrumCylindricRelHomeomorph I X).toIndexedRelHomeomorph =
       pointSpectrumIndexedRelHomeomorph I X := rfl
+
 @[simp, grind =] lemma pointSpectrumCylindricRelHomeomorph_apply (x : X) :
     pointSpectrumCylindricRelHomeomorph I X x = pointSpectrumMap X x :=
   pointSpectrumHomeomorph_apply x
+
 @[simp, grind =] lemma pointSpectrumCylindricRelHomeomorph_symm_apply
     (F : BoolProperFilter (CoReg X)) :
     (pointSpectrumCylindricRelHomeomorph I X).symm F = (pointSpectrumHomeomorph X).symm F := rfl
@@ -486,13 +515,16 @@ def cylindricUVSpaceToCylindricBoolAlgOp (I : Type v) :
 noncomputable def basicOpenCylindricBoolAlgIso {I : Type v} (B : CylindricBoolAlgCat.{u, v} I) :
     B ≅ CylindricBoolAlgCat.of (I := I) (CoReg (BoolProperFilter B)) :=
   CylindricBoolAlgCat.Iso.mk (BoolProperFilter.basicOpenCylindricEquiv (I := I))
+
 lemma basicOpenCylindricBoolAlgIso_def {I : Type v} (B : CylindricBoolAlgCat.{u, v} I) :
     basicOpenCylindricBoolAlgIso B =
       CylindricBoolAlgCat.Iso.mk (BoolProperFilter.basicOpenCylindricEquiv (I := I)) := rfl
+
 @[simp, grind =] lemma basicOpenCylindricBoolAlgIso_hom_apply {I : Type v}
     {B : CylindricBoolAlgCat.{u, v} I} (b : B) :
     (basicOpenCylindricBoolAlgIso B).hom b =
       BoolProperFilter.basicOpenCylindricEquiv (I := I) b := rfl
+
 @[simp, grind =] lemma basicOpenCylindricBoolAlgIso_inv_apply {I : Type v}
     {B : CylindricBoolAlgCat.{u, v} I} (U : CoReg (BoolProperFilter B)) :
     (basicOpenCylindricBoolAlgIso B).inv U = BoolProperFilter.basicOpenOrderIso.symm U := rfl
@@ -614,9 +646,11 @@ def negAllCylindricHom :
     ext g; simp only [Set.mem_preimage]
     change (!g i) = (!g k) ↔ g i = g k
     exact ⟨Bool.not_inj, fun h ↦ congrArg (! ·) h⟩
+
 lemma negAllCylindricHom_def :
     (negAllCylindricHom : Set (Fin 2 → Bool) → Set (Fin 2 → Bool)) =
       fun S ↦ (fun g i ↦ !g i) ⁻¹' S := rfl
+
 @[simp, grind =] lemma negAllCylindricHom_apply (S : Set (Fin 2 → Bool)) :
     negAllCylindricHom S = (fun g i ↦ !g i) ⁻¹' S := rfl
 
@@ -625,9 +659,11 @@ negation `g ↦ (i ↦ if i = 0 then !g 0 else g i)`. -/
 def negZeroLatticeHom : BoundedLatticeHom (Set (Fin 2 → Bool)) (Set (Fin 2 → Bool)) where
   toFun S := (fun (g : Fin 2 → Bool) i ↦ if i = 0 then !g 0 else g i) ⁻¹' S
   map_sup' _ _ := rfl; map_inf' _ _ := rfl; map_top' := rfl; map_bot' := rfl
+
 lemma negZeroLatticeHom_def :
     (negZeroLatticeHom : Set (Fin 2 → Bool) → Set (Fin 2 → Bool)) =
       fun S ↦ (fun g i ↦ if i = 0 then !g 0 else g i) ⁻¹' S := rfl
+
 @[simp, grind =] lemma negZeroLatticeHom_apply (S : Set (Fin 2 → Bool)) :
     negZeroLatticeHom S = (fun g i ↦ if i = 0 then !g 0 else g i) ⁻¹' S := rfl
 
@@ -636,28 +672,36 @@ lemma negZeroLatticeHom_def :
 def swapCoordLatticeHom : BoundedLatticeHom (Set (Fin 2 → Bool)) (Set (Fin 2 → Bool)) where
   toFun S := (fun (g : Fin 2 → Bool) i ↦ g (1 - i)) ⁻¹' S
   map_sup' _ _ := rfl; map_inf' _ _ := rfl; map_top' := rfl; map_bot' := rfl
+
 lemma swapCoordLatticeHom_def :
     (swapCoordLatticeHom : Set (Fin 2 → Bool) → Set (Fin 2 → Bool)) =
       fun S ↦ (fun g i ↦ g (1 - i)) ⁻¹' S := rfl
+
 @[simp, grind =] lemma swapCoordLatticeHom_apply (S : Set (Fin 2 → Bool)) :
     swapCoordLatticeHom S = (fun g i ↦ g (1 - i)) ⁻¹' S := rfl
 
 namespace BoolProperFilter
 
 private def p00 : Fin 2 → Bool := fun _ ↦ false
+
 private def p10 : Fin 2 → Bool := fun i ↦ if i = 0 then true else false
+
 private lemma singleton_p00_ne_bot : ({p00} : Set (Fin 2 → Bool)) ≠ ⊥ :=
   Set.singleton_ne_empty p00
+
 private lemma singleton_p10_ne_bot : ({p10} : Set (Fin 2 → Bool)) ≠ ⊥ :=
   Set.singleton_ne_empty p10
+
 private lemma singleton_p00_ne_top : ({p00} : Set (Fin 2 → Bool)) ≠ ⊤ := fun h ↦ by
   have hp10 : p10 ∈ ({p00} : Set (Fin 2 → Bool)) := by rw [h]; trivial
   exact Bool.false_ne_true (congrFun hp10 0).symm
+
 private lemma f00_ne_f10 :
     principal singleton_p00_ne_bot ≠ principal singleton_p10_ne_bot := fun h ↦ by
   have hmem : ({p00} : Set (Fin 2 → Bool)) ∈ principal singleton_p10_ne_bot := by
     rw [← h, mem_principal_iff]
   exact Bool.false_ne_true (congrFun ((mem_principal_iff singleton_p10_ne_bot).mp hmem rfl) 0).symm
+
 private lemma f00_rel0_f10 :
     principal singleton_p00_ne_bot ~[cylFilterRel (I := Fin 2) 0]
       principal singleton_p10_ne_bot := by
@@ -668,13 +712,16 @@ private lemma f00_rel0_f10 :
   refine ⟨fun ⟨g, hgS, hpg⟩ ↦ ⟨g, hgS, fun j hj ↦ ?_⟩, fun ⟨g, hgS, hpg⟩ ↦ ⟨g, hgS, fun j hj ↦ ?_⟩⟩
   · fin_cases j <;> [exact absurd rfl hj; exact hpg 1 hj]
   · fin_cases j <;> [exact absurd rfl hj; exact hpg 1 hj]
+
 private lemma f00_mem_diag01 :
     principal singleton_p00_ne_bot ∈
       CylindricUVSpace.diag (I := Fin 2) (X := BoolProperFilter (Set (Fin 2 → Bool))) 0 1 := by
   rw [cylindricUVSpace_diag_eq, mem_cylDiag_iff, mem_principal_iff]
   exact fun _ hg ↦ hg ▸ rfl
+
 private lemma cylOp_zero_coord0 : cylOp (I := Fin 2) 0 (setCoordTrue (Fin 2) 0) = ⊤ := by
   simpa only [cylSubst_self] using cylSubst_self_setCoordTrue (Fin 2) 0
+
 private lemma not_f00_rel1_f10 :
     ¬ principal singleton_p00_ne_bot ~[cylFilterRel (I := Fin 2) 1]
       principal singleton_p10_ne_bot := by

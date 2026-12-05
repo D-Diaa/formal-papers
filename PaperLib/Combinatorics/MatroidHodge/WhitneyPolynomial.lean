@@ -43,14 +43,17 @@ instance instFinite (M : Matroid α) [M.Finite] : _root_.Finite M.Flat :=
   have : _root_.Finite ↥(𝒫 M.E) := M.ground_finite.powerset.to_subtype
   .of_injective (fun F : M.Flat ↦ (⟨F, F.subset_ground⟩ : 𝒫 M.E))
     fun _ _ h ↦ SetLike.coe_injective (congrArg Subtype.val h)
+
 /-- On a finite matroid `M`, `M.Flat` is a locally finite order. -/
 noncomputable instance instLocallyFiniteOrder (M : Matroid α) [M.Finite] :
     LocallyFiniteOrder M.Flat := .ofFiniteIcc fun _ _ ↦ Set.toFinite _
+
 private lemma rk_insert_flat_eq [RankFinite M] {F : M.Flat} {e : α} (heE : e ∈ M.E)
     (heF : e ∉ (F : Set α)) : M.rk (insert e (F : Set α)) = M.rk (F : Set α) + 1 := by
   have h1 := M.eRk_insert_eq_add_one (X := (F : Set α)) ⟨heE, by rwa [F.closure_coe]⟩
   rwa [← cast_rk_eq (M.isRkFinite_set _), ← cast_rk_eq (M.isRkFinite_set _), ← Nat.cast_one,
     ← Nat.cast_add, Nat.cast_inj] at h1
+
 /-- On a finite-rank matroid `M`, `M.Flat` is an `ℕ`-graded order graded by subset rank `M.rk`. -/
 noncomputable instance instGradeOrderNat (M : Matroid α) [RankFinite M] : GradeOrder ℕ M.Flat where
   grade F := M.rk (F : Set α)
@@ -63,9 +66,11 @@ noncomputable instance instGradeOrderNat (M : Matroid α) [RankFinite M] : Grade
     obtain ⟨e, ⟨he₂, he₁⟩, hcl⟩ := covBy_iff_exists.mp hcov
     exact Nat.covBy_iff_add_one_eq.mpr
       (by rw [← hcl, rk_closure_eq, rk_insert_flat_eq (F₂.subset_ground he₂) he₁])
+
 /-- The `ℕ`-grade of a bundled flat `F : M.Flat` equals its subset rank `M.rk F`. -/
 @[simp, grind =] theorem grade_nat_eq_rk [RankFinite M] (F : M.Flat) :
     grade ℕ F = M.rk (F : Set α) := rfl
+
 /-- Order isomorphism between flat lattices induced by a bundled matroid isomorphism `M.Iso N`. -/
 def isoOrderIso (e : M.Iso N) : M.Flat ≃o N.Flat where
   toFun F := ⟨e.image F, (e.isFlat_image_iff F.subset_ground).mpr F.isFlat⟩
@@ -75,18 +80,23 @@ def isoOrderIso (e : M.Iso N) : M.Flat ≃o N.Flat where
   map_rel_iff' {F₁ F₂} := ⟨fun h ↦ by
     simpa [e.symm_image_image F₁.subset_ground, e.symm_image_image F₂.subset_ground] using
       e.symm.image_mono h, fun h ↦ e.image_mono h⟩
+
 /-- Definitional unfolding of `Matroid.Flat.isoOrderIso`. -/
 lemma isoOrderIso_def (e : M.Iso N) (F : M.Flat) :
     isoOrderIso e F = ⟨e.image F, (e.isFlat_image_iff F.subset_ground).mpr F.isFlat⟩ := rfl
+
 /-- Underlying set of the image of a flat under `Matroid.Flat.isoOrderIso`. -/
 @[simp, norm_cast, grind =] lemma coe_isoOrderIso_apply (e : M.Iso N) (F : M.Flat) :
     ((isoOrderIso e F : N.Flat) : Set β) = e.image F := rfl
+
 /-- Underlying set of the inverse image of a flat under `Matroid.Flat.isoOrderIso`. -/
 @[simp, norm_cast, grind =] lemma coe_isoOrderIso_symm_apply (e : M.Iso N) (G : N.Flat) :
     (((isoOrderIso e).symm G : M.Flat) : Set α) = e.symm.image G := rfl
+
 /-- Rank preservation under `Matroid.Flat.isoOrderIso`. -/
 lemma rk_isoOrderIso_apply (e : M.Iso N) (F : M.Flat) :
     N.rk (isoOrderIso e F : Set β) = M.rk (F : Set α) := e.rk_image F.subset_ground
+
 /-- Restriction of a finite matroid to a bundled flat is finite. -/
 instance instFiniteRestrict (M : Matroid α) [M.Finite] (F : M.Flat) : (M ↾ (F : Set α)).Finite :=
   restrict_finite (M.set_finite F F.subset_ground)
@@ -97,115 +107,149 @@ variable {α β : Type*} {M : Matroid α} {N : Matroid β}
 /-- The integer-valued order-theoretic Möbius function $\mu_{\mathcal{L}(M)}(G, F)$ on `M.Flat`. -/
 noncomputable def flatMobius (M : Matroid α) [M.Finite] (G F : M.Flat) : ℤ :=
   let _ : DecidableEq M.Flat := Classical.decEq M.Flat; IncidenceAlgebra.mu ℤ G F
+
 /-- Definitional unfolding of `Matroid.flatMobius`. -/
 lemma flatMobius_def (M : Matroid α) [M.Finite] (G F : M.Flat) : M.flatMobius G F =
     (let _ : DecidableEq M.Flat := Classical.decEq M.Flat; IncidenceAlgebra.mu ℤ G F) := rfl
+
 private lemma flatMobius_eq_mu (M : Matroid α) [M.Finite] [DecidableEq M.Flat] (G F : M.Flat) :
     M.flatMobius G F = IncidenceAlgebra.mu ℤ G F := by
   have hd : Classical.decEq M.Flat = ‹DecidableEq M.Flat› := Subsingleton.elim _ _
   change @IncidenceAlgebra.mu ℤ M.Flat _ _ _ _ (Classical.decEq M.Flat) G F = _; rw [hd]
+
 /-- Diagonal value of the flat-lattice Möbius function: $\mu(F, F) = 1$. -/
 @[simp, grind =] theorem flatMobius_self (M : Matroid α) [M.Finite] (F : M.Flat) :
     M.flatMobius F F = 1 := by classical simp [flatMobius_eq_mu]
+
 /-- Left `Finset.Icc` Möbius orthogonality on `M.Flat`. -/
 theorem sum_Icc_flatMobius_left (M : Matroid α) [M.Finite] [DecidableEq M.Flat] (G F : M.Flat) :
     ∑ H ∈ Finset.Icc G F, M.flatMobius H F = if G = F then 1 else 0 := by
   simp_rw [flatMobius_eq_mu]; exact IncidenceAlgebra.sum_Icc_mu_left G F
+
 /-- Right `Finset.Icc` Möbius orthogonality on `M.Flat`. -/
 theorem sum_Icc_flatMobius_right (M : Matroid α) [M.Finite] [DecidableEq M.Flat] (G F : M.Flat) :
     ∑ H ∈ Finset.Icc G F, M.flatMobius G H = if G = F then 1 else 0 := by
   simp_rw [flatMobius_eq_mu]; exact IncidenceAlgebra.sum_Icc_mu_right G F
+
 /-- Invariance of the flat-lattice Möbius function under matroid isomorphism. -/
 @[simp] theorem Iso.flatMobius_map [M.Finite] [N.Finite] (e : M.Iso N) (G F : M.Flat) :
     N.flatMobius (Flat.isoOrderIso e G) (Flat.isoOrderIso e F) = M.flatMobius G F := by
   classical simp_rw [flatMobius_eq_mu]; exact (Flat.isoOrderIso e).mu_map G F
+
 /-- The `k`-th Whitney number of the second kind $W_k(M)$, counting rank-`k` flats of `M`. -/
 noncomputable def whitneySecond (M : Matroid α) (k : ℕ) : ℕ :=
   {F : M.Flat | M.rk (F : Set α) = k}.ncard
+
 /-- Definitional unfolding of `Matroid.whitneySecond`. -/
 lemma whitneySecond_def (M : Matroid α) (k : ℕ) :
     M.whitneySecond k = {F : M.Flat | M.rk (F : Set α) = k}.ncard := rfl
+
 private lemma rk_bot_flat (M : Matroid α) : M.rk ((⊥ : M.Flat) : Set α) = 0 := by
   rw [Flat.coe_bot, loops, rk_closure_eq, rk_empty]
+
 private lemma rk_flat_eq_zero_iff [RankFinite M] {F : M.Flat} : M.rk (F : Set α) = 0 ↔ F = ⊥ :=
   ⟨fun h0 ↦ by_contra fun hne ↦ by
     simpa [rk_bot_flat, h0] using grade_strictMono (𝕆 := ℕ) (bot_lt_iff_ne_bot.mpr hne),
     (· ▸ rk_bot_flat M)⟩
+
 private lemma rk_flat_eq_rank_iff [RankFinite M] {F : M.Flat} : M.rk (F : Set α) = M.rank ↔ F = ⊤ :=
   ⟨fun hr ↦ by_contra fun hne ↦ by
     simpa [Flat.coe_top, rk_ground, hr] using grade_strictMono (𝕆 := ℕ) (lt_top_iff_ne_top.mpr hne),
     (· ▸ by rw [Flat.coe_top, rk_ground])⟩
+
 private lemma rk_flat_set_eq_empty_of_gt [RankFinite M] {k : ℕ} (hk : M.rank < k) :
     {F : M.Flat | M.rk (F : Set α) = k} = ∅ :=
   Set.ext fun F ↦ by simp [((M.rk_le_rank (F : Set α)).trans_lt hk).ne]
+
 /-- Every finite-rank matroid has a unique rank-$0$ flat, so $W_0(M) = 1$. -/
 @[simp] theorem whitneySecond_zero (M : Matroid α) [RankFinite M] : M.whitneySecond 0 = 1 := by
   simp only [whitneySecond_def, rk_flat_eq_zero_iff, ofPred_eq_eq_singleton, ncard_singleton]
+
 /-- Every finite-rank matroid has a unique full-rank flat, so $W_{r(M)}(M) = 1$. -/
 @[simp] theorem whitneySecond_rank (M : Matroid α) [RankFinite M] : M.whitneySecond M.rank = 1 := by
   simp only [whitneySecond_def, rk_flat_eq_rank_iff, ofPred_eq_eq_singleton, ncard_singleton]
+
 /-- In a finite-rank matroid `M`, `M.whitneySecond k = 0` whenever `M.rank < k`. -/
 theorem whitneySecond_eq_zero_of_gt_rank [RankFinite M] {k : ℕ} (hk : M.rank < k) :
     M.whitneySecond k = 0 := by rw [whitneySecond_def, rk_flat_set_eq_empty_of_gt hk, ncard_empty]
+
 private lemma isoOrderIso_bijOn_rk (e : M.Iso N) (k : ℕ) : BijOn (Flat.isoOrderIso e)
     {F : M.Flat | M.rk (F : Set α) = k} {G : N.Flat | N.rk (G : Set β) = k} :=
   ⟨fun F hF ↦ by change N.rk (Flat.isoOrderIso e F : Set β) = k; rwa [Flat.rk_isoOrderIso_apply],
     (Flat.isoOrderIso e).injective.injOn, fun G hG ↦ ⟨(Flat.isoOrderIso e).symm G,
       by simpa [e.symm.rk_image G.subset_ground] using hG, (Flat.isoOrderIso e).apply_symm_apply G⟩⟩
+
 /-- Isomorphic matroids have identical Whitney numbers of the second kind. -/
 theorem Iso.whitneySecond_eq (e : M.Iso N) (k : ℕ) : M.whitneySecond k = N.whitneySecond k :=
   (isoOrderIso_bijOn_rk e k).ncard_eq
+
 /-- The `k`-th signed Whitney number of the first kind $w_k(M) = \sum_{r(F) = k} \mu(\bot, F)$. -/
 noncomputable def whitneyFirst (M : Matroid α) [M.Finite] (k : ℕ) : ℤ :=
   ∑ᶠ F ∈ {F : M.Flat | M.rk (F : Set α) = k}, M.flatMobius ⊥ F
+
 /-- Definitional unfolding of `Matroid.whitneyFirst`. -/
 lemma whitneyFirst_def (M : Matroid α) [M.Finite] (k : ℕ) :
     M.whitneyFirst k = ∑ᶠ F ∈ {F : M.Flat | M.rk (F : Set α) = k}, M.flatMobius ⊥ F := rfl
+
 /-- The `k`-th unsigned Whitney number of the first kind $w_k^+(M) = (-1)^k w_k(M)$. -/
 noncomputable def unsignedWhitneyFirst (M : Matroid α) [M.Finite] (k : ℕ) : ℤ :=
   (-1 : ℤ) ^ k * M.whitneyFirst k
+
 /-- Definitional unfolding of `Matroid.unsignedWhitneyFirst`. -/
 lemma unsignedWhitneyFirst_def (M : Matroid α) [M.Finite] (k : ℕ) :
     M.unsignedWhitneyFirst k = (-1 : ℤ) ^ k * M.whitneyFirst k := rfl
+
 /-- The $0$-th signed Whitney number of the first kind equals $1$. -/
 @[simp] theorem whitneyFirst_zero (M : Matroid α) [M.Finite] : M.whitneyFirst 0 = 1 := by
   simp only [whitneyFirst_def, rk_flat_eq_zero_iff, ofPred_eq_eq_singleton, finsum_mem_singleton,
     flatMobius_self]
+
 /-- The $0$-th unsigned Whitney number of the first kind equals $1$. -/
 @[simp] theorem unsignedWhitneyFirst_zero (M : Matroid α) [M.Finite] :
     M.unsignedWhitneyFirst 0 = 1 := by simp [unsignedWhitneyFirst_def]
+
 private lemma whitneyFirst_rank (M : Matroid α) [M.Finite] :
     M.whitneyFirst M.rank = M.flatMobius ⊥ ⊤ := by
   simp only [whitneyFirst_def, rk_flat_eq_rank_iff, ofPred_eq_eq_singleton, finsum_mem_singleton]
+
 /-- For a finite matroid `M`, `M.whitneyFirst k = 0` whenever `M.rank < k`. -/
 theorem whitneyFirst_eq_zero_of_gt_rank [M.Finite] {k : ℕ} (hk : M.rank < k) :
     M.whitneyFirst k = 0 := by
   rw [whitneyFirst_def, rk_flat_set_eq_empty_of_gt hk, finsum_mem_empty]
+
 /-- Isomorphic finite matroids have identical signed Whitney numbers of the first kind. -/
 theorem Iso.whitneyFirst_eq [M.Finite] [N.Finite] (e : M.Iso N) (k : ℕ) :
     M.whitneyFirst k = N.whitneyFirst k :=
   finsum_mem_eq_of_bijOn (Flat.isoOrderIso e) (isoOrderIso_bijOn_rk e k) fun F _ ↦ by
     rw [← e.flatMobius_map ⊥ F, (Flat.isoOrderIso e).map_bot]
+
 /-- Isomorphic finite matroids have identical unsigned Whitney numbers of the first kind. -/
 theorem Iso.unsignedWhitneyFirst_eq [M.Finite] [N.Finite] (e : M.Iso N) (k : ℕ) :
     M.unsignedWhitneyFirst k = N.unsignedWhitneyFirst k := congrArg _ (e.whitneyFirst_eq k)
+
 /-- Reduced characteristic polynomial $\overline{\chi}_M(t) := \chi_M(t) /_{\mathrm{m}} (t - 1)$. -/
 noncomputable def reducedCharPoly (M : Matroid α) : Polynomial ℤ := M.charPoly /ₘ (X - 1)
+
 /-- Definitional unfolding of `Matroid.reducedCharPoly`. -/
 lemma reducedCharPoly_def (M : Matroid α) : M.reducedCharPoly = M.charPoly /ₘ (X - 1) := rfl
+
 /-- Isomorphic matroids have identical reduced characteristic polynomials. -/
 theorem Iso.reducedCharPoly_eq (e : M.Iso N) : M.reducedCharPoly = N.reducedCharPoly :=
   congrArg (· /ₘ (X - 1)) e.charPoly_eq
+
 /-- Unsigned reduced coefficient $\mu^k(M) := (-1)^k [t^{r(M) - 1 - k}] \overline{\chi}_M(t)$. -/
 noncomputable def reducedCharCoeff (M : Matroid α) (k : ℕ) : ℤ :=
   (-1 : ℤ) ^ k * M.reducedCharPoly.coeff (M.rank - 1 - k)
+
 /-- Definitional unfolding of `Matroid.reducedCharCoeff`. -/
 lemma reducedCharCoeff_def (M : Matroid α) (k : ℕ) :
     M.reducedCharCoeff k = (-1 : ℤ) ^ k * M.reducedCharPoly.coeff (M.rank - 1 - k) := rfl
+
 /-- Formula for `M.reducedCharCoeff k` when `M.rank = d + 1`. -/
 theorem reducedCharCoeff_of_rank_eq_succ {d : ℕ} (hd : M.rank = d + 1) (k : ℕ) :
     M.reducedCharCoeff k = (-1 : ℤ) ^ k * M.reducedCharPoly.coeff (d - k) := by
   simp [reducedCharCoeff_def, hd]
+
 /-- Isomorphic matroids have identical unsigned reduced characteristic coefficients. -/
 theorem Iso.reducedCharCoeff_eq (e : M.Iso N) (k : ℕ) :
     M.reducedCharCoeff k = N.reducedCharCoeff k := by
@@ -216,6 +260,7 @@ section MobiusAndRota
 variable {α : Type*} {M : Matroid α}
 private lemma bot_flat_coe_eq_empty (M : Matroid α) [M.Loopless] :
     ((⊥ : M.Flat) : Set α) = ∅ := by rw [Flat.coe_bot, M.loopless_iff.mp ‹M.Loopless›]
+
 private lemma closure_fiber_sum {β : Type*} [AddCommMonoid β] [M.Finite] [DecidableEq M.Flat]
     {H K : M.Flat} (hKH : K ≤ H) (hfinP : (𝒫 (H : Set α)).Finite) (w : Set α → β) :
     ∑ A ∈ hfinP.toFinset.filter (fun A ↦ Flat.ofClosure M A = K), w A =
@@ -227,6 +272,7 @@ private lemma closure_fiber_sum {β : Type*} [AddCommMonoid β] [M.Finite] [Deci
   exact ⟨fun ⟨hAH, hcl⟩ ↦ ⟨congrArg SetLike.coe hcl ▸ M.subset_closure A
     (hAH.trans H.subset_ground), congrArg SetLike.coe hcl⟩,
     fun ⟨hAK, hcl⟩ ↦ ⟨hAK.trans hKH, SetLike.coe_injective hcl⟩⟩
+
 /-- **Loopless Flat-Lattice Möbius Formula**: `M.flatMobius ⊥ F = ∑_{A ⊆ F, cl(A) = F} (-1)^|A|`. -/
 theorem flatMobius_bot_eq_finsum_closure (M : Matroid α) [M.Finite] [M.Loopless] (F : M.Flat) :
     M.flatMobius ⊥ F = ∑ᶠ A ∈ {A : Set α | A ⊆ F ∧ M.closure A = F}, (-1 : ℤ) ^ A.ncard := by
@@ -256,6 +302,7 @@ theorem flatMobius_bot_eq_finsum_closure (M : Matroid α) [M.Finite] [M.Loopless
       exact ite_eq_right hH
   rw [← show ∑ H ∈ Finset.Iic F, IncidenceAlgebra.mu ℤ H F * g H = IncidenceAlgebra.mu ℤ ⊥ F by
       simp [g, mul_ite], ← IncidenceAlgebra.moebius_inversion_bot f g hfg F]
+
 /-- **Flat-Lattice Expansion**: for loopless finite `M`, `χ_M(t) = ∑_F μ(⊥, F) t^{r(M) - r(F)}`. -/
 theorem charPoly_eq_finsum_flat (M : Matroid α) [M.Finite] [M.Loopless] : M.charPoly =
     ∑ᶠ F : M.Flat, C (M.flatMobius ⊥ F) * X ^ (M.rank - M.rk (F : Set α)) := by
@@ -278,6 +325,7 @@ theorem charPoly_eq_finsum_flat (M : Matroid α) [M.Finite] [M.Loopless] : M.cha
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun A hA ↦ by
     rw [corank_def, ← rk_closure_eq, (hfinA.mem_toFinset.mp hA).2, map_pow, map_neg, map_one]
+
 /-- **Whitney-Number Expansion**: for loopless finite `M`, `χ_M(t) = ∑_k w_k(M) t^{r(M) - k}`. -/
 theorem charPoly_eq_sum_whitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] : M.charPoly =
     ∑ k ∈ Finset.range (M.rank + 1), C (M.whitneyFirst k) * X ^ (M.rank - k) := by
@@ -290,6 +338,7 @@ theorem charPoly_eq_sum_whitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] : 
   have hfinK : {F : M.Flat | M.rk (F : Set α) = k}.Finite := Set.toFinite _
   rw [whitneyFirst_def, finsum_mem_eq_finite_toFinset_sum _ hfinK, map_sum, Finset.sum_mul]
   exact Finset.sum_congr (by ext F; simp) fun F hF ↦ by rw [hfinK.mem_toFinset.mp hF]
+
 /-- For a loopless finite matroid `M` and `k ≤ M.rank`, `[t^{r(M) - k}] χ_M(t) = w_k(M)`. -/
 theorem coeff_charPoly_sub_eq_whitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] {k : ℕ}
     (hk : k ≤ M.rank) : M.charPoly.coeff (M.rank - k) = M.whitneyFirst k := by
@@ -297,6 +346,7 @@ theorem coeff_charPoly_sub_eq_whitneyFirst (M : Matroid α) [M.Finite] [M.Loople
   · intro j hj _; have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     simp [coeff_X_pow, show M.rank - k ≠ M.rank - j by omega]
   · exact fun hnot ↦ (hnot (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))).elim
+
 /-- For linearly ordered loopless finite `M` and `k ≤ M.rank`, `w_k^+(M)` counts `k`-NBC sets. -/
 theorem unsignedWhitneyFirst_eq_ncard_isNBC [LinearOrder α] (M : Matroid α)
     [M.Finite] [M.Loopless] {k : ℕ} (hk : k ≤ M.rank) :
@@ -321,6 +371,7 @@ theorem unsignedWhitneyFirst_eq_ncard_isNBC [LinearOrder α] (M : Matroid α)
     have : I.ncard ≠ k := fun hc ↦ hInot (hfinK.mem_toFinset.mpr ⟨hNBC, hc⟩)
     rw [show (-1 : Polynomial ℤ) ^ I.ncard = C ((-1 : ℤ) ^ I.ncard) by simp, coeff_C_mul,
       coeff_X_pow, ite_eq_right (show M.rank - k ≠ M.rank - I.ncard by omega), mul_zero, mul_zero]
+
 /-- Every linearly ordered loopless finite matroid `M` admits a no-broken-circuit (`IsNBC`) base. -/
 theorem exists_isBase_isNBC [LinearOrder α] (M : Matroid α) [M.Finite] [M.Loopless] :
     ∃ B : Set α, M.IsBase B ∧ M.IsNBC B := by
@@ -361,6 +412,7 @@ theorem exists_isBase_isNBC [LinearOrder α] (M : Matroid α) [M.Finite] [M.Loop
   have hsumB' : wt B' = idx e0 + ∑ x ∈ (F B).erase z, idx x := by
     change ∑ x ∈ F B', idx x = _; rw [hflt, Finset.sum_insert (by simp [F, heB])]
   omega
+
 /-- Binomial lower bound `M.rank.choose k ≤ M.unsignedWhitneyFirst k` for loopless finite `M`. -/
 theorem choose_le_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless]
     {k : ℕ} (hk : k ≤ M.rank) : (M.rank.choose k : ℤ) ≤ M.unsignedWhitneyFirst k := by
@@ -379,22 +431,26 @@ theorem choose_le_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless]
       (M.ground_finite.powerset.subset fun _ hI ↦ hI.1.subset_ground)
   rwa [Finset.card_powersetCard, ← ncard_eq_toFinset_card B hBfin, hB.ncard_eq_rank,
     ← Nat.cast_le (α := ℤ)] at hle
+
 /-- Strict positivity of `M.unsignedWhitneyFirst k` for a loopless finite matroid (`k ≤ M.rank`). -/
 theorem unsignedWhitneyFirst_pos (M : Matroid α) [M.Finite] [M.Loopless]
     {k : ℕ} (hk : k ≤ M.rank) : 0 < M.unsignedWhitneyFirst k :=
   (Nat.cast_pos.mpr (Nat.choose_pos hk)).trans_le (choose_le_unsignedWhitneyFirst M hk)
+
 /-- For any flats `G ≤ F` of `M`, the interval minor `(M ↾ F) ／ G` is loopless. -/
 theorem minor_interval_loopless (M : Matroid α) {G F : M.Flat} (hGF : G ≤ F) :
     ((M ↾ (F : Set α)) ／ (G : Set α)).Loopless :=
   loopless_iff_forall_not_isLoop.mpr fun _ _ hloop ↦ by
     rw [contract_isLoop_iff_mem_closure, restrict_closure_eq _ hGF F.subset_ground, G.closure_coe,
       inter_eq_self_of_subset_left hGF] at hloop; exact hloop.2 hloop.1
+
 /-- For any flats `G ≤ F` of a finite-rank matroid `M`, `(M ↾ F) ／ G` has rank `M.rk F - M.rk G`. -/
 theorem minor_interval_rank (M : Matroid α) [RankFinite M] {G F : M.Flat} (hGF : G ≤ F) :
     ((M ↾ (F : Set α)) ／ (G : Set α)).rank = M.rk (F : Set α) - M.rk (G : Set α) := by
   have h1 := (M ↾ (F : Set α)).contract_rk_add_rk_eq (G : Set α) ((F : Set α) \ G)
   have := M.rk_mono hGF; rw [← rk_ground, contract_ground, restrict_ground_eq]
   rw [restrict_rk_eq M hGF, sdiff_union_of_subset hGF, restrict_rk_eq M Subset.rfl] at h1; omega
+
 /-- Characterization of flats in `(M ↾ F) ／ G` for `G ≤ F`. -/
 lemma minor_interval_isFlat_iff (M : Matroid α) {G F : M.Flat} (hGF : G ≤ F) {X : Set α} :
     ((M ↾ (F : Set α)) ／ (G : Set α)).IsFlat X ↔ X ⊆ (F : Set α) \ G ∧ M.IsFlat (X ∪ G) := by
@@ -413,6 +469,7 @@ lemma minor_interval_isFlat_iff (M : Matroid α) {G F : M.Flat} (hGF : G ≤ F) 
       (by rw [← sdiff_union_of_subset hGcl, ← hcl_eq hXFG, hX.closure])⟩
   · rw [isFlat_iff_closure_eq, hcl_eq hXFG, hFlat.closure]
     exact Set.ext fun _ ↦ ⟨fun ⟨hx, hxG⟩ ↦ hx.resolve_right hxG, fun hx ↦ ⟨Or.inl hx, (hXFG hx).2⟩⟩
+
 /-- Order isomorphism `Set.Icc G F ≃o ((M ↾ F) ／ G).Flat` via `H ↦ H \ G` for flats `G ≤ F`. -/
 def Flat.intervalOrderIsoMinorFlat (M : Matroid α) {G F : M.Flat} (hGF : G ≤ F) :
     Set.Icc G F ≃o ((M ↾ (F : Set α)) ／ (G : Set α)).Flat where
@@ -428,16 +485,19 @@ def Flat.intervalOrderIsoMinorFlat (M : Matroid α) {G F : M.Flat} (hGF : G ≤ 
     change (H₁.1 : Set α) ⊆ H₂.1
     rw [← sdiff_union_of_subset H₁.2.1, ← sdiff_union_of_subset H₂.2.1]
     exact union_subset_union_left _ h, fun h ↦ sdiff_subset_sdiff_left h⟩
+
 /-- Underlying set of the image of an interval flat under `Flat.intervalOrderIsoMinorFlat`. -/
 @[simp, norm_cast, grind =] lemma Flat.coe_intervalOrderIsoMinorFlat_apply (M : Matroid α)
     {G F : M.Flat} (hGF : G ≤ F) (H : Set.Icc G F) :
     ((Flat.intervalOrderIsoMinorFlat M hGF H : ((M ↾ (F : Set α)) ／ (G : Set α)).Flat) : Set α) =
       (H.1 : Set α) \ G := rfl
+
 /-- Underlying set of the inverse image of a minor flat under `Flat.intervalOrderIsoMinorFlat`. -/
 @[simp, norm_cast, grind =] lemma Flat.coe_intervalOrderIsoMinorFlat_symm_apply (M : Matroid α)
     {G F : M.Flat} (hGF : G ≤ F) (K : ((M ↾ (F : Set α)) ／ (G : Set α)).Flat) :
     (((Flat.intervalOrderIsoMinorFlat M hGF).symm K : Set.Icc G F).1 : Set α) =
       (K : Set α) ∪ G := rfl
+
 private lemma mu_subtype_Icc {β : Type*} [PartialOrder β] [LocallyFiniteOrder β] [DecidableEq β]
     {u v : β} [DecidablePred (· ∈ Set.Icc u v)] (x y : Set.Icc u v) :
     IncidenceAlgebra.mu ℤ x y = IncidenceAlgebra.mu ℤ x.1 y.1 := by
@@ -455,6 +515,7 @@ private lemma mu_subtype_Icc {β : Type*} [PartialOrder β] [LocallyFiniteOrder 
         fun z hz ↦ let ⟨hxz, hzy⟩ := Finset.mem_Ico.mp hz
           ih _ (hn ▸ Finset.card_lt_card (Finset.Icc_ssubset_Icc_right (hxz.trans hzy.le)
             le_rfl hzy)) z rfl
+
 /-- **Rota's Sign Alternation**: `0 < (-1) ^ (M.rk F - M.rk G) * M.flatMobius G F` for `G ≤ F`. -/
 theorem rota_flatMobius_sign_pos (M : Matroid α) [M.Finite] {G F : M.Flat} (hGF : G ≤ F) :
     0 < (-1 : ℤ) ^ (M.rk (F : Set α) - M.rk (G : Set α)) * M.flatMobius G F := by
@@ -468,6 +529,7 @@ theorem rota_flatMobius_sign_pos (M : Matroid α) [M.Finite] {G F : M.Flat} (hGF
   rw [flatMobius_eq_mu M G F, ← mu_subtype_Icc ⟨G, le_rfl, hGF⟩ ⟨F, hGF, le_rfl⟩, ← e.mu_map, hbot,
     htop, ← flatMobius_eq_mu N ⊥ ⊤, ← minor_interval_rank M hGF, ← whitneyFirst_rank N,
     ← unsignedWhitneyFirst_def N]; exact unsignedWhitneyFirst_pos N le_rfl
+
 /-- Every interval `G ≤ F` in the flat lattice of a finite matroid has nonzero Möbius value. -/
 theorem flatMobius_ne_zero_of_le (M : Matroid α) [M.Finite] {G F : M.Flat} (hGF : G ≤ F) :
     M.flatMobius G F ≠ 0 := right_ne_zero_of_mul (rota_flatMobius_sign_pos M hGF).ne'
@@ -489,9 +551,11 @@ theorem eval_one_charPoly_eq_zero (M : Matroid α) [M.Finite] (hr : 1 ≤ M.rank
       sum_Icc_flatMobius_right, ite_eq_right hne]
   · rw [loopless_iff_forall_not_isLoop] at hL; push Not at hL
     obtain ⟨_, _, he⟩ := hL; rw [he.charPoly_eq_zero, eval_zero]
+
 /-- When a finite matroid `M` has `1 ≤ M.rank`, `(X - 1)` divides `M.charPoly` in `ℤ[X]`. -/
 theorem X_sub_one_dvd_charPoly (M : Matroid α) [M.Finite] (hr : 1 ≤ M.rank) :
     (X - 1) ∣ M.charPoly := by rw [← C_1, dvd_iff_isRoot]; exact eval_one_charPoly_eq_zero M hr
+
 /-- Exact factorization `M.charPoly = (X - 1) * M.reducedCharPoly` whenever `1 ≤ M.rank`. -/
 theorem charPoly_eq_X_sub_one_mul_reducedCharPoly (M : Matroid α) [M.Finite] (hr : 1 ≤ M.rank) :
     M.charPoly = (X - 1) * M.reducedCharPoly := by
@@ -499,6 +563,7 @@ theorem charPoly_eq_X_sub_one_mul_reducedCharPoly (M : Matroid α) [M.Finite] (h
   have hdiv := modByMonic_add_div M.charPoly (X - 1)
   rwa [(modByMonic_eq_zero_iff_dvd hmon).mpr (X_sub_one_dvd_charPoly M hr), zero_add,
     ← reducedCharPoly_def, eq_comm] at hdiv
+
 private lemma natDegree_reducedCharPoly_le (M : Matroid α) [M.Finite] [M.Loopless] {d : ℕ}
     (hd : M.rank = d + 1) : M.reducedCharPoly.natDegree ≤ d := by
   have hdeg : M.charPoly.natDegree ≤ d + 1 := natDegree_le_iff_coeff_eq_zero.mpr fun n hn ↦ by
@@ -508,12 +573,14 @@ private lemma natDegree_reducedCharPoly_le (M : Matroid α) [M.Finite] [M.Loople
   have hmon : (X - (1 : Polynomial ℤ)).Monic := by rw [← C_1]; exact monic_X_sub_C 1
   rw [reducedCharPoly_def, natDegree_divByMonic _ hmon,
     show (X - (1 : Polynomial ℤ)) = X - C 1 by simp, natDegree_X_sub_C]; omega
+
 private lemma coeff_charPoly_eq_sub_reduced [M.Finite] {n : ℕ} (hr : 1 ≤ M.rank) :
     M.charPoly.coeff n =
       (if n = 0 then 0 else M.reducedCharPoly.coeff (n - 1)) - M.reducedCharPoly.coeff n := by
   have h := congrArg (·.coeff n) (charPoly_eq_X_sub_one_mul_reducedCharPoly M hr)
   rw [sub_mul, one_mul, coeff_sub] at h
   rcases n with _ | m <;> [simpa [coeff_X_mul_zero] using h; simpa [coeff_X_mul] using h]
+
 /-- At `k = 0`, `M.reducedCharCoeff 0 = 1` for any loopless finite matroid with `1 ≤ M.rank`. -/
 @[simp] theorem reducedCharCoeff_zero (M : Matroid α) [M.Finite] [M.Loopless] (hr : 1 ≤ M.rank) :
     M.reducedCharCoeff 0 = 1 := by
@@ -524,6 +591,7 @@ private lemma coeff_charPoly_eq_sub_reduced [M.Finite] {n : ℕ} (hr : 1 ≤ M.r
   have hz := coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le (natDegree_reducedCharPoly_le M hd))
   rw [hl, ite_eq_right (Nat.succ_ne_zero d), Nat.add_sub_cancel, hz, sub_zero] at hc
   simp [reducedCharCoeff_of_rank_eq_succ hd, ← hc]
+
 /-- Exact `WithBot ℕ` degree of `M.reducedCharPoly` when `M` is loopless of rank `d + 1`. -/
 theorem degree_reducedCharPoly (M : Matroid α) [M.Finite] [M.Loopless] {d : ℕ}
     (hd : M.rank = d + 1) : M.reducedCharPoly.degree = (d : WithBot ℕ) :=
@@ -531,6 +599,7 @@ theorem degree_reducedCharPoly (M : Matroid α) [M.Finite] [M.Loopless] {d : ℕ
     le_degree_of_ne_zero <| by
       have h0 := reducedCharCoeff_zero M (by omega)
       rw [reducedCharCoeff_of_rank_eq_succ hd, pow_zero, Nat.sub_zero, one_mul] at h0; omega
+
 /-- Coefficient recurrence `w_k^+(M) = μ^k(M) + μ^{k - 1}(M)` (`1 ≤ k ≤ d`, `M.rank = d + 1`). -/
 theorem unsignedWhitneyFirst_eq_add_reducedCharCoeff (M : Matroid α) [M.Finite] [M.Loopless]
     {d k : ℕ} (hd : M.rank = d + 1) (hk1 : 1 ≤ k) (hkd : k ≤ d) :
@@ -543,6 +612,7 @@ theorem unsignedWhitneyFirst_eq_add_reducedCharCoeff (M : Matroid α) [M.Finite]
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk1
   rw [unsignedWhitneyFirst_def, hc, reducedCharCoeff_of_rank_eq_succ hd,
     reducedCharCoeff_of_rank_eq_succ hd, Nat.add_sub_cancel, pow_succ]; ring
+
 /-- Top Whitney-reduced identity `w_{d + 1}^+(M) = μ^d(M)` when `M.rank = d + 1`. -/
 theorem unsignedWhitneyFirst_rank_eq_reducedCharCoeff (M : Matroid α) [M.Finite] [M.Loopless]
     {d : ℕ} (hd : M.rank = d + 1) : M.unsignedWhitneyFirst (d + 1) = M.reducedCharCoeff d := by
@@ -551,6 +621,7 @@ theorem unsignedWhitneyFirst_rank_eq_reducedCharCoeff (M : Matroid α) [M.Finite
     simpa [hd] using coeff_charPoly_sub_eq_whitneyFirst M hd.symm.le
   rw [hl, ite_eq_left rfl, zero_sub] at hc; rw [unsignedWhitneyFirst_def, hc,
     reducedCharCoeff_of_rank_eq_succ hd d, Nat.sub_self, pow_succ]; ring
+
 /-- Alternating partial-sum formula `μ^k(M) = ∑_{j = 0}^k (-1)^{k - j} w_j^+(M)` (`k ≤ d`). -/
 theorem reducedCharCoeff_eq_sum_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless]
     {d k : ℕ} (hd : M.rank = d + 1) (hkd : k ≤ d) : M.reducedCharCoeff k =
@@ -565,6 +636,7 @@ theorem reducedCharCoeff_eq_sum_unsignedWhitneyFirst (M : Matroid α) [M.Finite]
         rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun x hx ↦ ?_
         have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hx)
         rw [show m + 1 - x = (m - x) + 1 by omega, pow_succ]; ring, ← ih (by omega)]; linarith
+
 /-- Signed partial-sum formula `μ^k(M) = (-1)^k * ∑_{j = 0}^k w_j(M)` (`k ≤ d`). -/
 theorem reducedCharCoeff_eq_neg_one_pow_mul_sum_whitneyFirst (M : Matroid α) [M.Finite]
     [M.Loopless] {d k : ℕ} (hd : M.rank = d + 1) (hkd : k ≤ d) :
@@ -573,6 +645,7 @@ theorem reducedCharCoeff_eq_neg_one_pow_mul_sum_whitneyFirst (M : Matroid α) [M
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [unsignedWhitneyFirst_def, ← mul_assoc, ← pow_add,
     Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
+
 private lemma aeval_one_sub_X_zero_derivative (f : MvPolynomial (Fin 2) ℤ) :
     MvPolynomial.eval ![0, 0] (MvPolynomial.pderiv 0 f) =
       -((MvPolynomial.aeval ![1 - X, (0 : Polynomial ℤ)] f).derivative.eval 1) := by
@@ -582,6 +655,7 @@ private lemma aeval_one_sub_X_zero_derivative (f : MvPolynomial (Fin 2) ℤ) :
   induction f using MvPolynomial.induction_on with
   | C a => simp | add p q hp hq => simp only [map_add, eval_add, hp, hq]; ring
   | mul_X p i hp => fin_cases i <;> [simp [derivative_mul, hev, hp]; simp]
+
 /-- **Crapo's Beta Evaluation**: `(-1)^d * M.reducedCharPoly.eval 1 = M.crapoBeta` (`|E| ≥ 2`). -/
 theorem neg_one_pow_mul_eval_one_reducedCharPoly_eq_crapoBeta (M : Matroid α) [M.Finite] {d : ℕ}
     (hd : M.rank = d + 1) (hcard : 2 ≤ M.E.ncard) :
@@ -601,6 +675,7 @@ theorem neg_one_pow_mul_eval_one_reducedCharPoly_eq_crapoBeta (M : Matroid α) [
     eval_C_mul, show (MvPolynomial.aeval ![1 - X, (0 : Polynomial ℤ)]
       M.tuttePoly).derivative.eval 1 = -M.crapoBeta by linarith,
     ← mul_assoc, ← pow_add, show d + (d + 1) = 2 * d + 1 by omega, pow_succ, pow_mul]; norm_num
+
 private lemma pos_logConcave_isUnimodalFin {n : ℕ} {a : Fin (n + 1) → ℤ} (hpos : ∀ i, 0 < a i)
     (hlc : ∀ (k : ℕ) (hk : k + 2 < n + 1),
       a ⟨k, by omega⟩ * a ⟨k + 2, hk⟩ ≤ a ⟨k + 1, by omega⟩ ^ 2) : IsUnimodalFin a := by
@@ -622,6 +697,7 @@ private lemma pos_logConcave_isUnimodalFin {n : ℕ} {a : Fin (n + 1) → ℤ} (
     | succ s _ ih => exact (hstep i.1 s (by omega) hr hgt.le).trans (ih (by omega))
   have : a m ≤ a ⟨i.1 + 1, hi⟩ := chain m.1 m.2 (by omega)
   have := hm_max i (Finset.mem_univ i); omega
+
 /-- `(1 + t)` transfer: log-concavity of `μ^k(M)` without internal zeros implies that of `w^+`. -/
 theorem unsignedWhitneyFirst_logConcave_of_reducedCharCoeff (M : Matroid α) [M.Finite] [M.Loopless]
     {d : ℕ} (hd : M.rank = d + 1)
@@ -660,6 +736,7 @@ theorem unsignedWhitneyFirst_logConcave_of_reducedCharCoeff (M : Matroid α) [M.
         (by nlinarith : _ ≤ μ k ^ 2 * μ (k + 2)).trans (by nlinarith)
       have : μ (k - 1) * μ (k + 2) ≤ μ k * μ (k + 1) := by nlinarith
       nlinarith
+
 /-- Unimodality transfer: log-concavity of `μ^k(M)` without internal zeros gives unimodal `w^+`. -/
 theorem unsignedWhitneyFirst_isUnimodalFin_of_reducedCharCoeff (M : Matroid α) [M.Finite]
     [M.Loopless] {d : ℕ} (hd : M.rank = d + 1)
@@ -671,12 +748,14 @@ theorem unsignedWhitneyFirst_isUnimodalFin_of_reducedCharCoeff (M : Matroid α) 
   pos_logConcave_isUnimodalFin (fun i ↦ unsignedWhitneyFirst_pos M (show i.1 ≤ M.rank by omega))
     fun k hk ↦ by
       dsimp only; exact unsignedWhitneyFirst_logConcave_of_reducedCharCoeff M hd hno hlc (by omega)
+
 private lemma rk_one_iff_isAtom [RankFinite M] {P : M.Flat} :
     M.rk (P : Set α) = 1 ↔ IsAtom P := by
   rw [← bot_covBy_iff, covBy_iff_lt_covBy_grade (𝕆 := ℕ), Flat.grade_nat_eq_rk,
     Flat.grade_nat_eq_rk, rk_bot_flat, Nat.covBy_iff_add_one_eq, zero_add]
   exact ⟨fun h1 ↦ ⟨bot_lt_iff_ne_bot.mpr fun h0 ↦ by rw [h0, rk_bot_flat] at h1; omega, h1.symm⟩,
     (·.2.symm)⟩
+
 private lemma flatMobius_bot_atom (M : Matroid α) [M.Finite] {P : M.Flat}
     (hP : M.rk (P : Set α) = 1) : M.flatMobius ⊥ P = -1 := by
   classical
@@ -686,6 +765,7 @@ private lemma flatMobius_bot_atom (M : Matroid α) [M.Finite] {P : M.Flat}
       ext H; simp only [Finset.mem_Ico, bot_le, true_and, Finset.mem_singleton]
       exact ⟨fun hlt ↦ (hAt.le_iff.mp hlt.le).resolve_right hlt.ne, fun h ↦ h ▸ hAt.bot_lt⟩,
     Finset.sum_singleton, IncidenceAlgebra.mu_self]
+
 private lemma unsignedWhitneyFirst_one_eq_whitneySecond (M : Matroid α) [M.Finite] :
     M.unsignedWhitneyFirst 1 = (M.whitneySecond 1 : ℤ) := by
   classical
@@ -694,12 +774,15 @@ private lemma unsignedWhitneyFirst_one_eq_whitneySecond (M : Matroid α) [M.Fini
     finsum_mem_eq_finite_toFinset_sum _ hfin, ncard_eq_toFinset_card _ hfin,
     Finset.sum_congr rfl (fun P hP ↦ flatMobius_bot_atom M (hfin.mem_toFinset.mp hP)),
     Finset.sum_const, nsmul_eq_mul]; ring
+
 private noncomputable def rkOneBelowFinset (M : Matroid α) [M.Finite] [DecidableEq M.Flat]
     (H : M.Flat) : Finset M.Flat :=
   let _ : DecidablePred (· ≤ H) := Classical.decPred _; (atomFinset M.Flat).filter (· ≤ H)
+
 private lemma mem_rkOneBelowFinset [M.Finite] [DecidableEq M.Flat] {H P : M.Flat} :
     P ∈ rkOneBelowFinset M H ↔ P ≤ H ∧ M.rk (P : Set α) = 1 := by
   simp only [rkOneBelowFinset, Finset.mem_filter, mem_atomFinset, ← rk_one_iff_isAtom, and_comm]
+
 private lemma flatMobius_bot_rk_two (M : Matroid α) [M.Finite] [DecidableEq M.Flat] {H : M.Flat}
     (hH : M.rk (H : Set α) = 2) : M.flatMobius ⊥ H = ((rkOneBelowFinset M H).card : ℤ) - 1 := by
   have hbotH : (⊥ : M.Flat) ≠ H := fun h ↦ by have h0 := rk_bot_flat M; rw [h, hH] at h0; omega
@@ -716,11 +799,13 @@ private lemma flatMobius_bot_rk_two (M : Matroid α) [M.Finite] [DecidableEq M.F
     Finset.sum_congr rfl (g := fun _ ↦ (-1 : ℤ)) (fun P hP ↦ by
       rw [← flatMobius_eq_mu]; exact flatMobius_bot_atom M (mem_rkOneBelowFinset.mp hP).2),
     Finset.sum_const, nsmul_eq_mul]; ring
+
 private lemma two_le_atoms_below_rk_two (M : Matroid α) [M.Finite] [DecidableEq M.Flat]
     {H : M.Flat} (hH : M.rk (H : Set α) = 2) : 2 ≤ (rkOneBelowFinset M H).card := by
   have hmu := rota_flatMobius_sign_pos M (bot_le : (⊥ : M.Flat) ≤ H)
   rw [hH, rk_bot_flat, Nat.sub_zero, flatMobius_bot_rk_two M hH] at hmu
   exact Nat.cast_le.mp (show (2 : ℤ) ≤ ((rkOneBelowFinset M H).card : ℤ) by linarith)
+
 private lemma rk_sup_atoms (M : Matroid α) [M.Finite] {P Q : M.Flat}
     (hP : M.rk (P : Set α) = 1) (hQ : M.rk (Q : Set α) = 1) (hne : P ≠ Q) :
     M.rk ((P ⊔ Q : M.Flat) : Set α) = 2 := by
@@ -729,10 +814,12 @@ private lemma rk_sup_atoms (M : Matroid α) [M.Finite] {P Q : M.Flat}
       bot_covBy_iff, ← rk_one_iff_isAtom]; exact hQ
   have hgrade := hcov.grade ℕ; rw [Flat.grade_nat_eq_rk, Flat.grade_nat_eq_rk, hP,
     sup_comm, Nat.covBy_iff_add_one_eq] at hgrade; exact hgrade.symm
+
 /-- For a loopless finite matroid `M` of rank `3`, `1 ≤ M.reducedCharCoeff 2`. -/
 theorem one_le_reducedCharCoeff_two_of_rank_eq_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr : M.rank = 3) : 1 ≤ M.reducedCharCoeff 2 :=
   unsignedWhitneyFirst_rank_eq_reducedCharCoeff M (d := 2) hr ▸ unsignedWhitneyFirst_pos M hr.ge
+
 /-- Sharp rank-`3` quadratic bound `2 * μ^2(M) ≤ μ^1(M) * (μ^1(M) - 1)` for loopless finite `M`. -/
 theorem two_mul_reducedCharCoeff_two_le_of_rank_eq_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr : M.rank = 3) :
@@ -826,6 +913,7 @@ theorem two_mul_reducedCharCoeff_two_le_of_rank_eq_three (M : Matroid α) [M.Fin
     have : (2 : ℤ) ≤ a H := mod_cast two_le_atoms_below_rk_two M (Finset.mem_filter.mp hH).2
     nlinarith
   rw [hmu1]; linarith
+
 /-- Unconditional strict positivity of `M.reducedCharCoeff k` (`k + 1 ≤ M.rank`) for rank `≤ 3`. -/
 theorem reducedCharCoeff_pos_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr1 : 1 ≤ M.rank) (hr3 : M.rank ≤ 3) {k : ℕ} (hk : k + 1 ≤ M.rank) :
@@ -839,6 +927,7 @@ theorem reducedCharCoeff_pos_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loo
       have hge := choose_le_unsignedWhitneyFirst M (k := 1) (by omega)
       rw [Nat.sub_self, reducedCharCoeff_zero M hr1] at hrec; rw [h3] at hge; norm_num at hge; omega
   · exact one_le_reducedCharCoeff_two_of_rank_eq_three M (by omega)
+
 /-- Unconditional log-concavity of `M.reducedCharCoeff` for rank `1 ≤ M.rank ≤ 3`. -/
 theorem reducedCharCoeff_logConcave_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr1 : 1 ≤ M.rank) (hr3 : M.rank ≤ 3) {k : ℕ} (hk : k + 3 ≤ M.rank) :
@@ -848,6 +937,7 @@ theorem reducedCharCoeff_logConcave_of_rank_le_three (M : Matroid α) [M.Finite]
   have := two_mul_reducedCharCoeff_two_le_of_rank_eq_three M (by omega)
   have := reducedCharCoeff_pos_of_rank_le_three M hr1 hr3 (k := 1) (by omega)
   have := reducedCharCoeff_pos_of_rank_le_three M hr1 hr3 (k := 2) (by omega); nlinarith
+
 /-- Unconditional unimodality (`IsUnimodalFin`) of `(μ^0(M), …, μ^{r(M) - 1}(M))` for rank `≤ 3`. -/
 theorem reducedCharCoeff_isUnimodalFin_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr1 : 1 ≤ M.rank) (hr3 : M.rank ≤ 3) :
@@ -856,6 +946,7 @@ theorem reducedCharCoeff_isUnimodalFin_of_rank_le_three (M : Matroid α) [M.Fini
   exact hd ▸ pos_logConcave_isUnimodalFin
     (fun i ↦ reducedCharCoeff_pos_of_rank_le_three M hr1 hr3 (by omega)) fun k hk ↦ by
       dsimp only; exact reducedCharCoeff_logConcave_of_rank_le_three M hr1 hr3 (by omega)
+
 /-- Unconditional strict positivity of `M.unsignedWhitneyFirst k` for `1 ≤ M.rank ≤ 3`. -/
 theorem unsignedWhitneyFirst_pos_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr1 : 1 ≤ M.rank) (hr3 : M.rank ≤ 3) {k : ℕ} (hk : k ≤ M.rank) :
@@ -868,6 +959,7 @@ theorem unsignedWhitneyFirst_pos_of_rank_le_three (M : Matroid α) [M.Finite] [M
   · have := reducedCharCoeff_pos_of_rank_le_three M hr1 hr3 (k := k) (by omega)
     have := reducedCharCoeff_pos_of_rank_le_three M hr1 hr3 (k := k - 1) (by omega)
     rw [unsignedWhitneyFirst_eq_add_reducedCharCoeff M hd hk_pos (by omega)]; omega
+
 /-- Unconditional log-concavity of `(w_0^+(M), …, w_{r(M)}^+(M))` for rank `1 ≤ M.rank ≤ 3`. -/
 theorem unsignedWhitneyFirst_logConcave_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr1 : 1 ≤ M.rank) (hr3 : M.rank ≤ 3) {k : ℕ} (hk : k + 2 ≤ M.rank) :
@@ -877,6 +969,7 @@ theorem unsignedWhitneyFirst_logConcave_of_rank_le_three (M : Matroid α) [M.Fin
   exact unsignedWhitneyFirst_logConcave_of_reducedCharCoeff M hd
     (fun _ j _ _ _ hkd _ _ ↦ reducedCharCoeff_pos_of_rank_le_three M hr1 hr3 (by omega))
     (fun j hjd ↦ reducedCharCoeff_logConcave_of_rank_le_three M hr1 hr3 (by omega)) (hd ▸ hk)
+
 /-- Unconditional unimodality (`IsUnimodalFin`) of `(w_0^+(M), …, w_{r(M)}^+(M))` for rank `≤ 3`. -/
 theorem unsignedWhitneyFirst_isUnimodalFin_of_rank_le_three (M : Matroid α) [M.Finite] [M.Loopless]
     (hr1 : 1 ≤ M.rank) (hr3 : M.rank ≤ 3) :
@@ -890,6 +983,7 @@ section UniformWitnesses
 private instance instLooplessUnif {k n : ℕ} [Fact (1 ≤ k)] : (unif k n).Loopless :=
   loopless_iff_forall_isNonloop.mpr fun _ _ ↦
     indep_singleton.mp ((unif_indep_iff.mpr (encard_singleton _ ▸ Nat.cast_le.mpr Fact.out)))
+
 private lemma unif_isFlat_iff {k n : ℕ} (hkn : k ≤ n) {F : Set (Fin n)} :
     (unif k n).IsFlat F ↔ F.ncard < k ∨ F = univ := by
   refine ⟨fun hF ↦ (lt_or_ge F.ncard k).imp id fun hge ↦ ?_,
@@ -904,6 +998,7 @@ private lemma unif_isFlat_iff {k n : ℕ} (hkn : k ≤ n) {F : Set (Fin n)} :
       rw [unif_indep_iff, ← (Set.toFinite S).cast_ncard_eq]; exact Nat.cast_le.mpr hS
     exact (((hind F hlt.le).notMem_closure_iff_of_notMem hxF (mem_univ x)).mpr
       (hind _ (by rw [ncard_insert_of_notMem hxF (Set.toFinite F)]; exact hlt))) hx
+
 private lemma unif_whitneySecond_of_lt {k n j : ℕ} (hkn : k ≤ n) (hjk : j < k) :
     (unif k n).whitneySecond j = n.choose j := by
   classical
@@ -918,6 +1013,7 @@ private lemma unif_whitneySecond_of_lt {k n j : ℕ} (hkn : k ≤ n) (hjk : j < 
     have hlt : (s : Set (Fin n)).ncard < k := by rw [ncard_coe_finset, hscard]; exact hjk
     refine ⟨⟨s, (unif_isFlat_iff hkn).mpr (Or.inl hlt)⟩, ?_, by simp⟩
     change (unif k n).rk (s : Set (Fin n)) = j; rw [unif_rk_eq, ncard_coe_finset, hscard]; omega
+
 private lemma unif_eval {k : ℕ} (hk2 : 2 ≤ k) (hk3 : k ≤ 3) : (unif k 4).rank = k ∧
     (unif k 4).whitneySecond 1 = 4 ∧ (unif k 4).reducedCharCoeff 0 = 1 ∧
     (unif k 4).reducedCharCoeff 1 = 3 ∧ (unif k 4).unsignedWhitneyFirst 0 = 1 ∧
@@ -935,6 +1031,7 @@ private lemma unif_eval {k : ℕ} (hk2 : 2 ≤ k) (hk3 : k ≤ 3) : (unif k 4).r
     rw [Nat.sub_self, hmu0, hw1] at h; omega
   have huni := unsignedWhitneyFirst_isUnimodalFin_of_rank_le_three (unif k 4) (by omega) (by omega)
   rw [hr] at huni; exact ⟨hr, hW1, hmu0, hmu1, unsignedWhitneyFirst_zero _, hw1, huni⟩
+
 /-- Concrete evaluation on `U_{2, 4}`: `W = (1, 4, 1)`, `w^+ = (1, 4, 3)`, `μ = (1, 3)`, `β = 2`. -/
 theorem unif_two_four_whitney_witness :
     Nontrivial (Fin 4) ∧ (unif 2 4).rank = 2 ∧
@@ -949,6 +1046,7 @@ theorem unif_two_four_whitney_witness :
     by simpa [hr] using whitneySecond_rank (unif 2 4), hmu0, hmu1, hw0, hw1,
     unsignedWhitneyFirst_rank_eq_reducedCharCoeff (unif 2 4) (d := 1) hr ▸ hmu1,
     by rw [unif_crapoBeta (by decide) (by decide)]; decide, huni⟩
+
 /-- Concrete evaluation on `U_{3, 4}`, attaining `2 * μ^2 = μ^1 * (μ^1 - 1)` (`μ = (1, 3, 3)`). -/
 theorem unif_three_four_whitney_witness :
     Nontrivial (Fin 4) ∧ (unif 3 4).rank = 3 ∧

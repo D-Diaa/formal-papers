@@ -47,6 +47,7 @@ namespace TauCeti
 section TranslationAndScherkDefs
 /-- Separable translation height function `u_{f, g}(x) = f(x₀) + g(x₁)` on `ℝ²`. -/
 def translationGraphFun (f g : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ := f (x 0) + g (x 1)
+
 /-- Unfolding identity for `TauCeti.translationGraphFun` as a function on `ℝ²`. -/
 theorem translationGraphFun_def (f g : ℝ → ℝ) :
     translationGraphFun f g = fun x ↦ f (x 0) + g (x 1) := by rfl

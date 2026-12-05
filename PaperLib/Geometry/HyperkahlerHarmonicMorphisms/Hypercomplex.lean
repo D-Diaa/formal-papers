@@ -60,32 +60,43 @@ section EuclidCross
 `WithLp`. -/
 @[expose] noncomputable def euclidCross (a b : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) := toLp 2 (ofLp a ⨯₃ ofLp b)
+
 /-- Defining formula for `euclidCross` via `WithLp` and `crossProduct`. -/
 theorem euclidCross_def (a b : EuclideanSpace ℝ (Fin 3)) :
     euclidCross a b = toLp 2 (ofLp a ⨯₃ ofLp b) := rfl
+
 @[simp, grind =] theorem ofLp_euclidCross (a b : EuclideanSpace ℝ (Fin 3)) :
     ofLp (euclidCross a b) = ofLp a ⨯₃ ofLp b := rfl
+
 @[simp, grind =] theorem euclidCross_apply_zero (a b : EuclideanSpace ℝ (Fin 3)) :
     euclidCross a b 0 = a 1 * b 2 - a 2 * b 1 := rfl
+
 @[simp, grind =] theorem euclidCross_apply_one (a b : EuclideanSpace ℝ (Fin 3)) :
     euclidCross a b 1 = a 2 * b 0 - a 0 * b 2 := rfl
+
 @[simp, grind =] theorem euclidCross_apply_two (a b : EuclideanSpace ℝ (Fin 3)) :
     euclidCross a b 2 = a 0 * b 1 - a 1 * b 0 := rfl
+
 @[simp] theorem euclidCross_self (a : EuclideanSpace ℝ (Fin 3)) : euclidCross a a = 0 :=
   PiLp.ext fun i ↦ by fin_cases i <;> simp <;> ring
+
 @[simp] theorem euclidCross_zero_left (b : EuclideanSpace ℝ (Fin 3)) : euclidCross 0 b = 0 :=
   PiLp.ext fun i ↦ by fin_cases i <;> simp
+
 @[simp] theorem euclidCross_zero_right (a : EuclideanSpace ℝ (Fin 3)) : euclidCross a 0 = 0 :=
   PiLp.ext fun i ↦ by fin_cases i <;> simp
+
 /-- Skew-symmetry of the Euclidean cross product on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem euclidCross_anticomm (a b : EuclideanSpace ℝ (Fin 3)) :
     euclidCross b a = -euclidCross a b := PiLp.ext fun i ↦ by fin_cases i <;> simp <;> ring
+
 /-- Lagrange's norm-squared identity `‖a × b‖ ^ 2 = ‖a‖ ^ 2 * ‖b‖ ^ 2 - ⟪a, b⟫ ^ 2` on
 `EuclideanSpace ℝ (Fin 3)`. -/
 theorem norm_sq_euclidCross (a b : EuclideanSpace ℝ (Fin 3)) :
     ‖euclidCross a b‖ ^ 2 = ‖a‖ ^ 2 * ‖b‖ ^ 2 - (⟪a, b⟫) ^ 2 := by
   simp_rw [norm_sq_eq_re_inner (𝕜 := ℝ), EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
     RCLike.re_to_real, ofLp_euclidCross, cross_dot_cross, dotProduct_comm (ofLp b) (ofLp a), sq]
+
 /-- The cross product of two orthogonal unit vectors in `EuclideanSpace ℝ (Fin 3)` has unit norm. -/
 theorem norm_euclidCross_of_norm_eq_one {a b : EuclideanSpace ℝ (Fin 3)} (ha : ‖a‖ = 1)
     (hb : ‖b‖ = 1) (hab : ⟪a, b⟫ = 0) : ‖euclidCross a b‖ = 1 :=
@@ -120,22 +131,27 @@ theorem ext_of_structI_structJ {H₁ H₂ : LinearHypercomplexStructure V}
 
 @[simp, grind =] theorem structI_apply_structJ (H : LinearHypercomplexStructure V) (v : V) :
     H.structI (H.structJ v) = H.structK v := LinearMap.congr_fun H.comp_structI_structJ v
+
 /-- Hamilton's composition identity `I ∘ K = -J` at the linear-map level. -/
 theorem comp_structI_structK (H : LinearHypercomplexStructure V) :
     H.structI.toLinearMap.comp H.structK.toLinearMap = -H.structJ.toLinearMap :=
   LinearMap.ext fun v ↦ by
     change H.structI (H.structK v) = -H.structJ v
     rw [← H.structI_apply_structJ, H.structI.apply_apply]
+
 @[simp, grind =] theorem structI_apply_structK (H : LinearHypercomplexStructure V) (v : V) :
     H.structI (H.structK v) = -H.structJ v := LinearMap.congr_fun H.comp_structI_structK v
+
 /-- Hamilton's composition identity `K ∘ J = -I` at the linear-map level. -/
 theorem comp_structK_structJ (H : LinearHypercomplexStructure V) :
     H.structK.toLinearMap.comp H.structJ.toLinearMap = -H.structI.toLinearMap :=
   LinearMap.ext fun v ↦ by
     change H.structK (H.structJ v) = -H.structI v
     rw [← H.structI_apply_structJ, H.structJ.apply_apply, map_neg]
+
 @[simp, grind =] theorem structK_apply_structJ (H : LinearHypercomplexStructure V) (v : V) :
     H.structK (H.structJ v) = -H.structI v := LinearMap.congr_fun H.comp_structK_structJ v
+
 /-- Hamilton's anticommutation identity `J ∘ I = -K` at the linear-map level. -/
 theorem comp_structJ_structI (H : LinearHypercomplexStructure V) :
     H.structJ.toLinearMap.comp H.structI.toLinearMap = -H.structK.toLinearMap :=
@@ -143,16 +159,20 @@ theorem comp_structJ_structI (H : LinearHypercomplexStructure V) :
     change H.structK (H.structI (H.structJ (H.structI v))) = H.structK (H.structI (-H.structK v))
     rw [H.structI_apply_structJ, H.structK.apply_apply, map_neg, H.structI_apply_structK, neg_neg,
       H.structK_apply_structJ]
+
 @[simp, grind =] theorem structJ_apply_structI (H : LinearHypercomplexStructure V) (v : V) :
     H.structJ (H.structI v) = -H.structK v := LinearMap.congr_fun H.comp_structJ_structI v
+
 /-- Hamilton's cyclic composition identity `J ∘ K = I` at the linear-map level. -/
 theorem comp_structJ_structK (H : LinearHypercomplexStructure V) :
     H.structJ.toLinearMap.comp H.structK.toLinearMap = H.structI.toLinearMap :=
   LinearMap.ext fun v ↦ by
     change H.structJ (H.structK v) = H.structI v
     rw [← neg_neg (H.structK v), ← H.structJ_apply_structI, map_neg, H.structJ.apply_apply, neg_neg]
+
 @[simp, grind =] theorem structJ_apply_structK (H : LinearHypercomplexStructure V) (v : V) :
     H.structJ (H.structK v) = H.structI v := LinearMap.congr_fun H.comp_structJ_structK v
+
 /-- Hamilton's cyclic composition identity `K ∘ I = J` at the linear-map level. -/
 theorem comp_structK_structI (H : LinearHypercomplexStructure V) :
     H.structK.toLinearMap.comp H.structI.toLinearMap = H.structJ.toLinearMap :=
@@ -160,17 +180,23 @@ theorem comp_structK_structI (H : LinearHypercomplexStructure V) :
     change H.structK (H.structI v) = H.structJ v
     rw [← neg_neg (H.structK (H.structI v)), ← H.structJ_apply_structI, H.structI.apply_apply,
       map_neg, neg_neg]
+
 @[simp, grind =] theorem structK_apply_structI (H : LinearHypercomplexStructure V) (v : V) :
     H.structK (H.structI v) = H.structJ v := LinearMap.congr_fun H.comp_structK_structI v
+
 /-- Cyclic permutation `(J, K, I)` of a linear hypercomplex structure `(I, J, K)`. -/
 @[expose] def cycle (H : LinearHypercomplexStructure V) : LinearHypercomplexStructure V :=
   ⟨H.structJ, H.structK, H.structI, H.comp_structJ_structK⟩
+
 @[simp] theorem cycle_structI (H : LinearHypercomplexStructure V) : H.cycle.structI = H.structJ :=
   rfl
+
 @[simp] theorem cycle_structJ (H : LinearHypercomplexStructure V) : H.cycle.structJ = H.structK :=
   rfl
+
 @[simp] theorem cycle_structK (H : LinearHypercomplexStructure V) : H.cycle.structK = H.structI :=
   rfl
+
 /-- Transport a linear hypercomplex structure across a real linear equivalence `e : V ≃ₗ[ℝ] W` by
 conjugating each almost complex structure. -/
 @[expose] def congr (e : V ≃ₗ[ℝ] W) (H : LinearHypercomplexStructure V) :
@@ -179,10 +205,13 @@ conjugating each almost complex structure. -/
   structJ := ⟨e.conj H.structJ.toLinearMap, LinearMap.ext fun w ↦ by simp⟩
   structK := ⟨e.conj H.structK.toLinearMap, LinearMap.ext fun w ↦ by simp⟩
   comp_structI_structJ := LinearMap.ext fun w ↦ by simp
+
 @[simp, grind =] theorem congr_structI_apply (e : V ≃ₗ[ℝ] W) (H : LinearHypercomplexStructure V)
     (w : W) : (H.congr e).structI w = e (H.structI (e.symm w)) := rfl
+
 @[simp, grind =] theorem congr_structJ_apply (e : V ≃ₗ[ℝ] W) (H : LinearHypercomplexStructure V)
     (w : W) : (H.congr e).structJ w = e (H.structJ (e.symm w)) := rfl
+
 @[simp, grind =] theorem congr_structK_apply (e : V ≃ₗ[ℝ] W) (H : LinearHypercomplexStructure V)
     (w : W) : (H.congr e).structK w = e (H.structK (e.symm w)) := rfl
 
@@ -196,33 +225,42 @@ conjugating each almost complex structure. -/
     j_mul_j := by simp
     i_mul_j := H.comp_structI_structJ
     j_mul_i := by simpa [Module.End.mul_eq_comp] using H.comp_structJ_structI }
+
 @[simp] theorem toQuaternionBasis_i (H : LinearHypercomplexStructure V) :
     H.toQuaternionBasis.i = H.structI.toLinearMap := rfl
+
 @[simp] theorem toQuaternionBasis_j (H : LinearHypercomplexStructure V) :
     H.toQuaternionBasis.j = H.structJ.toLinearMap := rfl
+
 @[simp] theorem toQuaternionBasis_k (H : LinearHypercomplexStructure V) :
     H.toQuaternionBasis.k = H.structK.toLinearMap := rfl
+
 /-- Unital `ℝ`-algebra homomorphism `ℍ →ₐ[ℝ] Module.End ℝ V` induced by a linear hypercomplex
 structure `H = (I, J, K)`, sending `⟨q₀, q₁, q₂, q₃⟩` to `q₀ • id + q₁ • I + q₂ • J + q₃ • K`. -/
 @[expose] def toQuaternionAlgHom (H : LinearHypercomplexStructure V) : ℍ →ₐ[ℝ] Module.End ℝ V :=
   H.toQuaternionBasis.liftHom
+
 /-- Defining formula for `toQuaternionAlgHom` in terms of real and imaginary components. -/
 theorem toQuaternionAlgHom_def (H : LinearHypercomplexStructure V) (q : ℍ) :
     H.toQuaternionAlgHom q =
       q.re • LinearMap.id + q.imI • H.structI.toLinearMap + q.imJ • H.structJ.toLinearMap +
         q.imK • H.structK.toLinearMap := rfl
+
 @[simp, grind =] theorem toQuaternionAlgHom_apply_apply (H : LinearHypercomplexStructure V)
     (q : ℍ) (v : V) : H.toQuaternionAlgHom q v =
       q.re • v + q.imI • H.structI v + q.imJ • H.structJ v + q.imK • H.structK v := rfl
+
 /-- The left `ℍ`-module structure on `V` induced by a linear hypercomplex structure `H` via
 `Module.compHom V H.toQuaternionAlgHom.toRingHom`. -/
 @[expose, implicit_reducible] def quaternionModule (H : LinearHypercomplexStructure V) :
     Module ℍ V := Module.compHom V H.toQuaternionAlgHom.toRingHom
+
 /-- Scalar multiplication formula in `H.quaternionModule`. -/
 theorem quaternionModule_smul_def (H : LinearHypercomplexStructure V) (q : ℍ) (v : V) :
     let _ := H.quaternionModule
     q • v = q.re • v + q.imI • H.structI v + q.imJ • H.structJ v + q.imK • H.structK v := by
   let _ := H.quaternionModule; rfl
+
 /-- Compatibility of `H.quaternionModule` with the ambient `ℝ`-module structure on `V`. -/
 theorem quaternionModule_isScalarTower (H : LinearHypercomplexStructure V) :
     let _ := H.quaternionModule
@@ -232,6 +270,7 @@ theorem quaternionModule_isScalarTower (H : LinearHypercomplexStructure V) :
   rw [MulAction.compHom_smul_def, Module.End.smul_def]
   change (H.toQuaternionAlgHom (algebraMap ℝ ℍ r)) v = r • v
   rw [H.toQuaternionAlgHom.commutes]; rfl
+
 /-- Any finite-dimensional real vector space admitting a linear hypercomplex structure has real
 dimension divisible by `4`. -/
 theorem dvd_finrank [FiniteDimensional ℝ V] (H : LinearHypercomplexStructure V) :
@@ -249,41 +288,52 @@ theorem dvd_finrank [FiniteDimensional ℝ V] (H : LinearHypercomplexStructure V
 @[expose] def twistorEndo (H : LinearHypercomplexStructure V)
     (a : EuclideanSpace ℝ (Fin 3)) : V →ₗ[ℝ] V :=
   a 0 • H.structI.toLinearMap + a 1 • H.structJ.toLinearMap + a 2 • H.structK.toLinearMap
+
 /-- Defining formula for `twistorEndo`. -/
 theorem twistorEndo_def (H : LinearHypercomplexStructure V) (a : EuclideanSpace ℝ (Fin 3)) :
     H.twistorEndo a =
       a 0 • H.structI.toLinearMap + a 1 • H.structJ.toLinearMap + a 2 • H.structK.toLinearMap :=
   rfl
+
 @[simp, grind =] theorem twistorEndo_apply (H : LinearHypercomplexStructure V)
     (a : EuclideanSpace ℝ (Fin 3)) (v : V) :
     H.twistorEndo a v = a 0 • H.structI v + a 1 • H.structJ v + a 2 • H.structK v := rfl
+
 @[simp] theorem twistorEndo_zero (H : LinearHypercomplexStructure V) : H.twistorEndo 0 = 0 :=
   LinearMap.ext fun v ↦ by simp
+
 @[simp] theorem twistorEndo_add (H : LinearHypercomplexStructure V)
     (a b : EuclideanSpace ℝ (Fin 3)) : H.twistorEndo (a + b) = H.twistorEndo a + H.twistorEndo b :=
   LinearMap.ext fun v ↦ by
     simp only [twistorEndo_apply, PiLp.add_apply, LinearMap.add_apply, add_smul]; abel
+
 @[simp] theorem twistorEndo_neg (H : LinearHypercomplexStructure V)
     (a : EuclideanSpace ℝ (Fin 3)) : H.twistorEndo (-a) = -H.twistorEndo a :=
   LinearMap.ext fun v ↦ by
     simp only [twistorEndo_apply, PiLp.neg_apply, LinearMap.neg_apply, neg_smul]; abel
+
 @[simp] theorem twistorEndo_sub (H : LinearHypercomplexStructure V)
     (a b : EuclideanSpace ℝ (Fin 3)) : H.twistorEndo (a - b) = H.twistorEndo a - H.twistorEndo b :=
   by rw [sub_eq_add_neg, twistorEndo_add, twistorEndo_neg, sub_eq_add_neg]
+
 @[simp] theorem twistorEndo_smul (H : LinearHypercomplexStructure V) (c : ℝ)
     (a : EuclideanSpace ℝ (Fin 3)) : H.twistorEndo (c • a) = c • H.twistorEndo a :=
   LinearMap.ext fun v ↦ by
     simp only [twistorEndo_apply, PiLp.smul_apply, smul_eq_mul, LinearMap.smul_apply, mul_smul,
       smul_add]
+
 @[simp] theorem twistorEndo_single_zero (H : LinearHypercomplexStructure V) (c : ℝ) :
     H.twistorEndo (EuclideanSpace.single 0 c) = c • H.structI.toLinearMap :=
   LinearMap.ext fun v ↦ by simp
+
 @[simp] theorem twistorEndo_single_one (H : LinearHypercomplexStructure V) (c : ℝ) :
     H.twistorEndo (EuclideanSpace.single 1 c) = c • H.structJ.toLinearMap :=
   LinearMap.ext fun v ↦ by simp
+
 @[simp] theorem twistorEndo_single_two (H : LinearHypercomplexStructure V) (c : ℝ) :
     H.twistorEndo (EuclideanSpace.single 2 c) = c • H.structK.toLinearMap :=
   LinearMap.ext fun v ↦ by simp
+
 /-- **Twistor Clifford--cross-product composition law**: for all `a, b : EuclideanSpace ℝ (Fin 3)`,
 `J_a ∘ J_b = -⟪a, b⟫ • id + J_{a × b}`. -/
 theorem twistorEndo_comp_twistorEndo (H : LinearHypercomplexStructure V)
@@ -295,21 +345,25 @@ theorem twistorEndo_comp_twistorEndo (H : LinearHypercomplexStructure V)
     structI_apply_structK, structJ_apply_structI, structJ_apply_structK, structK_apply_structI,
     structK_apply_structJ, euclidCross_apply_zero, euclidCross_apply_one, euclidCross_apply_two,
     inner_euclid_fin_three]; module
+
 /-- Pointwise evaluation of `twistorEndo_comp_twistorEndo`. -/
 theorem twistorEndo_apply_twistorEndo (H : LinearHypercomplexStructure V)
     (a b : EuclideanSpace ℝ (Fin 3)) (v : V) :
     H.twistorEndo a (H.twistorEndo b v) = (-⟪a, b⟫) • v + H.twistorEndo (euclidCross a b) v :=
   LinearMap.congr_fun (H.twistorEndo_comp_twistorEndo a b) v
+
 /-- **Twistor square identity**: `(J_a) ^ 2 = -(‖a‖ ^ 2 • id)` for every
 `a : EuclideanSpace ℝ (Fin 3)`. -/
 theorem twistorEndo_sq (H : LinearHypercomplexStructure V) (a : EuclideanSpace ℝ (Fin 3)) :
     (H.twistorEndo a).comp (H.twistorEndo a) = -((‖a‖ ^ 2) • (LinearMap.id : V →ₗ[ℝ] V)) := by
   rw [H.twistorEndo_comp_twistorEndo, euclidCross_self, H.twistorEndo_zero, add_zero,
     real_inner_self_eq_norm_sq, neg_smul]
+
 /-- Pointwise evaluation of `twistorEndo_sq`. -/
 theorem twistorEndo_apply_self (H : LinearHypercomplexStructure V)
     (a : EuclideanSpace ℝ (Fin 3)) (v : V) : H.twistorEndo a (H.twistorEndo a v) = -(‖a‖ ^ 2) • v :=
   by simpa using LinearMap.congr_fun (H.twistorEndo_sq a) v
+
 /-- **Twistor Clifford anticommutation law**: `J_a ∘ J_b + J_b ∘ J_a = (-2 * ⟪a, b⟫) • id`. -/
 theorem twistorEndo_anticomm (H : LinearHypercomplexStructure V)
     (a b : EuclideanSpace ℝ (Fin 3)) :
@@ -319,6 +373,7 @@ theorem twistorEndo_anticomm (H : LinearHypercomplexStructure V)
     euclidCross_anticomm, H.twistorEndo_neg]; ext v
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.neg_apply, LinearMap.id_apply]
   module
+
 /-- Every unit vector `a ∈ Metric.sphere 0 1` in `EuclideanSpace ℝ (Fin 3)` defines an almost
 complex structure `J_a` on `V`. -/
 @[expose] def twistorAlmostComplex (H : LinearHypercomplexStructure V)
@@ -326,12 +381,15 @@ complex structure `J_a` on `V`. -/
   toLinearMap := H.twistorEndo a.1
   square_neg := by have ha : ‖a.1‖ = 1 := by simp
                    rw [H.twistorEndo_sq, ha, one_pow, one_smul]
+
 @[simp] theorem twistorAlmostComplex_toLinearMap (H : LinearHypercomplexStructure V)
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     (H.twistorAlmostComplex a).toLinearMap = H.twistorEndo a.1 := rfl
+
 @[simp, grind =] theorem twistorAlmostComplex_apply (H : LinearHypercomplexStructure V)
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (v : V) :
     H.twistorAlmostComplex a v = H.twistorEndo a.1 v := rfl
+
 /-- On a nontrivial real vector space `V`, the twistor endomorphism `J_a` squares to `-id` if and
 only if `‖a‖ = 1`. -/
 theorem twistorEndo_comp_self_eq_neg_id_iff [Nontrivial V] (H : LinearHypercomplexStructure V)
@@ -346,6 +404,7 @@ theorem twistorEndo_comp_self_eq_neg_id_iff [Nontrivial V] (H : LinearHypercompl
   have hsub : (‖a‖ ^ 2 - 1) • v = 0 := by rw [sub_smul, one_smul, hv', sub_self]
   have hsq : ‖a‖ ^ 2 = 1 ^ 2 := by linarith [(smul_eq_zero.mp hsub).resolve_right hv]
   exact (sq_eq_sq₀ (norm_nonneg a) zero_le_one).mp hsq
+
 /-- Any pair of orthogonal unit vectors `a, b ∈ Metric.sphere 0 1` in `EuclideanSpace ℝ (Fin 3)`
 rotates `H` into a new linear hypercomplex structure `(J_a, J_b, J_{a × b})`. -/
 @[expose] noncomputable def rotate (H : LinearHypercomplexStructure V)
@@ -358,12 +417,15 @@ rotates `H` into a new linear hypercomplex structure `(J_a, J_b, J_{a × b})`. -
   comp_structI_structJ := by
     simp only [twistorAlmostComplex_toLinearMap, twistorEndo_comp_twistorEndo, hab, neg_zero,
       zero_smul, zero_add]
+
 @[simp] theorem rotate_structI (H : LinearHypercomplexStructure V)
     (a b : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (hab : ⟪a.1, b.1⟫ = 0) :
     (H.rotate a b hab).structI = H.twistorAlmostComplex a := rfl
+
 @[simp] theorem rotate_structJ (H : LinearHypercomplexStructure V)
     (a b : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (hab : ⟪a.1, b.1⟫ = 0) :
     (H.rotate a b hab).structJ = H.twistorAlmostComplex b := rfl
+
 @[simp] theorem rotate_structK_toLinearMap (H : LinearHypercomplexStructure V)
     (a b : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (hab : ⟪a.1, b.1⟫ = 0) :
     (H.rotate a b hab).structK.toLinearMap = H.twistorEndo (euclidCross a.1 b.1) := rfl
@@ -377,6 +439,7 @@ theorem comm_structK_of_comm_structI_structJ (H : LinearHypercomplexStructure V)
     A.comp H.structK.toLinearMap = H.structK.toLinearMap.comp A := by
   rw [← H.comp_structI_structJ, ← LinearMap.comp_assoc, hI, LinearMap.comp_assoc, hJ,
     ← LinearMap.comp_assoc]
+
 /-- Any linear endomorphism `A : V →ₗ[ℝ] V` commuting with `I` and `J` commutes with every twistor
 endomorphism `J_a`. -/
 theorem comm_twistorEndo_of_comm_structI_structJ (H : LinearHypercomplexStructure V)
@@ -397,16 +460,19 @@ private lemma trace_comp_eq_zero_of_conj (P Q : AlmostComplexStructure V) {A : V
     change Q (P (A (-Q v))) = -P (A v); rw [hAQ_neg, map_neg, map_neg, hQPK]
   have h1 := LinearMap.trace_conj' (P.toLinearMap.comp A) Q.linearEquiv
   rw [hconj, map_neg] at h1; linarith
+
 /-- If `A : V →ₗ[ℝ] V` commutes with `J`, then `trace (I ∘ A) = 0`. -/
 theorem trace_structI_comp_eq_zero (H : LinearHypercomplexStructure V)
     {A : V →ₗ[ℝ] V} (hJ : A.comp H.structJ.toLinearMap = H.structJ.toLinearMap.comp A) :
     LinearMap.trace ℝ V (H.structI.toLinearMap.comp A) = 0 :=
   trace_comp_eq_zero_of_conj H.structI H.structJ (fun v ↦ by simp) hJ
+
 /-- If `A : V →ₗ[ℝ] V` commutes with `I`, then `trace (J ∘ A) = 0`. -/
 theorem trace_structJ_comp_eq_zero (H : LinearHypercomplexStructure V)
     {A : V →ₗ[ℝ] V} (hI : A.comp H.structI.toLinearMap = H.structI.toLinearMap.comp A) :
     LinearMap.trace ℝ V (H.structJ.toLinearMap.comp A) = 0 :=
   trace_comp_eq_zero_of_conj H.structJ H.structI (fun v ↦ by simp) hI
+
 /-- If `A : V →ₗ[ℝ] V` commutes with `I`, then `trace (K ∘ A) = 0`. -/
 theorem trace_structK_comp_eq_zero (H : LinearHypercomplexStructure V)
     {A : V →ₗ[ℝ] V} (hI : A.comp H.structI.toLinearMap = H.structI.toLinearMap.comp A) :
@@ -441,6 +507,7 @@ theorem isHyperhermitian_def (H : LinearHypercomplexStructure V) :
     H.IsHyperhermitian =
       (∀ u v : V, ⟪H.structI u, H.structI v⟫ = ⟪u, v⟫ ∧ ⟪H.structJ u, H.structJ v⟫ = ⟪u, v⟫ ∧
         ⟪H.structK u, H.structK v⟫ = ⟪u, v⟫) := rfl
+
 @[grind =] theorem isHyperhermitian_iff (H : LinearHypercomplexStructure V) :
     H.IsHyperhermitian ↔
       (∀ u v : V, ⟪H.structI u, H.structI v⟫ = ⟪u, v⟫) ∧
@@ -483,6 +550,7 @@ theorem fundamentalForm_def (H : LinearHypercomplexStructure V) (a : EuclideanSp
         (fun c u v ↦ by rw [map_smul, real_inner_smul_left, smul_eq_mul])
         (fun u v₁ v₂ ↦ inner_add_right _ v₁ v₂)
         (fun c u v ↦ by rw [real_inner_smul_right, smul_eq_mul]) := rfl
+
 @[simp, grind =] theorem fundamentalForm_apply (H : LinearHypercomplexStructure V)
     (a : EuclideanSpace ℝ (Fin 3)) (u v : V) :
     H.fundamentalForm a u v = ⟪H.twistorEndo a u, v⟫ := rfl
@@ -490,16 +558,21 @@ theorem fundamentalForm_def (H : LinearHypercomplexStructure V) (a : EuclideanSp
 /-- The fundamental bilinear form `ω_I(u, v) = ⟪I u, v⟫` in the first basis direction. -/
 @[expose] noncomputable def fundamentalFormI (H : LinearHypercomplexStructure V) :
     LinearMap.BilinForm ℝ V := H.fundamentalForm (EuclideanSpace.single 0 1)
+
 /-- The fundamental bilinear form `ω_J(u, v) = ⟪J u, v⟫` in the second basis direction. -/
 @[expose] noncomputable def fundamentalFormJ (H : LinearHypercomplexStructure V) :
     LinearMap.BilinForm ℝ V := H.fundamentalForm (EuclideanSpace.single 1 1)
+
 /-- The fundamental bilinear form `ω_K(u, v) = ⟪K u, v⟫` in the third basis direction. -/
 @[expose] noncomputable def fundamentalFormK (H : LinearHypercomplexStructure V) :
     LinearMap.BilinForm ℝ V := H.fundamentalForm (EuclideanSpace.single 2 1)
+
 @[simp, grind =] theorem fundamentalFormI_apply (H : LinearHypercomplexStructure V) (u v : V) :
     H.fundamentalFormI u v = ⟪H.structI u, v⟫ := by simp [fundamentalFormI]
+
 @[simp, grind =] theorem fundamentalFormJ_apply (H : LinearHypercomplexStructure V) (u v : V) :
     H.fundamentalFormJ u v = ⟪H.structJ u, v⟫ := by simp [fundamentalFormJ]
+
 @[simp, grind =] theorem fundamentalFormK_apply (H : LinearHypercomplexStructure V) (u v : V) :
     H.fundamentalFormK u v = ⟪H.structK u, v⟫ := by simp [fundamentalFormK]
 
@@ -527,13 +600,16 @@ with respect to `I`. -/
 theorem complexSymplecticForm_def (H : LinearHypercomplexStructure V) (u v : V) :
     H.complexSymplecticForm u v =
       (H.fundamentalFormJ u v : ℂ) + Complex.I * (H.fundamentalFormK u v : ℂ) := rfl
+
 @[simp, grind =] theorem complexSymplecticForm_apply (H : LinearHypercomplexStructure V)
     (u v : V) : H.complexSymplecticForm u v =
       (⟪H.structJ u, v⟫ : ℂ) + Complex.I * (⟪H.structK u, v⟫ : ℂ) := by
   simp [complexSymplecticForm_def]
+
 /-- Real part of `complexSymplecticForm` recovers `ω_J`. -/
 theorem complexSymplecticForm_re (H : LinearHypercomplexStructure V) (u v : V) :
     (H.complexSymplecticForm u v).re = ⟪H.structJ u, v⟫ := by simp
+
 /-- Imaginary part of `complexSymplecticForm` recovers `ω_K`. -/
 theorem complexSymplecticForm_im (H : LinearHypercomplexStructure V) (u v : V) :
     (H.complexSymplecticForm u v).im = ⟪H.structK u, v⟫ := by simp
@@ -572,16 +648,21 @@ include hH
 
 /-- Orthogonality of `I` under `IsHyperhermitian`. -/
 theorem inner_structI (u v : V) : ⟪H.structI u, H.structI v⟫ = ⟪u, v⟫ := (hH u v).1
+
 /-- Orthogonality of `J` under `IsHyperhermitian`. -/
 theorem inner_structJ (u v : V) : ⟪H.structJ u, H.structJ v⟫ = ⟪u, v⟫ := (hH u v).2.1
+
 /-- Orthogonality of `K` under `IsHyperhermitian`. -/
 theorem inner_structK (u v : V) : ⟪H.structK u, H.structK v⟫ = ⟪u, v⟫ := (hH u v).2.2
+
 /-- `I` preserves the norm under `IsHyperhermitian`. -/
 theorem norm_structI (u : V) : ‖H.structI u‖ = ‖u‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, hH.inner_structI]
+
 /-- `J` preserves the norm under `IsHyperhermitian`. -/
 theorem norm_structJ (u : V) : ‖H.structJ u‖ = ‖u‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, hH.inner_structJ]
+
 /-- `K` preserves the norm under `IsHyperhermitian`. -/
 theorem norm_structK (u : V) : ‖H.structK u‖ = ‖u‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, hH.inner_structK]
@@ -590,20 +671,25 @@ theorem norm_structK (u : V) : ‖H.structK u‖ = ‖u‖ := by
 theorem inner_structI_left (u v : V) : ⟪H.structI u, v⟫ = -⟪u, H.structI v⟫ := by
   have h := hH.inner_structI u (H.structI v); rw [H.structI.apply_apply, inner_neg_right] at h
   linarith
+
 /-- Skew-adjointness of `J`: `⟪J u, v⟫ = -⟪u, J v⟫`. -/
 theorem inner_structJ_left (u v : V) : ⟪H.structJ u, v⟫ = -⟪u, H.structJ v⟫ := by
   have h := hH.inner_structJ u (H.structJ v); rw [H.structJ.apply_apply, inner_neg_right] at h
   linarith
+
 /-- Skew-adjointness of `K`: `⟪K u, v⟫ = -⟪u, K v⟫`. -/
 theorem inner_structK_left (u v : V) : ⟪H.structK u, v⟫ = -⟪u, H.structK v⟫ := by
   have h := hH.inner_structK u (H.structK v); rw [H.structK.apply_apply, inner_neg_right] at h
   linarith
+
 /-- `I u` is orthogonal to `u` under `IsHyperhermitian`. -/
 theorem inner_structI_self (u : V) : ⟪H.structI u, u⟫ = 0 := by
   linarith [hH.inner_structI_left u u, real_inner_comm u (H.structI u)]
+
 /-- `J u` is orthogonal to `u` under `IsHyperhermitian`. -/
 theorem inner_structJ_self (u : V) : ⟪H.structJ u, u⟫ = 0 := by
   linarith [hH.inner_structJ_left u u, real_inner_comm u (H.structJ u)]
+
 /-- `K u` is orthogonal to `u` under `IsHyperhermitian`. -/
 theorem inner_structK_self (u : V) : ⟪H.structK u, u⟫ = 0 := by
   linarith [hH.inner_structK_left u u, real_inner_comm u (H.structK u)]
@@ -615,6 +701,7 @@ theorem inner_twistorEndo_left (a : EuclideanSpace ℝ (Fin 3)) (u v : V) :
   simp only [twistorEndo_apply, inner_add_left, inner_add_right, real_inner_smul_left,
     real_inner_smul_right, hH.inner_structI_left, hH.inner_structJ_left, hH.inner_structK_left]
   ring
+
 /-- `J_a u` is orthogonal to `u` under `IsHyperhermitian`. -/
 theorem inner_twistorEndo_self_eq_zero (a : EuclideanSpace ℝ (Fin 3)) (u : V) :
     ⟪H.twistorEndo a u, u⟫ = 0 := by
@@ -623,9 +710,11 @@ theorem inner_twistorEndo_self_eq_zero (a : EuclideanSpace ℝ (Fin 3)) (u : V) 
 /-- Every fundamental bilinear form `ω_a` of a hyperhermitian structure is alternating. -/
 theorem fundamentalForm_isAlt (a : EuclideanSpace ℝ (Fin 3)) : (H.fundamentalForm a).IsAlt :=
   fun u ↦ hH.inner_twistorEndo_self_eq_zero a u
+
 /-- Diagonal vanishing `ω_a(u, u) = 0` under `IsHyperhermitian`. -/
 theorem fundamentalForm_self (a : EuclideanSpace ℝ (Fin 3)) (u : V) :
     H.fundamentalForm a u u = 0 := hH.fundamentalForm_isAlt a u
+
 /-- Skew-symmetry `ω_a(u, v) = -ω_a(v, u)` of the directional fundamental form. -/
 theorem fundamentalForm_swap (a : EuclideanSpace ℝ (Fin 3)) (u v : V) :
     H.fundamentalForm a u v = -H.fundamentalForm a v u := by
@@ -706,9 +795,11 @@ symplectic bilinear form on `V`. -/
     have hself : ‖H.twistorEndo a.1 u‖ ^ 2 = 0 := by
       rw [← real_inner_self_eq_norm_sq]; exact hu (H.twistorEndo a.1 u)
     rwa [hH.norm_twistorEndo, ha, one_mul, sq_eq_zero_iff, norm_eq_zero] at hself
+
 @[simp] theorem twistorSymplecticForm_toBilinForm
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     (hH.twistorSymplecticForm a).toBilinForm = H.fundamentalForm a.1 := rfl
+
 @[simp, grind =] theorem twistorSymplecticForm_apply
     (a : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (u v : V) :
     hH.twistorSymplecticForm a u v = ⟪H.twistorEndo a.1 u, v⟫ := rfl
@@ -782,9 +873,11 @@ section QuaternionicModels
   { toFun := fun v ↦ toLp 2 fun r ↦ ofLp v r * q
     map_add' := fun u v ↦ PiLp.ext fun r ↦ add_mul (ofLp u r) (ofLp v r) q
     map_smul' := fun c v ↦ PiLp.ext fun r ↦ smul_mul_assoc c (ofLp v r) q }
+
 @[simp, grind =] theorem ofLp_piLpQuatLeftMulLinearMap (ι : Type*) (q : ℍ)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp (piLpQuatLeftMulLinearMap ι q v) r = q * ofLp v r := rfl
+
 @[simp, grind =] theorem ofLp_piLpQuatRightMulLinearMap (ι : Type*) (q : ℍ)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp (piLpQuatRightMulLinearMap ι q v) r = ofLp v r * q := rfl
@@ -817,12 +910,15 @@ left multiplication by `(i, j, k)`. -/
   structK := ⟨piLpQuatLeftMulLinearMap ι ⟨0, 0, 0, 1⟩,
     LinearMap.ext fun v ↦ PiLp.ext fun r ↦ by ext <;> simp⟩
   comp_structI_structJ := LinearMap.ext fun v ↦ PiLp.ext fun r ↦ by ext <;> simp
+
 @[simp, grind =] theorem ofLp_leftQuatHypercomplex_structI (ι : Type*)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp ((leftQuatHypercomplex ι).structI v) r = (⟨0, 1, 0, 0⟩ : ℍ) * ofLp v r := rfl
+
 @[simp, grind =] theorem ofLp_leftQuatHypercomplex_structJ (ι : Type*)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp ((leftQuatHypercomplex ι).structJ v) r = (⟨0, 0, 1, 0⟩ : ℍ) * ofLp v r := rfl
+
 @[simp, grind =] theorem ofLp_leftQuatHypercomplex_structK (ι : Type*)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp ((leftQuatHypercomplex ι).structK v) r = (⟨0, 0, 0, 1⟩ : ℍ) * ofLp v r := rfl
@@ -838,12 +934,15 @@ coordinatewise right multiplication by `(-i, -j, -k)`. -/
   structK := ⟨piLpQuatRightMulLinearMap ι ⟨0, 0, 0, -1⟩,
     LinearMap.ext fun v ↦ PiLp.ext fun r ↦ by ext <;> simp⟩
   comp_structI_structJ := LinearMap.ext fun v ↦ PiLp.ext fun r ↦ by ext <;> simp
+
 @[simp, grind =] theorem ofLp_rightQuatHypercomplex_structI (ι : Type*)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp ((rightQuatHypercomplex ι).structI v) r = ofLp v r * (⟨0, -1, 0, 0⟩ : ℍ) := rfl
+
 @[simp, grind =] theorem ofLp_rightQuatHypercomplex_structJ (ι : Type*)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp ((rightQuatHypercomplex ι).structJ v) r = ofLp v r * (⟨0, 0, -1, 0⟩ : ℍ) := rfl
+
 @[simp, grind =] theorem ofLp_rightQuatHypercomplex_structK (ι : Type*)
     (v : PiLp 2 fun _ : ι ↦ ℍ) (r : ι) :
     ofLp ((rightQuatHypercomplex ι).structK v) r = ofLp v r * (⟨0, 0, 0, -1⟩ : ℍ) := rfl
@@ -876,10 +975,13 @@ theorem rightQuatHypercomplex_isHyperhermitian (ι : Type*) [Fintype ι] :
   structJ := ⟨LinearMap.mulLeft ℝ ⟨0, 0, 1, 0⟩, LinearMap.ext fun q ↦ by ext <;> simp⟩
   structK := ⟨LinearMap.mulLeft ℝ ⟨0, 0, 0, 1⟩, LinearMap.ext fun q ↦ by ext <;> simp⟩
   comp_structI_structJ := LinearMap.ext fun q ↦ by ext <;> simp
+
 @[simp, grind =] theorem quatHypercomplex_structI_apply (q : ℍ) :
     quatHypercomplex.structI q = (⟨0, 1, 0, 0⟩ : ℍ) * q := rfl
+
 @[simp, grind =] theorem quatHypercomplex_structJ_apply (q : ℍ) :
     quatHypercomplex.structJ q = (⟨0, 0, 1, 0⟩ : ℍ) * q := rfl
+
 @[simp, grind =] theorem quatHypercomplex_structK_apply (q : ℍ) :
     quatHypercomplex.structK q = (⟨0, 0, 0, 1⟩ : ℍ) * q := rfl
 

@@ -121,6 +121,7 @@ variable (G X : Type*) [Monoid G] [MulAction G X]
 
 @[simp] theorem projFunctor_obj (a : ActionCategory G X) :
     (projFunctor G X).obj a = SingleObj.star G := rfl
+
 @[simp] theorem projFunctor_map {a b : ActionCategory G X} (g : a ⟶ b) :
     (projFunctor G X).map g = g.hom := rfl
 end ProjFunctor
@@ -393,13 +394,16 @@ section PUnitAndEquivariantHomotopy
 @[simp] theorem punitHomeomorph_apply (G : Type u) [Monoid G] [TopologicalSpace G]
     (z : fatClassifyingSpace (ActionCategory G PUnit.{u + 1})) :
     punitHomeomorph G z = projMap G PUnit.{u + 1} z := rfl
+
 @[simp] theorem punitHomeomorph_symm_apply (G : Type u) [Monoid G] [TopologicalSpace G]
     (z : fatClassifyingSpace (SingleObj G)) :
     (punitHomeomorph G).symm z = fixedPointSection (G := G) (X := PUnit.{u + 1})
       (x₀ := PUnit.unit) (fun _ ↦ Subsingleton.elim _ _) z := rfl
+
 @[simp] theorem punitHomeomorph_toFun (G : Type u) [Monoid G] [TopologicalSpace G] :
     (punitHomeomorph G : C(fatClassifyingSpace (ActionCategory G PUnit.{u + 1}),
       fatClassifyingSpace (SingleObj G))) = (projMap G PUnit.{u + 1}).hom := rfl
+
 @[simp] theorem punitHomeomorph_symm_toFun (G : Type u) [Monoid G] [TopologicalSpace G] :
     ((punitHomeomorph G).symm : C(fatClassifyingSpace (SingleObj G),
       fatClassifyingSpace (ActionCategory G PUnit.{u + 1}))) =
@@ -414,8 +418,10 @@ section PUnitAndEquivariantHomotopy
 /-- Defining expression for `TauCeti.ActionGroupoid.punitHomotopyEquiv`. -/
 theorem punitHomotopyEquiv_def (G : Type u) [Monoid G] [TopologicalSpace G] :
     punitHomotopyEquiv G = (punitHomeomorph G).toHomotopyEquiv := rfl
+
 @[simp] theorem punitHomotopyEquiv_toFun (G : Type u) [Monoid G] [TopologicalSpace G] :
     (punitHomotopyEquiv G).toFun = (projMap G PUnit.{u + 1}).hom := rfl
+
 @[simp] theorem punitHomotopyEquiv_invFun (G : Type u) [Monoid G] [TopologicalSpace G] :
     (punitHomotopyEquiv G).invFun = (fixedPointSection (G := G) (X := PUnit.{u + 1})
       (x₀ := PUnit.unit) (fun _ ↦ Subsingleton.elim _ _)).hom := rfl
@@ -450,6 +456,7 @@ maps with `G`-equivariant homotopies to the identities induce `B(G ⋉ X) ≃ₕ
 @[simp] theorem fatClassifyingSpaceHomotopyEquivOfEquivariant_toFun :
     (fatClassifyingSpaceHomotopyEquivOfEquivariant f hf g hg H₁ hH₁ H₂ hH₂).toFun =
       (mapFatMap (MonoidHom.id G) continuous_id f hf).hom := rfl
+
 @[simp] theorem fatClassifyingSpaceHomotopyEquivOfEquivariant_invFun :
     (fatClassifyingSpaceHomotopyEquivOfEquivariant f hf g hg H₁ hH₁ H₂ hH₂).invFun =
       (mapFatMap (MonoidHom.id G) continuous_id g hg).hom := rfl

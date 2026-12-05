@@ -406,6 +406,7 @@ private noncomputable def quotientEquivBaseChange (hπ_surj : Surjective (algebr
   let _ : Module k[G] _ := modQuotModule hπ_surj hπ_ker hϖ P
   (balancedExtensionEquivQuotient hπ_surj hπ_ker hϖ P).symm.trans
     (balancedExtensionEquivBaseChangeAsModule (R := R) (G := G) k P)
+
 omit [Finite G] in
 private lemma mem_span_algebraMap_smul_iff_mem_maximalIdeal_smul {ϖ : R} (hϖ : Irreducible ϖ)
     {P : Type u} [AddCommGroup P] [Module R P] [Module R[G] P] [IsScalarTower R R[G] P] (x : P) :
@@ -414,6 +415,7 @@ private lemma mem_span_algebraMap_smul_iff_mem_maximalIdeal_smul {ϖ : R} (hϖ :
   rw [Submodule.mem_span_algebraMap_smul_iff, hϖ.maximalIdeal_eq,
     Submodule.ideal_span_singleton_smul, Submodule.mem_smul_pointwise_iff_exists]
   simp only [Submodule.mem_top, true_and]
+
 /-- **Existence of projective lifts over a complete DVR (Serre §14.4).** Every finitely generated
 projective $k[G]$-module $P$ lifts to a finitely generated projective $R[G]$-module $P'$ (finite
 and free over $R$) whose modular reduction $k \otimes_R P'$ is $k[G]$-linearly equivalent to $P$. -/

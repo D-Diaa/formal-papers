@@ -44,18 +44,21 @@ private lemma differentiableOn_pullback {f : ℂ → ℂ} (hf : DifferentiableOn
     DifferentiableOn ℂ (fun z ↦ γ⁻¹ * f (universalMoebius γ t z)) (Metric.ball 0 1) :=
   (differentiableOn_const γ⁻¹).mul (hf.comp (differentiableOn_universalMoebius γ ht)
     (mapsTo_universalMoebius_slitPlaneOne ht hγt))
+
 private lemma eqOn_slitPlaneOne_of_eventuallyEq_zero {F G : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F slitPlaneOne) (hG : DifferentiableOn ℂ G slitPlaneOne)
     (hFG : F =ᶠ[𝓝 (0 : ℂ)] G) : Set.EqOn F G slitPlaneOne :=
   (hF.analyticOnNhd isOpen_slitPlaneOne).eqOn_of_preconnected_of_eventuallyEq
     (hG.analyticOnNhd isOpen_slitPlaneOne) isConnected_slitPlaneOne.isPreconnected
     zero_mem_slitPlaneOne hFG
+
 private lemma eqOn_slitPlaneOne_of_nhdsNE_zero {F G : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F slitPlaneOne) (hG : DifferentiableOn ℂ G slitPlaneOne)
     (hFG : F =ᶠ[𝓝[≠] (0 : ℂ)] G) : Set.EqOn F G slitPlaneOne :=
   (hF.analyticOnNhd isOpen_slitPlaneOne).eqOn_of_preconnected_of_frequently_eq
     (hG.analyticOnNhd isOpen_slitPlaneOne) isConnected_slitPlaneOne.isPreconnected
     zero_mem_slitPlaneOne hFG.frequently
+
 private lemma poch_div_fac_mul_eq (a : ℝ) (n k : ℕ) :
     ((ascPochhammer ℝ (n + k)).eval a / (n + k)!) *
         ((ascPochhammer ℝ k).eval ((n + 1 : ℕ) : ℝ) / k !) =
@@ -70,6 +73,7 @@ private lemma poch_div_fac_mul_eq (a : ℝ) (n k : ℕ) :
       push_cast; ring
   rw [hadd k]; field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)]
   linear_combination (ascPochhammer ℝ n).eval a * (ascPochhammer ℝ k).eval (a + n) * hfac
+
 private lemma norm_ascPochhammer_div_factorial_le (a : ℝ) (n k : ℕ) :
     ‖(((ascPochhammer ℝ k).eval (a + n) / k ! : ℝ) : ℂ)‖ ≤
       (ascPochhammer ℝ k).eval (|a| + n) / k ! := by
@@ -85,17 +89,20 @@ private lemma norm_ascPochhammer_div_factorial_le (a : ℝ) (n k : ℕ) :
     rcases eq_or_lt_of_le (by positivity : (0 : ℝ) ≤ |a| + n) with h | h
     · rw [← h, ascPochhammer_eval_zero]; split_ifs <;> norm_num
     · exact (ascPochhammer_pos k _ h).le
+
 private lemma hasSum_poch_real (b : ℝ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     HasSum (fun n : ℕ ↦ (ascPochhammer ℝ n).eval b / n ! * r ^ n) ((1 - r) ^ (-b)) := by
   have hc := (Complex.continuous_re.tendsto _).comp <| hasSum_one_sub_cpow_neg b (z := (r : ℂ))
     (by simp [Real.norm_of_nonneg hr0, hr1])
   rw [← ofReal_one, ← ofReal_sub, ← ofReal_neg, ← ofReal_cpow (sub_pos.mpr hr1).le, ofReal_re] at hc
   exact hc.congr fun _ ↦ by simp [← ofReal_pow]
+
 private lemma one_sub_mul_mem_slitPlane_of_ball {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {u : ℂ}
     (hu : u ∈ Metric.ball (0 : ℂ) 1) : 1 - (t : ℂ) * u ∈ slitPlane :=
   one_sub_mem_slitPlane_iff.mpr (ball_zero_one_subset_slitPlaneOne (by
     rw [mem_ball_zero_iff, norm_mul, norm_real, Real.norm_of_nonneg ht.1]
     exact (mul_le_of_le_one_left (norm_nonneg u) ht.2).trans_lt (mem_ball_zero_iff.mp hu)))
+
 private lemma small_ball_bounds {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ u : ℂ}
     (hu : ‖u‖ < min (1 / 4) (1 / (4 * (‖γ‖ + 1)))) :
     ‖(t : ℂ) * u‖ < 1 / 4 ∧ ‖γ‖ * ‖u‖ < 1 / 4 ∧ universalMoebius γ t u ∈ Metric.ball (0 : ℂ) 1 := by
@@ -108,9 +115,11 @@ private lemma small_ball_bounds {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ u
   have hden := norm_sub_norm_le (1 : ℂ) ((t : ℂ) * u); rw [norm_one] at hden
   exact ⟨htu, hγu, mem_ball_zero_iff.mpr (by
     rw [universalMoebius_apply, norm_div, norm_mul, div_lt_iff₀ (by linarith)]; linarith)⟩
+
 private def doublePochTerm (a : ℝ) (c : ℕ → ℂ) (γ t u : ℂ) (p : ℕ × ℕ) : ℂ :=
   c p.1 * γ ^ p.1 * u ^ (p.1 + 1) *
     ((((ascPochhammer ℝ p.2).eval (a + p.1) / p.2! : ℝ) : ℂ) * (t * u) ^ p.2)
+
 private lemma summable_double_poch (a : ℝ) {h : ℂ → ℂ} (hh : DifferentiableOn ℂ h (Metric.ball 0 1))
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ u : ℂ} (hu : ‖u‖ < min (1 / 4) (1 / (4 * (‖γ‖ + 1)))) :
     Summable (doublePochTerm a (fun n ↦ taylorCoeffZero h (n + 1)) γ t u) := by
@@ -158,6 +167,7 @@ private lemma summable_double_poch (a : ℝ) {h : ℂ → ℂ} (hh : Differentia
     (by positivity))).trans_eq (by
       rw [mul_pow, mul_pow, show (16 / 9 : ℝ) ^ n = (4 / 3 : ℝ) ^ n * (4 / 3 : ℝ) ^ n by
         rw [← mul_pow]; norm_num, pow_succ (4 / 3 : ℝ), pow_succ ‖u‖]; ring)
+
 private lemma hasSum_antidiag_double_poch (a : ℝ) {c : ℕ → ℂ} {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     {γ u : ℂ} (hγ : γ ≠ 0) (hu : ‖u‖ < min (1 / 4) (1 / (4 * (‖γ‖ + 1))))
     (hG_summ : Summable (doublePochTerm a c γ t u)) {S : ℂ}
@@ -201,6 +211,7 @@ private lemma hasSum_antidiag_double_poch (a : ℝ) {c : ℕ → ℂ} {t : ℝ} 
     rw [← hG_summ.tsum_prod, ← Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.tsum_eq
       (doublePochTerm a c γ t u), hG_anti.tsum_sigma]; exact tsum_congr fun m ↦ (hfib m).symm
   exact htsum ▸ (hG_anti.sigma.congr hfib).hasSum
+
 private lemma ruscheweyhOp_comp_universalMoebius_small (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0)
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ : ℂ} (hγ : γ ≠ 0) (hγt : ‖γ + (t : ℂ)‖ ≤ 1)
@@ -252,10 +263,13 @@ private lemma ruscheweyhOp_comp_universalMoebius_small (a : ℝ) {f : ℂ → �
 /-! ### 2. Half-plane atlas and global slit-plane continuation `ruscheweyhOpSlit` -/
 
 private def slitHalfPlane (γ : ℂ) : Set ℂ := {w : ℂ | ‖w‖ < ‖γ + w‖}
+
 private lemma isOpen_slitHalfPlane (γ : ℂ) : IsOpen (slitHalfPlane γ) :=
   isOpen_lt continuous_norm (continuous_const.add continuous_id).norm
+
 private lemma zero_mem_slitHalfPlane {γ : ℂ} (hγ : γ ≠ 0) : (0 : ℂ) ∈ slitHalfPlane γ := by
   change ‖(0 : ℂ)‖ < ‖γ + 0‖; simp [norm_pos_iff.mpr hγ]
+
 private lemma mem_slitHalfPlane_iff_re {γ w : ℂ} :
     w ∈ slitHalfPlane γ ↔ 0 < normSq γ + 2 * (γ * starRingEnd ℂ w).re := by
   change ‖w‖ < ‖γ + w‖ ↔ _; rw [← sq_lt_sq₀ (norm_nonneg w) (norm_nonneg (γ + w)),
@@ -263,6 +277,7 @@ private lemma mem_slitHalfPlane_iff_re {γ w : ℂ} :
     show normSq (γ + w) = normSq γ + 2 * (γ * starRingEnd ℂ w).re + normSq w by
       simp only [normSq_apply, add_re, add_im, mul_re, conj_re, conj_im]; ring]
   constructor <;> intro _ <;> linarith
+
 private lemma convex_slitHalfPlane (γ : ℂ) : Convex ℝ (slitHalfPlane γ) := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab; rw [mem_slitHalfPlane_iff_re] at hw₁ hw₂ ⊢
   rw [show (γ * starRingEnd ℂ (a • w₁ + b • w₂)).re =
@@ -275,17 +290,21 @@ private lemma convex_slitHalfPlane (γ : ℂ) : Convex ℝ (slitHalfPlane γ) :=
   rcases eq_or_lt_of_le ha with rfl | hapos
   · rw [show b = 1 by linarith]; simpa using hw₂
   · linarith [mul_pos hapos hw₁, mul_nonneg hb hw₂.le]
+
 private lemma slitHalfPlane_spec {γ w : ℂ} (hw : w ∈ slitHalfPlane γ) :
     γ + w ≠ 0 ∧ w / (γ + w) ∈ Metric.ball (0 : ℂ) 1 := by
   have hne : γ + w ≠ 0 := fun h ↦ by
     have hlt : ‖w‖ < ‖γ + w‖ := hw; rw [h, norm_zero] at hlt; linarith [norm_nonneg w]
   exact ⟨hne, (mem_ball_zero_iff.trans (by rw [norm_div])).mpr
     ((div_lt_one (norm_pos_iff.mpr hne)).mpr hw)⟩
+
 private lemma universalMoebius_div_add {γ w : ℂ} (h : γ + w ≠ 0) (hγ : γ ≠ 0) :
     universalMoebius γ 1 (w / (γ + w)) = w := by
   rw [universalMoebius_apply, ofReal_one, one_mul,
     show 1 - w / (γ + w) = γ / (γ + w) by field_simp [h]; ring]; field_simp [h, hγ]
+
 private def chartParam (w : ℂ) : ℂ := (w - 1) / (‖w - 1‖ : ℂ) - 1
+
 private lemma chartParam_spec {w : ℂ} (hw : w ∈ slitPlaneOne) :
     chartParam w ≠ 0 ∧ ‖chartParam w + 1‖ = 1 ∧ w ∈ slitHalfPlane (chartParam w) := by
   have hnorm_pos : (0 : ℝ) < ‖w - 1‖ :=
@@ -311,9 +330,11 @@ private lemma chartParam_spec {w : ℂ} (hw : w ∈ slitPlaneOne) :
     rw [← normSq_eq_norm_sq, show normSq w = 1 + 2 * (w - 1).re + normSq (w - 1) by
       simp only [normSq_apply, sub_re, one_re, sub_im, one_im, sub_zero]; ring, normSq_eq_norm_sq]
     nlinarith [norm_nonneg (w - 1)]
+
 private def ruscheweyhChart (a : ℝ) (f : ℂ → ℂ) (γ : ℂ) (w : ℂ) : ℂ :=
   γ * (1 - w / (γ + w)) ^ ((a - 1 : ℝ) : ℂ) *
     ruscheweyhOp a (fun u ↦ γ⁻¹ * f (universalMoebius γ 1 u)) (w / (γ + w))
+
 private lemma analyticOnNhd_ruscheweyhChart (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) {γ : ℂ} (hγ1 : ‖γ + 1‖ ≤ 1) :
     AnalyticOnNhd ℂ (ruscheweyhChart a f γ) (slitHalfPlane γ) := by
@@ -327,6 +348,7 @@ private lemma analyticOnNhd_ruscheweyhChart (a : ℝ) {f : ℂ → ℂ}
       (ball_zero_one_subset_slitPlaneOne hball)))).mul
     (((differentiableOn_ruscheweyhOp a hg_diff).differentiableAt
       (isOpen_ball.mem_nhds hball)).comp w hmap)).differentiableWithinAt
+
 private lemma ruscheweyhChart_eventuallyEq_ruscheweyhOp (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0)
     {γ : ℂ} (hγ : γ ≠ 0) (hγ1 : ‖γ + 1‖ ≤ 1) :
@@ -354,11 +376,13 @@ the universal Möbius half-plane chart atlas. -/
 def ruscheweyhOpSlit (a : ℝ) (f : ℂ → ℂ) (w : ℂ) : ℂ := let γ := (w - 1) / (‖w - 1‖ : ℂ) - 1
   γ * (1 - w / (γ + w)) ^ ((a - 1 : ℝ) : ℂ) *
     ruscheweyhOp a (fun u ↦ γ⁻¹ * f (universalMoebius γ 1 u)) (w / (γ + w))
+
 /-- Definitional equation for `Complex.ruscheweyhOpSlit`. -/
 theorem ruscheweyhOpSlit_def (a : ℝ) (f : ℂ → ℂ) (w : ℂ) :
     ruscheweyhOpSlit a f w = let γ := (w - 1) / (‖w - 1‖ : ℂ) - 1
       γ * (1 - w / (γ + w)) ^ ((a - 1 : ℝ) : ℂ) *
         ruscheweyhOp a (fun u ↦ γ⁻¹ * f (universalMoebius γ 1 u)) (w / (γ + w)) := rfl
+
 private lemma ruscheweyhOpSlit_eq_chart (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0)
     {γ : ℂ} (hγ : γ ≠ 0) (hγ1 : ‖γ + 1‖ ≤ 1) {w : ℂ} (hw : w ∈ slitHalfPlane γ) :
@@ -383,16 +407,19 @@ theorem analyticOnNhd_ruscheweyhOpSlit (a : ℝ) {f : ℂ → ℂ}
   exact (analyticOnNhd_ruscheweyhChart a hf hγ1.le w hwU).congr
     (Filter.eventually_of_mem ((isOpen_slitHalfPlane _).mem_nhds hwU) fun _ hz ↦
       (ruscheweyhOpSlit_eq_chart a hf hf0 hγ hγ1.le hz).symm)
+
 /-- `Complex.ruscheweyhOpSlit a f` is complex differentiable on `Complex.slitPlaneOne`. -/
 theorem differentiableOn_ruscheweyhOpSlit (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0) :
     DifferentiableOn ℂ (ruscheweyhOpSlit a f) slitPlaneOne :=
   (analyticOnNhd_ruscheweyhOpSlit a hf hf0).differentiableOn
+
 private lemma differentiableOn_dslope_ruscheweyhOpSlit (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0) :
     DifferentiableOn ℂ (dslope (ruscheweyhOpSlit a f) 0) slitPlaneOne :=
   (differentiableOn_dslope (isOpen_slitPlaneOne.mem_nhds zero_mem_slitPlaneOne)).mpr
     (differentiableOn_ruscheweyhOpSlit a hf hf0)
+
 /-- `Complex.ruscheweyhOpSlit a f` agrees with `Complex.ruscheweyhOp a f` on `Metric.ball 0 1`. -/
 theorem ruscheweyhOpSlit_eqOn_ball (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0) :
@@ -406,6 +433,7 @@ theorem ruscheweyhOpSlit_eqOn_ball (a : ℝ) {f : ℂ → ℂ}
     (analyticOnNhd_ruscheweyhOp a (hf.mono ball_zero_one_subset_slitPlaneOne))
     (convex_ball (0 : ℂ) 1).isPreconnected (mem_ball_self one_pos)
     (hev₁.trans (ruscheweyhChart_eventuallyEq_ruscheweyhOp a hf hf0 hγ (by simp)))
+
 /-- `Complex.ruscheweyhOpSlit a` preserves `Complex.IsNormalizedHolomorphicOn slitPlaneOne`. -/
 theorem IsNormalizedHolomorphicOn.ruscheweyhOpSlit (a : ℝ) {f : ℂ → ℂ}
     (hf : IsNormalizedHolomorphicOn slitPlaneOne f) :
@@ -415,6 +443,7 @@ theorem IsNormalizedHolomorphicOn.ruscheweyhOpSlit (a : ℝ) {f : ℂ → ℂ}
   exact ⟨differentiableOn_ruscheweyhOpSlit a hf.1 hf.2.1, (heq (mem_ball_self one_pos)).trans
     hR.2.1, ((heq.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self one_pos))).deriv_eq
       |>.trans hR.2.2)⟩
+
 private lemma differentiableOn_cpow_mul_comp_universalMoebius (b : ℂ) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g slitPlaneOne) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ : ℂ}
     (hγt : ‖γ + (t : ℂ)‖ ≤ 1) :
@@ -449,6 +478,7 @@ theorem ruscheweyhOp_comp_universalMoebius (a : ℝ) {f : ℂ → ℂ}
     (differentiableOn_pullback hf ht hγt)).eqOn_of_preconnected_of_eventuallyEq
     ((hrhs_diff.congr fun z _ ↦ by ring).analyticOnNhd isOpen_ball)
     (convex_ball (0 : ℂ) 1).isPreconnected (mem_ball_self one_pos) hev hu
+
 /-- Global Möbius pullback identity for the difference quotient `dslope (ruscheweyhOp a _) 0`. -/
 theorem dslope_ruscheweyhOp_comp_universalMoebius (a : ℝ) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0)
@@ -499,6 +529,7 @@ theorem ruscheweyhOpSlit_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
   rw [ruscheweyhOpSlit_eqOn_ball (c + 1) hf hf0 hz, heq_c hz,
     (heq_c.eventuallyEq_of_mem (isOpen_ball.mem_nhds hz)).deriv_eq]
   exact ruscheweyhOp_add_one_eq hc (hf.mono ball_zero_one_subset_slitPlaneOne) hz
+
 /-- Global difference-quotient differential recurrence for `Complex.ruscheweyhOpSlit` on
 `Complex.slitPlaneOne`. -/
 theorem dslope_ruscheweyhOpSlit_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
@@ -521,6 +552,7 @@ theorem dslope_ruscheweyhOpSlit_add_one_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ →
   rw [hd_eq (c + 1) ⟨hz, hz0⟩, hd_eq c ⟨hz, hz0⟩, ((hd_eq c).eventuallyEq_of_mem
     ((isOpen_ball.sdiff isClosed_singleton).mem_nhds ⟨hz, hz0⟩)).deriv_eq]
   exact dslope_ruscheweyhOp_add_one_eq hc (hf.mono ball_zero_one_subset_slitPlaneOne) hz
+
 /-- Global quotient identity for `Complex.ruscheweyhOpSlit` where `ruscheweyhOpSlit c f w ≠ 0`. -/
 theorem ruscheweyhOpSlit_add_one_div_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0)
@@ -528,10 +560,12 @@ theorem ruscheweyhOpSlit_add_one_div_eq {c : ℝ} (hc : c ≠ 0) {f : ℂ → �
     ruscheweyhOpSlit (c + 1) f w / ruscheweyhOpSlit c f w =
       1 + (c : ℂ)⁻¹ * (w * deriv (ruscheweyhOpSlit c f) w / ruscheweyhOpSlit c f w - 1) := by
   rw [ruscheweyhOpSlit_add_one_eq hc hf hf0 hw]; field_simp [hne]
+
 private lemma one_sub_mul_mem_slitPlane_of_Icc {z : ℂ} (hz : z ∈ slitPlaneOne) {y : ℝ}
     (hy : y ∈ Set.Icc (0 : ℝ) 1) : 1 - z * (y : ℂ) ∈ slitPlane := by
   rw [one_sub_mem_slitPlane_iff]; simpa [Complex.real_smul, mul_comm] using
     starConvex_zero_slitPlaneOne hz (a := 1 - y) (b := y) (sub_nonneg.mpr hy.2) hy.1 (by ring)
+
 private lemma exists_pos_ball_le_norm_one_sub_mul_Icc {w : ℂ} (hw : w ∈ slitPlaneOne) :
     ∃ δ > 0, ∃ m > 0, ∀ z ∈ Metric.ball w δ, (z ∈ slitPlaneOne ∧
       ∀ y ∈ Set.Icc (0 : ℝ) 1, m ≤ ‖1 - z * (y : ℂ)‖ ∧ ‖1 - z * (y : ℂ)‖ ≤ 1 + (‖w‖ + δ)) := by
@@ -550,6 +584,7 @@ private lemma exists_pos_ball_le_norm_one_sub_mul_Icc {w : ℂ} (hw : w ∈ slit
   have h3 := norm_sub_le (1 : ℂ) (z * (y : ℂ))
   rw [norm_one, norm_mul, norm_real, Real.norm_of_nonneg hy.1] at h3
   nlinarith [hy.1, hy.2, norm_nonneg z]
+
 private lemma differentiableOn_integral_cpow_Icc (ν : Measure ℝ) [IsFiniteMeasure ν]
     (hν : ∀ᵐ y ∂ν, y ∈ Set.Icc (0 : ℝ) 1) (c : ℝ) :
     DifferentiableOn ℂ (fun w : ℂ ↦ ∫ y : ℝ, (1 - w * (y : ℂ)) ^ (-(c : ℂ)) ∂ν) slitPlaneOne := by
@@ -683,6 +718,7 @@ theorem dslope_ruscheweyhOpSlit_eq_exp_integral_log {c : ℝ} (hc : c ≠ 0) {f 
   rw [show G 0 = 1 by rw [show G 0 = deriv (ruscheweyhOpSlit c f) 0 from dslope_same _ _,
     (hf.ruscheweyhOpSlit c).2.2], show H 0 = 1 by simp [H], div_one] at hconst
   exact (div_eq_one_iff_eq (Complex.exp_ne_zero _)).mp hconst
+
 private lemma logDerivNormalized_ruscheweyhOp_comp_universalMoebius {c : ℝ} (hc : c ≠ 0)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f slitPlaneOne) (hf0 : f 0 = 0)
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ : ℂ} (hγ : γ ≠ 0) (hγt : ‖γ + (t : ℂ)‖ ≤ 1)
@@ -713,6 +749,7 @@ private lemma logDerivNormalized_ruscheweyhOp_comp_universalMoebius {c : ℝ} (h
         (1 - (t : ℂ) * u) ^ (-(c : ℂ)) * (1 - (t : ℂ) * u)⁻¹ by
       rw [← cpow_neg_one, ← cpow_add _ _ hden_ne]; congr 1; push_cast; ring]
   field_simp [hpow_ne, hne, hden_ne]
+
 private lemma unitStieltjesTransform_comp_universalMoebius_div (ρ : Measure unitInterval)
     [IsProbabilityMeasure ρ] {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) {γ : ℂ}
     (hγt : ‖γ + (t : ℂ)‖ ≤ 1) {u : ℂ} (hu : u ∈ Metric.ball (0 : ℂ) 1) :
@@ -746,6 +783,7 @@ private lemma unitStieltjesTransform_comp_universalMoebius_div (ρ : Measure uni
       ∫ x : unitInterval, ((1 - ((t : ℂ) + γ * (x : ℝ)) * u)⁻¹).re ∂ρ := (integral_re hint).symm
   rw [hker_eq, hre]; simp only [integral_const, probReal_univ, one_smul] at hle
   linarith [one_half_lt_re_inv_one_sub (hball_x x₀)]
+
 private lemma pick_upperHalf_of_moebius_test {Q : ℂ → ℂ}
     (htest : ∀ γ : ℂ, γ ≠ 0 → ‖γ + 1‖ ≤ 1 → ∀ u ∈ Metric.ball (0 : ℂ) 1,
       1 / 2 < (Q (universalMoebius γ 1 u) / (1 - u)).re) {z : ℂ} (hz : 0 < z.im) :
@@ -785,6 +823,7 @@ private lemma pick_upperHalf_of_moebius_test {Q : ℂ → ℂ}
   have hmul_le : ε₀ * (|(Q z).re| + 1) ≤ -(Q z).im := (le_div_iff₀ (by positivity)).mp
     (min_le_right _ _); linarith [(div_le_iff₀ hε₀).mpr
     (by linarith : (Q z).im ≤ -(|(Q z).re| + 1) * ε₀), le_abs_self (Q z).re]
+
 private lemma pick_realRay_of_moebius_test {Q : ℂ → ℂ} (hQ0 : Q 0 = 1)
     (htest : ∀ γ : ℂ, γ ≠ 0 → ‖γ + 1‖ ≤ 1 → ∀ u ∈ Metric.ball (0 : ℂ) 1,
       1 / 2 < (Q (universalMoebius γ 1 u) / (1 - u)).re) {x : ℝ} (hx : x < 1) :
@@ -821,6 +860,7 @@ private lemma pick_realRay_of_moebius_test {Q : ℂ → ℂ} (hQ0 : Q 0 = 1)
     have hlt := hparam (-2 * M / ((Q x).im * x))
     rw [show (Q x).im * (x * (-2 * M / ((Q x).im * x)) / 2) = -M by field_simp [hne_im, hx0]] at hlt
     linarith [le_abs_self ((Q x).re * (1 - x / 2))]
+
 private lemma universal_implies_pick {c : ℝ} (hc : 0 < c) {f : ℂ → ℂ}
     (hf : IsUniversallyPrestarlikeOfOrder (1 - c / 2) f) :
     (∀ w ∈ slitPlaneOne, dslope (ruscheweyhOpSlit c f) 0 w ≠ 0) ∧ InUnitStieltjesClass (fun w ↦
@@ -883,6 +923,7 @@ theorem isUniversallyPrestarlikeOfOrder_iff_dslope_div_inUnitStieltjesClass {α 
         mul_div_assoc, add_re, sub_re, one_re, ofReal_re, mul_re, ofReal_re, ofReal_im, zero_mul,
         sub_zero]; linarith [mul_lt_mul_of_pos_left
         (unitStieltjesTransform_comp_universalMoebius_div ρ ht hγt hu) hc]
+
 /-- **Ruscheweyh–Salinas–Sugawa Theorem (germ at `0` form)**: for `α < 1` and
 `f ∈ IsNormalizedHolomorphicOn slitPlaneOne`, `f` is universally prestarlike of order `α` if and
 only if there exists `g ∈ Complex.InUnitStieltjesClass` agreeing near `0` (away from `0`) with
@@ -924,6 +965,7 @@ theorem isUniversallyPrestarlikeOfOrder_iff_exists_inUnitStieltjesClass {α : �
       rw [dslope_ruscheweyhOpSlit_eq_exp_integral_log hc.ne' hf hQ_nhd hw]; exact exp_ne_zero _
     exact ⟨hne, ⟨ρ, hprob, fun w hw ↦ by
       dsimp only; rw [hQ_all hw, mul_div_cancel_right₀ _ (hne w hw)]⟩⟩
+
 /-- Parameterization of the Ruscheweyh–Salinas–Sugawa theorem at `α = 1 - c / 2` for `c > 0`. -/
 theorem isUniversallyPrestarlikeOfOrder_one_sub_half_iff {c : ℝ} (hc : 0 < c) {f : ℂ → ℂ}
     (hf : IsNormalizedHolomorphicOn slitPlaneOne f) :
@@ -945,6 +987,7 @@ theorem exists_isUniversallyPrestarlikeOfOrder_stieltjes_witness {c : ℝ} (hc :
   have hf := isNormalizedHolomorphicOn_slitPlaneOne_ruscheweyhKernel 1
   have hup := isUniversallyPrestarlikeOfOrder_ruscheweyhKernel_one (α := 1 - c / 2) (by linarith)
   ⟨_, hf, hup, ((isUniversallyPrestarlikeOfOrder_one_sub_half_iff hc hf).mp hup).2⟩
+
 /-- Negative witness via the universal characterization: for `c > 0`, `z ↦ z + 2 * z ^ 2` belongs
 to `IsNormalizedHolomorphicOn slitPlaneOne` yet fails the Stieltjes quotient characterization. -/
 theorem exists_not_isUniversallyPrestarlikeOfOrder_stieltjes_witness {c : ℝ} (hc : 0 < c) :

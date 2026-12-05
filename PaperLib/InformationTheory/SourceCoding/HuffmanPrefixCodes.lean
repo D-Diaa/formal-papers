@@ -67,6 +67,7 @@ variable {D : ℕ} {α β : Type*}
   | .node ch => (List.finRange D).flatMap fun d ↦ (ch d).leaves
 
 @[simp] lemma leaves_leaf (a : α) : (leaf a : DaryTree D α).leaves = [a] := rfl
+
 @[simp] lemma leaves_node (ch : Fin D → DaryTree D α) :
     (node ch).leaves = (List.finRange D).flatMap fun d ↦ (ch d).leaves := rfl
 
@@ -87,6 +88,7 @@ lemma leaves_node_mem_iff (ch : Fin D → DaryTree D α) (a : α) :
   | .node ch => Finset.univ.sup fun d : Fin D ↦ (ch d).maxDepth + 1
 
 @[simp] lemma maxDepth_leaf (a : α) : (leaf a : DaryTree D α).maxDepth = 0 := rfl
+
 @[simp] lemma maxDepth_node (ch : Fin D → DaryTree D α) :
     (node ch).maxDepth = Finset.univ.sup fun d : Fin D ↦ (ch d).maxDepth + 1 := rfl
 
@@ -112,12 +114,15 @@ lemma depth_def [DecidableEq α] (t : DaryTree D α) (a : α) : t.depth a = (t.c
 
 @[simp] lemma findCodeword_leaf [DecidableEq α] (b a : α) :
     (leaf b : DaryTree D α).findCodeword a = if a = b then some [] else none := rfl
+
 @[simp] lemma findCodeword_node [DecidableEq α] (ch : Fin D → DaryTree D α) (a : α) :
     (node ch).findCodeword a =
       (List.finRange D).findSome? fun d ↦ ((ch d).findCodeword a).map (d :: ·) := rfl
+
 @[simp] lemma codeword_leaf [DecidableEq α] (b a : α) :
     (leaf b : DaryTree D α).codeword a = [] := by
   simp only [codeword, findCodeword_leaf]; split_ifs <;> rfl
+
 @[simp] lemma depth_leaf [DecidableEq α] (b a : α) : (leaf b : DaryTree D α).depth a = 0 := by
   simp [depth]
 
@@ -127,6 +132,7 @@ lemma depth_def [DecidableEq α] (t : DaryTree D α) (a : α) : t.depth a = (t.c
   | .node ch => .node fun d ↦ (ch d).map f
 
 @[simp] lemma map_leaf (f : α → β) (a : α) : (leaf a : DaryTree D α).map f = leaf (f a) := rfl
+
 @[simp] lemma map_node (f : α → β) (ch : Fin D → DaryTree D α) :
     (node ch).map f = node fun d ↦ (ch d).map f := rfl
 
@@ -142,10 +148,13 @@ lemma depth_def [DecidableEq α] (t : DaryTree D α) (a : α) : t.depth a = (t.c
 
 @[simp] lemma sumWeights_leaf (w : α → ℝ) (a : α) : (leaf a : DaryTree D α).sumWeights w = w a :=
   rfl
+
 @[simp] lemma sumWeights_node (w : α → ℝ) (ch : Fin D → DaryTree D α) :
     (node ch).sumWeights w = ∑ d : Fin D, (ch d).sumWeights w := rfl
+
 @[simp] lemma weightedPathLength_leaf (w : α → ℝ) (a : α) :
     (leaf a : DaryTree D α).weightedPathLength w = 0 := rfl
+
 @[simp] lemma weightedPathLength_node (w : α → ℝ) (ch : Fin D → DaryTree D α) :
     (node ch).weightedPathLength w =
       ∑ d : Fin D, ((ch d).weightedPathLength w + (ch d).sumWeights w) := rfl

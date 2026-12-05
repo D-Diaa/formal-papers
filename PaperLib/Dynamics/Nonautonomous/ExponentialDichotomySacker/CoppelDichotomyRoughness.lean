@@ -547,7 +547,9 @@ private lemma coppelForwardManifold_exists [CompleteSpace X] {Φ Φ_B : ℝ → 
     dsimp only [us] at hξt_eq; rw [max_self, hξt_eq, uFun, max_eq_left (sub_nonneg.mpr hst)]
 
 private def revEvol (Φ : ℝ → ℝ → X →L[ℝ] X) (t s : ℝ) : X →L[ℝ] X := Φ (-t) (-s)
+
 private def revProj (P : ℝ → X →L[ℝ] X) (t : ℝ) : X →L[ℝ] X := ContinuousLinearMap.id ℝ X - P (-t)
+
 private def revPert (B : ℝ → X →L[ℝ] X) (t : ℝ) : X →L[ℝ] X := -B (-t)
 
 private lemma isTwoSidedEvolutionFamily_rev {Φ : ℝ → ℝ → X →L[ℝ] X}

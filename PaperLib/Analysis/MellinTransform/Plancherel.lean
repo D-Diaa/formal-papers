@@ -95,8 +95,10 @@ theorem mellinMeasure_Iio_zero (σ : ℝ) : mellinMeasure σ (Set.Iio 0) = 0 := 
 instance instSigmaFiniteMellinMeasure (σ : ℝ) : SigmaFinite (mellinMeasure σ) := by
   rw [mellinMeasure_def]
   exact SigmaFinite.withDensity_of_ne_top (ae_of_all _ fun _ ↦ ENNReal.ofReal_ne_top)
+
 private lemma measurable_mellinWeight (σ : ℝ) : Measurable (fun t : ℝ ↦ t ^ (2 * σ - 1)) :=
   measurable_id.pow_const (2 * σ - 1)
+
 private lemma ae_mellinWeight_pos (σ : ℝ) :
     ∀ᵐ t ∂volume.restrict (Set.Ioi (0 : ℝ)), 0 < t ^ (2 * σ - 1) := by
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -129,6 +131,7 @@ theorem mellinVerticalMeasure_apply (s : Set ℝ) :
 instance instSigmaFiniteMellinVerticalMeasure : SigmaFinite mellinVerticalMeasure := by
   rw [mellinVerticalMeasure_def, ← withDensity_const]
   exact SigmaFinite.withDensity_of_ne_top (ae_of_all _ fun _ ↦ ENNReal.ofReal_ne_top)
+
 private lemma ofReal_inv_two_pi_ne_zero : ENNReal.ofReal (2 * Real.pi)⁻¹ ≠ 0 :=
   (ENNReal.ofReal_pos.2 (inv_pos.2 Real.two_pi_pos)).ne'
 
@@ -159,9 +162,11 @@ theorem measurePreserving_div_two_pi_mellinVerticalMeasure :
     ← ENNReal.ofReal_mul (inv_nonneg.2 Real.two_pi_pos.le),
     inv_mul_cancel₀ Real.two_pi_pos.ne', ENNReal.ofReal_one, one_smul]
   exact (measurable_const_smul _).aemeasurable
+
 private lemma measurableEmbedding_exp_neg : MeasurableEmbedding (fun u : ℝ ↦ Real.exp (-u)) :=
   (MeasurableEmbedding.subtype_coe measurableSet_Ioi).comp
     (Real.expOrderIso.toHomeomorph.measurableEmbedding.comp (Homeomorph.neg ℝ).measurableEmbedding)
+
 private lemma measurePreserving_exp_neg_mellinMeasure_zero :
     MeasurePreserving (fun u : ℝ ↦ Real.exp (-u)) volume (mellinMeasure 0) := by
   refine ⟨(Real.continuous_exp.comp continuous_neg).measurable, ?_⟩
@@ -183,6 +188,7 @@ private lemma measurePreserving_exp_neg_mellinMeasure_zero :
       Real.rpow_neg_one, ← ENNReal.ofReal_mul (Real.exp_pos (-u)).le,
       mul_inv_cancel₀ (Real.exp_pos (-u)).ne', ENNReal.ofReal_one]
   rwa [Measure.restrict_univ, hw, withDensity_one, himg] at hcov
+
 private lemma measurePreserving_neg_log_mellinMeasure_zero :
     MeasurePreserving (fun t : ℝ ↦ -Real.log t) (mellinMeasure 0) volume := by
   refine ⟨Real.measurable_log.neg, ?_⟩
@@ -238,6 +244,7 @@ theorem integral_norm_sq_mellinMeasure (σ : ℝ) (f : ℝ → F) :
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ by
     rw [ENNReal.toReal_ofReal (Real.rpow_nonneg (le_of_lt ht) _), smul_eq_mul]
+
 private lemma aestronglyMeasurable_mellinMeasure_iff (σ : ℝ) {f : ℝ → F} :
     AEStronglyMeasurable f (mellinMeasure σ) ↔
       AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)) := by
@@ -457,19 +464,23 @@ section PullbackAndScaleIsometries
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 private noncomputable def mellinLogPullbackInv (σ : ℝ) (h : ℝ → F) : ℝ → F :=
   Set.indicator (Set.Ioi 0) (fun t ↦ (t ^ (-σ) : ℝ) • h (-Real.log t))
+
 private lemma mellinLogPullback_mellinLogPullbackInv (σ : ℝ) (h : ℝ → F) :
     mellinLogPullback σ (mellinLogPullbackInv σ h) = h := by
   ext u
   rw [mellinLogPullback_apply, mellinLogPullbackInv, Set.indicator_of_mem (Real.exp_pos (-u)),
     Real.log_exp, neg_neg, smul_smul, Real.rpow_def_of_pos (Real.exp_pos (-u)), Real.log_exp,
     ← Real.exp_add, show -σ * u + -u * -σ = 0 by ring, Real.exp_zero, one_smul]
+
 private lemma memLp_mellinLogPullback_of_Lp (σ : ℝ) (f : Lp F 2 (mellinMeasure σ)) :
     MemLp (mellinLogPullback σ f) 2 volume :=
   memLp_two_mellinMeasure_iff_mellinLogPullback.1 (Lp.memLp f)
+
 private lemma memLp_mellinLogPullbackInv (σ : ℝ) (h : Lp F 2 (volume : Measure ℝ)) :
     MemLp (mellinLogPullbackInv σ h) 2 (mellinMeasure σ) := by
   rw [memLp_two_mellinMeasure_iff_mellinLogPullback, mellinLogPullback_mellinLogPullbackInv]
   exact Lp.memLp h
+
 private lemma ae_mellinLogPullback_congr {σ : ℝ} {f₁ f₂ : ℝ → F}
     (hf : f₁ =ᵐ[mellinMeasure σ] f₂) :
     mellinLogPullback σ f₁ =ᵐ[volume] mellinLogPullback σ f₂ := by
@@ -478,6 +489,7 @@ private lemma ae_mellinLogPullback_congr {σ : ℝ} {f₁ f₂ : ℝ → F}
     hf0] with u hu
   dsimp only [Function.comp_apply] at hu
   rw [mellinLogPullback_apply, mellinLogPullback_apply, hu]
+
 private lemma ae_mellinLogPullbackInv_congr {σ : ℝ} {h₁ h₂ : ℝ → F} (hh : h₁ =ᵐ[volume] h₂) :
     mellinLogPullbackInv σ h₁ =ᵐ[mellinMeasure σ] mellinLogPullbackInv σ h₂ := by
   have hlog := measurePreserving_neg_log_mellinMeasure_zero.quasiMeasurePreserving.ae_eq_comp hh
@@ -594,6 +606,7 @@ noncomputable def mellinPlancherelₗᵢ (σ : ℝ) :
 theorem mellinPlancherelₗᵢ_def (σ : ℝ) :
     mellinPlancherelₗᵢ F σ = (mellinLogPullbackL2ₗᵢ F σ).trans
         ((Lp.fourierTransformₗᵢ ℝ F).trans (mellinVerticalScaleL2ₗᵢ F)) := by rfl
+
 /-- `mellinPlancherelₗᵢ` preserves `L²` norms. -/
 theorem norm_mellinPlancherelₗᵢ (σ : ℝ) (f : Lp F 2 (mellinMeasure σ)) :
     ‖mellinPlancherelₗᵢ F σ f‖ = ‖f‖ := (mellinPlancherelₗᵢ F σ).norm_map f
@@ -752,11 +765,13 @@ section ParsevalDuality
 private noncomputable def parsevalDualAux (w : ℂ) (σ : ℝ) (g : ℝ → ℂ) : ℝ → ℂ :=
   Set.indicator (Set.Ioi 0)
     (fun t : ℝ ↦ (t : ℂ) ^ (starRingEnd ℂ w - 2 * (σ : ℂ)) * starRingEnd ℂ (g t))
+
 private lemma conj_ofReal_cpow_pos {t : ℝ} (ht : 0 < t) (z : ℂ) :
     starRingEnd ℂ ((t : ℂ) ^ z) = (t : ℂ) ^ (starRingEnd ℂ z) := by
   have harg : (t : ℂ).arg ≠ Real.pi := by
     rw [Complex.arg_ofReal_of_nonneg ht.le]; exact Real.pi_pos.ne
   simpa only [Complex.conj_ofReal] using (Complex.cpow_conj (t : ℂ) z harg).symm
+
 private lemma parsevalDualAux_cpow_mul {w : ℂ} {σ y : ℝ} {g : ℝ → ℂ} {t : ℝ} (ht : 0 < t) :
     (t : ℂ) ^ ((σ : ℂ) + (y : ℂ) * I - 1) * parsevalDualAux w σ g t =
       starRingEnd ℂ ((t : ℂ) ^ (w - ((σ : ℂ) + (y : ℂ) * I) - 1) * g t) := by
@@ -766,6 +781,7 @@ private lemma parsevalDualAux_cpow_mul {w : ℂ} {σ y : ℝ} {g : ℝ → ℂ} 
   rw [map_sub, map_sub, map_add, map_mul, Complex.conj_ofReal, Complex.conj_ofReal,
     Complex.conj_I, map_one]
   ring
+
 private lemma parsevalDualAux_inner_eq {w : ℂ} {σ : ℝ} {f g : ℝ → ℂ} {t : ℝ} (ht : 0 < t) :
     (t ^ (2 * σ - 1) : ℝ) • ⟪parsevalDualAux w σ g t, f t⟫_ℂ = (t : ℂ) ^ (w - 1) * f t * g t := by
   have ht0 : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht.ne'
@@ -778,6 +794,7 @@ private lemma parsevalDualAux_inner_eq {w : ℂ} {σ : ℝ} {f g : ℝ → ℂ} 
     (t : ℂ) ^ (2 * (σ : ℂ) - 1) * (f t * ((t : ℂ) ^ (w - 2 * (σ : ℂ)) * g t))
       = ((t : ℂ) ^ (2 * (σ : ℂ) - 1) * (t : ℂ) ^ (w - 2 * (σ : ℂ))) * f t * g t := by ring
     _ = (t : ℂ) ^ (w - 1) * f t * g t := by rw [← Complex.cpow_add _ _ ht0]; congr 3; ring
+
 private lemma memLp_parsevalDualAux {w : ℂ} {σ : ℝ} {g : ℝ → ℂ}
     (hg₂ : MemLp g 2 (mellinMeasure (w.re - σ))) :
     MemLp (parsevalDualAux w σ g) 2 (mellinMeasure σ) := by
@@ -807,6 +824,7 @@ private lemma memLp_parsevalDualAux {w : ℂ} {σ : ℝ} {g : ℝ → ℂ}
     Complex.norm_cpow_eq_rpow_re_of_pos ht0, RingHomIsometric.norm_map,
     Real.norm_of_nonneg (Real.rpow_nonneg ht0.le _),
     Real.norm_of_nonneg (Real.rpow_nonneg ht0.le _), ← mul_assoc, ← Real.rpow_add ht0, hexp]
+
 private lemma mellinConvergent_parsevalDualAux {w : ℂ} {σ : ℝ} {g : ℝ → ℂ}
     (hg₁ : MellinConvergent g (w.re - σ)) :
     MellinConvergent (parsevalDualAux w σ g) σ := by
@@ -819,6 +837,7 @@ private lemma mellinConvergent_parsevalDualAux {w : ℂ} {σ : ℝ} {g : ℝ →
   refine hconj.congr_fun (fun t ht ↦ ?_) measurableSet_Ioi
   simpa only [smul_eq_mul, Complex.ofReal_zero, zero_mul, add_zero, Complex.conjCLE_apply] using
     (parsevalDualAux_cpow_mul (w := w) (σ := σ) (y := 0) (g := g) ht).symm
+
 private lemma mellin_parsevalDualAux {w : ℂ} {σ : ℝ} (g : ℝ → ℂ) (y : ℝ) :
     mellin (parsevalDualAux w σ g) (σ + y * I) = starRingEnd ℂ (mellin g (w - (σ + y * I))) := by
   rw [mellin, mellin, ← integral_conj]

@@ -593,12 +593,14 @@ def e2DiffMulE4 (α β : ℕ) [NeZero α] [NeZero β] :
     ((-(correctedE2 α).restrict
       (Subgroup.map_mono (Gamma0_le_Gamma0_of_dvd (dvd_mul_right α β)))).mul
       (raisedE4 (α * β) β (dvd_mul_left β α)))
+
 /-- Defining equation for `ModularForm.e2DiffMulE4`. -/
 theorem e2DiffMulE4_def (α β : ℕ) [NeZero α] [NeZero β] :
     e2DiffMulE4 α β = ModularForm.mcast (rfl : (2 : ℤ) + 4 = 6)
       ((-(correctedE2 α).restrict
         (Subgroup.map_mono (Gamma0_le_Gamma0_of_dvd (dvd_mul_right α β)))).mul
         (raisedE4 (α * β) β (dvd_mul_left β α))) := (rfl)
+
 /-- Pointwise formula `(e2DiffMulE4 α β) z = (α E₂(α z) - E₂(z)) E₄(β z)`. -/
 @[simp]
 theorem e2DiffMulE4_apply (α β : ℕ) [NeZero α] [NeZero β] (z : ℍ) :
@@ -607,6 +609,7 @@ theorem e2DiffMulE4_apply (α β : ℕ) [NeZero α] [NeZero β] (z : ℍ) :
         E₄ (scaleGL β • z) := by
   rw [e2DiffMulE4_def, coe_mcast, coe_mul, Pi.mul_apply, neg_apply, ModularForm.coe_restrict,
     correctedE2_apply, raisedE4_apply]; ring
+
 /-- The weight-six modular form `E₄(α z) (E₂(z) - β E₂(β z))` on `Γ₀(α * β)`. -/
 def e4MulE2Diff (α β : ℕ) [NeZero α] [NeZero β] :
     ModularForm ((Gamma0 (α * β)).map (mapGL ℝ)) 6 :=
@@ -614,6 +617,7 @@ def e4MulE2Diff (α β : ℕ) [NeZero α] [NeZero β] :
     ((raisedE4 (α * β) α (dvd_mul_right α β)).mul
       ((correctedE2 β).restrict
         (Subgroup.map_mono (Gamma0_le_Gamma0_of_dvd (dvd_mul_left β α)))))
+
 /-- Defining equation for `ModularForm.e4MulE2Diff`. -/
 theorem e4MulE2Diff_def (α β : ℕ) [NeZero α] [NeZero β] :
     e4MulE2Diff α β = ModularForm.mcast (rfl : (4 : ℤ) + 2 = 6)

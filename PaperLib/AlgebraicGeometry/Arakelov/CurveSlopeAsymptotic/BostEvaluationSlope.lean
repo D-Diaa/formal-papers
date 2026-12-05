@@ -48,42 +48,52 @@ variable {K E : Type*} [DivisionRing K] [AddCommGroup E] [Module K E]
 Arakelov degree of the tensor twist `Ē ⊗ L̄` by a metrized line bundle of degree `c`. -/
 noncomputable def rankShiftDegree (deg : Submodule K E → ℝ) (c : ℝ) (U : Submodule K E) : ℝ :=
   deg U + c * (Module.finrank K U : ℝ)
+
 /-- Definitional unfolding of `Submodule.rankShiftDegree`. -/
 theorem rankShiftDegree_def (deg : Submodule K E → ℝ) (c : ℝ) (U : Submodule K E) :
     rankShiftDegree deg c U = deg U + c * (Module.finrank K U : ℝ) := by rfl
+
 /-- For an Arakelov degree functional `deg`, the rank-shifted functional vanishes on `⊥`. -/
 @[simp, grind =] theorem rankShiftDegree_bot {deg : Submodule K E → ℝ} [IsArakelovDegree deg]
     (c : ℝ) : rankShiftDegree deg c ⊥ = 0 := by
   simp [rankShiftDegree, IsArakelovDegree.map_bot (d := deg)]
+
 /-- Shifting `deg` by `0` acts as the identity on degree functionals. -/
 @[simp, grind =] theorem rankShiftDegree_zero (deg : Submodule K E → ℝ) :
     rankShiftDegree deg 0 = deg := by
   ext U
   simp [rankShiftDegree]
+
 /-- Successive rank shifts compose additively (`(deg_[c₁])_[c₂] = deg_[c₁ + c₂]`). -/
 @[simp, grind =] theorem rankShiftDegree_add (deg : Submodule K E → ℝ) (c₁ c₂ : ℝ) :
     rankShiftDegree (rankShiftDegree deg c₁) c₂ = rankShiftDegree deg (c₁ + c₂) := by
   ext U
   simp only [rankShiftDegree]
   ring
+
 /-- Shifting by `c` and then by `-c` recovers `deg`. -/
 theorem rankShiftDegree_neg_cancel (deg : Submodule K E → ℝ) (c : ℝ) :
     rankShiftDegree (rankShiftDegree deg c) (-c) = deg := by
   rw [rankShiftDegree_add, add_neg_cancel, rankShiftDegree_zero]
+
 /-- `rankShiftDegree deg c` agrees with `subspaceBoostDegree deg ⊤ c` on every submodule `U`. -/
 theorem rankShiftDegree_eq_subspaceBoostDegree_top (deg : Submodule K E → ℝ) (c : ℝ)
     (U : Submodule K E) : rankShiftDegree deg c U = subspaceBoostDegree deg ⊤ c U := by
   rw [rankShiftDegree_def, subspaceBoostDegree_def, inf_top_eq]
+
 private lemma finrank_pos_of_ne_bot_aux [FiniteDimensional K E] {U : Submodule K E} (hU : U ≠ ⊥) :
     0 < (Module.finrank K U : ℝ) := by exact_mod_cast Submodule.one_le_finrank_iff.mpr hU
+
 private lemma finrank_sub_pos_of_lt_aux [FiniteDimensional K E] {U W : Submodule K E}
     (hUW : U < W) : 0 < (Module.finrank K W : ℝ) - (Module.finrank K U : ℝ) :=
   sub_pos.mpr (by exact_mod_cast Submodule.finrank_lt_finrank_of_lt hUW)
+
 private lemma finrank_mul_arakelovSlope_eq_aux [FiniteDimensional K E]
     (deg : Submodule K E → ℝ) {U : Submodule K E} (hU : U ≠ ⊥) :
     (Module.finrank K U : ℝ) * arakelovSlope deg U = deg U := by
   rw [arakelovSlope_def]
   exact mul_div_cancel₀ (deg U) (finrank_pos_of_ne_bot_aux hU).ne'
+
 private lemma finrank_map_mkQ_add_finrank_aux [FiniteDimensional K E] {A W : Submodule K E}
     (hAW : A ≤ W) : Module.finrank K (W.map A.mkQ) + Module.finrank K A = Module.finrank K W := by
   let f : W →ₗ[K] E ⧸ A := A.mkQ.comp W.subtype
@@ -95,6 +105,7 @@ private lemma finrank_map_mkQ_add_finrank_aux [FiniteDimensional K E] {A W : Sub
   have hrn := LinearMap.finrank_range_add_finrank_ker f
   rwa [LinearMap.range_comp, Submodule.range_subtype,
     ← Submodule.finrank_map_subtype_eq W (LinearMap.ker f), hker_map] at hrn
+
 /-- Twisting an Arakelov degree functional `deg` on a finite-dimensional space `E` by any real
 parameter `c : ℝ` (positive, zero, or negative) yields an Arakelov degree functional. -/
 theorem isArakelovDegree_rankShiftDegree {deg : Submodule K E → ℝ} [FiniteDimensional K E]
@@ -120,9 +131,11 @@ theorem isArakelovDegree_rankShiftDegree {deg : Submodule K E → ℝ} [FiniteDi
         (fun hc ↦ (mul_nonpos_of_nonpos_of_nonneg hc (Nat.cast_nonneg _)).trans (le_max_left _ _))
     simp only [Set.mem_ofPred_eq, rankShiftDegree] at hU ⊢
     linarith
+
 local instance instIsArakelovDegreeRankShift {deg : Submodule K E → ℝ} [FiniteDimensional K E]
     [IsArakelovDegree deg] (c : ℝ) : IsArakelovDegree (rankShiftDegree deg c) :=
   isArakelovDegree_rankShiftDegree c
+
 /-- Equivalence of `IsArakelovDegree` under line-bundle rank shifts of arbitrary sign. -/
 @[simp, grind =] theorem rankShiftDegree_isArakelovDegree_iff {deg : Submodule K E → ℝ}
     [FiniteDimensional K E] (c : ℝ) :
@@ -130,12 +143,14 @@ local instance instIsArakelovDegreeRankShift {deg : Submodule K E → ℝ} [Fini
   ⟨fun h ↦ by
     have hneg := @isArakelovDegree_rankShiftDegree K E _ _ _ (rankShiftDegree deg c) _ h (-c)
     rwa [rankShiftDegree_neg_cancel] at hneg, fun _ ↦ isArakelovDegree_rankShiftDegree c⟩
+
 /-- On every nonzero subspace `U`, `rankShiftDegree deg c` translates `arakelovSlope` by `+ c`. -/
 theorem rankShiftDegree_arakelovSlope (deg : Submodule K E → ℝ) [FiniteDimensional K E] (c : ℝ)
     {U : Submodule K E} (hU : U ≠ ⊥) :
     arakelovSlope (rankShiftDegree deg c) U = arakelovSlope deg U + c := by
   rw [arakelovSlope_def, arakelovSlope_def, rankShiftDegree_def, add_div,
     mul_div_cancel_right₀ c (finrank_pos_of_ne_bot_aux hU).ne']
+
 /-- On nested subspaces `U < W`, `rankShiftDegree deg c` shifts `quotientArakelovSlope` by `+ c`. -/
 theorem rankShiftDegree_quotientArakelovSlope (deg : Submodule K E → ℝ) [FiniteDimensional K E]
     (c : ℝ) {U W : Submodule K E} (hUW : U < W) :
@@ -145,6 +160,7 @@ theorem rankShiftDegree_quotientArakelovSlope (deg : Submodule K E → ℝ) [Fin
   have hnum : deg W + c * (Module.finrank K W : ℝ) - (deg U + c * (Module.finrank K U : ℝ)) =
       (deg W - deg U) + c * ((Module.finrank K W : ℝ) - (Module.finrank K U : ℝ)) := by ring
   rw [hnum, add_div, mul_div_cancel_right₀ c (finrank_sub_pos_of_lt_aux hUW).ne']
+
 /-- `quotientArakelovDegree` commutes with `rankShiftDegree` on every quotient space `E ⧸ A`. -/
 @[simp, grind =] theorem rankShiftDegree_quotientArakelovDegree (deg : Submodule K E → ℝ)
     [FiniteDimensional K E] (c : ℝ) (A : Submodule K E) :
@@ -160,6 +176,7 @@ theorem rankShiftDegree_quotientArakelovSlope (deg : Submodule K E → ℝ) [Fin
     eq_sub_of_add_eq (by exact_mod_cast hrk_nat)
   simp only [quotientArakelovDegree_def, rankShiftDegree_def, hrk]
   ring
+
 /-- On `W ≠ ⊥`, `rankShiftDegree deg c` shifts `maximalArakelovSlope` by `+ c`. -/
 theorem rankShiftDegree_maximalArakelovSlope {deg : Submodule K E → ℝ} [FiniteDimensional K E]
     [IsArakelovDegree deg] (c : ℝ) {W : Submodule K E} (hW : W ≠ ⊥) :
@@ -173,12 +190,14 @@ theorem rankShiftDegree_maximalArakelovSlope {deg : Submodule K E → ℝ} [Fini
   have hrev := hle_gen (rankShiftDegree deg c) (-c)
   rw [rankShiftDegree_neg_cancel] at hrev
   linarith
+
 /-- Twisting `deg` by `-maximalArakelovSlope deg W` normalizes `maximalArakelovSlope` on `W ≠ ⊥`
 to `0`. -/
 @[simp, grind =] theorem rankShiftDegree_normalize_maximalArakelovSlope {deg : Submodule K E → ℝ}
     [FiniteDimensional K E] [IsArakelovDegree deg] {W : Submodule K E} (hW : W ≠ ⊥) :
     maximalArakelovSlope (rankShiftDegree deg (-maximalArakelovSlope deg W)) W = 0 := by
   rw [rankShiftDegree_maximalArakelovSlope (-maximalArakelovSlope deg W) hW, add_neg_cancel]
+
 /-- Slope-semistability is invariant under `rankShiftDegree`. -/
 theorem rankShiftDegree_isSlopeSemistable_iff {deg : Submodule K E → ℝ} [FiniteDimensional K E]
     (c : ℝ) {W : Submodule K E} :
@@ -188,6 +207,7 @@ theorem rankShiftDegree_isSlopeSemistable_iff {deg : Submodule K E → ℝ} [Fin
     imp_congr_right fun _ ↦ ?_
   rw [rankShiftDegree_arakelovSlope deg c hU, rankShiftDegree_arakelovSlope deg c hW,
     add_le_add_iff_right]
+
 /-- Slope-stability is invariant under `rankShiftDegree`. -/
 theorem rankShiftDegree_isSlopeStable_iff {deg : Submodule K E → ℝ} [FiniteDimensional K E]
     (c : ℝ) {W : Submodule K E} :
@@ -197,6 +217,7 @@ theorem rankShiftDegree_isSlopeStable_iff {deg : Submodule K E → ℝ} [FiniteD
     imp_congr_right fun _ ↦ ?_
   rw [rankShiftDegree_arakelovSlope deg c hU, rankShiftDegree_arakelovSlope deg c hW,
     add_lt_add_iff_right]
+
 /-- The maximal destabilizing subspace of `W ≠ ⊥` is invariant under `rankShiftDegree`. -/
 @[simp, grind =] theorem rankShiftDegree_maximalDestabilizing {deg : Submodule K E → ℝ}
     [FiniteDimensional K E] [IsArakelovDegree deg] (c : ℝ) {W : Submodule K E} (hW : W ≠ ⊥) :
@@ -208,6 +229,7 @@ theorem rankShiftDegree_isSlopeStable_iff {deg : Submodule K E → ℝ} [FiniteD
   · rw [rankShiftDegree_arakelovSlope deg c hU,
       rankShiftDegree_maximalArakelovSlope c hW] at hslope
     exact le_maximalDestabilizing_of_arakelovSlope_eq hW hU hUW (add_right_cancel hslope)
+
 private noncomputable def hnRankShiftAux {deg : Submodule K E → ℝ} [FiniteDimensional K E]
     (c : ℝ) (F : HarderNarasimhanFiltration deg) :
     HarderNarasimhanFiltration (rankShiftDegree deg c) where
@@ -225,6 +247,7 @@ private noncomputable def hnRankShiftAux {deg : Submodule K E → ℝ} [FiniteDi
       rankShiftDegree_quotientArakelovSlope deg c (F.strictMono i.castSucc_lt_succ),
       add_lt_add_iff_right]
     exact F.strictAnti_slope hij
+
 /-- The Harder–Narasimhan filtration length is invariant under `rankShiftDegree`. -/
 @[simp, grind =] theorem rankShiftDegree_harderNarasimhanFiltration_length {deg : Submodule K E → ℝ}
     [FiniteDimensional K E] [IsArakelovDegree deg] (c : ℝ) :
@@ -233,6 +256,7 @@ private noncomputable def hnRankShiftAux {deg : Submodule K E → ℝ} [FiniteDi
   congrArg HarderNarasimhanFiltration.length (harderNarasimhanFiltration_unique
     (harderNarasimhanFiltration (rankShiftDegree deg c))
     (hnRankShiftAux c (harderNarasimhanFiltration deg)))
+
 /-- Every filtration step of `harderNarasimhanFiltration` is invariant under `rankShiftDegree`. -/
 theorem rankShiftDegree_harderNarasimhanFiltration_step {deg : Submodule K E → ℝ}
     [FiniteDimensional K E] [IsArakelovDegree deg] (c : ℝ)
@@ -248,6 +272,7 @@ theorem rankShiftDegree_harderNarasimhanFiltration_step {deg : Submodule K E →
     rfl
   exact haux _ (harderNarasimhanFiltration_unique _ _)
     (rankShiftDegree_harderNarasimhanFiltration_length c)
+
 /-- Each successive Harder–Narasimhan quotient slope shifts by `+ c` under `rankShiftDegree`. -/
 theorem rankShiftDegree_harderNarasimhanFiltration_slope {deg : Submodule K E → ℝ}
     [FiniteDimensional K E] [IsArakelovDegree deg] (c : ℝ)
@@ -273,65 +298,80 @@ variable {K V T ι : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
 /-- **Ambient evaluation-map pullback filtration**: `Submodule.comap φ (F i)`. -/
 def bostPullbackFiltration (φ : V →ₗ[K] T) (F : ι → Submodule K T) (i : ι) : Submodule K V :=
   Submodule.comap φ (F i)
+
 /-- Definitional unfolding of `Submodule.bostPullbackFiltration`. -/
 theorem bostPullbackFiltration_def (φ : V →ₗ[K] T) (F : ι → Submodule K T) (i : ι) :
     bostPullbackFiltration φ F i = Submodule.comap φ (F i) := by rfl
+
 /-- Membership characterization for `Submodule.bostPullbackFiltration`. -/
 @[simp, grind =] theorem bostPullbackFiltration_mem_iff (φ : V →ₗ[K] T) (F : ι → Submodule K T)
     (i : ι) (v : V) : v ∈ bostPullbackFiltration φ F i ↔ φ v ∈ F i := Iff.rfl
+
 /-- Pulling back `⊤` at step `i` gives `⊤`. -/
 @[simp, grind =] theorem bostPullbackFiltration_of_eq_top (φ : V →ₗ[K] T) {F : ι → Submodule K T}
     {i : ι} (hi : F i = ⊤) : bostPullbackFiltration φ F i = ⊤ := by
   rw [bostPullbackFiltration_def, hi, Submodule.comap_top]
+
 /-- Pulling back `⊥` at step `i` gives `LinearMap.ker φ`. -/
 theorem bostPullbackFiltration_of_eq_bot (φ : V →ₗ[K] T) {F : ι → Submodule K T} {i : ι}
     (hi : F i = ⊥) : bostPullbackFiltration φ F i = LinearMap.ker φ := by
   rw [bostPullbackFiltration_def, hi, Submodule.comap_bot]
+
 /-- When `φ` is injective, pulling back `⊥` at step `i` gives `⊥`. -/
 theorem bostPullbackFiltration_eq_bot_of_injective {φ : V →ₗ[K] T} (hφ : Function.Injective φ)
     {F : ι → Submodule K T} {i : ι} (hi : F i = ⊥) : bostPullbackFiltration φ F i = ⊥ := by
   rw [bostPullbackFiltration_of_eq_bot φ hi, LinearMap.ker_eq_bot.mpr hφ]
+
 /-- Along `LinearMap.id`, `bostPullbackFiltration` acts as the identity on filtration families. -/
 @[simp, grind =] theorem bostPullbackFiltration_id (F : ι → Submodule K V) :
     bostPullbackFiltration (LinearMap.id : V →ₗ[K] V) F = F := by
   ext i x
   simp [bostPullbackFiltration]
+
 /-- `bostPullbackFiltration φ` preserves `Antitone` descending filtrations. -/
 theorem bostPullbackFiltration_antitone [Preorder ι] (φ : V →ₗ[K] T) {F : ι → Submodule K T}
     (hF : Antitone F) : Antitone (bostPullbackFiltration φ F) :=
   fun _ _ hij ↦ Submodule.comap_mono (hF hij)
+
 /-- **Restricted evaluation-map pullback filtration** on `W ≤ V`: `W ⊓ Submodule.comap φ (F i)`. -/
 def bostSubspacePullbackFiltration (W : Submodule K V) (φ : V →ₗ[K] T) (F : ι → Submodule K T)
     (i : ι) : Submodule K V := W ⊓ Submodule.comap φ (F i)
+
 /-- Definitional unfolding of `Submodule.bostSubspacePullbackFiltration`. -/
 theorem bostSubspacePullbackFiltration_def (W : Submodule K V) (φ : V →ₗ[K] T)
     (F : ι → Submodule K T) (i : ι) :
     bostSubspacePullbackFiltration W φ F i = W ⊓ Submodule.comap φ (F i) := by rfl
+
 /-- Membership characterization for `Submodule.bostSubspacePullbackFiltration`. -/
 @[simp, grind =] theorem bostSubspacePullbackFiltration_mem_iff (W : Submodule K V) (φ : V →ₗ[K] T)
     (F : ι → Submodule K T) (i : ι) (v : V) :
     v ∈ bostSubspacePullbackFiltration W φ F i ↔ v ∈ W ∧ φ v ∈ F i := Iff.rfl
+
 /-- Restricting to `W = ⊤` recovers `bostPullbackFiltration φ F`. -/
 @[simp, grind =] theorem bostSubspacePullbackFiltration_top_left (φ : V →ₗ[K] T)
     (F : ι → Submodule K T) :
     bostSubspacePullbackFiltration ⊤ φ F = bostPullbackFiltration φ F := by
   ext i v
   simp [bostSubspacePullbackFiltration, bostPullbackFiltration]
+
 /-- At any index `i` with `F i = ⊤`, the restricted pullback filtration equals `W`. -/
 @[simp, grind =] theorem bostSubspacePullbackFiltration_of_eq_top (W : Submodule K V)
     (φ : V →ₗ[K] T) {F : ι → Submodule K T} {i : ι} (hi : F i = ⊤) :
     bostSubspacePullbackFiltration W φ F i = W := by
   rw [bostSubspacePullbackFiltration_def, hi, Submodule.comap_top, inf_top_eq]
+
 /-- At any index `i` with `F i = ⊥` and `W ⊓ LinearMap.ker φ = ⊥`, the pullback vanishes. -/
 theorem bostSubspacePullbackFiltration_eq_bot_of_inf_ker_eq_bot {W : Submodule K V}
     {φ : V →ₗ[K] T} (hker : W ⊓ LinearMap.ker φ = ⊥) {F : ι → Submodule K T} {i : ι}
     (hi : F i = ⊥) : bostSubspacePullbackFiltration W φ F i = ⊥ := by
   rw [bostSubspacePullbackFiltration_def, hi, Submodule.comap_bot, hker]
+
 /-- `bostSubspacePullbackFiltration W φ` preserves `Antitone` descending filtrations. -/
 theorem bostSubspacePullbackFiltration_antitone [Preorder ι] (W : Submodule K V) (φ : V →ₗ[K] T)
     {F : ι → Submodule K T} (hF : Antitone F) :
     Antitone (bostSubspacePullbackFiltration W φ F) :=
   fun _ _ hij ↦ inf_le_inf_left W (Submodule.comap_mono (hF hij))
+
 /-- **Pointwise degree bound**: for `U ≤ W`, `deg U ≤ finrank K U * maximalArakelovSlope deg W`. -/
 theorem bostDeg_le_finrank_mul_maximalArakelovSlope {deg : Submodule K V → ℝ}
     [FiniteDimensional K V] [IsArakelovDegree deg] {U W : Submodule K V} (hUW : U ≤ W) :
@@ -341,6 +381,7 @@ theorem bostDeg_le_finrank_mul_maximalArakelovSlope {deg : Submodule K V → ℝ
   · rw [← finrank_mul_arakelovSlope_eq_aux deg hU]
     exact mul_le_mul_of_nonneg_left (arakelovSlope_le_maximalArakelovSlope hU hUW)
       (Nat.cast_nonneg _)
+
 /-- Equality in `bostDeg_le_finrank_mul_maximalArakelovSlope` holds iff `U = ⊥` or
 `arakelovSlope deg U = maximalArakelovSlope deg W`. -/
 theorem bostDeg_eq_finrank_mul_maximalArakelovSlope_iff {deg : Submodule K V → ℝ}
@@ -352,6 +393,7 @@ theorem bostDeg_eq_finrank_mul_maximalArakelovSlope_iff {deg : Submodule K V →
   · simp only [hU, false_or]
     rw [← finrank_mul_arakelovSlope_eq_aux deg hU]
     exact mul_right_inj' (finrank_pos_of_ne_bot_aux hU).ne'
+
 /-- **Bost's pointwise filtration degree inequality**: along any descending filtration
 `W = E 0 ≥ E 1 ≥ ⋯ ≥ E m`, every step `E i` satisfies `deg (E i) ≤ finrank K (E i) * μ_max(W)`. -/
 theorem arakelovDegree_le_bostFiltration {deg : Submodule K V → ℝ} [FiniteDimensional K V]
@@ -359,6 +401,7 @@ theorem arakelovDegree_le_bostFiltration {deg : Submodule K V → ℝ} [FiniteDi
     (hanti : Antitone E) (h0 : E 0 = W) (i : Fin (m + 1)) :
     deg (E i) ≤ (Module.finrank K (E i) : ℝ) * maximalArakelovSlope deg W :=
   bostDeg_le_finrank_mul_maximalArakelovSlope (h0 ▸ hanti (Fin.zero_le i))
+
 /-- Any step `E i` of a descending filtration of `W ≠ ⊥` attaining equality in
 `arakelovDegree_le_bostFiltration` is contained in `maximalDestabilizing deg hW`. -/
 theorem bostFiltration_le_maximalDestabilizing_of_deg_eq {deg : Submodule K V → ℝ}
@@ -372,6 +415,7 @@ theorem bostFiltration_le_maximalDestabilizing_of_deg_eq {deg : Submodule K V �
     exact bot_le
   · exact le_maximalDestabilizing_of_arakelovSlope_eq hW hEi_ne hEi_le
       (((bostDeg_eq_finrank_mul_maximalArakelovSlope_iff hEi_le).mp heq).resolve_left hEi_ne)
+
 /-- **Evaluation rank-drop bound in `ℕ`**: for nested target subspaces `F₂ ≤ F₁ ≤ T`, the rank drop
 between `W ⊓ φ⁻¹(F₁)` and `W ⊓ φ⁻¹(F₂)` is at most `finrank K F₁ - finrank K F₂`. -/
 theorem bostSubspacePullbackFiltration_finrank_sub_le [FiniteDimensional K V]
@@ -397,6 +441,7 @@ theorem bostSubspacePullbackFiltration_finrank_sub_le [FiniteDimensional K V]
   have hrmono := Submodule.finrank_mono hrng_le
   have hF_add := finrank_map_mkQ_add_finrank_aux hF
   omega
+
 /-- **Evaluation rank-drop bound in `ℝ`** for `bostSubspacePullbackFiltration`. -/
 theorem bostSubspacePullbackFiltration_finrank_cast_sub_le [FiniteDimensional K V]
     [FiniteDimensional K T] [Preorder ι] (W : Submodule K V) (φ : V →ₗ[K] T)
@@ -407,6 +452,7 @@ theorem bostSubspacePullbackFiltration_finrank_cast_sub_le [FiniteDimensional K 
   rw [← Nat.cast_sub (Submodule.finrank_mono (bostSubspacePullbackFiltration_antitone W φ hF hij)),
     ← Nat.cast_sub (Submodule.finrank_mono (hF hij))]
   exact_mod_cast bostSubspacePullbackFiltration_finrank_sub_le W φ (hF hij)
+
 /-- **Evaluation rank-drop bound in `ℕ`** for `bostPullbackFiltration`. -/
 theorem bostPullbackFiltration_finrank_sub_le [FiniteDimensional K V] [FiniteDimensional K T]
     [Preorder ι] (φ : V →ₗ[K] T) {F : ι → Submodule K T} (hF : Antitone F) {i j : ι}
@@ -416,6 +462,7 @@ theorem bostPullbackFiltration_finrank_sub_le [FiniteDimensional K V] [FiniteDim
       Module.finrank K (F i) - Module.finrank K (F j) := by
   have h := bostSubspacePullbackFiltration_finrank_sub_le (⊤ : Submodule K V) φ (hF hij)
   rwa [top_inf_eq, top_inf_eq, ← bostPullbackFiltration_def, ← bostPullbackFiltration_def] at h
+
 /-- **Evaluation rank-drop bound in `ℝ`** for `bostPullbackFiltration`. -/
 theorem bostPullbackFiltration_finrank_cast_sub_le [FiniteDimensional K V]
     [FiniteDimensional K T] [Preorder ι] (φ : V →ₗ[K] T) {F : ι → Submodule K T}
@@ -436,6 +483,7 @@ private lemma sum_fin_succ_sub_castSucc_aux : ∀ m (g : Fin (m + 1) → ℝ),
     simp_rw [Fin.succ_castSucc]
     rw [sum_fin_succ_sub_castSucc_aux m (fun j ↦ g j.castSucc)]
     simp [Fin.succ_last, Fin.castSucc_zero]
+
 /-- **Abel summation by parts (initial-term form)**: when `b (Fin.last m) = 0`,
 `γ 0 * b 0 + ∑ j, (γ j.succ - γ j.castSucc) * b j.succ` equals
 `∑ j, γ j.castSucc * (b j.castSucc - b j.succ)`. -/
@@ -450,6 +498,7 @@ theorem bostAbelSum_init_eq {m : ℕ} (γ b : Fin (m + 1) → ℝ) (hb : b (Fin.
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hb, mul_zero, zero_sub] at htel
   linarith
+
 /-- **Abel summation by parts (zero-initial-weight form)**: when `γ 0 = 0` and `b (Fin.last m) = 0`,
 `∑ j, (γ j.succ - γ j.castSucc) * b j.castSucc = ∑ j, γ j.succ * (b j.castSucc - b j.succ)`. -/
 theorem bostAbelSum_zero_init_eq {m : ℕ} (γ b : Fin (m + 1) → ℝ) (hγ0 : γ 0 = 0)
@@ -464,6 +513,7 @@ theorem bostAbelSum_zero_init_eq {m : ℕ} (γ b : Fin (m + 1) → ℝ) (hγ0 : 
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hb, hγ0, mul_zero, zero_mul, sub_zero] at htel
   linarith
+
 /-- **Dual Abel summation by parts (antitone-weight ascending form)**: for `a 0 = 0` and
 `w (Fin.last m) = 0`,
 `∑ j, (w j.castSucc - w j.succ) * a j.succ = ∑ j, w j.castSucc * (a j.succ - a j.castSucc)`. -/
@@ -487,6 +537,7 @@ noncomputable def bostFiltrationBound (deg : Submodule K V → ℝ) (W : Submodu
   (∑ j : Fin m, γ j.castSucc *
     ((Module.finrank K (E j.castSucc) : ℝ) - (Module.finrank K (E j.succ) : ℝ))) *
     maximalArakelovSlope deg W
+
 /-- Definitional unfolding of `Submodule.bostFiltrationBound`. -/
 theorem bostFiltrationBound_def (deg : Submodule K V → ℝ) (W : Submodule K V) {m : ℕ}
     (E : Fin (m + 1) → Submodule K V) (γ : Fin (m + 1) → ℝ) :
@@ -494,10 +545,12 @@ theorem bostFiltrationBound_def (deg : Submodule K V → ℝ) (W : Submodule K V
       (∑ j : Fin m, γ j.castSucc *
         ((Module.finrank K (E j.castSucc) : ℝ) - (Module.finrank K (E j.succ) : ℝ))) *
         maximalArakelovSlope deg W := by rfl
+
 /-- For the identically zero weight profile, `bostFiltrationBound` vanishes. -/
 @[simp, grind =] theorem bostFiltrationBound_zero_weights (deg : Submodule K V → ℝ)
     (W : Submodule K V) {m : ℕ} (E : Fin (m + 1) → Submodule K V) :
     bostFiltrationBound deg W E 0 = 0 := by simp [bostFiltrationBound]
+
 private lemma bostFiltrationBound_expand_aux (deg : Submodule K V → ℝ) (W : Submodule K V)
     {m : ℕ} {E : Fin (m + 1) → Submodule K V} (h0 : E 0 = W) (hlast : E (Fin.last m) = ⊥)
     (γ : Fin (m + 1) → ℝ) :
@@ -510,6 +563,7 @@ private lemma bostFiltrationBound_expand_aux (deg : Submodule K V → ℝ) (W : 
   have habel := bostAbelSum_init_eq γ (fun k ↦ (Module.finrank K (E k) : ℝ)) hrk_last
   rw [bostFiltrationBound_def, ← habel, h0, add_mul, mul_assoc, Finset.sum_mul]
   exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 /-- **Twist equivariance of Bost's weighted sum**: replacing `deg` by `rankShiftDegree deg c`
 shifts the weighted filtration degree sum by `c * ∑ γ_j Δ_j`. -/
 theorem bostWeightedSum_rankShiftDegree_eq (deg : Submodule K V → ℝ) (c : ℝ)
@@ -537,6 +591,7 @@ variable [FiniteDimensional K V]
 local instance instIsArakelovDegreeRankShiftBost {deg : Submodule K V → ℝ}
     [IsArakelovDegree deg] (c : ℝ) : IsArakelovDegree (rankShiftDegree deg c) :=
   isArakelovDegree_rankShiftDegree c
+
 /-- Under `rankShiftDegree deg c` on `W ≠ ⊥`, `bostFiltrationBound` shifts by `c * ∑ γ_j Δ_j`. -/
 theorem bostFiltrationBound_rankShiftDegree {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
     (c : ℝ) {W : Submodule K V} (hW : W ≠ ⊥) {m : ℕ} (E : Fin (m + 1) → Submodule K V)
@@ -547,6 +602,7 @@ theorem bostFiltrationBound_rankShiftDegree {deg : Submodule K V → ℝ} [IsAra
           ((Module.finrank K (E j.castSucc) : ℝ) - (Module.finrank K (E j.succ) : ℝ)) := by
   rw [bostFiltrationBound_def, bostFiltrationBound_def, rankShiftDegree_maximalArakelovSlope c hW]
   ring
+
 /-- **Bost's Fundamental Weighted Evaluation-Filtration Slope Inequality**
 (Bost 1996, Proposition 4.3): for any descending filtration `W = E 0 ≥ ⋯ ≥ E m = ⊥` and any
 nondecreasing weight sequence `0 ≤ γ 0 ≤ ⋯ ≤ γ m`,
@@ -565,6 +621,7 @@ theorem bostWeightedSum_le {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
   exact Finset.sum_le_sum fun j _ ↦
     mul_le_mul_of_nonneg_left (arakelovDegree_le_bostFiltration hanti h0 j.succ)
       (sub_nonneg.mpr (hγ j.castSucc_le_succ))
+
 /-- Packaged form of `bostWeightedSum_le` in terms of `Submodule.bostFiltrationBound`. -/
 theorem bostWeightedSum_le_bostFiltrationBound {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
     {W : Submodule K V} {m : ℕ} {E : Fin (m + 1) → Submodule K V}
@@ -572,6 +629,7 @@ theorem bostWeightedSum_le_bostFiltrationBound {deg : Submodule K V → ℝ} [Is
     {γ : Fin (m + 1) → ℝ} (hγ0 : 0 ≤ γ 0) (hγ : Monotone γ) :
     γ 0 * deg W + ∑ j : Fin m, (γ j.succ - γ j.castSucc) * deg (E j.succ) ≤
       bostFiltrationBound deg W E γ := bostWeightedSum_le hanti h0 hlast hγ0 hγ
+
 /-- **Bost's Weighted Filtration Bound (zero-initial-weight form)**: for `γ 0 = 0` and `Monotone γ`,
 `∑ j, (γ j.succ - γ j.castSucc) * deg (E j.castSucc)` is bounded above by
 `(∑ j, γ j.succ * (finrank (E j.castSucc) - finrank (E j.succ))) * maximalArakelovSlope deg W`. -/
@@ -596,6 +654,7 @@ theorem bostWeightedSum_zero_init_le {deg : Submodule K V → ℝ} [IsArakelovDe
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rwa [hrhs_eq, habel] at hsum
+
 /-- **Dual Ascending-Filtration Antitone-Weight Slope Inequality**: for any ascending filtration
 `⊥ = A 0 ≤ ⋯ ≤ A m = W` and nonincreasing weights `w 0 ≥ ⋯ ≥ w m = 0`,
 `∑ j, (w j.castSucc - w j.succ) * deg (A j.succ)` is bounded above by the `w`-weighted rank-drop
@@ -623,6 +682,7 @@ theorem bostWeightedSum_ascending_antitone_le {deg : Submodule K V → ℝ} [IsA
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rwa [hrhs_eq, habel] at hsum
+
 /-- **Linear jet-multiplicity specialization (tail sum)**: setting `γ k = (k : ℝ)` bounds
 `∑ j : Fin m, deg (E j.succ)` by `(∑ j, j * Δ_j) * maximalArakelovSlope deg W`. -/
 theorem bostWeightedSum_linear_tail_le {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
@@ -636,6 +696,7 @@ theorem bostWeightedSum_linear_tail_le {deg : Submodule K V → ℝ} [IsArakelov
     (by simp) (fun _ _ hab ↦ Nat.cast_le.mpr hab)
   have hdiff (j : Fin m) : ((j.succ.1 : ℝ) - (j.castSucc.1 : ℝ)) = 1 := by simp
   simpa [hdiff] using hbost
+
 /-- **Linear step-weight specialization (initial sum)**: setting `γ k = (k : ℝ)` in
 `bostWeightedSum_zero_init_le` bounds `∑ j : Fin m, deg (E j.castSucc)` by
 `(∑ j, (j + 1) * Δ_j) * maximalArakelovSlope deg W`. -/
@@ -650,6 +711,7 @@ theorem bostWeightedSum_linear_init_le {deg : Submodule K V → ℝ} [IsArakelov
     (by simp) (fun _ _ hab ↦ Nat.cast_le.mpr hab)
   have hdiff (j : Fin m) : ((j.succ.1 : ℝ) - (j.castSucc.1 : ℝ)) = 1 := by simp
   simpa [hdiff] using hbost
+
 /-- **Bost's Evaluation-Pullback Jet Slope Inequality** (Bost 1996, Proposition 4.3 with
 `μ_max⁺ = max (maximalArakelovSlope deg W) 0`): for `φ : V →ₗ[K] T` with `W ⊓ ker φ = ⊥` and a
 descending jet filtration `⊤ = F 0 ≥ ⋯ ≥ F m = ⊥`, `E i = W ⊓ φ⁻¹(F i)` satisfies Bost's bound. -/
@@ -681,6 +743,7 @@ theorem bostSubspacePullbackFiltration_weighted_le_max_zero {T : Type*} [AddComm
       (hγ0.trans (hγ (Fin.zero_le j.castSucc)))
   exact hbost.trans ((mul_le_mul_of_nonneg_left (le_max_left _ _) hΔ_nonneg).trans
     (mul_le_mul_of_nonneg_right hΔ_le (le_max_right _ _)))
+
 /-- Ambient `W = ⊤` evaluation-pullback jet slope bound for injective `φ : V →ₗ[K] T`. -/
 theorem bostPullbackFiltration_weighted_le_max_zero {T : Type*} [AddCommGroup T] [Module K T]
     [FiniteDimensional K T] {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
@@ -698,6 +761,7 @@ theorem bostPullbackFiltration_weighted_le_max_zero {T : Type*} [AddCommGroup T]
     (deg := deg) hker hF hF0 hFlast hγ0 hγ
   dsimp only at h ⊢
   rwa [bostSubspacePullbackFiltration_top_left] at h
+
 /-- **Sharpness and exact equality characterization**: when `0 < γ 0` and `StrictMono γ`, equality
 holds in Bost's weighted filtration bound iff every nonzero step `E i` attains `μ_max(W)`. -/
 theorem bostWeightedSum_eq_iff {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
@@ -736,6 +800,7 @@ theorem bostWeightedSum_eq_iff {deg : Submodule K V → ℝ} [IsArakelovDegree d
     have hdW : deg W = (Module.finrank K W : ℝ) * μ := h0 ▸ hd_all 0
     rw [hdW]
     exact congrArg _ (Finset.sum_congr rfl fun j _ ↦ by rw [hd_all j.succ])
+
 /-- Equality in `bostWeightedSum_le` for `W ≠ ⊥` with `0 < γ 0` and `Monotone γ` forces `W` to be
 slope-semistable (`IsSlopeSemistable deg W`). -/
 theorem bostWeightedSum_isSlopeSemistable_of_eq {deg : Submodule K V → ℝ} [IsArakelovDegree deg]
@@ -764,17 +829,22 @@ section BostRatFinTwoWitnesses
 local instance instIsArakelovDegreeRankShiftRatTwo {deg : Submodule ℚ (Fin 2 → ℚ) → ℝ}
     [IsArakelovDegree deg] (c : ℝ) : IsArakelovDegree (rankShiftDegree deg c) :=
   isArakelovDegree_rankShiftDegree c
+
 private lemma pair_ne_zero_bost {a b : ℚ} (h : a ≠ 0 ∨ b ≠ 0) : ![a, b] ≠ 0 := fun hz ↦
   h.elim (fun ha ↦ ha (by simpa using congrFun hz 0)) (fun hb ↦ hb (by simpa using congrFun hz 1))
+
 private lemma span_e0_ne_bot_bost : (ℚ ∙ ![(1 : ℚ), 0] : Submodule ℚ (Fin 2 → ℚ)) ≠ ⊥ := fun h ↦
   pair_ne_zero_bost (Or.inl one_ne_zero)
     ((Submodule.mem_bot ℚ).mp (h ▸ Submodule.mem_span_singleton_self _))
+
 private lemma finrank_span_pair_bost {a b : ℚ} (h : a ≠ 0 ∨ b ≠ 0) :
     Module.finrank ℚ (ℚ ∙ ![a, b] : Submodule ℚ (Fin 2 → ℚ)) = 1 :=
   finrank_span_singleton (pair_ne_zero_bost h)
+
 private lemma finrank_top_rat_two_bost :
     Module.finrank ℚ (⊤ : Submodule ℚ (Fin 2 → ℚ)) = 2 := by
   rw [finrank_top, Module.finrank_fin_fun]
+
 private lemma flag3_weighted_sum_bost (d : Submodule ℚ (Fin 2 → ℚ) → ℝ)
     (M : Submodule ℚ (Fin 2 → ℚ)) (a b c : ℝ) :
     (![a, b, c] : Fin 3 → ℝ) 0 * d ⊤ +
@@ -784,6 +854,7 @@ private lemma flag3_weighted_sum_bost (d : Submodule ℚ (Fin 2 → ℚ) → ℝ
   rw [Fin.sum_univ_two]
   change a * d ⊤ + ((b - a) * d M + (c - b) * d ⊥) = a * d ⊤ + (b - a) * d M + (c - b) * d ⊥
   ring
+
 private lemma flag3_bostFiltrationBound_bost (d : Submodule ℚ (Fin 2 → ℚ) → ℝ)
     {M : Submodule ℚ (Fin 2 → ℚ)} (hM : Module.finrank ℚ M = 1) (a b c : ℝ) :
     bostFiltrationBound d ⊤ ![⊤, M, ⊥] ![a, b, c] = (a + b) * maximalArakelovSlope d ⊤ := by
@@ -793,12 +864,14 @@ private lemma flag3_bostFiltrationBound_bost (d : Submodule ℚ (Fin 2 → ℚ) 
       maximalArakelovSlope d ⊤ = (a + b) * maximalArakelovSlope d ⊤
   rw [finrank_top_rat_two_bost, hM, finrank_bot]
   norm_num
+
 private lemma adelicTwistDegree_refl_span_eq_bost (v : Fin 2 → ℚ) :
     adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ)) (ℚ ∙ v) =
       -TauCeti.arakelovLogHeight v := by
   rw [adelicTwistDegree_def, show (ℚ ∙ v).map
       (LinearEquiv.refl ℚ (Fin 2 → ℚ)).toLinearMap = (ℚ ∙ v) from Submodule.map_id _,
     relativeSubspaceArakelovLogHeight_span_singleton]
+
 private lemma adelicTwistDegree_refl_span_e0_bost :
     adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ)) (ℚ ∙ ![(1 : ℚ), 0]) = 0 := by
   have heq : ![(1 : ℚ), 0] =
@@ -809,12 +882,14 @@ private lemma adelicTwistDegree_refl_span_e0_bost :
     rw [← TauCeti.arakelovMulHeightAff_def, TauCeti.arakelovMulHeightAff_zero]
   rw [adelicTwistDegree_refl_span_eq_bost, heq, TauCeti.arakelovLogHeight_comp_equiv,
     TauCeti.arakelovLogHeight_eq_log_arakelovMulHeight, hmul, Real.log_one, neg_zero]
+
 private lemma adelicTwistDegree_refl_span_e1_bost :
     adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ)) (ℚ ∙ ![(0 : ℚ), 1]) = 0 := by
   have hswap : ![(0 : ℚ), 1] = ![(1 : ℚ), 0] ∘ Equiv.swap (0 : Fin 2) 1 :=
     funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
   rw [adelicTwistDegree_refl_span_eq_bost, hswap, TauCeti.arakelovLogHeight_comp_equiv,
     ← adelicTwistDegree_refl_span_eq_bost, adelicTwistDegree_refl_span_e0_bost]
+
 private lemma adelicTwistDegree_refl_span_diag_bost :
     adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ)) (ℚ ∙ ![(1 : ℚ), 1]) =
       -(Real.log 2 / 2) := by
@@ -833,13 +908,16 @@ private lemma adelicTwistDegree_refl_span_diag_bost :
       Module.finrank_self, pow_one, hh2_val]
   rw [adelicTwistDegree_refl_span_eq_bost, TauCeti.arakelovLogHeight_eq_log_arakelovMulHeight,
     hmul, Real.log_sqrt zero_le_two]
+
 private lemma maximalArakelovSlope_adelicTwist_refl_top_bost :
     maximalArakelovSlope (adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ))) ⊤ = 0 := by
   rw [(isSlopeSemistable_iff_maximalArakelovSlope_eq top_ne_bot).mp
     isSlopeSemistable_adelicTwistDegree_refl_rat_fin_two, arakelovSlope_adelicTwistDegree_top]
+
 private lemma antitone_flag_three_bost (M : Submodule ℚ (Fin 2 → ℚ)) :
     Antitone (![⊤, M, ⊥] : Fin 3 → Submodule ℚ (Fin 2 → ℚ)) :=
   Fin.antitone_iff_succ_le.mpr (Fin.forall_fin_two.mpr ⟨le_top, bot_le⟩)
+
 /-- **Concrete nonzero exact equality witness over `ℚ²`**: on the rank-shifted adelic degree
 functional `d = rankShiftDegree (adelicTwistDegree (.refl ℚ (Fin 2 → ℚ))) 3` along
 `E = bostPullbackFiltration LinearMap.id ![⊤, ℚ ∙ ![1, 0], ⊥]` with `γ = ![1, 2, 5]`, every nonzero
@@ -881,6 +959,7 @@ theorem bostRatFinTwo_rankShiftDegree_adelicTwist_eq :
   · rw [bostPullbackFiltration_id,
       flag3_bostFiltrationBound_bost _ (finrank_span_pair_bost (Or.inl one_ne_zero)) 1 2 5, hmax]
     norm_num
+
 /-- **Untwisted adelic equality witness over `ℚ²`** via `bostSubspacePullbackFiltration`. -/
 theorem bostRatFinTwo_adelicTwist_eq :
     let d₀ := adelicTwistDegree (LinearEquiv.refl ℚ (Fin 2 → ℚ))
@@ -896,6 +975,7 @@ theorem bostRatFinTwo_adelicTwist_eq :
     adelicTwistDegree_top, adelicTwistDegree_refl_span_e0_bost, adelicTwistDegree_bot,
     maximalArakelovSlope_adelicTwist_refl_top_bost]
   norm_num
+
 /-- **Strict inequality witness on `subspaceBoostDegree` over `ℚ²`**: boosting along `L₀` with
 weight `1` leaves `L₁ = ℚ ∙ ![0, 1]` non-destabilizing, and along `![⊤, L₁, ⊥]` with
 `γ = ![1, 2, 3]` Bost's weighted sum equals `1 < 3 = bostFiltrationBound`. -/
@@ -951,6 +1031,7 @@ theorem bostRatFinTwo_subspaceBoost_nondestabilizing_lt :
     flag3_bostFiltrationBound_bost d (finrank_span_pair_bost (a := 0) (Or.inr one_ne_zero)) 1 2 3,
     hd_top, hd_L1, show d ⊥ = 0 from subspaceBoostDegree_bot L₀ 1, hmax_slope]
   exact ⟨hnot_le, by norm_num, by norm_num, by norm_num⟩
+
 /-- **Strict inequality witness on a slope-semistable adelic bundle over `ℚ²`**: along the diagonal
 flag `![⊤, ℚ ∙ ![1, 1], ⊥]` with `γ = ![1, 2, 3]`, Bost's sum equals `-(Real.log 2 / 2) < 0`. -/
 theorem bostRatFinTwo_adelicTwist_diagonal_lt :
@@ -968,6 +1049,7 @@ theorem bostRatFinTwo_adelicTwist_diagonal_lt :
     maximalArakelovSlope_adelicTwist_refl_top_bost, mul_zero]
   have hlog_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
   exact ⟨by ring, by ring, by linarith⟩
+
 /-- **Counterexample over `ℚ²` when weight monotonicity is dropped**: on `adelicTwistDegree` along
 `E = ![⊤, ℚ ∙ ![1, 1], ⊥]` with nonnegative non-monotone weights `γ = ![1, 0, 0]`, Bost's bound
 fails (`0 < Real.log 2 / 2`). -/

@@ -51,6 +51,7 @@ variable {Ω : Type*}
 /-- The **SPRT stopping time** `inf {n ∈ ℕ | L n ω ∉ (A, B)}` in `WithTop ℕ`. -/
 noncomputable def sprtStoppingTime (L : ℕ → Ω → ℝ) (A B : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | L n ω ∉ Set.Ioo A B})
+
 /-- Definitional formula for `sprtStoppingTime`. -/
 theorem sprtStoppingTime_def (L : ℕ → Ω → ℝ) (A B : ℝ) (ω : Ω) :
     sprtStoppingTime L A B ω = sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n | L n ω ∉ Set.Ioo A B}) := rfl
@@ -106,6 +107,7 @@ theorem isStoppingTime_sprtStoppingTime {mΩ : MeasurableSpace Ω} {ℱ : Filtra
 /-- The **SPRT rejection event** `{ω | τ(ω) < ∞ ∧ B ≤ L_{τ(ω)}(ω)}`. -/
 noncomputable def sprtRejectSet (L : ℕ → Ω → ℝ) (A B : ℝ) : Set Ω :=
   {ω | sprtStoppingTime L A B ω ≠ ⊤ ∧ B ≤ stoppedValue L (sprtStoppingTime L A B) ω}
+
 /-- The **SPRT acceptance event** `{ω | τ(ω) < ∞ ∧ L_{τ(ω)}(ω) ≤ A}`. -/
 noncomputable def sprtAcceptSet (L : ℕ → Ω → ℝ) (A B : ℝ) : Set Ω :=
   {ω | sprtStoppingTime L A B ω ≠ ⊤ ∧ stoppedValue L (sprtStoppingTime L A B) ω ≤ A}
@@ -114,14 +116,17 @@ noncomputable def sprtAcceptSet (L : ℕ → Ω → ℝ) (A B : ℝ) : Set Ω :=
 theorem sprtRejectSet_def (L : ℕ → Ω → ℝ) (A B : ℝ) :
     sprtRejectSet L A B =
       {ω | sprtStoppingTime L A B ω ≠ ⊤ ∧ B ≤ stoppedValue L (sprtStoppingTime L A B) ω} := rfl
+
 /-- Definitional formula for `sprtAcceptSet`. -/
 theorem sprtAcceptSet_def (L : ℕ → Ω → ℝ) (A B : ℝ) :
     sprtAcceptSet L A B =
       {ω | sprtStoppingTime L A B ω ≠ ⊤ ∧ stoppedValue L (sprtStoppingTime L A B) ω ≤ A} := rfl
+
 /-- Membership characterization of the SPRT rejection event `sprtRejectSet`. -/
 @[simp, grind =] theorem mem_sprtRejectSet_iff {L : ℕ → Ω → ℝ} {A B : ℝ} {ω : Ω} :
     ω ∈ sprtRejectSet L A B ↔
       sprtStoppingTime L A B ω ≠ ⊤ ∧ B ≤ stoppedValue L (sprtStoppingTime L A B) ω := Iff.rfl
+
 /-- Membership characterization of the SPRT acceptance event `sprtAcceptSet`. -/
 @[simp, grind =] theorem mem_sprtAcceptSet_iff {L : ℕ → Ω → ℝ} {A B : ℝ} {ω : Ω} :
     ω ∈ sprtAcceptSet L A B ↔
@@ -162,13 +167,16 @@ theorem measurableSet_sprtAcceptSet {mΩ : MeasurableSpace Ω} {ℱ : Filtration
 /-- The **log-SPRT stopping time** `inf {n ∈ ℕ | Λ n ω ∉ (a, b)}` of `Λ : ℕ → Ω → ℝ`. -/
 noncomputable def logSprtStoppingTime (Λ : ℕ → Ω → ℝ) (a b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | Λ n ω ∉ Set.Ioo a b})
+
 /-- Definitional formula for `logSprtStoppingTime`. -/
 theorem logSprtStoppingTime_def (Λ : ℕ → Ω → ℝ) (a b : ℝ) (ω : Ω) :
     logSprtStoppingTime Λ a b ω = sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n | Λ n ω ∉ Set.Ioo a b}) :=
   rfl
+
 /-- `logSprtStoppingTime Λ a b ω ≤ n` iff `Λ` exits `Set.Ioo a b` at some time `k ≤ n`. -/
 theorem logSprtStoppingTime_le_iff {Λ : ℕ → Ω → ℝ} {a b : ℝ} {n : ℕ} {ω : Ω} :
     logSprtStoppingTime Λ a b ω ≤ n ↔ ∃ k ≤ n, Λ k ω ∉ Set.Ioo a b := sprtStoppingTime_le_iff
+
 private lemma mem_Ioo_of_lt_logSprtStoppingTime {Λ : ℕ → Ω → ℝ} {a b : ℝ} {k : ℕ} {ω : Ω}
     (hk : (k : WithTop ℕ) < logSprtStoppingTime Λ a b ω) : Λ k ω ∈ Set.Ioo a b :=
   mem_Ioo_of_lt_sprtStoppingTime hk
@@ -200,6 +208,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℕ mΩ}
 
 private lemma probReal_le_one {μ : Measure Ω} [IsProbabilityMeasure μ] (s : Set Ω) :
     μ.real s ≤ 1 := (measureReal_mono (Set.subset_univ s)).trans_eq probReal_univ
+
 private lemma integrable_of_setIntegral_eq_probReal [IsProbabilityMeasure P₁]
     (hLR : ∀ n (F : Set Ω), MeasurableSet[ℱ n] F → ∫ ω in F, L n ω ∂P₀ = P₁.real F) (n : ℕ) :
     Integrable (L n) P₀ := by
@@ -264,6 +273,7 @@ private lemma measureReal_add_measureReal_sprt_le_one {μ : Measure Ω} [IsProba
   (measureReal_union (disjoint_sprtRejectSet_sprtAcceptSet hAB)
     ((isStoppingTime_sprtStoppingTime hL A B).measurableSpace_le _
       (measurableSet_sprtAcceptSet hL A B))).symm.trans_le (probReal_le_one _)
+
 private lemma measureReal_sprt_add_eq_one_of_ae_ne_top {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hL : StronglyAdapted ℱ L) {A B : ℝ} (hAB : A < B)
     (hfin : ∀ᵐ ω ∂μ, sprtStoppingTime L A B ω ≠ ⊤) :
@@ -320,6 +330,7 @@ private lemma mul_measureReal_sprtRejectSet_le (hL : StronglyAdapted ℱ L)
     ((setIntegral_mono_on (integrableOn_const (measure_ne_top P₀ _)) hint
       ((isStoppingTime_sprtStoppingTime hL A B).measurableSpace_le _
         (measurableSet_sprtRejectSet hL A B)) fun _ hω ↦ hω.2).trans_eq heq)
+
 private lemma measureReal_sprtAcceptSet_le_mul_accept (hL : StronglyAdapted ℱ L)
     (hL_nn : ∀ n, 0 ≤ᵐ[P₀] L n)
     (hLR : ∀ n (F : Set Ω), MeasurableSet[ℱ n] F → ∫ ω in F, L n ω ∂P₀ = P₁.real F) (A B : ℝ) :
@@ -468,6 +479,7 @@ private lemma partialSumProcess_block_sub {Ω : Type*} (Z : ℕ → Ω → ℝ) 
   rw [partialSumProcess_def, partialSumProcess_def, show (j + 1) * K₀ = j * K₀ + K₀ by ring,
     ← Finset.sum_Ico_eq_sub _ (Nat.le_add_right (j * K₀) K₀), Finset.sum_Ico_eq_sum_range,
     Nat.add_sub_cancel_left]
+
 private lemma summable_block_moment {K p : ℕ} {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     Summable (fun j : ℕ ↦ (((j + 1) * K : ℝ)) ^ p * ρ ^ j) := by
   let r : ℝ := (ρ + 1) / 2
@@ -681,6 +693,7 @@ theorem lintegral_logSprtStoppingTime_ne_top (hZ : ∀ k, Measurable (Z k))
     (hZ0 : P.real {ω | Z 0 ω = 0} < 1) {a b : ℝ} (hab : a < b) :
     ∫⁻ ω, ENat.toENNReal (logSprtStoppingTime (partialSumProcess Z) a b ω) ∂P ≠ ⊤ :=
   (lintegral_logSprtStoppingTime_lt_top hZ hindep hident hZ0 hab).ne
+
 /-- **Stein's almost-sure termination (`∀ᵐ` form)**: for i.i.d. `Z` with
 `P.real {ω | Z 0 ω = 0} < 1` and `a < b`, `logSprtStoppingTime (partialSumProcess Z) a b` is
 `P`-a.e. finite. -/
@@ -692,6 +705,7 @@ theorem ae_ne_top_logSprtStoppingTime (hZ : ∀ k, Measurable (Z k))
     (measurable_logSprtStoppingTime_partialSumProcess hZ a b))
     (lintegral_logSprtStoppingTime_ne_top hZ hindep hident hZ0 hab)] with ω hω htop
   exact hω.ne ((congrArg ENat.toENNReal htop).trans ENat.toENNReal_top)
+
 /-- **Stein's almost-sure termination (unit-probability form)**: for i.i.d. `Z` with
 `P.real {ω | Z 0 ω = 0} < 1` and `a < b`,
 `P {ω | logSprtStoppingTime (partialSumProcess Z) a b ω < ⊤} = 1`. -/
@@ -706,6 +720,7 @@ theorem measure_logSprtStoppingTime_lt_top_eq_one (hZ : ∀ k, Measurable (Z k))
       {ω | ¬ logSprtStoppingTime (partialSumProcess Z) a b ω ≠ ⊤} := by
     ext ω; simp [lt_top_iff_ne_top]
   exact hcompl ▸ ae_iff.mp (ae_ne_top_logSprtStoppingTime hZ hindep hident hZ0 hab)
+
 /-- **Stein's finite moments of all orders**: for i.i.d. `Z` with `P.real {ω | Z 0 ω = 0} < 1`,
 `a < b`, and every `p : ℕ`, `(((logSprtStoppingTime ...).untopA : ℝ)) ^ p` is `P`-integrable. -/
 theorem integrable_untopA_logSprtStoppingTime_pow (hZ : ∀ k, Measurable (Z k))
@@ -759,6 +774,7 @@ theorem integrable_untopA_logSprtStoppingTime (hZ : ∀ k, Measurable (Z k))
     (hZ0 : P.real {ω | Z 0 ω = 0} < 1) {a b : ℝ} (hab : a < b) :
     Integrable (fun ω ↦ ((logSprtStoppingTime (partialSumProcess Z) a b ω).untopA : ℝ)) P := by
   simpa only [pow_one] using integrable_untopA_logSprtStoppingTime_pow hZ hindep hident hZ0 hab 1
+
 /-- **Stein's exponential termination theorem (`Measure` hypothesis, bundled)**: equivalent
 `P {ω | Z 0 ω = 0} < 1` formulation bundling block-tail decay, finite expectation, almost-sure
 termination, and finite polynomial moments of all orders. -/
@@ -786,13 +802,18 @@ section NontrivialWitness
 
 private noncomputable def weightedBool (p q : ℝ) : Measure Bool :=
   ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal q • Measure.dirac false
+
 private lemma prob_weightedBool {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p + q = 1) :
     IsProbabilityMeasure (weightedBool p q) :=
   ⟨by simp [weightedBool, ← ENNReal.ofReal_add hp hq, hpq]⟩
+
 private noncomputable def sprtNullCoin : Measure Bool := weightedBool (1 / 3) (2 / 3)
+
 private noncomputable def sprtAltCoin : Measure Bool := weightedBool (2 / 3) (1 / 3)
+
 private instance : IsProbabilityMeasure sprtNullCoin :=
   prob_weightedBool (by norm_num) (by norm_num) (by norm_num)
+
 private instance : IsProbabilityMeasure sprtAltCoin :=
   prob_weightedBool (by norm_num) (by norm_num) (by norm_num)
 
@@ -834,6 +855,7 @@ private lemma infinitePi_map_fin_restrict (μ : Measure Bool) [IsProbabilityMeas
       (fun _ ↦ measurable_id)).precomp Fin.val_injective
   rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (measurable_pi_apply i.1).aemeasurable).mp hind]
   exact congrArg Measure.pi (funext fun i ↦ Measure.infinitePi_map_eval (fun _ : ℕ ↦ μ) i.1)
+
 private lemma infinitePi_coord_iid (μ : Measure Bool) [IsProbabilityMeasure μ]
     {φ : Bool → ℝ} (hφ : Measurable φ) :
     iIndepFun (fun k (ω : ℕ → Bool) ↦ φ (ω k)) (Measure.infinitePi (fun _ : ℕ ↦ μ)) ∧

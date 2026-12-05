@@ -749,11 +749,15 @@ def toW1p0AddEquiv : H10DirichletSpace Omega ≃+ W1p0 volume Omega 2 :=
 instance : Module ℝ (H10DirichletSpace Omega) := toW1p0AddEquiv.module ℝ
 
 @[simp] theorem toW1p0_zero : (0 : H10DirichletSpace Omega).toW1p0 = 0 := rfl
+
 @[simp] theorem toW1p0_add (u v : H10DirichletSpace Omega) :
     (u + v).toW1p0 = u.toW1p0 + v.toW1p0 := rfl
+
 @[simp] theorem toW1p0_neg (u : H10DirichletSpace Omega) : (-u).toW1p0 = -u.toW1p0 := rfl
+
 @[simp] theorem toW1p0_sub (u v : H10DirichletSpace Omega) :
     (u - v).toW1p0 = u.toW1p0 - v.toW1p0 := rfl
+
 @[simp] theorem toW1p0_smul (c : ℝ) (u : H10DirichletSpace Omega) :
     (c • u).toW1p0 = c • u.toW1p0 := rfl
 
@@ -766,14 +770,18 @@ def grad (u : H10DirichletSpace Omega) :
 @[simp] theorem grad_zero : grad (0 : H10DirichletSpace Omega) = 0 := by
   change W1p.gradient ((0 : W1p0 volume Omega 2) : W1p volume Omega 2) = 0
   rw [ZeroMemClass.coe_zero, ← W1p.gradientL_apply, map_zero]
+
 @[simp] theorem grad_add (u v : H10DirichletSpace Omega) : grad (u + v) = grad u + grad v := by
   change W1p.gradient ((u.toW1p0 + v.toW1p0 : W1p0 volume Omega 2) : W1p volume Omega 2) = _
   simp [grad]
+
 @[simp] theorem grad_neg (u : H10DirichletSpace Omega) : grad (-u) = -grad u := by
   change W1p.gradient ((-u.toW1p0 : W1p0 volume Omega 2) : W1p volume Omega 2) = _; simp [grad]
+
 @[simp] theorem grad_sub (u v : H10DirichletSpace Omega) : grad (u - v) = grad u - grad v := by
   change W1p.gradient ((u.toW1p0 - v.toW1p0 : W1p0 volume Omega 2) : W1p volume Omega 2) = _
   simp [grad]
+
 @[simp] theorem grad_smul (c : ℝ) (u : H10DirichletSpace Omega) : grad (c • u) = c • grad u := by
   change W1p.gradient ((c • u.toW1p0 : W1p0 volume Omega 2) : W1p volume Omega 2) =
     c • W1p.gradient (u.toW1p0 : W1p volume Omega 2)

@@ -233,13 +233,18 @@ def inclusionLinear (B : Set F) : DiskSpan 𝕜 B →ₗ[𝕜] F :=
 @[simp, grind =]
 theorem inclusionLinear_apply (B : Set F) (x : DiskSpan 𝕜 B) :
     inclusionLinear 𝕜 B x = (x : F) := rfl
+
 @[simp] theorem coe_zero (B : Set F) : ((0 : DiskSpan 𝕜 B) : F) = 0 := rfl
+
 @[simp] theorem coe_add (B : Set F) (x y : DiskSpan 𝕜 B) :
     ((x + y : DiskSpan 𝕜 B) : F) = (x : F) + (y : F) := rfl
+
 @[simp] theorem coe_neg (B : Set F) (x : DiskSpan 𝕜 B) :
     ((-x : DiskSpan 𝕜 B) : F) = -(x : F) := rfl
+
 @[simp] theorem coe_sub (B : Set F) (x y : DiskSpan 𝕜 B) :
     ((x - y : DiskSpan 𝕜 B) : F) = (x : F) - (y : F) := rfl
+
 @[simp] theorem coe_smul (B : Set F) (c : 𝕜) (x : DiskSpan 𝕜 B) :
     ((c • x : DiskSpan 𝕜 B) : F) = c • (x : F) := rfl
 

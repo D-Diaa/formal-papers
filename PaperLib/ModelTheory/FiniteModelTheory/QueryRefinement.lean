@@ -1349,6 +1349,7 @@ noncomputable def twoStepFwdNFA : FinNFA (TwoWayLetter Unit) where
   accept := {2}
 
 private lemma twoStepFwdNFA_start : twoStepFwdNFA.start = {⟨0, by decide⟩} := rfl
+
 private lemma twoStepFwdNFA_accept : twoStepFwdNFA.accept = {⟨2, by decide⟩} := rfl
 
 private lemma mem_step_twoStepFwdNFA (q r : Fin 3) (x : TwoWayLetter Unit) :

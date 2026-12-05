@@ -38,15 +38,18 @@ $p \notin l$, at most one line in $L$ through $p$ is disjointly parallel to $l$.
 def SatisfiesPlayfair (L : Set (Set P)) : Prop :=
   ∀ l ∈ L, ∀ p, p ∉ l → ∀ m₁ m₂, p ∈ m₁ → p ∈ m₂ →
     AreDisjointParallel L l m₁ → AreDisjointParallel L l m₂ → m₁ = m₂
+
 /-- Definitional unfolding of `BirkhoffGeometry.SatisfiesPlayfair`. -/
 lemma satisfiesPlayfair_def (L : Set (Set P)) :
     SatisfiesPlayfair L = (∀ l ∈ L, ∀ p, p ∉ l → ∀ m₁ m₂, p ∈ m₁ → p ∈ m₂ →
       AreDisjointParallel L l m₁ → AreDisjointParallel L l m₂ → m₁ = m₂) := rfl
+
 /-- Characterization of `BirkhoffGeometry.SatisfiesPlayfair` via uniqueness of disjoint parallels
 through an external point. -/
 @[simp, grind =] lemma satisfiesPlayfair_iff {L : Set (Set P)} :
     SatisfiesPlayfair L ↔ ∀ l ∈ L, ∀ p, p ∉ l → ∀ m₁ m₂, p ∈ m₁ → p ∈ m₂ →
       AreDisjointParallel L l m₁ → AreDisjointParallel L l m₂ → m₁ = m₂ := Iff.rfl
+
 /-- A structure $(L, d, \mathrm{ang})$ satisfies the *converse alternate interior angle property*
 if whenever $l_1, l_2 \in L$ are disjointly parallel, $p \in l_1$, $q \in l_2$, and
 $a \in l_1 \setminus \{p\}$, $b \in l_2 \setminus \{q\}$ lie on opposite sides of
@@ -56,12 +59,14 @@ def SatisfiesConverseAlternateInterior (L : Set (Set P)) (d : P → P → ℝ)
   ∀ l₁ l₂ : Set P, AreDisjointParallel L l₁ l₂ → ∀ p ∈ l₁, ∀ q ∈ l₂,
     ∀ a ∈ l₁ \ {p}, ∀ b ∈ l₂ \ {q}, OppositeSide L d (lineThrough L p q) a b →
       ang a p q = ang b q p
+
 /-- Definitional unfolding of `BirkhoffGeometry.SatisfiesConverseAlternateInterior`. -/
 lemma satisfiesConverseAlternateInterior_def (L : Set (Set P)) (d : P → P → ℝ)
     (ang : P → P → P → ℝ) : SatisfiesConverseAlternateInterior L d ang =
       (∀ l₁ l₂ : Set P, AreDisjointParallel L l₁ l₂ → ∀ p ∈ l₁, ∀ q ∈ l₂,
         ∀ a ∈ l₁ \ {p}, ∀ b ∈ l₂ \ {q}, OppositeSide L d (lineThrough L p q) a b →
           ang a p q = ang b q p) := rfl
+
 /-- Characterization of `BirkhoffGeometry.SatisfiesConverseAlternateInterior` via equality of
 alternate interior angles along transversals of disjoint parallels. -/
 @[simp, grind =] lemma satisfiesConverseAlternateInterior_iff {L : Set (Set P)} {d : P → P → ℝ}
@@ -69,31 +74,37 @@ alternate interior angles along transversals of disjoint parallels. -/
       ∀ l₁ l₂ : Set P, AreDisjointParallel L l₁ l₂ → ∀ p ∈ l₁, ∀ q ∈ l₂,
         ∀ a ∈ l₁ \ {p}, ∀ b ∈ l₂ \ {q}, OppositeSide L d (lineThrough L p q) a b →
           ang a p q = ang b q p := Iff.rfl
+
 /-- A pair $(L, \mathrm{ang})$ has *universal zero angular defect* if $\delta(a, b, c) = 0$ for
 every non-collinear triple $(a, b, c)$ in $P$. -/
 def HasZeroAngularDefect (L : Set (Set P)) (ang : P → P → P → ℝ) : Prop :=
   ∀ a b c : P, ¬ AreCollinear L a b c → angularDefect ang a b c = 0
+
 /-- Definitional unfolding of `BirkhoffGeometry.HasZeroAngularDefect`. -/
 lemma hasZeroAngularDefect_def (L : Set (Set P)) (ang : P → P → P → ℝ) :
     HasZeroAngularDefect L ang =
       (∀ a b c : P, ¬ AreCollinear L a b c → angularDefect ang a b c = 0) := rfl
+
 /-- Characterization of `BirkhoffGeometry.HasZeroAngularDefect` via vanishing angular defect on
 all non-collinear triples. -/
 @[simp, grind =] lemma hasZeroAngularDefect_iff {L : Set (Set P)} {ang : P → P → P → ℝ} :
     HasZeroAngularDefect L ang ↔
       ∀ a b c : P, ¬ AreCollinear L a b c → angularDefect ang a b c = 0 := Iff.rfl
+
 /-- `BirkhoffGeometry.HasZeroAngularDefect` holds iff every non-collinear triple has angle sum
 $\pi$. -/
 theorem hasZeroAngularDefect_iff_triangleAngleSum_eq_pi {L : Set (Set P)} {ang : P → P → P → ℝ} :
     HasZeroAngularDefect L ang ↔
       ∀ a b c : P, ¬ AreCollinear L a b c → triangleAngleSum ang a b c = Real.pi := by
   simp only [hasZeroAngularDefect_iff, angularDefect_eq_zero_iff]
+
 /-- A structure $(L, d, \mathrm{ang})$ satisfies *Angle-Angle-Angle (AAA) triangle congruence* if
 non-collinear triples with equal corresponding angles are congruent. -/
 def SatisfiesAAACongruence (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) : Prop :=
   ∀ a b c a' b' c' : P, ¬ AreCollinear L a b c → ¬ AreCollinear L a' b' c' →
     ang b a c = ang b' a' c' → ang a b c = ang a' b' c' →
     ang a c b = ang a' c' b' → AreCongruentTriangles L d ang a b c a' b' c'
+
 /-- Definitional unfolding of `BirkhoffGeometry.SatisfiesAAACongruence`. -/
 lemma satisfiesAAACongruence_def (L : Set (Set P)) (d : P → P → ℝ) (ang : P → P → P → ℝ) :
     SatisfiesAAACongruence L d ang =
@@ -101,6 +112,7 @@ lemma satisfiesAAACongruence_def (L : Set (Set P)) (d : P → P → ℝ) (ang : 
         ang b a c = ang b' a' c' → ang a b c = ang a' b' c' →
         ang a c b = ang a' c' b' →
           AreCongruentTriangles L d ang a b c a' b' c') := rfl
+
 /-- Characterization of `BirkhoffGeometry.SatisfiesAAACongruence` via triangle congruence from
 equality of all three corresponding angles. -/
 @[simp, grind =] lemma satisfiesAAACongruence_iff {L : Set (Set P)} {d : P → P → ℝ}
@@ -125,6 +137,7 @@ private lemma areDisjointParallel_comap {l₁ l₂ : Set P₁} :
     exact ⟨fun h y hy₁ hy₂ ↦ h hy₁ hy₂,
       fun h x hx₁ hx₂ ↦ @h (e x) (by simpa using hx₁) (by simpa using hx₂)⟩
   simp only [areDisjointParallel_iff, mem_comapLines_iff, hne, hdisj]
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.SatisfiesPlayfair`. -/
 theorem satisfiesPlayfair_comap : SatisfiesPlayfair (comapLines e L₂) ↔ SatisfiesPlayfair L₂ := by
   refine ⟨fun h l hl p hp m₁ m₂ hp₁ hp₂ hpar₁ hpar₂ ↦ ?_,
@@ -138,6 +151,7 @@ theorem satisfiesPlayfair_comap : SatisfiesPlayfair (comapLines e L₂) ↔ Sati
       (e.symm ⁻¹' m₁) (e.symm ⁻¹' m₂) (by simpa using hp₁) (by simpa using hp₂)
       ((areDisjointParallel_comap e L₂).mp hpar₁) ((areDisjointParallel_comap e L₂).mp hpar₂)
     ext x; simpa using congrArg (e x ∈ ·) heq
+
 /-- Pullback along a bijection preserves and reflects
 `BirkhoffGeometry.SatisfiesConverseAlternateInterior`. -/
 theorem satisfiesConverseAlternateInterior_comap :
@@ -158,6 +172,7 @@ theorem satisfiesConverseAlternateInterior_comap :
       (e a) ⟨by simpa using ha.1, fun h1 ↦ ha.2 (e.injective h1)⟩
       (e b) ⟨by simpa using hb.1, fun h1 ↦ hb.2 (e.injective h1)⟩
       (hpre p q ▸ (oppositeSide_comap e L₂ d₂ _ _ _).mp hopp)
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.HasZeroAngularDefect`. -/
 theorem hasZeroAngularDefect_comap :
     HasZeroAngularDefect (comapLines e L₂) (comapAngle e ang₂) ↔ HasZeroAngularDefect L₂ ang₂ := by
@@ -166,6 +181,7 @@ theorem hasZeroAngularDefect_comap :
       (fun hc ↦ hnc (by simpa using areCollinear_comapLines.mp hc))
   · rw [angularDefect_comap]
     exact h (e a) (e b) (e c) (fun hc ↦ hnc (areCollinear_comapLines.mpr hc))
+
 /-- Pullback along a bijection preserves and reflects `BirkhoffGeometry.SatisfiesAAACongruence`. -/
 theorem satisfiesAAACongruence_comap :
     SatisfiesAAACongruence (comapLines e L₂) (comapDist e d₂) (comapAngle e ang₂) ↔
@@ -203,6 +219,7 @@ private lemma exists_mem_line_oppositeSide (hP : IsPaschGeometry L d) {m t : Set
     have hopp_xy := hP.oppositeSide_of_metricBetween ht hpt hxt hxpy
     exact ⟨y, ⟨hym, hpy.symm⟩, hP.oppositeSide_of_oppositeSide_of_sameSide ht (hopp_xy.symm hd) hss⟩
   · exact ⟨x, hx, (hP.oppositeSide_iff_not_sameSide ht hxt hbt).mpr hss⟩
+
 private lemma not_areCollinear_of_notMem (hL : IsIncidenceGeometry L) {l : Set P} (hl : l ∈ L)
     {a b p : P} (hab : a ≠ b) (ha : a ∈ l) (hb : b ∈ l) (hp : p ∉ l) : ¬ AreCollinear L a p b :=
   fun hcol ↦ hp ((eq_lineThrough_of_mem hL hab hl ha hb).symm ▸
@@ -858,22 +875,26 @@ theorem IsNeutralGeometry.parallel_postulate_tfae (hN : IsNeutralGeometry L d an
   tfae_have 4 → 7 := not_satisfiesAAACongruence_of_zero_defect hN
   tfae_have 7 → 5 := exists_defect_zero_of_not_aaa hN
   tfae_finish
+
 /-- In any neutral geometry, Playfair's postulate holds iff universal zero angular defect
 holds. -/
 theorem IsNeutralGeometry.satisfiesPlayfair_iff_hasZeroAngularDefect
     (hN : IsNeutralGeometry L d ang) : SatisfiesPlayfair L ↔ HasZeroAngularDefect L ang :=
   hN.parallel_postulate_tfae.out 1 4
+
 /-- In any neutral geometry, Playfair's postulate holds iff there exists a rectangle. -/
 theorem IsNeutralGeometry.satisfiesPlayfair_iff_exists_isRectangle
     (hN : IsNeutralGeometry L d ang) :
     SatisfiesPlayfair L ↔ ∃ a b c d_pt : P, IsRectangle L d ang a b c d_pt :=
   hN.parallel_postulate_tfae.out 1 6
+
 /-- In any neutral geometry, Playfair's postulate holds iff the converse alternate interior
 angle property holds. -/
 theorem IsNeutralGeometry.satisfiesPlayfair_iff_satisfiesConverseAlternateInterior
     (hN : IsNeutralGeometry L d ang) :
     SatisfiesPlayfair L ↔ SatisfiesConverseAlternateInterior L d ang :=
   hN.parallel_postulate_tfae.out 1 3
+
 /-- In any neutral geometry, Playfair's postulate holds iff AAA triangle congruence fails. -/
 theorem IsNeutralGeometry.satisfiesPlayfair_iff_not_satisfiesAAACongruence
     (hN : IsNeutralGeometry L d ang) :
@@ -887,6 +908,7 @@ Playfair's postulate. -/
 theorem satisfiesPlayfair_euclideanPlane : SatisfiesPlayfair euclideanPlaneLines :=
   isNeutralGeometry_euclideanPlane.satisfiesPlayfair_iff_exists_isRectangle.mpr
     ⟨(0, 0), (1, 0), (1, 1), (0, 1), isRectangle_euclideanPlane_witness⟩
+
 /-- Negative witness: the Lorentzian hyperboloid plane `BirkhoffGeometry.hyperboloidPlaneLines`
 fails Playfair's postulate. -/
 theorem not_satisfiesPlayfair_hyperboloidPlane : ¬ SatisfiesPlayfair hyperboloidPlaneLines := by
@@ -894,11 +916,13 @@ theorem not_satisfiesPlayfair_hyperboloidPlane : ¬ SatisfiesPlayfair hyperboloi
   obtain ⟨l, hl, p, hp, m₁, m₂, hne, hp₁, hp₂, hpar₁, hpar₂⟩ :=
     exists_two_disjointParallels_hyperboloidPlane
   exact hne ((satisfiesPlayfair_iff.mp hplay) l hl p hp m₁ m₂ hp₁ hp₂ hpar₁ hpar₂)
+
 /-- Positive witness: the Euclidean plane satisfies converse alternate interior angles. -/
 theorem satisfiesConverseAlternateInterior_euclideanPlane :
     SatisfiesConverseAlternateInterior euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle :=
   isNeutralGeometry_euclideanPlane.satisfiesPlayfair_iff_satisfiesConverseAlternateInterior.mp
     satisfiesPlayfair_euclideanPlane
+
 /-- Negative witness: the Lorentzian hyperboloid plane fails converse alternate interior angles. -/
 theorem not_satisfiesConverseAlternateInterior_hyperboloidPlane :
     ¬ SatisfiesConverseAlternateInterior hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist
@@ -906,23 +930,27 @@ theorem not_satisfiesConverseAlternateInterior_hyperboloidPlane :
   fun hcai ↦ not_satisfiesPlayfair_hyperboloidPlane
     (isNeutralGeometry_hyperboloidPlane.satisfiesPlayfair_iff_satisfiesConverseAlternateInterior.mpr
       hcai)
+
 /-- Positive witness: the Euclidean plane has universal zero angular defect. -/
 theorem hasZeroAngularDefect_euclideanPlane :
     HasZeroAngularDefect euclideanPlaneLines euclideanPlaneAngle :=
   isNeutralGeometry_euclideanPlane.satisfiesPlayfair_iff_hasZeroAngularDefect.mp
     satisfiesPlayfair_euclideanPlane
+
 /-- Negative witness: the Lorentzian hyperboloid plane does not have universal zero angular
 defect. -/
 theorem not_hasZeroAngularDefect_hyperboloidPlane :
     ¬ HasZeroAngularDefect hyperboloidPlaneLines hyperboloidPlaneAngle :=
   fun hz ↦ not_satisfiesPlayfair_hyperboloidPlane
     (isNeutralGeometry_hyperboloidPlane.satisfiesPlayfair_iff_hasZeroAngularDefect.mpr hz)
+
 /-- Positive witness: the Lorentzian hyperboloid plane satisfies AAA triangle congruence. -/
 theorem satisfiesAAACongruence_hyperboloidPlane :
     SatisfiesAAACongruence hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist
       hyperboloidPlaneAngle :=
   not_not.mp fun hnaaa ↦ not_satisfiesPlayfair_hyperboloidPlane
     (isNeutralGeometry_hyperboloidPlane.satisfiesPlayfair_iff_not_satisfiesAAACongruence.mpr hnaaa)
+
 /-- Negative witness: the Euclidean plane fails Angle-Angle-Angle (AAA) triangle congruence. -/
 theorem not_satisfiesAAACongruence_euclideanPlane :
     ¬ SatisfiesAAACongruence euclideanPlaneLines euclideanPlaneDist euclideanPlaneAngle :=

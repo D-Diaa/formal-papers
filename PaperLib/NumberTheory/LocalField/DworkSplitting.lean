@@ -830,8 +830,11 @@ private def mat2 {R : Type*} (a b c d : R) : Matrix (Fin 2) (Fin 2) R :=
     | ⟨1, _⟩, ⟨1, _⟩ => d
 
 @[simp] private lemma mat2_00 {R : Type*} (a b c d : R) : mat2 a b c d 0 0 = a := rfl
+
 @[simp] private lemma mat2_01 {R : Type*} (a b c d : R) : mat2 a b c d 0 1 = b := rfl
+
 @[simp] private lemma mat2_10 {R : Type*} (a b c d : R) : mat2 a b c d 1 0 = c := rfl
+
 @[simp] private lemma mat2_11 {R : Type*} (a b c d : R) : mat2 a b c d 1 1 = d := rfl
 
 private lemma mat2_mul {R : Type*} [CommRing R] (a b c d e f g h : R) :

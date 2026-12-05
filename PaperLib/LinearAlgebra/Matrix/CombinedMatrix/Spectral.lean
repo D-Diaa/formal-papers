@@ -366,8 +366,11 @@ theorem combinedDiagP_def :
   rfl
 
 @[simp, grind =] theorem combinedDiagP_zero_zero : combinedDiagP K 0 0 = 1 := rfl
+
 @[simp, grind =] theorem combinedDiagP_zero_one : combinedDiagP K 0 1 = -1 := rfl
+
 @[simp, grind =] theorem combinedDiagP_one_zero : combinedDiagP K 1 0 = 1 := rfl
+
 @[simp, grind =] theorem combinedDiagP_one_one : combinedDiagP K 1 1 = 1 := rfl
 
 /-- Explicit inverse `(2⁻¹ : K) • [[1, 1], [-1, 1]]` of `PaperLib.Matrix.combinedDiagP K` when
@@ -383,10 +386,13 @@ theorem combinedDiagPInv_def :
 
 @[simp, grind =] theorem combinedDiagPInv_zero_zero : combinedDiagPInv K 0 0 = 2⁻¹ := by
   simp [combinedDiagPInv_def]
+
 @[simp, grind =] theorem combinedDiagPInv_zero_one : combinedDiagPInv K 0 1 = 2⁻¹ := by
   simp [combinedDiagPInv_def]
+
 @[simp, grind =] theorem combinedDiagPInv_one_zero : combinedDiagPInv K 1 0 = -2⁻¹ := by
   simp [combinedDiagPInv_def]
+
 @[simp, grind =] theorem combinedDiagPInv_one_one : combinedDiagPInv K 1 1 = 2⁻¹ := by
   simp [combinedDiagPInv_def]
 

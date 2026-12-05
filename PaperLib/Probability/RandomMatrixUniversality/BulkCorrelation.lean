@@ -35,35 +35,45 @@ namespace ProbabilityTheory
 
 /-- Dyson's sine kernel `K_sin(x, y) = sinc (π (x - y))`. -/
 def sineKernel (x y : ℝ) : ℝ := Real.sinc (Real.pi * (x - y))
+
 /-- Definitional expansion of `ProbabilityTheory.sineKernel`. -/
 theorem sineKernel_def (x y : ℝ) : sineKernel x y = Real.sinc (Real.pi * (x - y)) := (rfl)
+
 /-- On the diagonal `x = y`, Dyson's sine kernel evaluates to `1`. -/
 @[simp, grind =] theorem sineKernel_self (x : ℝ) : sineKernel x x = 1 := by simp [sineKernel_def]
+
 /-- Off-diagonal ratio formula `sin (π (x - y)) / (π (x - y))` for Dyson's sine kernel. -/
 theorem sineKernel_of_ne {x y : ℝ} (hxy : x ≠ y) :
     sineKernel x y = Real.sin (Real.pi * (x - y)) / (Real.pi * (x - y)) := by
   rw [sineKernel_def, Real.sinc_of_ne_zero (mul_ne_zero Real.pi_ne_zero (sub_ne_zero.mpr hxy))]
+
 /-- Dyson's sine kernel is symmetric in its two arguments. -/
 theorem sineKernel_symm (x y : ℝ) : sineKernel x y = sineKernel y x := by
   rw [sineKernel_def, sineKernel_def, ← Real.sinc_neg]; congr 1; ring
+
 /-- Dyson's sine kernel is invariant under simultaneous translation. -/
 theorem sineKernel_translate (x y h : ℝ) : sineKernel (x + h) (y + h) = sineKernel x y := by
   simp [sineKernel_def]
+
 /-- Dyson's sine kernel is uniformly bounded in absolute value by `1`. -/
 theorem abs_sineKernel_le_one (x y : ℝ) : |sineKernel x y| ≤ 1 := Real.abs_sinc_le_one _
+
 /-- Dyson's sine kernel is jointly continuous on `ℝ × ℝ`. -/
 @[fun_prop] theorem continuous_sineKernel : Continuous (Function.uncurry sineKernel) := by
   rw [show Function.uncurry sineKernel = fun p : ℝ × ℝ ↦ Real.sinc (Real.pi * (p.1 - p.2)) from
     funext fun _ ↦ sineKernel_def _ _]
   exact Real.continuous_sinc.comp (continuous_const.mul (continuous_fst.sub continuous_snd))
+
 /-- Dyson's sine kernel vanishes whenever `x - y` is a nonzero integer. -/
 theorem sineKernel_eq_zero_of_sub_int {x y : ℝ} {m : ℤ} (hm : m ≠ 0) (hxy : x - y = m) :
     sineKernel x y = 0 := by
   rw [sineKernel_of_ne (sub_ne_zero.mp (hxy ▸ Int.cast_ne_zero.mpr hm)), hxy, mul_comm,
     Real.sin_int_mul_pi, zero_div]
+
 /-- Dyson's sine kernel vanishes on all pairs of distinct integers. -/
 theorem sineKernel_int_ne_zero {m n : ℤ} (hmn : m ≠ n) : sineKernel (m : ℝ) (n : ℝ) = 0 :=
   sineKernel_eq_zero_of_sub_int (sub_ne_zero.mpr hmn) (by push_cast; rfl)
+
 /-- **Fourier integral representation** of Dyson's sine kernel on `[-1/2, 1/2]`. -/
 theorem sineKernel_eq_intervalIntegral (x y : ℝ) :
     sineKernel x y = ∫ t in (-1 / 2 : ℝ)..(1 / 2), Real.cos (2 * Real.pi * (x - y) * t) := by
@@ -84,17 +94,21 @@ theorem sineKernel_eq_intervalIntegral (x y : ℝ) :
 /-- The `k × k` real Dyson sine-kernel matrix `(K_sin(x_i, x_j))_{i, j}`. -/
 def sineKernelMatrix (k : ℕ) (x : Fin k → ℝ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun i j ↦ sineKernel (x i) (x j)
+
 /-- Definitional expansion of `ProbabilityTheory.sineKernelMatrix`. -/
 theorem sineKernelMatrix_def (k : ℕ) (x : Fin k → ℝ) :
     sineKernelMatrix k x = Matrix.of fun i j ↦ sineKernel (x i) (x j) := (rfl)
+
 /-- Entrywise evaluation of `ProbabilityTheory.sineKernelMatrix`. -/
 @[simp, grind =] theorem sineKernelMatrix_apply (k : ℕ) (x : Fin k → ℝ) (i j : Fin k) :
     sineKernelMatrix k x i j = sineKernel (x i) (x j) := by simp [sineKernelMatrix_def]
+
 /-- The Dyson sine-kernel matrix is real symmetric (`IsHermitian`). -/
 theorem isHermitian_sineKernelMatrix (k : ℕ) (x : Fin k → ℝ) :
     (sineKernelMatrix k x).IsHermitian := by
   ext i j; simp only [Matrix.conjTranspose_apply, star_trivial, sineKernelMatrix_apply]
   exact sineKernel_symm (x j) (x i)
+
 /-- **Positive semidefiniteness** of the Dyson sine-kernel matrix via its Fourier integral. -/
 theorem posSemidef_sineKernelMatrix (k : ℕ) (x : Fin k → ℝ) :
     (sineKernelMatrix k x).PosSemidef := by
@@ -127,21 +141,26 @@ theorem posSemidef_sineKernelMatrix (k : ℕ) (x : Fin k → ℝ) :
 
 /-- The `k`-point Dyson sine-kernel determinantal correlation `det (K_sin(x_i, x_j))_{i, j}`. -/
 def sineKernelCorrelation (k : ℕ) (x : Fin k → ℝ) : ℝ := (sineKernelMatrix k x).det
+
 /-- Definitional expansion of `ProbabilityTheory.sineKernelCorrelation`. -/
 theorem sineKernelCorrelation_def (k : ℕ) (x : Fin k → ℝ) :
     sineKernelCorrelation k x = (sineKernelMatrix k x).det := (rfl)
+
 /-- The `0`-point Dyson sine-kernel correlation equals `1`. -/
 @[simp, grind =] theorem sineKernelCorrelation_zero (x : Fin 0 → ℝ) :
     sineKernelCorrelation 0 x = 1 := by simp [sineKernelCorrelation_def]
+
 /-- The `1`-point Dyson sine-kernel correlation equals `1`. -/
 @[simp, grind =] theorem sineKernelCorrelation_one (x : Fin 1 → ℝ) :
     sineKernelCorrelation 1 x = 1 := by
   rw [sineKernelCorrelation_def, Matrix.det_unique]; simp [Fin.default_eq_zero]
+
 /-- Explicit `2`-point Dyson sine-kernel pair correlation `1 - K_sin(x_0, x_1)^2`. -/
 theorem sineKernelCorrelation_two (x : Fin 2 → ℝ) :
     sineKernelCorrelation 2 x = 1 - sineKernel (x 0) (x 1) ^ 2 := by
   rw [sineKernelCorrelation_def, Matrix.det_fin_two]
   simp only [sineKernelMatrix_apply, sineKernel_self, one_mul, sineKernel_symm (x 1) (x 0), sq]
+
 /-- **Quadratic bulk level repulsion**: `ρ_sin^(2)(x₀, x₀ + r) = (π² / 3) r² + O(r⁴)` as
 `r → 0`. -/
 theorem sineKernelCorrelation_two_isBigO_pow_four (x₀ : ℝ) :
@@ -185,9 +204,11 @@ theorem sineKernelCorrelation_two_isBigO_pow_four (x₀ : ℝ) :
     _ ≤ u ^ 4 / 36 + u ^ 4 / 100 * 2 := by gcongr
     _ ≤ u ^ 4 := by nlinarith [pow_nonneg (sq_nonneg u) 2]
     _ = Real.pi ^ 4 * r ^ 4 := by simp only [u, mul_pow]
+
 /-- Every `k`-point Dyson sine-kernel correlation is nonnegative. -/
 theorem sineKernelCorrelation_nonneg (k : ℕ) (x : Fin k → ℝ) : 0 ≤ sineKernelCorrelation k x :=
   (posSemidef_sineKernelMatrix k x).det_nonneg
+
 /-- Every `k`-point Dyson sine-kernel correlation is bounded above by `1`. -/
 theorem sineKernelCorrelation_le_one (k : ℕ) (x : Fin k → ℝ) : sineKernelCorrelation k x ≤ 1 := by
   have hle := (posSemidef_sineKernelMatrix k x).det_le_trace_div_card_pow
@@ -195,20 +216,24 @@ theorem sineKernelCorrelation_le_one (k : ℕ) (x : Fin k → ℝ) : sineKernelC
   rcases eq_or_ne k 0 with rfl | hk
   · simp
   · rwa [div_self (Nat.cast_ne_zero.mpr hk), one_pow] at hle
+
 /-- **Pauli exclusion.** Whenever two coordinates coincide, `sineKernelCorrelation k x = 0`. -/
 theorem sineKernelCorrelation_eq_zero_of_eq {k : ℕ} {x : Fin k → ℝ} {i j : Fin k}
     (hij : i ≠ j) (hxy : x i = x j) : sineKernelCorrelation k x = 0 := by
   rw [sineKernelCorrelation_def]; exact Matrix.det_zero_of_row_eq hij (funext fun l ↦ by simp [hxy])
+
 /-- The `k`-point sine-kernel correlation is invariant under simultaneous translation. -/
 theorem sineKernelCorrelation_translate (k : ℕ) (x : Fin k → ℝ) (h : ℝ) :
     sineKernelCorrelation k (fun r ↦ x r + h) = sineKernelCorrelation k x := by
   simp only [sineKernelCorrelation_def]; congr 1; ext i j; exact sineKernel_translate (x i) (x j) h
+
 /-- The `k`-point sine-kernel correlation is symmetric under permutations of its arguments. -/
 theorem sineKernelCorrelation_comp_equiv (k : ℕ) (x : Fin k → ℝ) (σ : Equiv.Perm (Fin k)) :
     sineKernelCorrelation k (x ∘ σ) = sineKernelCorrelation k x := by
   rw [sineKernelCorrelation_def, sineKernelCorrelation_def,
     show sineKernelMatrix k (x ∘ σ) = (sineKernelMatrix k x).submatrix σ σ by ext i j; simp,
     Matrix.det_submatrix_equiv_self]
+
 /-- The `k`-point Dyson sine-kernel correlation function is continuous on `ℝ^k`. -/
 @[fun_prop] theorem continuous_sineKernelCorrelation (k : ℕ) :
     Continuous (sineKernelCorrelation k) := by
@@ -218,6 +243,7 @@ theorem sineKernelCorrelation_comp_equiv (k : ℕ) (x : Fin k → ℝ) (σ : Equ
           Function.uncurry sineKernel ∘ fun a : Fin k → ℝ ↦ (a i, a j) from funext fun _ ↦ by simp]
       exact continuous_sineKernel.comp ((continuous_apply i).prodMk (continuous_apply j))
   exact hmat.matrix_det
+
 /-- For continuous compactly supported `O`, `O * ρ_sin^(k)` is Lebesgue integrable on `ℝ^k`. -/
 theorem integrable_mul_sineKernelCorrelation {k : ℕ} {O : (Fin k → ℝ) → ℝ}
     (hO_cont : Continuous O) (hO_supp : HasCompactSupport O) :
@@ -233,12 +259,14 @@ def empiricalCorrelationSum {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.I
     (k : ℕ) (E ρ : ℝ) (O : (Fin k → ℝ) → ℝ) : ℝ :=
   ∑ f : Fin k ↪ Fin N, O fun r ↦
     (N : ℝ) * ρ * (hA.eigenvalues₀ ((f r).cast (Fintype.card_fin N).symm) - E)
+
 /-- Definitional expansion of `ProbabilityTheory.empiricalCorrelationSum`. -/
 theorem empiricalCorrelationSum_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (k : ℕ) (E ρ : ℝ) (O : (Fin k → ℝ) → ℝ) :
     empiricalCorrelationSum A hA k E ρ O =
       ∑ f : Fin k ↪ Fin N, O fun r ↦
         (N : ℝ) * ρ * (hA.eigenvalues₀ ((f r).cast (Fintype.card_fin N).symm) - E) := (rfl)
+
 /-- For `k = 1`, `empiricalCorrelationSum` reduces to a single sum over all `N` eigenvalues. -/
 theorem empiricalCorrelationSum_one {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (E ρ : ℝ) (O : (Fin 1 → ℝ) → ℝ) :
@@ -250,6 +278,7 @@ theorem empiricalCorrelationSum_one {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (
     ⟨fun f ↦ f 0, fun j ↦ ⟨fun _ ↦ j, fun a b _ ↦ Subsingleton.elim a b⟩,
       fun f ↦ by ext r; rw [Fin.eq_zero r]; rfl, fun _ ↦ rfl⟩
   exact Fintype.sum_equiv e _ _ fun f ↦ congr_arg O (funext fun r ↦ by rw [Fin.eq_zero r]; rfl)
+
 /-- For `k = 2`, `empiricalCorrelationSum` reduces to a double sum over distinct index pairs. -/
 theorem empiricalCorrelationSum_two {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (E ρ : ℝ) (O : (Fin 2 → ℝ) → ℝ) :
@@ -272,12 +301,14 @@ theorem empiricalCorrelationSum_two {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (
       (fun _ ↦ by simp), Finset.sum_filter, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun p _ ↦ by
     rw [← Finset.sum_filter]; exact Finset.sum_congr (by ext q; simp [ne_comm]) fun _ _ ↦ rfl
+
 /-- At zero density scale `ρ = 0`, `empiricalCorrelationSum` evaluates to
 `(card (Fin k ↪ Fin N)) * O 0`. -/
 @[simp, grind =] theorem empiricalCorrelationSum_zero_scale {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     (hA : A.IsHermitian) (k : ℕ) (E : ℝ) (O : (Fin k → ℝ) → ℝ) :
     empiricalCorrelationSum A hA k E 0 O = (Fintype.card (Fin k ↪ Fin N) : ℝ) * O 0 := by
   simp [empiricalCorrelationSum_def, show (fun _ : Fin k ↦ (0 : ℝ)) = 0 from rfl]
+
 /-- Translating `O` by `h` shifts the reference energy `E` by `-h / (N * ρ)` when `N * ρ ≠ 0`. -/
 theorem empiricalCorrelationSum_translate_test {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     (hA : A.IsHermitian) (k : ℕ) {E ρ : ℝ} (hNρ : (N : ℝ) * ρ ≠ 0) (h : ℝ)
@@ -287,6 +318,7 @@ theorem empiricalCorrelationSum_translate_test {N : ℕ} (A : Matrix (Fin N) (Fi
   rw [empiricalCorrelationSum_def, empiricalCorrelationSum_def]
   refine Finset.sum_congr rfl fun f _ ↦ congr_arg O (funext fun r ↦ ?_)
   rw [sub_sub_eq_add_sub, mul_sub, mul_add, mul_div_cancel₀ _ hNρ]; ring
+
 /-- Uniform deterministic bound on `|empiricalCorrelationSum A hA k E ρ O|`. -/
 theorem abs_empiricalCorrelationSum_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     (k : ℕ) (E ρ : ℝ) {O : (Fin k → ℝ) → ℝ} {M : ℝ} (hM : ∀ x, |O x| ≤ M) :
@@ -294,6 +326,7 @@ theorem abs_empiricalCorrelationSum_le {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ
   rw [empiricalCorrelationSum_def]
   exact (Finset.abs_sum_le_sum_abs _ _).trans
     ((Finset.sum_le_sum fun _ _ ↦ hM _).trans (by simp))
+
 /-- For measurable Hermitian `H` on a finite measure space and `O ∈ C_c(ℝ^k)`,
 `empiricalCorrelationSum` is integrable. -/
 theorem integrable_empiricalCorrelationSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

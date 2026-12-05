@@ -115,30 +115,40 @@ lemma derivBCF_apply (k : ℕ) (φ : SmoothPosRealQuot γ hγ) (u : ℝ) :
 
 @[nolint defsWithUnderscore]
 instance : Zero (SmoothPosRealQuot γ hγ) where zero := ⟨0, contDiff_const, fun _ ↦ rfl⟩
+
 @[nolint defsWithUnderscore]
 instance : Add (SmoothPosRealQuot γ hγ) where
   add φ ψ := ⟨φ.logFun + ψ.logFun, φ.smooth'.add ψ.smooth', fun u ↦ by
     simp [φ.periodic' u, ψ.periodic' u]⟩
+
 @[nolint defsWithUnderscore]
 instance : Neg (SmoothPosRealQuot γ hγ) where
   neg φ := ⟨-φ.logFun, φ.smooth'.neg, fun u ↦ by simp [φ.periodic' u]⟩
+
 @[nolint defsWithUnderscore]
 instance : Sub (SmoothPosRealQuot γ hγ) where sub φ ψ := φ + (-ψ)
+
 @[nolint defsWithUnderscore]
 instance : SMul ℂ (SmoothPosRealQuot γ hγ) where
   smul c φ := ⟨c • φ.logFun, φ.smooth'.const_smul c, fun u ↦ by simp [φ.periodic' u]⟩
+
 @[nolint defsWithUnderscore]
 instance : SMul ℝ (SmoothPosRealQuot γ hγ) where smul r φ := (r : ℂ) • φ
 
 @[simp] lemma logFun_zero : (0 : SmoothPosRealQuot γ hγ).logFun = 0 := rfl
+
 @[simp] lemma logFun_add (φ ψ : SmoothPosRealQuot γ hγ) :
     (φ + ψ).logFun = φ.logFun + ψ.logFun := rfl
+
 @[simp] lemma logFun_neg (φ : SmoothPosRealQuot γ hγ) : (-φ).logFun = -φ.logFun := rfl
+
 @[simp] lemma logFun_sub (φ ψ : SmoothPosRealQuot γ hγ) :
     (φ - ψ).logFun = φ.logFun - ψ.logFun := by
   change φ.logFun + -ψ.logFun = φ.logFun - ψ.logFun; rw [sub_eq_add_neg]
+
 @[simp] lemma logFun_smul (c : ℂ) (φ : SmoothPosRealQuot γ hγ) :
     (c • φ).logFun = c • φ.logFun := rfl
+
 @[simp] lemma logFun_real_smul (r : ℝ) (φ : SmoothPosRealQuot γ hγ) :
     (r • φ).logFun = r • φ.logFun := by
   ext u; change (r : ℂ) * φ.logFun u = r • φ.logFun u; rw [Complex.real_smul]

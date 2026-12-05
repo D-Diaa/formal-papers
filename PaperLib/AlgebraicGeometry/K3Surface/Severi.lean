@@ -87,17 +87,22 @@ variable {R N : Type*} [CommSemiring R] [PartialOrder R] [AddCommMonoid N] [Modu
 partially ordered commutative semiring `R` if `0 < d` and `B h h = 2 * d`. -/
 def IsPolarizationClass (B : LinearMap.BilinForm R N) (h : N) (d : R) : Prop :=
   0 < d ∧ B h h = 2 * d
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsPolarizationClass`. -/
 theorem isPolarizationClass_def (B : LinearMap.BilinForm R N) (h : N) (d : R) :
     B.IsPolarizationClass h d = (0 < d ∧ B h h = 2 * d) := by rfl
+
 @[simp, grind =] theorem isPolarizationClass_iff {B : LinearMap.BilinForm R N} {h : N} {d : R} :
     B.IsPolarizationClass h d ↔ 0 < d ∧ B h h = 2 * d := Iff.rfl
+
 /-- The half-degree parameter `d` of a polarization class is strictly positive. -/
 theorem IsPolarizationClass.pos {B : LinearMap.BilinForm R N} {h : N} {d : R}
     (hp : B.IsPolarizationClass h d) : 0 < d := hp.1
+
 /-- The self-pairing of a degree-`2d` polarization class equals `2 * d`. -/
 theorem IsPolarizationClass.apply_self {B : LinearMap.BilinForm R N} {h : N} {d : R}
     (hp : B.IsPolarizationClass h d) : B h h = 2 * d := hp.2
+
 /-- Transfer of degree-`2d` polarization classes across linear equivalences. -/
 theorem isPolarizationClass_congr {N' : Type*} [AddCommMonoid N'] [Module R N']
     (e : N ≃ₗ[R] N') (B : LinearMap.BilinForm R N) (h : N) (d : R) :
@@ -127,6 +132,7 @@ theorem IsPolarizationClass.ne_zero {B : LinearMap.BilinForm R N} {h : N} {d : R
   rintro rfl
   have hpos := hp.self_pos
   simp at hpos
+
 /-- The zero vector is never a polarization class over a strictly ordered ring. -/
 theorem not_isPolarizationClass_zero (B : LinearMap.BilinForm R N) (d : R) :
     ¬ B.IsPolarizationClass 0 d := fun hp ↦ hp.ne_zero rfl
@@ -137,11 +143,14 @@ variable {R N : Type*} [CommSemiring R] [AddCommMonoid N] [Module R N]
 B(h, x) = 0\}$ orthogonal to `h : N` with respect to `B`. -/
 def primitiveSubmodule (B : LinearMap.BilinForm R N) (h : N) : Submodule R N :=
   LinearMap.ker (B h)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.primitiveSubmodule`. -/
 theorem primitiveSubmodule_def (B : LinearMap.BilinForm R N) (h : N) :
     B.primitiveSubmodule h = LinearMap.ker (B h) := by rfl
+
 @[simp, grind =] theorem mem_primitiveSubmodule_iff {B : LinearMap.BilinForm R N} {h x : N} :
     x ∈ B.primitiveSubmodule h ↔ B h x = 0 := Iff.rfl
+
 @[simp] theorem primitiveSubmodule_zero (B : LinearMap.BilinForm R N) :
     B.primitiveSubmodule 0 = ⊤ := by ext x; simp
 
@@ -182,11 +191,14 @@ variable {R N : Type*} [CommRing R] [AddCommGroup N] [Module R N]
 $x \mapsto B(h, h) \cdot x - B(h, x) \cdot h$, projecting onto $h^\perp$ without denominators. -/
 def primitiveProjection (B : LinearMap.BilinForm R N) (h : N) : N →ₗ[R] N :=
   B h h • LinearMap.id - (B h).smulRight h
+
 /-- Definitional unfolding of `LinearMap.BilinForm.primitiveProjection`. -/
 theorem primitiveProjection_def (B : LinearMap.BilinForm R N) (h : N) :
     B.primitiveProjection h = B h h • LinearMap.id - (B h).smulRight h := by rfl
+
 @[simp, grind =] theorem primitiveProjection_apply (B : LinearMap.BilinForm R N) (h x : N) :
     B.primitiveProjection h x = B h h • x - B h x • h := by rfl
+
 @[simp] theorem primitiveProjection_zero_left (B : LinearMap.BilinForm R N) :
     B.primitiveProjection 0 = 0 := by ext x; simp
 
@@ -195,6 +207,7 @@ theorem primitiveProjection_mem_primitiveSubmodule (B : LinearMap.BilinForm R N)
     B.primitiveProjection h x ∈ B.primitiveSubmodule h := by
   rw [mem_primitiveSubmodule_iff, primitiveProjection_apply, map_sub, map_smul, map_smul,
     smul_eq_mul, smul_eq_mul, mul_comm, sub_self]
+
 /-- Pairing `h` on the left against any scaled primitive projection value vanishes. -/
 theorem apply_primitiveProjection_right (B : LinearMap.BilinForm R N) (h x : N) :
     B h (B.primitiveProjection h x) = 0 :=
@@ -203,6 +216,7 @@ theorem apply_primitiveProjection_right (B : LinearMap.BilinForm R N) (h x : N) 
 /-- The scaled primitive projection annihilates `h` itself: $\pi_h(h) = 0$. -/
 theorem primitiveProjection_self (B : LinearMap.BilinForm R N) (h : N) :
     B.primitiveProjection h h = 0 := by rw [primitiveProjection_apply, sub_self]
+
 /-- The scaled primitive projection annihilates every scalar multiple of `h`. -/
 theorem primitiveProjection_smul_self (B : LinearMap.BilinForm R N) (h : N) (c : R) :
     B.primitiveProjection h (c • h) = 0 := by rw [map_smul, primitiveProjection_self, smul_zero]
@@ -250,13 +264,16 @@ negative definite on $h^\perp$: every $v \in h^\perp$ satisfies $B(v, v) \le 0$ 
 $B(v, v) = 0 \implies v = 0$. -/
 def HasHodgeIndexAt (B : LinearMap.BilinForm R N) (h : N) : Prop :=
   0 < B h h ∧ ∀ v ∈ B.primitiveSubmodule h, B v v ≤ 0 ∧ (B v v = 0 → v = 0)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.HasHodgeIndexAt`. -/
 theorem hasHodgeIndexAt_def (B : LinearMap.BilinForm R N) (h : N) :
     B.HasHodgeIndexAt h =
       (0 < B h h ∧ ∀ v ∈ B.primitiveSubmodule h, B v v ≤ 0 ∧ (B v v = 0 → v = 0)) := by rfl
+
 @[simp, grind =] theorem hasHodgeIndexAt_iff {B : LinearMap.BilinForm R N} {h : N} :
     B.HasHodgeIndexAt h ↔
       0 < B h h ∧ ∀ v ∈ B.primitiveSubmodule h, B v v ≤ 0 ∧ (B v v = 0 → v = 0) := Iff.rfl
+
 /-- The zero vector never satisfies the Hodge index condition. -/
 theorem not_hasHodgeIndexAt_zero (B : LinearMap.BilinForm R N) :
     ¬ B.HasHodgeIndexAt 0 := by simp [hasHodgeIndexAt_iff]
@@ -264,15 +281,18 @@ theorem not_hasHodgeIndexAt_zero (B : LinearMap.BilinForm R N) :
 /-- The self-pairing `B h h` is strictly positive whenever `B.HasHodgeIndexAt h` holds. -/
 theorem HasHodgeIndexAt.self_pos {B : LinearMap.BilinForm R N} {h : N}
     (hH : B.HasHodgeIndexAt h) : 0 < B h h := hH.1
+
 /-- Every primitive vector $v \in h^\perp$ has nonpositive self-pairing under
 `B.HasHodgeIndexAt h`. -/
 theorem HasHodgeIndexAt.nonpos_of_mem {B : LinearMap.BilinForm R N} {h v : N}
     (hH : B.HasHodgeIndexAt h) (hv : v ∈ B.primitiveSubmodule h) : B v v ≤ 0 := (hH.2 v hv).1
+
 /-- Any primitive vector $v \in h^\perp$ of self-pairing zero vanishes under
 `B.HasHodgeIndexAt h`. -/
 theorem HasHodgeIndexAt.eq_zero_of_mem_of_norm_eq_zero {B : LinearMap.BilinForm R N} {h v : N}
     (hH : B.HasHodgeIndexAt h) (hv : v ∈ B.primitiveSubmodule h) (hv0 : B v v = 0) :
     v = 0 := (hH.2 v hv).2 hv0
+
 /-- On $h^\perp$, a vector is nonzero if and only if its self-pairing is strictly negative. -/
 theorem HasHodgeIndexAt.norm_neg_iff_of_mem {B : LinearMap.BilinForm R N} {h v : N}
     (hH : B.HasHodgeIndexAt h) (hv : v ∈ B.primitiveSubmodule h) :
@@ -285,6 +305,7 @@ $0 \le B(x, x) \text{ and } B(h, x) = 0 \implies x = 0$. -/
 theorem HasHodgeIndexAt.eq_zero_of_nonneg_of_ortho {B : LinearMap.BilinForm R N} {h x : N}
     (hH : B.HasHodgeIndexAt h) (hxx : 0 ≤ B x x) (hhx : B h x = 0) : x = 0 :=
   hH.eq_zero_of_mem_of_norm_eq_zero hhx (le_antisymm (hH.nonpos_of_mem hhx) hxx)
+
 /-- Transfer of the Hodge index condition across linear equivalences. -/
 theorem hasHodgeIndexAt_congr {N' : Type*} [AddCommMonoid N'] [Module R N']
     (e : N ≃ₗ[R] N') (B : LinearMap.BilinForm R N) (h : N) :
@@ -377,14 +398,18 @@ variable {R N : Type*} [CommRing R] [AddCommGroup N] [Module R N]
 $B(\delta, \delta) = -2$. -/
 def IsNodalRoot (B : LinearMap.BilinForm R N) (δ : N) : Prop :=
   B δ δ = -2
+
 /-- Definitional unfolding of `LinearMap.BilinForm.IsNodalRoot`. -/
 theorem isNodalRoot_def (B : LinearMap.BilinForm R N) (δ : N) :
     B.IsNodalRoot δ = (B δ δ = -2) := by rfl
+
 @[simp, grind =] theorem isNodalRoot_iff {B : LinearMap.BilinForm R N} {δ : N} :
     B.IsNodalRoot δ ↔ B δ δ = -2 := Iff.rfl
+
 /-- The self-pairing of a nodal `(-2)`-root is `-2`. -/
 theorem IsNodalRoot.apply_self {B : LinearMap.BilinForm R N} {δ : N}
     (hδ : B.IsNodalRoot δ) : B δ δ = -2 := hδ
+
 /-- Negation preserves the nodal `(-2)`-root property. -/
 theorem isNodalRoot_neg_iff {B : LinearMap.BilinForm R N} {δ : N} :
     B.IsNodalRoot (-δ) ↔ B.IsNodalRoot δ := by simp [isNodalRoot_iff]
@@ -392,15 +417,18 @@ theorem isNodalRoot_neg_iff {B : LinearMap.BilinForm R N} {δ : N} :
 /-- Negating a nodal `(-2)`-root produces a nodal `(-2)`-root. -/
 theorem IsNodalRoot.neg {B : LinearMap.BilinForm R N} {δ : N}
     (hδ : B.IsNodalRoot δ) : B.IsNodalRoot (-δ) := isNodalRoot_neg_iff.mpr hδ
+
 /-- Whenever `(2 : R) ≠ 0`, every nodal `(-2)`-root is nonzero. -/
 theorem IsNodalRoot.ne_zero [NeZero (2 : R)] {B : LinearMap.BilinForm R N} {δ : N}
     (hδ : B.IsNodalRoot δ) : δ ≠ 0 := by
   rintro rfl
   have h0 : (0 : R) = -2 := by simpa using hδ.apply_self
   exact two_ne_zero (neg_eq_zero.mp h0.symm)
+
 /-- When `(2 : R) ≠ 0`, zero is not a nodal `(-2)`-root. -/
 theorem not_isNodalRoot_zero [NeZero (2 : R)] (B : LinearMap.BilinForm R N) :
     ¬ B.IsNodalRoot 0 := fun hδ ↦ hδ.ne_zero rfl
+
 /-- Transfer of nodal `(-2)`-roots across linear equivalences. -/
 theorem isNodalRoot_congr {N' : Type*} [AddCommGroup N'] [Module R N']
     (e : N ≃ₗ[R] N') (B : LinearMap.BilinForm R N) (δ : N) :
@@ -422,11 +450,14 @@ def nodalReflection (B : LinearMap.BilinForm R N) (δ : N) (hδ : B.IsNodalRoot 
     (LinearMap.id + (B.flip δ).smulRight δ)
     (by exact nodalReflection_linear_comp_self B δ hδ)
     (by exact nodalReflection_linear_comp_self B δ hδ)
+
 /-- Definitional unfolding of the underlying linear map of `LinearMap.BilinForm.nodalReflection`. -/
 theorem nodalReflection_def (B : LinearMap.BilinForm R N) (δ : N) (hδ : B.IsNodalRoot δ) :
     (B.nodalReflection δ hδ).toLinearMap = LinearMap.id + (B.flip δ).smulRight δ := by rfl
+
 @[simp, grind =] theorem nodalReflection_apply (B : LinearMap.BilinForm R N) (δ : N)
     (hδ : B.IsNodalRoot δ) (x : N) : B.nodalReflection δ hδ x = x + B x δ • δ := by rfl
+
 @[simp] theorem nodalReflection_symm (B : LinearMap.BilinForm R N) (δ : N)
     (hδ : B.IsNodalRoot δ) : (B.nodalReflection δ hδ).symm = B.nodalReflection δ hδ := by
   ext x; rfl
@@ -436,11 +467,13 @@ theorem nodalReflection_involutive (B : LinearMap.BilinForm R N) (δ : N)
     (hδ : B.IsNodalRoot δ) : Function.Involutive (B.nodalReflection δ hδ) := fun x ↦ by
   simp only [nodalReflection_apply, map_add, map_smul, hδ.apply_self]
   module
+
 /-- Applying a Picard–Lefschetz nodal reflection twice returns the original vector. -/
 theorem nodalReflection_nodalReflection (B : LinearMap.BilinForm R N) (δ : N)
     (hδ : B.IsNodalRoot δ) (x : N) :
     B.nodalReflection δ hδ (B.nodalReflection δ hδ x) = x :=
   B.nodalReflection_involutive δ hδ x
+
 @[simp] theorem nodalReflection_trans_self (B : LinearMap.BilinForm R N) (δ : N)
     (hδ : B.IsNodalRoot δ) :
     (B.nodalReflection δ hδ).trans (B.nodalReflection δ hδ) = LinearEquiv.refl R N := by
@@ -507,33 +540,42 @@ variable {R N : Type*} [CommSemiring R] [PartialOrder R] [AddCommMonoid N] [Modu
 0 < B(h, x)\}$ cut out by `h : N`. -/
 def posCone (B : LinearMap.BilinForm R N) (h : N) : Set N :=
   {x : N | 0 < B x x ∧ 0 < B h x}
+
 /-- Definitional unfolding of `LinearMap.BilinForm.posCone`. -/
 theorem posCone_def (B : LinearMap.BilinForm R N) (h : N) :
     B.posCone h = {x : N | 0 < B x x ∧ 0 < B h x} := by rfl
+
 @[simp, grind =] theorem mem_posCone_iff {B : LinearMap.BilinForm R N} {h x : N} :
     x ∈ B.posCone h ↔ 0 < B x x ∧ 0 < B h x := Iff.rfl
+
 /-- The zero vector does not belong to any `h`-positive cone. -/
 theorem zero_notMem_posCone (B : LinearMap.BilinForm R N) (h : N) :
     (0 : N) ∉ B.posCone h := by simp
+
 /-- Any vector `h` with `0 < B h h` belongs to its own positive cone `B.posCone h`. -/
 theorem self_mem_posCone {B : LinearMap.BilinForm R N} {h : N} (hh : 0 < B h h) :
     h ∈ B.posCone h := ⟨hh, hh⟩
+
 /-- The **fundamental Weyl chamber** $\mathcal{W}_h(B, \Delta) := \{x \in \mathcal{C}^+_h(B) \mid
 \forall \delta \in \Delta,\; 0 \le B(x, \delta)\}$ cut out inside $\mathcal{C}^+_h(B)$ by
 $\Delta \subseteq N$. -/
 def weylChamber (B : LinearMap.BilinForm R N) (h : N) (Δ : Set N) : Set N :=
   {x : N | x ∈ B.posCone h ∧ ∀ δ ∈ Δ, 0 ≤ B x δ}
+
 /-- Definitional unfolding of `LinearMap.BilinForm.weylChamber`. -/
 theorem weylChamber_def (B : LinearMap.BilinForm R N) (h : N) (Δ : Set N) :
     B.weylChamber h Δ = {x : N | x ∈ B.posCone h ∧ ∀ δ ∈ Δ, 0 ≤ B x δ} := by rfl
+
 @[simp, grind =] theorem mem_weylChamber_iff {B : LinearMap.BilinForm R N} {h : N} {Δ : Set N}
     {x : N} : x ∈ B.weylChamber h Δ ↔ x ∈ B.posCone h ∧ ∀ δ ∈ Δ, 0 ≤ B x δ := Iff.rfl
+
 @[simp] theorem weylChamber_empty (B : LinearMap.BilinForm R N) (h : N) :
     B.weylChamber h ∅ = B.posCone h := by ext x; simp
 
 /-- Every Weyl chamber `B.weylChamber h Δ` is contained in the `h`-positive cone `B.posCone h`. -/
 theorem weylChamber_subset_posCone (B : LinearMap.BilinForm R N) (h : N) (Δ : Set N) :
     B.weylChamber h Δ ⊆ B.posCone h := fun _ hx ↦ hx.1
+
 /-- Enlarging the root wall set shrinks the Weyl chamber: `B.weylChamber h` is antitone. -/
 theorem weylChamber_antitone (B : LinearMap.BilinForm R N) (h : N) :
     Antitone (B.weylChamber h) := fun _ _ hsub _ hx ↦ ⟨hx.1, fun δ hδ ↦ hx.2 δ (hsub hδ)⟩
@@ -622,13 +664,17 @@ variable {N : Type*} [AddCommGroup N]
 divisor class `D : N` with respect to a $\mathbb{Z}$-bilinear intersection form `B`. -/
 def k3ArithmeticGenus (B : LinearMap.BilinForm ℤ N) (D : N) : ℤ :=
   1 + B D D / 2
+
 /-- Definitional unfolding of `LinearMap.BilinForm.k3ArithmeticGenus`. -/
 theorem k3ArithmeticGenus_def (B : LinearMap.BilinForm ℤ N) (D : N) :
     B.k3ArithmeticGenus D = 1 + B D D / 2 := by rfl
+
 @[simp] theorem k3ArithmeticGenus_zero (B : LinearMap.BilinForm ℤ N) :
     B.k3ArithmeticGenus 0 = 1 := by simp [k3ArithmeticGenus_def]
+
 @[simp] theorem k3ArithmeticGenus_neg (B : LinearMap.BilinForm ℤ N) (D : N) :
     B.k3ArithmeticGenus (-D) = B.k3ArithmeticGenus D := by simp [k3ArithmeticGenus_def]
+
 @[simp] theorem k3ArithmeticGenus_congr {N' : Type*} [AddCommGroup N'] (e : N ≃ₗ[ℤ] N')
     (B : LinearMap.BilinForm ℤ N) (D : N) :
     (B.congr e).k3ArithmeticGenus (e D) = B.k3ArithmeticGenus D := by simp [k3ArithmeticGenus_def]
@@ -706,11 +752,14 @@ theorem k3ArithmeticGenus_nodalReflection (B : LinearMap.BilinForm ℤ N) (hB : 
 of a nodal curve in $|D|$ with `δ : ℕ` ordinary double points on a K3 surface. -/
 def severiGeometricGenus (B : LinearMap.BilinForm ℤ N) (D : N) (δ : ℕ) : ℤ :=
   B.k3ArithmeticGenus D - δ
+
 /-- Definitional unfolding of `LinearMap.BilinForm.severiGeometricGenus`. -/
 theorem severiGeometricGenus_def (B : LinearMap.BilinForm ℤ N) (D : N) (δ : ℕ) :
     B.severiGeometricGenus D δ = B.k3ArithmeticGenus D - δ := by rfl
+
 @[simp] theorem severiGeometricGenus_zero_nodes (B : LinearMap.BilinForm ℤ N) (D : N) :
     B.severiGeometricGenus D 0 = B.k3ArithmeticGenus D := by simp [severiGeometricGenus_def]
+
 @[simp] theorem severiGeometricGenus_succ (B : LinearMap.BilinForm ℤ N) (D : N) (δ : ℕ) :
     B.severiGeometricGenus D (δ + 1) = B.severiGeometricGenus D δ - 1 := by
   rw [severiGeometricGenus_def, severiGeometricGenus_def]; omega
@@ -757,11 +806,13 @@ $B_d\bigl((x_1, y_1), (x_2, y_2)\bigr) = 2 d x_1 x_2 - 2 y_1 y_2$. -/
 def polarizedRankTwoForm (d : ℤ) : LinearMap.BilinForm ℤ (ℤ × ℤ) :=
   (2 * d) • linMulLin (LinearMap.fst ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ) -
     (2 : ℤ) • linMulLin (LinearMap.snd ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
+
 /-- Definitional unfolding of `LinearMap.BilinForm.polarizedRankTwoForm`. -/
 theorem polarizedRankTwoForm_def (d : ℤ) :
     polarizedRankTwoForm d =
       (2 * d) • linMulLin (LinearMap.fst ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ) -
         (2 : ℤ) • linMulLin (LinearMap.snd ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ) := by rfl
+
 @[simp, grind =] theorem polarizedRankTwoForm_apply (d : ℤ) (u v : ℤ × ℤ) :
     polarizedRankTwoForm d u v = 2 * d * u.1 * v.1 - 2 * u.2 * v.2 := by
   change ((2 * d) * (u.1 * v.1) - 2 * (u.2 * v.2) : ℤ) = 2 * d * u.1 * v.1 - 2 * u.2 * v.2
@@ -825,6 +876,7 @@ theorem hasHodgeIndexAt_polarizedRankTwoForm {d : ℤ} (hd : 1 ≤ d) :
 /-- The vector $\delta = (0, 1)$ lies in $(1, 0)^\perp$ for `polarizedRankTwoForm d`. -/
 theorem snd_mem_primitiveSubmodule_polarizedRankTwoForm (d : ℤ) :
     ((0, 1) : ℤ × ℤ) ∈ (polarizedRankTwoForm d).primitiveSubmodule (1, 0) := by simp
+
 /-- The vector $\delta = (0, 1)$ is a nodal $(-2)$-root of `polarizedRankTwoForm d`. -/
 theorem isNodalRoot_polarizedRankTwoForm_snd (d : ℤ) :
     (polarizedRankTwoForm d).IsNodalRoot (0, 1) := by simp [isNodalRoot_iff]

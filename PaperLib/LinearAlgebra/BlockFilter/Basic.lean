@@ -87,9 +87,12 @@ variable {F E : Type*} [Field F] [AddCommGroup E] [Module F E]
 
 /-- The coordinate support of `v : E` with respect to an `ℕ`-indexed basis `e`. -/
 def supp (e : Module.Basis ℕ F E) (v : E) : Finset ℕ := (e.repr v).support
+
 lemma supp_def (e : Module.Basis ℕ F E) (v : E) : supp e v = (e.repr v).support := rfl
+
 @[simp, grind =] lemma mem_supp_iff {e : Module.Basis ℕ F E} {v : E} {i : ℕ} :
     i ∈ supp e v ↔ e.repr v i ≠ 0 := Finsupp.mem_support_iff
+
 @[simp, grind =] lemma supp_zero (e : Module.Basis ℕ F E) : supp e 0 = ∅ := by simp [supp]
 
 lemma basis_ne_zero (e : Module.Basis ℕ F E) (n : ℕ) : e n ≠ 0 := fun h ↦ by
@@ -133,40 +136,54 @@ lemma supp_sum_subset (e : Module.Basis ℕ F E) {ι : Type*} (s : Finset ι) (f
 /-- Minimum coordinate index in the support of a nonzero vector `v : E`. -/
 def suppMin (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) : ℕ :=
   (supp e v).min' (supp_nonempty_iff.mpr hv)
+
 lemma suppMin_def (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     suppMin e v hv = (supp e v).min' (supp_nonempty_iff.mpr hv) := rfl
+
 @[grind .] lemma suppMin_mem (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) :
     suppMin e v hv ∈ supp e v := Finset.min'_mem _ _
+
 lemma suppMin_le (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) {i : ℕ} (hi : i ∈ supp e v) :
     suppMin e v hv ≤ i := Finset.min'_le _ _ hi
+
 lemma lt_suppMin_iff (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) {n : ℕ} :
     n < suppMin e v hv ↔ ∀ i ∈ supp e v, n < i := Finset.lt_min'_iff _ _
+
 @[simp, grind =] lemma suppMin_smul (e : Module.Basis ℕ F E) {c : F} (hc : c ≠ 0) {v : E}
     (hv : v ≠ 0) (hcv : c • v ≠ 0 := smul_ne_zero hc hv) :
     suppMin e (c • v) hcv = suppMin e v hv := by simp only [suppMin, supp_smul e hc]
+
 @[simp, grind =] lemma suppMin_basis (e : Module.Basis ℕ F E) (n : ℕ) :
     suppMin e (e n) (basis_ne_zero e n) = n := by simp [suppMin]
 
 /-- Maximum coordinate index in the support of a nonzero vector `v : E`. -/
 def suppMax (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) : ℕ :=
   (supp e v).max' (supp_nonempty_iff.mpr hv)
+
 lemma suppMax_def (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     suppMax e v hv = (supp e v).max' (supp_nonempty_iff.mpr hv) := rfl
+
 @[grind .] lemma suppMax_mem (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) :
     suppMax e v hv ∈ supp e v := Finset.max'_mem _ _
+
 lemma le_suppMax (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) {i : ℕ} (hi : i ∈ supp e v) :
     i ≤ suppMax e v hv := Finset.le_max' _ _ hi
+
 lemma suppMax_lt_iff (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) {n : ℕ} :
     suppMax e v hv < n ↔ ∀ i ∈ supp e v, i < n := Finset.max'_lt_iff _ _
+
 lemma suppMin_le_suppMax (e : Module.Basis ℕ F E) {v : E} (hv : v ≠ 0) :
     suppMin e v hv ≤ suppMax e v hv := suppMin_le e hv (suppMax_mem e hv)
+
 lemma suppMax_lt_suppMin_iff (e : Module.Basis ℕ F E) {u v : E} (hu : u ≠ 0) (hv : v ≠ 0) :
     suppMax e u hu < suppMin e v hv ↔ ∀ a ∈ supp e u, ∀ b ∈ supp e v, a < b := by
   simp only [lt_suppMin_iff, suppMax_lt_iff]
   exact ⟨fun h a ha b hb ↦ h b hb a ha, fun h b hb a ha ↦ h a ha b hb⟩
+
 @[simp, grind =] lemma suppMax_smul (e : Module.Basis ℕ F E) {c : F} (hc : c ≠ 0) {v : E}
     (hv : v ≠ 0) (hcv : c • v ≠ 0 := smul_ne_zero hc hv) :
     suppMax e (c • v) hcv = suppMax e v hv := by simp only [suppMax, supp_smul e hc]
+
 @[simp, grind =] lemma suppMax_basis (e : Module.Basis ℕ F E) (n : ℕ) :
     suppMax e (e n) (basis_ne_zero e n) = n := by simp [suppMax]
 
@@ -185,6 +202,7 @@ def IsBlockSeq (e : Module.Basis ℕ F E) (X : ℕ → E) : Prop :=
 
 lemma isBlockSeq_def (e : Module.Basis ℕ F E) (X : ℕ → E) : IsBlockSeq e X =
     ((∀ n : ℕ, X n ≠ 0) ∧ ∀ n : ℕ, ∀ a ∈ supp e (X n), ∀ b ∈ supp e (X (n + 1)), a < b) := rfl
+
 @[simp, grind =] lemma isBlockSeq_iff {e : Module.Basis ℕ F E} {X : ℕ → E} : IsBlockSeq e X ↔
     ((∀ n : ℕ, X n ≠ 0) ∧ ∀ n : ℕ, ∀ a ∈ supp e (X n), ∀ b ∈ supp e (X (n + 1)), a < b) := Iff.rfl
 
@@ -197,6 +215,7 @@ lemma isBlockSeq_iff_suppMax_lt_suppMin {e : Module.Basis ℕ F E} {X : ℕ → 
 
 lemma IsBlockSeq.ne_zero {e : Module.Basis ℕ F E} {X : ℕ → E} (hX : IsBlockSeq e X) (n : ℕ) :
     X n ≠ 0 := hX.1 n
+
 lemma IsBlockSeq.supp_nonempty {e : Module.Basis ℕ F E} {X : ℕ → E} (hX : IsBlockSeq e X)
     (n : ℕ) : (supp e (X n)).Nonempty := supp_nonempty_iff.mpr (hX.ne_zero n)
 
@@ -278,32 +297,45 @@ instance instFunLike : FunLike (BlockSeq e) ℕ E where
 
 @[simp, grind =] lemma coe_mk (f : ℕ → E) (hf : IsBlockSeq e f) :
     ((mk f hf : BlockSeq e) : ℕ → E) = f := rfl
+
 @[simp, grind =] lemma toFun_eq_coe (X : BlockSeq e) : X.toFun = X := rfl
+
 lemma isBlockSeq (X : BlockSeq e) : IsBlockSeq e X := X.isBlockSeq'
+
 lemma ne_zero (X : BlockSeq e) (n : ℕ) : X n ≠ 0 := X.isBlockSeq.ne_zero n
+
 lemma supp_nonempty (X : BlockSeq e) (n : ℕ) : (supp e (X n)).Nonempty :=
   X.isBlockSeq.supp_nonempty n
+
 lemma lt_of_lt (X : BlockSeq e) {m n : ℕ} (hmn : m < n) {a b : ℕ}
     (ha : a ∈ supp e (X m)) (hb : b ∈ supp e (X n)) : a < b := X.isBlockSeq.lt_of_lt hmn ha hb
+
 lemma pairwise_disjoint_supp (X : BlockSeq e) :
     Pairwise (fun m n : ℕ ↦ Disjoint (supp e (X m)) (supp e (X n))) :=
   X.isBlockSeq.pairwise_disjoint_supp
+
 lemma le_min_supp (X : BlockSeq e) (n : ℕ) : ∀ a ∈ supp e (X n), n ≤ a :=
   X.isBlockSeq.le_min_supp n
+
 lemma linearIndependent (X : BlockSeq e) : LinearIndependent F X :=
   X.isBlockSeq.linearIndependent
+
 lemma injective (X : BlockSeq e) : Function.Injective X := X.linearIndependent.injective
 
 /-- The canonical block sequence `n ↦ e n` formed by the basis vectors themselves. -/
 noncomputable def basisSeq (e : Module.Basis ℕ F E) : BlockSeq e := ⟨e, isBlockSeq_basis e⟩
+
 lemma basisSeq_def (e : Module.Basis ℕ F E) : basisSeq e = ⟨e, isBlockSeq_basis e⟩ := rfl
+
 @[simp, grind =] lemma basisSeq_apply (e : Module.Basis ℕ F E) (n : ℕ) : basisSeq e n = e n := rfl
 
 /-- Reindexing a block sequence along a strictly increasing map `φ : ℕ → ℕ`. -/
 def compStrictMono (X : BlockSeq e) {φ : ℕ → ℕ} (hφ : StrictMono φ) : BlockSeq e :=
   ⟨X ∘ φ, X.isBlockSeq.comp_strictMono hφ⟩
+
 lemma compStrictMono_def (X : BlockSeq e) {φ : ℕ → ℕ} (hφ : StrictMono φ) :
     X.compStrictMono hφ = ⟨X ∘ φ, X.isBlockSeq.comp_strictMono hφ⟩ := rfl
+
 @[simp, grind =] lemma compStrictMono_apply (X : BlockSeq e) {φ : ℕ → ℕ} (hφ : StrictMono φ)
     (n : ℕ) : X.compStrictMono hφ n = X (φ n) := rfl
 
@@ -335,11 +367,14 @@ def IsBlockList (e : Module.Basis ℕ F E) (l : List E) : Prop :=
 lemma isBlockList_def (e : Module.Basis ℕ F E) (l : List E) : IsBlockList e l =
     ((∀ v ∈ l, v ≠ 0) ∧
       ∀ i (hi : i + 1 < l.length), ∀ a ∈ supp e l[i], ∀ b ∈ supp e l[i + 1], a < b) := rfl
+
 @[simp, grind =] lemma isBlockList_iff {e : Module.Basis ℕ F E} {l : List E} : IsBlockList e l ↔
     ((∀ v ∈ l, v ≠ 0) ∧
       ∀ i (hi : i + 1 < l.length), ∀ a ∈ supp e l[i], ∀ b ∈ supp e l[i + 1], a < b) := Iff.rfl
+
 @[grind .] lemma isBlockList_nil (e : Module.Basis ℕ F E) : IsBlockList e [] :=
   ⟨fun _ h ↦ by simp at h, fun _ hi ↦ by simp at hi⟩
+
 @[grind =] lemma isBlockList_singleton (e : Module.Basis ℕ F E) {v : E} :
     IsBlockList e [v] ↔ v ≠ 0 := by
   simp only [isBlockList_iff, List.mem_singleton, forall_eq, List.length_singleton]
@@ -347,8 +382,10 @@ lemma isBlockList_def (e : Module.Basis ℕ F E) (l : List E) : IsBlockList e l 
 
 lemma IsBlockList.ne_zero_of_mem {e : Module.Basis ℕ F E} {l : List E} (hl : IsBlockList e l)
     {v : E} (hv : v ∈ l) : v ≠ 0 := hl.1 v hv
+
 lemma IsBlockList.ne_zero_get {e : Module.Basis ℕ F E} {l : List E} (hl : IsBlockList e l)
     {i : ℕ} (hi : i < l.length) : l[i] ≠ 0 := hl.ne_zero_of_mem (List.getElem_mem hi)
+
 lemma IsBlockList.supp_nonempty_get {e : Module.Basis ℕ F E} {l : List E} (hl : IsBlockList e l)
     {i : ℕ} (hi : i < l.length) : (supp e l[i]).Nonempty :=
   supp_nonempty_iff.mpr (hl.ne_zero_get hi)
@@ -399,15 +436,21 @@ lemma toList_injective : Function.Injective (BlockPrefix.toList (e := e)) :=
 
 /-- Length of a finite block prefix. -/
 def length (x : BlockPrefix e) : ℕ := x.toList.length
+
 lemma length_def (x : BlockPrefix e) : x.length = x.toList.length := rfl
+
 lemma isBlockList (x : BlockPrefix e) : IsBlockList e x.toList := x.isBlockList'
+
 lemma ne_zero_of_mem (x : BlockPrefix e) {v : E} (hv : v ∈ x.toList) : v ≠ 0 :=
   x.isBlockList.ne_zero_of_mem hv
 
 /-- The empty block prefix `[]` in `BlockPrefix e`. -/
 def empty (e : Module.Basis ℕ F E) : BlockPrefix e := ⟨[], isBlockList_nil e⟩
+
 lemma empty_def (e : Module.Basis ℕ F E) : empty e = ⟨[], isBlockList_nil e⟩ := rfl
+
 @[simp, grind =] lemma toList_empty (e : Module.Basis ℕ F E) : (empty e).toList = [] := rfl
+
 @[simp, grind =] lemma length_empty (e : Module.Basis ℕ F E) : (empty e).length = 0 := rfl
 
 /-- Default inhabitant of `BlockPrefix e` given by `BlockPrefix.empty e`. -/
@@ -416,26 +459,33 @@ instance instInhabited : Inhabited (BlockPrefix e) := ⟨empty e⟩
 /-- The singleton block prefix `[v]` associated to a nonzero vector `v ≠ 0`. -/
 def singleton (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) : BlockPrefix e :=
   ⟨[v], (isBlockList_singleton e).mpr hv⟩
+
 lemma singleton_def (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     singleton e v hv = ⟨[v], (isBlockList_singleton e).mpr hv⟩ := rfl
+
 @[simp, grind =] lemma toList_singleton (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     (singleton e v hv).toList = [v] := rfl
+
 @[simp, grind =] lemma length_singleton (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     (singleton e v hv).length = 1 := rfl
 
 /-- Truncation of a finite block prefix `x` to its first `k` entries. -/
 def take (x : BlockPrefix e) (k : ℕ) : BlockPrefix e :=
   ⟨x.toList.take k, x.isBlockList.take k⟩
+
 lemma take_def (x : BlockPrefix e) (k : ℕ) :
     x.take k = ⟨x.toList.take k, x.isBlockList.take k⟩ := rfl
+
 @[simp, grind =] lemma toList_take (x : BlockPrefix e) (k : ℕ) :
     (x.take k).toList = x.toList.take k := rfl
+
 @[simp, grind =] lemma length_take (x : BlockPrefix e) (k : ℕ) :
     (x.take k).length = min k x.length := List.length_take
 
 /-- Combined coordinate support `⋃ v ∈ x.toList, supp e v` of a finite block prefix `x`. -/
 def supp (x : BlockPrefix e) : Finset ℕ :=
   x.toList.foldr (fun v s ↦ LinearAlgebra.supp e v ∪ s) ∅
+
 lemma supp_def (x : BlockPrefix e) :
     x.supp = x.toList.foldr (fun v s ↦ LinearAlgebra.supp e v ∪ s) ∅ := rfl
 
@@ -452,6 +502,7 @@ lemma mem_supp_iff {x : BlockPrefix e} {i : ℕ} :
       fun ⟨w, hw, hwi⟩ ↦ hw.elim (fun h ↦ Or.inl (h ▸ hwi)) (fun h ↦ Or.inr (ih.mpr ⟨w, h, hwi⟩))⟩
 
 @[simp, grind =] lemma supp_empty (e : Module.Basis ℕ F E) : (empty e).supp = ∅ := rfl
+
 @[simp, grind =] lemma supp_singleton (e : Module.Basis ℕ F E) (v : E) (hv : v ≠ 0) :
     (singleton e v hv).supp = LinearAlgebra.supp e v := by simp [supp]
 
@@ -474,12 +525,16 @@ def IsPrefixOf (x : BlockPrefix e) (X : BlockSeq e) : Prop :=
 
 lemma isPrefixOf_def (x : BlockPrefix e) (X : BlockSeq e) :
     x.IsPrefixOf X = ∀ i : Fin x.length, X i = x.toList[i] := rfl
+
 @[simp, grind =] lemma isPrefixOf_iff {x : BlockPrefix e} {X : BlockSeq e} :
     x.IsPrefixOf X ↔ ∀ i : Fin x.length, X i = x.toList[i] := Iff.rfl
+
 @[grind .] lemma empty_isPrefixOf (X : BlockSeq e) : (empty e).IsPrefixOf X :=
   fun i ↦ Fin.elim0 i
+
 @[grind =] lemma singleton_isPrefixOf_iff (v : E) (hv : v ≠ 0) (X : BlockSeq e) :
     (singleton e v hv).IsPrefixOf X ↔ X 0 = v := by simp [isPrefixOf_iff]
+
 lemma IsPrefixOf.eq_get {x : BlockPrefix e} {X : BlockSeq e} (h : x.IsPrefixOf X)
     (i : Fin x.length) : X i = x.toList[i] := h i
 
@@ -492,14 +547,19 @@ variable {e : Module.Basis ℕ F E}
 /-- The finite initial segment `X ↾ k : BlockPrefix e` of length `k` of a block sequence `X`. -/
 def take (X : BlockSeq e) (k : ℕ) : BlockPrefix e :=
   ⟨List.ofFn (fun i : Fin k ↦ X i), isBlockList_ofFn_of_isBlockSeq X.isBlockSeq k⟩
+
 lemma take_def (X : BlockSeq e) (k : ℕ) : X.take k =
     ⟨List.ofFn (fun i : Fin k ↦ X i), isBlockList_ofFn_of_isBlockSeq X.isBlockSeq k⟩ := rfl
+
 @[simp, grind =] lemma toList_take (X : BlockSeq e) (k : ℕ) :
     (X.take k).toList = List.ofFn (fun i : Fin k ↦ X i) := rfl
+
 @[simp, grind =] lemma length_take (X : BlockSeq e) (k : ℕ) : (X.take k).length = k :=
   List.length_ofFn
+
 @[simp, grind =] lemma take_zero (X : BlockSeq e) : X.take 0 = BlockPrefix.empty e := by
   ext; simp
+
 @[grind .] lemma take_isPrefixOf (X : BlockSeq e) (k : ℕ) : (X.take k).IsPrefixOf X :=
   fun i ↦ by simp
 
@@ -541,25 +601,36 @@ variable {e : Module.Basis ℕ F E}
 
 /-- The `F`-linear subspace spanned by the entries of a block sequence `X : BlockSeq e`. -/
 def submodule (X : BlockSeq e) : Submodule F E := Submodule.span F (Set.range X)
+
 lemma submodule_def (X : BlockSeq e) : X.submodule = Submodule.span F (Set.range X) := rfl
+
 @[simp, grind =] lemma mem_submodule_iff {X : BlockSeq e} {v : E} :
     v ∈ X.submodule ↔ v ∈ Submodule.span F (Set.range X) := Iff.rfl
+
 lemma apply_mem_submodule (X : BlockSeq e) (n : ℕ) : X n ∈ X.submodule :=
   Submodule.subset_span (Set.mem_range_self n)
 
 /-- The nonzero span `⟨X⟩ = X.submodule \ {0}` of a block sequence `X : BlockSeq e`. -/
 def span (X : BlockSeq e) : Set E := (X.submodule : Set E) \ {0}
+
 lemma span_def (X : BlockSeq e) : X.span = (X.submodule : Set E) \ {0} := rfl
+
 @[simp, grind =] lemma mem_span_iff {X : BlockSeq e} {v : E} :
     v ∈ X.span ↔ v ∈ X.submodule ∧ v ≠ 0 := Iff.rfl
+
 lemma apply_mem_span (X : BlockSeq e) (n : ℕ) : X n ∈ X.span :=
   ⟨X.apply_mem_submodule n, X.ne_zero n⟩
+
 lemma zero_notMem_span (X : BlockSeq e) : (0 : E) ∉ X.span := fun h ↦ h.2 rfl
+
 lemma smul_mem_span {X : BlockSeq e} {c : F} (hc : c ≠ 0) {v : E} (hv : v ∈ X.span) :
     c • v ∈ X.span := ⟨X.submodule.smul_mem c hv.1, smul_ne_zero hc hv.2⟩
+
 lemma neg_mem_span {X : BlockSeq e} {v : E} (hv : v ∈ X.span) : -v ∈ X.span :=
   ⟨X.submodule.neg_mem hv.1, neg_ne_zero.mpr hv.2⟩
+
 lemma span_subset_submodule (X : BlockSeq e) : X.span ⊆ (X.submodule : Set E) := Set.sdiff_subset
+
 lemma submodule_eq_insert_zero_span (X : BlockSeq e) :
     (X.submodule : Set E) = insert 0 X.span := by
   ext v; simp only [SetLike.mem_coe, Set.mem_insert_iff, mem_span_iff]
@@ -776,8 +847,10 @@ noncomputable def tailAfter (X : BlockSeq e) (n : ℕ) : BlockSeq e :=
 
 lemma tailAfter_def (X : BlockSeq e) (n : ℕ) : X.tailAfter n =
     X.compStrictMono (fun _ _ h ↦ Nat.add_lt_add_left h (X.tailAfterIndex n)) := rfl
+
 @[simp, grind =] lemma tailAfter_apply (X : BlockSeq e) (n j : ℕ) :
     X.tailAfter n j = X (X.tailAfterIndex n + j) := rfl
+
 lemma lt_supp_tailAfter (X : BlockSeq e) (n j : ℕ) :
     ∀ a ∈ supp e (X.tailAfter n j), n < a :=
   (X.tailAfterIndex_le_iff n (X.tailAfterIndex n + j)).mp (Nat.le_add_right _ _)
@@ -858,12 +931,15 @@ noncomputable def tailAfterPrefix (X : BlockSeq e) (x : BlockPrefix e) : BlockSe
 
 lemma tailAfterPrefix_def (X : BlockSeq e) (x : BlockPrefix e) :
     X.tailAfterPrefix x = if h : x.supp.Nonempty then X.tailAfter (x.supp.max' h) else X := rfl
+
 @[simp, grind =] lemma tailAfterPrefix_empty (X : BlockSeq e) :
     X.tailAfterPrefix (BlockPrefix.empty e) = X := by simp [tailAfterPrefix]
+
 @[simp, grind =] lemma tailAfterPrefix_singleton (X : BlockSeq e) {v : E} (hv : v ≠ 0) :
     X.tailAfterPrefix (BlockPrefix.singleton e v hv) = X.tailAfter (suppMax e v hv) := by
   have hne : (supp e v).Nonempty := supp_nonempty_iff.mpr hv
   simp only [tailAfterPrefix, BlockPrefix.supp_singleton, hne, ↓reduceDIte, suppMax_def]
+
 lemma tailAfterPrefix_eq_tailAfter {X : BlockSeq e} {x : BlockPrefix e} (h : x.supp.Nonempty) :
     X.tailAfterPrefix x = X.tailAfter (x.supp.max' h) := by
   simp only [tailAfterPrefix, h, ↓reduceDIte]
@@ -884,7 +960,9 @@ theorem mem_span_tailAfterPrefix_iff (X : BlockSeq e) (x : BlockPrefix e) {v : E
 
 /-- Preorder on `BlockSeq e` given by span inclusion `X ≤ Y ↔ X.span ⊆ Y.span`. -/
 instance instPreorder : Preorder (BlockSeq e) := Preorder.lift (fun X : BlockSeq e ↦ X.span)
+
 @[simp, grind =] lemma le_iff_span_subset {X Y : BlockSeq e} : X ≤ Y ↔ X.span ⊆ Y.span := Iff.rfl
+
 lemma le_iff_submodule_le {X Y : BlockSeq e} : X ≤ Y ↔ X.submodule ≤ Y.submodule := by
   refine ⟨fun h v hv ↦ ?_, fun h v hv ↦ ⟨h hv.1, hv.2⟩⟩
   by_cases hv0 : v = 0
@@ -904,10 +982,13 @@ lemma le_basisSeq (X : BlockSeq e) : X ≤ basisSeq e := by
 
 lemma tailAfter_le (X : BlockSeq e) (n : ℕ) : X.tailAfter n ≤ X :=
   fun _ hv ↦ ((X.mem_span_tailAfter_iff n).mp hv).1
+
 lemma tailAfterPrefix_le (X : BlockSeq e) (x : BlockPrefix e) : X.tailAfterPrefix x ≤ X :=
   fun _ hv ↦ ((X.mem_span_tailAfterPrefix_iff x).mp hv).1
+
 lemma tailAfter_mono {X Y : BlockSeq e} (h : X ≤ Y) (n : ℕ) : X.tailAfter n ≤ Y.tailAfter n := by
   intro v hv; rw [mem_span_tailAfter_iff] at hv ⊢; exact ⟨h hv.1, hv.2⟩
+
 lemma tailAfter_antitone (X : BlockSeq e) {m n : ℕ} (h : m ≤ n) :
     X.tailAfter n ≤ X.tailAfter m := by
   intro v hv; rw [mem_span_tailAfter_iff] at hv ⊢
@@ -915,19 +996,26 @@ lemma tailAfter_antitone (X : BlockSeq e) {m n : ℕ} (h : m ≤ n) :
 
 /-- Almost-inclusion relation `X ⪯* Y` on `BlockSeq e`: `X.tailAfter n ≤ Y` for some `n`. -/
 def leStar (X Y : BlockSeq e) : Prop := ∃ n : ℕ, X.tailAfter n ≤ Y
+
 lemma leStar_def (X Y : BlockSeq e) : X.leStar Y = ∃ n : ℕ, X.tailAfter n ≤ Y := rfl
+
 @[simp, grind =] lemma leStar_iff {X Y : BlockSeq e} : X.leStar Y ↔ ∃ n : ℕ, X.tailAfter n ≤ Y :=
   Iff.rfl
+
 lemma leStar_of_le {X Y : BlockSeq e} (h : X ≤ Y) : X.leStar Y := ⟨0, (X.tailAfter_le 0).trans h⟩
+
 lemma leStar_refl (X : BlockSeq e) : X.leStar X := leStar_of_le le_rfl
+
 lemma leStar.trans {X Y Z : BlockSeq e} (hXY : X.leStar Y) (hYZ : Y.leStar Z) : X.leStar Z := by
   obtain ⟨m, hm⟩ := hXY
   obtain ⟨n, hn⟩ := hYZ
   refine ⟨max m n, ?_⟩
   rw [← X.tailAfter_tailAfter m n]
   exact (tailAfter_mono hm n).trans hn
+
 lemma tailAfter_leStar (X : BlockSeq e) (n : ℕ) : (X.tailAfter n).leStar X :=
   leStar_of_le (X.tailAfter_le n)
+
 lemma tailAfterPrefix_leStar (X : BlockSeq e) (x : BlockPrefix e) :
     (X.tailAfterPrefix x).leStar X := leStar_of_le (X.tailAfterPrefix_le x)
 
@@ -940,21 +1028,28 @@ variable {e : Module.Basis ℕ F E}
 /-- Subordination relation `x⃗ ⪯ Y` for a finite block prefix `x` and infinite block sequence `Y`:
 every vector in `x.toList` lies in `Y.span`. -/
 def leSeq (x : BlockPrefix e) (Y : BlockSeq e) : Prop := ∀ v ∈ x.toList, v ∈ Y.span
+
 lemma leSeq_def (x : BlockPrefix e) (Y : BlockSeq e) :
     x.leSeq Y = ∀ v ∈ x.toList, v ∈ Y.span := rfl
+
 @[simp, grind =] lemma leSeq_iff {x : BlockPrefix e} {Y : BlockSeq e} :
     x.leSeq Y ↔ ∀ v ∈ x.toList, v ∈ Y.span := Iff.rfl
+
 @[grind .] lemma empty_leSeq (Y : BlockSeq e) : (empty e).leSeq Y := fun _ h ↦ by simp at h
+
 @[grind =] lemma singleton_leSeq_iff (v : E) (hv : v ≠ 0) (Y : BlockSeq e) :
     (singleton e v hv).leSeq Y ↔ v ∈ Y.span := by simp [leSeq_iff]
+
 lemma leSeq.trans {x : BlockPrefix e} {Y Z : BlockSeq e} (hxY : x.leSeq Y) (hYZ : Y ≤ Z) :
     x.leSeq Z := fun v hv ↦ hYZ (hxY v hv)
+
 lemma IsPrefixOf.leSeq {x : BlockPrefix e} {X : BlockSeq e} (h : x.IsPrefixOf X) : x.leSeq X := by
   intro v hv
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
   have hEq : X i = x.toList[i] := h.eq_get ⟨i, hi⟩
   rw [← hEq]
   exact X.apply_mem_span i
+
 lemma take_leSeq (X : BlockSeq e) (k : ℕ) : (X.take k).leSeq X := (X.take_isPrefixOf k).leSeq
 
 /-- Every finite block prefix `x` subordinate to `Y` extends to a block sequence `Z ≤ Y` with
@@ -1009,8 +1104,11 @@ variable {e : Module.Basis ℕ F E}
 
 /-- Coordinate embedding `BlockSeq e → (ℕ → (ℕ →₀ F))` sending `X ↦ (fun n ↦ e.repr (X n))`. -/
 noncomputable def toRepr (X : BlockSeq e) : ℕ → (ℕ →₀ F) := fun n ↦ e.repr (X n)
+
 lemma toRepr_def (X : BlockSeq e) : X.toRepr = fun n ↦ e.repr (X n) := rfl
+
 @[simp, grind =] lemma toRepr_apply (X : BlockSeq e) (n : ℕ) : X.toRepr n = e.repr (X n) := rfl
+
 lemma injective_toRepr : Function.Injective (toRepr (e := e)) := fun _ _ h ↦
   DFunLike.ext _ _ fun n ↦ e.repr.injective (congrFun h n)
 
@@ -1056,11 +1154,15 @@ variable {e : Module.Basis ℕ F E}
 
 /-- The basic cylinder `[x⃗] = {X : BlockSeq e | x⃗ ⊑ X}` in `BlockSeq e`. -/
 def cylinder (x : BlockPrefix e) : Set (BlockSeq e) := {X : BlockSeq e | x.IsPrefixOf X}
+
 lemma cylinder_def (x : BlockPrefix e) : x.cylinder = {X : BlockSeq e | x.IsPrefixOf X} := rfl
+
 @[simp, grind =] lemma mem_cylinder_iff {x : BlockPrefix e} {X : BlockSeq e} :
     X ∈ x.cylinder ↔ x.IsPrefixOf X := Iff.rfl
+
 @[simp, grind =] lemma cylinder_empty (e : Module.Basis ℕ F E) :
     (empty e).cylinder = Set.univ := by ext X; simp
+
 lemma take_mem_cylinder (X : BlockSeq e) (k : ℕ) : X ∈ (X.take k).cylinder := X.take_isPrefixOf k
 
 /-- Every basic cylinder `x.cylinder` is clopen in `BlockSeq e`. -/

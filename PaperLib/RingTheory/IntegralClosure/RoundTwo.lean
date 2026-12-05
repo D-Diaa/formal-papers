@@ -318,7 +318,7 @@ end IsOrderBasis
 
 end OrderBasis
 
-/-! ### 2. Fiber Algebra, Radical, and Multiplier Subspace at `X - C α` -/
+/-! ### 2. Fiber Algebra, Radical, and Multiplier Order at `X - C α` -/
 
 private theorem algebraMap_C_eq {E K : Type*} [Field E] [Field K] [Algebra E K] [Algebra E[X] K]
     [IsScalarTower E E[X] K] (c : E) :

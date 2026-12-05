@@ -171,6 +171,7 @@ private def extendMultilinearFin {m n : ℕ}
     (a : ∀ j : Fin m, MultilinearMap (RingHom.id ℤ) (fun _ : Fin (j.1 + 1) ↦ V) B) (j : Fin n) :
     MultilinearMap (RingHom.id ℤ) (fun _ : Fin (j.1 + 1) ↦ V) B :=
   if h : j.1 < m then a ⟨j.1, h⟩ else 0
+
 private lemma sum_extendMultilinearFin_evalDiag {m n : ℕ} (hmn : m ≤ n)
     (a : ∀ j : Fin m, MultilinearMap (RingHom.id ℤ) (fun _ : Fin (j.1 + 1) ↦ V) B) (x : V) :
     ∑ j : Fin n, (extendMultilinearFin a j).evalDiag x = ∑ i : Fin m, (a i).evalDiag x := by
@@ -238,6 +239,7 @@ theorem eval_rat_smul_eq_sum [Module ℚ V] [Module ℚ B] {d : ℕ} {f : V → 
     (hf : ∀ x, f x = a₀ + ∑ j : Fin d, (a j).evalDiag x) (r : ℚ) (x : V) :
     f (r • x) = a₀ + ∑ j : Fin d, r ^ (j.1 + 1) • (a j).evalDiag x := by
   rw [hf (r • x)]; exact congr_arg (a₀ + ·) (sum_congr rfl fun j _ ↦ (a j).evalDiag_rat_smul r x)
+
 private lemma fwdDiff_iter_smul_const_fun {R Y G : Type*} [Ring R] [AddCommMonoid Y]
     [AddCommGroup G] [Module R G] (h : Y) (φ : Y → R) (b : G) (n : ℕ) :
     Δ_[h]^[n] (fun y ↦ φ y • b) = fun y ↦ (Δ_[h]^[n] φ y) • b := by
@@ -247,6 +249,7 @@ private lemma fwdDiff_iter_smul_const_fun {R Y G : Type*} [Ring R] [AddCommMonoi
     have hstep : Δ_[h] (fun y ↦ φ y • b) = fun y ↦ (Δ_[h] φ y) • b := by
       ext y; simp [fwdDiff, sub_smul]
     rw [iterate_succ_apply, hstep, ih, iterate_succ_apply]
+
 private lemma fwdDiff_iter_sum_apply {α Y G : Type*} [AddCommMonoid Y] [AddCommGroup G]
     (h : Y) (n : ℕ) (s : Finset α) (f : α → Y → G) (y : Y) :
     Δ_[h]^[n] (fun r ↦ ∑ a ∈ s, f a r) y = ∑ a ∈ s, Δ_[h]^[n] (f a) y := by
@@ -498,6 +501,7 @@ private lemma fwdDiff_iter_one_mul_apply (k : ℕ) (f : ℤ → ℤ) (y : ℤ) :
         congr_fun (iterate_succ_apply (Δ_[(1 : ℤ)]) k f).symm (y + 1)
       simp only [Nat.add_sub_cancel] at h1 h2 ⊢
       rw [h1, h2]; push_cast; ring
+
 private lemma fwdDiff_iter_pow_zero_nonneg (k d : ℕ) :
     0 ≤ (Δ_[(1 : ℤ)]^[k] (fun z : ℤ ↦ z ^ d)) 0 := by
   induction d generalizing k with
@@ -518,6 +522,7 @@ private lemma fwdDiff_iter_pow_zero_nonneg (k d : ℕ) :
         exact (sub_eq_iff_eq_add.mp h.symm).trans (add_comm _ _)
       rw [Nat.add_sub_cancel, zero_add, hshift]
       exact mul_nonneg (Nat.cast_nonneg _) (add_nonneg (ih k) (ih (k + 1)))
+
 private lemma fwdDiff_iter_pow_zero_pos {k d : ℕ} (hk : 1 ≤ k) (hkd : k ≤ d) :
     0 < (Δ_[(1 : ℤ)]^[k] (fun z : ℤ ↦ z ^ d)) 0 := by
   induction d generalizing k with
@@ -543,10 +548,12 @@ private lemma fwdDiff_iter_pow_zero_pos {k d : ℕ} (hk : 1 ≤ k) (hkd : k ≤ 
     | succ k'' =>
       exact add_pos_of_pos_of_nonneg (ih (Nat.succ_pos k'') (by omega))
         (fwdDiff_iter_pow_zero_nonneg (k'' + 2) d)
+
 private lemma fwdDiff_iter_const_smul_fun {S Y G : Type*} [Monoid S] [AddCommMonoid Y]
     [AddCommGroup G] [DistribMulAction S G] (c : S) (h : Y) (f : Y → G) (n : ℕ) (y : Y) :
     Δ_[h]^[n] (fun x ↦ c • f x) y = c • Δ_[h]^[n] f y :=
   congr_fun (fwdDiff_iter_const_smul h c f n) y
+
 private lemma fwdDiff_iter_choose_mul_rat (j i m : ℕ) (hm : i ≤ m) :
     (Δ_[(1 : ℕ)]^[m] (fun r : ℕ ↦ ((j * r).choose i : ℚ))) 0 =
       if i = m then (j : ℚ) ^ m else 0 := by
@@ -588,6 +595,7 @@ private lemma fwdDiff_iter_choose_mul_rat (j i m : ℕ) (hm : i ≤ m) :
         rw [hPdeg, hlead, Pi.smul_apply, Pi.natCast_apply, smul_eq_mul,
           mul_comm _ (i.factorial : ℚ), ← mul_assoc, mul_inv_cancel₀ hfac, one_mul] at hdeg_eval
         simp [hdeg_eval]
+
 private lemma fwdDiff_iter_choose_mul_smul {B : Type*} [AddCommGroup B] [Module ℚ B]
     (j i m : ℕ) (hm : i ≤ m) (b : B) :
     (Δ_[(1 : ℕ)]^[m] (fun r : ℕ ↦ (j * r).choose i • b)) 0 =
@@ -599,6 +607,7 @@ private lemma fwdDiff_iter_choose_mul_smul {B : Type*} [AddCommGroup B] [Module 
   split_ifs
   · rw [← Nat.cast_smul_eq_nsmul ℚ, Nat.cast_pow]
   · exact zero_smul ℚ b
+
 private lemma shift_nsmul_eq_sum_range_of_fwdDiff_iter_eq_zero {Y B : Type*} [AddCommMonoid Y]
     [AddCommGroup B] {k : ℕ} {g : Y → B} (hg : ∀ x u : Y, Δ_[u]^[k] g x = 0)
     (h : Y) (m : ℕ) (y : Y) : g (y + m • h) = ∑ i ∈ range k, m.choose i • Δ_[h]^[i] g y := by
@@ -613,6 +622,7 @@ private lemma shift_nsmul_eq_sum_range_of_fwdDiff_iter_eq_zero {Y B : Type*} [Ad
       rw [Nat.add_comm, iterate_add_apply, (funext fun z ↦ hg z h : Δ_[h]^[k] g = 0),
         fwdDiff_iter_zero_right]
     rw [hzero, Pi.zero_apply, smul_zero]
+
 private lemma fwdDiff_fwdDiff_iter_eq_zero_of_fwdDiff_iter_eq_zero {Y B : Type*} [AddCommMonoid Y]
     [AddCommGroup B] [Module ℚ B] {k : ℕ} (hk : 1 ≤ k) {g : Y → B}
     (hg : ∀ x u : Y, Δ_[u]^[k] g x = 0) (v h x : Y) : Δ_[v] (Δ_[h]^[k - 1] g) x = 0 := by
@@ -728,6 +738,7 @@ theorem isGroupPolynomialOfDegLe_of_forall_fwdDiff_iter_eq_zero {Y B : Type*} [A
         (TauCeti.fwdDiffList tl f)) x
       simpa using hcomm.trans
         (fwdDiff_fwdDiff_iter_eq_zero_of_fwdDiff_iter_eq_zero (by omega) hg v u x)
+
 private lemma list_perm_ofFn_comp {α : Type*} {n : ℕ} (σ : Equiv.Perm (Fin n)) (h : Fin n → α) :
     (List.ofFn (h ∘ σ)).Perm (List.ofFn h) := by
   rw [List.ofFn_eq_map, List.ofFn_eq_map, ← List.map_map]
@@ -735,6 +746,7 @@ private lemma list_perm_ofFn_comp {α : Type*} {n : ℕ} (σ : Equiv.Perm (Fin n
     (List.nodup_finRange n)).mpr fun i ↦ ?_)
   simp only [List.mem_map, List.mem_finRange, true_and]
   exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨σ.symm i, σ.apply_symm_apply i⟩⟩
+
 private lemma list_eq_ofFn_get_finCongr {α : Type*} {n : ℕ} (l : List α) (hl : l.length = n) :
     l = List.ofFn (l.get ∘ finCongr hl.symm) := by cases hl; exact (List.ofFn_get l).symm
 
@@ -890,6 +902,7 @@ theorem eq_sum_evalDiag_of_apply_zero {V B : Type*} [AddCommGroup V] [AddCommGro
     simp only [hf0, MultilinearMap.evalDiag_zero_of_pos (Nat.succ_pos _), sum_const_zero,
       add_zero] at h0; exact h0.symm
   simpa [ha₀] using hfeq x
+
 private lemma rat_smul_sub_evalDiag_eq_zero {V B F : Type*}
     [AddCommGroup V] [Module ℚ V] [AddCommGroup B] [Field F] [CharZero F] [Module F B]
     {d : ℕ} {f : V → B} {q : ℚ} {c : F}

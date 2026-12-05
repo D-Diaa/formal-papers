@@ -63,66 +63,91 @@ variable {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 
 /-- Zero element $(0, 0)$ of `SpinFactor B`. -/
 instance instZero : Zero (SpinFactor B) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity $(1, 0)$ of `SpinFactor B`. -/
 instance instOne : One (SpinFactor B) := ⟨⟨1, 0⟩⟩
+
 /-- Componentwise addition on `SpinFactor B`. -/
 instance instAdd : Add (SpinFactor B) := ⟨fun x y ↦ ⟨x.scalar + y.scalar, x.vec + y.vec⟩⟩
+
 /-- Componentwise negation on `SpinFactor B`. -/
 instance instNeg : Neg (SpinFactor B) := ⟨fun x ↦ ⟨-x.scalar, -x.vec⟩⟩
+
 /-- Componentwise subtraction on `SpinFactor B`. -/
 instance instSub : Sub (SpinFactor B) := ⟨fun x y ↦ ⟨x.scalar - y.scalar, x.vec - y.vec⟩⟩
+
 /-- Componentwise scalar multiplication by a monoid `S` acting on `R` and `V`. -/
 instance instSMul {S : Type*} [SMul S R] [SMul S V] : SMul S (SpinFactor B) :=
   ⟨fun s x ↦ ⟨s • x.scalar, s • x.vec⟩⟩
+
 /-- Spin-factor multiplication $(\alpha, u) \circ (\beta, v) = (\alpha\beta + B(u, v),
 \alpha v + \beta u)$. -/
 instance instMul : Mul (SpinFactor B) :=
   ⟨fun x y ↦ ⟨x.scalar * y.scalar + B x.vec y.vec, x.scalar • y.vec + y.scalar • x.vec⟩⟩
+
 /-- Natural-number cast $(n, 0)$ in `SpinFactor B`. -/
 instance instNatCast : NatCast (SpinFactor B) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 /-- Integer cast $(z, 0)$ in `SpinFactor B`. -/
 instance instIntCast : IntCast (SpinFactor B) := ⟨fun z ↦ ⟨z, 0⟩⟩
 
 /-- The scalar component of `0 : SpinFactor B` is `0`. -/
 @[simp, grind =] theorem zero_scalar : (0 : SpinFactor B).scalar = 0 := by rfl
+
 /-- The vector component of `0 : SpinFactor B` is `0`. -/
 @[simp, grind =] theorem zero_vec : (0 : SpinFactor B).vec = 0 := by rfl
+
 /-- The scalar component of `1 : SpinFactor B` is `1`. -/
 @[simp, grind =] theorem one_scalar : (1 : SpinFactor B).scalar = 1 := by rfl
+
 /-- The vector component of `1 : SpinFactor B` is `0`. -/
 @[simp, grind =] theorem one_vec : (1 : SpinFactor B).vec = 0 := by rfl
+
 /-- The scalar component of a sum in `SpinFactor B`. -/
 @[simp, grind =] theorem add_scalar (x y : SpinFactor B) :
     (x + y).scalar = x.scalar + y.scalar := by rfl
+
 /-- The vector component of a sum in `SpinFactor B`. -/
 @[simp, grind =] theorem add_vec (x y : SpinFactor B) : (x + y).vec = x.vec + y.vec := by rfl
+
 /-- The scalar component of a negation in `SpinFactor B`. -/
 @[simp, grind =] theorem neg_scalar (x : SpinFactor B) : (-x).scalar = -x.scalar := by rfl
+
 /-- The vector component of a negation in `SpinFactor B`. -/
 @[simp, grind =] theorem neg_vec (x : SpinFactor B) : (-x).vec = -x.vec := by rfl
+
 /-- The scalar component of a difference in `SpinFactor B`. -/
 @[simp, grind =] theorem sub_scalar (x y : SpinFactor B) :
     (x - y).scalar = x.scalar - y.scalar := by rfl
+
 /-- The vector component of a difference in `SpinFactor B`. -/
 @[simp, grind =] theorem sub_vec (x y : SpinFactor B) : (x - y).vec = x.vec - y.vec := by rfl
+
 /-- The scalar component of a scalar multiple in `SpinFactor B`. -/
 @[simp, grind =] theorem smul_scalar {S : Type*} [SMul S R] [SMul S V] (s : S) (x : SpinFactor B) :
     (s • x).scalar = s • x.scalar := by rfl
+
 /-- The vector component of a scalar multiple in `SpinFactor B`. -/
 @[simp, grind =] theorem smul_vec {S : Type*} [SMul S R] [SMul S V] (s : S) (x : SpinFactor B) :
     (s • x).vec = s • x.vec := by rfl
+
 /-- The scalar component of a product in `SpinFactor B`. -/
 @[simp, grind =] theorem mul_scalar (x y : SpinFactor B) :
     (x * y).scalar = x.scalar * y.scalar + B x.vec y.vec := by rfl
+
 /-- The vector component of a product in `SpinFactor B`. -/
 @[simp, grind =] theorem mul_vec (x y : SpinFactor B) :
     (x * y).vec = x.scalar • y.vec + y.scalar • x.vec := by rfl
+
 /-- The scalar component of a natural-number cast in `SpinFactor B`. -/
 @[simp, grind =] theorem natCast_scalar (n : ℕ) : (n : SpinFactor B).scalar = n := by rfl
+
 /-- The vector component of a natural-number cast in `SpinFactor B` is `0`. -/
 @[simp, grind =] theorem natCast_vec (n : ℕ) : (n : SpinFactor B).vec = 0 := by rfl
+
 /-- The scalar component of an integer cast in `SpinFactor B`. -/
 @[simp, grind =] theorem intCast_scalar (z : ℤ) : (z : SpinFactor B).scalar = z := by rfl
+
 /-- The vector component of an integer cast in `SpinFactor B` is `0`. -/
 @[simp, grind =] theorem intCast_vec (z : ℤ) : (z : SpinFactor B).vec = 0 := by rfl
 
@@ -210,8 +235,10 @@ theorem conj_def (x : SpinFactor B) : x.conj = ⟨x.scalar, -x.vec⟩ := by rfl
 
 /-- The canonical involution fixes the scalar component of `SpinFactor B`. -/
 @[simp, grind =] theorem conj_scalar (x : SpinFactor B) : x.conj.scalar = x.scalar := by rfl
+
 /-- The canonical involution negates the vector component of `SpinFactor B`. -/
 @[simp, grind =] theorem conj_vec (x : SpinFactor B) : x.conj.vec = -x.vec := by rfl
+
 /-- The canonical involution on `SpinFactor B` is involutive. -/
 @[simp] theorem conj_conj (x : SpinFactor B) : x.conj.conj = x := SpinFactor.ext rfl (neg_neg _)
 

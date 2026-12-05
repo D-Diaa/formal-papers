@@ -90,16 +90,23 @@ def eval (f : G → L) : FrameExpr G → L
   | .finInf s g => s.inf fun i ↦ (g i).eval f
 
 @[simp, grind =] lemma eval_gen (f : G → L) (g : G) : (gen g).eval f = f g := rfl
+
 @[simp, grind =] lemma eval_top (f : G → L) : (top : FrameExpr G).eval f = ⊤ := rfl
+
 @[simp, grind =] lemma eval_bot (f : G → L) : (bot : FrameExpr G).eval f = ⊥ := rfl
+
 @[simp, grind =] lemma eval_inf (f : G → L) (a b : FrameExpr G) :
     (inf a b).eval f = a.eval f ⊓ b.eval f := rfl
+
 @[simp, grind =] lemma eval_sup (f : G → L) (a b : FrameExpr G) :
     (sup a b).eval f = a.eval f ⊔ b.eval f := rfl
+
 @[simp, grind =] lemma eval_iSup {ι : Type u} (f : G → L) (g : ι → FrameExpr G) :
     (iSup g).eval f = ⨆ i, (g i).eval f := rfl
+
 @[simp, grind =] lemma eval_finInf {ι : Type u} (f : G → L) (s : Finset ι) (g : ι → FrameExpr G) :
     (finInf s g).eval f = s.inf fun i ↦ (g i).eval f := rfl
+
 lemma eval_finInf_eq_iInf {ι : Type u} (f : G → L) (s : Finset ι) (g : ι → FrameExpr G) :
     (finInf s g).eval f = ⨅ i ∈ s, (g i).eval f := Finset.inf_eq_iInf s fun i ↦ (g i).eval f
 end Eval
@@ -151,6 +158,7 @@ def Holds (f : G → L) : FrameRel G → Prop
 
 @[simp, grind =] lemma holds_le (f : G → L) (a b : FrameExpr G) :
     (le a b).Holds f ↔ a.eval f ≤ b.eval f := Iff.rfl
+
 @[simp, grind =] lemma holds_eq (f : G → L) (a b : FrameExpr G) :
     (eq a b).Holds f ↔ a.eval f = b.eval f := Iff.rfl
 
@@ -165,17 +173,24 @@ theorem Holds.comp {f : G → L} {r : FrameRel G} (hr : r.Holds f) (h : FrameHom
 def AllHold (f : G → L) (R : Set (FrameRel G)) : Prop := ∀ r ∈ R, r.Holds f
 
 lemma allHold_def (f : G → L) (R : Set (FrameRel G)) : AllHold f R = (∀ r ∈ R, r.Holds f) := rfl
+
 lemma allHold_iff {f : G → L} {R : Set (FrameRel G)} : AllHold f R ↔ ∀ r ∈ R, r.Holds f := Iff.rfl
+
 @[simp] lemma allHold_empty (f : G → L) : AllHold f (∅ : Set (FrameRel G)) :=
   fun _ h ↦ False.elim (Set.notMem_empty _ h)
+
 @[simp, grind =] lemma allHold_singleton {f : G → L} {r : FrameRel G} :
     AllHold f {r} ↔ r.Holds f := Set.forall_mem_singleton
+
 @[simp, grind =] lemma allHold_insert {f : G → L} {r : FrameRel G} {R : Set (FrameRel G)} :
     AllHold f (insert r R) ↔ r.Holds f ∧ AllHold f R := Set.forall_mem_insert
+
 @[simp, grind =] lemma allHold_union {f : G → L} {R₁ R₂ : Set (FrameRel G)} :
     AllHold f (R₁ ∪ R₂) ↔ AllHold f R₁ ∧ AllHold f R₂ := Set.forall_mem_union
+
 @[simp, grind =] lemma allHold_iUnion {ι : Sort*} {f : G → L} {R : ι → Set (FrameRel G)} :
     AllHold f (⋃ i, R i) ↔ ∀ i, AllHold f (R i) := Set.forall_mem_iUnion
+
 @[simp, grind =] lemma allHold_sUnion {f : G → L} {𝒮 : Set (Set (FrameRel G))} :
     AllHold f (⋃₀ 𝒮) ↔ ∀ R ∈ 𝒮, AllHold f R :=
   ⟨fun h R hR r hr ↦ h r ⟨R, hR, hr⟩, fun h _ ⟨R, hR, hr⟩ ↦ h R hR _ hr⟩
@@ -200,11 +215,13 @@ variable {G : Type u}
 
 /-- Canonical formal generator word `{g}` in `FreeInfWord G`. -/
 def freeInfWordGen (g : G) : FreeInfWord G := OrderDual.toDual (FreeSemilatSup.singleton g)
+
 lemma freeInfWordGen_def (g : G) :
     freeInfWordGen g = OrderDual.toDual (FreeSemilatSup.singleton g) := rfl
 
 /-- Canonical generator lower set `↓{g}` in the free frame `LowerSet (FreeInfWord G)`. -/
 def freeFrameGen (g : G) : LowerSet (FreeInfWord G) := LowerSet.Iic (freeInfWordGen g)
+
 lemma freeFrameGen_def (g : G) : freeFrameGen g = LowerSet.Iic (freeInfWordGen g) := rfl
 
 /-- Evaluate a formal meet-word `w : FreeInfWord G` in a meet-semilattice with top `L`. -/
@@ -449,6 +466,7 @@ noncomputable def liftEquiv (R : Set (FrameRel G)) (L : Type*) [Order.Frame L] :
 @[simp, grind =] lemma liftEquiv_apply {L : Type*} [Order.Frame L] (R : Set (FrameRel G))
     (h : FrameHom (PresentedFrame R) L) (g : G) :
     (liftEquiv R L h : G → L) g = h (gen R g) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply {L : Type*} [Order.Frame L] (R : Set (FrameRel G))
     (f : {f : G → L // FrameRel.AllHold f R}) : (liftEquiv R L).symm f = lift f.1 f.2 := rfl
 
@@ -503,6 +521,7 @@ def posetFrameRels (G : Type u) [Preorder G] : Set (FrameRel G) :=
 
 lemma posetFrameRels_def (G : Type u) [Preorder G] :
     posetFrameRels G = {r | ∃ a b : G, a ≤ b ∧ r = .le (.gen a) (.gen b)} := rfl
+
 @[simp, grind =] lemma mem_posetFrameRels {G : Type u} [Preorder G] {r : FrameRel G} :
     r ∈ posetFrameRels G ↔ ∃ a b : G, a ≤ b ∧ r = .le (.gen a) (.gen b) := Iff.rfl
 
@@ -632,6 +651,7 @@ lemma isCountablyPresentedFrame_def (L : Type u) [Order.Frame L] :
     IsCountablyPresentedFrame L =
       (∃ (G : Type u) (_ : Countable G) (R : Set (FrameRel G)),
         R.Countable ∧ Nonempty (L ≃o PresentedFrame R)) := rfl
+
 @[simp, grind =] lemma isCountablyPresentedFrame_iff {L : Type u} [Order.Frame L] :
     IsCountablyPresentedFrame L ↔
       ∃ (G : Type u) (_ : Countable G) (R : Set (FrameRel G)),
@@ -671,6 +691,7 @@ def Holds (f : G → M) (r : SupRel G) : Prop := (⨆ a ∈ r.1, f a) ≤ (⨆ b
 
 lemma holds_def (f : G → M) (r : SupRel G) : Holds f r = ((⨆ a ∈ r.1, f a) ≤ (⨆ b ∈ r.2, f b)) :=
   rfl
+
 @[simp, grind =] lemma holds_iff {f : G → M} {r : SupRel G} :
     Holds f r ↔ (⨆ a ∈ r.1, f a) ≤ (⨆ b ∈ r.2, f b) := Iff.rfl
 
@@ -687,13 +708,18 @@ theorem Holds.comp {f : G → M} {r : SupRel G} (hr : Holds f r) (h : sSupHom M 
 def AllHold (f : G → M) (R : Set (SupRel G)) : Prop := ∀ r ∈ R, Holds f r
 
 lemma allHold_def (f : G → M) (R : Set (SupRel G)) : AllHold f R = (∀ r ∈ R, Holds f r) := rfl
+
 lemma allHold_iff {f : G → M} {R : Set (SupRel G)} : AllHold f R ↔ ∀ r ∈ R, Holds f r := Iff.rfl
+
 @[simp] lemma allHold_empty (f : G → M) : AllHold f (∅ : Set (SupRel G)) :=
   fun _ h ↦ False.elim (Set.notMem_empty _ h)
+
 @[simp, grind =] lemma allHold_singleton {f : G → M} {r : SupRel G} :
     AllHold f {r} ↔ Holds f r := Set.forall_mem_singleton
+
 @[simp, grind =] lemma allHold_insert {f : G → M} {r : SupRel G} {R : Set (SupRel G)} :
     AllHold f (insert r R) ↔ Holds f r ∧ AllHold f R := Set.forall_mem_insert
+
 @[simp, grind =] lemma allHold_union {f : G → M} {R₁ R₂ : Set (SupRel G)} :
     AllHold f (R₁ ∪ R₂) ↔ AllHold f R₁ ∧ AllHold f R₂ := Set.forall_mem_union
 
@@ -716,6 +742,7 @@ lemma toFrameRel_def (r : SupRel G) :
 
 /-- Translate a set of suplattice relations `R : Set (SupRel G)` into `Set (FrameRel G)`. -/
 def toFrameRels (R : Set (SupRel G)) : Set (FrameRel G) := toFrameRel '' R
+
 lemma toFrameRels_def (R : Set (SupRel G)) : toFrameRels R = toFrameRel '' R := rfl
 
 /-- Countability of `SupRel.toFrameRels R` from countability of `R`. -/
@@ -784,8 +811,10 @@ instance instInhabited (R : Set (SupRel G)) : Inhabited (PresentedSuplattice R) 
 
 lemma coe_top (R : Set (SupRel G)) : ((⊤ : PresentedSuplattice R).1 : LowerSet G) = ⊤ :=
   (gi R).gc.u_top
+
 lemma coe_inf {R : Set (SupRel G)} (u v : PresentedSuplattice R) :
     ((u ⊓ v : PresentedSuplattice R).1 : LowerSet G) = u.1 ⊓ v.1 := (gi R).gc.u_inf
+
 lemma coe_sSup {R : Set (SupRel G)} (𝒮 : Set (PresentedSuplattice R)) :
     ((sSup 𝒮 : PresentedSuplattice R).1 : LowerSet G) =
       closureOperator R (sSup (Subtype.val '' 𝒮)) := rfl
@@ -866,6 +895,7 @@ def liftEquiv (R : Set (SupRel G)) (M : Type*) [CompleteLattice M] :
 @[simp, grind =] lemma liftEquiv_apply {M : Type*} [CompleteLattice M] (R : Set (SupRel G))
     (h : sSupHom (PresentedSuplattice R) M) (g : G) :
     (liftEquiv R M h : G →o M) g = h (gen R g) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply {M : Type*} [CompleteLattice M] (R : Set (SupRel G))
     (f : {f : G →o M // SupRel.AllHold f R}) : (liftEquiv R M).symm f = lift f.1 f.2 := rfl
 end Preorder
@@ -894,6 +924,7 @@ def IsSupTypeRel (R : Set (SupRel G)) : Prop :=
 
 lemma isSupTypeRel_def (R : Set (SupRel G)) :
     IsSupTypeRel R = (∀ r ∈ R, ∀ c : G, ((· ⊓ c) '' r.1, (· ⊓ c) '' r.2) ∈ R) := rfl
+
 @[simp, grind =] lemma isSupTypeRel_iff {R : Set (SupRel G)} :
     IsSupTypeRel R ↔ ∀ r ∈ R, ∀ c : G, ((· ⊓ c) '' r.1, (· ⊓ c) '' r.2) ∈ R := Iff.rfl
 
@@ -906,6 +937,7 @@ lemma isSupCongruenceStable_def (R : Set (SupRel G)) :
     IsSupCongruenceStable R =
       (∀ r ∈ R, ∀ c : G,
         SupRel.Holds (PresentedSuplattice.gen R) (((· ⊓ c) '' r.1, (· ⊓ c) '' r.2))) := rfl
+
 @[simp, grind =] lemma isSupCongruenceStable_iff {R : Set (SupRel G)} :
     IsSupCongruenceStable R ↔
       ∀ r ∈ R, ∀ c : G,

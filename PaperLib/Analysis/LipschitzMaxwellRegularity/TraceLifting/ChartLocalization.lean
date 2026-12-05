@@ -39,6 +39,7 @@ open scoped ContDiff ENNReal Gradient InnerProductSpace NNReal
 namespace MeasureTheory
 
 private abbrev Plane2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Space3 := WithLp 2 (ℝ × Plane2)
 
 /-! ### Elementary `eLpNorm`, Gagliardo, and `Lp` convergence helpers -/

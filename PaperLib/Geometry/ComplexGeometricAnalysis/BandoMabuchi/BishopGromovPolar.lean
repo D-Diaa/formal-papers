@@ -760,13 +760,16 @@ variable (I M) in
 /-- The cut time `c(p, v) ∈ [0, ∞]` along the geodesic `t ↦ exp_p(t • v)`. -/
 def cutTime (p : M) (v : TangentSpace I p) : ℝ≥0∞ :=
   ⨆ (t : ℝ) (_ : 0 ≤ t ∧ dist p (riemannianExp I M p (t • v)) = t), ENNReal.ofReal t
+
 variable (I M) in
 /-- The star-shaped injectivity domain (segment domain) at `p` in `T_p M`. -/
 def cutDomain (p : M) : Set (TangentSpace I p) :=
   {w | w = 0 ∨ ENNReal.ofReal ‖w‖ < cutTime I M p (‖w‖⁻¹ • w)}
+
 variable (I M) in
 /-- The cut locus of `p` in `M`: complement of `exp_p '' cutDomain p`. -/
 def cutLocus (p : M) : Set M := (riemannianExp I M p '' cutDomain I M p)ᶜ
+
 variable (I M) in
 /-- The radial area density `𝒜_p(v, r) = r^(n - 1) · |det d(exp_p)_{r • v}|`. -/
 def radialAreaDensity (p : M) (v : TangentSpace I p) (r : ℝ) : ℝ :=
@@ -774,18 +777,23 @@ def radialAreaDensity (p : M) (v : TangentSpace I p) (r : ℝ) : ℝ :=
     LinearMap.normDet (mfderiv 𝓘(ℝ, TangentSpace I p) I (riemannianExp I M p) (r • v)).toLinearMap
 
 @[simp] theorem zero_mem_cutDomain (p : M) : (0 : TangentSpace I p) ∈ cutDomain I M p := Or.inl rfl
+
 theorem radialAreaDensity_def (p : M) (v : TangentSpace I p) (r : ℝ) :
     radialAreaDensity I M p v r = r ^ (Module.finrank ℝ E - 1) *
       LinearMap.normDet
         (mfderiv 𝓘(ℝ, TangentSpace I p) I (riemannianExp I M p) (r • v)).toLinearMap := rfl
+
 theorem radialAreaDensity_nonneg (p : M) (v : TangentSpace I p) {r : ℝ} (hr : 0 ≤ r) :
     0 ≤ radialAreaDensity I M p v r := mul_nonneg (pow_nonneg hr _) (LinearMap.normDet_nonneg _)
+
 theorem radialAreaDensity_zero_of_two_le (hdim : 2 ≤ Module.finrank ℝ E)
     (p : M) (v : TangentSpace I p) : radialAreaDensity I M p v 0 = 0 := by
   rw [radialAreaDensity_def, zero_pow (by omega), zero_mul]
+
 theorem le_cutTime_of_dist_eq {p : M} {v : TangentSpace I p} {t : ℝ} (ht : 0 ≤ t)
     (hmin : dist p (riemannianExp I M p (t • v)) = t) : ENNReal.ofReal t ≤ cutTime I M p v :=
   le_iSup₂_of_le t ⟨ht, hmin⟩ le_rfl
+
 theorem exists_gt_dist_eq_of_lt_cutTime {p : M} {v : TangentSpace I p} {t : ℝ} (ht : 0 ≤ t)
     (hlt : ENNReal.ofReal t < cutTime I M p v) :
     ∃ t' : ℝ, t < t' ∧ dist p (riemannianExp I M p (t' • v)) = t' := by

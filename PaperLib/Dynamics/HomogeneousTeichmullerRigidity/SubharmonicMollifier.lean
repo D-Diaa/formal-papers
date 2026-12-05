@@ -302,7 +302,9 @@ private lemma integral_bump : ∫ t in (-1 : ℝ)..1, bump t = 1 := by
   dsimp only [F]; norm_num
 
 private noncomputable def moll (η t : ℝ) : ℝ := η⁻¹ * bump (t / η)
+
 private noncomputable def moll1 (η t : ℝ) : ℝ := η⁻¹ ^ 2 * bump1 (t / η)
+
 private noncomputable def moll2 (η t : ℝ) : ℝ := η⁻¹ ^ 3 * bump2 (t / η)
 
 private lemma moll_nonneg {η : ℝ} (hη : 0 < η) (t : ℝ) : 0 ≤ moll η t :=
@@ -775,7 +777,7 @@ lemma vFixedX_one_eq_zero {u : ℝ → ℝ → ℝ} (hu : Continuous (Function.u
   exact (hd1.congr_of_eventuallyEq heq.symm).unique hd0
 
 
-/-! ### 3. Subharmonicity Inheritance, `Δ v ≥ 0`, and Laplacian Mass Bound -/
+/-! ### 3. Subharmonicity Inheritance, Uniform Approximation, and Derivative Bounds -/
 
 lemma intervalIntegral_swap_continuous {f : ℝ → ℝ → ℝ}
     (hf : Continuous (Function.uncurry f)) {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :

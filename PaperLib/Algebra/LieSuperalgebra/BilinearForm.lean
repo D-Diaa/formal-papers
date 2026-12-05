@@ -91,15 +91,18 @@ theorem bilinForm_ext_of_mem (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomp
 def IsHomogeneousBilinForm (𝒱 : ZMod 2 → Submodule R V) (γ : ZMod 2)
     (B : LinearMap.BilinForm R V) : Prop :=
   ∀ ⦃i j : ZMod 2⦄ ⦃x y : V⦄, x ∈ 𝒱 i → y ∈ 𝒱 j → i + j ≠ γ → B x y = 0
+
 theorem isHomogeneousBilinForm_def (𝒱 : ZMod 2 → Submodule R V) (γ : ZMod 2)
     (B : LinearMap.BilinForm R V) :
     IsHomogeneousBilinForm 𝒱 γ B =
       (∀ ⦃i j : ZMod 2⦄ ⦃x y : V⦄, x ∈ 𝒱 i → y ∈ 𝒱 j → i + j ≠ γ → B x y = 0) := by rfl
+
 @[simp, grind =] theorem isHomogeneousBilinForm_iff {𝒱 : ZMod 2 → Submodule R V} {γ : ZMod 2}
     {B : LinearMap.BilinForm R V} :
     IsHomogeneousBilinForm 𝒱 γ B ↔
       ∀ (i j : ZMod 2) (x y : V), x ∈ 𝒱 i → y ∈ 𝒱 j → i + j ≠ γ → B x y = 0 :=
   ⟨fun h _ _ _ _ hx hy hne ↦ h hx hy hne, fun h _ _ _ _ hx hy hne ↦ h _ _ _ _ hx hy hne⟩
+
 theorem IsHomogeneousBilinForm.zero (𝒱 : ZMod 2 → Submodule R V) (γ : ZMod 2) :
     IsHomogeneousBilinForm 𝒱 γ (0 : LinearMap.BilinForm R V) := fun _ _ _ _ _ _ _ ↦ rfl
 
@@ -108,14 +111,18 @@ variable {𝒱 : ZMod 2 → Submodule R V} {γ : ZMod 2} {B B₁ B₂ : LinearMa
 theorem IsHomogeneousBilinForm.apply_eq_zero (hB : IsHomogeneousBilinForm 𝒱 γ B)
     {i j : ZMod 2} {x y : V} (hx : x ∈ 𝒱 i) (hy : y ∈ 𝒱 j) (hne : i + j ≠ γ) : B x y = 0 :=
   hB hx hy hne
+
 theorem IsHomogeneousBilinForm.add (h₁ : IsHomogeneousBilinForm 𝒱 γ B₁)
     (h₂ : IsHomogeneousBilinForm 𝒱 γ B₂) : IsHomogeneousBilinForm 𝒱 γ (B₁ + B₂) :=
   fun _ _ _ _ hx hy hne ↦ by simp [h₁ hx hy hne, h₂ hx hy hne]
+
 theorem IsHomogeneousBilinForm.neg (hB : IsHomogeneousBilinForm 𝒱 γ B) :
     IsHomogeneousBilinForm 𝒱 γ (-B) := fun _ _ _ _ hx hy hne ↦ by simp [hB hx hy hne]
+
 theorem IsHomogeneousBilinForm.sub (h₁ : IsHomogeneousBilinForm 𝒱 γ B₁)
     (h₂ : IsHomogeneousBilinForm 𝒱 γ B₂) : IsHomogeneousBilinForm 𝒱 γ (B₁ - B₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsHomogeneousBilinForm.smul (hB : IsHomogeneousBilinForm 𝒱 γ B) (r : R) :
     IsHomogeneousBilinForm 𝒱 γ (r • B) := fun _ _ _ _ hx hy hne ↦ by simp [hB hx hy hne]
 end HomogeneousDot
@@ -131,6 +138,7 @@ def bilinFormHomogeneousPart (γ : ZMod 2) (B : LinearMap.BilinForm R V) :
     (fun _ _ _ ↦ by simp only [map_smul, LinearMap.smul_apply, smul_add])
     (fun _ _ _ ↦ by simp only [map_add]; abel)
     (fun _ _ _ ↦ by simp only [map_smul, smul_add])
+
 theorem bilinFormHomogeneousPart_apply (γ : ZMod 2) (B : LinearMap.BilinForm R V) (x y : V) :
     bilinFormHomogeneousPart 𝒱 γ B x y =
       B (proj 𝒱 0 x) (proj 𝒱 γ y) + B (proj 𝒱 1 x) (proj 𝒱 (γ + 1) y) := by rfl
@@ -187,6 +195,7 @@ def upsetBilinForm (B : LinearMap.BilinForm R V) : LinearMap.BilinForm R V :=
     (fun _ _ _ ↦ by simp only [map_smul, smul_add])
     (fun _ _ _ ↦ by simp only [map_add, LinearMap.add_apply]; abel)
     (fun _ _ _ ↦ by simp only [map_smul, LinearMap.smul_apply, smul_add])
+
 theorem upsetBilinForm_apply (B : LinearMap.BilinForm R V) (x y : V) :
     upsetBilinForm 𝒱 B x y = B y (proj 𝒱 0 x) + B (parityInvolution 𝒱 y) (proj 𝒱 1 x) := by rfl
 
@@ -209,14 +218,17 @@ end HomogeneousPart
 all homogeneous `x ∈ 𝒱 i` and `y ∈ 𝒱 j`. -/
 def IsSuperSymmBilinForm (𝒱 : ZMod 2 → Submodule R V) (B : LinearMap.BilinForm R V) : Prop :=
   ∀ ⦃i j : ZMod 2⦄ ⦃x y : V⦄, x ∈ 𝒱 i → y ∈ 𝒱 j → B x y = koszulSign i j • B y x
+
 theorem isSuperSymmBilinForm_def (𝒱 : ZMod 2 → Submodule R V) (B : LinearMap.BilinForm R V) :
     IsSuperSymmBilinForm 𝒱 B =
       (∀ ⦃i j : ZMod 2⦄ ⦃x y : V⦄, x ∈ 𝒱 i → y ∈ 𝒱 j → B x y = koszulSign i j • B y x) := by rfl
+
 @[simp, grind =] theorem isSuperSymmBilinForm_iff {𝒱 : ZMod 2 → Submodule R V}
     {B : LinearMap.BilinForm R V} :
     IsSuperSymmBilinForm 𝒱 B ↔
       ∀ (i j : ZMod 2) (x y : V), x ∈ 𝒱 i → y ∈ 𝒱 j → B x y = koszulSign i j • B y x :=
   ⟨fun h _ _ _ _ hx hy ↦ h hx hy, fun h _ _ _ _ hx hy ↦ h _ _ _ _ hx hy⟩
+
 theorem IsSuperSymmBilinForm.zero (𝒱 : ZMod 2 → Submodule R V) :
     IsSuperSymmBilinForm 𝒱 (0 : LinearMap.BilinForm R V) := fun _ _ _ _ _ _ ↦ by simp
 
@@ -224,17 +236,22 @@ section SuperSymmDot
 variable {𝒱 : ZMod 2 → Submodule R V} {B B₁ B₂ : LinearMap.BilinForm R V}
 theorem IsSuperSymmBilinForm.swap (hB : IsSuperSymmBilinForm 𝒱 B) {i j : ZMod 2} {x y : V}
     (hx : x ∈ 𝒱 i) (hy : y ∈ 𝒱 j) : B x y = koszulSign i j • B y x := hB hx hy
+
 theorem IsSuperSymmBilinForm.add (h₁ : IsSuperSymmBilinForm 𝒱 B₁)
     (h₂ : IsSuperSymmBilinForm 𝒱 B₂) : IsSuperSymmBilinForm 𝒱 (B₁ + B₂) :=
   fun _ _ _ _ hx hy ↦ by simp [h₁ hx hy, h₂ hx hy, smul_add]
+
 theorem IsSuperSymmBilinForm.neg (hB : IsSuperSymmBilinForm 𝒱 B) :
     IsSuperSymmBilinForm 𝒱 (-B) := fun _ _ _ _ hx hy ↦ by simp [hB hx hy]
+
 theorem IsSuperSymmBilinForm.sub (h₁ : IsSuperSymmBilinForm 𝒱 B₁)
     (h₂ : IsSuperSymmBilinForm 𝒱 B₂) : IsSuperSymmBilinForm 𝒱 (B₁ - B₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsSuperSymmBilinForm.smul (hB : IsSuperSymmBilinForm 𝒱 B) (r : R) :
     IsSuperSymmBilinForm 𝒱 (r • B) := fun _ _ _ _ hx hy ↦ by
   simp only [LinearMap.smul_apply, smul_eq_mul, hB hx hy, units_smul_mul_right]
+
 /-- A bilinear form is super-symmetric iff it is fixed by `upsetBilinForm 𝒱`. -/
 theorem isSuperSymmBilinForm_iff_upset [DirectSum.Decomposition 𝒱] :
     IsSuperSymmBilinForm 𝒱 B ↔ upsetBilinForm 𝒱 B = B := by
@@ -242,6 +259,7 @@ theorem isSuperSymmBilinForm_iff_upset [DirectSum.Decomposition 𝒱] :
       rw [upsetBilinForm_apply_of_mem 𝒱 B hx hy, hB hx hy], fun h _ _ x y hx hy ↦ ?_⟩
   have hxy := congrArg (fun F : LinearMap.BilinForm R V ↦ F x y) h
   simpa only [upsetBilinForm_apply_of_mem 𝒱 B hx hy] using hxy.symm
+
 /-- Every homogeneous part of a super-symmetric bilinear form is super-symmetric. -/
 theorem isSuperSymmBilinForm_bilinFormHomogeneousPart [DirectSum.Decomposition 𝒱] (γ : ZMod 2)
     (hB : IsSuperSymmBilinForm 𝒱 B) :
@@ -257,15 +275,18 @@ end SuperSymmDot
 `B x y = -(koszulSign i j • B y x)` for all homogeneous `x ∈ 𝒱 i` and `y ∈ 𝒱 j`. -/
 def IsSuperSkewBilinForm (𝒱 : ZMod 2 → Submodule R V) (B : LinearMap.BilinForm R V) : Prop :=
   ∀ ⦃i j : ZMod 2⦄ ⦃x y : V⦄, x ∈ 𝒱 i → y ∈ 𝒱 j → B x y = -(koszulSign i j • B y x)
+
 theorem isSuperSkewBilinForm_def (𝒱 : ZMod 2 → Submodule R V) (B : LinearMap.BilinForm R V) :
     IsSuperSkewBilinForm 𝒱 B =
       (∀ ⦃i j : ZMod 2⦄ ⦃x y : V⦄, x ∈ 𝒱 i → y ∈ 𝒱 j → B x y = -(koszulSign i j • B y x)) := by
   rfl
+
 @[simp, grind =] theorem isSuperSkewBilinForm_iff {𝒱 : ZMod 2 → Submodule R V}
     {B : LinearMap.BilinForm R V} :
     IsSuperSkewBilinForm 𝒱 B ↔
       ∀ (i j : ZMod 2) (x y : V), x ∈ 𝒱 i → y ∈ 𝒱 j → B x y = -(koszulSign i j • B y x) :=
   ⟨fun h _ _ _ _ hx hy ↦ h hx hy, fun h _ _ _ _ hx hy ↦ h _ _ _ _ hx hy⟩
+
 theorem IsSuperSkewBilinForm.zero (𝒱 : ZMod 2 → Submodule R V) :
     IsSuperSkewBilinForm 𝒱 (0 : LinearMap.BilinForm R V) := fun _ _ _ _ _ _ ↦ by simp
 
@@ -273,6 +294,7 @@ section SuperSkewDot
 variable {𝒱 : ZMod 2 → Submodule R V} {B B₁ B₂ : LinearMap.BilinForm R V}
 theorem IsSuperSkewBilinForm.swap (hB : IsSuperSkewBilinForm 𝒱 B) {i j : ZMod 2} {x y : V}
     (hx : x ∈ 𝒱 i) (hy : y ∈ 𝒱 j) : B x y = -(koszulSign i j • B y x) := hB hx hy
+
 /-- When `2` is invertible in `R`, a super-skew form vanishes on `(x, x)` for `x ∈ 𝒱 0`. -/
 theorem IsSuperSkewBilinForm.apply_zero_self [Invertible (2 : R)] (hB : IsSuperSkewBilinForm 𝒱 B)
     {x : V} (hx : x ∈ 𝒱 0) : B x x = 0 := by
@@ -281,17 +303,22 @@ theorem IsSuperSkewBilinForm.apply_zero_self [Invertible (2 : R)] (hB : IsSuperS
     rw [two_mul]; conv_lhs => rhs; rw [hneg]
     exact add_neg_cancel (B x x)
   rw [← one_mul (B x x), ← invOf_mul_self (2 : R), mul_assoc, h2, mul_zero]
+
 theorem IsSuperSkewBilinForm.add (h₁ : IsSuperSkewBilinForm 𝒱 B₁)
     (h₂ : IsSuperSkewBilinForm 𝒱 B₂) : IsSuperSkewBilinForm 𝒱 (B₁ + B₂) :=
   fun _ _ _ _ hx hy ↦ by simp only [LinearMap.add_apply, h₁ hx hy, h₂ hx hy, smul_add]; abel
+
 theorem IsSuperSkewBilinForm.neg (hB : IsSuperSkewBilinForm 𝒱 B) :
     IsSuperSkewBilinForm 𝒱 (-B) := fun _ _ _ _ hx hy ↦ by simp [hB hx hy]
+
 theorem IsSuperSkewBilinForm.sub (h₁ : IsSuperSkewBilinForm 𝒱 B₁)
     (h₂ : IsSuperSkewBilinForm 𝒱 B₂) : IsSuperSkewBilinForm 𝒱 (B₁ - B₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsSuperSkewBilinForm.smul (hB : IsSuperSkewBilinForm 𝒱 B) (r : R) :
     IsSuperSkewBilinForm 𝒱 (r • B) := fun _ _ _ _ hx hy ↦ by
   simp only [LinearMap.smul_apply, smul_eq_mul, hB hx hy, mul_neg, units_smul_mul_right]
+
 /-- A bilinear form is super-skew-symmetric iff `upsetBilinForm 𝒱 B = -B`. -/
 theorem isSuperSkewBilinForm_iff_upset [DirectSum.Decomposition 𝒱] :
     IsSuperSkewBilinForm 𝒱 B ↔ upsetBilinForm 𝒱 B = -B := by
@@ -301,6 +328,7 @@ theorem isSuperSkewBilinForm_iff_upset [DirectSum.Decomposition 𝒱] :
   have hxy := congrArg (fun F : LinearMap.BilinForm R V ↦ F x y) h
   rw [upsetBilinForm_apply_of_mem 𝒱 B hx hy, LinearMap.neg_apply, LinearMap.neg_apply] at hxy
   exact neg_eq_iff_eq_neg.mp hxy.symm
+
 /-- Every homogeneous part of a super-skew-symmetric bilinear form is super-skew-symmetric. -/
 theorem isSuperSkewBilinForm_bilinFormHomogeneousPart [DirectSum.Decomposition 𝒱] (γ : ZMod 2)
     (hB : IsSuperSkewBilinForm 𝒱 B) :
@@ -315,9 +343,11 @@ end SuperSkewDot
 /-- An orthosymplectic (even super-skew nondegenerate) bilinear form on `(V, 𝒱)`. -/
 def IsOrthosymplecticForm (𝒱 : ZMod 2 → Submodule R V) (ω : LinearMap.BilinForm R V) : Prop :=
   IsHomogeneousBilinForm 𝒱 0 ω ∧ IsSuperSkewBilinForm 𝒱 ω ∧ ω.Nondegenerate
+
 theorem isOrthosymplecticForm_def (𝒱 : ZMod 2 → Submodule R V) (ω : LinearMap.BilinForm R V) :
     IsOrthosymplecticForm 𝒱 ω =
       (IsHomogeneousBilinForm 𝒱 0 ω ∧ IsSuperSkewBilinForm 𝒱 ω ∧ ω.Nondegenerate) := by rfl
+
 @[simp, grind =] theorem isOrthosymplecticForm_iff {𝒱 : ZMod 2 → Submodule R V}
     {ω : LinearMap.BilinForm R V} :
     IsOrthosymplecticForm 𝒱 ω ↔
@@ -326,9 +356,11 @@ theorem isOrthosymplecticForm_def (𝒱 : ZMod 2 → Submodule R V) (ω : Linear
 /-- A periplectic (odd super-skew nondegenerate) bilinear form on `(V, 𝒱)`. -/
 def IsPeriplecticForm (𝒱 : ZMod 2 → Submodule R V) (ω : LinearMap.BilinForm R V) : Prop :=
   IsHomogeneousBilinForm 𝒱 1 ω ∧ IsSuperSkewBilinForm 𝒱 ω ∧ ω.Nondegenerate
+
 theorem isPeriplecticForm_def (𝒱 : ZMod 2 → Submodule R V) (ω : LinearMap.BilinForm R V) :
     IsPeriplecticForm 𝒱 ω =
       (IsHomogeneousBilinForm 𝒱 1 ω ∧ IsSuperSkewBilinForm 𝒱 ω ∧ ω.Nondegenerate) := by rfl
+
 @[simp, grind =] theorem isPeriplecticForm_iff {𝒱 : ZMod 2 → Submodule R V}
     {ω : LinearMap.BilinForm R V} :
     IsPeriplecticForm 𝒱 ω ↔
@@ -338,14 +370,19 @@ section OrthoPeriDot
 variable {𝒱 : ZMod 2 → Submodule R V} {ω : LinearMap.BilinForm R V}
 theorem IsOrthosymplecticForm.isHomogeneous (h : IsOrthosymplecticForm 𝒱 ω) :
     IsHomogeneousBilinForm 𝒱 0 ω := h.1
+
 theorem IsOrthosymplecticForm.isSuperSkew (h : IsOrthosymplecticForm 𝒱 ω) :
     IsSuperSkewBilinForm 𝒱 ω := h.2.1
+
 theorem IsOrthosymplecticForm.nondegenerate (h : IsOrthosymplecticForm 𝒱 ω) :
     ω.Nondegenerate := h.2.2
+
 theorem IsPeriplecticForm.isHomogeneous (h : IsPeriplecticForm 𝒱 ω) :
     IsHomogeneousBilinForm 𝒱 1 ω := h.1
+
 theorem IsPeriplecticForm.isSuperSkew (h : IsPeriplecticForm 𝒱 ω) :
     IsSuperSkewBilinForm 𝒱 ω := h.2.1
+
 theorem IsPeriplecticForm.nondegenerate (h : IsPeriplecticForm 𝒱 ω) : ω.Nondegenerate := h.2.2
 end OrthoPeriDot
 end BilinFormBasics
@@ -440,17 +477,20 @@ def IsClosedSuperForm (ω : LinearMap.BilinForm R L) : Prop :=
   ∀ ⦃i j k : ZMod 2⦄ ⦃x y z : L⦄, x ∈ ℒ i → y ∈ ℒ j → z ∈ ℒ k →
     koszulSign i k • ω x (bracket ℒ y z) + koszulSign k j • ω z (bracket ℒ x y) +
       koszulSign j i • ω y (bracket ℒ z x) = 0
+
 theorem isClosedSuperForm_def (ω : LinearMap.BilinForm R L) :
     IsClosedSuperForm ℒ ω =
       (∀ ⦃i j k : ZMod 2⦄ ⦃x y z : L⦄, x ∈ ℒ i → y ∈ ℒ j → z ∈ ℒ k →
         koszulSign i k • ω x (bracket ℒ y z) + koszulSign k j • ω z (bracket ℒ x y) +
           koszulSign j i • ω y (bracket ℒ z x) = 0) := by rfl
+
 @[simp, grind =] theorem isClosedSuperForm_iff {ω : LinearMap.BilinForm R L} :
     IsClosedSuperForm ℒ ω ↔
       ∀ (i j k : ZMod 2) (x y z : L), x ∈ ℒ i → y ∈ ℒ j → z ∈ ℒ k →
         koszulSign i k • ω x (bracket ℒ y z) + koszulSign k j • ω z (bracket ℒ x y) +
           koszulSign j i • ω y (bracket ℒ z x) = 0 :=
   ⟨fun h _ _ _ _ _ _ hx hy hz ↦ h hx hy hz, fun h _ _ _ _ _ _ hx hy hz ↦ h _ _ _ _ _ _ hx hy hz⟩
+
 theorem IsClosedSuperForm.zero : IsClosedSuperForm ℒ (0 : LinearMap.BilinForm R L) :=
   fun _ _ _ _ _ _ _ _ _ ↦ by simp
 
@@ -458,19 +498,24 @@ theorem IsClosedSuperForm.zero : IsClosedSuperForm ℒ (0 : LinearMap.BilinForm 
 `f : Module.Dual R L`. -/
 def IsExactSuperForm (ω : LinearMap.BilinForm R L) : Prop :=
   ∃ f : Module.Dual R L, ∀ x y : L, ω x y = f (bracket ℒ x y)
+
 theorem isExactSuperForm_def (ω : LinearMap.BilinForm R L) :
     IsExactSuperForm ℒ ω = (∃ f : Module.Dual R L, ∀ x y : L, ω x y = f (bracket ℒ x y)) := by rfl
+
 @[simp, grind =] theorem isExactSuperForm_iff {ω : LinearMap.BilinForm R L} :
     IsExactSuperForm ℒ ω ↔ ∃ f : Module.Dual R L, ∀ x y : L, ω x y = f (bracket ℒ x y) := by rfl
+
 theorem IsExactSuperForm.zero : IsExactSuperForm ℒ (0 : LinearMap.BilinForm R L) :=
   ⟨0, fun _ _ ↦ rfl⟩
 
 /-- A quasi-Frobenius structure on `(L, ℒ)` is a nondegenerate closed super-skew bilinear form. -/
 def IsQuasiFrobenius (ω : LinearMap.BilinForm R L) : Prop :=
   IsSuperSkewBilinForm ℒ ω ∧ ω.Nondegenerate ∧ IsClosedSuperForm ℒ ω
+
 theorem isQuasiFrobenius_def (ω : LinearMap.BilinForm R L) :
     IsQuasiFrobenius ℒ ω =
       (IsSuperSkewBilinForm ℒ ω ∧ ω.Nondegenerate ∧ IsClosedSuperForm ℒ ω) := by rfl
+
 @[simp, grind =] theorem isQuasiFrobenius_iff {ω : LinearMap.BilinForm R L} :
     IsQuasiFrobenius ℒ ω ↔
       IsSuperSkewBilinForm ℒ ω ∧ ω.Nondegenerate ∧ IsClosedSuperForm ℒ ω := by rfl
@@ -478,9 +523,11 @@ theorem isQuasiFrobenius_def (ω : LinearMap.BilinForm R L) :
 /-- An orthosymplectic quasi-Frobenius structure on `(L, ℒ)`. -/
 def IsOrthosymplecticQuasiFrobenius (ω : LinearMap.BilinForm R L) : Prop :=
   IsOrthosymplecticForm ℒ ω ∧ IsClosedSuperForm ℒ ω
+
 theorem isOrthosymplecticQuasiFrobenius_def (ω : LinearMap.BilinForm R L) :
     IsOrthosymplecticQuasiFrobenius ℒ ω =
       (IsOrthosymplecticForm ℒ ω ∧ IsClosedSuperForm ℒ ω) := by rfl
+
 @[simp, grind =] theorem isOrthosymplecticQuasiFrobenius_iff {ω : LinearMap.BilinForm R L} :
     IsOrthosymplecticQuasiFrobenius ℒ ω ↔
       IsOrthosymplecticForm ℒ ω ∧ IsClosedSuperForm ℒ ω := by rfl
@@ -488,16 +535,20 @@ theorem isOrthosymplecticQuasiFrobenius_def (ω : LinearMap.BilinForm R L) :
 /-- A periplectic quasi-Frobenius structure on `(L, ℒ)`. -/
 def IsPeriplecticQuasiFrobenius (ω : LinearMap.BilinForm R L) : Prop :=
   IsPeriplecticForm ℒ ω ∧ IsClosedSuperForm ℒ ω
+
 theorem isPeriplecticQuasiFrobenius_def (ω : LinearMap.BilinForm R L) :
     IsPeriplecticQuasiFrobenius ℒ ω = (IsPeriplecticForm ℒ ω ∧ IsClosedSuperForm ℒ ω) := by rfl
+
 @[simp, grind =] theorem isPeriplecticQuasiFrobenius_iff {ω : LinearMap.BilinForm R L} :
     IsPeriplecticQuasiFrobenius ℒ ω ↔ IsPeriplecticForm ℒ ω ∧ IsClosedSuperForm ℒ ω := by rfl
 
 /-- A Frobenius structure on `(L, ℒ)` is an exact quasi-Frobenius bilinear form. -/
 def IsFrobenius (ω : LinearMap.BilinForm R L) : Prop :=
   IsQuasiFrobenius ℒ ω ∧ IsExactSuperForm ℒ ω
+
 theorem isFrobenius_def (ω : LinearMap.BilinForm R L) :
     IsFrobenius ℒ ω = (IsQuasiFrobenius ℒ ω ∧ IsExactSuperForm ℒ ω) := by rfl
+
 @[simp, grind =] theorem isFrobenius_iff {ω : LinearMap.BilinForm R L} :
     IsFrobenius ℒ ω ↔ IsQuasiFrobenius ℒ ω ∧ IsExactSuperForm ℒ ω := by rfl
 end ClosedExactForms
@@ -511,12 +562,15 @@ theorem IsClosedSuperForm.add (h₁ : IsClosedSuperForm ℒ ω₁) (h₂ : IsClo
     IsClosedSuperForm ℒ (ω₁ + ω₂) := fun _ _ _ _ _ _ hx hy hz ↦ by
   have h := congrArg₂ (· + ·) (h₁ hx hy hz) (h₂ hx hy hz)
   simp only [LinearMap.add_apply, smul_add, add_zero] at h ⊢; rw [← h]; abel
+
 theorem IsClosedSuperForm.neg (hω : IsClosedSuperForm ℒ ω) : IsClosedSuperForm ℒ (-ω) :=
   fun _ _ _ _ _ _ hx hy hz ↦ by
     simpa only [LinearMap.neg_apply, smul_neg, neg_add, neg_zero] using
       congrArg Neg.neg (hω hx hy hz)
+
 theorem IsClosedSuperForm.sub (h₁ : IsClosedSuperForm ℒ ω₁) (h₂ : IsClosedSuperForm ℒ ω₂) :
     IsClosedSuperForm ℒ (ω₁ - ω₂) := by simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsClosedSuperForm.smul (hω : IsClosedSuperForm ℒ ω) (r : R) :
     IsClosedSuperForm ℒ (r • ω) := fun _ _ _ _ _ _ hx hy hz ↦ by
   simpa only [LinearMap.smul_apply, smul_eq_mul, mul_add, mul_zero, units_smul_mul_right] using
@@ -568,10 +622,13 @@ theorem IsExactSuperForm.add (h₁ : IsExactSuperForm ℒ ω₁) (h₂ : IsExact
     IsExactSuperForm ℒ (ω₁ + ω₂) := by
   rcases h₁ with ⟨f₁, hf₁⟩; rcases h₂ with ⟨f₂, hf₂⟩
   exact ⟨f₁ + f₂, fun x y ↦ by simp [hf₁ x y, hf₂ x y]⟩
+
 theorem IsExactSuperForm.neg (hω : IsExactSuperForm ℒ ω) : IsExactSuperForm ℒ (-ω) := by
   rcases hω with ⟨f, hf⟩; exact ⟨-f, fun x y ↦ by simp [hf x y]⟩
+
 theorem IsExactSuperForm.sub (h₁ : IsExactSuperForm ℒ ω₁) (h₂ : IsExactSuperForm ℒ ω₂) :
     IsExactSuperForm ℒ (ω₁ - ω₂) := by simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsExactSuperForm.smul (hω : IsExactSuperForm ℒ ω) (r : R) :
     IsExactSuperForm ℒ (r • ω) := by
   rcases hω with ⟨f, hf⟩; exact ⟨r • f, fun x y ↦ by simp [hf x y]⟩
@@ -590,22 +647,32 @@ theorem isClosedSuperForm_of_isExactSuperForm (hω : IsExactSuperForm ℒ ω) :
     add_right_comm, bracket_jacobi_cyclic ℒ hx hy hz, map_zero]
 
 theorem IsQuasiFrobenius.isSuperSkew (h : IsQuasiFrobenius ℒ ω) : IsSuperSkewBilinForm ℒ ω := h.1
+
 theorem IsQuasiFrobenius.nondegenerate (h : IsQuasiFrobenius ℒ ω) : ω.Nondegenerate := h.2.1
+
 theorem IsQuasiFrobenius.isClosed (h : IsQuasiFrobenius ℒ ω) : IsClosedSuperForm ℒ ω := h.2.2
+
 theorem IsOrthosymplecticQuasiFrobenius.isOrthosymplectic
     (h : IsOrthosymplecticQuasiFrobenius ℒ ω) : IsOrthosymplecticForm ℒ ω := h.1
+
 theorem IsOrthosymplecticQuasiFrobenius.isClosed (h : IsOrthosymplecticQuasiFrobenius ℒ ω) :
     IsClosedSuperForm ℒ ω := h.2
+
 theorem IsOrthosymplecticQuasiFrobenius.isQuasiFrobenius
     (h : IsOrthosymplecticQuasiFrobenius ℒ ω) : IsQuasiFrobenius ℒ ω :=
   ⟨h.1.isSuperSkew, h.1.nondegenerate, h.2⟩
+
 theorem IsPeriplecticQuasiFrobenius.isPeriplectic (h : IsPeriplecticQuasiFrobenius ℒ ω) :
     IsPeriplecticForm ℒ ω := h.1
+
 theorem IsPeriplecticQuasiFrobenius.isClosed (h : IsPeriplecticQuasiFrobenius ℒ ω) :
     IsClosedSuperForm ℒ ω := h.2
+
 theorem IsPeriplecticQuasiFrobenius.isQuasiFrobenius (h : IsPeriplecticQuasiFrobenius ℒ ω) :
     IsQuasiFrobenius ℒ ω := ⟨h.1.isSuperSkew, h.1.nondegenerate, h.2⟩
+
 theorem IsFrobenius.isQuasiFrobenius (h : IsFrobenius ℒ ω) : IsQuasiFrobenius ℒ ω := h.1
+
 theorem IsFrobenius.isExact (h : IsFrobenius ℒ ω) : IsExactSuperForm ℒ ω := h.2
 end ClosedExactDot
 
@@ -620,12 +687,16 @@ def superOrtho (ω : LinearMap.BilinForm R V) (S : Submodule R V) : Submodule R 
   zero_mem' _ _ := by simp
   add_mem' hv₁ hv₂ x hx := by simp [hv₁ x hx, hv₂ x hx]
   smul_mem' _ _ hv x hx := by simp [hv x hx]
+
 @[simp, grind =] theorem mem_superOrtho_iff {ω : LinearMap.BilinForm R V} {S : Submodule R V}
     {v : V} : v ∈ superOrtho ω S ↔ ∀ x ∈ S, ω v x = 0 := by rfl
+
 theorem superOrtho_anti {ω : LinearMap.BilinForm R V} {S T : Submodule R V} (h : S ≤ T) :
     superOrtho ω T ≤ superOrtho ω S := fun _ hv x hx ↦ hv x (h hx)
+
 @[simp, grind =] theorem superOrtho_bot (ω : LinearMap.BilinForm R V) : superOrtho ω ⊥ = ⊤ :=
   eq_top_iff.mpr fun _ _ x hx ↦ by rw [Submodule.mem_bot] at hx; rw [hx, map_zero]
+
 theorem superOrtho_top_of_nondegenerate {ω : LinearMap.BilinForm R V} (hω : ω.Nondegenerate) :
     superOrtho ω ⊤ = ⊥ :=
   eq_bot_iff.mpr fun v hv ↦ by rw [Submodule.mem_bot]; exact hω.1 v fun x ↦ hv x trivial
@@ -650,10 +721,13 @@ theorem isGradedSubmodule_superOrtho {𝒱 : ZMod 2 → Submodule R V} [DirectSu
 /-- A submodule `S ≤ V` is Lagrangian with respect to `ω` if `superOrtho ω S = S`. -/
 def IsLagrangianSubmodule (ω : LinearMap.BilinForm R V) (S : Submodule R V) : Prop :=
   superOrtho ω S = S
+
 theorem isLagrangianSubmodule_def (ω : LinearMap.BilinForm R V) (S : Submodule R V) :
     IsLagrangianSubmodule ω S = (superOrtho ω S = S) := by rfl
+
 @[simp, grind =] theorem isLagrangianSubmodule_iff {ω : LinearMap.BilinForm R V}
     {S : Submodule R V} : IsLagrangianSubmodule ω S ↔ superOrtho ω S = S := by rfl
+
 theorem IsLagrangianSubmodule.apply_eq_zero {ω : LinearMap.BilinForm R V} {S : Submodule R V}
     (hS : IsLagrangianSubmodule ω S) {x y : V} (hx : x ∈ S) (hy : y ∈ S) : ω x y = 0 :=
   (by rwa [hS] : x ∈ superOrtho ω S) y hy
@@ -665,20 +739,26 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 bracketing by arbitrary elements of `L`. -/
 def IsGradedIdeal' (I : Submodule R L) : Prop :=
   IsGradedSubmodule ℒ I ∧ ∀ x : L, ∀ a ∈ I, bracket ℒ x a ∈ I
+
 private theorem isGradedIdeal_def (I : Submodule R L) :
     IsGradedIdeal' ℒ I = (IsGradedSubmodule ℒ I ∧ ∀ x : L, ∀ a ∈ I, bracket ℒ x a ∈ I) := by rfl
+
 @[simp, grind =] theorem isGradedIdeal_iff' {I : Submodule R L} :
     IsGradedIdeal' ℒ I ↔ IsGradedSubmodule ℒ I ∧ ∀ x : L, ∀ a ∈ I, bracket ℒ x a ∈ I := by rfl
+
 private theorem isGradedIdeal_bot : IsGradedIdeal' ℒ ⊥ :=
   ⟨fun i _ hx ↦ by rw [Submodule.mem_bot] at hx; rw [hx, map_zero]; exact zero_mem _,
    fun _ _ ha ↦ by rw [Submodule.mem_bot] at ha; rw [ha, map_zero]; exact zero_mem _⟩
+
 private theorem isGradedIdeal_top : IsGradedIdeal' ℒ ⊤ := ⟨fun _ _ _ ↦ trivial, fun _ _ _ ↦ trivial⟩
 
 /-- A graded ideal `I` of `(L, ℒ)` is Lagrangian with respect to `ω` if `superOrtho ω I = I`. -/
 def IsLagrangianIdeal (ω : LinearMap.BilinForm R L) (I : Submodule R L) : Prop :=
   IsGradedIdeal' ℒ I ∧ IsLagrangianSubmodule ω I
+
 theorem isLagrangianIdeal_def (ω : LinearMap.BilinForm R L) (I : Submodule R L) :
     IsLagrangianIdeal ℒ ω I = (IsGradedIdeal' ℒ I ∧ IsLagrangianSubmodule ω I) := by rfl
+
 @[simp, grind =] theorem isLagrangianIdeal_iff {ω : LinearMap.BilinForm R L} {I : Submodule R L} :
     IsLagrangianIdeal ℒ ω I ↔ IsGradedIdeal' ℒ I ∧ IsLagrangianSubmodule ω I := by rfl
 
@@ -686,10 +766,12 @@ theorem isLagrangianIdeal_def (ω : LinearMap.BilinForm R L) (I : Submodule R L)
 complementary graded Lagrangian submodule `N`. -/
 def IsStrongPolarization (ω : LinearMap.BilinForm R L) (A N : Submodule R L) : Prop :=
   IsLagrangianIdeal ℒ ω A ∧ IsGradedSubmodule ℒ N ∧ IsLagrangianSubmodule ω N ∧ IsCompl A N
+
 theorem isStrongPolarization_def (ω : LinearMap.BilinForm R L) (A N : Submodule R L) :
     IsStrongPolarization ℒ ω A N =
       (IsLagrangianIdeal ℒ ω A ∧ IsGradedSubmodule ℒ N ∧
         IsLagrangianSubmodule ω N ∧ IsCompl A N) := by rfl
+
 @[simp, grind =] theorem isStrongPolarization_iff {ω : LinearMap.BilinForm R L}
     {A N : Submodule R L} :
     IsStrongPolarization ℒ ω A N ↔
@@ -702,8 +784,10 @@ variable {ℒ : ZMod 2 → Submodule R L} [DirectSum.Decomposition ℒ] [LieSupe
 variable {ω : LinearMap.BilinForm R L} {I A N : Submodule R L}
 
 theorem IsGradedIdeal'.isGradedSubmodule (hI : IsGradedIdeal' ℒ I) : IsGradedSubmodule ℒ I := hI.1
+
 theorem IsGradedIdeal'.bracket_mem_of_mem_right (hI : IsGradedIdeal' ℒ I) (x : L) {a : L}
     (ha : a ∈ I) : bracket ℒ x a ∈ I := hI.2 x a ha
+
 /-- A graded ideal is closed under right bracketing `[a, y]` by graded skew-symmetry. -/
 theorem IsGradedIdeal'.bracket_mem_of_mem_left (hI : IsGradedIdeal' ℒ I) {a : L} (ha : a ∈ I)
     (y : L) : bracket ℒ a y ∈ I := by
@@ -714,8 +798,10 @@ theorem IsGradedIdeal'.bracket_mem_of_mem_left (hI : IsGradedIdeal' ℒ I) {a : 
   simp only [map_add, LinearMap.add_apply]
   refine add_mem (add_mem ?_ ?_) (add_mem ?_ ?_) <;>
     exact hhom (hI.1 _ a ha) (proj_mem ℒ _ a) (proj_mem ℒ _ y)
+
 theorem IsLagrangianIdeal.isGradedIdeal (hI : IsLagrangianIdeal ℒ ω I) :
     IsGradedIdeal' ℒ I := hI.1
+
 theorem IsLagrangianIdeal.isLagrangianSubmodule (hI : IsLagrangianIdeal ℒ ω I) :
     IsLagrangianSubmodule ω I := hI.2
 
@@ -748,10 +834,13 @@ theorem IsLagrangianIdeal.isAbelian (hI : IsLagrangianIdeal ℒ ω I)
 
 theorem IsStrongPolarization.isLagrangianIdeal_left (h : IsStrongPolarization ℒ ω A N) :
     IsLagrangianIdeal ℒ ω A := h.1
+
 theorem IsStrongPolarization.isGradedSubmodule_right (h : IsStrongPolarization ℒ ω A N) :
     IsGradedSubmodule ℒ N := h.2.1
+
 theorem IsStrongPolarization.isLagrangianSubmodule_right (h : IsStrongPolarization ℒ ω A N) :
     IsLagrangianSubmodule ω N := h.2.2.1
+
 theorem IsStrongPolarization.isCompl (h : IsStrongPolarization ℒ ω A N) : IsCompl A N := h.2.2.2
 end GradedIdealDot
 
@@ -791,12 +880,15 @@ variable {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 on `𝒱 i` for every `i ≠ p`. -/
 def IsHomogeneousDual (𝒱 : ZMod 2 → Submodule R V) (p : ZMod 2) (α : Module.Dual R V) : Prop :=
   ∀ ⦃i : ZMod 2⦄ ⦃x : V⦄, x ∈ 𝒱 i → i ≠ p → α x = 0
+
 theorem isHomogeneousDual_def (𝒱 : ZMod 2 → Submodule R V) (p : ZMod 2) (α : Module.Dual R V) :
     IsHomogeneousDual 𝒱 p α = (∀ ⦃i : ZMod 2⦄ ⦃x : V⦄, x ∈ 𝒱 i → i ≠ p → α x = 0) := by rfl
+
 @[simp, grind =] theorem isHomogeneousDual_iff {𝒱 : ZMod 2 → Submodule R V} {p : ZMod 2}
     {α : Module.Dual R V} :
     IsHomogeneousDual 𝒱 p α ↔ ∀ (i : ZMod 2) (x : V), x ∈ 𝒱 i → i ≠ p → α x = 0 :=
   ⟨fun h _ _ hx hne ↦ h hx hne, fun h _ _ hx hne ↦ h _ _ hx hne⟩
+
 theorem IsHomogeneousDual.zero (𝒱 : ZMod 2 → Submodule R V) (p : ZMod 2) :
     IsHomogeneousDual 𝒱 p (0 : Module.Dual R V) := fun _ _ _ _ ↦ rfl
 
@@ -804,14 +896,19 @@ section HomogeneousDualDot
 variable {𝒱 : ZMod 2 → Submodule R V} {p : ZMod 2} {α α₁ α₂ : Module.Dual R V}
 theorem IsHomogeneousDual.apply_eq_zero (hα : IsHomogeneousDual 𝒱 p α) {i : ZMod 2} {x : V}
     (hx : x ∈ 𝒱 i) (hne : i ≠ p) : α x = 0 := hα hx hne
+
 theorem IsHomogeneousDual.add (h₁ : IsHomogeneousDual 𝒱 p α₁) (h₂ : IsHomogeneousDual 𝒱 p α₂) :
     IsHomogeneousDual 𝒱 p (α₁ + α₂) := fun _ _ hx hne ↦ by simp [h₁ hx hne, h₂ hx hne]
+
 theorem IsHomogeneousDual.neg (hα : IsHomogeneousDual 𝒱 p α) : IsHomogeneousDual 𝒱 p (-α) :=
   fun _ _ hx hne ↦ by simp [hα hx hne]
+
 theorem IsHomogeneousDual.sub (h₁ : IsHomogeneousDual 𝒱 p α₁) (h₂ : IsHomogeneousDual 𝒱 p α₂) :
     IsHomogeneousDual 𝒱 p (α₁ - α₂) := by simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem IsHomogeneousDual.smul (hα : IsHomogeneousDual 𝒱 p α) (r : R) :
     IsHomogeneousDual 𝒱 p (r • α) := fun _ _ hx hne ↦ by simp [hα hx hne]
+
 /-- A homogeneous covector of parity `p` satisfies `α (proj 𝒱 p x) = α x` for all `x : V`. -/
 theorem IsHomogeneousDual.apply_proj_eq [DirectSum.Decomposition 𝒱]
     (hα : IsHomogeneousDual 𝒱 p α) (x : V) : α (proj 𝒱 p x) = α x := by
@@ -829,6 +926,7 @@ def superTensorBilin (p q : ZMod 2) (α β : Module.Dual R V) : LinearMap.BilinF
     (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul, mul_assoc, units_smul_mul_right])
     (fun _ _ _ ↦ by simp only [map_add, mul_add, smul_add])
     (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul, mul_left_comm, units_smul_mul_right])
+
 theorem superTensorBilin_apply (p q : ZMod 2) (α β : Module.Dual R V) (x y : V) :
     superTensorBilin 𝒱 p q α β x y =
       koszulSign p q • (α (proj 𝒱 p x) * β (proj 𝒱 q y)) := by rfl
@@ -851,9 +949,11 @@ theorem superTensorBilin_apply_of_mem {p q i : ZMod 2} {α β : Module.Dual R V}
 /-- The super-wedge bilinear form `α ∧ β` of covectors `(α, β)` of parities `(p, q)`. -/
 def superWedge (p q : ZMod 2) (α β : Module.Dual R V) : LinearMap.BilinForm R V :=
   superTensorBilin 𝒱 p q α β - koszulSign p q • superTensorBilin 𝒱 q p β α
+
 theorem superWedge_def (p q : ZMod 2) (α β : Module.Dual R V) :
     superWedge 𝒱 p q α β =
       superTensorBilin 𝒱 p q α β - koszulSign p q • superTensorBilin 𝒱 q p β α := by rfl
+
 theorem superWedge_apply (p q : ZMod 2) (α β : Module.Dual R V) (x y : V) :
     superWedge 𝒱 p q α β x y =
       koszulSign p q • (α (proj 𝒱 p x) * β (proj 𝒱 q y)) -
@@ -910,6 +1010,7 @@ def stdSymplecticForm : LinearMap.BilinForm R (R × R) :=
   LinearMap.mk₂ R (fun x y ↦ x.1 * y.2 - x.2 * y.1)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
+
 @[simp, grind =] theorem stdSymplecticForm_apply (x y : R × R) :
     stdSymplecticForm R x y = x.1 * y.2 - x.2 * y.1 := by rfl
 
@@ -937,6 +1038,7 @@ def stdOrthosymplecticForm : LinearMap.BilinForm R ((R × R) × R) :=
   LinearMap.mk₂ R (fun x y ↦ x.1.1 * y.1.2 - x.1.2 * y.1.1 + x.2 * y.2)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
     (fun _ _ _ ↦ by dsimp; ring) (fun _ _ _ ↦ by dsimp; ring)
+
 @[simp, grind =] theorem stdOrthosymplecticForm_apply (x y : (R × R) × R) :
     stdOrthosymplecticForm R x y = x.1.1 * y.1.2 - x.1.2 * y.1.1 + x.2 * y.2 := by rfl
 
@@ -966,6 +1068,7 @@ theorem isOrthosymplecticForm_stdOrthosymplecticForm :
 /-- The standard periplectic form `((a₁, a₂), (b₁, b₂)) ↦ a₁ * b₂ - a₂ * b₁` on
 `(R × R, prodGrading R R R)`. -/
 def stdPeriplecticForm : LinearMap.BilinForm R (R × R) := stdSymplecticForm R
+
 @[simp, grind =] theorem stdPeriplecticForm_apply (x y : R × R) :
     stdPeriplecticForm R x y = x.1 * y.2 - x.2 * y.1 := by rfl
 

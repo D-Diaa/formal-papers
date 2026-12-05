@@ -126,15 +126,19 @@ lemma hom_ext {T₁ T₂ : RightTriangle C S} {f g : T₁ ⟶ T₂}
   Hom.ext h₁ h₂ h₃
 
 @[simp] lemma id_hom₁ (T : RightTriangle C S) : (𝟙 T : T ⟶ T).hom₁ = 𝟙 T.obj₁ := rfl
+
 @[simp] lemma id_hom₂ (T : RightTriangle C S) : (𝟙 T : T ⟶ T).hom₂ = 𝟙 T.obj₂ := rfl
+
 @[simp] lemma id_hom₃ (T : RightTriangle C S) : (𝟙 T : T ⟶ T).hom₃ = 𝟙 T.obj₃ := rfl
 
 @[simp, reassoc]
 lemma comp_hom₁ {T₁ T₂ T₃ : RightTriangle C S} (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃) :
     (f ≫ g).hom₁ = f.hom₁ ≫ g.hom₁ := rfl
+
 @[simp, reassoc]
 lemma comp_hom₂ {T₁ T₂ T₃ : RightTriangle C S} (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃) :
     (f ≫ g).hom₂ = f.hom₂ ≫ g.hom₂ := rfl
+
 @[simp, reassoc]
 lemma comp_hom₃ {T₁ T₂ T₃ : RightTriangle C S} (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃) :
     (f ≫ g).hom₃ = f.hom₃ ≫ g.hom₃ := rfl
@@ -193,18 +197,23 @@ theorem isIso_iff {T₁ T₂ : RightTriangle C S} (φ : T₁ ⟶ T₂) :
 @[reassoc (attr := simp)]
 lemma hom_inv_id_hom₁ {T₁ T₂ : RightTriangle C S} (e : T₁ ≅ T₂) :
     e.hom.hom₁ ≫ e.inv.hom₁ = 𝟙 T₁.obj₁ := by rw [← comp_hom₁, e.hom_inv_id, id_hom₁]
+
 @[reassoc (attr := simp)]
 lemma hom_inv_id_hom₂ {T₁ T₂ : RightTriangle C S} (e : T₁ ≅ T₂) :
     e.hom.hom₂ ≫ e.inv.hom₂ = 𝟙 T₁.obj₂ := by rw [← comp_hom₂, e.hom_inv_id, id_hom₂]
+
 @[reassoc (attr := simp)]
 lemma hom_inv_id_hom₃ {T₁ T₂ : RightTriangle C S} (e : T₁ ≅ T₂) :
     e.hom.hom₃ ≫ e.inv.hom₃ = 𝟙 T₁.obj₃ := by rw [← comp_hom₃, e.hom_inv_id, id_hom₃]
+
 @[reassoc (attr := simp)]
 lemma inv_hom_id_hom₁ {T₁ T₂ : RightTriangle C S} (e : T₁ ≅ T₂) :
     e.inv.hom₁ ≫ e.hom.hom₁ = 𝟙 T₂.obj₁ := by rw [← comp_hom₁, e.inv_hom_id, id_hom₁]
+
 @[reassoc (attr := simp)]
 lemma inv_hom_id_hom₂ {T₁ T₂ : RightTriangle C S} (e : T₁ ≅ T₂) :
     e.inv.hom₂ ≫ e.hom.hom₂ = 𝟙 T₂.obj₂ := by rw [← comp_hom₂, e.inv_hom_id, id_hom₂]
+
 @[reassoc (attr := simp)]
 lemma inv_hom_id_hom₃ {T₁ T₂ : RightTriangle C S} (e : T₁ ≅ T₂) :
     e.inv.hom₃ ≫ e.hom.hom₃ = 𝟙 T₂.obj₃ := by rw [← comp_hom₃, e.inv_hom_id, id_hom₃]

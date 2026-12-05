@@ -139,6 +139,7 @@ theorem denseRange_succIncl (n : ℕ) : DenseRange (succIncl (H := H) n) := Comp
 
 /-- `purePow 0 f` equals `zeroEquiv.symm 1`. -/
 theorem purePow_zero (f : H) : purePow 0 f = zeroEquiv.symm 1 := rfl
+
 /-- `purePow (n + 1) f` equals `succIncl n (f ⊗ₜ[ℂ] purePow n f)`. -/
 theorem purePow_succ (n : ℕ) (f : H) : purePow (n + 1) f = succIncl n (f ⊗ₜ[ℂ] purePow n f) := rfl
 
@@ -755,10 +756,13 @@ theorem inner_sectorIncl_right (n : ℕ) (ψ : SymSector H n) (Ψ : SymFock H) :
 
 /-- Unfolding lemma for `vacuum`. -/
 theorem vacuum_def : (vacuum : SymFock H) = sectorIncl 0 (symPow 0 (0 : H)) := rfl
+
 @[simp, grind =]
 theorem vacuum_zero : (vacuum : SymFock H) 0 = symPow 0 (0 : H) := sectorIncl_apply_same 0 _
+
 @[simp, grind =] theorem vacuum_succ (n : ℕ) : (vacuum : SymFock H) (n + 1) = 0 :=
   sectorIncl_apply_of_ne (Nat.succ_ne_zero n) _
+
 @[simp, grind =] theorem norm_vacuum : ‖(vacuum : SymFock H)‖ = 1 := by
   rw [vacuum_def, LinearIsometry.norm_map, norm_symPow, pow_zero]
 

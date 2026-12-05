@@ -55,9 +55,11 @@ variable {H : Type*} [Group H]
 as `δ * k` with `δ ∈ Δ` and `k ∈ K` ($H = \Delta \cdot K$). -/
 def IsStrongApproximationPair (Δ K : Subgroup H) : Prop :=
   ∀ h : H, ∃ δ ∈ Δ, ∃ k ∈ K, δ * k = h
+
 /-- Definitional equality unfolding `Subgroup.IsStrongApproximationPair`. -/
 theorem isStrongApproximationPair_def (Δ K : Subgroup H) :
     Δ.IsStrongApproximationPair K = (∀ h : H, ∃ δ ∈ Δ, ∃ k ∈ K, δ * k = h) := (rfl)
+
 /-- Factorization characterization of `Subgroup.IsStrongApproximationPair`. -/
 @[simp, grind =]
 theorem isStrongApproximationPair_iff {Δ K : Subgroup H} :
@@ -269,9 +271,11 @@ variable {Γ_gl G_inf G_f : Type*} [Group Γ_gl] [Group G_inf] [Group G_f]
 
 /-- Untwisted congruence subgroup `Γ(K_f) := ι_f⁻¹(K_f) ≤ Γ_gl`. -/
 def congruenceSubgroup (ι_f : Γ_gl →* G_f) (K_f : Subgroup G_f) : Subgroup Γ_gl := K_f.comap ι_f
+
 /-- Definitional equality unfolding `Subgroup.congruenceSubgroup`. -/
 theorem congruenceSubgroup_def (ι_f : Γ_gl →* G_f) (K_f : Subgroup G_f) :
     congruenceSubgroup ι_f K_f = K_f.comap ι_f := (rfl)
+
 /-- Membership criterion for `Subgroup.congruenceSubgroup`. -/
 @[simp, grind =]
 theorem mem_congruenceSubgroup_iff {ι_f : Γ_gl →* G_f} {K_f : Subgroup G_f} {γ : Γ_gl} :
@@ -280,9 +284,11 @@ theorem mem_congruenceSubgroup_iff {ι_f : Γ_gl →* G_f} {K_f : Subgroup G_f} 
 /-- The `x`-twisted congruence subgroup `Γ(x, K_f) := ι_f⁻¹(x K_f x⁻¹) ≤ Γ_gl`. -/
 def twistedCongruenceSubgroup (ι_f : Γ_gl →* G_f) (K_f : Subgroup G_f) (x : G_f) :
     Subgroup Γ_gl := (ConjAct.toConjAct x • K_f).comap ι_f
+
 /-- Definitional equality unfolding `Subgroup.twistedCongruenceSubgroup`. -/
 theorem twistedCongruenceSubgroup_def (ι_f : Γ_gl →* G_f) (K_f : Subgroup G_f) (x : G_f) :
     twistedCongruenceSubgroup ι_f K_f x = (ConjAct.toConjAct x • K_f).comap ι_f := (rfl)
+
 /-- Membership criterion `γ ∈ Γ(x, K_f) ↔ x⁻¹ * ι_f γ * x ∈ K_f`. -/
 @[simp, grind =]
 theorem mem_twistedCongruenceSubgroup_iff {ι_f : Γ_gl →* G_f} {K_f : Subgroup G_f}
@@ -301,11 +307,13 @@ theorem twistedCongruenceSubgroup_one (ι_f : Γ_gl →* G_f) (K_f : Subgroup G_
 def archimedeanCongruenceSubgroup (ι_inf : Γ_gl →* G_inf) (ι_f : Γ_gl →* G_f)
     (K_f : Subgroup G_f) (x : G_f) : Subgroup G_inf :=
   (twistedCongruenceSubgroup ι_f K_f x).map ι_inf
+
 /-- Definitional equality unfolding `Subgroup.archimedeanCongruenceSubgroup`. -/
 theorem archimedeanCongruenceSubgroup_def (ι_inf : Γ_gl →* G_inf) (ι_f : Γ_gl →* G_f)
     (K_f : Subgroup G_f) (x : G_f) :
     archimedeanCongruenceSubgroup ι_inf ι_f K_f x =
       (twistedCongruenceSubgroup ι_f K_f x).map ι_inf := (rfl)
+
 /-- Membership criterion for `Subgroup.archimedeanCongruenceSubgroup`. -/
 @[simp, grind =]
 theorem mem_archimedeanCongruenceSubgroup_iff {ι_inf : Γ_gl →* G_inf} {ι_f : Γ_gl →* G_f}
@@ -369,6 +377,7 @@ def adelicDoubleCosetComponentMap (x : G_f) :
       ⟨hk_inf, K_f.inv_mem hγf⟩, ?_⟩
     ext; · rfl
     · simp only [Prod.mk_mul_mk]; group
+
 /-- Definitional formula unfolding `DoubleCoset.adelicDoubleCosetComponentMap`. -/
 theorem adelicDoubleCosetComponentMap_def (x : G_f) :
     adelicDoubleCosetComponentMap ι_inf ι_f K_inf K_f x =
@@ -379,6 +388,7 @@ theorem adelicDoubleCosetComponentMap_def (x : G_f) :
           ⟨hk_inf, K_f.inv_mem hγf⟩, ?_⟩
         ext; · rfl
         · simp only [Prod.mk_mul_mk]; group := (rfl)
+
 /-- Evaluation of `DoubleCoset.adelicDoubleCosetComponentMap` on a double-coset class. -/
 @[simp, grind =]
 theorem adelicDoubleCosetComponentMap_mk (x : G_f) (g_inf : G_inf) :
@@ -420,6 +430,7 @@ theorem adelicDoubleCosetSigmaEquiv_def
         Quotient (archimedeanCongruenceSubgroup ι_inf ι_f K_f (rep c) : Set G_inf) K_inf) →
         Quotient ((ι_inf.prod ι_f).range : Set (G_inf × G_f)) (K_inf.prod K_f)) =
       fun p ↦ adelicDoubleCosetComponentMap ι_inf ι_f K_inf K_f (rep p.1) p.2 := (rfl)
+
 /-- Forward evaluation of `DoubleCoset.adelicDoubleCosetSigmaEquiv` on a double-coset class. -/
 @[grind =]
 theorem adelicDoubleCosetSigmaEquiv_apply_mk
@@ -428,6 +439,7 @@ theorem adelicDoubleCosetSigmaEquiv_apply_mk
     adelicDoubleCosetSigmaEquiv ι_inf ι_f K_inf K_f rep hrep
         ⟨c, mk (archimedeanCongruenceSubgroup ι_inf ι_f K_f (rep c)) K_inf g_inf⟩ =
       mk (ι_inf.prod ι_f).range (K_inf.prod K_f) (g_inf, rep c) := (rfl)
+
 /-- Inverse evaluation of `DoubleCoset.adelicDoubleCosetSigmaEquiv` on a slice `(g_inf, rep c)`. -/
 theorem adelicDoubleCosetSigmaEquiv_symm_apply_mk
     (rep : Quotient (ι_f.range : Set G_f) K_f → G_f) (hrep : ∀ c, mk ι_f.range K_f (rep c) = c)
@@ -444,10 +456,12 @@ noncomputable def adelicDoubleCosetSigmaOutEquiv :
       Quotient (archimedeanCongruenceSubgroup ι_inf ι_f K_f c.out : Set G_inf) K_inf) ≃
       Quotient ((ι_inf.prod ι_f).range : Set (G_inf × G_f)) (K_inf.prod K_f) :=
   adelicDoubleCosetSigmaEquiv ι_inf ι_f K_inf K_f Quotient.out out_eq'
+
 /-- Definitional equality unfolding `DoubleCoset.adelicDoubleCosetSigmaOutEquiv`. -/
 theorem adelicDoubleCosetSigmaOutEquiv_def :
     adelicDoubleCosetSigmaOutEquiv ι_inf ι_f K_inf K_f =
       adelicDoubleCosetSigmaEquiv ι_inf ι_f K_inf K_f Quotient.out out_eq' := (rfl)
+
 /-- Forward evaluation of `DoubleCoset.adelicDoubleCosetSigmaOutEquiv` on a double-coset class. -/
 @[grind =]
 theorem adelicDoubleCosetSigmaOutEquiv_apply_mk
@@ -478,6 +492,7 @@ theorem adelicDoubleCosetEquivOfStrongApprox_def
       Quotient (archimedeanCongruenceSubgroup ι_inf ι_f K_f 1 : Set G_inf) K_inf →
         Quotient ((ι_inf.prod ι_f).range : Set (G_inf × G_f)) (K_inf.prod K_f)) =
       adelicDoubleCosetComponentMap ι_inf ι_f K_inf K_f 1 := (rfl)
+
 /-- Forward evaluation of `DoubleCoset.adelicDoubleCosetEquivOfStrongApprox` on a class. -/
 @[grind =]
 theorem adelicDoubleCosetEquivOfStrongApprox_apply_mk
@@ -485,6 +500,7 @@ theorem adelicDoubleCosetEquivOfStrongApprox_apply_mk
     adelicDoubleCosetEquivOfStrongApprox ι_inf ι_f K_inf K_f hsa
         (mk (archimedeanCongruenceSubgroup ι_inf ι_f K_f 1) K_inf g_inf) =
       mk (ι_inf.prod ι_f).range (K_inf.prod K_f) (g_inf, 1) := (rfl)
+
 /-- Inverse evaluation of `DoubleCoset.adelicDoubleCosetEquivOfStrongApprox` on `(g_inf, 1)`. -/
 theorem adelicDoubleCosetEquivOfStrongApprox_symm_apply_mk
     (hsa : ι_f.range.IsStrongApproximationPair K_f) (g_inf : G_inf) :
@@ -520,6 +536,7 @@ def adelicAutomorphicSubmodule (ι_inf : Γ_gl →* G_inf) (ι_f : Γ_gl →* G_
   smul_mem' r _ hΦ := ⟨fun γ g_inf g_f ↦ by simp [hΦ.1 γ g_inf g_f],
     fun g_inf g_f k_f hk_f ↦ by simp [hΦ.2.1 g_inf g_f k_f hk_f],
     fun g_inf g_f k_inf ↦ by simp [hΦ.2.2 g_inf g_f k_inf, smul_comm r (χ_inf k_inf : R)]⟩
+
 /-- Membership criterion for `Subgroup.adelicAutomorphicSubmodule`. -/
 @[simp, grind =]
 theorem mem_adelicAutomorphicSubmodule_iff {ι_inf : Γ_gl →* G_inf} {ι_f : Γ_gl →* G_f}
@@ -545,6 +562,7 @@ def classicalComponentSubmodule (Λ K_inf : Subgroup G_inf) (χ_inf : K_inf →*
     fun g_inf k_inf ↦ by simp [hφ.2 g_inf k_inf, hψ.2 g_inf k_inf, smul_add]⟩
   smul_mem' r _ hφ := ⟨fun l hl g_inf ↦ by simp [hφ.1 l hl g_inf],
     fun g_inf k_inf ↦ by simp [hφ.2 g_inf k_inf, smul_comm r (χ_inf k_inf : R)]⟩
+
 /-- Membership criterion for `Subgroup.classicalComponentSubmodule`. -/
 @[simp, grind =]
 theorem mem_classicalComponentSubmodule_iff {Λ K_inf : Subgroup G_inf} {χ_inf : K_inf →* Rˣ}
@@ -570,6 +588,7 @@ private lemma slice_mem_classicalComponentSubmodule
   calc Φ.1 (ι_inf γ * g_inf, x)
       = Φ.1 (ι_inf γ * g_inf, ι_f γ * (x * (x⁻¹ * ι_f γ * x)⁻¹)) := by nth_rw 1 [hx]
     _ = Φ.1 (g_inf, x) := (Φ.2.1 γ g_inf _).trans (Φ.2.2.1 g_inf x _ (K_f.inv_mem hγf))
+
 private lemma lift_wellDefined {x : G_f}
     (φ : classicalComponentSubmodule (archimedeanCongruenceSubgroup ι_inf ι_f K_f x) K_inf χ_inf V)
     {γ₁ γ₂ : Γ_gl} {k₁ k₂ : G_f} (hk₁ : k₁ ∈ K_f) (hk₂ : k₂ ∈ K_f)
@@ -583,6 +602,7 @@ private lemma lift_wellDefined {x : G_f}
             = (ι_f γ₂ * x)⁻¹ * (ι_f γ₁ * x * k₁) * k₁⁻¹ := by group
           _ = k₂ * k₁⁻¹ := by rw [heq]; group) ▸ K_f.mul_mem hk₂ (K_f.inv_mem hk₁), rfl⟩
   exact (φ.2.1 _ hmem _).symm.trans (congrArg φ.1 (by rw [map_mul, map_inv]; group))
+
 private lemma exists_global_factor_of_rep
     {rep : DoubleCoset.Quotient (ι_f.range : Set G_f) K_f → G_f}
     (hrep : ∀ c, DoubleCoset.mk ι_f.range K_f (rep c) = c) (g_f : G_f) :
@@ -591,15 +611,18 @@ private lemma exists_global_factor_of_rep
     ((TauCeti.doubleCosetMk_eq_mk_iff_mem ι_f.range K_f _ g_f).mp
       (hrep (DoubleCoset.mk ι_f.range K_f g_f)).symm)
   exact ⟨γ, k_f, hk_f, hgf⟩
+
 private noncomputable def chosenGlobalFactor
     {rep : DoubleCoset.Quotient (ι_f.range : Set G_f) K_f → G_f}
     (hrep : ∀ c, DoubleCoset.mk ι_f.range K_f (rep c) = c) (g_f : G_f) : Γ_gl :=
   (exists_global_factor_of_rep ι_f K_f hrep g_f).choose
+
 private lemma chosenGlobalFactor_spec {rep : DoubleCoset.Quotient (ι_f.range : Set G_f) K_f → G_f}
     (hrep : ∀ c, DoubleCoset.mk ι_f.range K_f (rep c) = c) (g_f : G_f) :
     ∃ k_f ∈ K_f, g_f = ι_f (chosenGlobalFactor ι_f K_f hrep g_f) *
       rep (DoubleCoset.mk ι_f.range K_f g_f) * k_f :=
   (exists_global_factor_of_rep ι_f K_f hrep g_f).choose_spec
+
 private lemma lift_eval_congr_of_mk_eq
     {rep : DoubleCoset.Quotient (ι_f.range : Set G_f) K_f → G_f}
     (hrep : ∀ c, DoubleCoset.mk ι_f.range K_f (rep c) = c)
@@ -687,6 +710,7 @@ theorem adelicAutomorphicEquivPi_apply
     (c : DoubleCoset.Quotient (ι_f.range : Set G_f) K_f) (g_inf : G_inf) :
     (adelicAutomorphicEquivPi ι_inf ι_f K_inf K_f χ_inf V rep hrep Φ c : G_inf → V) g_inf =
       Φ.1 (g_inf, rep c) := (rfl)
+
 /-- Evaluation of `(Subgroup.adelicAutomorphicEquivPi ...).symm φ` along the slice `(g_inf, rep c)`.
 -/
 theorem adelicAutomorphicEquivPi_symm_apply_rep
@@ -708,10 +732,12 @@ noncomputable def adelicAutomorphicEquivPiOut :
         classicalComponentSubmodule (archimedeanCongruenceSubgroup ι_inf ι_f K_f c.out)
           K_inf χ_inf V :=
   adelicAutomorphicEquivPi ι_inf ι_f K_inf K_f χ_inf V Quotient.out DoubleCoset.out_eq'
+
 /-- Definitional equality unfolding `Subgroup.adelicAutomorphicEquivPiOut`. -/
 theorem adelicAutomorphicEquivPiOut_def :
     adelicAutomorphicEquivPiOut ι_inf ι_f K_inf K_f χ_inf V =
       adelicAutomorphicEquivPi ι_inf ι_f K_inf K_f χ_inf V Quotient.out DoubleCoset.out_eq' := (rfl)
+
 /-- Pointwise evaluation formula for `Subgroup.adelicAutomorphicEquivPiOut`. -/
 @[grind =]
 theorem adelicAutomorphicEquivPiOut_apply
@@ -746,6 +772,7 @@ theorem adelicAutomorphicEquivOfStrongApprox_apply
     (Φ : adelicAutomorphicSubmodule ι_inf ι_f K_inf K_f χ_inf V) (g_inf : G_inf) :
     (adelicAutomorphicEquivOfStrongApprox ι_inf ι_f K_inf K_f χ_inf V hsa Φ : G_inf → V) g_inf =
       Φ.1 (g_inf, 1) := (rfl)
+
 /-- Evaluation of `(Subgroup.adelicAutomorphicEquivOfStrongApprox ...).symm φ` at `(g_inf, 1)`. -/
 @[simp]
 theorem adelicAutomorphicEquivOfStrongApprox_symm_apply_one
@@ -840,10 +867,12 @@ def commGroupQuotientEquiv {A : Type*} [CommGroup A] (H K : Subgroup A) :
       fun ⟨h, hh, k, hk, hab⟩ ↦ ⟨h, hh, k, hk, by
         calc b = a * (a⁻¹ * b) := (mul_inv_cancel_left a b).symm
           _ = h * a * k := by rw [← hab, ← mul_assoc, mul_comm a h]⟩⟩
+
 /-- Forward evaluation of `DoubleCoset.commGroupQuotientEquiv` on a double-coset class. -/
 @[simp, grind =]
 theorem commGroupQuotientEquiv_mk {A : Type*} [CommGroup A] (H K : Subgroup A) (a : A) :
     commGroupQuotientEquiv H K (mk H K a) = (a : A ⧸ (H ⊔ K)) := (rfl)
+
 /-- Inverse evaluation of `DoubleCoset.commGroupQuotientEquiv` on a quotient-group coset. -/
 @[simp, grind =]
 theorem commGroupQuotientEquiv_symm_mk {A : Type*} [CommGroup A] (H K : Subgroup A) (a : A) :
@@ -859,12 +888,14 @@ def determinantDoubleCosetMap (ι_f : Γ_gl →* G_f) (ν_f : G_f →* A_f) (K_f
   Quotient.map' ν_f fun g₁ g₂ hrel ↦ by
     rw [rel_iff] at hrel ⊢; obtain ⟨_, ⟨γ, rfl⟩, k, hk, rfl⟩ := hrel
     exact ⟨ν_f (ι_f γ), ⟨γ, rfl⟩, ν_f k, Subgroup.mem_map_of_mem ν_f hk, by simp⟩
+
 /-- Definitional formula unfolding `DoubleCoset.determinantDoubleCosetMap`. -/
 theorem determinantDoubleCosetMap_def (ι_f : Γ_gl →* G_f) (ν_f : G_f →* A_f) (K_f : Subgroup G_f) :
     determinantDoubleCosetMap ι_f ν_f K_f =
       Quotient.map' ν_f fun _ _ hrel ↦ by
         rw [rel_iff] at hrel ⊢; obtain ⟨_, ⟨γ, rfl⟩, k, hk, rfl⟩ := hrel
         exact ⟨ν_f (ι_f γ), ⟨γ, rfl⟩, ν_f k, Subgroup.mem_map_of_mem ν_f hk, by simp⟩ := (rfl)
+
 /-- Evaluation of `DoubleCoset.determinantDoubleCosetMap` on a double-coset class. -/
 @[simp, grind =]
 theorem determinantDoubleCosetMap_mk (ι_f : Γ_gl →* G_f) (ν_f : G_f →* A_f)
@@ -905,6 +936,7 @@ theorem determinantDoubleCosetEquiv_def
       Quotient (ι_f.range : Set G_f) K_f →
         Quotient ((ν_f.comp ι_f).range : Set A_f) (K_f.map ν_f)) =
       determinantDoubleCosetMap ι_f ν_f K_f := (rfl)
+
 /-- Forward evaluation of `DoubleCoset.determinantDoubleCosetEquiv` on a double-coset class. -/
 @[grind =]
 theorem determinantDoubleCosetEquiv_apply_mk
@@ -912,6 +944,7 @@ theorem determinantDoubleCosetEquiv_apply_mk
       ∃ γ ∈ (ν_f.comp ι_f).ker, ∃ k ∈ K_f, y = ι_f γ * (g * k * g⁻¹)) (g : G_f) :
     determinantDoubleCosetEquiv ι_f hν K_f hsa (mk ι_f.range K_f g) =
       mk (ν_f.comp ι_f).range (K_f.map ν_f) (ν_f g) := (rfl)
+
 /-- Inverse evaluation of `DoubleCoset.determinantDoubleCosetEquiv` on the class of `ν_f g`. -/
 theorem determinantDoubleCosetEquiv_symm_apply_mk
     (hsa : ∀ (g : G_f) {y : G_f}, y ∈ ν_f.ker →
@@ -937,6 +970,7 @@ theorem determinantQuotientGroupEquiv_def
     determinantQuotientGroupEquiv ι_f hν K_f hsa =
       (determinantDoubleCosetEquiv ι_f hν K_f hsa).trans
         (commGroupQuotientEquiv (ν_f.comp ι_f).range (K_f.map ν_f)) := (rfl)
+
 /-- Forward evaluation of `DoubleCoset.determinantQuotientGroupEquiv` on a double-coset class. -/
 @[grind =]
 theorem determinantQuotientGroupEquiv_apply_mk
@@ -944,6 +978,7 @@ theorem determinantQuotientGroupEquiv_apply_mk
       ∃ γ ∈ (ν_f.comp ι_f).ker, ∃ k ∈ K_f, y = ι_f γ * (g * k * g⁻¹)) (g : G_f) :
     determinantQuotientGroupEquiv ι_f hν K_f hsa (mk ι_f.range K_f g) =
       (ν_f g : A_f ⧸ ((ν_f.comp ι_f).range ⊔ K_f.map ν_f)) := (rfl)
+
 /-- Inverse evaluation of `DoubleCoset.determinantQuotientGroupEquiv` on the coset of `ν_f g`. -/
 theorem determinantQuotientGroupEquiv_symm_apply_mk
     (hsa : ∀ (g : G_f) {y : G_f}, y ∈ ν_f.ker →
@@ -970,6 +1005,7 @@ def congruenceLevelSubgroup (U W : ∀ i, Subgroup (G i)) (S : Set ι) :
   mul_mem' hx hy := ⟨fun i hi ↦ (W i).mul_mem (hx.1 i hi) (hy.1 i hi),
     fun i hi ↦ (U i).mul_mem (hx.2 i hi) (hy.2 i hi)⟩
   inv_mem' hx := ⟨fun i hi ↦ (W i).inv_mem (hx.1 i hi), fun i hi ↦ (U i).inv_mem (hx.2 i hi)⟩
+
 /-- Membership criterion for `RestrictedProduct.congruenceLevelSubgroup`. -/
 @[simp, grind =]
 theorem mem_congruenceLevelSubgroup_iff {U W : ∀ i, Subgroup (G i)} {S : Set ι}
@@ -980,11 +1016,13 @@ theorem mem_congruenceLevelSubgroup_iff {U W : ∀ i, Subgroup (G i)} {S : Set �
 @[simp]
 theorem congruenceLevelSubgroup_empty (U W : ∀ i, Subgroup (G i)) :
     congruenceLevelSubgroup U W ∅ = TauCeti.integralSubgroup U := by ext x; simp
+
 /-- At `S = Set.univ`, `congruenceLevelSubgroup U W Set.univ` coincides with
 `TauCeti.integralSubgroupOf U W`. -/
 @[simp]
 theorem congruenceLevelSubgroup_univ (U W : ∀ i, Subgroup (G i)) :
     congruenceLevelSubgroup U W Set.univ = TauCeti.integralSubgroupOf U W := by ext x; simp
+
 /-- When `W = U`, `congruenceLevelSubgroup U U S` is `TauCeti.integralSubgroup U` for every `S`. -/
 @[simp]
 theorem congruenceLevelSubgroup_self (U : ∀ i, Subgroup (G i)) (S : Set ι) :

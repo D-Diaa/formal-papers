@@ -842,8 +842,11 @@ theorem leftShiftedMonodromyOp_comm {N : ℕ}
   exact monodromyOp_comm ρ η (fun k ↦ g (z k)) u₀ κ i j hdiff hdiff_sub hdiff_add hbdy
 
 private lemma hiList_two_zero : hiList 2 0 = [1] := by decide
+
 private lemma loList_two_zero : loList 2 0 = [] := by decide
+
 private lemma hiList_two_one : hiList 2 1 = [] := by decide
+
 private lemma loList_two_one : loList 2 1 = [0] := by decide
 
 /-- Two-particle ($N = 2$) algebraic converse for `twoArgMonodromyOp`: when $P_{12} \ne 1$ and

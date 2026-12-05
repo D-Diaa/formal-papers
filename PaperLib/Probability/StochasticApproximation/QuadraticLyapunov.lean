@@ -475,9 +475,12 @@ private noncomputable def nonSymmDiagEquiv :
   e.trans (E₂.toContinuousLinearEquiv.trans e.symm)
 
 private lemma nonSymmTriOp_zero (x : EuclideanSpace ℝ (Fin 2)) : nonSymmTriOp x 0 = -x 0 := rfl
+
 private lemma nonSymmTriOp_one (x : EuclideanSpace ℝ (Fin 2)) :
     nonSymmTriOp x 1 = 2 * x 0 - 2 * x 1 := rfl
+
 private lemma nonSymmDiag_zero (x : EuclideanSpace ℝ (Fin 2)) : nonSymmDiagEquiv x 0 = x 0 := rfl
+
 private lemma nonSymmDiag_one (x : EuclideanSpace ℝ (Fin 2)) :
     nonSymmDiagEquiv x 1 = x 1 - 2 * x 0 := rfl
 

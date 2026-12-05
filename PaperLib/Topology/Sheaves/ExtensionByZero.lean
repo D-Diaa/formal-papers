@@ -61,6 +61,7 @@ sheaves to `(Opens X) / U`, extending presheaves by zero outside `U`, and sheafi
   (U.sheafEquivOver (A := A)).inverse ⋙ sheafToPresheaf ((Opens.grothendieckTopology X).over U) A ⋙
     TauCeti.CategoryTheory.PresheafExtensionByZero.functor U ⋙
     presheafToSheaf (Opens.grothendieckTopology X) A
+
 /-- Definitional expansion of `TopologicalSpace.Opens.extensionByZero`. -/
 lemma extensionByZero_def (A : Type v) [Category.{u} A] [HasZeroObject A] [HasZeroMorphisms A]
     [HasWeakSheafify (Opens.grothendieckTopology X) A] :
@@ -68,6 +69,7 @@ lemma extensionByZero_def (A : Type v) [Category.{u} A] [HasZeroObject A] [HasZe
       sheafToPresheaf ((Opens.grothendieckTopology X).over U) A ⋙
       TauCeti.CategoryTheory.PresheafExtensionByZero.functor U ⋙
       presheafToSheaf (Opens.grothendieckTopology X) A := rfl
+
 /-- Action of `TopologicalSpace.Opens.extensionByZero` on a sheaf over `U`. -/
 lemma extensionByZero_obj (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasWeakSheafify (Opens.grothendieckTopology X) A]
@@ -75,6 +77,7 @@ lemma extensionByZero_obj (A : Type v) [Category.{u} A]
     (U.extensionByZero A).obj G = (presheafToSheaf (Opens.grothendieckTopology X) A).obj
       ((TauCeti.CategoryTheory.PresheafExtensionByZero.functor U).obj
         ((U.sheafEquivOver (A := A)).inverse.obj G).obj) := rfl
+
 /-- Action of `TopologicalSpace.Opens.extensionByZero` on a morphism of sheaves over `U`. -/
 lemma extensionByZero_map (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasWeakSheafify (Opens.grothendieckTopology X) A]
@@ -82,6 +85,7 @@ lemma extensionByZero_map (A : Type v) [Category.{u} A]
     (U.extensionByZero A).map α = (presheafToSheaf (Opens.grothendieckTopology X) A).map
       ((TauCeti.CategoryTheory.PresheafExtensionByZero.functor U).map
         ((U.sheafEquivOver (A := A)).inverse.map α).hom) := rfl
+
 private def overExtensionAdjunction (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasSheafify (Opens.grothendieckTopology X) A] :
     (sheafToPresheaf ((Opens.grothendieckTopology X).over U) A ⋙
@@ -92,16 +96,19 @@ private def overExtensionAdjunction (A : Type v) [Category.{u} A]
     (sheafificationAdjunction (Opens.grothendieckTopology X) A)).restrictFullyFaithful
     (fullyFaithfulSheafToPresheaf ((Opens.grothendieckTopology X).over U) A)
     (Functor.FullyFaithful.id _) (Iso.refl _) (Iso.refl _)
+
 /-- Open extension by zero is left adjoint to open restriction `U.sheafRestrict`: `j_! ⊣ j⁻¹`. -/
 def extensionByZeroAdjunction (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasSheafify (Opens.grothendieckTopology X) A] :
     U.extensionByZero A ⊣ (U.sheafRestrict : X.Sheaf A ⥤ ((Opens.toTopCat X).obj U).Sheaf A) :=
   (U.sheafEquivOver.symm.toAdjunction.comp (overExtensionAdjunction U A)).ofNatIsoRight
     U.overPullbackSheafEquivOver
+
 /-- `U.extensionByZero A` is a left adjoint functor. -/
 instance isLeftAdjoint_extensionByZero (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasSheafify (Opens.grothendieckTopology X) A] :
     (U.extensionByZero A).IsLeftAdjoint := (U.extensionByZeroAdjunction A).isLeftAdjoint
+
 /-- Formula for the forward adjunction equivalence of `U.extensionByZeroAdjunction A` via its
 unit. -/
 @[simp, grind =] lemma extensionByZeroAdjunction_homEquiv_apply (A : Type v) [Category.{u} A]
@@ -111,6 +118,7 @@ unit. -/
     (U.extensionByZeroAdjunction A).homEquiv G F f = (U.extensionByZeroAdjunction A).unit.app G ≫
       (U.sheafRestrict : X.Sheaf A ⥤ ((Opens.toTopCat X).obj U).Sheaf A).map f :=
   Adjunction.homEquiv_unit (U.extensionByZeroAdjunction A) G F f
+
 /-- Formula for the inverse adjunction equivalence of `U.extensionByZeroAdjunction A` via its
 counit. -/
 @[simp, grind =] lemma extensionByZeroAdjunction_homEquiv_symm_apply (A : Type v) [Category.{u} A]
@@ -120,6 +128,7 @@ counit. -/
     ((U.extensionByZeroAdjunction A).homEquiv G F).symm g =
       (U.extensionByZero A).map g ≫ (U.extensionByZeroAdjunction A).counit.app F :=
   Adjunction.homEquiv_counit (U.extensionByZeroAdjunction A) G F g
+
 /-- Open extension by zero preserves finite limits. -/
 instance preservesFiniteLimits_extensionByZero (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasFiniteLimits A]
@@ -131,29 +140,35 @@ instance preservesFiniteLimits_extensionByZero (A : Type v) [Category.{u} A]
     TauCeti.CategoryTheory.PresheafExtensionByZero.functor U ⋙
     presheafToSheaf (Opens.grothendieckTopology X) A) := comp_preservesFiniteLimits _ _
   exact comp_preservesFiniteLimits (U.sheafEquivOver (A := A)).inverse _
+
 /-- Open extension by zero preserves colimits of every size as a left adjoint. -/
 instance preservesColimitsOfSize_extensionByZero (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] [HasSheafify (Opens.grothendieckTopology X) A] :
     PreservesColimitsOfSize.{w₁, w₂} (U.extensionByZero A) :=
   (U.extensionByZeroAdjunction A).leftAdjoint_preservesColimits
+
 /-- Open extension by zero on abelian sheaf categories is additive. -/
 instance additive_extensionByZero (A : Type v) [Category.{u} A] [Abelian A]
     [HasSheafify (Opens.grothendieckTopology X) A] : (U.extensionByZero A).Additive :=
   Functor.additive_of_preserves_binary_products (U.extensionByZero A)
+
 /-- Open extension by zero preserves homology in abelian sheaf categories. -/
 instance preservesHomology_extensionByZero (A : Type v) [Category.{u} A] [Abelian A]
     [HasSheafify (Opens.grothendieckTopology X) A] : (U.extensionByZero A).PreservesHomology :=
   Functor.preservesHomologyOfExact (U.extensionByZero A)
+
 /-- Open extension by zero preserves exactness of short complexes of sheaves. -/
 theorem exact_map_extensionByZero {A : Type v} [Category.{u} A] [Abelian A]
     [HasSheafify (Opens.grothendieckTopology X) A]
     {S : ShortComplex (((Opens.toTopCat X).obj U).Sheaf A)} (hS : S.Exact) :
     (S.map (U.extensionByZero A)).Exact := hS.map (U.extensionByZero A)
+
 /-- Open extension by zero preserves short exact sequences of sheaves. -/
 theorem shortExact_map_extensionByZero {A : Type v} [Category.{u} A] [Abelian A]
     [HasSheafify (Opens.grothendieckTopology X) A]
     {S : ShortComplex (((Opens.toTopCat X).obj U).Sheaf A)} (hS : S.ShortExact) :
     (S.map (U.extensionByZero A)).ShortExact := hS.map_of_exact (U.extensionByZero A)
+
 /-- Direct-image adjunction `U.sheafRestrict ⊣ TopCat.Sheaf.pushforward A U.inclusion'` induced by
 the Galois connection between open-image and preimage functors along `U.inclusion'`. -/
 def sheafRestrictPushforwardAdjunction (A : Type v) [Category.{u} A] :
@@ -163,6 +178,7 @@ def sheafRestrictPushforwardAdjunction (A : Type v) [Category.{u} A] :
     (fullyFaithfulSheafToPresheaf (Opens.grothendieckTopology X) A)
     (fullyFaithfulSheafToPresheaf (Opens.grothendieckTopology ((Opens.toTopCat X).obj U)) A)
     (Iso.refl _) (Iso.refl _)
+
 /-- Evaluation of the unit `F ⟶ j_*(j⁻¹ F)` of `U.sheafRestrictPushforwardAdjunction A` on an
 open subset `W : Opens X`. -/
 @[simp, grind =] lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
@@ -187,6 +203,7 @@ section StalksAndFullFaithfulness
 variable {X : TopCat.{u}} (U : Opens X)
 private lemma over_mk_homOfLE_eq {U' : Opens X} (V : Over U') :
     Over.mk (homOfLE (leOfHom V.hom)) = V := by cases V with | mk _ right _ => cases right; rfl
+
 private def presheafRestrictExtensionIso (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] :
     TauCeti.CategoryTheory.PresheafExtensionByZero.functor (D := A) U ⋙
@@ -210,6 +227,7 @@ private def presheafRestrictExtensionIso (A : Type v) [Category.{u} A]
       ext V; dsimp; rw [Category.assoc, α.naturality]
       exact (TauCeti.CategoryTheory.PresheafExtensionByZero.evaluationIso U
         (leOfHom V.unop.hom)).hom.naturality_assoc α _)
+
 private def restrictPresheafExtensionIso (A : Type v) [Category.{u} A]
     [HasZeroObject A] [HasZeroMorphisms A] :
     (U.sheafEquivOver (A := A)).inverse ⋙
@@ -247,20 +265,24 @@ private def openEmbeddingStalkNatIso (x : (Opens.toTopCat X).obj U) :
       have h4 := stalkFunctor_map_germ (U.isOpenEmbedding.isOpenMap.functor.obj W)
         (U.inclusion' x) ⟨x, hxW, rfl⟩ α
       exact h1.trans ((congrArg (α.app _ ≫ ·) h2).trans (h4.symm.trans h3.symm)))
+
 /-- Restricting a sheaf on `X` to `U` preserves stalks at every `x : U`, naturally in the sheaf. -/
 def sheafRestrictStalkNatIso (x : (Opens.toTopCat X).obj U) :
     (U.sheafRestrict : X.Sheaf A ⥤ ((Opens.toTopCat X).obj U).Sheaf A) ⋙
       TopCat.Sheaf.forget A ((Opens.toTopCat X).obj U) ⋙ stalkFunctor A x ≅
       TopCat.Sheaf.forget A X ⋙ stalkFunctor A (U.inclusion' x) :=
   Functor.isoWhiskerLeft (TopCat.Sheaf.forget A X) (openEmbeddingStalkNatIso U x)
+
 /-- Componentwise stalk isomorphism `(j⁻¹ F)_x ≅ F_x` for `x : U`. -/
 @[expose] def sheafRestrictStalkIso (F : X.Sheaf A) (x : (Opens.toTopCat X).obj U) :
     TopCat.Presheaf.stalk (X := (Opens.toTopCat X).obj U) (U.sheafRestrict.obj F).obj x ≅
       F.presheaf.stalk (U.inclusion' x) := (U.sheafRestrictStalkNatIso x).app F
+
 /-- Forward component of `U.sheafRestrictStalkNatIso x` at a sheaf `F` on `X`. -/
 @[simp, grind =] lemma sheafRestrictStalkNatIso_hom_app
     (F : X.Sheaf A) (x : (Opens.toTopCat X).obj U) :
     (U.sheafRestrictStalkNatIso x).hom.app F = (U.sheafRestrictStalkIso F x).hom := rfl
+
 /-- Inverse component of `U.sheafRestrictStalkNatIso x` at a sheaf `F` on `X`. -/
 @[simp, grind =] lemma sheafRestrictStalkNatIso_inv_app
     (F : X.Sheaf A) (x : (Opens.toTopCat X).obj U) :
@@ -310,6 +332,7 @@ private def toExtensionByZeroCompRestrict :
       (U.isOpenEmbedding.isOpenMap.functor.op.obj W)
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1W).trans
       ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2W).trans (Category.assoc _ _ _).symm)))
+
 include instCC in
 private lemma isIso_toExtensionByZeroCompRestrict : IsIso (toExtensionByZeroCompRestrict U A) := by
   have : HasTerminal A := hasTerminal_of_unique (0 : A)
@@ -340,6 +363,7 @@ private lemma isIso_toExtensionByZeroCompRestrict : IsIso (toExtensionByZeroComp
     have : IsIso ((stalkFunctor A x).map f₂) := IsIso.of_isIso_comp_right _ g₂
     exact IsIso.comp_isIso
   exact isIso_of_stalkFunctor_map_iso ((toExtensionByZeroCompRestrict U A).app G)
+
 include instCC in
 /-- The adjunction unit `id ⟶ j⁻¹ j_!` of `U.extensionByZeroAdjunction A` is a natural isomorphism
 for concrete categories `A` with standard limit/colimit preservation on `forget A`. -/
@@ -347,6 +371,7 @@ theorem isIso_extensionByZeroAdjunction_unit : IsIso (U.extensionByZeroAdjunctio
   have := isIso_toExtensionByZeroCompRestrict U A
   exact Adjunction.isIso_unit_of_iso (U.extensionByZeroAdjunction A)
     (asIso (toExtensionByZeroCompRestrict U A)).symm
+
 include instCC in
 /-- Restricting `j_! G` to `U` recovers `G` naturally via the inverse of the adjunction unit. -/
 def extensionByZeroCompRestrictIso :
@@ -354,11 +379,13 @@ def extensionByZeroCompRestrictIso :
       (U.sheafRestrict : X.Sheaf A ⥤ ((Opens.toTopCat X).obj U).Sheaf A) ≅ 𝟭 _ :=
   have := U.isIso_extensionByZeroAdjunction_unit A
   (asIso (U.extensionByZeroAdjunction A).unit).symm
+
 include instCC in
 /-- Open extension by zero `U.extensionByZero A` is fully faithful. -/
 def fullyFaithfulExtensionByZero : (U.extensionByZero A).FullyFaithful :=
   have := U.isIso_extensionByZeroAdjunction_unit A
   (U.extensionByZeroAdjunction A).fullyFaithfulLOfIsIsoUnit
+
 include instCC in
 /-- Preimage of `(U.extensionByZero A).map f` under `U.fullyFaithfulExtensionByZero A` recovers
 `f`. -/
@@ -366,24 +393,30 @@ lemma fullyFaithfulExtensionByZero_preimage
     {G₁ G₂ : ((Opens.toTopCat X).obj U).Sheaf A} (f : G₁ ⟶ G₂) :
     (U.fullyFaithfulExtensionByZero A).preimage ((U.extensionByZero A).map f) = f :=
   (U.fullyFaithfulExtensionByZero A).preimage_map f
+
 /-- The unit of `U.extensionByZeroAdjunction AddCommGrpCat` is a natural isomorphism. -/
 instance isIso_extensionByZeroAdjunction_unit_addCommGrpCat :
     IsIso (U.extensionByZeroAdjunction AddCommGrpCat.{u}).unit :=
   U.isIso_extensionByZeroAdjunction_unit AddCommGrpCat.{u}
+
 /-- The unit of `U.extensionByZeroAdjunction (ModuleCat R)` is a natural isomorphism. -/
 instance isIso_extensionByZeroAdjunction_unit_moduleCat {R : Type u} [Ring R] :
     IsIso (U.extensionByZeroAdjunction (ModuleCat.{u} R)).unit :=
   U.isIso_extensionByZeroAdjunction_unit (ModuleCat.{u} R)
+
 /-- Open extension by zero on sheaves of abelian groups is full. -/
 instance full_extensionByZero_addCommGrpCat : (U.extensionByZero AddCommGrpCat.{u}).Full :=
   (U.fullyFaithfulExtensionByZero AddCommGrpCat.{u}).full
+
 /-- Open extension by zero on sheaves of abelian groups is faithful. -/
 instance faithful_extensionByZero_addCommGrpCat : (U.extensionByZero AddCommGrpCat.{u}).Faithful :=
   (U.fullyFaithfulExtensionByZero AddCommGrpCat.{u}).faithful
+
 /-- Open extension by zero on sheaves of `R`-modules is full. -/
 instance full_extensionByZero_moduleCat {R : Type u} [Ring R] :
     (U.extensionByZero (ModuleCat.{u} R)).Full :=
   (U.fullyFaithfulExtensionByZero (ModuleCat.{u} R)).full
+
 /-- Open extension by zero on sheaves of `R`-modules is faithful. -/
 instance faithful_extensionByZero_moduleCat {R : Type u} [Ring R] :
     (U.extensionByZero (ModuleCat.{u} R)).Faithful :=
@@ -401,20 +434,24 @@ def extensionByZeroStalkNatIso (x : (Opens.toTopCat X).obj U) :
   Functor.isoWhiskerLeft (U.extensionByZero A) (U.sheafRestrictStalkNatIso x).symm ≪≫
     Functor.isoWhiskerRight (asIso (U.extensionByZeroAdjunction A).unit).symm
       (TopCat.Sheaf.forget A ((Opens.toTopCat X).obj U) ⋙ stalkFunctor A x)
+
 /-- Stalk isomorphism `((U.extensionByZero A).obj G).presheaf.stalk (U.inclusion' x) ≅
 G.presheaf.stalk x` at `x : U`. -/
 @[expose] def extensionByZeroStalkIso (G : ((Opens.toTopCat X).obj U).Sheaf A)
     (x : (Opens.toTopCat X).obj U) :
     ((U.extensionByZero A).obj G).presheaf.stalk (U.inclusion' x) ≅ G.presheaf.stalk x :=
   (U.extensionByZeroStalkNatIso x).app G
+
 /-- Forward component of `U.extensionByZeroStalkNatIso x` at a sheaf `G` over `U`. -/
 @[simp, grind =] lemma extensionByZeroStalkNatIso_hom_app (G : ((Opens.toTopCat X).obj U).Sheaf A)
     (x : (Opens.toTopCat X).obj U) :
     (U.extensionByZeroStalkNatIso x).hom.app G = (U.extensionByZeroStalkIso G x).hom := rfl
+
 /-- Inverse component of `U.extensionByZeroStalkNatIso x` at a sheaf `G` over `U`. -/
 @[simp, grind =] lemma extensionByZeroStalkNatIso_inv_app (G : ((Opens.toTopCat X).obj U).Sheaf A)
     (x : (Opens.toTopCat X).obj U) :
     (U.extensionByZeroStalkNatIso x).inv.app G = (U.extensionByZeroStalkIso G x).inv := rfl
+
 /-- Naturality of `U.extensionByZeroStalkIso` with respect to morphisms of sheaves over `U`. -/
 @[reassoc] theorem extensionByZeroStalkIso_naturality {G₁ G₂ : ((Opens.toTopCat X).obj U).Sheaf A}
     (α : G₁ ⟶ G₂) (x : (Opens.toTopCat X).obj U) :
@@ -422,6 +459,7 @@ G.presheaf.stalk x` at `x : U`. -/
       (U.extensionByZeroStalkIso G₂ x).hom =
       (U.extensionByZeroStalkIso G₁ x).hom ≫ (stalkFunctor A x).map α.hom :=
   (U.extensionByZeroStalkNatIso x).hom.naturality α
+
 /-- Compatibility of `extensionByZeroStalkIso` with `j_!(j⁻¹ F) ⟶ F` at `x : U`. -/
 @[reassoc (attr := simp)] theorem extensionByZeroStalkIso_inv_comp_counit (F : X.Sheaf A)
     (x : (Opens.toTopCat X).obj U) :
@@ -439,6 +477,7 @@ G.presheaf.stalk x` at `x : U`. -/
     ((U.extensionByZeroAdjunction A).counit.app F)
   exact (Category.assoc _ _ _).trans ((congrArg _ hnat.symm).trans
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hmap).trans (Category.id_comp _))))
+
 /-- At every `x : U`, the adjunction counit `j_!(j⁻¹ F) ⟶ F` induces an isomorphism on stalks. -/
 theorem isIso_stalk_extensionByZeroAdjunction_counit (F : X.Sheaf A)
     (x : (Opens.toTopCat X).obj U) :
@@ -464,9 +503,11 @@ variable {X : TopCat.{u}} (U : Opens X)
       ((U.sheafRestrict : X.Sheaf AddCommGrpCat.{u} ⥤
         ((Opens.toTopCat X).obj U).Sheaf AddCommGrpCat.{u}).obj F) ⟶ F :=
   (U.extensionByZeroAdjunction AddCommGrpCat.{u}).counit.app F
+
 /-- Definitional expansion of `TopCat.Sheaf.openExtensionCounit`. -/
 lemma openExtensionCounit_def (F : X.Sheaf AddCommGrpCat.{u}) :
     openExtensionCounit U F = (U.extensionByZeroAdjunction AddCommGrpCat.{u}).counit.app F := rfl
+
 /-- Naturality of `TopCat.Sheaf.openExtensionCounit` with respect to morphisms of abelian
 sheaves. -/
 @[reassoc] lemma openExtensionCounit_naturality
@@ -476,6 +517,7 @@ sheaves. -/
         ((Opens.toTopCat X).obj U).Sheaf AddCommGrpCat.{u}).map φ) ≫
       openExtensionCounit U F₂ = openExtensionCounit U F₁ ≫ φ :=
   (U.extensionByZeroAdjunction AddCommGrpCat.{u}).counit.naturality φ
+
 /-- Stalk compatibility of `TopCat.Sheaf.openExtensionCounit` with `extensionByZeroStalkIso` and
 `sheafRestrictStalkIso` at `x : U`. -/
 @[reassoc (attr := simp)] lemma extensionByZeroStalkIso_inv_comp_openExtensionCounit
@@ -485,16 +527,19 @@ sheaves. -/
           ((Opens.toTopCat X).obj U).Sheaf AddCommGrpCat.{u}).obj F) x).inv ≫
       (stalkFunctor AddCommGrpCat.{u} x.1).map (openExtensionCounit U F).hom =
       (U.sheafRestrictStalkIso F x).hom := U.extensionByZeroStalkIso_inv_comp_counit F x
+
 /-- Unit morphism `η_F : F ⟶ i_*(i⁻¹ F)` of `TopCat.Sheaf.pullbackPushforwardAdjunction` along
 `i = U.compl.closedInclusion`. -/
 @[expose] def closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u}) :
     F ⟶ (TopCat.Sheaf.pushforward AddCommGrpCat.{u} U.compl.closedInclusion).obj
       ((TopCat.Sheaf.pullback AddCommGrpCat.{u} U.compl.closedInclusion).obj F) :=
   (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u} U.compl.closedInclusion).unit.app F
+
 /-- Definitional expansion of `TopCat.Sheaf.closedPushforwardUnit`. -/
 lemma closedPushforwardUnit_def (F : X.Sheaf AddCommGrpCat.{u}) :
     closedPushforwardUnit U F = (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
       U.compl.closedInclusion).unit.app F := rfl
+
 /-- Naturality of `TopCat.Sheaf.closedPushforwardUnit` with respect to morphisms of abelian
 sheaves. -/
 @[reassoc] lemma closedPushforwardUnit_naturality
@@ -504,6 +549,7 @@ sheaves. -/
         ((TopCat.Sheaf.pullback AddCommGrpCat.{u} U.compl.closedInclusion).map φ) :=
   (TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
     U.compl.closedInclusion).unit.naturality φ
+
 /-- Outside `X \ U` (at any point `x ∈ U`), the stalk of `i_*(i⁻¹ F)` vanishes. -/
 theorem isZero_stalk_closedPushforward_of_mem (F : X.Sheaf AddCommGrpCat.{u})
     {x : X} (hx : x ∈ U) :
@@ -515,6 +561,7 @@ theorem isZero_stalk_closedPushforward_of_mem (F : X.Sheaf AddCommGrpCat.{u})
   rw [U.compl.isClosedEmbedding_closedInclusion.isClosed_range.closure_eq,
     U.compl.range_closedInclusion]
   exact not_not.mpr hx
+
 /-- Along any inducing continuous map `i : Z ⟶ X`, the sheaf adjunction unit `F ⟶ i_*(i⁻¹ F)`
 induces an isomorphism on stalks at every image point `i z`. -/
 theorem isIso_stalk_pullbackPushforwardAdjunction_unit {Z : TopCat.{u}} {i : Z ⟶ X}
@@ -574,6 +621,7 @@ theorem isIso_stalk_pullbackPushforwardAdjunction_unit {Z : TopCat.{u}} {i : Z �
     ((adj₁.leftAdjointUniq adj₂).app F)).isIso_hom
   exact @IsIso.of_isIso_comp_right _ _ _ _ _
     (G_stalk.map (adj₁.unit.app F)) _ hiso_uniq (hmap₁.symm ▸ hiso₂)
+
 /-- At any point `z : X \ U`, `closedPushforwardUnit U F` induces an isomorphism on stalks. -/
 theorem isIso_stalk_closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u})
     (z : TopCat.of ↥(U.compl : Closeds X)) :
@@ -581,6 +629,7 @@ theorem isIso_stalk_closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u})
       (closedPushforwardUnit U F).hom) :=
   isIso_stalk_pullbackPushforwardAdjunction_unit
     U.compl.isClosedEmbedding_closedInclusion.isEmbedding.isInducing F z
+
 /-- The composite `j_!(j⁻¹ F) ⟶ F ⟶ i_*(i⁻¹ F)` vanishes unconditionally. -/
 @[reassoc (attr := simp)] theorem openExtensionCounit_comp_closedPushforwardUnit
     (F : X.Sheaf AddCommGrpCat.{u}) :
@@ -599,30 +648,37 @@ theorem isIso_stalk_closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u})
       ((((U.extensionByZero AddCommGrpCat.{u}).obj (U.sheafRestrict.obj F)).presheaf).germ
         W x hxW s) = 0 := by rw [hcomp]; rfl
   exact (h1.symm.trans h2).trans (map_zero _).symm
+
 /-- Bundled open-closed excision short complex `j_!(j⁻¹ F) ⟶ F ⟶ i_*(i⁻¹ F)`. -/
 @[expose] def openClosedShortComplex (F : X.Sheaf AddCommGrpCat.{u}) :
     ShortComplex (X.Sheaf AddCommGrpCat.{u}) :=
   ShortComplex.mk (openExtensionCounit U F) (closedPushforwardUnit U F)
     (openExtensionCounit_comp_closedPushforwardUnit U F)
+
 /-- First term `j_!(j⁻¹ F)` of `TopCat.Sheaf.openClosedShortComplex U F`. -/
 @[simp, grind =] lemma openClosedShortComplex_X₁ (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplex U F).X₁ = (U.extensionByZero AddCommGrpCat.{u}).obj
       ((U.sheafRestrict : X.Sheaf AddCommGrpCat.{u} ⥤
         ((Opens.toTopCat X).obj U).Sheaf AddCommGrpCat.{u}).obj F) := rfl
+
 /-- Middle term `F` of `TopCat.Sheaf.openClosedShortComplex U F`. -/
 @[simp, grind =] lemma openClosedShortComplex_X₂ (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplex U F).X₂ = F := rfl
+
 /-- Third term `i_*(i⁻¹ F)` of `TopCat.Sheaf.openClosedShortComplex U F`. -/
 @[simp, grind =] lemma openClosedShortComplex_X₃ (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplex U F).X₃ =
       (TopCat.Sheaf.pushforward AddCommGrpCat.{u} U.compl.closedInclusion).obj
         ((TopCat.Sheaf.pullback AddCommGrpCat.{u} U.compl.closedInclusion).obj F) := rfl
+
 /-- First morphism `ε_F : j_!(j⁻¹ F) ⟶ F` of `TopCat.Sheaf.openClosedShortComplex U F`. -/
 @[simp, grind =] lemma openClosedShortComplex_f (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplex U F).f = openExtensionCounit U F := rfl
+
 /-- Second morphism `η_F : F ⟶ i_*(i⁻¹ F)` of `TopCat.Sheaf.openClosedShortComplex U F`. -/
 @[simp, grind =] lemma openClosedShortComplex_g (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplex U F).g = closedPushforwardUnit U F := rfl
+
 /-- Functorial open-closed excision short complex in `X.Sheaf AddCommGrpCat`. -/
 @[expose] def openClosedShortComplexFunctor :
     X.Sheaf AddCommGrpCat.{u} ⥤ ShortComplex (X.Sheaf AddCommGrpCat.{u}) where
@@ -654,18 +710,22 @@ theorem isIso_stalk_closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u})
     · exact (congrArg (TopCat.Sheaf.pushforward AddCommGrpCat.{u} U.compl.closedInclusion).map
         ((TopCat.Sheaf.pullback AddCommGrpCat.{u} U.compl.closedInclusion).map_comp φ ψ)).trans
         ((TopCat.Sheaf.pushforward AddCommGrpCat.{u} U.compl.closedInclusion).map_comp _ _)
+
 /-- Action of `TopCat.Sheaf.openClosedShortComplexFunctor U` on an abelian sheaf `F`. -/
 @[simp, grind =] lemma openClosedShortComplexFunctor_obj (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplexFunctor U).obj F = openClosedShortComplex U F := rfl
+
 private lemma exact_of_mono_g {C : Type*} [Category* C] [Abelian C]
     {T : ShortComplex C} [Mono T.g] : T.Exact := by
   rw [T.exact_iff_kernel_ι_comp_cokernel_π_zero]
   have hι : kernel.ι T.g = 0 := by rw [← cancel_mono T.g, kernel.condition, zero_comp]
   rw [hι, zero_comp]
+
 private lemma exact_of_epi_f {C : Type*} [Category* C] [Abelian C]
     {T : ShortComplex C} [Epi T.f] : T.Exact := by
   rw [T.exact_iff_kernel_ι_comp_cokernel_π_zero,
     (isZero_cokernel_of_epi T.f).eq_of_tgt (cokernel.π T.f) 0, comp_zero]
+
 private lemma epi_of_stalkFunctor_map_epi {F G : X.Sheaf AddCommGrpCat.{u}} (f : F ⟶ G)
     (h : ∀ x : X, Epi ((stalkFunctor AddCommGrpCat.{u} x).map f.hom)) : Epi f := by
   let T : ShortComplex (X.Sheaf AddCommGrpCat.{u}) := ShortComplex.mk f (0 : G ⟶ 0) comp_zero
@@ -677,6 +737,7 @@ private lemma epi_of_stalkFunctor_map_epi {F G : X.Sheaf AddCommGrpCat.{u}} (f :
   have : IsIso (kernel.ι T.g) := kernel.ι_of_zero (f := T.g) rfl
   refine Abelian.epi_of_cokernel_π_eq_zero f ?_
   rw [← cancel_epi (kernel.ι T.g), comp_zero]; exact hT
+
 /-- The open extension counit `ε_F : j_!(j⁻¹ F) ⟶ F` is a monomorphism. -/
 instance mono_openExtensionCounit (F : X.Sheaf AddCommGrpCat.{u}) :
     Mono (openExtensionCounit U F) := by
@@ -686,6 +747,7 @@ instance mono_openExtensionCounit (F : X.Sheaf AddCommGrpCat.{u}) :
       U.isIso_stalk_extensionByZeroAdjunction_counit F ⟨x, hxU⟩
     infer_instance
   · exact (U.isZero_stalk_extensionByZero_of_notMem _ hxU).mono _
+
 /-- The closed pushforward unit `η_F : F ⟶ i_*(i⁻¹ F)` is an epimorphism. -/
 instance epi_closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u}) :
     Epi (closedPushforwardUnit U F) := by
@@ -695,6 +757,7 @@ instance epi_closedPushforwardUnit (F : X.Sheaf AddCommGrpCat.{u}) :
   · have : IsIso ((stalkFunctor AddCommGrpCat.{u} x).map (closedPushforwardUnit U F).hom) :=
       isIso_stalk_closedPushforwardUnit U F ⟨x, hxU⟩
     infer_instance
+
 /-- Exactness at `F` of the unconditional open-closed excision sequence. -/
 theorem openClosedShortComplex_exact (F : X.Sheaf AddCommGrpCat.{u}) :
     (openClosedShortComplex U F).Exact := by
@@ -707,6 +770,7 @@ theorem openClosedShortComplex_exact (F : X.Sheaf AddCommGrpCat.{u}) :
   · have : IsIso ((openClosedShortComplex U F).map S).g :=
       isIso_stalk_closedPushforwardUnit U F ⟨x, hxU⟩
     exact exact_of_mono_g
+
 /-- **Unconditional Open-Closed Excision Short Exact Sequence**: for any topological space `X`, any
 open subset `U : Opens X`, and any sheaf `F` of abelian groups on `X`, the sequence
 `0 ⟶ j_!(j⁻¹ F) ⟶ F ⟶ i_*(i⁻¹ F) ⟶ 0` is short exact in `X.Sheaf AddCommGrpCat`. -/
@@ -715,6 +779,7 @@ theorem openClosedShortComplex_shortExact (F : X.Sheaf AddCommGrpCat.{u}) :
   exact := openClosedShortComplex_exact U F
   mono_f := mono_openExtensionCounit U F
   epi_g := epi_closedPushforwardUnit U F
+
 /-- Evaluating the open-closed excision sequence on sections over `W : Opens X` gives a short
 complex of abelian groups `(j_! j⁻¹ F)(W) ⟶ F(W) ⟶ (i_* i⁻¹ F)(W)`. -/
 @[expose] def openClosedSectionsShortComplex (F : X.Sheaf AddCommGrpCat.{u}) (W : Opens X) :
@@ -722,19 +787,23 @@ complex of abelian groups `(j_! j⁻¹ F)(W) ⟶ F(W) ⟶ (i_* i⁻¹ F)(W)`. -/
   (openClosedShortComplex U F).map
     (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} ⋙
       (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op W))
+
 /-- First morphism of `TopCat.Sheaf.openClosedSectionsShortComplex U F W`. -/
 @[simp, grind =] lemma openClosedSectionsShortComplex_f
     (F : X.Sheaf AddCommGrpCat.{u}) (W : Opens X) :
     (openClosedSectionsShortComplex U F W).f = (openExtensionCounit U F).hom.app (op W) := rfl
+
 /-- Second morphism of `TopCat.Sheaf.openClosedSectionsShortComplex U F W`. -/
 @[simp, grind =] lemma openClosedSectionsShortComplex_g
     (F : X.Sheaf AddCommGrpCat.{u}) (W : Opens X) :
     (openClosedSectionsShortComplex U F W).g = (closedPushforwardUnit U F).hom.app (op W) := rfl
+
 /-- Evaluating `openExtensionCounit U F` on sections over `W : Opens X` gives a monomorphism. -/
 instance mono_openExtensionCounit_app (F : X.Sheaf AddCommGrpCat.{u}) (W : Opens X) :
     Mono ((openExtensionCounit U F).hom.app (op W)) :=
   (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} ⋙
     (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op W)).map_mono (openExtensionCounit U F)
+
 /-- Taking sections over `W : Opens X` maps the open-closed excision sequence to a left-exact
 sequence `0 ⟶ (j_! j⁻¹ F)(W) ⟶ F(W) ⟶ (i_* i⁻¹ F)(W)` of abelian groups. -/
 theorem openClosedSectionsShortComplex_exact (F : X.Sheaf AddCommGrpCat.{u}) (W : Opens X) :
@@ -743,6 +812,7 @@ theorem openClosedSectionsShortComplex_exact (F : X.Sheaf AddCommGrpCat.{u}) (W 
     (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} ⋙
       (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op W))
     (mono_openExtensionCounit U F) inferInstance
+
 /-- Canonical isomorphism between TauCeti's closed-support subsheaf
 `F.supportedSectionsSheaf U.compl` (`Γ_{X \ U}(F)`) and the kernel of the open-restriction
 adjunction unit `F ⟶ j_*(j⁻¹ F)`. -/
@@ -786,6 +856,7 @@ def supportedSectionsSheafIsoKernelRestrict (F : X.Sheaf AddCommGrpCat.{u}) :
     (fun _ _ _ hm ↦ by
       rw [← cancel_mono (F.supportedSectionsι U.compl), hm,
         CategoryTheory.Sheaf.supportedSectionsLift_ι])).conePointUniqueUpToIso (limit.isLimit _)
+
 /-- Compatibility of `supportedSectionsSheafIsoKernelRestrict` with the kernel inclusion. -/
 @[reassoc (attr := simp)] lemma supportedSectionsSheafIsoKernelRestrict_hom_comp_ι
     (F : X.Sheaf AddCommGrpCat.{u}) :
@@ -793,6 +864,7 @@ def supportedSectionsSheafIsoKernelRestrict (F : X.Sheaf AddCommGrpCat.{u}) :
       kernel.ι ((U.sheafRestrictPushforwardAdjunction AddCommGrpCat.{u}).unit.app F) =
       F.supportedSectionsι U.compl :=
   IsLimit.conePointUniqueUpToIso_hom_comp _ (limit.isLimit _) WalkingParallelPair.zero
+
 /-- Compatibility of the inverse of `supportedSectionsSheafIsoKernelRestrict` with
 `CategoryTheory.Sheaf.supportedSectionsι`. -/
 @[reassoc (attr := simp)] lemma supportedSectionsSheafIsoKernelRestrict_inv_comp_supportedSectionsι
@@ -808,11 +880,14 @@ section RealPuncturedWitness
 /-- The punctured real line `U = ℝ \ {0}` as an open subset of `TopCat.of ℝ`. -/
 @[expose] def realNonzeroOpen : Opens (TopCat.of ℝ) :=
   ⟨({0} : Set ℝ)ᶜ, isClosed_singleton.isOpen_compl⟩
+
 /-- Definitional expansion of `TopCat.Sheaf.realNonzeroOpen`. -/
 lemma realNonzeroOpen_def :
     realNonzeroOpen = ⟨({0} : Set ℝ)ᶜ, isClosed_singleton.isOpen_compl⟩ := rfl
+
 /-- Membership criterion for `TopCat.Sheaf.realNonzeroOpen`: `x ∈ ℝ \ {0}` iff `x ≠ 0`. -/
 @[simp, grind =] lemma mem_realNonzeroOpen_iff {x : ℝ} : x ∈ realNonzeroOpen ↔ x ≠ 0 := Iff.rfl
+
 /-- Extension by zero `j_!(j⁻¹ ℤ_ℝ)` of the locally constant integer sheaf from `ℝ \ {0}` to `ℝ`. -/
 @[expose] def realPuncturedExtensionInt : (TopCat.of ℝ).Sheaf AddCommGrpCat.{0} :=
   (realNonzeroOpen.extensionByZero AddCommGrpCat.{0}).obj
@@ -820,17 +895,20 @@ lemma realNonzeroOpen_def :
         (TopCat.of ℝ).Sheaf AddCommGrpCat.{0} ⥤
           ((Opens.toTopCat (TopCat.of ℝ)).obj realNonzeroOpen).Sheaf AddCommGrpCat.{0}).obj
       (TopCat.locallyConstantAbSheaf (TopCat.of ℝ) ℤ))
+
 /-- At `1 ∈ ℝ \ {0}`, the stalk of `realPuncturedExtensionInt` is canonically isomorphic to `ℤ`. -/
 def realPuncturedExtensionIntStalkOneIso :
     realPuncturedExtensionInt.presheaf.stalk (1 : TopCat.of ℝ) ≅ AddCommGrpCat.of ℤ :=
   let pt : (Opens.toTopCat (TopCat.of ℝ)).obj realNonzeroOpen := ⟨1, one_ne_zero⟩
   realNonzeroOpen.extensionByZeroStalkIso _ pt ≪≫ realNonzeroOpen.sheafRestrictStalkIso _ pt ≪≫
     TopCat.locallyConstantAbStalkIso (X := TopCat.of ℝ) (R := ℤ) (1 : TopCat.of ℝ)
+
 /-- `j_!(j⁻¹ ℤ_ℝ)` is nonzero on `ℝ` because its stalk at `1 ∈ ℝ \ {0}` is isomorphic to `ℤ`. -/
 theorem not_isZero_realPuncturedExtensionInt : ¬ IsZero realPuncturedExtensionInt := fun hZero ↦
   one_ne_zero <| (AddCommGrpCat.subsingleton_of_isZero <|
     ((TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero realPuncturedExtensionInt).mp hZero
       (1 : TopCat.of ℝ)).of_iso realPuncturedExtensionIntStalkOneIso.symm).elim (1 : ℤ) 0
+
 /-- Global sections of `ℤ_ℝ` over connected `ℝ` are canonically isomorphic to `ℤ`. -/
 def realLocallyConstantIntGlobalIso :
     (TopCat.locallyConstantAbSheaf (TopCat.of ℝ) ℤ).presheaf.obj (op ⊤) ≅
@@ -847,10 +925,12 @@ def realLocallyConstantIntGlobalIso :
           LocallyConstant.apply_eq_of_preconnectedSpace f ⟨0, Opens.mem_top (0 : ℝ)⟩ x
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl }
+
 /-- Global sections of `ℤ_ℝ` form a nontrivial abelian group (`≅ ℤ`). -/
 theorem nontrivial_globalSections_realLocallyConstantInt :
     Nontrivial ((TopCat.locallyConstantAbSheaf (TopCat.of ℝ) ℤ).presheaf.obj (op ⊤)) :=
   realLocallyConstantIntGlobalIso.addCommGroupIsoToAddEquiv.symm.injective.nontrivial
+
 /-- Despite `j_!(j⁻¹ ℤ_ℝ)` being nonzero, its group of global sections over `ℝ` vanishes: any
 global section injects into `ℤ_ℝ(ℝ) ≅ ℤ` yet has zero germ at `0 ∉ ℝ \ {0}`. -/
 theorem isZero_globalSections_realPuncturedExtensionInt :
@@ -881,6 +961,7 @@ theorem isZero_globalSections_realPuncturedExtensionInt :
   have ht_eq_zero : t = 0 := LocallyConstant.ext fun x ↦
     (LocallyConstant.apply_eq_of_preconnectedSpace t x ⟨0, Opens.mem_top (0 : ℝ)⟩).trans ht0
   exact ht_eq_zero.trans (map_zero ε.hom).symm
+
 /-- Global sections of `i_*(i⁻¹ ℤ_ℝ)` over `ℝ` (with `i : {0} ↪ ℝ`) are canonically isomorphic to
 `ℤ` via the stalk at `0`. -/
 def realOriginSkyscraperIntGlobalIso :
@@ -923,6 +1004,7 @@ def realOriginSkyscraperIntGlobalIso :
     (asIso ((stalkFunctor AddCommGrpCat.{0} (i z₀)).map
       (closedPushforwardUnit realNonzeroOpen F).hom)).symm ≪≫
     TopCat.locallyConstantAbStalkIso (X := TopCat.of ℝ) (R := ℤ) (i z₀)
+
 /-- Global sections of `i_*(i⁻¹ ℤ_ℝ)` over `ℝ` (with `i : {0} ↪ ℝ`) form a nontrivial abelian
 group (`≅ ℤ`). -/
 theorem nontrivial_globalSections_realOriginSkyscraperInt :
@@ -931,6 +1013,7 @@ theorem nontrivial_globalSections_realOriginSkyscraperInt :
         ((TopCat.Sheaf.pullback AddCommGrpCat.{0} realNonzeroOpen.compl.closedInclusion).obj
           (TopCat.locallyConstantAbSheaf (TopCat.of ℝ) ℤ))).presheaf).obj (op ⊤)) :=
   realOriginSkyscraperIntGlobalIso.addCommGroupIsoToAddEquiv.symm.injective.nontrivial
+
 /-- `j_!(j⁻¹ ℤ_ℝ)` on `ℝ` is not flasque: its global sections over `ℝ` vanish, whereas its sections
 over `U = ℝ \ {0}` recover `ℤ_ℝ(U)` and contain the nonzero constant section `1`. -/
 theorem not_isFlasque_realPuncturedExtensionInt :

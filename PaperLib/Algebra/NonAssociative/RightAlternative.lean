@@ -283,31 +283,41 @@ namespace CharTwoNonBolRightAlt
 
 /-- Zero element of `CharTwoNonBolRightAlt`. -/
 instance instZero : Zero CharTwoNonBolRightAlt := ⟨⟨0⟩⟩
+
 /-- Coordinate evaluation of `0 : CharTwoNonBolRightAlt`. -/
 @[simp, grind =]
 theorem zero_toFun (i : Fin 10) : (0 : CharTwoNonBolRightAlt).toFun i = 0 := (rfl)
+
 /-- Default inhabited witness `0` on `CharTwoNonBolRightAlt`. -/
 instance instInhabited : Inhabited CharTwoNonBolRightAlt := ⟨0⟩
+
 /-- Coordinatewise addition on `CharTwoNonBolRightAlt`. -/
 instance instAdd : Add CharTwoNonBolRightAlt := ⟨fun x y ↦ ⟨x.toFun + y.toFun⟩⟩
+
 /-- Coordinate evaluation of a sum in `CharTwoNonBolRightAlt`. -/
 @[simp, grind =]
 theorem add_toFun (x y : CharTwoNonBolRightAlt) (i : Fin 10) :
     (x + y).toFun i = x.toFun i + y.toFun i := (rfl)
+
 /-- Coordinatewise negation on `CharTwoNonBolRightAlt`. -/
 instance instNeg : Neg CharTwoNonBolRightAlt := ⟨fun x ↦ ⟨-x.toFun⟩⟩
+
 /-- Coordinate evaluation of a negation in `CharTwoNonBolRightAlt`. -/
 @[simp, grind =]
 theorem neg_toFun (x : CharTwoNonBolRightAlt) (i : Fin 10) : (-x).toFun i = -x.toFun i := (rfl)
+
 /-- Coordinatewise subtraction on `CharTwoNonBolRightAlt`. -/
 instance instSub : Sub CharTwoNonBolRightAlt := ⟨fun x y ↦ ⟨x.toFun - y.toFun⟩⟩
+
 /-- Coordinate evaluation of a difference in `CharTwoNonBolRightAlt`. -/
 @[simp, grind =]
 theorem sub_toFun (x y : CharTwoNonBolRightAlt) (i : Fin 10) :
     (x - y).toFun i = x.toFun i - y.toFun i := (rfl)
+
 /-- Coordinatewise scalar multiplication on `CharTwoNonBolRightAlt`. -/
 instance instSMul {S : Type*} [SMul S (ZMod 2)] : SMul S CharTwoNonBolRightAlt :=
   ⟨fun s x ↦ ⟨s • x.toFun⟩⟩
+
 /-- Coordinate evaluation of scalar multiplication on `CharTwoNonBolRightAlt`. -/
 @[simp, grind =]
 theorem smul_toFun {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoNonBolRightAlt)
@@ -390,14 +400,17 @@ def linearEquivPi : CharTwoNonBolRightAlt ≃ₗ[ZMod 2] (Fin 10 → ZMod 2) whe
 /-- Forward evaluation of `CharTwoNonBolRightAlt.linearEquivPi`. -/
 @[simp, grind =]
 theorem linearEquivPi_apply (x : CharTwoNonBolRightAlt) : linearEquivPi x = x.toFun := (rfl)
+
 /-- Inverse evaluation of `CharTwoNonBolRightAlt.linearEquivPi`. -/
 @[simp, grind =]
 theorem linearEquivPi_symm_apply (f : Fin 10 → ZMod 2) : linearEquivPi.symm f = ⟨f⟩ := (rfl)
 
 /-- The `i`-th standard basis vector `eᵢ` of `CharTwoNonBolRightAlt`. -/
 def basis (i : Fin 10) : CharTwoNonBolRightAlt := ⟨Pi.single i 1⟩
+
 /-- Definitional unfolding of `CharTwoNonBolRightAlt.basis`. -/
 theorem basis_def (i : Fin 10) : basis i = ⟨Pi.single i 1⟩ := (rfl)
+
 /-- Coordinate evaluation of `CharTwoNonBolRightAlt.basis`. -/
 @[simp, grind =]
 theorem basis_toFun (i j : Fin 10) :

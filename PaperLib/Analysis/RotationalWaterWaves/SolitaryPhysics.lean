@@ -460,7 +460,7 @@ theorem res_phys_pde {σ : ℝ} (hσ : σ ∈ Icc (0 : ℝ) (3 / 2)) (hσ1 : σ 
   exact ⟨h.hasDerivAt_u, h.hasDerivAt_u', h.hasDerivAt_M₂, h.hasDerivWithinAt_u_vert,
     h.hasDerivWithinAt_w_vert, h.bc_bottom, h.bc_top, h.orth_phi⟩
 
-/-! ### Phragmén--Lindelöf Uniqueness and Exponential Weight Consistency -/
+/-! ### Exponential Weight Consistency (`σ = 0` vs `σ = 3/2`) -/
 
 /-- Weighted `L²` real-bilinear energy form
 `B(f, g) = ∫₀¹ Re(conj(f(p)) * g(p)) / a(p) dp` on `StripSlice`. -/

@@ -315,21 +315,32 @@ theorem quadSymDist_quadDistVec {E : Type*} [PseudoMetricSpace E] (q : Fin 4 →
     simp [quadSymDist, hn, hji, dist_comm]
 
 @[simp] theorem quadSymDist_zero_one (r : EuclideanSpace ℝ (Fin 6)) : quadSymDist r 0 1 = r 0 := rfl
+
 @[simp] theorem quadSymDist_one_zero (r : EuclideanSpace ℝ (Fin 6)) : quadSymDist r 1 0 = r 0 := rfl
+
 @[simp] theorem quadSymDist_zero_two (r : EuclideanSpace ℝ (Fin 6)) : quadSymDist r 0 2 = r 1 := rfl
+
 @[simp] theorem quadSymDist_two_zero (r : EuclideanSpace ℝ (Fin 6)) : quadSymDist r 2 0 = r 1 := rfl
+
 @[simp] theorem quadSymDist_zero_three (r : EuclideanSpace ℝ (Fin 6)) :
     quadSymDist r 0 3 = r 2 := rfl
+
 @[simp] theorem quadSymDist_three_zero (r : EuclideanSpace ℝ (Fin 6)) :
     quadSymDist r 3 0 = r 2 := rfl
+
 @[simp] theorem quadSymDist_one_two (r : EuclideanSpace ℝ (Fin 6)) : quadSymDist r 1 2 = r 3 := rfl
+
 @[simp] theorem quadSymDist_two_one (r : EuclideanSpace ℝ (Fin 6)) : quadSymDist r 2 1 = r 3 := rfl
+
 @[simp] theorem quadSymDist_one_three (r : EuclideanSpace ℝ (Fin 6)) :
     quadSymDist r 1 3 = r 4 := rfl
+
 @[simp] theorem quadSymDist_three_one (r : EuclideanSpace ℝ (Fin 6)) :
     quadSymDist r 3 1 = r 4 := rfl
+
 @[simp] theorem quadSymDist_two_three (r : EuclideanSpace ℝ (Fin 6)) :
     quadSymDist r 2 3 = r 5 := rfl
+
 @[simp] theorem quadSymDist_three_two (r : EuclideanSpace ℝ (Fin 6)) :
     quadSymDist r 3 2 = r 5 := rfl
 

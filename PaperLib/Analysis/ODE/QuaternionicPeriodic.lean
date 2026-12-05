@@ -567,12 +567,17 @@ end ScalarFinOne
 section Witnesses
 
 private def qI : ℍ[ℝ] := ⟨0, 1, 0, 0⟩
+
 private def qJ : ℍ[ℝ] := ⟨0, 0, 1, 0⟩
+
 private def qK : ℍ[ℝ] := ⟨0, 0, 0, 1⟩
 
 private theorem qI_mul_qI : qI * qI = (-1 : ℍ[ℝ]) := by ext <;> simp [qI]
+
 private theorem qI_mul_qJ : qI * qJ = qK := by ext <;> simp [qI, qJ, qK]
+
 private theorem qJ_mul_qI : qJ * qI = -qK := by ext <;> simp [qI, qJ, qK]
+
 private theorem qI_mul_qJ_ne_qJ_mul_qI : qI * qJ ≠ qJ * qI := by
   rw [qI_mul_qJ, qJ_mul_qI]
   intro h

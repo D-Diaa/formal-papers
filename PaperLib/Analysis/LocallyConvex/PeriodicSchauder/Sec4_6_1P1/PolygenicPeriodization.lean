@@ -16,54 +16,55 @@ import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
-# Polygenic Periodization, Multiplicity Spectra, and Moment Annihilation
+# Polygenic Difference Operators, Multiplicity Spectra, and Moment Annihilation
 
-This module develops the core theory of Section 4.6.1.1 (Polygenic periodization and absolute
-bases in the presence of multiplicity) on a second-countable $\mathbb{R}_{>0}$-modulated locally
-compact abelian group $(G, |\cdot|_G)$:
+This module develops part of Section 4.6.1.1 (Polygenic periodization and absolute bases in the
+presence of multiplicity) on a second-countable $\mathbb{R}_{>0}$-modulated locally compact
+abelian group $(G, |\cdot|_G)$:
 
 1. **Multiplicity spectrum `U_{G, S}(χ)` and multiplicity function `N(ξ)`**
    (Theorem 4.6.1.5, equations (4.6.1.12)–(4.6.1.13)):
-   - Given an ordered tuple `S : Fin N → G` (`N ≥ 1`) with `|S k|_G > 1` for all `k`,
-     `ModulatedGroup.polygenicSpectrum M S χ = ⋃ k, (S k ^ ℤ)^⊥_χ`.
+   - Given an ordered tuple `S : Fin N → G` with `|S k|_G > 1` for all `k`,
+     `ModulatedGroup.polygenicSpectrum M S χ = ⋃ k, (S k ^ ℤ)^⊥_χ` (which is countable).
    - `ModulatedGroup.polygenicMultiplicity M S χ ξ = #{k : Fin N | ξ ∈ (S k ^ ℤ)^⊥_χ}`.
-   - Unique integer coordinate `ModulatedGroup.fiberIndex M S χ ξ hk : ℤ` characterizing
+   - Unique integer coordinate `ModulatedGroup.fiberIndex M S χ hSk hξ : ℤ` characterizing
      `ξ = χ * |·|_G^{i(2π n_{ξ, k} / b_k - t_{0, k}(χ))}` where `b_k = log |S k|_G`.
 2. **Rational commensurability & uniform separation (Lemma 4.6.1.3)**:
-   - Under rational commensurability of the periods (either additive `b_k ∈ ℚ · b_0` or
-     multiplicative `log b_k ∈ ℚ · log b` for `b > 1`), we prove exact algebraic structure of
-     the period ratios and uniform separation / discreteness of the logarithmic frequency set
-     `x₀(U_{G, S}(χ)) ⊂ ℝ`.
-   - Specifically, we prove that when `b_k = q_k * b_0` (`q_k ∈ ℚ_{>0}`), the frequency set
-     `{x₀(ξ) : ξ ∈ U_{G, S}(χ)}` is a finite union of translates of lattices `(2π / b_k) ℤ`,
-     is uniformly discrete (`∃ δ > 0, ∀ ξ₁ ≠ ξ₂ ∈ U_{G, S}(χ), δ ≤ |x₀(ξ₁) - x₀(ξ₂)|`),
-     and satisfies polynomial counting bounds on every interval `[-R, R]`.
-   - We also prove the multiplicative commensurability lemma: when `b > 1` and
-     `log b_k = q_k * log b` (`q_k ∈ ℚ`), then `b_k = b^{q_k}` and every ratio `b_j / b_k`
-     is an exact rational power `b^{q_j - q_k}` of `b`.
-3. **Polygenic difference operator `Δ_S`, periodization `P_S`, and exact moment annihilation**:
-   - The single-step difference operator `diffStep γ : SE(G)(ω) →L[ℂ] SE(G)(ω)` defined by
-     `(diffStep γ φ)(g) = φ(g * γ) - φ(g)` (whose kernel in `SE(G)(ω)` is trivial and whose
-     dual transpose multiplies `D_{ξ, m}` by `(ξ(γ) - 1)` plus lower-order binomial terms).
-   - Iterated polygenic difference operator `polygenicDiff S = ∏_{k : Fin N} (T_{S k} - I)`
-     and single-generator periodization operator `periodizeOne` (summable series on `SE(ℝ)`).
-   - **Exact binomial shift formula** for moment functionals:
-     `D_{ξ, m}(T_γ φ) = ξ(γ)⁻¹ * ∑_{j=0}^m (m.choose j) * (-log |γ|_G)^{m-j} * D_{ξ, j}(φ)`.
-   - **Exact multiplicity annihilation theorem**: for every `ξ ∈ U_{G, S}(χ)` and every
+   - Multiplicative commensurability (`rpow_rat_of_log_eq_rat_mul_log`,
+     `div_eq_rpow_sub_of_log_commensurable`): when `b > 1` and `log b_k = q_k * log b`
+     (`q_k ∈ ℚ`), `b_k = b^{q_k}` and every ratio `b_j / b_k` equals `b^{q_j - q_k}`.
+   - Additive commensurability and uniform separation
+     (`exists_uniform_separation_shifted_lattices`,
+     `exists_uniform_separation_polygenicSpectrum`): when `b_k = q_k * b_0` (`q_k ∈ ℚ_{>0}`),
+     the logarithmic frequency set `{x₀(ξ) : ξ ∈ U_{G, S}(χ)}` is uniformly discrete:
+     `∃ δ > 0, ∀ ξ₁ ≠ ξ₂ ∈ U_{G, S}(χ), δ ≤ |x₀(ξ₁) - x₀(ξ₂)|`.
+3. **Polygenic difference operator `Δ_S` and exact moment annihilation**:
+   - Single-step difference operator `diffStepCLM M γ : SE(G)(ω) →L[ℂ] SE(G)(ω)` defined by
+     `(diffStepCLM M γ φ)(g) = φ(g * γ) - φ(g)`, with commutativity (`diffStepCLM_comm`).
+   - Iterated polygenic difference operators `polygenicDiffList` and `polygenicDiffCLM`
+     representing `Δ_S = ∏_{k : Fin N} (T_{S k} - I)`.
+   - **Exact binomial shift formula** for moment functionals (`momentCLM_translate`,
+     `momentFunctional_translateBy`):
+     `D_{ξ, m}(T_γ φ) = ξ(γ)⁻¹ * ∑_{j=0}^m (m.choose j) * (-log |γ|_G)^{m-j} * D_{ξ, j}(φ)`,
+     and the induced action of `diffStepCLM` (`momentFunctional_diffStep_general`,
+     `momentFunctional_diffStep_of_apply_eq_one`).
+   - **Exact multiplicity annihilation** (`momentFunctional_polygenicDiffList_eq_zero`,
+     `momentFunctional_polygenicDiffCLM_eq_zero`): for every `ξ ∈ U_{G, S}(χ)` and every
      `0 ≤ m < N(ξ)`, the continuous moment functional `D_{ξ, m}` vanishes identically on the
-     image of the polygenic difference operator `polygenicDiff S` (and hence on the closure
-     of its range, descending to the quotient
-     `SE(G)(χ|_{G¹}) ⧸ (polygenicDiff S).range.topologicalClosure`).
-   - **Non-vanishing sharpness at order `m = N(ξ)`**: on the Gaussian `gaussian ∈ SE(ℝ)`,
-     `D_{ξ, 0}` does not vanish identically, and when `ξ ∈ U_{G, S}(χ)` has multiplicity `N(ξ)`,
-     the leading `(N(ξ))`-th moment on `polygenicDiff S` picks up the exact nonzero leading
-     factor `∏_{k : ξ(γ_k) = 1} (-log |γ_k|_G) * ∏_{k : ξ(γ_k) ≠ 1} (ξ(γ_k)⁻¹ - 1) ≠ 0`,
-     confirming exactness of the multiplicity cutoff `0 ≤ m ≤ N(ξ) - 1`.
+     range of `polygenicDiffCLM M S` (and hence on its topological closure).
+   - **Leading-order formula at `m = listMultiplicity ξ L`**
+     (`leadingFactor`, `leadingFactor_ne_zero`,
+     `momentFunctional_polygenicDiffList_at_multiplicity`): at the multiplicity threshold,
+     `D_{ξ, m}(polygenicDiffList M L φ) = m! * leadingFactor M ξ L * D_{ξ, 0}(φ)`, where
+     `leadingFactor M ξ L` is nonzero whenever `|γ|_G > 1` for all `γ ∈ L`.
 4. **Functional family `E_S(χ|_{G¹})` (Theorem 4.6.1.5, equation (4.6.1.15))**:
    - `ModulatedGroup.MomentIndex M S χ`: the countable index type
      `Σ ξ : polygenicSpectrum M S χ, Fin (polygenicMultiplicity M S χ ξ)`.
    - `ModulatedGroup.momentFunctionalFamily M S χ μ₁`: the countable family
-     `E_S(χ|_{G¹}) = {D_{ξ, m} : ξ ∈ U_{G, S}(χ), 0 ≤ m ≤ N(ξ) - 1} ⊂ SE(G)(χ|_{G¹})'`.
+     `E_S(χ|_{G¹}) = {D_{ξ, m} : ξ ∈ U_{G, S}(χ), 0 ≤ m ≤ N(ξ) - 1} ⊂ SE(G)(χ|_{G¹})'`,
+     shown to vanish on the range of `polygenicDiffCLM M S` and its topological closure
+     (`momentFunctionalFamily_polygenicDiffCLM_eq_zero`,
+     `momentFunctionalFamily_eq_zero_on_closure`).
 -/
 
 @[expose] public section

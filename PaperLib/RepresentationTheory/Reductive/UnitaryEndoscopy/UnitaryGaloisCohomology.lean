@@ -32,11 +32,16 @@ local notation "Γ₂" => Multiplicative (ZMod 2)
 
 /-- The non-identity generator of `Multiplicative (ZMod 2)`. -/
 def galGen : Γ₂ := Multiplicative.ofAdd (1 : ZMod 2)
+
 theorem galGen_def : galGen = Multiplicative.ofAdd (1 : ZMod 2) := by rfl
+
 @[simp] theorem galGen_ne_one : galGen ≠ 1 := fun h ↦ one_ne_zero (Multiplicative.ofAdd.injective h)
+
 @[simp] theorem galGen_mul_galGen : galGen * galGen = 1 := by
   change Multiplicative.ofAdd ((1 : ZMod 2) + 1) = Multiplicative.ofAdd (0 : ZMod 2); congr 1
+
 @[simp] theorem galGen_inv : galGen⁻¹ = galGen := by rw [inv_eq_iff_mul_eq_one, galGen_mul_galGen]
+
 theorem eq_one_or_eq_galGen (g : Γ₂) : g = 1 ∨ g = galGen := by
   rcases Fin.eq_zero_or_eq_succ (Multiplicative.toAdd g) with h | ⟨k, hk⟩
   · exact Or.inl (Multiplicative.toAdd.injective h)
@@ -52,19 +57,27 @@ namespace WithInvolutiveAction
 variable {G : Type*} [Group G] {θ : MulAut G} {hθ : Function.Involutive θ}
 @[ext] theorem ext {x y : WithInvolutiveAction θ hθ} (h : x.val = y.val) : x = y := by
   cases x; cases y; congr
+
 instance instGroup (θ : MulAut G) (hθ : Function.Involutive θ) :
     Group (WithInvolutiveAction θ hθ) :=
   Equiv.group ⟨WithInvolutiveAction.val, WithInvolutiveAction.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 instance instCommGroup {A : Type*} [CommGroup A] (θ : MulAut A) (hθ : Function.Involutive θ) :
     CommGroup (WithInvolutiveAction θ hθ) :=
   Equiv.commGroup ⟨WithInvolutiveAction.val, WithInvolutiveAction.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 instance instTopologicalSpace (θ : MulAut G) (hθ : Function.Involutive θ) :
     TopologicalSpace (WithInvolutiveAction θ hθ) := ⊥
+
 instance instDiscreteTopology (θ : MulAut G) (hθ : Function.Involutive θ) :
     DiscreteTopology (WithInvolutiveAction θ hθ) := ⟨rfl⟩
+
 @[simp] theorem val_one : (1 : WithInvolutiveAction θ hθ).val = 1 := by rfl
+
 @[simp] theorem val_mul (x y : WithInvolutiveAction θ hθ) : (x * y).val = x.val * y.val := by rfl
+
 @[simp] theorem val_inv (x : WithInvolutiveAction θ hθ) : (x⁻¹).val = x.val⁻¹ := by rfl
+
 instance instMulDistribMulAction (θ : MulAut G) (hθ : Function.Involutive θ) :
     MulDistribMulAction Γ₂ (WithInvolutiveAction θ hθ) where
   smul g x := if g = 1 then x else ⟨θ x.val⟩
@@ -82,6 +95,7 @@ instance instMulDistribMulAction (θ : MulAut G) (hθ : Function.Involutive θ) 
     change (if g = 1 then x * y else ⟨θ (x.val * y.val)⟩) =
       (if g = 1 then x else ⟨θ x.val⟩) * (if g = 1 then y else ⟨θ y.val⟩)
     split_ifs <;> simp [WithInvolutiveAction.ext_iff]
+
 @[simp] theorem galGen_smul_val (x : WithInvolutiveAction θ hθ) : (galGen • x).val = θ x.val := by
   change (if galGen = 1 then x else ⟨θ x.val⟩).val = θ x.val
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h galGen_ne_one]
@@ -142,15 +156,18 @@ variable {Γ A B β : Type*} [Group Γ] [TopologicalSpace Γ] [Group A] [Topolog
 private noncomputable def h1Lift (φ : Cocycle Γ A → β)
     (_hφ : ∀ f f', (∃ a : A, ∀ g, f' g = a⁻¹ * f g * g • a) → φ f = φ f') :
     NonabelianH1 Γ A → β := fun x ↦ φ (Classical.choose (mk_surjective x))
+
 private theorem h1Lift_mk (φ : Cocycle Γ A → β)
     (hφ : ∀ f f', (∃ a : A, ∀ g, f' g = a⁻¹ * f g * g • a) → φ f = φ f') (f : Cocycle Γ A) :
     h1Lift φ hφ (mk f) = φ f :=
   hφ _ _ (mk_eq_mk_iff.mp (Classical.choose_spec (mk_surjective (mk f))))
+
 private noncomputable def h1Lift₂ (φ : Cocycle Γ A → Cocycle Γ B → β)
     (_hφ : ∀ f₁ f₁' f₂ f₂', (∃ a : A, ∀ g, f₁' g = a⁻¹ * f₁ g * g • a) →
       (∃ b : B, ∀ g, f₂' g = b⁻¹ * f₂ g * g • b) → φ f₁ f₂ = φ f₁' f₂') :
     NonabelianH1 Γ A → NonabelianH1 Γ B → β :=
   fun x y ↦ φ (Classical.choose (mk_surjective x)) (Classical.choose (mk_surjective y))
+
 private theorem h1Lift₂_mk (φ : Cocycle Γ A → Cocycle Γ B → β)
     (hφ : ∀ f₁ f₁' f₂ f₂', (∃ a : A, ∀ g, f₁' g = a⁻¹ * f₁ g * g • a) →
       (∃ b : B, ∀ g, f₂' g = b⁻¹ * f₂ g * g • b) → φ f₁ f₂ = φ f₁' f₂')
@@ -166,6 +183,7 @@ def abelianCocycleMul {A : Type*} [CommGroup A] [TopologicalSpace A] [MulDistrib
     (f₁ f₂ : Cocycle Γ A) : Cocycle Γ A where
   toFun g := f₁ g * f₂ g; continuous_toFun := continuous_of_discreteTopology
   map_mul' g h := by rw [f₁.apply_mul, f₂.apply_mul, smul_mul', mul_mul_mul_comm]
+
 /-- Pointwise inverse of a `1`-cocycle in a commutative `Γ`-group. -/
 def abelianCocycleInv {A : Type*} [CommGroup A] [TopologicalSpace A] [MulDistribMulAction Γ A]
     (f : Cocycle Γ A) : Cocycle Γ A where
@@ -252,6 +270,7 @@ noncomputable def nonabelianH1PiEquiv {I : Type*} {A : I → Type*}
           Classical.choose_spec (hcomp i) g⟩
       right_inv := fun α ↦ funext fun i ↦ by
         simp only [toF, invF, h1Lift_mk]; exact Classical.choose_spec (mk_surjective (α i)) }
+
 @[simp] theorem nonabelianH1PiEquiv_mk {I : Type*} {A : I → Type*}
     [∀ i, Group (A i)] [∀ i, TopologicalSpace (A i)] [∀ i, MulDistribMulAction Γ (A i)]
     (f : Cocycle Γ (∀ i, A i)) (i : I) :
@@ -307,10 +326,13 @@ def fixedUnits (τ : A ≃+* A) : Subgroup Aˣ where
   one_mem' := by simp
   mul_mem' {a b} ha hb := by simp only [Set.mem_ofPred_eq, map_mul] at ha hb ⊢; rw [ha, hb]
   inv_mem' {a} ha := by simp only [Set.mem_ofPred_eq, map_inv] at ha ⊢; rw [ha]
+
 theorem fixedUnits_def (τ : A ≃+* A) :
     (fixedUnits τ : Set Aˣ) = {a : Aˣ | Units.map τ.toMonoidHom a = a} := by rfl
+
 @[simp] theorem mem_fixedUnits_iff {τ : A ≃+* A} {a : Aˣ} :
     a ∈ fixedUnits τ ↔ Units.map τ.toMonoidHom a = a := by rfl
+
 theorem mem_fixedUnits_val_iff {τ : A ≃+* A} {a : Aˣ} :
     a ∈ fixedUnits τ ↔ τ (a : A) = (a : A) := by rw [mem_fixedUnits_iff, Units.ext_iff]; rfl
 
@@ -322,11 +344,14 @@ def involutionNormHom (τ : A ≃+* A) (hτ : Function.Involutive τ) : Aˣ →*
   map_mul' x y := by
     ext; change (x : A) * (y : A) * τ ((x : A) * (y : A)) =
       ((x : A) * τ (x : A)) * ((y : A) * τ (y : A)); rw [map_mul]; ring
+
 /-- The norm subgroup `N(Aˣ) ≤ fixedUnits τ`. -/
 def involutionNormSubgroup (τ : A ≃+* A) (hτ : Function.Involutive τ) : Subgroup (fixedUnits τ) :=
   (involutionNormHom τ hτ).range
+
 theorem involutionNormSubgroup_def (τ : A ≃+* A) (hτ : Function.Involutive τ) :
     involutionNormSubgroup τ hτ = (involutionNormHom τ hτ).range := by rfl
+
 theorem mem_involutionNormSubgroup_iff {τ : A ≃+* A} {hτ : Function.Involutive τ}
     {a : fixedUnits τ} :
     a ∈ involutionNormSubgroup τ hτ ↔ ∃ x : Aˣ, x * Units.map τ.toMonoidHom x = a.1 := by
@@ -342,11 +367,14 @@ def normOneTwistAut (τ : A ≃+* A) (hτ : Function.Involutive τ) : MulAut Aˣ
     change (Units.map τ.toMonoidHom (Units.map τ.toMonoidHom x)⁻¹)⁻¹ = x
     rw [map_inv, inv_inv]; exact Units.ext (hτ (x : A))
   map_mul' x y := by rw [map_mul, mul_inv, mul_comm]
+
 theorem normOneTwistAut_involutive (τ : A ≃+* A) (hτ : Function.Involutive τ) :
     Function.Involutive (normOneTwistAut τ hτ) := (normOneTwistAut τ hτ).left_inv
+
 /-- `Aˣ` equipped with the discrete topology and `galGen • x = (τ x)⁻¹`. -/
 abbrev WithNormOneAction (τ : A ≃+* A) (hτ : Function.Involutive τ) :=
   WithInvolutiveAction (normOneTwistAut τ hτ) (normOneTwistAut_involutive τ hτ)
+
 theorem fixed_iff_mem_involutionNormOne {τ : A ≃+* A} {hτ : Function.Involutive τ}
     (x : WithNormOneAction τ hτ) : galGen • x = x ↔ x.val ∈ involutionNormOne τ := by
   rw [WithInvolutiveAction.ext_iff, galGen_smul_val, mem_involutionNormOne_iff]
@@ -426,10 +454,12 @@ noncomputable def h1NormOneTorusMulEquiv (τ : A ≃+* A) (hτ : Function.Involu
         change h1Lift toQ hwd (h1Lift₂ _ _ _ _) = _
         rw [h1Lift₂_mk, h1Lift_mk, h1Lift_mk, h1Lift_mk]
         dsimp [toQ, abelianCocycleMul]; rw [← QuotientGroup.mk_mul]; rfl }
+
 /-- Equivalence version of `h1NormOneTorusMulEquiv`. -/
 noncomputable def h1NormOneTorusEquiv (τ : A ≃+* A) (hτ : Function.Involutive τ) :
     NonabelianH1 Γ₂ (WithNormOneAction τ hτ) ≃ (fixedUnits τ ⧸ involutionNormSubgroup τ hτ) :=
   (h1NormOneTorusMulEquiv τ hτ).toEquiv
+
 @[simp] theorem h1NormOneTorusMulEquiv_mk (τ : A ≃+* A) (hτ : Function.Involutive τ)
     (f : Cocycle Γ₂ (WithNormOneAction τ hτ)) :
     h1NormOneTorusMulEquiv τ hτ (mk f) =
@@ -440,8 +470,10 @@ noncomputable def h1NormOneTorusEquiv (τ : A ≃+* A) (hτ : Function.Involutiv
 def swapUnitsAut (L : Type*) [CommRing L] : MulAut (Lˣ × Lˣ) where
   toFun p := (p.2, p.1); invFun p := (p.2, p.1)
   left_inv _ := rfl; right_inv _ := rfl; map_mul' _ _ := rfl
+
 theorem swapUnitsAut_involutive (L : Type*) [CommRing L] :
     Function.Involutive (swapUnitsAut L) := fun _ ↦ rfl
+
 /-- `Lˣ × Lˣ` with discrete topology and hyperbolic swap action `galGen • (x, y) = (y, x)`. -/
 abbrev WithSwapAction (L : Type*) [CommRing L] :=
   WithInvolutiveAction (swapUnitsAut L) (swapUnitsAut_involutive L)
@@ -538,8 +570,10 @@ def quadraticConj (a : F) : QuadraticAlgebra F a 0 ≃+* QuadraticAlgebra F a 0 
   toFun z := star z; invFun z := star z; left_inv z := star_star z; right_inv z := star_star z
   map_mul' z w := by rw [star_mul, mul_comm]
   map_add' z w := star_add z w
+
 @[simp] theorem quadraticConj_apply (a : F) (z : QuadraticAlgebra F a 0) :
     quadraticConj a z = star z := by rfl
+
 theorem quadraticConj_involutive (a : F) : Function.Involutive (quadraticConj a) := star_star
 
 private theorem hilbertSymbolHom_surjective (a : Fˣ)
@@ -563,6 +597,7 @@ noncomputable def localNormQuotientEquivSign (a : Fˣ)
   (QuotientGroup.quotientMulEquivOfEq (ker_hilbertSymbolHom a (hindex ▸ dvd_rfl)).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective (hilbertSymbolHom a (hindex ▸ dvd_rfl))
       (hilbertSymbolHom_surjective a hindex))
+
 @[simp] theorem localNormQuotientEquivSign_mk (a : Fˣ)
     (hindex : (quadraticNormSubgroup (a : F)).index = 2) (b : Fˣ) :
     localNormQuotientEquivSign a hindex (QuotientGroup.mk b) = hilbertSymbol a b := by
@@ -676,8 +711,10 @@ def unitaryTwistAut : MulAut (GL (Fin n) E) :=
     map_mul' := fun g k ↦ by
       simp only [sigmaTransposeGL_mul, _root_.mul_inv_rev, mul_assoc]
       rw [← mul_assoc H H⁻¹, mul_inv_cancel, one_mul] }
+
 theorem unitaryTwistAut_apply (g : GL (Fin n) E) :
     unitaryTwistAut σ hσ H hH g = H⁻¹ * (sigmaTransposeGL (σ : E →+* E) g)⁻¹ * H := by rfl
+
 theorem unitaryTwistAut_involutive : Function.Involutive (unitaryTwistAut σ hσ H hH) :=
   (unitaryTwistAut σ hσ H hH).left_inv
 
@@ -706,6 +743,7 @@ def unitaryDetHom : WithUnitaryAction σ hσ H hH →ₜ* WithNormOneAction σ h
   map_one' := WithInvolutiveAction.ext (map_one Matrix.GeneralLinearGroup.det)
   map_mul' g k := WithInvolutiveAction.ext (map_mul Matrix.GeneralLinearGroup.det g.val k.val)
   continuous_toFun := continuous_of_discreteTopology
+
 theorem unitaryDetHom_smul (s : Γ₂) (g : WithUnitaryAction σ hσ H hH) :
     unitaryDetHom σ hσ H hH (s • g) = s • unitaryDetHom σ hσ H hH g := by
   rcases eq_one_or_eq_galGen s with rfl | rfl
@@ -727,6 +765,7 @@ noncomputable def hermitianDiscInvariant :
   fun α ↦ h1NormOneTorusMulEquiv σ hσ
     (NonabelianH1.map (ContinuousMonoidHom.id _) (unitaryDetHom σ hσ H hH)
       (fun s g ↦ by simpa using unitaryDetHom_smul σ hσ H hH s g) α)
+
 theorem hermitianDiscInvariant_mk (f : Cocycle Γ₂ (WithUnitaryAction σ hσ H hH)) :
     hermitianDiscInvariant σ hσ H hH (mk f) =
       QuotientGroup.mk ⟨Matrix.GeneralLinearGroup.det (f galGen).val, by
@@ -740,6 +779,7 @@ theorem hermitianDiscInvariant_mk (f : Cocycle Γ₂ (WithUnitaryAction σ hσ H
   apply congrArg (QuotientGroup.mk (s := involutionNormSubgroup σ hσ)); apply Subtype.ext
   change ((Cocycle.map (ContinuousMonoidHom.id _) (unitaryDetHom σ hσ H hH) _ f) galGen).val = _
   rw [Cocycle.map_apply]; simp [unitaryDetHom]
+
 @[simp] theorem hermitianDiscInvariant_one : hermitianDiscInvariant σ hσ H hH 1 = 1 := by
   dsimp [hermitianDiscInvariant]; rw [NonabelianH1.map_one, map_one]
 end UnitaryTwist
@@ -843,20 +883,26 @@ theorem localSign_hermitianDiscInvariant_diagonalEmbed {F : Type*} [Field F] (h2
 /-- Two elements `γ, γ' ∈ U(σ, H)` are **stably conjugate** if conjugate in `GL (Fin n) E`. -/
 @[expose] def IsUnitaryStablyConjugate (σ : E →+* E) (H : Matrix (Fin n) (Fin n) E)
     (γ γ' : unitaryGroup σ H) : Prop := ∃ g : GL (Fin n) E, g⁻¹ * γ.1 * g = γ'.1
+
 theorem isUnitaryStablyConjugate_iff (σ : E →+* E) (H : Matrix (Fin n) (Fin n) E)
     (γ γ' : unitaryGroup σ H) :
     IsUnitaryStablyConjugate σ H γ γ' ↔ ∃ g : GL (Fin n) E, g⁻¹ * γ.1 * g = γ'.1 := Iff.rfl
+
 /-- Two elements `γ, γ' ∈ U(σ, H)` are **rationally conjugate** if conjugate in `U(σ, H)`. -/
 @[expose] def IsUnitaryRationallyConjugate (σ : E →+* E) (H : Matrix (Fin n) (Fin n) E)
     (γ γ' : unitaryGroup σ H) : Prop := ∃ h : unitaryGroup σ H, h⁻¹ * γ * h = γ'
+
 theorem isUnitaryRationallyConjugate_iff (σ : E →+* E) (H : Matrix (Fin n) (Fin n) E)
     (γ γ' : unitaryGroup σ H) :
     IsUnitaryRationallyConjugate σ H γ γ' ↔ ∃ h : unitaryGroup σ H, h⁻¹ * γ * h = γ' := Iff.rfl
+
 theorem isUnitaryRationallyConjugate_refl (σ : E →+* E) (H : Matrix (Fin n) (Fin n) E)
     (γ : unitaryGroup σ H) : IsUnitaryRationallyConjugate σ H γ γ := ⟨1, by simp⟩
+
 theorem isUnitaryRationallyConjugate_symm {σ : E →+* E} {H : Matrix (Fin n) (Fin n) E}
     {γ γ' : unitaryGroup σ H} (h : IsUnitaryRationallyConjugate σ H γ γ') :
     IsUnitaryRationallyConjugate σ H γ' γ := by obtain ⟨u, rfl⟩ := h; exact ⟨u⁻¹, by group⟩
+
 theorem isUnitaryRationallyConjugate_trans {σ : E →+* E} {H : Matrix (Fin n) (Fin n) E}
     {γ₁ γ₂ γ₃ : unitaryGroup σ H} (h₁₂ : IsUnitaryRationallyConjugate σ H γ₁ γ₂)
     (h₂₃ : IsUnitaryRationallyConjugate σ H γ₂ γ₃) : IsUnitaryRationallyConjugate σ H γ₁ γ₃ := by
@@ -899,15 +945,18 @@ theorem coe_centralizerTwistAut (γ : unitaryGroup (σ : E →+* E) H.1)
 theorem centralizerTwistAut_involutive (γ : unitaryGroup (σ : E →+* E) H.1) :
     Function.Involutive (centralizerTwistAut σ hσ H hH γ) :=
   (centralizerTwistAut σ hσ H hH γ).left_inv
+
 /-- `C_{GL_n(E)}(γ)` with discrete topology and restricted twisted Galois action. -/
 abbrev WithCentralizerAction (γ : unitaryGroup (σ : E →+* E) H.1) :=
   WithInvolutiveAction (centralizerTwistAut σ hσ H hH γ)
     (centralizerTwistAut_involutive σ hσ H hH γ)
+
 /-- Continuous `Γ`-equivariant inclusion `WithCentralizerAction →ₜ* WithUnitaryAction`. -/
 def centralizerToUnitaryHom (γ : unitaryGroup (σ : E →+* E) H.1) :
     WithCentralizerAction σ hσ H hH γ →ₜ* WithUnitaryAction σ hσ H hH where
   toFun x := ⟨x.val.1⟩; map_one' := rfl; map_mul' _ _ := rfl
   continuous_toFun := continuous_of_discreteTopology
+
 theorem centralizerToUnitaryHom_smul (γ : unitaryGroup (σ : E →+* E) H.1) (s : Γ₂)
     (x : WithCentralizerAction σ hσ H hH γ) :
     centralizerToUnitaryHom σ hσ H hH γ (s • x) = s • centralizerToUnitaryHom σ hσ H hH γ x := by
@@ -915,6 +964,7 @@ theorem centralizerToUnitaryHom_smul (γ : unitaryGroup (σ : E →+* E) H.1) (s
   · simp
   · apply WithInvolutiveAction.ext; rw [galGen_smul_val]
     change (galGen • x).val.1 = unitaryTwistAut σ hσ H hH x.val.1; rw [galGen_smul_val]; rfl
+
 /-- Induced map `H¹(Γ, C_γ) → H¹(Γ, U(σ, H))`. -/
 def centralizerH1ToUnitary (γ : unitaryGroup (σ : E →+* E) H.1) :
     NonabelianH1 Γ₂ (WithCentralizerAction σ hσ H hH γ) →
@@ -952,6 +1002,7 @@ def conjCocycle {γ γ' : unitaryGroup (σ : E →+* E) H.1} (g : GL (Fin n) E)
       change (1 : GL (Fin n) E) = g * (unitaryTwistAut σ hσ H hH g)⁻¹ *
         unitaryTwistAut σ hσ H hH (g * (unitaryTwistAut σ hσ H hH g)⁻¹)
       simp only [map_mul, map_inv, unitaryTwistAut_involutive σ hσ H hH g]; group
+
 @[simp] theorem conjCocycle_galGen_val {γ γ' : unitaryGroup (σ : E →+* E) H.1} (g : GL (Fin n) E)
     (hg : g⁻¹ * γ.1 * g = γ'.1) :
     (conjCocycle σ hσ H hH g hg galGen).val.1 = g * (unitaryTwistAut σ hσ H hH g)⁻¹ := by
@@ -981,6 +1032,7 @@ noncomputable def conjInvariant (γ γ' : unitaryGroup (σ : E →+* E) H.1)
     (hst : IsUnitaryStablyConjugate (σ : E →+* E) H.1 γ γ') :
     NonabelianH1 Γ₂ (WithCentralizerAction σ hσ H hH γ) :=
   mk (conjCocycle σ hσ H hH (Classical.choose hst) (Classical.choose_spec hst))
+
 theorem conjInvariant_eq_mk {γ γ' : unitaryGroup (σ : E →+* E) H.1} {g : GL (Fin n) E}
     (hg : g⁻¹ * γ.1 * g = γ'.1) (hst : IsUnitaryStablyConjugate (σ : E →+* E) H.1 γ γ') :
     conjInvariant σ hσ H hH γ γ' hst = mk (conjCocycle σ hσ H hH g hg) :=
@@ -1096,6 +1148,7 @@ def complexConjEquiv : ℂ ≃+* ℂ where
   toFun := starRingEnd ℂ; invFun := starRingEnd ℂ
   left_inv := Complex.conj_conj; right_inv := Complex.conj_conj
   map_mul' := map_mul (starRingEnd ℂ); map_add' := map_add (starRingEnd ℂ)
+
 theorem complexConjEquiv_involutive : Function.Involutive complexConjEquiv := Complex.conj_conj
 
 /-- Over `ℝ`, the norm subgroup of `QuadraticAlgebra ℝ (-1) 0` has index `2` in `ℝˣ`. -/

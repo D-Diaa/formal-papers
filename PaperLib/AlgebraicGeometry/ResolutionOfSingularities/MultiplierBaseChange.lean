@@ -209,8 +209,8 @@ theorem ideal_comap_map_includeRight_eq_self {R : Type u} [CommRing R] [Algebra 
   change ψ ((1 : K) ⊗ₜ[F] r) ∈ L at h1
   rwa [hψ_tmul, hφ1, one_smul] at h1
 
-/-- Tensoring an `F`-algebra homomorphism (or `F`-linear map from an `F`-algebra `R` to an
-`F`-module `M`) with a field extension `F ↪ K` commutes with taking the kernel ideal. -/
+/-- For an `F`-linear map `f : R →ₗ[F] M` whose kernel is an ideal `I : Ideal R`, any element of
+`K ⊗[F] R` in `ker (f.lTensor K)` lies in the extended ideal `I.map includeRight`. -/
 theorem ker_lTensor_eq_map_ker {R M : Type u} [CommRing R] [Algebra F R]
     [AddCommGroup M] [Module F M] (f : R →ₗ[F] M) {I : Ideal R}
     (hI : ∀ r : R, r ∈ I ↔ f r = 0) :

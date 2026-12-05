@@ -36,14 +36,18 @@ variable (X : Type*) [TopologicalSpace X]
 /-- Every $x \in X$ has a closed neighborhood $V \in \mathcal{N}(x)$ with `HasCoveringDimLT V m`. -/
 def HasLocalCoveringDimLT (m : ℕ) : Prop :=
   ∀ x : X, ∃ V : Set X, V ∈ 𝓝 x ∧ IsClosed V ∧ HasCoveringDimLT V m
+
 /-- Definitional characterization of `HasLocalCoveringDimLT`. -/
 theorem hasLocalCoveringDimLT_def (m : ℕ) : HasLocalCoveringDimLT X m =
     ∀ x : X, ∃ V : Set X, V ∈ 𝓝 x ∧ IsClosed V ∧ HasCoveringDimLT V m := rfl
+
 /-- $X$ has local covering dimension at most $n$ if `HasLocalCoveringDimLT X (n + 1)` holds. -/
 abbrev HasLocalCoveringDimLE (n : ℕ) : Prop := HasLocalCoveringDimLT X (n + 1)
+
 /-- Dowker's local covering dimension $\mathrm{locdim}\,X$. -/
 noncomputable def localCoveringDim : WithBot ℕ∞ :=
   sInf {d : WithBot ℕ∞ | ∀ m : ℕ, d < m → HasLocalCoveringDimLT X m}
+
 /-- Definitional formula for `localCoveringDim`. -/
 theorem localCoveringDim_def :
     localCoveringDim X = sInf {d : WithBot ℕ∞ | ∀ m : ℕ, d < m → HasLocalCoveringDimLT X m} := rfl
@@ -53,6 +57,7 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Closed-neighborhood characterization of `HasLocalCoveringDimLT`. -/
 @[grind =] theorem hasLocalCoveringDimLT_iff {m : ℕ} : HasLocalCoveringDimLT X m ↔
     ∀ x : X, ∃ V : Set X, V ∈ 𝓝 x ∧ IsClosed V ∧ HasCoveringDimLT V m := Iff.rfl
+
 /-- Open-closure characterization of `HasLocalCoveringDimLT`. -/
 theorem hasLocalCoveringDimLT_iff_exists_isOpen_closure {m : ℕ} : HasLocalCoveringDimLT X m ↔
     ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ HasCoveringDimLT (closure U) m where
@@ -60,47 +65,58 @@ theorem hasLocalCoveringDimLT_iff_exists_isOpen_closure {m : ℕ} : HasLocalCove
     ⟨U, hUo, hxU, isClosed_closure.hasCoveringDimLT_of_subset (closure_minimal hUV hVc) hVd⟩
   mpr h x := let ⟨U, hUo, hxU, hUd⟩ := h x
     ⟨closure U, mem_of_superset (hUo.mem_nhds hxU) subset_closure, isClosed_closure, hUd⟩
+
 /-- Monotonicity of `HasLocalCoveringDimLT` in the multiplicity bound. -/
 theorem HasLocalCoveringDimLT.mono {m n : ℕ} (hmn : m ≤ n) (h : HasLocalCoveringDimLT X m) :
     HasLocalCoveringDimLT X n := fun x ↦ let ⟨V, hVn, hVc, hVd⟩ := h x; ⟨V, hVn, hVc, hVd.mono hmn⟩
+
 /-- Monotonicity of `HasLocalCoveringDimLE` in the dimension bound. -/
 theorem HasLocalCoveringDimLE.mono {m n : ℕ} (hmn : m ≤ n) (h : HasLocalCoveringDimLE X m) :
     HasLocalCoveringDimLE X n := HasLocalCoveringDimLT.mono (Nat.add_le_add_right hmn 1) h
+
 /-- `HasLocalCoveringDimLT X 0` holds if and only if $X$ is empty. -/
 @[grind =] theorem hasLocalCoveringDimLT_zero_iff : HasLocalCoveringDimLT X 0 ↔ IsEmpty X where
   mp h := ⟨fun x ↦ let ⟨_, hVn, _, hVd⟩ := h x
     (hasCoveringDimLT_zero_iff.mp hVd).false ⟨x, mem_of_mem_nhds hVn⟩⟩
   mpr h x := h.elim x
+
 variable (X) in
 /-- Every empty space satisfies `HasLocalCoveringDimLT X m` for all $m \in \mathbb{N}$. -/
 theorem hasLocalCoveringDimLT_of_isEmpty [IsEmpty X] (m : ℕ) : HasLocalCoveringDimLT X m :=
   (hasLocalCoveringDimLT_zero_iff.mpr ‹_›).mono (Nat.zero_le m)
+
 private lemma hasLocalCoveringDimLT_of_localCoveringDim_lt {m : ℕ} (h : localCoveringDim X < m) :
     HasLocalCoveringDimLT X m := by
   by_contra hm; exact h.not_ge (le_sInf fun _ ha ↦ not_lt.mp fun hlt ↦ hm (ha m hlt))
+
 /-- For $n \in \mathbb{N}$, $\mathrm{locdim}\,X \le n$ iff `HasLocalCoveringDimLE X n` holds. -/
 theorem localCoveringDim_le_iff {n : ℕ} : localCoveringDim X ≤ n ↔ HasLocalCoveringDimLE X n :=
   ⟨fun h ↦ hasLocalCoveringDimLT_of_localCoveringDim_lt
       (h.trans_lt (by exact_mod_cast n.lt_succ_self)),
     fun h ↦ sInf_le fun _ hm ↦ HasLocalCoveringDimLT.mono (by simpa using hm) h⟩
+
 /-- For $m \in \mathbb{N}$, $\mathrm{locdim}\,X < m$ iff `HasLocalCoveringDimLT X m` holds. -/
 theorem localCoveringDim_lt_iff {m : ℕ} : localCoveringDim X < m ↔ HasLocalCoveringDimLT X m :=
   ⟨hasLocalCoveringDimLT_of_localCoveringDim_lt, fun h ↦ match m with
     | 0 => (show localCoveringDim X ≤ ⊥ from sInf_le fun _ _ ↦ h.mono (Nat.zero_le _)).trans_lt
         (by simp)
     | m + 1 => (localCoveringDim_le_iff.mpr h).trans_lt (by exact_mod_cast m.lt_succ_self)⟩
+
 /-- Exact evaluation `localCoveringDim X = n` from upper and negated lower bounds. -/
 theorem localCoveringDim_eq (n : ℕ) (hle : HasLocalCoveringDimLE X n)
     (hlt : ¬ HasLocalCoveringDimLT X n) : localCoveringDim X = n :=
   (localCoveringDim_le_iff.mpr hle).antisymm (not_lt.mp (localCoveringDim_lt_iff.not.mpr hlt))
+
 /-- The local covering dimension of $X$ equals $\bot$ if and only if $X$ is empty. -/
 @[simp, grind =] theorem localCoveringDim_eq_bot_iff : localCoveringDim X = ⊥ ↔ IsEmpty X := by
   simp_rw [← hasLocalCoveringDimLT_zero_iff, ← localCoveringDim_lt_iff, WithBot.lt_coe_bot.symm,
     bot_eq_zero', Nat.cast_zero, WithBot.coe_zero]
+
 variable (X) in
 /-- The local covering dimension of an empty space is $\bot$. -/
 @[simp, grind =] theorem localCoveringDim_of_isEmpty [IsEmpty X] : localCoveringDim X = ⊥ :=
   localCoveringDim_eq_bot_iff.mpr ‹_›
+
 /-- Extended-codomain open-closure criterion for `localCoveringDim X ≤ d`. -/
 theorem localCoveringDim_le_iff_forall_exists_isOpen {d : WithBot ℕ∞} : localCoveringDim X ≤ d ↔
     ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ coveringDim (closure U) ≤ d := by
@@ -127,33 +143,42 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 protected theorem Homeomorph.hasLocalCoveringDimLT (e : X ≃ₜ Y) (m : ℕ) :
     HasLocalCoveringDimLT X m ↔ HasLocalCoveringDimLT Y m :=
   ⟨hasLocalCoveringDimLT_of_homeomorph e.symm, hasLocalCoveringDimLT_of_homeomorph e⟩
+
 /-- Homeomorphic spaces satisfy `HasLocalCoveringDimLE` for the same bounds. -/
 protected theorem Homeomorph.hasLocalCoveringDimLE (e : X ≃ₜ Y) (n : ℕ) :
     HasLocalCoveringDimLE X n ↔ HasLocalCoveringDimLE Y n := e.hasLocalCoveringDimLT (n + 1)
+
 /-- Dowker's local covering dimension is invariant under homeomorphisms. -/
 protected theorem Homeomorph.localCoveringDim_congr (e : X ≃ₜ Y) :
     localCoveringDim X = localCoveringDim Y :=
   congrArg sInf (Set.ext fun _ ↦ forall₂_congr fun m _ ↦ e.hasLocalCoveringDimLT m)
+
 /-- Global `HasCoveringDimLT X m` implies `HasLocalCoveringDimLT X m`. -/
 theorem HasCoveringDimLT.hasLocalCoveringDimLT {m : ℕ} (h : HasCoveringDimLT X m) :
     HasLocalCoveringDimLT X m :=
   fun _ ↦ ⟨univ, univ_mem, isClosed_univ, ((Homeomorph.Set.univ X).hasCoveringDimLT m).mpr h⟩
+
 /-- Global `HasCoveringDimLE X n` implies `HasLocalCoveringDimLE X n`. -/
 theorem HasCoveringDimLE.hasLocalCoveringDimLE {n : ℕ} (h : HasCoveringDimLE X n) :
     HasLocalCoveringDimLE X n := h.hasLocalCoveringDimLT
+
 variable (X) in
 /-- Unconditionally on any topological space $X$, $\mathrm{locdim}\,X \le \dim X$. -/
 theorem localCoveringDim_le_coveringDim : localCoveringDim X ≤ coveringDim X :=
   sInf_le_sInf fun _ hd m hm ↦ (hd m hm).hasLocalCoveringDimLT
+
 /-- The real line satisfies `HasCoveringDimLE ℝ 1`. -/
 theorem hasCoveringDimLE_real_one : HasCoveringDimLE ℝ 1 :=
   ((Homeomorph.funUnique (Fin 1) ℝ).hasCoveringDimLE 1).mp (hasCoveringDimLE_pi_real 1)
+
 /-- Positive `[Nontrivial]` witness: $\mathbb{R}$ satisfies `HasLocalCoveringDimLE ℝ 1`. -/
 theorem hasLocalCoveringDimLE_real_one : HasLocalCoveringDimLE ℝ 1 :=
   hasCoveringDimLE_real_one.hasLocalCoveringDimLE
+
 /-- Negative `[Nontrivial]` witness: $\mathbb{R}$ does not satisfy `HasLocalCoveringDimLT ℝ 0`. -/
 theorem not_hasLocalCoveringDimLT_real_zero : ¬ HasLocalCoveringDimLT ℝ 0 :=
   hasLocalCoveringDimLT_zero_iff.not.mpr (not_isEmpty_of_nonempty ℝ)
+
 /-- Negative witness: `FinThreeWedge` fails `HasLocalCoveringDimLE FinThreeWedge 0`. -/
 theorem not_hasLocalCoveringDimLE_finThreeWedge_zero : ¬ HasLocalCoveringDimLE FinThreeWedge 0 :=
     fun h ↦ by
@@ -179,6 +204,7 @@ theorem hasLocalCoveringDimLT_iff_hasCoveringDimLT_of_paracompact [ParacompactSp
         let ⟨y, hxy⟩ := mem_iUnion.mp (hWcov ▸ mem_univ x); mem_iUnion.mpr ⟨y, subset_closure hxy⟩)
       fun y ↦ isClosed_closure.hasCoveringDimLT_of_subset (closure_mono (hWU y)) (hUdim y)
   mpr := HasCoveringDimLT.hasLocalCoveringDimLT
+
 /-- On a metacompact (weakly paracompact) normal space $X$,
 `HasLocalCoveringDimLT X m ↔ HasCoveringDimLT X m`. -/
 theorem hasLocalCoveringDimLT_iff_hasCoveringDimLT_of_metacompact_normal
@@ -189,6 +215,7 @@ theorem hasLocalCoveringDimLT_iff_hasCoveringDimLT_of_metacompact_normal
     exact hasCoveringDimLT_of_isOpen_cover_closure_of_metacompact hUo
       (eq_univ_of_forall fun x ↦ mem_iUnion.mpr ⟨x, hxU x⟩) hUdim
   mpr := HasCoveringDimLT.hasLocalCoveringDimLT
+
 /-- Negative `[Nontrivial]` witness: $\mathbb{R}$ does not satisfy `HasLocalCoveringDimLE ℝ 0`. -/
 theorem not_hasLocalCoveringDimLE_real_zero : ¬ HasLocalCoveringDimLE ℝ 0 :=
   hasLocalCoveringDimLT_iff_hasCoveringDimLT_of_paracompact.not.mpr
@@ -198,6 +225,7 @@ variable (X)
 theorem localCoveringDim_eq_coveringDim_of_paracompact [ParacompactSpace X] :
     localCoveringDim X = coveringDim X := congrArg sInf (Set.ext fun _ ↦
     forall₂_congr fun _ _ ↦ hasLocalCoveringDimLT_iff_hasCoveringDimLT_of_paracompact)
+
 /-- **Dowker's local-to-global covering dimension theorem** on metacompact (weakly paracompact)
 normal spaces. -/
 theorem localCoveringDim_eq_coveringDim_of_metacompact_normal [MetacompactSpace X]
@@ -210,43 +238,57 @@ section DyadicTernaryBricksAndShrinking
 /-- The dyadic-ternary division node $\xi(r, M, q) = (q + 3^{-(r+1)}) / 2^M \in \mathbb{R}$. -/
 noncomputable def dyadicTernaryNode (r M q : ℕ) : ℝ :=
   ((q : ℝ) + ((3 : ℝ) ^ (r + 1))⁻¹) / (2 : ℝ) ^ M
+
 /-- Definitional formula for `dyadicTernaryNode`. -/
 theorem dyadicTernaryNode_def (r M q : ℕ) :
     dyadicTernaryNode r M q = ((q : ℝ) + ((3 : ℝ) ^ (r + 1))⁻¹) / (2 : ℝ) ^ M := rfl
+
 /-- Left endpoint $\ell(r, M, q)$ ($0$ at $q = 0$, and $\xi(r, M, q - 1)$ for $q \ge 1$). -/
 noncomputable def unitBrickLeft (r M q : ℕ) : ℝ :=
   if q = 0 then 0 else dyadicTernaryNode r M (q - 1)
+
 /-- Definitional formula for `unitBrickLeft`. -/
 theorem unitBrickLeft_def (r M q : ℕ) :
     unitBrickLeft r M q = if q = 0 then 0 else dyadicTernaryNode r M (q - 1) := rfl
+
 /-- At $q = 0$, `unitBrickLeft r M 0` equals $0$. -/
 @[simp, grind =] theorem unitBrickLeft_zero (r M : ℕ) : unitBrickLeft r M 0 = 0 := rfl
+
 /-- At $q + 1$, `unitBrickLeft r M (q + 1)` equals `dyadicTernaryNode r M q`. -/
 @[simp, grind =] theorem unitBrickLeft_succ (r M q : ℕ) :
     unitBrickLeft r M (q + 1) = dyadicTernaryNode r M q := by simp [unitBrickLeft]
+
 /-- Right endpoint $\rho(r, M, q)$ ($1$ at $q = 2^M$, and $\xi(r, M, q)$ for $q \neq 2^M$). -/
 noncomputable def unitBrickRight (r M q : ℕ) : ℝ := if q = 2 ^ M then 1 else dyadicTernaryNode r M q
+
 /-- Definitional formula for `unitBrickRight`. -/
 theorem unitBrickRight_def (r M q : ℕ) :
     unitBrickRight r M q = if q = 2 ^ M then 1 else dyadicTernaryNode r M q := rfl
+
 /-- At $q = 2^M$, `unitBrickRight r M (2 ^ M)` equals $1$. -/
 @[simp, grind =] theorem unitBrickRight_self (r M : ℕ) : unitBrickRight r M (2 ^ M) = 1 :=
   ite_eq_left rfl
+
 /-- For $q \neq 2^M$, `unitBrickRight r M q` equals `dyadicTernaryNode r M q`. -/
 @[simp, grind =] theorem unitBrickRight_of_ne (r M : ℕ) {q : ℕ} (hq : q ≠ 2 ^ M) :
     unitBrickRight r M q = dyadicTernaryNode r M q := ite_eq_right hq
+
 /-- The closed unit brick $B_{r, M, q} = [0, 1] \cap [\ell(r, M, q), \rho(r, M, q)]$. -/
 noncomputable def closedUnitBrick (r M q : ℕ) : Set ℝ :=
   Icc 0 1 ∩ Icc (unitBrickLeft r M q) (unitBrickRight r M q)
+
 /-- Definitional formula for `closedUnitBrick`. -/
 theorem closedUnitBrick_def (r M q : ℕ) :
     closedUnitBrick r M q = Icc 0 1 ∩ Icc (unitBrickLeft r M q) (unitBrickRight r M q) := rfl
+
 /-- Membership criterion for `closedUnitBrick r M q`. -/
 @[simp, grind =] theorem mem_closedUnitBrick_iff {r M q : ℕ} {t : ℝ} : t ∈ closedUnitBrick r M q ↔
     (0 ≤ t ∧ t ≤ 1) ∧ unitBrickLeft r M q ≤ t ∧ t ≤ unitBrickRight r M q := Iff.rfl
+
 /-- Every closed unit brick $B_{r, M, q}$ is closed in $\mathbb{R}$. -/
 theorem isClosed_closedUnitBrick (r M q : ℕ) : IsClosed (closedUnitBrick r M q) :=
   isClosed_Icc.inter isClosed_Icc
+
 private lemma dyadicTernaryNode_bounds (r M q : ℕ) :
     (q : ℝ) / (2 : ℝ) ^ M < dyadicTernaryNode r M q ∧
       dyadicTernaryNode r M q < ((q : ℝ) + 1) / (2 : ℝ) ^ M := by
@@ -255,22 +297,28 @@ private lemma dyadicTernaryNode_bounds (r M q : ℕ) :
     inv_lt_one_of_one_lt₀ (one_lt_pow₀ (by norm_num : (1 : ℝ) < 3) (Nat.succ_ne_zero r))
   exact ⟨div_lt_div_of_pos_right (by linarith) (by positivity),
     div_lt_div_of_pos_right (by linarith) (by positivity)⟩
+
 private lemma dyadicTernaryNode_pos (r M q : ℕ) : 0 < dyadicTernaryNode r M q :=
   (div_nonneg (Nat.cast_nonneg q) (by positivity)).trans_lt (dyadicTernaryNode_bounds r M q).1
+
 private lemma dyadicTernaryNode_strictMono (r M : ℕ) : StrictMono (dyadicTernaryNode r M) :=
   fun q₁ q₂ hlt ↦ ((dyadicTernaryNode_bounds r M q₁).2.trans_le (div_le_div_of_nonneg_right
     (by exact_mod_cast hlt) (by positivity))).trans (dyadicTernaryNode_bounds r M q₂).1
+
 private lemma dyadicTernaryNode_lt_one {r M q : ℕ} (hq : q < 2 ^ M) :
     dyadicTernaryNode r M q < 1 := (dyadicTernaryNode_bounds r M q).2.trans_le
   ((div_le_one (by positivity)).mpr (by exact_mod_cast hq))
+
 /-- Positive witness: $0 \in B_{r, M, 0}$ for all $r, M \in \mathbb{N}$. -/
 theorem zero_mem_closedUnitBrick_zero (r M : ℕ) : (0 : ℝ) ∈ closedUnitBrick r M 0 :=
   ⟨⟨le_rfl, zero_le_one⟩, le_rfl,
     (unitBrickRight_of_ne r M (Nat.two_pow_pos M).ne).symm ▸ (dyadicTernaryNode_pos r M 0).le⟩
+
 /-- Negative witness: $1 \notin B_{r, M, 0}$ for all $r, M \in \mathbb{N}$. -/
 theorem one_notMem_closedUnitBrick_zero (r M : ℕ) : (1 : ℝ) ∉ closedUnitBrick r M 0 := fun h ↦
   not_lt_of_ge (by simpa [unitBrickRight_of_ne r M (Nat.two_pow_pos M).ne] using h.2.2)
     (dyadicTernaryNode_lt_one (Nat.two_pow_pos M))
+
 /-- **Countable locally finite open shrinking lemma** under `HasCoveringDimLT X m`. -/
 theorem LocallyFinite.exists_open_shrinking_of_hasCoveringDimLT {X : Type*} [TopologicalSpace X]
     {H : ℕ → Set X} (hLF : LocallyFinite H) (hH_open : ∀ r, IsOpen (H r))
@@ -357,6 +405,7 @@ theorem LocallyFinite.exists_open_shrinking_of_hasCoveringDimLT {X : Type*} [Top
       (fun r hr ↦ mem_iInter.mp hr (N₀ + 1)) ((hLF.point_finite x).subset
         fun r (hr : x ∈ (seq (N₀ + 1)).1 r) ↦ hsub (Nat.zero_le (N₀ + 1)) r hr)).trans
       ((hstep N₀ (seq N₀)).2.1 x hxB)
+
 private lemma dyadicTernaryNode_mul_pow {r R M₁ M : ℕ} (q : ℕ) (hM : M₁ ≤ M) (hr : r ≤ R) :
     (((q : ℝ) * 3 ^ (r + 1) + 1) * 2 ^ (M - M₁) * 3 ^ (R - r)) =
       dyadicTernaryNode r M₁ q * (2 : ℝ) ^ M * (3 : ℝ) ^ (R + 1) := by
@@ -364,6 +413,7 @@ private lemma dyadicTernaryNode_mul_pow {r R M₁ M : ℕ} (q : ℕ) (hM : M₁ 
     rw [← pow_add, Nat.add_sub_of_le hM], show (3 : ℝ) ^ (R + 1) =
     (3 : ℝ) ^ (r + 1) * (3 : ℝ) ^ (R - r) by rw [← pow_add]; congr 1; omega]
   field_simp [show ((2 : ℝ) ^ M₁) ≠ 0 by positivity, show ((3 : ℝ) ^ (r + 1)) ≠ 0 by positivity]
+
 /-- Arithmetic disjointness of dyadic-ternary division nodes across distinct $r_1 \neq r_2$. -/
 theorem dyadicTernaryNode_ne_of_ne {r₁ r₂ : ℕ} (hr : r₁ ≠ r₂) (M₁ q₁ M₂ q₂ : ℕ) :
     dyadicTernaryNode r₁ M₁ q₁ ≠ dyadicTernaryNode r₂ M₂ q₂ := by
@@ -381,6 +431,7 @@ theorem dyadicTernaryNode_ne_of_ne {r₁ r₂ : ℕ} (hr : r₁ ≠ r₂) (M₁ 
   rcases Nat.Prime.dvd_mul Nat.prime_three |>.mp hdvd3 with ⟨c, hc⟩ | h2dvd
   · rw [pow_succ, ← mul_assoc] at hc; have hmod := congrArg (· % 3) hc; omega
   · have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2dvd; omega
+
 /-- The closed unit bricks $(B_{r, M, q})_{q \le 2^M}$ cover $[0, 1]$. -/
 theorem biUnion_closedUnitBrick_eq_Icc (r M : ℕ) :
     (⋃ q ≤ 2 ^ M, closedUnitBrick r M q) = Icc 0 1 := by
@@ -393,6 +444,7 @@ theorem biUnion_closedUnitBrick_eq_Icc (r M : ℕ) :
   · have hspec := (Nat.find_spec hex).1; rw [hq] at hspec; have hkM := Nat.lt_of_succ_le hspec
     rw [unitBrickLeft_succ, ← unitBrickRight_of_ne r M hkM.ne]
     exact le_of_not_ge fun hle ↦ Nat.find_min hex (by rw [hq]; exact k.lt_succ_self) ⟨hkM.le, hle⟩
+
 /-- For $q \le 2^M$, $B_{r, M, q}$ lies in $\{t \in [0, 1] \mid |t - q / 2^M| < 2 / 2^M\}$. -/
 theorem closedUnitBrick_subset_abs_sub_lt {r M q : ℕ} (hq : q ≤ 2 ^ M) :
     closedUnitBrick r M q ⊆
@@ -412,6 +464,7 @@ theorem closedUnitBrick_subset_abs_sub_lt {r M q : ℕ} (hq : q ≤ 2 ^ M) :
       linarith [ht01.2]
     · have hr := (unitBrickRight_of_ne r M hqM ▸ htr).trans_lt (dyadicTernaryNode_bounds r M q).2
       rw [add_div, one_div] at hr; linarith
+
 private lemma closedUnitBrick_overlap {r M q₁ q₂ : ℕ} (hq₂ : q₂ ≤ 2 ^ M) (hlt : q₁ < q₂) {t : ℝ}
     (ht₁ : t ∈ closedUnitBrick r M q₁) (ht₂ : t ∈ closedUnitBrick r M q₂) :
     q₂ = q₁ + 1 ∧ t = dyadicTernaryNode r M q₁ := by
@@ -422,6 +475,7 @@ private lemma closedUnitBrick_overlap {r M q₁ q₂ : ℕ} (hq₂ : q₂ ≤ 2 
   have hle_q : q₂ - 1 ≤ q₁ := by
     by_contra! hgt; exact not_lt_of_ge (hl₂.trans hr₁) (dyadicTernaryNode_strictMono r M hgt)
   exact ⟨by omega, le_antisymm hr₁ (by simpa [show q₂ = q₁ + 1 by omega] using hl₂)⟩
+
 /-- At every $t \in \mathbb{R}$, at most two bricks $B_{r, M, q}$ ($q \le 2^M$) contain $t$. -/
 theorem ncard_closedUnitBrick_le_two (r M : ℕ) (t : ℝ) :
     {q : Fin (2 ^ M + 1) | t ∈ closedUnitBrick r M q.1}.ncard ≤ 2 := by
@@ -440,6 +494,7 @@ theorem ncard_closedUnitBrick_le_two (r M : ℕ) (t : ℝ) :
         (closedUnitBrick_overlap q.is_le hlt hq₀ (Finset.mem_filter.mp hqB).2).1)
     · exact Finset.mem_insert.mpr (Or.inl heq'.symm)
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne]; simp
+
 /-- Equality $|\{q \le 2^M \mid t \in B_{r, M, q}\}| = 2$ forces $t = \xi(r, M, p)$. -/
 theorem exists_eq_dyadicTernaryNode_of_ncard_closedUnitBrick_eq_two {r M : ℕ} {t : ℝ}
     (h : {q : Fin (2 ^ M + 1) | t ∈ closedUnitBrick r M q.1}.ncard = 2) :
@@ -569,6 +624,7 @@ private lemma hasCoveringDimLE_prod_unitInterval {X : Type*} [TopologicalSpace X
   obtain ⟨V, hVo, hCV, hVcl, -, hVcard⟩ := exists_open_swelling_of_isClosed hC_closed hUo hCU hCcard
   exact ⟨V, hVo, fun j ↦ subset_closure.trans (hVcl j), eq_univ_of_forall fun z ↦
     let ⟨j, hzj⟩ := mem_iUnion.mp (hCcov ▸ mem_univ z); mem_iUnion.mpr ⟨j, hCV j hzj⟩, hVcard⟩
+
 private noncomputable def iooHomeomorphReal {a b : ℝ} (hab : a < b) : Ioo a b ≃ₜ ℝ :=
   have hba : 0 < b - a := sub_pos.mpr hab
   ((orderIsoIooNegOneOne ℝ).toHomeomorph.trans ({
@@ -579,6 +635,7 @@ private noncomputable def iooHomeomorphReal {a b : ℝ} (hab : a < b) : Ioo a b 
     right_inv := fun y ↦ Subtype.ext (by field_simp [hba.ne']; ring)
     continuous_toFun := by fun_prop
     continuous_invFun := by fun_prop } : Ioo (-1 : ℝ) 1 ≃ₜ Ioo a b)).symm
+
 private lemma coveringDim_prod_le_succ_of_forall {X J : Type*} [TopologicalSpace X]
     [TopologicalSpace J] (h : ∀ {n : ℕ}, HasCoveringDimLE X n → HasCoveringDimLE (X × J) (n + 1)) :
     coveringDim (X × J) ≤ coveringDim X + 1 := by
@@ -600,6 +657,7 @@ theorem HasCoveringDimLE.prod_Icc_of_paracompact {n : ℕ} (hX : HasCoveringDimL
       (hX.mono (Nat.le_succ n))
   · have : IsEmpty (Icc a b) := ⟨fun t ↦ not_lt_of_ge (t.2.1.trans t.2.2) hgt⟩
     exact hasCoveringDimLT_of_isEmpty _ _
+
 /-- **Paracompact real-line product theorem** on paracompact $R_1$ spaces. -/
 theorem HasCoveringDimLE.prod_real_of_paracompact {n : ℕ} (hX : HasCoveringDimLE X n) :
     HasCoveringDimLE (X × ℝ) (n + 1) := by
@@ -617,6 +675,7 @@ theorem HasCoveringDimLE.prod_real_of_paracompact {n : ℕ} (hX : HasCoveringDim
     fun z ↦ (((Homeomorph.Set.prod univ _).trans
       ((Homeomorph.Set.univ X).prodCongr (Homeomorph.refl _))).hasCoveringDimLE (n + 1)).mpr
       (hX.prod_Icc_of_paracompact (z : ℝ) ((z : ℝ) + 1))
+
 /-- **Paracompact open-interval product theorem** on paracompact $R_1$ spaces. -/
 theorem HasCoveringDimLE.prod_Ioo_of_paracompact {n : ℕ} (hX : HasCoveringDimLE X n) (a b : ℝ) :
     HasCoveringDimLE (X × Ioo a b) (n + 1) := by
@@ -629,9 +688,11 @@ variable (X)
 /-- Closed-interval bound $\dim(X \times [a, b]) \le \dim X + 1$ on paracompact $R_1$ $X$. -/
 theorem coveringDim_prod_Icc_le (a b : ℝ) : coveringDim (X × Icc a b) ≤ coveringDim X + 1 :=
   coveringDim_prod_le_succ_of_forall fun hX ↦ hX.prod_Icc_of_paracompact a b
+
 /-- Real-line product bound $\dim(X \times \mathbb{R}) \le \dim X + 1$ on paracompact $R_1$ $X$. -/
 theorem coveringDim_prod_real_le : coveringDim (X × ℝ) ≤ coveringDim X + 1 :=
   coveringDim_prod_le_succ_of_forall fun hX ↦ hX.prod_real_of_paracompact
+
 /-- Open-interval product bound $\dim(X \times (a, b)) \le \dim X + 1$ on paracompact $R_1$ $X$. -/
 theorem coveringDim_prod_Ioo_le (a b : ℝ) : coveringDim (X × Ioo a b) ≤ coveringDim X + 1 :=
   coveringDim_prod_le_succ_of_forall fun hX ↦ hX.prod_Ioo_of_paracompact a b
@@ -702,26 +763,33 @@ theorem hasLargeInductiveDimensionLE_real_one : HasLargeInductiveDimensionLE ℝ
       by linarith [hx.2, hy.1, hpI.1, hqI.2]⟩
   exact largeInductiveDimension_le_iff.mp
     (largeInductiveDimension_le_zero_iff_zeroDimensionalSpace.mpr hzdim)
+
 /-- The real line satisfies `HasSmallInductiveDimensionLE ℝ 1`. -/
 theorem hasSmallInductiveDimensionLE_real_one : HasSmallInductiveDimensionLE ℝ 1 :=
   hasLargeInductiveDimensionLE_real_one.hasSmallInductiveDimensionLE
+
 /-- Exact Lebesgue covering dimension of $\mathbb{R}$: $\dim \mathbb{R} = 1$. -/
 @[simp, grind =] theorem coveringDim_real : coveringDim ℝ = 1 := by
   simpa using (Homeomorph.funUnique (Fin 1) ℝ).symm.coveringDim_congr.trans (coveringDim_pi_real 1)
+
 /-- Exact local covering dimension of $\mathbb{R}$: $\mathrm{locdim}\,\mathbb{R} = 1$. -/
 @[simp, grind =] theorem localCoveringDim_real : localCoveringDim ℝ = 1 :=
   (localCoveringDim_eq_coveringDim_of_paracompact ℝ).trans coveringDim_real
+
 /-- Exact small inductive dimension of $\mathbb{R}$: $\mathrm{ind}(\mathbb{R}) = 1$. -/
 @[simp, grind =] theorem smallInductiveDimension_real : smallInductiveDimension ℝ = 1 :=
   smallInductiveDimension_eq 1 hasSmallInductiveDimensionLE_real_one
     (zeroDimensionalSpace_def'.not.mp not_zeroDimensionalSpace_real)
+
 /-- Exact large inductive dimension of $\mathbb{R}$: $\mathrm{Ind}(\mathbb{R}) = 1$. -/
 @[simp, grind =] theorem largeInductiveDimension_real : largeInductiveDimension ℝ = 1 :=
   largeInductiveDimension_eq 1 hasLargeInductiveDimensionLE_real_one
     not_hasLargeInductiveDimensionLE_real_zero
+
 /-- For $a < b$ in $\mathbb{R}$, the open interval $(a, b)$ has covering dimension $1$. -/
 theorem coveringDim_Ioo_of_lt {a b : ℝ} (hab : a < b) : coveringDim (Ioo a b) = 1 :=
   (iooHomeomorphReal hab).coveringDim_congr.trans coveringDim_real
+
 /-- For $a < b$ in $\mathbb{R}$, the closed interval $[a, b]$ has covering dimension $1$. -/
 theorem coveringDim_Icc_of_lt {a b : ℝ} (hab : a < b) : coveringDim (Icc a b) = 1 :=
   le_antisymm (isClosed_Icc.coveringDim_le.trans_eq coveringDim_real) ((coveringDim_Ioo_of_lt

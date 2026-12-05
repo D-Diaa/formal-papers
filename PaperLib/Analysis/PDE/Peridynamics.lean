@@ -241,13 +241,18 @@ instance instIsSMulApplyReal : IsSMulApply ℝ (BoundedC1 E) where
     (c • u).toBoundedContinuousFunction = c • u.toBoundedContinuousFunction := rfl
 
 @[simp] theorem derivMap_zero : (0 : BoundedC1 E).derivMap = 0 := rfl
+
 @[simp] theorem derivMap_add (u v : BoundedC1 E) : (u + v).derivMap = u.derivMap + v.derivMap := rfl
+
 @[simp] theorem derivMap_neg (u : BoundedC1 E) : (-u).derivMap = -u.derivMap := rfl
+
 @[simp] theorem derivMap_sub (u v : BoundedC1 E) : (u - v).derivMap = u.derivMap - v.derivMap := rfl
+
 @[simp] theorem derivMap_smul (c : ℝ) (u : BoundedC1 E) :
     (c • u).derivMap = c • u.derivMap := rfl
 
 instance instAddCommGroup : AddCommGroup (BoundedC1 E) := fast_instance% FunLike.addCommGroup
+
 instance instModule : Module ℝ (BoundedC1 E) := fast_instance% FunLike.module
 
 /-- Linear embedding of `BoundedC1 E` into the product `(E →ᵇ ℝ) × (E →ᵇ (E →L[ℝ] ℝ))`. -/

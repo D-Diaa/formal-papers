@@ -128,18 +128,23 @@ private lemma norm_smul_quotient_le {B : Type*} [CStarAlgebra B] (I : TwoSidedId
 
 private lemma smul_zero_quotient {B : Type*} [CStarAlgebra B] (I : TwoSidedIdeal B)
     (c : ℂ) : c • (0 : B ⧸ I) = 0 := by rw [Algebra.smul_def, mul_zero]
+
 private lemma smul_smul_quotient {B : Type*} [CStarAlgebra B] (I : TwoSidedIdeal B)
     (c d : ℂ) (q : B ⧸ I) : c • d • q = (c * d) • q := by
   rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, map_mul, mul_assoc]
+
 private lemma smul_sub_quotient {B : Type*} [CStarAlgebra B] (I : TwoSidedIdeal B)
     (c : ℂ) (q₁ q₂ : B ⧸ I) : c • (q₁ - q₂) = c • q₁ - c • q₂ := by
   rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, mul_sub]
+
 private lemma sub_smul_quotient {B : Type*} [CStarAlgebra B] (I : TwoSidedIdeal B)
     (c d : ℂ) (q : B ⧸ I) : (c - d) • q = c • q - d • q := by
   rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, map_sub, sub_mul]
+
 private lemma neg_smul_quotient {B : Type*} [CStarAlgebra B] (I : TwoSidedIdeal B)
     (c : ℂ) (q : B ⧸ I) : (-c) • q = -(c • q) := by
   rw [Algebra.smul_def, Algebra.smul_def, map_neg, neg_mul]
+
 private lemma one_smul_quotient {B : Type*} [CStarAlgebra B] (I : TwoSidedIdeal B)
     (q : B ⧸ I) : (1 : ℂ) • q = q := by
   rw [Algebra.smul_def, map_one, one_mul]

@@ -61,9 +61,11 @@ variable {R S : Type*}
 /-- Direct `AddCommMonoid` instance on `NovikovModule R F` for nested quotient synthesis. -/
 instance instAddCommMonoid [Semiring R] {F : S → ℝ} : AddCommMonoid (NovikovModule R F) :=
   (NovikovModule R F).addCommMonoid
+
 /-- Direct `Module R` instance on `NovikovModule R F` for nested quotient synthesis. -/
 instance instModule [Semiring R] {F : S → ℝ} : Module R (NovikovModule R F) :=
   (NovikovModule R F).module
+
 /-- Direct `AddCommGroup` instance on `NovikovModule R F` for `homology` and `FilteredHomology`. -/
 instance instAddCommGroup [Ring R] {F : S → ℝ} : AddCommGroup (NovikovModule R F) :=
   (NovikovModule R F).addCommGroup

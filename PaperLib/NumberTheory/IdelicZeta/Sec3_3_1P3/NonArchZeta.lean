@@ -49,31 +49,40 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchi
 -/
 @[expose] def IsUnramifiedLocalChar (χ : PontryaginDual Kˣ) : Prop :=
   ∀ u ∈ unitFiltration K 0, χ u = 1
+
 /-- Definitional equivalence for `IsUnramifiedLocalChar`. -/
 theorem isUnramifiedLocalChar_iff {χ : PontryaginDual Kˣ} :
     IsUnramifiedLocalChar χ ↔ ∀ u ∈ unitFiltration K 0, χ u = 1 := Iff.rfl
+
 /-- The trivial character on $K^\times$ is unramified. -/
 theorem isUnramifiedLocalChar_one : IsUnramifiedLocalChar (1 : PontryaginDual Kˣ) := fun _ _ ↦ rfl
+
 /-- A character is unramified iff its inverse is unramified. -/
 @[simp] theorem isUnramifiedLocalChar_inv_iff {χ : PontryaginDual Kˣ} :
     IsUnramifiedLocalChar χ⁻¹ ↔ IsUnramifiedLocalChar χ := by
   simp only [isUnramifiedLocalChar_iff, PontryaginDual.inv_apply, inv_eq_one]
+
 /-- Every unramified character evaluates to $1$ at $-1 \in K^\times$. -/
 theorem IsUnramifiedLocalChar.apply_neg_one {χ : PontryaginDual Kˣ}
     (hχ : IsUnramifiedLocalChar χ) : χ (-1) = 1 :=
   hχ (-1) (by rw [← ker_normalizedValuation, MonoidHom.mem_ker, normalizedValuation_neg, map_one])
+
 /-- Value $\chi(\varpi) \in \mathbb{C}$ at a fixed uniformizer $\varpi$ of $K$. -/
 @[expose] noncomputable def unramifiedFrobVal (χ : PontryaginDual Kˣ) : ℂ :=
   ((χ (Classical.choose (exists_isUniformizer K))) : ℂ)
+
 /-- Defining formula for `unramifiedFrobVal`. -/
 theorem unramifiedFrobVal_def (χ : PontryaginDual Kˣ) :
     unramifiedFrobVal χ = ((χ (Classical.choose (exists_isUniformizer K))) : ℂ) := rfl
+
 /-- The Frobenius value `unramifiedFrobVal χ` has norm $1$. -/
 @[simp] theorem norm_unramifiedFrobVal (χ : PontryaginDual Kˣ) : ‖unramifiedFrobVal χ‖ = 1 :=
   Circle.norm_coe _
+
 /-- The Frobenius value `unramifiedFrobVal χ` is nonzero. -/
 theorem unramifiedFrobVal_ne_zero (χ : PontryaginDual Kˣ) : unramifiedFrobVal χ ≠ 0 :=
   Circle.coe_ne_zero _
+
 /-- For unramified $\chi$, `unramifiedFrobVal χ` equals $\chi(\pi)$ for any uniformizer $\pi$. -/
 theorem unramifiedFrobVal_eq_apply_uniformizer {χ : PontryaginDual Kˣ}
     (hχ : IsUnramifiedLocalChar χ) {π : Kˣ} (hπ : IsUniformizer K π) :
@@ -84,17 +93,21 @@ theorem unramifiedFrobVal_eq_apply_uniformizer {χ : PontryaginDual Kˣ}
       ((isUniformizer_def _).mp (Classical.choose_spec (exists_isUniformizer K)))
       ((isUniformizer_def _).mp hπ))
   exact congrArg (fun z : Circle ↦ (z : ℂ)) (mul_inv_eq_one.mp h1)
+
 /-- The Frobenius value of the trivial character is $1$. -/
 @[simp] theorem unramifiedFrobVal_one : unramifiedFrobVal (1 : PontryaginDual Kˣ) = 1 := by
   simp [unramifiedFrobVal]
+
 /-- The Frobenius value of $\chi^{-1}$ is the inverse of that of $\chi$. -/
 @[simp] theorem unramifiedFrobVal_inv (χ : PontryaginDual Kˣ) :
     unramifiedFrobVal χ⁻¹ = (unramifiedFrobVal χ)⁻¹ := by simp [unramifiedFrobVal]
+
 /-- Complex conjugation of `unramifiedFrobVal χ` gives `unramifiedFrobVal χ⁻¹`. -/
 theorem conj_unramifiedFrobVal (χ : PontryaginDual Kˣ) :
     starRingEnd ℂ (unramifiedFrobVal χ) = unramifiedFrobVal χ⁻¹ := by
   rw [unramifiedFrobVal_def, unramifiedFrobVal_def, PontryaginDual.inv_apply,
     Circle.coe_inv_eq_conj]
+
 /-- An unramified character satisfies $\chi(u) = \mathrm{unramifiedFrobVal}(\chi)^{v_K(u)}$. -/
 theorem apply_eq_unramifiedFrobVal_zpow {χ : PontryaginDual Kˣ}
     (hχ : IsUnramifiedLocalChar χ) (u : Kˣ) :
@@ -108,20 +121,24 @@ theorem apply_eq_unramifiedFrobVal_zpow {χ : PontryaginDual Kˣ}
       ((isUniformizer_def _).mp (Classical.choose_spec (exists_isUniformizer K))) u),
       mul_one, map_zpow]
   exact Circle.coe_zpow _ _
+
 /-- The non-archimedean local Euler factor $L_v(\chi, s)$. -/
 @[expose] noncomputable def nonArchEulerFactor (χ : PontryaginDual Kˣ) (s : ℂ) : ℂ := by
   classical
   exact if IsUnramifiedLocalChar χ then
     (1 - unramifiedFrobVal χ * (Nat.card 𝓀[K] : ℂ) ^ (-s))⁻¹ else 1
+
 /-- Value of `nonArchEulerFactor` for an unramified character. -/
 theorem nonArchEulerFactor_of_isUnramified {χ : PontryaginDual Kˣ}
     (hχ : IsUnramifiedLocalChar χ) (s : ℂ) :
     nonArchEulerFactor χ s = (1 - unramifiedFrobVal χ * (Nat.card 𝓀[K] : ℂ) ^ (-s))⁻¹ := by
   classical simp only [nonArchEulerFactor, hχ, ↓reduceIte]
+
 /-- Value of `nonArchEulerFactor` for a ramified character. -/
 theorem nonArchEulerFactor_of_not_isUnramified {χ : PontryaginDual Kˣ}
     (hχ : ¬ IsUnramifiedLocalChar χ) (s : ℂ) : nonArchEulerFactor χ s = 1 := by
   classical simp only [nonArchEulerFactor, hχ, ↓reduceIte]
+
 /-- For the trivial character, `nonArchEulerFactor` agrees with `localEulerFactor`. -/
 @[simp] theorem nonArchEulerFactor_one (s : ℂ) :
     nonArchEulerFactor (K := K) 1 s = localEulerFactor K s := by
@@ -129,34 +146,42 @@ theorem nonArchEulerFactor_of_not_isUnramified {χ : PontryaginDual Kˣ}
     one_mul, localEulerFactor_def]
 
 private lemma residueCard_pos_real : (0 : ℝ) < (Nat.card 𝓀[K] : ℝ) := Nat.cast_pos.mpr Nat.card_pos
+
 /-- The residue field cardinality of `K` is strictly greater than `1` as a real number. -/
 theorem one_lt_residueCard_real : (1 : ℝ) < (Nat.card 𝓀[K] : ℝ) := by
   exact_mod_cast (Finite.one_lt_card : 1 < Nat.card 𝓀[K])
+
 private lemma residueCard_ne_zero_complex : (Nat.card 𝓀[K] : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+
 private lemma natCast_cpow_eq_exp (n : ℤ) (s : ℂ) :
     ((Nat.card 𝓀[K] : ℂ) ^ (-s)) ^ n =
       Complex.exp ((-(n : ℂ) * Complex.log (Nat.card 𝓀[K] : ℂ)) * s) := by
   rw [Complex.cpow_def_of_ne_zero (residueCard_ne_zero_complex (K := K)), ← Complex.exp_int_mul]
   congr 1; ring
+
 /-- Power rule for `((Nat.card 𝓀[K] : ℂ) ^ z) ^ n`. -/
 theorem natCast_cpow_zpow (w : ℂ) (n : ℤ) :
     ((Nat.card 𝓀[K] : ℂ) ^ w) ^ n = (Nat.card 𝓀[K] : ℂ) ^ ((n : ℂ) * w) := by
   have hq0 := residueCard_ne_zero_complex (K := K)
   rw [Complex.cpow_def_of_ne_zero hq0, Complex.cpow_def_of_ne_zero hq0, ← Complex.exp_int_mul]
   congr 1; ring
+
 /-- Holomorphicity of `s ↦ (q ^ (-s)) ^ n`. -/
 theorem differentiable_q_neg_zpow (n : ℤ) :
     Differentiable ℂ (fun s : ℂ ↦ ((Nat.card 𝓀[K] : ℂ) ^ (-s)) ^ n) :=
   (funext (natCast_cpow_eq_exp (K := K) n)).symm ▸
     Complex.differentiable_exp.comp ((differentiable_const _).mul differentiable_id)
+
 private lemma norm_frob_mul_q_neg (χ : PontryaginDual Kˣ) (s : ℂ) :
     ‖unramifiedFrobVal χ * (Nat.card 𝓀[K] : ℂ) ^ (-s)‖ = (Nat.card 𝓀[K] : ℝ) ^ (-s.re) := by
   rw [norm_mul, norm_unramifiedFrobVal, one_mul,
     Complex.norm_natCast_cpow_of_pos Nat.card_pos, Complex.neg_re]
+
 private lemma analyticOnNhd_re_pos_of_diff {f : ℂ → ℂ} (hf : Differentiable ℂ f) :
     AnalyticOnNhd ℂ f {z : ℂ | 0 < z.re} :=
   (hf.differentiableOn.analyticOnNhd isOpen_univ).mono (subset_univ _)
+
 private lemma contDiffAt_of_diff {f : ℂ → ℂ} (hf : Differentiable ℂ f) (k : ℕ) (s : ℂ) :
     ContDiffAt ℂ k f s :=
   (hf.differentiableOn.analyticOnNhd isOpen_univ s (mem_univ s)).contDiffAt.of_le le_top
@@ -380,14 +405,17 @@ theorem exists_unitFiltration_le_ker (χ : PontryaginDual Kˣ) :
 theorem isOpen_valuationBall' (n : ℤ) : IsOpen (valuationBall K n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := K) (.ofAdd 1)
   exact valuationBall_eq_smul_integer hϖ n ▸ Valuation.isOpen_integer.smul₀ (ϖ ^ n : Kˣ).ne_zero
+
 /-- Every valuation ball `valuationBall K n` is compact in `K`. -/
 theorem isCompact_valuationBall' (n : ℤ) : IsCompact (valuationBall K n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := K) (.ofAdd 1)
   rw [valuationBall_eq_smul_integer hϖ n]
   exact (IsNonarchimedeanLocalField.isCompact_closedBall K 1).image (continuous_const_smul _)
+
 /-- Monotonicity of valuation balls `valuationBall K n` in the integer radius `n`. -/
 theorem valuationBall_antitone' : Antitone (valuationBall K) :=
   fun _ _ hmn _ hx ↦ hx.elim Or.inl fun h ↦ Or.inr ((WithZero.exp_le_exp.mpr hmn).trans h)
+
 /-- Membership of a unit in `valuationBall K n` via `normalizedValuation`. -/
 theorem coe_mem_valuationBall_iff (u : Kˣ) (n : ℤ) :
     (u : K) ∈ valuationBall K n ↔ n ≤ (normalizedValuation K u).toAdd := by
@@ -479,6 +507,7 @@ variable [MeasurableSpace Kˣ] [BorelSpace Kˣ]
 $Z_v(f, \chi, s) = \int_{K^\times} f(u)\,\chi(u)\,|u|_K^s\,d\mu_K^\times(u)$. -/
 @[expose] noncomputable def nonArchZetaIntegral (f : K → ℂ) (χ : PontryaginDual Kˣ) (s : ℂ) : ℂ :=
   ∫ u : Kˣ, f (u : K) * (χ u : ℂ) * ((normalizedAbsoluteValue K u : ℝ) : ℂ) ^ s ∂(localMulHaar K)
+
 /-- Defining formula for `nonArchZetaIntegral`. -/
 theorem nonArchZetaIntegral_def (f : K → ℂ) (χ : PontryaginDual Kˣ) (s : ℂ) :
     nonArchZetaIntegral f χ s =

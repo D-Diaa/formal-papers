@@ -1047,6 +1047,7 @@ private noncomputable def boolMix (a b : ℝ≥0) : Measure Bool :=
   (a : ℝ≥0∞) • Measure.dirac false + (b : ℝ≥0∞) • Measure.dirac true
 
 private noncomputable def uniformBool : Measure Bool := boolMix (1 / 2) (1 / 2)
+
 private lemma uniformBool_def : uniformBool = boolMix (1 / 2) (1 / 2) := rfl
 
 private lemma boolMix_isProb {a b : ℝ≥0} (hab : a + b = 1) : IsProbabilityMeasure (boolMix a b) :=

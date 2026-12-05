@@ -240,20 +240,28 @@ lemma mk_surjective (ω : Ultrafilter I) : Function.Surjective (mk (A := A) ω) 
 
 @[simp] lemma mk_zero (ω : Ultrafilter I) : mk ω (0 : CStarLpProduct A) = 0 :=
   map_zero (Ideal.Quotient.mk (vanishingIdeal ω A))
+
 @[simp] lemma mk_one (ω : Ultrafilter I) : mk ω (1 : CStarLpProduct A) = 1 :=
   map_one (Ideal.Quotient.mk (vanishingIdeal ω A))
+
 @[simp] lemma mk_add (ω : Ultrafilter I) (x y : CStarLpProduct A) :
     mk ω (x + y) = mk ω x + mk ω y := map_add (Ideal.Quotient.mk (vanishingIdeal ω A)) x y
+
 @[simp] lemma mk_neg (ω : Ultrafilter I) (x : CStarLpProduct A) : mk ω (-x) = -mk ω x :=
   map_neg (Ideal.Quotient.mk (vanishingIdeal ω A)) x
+
 @[simp] lemma mk_sub (ω : Ultrafilter I) (x y : CStarLpProduct A) :
     mk ω (x - y) = mk ω x - mk ω y := map_sub (Ideal.Quotient.mk (vanishingIdeal ω A)) x y
+
 @[simp] lemma mk_mul (ω : Ultrafilter I) (x y : CStarLpProduct A) :
     mk ω (x * y) = mk ω x * mk ω y := map_mul (Ideal.Quotient.mk (vanishingIdeal ω A)) x y
+
 @[simp] lemma mk_smul (ω : Ultrafilter I) (c : ℂ) (x : CStarLpProduct A) :
     mk ω (c • x) = c • mk ω x := Submodule.Quotient.mk_smul (vanishingIdeal ω A) c x
+
 @[simp] lemma mk_star (ω : Ultrafilter I) (x : CStarLpProduct A) :
     mk ω (star x) = star (mk ω x) := rfl
+
 @[simp] lemma mk_algebraMap (ω : Ultrafilter I) (c : ℂ) :
     mk ω (algebraMap ℂ (CStarLpProduct A) c) = algebraMap ℂ (CStarUltraproduct ω A) c := rfl
 

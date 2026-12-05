@@ -82,17 +82,26 @@ namespace MetricMeasureSpace
 
 /-- Coercion of a `MetricMeasureSpace` to its underlying carrier type. -/
 instance instCoeSort : CoeSort MetricMeasureSpace.{u} (Type u) := ⟨MetricMeasureSpace.carrier⟩
+
 instance instMetricSpace (X : MetricMeasureSpace.{u}) : MetricSpace X := X.metricSpace
+
 instance instCompleteSpace (X : MetricMeasureSpace.{u}) : CompleteSpace X := X.completeSpace
+
 instance instSeparableSpace (X : MetricMeasureSpace.{u}) :
     TopologicalSpace.SeparableSpace X := X.separableSpace
+
 instance instSecondCountableTopology (X : MetricMeasureSpace.{u}) :
     SecondCountableTopology X := UniformSpace.secondCountable_of_separable X
+
 instance instPolishSpace (X : MetricMeasureSpace.{u}) : PolishSpace X := inferInstance
+
 instance instMeasurableSpace (X : MetricMeasureSpace.{u}) : MeasurableSpace X := X.measurableSpace
+
 instance instBorelSpace (X : MetricMeasureSpace.{u}) : BorelSpace X := X.borelSpace
+
 instance instStandardBorelSpace (X : MetricMeasureSpace.{u}) : StandardBorelSpace X :=
   inferInstance
+
 instance instIsProbabilityMeasure (X : MetricMeasureSpace.{u}) :
     IsProbabilityMeasure X.measure := X.isProbabilityMeasure
 

@@ -35,6 +35,7 @@ namespace Dynamics
 open PaperLib.Dynamics PaperLib.Analysis.BoundedVariation
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 section PiecewiseSlopeAndACIP
@@ -68,13 +69,20 @@ namespace IsPiecewiseSlopeWith
 variable {T : ℝ → ℝ} {γ : ℝ} {N : ℕ} {b : Fin (N + 1) → ℝ}
 
 lemma numBranches_pos (hs : IsPiecewiseSlopeWith T γ b) : 0 < N := hs.1
+
 lemma breakpoint_zero (hs : IsPiecewiseSlopeWith T γ b) : b 0 = 0 := hs.2.1
+
 lemma breakpoint_last (hs : IsPiecewiseSlopeWith T γ b) : b (Fin.last N) = 1 := hs.2.2.1
+
 lemma strictMono_breakpoint (hs : IsPiecewiseSlopeWith T γ b) : StrictMono b := hs.2.2.2.1
+
 lemma one_lt_slope (hs : IsPiecewiseSlopeWith T γ b) : 1 < γ := hs.2.2.2.2.1
+
 lemma slope_pos (hs : IsPiecewiseSlopeWith T γ b) : 0 < γ := zero_lt_one.trans hs.one_lt_slope
+
 lemma mapsTo_Ico (hs : IsPiecewiseSlopeWith T γ b) : MapsTo T (Ico (0 : ℝ) 1) (Ico 0 1) :=
   hs.2.2.2.2.2.1
+
 lemma exists_affine_on_branchAtom (hs : IsPiecewiseSlopeWith T γ b) (i : Fin N) :
     ∃ c : ℝ, ∀ x ∈ branchAtom b i, T x = γ * x - c := hs.2.2.2.2.2.2 i
 

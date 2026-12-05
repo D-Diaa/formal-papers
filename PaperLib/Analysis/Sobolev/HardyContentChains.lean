@@ -528,6 +528,7 @@ private noncomputable def cigarAmbRad (d c C₀ ℓ : ℝ) (m : ℕ) : ℝ :=
   else 2 * cigarRad d c C₀ ℓ m
 
 private lemma cigarN₀_pos (c C₀ : ℝ) : 0 < cigarN₀ c C₀ := Nat.succ_pos _
+
 private lemma cigarStep_pos (c : ℝ) : 0 < cigarStep c := Nat.succ_pos _
 
 private lemma cigarTime_of_le {c C₀ ℓ : ℝ} {m : ℕ} (hm : m ≤ cigarN₀ c C₀) :

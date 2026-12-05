@@ -82,18 +82,31 @@ def toGraphLp (A : H →ₗ.[ℝ] H) (u : GraphSpace A) : WithLp 2 (H × H) :=
 theorem toGraphLp_injective (A : H →ₗ.[ℝ] H) : Function.Injective (toGraphLp A) := fun _ _ h ↦
   GraphSpace.ext <| Subtype.ext <| by
     simpa [toGraphLp] using congrArg (fun p : WithLp 2 (H × H) ↦ p.fst) h
+
 instance instZero : Zero (GraphSpace A) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (GraphSpace A) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 instance instNeg : Neg (GraphSpace A) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 instance instSub : Sub (GraphSpace A) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 instance instSMulNat : SMul ℕ (GraphSpace A) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance instSMulInt : SMul ℤ (GraphSpace A) := ⟨fun n u ↦ ⟨n • u.val⟩⟩
+
 instance instSMulReal : SMul ℝ (GraphSpace A) := ⟨fun c u ↦ ⟨c • u.val⟩⟩
+
 @[simp] theorem val_zero : (0 : GraphSpace A).val = 0 := rfl
+
 @[simp] theorem val_add (u v : GraphSpace A) : (u + v).val = u.val + v.val := rfl
+
 @[simp] theorem val_neg (u : GraphSpace A) : (-u).val = -u.val := rfl
+
 @[simp] theorem val_sub (u v : GraphSpace A) : (u - v).val = u.val - v.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (u : GraphSpace A) : (c • u).val = c • u.val := rfl
+
 instance instAddCommGroup : AddCommGroup (GraphSpace A) where
   add_assoc a b c := GraphSpace.ext (add_assoc a.val b.val c.val)
   zero_add a := GraphSpace.ext (zero_add a.val)
@@ -112,6 +125,7 @@ instance instAddCommGroup : AddCommGroup (GraphSpace A) where
   neg_add_cancel a := GraphSpace.ext (neg_add_cancel a.val)
   sub_eq_add_neg a b := GraphSpace.ext (sub_eq_add_neg a.val b.val)
   add_comm a b := GraphSpace.ext (add_comm a.val b.val)
+
 instance instModule : Module ℝ (GraphSpace A) where
   one_smul a := GraphSpace.ext (one_smul ℝ a.val)
   mul_smul r s a := GraphSpace.ext (mul_smul r s a.val)
@@ -119,29 +133,36 @@ instance instModule : Module ℝ (GraphSpace A) where
   smul_add r a b := GraphSpace.ext (smul_add r a.val b.val)
   add_smul r s a := GraphSpace.ext (add_smul r s a.val)
   zero_smul a := GraphSpace.ext (zero_smul ℝ a.val)
+
 /-- Linear map embedding `GraphSpace A` into `WithLp 2 (H × H)`. -/
 def toGraphLpLinear (A : H →ₗ.[ℝ] H) : GraphSpace A →ₗ[ℝ] WithLp 2 (H × H) where
   toFun := toGraphLp A
   map_add' u v := (WithLp.equiv 2 (H × H)).injective (Prod.ext rfl (A.map_add u.val v.val))
   map_smul' c u := (WithLp.equiv 2 (H × H)).injective (Prod.ext rfl (A.map_smul c u.val))
+
 instance instNormedAddCommGroup : NormedAddCommGroup (GraphSpace A) :=
   NormedAddCommGroup.induced (GraphSpace A) (WithLp 2 (H × H)) (toGraphLpLinear A)
     (toGraphLp_injective A)
+
 instance instInner : Inner ℝ (GraphSpace A) :=
   ⟨fun u v ↦ ⟪(u.val : H), (v.val : H)⟫_ℝ + ⟪A u.val, A v.val⟫_ℝ⟩
+
 /-- The graph norm satisfies `‖u‖² = ‖(u.val : H)‖² + ‖A u.val‖²`. -/
 theorem norm_sq_eq (u : GraphSpace A) : ‖u‖ ^ 2 = ‖(u.val : H)‖ ^ 2 + ‖A u.val‖ ^ 2 := by
   change ‖toGraphLp A u‖ ^ 2 = _
   simp [toGraphLp, WithLp.prod_norm_sq_eq_of_L2]
+
 /-- The graph inner product is `⟪(u.val : H), (v.val : H)⟫_ℝ + ⟪A u.val, A v.val⟫_ℝ`. -/
 @[simp]
 theorem inner_eq (u v : GraphSpace A) :
     ⟪u, v⟫_ℝ = ⟪(u.val : H), (v.val : H)⟫_ℝ + ⟪A u.val, A v.val⟫_ℝ :=
   rfl
+
 instance instNormedSpace : NormedSpace ℝ (GraphSpace A) where
   norm_smul_le c u := by
     change ‖toGraphLpLinear A (c • u)‖ ≤ ‖c‖ * ‖toGraphLpLinear A u‖
     rw [map_smul, norm_smul]
+
 instance instInnerProductSpace : InnerProductSpace ℝ (GraphSpace A) where
   norm_sq_eq_re_inner u := by rw [norm_sq_eq, inner_eq]; simp
   conj_inner_symm u v := by simp [inner_eq, real_inner_comm]
@@ -149,6 +170,7 @@ instance instInnerProductSpace : InnerProductSpace ℝ (GraphSpace A) where
     simp only [inner_eq, val_add, Submodule.coe_add, A.map_add, inner_add_left]; ring
   smul_left u v c := by
     simp only [inner_eq, val_smul, Submodule.coe_smul, A.map_smul, inner_smul_left]; ring
+
 /-- The map `toGraphLp A : GraphSpace A → WithLp 2 (H × H)` is an isometry. -/
 theorem isometry_toGraphLp (A : H →ₗ.[ℝ] H) : Isometry (toGraphLp A) :=
   AddMonoidHomClass.isometry_of_norm (toGraphLpLinear A) fun _ ↦ rfl
@@ -568,21 +590,26 @@ variable {T C m : ℝ} {A : ℝ → H →ₗ.[ℝ] H}
   {W : ℝ → ℝ → (H →L[ℝ] H)}
 /-- The stability constant satisfies `1 ≤ C`. -/
 theorem one_le_const (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W) : 1 ≤ C := hW.1
+
 /-- On the diagonal `s = t ∈ [0, T]`, `W t t = id`. -/
 theorem id_on_diag (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) T) : W t t = ContinuousLinearMap.id ℝ H := hW.2.1 t ht
+
 /-- Pointwise form of `id_on_diag`. -/
 theorem id_on_diag_apply (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) T) (x : H) : W t t x = x := by
   rw [hW.id_on_diag ht, ContinuousLinearMap.id_apply]
+
 /-- Evolution cocycle identity `W t s ∘ W s r = W t r` for `0 ≤ r ≤ s ≤ t ≤ T`. -/
 theorem comp_cocycle (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {t s r : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) (hst : s ≤ t) (ht : t ≤ T) :
     (W t s).comp (W s r) = W t r := hW.2.2.1 t s r hr hrs hst ht
+
 /-- Pointwise cocycle identity `W t s (W s r x) = W t r x`. -/
 theorem comp_cocycle_apply (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {t s r : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) (hst : s ≤ t) (ht : t ≤ T) (x : H) :
     W t s (W s r x) = W t r x := DFunLike.congr_fun (hW.comp_cocycle hr hrs hst ht) x
+
 /-- Exponential operator-norm bound `‖W t s‖ ≤ C exp(m (t - s))`. -/
 theorem norm_le (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {t s : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ T) :
@@ -598,9 +625,11 @@ theorem norm_le_exp_abs (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
         (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (le_abs_self m) (sub_nonneg.mpr hst))) hC
     _ ≤ C * Real.exp (|m| * T) := mul_le_mul_of_nonneg_left
         (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg m))) hC
+
 /-- Joint strong continuity of `(t, s) ↦ W t s x` on `evolutionSimplex T`. -/
 theorem strong_continuousOn (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W) (x : H) :
     ContinuousOn (fun p : ℝ × ℝ ↦ W p.1 p.2 x) (evolutionSimplex T) := hW.2.2.2.2.1 x
+
 /-- Joint convergence `W (f i) (g i) (v i) → W t s x` along any filter in `evolutionSimplex T`. -/
 theorem tendsto_apply_of_mem_simplex (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {ι : Type*} {l : Filter ι} {f g : ι → ℝ} {v : ι → H} {t s : ℝ} {x : H}
@@ -612,14 +641,17 @@ theorem tendsto_apply_of_mem_simplex (hW : IsKatoEvolutionFamily T A hA₀ hA hd
     (hmem.mono fun _ hi ↦ hW.norm_le_exp_abs hi.1 hi.2.1 hi.2.2)
     ((hW.strong_continuousOn x (t, s) hp).tendsto.comp
       (tendsto_nhdsWithin_iff.mpr ⟨hf.prodMk_nhds hg, hmem⟩)) hv
+
 /-- Selected `GraphSpace (A 0)`-valued restriction operator family `WZ` for `W`. -/
 def graphOp (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W) :
     ℝ → ℝ → (GraphSpace (A 0) →L[ℝ] GraphSpace (A 0)) := hW.2.2.2.2.2.choose
+
 /-- `graphOp` intertwines `graphInclL (A 0)` with `W`. -/
 theorem graphInclL_graphOp (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     {t s : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ T) (z : GraphSpace (A 0)) :
     graphInclL (A 0) (hW.graphOp t s z) = W t s (graphInclL (A 0) z) :=
   hW.2.2.2.2.2.choose_spec.1 t s hs hst ht z
+
 /-- Joint strong continuity of `graphOp` on `evolutionSimplex T`. -/
 theorem graphOp_continuousOn (hW : IsKatoEvolutionFamily T A hA₀ hA hdom C m W)
     (z : GraphSpace (A 0)) :

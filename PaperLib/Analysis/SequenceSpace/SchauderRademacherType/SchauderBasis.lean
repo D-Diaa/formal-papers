@@ -1135,11 +1135,17 @@ variable {β 𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup 
   congr
 
 instance : Zero (UnconditionalMonotoneRenorm b) := ⟨⟨0⟩⟩
+
 instance : Add (UnconditionalMonotoneRenorm b) := ⟨fun x y ↦ ⟨x.toVec + y.toVec⟩⟩
+
 instance : Neg (UnconditionalMonotoneRenorm b) := ⟨fun x ↦ ⟨-x.toVec⟩⟩
+
 instance : Sub (UnconditionalMonotoneRenorm b) := ⟨fun x y ↦ ⟨x.toVec - y.toVec⟩⟩
+
 instance : SMul ℕ (UnconditionalMonotoneRenorm b) := ⟨fun n x ↦ ⟨n • x.toVec⟩⟩
+
 instance : SMul ℤ (UnconditionalMonotoneRenorm b) := ⟨fun n x ↦ ⟨n • x.toVec⟩⟩
+
 instance : SMul 𝕜 (UnconditionalMonotoneRenorm b) := ⟨fun c x ↦ ⟨c • x.toVec⟩⟩
 
 instance : AddCommGroup (UnconditionalMonotoneRenorm b) :=

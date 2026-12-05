@@ -154,6 +154,7 @@ theorem commute_sitePauliOp_of_ne {n : ℕ} {i j : Fin n} (hij : i ≠ j) (a b c
   · exact comm_of_commutatorOp_eq_zero (commutatorOp_pauliYOp i j)
 
 private lemma zmod_two_val_zero : (0 : ZMod 2).val = 0 := rfl
+
 private lemma zmod_two_val_one : (1 : ZMod 2).val = 1 := rfl
 
 /-- Same-site symplectic commutation law for `sitePauliOp`. -/

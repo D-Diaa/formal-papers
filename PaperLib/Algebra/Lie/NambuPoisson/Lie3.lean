@@ -144,14 +144,19 @@ variable {L : Type*} [AddCommGroup L] [TernaryBracket L] [IsLie3Ring L]
 
 @[simp, grind =] theorem add_lie3 (a₁ a₂ b c : L) : ⁅a₁ + a₂, b, c⁆ = ⁅a₁, b, c⁆ + ⁅a₂, b, c⁆ :=
   IsLie3Ring.add_lie3 a₁ a₂ b c
+
 @[simp, grind =] theorem lie3_add_mid (a b₁ b₂ c : L) : ⁅a, b₁ + b₂, c⁆ = ⁅a, b₁, c⁆ + ⁅a, b₂, c⁆ :=
   IsLie3Ring.lie3_add_mid a b₁ b₂ c
+
 @[simp, grind =] theorem lie3_add (a b c₁ c₂ : L) : ⁅a, b, c₁ + c₂⁆ = ⁅a, b, c₁⁆ + ⁅a, b, c₂⁆ :=
   IsLie3Ring.lie3_add a b c₁ c₂
+
 @[simp, grind =] theorem lie3_self_left_mid (a c : L) : ⁅a, a, c⁆ = 0 :=
   IsLie3Ring.lie3_self_left_mid a c
+
 @[simp, grind =] theorem lie3_self_left_right (a b : L) : ⁅a, b, a⁆ = 0 :=
   IsLie3Ring.lie3_self_left_right a b
+
 @[simp, grind =] theorem lie3_self_mid_right (a b : L) : ⁅a, b, b⁆ = 0 :=
   IsLie3Ring.lie3_self_mid_right a b
 
@@ -162,27 +167,38 @@ theorem filippov_lie3 (a₁ a₂ a₃ b c : L) :
 
 @[simp, grind =] theorem zero_lie3 (b c : L) : ⁅(0 : L), b, c⁆ = 0 :=
   add_left_cancel (by rw [← add_lie3, zero_add, add_zero])
+
 @[simp, grind =] theorem lie3_zero_mid (a c : L) : ⁅a, (0 : L), c⁆ = 0 :=
   add_left_cancel (by rw [← lie3_add_mid, zero_add, add_zero])
+
 @[simp, grind =] theorem lie3_zero (a b : L) : ⁅a, b, (0 : L)⁆ = 0 :=
   add_left_cancel (by rw [← lie3_add, zero_add, add_zero])
+
 @[simp, grind =] theorem neg_lie3 (a b c : L) : ⁅-a, b, c⁆ = -⁅a, b, c⁆ :=
   eq_neg_of_add_eq_zero_left (by rw [← add_lie3, neg_add_cancel, zero_lie3])
+
 @[simp, grind =] theorem lie3_neg_mid (a b c : L) : ⁅a, -b, c⁆ = -⁅a, b, c⁆ :=
   eq_neg_of_add_eq_zero_left (by rw [← lie3_add_mid, neg_add_cancel, lie3_zero_mid])
+
 @[simp, grind =] theorem lie3_neg (a b c : L) : ⁅a, b, -c⁆ = -⁅a, b, c⁆ :=
   eq_neg_of_add_eq_zero_left (by rw [← lie3_add, neg_add_cancel, lie3_zero])
+
 @[simp, grind =] theorem sub_lie3 (a₁ a₂ b c : L) : ⁅a₁ - a₂, b, c⁆ = ⁅a₁, b, c⁆ - ⁅a₂, b, c⁆ := by
   rw [sub_eq_add_neg, add_lie3, neg_lie3, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem lie3_sub_mid (a b₁ b₂ c : L) :
     ⁅a, b₁ - b₂, c⁆ = ⁅a, b₁, c⁆ - ⁅a, b₂, c⁆ := by
   rw [sub_eq_add_neg, lie3_add_mid, lie3_neg_mid, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem lie3_sub (a b c₁ c₂ : L) : ⁅a, b, c₁ - c₂⁆ = ⁅a, b, c₁⁆ - ⁅a, b, c₂⁆ := by
   rw [sub_eq_add_neg, lie3_add, lie3_neg, ← sub_eq_add_neg]
+
 @[simp, grind =] theorem nsmul_lie3 (n : ℕ) (a b c : L) : ⁅n • a, b, c⁆ = n • ⁅a, b, c⁆ :=
   map_nsmul (AddMonoidHom.mk' (fun x ↦ ⁅x, b, c⁆) fun x y ↦ add_lie3 x y b c) n a
+
 @[simp, grind =] theorem lie3_nsmul_mid (n : ℕ) (a b c : L) : ⁅a, n • b, c⁆ = n • ⁅a, b, c⁆ :=
   map_nsmul (AddMonoidHom.mk' (fun x ↦ ⁅a, x, c⁆) fun x y ↦ lie3_add_mid a x y c) n b
+
 @[simp, grind =] theorem lie3_nsmul (n : ℕ) (a b c : L) : ⁅a, b, n • c⁆ = n • ⁅a, b, c⁆ :=
   map_nsmul (AddMonoidHom.mk' (fun x ↦ ⁅a, b, x⁆) fun x y ↦ lie3_add a b x y) n c
 
@@ -274,8 +290,10 @@ variable {R L : Type*} [CommSemiring R] [AddCommGroup L] [Module R L]
 
 @[simp, grind =] theorem smul_lie3 (r : R) (a b c : L) : ⁅r • a, b, c⁆ = r • ⁅a, b, c⁆ :=
   IsLie3Algebra.smul_lie3 r a b c
+
 @[simp, grind =] theorem lie3_smul_mid (r : R) (a b c : L) : ⁅a, r • b, c⁆ = r • ⁅a, b, c⁆ :=
   IsLie3Algebra.lie3_smul_mid r a b c
+
 @[simp, grind =] theorem lie3_smul (r : R) (a b c : L) : ⁅a, b, r • c⁆ = r • ⁅a, b, c⁆ :=
   IsLie3Algebra.lie3_smul r a b c
 
@@ -377,6 +395,7 @@ scoped instance instCoeToSubmodule :
 
 @[simp, grind =] theorem mem_toSubmodule (S : Lie3Subalgebra R L) {x : L} :
     x ∈ S.toSubmodule ↔ x ∈ S := Iff.rfl
+
 @[simp] theorem coe_toSubmodule (S : Lie3Subalgebra R L) : (S.toSubmodule : Set L) = S := rfl
 
 /-- `Lie3Subalgebra.toSubmodule` is injective. -/
@@ -410,6 +429,7 @@ instance instTop : Top (Lie3Subalgebra R L) where
 instance instInhabited : Inhabited (Lie3Subalgebra R L) := ⟨⊤⟩
 
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : Lie3Subalgebra R L) := trivial
+
 @[simp] theorem top_toSubmodule : (⊤ : Lie3Subalgebra R L).toSubmodule = ⊤ := rfl
 
 /-- Binary intersection (`⊓`) of `Lie3Subalgebra`s. -/
@@ -420,6 +440,7 @@ instance instMin : Min (Lie3Subalgebra R L) where
 
 @[simp, grind =] theorem mem_inf {S₁ S₂ : Lie3Subalgebra R L} {x : L} :
     x ∈ S₁ ⊓ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂ := Iff.rfl
+
 @[simp] theorem inf_toSubmodule (S₁ S₂ : Lie3Subalgebra R L) :
     (S₁ ⊓ S₂).toSubmodule = S₁.toSubmodule ⊓ S₂.toSubmodule := rfl
 
@@ -451,6 +472,7 @@ instance instBot [IsLie3Ring L] : Bot (Lie3Subalgebra R L) where
 
 @[simp, grind =] theorem mem_bot [IsLie3Ring L] {x : L} :
     x ∈ (⊥ : Lie3Subalgebra R L) ↔ x = 0 := Submodule.mem_bot R
+
 @[simp] theorem bot_toSubmodule [IsLie3Ring L] :
     (⊥ : Lie3Subalgebra R L).toSubmodule = ⊥ := rfl
 
@@ -541,6 +563,7 @@ scoped instance instCoeToSubmodule :
 
 @[simp, grind =] theorem mem_toSubmodule (I : Lie3Ideal R L) {x : L} :
     x ∈ I.toSubmodule ↔ x ∈ I := Iff.rfl
+
 @[simp] theorem coe_toSubmodule (I : Lie3Ideal R L) : (I.toSubmodule : Set L) = I := rfl
 
 /-- `Lie3Ideal.toSubmodule` is injective. -/
@@ -579,6 +602,7 @@ instance instCoeToLie3Subalgebra : Coe (Lie3Ideal R L) (Lie3Subalgebra R L) :=
 
 @[simp, grind =] theorem mem_toLie3Subalgebra (I : Lie3Ideal R L) {x : L} :
     x ∈ I.toLie3Subalgebra ↔ x ∈ I := Iff.rfl
+
 @[simp] theorem toLie3Subalgebra_toSubmodule (I : Lie3Ideal R L) :
     I.toLie3Subalgebra.toSubmodule = I.toSubmodule := rfl
 
@@ -597,6 +621,7 @@ instance instTop : Top (Lie3Ideal R L) where
 instance instInhabited : Inhabited (Lie3Ideal R L) := ⟨⊤⟩
 
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : Lie3Ideal R L) := trivial
+
 @[simp] theorem top_toSubmodule : (⊤ : Lie3Ideal R L).toSubmodule = ⊤ := rfl
 
 /-- Binary intersection (`⊓`) of `Lie3Ideal`s. -/
@@ -607,6 +632,7 @@ instance instMin : Min (Lie3Ideal R L) where
 
 @[simp, grind =] theorem mem_inf {I₁ I₂ : Lie3Ideal R L} {x : L} :
     x ∈ I₁ ⊓ I₂ ↔ x ∈ I₁ ∧ x ∈ I₂ := Iff.rfl
+
 @[simp] theorem inf_toSubmodule (I₁ I₂ : Lie3Ideal R L) :
     (I₁ ⊓ I₂).toSubmodule = I₁.toSubmodule ⊓ I₂.toSubmodule := rfl
 
@@ -621,6 +647,7 @@ instance instBot [IsLie3Ring L] : Bot (Lie3Ideal R L) where
 
 @[simp, grind =] theorem mem_bot [IsLie3Ring L] {x : L} :
     x ∈ (⊥ : Lie3Ideal R L) ↔ x = 0 := Submodule.mem_bot R
+
 @[simp] theorem bot_toSubmodule [IsLie3Ring L] :
     (⊥ : Lie3Ideal R L).toSubmodule = ⊥ := rfl
 
@@ -709,18 +736,24 @@ instance instLinearMapClass : LinearMapClass (Lie3Hom R L₁ L₂) R L₁ L₂ w
   map_smulₛₗ f r x := f.toLinearMap.map_smul r x
 
 @[simp] theorem toFun_eq_coe (f : Lie3Hom R L₁ L₂) : f.toFun = ⇑f := rfl
+
 @[simp, norm_cast] theorem coe_toLinearMap (f : Lie3Hom R L₁ L₂) : ⇑(f : L₁ →ₗ[R] L₂) = f := rfl
+
 @[simp] theorem mk_apply (f : L₁ →ₗ[R] L₂) (h) (x : L₁) : (⟨f, h⟩ : Lie3Hom R L₁ L₂) x = f x := rfl
+
 @[simp, grind =] theorem map_lie3 (f : Lie3Hom R L₁ L₂) (a b c : L₁) :
     f ⁅a, b, c⁆ = ⁅f a, f b, f c⁆ := f.map_lie3' a b c
+
 @[ext] theorem ext {f g : Lie3Hom R L₁ L₂} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
 
 /-- Identity homomorphism on `L₁`. -/
 @[expose] def id : Lie3Hom R L₁ L₁ := ⟨LinearMap.id, fun _ _ _ ↦ rfl⟩
 
 @[simp, norm_cast] theorem coe_id : ⇑(id : Lie3Hom R L₁ L₁) = _root_.id := rfl
+
 /-- Pointwise evaluation of `Lie3Hom.id`. -/
 theorem id_apply (x : L₁) : (id : Lie3Hom R L₁ L₁) x = x := rfl
+
 @[simp] theorem id_toLinearMap : (id : Lie3Hom R L₁ L₁).toLinearMap = LinearMap.id := rfl
 
 /-- Composition of `Lie3Hom`s. -/
@@ -729,10 +762,13 @@ theorem id_apply (x : L₁) : (id : Lie3Hom R L₁ L₁) x = x := rfl
 
 @[simp, norm_cast] theorem coe_comp (g : Lie3Hom R L₂ L₃) (f : Lie3Hom R L₁ L₂) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 /-- Pointwise evaluation of `Lie3Hom.comp`. -/
 theorem comp_apply (g : Lie3Hom R L₂ L₃) (f : Lie3Hom R L₁ L₂) (x : L₁) :
     g.comp f x = g (f x) := rfl
+
 @[simp] theorem comp_id (f : Lie3Hom R L₁ L₂) : f.comp id = f := rfl
+
 @[simp] theorem id_comp (f : Lie3Hom R L₁ L₂) : id.comp f = f := rfl
 
 /-- Associativity of composition of `Lie3Hom`s. -/
@@ -759,6 +795,7 @@ instance instInhabited [IsLie3Ring L₂] : Inhabited (Lie3Hom R L₁ L₂) := �
 
 @[simp, grind =] theorem mem_ker [IsLie3Ring L₂] (f : Lie3Hom R L₁ L₂) {x : L₁} :
     x ∈ f.ker ↔ f x = 0 := Iff.rfl
+
 @[simp] theorem ker_toSubmodule [IsLie3Ring L₂] (f : Lie3Hom R L₁ L₂) :
     f.ker.toSubmodule = LinearMap.ker f.toLinearMap := rfl
 
@@ -771,6 +808,7 @@ instance instInhabited [IsLie3Ring L₂] : Inhabited (Lie3Hom R L₁ L₂) := �
 
 @[simp, grind =] theorem mem_range (f : Lie3Hom R L₁ L₂) {y : L₂} :
     y ∈ f.range ↔ ∃ x : L₁, f x = y := Iff.rfl
+
 @[simp] theorem range_toSubmodule (f : Lie3Hom R L₁ L₂) :
     f.range.toSubmodule = LinearMap.range f.toLinearMap := rfl
 
@@ -843,14 +881,19 @@ instance instLinearEquivClass : LinearEquivClass (Lie3Equiv R L₁ L₂) R L₁ 
   map_smulₛₗ e r x := e.toLinearEquiv.map_smul r x
 
 @[simp] theorem toFun_eq_coe (e : Lie3Equiv R L₁ L₂) : e.toFun = ⇑e := rfl
+
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : Lie3Equiv R L₁ L₂) :
     ⇑(e : L₁ ≃ₗ[R] L₂) = e := rfl
+
 @[simp, norm_cast] theorem coe_toLie3Hom (e : Lie3Equiv R L₁ L₂) :
     ⇑(e : Lie3Hom R L₁ L₂) = e := rfl
+
 @[simp] theorem mk_apply (e : L₁ ≃ₗ[R] L₂) (h) (x : L₁) :
     (⟨e, h⟩ : Lie3Equiv R L₁ L₂) x = e x := rfl
+
 @[simp, grind =] theorem map_lie3 (e : Lie3Equiv R L₁ L₂) (a b c : L₁) :
     e ⁅a, b, c⁆ = ⁅e a, e b, e c⁆ := e.map_lie3' a b c
+
 @[ext] theorem ext {e₁ e₂ : Lie3Equiv R L₁ L₂} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
@@ -877,8 +920,10 @@ instance instInhabited : Inhabited (Lie3Equiv R L₁ L₁) := ⟨refl⟩
 
 @[simp] theorem symm_apply_apply (e : Lie3Equiv R L₁ L₂) (x : L₁) : e.symm (e x) = x :=
   e.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : Lie3Equiv R L₁ L₂) (y : L₂) : e (e.symm y) = y :=
   e.toLinearEquiv.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : Lie3Equiv R L₁ L₂) : e.symm.symm = e := rfl
 
 /-- Composition of `Lie3Equiv`s. -/
@@ -887,8 +932,10 @@ instance instInhabited : Inhabited (Lie3Equiv R L₁ L₁) := ⟨refl⟩
 
 @[simp] theorem trans_apply (e₁ : Lie3Equiv R L₁ L₂) (e₂ : Lie3Equiv R L₂ L₃) (x : L₁) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem self_trans_symm (e : Lie3Equiv R L₁ L₂) : e.trans e.symm = refl :=
   ext e.symm_apply_apply
+
 @[simp] theorem symm_trans_self (e : Lie3Equiv R L₁ L₂) : e.symm.trans e = refl :=
   ext e.apply_symm_apply
 
@@ -993,6 +1040,7 @@ theorem mk_surjective (I : Lie3Ideal R L) : Function.Surjective (mk I) :=
 
 @[simp] theorem linearEquiv_mk (I : Lie3Ideal R L) (x : L) :
     linearEquiv I (mk I x) = Submodule.Quotient.mk x := rfl
+
 @[simp] theorem linearEquiv_symm_mk (I : Lie3Ideal R L) (x : L) :
     (linearEquiv I).symm (Submodule.Quotient.mk x) = mk I x := rfl
 
@@ -1073,8 +1121,10 @@ instance Prod.instTernaryBracket {L₁ L₂ : Type*} [TernaryBracket L₁]
 
 @[simp, grind =] theorem Prod.fst_lie3 {L₁ L₂ : Type*} [TernaryBracket L₁] [TernaryBracket L₂]
     (a b c : L₁ × L₂) : ⁅a, b, c⁆.1 = ⁅a.1, b.1, c.1⁆ := rfl
+
 @[simp, grind =] theorem Prod.snd_lie3 {L₁ L₂ : Type*} [TernaryBracket L₁] [TernaryBracket L₂]
     (a b c : L₁ × L₂) : ⁅a, b, c⁆.2 = ⁅a.2, b.2, c.2⁆ := rfl
+
 @[simp, grind =] theorem Prod.mk_lie3 {L₁ L₂ : Type*} [TernaryBracket L₁] [TernaryBracket L₂]
     (a₁ b₁ c₁ : L₁) (a₂ b₂ c₂ : L₂) :
     ⁅(a₁, a₂), (b₁, b₂), (c₁, c₂)⁆ = (⁅a₁, b₁, c₁⁆, ⁅a₂, b₂, c₂⁆) := rfl

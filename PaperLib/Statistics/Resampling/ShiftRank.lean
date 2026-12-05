@@ -124,12 +124,15 @@ theorem shiftRankPValueAt_le_one (w : ℤ → ℝ) (N : ℕ) (t : ℤ) : shiftRa
 /-- The origin-centered shift-rank $p$-value is bounded below by $(2N + 1)^{-1}$. -/
 theorem inv_le_shiftRankPValue (w : ℤ → ℝ) (N : ℕ) : (2 * (N : ℝ) + 1)⁻¹ ≤ shiftRankPValue w N :=
   inv_le_shiftRankPValueAt w N 0
+
 /-- The origin-centered shift-rank $p$-value is strictly positive. -/
 theorem shiftRankPValue_pos (w : ℤ → ℝ) (N : ℕ) : 0 < shiftRankPValue w N :=
   shiftRankPValueAt_pos w N 0
+
 /-- The origin-centered shift-rank $p$-value is bounded above by $1$. -/
 theorem shiftRankPValue_le_one (w : ℤ → ℝ) (N : ℕ) : shiftRankPValue w N ≤ 1 :=
   shiftRankPValueAt_le_one w N 0
+
 /-- For a constant score sequence, `shiftRankPValue` equals $1$. -/
 @[simp] theorem shiftRankPValue_const (c : ℝ) (N : ℕ) : shiftRankPValue (fun _ ↦ c) N = 1 :=
   shiftRankPValueAt_const c N 0
@@ -139,10 +142,12 @@ theorem shiftRankPValue_le_one (w : ℤ → ℝ) (N : ℕ) : shiftRankPValue w N
     shiftRankGeCount (intCoordShift k w) N t = shiftRankGeCount w N (t + k) := by
   classical
   simp only [shiftRankGeCount_apply, intCoordShift_apply]; congr 2 with s; rw [add_right_comm]
+
 /-- Shift equivariance of `shiftRankPValueAt` along `intCoordShift k`. -/
 @[simp, grind =] theorem shiftRankPValueAt_intShift (k : ℤ) (w : ℤ → ℝ) (N : ℕ) (t : ℤ) :
     shiftRankPValueAt (intCoordShift k w) N t = shiftRankPValueAt w N (t + k) := by
   rw [shiftRankPValueAt_def, shiftRankPValueAt_def, shiftRankGeCount_intShift]
+
 /-- Evaluating `shiftRankPValue` on `intCoordShift k w` equals `shiftRankPValueAt w N k`. -/
 @[simp, grind =] theorem shiftRankPValue_intShift (k : ℤ) (w : ℤ → ℝ) (N : ℕ) :
     shiftRankPValue (intCoordShift k w) N = shiftRankPValueAt w N k := by

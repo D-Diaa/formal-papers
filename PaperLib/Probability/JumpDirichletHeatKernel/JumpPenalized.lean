@@ -3,11 +3,26 @@ module
 public import PaperLib.Probability.JumpDirichletHeatKernel.JumpOpenResolvent
 
 /-!
-# Penalized Resolvents and Comparison with Open-Domain Resolvents
+# Penalized Resolvents
 
-Constructs the Neumann-series penalized resolvent `penalizedResolvent` on a closed obstacle `F`,
-establishes uniqueness, the balayage difference identity, monotonicity in the penalty parameter `c`,
-and the comparison `penalized_limit ≤ openResolvent` via the variational Dirichlet form.
+Constructs the Neumann-series penalized resolvent `penalizedResolvent` on a measurable set `F`,
+and establishes its measurability, uniform bounds, linearity, monotonicity, fixed-point identity,
+uniqueness, difference identities, and antitone monotonicity in the penalty parameter `c`.
+
+## Main definitions
+
+- `ProbabilityTheory.penalizedTerm`: the `n`-th Neumann-series term.
+- `ProbabilityTheory.penalizedResolvent`: the penalized `λ`-resolvent on `F`.
+
+## Main results
+
+- `ProbabilityTheory.penalizedResolvent_fixed_point`: fixed-point identity for
+  `penalizedResolvent`.
+- `ProbabilityTheory.penalizedResolvent_unique`: uniqueness of bounded measurable solutions.
+- `ProbabilityTheory.pointwiseResolvent_sub_penalizedResolvent`: difference identity with the
+  full-space resolvent.
+- `ProbabilityTheory.penalizedResolvent_antitone_c`: antitone dependence on `c` for nonnegative
+  bounded measurable functions.
 -/
 
 @[expose] public section

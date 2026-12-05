@@ -90,6 +90,7 @@ theorem kuratowskiMeasure_le_two_mul_hausdorffNoncompactness {Q : Set X} (hQ : I
         exact ⟨isBounded_ball, diam_le_of_forall_dist_le (by positivity) fun y hy z hz ↦
           (dist_triangle_right y z s).trans (by linarith [mem_ball.mp hy, mem_ball.mp hz])⟩⟩
   exact (Dynamics.kuratowskiMeasure_le_of_isFiniteDiamCover hcov).trans_eq (by dsimp [ε]; ring)
+
 private lemma kuratowski_image_isometry {Y : Type*} [PseudoMetricSpace Y] {f : X → Y}
     (hf : Isometry f) {A : Set X} (hA : IsBounded A) :
     Dynamics.kuratowskiMeasure (f '' A) = Dynamics.kuratowskiMeasure A := by
@@ -109,6 +110,7 @@ private lemma kuratowski_image_isometry {Y : Type*} [PseudoMetricSpace Y] {f : X
 
 private noncomputable def botheDist {Q : Set X} {n : ℕ} (v : Fin (n + 1) → Q) (y : X) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun i ↦ dist y (v i).1
+
 private noncomputable def bothePrefix {Q : Set X} (hQ : IsBounded Q) (hne : Q.Nonempty) :
     ∀ n : ℕ, Fin (n + 1) → Q
   | 0 => fun _ ↦ ⟨hne.some, hne.some_mem⟩
@@ -118,6 +120,7 @@ private noncomputable def bothePrefix {Q : Set X} (hQ : IsBounded Q) (hne : Q.No
       (sub_lt_self (sSup (botheDist v '' Q)) (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 2)))
     Fin.snoc v ⟨((mem_image _ _ _).mp hex.choose_spec.1).choose,
       ((mem_image _ _ _).mp hex.choose_spec.1).choose_spec.1⟩
+
 private lemma bothePrefix_eq {Q : Set X} (hQ : IsBounded Q) (hne : Q.Nonempty) {k n : ℕ}
     (hkn : k ≤ n) : bothePrefix hQ hne n ⟨k, Nat.lt_succ_of_le hkn⟩ =
       bothePrefix hQ hne k ⟨k, Nat.lt_succ_self k⟩ := by
@@ -201,6 +204,7 @@ private lemma eval_isBounded {E : Type*} [PseudoMetricSpace E] {a b : ℝ} {Φ :
   (LipschitzWith.of_dist_le_mul (K := 1) fun _ _ ↦ by
     simpa only [NNReal.coe_one, one_mul] using ContinuousMap.dist_apply_le_dist t).isBounded_image
     hΦ
+
 private lemma mnc_eval_le_add {E : Type*} [PseudoMetricSpace E] {a b : ℝ} {Φ : Set C(Icc a b, E)}
     (hΦ : IsBounded Φ) {t₁ t₂ : Icc a b} {δ : ℝ} (hδ0 : 0 ≤ δ)
     (hd : ∀ f ∈ Φ, dist (f t₁) (f t₂) ≤ δ) :
@@ -214,6 +218,7 @@ private lemma mnc_eval_le_add {E : Type*} [PseudoMetricSpace E] {a b : ℝ} {Φ 
       ⟨S, hSf, isEpsNet_def.mpr ?_⟩
     rintro _ ⟨f, hfΦ, rfl⟩; obtain ⟨s, hsS, hfs⟩ := hSn (f t₂) (mem_image_of_mem _ hfΦ)
     exact ⟨s, hsS, (dist_triangle (f t₁) (f t₂) s).trans_lt (by linarith [hd f hfΦ])⟩
+
 private lemma continuous_sum_univ {X A ι : Type*} [TopologicalSpace X] [AddCommMonoid A]
     [TopologicalSpace A] [ContinuousAdd A] [Fintype ι] {f : ι → X → A}
     (hf : ∀ i, Continuous (f i)) : Continuous (fun x ↦ ∑ i, f i x) := by classical
@@ -301,6 +306,7 @@ theorem isGreatest_hausdorffNoncompactness_eval_Icc {E : Type*} [SeminormedAddCo
   obtain ⟨y, hy⟩ := (isCompact_range (continuous_hausdorffNoncompactness_eval_Icc
     hΦ_bdd hΦ_equi)).exists_isGreatest (range_nonempty _)
   rwa [hausdorffNoncompactness_continuousMap_Icc_eq_sSup hab hΦ_bdd hΦ_equi, iSup, hy.csSup_eq]
+
 private lemma mnc_finset_sum_image_le {α E ι : Type*} [SeminormedAddCommGroup E] (Φ : Set α)
     (s : Finset ι) {g : ι → α → E} (hbdd : ∀ i ∈ s, IsBounded (g i '' Φ)) :
     IsBounded ((fun f ↦ ∑ i ∈ s, g i f) '' Φ) ∧
@@ -321,6 +327,7 @@ private lemma mnc_finset_sum_image_le {α E ι : Type*} [SeminormedAddCommGroup 
     refine ⟨(h₁.add h₂).subset hsub, ?_⟩; rw [Finset.sum_insert hi]
     exact (hausdorffNoncompactness_mono hsub (h₁.add h₂)).trans
       ((hausdorffNoncompactness_add_le h₁ h₂).trans (add_le_add le_rfl hle))
+
 private lemma norm_integral_sub_riemannSum_le {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [CompleteSpace F] {a t : ℝ} (hat : a < t) {N : ℕ} (hN : 0 < N) {δ : ℝ}
     {g : ℝ → F} (hg : Continuous g)
@@ -432,6 +439,7 @@ private lemma bddAbove_inf'_dist {E : Type*} [SeminormedAddCommGroup E] (d : ℕ
   obtain ⟨k₀, hk₀⟩ := F.2; refine ⟨max M 0 + ‖d k₀‖, ?_⟩; rintro _ ⟨n, rfl⟩
   exact (Finset.inf'_le _ hk₀).trans ((dist_le_norm_add_norm _ _).trans
     (add_le_add ((hv n).trans (le_max_left M 0)) le_rfl))
+
 private lemma exists_denseSeq_le {E : Type*} [SeminormedAddCommGroup E]
     [TopologicalSpace.SeparableSpace E] {e : ℕ → {F : Finset ℕ // F.Nonempty}}
     (he : Function.Surjective e) {v : ℕ → E} (hv : IsBounded (range v)) {δ : ℝ} (hδ : 0 < δ) :
@@ -452,6 +460,7 @@ private lemma exists_denseSeq_le {E : Type*} [SeminormedAddCommGroup E]
     rw [congr_arg Subtype.val hj₀]; exact Finset.mem_image_of_mem idx (Finset.mem_univ s')
   exact (Finset.inf'_le _ hmem).trans
     ((dist_triangle (v n) s (d (idx s'))).trans (by linarith [hidx s']))
+
 private lemma mnc_range_eq_iInf_denseSeq {E : Type*} [SeminormedAddCommGroup E]
     [TopologicalSpace.SeparableSpace E] {e : ℕ → {F : Finset ℕ // F.Nonempty}}
     (he : Function.Surjective e) {v : ℕ → E} (hv : IsBounded (range v)) :
@@ -475,6 +484,7 @@ private lemma mnc_range_eq_iInf_denseSeq {E : Type*} [SeminormedAddCommGroup E]
     exact ⟨d k, Finset.mem_coe.mpr (Finset.mem_image_of_mem d hkF), hdist⟩
   · obtain ⟨j₀, hj₀⟩ := exists_denseSeq_le he hv hδ
     exact (ciInf_le hterm_bdd j₀).trans (ciSup_le hj₀)
+
 private lemma continuous_inf'_dist {E : Type*} [PseudoMetricSpace E] (d : ℕ → E) (F : Finset ℕ)
     (hF : F.Nonempty) : Continuous (fun x : E ↦ F.inf' hF fun k ↦ dist x (d k)) := by classical
   induction hF using Finset.Nonempty.cons_induction with
@@ -508,11 +518,13 @@ theorem integrableOn_hausdorffNoncompactness_range_of_separableSpace {E : Type*}
   rw [Real.norm_of_nonneg (hausdorffNoncompactness_nonneg _), Real.norm_of_nonneg hm0]
   exact (hausdorffNoncompactness_mono hsub isBounded_closedBall).trans
     (hausdorffNoncompactness_closedBall_le 0 hm0)
+
 private noncomputable def selIn {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E]
     (V : Submodule ℝ E) (d : ℕ → E) (r : ℝ) (x : E) : ∀ L : List ℕ, (∀ k ∈ L, d k ∈ V) → V
   | [], _ => 0
   | k :: ks, hL => if dist x (d k) ≤ r then ⟨d k, hL k List.mem_cons_self⟩
       else selIn V d r x ks fun j hj ↦ hL j (List.mem_cons_of_mem k hj)
+
 private lemma dist_selIn_le {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E]
     (V : Submodule ℝ E) (d : ℕ → E) (r : ℝ) (x : E) : ∀ (L : List ℕ) (hL : ∀ k ∈ L, d k ∈ V),
       (∃ k ∈ L, dist x (d k) ≤ r) → dist x (selIn V d r x L hL : E) ≤ r
@@ -522,6 +534,7 @@ private lemma dist_selIn_le {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E
     rcases hex with ⟨j, hj_mem, hj_le⟩; rcases List.mem_cons.mp hj_mem with rfl | hj_ks
     · exact (h hj_le).elim
     · exact dist_selIn_le V d r x ks _ ⟨j, hj_ks, hj_le⟩
+
 private lemma norm_selIn_le {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E]
     (V : Submodule ℝ E) (d : ℕ → E) (r : ℝ) (x : E) {C : ℝ} (hC0 : 0 ≤ C) :
     ∀ (L : List ℕ) (hL : ∀ k ∈ L, d k ∈ V), (∀ k ∈ L, ‖d k‖ ≤ C) → ‖selIn V d r x L hL‖ ≤ C
@@ -530,6 +543,7 @@ private lemma norm_selIn_le {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E
     simp only [selIn]; split_ifs
     · exact hC k List.mem_cons_self
     · exact norm_selIn_le V d r x hC0 ks _ fun j hj ↦ hC j (List.mem_cons_of_mem k hj)
+
 private lemma sm_selIn {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E] (V : Submodule ℝ E)
     (d : ℕ → E) {r : ℝ → ℝ} (hr : Measurable r) {g : ℝ → E} (hg : StronglyMeasurable g) :
     ∀ (L : List ℕ) (hL : ∀ k ∈ L, d k ∈ V), StronglyMeasurable (fun t ↦ selIn V d (r t) (g t) L hL)

@@ -555,6 +555,7 @@ theorem bivarRankinCohen_SL2R_slash (k₁ k₂ : ℤ) (r : ℕ) {F : ℍ × ℍ 
     bivarRankinCohen k₁ k₂ r (bivarSlash k₁ k₂ F (γ : GL (Fin 2) ℝ) (γ : GL (Fin 2) ℝ)) =
       bivarRankinCohen k₁ k₂ r F ∣[k₁ + k₂ + 2 * (r : ℤ)] (γ : GL (Fin 2) ℝ) := by
   rw [bivarRankinCohen_slash k₁ k₂ r hF (det_coe_SL2R γ).1, (det_coe_SL2R γ).2, one_zpow, one_smul]
+
 /-- `SL₂(ℤ)` slash equivariance of `bivarRankinCohen`. -/
 theorem bivarRankinCohen_SL_slash (k₁ k₂ : ℤ) (r : ℕ) {F : ℍ × ℍ → ℂ}
     (hF : IsSmoothOnBivarUpperHalfPlane F) (γ : SL(2, ℤ)) :
@@ -573,6 +574,7 @@ theorem realAnalyticRankinCohen_slash (k₁ k₂ : ℤ) (r : ℕ) {f₁ f₂ : �
     ← funext (bivarSlash_mul_bivar k₁ k₂ f₁ f₂ hg hg),
     bivarRankinCohen_slash k₁ k₂ r (hf₁.mul_bivar hf₂) hg,
     bivarRankinCohen_mul_bivar k₁ k₂ r hf₁ hf₂]
+
 /-- `SL₂(ℝ)` slash equivariance of `realAnalyticRankinCohen`. -/
 theorem realAnalyticRankinCohen_SL2R_slash (k₁ k₂ : ℤ) (r : ℕ) {f₁ f₂ : ℍ → ℂ}
     (hf₁ : IsSmoothOnUpperHalfPlane f₁) (hf₂ : IsSmoothOnUpperHalfPlane f₂) (γ : SL(2, ℝ)) :
@@ -581,6 +583,7 @@ theorem realAnalyticRankinCohen_SL2R_slash (k₁ k₂ : ℤ) (r : ℕ) {f₁ f�
       realAnalyticRankinCohen k₁ k₂ r f₁ f₂ ∣[k₁ + k₂ + 2 * (r : ℤ)] (γ : GL (Fin 2) ℝ) := by
   rw [realAnalyticRankinCohen_slash k₁ k₂ r hf₁ hf₂ (det_coe_SL2R γ).1, (det_coe_SL2R γ).2,
     one_zpow, one_smul]
+
 /-- `SL₂(ℤ)` slash equivariance of `realAnalyticRankinCohen`. -/
 theorem realAnalyticRankinCohen_SL_slash (k₁ k₂ : ℤ) (r : ℕ) {f₁ f₂ : ℍ → ℂ}
     (hf₁ : IsSmoothOnUpperHalfPlane f₁) (hf₂ : IsSmoothOnUpperHalfPlane f₂) (γ : SL(2, ℤ)) :
@@ -974,6 +977,7 @@ theorem maassLowering_realAnalyticRankinCohen_of_harmonic_left (k₁ k₂ : ℚ)
       (Ring.choose (k₁ + (r : ℚ) - 1) r : ℂ) •
         (maassLowering f₁ * iterNormMaassRaising (k₂ : ℂ) r f₂) :=
   (maassLowering_realAnalyticRankinCohen_both k₁ k₂ r hf₁ hL₁ hf₂).1
+
 /-- Harmonic-left, holomorphic-right Maass lowering formula for `realAnalyticRankinCohen` (second
 form). -/
 theorem maassLowering_realAnalyticRankinCohen_eq_iterNormMaassRaising_mul (k₁ k₂ : ℚ) (r : ℕ)

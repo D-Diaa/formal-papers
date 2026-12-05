@@ -48,20 +48,25 @@ variable {E : Type*} [Norm E]
 
 /-- Bernoulli function $B(x) = p(x) + \frac{1}{2} \|u(x)\|^2$ of a velocity–pressure pair. -/
 def bernoulliFunction (u : E → E) (p : E → ℝ) (x : E) : ℝ := p x + (1 / 2 : ℝ) * ‖u x‖ ^ 2
+
 theorem bernoulliFunction_def (u : E → E) (p : E → ℝ) (x : E) :
     bernoulliFunction u p x = p x + (1 / 2 : ℝ) * ‖u x‖ ^ 2 := rfl
+
 @[simp, grind =] theorem bernoulliFunction_apply (u : E → E) (p : E → ℝ) (x : E) :
     bernoulliFunction u p x = p x + (1 / 2 : ℝ) * ‖u x‖ ^ 2 := rfl
 
 /-- Generalized Beltrami property on $\Omega \subseteq E$: $B(x) = \Phi(p(x))$ on $\Omega$. -/
 def IsGeneralizedBeltramiOn (Ω : Set E) (u : E → E) (p : E → ℝ) : Prop :=
   ∃ Φ : ℝ → ℝ, ∀ x ∈ Ω, bernoulliFunction u p x = Φ (p x)
+
 theorem isGeneralizedBeltramiOn_def (Ω : Set E) (u : E → E) (p : E → ℝ) :
     IsGeneralizedBeltramiOn Ω u p =
       (∃ Φ : ℝ → ℝ, ∀ x ∈ Ω, bernoulliFunction u p x = Φ (p x)) := rfl
+
 @[grind =] theorem isGeneralizedBeltramiOn_iff {Ω : Set E} {u : E → E} {p : E → ℝ} :
     IsGeneralizedBeltramiOn Ω u p ↔
       ∃ Φ : ℝ → ℝ, ∀ x ∈ Ω, bernoulliFunction u p x = Φ (p x) := Iff.rfl
+
 /-- Domain monotonicity for `IsGeneralizedBeltramiOn`. -/
 theorem IsGeneralizedBeltramiOn.mono {Ω₁ Ω₂ : Set E} {u : E → E} {p : E → ℝ}
     (h : IsGeneralizedBeltramiOn Ω₂ u p) (hsub : Ω₁ ⊆ Ω₂) : IsGeneralizedBeltramiOn Ω₁ u p :=
@@ -69,8 +74,10 @@ theorem IsGeneralizedBeltramiOn.mono {Ω₁ Ω₂ : Set E} {u : E → E} {p : E 
 
 /-- Global generalized Beltrami property on $E$. -/
 def IsGeneralizedBeltrami (u : E → E) (p : E → ℝ) : Prop := IsGeneralizedBeltramiOn Set.univ u p
+
 theorem isGeneralizedBeltrami_def (u : E → E) (p : E → ℝ) :
     IsGeneralizedBeltrami u p = IsGeneralizedBeltramiOn Set.univ u p := rfl
+
 @[grind =] theorem isGeneralizedBeltrami_iff {u : E → E} {p : E → ℝ} :
     IsGeneralizedBeltrami u p ↔ ∃ Φ : ℝ → ℝ, ∀ x, bernoulliFunction u p x = Φ (p x) := by
   simp [IsGeneralizedBeltrami, IsGeneralizedBeltramiOn]
@@ -83,25 +90,32 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 def IsSteadyEulerFlowOn (Ω : Set E) (u : E → E) (p : E → ℝ) : Prop :=
   DifferentiableOn ℝ u Ω ∧ DifferentiableOn ℝ p Ω ∧ IsClassicalDivergenceFreeOn Ω u ∧
     ∀ x ∈ Ω, directionalConvection u u x = -∇ p x
+
 theorem isSteadyEulerFlowOn_def (Ω : Set E) (u : E → E) (p : E → ℝ) :
     IsSteadyEulerFlowOn Ω u p = (DifferentiableOn ℝ u Ω ∧ DifferentiableOn ℝ p Ω ∧
       IsClassicalDivergenceFreeOn Ω u ∧ ∀ x ∈ Ω, directionalConvection u u x = -∇ p x) := rfl
+
 @[grind =] theorem isSteadyEulerFlowOn_iff {Ω : Set E} {u : E → E} {p : E → ℝ} :
     IsSteadyEulerFlowOn Ω u p ↔ DifferentiableOn ℝ u Ω ∧ DifferentiableOn ℝ p Ω ∧
       IsClassicalDivergenceFreeOn Ω u ∧ ∀ x ∈ Ω, directionalConvection u u x = -∇ p x := Iff.rfl
+
 /-- Velocity differentiability on $\Omega$ from `IsSteadyEulerFlowOn`. -/
 theorem IsSteadyEulerFlowOn.differentiableOn_vel {Ω : Set E} {u : E → E} {p : E → ℝ}
     (h : IsSteadyEulerFlowOn Ω u p) : DifferentiableOn ℝ u Ω := h.1
+
 /-- Pressure differentiability on $\Omega$ from `IsSteadyEulerFlowOn`. -/
 theorem IsSteadyEulerFlowOn.differentiableOn_pressure {Ω : Set E} {u : E → E} {p : E → ℝ}
     (h : IsSteadyEulerFlowOn Ω u p) : DifferentiableOn ℝ p Ω := h.2.1
+
 /-- Classical divergence-freeness on $\Omega$ from `IsSteadyEulerFlowOn`. -/
 theorem IsSteadyEulerFlowOn.isClassicalDivergenceFreeOn {Ω : Set E} {u : E → E} {p : E → ℝ}
     (h : IsSteadyEulerFlowOn Ω u p) : IsClassicalDivergenceFreeOn Ω u := h.2.2.1
+
 /-- Pointwise steady Euler momentum balance $(u \cdot \nabla) u(x) = -\nabla p(x)$ on $\Omega$. -/
 theorem IsSteadyEulerFlowOn.momentum {Ω : Set E} {u : E → E} {p : E → ℝ}
     (h : IsSteadyEulerFlowOn Ω u p) {x : E} (hx : x ∈ Ω) :
     directionalConvection u u x = -∇ p x := h.2.2.2 x hx
+
 /-- Domain monotonicity for `IsSteadyEulerFlowOn`. -/
 theorem IsSteadyEulerFlowOn.mono {Ω₁ Ω₂ : Set E} {u : E → E} {p : E → ℝ}
     (h : IsSteadyEulerFlowOn Ω₂ u p) (hsub : Ω₁ ⊆ Ω₂) : IsSteadyEulerFlowOn Ω₁ u p :=
@@ -128,8 +142,10 @@ theorem IsSteadyEulerFlowOn.congr_of_eqOn {Ω : Set E} {u u' : E → E} {p p' : 
 
 /-- Global classical steady incompressible Euler flow on $E$. -/
 def IsSteadyEulerFlow (u : E → E) (p : E → ℝ) : Prop := IsSteadyEulerFlowOn Set.univ u p
+
 theorem isSteadyEulerFlow_def (u : E → E) (p : E → ℝ) :
     IsSteadyEulerFlow u p = IsSteadyEulerFlowOn Set.univ u p := rfl
+
 @[grind =] theorem isSteadyEulerFlow_iff {u : E → E} {p : E → ℝ} :
     IsSteadyEulerFlow u p ↔ Differentiable ℝ u ∧ Differentiable ℝ p ∧
       (∀ x, pointwiseDiv u x = 0) ∧ ∀ x, directionalConvection u u x = -∇ p x := by
@@ -143,10 +159,12 @@ velocity $u$ and pressure $p$ belong to $C_c^\infty(E)$ and satisfy the steady E
 def IsSmoothCompactSupportSteadyEulerFlow (u : E → E) (p : E → ℝ) : Prop :=
   ContDiff ℝ ∞ u ∧ ContDiff ℝ ∞ p ∧ HasCompactSupport u ∧ HasCompactSupport p ∧
     IsSteadyEulerFlow u p
+
 theorem isSmoothCompactSupportSteadyEulerFlow_def (u : E → E) (p : E → ℝ) :
     IsSmoothCompactSupportSteadyEulerFlow u p =
       (ContDiff ℝ ∞ u ∧ ContDiff ℝ ∞ p ∧ HasCompactSupport u ∧ HasCompactSupport p ∧
         IsSteadyEulerFlow u p) := rfl
+
 @[grind =] theorem isSmoothCompactSupportSteadyEulerFlow_iff {u : E → E} {p : E → ℝ} :
     IsSmoothCompactSupportSteadyEulerFlow u p ↔
       ContDiff ℝ ∞ u ∧ ContDiff ℝ ∞ p ∧ HasCompactSupport u ∧ HasCompactSupport p ∧
@@ -154,10 +172,13 @@ theorem isSmoothCompactSupportSteadyEulerFlow_def (u : E → E) (p : E → ℝ) 
 
 /-- Pressure orthogonality (isobaric streamline tangency): $\langle u, \nabla p \rangle = 0$. -/
 def IsPressureOrthogonalOn (Ω : Set E) (u : E → E) (p : E → ℝ) : Prop := ∀ x ∈ Ω, ⟪u x, ∇ p x⟫_ℝ = 0
+
 theorem isPressureOrthogonalOn_def (Ω : Set E) (u : E → E) (p : E → ℝ) :
     IsPressureOrthogonalOn Ω u p = (∀ x ∈ Ω, ⟪u x, ∇ p x⟫_ℝ = 0) := rfl
+
 @[grind =] theorem isPressureOrthogonalOn_iff {Ω : Set E} {u : E → E} {p : E → ℝ} :
     IsPressureOrthogonalOn Ω u p ↔ ∀ x ∈ Ω, ⟪u x, ∇ p x⟫_ℝ = 0 := Iff.rfl
+
 /-- Domain monotonicity for `IsPressureOrthogonalOn`. -/
 theorem IsPressureOrthogonalOn.mono {Ω₁ Ω₂ : Set E} {u : E → E} {p : E → ℝ}
     (h : IsPressureOrthogonalOn Ω₂ u p) (hsub : Ω₁ ⊆ Ω₂) : IsPressureOrthogonalOn Ω₁ u p :=
@@ -229,22 +250,28 @@ variable {E : Type*}
 
 /-- Pressure-modulated velocity field $\tilde{u}(x) = w(p(x))\, u(x)$. -/
 def modulatedVelocity [SMul ℝ E] (w : ℝ → ℝ) (p : E → ℝ) (u : E → E) (x : E) : E := w (p x) • u x
+
 theorem modulatedVelocity_def [SMul ℝ E] (w : ℝ → ℝ) (p : E → ℝ) (u : E → E) (x : E) :
     modulatedVelocity w p u x = w (p x) • u x := rfl
+
 @[simp, grind =] theorem modulatedVelocity_apply [SMul ℝ E] (w : ℝ → ℝ) (p : E → ℝ)
     (u : E → E) (x : E) : modulatedVelocity w p u x = w (p x) • u x := rfl
 
 /-- Pressure-modulated pressure field $\tilde{p}(x) = P(p(x))$. -/
 def modulatedPressure (P : ℝ → ℝ) (p : E → ℝ) (x : E) : ℝ := P (p x)
+
 theorem modulatedPressure_def (P : ℝ → ℝ) (p : E → ℝ) (x : E) :
     modulatedPressure P p x = P (p x) := rfl
+
 @[simp, grind =] theorem modulatedPressure_apply (P : ℝ → ℝ) (p : E → ℝ) (x : E) :
     modulatedPressure P p x = P (p x) := rfl
 
 /-- Canonical modulated pressure primitive $P_{w, b}(t) = -\int_t^b w(s)^2\,ds$. -/
 def pressurePrimitive (w : ℝ → ℝ) (b : ℝ) (t : ℝ) : ℝ := -∫ s in t..b, (w s) ^ 2
+
 theorem pressurePrimitive_def (w : ℝ → ℝ) (b : ℝ) (t : ℝ) :
     pressurePrimitive w b t = -∫ s in t..b, (w s) ^ 2 := rfl
+
 @[simp, grind =] theorem pressurePrimitive_apply (w : ℝ → ℝ) (b : ℝ) (t : ℝ) :
     pressurePrimitive w b t = -∫ s in t..b, (w s) ^ 2 := rfl
 
@@ -668,8 +695,10 @@ end ArnoldTangency3D
 section VirialIdentity3D
 /-- 3D virial flux vector field $F(x) = \langle x, u(x) \rangle\, u(x) + p(x)\, x$ on `Vec3`. -/
 def virialField (u : Vec3 → Vec3) (p : Vec3 → ℝ) (x : Vec3) : Vec3 := ⟪x, u x⟫_ℝ • u x + p x • x
+
 theorem virialField_def (u : Vec3 → Vec3) (p : Vec3 → ℝ) (x : Vec3) :
     virialField u p x = ⟪x, u x⟫_ℝ • u x + p x • x := rfl
+
 @[simp, grind =] theorem virialField_apply (u : Vec3 → Vec3) (p : Vec3 → ℝ) (x : Vec3) :
     virialField u p x = ⟪x, u x⟫_ℝ • u x + p x • x := rfl
 
@@ -761,22 +790,29 @@ end VirialIdentity3D
 section SublevelVolumeRigidity
 /-- Sublevel-set Lebesgue volume $V_\Omega(c) = \mathrm{vol}(\{x \in \Omega \mid p(x) \le c\})$. -/
 def sublevelVolumeOn (Ω : Set Vec3) (p : Vec3 → ℝ) (c : ℝ) : ℝ := volume.real {x ∈ Ω | p x ≤ c}
+
 theorem sublevelVolumeOn_def (Ω : Set Vec3) (p : Vec3 → ℝ) (c : ℝ) :
     sublevelVolumeOn Ω p c = volume.real {x ∈ Ω | p x ≤ c} := rfl
+
 /-- Global sublevel-set volume $V(c) = \mathrm{vol}(\{x \in \mathbb{R}^3 \mid p(x) \le c\})$. -/
 def sublevelVolume (p : Vec3 → ℝ) (c : ℝ) : ℝ := volume.real {x : Vec3 | p x ≤ c}
+
 theorem sublevelVolume_def (p : Vec3 → ℝ) (c : ℝ) :
     sublevelVolume p c = volume.real {x : Vec3 | p x ≤ c} := rfl
+
 @[simp, grind =] theorem sublevelVolumeOn_univ (p : Vec3 → ℝ) (c : ℝ) :
     sublevelVolumeOn Set.univ p c = sublevelVolume p c := by simp [sublevelVolumeOn, sublevelVolume]
+
 /-- Nonnegativity of `sublevelVolumeOn`. -/
 theorem sublevelVolumeOn_nonneg (Ω : Set Vec3) (p : Vec3 → ℝ) (c : ℝ) :
     0 ≤ sublevelVolumeOn Ω p c := ENNReal.toReal_nonneg
+
 /-- Monotonicity of `sublevelVolumeOn` when $\Omega$ has finite volume. -/
 theorem sublevelVolumeOn_mono {Ω : Set Vec3} (hΩ : volume Ω < ⊤) (p : Vec3 → ℝ) :
     Monotone (sublevelVolumeOn Ω p) := fun _ _ hc ↦
   measureReal_mono (fun _ hx ↦ ⟨hx.1, hx.2.trans hc⟩)
     (ne_of_lt ((measure_mono (sep_subset Ω _)).trans_lt hΩ))
+
 /-- Upper bound `sublevelVolumeOn Ω p c ≤ volume.real Ω` when `volume Ω < ⊤`. -/
 theorem sublevelVolumeOn_le {Ω : Set Vec3} (hΩ : volume Ω < ⊤) (p : Vec3 → ℝ) (c : ℝ) :
     sublevelVolumeOn Ω p c ≤ volume.real Ω := measureReal_mono (sep_subset Ω _) (ne_of_lt hΩ)

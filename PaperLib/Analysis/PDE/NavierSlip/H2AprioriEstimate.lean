@@ -47,7 +47,9 @@ open TauCeti TauCeti.PDE TauCeti.PDE.ChannelStokes
 open scoped ContDiff ENNReal InnerProductSpace Gradient Topology
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e₀ : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 private abbrev PoincHyp (L μ : ℝ) (Ξ : ℝ × ℝ) {M : ℕ} (φ : Fin M → E2 → E2) (C_proj : ℝ) :

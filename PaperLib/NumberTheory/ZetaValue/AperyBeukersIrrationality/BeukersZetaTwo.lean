@@ -70,49 +70,64 @@ open scoped Interval Topology
 namespace PaperLib.NumberTheory.SelbergStieltjesApery
 
 private abbrev I01 : Set ℝ := Set.Ioo (0 : ℝ) 1
+
 private abbrev unitSq : Set (ℝ × ℝ) := I01 ×ˢ I01
+
 private noncomputable abbrev Pn (n : ℕ) (t : ℝ) : ℝ := aeval t (shiftedLegendre n)
+
 private lemma meas_unitSq : MeasurableSet unitSq := measurableSet_Ioo.prod measurableSet_Ioo
+
 private noncomputable def beukers2 (n : ℕ) (p : ℝ × ℝ) : ℝ :=
   p.1 ^ n * (1 - p.1) ^ n * p.2 ^ n * (1 - p.2) ^ n / (1 - p.1 * p.2) ^ (n + 1)
 
 private lemma mul_mem_I01 {x y : ℝ} (hx : x ∈ I01) (hy : y ∈ I01) : x * y ∈ I01 :=
   ⟨mul_pos hx.1 hy.1, by nlinarith [hx.1, hx.2, hy.1, hy.2]⟩
+
 private lemma one_sub_pow_le {t : ℝ} (ht : t ∈ I01) (n : ℕ) : (1 - t) ^ n ≤ 1 :=
   pow_le_one₀ (sub_pos.mpr ht.2).le (by linarith [ht.1])
+
 private lemma one_sub_mul_le_sq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     (1 - x) * (1 - y) ≤ (1 - Real.sqrt (x * y)) ^ 2 := by
   nlinarith [sq_nonneg (Real.sqrt x - Real.sqrt y), Real.sq_sqrt (mul_nonneg hx hy),
     Real.sq_sqrt hx, Real.sq_sqrt hy, (Real.sqrt_mul hx y).symm]
+
 private lemma setIntegral_I01_eq (f : ℝ → ℝ) : ∫ x in I01, f x = ∫ x in (0 : ℝ)..1, f x := by
   rw [intervalIntegral.integral_of_le zero_le_one, MeasureTheory.integral_Ioc_eq_integral_Ioo]
+
 private lemma integral_I01_mul_eq (c : ℝ) (g : ℝ → ℝ) {f : ℝ → ℝ}
     (h : ∀ t ∈ I01, f t = c * g t) : ∫ t in I01, f t = c * ∫ t in I01, g t := by
   rw [← MeasureTheory.integral_const_mul]; exact setIntegral_congr_fun measurableSet_Ioo h
+
 private lemma setIntegral_I01_swap (f : ℝ × ℝ → ℝ) (hf : IntegrableOn f unitSq) :
     (∫ x in I01, ∫ y in I01, f (x, y)) = ∫ y in I01, ∫ x in I01, f (x, y) := by
   rw [Measure.volume_eq_prod] at hf
   exact (setIntegral_prod f hf).symm.trans
     ((setIntegral_prod_swap _ _ f).symm.trans (setIntegral_prod (f ∘ Prod.swap) hf.swap))
+
 private lemma int_unitSq_le {g f : ℝ × ℝ → ℝ} (hg : IntegrableOn g unitSq)
     (hc : ContinuousOn f unitSq) (h : ∀ p ∈ unitSq, |f p| ≤ g p) : IntegrableOn f unitSq :=
   hg.mono' (hc.aestronglyMeasurable meas_unitSq) <| by
     filter_upwards [ae_restrict_mem meas_unitSq] with p hp; rw [Real.norm_eq_abs]; exact h p hp
+
 private lemma int_I01_pow (m : ℕ) : IntegrableOn (fun x : ℝ ↦ x ^ m) I01 :=
   (continuous_pow m).continuousOn.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
+
 private lemma integral_I01_pow (m : ℕ) : ∫ x in I01, x ^ m = 1 / ((m : ℝ) + 1) := by
   rw [setIntegral_I01_eq, integral_pow, one_pow, zero_pow (Nat.succ_ne_zero m), sub_zero]
+
 private lemma int_I01_one_sub_rpow : IntegrableOn (fun x : ℝ ↦ (1 - x) ^ (-(1 / 2 : ℝ))) I01 :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp <|
     ((by simpa only [sub_self, sub_zero] using
       (intervalIntegral.intervalIntegrable_rpow' (a := 1 - 1) (b := 1 - 0)
         (by norm_num : (-1 : ℝ) < -(1 / 2))).comp_sub_left 1 :
       IntervalIntegrable (fun x : ℝ ↦ (1 - x) ^ (-(1 / 2 : ℝ))) volume 1 0).symm)
+
 private lemma exists_bound_Pn (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ I01, |Pn n t| ≤ C := by
   obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn (f := Pn n)
     (Polynomial.continuous_aeval (shiftedLegendre n)).continuousOn
   exact ⟨max C₀ 0, le_max_right _ _, fun t ht ↦
     (Real.norm_eq_abs _ ▸ hC₀ t ⟨ht.1.le, ht.2.le⟩).trans (le_max_left _ _)⟩
+
 private lemma inv_mul_pow_eq_div_lcm {n x y k : ℕ} (hx1 : 1 ≤ x) (hxn : x ≤ n)
     (hy1 : 1 ≤ y) (hyn : y ≤ n) :
     ∃ u : ℤ, 1 / ((x : ℝ) * (y : ℝ) ^ k) = (u : ℝ) / ((Nat.lcmUpto n : ℝ) ^ (k + 1)) := by
@@ -125,6 +140,7 @@ private lemma inv_mul_pow_eq_div_lcm {n x y k : ℕ} (hx1 : 1 ≤ x) (hxn : x �
         rw [Nat.mul_div_cancel' (Nat.dvd_lcmUpto hx1 hxn),
           Nat.mul_div_cancel' (Nat.dvd_lcmUpto hy1 hyn)]
     _ = (d / x) * (d / y) ^ k * (x * y ^ k) := by rw [mul_pow]; ring)
+
 private lemma exists_sum_div_lcm {ι : Type*} (n k : ℕ) (S : Finset ι) {f : ι → ℝ}
     (hf : ∀ i ∈ S, ∃ u : ℤ, f i = (u : ℝ) / ((Nat.lcmUpto n : ℝ) ^ k)) :
     ∃ u : ℤ, ∑ i ∈ S, f i = (u : ℝ) / ((Nat.lcmUpto n : ℝ) ^ k) := by
@@ -135,6 +151,7 @@ private lemma exists_sum_div_lcm {ι : Type*} (n k : ℕ) (S : Finset ι) {f : �
     obtain ⟨u₁, hu₁⟩ := hf a (Finset.mem_insert_self a t)
     obtain ⟨u₂, hu₂⟩ := ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     exact ⟨u₁ + u₂, by rw [Finset.sum_insert ha, hu₁, hu₂, Int.cast_add, add_div]⟩
+
 private lemma exists_sum_linearForm {ι : Type*} (α D : ℝ) (S : Finset ι) {f : ι → ℝ}
     (hf : ∀ i ∈ S, ∃ a b : ℤ, f i = (a : ℝ) * α - (b : ℝ) / D) :
     ∃ a b : ℤ, ∑ i ∈ S, f i = (a : ℝ) * α - (b : ℝ) / D := by
@@ -145,9 +162,11 @@ private lemma exists_sum_linearForm {ι : Type*} (α D : ℝ) (S : Finset ι) {f
     obtain ⟨a₁, b₁, h₁⟩ := hf x (Finset.mem_insert_self x t)
     obtain ⟨a₂, b₂, h₂⟩ := ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     exact ⟨a₁ + a₂, b₁ + b₂, by rw [Finset.sum_insert hx, h₁, h₂]; push_cast; ring⟩
+
 private lemma exp_nat_lt_d2 (k : ℕ) (hk : k ≠ 0) : Real.exp k < (272 / 100 : ℝ) ^ k := by
   rw [show (k : ℝ) = (k : ℝ) * 1 by ring, Real.exp_nat_mul]
   exact pow_lt_pow_left₀ (Real.exp_one_lt_d9.trans (by norm_num)) (Real.exp_pos 1).le hk
+
 private lemma eventually_const_mul_exp_le (C c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, C * Real.exp (-c * (n : ℝ)) ≤ Real.exp (-(c - δ) * (n : ℝ)) := by
   filter_upwards [(Real.tendsto_exp_atTop.comp

@@ -75,7 +75,9 @@ open scoped BigOperators
 namespace Optimization
 
 private abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev S (d : ℕ) := Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1
+
 private abbrev dual (d : ℕ) := InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin d))
 
 section Definitions

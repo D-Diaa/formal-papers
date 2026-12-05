@@ -93,7 +93,9 @@ def negate : LevelTwoLetter → LevelTwoLetter
   | .neg => .pos
 
 @[simp, grind =] theorem negate_zero : negate .zero = .zero := rfl
+
 @[simp, grind =] theorem negate_pos : negate .pos = .neg := rfl
+
 @[simp, grind =] theorem negate_neg : negate .neg = .pos := rfl
 
 /-- `LevelTwoLetter.negate` is an involution. -/
@@ -124,7 +126,9 @@ def toInt : LevelTwoLetter → ℤ
   | .neg => -1
 
 @[simp, grind =] theorem toInt_zero : toInt .zero = 0 := rfl
+
 @[simp, grind =] theorem toInt_pos : toInt .pos = 1 := rfl
+
 @[simp, grind =] theorem toInt_neg : toInt .neg = -1 := rfl
 
 @[simp]
@@ -137,6 +141,7 @@ def ofSign : Bool → LevelTwoLetter
   | false => .neg
 
 @[simp, grind =] theorem ofSign_true : ofSign true = .pos := rfl
+
 @[simp, grind =] theorem ofSign_false : ofSign false = .neg := rfl
 
 @[simp]
@@ -155,7 +160,9 @@ def oneSub : LevelTwoLetter → LevelTwoLetter
   | .neg => .neg
 
 @[simp, grind =] theorem oneSub_zero : oneSub .zero = .pos := rfl
+
 @[simp, grind =] theorem oneSub_pos : oneSub .pos = .zero := rfl
+
 @[simp, grind =] theorem oneSub_neg : oneSub .neg = .neg := rfl
 
 /-- `LevelTwoLetter.oneSub` is an involution. -/
@@ -168,7 +175,9 @@ def IsLevelOne (a : LevelTwoLetter) : Prop :=
   a = .zero ∨ a = .pos
 
 @[simp] theorem isLevelOne_zero : IsLevelOne .zero := Or.inl rfl
+
 @[simp] theorem isLevelOne_pos : IsLevelOne .pos := Or.inr rfl
+
 @[simp] theorem not_isLevelOne_neg : ¬ IsLevelOne .neg := by rintro (h | h) <;> cases h
 
 theorem isLevelOne_oneSub {a : LevelTwoLetter} (ha : a.IsLevelOne) : a.oneSub.IsLevelOne := by
@@ -182,6 +191,7 @@ def negateWord (w : List LevelTwoLetter) : List LevelTwoLetter :=
 theorem negateWord_def (w : List LevelTwoLetter) : negateWord w = w.map negate := rfl
 
 @[simp, grind =] theorem negateWord_nil : negateWord [] = [] := rfl
+
 @[simp, grind =] theorem negateWord_cons (a : LevelTwoLetter) (w : List LevelTwoLetter) :
     negateWord (a :: w) = a.negate :: negateWord w := rfl
 
@@ -365,6 +375,7 @@ def signedIndexBool : SignedIndex → Bool
   | .neg _ => false
 
 @[simp, grind =] theorem signedIndexBool_pos (s : ℕ+) : signedIndexBool (.pos s) = true := rfl
+
 @[simp, grind =] theorem signedIndexBool_neg (s : ℕ+) : signedIndexBool (.neg s) = false := rfl
 
 /-- Cumulative sign product $\prod_{i=1}^d \varepsilon_i \in \{\mathrm{true}, \mathrm{false}\}$
@@ -374,6 +385,7 @@ def eulerSignProd : List SignedIndex → Bool
   | x :: xs => (signedIndexBool x == eulerSignProd xs)
 
 @[simp, grind =] theorem eulerSignProd_nil : eulerSignProd [] = true := rfl
+
 @[simp, grind =] theorem eulerSignProd_cons (x : SignedIndex) (xs : List SignedIndex) :
     eulerSignProd (x :: xs) = (signedIndexBool x == eulerSignProd xs) := rfl
 

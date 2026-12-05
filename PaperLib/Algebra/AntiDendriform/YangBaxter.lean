@@ -65,18 +65,22 @@ private lemma eq_of_bilin_tmul {P : Type*} [AddCommMonoid P] [Module R P]
 /-- Cyclic permutation `σ₁₂₃` on `A ⊗[R] (A ⊗[R] A)` sending `x ⊗ₜ (y ⊗ₜ z)` to `z ⊗ₜ (x ⊗ₜ y)`. -/
 def cyclicPerm123 : A ⊗[R] (A ⊗[R] A) ≃ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   (TensorProduct.assoc R A A A).symm.trans (TensorProduct.comm R (A ⊗[R] A) A)
+
 /-- Definitional formula for `AntiDendriform.cyclicPerm123`. -/
 theorem cyclicPerm123_def : cyclicPerm123 (R := R) (A := A) =
     (TensorProduct.assoc R A A A).symm.trans (TensorProduct.comm R (A ⊗[R] A) A) := rfl
+
 @[simp, grind =] theorem cyclicPerm123_tmul (x y z : A) :
     cyclicPerm123 (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = z ⊗ₜ[R] (x ⊗ₜ[R] y) := rfl
 
 /-- Cyclic permutation `σ₁₃₂` on `A ⊗[R] (A ⊗[R] A)` sending `x ⊗ₜ (y ⊗ₜ z)` to `y ⊗ₜ (z ⊗ₜ x)`. -/
 def cyclicPerm132 : A ⊗[R] (A ⊗[R] A) ≃ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   (TensorProduct.comm R A (A ⊗[R] A)).trans (TensorProduct.assoc R A A A)
+
 /-- Definitional formula for `AntiDendriform.cyclicPerm132`. -/
 theorem cyclicPerm132_def : cyclicPerm132 (R := R) (A := A) =
     (TensorProduct.comm R A (A ⊗[R] A)).trans (TensorProduct.assoc R A A A) := rfl
+
 @[simp, grind =] theorem cyclicPerm132_tmul (x y z : A) :
     cyclicPerm132 (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = y ⊗ₜ[R] (z ⊗ₜ[R] x) := rfl
 
@@ -84,16 +88,20 @@ theorem cyclicPerm132_def : cyclicPerm132 (R := R) (A := A) =
 @[simp, grind =] theorem cyclicPerm123_symm :
     (cyclicPerm123 (R := R) (A := A)).symm = cyclicPerm132 :=
   LinearEquiv.toLinearMap_injective <| tripleTensor_ext fun _ _ _ ↦ rfl
+
 /-- The inverse of `cyclicPerm132` is `cyclicPerm123`. -/
 @[simp, grind =] theorem cyclicPerm132_symm :
     (cyclicPerm132 (R := R) (A := A)).symm = cyclicPerm123 :=
   LinearEquiv.toLinearMap_injective <| tripleTensor_ext fun _ _ _ ↦ rfl
+
 @[simp, grind =] theorem cyclicPerm123_cyclicPerm132 (t : A ⊗[R] (A ⊗[R] A)) :
     cyclicPerm123 (cyclicPerm132 t) = t := by
   rw [← cyclicPerm123_symm, LinearEquiv.apply_symm_apply]
+
 @[simp, grind =] theorem cyclicPerm132_cyclicPerm123 (t : A ⊗[R] (A ⊗[R] A)) :
     cyclicPerm132 (cyclicPerm123 t) = t := by
   rw [← cyclicPerm123_symm, LinearEquiv.symm_apply_apply]
+
 /-- Squaring `cyclicPerm123` yields `cyclicPerm132`. -/
 theorem cyclicPerm123_trans_cyclicPerm123 :
     (cyclicPerm123 (R := R) (A := A)).trans cyclicPerm123 = cyclicPerm132 :=
@@ -102,10 +110,13 @@ theorem cyclicPerm123_trans_cyclicPerm123 :
 /-- Action of `f : A →ₗ[R] A` on the first factor of `A ⊗[R] (A ⊗[R] A)` (`f ⊗ id ⊗ id`). -/
 def mapLeg1 (f : A →ₗ[R] A) : A ⊗[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   LinearMap.rTensor (A ⊗[R] A) f
+
 /-- Definitional formula for `AntiDendriform.mapLeg1`. -/
 theorem mapLeg1_def (f : A →ₗ[R] A) : mapLeg1 f = LinearMap.rTensor (A ⊗[R] A) f := rfl
+
 @[simp, grind =] theorem mapLeg1_tmul (f : A →ₗ[R] A) (x y z : A) :
     mapLeg1 f (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = f x ⊗ₜ[R] (y ⊗ₜ[R] z) := rfl
+
 /-- Additivity of `mapLeg1` in the linear endomorphism. -/
 theorem mapLeg1_add (f g : A →ₗ[R] A) : mapLeg1 (f + g) = mapLeg1 f + mapLeg1 g :=
   LinearMap.rTensor_add (A ⊗[R] A) f g
@@ -113,10 +124,13 @@ theorem mapLeg1_add (f g : A →ₗ[R] A) : mapLeg1 (f + g) = mapLeg1 f + mapLeg
 /-- Action of `f : A →ₗ[R] A` on the second factor of `A ⊗[R] (A ⊗[R] A)` (`id ⊗ f ⊗ id`). -/
 def mapLeg2 (f : A →ₗ[R] A) : A ⊗[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   LinearMap.lTensor A (LinearMap.rTensor A f)
+
 /-- Definitional formula for `AntiDendriform.mapLeg2`. -/
 theorem mapLeg2_def (f : A →ₗ[R] A) : mapLeg2 f = LinearMap.lTensor A (LinearMap.rTensor A f) := rfl
+
 @[simp, grind =] theorem mapLeg2_tmul (f : A →ₗ[R] A) (x y z : A) :
     mapLeg2 f (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = x ⊗ₜ[R] (f y ⊗ₜ[R] z) := rfl
+
 /-- Additivity of `mapLeg2` in the linear endomorphism. -/
 theorem mapLeg2_add (f g : A →ₗ[R] A) : mapLeg2 (f + g) = mapLeg2 f + mapLeg2 g := by
   rw [mapLeg2_def, LinearMap.rTensor_add, LinearMap.lTensor_add]; rfl
@@ -124,10 +138,13 @@ theorem mapLeg2_add (f g : A →ₗ[R] A) : mapLeg2 (f + g) = mapLeg2 f + mapLeg
 /-- Action of `f : A →ₗ[R] A` on the third factor of `A ⊗[R] (A ⊗[R] A)` (`id ⊗ id ⊗ f`). -/
 def mapLeg3 (f : A →ₗ[R] A) : A ⊗[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   LinearMap.lTensor A (LinearMap.lTensor A f)
+
 /-- Definitional formula for `AntiDendriform.mapLeg3`. -/
 theorem mapLeg3_def (f : A →ₗ[R] A) : mapLeg3 f = LinearMap.lTensor A (LinearMap.lTensor A f) := rfl
+
 @[simp, grind =] theorem mapLeg3_tmul (f : A →ₗ[R] A) (x y z : A) :
     mapLeg3 f (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = x ⊗ₜ[R] (y ⊗ₜ[R] f z) := rfl
+
 /-- Additivity of `mapLeg3` in the linear endomorphism. -/
 theorem mapLeg3_add (f g : A →ₗ[R] A) : mapLeg3 (f + g) = mapLeg3 f + mapLeg3 g := by
   rw [mapLeg3_def, LinearMap.lTensor_add, LinearMap.lTensor_add]; rfl
@@ -136,12 +153,15 @@ theorem mapLeg3_add (f g : A →ₗ[R] A) : mapLeg3 (f + g) = mapLeg3 f + mapLeg
 def leg12Op13 (op : A →ₗ[R] A →ₗ[R] A) : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   TensorProduct.curry ((TensorProduct.lift op).rTensor (A ⊗[R] A) ∘ₗ
     (TensorProduct.tensorTensorTensorComm R A A A A).toLinearMap)
+
 /-- Definitional formula for `AntiDendriform.leg12Op13`. -/
 theorem leg12Op13_def (op : A →ₗ[R] A →ₗ[R] A) :
     leg12Op13 op = TensorProduct.curry ((TensorProduct.lift op).rTensor (A ⊗[R] A) ∘ₗ
       (TensorProduct.tensorTensorTensorComm R A A A A).toLinearMap) := rfl
+
 @[simp, grind =] theorem leg12Op13_tmul (op : A →ₗ[R] A →ₗ[R] A) (a b c d : A) :
     leg12Op13 op (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = op a c ⊗ₜ[R] (b ⊗ₜ[R] d) := rfl
+
 /-- Additivity of `leg12Op13` in `op`. -/
 theorem leg12Op13_add (op₁ op₂ : A →ₗ[R] A →ₗ[R] A) :
     leg12Op13 (op₁ + op₂) = leg12Op13 op₁ + leg12Op13 op₂ :=
@@ -151,12 +171,15 @@ theorem leg12Op13_add (op₁ op₂ : A →ₗ[R] A →ₗ[R] A) :
 def leg23Op12 (op : A →ₗ[R] A →ₗ[R] A) : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   ((leg12Op13 op).compl₂ (TensorProduct.comm R A A).toLinearMap).compr₂
     (cyclicPerm123 (R := R) (A := A)).toLinearMap
+
 /-- Definitional formula for `AntiDendriform.leg23Op12`. -/
 theorem leg23Op12_def (op : A →ₗ[R] A →ₗ[R] A) :
     leg23Op12 op = ((leg12Op13 op).compl₂ (TensorProduct.comm R A A).toLinearMap).compr₂
       (cyclicPerm123 (R := R) (A := A)).toLinearMap := rfl
+
 @[simp, grind =] theorem leg23Op12_tmul (op : A →ₗ[R] A →ₗ[R] A) (a b c d : A) :
     leg23Op12 op (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = c ⊗ₜ[R] (op a d ⊗ₜ[R] b) := rfl
+
 /-- Additivity of `leg23Op12` in `op`. -/
 theorem leg23Op12_add (op₁ op₂ : A →ₗ[R] A →ₗ[R] A) :
     leg23Op12 (op₁ + op₂) = leg23Op12 op₁ + leg23Op12 op₂ :=
@@ -168,13 +191,16 @@ def leg13Op23 (op : A →ₗ[R] A →ₗ[R] A) : (A ⊗[R] A) →ₗ[R] (A ⊗[R
   TensorProduct.curry ((TensorProduct.assoc R A A A).toLinearMap ∘ₗ
     (TensorProduct.lift op).lTensor (A ⊗[R] A) ∘ₗ
     (TensorProduct.tensorTensorTensorComm R A A A A).toLinearMap)
+
 /-- Definitional formula for `AntiDendriform.leg13Op23`. -/
 theorem leg13Op23_def (op : A →ₗ[R] A →ₗ[R] A) :
     leg13Op23 op = TensorProduct.curry ((TensorProduct.assoc R A A A).toLinearMap ∘ₗ
       (TensorProduct.lift op).lTensor (A ⊗[R] A) ∘ₗ
       (TensorProduct.tensorTensorTensorComm R A A A A).toLinearMap) := rfl
+
 @[simp, grind =] theorem leg13Op23_tmul (op : A →ₗ[R] A →ₗ[R] A) (a b c d : A) :
     leg13Op23 op (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = a ⊗ₜ[R] (c ⊗ₜ[R] op b d) := rfl
+
 /-- Additivity of `leg13Op23` in `op`. -/
 theorem leg13Op23_add (op₁ op₂ : A →ₗ[R] A →ₗ[R] A) :
     leg13Op23 (op₁ + op₂) = leg13Op23 op₁ + leg13Op23 op₂ :=
@@ -185,11 +211,13 @@ theorem cyclicPerm123_leg12Op13 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R]
     cyclicPerm123 (leg12Op13 op u v) = leg23Op12 op u (TensorProduct.comm R A A v) :=
   eq_of_bilin_tmul ((leg12Op13 op).compr₂ (cyclicPerm123 (R := R) (A := A)).toLinearMap)
     ((leg23Op12 op).compl₂ (TensorProduct.comm R A A).toLinearMap) (fun _ _ _ _ ↦ rfl) u v
+
 /-- Action of `cyclicPerm123` on `leg23Op12 op u v`. -/
 theorem cyclicPerm123_leg23Op12 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R] A) :
     cyclicPerm123 (leg23Op12 op u v) = leg13Op23 op (TensorProduct.comm R A A u) v :=
   eq_of_bilin_tmul ((leg23Op12 op).compr₂ (cyclicPerm123 (R := R) (A := A)).toLinearMap)
     ((leg13Op23 op).comp (TensorProduct.comm R A A).toLinearMap) (fun _ _ _ _ ↦ rfl) u v
+
 /-- Action of `cyclicPerm123` on `leg13Op23 op u v`. -/
 theorem cyclicPerm123_leg13Op23 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R] A) :
     cyclicPerm123 (leg13Op23 op u v) =
@@ -197,6 +225,7 @@ theorem cyclicPerm123_leg13Op23 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R]
   eq_of_bilin_tmul ((leg13Op23 op).compr₂ (cyclicPerm123 (R := R) (A := A)).toLinearMap)
     (((leg12Op13 op).comp (TensorProduct.comm R A A).toLinearMap).compl₂
       (TensorProduct.comm R A A).toLinearMap) (fun _ _ _ _ ↦ rfl) u v
+
 /-- Action of `cyclicPerm132` on `leg12Op13 op u v`. -/
 theorem cyclicPerm132_leg12Op13 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R] A) :
     cyclicPerm132 (leg12Op13 op u v) =
@@ -204,11 +233,13 @@ theorem cyclicPerm132_leg12Op13 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R]
   eq_of_bilin_tmul ((leg12Op13 op).compr₂ (cyclicPerm132 (R := R) (A := A)).toLinearMap)
     (((leg13Op23 op).comp (TensorProduct.comm R A A).toLinearMap).compl₂
       (TensorProduct.comm R A A).toLinearMap) (fun _ _ _ _ ↦ rfl) u v
+
 /-- Action of `cyclicPerm132` on `leg23Op12 op u v`. -/
 theorem cyclicPerm132_leg23Op12 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R] A) :
     cyclicPerm132 (leg23Op12 op u v) = leg12Op13 op u (TensorProduct.comm R A A v) :=
   eq_of_bilin_tmul ((leg23Op12 op).compr₂ (cyclicPerm132 (R := R) (A := A)).toLinearMap)
     ((leg12Op13 op).compl₂ (TensorProduct.comm R A A).toLinearMap) (fun _ _ _ _ ↦ rfl) u v
+
 /-- Action of `cyclicPerm132` on `leg13Op23 op u v`. -/
 theorem cyclicPerm132_leg13Op23 (op : A →ₗ[R] A →ₗ[R] A) (u v : A ⊗[R] A) :
     cyclicPerm132 (leg13Op23 op u v) = leg23Op12 op (TensorProduct.comm R A A u) v :=
@@ -224,24 +255,31 @@ variable {R A : Type*} [CommRing R] [AntiDendriformRing A] [AntiDendriformModule
 
 /-- Tensor-leg bilinear operation `r₁₂ ≻ s₁₃` on `A ⊗[R] A`. -/
 def leg12Succ13 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg12Op13 (lSucc R)
+
 /-- Definitional formula for `AntiDendriform.leg12Succ13`. -/
 theorem leg12Succ13_def : leg12Succ13 (R := R) (A := A) = leg12Op13 (lSucc R) := rfl
+
 @[simp, grind =] theorem leg12Succ13_tmul (a b c d : A) :
     leg12Succ13 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = AntiDendriformRing.succ a c ⊗ₜ[R] (b ⊗ₜ[R] d) := rfl
 
 /-- Tensor-leg bilinear operation `r₁₂ ≺ s₁₃` on `A ⊗[R] A`. -/
 def leg12Prec13 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg12Op13 (lPrec R)
+
 /-- Definitional formula for `AntiDendriform.leg12Prec13`. -/
 theorem leg12Prec13_def : leg12Prec13 (R := R) (A := A) = leg12Op13 (lPrec R) := rfl
+
 @[simp, grind =] theorem leg12Prec13_tmul (a b c d : A) :
     leg12Prec13 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = AntiDendriformRing.prec a c ⊗ₜ[R] (b ⊗ₜ[R] d) := rfl
 
 /-- Tensor-leg bilinear operation `r₁₂ · s₁₃` on `A ⊗[R] A`. -/
 def leg12Dot13 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg12Op13 (lDot R)
+
 /-- Definitional formula for `AntiDendriform.leg12Dot13`. -/
 theorem leg12Dot13_def : leg12Dot13 (R := R) (A := A) = leg12Op13 (lDot R) := rfl
+
 @[simp, grind =] theorem leg12Dot13_tmul (a b c d : A) :
     leg12Dot13 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = AntiDendriformRing.dot a c ⊗ₜ[R] (b ⊗ₜ[R] d) := rfl
+
 /-- Decomposition `leg12Dot13 u v = leg12Succ13 u v + leg12Prec13 u v`. -/
 theorem leg12Dot13_apply_eq_add (u v : A ⊗[R] A) :
     leg12Dot13 u v = leg12Succ13 u v + leg12Prec13 u v := by
@@ -249,24 +287,31 @@ theorem leg12Dot13_apply_eq_add (u v : A ⊗[R] A) :
 
 /-- Tensor-leg bilinear operation `r₂₃ ≻ s₁₂` on `A ⊗[R] A`. -/
 def leg23Succ12 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg23Op12 (lSucc R)
+
 /-- Definitional formula for `AntiDendriform.leg23Succ12`. -/
 theorem leg23Succ12_def : leg23Succ12 (R := R) (A := A) = leg23Op12 (lSucc R) := rfl
+
 @[simp, grind =] theorem leg23Succ12_tmul (a b c d : A) :
     leg23Succ12 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = c ⊗ₜ[R] (AntiDendriformRing.succ a d ⊗ₜ[R] b) := rfl
 
 /-- Tensor-leg bilinear operation `r₂₃ ≺ s₁₂` on `A ⊗[R] A`. -/
 def leg23Prec12 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg23Op12 (lPrec R)
+
 /-- Definitional formula for `AntiDendriform.leg23Prec12`. -/
 theorem leg23Prec12_def : leg23Prec12 (R := R) (A := A) = leg23Op12 (lPrec R) := rfl
+
 @[simp, grind =] theorem leg23Prec12_tmul (a b c d : A) :
     leg23Prec12 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = c ⊗ₜ[R] (AntiDendriformRing.prec a d ⊗ₜ[R] b) := rfl
 
 /-- Tensor-leg bilinear operation `r₂₃ · s₁₂` on `A ⊗[R] A`. -/
 def leg23Dot12 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg23Op12 (lDot R)
+
 /-- Definitional formula for `AntiDendriform.leg23Dot12`. -/
 theorem leg23Dot12_def : leg23Dot12 (R := R) (A := A) = leg23Op12 (lDot R) := rfl
+
 @[simp, grind =] theorem leg23Dot12_tmul (a b c d : A) :
     leg23Dot12 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = c ⊗ₜ[R] (AntiDendriformRing.dot a d ⊗ₜ[R] b) := rfl
+
 /-- Decomposition `leg23Dot12 u v = leg23Succ12 u v + leg23Prec12 u v`. -/
 theorem leg23Dot12_apply_eq_add (u v : A ⊗[R] A) :
     leg23Dot12 u v = leg23Succ12 u v + leg23Prec12 u v := by
@@ -274,24 +319,31 @@ theorem leg23Dot12_apply_eq_add (u v : A ⊗[R] A) :
 
 /-- Tensor-leg bilinear operation `r₁₃ ≻ s₂₃` on `A ⊗[R] A`. -/
 def leg13Succ23 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg13Op23 (lSucc R)
+
 /-- Definitional formula for `AntiDendriform.leg13Succ23`. -/
 theorem leg13Succ23_def : leg13Succ23 (R := R) (A := A) = leg13Op23 (lSucc R) := rfl
+
 @[simp, grind =] theorem leg13Succ23_tmul (a b c d : A) :
     leg13Succ23 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = a ⊗ₜ[R] (c ⊗ₜ[R] AntiDendriformRing.succ b d) := rfl
 
 /-- Tensor-leg bilinear operation `r₁₃ ≺ s₂₃` on `A ⊗[R] A`. -/
 def leg13Prec23 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg13Op23 (lPrec R)
+
 /-- Definitional formula for `AntiDendriform.leg13Prec23`. -/
 theorem leg13Prec23_def : leg13Prec23 (R := R) (A := A) = leg13Op23 (lPrec R) := rfl
+
 @[simp, grind =] theorem leg13Prec23_tmul (a b c d : A) :
     leg13Prec23 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = a ⊗ₜ[R] (c ⊗ₜ[R] AntiDendriformRing.prec b d) := rfl
 
 /-- Tensor-leg bilinear operation `r₁₃ · s₂₃` on `A ⊗[R] A`. -/
 def leg13Dot23 : (A ⊗[R] A) →ₗ[R] (A ⊗[R] A) →ₗ[R] A ⊗[R] (A ⊗[R] A) := leg13Op23 (lDot R)
+
 /-- Definitional formula for `AntiDendriform.leg13Dot23`. -/
 theorem leg13Dot23_def : leg13Dot23 (R := R) (A := A) = leg13Op23 (lDot R) := rfl
+
 @[simp, grind =] theorem leg13Dot23_tmul (a b c d : A) :
     leg13Dot23 (a ⊗ₜ[R] b) (c ⊗ₜ[R] d) = a ⊗ₜ[R] (c ⊗ₜ[R] AntiDendriformRing.dot b d) := rfl
+
 /-- Decomposition `leg13Dot23 u v = leg13Succ23 u v + leg13Prec23 u v`. -/
 theorem leg13Dot23_apply_eq_add (u v : A ⊗[R] A) :
     leg13Dot23 u v = leg13Succ23 u v + leg13Prec23 u v := by
@@ -322,6 +374,7 @@ variable {R A : Type*} [CommRing R] [AntiDendriformRing A] [AntiDendriformModule
 private lemma coboundaryComulSucc_smul (c : R) (rSucc : A ⊗[R] A) :
     coboundaryComulSucc (c • rSucc) = c • coboundaryComulSucc rSucc := by
   ext x; simp [coboundaryComulSucc_apply, smul_add]
+
 private lemma coboundaryComulPrec_smul (c : R) (rPrec : A ⊗[R] A) :
     coboundaryComulPrec (c • rPrec) = c • coboundaryComulPrec rPrec := by
   ext x; simp [coboundaryComulPrec_apply, smul_add]
@@ -329,12 +382,14 @@ private lemma coboundaryComulPrec_smul (c : R) (rPrec : A ⊗[R] A) :
 private def coboundarySuccLinear : (A ⊗[R] A) →ₗ[R] A →ₗ[R] A ⊗[R] A :=
   { toFun := coboundaryComulSucc, map_add' := coboundaryComulSucc_add,
     map_smul' := coboundaryComulSucc_smul }
+
 @[simp] private lemma coboundarySuccLinear_apply (s : A ⊗[R] A) :
     coboundarySuccLinear s = coboundaryComulSucc s := rfl
 
 private def coboundaryPrecLinear : (A ⊗[R] A) →ₗ[R] A →ₗ[R] A ⊗[R] A :=
   { toFun := coboundaryComulPrec, map_add' := coboundaryComulPrec_add,
     map_smul' := coboundaryComulPrec_smul }
+
 @[simp] private lemma coboundaryPrecLinear_apply (s : A ⊗[R] A) :
     coboundaryPrecLinear s = coboundaryComulPrec s := rfl
 
@@ -343,6 +398,7 @@ private def iterAssocLeft (Φ Ψ : (A ⊗[R] A) →ₗ[R] A →ₗ[R] A ⊗[R] A
   LinearMap.mk₂ R (fun s t ↦ (TensorProduct.assoc R A A A).toLinearMap ((Φ s).rTensor A (Ψ t x)))
     (fun _ _ _ ↦ by simp [LinearMap.rTensor_add]) (fun _ _ _ ↦ by simp [LinearMap.rTensor_smul])
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 @[simp] private lemma iterAssocLeft_apply (Φ Ψ : (A ⊗[R] A) →ₗ[R] A →ₗ[R] A ⊗[R] A)
     (x : A) (s t : A ⊗[R] A) : iterAssocLeft Φ Ψ x s t =
       (TensorProduct.assoc R A A A).toLinearMap ((Φ s).rTensor A (Ψ t x)) := rfl
@@ -352,6 +408,7 @@ private def iterRight (Φ Ψ : (A ⊗[R] A) →ₗ[R] A →ₗ[R] A ⊗[R] A) (x
   LinearMap.mk₂ R (fun s t ↦ (Φ s).lTensor A (Ψ t x))
     (fun _ _ _ ↦ by simp [LinearMap.lTensor_add]) (fun _ _ _ ↦ by simp [LinearMap.lTensor_smul])
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 @[simp] private lemma iterRight_apply (Φ Ψ : (A ⊗[R] A) →ₗ[R] A →ₗ[R] A ⊗[R] A)
     (x : A) (s t : A ⊗[R] A) : iterRight Φ Ψ x s t = (Φ s).lTensor A (Ψ t x) := rfl
 
@@ -468,6 +525,7 @@ private lemma lTensor_coboundaryComulSucc_prec_eq (s t : A ⊗[R] A) (x : A) :
 def IsCoboundaryCD7 (s t : A ⊗[R] A) : Prop := ∀ x : A,
   (mapLeg1 (rPrec R x) - mapLeg3 (lSucc R x))
     (leg12Prec13 s t + leg23Dot12 t s + leg13Succ23 s t) = 0
+
 @[simp, grind =] theorem isCoboundaryCD7_iff (s t : A ⊗[R] A) :
     IsCoboundaryCD7 s t ↔ ∀ x : A, (mapLeg1 (rPrec R x) - mapLeg3 (lSucc R x))
       (leg12Prec13 s t + leg23Dot12 t s + leg13Succ23 s t) = 0 := Iff.rfl
@@ -510,6 +568,7 @@ def IsCoboundaryCD8 (s t : A ⊗[R] A) : Prop := ∀ x : A,
     mapLeg3 (lDot R x) (leg13Dot23 s s - leg12Dot13 t s - leg23Succ12 s t + leg12Prec13 s s +
       leg23Dot12 s s) +
     mapLeg1 (rPrec R x) (leg23Prec12 s s + leg13Dot23 s s - leg12Succ13 t s) = 0
+
 @[simp, grind =] theorem isCoboundaryCD8_iff (s t : A ⊗[R] A) :
     IsCoboundaryCD8 s t ↔ ∀ x : A,
       leg12Prec13 (s - t) ((rPrec R x).rTensor A s) +
@@ -551,6 +610,7 @@ def IsCoboundaryCD9 (s t : A ⊗[R] A) : Prop := ∀ x : A,
     mapLeg3 (lSucc R x) (leg12Dot13 t t + leg23Succ12 t t - leg13Prec23 t s) +
     leg13Succ23 ((lSucc R x).lTensor A t) (t - s) +
     leg23Prec12 (t - s) ((lSucc R x).lTensor A t) = 0
+
 @[simp, grind =] theorem isCoboundaryCD9_iff (s t : A ⊗[R] A) :
     IsCoboundaryCD9 s t ↔ ∀ x : A,
       mapLeg1 (rDot R x) (leg12Dot13 t t - leg23Prec12 s t - leg13Dot23 t s + leg23Dot12 t t +
@@ -589,6 +649,7 @@ def IsCoboundaryCD10 (s t : A ⊗[R] A) : Prop := ∀ x : A,
   mapLeg1 (rPrec R x) (leg23Prec12 s s + leg13Dot23 s s - leg12Succ13 t t) -
     mapLeg3 (lSucc R x) (leg12Dot13 t t + leg23Succ12 t t - leg13Prec23 s s) -
     leg23Prec12 ((rPrec R x).rTensor A s) s + leg23Prec12 ((rPrec R x).rTensor A t) t = 0
+
 @[simp, grind =] theorem isCoboundaryCD10_iff (s t : A ⊗[R] A) :
     IsCoboundaryCD10 s t ↔ ∀ x : A,
       mapLeg1 (rPrec R x) (leg23Prec12 s s + leg13Dot23 s s - leg12Succ13 t t) -
@@ -683,23 +744,30 @@ variable {R A : Type*} [CommRing R] [AntiDendriformRing A] [AntiDendriformModule
 `r : A ⊗[R] A`. -/
 def adYBETensor (r : A ⊗[R] A) : A ⊗[R] (A ⊗[R] A) :=
   leg12Dot13 r r + leg23Succ12 r r - leg13Prec23 r r
+
 /-- Definitional formula for `AntiDendriform.adYBETensor`. -/
 theorem adYBETensor_def (r : A ⊗[R] A) :
     adYBETensor r = leg12Dot13 r r + leg23Succ12 r r - leg13Prec23 r r := rfl
+
 @[simp, grind =] theorem adYBETensor_zero : adYBETensor (0 : A ⊗[R] A) = 0 := by
   simp [adYBETensor_def]
+
 @[simp, grind =] theorem adYBETensor_neg (r : A ⊗[R] A) : adYBETensor (-r) = adYBETensor r := by
   simp [adYBETensor_def]
 
 /-- A tensor `r : A ⊗[R] A` solves the *anti-dendriform Yang-Baxter equation* (*AD-YBE*) if
 `r₁₂ · r₁₃ + r₂₃ ≻ r₁₂ - r₁₃ ≺ r₂₃ = 0`. -/
 def IsADYBESolution (r : A ⊗[R] A) : Prop := adYBETensor r = 0
+
 /-- Definitional formula for `AntiDendriform.IsADYBESolution`. -/
 theorem isADYBESolution_def (r : A ⊗[R] A) : IsADYBESolution r = (adYBETensor r = 0) := rfl
+
 @[simp, grind =] theorem isADYBESolution_iff (r : A ⊗[R] A) :
     IsADYBESolution r ↔ adYBETensor r = 0 := Iff.rfl
+
 /-- The zero tensor satisfies the anti-dendriform Yang-Baxter equation. -/
 theorem isADYBESolution_zero : IsADYBESolution (0 : A ⊗[R] A) := adYBETensor_zero
+
 /-- Negating `r` preserves solutions of the anti-dendriform Yang-Baxter equation. -/
 theorem isADYBESolution_neg_iff (r : A ⊗[R] A) :
     IsADYBESolution (-r) ↔ IsADYBESolution r := by simp
@@ -848,12 +916,15 @@ section Witnesses
 
 private lemma quadraticNilpotent_prec_zero (x y : QuadraticNilpotent) :
     AntiDendriformRing.prec x y = 0 := rfl
+
 private lemma quadraticNilpotent_succ_e₁_left (y : QuadraticNilpotent) :
     AntiDendriformRing.succ QuadraticNilpotent.e₁ y = 0 := by
   ext ⟨i, hi⟩; match i, hi with | 0, _ => rfl | 1, _ => exact zero_mul _
+
 private lemma quadraticNilpotent_succ_e₁_right (x : QuadraticNilpotent) :
     AntiDendriformRing.succ x QuadraticNilpotent.e₁ = 0 := by
   ext ⟨i, hi⟩; match i, hi with | 0, _ => rfl | 1, _ => exact mul_zero _
+
 private lemma quadraticNilpotent_succ_e₀_e₀ :
     AntiDendriformRing.succ QuadraticNilpotent.e₀ QuadraticNilpotent.e₀ =
       QuadraticNilpotent.e₁ := by
@@ -897,6 +968,7 @@ theorem exists_nonzero_skewSymm_isADYBESolution :
 /-- Coordinate functional `x ↦ x i` on `TruncatedCubic`. -/
 def TruncatedCubic.coord (i : Fin 3) : TruncatedCubic →ₗ[ℚ] ℚ :=
   { toFun := fun x ↦ x i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem TruncatedCubic.coord_apply (i : Fin 3) (x : TruncatedCubic) :
     TruncatedCubic.coord i x = x i := rfl
 

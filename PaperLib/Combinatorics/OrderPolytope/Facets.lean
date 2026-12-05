@@ -285,7 +285,9 @@ def orderMaxFacet (p : P) : Set (P → ℝ) := {x ∈ orderPolytope P | x p = 1}
 def orderCovFacet (p q : P) : Set (P → ℝ) := {x ∈ orderPolytope P | x p = x q}
 
 theorem orderMinFacet_def (p : P) : orderMinFacet P p = {x ∈ orderPolytope P | x p = 0} := rfl
+
 theorem orderMaxFacet_def (p : P) : orderMaxFacet P p = {x ∈ orderPolytope P | x p = 1} := rfl
+
 theorem orderCovFacet_def (p q : P) : orderCovFacet P p q = {x ∈ orderPolytope P | x p = x q} := rfl
 
 variable {P}
@@ -594,6 +596,7 @@ def chainMaxChainFacet (K : Finset P) : Set (P → ℝ) :=
   {x ∈ chainPolytope P | ∑ p ∈ K, x p = 1}
 
 theorem chainZeroFacet_def (p : P) : chainZeroFacet P p = {x ∈ chainPolytope P | x p = 0} := rfl
+
 theorem chainMaxChainFacet_def (K : Finset P) :
     chainMaxChainFacet P K = {x ∈ chainPolytope P | ∑ p ∈ K, x p = 1} := rfl
 

@@ -60,10 +60,12 @@ noncomputable def primitiveLiftBialgHom :
         (mem_primitiveLieSubalgebra.mp x.2).counit_eq_zero)
     (UniversalEnvelopingAlgebra.hom_ext K <| LieHom.ext fun x ↦ by
       simp [(mem_primitiveLieSubalgebra.mp x.2).comul_eq_tmul_add_tmul, add_comm])
+
 /-- Definitional unfolding of `Bialgebra.primitiveLiftBialgHom` as an `AlgHom`. -/
 theorem primitiveLiftBialgHom_def : (primitiveLiftBialgHom K B :
     UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B) →ₐ[K] B) =
     UniversalEnvelopingAlgebra.lift K (primitiveLieSubalgebra K B).incl := (rfl)
+
 /-- Underlying algebra homomorphism of `Bialgebra.primitiveLiftBialgHom`. -/
 @[simp] theorem primitiveLiftBialgHom_toAlgHom : (primitiveLiftBialgHom K B :
     UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B) →ₐ[K] B) =
@@ -74,10 +76,12 @@ variable {K B}
     (u : UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B)) :
     primitiveLiftBialgHom K B u =
       UniversalEnvelopingAlgebra.lift K (primitiveLieSubalgebra K B).incl u := (rfl)
+
 /-- `Bialgebra.primitiveLiftBialgHom` maps a Lie generator `ι K x` to `(x : B)`. -/
 theorem primitiveLiftBialgHom_ι (x : primitiveLieSubalgebra K B) :
     primitiveLiftBialgHom K B (UniversalEnvelopingAlgebra.ι K x) = (x : B) :=
   UniversalEnvelopingAlgebra.lift_ι_apply K (primitiveLieSubalgebra K B).incl x
+
 /-- Simp-normal form of `Bialgebra.primitiveLiftBialgHom_ι` on `mkAlgHom` generators. -/
 theorem primitiveLiftBialgHom_ι' (x : primitiveLieSubalgebra K B) : primitiveLiftBialgHom K B
     (UniversalEnvelopingAlgebra.mkAlgHom K _ (TensorAlgebra.ι K x)) = (x : B) :=
@@ -95,20 +99,24 @@ variable {K L ιx : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
 private def wordFilt (v : ιx → UniversalEnvelopingAlgebra K L) (n : ℕ) :
     Submodule K (UniversalEnvelopingAlgebra K L) :=
   Submodule.span K {u | ∃ l : List ιx, l.length ≤ n ∧ (l.map v).prod = u}
+
 private lemma wordFilt_mono {v : ιx → UniversalEnvelopingAlgebra K L} {m n : ℕ} (hmn : m ≤ n) :
     wordFilt v m ≤ wordFilt v n := Submodule.span_mono fun _ ⟨l, hl, h⟩ ↦ ⟨l, hl.trans hmn, h⟩
+
 private lemma mul_mem_wordFilt {v : ιx → UniversalEnvelopingAlgebra K L} {p q : ℕ}
     {a b : UniversalEnvelopingAlgebra K L} (ha : a ∈ wordFilt v p) (hb : b ∈ wordFilt v q) :
     a * b ∈ wordFilt v (p + q) := by
   have h := Submodule.mul_mem_mul ha hb; rw [wordFilt, wordFilt, Submodule.span_mul_span] at h
   refine Submodule.span_le.2 ?_ h; rintro _ ⟨_, ⟨l₁, hl₁, rfl⟩, _, ⟨l₂, hl₂, rfl⟩, rfl⟩
   exact Submodule.subset_span ⟨l₁ ++ l₂, by simpa using Nat.add_le_add hl₁ hl₂, by simp⟩
+
 private lemma ι_mem_wordFilt_one (b : Module.Basis ιx K L) (x : L) :
     ι K x ∈ wordFilt (fun i ↦ ι K (b i)) 1 := by
   have him := Submodule.mem_map_of_mem (r := x)
     (f := (ι K : L →ₗ⁅K⁆ UniversalEnvelopingAlgebra K L).toLinearMap)
     (b.span_eq.symm ▸ Submodule.mem_top); rw [Submodule.map_span, ← Set.range_comp] at him
   exact Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨[i], le_rfl, by simp⟩) him
+
 private lemma prod_sub_perm_mem_wordFilt (b : Module.Basis ιx K L) :
     let v : ιx → UniversalEnvelopingAlgebra K L := fun i ↦ ι K (b i)
     ∀ {n : ℕ} {l₁ l₂ : List ιx}, l₁.length ≤ n + 1 → l₁.Perm l₂ →
@@ -174,6 +182,7 @@ theorem surjective_symmPrimMap_universalEnveloping {K L ι : Type*} [Field K] [C
       add_mem (wordFilt_mono (le_max_left _ _) hp) (wordFilt_mono (le_max_right _ _) hq)⟩
   | mul _ _ hx hy =>
     obtain ⟨p, hp⟩ := hx; obtain ⟨q, hq⟩ := hy; exact ⟨p + q, mul_mem_wordFilt hp hq⟩
+
 private lemma map_symmPrimMap {K A B F ι : Type*} [Field K] [Ring A] [Ring B] [Algebra K A]
     [Algebra K B] [FunLike F A B] [AlgHomClass F K A B] (g : F) (v : ι → A)
     (p : MvPolynomial ι K) :
@@ -184,6 +193,7 @@ private lemma map_symmPrimMap {K A B F ι : Type*} [Field K] [Ring A] [Ring B] [
     obtain ⟨l, hl⟩ := Quotient.exists_rep d.toMultiset
     simp only [symmPrimMap_monomial, map_smul, ← show (l : Multiset ι) = _ from hl,
       symmMultisetProd_coe, symmListProd_def, map_sum, map_list_prod, List.map_ofFn]; rfl
+
 /-- Over a char-$0$ field, `Bialgebra.primitiveLiftBialgHom K B` is unconditionally injective. -/
 theorem injective_primitiveLiftBialgHom {K B : Type*} [Field K] [CharZero K] [Ring B]
     [Bialgebra K B] : Function.Injective (primitiveLiftBialgHom K B) := by
@@ -216,6 +226,7 @@ private lemma eulerian_sum_congr_of_forall_ge [IsTakeuchiConilpotent K B] (b : B
     Finset.sum_subset (Finset.Ico_subset_Ico_right hAM) fun m hm hnot ↦ by
       rw [Finset.mem_Ico] at hm hnot; simp [g, hA m (by omega)]
   exact (sub h₀.choose_spec (le_max_left _ _)).trans (sub hN (le_max_right _ _)).symm
+
 variable (K B) in
 /-- The Eulerian idempotent $\log^\star(\mathrm{id})$ on $B$. -/
 noncomputable def eulerianIdempotent [IsTakeuchiConilpotent K B] : B →ₗ[K] B where
@@ -237,24 +248,29 @@ noncomputable def eulerianIdempotent [IsTakeuchiConilpotent K B] : B →ₗ[K] B
     rw [RingHom.id_apply, eulerian_sum_congr_of_forall_ge (r • b) (N := hb.choose) fun m hm ↦ by
         rw [map_smul, hb.choose_spec m hm, smul_zero], Finset.smul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by rw [map_smul, smul_comm]
+
 /-- Definitional unfolding of `Bialgebra.eulerianIdempotent` at $b \in B$. -/
 theorem eulerianIdempotent_def [IsTakeuchiConilpotent K B] (b : B) : eulerianIdempotent K B b =
     ∑ m ∈ Finset.Ico 1 (IsTakeuchiConilpotent.exists_augEndConvPow_eq_zero (R := K) b).choose,
       ((-1 : K) ^ (m - 1) / (m : K)) • augEndConvPow K B m b := (rfl)
+
 /-- Evaluation of `Bialgebra.eulerianIdempotent` at any bound $N$ annihilating `augEndConvPow`. -/
 theorem eulerianIdempotent_apply_of_forall_ge [IsTakeuchiConilpotent K B] (b : B) (N : ℕ)
     (hN : ∀ m ≥ N, augEndConvPow K B m b = 0) : eulerianIdempotent K B b =
       ∑ m ∈ Finset.Ico 1 N, ((-1 : K) ^ (m - 1) / (m : K)) • augEndConvPow K B m b :=
   eulerian_sum_congr_of_forall_ge b hN
+
 /-- `Bialgebra.eulerianIdempotent` vanishes on `1 : B`. -/
 @[simp] theorem eulerianIdempotent_one [IsTakeuchiConilpotent K B] :
     eulerianIdempotent K B 1 = 0 := by
   rw [eulerianIdempotent_apply_of_forall_ge 1 1 fun m hm ↦ by
     rw [← Nat.sub_add_cancel hm, augEndConvPow_succ_one]]; simp
+
 /-- `Bialgebra.eulerianIdempotent` vanishes on scalars `algebraMap K B c`. -/
 @[simp] theorem eulerianIdempotent_algebraMap [IsTakeuchiConilpotent K B] (c : K) :
     eulerianIdempotent K B (algebraMap K B c) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, eulerianIdempotent_one, smul_zero]
+
 /-- The counit of `Bialgebra.eulerianIdempotent K B b` is always `0`. -/
 @[simp] theorem counit_eulerianIdempotent [IsTakeuchiConilpotent K B] (b : B) :
     Coalgebra.counit (R := K) (eulerianIdempotent K B b) = 0 := by
@@ -269,6 +285,7 @@ theorem eulerianIdempotent_apply_of_forall_ge [IsTakeuchiConilpotent K B] (b : B
   simp only [AlgHom.convPostcomp_apply_ofConv, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
     Bialgebra.counitAlgHom_apply, ← augEndConvPow_def, ofConv_zero, LinearMap.zero_apply] at hx
   rw [map_smul, hx, smul_zero]
+
 /-- `Bialgebra.eulerianIdempotent` fixes every primitive element of $B$. -/
 theorem eulerianIdempotent_apply_of_isPrimitiveElem [IsTakeuchiConilpotent K B] {v : B}
     (hv : IsPrimitiveElem K v) : eulerianIdempotent K B v = v := by
@@ -281,6 +298,7 @@ end EulerianDefs
 
 private noncomputable def logPoly (K : Type*) [Field K] (N : ℕ) : Polynomial K :=
   ∑ m ∈ Finset.Ico 1 N, ((-1 : K) ^ (m - 1) / (m : K)) • Polynomial.X ^ m
+
 private lemma derivative_logPoly_mul_one_add_X (K : Type*) [Field K] [CharZero K] (N : ℕ) :
     (1 + Polynomial.X) * (logPoly K N).derivative = 1 - (-Polynomial.X) ^ (N - 1) := by
   rw [logPoly, map_sum, Finset.sum_Ico_eq_sum_range, Finset.sum_congr rfl fun k _ ↦ by
@@ -304,6 +322,7 @@ private lemma pderiv_polynomial_aeval {K σ : Type*} [CommRing K] (i : σ)
     rw [← Polynomial.C_mul_X_pow_eq_monomial]; rcases n with _ | m
     · simp
     · simp [Derivation.leibniz, (pderiv i).leibniz_pow]; ring
+
 private lemma coeff_eq_zero_of_U_pow {K : Type*} [CommRing K] (m : ℕ) (d : Fin 2 →₀ ℕ)
     (hd : d 0 + d 1 < m) :
     ((X 0 + X 1 + X 0 * X 1 : MvPolynomial (Fin 2) K) ^ m).coeff d = 0 := by classical
@@ -319,6 +338,7 @@ private lemma coeff_eq_zero_of_U_pow {K : Type*} [CommRing K] (m : ℕ) (d : Fin
         subst this; exact (mem_support_iff.1 he₂) (by simp [U] : U.constantCoeff = 0)
       have := ih e₁ he₁; simp only [Finsupp.add_apply]; omega
   exact not_not.1 fun hc ↦ absurd (hsupp m d (mem_support_iff.2 hc)) (by omega)
+
 private lemma logPoly_bivariate_coeff_eq_zero {K : Type*} [Field K] [CharZero K] {N : ℕ}
     (hN : 1 ≤ N) (d : Fin 2 →₀ ℕ) (hd0 : d 0 < N) (hd1 : d 1 < N) :
     (Polynomial.aeval (X 0 + X 1 + X 0 * X 1 : MvPolynomial (Fin 2) K) (logPoly K (2 * N)) -
@@ -462,14 +482,17 @@ variable {K B : Type*} [Field K] [CharZero K] [Ring B] [Bialgebra K B]
 theorem mem_primitive_eulerianIdempotent (b : B) :
     eulerianIdempotent K B b ∈ primitiveLieSubalgebra K B :=
   mem_primitiveLieSubalgebra.mpr (isPrimitiveElem_eulerianIdempotent b)
+
 /-- `Bialgebra.eulerianIdempotent` is pointwise idempotent when $B$ is cocommutative. -/
 @[simp] theorem eulerianIdempotent_idem (b : B) :
     eulerianIdempotent K B (eulerianIdempotent K B b) = eulerianIdempotent K B b :=
   eulerianIdempotent_apply_of_isPrimitiveElem (isPrimitiveElem_eulerianIdempotent b)
+
 /-- `Bialgebra.eulerianIdempotent` is idempotent under composition when $B$ is cocommutative. -/
 theorem eulerianIdempotent_comp_eulerianIdempotent :
     eulerianIdempotent K B ∘ₗ eulerianIdempotent K B = eulerianIdempotent K B :=
   LinearMap.ext eulerianIdempotent_idem
+
 /-- Primitive elements are the fixed points of `Bialgebra.eulerianIdempotent` when cocomm. -/
 theorem mem_primitiveLieSubalgebra_iff_eulerianIdempotent_eq (b : B) :
     b ∈ primitiveLieSubalgebra K B ↔ eulerianIdempotent K B b = b :=
@@ -487,6 +510,7 @@ open Polynomial (X eval comp derivative coeff_zero_eq_eval_zero eval_comp eval_f
 
 private noncomputable def expPoly (K : Type*) [Field K] (N : ℕ) : Polynomial K :=
   ∑ k ∈ Finset.range N, ((k.factorial : K)⁻¹) • X ^ k
+
 private lemma derivative_expPoly (K : Type*) [Field K] [CharZero K] {N : ℕ} (hN : 1 ≤ N) :
     (expPoly K N).derivative = expPoly K N - (((N - 1).factorial : K)⁻¹) • X ^ (N - 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hN; simp only [Nat.add_sub_cancel]
@@ -497,6 +521,7 @@ private lemma derivative_expPoly (K : Type*) [Field K] [CharZero K] {N : ℕ} (h
   refine Finset.sum_congr rfl fun k _ ↦ ?_; rw [map_smul, derivative_X_pow, Nat.add_sub_cancel,
     Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one, C_eq_algebraMap, ← Algebra.smul_def,
     smul_smul, mul_inv, mul_right_comm, inv_mul_cancel₀ (Nat.cast_add_one_ne_zero k), one_mul]
+
 private lemma expPoly_comp_logPoly_coeff_eq {K : Type*} [Field K] [CharZero K] {N : ℕ}
     (hN : 2 ≤ N) : ∀ k < N, ((expPoly K N).comp (logPoly K N) - (1 + X)).coeff k = 0 := by
   let Q : Polynomial K := (expPoly K N).comp (logPoly K N); let R := Q - (1 + X)
@@ -533,6 +558,7 @@ private lemma expPoly_comp_logPoly_coeff_eq {K : Type*} [Field K] [CharZero K] {
     rw [coeff_sub, add_mul, one_mul, coeff_add, coeff_derivative, hXR, add_zero, ih (by omega),
       sub_zero] at h0
     exact (mul_eq_zero.1 h0).resolve_right (Nat.cast_add_one_ne_zero k)
+
 private lemma exists_ge_id_eq_sum_convPow_eulerian {K B : Type*} [Field K] [CharZero K]
     [Ring B] [Bialgebra K B] [IsTakeuchiConilpotent K B] (M : ℕ) (b : B) :
     ∃ N ≥ max 2 M, b = ∑ m ∈ Finset.range N,
@@ -591,6 +617,7 @@ private lemma convPow_eulerianIdempotent_mem_range [IsTakeuchiConilpotent K B]
     exact mul_mem ⟨UniversalEnvelopingAlgebra.ι K ⟨eulerianIdempotent K B (𝓡.left i),
       mem_primitive_eulerianIdempotent _⟩, primitiveLiftBialgHom_ι _⟩
       (convPow_eulerianIdempotent_mem_range k (𝓡.right i))
+
 /-- **Cartier–Milnor–Moore surjectivity**: `primitiveLiftBialgHom` is surjective. -/
 theorem surjective_primitiveLiftBialgHom_of_isCocomm [IsTakeuchiConilpotent K B]
     [Coalgebra.IsCocomm K B] : Function.Surjective (primitiveLiftBialgHom K B) := fun b ↦ by
@@ -599,10 +626,12 @@ theorem surjective_primitiveLiftBialgHom_of_isCocomm [IsTakeuchiConilpotent K B]
     UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B) →ₐ[K] B).range
   exact hb_eq ▸ sum_mem fun k _ ↦
     Subalgebra.smul_mem _ (convPow_eulerianIdempotent_mem_range k b) _
+
 /-- **Cartier–Milnor–Moore bijectivity**: `Bialgebra.primitiveLiftBialgHom K B` is bijective. -/
 theorem bijective_primitiveLiftBialgHom [IsTakeuchiConilpotent K B] [Coalgebra.IsCocomm K B] :
     Function.Bijective (primitiveLiftBialgHom K B) :=
   ⟨injective_primitiveLiftBialgHom, surjective_primitiveLiftBialgHom_of_isCocomm⟩
+
 variable (K B) in
 /-- **Cartier–Milnor–Moore theorem**: isomorphism $U(\mathrm{Prim}(B)) \simeqₐc[K] B$. -/
 noncomputable def cartierMilnorMooreEquiv [IsTakeuchiConilpotent K B] [Coalgebra.IsCocomm K B] :
@@ -614,22 +643,27 @@ variable [IsTakeuchiConilpotent K B] [Coalgebra.IsCocomm K B]
 theorem cartierMilnorMooreEquiv_def : (cartierMilnorMooreEquiv K B :
     UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B) →ₐc[K] B) =
     primitiveLiftBialgHom K B := (rfl)
+
 /-- Underlying bialgebra morphism of `Bialgebra.cartierMilnorMooreEquiv`. -/
 @[simp] theorem cartierMilnorMooreEquiv_toBialgHom : (cartierMilnorMooreEquiv K B :
     UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B) →ₐc[K] B) =
     primitiveLiftBialgHom K B := (rfl)
+
 /-- Forward evaluation of `Bialgebra.cartierMilnorMooreEquiv`. -/
 @[simp, grind =] theorem cartierMilnorMooreEquiv_apply
     (u : UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B)) :
     cartierMilnorMooreEquiv K B u = primitiveLiftBialgHom K B u := (rfl)
+
 /-- `Bialgebra.cartierMilnorMooreEquiv` maps a Lie generator `ι K x` to `(x : B)`. -/
 theorem cartierMilnorMooreEquiv_ι (x : primitiveLieSubalgebra K B) :
     cartierMilnorMooreEquiv K B (UniversalEnvelopingAlgebra.ι K x) = (x : B) :=
   primitiveLiftBialgHom_ι x
+
 /-- Simp-normal form of `Bialgebra.cartierMilnorMooreEquiv_ι` on `mkAlgHom` generators. -/
 theorem cartierMilnorMooreEquiv_ι' (x : primitiveLieSubalgebra K B) : cartierMilnorMooreEquiv K B
     (UniversalEnvelopingAlgebra.mkAlgHom K _ (TensorAlgebra.ι K x)) = (x : B) :=
   primitiveLiftBialgHom_ι' x
+
 /-- The inverse of `Bialgebra.cartierMilnorMooreEquiv` sends `(x : B)` to `ι K x`. -/
 @[simp] theorem cartierMilnorMooreEquiv_symm_apply_primitive (x : primitiveLieSubalgebra K B) :
     (cartierMilnorMooreEquiv K B).symm (x : B) = UniversalEnvelopingAlgebra.ι K x := by
@@ -646,12 +680,14 @@ theorem cartierMilnorMooreEquiv_map_antipode
     cartierMilnorMooreEquiv K B (HopfAlgebra.antipode K u) =
       HopfAlgebra.antipode K (cartierMilnorMooreEquiv K B u) :=
   BialgHomClass.map_antipode (cartierMilnorMooreEquiv K B) u
+
 /-- `Bialgebra.cartierMilnorMooreEquiv` intertwines `UniversalEnvelopingAlgebra.antipode`. -/
 theorem cartierMilnorMooreHopfAntipode
     (u : UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B)) :
     cartierMilnorMooreEquiv K B (UniversalEnvelopingAlgebra.antipode K u) =
       HopfAlgebra.antipode K (cartierMilnorMooreEquiv K B u) :=
   BialgHomClass.map_antipode (cartierMilnorMooreEquiv K B) u
+
 /-- Inverse of `Bialgebra.cartierMilnorMooreEquiv` intertwines the Hopf antipodes. -/
 theorem cartierMilnorMooreEquiv_symm_map_antipode (b : B) :
     (cartierMilnorMooreEquiv K B).symm (HopfAlgebra.antipode K b) =
@@ -683,6 +719,7 @@ private lemma sum_submodule_le_iff' {ι M : Type*} [AddCommMonoid M] [Module K M
   | empty => simp
   | insert _ _ ha ih =>
     rw [Finset.sum_insert ha, Submodule.add_eq_sup, sup_le_iff, ih, Finset.forall_mem_insert]
+
 private lemma map_comul_mem_of_isConnectedGraded {M : Type*} [AddCommMonoid M] [Module K M]
     (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ] [IsConnectedGraded K ℬ] {n : ℕ} {x : B}
     (hx : x ∈ ℬ n) (f : B ⊗[K] B →ₗ[K] M) (S : Submodule K M)
@@ -694,11 +731,13 @@ private lemma map_comul_mem_of_isConnectedGraded {M : Type*} [AddCommMonoid M] [
   induction t using _root_.TensorProduct.inductionOn with
   | tmul u v => exact hf ij.1 ij.2 (Finset.mem_antidiagonal.1 hij) u.1 u.2 v.1 v.2
   | add _ _ h₁ h₂ => simp only [map_add]; exact add_mem h₁ h₂
+
 private lemma augEnd_mem_grade (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] {n : ℕ} {x : B} (hx : x ∈ ℬ n) : augEnd K B x ∈ ℬ n := by
   rcases n with _ | n
   · obtain ⟨_, rfl⟩ := grade_zero_le_range (ℬ := ℬ) hx; simp
   · simpa [augEnd_apply, counit_eq_zero_of_mem_pos (ℬ := ℬ) (Nat.succ_pos n) hx] using hx
+
 /-- Every `Bialgebra.augEndConvPow K B m` preserves homogeneous components `ℬ n`. -/
 theorem augEndConvPow_mem_grade (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] :
@@ -714,6 +753,7 @@ theorem augEndConvPow_mem_grade (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ
       (augEnd K B) (augEndConvPow K B m)) (ℬ n) fun i j h _ hu _ hv ↦ ?_
     simpa only [LinearMap.comp_apply, map_tmul, LinearMap.mul'_apply] using
       h ▸ SetLike.GradedMul.mul_mem (augEnd_mem_grade ℬ hu) (augEndConvPow_mem_grade ℬ m hv)
+
 /-- Any primitive element in a connected $\mathbb{N}$-graded bialgebra has degree-`0` part `0`. -/
 theorem decompose_zero_eq_zero_of_mem_primitiveLieSubalgebra (ℬ : ℕ → Submodule K B)
     [GradedAlgebra ℬ] [IsConnectedGraded K ℬ] {x : B} (hx : x ∈ primitiveLieSubalgebra K B) :
@@ -726,22 +766,27 @@ theorem decompose_zero_eq_zero_of_mem_primitiveLieSubalgebra (ℬ : ℕ → Subm
         (Nat.pos_of_ne_zero hk0) (DirectSum.decompose ℬ x k).2) (fun h ↦ (h h0).elim), ← hr]
       at hc; rw [← hr, show r = 0 by simpa using hc, map_zero]
   · simp [DFinsupp.notMem_support_iff.1 h0]
+
 variable (K) in
 /-- Preimage $\mathbb{N}$-grading on $U(\mathrm{Prim}(B))$ along `primitiveLiftBialgHom`. -/
 noncomputable def preimageGrade (ℬ : ℕ → Submodule K B) (n : ℕ) :
     Submodule K (UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B)) :=
   (ℬ n).comap (primitiveLiftBialgHom K B).toLinearMap
+
 /-- Definitional unfolding of `Bialgebra.preimageGrade`. -/
 theorem preimageGrade_def (ℬ : ℕ → Submodule K B) (n : ℕ) :
     preimageGrade K ℬ n = (ℬ n).comap (primitiveLiftBialgHom K B).toLinearMap := (rfl)
+
 /-- Membership characterization of `Bialgebra.preimageGrade`. -/
 @[simp, grind =] theorem mem_preimageGrade_iff (ℬ : ℕ → Submodule K B) (n : ℕ)
     (u : UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B)) :
     u ∈ preimageGrade K ℬ n ↔ primitiveLiftBialgHom K B u ∈ ℬ n := Iff.rfl
+
 /-- Every Lie generator `ι K x` with `(x : B) ∈ ℬ n` lies in `Bialgebra.preimageGrade K ℬ n`. -/
 theorem ι_mem_preimageGrade (ℬ : ℕ → Submodule K B) {n : ℕ} {x : primitiveLieSubalgebra K B}
     (hx : (x : B) ∈ ℬ n) : UniversalEnvelopingAlgebra.ι K x ∈ preimageGrade K ℬ n := by
   rwa [mem_preimageGrade_iff, primitiveLiftBialgHom_ι]
+
 variable (K) in
 /-- Degree-$n$ submodule spanned by products of homogeneous primitive elements. -/
 noncomputable def primSpanGrade (ℬ : ℕ → Submodule K B) (n : ℕ) :
@@ -749,6 +794,7 @@ noncomputable def primSpanGrade (ℬ : ℕ → Submodule K B) (n : ℕ) :
   Submodule.span K {u | ∃ (k : ℕ) (p : Fin k → primitiveLieSubalgebra K B) (d : Fin k → ℕ),
     (∀ j, (p j : B) ∈ ℬ (d j)) ∧ (∑ j, d j = n) ∧
       (List.ofFn (fun j ↦ UniversalEnvelopingAlgebra.ι K (p j))).prod = u}
+
 /-- Definitional unfolding of `Bialgebra.primSpanGrade`. -/
 theorem primSpanGrade_def (ℬ : ℕ → Submodule K B) (n : ℕ) :
     primSpanGrade K ℬ n = Submodule.span K {u | ∃ (k : ℕ) (p : Fin k → primitiveLieSubalgebra K B)
@@ -764,6 +810,7 @@ theorem eulerianIdempotent_mem_grade (ℬ : ℕ → Submodule K B) [GradedAlgebr
   rw [eulerianIdempotent_apply_of_forall_ge x (n + 1) fun _ hm ↦
     augEndConvPow_eq_zero_of_mem_grade (ℬ := ℬ) hm hx]
   exact sum_mem fun m _ ↦ Submodule.smul_mem _ _ (augEndConvPow_mem_grade ℬ m hx)
+
 private lemma convPow_eulerian_eq_zero_of_lt (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] [IsTakeuchiConilpotent K B] : ∀ (m : ℕ) (x : B) {d : ℕ},
     x ∈ ℬ d → d < m → ((toConv (eulerianIdempotent K B)) ^ m) x = 0
@@ -787,6 +834,7 @@ theorem eulerianIdempotent_mem_primitive_inf_grade (ℬ : ℕ → Submodule K B)
     {n : ℕ} {x : B} (hx : x ∈ ℬ n) :
     eulerianIdempotent K B x ∈ (primitiveLieSubalgebra K B).toSubmodule ⊓ ℬ n :=
   ⟨mem_primitive_eulerianIdempotent x, eulerianIdempotent_mem_grade ℬ hx⟩
+
 /-- Homogeneous components of any `x ∈ primitiveLieSubalgebra K B` are primitive. -/
 theorem mem_primitiveLieSubalgebra_decompose (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] [Coalgebra.IsCocomm K B] {x : B} (hx : x ∈ primitiveLieSubalgebra K B)
@@ -807,6 +855,7 @@ theorem mem_primitiveLieSubalgebra_decompose (ℬ : ℕ → Submodule K B) [Grad
       (fun hnot ↦ (hnot hn).elim), ite_eq_left rfl] at hc
     exact hc ▸ mem_primitive_eulerianIdempotent _
   · rw [DFinsupp.notMem_support_iff.1 hn, ZeroMemClass.coe_zero]; exact zero_mem _
+
 variable (K) in
 /-- **Cartier–Milnor–Moore equivalence for connected $\mathbb{N}$-graded bialgebras**. -/
 noncomputable def cartierMilnorMooreEquivOfConnectedGraded (ℬ : ℕ → Submodule K B)
@@ -814,11 +863,13 @@ noncomputable def cartierMilnorMooreEquivOfConnectedGraded (ℬ : ℕ → Submod
     UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B) ≃ₐc[K] B :=
   let _ : IsTakeuchiConilpotent K B := IsConnectedGraded.isTakeuchiConilpotent ℬ
   cartierMilnorMooreEquiv K B
+
 /-- Forward evaluation of `Bialgebra.cartierMilnorMooreEquivOfConnectedGraded`. -/
 @[simp, grind =] theorem cartierMilnorMooreEquivOfConnectedGraded_apply (ℬ : ℕ → Submodule K B)
     [GradedAlgebra ℬ] [IsConnectedGraded K ℬ] [Coalgebra.IsCocomm K B]
     (u : UniversalEnvelopingAlgebra K (primitiveLieSubalgebra K B)) :
     cartierMilnorMooreEquivOfConnectedGraded K ℬ u = primitiveLiftBialgHom K B u := (rfl)
+
 variable (K) in
 /-- Preimage grading `Bialgebra.preimageGrade K ℬ` equips $U(\mathrm{Prim}(B))$ as graded. -/
 @[instance_reducible] noncomputable def gradedAlgebraPreimageGrade (ℬ : ℕ → Submodule K B)
@@ -853,6 +904,7 @@ variable (K) in
         simp only [DirectSum.coeAddMonoidHom_of, DirectSum.decompose_of_mem ℬ (x := e u.1) u.2,
           dmap, DirectSum.toAddMonoid_of, AddMonoidHom.coe_comp, Function.comp_apply]
         congr 1; exact Subtype.ext (e.symm_apply_apply u.1) }
+
 /-- The preimage grading `Bialgebra.preimageGrade K ℬ` satisfies `Bialgebra.IsConnectedGraded`. -/
 theorem isConnectedGraded_preimageGrade (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] [Coalgebra.IsCocomm K B] :
@@ -885,6 +937,7 @@ theorem isConnectedGraded_preimageGrade (ℬ : ℕ → Submodule K B) [GradedAlg
           (preimageGrade K ℬ kl.2).subtype)) (fun _ _ ↦ zero_le) hij)
         ⟨⟨e.symm a.1, (mem_preimageGrade_iff ℬ _ _).2 ((e.apply_symm_apply _).symm ▸ a.2)⟩ ⊗ₜ[K]
           ⟨e.symm b.1, (mem_preimageGrade_iff ℬ _ _).2 ((e.apply_symm_apply _).symm ▸ b.2)⟩, rfl⟩
+
 private lemma convPow_eulerian_mem_map_primSpanGrade (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] [IsTakeuchiConilpotent K B] [Coalgebra.IsCocomm K B] :
     ∀ (m n : ℕ) {x : B}, x ∈ ℬ n → ((toConv (eulerianIdempotent K B)) ^ m) x ∈
@@ -919,6 +972,7 @@ private lemma convPow_eulerian_mem_map_primSpanGrade (ℬ : ℕ → Submodule K 
           by rw [List.ofFn_succ, List.prod_cons]; rfl⟩
     · change (primitiveLiftBialgHom K B) _ = _
       rw [map_mul, primitiveLiftBialgHom_ι]; exact congrArg (_ * ·) hweq
+
 /-- `Bialgebra.preimageGrade K ℬ n` coincides with `Bialgebra.primSpanGrade K ℬ n`. -/
 theorem preimageGrade_eq_primSpanGrade (ℬ : ℕ → Submodule K B) [GradedAlgebra ℬ]
     [IsConnectedGraded K ℬ] [Coalgebra.IsCocomm K B] (n : ℕ) :
@@ -977,6 +1031,7 @@ private lemma mul_lcoeff_comul_polynomial_rat (i j : ℕ) (p : Polynomial ℚ) :
         LinearMap.mul'_apply]; simp [mul_comm]
     · rw [Finset.sum_eq_zero fun ab hab ↦ ht ab fun h ↦ hk (by
         simpa [h] using (Finset.mem_antidiagonal.1 hab).symm)]; simp [Ne.symm hk]
+
 /-- In `Polynomial ℚ`, an element is primitive iff it is a scalar multiple of `Polynomial.X`. -/
 theorem isPrimitiveElem_polynomial_rat_iff (p : Polynomial ℚ) :
     IsPrimitiveElem ℚ p ↔ ∃ c : ℚ, p = Polynomial.C c * Polynomial.X := by
@@ -999,6 +1054,7 @@ theorem isPrimitiveElem_polynomial_rat_iff (p : Polynomial ℚ) :
       rw [ite_eq_right (by omega),
         (mul_eq_zero.1 hev).resolve_left (Nat.cast_ne_zero.2 (by omega))]
   · rw [hc, C_mul']; exact IsSkewPrimitiveElem.smul ⟨counit_X, by rw [comul_X, add_comm]⟩ c
+
 /-- Positive witness on `Polynomial ℚ` (`ℚ[X]`): CMM holds and `eulerianIdempotent` fixes `X`
 and annihilates `X ^ 2`. -/
 theorem polynomial_rat_cartierMilnorMoore_witness :
@@ -1022,6 +1078,7 @@ theorem polynomial_rat_cartierMilnorMoore_witness :
   exact ⟨inferInstance, inferInstance, inferInstance, bijective_primitiveLiftBialgHom,
     eulerianIdempotent_apply_of_isPrimitiveElem hX, hX2,
     cartierMilnorMooreEquiv_symm_apply_primitive ⟨_, mem_primitiveLieSubalgebra.mpr hX⟩⟩
+
 /-- Negative witness: `Polynomial (ZMod 2)` fails injectivity of `primitiveLiftBialgHom` and
 bivariate `MvPolynomial.aeval`. -/
 theorem polynomial_zmodTwo_not_injective_primitiveLiftBialgHom :

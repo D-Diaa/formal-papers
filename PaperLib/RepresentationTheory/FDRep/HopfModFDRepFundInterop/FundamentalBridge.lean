@@ -87,12 +87,14 @@ theorem ofFDRepUnitIso_inv_naturality {V W : FDRep k G} (f : V ⟶ W) :
       (FDRep.ofFDRepUnitIso V).inv ≫ f := by
   rw [Iso.comp_inv_eq, Category.assoc, FDRep.ofFDRepUnitIso_hom_naturality, ← Category.assoc,
     Iso.inv_hom_id, Category.id_comp]
+
 /-- Inverse naturality square for `fdRepCounitIso`. -/
 theorem fdRepCounitIso_inv_naturality {M N : FiniteHopfModuleCat k k[G]} (f : M ⟶ N) :
     (fdRepCounitIso M).inv ≫ (ofFDRep k G).map ((toFDRep k G).map f) =
       f ≫ (fdRepCounitIso N).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, ← fdRepCounitIso_hom_naturality, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
+
 /-- Second triangle identity for `equivalenceFDRep`: `(ofFDRepUnitIso (toFDRep M)).hom` composed
 with `(toFDRep).map (fdRepCounitIso M).hom` is the identity on `(toFDRep k G).obj M`. -/
 theorem ofFDRepUnitIso_hom_comp_toFDRep_fdRepCounitIso_hom
@@ -105,35 +107,42 @@ theorem ofFDRepUnitIso_hom_comp_toFDRep_fdRepCounitIso_hom
     Action.id_hom, FGModuleCat.hom_hom_id, LinearMap.id_apply]
   rw [toFDRep_map_hom_hom_hom_apply, FDRep.ofFDRepUnitIso_hom_hom_hom_hom_apply,
     fdRepCounitIso_hom_hom_hom_apply, LinearEquiv.apply_symm_apply]
+
 /-- `ofFDRep k G` preserves `Module.finrank` over `k`. -/
 @[scoped simp]
 theorem ofFDRep_finrank_eq (V : FDRep k G) :
     Module.finrank k ((ofFDRep k G).obj V) = Module.finrank k V :=
   (FDRep.ofFDRepLinearEquiv V).finrank_eq
+
 /-- `toFDRep k G` preserves `Module.finrank` over `k`. -/
 @[scoped simp]
 theorem toFDRep_finrank_eq (M : FiniteHopfModuleCat k k[G]) :
     Module.finrank k ((toFDRep k G).obj M) = Module.finrank k M :=
   rfl
+
 /-- Applying `toFDRep` after `ofFDRep` preserves `FDRep.character`. -/
 @[scoped simp]
 theorem toFDRep_ofFDRep_character_eq (V : FDRep k G) :
     ((toFDRep k G).obj ((ofFDRep k G).obj V)).character = V.character :=
   (FDRep.char_iso (FDRep.ofFDRepUnitIso V)).symm
+
 /-- Trace formula for the character of `(toFDRep k G).obj M`. -/
 theorem toFDRep_character_eq_trace (M : FiniteHopfModuleCat k k[G]) (g : G) :
     ((toFDRep k G).obj M).character g =
       LinearMap.trace k M (Algebra.lsmul k k M (MonoidAlgebra.single g (1 : k))) :=
   rfl
+
 /-- Isomorphic `k[G]`-modules in `FiniteHopfModuleCat` induce equal characters under `toFDRep`. -/
 theorem toFDRep_character_iso {M N : FiniteHopfModuleCat k k[G]} (e : M ≅ N) :
     ((toFDRep k G).obj M).character = ((toFDRep k G).obj N).character :=
   FDRep.char_iso ((toFDRep k G).mapIso e)
+
 /-- Representations with isomorphic `ofFDRep` images have equal characters. -/
 theorem ofFDRep_character_iso {V W : FDRep k G}
     (e : (ofFDRep k G).obj V ≅ (ofFDRep k G).obj W) : V.character = W.character := by
   rw [← toFDRep_ofFDRep_character_eq V, ← toFDRep_ofFDRep_character_eq W]
   exact toFDRep_character_iso e
+
 /-- **Required declaration 1**: Unified naturality, equivalence triangle compatibility, and
 dimension/character preservation for `ofFDRep`, `toFDRep`, `FDRep.ofFDRepUnitIso`,
 `fdRepCounitIso`, and `equivalenceFDRep`. -/
@@ -200,6 +209,7 @@ instance [AddCommGroup M] : AddCommGroup (ResModule φ M) where
   zsmul z x := ⟨z • x.val⟩; zsmul_zero' _ := ResModule.ext (zero_smul ℤ _)
   zsmul_succ' _ _ := ResModule.ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := ResModule.ext (SubNegMonoid.zsmul_neg' _ _)
+
 instance [AddCommGroup M] [Module B M] : Module A (ResModule φ M) where
   smul a x := ⟨φ a • x.val⟩
   one_smul x := ResModule.ext (by change φ 1 • x.val = x.val; rw [map_one, one_smul])
@@ -211,11 +221,14 @@ instance [AddCommGroup M] [Module B M] : Module A (ResModule φ M) where
   add_smul a b x :=
     ResModule.ext (by change φ (a + b) • x.val = φ a • x.val + φ b • x.val; rw [map_add, add_smul])
   zero_smul x := ResModule.ext (by change φ 0 • x.val = 0; rw [map_zero, zero_smul])
+
 instance [AddCommGroup M] [Module B M] : Module k (ResModule φ M) :=
   Module.compHom (ResModule φ M) (algebraMap k A)
+
 instance [AddCommGroup M] [Module B M] :
     IsScalarTower k A (ResModule φ M) :=
   IsScalarTower.of_compHom k A (ResModule φ M)
+
 /-- Underlying `k`-linear equivalence `ResModule φ M ≃ₗ[k] M`. -/
 @[expose]
 def resModuleLinearEquiv [AddCommGroup M] [Module k M] [Module B M] [IsScalarTower k B M] :
@@ -223,6 +236,7 @@ def resModuleLinearEquiv [AddCommGroup M] [Module k M] [Module B M] [IsScalarTow
   toFun x := x.val; invFun m := ⟨m⟩; left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl
   map_smul' r x := by
     change φ (algebraMap k A r) • x.val = r • x.val; rw [AlgHom.commutes, algebraMap_smul]
+
 instance [AddCommGroup M] [Module k M] [Module B M] [IsScalarTower k B M] [Module.Finite k M] :
     Module.Finite k (ResModule φ M) :=
   Module.Finite.equiv (resModuleLinearEquiv φ M).symm
@@ -247,27 +261,32 @@ def resFiniteHopfModule (φ : A →ₐ[k] B) :
        map_add' := fun _ _ ↦ ResModule.ext (map_add f.hom.hom _ _)
        map_smul' := fun a x ↦ ResModule.ext (f.hom.hom.map_smul (φ a) x.val) } :
       ResModule φ M →ₗ[A] ResModule φ N)
+
 /-- Canonical `k`-linear equivalence `(resFiniteHopfModule φ).obj M ≃ₗ[k] M`. -/
 @[expose]
 def resFiniteHopfModuleEquiv (φ : A →ₐ[k] B) (M : FiniteHopfModuleCat k B) :
     (resFiniteHopfModule φ).obj M ≃ₗ[k] M :=
   resModuleLinearEquiv φ M
+
 /-- Definitional forward evaluation of `resFiniteHopfModuleEquiv`. -/
 theorem resFiniteHopfModuleEquiv_apply (φ : A →ₐ[k] B) (M : FiniteHopfModuleCat k B)
     (x : (resFiniteHopfModule φ).obj M) :
     resFiniteHopfModuleEquiv φ M x = x.val :=
   rfl
+
 /-- Definitional inverse evaluation of `resFiniteHopfModuleEquiv`. -/
 @[simp]
 theorem resFiniteHopfModuleEquiv_symm_apply (φ : A →ₐ[k] B) (M : FiniteHopfModuleCat k B)
     (m : M) :
     (resFiniteHopfModuleEquiv φ M).symm m = ResModule.of m :=
   rfl
+
 /-- Action of `a : A` under `resFiniteHopfModuleEquiv`. -/
 theorem resFiniteHopfModuleEquiv_smul (φ : A →ₐ[k] B) (M : FiniteHopfModuleCat k B) (a : A)
     (x : (resFiniteHopfModule φ).obj M) :
     resFiniteHopfModuleEquiv φ M (a • x) = φ a • resFiniteHopfModuleEquiv φ M x :=
   rfl
+
 /-- Evaluation of `(resFiniteHopfModule φ).map f` under `resFiniteHopfModuleEquiv`. -/
 @[simp]
 theorem resFiniteHopfModuleEquiv_map (φ : A →ₐ[k] B) {M N : FiniteHopfModuleCat k B} (f : M ⟶ N)
@@ -275,11 +294,13 @@ theorem resFiniteHopfModuleEquiv_map (φ : A →ₐ[k] B) {M N : FiniteHopfModul
     resFiniteHopfModuleEquiv φ N (((resFiniteHopfModule φ).map f).hom.hom x) =
       f.hom.hom (resFiniteHopfModuleEquiv φ M x) :=
   rfl
+
 /-- Dimension preservation for `resFiniteHopfModule`. -/
 @[simp]
 theorem resFiniteHopfModule_finrank_eq (φ : A →ₐ[k] B) (M : FiniteHopfModuleCat k B) :
     Module.finrank k ((resFiniteHopfModule φ).obj M) = Module.finrank k M :=
   (resFiniteHopfModuleEquiv φ M).finrank_eq
+
 /-- Identity comparison for `resFiniteHopfModule (AlgHom.id k A)`. -/
 def resFiniteHopfModuleIdIso :
     resFiniteHopfModule (AlgHom.id k A) ≅ 𝟭 (FiniteHopfModuleCat k A) :=
@@ -289,6 +310,7 @@ def resFiniteHopfModuleIdIso :
          right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
         (resFiniteHopfModule (AlgHom.id k A)).obj M ≃ₗ[A] M))
     fun _ ↦ by ext x; simp [hom_hom_comp, LinearEquiv.toFiniteHopfModuleCatIso_hom_hom]; rfl
+
 /-- Composition comparison for `resFiniteHopfModule` along composable algebra homomorphisms. -/
 def resFiniteHopfModuleCompIso {C : Type*} [Ring C] [Algebra k C]
     (φ : A →ₐ[k] B) (ψ : B →ₐ[k] C) :
@@ -300,6 +322,7 @@ def resFiniteHopfModuleCompIso {C : Type*} [Ring C] [Algebra k C]
         (resFiniteHopfModule ψ ⋙ resFiniteHopfModule φ).obj M ≃ₗ[A]
           (resFiniteHopfModule (ψ.comp φ)).obj M))
     fun _ ↦ by ext x; simp [hom_hom_comp, LinearEquiv.toFiniteHopfModuleCatIso_hom_hom]; rfl
+
 /-- Natural isomorphism between `resFiniteHopfModule` functors along equal algebra maps. -/
 def resFiniteHopfModuleCongr {φ ψ : A →ₐ[k] B} (h : φ = ψ) :
     resFiniteHopfModule φ ≅ resFiniteHopfModule ψ :=
@@ -322,10 +345,12 @@ bialgebra homomorphism `φ : A →ₐc[k] B`. -/
 abbrev resBialgFiniteHopfModule (φ : A →ₐc[k] B) :
     FiniteHopfModuleCat k B ⥤ FiniteHopfModuleCat k A :=
   resFiniteHopfModule (φ : A →ₐ[k] B)
+
 /-- Underlying `k`-linear equivalence `(resBialgFiniteHopfModule φ).obj M ≃ₗ[k] M`. -/
 abbrev resBialgEquiv (φ : A →ₐc[k] B) (M : FiniteHopfModuleCat k B) :
     (resBialgFiniteHopfModule φ).obj M ≃ₗ[k] M :=
   resFiniteHopfModuleEquiv (φ : A →ₐ[k] B) M
+
 /-- Unit comparison `A`-linear equivalence for `resBialgFiniteHopfModule φ`. -/
 @[expose]
 def resBialgUnitEquiv (φ : A →ₐc[k] B) :
@@ -355,6 +380,7 @@ def resBialgUnitEquiv (φ : A →ₐc[k] B) :
           rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
         exact hL.trans ((congrArg (· * trivialEquiv k A r)
           (CoalgHomClass.counit_comp_apply φ a).symm).trans hR.symm) }
+
 /-- Evaluation of `resBialgUnitEquiv` under `trivialEquiv`. -/
 @[simp]
 theorem trivialEquiv_resBialgUnitEquiv (φ : A →ₐc[k] B)
@@ -365,6 +391,7 @@ theorem trivialEquiv_resBialgUnitEquiv (φ : A →ₐc[k] B)
     ((resBialgEquiv φ (𝟙_ (FiniteHopfModuleCat k B))).symm
       ((trivialEquiv k B).symm (trivialEquiv k A r)))) = _
   rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+
 /-- Tensor comparison `A`-linear equivalence for `resBialgFiniteHopfModule φ`. -/
 @[expose]
 def resBialgTensorEquiv (φ : A →ₐc[k] B) (M N : FiniteHopfModuleCat k B) :
@@ -407,6 +434,7 @@ def resBialgTensorEquiv (φ : A →ₐc[k] B) (M N : FiniteHopfModuleCat k B) :
             simp only [_root_.TensorProduct.map_tmul, _root_.TensorProduct.congr_tmul,
               tensorPairAction_tmul, resFiniteHopfModuleEquiv_smul]
             rfl }
+
 /-- Evaluation of `resBialgTensorEquiv` on pure tensors under `tensorEquiv`. -/
 theorem tensorEquiv_resBialgTensorEquiv_tmul (φ : A →ₐc[k] B) (M N : FiniteHopfModuleCat k B)
     (m : (resBialgFiniteHopfModule φ).obj M) (n : (resBialgFiniteHopfModule φ).obj N) :
@@ -416,6 +444,7 @@ theorem tensorEquiv_resBialgTensorEquiv_tmul (φ : A →ₐc[k] B) (M N : Finite
     ((tensorEquiv k B M N).symm (_root_.TensorProduct.congr (resBialgEquiv φ M)
       (resBialgEquiv φ N) (tensorEquiv k A _ _ (tmul k A m n)))))) = _
   simp only [LinearEquiv.apply_symm_apply, tensorEquiv_tmul, _root_.TensorProduct.congr_tmul]
+
 /-- Evaluation of `resBialgTensorEquiv` on pure tensors under `resBialgEquiv`. -/
 @[simp]
 theorem resBialgEquiv_resBialgTensorEquiv_tmul (φ : A →ₐc[k] B) (M N : FiniteHopfModuleCat k B)
@@ -424,6 +453,7 @@ theorem resBialgEquiv_resBialgTensorEquiv_tmul (φ : A →ₐc[k] B) (M N : Fini
       tmul k B (resBialgEquiv φ M m) (resBialgEquiv φ N n) := by
   apply (tensorEquiv k B M N).injective
   rw [tensorEquiv_resBialgTensorEquiv_tmul, tensorEquiv_tmul]
+
 /-- Bialgebra pullback `resBialgFiniteHopfModule φ` is a monoidal functor whose unit and tensor
 comparisons are the underlying `k`-vector space identities. -/
 instance instMonoidalResBialgFiniteHopfModule (φ : A →ₐc[k] B) :
@@ -483,12 +513,14 @@ instance instMonoidalResBialgFiniteHopfModule (φ : A →ₐc[k] B) :
         simp only [hom_hom_comp, LinearMap.comp_apply, LinearEquiv.toFiniteHopfModuleCatIso_hom_hom,
           LinearEquiv.coe_coe, whiskerLeft_tmul, rightUnitor_hom_tmul, resFiniteHopfModuleEquiv_map,
           resBialgEquiv_resBialgTensorEquiv_tmul, trivialEquiv_resBialgUnitEquiv, map_smul] }
+
 /-- Tensor comparison `μ` of `resBialgFiniteHopfModule φ` equals `resBialgTensorEquiv`. -/
 @[simp]
 theorem resBialgFiniteHopfModule_μ_hom_hom (φ : A →ₐc[k] B) (M N : FiniteHopfModuleCat k B) :
     (Functor.LaxMonoidal.μ (resBialgFiniteHopfModule φ) M N).hom.hom =
       (resBialgTensorEquiv φ M N).toLinearMap :=
   LinearEquiv.toFiniteHopfModuleCatIso_hom_hom _
+
 /-- Evaluation of the tensor comparison `μ` of `resBialgFiniteHopfModule φ` on pure tensors. -/
 theorem resBialgFiniteHopfModule_μ_tmul (φ : A →ₐc[k] B) (M N : FiniteHopfModuleCat k B)
     (m : (resBialgFiniteHopfModule φ).obj M) (n : (resBialgFiniteHopfModule φ).obj N) :
@@ -510,17 +542,20 @@ abbrev taftToFDRep :
     FiniteHopfModuleCat k (TaftHopf k n q hq) ⥤ FDRep k (Multiplicative (ZMod n)) :=
   resBialgFiniteHopfModule (TaftHopf.groupInclBialgHom (hq := hq)) ⋙
     toFDRep k (Multiplicative (ZMod n))
+
 /-- Inflation functor from cyclic representations `FDRep k (Multiplicative (ZMod n))` to
 finite `TaftHopf k n q hq`-modules via `TaftHopf.groupProjBialgHom`. -/
 abbrev fdRepToTaft :
     FDRep k (Multiplicative (ZMod n)) ⥤ FiniteHopfModuleCat k (TaftHopf k n q hq) :=
   ofFDRep k (Multiplicative (ZMod n)) ⋙
     resBialgFiniteHopfModule (TaftHopf.groupProjBialgHom (hq := hq))
+
 /-- Canonical `k`-linear equivalence `(fdRepToTaft hq).obj V ≃ₗ[k] V`. -/
 @[expose]
 def fdRepToTaftLinearEquiv (V : FDRep k (Multiplicative (ZMod n))) :
     (fdRepToTaft hq).obj V ≃ₗ[k] V :=
   (resBialgEquiv (TaftHopf.groupProjBialgHom (hq := hq)) _).trans (FDRep.ofFDRepLinearEquiv V)
+
 /-- **Required declaration 2**: Clean `@[simp]` evaluation rule intertwining
 `FDRep.ofFDRepLinearEquiv` on `(ofFDRep k (Multiplicative (ZMod n))).obj V` with
 `TaftHopf.groupProjBialgHom (hq := hq) (TaftHopf.basisElem i j)` via `(fdRepToTaft hq).obj V`. -/
@@ -544,6 +579,7 @@ theorem ofFDRepLinearEquiv_taftBasisElem_simp (V : FDRep k (Multiplicative (ZMod
   split_ifs with hj
   · exact FDRep.ofFDRepLinearEquiv_single_smul V (Multiplicative.ofAdd i) _
   · rw [zero_smul, map_zero]
+
 /-- Unbundled evaluation formula directly expressing `FDRep.ofFDRepLinearEquiv` on
 `TaftHopf.groupProjBialgHom (hq := hq) (TaftHopf.basisElem i j) • v`. -/
 theorem ofFDRepLinearEquiv_groupProj_basisElem (V : FDRep k (Multiplicative (ZMod n)))
@@ -555,6 +591,7 @@ theorem ofFDRepLinearEquiv_groupProj_basisElem (V : FDRep k (Multiplicative (ZMo
   split_ifs with hj
   · exact FDRep.ofFDRepLinearEquiv_single_smul V (Multiplicative.ofAdd i) v
   · rw [zero_smul, map_zero]
+
 /-- Action of `TaftHopf.g` on `(fdRepToTaft hq).obj V` under `fdRepToTaftLinearEquiv`. -/
 theorem fdRepToTaftLinearEquiv_g_smul (V : FDRep k (Multiplicative (ZMod n)))
     (x : (fdRepToTaft hq).obj V) :
@@ -567,6 +604,7 @@ theorem fdRepToTaftLinearEquiv_g_smul (V : FDRep k (Multiplicative (ZMod n)))
         resBialgEquiv (TaftHopf.groupProjBialgHom (hq := hq)) _ x) = _
   rw [TaftHopf.groupProjBialgHom_g]
   exact FDRep.ofFDRepLinearEquiv_single_smul V _ _
+
 /-- Action of `TaftHopf.x` on `(fdRepToTaft hq).obj V` vanishes identically. -/
 theorem fdRepToTaftLinearEquiv_x_smul (V : FDRep k (Multiplicative (ZMod n)))
     (x : (fdRepToTaft hq).obj V) :
@@ -577,6 +615,7 @@ theorem fdRepToTaftLinearEquiv_x_smul (V : FDRep k (Multiplicative (ZMod n)))
       (TaftHopf.groupProjBialgHom (hq := hq) TaftHopf.x •
         resBialgEquiv (TaftHopf.groupProjBialgHom (hq := hq)) _ x) = 0
   rw [TaftHopf.groupProjBialgHom_x, zero_smul, map_zero]
+
 /-- Round-trip retraction natural isomorphism
 `fdRepToTaft hq ⋙ taftToFDRep hq ≅ 𝟭 (FDRep k (Multiplicative (ZMod n)))`. -/
 def taftToFDRepCompFdRepToTaftIso :
@@ -596,18 +635,22 @@ def taftToFDRepCompFdRepToTaftIso :
     fun f ↦ by
       ext x
       exact ofFDRepLinearEquiv_ofFDRep_map_apply f x.val.val
+
 /-- Dimension preservation for `taftToFDRep hq`. -/
 theorem taftToFDRep_finrank_eq (M : FiniteHopfModuleCat k (TaftHopf k n q hq)) :
     Module.finrank k ((taftToFDRep hq).obj M) = Module.finrank k M :=
   resFiniteHopfModule_finrank_eq _ M
+
 /-- Dimension preservation for `fdRepToTaft hq`. -/
 theorem fdRepToTaft_finrank_eq (V : FDRep k (Multiplicative (ZMod n))) :
     Module.finrank k ((fdRepToTaft hq).obj V) = Module.finrank k V :=
   (fdRepToTaftLinearEquiv hq V).finrank_eq
+
 /-- Character preservation under the round-trip `fdRepToTaft hq ⋙ taftToFDRep hq`. -/
 theorem taftToFDRep_fdRepToTaft_character_eq (V : FDRep k (Multiplicative (ZMod n))) :
     ((taftToFDRep hq).obj ((fdRepToTaft hq).obj V)).character = V.character :=
   FDRep.char_iso ((taftToFDRepCompFdRepToTaftIso hq).app V)
+
 /-- Action of `Multiplicative.ofAdd i` on `(taftToFDRep hq).obj (taftCharFiniteHopfModule hq r)`.
 -/
 theorem taftToFDRep_taftChar_ρ (r i : ZMod n)
@@ -624,6 +667,7 @@ theorem taftToFDRep_taftChar_ρ (r i : ZMod n)
       (MonoidAlgebra.single (Multiplicative.ofAdd i) (1 : k)) • v.val) =
     q ^ (i.val * r.val) • v.val
   rw [TaftHopf.groupInclBialgHom_single, one_smul, taftChar_basisElem_smul]; simp
+
 /-- Character formula for `(taftToFDRep hq).obj (taftCharFiniteHopfModule hq r)`. -/
 theorem taftToFDRep_char_taftChar (r i : ZMod n) :
     ((taftToFDRep hq).obj (taftCharFiniteHopfModule hq r)).character (Multiplicative.ofAdd i) =
@@ -634,6 +678,7 @@ theorem taftToFDRep_char_taftChar (r i : ZMod n) :
   rw [FDRep.character, hρ, map_smul, LinearMap.trace_id,
     show Module.finrank k V = 1 by rw [taftToFDRep_finrank_eq, taftCharFiniteHopfModule_finrank],
     Nat.cast_one, smul_eq_mul, mul_one]
+
 /-- Character formula for `(taftToFDRep hq).obj (taftRegularFiniteHopfModule hq)`. -/
 theorem taftToFDRep_char_taftRegular (i : ZMod n) :
     ((taftToFDRep hq).obj (taftRegularFiniteHopfModule hq)).character (Multiplicative.ofAdd i) =
@@ -707,6 +752,7 @@ def nicholsGroupInclBialgHom (R : Type u) [CommRing R] (m : ℕ) :
         · simp [Algebra.TensorProduct.one_def]
         · simp [NicholsHopf.comul_g]
       · ext)
+
 /-- Evaluation of `nicholsGroupInclBialgHom` on `MonoidAlgebra.single (Multiplicative.ofAdd i) r`.
 -/
 @[simp]
@@ -716,12 +762,14 @@ theorem nicholsGroupInclBialgHom_single (R : Type u) [CommRing R] (m : ℕ) (i :
   change (MonoidAlgebra.lift R (NicholsHopf R m) (Multiplicative (ZMod 2)) _)
       (MonoidAlgebra.single (Multiplicative.ofAdd i) r) = _
   simp
+
 private theorem nicholsGroupProj_hG (R : Type u) [CommRing R] :
     MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 2)) (1 : R) *
       MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 2)) (1 : R) = 1 := by
   rw [MonoidAlgebra.single_mul_single, one_mul, ← ofAdd_add,
     show (1 : ZMod 2) + 1 = 0 by decide]
   exact (MonoidAlgebra.one_def).symm
+
 /-- Canonical `R`-bialgebra projection `NicholsHopf R m →ₐc[R] R[Multiplicative (ZMod 2)]`
 sending `g ↦ single (ofAdd 1) 1` and `x i ↦ 0`. -/
 def nicholsGroupProjBialgHom (R : Type u) [CommRing R] (m : ℕ) :
@@ -733,6 +781,7 @@ def nicholsGroupProjBialgHom (R : Type u) [CommRing R] (m : ℕ) :
       (fun _ ↦ mul_zero _) (fun _ ↦ by simp) (fun _ _ _ ↦ by simp))
     (NicholsHopf.algHom_ext (by simp) (fun _ ↦ by simp))
     (NicholsHopf.algHom_ext (by simp [Algebra.TensorProduct.map_tmul]) (fun _ ↦ by simp))
+
 /-- `nicholsGroupProjBialgHom` sends `NicholsHopf.g` to `single (ofAdd 1) 1`. -/
 @[simp]
 theorem nicholsGroupProjBialgHom_g (R : Type u) [CommRing R] (m : ℕ) :
@@ -740,12 +789,14 @@ theorem nicholsGroupProjBialgHom_g (R : Type u) [CommRing R] (m : ℕ) :
       MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 2)) (1 : R) :=
   NicholsHopf.liftAlgHom_g _ _ (nicholsGroupProj_hG R)
     (fun _ ↦ mul_zero _) (fun _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 /-- `nicholsGroupProjBialgHom` annihilates every `NicholsHopf.x i`. -/
 @[simp]
 theorem nicholsGroupProjBialgHom_x (R : Type u) [CommRing R] (m : ℕ) (i : Fin m) :
     nicholsGroupProjBialgHom R m (NicholsHopf.x i : NicholsHopf R m) = 0 :=
   NicholsHopf.liftAlgHom_x _ _ (nicholsGroupProj_hG R)
     (fun _ ↦ mul_zero _) (fun _ ↦ by simp) (fun _ _ _ ↦ by simp) i
+
 /-- `nicholsGroupProjBialgHom` evaluates `NicholsHopf.basisElem b S`. -/
 @[simp]
 theorem nicholsGroupProjBialgHom_basisElem (R : Type u) [CommRing R] (m : ℕ)
@@ -765,6 +816,7 @@ theorem nicholsGroupProjBialgHom_basisElem (R : Type u) [CommRing R] (m : ℕ)
     have hmap : nicholsGroupProjBialgHom R m ((S.sort (· ≤ ·)).map NicholsHopf.x).prod = 0 := by
       simpa only [map_list_prod, List.map_map, Function.comp_def] using hzero
     rw [hmap, mul_zero, ite_eq_right_iff.mpr (fun h ↦ absurd h hS)]
+
 /-- `nicholsGroupProjBialgHom` retracts `nicholsGroupInclBialgHom`. -/
 @[simp]
 theorem nicholsGroupProjBialgHom_comp_nicholsGroupInclBialgHom (R : Type u) [CommRing R] (m : ℕ) :
@@ -777,16 +829,19 @@ theorem nicholsGroupProjBialgHom_comp_nicholsGroupInclBialgHom (R : Type u) [Com
     · rw [← MonoidAlgebra.one_def]; simp
     · simp
   · ext
+
 /-- Pullback functor from finite `NicholsHopf k m`-modules to `FDRep k (Multiplicative (ZMod 2))`
 via the group-like inclusion `nicholsGroupInclBialgHom`. -/
 abbrev nicholsToFDRep (k : Type u) [Field k] (m : ℕ) :
     FiniteHopfModuleCat k (NicholsHopf k m) ⥤ FDRep k (Multiplicative (ZMod 2)) :=
   resBialgFiniteHopfModule (nicholsGroupInclBialgHom k m) ⋙ toFDRep k (Multiplicative (ZMod 2))
+
 /-- Inflation functor from `FDRep k (Multiplicative (ZMod 2))` to
 `FiniteHopfModuleCat k (NicholsHopf k m)` via `nicholsGroupProjBialgHom`. -/
 abbrev fdRepToNichols (k : Type u) [Field k] (m : ℕ) :
     FDRep k (Multiplicative (ZMod 2)) ⥤ FiniteHopfModuleCat k (NicholsHopf k m) :=
   ofFDRep k (Multiplicative (ZMod 2)) ⋙ resBialgFiniteHopfModule (nicholsGroupProjBialgHom k m)
+
 /-- Round-trip retraction natural isomorphism
 `fdRepToNichols k m ⋙ nicholsToFDRep k m ≅ 𝟭 (FDRep k (Multiplicative (ZMod 2)))`. -/
 def nicholsToFDRepCompFdRepToNicholsIso (k : Type u) [Field k] (m : ℕ) :
@@ -813,6 +868,7 @@ def nicholsToFDRepCompFdRepToNicholsIso (k : Type u) [Field k] (m : ℕ) :
     fun f ↦ by
       ext x
       exact ofFDRepLinearEquiv_ofFDRep_map_apply f x.val.val
+
 /-- Group-like character of `nicholsRegularFiniteHopfModule k m` under `nicholsToFDRep k m`. -/
 theorem nicholsToFDRep_char_regular (k : Type u) [Field k] (m : ℕ) (i : ZMod 2) :
     ((nicholsToFDRep k m).obj (nicholsRegularFiniteHopfModule k m)).character
@@ -882,6 +938,7 @@ theorem monoidAlgebra_inverseAntipode_single_one
       = TauCeti.HopfAlgebra.inverseAntipode hS
           (HopfAlgebra.antipode k (MonoidAlgebra.single g⁻¹ (1 : k))) := by rw [happ]
     _ = MonoidAlgebra.single g⁻¹ (1 : k) := TauCeti.HopfAlgebra.inverseAntipode_antipode hS _
+
 /-- Inverse antipode on group-algebra basis elements: `S⁻¹(single g r) = single g⁻¹ r`. -/
 theorem monoidAlgebra_inverseAntipode_single
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G])) (g : G) (r : k) :
@@ -891,6 +948,7 @@ theorem monoidAlgebra_inverseAntipode_single
     simp [MonoidAlgebra.smul_single]
   rw [hsingle, map_smul, monoidAlgebra_inverseAntipode_single_one]
   simp [MonoidAlgebra.smul_single]
+
 /-- Canonical isomorphism `(toFDRep k G).obj (leftDual hS M) ≅ ᘁ((toFDRep k G).obj M)` in
 `FDRep k G`, realized on underlying spaces by `leftDualToDualLinearEquiv hS M`. -/
 @[expose]
@@ -910,6 +968,7 @@ def toFDRepLeftDualIso
       refine LinearMap.ext fun (m : M) ↦ ?_
       rw [leftDualToDualLinearEquiv_smul_apply, monoidAlgebra_inverseAntipode_single_one]
       rfl
+
 /-- Forward evaluation of `toFDRepLeftDualIso`. -/
 theorem toFDRepLeftDualIso_hom_apply
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -917,6 +976,7 @@ theorem toFDRepLeftDualIso_hom_apply
     (toFDRepLeftDualIso hS M).hom.hom.hom.hom φ =
       leftDualToDualLinearEquiv hS M (φ : leftDual hS M) :=
   rfl
+
 /-- Inverse evaluation of `toFDRepLeftDualIso`. -/
 theorem toFDRepLeftDualIso_inv_apply
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -924,6 +984,7 @@ theorem toFDRepLeftDualIso_inv_apply
     (toFDRepLeftDualIso hS M).inv.hom.hom.hom ψ =
       (leftDualToDualLinearEquiv hS M).symm (show Module.Dual k M from ψ) :=
   rfl
+
 /-- Canonical isomorphism `leftDual hS ((ofFDRep k G).obj V) ≅ (ofFDRep k G).obj (ᘁV)` in
 `FiniteHopfModuleCat k k[G]`. -/
 @[expose]
@@ -971,6 +1032,7 @@ def ofFDRepLeftDualIso
             ((FDRep.ofFDRepLinearEquiv V).symm.dualMap
               (leftDualToDualLinearEquiv hS ((ofFDRep k G).obj V) φ)) (V.ρ g⁻¹ v)
           rw [LinearEquiv.dualMap_apply, ← FDRep.ofFDRepLinearEquiv_symm_ρ_apply] }
+
 /-- Elementwise action of `(ofFDRepLeftDualIso hS V).hom` under `FDRep.ofFDRepLinearEquiv`. -/
 theorem ofFDRepLinearEquiv_ofFDRepLeftDualIso_hom_apply
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -989,6 +1051,7 @@ theorem ofFDRepLinearEquiv_ofFDRepLeftDualIso_hom_apply
       ((FDRep.ofFDRepLinearEquiv (ᘁV)).symm ((FDRep.ofFDRepLinearEquiv V).symm.dualMap
         (leftDualToDualLinearEquiv hS ((ofFDRep k G).obj V) φ)))) v = _
   rw [h1]; exact leftDualToDualLinearEquiv_apply hS _ φ _
+
 /-- Elementwise action of `(ofFDRepLeftDualIso hS V).inv` under `leftDualEquiv`. -/
 @[simp]
 theorem leftDualEquiv_ofFDRepLeftDualIso_inv_apply
@@ -1005,6 +1068,7 @@ theorem leftDualEquiv_ofFDRepLeftDualIso_inv_apply
         ((FDRep.ofFDRepLinearEquiv V).symm.dualMap.symm d)) x = d (FDRep.ofFDRepLinearEquiv V x)
   rw [leftDualToDualLinearEquiv_symm_apply_apply, LinearEquiv.dualMap_symm,
     LinearEquiv.dualMap_apply, LinearEquiv.symm_symm]
+
 /-- Under `monoidAlgebraRigidCategory k G`, `ofFDRepLeftDualIso` agrees with the inverse of
 TauCeti's monoidal left-dual comparison `(ofFDRep k G).mapLeftDualIso V`. -/
 theorem ofFDRepLeftDualIso_eq_mapLeftDualIso_symm (V : FDRep k G) :
@@ -1020,6 +1084,7 @@ theorem ofFDRepLeftDualIso_eq_mapLeftDualIso_symm (V : FDRep k G) :
     rw [leftDualEquiv_ofFDRepLeftDualIso_inv_apply]
     exact (FDRep.leftDualEquiv_ofFDRep_mapLeftDualIso_hom_apply (k := k) (G := G) V ψ x).symm
   exact (Iso.symm_symm_eq _).symm.trans (congrArg Iso.symm (Iso.ext hinv))
+
 private theorem fdRep_leftAdjointMate_hom {V W : FDRep k G} (f : V ⟶ W) :
     (ᘁf).hom.hom.hom = f.hom.hom.hom.dualMap := by
   have hact : (ᘁf).hom = ᘁ(f.hom) := by
@@ -1041,6 +1106,7 @@ private theorem fdRep_leftAdjointMate_hom {V W : FDRep k G} (f : V ⟶ W) :
     rfl
   rw [hact]
   exact FGModuleCat.leftAdjointMate_hom f.hom
+
 /-- Naturality of `toFDRepLeftDualIso` with respect to `leftDualMate`. -/
 theorem toFDRepLeftDualIso_hom_naturality_leftDualMate
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -1056,6 +1122,7 @@ theorem toFDRepLeftDualIso_hom_naturality_leftDualMate
   refine LinearMap.ext fun (m : M) ↦ ?_
   rw [leftDualToDualLinearEquiv_apply, leftDualEquiv_leftDualMate_apply]
   exact (leftDualToDualLinearEquiv_apply hS N φ (f.hom.hom m)).symm
+
 /-- Naturality of `toFDRepLeftDualIso` with respect to categorical left adjoint mates `ᘁf`. -/
 theorem toFDRepLeftDualIso_hom_naturality
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -1066,12 +1133,14 @@ theorem toFDRepLeftDualIso_hom_naturality
   have h := leftDualMate_eq_leftAdjointMate hS f
   dsimp only at h ⊢; rw [← h]
   exact toFDRepLeftDualIso_hom_naturality_leftDualMate hS f
+
 private theorem ofFDRep_map_hom_symm {V W : FDRep k G} (f : V ⟶ W) (m : V) :
     ((ofFDRep k G).map f).hom.hom ((FDRep.ofFDRepLinearEquiv V).symm m) =
       (FDRep.ofFDRepLinearEquiv W).symm (f.hom.hom.hom m) := by
   apply (FDRep.ofFDRepLinearEquiv W).injective
   rw [ofFDRepLinearEquiv_ofFDRep_map_apply, LinearEquiv.apply_symm_apply,
     LinearEquiv.apply_symm_apply]
+
 /-- Naturality of `ofFDRepLeftDualIso` with respect to `leftDualMate`. -/
 theorem ofFDRepLeftDualIso_hom_naturality_leftDualMate
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -1096,6 +1165,7 @@ theorem ofFDRepLeftDualIso_hom_naturality_leftDualMate
     rw [hm]; rfl
   exact (ofFDRepLinearEquiv_ofFDRepLeftDualIso_hom_apply hS W φ (f.hom.hom.hom m)).symm.trans
     hR.symm
+
 /-- Naturality of `ofFDRepLeftDualIso` with respect to categorical left adjoint mates `ᘁf`. -/
 theorem ofFDRepLeftDualIso_hom_naturality
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -1106,6 +1176,7 @@ theorem ofFDRepLeftDualIso_hom_naturality
   have h := leftDualMate_eq_leftAdjointMate hS ((ofFDRep k G).map f)
   dsimp only at h ⊢; rw [← h]
   exact ofFDRepLeftDualIso_hom_naturality_leftDualMate hS f
+
 /-- **Character inversion for left duals**:
 `((toFDRep k G).obj (leftDual hS M)).character g = ((toFDRep k G).obj M).character g⁻¹`. -/
 @[scoped simp]
@@ -1116,12 +1187,14 @@ theorem toFDRep_leftDual_character
   refine (congrFun (FDRep.char_iso (toFDRepLeftDualIso hS M)) g).trans ?_
   rw [FDRep.character, FDRep.leftDual_ρ]
   exact Representation.char_dual ((toFDRep k G).obj M).ρ g
+
 /-- Character inversion for `leftDual hS ((ofFDRep k G).obj V)`. -/
 theorem ofFDRep_leftDual_character
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
     (V : FDRep k G) (g : G) :
     ((toFDRep k G).obj (leftDual hS ((ofFDRep k G).obj V))).character g = V.character g⁻¹ := by
   rw [toFDRep_leftDual_character, toFDRep_ofFDRep_character_eq]
+
 /-- Internal-`Hom` comparison isomorphism in `FDRep k G`:
 `(toFDRep k G).obj (M ⟶[FiniteHopfModuleCat k k[G]] N) ≅ (toFDRep M ⟶[FDRep k G] toFDRep N)`. -/
 def toFDRepIhomIso
@@ -1135,6 +1208,7 @@ def toFDRepIhomIso
     (Functor.Monoidal.μIso (toFDRep k G) (leftDual hS M) N).symm ≪≫
     tensorIso (toFDRepLeftDualIso hS M) (Iso.refl ((toFDRep k G).obj N)) ≪≫
     FDRep.leftDualTensorIsoIhom ((toFDRep k G).obj M) ((toFDRep k G).obj N)
+
 /-- Internal-`Hom` comparison isomorphism in `FiniteHopfModuleCat k k[G]`:
 `(ofFDRep k G).obj (V ⟶[FDRep k G] W) ≅ ((ofFDRep k G).obj V ⟶[FiniteHopfModuleCat k k[G]] _)`. -/
 def ofFDRepIhomIso
@@ -1148,6 +1222,7 @@ def ofFDRepIhomIso
     (Functor.Monoidal.μIso (ofFDRep k G) (ᘁV) W).symm ≪≫
     tensorIso (ofFDRepLeftDualIso hS V).symm (Iso.refl ((ofFDRep k G).obj W)) ≪≫
     (ihomObjIsoLeftDualTensor hS ((ofFDRep k G).obj V) ((ofFDRep k G).obj W)).symm
+
 /-- Character formula for the internal-`Hom` object `(M ⟶[FiniteHopfModuleCat k k[G]] N)` viewed
 in `FDRep k G`: `char(M ⟶ N)(g) = char(M)(g⁻¹) * char(N)(g)`. -/
 theorem toFDRep_ihom_character
@@ -1159,6 +1234,7 @@ theorem toFDRep_ihom_character
   let := monoidalClosedOfLeftDuals hS
   exact (congrFun (FDRep.char_iso (toFDRepIhomIso hS M N)) g).trans
     (FDRep.char_ihom ((toFDRep k G).obj M) ((toFDRep k G).obj N) g)
+
 /-- Dimension of `(toFDRep k G).obj (M ⟶[FiniteHopfModuleCat k k[G]] N)` equals
 `Module.finrank k M * Module.finrank k N`. -/
 theorem toFDRep_ihom_finrank
@@ -1169,6 +1245,7 @@ theorem toFDRep_ihom_finrank
       Module.finrank k M * Module.finrank k N := by
   let := monoidalClosedOfLeftDuals hS
   exact finrank_ihom_finiteHopfModule hS M N
+
 private theorem toFDRepIhomIso_step2
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
     (M : FiniteHopfModuleCat k k[G]) {N₁ N₂ : FiniteHopfModuleCat k k[G]} (f : N₁ ⟶ N₂) :
@@ -1179,6 +1256,7 @@ private theorem toFDRepIhomIso_step2
   rw [Iso.comp_inv_eq, Category.assoc, Functor.Monoidal.μIso_hom,
     Functor.LaxMonoidal.μ_natural_right, ← Category.assoc, ← Functor.Monoidal.μIso_hom,
     Iso.inv_hom_id, Category.id_comp]
+
 private theorem toFDRepIhomIso_step3
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
     (M : FiniteHopfModuleCat k k[G]) {N₁ N₂ : FiniteHopfModuleCat k k[G]} (f : N₁ ⟶ N₂) :
@@ -1188,6 +1266,7 @@ private theorem toFDRepIhomIso_step3
         ((ᘁ((toFDRep k G).obj M)) ◁ (toFDRep k G).map f) := by
   simp only [tensorIso_hom, Iso.refl_hom, tensorHom_id]
   exact whisker_exchange (toFDRepLeftDualIso hS M).hom ((toFDRep k G).map f)
+
 /-- Naturality of `toFDRepIhomIso` in the target finite Hopf module `N`. -/
 theorem toFDRepIhomIso_naturality_right
     (hS : Function.Bijective (HopfAlgebra.antipode k : k[G] →ₗ[k] k[G]))
@@ -1208,6 +1287,7 @@ theorem toFDRepIhomIso_naturality_right
     ((toFDRep k G).map f)
   simp only [toFDRepIhomIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
   rw [reassoc_of% h1, reassoc_of% h2, reassoc_of% h3, h4]
+
 /-- Compatibility of `leftDualEvaluation` under `ofFDRep` and `ofFDRepLeftDualIso`. -/
 theorem ofFDRep_leftDualEvaluation_compat (V : FDRep k G) (x : (ofFDRep k G).obj V)
     (φ : leftDual (MonoidAlgebra.antipode_bijective (k := k) (G := G)) ((ofFDRep k G).obj V)) :
@@ -1227,6 +1307,7 @@ theorem ofFDRep_leftDualEvaluation_compat (V : FDRep k G) (x : (ofFDRep k G).obj
     (MonoidAlgebra.antipode_bijective (k := k) (G := G)) V φ (FDRep.ofFDRepLinearEquiv V x)
   rw [LinearEquiv.symm_apply_apply] at happ
   exact happ.symm.trans hfg.symm
+
 /-- **Required declaration 3**: Main left-dual and internal-`Hom` intertwining theorem between
 `FiniteHopfModuleCat k k[G]` and `FDRep k G`. -/
 theorem finiteHopfModule_leftDual_fdRep_intertwine :

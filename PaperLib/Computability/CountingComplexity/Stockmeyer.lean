@@ -76,11 +76,14 @@ private lemma runClockedCfg_of_iterate (tm : FinTM2) (outA : tm.Γ tm.k₁ ≃ B
     exact runClockedCfg_of_iterate tm outA s N (Nat.le_of_succ_le_succ hle) h
 
 private abbrev ClkK (K : Type) : Type := K ⊕ Fin 4
+
 private abbrev clkΓ (tm : FinTM2) : ClkK tm.K → Type
   | .inl k => tm.Γ k | .inr 0 => tm.Γ tm.k₀ ⊕ Unit | .inr 1 => tm.Γ tm.k₀
   | .inr 2 => Unit | .inr 3 => Bool
+
 private abbrev Clkσ (tm : FinTM2) : Type :=
   tm.σ × Bool × Option (tm.Γ tm.k₀ ⊕ Unit) × Option (tm.Γ tm.k₁)
+
 private abbrev ClkΛ (Λ : Type) (cK : ℕ) : Type := Λ ⊕ Fin 4 ⊕ Fin cK
 
 private def clkStk (tm : FinTM2) (SA : ∀ k, List (tm.Γ k)) (s0 : List (tm.Γ tm.k₀ ⊕ Unit))
@@ -136,18 +139,22 @@ private lemma clkStk_updA (tm : FinTM2) (SA : ∀ k, List (tm.Γ k))
   let _ := tm.kDecidableEq; exact funext fun
     | .inl k' => by by_cases hk : k' = k <;> [subst hk; skip] <;> simp [clkStk, *]
     | .inr j => by fin_cases j <;> rfl
+
 private lemma clkStk_upd0 (tm : FinTM2) (SA s0 s1 s2 s3 u) :
     let _ := tm.kDecidableEq
     Function.update (clkStk tm SA s0 s1 s2 s3) (.inr 0) u = clkStk tm SA u s1 s2 s3 := by
   let _ := tm.kDecidableEq; exact funext fun | .inl _ => rfl | .inr j => by fin_cases j <;> rfl
+
 private lemma clkStk_upd1 (tm : FinTM2) (SA s0 s1 s2 s3 u) :
     let _ := tm.kDecidableEq
     Function.update (clkStk tm SA s0 s1 s2 s3) (.inr 1) u = clkStk tm SA s0 u s2 s3 := by
   let _ := tm.kDecidableEq; exact funext fun | .inl _ => rfl | .inr j => by fin_cases j <;> rfl
+
 private lemma clkStk_upd2 (tm : FinTM2) (SA s0 s1 s2 s3 u) :
     let _ := tm.kDecidableEq
     Function.update (clkStk tm SA s0 s1 s2 s3) (.inr 2) u = clkStk tm SA s0 s1 u s3 := by
   let _ := tm.kDecidableEq; exact funext fun | .inl _ => rfl | .inr j => by fin_cases j <;> rfl
+
 private lemma clkStk_upd3 (tm : FinTM2) (SA s0 s1 s2 s3 u) :
     let _ := tm.kDecidableEq
     Function.update (clkStk tm SA s0 s1 s2 s3) (.inr 3) u = clkStk tm SA s0 s1 s2 u := by
@@ -458,6 +465,7 @@ private lemma stepAux_dispatchFin {K : Type} [DecidableEq K] {Γ : K → Type} {
       exact stepAux_dispatchFin key body fallback v S m (by omega)
 
 private abbrev encΓ (αΓ : Type) : Fin 3 → Type | 0 => αΓ | 1 | 2 => Bool
+
 private noncomputable def encodeUnaryTM2 {n : ℕ} {αΓ : Type} [Fintype αΓ] (e : αΓ ≃ Fin n) :
     TM2ComputableInPolyTime (id : List αΓ → List αΓ) (id : List Bool → List Bool)
       (encodeUnary e) := by
@@ -536,6 +544,7 @@ private noncomputable def encodeUnaryTM2 {n : ℕ} {αΓ : Type} [Fintype αΓ] 
   exact ⟨⟨Classical.choose hex, (Classical.choose_spec hex).2⟩, (Classical.choose_spec hex).1⟩
 
 private abbrev decΓ (αΓ : Type) : Fin 3 → Type | 0 => Bool | 1 | 2 => αΓ
+
 private noncomputable def decodeUnaryTM2 {n : ℕ} {αΓ : Type} [Fintype αΓ]
     (e : αΓ ≃ Fin n) (a₀ : αΓ) :
     TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List αΓ → List αΓ)
@@ -645,8 +654,10 @@ variable {α αΓ : Type}
 
 /-- Universal level $\Pi_k^{\mathrm{p}}$ of the alternating polynomial hierarchy. -/
 def InPiPAlt (ea : α → List αΓ) (k : ℕ) (L : Set α) : Prop := InSigmaPAlt ea k Lᶜ
+
 lemma inPiPAlt_def (ea : α → List αΓ) (k : ℕ) (L : Set α) :
     InPiPAlt ea k L = InSigmaPAlt ea k Lᶜ := by rfl
+
 @[simp, grind =] lemma inPiPAlt_iff {ea : α → List αΓ} {k : ℕ} {L : Set α} :
     InPiPAlt ea k L ↔ InSigmaPAlt ea k Lᶜ := Iff.rfl
 

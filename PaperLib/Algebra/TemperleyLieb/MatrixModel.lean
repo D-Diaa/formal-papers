@@ -70,10 +70,13 @@ theorem stdMatrixLeft_def (δ : R) : stdMatrixLeft δ = Matrix.of fun i j : Fin 
 
 /-- The `(0, 0)`-entry of `stdMatrixLeft δ` is `δ`. -/
 @[simp, grind =] theorem stdMatrixLeft_apply_zero_zero (δ : R) : stdMatrixLeft δ 0 0 = δ := rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixLeft δ` is `1`. -/
 @[simp, grind =] theorem stdMatrixLeft_apply_zero_one (δ : R) : stdMatrixLeft δ 0 1 = 1 := rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixLeft δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixLeft_apply_one_zero (δ : R) : stdMatrixLeft δ 1 0 = 0 := rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixLeft δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixLeft_apply_one_one (δ : R) : stdMatrixLeft δ 1 1 = 0 := rfl
 
@@ -89,10 +92,13 @@ theorem stdMatrixRight_def (δ : R) : stdMatrixRight δ = Matrix.of fun i j : Fi
 
 /-- The `(0, 0)`-entry of `stdMatrixRight δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixRight_apply_zero_zero (δ : R) : stdMatrixRight δ 0 0 = 0 := rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixRight δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixRight_apply_zero_one (δ : R) : stdMatrixRight δ 0 1 = 0 := rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixRight δ` is `1`. -/
 @[simp, grind =] theorem stdMatrixRight_apply_one_zero (δ : R) : stdMatrixRight δ 1 0 = 1 := rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixRight δ` is `δ`. -/
 @[simp, grind =] theorem stdMatrixRight_apply_one_one (δ : R) : stdMatrixRight δ 1 1 = δ := rfl
 
@@ -108,10 +114,13 @@ theorem stdMatrixRight_def (δ : R) : stdMatrixRight δ = Matrix.of fun i j : Fi
 
 /-- The `(0, 0)`-entry of `stdMatrixSwap R` is `0`. -/
 @[simp, grind =] theorem stdMatrixSwap_apply_zero_zero : stdMatrixSwap R 0 0 = 0 := rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixSwap R` is `1`. -/
 @[simp, grind =] theorem stdMatrixSwap_apply_zero_one : stdMatrixSwap R 0 1 = 1 := rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixSwap R` is `1`. -/
 @[simp, grind =] theorem stdMatrixSwap_apply_one_zero : stdMatrixSwap R 1 0 = 1 := rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixSwap R` is `0`. -/
 @[simp, grind =] theorem stdMatrixSwap_apply_one_one : stdMatrixSwap R 1 1 = 0 := rfl
 
@@ -159,12 +168,15 @@ theorem stdMatrixLeft_mul_stdMatrixRight (δ : R) :
 /-- The `(0, 0)`-entry of `stdMatrixLeft δ * stdMatrixRight δ` is `1`. -/
 @[simp, grind =] theorem stdMatrixLeft_mul_stdMatrixRight_apply_zero_zero (δ : R) :
     (stdMatrixLeft δ * stdMatrixRight δ) 0 0 = 1 := by rw [stdMatrixLeft_mul_stdMatrixRight]; rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixLeft δ * stdMatrixRight δ` is `δ`. -/
 @[simp, grind =] theorem stdMatrixLeft_mul_stdMatrixRight_apply_zero_one (δ : R) :
     (stdMatrixLeft δ * stdMatrixRight δ) 0 1 = δ := by rw [stdMatrixLeft_mul_stdMatrixRight]; rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixLeft δ * stdMatrixRight δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixLeft_mul_stdMatrixRight_apply_one_zero (δ : R) :
     (stdMatrixLeft δ * stdMatrixRight δ) 1 0 = 0 := by rw [stdMatrixLeft_mul_stdMatrixRight]; rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixLeft δ * stdMatrixRight δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixLeft_mul_stdMatrixRight_apply_one_one (δ : R) :
     (stdMatrixLeft δ * stdMatrixRight δ) 1 1 = 0 := by rw [stdMatrixLeft_mul_stdMatrixRight]; rfl
@@ -179,12 +191,15 @@ theorem stdMatrixRight_mul_stdMatrixLeft (δ : R) :
 /-- The `(0, 0)`-entry of `stdMatrixRight δ * stdMatrixLeft δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixRight_mul_stdMatrixLeft_apply_zero_zero (δ : R) :
     (stdMatrixRight δ * stdMatrixLeft δ) 0 0 = 0 := by rw [stdMatrixRight_mul_stdMatrixLeft]; rfl
+
 /-- The `(0, 1)`-entry of `stdMatrixRight δ * stdMatrixLeft δ` is `0`. -/
 @[simp, grind =] theorem stdMatrixRight_mul_stdMatrixLeft_apply_zero_one (δ : R) :
     (stdMatrixRight δ * stdMatrixLeft δ) 0 1 = 0 := by rw [stdMatrixRight_mul_stdMatrixLeft]; rfl
+
 /-- The `(1, 0)`-entry of `stdMatrixRight δ * stdMatrixLeft δ` is `δ`. -/
 @[simp, grind =] theorem stdMatrixRight_mul_stdMatrixLeft_apply_one_zero (δ : R) :
     (stdMatrixRight δ * stdMatrixLeft δ) 1 0 = δ := by rw [stdMatrixRight_mul_stdMatrixLeft]; rfl
+
 /-- The `(1, 1)`-entry of `stdMatrixRight δ * stdMatrixLeft δ` is `1`. -/
 @[simp, grind =] theorem stdMatrixRight_mul_stdMatrixLeft_apply_one_one (δ : R) :
     (stdMatrixRight δ * stdMatrixLeft δ) 1 1 = 1 := by rw [stdMatrixRight_mul_stdMatrixLeft]; rfl
@@ -211,20 +226,25 @@ variable {R : Type*} [CommSemiring R]
 @[simp, grind =] theorem stdMatrixLeft_mul_self (δ : R) :
     stdMatrixLeft δ * stdMatrixLeft δ = δ • stdMatrixLeft δ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Square-form Temperley--Lieb quadratic scaling for `stdMatrixLeft δ`. -/
 @[simp, grind =] theorem stdMatrixLeft_sq (δ : R) : stdMatrixLeft δ ^ 2 = δ • stdMatrixLeft δ := by
   rw [sq, stdMatrixLeft_mul_self]
+
 /-- Product-form Temperley--Lieb quadratic scaling for `stdMatrixRight δ`. -/
 @[simp, grind =] theorem stdMatrixRight_mul_self (δ : R) :
     stdMatrixRight δ * stdMatrixRight δ = δ • stdMatrixRight δ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Square-form Temperley--Lieb quadratic scaling for `stdMatrixRight δ`. -/
 @[simp, grind =] theorem stdMatrixRight_sq (δ : R) :
     stdMatrixRight δ ^ 2 = δ • stdMatrixRight δ := by rw [sq, stdMatrixRight_mul_self]
+
 /-- First cubic Temperley--Lieb absorption law for `(stdMatrixLeft δ, stdMatrixRight δ)`. -/
 @[simp, grind =] theorem stdMatrixLeft_mul_stdMatrixRight_mul_stdMatrixLeft (δ : R) :
     stdMatrixLeft δ * stdMatrixRight δ * stdMatrixLeft δ = stdMatrixLeft δ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
+
 /-- Second cubic Temperley--Lieb absorption law for `(stdMatrixLeft δ, stdMatrixRight δ)`. -/
 @[simp, grind =] theorem stdMatrixRight_mul_stdMatrixLeft_mul_stdMatrixRight (δ : R) :
     stdMatrixRight δ * stdMatrixLeft δ * stdMatrixRight δ = stdMatrixRight δ := by
@@ -299,6 +319,7 @@ variable {R : Type*} [CommRing R]
 /-- The determinant of `stdMatrixLeft δ` is `0`. -/
 @[simp, grind =]
 theorem det_stdMatrixLeft (δ : R) : (stdMatrixLeft δ).det = 0 := by simp [Matrix.det_fin_two]
+
 /-- The determinant of `stdMatrixRight δ` is `0`. -/
 @[simp, grind =]
 theorem det_stdMatrixRight (δ : R) : (stdMatrixRight δ).det = 0 := by simp [Matrix.det_fin_two]
@@ -384,15 +405,19 @@ theorem catalanMonomialsThree_def (δ : R) : catalanMonomialsThree δ =
 /-- `1` belongs to `catalanMonomialsThree δ`. -/
 @[simp, grind .] theorem one_mem_catalanMonomialsThree (δ : R) : 1 ∈ catalanMonomialsThree δ :=
   by simp [catalanMonomialsThree_def]
+
 /-- `e δ 0` belongs to `catalanMonomialsThree δ`. -/
 @[simp, grind .] theorem e_zero_mem_catalanMonomialsThree (δ : R) :
     e δ 0 ∈ catalanMonomialsThree δ := by simp [catalanMonomialsThree_def]
+
 /-- `e δ 1` belongs to `catalanMonomialsThree δ`. -/
 @[simp, grind .] theorem e_one_mem_catalanMonomialsThree (δ : R) :
     e δ 1 ∈ catalanMonomialsThree δ := by simp [catalanMonomialsThree_def]
+
 /-- `e δ 0 * e δ 1` belongs to `catalanMonomialsThree δ`. -/
 @[simp, grind .] theorem e_zero_mul_e_one_mem_catalanMonomialsThree (δ : R) :
     e δ 0 * e δ 1 ∈ catalanMonomialsThree δ := by simp [catalanMonomialsThree_def]
+
 /-- `e δ 1 * e δ 0` belongs to `catalanMonomialsThree δ`. -/
 @[simp, grind .] theorem e_one_mul_e_zero_mem_catalanMonomialsThree (δ : R) :
     e δ 1 * e δ 0 ∈ catalanMonomialsThree δ := by simp [catalanMonomialsThree_def]
@@ -454,9 +479,11 @@ theorem wedderburnHomThree_def (δ : R) :
 /-- Pointwise evaluation of `wedderburnHomThree δ x` as `(aug x, threeStrandRep δ x)`. -/
 @[grind =] theorem wedderburnHomThree_apply (δ : R) (x : TemperleyLieb R δ 3) :
     wedderburnHomThree δ x = (aug x, threeStrandRep δ x) := rfl
+
 /-- First projection of `wedderburnHomThree δ x` is the augmentation `aug x`. -/
 @[simp, grind =] theorem wedderburnHomThree_fst (δ : R) (x : TemperleyLieb R δ 3) :
     (wedderburnHomThree δ x).1 = aug x := rfl
+
 /-- Second projection of `wedderburnHomThree δ x` is `threeStrandRep δ x`. -/
 @[simp, grind =] theorem wedderburnHomThree_snd (δ : R) (x : TemperleyLieb R δ 3) :
     (wedderburnHomThree δ x).2 = threeStrandRep δ x := rfl
@@ -665,6 +692,7 @@ noncomputable def wedderburnAlgEquivThree {δ : R} (h : IsUnit (δ ^ 2 - 1)) :
 /-- Forward evaluation of `TauCeti.TemperleyLieb.wedderburnAlgEquivThree`. -/
 @[simp, grind =] theorem wedderburnAlgEquivThree_apply {δ : R} (h : IsUnit (δ ^ 2 - 1))
     (x : TemperleyLieb R δ 3) : wedderburnAlgEquivThree h x = wedderburnHomThree δ x := rfl
+
 /-- Inverse evaluation of `TauCeti.TemperleyLieb.wedderburnAlgEquivThree`. -/
 @[simp, grind =] theorem wedderburnAlgEquivThree_symm_apply {δ : R} (h : IsUnit (δ ^ 2 - 1))
     (p : R × Matrix (Fin 2) (Fin 2) R) : (wedderburnAlgEquivThree h).symm p =
@@ -729,24 +757,31 @@ def jonesBurauGaugeInvMatrix (q : Rˣ) : Matrix (Fin 2) (Fin 2) R := Matrix.of f
 /-- The `(0, 0)`-entry of `jonesBurauGaugeMatrix q` is `1`. -/
 @[simp, grind =] theorem jonesBurauGaugeMatrix_apply_zero_zero (q : Rˣ) :
     jonesBurauGaugeMatrix q 0 0 = 1 := rfl
+
 /-- The `(0, 1)`-entry of `jonesBurauGaugeMatrix q` is `0`. -/
 @[simp, grind =] theorem jonesBurauGaugeMatrix_apply_zero_one (q : Rˣ) :
     jonesBurauGaugeMatrix q 0 1 = 0 := rfl
+
 /-- The `(1, 0)`-entry of `jonesBurauGaugeMatrix q` is `0`. -/
 @[simp, grind =] theorem jonesBurauGaugeMatrix_apply_one_zero (q : Rˣ) :
     jonesBurauGaugeMatrix q 1 0 = 0 := rfl
+
 /-- The `(1, 1)`-entry of `jonesBurauGaugeMatrix q` is `(↑q⁻¹) ^ 2`. -/
 @[simp, grind =] theorem jonesBurauGaugeMatrix_apply_one_one (q : Rˣ) :
     jonesBurauGaugeMatrix q 1 1 = ((q⁻¹ : Rˣ) : R) ^ 2 := rfl
+
 /-- The `(0, 0)`-entry of `jonesBurauGaugeInvMatrix q` is `1`. -/
 @[simp, grind =] theorem jonesBurauGaugeInvMatrix_apply_zero_zero (q : Rˣ) :
     jonesBurauGaugeInvMatrix q 0 0 = 1 := rfl
+
 /-- The `(0, 1)`-entry of `jonesBurauGaugeInvMatrix q` is `0`. -/
 @[simp, grind =] theorem jonesBurauGaugeInvMatrix_apply_zero_one (q : Rˣ) :
     jonesBurauGaugeInvMatrix q 0 1 = 0 := rfl
+
 /-- The `(1, 0)`-entry of `jonesBurauGaugeInvMatrix q` is `0`. -/
 @[simp, grind =] theorem jonesBurauGaugeInvMatrix_apply_one_zero (q : Rˣ) :
     jonesBurauGaugeInvMatrix q 1 0 = 0 := rfl
+
 /-- The `(1, 1)`-entry of `jonesBurauGaugeInvMatrix q` is `(q : R) ^ 2`. -/
 @[simp, grind =] theorem jonesBurauGaugeInvMatrix_apply_one_one (q : Rˣ) :
     jonesBurauGaugeInvMatrix q 1 1 = (q : R) ^ 2 := rfl
@@ -781,6 +816,7 @@ def jonesBurauGauge (q : Rˣ) : Matrix.GeneralLinearGroup (Fin 2) R where
 /-- Underlying `2 × 2` matrix of `TauCeti.TemperleyLieb.jonesBurauGauge`. -/
 @[simp, grind =] theorem coe_jonesBurauGauge (q : Rˣ) :
     (jonesBurauGauge q : Matrix (Fin 2) (Fin 2) R) = jonesBurauGaugeMatrix q := rfl
+
 /-- Underlying `2 × 2` matrix of `(TauCeti.TemperleyLieb.jonesBurauGauge q)⁻¹`. -/
 @[simp, grind =] theorem coe_jonesBurauGauge_inv (q : Rˣ) :
     (↑(jonesBurauGauge q)⁻¹ : Matrix (Fin 2) (Fin 2) R) = jonesBurauGaugeInvMatrix q := rfl

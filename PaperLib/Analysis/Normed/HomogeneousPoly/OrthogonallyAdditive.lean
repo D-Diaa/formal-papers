@@ -112,10 +112,12 @@ def extendDom (A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F) {f : κ �
     classical
     rw [extend_update_of_injective hf, extend_update_of_injective hf]
     exact A.map_update_smul _ (f r) c u
+
 /-- Function coercion of `PaperLib.MultilinearMap.extendDom`. -/
 lemma extendDom_def (A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F) {f : κ → ι}
     (hf : Function.Injective f) (x₀ : ι → E) :
     ⇑(extendDom A hf x₀) = fun y ↦ A (Function.extend f y x₀) := by rfl
+
 /-- Evaluation formula for `PaperLib.MultilinearMap.extendDom`. -/
 @[simp, grind =] lemma extendDom_apply (A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F)
     {f : κ → ι} (hf : Function.Injective f) (x₀ : ι → E) (y : κ → E) :
@@ -130,29 +132,36 @@ variable {R ι κ E F G : Type*} [Semiring R] [AddCommGroup E] [Lattice E] [Modu
 lattice-disjoint (`|x i| ⊓ |x j| = 0`). -/
 def IsOrthosymmetric (A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F) : Prop :=
   ∀ ⦃x : ι → E⦄ ⦃i j : ι⦄, i ≠ j → VectorLattice.Disjoint (x i) (x j) → A x = 0
+
 /-- Definitional unfolding of `PaperLib.MultilinearMap.IsOrthosymmetric`. -/
 lemma isOrthosymmetric_def (A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F) :
     IsOrthosymmetric A =
       (∀ ⦃x : ι → E⦄ ⦃i j : ι⦄, i ≠ j → VectorLattice.Disjoint (x i) (x j) → A x = 0) := by rfl
+
 /-- Characterization of `PaperLib.MultilinearMap.IsOrthosymmetric`. -/
 @[grind =] lemma isOrthosymmetric_iff {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F} :
     IsOrthosymmetric A ↔
       ∀ ⦃x : ι → E⦄ ⦃i j : ι⦄, i ≠ j → VectorLattice.Disjoint (x i) (x j) → A x = 0 := by rfl
+
 /-- Applying orthosymmetry of `A` to a tuple with distinct disjoint entries `x i` and `x j`. -/
 theorem IsOrthosymmetric.apply_eq_zero_of_disjoint
     {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F} (hA : IsOrthosymmetric A) {x : ι → E}
     {i j : ι} (hij : i ≠ j) (hdisj : VectorLattice.Disjoint (x i) (x j)) : A x = 0 := hA hij hdisj
+
 /-- Every multilinear map indexed by a subsingleton type is vacuously orthosymmetric. -/
 theorem isOrthosymmetric_of_subsingleton [Subsingleton ι]
     (A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F) : IsOrthosymmetric A :=
   fun _ _ _ hij _ ↦ (hij (Subsingleton.elim _ _)).elim
+
 /-- The zero multilinear map is orthosymmetric. -/
 @[simp] theorem isOrthosymmetric_zero :
     IsOrthosymmetric (0 : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F) := fun _ _ _ _ _ ↦ rfl
+
 /-- The sum of two orthosymmetric multilinear maps is orthosymmetric. -/
 theorem IsOrthosymmetric.add {A B : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (hB : IsOrthosymmetric B) : IsOrthosymmetric (A + B) :=
   fun _ _ _ hij hdisj ↦ by simp [hA hij hdisj, hB hij hdisj]
+
 /-- A finite sum of orthosymmetric multilinear maps is orthosymmetric. -/
 theorem isOrthosymmetric_sum {α : Type*} (s : Finset α)
     {f : α → MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
@@ -164,25 +173,30 @@ theorem isOrthosymmetric_sum {α : Type*} (s : Finset α)
     rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 /-- Scalar multiplication preserves orthosymmetry of multilinear maps. -/
 theorem IsOrthosymmetric.smul {S : Type*} [Monoid S] [DistribMulAction S F] [SMulCommClass R S F]
     {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F} (c : S) (hA : IsOrthosymmetric A) :
     IsOrthosymmetric (c • A) := fun _ _ _ hij hdisj ↦ by simp [hA hij hdisj]
+
 /-- Reindexing coordinates along an equivalence `σ : ι ≃ κ` preserves orthosymmetry. -/
 theorem IsOrthosymmetric.domDomCongr {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (σ : ι ≃ κ) : IsOrthosymmetric (A.domDomCongr σ) :=
   fun _ _ _ hij hdisj ↦ by
     rw [domDomCongr_apply]; exact hA (σ.symm.injective.ne hij) (by simpa using hdisj)
+
 /-- Equivalence invariance of `PaperLib.MultilinearMap.IsOrthosymmetric` under `domDomCongr`. -/
 @[simp] theorem isOrthosymmetric_domDomCongr_iff
     {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F} (σ : ι ≃ κ) :
     IsOrthosymmetric (A.domDomCongr σ) ↔ IsOrthosymmetric A :=
   ⟨fun h _ _ _ hij hdisj ↦ by simpa using (h.domDomCongr σ.symm) hij hdisj,
     fun h ↦ h.domDomCongr σ⟩
+
 /-- Post-composition with a linear map preserves orthosymmetry. -/
 theorem IsOrthosymmetric.compLinearMap_left {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (L : F →ₗ[R] G) : IsOrthosymmetric (L.compMultilinearMap A) :=
   fun _ _ _ hij hdisj ↦ by simp [hA hij hdisj]
+
 /-- Any multilinear map `B` obtained from an orthosymmetric map `A` by varying coordinates along
 an injective map `f : κ → ι` (with arbitrary values in the remaining slots) is orthosymmetric. -/
 theorem IsOrthosymmetric.of_injective_eval {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
@@ -192,6 +206,7 @@ theorem IsOrthosymmetric.of_injective_eval {A : MultilinearMap (RingHom.id R) (f
     IsOrthosymmetric B := fun y _ _ hrs hdisj ↦ by
   obtain ⟨x, hx, hBy⟩ := hB y
   rw [hBy]; exact hA (hf.ne hrs) (by rwa [hx, hx])
+
 /-- Partial evaluation `extendDom A hf x₀` along an injective map preserves orthosymmetry. -/
 theorem IsOrthosymmetric.extendDom {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) {f : κ → ι} (hf : Function.Injective f) (x₀ : ι → E) :
@@ -206,10 +221,12 @@ variable {R ι E F : Type*} [Ring R] [AddCommGroup E] [Lattice E] [Module R E]
 theorem IsOrthosymmetric.neg {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) : IsOrthosymmetric (-A) :=
   fun _ _ _ hij hdisj ↦ by simp [hA hij hdisj]
+
 /-- Negation invariance of `PaperLib.MultilinearMap.IsOrthosymmetric`. -/
 @[simp] theorem isOrthosymmetric_neg_iff {A : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F} :
     IsOrthosymmetric (-A) ↔ IsOrthosymmetric A :=
   ⟨fun h ↦ neg_neg A ▸ h.neg, IsOrthosymmetric.neg⟩
+
 /-- Subtraction preserves orthosymmetry of multilinear maps. -/
 theorem IsOrthosymmetric.sub {A B : MultilinearMap (RingHom.id R) (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (hB : IsOrthosymmetric B) : IsOrthosymmetric (A - B) :=
@@ -240,14 +257,17 @@ def extendDom (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) {f : κ �
     ContinuousMultilinearMap 𝕜 (fun _ : κ ↦ E) F where
   toMultilinearMap := MultilinearMap.extendDom A.toMultilinearMap hf x₀
   cont := A.cont.comp (continuous_extend_of_injective hf x₀)
+
 /-- Function coercion of `PaperLib.ContinuousMultilinearMap.extendDom`. -/
 lemma extendDom_def (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) {f : κ → ι}
     (hf : Function.Injective f) (x₀ : ι → E) :
     ⇑(extendDom A hf x₀) = fun y ↦ A (Function.extend f y x₀) := by rfl
+
 /-- Evaluation formula for `PaperLib.ContinuousMultilinearMap.extendDom`. -/
 @[simp, grind =] lemma extendDom_apply (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F)
     {f : κ → ι} (hf : Function.Injective f) (x₀ : ι → E) (y : κ → E) :
     extendDom A hf x₀ y = A (Function.extend f y x₀) := by rfl
+
 /-- Underlying multilinear map of `PaperLib.ContinuousMultilinearMap.extendDom`. -/
 @[simp] lemma toMultilinearMap_extendDom (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F)
     {f : κ → ι} (hf : Function.Injective f) (x₀ : ι → E) :
@@ -265,35 +285,43 @@ variable {𝕜 ι κ E F G : Type*} [Semiring 𝕜]
 `i ≠ j` and `|x i| ⊓ |x j| = 0`). -/
 def IsOrthosymmetric (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) : Prop :=
   MultilinearMap.IsOrthosymmetric A.toMultilinearMap
+
 /-- Definitional unfolding of `PaperLib.ContinuousMultilinearMap.IsOrthosymmetric`. -/
 lemma isOrthosymmetric_def (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) :
     IsOrthosymmetric A = MultilinearMap.IsOrthosymmetric A.toMultilinearMap := by rfl
+
 /-- Pointwise characterization of `PaperLib.ContinuousMultilinearMap.IsOrthosymmetric`. -/
 @[grind =] lemma isOrthosymmetric_iff {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} :
     IsOrthosymmetric A ↔
       ∀ ⦃x : ι → E⦄ ⦃i j : ι⦄, i ≠ j → VectorLattice.Disjoint (x i) (x j) → A x = 0 := by rfl
+
 /-- Compatibility of `IsOrthosymmetric` with `ContinuousMultilinearMap.toMultilinearMap`. -/
 @[simp, grind =] lemma toMultilinearMap_isOrthosymmetric_iff
     {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} :
     MultilinearMap.IsOrthosymmetric A.toMultilinearMap ↔ IsOrthosymmetric A := by rfl
+
 /-- Applying orthosymmetry of `A` to a tuple with distinct disjoint entries `x i` and `x j`. -/
 theorem IsOrthosymmetric.apply_eq_zero_of_disjoint
     {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} (hA : IsOrthosymmetric A) {x : ι → E}
     {i j : ι} (hij : i ≠ j) (hdisj : VectorLattice.Disjoint (x i) (x j)) : A x = 0 := hA hij hdisj
+
 /-- Every continuous multilinear map indexed by a subsingleton type is vacuously
 orthosymmetric. -/
 theorem isOrthosymmetric_of_subsingleton [Subsingleton ι]
     (A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) : IsOrthosymmetric A :=
   MultilinearMap.isOrthosymmetric_of_subsingleton A.toMultilinearMap
+
 /-- The zero continuous multilinear map is orthosymmetric. -/
 @[simp] theorem isOrthosymmetric_zero :
     IsOrthosymmetric (0 : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F) :=
   MultilinearMap.isOrthosymmetric_zero
+
 /-- The sum of two orthosymmetric continuous multilinear maps is orthosymmetric. -/
 theorem IsOrthosymmetric.add [ContinuousAdd F]
     {A B : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (hB : IsOrthosymmetric B) : IsOrthosymmetric (A + B) :=
   MultilinearMap.IsOrthosymmetric.add hA hB
+
 /-- A finite sum of orthosymmetric continuous multilinear maps is orthosymmetric. -/
 theorem isOrthosymmetric_sum [ContinuousAdd F] {α : Type*} (s : Finset α)
     {f : α → ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F}
@@ -305,26 +333,31 @@ theorem isOrthosymmetric_sum [ContinuousAdd F] {α : Type*} (s : Finset α)
     rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 /-- Scalar multiplication preserves orthosymmetry of continuous multilinear maps. -/
 theorem IsOrthosymmetric.smul {S : Type*} [Monoid S] [DistribMulAction S F]
     [ContinuousConstSMul S F] [SMulCommClass 𝕜 S F]
     {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} (c : S) (hA : IsOrthosymmetric A) :
     IsOrthosymmetric (c • A) := MultilinearMap.IsOrthosymmetric.smul c hA
+
 /-- Reindexing coordinates along an equivalence `σ : ι ≃ κ` preserves orthosymmetry. -/
 theorem IsOrthosymmetric.domDomCongr {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (σ : ι ≃ κ) : IsOrthosymmetric (A.domDomCongr σ) :=
   MultilinearMap.IsOrthosymmetric.domDomCongr hA σ
+
 /-- Equivalence invariance of `PaperLib.ContinuousMultilinearMap.IsOrthosymmetric` under
 `domDomCongr`. -/
 @[simp] theorem isOrthosymmetric_domDomCongr_iff
     {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} (σ : ι ≃ κ) :
     IsOrthosymmetric (A.domDomCongr σ) ↔ IsOrthosymmetric A :=
   MultilinearMap.isOrthosymmetric_domDomCongr_iff σ
+
 /-- Post-composition with a continuous linear map preserves orthosymmetry. -/
 theorem IsOrthosymmetric.compContinuousLinearMap_left
     {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} (hA : IsOrthosymmetric A) (L : F →L[𝕜] G) :
     IsOrthosymmetric (L.compContinuousMultilinearMap A) :=
   MultilinearMap.IsOrthosymmetric.compLinearMap_left hA L.toLinearMap
+
 /-- Any continuous multilinear map `B` obtained from an orthosymmetric map `A` by varying
 coordinates along an injective map `f : κ → ι` (with arbitrary fixed values in the remaining
 slots) is orthosymmetric. -/
@@ -333,6 +366,7 @@ theorem IsOrthosymmetric.of_injective_eval {A : ContinuousMultilinearMap 𝕜 (f
     (hf : Function.Injective f)
     (hB : ∀ y : κ → E, ∃ x : ι → E, (∀ r : κ, x (f r) = y r) ∧ B y = A x) :
     IsOrthosymmetric B := MultilinearMap.IsOrthosymmetric.of_injective_eval hA hf hB
+
 /-- Partial evaluation `extendDom A hf x₀` along an injective map preserves orthosymmetry. -/
 theorem IsOrthosymmetric.extendDom {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) {f : κ → ι} (hf : Function.Injective f) (x₀ : ι → E) :
@@ -347,9 +381,11 @@ variable {𝕜 ι E F : Type*} [Ring 𝕜]
 /-- Negation preserves orthosymmetry of continuous multilinear maps. -/
 theorem IsOrthosymmetric.neg {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) : IsOrthosymmetric (-A) := MultilinearMap.IsOrthosymmetric.neg hA
+
 /-- Negation invariance of `PaperLib.ContinuousMultilinearMap.IsOrthosymmetric`. -/
 @[simp] theorem isOrthosymmetric_neg_iff {A : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F} :
     IsOrthosymmetric (-A) ↔ IsOrthosymmetric A := MultilinearMap.isOrthosymmetric_neg_iff
+
 /-- Subtraction preserves orthosymmetry of continuous multilinear maps. -/
 theorem IsOrthosymmetric.sub {A B : ContinuousMultilinearMap 𝕜 (fun _ : ι ↦ E) F}
     (hA : IsOrthosymmetric A) (hB : IsOrthosymmetric B) : IsOrthosymmetric (A - B) :=
@@ -391,6 +427,7 @@ theorem polarize_ofFunctional (m : ℕ) (φ : StrongDual 𝕜 E) (v : F) :
     _root_.ContinuousMultilinearMap.compContinuousLinearMap_apply,
     _root_.ContinuousMultilinearMap.mkPiAlgebra_apply]
   exact congrArg (· • v) (Equiv.prod_comp σ (fun i : Fin m ↦ φ (x i)))
+
 /-- Pointwise evaluation of `polarize (ofFunctional m φ v)`. -/
 @[simp, grind =] theorem polarize_ofFunctional_apply (m : ℕ) (φ : StrongDual 𝕜 E) (v : F)
     (x : Fin m → E) : polarize (ofFunctional m φ v) x = (∏ i : Fin m, φ (x i)) • v := by
@@ -406,43 +443,55 @@ is *positive* if its symmetric polarization satisfies `0 ≤ polarize P x` whene
 all `i : Fin m`. -/
 def IsPositive (P : ContinuousHomogeneousPoly ℝ m E F) : Prop :=
   ∀ ⦃x : Fin m → E⦄, (∀ i, 0 ≤ x i) → 0 ≤ polarize P x
+
 /-- Definitional unfolding of `PaperLib.ContinuousHomogeneousPoly.IsPositive`. -/
 lemma isPositive_def (P : ContinuousHomogeneousPoly ℝ m E F) :
     IsPositive P = (∀ ⦃x : Fin m → E⦄, (∀ i, 0 ≤ x i) → 0 ≤ polarize P x) := by rfl
+
 /-- Characterization of `PaperLib.ContinuousHomogeneousPoly.IsPositive`. -/
 @[grind =] lemma isPositive_iff {P : ContinuousHomogeneousPoly ℝ m E F} :
     IsPositive P ↔ ∀ ⦃x : Fin m → E⦄, (∀ i, 0 ≤ x i) → 0 ≤ polarize P x := by rfl
+
 /-- A positive homogeneous polynomial has nonnegative polarization on nonnegative tuples. -/
 theorem IsPositive.polarize_nonneg {P : ContinuousHomogeneousPoly ℝ m E F} (hP : IsPositive P)
     {x : Fin m → E} (hx : ∀ i, 0 ≤ x i) : 0 ≤ polarize P x := hP hx
+
 /-- Every positive homogeneous polynomial maps nonnegative vectors to nonnegative vectors. -/
 theorem IsPositive.apply_nonneg {P : ContinuousHomogeneousPoly ℝ m E F} (hP : IsPositive P)
     {x : E} (hx : 0 ≤ x) : 0 ≤ P x := by rw [← polarize_diag P x]; exact hP fun _ ↦ hx
+
 /-- The zero homogeneous polynomial is positive. -/
 @[simp] theorem isPositive_zero : IsPositive (0 : ContinuousHomogeneousPoly ℝ m E F) :=
   fun _ _ ↦ by rw [polarize_zero]; exact le_rfl
+
 /-- A real continuous `m`-homogeneous polynomial `P : E → F` is *regular* if it is the difference
 `P₁ - P₂` of two positive continuous `m`-homogeneous polynomials. -/
 def IsRegular (P : ContinuousHomogeneousPoly ℝ m E F) : Prop :=
   ∃ P₁ P₂ : ContinuousHomogeneousPoly ℝ m E F, IsPositive P₁ ∧ IsPositive P₂ ∧ P = P₁ - P₂
+
 /-- Definitional unfolding of `PaperLib.ContinuousHomogeneousPoly.IsRegular`. -/
 lemma isRegular_def (P : ContinuousHomogeneousPoly ℝ m E F) :
     IsRegular P = (∃ P₁ P₂ : ContinuousHomogeneousPoly ℝ m E F,
       IsPositive P₁ ∧ IsPositive P₂ ∧ P = P₁ - P₂) := by rfl
+
 /-- Characterization of `PaperLib.ContinuousHomogeneousPoly.IsRegular`. -/
 @[grind =] lemma isRegular_iff {P : ContinuousHomogeneousPoly ℝ m E F} :
     IsRegular P ↔ ∃ P₁ P₂ : ContinuousHomogeneousPoly ℝ m E F,
       IsPositive P₁ ∧ IsPositive P₂ ∧ P = P₁ - P₂ := by rfl
+
 /-- Every positive homogeneous polynomial is regular (`P = P - 0`). -/
 theorem IsPositive.isRegular {P : ContinuousHomogeneousPoly ℝ m E F} (hP : IsPositive P) :
     IsRegular P := ⟨P, 0, hP, isPositive_zero, (sub_zero P).symm⟩
+
 /-- The zero homogeneous polynomial is regular. -/
 @[simp] theorem isRegular_zero : IsRegular (0 : ContinuousHomogeneousPoly ℝ m E F) :=
   isPositive_zero.isRegular
+
 /-- Negation preserves regularity of homogeneous polynomials (`-(P₁ - P₂) = P₂ - P₁`). -/
 theorem IsRegular.neg {P : ContinuousHomogeneousPoly ℝ m E F} (hP : IsRegular P) :
     IsRegular (-P) := by
   obtain ⟨P₁, P₂, hP₁, hP₂, rfl⟩ := hP; exact ⟨P₂, P₁, hP₂, hP₁, neg_sub P₁ P₂⟩
+
 /-- Negation invariance of `PaperLib.ContinuousHomogeneousPoly.IsRegular`. -/
 @[simp] theorem isRegular_neg_iff {P : ContinuousHomogeneousPoly ℝ m E F} :
     IsRegular (-P) ↔ IsRegular P := ⟨fun h ↦ neg_neg P ▸ h.neg, IsRegular.neg⟩
@@ -456,6 +505,7 @@ variable {m : ℕ} {E F : Type*}
 theorem IsPositive.add {P Q : ContinuousHomogeneousPoly ℝ m E F}
     (hP : IsPositive P) (hQ : IsPositive Q) : IsPositive (P + Q) :=
   fun _ hx ↦ by rw [polarize_add]; exact add_nonneg (hP hx) (hQ hx)
+
 /-- Finite sums of positive homogeneous polynomials are positive. -/
 theorem isPositive_sum {α : Type*} (s : Finset α) {f : α → ContinuousHomogeneousPoly ℝ m E F}
     (hf : ∀ a ∈ s, IsPositive (f a)) : IsPositive (∑ a ∈ s, f a) := by
@@ -466,15 +516,18 @@ theorem isPositive_sum {α : Type*} (s : Finset α) {f : α → ContinuousHomoge
     rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
+
 /-- Sums of regular homogeneous polynomials are regular. -/
 theorem IsRegular.add {P Q : ContinuousHomogeneousPoly ℝ m E F}
     (hP : IsRegular P) (hQ : IsRegular Q) : IsRegular (P + Q) := by
   obtain ⟨P₁, P₂, hP₁, hP₂, rfl⟩ := hP; obtain ⟨Q₁, Q₂, hQ₁, hQ₂, rfl⟩ := hQ
   exact ⟨P₁ + Q₁, P₂ + Q₂, hP₁.add hQ₁, hP₂.add hQ₂, by abel⟩
+
 /-- Differences of regular homogeneous polynomials are regular. -/
 theorem IsRegular.sub {P Q : ContinuousHomogeneousPoly ℝ m E F}
     (hP : IsRegular P) (hQ : IsRegular Q) : IsRegular (P - Q) :=
   sub_eq_add_neg P Q ▸ hP.add hQ.neg
+
 /-- Finite sums of regular homogeneous polynomials are regular. -/
 theorem isRegular_sum {α : Type*} (s : Finset α) {f : α → ContinuousHomogeneousPoly ℝ m E F}
     (hf : ∀ a ∈ s, IsRegular (f a)) : IsRegular (∑ a ∈ s, f a) := by
@@ -495,6 +548,7 @@ variable {m : ℕ} {E F : Type*}
 theorem IsPositive.smul {c : ℝ} (hc : 0 ≤ c) {P : ContinuousHomogeneousPoly ℝ m E F}
     (hP : IsPositive P) : IsPositive (c • P) :=
   fun _ hx ↦ by rw [polarize_smul]; exact smul_nonneg hc (hP hx)
+
 /-- Arbitrary real scalar multiples of regular homogeneous polynomials are regular. -/
 theorem IsRegular.smul (c : ℝ) {P : ContinuousHomogeneousPoly ℝ m E F} (hP : IsRegular P) :
     IsRegular (c • P) := by
@@ -504,6 +558,7 @@ theorem IsRegular.smul (c : ℝ) {P : ContinuousHomogeneousPoly ℝ m E F} (hP :
   · have hnc : 0 ≤ -c := neg_nonneg.mpr hc
     refine ⟨(-c) • P₂, (-c) • P₁, hP₂.smul hnc, hP₁.smul hnc, ?_⟩
     rw [neg_smul, neg_smul, sub_neg_eq_add, neg_add_eq_sub, smul_sub]
+
 /-- A rank-one monomial `ofFunctional m φ v` is positive whenever `φ` is positive on the positive
 cone of `E` and `0 ≤ v`. -/
 theorem isPositive_ofFunctional (m : ℕ) {φ : StrongDual ℝ E} (hφ : ∀ x : E, 0 ≤ x → 0 ≤ φ x)

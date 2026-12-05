@@ -174,11 +174,13 @@ def HasSymmDiffLE (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∀ S : Set V, S.Finite → 2 ≤ S.ncard →
     ∃ (x : V) (hx : x ∈ S) (y : V) (hy : y ∈ S),
       x ≠ y ∧ (G.induce S).symmDiffPair ⟨x, hx⟩ ⟨y, hy⟩ ≤ d
+
 lemma hasSymmDiffLE_def (G : SimpleGraph V) (d : ℕ) :
     G.HasSymmDiffLE d =
       (∀ S : Set V, S.Finite → 2 ≤ S.ncard →
         ∃ (x : V) (hx : x ∈ S) (y : V) (hy : y ∈ S),
           x ≠ y ∧ (G.induce S).symmDiffPair ⟨x, hx⟩ ⟨y, hy⟩ ≤ d) := by rfl
+
 @[grind =] theorem hasSymmDiffLE_iff (G : SimpleGraph V) (d : ℕ) :
     G.HasSymmDiffLE d ↔
       ∀ S : Set V, S.Finite → 2 ≤ S.ncard →
@@ -245,6 +247,7 @@ theorem hasSymmDiffLE_bot (d : ℕ) : (⊥ : SimpleGraph V).HasSymmDiffLE d := b
 /-- The **hereditary symmetric difference** $\mathrm{sd}(G)$ of a simple graph `G`: the infimum of
 all `d : ℕ` for which `G.HasSymmDiffLE d` holds. -/
 noncomputable def symmDiff (G : SimpleGraph V) : ℕ := sInf {d : ℕ | G.HasSymmDiffLE d}
+
 lemma symmDiff_def (G : SimpleGraph V) : G.symmDiff = sInf {d : ℕ | G.HasSymmDiffLE d} := by rfl
 
 private lemma hasSymmDiffLE_natCard [Finite V] (G : SimpleGraph V) :
@@ -318,18 +321,23 @@ variable {V W : Type*}
 and `a ≤ b ≤ c`, we also have `b ∈ I`. -/
 def IsIntervalInFin {n : ℕ} (I : Set (Fin n)) : Prop :=
   ∀ ⦃a b c : Fin n⦄, a ∈ I → c ∈ I → a ≤ b → b ≤ c → b ∈ I
+
 lemma isIntervalInFin_def {n : ℕ} (I : Set (Fin n)) :
     IsIntervalInFin I = (∀ ⦃a b c : Fin n⦄, a ∈ I → c ∈ I → a ≤ b → b ≤ c → b ∈ I) := by rfl
+
 @[grind =] theorem isIntervalInFin_iff {n : ℕ} (I : Set (Fin n)) :
     IsIntervalInFin I ↔ ∀ ⦃a b c : Fin n⦄, a ∈ I → c ∈ I → a ≤ b → b ≤ c → b ∈ I := Iff.rfl
 
 private lemma isIntervalInFin_empty (n : ℕ) : IsIntervalInFin (∅ : Set (Fin n)) :=
   fun _ _ _ ha _ _ _ ↦ False.elim ha
+
 private lemma isIntervalInFin_singleton {n : ℕ} (r : Fin n) :
     IsIntervalInFin ({r} : Set (Fin n)) := fun _ _ _ ha hc hab hbc ↦ by
   rw [Set.mem_singleton_iff] at ha hc ⊢; exact le_antisymm (hbc.trans_eq hc) (ha ▸ hab)
+
 private lemma isIntervalInFin_Icc {n : ℕ} (u v : Fin n) : IsIntervalInFin (Set.Icc u v) :=
   fun _ _ _ ha hc hab hbc ↦ ⟨ha.1.trans hab, hbc.trans hc.2⟩
+
 private lemma IsIntervalInFin.preimage_orderEmbedding {m n : ℕ} {I : Set (Fin n)}
     (hI : IsIntervalInFin I) (f : Fin m ↪o Fin n) : IsIntervalInFin (f ⁻¹' I) :=
   fun _ _ _ ha hc hab hbc ↦ hI ha hc (f.map_rel_iff.mpr hab) (f.map_rel_iff.mpr hbc)
@@ -339,10 +347,12 @@ vertex's open neighborhood in index space `Fin n` is a union of `k` order-interv
 def HasContiguityOrdering (G : SimpleGraph V) (k : ℕ) {n : ℕ} (σ : Fin n ≃ V) : Prop :=
   ∀ v : V, ∃ P : Fin k → Set (Fin n),
     (∀ r, IsIntervalInFin (P r)) ∧ {i : Fin n | G.Adj v (σ i)} = ⋃ r, P r
+
 lemma hasContiguityOrdering_def (G : SimpleGraph V) (k : ℕ) {n : ℕ} (σ : Fin n ≃ V) :
     G.HasContiguityOrdering k σ =
       (∀ v : V, ∃ P : Fin k → Set (Fin n),
         (∀ r, IsIntervalInFin (P r)) ∧ {i : Fin n | G.Adj v (σ i)} = ⋃ r, P r) := by rfl
+
 @[grind =] theorem hasContiguityOrdering_iff (G : SimpleGraph V) (k : ℕ) {n : ℕ} (σ : Fin n ≃ V) :
     G.HasContiguityOrdering k σ ↔
       ∀ v : V, ∃ P : Fin k → Set (Fin n),
@@ -352,14 +362,17 @@ lemma hasContiguityOrdering_def (G : SimpleGraph V) (k : ℕ) {n : ℕ} (σ : Fi
 satisfying `G.HasContiguityOrdering k σ`. -/
 def HasContiguityLE (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ (n : ℕ) (σ : Fin n ≃ V), G.HasContiguityOrdering k σ
+
 lemma hasContiguityLE_def (G : SimpleGraph V) (k : ℕ) :
     G.HasContiguityLE k = ∃ (n : ℕ) (σ : Fin n ≃ V), G.HasContiguityOrdering k σ := by rfl
+
 @[grind =] theorem hasContiguityLE_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasContiguityLE k ↔ ∃ (n : ℕ) (σ : Fin n ≃ V), G.HasContiguityOrdering k σ := Iff.rfl
 
 /-- The **contiguity** of a simple graph `G`: the infimum of all `k : ℕ` for which
 `G.HasContiguityLE k` holds. -/
 noncomputable def contiguity (G : SimpleGraph V) : ℕ := sInf {k : ℕ | G.HasContiguityLE k}
+
 lemma contiguity_def (G : SimpleGraph V) :
     G.contiguity = sInf {k : ℕ | G.HasContiguityLE k} := by rfl
 
@@ -642,9 +655,11 @@ variable {V W : Type*}
 the vertex degree; on infinite graphs `Set.ncard` evaluates to `0` for infinite sets). -/
 def HasHIndexAtLeast (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ S : Set V, S.Finite ∧ S.ncard = k ∧ ∀ v ∈ S, k ≤ (G.neighborSet v).ncard
+
 lemma hasHIndexAtLeast_def (G : SimpleGraph V) (k : ℕ) :
     G.HasHIndexAtLeast k =
       (∃ S : Set V, S.Finite ∧ S.ncard = k ∧ ∀ v ∈ S, k ≤ (G.neighborSet v).ncard) := by rfl
+
 @[grind =] theorem hasHIndexAtLeast_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasHIndexAtLeast k ↔
       ∃ S : Set V, S.Finite ∧ S.ncard = k ∧ ∀ v ∈ S, k ≤ (G.neighborSet v).ncard := Iff.rfl
@@ -685,14 +700,17 @@ theorem hasHIndexAtLeast_iff_ncard_le [Finite V] (G : SimpleGraph V) (k : ℕ) :
 satisfies `m ≤ k`. -/
 def HasHIndexLE (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∀ m : ℕ, G.HasHIndexAtLeast m → m ≤ k
+
 lemma hasHIndexLE_def (G : SimpleGraph V) (k : ℕ) :
     G.HasHIndexLE k = (∀ m : ℕ, G.HasHIndexAtLeast m → m ≤ k) := by rfl
+
 @[grind =] theorem hasHIndexLE_iff (G : SimpleGraph V) (k : ℕ) :
     G.HasHIndexLE k ↔ ∀ m : ℕ, G.HasHIndexAtLeast m → m ≤ k := Iff.rfl
 
 /-- The **$h$-index** of a simple graph `G`: the supremum of all `k : ℕ` for which
 `G.HasHIndexAtLeast k` holds. -/
 noncomputable def hIndex (G : SimpleGraph V) : ℕ := sSup {k : ℕ | G.HasHIndexAtLeast k}
+
 lemma hIndex_def (G : SimpleGraph V) : G.hIndex = sSup {k : ℕ | G.HasHIndexAtLeast k} := by rfl
 
 private lemma hasHIndexLE_natCard_sub_one [Finite V] (G : SimpleGraph V) :
@@ -1280,10 +1298,12 @@ constant `C : ℕ` such that every finite bipartite simple graph that contains n
 def SymmetricDiffP7BipartiteConjecture : Prop :=
   ∃ C : ℕ, ∀ ⦃V : Type⦄ [Finite V] (G : SimpleGraph V),
     G.IsBipartite → G.IsInducedSubgraphFree (pathGraph 7) → G.symmDiff ≤ C
+
 lemma symmetricDiffP7BipartiteConjecture_def :
     SymmetricDiffP7BipartiteConjecture =
       (∃ C : ℕ, ∀ ⦃V : Type⦄ [Finite V] (G : SimpleGraph V),
         G.IsBipartite → G.IsInducedSubgraphFree (pathGraph 7) → G.symmDiff ≤ C) := by rfl
+
 @[simp, grind =] theorem symmetricDiffP7BipartiteConjecture_iff :
     SymmetricDiffP7BipartiteConjecture ↔
       ∃ C : ℕ, ∀ ⦃V : Type⦄ [Finite V] (G : SimpleGraph V),

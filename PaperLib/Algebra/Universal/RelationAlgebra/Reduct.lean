@@ -621,12 +621,19 @@ instance instRelationAlgebraSubstructure : RelationAlgebra S :=
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
 
 @[simp, norm_cast] theorem coe_bot_substructure : ((⊥ : S) : α) = ⊥ := rfl
+
 @[simp, norm_cast] theorem coe_top_substructure : ((⊤ : S) : α) = ⊤ := rfl
+
 @[simp, norm_cast] theorem coe_compl_substructure (x : S) : ((xᶜ : S) : α) = (x : α)ᶜ := rfl
+
 @[simp, norm_cast] theorem coe_sup_substructure (x y : S) : ((x ⊔ y : S) : α) = (x : α) ⊔ y := rfl
+
 @[simp, norm_cast] theorem coe_inf_substructure (x y : S) : ((x ⊓ y : S) : α) = (x : α) ⊓ y := rfl
+
 @[simp, norm_cast] theorem coe_one_substructure : ((1 : S) : α) = 1 := rfl
+
 @[simp, norm_cast] theorem coe_star_substructure (x : S) : ((star x : S) : α) = star (x : α) := rfl
+
 @[simp, norm_cast] theorem coe_mul_substructure (x y : S) : ((x * y : S) : α) = (x : α) * y := rfl
 
 /-- The `PaperLib.FirstOrder.Language.relationAlgebra.Structure` on `S` induced by

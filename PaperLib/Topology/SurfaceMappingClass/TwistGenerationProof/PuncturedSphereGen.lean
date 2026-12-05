@@ -51,10 +51,15 @@ lemma mem_planeCompl_iff (m : ℕ) (z : ℂ) :
   simp [planeCompl]
 
 private def cLower : Set ℂ := {z | z.im < 0}
+
 private def cTeeth (m : ℕ) : Set ℂ := {z | ∀ i : Fin m, 1 < |z.re - 4 * (i : ℝ)|}
+
 private def cStrip (j : ℕ) : Set ℂ := {z | |z.re - 4 * (j : ℝ)| < 2}
+
 private def cComb (m : ℕ) : Set ℂ := cLower ∪ cTeeth m
+
 private def cPiece (m j : ℕ) : Set ℂ := cComb m ∪ (cStrip j \ {(4 * (j : ℝ) : ℂ)})
+
 private def cModel (j : ℕ) : Set ℂ := cLower ∪ cStrip j
 
 private lemma starConvex_cModel (j : ℕ) : StarConvex ℝ (4 * (j : ℝ) : ℂ) (cModel j) := by

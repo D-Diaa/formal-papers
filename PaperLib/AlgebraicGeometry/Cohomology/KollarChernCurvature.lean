@@ -186,7 +186,7 @@ theorem mpullback_subtypeVal_glueTypeForm {ι : Type*} (U : ι → Opens M)
 
 end Gluing
 
-/-! ### 2. Local and global Chern curvature `(1, 1)`-forms -/
+/-! ### 2. Local and global Chern curvature `(1, 1)`-forms, closedness, and functoriality -/
 
 section ChernCurvatureForm
 

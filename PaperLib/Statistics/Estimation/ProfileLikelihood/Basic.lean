@@ -86,31 +86,39 @@ variable {Λ : Type*}
 /-- The **profile log-likelihood** $\ell_p(\psi) = \ell(\psi, \hat{\lambda}(\psi))$ obtained by
 substituting a nuisance parameter map `lamHat : ℝ → Λ` into `l : ℝ → Λ → ℝ`. -/
 def profileLogLik (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) (ψ : ℝ) : ℝ := l ψ (lamHat ψ)
+
 theorem profileLogLik_def (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) :
     profileLogLik l lamHat = fun ψ ↦ l ψ (lamHat ψ) := by rfl
+
 @[simp, grind =] theorem profileLogLik_apply (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) (ψ : ℝ) :
     profileLogLik l lamHat ψ = l ψ (lamHat ψ) := by rfl
 
 /-- The **partial interest score** $U_\psi(\psi, \lambda) = \frac{\partial}{\partial \psi}
 \ell(\psi, \lambda)$ with respect to the scalar parameter of interest $\psi \in \mathbb{R}$. -/
 def interestScore (l : ℝ → Λ → ℝ) (ψ : ℝ) (lam : Λ) : ℝ := deriv (fun p ↦ l p lam) ψ
+
 theorem interestScore_def (l : ℝ → Λ → ℝ) (ψ : ℝ) :
     interestScore l ψ = fun lam ↦ deriv (fun p ↦ l p lam) ψ := by rfl
+
 @[simp, grind =] theorem interestScore_apply (l : ℝ → Λ → ℝ) (ψ : ℝ) (lam : Λ) :
     interestScore l ψ lam = deriv (fun p ↦ l p lam) ψ := by rfl
 
 /-- The **profile score** $U_p(\psi) = U_\psi(\psi, \hat{\lambda}(\psi))$ obtained by evaluating the
 partial interest score along the nuisance curve `lamHat : ℝ → Λ`. -/
 def profileScore (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) (ψ : ℝ) : ℝ := interestScore l ψ (lamHat ψ)
+
 theorem profileScore_def (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) :
     profileScore l lamHat = fun ψ ↦ interestScore l ψ (lamHat ψ) := by rfl
+
 @[simp, grind =] theorem profileScore_apply (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) (ψ : ℝ) :
     profileScore l lamHat ψ = interestScore l ψ (lamHat ψ) := by rfl
 
 /-- The **profile observed information** $j_p(\psi) = -\frac{d}{d\psi} U_p(\psi)$. -/
 def profileObsInfo (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) (ψ : ℝ) : ℝ := -deriv (profileScore l lamHat) ψ
+
 theorem profileObsInfo_def (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) :
     profileObsInfo l lamHat = fun ψ ↦ -deriv (profileScore l lamHat) ψ := by rfl
+
 @[simp, grind =] theorem profileObsInfo_apply (l : ℝ → Λ → ℝ) (lamHat : ℝ → Λ) (ψ : ℝ) :
     profileObsInfo l lamHat ψ = -deriv (profileScore l lamHat) ψ := by rfl
 
@@ -123,16 +131,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The **nuisance score** $U_\lambda(\psi, \lambda) = D_\lambda \ell(\psi, \lambda) \in E
 \to_L \mathbb{R}$, defined as the Fréchet derivative of $\lambda \mapsto \ell(\psi, \lambda)$. -/
 def nuisanceScore (l : ℝ → E → ℝ) (ψ : ℝ) (lam : E) : E →L[ℝ] ℝ := fderiv ℝ (l ψ) lam
+
 theorem nuisanceScore_def (l : ℝ → E → ℝ) (ψ : ℝ) (lam : E) :
     nuisanceScore l ψ lam = fderiv ℝ (l ψ) lam := by rfl
+
 @[simp, grind =] theorem nuisanceScore_apply (l : ℝ → E → ℝ) (ψ : ℝ) (lam v : E) :
     nuisanceScore l ψ lam v = fderiv ℝ (l ψ) lam v := by rfl
 
 /-- The **scalar nuisance score** $u_\lambda(\psi, \lambda) = \frac{\partial}{\partial \lambda}
 \ell(\psi, \lambda)$ for a scalar nuisance parameter $\lambda \in \mathbb{R}$. -/
 def scalarNuisanceScore (l : ℝ → ℝ → ℝ) (ψ lam : ℝ) : ℝ := deriv (l ψ) lam
+
 theorem scalarNuisanceScore_def (l : ℝ → ℝ → ℝ) (ψ : ℝ) :
     scalarNuisanceScore l ψ = fun lam ↦ deriv (l ψ) lam := by rfl
+
 @[simp, grind =] theorem scalarNuisanceScore_apply (l : ℝ → ℝ → ℝ) (ψ lam : ℝ) :
     scalarNuisanceScore l ψ lam = deriv (l ψ) lam := by rfl
 
@@ -247,10 +259,13 @@ $i_{\psi\psi\cdot\lambda} = i_{\psi\psi} - \langle i_{\psi\lambda}, i_{\lambda\l
 i_{\psi\lambda}\rangle$ for a scalar interest parameter and Euclidean nuisance vector. -/
 def partialFisherInfo (iΨΨ : ℝ) (iΨΛ : EuclideanSpace ℝ ι) (iΛΛ : Matrix ι ι ℝ) : ℝ :=
   iΨΨ - mahalanobisForm iΛΛ iΨΛ
+
 theorem partialFisherInfo_def (iΨΨ : ℝ) (iΨΛ : EuclideanSpace ℝ ι) (iΛΛ : Matrix ι ι ℝ) :
     partialFisherInfo iΨΨ iΨΛ iΛΛ = iΨΨ - mahalanobisForm iΛΛ iΨΛ := by rfl
+
 @[simp, grind =] theorem partialFisherInfo_zero_cross (iΨΨ : ℝ) (iΛΛ : Matrix ι ι ℝ) :
     partialFisherInfo iΨΨ 0 iΛΛ = iΨΨ := by simp [partialFisherInfo]
+
 @[simp, grind =]
 theorem partialFisherInfo_neg_cross (iΨΨ : ℝ) (iΨΛ : EuclideanSpace ℝ ι) (iΛΛ : Matrix ι ι ℝ) :
     partialFisherInfo iΨΨ (-iΨΛ) iΛΛ = partialFisherInfo iΨΨ iΨΛ iΛΛ := by simp [partialFisherInfo]
@@ -258,12 +273,16 @@ theorem partialFisherInfo_neg_cross (iΨΨ : ℝ) (iΨΛ : EuclideanSpace ℝ ι
 /-- The **scalar-nuisance partial Fisher information**
 $i_{\psi\psi\cdot\lambda} = i_{\psi\psi} - i_{\psi\lambda}^2 / i_{\lambda\lambda}$. -/
 def scalarPartialInfo (iΨΨ iΨΛ iΛΛ : ℝ) : ℝ := iΨΨ - iΨΛ ^ 2 / iΛΛ
+
 theorem scalarPartialInfo_def (iΨΨ iΨΛ iΛΛ : ℝ) :
     scalarPartialInfo iΨΨ iΨΛ iΛΛ = iΨΨ - iΨΛ ^ 2 / iΛΛ := by rfl
+
 @[simp, grind =] theorem scalarPartialInfo_zero_cross (iΨΨ iΛΛ : ℝ) :
     scalarPartialInfo iΨΨ 0 iΛΛ = iΨΨ := by simp [scalarPartialInfo]
+
 @[simp, grind =] theorem scalarPartialInfo_zero_nuisance (iΨΨ iΨΛ : ℝ) :
     scalarPartialInfo iΨΨ iΨΛ 0 = iΨΨ := by simp [scalarPartialInfo]
+
 @[simp, grind =] theorem scalarPartialInfo_neg_cross (iΨΨ iΨΛ iΛΛ : ℝ) :
     scalarPartialInfo iΨΨ (-iΨΛ) iΛΛ = scalarPartialInfo iΨΨ iΨΛ iΛΛ := by simp [scalarPartialInfo]
 
@@ -273,10 +292,12 @@ i_{\lambda\lambda}^{-1} U_\lambda(\omega)\rangle$. -/
 def effectiveInterestScore (iΨΛ : EuclideanSpace ℝ ι) (iΛΛ : Matrix ι ι ℝ)
     (UΨ : Ω → ℝ) (UΛ : Ω → EuclideanSpace ℝ ι) (ω : Ω) : ℝ :=
   UΨ ω - ⟪iΨΛ, iΛΛ⁻¹.toEuclideanLin (UΛ ω)⟫
+
 theorem effectiveInterestScore_def (iΨΛ : EuclideanSpace ℝ ι) (iΛΛ : Matrix ι ι ℝ)
     (UΨ : Ω → ℝ) (UΛ : Ω → EuclideanSpace ℝ ι) :
     effectiveInterestScore iΨΛ iΛΛ UΨ UΛ =
       fun ω ↦ UΨ ω - ⟪iΨΛ, iΛΛ⁻¹.toEuclideanLin (UΛ ω)⟫ := by rfl
+
 @[simp, grind =]
 theorem effectiveInterestScore_apply (iΨΛ : EuclideanSpace ℝ ι) (iΛΛ : Matrix ι ι ℝ)
     (UΨ : Ω → ℝ) (UΛ : Ω → EuclideanSpace ℝ ι) (ω : Ω) :
@@ -287,8 +308,10 @@ $U_{\psi|\lambda}(\omega) = U_\psi(\omega) - (i_{\psi\lambda} / i_{\lambda\lambd
 U_\lambda(\omega)$. -/
 def scalarEffectiveScore (iΨΛ iΛΛ : ℝ) (UΨ UΛ : Ω → ℝ) (ω : Ω) : ℝ :=
   UΨ ω - (iΨΛ / iΛΛ) * UΛ ω
+
 theorem scalarEffectiveScore_def (iΨΛ iΛΛ : ℝ) (UΨ UΛ : Ω → ℝ) :
     scalarEffectiveScore iΨΛ iΛΛ UΨ UΛ = fun ω ↦ UΨ ω - (iΨΛ / iΛΛ) * UΛ ω := by rfl
+
 @[simp, grind =] theorem scalarEffectiveScore_apply (iΨΛ iΛΛ : ℝ) (UΨ UΛ : Ω → ℝ) (ω : Ω) :
     scalarEffectiveScore iΨΛ iΛΛ UΨ UΛ ω = UΨ ω - (iΨΛ / iΛΛ) * UΛ ω := by rfl
 

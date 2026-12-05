@@ -585,18 +585,23 @@ def orientedRulingPolyCoeff (D : LegendrianFrontDiagram) (j : ℤ) : ℕ :=
 
 theorem normalRulings_def (D : LegendrianFrontDiagram) :
     normalRulings D = normalRulingsAux false [] [] D.events := by simp only [normalRulings]
+
 theorem orientedNormalRulings_def (D : LegendrianFrontDiagram) :
     orientedNormalRulings D = normalRulingsAux true [] [] D.events := by
   simp only [orientedNormalRulings]
+
 theorem normalRulingCount_def (D : LegendrianFrontDiagram) :
     normalRulingCount D = (normalRulings D).length := by simp only [normalRulingCount]
+
 theorem orientedNormalRulingCount_def (D : LegendrianFrontDiagram) :
     orientedNormalRulingCount D = (orientedNormalRulings D).length := by
   simp only [orientedNormalRulingCount]
+
 theorem ungradedRulingPolyCoeff_def (D : LegendrianFrontDiagram) (j : ℤ) :
     ungradedRulingPolyCoeff D j =
       (normalRulings D).countP fun sw => decide (rulingEulerDiff D sw = j) := by
   simp only [ungradedRulingPolyCoeff]
+
 theorem orientedRulingPolyCoeff_def (D : LegendrianFrontDiagram) (j : ℤ) :
     orientedRulingPolyCoeff D j =
       (orientedNormalRulings D).countP fun sw => decide (rulingEulerDiff D sw = j) := by

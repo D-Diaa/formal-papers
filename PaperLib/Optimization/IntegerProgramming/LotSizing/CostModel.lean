@@ -76,10 +76,12 @@ theorem unitDiscountPrice_def {K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → 
     unitDiscountPrice q ca qty =
       let s := Finset.univ.filter fun k : Fin K ↦ qty ≤ q k
       if hs : s.Nonempty then ca (s.min' hs).castSucc else ca (Fin.last K) := rfl
+
 @[simp, grind =] theorem unitDiscountPrice_zero (q : Fin 0 → R) (ca : Fin 1 → R) (qty : R) :
     unitDiscountPrice q ca qty = ca 0 := by
   rw [unitDiscountPrice_def]; dsimp only
   rw [dite_eq_right (fun h ↦ by rcases h with ⟨k, _⟩; exact k.elim0)]; rfl
+
 @[simp, grind =] theorem unitDiscountPrice_one (q : Fin 1 → R) (ca : Fin 2 → R) (qty : R) :
     unitDiscountPrice q ca qty = if qty ≤ q 0 then ca 0 else ca 1 := by
   rw [unitDiscountPrice_def]; dsimp only
@@ -188,20 +190,27 @@ section BlockDemand
 variable {R : Type*} [AddCommMonoid R]
 /-- Total demand covered by a replenishment block `[i, j)` within horizon `N`. -/
 @[expose] def blockDemand {N : ℕ} (α : Fin N → R) (i j : ℕ) : R := ∑ l ∈ blockFinset N i j, α l
+
 theorem blockDemand_def {N : ℕ} (α : Fin N → R) (i j : ℕ) :
     blockDemand α i j = ∑ l ∈ blockFinset N i j, α l := rfl
+
 theorem blockDemand_empty_of_le {N : ℕ} (α : Fin N → R) {i j : ℕ} (hij : j ≤ i) :
     blockDemand α i j = 0 := by rw [blockDemand_def, blockFinset_empty_of_le hij, Finset.sum_empty]
+
 @[simp, grind =] theorem blockDemand_self {N : ℕ} (α : Fin N → R) (i : ℕ) :
     blockDemand α i i = 0 := blockDemand_empty_of_le α le_rfl
+
 @[simp, grind =] theorem blockDemand_zero (α : Fin 0 → R) (i j : ℕ) :
     blockDemand α i j = 0 := by rw [blockDemand_def, blockFinset_zero, Finset.sum_empty]
+
 theorem blockDemand_singleton {N : ℕ} (α : Fin N → R) {i : ℕ} (hi : i < N) :
     blockDemand α i (i + 1) = α ⟨i, hi⟩ := by
   rw [blockDemand_def, blockFinset_succ_self hi, Finset.sum_singleton]
+
 theorem blockDemand_nonneg [PartialOrder R] [IsOrderedAddMonoid R] {N : ℕ} {α : Fin N → R}
     {i j : ℕ} (hα : ∀ l ∈ blockFinset N i j, 0 ≤ α l) : 0 ≤ blockDemand α i j :=
   Finset.sum_nonneg hα
+
 theorem blockDemand_map {S F : Type*} [AddCommMonoid S] [FunLike F R S] [AddMonoidHomClass F R S]
     (φ : F) {N : ℕ} (α : Fin N → R) (i j : ℕ) :
     blockDemand (φ ∘ α) i j = φ (blockDemand α i j) := by
@@ -213,21 +222,28 @@ variable {R : Type*} [CommSemiring R]
 /-- Unscaled linear holding term `∑ l ∈ blockFinset N i j, α l * ((l.1 - i : ℕ) : R)`. -/
 @[expose] def blockHoldingTerm {N : ℕ} (α : Fin N → R) (i j : ℕ) : R :=
   ∑ l ∈ blockFinset N i j, α l * ((l.1 - i : ℕ) : R)
+
 theorem blockHoldingTerm_def {N : ℕ} (α : Fin N → R) (i j : ℕ) :
     blockHoldingTerm α i j = ∑ l ∈ blockFinset N i j, α l * ((l.1 - i : ℕ) : R) := rfl
+
 theorem blockHoldingTerm_empty_of_le {N : ℕ} (α : Fin N → R) {i j : ℕ} (hij : j ≤ i) :
     blockHoldingTerm α i j = 0 := by
   rw [blockHoldingTerm_def, blockFinset_empty_of_le hij, Finset.sum_empty]
+
 @[simp, grind =] theorem blockHoldingTerm_self {N : ℕ} (α : Fin N → R) (i : ℕ) :
     blockHoldingTerm α i i = 0 := blockHoldingTerm_empty_of_le α le_rfl
+
 @[simp, grind =] theorem blockHoldingTerm_zero (α : Fin 0 → R) (i j : ℕ) :
     blockHoldingTerm α i j = 0 := by rw [blockHoldingTerm_def, blockFinset_zero, Finset.sum_empty]
+
 theorem blockHoldingTerm_singleton {N : ℕ} (α : Fin N → R) {i : ℕ} (hi : i < N) :
     blockHoldingTerm α i (i + 1) = 0 := by
   rw [blockHoldingTerm_def, blockFinset_succ_self hi, Finset.sum_singleton]; simp
+
 theorem blockHoldingTerm_nonneg [PartialOrder R] [IsOrderedRing R] {N : ℕ} {α : Fin N → R}
     {i j : ℕ} (hα : ∀ l ∈ blockFinset N i j, 0 ≤ α l) : 0 ≤ blockHoldingTerm α i j :=
   Finset.sum_nonneg fun l hl ↦ mul_nonneg (hα l hl) (Nat.cast_nonneg _)
+
 theorem blockHoldingTerm_map {S : Type*} [CommSemiring S] (φ : R →+* S) {N : ℕ} (α : Fin N → R)
     (i j : ℕ) : blockHoldingTerm (φ ∘ α) i j = φ (blockHoldingTerm α i j) := by
   rw [blockHoldingTerm_def, blockHoldingTerm_def, map_sum]
@@ -240,25 +256,32 @@ variable {R : Type*} [CommSemiring R] [LinearOrder R]
 @[expose] def blockAcqCost {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R) (α : Fin N → R)
     (i j : ℕ) : R :=
   unitDiscountPrice q ca (blockDemand α i j) * blockDemand α i j
+
 theorem blockAcqCost_def {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R) (α : Fin N → R)
     (i j : ℕ) :
     blockAcqCost q ca α i j = unitDiscountPrice q ca (blockDemand α i j) * blockDemand α i j := rfl
+
 theorem blockAcqCost_empty_of_le {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin N → R) {i j : ℕ} (hij : j ≤ i) : blockAcqCost q ca α i j = 0 := by
   rw [blockAcqCost_def, blockDemand_empty_of_le α hij, mul_zero]
+
 @[simp, grind =] theorem blockAcqCost_self {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin N → R) (i : ℕ) : blockAcqCost q ca α i i = 0 := blockAcqCost_empty_of_le q ca α le_rfl
+
 @[simp, grind =] theorem blockAcqCost_zero {K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin 0 → R) (i j : ℕ) : blockAcqCost q ca α i j = 0 := by
   rw [blockAcqCost_def, blockDemand_zero, mul_zero]
+
 theorem blockAcqCost_singleton {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin N → R) {i : ℕ} (hi : i < N) :
     blockAcqCost q ca α i (i + 1) = unitDiscountPrice q ca (α ⟨i, hi⟩) * α ⟨i, hi⟩ := by
   rw [blockAcqCost_def, blockDemand_singleton α hi]
+
 theorem blockAcqCost_nonneg [IsOrderedRing R] {N K : ℕ} (q : Fin K → R) {ca : Fin (K + 1) → R}
     (hca : ∀ k : Fin (K + 1), 0 ≤ ca k) {α : Fin N → R} {i j : ℕ}
     (hα : ∀ l ∈ blockFinset N i j, 0 ≤ α l) : 0 ≤ blockAcqCost q ca α i j :=
   mul_nonneg (unitDiscountPrice_nonneg q (blockDemand α i j) hca) (blockDemand_nonneg hα)
+
 theorem blockAcqCost_map {S : Type*} [CommSemiring S] [LinearOrder S] (φ : R →+* S)
     (hφ : StrictMono φ) {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R) (α : Fin N → R)
     (i j : ℕ) : blockAcqCost (φ ∘ q) (φ ∘ ca) (φ ∘ α) i j = φ (blockAcqCost q ca α i j) := by
@@ -274,19 +297,25 @@ variable {R : Type*} [CommRing R] [LinearOrder R]
 
 theorem blockDetTerm_def {N : ℕ} (α : Fin N → R) (μ : R) (i j : ℕ) :
     blockDetTerm α μ i j = ∑ l ∈ blockFinset N i j, α l * max (((l.1 - i : ℕ) : R) - μ) 0 := rfl
+
 theorem blockDetTerm_empty_of_le {N : ℕ} (α : Fin N → R) (μ : R) {i j : ℕ} (hij : j ≤ i) :
     blockDetTerm α μ i j = 0 := by
   rw [blockDetTerm_def, blockFinset_empty_of_le hij, Finset.sum_empty]
+
 @[simp, grind =] theorem blockDetTerm_self {N : ℕ} (α : Fin N → R) (μ : R) (i : ℕ) :
     blockDetTerm α μ i i = 0 := blockDetTerm_empty_of_le α μ le_rfl
+
 @[simp, grind =] theorem blockDetTerm_zero (α : Fin 0 → R) (μ : R) (i j : ℕ) :
     blockDetTerm α μ i j = 0 := by rw [blockDetTerm_def, blockFinset_zero, Finset.sum_empty]
+
 theorem blockDetTerm_singleton {N : ℕ} (α : Fin N → R) (μ : R) {i : ℕ} (hi : i < N) :
     blockDetTerm α μ i (i + 1) = α ⟨i, hi⟩ * max (-μ) 0 := by
   rw [blockDetTerm_def, blockFinset_succ_self hi, Finset.sum_singleton]; simp
+
 theorem blockDetTerm_singleton_of_nonneg [IsOrderedAddMonoid R] {N : ℕ} (α : Fin N → R) {μ : R}
     (hμ : 0 ≤ μ) {i : ℕ} (hi : i < N) : blockDetTerm α μ i (i + 1) = 0 := by
   rw [blockDetTerm_singleton α μ hi, max_eq_right (neg_nonpos.mpr hμ), mul_zero]
+
 theorem blockDetTerm_nonneg [IsOrderedRing R] {N : ℕ} {α : Fin N → R} (μ : R) {i j : ℕ}
     (hα : ∀ l ∈ blockFinset N i j, 0 ≤ α l) : 0 ≤ blockDetTerm α μ i j :=
   Finset.sum_nonneg fun l hl ↦ mul_nonneg (hα l hl) (le_max_right _ _)
@@ -305,6 +334,7 @@ theorem blockDetTerm_map_of_monotone {S : Type*} [CommRing S] [LinearOrder S] (�
   rw [blockDetTerm_def, blockDetTerm_def, map_sum]
   refine Finset.sum_congr rfl fun l _ ↦ ?_; simp only [Function.comp_apply, map_mul]
   congr 1; rw [← map_natCast φ (l.1 - i), ← map_sub φ, ← map_zero φ, hφ.map_max]
+
 theorem blockDetTerm_map {S : Type*} [CommRing S] [LinearOrder S] (φ : R →+* S)
     (hφ : StrictMono φ) {N : ℕ} (α : Fin N → R) (μ : R) (i j : ℕ) :
     blockDetTerm (φ ∘ α) (φ μ) i j = φ (blockDetTerm α μ i j) :=
@@ -321,24 +351,29 @@ theorem blockTotalCost_def {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K
     (ca : Fin (K + 1) → R) (cd μ : R) (i j : ℕ) :
     blockTotalCost α cp cm q ca cd μ i j =
       cp + cm * blockHoldingTerm α i j + blockAcqCost q ca α i j + cd * blockDetTerm α μ i j := rfl
+
 theorem blockTotalCost_empty_of_le {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) {i j : ℕ} (hij : j ≤ i) :
     blockTotalCost α cp cm q ca cd μ i j = cp := by
   rw [blockTotalCost_def, blockHoldingTerm_empty_of_le α hij, blockAcqCost_empty_of_le q ca α hij,
     blockDetTerm_empty_of_le α μ hij, mul_zero, mul_zero, add_zero, add_zero, add_zero]
+
 @[simp, grind =] theorem blockTotalCost_self {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) (i : ℕ) : blockTotalCost α cp cm q ca cd μ i i = cp :=
   blockTotalCost_empty_of_le α cp cm q ca cd μ le_rfl
+
 @[simp, grind =] theorem blockTotalCost_zero {K : ℕ} (α : Fin 0 → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) (i j : ℕ) : blockTotalCost α cp cm q ca cd μ i j = cp := by
   rw [blockTotalCost_def, blockHoldingTerm_zero, blockAcqCost_zero, blockDetTerm_zero,
     mul_zero, mul_zero, add_zero, add_zero, add_zero]
+
 theorem blockTotalCost_singleton {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) {i : ℕ} (hi : i < N) :
     blockTotalCost α cp cm q ca cd μ i (i + 1) =
       cp + unitDiscountPrice q ca (α ⟨i, hi⟩) * α ⟨i, hi⟩ + cd * (α ⟨i, hi⟩ * max (-μ) 0) := by
   rw [blockTotalCost_def, blockHoldingTerm_singleton α hi, blockAcqCost_singleton q ca α hi,
     blockDetTerm_singleton α μ hi, mul_zero, add_zero]
+
 theorem blockTotalCost_singleton_of_nonneg [IsOrderedAddMonoid R] {N K : ℕ} (α : Fin N → R)
     (cp cm : R) (q : Fin K → R) (ca : Fin (K + 1) → R) (cd : R) {μ : R} (hμ : 0 ≤ μ)
     {i : ℕ} (hi : i < N) :
@@ -346,6 +381,7 @@ theorem blockTotalCost_singleton_of_nonneg [IsOrderedAddMonoid R] {N K : ℕ} (�
       cp + unitDiscountPrice q ca (α ⟨i, hi⟩) * α ⟨i, hi⟩ := by
   rw [blockTotalCost_def, blockHoldingTerm_singleton α hi, blockAcqCost_singleton q ca α hi,
     blockDetTerm_singleton_of_nonneg α hμ hi, mul_zero, mul_zero, add_zero, add_zero]
+
 theorem blockTotalCost_nonneg [IsOrderedRing R] {N K : ℕ} {α : Fin N → R} {cp cm : R}
     (hcp : 0 ≤ cp) (hcm : 0 ≤ cm) (q : Fin K → R) {ca : Fin (K + 1) → R}
     (hca : ∀ k : Fin (K + 1), 0 ≤ ca k) {cd : R} (hcd : 0 ≤ cd) (μ : R) {i j : ℕ}
@@ -353,6 +389,7 @@ theorem blockTotalCost_nonneg [IsOrderedRing R] {N K : ℕ} {α : Fin N → R} {
   rw [blockTotalCost_def]
   exact add_nonneg (add_nonneg (add_nonneg hcp (mul_nonneg hcm (blockHoldingTerm_nonneg hα)))
     (blockAcqCost_nonneg q hca hα)) (mul_nonneg hcd (blockDetTerm_nonneg μ hα))
+
 theorem blockTotalCost_map {S : Type*} [CommRing S] [LinearOrder S] (φ : R →+* S)
     (hφ : StrictMono φ) {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) (i j : ℕ) :
@@ -376,14 +413,18 @@ variable {R : Type*} [Semiring R]
 
 theorem setupCostComp_def {N : ℕ} (cp : R) (c : Composition N) :
     setupCostComp cp c = (c.length : R) * cp := rfl
+
 @[simp, grind =] theorem setupCostComp_zero (cp : R) (c : Composition 0) :
     setupCostComp cp c = 0 := by
   have hlen : c.length = 0 := c.length_eq_zero.mpr rfl; simp [setupCostComp_def, hlen]
+
 @[simp, grind =] theorem setupCostComp_single {N : ℕ} (cp : R) (hN : 0 < N) :
     setupCostComp cp (Composition.single N hN) = cp := by
   simp [setupCostComp_def, Composition.single_length hN]
+
 @[simp, grind =] theorem setupCostComp_ones (cp : R) (N : ℕ) :
     setupCostComp cp (Composition.ones N) = (N : R) * cp := by simp [setupCostComp_def]
+
 theorem setupCostComp_map {S : Type*} [Semiring S] (φ : R →+* S) {N : ℕ} (cp : R)
     (c : Composition N) : setupCostComp (φ cp) c = φ (setupCostComp cp c) := by
   rw [setupCostComp_def, setupCostComp_def, map_mul, map_natCast]
@@ -395,8 +436,10 @@ theorem setupCostComp_map {S : Type*} [Semiring S] (φ : R →+* S) {N : ℕ} (c
 
 theorem setupCostRun_def {N : ℕ} (cp : R) (f : Fin N → ℕ) :
     setupCostRun cp f = ((orderPeriodFinset f).card : R) * cp := rfl
+
 @[simp, grind =] theorem setupCostRun_zero (cp : R) (f : Fin 0 → ℕ) : setupCostRun cp f = 0 := by
   simp [setupCostRun_def]
+
 @[simp, grind =] theorem setupCostRun_runScheduleOfComp {N : ℕ} (cp : R) (c : Composition N) :
     setupCostRun cp (runScheduleOfComp c) = setupCostComp cp c := by
   rw [setupCostRun_def, setupCostComp_def, card_orderPeriodFinset_runScheduleOfComp]
@@ -412,12 +455,15 @@ variable {R : Type*} [CommSemiring R]
 theorem holdingCostComp_def {N : ℕ} (cm : R) (α : Fin N → R) (c : Composition N) :
     holdingCostComp cm α c =
       cm * ∑ r : Fin c.length, blockHoldingTerm α (c.sizeUpTo r) (c.sizeUpTo ((r : ℕ) + 1)) := rfl
+
 @[simp, grind =] theorem holdingCostComp_zero (cm : R) (α : Fin 0 → R) (c : Composition 0) :
     holdingCostComp cm α c = 0 := by
   have hlen : c.length = 0 := c.length_eq_zero.mpr rfl; simp [holdingCostComp_def, hlen]
+
 @[simp, grind =] theorem holdingCostComp_single {N : ℕ} (cm : R) (α : Fin N → R) (hN : 0 < N) :
     holdingCostComp cm α (Composition.single N hN) = cm * blockHoldingTerm α 0 N := by
   rw [holdingCostComp_def, ← intervalCompCost_def, intervalCompCost_single]
+
 theorem holdingCostComp_map {S : Type*} [CommSemiring S] (φ : R →+* S) {N : ℕ} (cm : R)
     (α : Fin N → R) (c : Composition N) :
     holdingCostComp (φ cm) (φ ∘ α) c = φ (holdingCostComp cm α c) := by
@@ -431,8 +477,10 @@ theorem holdingCostComp_map {S : Type*} [CommSemiring S] (φ : R →+* S) {N : �
 theorem holdingCostRun_def {N : ℕ} (cm : R) (α : Fin N → R) (f : Fin N → ℕ) :
     holdingCostRun cm α f =
       cm * ∑ i : Fin N, ∑ l ∈ blockFinset N i.1 (i.1 + f i), α l * ((l.1 - i.1 : ℕ) : R) := rfl
+
 @[simp, grind =] theorem holdingCostRun_zero (cm : R) (α : Fin 0 → R) (f : Fin 0 → ℕ) :
     holdingCostRun cm α f = 0 := by simp [holdingCostRun_def]
+
 @[simp, grind =] theorem holdingCostRun_runScheduleOfComp {N : ℕ} (cm : R) (α : Fin N → R)
     (c : Composition N) : holdingCostRun cm α (runScheduleOfComp c) = holdingCostComp cm α c := by
   rw [holdingCostRun_def, holdingCostComp_def]; exact congrArg (cm * ·)
@@ -451,13 +499,16 @@ theorem acqCostComp_def {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R) (
     (c : Composition N) :
     acqCostComp q ca α c =
       ∑ r : Fin c.length, blockAcqCost q ca α (c.sizeUpTo r) (c.sizeUpTo ((r : ℕ) + 1)) := rfl
+
 @[simp, grind =] theorem acqCostComp_zero {K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin 0 → R) (c : Composition 0) : acqCostComp q ca α c = 0 := by
   have hlen : c.length = 0 := c.length_eq_zero.mpr rfl; simp [acqCostComp_def, hlen]
+
 @[simp, grind =] theorem acqCostComp_single {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin N → R) (hN : 0 < N) :
     acqCostComp q ca α (Composition.single N hN) = blockAcqCost q ca α 0 N := by
   rw [acqCostComp_def, ← intervalCompCost_def, intervalCompCost_single]
+
 theorem acqCostComp_map {S : Type*} [CommSemiring S] [LinearOrder S] (φ : R →+* S)
     (hφ : StrictMono φ) {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R) (α : Fin N → R)
     (c : Composition N) : acqCostComp (φ ∘ q) (φ ∘ ca) (φ ∘ α) c = φ (acqCostComp q ca α c) := by
@@ -471,8 +522,10 @@ theorem acqCostComp_map {S : Type*} [CommSemiring S] [LinearOrder S] (φ : R →
 theorem acqCostRun_def {N K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R) (α : Fin N → R)
     (f : Fin N → ℕ) :
     acqCostRun q ca α f = ∑ i ∈ orderPeriodFinset f, blockAcqCost q ca α i.1 (i.1 + f i) := rfl
+
 @[simp, grind =] theorem acqCostRun_zero {K : ℕ} (q : Fin K → R) (ca : Fin (K + 1) → R)
     (α : Fin 0 → R) (f : Fin 0 → ℕ) : acqCostRun q ca α f = 0 := by simp [acqCostRun_def]
+
 @[simp, grind =] theorem acqCostRun_runScheduleOfComp {N K : ℕ} (q : Fin K → R)
     (ca : Fin (K + 1) → R) (α : Fin N → R) (c : Composition N) :
     acqCostRun q ca α (runScheduleOfComp c) = acqCostComp q ca α c := by
@@ -490,18 +543,22 @@ variable {R : Type*} [CommRing R] [LinearOrder R]
 theorem detCostComp_def {N : ℕ} (cd μ : R) (α : Fin N → R) (c : Composition N) :
     detCostComp cd μ α c =
       cd * ∑ r : Fin c.length, blockDetTerm α μ (c.sizeUpTo r) (c.sizeUpTo ((r : ℕ) + 1)) := rfl
+
 @[simp, grind =] theorem detCostComp_zero (cd μ : R) (α : Fin 0 → R) (c : Composition 0) :
     detCostComp cd μ α c = 0 := by
   have hlen : c.length = 0 := c.length_eq_zero.mpr rfl; simp [detCostComp_def, hlen]
+
 @[simp, grind =] theorem detCostComp_single {N : ℕ} (cd μ : R) (α : Fin N → R) (hN : 0 < N) :
     detCostComp cd μ α (Composition.single N hN) = cd * blockDetTerm α μ 0 N := by
   rw [detCostComp_def, ← intervalCompCost_def, intervalCompCost_single]
+
 theorem detCostComp_map_of_monotone {S : Type*} [CommRing S] [LinearOrder S] (φ : R →+* S)
     (hφ : Monotone φ) {N : ℕ} (cd μ : R) (α : Fin N → R) (c : Composition N) :
     detCostComp (φ cd) (φ μ) (φ ∘ α) c = φ (detCostComp cd μ α c) := by
   rw [detCostComp_def, detCostComp_def, map_mul, map_sum]
   exact congrArg (φ cd * ·) (Finset.sum_congr rfl fun r _ ↦
     blockDetTerm_map_of_monotone φ hφ α μ _ _)
+
 theorem detCostComp_map {S : Type*} [CommRing S] [LinearOrder S] (φ : R →+* S)
     (hφ : StrictMono φ) {N : ℕ} (cd μ : R) (α : Fin N → R) (c : Composition N) :
     detCostComp (φ cd) (φ μ) (φ ∘ α) c = φ (detCostComp cd μ α c) :=
@@ -514,8 +571,10 @@ theorem detCostComp_map {S : Type*} [CommRing S] [LinearOrder S] (φ : R →+* S
 theorem detCostRun_def {N : ℕ} (cd μ : R) (α : Fin N → R) (f : Fin N → ℕ) :
     detCostRun cd μ α f = cd * ∑ i : Fin N,
       ∑ l ∈ blockFinset N i.1 (i.1 + f i), α l * max (((l.1 - i.1 : ℕ) : R) - μ) 0 := rfl
+
 @[simp, grind =] theorem detCostRun_zero (cd μ : R) (α : Fin 0 → R) (f : Fin 0 → ℕ) :
     detCostRun cd μ α f = 0 := by simp [detCostRun_def]
+
 @[simp, grind =] theorem detCostRun_runScheduleOfComp {N : ℕ} (cd μ : R) (α : Fin N → R)
     (c : Composition N) : detCostRun cd μ α (runScheduleOfComp c) = detCostComp cd μ α c := by
   rw [detCostRun_def, detCostComp_def]; exact congrArg (cd * ·)
@@ -531,9 +590,11 @@ theorem totalCostComp_def {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K 
     (ca : Fin (K + 1) → R) (cd μ : R) (c : Composition N) :
     totalCostComp α cp cm q ca cd μ c = setupCostComp cp c + holdingCostComp cm α c +
       acqCostComp q ca α c + detCostComp cd μ α c := rfl
+
 @[simp, grind =] theorem totalCostComp_zero {K : ℕ} (α : Fin 0 → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) (c : Composition 0) :
     totalCostComp α cp cm q ca cd μ c = 0 := by simp [totalCostComp_def]
+
 @[simp, grind =] theorem totalCostComp_single {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) (hN : 0 < N) :
     totalCostComp α cp cm q ca cd μ (Composition.single N hN) =
@@ -569,9 +630,11 @@ theorem totalCostRun_def {N K : ℕ} (α : Fin N → R) (cp cm : R) (q : Fin K �
     (ca : Fin (K + 1) → R) (cd μ : R) (f : Fin N → ℕ) :
     totalCostRun α cp cm q ca cd μ f =
       setupCostRun cp f + holdingCostRun cm α f + acqCostRun q ca α f + detCostRun cd μ α f := rfl
+
 @[simp, grind =] theorem totalCostRun_zero {K : ℕ} (α : Fin 0 → R) (cp cm : R) (q : Fin K → R)
     (ca : Fin (K + 1) → R) (cd μ : R) (f : Fin 0 → ℕ) :
     totalCostRun α cp cm q ca cd μ f = 0 := by simp [totalCostRun_def]
+
 @[simp, grind =] theorem totalCostRun_runScheduleOfComp {N K : ℕ} (α : Fin N → R) (cp cm : R)
     (q : Fin K → R) (ca : Fin (K + 1) → R) (cd μ : R) (c : Composition N) :
     totalCostRun α cp cm q ca cd μ (runScheduleOfComp c) = totalCostComp α cp cm q ca cd μ c := by
@@ -814,10 +877,13 @@ section Witnesses
 
 /-- Concrete 3-period demand vector `![4, 5, 4]` on `ℚ`. -/
 private def witnessAlpha3 : Fin 3 → ℚ := ![4, 5, 4]
+
 /-- Concrete 2-breakpoint quantity discount thresholds `![5, 10]` on `ℚ`. -/
 private def witnessThresh3 : Fin 2 → ℚ := ![5, 10]
+
 /-- Concrete 3-tier antitone unit prices `![10, 8, 6]` on `ℚ`. -/
 private def witnessPrices3 : Fin 3 → ℚ := ![10, 8, 6]
+
 /-- Witness composition `[1, 2]` of `3`. -/
 private def witnessCompOneTwo3 : Composition 3 :=
   ⟨[1, 2], fun {x} hx ↦ by

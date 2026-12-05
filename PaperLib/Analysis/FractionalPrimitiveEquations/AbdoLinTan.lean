@@ -4,31 +4,28 @@ public import PaperLib.Analysis.FractionalPrimitiveEquations.ContinuationCriteri
 
 
 /-!
-# Abdo–Lin–Tan Beale–Kato–Majda Continuation Pillar and Poiseuille Shear Witnesses
+# Poiseuille Shear Witnesses and Conditional Abdo–Lin–Tan BKM Continuation Corollaries
 
-This module pairs a (under standard Lean axioms) stationary parabolic Poiseuille shear-flow witness
-family and
-general-horizon channel-admissibility sharpness obstructions with the canonical Abdo–Lin–Tan
-Beale–Kato–Majda continuation `megatheorem` pillar and its unconditional `@[megatheorem_corollary]`
-corollaries for the two-dimensional incompressible primitive equations with horizontal fractional
-dissipation $\nu \Lambda_h^\alpha u$ on the periodic hydrostatic channel
-$\Omega = \mathbb{T} \times [0, 1]$:
+This module pairs a stationary parabolic Poiseuille shear-flow witness family and general-horizon
+channel-admissibility sharpness obstructions with conditional Beale–Kato–Majda (BKM) continuation
+corollaries (assuming `AbdoLinTanBKMContinuationStatement`) for the two-dimensional incompressible
+primitive equations with horizontal fractional dissipation $\nu \Lambda_h^\alpha u$ on the periodic
+hydrostatic channel $\Omega = \mathbb{T} \times [0, 1]$:
 
-1. **Parabolic Poiseuille shear flow and general-horizon sharpness (under standard Lean axioms)**:
+1. **Parabolic Poiseuille shear flow and general-horizon sharpness**:
    `poiseuilleVelocity`, `poiseuilleVorticity`, and `poiseuilleVertDerivVorticity` construct the
-   stationary zero-mean triple $(z^2 - z + 1/6, 2z - 1, 2)$ in which all three fields are
-   non-vanishing $\mu_\Omega$-almost everywhere, verifying admissibility, classical smooth
-   solution, dominated initial norms, strong solution, enhanced regularity, and the BKM criterion
-   unconditionally; `not_isStrongChannelSolutionOn_const_one` and
+   stationary zero-mean triple $(z^2 - z + 1/6, 2z - 1, 2)$, proving that none of the three fields
+   is $\mu_\Omega$-almost everywhere zero, and unconditionally verifying admissibility, classical
+   smooth solution, dominated initial norms, strong solution, enhanced regularity, and the BKM
+   criterion; `not_isStrongChannelSolutionOn_const_one` and
    `not_existsStrongBKMChannelContinuation_const_one` show sharpness of the vertical zero-mean
    admissibility condition for every horizon $T \ge 0$.
-2. **Canonical Abdo–Lin–Tan / Tan–Ye BKM continuation megatheorem and corollaries**:
-   `AbdoLinTanBKMContinuationStatement` (Abdo–Lin–Tan 2025, `arXiv:2508.12883`; Tan–Ye 2025,
-   `arXiv:2511.02723`) asserts `FractionalPEBKMContinuationFor ν α T u₀ ω₀ ζ₀` for all $\nu > 0$,
-   $\alpha \in [1, 2]$, $T > 0$, and admissible initial data $(u_0, \omega_0, \zeta_0)$, yielding
-   global and subset-scoped continuation, direct strong continuation, critical ($\alpha = 1$) and
-   horizontal-Laplacian ($\alpha = 2$) endpoint specializations, and unconditional a.e. uniqueness
-   among strong solutions satisfying the BKM criterion.
+2. **Conditional Abdo–Lin–Tan / Tan–Ye BKM continuation corollaries**:
+   Assuming `AbdoLinTanBKMContinuationStatement` (Abdo–Lin–Tan 2025, `arXiv:2508.12883`; Tan–Ye
+   2025, `arXiv:2511.02723`), the theorems in the second section derive subset-scoped continuation,
+   direct strong continuation, critical ($\alpha = 1$) and horizontal-Laplacian ($\alpha = 2$)
+   endpoint specializations, and $\mu_\Omega$-a.e. uniqueness among strong solutions satisfying the
+   BKM criterion.
 
 ## Main declarations
 
@@ -40,19 +37,15 @@ $\Omega = \mathbb{T} \times [0, 1]$:
   `hasVerticalWeakDerivOnChannel_poiseuilleVorticity`, `isAdmissibleInitialData_poiseuille`,
   `isSmoothChannelSolutionOn_poiseuille`, `hasDominatedSmoothInitialNorms_poiseuille`,
   `isStrongChannelSolutionOn_poiseuille`, `satisfiesEnhancedSolutionRegularity_poiseuille`,
-  `satisfiesBKMCriterionOn_poiseuille`: proved under standard Lean axioms, Poiseuille shear-flow
-  witnesses across all
-  hydrostatic channel predicates.
+  `satisfiesBKMCriterionOn_poiseuille`: Poiseuille shear-flow witnesses across all hydrostatic
+  channel predicates.
 - `not_isStrongChannelSolutionOn_const_one`, `not_existsStrongBKMChannelContinuation_const_one`:
-  proved under standard Lean axioms, general-$T$ ($T \ge 0$) inadmissibility sharpness
-  obstructions.
-- `AbdoLinTanBKMContinuationStatement`: canonical `megatheorem` pillar for the Abdo–Lin–Tan
-  Beale–Kato–Majda continuation theorem.
-- `abdoLinTanBKMContinuationStatement`, `fractionalPEBKMContinuation_of_subset`,
+  general-$T$ ($T \ge 0$) inadmissibility sharpness obstructions.
+- `fractionalPEBKMContinuation_of_subset`,
   `existsStrongBKMChannelContinuation_of_uniformSmoothBKMBound`,
   `existsStrongBKMChannelContinuation_critical_one`,
   `existsStrongBKMChannelContinuation_laplacian_two`, `strongChannelSolution_ae_eq_of_bkm`:
-  unconditional `@[megatheorem_corollary]` corollaries.
+  conditional corollaries assuming `hBKM : AbdoLinTanBKMContinuationStatement`.
 -/
 
 @[expose] public section
@@ -173,8 +166,7 @@ private lemma memHorizFracL2_poiseuilleVorticity (s : ℝ) :
     exact memLp_poiseuilleVorticity 2
   · exact poiseuilleVorticity_def ▸ memHorizFracL2_zOnly_of_ne_zero hs (fun z ↦ 2 * z - 1)
 
-/-- Non-degeneracy: `poiseuilleVelocity` does not vanish almost everywhere under
-`channelMeasure`. -/
+/-- Non-degeneracy: `poiseuilleVelocity` is not almost everywhere zero under `channelMeasure`. -/
 theorem not_ae_eq_zero_poiseuilleVelocity : ¬ (poiseuilleVelocity =ᵐ[channelMeasure] 0) := by
   intro hae
   have hS_pos : 0 < channelMeasure ((univ : Set UnitAddCircle) ×ˢ Ioo (5 / 6 : ℝ) 1) :=
@@ -473,7 +465,7 @@ end PoiseuilleWitnessesAndSharpness
 section AbdoLinTanMegatheoremAndCorollaries
 
 /-!
-### Canonical Abdo–Lin–Tan / Tan–Ye Beale–Kato–Majda Continuation Pillar
+### Conditional Abdo–Lin–Tan / Tan–Ye Beale–Kato–Majda Continuation Corollaries
 
 For the two-dimensional incompressible primitive equations on the periodic hydrostatic channel
 $\Omega = \mathbb{T} \times [0, 1]$ with horizontal fractional dissipation $\nu \Lambda_h^\alpha u$
@@ -483,12 +475,13 @@ dissipation*, preprint `arXiv:2508.12883`, Thm. 1.1 & BKM-type continuation crit
 Ye (2025, *Global well-posedness of the 2D primitive equations with fractional horizontal
 dissipation*, preprint `arXiv:2511.02723`, Thm. 1.1, supplying the enhanced horizontal-regularity
 exponent `deltaMinExponent α` $\delta_m(\alpha) = \max(\alpha / 2,
-2(-\alpha^2 - \alpha + 3)/(3 - \alpha))$) establish that admissible initial data
-$(u_0, \omega_0, \zeta_0)$ (satisfying the critical smallness guard
-$\|\omega_0\|_{L^\infty(\Omega)} < \nu$ when $\alpha = 1$) admitting a uniform smooth
-Beale–Kato–Majda bound $\int_0^{T_1} \|\Lambda_h^{(3 - \alpha)/2}\omega_U(t)\|_{L^2(\Omega)}^2\,dt
-\le B_{\mathrm{BKM}}$ across all smooth channel solutions on $(0, T]$ continue to a unique strong
-channel solution on $[0, T]$ enjoying full enhanced regularity.
+2(-\alpha^2 - \alpha + 3)/(3 - \alpha))$) study continuation of admissible initial data
+$(u_0, \omega_0, \zeta_0)$ (with $\|\omega_0\|_{L^\infty(\Omega)} < \nu$ when $\alpha = 1$) under
+a uniform smooth Beale–Kato–Majda bound
+$\int_0^{T_1} \|\Lambda_h^{(3 - \alpha)/2}\omega_U(t)\|_{L^2(\Omega)}^2\,dt \le B_{\mathrm{BKM}}$
+across smooth channel solutions on $(0, T]$. The theorems below derive subset-scoped continuation,
+endpoint specializations ($\alpha = 1$ and $\alpha = 2$), and $\mu_\Omega$-a.e. uniqueness
+conditionally from an explicit hypothesis `hBKM : AbdoLinTanBKMContinuationStatement`.
 -/
 
 /-- Class-scoped Abdo–Lin–Tan continuation `FractionalPEBKMContinuation 𝒟₀` on any subset

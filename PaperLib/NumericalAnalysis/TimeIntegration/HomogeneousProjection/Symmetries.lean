@@ -80,62 +80,77 @@ variable {M : Type*}
 /-- Flow homogeneity of `H : M → ℝ` of degree `k` under `ψ`: `H (ψ t x) = \exp(k t) H(x)`. -/
 @[expose] def IsFlowHomogeneous (ψ : ℝ → M → M) (H : M → ℝ) (k : ℝ) : Prop :=
   ∀ t x, H (ψ t x) = Real.exp (k * t) * H x
+
 /-- Definitional unfolding of `IsFlowHomogeneous`. -/
 lemma isFlowHomogeneous_def (ψ : ℝ → M → M) (H : M → ℝ) (k : ℝ) :
     IsFlowHomogeneous ψ H k = ∀ t x, H (ψ t x) = Real.exp (k * t) * H x := by rfl
+
 /-- Characterization of `IsFlowHomogeneous`. -/
 @[grind =] lemma isFlowHomogeneous_iff {ψ : ℝ → M → M} {H : M → ℝ} {k : ℝ} :
     IsFlowHomogeneous ψ H k ↔ ∀ t x, H (ψ t x) = Real.exp (k * t) * H x := Iff.rfl
+
 /-- Flow homogeneity of `H : M → ℝ` of degree `k` on `U : Set M` under `ψ`. -/
 @[expose] def IsFlowHomogeneousOn (ψ : ℝ → M → M) (H : M → ℝ) (U : Set M) (k : ℝ) : Prop :=
   ∀ t x, x ∈ U → ψ t x ∈ U → H (ψ t x) = Real.exp (k * t) * H x
+
 /-- Definitional unfolding of `IsFlowHomogeneousOn`. -/
 lemma isFlowHomogeneousOn_def (ψ : ℝ → M → M) (H : M → ℝ) (U : Set M) (k : ℝ) : IsFlowHomogeneousOn
     ψ H U k = ∀ t x, x ∈ U → ψ t x ∈ U → H (ψ t x) = Real.exp (k * t) * H x := by rfl
+
 /-- Characterization of `IsFlowHomogeneousOn`. -/
 @[grind =] lemma isFlowHomogeneousOn_iff {ψ : ℝ → M → M} {H : M → ℝ} {U : Set M} {k : ℝ} :
     IsFlowHomogeneousOn ψ H U k ↔
       ∀ t x, x ∈ U → ψ t x ∈ U → H (ψ t x) = Real.exp (k * t) * H x := Iff.rfl
+
 /-- Flow homogeneity on `Set.univ` is equivalent to global flow homogeneity. -/
 theorem isFlowHomogeneousOn_univ_iff {ψ : ℝ → M → M} {H : M → ℝ} {k : ℝ} :
     IsFlowHomogeneousOn ψ H Set.univ k ↔ IsFlowHomogeneous ψ H k :=
   ⟨fun h t x ↦ h t x trivial trivial, fun h t x _ _ ↦ h t x⟩
+
 /-- Global flow homogeneity implies flow homogeneity on any subset `U`. -/
 theorem IsFlowHomogeneous.isFlowHomogeneousOn {ψ : ℝ → M → M} {H : M → ℝ} {k : ℝ}
     (h : IsFlowHomogeneous ψ H k) (U : Set M) : IsFlowHomogeneousOn ψ H U k := fun t x _ _ ↦ h t x
+
 /-- On a `ψ`-invariant subset `U`, `IsFlowHomogeneousOn ψ H U k` simplifies to pointwise scaling. -/
 theorem isFlowHomogeneousOn_iff_of_mapsTo {ψ : ℝ → M → M} {H : M → ℝ} {U : Set M} {k : ℝ}
     (hU : ∀ t, Set.MapsTo (ψ t) U U) :
     IsFlowHomogeneousOn ψ H U k ↔ ∀ t, ∀ x ∈ U, H (ψ t x) = Real.exp (k * t) * H x :=
   ⟨fun h t x hx ↦ h t x hx (hU t hx), fun h t x hx _ ↦ h t x hx⟩
+
 /-- Scalar multiples preserve `IsFlowHomogeneousOn`. -/
 theorem IsFlowHomogeneousOn.const_mul {ψ : ℝ → M → M} {H : M → ℝ} {U : Set M} {k : ℝ}
     (h : IsFlowHomogeneousOn ψ H U k) (c : ℝ) : IsFlowHomogeneousOn ψ (fun x ↦ c * H x) U k :=
   fun t x hx htx ↦ by dsimp only; rw [h t x hx htx]; ring
+
 /-- Scalar multiples preserve `IsFlowHomogeneous`. -/
 theorem IsFlowHomogeneous.const_mul {ψ : ℝ → M → M} {H : M → ℝ} {k : ℝ}
     (h : IsFlowHomogeneous ψ H k) (c : ℝ) : IsFlowHomogeneous ψ (fun x ↦ c * H x) k :=
   isFlowHomogeneousOn_univ_iff.mp ((h.isFlowHomogeneousOn Set.univ).const_mul c)
+
 /-- Sums of functions with the same homogeneity degree on `U` remain homogeneous. -/
 theorem IsFlowHomogeneousOn.add {ψ : ℝ → M → M} {H₁ H₂ : M → ℝ} {U : Set M} {k : ℝ}
     (h₁ : IsFlowHomogeneousOn ψ H₁ U k) (h₂ : IsFlowHomogeneousOn ψ H₂ U k) :
     IsFlowHomogeneousOn ψ (fun x ↦ H₁ x + H₂ x) U k :=
   fun t x hx htx ↦ by dsimp only; rw [h₁ t x hx htx, h₂ t x hx htx]; ring
+
 /-- Sums of functions with the same global homogeneity degree remain homogeneous. -/
 theorem IsFlowHomogeneous.add {ψ : ℝ → M → M} {H₁ H₂ : M → ℝ} {k : ℝ} (h₁ : IsFlowHomogeneous ψ H₁
     k) (h₂ : IsFlowHomogeneous ψ H₂ k) : IsFlowHomogeneous ψ (fun x ↦ H₁ x + H₂ x) k :=
   isFlowHomogeneousOn_univ_iff.mp
     ((h₁.isFlowHomogeneousOn Set.univ).add (h₂.isFlowHomogeneousOn Set.univ))
+
 /-- Products of flow-homogeneous functions of degrees `k₁, k₂` on `U` have degree `k₁ + k₂`. -/
 theorem IsFlowHomogeneousOn.mul {ψ : ℝ → M → M} {H₁ H₂ : M → ℝ} {U : Set M} {k₁ k₂ : ℝ}
     (h₁ : IsFlowHomogeneousOn ψ H₁ U k₁) (h₂ : IsFlowHomogeneousOn ψ H₂ U k₂) :
     IsFlowHomogeneousOn ψ (fun x ↦ H₁ x * H₂ x) U (k₁ + k₂) :=
   fun t x hx htx ↦ by dsimp only; rw [h₁ t x hx htx, h₂ t x hx htx, add_mul, Real.exp_add]; ring
+
 /-- Products of globally flow-homogeneous functions of degrees `k₁, k₂` have degree `k₁ + k₂`. -/
 theorem IsFlowHomogeneous.mul {ψ : ℝ → M → M} {H₁ H₂ : M → ℝ} {k₁ k₂ : ℝ} (h₁ : IsFlowHomogeneous ψ
     H₁ k₁) (h₂ : IsFlowHomogeneous ψ H₂ k₂) : IsFlowHomogeneous ψ (fun x ↦ H₁ x * H₂ x) (k₁ + k₂) :=
   isFlowHomogeneousOn_univ_iff.mp
     ((h₁.isFlowHomogeneousOn Set.univ).mul (h₂.isFlowHomogeneousOn Set.univ))
+
 /-- Quotients of flow-homogeneous functions of degrees `k₁, k₂` on `U` have degree `k₁ - k₂` on
 `U ∩ {x | H₂ x ≠ 0}`. -/
 theorem IsFlowHomogeneousOn.div {ψ : ℝ → M → M} {H₁ H₂ : M → ℝ} {U : Set M} {k₁ k₂ : ℝ}
@@ -187,6 +202,7 @@ theorem isFlowHomogeneousOn_iff_inner_gradient {ψ : ℝ → E → E} {g : E →
     calc H (ψ t x) = Real.exp (k * t) * (Real.exp (-k * t) * H (ψ t x)) := by
           rw [← mul_assoc, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, one_mul]
       _ = Real.exp (k * t) * H x := by rw [hφt]
+
 /-- Global equivalence with Euler's infinitesimal equation:
 `IsFlowHomogeneous ψ H k ↔ ∀ x, ⟪g x, \nabla H(x)⟫ = k H(x)`. -/
 theorem isFlowHomogeneous_iff_inner_gradient {ψ : ℝ → E → E} {g : E → E} {H : E → ℝ} {k : ℝ} (hH :
@@ -195,6 +211,7 @@ theorem isFlowHomogeneous_iff_inner_gradient {ψ : ℝ → E → E} {g : E → E
   isFlowHomogeneousOn_univ_iff.symm.trans <| by
     simpa using isFlowHomogeneousOn_iff_inner_gradient (ψ := ψ) (k := k) isOpen_univ
       (fun _ _ h ↦ h) hH.differentiableOn (fun x _ ↦ hψ_zero x) (fun t x _ ↦ hψ_deriv t x)
+
 /-- ODE invariant conservation: if `⟪g x, \nabla H(x)⟫ = 0` everywhere, `H (ψ t x) = H x`. -/
 theorem apply_eq_of_inner_gradient_eq_zero {ψ : ℝ → E → E} {g : E → E} {H : E → ℝ} (hH :
     Differentiable ℝ H) (hψ_zero : ∀ x, ψ 0 x = x) (hψ_deriv : ∀ t x, HasDerivAt (fun s ↦ ψ s x) (g
@@ -202,6 +219,7 @@ theorem apply_eq_of_inner_gradient_eq_zero {ψ : ℝ → E → E} {g : E → E} 
   have hhom : IsFlowHomogeneous ψ H 0 :=
     (isFlowHomogeneous_iff_inner_gradient hH hψ_zero hψ_deriv).mpr fun y ↦ by simpa using horth y
   simpa using hhom t x
+
 /-- Rational weak-invariant quotient conservation: if `⟪g x, \nabla H_i(x)⟫ = k H_i(x)` for
 `i = 1, 2`, then `H₁ (ψ t x) / H₂ (ψ t x) = H₁ x / H₂ x` wherever `H₂ x ≠ 0`. -/
 theorem div_eq_of_weak_invariants {ψ : ℝ → E → E} {g : E → E} {H₁ H₂ : E → ℝ} {k : ℝ} (hH₁ :
@@ -220,23 +238,28 @@ section LinearAction
 noncomputable def linearAction {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (NormedSpace.exp (t • A) *ᵥ x.ofLp)
+
 /-- Definitional unfolding of `linearAction`. -/
 lemma linearAction_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n))
     : linearAction A t x = WithLp.toLp 2 (NormedSpace.exp (t • A) *ᵥ x.ofLp) := by rfl
+
 /-- Coordinatewise evaluation of `linearAction`. -/
 @[simp, grind =] lemma linearAction_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     linearAction A t x i = (NormedSpace.exp (t • A) *ᵥ x.ofLp) i := by rfl
+
 /-- Evaluating `linearAction` at `t = 0` yields the identity. -/
 @[simp] theorem linearAction_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : linearAction A 0 x = x := by
   ext i; simp [linearAction_def, zero_smul, NormedSpace.exp_zero, Matrix.one_mulVec]
+
 /-- Group action composition law for `linearAction`. -/
 theorem linearAction_add {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (s t : ℝ) (x : EuclideanSpace ℝ (Fin
     n)) : linearAction A (s + t) x = linearAction A s (linearAction A t x) := by
   ext i; rw [linearAction_def, add_smul,
     Matrix.exp_add_of_commute _ _ (((Commute.refl A).smul_left s).smul_right t),
     ← Matrix.mulVec_mulVec]; rfl
+
 /-- Time derivative of the linear group orbit `s ↦ linearAction A s x`. -/
 theorem hasDerivAt_linearAction {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : HasDerivAt (fun s ↦ linearAction A s x)
@@ -255,18 +278,22 @@ theorem hasDerivAt_linearAction {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (t : 
   · ext i; change (WithLp.toLp 2 (A *ᵥ (linearAction A t x).ofLp)).ofLp i =
       ((A * NormedSpace.exp (t • A)) *ᵥ x.ofLp) i
     rw [WithLp.ofLp_toLp, linearAction_def, WithLp.ofLp_toLp, Matrix.mulVec_mulVec]
+
 /-- Euler's infinitesimal characterization for linear group actions. -/
 theorem isFlowHomogeneous_linearAction_iff_inner_gradient {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) {H
     : EuclideanSpace ℝ (Fin n) → ℝ} (hH : Differentiable ℝ H) (k : ℝ) : IsFlowHomogeneous
     (linearAction A) H k ↔ ∀ x, ⟪WithLp.toLp 2 (A *ᵥ x.ofLp), gradient H x⟫_ℝ = k * H x :=
   isFlowHomogeneous_iff_inner_gradient hH (linearAction_zero A) (hasDerivAt_linearAction A)
+
 /-- Real quadratic form `x ↦ x^{\mathsf{T}} S x` on `EuclideanSpace ℝ (Fin n)`. -/
 def quadraticFormFun {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   dotProduct x.ofLp (S *ᵥ x.ofLp)
+
 /-- Evaluation lemma for `quadraticFormFun`. -/
 @[simp, grind =] lemma quadraticFormFun_apply {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : quadraticFormFun S x = dotProduct x.ofLp (S *ᵥ x.ofLp) := by
       rfl
+
 private noncomputable def mulVecEuclideanCLM {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   { toFun := fun x ↦ WithLp.toLp 2 (S *ᵥ x.ofLp)
@@ -276,12 +303,15 @@ private noncomputable def mulVecEuclideanCLM {n : ℕ} (S : Matrix (Fin n) (Fin 
       have _hcoord : ∀ j : Fin n, Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ x.ofLp j) :=
         fun j ↦ PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) j
       simp only [Matrix.mulVec, dotProduct]; fun_prop) }
+
 private lemma euclidean_inner_eq_dotProduct {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
     ⟪x, y⟫_ℝ = dotProduct x.ofLp y.ofLp := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]; simp
+
 private lemma dotProduct_symm_comm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm)
     (u v : Fin n → ℝ) : dotProduct v (M *ᵥ u) = dotProduct u (M *ᵥ v) := by
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hM.eq, dotProduct_comm]
+
 private lemma hasGradientAt_quadraticFormFun {n : ℕ} {S : Matrix (Fin n) (Fin n) ℝ}
     (hS : S.IsSymm) (x : EuclideanSpace ℝ (Fin n)) :
     HasGradientAt (quadraticFormFun S) ((2 : ℝ) • WithLp.toLp 2 (S *ᵥ x.ofLp)) x := by
@@ -295,6 +325,7 @@ private lemma hasGradientAt_quadraticFormFun {n : ℕ} {S : Matrix (Fin n) (Fin 
     InnerProductSpace.toDual_apply_apply, euclidean_inner_eq_dotProduct,
     WithLp.ofLp_smul, smul_dotProduct, smul_eq_mul, id_eq]
   rw [hmul v, hmul x, dotProduct_symm_comm hS v.ofLp x.ofLp, dotProduct_comm (S *ᵥ x.ofLp), two_mul]
+
 private lemma eq_of_forall_dotProduct_mulVec_eq {n : ℕ}
     {M₁ M₂ : Matrix (Fin n) (Fin n) ℝ} (hM₁ : M₁.IsSymm) (hM₂ : M₂.IsSymm)
     (h : ∀ x : Fin n → ℝ, dotProduct x (M₁ *ᵥ x) = dotProduct x (M₂ *ᵥ x)) : M₁ = M₂ := by
@@ -307,6 +338,7 @@ private lemma eq_of_forall_dotProduct_mulVec_eq {n : ℕ}
     linarith [h (u + v), h (u - v), hpol M₁ hM₁, hpol M₂ hM₂]
   ext i j; simpa [Matrix.mulVec_single, dotProduct_single] using
     hbilin (Pi.single i (1 : ℝ)) (Pi.single j (1 : ℝ))
+
 /-- Sylvester equation characterization for symmetric `S`: `A^{\mathsf{T}} S + S A = κ S`. -/
 theorem isFlowHomogeneous_quadraticFormFun_iff_sylvester {n : ℕ}
     (A S : Matrix (Fin n) (Fin n) ℝ) (hS : S.IsSymm) (κ : ℝ) :
@@ -342,18 +374,22 @@ section MatrixLeftRight
 noncomputable def matrixLeftRightAction {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   NormedSpace.exp (t • A) * X * NormedSpace.exp (t • B)
+
 /-- Definitional unfolding of `matrixLeftRightAction`. -/
 lemma matrixLeftRightAction_def {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) :
     matrixLeftRightAction A B t X = NormedSpace.exp (t • A) * X * NormedSpace.exp (t • B) := by rfl
+
 /-- Entrywise evaluation of `matrixLeftRightAction`. -/
 @[simp, grind =] lemma matrixLeftRightAction_apply {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) : matrixLeftRightAction A B t X i j =
     (NormedSpace.exp (t • A) * X * NormedSpace.exp (t • B)) i j := by rfl
+
 /-- Evaluating `matrixLeftRightAction` at `t = 0` yields the identity. -/
 @[simp] theorem matrixLeftRightAction_zero {n : ℕ} (A B X : Matrix (Fin n) (Fin n) ℝ) :
     matrixLeftRightAction A B 0 X = X := by
   simp [matrixLeftRightAction_def, zero_smul, NormedSpace.exp_zero]
+
 /-- Group action composition law for `matrixLeftRightAction`. -/
 theorem matrixLeftRightAction_add {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (s t : ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : matrixLeftRightAction A B (s + t) X =
@@ -362,6 +398,7 @@ theorem matrixLeftRightAction_add {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (
     Matrix.exp_add_of_commute _ _ (((Commute.refl A).smul_left s).smul_right t),
     Matrix.exp_add_of_commute _ _ (((Commute.refl B).smul_left t).smul_right s)]
   simp only [matrixLeftRightAction_def, mul_assoc]
+
 /-- Determinant flow-homogeneity under `matrixLeftRightAction A B`. -/
 theorem isFlowHomogeneous_matrixLeftRightAction_det {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :
     IsFlowHomogeneous (matrixLeftRightAction A B) Matrix.det (Matrix.trace A + Matrix.trace B) := by
@@ -387,6 +424,7 @@ theorem dotProduct_linearAction_of_transpose_mulVec_eq_zero {n : ℕ} {A : Matri
       (innerSL ℝ (WithLp.toLp 2 u)).hasFDerivAt.comp_hasDerivAt s (hasDerivAt_linearAction A s x)
   simpa [φ, linearAction_zero, euclidean_inner_eq_dotProduct] using
     is_const_of_deriv_eq_zero (fun s ↦ (hφ s).differentiableAt) (fun s ↦ (hφ s).deriv) t 0
+
 /-- Subset straightening theorem for rank-deficient linear actions: if
 `w_i \in \ker(A^{\mathsf{T}})` and `s(\exp(t A) x) = s(x) + t` whenever `x, \exp(t A) x \in U`, then
 `x ↦ \exp(k s(x)) G((w_i^{\mathsf{T}} x)_i)` is `k`-homogeneous on `U` under `linearAction A`. -/
@@ -401,6 +439,7 @@ theorem rankDeficientStraighteningOn {n : ℕ} {ι : Type*} (A : Matrix (Fin n) 
       fun i ↦ dotProduct (w i) x.ofLp :=
     funext fun i ↦ dotProduct_linearAction_of_transpose_mulVec_eq_zero (hw i) t x
   rw [hs t x hx htx, hcoord, mul_add, add_comm (k * s x) (k * t), Real.exp_add, mul_assoc]
+
 /-- Infinitesimal flow-box rectification for rank-deficient linear actions: if
 `w_i \in \ker(A^{\mathsf{T}})` and `s` is differentiable on an open set `U` with
 `\langle A x, \nabla s(x) \rangle = 1`, then `H(x) = \exp(k s(x)) G((w_i^{\mathsf{T}} x)_i)`
@@ -448,6 +487,7 @@ theorem inner_gradient_rankDeficientStraightening {n : ℕ} {ι : Type*} [Finite
       rw [linearAction_zero]; exact (hH_diff.differentiableAt (hU.mem_nhds hx)).hasFDerivAt
     simpa [Function.comp_def, inner_gradient_right] using hH_at.comp_hasDerivAt 0 hflow0
   exact hH_flow.unique (hH_eq ▸ hexp_flow)
+
 /-- Flow homogeneity from infinitesimal rectification: on an open `linearAction A`-invariant subset
 `U`, `\langle A x, \nabla s(x) \rangle = 1` and `w_i \in \ker(A^{\mathsf{T}})` imply
 `IsFlowHomogeneousOn` for `H(x) = \exp(k s(x)) G((w_i^{\mathsf{T}} x)_i)`. -/
@@ -478,26 +518,32 @@ end RankDeficientStraightening
 section IsotropicAndHomogenization
 /-- Isotropic exponential dilation action `(t, x) ↦ e^t • x`. -/
 noncomputable def isotropicAction {E : Type*} [SMul ℝ E] (t : ℝ) (x : E) : E := Real.exp t • x
+
 /-- Evaluation lemma for `isotropicAction`. -/
 @[simp, grind =] lemma isotropicAction_apply {E : Type*} [SMul ℝ E] (t : ℝ) (x : E) :
     isotropicAction t x = Real.exp t • x := by rfl
+
 /-- Isotropic dilation at `t = 0` is the identity. -/
 theorem isotropicAction_zero {E : Type*} [MulAction ℝ E] (x : E) :
     isotropicAction 0 x = x := by simp
+
 /-- Group composition law for `isotropicAction`. -/
 theorem isotropicAction_add {E : Type*} [MulAction ℝ E] (s t : ℝ) (x : E) :
     isotropicAction (s + t) x = isotropicAction s (isotropicAction t x) := by
   rw [isotropicAction_apply, Real.exp_add, mul_smul]; rfl
+
 /-- Time derivative of `s ↦ isotropicAction s x`. -/
 theorem hasDerivAt_isotropicAction {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (t : ℝ) (x : E) : HasDerivAt (fun s ↦ isotropicAction s x) (isotropicAction t x) t := by
   simpa [isotropicAction_apply] using (Real.hasDerivAt_exp t).smul_const x
+
 /-- On `EuclideanSpace ℝ (Fin n)`, `isotropicAction` coincides with `linearAction 1`. -/
 theorem isotropicAction_eq_linearAction {n : ℕ} (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     isotropicAction t x = linearAction (1 : Matrix (Fin n) (Fin n) ℝ) t x := by
   ext i; rw [isotropicAction_apply, linearAction_apply, ← Matrix.diagonal_one,
     ← Matrix.diagonal_smul, Matrix.exp_diagonal]
   simp [← Real.exp_eq_exp_ℝ, Matrix.mulVec_diagonal]
+
 /-- Equivalence between flow homogeneity on `U` under `isotropicAction` and positive-scaling
 homogeneity `H(c • x) = c^k H(x)` for `c > 0`. -/
 theorem isFlowHomogeneousOn_isotropicAction_iff {E : Type*} [SMul ℝ E] (H : E → ℝ) (U : Set E)
@@ -509,6 +555,7 @@ theorem isFlowHomogeneousOn_isotropicAction_iff {E : Type*} [SMul ℝ E] (H : E 
       ← Real.rpow_def_of_pos hc] at hlog
   · have hexp : 0 < Real.exp t := Real.exp_pos t
     simpa [Real.rpow_def_of_pos hexp, Real.log_exp, mul_comm t k] using h (Real.exp t) hexp x hx htx
+
 /-- Global equivalence between flow homogeneity under `isotropicAction` and positive-scaling
 homogeneity `H(c • x) = c^k H(x)` for `c > 0`. -/
 theorem isFlowHomogeneous_isotropicAction_iff {E : Type*} [SMul ℝ E] (H : E → ℝ) (k : ℝ) :
@@ -516,25 +563,31 @@ theorem isFlowHomogeneous_isotropicAction_iff {E : Type*} [SMul ℝ E] (H : E �
       ∀ c : ℝ, 0 < c → ∀ x : E, H (c • x) = c ^ k * H x := by
   simpa only [← isFlowHomogeneousOn_univ_iff, Set.mem_univ, forall_true_left] using
     isFlowHomogeneousOn_isotropicAction_iff H Set.univ k
+
 /-- Euler's classical homogeneous function theorem on real Hilbert spaces. -/
 theorem isFlowHomogeneous_isotropicAction_iff_inner_gradient {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] {H : E → ℝ} (hH : Differentiable ℝ H) (k : ℝ) :
     IsFlowHomogeneous (isotropicAction (E := E)) H k ↔ ∀ x, ⟪x, gradient H x⟫_ℝ = k * H x :=
   isFlowHomogeneous_iff_inner_gradient hH isotropicAction_zero hasDerivAt_isotropicAction
+
 /-- Positive cone predicate: closedness under multiplication by positive real scalars. -/
 @[expose] def IsPositiveCone {E : Type*} [SMul ℝ E] (U : Set E) : Prop :=
   ∀ c : ℝ, 0 < c → ∀ x ∈ U, c • x ∈ U
+
 /-- Definitional unfolding of `IsPositiveCone`. -/
 lemma isPositiveCone_def {E : Type*} [SMul ℝ E] (U : Set E) :
     IsPositiveCone U = ∀ c : ℝ, 0 < c → ∀ x ∈ U, c • x ∈ U := by rfl
+
 /-- Characterization of `IsPositiveCone`. -/
 @[grind =] lemma isPositiveCone_iff {E : Type*} [SMul ℝ E] {U : Set E} :
     IsPositiveCone U ↔ ∀ c : ℝ, 0 < c → ∀ x ∈ U, c • x ∈ U := Iff.rfl
+
 /-- A subset `U` is a positive cone iff every `isotropicAction t` maps `U` into `U`. -/
 theorem isPositiveCone_iff_mapsTo_isotropicAction {E : Type*} [SMul ℝ E] (U : Set E) :
     IsPositiveCone U ↔ ∀ t : ℝ, Set.MapsTo (isotropicAction t) U U :=
   ⟨fun h t _ hx ↦ h (Real.exp t) (Real.exp_pos t) _ hx,
     fun h c hc x hx ↦ by simpa [isotropicAction_apply, Real.exp_log hc] using h (Real.log c) hx⟩
+
 /-- Adjoining `0` to any positive cone yields a set star-convex with respect to `0`. -/
 theorem starConvex_zero_insert_of_isPositiveCone {E : Type*} [AddCommMonoid E] [Module ℝ E]
     {U : Set E} (hU : IsPositiveCone U) : StarConvex ℝ (0 : E) (insert 0 U) := by
@@ -542,6 +595,7 @@ theorem starConvex_zero_insert_of_isPositiveCone {E : Type*} [AddCommMonoid E] [
   rcases eq_or_lt_of_le hb with rfl | hbpos
   · simp
   · rcases hx with rfl | hxU <;> [simp; exact Or.inr (hU b hbpos x hxU)]
+
 /-- Non-negative sublevel sets `\{x \mid H(x) \le r\}` (`0 \le r`) of positively homogeneous
 functions (`0 < k`) are star-convex with respect to `0`. -/
 theorem starConvex_sublevel_of_isFlowHomogeneous {E : Type*} [AddCommGroup E] [Module ℝ E] {H : E →
@@ -559,25 +613,32 @@ theorem starConvex_sublevel_of_isFlowHomogeneous {E : Type*} [AddCommGroup E] [M
     · exact (mul_nonpos_of_nonneg_of_nonpos (Real.rpow_nonneg hbpos.le k) hx0).trans hr
     · exact (mul_le_mul (Real.rpow_le_one hbpos.le (by linarith) hk.le) hx hx0.le
         zero_le_one).trans (by simp)
+
 /-- Perspective function `(x, y) ↦ y f(y^{-1} • x)` of `f : E → ℝ`. -/
 noncomputable def perspectiveFun {E : Type*} [SMul ℝ E] (f : E → ℝ) (p : E × ℝ) : ℝ :=
   p.2 * f (p.2⁻¹ • p.1)
+
 /-- Evaluation lemma for `perspectiveFun`. -/
 @[simp, grind =] lemma perspectiveFun_apply {E : Type*} [SMul ℝ E] (f : E → ℝ) (p : E × ℝ) :
     perspectiveFun f p = p.2 * f (p.2⁻¹ • p.1) := by rfl
+
 /-- Auxiliary-variable homogenization `(x, y) ↦ y^k K(y^{-1} • x)` of `K : E → ℝ`. -/
 noncomputable def auxVarHomogenize {E : Type*} [SMul ℝ E] (k : ℝ) (K : E → ℝ) (p : E × ℝ) : ℝ :=
   p.2 ^ k * K (p.2⁻¹ • p.1)
+
 /-- Evaluation lemma for `auxVarHomogenize`. -/
 @[simp, grind =] lemma auxVarHomogenize_apply {E : Type*} [SMul ℝ E] (k : ℝ) (K : E → ℝ)
     (p : E × ℝ) : auxVarHomogenize k K p = p.2 ^ k * K (p.2⁻¹ • p.1) := by rfl
+
 /-- Restricting `auxVarHomogenize k K` to `y = 1` recovers `K`. -/
 theorem auxVarHomogenize_one {E : Type*} [MulAction ℝ E] (k : ℝ) (K : E → ℝ) (x : E) :
     auxVarHomogenize k K (x, 1) = K x := by simp
+
 /-- On `\{p \mid 0 < p.2\}`, `perspectiveFun f` equals `auxVarHomogenize 1 f`. -/
 theorem perspectiveFun_eq_auxVarHomogenize_one {E : Type*} [SMul ℝ E] (f : E → ℝ)
     {p : E × ℝ} (_ : 0 < p.2) : perspectiveFun f p = auxVarHomogenize 1 f p := by
   simp [Real.rpow_one]
+
 /-- Auxiliary-variable homogenization `auxVarHomogenize k K` is flow-homogeneous of degree `k` on
 `\{p : E × ℝ \mid 0 < p.2\}` under isotropic scaling. -/
 theorem isFlowHomogeneousOn_auxVarHomogenize {E : Type*} [MulAction ℝ E] (k : ℝ) (K : E → ℝ) :
@@ -589,12 +650,14 @@ theorem isFlowHomogeneousOn_auxVarHomogenize {E : Type*} [MulAction ℝ E] (k : 
   rw [Real.mul_rpow hexp.le hp.le, Real.rpow_def_of_pos hexp, Real.log_exp, mul_comm t k,
     mul_inv_rev, mul_smul, ← mul_smul (Real.exp t)⁻¹ (Real.exp t) x,
     inv_mul_cancel₀ hexp.ne', one_smul, mul_assoc]
+
 /-- `perspectiveFun f` is flow-homogeneous of degree `1` on `\{p : E × ℝ \mid 0 < p.2\}`. -/
 theorem isFlowHomogeneousOn_perspectiveFun {E : Type*} [MulAction ℝ E] (f : E → ℝ) :
     IsFlowHomogeneousOn (isotropicAction (E := E × ℝ)) (perspectiveFun f)
       {p : E × ℝ | 0 < p.2} 1 := fun t p hp htp ↦ by
   rw [perspectiveFun_eq_auxVarHomogenize_one f hp, perspectiveFun_eq_auxVarHomogenize_one f htp]
   exact isFlowHomogeneousOn_auxVarHomogenize 1 f t p hp htp
+
 /-- Perspective of a globally convex function is convex on `\{p : E × ℝ \mid 0 < p.2\}`. -/
 theorem convexOn_perspectiveFun {E : Type*} [AddCommMonoid E] [Module ℝ E] {f : E → ℝ}
     (hf : ConvexOn ℝ Set.univ f) : ConvexOn ℝ {p : E × ℝ | 0 < p.2} (perspectiveFun f) := by
@@ -620,6 +683,7 @@ theorem convexOn_perspectiveFun {E : Type*} [AddCommMonoid E] [Module ℝ E] {f 
           ≤ t * ((a * t₁ / t) * f (t₁⁻¹ • x₁) + (b * t₂ / t) * f (t₂⁻¹ • x₂)) :=
             mul_le_mul_of_nonneg_left hconv ht.le
         _ = a * (t₁ * f (t₁⁻¹ • x₁)) + b * (t₂ * f (t₂⁻¹ • x₂)) := by field_simp [ht.ne']
+
 private lemma isFlowHomogeneous_mvPolynomial {n : ℕ} {P : MvPolynomial (Fin n) ℝ} {d : ℕ}
     (hP : MvPolynomial.IsHomogeneous P d) : IsFlowHomogeneous
       (isotropicAction (E := EuclideanSpace ℝ (Fin n))) (fun x ↦ P.eval x.ofLp) (d : ℝ) := by
@@ -630,6 +694,7 @@ private lemma isFlowHomogeneous_mvPolynomial {n : ℕ} {P : MvPolynomial (Fin n)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using hP (MvPolynomial.mem_support_iff.mp hα)
   simp only [mul_pow, Finset.prod_mul_distrib, ← Real.exp_nat_mul, ← Real.exp_sum,
     ← Finset.sum_mul, ← Nat.cast_sum, hdeg]; ring
+
 /-- Rational homogeneous functions `P / Q` have degree `d₁ - d₂` on `\{x \mid Q(x) \ne 0\}`. -/
 theorem isFlowHomogeneousOn_mvPolynomial_div {n : ℕ} {P Q : MvPolynomial (Fin n) ℝ} {d₁ d₂ : ℕ} (hP
     : MvPolynomial.IsHomogeneous P d₁) (hQ : MvPolynomial.IsHomogeneous Q d₂) : IsFlowHomogeneousOn
@@ -645,46 +710,58 @@ section WeightedAndMechanics
 noncomputable def weightedAction {n : ℕ} (w : Fin n → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ Real.exp (w i * t) * x i
+
 /-- Definitional unfolding of `weightedAction`. -/
 lemma weightedAction_def {n : ℕ} (w : Fin n → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     weightedAction w t x = WithLp.toLp 2 fun i ↦ Real.exp (w i * t) * x i := by rfl
+
 /-- Coordinatewise evaluation of `weightedAction`. -/
 @[simp, grind =] lemma weightedAction_apply {n : ℕ} (w : Fin n → ℝ) (t : ℝ) (x : EuclideanSpace ℝ
     (Fin n)) (i : Fin n) : weightedAction w t x i = Real.exp (w i * t) * x i := by rfl
+
 /-- Weighted dilation at `t = 0` is the identity. -/
 @[simp] theorem weightedAction_zero {n : ℕ} (w : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     weightedAction w 0 x = x := by ext i; simp
+
 /-- Group composition law for `weightedAction`. -/
 theorem weightedAction_add {n : ℕ} (w : Fin n → ℝ) (s t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     weightedAction w (s + t) x = weightedAction w s (weightedAction w t x) := by
   ext i; simp only [weightedAction_apply, mul_add, Real.exp_add]; ring
+
 /-- Weighted dilation equals the linear action of `Matrix.diagonal w`. -/
 theorem weightedAction_eq_linearAction {n : ℕ} (w : Fin n → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin
     n)) : weightedAction w t x = linearAction (Matrix.diagonal w) t x := by
   ext i; rw [weightedAction_apply, linearAction_apply, ← Matrix.diagonal_smul, Matrix.exp_diagonal]
   simp [← Real.exp_eq_exp_ℝ, Matrix.mulVec_diagonal, mul_comm]
+
 /-- Multivariate monomial `x ↦ ∏ i, x_i^{α_i}` on `EuclideanSpace ℝ (Fin n)`. -/
 def weightedMonomial {n : ℕ} (α : Fin n → ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ := ∏ i, x i ^ α i
+
 /-- Evaluation lemma for `weightedMonomial`. -/
 @[simp, grind =] lemma weightedMonomial_apply {n : ℕ} (α : Fin n → ℕ)
     (x : EuclideanSpace ℝ (Fin n)) : weightedMonomial α x = ∏ i, x i ^ α i := by rfl
+
 /-- A monomial `x^α` has `weightedAction w` degree `\sum_i \alpha_i w_i`. -/
 theorem isFlowHomogeneous_weightedMonomial {n : ℕ} (w : Fin n → ℝ) (α : Fin n → ℕ) :
     IsFlowHomogeneous (weightedAction w) (weightedMonomial α) (∑ i, (α i : ℝ) * w i) := by
   intro t x; simp only [weightedMonomial_apply, weightedAction_apply, mul_pow,
     Finset.prod_mul_distrib, ← Real.exp_nat_mul, ← Real.exp_sum, Finset.sum_mul]
   congr 2; refine Finset.sum_congr rfl fun i _ ↦ ?_; ring
+
 /-- Predicate that every monomial in `P.support` has `w`-weighted degree `k`. -/
 @[expose] def IsWeightedHomogeneousPoly {n : ℕ} (w : Fin n → ℝ) (P : MvPolynomial (Fin n) ℝ)
     (k : ℝ) : Prop :=
   ∀ α ∈ P.support, ∑ i, (α i : ℝ) * w i = k
+
 /-- Definitional unfolding of `IsWeightedHomogeneousPoly`. -/
 lemma isWeightedHomogeneousPoly_def {n : ℕ} (w : Fin n → ℝ) (P : MvPolynomial (Fin n) ℝ)
     (k : ℝ) : IsWeightedHomogeneousPoly w P k = ∀ α ∈ P.support, ∑ i, (α i : ℝ) * w i = k := by rfl
+
 /-- Characterization of `IsWeightedHomogeneousPoly`. -/
 @[grind =] lemma isWeightedHomogeneousPoly_iff {n : ℕ} {w : Fin n → ℝ}
     {P : MvPolynomial (Fin n) ℝ} {k : ℝ} :
     IsWeightedHomogeneousPoly w P k ↔ ∀ α ∈ P.support, ∑ i, (α i : ℝ) * w i = k := Iff.rfl
+
 /-- Every `w`-weighted homogeneous polynomial of degree `k` has `weightedAction w` degree `k`. -/
 theorem isFlowHomogeneous_weightedPoly {n : ℕ} {w : Fin n → ℝ} {P : MvPolynomial (Fin n) ℝ}
     {k : ℝ} (hP : IsWeightedHomogeneousPoly w P k) :
@@ -694,19 +771,24 @@ theorem isFlowHomogeneous_weightedPoly {n : ℕ} {w : Fin n → ℝ} {P : MvPoly
   have hm := isFlowHomogeneous_weightedMonomial w α t x; rw [hP α hα] at hm
   change P.coeff α * weightedMonomial α (weightedAction w t x) =
     Real.exp (k * t) * (P.coeff α * weightedMonomial α x); rw [hm]; ring
+
 /-- Natural mechanical Hamiltonian `H(q, p) = \frac{1}{2} \|p\|^2 + V(q)`. -/
 noncomputable def mechanicalHamiltonian {E F : Type*} [Norm F] (V : E → ℝ) (qp : E × F) : ℝ :=
   (1 / 2 : ℝ) * ‖qp.2‖ ^ 2 + V qp.1
+
 /-- Evaluation lemma for `mechanicalHamiltonian`. -/
 @[simp, grind =] lemma mechanicalHamiltonian_apply {E F : Type*} [Norm F] (V : E → ℝ)
     (qp : E × F) : mechanicalHamiltonian V qp = (1 / 2 : ℝ) * ‖qp.2‖ ^ 2 + V qp.1 := by rfl
+
 /-- Two-scale exponential dilation `(t, (q, p)) ↦ (e^{\alpha t} • q, e^{\beta t} • p)`. -/
 noncomputable def scaledProdAction {E F : Type*} [SMul ℝ E] [SMul ℝ F] (α β t : ℝ)
     (qp : E × F) : E × F := (Real.exp (α * t) • qp.1, Real.exp (β * t) • qp.2)
+
 /-- Evaluation lemma for `scaledProdAction`. -/
 @[simp, grind =] lemma scaledProdAction_apply {E F : Type*} [SMul ℝ E] [SMul ℝ F] (α β t : ℝ)
     (qp : E × F) : scaledProdAction α β t qp = (Real.exp (α * t) • qp.1, Real.exp (β * t) • qp.2) :=
   by rfl
+
 /-- Mechanical systems with `d`-homogeneous potentials: when `d \alpha = k` and `2 \beta = k`,
 `mechanicalHamiltonian V` has degree `k` on `U ×ˢ Set.univ` under `scaledProdAction α β`. -/
 theorem isFlowHomogeneousOn_mechanicalHamiltonian {E F : Type*} [SMul ℝ E] [NormedAddCommGroup F]
@@ -720,13 +802,16 @@ theorem isFlowHomogeneousOn_mechanicalHamiltonian {E F : Type*} [SMul ℝ E] [No
     have hv := hV (α * t) q hq htq; rwa [isotropicAction_apply, ← mul_assoc, hdα] at hv
   have hkin : Real.exp ((2 : ℕ) * (β * t)) = Real.exp (k * t) := by norm_num; rw [← mul_assoc, h2β]
   rw [hpot, hkin]; ring
+
 /-- Geodesic kinetic energy `(q, v) ↦ \frac{1}{2} v^{\mathsf{T}} G(q) v`. -/
 noncomputable def geodesicKinetic {Q : Type*} {n : ℕ} (G : Q → Matrix (Fin n) (Fin n) ℝ)
     (qv : Q × (Fin n → ℝ)) : ℝ := (1 / 2 : ℝ) * dotProduct qv.2 (G qv.1 *ᵥ qv.2)
+
 /-- Evaluation lemma for `geodesicKinetic`. -/
 @[simp, grind =] lemma geodesicKinetic_apply {Q : Type*} {n : ℕ}
     (G : Q → Matrix (Fin n) (Fin n) ℝ) (qv : Q × (Fin n → ℝ)) :
     geodesicKinetic G qv = (1 / 2 : ℝ) * dotProduct qv.2 (G qv.1 *ᵥ qv.2) := by rfl
+
 /-- Geodesic kinetic energy has degree `2` under fiberwise velocity dilation. -/
 theorem isFlowHomogeneous_geodesicKinetic_vel {Q : Type*} {n : ℕ}
     (G : Q → Matrix (Fin n) (Fin n) ℝ) : IsFlowHomogeneous
@@ -737,6 +822,7 @@ theorem isFlowHomogeneous_geodesicKinetic_vel {Q : Type*} {n : ℕ}
   calc (1 / 2 : ℝ) * (Real.exp t * (Real.exp t * dotProduct v (G q *ᵥ v)))
       = (Real.exp t * Real.exp t) * ((1 / 2 : ℝ) * dotProduct v (G q *ᵥ v)) := by ring
     _ = Real.exp (2 * t) * ((1 / 2 : ℝ) * dotProduct v (G q *ᵥ v)) := by rw [hexp]
+
 /-- Geodesic kinetic energy with `G(ψ_Q(t, q)) = e^{m t} G(q)` has degree `m + 2\beta`. -/
 theorem isFlowHomogeneous_geodesicKinetic_scaled {Q : Type*} {n : ℕ} {ψQ : ℝ → Q → Q} (G : Q →
     Matrix (Fin n) (Fin n) ℝ) {m : ℝ} (β : ℝ) (hG : ∀ t q, G (ψQ t q) = Real.exp (m * t) • G q) :
@@ -751,37 +837,45 @@ theorem isFlowHomogeneous_geodesicKinetic_scaled {Q : Type*} {n : ℕ} {ψQ : �
       = (Real.exp (β * t) * (Real.exp (m * t) * Real.exp (β * t))) *
           ((1 / 2 : ℝ) * dotProduct v (G q *ᵥ v)) := by ring
     _ = Real.exp ((m + 2 * β) * t) * ((1 / 2 : ℝ) * dotProduct v (G q *ᵥ v)) := by rw [hexp]
+
 /-- Collision-free phase space `\{(q, p) \mid \forall i \ne j,\, q_i \ne q_j\}` for `N` bodies. -/
 def nBodyCollisionFree (N d : ℕ) :
     Set ((Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d))) :=
   {qp | ∀ i j : Fin N, i ≠ j → qp.1 i ≠ qp.1 j}
+
 /-- Definitional unfolding of `nBodyCollisionFree`. -/
 lemma nBodyCollisionFree_def (N d : ℕ) :
     nBodyCollisionFree N d = {qp | ∀ i j : Fin N, i ≠ j → qp.1 i ≠ qp.1 j} := by rfl
+
 /-- Membership characterization for `nBodyCollisionFree`. -/
 @[grind =] lemma mem_nBodyCollisionFree_iff {N d : ℕ}
     {qp : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d))} :
     qp ∈ nBodyCollisionFree N d ↔ ∀ i j : Fin N, i ≠ j → qp.1 i ≠ qp.1 j := Iff.rfl
+
 /-- Dynamical similarity scaling `(t, (q, p)) ↦ (e^{-2t} q, e^t p)` for the `N`-body problem. -/
 noncomputable def nBodyScalingAction {N d : ℕ} (t : ℝ)
     (qp : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d))) :
     (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d)) :=
   (fun i ↦ Real.exp (-2 * t) • qp.1 i, fun i ↦ Real.exp t • qp.2 i)
+
 /-- Componentwise evaluation of `nBodyScalingAction`. -/
 @[simp, grind =] lemma nBodyScalingAction_apply {N d : ℕ} (t : ℝ)
     (qp : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d))) :
     nBodyScalingAction t qp = (fun i ↦ Real.exp (-2 * t) • qp.1 i, fun i ↦ Real.exp t • qp.2 i) :=
   by rfl
+
 /-- Gravitational `N`-body Hamiltonian `H(q, p) = T(p) + V(q)`. -/
 noncomputable def nBodyHamiltonian {N d : ℕ} (γ : ℝ) (m : Fin N → ℝ)
     (qp : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d))) : ℝ :=
   (∑ i : Fin N, ‖qp.2 i‖ ^ 2 / (2 * m i)) -
     ∑ i : Fin N, ∑ j : Fin N, if i < j then (γ * m i * m j) / ‖qp.1 i - qp.1 j‖ else 0
+
 /-- Evaluation lemma for `nBodyHamiltonian`. -/
 @[simp, grind =] lemma nBodyHamiltonian_apply {N d : ℕ} (γ : ℝ) (m : Fin N → ℝ)
     (qp : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d))) :
     nBodyHamiltonian γ m qp = (∑ i : Fin N, ‖qp.2 i‖ ^ 2 / (2 * m i)) -
       ∑ i : Fin N, ∑ j : Fin N, if i < j then (γ * m i * m j) / ‖qp.1 i - qp.1 j‖ else 0 := by rfl
+
 /-- Gravitational `N`-body Hamiltonian has degree `2` on `nBodyCollisionFree N d`. -/
 theorem isFlowHomogeneousOn_nBodyHamiltonian (N d : ℕ) (γ : ℝ) (m : Fin N → ℝ) : IsFlowHomogeneousOn
     (nBodyScalingAction (N := N) (d := d)) (nBodyHamiltonian γ m) (nBodyCollisionFree N d) 2 := by
@@ -801,20 +895,24 @@ end WeightedAndMechanics
 section ConjugateTriangularCholesky
 /-- Conjugate flow `y ↦ e (ψ t (e.symm y))` transported along an equivalence `e : M ≃ N`. -/
 def conjFlow {M N : Type*} (e : M ≃ N) (ψ : ℝ → M → M) (t : ℝ) (y : N) : N := e (ψ t (e.symm y))
+
 /-- Evaluation lemma for `conjFlow`. -/
 @[simp, grind =] lemma conjFlow_apply {M N : Type*} (e : M ≃ N) (ψ : ℝ → M → M) (t : ℝ) (y : N) :
     conjFlow e ψ t y = e (ψ t (e.symm y)) := by rfl
+
 /-- Subset conjugate flow-homogeneity for `H ∘ e.symm` under `conjFlow e ψ`. -/
 theorem isFlowHomogeneousOn_conjFlow {M N : Type*} (e : M ≃ N) {ψ : ℝ → M → M} {H : M → ℝ} {U : Set
     M} {V : Set N} {k : ℝ} (hUV : ∀ y ∈ V, e.symm y ∈ U) (hH : IsFlowHomogeneousOn ψ H U k) :
     IsFlowHomogeneousOn (conjFlow e ψ) (H ∘ e.symm) V k := fun t y hy hty ↦ by
   simpa [conjFlow_apply] using hH t (e.symm y) (hUV y hy)
     (by simpa [conjFlow_apply] using hUV (conjFlow e ψ t y) hty)
+
 /-- Global conjugate flow-homogeneity equivalence for `conjFlow e ψ`. -/
 theorem isFlowHomogeneous_conjFlow_equiv {M N : Type*} (e : M ≃ N) (ψ : ℝ → M → M) (H : N → ℝ)
     (k : ℝ) : IsFlowHomogeneous (conjFlow e ψ) H k ↔ IsFlowHomogeneous ψ (H ∘ e) k :=
   ⟨fun h t x ↦ by simpa [conjFlow_apply] using h t (e x),
     fun h t y ↦ by simpa [conjFlow_apply] using h t (e.symm y)⟩
+
 /-- Lower-triangular bijection on `Fin n → ℝ` via prefix-dependent coordinate equivalences. -/
 structure TriangularMap (n : ℕ) where
   /-- Coordinate bijection `x_i ↦ y_i` parameterized by strictly earlier coordinates. -/
@@ -823,25 +921,31 @@ namespace TriangularMap
 /-- Forward evaluation of `T : TriangularMap n` on `x : Fin n → ℝ`. -/
 def toFun {n : ℕ} (T : TriangularMap n) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ T.coord i (fun j : Fin i ↦ x ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩) (x i)
+
 /-- Definitional unfolding of `TriangularMap.toFun`. -/
 lemma toFun_def {n : ℕ} (T : TriangularMap n) (x : Fin n → ℝ) : T.toFun x =
     fun i ↦ T.coord i (fun j : Fin i ↦ x ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩) (x i) := by rfl
+
 /-- Coordinatewise evaluation of `TriangularMap.toFun`. -/
 @[simp, grind =] lemma toFun_apply {n : ℕ} (T : TriangularMap n) (x : Fin n → ℝ) (i : Fin n) :
     T.toFun x i = T.coord i (fun j : Fin i ↦ x ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩) (x i) := by rfl
+
 /-- Explicit recursive back-substitution inverse `invFun` of a `TriangularMap n`. -/
 def invFun {n : ℕ} (T : TriangularMap n) (y : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ Nat.lt_wfRel.wf.fix (C := fun _ ↦ ℝ) (fun k ih ↦
     if hk : k < n then (T.coord ⟨k, hk⟩ fun j : Fin k ↦ ih j.val j.isLt).symm (y ⟨k, hk⟩)
     else 0) i.val
+
 /-- Definitional unfolding of `TriangularMap.invFun`. -/
 lemma invFun_def {n : ℕ} (T : TriangularMap n) (y : Fin n → ℝ) : T.invFun y = fun i ↦
     Nat.lt_wfRel.wf.fix (C := fun _ ↦ ℝ) (fun k ih ↦ if hk : k < n then
       (T.coord ⟨k, hk⟩ fun j : Fin k ↦ ih j.val j.isLt).symm (y ⟨k, hk⟩) else 0) i.val := by rfl
+
 /-- Coordinatewise evaluation of `TriangularMap.invFun`. -/
 @[simp, grind =] lemma invFun_apply {n : ℕ} (T : TriangularMap n) (y : Fin n → ℝ) (i : Fin n) :
     T.invFun y i = Nat.lt_wfRel.wf.fix (C := fun _ ↦ ℝ) (fun k ih ↦ if hk : k < n then
       (T.coord ⟨k, hk⟩ fun j : Fin k ↦ ih j.val j.isLt).symm (y ⟨k, hk⟩) else 0) i.val := by rfl
+
 /-- Left inverse property of explicit back-substitution: `T.invFun (T.toFun x) = x`. -/
 theorem left_inv {n : ℕ} (T : TriangularMap n) (x : Fin n → ℝ) : T.invFun (T.toFun x) = x := by
   have hind : ∀ k : ℕ, ∀ hk : k < n, T.invFun (T.toFun x) ⟨k, hk⟩ = x ⟨k, hk⟩ := fun k ↦
@@ -855,36 +959,45 @@ theorem left_inv {n : ℕ} (T : TriangularMap n) (x : Fin n → ℝ) : T.invFun 
         rw [hpre, toFun_apply]; exact (T.coord ⟨k, hk⟩ _).left_inv (x ⟨k, hk⟩)
       · contradiction
   ext ⟨k, hk⟩; exact hind k hk
+
 /-- Right inverse property of explicit back-substitution: `T.toFun (T.invFun y) = y`. -/
 theorem right_inv {n : ℕ} (T : TriangularMap n) (y : Fin n → ℝ) : T.toFun (T.invFun y) = y := by
   ext ⟨k, hk⟩; rw [toFun_apply, invFun_apply, WellFounded.fix_eq]
   split_ifs <;> [exact (T.coord ⟨k, hk⟩ _).right_inv (y ⟨k, hk⟩); contradiction]
+
 /-- Equivalence `(Fin n → ℝ) ≃ (Fin n → ℝ)` bundled from a `TriangularMap n`. -/
 def toEquiv {n : ℕ} (T : TriangularMap n) : (Fin n → ℝ) ≃ (Fin n → ℝ) where
   toFun := T.toFun; invFun := T.invFun; left_inv := T.left_inv; right_inv := T.right_inv
+
 /-- Definitional unfolding of `TriangularMap.toEquiv`. -/
 lemma toEquiv_def {n : ℕ} (T : TriangularMap n) :
     T.toEquiv = ⟨T.toFun, T.invFun, T.left_inv, T.right_inv⟩ := by rfl
+
 /-- Coercion of `T.toEquiv` equals `T.toFun`. -/
 @[simp, grind =] lemma toEquiv_apply {n : ℕ} (T : TriangularMap n) (x : Fin n → ℝ) :
     T.toEquiv x = T.toFun x := by rfl
+
 /-- Coercion of `T.toEquiv.symm` equals `T.invFun`. -/
 @[simp, grind =] lemma toEquiv_symm_apply {n : ℕ} (T : TriangularMap n) (y : Fin n → ℝ) :
     T.toEquiv.symm y = T.invFun y := by rfl
+
 /-- Construct a `TriangularMap n` from an invertible lower-triangular matrix `L`. -/
 noncomputable def ofLowerTriangular {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ)
     (hdiag : ∀ i, L i i ≠ 0) : TriangularMap n where
   coord i u := (Equiv.mulLeft₀ (L i i) (hdiag i)).trans
     (Equiv.addLeft (∑ j : Fin i, L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ * u j))
+
 /-- Definitional unfolding of `TriangularMap.ofLowerTriangular`. -/
 lemma ofLowerTriangular_def {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (hdiag : ∀ i, L i i ≠ 0) :
     ofLowerTriangular L hdiag = ⟨fun i u ↦ (Equiv.mulLeft₀ (L i i) (hdiag i)).trans
       (Equiv.addLeft (∑ j : Fin i, L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ * u j))⟩ := by rfl
+
 /-- Coordinate bijection of `TriangularMap.ofLowerTriangular`. -/
 @[simp, grind =] lemma ofLowerTriangular_coord {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ)
     (hdiag : ∀ i, L i i ≠ 0) (i : Fin n) (u : Fin i → ℝ) :
     (ofLowerTriangular L hdiag).coord i u = (Equiv.mulLeft₀ (L i i) (hdiag i)).trans
       (Equiv.addLeft (∑ j : Fin i, L i ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ * u j)) := by rfl
+
 /-- Forward evaluation of `ofLowerTriangular L hdiag` equals `L *ᵥ x`. -/
 theorem ofLowerTriangular_toFun {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (hL : L.IsLowerTriangular)
     (hdiag : ∀ i, L i i ≠ 0) (x : Fin n → ℝ) : (ofLowerTriangular L hdiag).toFun x = L *ᵥ x := by
@@ -903,6 +1016,7 @@ theorem ofLowerTriangular_toFun {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (hL :
     (fun _ _ _ _ h ↦ Fin.ext (Fin.mk.inj h))
     (fun j hj ↦ ⟨⟨j.val, (Finset.mem_filter.mp hj).2⟩, Finset.mem_univ _, Fin.ext rfl⟩)
     (fun _ _ ↦ rfl)
+
 /-- For invertible lower-triangular `L`, `(ofLowerTriangular L hdiag).invFun p = L⁻¹ *ᵥ p`. -/
 theorem ofLowerTriangular_invFun {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ)
     (hL : L.IsLowerTriangular) (hdiag : ∀ i, L i i ≠ 0) (hdet : IsUnit L.det) (p : Fin n → ℝ) :
@@ -916,10 +1030,12 @@ private lemma mulVec_transpose_inv_mulVec {n : ℕ} {A : Matrix (Fin n) (Fin n) 
     (hA : IsUnit A.det) (v : Fin n → ℝ) : (Aᵀ)⁻¹ *ᵥ (Aᵀ *ᵥ v) = v := by
   rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (by simpa [Matrix.det_transpose] using hA),
     Matrix.one_mulVec]
+
 private lemma transpose_mulVec_transpose_inv_mulVec {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : IsUnit A.det) (p : Fin n → ℝ) : Aᵀ *ᵥ ((Aᵀ)⁻¹ *ᵥ p) = p := by
   rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (by simpa [Matrix.det_transpose] using hA),
     Matrix.one_mulVec]
+
 /-- Cholesky kinetic Euclideanization `(q, p) ↦ (q, (L(q)^{\mathsf{T}})^{-1} p)`. -/
 noncomputable def choleskyKineticEquiv {Q : Type*} {n : ℕ} (L : Q → Matrix (Fin n) (Fin n) ℝ)
     (_ : ∀ q, (L q).IsLowerTriangular) (hL_inv : ∀ q, IsUnit (L q).det) :
@@ -927,6 +1043,7 @@ noncomputable def choleskyKineticEquiv {Q : Type*} {n : ℕ} (L : Q → Matrix (
   toFun qp := (qp.1, ((L qp.1)ᵀ)⁻¹ *ᵥ qp.2); invFun qv := (qv.1, (L qv.1)ᵀ *ᵥ qv.2)
   left_inv qp := by ext1 <;> [rfl; exact transpose_mulVec_transpose_inv_mulVec (hL_inv qp.1) qp.2]
   right_inv qv := by ext1 <;> [rfl; exact mulVec_transpose_inv_mulVec (hL_inv qv.1) qv.2]
+
 /-- Definitional unfolding of `choleskyKineticEquiv`. -/
 lemma choleskyKineticEquiv_def {Q : Type*} {n : ℕ} (L : Q → Matrix (Fin n) (Fin n) ℝ)
     (hL_tri : ∀ q, (L q).IsLowerTriangular) (hL_inv : ∀ q, IsUnit (L q).det) :
@@ -934,16 +1051,19 @@ lemma choleskyKineticEquiv_def {Q : Type*} {n : ℕ} (L : Q → Matrix (Fin n) (
       ⟨fun qp ↦ (qp.1, ((L qp.1)ᵀ)⁻¹ *ᵥ qp.2), fun qv ↦ (qv.1, (L qv.1)ᵀ *ᵥ qv.2),
        fun qp ↦ by ext1 <;> [rfl; exact transpose_mulVec_transpose_inv_mulVec (hL_inv qp.1) qp.2],
        fun qv ↦ by ext1 <;> [rfl; exact mulVec_transpose_inv_mulVec (hL_inv qv.1) qv.2]⟩ := by rfl
+
 /-- Forward evaluation of `choleskyKineticEquiv`. -/
 @[simp, grind =] lemma choleskyKineticEquiv_apply {Q : Type*} {n : ℕ}
     (L : Q → Matrix (Fin n) (Fin n) ℝ) (hL_tri : ∀ q, (L q).IsLowerTriangular)
     (hL_inv : ∀ q, IsUnit (L q).det) (qp : Q × (Fin n → ℝ)) :
     choleskyKineticEquiv L hL_tri hL_inv qp = (qp.1, ((L qp.1)ᵀ)⁻¹ *ᵥ qp.2) := by rfl
+
 /-- Inverse evaluation of `choleskyKineticEquiv`. -/
 @[simp, grind =] lemma choleskyKineticEquiv_symm_apply {Q : Type*} {n : ℕ}
     (L : Q → Matrix (Fin n) (Fin n) ℝ) (hL_tri : ∀ q, (L q).IsLowerTriangular)
     (hL_inv : ∀ q, IsUnit (L q).det) (qv : Q × (Fin n → ℝ)) :
     (choleskyKineticEquiv L hL_tri hL_inv).symm qv = (qv.1, (L qv.1)ᵀ *ᵥ qv.2) := by rfl
+
 /-- Cholesky kinetic Euclideanization identity when `M(q) = L(q)^{\mathsf{T}} L(q)`. -/
 theorem choleskyKineticEquiv_comp_symm {Q : Type*} {n : ℕ} {L M : Q → Matrix (Fin n) (Fin n) ℝ}
     (hL_tri : ∀ q, (L q).IsLowerTriangular) (hL_inv : ∀ q, IsUnit (L q).det)
@@ -960,6 +1080,7 @@ theorem choleskyKineticEquiv_comp_symm {Q : Type*} {n : ℕ} {L M : Q → Matrix
   rw [hMinv, ← Matrix.mulVec_mulVec, mulVec_transpose_inv_mulVec (hL_inv q) v,
     ← Matrix.vecMul_transpose, Matrix.transpose_transpose, ← Matrix.dotProduct_mulVec,
     Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (hL_inv q), Matrix.one_mulVec]
+
 /-- Flow-homogeneity of Cholesky-Euclideanized Hamiltonian under velocity scaling. -/
 theorem isFlowHomogeneous_choleskyKineticEquiv_comp_symm {Q : Type*} {n : ℕ}
     {L M : Q → Matrix (Fin n) (Fin n) ℝ} (hL_tri : ∀ q, (L q).IsLowerTriangular)
@@ -976,6 +1097,7 @@ theorem isFlowHomogeneous_choleskyKineticEquiv_comp_symm {Q : Type*} {n : ℕ}
   have hexp : Real.exp ((1 / 2 : ℝ) * (k * t)) * Real.exp ((1 / 2 : ℝ) * (k * t)) =
       Real.exp (k * t) := by rw [← Real.exp_add]; congr 1; ring
   dsimp only; rw [smul_eq_mul, mul_assoc (1 / 2 : ℝ), ← mul_assoc (Real.exp _), hexp]; ring
+
 /-- Conjugate flow-homogeneity of `H(q, p)` under the Cholesky-transported flow. -/
 theorem isFlowHomogeneous_choleskyKinetic {Q : Type*} {n : ℕ} {L M : Q → Matrix (Fin n) (Fin n) ℝ}
     (hL_tri : ∀ q, (L q).IsLowerTriangular) (hL_inv : ∀ q, IsUnit (L q).det)
@@ -998,6 +1120,7 @@ private theorem isFlowHomogeneous_quadratic_witness : IsFlowHomogeneous
   have hS : (!![(1 : ℝ), 0; 0, 2]).IsSymm := by ext i j; fin_cases i <;> fin_cases j <;> simp
   refine (isFlowHomogeneous_quadraticFormFun_iff_sylvester _ _ hS 2).mpr ?_
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply] <;> norm_num
+
 /-- Negative domain witness: `x ↦ \|x\|^2 + 1` is not flow-homogeneous of any degree. -/
 private theorem not_isFlowHomogeneous_inhomogeneous_witness :
     ¬ ∃ k : ℝ, IsFlowHomogeneous (isotropicAction (E := EuclideanSpace ℝ (Fin 2)))
@@ -1014,6 +1137,7 @@ private theorem not_isFlowHomogeneous_inhomogeneous_witness :
   change dotProduct (isotropicAction 1 x).ofLp (isotropicAction 1 x).ofLp + 1 =
     dotProduct x.ofLp x.ofLp + 1 at hx
   rw [hdotex, hdotx] at hx; nlinarith [Real.one_lt_exp_iff.mpr zero_lt_one]
+
 /-- Cholesky kinetic Euclideanization witness for a position-dependent SPD mass matrix. -/
 private theorem choleskyKinetic_witness :
     let L : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ := fun q ↦ !![1, 0; q 0, 2]
@@ -1034,6 +1158,7 @@ private theorem choleskyKinetic_witness :
     simp only [V, Pi.smul_apply, smul_eq_mul, mul_pow, ← Real.exp_nat_mul]; norm_num; ring
   exact ⟨hL_tri, hL_inv, isFlowHomogeneous_choleskyKineticEquiv_comp_symm
     hL_tri hL_inv (fun _ ↦ rfl) hV H (fun _ _ ↦ rfl)⟩
+
 /-- Non-vacuity witness for subset and infinitesimal straightening of rank-deficient linear
 actions on `{x : ℝ² | 0 < x₁}` with nilpotent `A = [[0, 1], [0, 0]]`, `w₀ = (0, 1)`, and
 `s(x) = x₀ / x₁`. -/

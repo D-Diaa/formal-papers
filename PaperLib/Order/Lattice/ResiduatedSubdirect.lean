@@ -211,11 +211,16 @@ instance instResiduatedLattice (c : ResiduatedCon L) : ResiduatedLattice (Quotie
     mul_le_iff_le_rdiv := fun x y z ↦ (hres x y z).2 }
 
 @[simp] theorem mk_one (c : ResiduatedCon L) : mk c (1 : L) = 1 := by rfl
+
 @[simp] theorem mk_mul (c : ResiduatedCon L) (x y : L) : mk c (x * y) = mk c x * mk c y := by rfl
+
 @[simp] theorem mk_inf (c : ResiduatedCon L) (x y : L) : mk c (x ⊓ y) = mk c x ⊓ mk c y := by rfl
+
 @[simp] theorem mk_sup (c : ResiduatedCon L) (x y : L) : mk c (x ⊔ y) = mk c x ⊔ mk c y := by rfl
+
 @[simp] theorem mk_ldiv (c : ResiduatedCon L) (x y : L) :
     mk c (ResiduatedLatticeOps.ldiv x y) = ResiduatedLatticeOps.ldiv (mk c x) (mk c y) := by rfl
+
 @[simp] theorem mk_rdiv (c : ResiduatedCon L) (x y : L) :
     mk c (ResiduatedLatticeOps.rdiv x y) = ResiduatedLatticeOps.rdiv (mk c x) (mk c y) := by rfl
 
@@ -582,8 +587,10 @@ def evalIterConj : List (IterConjStep L) → L → L
 
 @[simp] theorem evalIterConj_nil (x : L) :
     evalIterConj ([] : List (IterConjStep L)) x = x := by rfl
+
 @[simp] theorem evalIterConj_cons_left (a : L) (γ : List (IterConjStep L)) (x : L) :
     evalIterConj (.left a :: γ) x = leftConj a (evalIterConj γ x) := by rfl
+
 @[simp] theorem evalIterConj_cons_right (a : L) (γ : List (IterConjStep L)) (x : L) :
     evalIterConj (.right a :: γ) x = rightConj a (evalIterConj γ x) := by rfl
 

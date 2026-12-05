@@ -172,9 +172,11 @@ theorem countable_of_isRieszSequence_expBasisLp {ι : Type*} {Ω : Set (Euclidea
 def IsExponentialRieszBasis (Ω : Set (EuclideanSpace ℝ (Fin d))) (hΩ : volume Ω ≠ ⊤)
     (Λ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   Λ.Countable ∧ ∃ A B : ℝ, InnerProductSpace.IsRieszBasis ℂ (fun ξ : Λ ↦ expBasisLp Ω hΩ ξ.1) A B
+
 theorem isExponentialRieszBasis_def (Ω : Set (EuclideanSpace ℝ (Fin d))) (hΩ : volume Ω ≠ ⊤)
     (Λ : Set (EuclideanSpace ℝ (Fin d))) : IsExponentialRieszBasis Ω hΩ Λ = (Λ.Countable ∧
       ∃ A B : ℝ, InnerProductSpace.IsRieszBasis ℂ (fun ξ : Λ ↦ expBasisLp Ω hΩ ξ.1) A B) := by rfl
+
 theorem isExponentialRieszBasis_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {hΩ : volume Ω ≠ ⊤} {Λ : Set (EuclideanSpace ℝ (Fin d))} : IsExponentialRieszBasis Ω hΩ Λ ↔
       Λ.Countable ∧
@@ -200,9 +202,11 @@ theorem isExponentialRieszBasis_iff_exists_isRieszBasis {Ω : Set (EuclideanSpac
 exponential Riesz basis. -/
 def HasExponentialRieszBasis (Ω : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ (hΩ : volume Ω ≠ ⊤) (Λ : Set (EuclideanSpace ℝ (Fin d))), IsExponentialRieszBasis Ω hΩ Λ
+
 theorem hasExponentialRieszBasis_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     HasExponentialRieszBasis Ω = ∃ (hΩ : volume Ω ≠ ⊤) (Λ : Set (EuclideanSpace ℝ (Fin d))),
       IsExponentialRieszBasis Ω hΩ Λ := by rfl
+
 theorem hasExponentialRieszBasis_iff {Ω : Set (EuclideanSpace ℝ (Fin d))} :
     HasExponentialRieszBasis Ω ↔ ∃ (hΩ : volume Ω ≠ ⊤) (Λ : Set (EuclideanSpace ℝ (Fin d))),
       IsExponentialRieszBasis Ω hΩ Λ := by rfl
@@ -275,6 +279,7 @@ theorem expBasisFun_linearMap_right (T : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] 
 theorem volume_image_linearEquiv_ne_top {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : volume Ω ≠ ⊤)
     (L : EuclideanSpace ℝ (Fin d) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin d)) : volume (L '' Ω) ≠ ⊤ := by
   rw [volume_image_linearEquiv_eq]; exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hΩ
+
 theorem volume_image_linearEquiv_ne_top_iff
     (L : EuclideanSpace ℝ (Fin d) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin d))
     (Ω : Set (EuclideanSpace ℝ (Fin d))) : volume (L '' Ω) ≠ ⊤ ↔ volume Ω ≠ ⊤ :=
@@ -437,6 +442,7 @@ theorem coeFn_lpLinearEquiv (L : EuclideanSpace ℝ (Fin d) ≃ₗ[ℝ] Euclidea
 private lemma norm_sqrt_abs_det_sq (L : EuclideanSpace ℝ (Fin d) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin d)) :
     ‖(√|LinearMap.det L.toLinearMap| : ℂ)‖ ^ 2 = |LinearMap.det L.toLinearMap| := by
   rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt (abs_nonneg _)]
+
 private lemma ofReal_sqrt_abs_det_ne_zero
     (L : EuclideanSpace ℝ (Fin d) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin d)) :
     (√|LinearMap.det L.toLinearMap| : ℂ) ≠ 0 :=
@@ -561,6 +567,7 @@ theorem volume_image_toEuclideanLin_eq (M : Matrix (Fin d) (Fin d) ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     volume (Matrix.toEuclideanLin M '' Ω) = ENNReal.ofReal |M.det| * volume Ω := by
   rw [Measure.addHaar_image_linearMap volume (Matrix.toEuclideanLin M) Ω, LinearMap.det_toLpLin]
+
 /-- Finite volume is preserved by `Matrix.toEuclideanLin M`. -/
 theorem volume_image_toEuclideanLin_ne_top {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : volume Ω ≠ ⊤)
     (M : Matrix (Fin d) (Fin d) ℝ) : volume (Matrix.toEuclideanLin M '' Ω) ≠ ⊤ := by
@@ -573,6 +580,7 @@ private lemma adjoint_toEuclideanCLE_eq_transpose {M : Matrix (Fin d) (Fin d) �
     ext x; simp
   rw [hlin, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
     Matrix.conjTranspose_eq_transpose_of_trivial]
+
 private lemma image_toEuclideanCLE_eq {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.det ≠ 0)
     (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     (M.toEuclideanCLE hM).toLinearEquiv '' Ω = Matrix.toEuclideanLin M '' Ω := by ext y; simp
@@ -660,17 +668,21 @@ def euclideanSpaceProdIsometry (d k : ℕ) :
     fun p q ↦ by
       rw [PiLp.inner_apply, Fin.sum_univ_add, WithLp.prod_inner_apply, PiLp.inner_apply,
         PiLp.inner_apply]; simp [Fin.append_left, Fin.append_right]
+
 theorem euclideanSpaceProdIsometry_def (d k : ℕ)
     (p : WithLp 2 (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k))) :
     euclideanSpaceProdIsometry d k p =
       WithLp.toLp 2 (Fin.append (WithLp.ofLp p.fst) (WithLp.ofLp p.snd)) := by rfl
+
 @[simp, grind =] theorem euclideanSpaceProdIsometry_apply (d k : ℕ)
     (p : WithLp 2 (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k))) (i : Fin (d + k)) :
     euclideanSpaceProdIsometry d k p i = Fin.append (WithLp.ofLp p.fst) (WithLp.ofLp p.snd) i := by
   rfl
+
 @[simp, grind =] theorem euclideanSpaceProdIsometry_symm_fst (d k : ℕ)
     (v : EuclideanSpace ℝ (Fin (d + k))) (i : Fin d) :
     ((euclideanSpaceProdIsometry d k).symm v).fst i = v (Fin.castAdd k i) := by rfl
+
 @[simp, grind =] theorem euclideanSpaceProdIsometry_symm_snd (d k : ℕ)
     (v : EuclideanSpace ℝ (Fin (d + k))) (j : Fin k) :
     ((euclideanSpaceProdIsometry d k).symm v).snd j = v (Fin.natAdd d j) := by rfl
@@ -680,15 +692,19 @@ def euclideanSpaceProdEquiv (d k : ℕ) :
     (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k)) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (d + k)) :=
   (WithLp.linearEquiv 2 ℝ (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k))).symm.trans
     (euclideanSpaceProdIsometry d k).toLinearEquiv
+
 theorem euclideanSpaceProdEquiv_def (d k : ℕ)
     (p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k)) :
     euclideanSpaceProdEquiv d k p = euclideanSpaceProdIsometry d k (WithLp.toLp 2 p) := by rfl
+
 @[simp, grind =] theorem euclideanSpaceProdEquiv_apply (d k : ℕ)
     (p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k)) (i : Fin (d + k)) :
     euclideanSpaceProdEquiv d k p i = Fin.append (WithLp.ofLp p.1) (WithLp.ofLp p.2) i := by rfl
+
 @[simp, grind =] theorem euclideanSpaceProdEquiv_symm_fst (d k : ℕ)
     (v : EuclideanSpace ℝ (Fin (d + k))) (i : Fin d) :
     ((euclideanSpaceProdEquiv d k).symm v).1 i = v (Fin.castAdd k i) := by rfl
+
 @[simp, grind =] theorem euclideanSpaceProdEquiv_symm_snd (d k : ℕ)
     (v : EuclideanSpace ℝ (Fin (d + k))) (j : Fin k) :
     ((euclideanSpaceProdEquiv d k).symm v).2 j = v (Fin.natAdd d j) := by rfl
@@ -705,12 +721,15 @@ theorem inner_euclideanSpaceProdEquiv (d k : ℕ)
 def euclideanSpaceProdMeasurableEquiv (d k : ℕ) :
     (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k)) ≃ᵐ EuclideanSpace ℝ (Fin (d + k)) :=
   (euclideanSpaceProdEquiv d k).toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+
 theorem euclideanSpaceProdMeasurableEquiv_def (d k : ℕ) : euclideanSpaceProdMeasurableEquiv d k =
     (euclideanSpaceProdEquiv d k).toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv := by rfl
+
 @[simp] theorem coe_euclideanSpaceProdMeasurableEquiv (d k : ℕ) :
     (euclideanSpaceProdMeasurableEquiv d k :
       EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin (d + k))) =
       euclideanSpaceProdEquiv d k := by rfl
+
 @[simp] theorem coe_euclideanSpaceProdMeasurableEquiv_symm (d k : ℕ) :
     ((euclideanSpaceProdMeasurableEquiv d k).symm :
       EuclideanSpace ℝ (Fin (d + k)) → EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin k)) =
@@ -721,6 +740,7 @@ theorem measurePreserving_euclideanSpaceProdEquiv (d k : ℕ) :
     MeasurePreserving (euclideanSpaceProdEquiv d k) (volume.prod volume) volume :=
   (euclideanSpaceProdIsometry d k).measurePreserving.comp
     (WithLp.volume_preserving_toLp (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin k)))
+
 theorem measurePreserving_euclideanSpaceProdMeasurableEquiv (d k : ℕ) :
     MeasurePreserving (euclideanSpaceProdMeasurableEquiv d k) (volume.prod volume) volume :=
   measurePreserving_euclideanSpaceProdEquiv d k
@@ -930,6 +950,7 @@ private lemma lintegral_enorm_sq_lt_top {α : Type*} [MeasurableSpace α] {ν : 
   have heq := eLpNorm_nnreal_pow_eq_lintegral (p := 2) two_ne_zero (Lp.aestronglyMeasurable f)
   rw [NNReal.coe_ofNat, ENNReal.coe_ofNat] at heq; rw [← heq]
   exact ENNReal.rpow_lt_top_of_nonneg (by positivity) (Lp.eLpNorm_ne_top f)
+
 private lemma memLp_two_of_lintegral_sq_lt_top {α : Type*} [MeasurableSpace α] {ν : Measure α}
     {g : α → ℂ} (hg : AEStronglyMeasurable g ν) (hlt : ∫⁻ x, ‖g x‖ₑ ^ (2 : ℝ) ∂ν < ⊤) :
     MemLp g 2 ν := by
@@ -1087,6 +1108,7 @@ theorem isExponentialRieszBasis_empty (d : ℕ) :
     rw [Finset.eq_empty_of_isEmpty s]; simp
   · rw [Submodule.dense_iff_topologicalClosure_eq_top, eq_top_iff]; intro f _
     rw [norm_eq_zero.mp (by simp [Lp.norm_def] : ‖f‖ = 0)]; exact Submodule.zero_mem _
+
 /-- The empty subset `∅ ⊆ ℝ^d` admits an exponential Riesz basis. -/
 theorem hasExponentialRieszBasis_empty (d : ℕ) :
     HasExponentialRieszBasis (∅ : Set (EuclideanSpace ℝ (Fin d))) :=
@@ -1098,10 +1120,12 @@ theorem isExponentialRieszBasis_centeredCube (d : ℕ) :
   ⟨Set.countable_range _, 1, 1,
     (InnerProductSpace.isRieszBasis_comp_equiv_iff
       (Equiv.ofInjective _ (zLatticeVec_injective d))).mp (isRieszBasis_expBasisLp_centeredCube d)⟩
+
 /-- For every `d : ℕ`, `centeredCube d` admits an exponential Riesz basis. -/
 theorem hasExponentialRieszBasis_centeredCube (d : ℕ) :
     HasExponentialRieszBasis (centeredCube d) :=
   ⟨by simp, Set.range (zLatticeVec (d := d)), isExponentialRieszBasis_centeredCube d⟩
+
 /-- For every `d : ℕ`, `unitCubeIco d` admits an exponential Riesz basis. -/
 theorem hasExponentialRieszBasis_unitCubeIco (d : ℕ) :
     HasExponentialRieszBasis (unitCubeIco d) := by
@@ -1111,10 +1135,13 @@ theorem hasExponentialRieszBasis_unitCubeIco (d : ℕ) :
 /-- Explicit non-orthogonal upper-triangular real shear matrix `[[1, 1], [0, 1]]` on `ℝ²`. -/
 def shearMatrixFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0
+
 theorem shearMatrixFinTwo_def : shearMatrixFinTwo =
     Matrix.of (fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0) := by rfl
+
 @[simp, grind =] theorem shearMatrixFinTwo_apply (i j : Fin 2) :
     shearMatrixFinTwo i j = if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0 := by rfl
+
 @[simp] theorem det_shearMatrixFinTwo : shearMatrixFinTwo.det = 1 := by
   rw [Matrix.det_fin_two]; norm_num [shearMatrixFinTwo_apply]
 
@@ -1140,10 +1167,12 @@ theorem volume_univ_euclideanSpace_eq_top {d : ℕ} [NeZero d] :
           abs_of_nonneg (pow_nonneg (Nat.cast_nonneg m) d), ENNReal.ofReal_pow (Nat.cast_nonneg m),
           ENNReal.ofReal_natCast]
     _ ≤ volume Set.univ := measure_mono (Set.subset_univ _)
+
 /-- For `d ≥ 1` (`[NeZero d]`), `Set.univ` does not admit an exponential Riesz basis. -/
 theorem not_hasExponentialRieszBasis_univ {d : ℕ} [NeZero d] :
     ¬ HasExponentialRieszBasis (Set.univ : Set (EuclideanSpace ℝ (Fin d))) := by
   rintro ⟨hvol, _⟩; exact hvol volume_univ_euclideanSpace_eq_top
+
 /-- On `EuclideanSpace ℝ (Fin 2)`, `Set.univ` does not admit an exponential Riesz basis. -/
 theorem not_hasExponentialRieszBasis_univ_finTwo :
     ¬ HasExponentialRieszBasis (Set.univ : Set (EuclideanSpace ℝ (Fin 2))) :=

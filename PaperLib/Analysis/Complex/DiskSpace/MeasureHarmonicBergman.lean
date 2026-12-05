@@ -323,14 +323,19 @@ instance instSMulReal : SMul ℝ (DiskMeasureHarmonicBergmanSpace p w) where
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskMeasureHarmonicBergmanSpace p w) z = 0 := by
   rfl
+
 @[simp, grind =] theorem add_apply (u v : DiskMeasureHarmonicBergmanSpace p w) (z : ℂ) :
     (u + v) z = u z + v z := by rfl
+
 @[simp, grind =] theorem neg_apply (u : DiskMeasureHarmonicBergmanSpace p w) (z : ℂ) :
     (-u) z = -u z := by rfl
+
 @[simp, grind =] theorem sub_apply (u v : DiskMeasureHarmonicBergmanSpace p w) (z : ℂ) :
     (u - v) z = u z - v z := by rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (u : DiskMeasureHarmonicBergmanSpace p w) (z : ℂ) :
     (c • u) z = c * u z := by rfl
+
 @[simp, grind =]
 theorem real_smul_apply (c : ℝ) (u : DiskMeasureHarmonicBergmanSpace p w) (z : ℂ) :
     (c • u) z = (c : ℂ) * u z := by rfl
@@ -388,12 +393,16 @@ theorem conj_apply (u : DiskMeasureHarmonicBergmanSpace p w) (z : ℂ) :
 
 @[simp] theorem conj_zero : (0 : DiskMeasureHarmonicBergmanSpace p w).«conj» = 0 := by
   ext z _; simp
+
 @[simp] theorem conj_conj (u : DiskMeasureHarmonicBergmanSpace p w) : u.«conj».«conj» = u := by
   ext z _; simp
+
 @[simp] theorem conj_add (u v : DiskMeasureHarmonicBergmanSpace p w) :
     (u + v).«conj» = u.«conj» + v.«conj» := by ext z _; simp
+
 @[simp] theorem conj_sub (u v : DiskMeasureHarmonicBergmanSpace p w) :
     (u - v).«conj» = u.«conj» - v.«conj» := by ext z _; simp
+
 @[simp] theorem conj_smul (c : ℂ) (u : DiskMeasureHarmonicBergmanSpace p w) :
     (c • u).«conj» = star c • u.«conj» := by ext z _; simp
 

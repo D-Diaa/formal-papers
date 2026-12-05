@@ -61,11 +61,13 @@ private lemma limsup_comp_le_of_tendsto {α β : Type*} {l : Filter α} {l' : Fi
     (hΦ : Tendsto Φ l l') (g : β → EReal) :
     Filter.limsup (fun x ↦ g (Φ x)) l ≤ Filter.limsup g l' := by
   rw [Filter.limsup_eq, Filter.limsup_eq]; exact sInf_le_sInf fun _ ha ↦ hΦ.eventually ha
+
 private lemma ereal_le_limsup_of_eventually_le {α : Type*} {l : Filter α} [l.NeBot]
     {u : α → EReal} {a : EReal} (h : ∀ᶠ x in l, a ≤ u x) : a ≤ Filter.limsup u l := by
   refine le_of_eq_of_le (Filter.limsup_const (f := l) a).symm ?_
   rw [Filter.limsup_eq, Filter.limsup_eq]
   exact sInf_le_sInf fun _ hb ↦ (h.and hb).mono fun _ ⟨h₁, h₂⟩ ↦ h₁.trans h₂
+
 private lemma ereal_limsup_le_of_eventually_le {α : Type*} {l : Filter α} [l.NeBot]
     {u : α → EReal} {b : EReal} (h : ∀ᶠ x in l, u x ≤ b) : Filter.limsup u l ≤ b := by
   refine le_of_le_of_eq ?_ (Filter.limsup_const (f := l) b)
@@ -82,23 +84,28 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 on which `|f y - f z| ≤ K * ‖y - z‖` for all `y, z ∈ U`. -/
 def IsLocallyLipschitzWithAt (K : ℝ) (f : E → ℝ) (x : E) : Prop :=
   0 ≤ K ∧ ∃ U ∈ 𝓝 x, ∀ y ∈ U, ∀ z ∈ U, |f y - f z| ≤ K * ‖y - z‖
+
 /-- Definitional unfolding of `VariationalAnalysis.IsLocallyLipschitzWithAt`. -/
 theorem isLocallyLipschitzWithAt_def (K : ℝ) (f : E → ℝ) (x : E) :
     IsLocallyLipschitzWithAt K f x ↔
       0 ≤ K ∧ ∃ U ∈ 𝓝 x, ∀ y ∈ U, ∀ z ∈ U, |f y - f z| ≤ K * ‖y - z‖ := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsLocallyLipschitzWithAt`. -/
 @[simp, grind =] theorem isLocallyLipschitzWithAt_iff {K : ℝ} {f : E → ℝ} {x : E} :
     IsLocallyLipschitzWithAt K f x ↔
       0 ≤ K ∧ ∃ U ∈ 𝓝 x, ∀ y ∈ U, ∀ z ∈ U, |f y - f z| ≤ K * ‖y - z‖ := Iff.rfl
+
 /-- Any local Lipschitz constant `K` in `IsLocallyLipschitzWithAt K f x` is nonnegative. -/
 theorem IsLocallyLipschitzWithAt.nonneg {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) : 0 ≤ K := hf.1
+
 /-- Monotonicity of `IsLocallyLipschitzWithAt` in the Lipschitz constant `K`. -/
 theorem IsLocallyLipschitzWithAt.mono {K K' : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (hKK' : K ≤ K') : IsLocallyLipschitzWithAt K' f x := by
   rcases hf with ⟨hK, U, hU, hlip⟩
   exact ⟨hK.trans hKK', U, hU, fun y hy z hz ↦
     (hlip y hy z hz).trans (mul_le_mul_of_nonneg_right hKK' (norm_nonneg _))⟩
+
 /-- Equivalence between `IsLocallyLipschitzWithAt (K : ℝ) f x` (`K : ℝ≥0`) and existence of a
 neighborhood `U ∈ 𝓝 x` satisfying `LipschitzOnWith K f U`. -/
 theorem isLocallyLipschitzWithAt_coe_iff_exists_lipschitzOnWith {K : ℝ≥0} {f : E → ℝ} {x : E} :
@@ -106,6 +113,7 @@ theorem isLocallyLipschitzWithAt_coe_iff_exists_lipschitzOnWith {K : ℝ≥0} {f
   rw [isLocallyLipschitzWithAt_iff, and_iff_right K.coe_nonneg]
   refine exists_congr fun U ↦ and_congr_right fun _ ↦ ?_
   simp only [lipschitzOnWith_iff_dist_le_mul, dist_eq_norm, Real.norm_eq_abs]
+
 /-- A function locally `K`-Lipschitz at `x` is continuous at `x`. -/
 theorem IsLocallyLipschitzWithAt.continuousAt {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) : ContinuousAt f x := by
@@ -113,6 +121,7 @@ theorem IsLocallyLipschitzWithAt.continuousAt {K : ℝ} {f : E → ℝ} {x : E}
     rwa [Real.coe_toNNReal K hf.nonneg]
   obtain ⟨U, hU, hlip⟩ := isLocallyLipschitzWithAt_coe_iff_exists_lipschitzOnWith.1 hcoe
   exact hlip.continuousOn.continuousAt hU
+
 /-- Negation preserves `IsLocallyLipschitzWithAt K · x`. -/
 theorem IsLocallyLipschitzWithAt.neg {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) : IsLocallyLipschitzWithAt K (-f) x := by
@@ -121,6 +130,7 @@ theorem IsLocallyLipschitzWithAt.neg {K : ℝ} {f : E → ℝ} {x : E}
   rw [show |(-f) y - (-f) z| = |f y - f z| by
     change |-f y - -f z| = |f y - f z|; rw [← abs_neg]; ring_nf]
   exact hlip y hy z hz
+
 /-- Addition of locally Lipschitz functions adds their Lipschitz constants at `x`. -/
 theorem IsLocallyLipschitzWithAt.add {K₁ K₂ : ℝ} {f g : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K₁ f x) (hg : IsLocallyLipschitzWithAt K₂ g x) :
@@ -132,29 +142,37 @@ theorem IsLocallyLipschitzWithAt.add {K₁ K₂ : ℝ} {f g : E → ℝ} {x : E}
     _ ≤ |f y - f z| + |g y - g z| := abs_add_le _ _
     _ ≤ K₁ * ‖y - z‖ + K₂ * ‖y - z‖ := add_le_add (hlip₁ y hy.1 z hz.1) (hlip₂ y hy.2 z hz.2)
     _ = (K₁ + K₂) * ‖y - z‖ := (add_mul K₁ K₂ ‖y - z‖).symm
+
 /-- Local Lipschitz continuity of `f : E → ℝ` at `x : E`: `IsLocallyLipschitzWithAt K f x` holds
 for some constant `K : ℝ`. -/
 def IsLocallyLipschitzAt (f : E → ℝ) (x : E) : Prop := ∃ K : ℝ, IsLocallyLipschitzWithAt K f x
+
 /-- Definitional unfolding of `VariationalAnalysis.IsLocallyLipschitzAt`. -/
 theorem isLocallyLipschitzAt_def (f : E → ℝ) (x : E) :
     IsLocallyLipschitzAt f x ↔ ∃ K : ℝ, IsLocallyLipschitzWithAt K f x := Iff.rfl
+
 /-- Logical characterization of `VariationalAnalysis.IsLocallyLipschitzAt`. -/
 @[simp, grind =] theorem isLocallyLipschitzAt_iff {f : E → ℝ} {x : E} :
     IsLocallyLipschitzAt f x ↔ ∃ K : ℝ, IsLocallyLipschitzWithAt K f x := Iff.rfl
+
 /-- `IsLocallyLipschitzWithAt K f x` implies `IsLocallyLipschitzAt f x`. -/
 theorem IsLocallyLipschitzWithAt.isLocallyLipschitzAt {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) : IsLocallyLipschitzAt f x := ⟨K, hf⟩
+
 /-- A function locally Lipschitz at `x` is continuous at `x`. -/
 theorem IsLocallyLipschitzAt.continuousAt {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzAt f x) : ContinuousAt f x := let ⟨_, hK⟩ := hf; hK.continuousAt
+
 /-- Negation preserves `IsLocallyLipschitzAt · x`. -/
 theorem IsLocallyLipschitzAt.neg {f : E → ℝ} {x : E} (hf : IsLocallyLipschitzAt f x) :
     IsLocallyLipschitzAt (-f) x := let ⟨K, hK⟩ := hf; ⟨K, hK.neg⟩
+
 /-- Addition preserves `IsLocallyLipschitzAt · x`. -/
 theorem IsLocallyLipschitzAt.add {f g : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzAt f x) (hg : IsLocallyLipschitzAt g x) :
     IsLocallyLipschitzAt (f + g) x :=
   let ⟨K₁, hK₁⟩ := hf; let ⟨K₂, hK₂⟩ := hg; ⟨K₁ + K₂, hK₁.add hK₂⟩
+
 /-- Global bridge: `LocallyLipschitz f` holds iff `f` is locally Lipschitz at every `x : E`. -/
 theorem locallyLipschitz_iff_forall_isLocallyLipschitzAt {f : E → ℝ} :
     LocallyLipschitz f ↔ ∀ x, IsLocallyLipschitzAt f x := by
@@ -181,21 +199,26 @@ direction `v : E`, defined as the upper limit of `(f (y + t • v) - f y) / t` a
 noncomputable def clarkeDirDeriv (f : E → ℝ) (x v : E) : EReal :=
   Filter.limsup (fun p : E × ℝ ↦ (((f (p.1 + p.2 • v) - f p.1) / p.2 : ℝ) : EReal))
     (𝓝 x ×ˢ 𝓝[>] (0 : ℝ))
+
 /-- Definitional unfolding of `VariationalAnalysis.clarkeDirDeriv`. -/
 theorem clarkeDirDeriv_def (f : E → ℝ) (x v : E) :
     clarkeDirDeriv f x v =
       Filter.limsup (fun p : E × ℝ ↦ (((f (p.1 + p.2 • v) - f p.1) / p.2 : ℝ) : EReal))
         (𝓝 x ×ˢ 𝓝[>] (0 : ℝ)) := rfl
+
 /-- The Clarke generalized gradient (Clarke subdifferential) `∂_C f(x)` of `f : E → ℝ` at `x : E`,
 consisting of all `ξ : E →L[ℝ] ℝ` dominated by `clarkeDirDeriv f x` in every direction `v : E`. -/
 def clarkeSubdiff (f : E → ℝ) (x : E) : Set (E →L[ℝ] ℝ) :=
   {ξ | ∀ v : E, (ξ v : EReal) ≤ clarkeDirDeriv f x v}
+
 /-- Definitional unfolding of `VariationalAnalysis.clarkeSubdiff`. -/
 theorem clarkeSubdiff_def (f : E → ℝ) (x : E) :
     clarkeSubdiff f x = {ξ | ∀ v : E, (ξ v : EReal) ≤ clarkeDirDeriv f x v} := rfl
+
 /-- Membership characterization for `VariationalAnalysis.clarkeSubdiff`. -/
 @[simp, grind =] theorem mem_clarkeSubdiff_iff {f : E → ℝ} {x : E} {ξ : E →L[ℝ] ℝ} :
     ξ ∈ clarkeSubdiff f x ↔ ∀ v : E, (ξ v : EReal) ≤ clarkeDirDeriv f x v := Iff.rfl
+
 private lemma tendsto_line_nhdsGT {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F]
     (x v : F) : Tendsto (fun t : ℝ ↦ x + t • v) (𝓝[>] (0 : ℝ)) (𝓝 x) := by
   have hcont : Continuous (fun t : ℝ ↦ x + t • v) :=
@@ -203,6 +226,7 @@ private lemma tendsto_line_nhdsGT {F : Type*} [SeminormedAddCommGroup F] [Normed
   have h0 : Tendsto (fun t : ℝ ↦ x + t • v) (𝓝 (0 : ℝ)) (𝓝 x) := by
     simpa using hcont.tendsto (0 : ℝ)
   exact h0.mono_left nhdsWithin_le_nhds
+
 private lemma tendsto_clarke_shear (x v : E) :
     Tendsto (fun p : E × ℝ ↦ (p.1 + p.2 • v, p.2))
       (𝓝 x ×ˢ 𝓝[>] (0 : ℝ)) (𝓝 x ×ˢ 𝓝[>] (0 : ℝ)) := by
@@ -212,18 +236,22 @@ private lemma tendsto_clarke_shear (x v : E) :
   have hlim : Tendsto (fun p : E × ℝ ↦ p.1 + p.2 • v) (𝓝 (x, (0 : ℝ))) (𝓝 x) := by
     simpa using hcont.tendsto (x, (0 : ℝ))
   exact hlim.mono_left (by rw [nhds_prod_eq]; exact prod_mono_right _ nhdsWithin_le_nhds)
+
 private lemma limsup_slice_le_clarkeDirDeriv (f : E → ℝ) (x v : E) :
     Filter.limsup (fun t : ℝ ↦ (((f (x + t • v) - f x) / t : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) ≤
       clarkeDirDeriv f x v := by
   rw [clarkeDirDeriv_def]
   exact limsup_comp_le_of_tendsto (tendsto_const_nhds.prodMk tendsto_id)
     (fun p : E × ℝ ↦ (((f (p.1 + p.2 • v) - f p.1) / p.2 : ℝ) : EReal))
+
 /-- At direction `0`, the Clarke generalized directional derivative vanishes. -/
 @[simp] theorem clarkeDirDeriv_zero_right (f : E → ℝ) (x : E) : clarkeDirDeriv f x 0 = 0 := by
   simp [clarkeDirDeriv_def]
+
 /-- The Clarke generalized directional derivative of the zero function vanishes everywhere. -/
 @[simp] theorem clarkeDirDeriv_zero_left (x v : E) : clarkeDirDeriv (0 : E → ℝ) x v = 0 := by
   simp [clarkeDirDeriv_def]
+
 /-- Reflection symmetry of Clarke directional derivatives: `(-f)°(x; v) = f°(x; -v)`. -/
 theorem clarkeDirDeriv_neg_left (f : E → ℝ) (x v : E) :
     clarkeDirDeriv (-f) x v = clarkeDirDeriv f x (-v) := by
@@ -236,9 +264,11 @@ theorem clarkeDirDeriv_neg_left (f : E → ℝ) (x v : E) :
     rw [show p.1 + p.2 • w + p.2 • (-w) = p.1 by rw [smul_neg, add_neg_cancel_right]]
     change (((-g (p.1 + p.2 • w) - -g p.1) / p.2 : ℝ) : EReal) = _; congr 1; ring
   exact le_antisymm (hle f v) (by simpa using hle (-f) (-v))
+
 /-- Pointwise-negation form of `clarkeDirDeriv_neg_left`. -/
 theorem clarkeDirDeriv_neg_fun (f : E → ℝ) (x v : E) :
     clarkeDirDeriv (fun y ↦ -f y) x v = clarkeDirDeriv f x (-v) := clarkeDirDeriv_neg_left f x v
+
 /-- Positive scalar homogeneity in the function argument: `(c • f)°(x; v) = c * f°(x; v)` for
 `0 < c`. -/
 theorem clarkeDirDeriv_smul_left_of_pos {f : E → ℝ} {c : ℝ} (hc : 0 < c) (x v : E) :
@@ -247,6 +277,7 @@ theorem clarkeDirDeriv_smul_left_of_pos {f : E → ℝ} {c : ℝ} (hc : 0 < c) (
     ← EReal.limsup_const_mul_of_nonneg_of_ne_top (EReal.coe_nonneg.2 hc.le) (EReal.coe_ne_top c)]
   congr 1; ext p; rw [← EReal.coe_mul]
   change (((c * f (p.1 + p.2 • v) - c * f p.1) / p.2 : ℝ) : EReal) = _; congr 1; ring
+
 private lemma ereal_coe_pos_mul_inv_cancel {c : ℝ} (hc : 0 < c) (z : EReal) :
     (c : EReal) * (((c⁻¹ : ℝ) : EReal) * z) = z := by
   induction z with
@@ -255,6 +286,7 @@ private lemma ereal_coe_pos_mul_inv_cancel {c : ℝ} (hc : 0 < c) (z : EReal) :
   | top => rw [EReal.mul_top_of_pos (EReal.coe_pos.2 (inv_pos.2 hc)),
       EReal.mul_top_of_pos (EReal.coe_pos.2 hc)]
   | coe r => rw [← EReal.coe_mul, ← EReal.coe_mul, ← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul]
+
 /-- Positive homogeneity in the direction argument: `f°(x; c • v) = c * f°(x; v)` for `0 < c`. -/
 theorem clarkeDirDeriv_smul_right_of_pos (f : E → ℝ) (x v : E) {c : ℝ} (hc : 0 < c) :
     clarkeDirDeriv f x (c • v) = (c : EReal) * clarkeDirDeriv f x v := by
@@ -281,6 +313,7 @@ theorem clarkeDirDeriv_smul_right_of_pos (f : E → ℝ) (x v : E) {c : ℝ} (hc
   have hinv := hle (c • v) (inv_pos.2 hc); rw [inv_smul_smul₀ hc.ne'] at hinv
   exact (mul_le_mul_of_nonneg_left hinv (EReal.coe_nonneg.2 hc.le)).trans_eq
     (ereal_coe_pos_mul_inv_cancel hc _)
+
 private lemma eventually_abs_diff_quotient_le {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) :
     ∀ᶠ p : E × ℝ in 𝓝 x ×ˢ 𝓝[>] (0 : ℝ),
@@ -303,31 +336,37 @@ private lemma eventually_abs_diff_quotient_le {K : ℝ} {f : E → ℝ} {x : E}
   calc |f (p.1 + p.2 • v) - f p.1|
       ≤ K * ‖p.1 + p.2 • v - p.1‖ := hlip _ hyt_mem _ hy_mem
     _ = K * ‖v‖ * p.2 := by rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg ht₀.le]; ring
+
 /-- Lower Lipschitz bound `-(K * ‖v‖) ≤ f°(x; v)` under `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.neg_mul_norm_le_clarkeDirDeriv {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) :
     ((-(K * ‖v‖) : ℝ) : EReal) ≤ clarkeDirDeriv f x v :=
   ereal_le_limsup_of_eventually_le <|
     (eventually_abs_diff_quotient_le hf v).mono fun _ hp ↦ EReal.coe_le_coe_iff.2 (abs_le.1 hp).1
+
 /-- Upper Lipschitz bound `f°(x; v) ≤ K * ‖v‖` under `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_le_mul_norm {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) :
     clarkeDirDeriv f x v ≤ ((K * ‖v‖ : ℝ) : EReal) :=
   ereal_limsup_le_of_eventually_le <|
     (eventually_abs_diff_quotient_le hf v).mono fun _ hp ↦ EReal.coe_le_coe_iff.2 (abs_le.1 hp).2
+
 /-- Under `IsLocallyLipschitzWithAt K f x`, `clarkeDirDeriv f x v ≠ ⊥`. -/
 theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_ne_bot {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) : clarkeDirDeriv f x v ≠ ⊥ :=
   ne_bot_of_le_ne_bot (EReal.coe_ne_bot _) (hf.neg_mul_norm_le_clarkeDirDeriv v)
+
 /-- Under `IsLocallyLipschitzWithAt K f x`, `clarkeDirDeriv f x v ≠ ⊤`. -/
 theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_ne_top {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) : clarkeDirDeriv f x v ≠ ⊤ :=
   ne_top_of_le_ne_top (EReal.coe_ne_top _) (hf.clarkeDirDeriv_le_mul_norm v)
+
 /-- Under `IsLocallyLipschitzWithAt K f x`, `((f°(x; v)).toReal : EReal) = f°(x; v)`. -/
 theorem IsLocallyLipschitzWithAt.coe_toReal_clarkeDirDeriv {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) :
     ((clarkeDirDeriv f x v).toReal : EReal) = clarkeDirDeriv f x v :=
   EReal.coe_toReal (hf.clarkeDirDeriv_ne_top v) (hf.clarkeDirDeriv_ne_bot v)
+
 /-- Real norm bound `|(clarkeDirDeriv f x v).toReal| ≤ K * ‖v‖` under
 `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.abs_toReal_clarkeDirDeriv_le {K : ℝ} {f : E → ℝ} {x : E}
@@ -337,6 +376,7 @@ theorem IsLocallyLipschitzWithAt.abs_toReal_clarkeDirDeriv_le {K : ℝ} {f : E �
       ((hf.neg_mul_norm_le_clarkeDirDeriv v).trans_eq (hf.coe_toReal_clarkeDirDeriv v).symm),
     EReal.coe_le_coe_iff.1
       ((hf.coe_toReal_clarkeDirDeriv v).trans_le (hf.clarkeDirDeriv_le_mul_norm v))⟩
+
 /-- Directional subadditivity of `clarkeDirDeriv` under `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_add_le {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v w : E) :
@@ -356,6 +396,7 @@ theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_add_le {K : ℝ} {f : E → ℝ}
   rw [clarkeDirDeriv_def, hdecomp]
   exact (EReal.limsup_add_le (.inr (hf.clarkeDirDeriv_ne_top w))
     (.inr (hf.clarkeDirDeriv_ne_bot w))).trans (add_le_add hu₁ le_rfl)
+
 /-- Real-valued directional subadditivity of `(clarkeDirDeriv f x ·).toReal` under
 `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.toReal_clarkeDirDeriv_add_le {K : ℝ} {f : E → ℝ} {x : E}
@@ -365,12 +406,14 @@ theorem IsLocallyLipschitzWithAt.toReal_clarkeDirDeriv_add_le {K : ℝ} {f : E �
   rw [← EReal.coe_le_coe_iff, EReal.coe_add, hf.coe_toReal_clarkeDirDeriv,
     hf.coe_toReal_clarkeDirDeriv, hf.coe_toReal_clarkeDirDeriv]
   exact hf.clarkeDirDeriv_add_le v w
+
 private lemma toReal_clarkeDirDeriv_smul_of_pos {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) {c : ℝ} (hc : 0 < c) (v : E) :
     (clarkeDirDeriv f x (c • v)).toReal = c * (clarkeDirDeriv f x v).toReal := by
   conv_lhs =>
     rw [clarkeDirDeriv_smul_right_of_pos f x v hc, ← hf.coe_toReal_clarkeDirDeriv v,
       ← EReal.coe_mul, EReal.toReal_coe]
+
 /-- Directional `K`-Lipschitz continuity of `(clarkeDirDeriv f x ·).toReal` under
 `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.abs_toReal_clarkeDirDeriv_sub_le {K : ℝ} {f : E → ℝ} {x : E}
@@ -381,6 +424,7 @@ theorem IsLocallyLipschitzWithAt.abs_toReal_clarkeDirDeriv_sub_le {K : ℝ} {f :
     have hadd := hf.toReal_clarkeDirDeriv_add_le (a - b) b; rw [sub_add_cancel] at hadd
     linarith [(le_abs_self _).trans (hf.abs_toReal_clarkeDirDeriv_le (a - b))]
   exact abs_sub_le_iff.2 ⟨hone v w, norm_sub_rev v w ▸ hone w v⟩
+
 /-- Sum subadditivity of `clarkeDirDeriv` in `EReal` whenever `f` or `g` is locally Lipschitz at
 `x`. -/
 theorem clarkeDirDeriv_add_le {f g : E → ℝ} {x : E}
@@ -401,6 +445,7 @@ theorem clarkeDirDeriv_add_le {f g : E → ℝ} {x : E}
       (.inl (hKf.clarkeDirDeriv_ne_top v))
   · exact EReal.limsup_add_le (.inr (hKg.clarkeDirDeriv_ne_top v))
       (.inr (hKg.clarkeDirDeriv_ne_bot v))
+
 /-- Real-valued sum subadditivity of `clarkeDirDeriv` when `f` and `g` are locally Lipschitz at
 `x`. -/
 theorem toReal_clarkeDirDeriv_add_le_add {f g : E → ℝ} {x : E}
@@ -420,6 +465,7 @@ theorem isClosed_clarkeSubdiff (f : E → ℝ) (x : E) : IsClosed (clarkeSubdiff
   exact isClosed_iInter fun v ↦
     isClosed_le (continuous_coe_real_ereal.comp (ContinuousLinearMap.apply ℝ ℝ v).continuous)
       continuous_const
+
 /-- At every point `x : E`, `clarkeSubdiff f x` is convex. -/
 theorem convex_clarkeSubdiff (f : E → ℝ) (x : E) : Convex ℝ (clarkeSubdiff f x) := by
   intro ξ₁ hξ₁ ξ₂ hξ₂ a b ha hb hab v
@@ -432,6 +478,7 @@ theorem convex_clarkeSubdiff (f : E → ℝ) (x : E) : Convex ℝ (clarkeSubdiff
     rw [EReal.coe_le_coe_iff] at h₁ h₂ ⊢; change a * ξ₁ v + b * ξ₂ v ≤ r
     have hr : r = a * r + b * r := by rw [← add_mul, hab, one_mul]
     nlinarith [mul_le_mul_of_nonneg_left h₁ ha, mul_le_mul_of_nonneg_left h₂ hb]
+
 /-- Dual-norm bound: `IsLocallyLipschitzWithAt K f x` implies `‖ξ‖ ≤ K` for all
 `ξ ∈ clarkeSubdiff f x`. -/
 theorem IsLocallyLipschitzWithAt.norm_le_of_mem_clarkeSubdiff {K : ℝ} {f : E → ℝ} {x : E}
@@ -442,6 +489,7 @@ theorem IsLocallyLipschitzWithAt.norm_le_of_mem_clarkeSubdiff {K : ℝ} {f : E �
   have hpos := EReal.coe_le_coe_iff.1 ((hξ v).trans (hf.clarkeDirDeriv_le_mul_norm v))
   have hneg := EReal.coe_le_coe_iff.1 ((hξ (-v)).trans (hf.clarkeDirDeriv_le_mul_norm (-v)))
   rw [ξ.map_neg, norm_neg] at hneg; exact ⟨by linarith, hpos⟩
+
 private lemma mul_le_toReal_clarkeDirDeriv_smul {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) {v : E} {s : ℝ}
     (hpos : s ≤ (clarkeDirDeriv f x v).toReal) (hneg : -s ≤ (clarkeDirDeriv f x (-v)).toReal)
@@ -456,6 +504,7 @@ private lemma mul_le_toReal_clarkeDirDeriv_smul {K : ℝ} {f : E → ℝ} {x : E
   · simp
   · exact (mul_le_mul_of_nonneg_left hpos hc.le).trans_eq
       (toReal_clarkeDirDeriv_smul_of_pos hf hc v).symm
+
 private lemma exists_clarkeSubdiff_of_linearPMap {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (f₀ : E →ₗ.[ℝ] ℝ)
     (hf₀ : ∀ u : f₀.domain, f₀ u ≤ (clarkeDirDeriv f x u).toReal) :
@@ -471,6 +520,7 @@ private lemma exists_clarkeSubdiff_of_linearPMap {K : ℝ} {f : E → ℝ} {x : 
     have hneg := hbd (-v); rw [map_neg, norm_neg] at hneg; exact ⟨by linarith, hbd v⟩
   refine ⟨ξ, fun v ↦ ?_, fun u ↦ hg_ext u⟩
   rw [← hf.coe_toReal_clarkeDirDeriv v, EReal.coe_le_coe_iff]; exact hg_le v
+
 /-- Attained Hahn–Banach directional support witness: under `IsLocallyLipschitzWithAt K f x`, every
 direction `v : E` admits `ξ ∈ clarkeSubdiff f x` with `ξ v = f°(x; v)`. -/
 theorem IsLocallyLipschitzWithAt.exists_mem_clarkeSubdiff_apply_eq {K : ℝ} {f : E → ℝ} {x : E}
@@ -498,14 +548,17 @@ theorem IsLocallyLipschitzWithAt.exists_mem_clarkeSubdiff_apply_eq {K : ℝ} {f 
   rw [(hext ⟨v, Submodule.mem_span_singleton_self v⟩).trans
     (LinearPMap.mkSpanSingleton'_apply_self v (p v) hwell _)]
   exact hf.coe_toReal_clarkeDirDeriv v
+
 /-- Under `IsLocallyLipschitzWithAt K f x`, `clarkeSubdiff f x` is nonempty. -/
 theorem IsLocallyLipschitzWithAt.nonempty_clarkeSubdiff {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) : (clarkeSubdiff f x).Nonempty :=
   let ⟨ξ, hξ, _⟩ := hf.exists_mem_clarkeSubdiff_apply_eq 0; ⟨ξ, hξ⟩
+
 /-- Under `IsLocallyLipschitzAt f x`, `clarkeSubdiff f x` is nonempty. -/
 theorem IsLocallyLipschitzAt.nonempty_clarkeSubdiff {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzAt f x) : (clarkeSubdiff f x).Nonempty :=
   let ⟨_, hK⟩ := hf; hK.nonempty_clarkeSubdiff
+
 /-- Clarke–Hahn–Banach support formula in `EReal` under `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_eq_iSup {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) :
@@ -513,6 +566,7 @@ theorem IsLocallyLipschitzWithAt.clarkeDirDeriv_eq_iSup {K : ℝ} {f : E → ℝ
   refine le_antisymm ?_ (iSup₂_le fun ξ hξ ↦ hξ v)
   obtain ⟨ξ₀, hξ₀, heq⟩ := hf.exists_mem_clarkeSubdiff_apply_eq v
   exact heq ▸ le_biSup (fun ξ : E →L[ℝ] ℝ ↦ (ξ v : EReal)) hξ₀
+
 /-- Real-valued Clarke–Hahn–Banach `sSup` support formula under `IsLocallyLipschitzWithAt K f x`. -/
 theorem IsLocallyLipschitzWithAt.toReal_clarkeDirDeriv_eq_sSup {K : ℝ} {f : E → ℝ} {x : E}
     (hf : IsLocallyLipschitzWithAt K f x) (v : E) :
@@ -521,6 +575,7 @@ theorem IsLocallyLipschitzWithAt.toReal_clarkeDirDeriv_eq_sSup {K : ℝ} {f : E 
     EReal.coe_le_coe_iff.1 ((hξ v).trans_eq (hf.coe_toReal_clarkeDirDeriv v).symm)⟩
   obtain ⟨ξ₀, hξ₀, heq⟩ := hf.exists_mem_clarkeSubdiff_apply_eq v
   exact ⟨ξ₀, hξ₀, by rw [← heq, EReal.toReal_coe]⟩
+
 /-- Clarke Fermat rule at a local minimizer: `IsLocalMin f x → 0 ∈ clarkeSubdiff f x`. -/
 theorem zero_mem_clarkeSubdiff_of_isLocalMin {f : E → ℝ} {x : E} (hmin : IsLocalMin f x) :
     (0 : E →L[ℝ] ℝ) ∈ clarkeSubdiff f x := fun v ↦
@@ -529,28 +584,34 @@ theorem zero_mem_clarkeSubdiff_of_isLocalMin {f : E → ℝ} {x : E} (hmin : IsL
       self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht ht_pos
     exact EReal.coe_le_coe_iff.2 (div_nonneg (sub_nonneg.2 ht) ht_pos.le)).trans
     (limsup_slice_le_clarkeDirDeriv f x v)
+
 /-- Symmetric negation rule: `clarkeSubdiff (-f) x = -clarkeSubdiff f x`. -/
 theorem clarkeSubdiff_neg (f : E → ℝ) (x : E) : clarkeSubdiff (-f) x = -clarkeSubdiff f x := by
   ext ξ; rw [Set.mem_neg, mem_clarkeSubdiff_iff, mem_clarkeSubdiff_iff]
   refine ⟨fun h v ↦ ?_, fun h v ↦ ?_⟩
   · have hv := h (-v); rwa [clarkeDirDeriv_neg_left, neg_neg, ξ.map_neg] at hv
   · rw [clarkeDirDeriv_neg_left]; simpa [neg_apply, ξ.map_neg] using h (-v)
+
 /-- Clarke Fermat rule at a local maximizer: `IsLocalMax f x → 0 ∈ clarkeSubdiff f x`. -/
 theorem zero_mem_clarkeSubdiff_of_isLocalMax {f : E → ℝ} {x : E} (hmax : IsLocalMax f x) :
     (0 : E →L[ℝ] ℝ) ∈ clarkeSubdiff f x := by
   have h0 : (0 : E →L[ℝ] ℝ) ∈ clarkeSubdiff (-f) x := zero_mem_clarkeSubdiff_of_isLocalMin hmax.neg
   rwa [clarkeSubdiff_neg, Set.mem_neg, neg_zero] at h0
+
 /-- Clarke Fermat rule at any local extremum: `IsLocalExtr f x → 0 ∈ clarkeSubdiff f x`. -/
 theorem zero_mem_clarkeSubdiff_of_isLocalExtr {f : E → ℝ} {x : E} (hextr : IsLocalExtr f x) :
     (0 : E →L[ℝ] ℝ) ∈ clarkeSubdiff f x :=
   hextr.elim zero_mem_clarkeSubdiff_of_isLocalMin zero_mem_clarkeSubdiff_of_isLocalMax
+
 private lemma eq_zero_of_forall_apply_nonpos {η : E →L[ℝ] ℝ} (h : ∀ v : E, η v ≤ 0) : η = 0 := by
   ext v; change η v = 0; have hneg := h (-v); rw [η.map_neg] at hneg; linarith [h v]
+
 /-- The Clarke generalized gradient of the zero function is `{0}`. -/
 @[simp] theorem clarkeSubdiff_zero (x : E) : clarkeSubdiff (0 : E → ℝ) x = {0} := by
   ext ξ
   simp only [mem_clarkeSubdiff_iff, clarkeDirDeriv_zero_left, EReal.coe_nonpos, mem_singleton_iff]
   exact ⟨eq_zero_of_forall_apply_nonpos, fun h v ↦ by simp [h]⟩
+
 private lemma clarkeSubdiff_smul_of_pos (f : E → ℝ) (x : E) {c : ℝ} (hc : 0 < c) :
     clarkeSubdiff (c • f) x = c • clarkeSubdiff f x := by
   ext ξ
@@ -567,6 +628,7 @@ private lemma clarkeSubdiff_smul_of_pos (f : E → ℝ) (x : E) {c : ℝ} (hc : 
         (inv_mul_cancel_left₀ hc.ne' r),
       fun h ↦ (mul_inv_cancel_left₀ hc.ne' (ξ v)).symm.trans_le
         (mul_le_mul_of_nonneg_left h hc.le)⟩
+
 /-- Exact scalar rule for Clarke generalized gradients: if `f` is locally Lipschitz at `x`, then
 `∂_C (c • f)(x) = c • ∂_C f(x)` for every `c : ℝ`. -/
 theorem clarkeSubdiff_smul {f : E → ℝ} {x : E} (hf : IsLocallyLipschitzAt f x) (c : ℝ) :
@@ -580,6 +642,7 @@ theorem clarkeSubdiff_smul {f : E → ℝ} {x : E} (hf : IsLocallyLipschitzAt f 
       show (-c)⁻¹ • (-ξ) = c⁻¹ • ξ by rw [smul_neg, inv_neg, neg_smul, neg_neg]]
   · rw [zero_smul, clarkeSubdiff_zero, Set.zero_smul_set hf.nonempty_clarkeSubdiff]; rfl
   · exact clarkeSubdiff_smul_of_pos f x hc
+
 /-- If `f` has strict Fréchet derivative `f'` at `x`, then `f°(x; v) = f' v` for all `v : E`. -/
 theorem _root_.HasStrictFDerivAt.clarkeDirDeriv_eq {f : E → ℝ} {f' : E →L[ℝ] ℝ} {x : E}
     (hf : HasStrictFDerivAt f f' x) (v : E) : clarkeDirDeriv f x v = (f' v : EReal) := by
@@ -608,6 +671,7 @@ theorem _root_.HasStrictFDerivAt.clarkeDirDeriv_eq {f : E → ℝ} {f' : E →L[
         (by dsimp [ε]; rw [div_mul_eq_mul_div, mul_div_mul_right _ _ (by positivity)]
             exact half_lt_self hδ))
   exact ((continuous_coe_real_ereal.tendsto (f' v)).comp hlim_real).limsup_eq
+
 /-- If `f` has strict Fréchet derivative `f'` at `x`, then `clarkeSubdiff f x = {f'}`. -/
 theorem _root_.HasStrictFDerivAt.clarkeSubdiff_eq_singleton {f : E → ℝ} {f' : E →L[ℝ] ℝ} {x : E}
     (hf : HasStrictFDerivAt f f' x) : clarkeSubdiff f x = {f'} := by
@@ -615,6 +679,7 @@ theorem _root_.HasStrictFDerivAt.clarkeSubdiff_eq_singleton {f : E → ℝ} {f' 
   simp only [mem_clarkeSubdiff_iff, hf.clarkeDirDeriv_eq, EReal.coe_le_coe_iff, mem_singleton_iff]
   exact ⟨fun h ↦ sub_eq_zero.1 (eq_zero_of_forall_apply_nonpos fun v ↦ sub_nonpos.2 (h v)),
     fun h v ↦ by simp [h]⟩
+
 /-- Every regular (Fréchet) subgradient of `(f · : EReal)` at `x` belongs to `clarkeSubdiff f x`. -/
 theorem frechetSubdiff_coe_subset_clarkeSubdiff (f : E → ℝ) (x : E) :
     frechetSubdiff (fun z ↦ (f z : EReal)) x ⊆ clarkeSubdiff f x := by
@@ -653,11 +718,13 @@ private lemma locallyLipschitz_of_convexOn_of_continuousAt {f : E → ℝ} {x : 
     refine ((hf.continuousOn_tfae isOpen_univ Set.univ_nonempty).out 3 1).mp ?_
     exact ⟨x, mem_univ x, hcont⟩
   exact locallyLipschitzOn_univ.1 hlipOn
+
 /-- A convex function `f : E → ℝ` continuous at `x : E` is locally Lipschitz at `x`. -/
 theorem isLocallyLipschitzAt_of_convexOn_of_continuousAt {f : E → ℝ} {x : E}
     (hf : ConvexOn ℝ Set.univ f) (hcont : ContinuousAt f x) : IsLocallyLipschitzAt f x :=
   locallyLipschitz_iff_forall_isLocallyLipschitzAt.1
     (locallyLipschitz_of_convexOn_of_continuousAt hf hcont) x
+
 /-- Convex subdifferential agreement: if `f : E → ℝ` is convex on `E` and continuous at `x`, then
 `clarkeSubdiff f x = TauCeti.subdifferential (evalPairing E) (fun z ↦ f z) x`. -/
 theorem clarkeSubdiff_eq_subdifferential_of_convexOn {f : E → ℝ} {x : E}
@@ -686,6 +753,7 @@ theorem clarkeSubdiff_eq_subdifferential_of_convexOn {f : E → ℝ} {x : E}
     rw [← hcomb, smul_eq_mul, smul_eq_mul] at hcvx
     linarith [mul_lt_mul_of_pos_left hy ht₀]
   exact EReal.coe_le_coe_iff.1 ((hξ (z - x)).trans hdir)
+
 private lemma exists_clarkeSubdiff_of_isLocalMin_line {f : E → ℝ} {x y : E} (hxy : x ≠ y)
     {t₀ : ℝ} (hmin : IsLocalMin (fun t : ℝ ↦ f (x + t • (y - x)) - t * (f y - f x)) t₀)
     (hf : IsLocallyLipschitzAt f (x + t₀ • (y - x))) :
@@ -715,6 +783,7 @@ private lemma exists_clarkeSubdiff_of_isLocalMin_line {f : E → ℝ} {x y : E} 
   obtain ⟨ξ, hξ, hext⟩ := exists_clarkeSubdiff_of_linearPMap hK f₀ hf₀
   exact ⟨ξ, hξ, ((hext ⟨y - x, Submodule.mem_span_singleton_self _⟩).trans
     (LinearPMap.mkSpanSingleton_apply ℝ ℝ hne (f y - f x))).symm⟩
+
 /-- **Lebourg's nonsmooth mean value theorem**: if `x ≠ y` in a real normed space `E` and
 `f : E → ℝ` is locally Lipschitz at every point of `segment ℝ x y`, then there exist
 `z ∈ openSegment ℝ x y` and `ξ ∈ clarkeSubdiff f z` such that `f y - f x = ξ (y - x)`. -/
@@ -775,6 +844,7 @@ theorem isLocallyLipschitzWithAt_norm {E : Type*} [SeminormedAddCommGroup E] (x 
     IsLocallyLipschitzWithAt 1 (fun z : E ↦ ‖z‖) x :=
   ⟨zero_le_one, Set.univ, univ_mem, fun y _ z _ ↦ by
     simpa [one_mul] using abs_norm_sub_norm_le y z⟩
+
 /-- At `0`, the Clarke directional derivative of `x ↦ ‖x‖` in direction `v` is `‖v‖`. -/
 theorem clarkeDirDeriv_norm_zero {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (v : E) : clarkeDirDeriv (fun x : E ↦ ‖x‖) 0 v = (‖v‖ : EReal) := by
@@ -785,6 +855,7 @@ theorem clarkeDirDeriv_norm_zero {E : Type*} [SeminormedAddCommGroup E] [NormedS
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht
   rw [zero_add, norm_zero, sub_zero, norm_smul, Real.norm_of_nonneg ht.le,
     mul_div_cancel_left₀ ‖v‖ ht.ne']
+
 /-- At `0`, `clarkeSubdiff (fun x : E ↦ ‖x‖) 0 = {ξ : E →L[ℝ] ℝ | ‖ξ‖ ≤ 1}`. -/
 theorem clarkeSubdiff_norm_zero {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] :
     clarkeSubdiff (fun x : E ↦ ‖x‖) 0 = {ξ : E →L[ℝ] ℝ | ‖ξ‖ ≤ 1} := by
@@ -794,10 +865,12 @@ theorem clarkeSubdiff_norm_zero {E : Type*} [SeminormedAddCommGroup E] [NormedSp
   rw [clarkeDirDeriv_norm_zero, EReal.coe_le_coe_iff]
   exact ((Real.le_norm_self _).trans (ξ.le_opNorm v)).trans
     ((mul_le_mul_of_nonneg_right hξ (norm_nonneg v)).trans_eq (one_mul ‖v‖))
+
 /-- Metric closed-ball form of `clarkeSubdiff_norm_zero`. -/
 theorem clarkeSubdiff_norm_zero_eq_closedBall {E : Type*} [SeminormedAddCommGroup E]
     [NormedSpace ℝ E] : clarkeSubdiff (fun x : E ↦ ‖x‖) 0 = Metric.closedBall 0 1 := by
   ext ξ; simp [clarkeSubdiff_norm_zero, Metric.mem_closedBall, dist_zero_right]
+
 /-- On any nontrivial real normed space `E`, `clarkeSubdiff (fun x : E ↦ ‖x‖) 0` is nontrivial. -/
 theorem nontrivial_clarkeSubdiff_norm_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [Nontrivial E] : (clarkeSubdiff (fun x : E ↦ ‖x‖) 0).Nontrivial := by
@@ -810,6 +883,7 @@ theorem nontrivial_clarkeSubdiff_norm_zero {E : Type*} [NormedAddCommGroup E] [N
   · have hpos : 0 < ‖x₀‖ := norm_pos_iff.2 hx₀
     have hneg : ξ x₀ = -ξ x₀ := by simpa [neg_apply] using DFunLike.congr_fun heq x₀
     linarith
+
 /-- For the concave cusp `t ↦ -|t|` on `ℝ` at `0`, the Fréchet subdifferential is empty. -/
 theorem frechetSubdiff_neg_abs_zero :
     frechetSubdiff (fun t : ℝ ↦ ((-|t| : ℝ) : EReal)) 0 = ∅ := by
@@ -830,15 +904,18 @@ theorem frechetSubdiff_neg_abs_zero :
   rw [abs_zero, neg_zero, zero_add, hξ_neg, sub_zero, Real.norm_eq_abs, abs_neg,
     abs_of_pos hh_pos] at h2
   nlinarith
+
 /-- For the concave cusp `t ↦ -|t|` on `ℝ` at `0`, the global subdifferential is empty. -/
 theorem subdifferential_neg_abs_zero :
     TauCeti.subdifferential (evalPairing ℝ) (fun t : ℝ ↦ ((-|t| : ℝ) : EReal)) 0 = ∅ :=
   subset_empty_iff.1 (frechetSubdiff_neg_abs_zero ▸ subdifferential_subset_frechetSubdiff)
+
 /-- For `t ↦ -|t|` on `ℝ` at `0`, the Clarke directional derivative in direction `v` is `|v|`. -/
 theorem clarkeDirDeriv_neg_abs_zero (v : ℝ) :
     clarkeDirDeriv (fun t : ℝ ↦ -|t|) 0 v = ((|v| : ℝ) : EReal) := by
   change clarkeDirDeriv (-(fun t : ℝ ↦ ‖t‖)) 0 v = _
   rw [clarkeDirDeriv_neg_left, clarkeDirDeriv_norm_zero (-v), norm_neg, Real.norm_eq_abs]
+
 /-- For `t ↦ -|t|` on `ℝ` at `0`, `clarkeSubdiff (fun t ↦ -|t|) 0` equals
 `{ξ : ℝ →L[ℝ] ℝ | ξ 1 ∈ Set.Icc (-1) 1}`. -/
 theorem clarkeSubdiff_neg_abs_zero :
@@ -853,6 +930,7 @@ theorem clarkeSubdiff_neg_abs_zero :
     rcases le_or_gt 0 v with hv | hv
     · rw [abs_of_nonneg hv]; nlinarith
     · rw [abs_of_neg hv]; nlinarith
+
 /-- On any nontrivial real normed space `E`, `x ↦ √‖x‖` is not locally Lipschitz at `0`. -/
 theorem not_isLocallyLipschitzAt_sqrt_norm_zero {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Nontrivial E] :
@@ -886,12 +964,14 @@ theorem not_isLocallyLipschitzAt_sqrt_norm_zero {E : Type*} [NormedAddCommGroup 
   have h2 : (K + 1) ^ 2 * ‖y‖ ≤ 1 / 2 :=
     (mul_le_mul_of_nonneg_left hsmall (sq_nonneg _)).trans_eq (by dsimp [M]; field_simp)
   nlinarith
+
 /-- On any nontrivial real normed space `E`, `x ↦ √‖x‖` is not locally `K`-Lipschitz at `0` for
 any constant `K : ℝ`. -/
 theorem not_isLocallyLipschitzWithAt_sqrt_norm_zero {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Nontrivial E] (K : ℝ) :
     ¬ IsLocallyLipschitzWithAt K (fun x : E ↦ Real.sqrt ‖x‖) 0 :=
   fun hK ↦ not_isLocallyLipschitzAt_sqrt_norm_zero ⟨K, hK⟩
+
 /-- Nontrivial positive witness for `IsLocallyLipschitzWithAt` on any nontrivial real normed
 space. -/
 theorem exists_nontrivial_isLocallyLipschitzWithAt (E : Type*) [NormedAddCommGroup E]
@@ -901,6 +981,7 @@ theorem exists_nontrivial_isLocallyLipschitzWithAt (E : Type*) [NormedAddCommGro
   obtain ⟨y, hy⟩ := exists_ne (0 : E)
   exact ⟨1, fun z ↦ ‖z‖, 0, y, zero_lt_one, by simpa using (norm_ne_zero_iff.2 hy).symm,
     isLocallyLipschitzWithAt_norm 0, nontrivial_clarkeSubdiff_norm_zero⟩
+
 /-- Nontrivial negative witness for `IsLocallyLipschitzWithAt` on any nontrivial real normed
 space: there exist a continuous function `f : E → ℝ` and `x : E` failing
 `IsLocallyLipschitzWithAt K f x` for every `K : ℝ`. -/
@@ -909,6 +990,7 @@ theorem exists_nontrivial_not_isLocallyLipschitzWithAt (E : Type*) [NormedAddCom
     ∃ (f : E → ℝ) (x : E), Continuous f ∧ ∀ K : ℝ, ¬ IsLocallyLipschitzWithAt K f x :=
   ⟨fun z ↦ Real.sqrt ‖z‖, 0, Real.continuous_sqrt.comp continuous_norm,
     not_isLocallyLipschitzWithAt_sqrt_norm_zero⟩
+
 /-- Nontrivial positive witness for `IsLocallyLipschitzAt` on any nontrivial real normed space. -/
 theorem exists_nontrivial_isLocallyLipschitzAt (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Nontrivial E] :
@@ -917,6 +999,7 @@ theorem exists_nontrivial_isLocallyLipschitzAt (E : Type*) [NormedAddCommGroup E
   obtain ⟨y, hy⟩ := exists_ne (0 : E)
   exact ⟨fun z ↦ ‖z‖, 0, y, by simpa using (norm_ne_zero_iff.2 hy).symm,
     ⟨1, isLocallyLipschitzWithAt_norm 0⟩, nontrivial_clarkeSubdiff_norm_zero⟩
+
 /-- Nontrivial negative witness for `IsLocallyLipschitzAt` on any nontrivial real normed space. -/
 theorem exists_nontrivial_not_isLocallyLipschitzAt (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] [Nontrivial E] :

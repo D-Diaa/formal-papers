@@ -132,9 +132,11 @@ theorem _root_.Matrix.IsHermitian.l2_opNorm_eq_max_eigenvalues₀ {𝕜 : Type*}
 /-- Airy-rescaled Euclidean operator norm `N ^ (2 / 3) * (‖A‖ - 2)` of an `N × N` complex matrix. -/
 def wignerRescaledOpNorm {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   (N : ℝ) ^ ((2 : ℝ) / 3) * (‖A‖ - 2)
+
 /-- Definitional expansion of `ProbabilityTheory.wignerRescaledOpNorm`. -/
 theorem wignerRescaledOpNorm_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
     wignerRescaledOpNorm A = (N : ℝ) ^ ((2 : ℝ) / 3) * (‖A‖ - 2) := (rfl)
+
 /-- For a nonempty `N × N` Hermitian matrix `A`, `wignerRescaledOpNorm A` is the maximum of the
 Airy-rescaled lower and upper extreme eigenvalues. -/
 theorem wignerRescaledOpNorm_eq_max_eigenvalues₀ {N : ℕ} (hN : 0 < N)
@@ -435,12 +437,14 @@ theorem liminf_wignerOpNorm_rescaled_ge_goe (s : ℝ) :
     (fun N hN ↦ ((isAsymptoticWignerMatrix_def _ _ _ _ _).mp (hW N hN)).2.2.2.2.1)
     (tracy_widom_goe_edge_universality P H hε hM hW hsym hmem hmom s)
     (tracy_widom_goe_lower_edge_universality P H hε hM hW hsym hmem hmom s)
+
 /-- **GOE (`β = 1`) operator-norm Airy upper limit** under uniform `(4 + ε)`-moment bounds. -/
 theorem limsup_wignerOpNorm_rescaled_le_goe (s : ℝ) :
     limsup (fun n : ℕ ↦ (P (n + 1)).real {ω | wignerRescaledOpNorm (H (n + 1) ω) ≤ s}) atTop ≤
       tracyWidomGOECdf s :=
   limsup_wignerOpNorm_le_of_tendsto (fun N hN ↦ (hW N hN).isHermitian)
     (tracy_widom_goe_edge_universality P H hε hM hW hsym hmem hmom s)
+
 /-- **GOE (`β = 1`) Airy-scale operator-norm tightness (`IsTightMeasureSet`)**. -/
 @[megatheorem_corollary]
 theorem isTightMeasureSet_wignerOpNorm_rescaled_goe :
@@ -451,6 +455,7 @@ theorem isTightMeasureSet_wignerOpNorm_rescaled_goe :
     (tracy_widom_goe_edge_universality P H hε hM hW hsym hmem hmom)
     (tracy_widom_goe_lower_edge_universality P H hε hM hW hsym hmem hmom)
     tendsto_tracyWidomGOECdf_atTop tendsto_tracyWidomGOECdf_atBot
+
 /-- **GOE (`β = 1`) uniform Airy-scale operator-norm tightness**. -/
 @[megatheorem_corollary]
 theorem uniformTight_wignerOpNorm_rescaled_goe :
@@ -459,6 +464,7 @@ theorem uniformTight_wignerOpNorm_rescaled_goe :
   uniformTight_of_isTightMeasureSet_wignerOpNorm
     (fun N hN ↦ ((isAsymptoticWignerMatrix_def _ _ _ _ _).mp (hW N hN)).2.2.2.2.1)
     (isTightMeasureSet_wignerOpNorm_rescaled_goe P H hε hM hW hsym hmem hmom)
+
 /-- **GOE (`β = 1`) operator-norm convergence in probability (`‖H_N‖ → 2`)**. -/
 @[megatheorem_corollary]
 theorem tendsto_measureReal_wignerOpNorm_sub_two_goe :
@@ -484,12 +490,14 @@ theorem liminf_wignerOpNorm_rescaled_ge_gue (s : ℝ) :
     (fun N hN ↦ ((isAsymptoticWignerMatrix_def _ _ _ _ _).mp (hW N hN)).2.2.2.2.1)
     (tracy_widom_gue_edge_universality P H hε hM hW hsym hmem hmom s)
     (tracy_widom_gue_lower_edge_universality P H hε hM hW hsym hmem hmom s)
+
 /-- **GUE (`β = 2`) operator-norm Airy upper limit** under uniform `(4 + ε)`-moment bounds. -/
 theorem limsup_wignerOpNorm_rescaled_le_gue (s : ℝ) :
     limsup (fun n : ℕ ↦ (P (n + 1)).real {ω | wignerRescaledOpNorm (H (n + 1) ω) ≤ s}) atTop ≤
       tracyWidomGUECdf s :=
   limsup_wignerOpNorm_le_of_tendsto (fun N hN ↦ (hW N hN).isHermitian)
     (tracy_widom_gue_edge_universality P H hε hM hW hsym hmem hmom s)
+
 /-- **GUE (`β = 2`) Airy-scale operator-norm tightness (`IsTightMeasureSet`)**. -/
 @[megatheorem_corollary]
 theorem isTightMeasureSet_wignerOpNorm_rescaled_gue :
@@ -500,6 +508,7 @@ theorem isTightMeasureSet_wignerOpNorm_rescaled_gue :
     (tracy_widom_gue_edge_universality P H hε hM hW hsym hmem hmom)
     (tracy_widom_gue_lower_edge_universality P H hε hM hW hsym hmem hmom)
     tendsto_tracyWidomGUECdf_atTop tendsto_tracyWidomGUECdf_atBot
+
 /-- **GUE (`β = 2`) uniform Airy-scale operator-norm tightness**. -/
 @[megatheorem_corollary]
 theorem uniformTight_wignerOpNorm_rescaled_gue :
@@ -508,6 +517,7 @@ theorem uniformTight_wignerOpNorm_rescaled_gue :
   uniformTight_of_isTightMeasureSet_wignerOpNorm
     (fun N hN ↦ ((isAsymptoticWignerMatrix_def _ _ _ _ _).mp (hW N hN)).2.2.2.2.1)
     (isTightMeasureSet_wignerOpNorm_rescaled_gue P H hε hM hW hsym hmem hmom)
+
 /-- **GUE (`β = 2`) operator-norm convergence in probability (`‖H_N‖ → 2`)**. -/
 @[megatheorem_corollary]
 theorem tendsto_measureReal_wignerOpNorm_sub_two_gue :
@@ -591,21 +601,25 @@ predicate -/
 (0-indexed: `r = 0` is `λ_max`), totalized to `0` when `N ≤ r`. -/
 def topEigenvalue {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian) (r : ℕ) : ℝ :=
   if hr : r < N then hA.eigenvalues₀ ⟨r, by simpa using hr⟩ else 0
+
 /-- Definitional expansion of `ProbabilityTheory.topEigenvalue`. -/
 theorem topEigenvalue_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian) (r : ℕ) :
     topEigenvalue A hA r = if hr : r < N then hA.eigenvalues₀ ⟨r, by simpa using hr⟩ else 0 := (rfl)
+
 /-- For `r < N`, `topEigenvalue A hA r` equals `hA.eigenvalues₀ ⟨r, _⟩`. -/
 @[simp, grind =]
 theorem topEigenvalue_of_lt {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     {r : ℕ} (hr : r < N) :
     topEigenvalue A hA r = hA.eigenvalues₀ ⟨r, by simpa using hr⟩ :=
   dite_eq_left hr
+
 /-- For `N ≤ r`, `topEigenvalue A hA r = 0`. -/
 @[simp, grind =]
 theorem topEigenvalue_of_ge {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (hA : A.IsHermitian)
     {r : ℕ} (hr : N ≤ r) :
     topEigenvalue A hA r = 0 :=
   dite_eq_right (not_lt.mpr hr)
+
 /-- For `0 < N`, `topEigenvalue A hA 0` is the largest eigenvalue `hA.eigenvalues₀ ⟨0, _⟩`. -/
 theorem topEigenvalue_zero {N : ℕ} (hN : 0 < N) (A : Matrix (Fin N) (Fin N) ℂ)
     (hA : A.IsHermitian) :
@@ -622,18 +636,22 @@ def jointEdgeGapProb {k : ℕ} (s : Fin k → ℝ) (n : ℕ) : ℝ :=
   (P (n + 1)).real {ω | ∀ r : Fin k,
     ((n + 1 : ℝ) ^ ((2 : ℝ) / 3)) *
       (topEigenvalue (H (n + 1) ω) (hH (n + 1) (Nat.succ_pos n) ω) r.val - 2) ≤ s r}
+
 /-- Definitional expansion of `ProbabilityTheory.jointEdgeGapProb`. -/
 theorem jointEdgeGapProb_def {k : ℕ} (s : Fin k → ℝ) (n : ℕ) :
     jointEdgeGapProb P H hH s n =
       (P (n + 1)).real {ω | ∀ r : Fin k,
         ((n + 1 : ℝ) ^ ((2 : ℝ) / 3)) *
           (topEigenvalue (H (n + 1) ω) (hH (n + 1) (Nat.succ_pos n) ω) r.val - 2) ≤ s r} := (rfl)
+
 /-- `jointEdgeGapProb` is always nonnegative. -/
 theorem jointEdgeGapProb_nonneg {k : ℕ} (s : Fin k → ℝ) (n : ℕ) :
     0 ≤ jointEdgeGapProb P H hH s n := measureReal_nonneg
+
 /-- On probability spaces, `jointEdgeGapProb` is bounded above by `1`. -/
 theorem jointEdgeGapProb_le_one [∀ N, IsProbabilityMeasure (P N)] {k : ℕ} (s : Fin k → ℝ) (n : ℕ) :
     jointEdgeGapProb P H hH s n ≤ 1 := (measureReal_mono (subset_univ _)).trans_eq probReal_univ
+
 /-- For `k = 1`, `jointEdgeGapProb` reduces to the single-eigenvalue Airy upper-edge CDF. -/
 theorem jointEdgeGapProb_fin_one_eq (s : Fin 1 → ℝ) (n : ℕ) :
     jointEdgeGapProb P H hH s n =
@@ -641,6 +659,7 @@ theorem jointEdgeGapProb_fin_one_eq (s : Fin 1 → ℝ) (n : ℕ) :
         ((hH (n + 1) (Nat.succ_pos n) ω).eigenvalues₀ ⟨0, by simp⟩ - 2) ≤ s 0} := by
   rw [jointEdgeGapProb_def]; refine congrArg (P (n + 1)).real (Set.ext fun ω ↦ ?_)
   simp [Fin.forall_fin_one]
+
 /-- Joint `k`-point Airy edge comparison against the canonical Gaussian ensemble of index `β`
 (`β = 1` for GOE, `β = 2` for GUE). -/
 def HasJointEdgeGapComparison (β : ℕ) : Prop :=
@@ -650,6 +669,7 @@ def HasJointEdgeGapComparison (β : ℕ) : Prop :=
         jointEdgeGapProb gaussianMatrixMeasure (gaussianEnsemble β)
           (fun N _ ↦ isHermitian_gaussianEnsemble β N) s n)
       atTop (𝓝 0)
+
 /-- Unfolding characterization of `ProbabilityTheory.HasJointEdgeGapComparison`. -/
 @[simp, grind =]
 theorem hasJointEdgeGapComparison_iff (β : ℕ) :

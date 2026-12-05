@@ -54,22 +54,29 @@ private lemma card_triple [DecidableEq ι] {a b c : ι} (hab : a ≠ b) (hac : a
     ({a, b, c} : Finset ι).card = 3 := by
   rw [Finset.card_insert_of_notMem (by simp [hab, hac]),
     Finset.card_insert_of_notMem (by simp [hbc]), Finset.card_singleton]
+
 private lemma pair_eq_pair_iff [DecidableEq ι] {a b c d : ι} :
     ({a, b} : Finset ι) = {c, d} ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
   simp [Finset.Subset.antisymm_iff, Finset.insert_subset_iff]; tauto
+
 private lemma exists_some_map {τ : Finset (Option ι)} (hn : none ∉ τ) :
     ∃ σ : Finset ι, σ.map Function.Embedding.some = τ :=
   ⟨τ.preimage some (Option.some_injective ι).injOn, by ext y; cases y <;> simp [hn]⟩
+
 private lemma exists_subtype_map {P : ι → Prop} {τ : Finset ι} (hP : ∀ x ∈ τ, P x) :
     ∃ σ : Finset (Subtype P), σ.map (Function.Embedding.subtype P) = τ :=
   ⟨τ.preimage Subtype.val Subtype.val_injective.injOn, by
     ext y; by_cases h : P y <;> [simp [h]; exact ⟨by simp [h], fun hy ↦ (h (hP y hy)).elim⟩]⟩
+
 private lemma ne_map_some_of_none_mem {σ : Finset ι} {τ : Finset (Option ι)}
     (h : none ∈ τ) (hEq : τ = σ.map Function.Embedding.some) : False := by simp [hEq] at h
+
 private lemma map_some_pair [DecidableEq ι] (u v : ι) :
     ({u, v} : Finset ι).map Function.Embedding.some = {some u, some v} := by ext x; simp
+
 private lemma map_some_triple [DecidableEq ι] (a b c : ι) :
     ({a, b, c} : Finset ι).map Function.Embedding.some = {some a, some b, some c} := by ext x; simp
+
 private lemma map_subtype_pair [DecidableEq ι] {P : ι → Prop} (u v : Subtype P) :
     ({u, v} : Finset (Subtype P)).map (Function.Embedding.subtype P) = {u.1, v.1} := by ext x; simp
 
@@ -472,12 +479,14 @@ def patchCone (K : AbstractSimplicialComplex ι) : AbstractSimplicialComplex (Op
     cases x with
     | none => exact Or.inr (Or.inl rfl)
     | some u => exact Or.inl ⟨{u}, K.singleton_mem u, by simp⟩
+
 theorem patchCone_def (K : AbstractSimplicialComplex ι) :
     K.patchCone.faces = {τ : Finset (Option ι) |
       (∃ σ ∈ K.faces, τ = σ.map Function.Embedding.some) ∨ τ = {none} ∨
       (∃ u : ι, (K.IsBoundaryVertex u ∨ ∃ v, K.IsBoundaryEdge u v) ∧
         (τ : Set (Option ι)) = {none, some u}) ∨
       (∃ u v : ι, K.IsBoundaryEdge u v ∧ (τ : Set (Option ι)) = {none, some u, some v})} := by rfl
+
 @[simp, grind =]
 theorem mem_patchCone_iff {τ : Finset (Option ι)} :
     τ ∈ K.patchCone ↔
@@ -548,6 +557,7 @@ theorem oneSkeleton_patchCone_adj_some_some {u v : ι} :
   classical
   rw [oneSkeleton_adj, oneSkeleton_adj, (Option.some_injective ι).ne_iff,
     ← map_some_pair u v, map_some_mem_patchCone_iff]
+
 @[simp, grind =]
 theorem oneSkeleton_patchCone_adj_none_some {u : ι} :
     K.patchCone.oneSkeleton.Adj none (some u) ↔
@@ -615,10 +625,12 @@ def patchConeEquiv
         (Equiv.optionCongr e.symm.toEquiv).toEmbedding = τ := by
       rw [Finset.map_map]; convert Finset.map_refl (s := τ); ext x; cases x <;> simp
     exact hid ▸ patchCone_map_mem_of_equiv e.symm h, patchCone_map_mem_of_equiv e⟩
+
 @[simp]
 theorem patchConeEquiv_apply
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (x : Option ι) : patchConeEquiv e x = Option.map e x := by rfl
+
 @[simp]
 theorem patchConeEquiv_symm_apply
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
@@ -943,11 +955,14 @@ def vertexDelete (R : AbstractSimplicialComplex ι) (p : ι) :
   singleton_mem v := by
     change ({v} : Finset {x : ι // x ≠ p}).map (Function.Embedding.subtype _) ∈ R
     rw [Finset.map_singleton]; exact R.singleton_mem v.1
+
 theorem vertexDelete_def (R : AbstractSimplicialComplex ι) (p : ι) :
     (R.vertexDelete p).faces = {σ | σ.map (Function.Embedding.subtype _) ∈ R} := by rfl
+
 @[simp, grind =]
 theorem mem_vertexDelete_iff {p : ι} {σ : Finset {v : ι // v ≠ p}} :
     σ ∈ R.vertexDelete p ↔ σ.map (Function.Embedding.subtype _) ∈ R := by rfl
+
 @[simp, grind =]
 theorem oneSkeleton_vertexDelete_adj_iff {p : ι} {u v : {x : ι // x ≠ p}} :
     (R.vertexDelete p).oneSkeleton.Adj u v ↔ R.oneSkeleton.Adj u.1 v.1 := by
@@ -972,10 +987,12 @@ def vertexDeleteEquiv
         (σ.map (Function.Embedding.subtype _)).map e.toEquiv.toEmbedding by
       rw [Finset.map_map, Finset.map_map]; congr 1]
     exact e.map_mem_iff _
+
 @[simp]
 theorem vertexDeleteEquiv_apply
     (e : R.toPreAbstractSimplicialComplex.SimplicialEquiv R₂.toPreAbstractSimplicialComplex)
     (p : ι) (v : {x : ι // x ≠ p}) : (vertexDeleteEquiv e p v).1 = e v.1 := by rfl
+
 @[simp]
 theorem vertexDeleteEquiv_symm_apply
     (e : R.toPreAbstractSimplicialComplex.SimplicialEquiv R₂.toPreAbstractSimplicialComplex)
@@ -1000,10 +1017,12 @@ def vertexDeletePatchConeEquiv (K : AbstractSimplicialComplex ι) :
         Function.Embedding.some = σ.map (Function.Embedding.subtype _) by
       rw [Finset.map_map]; congr 1; ext ⟨x, hx⟩
       cases x with | none => exact (hx rfl).elim | some _ => rfl]
+
 @[simp]
 theorem vertexDeletePatchConeEquiv_apply (K : AbstractSimplicialComplex ι)
     (x : {y : Option ι // y ≠ none}) : some (vertexDeletePatchConeEquiv K x) = x.1 := by
   rcases x with ⟨x, hx⟩; cases x with | none => exact (hx rfl).elim | some _ => rfl
+
 @[simp]
 theorem vertexDeletePatchConeEquiv_symm_apply (K : AbstractSimplicialComplex ι) (v : ι) :
     ((vertexDeletePatchConeEquiv K).symm v).1 = some v := by rfl
@@ -1216,9 +1235,11 @@ noncomputable def patchConeVertexDeleteEquiv (hR : R.IsClosedSurfaceTriangulatio
       rw [show τ.map (optionSubtypeNeEquiv p).toEmbedding =
         σ.map (Function.Embedding.subtype _) by rw [← hσeq, Finset.map_map]; congr 1,
         ← hσeq, map_some_mem_patchCone_iff, mem_vertexDelete_iff]
+
 @[simp]
 theorem patchConeVertexDeleteEquiv_apply_none (hR : R.IsClosedSurfaceTriangulation) (p : ι) :
     patchConeVertexDeleteEquiv hR p none = p := by rfl
+
 @[simp]
 theorem patchConeVertexDeleteEquiv_apply_some (hR : R.IsClosedSurfaceTriangulation) (p : ι)
     (v : {x : ι // x ≠ p}) : patchConeVertexDeleteEquiv hR p (some v) = v.1 := by rfl

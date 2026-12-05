@@ -67,16 +67,21 @@ section
 variable {M₀ : Type*} [ExpArith M₀]
 private theorem lt_of_mul_lt_pos_right {a b c : M₀} (h : a * c < b * c) : a < b :=
   not_le.mp fun hge ↦ not_le_of_gt h (mul_le_mul_of_nonneg_right hge zero_le)
+
 private theorem le_of_mul_le_pos_right {a b c : M₀} (hc : 0 < c) (h : a * c ≤ b * c) : a ≤ b :=
   not_lt.mp fun hlt ↦ not_le_of_gt (mul_lt_mul_of_pos_right hlt hc) h
+
 private theorem pos_of_eq_succ {n k : M₀} (h : n = k + 1) : 0 < n :=
   h ▸ lt_of_le_of_lt zero_le (ExpArith.lt_add_one k)
+
 private theorem eq_zero_or_succ (n : M₀) : n = 0 ∨ ∃ k, n = k + 1 :=
   (eq_or_lt_of_le (zero_le : 0 ≤ n)).imp Eq.symm fun h ↦
     let ⟨k, hk⟩ := exists_add_of_le (one_le_of_ne_zero (ne_of_gt h)); ⟨k, by rw [hk, add_comm]⟩
+
 private theorem exp2_add_five (k : M₀) : exp2 (k + 5) = 32 * exp2 k := by
   rw [show (5 : M₀) = 1 + 1 + 1 + 1 + 1 by ring]; simp only [← add_assoc, exp2_succ_eq_two_mul]
   ring
+
 private theorem ite_one_zero_eq_zero_iff (P : Prop) [Decidable P] :
     (if P then (1 : M₀) else 0) = 0 ↔ ¬ P := by by_cases h : P <;> simp [h]
 end
@@ -86,34 +91,41 @@ variable {M : TypeStructure}
 private theorem app_base_b (f : M.carrier (.base ⇒ .base)) (x : M.carrier .base) :
     M.app f x = M.ofNat (M.evalNat1 f (M.toNat x)) := by
   rw [M.evalNat1_def, M.ofNat_toNat, M.ofNat_toNat]
+
 private theorem app_nat1 {op : M.carrier (.base ⇒ .base)} {f : M.natCarrier → M.natCarrier}
     (h : ∀ a, M.app op (M.ofNat a) = M.ofNat (f a)) (x : M.carrier .base) :
     M.app op x = M.ofNat (f (M.toNat x)) := by conv_lhs => rw [← M.ofNat_toNat x, h]
+
 private theorem app_nat2 {op : M.carrier (.base ⇒ .base ⇒ .base)}
     {f : M.natCarrier → M.natCarrier → M.natCarrier}
     (h : ∀ a b, M.app (M.app op (M.ofNat a)) (M.ofNat b) = M.ofNat (f a b))
     (x y : M.carrier .base) : M.app (M.app op x) y = M.ofNat (f (M.toNat x) (M.toNat y)) := by
   conv_lhs => rw [← M.ofNat_toNat x, ← M.ofNat_toNat y, h]
+
 private theorem bool_app_eq_ite (x : M.carrier .base) (P : Prop) [Decidable P]
     (hle : M.toNat x ≤ 1) (h1 : M.toNat x = 1 ↔ P) : x = M.ofNat (if P then 1 else 0) :=
   ofNat_toNat_eq _ _ <| by
     split_ifs with h <;> [exact h1.mpr h; exact eq_zero_of_le_one_of_ne_one hle (mt h1.mp h)]
+
 private theorem app_opLeInd_b (hA : M.HasArithOps) (x y : M.carrier .base)
     [Decidable (M.toNat x ≤ M.toNat y)] :
     M.app (M.app (opLeInd hA) x) y = M.ofNat (if M.toNat x ≤ M.toNat y then 1 else 0) := by
   conv_lhs => rw [← M.ofNat_toNat x, ← M.ofNat_toNat y]
   exact bool_app_eq_ite _ _ (eval_opLeInd_le hA _ _) (eval_opLeInd_eq_one_iff hA _ _)
+
 private theorem app_opNot01_b (hC : M.HasCombinators) (hA : M.HasArithOps) (x : M.carrier .base)
     [Decidable (M.toNat x = 0)] :
     M.app (opNot01 hC hA) x = M.ofNat (if M.toNat x = 0 then 1 else 0) := by
   conv_lhs => rw [← M.ofNat_toNat x]
   exact bool_app_eq_ite _ _ (evalNat1_opNot01_le hC hA _) (evalNat1_opNot01_eq_one_iff hC hA _)
+
 private theorem app_opIte01_b (hC : M.HasCombinators) (hA : M.HasArithOps)
     (c a b : M.carrier .base) [Decidable (M.toNat c = 0)] :
     M.app (M.app (M.app (opIte01 hC hA) c) a) b =
       M.ofNat (if M.toNat c = 0 then M.toNat b else M.toNat a) := by
   conv_lhs => rw [← M.ofNat_toNat c, ← M.ofNat_toNat a, ← M.ofNat_toNat b]
   split_ifs with hc <;> [rw [hc, app_opIte01_zero]; exact app_opIte01_of_ne_zero hC hA hc _ _]
+
 private theorem ind_eq_of_comb (hC : M.HasCombinators) (hA : M.HasArithOps) (hQF : M.ModelsQFIA)
     (f g : M.carrier (.base ⇒ .base)) (hb : M.evalNat1 f 0 = M.evalNat1 g 0)
     (hs : ∀ t, M.evalNat1 f t = M.evalNat1 g t → M.evalNat1 f (t + 1) = M.evalNat1 g (t + 1)) :
@@ -126,6 +138,7 @@ private theorem ind_eq_of_comb (hC : M.HasCombinators) (hA : M.HasArithOps) (hQF
       app_base_b g, M.toNat_ofNat]
   exact hQF.ind_bool hC hA p (fun t ↦ (hp t).symm ▸ eval_opEqInd_le hA _ _) (fun t ↦
     M.evalNat1 f t = M.evalNat1 g t) (fun t ↦ (hp t).symm ▸ eval_opEqInd_eq_one_iff hA _ _) hb hs
+
 private theorem modelsISigma0_of_isRCA0Omega (hRCA : M.IsRCA0Omega) :
     ModelsISigma 0 M.natCarrier M.omegaModel :=
   (modelsRCA0Star_iff.mp (modelsRCA0_iff.mp hRCA.modelsRCA0).1).1
@@ -189,6 +202,7 @@ variable {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
 private noncomputable def opTailIter : M.carrier (.base ⇒ .base ⇒ .base) :=
   (lam hC <| lam hC <| .app (.app (.app (.val (opNatRec0 hA)) v1)
     (.val (M.app (combK hC (.base ⇒ .base) .base) (opMUnpair2 hC hA)))) .here).compile
+
 private theorem tailIter_zero (s : M.natCarrier) :
     M.evalNat1 (M.app (opTailIter hC hA) (M.ofNat s)) 0 = s := by
   simp only [opTailIter, M.evalNat1_def, compile_lam2, eval_app, eval_val, eval_here, eval_v1,
@@ -203,6 +217,7 @@ private theorem tailIter_succ (s r : M.natCarrier) :
       mUnpair2 (M.evalNat1 (M.app (opTailIter hC hA) (M.ofNat s)) r) := by
   simp only [opTailIter, M.evalNat1_def, compile_lam2, eval_app, eval_val, eval_here, eval_v1,
     eval_opNatRec0_succ, app_combK, app_nat1 (app_opMUnpair2 hC hA hQF hI0), M.toNat_ofNat]
+
 private theorem tailIter_mPair_succ (a s r : M.natCarrier) :
     M.evalNat1 (M.app (opTailIter hC hA) (M.ofNat (mPair a s))) (r + 1) =
       M.evalNat1 (M.app (opTailIter hC hA) (M.ofNat s)) r := by
@@ -217,6 +232,7 @@ private theorem tailIter_mPair_succ (a s r : M.natCarrier) :
     (by rw [hl 0, tailIter_succ hC hA hQF hI0, tailIter_zero, tailIter_zero, mUnpair2_mPair hI0])
     (fun t ih ↦ by rw [hl (t + 1), tailIter_succ hC hA hQF hI0, ← hl t, ih,
       tailIter_succ hC hA hQF hI0]) r)
+
 private theorem tailIter_rec_add (S : M.carrier (.base ⇒ .base))
     (hS : ∀ t, ∃ a, M.evalNat1 S (t + 1) = mPair a (M.evalNat1 S t)) (d r : M.natCarrier) :
     M.evalNat1 (M.app (opTailIter hC hA) (M.ofNat (M.evalNat1 S (r + d)))) r =
@@ -247,6 +263,7 @@ private noncomputable def opAllBalls (X : CodedCSMS M) (E : M.carrier ((.base �
         (.app (.app (.val (opTailIter hC hA)) v2) .here))) lvl)) lvl)
   (lam hC <| lam hC <| lam hC <| .app (.val (opNot01 hC hA))
     (.app (.app (.val (opBddAll hC hA)) body) v2)).compile
+
 private theorem toNat_app_opAllBalls_eq_zero_iff (X : CodedCSMS M) (hQF : M.ModelsQFIA)
     {𝒮 : Set (Set M.natCarrier)} (hI0 : ModelsISigma 0 M.natCarrier 𝒮)
     {E : M.carrier ((.base ⇒ .base) ⇒ .base)}
@@ -536,11 +553,13 @@ variable {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
 private noncomputable def opEncode : M.carrier ((.base ⇒ .base) ⇒ (.base ⇒ .base)) :=
   (lam hC <| lam hC <| .app (.app (.val (opEqInd hA)) (.app (.val (opMUnpair2 hC hA)) .here))
     (.app v1 (.app (.val (opMUnpair1 hC hA)) .here))).compile
+
 private noncomputable def opDecIdx (lenSeq : M.carrier (.base ⇒ .base)) :
     M.carrier ((.base ⇒ .base) ⇒ (.base ⇒ .base)) :=
   (lam hC <| lam hC <| .app (.app (.val (opBddMin hC hA)) (lam hC <| .app (.val (opNot01 hC hA))
     (.app v2 (.app (.app (.val (opMPair hC hA)) v1) .here)))) (.app (.val lenSeq)
       (.app (.app (.val (opAdd hA)) .here) (.val (M.ofNat 8))))).compile
+
 private theorem opDecIdx_le (hQF : M.ModelsQFIA) (lenSeq α : M.carrier (.base ⇒ .base))
     (j : M.natCarrier) :
     M.evalNat1 (M.app (opDecIdx hC hA lenSeq) α) j ≤ M.evalNat1 lenSeq (j + 8) := by
@@ -561,9 +580,11 @@ private theorem opEncode_eval (g : M.carrier (.base ⇒ .base)) (i : M.natCarrie
     M.toNat_ofNat]
   exact (congrArg M.toNat (bool_app_eq_ite _ _ (eval_opEqInd_le hA _ _)
     (eval_opEqInd_eq_one_iff hA _ _))).trans (M.toNat_ofNat _)
+
 private theorem isBinSeq_opEncode (g : M.carrier (.base ⇒ .base)) :
     M.IsBinSeq (M.app (opEncode hC hA) g) := fun i ↦ by
   classical rw [opEncode_eval hC hA hQF hI0]; split_ifs <;> simp [zero_le]
+
 private theorem opDecIdx_opEncode (lenSeq g : M.carrier (.base ⇒ .base)) (j : M.natCarrier)
     (hg : M.evalNat1 g j ≤ M.evalNat1 lenSeq (j + 8)) : M.evalNat1 (M.app (opDecIdx hC hA lenSeq)
       (M.app (opEncode hC hA) g)) j = M.evalNat1 g j := by
@@ -606,19 +627,23 @@ private noncomputable def opThetaStateStep :
   (lam hC <| lam hC <| lam hC <| .app (.app (.app (.val (opIte01 hC hA)) (.app (.app (.val
     (opLeInd hA)) dVal) (.val (M.ofNat 40)))) (.app (.app (.val (opMPair hC hA)) j1) candIdx))
     .here).compile
+
 private noncomputable def opThetaState : M.carrier ((.base ⇒ .base) ⇒ (.base ⇒ .base)) :=
   (lam hC <| .app (.app (.val (opNatRec0 hA)) (.app (.app (.val (opMPair hC hA))
     (.val (M.ofNat 0))) (.app (.app (.val (opDecIdx hC hA lenSeq)) .here) (.val (M.ofNat 0)))))
     (.app (.val (opThetaStateStep X hC hA lenSeq ptNet)) .here)).compile
+
 private noncomputable def statePtSeq : M.carrier ((.base ⇒ .base) ⇒ .base ⇒ .base ⇒ .base) :=
   let st : CombTerm M [.base, .base ⇒ .base] .base :=
     .app (.app (.val (opThetaState X hC hA lenSeq ptNet)) v1) .here
   (lam hC <| lam hC <| .app (.app (.val ptNet) (.app (.val (opMUnpair2 hC hA)) st))
     (.app (.app (.val (opAdd hA)) (.app (.val (opMUnpair1 hC hA)) st))
       (.val (M.ofNat 8)))).compile
+
 private noncomputable def opTheta : M.carrier ((.base ⇒ .base) ⇒ (.base ⇒ .base)) :=
   M.app (M.app (combB hC (.base ⇒ .base) (.base ⇒ .base ⇒ .base) (.base ⇒ .base))
     (X.limPointOp hC hA)) (statePtSeq X hC hA lenSeq ptNet)
+
 private theorem opThetaState_zero (hQF : M.ModelsQFIA) (α : M.carrier (.base ⇒ .base)) :
     M.evalNat1 (M.app (opThetaState X hC hA lenSeq ptNet) α) 0 =
       mPair 0 (M.evalNat1 (M.app (opDecIdx hC hA lenSeq) α) 0) := by
@@ -651,6 +676,7 @@ private theorem opThetaState_succ (α : M.carrier (.base ⇒ .base)) (j : M.natC
     M.toNat_ofNat]
   change (if (if X.dNum (statePt ptNet _) _ (j + 8) ≤ 40 then 1 else 0) = 0 then _ else _) = _
   split_ifs <;> simp_all
+
 private theorem statePtSeq_app (α : M.carrier (.base ⇒ .base)) (m : M.natCarrier) :
     M.app (M.app (statePtSeq X hC hA lenSeq ptNet) α) (M.ofNat m) =
       statePt ptNet (M.evalNat1 (M.app (opThetaState X hC hA lenSeq ptNet) α) m) := by
@@ -658,6 +684,7 @@ private theorem statePtSeq_app (α : M.carrier (.base ⇒ .base)) (m : M.natCarr
     app_base_b (M.app (opThetaState X hC hA lenSeq ptNet) α), app_nat2 (app_opAdd hA),
     app_nat1 (app_opMUnpair1 hC hA hQF hI0), app_nat1 (app_opMUnpair2 hC hA hQF hI0),
     M.toNat_ofNat]
+
 private theorem opThetaState_inv (α : M.carrier (.base ⇒ .base)) (j : M.natCarrier) :
     let st := M.evalNat1 (M.app (opThetaState X hC hA lenSeq ptNet) α) j
     mUnpair2 st ≤ M.evalNat1 lenSeq (mUnpair1 st + 8) := by

@@ -106,6 +106,7 @@ instance instNontrivial : Nontrivial (B2Formula α) := ⟨⟨.bot, .top, fun h �
 lemma const_def (b : Bool) : (const b : B2Formula α) = if b then .top else .bot := rfl
 
 @[simp, grind =] lemma const_false : (const false : B2Formula α) = .bot := rfl
+
 @[simp, grind =] lemma const_true : (const true : B2Formula α) = .top := rfl
 
 /-- Unary negation in `B2Formula`. -/
@@ -136,22 +137,32 @@ lemma leafSize_def (φ : B2Formula α) : φ.leafSize = match φ with
     | .gate _ φ₁ φ₂ => φ₁.leafSize + φ₂.leafSize := by cases φ <;> rfl
 
 @[simp, grind =] lemma leafSize_bot : (B2Formula.bot : B2Formula α).leafSize = 1 := rfl
+
 @[simp, grind =] lemma leafSize_top : (B2Formula.top : B2Formula α).leafSize = 1 := rfl
+
 @[simp, grind =] lemma leafSize_var (x : α) : (B2Formula.var x).leafSize = 1 := rfl
+
 @[simp, grind =] lemma leafSize_const (b : Bool) :
     (B2Formula.const b : B2Formula α).leafSize = 1 := by
   cases b <;> rfl
+
 @[simp, grind =] lemma leafSize_unary (u : Bool → Bool) (φ : B2Formula α) :
     (φ.unary u).leafSize = φ.leafSize := rfl
+
 @[simp, grind =] lemma leafSize_gate (op : Bool → Bool → Bool) (φ₁ φ₂ : B2Formula α) :
     (B2Formula.gate op φ₁ φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
+
 @[simp, grind =] lemma leafSize_not (φ : B2Formula α) : φ.not.leafSize = φ.leafSize := rfl
+
 @[simp, grind =] lemma leafSize_and (φ₁ φ₂ : B2Formula α) :
     (φ₁.and φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
+
 @[simp, grind =] lemma leafSize_or (φ₁ φ₂ : B2Formula α) :
     (φ₁.or φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
+
 @[simp, grind =] lemma leafSize_xor (φ₁ φ₂ : B2Formula α) :
     (φ₁.xor φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
+
 @[simp, grind =] lemma leafSize_iff (φ₁ φ₂ : B2Formula α) :
     (φ₁.iff φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
 
@@ -168,10 +179,14 @@ lemma gateSize_def (φ : B2Formula α) : φ.gateSize = match φ with
     | .gate _ φ₁ φ₂ => φ₁.gateSize + φ₂.gateSize + 1 := by cases φ <;> rfl
 
 @[simp, grind =] lemma gateSize_bot : (B2Formula.bot : B2Formula α).gateSize = 0 := rfl
+
 @[simp, grind =] lemma gateSize_top : (B2Formula.top : B2Formula α).gateSize = 0 := rfl
+
 @[simp, grind =] lemma gateSize_var (x : α) : (B2Formula.var x).gateSize = 0 := rfl
+
 @[simp, grind =] lemma gateSize_unary (u : Bool → Bool) (φ : B2Formula α) :
     (φ.unary u).gateSize = φ.gateSize + 1 := rfl
+
 @[simp, grind =] lemma gateSize_gate (op : Bool → Bool → Bool) (φ₁ φ₂ : B2Formula α) :
     (B2Formula.gate op φ₁ φ₂).gateSize = φ₁.gateSize + φ₂.gateSize + 1 := rfl
 
@@ -188,21 +203,31 @@ lemma depth_def (φ : B2Formula α) : φ.depth = match φ with
     | .gate _ φ₁ φ₂ => max φ₁.depth φ₂.depth + 1 := by cases φ <;> rfl
 
 @[simp, grind =] lemma depth_bot : (B2Formula.bot : B2Formula α).depth = 0 := rfl
+
 @[simp, grind =] lemma depth_top : (B2Formula.top : B2Formula α).depth = 0 := rfl
+
 @[simp, grind =] lemma depth_var (x : α) : (B2Formula.var x).depth = 0 := rfl
+
 @[simp, grind =] lemma depth_const (b : Bool) : (B2Formula.const b : B2Formula α).depth = 0 := by
   cases b <;> rfl
+
 @[simp, grind =] lemma depth_unary (u : Bool → Bool) (φ : B2Formula α) :
     (φ.unary u).depth = φ.depth + 1 := rfl
+
 @[simp, grind =] lemma depth_gate (op : Bool → Bool → Bool) (φ₁ φ₂ : B2Formula α) :
     (B2Formula.gate op φ₁ φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
+
 @[simp, grind =] lemma depth_not (φ : B2Formula α) : φ.not.depth = φ.depth + 1 := rfl
+
 @[simp, grind =] lemma depth_and (φ₁ φ₂ : B2Formula α) :
     (φ₁.and φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
+
 @[simp, grind =] lemma depth_or (φ₁ φ₂ : B2Formula α) :
     (φ₁.or φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
+
 @[simp, grind =] lemma depth_xor (φ₁ φ₂ : B2Formula α) :
     (φ₁.xor φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
+
 @[simp, grind =] lemma depth_iff (φ₁ φ₂ : B2Formula α) :
     (φ₁.iff φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
 
@@ -244,12 +269,16 @@ lemma mapInput_def (f : α → β) (φ : B2Formula α) : φ.mapInput f = match �
 
 @[simp, grind =] lemma mapInput_bot (f : α → β) :
     (B2Formula.bot : B2Formula α).mapInput f = .bot := rfl
+
 @[simp, grind =] lemma mapInput_top (f : α → β) :
     (B2Formula.top : B2Formula α).mapInput f = .top := rfl
+
 @[simp, grind =] lemma mapInput_var (f : α → β) (x : α) :
     (B2Formula.var x).mapInput f = .var (f x) := rfl
+
 @[simp, grind =] lemma mapInput_unary (f : α → β) (u : Bool → Bool) (φ : B2Formula α) :
     (φ.unary u).mapInput f = (φ.mapInput f).unary u := rfl
+
 @[simp, grind =] lemma mapInput_gate (f : α → β) (op : Bool → Bool → Bool) (φ₁ φ₂ : B2Formula α) :
     (B2Formula.gate op φ₁ φ₂).mapInput f = .gate op (φ₁.mapInput f) (φ₂.mapInput f) := rfl
 
@@ -285,22 +314,32 @@ lemma eval_def (φ : B2Formula α) (v : α → Bool) : φ.eval v = match φ with
     | .gate op φ₁ φ₂ => op (φ₁.eval v) (φ₂.eval v) := by cases φ <;> rfl
 
 @[simp, grind =] lemma eval_bot (v : α → Bool) : (B2Formula.bot : B2Formula α).eval v = false := rfl
+
 @[simp, grind =] lemma eval_top (v : α → Bool) : (B2Formula.top : B2Formula α).eval v = true := rfl
+
 @[simp, grind =] lemma eval_var (x : α) (v : α → Bool) : (B2Formula.var x).eval v = v x := rfl
+
 @[simp, grind =] lemma eval_const (b : Bool) (v : α → Bool) :
     (B2Formula.const b : B2Formula α).eval v = b := by cases b <;> rfl
+
 @[simp, grind =] lemma eval_unary (u : Bool → Bool) (φ : B2Formula α) (v : α → Bool) :
     (φ.unary u).eval v = u (φ.eval v) := rfl
+
 @[simp, grind =] lemma eval_gate (op : Bool → Bool → Bool) (φ₁ φ₂ : B2Formula α) (v : α → Bool) :
     (B2Formula.gate op φ₁ φ₂).eval v = op (φ₁.eval v) (φ₂.eval v) := rfl
+
 @[simp, grind =] lemma eval_not (φ : B2Formula α) (v : α → Bool) :
     φ.not.eval v = !(φ.eval v) := rfl
+
 @[simp, grind =] lemma eval_and (φ₁ φ₂ : B2Formula α) (v : α → Bool) :
     (φ₁.and φ₂).eval v = (φ₁.eval v && φ₂.eval v) := rfl
+
 @[simp, grind =] lemma eval_or (φ₁ φ₂ : B2Formula α) (v : α → Bool) :
     (φ₁.or φ₂).eval v = (φ₁.eval v || φ₂.eval v) := rfl
+
 @[simp, grind =] lemma eval_xor (φ₁ φ₂ : B2Formula α) (v : α → Bool) :
     (φ₁.xor φ₂).eval v = Bool.xor (φ₁.eval v) (φ₂.eval v) := rfl
+
 @[simp, grind =] lemma eval_iff (φ₁ φ₂ : B2Formula α) (v : α → Bool) :
     (φ₁.iff φ₂).eval v = (φ₁.eval v == φ₂.eval v) := rfl
 
@@ -538,10 +577,13 @@ lemma depth_b2GateToU2_le (op : Bool → Bool → Bool) (ψ₁ ψ₂ : BooleanCi
 
 @[simp, grind =] lemma B2Formula.toU2Direct_bot :
     (B2Formula.bot : B2Formula α).toU2Direct = .bot := rfl
+
 @[simp, grind =] lemma B2Formula.toU2Direct_top :
     (B2Formula.top : B2Formula α).toU2Direct = .top := rfl
+
 @[simp, grind =] lemma B2Formula.toU2Direct_var (x : α) :
     (B2Formula.var x).toU2Direct = .var x := rfl
+
 @[simp, grind =] lemma B2Formula.toU2Direct_unary (u : Bool → Bool) (φ : B2Formula α) :
     (φ.unary u).toU2Direct = u2Unary u φ.toU2Direct := rfl
 

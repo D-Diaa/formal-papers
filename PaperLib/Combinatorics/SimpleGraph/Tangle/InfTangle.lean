@@ -98,23 +98,32 @@ lemma FiniteOrderSep.rev_def (s : G.FiniteOrderSep) :
     s.rev = ⟨(s.1.2, s.1.1), s.2.1.symm, Set.inter_comm s.1.1 s.1.2 ▸ s.2.2⟩ := rfl
 
 @[simp, grind =] lemma FiniteOrderSep.rev_fst (s : G.FiniteOrderSep) : s.rev.1.1 = s.1.2 := rfl
+
 @[simp, grind =] lemma FiniteOrderSep.rev_snd (s : G.FiniteOrderSep) : s.rev.1.2 = s.1.1 := rfl
+
 @[simp, grind =] lemma FiniteOrderSep.rev_rev (s : G.FiniteOrderSep) : s.rev.rev = s :=
   FiniteOrderSep.ext rfl rfl
+
 @[simp, grind =] lemma FiniteOrderSep.rev_smallSide (s : G.FiniteOrderSep) :
     s.rev.smallSide = s.bigSide := rfl
+
 @[simp, grind =] lemma FiniteOrderSep.rev_bigSide (s : G.FiniteOrderSep) :
     s.rev.bigSide = s.smallSide := rfl
 
 lemma FiniteOrderSep.rev_sepSet (s : G.FiniteOrderSep) : s.rev.sepSet = s.sepSet :=
   Set.inter_comm s.1.2 s.1.1
+
 lemma FiniteOrderSep.rev_sepFinset (s : G.FiniteOrderSep) : s.rev.sepFinset = s.sepFinset := by
   ext v; simp [and_comm]
+
 lemma FiniteOrderSep.rev_injective : Function.Injective (FiniteOrderSep.rev (G := G)) :=
   Function.LeftInverse.injective FiniteOrderSep.rev_rev
+
 @[simp] lemma FiniteOrderSep.rev_inj {s₁ s₂ : G.FiniteOrderSep} : s₁.rev = s₂.rev ↔ s₁ = s₂ :=
   FiniteOrderSep.rev_injective.eq_iff
+
 lemma FiniteOrderSep.union_eq_univ (s : G.FiniteOrderSep) : s.1.1 ∪ s.1.2 = Set.univ := s.2.1.1
+
 lemma FiniteOrderSep.mem_or_mem (s : G.FiniteOrderSep) (v : V) : v ∈ s.1.1 ∨ v ∈ s.1.2 :=
   (Set.mem_union _ _ _).mp (s.union_eq_univ.symm ▸ Set.mem_univ v)
 
@@ -132,8 +141,10 @@ instance FiniteOrderSep.instPartialOrder : PartialOrder G.FiniteOrderSep where
 
 lemma FiniteOrderSep.rev_le_rev_iff {s₁ s₂ : G.FiniteOrderSep} : s₁.rev ≤ s₂.rev ↔ s₂ ≤ s₁ := by
   simp [and_comm]
+
 lemma FiniteOrderSep.rev_lt_rev_iff {s₁ s₂ : G.FiniteOrderSep} : s₁.rev < s₂.rev ↔ s₂ < s₁ := by
   simp only [lt_iff_le_not_ge, rev_le_rev_iff]
+
 lemma FiniteOrderSep.le_rev_comm {s₁ s₂ : G.FiniteOrderSep} : s₁ ≤ s₂.rev ↔ s₂ ≤ s₁.rev := by
   simp [and_comm]
 
@@ -152,8 +163,10 @@ variable {G}
 
 lemma IsSepOrientation.mem_or_rev_mem {O : Set G.FiniteOrderSep} (hO : G.IsSepOrientation O)
     (s : G.FiniteOrderSep) : s ∈ O ∨ s.rev ∈ O := (hO s).1
+
 lemma IsSepOrientation.rev_notMem {O : Set G.FiniteOrderSep} (hO : G.IsSepOrientation O)
     {s : G.FiniteOrderSep} (hs : s ∈ O) : s.rev ∉ O := fun hrev ↦ (hO s).2 ⟨hs, hrev⟩
+
 lemma IsSepOrientation.rev_mem_iff {O : Set G.FiniteOrderSep} (hO : G.IsSepOrientation O)
     (s : G.FiniteOrderSep) : s.rev ∈ O ↔ s ∉ O :=
   ⟨fun hrev hs ↦ (hO s).2 ⟨hs, hrev⟩, fun hnot ↦ (hO s).1.resolve_left hnot⟩

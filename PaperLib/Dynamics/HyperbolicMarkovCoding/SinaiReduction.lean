@@ -65,11 +65,13 @@ variable {ι : Type*}
   | zero => simp
   | succ m ih => rw [Function.iterate_succ_apply, ih, twoSidedMarkovShift_symm_coe_apply]
                  exact congrArg ω.1 (by omega)
+
 lemma twoSidedMarkovShift_zpow_natCast [TopologicalSpace ι] (T : ι → ι → Prop) (n : ℕ)
     (ω : TwoSidedMarkovSpace T) :
     (twoSidedMarkovShift T ^ (n : ℤ)) ω = (⇑(twoSidedMarkovShift T))^[n] ω :=
   Subtype.ext (funext fun _ ↦ by
     rw [twoSidedMarkovShift_zpow_coe_apply, twoSidedMarkovShift_iterate_coe_apply])
+
 lemma twoSidedMarkovShift_zpow_neg_natCast [TopologicalSpace ι] (T : ι → ι → Prop) (n : ℕ)
     (ω : TwoSidedMarkovSpace T) :
     (twoSidedMarkovShift T ^ (-(n : ℤ))) ω = (⇑(twoSidedMarkovShift T).symm)^[n] ω :=
@@ -86,11 +88,13 @@ theorem measurePreserving_twoSidedMarkovShift_symm
     MeasurePreserving ⇑(twoSidedMarkovShift T).symm μHat μHat :=
   hμ.symm ⟨(twoSidedMarkovShift T).toEquiv, measurable_twoSidedMarkovShift T,
     measurable_twoSidedMarkovShift_symm T⟩
+
 /-- Iterates of `(twoSidedMarkovShift T).symm` preserve any shift-invariant measure. -/
 theorem measurePreserving_twoSidedMarkovShift_symm_iterate
     (hμ : MeasurePreserving ⇑(twoSidedMarkovShift T) μHat μHat) (n : ℕ) :
     MeasurePreserving ((⇑(twoSidedMarkovShift T).symm)^[n]) μHat μHat :=
   (measurePreserving_twoSidedMarkovShift_symm hμ).iterate n
+
 /-- Every integer power `twoSidedMarkovShift T ^ k` preserves any shift-invariant measure. -/
 theorem measurePreserving_twoSidedMarkovShift_zpow
     (hμ : MeasurePreserving ⇑(twoSidedMarkovShift T) μHat μHat) (k : ℤ) :
@@ -104,6 +108,7 @@ theorem measurePreserving_twoSidedMarkovShift_zpow
       (⇑(twoSidedMarkovShift T).symm)^[n + 1] from
         funext fun ω ↦ twoSidedMarkovShift_zpow_neg_natCast T (n + 1) ω) ▸
       measurePreserving_twoSidedMarkovShift_symm_iterate hμ (n + 1)
+
 /-- Pushing a two-sided shift-invariant measure forward along `twoSidedToOneSided T` yields a
 `oneSidedMarkovShift T`-invariant measure. -/
 theorem measurePreserving_map_twoSidedToOneSided
@@ -122,13 +127,16 @@ end MeasurePreserving
 /-- Symmetric cylinder cell of radius `N` around coordinate `0` in `TwoSidedMarkovSpace T`. -/
 def twoSidedSymmCylinder (T : ι → ι → Prop) (N : ℕ) (w : Fin (2 * N + 1) → ι) :
     Set (TwoSidedMarkovSpace T) := {ω | ∀ j : Fin (2 * N + 1), ω.1 (-(N : ℤ) + (j.1 : ℤ)) = w j}
+
 lemma twoSidedSymmCylinder_def (T : ι → ι → Prop) (N : ℕ) (w : Fin (2 * N + 1) → ι) :
     twoSidedSymmCylinder T N w =
       {ω | ∀ j : Fin (2 * N + 1), ω.1 (-(N : ℤ) + (j.1 : ℤ)) = w j} := rfl
+
 @[simp, grind =] lemma mem_twoSidedSymmCylinder_iff {T : ι → ι → Prop} {N : ℕ}
     {w : Fin (2 * N + 1) → ι} {ω : TwoSidedMarkovSpace T} :
     ω ∈ twoSidedSymmCylinder T N w ↔
       ∀ j : Fin (2 * N + 1), ω.1 (-(N : ℤ) + (j.1 : ℤ)) = w j := Iff.rfl
+
 /-- Every symmetric cylinder `twoSidedSymmCylinder T N w` is measurable. -/
 theorem measurableSet_twoSidedSymmCylinder [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (T : ι → ι → Prop) (N : ℕ) (w : Fin (2 * N + 1) → ι) :
@@ -136,6 +144,7 @@ theorem measurableSet_twoSidedSymmCylinder [MeasurableSpace ι] [MeasurableSingl
   rw [show twoSidedSymmCylinder T N w = ⋂ j : Fin (2 * N + 1),
       (fun ω : TwoSidedMarkovSpace T ↦ ω.1 (-(N : ℤ) + (j.1 : ℤ))) ⁻¹' {w j} by ext ω; simp]
   exact .iInter fun j ↦ (measurableSet_singleton _).preimage (measurable_val_apply_twoSided T _)
+
 private lemma twoSidedSymmCylinder_subset_of_le {T : ι → ι → Prop} {N₁ N₂ : ℕ} (hle : N₁ ≤ N₂)
     {w₁ : Fin (2 * N₁ + 1) → ι} {w₂ : Fin (2 * N₂ + 1) → ι} {ω₀ : TwoSidedMarkovSpace T}
     (h₁ : ω₀ ∈ twoSidedSymmCylinder T N₁ w₁) (h₂ : ω₀ ∈ twoSidedSymmCylinder T N₂ w₂) :
@@ -144,6 +153,7 @@ private lemma twoSidedSymmCylinder_subset_of_le {T : ι → ι → Prop} {N₁ N
   have hj' : -(N₂ : ℤ) + (j'.1 : ℤ) = -(N₁ : ℤ) + (j.1 : ℤ) := by dsimp [j']; omega
   have hωj := hω j'; have hω₀j := h₂ j'; rw [hj'] at hωj hω₀j
   exact hωj.trans (hω₀j.symm.trans (h₁ j))
+
 /-- The collection of symmetric cylinders `twoSidedSymmCylinder T N w` forms a $\pi$-system. -/
 theorem isPiSystem_twoSidedSymmCylinder (T : ι → ι → Prop) :
     IsPiSystem {C : Set (TwoSidedMarkovSpace T) |
@@ -152,6 +162,7 @@ theorem isPiSystem_twoSidedSymmCylinder (T : ι → ι → Prop) :
   rcases le_total N₁ N₂ with hle | hle
   · exact ⟨N₂, w₂, Set.inter_eq_right.mpr (twoSidedSymmCylinder_subset_of_le hle h₁ h₂)⟩
   · exact ⟨N₁, w₁, Set.inter_eq_left.mpr (twoSidedSymmCylinder_subset_of_le hle h₂ h₁)⟩
+
 /-- Over a finite measurable-singleton alphabet, symmetric cylinders generate the subspace
 product $\sigma$-algebra on `TwoSidedMarkovSpace T`. -/
 theorem generateFrom_twoSidedSymmCylinder [Finite ι] [MeasurableSpace ι]
@@ -175,6 +186,7 @@ theorem generateFrom_twoSidedSymmCylinder [Finite ι] [MeasurableSpace ι]
   have : Countable (Fin (2 * N + 1) → ι) := Finite.to_countable
   exact .iUnion fun _ ↦ .iUnion fun _ ↦ .iUnion fun _ ↦ .iUnion fun _ ↦
     MeasurableSpace.measurableSet_generateFrom ⟨N, _, rfl⟩
+
 /-- **Natural-Extension Injectivity**: two finite `twoSidedMarkovShift T`-invariant measures on
 `TwoSidedMarkovSpace T` with the same pushforward along `twoSidedToOneSided T` coincide. -/
 theorem eq_of_map_twoSidedToOneSided_eq [Finite ι] [TopologicalSpace ι] [MeasurableSpace ι]
@@ -524,6 +536,7 @@ theorem exists_predecessor_of_isIrreducible
   cases p with
   | nil => simp at hp
   | @cons b _ _ e => exact ⟨b, (Matrix.transitionMatrix_pos_iff ℝ).mp e.down⟩
+
 /-- For a primitive `T` over a finite alphabet, every symbol `a` admits `b` with `T b a`. -/
 theorem exists_predecessor_of_isPrimitive [Fintype ι] [DecidableEq ι]
     (hprim : (Matrix.transitionMatrix ℝ T).IsPrimitive) (a : ι) : ∃ b : ι, T b a :=
@@ -533,11 +546,14 @@ section PredecessorSection
 variable (hirr : (Matrix.transitionMatrix ℝ T).IsIrreducible)
 /-- Canonical admissible predecessor map `a ↦ b` satisfying `T b a` for an irreducible `T`. -/
 noncomputable def sinaiPred (a : ι) : ι := (exists_predecessor_of_isIrreducible hirr a).choose
+
 lemma sinaiPred_def (a : ι) :
     sinaiPred hirr a = (exists_predecessor_of_isIrreducible hirr a).choose := rfl
+
 /-- Admissibility `T (sinaiPred hirr a) a` of the Sinai predecessor choice. -/
 theorem sinaiPred_spec (a : ι) : T (sinaiPred hirr a) a :=
   (exists_predecessor_of_isIrreducible hirr a).choose_spec
+
 /-- Sinai's left-extension section `OneSidedMarkovSpace T → TwoSidedMarkovSpace T`. -/
 noncomputable def sinaiExtendLeft (x : OneSidedMarkovSpace T) : TwoSidedMarkovSpace T :=
   ⟨fun k ↦ match k with
@@ -550,20 +566,26 @@ noncomputable def sinaiExtendLeft (x : OneSidedMarkovSpace T) : TwoSidedMarkovSp
       | succ j =>
         change T ((sinaiPred hirr)^[j + 1 + 1] (x.1 0)) ((sinaiPred hirr)^[j + 1] (x.1 0))
         rw [Function.iterate_succ_apply']; exact sinaiPred_spec hirr _⟩
+
 lemma sinaiExtendLeft_def (x : OneSidedMarkovSpace T) :
     sinaiExtendLeft hirr x =
       ⟨fun k ↦ match k with
         | Int.ofNat m => x.1 m
         | Int.negSucc m => (sinaiPred hirr)^[m + 1] (x.1 0), (sinaiExtendLeft hirr x).2⟩ := rfl
+
 @[simp, grind =] lemma sinaiExtendLeft_val_zero (x : OneSidedMarkovSpace T) :
     (sinaiExtendLeft hirr x).1 0 = x.1 0 := rfl
+
 @[simp, grind =] lemma sinaiExtendLeft_val_natCast (x : OneSidedMarkovSpace T) (m : ℕ) :
     (sinaiExtendLeft hirr x).1 (m : ℤ) = x.1 m := rfl
+
 @[simp, grind =] lemma sinaiExtendLeft_val_negSucc (x : OneSidedMarkovSpace T) (m : ℕ) :
     (sinaiExtendLeft hirr x).1 (Int.negSucc m) = (sinaiPred hirr)^[m + 1] (x.1 0) := rfl
+
 /-- `sinaiExtendLeft hirr` is a right inverse to `twoSidedToOneSided T`. -/
 @[simp] theorem twoSidedToOneSided_sinaiExtendLeft (x : OneSidedMarkovSpace T) :
     twoSidedToOneSided T (sinaiExtendLeft hirr x) = x := Subtype.ext (funext fun _ ↦ rfl)
+
 /-- If `x` and `y` agree on coordinates `< n` with `1 ≤ n`, then `sinaiExtendLeft hirr x` and
 `sinaiExtendLeft hirr y` agree on all integer coordinates `k < n`. -/
 theorem sinaiExtendLeft_twoSidedToOneSided_agrees {n : ℕ} (hn : 1 ≤ n)
@@ -572,6 +594,7 @@ theorem sinaiExtendLeft_twoSidedToOneSided_agrees {n : ℕ} (hn : 1 ≤ n)
   cases k with
   | ofNat m => exact hxy m (Int.ofNat_lt.mp hk)
   | negSucc m => simp [hxy 0 (by omega)]
+
 /-- Over a finite measurable-singleton alphabet, `sinaiExtendLeft hirr` is measurable. -/
 theorem measurable_sinaiExtendLeft [Finite ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] :
     Measurable (sinaiExtendLeft hirr) := by
@@ -581,6 +604,7 @@ theorem measurable_sinaiExtendLeft [Finite ι] [MeasurableSpace ι] [MeasurableS
   | ofNat m => exact measurable_val_apply_oneSided T m
   | negSucc m =>
     exact (measurable_of_finite ((sinaiPred hirr)^[m + 1])).comp (measurable_val_apply_oneSided T 0)
+
 /-- Over a discrete alphabet, `sinaiExtendLeft hirr` is continuous. -/
 theorem continuous_sinaiExtendLeft [TopologicalSpace ι] [DiscreteTopology ι] :
     Continuous (sinaiExtendLeft hirr) := by
@@ -590,24 +614,31 @@ theorem continuous_sinaiExtendLeft [TopologicalSpace ι] [DiscreteTopology ι] :
   | negSucc m =>
     exact (continuous_of_discreteTopology (f := (sinaiPred hirr)^[m + 1])).comp
       ((continuous_apply 0).comp continuous_subtype_val)
+
 /-- Sinai's idempotent projection `ω ↦ sinaiExtendLeft hirr (twoSidedToOneSided T ω)`. -/
 noncomputable def sinaiProject (ω : TwoSidedMarkovSpace T) : TwoSidedMarkovSpace T :=
   sinaiExtendLeft hirr (twoSidedToOneSided T ω)
+
 lemma sinaiProject_def (ω : TwoSidedMarkovSpace T) :
     sinaiProject hirr ω = sinaiExtendLeft hirr (twoSidedToOneSided T ω) := rfl
+
 @[simp, grind =] lemma twoSidedToOneSided_sinaiProject (ω : TwoSidedMarkovSpace T) :
     twoSidedToOneSided T (sinaiProject hirr ω) = twoSidedToOneSided T ω :=
   twoSidedToOneSided_sinaiExtendLeft hirr _
+
 @[simp] lemma sinaiProject_sinaiExtendLeft (x : OneSidedMarkovSpace T) :
     sinaiProject hirr (sinaiExtendLeft hirr x) = sinaiExtendLeft hirr x := by
   rw [sinaiProject_def, twoSidedToOneSided_sinaiExtendLeft]
+
 @[simp] lemma sinaiProject_idem (ω : TwoSidedMarkovSpace T) :
     sinaiProject hirr (sinaiProject hirr ω) = sinaiProject hirr ω :=
   sinaiProject_sinaiExtendLeft hirr _
+
 /-- Over a finite measurable-singleton alphabet, `sinaiProject hirr` is measurable. -/
 theorem measurable_sinaiProject [Finite ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] :
     Measurable (sinaiProject hirr) :=
   (measurable_sinaiExtendLeft hirr).comp (measurable_twoSidedToOneSided T)
+
 /-- Over a discrete alphabet, `sinaiProject hirr` is continuous. -/
 theorem continuous_sinaiProject [TopologicalSpace ι] [DiscreteTopology ι] :
     Continuous (sinaiProject hirr) :=
@@ -626,31 +657,40 @@ noncomputable def sinaiCoboundary (ψHat : TwoSidedMarkovSpace T → ℝ)
     (ω : TwoSidedMarkovSpace T) : ℝ :=
   ∑' n : ℕ, (ψHat ((twoSidedMarkovShift T ^ (n : ℤ)) ω) -
     ψHat ((twoSidedMarkovShift T ^ (n : ℤ)) (sinaiProject hirr ω)))
+
 lemma sinaiCoboundary_def (ψHat : TwoSidedMarkovSpace T → ℝ) (ω : TwoSidedMarkovSpace T) :
     sinaiCoboundary hirr ψHat ω = ∑' n : ℕ, (ψHat ((twoSidedMarkovShift T ^ (n : ℤ)) ω) -
       ψHat ((twoSidedMarkovShift T ^ (n : ℤ)) (sinaiProject hirr ω))) := rfl
+
 @[simp] lemma sinaiCoboundary_sinaiExtendLeft (ψHat : TwoSidedMarkovSpace T → ℝ)
     (x : OneSidedMarkovSpace T) : sinaiCoboundary hirr ψHat (sinaiExtendLeft hirr x) = 0 := by
   simp [sinaiCoboundary_def]
+
 @[simp] lemma sinaiCoboundary_zero (ω : TwoSidedMarkovSpace T) :
     sinaiCoboundary hirr 0 ω = 0 := by simp [sinaiCoboundary_def]
+
 /-- Sinai's cohomologous one-sided potential on `OneSidedMarkovSpace T`. -/
 noncomputable def sinaiOneSided (ψHat : TwoSidedMarkovSpace T → ℝ)
     (x : OneSidedMarkovSpace T) : ℝ :=
   ψHat (sinaiExtendLeft hirr x) +
     sinaiCoboundary hirr ψHat (twoSidedMarkovShift T (sinaiExtendLeft hirr x))
+
 lemma sinaiOneSided_def (ψHat : TwoSidedMarkovSpace T → ℝ) (x : OneSidedMarkovSpace T) :
     sinaiOneSided hirr ψHat x = ψHat (sinaiExtendLeft hirr x) +
       sinaiCoboundary hirr ψHat (twoSidedMarkovShift T (sinaiExtendLeft hirr x)) := rfl
+
 @[simp] lemma sinaiOneSided_zero (x : OneSidedMarkovSpace T) :
     sinaiOneSided hirr 0 x = 0 := by simp [sinaiOneSided_def]
 end SinaiDefs
 /-- Explicit operator-norm amplification constant `3 + 6 / ((1 - ρ) * ρ)` for Sinai's reduction. -/
 noncomputable def sinaiHolderConst (ρ : ℝ) : ℝ := 3 + 6 / ((1 - ρ) * ρ)
+
 lemma sinaiHolderConst_def (ρ : ℝ) : sinaiHolderConst ρ = 3 + 6 / ((1 - ρ) * ρ) := rfl
+
 /-- Strict positivity of `sinaiHolderConst ρ` for `ρ ∈ (0, 1)`. -/
 theorem sinaiHolderConst_pos {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) : 0 < sinaiHolderConst ρ := by
   rw [sinaiHolderConst_def]; have : 0 < 1 - ρ := sub_pos.mpr hρ1; positivity
+
 private lemma abs_tsum_le_of_geom {ρ C : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {u : ℕ → ℝ}
     (hu : ∀ n : ℕ, |u n| ≤ C * ρ ^ n) : |∑' n : ℕ, u n| ≤ C / (1 - ρ) := by
   have hgeom := (summable_geometric_of_lt_one hρ0 hρ1).mul_left C
@@ -659,6 +699,7 @@ private lemma abs_tsum_le_of_geom {ρ C : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
   exact ((Real.norm_eq_abs _).symm.trans_le ((norm_tsum_le_tsum_norm hnorm).trans
     (Summable.tsum_le_tsum (fun n ↦ (Real.norm_eq_abs _).trans_le (hu n)) hnorm hgeom))).trans_eq
     (by rw [tsum_mul_left, tsum_geometric_of_lt_one hρ0 hρ1, div_eq_mul_inv])
+
 private lemma twoSidedMarkovShift_zpow_succ_apply (η : TwoSidedMarkovSpace T) (n : ℕ) :
     (twoSidedMarkovShift T ^ ((n + 1 : ℕ) : ℤ)) η =
       (twoSidedMarkovShift T ^ (n : ℤ)) (twoSidedMarkovShift T η) :=
@@ -678,6 +719,7 @@ private lemma abs_sinaiCoboundary_term_le (hψ : IsTwoSidedHolder ρ ψHat)
   rw [twoSidedMarkovShift_zpow_coe_apply, twoSidedMarkovShift_zpow_coe_apply]
   obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (by linarith [(abs_le.mp hk).1] : 0 ≤ k + (n : ℤ))
   rw [hm, sinaiProject_def, sinaiExtendLeft_val_natCast, twoSidedToOneSided_val_apply]
+
 /-- Geometric summability of the series defining `sinaiCoboundary hirr ψHat ω`. -/
 theorem summable_sinaiCoboundary (hρ1 : ρ < 1) (hψ : IsTwoSidedHolder ρ ψHat)
     (ω : TwoSidedMarkovSpace T) :
@@ -685,11 +727,13 @@ theorem summable_sinaiCoboundary (hρ1 : ρ < 1) (hψ : IsTwoSidedHolder ρ ψHa
       ψHat ((twoSidedMarkovShift T ^ (n : ℤ)) (sinaiProject hirr ω)) :=
   Summable.of_norm_bounded ((summable_geometric_of_lt_one hψ.1.le hρ1).mul_left _) fun n ↦
     (Real.norm_eq_abs _).trans_le (abs_sinaiCoboundary_term_le hirr hψ ω n)
+
 /-- Uniform supremum bound `|sinaiCoboundary hirr ψHat ω| ≤ |ψHat|_ρ / (1 - ρ)`. -/
 theorem abs_sinaiCoboundary_le (hρ1 : ρ < 1) (hψ : IsTwoSidedHolder ρ ψHat)
     (ω : TwoSidedMarkovSpace T) :
     |sinaiCoboundary hirr ψHat ω| ≤ twoSidedHolderSeminorm ρ ψHat / (1 - ρ) :=
   abs_tsum_le_of_geom hψ.1.le hρ1 (abs_sinaiCoboundary_term_le hirr hψ ω)
+
 /-- Over a finite measurable-singleton alphabet, `sinaiCoboundary hirr ψHat` is measurable. -/
 theorem measurable_sinaiCoboundary [Finite ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
     (hρ1 : ρ < 1) (hψ : IsTwoSidedHolder ρ ψHat) : Measurable (sinaiCoboundary hirr ψHat) := by
@@ -699,6 +743,7 @@ theorem measurable_sinaiCoboundary [Finite ι] [MeasurableSpace ι] [MeasurableS
     exact (measurable_twoSidedMarkovShift T).iterate n
   exact Measurable.tsum fun n ↦ ((hψ.measurable hρ1).comp (hshift n)).sub
     ((hψ.measurable hρ1).comp ((hshift n).comp (measurable_sinaiProject hirr)))
+
 /-- **Sinai's Pointwise Cohomology Identity**: for `ρ < 1` and `IsTwoSidedHolder ρ ψHat`,
 `ψHat ω = sinaiOneSided hirr ψHat (twoSidedToOneSided T ω) + u ω - u (σ_T ω)`. -/
 theorem sinaiCoboundary_cohomology_eq (hρ1 : ρ < 1) (hψ : IsTwoSidedHolder ρ ψHat)
@@ -729,6 +774,7 @@ private lemma abs_sinaiOneSided_le (hρ1 : ρ < 1) (hψ : IsTwoSidedHolder ρ ψ
       twoSidedSupNorm ψHat + twoSidedHolderSeminorm ρ ψHat / (1 - ρ) :=
   sinaiOneSided_def hirr ψHat x ▸ (abs_add_le _ _).trans
     (add_le_add (abs_apply_le_twoSidedSupNorm hψ _) (abs_sinaiCoboundary_le hirr hρ1 hψ _))
+
 private lemma abs_sub_sinaiExtendLeft_shift_le (hψ : IsTwoSidedHolder ρ ψHat) {M r : ℕ}
     {u v : OneSidedMarkovSpace T} (hM : 1 ≤ M) (hrM : r ≤ M - 1)
     (huv : OneSidedAgreesUpTo M u v) :
@@ -739,6 +785,7 @@ private lemma abs_sub_sinaiExtendLeft_shift_le (hψ : IsTwoSidedHolder ρ ψHat)
   rw [twoSidedMarkovShift_zpow_coe_apply, twoSidedMarkovShift_zpow_coe_apply]
   have := (abs_le.mp hk).2
   exact sinaiExtendLeft_twoSidedToOneSided_agrees hirr hM huv (by omega)
+
 private lemma sum_range_pow_sub_le {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) {N m : ℕ} (hm : 2 * m ≤ N) :
     ∑ j ∈ Finset.range m, ρ ^ (N - 1 - j) ≤ ρ ^ m / (1 - ρ) :=
   calc ∑ j ∈ Finset.range m, ρ ^ (N - 1 - j)

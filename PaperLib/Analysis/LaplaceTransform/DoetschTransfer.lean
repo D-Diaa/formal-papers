@@ -297,7 +297,9 @@ theorem one_add_cos_not_tendsto_despite_halfPlane_pole :
 /-! ### Auxiliary lemmas for Doetsch's singularity-transfer theorem -/
 
 private abbrev ray (u θ : ℝ) : ℂ := (u : ℂ) + (θ : ℂ) * Complex.I
+
 private abbrev hankelK (β : ℝ) (v : ℂ) : ℂ := Complex.exp (Complex.exp v + (1 - (β : ℂ)) * v)
+
 private abbrev singH (F : ℂ → ℂ) (β : ℝ) (c₀ s : ℂ) : ℂ := s ^ (β : ℂ) * (F s - c₀)
 
 private lemma integral_Ioi_shift (c : ℝ) (g : ℝ → ℂ) :

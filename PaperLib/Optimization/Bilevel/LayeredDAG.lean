@@ -50,23 +50,32 @@ abbrev Arc {V : Type*} (Hom : V → V → Type*) := Σ u v : V, Hom u v
 
 /-- Convert a function on bundled arcs `Arc Hom → K` into a `TauCeti.Assignment Hom K`. -/
 def toAssignment (w : Arc Hom → K) : TauCeti.Assignment Hom K := fun _ _ e ↦ w ⟨_, _, e⟩
+
 theorem toAssignment_def (w : Arc Hom → K) :
     toAssignment w = fun ⦃u v⦄ e ↦ w ⟨u, v, e⟩ := rfl
+
 @[simp, grind =] theorem toAssignment_apply (w : Arc Hom → K) {u v : V} (e : Hom u v) :
     toAssignment w e = w ⟨u, v, e⟩ := rfl
 
 /-- Convert a `TauCeti.Assignment Hom K` into a function on bundled arcs `Arc Hom → K`. -/
 def ofAssignment (w : TauCeti.Assignment Hom K) : Arc Hom → K := fun a ↦ w a.2.2
+
 theorem ofAssignment_def (w : TauCeti.Assignment Hom K) : ofAssignment w = fun a ↦ w a.2.2 := rfl
+
 @[simp, grind =] theorem ofAssignment_apply (w : TauCeti.Assignment Hom K) (a : Arc Hom) :
     ofAssignment w a = w a.2.2 := rfl
+
 @[simp, grind =] theorem ofAssignment_toAssignment (w : Arc Hom → K) :
     ofAssignment (toAssignment w) = w := rfl
+
 @[simp, grind =] theorem toAssignment_ofAssignment (w : TauCeti.Assignment Hom K) :
     toAssignment (ofAssignment w) = w := rfl
+
 @[simp] theorem toAssignment_zero [Zero K] : toAssignment (0 : Arc Hom → K) = 0 := rfl
+
 @[simp] theorem toAssignment_add [Add K] (w₁ w₂ : Arc Hom → K) :
     toAssignment (w₁ + w₂) = toAssignment w₁ + toAssignment w₂ := rfl
+
 @[simp] theorem toAssignment_smul {R : Type*} [SMul R K] (c : R) (w : Arc Hom → K) :
     toAssignment (c • w) = c • toAssignment w := rfl
 end Assignments
@@ -79,9 +88,11 @@ variable {V : Type*} {Hom : V → V → Type*}
 /-- The `0`–`1` indicator vector on `Arc Hom` of the arrows traversed by a directed walk `p`. -/
 def walkIndicator [DecidableEq V] [∀ u v, DecidableEq (Hom u v)] {u v : V}
     (p : TauCeti.ArrowWalk Hom u v) : Arc Hom → ℝ := fun a ↦ if a ∈ p.arrows then 1 else 0
+
 theorem walkIndicator_def [DecidableEq V] [∀ u v, DecidableEq (Hom u v)] {u v : V}
     (p : TauCeti.ArrowWalk Hom u v) :
     walkIndicator p = fun a ↦ if a ∈ p.arrows then 1 else 0 := rfl
+
 @[simp, grind =] theorem walkIndicator_apply [DecidableEq V] [∀ u v, DecidableEq (Hom u v)]
     {u v : V} (p : TauCeti.ArrowWalk Hom u v) (a : Arc Hom) :
     walkIndicator p a = if a ∈ p.arrows then 1 else 0 := rfl
@@ -103,17 +114,22 @@ theorem toAssignment_walkIndicator_eq_walkAssignment [DecidableEq V]
 /-- The additive length of a directed walk `p` with respect to arc lengths `ℓ : Arc Hom → ℝ`. -/
 def walkLength (ℓ : Arc Hom → ℝ) {u v : V} (p : TauCeti.ArrowWalk Hom u v) : ℝ :=
   (p.arrows.map ℓ).sum
+
 theorem walkLength_def (ℓ : Arc Hom → ℝ) {u v : V} (p : TauCeti.ArrowWalk Hom u v) :
     walkLength ℓ p = (p.arrows.map ℓ).sum := rfl
+
 @[simp, grind =] theorem walkLength_nil (ℓ : Arc Hom → ℝ) (u : V) :
     walkLength ℓ (TauCeti.ArrowWalk.nil u : TauCeti.ArrowWalk Hom u u) = 0 := by
   simp [walkLength_def]
+
 @[simp, grind =] theorem walkLength_cons (ℓ : Arc Hom → ℝ) {u v w : V}
     (p : TauCeti.ArrowWalk Hom u v) (e : Hom v w) :
     walkLength ℓ (p.cons e) = walkLength ℓ p + ℓ ⟨v, w, e⟩ := by simp [walkLength_def]
+
 @[simp, grind =] theorem walkLength_append (ℓ : Arc Hom → ℝ) {u v w : V}
     (p : TauCeti.ArrowWalk Hom u v) (q : TauCeti.ArrowWalk Hom v w) :
     walkLength ℓ (p.comp q) = walkLength ℓ p + walkLength ℓ q := by simp [walkLength_def]
+
 @[simp] theorem walkLength_zero {u v : V} (p : TauCeti.ArrowWalk Hom u v) :
     walkLength (0 : Arc Hom → ℝ) p = 0 := by
   induction p with
@@ -235,9 +251,11 @@ variable {V : Type*} {Hom : V → V → Type*} [Fintype V] [DecidableEq V] [∀ 
 def IsUnitFlow (G : LayeredDAG Hom) (w : Arc Hom → ℝ) : Prop :=
   (∀ a, 0 ≤ w a) ∧ ∀ u : V, TauCeti.excessAt (toAssignment w) u =
     (if u = G.sink then 1 else 0) - (if u = G.root then 1 else 0)
+
 theorem isUnitFlow_def (G : LayeredDAG Hom) (w : Arc Hom → ℝ) :
     G.IsUnitFlow w ↔ (∀ a, 0 ≤ w a) ∧ ∀ u : V, TauCeti.excessAt (toAssignment w) u =
       (if u = G.sink then 1 else 0) - (if u = G.root then 1 else 0) := Iff.rfl
+
 @[simp, grind =] theorem isUnitFlow_iff (G : LayeredDAG Hom) (w : Arc Hom → ℝ) :
     G.IsUnitFlow w ↔ (∀ a, 0 ≤ w a) ∧ ∀ u : V, TauCeti.excessAt (toAssignment w) u =
       (if u = G.sink then 1 else 0) - (if u = G.root then 1 else 0) := Iff.rfl
@@ -335,18 +353,21 @@ variable {V : Type*} {Hom : V → V → Type*}
 /-- Longest path length from `G.root` to `u` under `ℓ` ($\sigma^\downarrow_u$, `0` if empty). -/
 noncomputable def downPotential (G : LayeredDAG Hom) (ℓ : Arc Hom → ℝ) (u : V) : ℝ :=
   sSup {r | ∃ p : TauCeti.ArrowWalk Hom G.root u, walkLength ℓ p = r}
+
 theorem downPotential_def (G : LayeredDAG Hom) (ℓ : Arc Hom → ℝ) (u : V) :
     G.downPotential ℓ u = sSup {r | ∃ p : TauCeti.ArrowWalk Hom G.root u, walkLength ℓ p = r} := rfl
 
 /-- Longest path length from `u` to `G.sink` under `ℓ` ($\sigma^\uparrow_u$, `0` if empty). -/
 noncomputable def upPotential (G : LayeredDAG Hom) (ℓ : Arc Hom → ℝ) (u : V) : ℝ :=
   sSup {r | ∃ p : TauCeti.ArrowWalk Hom u G.sink, walkLength ℓ p = r}
+
 theorem upPotential_def (G : LayeredDAG Hom) (ℓ : Arc Hom → ℝ) (u : V) :
     G.upPotential ℓ u = sSup {r | ∃ p : TauCeti.ArrowWalk Hom u G.sink, walkLength ℓ p = r} := rfl
 
 /-- Maximum length of a `G.root`–`G.sink` path traversing arc `a` under `ℓ` ($\mu_a$). -/
 noncomputable def arcMaxPathLength (G : LayeredDAG Hom) (ℓ : Arc Hom → ℝ) (a : Arc Hom) : ℝ :=
   sSup {r | ∃ p : TauCeti.ArrowWalk Hom G.root G.sink, a ∈ p.arrows ∧ walkLength ℓ p = r}
+
 theorem arcMaxPathLength_def (G : LayeredDAG Hom) (ℓ : Arc Hom → ℝ) (a : Arc Hom) :
     G.arcMaxPathLength ℓ a =
       sSup {r | ∃ p : TauCeti.ArrowWalk Hom G.root G.sink, a ∈ p.arrows ∧ walkLength ℓ p = r} := rfl
@@ -539,20 +560,25 @@ export LayeredDAG (root_ne_sink layer_le_of_arrowWalk layer_lt_of_arrowWalk_pos
 section Witness
 private abbrev DiamondHom (u v : Fin 4) : Type :=
   Fin (if (u = 0 ∧ (v = 1 ∨ v = 2)) ∨ ((u = 1 ∨ u = 2) ∧ v = 3) then 1 else 0)
+
 private abbrev diamondDAG : LayeredDAG DiamondHom where
   root := 0; sink := 3; layer | 0 => 0 | 1 => 1 | 2 => 1 | 3 => 2
   layer_lt {u v} e := by fin_cases u <;> fin_cases v <;> first | exact Fin.elim0 e | decide
   root_lt_sink := by decide
+
 private def diamondLen (a : Arc DiamondHom) : ℝ :=
   if a.1 = 0 ∧ a.2.1 = 1 then 2 else if a.1 = 1 ∧ a.2.1 = 3 then 3 else 1
+
 private theorem sSup_eq_of_forall_le {S : Set ℝ} {m : ℝ} (hm : m ∈ S) (hle : ∀ r ∈ S, r ≤ m) :
     sSup S = m := le_antisymm (csSup_le ⟨m, hm⟩ hle) (le_csSup ⟨m, hle⟩ hm)
+
 private theorem diamond_walkLength_from_zero {v : Fin 4} (hv : v = 1 ∨ v = 2)
     (p : TauCeti.ArrowWalk DiamondHom 0 v) : walkLength diamondLen p = if v = 1 then 2 else 1 := by
   rcases hv with rfl | rfl <;> (cases p with | @cons w _ q e =>
     change DiamondHom w _ at e; fin_cases w <;> first | exact Fin.elim0 e |
       (rw [diamondDAG.arrowWalk_self_eq_nil q, walkLength_cons, walkLength_nil, zero_add];
        simp [diamondLen]))
+
 private theorem diamond_walkLength_to_three {u : Fin 4} (hu : u = 1 ∨ u = 2)
     (p : TauCeti.ArrowWalk DiamondHom u 3) : walkLength diamondLen p = if u = 1 then 3 else 1 := by
   rcases hu with rfl | rfl <;> (cases p with | @cons w _ q e =>
@@ -561,6 +587,7 @@ private theorem diamond_walkLength_to_three {u : Fin 4} (hu : u = 1 ∨ u = 2)
       | (rw [diamondDAG.arrowWalk_self_eq_nil q, walkLength_cons, walkLength_nil, zero_add];
          simp [diamondLen])
       | exact absurd (diamondDAG.layer_lt_of_arrowWalk_ne q (by decide)) (by decide))
+
 private theorem diamond_walkLength_03_le (p : TauCeti.ArrowWalk DiamondHom 0 3) :
     walkLength diamondLen p ≤ 5 := by
   cases p with | @cons w _ q e =>

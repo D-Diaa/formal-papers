@@ -45,6 +45,7 @@ section CircularModalDefs
 /-- Polar unit radial vector `r̂(θ) = (cos θ, sin θ)` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def polarRadialVec (theta : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   planarRealVecMk (Real.cos theta) (Real.sin theta)
+
 /-- Definitional unfolding of `polarRadialVec`. -/
 lemma polarRadialVec_def (theta : ℝ) :
     polarRadialVec theta = planarRealVecMk (Real.cos theta) (Real.sin theta) := rfl
@@ -156,6 +157,7 @@ noncomputable def modalDispMatrix (lam mu rho omega a : ℝ) (n : ℤ) (Zp Zs : 
       if j = 0 then (a : ℂ)⁻¹ * (Complex.I * (n : ℂ) * Zp (pWaveNumber lam mu rho omega * a))
       else -(a : ℂ)⁻¹ * ((sWaveNumber mu rho omega * a : ℝ) : ℂ) *
           deriv Zs (sWaveNumber mu rho omega * a)
+
 /-- Definitional unfolding of `modalDispMatrix`. -/
 lemma modalDispMatrix_def (lam mu rho omega a : ℝ) (n : ℤ) (Zp Zs : ℝ → ℂ) :
     modalDispMatrix lam mu rho omega a n Zp Zs = Matrix.of fun i j ↦

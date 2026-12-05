@@ -50,17 +50,21 @@ variable {α : Type u} {β : Type v} {C : Type w} {G : Graph α β}
 /-- A coloring `c : V(G) → C` is monochromatic on `A` if every `A`-link gets equal colors. -/
 def IsMonochromaticOn (G : Graph α β) (A : Set β) (c : V(G) → C) : Prop :=
   ∀ ⦃e : β⦄ ⦃x y : V(G)⦄, e ∈ A → G.IsLink e x.1 y.1 → c x = c y
+
 /-- Definitional unfolding of `Graph.IsMonochromaticOn`. -/
 theorem isMonochromaticOn_def (G : Graph α β) (A : Set β) (c : V(G) → C) :
     G.IsMonochromaticOn A c = ∀ ⦃e : β⦄ ⦃x y : V(G)⦄, e ∈ A → G.IsLink e x.1 y.1 → c x = c y := by
   rw [IsMonochromaticOn]
+
 /-- Pointwise link characterization of `Graph.IsMonochromaticOn`. -/
 @[simp, grind =] theorem isMonochromaticOn_iff {A : Set β} {c : V(G) → C} :
     G.IsMonochromaticOn A c ↔ ∀ ⦃e : β⦄ ⦃x y : V(G)⦄, e ∈ A → G.IsLink e x.1 y.1 → c x = c y := by
   rw [IsMonochromaticOn]
+
 /-- Every vertex coloring is monochromatic on the empty edge set. -/
 theorem isMonochromaticOn_empty (G : Graph α β) (c : V(G) → C) : G.IsMonochromaticOn ∅ c :=
   fun _ _ _ he _ ↦ False.elim he
+
 /-- Antitonicity of `Graph.IsMonochromaticOn` in the edge subset. -/
 theorem IsMonochromaticOn.anti {A B : Set β} {c : V(G) → C} (hAB : A ⊆ B)
     (hc : G.IsMonochromaticOn B c) : G.IsMonochromaticOn A c :=
@@ -97,6 +101,7 @@ noncomputable def monochromaticOnEquiv (G : Graph α β) (A : Set β) (C : Type 
     simp only [connectedComponentEquiv_symm_apply, ConnectedComponent.toSimple_ofSimple,
       SimpleGraph.ConnectedComponent.lift_mk]
     exact congrArg f ((G.restrict A).connectedComponentEquiv.injective (by simp))
+
 /-- Applying `(G.monochromaticOnEquiv A C).symm` evaluates `f` on the component of `x`. -/
 @[simp] theorem monochromaticOnEquiv_symm_apply_coe (G : Graph α β) (A : Set β)
     (f : (G.restrict A).ConnectedComponent → C) (x : V(G)) :
@@ -119,15 +124,19 @@ theorem natCard_isMonochromaticOn (G : Graph α β) (A : Set β) (C : Type w) [F
 /-- A proper vertex coloring of `G` assigns distinct colors to the endpoints of every link. -/
 def IsProperColoring (G : Graph α β) (c : V(G) → C) : Prop :=
   ∀ ⦃e : β⦄ ⦃x y : V(G)⦄, G.IsLink e x.1 y.1 → c x ≠ c y
+
 /-- Definitional unfolding of `Graph.IsProperColoring`. -/
 theorem isProperColoring_def (G : Graph α β) (c : V(G) → C) : G.IsProperColoring c =
     ∀ ⦃e : β⦄ ⦃x y : V(G)⦄, G.IsLink e x.1 y.1 → c x ≠ c y := by rw [IsProperColoring]
+
 /-- Pointwise link characterization of `Graph.IsProperColoring`. -/
 @[simp, grind =] theorem isProperColoring_iff {c : V(G) → C} : G.IsProperColoring c ↔
     ∀ ⦃e : β⦄ ⦃x y : V(G)⦄, G.IsLink e x.1 y.1 → c x ≠ c y := by rw [IsProperColoring]
+
 /-- Every vertex coloring of `Graph.noEdge s β` is proper. -/
 theorem isProperColoring_noEdge (s : Set α) (c : V(Graph.noEdge s β) → C) :
     (Graph.noEdge s β).IsProperColoring c := fun _ _ _ h ↦ False.elim h
+
 /-- A multigraph containing a loop admits no proper vertex coloring. -/
 theorem not_isProperColoring_of_isLoopAt {c : V(G) → C} {e : β} {x : α} (h : G.IsLoopAt e x) :
     ¬ G.IsProperColoring c :=
@@ -144,11 +153,13 @@ noncomputable def chromaticPolynomial (G : Graph α β) : Polynomial ℤ :=
   ∑ᶠ A : {A : Set β // A ⊆ E(G)},
     (-1 : Polynomial ℤ) ^ (A : Set β).ncard *
       Polynomial.X ^ (G.restrict (A : Set β)).componentCount
+
 /-- Definitional unfolding of `Graph.chromaticPolynomial`. -/
 theorem chromaticPolynomial_def (G : Graph α β) : G.chromaticPolynomial =
     ∑ᶠ A : {A : Set β // A ⊆ E(G)},
     (-1 : Polynomial ℤ) ^ (A : Set β).ncard *
       Polynomial.X ^ (G.restrict (A : Set β)).componentCount := by rw [chromaticPolynomial]
+
 private theorem chromaticPolynomial_eq_finsum_powerset (G : Graph α β) : G.chromaticPolynomial =
     ∑ᶠ A ∈ 𝒫 E(G), (-1 : Polynomial ℤ) ^ A.ncard * Polynomial.X ^ (G.restrict A).componentCount :=
   G.chromaticPolynomial_def.trans <| finsum_subtype_eq_finsum_cond
@@ -161,6 +172,7 @@ theorem cycleMatroid_rk_add_componentCount_restrict [Finite V(G)] {A : Set β} (
   have h := (G.restrict A).cycleMatroid_rank_add_componentCount
   rwa [vertexSet_restrict, G.cycleMatroid_restrict hA, ← rk_ground, restrict_ground_eq,
     G.cycleMatroid.restrict_rk_eq Subset.rfl] at h
+
 /-- If `A ⊆ E(G)`, `(G.restrict A).componentCount = G.componentCount + G.cycleMatroid.corank A`. -/
 theorem componentCount_restrict_eq_add_cycleMatroid_corank [Finite V(G)] {A : Set β}
     (hA : A ⊆ E(G)) :
@@ -194,10 +206,12 @@ theorem chromaticPolynomial_of_edgeSet_eq_empty (hE : E(G) = ∅) :
   have hres : G.restrict (∅ : Set β) = Graph.noEdge V(G) β := by ext <;> simp
   rw [chromaticPolynomial_eq_finsum_powerset, hE, powerset_empty, finsum_mem_singleton, ncard_empty,
     pow_zero, one_mul, hres, componentCount_noEdge]
+
 /-- The chromatic polynomial of `Graph.noEdge s β` is `X ^ s.ncard`. -/
 @[simp] theorem chromaticPolynomial_noEdge (s : Set α) :
     (Graph.noEdge s β).chromaticPolynomial = Polynomial.X ^ s.ncard := by
   simpa using (Graph.noEdge s β).chromaticPolynomial_of_edgeSet_eq_empty (edgeSet_noEdge s β)
+
 private noncomputable def isoSimpleComponentEquiv (φ : G.Iso H) :
     G.toSimpleGraph.ConnectedComponent ≃ H.toSimpleGraph.ConnectedComponent where
   toFun := SimpleGraph.ConnectedComponent.lift
@@ -215,6 +229,7 @@ private noncomputable def isoSimpleComponentEquiv (φ : G.Iso H) :
 theorem Iso.componentCount_congr (φ : G.Iso H) : G.componentCount = H.componentCount := by
   rw [componentCount_eq_natCard_toSimpleGraph, componentCount_eq_natCard_toSimpleGraph]
   exact Nat.card_congr (isoSimpleComponentEquiv φ)
+
 private def isoRestrict (φ : G.Iso H) (A : Set β) :
     (G.restrict A).Iso (H.restrict (φ.mapEdgeSet A)) where
   vertexEquiv :=
@@ -241,6 +256,7 @@ private def isoRestrict (φ : G.Iso H) (A : Set β) :
     have hlink := φ.map_isLink_iff ⟨e.1, he.1⟩ ⟨x.1, (G.vertexSet_restrict A).subset x.2⟩
       ⟨y.1, (G.vertexSet_restrict A).subset y.2⟩
     exact ⟨fun ⟨_, hl⟩ ↦ ⟨he.2, hlink.mp hl⟩, fun ⟨_, hl⟩ ↦ ⟨hmem, hlink.mpr hl⟩⟩
+
 private theorem iso_ncard_mapEdgeSet (φ : G.Iso H) {A : Set β} (hA : A ⊆ E(G)) :
     (φ.mapEdgeSet A).ncard = A.ncard := by
   have heqG : E(G.restrict A) = A := by rw [edgeSet_restrict, inter_eq_right.mpr hA]
@@ -261,6 +277,7 @@ theorem Iso.chromaticPolynomial_eq (φ : G.Iso H) : G.chromaticPolynomial =
   rw [chromaticPolynomial_eq_finsum_powerset, chromaticPolynomial_eq_finsum_powerset]
   exact finsum_mem_eq_of_bijOn φ.mapEdgeSet hbij fun A hA ↦ by
     rw [iso_ncard_mapEdgeSet φ hA, (isoRestrict φ A).componentCount_congr]
+
 private theorem contractEdges_reachable_iff (G : Graph α β) (C : Set β) {x y : α} (hx : x ∈ V(G)) :
     (G.contractEdges C).Reachable (G.contractProj C x) (G.contractProj C y) ↔ G.Reachable x y := by
   refine ⟨fun hr ↦ ?_, fun hr ↦ ?_⟩
@@ -307,10 +324,12 @@ theorem componentCount_contractEdges (G : Graph α β) (C : Set β) :
           by simpa [f] using congrArg (G.contractEdges C).toSimpleGraph.connectedComponentMk hsub⟩⟩
   rw [componentCount_eq_natCard_toSimpleGraph, componentCount_eq_natCard_toSimpleGraph]
   exact (Nat.card_congr (Equiv.ofBijective f hbij)).symm
+
 private theorem finite_minor_verts [Finite V(G)] (S : Set β) :
     Finite V(G.deleteEdges S) ∧ Finite V(G.contractEdges S) :=
   ⟨by rw [vertexSet_deleteEdges]; infer_instance, ((Set.toFinite V(G)).image (G.contractProj S)
     |>.subset (by rw [vertexSet_contractEdges])).to_subtype⟩
+
 private theorem finite_minor_edges [Finite E(G)] (S : Set β) :
     Finite E(G.deleteEdges S) ∧ Finite E(G.contractEdges S) :=
   ⟨((Set.toFinite E(G)).subset (by rw [edgeSet_deleteEdges]; exact sdiff_subset)).to_subtype,
@@ -380,6 +399,7 @@ private theorem finsum_mem_eq_sum_toFinset_ite {γ M : Type*} [AddCommMonoid M] 
   have h1 : (∑ᶠ x ∈ S, f x) = ∑ᶠ x ∈ S, if P x then f x else 0 :=
     finsum_mem_congr rfl fun x hx ↦ (ite_eq_left ((hiff x (hSU hx)).mp hx)).symm
   rw [h1, hz, add_zero]
+
 private theorem finsum_powerset_neg_one_pow {γ : Type*} {B : Set γ} (hB : B.Finite) :
     (∑ᶠ A ∈ 𝒫 B, (-1 : ℤ) ^ A.ncard) = if B = ∅ then 1 else 0 := by
   classical
@@ -444,10 +464,12 @@ variable {α : Type u} {β : Type v} {G : Graph α β}
 noncomputable def deletionChromaticSum (G : Graph α β) (d : ℕ) : Polynomial ℤ :=
   ∑ᶠ D : {D : Set β // D ⊆ E(G) ∧ (D : Set β).ncard = d},
     (G.deleteEdges (D : Set β)).chromaticPolynomial
+
 /-- Definitional unfolding of `Graph.deletionChromaticSum`. -/
 theorem deletionChromaticSum_def (G : Graph α β) (d : ℕ) : G.deletionChromaticSum d =
     ∑ᶠ D : {D : Set β // D ⊆ E(G) ∧ (D : Set β).ncard = d},
       (G.deleteEdges (D : Set β)).chromaticPolynomial := by rw [deletionChromaticSum]
+
 private theorem deletionChromaticSum_eq_finsum_mem (G : Graph α β) (d : ℕ) :
     G.deletionChromaticSum d =
       ∑ᶠ D ∈ {D : Set β | D ⊆ E(G) ∧ D.ncard = d}, (G.deleteEdges D).chromaticPolynomial :=
@@ -576,10 +598,12 @@ theorem coeff_zero_deletionChromaticSum_of_nonempty [Finite V(G)] [Finite E(G)]
 `a_{G, d}(j) = (-1)^{|V(G)| - j} [X^j] S_{G, d}(X)` on `Fin (V(G).ncard + 1)`. -/
 noncomputable def deletionChromaticAltSeq (G : Graph α β) (d : ℕ) : Fin (V(G).ncard + 1) → ℤ :=
   fun j ↦ (-1 : ℤ) ^ (V(G).ncard - j.1) * (G.deletionChromaticSum d).coeff j.1
+
 /-- Definitional unfolding of `Graph.deletionChromaticAltSeq`. -/
 theorem deletionChromaticAltSeq_def (G : Graph α β) (d : ℕ) : G.deletionChromaticAltSeq d =
     fun j ↦ (-1 : ℤ) ^ (V(G).ncard - j.1) * (G.deletionChromaticSum d).coeff j.1 := by
   ext j; rw [deletionChromaticAltSeq]
+
 /-- Pointwise evaluation of `Graph.deletionChromaticAltSeq`. -/
 @[simp, grind =] theorem deletionChromaticAltSeq_apply (G : Graph α β) (d : ℕ)
     (j : Fin (V(G).ncard + 1)) : G.deletionChromaticAltSeq d j =
@@ -589,10 +613,12 @@ theorem deletionChromaticAltSeq_def (G : Graph α β) (d : ℕ) : G.deletionChro
 /-- Log-concavity predicate for `G.deletionChromaticAltSeq d` on `Fin (V(G).ncard + 1)`. -/
 def DeletionChromaticSumLogConcaveFor (G : Graph α β) (d : ℕ) : Prop :=
   IsLogConcaveFin (G.deletionChromaticAltSeq d)
+
 /-- Definitional unfolding of `Graph.DeletionChromaticSumLogConcaveFor`. -/
 theorem deletionChromaticSumLogConcaveFor_def (G : Graph α β) (d : ℕ) :
     G.DeletionChromaticSumLogConcaveFor d = IsLogConcaveFin (G.deletionChromaticAltSeq d) := by
   rw [DeletionChromaticSumLogConcaveFor]
+
 /-- Equivalence form of `Graph.DeletionChromaticSumLogConcaveFor`. -/
 @[simp, grind =] theorem deletionChromaticSumLogConcaveFor_iff {d : ℕ} :
     G.DeletionChromaticSumLogConcaveFor d ↔ IsLogConcaveFin (G.deletionChromaticAltSeq d) := by
@@ -606,12 +632,14 @@ Chakraborty, Miezaki, and Zheng, *Graphs and Combinatorics* 39 (2023), Art. 104.
 def DeletionChromaticSumLogConcaveConjecture : Prop :=
   ∀ ⦃α : Type u⦄ ⦃β : Type v⦄ (G : Graph α β) [Finite V(G)] [Finite E(G)] (d : ℕ),
     d ≤ E(G).ncard → G.DeletionChromaticSumLogConcaveFor d
+
 /-- Definitional unfolding of `Graph.DeletionChromaticSumLogConcaveConjecture`. -/
 theorem deletionChromaticSumLogConcaveConjecture_def :
     DeletionChromaticSumLogConcaveConjecture.{u, v} =
       ∀ ⦃α : Type u⦄ ⦃β : Type v⦄ (G : Graph α β) [Finite V(G)] [Finite E(G)] (d : ℕ),
         d ≤ E(G).ncard → G.DeletionChromaticSumLogConcaveFor d := by
   rw [DeletionChromaticSumLogConcaveConjecture]
+
 /-- Equivalence form of `Graph.DeletionChromaticSumLogConcaveConjecture`. -/
 @[simp, grind =] theorem deletionChromaticSumLogConcaveConjecture_iff :
     DeletionChromaticSumLogConcaveConjecture.{u, v} ↔
@@ -653,8 +681,10 @@ theorem deletionChromaticSumLogConcaveFor_of_ncard_vertexSet_le_two [Finite V(G)
     intro k hk; obtain rfl : k = 0 := by omega
     simp only [deletionChromaticAltSeq_apply, G.coeff_zero_deletionChromaticSum_of_nonempty hne d,
       mul_zero, zero_mul]; exact sq_nonneg _
+
 private theorem pair_sdiff_singleton_bool (b : Bool) :
     ({false, true} \ {b} : Set Bool) = {!b} := by ext x; cases b <;> cases x <;> simp
+
 private theorem chromaticPolynomial_banana_singleton_bool (b : Bool) :
     (Graph.banana false true ({b} : Set Bool)).chromaticPolynomial =
       Polynomial.X ^ 2 - Polynomial.X := by

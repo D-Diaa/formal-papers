@@ -184,7 +184,9 @@ noncomputable def stepCoordRelu (K : ℕ) (δ : ℝ) : ANN :=
   ANN.mk 1 1 (stepCoordChain K δ)
 
 @[simp, grind =] lemma inDim_stepCoordRelu (K : ℕ) (δ : ℝ) : (stepCoordRelu K δ).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_stepCoordRelu (K : ℕ) (δ : ℝ) : (stepCoordRelu K δ).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_stepCoordRelu (K : ℕ) (δ : ℝ) : (stepCoordRelu K δ).length = 2 := rfl
 
 lemma maxHiddenWidth_stepCoordRelu (K : ℕ) (δ : ℝ) :
@@ -446,8 +448,10 @@ noncomputable def gridDiscretizeRelu (z K : ℕ) (δ : ℝ) : ANN :=
 
 @[simp, grind =] lemma inDim_gridDiscretizeRelu (z K : ℕ) (δ : ℝ) :
     (gridDiscretizeRelu z K δ).inDim = z := rfl
+
 @[simp, grind =] lemma outDim_gridDiscretizeRelu (z K : ℕ) (δ : ℝ) :
     (gridDiscretizeRelu z K δ).outDim = z + 1 := rfl
+
 @[simp, grind =] lemma length_gridDiscretizeRelu (z K : ℕ) (δ : ℝ) :
     (gridDiscretizeRelu z K δ).length = 2 := rfl
 
@@ -697,8 +701,10 @@ def multiTableLookupRelu {W M : ℕ} (C : ℝ) (T : Fin M → Fin W → Fin W �
 
 @[simp, grind =] lemma inDim_multiTableLookupRelu {W M : ℕ} (C : ℝ)
     (T : Fin M → Fin W → Fin W → ℝ) : (multiTableLookupRelu C T).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_multiTableLookupRelu {W M : ℕ} (C : ℝ)
     (T : Fin M → Fin W → Fin W → ℝ) : (multiTableLookupRelu C T).outDim = M := rfl
+
 @[simp, grind =] lemma length_multiTableLookupRelu {W M : ℕ} (C : ℝ)
     (T : Fin M → Fin W → Fin W → ℝ) : (multiTableLookupRelu C T).length = 5 := rfl
 
@@ -1041,8 +1047,10 @@ def tableLookupRelu {W : ℕ} (C : ℝ) (T : Fin W → Fin W → ℝ) : ANN :=
 
 @[simp, grind =] lemma inDim_tableLookupRelu {W : ℕ} (C : ℝ) (T : Fin W → Fin W → ℝ) :
     (tableLookupRelu C T).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_tableLookupRelu {W : ℕ} (C : ℝ) (T : Fin W → Fin W → ℝ) :
     (tableLookupRelu C T).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_tableLookupRelu {W : ℕ} (C : ℝ) (T : Fin W → Fin W → ℝ) :
     (tableLookupRelu C T).length = 5 := rfl
 

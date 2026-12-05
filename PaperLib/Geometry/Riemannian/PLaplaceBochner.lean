@@ -842,10 +842,14 @@ variable [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
 private local instance : IsManifold I 2 M := IsManifold.of_le (n := ∞) (by simp)
+
 private local instance : IsManifold I 1 M := IsManifold.of_le (n := ∞) (by simp)
+
 private local instance : IsManifold I (2 + 1) M := IsManifold.of_le (n := ∞) (by simp)
+
 private local instance : IsContMDiffRiemannianBundle I 2 E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+
 private local instance : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
 

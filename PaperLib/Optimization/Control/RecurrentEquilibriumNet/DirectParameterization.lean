@@ -467,28 +467,40 @@ variable (ε r_min : ℝ) (Q : Matrix (Fin n_y) (Fin n_y) ℝ) (S : Matrix (Fin 
   (p : DirectAcyclicRENParams n_x n_v n_u n_y)
 @[simp, grind =] theorem toRecurrentEquilibriumNet_A :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).A = p.stateMatrix ε r_min Q S R := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_B₁ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).B₁ = p.matrixB₁ ε r_min Q S R := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_B₂ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).B₂ = p.matrixB₂ ε r_min Q S R := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_C₁ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).C₁ = p.matrixC₁ ε r_min Q S := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_D₁₁ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).D₁₁ = p.strictLowerMatrix := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_D₁₂ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).D₁₂ = p.matrixD₁₂ ε r_min Q S := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_C₂ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).C₂ = p.matrixC₂ ε r_min Q S := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_D₂₁ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).D₂₁ = p.matrixD₂₁ ε r_min Q S := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_D₂₂ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).D₂₂ = p.matrixD₂₂ ε r_min Q S := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_bx :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).bx = p.bx := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_bv :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).bv = p.bv := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_by_ :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).by_ = p.by_ := by rfl
+
 @[simp, grind =] theorem toRecurrentEquilibriumNet_act :
     (p.toRecurrentEquilibriumNet ε r_min Q S R act hact).act = act := by rfl
 end NetSimp

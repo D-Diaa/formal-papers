@@ -91,11 +91,14 @@ variable {S : Type*} [PartialSemigroup S]
 /-- Predicate expressing that the partial product `pmul a b` is defined. -/
 @[expose]
 def IsDefined (a b : S) : Prop := (pmul a b).isSome
+
 /-- Definitional unfolding of `PartialSemigroup.IsDefined`. -/
 theorem isDefined_def (a b : S) : IsDefined a b = (pmul a b).isSome := rfl
+
 /-- Equivalence characterization of `PartialSemigroup.IsDefined`. -/
 @[simp, grind =]
 theorem isDefined_iff {a b : S} : IsDefined a b ↔ (pmul a b).isSome := Iff.rfl
+
 /-- Existential characterization of `PartialSemigroup.IsDefined`. -/
 theorem isDefined_iff_exists {a b : S} : IsDefined a b ↔ ∃ c : S, pmul a b = some c :=
   Option.isSome_iff_exists
@@ -103,11 +106,14 @@ theorem isDefined_iff_exists {a b : S} : IsDefined a b ↔ ∃ c : S, pmul a b =
 /-- The right-domain `phi s = {t : S | IsDefined s t}` of an element `s : S`. -/
 @[expose]
 def phi (s : S) : Set S := {t : S | IsDefined s t}
+
 /-- Definitional unfolding of `PartialSemigroup.phi`. -/
 theorem phi_def (s : S) : phi s = {t : S | IsDefined s t} := rfl
+
 /-- Membership characterization for `PartialSemigroup.phi`. -/
 @[simp, grind =]
 theorem mem_phi_iff {s t : S} : t ∈ phi s ↔ IsDefined s t := Iff.rfl
+
 /-- Existential membership characterization for `PartialSemigroup.phi`. -/
 theorem mem_phi_iff_exists {s t : S} : t ∈ phi s ↔ ∃ c : S, pmul s t = some c :=
   isDefined_iff_exists
@@ -115,6 +121,7 @@ theorem mem_phi_iff_exists {s t : S} : t ∈ phi s ↔ ∃ c : S, pmul s t = som
 /-- The defined partial product `s · t` extracted from a proof `h : t ∈ phi s`. -/
 @[expose]
 def pmulOfMemPhi {s t : S} (h : t ∈ phi s) : S := (pmul s t).get h
+
 /-- Definitional unfolding of `PartialSemigroup.pmulOfMemPhi`. -/
 theorem pmulOfMemPhi_def {s t : S} (h : t ∈ phi s) : pmulOfMemPhi h = (pmul s t).get h := rfl
 
@@ -161,26 +168,33 @@ theorem pmulOfMemPhi_assoc {s t u : S} (ht : t ∈ phi s) (hu : u ∈ phi t)
 /-- The common right-domain `sigma H = ⋂ s ∈ H, phi s` of a finite subset `H : Finset S`. -/
 @[expose]
 def sigma (H : Finset S) : Set S := ⋂ s ∈ H, phi s
+
 /-- Definitional unfolding of `PartialSemigroup.sigma`. -/
 theorem sigma_def (H : Finset S) : sigma H = ⋂ s ∈ H, phi s := rfl
+
 /-- Membership characterization for `PartialSemigroup.sigma`. -/
 @[grind =]
 theorem mem_sigma_iff {H : Finset S} {t : S} : t ∈ sigma H ↔ ∀ s ∈ H, t ∈ phi s := by
   simp only [sigma, Set.mem_iInter]
+
 /-- The common right-domain of the empty finset is `Set.univ`. -/
 @[simp]
 theorem sigma_empty : sigma (∅ : Finset S) = Set.univ := by ext t; simp [mem_sigma_iff]
+
 /-- The common right-domain of a singleton `{s}` is `phi s`. -/
 @[simp]
 theorem sigma_singleton (s : S) : sigma ({s} : Finset S) = phi s := by ext t; simp [mem_sigma_iff]
+
 /-- The common right-domain of `insert s H` is `phi s ∩ sigma H`. -/
 @[simp]
 theorem sigma_insert [DecidableEq S] (s : S) (H : Finset S) :
     sigma (insert s H) = phi s ∩ sigma H := by ext t; simp [mem_sigma_iff]
+
 /-- The common right-domain of `H₁ ∪ H₂` is `sigma H₁ ∩ sigma H₂`. -/
 @[simp]
 theorem sigma_union [DecidableEq S] (H₁ H₂ : Finset S) :
     sigma (H₁ ∪ H₂) = sigma H₁ ∩ sigma H₂ := by ext t; simp [mem_sigma_iff, or_imp, forall_and]
+
 /-- Antitonicity of `PartialSemigroup.sigma`. -/
 theorem sigma_antitone : Antitone (sigma : Finset S → Set S) := fun _ _ hsub _ ht ↦
   mem_sigma_iff.mpr fun s hs ↦ mem_sigma_iff.mp ht s (hsub hs)
@@ -188,9 +202,11 @@ theorem sigma_antitone : Antitone (sigma : Finset S → Set S) := fun _ _ hsub _
 /-- Partial left-translation preimage `x⁻¹ A = {y ∈ phi x | x · y ∈ A}`. -/
 @[expose]
 def leftPreimage (x : S) (A : Set S) : Set S := {y : S | ∃ h : y ∈ phi x, pmulOfMemPhi h ∈ A}
+
 /-- Definitional unfolding of `PartialSemigroup.leftPreimage`. -/
 theorem leftPreimage_def (x : S) (A : Set S) :
     leftPreimage x A = {y : S | ∃ h : y ∈ phi x, pmulOfMemPhi h ∈ A} := rfl
+
 /-- Membership characterization for `PartialSemigroup.leftPreimage`. -/
 @[grind =]
 theorem mem_leftPreimage_iff {x y : S} {A : Set S} :
@@ -205,12 +221,15 @@ theorem mem_leftPreimage_iff_exists {x y : S} {A : Set S} :
 
 /-- Every partial left-translation preimage `leftPreimage x A` lies inside `phi x`. -/
 theorem leftPreimage_subset_phi (x : S) (A : Set S) : leftPreimage x A ⊆ phi x := fun _ h ↦ h.1
+
 /-- Monotonicity of `PartialSemigroup.leftPreimage` in the target set. -/
 theorem leftPreimage_mono (x : S) {A B : Set S} (hAB : A ⊆ B) :
     leftPreimage x A ⊆ leftPreimage x B := fun _ ⟨h, hA⟩ ↦ ⟨h, hAB hA⟩
+
 /-- The partial left-translation preimage of `∅` is `∅`. -/
 @[simp]
 theorem leftPreimage_empty (x : S) : leftPreimage x ∅ = ∅ := by ext y; simp [mem_leftPreimage_iff]
+
 /-- The partial left-translation preimage of `Set.univ` is `phi x`. -/
 @[simp]
 theorem leftPreimage_univ (x : S) : leftPreimage x Set.univ = phi x := by
@@ -412,37 +431,45 @@ instance instWithOne {S : Type*} [PartialSemigroup S] : PartialSemigroup (WithOn
 @[simp]
 theorem pmul_one_left {S : Type*} [PartialSemigroup S] (b : WithOne S) :
     pmul (1 : WithOne S) b = some b := rfl
+
 /-- `pmul a (1 : WithOne S) = some a`. -/
 @[simp]
 theorem pmul_one_right {S : Type*} [PartialSemigroup S] (a : WithOne S) :
     pmul a (1 : WithOne S) = some a := by
   cases a using WithOne.recOneCoe <;> rfl
+
 /-- `pmul (s : WithOne S) (t : WithOne S) = (pmul s t).map WithOne.coe`. -/
 @[simp]
 theorem pmul_coe_coe {S : Type*} [PartialSemigroup S] (s t : S) :
     pmul (s : WithOne S) (t : WithOne S) = (pmul s t).map WithOne.coe := rfl
+
 /-- The adjoined identity `1` belongs to `phi a` for every `a : WithOne S`. -/
 theorem one_mem_phi {S : Type*} [PartialSemigroup S] (a : WithOne S) :
     (1 : WithOne S) ∈ phi a := by
   simp
+
 /-- The right-domain `phi (1 : WithOne S)` is `Set.univ`. -/
 @[simp]
 theorem phi_one {S : Type*} [PartialSemigroup S] : phi (1 : WithOne S) = Set.univ := by
   ext b; simp
+
 /-- Membership of `(t : WithOne S)` in `phi (s : WithOne S)` reduces to `t ∈ phi s`. -/
 theorem coe_mem_phi_coe_iff {S : Type*} [PartialSemigroup S] {s t : S} :
     (t : WithOne S) ∈ phi (s : WithOne S) ↔ t ∈ phi s := by
   simp
+
 /-- Left multiplication by `1 : WithOne S` via `pmulOfMemPhi` is the identity. -/
 @[simp]
 theorem pmulOfMemPhi_one_left {S : Type*} [PartialSemigroup S] {b : WithOne S}
     (h : b ∈ phi (1 : WithOne S)) : pmulOfMemPhi h = b :=
   (pmulOfMemPhi_eq_iff h).mpr (pmul_one_left b)
+
 /-- Right multiplication by `1 : WithOne S` via `pmulOfMemPhi` is the identity. -/
 @[simp]
 theorem pmulOfMemPhi_one_right {S : Type*} [PartialSemigroup S] {a : WithOne S}
     (h : (1 : WithOne S) ∈ phi a) : pmulOfMemPhi h = a :=
   (pmulOfMemPhi_eq_iff h).mpr (pmul_one_right a)
+
 /-- `pmulOfMemPhi` on coerced elements of `WithOne S` coincides with coercion of `pmulOfMemPhi`
 in `S`. -/
 @[simp]
@@ -554,6 +581,7 @@ variable {α : Type*} [LinearOrder α]
 /-- Minimum element of a nonempty finite subset `F : NonemptyFinset α`. -/
 @[expose]
 def min' (F : NonemptyFinset α) : α := F.finset.min' F.nonempty
+
 /-- Maximum element of a nonempty finite subset `F : NonemptyFinset α`. -/
 @[expose]
 def max' (F : NonemptyFinset α) : α := F.finset.max' F.nonempty

@@ -72,10 +72,13 @@ theorem mem_range (x : OperatorRangeSpace B) : (x : K) ∈ LinearMap.range B.toL
 
 @[simp, grind =] theorem coe_ofRange (y : ↥(LinearMap.range B.toLinearMap)) :
     ((ofRange y : OperatorRangeSpace B) : K) = (y : K) := rfl
+
 @[simp, grind =] theorem coe_ofMem (y : K) (hy : y ∈ LinearMap.range B.toLinearMap) :
     ((ofMem B y hy : OperatorRangeSpace B) : K) = y := rfl
+
 @[simp] theorem ofRange_toRange (x : OperatorRangeSpace B) :
     ofRange x.toRange = x := by cases x; rfl
+
 @[simp] theorem toRange_ofRange (y : ↥(LinearMap.range B.toLinearMap)) :
     (ofRange y).toRange = y := rfl
 
@@ -120,12 +123,16 @@ instance instModule : Module 𝕜 (OperatorRangeSpace B) where
   zero_smul _ := toRange_injective (zero_smul 𝕜 _)
 
 @[simp, grind =] theorem coe_zero : ((0 : OperatorRangeSpace B) : K) = 0 := rfl
+
 @[simp, grind =] theorem coe_add (x y : OperatorRangeSpace B) :
     ((x + y : OperatorRangeSpace B) : K) = x + y := rfl
+
 @[simp, grind =] theorem coe_neg (x : OperatorRangeSpace B) :
     ((-x : OperatorRangeSpace B) : K) = -x := rfl
+
 @[simp, grind =] theorem coe_sub (x y : OperatorRangeSpace B) :
     ((x - y : OperatorRangeSpace B) : K) = x - y := rfl
+
 @[simp, grind =] theorem coe_smul (c : 𝕜) (x : OperatorRangeSpace B) :
     ((c • x : OperatorRangeSpace B) : K) = c • (x : K) := rfl
 
@@ -311,7 +318,9 @@ theorem inclusion_def : inclusion B = LinearMap.mkContinuous
   LinearMap.mkContinuous_apply _ ‖B‖ norm_coe_le_opNorm_mul x
 
 theorem injective_inclusion : Function.Injective (inclusion B) := coe_injective
+
 @[simp] theorem inclusion_comp_rangeMap : inclusion B ∘L rangeMap B = B := by ext φ; simp
+
 theorem opNorm_inclusion_le : ‖inclusion B‖ ≤ ‖B‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg B) _
 

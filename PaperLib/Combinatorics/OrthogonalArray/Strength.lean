@@ -53,6 +53,7 @@ namespace OrthogonalArray
 noncomputable def subtupleFiberCount {R C α : Type*} {t : ℕ}
     (A : R → C → α) (e : Fin t ↪ C) (w : Fin t → α) : ℕ :=
   Nat.card {i : R // ∀ j : Fin t, A i (e j) = w j}
+
 lemma subtupleFiberCount_def {R C α : Type*} {t : ℕ}
     (A : R → C → α) (e : Fin t ↪ C) (w : Fin t → α) :
     subtupleFiberCount A e w = Nat.card {i : R // ∀ j : Fin t, A i (e j) = w j} := rfl
@@ -79,18 +80,22 @@ theorem subtupleFiberCount_congr {R C₁ C₂ α : Type*} {t : ℕ}
   rw [subtupleFiberCount_def, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr ⟨Subtype.val, fun i ↦ ⟨i, fun j ↦ Fin.elim0 j⟩,
     fun ⟨_, _⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp] theorem subtupleFiberCount_comp_row_equiv {R R' C α : Type*} {t : ℕ}
     (A : R → C → α) (σR : R' ≃ R) (e : Fin t ↪ C) (w : Fin t → α) :
     subtupleFiberCount (fun i' c ↦ A (σR i') c) e w = subtupleFiberCount A e w := by
   rw [subtupleFiberCount_def, subtupleFiberCount_def]
   exact Nat.card_congr (Equiv.subtypeEquiv σR fun _ ↦ Iff.rfl)
+
 @[simp] theorem subtupleFiberCount_comp_col_embedding {R C C' α : Type*} {t : ℕ}
     (A : R → C → α) (f : C' ↪ C) (e : Fin t ↪ C') (w : Fin t → α) :
     subtupleFiberCount (fun i c' ↦ A i (f c')) e w = subtupleFiberCount A (e.trans f) w := rfl
+
 @[simp] theorem subtupleFiberCount_comp_col_equiv {R C C' α : Type*} {t : ℕ}
     (A : R → C → α) (σC : C' ≃ C) (e : Fin t ↪ C') (w : Fin t → α) :
     subtupleFiberCount (fun i c' ↦ A i (σC c')) e w =
       subtupleFiberCount A (e.trans σC.toEmbedding) w := rfl
+
 @[simp] theorem subtupleFiberCount_map_sym_equiv {R C α α' : Type*} {t : ℕ}
     (A : R → C → α) (π : C → (α ≃ α')) (e : Fin t ↪ C) (w : Fin t → α') :
     subtupleFiberCount (fun i c ↦ π c (A i c)) e w =
@@ -98,6 +103,7 @@ theorem subtupleFiberCount_congr {R C₁ C₂ α : Type*} {t : ℕ}
   rw [subtupleFiberCount_def, subtupleFiberCount_def]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun i ↦
     forall_congr' fun j ↦ ((π (e j)).eq_symm_apply).symm)
+
 /-- Reindexing the alphabet by a global equivalence `π : α ≃ α'` pulls back the target word. -/
 theorem subtupleFiberCount_map_equiv {R C α α' : Type*} {t : ℕ}
     (A : R → C → α) (π : α ≃ α') (e : Fin t ↪ C) (w : Fin t → α') :
@@ -113,6 +119,7 @@ theorem subtupleFiberCount_isotopism {R R' C C' α α' : Type*} {t : ℕ}
       subtupleFiberCount A (e.trans σC.toEmbedding) (fun j ↦ (π (e j)).symm (w j)) := by
   rw [subtupleFiberCount_map_sym_equiv, subtupleFiberCount_comp_row_equiv (fun i c' ↦ A i (σC c')),
     subtupleFiberCount_comp_col_equiv]
+
 @[simp] theorem subtupleFiberCount_reindex {R C α : Type*} {t t' : ℕ}
     (A : R → C → α) (τ : Fin t' ≃ Fin t) (e : Fin t ↪ C) (w : Fin t' → α) :
     subtupleFiberCount A (τ.toEmbedding.trans e) w = subtupleFiberCount A e (w ∘ τ.symm) := by
@@ -169,19 +176,25 @@ variable {R C α : Type*} [Fintype R] [Fintype C] [Fintype α] {t : ℕ} {A : R 
 
 /-- An orthogonal array has a positive number of runs (`0 < Fintype.card R`). -/
 theorem card_rows_pos (h : IsStrengthOA t A) : 0 < Fintype.card R := h.1
+
 /-- An orthogonal array has a positive alphabet cardinality (`0 < Fintype.card α`). -/
 theorem card_sym_pos (h : IsStrengthOA t A) : 0 < Fintype.card α := h.2.1
+
 /-- The strength `t` of an orthogonal array is at most `Fintype.card C`. -/
 theorem le_card_cols (h : IsStrengthOA t A) : t ≤ Fintype.card C := h.2.2.1
+
 /-- Multiplicative fiber balance `subtupleFiberCount A e w * |α| ^ t = |R|`. -/
 theorem subtupleFiberCount_mul_pow (h : IsStrengthOA t A) (e : Fin t ↪ C) (w : Fin t → α) :
     OrthogonalArray.subtupleFiberCount A e w * Fintype.card α ^ t = Fintype.card R := h.2.2.2 e w
+
 /-- The run index type `R` of an orthogonal array is nonempty. -/
 theorem nonempty_rows (h : IsStrengthOA t A) : Nonempty R :=
   Fintype.card_pos_iff.mp h.card_rows_pos
+
 /-- The symbol alphabet `α` of an orthogonal array is nonempty. -/
 theorem nonempty_sym (h : IsStrengthOA t A) : Nonempty α :=
   Fintype.card_pos_iff.mp h.card_sym_pos
+
 /-- Any orthogonal array of strength `t` admits at least one `t`-column embedding `Fin t ↪ C`. -/
 theorem nonempty_embedding (h : IsStrengthOA t A) : Nonempty (Fin t ↪ C) :=
   ⟨(Fin.castLEEmb h.le_card_cols).trans (Fintype.equivFin C).symm.toEmbedding⟩
@@ -194,26 +207,33 @@ theorem dvd_card_rows (h : IsStrengthOA t A) : Fintype.card α ^ t ∣ Fintype.c
 
 /-- The multiplicity index `μ = Fintype.card R / Fintype.card α ^ t` of an orthogonal array. -/
 def index : IsStrengthOA t A → ℕ := fun _ ↦ Fintype.card R / Fintype.card α ^ t
+
 lemma index_def (h : IsStrengthOA t A) : h.index = Fintype.card R / Fintype.card α ^ t := rfl
+
 /-- The index `h.index` satisfies `h.index * Fintype.card α ^ t = Fintype.card R`. -/
 theorem index_mul_pow_eq_card (h : IsStrengthOA t A) :
     h.index * Fintype.card α ^ t = Fintype.card R := Nat.div_mul_cancel h.dvd_card_rows
+
 /-- The index of an orthogonal array is strictly positive (`0 < h.index`). -/
 theorem index_pos (h : IsStrengthOA t A) : 0 < h.index := by
   refine Nat.pos_of_ne_zero fun hzero ↦ ?_
   have hcard := h.index_mul_pow_eq_card
   rw [hzero, zero_mul] at hcard; exact h.card_rows_pos.ne hcard
+
 /-- Every `t`-tuple fiber has cardinality `Fintype.card R / Fintype.card α ^ t`. -/
 theorem subtupleFiberCount_eq_div (h : IsStrengthOA t A) (e : Fin t ↪ C) (w : Fin t → α) :
     OrthogonalArray.subtupleFiberCount A e w = Fintype.card R / Fintype.card α ^ t :=
   Nat.eq_div_of_mul_eq_left (pow_ne_zero t h.card_sym_pos.ne') (h.subtupleFiberCount_mul_pow e w)
+
 /-- Every `t`-tuple fiber of an orthogonal array has cardinality equal to `h.index`. -/
 theorem subtupleFiberCount_eq_index (h : IsStrengthOA t A) (e : Fin t ↪ C) (w : Fin t → α) :
     OrthogonalArray.subtupleFiberCount A e w = h.index := h.subtupleFiberCount_eq_div e w
+
 /-- Every `t`-tuple fiber of an orthogonal array is nonempty (`0 < subtupleFiberCount A e w`). -/
 theorem subtupleFiberCount_pos (h : IsStrengthOA t A) (e : Fin t ↪ C) (w : Fin t → α) :
     0 < OrthogonalArray.subtupleFiberCount A e w :=
   (h.subtupleFiberCount_eq_index e w).symm ▸ h.index_pos
+
 /-- Every `t`-column projection `i ↦ (j ↦ A i (e j))` of an orthogonal array is surjective. -/
 theorem surjective_subtuple (h : IsStrengthOA t A) (e : Fin t ↪ C) :
     Function.Surjective (fun i : R ↦ fun j : Fin t ↦ A i (e j)) := fun w ↦ by
@@ -343,8 +363,10 @@ end BasicBridge
 
 /-- Parameter existence `ExistsOA N k q t` on `Fin N → Fin k → Fin q`. -/
 def ExistsOA (N k q t : ℕ) : Prop := ∃ A : Fin N → Fin k → Fin q, IsStrengthOA t A
+
 lemma existsOA_def (N k q t : ℕ) :
     ExistsOA N k q t = ∃ A : Fin N → Fin k → Fin q, IsStrengthOA t A := rfl
+
 @[simp, grind =] lemma existsOA_iff {N k q t : ℕ} :
     ExistsOA N k q t ↔ ∃ A : Fin N → Fin k → Fin q, IsStrengthOA t A := Iff.rfl
 
@@ -352,12 +374,15 @@ namespace ExistsOA
 /-- `ExistsOA N k q t` implies `0 < N`. -/
 theorem pos_left {N k q t : ℕ} (h : ExistsOA N k q t) : 0 < N := by
   obtain ⟨_, hA⟩ := h; simpa using hA.card_rows_pos
+
 /-- `ExistsOA N k q t` implies `0 < q`. -/
 theorem pos_levels {N k q t : ℕ} (h : ExistsOA N k q t) : 0 < q := by
   obtain ⟨_, hA⟩ := h; simpa using hA.card_sym_pos
+
 /-- `ExistsOA N k q t` implies `t ≤ k`. -/
 theorem le_degree {N k q t : ℕ} (h : ExistsOA N k q t) : t ≤ k := by
   obtain ⟨_, hA⟩ := h; simpa using hA.le_card_cols
+
 /-- `ExistsOA N k q t` implies `q ^ t ∣ N`. -/
 theorem pow_dvd {N k q t : ℕ} (h : ExistsOA N k q t) : q ^ t ∣ N := by
   obtain ⟨_, hA⟩ := h; simpa using hA.dvd_card_rows
@@ -385,12 +410,14 @@ theorem isStrengthOA_isotopism_iff_of_card_eq
       ext j; exact (π (e' j)).symm_apply_apply (w j)
     simpa [he', hw'] using h e' w'
   · exact fun h e' w' ↦ h (e'.trans σC.toEmbedding) (fun j ↦ (π (e' j)).symm (w' j))
+
 /-- Isotopism invariance under `σR`, `σC`, and `π : C' → (α ≃ α')` on a nonempty factor set `C'`. -/
 theorem isStrengthOA_isotopism_iff [Nonempty C']
     (σR : R' ≃ R) (σC : C' ≃ C) (π : C' → (α ≃ α')) :
     IsStrengthOA t (fun i' c' ↦ π c' (A (σR i') (σC c'))) ↔ IsStrengthOA t A := by
   obtain ⟨c₀⟩ := ‹Nonempty C'›
   exact isStrengthOA_isotopism_iff_of_card_eq σR σC π (Fintype.card_congr (π c₀)).symm
+
 /-- Isotopism invariance at positive strength `t ≠ 0` under `σR`, `σC`, and `π : C' → (α ≃ α')`. -/
 theorem isStrengthOA_isotopism_iff_of_ne_zero (ht : t ≠ 0)
     (σR : R' ≃ R) (σC : C' ≃ C) (π : C' → (α ≃ α')) :
@@ -401,10 +428,12 @@ theorem isStrengthOA_isotopism_iff_of_ne_zero (ht : t ≠ 0)
     exact ⟨fun h ↦ (ht (Nat.eq_zero_of_le_zero (hC' ▸ h.le_card_cols))).elim,
       fun h ↦ (ht (Nat.eq_zero_of_le_zero (hC ▸ h.le_card_cols))).elim⟩
   · exact isStrengthOA_isotopism_iff σR σC π
+
 /-- Isotopism invariance under `σR`, `σC`, and a single global symbol bijection `π : α ≃ α'`. -/
 theorem isStrengthOA_map_equiv_iff (σR : R' ≃ R) (σC : C' ≃ C) (π : α ≃ α') :
     IsStrengthOA t (fun i' c' ↦ π (A (σR i') (σC c'))) ↔ IsStrengthOA t A :=
   isStrengthOA_isotopism_iff_of_card_eq σR σC (fun _ ↦ π) (Fintype.card_congr π).symm
+
 /-- Forward transport of `IsStrengthOA t` along row, column, and global symbol equivalences. -/
 theorem IsStrengthOA.map_equiv (h : IsStrengthOA t A)
     (σR : R' ≃ R) (σC : C' ≃ C) (π : α ≃ α') :
@@ -418,18 +447,21 @@ theorem isStrengthOA_isotopism_perm_iff
     {t : ℕ} {A : R → C → α} (σR : R' ≃ R) (σC : C' ≃ C) (π : C' → Equiv.Perm α) :
     IsStrengthOA t (fun i' c' ↦ π c' (A (σR i') (σC c'))) ↔ IsStrengthOA t A :=
   isStrengthOA_isotopism_iff_of_card_eq σR σC π rfl
+
 /-- Reindexing rows by `σR : R' ≃ R` preserves `IsStrengthOA t`. -/
 theorem isStrengthOA_comp_row_equiv_iff
     {R R' C α : Type*} [Fintype R] [Fintype R'] [Fintype C] [Fintype α]
     {t : ℕ} {A : R → C → α} (σR : R' ≃ R) :
     IsStrengthOA t (fun i' c ↦ A (σR i') c) ↔ IsStrengthOA t A :=
   isStrengthOA_map_equiv_iff σR (Equiv.refl C) (Equiv.refl α)
+
 /-- Reindexing columns by `σC : C' ≃ C` preserves `IsStrengthOA t`. -/
 theorem isStrengthOA_comp_col_equiv_iff
     {R C C' α : Type*} [Fintype R] [Fintype C] [Fintype C'] [Fintype α]
     {t : ℕ} {A : R → C → α} (σC : C' ≃ C) :
     IsStrengthOA t (fun i c' ↦ A i (σC c')) ↔ IsStrengthOA t A :=
   isStrengthOA_map_equiv_iff (Equiv.refl R) σC (Equiv.refl α)
+
 /-- Mapping all entries by `π : α ≃ α'` preserves `IsStrengthOA t`. -/
 theorem isStrengthOA_comp_sym_equiv_iff
     {R C α α' : Type*} [Fintype R] [Fintype C] [Fintype α] [Fintype α']
@@ -443,13 +475,16 @@ variable {R C α : Type*} [Fintype R] [Fintype C] [Fintype α] [AddGroup α] {t 
 theorem isStrengthOA_add_right_iff (v : C → α) :
     IsStrengthOA t (fun i c ↦ A i c + v c) ↔ IsStrengthOA t A :=
   isStrengthOA_isotopism_perm_iff (Equiv.refl R) (Equiv.refl C) (fun c ↦ Equiv.addRight (v c))
+
 /-- Left columnwise translation `(i, c) ↦ v c + A i c` preserves `IsStrengthOA t`. -/
 theorem isStrengthOA_add_left_iff (v : C → α) :
     IsStrengthOA t (fun i c ↦ v c + A i c) ↔ IsStrengthOA t A :=
   isStrengthOA_isotopism_perm_iff (Equiv.refl R) (Equiv.refl C) (fun c ↦ Equiv.addLeft (v c))
+
 /-- Forward right columnwise translation of an orthogonal array over an additive group `α`. -/
 theorem IsStrengthOA.add_right (h : IsStrengthOA t A) (v : C → α) :
     IsStrengthOA t (fun i c ↦ A i c + v c) := (isStrengthOA_add_right_iff v).mpr h
+
 /-- Forward left columnwise translation of an orthogonal array over an additive group `α`. -/
 theorem IsStrengthOA.add_left (h : IsStrengthOA t A) (v : C → α) :
     IsStrengthOA t (fun i c ↦ v c + A i c) := (isStrengthOA_add_left_iff v).mpr h
@@ -468,10 +503,12 @@ theorem existsOA_iff_of_card_eq {N k q t : ℕ}
   exact ⟨fun ⟨B, hB⟩ ↦ ⟨fun i c ↦ eα.symm (B (eR.symm i) (eC.symm c)),
       hB.map_equiv eR.symm eC.symm eα.symm⟩,
     fun ⟨A, hA⟩ ↦ ⟨fun i c ↦ eα (A (eR i) (eC c)), hA.map_equiv eR eC eα⟩⟩
+
 /-- Any orthogonal array `A : R → C → α` of strength `t` witnesses `ExistsOA |R| |C| |α| t`. -/
 theorem IsStrengthOA.existsOA {t : ℕ} {A : R → C → α} (h : IsStrengthOA t A) :
     ExistsOA (Fintype.card R) (Fintype.card C) (Fintype.card α) t :=
   (existsOA_iff_of_card_eq rfl rfl rfl).mpr ⟨A, h⟩
+
 /-- Any orthogonal array `A` of strength `t` with cardinalities `N, k, q` witnesses `ExistsOA`. -/
 theorem IsStrengthOA.existsOA_of_card_eq {N k q t : ℕ} {A : R → C → α}
     (h : IsStrengthOA t A)
@@ -543,6 +580,7 @@ theorem IsStrengthOA.mono {t t' : ℕ} {A : R → C → α}
     (h : IsStrengthOA t A) (ht' : t' ≤ t) : IsStrengthOA t' A := by
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le ht'; subst hd; clear ht'
   induction d with | zero => exact h | succ _ ih => exact ih h.of_succ
+
 /-- Under strength reduction from `t` to `t' ≤ t`, the index multiplies by `|α| ^ (t - t')`. -/
 theorem IsStrengthOA.index_mono {t t' : ℕ} {A : R → C → α}
     (h : IsStrengthOA t A) (ht' : t' ≤ t) :
@@ -551,6 +589,7 @@ theorem IsStrengthOA.index_mono {t t' : ℕ} {A : R → C → α}
   refine Nat.eq_of_mul_eq_mul_right hpow ?_
   rw [(h.mono ht').index_mul_pow_eq_card, mul_assoc, ← pow_add, Nat.sub_add_cancel ht',
     h.index_mul_pow_eq_card]
+
 /-- Strength-`0` characterization: `IsStrengthOA 0 A` holds iff `0 < |R| ∧ 0 < |α|`. -/
 theorem isStrengthOA_zero_iff {A : R → C → α} :
     IsStrengthOA 0 A ↔ 0 < Fintype.card R ∧ 0 < Fintype.card α := by
@@ -561,6 +600,7 @@ end StrengthMono
 /-- Monotonicity of `ExistsOA` in strength: `t' ≤ t → ExistsOA N k q t → ExistsOA N k q t'`. -/
 theorem ExistsOA.mono_strength {N k q t t' : ℕ} (ht' : t' ≤ t) (h : ExistsOA N k q t) :
     ExistsOA N k q t' := by obtain ⟨A, hA⟩ := h; exact ⟨A, hA.mono ht'⟩
+
 /-- Characterization of `ExistsOA N k q 0` by `0 < N ∧ 0 < q`. -/
 theorem existsOA_zero_iff {N k q : ℕ} : ExistsOA N k q 0 ↔ 0 < N ∧ 0 < q :=
   ⟨fun h ↦ ⟨h.pos_left, h.pos_levels⟩, fun ⟨hN, hq⟩ ↦
@@ -631,8 +671,10 @@ end LowStrengthFibers
 /-- Bush's Kronecker product `bushProd A₁ A₂ : (R₁ × R₂) → C → (α₁ × α₂)`. -/
 def bushProd {R₁ R₂ C α₁ α₂ : Type*} (A₁ : R₁ → C → α₁) (A₂ : R₂ → C → α₂) :
     R₁ × R₂ → C → α₁ × α₂ := fun p c ↦ (A₁ p.1 c, A₂ p.2 c)
+
 lemma bushProd_def {R₁ R₂ C α₁ α₂ : Type*} (A₁ : R₁ → C → α₁) (A₂ : R₂ → C → α₂) :
     bushProd A₁ A₂ = fun p c ↦ (A₁ p.1 c, A₂ p.2 c) := rfl
+
 @[simp, grind =] lemma bushProd_apply {R₁ R₂ C α₁ α₂ : Type*}
     (A₁ : R₁ → C → α₁) (A₂ : R₂ → C → α₂) (p : R₁ × R₂) (c : C) :
     bushProd A₁ A₂ p c = (A₁ p.1 c, A₂ p.2 c) := rfl
@@ -685,6 +727,7 @@ theorem ExistsOA.mul_rows {m N k q t : ℕ} (hm : 1 ≤ m) (h : ExistsOA N k q t
   induction d with
   | zero => simpa using h
   | succ d ih => exact (show (1 + (d + 1)) * N = (1 + d) * N + N by ring) ▸ ih.add_rows h
+
 /-- Right scalar run multiples in `ExistsOA` for `1 ≤ m`. -/
 theorem ExistsOA.rows_mul {m N k q t : ℕ} (hm : 1 ≤ m) (h : ExistsOA N k q t) :
     ExistsOA (N * m) k q t := mul_comm N m ▸ h.mul_rows hm
@@ -736,7 +779,9 @@ theorem ExistsOA.mul {N₁ N₂ k q₁ q₂ t : ℕ}
 
 /-- The full-factorial evaluation array `(C → α) → C → α`, `(x, c) ↦ x c`. -/
 def fullFactorialArray (C α : Type*) : (C → α) → C → α := fun x c ↦ x c
+
 lemma fullFactorialArray_def (C α : Type*) : fullFactorialArray C α = fun x c ↦ x c := rfl
+
 @[simp, grind =] lemma fullFactorialArray_apply {C α : Type*} (x : C → α) (c : C) :
     fullFactorialArray C α x c = x c := rfl
 
@@ -771,13 +816,17 @@ theorem isStrengthOA_fullFactorialArray_of_le (C α : Type*) [Fintype C] [Fintyp
 family `L : ι → LatinSquare α`. -/
 def molsArray {ι α : Type*} (L : ι → LatinSquare α) (p : α × α) (c : Fin 2 ⊕ ι) : α :=
   match c with | Sum.inl 0 => p.1 | Sum.inl 1 => p.2 | Sum.inr s => L s p.1 p.2
+
 lemma molsArray_def {ι α : Type*} (L : ι → LatinSquare α) (p : α × α) (c : Fin 2 ⊕ ι) :
     molsArray L p c =
       match c with | Sum.inl 0 => p.1 | Sum.inl 1 => p.2 | Sum.inr s => L s p.1 p.2 := rfl
+
 @[simp, grind =] lemma molsArray_inl_zero {ι α : Type*} (L : ι → LatinSquare α) (p : α × α) :
     molsArray L p (Sum.inl 0) = p.1 := rfl
+
 @[simp, grind =] lemma molsArray_inl_one {ι α : Type*} (L : ι → LatinSquare α) (p : α × α) :
     molsArray L p (Sum.inl 1) = p.2 := rfl
+
 @[simp, grind =] lemma molsArray_inr {ι α : Type*} (L : ι → LatinSquare α) (p : α × α) (s : ι) :
     molsArray L p (Sum.inr s) = L s p.1 p.2 := rfl
 
@@ -816,6 +865,7 @@ theorem isStrengthOA_molsArray {ι α : Type*} [Fintype ι] [Fintype α] [Nonemp
     ⟨fun ⟨p, hp⟩ ⟨q, hq⟩ ↦ Subtype.ext <|
       (huniq p (Prod.ext (hp 0) (hp 1))).trans (huniq q (Prod.ext (hq 0) (hq 1))).symm⟩
   rw [subtupleFiberCount_def, Nat.card_unique, one_mul, sq, Fintype.card_prod]
+
 /-- The orthogonal array `molsArray L` of a MOLS family has index `1`. -/
 theorem index_molsArray {ι α : Type*} [Fintype ι] [Fintype α] [Nonempty α]
     {L : ι → LatinSquare α} (hL : LatinSquare.AreMutuallyOrthogonal L) :
@@ -829,6 +879,7 @@ theorem existsOA_pow_self {k q t : ℕ} (hq : 0 < q) (ht : t ≤ k) : ExistsOA (
   have : Nonempty (Fin q) := Fin.pos_iff_nonempty.mp hq
   exact (isStrengthOA_fullFactorialArray_of_le (Fin k) (Fin q)
     (by simpa using ht)).existsOA_of_card_eq (by simp) (by simp) (by simp)
+
 /-- Over a `1`-symbol alphabet (`|α| = 1`), every array with `0 < |R|` and `t ≤ |C|` is an OA. -/
 theorem isStrengthOA_of_card_sym_eq_one
     {R C α : Type*} [Fintype R] [Fintype C] [Fintype α] {t : ℕ} {A : R → C → α}
@@ -841,11 +892,13 @@ theorem isStrengthOA_of_card_sym_eq_one
     exact Nat.card_congr ⟨Subtype.val, fun i ↦ ⟨i, fun _ ↦ Subsingleton.elim _ _⟩,
       fun ⟨_, _⟩ ↦ rfl, fun _ ↦ rfl⟩
   rw [heq, hα, one_pow, mul_one]
+
 /-- Over `[Unique α]` and `[Nonempty R]`, every array with `t ≤ Fintype.card C` has strength `t`. -/
 theorem isStrengthOA_of_unique
     {R C α : Type*} [Fintype R] [Nonempty R] [Fintype C] [Fintype α] [Unique α]
     {t : ℕ} (A : R → C → α) (ht : t ≤ Fintype.card C) : IsStrengthOA t A :=
   isStrengthOA_of_card_sym_eq_one Fintype.card_pos Fintype.card_unique ht
+
 /-- Trivial-alphabet parameter existence: `0 < N → t ≤ k → ExistsOA N k 1 t`. -/
 theorem existsOA_levels_one {N k t : ℕ} (hN : 0 < N) (ht : t ≤ k) : ExistsOA N k 1 t :=
   ⟨fun _ _ ↦ 0, isStrengthOA_of_card_sym_eq_one (by simpa using hN) (by simp)
@@ -871,6 +924,7 @@ theorem existsOA_sq_add_two_of_areMutuallyOrthogonal
     (hL : LatinSquare.AreMutuallyOrthogonal L) : ExistsOA (q ^ 2) (m + 2) q 2 := by
   have : Nonempty (Fin q) := Fin.pos_iff_nonempty.mp hq
   exact hL.existsOA (Fintype.card_fin m) (Fintype.card_fin q)
+
 /-- Every finite field `K` of cardinality `q = |K|` admits `ExistsOA (q ^ 2) (q + 1) q 2`. -/
 theorem existsOA_sq_succ_of_field (K : Type*) [Field K] [Fintype K] :
     ExistsOA (Fintype.card K ^ 2) (Fintype.card K + 1) (Fintype.card K) 2 := by
@@ -886,10 +940,12 @@ def evenParityOAFinFour (i : Fin 4) : Fin 3 → Fin 2
   | 0 => ⟨i.val / 2, by omega⟩
   | 1 => ⟨i.val % 2, by omega⟩
   | 2 => ⟨i.val / 2, by omega⟩ + ⟨i.val % 2, by omega⟩
+
 lemma evenParityOAFinFour_def (i : Fin 4) (c : Fin 3) :
     evenParityOAFinFour i c = match c with
       | 0 => ⟨i.val / 2, by omega⟩ | 1 => ⟨i.val % 2, by omega⟩
       | 2 => ⟨i.val / 2, by omega⟩ + ⟨i.val % 2, by omega⟩ := rfl
+
 /-- `evenParityOAFinFour` is a strength-`2` orthogonal array on `Fin 4 → Fin 3 → Fin 2`. -/
 theorem isStrengthOA_evenParityOAFinFour : IsStrengthOA 2 evenParityOAFinFour := by
   let L : Unit → LatinSquare (Fin 2) := fun _ ↦ LatinSquare.add (Fin 2)
@@ -910,15 +966,19 @@ theorem isStrengthOA_evenParityOAFinFour : IsStrengthOA 2 evenParityOAFinFour :=
   have hEq : evenParityOAFinFour = fun i c ↦ molsArray L (σR i) (σC c) := by
     ext i c; fin_cases i <;> fin_cases c <;> rfl
   rw [hEq]; exact (isStrengthOA_molsArray hL).map_equiv σR σC (Equiv.refl (Fin 2))
+
 /-- `evenParityOAFinFour` is not a strength-`3` orthogonal array (`8 ∤ 4`). -/
 theorem not_isStrengthOA_three_evenParityOAFinFour :
     ¬ IsStrengthOA 3 evenParityOAFinFour := fun h ↦ by
   have hdvd : (2 : ℕ) ^ 3 ∣ 4 := by simpa using h.dvd_card_rows
   omega
+
 /-- The repeated-row binary array on `Fin 4 → Fin 3 → Fin 2` (strength `1`, not strength `2`). -/
 def repeatedRowArrayFinFour : Fin 4 → Fin 3 → Fin 2 := fun i _ ↦ ⟨i.val / 2, by omega⟩
+
 lemma repeatedRowArrayFinFour_def (i : Fin 4) (c : Fin 3) :
     repeatedRowArrayFinFour i c = ⟨i.val / 2, by omega⟩ := rfl
+
 /-- `repeatedRowArrayFinFour` is a strength-`1` orthogonal array. -/
 theorem isStrengthOA_one_repeatedRowArrayFinFour :
     IsStrengthOA 1 repeatedRowArrayFinFour := by
@@ -929,6 +989,7 @@ theorem isStrengthOA_one_repeatedRowArrayFinFour :
         Finset.univ.filter (fun i : Fin 4 ↦ (⟨i.val / 2, by omega⟩ : Fin 2) = w 0) := by
     ext i; simp [Fin.forall_fin_one, repeatedRowArrayFinFour_def]
   rw [hfin]; generalize w 0 = b; fin_cases b <;> decide
+
 /-- `repeatedRowArrayFinFour` is not a strength-`2` orthogonal array. -/
 theorem not_isStrengthOA_two_repeatedRowArrayFinFour :
     ¬ IsStrengthOA 2 repeatedRowArrayFinFour := fun h ↦ by

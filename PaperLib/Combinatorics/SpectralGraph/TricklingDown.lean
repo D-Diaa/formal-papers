@@ -144,7 +144,9 @@ theorem wInner_comm (f g : V → ℝ) : G.wInner f g = G.wInner g f :=
   Finset.sum_congr rfl fun _ _ ↦ by ring
 
 @[simp, grind =] theorem wInner_zero_left (g : V → ℝ) : G.wInner 0 g = 0 := by simp [wInner_def]
+
 @[simp, grind =] theorem wInner_zero_right (f : V → ℝ) : G.wInner f 0 = 0 := by simp [wInner_def]
+
 @[simp, grind =] theorem wInner_one_one : G.wInner 1 1 = 1 := by simp [wInner_def]
 
 /-- Linearity of `G.wInner` in the first argument. -/
@@ -176,6 +178,7 @@ noncomputable def wNormSq (f : V → ℝ) : ℝ := G.wInner f f
 theorem wNormSq_def (f : V → ℝ) : G.wNormSq f = G.wInner f f := rfl
 
 @[simp, grind =] theorem wNormSq_zero : G.wNormSq 0 = 0 := G.wInner_zero_left 0
+
 @[simp, grind =] theorem wNormSq_one : G.wNormSq 1 = 1 := G.wInner_one_one
 
 /-- Nonnegativity of `G.wNormSq f`. -/
@@ -571,6 +574,7 @@ noncomputable def setWeight (A : Finset V) : ℝ := ∑ u ∈ A, G.w₀ u
 theorem setWeight_def (A : Finset V) : G.setWeight A = ∑ u ∈ A, G.w₀ u := rfl
 
 @[simp, grind =] theorem setWeight_empty : G.setWeight ∅ = 0 := by simp [setWeight_def]
+
 @[simp, grind =] theorem setWeight_univ : G.setWeight Finset.univ = 1 := G.sum_w₀
 
 /-- Nonnegativity of `G.setWeight A`. -/
@@ -1020,6 +1024,7 @@ noncomputable def skeleton1 : WeightedGraph V where
   w₀_pos' := X.w₀_pos'
 
 @[simp, grind =] theorem skeleton1_w₁ (u v : V) : X.skeleton1.w₁ u v = X.w₁ u v := rfl
+
 @[simp, grind =] theorem skeleton1_w₀ (u : V) : X.skeleton1.w₀ u = X.w₀ u := rfl
 
 /-- Link vertex type `{v : V // 0 < X.w₁ u v}` of a vertex `u : V`. -/

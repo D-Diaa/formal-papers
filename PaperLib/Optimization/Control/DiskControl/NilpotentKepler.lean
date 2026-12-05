@@ -64,6 +64,7 @@ namespace PaperLib.Optimization.Control
 section NilpotentKepler
 
 private abbrev E4 := EuclideanSpace ℝ (Fin 4)
+
 private abbrev Z4 := E4 × StrongDual ℝ E4
 
 /-- Drift vector field of the nilpotent planar minimum-time Kepler system:

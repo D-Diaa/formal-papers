@@ -61,8 +61,10 @@ section EmbeddingAndNorm
 -/
 @[expose] def embeddingMatrix {N Nhat : ℕ} (φ : Fin N → Fin Nhat) : Matrix (Fin N) (Fin Nhat) ℝ :=
   Matrix.of fun i j ↦ if φ i = j then 1 else 0
+
 theorem embeddingMatrix_def {N Nhat : ℕ} (φ : Fin N → Fin Nhat) :
     embeddingMatrix φ = Matrix.of fun i j ↦ if φ i = j then 1 else 0 := rfl
+
 @[simp, grind =] theorem embeddingMatrix_apply {N Nhat : ℕ} (φ : Fin N → Fin Nhat)
     (i : Fin N) (j : Fin Nhat) : embeddingMatrix φ i j = if φ i = j then 1 else 0 := rfl
 
@@ -100,8 +102,10 @@ theorem embeddingMatrix_transpose_mul_diagonal_mul {N Nhat : ℕ} (φ : Fin N �
 /-- Reduced volume norm matrix `H_Ω = Eᵀ * H⁺ * E` on deduplicated nodes `Fin Nhat`. -/
 @[expose] def reducedNorm {N Nhat : ℕ} (E : Matrix (Fin N) (Fin Nhat) ℝ)
     (Hplus : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin Nhat) (Fin Nhat) ℝ := Eᵀ * Hplus * E
+
 theorem reducedNorm_def {N Nhat : ℕ} (E : Matrix (Fin N) (Fin Nhat) ℝ)
     (Hplus : Matrix (Fin N) (Fin N) ℝ) : reducedNorm E Hplus = Eᵀ * Hplus * E := rfl
+
 @[simp, grind =] theorem reducedNorm_apply {N Nhat : ℕ} (E : Matrix (Fin N) (Fin Nhat) ℝ)
     (Hplus : Matrix (Fin N) (Fin N) ℝ) (j k : Fin Nhat) :
     reducedNorm E Hplus j k = (Eᵀ * Hplus * E) j k := rfl
@@ -224,9 +228,11 @@ section MultiBlockGreens
 @[expose] noncomputable def reducedLaplacian {N Nhat : ℕ} (HΩ : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (E : Matrix (Fin N) (Fin Nhat) ℝ) (Hplus DL_tilde_plus : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin Nhat) (Fin Nhat) ℝ := HΩ⁻¹ * Eᵀ * Hplus * DL_tilde_plus * E
+
 theorem reducedLaplacian_def {N Nhat : ℕ} (HΩ : Matrix (Fin Nhat) (Fin Nhat) ℝ)
     (E : Matrix (Fin N) (Fin Nhat) ℝ) (Hplus DL_tilde_plus : Matrix (Fin N) (Fin N) ℝ) :
     reducedLaplacian HΩ E Hplus DL_tilde_plus = HΩ⁻¹ * Eᵀ * Hplus * DL_tilde_plus * E := rfl
+
 @[simp, grind =] theorem reducedLaplacian_apply {N Nhat : ℕ}
     (HΩ : Matrix (Fin Nhat) (Fin Nhat) ℝ) (E : Matrix (Fin N) (Fin Nhat) ℝ)
     (Hplus DL_tilde_plus : Matrix (Fin N) (Fin N) ℝ) (j k : Fin Nhat) :
@@ -284,9 +290,11 @@ theorem BlockFace.sum_univ {α : Type*} [AddCommMonoid α] (g : BlockFace → α
 @[expose]
 def BlockFace.extract (f : BlockFace) (m : ℕ) : Matrix (Fin m) (Fin m × Fin m) ℝ := match f with
   | .west => faceWest m | .east => faceEast m | .south => faceSouth m | .north => faceNorth m
+
 theorem BlockFace.extract_def (f : BlockFace) (m : ℕ) : f.extract m = match f with
     | .west => faceWest m | .east => faceEast m
     | .south => faceSouth m | .north => faceNorth m := rfl
+
 @[simp, grind =] theorem BlockFace.extract_apply (f : BlockFace) (m : ℕ) (j : Fin m)
     (kl : Fin m × Fin m) : f.extract m j kl = match f with
       | .west => if j = kl.2 ∧ kl.1.1 = 0 then 1 else 0
@@ -301,10 +309,12 @@ theorem BlockFace.extract_def (f : BlockFace) (m : ℕ) : f.extract m = match f 
   match f with
   | .west => faceNormWest ω D₁ x y | .east => faceNormEast ω D₁ x y
   | .south => faceNormSouth ω D₁ x y | .north => faceNormNorth ω D₁ x y
+
 theorem BlockFace.faceNorm_def (f : BlockFace) {m : ℕ} (ω : Fin m → ℝ)
     (D₁ : Matrix (Fin m) (Fin m) ℝ) (x y : Fin m × Fin m → ℝ) : f.faceNorm ω D₁ x y = match f with
       | .west => faceNormWest ω D₁ x y | .east => faceNormEast ω D₁ x y
       | .south => faceNormSouth ω D₁ x y | .north => faceNormNorth ω D₁ x y := rfl
+
 @[simp, grind =] theorem BlockFace.faceNorm_apply (f : BlockFace) {m : ℕ} (ω : Fin m → ℝ)
     (D₁ : Matrix (Fin m) (Fin m) ℝ) (x y : Fin m × Fin m → ℝ) (j k : Fin m) :
     f.faceNorm ω D₁ x y j k = match f with
@@ -325,10 +335,12 @@ noncomputable def BlockFace.normalDeriv (f : BlockFace) {m : ℕ} (D₁ : Matrix
     (x y : Fin m × Fin m → ℝ) : Matrix (Fin m) (Fin m × Fin m) ℝ := match f with
   | .west => normalDerivWest D₁ x y | .east => normalDerivEast D₁ x y
   | .south => normalDerivSouth D₁ x y | .north => normalDerivNorth D₁ x y
+
 theorem BlockFace.normalDeriv_def (f : BlockFace) {m : ℕ} (D₁ : Matrix (Fin m) (Fin m) ℝ)
     (x y : Fin m × Fin m → ℝ) : f.normalDeriv D₁ x y = match f with
       | .west => normalDerivWest D₁ x y | .east => normalDerivEast D₁ x y
       | .south => normalDerivSouth D₁ x y | .north => normalDerivNorth D₁ x y := rfl
+
 @[simp, grind =] theorem BlockFace.normalDeriv_apply (f : BlockFace) {m : ℕ}
     (D₁ : Matrix (Fin m) (Fin m) ℝ) (x y : Fin m × Fin m → ℝ) (j : Fin m) (kl : Fin m × Fin m) :
     f.normalDeriv D₁ x y j kl = match f with
@@ -341,8 +353,10 @@ theorem BlockFace.normalDeriv_def (f : BlockFace) {m : ℕ} (D₁ : Matrix (Fin 
 @[expose] def multiBlockNodeEquiv {K : ℕ} (m : Fin K → ℕ) :
     ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin (∑ b : Fin K, m b * m b) :=
   (Equiv.sigmaCongrRight fun _ ↦ finProdFinEquiv).trans finSigmaFinEquiv
+
 theorem multiBlockNodeEquiv_def {K : ℕ} (m : Fin K → ℕ) : multiBlockNodeEquiv m =
     (Equiv.sigmaCongrRight fun _ ↦ finProdFinEquiv).trans finSigmaFinEquiv := rfl
+
 @[simp, grind =] theorem multiBlockNodeEquiv_apply {K : ℕ} (m : Fin K → ℕ)
     (x : (b : Fin K) × (Fin (m b) × Fin (m b))) :
     multiBlockNodeEquiv m x = finSigmaFinEquiv ⟨x.1, finProdFinEquiv x.2⟩ := rfl
@@ -351,9 +365,11 @@ theorem multiBlockNodeEquiv_def {K : ℕ} (m : Fin K → ℕ) : multiBlockNodeEq
 @[expose] def blockRestr {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (b : Fin K) :
     Matrix (Fin (m b) × Fin (m b)) (Fin N) ℝ := Matrix.of fun ij p ↦ if e ⟨b, ij⟩ = p then 1 else 0
+
 theorem blockRestr_def {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (b : Fin K) :
     blockRestr e b = Matrix.of fun ij p ↦ if e ⟨b, ij⟩ = p then 1 else 0 := rfl
+
 @[simp, grind =] theorem blockRestr_apply {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (b : Fin K)
     (ij : Fin (m b) × Fin (m b)) (p : Fin N) :
@@ -392,10 +408,12 @@ theorem blockRestr_mul_transpose_of_ne {K N : ℕ} {m : Fin K → ℕ}
 def blockDiag {K N : ℕ} {m : Fin K → ℕ} (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N)
     (M : ∀ b : Fin K, Matrix (Fin (m b) × Fin (m b)) (Fin (m b) × Fin (m b)) ℝ) :
     Matrix (Fin N) (Fin N) ℝ := ∑ b : Fin K, (blockRestr e b)ᵀ * M b * blockRestr e b
+
 theorem blockDiag_def {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N)
     (M : ∀ b : Fin K, Matrix (Fin (m b) × Fin (m b)) (Fin (m b) × Fin (m b)) ℝ) :
     blockDiag e M = ∑ b : Fin K, (blockRestr e b)ᵀ * M b * blockRestr e b := rfl
+
 @[simp, grind =] theorem blockDiag_apply {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N)
     (M : ∀ b : Fin K, Matrix (Fin (m b) × Fin (m b)) (Fin (m b) × Fin (m b)) ℝ) (p q : Fin N) :
@@ -461,8 +479,10 @@ theorem blockDiag_diagonal {K N : ℕ} {m : Fin K → ℕ}
 /-- Permutation matrix `Π ∈ ℝ^{m₁ × m₂}` induced by `σ : Fin m₁ ≃ Fin m₂`. -/
 @[expose] def permMatrix {m₁ m₂ : ℕ} (σ : Fin m₁ ≃ Fin m₂) : Matrix (Fin m₁) (Fin m₂) ℝ :=
   Matrix.of fun i j ↦ if σ i = j then 1 else 0
+
 theorem permMatrix_def {m₁ m₂ : ℕ} (σ : Fin m₁ ≃ Fin m₂) :
     permMatrix σ = Matrix.of fun i j ↦ if σ i = j then 1 else 0 := rfl
+
 @[simp, grind =] theorem permMatrix_apply {m₁ m₂ : ℕ} (σ : Fin m₁ ≃ Fin m₂)
     (i : Fin m₁) (j : Fin m₂) : permMatrix σ i j = if σ i = j then 1 else 0 := rfl
 
@@ -492,9 +512,11 @@ structure InterfacePair (K : ℕ) (m : Fin K → ℕ) where
 @[expose] def interfaceFace {K R : ℕ} {m : Fin K → ℕ} (pairs : Fin R → InterfacePair K m) :
     Fin R × Bool → Fin K × BlockFace
   | (r, false) => (pairs r).left | (r, true) => (pairs r).right
+
 theorem interfaceFace_def {K R : ℕ} {m : Fin K → ℕ} (pairs : Fin R → InterfacePair K m) :
     interfaceFace pairs = fun rb ↦
       match rb with | (r, false) => (pairs r).left | (r, true) => (pairs r).right := rfl
+
 @[simp, grind =] theorem interfaceFace_apply {K R : ℕ} {m : Fin K → ℕ}
     (pairs : Fin R → InterfacePair K m) (r : Fin R) (b : Bool) :
     interfaceFace pairs (r, b) = if b then (pairs r).right else (pairs r).left := by
@@ -504,9 +526,11 @@ theorem interfaceFace_def {K R : ℕ} {m : Fin K → ℕ} (pairs : Fin R → Int
 @[expose] def liftedFaceExtract {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (p : Fin K × BlockFace) :
     Matrix (Fin (m p.1)) (Fin N) ℝ := p.2.extract (m p.1) * blockRestr e p.1
+
 theorem liftedFaceExtract_def {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (p : Fin K × BlockFace) :
     liftedFaceExtract e p = p.2.extract (m p.1) * blockRestr e p.1 := rfl
+
 @[simp, grind =] theorem liftedFaceExtract_apply {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (p : Fin K × BlockFace)
     (i : Fin (m p.1)) (q : Fin N) :
@@ -518,10 +542,12 @@ theorem liftedFaceExtract_def {K N : ℕ} {m : Fin K → ℕ}
     (blocks : ∀ b, CurvilinearBlock (m b)) (p : Fin K × BlockFace) :
     Matrix (Fin (m p.1)) (Fin N) ℝ :=
   p.2.normalDeriv (blocks p.1).D₁ (blocks p.1).x (blocks p.1).y * blockRestr e p.1
+
 theorem liftedNormalDeriv_def {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (blocks : ∀ b, CurvilinearBlock (m b))
     (p : Fin K × BlockFace) : liftedNormalDeriv e blocks p =
       p.2.normalDeriv (blocks p.1).D₁ (blocks p.1).x (blocks p.1).y * blockRestr e p.1 := rfl
+
 @[simp, grind =] theorem liftedNormalDeriv_apply {K N : ℕ} {m : Fin K → ℕ}
     (e : ((b : Fin K) × (Fin (m b) × Fin (m b))) ≃ Fin N) (blocks : ∀ b, CurvilinearBlock (m b))
     (p : Fin K × BlockFace) (i : Fin (m p.1)) (q : Fin N) : liftedNormalDeriv e blocks p i q =
@@ -532,9 +558,11 @@ theorem liftedNormalDeriv_def {K N : ℕ} {m : Fin K → ℕ}
 noncomputable def blockFaceNorm {K : ℕ} {m : Fin K → ℕ} (blocks : ∀ b, CurvilinearBlock (m b))
     (p : Fin K × BlockFace) : Matrix (Fin (m p.1)) (Fin (m p.1)) ℝ :=
   p.2.faceNorm (blocks p.1).ω (blocks p.1).D₁ (blocks p.1).x (blocks p.1).y
+
 theorem blockFaceNorm_def {K : ℕ} {m : Fin K → ℕ} (blocks : ∀ b, CurvilinearBlock (m b))
     (p : Fin K × BlockFace) : blockFaceNorm blocks p =
       p.2.faceNorm (blocks p.1).ω (blocks p.1).D₁ (blocks p.1).x (blocks p.1).y := rfl
+
 @[grind =] theorem blockFaceNorm_apply {K : ℕ} {m : Fin K → ℕ}
     (blocks : ∀ b, CurvilinearBlock (m b)) (p : Fin K × BlockFace) (i j : Fin (m p.1)) :
     blockFaceNorm blocks p i j =
@@ -559,6 +587,7 @@ namespace MultiBlockGrid
 /-- Deduplication embedding matrix `E` of a `MultiBlockGrid`. -/
 @[expose] def E {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : Matrix (Fin N) (Fin Nhat) ℝ :=
   embeddingMatrix G.φ
+
 theorem E_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : G.E = embeddingMatrix G.φ := rfl
 
 /-- Unmerged block-diagonal volume weights `w_p = ω_i ω_j J_{i, j}` indexed by `Fin N`. -/
@@ -566,6 +595,7 @@ theorem E_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : G.E = embeddi
 def volumeWeightsPlus {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : Fin N → ℝ := fun p ↦
   let x := G.nodeEquiv.symm p; (G.blocks x.1).ω x.2.1 * (G.blocks x.1).ω x.2.2 *
     (G.blocks x.1).jacobian x.2
+
 theorem volumeWeightsPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.volumeWeightsPlus = fun p ↦ let x := G.nodeEquiv.symm p
       (G.blocks x.1).ω x.2.1 * (G.blocks x.1).ω x.2.2 * (G.blocks x.1).jacobian x.2 := rfl
@@ -574,6 +604,7 @@ theorem volumeWeightsPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
 @[expose]
 def volumeNormPlus {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : Matrix (Fin N) (Fin N) ℝ :=
   blockDiag G.nodeEquiv (fun b ↦ (G.blocks b).volumeNorm)
+
 theorem volumeNormPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.volumeNormPlus = blockDiag G.nodeEquiv (fun b ↦ (G.blocks b).volumeNorm) := rfl
 
@@ -586,6 +617,7 @@ theorem volumeNormPlus_eq_diagonal {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nh
 /-- Reduced multi-block volume norm `H_Ω = Eᵀ H⁺ E`. -/
 @[expose] def reducedVolumeNorm {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     Matrix (Fin Nhat) (Fin Nhat) ℝ := reducedNorm G.E G.volumeNormPlus
+
 theorem reducedVolumeNorm_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.reducedVolumeNorm = reducedNorm G.E G.volumeNormPlus := rfl
 
@@ -593,6 +625,7 @@ theorem reducedVolumeNorm_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
 @[expose] noncomputable def physDxPlus {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     Matrix (Fin N) (Fin N) ℝ :=
   blockDiag G.nodeEquiv (fun b ↦ physDx (G.blocks b).D₁ (G.blocks b).x (G.blocks b).y)
+
 theorem physDxPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : G.physDxPlus =
     blockDiag G.nodeEquiv (fun b ↦ physDx (G.blocks b).D₁ (G.blocks b).x (G.blocks b).y) := rfl
 
@@ -600,6 +633,7 @@ theorem physDxPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : G.ph
 @[expose] noncomputable def physDyPlus {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     Matrix (Fin N) (Fin N) ℝ :=
   blockDiag G.nodeEquiv (fun b ↦ physDy (G.blocks b).D₁ (G.blocks b).x (G.blocks b).y)
+
 theorem physDyPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : G.physDyPlus =
     blockDiag G.nodeEquiv (fun b ↦ physDy (G.blocks b).D₁ (G.blocks b).x (G.blocks b).y) := rfl
 
@@ -607,6 +641,7 @@ theorem physDyPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : G.ph
 @[expose] noncomputable def physLaplacianPlus {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     Matrix (Fin N) (Fin N) ℝ :=
   blockDiag G.nodeEquiv (fun b ↦ physLaplacian (G.blocks b).D₁ (G.blocks b).x (G.blocks b).y)
+
 theorem physLaplacianPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.physLaplacianPlus = blockDiag G.nodeEquiv
       (fun b ↦ physLaplacian (G.blocks b).D₁ (G.blocks b).x (G.blocks b).y) := rfl
@@ -615,6 +650,7 @@ theorem physLaplacianPlus_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
 @[expose]
 def interiorFaces {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : Finset (Fin K × BlockFace) :=
   Finset.univ.image (interfaceFace G.pairs)
+
 theorem interiorFaces_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.interiorFaces = Finset.univ.image (interfaceFace G.pairs) := rfl
 
@@ -622,6 +658,7 @@ theorem interiorFaces_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
 @[expose]
 def boundaryFaces {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) : Finset (Fin K × BlockFace) :=
   Finset.univ \ G.interiorFaces
+
 theorem boundaryFaces_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.boundaryFaces = Finset.univ \ G.interiorFaces := rfl
 
@@ -635,6 +672,7 @@ noncomputable def interfaceSAT {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R
   let dR := liftedNormalDeriv G.nodeEquiv G.blocks pR
   G.volumeNormPlus⁻¹ * (eLᵀ * blockFaceNorm G.blocks pL * (dL + perm * dR) +
     eRᵀ * blockFaceNorm G.blocks pR * (permᵀ * dL + dR))
+
 theorem interfaceSAT_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) (r : Fin R) :
     G.interfaceSAT r = let pL := (G.pairs r).left; let pR := (G.pairs r).right
       let perm := permMatrix (G.pairs r).align; let eL := liftedFaceExtract G.nodeEquiv pL
@@ -661,6 +699,7 @@ deduplication `G.φ`, disjoint interface face endpoints, continuous trace compat
     (∀ r, blockFaceNorm G.blocks (G.pairs r).left =
       permMatrix (G.pairs r).align * blockFaceNorm G.blocks (G.pairs r).right *
         (permMatrix (G.pairs r).align)ᵀ)
+
 theorem isConformingMultiBlock_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     IsConformingMultiBlock G = ((∀ b, 2 ≤ G.m b) ∧
       (∀ b, IsFirstDerivSBP (Matrix.diagonal (G.blocks b).ω) (G.blocks b).D₁) ∧
@@ -672,6 +711,7 @@ theorem isConformingMultiBlock_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nh
       (∀ r, blockFaceNorm G.blocks (G.pairs r).left =
         permMatrix (G.pairs r).align * blockFaceNorm G.blocks (G.pairs r).right *
           (permMatrix (G.pairs r).align)ᵀ)) := rfl
+
 @[grind =] theorem isConformingMultiBlock_iff {K N Nhat R : ℕ}
     (G : MultiBlockGrid K N Nhat R) : IsConformingMultiBlock G ↔ (∀ b, 2 ≤ G.m b) ∧
       (∀ b, IsFirstDerivSBP (Matrix.diagonal (G.blocks b).ω) (G.blocks b).D₁) ∧
@@ -688,25 +728,32 @@ namespace IsConformingMultiBlock
 variable {K N Nhat R : ℕ} {G : MultiBlockGrid K N Nhat R}
 /-- Minimum block grid size `2 ≤ G.m b`. -/
 theorem hm (hG : IsConformingMultiBlock G) (b : Fin K) : 2 ≤ G.m b := hG.1 b
+
 /-- Blockwise 1D SBP property. -/
 theorem hsbp (hG : IsConformingMultiBlock G) (b : Fin K) :
     IsFirstDerivSBP (Matrix.diagonal (G.blocks b).ω) (G.blocks b).D₁ := hG.2.1 b
+
 /-- Strict positivity of blockwise quadrature weights. -/
 theorem hω (hG : IsConformingMultiBlock G) (b : Fin K) (i : Fin (G.m b)) :
     0 < (G.blocks b).ω i := hG.2.2.1 b i
+
 /-- Strict positivity of blockwise metric Jacobians. -/
 theorem hJ (hG : IsConformingMultiBlock G) (b : Fin K) (ij : Fin (G.m b) × Fin (G.m b)) :
     0 < (G.blocks b).jacobian ij := hG.2.2.2.1 b ij
+
 /-- Surjectivity of deduplication `G.φ`. -/
 theorem hφ (hG : IsConformingMultiBlock G) : Function.Surjective G.φ := hG.2.2.2.2.1
+
 /-- Disjointness of interior interface face endpoints. -/
 theorem h_disjoint (hG : IsConformingMultiBlock G) :
     Function.Injective (interfaceFace G.pairs) := hG.2.2.2.2.2.1
+
 /-- Continuous trace compatibility along each interface pair. -/
 theorem h_extract (hG : IsConformingMultiBlock G) (r : Fin R) :
     liftedFaceExtract G.nodeEquiv (G.pairs r).left * G.E =
       permMatrix (G.pairs r).align * (liftedFaceExtract G.nodeEquiv (G.pairs r).right * G.E) :=
   hG.2.2.2.2.2.2.1 r
+
 /-- Aligned interface boundary quadrature matching. -/
 theorem h_norm (hG : IsConformingMultiBlock G) (r : Fin R) :
     blockFaceNorm G.blocks (G.pairs r).left = permMatrix (G.pairs r).align *
@@ -734,9 +781,11 @@ theorem MultiBlockGrid.reducedVolumeNorm_posDef {K N Nhat R : ℕ} {G : MultiBlo
 @[expose]
 noncomputable def multiBlockModifiedLaplacian {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     Matrix (Fin N) (Fin N) ℝ := G.physLaplacianPlus - (1 / 2 : ℝ) • ∑ r : Fin R, G.interfaceSAT r
+
 theorem multiBlockModifiedLaplacian_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     multiBlockModifiedLaplacian G =
       G.physLaplacianPlus - (1 / 2 : ℝ) • ∑ r : Fin R, G.interfaceSAT r := rfl
+
 @[simp, grind =] theorem multiBlockModifiedLaplacian_apply {K N Nhat R : ℕ}
     (G : MultiBlockGrid K N Nhat R) (p q : Fin N) : multiBlockModifiedLaplacian G p q =
       G.physLaplacianPlus p q - (1 / 2 : ℝ) * ∑ r : Fin R, G.interfaceSAT r p q := by
@@ -748,6 +797,7 @@ theorem multiBlockModifiedLaplacian_def {K N Nhat R : ℕ} (G : MultiBlockGrid K
     (G : MultiBlockGrid K N Nhat R) : Matrix (Fin Nhat) (Fin Nhat) ℝ :=
   SummationByParts.reducedLaplacian G.reducedVolumeNorm G.E G.volumeNormPlus
     (multiBlockModifiedLaplacian G)
+
 theorem MultiBlockGrid.reducedLaplacian_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R) :
     G.reducedLaplacian = SummationByParts.reducedLaplacian G.reducedVolumeNorm G.E
       G.volumeNormPlus (multiBlockModifiedLaplacian G) := rfl
@@ -860,6 +910,7 @@ theorem multiBlock_discrete_greens_first {K N Nhat R : ℕ} {G : MultiBlockGrid 
 /-- Total number of boundary nodal entries across a subset `F` of block faces. -/
 @[expose] def subsetBdrySize {K : ℕ} (m : Fin K → ℕ) (F : Finset (Fin K × BlockFace)) : ℕ :=
   Fintype.card ((p : { p : Fin K × BlockFace // p ∈ F }) × Fin (m p.1.1))
+
 theorem subsetBdrySize_def {K : ℕ} (m : Fin K → ℕ) (F : Finset (Fin K × BlockFace)) :
     subsetBdrySize m F = Fintype.card ((p : { p : Fin K × BlockFace // p ∈ F }) × Fin (m p.1.1)) :=
   rfl
@@ -869,6 +920,7 @@ theorem subsetBdrySize_def {K : ℕ} (m : Fin K → ℕ) (F : Finset (Fin K × B
 noncomputable def subsetBdryEquiv {K : ℕ} (m : Fin K → ℕ) (F : Finset (Fin K × BlockFace)) :
     ((p : { p : Fin K × BlockFace // p ∈ F }) × Fin (m p.1.1)) ≃ Fin (subsetBdrySize m F) :=
   Fintype.equivFin _
+
 theorem subsetBdryEquiv_def {K : ℕ} (m : Fin K → ℕ) (F : Finset (Fin K × BlockFace)) :
     subsetBdryEquiv m F = Fintype.equivFin _ := rfl
 
@@ -877,10 +929,12 @@ theorem subsetBdryEquiv_def {K : ℕ} (m : Fin K → ℕ) (F : Finset (Fin K × 
     (F : Finset (Fin K × BlockFace)) : Matrix (Fin (subsetBdrySize G.m F)) (Fin Nhat) ℝ :=
   Matrix.of fun k q ↦ (liftedFaceExtract G.nodeEquiv ((subsetBdryEquiv G.m F).symm k).1.1 * G.E)
     ((subsetBdryEquiv G.m F).symm k).2 q
+
 theorem subsetBdryExtract_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
     (F : Finset (Fin K × BlockFace)) : subsetBdryExtract G F = Matrix.of fun k q ↦
       (liftedFaceExtract G.nodeEquiv ((subsetBdryEquiv G.m F).symm k).1.1 * G.E)
         ((subsetBdryEquiv G.m F).symm k).2 q := rfl
+
 @[simp, grind =] theorem subsetBdryExtract_apply {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
     (F : Finset (Fin K × BlockFace)) (k : Fin (subsetBdrySize G.m F)) (q : Fin Nhat) :
     subsetBdryExtract G F k q = (liftedFaceExtract G.nodeEquiv
@@ -891,10 +945,12 @@ theorem subsetBdryExtract_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
     (F : Finset (Fin K × BlockFace)) : Matrix (Fin (subsetBdrySize G.m F)) (Fin Nhat) ℝ :=
   Matrix.of fun k q ↦ (liftedNormalDeriv G.nodeEquiv G.blocks
     ((subsetBdryEquiv G.m F).symm k).1.1 * G.E) ((subsetBdryEquiv G.m F).symm k).2 q
+
 theorem subsetBdryNormalDeriv_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
     (F : Finset (Fin K × BlockFace)) : subsetBdryNormalDeriv G F = Matrix.of fun k q ↦
       (liftedNormalDeriv G.nodeEquiv G.blocks ((subsetBdryEquiv G.m F).symm k).1.1 * G.E)
         ((subsetBdryEquiv G.m F).symm k).2 q := rfl
+
 @[simp, grind =] theorem subsetBdryNormalDeriv_apply {K N Nhat R : ℕ}
     (G : MultiBlockGrid K N Nhat R) (F : Finset (Fin K × BlockFace))
     (k : Fin (subsetBdrySize G.m F)) (q : Fin Nhat) : subsetBdryNormalDeriv G F k q =
@@ -907,10 +963,12 @@ theorem subsetBdryNormalDeriv_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nha
     Matrix (Fin (subsetBdrySize G.m F)) (Fin (subsetBdrySize G.m F)) ℝ :=
   Matrix.diagonal fun k ↦ blockFaceNorm G.blocks ((subsetBdryEquiv G.m F).symm k).1.1
     ((subsetBdryEquiv G.m F).symm k).2 ((subsetBdryEquiv G.m F).symm k).2
+
 theorem subsetBdryNorm_def {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
     (F : Finset (Fin K × BlockFace)) : subsetBdryNorm G F = Matrix.diagonal fun k ↦
       blockFaceNorm G.blocks ((subsetBdryEquiv G.m F).symm k).1.1
         ((subsetBdryEquiv G.m F).symm k).2 ((subsetBdryEquiv G.m F).symm k).2 := rfl
+
 @[simp, grind =] theorem subsetBdryNorm_apply {K N Nhat R : ℕ} (G : MultiBlockGrid K N Nhat R)
     (F : Finset (Fin K × BlockFace)) (k l : Fin (subsetBdrySize G.m F)) :
     subsetBdryNorm G F k l = if k = l then blockFaceNorm G.blocks
@@ -979,17 +1037,20 @@ section Witnesses
 /-- Curved two-block `P = 2` (`m = 3`) GLL `x`-coordinate on block `0`. -/
 @[expose] noncomputable def twoBlockCurvedX0 : Fin 3 × Fin 3 → ℝ :=
   fun ij ↦ gllRefNodes 2 ij.1 + (1 / 10 : ℝ) * (1 + gllRefNodes 2 ij.1) * gllRefNodes 2 ij.2
+
 theorem twoBlockCurvedX0_def : twoBlockCurvedX0 = fun ij ↦
     gllRefNodes 2 ij.1 + (1 / 10 : ℝ) * (1 + gllRefNodes 2 ij.1) * gllRefNodes 2 ij.2 := rfl
 
 /-- Curved two-block `P = 2` (`m = 3`) GLL `x`-coordinate on block `1`. -/
 @[expose] noncomputable def twoBlockCurvedX1 : Fin 3 × Fin 3 → ℝ :=
   fun ij ↦ (gllRefNodes 2 ij.1 + 2) + (1 / 10 : ℝ) * (1 - gllRefNodes 2 ij.1) * gllRefNodes 2 ij.2
+
 theorem twoBlockCurvedX1_def : twoBlockCurvedX1 = fun ij ↦
     (gllRefNodes 2 ij.1 + 2) + (1 / 10 : ℝ) * (1 - gllRefNodes 2 ij.1) * gllRefNodes 2 ij.2 := rfl
 
 /-- Shared `y`-coordinate `y(ξ, η) = η` for the curved two-block GLL witness. -/
 @[expose] noncomputable def twoBlockCurvedY : Fin 3 × Fin 3 → ℝ := fun ij ↦ gllRefNodes 2 ij.2
+
 theorem twoBlockCurvedY_def : twoBlockCurvedY = fun ij ↦ gllRefNodes 2 ij.2 := rfl
 
 private lemma gll2_mulVec_one : gllDiffMatrix 2 *ᵥ (fun _ : Fin 3 ↦ (1 : ℝ)) = 0 := by
@@ -1054,6 +1115,7 @@ theorem twoBlockCurved_faceNorm_eq :
 /-- Deduplication map `φ : Fin 18 → Fin 15` merging `(b=0, i=2, j)` with `(b=1, i=0, j)`. -/
 @[expose]
 def twoBlockPhi (p : Fin 18) : Fin 15 := ⟨if p.1 < 9 then p.1 else p.1 - 3, by split_ifs <;> omega⟩
+
 theorem twoBlockPhi_def (p : Fin 18) :
     twoBlockPhi p = ⟨if p.1 < 9 then p.1 else p.1 - 3, by split_ifs <;> omega⟩ := rfl
 
@@ -1066,6 +1128,7 @@ theorem twoBlockPhi_surjective : Function.Surjective twoBlockPhi := by
 /-- Node bijection between `(b : Fin 2) × (Fin 3 × Fin 3)` and `Fin 18`. -/
 @[expose] def twoBlockNodeEquiv : ((_ : Fin 2) × (Fin 3 × Fin 3)) ≃ Fin 18 :=
   (multiBlockNodeEquiv (fun _ : Fin 2 ↦ 3)).trans (finCongr (by decide))
+
 theorem twoBlockNodeEquiv_def : twoBlockNodeEquiv =
     (multiBlockNodeEquiv (fun _ : Fin 2 ↦ 3)).trans (finCongr (by decide)) := rfl
 
@@ -1107,14 +1170,18 @@ private lemma faceWest_mul_blockRestr_apply {K N : ℕ} {m : Fin K → ℕ}
   pairs := fun _ ↦ { left := (0, .east), right := (1, .west), align := Equiv.refl (Fin 3) }
 
 @[simp] theorem twoBlockCurvedGrid_m (b : Fin 2) : twoBlockCurvedGrid.m b = 3 := rfl
+
 theorem twoBlockCurvedGrid_blocks : twoBlockCurvedGrid.blocks = fun b : Fin 2 ↦
     match b with
     | 0 => { D₁ := gllDiffMatrix 2, ω := DiscontinuousGalerkin.gllRefWeights 2
              x := twoBlockCurvedX0, y := twoBlockCurvedY }
     | 1 => { D₁ := gllDiffMatrix 2, ω := DiscontinuousGalerkin.gllRefWeights 2
              x := twoBlockCurvedX1, y := twoBlockCurvedY } := rfl
+
 theorem twoBlockCurvedGrid_nodeEquiv : twoBlockCurvedGrid.nodeEquiv = twoBlockNodeEquiv := rfl
+
 theorem twoBlockCurvedGrid_φ : twoBlockCurvedGrid.φ = twoBlockPhi := rfl
+
 theorem twoBlockCurvedGrid_pairs (r : Fin 1) : twoBlockCurvedGrid.pairs r =
     { left := (0, .east), right := (1, .west), align := Equiv.refl (Fin 3) } := rfl
 

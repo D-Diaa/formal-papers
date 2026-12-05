@@ -92,14 +92,18 @@ section CoordinateHelpers
 
 private noncomputable def exCoordProj (i : Fin 2) : (Fin 2 → ℂ) →L[ℂ] ℂ :=
   ContinuousLinearMap.proj (R := ℂ) i
+
 private noncomputable def exMomProj (i : Fin 2) : (Fin 2 → ℂ) × (Fin 2 → ℂ) →L[ℂ] ℂ :=
   (exCoordProj i).comp (ContinuousLinearMap.fst ℂ (Fin 2 → ℂ) (Fin 2 → ℂ))
+
 private noncomputable def exPosProj (i : Fin 2) : (Fin 2 → ℂ) × (Fin 2 → ℂ) →L[ℂ] ℂ :=
   (exCoordProj i).comp (ContinuousLinearMap.snd ℂ (Fin 2 → ℂ) (Fin 2 → ℂ))
 
 @[simp] private lemma exCoordProj_apply (i : Fin 2) (v : Fin 2 → ℂ) : exCoordProj i v = v i := rfl
+
 @[simp] private lemma exMomProj_apply (i : Fin 2) (z : (Fin 2 → ℂ) × (Fin 2 → ℂ)) :
     exMomProj i z = z.1 i := rfl
+
 @[simp] private lemma exPosProj_apply (i : Fin 2) (z : (Fin 2 → ℂ) × (Fin 2 → ℂ)) :
     exPosProj i z = z.2 i := rfl
 

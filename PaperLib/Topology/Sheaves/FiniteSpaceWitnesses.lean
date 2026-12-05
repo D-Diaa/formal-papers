@@ -598,37 +598,47 @@ abbrev topObj : TopCat.{0} := TopCat.of PseudocircleFour
 
 /-- The open singleton $\{2\} \subseteq P_4$. -/
 @[expose] def openSingletonTwo : Opens PseudocircleFour := ⟨{openTwo}, by simp [isOpen_iff]⟩
+
 theorem openSingletonTwo_def : openSingletonTwo = ⟨{openTwo}, by simp [isOpen_iff]⟩ := rfl
+
 @[simp, grind =] theorem mem_openSingletonTwo_iff (x : PseudocircleFour) :
     x ∈ openSingletonTwo ↔ x = openTwo := Iff.rfl
 
 /-- The open singleton $\{3\} \subseteq P_4$. -/
 @[expose] def openSingletonThree : Opens PseudocircleFour := ⟨{openThree}, by simp [isOpen_iff]⟩
+
 theorem openSingletonThree_def : openSingletonThree = ⟨{openThree}, by simp [isOpen_iff]⟩ := rfl
+
 @[simp, grind =] theorem mem_openSingletonThree_iff (x : PseudocircleFour) :
     x ∈ openSingletonThree ↔ x = openThree := Iff.rfl
 
 /-- The two-point discrete open overlap $\{2, 3\} \subseteq P_4$. -/
 @[expose] def openPairTwoThree : Opens PseudocircleFour :=
   ⟨{openTwo, openThree}, by simp [isOpen_iff]⟩
+
 theorem openPairTwoThree_def :
     openPairTwoThree = ⟨{openTwo, openThree}, by simp [isOpen_iff]⟩ := rfl
+
 @[simp, grind =] theorem mem_openPairTwoThree_iff (x : PseudocircleFour) :
     x ∈ openPairTwoThree ↔ x = openTwo ∨ x = openThree := Iff.rfl
 
 /-- The first open arc $U_0 = \{0, 2, 3\} \subseteq P_4$, minimal open neighborhood of $0$. -/
 @[expose] def upperArcZero : Opens PseudocircleFour :=
   ⟨{closedZero, openTwo, openThree}, by simp [isOpen_iff]⟩
+
 theorem upperArcZero_def :
     upperArcZero = ⟨{closedZero, openTwo, openThree}, by simp [isOpen_iff]⟩ := rfl
+
 @[simp, grind =] theorem mem_upperArcZero_iff (x : PseudocircleFour) :
     x ∈ upperArcZero ↔ x = closedZero ∨ x = openTwo ∨ x = openThree := Iff.rfl
 
 /-- The second open arc $U_1 = \{1, 2, 3\} \subseteq P_4$, minimal open neighborhood of $1$. -/
 @[expose] def lowerArcOne : Opens PseudocircleFour :=
   ⟨{closedOne, openTwo, openThree}, by simp [isOpen_iff]⟩
+
 theorem lowerArcOne_def :
     lowerArcOne = ⟨{closedOne, openTwo, openThree}, by simp [isOpen_iff]⟩ := rfl
+
 @[simp, grind =] theorem mem_lowerArcOne_iff (x : PseudocircleFour) :
     x ∈ lowerArcOne ↔ x = closedOne ∨ x = openTwo ∨ x = openThree := Iff.rfl
 
@@ -834,6 +844,7 @@ private lemma subsingleton_H'_succ_openPairTwoThree (k : ℕ) (F : topObj.Sheaf 
 
 private lemma upperArcZero_sup_lowerArcOne : upperArcZero ⊔ lowerArcOne = ⊤ := by
   ext x; cases x <;> simp
+
 private lemma upperArcZero_inf_lowerArcOne : upperArcZero ⊓ lowerArcOne = openPairTwoThree := by
   ext x; cases x <;> simp
 
@@ -927,6 +938,7 @@ private noncomputable abbrev mvSquareArcs :
   _root_.Opens.mayerVietorisSquare upperArcZero lowerArcOne
 
 private lemma mem_inter_openTwo : openTwo ∈ upperArcZero ⊓ lowerArcOne := by simp
+
 private lemma mem_inter_openThree : openThree ∈ upperArcZero ⊓ lowerArcOne := by simp
 
 private noncomputable def overlapSectionsEquiv :

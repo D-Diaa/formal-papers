@@ -38,7 +38,7 @@ public section
 
 namespace PaperLib.PlanarIncidence
 
-/-! ### 1. Piecewise-Linear Drawings and Strong Hanani–Tutte -/
+/-! ### 1. Piecewise-Linear Drawings and Van Kampen Obstruction -/
 
 section PLDrawings
 

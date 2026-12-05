@@ -71,14 +71,19 @@ variable {I R : Type*}
 def substructuredSystem [DecidableEq I] [Ring R] (A B C D : Matrix I I R) :
     Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks (1 - A) (-B) (-D) (1 - C)
+
 theorem substructuredSystem_def [DecidableEq I] [Ring R] (A B C D : Matrix I I R) :
     substructuredSystem A B C D = fromBlocks (1 - A) (-B) (-D) (1 - C) := rfl
+
 @[simp, grind =] theorem substructuredSystem_toBlocks₁₁ [DecidableEq I] [Ring R]
     (A B C D : Matrix I I R) : (substructuredSystem A B C D).toBlocks₁₁ = 1 - A := rfl
+
 @[simp, grind =] theorem substructuredSystem_toBlocks₁₂ [DecidableEq I] [Ring R]
     (A B C D : Matrix I I R) : (substructuredSystem A B C D).toBlocks₁₂ = -B := rfl
+
 @[simp, grind =] theorem substructuredSystem_toBlocks₂₁ [DecidableEq I] [Ring R]
     (A B C D : Matrix I I R) : (substructuredSystem A B C D).toBlocks₂₁ = -D := rfl
+
 @[simp, grind =] theorem substructuredSystem_toBlocks₂₂ [DecidableEq I] [Ring R]
     (A B C D : Matrix I I R) : (substructuredSystem A B C D).toBlocks₂₂ = 1 - C := rfl
 
@@ -86,14 +91,19 @@ theorem substructuredSystem_def [DecidableEq I] [Ring R] (A B C D : Matrix I I R
 $T_{\mathrm{POSM}} = \begin{pmatrix} A & B \\ D & C \end{pmatrix}$ on `I ⊕ I`. -/
 def parallelSchwarzMatrix (A B C D : Matrix I I R) : Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks A B D C
+
 theorem parallelSchwarzMatrix_def (A B C D : Matrix I I R) :
     parallelSchwarzMatrix A B C D = fromBlocks A B D C := rfl
+
 @[simp, grind =] theorem parallelSchwarzMatrix_toBlocks₁₁ (A B C D : Matrix I I R) :
     (parallelSchwarzMatrix A B C D).toBlocks₁₁ = A := rfl
+
 @[simp, grind =] theorem parallelSchwarzMatrix_toBlocks₁₂ (A B C D : Matrix I I R) :
     (parallelSchwarzMatrix A B C D).toBlocks₁₂ = B := rfl
+
 @[simp, grind =] theorem parallelSchwarzMatrix_toBlocks₂₁ (A B C D : Matrix I I R) :
     (parallelSchwarzMatrix A B C D).toBlocks₂₁ = D := rfl
+
 @[simp, grind =] theorem parallelSchwarzMatrix_toBlocks₂₂ (A B C D : Matrix I I R) :
     (parallelSchwarzMatrix A B C D).toBlocks₂₂ = C := rfl
 
@@ -108,6 +118,7 @@ theorem substructuredSystem_eq_one_sub_parallelSchwarzMatrix [DecidableEq I] [Ri
 using explicit inverses `invA` of $I - A$ and `invC` of $I - C$. -/
 def doubleSweepSchwarzOp [Fintype I] [Semiring R] (invA invC B D : Matrix I I R) : Matrix I I R :=
   invC * D * invA * B
+
 theorem doubleSweepSchwarzOp_def [Fintype I] [Semiring R] (invA invC B D : Matrix I I R) :
     doubleSweepSchwarzOp invA invC B D = invC * D * invA * B := rfl
 
@@ -115,6 +126,7 @@ theorem doubleSweepSchwarzOp_def [Fintype I] [Semiring R] (invA invC B D : Matri
 noncomputable def doubleSweepSchwarzMatrix [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) : Matrix I I R :=
   doubleSweepSchwarzOp (1 - A)⁻¹ (1 - C)⁻¹ B D
+
 theorem doubleSweepSchwarzMatrix_def [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) :
     doubleSweepSchwarzMatrix A B C D = (1 - C)⁻¹ * D * (1 - A)⁻¹ * B := rfl
@@ -125,16 +137,21 @@ $T_{\mathrm{COSM}} = \begin{pmatrix} 0 & \mathrm{invA}\, B \\ \mathrm{invC}\, D 
 def crossSweepSchwarzOp [Fintype I] [Semiring R] (invA invC B D : Matrix I I R) :
     Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks 0 (invA * B) (invC * D) 0
+
 theorem crossSweepSchwarzOp_def [Fintype I] [Semiring R] (invA invC B D : Matrix I I R) :
     crossSweepSchwarzOp invA invC B D = fromBlocks 0 (invA * B) (invC * D) 0 := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzOp_toBlocks₁₁ [Fintype I] [Semiring R]
     (invA invC B D : Matrix I I R) : (crossSweepSchwarzOp invA invC B D).toBlocks₁₁ = 0 := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzOp_toBlocks₁₂ [Fintype I] [Semiring R]
     (invA invC B D : Matrix I I R) :
     (crossSweepSchwarzOp invA invC B D).toBlocks₁₂ = invA * B := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzOp_toBlocks₂₁ [Fintype I] [Semiring R]
     (invA invC B D : Matrix I I R) :
     (crossSweepSchwarzOp invA invC B D).toBlocks₂₁ = invC * D := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzOp_toBlocks₂₂ [Fintype I] [Semiring R]
     (invA invC B D : Matrix I I R) : (crossSweepSchwarzOp invA invC B D).toBlocks₂₂ = 0 := rfl
 
@@ -143,17 +160,22 @@ $\begin{pmatrix} 0 & (I - A)^{-1} B \\ (I - C)^{-1} D & 0 \end{pmatrix}$. -/
 noncomputable def crossSweepSchwarzMatrix [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) : Matrix (I ⊕ I) (I ⊕ I) R :=
   crossSweepSchwarzOp (1 - A)⁻¹ (1 - C)⁻¹ B D
+
 theorem crossSweepSchwarzMatrix_def [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) :
     crossSweepSchwarzMatrix A B C D = fromBlocks 0 ((1 - A)⁻¹ * B) ((1 - C)⁻¹ * D) 0 := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzMatrix_toBlocks₁₁ [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) : (crossSweepSchwarzMatrix A B C D).toBlocks₁₁ = 0 := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzMatrix_toBlocks₁₂ [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) :
     (crossSweepSchwarzMatrix A B C D).toBlocks₁₂ = (1 - A)⁻¹ * B := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzMatrix_toBlocks₂₁ [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) :
     (crossSweepSchwarzMatrix A B C D).toBlocks₂₁ = (1 - C)⁻¹ * D := rfl
+
 @[simp, grind =] theorem crossSweepSchwarzMatrix_toBlocks₂₂ [Fintype I] [DecidableEq I] [CommRing R]
     (A B C D : Matrix I I R) : (crossSweepSchwarzMatrix A B C D).toBlocks₂₂ = 0 := rfl
 
@@ -345,10 +367,12 @@ $2 \times 2$ block embeddings. -/
 def IsBlockSchwarzQuadruple {E : Type*} [Mul E] [Zero E] (a b c d : E) : Prop :=
   a * c = 0 ∧ a * d = 0 ∧ b * a = 0 ∧ b * b = 0 ∧
     c * a = 0 ∧ c * b = 0 ∧ d * c = 0 ∧ d * d = 0
+
 theorem isBlockSchwarzQuadruple_def {E : Type*} [Mul E] [Zero E] (a b c d : E) :
     IsBlockSchwarzQuadruple a b c d ↔
       a * c = 0 ∧ a * d = 0 ∧ b * a = 0 ∧ b * b = 0 ∧
         c * a = 0 ∧ c * b = 0 ∧ d * c = 0 ∧ d * d = 0 := Iff.rfl
+
 theorem isBlockSchwarzQuadruple_iff {E : Type*} [Mul E] [Zero E] (a b c d : E) :
     IsBlockSchwarzQuadruple a b c d ↔
       a * c = 0 ∧ a * d = 0 ∧ b * a = 0 ∧ b * b = 0 ∧
@@ -357,56 +381,76 @@ theorem isBlockSchwarzQuadruple_iff {E : Type*} [Mul E] [Zero E] (a b c d : E) :
 /-- Top-left $2 \times 2$ block embedding $\begin{pmatrix} A & 0 \\ 0 & 0 \end{pmatrix}$. -/
 def schwarzBlockA {I R : Type*} [Zero R] (A : Matrix I I R) : Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks A 0 0 0
+
 theorem schwarzBlockA_def {I R : Type*} [Zero R] (A : Matrix I I R) :
     schwarzBlockA A = fromBlocks A 0 0 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockA_toBlocks₁₁ {I R : Type*} [Zero R] (A : Matrix I I R) :
     (schwarzBlockA A).toBlocks₁₁ = A := rfl
+
 @[simp, grind =] theorem schwarzBlockA_toBlocks₁₂ {I R : Type*} [Zero R] (A : Matrix I I R) :
     (schwarzBlockA A).toBlocks₁₂ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockA_toBlocks₂₁ {I R : Type*} [Zero R] (A : Matrix I I R) :
     (schwarzBlockA A).toBlocks₂₁ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockA_toBlocks₂₂ {I R : Type*} [Zero R] (A : Matrix I I R) :
     (schwarzBlockA A).toBlocks₂₂ = 0 := rfl
 
 /-- Top-right $2 \times 2$ block embedding $\begin{pmatrix} 0 & B \\ 0 & 0 \end{pmatrix}$. -/
 def schwarzBlockB {I R : Type*} [Zero R] (B : Matrix I I R) : Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks 0 B 0 0
+
 theorem schwarzBlockB_def {I R : Type*} [Zero R] (B : Matrix I I R) :
     schwarzBlockB B = fromBlocks 0 B 0 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockB_toBlocks₁₁ {I R : Type*} [Zero R] (B : Matrix I I R) :
     (schwarzBlockB B).toBlocks₁₁ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockB_toBlocks₁₂ {I R : Type*} [Zero R] (B : Matrix I I R) :
     (schwarzBlockB B).toBlocks₁₂ = B := rfl
+
 @[simp, grind =] theorem schwarzBlockB_toBlocks₂₁ {I R : Type*} [Zero R] (B : Matrix I I R) :
     (schwarzBlockB B).toBlocks₂₁ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockB_toBlocks₂₂ {I R : Type*} [Zero R] (B : Matrix I I R) :
     (schwarzBlockB B).toBlocks₂₂ = 0 := rfl
 
 /-- Bottom-right $2 \times 2$ block embedding $\begin{pmatrix} 0 & 0 \\ 0 & C \end{pmatrix}$. -/
 def schwarzBlockC {I R : Type*} [Zero R] (C : Matrix I I R) : Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks 0 0 0 C
+
 theorem schwarzBlockC_def {I R : Type*} [Zero R] (C : Matrix I I R) :
     schwarzBlockC C = fromBlocks 0 0 0 C := rfl
+
 @[simp, grind =] theorem schwarzBlockC_toBlocks₁₁ {I R : Type*} [Zero R] (C : Matrix I I R) :
     (schwarzBlockC C).toBlocks₁₁ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockC_toBlocks₁₂ {I R : Type*} [Zero R] (C : Matrix I I R) :
     (schwarzBlockC C).toBlocks₁₂ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockC_toBlocks₂₁ {I R : Type*} [Zero R] (C : Matrix I I R) :
     (schwarzBlockC C).toBlocks₂₁ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockC_toBlocks₂₂ {I R : Type*} [Zero R] (C : Matrix I I R) :
     (schwarzBlockC C).toBlocks₂₂ = C := rfl
 
 /-- Bottom-left $2 \times 2$ block embedding $\begin{pmatrix} 0 & 0 \\ D & 0 \end{pmatrix}$. -/
 def schwarzBlockD {I R : Type*} [Zero R] (D : Matrix I I R) : Matrix (I ⊕ I) (I ⊕ I) R :=
   fromBlocks 0 0 D 0
+
 theorem schwarzBlockD_def {I R : Type*} [Zero R] (D : Matrix I I R) :
     schwarzBlockD D = fromBlocks 0 0 D 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockD_toBlocks₁₁ {I R : Type*} [Zero R] (D : Matrix I I R) :
     (schwarzBlockD D).toBlocks₁₁ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockD_toBlocks₁₂ {I R : Type*} [Zero R] (D : Matrix I I R) :
     (schwarzBlockD D).toBlocks₁₂ = 0 := rfl
+
 @[simp, grind =] theorem schwarzBlockD_toBlocks₂₁ {I R : Type*} [Zero R] (D : Matrix I I R) :
     (schwarzBlockD D).toBlocks₂₁ = D := rfl
+
 @[simp, grind =] theorem schwarzBlockD_toBlocks₂₂ {I R : Type*} [Zero R] (D : Matrix I I R) :
     (schwarzBlockD D).toBlocks₂₂ = 0 := rfl
 
@@ -433,6 +477,7 @@ variable {E : Type*} [NormedRing E]
 
 /-- Truncated geometric norm sum $\sum_{k=0}^{N-2} \|x\|^k$ in the Nataf–Nier analysis. -/
 def nn97GeomSum (N : ℕ) (x : E) : ℝ := ∑ k ∈ Finset.range (N - 1), ‖x‖ ^ k
+
 theorem nn97GeomSum_def (N : ℕ) (x : E) :
     nn97GeomSum N x = ∑ k ∈ Finset.range (N - 1), ‖x‖ ^ k := rfl
 
@@ -449,6 +494,7 @@ theorem one_le_nn97GeomSum {N : ℕ} (hN : 2 ≤ N) (x : E) : 1 ≤ nn97GeomSum 
 
 /-- Nataf–Nier contraction parameter $\rho = \|b\|\,\|d\|\,S_N(a)\,S_N(c)$. -/
 def nn97Rho (N : ℕ) (a b c d : E) : ℝ := ‖b‖ * ‖d‖ * nn97GeomSum N a * nn97GeomSum N c
+
 theorem nn97Rho_def (N : ℕ) (a b c d : E) :
     nn97Rho N a b c d = ‖b‖ * ‖d‖ * nn97GeomSum N a * nn97GeomSum N c := rfl
 
@@ -463,6 +509,7 @@ $C = (1 + \|d\| S_A S_C)(1 + \|b\| S_A S_C + S_A S_C)$. -/
 def nn97Const (N : ℕ) (a b c d : E) : ℝ :=
   (1 + ‖d‖ * nn97GeomSum N a * nn97GeomSum N c) *
     (1 + ‖b‖ * nn97GeomSum N a * nn97GeomSum N c + nn97GeomSum N a * nn97GeomSum N c)
+
 theorem nn97Const_def (N : ℕ) (a b c d : E) :
     nn97Const N a b c d =
       (1 + ‖d‖ * nn97GeomSum N a * nn97GeomSum N c) *
@@ -837,8 +884,10 @@ variable {ι κ R : Type*}
 /-- Block lower triangularity on `ι × κ`: `i < j → L (i, a) (j, b) = 0`. -/
 def IsProdBlockLowerTriangular [LT ι] [Zero R] (L : Matrix (ι × κ) (ι × κ) R) : Prop :=
   ∀ i j a b, i < j → L (i, a) (j, b) = 0
+
 theorem isProdBlockLowerTriangular_def [LT ι] [Zero R] (L : Matrix (ι × κ) (ι × κ) R) :
     IsProdBlockLowerTriangular L ↔ ∀ i j a b, i < j → L (i, a) (j, b) = 0 := Iff.rfl
+
 theorem isProdBlockLowerTriangular_iff [LT ι] [Zero R]
     (L : Matrix (ι × κ) (ι × κ) R) :
     IsProdBlockLowerTriangular L ↔ ∀ i j a b, i < j → L (i, a) (j, b) = 0 := Iff.rfl
@@ -853,8 +902,10 @@ theorem isProdBlockLowerTriangular_iff_blockTriangular [LT ι] [Zero R]
 /-- Block upper triangularity on `ι × κ`: `j < i → U (i, a) (j, b) = 0`. -/
 def IsProdBlockUpperTriangular [LT ι] [Zero R] (U : Matrix (ι × κ) (ι × κ) R) : Prop :=
   ∀ i j a b, j < i → U (i, a) (j, b) = 0
+
 theorem isProdBlockUpperTriangular_def [LT ι] [Zero R] (U : Matrix (ι × κ) (ι × κ) R) :
     IsProdBlockUpperTriangular U ↔ ∀ i j a b, j < i → U (i, a) (j, b) = 0 := Iff.rfl
+
 theorem isProdBlockUpperTriangular_iff [LT ι] [Zero R]
     (U : Matrix (ι × κ) (ι × κ) R) :
     IsProdBlockUpperTriangular U ↔ ∀ i j a b, j < i → U (i, a) (j, b) = 0 := Iff.rfl
@@ -870,10 +921,12 @@ theorem isProdBlockUpperTriangular_iff_blockTriangular [LT ι] [Zero R]
 def IsUnitProdBlockUpperTriangular [LT ι] [DecidableEq κ] [Zero R] [One R]
     (U : Matrix (ι × κ) (ι × κ) R) : Prop :=
   IsProdBlockUpperTriangular U ∧ ∀ i a b, U (i, a) (i, b) = if a = b then 1 else 0
+
 theorem isUnitProdBlockUpperTriangular_def [LT ι] [DecidableEq κ] [Zero R] [One R]
     (U : Matrix (ι × κ) (ι × κ) R) :
     IsUnitProdBlockUpperTriangular U ↔
       IsProdBlockUpperTriangular U ∧ ∀ i a b, U (i, a) (i, b) = if a = b then 1 else 0 := Iff.rfl
+
 theorem isUnitProdBlockUpperTriangular_iff [LT ι] [DecidableEq κ] [Zero R] [One R]
     (U : Matrix (ι × κ) (ι × κ) R) :
     IsUnitProdBlockUpperTriangular U ↔
@@ -883,10 +936,12 @@ theorem isUnitProdBlockUpperTriangular_iff [LT ι] [DecidableEq κ] [Zero R] [On
 def IsBlockLU [Fintype ι] [Fintype κ] [LT ι] [NonUnitalNonAssocSemiring R]
     (A L U : Matrix (ι × κ) (ι × κ) R) : Prop :=
   A = L * U ∧ IsProdBlockLowerTriangular L ∧ IsProdBlockUpperTriangular U
+
 theorem isBlockLU_def [Fintype ι] [Fintype κ] [LT ι] [NonUnitalNonAssocSemiring R]
     (A L U : Matrix (ι × κ) (ι × κ) R) :
     IsBlockLU A L U ↔ A = L * U ∧ IsProdBlockLowerTriangular L ∧ IsProdBlockUpperTriangular U :=
   Iff.rfl
+
 theorem isBlockLU_iff [Fintype ι] [Fintype κ] [LT ι] [NonUnitalNonAssocSemiring R]
     (A L U : Matrix (ι × κ) (ι × κ) R) :
     IsBlockLU A L U ↔ A = L * U ∧ IsProdBlockLowerTriangular L ∧ IsProdBlockUpperTriangular U :=

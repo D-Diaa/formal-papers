@@ -92,9 +92,11 @@ variable (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M] [Charte
 every `q : M`. -/
 def injectivityRadius : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ ∀ q : M, IsNormalDomain I M q (Metric.ball 0 r)}
+
 /-- Definitional formula for `injectivityRadius`. -/
 theorem injectivityRadius_def : injectivityRadius I M =
       sSup {r : ℝ | 0 ≤ r ∧ ∀ q : M, IsNormalDomain I M q (Metric.ball 0 r)} := by rfl
+
 /-- The injectivity radius is always nonnegative. -/
 theorem injectivityRadius_nonneg : 0 ≤ injectivityRadius I M := Real.sSup_nonneg fun _ hr ↦ hr.1
 end Defs
@@ -122,6 +124,7 @@ private theorem bddAbove_normalRadiusSet [IsRiemannianManifold I M] [Nonempty M]
     rw [(hr.2 q₀).dist_riemannianExp_eq_of_mem_ball Subset.rfl hv_ball, hv_norm]
   have := Metric.dist_le_diam_of_mem isBounded_of_compactSpace
     (mem_univ q₀) (mem_univ (riemannianExp I M q₀ v)); linarith
+
 /-- On a compact nonempty boundaryless Riemannian manifold of positive dimension,
 `0 < injectivityRadius I M`. -/
 theorem injectivityRadius_pos [IsRiemannianManifold I M] [Nonempty M]
@@ -130,6 +133,7 @@ theorem injectivityRadius_pos [IsRiemannianManifold I M] [Nonempty M]
     ).exists_pos_exists_isOpen_superset_forall_isNormalDomain_ball (I := I) (M := M)
   exact lt_of_lt_of_le hr₀ (le_csSup (bddAbove_normalRadiusSet hdim)
     ⟨hr₀.le, fun q ↦ hnorm q (hU (mem_univ q))⟩)
+
 /-- Every `0 < r < injectivityRadius I M` yields a normal tangent ball at every `q : M`. -/
 theorem isNormalDomain_ball_of_lt_injectivityRadius (q : M) {r : ℝ}
     (hr₀ : 0 < r) (hr : r < injectivityRadius I M) : IsNormalDomain I M q (Metric.ball 0 r) := by
@@ -139,6 +143,7 @@ theorem isNormalDomain_ball_of_lt_injectivityRadius (q : M) {r : ℝ}
     ⟨r₀, hr₀'.le, fun x ↦ hnorm x (hU (mem_univ x))⟩
   obtain ⟨s, hs, hrs⟩ := exists_lt_of_lt_csSup hne hr
   exact (hs.2 q).ball (Metric.ball_subset_ball hrs.le) hr₀
+
 /-- **Global normal ball at the injectivity radius**: `Metric.ball 0 (injectivityRadius I M)` is a
 normal domain at every `q : M`. -/
 theorem isNormalDomain_ball_injectivityRadius [IsRiemannianManifold I M]
@@ -166,6 +171,7 @@ theorem isNormalDomain_ball_injectivityRadius [IsRiemannianManifold I M]
         have hv : ‖v.1‖ < R := mem_ball_zero_iff.mp v.2; set s := (‖v.1‖ + R) / 2
         exact (hsub s (by positivity) (by dsimp only [s]; linarith)).isLocalDiffeomorphOn
           ⟨v.1, by rw [mem_ball_zero_iff]; dsimp only [s]; linarith⟩ }
+
 /-- Every `0 < r ≤ injectivityRadius I M` yields a normal domain `Metric.ball 0 r` at `q : M`. -/
 theorem isNormalDomain_ball_of_le_injectivityRadius [IsRiemannianManifold I M]
     (hdim : 1 ≤ Module.finrank ℝ E) (q : M) {r : ℝ} (hr₀ : 0 < r)
@@ -184,6 +190,7 @@ structure RiemannianUniversalCover {E : Type*} [NormedAddCommGroup E] [NormedSpa
   ofUniversalCover ::
   /-- Underlying point in `TauCeti.UniversalCover p`. -/
   toUniversalCover : TauCeti.UniversalCover p
+
 /-- Curvature pullback along any smooth local Riemannian isometry. -/
 theorem hasNonposSectionalCurvature_of_isLocalRiemannianIsometry
     {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
@@ -213,30 +220,39 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 @[reducible]
 instance instTopologicalSpace : TopologicalSpace (RiemannianUniversalCover I p) :=
   TopologicalSpace.induced toUniversalCover inferInstance
+
 /-- Canonical homeomorphism `RiemannianUniversalCover I p ≃ₜ TauCeti.UniversalCover p`. -/
 def homeomorph : RiemannianUniversalCover I p ≃ₜ TauCeti.UniversalCover p where
   toFun := toUniversalCover; invFun := ofUniversalCover; left_inv _ := rfl; right_inv _ := rfl
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.mpr continuous_id
+
 /-- Covering projection `RiemannianUniversalCover I p → M`. -/
 def proj (x : RiemannianUniversalCover I p) : M := TauCeti.UniversalCover.proj x.toUniversalCover
+
 /-- Definitional formula for `RiemannianUniversalCover.proj`. -/
 theorem proj_def (x : RiemannianUniversalCover I p) :
     proj I p x = TauCeti.UniversalCover.proj x.toUniversalCover := by rfl
+
 /-- Distinguished basepoint lift in `RiemannianUniversalCover I p` over `p : M`. -/
 def basepoint : RiemannianUniversalCover I p :=
   ⟨(TauCeti.UniversalCover.basepointLift p : TauCeti.UniversalCover p)⟩
+
 /-- Definitional formula for `RiemannianUniversalCover.basepoint`. -/
 theorem basepoint_def :
     basepoint I p = ⟨(TauCeti.UniversalCover.basepointLift p : TauCeti.UniversalCover p)⟩ := by
   rfl
+
 @[simp]
 theorem proj_basepoint : proj I p (basepoint I p) = p := TauCeti.UniversalCover.proj_basepointLift p
+
 /-- Nonemptiness of `RiemannianUniversalCover I p`. -/
 instance instNonempty : Nonempty (RiemannianUniversalCover I p) := ⟨basepoint I p⟩
+
 /-- Path-connectedness of `RiemannianUniversalCover I p`. -/
 instance instPathConnectedSpace : PathConnectedSpace (RiemannianUniversalCover I p) :=
   (homeomorph I p).symm.surjective.pathConnectedSpace (homeomorph I p).symm.continuous
+
 /-- Connectedness of `RiemannianUniversalCover I p`. -/
 instance instConnectedSpace : ConnectedSpace (RiemannianUniversalCover I p) :=
   PathConnectedSpace.connectedSpace
@@ -251,9 +267,11 @@ theorem isCoveringMap_proj : IsCoveringMap (proj I p) := by
   let _ : TauCeti.SemilocallySimplyConnectedSpace M :=
     ModelWithCorners.semilocallySimplyConnectedSpace I M
   exact (TauCeti.UniversalCover.isCoveringMap p).comp_homeomorph (homeomorph I p)
+
 /-- When `M` is preconnected, `RiemannianUniversalCover.proj I p` is surjective. -/
 theorem surjective_proj [PreconnectedSpace M] : Function.Surjective (proj I p) :=
   IsCoveringMap.surjective (isCoveringMap_proj I p)
+
 /-- Simple connectivity of `RiemannianUniversalCover I p`. -/
 instance instSimplyConnectedSpace : SimplyConnectedSpace (RiemannianUniversalCover I p) := by
   let _ : LocallyPathConnectedSpace M :=
@@ -261,16 +279,20 @@ instance instSimplyConnectedSpace : SimplyConnectedSpace (RiemannianUniversalCov
   let _ : TauCeti.SemilocallySimplyConnectedSpace M :=
     ModelWithCorners.semilocallySimplyConnectedSpace I M
   exact (homeomorph I p).toHomotopyEquiv.simplyConnectedSpace
+
 /-- Pulled-back `ChartedSpace H` structure on `RiemannianUniversalCover I p`. -/
 @[reducible]
 instance instChartedSpace : ChartedSpace H (RiemannianUniversalCover I p) :=
   IsLocalHomeomorph.chartedSpaceComap (isCoveringMap_proj I p).isLocalHomeomorph
+
 /-- Hausdorff separation on `RiemannianUniversalCover I p` when `M` is Hausdorff. -/
 instance instT2Space [T2Space M] : T2Space (RiemannianUniversalCover I p) :=
   (isCoveringMap_proj I p).t2Space
+
 /-- Smooth manifold structure on `RiemannianUniversalCover I p`. -/
 instance instIsManifold [IsManifold I ∞ M] : IsManifold I ∞ (RiemannianUniversalCover I p) :=
   IsLocalHomeomorph.isManifold_chartedSpaceComap (isCoveringMap_proj I p).isLocalHomeomorph
+
 /-- Local compactness of `RiemannianUniversalCover I p` in finite dimension. -/
 instance instLocallyCompactSpace [FiniteDimensional ℝ E] :
     LocallyCompactSpace (RiemannianUniversalCover I p) :=
@@ -288,19 +310,23 @@ def pullbackMetric :
       (isCoveringMap_proj I p).isLocalHomeomorph)
     fun x ↦ ((IsLocalHomeomorph.isLocalDiffeomorph_chartedSpaceComap (I := I) (n := ∞)
       (isCoveringMap_proj I p).isLocalHomeomorph).isInvertible_mfderiv (by simp) x).injective
+
 /-- Pullback `RiemannianBundle` instance on `RiemannianUniversalCover I p`. -/
 @[reducible]
 instance instRiemannianBundle :
     RiemannianBundle (fun x : RiemannianUniversalCover I p ↦ TangentSpace I x) :=
   ⟨(pullbackMetric I p).toRiemannianMetric⟩
+
 /-- Smoothness of the pullback Riemannian metric on `RiemannianUniversalCover I p`. -/
 instance instIsContMDiffRiemannianBundle :
     IsContMDiffRiemannianBundle I ∞ E (fun x : RiemannianUniversalCover I p ↦ TangentSpace I x) :=
   Bundle.instIsContMDiffRiemannianBundle (pullbackMetric I p)
+
 /-- Continuity of the pullback Riemannian metric on `RiemannianUniversalCover I p`. -/
 instance instIsContinuousRiemannianBundle :
     IsContinuousRiemannianBundle E (fun x : RiemannianUniversalCover I p ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
+
 /-- The universal covering projection `proj I p` is a smooth local Riemannian isometry. -/
 theorem isLocalRiemannianIsometry_proj : IsLocalRiemannianIsometry I I (proj I p) := by
   have hld : IsLocalDiffeomorph I I ∞ (proj I p) :=
@@ -312,15 +338,18 @@ theorem isLocalRiemannianIsometry_proj : IsLocalRiemannianIsometry I I (proj I p
     (pullbackMetric I p).inner x v w; dsimp only [pullbackMetric]
   rw [ContMDiffRiemannianMetric.pullback_inner,
     ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle_inner]; rfl
+
 /-- Intrinsic Riemannian `MetricSpace` structure on `RiemannianUniversalCover I p`, inducing the
 underlying manifold topology definitionally. -/
 @[reducible]
 instance instMetricSpace [T2Space M] :
     MetricSpace (RiemannianUniversalCover I p) :=
   TauCeti.MetricSpace.ofRiemannianMetric I (RiemannianUniversalCover I p)
+
 /-- `IsRiemannianManifold` instance for `RiemannianUniversalCover I p`. -/
 instance instIsRiemannianManifold [T2Space M] :
     IsRiemannianManifold I (RiemannianUniversalCover I p) := inferInstance
+
 /-- Nonpositive sectional curvature pulls back from `M` to `RiemannianUniversalCover I p`. -/
 theorem hasNonposSectionalCurvature [T2Space M] (hKM : HasNonposSectionalCurvature I M) :
     HasNonposSectionalCurvature I (RiemannianUniversalCover I p) :=
@@ -408,6 +437,7 @@ private theorem image_riemannianExp_ball_eq_metricBall
     riemannianExp I N q '' Metric.ball 0 r = Metric.ball q r := by
   rw [hN.image_riemannianExp_ball Subset.rfl]; ext z
   simp only [Metric.mem_eball', Metric.mem_ball', edist_dist]; exact ENNReal.ofReal_lt_ofReal_iff hr
+
 /-- **Centered ball surjection on a Hadamard covering.** Whenever `Metric.ball 0 r` (`r > 0`) is a
 normal domain at `pr x`, `pr` maps `Metric.ball x r` onto `Metric.ball (pr x) r`. -/
 theorem image_proj_ball_eq [SimplyConnectedSpace X] [CompleteSpace X]
@@ -424,6 +454,7 @@ theorem image_proj_ball_eq [SimplyConnectedSpace X] [CompleteSpace X]
   rw [← image_riemannianExp_ball_eq_metricBall hr hX,
     ← image_riemannianExp_ball_eq_metricBall hr hN, ← hLball, image_image, image_image]
   exact image_congr fun v hv ↦ by rw [hloc.riemannianExp_mfderiv_of_mem_normalBall hX hN hv, hL]
+
 omit [IsRiemannianManifold I M] in
 /-- **Centered ball injectivity on a Hadamard covering.** Whenever `Metric.ball 0 r` (`r > 0`) is a
 normal domain at `pr x`, `pr` is injective on `Metric.ball x r`. -/
@@ -446,6 +477,7 @@ theorem injOn_proj_ball [SimplyConnectedSpace X] [CompleteSpace X]
   have hv_eq := L.injective (hN.injOn (by simpa [mem_ball_zero_iff] using hv₁)
     (by simpa [mem_ball_zero_iff] using hv₂) hexp)
   rw [← riemannianExp_hadamardLog hKX x y₁, ← riemannianExp_hadamardLog hKX x y₂, hv_eq]
+
 /-- **Centered distance preservation on a Hadamard covering.** Whenever `Metric.ball 0 r` (`r > 0`)
 is a normal domain at `pr x` and `dist x y < r`, `dist (pr x) (pr y) = dist x y`. -/
 theorem dist_proj_eq_of_dist_lt [SimplyConnectedSpace X] [CompleteSpace X]
@@ -465,6 +497,7 @@ theorem dist_proj_eq_of_dist_lt [SimplyConnectedSpace X] [CompleteSpace X]
     _ = ‖L v‖ :=
         hN.dist_riemannianExp_eq_of_mem_ball Subset.rfl (by simpa [mem_ball_zero_iff] using hv)
     _ = dist x y := by rw [L.norm_map, norm_hadamardLog]
+
 /-- **Half-radius uniform local metric isometry.** If `Metric.ball 0 r` (`r > 0`) is a normal
 domain at every point of `M`, then any smooth local Riemannian isometry `pr : X → M` from a
 Hadamard manifold `X` satisfies `HasUniformLocalIsometryRadius pr (r / 2)`. -/
@@ -478,6 +511,7 @@ theorem hasUniformLocalIsometryRadius_half [SimplyConnectedSpace X] [CompleteSpa
     ((hN (pr x)).ball (Metric.ball_subset_ball (by linarith)) (half_pos hr)), fun a ha b hb ↦ ?_⟩⟩
   rw [Metric.mem_ball] at ha hb
   exact dist_proj_eq_of_dist_lt hloc hKX hr (hN (pr a)) (by linarith [dist_triangle_right a b x])
+
 /-- On a compact smooth boundaryless Riemannian manifold `M` of positive dimension, any smooth local
 Riemannian isometry `pr : X → M` from a Hadamard manifold `X` has uniform local metric isometry
 radius `injectivityRadius I M / 2`. -/
@@ -503,10 +537,12 @@ private theorem isLocalDiffeomorph_of_isLocalRiemannianIsometry
   TauCeti.isLocalDiffeomorph_of_mfderiv_eq hloc.contMDiff (by simp) fun y ↦
     ⟨(hloc.exists_linearIsometryEquiv_eq_mfderiv y).choose.toContinuousLinearEquiv, by
       ext v; exact (hloc.exists_linearIsometryEquiv_eq_mfderiv y).choose_spec v⟩
+
 private theorem contMDiff_deck_coe {pr : X → M} (hloc : IsLocalRiemannianIsometry I I pr)
     (γ : deck pr) : ContMDiff I I ∞ (γ.1 : X → X) :=
   ContMDiff.of_comp_isLocalDiffeomorph (isLocalDiffeomorph_of_isLocalRiemannianIsometry hloc)
     γ.1.continuous (by rw [deck.comp_eq γ]; exact hloc.contMDiff)
+
 /-- Every deck transformation `γ : deck pr` of a smooth local Riemannian isometry `pr : X → M` is a
 global `C^∞` `RiemannianIsometry I I X X`. -/
 def deckRiemannianIsometry {pr : X → M} (hloc : IsLocalRiemannianIsometry I I pr) (γ : deck pr) :
@@ -528,9 +564,11 @@ def deckRiemannianIsometry {pr : X → M} (hloc : IsLocalRiemannianIsometry I I 
     change inner ℝ (mfderiv I I γ.1 x v) (mfderiv I I γ.1 x w) = inner ℝ v w
     rw [← hloc.inner_mfderiv (γ.1 x),
       hgen (pr (γ.1 x)) _ _ (deck.proj_smul γ x) (htm v) (htm w), hloc.inner_mfderiv x]
+
 @[simp]
 theorem deckRiemannianIsometry_apply {pr : X → M} (hloc : IsLocalRiemannianIsometry I I pr)
     (γ : deck pr) (x : X) : deckRiemannianIsometry hloc γ x = γ • x := by rfl
+
 /-- Coercion formula for `deckRiemannianIsometry`. -/
 theorem coe_deckRiemannianIsometry {pr : X → M} (hloc : IsLocalRiemannianIsometry I I pr)
     (γ : deck pr) : (deckRiemannianIsometry hloc γ : X → X) = (γ • ·) := by rfl
@@ -544,6 +582,7 @@ theorem dist_deck_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [F
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     {pr : X → M} (hloc : IsLocalRiemannianIsometry I I pr) (γ : deck pr) (x y : X) :
     dist (γ • x) (γ • y) = dist x y := IsometryClass.dist_eq (deckRiemannianIsometry hloc γ) x y
+
 /-- **Free action of the deck group.** On any preconnected covering `pr : X → M`, `γ • x = x` holds
 if and only if `γ = 1`. -/
 theorem deck_smul_eq_self_iff {X M : Type*} [TopologicalSpace X] [PreconnectedSpace X]
@@ -551,6 +590,7 @@ theorem deck_smul_eq_self_iff {X M : Type*} [TopologicalSpace X] [PreconnectedSp
     γ • x = x ↔ γ = 1 :=
   ⟨fun h ↦ TauCeti.Deck.eq_of_smul_eq_smul hcov γ 1 (h.trans (one_smul (deck pr) x).symm),
     fun h ↦ by rw [h, one_smul]⟩
+
 /-- **Fiber transitivity of the deck group on a simply connected manifold cover.** Two points
 `x, y : X` have the same projection `pr x = pr y` if and only if some deck transformation sends `x`
 to `y`. -/
@@ -618,6 +658,7 @@ theorem circle_universalCover_witness :
     exact hnotSC (eProj.symm.toHomotopyEquiv.simplyConnectedSpace (Y := X))
   exact ⟨injectivityRadius_pos hdim, hKX,
     hasUniformLocalIsometryRadius_half_injectivityRadius hdim hloc hKX, hex_γ⟩
+
 /-- **Sharpness of the half-injectivity local metric isometry radius** on
 `QuotientAddGroup.mk : ℝ → AddCircle (1 : ℝ)` (injectivity radius `1 / 2`). -/
 theorem not_hasUniformLocalIsometryRadius_addCircleMk_half :

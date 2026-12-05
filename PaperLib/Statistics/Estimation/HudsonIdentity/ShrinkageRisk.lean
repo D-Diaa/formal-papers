@@ -46,19 +46,24 @@ section InverseCanonNorm
 /-- Canonical squared Euclidean norm `S(x) = ∑ i, b(x i) ^ 2` on `ι → ℝ`. -/
 @[expose] def canonNormSq {ι : Type*} [Fintype ι] (b : ℝ → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i : ι, b (x i) ^ 2
+
 /-- Unfolding formula for `canonNormSq`. -/
 theorem canonNormSq_def {ι : Type*} [Fintype ι] (b : ℝ → ℝ) (x : ι → ℝ) :
     canonNormSq b x = ∑ i : ι, b (x i) ^ 2 := rfl
+
 /-- Evaluation formula for `canonNormSq`. -/
 @[simp, grind =] theorem canonNormSq_apply {ι : Type*} [Fintype ι] (b : ℝ → ℝ) (x : ι → ℝ) :
     canonNormSq b x = ∑ i : ι, b (x i) ^ 2 := rfl
+
 /-- Nonnegativity of `canonNormSq b x`. -/
 theorem canonNormSq_nonneg {ι : Type*} [Fintype ι] (b : ℝ → ℝ) (x : ι → ℝ) :
     0 ≤ canonNormSq b x := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 private lemma exists_two_ne_indices {ι : Type*} [Fintype ι] (hcard : 2 ≤ Fintype.card ι) :
     ∃ i₀ i₁ : ι, i₀ ≠ i₁ :=
   let e := (Fintype.equivFin ι).symm
   ⟨e ⟨0, by omega⟩, e ⟨1, by omega⟩, fun h ↦ by have := e.injective h; simp [Fin.ext_iff] at this⟩
+
 private lemma rpow_neg_half_canonNormSq_le_two_coord {ι : Type*} [Fintype ι]
     (b : ℝ → ℝ) {i₀ i₁ : ι} (hne : i₀ ≠ i₁) (x : ι → ℝ)
     (hb0 : b (x i₀) ≠ 0) (hb1 : b (x i₁) ≠ 0) :
@@ -78,12 +83,15 @@ private lemma rpow_neg_half_canonNormSq_le_two_coord {ι : Type*} [Fintype ι]
     (Real.rpow_le_rpow_of_nonpos hpos hle_S (by norm_num : -(1 / 2 : ℝ) ≤ 0)).trans_eq ?_⟩
   rw [Real.mul_rpow (by positivity) hu₁.le, Real.mul_rpow (by norm_num) hu₀.le,
     Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_eq_rpow]; simp only [one_div, u₀, u₁]
+
 private lemma ae_all_ne_zero_pi {ι : Type*} [Fintype ι]
     (P : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (P i)] (b : ℝ → ℝ)
     (hb_ae : ∀ i, ∀ᵐ u ∂(P i), b u ≠ 0) : ∀ᵐ x ∂(Measure.pi P), ∀ i : ι, b (x i) ≠ 0 :=
   Filter.eventually_all.mpr fun i ↦ (Measure.tendsto_eval_ae_ae (μ := P)).eventually (hb_ae i)
+
 private def twoCoordDom {ι : Type*} (b : ℝ → ℝ) (i₀ i₁ : ι) (i : ι) (u : ℝ) : ℝ :=
   by classical exact (if i = i₀ ∨ i = i₁ then |b u| ^ (-(1 / 2 : ℝ)) else 1)
+
 private lemma integrable_twoCoordDom {ι : Type*} (P : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (P i)] (b : ℝ → ℝ) {i₀ i₁ : ι}
     (hi₀ : Integrable (fun u : ℝ ↦ |b u| ^ (-(1 / 2 : ℝ))) (P i₀))
@@ -92,6 +100,7 @@ private lemma integrable_twoCoordDom {ι : Type*} (P : ι → Measure ℝ)
   classical unfold twoCoordDom; split_ifs with h
   · rcases h with rfl | rfl <;> assumption
   · exact integrable_const 1
+
 private lemma prod_twoCoordDom {ι : Type*} [Fintype ι] (b : ℝ → ℝ) {i₀ i₁ : ι} (hne : i₀ ≠ i₁)
     (x : ι → ℝ) : ∏ i : ι, twoCoordDom b i₀ i₁ i (x i) =
       |b (x i₀)| ^ (-(1 / 2 : ℝ)) * |b (x i₁)| ^ (-(1 / 2 : ℝ)) := by
@@ -102,6 +111,7 @@ private lemma prod_twoCoordDom {ι : Type*} [Fintype ι] (b : ℝ → ℝ) {i₀
     Finset.prod_eq_one fun j hj ↦ by
       simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hj; simp [twoCoordDom, hj.1, hj.2]]
   simp [twoCoordDom]
+
 private lemma ae_rpow_neg_half_canonNormSq_le_dom {ι : Type*} [Fintype ι]
     (P : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (P i)] (b : ℝ → ℝ)
     (hb_ae : ∀ i, ∀ᵐ u ∂(P i), b u ≠ 0) {i₀ i₁ : ι} (hne : i₀ ≠ i₁) :
@@ -110,6 +120,7 @@ private lemma ae_rpow_neg_half_canonNormSq_le_dom {ι : Type*} [Fintype ι]
   filter_upwards [ae_all_ne_zero_pi P b hb_ae] with x hx
   rw [prod_twoCoordDom b hne x, ← mul_assoc]
   exact (rpow_neg_half_canonNormSq_le_two_coord b hne x (hx i₀) (hx i₁)).2
+
 /-- Almost sure positivity of `canonNormSq b x` under a product probability measure whenever `b`
 is a.s. nonzero on at least two distinct coordinates. -/
 theorem ae_canonNormSq_pos_pi {ι : Type*} [Fintype ι] (hcard : 2 ≤ Fintype.card ι)
@@ -118,6 +129,7 @@ theorem ae_canonNormSq_pos_pi {ι : Type*} [Fintype ι] (hcard : 2 ≤ Fintype.c
   obtain ⟨i₀, i₁, hne⟩ := exists_two_ne_indices hcard
   filter_upwards [ae_all_ne_zero_pi P b hb_ae] with x hx
   exact (rpow_neg_half_canonNormSq_le_two_coord b hne x (hx i₀) (hx i₁)).1
+
 /-- **Inverse canonical-norm integrability (two-coordinate AM–GM domination)** in dimension
 `2 ≤ Fintype.card ι`. -/
 theorem integrable_rpow_neg_half_canonNormSq_pi {ι : Type*} [Fintype ι]
@@ -132,6 +144,7 @@ theorem integrable_rpow_neg_half_canonNormSq_pi {ι : Type*} [Fintype ι]
     (1 / √2)).mono' hmeas_S ?_
   filter_upwards [ae_rpow_neg_half_canonNormSq_le_dom P b hb_ae hne] with x hx
   rwa [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (canonNormSq_nonneg b x) _)]
+
 /-- **Two-coordinate AM–GM upper bound** on
 `∫ x, (canonNormSq b x) ^ (-(1 / 2 : ℝ)) ∂Measure.pi P`. -/
 theorem integral_rpow_neg_half_canonNormSq_pi_le {ι : Type*} [Fintype ι]
@@ -156,6 +169,7 @@ theorem integral_rpow_neg_half_canonNormSq_pi_le {ι : Type*} [Fintype ι]
       simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hj
       simp [twoCoordDom, hj.1, hj.2, integral_const, probReal_univ]]
   simp [twoCoordDom]; ring
+
 private lemma tangent_rpow_neg_half {m t : ℝ} (hm : 0 < m) (ht : 0 < t) :
     m ^ (-(1 / 2 : ℝ)) - (1 / 2 : ℝ) * m ^ (-(3 / 2 : ℝ)) * (t - m) ≤ t ^ (-(1 / 2 : ℝ)) := by
   let s := Real.sqrt (t / m); have hs : 0 < s := Real.sqrt_pos.mpr (div_pos ht hm)
@@ -178,6 +192,7 @@ private lemma tangent_rpow_neg_half {m t : ℝ} (hm : 0 < m) (ht : 0 < t) :
           rw [mul_assoc, mul_assoc _ m⁻¹, h1]; ring
     _ ≤ (Real.sqrt m)⁻¹ * s⁻¹ :=
         mul_le_mul_of_nonneg_left hineq (inv_nonneg.mpr (Real.sqrt_nonneg m))
+
 /-- **Jensen lower bound** on `∫ x, (canonNormSq b x) ^ (-(1 / 2 : ℝ)) ∂Measure.pi P`. -/
 theorem le_integral_rpow_neg_half_canonNormSq_pi {ι : Type*} [Fintype ι]
     (P : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (P i)] (b : ℝ → ℝ)
@@ -211,6 +226,7 @@ theorem le_integral_rpow_neg_half_canonNormSq_pi {ι : Type*} [Fintype ι]
       integral_const_mul, integral_sub hS_sq_int (integrable_const m), hS_sq_exp]; simp
   refine hL_exp.symm.trans_le (integral_mono_ae hL_int hS_int ?_)
   filter_upwards [hS_pos] with x hx; exact tangent_rpow_neg_half hm_pos hx
+
 /-- Specialization of inverse canonical-norm integrability to any `HudsonExponentialFamily`. -/
 theorem HudsonExponentialFamily.integrable_rpow_neg_half_canonNormSq_pi
     (E : HudsonExponentialFamily) {ι : Type*} [Fintype ι] (θ : ι → ℝ) (hθ : ∀ i, θ i ∈ E.paramSet)
@@ -227,10 +243,12 @@ theorem HudsonExponentialFamily.integrable_rpow_neg_half_canonNormSq_pi
       (by unfold canonNormSq; fun_prop : Measurable fun x : ι → ℝ ↦
         (canonNormSq (E.support.indicator E.canonStat) x) ^ (-(1 / 2 : ℝ)))
       fun x hx ↦ by congr 1; exact Finset.sum_congr rfl fun i _ ↦ by simp [hx i])
+
 private lemma sum_pos_of_card_ge_two {ι : Type*} [Fintype ι] (hcard : 2 ≤ Fintype.card ι)
     {f : ι → ℝ} (hf : ∀ i, 0 < f i) : 0 < ∑ i : ι, f i :=
   have : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
   Finset.sum_pos (fun i _ ↦ hf i) Finset.univ_nonempty
+
 private lemma integrable_rpow_neg_half_canonNormSq_pi_of_meas {ι : Type*} [Fintype ι]
     (hcard : 2 ≤ Fintype.card ι) (P : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (P i)]
     {b : ℝ → ℝ} (hb_meas : Measurable b) (hb_ae : ∀ i, ∀ᵐ u ∂(P i), b u ≠ 0)
@@ -241,6 +259,7 @@ private lemma integrable_rpow_neg_half_canonNormSq_pi_of_meas {ι : Type*} [Fint
     unfold canonNormSq; fun_prop
   exact integrable_rpow_neg_half_canonNormSq_pi P b hb_ae hne (hint i₀) (hint i₁)
     hmeas_S.aestronglyMeasurable
+
 private lemma canonNormSq_bounds_of_sum_sq_eq {ι : Type*} [Fintype ι] (hcard : 2 ≤ Fintype.card ι)
     (P : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (P i)] {b : ℝ → ℝ} (hb_meas : Measurable b)
     (hb_ae : ∀ i, ∀ᵐ u ∂(P i), b u ≠ 0) {i₀ i₁ : ι} (hne : i₀ ≠ i₁)
@@ -260,6 +279,7 @@ private lemma canonNormSq_bounds_of_sum_sq_eq {ι : Type*} [Fintype ι] (hcard :
   exact le_integral_rpow_neg_half_canonNormSq_pi P b (ae_canonNormSq_pos_pi hcard P b hb_ae)
     (integrable_rpow_neg_half_canonNormSq_pi P b hb_ae hne hi₀ hi₁ hmeas_S.aestronglyMeasurable)
     hb2_int (hsum_sq.symm ▸ hM_pos)
+
 private lemma integrable_abs_rpow_neg_half_gaussianReal (m : ℝ) :
     Integrable (fun x : ℝ ↦ |x| ^ (-(1 / 2 : ℝ))) (gaussianReal m 1) := by
   rw [TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul one_ne_zero]
@@ -293,6 +313,7 @@ private lemma integrable_abs_rpow_neg_half_gaussianReal (m : ℝ) :
       (Real.rpow_le_one_of_one_le_of_nonpos hx1 (by norm_num))
   rw [← integrableOn_univ, ← Set.union_compl_self (Metric.ball (0 : ℝ) 1), integrableOn_union]
   exact ⟨hball, hcompl⟩
+
 /-- **Isotropic Gaussian specialization**: in dimension `2 ≤ Fintype.card ι`,
 `x ↦ (∑ i, x i ^ 2) ^ (-(1 / 2 : ℝ))` is integrable under
 `Measure.pi fun i ↦ gaussianReal (θ i) 1`. -/
@@ -304,6 +325,7 @@ theorem integrable_rpow_neg_half_canonNormSq_pi_gaussianReal {ι : Type*} [Finty
     (fun i ↦ by rw [← gaussianHudsonFamily_measure (θ i)]
                 simpa using gaussianHudsonFamily.ae_canonStat_ne_zero (θ i))
     (fun i ↦ integrable_abs_rpow_neg_half_gaussianReal (θ i))
+
 /-- **Two-sided bounds for isotropic Gaussian inverse Euclidean norm** in dimension
 `2 ≤ Fintype.card ι`. -/
 theorem integral_rpow_neg_half_canonNormSq_pi_gaussianReal_bounds {ι : Type*} [Fintype ι]
@@ -330,6 +352,7 @@ theorem integral_rpow_neg_half_canonNormSq_pi_gaussianReal_bounds {ι : Type*} [
                 simpa using gaussianHudsonFamily.ae_canonStat_ne_zero (θ i))
     hne (integrable_abs_rpow_neg_half_gaussianReal (θ i₀))
     (integrable_abs_rpow_neg_half_gaussianReal (θ i₁)) hb2 hm_pos hsum_sq
+
 /-- Under `gammaMeasure a r` (`a > 0`, `r > 0`), `u ↦ |log u| ^ (-(1 / 2))` is integrable. -/
 theorem integrable_abs_log_rpow_neg_half_gammaMeasure {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     Integrable (fun u : ℝ ↦ |Real.log u| ^ (-(1 / 2 : ℝ))) (gammaMeasure a r) := by
@@ -396,11 +419,13 @@ theorem integrable_abs_log_rpow_neg_half_gammaMeasure {a r : ℝ} (ha : 0 < a) (
     ((Set.Ioc_subset_Ioc_left (by norm_num : (0 : ℝ) ≤ 1 / 2)).trans Set.Ioc_subset_Ioi_self),
     integrableOn_union]
   exact ⟨h_out, h_mid⟩
+
 private lemma ae_log_ne_zero_gammaMeasure_one {a : ℝ} (ha : 0 < a) :
     ∀ᵐ u ∂(gammaMeasure a 1), Real.log u ≠ 0 := by
   rw [← unitGammaHudsonFamily_measure ha]
   filter_upwards [unitGammaHudsonFamily.ae_canonStat_ne_zero a] with u hu
   simpa using hu
+
 /-- **Unit-rate Gamma specialization**: in dimension `2 ≤ Fintype.card ι`, for `∀ i, 0 < θ i`,
 `x ↦ (∑ i, (Real.log (x i)) ^ 2) ^ (-(1 / 2 : ℝ))` is integrable under
 `Measure.pi fun i ↦ gammaMeasure (θ i) 1`. -/
@@ -413,6 +438,7 @@ theorem integrable_rpow_neg_half_canonNormSq_pi_gammaMeasure_one {ι : Type*} [F
   exact integrable_rpow_neg_half_canonNormSq_pi_of_meas hcard _ Real.measurable_log
     (fun i ↦ ae_log_ne_zero_gammaMeasure_one (hθ i))
     (fun i ↦ integrable_abs_log_rpow_neg_half_gammaMeasure (hθ i) zero_lt_one)
+
 /-- **Two-sided bounds for unit-rate Gamma inverse logarithmic norm** in dimension
 `2 ≤ Fintype.card ι`. -/
 theorem integral_rpow_neg_half_canonNormSq_pi_gammaMeasure_one_bounds {ι : Type*} [Fintype ι]
@@ -436,17 +462,21 @@ theorem integral_rpow_neg_half_canonNormSq_pi_gammaMeasure_one_bounds {ι : Type
       have : (0 : ℝ) < 1 / θ i + 1 / (2 * θ i ^ 2) := by positivity
       nlinarith [sq_nonneg (Real.digamma (θ i))])
     (Finset.sum_congr rfl fun i _ ↦ ProbabilityTheory.integral_sq_log_gammaMeasure_one (hθ i))
+
 private lemma expMeasure_eq_gammaMeasure_one {r : ℝ} (hr : 0 < r) :
     expMeasure r = gammaMeasure 1 r := by
   rw [← gammaHudsonFamily_measure_inv hr, gammaHudsonFamily_measure hr (inv_pos.mpr hr),
     mul_inv_cancel₀ hr.ne']
+
 private lemma ae_id_ne_zero_expMeasure (r : ℝ) : ∀ᵐ u ∂(expMeasure r), id u ≠ 0 :=
   (TauCeti.Probability.ae_pos_expMeasure r).mono fun _ hu ↦ hu.ne'
+
 private lemma integrable_abs_rpow_neg_half_expMeasure {r : ℝ} (hr : 0 < r) :
     Integrable (fun u : ℝ ↦ |id u| ^ (-(1 / 2 : ℝ))) (expMeasure r) := by
   refine ((TauCeti.Probability.integrable_rpow_expMeasure_iff hr (-(1 / 2 : ℝ))).mpr
     (by norm_num)).congr ?_
   filter_upwards [TauCeti.Probability.ae_pos_expMeasure r] with u hu; simp [abs_of_pos hu]
+
 /-- **Exponential specialization (Euclidean norm `b = id`)** in dimension `2 ≤ Fintype.card ι`. -/
 theorem integrable_rpow_neg_half_canonNormSq_pi_expMeasure {ι : Type*} [Fintype ι]
     (hcard : 2 ≤ Fintype.card ι) {r : ι → ℝ} (hr : ∀ i, 0 < r i) :
@@ -457,6 +487,7 @@ theorem integrable_rpow_neg_half_canonNormSq_pi_expMeasure {ι : Type*} [Fintype
   exact integrable_rpow_neg_half_canonNormSq_pi_of_meas hcard _ measurable_id
     (fun i ↦ ae_id_ne_zero_expMeasure (r i))
     (fun i ↦ integrable_abs_rpow_neg_half_expMeasure (hr i))
+
 /-- **Two-sided bounds for exponential inverse Euclidean norm (`b = id`)** in dimension
 `2 ≤ Fintype.card ι`. -/
 theorem integral_rpow_neg_half_canonNormSq_pi_expMeasure_bounds {ι : Type*} [Fintype ι]
@@ -475,14 +506,17 @@ theorem integral_rpow_neg_half_canonNormSq_pi_expMeasure_bounds {ι : Type*} [Fi
     (fun i ↦ TauCeti.Probability.integrable_pow_expMeasure (hr i) 2)
     (sum_pos_of_card_ge_two hcard fun i ↦ by have := hr i; positivity)
     (Finset.sum_congr rfl fun i _ ↦ TauCeti.Probability.integral_sq_expMeasure (hr i))
+
 private lemma ae_log_ne_zero_expMeasure {r : ℝ} (hr : 0 < r) :
     ∀ᵐ u ∂(expMeasure r), Real.log u ≠ 0 := by
   rw [← gammaHudsonFamily_measure_inv hr]
   filter_upwards [(gammaHudsonFamily hr).ae_canonStat_ne_zero r⁻¹] with u hu hlog
   apply hu; simp [hlog]
+
 private lemma integrable_abs_log_rpow_neg_half_expMeasure {r : ℝ} (hr : 0 < r) :
     Integrable (fun u : ℝ ↦ |Real.log u| ^ (-(1 / 2 : ℝ))) (expMeasure r) :=
   expMeasure_eq_gammaMeasure_one hr ▸ integrable_abs_log_rpow_neg_half_gammaMeasure zero_lt_one hr
+
 /-- **Exponential specialization (logarithmic norm `b = Real.log`)** in dimension
 `2 ≤ Fintype.card ι`. -/
 theorem integrable_rpow_neg_half_canonNormSq_pi_log_expMeasure {ι : Type*} [Fintype ι]
@@ -494,6 +528,7 @@ theorem integrable_rpow_neg_half_canonNormSq_pi_log_expMeasure {ι : Type*} [Fin
   exact integrable_rpow_neg_half_canonNormSq_pi_of_meas hcard _ Real.measurable_log
     (fun i ↦ ae_log_ne_zero_expMeasure (hr i))
     (fun i ↦ integrable_abs_log_rpow_neg_half_expMeasure (hr i))
+
 /-- **Two-sided bounds for exponential inverse logarithmic norm (`b = Real.log`)** in dimension
 `2 ≤ Fintype.card ι`. -/
 theorem integral_rpow_neg_half_canonNormSq_pi_log_expMeasure_bounds {ι : Type*} [Fintype ι]

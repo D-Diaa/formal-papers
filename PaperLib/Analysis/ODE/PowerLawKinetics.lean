@@ -253,6 +253,7 @@ variable {σ ρ κ : Type*}
 
 /-- Power-law monomial `∏ j, (x j) ^ (F j)` with real kinetic orders `F : σ → ℝ`. -/
 def powerLawMonomial [Fintype σ] (F : σ → ℝ) (x : σ → ℝ) : ℝ := ∏ j : σ, x j ^ F j
+
 theorem powerLawMonomial_def [Fintype σ] (F : σ → ℝ) (x : σ → ℝ) :
     powerLawMonomial F x = ∏ j : σ, x j ^ F j := rfl
 
@@ -286,6 +287,7 @@ theorem powerLawMonomial_natCast [Fintype σ] (α : σ → ℕ) (x : σ → ℝ)
 /-- Power-law reaction rate vector `r_i(x) = k_i * ∏ j, x_j^{F_{i,j}}`. -/
 def powerLawRate [Fintype σ] (F : Matrix ρ σ ℝ) (k : ρ → ℝ) (x : σ → ℝ) (i : ρ) : ℝ :=
   k i * powerLawMonomial (F i) x
+
 theorem powerLawRate_def [Fintype σ] (F : Matrix ρ σ ℝ) (k : ρ → ℝ) (x : σ → ℝ) (i : ρ) :
     powerLawRate F k x i = k i * powerLawMonomial (F i) x := rfl
 
@@ -310,8 +312,10 @@ theorem powerLawRate_eq_massActionFlux [Fintype σ] (M : MassActionNetwork σ κ
 /-- Power-law ODE drift vector field `ν *ᵥ powerLawRate F k x`. -/
 def powerLawDrift [Fintype σ] [Fintype ρ] (ν : Matrix σ ρ ℝ) (F : Matrix ρ σ ℝ)
     (k : ρ → ℝ) (x : σ → ℝ) : σ → ℝ := ν *ᵥ powerLawRate F k x
+
 theorem powerLawDrift_def [Fintype σ] [Fintype ρ] (ν : Matrix σ ρ ℝ) (F : Matrix ρ σ ℝ)
     (k : ρ → ℝ) (x : σ → ℝ) : powerLawDrift ν F k x = ν *ᵥ powerLawRate F k x := rfl
+
 @[simp, grind =] theorem powerLawDrift_apply [Fintype σ] [Fintype ρ] (ν : Matrix σ ρ ℝ)
     (F : Matrix ρ σ ℝ) (k : ρ → ℝ) (x : σ → ℝ) (j : σ) :
     powerLawDrift ν F k x j = ∑ i : ρ, ν j i * powerLawRate F k x i := rfl
@@ -326,35 +330,47 @@ theorem powerLawDrift_eq_massActionDrift [Fintype σ] [Fintype ρ] (M : MassActi
 
 /-- Relative (log-ratio) tangent vector `u_j / x_j` at state `x` in direction `u`. -/
 def relDir (x u : σ → ℝ) : σ → ℝ := fun j ↦ u j / x j
+
 theorem relDir_def (x u : σ → ℝ) : relDir x u = fun j ↦ u j / x j := rfl
+
 @[simp, grind =] theorem relDir_apply (x u : σ → ℝ) (j : σ) : relDir x u j = u j / x j := rfl
+
 @[simp, grind =] theorem relDir_zero (x : σ → ℝ) : relDir x 0 = 0 := by ext j; simp
+
 @[simp, grind =] theorem relDir_add (x u v : σ → ℝ) :
     relDir x (u + v) = relDir x u + relDir x v := by ext j; simp [add_div]
+
 @[simp, grind =] theorem relDir_smul (x : σ → ℝ) (c : ℝ) (u : σ → ℝ) :
     relDir x (c • u) = c • relDir x u := by ext j; simp [mul_div_assoc]
+
 @[simp, grind =] theorem relDir_single [DecidableEq σ] (x : σ → ℝ) (j : σ) (a : ℝ) :
     relDir x (Pi.single j a) = Pi.single j (a / x j) := by
   ext l; by_cases h : l = j <;> simp [h]
 
 /-- First directional power-law moment `∑ j, F j * (u j / x j)`. -/
 def powerLawMoment1 [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) : ℝ := ∑ j : σ, F j * (u j / x j)
+
 theorem powerLawMoment1_def [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) :
     powerLawMoment1 F x u = ∑ j : σ, F j * (u j / x j) := rfl
+
 theorem powerLawMoment1_eq_dotProduct [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) :
     powerLawMoment1 F x u = F ⬝ᵥ relDir x u := rfl
 
 /-- Second directional power-law moment `∑ j, F j * (u j / x j) ^ 2`. -/
 def powerLawMoment2 [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) : ℝ := ∑ j : σ, F j * (u j / x j) ^ 2
+
 theorem powerLawMoment2_def [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) :
     powerLawMoment2 F x u = ∑ j : σ, F j * (u j / x j) ^ 2 := rfl
+
 theorem powerLawMoment2_eq_sum_relDir [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) :
     powerLawMoment2 F x u = ∑ j : σ, F j * (relDir x u j) ^ 2 := rfl
 
 /-- Third directional power-law moment `∑ j, F j * (u j / x j) ^ 3`. -/
 def powerLawMoment3 [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) : ℝ := ∑ j : σ, F j * (u j / x j) ^ 3
+
 theorem powerLawMoment3_def [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) :
     powerLawMoment3 F x u = ∑ j : σ, F j * (u j / x j) ^ 3 := rfl
+
 theorem powerLawMoment3_eq_sum_relDir [Fintype σ] (F : σ → ℝ) (x u : σ → ℝ) :
     powerLawMoment3 F x u = ∑ j : σ, F j * (relDir x u j) ^ 3 := rfl
 
@@ -1077,34 +1093,44 @@ section Witnesses
 (`row 0 = (1/2, -1)`, `row 1 = (2, 0)`). -/
 def powerLawWitnessOrders : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 1 / 2 | 0, 1 => -1 | 1, 0 => 2 | 1, 1 => 0
+
 theorem powerLawWitnessOrders_def :
     powerLawWitnessOrders = Matrix.of fun i j : Fin 2 ↦
       match i, j with | 0, 0 => (1 / 2 : ℝ) | 0, 1 => -1 | 1, 0 => 2 | 1, 1 => 0 := rfl
+
 @[simp, grind =] theorem powerLawWitnessOrders_apply (i j : Fin 2) :
     powerLawWitnessOrders i j =
       match i, j with | 0, 0 => (1 / 2 : ℝ) | 0, 1 => -1 | 1, 0 => 2 | 1, 1 => 0 := rfl
 
 /-- Rate vector `(3, 2)` for the two-species power-law witness. -/
 def powerLawWitnessRates : Fin 2 → ℝ := ![3, 2]
+
 theorem powerLawWitnessRates_def : powerLawWitnessRates = ![3, 2] := rfl
+
 @[simp, grind =] theorem powerLawWitnessRates_apply (i : Fin 2) :
     powerLawWitnessRates i = (![3, 2] : Fin 2 → ℝ) i := rfl
 
 /-- Strictly positive state `(4, 2)` for the two-species power-law witness. -/
 def powerLawWitnessState : Fin 2 → ℝ := ![4, 2]
+
 theorem powerLawWitnessState_def : powerLawWitnessState = ![4, 2] := rfl
+
 @[simp, grind =] theorem powerLawWitnessState_apply (j : Fin 2) :
     powerLawWitnessState j = (![4, 2] : Fin 2 → ℝ) j := rfl
 
 /-- Tangent direction `(4, 2)` (so `relDir x u = (1, 1)`) for the two-species witness. -/
 def powerLawWitnessDir : Fin 2 → ℝ := ![4, 2]
+
 theorem powerLawWitnessDir_def : powerLawWitnessDir = ![4, 2] := rfl
+
 @[simp, grind =] theorem powerLawWitnessDir_apply (j : Fin 2) :
     powerLawWitnessDir j = (![4, 2] : Fin 2 → ℝ) j := rfl
 
 /-- Left weight vector `(1, 1)` for the two-species power-law witness. -/
 def powerLawWitnessWeight : Fin 2 → ℝ := ![1, 1]
+
 theorem powerLawWitnessWeight_def : powerLawWitnessWeight = ![1, 1] := rfl
+
 @[simp, grind =] theorem powerLawWitnessWeight_apply (i : Fin 2) :
     powerLawWitnessWeight i = (![1, 1] : Fin 2 → ℝ) i := rfl
 

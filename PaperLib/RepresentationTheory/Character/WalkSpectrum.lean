@@ -894,7 +894,9 @@ private lemma isIrreducible_s3StdUnitaryRep : s3StdUnitaryRep.IsIrreducible := b
 private def s3IrrepDim : Fin 3 → ℕ := ![1, 1, 2]
 
 @[simp] private lemma s3IrrepDim_zero : s3IrrepDim 0 = 1 := rfl
+
 @[simp] private lemma s3IrrepDim_one : s3IrrepDim 1 = 1 := rfl
+
 @[simp] private lemma s3IrrepDim_two : s3IrrepDim 2 = 2 := rfl
 
 private noncomputable def s3StdOrthonormalBasis : OrthonormalBasis (Fin 2) ℂ s3AugSubspace :=

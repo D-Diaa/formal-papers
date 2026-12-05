@@ -48,6 +48,7 @@ private noncomputable def unitDir (α : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos α, Real.sin α]
 
 private lemma unitDir_apply_zero (α : ℝ) : unitDir α 0 = Real.cos α := rfl
+
 private lemma unitDir_apply_one (α : ℝ) : unitDir α 1 = Real.sin α := rfl
 
 private lemma unitDir_add_pi (α : ℝ) : unitDir (α + Real.pi) = -unitDir α := by

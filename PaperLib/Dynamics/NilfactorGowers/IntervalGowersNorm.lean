@@ -44,44 +44,55 @@ section IntervalExt
 otherwise (including the degenerate modulus $N' = 0$). -/
 def intervalExt (N N' : ℕ) (f : ℕ → ℂ) (z : ZMod N') : ℂ :=
   if 0 < N' ∧ 1 ≤ z.val ∧ z.val ≤ N then f z.val else 0
+
 /-- Definitional unfolding of `AddCommGroup.intervalExt`. -/
 lemma intervalExt_def (N N' : ℕ) (f : ℕ → ℂ) :
     intervalExt N N' f = fun z : ZMod N' ↦
       if 0 < N' ∧ 1 ≤ z.val ∧ z.val ≤ N then f z.val else 0 := rfl
+
 /-- Pointwise evaluation of `AddCommGroup.intervalExt`. -/
 @[simp, grind =] lemma intervalExt_apply (N N' : ℕ) (f : ℕ → ℂ) (z : ZMod N') :
     intervalExt N N' f z = if 0 < N' ∧ 1 ≤ z.val ∧ z.val ≤ N then f z.val else 0 := rfl
+
 /-- `intervalExt N 0 f` is identically zero at the degenerate modulus `0`. -/
 @[simp, grind =] lemma intervalExt_zero_mod (N : ℕ) (f : ℕ → ℂ) :
     intervalExt N 0 f = 0 := by ext z; simp [intervalExt_apply]
+
 /-- Pointwise evaluation of `AddCommGroup.intervalExt` for a nonzero modulus `N'`. -/
 lemma intervalExt_apply_of_neZero (N N' : ℕ) [NeZero N'] (f : ℕ → ℂ) (z : ZMod N') :
     intervalExt N N' f z = if 1 ≤ z.val ∧ z.val ≤ N then f z.val else 0 := by
   simp [intervalExt_apply, NeZero.pos N']
+
 /-- `AddCommGroup.intervalExt` sends the zero function to `0`. -/
 @[simp, grind =] lemma intervalExt_zero (N N' : ℕ) :
     intervalExt N N' (0 : ℕ → ℂ) = 0 := by ext z; simp [intervalExt_apply]
+
 /-- `AddCommGroup.intervalExt` commutes with scalar multiplication. -/
 lemma intervalExt_smul (N N' : ℕ) (c : ℂ) (f : ℕ → ℂ) :
     intervalExt N N' (c • f) = c • intervalExt N N' f := by
   ext z; simp only [intervalExt_apply, Pi.smul_apply, smul_eq_mul]; split_ifs <;> simp
+
 /-- `AddCommGroup.intervalExt` distributes over addition. -/
 lemma intervalExt_add (N N' : ℕ) (f g : ℕ → ℂ) :
     intervalExt N N' (f + g) = intervalExt N N' f + intervalExt N N' g := by
   ext z; simp only [intervalExt_apply, Pi.add_apply]; split_ifs <;> simp
+
 /-- Pointwise norm bound on `intervalExt N N' f` from a uniform bound on $[1, N]$. -/
 lemma norm_intervalExt_le {N N' : ℕ} {f : ℕ → ℂ} {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ n ∈ Finset.Icc 1 N, ‖f n‖ ≤ C) (z : ZMod N') : ‖intervalExt N N' f z‖ ≤ C := by
   rw [intervalExt_apply]; split_ifs with hz
   · exact hf z.val (Finset.mem_Icc.mpr hz.2)
   · simpa using hC
+
 /-- `intervalExt N N' f` vanishes at any residue $z \in \mathbb{Z}/N'\mathbb{Z}$ with
 $N < z.\mathrm{val}$. -/
 lemma intervalExt_eq_zero_of_gt {N N' : ℕ} (f : ℕ → ℂ) {z : ZMod N'}
     (hz : N < z.val) : intervalExt N N' f z = 0 := by
   rw [intervalExt_apply, ite_eq_right]; omega
+
 private lemma parityConj_ofReal (m : ℕ) (r : ℝ) : parityConj m (r : ℂ) = (r : ℂ) := by
   rw [parityConj_def]; split_ifs <;> simp
+
 private lemma gowersBoxDiag_ofReal_re {k N' : ℕ} [NeZero N'] (g : ZMod N' → ℝ) :
     (gowersBoxDiag k (fun z : ZMod N' ↦ (g z : ℂ))).re =
       𝔼 x : ZMod N', 𝔼 h : (Fin k → ZMod N'), ∏ ω : (Fin k → Bool), g (x + cubeShift ω h) := by
@@ -93,6 +104,7 @@ private lemma gowersBoxDiag_ofReal_re {k N' : ℕ} [NeZero N'] (g : ZMod N' → 
     refine Finset.expect_congr rfl fun h _ ↦ ?_; rw [Complex.ofReal_prod]
     exact Finset.prod_congr rfl fun ω _ ↦ parityConj_ofReal _ _
   rw [hbox, Complex.ofReal_re]
+
 private lemma sum_intervalExt_eq_sum_Icc {N N' : ℕ} [NeZero N'] (hNN' : N < N') (f : ℕ → ℂ) :
     ∑ z : ZMod N', intervalExt N N' f z = ∑ n ∈ Finset.Icc 1 N, f n := by
   simp_rw [intervalExt_apply_of_neZero]
@@ -108,6 +120,7 @@ private lemma sum_intervalExt_eq_sum_Icc {N N' : ℕ} [NeZero N'] (hNN' : N < N'
   · intro z hz; obtain ⟨_, h1, hN⟩ := Finset.mem_filter.mp hz
     exact ⟨z.val, Finset.mem_Icc.mpr ⟨h1, hN⟩, ZMod.natCast_zmod_val z⟩
   · intro n hn; rw [ZMod.val_natCast_of_lt (lt_of_le_of_lt (Finset.mem_Icc.mp hn).2 hNN')]
+
 private lemma sum_ind_eq_natCast {N N' : ℕ} [NeZero N'] (hNN' : N < N') :
     (∑ x : ZMod N', if 1 ≤ x.val ∧ x.val ≤ N then (1 : ℝ) else 0) = (N : ℝ) := by
   have hcast : (((∑ x : ZMod N', if 1 ≤ x.val ∧ x.val ≤ N then (1 : ℝ) else 0) : ℝ) : ℂ) =
@@ -117,6 +130,7 @@ private lemma sum_ind_eq_natCast {N N' : ℕ} [NeZero N'] (hNN' : N < N') :
       rw [intervalExt_apply_of_neZero]; split_ifs <;> simp
   rw [sum_intervalExt_eq_sum_Icc hNN', Finset.sum_const, Nat.card_Icc] at hcast
   exact Complex.ofReal_inj.mp (by simpa using hcast)
+
 /-- Positivity of the cyclic Gowers $U^k$ norm of the interval indicator $\mathbf{1}_{[1, N]}$
 in `ZMod N'` whenever $1 \le k$ and $1 \le N < N'$. -/
 theorem gowersNorm_intervalExt_one_pos {k N N' : ℕ} [NeZero N'] (hk : 1 ≤ k) (hN : 1 ≤ N)
@@ -156,6 +170,7 @@ noncomputable def intervalGowersNorm (k N : ℕ) (f : ℕ → ℂ) : ℝ :=
     gowersNorm k (intervalExt N (2 ^ (k + 1) * N) f) /
       gowersNorm k (intervalExt N (2 ^ (k + 1) * N) (fun _ ↦ 1))
   else 0
+
 /-- Definitional unfolding of `AddCommGroup.intervalGowersNorm`. -/
 lemma intervalGowersNorm_def (k N : ℕ) (f : ℕ → ℂ) :
     intervalGowersNorm k N f =
@@ -164,6 +179,7 @@ lemma intervalGowersNorm_def (k N : ℕ) (f : ℕ → ℂ) :
         gowersNorm k (intervalExt N (2 ^ (k + 1) * N) f) /
           gowersNorm k (intervalExt N (2 ^ (k + 1) * N) (fun _ ↦ 1))
       else 0 := rfl
+
 /-- Formula for `AddCommGroup.intervalGowersNorm` when $k \ge 1$ and $N \ge 1$. -/
 lemma intervalGowersNorm_of_pos {k N : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N)
     [NeZero (2 ^ (k + 1) * N)] (f : ℕ → ℂ) :
@@ -171,12 +187,15 @@ lemma intervalGowersNorm_of_pos {k N : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N)
       gowersNorm k (intervalExt N (2 ^ (k + 1) * N) f) /
         gowersNorm k (intervalExt N (2 ^ (k + 1) * N) (fun _ ↦ 1)) := by
   simp only [intervalGowersNorm_def, dite_eq_left (And.intro hk hN)]
+
 /-- At degree $k = 0$, `intervalGowersNorm 0 N f` vanishes identically. -/
 @[simp, grind =] lemma intervalGowersNorm_zero_left (N : ℕ) (f : ℕ → ℂ) :
     intervalGowersNorm 0 N f = 0 := by simp [intervalGowersNorm_def]
+
 /-- At scale $N = 0$, `intervalGowersNorm k 0 f` vanishes identically. -/
 @[simp, grind =] lemma intervalGowersNorm_zero_right (k : ℕ) (f : ℕ → ℂ) :
     intervalGowersNorm k 0 f = 0 := by simp [intervalGowersNorm_def]
+
 /-- Nonnegativity $\|f\|_{U^k[N]} \ge 0$ for all $k, N \in \mathbb{N}$ and
 $f : \mathbb{N} \to \mathbb{C}$. -/
 theorem intervalGowersNorm_nonneg (k N : ℕ) (f : ℕ → ℂ) : 0 ≤ intervalGowersNorm k N f := by
@@ -185,6 +204,7 @@ theorem intervalGowersNorm_nonneg (k N : ℕ) (f : ℕ → ℂ) : 0 ≤ interval
     rw [intervalGowersNorm_of_pos h.1 h.2]
     exact div_nonneg (gowersNorm_nonneg h.1 _) (gowersNorm_nonneg h.1 _)
   · simp [intervalGowersNorm_def, h]
+
 /-- The interval Gowers norm of the zero function is $0$. -/
 @[simp, grind =] theorem intervalGowersNorm_zero (k N : ℕ) :
     intervalGowersNorm k N (0 : ℕ → ℂ) = 0 := by
@@ -192,14 +212,17 @@ theorem intervalGowersNorm_nonneg (k N : ℕ) (f : ℕ → ℂ) : 0 ≤ interval
   · have : NeZero (2 ^ (k + 1) * N) := ⟨by have := h.2; positivity⟩
     rw [intervalGowersNorm_of_pos h.1 h.2, intervalExt_zero, gowersNorm_zero h.1, zero_div]
   · simp [intervalGowersNorm_def, h]
+
 private lemma lt_two_pow_succ_mul {k N : ℕ} (hN : 1 ≤ N) : N < 2 ^ (k + 1) * N :=
   lt_mul_of_one_lt_left (by omega) (one_lt_pow₀ (by decide : (1 : ℕ) < 2) (Nat.succ_ne_zero k))
+
 /-- Constant unit function has interval Gowers norm $\|1\|_{U^k[N]} = 1$ for $k, N \ge 1$. -/
 theorem intervalGowersNorm_one {k N : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
     intervalGowersNorm k N (fun _ ↦ 1) = 1 := by
   have : NeZero (2 ^ (k + 1) * N) := ⟨by positivity⟩
   rw [intervalGowersNorm_of_pos hk hN]
   exact div_self (gowersNorm_intervalExt_one_pos hk hN (lt_two_pow_succ_mul (k := k) hN)).ne'
+
 /-- Scalar homogeneity $\|c \cdot f\|_{U^k[N]} = \|c\|\,\|f\|_{U^k[N]}$. -/
 theorem intervalGowersNorm_smul (k N : ℕ) (c : ℂ) (f : ℕ → ℂ) :
     intervalGowersNorm k N (c • f) = ‖c‖ * intervalGowersNorm k N f := by
@@ -208,6 +231,7 @@ theorem intervalGowersNorm_smul (k N : ℕ) (c : ℂ) (f : ℕ → ℂ) :
     rw [intervalGowersNorm_of_pos h.1 h.2, intervalGowersNorm_of_pos h.1 h.2,
       intervalExt_smul, gowersNorm_smul h.1, mul_div_assoc]
   · simp [intervalGowersNorm_def, h]
+
 /-- Triangle inequality $\|f + g\|_{U^k[N]} \le \|f\|_{U^k[N]} + \|g\|_{U^k[N]}$. -/
 theorem intervalGowersNorm_add_le (k N : ℕ) (f g : ℕ → ℂ) :
     intervalGowersNorm k N (f + g) ≤ intervalGowersNorm k N f + intervalGowersNorm k N g := by
@@ -217,6 +241,7 @@ theorem intervalGowersNorm_add_le (k N : ℕ) (f g : ℕ → ℂ) :
       intervalGowersNorm_of_pos h.1 h.2, intervalExt_add, ← add_div]
     exact div_le_div_of_nonneg_right (gowersNorm_add_le h.1 _ _) (gowersNorm_nonneg h.1 _)
   · simp [intervalGowersNorm_def, h]
+
 /-- Pointwise $1$-bounded functions on $[1, N]$ satisfy $\|f\|_{U^k[N]} \le 1$. -/
 theorem intervalGowersNorm_le_one_of_norm_le_one (k N : ℕ) {f : ℕ → ℂ}
     (hf : ∀ n ∈ Finset.Icc 1 N, ‖f n‖ ≤ 1) : intervalGowersNorm k N f ≤ 1 := by
@@ -245,6 +270,7 @@ theorem intervalGowersNorm_le_one_of_norm_le_one (k N : ℕ) {f : ℕ → ℂ}
       · exact hf _ (Finset.mem_Icc.mpr hz)
       · simp
   · simp [intervalGowersNorm_def, h]
+
 /-- At degree $k = 1$, $\|f\|_{U^1[N]} = \bigl|N^{-1} \sum_{n=1}^N f(n)\bigr|$ for $N \ge 1$. -/
 theorem intervalGowersNorm_one_eq_norm_avg {N : ℕ} (hN : 1 ≤ N) (f : ℕ → ℂ) :
     intervalGowersNorm 1 N f = ‖((N : ℂ)⁻¹) * ∑ n ∈ Finset.Icc 1 N, f n‖ := by
@@ -261,11 +287,13 @@ theorem intervalGowersNorm_one_eq_norm_avg {N : ℕ} (hN : 1 ≤ N) (f : ℕ →
   rw [hsum1, norm_div, norm_div, Complex.norm_natCast, Complex.norm_natCast,
     div_div_div_cancel_right₀ hN'_pos.ne', norm_mul, norm_inv, Complex.norm_natCast,
     inv_mul_eq_div]
+
 private def flipCoord {k : ℕ} (j : Fin k) : (Fin k → Bool) ≃ (Fin k → Bool) where
   toFun ω := Function.update ω j (!ω j)
   invFun ω := Function.update ω j (!ω j)
   left_inv ω := by ext i; by_cases hij : i = j <;> simp [hij]
   right_inv ω := by ext i; by_cases hij : i = j <;> simp [hij]
+
 private lemma cubeWeight_flipCoord {k : ℕ} (j : Fin k) (ω : Fin k → Bool) :
     (-1 : ℝ) ^ (cubeWeight (flipCoord j ω)) = -((-1 : ℝ) ^ (cubeWeight ω)) := by
   have hcard : ∀ (u : Fin k → Bool), u j = false →
@@ -282,6 +310,7 @@ private lemma cubeWeight_flipCoord {k : ℕ} (j : Fin k) (ω : Fin k → Bool) :
       ext i; by_cases hij : i = j <;> simp [hij, hω]
     have hstep := hcard (Function.update ω j false) (by simp)
     rw [hback] at hstep; rw [hstep, pow_succ]; ring
+
 private lemma sum_neg_one_pow_cubeWeight {k : ℕ} (hk : 1 ≤ k) :
     ∑ ω : (Fin k → Bool), (-1 : ℝ) ^ (cubeWeight ω) = 0 := by
   let j : Fin k := ⟨0, by omega⟩
@@ -290,6 +319,7 @@ private lemma sum_neg_one_pow_cubeWeight {k : ℕ} (hk : 1 ≤ k) :
     rw [← Finset.sum_neg_distrib]
     exact (Fintype.sum_equiv (flipCoord j) _ _ fun ω ↦ (cubeWeight_flipCoord j ω).symm).symm
   linarith
+
 private lemma sum_ite_neg_one_pow_cubeWeight {k : ℕ} (hk : 2 ≤ k) (i : Fin k) :
     ∑ ω : (Fin k → Bool), (if ω i then (-1 : ℝ) ^ (cubeWeight ω) else 0) = 0 := by
   let j : Fin k := if i.val = 0 then ⟨1, by omega⟩ else ⟨0, by omega⟩
@@ -303,11 +333,13 @@ private lemma sum_ite_neg_one_pow_cubeWeight {k : ℕ} (hk : 2 ≤ k) (i : Fin k
     have hfix : (flipCoord j ω) i = ω i := by simp [flipCoord, hij]
     rw [hfix, cubeWeight_flipCoord j ω]; split_ifs <;> simp
   linarith
+
 private lemma conj_exp_two_pi_I_mul (r : ℝ) :
     starRingEnd ℂ (Complex.exp (2 * Real.pi * Complex.I * (r : ℂ))) =
       Complex.exp (-2 * Real.pi * Complex.I * (r : ℂ)) := by
   rw [← Complex.exp_conj]; congr 1
   simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]; ring
+
 private lemma parityConj_exp_two_pi_I_mul (m : ℕ) (r : ℝ) :
     parityConj m (Complex.exp (2 * Real.pi * Complex.I * (r : ℂ))) =
       Complex.exp (2 * Real.pi * Complex.I * (((-1 : ℝ) ^ m * r : ℝ) : ℂ)) := by
@@ -315,6 +347,7 @@ private lemma parityConj_exp_two_pi_I_mul (m : ℕ) (r : ℝ) :
   · rw [hm.neg_one_pow, one_mul]
   · rw [(Nat.not_even_iff_odd.mp hm).neg_one_pow, neg_one_mul, conj_exp_two_pi_I_mul]
     congr 1; push_cast; ring
+
 /-- Every linear phase $n \mapsto e^{2\pi i \alpha n}$ has exact interval Gowers norm
 $\|e^{2\pi i \alpha \cdot}\|_{U^k[N]} = 1$ for $k \ge 2$, $N \ge 1$, $\alpha \in \mathbb{R}$. -/
 theorem intervalGowersNorm_linearPhase_eq_one {k N : ℕ} (hk : 2 ≤ k) (hN : 1 ≤ N) (α : ℝ) :
@@ -410,6 +443,7 @@ theorem intervalGowersNorm_linearPhase_eq_one {k N : ℕ} (hk : 2 ≤ k) (hN : 1
   exact div_self (by
     rw [← gowersNorm_def]
     exact (gowersNorm_intervalExt_one_pos hk1 hN (lt_two_pow_succ_mul (k := k) hN)).ne')
+
 /-- Single-spike lower bound for $\|M \mathbf{1}_{\{1\}}\|_{U^k[N]}$ ($k, N \ge 1$, $M \ge 0$),
 witnessing unboundedness of the $U^k[N]$ norm when the $L^\infty$ bound is dropped. -/
 theorem intervalGowersNorm_single_spike_ge {k N : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N)
@@ -494,6 +528,7 @@ noncomputable def cosetDist {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Su
         ⟨a₁⁻¹ * a₂ * γ₁, Γ.mul_mem ((QuotientGroup.leftRel_apply).mp ha) h₁,
           b₁⁻¹ * b₂ * γ₂, Γ.mul_mem ((QuotientGroup.leftRel_apply).mp hb) h₂,
           by rw [hr]; congr 1 <;> group⟩⟩)
+
 /-- Definitional unfolding of `QuotientGroup.cosetDist`. -/
 lemma cosetDist_def {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgroup G) (x y : G ⧸ Γ) :
     cosetDist Γ x y = Quotient.liftOn₂' x y
@@ -507,16 +542,19 @@ lemma cosetDist_def {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgroup G
           ⟨a₁⁻¹ * a₂ * γ₁, Γ.mul_mem ((QuotientGroup.leftRel_apply).mp ha) h₁,
             b₁⁻¹ * b₂ * γ₂, Γ.mul_mem ((QuotientGroup.leftRel_apply).mp hb) h₂,
             by rw [hr]; congr 1 <;> group⟩⟩) := rfl
+
 /-- Evaluation of `QuotientGroup.cosetDist` on coset representatives `a, b : G`. -/
 @[simp, grind =] lemma cosetDist_mk {G : Type*} [Group G] [PseudoMetricSpace G]
     (Γ : Subgroup G) (a b : G) :
     cosetDist Γ (QuotientGroup.mk a) (QuotientGroup.mk b) =
       sInf {r : ℝ | ∃ γ₁ ∈ Γ, ∃ γ₂ ∈ Γ, r = dist (a * γ₁) (b * γ₂)} := rfl
+
 /-- Nonnegativity $0 \le d_{G/\Gamma}(x, y)$ of the homogeneous coset distance. -/
 theorem cosetDist_nonneg {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgroup G)
     (x y : G ⧸ Γ) : 0 ≤ cosetDist Γ x y := by
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x; obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
   rw [cosetDist_mk]; exact Real.sInf_nonneg fun r ⟨_, _, _, _, hr⟩ ↦ hr ▸ dist_nonneg
+
 /-- Reflexivity $d_{G/\Gamma}(x, x) = 0$ of the homogeneous coset distance. -/
 @[simp, grind =] theorem cosetDist_self {G : Type*} [Group G] [PseudoMetricSpace G]
     (Γ : Subgroup G) (x : G ⧸ Γ) : cosetDist Γ x x = 0 := by
@@ -525,6 +563,7 @@ theorem cosetDist_nonneg {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgr
   rw [cosetDist_mk]
   exact csInf_le ⟨0, fun r ⟨_, _, _, _, hr⟩ ↦ hr ▸ dist_nonneg⟩
     ⟨1, Γ.one_mem, 1, Γ.one_mem, by simp⟩
+
 /-- Symmetry $d_{G/\Gamma}(x, y) = d_{G/\Gamma}(y, x)$ of the homogeneous coset distance. -/
 theorem cosetDist_comm {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgroup G)
     (x y : G ⧸ Γ) : cosetDist Γ x y = cosetDist Γ y x := by
@@ -532,12 +571,14 @@ theorem cosetDist_comm {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgrou
   rw [cosetDist_mk, cosetDist_mk]; congr 1; ext r
   exact ⟨fun ⟨γ₁, h₁, γ₂, h₂, hr⟩ ↦ ⟨γ₂, h₂, γ₁, h₁, hr.trans (dist_comm _ _)⟩,
     fun ⟨γ₁, h₁, γ₂, h₂, hr⟩ ↦ ⟨γ₂, h₂, γ₁, h₁, hr.trans (dist_comm _ _)⟩⟩
+
 /-- Projection contraction $d_{G/\Gamma}(a\Gamma, b\Gamma) \le d(a, b)$. -/
 theorem cosetDist_le_dist {G : Type*} [Group G] [PseudoMetricSpace G] (Γ : Subgroup G)
     (a b : G) : cosetDist Γ (QuotientGroup.mk a) (QuotientGroup.mk b) ≤ dist a b := by
   rw [cosetDist_mk]
   exact csInf_le ⟨0, fun r ⟨_, _, _, _, hr⟩ ↦ hr ▸ dist_nonneg⟩
     ⟨1, Γ.one_mem, 1, Γ.one_mem, by simp⟩
+
 /-- Under a right-invariant pseudometric on $G$, `cosetDist` reduces to a single infimum
 $\inf_{\gamma \in \Gamma} d(a\gamma, b)$. -/
 theorem cosetDist_mk_of_rightInv {G : Type*} [Group G] [PseudoMetricSpace G]
@@ -549,6 +590,7 @@ theorem cosetDist_mk_of_rightInv {G : Type*} [Group G] [PseudoMetricSpace G]
     refine ⟨γ₁ * γ₂⁻¹, Γ.mul_mem hγ₁ (Γ.inv_mem hγ₂), ?_⟩
     rw [← mul_assoc, ← hinv (a * γ₁) (b * γ₂) γ₂⁻¹, mul_inv_cancel_right]
   · rintro ⟨γ, hγ, rfl⟩; exact ⟨γ, hγ, 1, Γ.one_mem, by simp⟩
+
 /-- Triangle inequality for `cosetDist` under a right-invariant pseudometric on $G$. -/
 theorem cosetDist_triangle {G : Type*} [Group G] [PseudoMetricSpace G]
     (hinv : ∀ x y z : G, dist (x * z) (y * z) = dist x y) (Γ : Subgroup G) (x y z : G ⧸ Γ) :
@@ -575,6 +617,7 @@ theorem cosetDist_triangle {G : Type*} [Group G] [PseudoMetricSpace G]
     exact le_csInf ⟨dist (b * 1) c, 1, Γ.one_mem, rfl⟩ fun _ ⟨γ₂, hγ₂, hr⟩ ↦ by
       linarith [hstep₂ γ₂ hγ₂]
   linarith
+
 /-- Separation of points: when $G$ is a metric space with separately continuous multiplication
 and right-invariant metric and $\Gamma \le G$ is closed, $d_{G/\Gamma}(x, y) = 0 \iff x = y$. -/
 theorem cosetDist_eq_zero_iff {G : Type*} [Group G] [MetricSpace G] [SeparatelyContinuousMul G]
@@ -602,47 +645,57 @@ section CircleNilmanifold
 with `instUniformSpaceMultiplicative` and `instTopologicalSpaceMultiplicative`. -/
 @[instance_reducible] noncomputable def realMulMetricSpace : MetricSpace (Multiplicative ℝ) :=
   inferInstanceAs (MetricSpace ℝ)
+
 /-- Distance formula for `QuotientGroup.realMulMetricSpace` on `Multiplicative ℝ`. -/
 lemma realMulMetricSpace_dist (x y : Multiplicative ℝ) :
     @dist _ realMulMetricSpace.toDist x y = |Multiplicative.toAdd x - Multiplicative.toAdd y| :=
   rfl
+
 /-- Right-invariance of `realMulMetricSpace` on `Multiplicative ℝ`. -/
 theorem realMulMetricSpace_dist_rightInv (x y z : Multiplicative ℝ) :
     @dist _ realMulMetricSpace.toDist (x * z) (y * z) =
       @dist _ realMulMetricSpace.toDist x y := by
   simp only [realMulMetricSpace_dist, toAdd_mul, add_sub_add_right_eq_sub]
+
 /-- `Multiplicative ℝ` equipped with `realMulMetricSpace` is a topological group. -/
 theorem isTopologicalGroup_realMulMetricSpace :
     @IsTopologicalGroup (Multiplicative ℝ)
       realMulMetricSpace.toUniformSpace.toTopologicalSpace _ := inferInstance
+
 /-- `Multiplicative ℝ` equipped with `realMulMetricSpace` is connected. -/
 theorem connectedSpace_realMulMetricSpace :
     @ConnectedSpace (Multiplicative ℝ) realMulMetricSpace.toUniformSpace.toTopologicalSpace :=
   inferInstanceAs (ConnectedSpace ℝ)
+
 /-- Canonical integer lattice $\mathbb{Z} \le \mathrm{Multiplicative}\,\mathbb{R}$ generated by
 $\mathrm{ofAdd}(1)$. -/
 def circleIntSubgroup : Subgroup (Multiplicative ℝ) :=
   Subgroup.zpowers (Multiplicative.ofAdd (1 : ℝ))
+
 /-- Definitional unfolding of `QuotientGroup.circleIntSubgroup`. -/
 lemma circleIntSubgroup_def :
     circleIntSubgroup = Subgroup.zpowers (Multiplicative.ofAdd (1 : ℝ)) := rfl
+
 /-- Membership in `circleIntSubgroup` means `Multiplicative.toAdd x` is an integer. -/
 @[simp, grind =] lemma mem_circleIntSubgroup_iff {x : Multiplicative ℝ} :
     x ∈ circleIntSubgroup ↔ ∃ n : ℤ, Multiplicative.toAdd x = (n : ℝ) := by
   rw [circleIntSubgroup_def, Subgroup.mem_zpowers_iff]
   exact ⟨fun ⟨n, hn⟩ ↦ ⟨n, by rw [← hn]; simp⟩,
     fun ⟨n, hn⟩ ↦ ⟨n, Multiplicative.toAdd.injective (by simp [hn])⟩⟩
+
 private lemma circleIntSubgroup_eq_toSubgroup_zmultiples :
     circleIntSubgroup = AddSubgroup.toSubgroup (AddSubgroup.zmultiples (1 : ℝ)) := by
   ext x; rw [mem_circleIntSubgroup_iff]
   change (∃ n : ℤ, Multiplicative.toAdd x = (n : ℝ)) ↔
     Multiplicative.toAdd x ∈ AddSubgroup.zmultiples (1 : ℝ)
   rw [AddSubgroup.mem_zmultiples_iff]; simp [eq_comm]
+
 /-- `Group.lowerCentralFiltration (Multiplicative ℝ)` has filtration degree $1$. -/
 theorem hasFiltrationDegree_lowerCentralFiltration_realMul :
     Group.HasFiltrationDegree (Group.lowerCentralFiltration (Multiplicative ℝ)) 1 := by
   rw [Group.hasFiltrationDegree_lowerCentralFiltration_iff, Subgroup.top_lowerCentralSeries_one]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun x _ y _ ↦ mul_comm y x
+
 /-- The integer subgroup `circleIntSubgroup` is a compact $1$-step nilmanifold lattice in
 `Multiplicative ℝ`. -/
 theorem isNilmanifoldLattice_circleIntSubgroup :
@@ -668,6 +721,7 @@ theorem isNilmanifoldLattice_circleIntSubgroup :
   have hcocomp : circleIntSubgroup.IsCocompact := ⟨hhomeoQuot.symm.compactSpace⟩
   exact (Subgroup.isNilmanifoldLattice_iff 1 circleIntSubgroup).mpr
     ⟨hasFiltrationDegree_lowerCentralFiltration_realMul, ⟨hdisc⟩⟩
+
 /-- Scaled character observable $\Phi(t + \mathbb{Z}) = (1 + 2\pi)^{-1} e^{2\pi i t}$ on the
 $1$-step circle nilmanifold $\mathrm{Multiplicative}\,\mathbb{R} / \mathbb{Z}$. -/
 noncomputable def circleExpObs (x : Multiplicative ℝ ⧸ circleIntSubgroup) : ℂ :=
@@ -683,6 +737,7 @@ noncomputable def circleExpObs (x : Multiplicative ℝ ⧸ circleIntSubgroup) : 
           2 * (Real.pi : ℂ) * Complex.I * ((Multiplicative.toAdd a : ℝ) : ℂ) +
             (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by ring,
         Complex.exp_add, Complex.exp_int_mul, Complex.exp_two_pi_mul_I, one_zpow, mul_one])
+
 /-- Definitional unfolding of `QuotientGroup.circleExpObs`. -/
 lemma circleExpObs_def (x : Multiplicative ℝ ⧸ circleIntSubgroup) :
     circleExpObs x = Quotient.liftOn' x
@@ -697,14 +752,17 @@ lemma circleExpObs_def (x : Multiplicative ℝ ⧸ circleIntSubgroup) :
             2 * (Real.pi : ℂ) * Complex.I * ((Multiplicative.toAdd a : ℝ) : ℂ) +
               (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by ring,
           Complex.exp_add, Complex.exp_int_mul, Complex.exp_two_pi_mul_I, one_zpow, mul_one]) := rfl
+
 /-- Evaluation of `QuotientGroup.circleExpObs` on a coset representative `a : Multiplicative ℝ`. -/
 @[simp, grind =] lemma circleExpObs_mk (a : Multiplicative ℝ) :
     circleExpObs (QuotientGroup.mk (s := circleIntSubgroup) a) =
       (1 + 2 * Real.pi : ℂ)⁻¹ *
         Complex.exp (2 * Real.pi * Complex.I * ((Multiplicative.toAdd a : ℝ) : ℂ)) := rfl
+
 private lemma norm_one_add_two_pi : ‖(1 + 2 * Real.pi : ℂ)‖ = 1 + 2 * Real.pi := by
   rw [show (1 + 2 * Real.pi : ℂ) = ((1 + 2 * Real.pi : ℝ) : ℂ) by push_cast; rfl,
     Complex.norm_of_nonneg (by linarith [Real.pi_pos])]
+
 /-- Uniform $1$-boundedness $\|\Phi(x)\| \le 1$ of `circleExpObs`. -/
 theorem norm_circleExpObs_le_one (x : Multiplicative ℝ ⧸ circleIntSubgroup) :
     ‖circleExpObs x‖ ≤ 1 := by
@@ -714,6 +772,7 @@ theorem norm_circleExpObs_le_one (x : Multiplicative ℝ ⧸ circleIntSubgroup) 
       (((2 * Real.pi * Multiplicative.toAdd a : ℝ) : ℂ) * Complex.I) by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, mul_one]
   exact inv_le_one_of_one_le₀ (by linarith [Real.pi_pos])
+
 /-- Chord-length estimate $\|e^{it} - 1\| \le |t|$ for all $t \in \mathbb{R}$. -/
 theorem _root_.Complex.norm_exp_I_mul_sub_one_le (t : ℝ) :
     ‖Complex.exp ((t : ℂ) * Complex.I) - 1‖ ≤ |t| := by
@@ -731,6 +790,7 @@ theorem _root_.Complex.norm_exp_I_mul_sub_one_le (t : ℝ) :
     simpa [sq_abs] using
       (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).mpr (@Real.abs_sin_le_abs (t / 2))
   rw [hnorm_sq, htrig, sq_abs]; linarith
+
 /-- $1$-Lipschitz regularity of `circleExpObs` with respect to the homogeneous coset metric on
 $\mathrm{Multiplicative}\,\mathbb{R} / \mathbb{Z}$. -/
 theorem dist_circleExpObs_le_cosetDist (x y : Multiplicative ℝ ⧸ circleIntSubgroup) :
@@ -820,6 +880,7 @@ private lemma gowersNorm_two_intervalExt_one_pow_four_ge {N : ℕ} (hN : 1 ≤ N
   rw [show ((8 * N : ℕ) : ℝ) ^ 3 = 512 * (N : ℝ) ^ 3 by push_cast; ring,
     div_le_div_iff₀ (by norm_num : (0 : ℝ) < 1024) (by positivity)]
   nlinarith
+
 private lemma star_zmodAddEquiv_natCast {M : ℕ} [NeZero M] (a : ZMod M) (n : ℕ) :
     starRingEnd ℂ ((AddChar.zmodAddEquiv a : AddChar (ZMod M) ℂ) (n : ZMod M)) =
       Complex.exp (-2 * Real.pi * Complex.I * ((a.val : ℝ) * (n : ℝ) / (M : ℝ))) := by
@@ -828,6 +889,7 @@ private lemma star_zmodAddEquiv_natCast {M : ℕ} [NeZero M] (a : ZMod M) (n : �
     push_cast; rw [ZMod.natCast_zmod_val], ZMod.stdAddChar_coe, ← Complex.exp_conj]
   congr 1; simp only [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I,
     map_intCast, map_natCast]; push_cast; ring
+
 /-- **standard Lean axioms $U^2[N]$ Fourier inverse theorem**: any $1$-bounded $f : \mathbb{N}
 \to \mathbb{C}$
 with $\|f\|_{U^2[N]} \ge \delta > 0$ correlates by at least $\delta^2 / 2$ with a cyclic linear
@@ -889,6 +951,7 @@ theorem u2_interval_fourier_inverse {N : ℕ} (hN : 1 ≤ N) {f : ℕ → ℂ}
     · exact Finset.sum_congr rfl fun n _ ↦ by rw [star_zmodAddEquiv_natCast]; push_cast; rfl
   rw [hcoeff, norm_mul, norm_inv, Complex.norm_ofNat, mul_pow, inv_pow] at hχ_sq
   exact (sq_le_sq₀ (by positivity) (norm_nonneg _)).mp (by nlinarith)
+
 /-- **standard Lean axioms $U^2[N]$ nilsequence inverse theorem**: exact step-$1$ case of the
 Green–Tao–Ziegler inverse theorem, witnessed by the $1$-step circle nilmanifold
 $\mathrm{Multiplicative}\,\mathbb{R} / \mathbb{Z}$ and `QuotientGroup.circleExpObs`. -/

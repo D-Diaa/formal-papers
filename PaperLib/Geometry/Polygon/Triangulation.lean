@@ -126,6 +126,7 @@ private theorem isPolytope_inter_halfspace [FiniteDimensional ℝ E] {C : Set E}
   exact (isCompactPolyhedron_iff_nonempty_and_isPolytope.mp ⟨hne,
     hCcp.isCompact.inter_right (ℓ.isClosed_supportingHalfspace c), hCcp.isConvexPolyhedron.inter
       (hhs.symm ▸ TauCeti.isConvexPolyhedron_setOf_le g)⟩).2
+
 private theorem isExtreme_inter_halfspace {C₁ C₂ : Set E} (hF : IsFace C₁ (C₁ ∩ C₂))
     (ℓ : StrongDual ℝ E) (c : ℝ) (s₁ s₂ : Bool) :
     IsExtreme ℝ (C₁ ∩ halfSide ℓ c s₁) ((C₁ ∩ halfSide ℓ c s₁) ∩ (C₂ ∩ halfSide ℓ c s₂)) := by
@@ -230,58 +231,74 @@ variable {n : ℕ}
 /-- The closed Jordan region `TauCeti.filledHull (poly.boundary ℝ)` of a planar polygon. -/
 @[expose] noncomputable def closedRegion (poly : Polygon ℂ n) : Set ℂ :=
   TauCeti.filledHull (poly.boundary ℝ)
+
 /-- Definitional unfolding of `Polygon.closedRegion`. -/
 theorem closedRegion_def (poly : Polygon ℂ n) :
     poly.closedRegion = TauCeti.filledHull (poly.boundary ℝ) := rfl
+
 /-- Membership criterion for `Polygon.closedRegion`. -/
 @[simp, grind =] theorem mem_closedRegion_iff {poly : Polygon ℂ n} {z : ℂ} :
     z ∈ poly.closedRegion ↔ z ∈ TauCeti.filledHull (poly.boundary ℝ) := Iff.rfl
+
 /-- The polygonal boundary lies in `poly.closedRegion`. -/
 theorem boundary_subset_closedRegion (poly : Polygon ℂ n) :
     poly.boundary ℝ ⊆ poly.closedRegion := TauCeti.subset_filledHull
+
 /-- The open Jordan interior region lies in `poly.closedRegion`. -/
 theorem interiorRegion_subset_closedRegion (poly : Polygon ℂ n) :
     poly.interiorRegion ⊆ poly.closedRegion :=
   interiorRegion_def poly ▸ closedRegion_def poly ▸ Set.sdiff_subset
+
 /-- Decomposition of `poly.closedRegion` into boundary and interior region. -/
 theorem closedRegion_eq_boundary_union_interiorRegion (poly : Polygon ℂ n) :
     poly.closedRegion = poly.boundary ℝ ∪ poly.interiorRegion := by
   rw [closedRegion_def, interiorRegion_def, union_sdiff_cancel TauCeti.subset_filledHull]
+
 /-- Cyclic relabelling preserves `Polygon.closedRegion`. -/
 @[simp, grind =] theorem closedRegion_rotate (poly : Polygon ℂ n) :
     poly.rotate.closedRegion = poly.closedRegion := by simp [closedRegion_def]
+
 /-- Orientation reversal preserves `Polygon.closedRegion`. -/
 @[simp, grind =] theorem closedRegion_reverse (poly : Polygon ℂ n) :
     poly.reverse.closedRegion = poly.closedRegion := by simp [closedRegion_def]
+
 private theorem isCompact_boundary (poly : Polygon ℂ n) : IsCompact (poly.boundary ℝ) :=
   isCompact_iUnion fun _ => isCompact_Icc.image AffineMap.lineMap_continuous
+
 /-- The closed region of any planar polygon is closed. -/
 theorem isClosed_closedRegion (poly : Polygon ℂ n) : IsClosed poly.closedRegion :=
   (isCompact_boundary poly).isClosed.isClosed_filledHull
+
 /-- The closed region of any planar polygon is compact. -/
 theorem isCompact_closedRegion (poly : Polygon ℂ n) : IsCompact poly.closedRegion :=
   Metric.isCompact_iff_isClosed_bounded.mpr ⟨isClosed_closedRegion poly,
     TauCeti.isBounded_filledHull.mpr (isCompact_boundary poly).isBounded⟩
+
 private theorem closedRegion_iterate_rotate (poly : Polygon ℂ n) :
     ∀ t : ℕ, (Polygon.rotate^[t] poly).closedRegion = poly.closedRegion
   | 0 => rfl
   | t + 1 => by
       rw [Function.iterate_succ_apply', closedRegion_rotate, closedRegion_iterate_rotate poly t]
+
 private theorem interiorRegion_iterate_rotate' (poly : Polygon ℂ n) :
     ∀ t : ℕ, (Polygon.rotate^[t] poly).interiorRegion = poly.interiorRegion
   | 0 => rfl
   | t + 1 => by
       rw [Function.iterate_succ_apply', interiorRegion_rotate,
         interiorRegion_iterate_rotate' poly t]
+
 private theorem IsSimple.interior_closedRegion [NeZero n] {poly : Polygon ℂ n}
     (h : poly.IsSimple ℝ) : interior poly.closedRegion = poly.interiorRegion :=
   closedRegion_def poly ▸ interiorRegion_def poly ▸ h.isJordanCurve_boundary.interior_filledHull
+
 private theorem IsSimple.isConnected_interiorRegion [NeZero n] {poly : Polygon ℂ n}
     (h : poly.IsSimple ℝ) : IsConnected poly.interiorRegion :=
   interiorRegion_def poly ▸ h.isJordanCurve_boundary.isConnected_filledHull_sdiff
+
 private theorem IsSimple.isOpen_interiorRegion [NeZero n] {poly : Polygon ℂ n}
     (h : poly.IsSimple ℝ) : IsOpen poly.interiorRegion :=
   interiorRegion_def poly ▸ h.isJordanCurve_boundary.isClosed.isOpen_filledHull_sdiff
+
 private theorem filledHull_idem' {K : Set ℂ} : filledHull (filledHull K) ⊆ filledHull K :=
   fun _ hx => by
     by_contra hnot
@@ -292,15 +309,21 @@ private theorem filledHull_idem' {K : Set ℂ} : filledHull (filledHull K) ⊆ f
 
 private noncomputable def triDet (p b a : ℂ) : ℝ :=
   (b - p).re * (a - p).im - (b - p).im * (a - p).re
+
 private noncomputable def bβ (p b a w : ℂ) : ℝ :=
   ((w - p).re * (a - p).im - (w - p).im * (a - p).re) / triDet p b a
+
 private noncomputable def bγ (p b a w : ℂ) : ℝ :=
   ((b - p).re * (w - p).im - (b - p).im * (w - p).re) / triDet p b a
+
 private noncomputable def bα (p b a w : ℂ) : ℝ := 1 - bβ p b a w - bγ p b a w
+
 private theorem triDet_cycle (p b a : ℂ) : triDet b a p = triDet p b a := by
   simp only [triDet, sub_re, sub_im]; ring
+
 private theorem triDet_swap (p b a : ℂ) : triDet p a b = -triDet p b a := by
   simp only [triDet, sub_re, sub_im]; ring
+
 private theorem bcoords_verts {p b a : ℂ} (hD : triDet p b a ≠ 0) :
     (bα p b a p = 1 ∧ bβ p b a p = 0 ∧ bγ p b a p = 0) ∧
     (bα p b a b = 0 ∧ bβ p b a b = 1 ∧ bγ p b a b = 0) ∧
@@ -311,6 +334,7 @@ private theorem bcoords_verts {p b a : ℂ} (hD : triDet p b a ≠ 0) :
   have h4 : bγ p b a a = 1 := div_self hD
   exact ⟨⟨by simp [bα, bβ, bγ], by simp [bβ], by simp [bγ]⟩,
     ⟨by simp [bα, h1, h2], h1, h2⟩, ⟨by simp [bα, h3, h4], h3, h4⟩⟩
+
 private theorem bcoords_aff {p b a : ℂ} {s t : ℝ} (hst : s + t = 1) (u v : ℂ) :
     bα p b a (s • u + t • v) = s * bα p b a u + t * bα p b a v ∧
     bβ p b a (s • u + t • v) = s * bβ p b a u + t * bβ p b a v ∧
@@ -323,6 +347,7 @@ private theorem bcoords_aff {p b a : ℂ} {s t : ℝ} (hst : s + t = 1) (u v : �
     simp only [bγ, add_re, add_im, sub_re, sub_im, real_smul, mul_re, mul_im, ofReal_re,
       ofReal_im, zero_mul, sub_zero, add_zero]; ring
   exact ⟨by simp only [bα, hβ, hγ]; ring, hβ, hγ⟩
+
 private theorem bcoords_rec {p b a : ℂ} (hD : triDet p b a ≠ 0) (w : ℂ) :
     w = bα p b a w • p + bβ p b a w • b + bγ p b a w • a := by
   have hβ : bβ p b a w * triDet p b a =
@@ -338,6 +363,7 @@ private theorem bcoords_rec {p b a : ℂ} (hD : triDet p b a ≠ 0) (w : ℂ) :
       sub_zero, add_zero, add_mul, sub_mul, one_mul]
   · linear_combination (p.re - b.re) * hβ + (p.re - a.re) * hγ + (w.re - p.re) * hD'
   · linear_combination (p.im - b.im) * hβ + (p.im - a.im) * hγ + (w.im - p.im) * hD'
+
 private theorem mem_convexHull_three_iff {p b a w : ℂ} (hD : triDet p b a ≠ 0) :
     w ∈ convexHull ℝ ({p, b, a} : Set ℂ) ↔
       0 ≤ bα p b a w ∧ 0 ≤ bβ p b a w ∧ 0 ≤ bγ p b a w := by
@@ -358,6 +384,7 @@ private theorem mem_convexHull_three_iff {p b a w : ℂ} (hD : triDet p b a ≠ 
         (t := ({0, 1, 2} : Finset (Fin 3))) (w := ![bα p b a w, bβ p b a w, bγ p b a w])
         (z := ![p, b, a]) (fun i _ => by fin_cases i <;> assumption) (by simp [bα])
         (fun i _ => by fin_cases i <;> exact subset_convexHull ℝ _ (by simp))
+
 private theorem mem_convexHull_three_edges_of_not_pos {a b c z : ℂ} (hD : triDet a b c ≠ 0)
     (hz : z ∈ convexHull ℝ ({a, b, c} : Set ℂ))
     (hnot : ¬ (0 < bα a b c z ∧ 0 < bβ a b c z ∧ 0 < bγ a b c z)) :
@@ -374,6 +401,7 @@ private theorem mem_convexHull_three_edges_of_not_pos {a b c z : ℂ} (hD : triD
         by_contra hne; exact hnot ⟨hα.lt_of_ne' hne, hβ.lt_of_ne' hβ0, hγ.lt_of_ne' hγ0⟩
       exact Or.inr (Or.inl ⟨bβ a b c z, bγ a b c z, hβ, hγ, by linarith, by
         conv_rhs => rw [bcoords_rec hD z, hα0, zero_smul, zero_add]⟩)
+
 private theorem isFace_convexHull_three_segment {p b a : ℂ} (hD : triDet p b a ≠ 0) :
     Convex.IsFace (convexHull ℝ ({p, b, a} : Set ℂ)) (segment ℝ p b) := by
   classical
@@ -393,6 +421,7 @@ private theorem isFace_convexHull_three_segment {p b a : ℂ} (hD : triDet p b a
   have hxγ0 : bγ p b a x = 0 := by nlinarith
   exact ⟨bα p b a x, bβ p b a x, hxα, hxβ, by simp only [bα] at *; linarith, by
     conv_rhs => rw [bcoords_rec hD x, hxγ0, zero_smul, add_zero]⟩
+
 private theorem isFace_convexHull_three_vertex {p b a : ℂ} (hD : triDet p b a ≠ 0) :
     Convex.IsFace (convexHull ℝ ({p, b, a} : Set ℂ)) {p} := by
   have h2 : Convex.IsFace (convexHull ℝ ({p, b, a} : Set ℂ)) (segment ℝ p a) := by
@@ -408,6 +437,7 @@ private theorem isFace_convexHull_three_vertex {p b a : ℂ} (hD : triDet p b a 
   have hβ2 := (bcoords_aff (p := p) (b := b) (a := a) huv p a).2.1
   rw [hv1.2.1, hv2.2.1] at hβ1; rw [hv1.2.1, hv3.2.1, heq] at hβ2
   simp [show t = 0 by linarith, show s = 1 by linarith]
+
 private theorem triDet_pos_of_three {poly : Polygon ℂ 3} (hpos : poly.IsPositivelyOriented) :
     0 < triDet (poly 0) (poly 1) (poly 2) := by
   obtain ⟨i, _, hi⟩ := Finset.exists_min_image Finset.univ
@@ -428,6 +458,7 @@ private theorem triDet_pos_of_three {poly : Polygon ℂ 3} (hpos : poly.IsPositi
     · exact triDet_cycle _ _ _
     · rw [← triDet_cycle (poly 0) (poly 1) (poly 2), triDet_cycle]
   rw [← heq, triDet]; linarith
+
 private theorem interior_convexHull_three_bcoords {a b c z : ℂ} (hD : triDet a b c ≠ 0)
     (hpos : 0 < bα a b c z ∧ 0 < bβ a b c z ∧ 0 < bγ a b c z) :
     z ∈ interior (convexHull ℝ ({a, b, c} : Set ℂ)) := by
@@ -473,19 +504,23 @@ variable {n : ℕ}
 
 private theorem finRotate_eq_add_one' {m : ℕ} (k : Fin m) (hk : k.val + 1 < m) :
     finRotate m k = ⟨k.val + 1, hk⟩ := Fin.ext (Fin.coe_finRotate_of_add_one_lt hk)
+
 private theorem finRotate_eq_zero_of_last {m : ℕ} [NeZero m] (k : Fin m)
     (hk : ¬ k.val + 1 < m) : finRotate m k = 0 := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne m)
   exact (Fin.ext (by have := k.isLt; simp; omega) : k = Fin.last r) ▸ finRotate_last
+
 private theorem splitLeft_edgeSet_of_lt' {poly : Polygon ℂ n} {j : Fin n}
     {k : Fin (j.val + 1)} (hk : k.val < j.val) :
     (poly.splitLeft j).edgeSet ℝ k = poly.edgeSet ℝ ⟨k.val, by have := j.isLt; omega⟩ := by
   have := j.isLt; simp [edgeSet, finRotate_eq_add_one' k (by omega),
     finRotate_eq_add_one' (⟨k.val, by omega⟩ : Fin n) (by dsimp; omega)]
+
 private theorem splitLeft_edgeSet_last' (poly : Polygon ℂ n) (j : Fin n) :
     (poly.splitLeft j).edgeSet ℝ (Fin.last j.val) =
       segment ℝ (poly j) (poly ⟨0, by have := j.isLt; omega⟩) := by
   rw [edgeSet, finRotate_last, affineSegment_eq_segment]; simp
+
 private theorem splitRight_edgeSet_of_lt' {poly : Polygon ℂ n} {j : Fin n}
     {k : Fin (n - j.val + 1)} (hk : k.val < n - j.val) :
     (poly.splitRight j).edgeSet ℝ k = poly.edgeSet ℝ ⟨j.val + k.val, by omega⟩ := by
@@ -495,11 +530,13 @@ private theorem splitRight_edgeSet_of_lt' {poly : Polygon ℂ n} {j : Fin n}
     simp [splitRight_apply, hk, hk1, add_assoc]
   · rw [finRotate_eq_zero_of_last ⟨j.val + k.val, by omega⟩ (by dsimp; omega)]
     simp [splitRight_apply, hk, hk1]
+
 private theorem splitRight_edgeSet_last' (poly : Polygon ℂ n) (j : Fin n) :
     (poly.splitRight j).edgeSet ℝ (Fin.last (n - j.val)) =
       segment ℝ (poly ⟨0, by have := j.isLt; omega⟩) (poly j) := by
   have := j.isLt; rw [edgeSet, finRotate_last, affineSegment_eq_segment]
   simp [splitRight_apply, show 0 < n - j.val by omega]
+
 private theorem splitLeft_bd_in_int {poly : Polygon ℂ n} {j : Fin n} {z : ℂ}
     (hzP : z ∈ poly.interiorRegion) (hzL : z ∈ (poly.splitLeft j).boundary ℝ) :
     z ∈ segment ℝ (poly ⟨0, by have := j.isLt; omega⟩) (poly j) := by
@@ -509,6 +546,7 @@ private theorem splitLeft_bd_in_int {poly : Polygon ℂ n} {j : Fin n} {z : ℂ}
       (mem_interiorRegion_iff.mp hzP).2
   · rwa [show k = Fin.last j.val from Fin.ext (by have := k.isLt; simp; omega),
       splitLeft_edgeSet_last', segment_symm] at hk
+
 private theorem splitRight_bd_in_int {poly : Polygon ℂ n} {j : Fin n} {z : ℂ}
     (hzP : z ∈ poly.interiorRegion) (hzR : z ∈ (poly.splitRight j).boundary ℝ) :
     z ∈ segment ℝ (poly ⟨0, by have := j.isLt; omega⟩) (poly j) := by
@@ -518,6 +556,7 @@ private theorem splitRight_bd_in_int {poly : Polygon ℂ n} {j : Fin n} {z : ℂ
       (mem_interiorRegion_iff.mp hzP).2
   · rwa [show k = Fin.last (n - j.val) from Fin.ext (by have := k.isLt; simp; omega),
       splitRight_edgeSet_last'] at hk
+
 private theorem mem_segment_cases {x y z : ℂ} (hz : z ∈ segment ℝ x y) :
     z ∈ openSegment ℝ x y ∨ z = x ∨ z = y := by
   obtain ⟨s, t, hs, ht, hst, rfl⟩ := hz
@@ -525,6 +564,7 @@ private theorem mem_segment_cases {x y z : ℂ} (hz : z ∈ segment ℝ x y) :
   · exact Or.inr (Or.inr (by simp [show t = 1 by linarith]))
   · exact ht.eq_or_lt.elim (fun h => Or.inr (Or.inl (by subst h; simp [show s = 1 by linarith])))
       fun ht' => Or.inl ⟨s, t, hs', ht', hst, rfl⟩
+
 private theorem split_closedRegion_subset {poly : Polygon ℂ n} {j : Fin n} (hjn : j.val + 2 ≤ n)
     (hdiag : openSegment ℝ (poly ⟨0, by omega⟩) (poly j) ⊆ poly.interiorRegion) :
     (poly.splitLeft j).closedRegion ⊆ poly.closedRegion ∧
@@ -548,6 +588,7 @@ private theorem split_closedRegion_subset {poly : Polygon ℂ n} {j : Fin n} (hj
         (mem_iUnion.mpr ⟨_, splitRight_edgeSet_of_lt' hlt ▸ hk⟩)
     · rw [show k = Fin.last (n - j.val) from Fin.ext (by have := k.isLt; simp; omega),
         splitRight_edgeSet_last'] at hk; exact hseg hk
+
 private theorem split_boundary_inter {poly : Polygon ℂ n} (h : poly.IsSimple ℝ)
     {j : Fin n} (hj2 : 2 ≤ j.val) (hjn : j.val + 2 ≤ n) :
     (poly.splitLeft j).boundary ℝ ∩ (poly.splitRight j).boundary ℝ =
@@ -578,6 +619,7 @@ private theorem split_boundary_inter {poly : Polygon ℂ n} (h : poly.IsSimple �
         splitRight_edgeSet_last'] at hk₂
   · rwa [show k₁ = Fin.last j.val from Fin.ext (by have := k₁.isLt; simp; omega),
       splitLeft_edgeSet_last', segment_symm] at hk₁
+
 private theorem disjoint_int_closed_of_opp_edge {m₁ m₂ : ℕ} [NeZero m₁]
     {P₁ : Polygon ℂ m₁} {P₂ : Polygon ℂ m₂} (h1 : P₁.IsPositivelyOriented)
     (h2 : P₂.IsPositivelyOriented) (e₁ : Fin m₁) (e₂ : Fin m₂)
@@ -778,12 +820,14 @@ private def IsConformingTriangle {n : ℕ} (poly : Polygon ℂ n) (T : Set ℂ) 
     ∀ u v : ℂ, (u = a ∧ v = b) ∨ (u = b ∧ v = c) ∨ (u = c ∧ v = a) →
       (∃ k : Fin n, openSegment ℝ u v = openSegment ℝ (poly k) (poly (finRotate n k))) ∨
         openSegment ℝ u v ⊆ poly.interiorRegion
+
 private theorem left_notMem_openSegment' {u v : ℂ} (huv : u ≠ v) : u ∉ openSegment ℝ u v := by
   rintro ⟨s, t, _, ht, hst, heq⟩
   exact (smul_eq_zero.mp (show t • (v - u) = 0 by
     rw [show t • (v - u) = s • u + t • v - u by
       rw [show s = 1 - t by linarith]; simp only [real_smul, ofReal_sub, ofReal_one]; ring,
       heq, sub_self])).elim ht.ne' (sub_ne_zero.mpr huv.symm)
+
 private theorem openSegment_eq_endpoints {u v x y : ℂ} (huv : u ≠ v)
     (heq : openSegment ℝ u v = openSegment ℝ x y) : (u = x ∧ v = y) ∨ (u = y ∧ v = x) := by
   have hcl : segment ℝ u v = segment ℝ x y := by
@@ -794,11 +838,13 @@ private theorem openSegment_eq_endpoints {u v x y : ℂ} (huv : u ≠ v)
     (heq ▸ openSegment_symm ℝ u v ▸ left_notMem_openSegment' huv.symm)
   rcases hu with rfl | rfl <;> rcases hv with h | h <;>
     first | exact absurd h.symm huv | exact Or.inl ⟨rfl, h⟩ | exact Or.inr ⟨rfl, h⟩
+
 private def EdgeCase (T : Set ℂ) (p q : ℂ) : Prop :=
   T ∩ segment ℝ p q = ∅ ∨ (T ∩ segment ℝ p q = {p} ∧ Convex.IsFace T {p}) ∨
   (T ∩ segment ℝ p q = {q} ∧ Convex.IsFace T {q}) ∨
   (T ∩ segment ℝ p q = segment ℝ p q ∧ Convex.IsFace T (segment ℝ p q) ∧
     Convex.IsFace T {p} ∧ Convex.IsFace T {q})
+
 private theorem edgeCase_symm {T : Set ℂ} {p q : ℂ} (h : EdgeCase T p q) : EdgeCase T q p := by
   unfold EdgeCase at *; rw [segment_symm]
   rcases h with h | h | h | ⟨h1, h2, h3, h4⟩
@@ -806,6 +852,7 @@ private theorem edgeCase_symm {T : Set ℂ} {p q : ℂ} (h : EdgeCase T p q) : E
   · exact Or.inr (Or.inr (Or.inl h))
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr (Or.inr ⟨h1, h2, h4, h3⟩))
+
 private theorem isFace_three_pair {a b c u v : ℂ} (hD : triDet a b c ≠ 0)
     (hu : u = a ∨ u = b ∨ u = c) (hv : v = a ∨ v = b ∨ v = c) (huv : u ≠ v) :
     Convex.IsFace (convexHull ℝ ({a, b, c} : Set ℂ)) (segment ℝ u v) := by
@@ -818,6 +865,7 @@ private theorem isFace_three_pair {a b c u v : ℂ} (hD : triDet a b c ≠ 0)
   rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;> first
     | exact absurd rfl huv | exact isFace_convexHull_three_segment hD | exact hac | exact hbc
     | (rw [segment_symm]; first | exact isFace_convexHull_three_segment hD | exact hac | exact hbc)
+
 private theorem isConformingTriangle_edgeCase {m : ℕ} [NeZero m] {P : Polygon ℂ m}
     (hP : P.IsSimple ℝ) (e : Fin m) {T : Set ℂ} (hT : IsConformingTriangle P T) :
     EdgeCase T (P e) (P (finRotate m e)) := by
@@ -902,6 +950,7 @@ private theorem isConformingTriangle_edgeCase {m : ℕ} [NeZero m] {P : Polygon 
       · exact Or.inl (eq_empty_iff_forall_notMem.mpr fun z hz =>
           (hverts z hz).2.elim (fun h => hp (h ▸ (hverts z hz).1))
             (fun h => hq (h ▸ (hverts z hz).1)))
+
 private theorem isFace_inter_of_edgeCase {p q : ℂ} (hpq : p ≠ q) {T₁ T₂ : Set ℂ}
     (hsub : T₁ ∩ T₂ ⊆ segment ℝ p q) (h1 : EdgeCase T₁ p q) (h2 : EdgeCase T₂ p q) :
     Convex.IsFace T₁ (T₁ ∩ T₂) ∧ Convex.IsFace T₂ (T₁ ∩ T₂) := by
@@ -923,6 +972,7 @@ private theorem isFace_inter_of_edgeCase {p q : ℂ} (hpq : p ≠ q) {T₁ T₂ 
     | (rw [hqp_d]; exact ⟨Convex.isFace_empty _, Convex.isFace_empty _⟩)
     | (rw [hp_m]; exact ⟨hf1, hfp2⟩) | (rw [hq_m]; exact ⟨hf1, hfq2⟩)
     | (rw [inter_comm, hp_m]; exact ⟨hfp1, hf2⟩) | (rw [inter_comm, hq_m]; exact ⟨hfq1, hf2⟩)
+
 private theorem isConformingTriangle_iterate_rotate {n : ℕ} {poly : Polygon ℂ n}
     (t : ℕ) {T : Set ℂ} (hT : IsConformingTriangle (Polygon.rotate^[t] poly) T) :
     IsConformingTriangle poly T := by
@@ -939,6 +989,7 @@ private theorem isConformingTriangle_iterate_rotate {n : ℕ} {poly : Polygon �
     fun u v huv => (hedges u v huv).imp (fun ⟨k, hk⟩ => ⟨(finRotate n)^[t] k, ?_⟩)
       (interiorRegion_iterate_rotate' poly t ▸ ·)⟩
   rw [hk, hiter, hiter, ← Function.iterate_succ_apply, Function.iterate_succ_apply']
+
 private theorem isConformingTriangle_split {n : ℕ} {poly : Polygon ℂ n}
     (hpos : poly.IsPositivelyOriented) {j : Fin n} (hj2 : 2 ≤ j.val) (hjn : j.val + 2 ≤ n)
     (hdiag : openSegment ℝ (poly ⟨0, by omega⟩) (poly j) ⊆ poly.interiorRegion) {T : Set ℂ} :
@@ -982,6 +1033,7 @@ private theorem isConformingTriangle_split {n : ℕ} {poly : Polygon ℂ n}
         simpa [splitRight_apply, show 0 < n - j.val by omega] using hdiag
     · exact Or.inr (hint.trans (hRpos.isSimple.interior_closedRegion ▸
         hpos.isSimple.interior_closedRegion ▸ interior_mono hRsub))
+
 private theorem IsPositivelyOriented.exists_conformingTriangulation {n : ℕ} {poly : Polygon ℂ n}
     (hpos : poly.IsPositivelyOriented) :
     ∃ cells : Finset (Set ℂ), Convex.IsPolyhedralSubdivision poly.closedRegion cells ∧

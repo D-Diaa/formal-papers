@@ -719,7 +719,9 @@ section SlitCrack
 def slitSegmentCurve (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[t, 0]
 
 theorem slitSegmentCurve_def (t : ℝ) : slitSegmentCurve t = !₂[t, 0] := rfl
+
 @[simp, grind =] theorem slitSegmentCurve_apply_zero (t : ℝ) : slitSegmentCurve t 0 = t := rfl
+
 @[simp, grind =] theorem slitSegmentCurve_apply_one (t : ℝ) : slitSegmentCurve t 1 = 0 := rfl
 
 theorem curveSpeed_const_one_zero (t : ℝ) :
@@ -739,6 +741,7 @@ theorem norm_slitSegmentCurve_sub (x t : ℝ) :
 noncomputable def slitCrackDensity (t : ℝ) : ℝ := -t / Real.sqrt (1 - t ^ 2)
 
 theorem slitCrackDensity_def (t : ℝ) : slitCrackDensity t = -t / Real.sqrt (1 - t ^ 2) := rfl
+
 @[simp, grind =]
 theorem slitCrackDensity_apply (t : ℝ) : slitCrackDensity t = -t / Real.sqrt (1 - t ^ 2) := rfl
 

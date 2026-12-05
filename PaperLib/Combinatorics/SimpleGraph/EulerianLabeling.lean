@@ -33,8 +33,10 @@ namespace SimpleGraph
 
 private lemma zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
   fin_cases c <;> [exact Or.inl rfl; exact Or.inr rfl]
+
 private lemma zmod_two_add_one_eq_iff (a b : ZMod 2) : a + 1 = b ↔ a = b + 1 := by
   rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;> decide
+
 private lemma zmod_two_add_one_add_one (c : ZMod 2) : c + 1 + 1 = c := by
   rcases zmod_two_cases c with rfl | rfl <;> decide
 
@@ -45,18 +47,22 @@ variable {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
 
 /-- The finite set of vertices of `G` having odd degree. -/
 def oddDegreeFinset : Finset V := Finset.univ.filter fun v : V ↦ Odd (G.degree v)
+
 /-- Definitional expansion of `SimpleGraph.oddDegreeFinset`. -/
 theorem oddDegreeFinset_def :
     G.oddDegreeFinset = Finset.univ.filter fun v : V ↦ Odd (G.degree v) := rfl
+
 /-- A vertex belongs to `G.oddDegreeFinset` iff its degree in `G` is odd. -/
 @[simp, grind =] theorem mem_oddDegreeFinset (v : V) :
     v ∈ G.oddDegreeFinset ↔ Odd (G.degree v) := by simp [oddDegreeFinset]
 
 /-- The finite set of vertices of `G` having even degree. -/
 def evenDegreeFinset : Finset V := Finset.univ.filter fun v : V ↦ Even (G.degree v)
+
 /-- Definitional expansion of `SimpleGraph.evenDegreeFinset`. -/
 theorem evenDegreeFinset_def :
     G.evenDegreeFinset = Finset.univ.filter fun v : V ↦ Even (G.degree v) := rfl
+
 /-- A vertex belongs to `G.evenDegreeFinset` iff its degree in `G` is even. -/
 @[simp, grind =] theorem mem_evenDegreeFinset (v : V) :
     v ∈ G.evenDegreeFinset ↔ Even (G.degree v) := by simp [evenDegreeFinset]
@@ -112,10 +118,12 @@ variable {V : Type*}
 `(p.edges.idxOf e : ZMod 2)` of its first occurrence in `p.edges`. -/
 def Walk.alternatingEdgeLabeling [DecidableEq V] {G : SimpleGraph V} {u v : V}
     (p : G.Walk u v) : G.EdgeLabeling (ZMod 2) := fun e ↦ (p.edges.idxOf e.1 : ZMod 2)
+
 /-- Definitional expansion of `SimpleGraph.Walk.alternatingEdgeLabeling`. -/
 theorem Walk.alternatingEdgeLabeling_def [DecidableEq V] {G : SimpleGraph V} {u v : V}
     (p : G.Walk u v) :
     p.alternatingEdgeLabeling = fun e ↦ (p.edges.idxOf e.1 : ZMod 2) := rfl
+
 /-- Evaluation of `SimpleGraph.Walk.alternatingEdgeLabeling` at an edge `e : G.edgeSet`. -/
 @[simp] theorem Walk.alternatingEdgeLabeling_apply [DecidableEq V] {G : SimpleGraph V} {u v : V}
     (p : G.Walk u v) (e : G.edgeSet) :

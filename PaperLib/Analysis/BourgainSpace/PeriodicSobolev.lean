@@ -63,28 +63,42 @@ section JapBracketAndLattice
 def japBracket (x : ℝ) : ℝ := Real.sqrt (1 + x ^ 2)
 
 theorem japBracket_def : japBracket = fun x : ℝ ↦ Real.sqrt (1 + x ^ 2) := by rfl
+
 @[grind =] theorem japBracket_apply (x : ℝ) : japBracket x = Real.sqrt (1 + x ^ 2) := by rfl
+
 theorem japBracket_sq (x : ℝ) : japBracket x ^ 2 = 1 + x ^ 2 := Real.sq_sqrt (by positivity)
+
 theorem one_le_japBracket (x : ℝ) : 1 ≤ japBracket x := by
   rw [japBracket_apply, Real.le_sqrt (by norm_num) (by positivity)]; nlinarith [sq_nonneg x]
+
 theorem japBracket_pos (x : ℝ) : 0 < japBracket x := zero_lt_one.trans_le (one_le_japBracket x)
+
 theorem japBracket_nonneg (x : ℝ) : 0 ≤ japBracket x := (japBracket_pos x).le
+
 theorem abs_le_japBracket (x : ℝ) : |x| ≤ japBracket x := by
   rw [japBracket_apply, Real.le_sqrt (abs_nonneg x) (by positivity), sq_abs]; linarith
+
 @[simp, grind =] theorem japBracket_zero : japBracket 0 = 1 := by simp [japBracket_apply]
+
 @[simp, grind =] theorem japBracket_neg (x : ℝ) : japBracket (-x) = japBracket x := by
   simp [japBracket_apply]
+
 theorem japBracket_rpow_pos (x s : ℝ) : 0 < japBracket x ^ s :=
   Real.rpow_pos_of_pos (japBracket_pos x) s
+
 theorem japBracket_rpow_nonneg (x s : ℝ) : 0 ≤ japBracket x ^ s := (japBracket_rpow_pos x s).le
+
 theorem japBracket_rpow_mono (x : ℝ) {s t : ℝ} (hst : s ≤ t) :
     japBracket x ^ s ≤ japBracket x ^ t :=
   Real.rpow_le_rpow_of_exponent_le (one_le_japBracket x) hst
+
 theorem continuous_japBracket : Continuous japBracket :=
   (continuous_const.add (continuous_pow 2)).sqrt
+
 /-- Comparability: $\sqrt{1 + x^2} \le 1 + |x|$. -/
 theorem japBracket_le_absBracket (x : ℝ) : japBracket x ≤ absBracket x :=
   sqrt_one_add_sq_le_absBracket x
+
 /-- Comparability: $1 + |x| \le \sqrt{2}\sqrt{1 + x^2}$. -/
 theorem absBracket_le_sqrt_two_mul_japBracket (x : ℝ) :
     absBracket x ≤ Real.sqrt 2 * japBracket x := absBracket_le_sqrt_two_mul_sqrt_one_add_sq x
@@ -121,24 +135,33 @@ theorem japBracket_add_rpow_le (s x y : ℝ) :
 def posScale (L : ℝ) : ℝ := if 0 < L then L else 1
 
 theorem posScale_def (L : ℝ) : posScale L = if 0 < L then L else 1 := by rfl
+
 @[simp, grind =] theorem posScale_of_pos {L : ℝ} (hL : 0 < L) : posScale L = L := by
   simp [posScale_def, hL]
+
 theorem posScale_one : posScale 1 = 1 := posScale_of_pos zero_lt_one
+
 theorem posScale_pos (L : ℝ) : 0 < posScale L := by rw [posScale_def]; split_ifs with h <;> linarith
 
 /-- The scaled lattice frequency $k / L \in \mathbb{Z}_L$ (with positive scale guard). -/
 def scaledFreq (L : ℝ) (k : ℤ) : ℝ := (k : ℝ) / posScale L
 
 theorem scaledFreq_def (L : ℝ) : scaledFreq L = fun k : ℤ ↦ (k : ℝ) / posScale L := by rfl
+
 @[grind =] theorem scaledFreq_apply (L : ℝ) (k : ℤ) :
     scaledFreq L k = (k : ℝ) / posScale L := by rfl
+
 @[simp] theorem scaledFreq_zero (L : ℝ) : scaledFreq L 0 = 0 := by simp [scaledFreq_apply]
+
 @[simp] theorem scaledFreq_neg (L : ℝ) (k : ℤ) : scaledFreq L (-k) = -scaledFreq L k := by
   simp [scaledFreq_apply, neg_div]
+
 theorem scaledFreq_add (L : ℝ) (k m : ℤ) :
     scaledFreq L (k + m) = scaledFreq L k + scaledFreq L m := by simp [scaledFreq_apply, add_div]
+
 theorem scaledFreq_sub (L : ℝ) (k m : ℤ) :
     scaledFreq L (k - m) = scaledFreq L k - scaledFreq L m := by simp [scaledFreq_apply, sub_div]
+
 @[simp] theorem scaledFreq_one (k : ℤ) : scaledFreq 1 k = (k : ℝ) := by simp [scaledFreq_apply]
 
 /-- The scaled Sobolev frequency weight $\langle k / L \rangle^s$. -/
@@ -146,25 +169,34 @@ def scaledFreqWeight (L s : ℝ) (k : ℤ) : ℝ := japBracket (scaledFreq L k) 
 
 theorem scaledFreqWeight_def (L s : ℝ) :
     scaledFreqWeight L s = fun k : ℤ ↦ japBracket (scaledFreq L k) ^ s := by rfl
+
 @[grind =] theorem scaledFreqWeight_apply (L s : ℝ) (k : ℤ) :
     scaledFreqWeight L s k = japBracket (scaledFreq L k) ^ s := by rfl
+
 theorem scaledFreqWeight_pos (L s : ℝ) (k : ℤ) : 0 < scaledFreqWeight L s k :=
   japBracket_rpow_pos _ _
+
 theorem scaledFreqWeight_nonneg (L s : ℝ) (k : ℤ) : 0 ≤ scaledFreqWeight L s k :=
   (scaledFreqWeight_pos L s k).le
+
 @[simp] theorem scaledFreqWeight_zero_right (L : ℝ) (k : ℤ) : scaledFreqWeight L 0 k = 1 :=
   Real.rpow_zero _
+
 @[simp] theorem scaledFreqWeight_neg_freq (L s : ℝ) (k : ℤ) :
     scaledFreqWeight L s (-k) = scaledFreqWeight L s k := by
   rw [scaledFreqWeight_apply, scaledFreqWeight_apply, scaledFreq_neg, japBracket_neg]
+
 theorem scaledFreqWeight_add_exp (L s t : ℝ) (k : ℤ) :
     scaledFreqWeight L (s + t) k = scaledFreqWeight L s k * scaledFreqWeight L t k :=
   Real.rpow_add (japBracket_pos _) s t
+
 theorem scaledFreqWeight_neg_exp (L s : ℝ) (k : ℤ) :
     scaledFreqWeight L (-s) k = (scaledFreqWeight L s k)⁻¹ := Real.rpow_neg (japBracket_nonneg _) s
+
 theorem scaledFreqWeight_mul_neg_exp (L s : ℝ) (k : ℤ) :
     scaledFreqWeight L s k * scaledFreqWeight L (-s) k = 1 := by
   rw [scaledFreqWeight_neg_exp, mul_inv_cancel₀ (scaledFreqWeight_pos L s k).ne']
+
 theorem scaledFreqWeight_mono (L : ℝ) {s t : ℝ} (hst : s ≤ t) (k : ℤ) :
     scaledFreqWeight L s k ≤ scaledFreqWeight L t k := japBracket_rpow_mono _ hst
 
@@ -175,6 +207,7 @@ def scaledCountMeasure (L : ℝ) : Measure ℤ :=
 
 theorem scaledCountMeasure_def (L : ℝ) :
     scaledCountMeasure L = ENNReal.ofReal (2 * Real.pi * posScale L)⁻¹ • Measure.count := by rfl
+
 @[simp] theorem scaledCountMeasure_singleton (L : ℝ) (k : ℤ) :
     scaledCountMeasure L {k} = ENNReal.ofReal (2 * Real.pi * posScale L)⁻¹ := by
   simp [scaledCountMeasure_def]
@@ -349,23 +382,33 @@ theorem coeff_injective : Function.Injective (coeff : PeriodicSobolev L s → �
 
 instance : Zero (PeriodicSobolev L s) :=
   ⟨⟨0, by simp only [Pi.zero_apply, smul_zero]; exact zero_memℓp⟩⟩
+
 instance : Add (PeriodicSobolev L s) :=
   ⟨fun f g ↦ ⟨f.coeff + g.coeff, by convert f.memℓ2.add g.memℓ2 using 1; ext k; simp [smul_add]⟩⟩
+
 instance : Neg (PeriodicSobolev L s) :=
   ⟨fun f ↦ ⟨-f.coeff, by convert f.memℓ2.neg using 1; ext k; simp⟩⟩
+
 instance : Sub (PeriodicSobolev L s) :=
   ⟨fun f g ↦ ⟨f.coeff - g.coeff, by convert f.memℓ2.sub g.memℓ2 using 1; ext k; simp [smul_sub]⟩⟩
+
 instance : SMul ℂ (PeriodicSobolev L s) :=
   ⟨fun c f ↦ ⟨c • f.coeff, by
     convert f.memℓ2.const_smul c using 1
     ext k; simp only [Pi.smul_apply, smul_eq_mul, Complex.real_smul]; ring⟩⟩
+
 instance : SMul ℕ (PeriodicSobolev L s) := ⟨fun n f ↦ (n : ℂ) • f⟩
+
 instance : SMul ℤ (PeriodicSobolev L s) := ⟨fun n f ↦ (n : ℂ) • f⟩
 
 @[simp] theorem coeff_zero : (0 : PeriodicSobolev L s).coeff = 0 := rfl
+
 @[simp] theorem coeff_add (f g : PeriodicSobolev L s) : (f + g).coeff = f.coeff + g.coeff := rfl
+
 @[simp] theorem coeff_neg (f : PeriodicSobolev L s) : (-f).coeff = -f.coeff := rfl
+
 @[simp] theorem coeff_sub (f g : PeriodicSobolev L s) : (f - g).coeff = f.coeff - g.coeff := rfl
+
 @[simp] theorem coeff_smul (c : ℂ) (f : PeriodicSobolev L s) : (c • f).coeff = c • f.coeff := rfl
 
 instance : AddCommGroup (PeriodicSobolev L s) :=
@@ -410,6 +453,7 @@ instance : NormedAddCommGroup (PeriodicSobolev L s) :=
 
 instance : NormedSpace ℂ (PeriodicSobolev L s) :=
   NormedSpace.induced ℂ _ _ (toℓ2 : PeriodicSobolev L s ≃ₗ[ℂ] _)
+
 instance : InnerProductSpace ℂ (PeriodicSobolev L s) :=
   InnerProductSpace.induced (toℓ2 : PeriodicSobolev L s ≃ₗ[ℂ] _)
 
@@ -508,6 +552,7 @@ def single (k : ℤ) : ℂ →L[ℂ] PeriodicSobolev L s :=
 
 @[simp] theorem coeff_single (k : ℤ) (c : ℂ) :
     (single (L := L) (s := s) k c).coeff = Pi.single k c := by rfl
+
 @[simp] theorem norm_single (k : ℤ) (c : ℂ) :
     ‖single (L := L) (s := s) k c‖ =
       (2 * Real.pi * posScale L) ^ (-(1 / 2 : ℝ)) * scaledFreqWeight L s k * ‖c‖ := by
@@ -546,8 +591,10 @@ def HasZeroMean (f : PeriodicSobolev L s) : Prop := f.coeff 0 = 0
 
 @[simp, grind =] theorem hasZeroMean_iff (f : PeriodicSobolev L s) :
     HasZeroMean f ↔ f.coeff 0 = 0 := Iff.rfl
+
 /-- Positive nontrivial witness for `HasZeroMean`. -/
 theorem hasZeroMean_single_one : HasZeroMean (single (L := L) (s := s) 1 1) := by simp [HasZeroMean]
+
 /-- Negative witness for `HasZeroMean`. -/
 theorem not_hasZeroMean_single_zero : ¬ HasZeroMean (single (L := L) (s := s) 0 1) := by
   simp [HasZeroMean]
@@ -557,9 +604,11 @@ def IsRealValued (f : PeriodicSobolev L s) : Prop := ∀ k : ℤ, f.coeff (-k) =
 
 @[simp, grind =] theorem isRealValued_iff (f : PeriodicSobolev L s) :
     IsRealValued f ↔ ∀ k : ℤ, f.coeff (-k) = star (f.coeff k) := Iff.rfl
+
 /-- Positive nontrivial witness for `IsRealValued`. -/
 theorem isRealValued_single_zero_one : IsRealValued (single (L := L) (s := s) 0 1) := fun k ↦ by
   by_cases hk : k = 0 <;> simp [hk]
+
 /-- Negative witness for `IsRealValued`. -/
 theorem not_isRealValued_single_zero_I : ¬ IsRealValued (single (L := L) (s := s) 0 Complex.I) := by
   intro h; have h0 : Complex.I = -Complex.I := by simpa using h 0
@@ -582,8 +631,10 @@ def inclusion (hts : t ≤ s) : PeriodicSobolev L s →L[ℂ] PeriodicSobolev L 
 
 @[simp] theorem coeff_inclusion (hts : t ≤ s) (f : PeriodicSobolev L s) :
     (inclusion hts f).coeff = f.coeff := by rfl
+
 theorem inclusion_injective (hts : t ≤ s) : Function.Injective (inclusion (L := L) hts) :=
   fun _ _ h ↦ PeriodicSobolev.ext (by simpa using congr_arg coeff h)
+
 theorem norm_inclusion_le (hts : t ≤ s) (f : PeriodicSobolev L s) : ‖inclusion hts f‖ ≤ ‖f‖ := by
   simpa using norm_le_of_forall_le zero_le_one (normWeight_mul_le_of_le hts f)
 
@@ -704,6 +755,7 @@ def equivCircleSobolev (s : ℝ) : PeriodicSobolev 1 s ≃L[ℂ] TauCeti.CircleS
 
 @[simp] theorem coeff_equivCircleSobolev (s : ℝ) (f : PeriodicSobolev 1 s) :
     (equivCircleSobolev s f).coeff = f.coeff := by rfl
+
 @[simp] theorem coeff_equivCircleSobolev_symm (s : ℝ) (g : TauCeti.CircleSobolev s ℂ) :
     ((equivCircleSobolev s).symm g).coeff = g.coeff := by rfl
 
@@ -722,6 +774,7 @@ def evalPeriodic (L : ℝ) {s : ℝ} (f : PeriodicSobolev L s) (x : ℝ) : ℂ :
 theorem evalPeriodic_def (L : ℝ) {s : ℝ} (f : PeriodicSobolev L s) :
     evalPeriodic L f = fun x : ℝ ↦ ((2 * Real.pi * posScale L)⁻¹ : ℝ) *
       ∑' k : ℤ, f.coeff k * Complex.exp (Complex.I * (scaledFreq L k : ℂ) * x) := by rfl
+
 @[simp, grind =] theorem evalPeriodic_apply (L : ℝ) {s : ℝ} (f : PeriodicSobolev L s) (x : ℝ) :
     evalPeriodic L f x = ((2 * Real.pi * posScale L)⁻¹ : ℝ) *
       ∑' k : ℤ, f.coeff k * Complex.exp (Complex.I * (scaledFreq L k : ℂ) * x) := by rfl
@@ -864,6 +917,7 @@ def freqConv (L : ℝ) (a b : ℤ → ℂ) (k : ℤ) : ℂ :=
 theorem freqConv_def (L : ℝ) (a b : ℤ → ℂ) :
     freqConv L a b = fun k : ℤ ↦
       ((2 * Real.pi * posScale L)⁻¹ : ℝ) * ∑' k₁ : ℤ, a k₁ * b (k - k₁) := by rfl
+
 @[simp, grind =] theorem freqConv_apply (L : ℝ) (a b : ℤ → ℂ) (k : ℤ) :
     freqConv L a b k = ((2 * Real.pi * posScale L)⁻¹ : ℝ) * ∑' k₁ : ℤ, a k₁ * b (k - k₁) := by rfl
 
@@ -1093,6 +1147,7 @@ def rescaleCoeff (L : ℝ) (c : ℤ → ℂ) (k : ℤ) : ℂ := ((L⁻¹ : ℝ) 
 
 theorem rescaleCoeff_def (L : ℝ) (c : ℤ → ℂ) :
     rescaleCoeff L c = fun k : ℤ ↦ ((L⁻¹ : ℝ) : ℂ) * c k := by rfl
+
 @[simp, grind =] theorem rescaleCoeff_apply (L : ℝ) (c : ℤ → ℂ) (k : ℤ) :
     rescaleCoeff L c k = ((L⁻¹ : ℝ) : ℂ) * c k := by rfl
 

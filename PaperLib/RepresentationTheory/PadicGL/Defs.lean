@@ -139,20 +139,25 @@ noncomputable def nuComplexChar (r : ℕ) (s : ℂ) : GL (Fin r) F →* ℂˣ wh
 variable (F) in
 @[simp, grind =] lemma coe_nuComplexChar (r : ℕ) (s : ℂ) (g : GL (Fin r) F) :
     (nuComplexChar F r s g : ℂ) = Complex.exp (s * (Real.log (nuChar F r g : ℝ) : ℂ)) := rfl
+
 variable (F) in
 @[simp, grind =] theorem nuComplexChar_zero (r : ℕ) : nuComplexChar F r 0 = 1 := by ext g; simp
+
 variable (F) in
 /-- Additivity in the exponent: $\nu^{s + t} = \nu^s \cdot \nu^t$. -/
 theorem nuComplexChar_add (r : ℕ) (s t : ℂ) :
     nuComplexChar F r (s + t) = nuComplexChar F r s * nuComplexChar F r t := by
   ext g; simp [add_mul, Complex.exp_add]
+
 variable (F) in
 @[simp, grind =] theorem nuComplexChar_neg (r : ℕ) (s : ℂ) :
     nuComplexChar F r (-s) = (nuComplexChar F r s)⁻¹ := by ext g; simp [Complex.exp_neg]
+
 variable (F) in
 @[simp, grind =] theorem nuComplexChar_antiDiagInvTranspose (r : ℕ) (s : ℂ) (g : GL (Fin r) F) :
     nuComplexChar F r s (antiDiagInvTranspose g) = nuComplexChar F r (-s) g :=
   Units.ext <| by simp [Real.log_inv, Complex.exp_neg]
+
 variable (F) in
 /-- The complex character $\nu^s$ has open kernel in $\mathrm{GL}_r(F)$. -/
 theorem isOpen_ker_nuComplexChar (r : ℕ) (s : ℂ) :
@@ -161,6 +166,7 @@ theorem isOpen_ker_nuComplexChar (r : ℕ) (s : ℂ) :
     (U := ⟨(nuChar F r).ker, isOpen_ker_nuChar r⟩) fun g hg ↦ ?_
   have hg1 : nuChar F r g = 1 := hg
   exact MonoidHom.mem_ker.mpr (Units.ext <| by simp [hg1])
+
 variable (F) in
 /-- On real exponents $x \in \mathbb{R}$, $\nu^{(x : \mathbb{C})}(g) = |\det g|_F^x$. -/
 theorem coe_nuComplexChar_ofReal (r : ℕ) (x : ℝ) (g : GL (Fin r) F) :
@@ -174,24 +180,31 @@ variable {r : ℕ} {V : Type*} [AddCommGroup V] [Module ℂ V]
 /-- The $\nu^s$-twist $(\nu^s \pi)(g) = |\det g|_F^s \cdot \pi(g)$ via `charTwist`. -/
 noncomputable def nuTwist (s : ℂ) (π : Representation ℂ (GL (Fin r) F) V) :
     Representation ℂ (GL (Fin r) F) V := π.charTwist (nuComplexChar F r s)
+
 lemma nuTwist_def (s : ℂ) (π : Representation ℂ (GL (Fin r) F) V) :
     nuTwist s π = π.charTwist (nuComplexChar F r s) := rfl
+
 @[simp, grind =] lemma nuTwist_apply (s : ℂ) (π : Representation ℂ (GL (Fin r) F) V)
     (g : GL (Fin r) F) : nuTwist s π g = (nuComplexChar F r s g : ℂ) • π g :=
   Representation.charTwist_apply (nuComplexChar F r s) π g
+
 @[simp, grind =] theorem nuTwist_zero (π : Representation ℂ (GL (Fin r) F) V) :
     nuTwist (0 : ℂ) π = π := by
   rw [nuTwist_def, nuComplexChar_zero, Representation.charTwist_one]
+
 @[simp, grind =] theorem nuTwist_nuTwist (s t : ℂ) (π : Representation ℂ (GL (Fin r) F) V) :
     nuTwist s (nuTwist t π) = nuTwist (s + t) π := by
   rw [nuTwist_def, nuTwist_def, nuTwist_def, Representation.charTwist_charTwist, nuComplexChar_add]
+
 /-- Twisting by $\nu^s$ preserves smoothness. -/
 theorem IsSmooth.nuTwist {π : Representation ℂ (GL (Fin r) F) V} (hπ : π.IsSmooth) (s : ℂ) :
     (nuTwist s π).IsSmooth :=
   (Representation.isSmooth_charTwist_iff_of_isOpen_ker π (isOpen_ker_nuComplexChar F r s)).mpr hπ
+
 @[simp] theorem isIrreducible_nuTwist_iff (s : ℂ) (π : Representation ℂ (GL (Fin r) F) V) :
     (nuTwist s π).IsIrreducible ↔ π.IsIrreducible :=
   Representation.isIrreducible_charTwist_iff (nuComplexChar F r s) π
+
 /-- Twisting by $\nu^s$ preserves irreducibility. -/
 theorem IsIrreducible.nuTwist {π : Representation ℂ (GL (Fin r) F) V} (hπ : π.IsIrreducible)
     (s : ℂ) : (nuTwist s π).IsIrreducible := (isIrreducible_nuTwist_iff s π).mpr hπ
@@ -204,18 +217,23 @@ variable {R : Type*} [CommRing R] {r : ℕ} {V : Type*} [AddCommGroup V] [Module
 /-- The `#`-twisted representation $\pi^\#(g) = \pi(g^\#)$ via `antiDiagInvTranspose`. -/
 def dualizeRep (π : Representation ℂ (GL (Fin r) R) V) : Representation ℂ (GL (Fin r) R) V :=
   π.comp antiDiagInvTranspose.toMonoidHom
+
 lemma dualizeRep_def (π : Representation ℂ (GL (Fin r) R) V) :
     dualizeRep π = π.comp antiDiagInvTranspose.toMonoidHom := rfl
+
 @[simp, grind =] lemma dualizeRep_apply (π : Representation ℂ (GL (Fin r) R) V) (g : GL (Fin r) R) :
     dualizeRep π g = π (antiDiagInvTranspose g) := rfl
+
 @[simp, grind =] theorem dualizeRep_dualizeRep (π : Representation ℂ (GL (Fin r) R) V) :
     dualizeRep (dualizeRep π) = π := by ext g v; simp
+
 /-- The `#`-twist preserves smoothness over any topological commutative ring $R$. -/
 theorem IsSmooth.dualizeRep [TopologicalSpace R] [IsTopologicalRing R]
     {π : Representation ℂ (GL (Fin r) R) V} (hπ : π.IsSmooth) : (dualizeRep π).IsSmooth := by
   rw [Representation.isSmooth_iff] at hπ ⊢; intro v; obtain ⟨U, hU⟩ := hπ v
   exact ⟨U.comap antiDiagInvTranspose.toMonoidHom continuous_antiDiagInvTranspose,
     fun g hg ↦ hU (antiDiagInvTranspose g) hg⟩
+
 /-- Subrepresentations of $\pi^\#$ correspond identically to subrepresentations of $\pi$. -/
 def subrepresentationDualizeRepOrderIso (π : Representation ℂ (GL (Fin r) R) V) :
     Subrepresentation (dualizeRep π) ≃o Subrepresentation π where
@@ -225,6 +243,7 @@ def subrepresentationDualizeRepOrderIso (π : Representation ℂ (GL (Fin r) R) 
   left_inv _ := Subrepresentation.toSubmodule_injective rfl
   right_inv _ := Subrepresentation.toSubmodule_injective rfl
   map_rel_iff' := Iff.rfl
+
 @[simp] theorem isIrreducible_dualizeRep_iff (π : Representation ℂ (GL (Fin r) R) V) :
     (dualizeRep π).IsIrreducible ↔ π.IsIrreducible :=
   OrderIso.isSimpleOrder_iff (subrepresentationDualizeRepOrderIso π)
@@ -242,6 +261,7 @@ noncomputable def twoBlockModularChar (a b : ℕ) : GL (Fin a) F × GL (Fin b) F
   toFun p := (nuChar F a p.1) ^ b * (nuChar F b p.2)⁻¹ ^ a
   map_one' := by simp
   map_mul' p q := by simp only [Prod.fst_mul, Prod.snd_mul, map_mul, mul_inv, mul_pow]; ring
+
 variable (F) in
 @[simp, grind =] lemma twoBlockModularChar_apply (a b : ℕ) (p : GL (Fin a) F × GL (Fin b) F) :
     twoBlockModularChar F a b p = (nuChar F a p.1) ^ b * (nuChar F b p.2)⁻¹ ^ a := rfl
@@ -251,10 +271,12 @@ variable (F) in
 noncomputable def twoBlockModularSqrtUnit (a b : ℕ) : GL (Fin a) F × GL (Fin b) F →* ℂˣ :=
   ((nuComplexChar F a ((b : ℂ) / 2)).comp (MonoidHom.fst _ _)) *
     ((nuComplexChar F b (-(a : ℂ) / 2)).comp (MonoidHom.snd _ _))
+
 variable (F) in
 @[simp, grind =] lemma twoBlockModularSqrtUnit_apply (a b : ℕ) (p : GL (Fin a) F × GL (Fin b) F) :
     twoBlockModularSqrtUnit F a b p =
       nuComplexChar F a ((b : ℂ) / 2) p.1 * nuComplexChar F b (-(a : ℂ) / 2) p.2 := rfl
+
 variable (F) in
 /-- The square of `twoBlockModularSqrtUnit` equals the complexified `twoBlockModularChar`. -/
 theorem twoBlockModularSqrtUnit_sq (a b : ℕ) (p : GL (Fin a) F × GL (Fin b) F) :
@@ -277,6 +299,7 @@ theorem twoBlockModularSqrtUnit_sq (a b : ℕ) (p : GL (Fin a) F × GL (Fin b) F
   congr 1
   rw [twoBlockModularChar_apply, NNReal.coe_mul, NNReal.coe_pow, NNReal.coe_pow, NNReal.coe_inv,
     Real.rpow_natCast, Real.rpow_neg (NNReal.coe_nonneg _), Real.rpow_natCast, inv_pow]
+
 variable (F) in
 /-- The kernel of `twoBlockModularSqrtUnit F a b` is open. -/
 theorem isOpen_ker_twoBlockModularSqrtUnit (a b : ℕ) :
@@ -294,6 +317,7 @@ variable (F) in
 /-- Modular character $\delta_{P_{a,b}} \colon P_{a,b}(F) \to \mathbb{R}_{\ge 0}$. -/
 noncomputable def twoBlockParabolicModularChar (a b : ℕ) : twoBlockParabolic F a b →* ℝ≥0 :=
   (twoBlockModularChar F a b).comp (twoBlockLeviProj F a b)
+
 variable (F) in
 @[simp, grind =] lemma twoBlockParabolicModularChar_apply (a b : ℕ) (p : twoBlockParabolic F a b) :
     twoBlockParabolicModularChar F a b p = twoBlockModularChar F a b (twoBlockLeviProj F a b p) :=
@@ -319,11 +343,13 @@ noncomputable def parabolicInd (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
         (twoBlockLeviProj F a b) (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂)) :=
   Representation.smoothParabolicInd (twoBlockParabolic F a b)
     (twoBlockLeviProj F a b) (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂)
+
 lemma parabolicInd_def (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
     (σ₂ : Representation ℂ (GL (Fin b) F) V₂) :
     parabolicInd σ₁ σ₂ =
       Representation.smoothParabolicInd (twoBlockParabolic F a b)
         (twoBlockLeviProj F a b) (twoBlockModularSqrtUnit F a b) (extTensor σ₁ σ₂) := rfl
+
 @[simp, grind =] lemma coe_parabolicInd_apply (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
     (σ₂ : Representation ℂ (GL (Fin b) F) V₂) (g₀ : GL (Fin (a + b)) F)
     (f : Representation.smoothParabolicIndSubmodule (twoBlockParabolic F a b)
@@ -331,6 +357,7 @@ lemma parabolicInd_def (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
     (g : GL (Fin (a + b)) F) :
     (parabolicInd σ₁ σ₂ g₀ f : GL (Fin (a + b)) F → V₁ ⊗[ℂ] V₂) g =
       (f : GL (Fin (a + b)) F → V₁ ⊗[ℂ] V₂) (g * g₀) := rfl
+
 /-- Normalized smooth parabolic induction `parabolicInd σ₁ σ₂` is always smooth. -/
 theorem isSmooth_parabolicInd (σ₁ : Representation ℂ (GL (Fin a) F) V₁)
     (σ₂ : Representation ℂ (GL (Fin b) F) V₂) : (parabolicInd σ₁ σ₂).IsSmooth :=
@@ -349,10 +376,12 @@ noncomputable def normJacquet (a b : ℕ) (π : Representation ℂ (GL (Fin (a +
           (twoBlockLeviProj F a b)).subtype)) :=
   Representation.jacquet (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
     (twoBlockLeviProj_surjective F a b) (twoBlockModularSqrtUnit F a b) π
+
 lemma normJacquet_def (a b : ℕ) (π : Representation ℂ (GL (Fin (a + b)) F) V) :
     normJacquet a b π =
       Representation.jacquet (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
         (twoBlockLeviProj_surjective F a b) (twoBlockModularSqrtUnit F a b) π := rfl
+
 @[simp, grind =] lemma normJacquet_apply_mk (a b : ℕ)
     (π : Representation ℂ (GL (Fin (a + b)) F) V) (p : twoBlockParabolic F a b) (v : V) :
     normJacquet a b π (twoBlockLeviProj F a b p)
@@ -376,6 +405,7 @@ variable (R : Type*) [CommRing R]
 /-- Three-block partition of `Fin (a + b + c)` into blocks of sizes `a`, `b`, `c`. -/
 def threeBlockPartition (a b c : ℕ) : AutomorphicForm.ParabolicBlockPartition (a + b + c) :=
   ⟨3, fun i ↦ if i.1 < a then 0 else if i.1 < a + b then 1 else 2⟩
+
 @[simp, grind =] lemma threeBlockPartition_blockOf_val (a b c : ℕ) (i : Fin (a + b + c)) :
     ((threeBlockPartition a b c).blockOf i).1 =
       if i.1 < a then 0 else if i.1 < a + b then 1 else 2 := by
@@ -385,9 +415,11 @@ def threeBlockPartition (a b c : ℕ) : AutomorphicForm.ParabolicBlockPartition 
 /-- Standard three-block upper parabolic subgroup $P_{a,b,c}(R) \le \mathrm{GL}_{a+b+c}(R)$. -/
 def threeBlockParabolic (a b c : ℕ) : Subgroup (GL (Fin (a + b + c)) R) :=
   AutomorphicForm.blockParabolicSubgroup (threeBlockPartition a b c) R
+
 lemma threeBlockParabolic_def (a b c : ℕ) :
     threeBlockParabolic R a b c =
       AutomorphicForm.blockParabolicSubgroup (threeBlockPartition a b c) R := rfl
+
 @[simp, grind =] lemma mem_threeBlockParabolic_iff {a b c : ℕ} {g : GL (Fin (a + b + c)) R} :
     g ∈ threeBlockParabolic R a b c ↔
       (∀ i j : Fin (a + b + c),
@@ -400,8 +432,10 @@ lemma threeBlockParabolic_def (a b c : ℕ) :
 
 /-- Block-index injection for the first diagonal block `Fin a ↪ Fin (a + b + c)`. -/
 def threeBlockIdx1 (a b c : ℕ) (i : Fin a) : Fin (a + b + c) := ⟨i.1, by omega⟩
+
 /-- Block-index injection for the second diagonal block `Fin b ↪ Fin (a + b + c)`. -/
 def threeBlockIdx2 (a b c : ℕ) (i : Fin b) : Fin (a + b + c) := ⟨a + i.1, by omega⟩
+
 /-- Block-index injection for the third diagonal block `Fin c ↪ Fin (a + b + c)`. -/
 def threeBlockIdx3 (a b c : ℕ) (i : Fin c) : Fin (a + b + c) := ⟨a + b + i.1, by omega⟩
 
@@ -507,6 +541,7 @@ def threeBlockLeviProj (a b c : ℕ) :
     exact Prod.ext (Units.ext (threeBlock_mul_block R _ 0 hb1 hi1 hs1 p.2.1 q.2.1))
       (Prod.ext (Units.ext (threeBlock_mul_block R _ 1 hb2 hi2 hs2 p.2.1 q.2.1))
         (Units.ext (threeBlock_mul_block R _ 2 hb3 hi3 hs3 p.2.1 q.2.1)))
+
 lemma threeBlockLeviProj_def {a b c : ℕ} (p : threeBlockParabolic R a b c) :
     (threeBlockLeviProj R a b c p).1.val =
       p.1.val.submatrix (threeBlockIdx1 a b c) (threeBlockIdx1 a b c) ∧
@@ -518,9 +553,11 @@ lemma threeBlockLeviProj_def {a b c : ℕ} (p : threeBlockParabolic R a b c) :
 /-- The unipotent radical $U_{a,b,c}(R) = \ker(\mathrm{threeBlockLeviProj})$. -/
 def threeBlockUnipotent (a b c : ℕ) : Subgroup (GL (Fin (a + b + c)) R) :=
   (threeBlockLeviProj R a b c).ker.map (threeBlockParabolic R a b c).subtype
+
 lemma threeBlockUnipotent_def (a b c : ℕ) :
     threeBlockUnipotent R a b c =
       (threeBlockLeviProj R a b c).ker.map (threeBlockParabolic R a b c).subtype := rfl
+
 @[simp, grind =] lemma mem_threeBlockUnipotent_iff {a b c : ℕ} {u : GL (Fin (a + b + c)) R} :
     u ∈ threeBlockUnipotent R a b c ↔
       ∃ hu : u ∈ threeBlockParabolic R a b c, threeBlockLeviProj R a b c ⟨u, hu⟩ = 1 := by
@@ -581,6 +618,7 @@ noncomputable def threeBlockModularChar (a b c : ℕ) :
     (nuChar F b p.2.1)⁻¹ ^ a * (nuChar F c p.2.2)⁻¹ ^ (a + b)
   map_one' := by simp
   map_mul' p q := by simp only [Prod.fst_mul, Prod.snd_mul, map_mul, mul_inv, mul_pow]; ring
+
 variable (F) in
 @[simp, grind =] lemma threeBlockModularChar_apply (a b c : ℕ)
     (p : GL (Fin a) F × GL (Fin b) F × GL (Fin c) F) :
@@ -598,6 +636,7 @@ noncomputable def threeBlockModularSqrtUnit (a b c : ℕ) :
   map_one' := by simp
   map_mul' p q := Units.ext <| by
     simp only [Prod.fst_mul, Prod.snd_mul, map_mul, Units.val_mul]; ring
+
 variable (F) in
 @[simp, grind =] lemma threeBlockModularSqrtUnit_apply (a b c : ℕ)
     (p : GL (Fin a) F × GL (Fin b) F × GL (Fin c) F) :
@@ -615,6 +654,7 @@ noncomputable def normJacquetThree (a b c : ℕ) {V : Type*} [AddCommGroup V] [M
           (threeBlockLeviProj F a b c)).subtype)) :=
   Representation.jacquet (threeBlockParabolic F a b c) (threeBlockLeviProj F a b c)
     (threeBlockLeviProj_surjective F a b c) (threeBlockModularSqrtUnit F a b c) π
+
 lemma normJacquetThree_def (a b c : ℕ) {V : Type*} [AddCommGroup V] [Module ℂ V]
     (π : Representation ℂ (GL (Fin (a + b + c)) F) V) :
     normJacquetThree a b c π =
@@ -632,8 +672,11 @@ def charRep (χ : G →* ℂ) : Representation ℂ G ℂ where
   toFun g := χ g • LinearMap.id
   map_one' := by ext; simp
   map_mul' g₁ g₂ := by ext; simp [mul_comm]
+
 lemma charRep_def (χ : G →* ℂ) (g : G) : charRep χ g = χ g • LinearMap.id := rfl
+
 @[simp, grind =] lemma charRep_apply (χ : G →* ℂ) (g : G) (z : ℂ) : charRep χ g z = χ g * z := rfl
+
 @[simp, grind =] theorem charRep_one : charRep (1 : G →* ℂ) = Representation.trivial ℂ G ℂ := by
   ext g; simp
 
@@ -645,8 +688,10 @@ abbrev HomSpace (H : Subgroup G) (π : Representation ℂ G V) (χ : H →* ℂ)
 $\mathrm{Hom}_H(\pi, \chi) \neq 0$. -/
 def IsDistinguished (H : Subgroup G) (χ : H →* ℂ) (π : Representation ℂ G V) : Prop :=
   Nontrivial (HomSpace H π χ)
+
 @[simp, grind =] theorem isDistinguished_iff (H : Subgroup G) (χ : H →* ℂ)
     (π : Representation ℂ G V) : IsDistinguished H χ π ↔ Nontrivial (HomSpace H π χ) := Iff.rfl
+
 /-- Characterization of $(H, \chi)$-distinction via existence of a nonzero functional. -/
 theorem isDistinguished_iff_exists_ne_zero (H : Subgroup G) (χ : H →* ℂ)
     (π : Representation ℂ G V) : IsDistinguished H χ π ↔ ∃ f : HomSpace H π χ, f ≠ 0 := by
@@ -656,6 +701,7 @@ theorem isDistinguished_iff_exists_ne_zero (H : Subgroup G) (χ : H →* ℂ)
 $\mathrm{Hom}_H(\pi, \mathbf{1}_H) \neq 0$. -/
 def IsTrivDistinguished (H : Subgroup G) (π : Representation ℂ G V) : Prop :=
   IsDistinguished H 1 π
+
 @[simp, grind =] theorem isTrivDistinguished_iff (H : Subgroup G) (π : Representation ℂ G V) :
     IsTrivDistinguished H π ↔ IsDistinguished H 1 π := Iff.rfl
 
@@ -669,6 +715,7 @@ def homSpaceEquivOfEquiv (H : Subgroup G) (χ : H →* ℂ)
   map_smul' _ _ := by ext v; rfl
   left_inv f := by apply Representation.IntertwiningMap.ext; ext w; simp [e.apply_symm_apply]
   right_inv f := by apply Representation.IntertwiningMap.ext; ext v; simp [e.symm_apply_apply]
+
 /-- $(H, \chi)$-distinction is invariant under representation equivalences. -/
 theorem isDistinguished_congr (H : Subgroup G) (χ : H →* ℂ)
     {π₁ : Representation ℂ G V} {π₂ : Representation ℂ G W} (e : π₁.Equiv π₂) :
@@ -679,10 +726,12 @@ theorem isDistinguished_congr (H : Subgroup G) (χ : H →* ℂ)
 def twistedCoinvariantsSubmodule (U : Subgroup G) (χ : U →* ℂ)
     (π : Representation ℂ G V) : Submodule ℂ V :=
   Submodule.span ℂ {w : V | ∃ (u : U) (v : V), w = π (u : G) v - χ u • v}
+
 lemma twistedCoinvariantsSubmodule_def (U : Subgroup G) (χ : U →* ℂ)
     (π : Representation ℂ G V) :
     twistedCoinvariantsSubmodule U χ π =
       Submodule.span ℂ {w : V | ∃ (u : U) (v : V), w = π (u : G) v - χ u • v} := rfl
+
 /-- Every generator $\pi(u)v - \chi(u)v$ lies in `twistedCoinvariantsSubmodule U χ π`. -/
 theorem sub_mem_twistedCoinvariantsSubmodule (U : Subgroup G) (χ : U →* ℂ)
     (π : Representation ℂ G V) (u : U) (v : V) :
@@ -692,6 +741,7 @@ theorem sub_mem_twistedCoinvariantsSubmodule (U : Subgroup G) (χ : U →* ℂ)
 /-- The twisted coinvariant quotient space $\pi_{U,\chi} = V / V(U, \chi)$. -/
 abbrev twistedCoinvariants (U : Subgroup G) (χ : U →* ℂ) (π : Representation ℂ G V) : Type _ :=
   V ⧸ twistedCoinvariantsSubmodule U χ π
+
 /-- Canonical quotient projection $V \to \pi_{U,\chi}$. -/
 def twistedCoinvariantsMk (U : Subgroup G) (χ : U →* ℂ) (π : Representation ℂ G V) :
     V →ₗ[ℂ] twistedCoinvariants U χ π := (twistedCoinvariantsSubmodule U χ π).mkQ
@@ -720,9 +770,11 @@ def twistedCoinvariantsHomEquiv (U : Subgroup G) (χ : U →* ℂ) (π : Represe
   map_smul' _ _ := by apply Representation.IntertwiningMap.ext; ext v; rfl
   left_inv _ := by apply Submodule.linearMap_qext; ext v; rfl
   right_inv _ := by apply Representation.IntertwiningMap.ext; ext v; rfl
+
 @[simp, grind =] lemma twistedCoinvariantsHomEquiv_apply (U : Subgroup G) (χ : U →* ℂ)
     (π : Representation ℂ G V) (ℓ : twistedCoinvariants U χ π →ₗ[ℂ] ℂ) (v : V) :
     twistedCoinvariantsHomEquiv U χ π ℓ v = ℓ (Submodule.Quotient.mk v) := rfl
+
 @[simp, grind =] lemma twistedCoinvariantsHomEquiv_symm_apply (U : Subgroup G) (χ : U →* ℂ)
     (π : Representation ℂ G V) (f : HomSpace U π χ) (v : V) :
     (twistedCoinvariantsHomEquiv U χ π).symm f (Submodule.Quotient.mk v) =
@@ -750,6 +802,7 @@ def charStabilizerSubgroup (U : Subgroup G) (χ : U →* ℂ) : Subgroup G where
     rw [show (⟨g * (g⁻¹ * (u : G) * g) * g⁻¹, hconj⟩ : U) = u from Subtype.ext (by group)] at h
     rw [show (⟨g⁻¹ * (u : G) * g⁻¹⁻¹, hu⟩ : U) = ⟨g⁻¹ * (u : G) * g, hu'⟩ from
       Subtype.ext (by simp)]; exact h.symm
+
 lemma charStabilizerSubgroup_def (U : Subgroup G) (χ : U →* ℂ) :
     (charStabilizerSubgroup U χ : Set G) =
       {g : G | (∀ u : U, g * (u : G) * g⁻¹ ∈ U) ∧ (∀ u : U, g⁻¹ * (u : G) * g ∈ U) ∧
@@ -769,6 +822,7 @@ def twistedCoinvariantsAction (U : Subgroup G) (χ : U →* ℂ) (π : Represent
         rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, Representation.inv_self_apply]
       rw [hact, ← g.2.2.2 u hconj]
       exact sub_mem_twistedCoinvariantsSubmodule U χ π ⟨_, hconj⟩ (π (g : G) v)
+
 @[simp, grind =] lemma twistedCoinvariantsAction_mk (U : Subgroup G) (χ : U →* ℂ)
     (π : Representation ℂ G V) (g : charStabilizerSubgroup U χ) (v : V) :
     twistedCoinvariantsAction U χ π g (Submodule.Quotient.mk v) =
@@ -790,6 +844,7 @@ def genericUnipotentChar (r : ℕ) (ψ : AddChar R ℂ) :
     change ψ (AutomorphicForm.superdiagSum (u * v).1.val) =
       ψ (AutomorphicForm.superdiagSum u.1.val) * ψ (AutomorphicForm.superdiagSum v.1.val)
     rw [AutomorphicForm.superdiagSum_mul, AddChar.map_add_eq_mul]
+
 @[simp, grind =] lemma genericUnipotentChar_apply (r : ℕ) (ψ : AddChar R ℂ)
     (u : AutomorphicForm.maxUnipotentSubgroup R r) :
     genericUnipotentChar R r ψ u = ψ (AutomorphicForm.superdiagSum u.1.val) := rfl
@@ -798,12 +853,15 @@ variable {R} {r : ℕ} {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGro
 /-- The Whittaker space $\mathrm{Wh}_{\psi_r}(\pi) = \mathrm{Hom}_{N_r}(\pi, \psi_r)$. -/
 abbrev WhittakerSpace (ψ : AddChar R ℂ) (π : Representation ℂ (GL (Fin r) R) V) : Type _ :=
   HomSpace (AutomorphicForm.maxUnipotentSubgroup R r) π (genericUnipotentChar R r ψ)
+
 /-- A representation $\pi$ of $\mathrm{GL}_r(R)$ is **$\psi$-generic** if
 $\mathrm{Wh}_{\psi_r}(\pi)$ is nontrivial. -/
 def IsGeneric (ψ : AddChar R ℂ) (π : Representation ℂ (GL (Fin r) R) V) : Prop :=
   Nontrivial (WhittakerSpace ψ π)
+
 @[simp, grind =] theorem isGeneric_iff (ψ : AddChar R ℂ) (π : Representation ℂ (GL (Fin r) R) V) :
     IsGeneric ψ π ↔ Nontrivial (WhittakerSpace ψ π) := Iff.rfl
+
 /-- Genericity is invariant under equivalences of representations. -/
 theorem isGeneric_congr (ψ : AddChar R ℂ) {π₁ : Representation ℂ (GL (Fin r) R) V}
     {π₂ : Representation ℂ (GL (Fin r) R) W} (e : π₁.Equiv π₂) :
@@ -823,6 +881,7 @@ positive-definite Hermitian inner product (`InnerProductSpace.Core ℂ V`). -/
 def IsUnitarySmooth (π : Representation ℂ G V) : Prop :=
   ∃ core : InnerProductSpace.Core ℂ V, ∀ (g : G) (v w : V),
     core.inner (π g v) (π g w) = core.inner v w
+
 @[simp, grind =] theorem isUnitarySmooth_iff (π : Representation ℂ G V) :
     IsUnitarySmooth π ↔
       ∃ core : InnerProductSpace.Core ℂ V, ∀ (g : G) (v w : V),
@@ -845,6 +904,7 @@ private theorem isUnitarySmooth_of_equiv {π₁ : Representation ℂ G V} {π₂
   have h2 : e.symm (π₂ g y) = π₁ g (e.symm y) :=
     Representation.IntertwiningMap.isIntertwining π₂ π₁ e.symm.toIntertwiningMap g y
   rw [h1, h2]; exact hinv g (e.symm x) (e.symm y)
+
 /-- Unitarizability transfers along representation equivalences. -/
 theorem isUnitarySmooth_congr {π₁ : Representation ℂ G V} {π₂ : Representation ℂ G W}
     (e : π₁.Equiv π₂) : IsUnitarySmooth π₁ ↔ IsUnitarySmooth π₂ :=
@@ -858,6 +918,7 @@ def IsHilbertCompletionOf
     (π : Representation ℂ G V) (πH : ContRepresentation ℂ G H) : Prop :=
   πH.IsUnitary ∧ ∃ ι : V →ₗ[ℂ] H, Function.Injective ι ∧ Dense (Set.range ι) ∧
     ∀ (g : G) (v : V), πH g (ι v) = ι (π g v)
+
 @[simp, grind =] theorem isHilbertCompletionOf_iff
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (π : Representation ℂ G V) (πH : ContRepresentation ℂ G H) :
@@ -880,11 +941,13 @@ def IsSupercuspidal (π : Representation ℂ (GL (Fin r) F) V) : Prop :=
   π.IsSmooth ∧ ∀ (a b : ℕ), 0 < a → 0 < b → ∀ (h : a + b = r),
     Representation.IsSupercuspidalAlong (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
       (π.comp (glCastEquiv h).toMonoidHom)
+
 @[simp, grind =] theorem isSupercuspidal_iff (π : Representation ℂ (GL (Fin r) F) V) :
     IsSupercuspidal π ↔
       π.IsSmooth ∧ ∀ (a b : ℕ), 0 < a → 0 < b → ∀ (h : a + b = r),
         Representation.IsSupercuspidalAlong (twoBlockParabolic F a b) (twoBlockLeviProj F a b)
           (π.comp (glCastEquiv h).toMonoidHom) := Iff.rfl
+
 /-- Characterization of `IsSupercuspidal` via vanishing (`Subsingleton`) of proper Jacquet
 modules. -/
 theorem isSupercuspidal_iff_jacquet_eq_zero (π : Representation ℂ (GL (Fin r) F) V) :
@@ -895,6 +958,7 @@ theorem isSupercuspidal_iff_jacquet_eq_zero (π : Representation ℂ (GL (Fin r)
             (Representation.unipotentRad (twoBlockParabolic F a b)
               (twoBlockLeviProj F a b)).subtype)) := by
   simp only [isSupercuspidal_iff, Representation.isSupercuspidalAlong_iff]
+
 /-- Supercuspidality is invariant under representation equivalences. -/
 theorem isSupercuspidal_congr {π₁ : Representation ℂ (GL (Fin r) F) V}
     {π₂ : Representation ℂ (GL (Fin r) F) W} (e : π₁.Equiv π₂) :
@@ -913,6 +977,7 @@ def MatrixCoeffModCenterLp (π : Representation ℂ (GL (Fin r) F) V) (p : ℝ�
       ∃ f : (GL (Fin r) F ⧸ Subgroup.center (GL (Fin r) F)) → ℝ,
         (∀ g : GL (Fin r) F, f (QuotientGroup.mk g) = ‖Representation.smoothMatrixCoeff π v φ g‖) ∧
         MeasureTheory.MemLp f p μ
+
 lemma matrixCoeffModCenterLp_def (π : Representation ℂ (GL (Fin r) F) V) (p : ℝ≥0∞) :
     MatrixCoeffModCenterLp π p =
       (let _ : MeasurableSpace (GL (Fin r) F ⧸ Subgroup.center (GL (Fin r) F)) := borel _
@@ -936,6 +1001,7 @@ private theorem matrixCoeffModCenterLp_of_equiv [IsTopologicalRing F]
     (Representation.smoothMatrixCoeff_intertwiningMap e.toIntertwiningMap (e.symm w) ψ) g
   rw [show e.toIntertwiningMap (e.symm w) = w from e.apply_symm_apply w] at hmc
   rw [hf g, hmc]
+
 /-- `MatrixCoeffModCenterLp` is invariant under equivalences of representations. -/
 theorem matrixCoeffModCenterLp_congr [IsTopologicalRing F]
     {π₁ : Representation ℂ (GL (Fin r) F) V} {π₂ : Representation ℂ (GL (Fin r) F) W}
@@ -947,9 +1013,11 @@ theorem matrixCoeffModCenterLp_congr [IsTopologicalRing F]
 series) if it is smooth, irreducible, unitarizable, and its matrix coefficients lie in $L^2$. -/
 def IsSquareIntegrable (π : Representation ℂ (GL (Fin r) F) V) : Prop :=
   π.IsSmooth ∧ π.IsIrreducible ∧ IsUnitarySmooth π ∧ MatrixCoeffModCenterLp π 2
+
 @[simp, grind =] theorem isSquareIntegrable_iff (π : Representation ℂ (GL (Fin r) F) V) :
     IsSquareIntegrable π ↔
       π.IsSmooth ∧ π.IsIrreducible ∧ IsUnitarySmooth π ∧ MatrixCoeffModCenterLp π 2 := Iff.rfl
+
 /-- Every square-integrable representation is unitarizable. -/
 theorem IsSquareIntegrable.isUnitarySmooth {π : Representation ℂ (GL (Fin r) F) V}
     (h : IsSquareIntegrable π) : IsUnitarySmooth π := h.2.2.1
@@ -960,13 +1028,16 @@ $\varepsilon > 0$. -/
 def IsTempered (π : Representation ℂ (GL (Fin r) F) V) : Prop :=
   π.IsSmooth ∧ π.IsIrreducible ∧ IsUnitarySmooth π ∧
     ∀ ε : ℝ≥0, 0 < ε → MatrixCoeffModCenterLp π (2 + (ε : ℝ≥0∞))
+
 @[simp, grind =] theorem isTempered_iff (π : Representation ℂ (GL (Fin r) F) V) :
     IsTempered π ↔
       π.IsSmooth ∧ π.IsIrreducible ∧ IsUnitarySmooth π ∧
         ∀ ε : ℝ≥0, 0 < ε → MatrixCoeffModCenterLp π (2 + (ε : ℝ≥0∞)) := Iff.rfl
+
 /-- Every tempered representation is unitarizable. -/
 theorem IsTempered.isUnitarySmooth {π : Representation ℂ (GL (Fin r) F) V}
     (h : IsTempered π) : IsUnitarySmooth π := h.2.2.1
+
 /-- Temperedness is invariant under equivalences of representations. -/
 theorem isTempered_congr [IsTopologicalRing F] {π₁ : Representation ℂ (GL (Fin r) F) V}
     {π₂ : Representation ℂ (GL (Fin r) F) W} (e : π₁.Equiv π₂) :
@@ -1001,10 +1072,12 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 square-integrable** if some real twist $\nu^s \pi$ has $L^2$ matrix coefficients modulo center. -/
 def IsEssentiallySquareIntegrable (π : Representation ℂ (GL (Fin r) F) V) : Prop :=
   π.IsSmooth ∧ π.IsIrreducible ∧ ∃ s : ℝ, MatrixCoeffModCenterLp (nuTwist (s : ℂ) π) 2
+
 @[simp, grind =] theorem isEssentiallySquareIntegrable_iff (π : Representation ℂ (GL (Fin r) F) V) :
     IsEssentiallySquareIntegrable π ↔
       π.IsSmooth ∧ π.IsIrreducible ∧ ∃ s : ℝ, MatrixCoeffModCenterLp (nuTwist (s : ℂ) π) 2 :=
   Iff.rfl
+
 /-- Every square-integrable representation is essentially square-integrable ($s = 0$). -/
 theorem IsSquareIntegrable.isEssentiallySquareIntegrable {π : Representation ℂ (GL (Fin r) F) V}
     (h : IsSquareIntegrable π) : IsEssentiallySquareIntegrable π :=
@@ -1028,20 +1101,24 @@ attribute [instance] GLRep.addCommGroup GLRep.module
 /-- Bundled smooth representation of $\mathrm{GL}_r(F)$ as a subtype of `GLRep F r`. -/
 abbrev SmoothGLRep (F : Type u) [Field F] [TopologicalSpace F] (r : ℕ) : Type (u + 1) :=
   { π : GLRep F r // π.rep.IsSmooth }
+
 /-- Equivalence relation of representation isomorphism on bundled tempered representations. -/
 def temperedSetoid (F : Type u) [Field F] [TopologicalSpace F] (r : ℕ) :
     Setoid { π : SmoothGLRep F r // π.1.rep.IsIrreducible ∧ IsTempered π.1.rep } where
   r π₁ π₂ := Nonempty (π₁.1.1.rep.Equiv π₂.1.1.rep)
   iseqv := ⟨fun π ↦ ⟨Representation.Equiv.refl π.1.1.rep⟩,
     fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
+
 /-- The tempered dual $\Pi_{\mathrm{temp}}(\mathrm{GL}_r(F))$: isomorphism classes of irreducible
 tempered smooth representations of $\mathrm{GL}_r(F)$. -/
 def TemperedDual (F : Type u) [Field F] [TopologicalSpace F] (r : ℕ) : Type (u + 1) :=
   Quotient (temperedSetoid F r)
+
 /-- Canonical quotient map to `TemperedDual F r`. -/
 def TemperedDual.mk {F : Type u} [Field F] [TopologicalSpace F] {r : ℕ}
     (π : { π : SmoothGLRep F r // π.1.rep.IsIrreducible ∧ IsTempered π.1.rep }) :
     TemperedDual F r := Quotient.mk (temperedSetoid F r) π
+
 /-- Two representatives define the same class in `TemperedDual F r` iff they are equivalent. -/
 theorem TemperedDual.mk_eq_iff {F : Type u} [Field F] [TopologicalSpace F] {r : ℕ}
     (π₁ π₂ : { π : SmoothGLRep F r // π.1.rep.IsIrreducible ∧ IsTempered π.1.rep }) :
@@ -1064,6 +1141,7 @@ def diagUnit {R : Type*} [CommRing R] {r : ℕ} (a : Fin r → Rˣ) : GL (Fin r)
   inv_val := by
     ext i j; simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply]
     split_ifs <;> simp
+
 lemma diagUnit_def {R : Type*} [CommRing R] {r : ℕ} (a : Fin r → Rˣ) :
     (diagUnit a).val = Matrix.diagonal fun i ↦ (a i : R) := rfl
 
@@ -1082,6 +1160,7 @@ def glIntCompactSubgroup (r : ℕ) : Subgroup (GL (Fin r) F) where
   one_mem' := ⟨fun i j ↦ by by_cases h : i = j <;> simp [h],
     fun i j ↦ by by_cases h : i = j <;> simp [h]⟩
   inv_mem' {k} hk := ⟨hk.2, hk.1⟩
+
 variable {F} in
 @[simp, grind =] lemma mem_glIntCompactSubgroup_iff {r : ℕ} {k : GL (Fin r) F} :
     k ∈ glIntCompactSubgroup F r ↔
@@ -1132,9 +1211,11 @@ theorem isCompact_glIntCompactSubgroup (r : ℕ) :
 /-- Logarithmic height $\ell(a) = \sum_{i=1}^r |\log |a_i|_F|$ on the diagonal torus $A_r$. -/
 noncomputable def diagLogHeight {r : ℕ} (a : Fin r → Fˣ) : ℝ :=
   ∑ i : Fin r, |Real.log ((TauCeti.normalizedAbsoluteValue F (a i : F) : ℚ≥0) : ℝ)|
+
 lemma diagLogHeight_def {r : ℕ} (a : Fin r → Fˣ) :
     diagLogHeight F a =
       ∑ i : Fin r, |Real.log ((TauCeti.normalizedAbsoluteValue F (a i : F) : ℚ≥0) : ℝ)| := rfl
+
 /-- Nonnegativity of `diagLogHeight`. -/
 theorem diagLogHeight_nonneg {r : ℕ} (a : Fin r → Fˣ) : 0 ≤ diagLogHeight F a :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
@@ -1143,10 +1224,12 @@ theorem diagLogHeight_nonneg {r : ℕ} (a : Fin r → Fˣ) : 0 ≤ diagLogHeight
 noncomputable def borelModularChar {r : ℕ} (a : Fin r → Fˣ) : ℝ≥0 :=
   ∏ i : Fin r, ∏ j ∈ Finset.univ.filter (fun j : Fin r ↦ i < j),
     ((TauCeti.normalizedAbsoluteValue F ((a i : F) / (a j : F)) : ℚ≥0) : ℝ≥0)
+
 lemma borelModularChar_def {r : ℕ} (a : Fin r → Fˣ) :
     borelModularChar F a =
       ∏ i : Fin r, ∏ j ∈ Finset.univ.filter (fun j : Fin r ↦ i < j),
         ((TauCeti.normalizedAbsoluteValue F ((a i : F) / (a j : F)) : ℚ≥0) : ℝ≥0) := rfl
+
 /-- Positivity of `borelModularChar`. -/
 theorem borelModularChar_pos {r : ℕ} (a : Fin r → Fˣ) : (0 : ℝ) < (borelModularChar F a : ℝ) := by
   rw [borelModularChar_def, NNReal.coe_prod]
@@ -1201,6 +1284,7 @@ noncomputable def whittakerSchwartzSubmodule (r : ℕ) (ψ : AddChar F ℂ) :
     calc _ = ‖c‖ * ((Real.sqrt (borelModularChar F a : ℝ))⁻¹ * (1 + diagLogHeight F a) ^ d *
             ‖f (diagUnit a * (k : GL (Fin r) F))‖) := by ring
       _ ≤ ‖c‖ * C := mul_le_mul_of_nonneg_left (hb a k) (norm_nonneg c)
+
 variable {F} in
 @[simp, grind =] theorem mem_whittakerSchwartzSubmodule_iff {r : ℕ} {ψ : AddChar F ℂ}
     {f : GL (Fin r) F → ℂ} :

@@ -105,17 +105,21 @@ private lemma card_filter_prime_Icc_two (N : ℕ) :
   congr 1; ext q; simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range]
   exact ⟨fun ⟨⟨_, hqN⟩, hqp⟩ ↦ ⟨Nat.lt_succ_of_le hqN, hqp⟩,
     fun ⟨hqN, hqp⟩ ↦ ⟨⟨hqp.two_le, Nat.le_of_lt_succ hqN⟩, hqp⟩⟩
+
 private lemma primeCounting_pos_of_two_le {N : ℕ} (hN : 2 ≤ N) : 0 < Nat.primeCounting N :=
   lt_of_lt_of_le (by decide : 0 < Nat.primeCounting 2) (Nat.monotone_primeCounting hN)
+
 private lemma refl_zpow_apply {X : Type*} [MeasurableSpace X] (m : ℤ) (x : X) :
     ((MeasurableEquiv.refl X).toEquiv ^ m) x = x := by
   change ((1 : Equiv.Perm X) ^ m) x = x; simp
+
 private lemma polyErgodicAverage_refl_eq {X : Type*} [MeasurableSpace X] (P : Polynomial ℤ)
     {N : ℕ} (hN : 1 ≤ N) (f : X → ℂ) (x : X) :
     polyErgodicAverage (MeasurableEquiv.refl X) P N f x = f x := by
   simp only [polyErgodicAverage_apply, refl_zpow_apply, Finset.sum_const, nsmul_eq_mul,
     card_Icc_one_cast]
   rw [inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr (by omega))]
+
 private lemma primePolyErgodicAverage_refl_eq {X : Type*} [MeasurableSpace X] (P : Polynomial ℤ)
     {N : ℕ} (hN : 2 ≤ N) (f : X → ℂ) (x : X) :
     primePolyErgodicAverage (MeasurableEquiv.refl X) P N f x = f x := by
@@ -180,11 +184,15 @@ theorem bourgain_poly_variation_refl {X : Type*} [MeasurableSpace X] (μ : Measu
 
 /-- Measure-preserving involution $x \mapsto x + 1$ on `ZMod 2`. -/
 abbrev zmodTwoShift : ZMod 2 ≃ᵐ ZMod 2 := MeasurableEquiv.addRight (1 : ZMod 2)
+
 /-- Alternating sign character $0 \mapsto 1$, $1 \mapsto -1$ on `ZMod 2`. -/
 def zmodTwoSign (x : ZMod 2) : ℂ := if x = 0 then 1 else -1
+
 theorem zmodTwoSign_def : zmodTwoSign = fun x : ZMod 2 ↦ if x = 0 then (1 : ℂ) else -1 := rfl
+
 @[simp, grind =] theorem zmodTwoSign_apply (x : ZMod 2) :
     zmodTwoSign x = if x = 0 then 1 else -1 := rfl
+
 /-- Action of integer powers of `zmodTwoShift` on `ZMod 2`. -/
 theorem zmodTwoShift_zpow_apply (m : ℤ) (x : ZMod 2) :
     (zmodTwoShift.toEquiv ^ m) x = x + (m : ZMod 2) := by
@@ -197,6 +205,7 @@ theorem zmodTwoShift_zpow_apply (m : ℤ) (x : ZMod 2) :
     push_cast; rw [show (2 : ZMod 2) = 0 by decide, zero_mul, zero_add]
   rw [hzpow, hcast]
   rcases Int.emod_two_eq_zero_or_one m with hm | hm <;> simp [hm, zmodTwoShift]
+
 private lemma eval_emod_two_eq (P : Polynomial ℤ) {a b : ℤ} (h : a % 2 = b % 2) :
     P.eval a % 2 = P.eval b % 2 := by
   induction P using Polynomial.induction_on' with
@@ -208,6 +217,7 @@ private lemma eval_emod_two_eq (P : Polynomial ℤ) {a b : ℤ} (h : a % 2 = b %
       | zero => simp
       | succ n ih => rw [pow_succ, pow_succ, Int.mul_emod, Int.mul_emod (b ^ n), ih, h]
     rw [Int.mul_emod, Int.mul_emod c, hpow]
+
 /-- Period-$2$ invariance of `zmodTwoShift` integer powers along polynomial orbits. -/
 theorem zmodTwoShift_zpow_eval_add_two (P : Polynomial ℤ) (n : ℕ) (x : ZMod 2) :
     (zmodTwoShift.toEquiv ^ P.eval ((n + 2 : ℕ) : ℤ)) x =
@@ -215,11 +225,13 @@ theorem zmodTwoShift_zpow_eval_add_two (P : Polynomial ℤ) (n : ℕ) (x : ZMod 
   have hm := eval_emod_two_eq P (a := ((n + 2 : ℕ) : ℤ)) (b := (n : ℤ)) (by push_cast; omega)
   rw [zmodTwoShift_zpow_apply, zmodTwoShift_zpow_apply]
   congr 1; exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ 2).mpr (by omega)
+
 private lemma norm_apply_zmodTwo_le (f : ZMod 2 → ℂ) (x : ZMod 2) :
     ‖f x‖ ≤ max ‖f 0‖ ‖f 1‖ := by
   rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) x with rfl | rfl
   · exact le_max_left _ _
   · exact le_max_right _ _
+
 private lemma eLpNorm_le_of_zmodTwo {g : ZMod 2 → ℝ≥0∞} {p : ℝ≥0∞} (hp : p ≠ 0)
     {C : ℝ≥0∞} (hg : ∀ x : ZMod 2, g x ≤ C) :
     eLpNorm g p (ZMod.uniformMeasure 2) ≤ C :=
@@ -549,6 +561,7 @@ theorem sum_zmodTwoSign_Icc (x : ZMod 2) (N : ℕ) :
     · have hN0' : (N + 1) % 2 = 0 := by omega
       have hcast : ((N + 1 : ℕ) : ZMod 2) = 0 := by rw [← ZMod.natCast_mod, hN0']; rfl
       simp only [hN1, hN0', one_ne_zero, ↓reduceIte, hcast, add_zero]; ring
+
 /-- Divergence of the $r$-variation seminorm ($0 < r \le 1$) for the Cesàro averages of
 `zmodTwoSign` along the `ZMod 2` shift orbit. -/
 theorem rVariation_zmodTwoSign_cesaro_eq_top {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1)
@@ -655,6 +668,7 @@ private lemma ae_polyErgodicAverage_congr {X : Type*} [MeasurableSpace X] {μ : 
       (P.eval (n : ℤ))).quasiMeasurePreserving.ae_eq_comp hfg).mono fun _ hx _ ↦ by
     simp only [polyErgodicAverage_apply]
     exact congrArg _ (Finset.sum_congr rfl fun n _ ↦ hx n)
+
 private lemma ae_primePolyErgodicAverage_congr {X : Type*} [MeasurableSpace X] {μ : Measure X}
     (T : X ≃ᵐ X) (hT : MeasurePreserving T μ μ) (P : Polynomial ℤ) {f g : X → ℂ}
     (hfg : f =ᵐ[μ] g) :
@@ -665,12 +679,14 @@ private lemma ae_primePolyErgodicAverage_congr {X : Type*} [MeasurableSpace X] {
       (P.eval (n : ℤ))).quasiMeasurePreserving.ae_eq_comp hfg).mono fun _ hx _ ↦ by
     simp only [primePolyErgodicAverage_apply]
     exact congrArg _ (Finset.sum_congr rfl fun q _ ↦ hx q)
+
 private lemma exists_natDegree_eq_of_one_le_degree {P : Polynomial ℤ}
     (hdeg : (1 : WithBot ℕ) ≤ P.degree) :
     1 ≤ P.natDegree ∧ P.degree = (P.natDegree : WithBot ℕ) := by
   have hEq : P.degree = (P.natDegree : WithBot ℕ) :=
     Polynomial.degree_eq_natDegree fun h0 ↦ by subst h0; simp at hdeg
   rw [hEq] at hdeg; exact ⟨WithBot.coe_le_coe.mp hdeg, hEq⟩
+
 private lemma rpow_two_max_zero_of_one_lt {p : ℝ≥0∞} (hp : 1 < p) (hpt : p ≠ ⊤) :
     (2 : ℝ) ^ max (0 : ℝ) (1 / p.toReal - 1) = 1 := by
   have hpr : 1 < p.toReal := by

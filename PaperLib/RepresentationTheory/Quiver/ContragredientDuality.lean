@@ -45,18 +45,23 @@ variable {k : Type u} [Field k] {Q : Type v} [Quiver.{w} Q]
 @[expose] def dualPrefunctor (M : QuiverRep.{u, v, w, u} k Q) : Qᵒᵖ ⥤q ModuleCat.{u, u} k where
   obj v := ModuleCat.of k (Module.Dual k (M.obj (unop v)))
   map {_ _} e := ModuleCat.ofHom (Module.Dual.transpose (M.map e.unop.toPath).hom)
+
 /-- Contragredient dual representation `D_Q(M)` over `Qᵒᵖ`. -/
 @[expose] def dualRep (M : QuiverRep.{u, v, w, u} k Q) : QuiverRep.{u, v, w, u} k Qᵒᵖ :=
   Paths.lift (dualPrefunctor M)
+
 /-- Definitional unfolding of `dualRep M`. -/
 theorem dualRep_def (M : QuiverRep.{u, v, w, u} k Q) : dualRep M = Paths.lift (dualPrefunctor M) :=
   (rfl)
+
 /-- Vertex space of `dualRep M` at `v : Qᵒᵖ` is `Module.Dual k (M.obj (unop v))`. -/
 @[simp, grind =] theorem dualRep_obj (M : QuiverRep.{u, v, w, u} k Q) (v : Qᵒᵖ) :
     (dualRep M).obj ((Paths.of Qᵒᵖ).obj v) = ModuleCat.of k (Module.Dual k (M.obj (unop v))) := rfl
+
 private theorem dualRep_map_toPath (M : QuiverRep.{u, v, w, u} k Q) {v₁ v₂ : Qᵒᵖ} (e : v₁ ⟶ v₂) :
     (dualRep M).map e.toPath = ModuleCat.ofHom (Module.Dual.transpose (M.map e.unop.toPath).hom) :=
   Paths.lift_toPath (dualPrefunctor M) e
+
 /-- Evaluation of the arrow action of `dualRep M` along `e : v₁ ⟶ v₂` in `Qᵒᵖ`. -/
 @[simp, grind =] theorem dualRep_map_toPath_apply (M : QuiverRep.{u, v, w, u} k Q) {v₁ v₂ : Qᵒᵖ}
     (e : v₁ ⟶ v₂) (φ : Module.Dual k (M.obj (unop v₁))) (x : M.obj (unop v₂)) :
@@ -64,6 +69,7 @@ private theorem dualRep_map_toPath (M : QuiverRep.{u, v, w, u} k Q) {v₁ v₂ :
   congrArg (fun g : (dualRep M).obj ((Paths.of Qᵒᵖ).obj v₁) ⟶
     (dualRep M).obj ((Paths.of Qᵒᵖ).obj v₂) ↦ LinearMap.toAddHom (g.hom φ) x)
       (dualRep_map_toPath M e)
+
 /-- Contragredient dual morphism `D_Q(f) : dualRep N ⟶ dualRep M` via `Module.Dual.transpose`. -/
 def dualMap {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) : dualRep N ⟶ dualRep M :=
   let app : ∀ v : Qᵒᵖ, (dualRep N).obj v ⟶ (dualRep M).obj v :=
@@ -81,21 +87,26 @@ def dualMap {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) : dualRep N ⟶ dua
             (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (f.naturality e.unop.toPath)) x).symm
         simp only [Functor.map_comp, Category.assoc]; erw [he, ← Category.assoc, ih, Category.assoc]
       ) p }
+
 /-- Definitional unfolding of `(dualMap f).app`. -/
 theorem dualMap_def {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) : (dualMap f).app =
     fun v : Paths Qᵒᵖ ↦ ModuleCat.ofHom (Module.Dual.transpose (f.app (unop v)).hom) := (rfl)
+
 /-- Component of `dualMap f` at vertex `v : Qᵒᵖ`. -/
 @[simp, grind =] theorem dualMap_app {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) (v : Qᵒᵖ) :
     (dualMap f).app ((Paths.of Qᵒᵖ).obj v) =
       ModuleCat.ofHom (Module.Dual.transpose (f.app (unop v)).hom) := (rfl)
+
 /-- `dualMap` preserves identity morphisms. -/
 @[simp, grind =] theorem dualMap_id (M : QuiverRep.{u, v, w, u} k Q) :
     dualMap (𝟙 M) = 𝟙 (dualRep M) := NatTrans.ext (funext fun (_ : Qᵒᵖ) ↦ ModuleCat.hom_ext
   (LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl))
+
 /-- `dualMap` reverses composition of morphisms. -/
 @[simp, grind =] theorem dualMap_comp {L M N : QuiverRep.{u, v, w, u} k Q} (f : L ⟶ M)
     (g : M ⟶ N) : dualMap (f ≫ g) = dualMap g ≫ dualMap f := NatTrans.ext (funext fun (_ : Qᵒᵖ) ↦
   ModuleCat.hom_ext (LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl))
+
 /-- `dualMap` preserves zero morphisms. -/
 @[simp, grind =] theorem dualMap_zero (M N : QuiverRep.{u, v, w, u} k Q) :
     dualMap (0 : M ⟶ N) = 0 :=
@@ -103,46 +114,57 @@ theorem dualMap_def {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) : (dualMap 
     (LinearMap.ext fun (φ : Module.Dual k (N.obj (unop v))) ↦ LinearMap.ext fun x ↦ by
       have h0 : (0 : M ⟶ N).app (unop v) = 0 := rfl
       change φ (((0 : M ⟶ N).app (unop v)).hom x) = 0; rw [h0]; exact map_zero φ))
+
 /-- `dualMap` preserves addition of morphisms. -/
 @[simp, grind =] theorem dualMap_add {M N : QuiverRep.{u, v, w, u} k Q} (f g : M ⟶ N) :
     dualMap (f + g) = dualMap f + dualMap g :=
   NatTrans.ext (funext fun (v : Qᵒᵖ) ↦ ModuleCat.hom_ext
     (LinearMap.ext fun (φ : Module.Dual k (N.obj (unop v))) ↦ LinearMap.ext fun x ↦
       map_add φ ((f.app (unop v)).hom x) ((g.app (unop v)).hom x)))
+
 /-- `dualMap` preserves scalar multiplication of morphisms. -/
 @[simp, grind =] theorem dualMap_smul {M N : QuiverRep.{u, v, w, u} k Q} (c : k) (f : M ⟶ N) :
     dualMap (c • f) = c • dualMap f :=
   NatTrans.ext (funext fun (v : Qᵒᵖ) ↦ ModuleCat.hom_ext
     (LinearMap.ext fun (φ : Module.Dual k (N.obj (unop v))) ↦ LinearMap.ext fun x ↦
       map_smul φ c ((f.app (unop v)).hom x)))
+
 /-- Contragredient duality carries an isomorphism `M ≅ N` to `dualRep N ≅ dualRep M`. -/
 def dualMapIso {M N : QuiverRep.{u, v, w, u} k Q} (e : M ≅ N) : dualRep N ≅ dualRep M :=
   { hom := dualMap e.hom, inv := dualMap e.inv
     hom_inv_id := by rw [← dualMap_comp, e.inv_hom_id, dualMap_id]
     inv_hom_id := by rw [← dualMap_comp, e.hom_inv_id, dualMap_id] }
+
 /-- Forward morphism of `dualMapIso e` is `dualMap e.hom`. -/
 @[simp, grind =] theorem dualMapIso_hom {M N : QuiverRep.{u, v, w, u} k Q} (e : M ≅ N) :
     (dualMapIso e).hom = dualMap e.hom := (rfl)
+
 /-- Inverse morphism of `dualMapIso e` is `dualMap e.inv`. -/
 @[simp, grind =] theorem dualMapIso_inv {M N : QuiverRep.{u, v, w, u} k Q} (e : M ≅ N) :
     (dualMapIso e).inv = dualMap e.inv := (rfl)
+
 variable (k Q) in
 /-- Contragredient duality bundled as a `k`-linear functor `(QuiverRep k Q)ᵒᵖ ⥤ QuiverRep k Qᵒᵖ`. -/
 @[expose] def dualFunctor : (QuiverRep.{u, v, w, u} k Q)ᵒᵖ ⥤ QuiverRep.{u, v, w, u} k Qᵒᵖ :=
   { obj M := dualRep (unop M), map f := dualMap f.unop
     map_id M := dualMap_id (unop M), map_comp f g := dualMap_comp g.unop f.unop }
+
 /-- Object action of `dualFunctor k Q`. -/
 @[simp, grind =] theorem dualFunctor_obj (M : (QuiverRep.{u, v, w, u} k Q)ᵒᵖ) :
     (dualFunctor k Q).obj M = dualRep (unop M) := rfl
+
 /-- Morphism action of `dualFunctor k Q`. -/
 @[simp, grind =] theorem dualFunctor_map {M N : (QuiverRep.{u, v, w, u} k Q)ᵒᵖ} (f : M ⟶ N) :
     (dualFunctor k Q).map f = dualMap f.unop := rfl
+
 /-- `dualFunctor k Q` is additive. -/
 instance instAdditiveDualFunctor : (dualFunctor k Q).Additive where
   map_add {_ _} f g := dualMap_add f.unop g.unop
+
 /-- `dualFunctor k Q` is `k`-linear. -/
 instance instLinearDualFunctor : (dualFunctor k Q).Linear k where
   map_smul {_ _} f c := dualMap_smul c f.unop
+
 /-- Over a field `k`, `dualFunctor k Q` is faithful. -/
 instance instFaithfulDualFunctor : (dualFunctor k Q).Faithful where
   map_injective {M _} _ _ hfg := Quiver.Hom.unop_inj <| NatTrans.ext <| funext fun (a : Q) ↦
@@ -150,6 +172,7 @@ instance instFaithfulDualFunctor : (dualFunctor k Q).Faithful where
       @Module.eval_apply_injective k ((unop M).obj ((Paths.of Q).obj a)) _ _ _ _ _ _
         (LinearMap.ext fun φ ↦ LinearMap.congr_fun (LinearMap.congr_fun
           (congrArg ModuleCat.Hom.hom (congr_app hfg ((Paths.of Qᵒᵖ).obj (op a)))) φ) x)
+
 /-- `dualMap f` is an epimorphism if and only if `f` is a monomorphism. -/
 @[grind =] theorem epi_dualMap_iff_mono {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) :
     Epi (dualMap f) ↔ Mono f :=
@@ -161,6 +184,7 @@ instance instFaithfulDualFunctor : (dualFunctor k Q).Faithful where
       change Qᵒᵖ at v; have ha : Mono (f.app ((Paths.of Q).obj (unop v))) := inferInstance
       exact (ModuleCat.epi_iff_surjective _).mpr
         (LinearMap.dualMap_surjective_iff.mpr ((ModuleCat.mono_iff_injective _).mp ha))⟩
+
 /-- `dualMap f` is a monomorphism if and only if `f` is an epimorphism. -/
 @[grind =] theorem mono_dualMap_iff_epi {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) :
     Mono (dualMap f) ↔ Epi f :=
@@ -172,6 +196,7 @@ instance instFaithfulDualFunctor : (dualFunctor k Q).Faithful where
       change Qᵒᵖ at v; have ha : Epi (f.app ((Paths.of Q).obj (unop v))) := inferInstance
       exact (ModuleCat.mono_iff_injective _).mpr
         (LinearMap.dualMap_injective_iff.mpr ((ModuleCat.epi_iff_surjective _).mp ha))⟩
+
 /-- Contragredient duality reverses and reflects short exact sequences of quiver representations. -/
 theorem shortExact_dualMap_iff {L M N : QuiverRep.{u, v, w, u} k Q}
     (f : L ⟶ M) (g : M ⟶ N) (hfg : f ≫ g = 0) :
@@ -202,25 +227,31 @@ theorem shortExact_dualMap_iff {L M N : QuiverRep.{u, v, w, u} k Q}
           rw [LinearMap.range_dualMap_eq_dualAnnihilator_ker,
             LinearMap.ker_dualMap_eq_dualAnnihilator_range, ha])
       (inferInstanceAs (Mono ((dualMap g).app v))) (inferInstanceAs (Epi ((dualMap f).app v)))
+
 /-- Prefunctor pulling back a representation over `Qᵒᵖᵒᵖ` to `Q` along `a ↦ op (op a)`. -/
 @[expose] def pullOpOpPrefunctor (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) :
     Q ⥤q ModuleCat.{u, u} k where
   obj a := L.obj (op (op a))
   map {_ _} e := L.map ((Paths.of Qᵒᵖᵒᵖ).map (Quiver.Hom.op (Quiver.Hom.op e)))
+
 /-- Pullback of a representation over `Qᵒᵖᵒᵖ` to `Q` along `a ↦ op (op a)`, `e ↦ e.op.op`. -/
 @[expose] def pullOpOp (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) : QuiverRep.{u, v, w, u} k Q :=
   Paths.lift (pullOpOpPrefunctor L)
+
 /-- Definitional unfolding of `pullOpOp L`. -/
 theorem pullOpOp_def (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) :
     pullOpOp L = Paths.lift (pullOpOpPrefunctor L) := (rfl)
+
 /-- Vertex space of `pullOpOp L` at vertex `a : Q`. -/
 @[simp, grind =] theorem pullOpOp_obj (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) (a : Q) :
     (pullOpOp L).obj ((Paths.of Q).obj a) = L.obj ((Paths.of Qᵒᵖᵒᵖ).obj (op (op a))) := rfl
+
 /-- Action of `pullOpOp L` on a single arrow `e : a ⟶ b` of `Q`. -/
 @[simp] theorem pullOpOp_map_toPath (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) {a b : Q} (e : a ⟶ b) :
     (pullOpOp L).map e.toPath =
       L.map ((Paths.of Qᵒᵖᵒᵖ).map (Quiver.Hom.op (Quiver.Hom.op e))) :=
   Paths.lift_toPath (pullOpOpPrefunctor L) e
+
 /-- Pullback of a morphism over `Qᵒᵖᵒᵖ` to `Q`. -/
 def pullOpOpMap {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (f : L₁ ⟶ L₂) :
     pullOpOp L₁ ⟶ pullOpOp L₂ :=
@@ -236,42 +267,53 @@ def pullOpOpMap {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (f : L₁ �
           exact f.naturality ((Paths.of Qᵒᵖᵒᵖ).map (Quiver.Hom.op (Quiver.Hom.op e)))
         simp only [Functor.map_comp, Category.assoc]; erw [he, ← Category.assoc, ih, Category.assoc]
       ) p }
+
 /-- Definitional unfolding of `(pullOpOpMap f).app`. -/
 theorem pullOpOpMap_def {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (f : L₁ ⟶ L₂) :
     (pullOpOpMap f).app = fun a : Paths Q ↦ f.app ((Paths.of Qᵒᵖᵒᵖ).obj (op (op a))) := (rfl)
+
 /-- Component of `pullOpOpMap f` at vertex `a : Q`. -/
 @[simp, grind =] theorem pullOpOpMap_app {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ}
     (f : L₁ ⟶ L₂) (a : Q) :
     (pullOpOpMap f).app ((Paths.of Q).obj a) = f.app ((Paths.of Qᵒᵖᵒᵖ).obj (op (op a))) := (rfl)
+
 /-- `pullOpOpMap` preserves identity morphisms. -/
 @[simp, grind =] theorem pullOpOpMap_id (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) :
     pullOpOpMap (𝟙 L) = 𝟙 (pullOpOp L) := NatTrans.ext (funext fun _ ↦ rfl)
+
 /-- `pullOpOpMap` preserves composition of morphisms. -/
 @[simp, grind =] theorem pullOpOpMap_comp {L₁ L₂ L₃ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ}
     (f : L₁ ⟶ L₂) (g : L₂ ⟶ L₃) :
     pullOpOpMap (f ≫ g) = pullOpOpMap f ≫ pullOpOpMap g := NatTrans.ext (funext fun _ ↦ rfl)
+
 /-- Pullback of an isomorphism over `Qᵒᵖᵒᵖ` to `Q`. -/
 def pullOpOpIso {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (e : L₁ ≅ L₂) :
     pullOpOp L₁ ≅ pullOpOp L₂ :=
   { hom := pullOpOpMap e.hom, inv := pullOpOpMap e.inv
     hom_inv_id := by rw [← pullOpOpMap_comp, e.hom_inv_id, pullOpOpMap_id]
     inv_hom_id := by rw [← pullOpOpMap_comp, e.inv_hom_id, pullOpOpMap_id] }
+
 /-- Forward morphism of `pullOpOpIso e` is `pullOpOpMap e.hom`. -/
 @[simp, grind =] theorem pullOpOpIso_hom {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (e : L₁ ≅ L₂) :
     (pullOpOpIso e).hom = pullOpOpMap e.hom := (rfl)
+
 /-- Inverse morphism of `pullOpOpIso e` is `pullOpOpMap e.inv`. -/
 @[simp, grind =] theorem pullOpOpIso_inv {L₁ L₂ : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (e : L₁ ≅ L₂) :
     (pullOpOpIso e).inv = pullOpOpMap e.inv := (rfl)
+
 /-- The double contragredient dual `D_{Qᵒᵖ}(D_Q(M))` viewed as a representation of `Q`. -/
 @[expose] def dualDoubleRep (M : QuiverRep.{u, v, w, u} k Q) : QuiverRep.{u, v, w, u} k Q :=
   pullOpOp (dualRep (dualRep M))
+
 /-- Definitional unfolding of `dualDoubleRep M`. -/
 theorem dualDoubleRep_def (M : QuiverRep.{u, v, w, u} k Q) :
     dualDoubleRep M = pullOpOp (dualRep (dualRep M)) := (rfl)
+
 /-- Vertex space of `dualDoubleRep M` at vertex `a : Q`. -/
 @[simp, grind =] theorem dualDoubleRep_obj (M : QuiverRep.{u, v, w, u} k Q) (a : Q) :
     (dualDoubleRep M).obj ((Paths.of Q).obj a) =
       ModuleCat.of k (Module.Dual k (Module.Dual k (M.obj a))) := rfl
+
 /-- Canonical double-evaluation morphism `η_M : M ⟶ dualDoubleRep M`. -/
 def doubleDualHom (M : QuiverRep.{u, v, w, u} k Q) : M ⟶ dualDoubleRep M :=
   let app : ∀ a : Q, M.obj a ⟶ (dualDoubleRep M).obj a :=
@@ -287,23 +329,28 @@ def doubleDualHom (M : QuiverRep.{u, v, w, u} k Q) : M ⟶ dualDoubleRep M :=
             dualRep_map_toPath M (Quiver.Hom.op e)]; rfl
         simp only [Functor.map_comp, Category.assoc]; erw [he, ← Category.assoc, ih, Category.assoc]
       ) p }
+
 /-- Definitional unfolding of `(doubleDualHom M).app`. -/
 theorem doubleDualHom_def (M : QuiverRep.{u, v, w, u} k Q) : (doubleDualHom M).app =
     fun a : Paths Q ↦ ModuleCat.ofHom (Module.Dual.eval k (M.obj a)) := (rfl)
+
 /-- Component of `doubleDualHom M` at vertex `a : Q`. -/
 @[simp, grind =] theorem doubleDualHom_app (M : QuiverRep.{u, v, w, u} k Q) (a : Q) :
     (doubleDualHom M).app ((Paths.of Q).obj a) =
       ModuleCat.ofHom (Module.Dual.eval k (M.obj a)) := (rfl)
+
 /-- Naturality of `doubleDualHom` with respect to `f : M ⟶ N`. -/
 @[reassoc (attr := simp)] theorem doubleDualHom_naturality
     {M N : QuiverRep.{u, v, w, u} k Q} (f : M ⟶ N) :
     f ≫ doubleDualHom N = doubleDualHom M ≫ pullOpOpMap (dualMap (dualMap f)) :=
   NatTrans.ext (funext fun (_ : Q) ↦ ModuleCat.hom_ext
     (LinearMap.ext fun _ ↦ LinearMap.ext fun _ ↦ rfl))
+
 /-- Over a field `k`, `doubleDualHom M : M ⟶ dualDoubleRep M` is always a monomorphism. -/
 instance mono_doubleDualHom (M : QuiverRep.{u, v, w, u} k Q) : Mono (doubleDualHom M) :=
   @NatTrans.mono_of_mono_app _ _ _ _ _ _ (doubleDualHom M) fun a ↦ by
     change Q at a; exact (ModuleCat.mono_iff_injective _).mpr (Module.eval_apply_injective k)
+
 /-- **Reflexivity Characterization**: `IsIso (doubleDualHom M) ↔ IsFinDim k Q M`. -/
 @[simp, grind =] theorem isIso_doubleDualHom_iff (M : QuiverRep.{u, v, w, u} k Q) :
     IsIso (doubleDualHom M) ↔ IsFinDim k Q M := by
@@ -312,22 +359,26 @@ instance mono_doubleDualHom (M : QuiverRep.{u, v, w, u} k Q) : Mono (doubleDualH
   change Function.Bijective (Module.Dual.eval k (M.obj a)) ↔ FiniteDimensional k (M.obj a)
   exact ⟨fun h ↦ @Module.instFiniteDimensionalOfIsReflexive k (M.obj a) _ _ _ ⟨h⟩,
     fun _ ↦ (Module.IsReflexive.of_finite_of_free k (M.obj a)).bijective_dual_eval'⟩
+
 /-- Pointwise finite-dimensionality is preserved by contragredient duality. -/
 theorem isFinDim_dualRep {M : QuiverRep.{u, v, w, u} k Q} (hM : IsFinDim k Q M) :
     IsFinDim k Qᵒᵖ (dualRep M) := by
   rw [isFinDim_iff] at hM ⊢; intro (v : Qᵒᵖ)
   have : FiniteDimensional k (M.obj ((Paths.of Q).obj (unop v))) := hM ((Paths.of Q).obj (unop v))
   exact inferInstanceAs (FiniteDimensional k (Module.Dual k (M.obj ((Paths.of Q).obj (unop v)))))
+
 /-- Pointwise finite-dimensionality is preserved under `pullOpOp`. -/
 theorem isFinDim_pullOpOp {L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ} (hL : IsFinDim k Qᵒᵖᵒᵖ L) :
     IsFinDim k Q (pullOpOp L) := by
   rw [isFinDim_iff] at hL ⊢; exact fun a ↦ hL ((Paths.of Qᵒᵖᵒᵖ).obj (op (op a)))
+
 /-- Contragredient duality preserves vertex dimensions at every finite-dimensional vertex space. -/
 theorem dimVector_dualRep (M : QuiverRep.{u, v, w, u} k Q) (v : Q)
     [hv : FiniteDimensional k (M.obj ((Paths.of Q).obj v))] :
     dimVector (dualRep M) (op v) = dimVector M v := by
   let : FiniteDimensional k (vertexSpace k Q M v) := hv; rw [dimVector_apply, dimVector_apply]
   exact (Module.Free.chooseBasis k (vertexSpace k Q M v)).toDualEquiv.symm.finrank_eq
+
 private noncomputable def dualPullOpOpIso (L : QuiverRep.{u, v, w, u} k Qᵒᵖᵒᵖ) :
     dualRep (pullOpOp L) ≅ pullOpOp (dualRep L) :=
   let eqObj : ∀ v : Paths Qᵒᵖ, (dualRep (pullOpOp L)).obj v = (pullOpOp (dualRep L)).obj v :=
@@ -350,6 +401,7 @@ private noncomputable def dualPullOpOpIso (L : QuiverRep.{u, v, w, u} k Qᵒᵖ�
             ((congrArg₂ CategoryStruct.comp ih' he).trans
               (((Category.id_comp _).trans
                 ((pullOpOp (dualRep L)).map_comp q ((Paths.of Qᵒᵖ).map e))).symm))) p
+
 variable (k Q) in
 /-- Contragredient duality restricted to pointwise finite-dimensional quiver representations. -/
 @[expose] def finDimDualFunctor :
@@ -359,25 +411,31 @@ variable (k Q) in
   map f := Quiver.Hom.op (ObjectProperty.homMk (dualMap f.hom))
   map_id M := Quiver.Hom.unop_inj (ObjectProperty.hom_ext _ (dualMap_id M.obj))
   map_comp f g := Quiver.Hom.unop_inj (ObjectProperty.hom_ext _ (dualMap_comp f.hom g.hom))
+
 /-- Object action of `finDimDualFunctor k Q`. -/
 @[simp, grind =] theorem finDimDualFunctor_obj
     (M : ObjectProperty.FullSubcategory (IsFinDim.{u, v, w, u} k Q)) :
     (finDimDualFunctor k Q).obj M = op ⟨dualRep M.obj, isFinDim_dualRep M.property⟩ := rfl
+
 /-- Morphism action of `finDimDualFunctor k Q`. -/
 @[simp, grind =] theorem finDimDualFunctor_map
     {M N : ObjectProperty.FullSubcategory (IsFinDim.{u, v, w, u} k Q)} (f : M ⟶ N) :
     (finDimDualFunctor k Q).map f = Quiver.Hom.op (ObjectProperty.homMk (dualMap f.hom)) := rfl
+
 /-- `finDimDualFunctor k Q` is additive. -/
 instance instAdditiveFinDimDualFunctor : (finDimDualFunctor k Q).Additive where
   map_add {_ _} f g := Quiver.Hom.unop_inj (ObjectProperty.hom_ext _ (dualMap_add f.hom g.hom))
+
 /-- `finDimDualFunctor k Q` is `k`-linear. -/
 instance instLinearFinDimDualFunctor : (finDimDualFunctor k Q).Linear k where
   map_smul {_ _} f c := Quiver.Hom.unop_inj (ObjectProperty.hom_ext _ (dualMap_smul c f.hom))
+
 /-- `finDimDualFunctor k Q` is faithful. -/
 instance instFaithfulFinDimDualFunctor : (finDimDualFunctor k Q).Faithful where
   map_injective {_ _} _ _ hfg := ObjectProperty.hom_ext _ <| Quiver.Hom.op_inj <|
     (dualFunctor k Q).map_injective <|
       congrArg (ObjectProperty.ι (IsFinDim k Qᵒᵖ)).map (Quiver.Hom.op_inj hfg)
+
 /-- `finDimDualFunctor k Q` is full. -/
 instance instFullFinDimDualFunctor : (finDimDualFunctor k Q).Full where
   map_surjective {M N} g := by
@@ -394,6 +452,7 @@ instance instFullFinDimDualFunctor : (finDimDualFunctor k Q).Full where
           ((congrArg (h' ≫ ·) eN.inv_hom_id).trans (Category.comp_id h'))))
     exact LinearMap.congr_fun (LinearMap.congr_fun
       (congrArg ModuleCat.Hom.hom (congr_app hf_comp ((Paths.of Q).obj (unop v)))) x) ψ
+
 /-- `finDimDualFunctor k Q` is essentially surjective. -/
 instance instEssSurjFinDimDualFunctor : (finDimDualFunctor k Q).EssSurj where
   mem_essImage Y := by
@@ -403,8 +462,10 @@ instance instEssSurjFinDimDualFunctor : (finDimDualFunctor k Q).EssSurj where
     let e0 := dualPullOpOpIso (dualRep N.obj) ≪≫ (asIso (doubleDualHom N.obj)).symm
     exact ⟨⟨M0, hM0⟩, ⟨Iso.op (ObjectProperty.isoMk (IsFinDim k Qᵒᵖ)
       (X := N) (Y := ⟨dualRep M0, isFinDim_dualRep hM0⟩) e0.symm)⟩⟩
+
 /-- `finDimDualFunctor k Q` is an equivalence of categories. -/
 instance instIsEquivalenceFinDimDualFunctor : (finDimDualFunctor k Q).IsEquivalence := {}
+
 variable (k Q) in
 /-- **Contragredient Anti-Equivalence**: `k`-linear categorical equivalence between
 `FullSubcategory (IsFinDim k Q)` and `(FullSubcategory (IsFinDim k Qᵒᵖ))ᵒᵖ`. -/
@@ -412,43 +473,56 @@ noncomputable def finDimDualEquivalence :
     ObjectProperty.FullSubcategory (IsFinDim.{u, v, w, u} k Q) ≌
       (ObjectProperty.FullSubcategory (IsFinDim.{u, v, w, u} k Qᵒᵖ))ᵒᵖ :=
   (finDimDualFunctor k Q).asEquivalence
+
 /-- The forward functor of `finDimDualEquivalence k Q` is `finDimDualFunctor k Q`. -/
 @[simp, grind =] theorem finDimDualEquivalence_functor :
     (finDimDualEquivalence.{u, v, w} k Q).functor = finDimDualFunctor k Q := (rfl)
+
 /-- `(finDimDualEquivalence k Q).functor` is additive. -/
 instance instAdditiveFinDimDualEquivalenceFunctor :
     (finDimDualEquivalence k Q).functor.Additive := inferInstanceAs (finDimDualFunctor k Q).Additive
+
 /-- `(finDimDualEquivalence k Q).functor` is `k`-linear. -/
 instance instLinearFinDimDualEquivalenceFunctor :
     (finDimDualEquivalence k Q).functor.Linear k :=
   inferInstanceAs ((finDimDualFunctor k Q).Linear k)
+
 /-- `(finDimDualEquivalence k Q).inverse` is additive. -/
 instance instAdditiveFinDimDualEquivalenceInverse :
     (finDimDualEquivalence k Q).inverse.Additive := (finDimDualEquivalence k Q).inverse_additive
+
 /-- `(finDimDualEquivalence k Q).inverse` is `k`-linear. -/
 instance instLinearFinDimDualEquivalenceInverse :
     (finDimDualEquivalence k Q).inverse.Linear k :=
   CategoryTheory.Equivalence.inverseLinear (R := k) (finDimDualEquivalence k Q)
+
 /-! ### 2. Simple and Projective–Injective Contragredient Duality -/
+
 private def pathUnop {v₁ v₂ : Qᵒᵖ} : Quiver.Path v₁ v₂ → Quiver.Path (unop v₂) (unop v₁)
   | .nil => .nil | .cons q e => e.unop.toPath.comp (pathUnop q)
+
 private def pathOp {a b : Q} : Quiver.Path a b → Quiver.Path (op b) (op a)
   | .nil => .nil | .cons q e => (Quiver.Hom.op e).toPath.comp (pathOp q)
+
 private theorem pathUnop_comp {v₁ v₂ v₃ : Qᵒᵖ} (p : Quiver.Path v₁ v₂) (q : Quiver.Path v₂ v₃) :
     pathUnop (p.comp q) = (pathUnop q).comp (pathUnop p) := by
   induction q with
   | nil => simp [pathUnop]
   | cons q e ih => simp only [Quiver.Path.comp_cons, pathUnop, ih, Quiver.Path.comp_assoc]
+
 private theorem pathOp_comp {a b c : Q} (p : Quiver.Path a b) (q : Quiver.Path b c) :
     pathOp (p.comp q) = (pathOp q).comp (pathOp p) := by
   induction q with
   | nil => simp [pathOp]
   | cons q e ih => simp only [Quiver.Path.comp_cons, pathOp, ih, Quiver.Path.comp_assoc]
+
 private theorem pathUnop_pathOp {a b : Q} (p : Quiver.Path a b) : pathUnop (pathOp p) = p := by
   induction p with | nil => rfl | cons q e ih => simp only [pathOp, pathUnop_comp, ih]; rfl
+
 private theorem pathOp_pathUnop {v₁ v₂ : Qᵒᵖ} (p : Quiver.Path v₁ v₂) :
     pathOp (pathUnop p) = p := by
   induction p with | nil => rfl | cons q e ih => simp only [pathUnop, pathOp_comp, ih]; rfl
+
 private theorem dualRep_map_path_apply (M : QuiverRep.{u, v, w, u} k Q) {v₁ v₂ : Qᵒᵖ}
     (p : Quiver.Path v₁ v₂) (φ : Module.Dual k (M.obj (unop v₁))) (x : M.obj (unop v₂)) :
     LinearMap.toAddHom (((dualRep M).map p).hom φ) x = φ ((M.map (pathUnop p)).hom x) := by
@@ -468,6 +542,7 @@ private theorem dualRep_map_path_apply (M : QuiverRep.{u, v, w, u} k Q) {v₁ v�
     exact (ih ((M.map e.unop.toPath).hom x)).trans (congrArg φ (congrArg
       (fun g : M.obj (unop v₄) ⟶ M.obj (unop v₁) ↦ g.hom x)
         (M.map_comp e.unop.toPath (pathUnop q))).symm)
+
 /-- Contragredient dual of `simpleRep k Q i` is isomorphic to `simpleRep k Qᵒᵖ (op i)`. -/
 noncomputable def dualSimpleRepIso (i : Q) :
     dualRep (simpleRep k Q i) ≅ simpleRep k Qᵒᵖ (op i) := by
@@ -528,6 +603,7 @@ private noncomputable def dualIndecProjVertexEquiv (i : Q) (v : Qᵒᵖ) :
     change ((indecProjRepBasis k i (unop v)).constr k (fun q ↦ α (pathOp q)))
       (indecProjRepBasis k i (unop v) (pathUnop r)) = α r
     rw [Module.Basis.constr_basis, pathOp_pathUnop]
+
 /-- Contragredient dual of `indecProjRep k Q i` is isomorphic to `indecInjRep k Qᵒᵖ (op i)`. -/
 noncomputable def dualIndecProjRepIso (i : Q) :
     dualRep (indecProjRep k Q i) ≅ indecInjRep k Qᵒᵖ (op i) := by
@@ -545,6 +621,7 @@ noncomputable def dualIndecProjRepIso (i : Q) :
             (fun q ↦ φ (indecProjRepBasis k i (unop v₁) (pathUnop q))) r).symm }
   have : IsIso f := isIso_of_bijective f fun v ↦ (dualIndecProjVertexEquiv (k := k) i v).bijective
   exact asIso f
+
 /-- When `indecProjRep k Q i` is pointwise finite-dimensional, reflexivity gives
 `indecProjRep k Q i ≅ pullOpOp (dualRep (indecInjRep k Qᵒᵖ (op i)))`. -/
 noncomputable def indecProjRepIsoDualIndecInjRep (i : Q)
@@ -570,12 +647,15 @@ variable {k : Type u} [Field k] {Q : Type v} [Quiver.{w} Q] {M : QuiverRep.{u, v
     exact (Submodule.mem_dualAnnihilator ψ').mpr fun x hx ↦
       (QuiverRep.dualRep_map_path_apply M p φ' x).trans
         (((Submodule.mem_dualAnnihilator φ').mp hφ) _ (N.map_mem _ hx))
+
 /-- Definitional unfolding of `N.dualAnnihilator.toSubmodule`. -/
 theorem dualAnnihilator_def (N : QuiverSubrep M) :
     N.dualAnnihilator.toSubmodule = fun v : Qᵒᵖ ↦ (N.toSubmodule (unop v)).dualAnnihilator := (rfl)
+
 /-- Vertex submodule of `N.dualAnnihilator` at `v : Qᵒᵖ`. -/
 @[simp, grind =] theorem toSubmodule_dualAnnihilator (N : QuiverSubrep M) (v : Qᵒᵖ) :
     N.dualAnnihilator.toSubmodule v = (N.toSubmodule (unop v)).dualAnnihilator := (rfl)
+
 /-- Dual coannihilator subrepresentation in `M` associated to `L ≤ dualRep M`. -/
 def dualCoannihilator (L : QuiverSubrep (QuiverRep.dualRep M)) : QuiverSubrep M where
   toSubmodule a :=
@@ -588,20 +668,24 @@ def dualCoannihilator (L : QuiverSubrep (QuiverRep.dualRep M)) : QuiverSubrep M 
     rw [QuiverRep.pathUnop_pathOp] at hpath
     exact hpath.symm.trans
       (((Submodule.mem_dualCoannihilator x).mp hx) _ (L.map_mem (QuiverRep.pathOp p) hφ : _ ∈ La))
+
 /-- Definitional unfolding of `(dualCoannihilator L).toSubmodule`. -/
 theorem dualCoannihilator_def (L : QuiverSubrep (QuiverRep.dualRep M)) :
     (dualCoannihilator L).toSubmodule = fun a : Q ↦
       (L.toSubmodule (op a) :
         Submodule k (Module.Dual k (M.obj ((Paths.of Q).obj a)))).dualCoannihilator := (rfl)
+
 /-- Vertex submodule of `dualCoannihilator L` at `a : Q`. -/
 @[simp, grind =] theorem toSubmodule_dualCoannihilator (L : QuiverSubrep (QuiverRep.dualRep M))
     (a : Q) : (dualCoannihilator L).toSubmodule a =
       (L.toSubmodule (op a) :
         Submodule k (Module.Dual k (M.obj ((Paths.of Q).obj a)))).dualCoannihilator := (rfl)
+
 /-- Taking the dual coannihilator of `N.dualAnnihilator` recovers `N`. -/
 @[simp, grind =] theorem dualCoannihilator_dualAnnihilator (N : QuiverSubrep M) :
     dualCoannihilator N.dualAnnihilator = N :=
   ext fun a ↦ Subspace.dualAnnihilator_dualCoannihilator_eq (W := N.toSubmodule a)
+
 /-- For finite-dimensional `M`, `dualAnnihilator` is right-inverse to `dualCoannihilator`. -/
 theorem dualAnnihilator_dualCoannihilator_of_isFinDim (hM : IsFinDim k Q M)
     (L : QuiverSubrep (QuiverRep.dualRep M)) : (dualCoannihilator L).dualAnnihilator = L := by
@@ -610,6 +694,7 @@ theorem dualAnnihilator_dualCoannihilator_of_isFinDim (hM : IsFinDim k Q M)
   let W : Subspace k (Module.Dual k V) := L.toSubmodule v
   have : FiniteDimensional k W := inferInstance
   exact SetLike.ext_iff.mp (Subspace.dualCoannihilator_dualAnnihilator_eq (W := W)) x
+
 /-- **Dual Annihilator Lattice Anti-Isomorphism**: `(QuiverSubrep M)ᵒᵈ ≃o QuiverSubrep (dualRep M)`
 when `M` is pointwise finite-dimensional. -/
 def dualAnnihilatorOrderIso (hM : IsFinDim k Q M) :
@@ -620,14 +705,17 @@ def dualAnnihilatorOrderIso (hM : IsFinDim k Q M) :
   right_inv L := dualAnnihilator_dualCoannihilator_of_isFinDim hM L
   map_rel_iff' := ⟨fun h a ↦ Subspace.dualAnnihilator_le_dualAnnihilator_iff.mp (h (op a)),
     fun h v ↦ Submodule.dualAnnihilator_anti (h (unop v))⟩
+
 /-- Forward evaluation of `dualAnnihilatorOrderIso hM` is `dualAnnihilator`. -/
 @[simp, grind =] theorem dualAnnihilatorOrderIso_apply (hM : IsFinDim k Q M)
     (N : (QuiverSubrep M)ᵒᵈ) :
     dualAnnihilatorOrderIso hM N = (OrderDual.ofDual N).dualAnnihilator := (rfl)
+
 /-- Inverse evaluation of `dualAnnihilatorOrderIso hM` is `dualCoannihilator`. -/
 @[simp, grind =] theorem ofDual_dualAnnihilatorOrderIso_symm_apply (hM : IsFinDim k Q M)
     (L : QuiverSubrep (QuiverRep.dualRep M)) :
     OrderDual.ofDual ((dualAnnihilatorOrderIso hM).symm L) = dualCoannihilator L := (rfl)
+
 /-- Canonical isomorphism `D_Q(M / N) ≅ N^⊥` for any subrepresentation `N` of `M`. -/
 noncomputable def dualQuotientRepIso (N : QuiverSubrep M) :
     QuiverRep.dualRep N.quotientRep ≅ N.dualAnnihilator.toQuiverRep := by
@@ -656,11 +744,13 @@ noncomputable def dualQuotientRepIso (N : QuiverSubrep M) :
   have : IsIso f := QuiverRep.isIso_of_bijective f fun v ↦
     (N.toSubmodule (unop v)).dualQuotEquivDualAnnihilator.bijective
   exact asIso f
+
 /-- Vertex component of `(dualQuotientRepIso N).hom` at `v : Qᵒᵖ`. -/
 @[simp] theorem dualQuotientRepIso_hom_app (N : QuiverSubrep M) (v : Qᵒᵖ) :
     (dualQuotientRepIso N).hom.app ((Paths.of Qᵒᵖ).obj v) =
       ModuleCat.ofHom (N.toSubmodule (unop v)).dualQuotEquivDualAnnihilator.toLinearMap :=
   (rfl)
+
 /-- Vertex component of `(dualQuotientRepIso N).inv` at `v : Qᵒᵖ`. -/
 @[simp] theorem dualQuotientRepIso_inv_app (N : QuiverSubrep M) (v : Qᵒᵖ) :
     (dualQuotientRepIso N).inv.app ((Paths.of Qᵒᵖ).obj v) =
@@ -678,6 +768,7 @@ noncomputable def dualQuotientRepIso (N : QuiverSubrep M) :
     (((Category.assoc ((dualQuotientRepIso N).inv.app x)
       ((dualQuotientRepIso N).hom.app x) g).symm.trans
       (congrArg (· ≫ g) ((dualQuotientRepIso N).inv_hom_id_app x))).trans (Category.id_comp g))
+
 /-- Compatibility of `(dualQuotientRepIso N).hom` with `N.dualAnnihilator.ι` and
 `dualMap N.mkQ`. -/
 @[reassoc (attr := simp)] theorem dualQuotientRepIso_hom_comp_ι (N : QuiverSubrep M) :
@@ -691,11 +782,13 @@ noncomputable def dualQuotientRepIso (N : QuiverSubrep M) :
     N.dualAnnihilator.ι_app_apply v ((N.toSubmodule (unop v)).dualQuotEquivDualAnnihilator φ')
   exact (congrArg (fun ξ : Module.Dual k (M.obj (unop v)) ↦ ξ x) hι).trans
     (congrArg φ' (N.mkQ_app_apply (unop v) x).symm)
+
 /-- Compatibility of `(dualQuotientRepIso N).inv` with `dualMap N.mkQ` and
 `N.dualAnnihilator.ι`. -/
 @[reassoc (attr := simp)] theorem dualQuotientRepIso_inv_comp_dualMap_mkQ (N : QuiverSubrep M) :
     (dualQuotientRepIso N).inv ≫ QuiverRep.dualMap N.mkQ = N.dualAnnihilator.ι := by
   rw [← dualQuotientRepIso_hom_comp_ι, Iso.inv_hom_id_assoc]
+
 /-- Canonical isomorphism `D_Q(N) ≅ D_Q(M) / N^⊥` for any subrepresentation `N` of `M`. -/
 noncomputable def dualSubrepIsoQuotient (N : QuiverSubrep M) :
     QuiverRep.dualRep N.toQuiverRep ≅ N.dualAnnihilator.quotientRep := by
@@ -724,11 +817,13 @@ noncomputable def dualSubrepIsoQuotient (N : QuiverSubrep M) :
   have : IsIso f := QuiverRep.isIso_of_bijective f fun v ↦
     (Subspace.quotAnnihilatorEquiv (N.toSubmodule (unop v))).bijective
   exact (asIso f).symm
+
 /-- Vertex component of `(dualSubrepIsoQuotient N).inv` at `v : Qᵒᵖ`. -/
 @[simp] theorem dualSubrepIsoQuotient_inv_app (N : QuiverSubrep M) (v : Qᵒᵖ) :
     (dualSubrepIsoQuotient N).inv.app ((Paths.of Qᵒᵖ).obj v) =
       ModuleCat.ofHom (Subspace.quotAnnihilatorEquiv (N.toSubmodule (unop v))).toLinearMap :=
   (rfl)
+
 /-- Vertex component of `(dualSubrepIsoQuotient N).hom` at `v : Qᵒᵖ`. -/
 @[simp] theorem dualSubrepIsoQuotient_hom_app (N : QuiverSubrep M) (v : Qᵒᵖ) :
     (dualSubrepIsoQuotient N).hom.app ((Paths.of Qᵒᵖ).obj v) =
@@ -747,6 +842,7 @@ noncomputable def dualSubrepIsoQuotient (N : QuiverSubrep M) :
     (((Category.assoc ((dualSubrepIsoQuotient N).hom.app x)
       ((dualSubrepIsoQuotient N).inv.app x) g).symm.trans
       (congrArg (· ≫ g) ((dualSubrepIsoQuotient N).hom_inv_id_app x))).trans (Category.id_comp g))
+
 /-- Compatibility of `(dualSubrepIsoQuotient N).inv` with `N.dualAnnihilator.mkQ` and
 `dualMap N.ι`. -/
 @[reassoc (attr := simp)] theorem mkQ_comp_dualSubrepIsoQuotient_inv (N : QuiverSubrep M) :
@@ -758,6 +854,7 @@ noncomputable def dualSubrepIsoQuotient (N : QuiverSubrep M) :
     N.dualAnnihilator.mkQ_app_apply v φ'
   exact (congrArg (fun z ↦ (Subspace.quotAnnihilatorEquiv (N.toSubmodule (unop v)) z) x)
     hmk).trans (congrArg φ' (N.ι_app_apply (unop v) x).symm)
+
 /-- Compatibility of `(dualSubrepIsoQuotient N).hom` with `dualMap N.ι` and
 `N.dualAnnihilator.mkQ`. -/
 @[reassoc (attr := simp)] theorem dualMap_ι_comp_dualSubrepIsoQuotient_hom (N : QuiverSubrep M) :
@@ -770,8 +867,10 @@ namespace QuiverRep
 section Witnesses
 private def oneLoopPathOfLength : ℕ → Quiver.Path Quiver.OneLoop.vertex Quiver.OneLoop.vertex
   | 0 => .nil | n + 1 => (oneLoopPathOfLength n).cons Quiver.OneLoop.loop
+
 private theorem length_oneLoopPathOfLength (n : ℕ) : (oneLoopPathOfLength n).length = n := by
   induction n with | zero => rfl | succ n ih => simp [oneLoopPathOfLength, ih]
+
 /-- **Negative Reflexivity Witness (`OneLoop`)**: `indecProjRep ℚ Quiver.OneLoop .vertex` is
 infinite-dimensional. -/
 theorem not_isFinDim_indecProjRep_oneLoop_rat :
@@ -785,11 +884,13 @@ theorem not_isFinDim_indecProjRep_oneLoop_rat :
   have : Finite ℕ := Finite.of_injective oneLoopPathOfLength fun m n hmn ↦ by
     simpa [length_oneLoopPathOfLength] using congrArg Quiver.Path.length hmn
   exact not_finite ℕ
+
 /-- **Negative Reflexivity Witness (`OneLoop`)**: `doubleDualHom` on
 `indecProjRep ℚ Quiver.OneLoop .vertex` is a monomorphism that is not an isomorphism. -/
 theorem not_isIso_doubleDualHom_indecProjRep_oneLoop_rat :
     ¬ IsIso (doubleDualHom (indecProjRep.{0, 0, 0} ℚ Quiver.OneLoop .vertex)) := by
   rw [isIso_doubleDualHom_iff]; exact not_isFinDim_indecProjRep_oneLoop_rat
+
 /-- **Positive Reflexivity Witness (`Kronecker A`)**: for finite `A` (`Unit`, `Fin 2`, etc.),
 `indecProjRep ℚ (Quiver.Kronecker A) .src` is pointwise finite-dimensional. -/
 theorem isFinDim_indecProjRep_kronecker_src_rat {A : Type} [Finite A] :
@@ -801,11 +902,13 @@ theorem isFinDim_indecProjRep_kronecker_src_rat {A : Type} [Finite A] :
     have : Finite (Quiver.Path (Quiver.Kronecker.src (A := A)) .tgt) :=
       Quiver.Kronecker.pathEquivArrow.finite_iff.mpr ‹Finite A›
     exact Module.Finite.of_basis (indecProjRepBasis ℚ (Quiver.Kronecker.src (A := A)) .tgt)
+
 /-- **Positive Reflexivity Witness (`Kronecker A`)**: for finite `A` (`Unit`, `Fin 2`, etc.),
 `doubleDualHom` on `indecProjRep ℚ (Quiver.Kronecker A) .src` is an isomorphism. -/
 theorem isIso_doubleDualHom_indecProjRep_kronecker_src_rat {A : Type} [Finite A] :
     IsIso (doubleDualHom (indecProjRep.{0, 0, 0} ℚ (Quiver.Kronecker A) .src)) :=
   (isIso_doubleDualHom_iff _).mpr isFinDim_indecProjRep_kronecker_src_rat
+
 /-- Authentic `[Nontrivial]` witnesses over `ℚ` exhibiting both reflexive (`Kronecker Unit` and
 `Kronecker (Fin 2)`) and non-reflexive (`OneLoop`) nontrivial representations together with a proper
 nonzero dual-annihilator subrepresentation `⊥ < N.dualAnnihilator < ⊤`. -/

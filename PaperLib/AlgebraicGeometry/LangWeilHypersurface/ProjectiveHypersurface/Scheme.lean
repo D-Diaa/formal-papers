@@ -53,10 +53,12 @@ variable {R : Type u} [CommRing R] {n d : ℕ} {G : MvPolynomial (Fin (n + 1)) R
     HomogeneousIdeal (homogeneousSubmodule (Fin (n + 1)) R) where
   toSubmodule := Ideal.span {G}
   is_homogeneous' := Ideal.homogeneous_span _ _ (by rintro _ rfl; exact ⟨d, hG⟩)
+
 /-- Definitional unfolding of `projectiveHypersurface.ideal`. -/
 theorem projectiveHypersurface.ideal_def (hG : G.IsHomogeneous d) :
     projectiveHypersurface.ideal hG =
       ⟨Ideal.span {G}, Ideal.homogeneous_span _ _ (by rintro _ rfl; exact ⟨d, hG⟩)⟩ := by rfl
+
 @[simp, grind =] theorem projectiveHypersurface.toIdeal_ideal (hG : G.IsHomogeneous d) :
     (projectiveHypersurface.ideal hG).toIdeal = Ideal.span {G} := by rfl
 

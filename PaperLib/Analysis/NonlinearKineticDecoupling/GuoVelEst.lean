@@ -9,7 +9,6 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoNonlinEst
 2. Factored triple-integral Cauchy–Schwarz bounds (`triple_symCutoff_elastic_cs`,
    `triple_symCutoff_direct_cs`) and resulting velocity-space weighted $L^2_\nu$ bilinear bounds
    for gain, loss, `guoGammaRawWith`, `guoGammaWith`, `guoGamma`, and `guoGammaPhaseShiftOp`.
-3. Unweighted $L^2_v$ bilinear bounds (`O(R^γ)`) for `thetaR γ R` kernels.
 -/
 
 @[expose] public section

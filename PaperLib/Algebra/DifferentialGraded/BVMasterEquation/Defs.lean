@@ -299,33 +299,43 @@ variable {R ι₀ ι₁}
 
 /-- Even field coordinate `φ^i` (`ZMod 2`-degree `0`) of `BVAlgebra R ι₀ ι₁`. -/
 noncomputable def bvEvenField (i : ι₀) : BVAlgebra R ι₀ ι₁ := evenGen (.inl i)
+
 theorem bvEvenField_def (i : ι₀) : bvEvenField (R := R) (ι₁ := ι₁) i = evenGen (.inl i) := rfl
+
 theorem bvEvenField_mem_zero (i : ι₀) : bvEvenField (R := R) (ι₁ := ι₁) i ∈ bvGrading R ι₀ ι₁ 0 :=
   evenGen_mem_zero (R := R) (ι₀ := ι₀ ⊕ ι₁) (ι₁ := ι₁ ⊕ ι₀) (Sum.inl i)
 
 /-- Odd antifield coordinate `φ_i^*` (`ZMod 2`-degree `1`) dual to an even field `φ^i`. -/
 noncomputable def bvEvenAntifield (i : ι₀) : BVAlgebra R ι₀ ι₁ := oddGen (.inr i)
+
 theorem bvEvenAntifield_def (i : ι₀) :
     bvEvenAntifield (R := R) (ι₁ := ι₁) i = oddGen (.inr i) := rfl
+
 theorem bvEvenAntifield_mem_one (i : ι₀) :
     bvEvenAntifield (R := R) (ι₁ := ι₁) i ∈ bvGrading R ι₀ ι₁ 1 :=
   oddGen_mem_one (R := R) (ι₀ := ι₀ ⊕ ι₁) (ι₁ := ι₁ ⊕ ι₀) (Sum.inr i)
+
 @[simp, grind =] theorem bvEvenAntifield_sq (i : ι₀) :
     bvEvenAntifield (R := R) (ι₁ := ι₁) i ^ 2 = 0 := by
   rw [bvEvenAntifield_def, oddGen_sq]
 
 /-- Odd field coordinate `c^a` (`ZMod 2`-degree `1`) of `BVAlgebra R ι₀ ι₁`. -/
 noncomputable def bvOddField (a : ι₁) : BVAlgebra R ι₀ ι₁ := oddGen (.inl a)
+
 theorem bvOddField_def (a : ι₁) : bvOddField (R := R) (ι₀ := ι₀) a = oddGen (.inl a) := rfl
+
 theorem bvOddField_mem_one (a : ι₁) : bvOddField (R := R) (ι₀ := ι₀) a ∈ bvGrading R ι₀ ι₁ 1 :=
   oddGen_mem_one (R := R) (ι₀ := ι₀ ⊕ ι₁) (ι₁ := ι₁ ⊕ ι₀) (Sum.inl a)
+
 @[simp, grind =] theorem bvOddField_sq (a : ι₁) : bvOddField (R := R) (ι₀ := ι₀) a ^ 2 = 0 := by
   rw [bvOddField_def, oddGen_sq]
 
 /-- Even antifield coordinate `c_a^*` (`ZMod 2`-degree `0`) dual to an odd field `c^a`. -/
 noncomputable def bvOddAntifield (a : ι₁) : BVAlgebra R ι₀ ι₁ := evenGen (.inr a)
+
 theorem bvOddAntifield_def (a : ι₁) :
     bvOddAntifield (R := R) (ι₀ := ι₀) a = evenGen (.inr a) := rfl
+
 theorem bvOddAntifield_mem_zero (a : ι₁) :
     bvOddAntifield (R := R) (ι₀ := ι₀) a ∈ bvGrading R ι₀ ι₁ 0 :=
   evenGen_mem_zero (R := R) (ι₀ := ι₀ ⊕ ι₁) (ι₁ := ι₁ ⊕ ι₀) (Sum.inr a)
@@ -333,24 +343,28 @@ theorem bvOddAntifield_mem_zero (a : ι₁) :
 /-- Darboux derivative `∂ / ∂φ^i` (`ZMod 2`-degree `0`) on `BVAlgebra R ι₀ ι₁`. -/
 noncomputable def bvDerivFieldEven (i : ι₀) : BVAlgebra R ι₀ ι₁ →ₗ[R] BVAlgebra R ι₀ ι₁ :=
   evenPDeriv (.inl i)
+
 theorem bvDerivFieldEven_def (i : ι₀) :
     bvDerivFieldEven (R := R) (ι₁ := ι₁) i = evenPDeriv (.inl i) := rfl
 
 /-- Darboux derivative `∂ / ∂φ_i^*` (`ZMod 2`-degree `1`) on `BVAlgebra R ι₀ ι₁`. -/
 noncomputable def bvDerivAntifieldEven (i : ι₀) : BVAlgebra R ι₀ ι₁ →ₗ[R] BVAlgebra R ι₀ ι₁ :=
   oddPDeriv (.inr i)
+
 theorem bvDerivAntifieldEven_def (i : ι₀) :
     bvDerivAntifieldEven (R := R) (ι₁ := ι₁) i = oddPDeriv (.inr i) := rfl
 
 /-- Darboux derivative `∂ / ∂c^a` (`ZMod 2`-degree `1`) on `BVAlgebra R ι₀ ι₁`. -/
 noncomputable def bvDerivFieldOdd (a : ι₁) : BVAlgebra R ι₀ ι₁ →ₗ[R] BVAlgebra R ι₀ ι₁ :=
   oddPDeriv (.inl a)
+
 theorem bvDerivFieldOdd_def (a : ι₁) :
     bvDerivFieldOdd (R := R) (ι₀ := ι₀) a = oddPDeriv (.inl a) := rfl
 
 /-- Darboux derivative `∂ / ∂c_a^*` (`ZMod 2`-degree `0`) on `BVAlgebra R ι₀ ι₁`. -/
 noncomputable def bvDerivAntifieldOdd (a : ι₁) : BVAlgebra R ι₀ ι₁ →ₗ[R] BVAlgebra R ι₀ ι₁ :=
   evenPDeriv (.inr a)
+
 theorem bvDerivAntifieldOdd_def (a : ι₁) :
     bvDerivAntifieldOdd (R := R) (ι₀ := ι₀) a = evenPDeriv (.inr a) := rfl
 
@@ -373,63 +387,82 @@ theorem isSuperderivation_bvDerivAntifieldOdd (a : ι₁) :
 @[simp, grind =] theorem bvDerivFieldEven_evenField_self (i : ι₀) :
     bvDerivFieldEven (R := R) (ι₁ := ι₁) i (bvEvenField i) = 1 := by
   rw [bvDerivFieldEven_def, bvEvenField_def, evenPDeriv_evenGen_self]
+
 @[simp, grind =] theorem bvDerivFieldEven_evenField_of_ne {i i' : ι₀} (h : i' ≠ i) :
     bvDerivFieldEven (R := R) (ι₁ := ι₁) i (bvEvenField i') = 0 := by
   rw [bvDerivFieldEven_def, bvEvenField_def]
   exact evenPDeriv_evenGen_of_ne (fun h' ↦ h (Sum.inl.inj h'))
+
 @[simp, grind =] theorem bvDerivFieldEven_evenAntifield (i i' : ι₀) :
     bvDerivFieldEven (R := R) (ι₁ := ι₁) i (bvEvenAntifield i') = 0 := by
   rw [bvDerivFieldEven_def, bvEvenAntifield_def, evenPDeriv_oddGen]
+
 @[simp, grind =] theorem bvDerivFieldEven_oddField (i : ι₀) (a : ι₁) :
     bvDerivFieldEven (R := R) (ι₁ := ι₁) i (bvOddField a) = 0 := by
   rw [bvDerivFieldEven_def, bvOddField_def, evenPDeriv_oddGen]
+
 @[simp, grind =] theorem bvDerivFieldEven_oddAntifield (i : ι₀) (a : ι₁) :
     bvDerivFieldEven (R := R) (ι₁ := ι₁) i (bvOddAntifield a) = 0 := by
   rw [bvDerivFieldEven_def, bvOddAntifield_def]; exact evenPDeriv_evenGen_of_ne (by simp)
+
 @[simp, grind =] theorem bvDerivAntifieldEven_evenField (i i' : ι₀) :
     bvDerivAntifieldEven (R := R) (ι₁ := ι₁) i (bvEvenField i') = 0 := by
   rw [bvDerivAntifieldEven_def, bvEvenField_def, oddPDeriv_evenGen]
+
 @[simp, grind =] theorem bvDerivAntifieldEven_evenAntifield_self (i : ι₀) :
     bvDerivAntifieldEven (R := R) (ι₁ := ι₁) i (bvEvenAntifield i) = 1 := by
   rw [bvDerivAntifieldEven_def, bvEvenAntifield_def, oddPDeriv_oddGen_self]
+
 @[simp, grind =] theorem bvDerivAntifieldEven_evenAntifield_of_ne {i i' : ι₀} (h : i' ≠ i) :
     bvDerivAntifieldEven (R := R) (ι₁ := ι₁) i (bvEvenAntifield i') = 0 := by
   rw [bvDerivAntifieldEven_def, bvEvenAntifield_def]
   exact oddPDeriv_oddGen_of_ne (fun h' ↦ h (Sum.inr.inj h'))
+
 @[simp, grind =] theorem bvDerivAntifieldEven_oddField (i : ι₀) (a : ι₁) :
     bvDerivAntifieldEven (R := R) (ι₁ := ι₁) i (bvOddField a) = 0 := by
   rw [bvDerivAntifieldEven_def, bvOddField_def]; exact oddPDeriv_oddGen_of_ne (by simp)
+
 @[simp, grind =] theorem bvDerivAntifieldEven_oddAntifield (i : ι₀) (a : ι₁) :
     bvDerivAntifieldEven (R := R) (ι₁ := ι₁) i (bvOddAntifield a) = 0 := by
   rw [bvDerivAntifieldEven_def, bvOddAntifield_def, oddPDeriv_evenGen]
+
 @[simp, grind =] theorem bvDerivFieldOdd_evenField (a : ι₁) (i : ι₀) :
     bvDerivFieldOdd (R := R) (ι₀ := ι₀) a (bvEvenField i) = 0 := by
   rw [bvDerivFieldOdd_def, bvEvenField_def, oddPDeriv_evenGen]
+
 @[simp, grind =] theorem bvDerivFieldOdd_evenAntifield (a : ι₁) (i : ι₀) :
     bvDerivFieldOdd (R := R) (ι₀ := ι₀) a (bvEvenAntifield i) = 0 := by
   rw [bvDerivFieldOdd_def, bvEvenAntifield_def]; exact oddPDeriv_oddGen_of_ne (by simp)
+
 @[simp, grind =] theorem bvDerivFieldOdd_oddField_self (a : ι₁) :
     bvDerivFieldOdd (R := R) (ι₀ := ι₀) a (bvOddField a) = 1 := by
   rw [bvDerivFieldOdd_def, bvOddField_def, oddPDeriv_oddGen_self]
+
 @[simp, grind =] theorem bvDerivFieldOdd_oddField_of_ne {a a' : ι₁} (h : a' ≠ a) :
     bvDerivFieldOdd (R := R) (ι₀ := ι₀) a (bvOddField a') = 0 := by
   rw [bvDerivFieldOdd_def, bvOddField_def]
   exact oddPDeriv_oddGen_of_ne (fun h' ↦ h (Sum.inl.inj h'))
+
 @[simp, grind =] theorem bvDerivFieldOdd_oddAntifield (a a' : ι₁) :
     bvDerivFieldOdd (R := R) (ι₀ := ι₀) a (bvOddAntifield a') = 0 := by
   rw [bvDerivFieldOdd_def, bvOddAntifield_def, oddPDeriv_evenGen]
+
 @[simp, grind =] theorem bvDerivAntifieldOdd_evenField (a : ι₁) (i : ι₀) :
     bvDerivAntifieldOdd (R := R) (ι₀ := ι₀) a (bvEvenField i) = 0 := by
   rw [bvDerivAntifieldOdd_def, bvEvenField_def]; exact evenPDeriv_evenGen_of_ne (by simp)
+
 @[simp, grind =] theorem bvDerivAntifieldOdd_evenAntifield (a : ι₁) (i : ι₀) :
     bvDerivAntifieldOdd (R := R) (ι₀ := ι₀) a (bvEvenAntifield i) = 0 := by
   rw [bvDerivAntifieldOdd_def, bvEvenAntifield_def, evenPDeriv_oddGen]
+
 @[simp, grind =] theorem bvDerivAntifieldOdd_oddField (a a' : ι₁) :
     bvDerivAntifieldOdd (R := R) (ι₀ := ι₀) a (bvOddField a') = 0 := by
   rw [bvDerivAntifieldOdd_def, bvOddField_def, evenPDeriv_oddGen]
+
 @[simp, grind =] theorem bvDerivAntifieldOdd_oddAntifield_self (a : ι₁) :
     bvDerivAntifieldOdd (R := R) (ι₀ := ι₀) a (bvOddAntifield a) = 1 := by
   rw [bvDerivAntifieldOdd_def, bvOddAntifield_def, evenPDeriv_evenGen_self]
+
 @[simp, grind =] theorem bvDerivAntifieldOdd_oddAntifield_of_ne {a a' : ι₁} (h : a' ≠ a) :
     bvDerivAntifieldOdd (R := R) (ι₀ := ι₀) a (bvOddAntifield a') = 0 := by
   rw [bvDerivAntifieldOdd_def, bvOddAntifield_def]
@@ -441,6 +474,7 @@ def bvCoordParity : ι₀ ⊕ ι₁ → ZMod 2
   | .inr _ => 1
 
 @[simp, grind =] theorem bvCoordParity_inl (i : ι₀) : bvCoordParity (ι₁ := ι₁) (.inl i) = 0 := rfl
+
 @[simp, grind =] theorem bvCoordParity_inr (a : ι₁) : bvCoordParity (ι₀ := ι₀) (.inr a) = 1 := rfl
 
 /-- Unified field coordinate on `BVAlgebra R ι₀ ι₁` indexed by `ι₀ ⊕ ι₁`. -/
@@ -450,6 +484,7 @@ noncomputable def bvCoord : ι₀ ⊕ ι₁ → BVAlgebra R ι₀ ι₁
 
 @[simp, grind =] theorem bvCoord_inl (i : ι₀) :
     bvCoord (R := R) (ι₁ := ι₁) (.inl i) = bvEvenField i := rfl
+
 @[simp, grind =] theorem bvCoord_inr (a : ι₁) :
     bvCoord (R := R) (ι₀ := ι₀) (.inr a) = bvOddField a := rfl
 
@@ -465,6 +500,7 @@ noncomputable def bvAnti : ι₀ ⊕ ι₁ → BVAlgebra R ι₀ ι₁
 
 @[simp, grind =] theorem bvAnti_inl (i : ι₀) :
     bvAnti (R := R) (ι₁ := ι₁) (.inl i) = bvEvenAntifield i := rfl
+
 @[simp, grind =] theorem bvAnti_inr (a : ι₁) :
     bvAnti (R := R) (ι₀ := ι₀) (.inr a) = bvOddAntifield a := rfl
 
@@ -483,6 +519,7 @@ noncomputable def bvDerivCoord : ι₀ ⊕ ι₁ → BVAlgebra R ι₀ ι₁ →
 
 @[simp, grind =] theorem bvDerivCoord_inl (i : ι₀) :
     bvDerivCoord (R := R) (ι₁ := ι₁) (.inl i) = bvDerivFieldEven i := rfl
+
 @[simp, grind =] theorem bvDerivCoord_inr (a : ι₁) :
     bvDerivCoord (R := R) (ι₀ := ι₀) (.inr a) = bvDerivFieldOdd a := rfl
 
@@ -499,6 +536,7 @@ noncomputable def bvDerivAnti : ι₀ ⊕ ι₁ → BVAlgebra R ι₀ ι₁ →�
 
 @[simp, grind =] theorem bvDerivAnti_inl (i : ι₀) :
     bvDerivAnti (R := R) (ι₁ := ι₁) (.inl i) = bvDerivAntifieldEven i := rfl
+
 @[simp, grind =] theorem bvDerivAnti_inr (a : ι₁) :
     bvDerivAnti (R := R) (ι₀ := ι₀) (.inr a) = bvDerivAntifieldOdd a := rfl
 

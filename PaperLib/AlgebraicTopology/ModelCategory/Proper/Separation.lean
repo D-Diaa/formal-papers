@@ -115,11 +115,13 @@ namespace BoolSquareLeftProper
 
 /-- Views a pair in `Bool × Bool` as an object of `BoolSquareLeftProper`. -/
 def of (p : Bool × Bool) : BoolSquareLeftProper := p
+
 /-- Underlying pair in `Bool × Bool` of an object of `BoolSquareLeftProper`. -/
 def toPair (X : BoolSquareLeftProper) : Bool × Bool := X
 
 /-- Applying `toPair` after `of` recovers the original pair in `Bool × Bool`. -/
 @[simp, grind =] lemma toPair_of (p : Bool × Bool) : toPair (of p) = p := rfl
+
 /-- Applying `of` after `toPair` recovers the original object of `BoolSquareLeftProper`. -/
 @[simp, grind =] lemma of_toPair (X : BoolSquareLeftProper) : of (toPair X) = X := rfl
 
@@ -135,65 +137,87 @@ lemma toPair_inj {X Y : BoolSquareLeftProper} : toPair X = toPair Y ↔ X = Y :=
 `SmallCategory`, binary products (`⊓`), and binary coproducts (`⊔`). -/
 instance instDistribLattice : DistribLattice BoolSquareLeftProper :=
   inferInstanceAs (DistribLattice (Bool × Bool))
+
 /-- `BoolSquareLeftProper` inherits `BoundedOrder (Bool × Bool)`, providing `⊥`, `⊤`,
 `HasFiniteLimits`, and `HasFiniteColimits`. -/
 instance instBoundedOrder : BoundedOrder BoolSquareLeftProper :=
   inferInstanceAs (BoundedOrder (Bool × Bool))
+
 /-- `BoolSquareLeftProper` is finite with four elements. -/
 instance instFintype : Fintype BoolSquareLeftProper := inferInstanceAs (Fintype (Bool × Bool))
+
 /-- Decidable equality on `BoolSquareLeftProper`. -/
 instance instDecidableEq : DecidableEq BoolSquareLeftProper :=
   inferInstanceAs (DecidableEq (Bool × Bool))
+
 /-- Decidable order relation on `BoolSquareLeftProper`. -/
 instance instDecidableLE : DecidableLE BoolSquareLeftProper :=
   inferInstanceAs (DecidableLE (Bool × Bool))
+
 /-- `BoolSquareLeftProper` is nontrivial. -/
 instance instNontrivial : Nontrivial BoolSquareLeftProper :=
   inferInstanceAs (Nontrivial (Bool × Bool))
 
 /-- Bottom element `(false, false)` of `BoolSquareLeftProper`. -/
 def bot : BoolSquareLeftProper := of (false, false)
+
 /-- Atom `a = (true, false)` of `BoolSquareLeftProper`. -/
 def elA : BoolSquareLeftProper := of (true, false)
+
 /-- Atom `b = (false, true)` of `BoolSquareLeftProper`. -/
 def elB : BoolSquareLeftProper := of (false, true)
+
 /-- Top element `(true, true)` of `BoolSquareLeftProper`. -/
 def top : BoolSquareLeftProper := of (true, true)
 
 /-- Definitional unfolding of `bot`. -/
 lemma bot_def : bot = of (false, false) := rfl
+
 /-- Definitional unfolding of `elA`. -/
 lemma elA_def : elA = of (true, false) := rfl
+
 /-- Definitional unfolding of `elB`. -/
 lemma elB_def : elB = of (false, true) := rfl
+
 /-- Definitional unfolding of `top`. -/
 lemma top_def : top = of (true, true) := rfl
 
 /-- Underlying pair of `bot`. -/
 @[simp, grind =] lemma toPair_bot : toPair bot = (false, false) := rfl
+
 /-- Underlying pair of `elA`. -/
 @[simp, grind =] lemma toPair_elA : toPair elA = (true, false) := rfl
+
 /-- Underlying pair of `elB`. -/
 @[simp, grind =] lemma toPair_elB : toPair elB = (false, true) := rfl
+
 /-- Underlying pair of `top`. -/
 @[simp, grind =] lemma toPair_top : toPair top = (true, true) := rfl
+
 /-- Underlying pair of `⊥ : BoolSquareLeftProper`. -/
 @[simp, grind =]
 lemma toPair_bot_lattice : toPair (⊥ : BoolSquareLeftProper) = (false, false) := rfl
+
 /-- Underlying pair of `⊤ : BoolSquareLeftProper`. -/
 @[simp, grind =] lemma toPair_top_lattice : toPair (⊤ : BoolSquareLeftProper) = (true, true) := rfl
+
 /-- `toPair` commutes with infima `⊓`. -/
 @[simp, grind =]
 lemma toPair_inf (X Y : BoolSquareLeftProper) : toPair (X ⊓ Y) = toPair X ⊓ toPair Y := rfl
+
 /-- `toPair` commutes with suprema `⊔`. -/
 @[simp, grind =]
 lemma toPair_sup (X Y : BoolSquareLeftProper) : toPair (X ⊔ Y) = toPair X ⊔ toPair Y := rfl
+
 /-- `of` commutes with infima `⊓`. -/
 @[simp, grind =] lemma of_inf (p q : Bool × Bool) : of (p ⊓ q) = of p ⊓ of q := rfl
+
 /-- `of` commutes with suprema `⊔`. -/
 @[simp, grind =] lemma of_sup (p q : Bool × Bool) : of (p ⊔ q) = of p ⊔ of q := rfl
+
 /-- Order comparison on `of p ≤ of q` reduces to `Bool × Bool`. -/
 @[simp, grind =] lemma of_le_of {p q : Bool × Bool} : of p ≤ of q ↔ p ≤ q := Iff.rfl
+
 /-- Order comparison on `toPair X ≤ toPair Y` reduces to `BoolSquareLeftProper`. -/
 @[simp, grind =]
 lemma toPair_le_toPair {X Y : BoolSquareLeftProper} : toPair X ≤ toPair Y ↔ X ≤ Y := Iff.rfl
@@ -201,9 +225,11 @@ lemma toPair_le_toPair {X Y : BoolSquareLeftProper} : toPair X ≤ toPair Y ↔ 
 /-- Every morphism in `BoolSquareLeftProper` is a cofibration. -/
 instance instCategoryWithCofibrations : CategoryWithCofibrations BoolSquareLeftProper where
   cofibrations := ⊤
+
 /-- Every morphism in `BoolSquareLeftProper` except `elB ⟶ top` is a fibration. -/
 instance instCategoryWithFibrations : CategoryWithFibrations BoolSquareLeftProper where
   fibrations X Y _ := ¬ (toPair X = (false, true) ∧ toPair Y = (true, true))
+
 /-- Weak equivalences in `BoolSquareLeftProper` are the isomorphisms together with `elB ⟶ top`. -/
 instance instCategoryWithWeakEquivalences : CategoryWithWeakEquivalences BoolSquareLeftProper where
   weakEquivalences := isomorphisms BoolSquareLeftProper ⊔
@@ -211,10 +237,12 @@ instance instCategoryWithWeakEquivalences : CategoryWithWeakEquivalences BoolSqu
 
 /-- Definitional unfolding of `cofibrations BoolSquareLeftProper`. -/
 lemma cofibrations_def : cofibrations BoolSquareLeftProper = ⊤ := rfl
+
 /-- Definitional unfolding of `fibrations BoolSquareLeftProper`. -/
 lemma fibrations_def :
     fibrations BoolSquareLeftProper =
       fun X Y _ ↦ ¬ (toPair X = (false, true) ∧ toPair Y = (true, true)) := rfl
+
 /-- Definitional unfolding of `weakEquivalences BoolSquareLeftProper`. -/
 lemma weakEquivalences_def :
     weakEquivalences BoolSquareLeftProper =
@@ -375,11 +403,13 @@ namespace BoolSquareRightProper
 
 /-- Views a pair in `Bool × Bool` as an object of `BoolSquareRightProper`. -/
 def of (p : Bool × Bool) : BoolSquareRightProper := p
+
 /-- Underlying pair in `Bool × Bool` of an object of `BoolSquareRightProper`. -/
 def toPair (X : BoolSquareRightProper) : Bool × Bool := X
 
 /-- Applying `toPair` after `of` recovers the original pair in `Bool × Bool`. -/
 @[simp, grind =] lemma toPair_of (p : Bool × Bool) : toPair (of p) = p := rfl
+
 /-- Applying `of` after `toPair` recovers the original object of `BoolSquareRightProper`. -/
 @[simp, grind =] lemma of_toPair (X : BoolSquareRightProper) : of (toPair X) = X := rfl
 
@@ -394,17 +424,22 @@ lemma toPair_inj {X Y : BoolSquareRightProper} : toPair X = toPair Y ↔ X = Y :
 /-- `BoolSquareRightProper` inherits `DistribLattice (Bool × Bool)`. -/
 instance instDistribLattice : DistribLattice BoolSquareRightProper :=
   inferInstanceAs (DistribLattice (Bool × Bool))
+
 /-- `BoolSquareRightProper` inherits `BoundedOrder (Bool × Bool)`. -/
 instance instBoundedOrder : BoundedOrder BoolSquareRightProper :=
   inferInstanceAs (BoundedOrder (Bool × Bool))
+
 /-- `BoolSquareRightProper` is finite with four elements. -/
 instance instFintype : Fintype BoolSquareRightProper := inferInstanceAs (Fintype (Bool × Bool))
+
 /-- Decidable equality on `BoolSquareRightProper`. -/
 instance instDecidableEq : DecidableEq BoolSquareRightProper :=
   inferInstanceAs (DecidableEq (Bool × Bool))
+
 /-- Decidable order relation on `BoolSquareRightProper`. -/
 instance instDecidableLE : DecidableLE BoolSquareRightProper :=
   inferInstanceAs (DecidableLE (Bool × Bool))
+
 /-- `BoolSquareRightProper` is nontrivial. -/
 instance instNontrivial : Nontrivial BoolSquareRightProper :=
   inferInstanceAs (Nontrivial (Bool × Bool))
@@ -413,9 +448,11 @@ instance instNontrivial : Nontrivial BoolSquareRightProper :=
 cofibration. -/
 instance instCategoryWithCofibrations : CategoryWithCofibrations BoolSquareRightProper where
   cofibrations X Y _ := ¬ (toPair X = (false, false) ∧ toPair Y = (true, false))
+
 /-- Every morphism in `BoolSquareRightProper` is a fibration. -/
 instance instCategoryWithFibrations : CategoryWithFibrations BoolSquareRightProper where
   fibrations := ⊤
+
 /-- Weak equivalences in `BoolSquareRightProper` are isomorphisms together with
 `(false, false) ⟶ (true, false)`. -/
 instance instCategoryWithWeakEquivalences : CategoryWithWeakEquivalences BoolSquareRightProper where
@@ -426,8 +463,10 @@ instance instCategoryWithWeakEquivalences : CategoryWithWeakEquivalences BoolSqu
 lemma cofibrations_def :
     cofibrations BoolSquareRightProper =
       fun X Y _ ↦ ¬ (toPair X = (false, false) ∧ toPair Y = (true, false)) := rfl
+
 /-- Definitional unfolding of `fibrations BoolSquareRightProper`. -/
 lemma fibrations_def : fibrations BoolSquareRightProper = ⊤ := rfl
+
 /-- Definitional unfolding of `weakEquivalences BoolSquareRightProper`. -/
 lemma weakEquivalences_def :
     weakEquivalences BoolSquareRightProper =

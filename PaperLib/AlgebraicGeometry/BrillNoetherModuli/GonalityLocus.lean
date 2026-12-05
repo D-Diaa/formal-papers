@@ -47,61 +47,77 @@ namespace AlgebraicGeometry
 /-- The **Hurwitz cover space dimension** $H(g, d) := 2g + 2d - 2 \in \mathbb{Z}$ of simply
 branched degree-$d$ covers of $\mathbb{P}^1$ by curves of genus $g$. -/
 def hurwitzSpaceDim (g d : ℤ) : ℤ := 2 * g + 2 * d - 2
+
 /-- Definitional unfolding of `hurwitzSpaceDim`. -/
 theorem hurwitzSpaceDim_def (g d : ℤ) : hurwitzSpaceDim g d = 2 * g + 2 * d - 2 := rfl
+
 /-- At genus $g = 0$, the Hurwitz cover space dimension simplifies to $2d - 2$. -/
 @[simp, grind =] theorem hurwitzSpaceDim_zero_left (d : ℤ) : hurwitzSpaceDim 0 d = 2 * d - 2 := by
   rw [hurwitzSpaceDim_def]; ring
+
 /-- At degree $d = 1$, the Hurwitz cover space dimension simplifies to $2g$. -/
 @[simp, grind =] theorem hurwitzSpaceDim_one_right (g : ℤ) : hurwitzSpaceDim g 1 = 2 * g := by
   rw [hurwitzSpaceDim_def]; ring
+
 /-- The **expected $d$-gonal moduli stratum dimension** $M^1_{g, d} := 2g + 2d - 5 \in \mathbb{Z}$
 of the image of the Hurwitz cover space modulo $\mathrm{PGL}_2$. -/
 def expectedGonalityStratumDim (g d : ℤ) : ℤ := 2 * g + 2 * d - 5
+
 /-- Definitional unfolding of `expectedGonalityStratumDim`. -/
 theorem expectedGonalityStratumDim_def (g d : ℤ) :
     expectedGonalityStratumDim g d = 2 * g + 2 * d - 5 := rfl
+
 /-- For hyperelliptic covers ($d = 2$), the expected moduli stratum dimension is $2g - 1$. -/
 @[simp, grind =] theorem expectedGonalityStratumDim_two_right (g : ℤ) :
     expectedGonalityStratumDim g 2 = 2 * g - 1 := by rw [expectedGonalityStratumDim_def]; ring
+
 /-- The **expected $d$-gonal moduli codimension**
 $c_{\mathrm{gon}}(g, d) := \max(0, g - 2d + 2) \in \mathbb{Z}$ inside $\mathcal{M}_g$
 ($\dim \mathcal{M}_g = 3g - 3$ for $g \ge 2$). -/
 def expectedGonalityCodim (g d : ℤ) : ℤ := max 0 (g - 2 * d + 2)
+
 /-- Definitional unfolding of `expectedGonalityCodim`. -/
 theorem expectedGonalityCodim_def (g d : ℤ) :
     expectedGonalityCodim g d = max 0 (g - 2 * d + 2) := rfl
+
 /-- The expected $d$-gonal moduli codimension is always nonnegative. -/
 @[simp] theorem expectedGonalityCodim_nonneg (g d : ℤ) : 0 ≤ expectedGonalityCodim g d :=
   le_max_left 0 (g - 2 * d + 2)
+
 /-- For $g \ge 2$, the hyperelliptic locus ($d = 2$) has expected moduli codimension $g - 2$. -/
 @[simp, grind =] theorem expectedGonalityCodim_two_right {g : ℤ} (hg : 2 ≤ g) :
     expectedGonalityCodim g 2 = g - 2 := by
   rw [expectedGonalityCodim_def, max_eq_right (by omega)]; ring
+
 /-- Quotienting the Hurwitz cover space by $\mathrm{PGL}_2$ ($\dim \mathrm{PGL}_2 = 3$) gives
 $M^1_{g, d} = H(g, d) - \dim(\mathrm{PGL}_2)$. -/
 theorem expectedGonalityStratumDim_eq_hurwitzSpaceDim_sub_pglDim (g d : ℤ) :
     expectedGonalityStratumDim g d = hurwitzSpaceDim g d - pglDim 1 := by
   rw [expectedGonalityStratumDim_def, hurwitzSpaceDim_def, pglDim_def]; ring
+
 /-- Decomposition of $M^1_{g, d}$ via the expected map space dimension:
 $M^1_{g, d} = (M(g, 1, d) - \dim(\mathrm{PGL}_2)) + (3g - 3)$. -/
 theorem expectedGonalityStratumDim_eq_expectedMapDim_sub_pglDim_add (g d : ℤ) :
     expectedGonalityStratumDim g d = (expectedMapDim g 1 d - pglDim 1) + (3 * g - 3) := by
   rw [expectedGonalityStratumDim_def, expectedMapDim_def, pglDim_def]; ring
+
 /-- Decomposition of $M^1_{g, d}$ via the Brill–Noether number:
 $M^1_{g, d} = (3g - 3) + \rho(g, 1, d)$. -/
 theorem expectedGonalityStratumDim_eq_add_brillNoetherNumber (g d : ℤ) :
     expectedGonalityStratumDim g d = (3 * g - 3) + brillNoetherNumber g 1 d := by
   rw [expectedGonalityStratumDim_def, brillNoetherNumber_one]; ring
+
 /-- Subtracting $M^1_{g, d}$ from $\dim \mathcal{M}_g = 3g - 3$ recovers $-\rho(g, 1, d)$:
 $(3g - 3) - M^1_{g, d} = -\rho(g, 1, d)$. -/
 theorem three_mul_genus_sub_three_sub_expectedGonalityStratumDim (g d : ℤ) :
     (3 * g - 3) - expectedGonalityStratumDim g d = -brillNoetherNumber g 1 d := by
   rw [expectedGonalityStratumDim_eq_add_brillNoetherNumber]; ring
+
 /-- The expected $d$-gonal codimension equals $\max(0, -\rho(g, 1, d))$. -/
 theorem expectedGonalityCodim_eq_max_neg_brillNoetherNumber (g d : ℤ) :
     expectedGonalityCodim g d = max 0 (-brillNoetherNumber g 1 d) := by
   rw [expectedGonalityCodim_def, brillNoetherNumber_one]; congr 1; ring
+
 /-- In the special pencil regime $2d \le g + 2$ ($\rho(g, 1, d) \le 0$),
 $c_{\mathrm{gon}}(g, d) = g - 2d + 2 = -\rho(g, 1, d) = (3g - 3) - M^1_{g, d}$. -/
 theorem expectedGonalityCodim_of_two_mul_le {g d : ℤ} (h : 2 * d ≤ g + 2) :
@@ -113,6 +129,7 @@ theorem expectedGonalityCodim_of_two_mul_le {g d : ℤ} (h : 2 * d ≤ g + 2) :
   refine ⟨hc, ?_, ?_⟩
   · rw [hc, brillNoetherNumber_one]; ring
   · rw [hc, expectedGonalityStratumDim_def]; ring
+
 /-- In the Brill–Noether-nonnegative regime $g + 2 \le 2d$ ($\rho(g, 1, d) \ge 0$),
 $c_{\mathrm{gon}}(g, d) = 0$. -/
 theorem expectedGonalityCodim_eq_zero_of_le_two_mul {g d : ℤ} (h : g + 2 ≤ 2 * d) :
@@ -139,6 +156,7 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 theorem functionFieldGonality_def (hF : IsFunctionField k F) :
     functionFieldGonality hF = sInf {d : ℕ | ∃ z : Fˣ, Transcendental k (z : F) ∧
       Divisor.degree (Divisor.poles hF z) = (d : ℤ)} := rfl
+
 /-- The set of pole-divisor degrees of transcendental elements in a one-variable function field
 $F / k$ is nonempty. -/
 theorem nonempty_transcendental_degree_poles (hF : IsFunctionField k F) :
@@ -147,6 +165,7 @@ theorem nonempty_transcendental_degree_poles (hF : IsFunctionField k F) :
   obtain ⟨z, hz⟩ := hF.exists_transcendental
   refine ⟨Module.finrank k⟮z⟯ F, Units.mk0 z hz.ne_zero, hz, ?_⟩
   rw [Divisor.degree_poles hF (Units.mk0 z hz.ne_zero) hz, Units.val_mk0]
+
 /-- Attainment of `functionFieldGonality`: there exists a unit $z \in F^\times$ transcendental over
 $k$ with $\deg((z)_\infty) = \gamma_k(F)$ and $[F : k(z)] = \gamma_k(F)$. -/
 theorem exists_transcendental_degree_poles_eq_functionFieldGonality (hF : IsFunctionField k F) :
@@ -158,6 +177,7 @@ theorem exists_transcendental_degree_poles_eq_functionFieldGonality (hF : IsFunc
   have hrank : Module.finrank k⟮(z : F)⟯ F = functionFieldGonality hF := by
     have hp := Divisor.degree_poles hF z hz; omega
   exact ⟨z, hz, hdeg, hrank⟩
+
 /-- Lower-bound property of `functionFieldGonality` for pole divisors: for any unit $z \in F^\times$
 transcendental over $k$, $\gamma_k(F) \le \deg((z)_\infty)$. -/
 theorem functionFieldGonality_le_degree_poles (hF : IsFunctionField k F) {z : Fˣ}
@@ -167,6 +187,7 @@ theorem functionFieldGonality_le_degree_poles (hF : IsFunctionField k F) {z : F�
     Nat.sInf_le ⟨z, hz, Divisor.degree_poles hF z hz⟩
   rw [Divisor.degree_poles hF z hz]
   exact_mod_cast hle
+
 /-- Lower-bound property of `functionFieldGonality` for rational subfields: for any $z \in F$
 transcendental over $k$ (where $F / k(z)$ is finite-dimensional via `hF.finiteDimensional_adjoin`),
 $\gamma_k(F) \le [F : k(z)]$. -/
@@ -176,6 +197,7 @@ theorem functionFieldGonality_le_of_transcendental (hF : IsFunctionField k F) {z
   have h := functionFieldGonality_le_degree_poles hF (z := Units.mk0 z hz.ne_zero) hz
   rw [Divisor.degree_poles hF (Units.mk0 z hz.ne_zero) hz, Units.val_mk0] at h
   exact_mod_cast h
+
 /-- Positivity of function-field gonality: $\gamma_k(F) \ge 1$. -/
 theorem one_le_functionFieldGonality (hF : IsFunctionField k F) :
     1 ≤ functionFieldGonality hF := by
@@ -183,6 +205,7 @@ theorem one_le_functionFieldGonality (hF : IsFunctionField k F) :
   have : FiniteDimensional k⟮(z : F)⟯ F := hF.finiteDimensional_adjoin hz
   have hpos : 0 < Module.finrank k⟮(z : F)⟯ F := Module.finrank_pos
   omega
+
 private theorem functionFieldGonality_le_of_algEquiv {F' : Type*} [Field F'] [Algebra k F']
     (hF : IsFunctionField k F) (hF' : IsFunctionField k F') (e : F ≃ₐ[k] F') :
     functionFieldGonality hF' ≤ functionFieldGonality hF := by
@@ -197,12 +220,14 @@ private theorem functionFieldGonality_le_of_algEquiv {F' : Type*} [Field F'] [Al
   have hfin : Module.finrank k⟮(z : F)⟯ F = Module.finrank k⟮w⟯ F' :=
     Algebra.finrank_eq_of_equiv_equiv eSub.toRingEquiv e.toRingEquiv (by ext x; rfl)
   exact (functionFieldGonality_le_of_transcendental hF' hw).trans (hfin.symm.trans hrank).le
+
 /-- Congruence of `functionFieldGonality` across $k$-algebra equivalences $F \simeq_k F'$. -/
 theorem functionFieldGonality_congr {F' : Type*} [Field F'] [Algebra k F']
     (hF : IsFunctionField k F) (hF' : IsFunctionField k F') (e : F ≃ₐ[k] F') :
     functionFieldGonality hF = functionFieldGonality hF' :=
   le_antisymm (functionFieldGonality_le_of_algEquiv hF' hF e.symm)
     (functionFieldGonality_le_of_algEquiv hF hF' e)
+
 variable (k) in
 /-- The rational function field $k(t)$ has gonality $1$. -/
 @[simp, grind =] theorem functionFieldGonality_ratFunc :
@@ -212,6 +237,7 @@ variable (k) in
       (z := Units.mk0 (RatFunc.X : RatFunc k) RatFunc.X_ne_zero) RatFunc.transcendental_X
     rw [Divisor.poles_X, Divisor.degree_ofPoint, Place.degree_infty] at h; omega
   · exact one_le_functionFieldGonality (IsFunctionField.ratFunc k)
+
 /-- **Rationality criterion for gonality $1$**: $\gamma_k(F) = 1$ if and only if $F$ is
 $k$-isomorphic to the rational function field $k(t)$. -/
 theorem functionFieldGonality_eq_one_iff (hF : IsFunctionField k F) :
@@ -240,6 +266,7 @@ theorem Divisor.one_le_degree_of_two_le_dim (hF : IsFunctionField k F)
   rcases lt_or_eq_of_le hle with hneg | hzero
   · have h0 := Divisor.dim_eq_zero_of_degree_neg hF hneg; omega
   · rcases Divisor.dim_eq_zero_or_one_of_degree_eq_zero hF hex hzero with h0 | h1 <;> omega
+
 /-- Over an exact constant field $k$, every divisor $D$ with $\ell(D) \ge 2$ satisfies
 $\gamma_k(F) \le \deg(D)$. -/
 theorem functionFieldGonality_le_degree_of_two_le_dim (hF : IsFunctionField k F)
@@ -257,6 +284,7 @@ theorem functionFieldGonality_le_degree_of_two_le_dim (hF : IsFunctionField k F)
         functionFieldGonality_le_degree_poles hF hz
     _ ≤ Divisor.degree D' := Divisor.degree_le_of_le hp
     _ = Divisor.degree D := (Divisor.degree_eq_of_linearlyEquivalent hF hlin).symm
+
 /-- **Divisor characterization of function-field gonality**: over an exact constant field $k$,
 $\gamma_k(F)$ equals the minimum degree $d \in \mathbb{N}$ among all divisors $D \in
 \mathrm{Div}_k(F)$ satisfying $\deg(D) = d$ and $\ell(D) \ge 2$, and the set of such degrees is
@@ -277,6 +305,7 @@ theorem functionFieldGonality_eq_sInf_divisor (hF : IsFunctionField k F)
   rintro d ⟨D, hDdeg, hDdim⟩
   have hle := functionFieldGonality_le_degree_of_two_le_dim hF hex hDdim
   omega
+
 /-- **Base-point-freeness of minimal effective pencils**: over an exact constant field $k$, if
 $D \ge 0$ is an effective divisor of minimal pencil degree $\deg(D) = \gamma_k(F)$ and
 $z \in L(D) \setminus k$ is any nonconstant section, then $z \ne 0$ and $(z)_\infty = D$. -/
@@ -293,6 +322,7 @@ theorem poles_eq_of_mem_riemannRochSpace_of_degree_eq_functionFieldGonality
   have hge := functionFieldGonality_le_degree_poles hF (z := Units.mk0 z hz_tr.ne_zero) hz_tr
   have hle_deg := Divisor.degree_le_of_le hle
   exact Divisor.eq_of_le_of_degree_eq hF hle (by omega)
+
 /-- **Exact section dimension $2$ of minimal pencils in the presence of a rational place**: over an
 exact constant field $k$, if $F$ admits a $k$-rational place ($\deg(P) = 1$), then every divisor
 $D$ of degree $\gamma_k(F)$ with $\ell(D) \ge 2$ satisfies $\ell(D) = 2$ (covering both
@@ -313,6 +343,7 @@ theorem dim_eq_two_of_degree_eq_functionFieldGonality (hF : IsFunctionField k F)
     (finiteDimensional_riemannRochSpace hF _)
   rw [sub_add_cancel, ← Divisor.dim_def, ← Divisor.dim_def, hPdeg] at hstep
   omega
+
 /-- **Stichtenoth's genus-zero characterization of gonality $1$**: $\gamma_k(F) = 1$ if and only if
 $g(F) = 0$ and $F$ possesses a $k$-rational place ($\deg(P) = 1$). -/
 theorem functionFieldGonality_eq_one_iff_genus_eq_zero (hF : IsFunctionField k F) :
@@ -326,6 +357,7 @@ theorem functionFieldGonality_eq_one_iff_genus_eq_zero (hF : IsFunctionField k F
   · rintro ⟨hg, P, hP⟩
     exact nonempty_algEquiv_ratFunc_of_genus_eq_zero_of_divisor_degree_eq_one hF hg
       ⟨WeilDivisor.ofPoint P, by rw [Divisor.degree_ofPoint, hP]; rfl⟩
+
 /-- **Pointless genus-zero function fields have gonality $2$**: if $g(F) = 0$ over an exact
 constant field $k$ and $F$ has no $k$-rational place, then $\gamma_k(F) = 2$ (witnessed by an
 anticanonical effective divisor $B$ of degree $2$ with $\ell(B) \ge 3$). -/
@@ -341,6 +373,7 @@ theorem functionFieldGonality_eq_two_of_genus_eq_zero_of_forall_degree_ne_one
   have hle2 : (functionFieldGonality hF : ℤ) ≤ 2 :=
     hBdeg ▸ functionFieldGonality_le_degree_of_two_le_dim hF hex (by omega)
   omega
+
 /-- **Positive-genus lower bound**: whenever $g(F) \ge 1$, $\gamma_k(F) \ge 2$. -/
 theorem two_le_functionFieldGonality_of_one_le_genus (hF : IsFunctionField k F)
     (hg : 1 ≤ genus k F) :
@@ -350,6 +383,7 @@ theorem two_le_functionFieldGonality_of_one_le_genus (hF : IsFunctionField k F)
     obtain ⟨hg0, -⟩ := (functionFieldGonality_eq_one_iff_genus_eq_zero hF).mp h1
     omega
   omega
+
 /-- At any $k$-rational place $P$ ($\deg(P) = 1$), Riemann's inequality gives
 $\ell((g + 1)P) \ge 2$. -/
 theorem two_le_dim_genus_add_one_smul_ofPoint (hF : IsFunctionField k F) {P : Place k F}
@@ -359,6 +393,7 @@ theorem two_le_dim_genus_add_one_smul_ofPoint (hF : IsFunctionField k F) {P : Pl
     (((genus k F + 1 : ℕ) : ℤ) • WeilDivisor.ofPoint P)
   rw [Divisor.degree_zsmul, Divisor.degree_ofPoint, hP, Nat.cast_one, mul_one] at hR
   omega
+
 /-- **Rational-place gonality upper bound**: if $F / k$ has exact constants and admits a
 $k$-rational place $P$ ($\deg(P) = 1$), then $\gamma_k(F) \le g(F) + 1$. -/
 theorem functionFieldGonality_le_genus_add_one_of_degree_eq_one (hF : IsFunctionField k F)
@@ -368,6 +403,7 @@ theorem functionFieldGonality_le_genus_add_one_of_degree_eq_one (hF : IsFunction
     (two_le_dim_genus_add_one_smul_ofPoint hF hP)
   rw [Divisor.degree_zsmul, Divisor.degree_ofPoint, hP, Nat.cast_one, mul_one] at hle
   exact_mod_cast hle
+
 /-- Every genus-$1$ function field over an exact constant field with a $k$-rational place has
 gonality $2$. -/
 theorem functionFieldGonality_eq_two_of_genus_eq_one_of_degree_eq_one (hF : IsFunctionField k F)
@@ -376,6 +412,7 @@ theorem functionFieldGonality_eq_two_of_genus_eq_one_of_degree_eq_one (hF : IsFu
   have hlow := two_le_functionFieldGonality_of_one_le_genus hF (by omega)
   have hupp := functionFieldGonality_le_genus_add_one_of_degree_eq_one hF hex hP
   omega
+
 /-- **Unconditional hyperellipticity in genus $2$**: over every exact constant field $k$ (with no
 rational-place or perfect-field assumption), every function field of genus $2$ has
 $\gamma_k(F) = 2$. -/
@@ -386,6 +423,7 @@ theorem functionFieldGonality_eq_two_of_genus_eq_two (hF : IsFunctionField k F)
   obtain ⟨z, hz, hrank⟩ := exists_transcendental_finrank_adjoin_eq_two_of_genus_eq_two hF hex hg
   have hupp := (functionFieldGonality_le_of_transcendental hF hz).trans hrank.le
   omega
+
 /-- **Unconditional canonical gonality upper bound**: over any exact constant field $k$, whenever
 $g(F) \ge 2$ (in particular $g(F) \ge 3$), $\gamma_k(F) \le 2 g(F) - 2$. -/
 theorem functionFieldGonality_le_two_mul_genus_sub_two (hF : IsFunctionField k F)
@@ -404,9 +442,11 @@ section PointlessConicWitness
 $x^2 + y^2 + 1 = 0$. -/
 noncomputable def pointlessConicPoly (k : Type u) [Field k] : (RatFunc k)[X] :=
   X ^ 2 - C (-(RatFunc.X ^ 2 + 1))
+
 /-- Definitional unfolding of `pointlessConicPoly`. -/
 theorem pointlessConicPoly_def (k : Type u) [Field k] :
     pointlessConicPoly k = X ^ 2 - C (-(RatFunc.X ^ 2 + 1)) := rfl
+
 /-- Over any field $k$ in which $a^2 + b^2 + 1 = 0$ has no solution, `pointlessConicPoly k` is
 irreducible over $k(X)$. -/
 theorem irreducible_pointlessConicPoly {k : Type u} [Field k]
@@ -416,9 +456,11 @@ theorem irreducible_pointlessConicPoly {k : Type u} [Field k]
   have hrel : (RatFunc.X : RatFunc k) ^ 2 + b ^ 2 + 1 = 0 := by linear_combination hb
   exact Place.degree_ne_one_of_sq_add_sq_add_one_eq_zero hk hrel (Place.infty k)
     (Place.degree_infty k)
+
 /-- The function field $k(x)[y] / (y^2 + x^2 + 1)$ of the conic $x^2 + y^2 + 1 = 0$ over $k$. -/
 noncomputable abbrev PointlessConic (k : Type u) [Field k] : Type u :=
   AdjoinRoot (pointlessConicPoly k)
+
 private theorem pointlessConic_rel {k : Type u} [Field k] :
     (algebraMap (RatFunc k) (PointlessConic k) RatFunc.X) ^ 2 +
       (AdjoinRoot.root (pointlessConicPoly k)) ^ 2 + 1 = 0 := by
@@ -429,6 +471,7 @@ private theorem pointlessConic_rel {k : Type u} [Field k] :
     simpa only [AdjoinRoot.algebraMap_eq] using hroot
   rw [map_neg, map_add, map_pow, map_one] at hroot'
   linear_combination hroot'
+
 /-- When `pointlessConicPoly k` is irreducible, `PointlessConic k` is a one-variable algebraic
 function field over $k$. -/
 theorem isFunctionField_pointlessConic {k : Type u} [Field k]
@@ -436,6 +479,7 @@ theorem isFunctionField_pointlessConic {k : Type u} [Field k]
     IsFunctionField k (PointlessConic k) :=
   isFunctionField_of_sq_add_sq_add_one_eq_zero
     (IntermediateField.adjoin_root_eq_top (pointlessConicPoly k)) pointlessConic_rel
+
 /-- Over any field $k$ in which $a^2 + b^2 + 1 \ne 0$ for all $a, b \in k$, `PointlessConic k` has
 exact constant field $k$, genus $0$, no $k$-rational place, gonality $2$, and an effective divisor
 $B$ of degree $2$ with $\ell(B) \ge 3$. -/
@@ -460,9 +504,11 @@ theorem functionFieldGonality_pointlessConic {k : Type u} [Field k]
     ⟨algebraMap (RatFunc k) (PointlessConic k) RatFunc.X,
       AdjoinRoot.root (pointlessConicPoly k), pointlessConic_rel⟩,
     exists_degree_eq_two_and_three_le_dim_of_genus_eq_zero isFunctionField_pointlessConic hex hg⟩
+
 /-- Over $\mathbb{Q}$, $Y^2 + X^2 + 1$ is irreducible over $\mathbb{Q}(X)$. -/
 instance fact_irreducible_pointlessConicPoly_rat : Fact (Irreducible (pointlessConicPoly ℚ)) :=
   ⟨irreducible_pointlessConicPoly fun _ _ ↦ by positivity⟩
+
 /-- **Concrete pointless conic gonality and non-strict minimal pencil witness over $\mathbb{Q}$**:
 the conic $x^2 + y^2 + 1 = 0$ over $\mathbb{Q}$ (`PointlessConic ℚ`) yields a one-variable function
 field $F / \mathbb{Q}$ with exact constants $\mathbb{Q}$, genus $0$, no $\mathbb{Q}$-rational
@@ -508,6 +554,7 @@ theorem genus_le_finrank_mul_genus_add_of_genus_eq_zero (hF : IsFunctionField k 
       (Module.finrank F₁ F - 1) * (Module.finrank F₂ F - 1) := by
   have h := genus_le_finrank_mul_genus_add_finrank_mul_genus_add hF hex hx htop
   rwa [hg₁, mul_zero, zero_add] at h
+
 /-- **Castelnuovo–Severi inequality over a perfect constant field** when $g(F_1) = 0$ and
 $F = F_1 F_2$: $g(F) \le [F : F_2] g(F_2) + ([F : F_1] - 1)([F : F_2] - 1)$. -/
 theorem genus_le_finrank_mul_genus_add_of_genus_eq_zero_of_perfectField [PerfectField k]
@@ -534,6 +581,7 @@ private theorem adjoin_range_eq_top_of_sup_eq_top {E₁ E₂ : IntermediateField
   rw [eq_top_iff]; intro x _
   have hx : x ∈ L.restrictScalars k := by rw [hL]; trivial
   rwa [IntermediateField.mem_restrictScalars] at hx
+
 private theorem eq_of_prime_finrank_of_sup_ne_top {p : ℕ} (hp : p.Prime)
     {E₁ E₂ : IntermediateField k F} (hd₁ : Module.finrank E₁ F = p)
     (hd₂ : Module.finrank E₂ F = p) (hne : E₁ ⊔ E₂ ≠ ⊤) : E₁ = E₂ := by
@@ -545,6 +593,7 @@ private theorem eq_of_prime_finrank_of_sup_ne_top {p : ℕ} (hp : p.Prime)
   · exact absurd (IntermediateField.finrank_eq_one_iff_eq_top.mp h1) hne
   · exact (IntermediateField.eq_of_le_of_finrank_eq' le_sup_left (hd₁.trans hp'.symm)).trans
       (IntermediateField.eq_of_le_of_finrank_eq' le_sup_right (hd₂.trans hp'.symm)).symm
+
 /-- **Castelnuovo–Severi bound for a rational subfield $k(z)$**: if $F / k$ has exact constants
 and a separating element $x$, $z \in F$ is transcendental over $k$, and $F = k(z) F_2$ with
 $[F : F_2] < \infty$, then $g(F) \le [F : F_2] g(F_2) + ([F : k(z)] - 1)([F : F_2] - 1)$. -/
@@ -558,6 +607,7 @@ theorem genus_le_finrank_adjoin_mul_genus_add {F₂ : Type*} [Field F₂] [Algeb
   have : FiniteDimensional k⟮z⟯ F := hF.finiteDimensional_adjoin hz
   exact genus_le_finrank_mul_genus_add_of_genus_eq_zero hF hex hx
     genus_adjoin_simple_eq_zero htop
+
 /-- **Product-map genus bound for two rational subfields**: if $F / k$ has exact constants and
 $z_1, z_2 \in F$ are transcendental over $k$ with $F = k(z_1)(z_2)$, then
 $g(F) \le ([F : k(z_1)] - 1)([F : k(z_2)] - 1)$ (unconditionally without a separating element, via
@@ -579,6 +629,7 @@ theorem genus_le_finrank_adjoin_sub_one_mul_of_adjoin_eq_top (hF : IsFunctionFie
     rw [← IntermediateField.adjoin_simple_adjoin_simple, htop',
       IntermediateField.restrictScalars_top]
   exact genus_le_finrank_sub_one_mul_finrank_sub_one hF hex hz₁ hz₂ h12
+
 /-- **Non-generation by two low-degree genus-zero subfields**: if $F / k$ has exact constants and
 a separating element $x$, and $(d - 1)^2 < g(F)$, then any two intermediate fields
 $E_1, E_2 : \mathrm{IntermediateField}\; k\; F$ of genus $0$ over which $F$ is finite of degrees
@@ -596,6 +647,7 @@ theorem sup_ne_top_of_sq_lt_genus (hF : IsFunctionField k F) (hex : IsIntegrally
   have hmul : (Module.finrank E₁ F - 1) * (Module.finrank E₂ F - 1) ≤ (d - 1) ^ 2 := by
     rw [sq]; exact Nat.mul_le_mul (Nat.sub_le_sub_right hd₁ 1) (Nat.sub_le_sub_right hd₂ 1)
   omega
+
 /-- **Non-generation by two low-degree genus-zero subfields over a perfect field**: if
 $(d - 1)^2 < g(F)$ over a perfect exact constant field $k$, then any two genus-$0$ intermediate
 fields $E_1, E_2$ with $[F : E_1] \le d$ and $[F : E_2] \le d$ satisfy $E_1 \sqcup E_2 \ne \top$.
@@ -608,6 +660,7 @@ theorem sup_ne_top_of_sq_lt_genus_of_perfectField [PerfectField k] (hF : IsFunct
     E₁ ⊔ E₂ ≠ ⊤ := by
   obtain ⟨x, hx, _⟩ := hF.exists_transcendental_and_isSeparable_adjoin_of_perfectField
   exact sup_ne_top_of_sq_lt_genus hF hex hx hg hg₁ hg₂ hd₁ hd₂
+
 /-- **Castelnuovo–Severi uniqueness of prime-degree genus-$0$ subfields**: over a perfect exact
 constant field $k$, if $p$ is prime and $(p - 1)^2 < g(F)$, then $F$ admits at most one
 intermediate field $E : \mathrm{IntermediateField}\; k\; F$ of genus $0$ with $[F : E] = p$. -/
@@ -620,6 +673,7 @@ theorem eq_of_genus_eq_zero_of_finrank_eq_prime [PerfectField k] (hF : IsFunctio
   have : FiniteDimensional E₂ F := Module.finite_of_finrank_pos (hd₂ ▸ hp.pos)
   exact eq_of_prime_finrank_of_sup_ne_top hp hd₁ hd₂
     (sup_ne_top_of_sq_lt_genus_of_perfectField hF hex hg hg₁ hg₂ hd₁.le hd₂.le)
+
 /-- **Uniqueness of prime-degree rational subfields $k(z)$** (with no perfect-field hypothesis, via
 Riemann's inequality on $k(z_1, z_2)$): over any exact constant field $k$, if $p$ is prime and
 $(p - 1)^2 < g(F)$, then any two transcendental elements $z_1, z_2 \in F$ with
@@ -651,11 +705,13 @@ private theorem ratFunc_adjoin_X_eq_top :
     (Units.mk0 (RatFunc.X : RatFunc k) RatFunc.X_ne_zero) RatFunc.transcendental_X
   rw [Divisor.poles_X, Divisor.degree_ofPoint, Place.degree_infty, Units.val_mk0] at hdeg
   exact IntermediateField.finrank_eq_one_iff_eq_top.mp (by exact_mod_cast hdeg.symm)
+
 variable (k) in
 private noncomputable def projectiveLineCurveFunctionFieldEquiv :
     (PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k).toScheme.functionField ≃ₐ[k]
       RatFunc k :=
   projectiveLine.functionFieldEquiv k
+
 /-- Every transcendental element $z \in k(X)$ induces a dominant $k$-morphism
 $f : X \longrightarrow \mathbb{P}^1_k$ of degree $\deg(f) = [k(X) : k(z)]$. -/
 theorem exists_hom_projectiveLineCurve_of_transcendental (X : RegularProperCurveCat k)
@@ -678,6 +734,7 @@ theorem exists_hom_projectiveLineCurve_of_transcendental (X : RegularProperCurve
         (eP (eP.symm ((RatFunc.algEquivOfTranscendental z hz).symm ⟨y, hy⟩))))) = y
       rw [eP.apply_symm_apply, (RatFunc.algEquivOfTranscendental z hz).apply_symm_apply]; rfl
   rw [hrange]
+
 /-- Every dominant $k$-morphism $f : X \longrightarrow \mathbb{P}^1_k$ pulls back the coordinate of
 $\mathbb{P}^1_k$ to a transcendental element $z \in k(X)$ with $\deg(f) = [k(X) : k(z)]$. -/
 theorem exists_transcendental_of_hom_projectiveLineCurve {X : RegularProperCurveCat k}
@@ -706,6 +763,7 @@ theorem exists_transcendental_of_hom_projectiveLineCurve {X : RegularProperCurve
       exact ⟨eP w, hw, by change φ (eP.symm (eP w)) = φ w; rw [eP.symm_apply_apply]⟩
     · exact IntermediateField.adjoin_simple_le_iff.mpr ⟨x₀, rfl⟩
   rw [hrange]
+
 /-- Every regular proper curve $X$ over $k$ admits a dominant $k$-morphism to $\mathbb{P}^1_k$. -/
 instance nonempty_hom_projectiveLineCurve (X : RegularProperCurveCat k) :
     Nonempty (X ⟶ PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k) := by
@@ -713,17 +771,20 @@ instance nonempty_hom_projectiveLineCurve (X : RegularProperCurveCat k) :
     (PaperLib.AlgebraicGeometry.Curves.isFunctionField X).exists_transcendental
   obtain ⟨f, _⟩ := X.exists_hom_projectiveLineCurve_of_transcendental hz
   exact ⟨f⟩
+
 /-- The **curve gonality** $\gamma_k(X) \in \mathbb{N}$ of a regular proper curve $X$ over $k$: the
 minimum function-field degree $\deg(f) \ge 1$ among all dominant $k$-morphisms
 $f : X \longrightarrow \mathbb{P}^1_k$, defined via `sInf` on the nonempty range of `Hom.degree`. -/
 noncomputable def gonality (X : RegularProperCurveCat k) : ℕ :=
   sInf (Set.range fun f : (X ⟶ PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k) ↦
     PaperLib.AlgebraicGeometry.Curves.Hom.degree f)
+
 /-- Definitional unfolding of `gonality`. -/
 theorem gonality_def (X : RegularProperCurveCat k) :
     X.gonality =
       sInf (Set.range fun f : (X ⟶ PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k) ↦
         PaperLib.AlgebraicGeometry.Curves.Hom.degree f) := rfl
+
 /-- Attainment of `gonality`: there exists a dominant $k$-morphism
 $f : X \longrightarrow \mathbb{P}^1_k$ with $\deg(f) = \gamma_k(X)$. -/
 theorem exists_hom_projectiveLineCurve_degree_eq_gonality (X : RegularProperCurveCat k) :
@@ -732,16 +793,19 @@ theorem exists_hom_projectiveLineCurve_degree_eq_gonality (X : RegularProperCurv
   Nat.sInf_mem (Set.range_nonempty fun f :
     (X ⟶ PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k) ↦
     PaperLib.AlgebraicGeometry.Curves.Hom.degree f)
+
 /-- Lower-bound property of `gonality`: for every dominant $k$-morphism
 $f : X \longrightarrow \mathbb{P}^1_k$, $\gamma_k(X) \le \deg(f)$. -/
 theorem gonality_le_degree {X : RegularProperCurveCat k}
     (f : X ⟶ PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k) :
     X.gonality ≤ PaperLib.AlgebraicGeometry.Curves.Hom.degree f :=
   Nat.sInf_le ⟨f, rfl⟩
+
 /-- Positivity of curve gonality: $\gamma_k(X) \ge 1$. -/
 theorem one_le_gonality (X : RegularProperCurveCat k) : 1 ≤ X.gonality := by
   obtain ⟨f, hf⟩ := X.exists_hom_projectiveLineCurve_degree_eq_gonality
   exact hf ▸ PaperLib.AlgebraicGeometry.Curves.Hom.degree_pos f
+
 /-- **Curve–field gonality agreement**: for every regular proper curve $X$ over $k$,
 $\gamma_k(X) = \gamma_k(k(X))$. -/
 theorem gonality_eq_functionFieldGonality (X : RegularProperCurveCat k) :
@@ -758,6 +822,7 @@ theorem gonality_eq_functionFieldGonality (X : RegularProperCurveCat k) :
     exact (TauCeti.functionFieldGonality_le_of_transcendental
       (PaperLib.AlgebraicGeometry.Curves.isFunctionField X) hz).trans
       (hdeg.symm.trans hf).le
+
 /-- Congruence of curve gonality across isomorphisms in `RegularProperCurveCat k`. -/
 theorem gonality_congr {X Y : RegularProperCurveCat k} (e : X ≅ Y) :
     X.gonality = Y.gonality := by
@@ -771,6 +836,7 @@ theorem gonality_congr {X Y : RegularProperCurveCat k} (e : X ≅ Y) :
           PaperLib.AlgebraicGeometry.Curves.Hom.degree_comp i.hom f
       _ = B.gonality := by rw [PaperLib.AlgebraicGeometry.Curves.Hom.degree_iso i, one_mul, hf]
   exact le_antisymm (aux e) (aux e.symm)
+
 variable (k) in
 /-- Over any field $k$, the projective line $\mathbb{P}^1_k$ has gonality $1$. -/
 @[simp, grind =] theorem gonality_projectiveLineCurve :
@@ -780,6 +846,7 @@ variable (k) in
       (PaperLib.AlgebraicGeometry.Curves.Hom.degree_id
         (PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k)))
     (one_le_gonality (PaperLib.AlgebraicGeometry.Curves.projectiveLineCurve k))
+
 /-- **Curve gonality-$1$ criterion**: $\gamma_k(X) = 1$ if and only if $X$ is isomorphic to
 $\mathbb{P}^1_k$ in `RegularProperCurveCat k`. -/
 theorem gonality_eq_one_iff_nonempty_iso_projectiveLineCurve (X : RegularProperCurveCat k) :
@@ -848,6 +915,7 @@ theorem gonality_eq_sInf_inBrillNoetherLocus (X : RegularProperCurveCat k)
         exact hDdim
   rw [X.gonality_eq_functionFieldGonality, hset]
   exact hdiv
+
 /-- **Strict Brill–Noether membership of minimal pencils on curves with a rational place**: if $X$
 is a regular proper curve over $k$ with exact constant field and a $k$-rational place, then every
 invertible sheaf $L \in W^1_{\gamma_k(X)}(X)$ lies in the strict locus
@@ -940,6 +1008,7 @@ theorem functionFieldGonality_hyperellipticSeptic {k : Type u} [Field k]
     (isFunctionField_hyperellipticSeptic k)
     (twoChartModel.functionFieldEquiv (transcendental_hyperellipticSepticCoordX k))
   rw [← hcongr, ← Crv.gonality_eq_functionFieldGonality, hCgon]
+
 /-- Over $\mathbb{Q}$, the genus-$3$ hyperelliptic function field $y^2 = x^7 - 1$ has gonality $2$.
 -/
 theorem functionFieldGonality_hyperellipticSeptic_rat :

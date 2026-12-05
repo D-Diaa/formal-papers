@@ -46,10 +46,13 @@ private abbrev Amb (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 private local instance instNormedGradInit (d : ℕ) :
     NormedAddCommGroup (Amb d →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradInit (d : ℕ) :
     NormedSpace ℝ (Amb d →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedHessInit (d : ℕ) :
     NormedAddCommGroup (Amb d →L[ℝ] Amb d →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceHessInit (d : ℕ) :
     NormedSpace ℝ (Amb d →L[ℝ] Amb d →L[ℝ] ℝ) := inferInstance
 

@@ -123,10 +123,13 @@ noncomputable def evalBool (v : α → Bool) (prev : Fin k → Bool) : ModPGate 
 
 @[simp, grind =] lemma evalBool_compl (v : α → Bool) (prev : Fin k → Bool) (w : Wire α k) :
     (compl (p := p) w).evalBool v prev = !(w.evalVal v prev) := by unfold evalBool; rfl
+
 @[simp, grind =] lemma evalBool_inf (v : α → Bool) (prev : Fin k → Bool) (s : Finset (Wire α k)) :
     (inf (p := p) s).evalBool v prev = s.inf (·.evalVal v prev) := by unfold evalBool; rfl
+
 @[simp, grind =] lemma evalBool_sup (v : α → Bool) (prev : Fin k → Bool) (s : Finset (Wire α k)) :
     (sup (p := p) s).evalBool v prev = s.sup (·.evalVal v prev) := by unfold evalBool; rfl
+
 @[simp, grind =] lemma evalBool_modP (v : α → Bool) (prev : Fin k → Bool) (s : Finset (Wire α k)) :
     (modP (p := p) s).evalBool v prev =
       decide ((s.filter (fun w ↦ w.evalVal v prev = true)).card % p ≠ 0) := by
@@ -139,10 +142,13 @@ def depthVal (prev : Fin k → ℕ) : ModPGate p α k → ℕ
 
 @[simp, grind =] lemma depthVal_compl (prev : Fin k → ℕ) (w : Wire α k) :
     (compl (p := p) w).depthVal prev = w.depthVal prev + 1 := by unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_inf (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (inf (p := p) s).depthVal prev = s.sup (·.depthVal prev) + 1 := by unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_sup (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (sup (p := p) s).depthVal prev = s.sup (·.depthVal prev) + 1 := by unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_modP (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (modP (p := p) s).depthVal prev = s.sup (·.depthVal prev) + 1 := by unfold depthVal; rfl
 
@@ -153,10 +159,13 @@ def altDepthVal (prev : Fin k → ℕ) : ModPGate p α k → ℕ
 
 @[simp, grind =] lemma altDepthVal_compl (prev : Fin k → ℕ) (w : Wire α k) :
     (compl (p := p) w).altDepthVal prev = w.depthVal prev := by unfold altDepthVal; rfl
+
 @[simp, grind =] lemma altDepthVal_inf (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (inf (p := p) s).altDepthVal prev = s.sup (·.depthVal prev) + 1 := by unfold altDepthVal; rfl
+
 @[simp, grind =] lemma altDepthVal_sup (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (sup (p := p) s).altDepthVal prev = s.sup (·.depthVal prev) + 1 := by unfold altDepthVal; rfl
+
 @[simp, grind =] lemma altDepthVal_modP (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (modP (p := p) s).altDepthVal prev = s.sup (·.depthVal prev) + 1 := by unfold altDepthVal; rfl
 
@@ -196,6 +205,7 @@ instance instNontrivial : Nontrivial (ModPCircuit p α) :=
 noncomputable def gateVal (C : ModPCircuit p α) (v : α → Bool) (k : Fin C.size) : Bool :=
   (C.gates k).evalBool v (fun j : Fin k.val ↦ C.gateVal v ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 lemma gateVal_eq (C : ModPCircuit p α) (v : α → Bool) (k : Fin C.size) :
     C.gateVal v k = (C.gates k).evalBool v
       (fun j : Fin k.val ↦ C.gateVal v ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩) := by rw [gateVal]
@@ -203,11 +213,13 @@ lemma gateVal_eq (C : ModPCircuit p α) (v : α → Bool) (k : Fin C.size) :
 /-- Boolean function evaluated by `C`. -/
 noncomputable def eval (C : ModPCircuit p α) (v : α → Bool) : Bool :=
   C.output.evalVal v (fun j : Fin C.size ↦ C.gateVal v j)
+
 lemma eval_def (C : ModPCircuit p α) (v : α → Bool) :
     C.eval v = C.output.evalVal v (fun j : Fin C.size ↦ C.gateVal v j) := by unfold eval; rfl
 
 /-- `C` computes the Boolean function `f`. -/
 def Computes (C : ModPCircuit p α) (f : (α → Bool) → Bool) : Prop := ∀ v, C.eval v = f v
+
 lemma computes_iff {C : ModPCircuit p α} {f : (α → Bool) → Bool} :
     C.Computes f ↔ ∀ v, C.eval v = f v := by unfold Computes; rfl
 
@@ -215,11 +227,13 @@ lemma computes_iff {C : ModPCircuit p α} {f : (α → Bool) → Bool} :
 def gateDepth (C : ModPCircuit p α) (k : Fin C.size) : ℕ :=
   (C.gates k).depthVal (fun j : Fin k.val ↦ C.gateDepth ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 lemma gateDepth_eq (C : ModPCircuit p α) (k : Fin C.size) : C.gateDepth k = (C.gates k).depthVal
     (fun j : Fin k.val ↦ C.gateDepth ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩) := by rw [gateDepth]
 
 /-- Combinational depth of `C`. -/
 def depth (C : ModPCircuit p α) : ℕ := C.output.depthVal (fun j : Fin C.size ↦ C.gateDepth j)
+
 lemma depth_def (C : ModPCircuit p α) :
     C.depth = C.output.depthVal (fun j : Fin C.size ↦ C.gateDepth j) := by unfold depth; rfl
 
@@ -227,6 +241,7 @@ lemma depth_def (C : ModPCircuit p α) :
 def gateAltDepth (C : ModPCircuit p α) (k : Fin C.size) : ℕ :=
   (C.gates k).altDepthVal (fun j : Fin k.val ↦ C.gateAltDepth ⟨j.val, Nat.lt_trans j.isLt k.isLt⟩)
 termination_by k.val
+
 lemma gateAltDepth_eq (C : ModPCircuit p α) (k : Fin C.size) : C.gateAltDepth k =
     (C.gates k).altDepthVal (fun j : Fin k.val ↦ C.gateAltDepth ⟨j.val,
       Nat.lt_trans j.isLt k.isLt⟩) := by
@@ -234,6 +249,7 @@ lemma gateAltDepth_eq (C : ModPCircuit p α) (k : Fin C.size) : C.gateAltDepth k
 
 /-- Alternating depth of `C`. -/
 def altDepth (C : ModPCircuit p α) : ℕ := C.output.depthVal (fun j : Fin C.size ↦ C.gateAltDepth j)
+
 lemma altDepth_def (C : ModPCircuit p α) : C.altDepth =
     C.output.depthVal (fun j : Fin C.size ↦ C.gateAltDepth j) := by unfold altDepth; rfl
 
@@ -256,6 +272,7 @@ constant-depth, polynomial-size `ModPCircuit p` families. -/
 def InAC0ModP (p : ℕ) (F : (n : ℕ) → (Fin n → Bool) → Bool) : Prop :=
   ∃ d C k : ℕ, ∀ n : ℕ, ∃ c : ModPCircuit p (Fin n),
     c.depth ≤ d ∧ c.size ≤ C * (n + 1) ^ k ∧ c.Computes (F n)
+
 lemma inAC0ModP_iff {p : ℕ} {F : (n : ℕ) → (Fin n → Bool) → Bool} :
     InAC0ModP p F ↔ ∃ d C k : ℕ, ∀ n : ℕ, ∃ c : ModPCircuit p (Fin n),
       c.depth ≤ d ∧ c.size ≤ C * (n + 1) ^ k ∧ c.Computes (F n) := by unfold InAC0ModP; rfl
@@ -264,12 +281,15 @@ lemma inAC0ModP_iff {p : ℕ} {F : (n : ℕ) → (Fin n → Bool) → Bool} :
 def toModPGate (p : ℕ) {α : Type*} {k : ℕ} :
     BooleanCircuit.UnboundedGate α k → ModPGate p α k
   | .compl w => .compl w | .inf s => .inf s | .sup s => .sup s
+
 @[simp] lemma evalBool_toModPGate (p : ℕ) {α : Type*} {k : ℕ} (v : α → Bool) (prev : Fin k → Bool)
     (g : BooleanCircuit.UnboundedGate α k) :
     (toModPGate p g).evalBool v prev = g.evalVal v prev := by cases g <;> simp [toModPGate]
+
 @[simp] lemma depthVal_toModPGate (p : ℕ) {α : Type*} {k : ℕ} (prev : Fin k → ℕ)
     (g : BooleanCircuit.UnboundedGate α k) :
     (toModPGate p g).depthVal prev = g.depthVal prev := by cases g <;> simp [toModPGate]
+
 @[simp] lemma altDepthVal_toModPGate (p : ℕ) {α : Type*} {k : ℕ} (prev : Fin k → ℕ)
     (g : BooleanCircuit.UnboundedGate α k) :
     (toModPGate p g).altDepthVal prev = g.altDepthVal prev := by cases g <;> simp [toModPGate]
@@ -277,6 +297,7 @@ def toModPGate (p : ℕ) {α : Type*} {k : ℕ} :
 /-- Canonical embedding of an `UnboundedCircuit` into `ModPCircuit p`. -/
 def toModPCircuit (p : ℕ) {α : Type*} (C : BooleanCircuit.UnboundedCircuit α) : ModPCircuit p α :=
   ⟨C.size, fun k ↦ toModPGate p (C.gates k), C.output⟩
+
 @[simp] lemma size_toModPCircuit (p : ℕ) {α : Type*} (C : BooleanCircuit.UnboundedCircuit α) :
     (toModPCircuit p C).size = C.size := by unfold toModPCircuit; rfl
 
@@ -366,15 +387,18 @@ theorem exists_modPCircuit_computes_and_not_computes (p : ℕ) (α : Type*) :
 noncomputable def fermatOrPoly {ι α : Type*} (p ℓ : ℕ) (s : Finset α)
     (P : α → MvPolynomial ι (ZMod p)) (R : Fin ℓ → α → Bool) : MvPolynomial ι (ZMod p) :=
   1 - ∏ t : Fin ℓ, (1 - (∑ a ∈ s, if R t a then P a else 0) ^ (p - 1))
+
 /-- Definitional unfolding of `fermatOrPoly`. -/
 lemma fermatOrPoly_def {ι α : Type*} (p ℓ : ℕ) (s : Finset α) (P : α → MvPolynomial ι (ZMod p))
     (R : Fin ℓ → α → Bool) : fermatOrPoly p ℓ s P R =
       1 - ∏ t : Fin ℓ, (1 - (∑ a ∈ s, if R t a then P a else 0) ^ (p - 1)) := by
   unfold fermatOrPoly; rfl
+
 /-- Razborov's Fermat-filter random polynomial for an unbounded-fan-in conjunction over `s`. -/
 noncomputable def fermatAndPoly {ι α : Type*} (p ℓ : ℕ) (s : Finset α)
     (P : α → MvPolynomial ι (ZMod p)) (R : Fin ℓ → α → Bool) : MvPolynomial ι (ZMod p) :=
   1 - fermatOrPoly p ℓ s (fun a ↦ 1 - P a) R
+
 /-- Definitional unfolding of `fermatAndPoly`. -/
 lemma fermatAndPoly_def {ι α : Type*} (p ℓ : ℕ) (s : Finset α) (P : α → MvPolynomial ι (ZMod p))
     (R : Fin ℓ → α → Bool) : fermatAndPoly p ℓ s P R =
@@ -581,10 +605,12 @@ theorem isProbabilisticPoly_fermatAndPoly {p ℓ d : ℕ} [Fact p.Prime] {ι α 
 
 private abbrev modPGateInputs {p n k : ℕ} : ModPGate p (Fin n) k → Type
   | .compl _ | .modP _ => Empty | .inf s | .sup s => s
+
 private instance instDecidableEqModPGateInputs {p n k : ℕ} :
     (g : ModPGate p (Fin n) k) → DecidableEq (modPGateInputs g)
   | .compl _ | .modP _ => inferInstanceAs (DecidableEq Empty)
   | .inf _ | .sup _ => Subtype.instDecidableEq
+
 private noncomputable instance instFintypeModPGateInputs {p n k : ℕ} :
     (g : ModPGate p (Fin n) k) → Fintype (modPGateInputs g)
   | .compl _ | .modP _ => inferInstanceAs (Fintype Empty)
@@ -917,12 +943,16 @@ theorem fermatOrProbPoly_lowDegreeApprox_overFp {p n ℓ : ℕ} [Fact p.Prime]
 
 /-- Fourier-root sign encoding `false ↦ 1`, `true ↦ -1` in `ZMod p`. -/
 def boolSignModP (p : ℕ) : Bool → ZMod p | false => 1 | true => -1
+
 lemma boolSignModP_def (p : ℕ) (b : Bool) : boolSignModP p b = if b then -1 else 1 := by
   cases b <;> unfold boolSignModP <;> rfl
+
 @[simp, grind =] lemma boolSignModP_false (p : ℕ) : boolSignModP p false = 1 := by
   unfold boolSignModP; rfl
+
 @[simp, grind =] lemma boolSignModP_true (p : ℕ) : boolSignModP p true = -1 := by
   unfold boolSignModP; rfl
+
 @[simp, grind =] lemma boolSignModP_sq (p : ℕ) (b : Bool) : (boolSignModP p b) ^ 2 = 1 := by
   cases b <;> simp
 

@@ -384,10 +384,13 @@ theorem drinfeldJimboA2Braiding_def {G : Type*} [CommGroup G] (v : G) :
 
 @[simp, grind =] theorem drinfeldJimboA2Braiding_zero_zero {G : Type*} [CommGroup G] (v : G) :
     drinfeldJimboA2Braiding v 0 0 = v := rfl
+
 @[simp, grind =] theorem drinfeldJimboA2Braiding_zero_one {G : Type*} [CommGroup G] (v : G) :
     drinfeldJimboA2Braiding v 0 1 = 1 := rfl
+
 @[simp, grind =] theorem drinfeldJimboA2Braiding_one_zero {G : Type*} [CommGroup G] (v : G) :
     drinfeldJimboA2Braiding v 1 0 = v⁻¹ := rfl
+
 @[simp, grind =] theorem drinfeldJimboA2Braiding_one_one {G : Type*} [CommGroup G] (v : G) :
     drinfeldJimboA2Braiding v 1 1 = v := rfl
 
@@ -499,10 +502,13 @@ theorem superSl21Braiding_def {K : Type*} [Field K] (v : Kˣ) :
 
 @[simp, grind =] theorem superSl21Braiding_zero_zero {K : Type*} [Field K] (v : Kˣ) :
     superSl21Braiding v 0 0 = -1 := rfl
+
 @[simp, grind =] theorem superSl21Braiding_zero_one {K : Type*} [Field K] (v : Kˣ) :
     superSl21Braiding v 0 1 = 1 := rfl
+
 @[simp, grind =] theorem superSl21Braiding_one_zero {K : Type*} [Field K] (v : Kˣ) :
     superSl21Braiding v 1 0 = v⁻¹ := rfl
+
 @[simp, grind =] theorem superSl21Braiding_one_one {K : Type*} [Field K] (v : Kˣ) :
     superSl21Braiding v 1 1 = v := rfl
 
@@ -662,10 +668,13 @@ theorem heckenbergerTwelveBraiding_def {G : Type*} [CommGroup G] (ζ : G) (a : F
 
 @[simp, grind =] theorem heckenbergerTwelveBraiding_zero_zero {G : Type*} [CommGroup G] (ζ : G)
     (a : Fin 5) : heckenbergerTwelveBraiding ζ a 0 0 = ζ ^ (heckenbergerTwelveExps a).1 := rfl
+
 @[simp, grind =] theorem heckenbergerTwelveBraiding_zero_one {G : Type*} [CommGroup G] (ζ : G)
     (a : Fin 5) : heckenbergerTwelveBraiding ζ a 0 1 = 1 := rfl
+
 @[simp, grind =] theorem heckenbergerTwelveBraiding_one_zero {G : Type*} [CommGroup G] (ζ : G)
     (a : Fin 5) : heckenbergerTwelveBraiding ζ a 1 0 = ζ ^ (heckenbergerTwelveExps a).2.1 := rfl
+
 @[simp, grind =] theorem heckenbergerTwelveBraiding_one_one {G : Type*} [CommGroup G] (ζ : G)
     (a : Fin 5) : heckenbergerTwelveBraiding ζ a 1 1 = ζ ^ (heckenbergerTwelveExps a).2.2 := rfl
 

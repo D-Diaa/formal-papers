@@ -55,54 +55,71 @@ variable {A B : Type*} [Fintype A]
 private lemma setOf_isProbDist_eq_range :
     {p : A → ℝ | IsProbDist p} = Set.range (fun t : Convexity.StdSimplex ℝ A ↦ ⇑t.weights) := by
   ext p; exact isProbDist_iff_mem_stdSimplex
+
 /-- The probability simplex `{p : A → ℝ | IsProbDist p}` is convex over `ℝ`. -/
 theorem convex_isProbDist : Convex ℝ {p : A → ℝ | IsProbDist p} := by
   rw [setOf_isProbDist_eq_range]; exact Convexity.StdSimplex.convex_range_toFun_comp_weights ℝ A
+
 /-- The probability simplex `{p : A → ℝ | IsProbDist p}` is compact. -/
 theorem isCompact_isProbDist : IsCompact {p : A → ℝ | IsProbDist p} := by
   rw [setOf_isProbDist_eq_range]
   exact isCompact_range (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ A).continuous
+
 /-- The probability simplex `{p : A → ℝ | IsProbDist p}` is closed. -/
 theorem isClosed_isProbDist : IsClosed {p : A → ℝ | IsProbDist p} := isCompact_isProbDist.isClosed
+
 /-- On a nonempty finite type `A`, `fun _ ↦ (Fintype.card A : ℝ)⁻¹` satisfies `IsProbDist`. -/
 theorem isProbDist_uniform [Nonempty A] : IsProbDist (fun _ : A ↦ (Fintype.card A : ℝ)⁻¹) :=
   isProbDist_iff.mpr ⟨fun _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _), by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
       mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]⟩
+
 /-- On a nonempty finite type `A`, `{p : A → ℝ | IsProbDist p}` is nonempty. -/
 theorem nonempty_isProbDist [Nonempty A] : {p : A → ℝ | IsProbDist p}.Nonempty :=
   ⟨fun _ ↦ (Fintype.card A : ℝ)⁻¹, isProbDist_uniform⟩
 
 /-- The $\ell^1$ norm $\sum_{a \in A} |v(a)|$ of a real vector $v : A \to \mathbb{R}$. -/
 def l1NormVec (v : A → ℝ) : ℝ := ∑ a, |v a|
+
 /-- Definitional equality for `l1NormVec`. -/
 theorem l1NormVec_def : l1NormVec (A := A) = fun v ↦ ∑ a, |v a| := rfl
+
 @[grind =] theorem l1NormVec_apply (v : A → ℝ) : l1NormVec v = ∑ a, |v a| := rfl
+
 /-- `l1NormVec v` is nonnegative for every `v : A → ℝ`. -/
 theorem l1NormVec_nonneg (v : A → ℝ) : 0 ≤ l1NormVec v := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 @[simp, grind =] theorem l1NormVec_zero : l1NormVec (0 : A → ℝ) = 0 := by simp [l1NormVec_apply]
+
 @[simp, grind =] theorem l1NormVec_neg (v : A → ℝ) : l1NormVec (-v) = l1NormVec v := by
   simp [l1NormVec_apply]
+
 /-- Homogeneous scaling `l1NormVec (c • v) = |c| * l1NormVec v`. -/
 theorem l1NormVec_smul (c : ℝ) (v : A → ℝ) : l1NormVec (c • v) = |c| * l1NormVec v := by
   simp only [l1NormVec_apply, Pi.smul_apply, smul_eq_mul, abs_mul, Finset.mul_sum]
+
 /-- Symmetry `l1NormVec (u - v) = l1NormVec (v - u)`. -/
 theorem l1NormVec_sub_comm (u v : A → ℝ) : l1NormVec (u - v) = l1NormVec (v - u) :=
   Finset.sum_congr rfl fun _ _ ↦ abs_sub_comm _ _
+
 /-- Triangle inequality `l1NormVec (u + v) ≤ l1NormVec u + l1NormVec v`. -/
 theorem l1NormVec_add_le (u v : A → ℝ) : l1NormVec (u + v) ≤ l1NormVec u + l1NormVec v := by
   simp only [l1NormVec_apply, Pi.add_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun _ _ ↦ abs_add_le _ _
+
 @[simp, grind =] theorem l1NormVec_eq_zero_iff {v : A → ℝ} : l1NormVec v = 0 ↔ v = 0 := by
   rw [l1NormVec_apply, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _]
   exact ⟨fun h ↦ funext fun a ↦ abs_eq_zero.mp (h a (Finset.mem_univ a)), by rintro rfl _ _; simp⟩
+
 /-- Every probability distribution `p` on `A` has `l1NormVec p = 1`. -/
 theorem l1NormVec_of_isProbDist {p : A → ℝ} (hp : IsProbDist p) : l1NormVec p = 1 := by
   rw [l1NormVec_apply, ← hp.sum_eq_one]
   exact Finset.sum_congr rfl fun a _ ↦ abs_of_nonneg (hp.nonneg a)
+
 /-- Exact bridge `l1NormVec (p - q) = 2 * tvDistVec p q` to `ProbabilityTheory.tvDistVec`. -/
 theorem l1NormVec_eq_two_mul_tvDistVec (p q : A → ℝ) : l1NormVec (p - q) = 2 * tvDistVec p q := by
   rw [l1NormVec_apply, tvDistVec_apply]; simp only [Pi.sub_apply]; ring
+
 /-- Hölder vector pairing bound `|∑ a, v a * w a| ≤ l1NormVec v * ‖w‖`. -/
 theorem abs_sum_mul_le_l1NormVec_mul_norm (v w : A → ℝ) : |∑ a, v a * w a| ≤ l1NormVec v * ‖w‖ :=
   calc |∑ a, v a * w a| ≤ ∑ a, |v a| * |w a| :=
@@ -110,6 +127,7 @@ theorem abs_sum_mul_le_l1NormVec_mul_norm (v w : A → ℝ) : |∑ a, v a * w a|
     _ ≤ ∑ a, |v a| * ‖w‖ := Finset.sum_le_sum fun a _ ↦
           mul_le_mul_of_nonneg_left (Real.norm_eq_abs (w a) ▸ norm_le_pi_norm w a) (abs_nonneg _)
     _ = l1NormVec v * ‖w‖ := by rw [← Finset.sum_mul, l1NormVec_apply]
+
 /-- General bilinear $\ell^1$--$\ell^\infty$ bound for `Matrix A B ℝ`. -/
 theorem abs_bilin_le_norm_mul_l1NormVec [Fintype B] (M : Matrix A B ℝ) (u : A → ℝ) (v : B → ℝ) :
     |∑ a, ∑ b, u a * M a b * v b| ≤ ‖M‖ * (l1NormVec u * l1NormVec v) :=
@@ -124,18 +142,21 @@ theorem abs_bilin_le_norm_mul_l1NormVec [Fintype B] (M : Matrix A B ℝ) (u : A 
         rw [l1NormVec_apply, l1NormVec_apply, Finset.sum_mul, Finset.mul_sum]
         refine Finset.sum_congr rfl fun a _ ↦ ?_
         rw [Finset.mul_sum, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Simplex-weighted right-difference bilinear bound when `IsProbDist p`. -/
 theorem abs_bilin_sub_right_le [Fintype B] (M : Matrix A B ℝ) {p : A → ℝ} (hp : IsProbDist p)
     (q₁ q₂ : B → ℝ) :
     |∑ a, ∑ b, p a * M a b * (q₁ b - q₂ b)| ≤ ‖M‖ * l1NormVec (q₁ - q₂) := by
   simpa only [Pi.sub_apply, l1NormVec_of_isProbDist hp, one_mul] using
     abs_bilin_le_norm_mul_l1NormVec M p (q₁ - q₂)
+
 /-- Simplex-weighted left-difference bilinear bound when `IsProbDist q`. -/
 theorem abs_bilin_sub_left_le [Fintype B] (M : Matrix A B ℝ) (p₁ p₂ : A → ℝ)
     {q : B → ℝ} (hq : IsProbDist q) :
     |∑ a, ∑ b, (p₁ a - p₂ a) * M a b * q b| ≤ ‖M‖ * l1NormVec (p₁ - p₂) := by
   simpa only [Pi.sub_apply, l1NormVec_of_isProbDist hq, mul_one] using
     abs_bilin_le_norm_mul_l1NormVec M (p₁ - p₂) q
+
 /-- Doubly simplex-weighted bilinear bound `|∑ a, ∑ b, p a * M a b * q b| ≤ ‖M‖`. -/
 theorem abs_bilin_le_norm [Fintype B] (M : Matrix A B ℝ) {p : A → ℝ} (hp : IsProbDist p)
     {q : B → ℝ} (hq : IsProbDist q) : |∑ a, ∑ b, p a * M a b * q b| ≤ ‖M‖ := by
@@ -190,13 +211,16 @@ $f_{\tau, M}(p, q) = \sum_{a \in A} \sum_{b \in B} p(a) M_{ab} q(b) + \tau w_A(p
 def regMatrixPayoff (wA : (A → ℝ) → ℝ) (wB : (B → ℝ) → ℝ) (τ : ℝ)
     (M : Matrix A B ℝ) (p : A → ℝ) (q : B → ℝ) : ℝ :=
   (∑ a, ∑ b, p a * M a b * q b) + τ * wA p - τ * wB q
+
 /-- Definitional equality for `regMatrixPayoff`. -/
 theorem regMatrixPayoff_def (wA : (A → ℝ) → ℝ) (wB : (B → ℝ) → ℝ) (τ : ℝ) (M : Matrix A B ℝ) :
     regMatrixPayoff wA wB τ M =
       fun p q ↦ (∑ a, ∑ b, p a * M a b * q b) + τ * wA p - τ * wB q := rfl
+
 @[grind =] theorem regMatrixPayoff_apply (wA : (A → ℝ) → ℝ) (wB : (B → ℝ) → ℝ) (τ : ℝ)
     (M : Matrix A B ℝ) (p : A → ℝ) (q : B → ℝ) :
     regMatrixPayoff wA wB τ M p q = (∑ a, ∑ b, p a * M a b * q b) + τ * wA p - τ * wB q := rfl
+
 @[simp, grind =] theorem regMatrixPayoff_zero_tau (wA : (A → ℝ) → ℝ) (wB : (B → ℝ) → ℝ)
     (M : Matrix A B ℝ) (p : A → ℝ) (q : B → ℝ) :
     regMatrixPayoff wA wB 0 M p q = ∑ a, ∑ b, p a * M a b * q b := by simp [regMatrixPayoff_apply]
@@ -206,6 +230,7 @@ $\Phi_\tau(M) = \inf_{p \in \Delta_A} \sup_{q \in \Delta_B} f_{\tau, M}(p, q)$. 
 noncomputable def regMatrixValue (wA : (A → ℝ) → ℝ) (wB : (B → ℝ) → ℝ) (τ : ℝ)
     (M : Matrix A B ℝ) : ℝ :=
   minimaxValue {p | IsProbDist p} {q | IsProbDist q} (regMatrixPayoff wA wB τ M)
+
 /-- Definitional equality for `regMatrixValue`. -/
 theorem regMatrixValue_def (wA : (A → ℝ) → ℝ) (wB : (B → ℝ) → ℝ) (τ : ℝ) (M : Matrix A B ℝ) :
     regMatrixValue wA wB τ M =
@@ -232,6 +257,7 @@ private lemma regMatrixPayoff_sub_matrix (τ : ℝ) (M M' : Matrix A B ℝ) (p :
     simp only [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
   linarith
+
 private lemma continuousOn_uncurry_regMatrixPayoff (τ : ℝ) (M : Matrix A B ℝ)
     (hwA_cont : ContinuousOn wA {p | IsProbDist p})
     (hwB_cont : ContinuousOn wB {q | IsProbDist q}) :
@@ -242,6 +268,7 @@ private lemma continuousOn_uncurry_regMatrixPayoff (τ : ℝ) (M : Matrix A B �
   refine (hbilin.continuousOn.add (continuousOn_const.mul ?_)).sub (continuousOn_const.mul ?_)
   · exact hwA_cont.comp continuous_fst.continuousOn fun _ h ↦ h.1
   · exact hwB_cont.comp continuous_snd.continuousOn fun _ h ↦ h.2
+
 private lemma isStronglyConvexWrt_affine_congr {C : Type*} [Fintype C] {w f : (C → ℝ) → ℝ}
     {μ τ : ℝ} (hτ : 0 ≤ τ)
     (hw : TauCeti.IsStronglyConvexWrt {x : C → ℝ | IsProbDist x} l1NormVec μ w)
@@ -256,6 +283,7 @@ private lemma isStronglyConvexWrt_affine_congr {C : Type*} [Fintype C] {w f : (C
           LinearMap.proj_apply, smul_eq_mul]
   have h := haff.add (hw.const_mul hτ); rw [zero_add] at h
   exact ⟨h.1, fun x hx y hy a b ha hb hab ↦ by simpa only [heq] using h.2 hx hy ha hb hab⟩
+
 private lemma isStronglyConvexWrt_regMatrixPayoff_left {μ τ : ℝ} (hτ : 0 ≤ τ) (M : Matrix A B ℝ)
     (hwA : TauCeti.IsStronglyConvexWrt {p | IsProbDist p} l1NormVec μ wA) (q : B → ℝ) :
     TauCeti.IsStronglyConvexWrt {p | IsProbDist p} l1NormVec (τ * μ)
@@ -266,6 +294,7 @@ private lemma isStronglyConvexWrt_regMatrixPayoff_left {μ τ : ℝ} (hτ : 0 �
       Finset.sum_congr rfl fun _ _ ↦ by
         rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
     linarith
+
 private lemma isStronglyConvexWrt_neg_regMatrixPayoff_right {μ τ : ℝ} (hτ : 0 ≤ τ)
     (M : Matrix A B ℝ)
     (hwB : TauCeti.IsStronglyConvexWrt {q | IsProbDist q} l1NormVec μ wB) (p : A → ℝ) :
@@ -277,6 +306,7 @@ private lemma isStronglyConvexWrt_neg_regMatrixPayoff_right {μ τ : ℝ} (hτ :
       rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [neg_mul, Finset.sum_mul]
     linarith
+
 /-- At any saddle point `(p, q)` of `regMatrixPayoff wA wB τ M`, both `maximinValue` and
 `regMatrixValue` equal `regMatrixPayoff wA wB τ M p q`. -/
 theorem maximinValue_eq_and_regMatrixValue_eq_of_isSaddlePointOn
@@ -316,6 +346,7 @@ theorem exists_isSaddlePointOn_and_value_regMatrixPayoff :
       (TauCeti.isStronglyConvexWrt_zero_iff.mpr hwB_conv) p
     rw [mul_zero] at hsc
     exact (neg_convexOn_iff.mp (TauCeti.isStronglyConvexWrt_zero_iff.mp hsc)).quasiconcaveOn
+
 /-- Saddle-point existence for `regMatrixPayoff wA wB τ M` under `0 ≤ τ` and continuous convex
 `wA`, `wB`. -/
 theorem exists_isSaddlePointOn_regMatrixPayoff :
@@ -324,6 +355,7 @@ theorem exists_isSaddlePointOn_regMatrixPayoff :
   obtain ⟨p, hp, q, hq, hs, -⟩ :=
     exists_isSaddlePointOn_and_value_regMatrixPayoff hτ M hwA_cont hwB_cont hwA_conv hwB_conv
   exact ⟨p, hp, q, hq, hs⟩
+
 /-- Strong minimax duality `maximinValue = regMatrixValue` under `0 ≤ τ` and continuous convex
 `wA`, `wB`. -/
 theorem maximinValue_eq_regMatrixValue :
@@ -332,6 +364,7 @@ theorem maximinValue_eq_regMatrixValue :
   obtain ⟨_, _, _, _, _, h₁, h₂⟩ :=
     exists_isSaddlePointOn_and_value_regMatrixPayoff hτ M hwA_cont hwB_cont hwA_conv hwB_conv
   exact h₁.trans h₂
+
 /-- Specification of `regMatrixSaddle` under `0 ≤ τ` and continuous convex `wA`, `wB`. -/
 theorem regMatrixSaddle_spec :
     IsProbDist (regMatrixSaddle wA wB τ M).1 ∧ IsProbDist (regMatrixSaddle wA wB τ M).2 ∧
@@ -346,17 +379,21 @@ theorem regMatrixSaddle_spec :
   have hsel : regMatrixSaddle wA wB τ M = Classical.choose hex := by
     simp only [regMatrixSaddle, hex, ↓reduceDIte]
   rw [hsel]; exact Classical.choose_spec hex
+
 /-- First component of `regMatrixSaddle` lies in the simplex under continuous convex penalties. -/
 theorem regMatrixSaddle_mem_fst : IsProbDist (regMatrixSaddle wA wB τ M).1 :=
   (regMatrixSaddle_spec hτ M hwA_cont hwB_cont hwA_conv hwB_conv).1
+
 /-- Second component of `regMatrixSaddle` lies in the simplex under continuous convex penalties. -/
 theorem regMatrixSaddle_mem_snd : IsProbDist (regMatrixSaddle wA wB τ M).2 :=
   (regMatrixSaddle_spec hτ M hwA_cont hwB_cont hwA_conv hwB_conv).2.1
+
 /-- `regMatrixSaddle` is a saddle point on `Δ_A × Δ_B` under continuous convex penalties. -/
 theorem regMatrixSaddle_isSaddlePointOn :
     IsSaddlePointOn {p | IsProbDist p} {q | IsProbDist q} (regMatrixPayoff wA wB τ M)
       (regMatrixSaddle wA wB τ M).1 (regMatrixSaddle wA wB τ M).2 :=
   (regMatrixSaddle_spec hτ M hwA_cont hwB_cont hwA_conv hwB_conv).2.2
+
 /-- `regMatrixPayoff` evaluated at `regMatrixSaddle` equals `regMatrixValue`. -/
 theorem regMatrixSaddle_payoff_eq_regMatrixValue :
     regMatrixPayoff wA wB τ M (regMatrixSaddle wA wB τ M).1 (regMatrixSaddle wA wB τ M).2 =
@@ -468,6 +505,7 @@ theorem l1NormVec_saddle_sub_le {M M' : Matrix A B ℝ} {p p' : A → ℝ} {q q'
   · have hstep : (μ * τ / 2) * (u + v) ≤ ‖M - M'‖ :=
       le_of_mul_le_mul_right (by simpa only [sq, mul_assoc] using hS_sq) hpos
     rw [div_mul_eq_mul_div, le_div_iff₀ hμτ]; linarith
+
 /-- Specialization of `l1NormVec_saddle_sub_le` to the canonical selector `regMatrixSaddle`. -/
 theorem l1NormVec_regMatrixSaddle_sub_le [Nonempty A] [Nonempty B] (M M' : Matrix A B ℝ)
     (hwA_cont : ContinuousOn wA {p | IsProbDist p})
@@ -496,6 +534,7 @@ private lemma regMatrixValue_sub_le_bilin_of_isSaddlePointOn {τ : ℝ} {M M' : 
     (maximinValue_eq_and_regMatrixValue_eq_of_isSaddlePointOn hwA_cont hwB_cont hp' hq' hs').2,
     hs p' hp' q hq, hs' p' hp' q hq,
     regMatrixPayoff_sub_matrix (wA := wA) (wB := wB) τ M M' p' q]
+
 /-- **Entrywise monotonicity of `regMatrixValue`**: `M ≤ M'` entrywise implies
 `regMatrixValue wA wB τ M ≤ regMatrixValue wA wB τ M'`. -/
 theorem regMatrixValue_mono [Nonempty A] [Nonempty B] {τ : ℝ} (hτ : 0 ≤ τ) {M M' : Matrix A B ℝ}
@@ -512,6 +551,7 @@ theorem regMatrixValue_mono [Nonempty A] [Nonempty B] {τ : ℝ} (hτ : 0 ≤ τ
     Finset.sum_nonpos fun a _ ↦ Finset.sum_nonpos fun b _ ↦ mul_nonpos_of_nonpos_of_nonneg
       (mul_nonpos_of_nonneg_of_nonpos (hp'.nonneg a) (sub_nonpos.mpr (hMM' a b))) (hq.nonneg b)
   linarith [regMatrixValue_sub_le_bilin_of_isSaddlePointOn hwA_cont hwB_cont hp hq hp' hq' hs hs']
+
 /-- **Non-expansiveness ($1$-Lipschitz continuity) of `regMatrixValue`**:
 `|regMatrixValue wA wB τ M - regMatrixValue wA wB τ M'| ≤ ‖M - M'‖`. -/
 theorem abs_regMatrixValue_sub_le [Nonempty A] [Nonempty B] {τ : ℝ} (hτ : 0 ≤ τ)
@@ -548,11 +588,14 @@ noncomputable def regMatrixGradCLM (p : A → ℝ) (q : B → ℝ) : Matrix A B 
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring }
     (l1NormVec p * l1NormVec q)
     (fun H ↦ by rw [Real.norm_eq_abs, mul_comm _ ‖H‖]; exact abs_bilin_le_norm_mul_l1NormVec H p q)
+
 /-- Definitional equality for `regMatrixGradCLM`. -/
 theorem regMatrixGradCLM_def (p : A → ℝ) (q : B → ℝ) :
     (regMatrixGradCLM p q : Matrix A B ℝ → ℝ) = fun H ↦ ∑ a, ∑ b, p a * H a b * q b := rfl
+
 @[simp, grind =] theorem regMatrixGradCLM_apply (p : A → ℝ) (q : B → ℝ) (H : Matrix A B ℝ) :
     regMatrixGradCLM p q H = ∑ a, ∑ b, p a * H a b * q b := rfl
+
 /-- Rank-one Frobenius inner-product representation of `GameTheory.regMatrixGradCLM`. -/
 theorem regMatrixGradCLM_eq_frobenius (p : A → ℝ) (q : B → ℝ) (H : Matrix A B ℝ) :
     regMatrixGradCLM p q H = ∑ a, ∑ b, (p a * q b) * H a b :=
@@ -606,6 +649,7 @@ theorem abs_regMatrixValue_sub_linear_le {M : Matrix A B ℝ} (M' : Matrix A B �
         abs_le.mpr ⟨by nlinarith, by nlinarith⟩
     _ ≤ ‖M' - M‖ * ((2 / (μ * τ)) * ‖M' - M‖) := mul_le_mul_of_nonneg_left hlipschitz hM_nn
     _ = (2 / (μ * τ)) * ‖M' - M‖ ^ 2 := by ring
+
 /-- **Fréchet differentiability of `regMatrixValue` (Danskin / envelope theorem)**: under `0 < μ`,
 `0 < τ`, and continuous `μ`-strongly convex `wA`, `wB`, `regMatrixValue wA wB τ` has Fréchet
 derivative `regMatrixGradCLM p q` at `M` where `(p, q)` is the saddle point of `f_{τ, M}`. -/
@@ -620,6 +664,7 @@ theorem hasFDerivAt_regMatrixValue {M : Matrix A B ℝ}
       exact abs_regMatrixValue_sub_linear_le hμ hτ hwA_cont hwB_cont hwA_sc hwB_sc M' hp hq hs
   exact HasFDerivAt.of_isLittleO
     (hbigO.trans_isLittleO (Asymptotics.isLittleO_pow_sub_sub M (by norm_num)))
+
 /-- Differentiability of `regMatrixValue wA wB τ` at every matrix `M` under `0 < μ`, `0 < τ`, and
 continuous `μ`-strongly convex `wA`, `wB`. -/
 theorem differentiableAt_regMatrixValue [Nonempty A] [Nonempty B] (M : Matrix A B ℝ) :
@@ -628,6 +673,7 @@ theorem differentiableAt_regMatrixValue [Nonempty A] [Nonempty B] (M : Matrix A 
     (hwA_sc.convexOn hμ.le) (hwB_sc.convexOn hμ.le)
   exact (hasFDerivAt_regMatrixValue hμ hτ hwA_cont hwB_cont hwA_sc hwB_sc hp hq
     hs).differentiableAt
+
 /-- Explicit formula for `fderiv ℝ (regMatrixValue wA wB τ) M` at any saddle point `(p, q)`. -/
 theorem fderiv_regMatrixValue {M : Matrix A B ℝ}
     {p : A → ℝ} {q : B → ℝ} (hp : IsProbDist p) (hq : IsProbDist q)
@@ -645,19 +691,24 @@ variable {A : Type*} [Fintype A]
 finite type `A`, using `0 * Real.log 0 = 0`. -/
 noncomputable def shiftedNegEntropy (p : A → ℝ) : ℝ :=
   (∑ a, p a * Real.log (p a)) + Real.log (Fintype.card A)
+
 /-- Definitional equality for `shiftedNegEntropy`. -/
 theorem shiftedNegEntropy_def : shiftedNegEntropy (A := A) =
     fun p ↦ (∑ a, p a * Real.log (p a)) + Real.log (Fintype.card A) := rfl
+
 @[grind =] theorem shiftedNegEntropy_apply (p : A → ℝ) :
     shiftedNegEntropy p = (∑ a, p a * Real.log (p a)) + Real.log (Fintype.card A) := rfl
+
 /-- `GameTheory.shiftedNegEntropy` is continuous on `A → ℝ`. -/
 theorem continuous_shiftedNegEntropy : Continuous (shiftedNegEntropy (A := A)) :=
   (continuous_finsetSum Finset.univ fun a _ ↦
     Real.continuous_mul_log.comp (continuous_apply a)).add continuous_const
+
 private lemma mul_log_div {x r : ℝ} (hr : r ≠ 0) :
     x * Real.log (x / r) = x * Real.log x - x * Real.log r := by
   by_cases hx : x = 0; · simp [hx]
   · rw [Real.log_div hx hr, mul_sub]
+
 private lemma mul_klFun_div_eq {x y : ℝ} (hy : y ≠ 0) :
     y * klFun (x / y) = x * Real.log (x / y) + y - x := by
   rw [klFun_apply]
@@ -665,6 +716,7 @@ private lemma mul_klFun_div_eq {x y : ℝ} (hy : y ≠ 0) :
   calc y * (x / y * Real.log (x / y) + 1 - x / y)
       = (y * (x / y)) * Real.log (x / y) + y - y * (x / y) := by ring
     _ = x * Real.log (x / y) + y - x := by rw [hm]
+
 private lemma shiftedNegEntropy_eq_sum_klFun_uniform {p : A → ℝ} (hp : IsProbDist p) :
     shiftedNegEntropy p =
       ∑ a : A, (Fintype.card A : ℝ)⁻¹ * klFun (p a / (Fintype.card A : ℝ)⁻¹) := by
@@ -685,12 +737,14 @@ private lemma shiftedNegEntropy_eq_sum_klFun_uniform {p : A → ℝ} (hp : IsPro
         rw [Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
           ← Finset.sum_sub_distrib]
         exact Finset.sum_congr rfl fun a _ ↦ (hterm a).symm
+
 /-- `shiftedNegEntropy` is nonnegative on the probability simplex `{p | IsProbDist p}`. -/
 theorem shiftedNegEntropy_nonneg {p : A → ℝ} (hp : IsProbDist p) : 0 ≤ shiftedNegEntropy p := by
   have hu_nn : 0 ≤ (Fintype.card A : ℝ)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg _)
   rw [shiftedNegEntropy_eq_sum_klFun_uniform hp]
   exact Finset.sum_nonneg fun a _ ↦
     mul_nonneg hu_nn (klFun_nonneg (div_nonneg (hp.nonneg a) hu_nn))
+
 /-- `shiftedNegEntropy` is bounded above by `Real.log (Fintype.card A)` on the simplex. -/
 theorem shiftedNegEntropy_le_log_card {p : A → ℝ} (hp : IsProbDist p) :
     shiftedNegEntropy p ≤ Real.log (Fintype.card A) := by
@@ -698,12 +752,14 @@ theorem shiftedNegEntropy_le_log_card {p : A → ℝ} (hp : IsProbDist p) :
   have hnonpos : ∑ a, p a * Real.log (p a) ≤ 0 := Finset.sum_nonpos fun a _ ↦
     mul_nonpos_of_nonneg_of_nonpos (hp.nonneg a) (Real.log_nonpos (hp.nonneg a) (hp.le_one a))
   linarith
+
 /-- At the uniform distribution on a nonempty finite type `A`, `shiftedNegEntropy` vanishes. -/
 @[simp, grind =] theorem shiftedNegEntropy_uniform [Nonempty A] :
     shiftedNegEntropy (fun _ : A ↦ (Fintype.card A : ℝ)⁻¹) = 0 := by
   have hcard : (Fintype.card A : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [shiftedNegEntropy_apply, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     ← mul_assoc, mul_inv_cancel₀ hcard, one_mul, Real.log_inv, neg_add_cancel]
+
 /-- On the probability simplex, `shiftedNegEntropy p = 0` iff `p` is uniform. -/
 theorem shiftedNegEntropy_eq_zero_iff {p : A → ℝ} (hp : IsProbDist p) :
     shiftedNegEntropy p = 0 ↔ p = fun _ ↦ (Fintype.card A : ℝ)⁻¹ := by
@@ -717,6 +773,7 @@ theorem shiftedNegEntropy_eq_zero_iff {p : A → ℝ} (hp : IsProbDist p) :
   have ha := h a (Finset.mem_univ a)
   rwa [mul_eq_zero, or_iff_right hu_pos.ne',
     klFun_eq_zero_iff (div_nonneg (hp.nonneg a) hu_pos.le), div_eq_one_iff_eq hu_pos.ne'] at ha
+
 private lemma half_mul_l1NormVec_sq_le_sum_mul_log_div
     {p r : A → ℝ} (hp : IsProbDist p) (hr : IsProbDist r) (habs : ∀ a, r a = 0 → p a = 0) :
     (1 / 2 : ℝ) * l1NormVec (p - r) ^ 2 ≤ ∑ a, p a * Real.log (p a / r a) := by
@@ -763,6 +820,7 @@ private lemma half_mul_l1NormVec_sq_le_sum_mul_log_div
   rw [hetv, hkl_S, ← ENNReal.ofReal_pow (l1NormVec_nonneg _), ← ENNReal.ofReal_ofNat,
     ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)] at hpin
   linarith [(ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by norm_num) hkl_nn)).mp hpin]
+
 /-- **Pinsker $1$-strong convexity of `shiftedNegEntropy` on the probability simplex**:
 `shiftedNegEntropy` is $1$-strongly convex on `{p : A → ℝ | IsProbDist p}` wrt `l1NormVec`. -/
 theorem isStronglyConvexWrt_l1NormVec_shiftedNegEntropy :
@@ -825,9 +883,11 @@ end ShiftedNegEntropy
 section FinTwoWitnesses
 private lemma isProbDist_uniform_fin_two : IsProbDist (fun _ : Fin 2 ↦ (2 : ℝ)⁻¹) := by
   simpa only [Fintype.card_fin, Nat.cast_ofNat] using isProbDist_uniform (A := Fin 2)
+
 private lemma shiftedNegEntropy_uniform_fin_two :
     shiftedNegEntropy (fun _ : Fin 2 ↦ (2 : ℝ)⁻¹) = 0 := by
   simpa only [Fintype.card_fin, Nat.cast_ofNat] using shiftedNegEntropy_uniform (A := Fin 2)
+
 /-- Matching Pennies regularized by `shiftedNegEntropy` at `τ = 1` has `(uniform, uniform)` as a
 saddle point on `Δ_{Fin 2} × Δ_{Fin 2}`. -/
 theorem isSaddlePointOn_regMatrixPayoff_matchingPennies_fin_two :
@@ -844,6 +904,7 @@ theorem isSaddlePointOn_regMatrixPayoff_matchingPennies_fin_two :
       ↓reduceIte, zero_ne_one, one_ne_zero]; linarith
   rw [regMatrixPayoff_apply, regMatrixPayoff_apply, hL, hR, shiftedNegEntropy_uniform_fin_two]
   linarith [shiftedNegEntropy_nonneg hp, shiftedNegEntropy_nonneg hq]
+
 /-- At `τ = 1`, `regMatrixSaddle` of entropy-regularized Matching Pennies is uniform. -/
 theorem regMatrixSaddle_matchingPennies_fin_two :
     regMatrixSaddle shiftedNegEntropy shiftedNegEntropy 1 (Matrix.of matchingPenniesMatrix) =
@@ -853,6 +914,7 @@ theorem regMatrixSaddle_matchingPennies_fin_two :
     continuous_shiftedNegEntropy.continuousOn continuous_shiftedNegEntropy.continuousOn
     isProbDist_uniform_fin_two isProbDist_uniform_fin_two
     isSaddlePointOn_regMatrixPayoff_matchingPennies_fin_two
+
 /-- At `τ = 1`, the entropy-regularized minimax value of Matching Pennies on `Fin 2` equals `0`. -/
 theorem regMatrixValue_matchingPennies_fin_two :
     regMatrixValue shiftedNegEntropy shiftedNegEntropy 1 (Matrix.of matchingPenniesMatrix) = 0 := by
@@ -863,6 +925,7 @@ theorem regMatrixValue_matchingPennies_fin_two :
   rw [← hval, regMatrixPayoff_apply, shiftedNegEntropy_uniform_fin_two]
   simp only [Fin.sum_univ_two, Matrix.of_apply, matchingPenniesMatrix_apply, Fin.isValue,
     ↓reduceIte, zero_ne_one, one_ne_zero]; norm_num
+
 /-- Active nontrivial positive witness on `Fin 2`: entropy-regularized Matching Pennies at `τ = 1`
 satisfies all strong-convexity hypotheses, has a unique saddle point, and has value `0`. -/
 theorem exists_nontrivial_unique_regMatrixSaddle :
@@ -883,6 +946,7 @@ theorem exists_nontrivial_unique_regMatrixSaddle :
       isStronglyConvexWrt_l1NormVec_shiftedNegEntropy (Matrix.of matchingPenniesMatrix)
       continuous_shiftedNegEntropy.continuousOn continuous_shiftedNegEntropy.continuousOn,
     regMatrixValue_matchingPennies_fin_two⟩
+
 /-- **Sharpness of `0 < τ` for saddle-point uniqueness**: at `τ = 0` on `Fin 2`, even with
 $1$-strongly convex `shiftedNegEntropy`, the zero matrix admits distinct pure saddle points. -/
 theorem exists_distinct_isSaddlePointOn_regMatrixPayoff_zero_tau_fin_two :

@@ -87,22 +87,27 @@ private lemma star_integral_cexp_eq {μ : Measure ℝ} (v : ℝ) :
 /-- Empirical characteristic function of a sample `x : ℕ → ℝ` of size `N` at frequency `u`. -/
 noncomputable def empiricalCharFun (x : ℕ → ℝ) (N : ℕ) (u : ℝ) : ℂ :=
   (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N, Complex.exp (Complex.I * u * x n)
+
 lemma empiricalCharFun_def (x : ℕ → ℝ) (N : ℕ) (u : ℝ) :
     empiricalCharFun x N u =
       (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N, Complex.exp (Complex.I * u * x n) := by rfl
+
 @[simp, grind =]
 theorem empiricalCharFun_zero (x : ℕ → ℝ) (u : ℝ) : empiricalCharFun x 0 u = 0 := by
   simp [empiricalCharFun_def]
+
 /-- At frequency `0`, the empirical characteristic function of a nonempty sample equals `1`. -/
 theorem empiricalCharFun_zero_freq (x : ℕ → ℝ) {N : ℕ} (hN : N ≠ 0) :
     empiricalCharFun x N 0 = 1 := by
   rw [empiricalCharFun_def]; simp [Nat.cast_ne_zero.mpr hN]
+
 /-- Conjugate symmetry of `empiricalCharFun`: `φ_N(-u) = star (φ_N(u))`. -/
 theorem empiricalCharFun_neg (x : ℕ → ℝ) (N : ℕ) (u : ℝ) :
     empiricalCharFun x N (-u) = star (empiricalCharFun x N u) := by
   rw [empiricalCharFun_def, empiricalCharFun_def, star_mul', star_inv₀,
     show star (N : ℂ) = (N : ℂ) by simp, star_sum]
   congr 1; exact Finset.sum_congr rfl fun n _ ↦ (star_cexp_I_mul_mul u (x n)).symm
+
 /-- Pointwise norm bound `‖empiricalCharFun x N u‖ ≤ 1`. -/
 theorem norm_empiricalCharFun_le_one (x : ℕ → ℝ) (N : ℕ) (u : ℝ) :
     ‖empiricalCharFun x N u‖ ≤ 1 := by
@@ -119,11 +124,14 @@ theorem norm_empiricalCharFun_le_one (x : ℕ → ℝ) (N : ℕ) (u : ℝ) :
 /-- Centered Fourier moment score `j ↦ exp(i u_j x) - φ(u_j)` on a grid `u : ι → ℝ`. -/
 noncomputable def ecfMomentScore {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) (x : ℝ) : ι → ℂ :=
   fun j ↦ Complex.exp (Complex.I * u j * x) - φ (u j)
+
 lemma ecfMomentScore_def {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) (x : ℝ) :
     ecfMomentScore φ u x = fun j ↦ Complex.exp (Complex.I * u j * x) - φ (u j) := by rfl
+
 @[simp, grind =]
 theorem ecfMomentScore_apply {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) (x : ℝ) (j : ι) :
     ecfMomentScore φ u x j = Complex.exp (Complex.I * u j * x) - φ (u j) := by rfl
+
 /-- Every coordinate of `ecfMomentScore φ u` has mean zero under a probability measure with
 characteristic function `φ`. -/
 theorem integral_ecfMomentScore_eq_zero {ι : Type*} {μ : Measure ℝ} [IsProbabilityMeasure μ]
@@ -137,12 +145,15 @@ theorem integral_ecfMomentScore_eq_zero {ι : Type*} {μ : Measure ℝ} [IsProba
 /-- Empirical characteristic function covariance kernel `C(u, v) = φ(u - v) - φ(u) * star (φ v)`. -/
 def ecfCovKernel (φ : ℝ → ℂ) (u v : ℝ) : ℂ :=
   φ (u - v) - φ u * star (φ v)
+
 lemma ecfCovKernel_def (φ : ℝ → ℂ) (u v : ℝ) :
     ecfCovKernel φ u v = φ (u - v) - φ u * star (φ v) := by rfl
+
 /-- Diagonal evaluation `ecfCovKernel φ u u = φ 0 - φ u * star (φ u)`. -/
 theorem ecfCovKernel_diag (φ : ℝ → ℂ) (u : ℝ) :
     ecfCovKernel φ u u = φ 0 - φ u * star (φ u) := by
   rw [ecfCovKernel_def, sub_self]
+
 /-- Integral covariance representation of `ecfCovKernel` under a probability measure `μ` with
 characteristic function `φ(t) = ∫ exp(i t x) dμ`. -/
 theorem ecfCovKernel_eq_integral {μ : Measure ℝ} [IsProbabilityMeasure μ] {φ : ℝ → ℂ}
@@ -177,6 +188,7 @@ theorem ecfCovKernel_eq_integral {μ : Measure ℝ} [IsProbabilityMeasure μ] {�
   rw [integral_add h123 (integrable_const _), integral_sub h12 h3, integral_sub h1 h2,
     integral_mul_const, integral_const_mul, integral_const, probReal_univ, one_smul,
     ← hφ (u - v), ← hφ u, ← star_integral_cexp_eq (μ := μ) v, ← hφ v, ecfCovKernel_def]; ring
+
 /-- Hermitian symmetry of the ECF covariance kernel: `star (C(u, v)) = C(v, u)`. -/
 theorem star_ecfCovKernel {μ : Measure ℝ} {φ : ℝ → ℂ}
     (hφ : ∀ t, φ t = ∫ x, Complex.exp (Complex.I * t * x) ∂μ) (u v : ℝ) :
@@ -187,11 +199,14 @@ theorem star_ecfCovKernel {μ : Measure ℝ} {φ : ℝ → ℂ}
 /-- Discrete ECF covariance matrix `(ecfCovKernel φ (u i) (u j))_{i, j}` on a grid `u : ι → ℝ`. -/
 def ecfCovMatrix {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) : Matrix ι ι ℂ :=
   Matrix.of fun i j ↦ ecfCovKernel φ (u i) (u j)
+
 lemma ecfCovMatrix_def {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) :
     ecfCovMatrix φ u = Matrix.of fun i j ↦ ecfCovKernel φ (u i) (u j) := by rfl
+
 @[simp, grind =]
 theorem ecfCovMatrix_apply {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) (i j : ι) :
     ecfCovMatrix φ u i j = ecfCovKernel φ (u i) (u j) := by rfl
+
 /-- The discrete ECF covariance matrix of any characteristic function is Hermitian. -/
 theorem isHermitian_ecfCovMatrix {ι : Type*} {μ : Measure ℝ} {φ : ℝ → ℂ}
     (hφ : ∀ t, φ t = ∫ x, Complex.exp (Complex.I * t * x) ∂μ) (u : ι → ℝ) :
@@ -272,17 +287,22 @@ variable {m n : Type*} [Fintype m] [DecidableEq m]
 /-- Weighted GMM quadratic form `Re(hᴴ K⁻¹ h)`. -/
 noncomputable def gmmQuadForm (K : Matrix m m ℂ) (h : m → ℂ) : ℝ :=
   (star h ⬝ᵥ (K⁻¹ *ᵥ h)).re
+
 lemma gmmQuadForm_def (K : Matrix m m ℂ) (h : m → ℂ) :
     gmmQuadForm K h = (star h ⬝ᵥ (K⁻¹ *ᵥ h)).re := by rfl
+
 @[simp, grind =]
 theorem gmmQuadForm_zero (K : Matrix m m ℂ) : gmmQuadForm K 0 = 0 := by simp [gmmQuadForm_def]
+
 /-- For positive semidefinite `K`, `star h ⬝ᵥ (K⁻¹ *ᵥ h)` is real and equals `gmmQuadForm K h`. -/
 theorem dotProduct_mulVec_inv_eq_ofReal_gmmQuadForm {K : Matrix m m ℂ} (hK : K.PosSemidef)
     (h : m → ℂ) : star h ⬝ᵥ (K⁻¹ *ᵥ h) = (gmmQuadForm K h : ℂ) := by
   apply Complex.ext <;> simp [gmmQuadForm_def, im_dotProduct_mulVec_eq_zero hK.inv.isHermitian h]
+
 /-- Nonnegativity of `gmmQuadForm` for positive semidefinite `K`. -/
 theorem gmmQuadForm_nonneg {K : Matrix m m ℂ} (hK : K.PosSemidef) (h : m → ℂ) :
     0 ≤ gmmQuadForm K h := (Complex.le_def.mp (hK.inv.dotProduct_mulVec_nonneg h)).1
+
 /-- Strict positivity of `gmmQuadForm` for positive definite `K` and nonzero `h`. -/
 theorem gmmQuadForm_pos {K : Matrix m m ℂ} (hK : K.PosDef) {h : m → ℂ} (hh : h ≠ 0) :
     0 < gmmQuadForm K h := (Complex.lt_def.mp (hK.inv.dotProduct_mulVec_pos hh)).1
@@ -290,19 +310,24 @@ theorem gmmQuadForm_pos {K : Matrix m m ℂ} (hK : K.PosDef) {h : m → ℂ} (hh
 /-- Weighted GMM Hessian / information matrix `Gᴴ K⁻¹ G`. -/
 noncomputable def gmmHessian (G : Matrix m n ℂ) (K : Matrix m m ℂ) : Matrix n n ℂ :=
   Gᴴ * K⁻¹ * G
+
 lemma gmmHessian_def (G : Matrix m n ℂ) (K : Matrix m m ℂ) :
     gmmHessian G K = Gᴴ * K⁻¹ * G := by rfl
+
 /-- The GMM Hessian `Gᴴ K⁻¹ G` is Hermitian whenever `K` is Hermitian. -/
 theorem isHermitian_gmmHessian (G : Matrix m n ℂ) {K : Matrix m m ℂ} (hK : K.IsHermitian) :
     (gmmHessian G K).IsHermitian :=
   isHermitian_conjTranspose_mul_mul G (by rw [IsHermitian, conjTranspose_nonsing_inv, hK.eq])
+
 /-- The GMM Hessian `Gᴴ K⁻¹ G` is positive semidefinite whenever `K` is positive semidefinite. -/
 theorem posSemidef_gmmHessian [Finite n] (G : Matrix m n ℂ) {K : Matrix m m ℂ}
     (hK : K.PosSemidef) : (gmmHessian G K).PosSemidef := hK.inv.conjTranspose_mul_mul_same G
+
 /-- The GMM Hessian `Gᴴ K⁻¹ G` is positive definite when `K.PosDef` and `G.mulVec` is injective. -/
 theorem posDef_gmmHessian [Fintype n] {G : Matrix m n ℂ} {K : Matrix m m ℂ} (hK : K.PosDef)
     (hG : Function.Injective G.mulVec) : (gmmHessian G K).PosDef :=
   hK.inv.conjTranspose_mul_mul_same hG
+
 /-- Positive definiteness of `gmmHessian G C` forces `G.mulVec` to be injective, so `gmmHessian G K`
 is positive definite for every positive definite weight matrix `K`. -/
 theorem posDef_gmmHessian_of_posDef [Finite n] {G : Matrix m n ℂ} {C K : Matrix m m ℂ}
@@ -316,14 +341,17 @@ theorem posDef_gmmHessian_of_posDef [Finite n] {G : Matrix m n ℂ} {C K : Matri
 /-- Weighted GMM score covariance matrix `Gᴴ K⁻¹ C K⁻¹ G`. -/
 noncomputable def gmmScoreCov (G : Matrix m n ℂ) (K C : Matrix m m ℂ) : Matrix n n ℂ :=
   Gᴴ * K⁻¹ * C * K⁻¹ * G
+
 lemma gmmScoreCov_def (G : Matrix m n ℂ) (K C : Matrix m m ℂ) :
     gmmScoreCov G K C = Gᴴ * K⁻¹ * C * K⁻¹ * G := by rfl
+
 /-- `gmmScoreCov G K C` is Hermitian whenever `K` and `C` are Hermitian. -/
 theorem isHermitian_gmmScoreCov (G : Matrix m n ℂ) {K C : Matrix m m ℂ}
     (hK : K.IsHermitian) (hC : C.IsHermitian) : (gmmScoreCov G K C).IsHermitian := by
   rw [gmmScoreCov_def, IsHermitian]
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_nonsing_inv,
     hK.eq, hC.eq, Matrix.mul_assoc]
+
 /-- `gmmScoreCov G K C` is positive semidefinite when `K` is Hermitian and `C` is PSD. -/
 theorem posSemidef_gmmScoreCov [Finite n] (G : Matrix m n ℂ) {K C : Matrix m m ℂ}
     (hK : K.IsHermitian) (hC : C.PosSemidef) : (gmmScoreCov G K C).PosSemidef := by
@@ -331,6 +359,7 @@ theorem posSemidef_gmmScoreCov [Finite n] (G : Matrix m n ℂ) {K C : Matrix m m
     rw [gmmScoreCov_def, conjTranspose_mul, conjTranspose_nonsing_inv, hK.eq]
     simp only [Matrix.mul_assoc]]
   exact hC.conjTranspose_mul_mul_same (K⁻¹ * G)
+
 /-- At optimal weighting `K = C` with invertible `C`, `gmmScoreCov G C C = gmmHessian G C`. -/
 theorem gmmScoreCov_self (G : Matrix m n ℂ) {C : Matrix m m ℂ} (hC : IsUnit C) :
     gmmScoreCov G C C = gmmHessian G C := by
@@ -344,26 +373,31 @@ variable [Fintype n] [DecidableEq n]
 /-- GMM sandwich asymptotic covariance `(Gᴴ K⁻¹ G)⁻¹ (Gᴴ K⁻¹ C K⁻¹ G) (Gᴴ K⁻¹ G)⁻¹`. -/
 noncomputable def gmmSandwichCov (G : Matrix m n ℂ) (K C : Matrix m m ℂ) : Matrix n n ℂ :=
   (gmmHessian G K)⁻¹ * gmmScoreCov G K C * (gmmHessian G K)⁻¹
+
 lemma gmmSandwichCov_def (G : Matrix m n ℂ) (K C : Matrix m m ℂ) :
     gmmSandwichCov G K C = (gmmHessian G K)⁻¹ * gmmScoreCov G K C * (gmmHessian G K)⁻¹ := by rfl
+
 /-- `gmmSandwichCov G K C` is Hermitian whenever `K` and `C` are Hermitian. -/
 theorem isHermitian_gmmSandwichCov (G : Matrix m n ℂ) {K C : Matrix m m ℂ}
     (hK : K.IsHermitian) (hC : C.IsHermitian) : (gmmSandwichCov G K C).IsHermitian := by
   rw [gmmSandwichCov_def, IsHermitian]
   simp only [conjTranspose_mul, conjTranspose_nonsing_inv, (isHermitian_gmmHessian G hK).eq,
     (isHermitian_gmmScoreCov G hK hC).eq, Matrix.mul_assoc]
+
 /-- `gmmSandwichCov G K C` is positive semidefinite when `K` is Hermitian and `C` is PSD. -/
 theorem posSemidef_gmmSandwichCov (G : Matrix m n ℂ) {K C : Matrix m m ℂ}
     (hK : K.IsHermitian) (hC : C.PosSemidef) : (gmmSandwichCov G K C).PosSemidef := by
   rw [show gmmSandwichCov G K C = (gmmHessian G K)⁻¹ᴴ * gmmScoreCov G K C * (gmmHessian G K)⁻¹ by
     rw [conjTranspose_nonsing_inv, (isHermitian_gmmHessian G hK).eq, gmmSandwichCov_def]]
   exact (posSemidef_gmmScoreCov G hK hC).conjTranspose_mul_mul_same _
+
 /-- At optimal weighting `K = C`, the GMM sandwich covariance collapses to `(Gᴴ C⁻¹ G)⁻¹`. -/
 theorem gmmSandwichCov_self {G : Matrix m n ℂ} {C : Matrix m m ℂ}
     (hC : C.PosDef) (hHC : (gmmHessian G C).PosDef) :
     gmmSandwichCov G C C = (Gᴴ * C⁻¹ * G)⁻¹ := by
   rw [gmmSandwichCov_def, gmmScoreCov_self G hC.isUnit,
     nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).mp hHC.isUnit), Matrix.one_mul, gmmHessian_def]
+
 /-- Exact Gauss–Markov discrepancy factorization `gmmSandwichCov G K C - (Gᴴ C⁻¹ G)⁻¹ = A C Aᴴ`
 for `A = (gmmHessian G K)⁻¹ * Gᴴ * K⁻¹ - (gmmHessian G C)⁻¹ * Gᴴ * C⁻¹`. -/
 theorem gmmSandwichCov_sub_optimal_eq {G : Matrix m n ℂ} {C K : Matrix m m ℂ}
@@ -407,6 +441,7 @@ theorem gmmSandwichCov_sub_optimal_eq {G : Matrix m n ℂ} {C K : Matrix m m ℂ
       mul_nonsing_inv C hCdet, Matrix.mul_one, hB₀G, Matrix.one_mul]
   rw [conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.sub_mul,
     h11, h10, h01, h00, gmmHessian_def]; abel
+
 /-- **Gauss–Markov Loewner optimality** of optimal GMM weighting: for positive definite `C`, `K`
 and `(gmmHessian G C).PosDef`, `gmmSandwichCov G K C - (Gᴴ C⁻¹ G)⁻¹` is positive semidefinite. -/
 theorem posSemidef_gmmSandwichCov_sub_optimal {G : Matrix m n ℂ} {C K : Matrix m m ℂ}
@@ -427,8 +462,10 @@ section KroneckerFactorization
 def separableJacobian {m n α : Type*} [Mul α] (ψ : m → α) (R : Matrix n n α) :
     Matrix (m × n) n α :=
   Matrix.of fun ja b ↦ ψ ja.1 * R ja.2 b
+
 lemma separableJacobian_def {m n α : Type*} [Mul α] (ψ : m → α) (R : Matrix n n α) :
     separableJacobian ψ R = Matrix.of fun ja b ↦ ψ ja.1 * R ja.2 b := by rfl
+
 @[simp, grind =]
 theorem separableJacobian_apply {m n α : Type*} [Mul α] (ψ : m → α) (R : Matrix n n α)
     (ja : m × n) (b : n) : separableJacobian ψ R ja b = ψ ja.1 * R ja.2 b := by rfl
@@ -599,8 +636,10 @@ theorem _root_.InformationTheory.HasLocationScore.integral_cexp_mul_score
 /-- Location-shift Fourier derivative vector `j ↦ i u_j φ(u_j)` on a grid `u : ι → ℝ`. -/
 def ecfLocationDeriv {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) : ι → ℂ :=
   fun j ↦ Complex.I * u j * φ (u j)
+
 lemma ecfLocationDeriv_def {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) :
     ecfLocationDeriv φ u = fun j ↦ Complex.I * u j * φ (u j) := by rfl
+
 @[simp, grind =]
 theorem ecfLocationDeriv_apply {ι : Type*} (φ : ℝ → ℂ) (u : ι → ℝ) (j : ι) :
     ecfLocationDeriv φ u j = Complex.I * u j * φ (u j) := by rfl
@@ -778,23 +817,28 @@ section BlockCharFun
 noncomputable def blockCharFun {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (μ : Measure Ω)
     (L : ℕ) (u : Fin L → ℝ) : ℂ :=
   ∫ ω, Complex.exp (Complex.I * ∑ l : Fin L, u l * X l ω) ∂μ
+
 lemma blockCharFun_def {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (μ : Measure Ω)
     (L : ℕ) (u : Fin L → ℝ) :
     blockCharFun X μ L u = ∫ ω, Complex.exp (Complex.I * ∑ l : Fin L, u l * X l ω) ∂μ := by rfl
+
 @[simp, grind =]
 theorem blockCharFun_zero_lag {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (μ : Measure Ω)
     [IsProbabilityMeasure μ] (u : Fin 0 → ℝ) : blockCharFun X μ 0 u = 1 := by
   simp [blockCharFun_def, probReal_univ]
+
 @[simp, grind =]
 theorem blockCharFun_zero_freq {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (μ : Measure Ω)
     [IsProbabilityMeasure μ] (L : ℕ) : blockCharFun X μ L 0 = 1 := by
   simp [blockCharFun_def, probReal_univ]
+
 /-- Conjugate symmetry of `blockCharFun`: evaluating at `-u` conjugates the value. -/
 theorem blockCharFun_neg {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (μ : Measure Ω)
     (L : ℕ) (u : Fin L → ℝ) : blockCharFun X μ L (-u) = star (blockCharFun X μ L u) := by
   rw [blockCharFun_def, blockCharFun_def, Complex.star_def, ← integral_conj]
   refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_); dsimp only
   rw [← Complex.exp_conj]; congr 1; simp [Complex.conj_I, Complex.conj_ofReal]
+
 /-- Pointwise norm bound `‖blockCharFun X μ L u‖ ≤ 1` for any probability measure `μ`. -/
 theorem norm_blockCharFun_le_one {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (μ : Measure Ω)
     [IsProbabilityMeasure μ] (L : ℕ) (u : Fin L → ℝ) : ‖blockCharFun X μ L u‖ ≤ 1 := by
@@ -809,6 +853,7 @@ theorem norm_blockCharFun_le_one {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → 
             ((∑ l : Fin L, u l * X l ω : ℝ) : ℂ) * Complex.I by ring,
           Complex.norm_exp_ofReal_mul_I])
     _ = 1 := by simp [probReal_univ]
+
 /-- **Multi-lag block characteristic function factorization**: under `iIndepFun X μ`, the `L`-lag
 block characteristic function factors into the product of marginal characteristic functions. -/
 theorem blockCharFun_eq_prod_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω]

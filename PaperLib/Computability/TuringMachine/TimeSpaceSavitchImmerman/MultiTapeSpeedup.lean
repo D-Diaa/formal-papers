@@ -99,6 +99,7 @@ private instance instFintypeHeadMoveSpeed : Fintype HeadMove :=
      fun d ↦ by cases d <;> rfl⟩
 
 private def speedDiv (B : ℕ) (p : ℤ) : ℤ := p / (B : ℤ)
+
 private def speedMod (B : ℕ) (hB : 0 < B) (p : ℤ) : Fin B :=
   ⟨(p % (B : ℤ)).toNat, by
     have := Int.emod_nonneg p (by omega : (B : ℤ) ≠ 0)
@@ -122,7 +123,9 @@ private lemma speed_div_mod_unique {B : ℕ} (hB : 0 < B) (q : ℤ) (r : Fin B) 
       Int.emod_eq_of_lt hr0 hrlt, Int.toNat_natCast])⟩
 
 private abbrev SpeedInCell := Option Bool × Bool × Bool
+
 private abbrev SpeedInBlock (B : ℕ) := Fin B → Option SpeedInCell
+
 private abbrev SpeedWorkBlock (Γ : Type) (B : ℕ) := Fin B → Option Γ
 
 private def speedEncIn (input : List Bool) (p : ℤ) : Option SpeedInCell :=

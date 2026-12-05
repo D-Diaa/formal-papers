@@ -434,17 +434,24 @@ section RightComodMonoidalSimp
 variable {B : C} [BimonObj B]
 
 @[simp] theorem rightComod_tensorUnit_X : (𝟙_ (RightComod C B)).X = 𝟙_ C := rfl
+
 @[simp] theorem rightComod_tensorObj_X (M N : RightComod C B) : (M ⊗ N).X = M.X ⊗ N.X := rfl
+
 @[simp] theorem rightComod_whiskerLeft_hom (M : RightComod C B) {N₁ N₂ : RightComod C B}
     (g : N₁ ⟶ N₂) : (M ◁ g).hom = M.X ◁ g.hom := rfl
+
 @[simp] theorem rightComod_whiskerRight_hom {M₁ M₂ : RightComod C B} (f : M₁ ⟶ M₂)
     (N : RightComod C B) : (f ▷ N).hom = f.hom ▷ N.X := rfl
+
 @[simp] theorem rightComod_tensorHom_hom {M₁ N₁ M₂ N₂ : RightComod C B} (f : M₁ ⟶ N₁)
     (g : M₂ ⟶ N₂) : (f ⊗ₘ g).hom = f.hom ⊗ₘ g.hom := rfl
+
 @[simp] theorem rightComod_associator_hom_hom (M N P : RightComod C B) :
     (α_ M N P).hom.hom = (α_ M.X N.X P.X).hom := rfl
+
 @[simp] theorem rightComod_leftUnitor_hom_hom (M : RightComod C B) :
     (λ_ M).hom.hom = (λ_ M.X).hom := rfl
+
 @[simp] theorem rightComod_rightUnitor_hom_hom (M : RightComod C B) :
     (ρ_ M).hom.hom = (ρ_ M.X).hom := rfl
 
@@ -629,11 +636,14 @@ theorem ofDualRightComodFunctor_comp_dualRightComodFunctor (H H' : C) [HopfObj H
 
 @[simp] theorem modEquivDualRightComod_functor (H H' : C) [HopfObj H] [ExactPairing H H'] :
     (modEquivDualRightComod H H').functor = dualRightComodFunctor H H' := rfl
+
 @[simp] theorem modEquivDualRightComod_inverse (H H' : C) [HopfObj H] [ExactPairing H H'] :
     (modEquivDualRightComod H H').inverse = ofDualRightComodFunctor H H' := rfl
+
 @[simp] theorem modEquivDualRightComod_unitIso_hom_app_hom (H H' : C) [HopfObj H]
     [ExactPairing H H'] (M : Mod C H) :
     ((modEquivDualRightComod H H').unitIso.hom.app M).hom = 𝟙 M.X := rfl
+
 @[simp] theorem modEquivDualRightComod_counitIso_hom_app_hom (H H' : C) [HopfObj H]
     [ExactPairing H H'] (M : @RightComod C _ _ H' (dualHopfObj H H').toComonObj) :
     @RightComod.Hom.hom C _ _ H' (dualHopfObj H H').toComonObj _ _
@@ -707,18 +717,21 @@ theorem dualRightComodFunctor_ε_hom (H H' : C) [HopfObj H] [ExactPairing H H'] 
         (@rightComodMonoidalCategory C _ _ _ H' (dualHopfObj H H').toBimonObj)
         (dualRightComodFunctor H H')
         (instMonoidalDualRightComodFunctor H H').toLaxMonoidal) = 𝟙 (𝟙_ C) := rfl
+
 theorem dualRightComodFunctor_η_hom (H H' : C) [HopfObj H] [ExactPairing H H'] :
     @RightComod.Hom.hom C _ _ H' (dualHopfObj H H').toComonObj _ _
       (@Functor.OplaxMonoidal.η (Mod C H) _ (Mod.instMonoidalCategory H) _ _
         (@rightComodMonoidalCategory C _ _ _ H' (dualHopfObj H H').toBimonObj)
         (dualRightComodFunctor H H')
         (instMonoidalDualRightComodFunctor H H').toOplaxMonoidal) = 𝟙 (𝟙_ C) := rfl
+
 theorem dualRightComodFunctor_μ_hom (H H' : C) [HopfObj H] [ExactPairing H H'] (M N : Mod C H) :
     @RightComod.Hom.hom C _ _ H' (dualHopfObj H H').toComonObj _ _
       (@Functor.LaxMonoidal.μ (Mod C H) _ (Mod.instMonoidalCategory H) _ _
         (@rightComodMonoidalCategory C _ _ _ H' (dualHopfObj H H').toBimonObj)
         (dualRightComodFunctor H H')
         (instMonoidalDualRightComodFunctor H H').toLaxMonoidal M N) = 𝟙 (M.X ⊗ N.X) := rfl
+
 theorem dualRightComodFunctor_δ_hom (H H' : C) [HopfObj H] [ExactPairing H H'] (M N : Mod C H) :
     @RightComod.Hom.hom C _ _ H' (dualHopfObj H H').toComonObj _ _
       (@Functor.OplaxMonoidal.δ (Mod C H) _ (Mod.instMonoidalCategory H) _ _
@@ -766,8 +779,10 @@ abbrev doiHopfActionSignature : TensorSignature.{0, 0} where
 
 @[simp] theorem doiHopfPortObj_hopf {C : Type u₁} (H H' A : C) :
     doiHopfPortObj H H' A .hopf = H := rfl
+
 @[simp] theorem doiHopfPortObj_dualHopf {C : Type u₁} (H H' A : C) :
     doiHopfPortObj H H' A .dualHopf = H' := rfl
+
 @[simp] theorem doiHopfPortObj_carrier {C : Type u₁} (H H' A : C) :
     doiHopfPortObj H H' A .carrier = A := rfl
 
@@ -806,36 +821,47 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C] [Braide
 theorem doiHopfActionLift_def : doiHopfActionLift H H' A φ =
     FreeMonoidal.lift (S := doiHopfActionSignature)
       (doiHopfPortObj H H' A) (doiHopfActionCouponMap H H' A φ) := rfl
+
 @[simp] theorem doiHopfActionLift_obj_of (p : DoiHopfPort) :
     (doiHopfActionLift H H' A φ).obj (FreeMonoidal.of p) = doiHopfPortObj H H' A p := rfl
+
 @[simp] theorem doiHopfActionLift_obj_tensor (X Y : doiHopfActionSignature.FreeMonoidal) :
     (doiHopfActionLift H H' A φ).obj (X ⊗ Y) =
       (doiHopfActionLift H H' A φ).obj X ⊗ (doiHopfActionLift H H' A φ).obj Y := rfl
+
 @[simp] theorem doiHopfActionLift_obj_tensorUnit :
     (doiHopfActionLift H H' A φ).obj (𝟙_ doiHopfActionSignature.FreeMonoidal) = 𝟙_ C := rfl
+
 @[simp] theorem doiHopfActionLift_map_act :
     (doiHopfActionLift H H' A φ).map
       (FreeMonoidal.coupon (S := doiHopfActionSignature) DoiHopfCoupon.act) = φ :=
   FreeMonoidal.lift_map_coupon (S := doiHopfActionSignature) _ _ DoiHopfCoupon.act
+
 @[simp] theorem doiHopfActionLift_map_coact :
     (doiHopfActionLift H H' A φ).map
       (FreeMonoidal.coupon (S := doiHopfActionSignature) DoiHopfCoupon.coact) =
       dualCoactionOfAction H H' A φ :=
   FreeMonoidal.lift_map_coupon (S := doiHopfActionSignature) _ _ DoiHopfCoupon.coact
+
 @[simp] theorem doiHopfActionLift_map_eval :
     (doiHopfActionLift H H' A φ).map
       (FreeMonoidal.coupon (S := doiHopfActionSignature) DoiHopfCoupon.eval) = ε_ H H' :=
   FreeMonoidal.lift_map_coupon (S := doiHopfActionSignature) _ _ DoiHopfCoupon.eval
+
 @[simp] theorem doiHopfActionLift_map_coeval :
     (doiHopfActionLift H H' A φ).map
       (FreeMonoidal.coupon (S := doiHopfActionSignature) DoiHopfCoupon.coeval) = η_ H H' :=
   FreeMonoidal.lift_map_coupon (S := doiHopfActionSignature) _ _ DoiHopfCoupon.coeval
+
 @[simp] theorem doiHopfActionLift_ε : Functor.LaxMonoidal.ε (doiHopfActionLift H H' A φ) = 𝟙 _ :=
   rfl
+
 @[simp] theorem doiHopfActionLift_η : Functor.OplaxMonoidal.η (doiHopfActionLift H H' A φ) = 𝟙 _ :=
   rfl
+
 @[simp] theorem doiHopfActionLift_μ (X Y : doiHopfActionSignature.FreeMonoidal) :
     Functor.LaxMonoidal.μ (doiHopfActionLift H H' A φ) X Y = 𝟙 _ := rfl
+
 @[simp] theorem doiHopfActionLift_δ (X Y : doiHopfActionSignature.FreeMonoidal) :
     Functor.OplaxMonoidal.δ (doiHopfActionLift H H' A φ) X Y = 𝟙 _ := rfl
 
@@ -1283,21 +1309,29 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C] (A : C)
 theorem singleGeneratorLift_def : singleGeneratorLift A φ =
     FreeMonoidal.lift (S := singleGeneratorSignature)
       (singleGeneratorObj A) (singleGeneratorCouponMap A φ) := rfl
+
 @[simp] theorem singleGeneratorLift_obj_of (u : PUnit) :
     (singleGeneratorLift A φ).obj (FreeMonoidal.of u) = A := rfl
+
 @[simp] theorem singleGeneratorLift_obj_tensor (X Y : singleGeneratorSignature.FreeMonoidal) :
     (singleGeneratorLift A φ).obj (X ⊗ Y) =
       (singleGeneratorLift A φ).obj X ⊗ (singleGeneratorLift A φ).obj Y := rfl
+
 @[simp] theorem singleGeneratorLift_obj_tensorUnit :
     (singleGeneratorLift A φ).obj (𝟙_ singleGeneratorSignature.FreeMonoidal) = 𝟙_ C := rfl
+
 @[simp] theorem singleGeneratorLift_map_coupon (g : PUnit) :
     (singleGeneratorLift A φ).map (FreeMonoidal.coupon (S := singleGeneratorSignature) g) = φ := by
   cases g; exact FreeMonoidal.lift_map_coupon (S := singleGeneratorSignature) _ _ .unit
+
 @[simp] theorem singleGeneratorLift_ε : Functor.LaxMonoidal.ε (singleGeneratorLift A φ) = 𝟙 _ := rfl
+
 @[simp] theorem singleGeneratorLift_η : Functor.OplaxMonoidal.η (singleGeneratorLift A φ) = 𝟙 _ :=
   rfl
+
 @[simp] theorem singleGeneratorLift_μ (X Y : singleGeneratorSignature.FreeMonoidal) :
     Functor.LaxMonoidal.μ (singleGeneratorLift A φ) X Y = 𝟙 _ := rfl
+
 @[simp] theorem singleGeneratorLift_δ (X Y : singleGeneratorSignature.FreeMonoidal) :
     Functor.OplaxMonoidal.δ (singleGeneratorLift A φ) X Y = 𝟙 _ := rfl
 

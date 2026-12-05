@@ -58,10 +58,13 @@ variable {V : Type*}
 /-- The finite set of off-diagonal unordered vertex pairs `{i, j}` (`i ≠ j`) in `Sym2 V`. -/
 def offDiagSym2 (V : Type*) [Fintype V] [DecidableEq V] : Finset (Sym2 V) :=
   Finset.univ.filter fun e : Sym2 V ↦ ¬ e.IsDiag
+
 theorem offDiagSym2_def (V : Type*) [Fintype V] [DecidableEq V] :
     offDiagSym2 V = Finset.univ.filter fun e : Sym2 V ↦ ¬ e.IsDiag := by rfl
+
 @[simp, grind =] theorem mem_offDiagSym2 [Fintype V] [DecidableEq V] {e : Sym2 V} :
     e ∈ offDiagSym2 V ↔ ¬ e.IsDiag := by simp [offDiagSym2]
+
 @[grind =] theorem mk_mem_offDiagSym2 [Fintype V] [DecidableEq V] {i j : V} :
     s(i, j) ∈ offDiagSym2 V ↔ i ≠ j := by simp
 
@@ -74,10 +77,13 @@ theorem card_offDiagSym2 (V : Type*) [Fintype V] [DecidableEq V] :
 /-- The finite set of all labeled acyclic simple graphs (forests) on `V`. -/
 noncomputable def labeledForests (V : Type*) [Fintype V] : Finset (SimpleGraph V) :=
   (Set.toFinite {F : SimpleGraph V | F.IsAcyclic}).toFinset
+
 theorem labeledForests_def (V : Type*) [Fintype V] :
     labeledForests V = (Set.toFinite {F : SimpleGraph V | F.IsAcyclic}).toFinset := by rfl
+
 @[simp, grind =] theorem mem_labeledForests [Fintype V] {F : SimpleGraph V} :
     F ∈ labeledForests V ↔ F.IsAcyclic := by simp [labeledForests]
+
 theorem bot_mem_labeledForests [Fintype V] : (⊥ : SimpleGraph V) ∈ labeledForests V :=
   mem_labeledForests.mpr isAcyclic_bot
 
@@ -89,10 +95,13 @@ theorem labeledForests_nonempty (V : Type*) [Fintype V] : (labeledForests V).Non
 noncomputable def forestEdgeFinset [Fintype V] [DecidableEq V] (F : SimpleGraph V) :
     Finset (offDiagSym2 V) :=
   (Set.toFinite {e : offDiagSym2 V | e.1 ∈ F.edgeSet}).toFinset
+
 theorem forestEdgeFinset_def [Fintype V] [DecidableEq V] (F : SimpleGraph V) :
     forestEdgeFinset F = (Set.toFinite {e : offDiagSym2 V | e.1 ∈ F.edgeSet}).toFinset := by rfl
+
 @[simp, grind =] theorem mem_forestEdgeFinset [Fintype V] [DecidableEq V] {F : SimpleGraph V}
     {e : offDiagSym2 V} : e ∈ forestEdgeFinset F ↔ e.1 ∈ F.edgeSet := by simp [forestEdgeFinset]
+
 @[simp, grind =] theorem forestEdgeFinset_bot [Fintype V] [DecidableEq V] :
     forestEdgeFinset (⊥ : SimpleGraph V) = ∅ := by ext e; simp
 
@@ -105,16 +114,20 @@ theorem forestEdgeFinset_mono [Fintype V] [DecidableEq V] {F G : SimpleGraph V} 
 noncomputable def extendForestParam [Fintype V] [DecidableEq V] (F : SimpleGraph V)
     (u : forestEdgeFinset F → ℝ) (e : offDiagSym2 V) : ℝ :=
   @dite ℝ (e ∈ forestEdgeFinset F) (Classical.propDecidable _) (fun h ↦ u ⟨e, h⟩) (fun _ ↦ 0)
+
 theorem extendForestParam_def [Fintype V] [DecidableEq V] (F : SimpleGraph V)
     (u : forestEdgeFinset F → ℝ) : extendForestParam F u = fun e ↦
       @dite ℝ (e ∈ forestEdgeFinset F) (Classical.propDecidable _)
         (fun h ↦ u ⟨e, h⟩) (fun _ ↦ 0) := by rfl
+
 @[simp, grind =] theorem extendForestParam_of_mem [Fintype V] [DecidableEq V] (F : SimpleGraph V)
     (u : forestEdgeFinset F → ℝ) {e : offDiagSym2 V} (he : e ∈ forestEdgeFinset F) :
     extendForestParam F u e = u ⟨e, he⟩ := by simp [extendForestParam, he]
+
 @[simp, grind =] theorem extendForestParam_of_notMem [Fintype V] [DecidableEq V]
     (F : SimpleGraph V) (u : forestEdgeFinset F → ℝ) {e : offDiagSym2 V}
     (he : e ∉ forestEdgeFinset F) : extendForestParam F u e = 0 := by simp [extendForestParam, he]
+
 @[grind =] theorem extendForestParam_coe [Fintype V] [DecidableEq V] (F : SimpleGraph V)
     (u : forestEdgeFinset F → ℝ) (e : forestEdgeFinset F) :
     extendForestParam F u e.1 = u e := extendForestParam_of_mem F u e.2
@@ -141,6 +154,7 @@ is reachable from `i`; empty otherwise. -/
 noncomputable def forestPathEdges (F : SimpleGraph V) (i j : V) : Finset (offDiagSym2 V) :=
   @dite (Finset (offDiagSym2 V)) (F.IsAcyclic ∧ F.Reachable i j) (Classical.propDecidable _)
     (fun h ↦ Finset.univ.filter fun e : offDiagSym2 V ↦ e.1 ∈ h.2.some.toPath.1.edges) (fun _ ↦ ∅)
+
 theorem forestPathEdges_def (F : SimpleGraph V) (i j : V) : forestPathEdges F i j =
     @dite (Finset (offDiagSym2 V)) (F.IsAcyclic ∧ F.Reachable i j) (Classical.propDecidable _)
       (fun h ↦ Finset.univ.filter fun e : offDiagSym2 V ↦ e.1 ∈ h.2.some.toPath.1.edges)
@@ -198,11 +212,13 @@ noncomputable def forestPairWeight (F : SimpleGraph V) (u : offDiagSym2 V → �
   if hij : i = j then 1
   else @dite ℝ (F.IsAcyclic ∧ F.Reachable i j) (Classical.propDecidable _)
     (fun h ↦ (forestPathEdges F i j).inf' (forestPathEdges_nonempty h.1 h.2 hij) u) (fun _ ↦ 0)
+
 theorem forestPairWeight_def (F : SimpleGraph V) (u : offDiagSym2 V → ℝ) (i j : V) :
     forestPairWeight F u i j = if hij : i = j then 1
       else @dite ℝ (F.IsAcyclic ∧ F.Reachable i j) (Classical.propDecidable _)
         (fun h ↦ (forestPathEdges F i j).inf' (forestPathEdges_nonempty h.1 h.2 hij) u)
         (fun _ ↦ 0) := by rfl
+
 @[simp, grind =] theorem forestPairWeight_self (F : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (i : V) : forestPairWeight F u i i = 1 := by simp [forestPairWeight]
 
@@ -273,9 +289,11 @@ theorem continuous_forestPairWeight (F : SimpleGraph V) (i j : V) :
 /-- Off-diagonal forest weakening map `offDiagSym2 V → ℝ` induced by `forestPairWeight F u`. -/
 noncomputable def forestOffDiag (F : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (e : offDiagSym2 V) : ℝ := Sym2.lift ⟨forestPairWeight F u, forestPairWeight_symm F u⟩ e.1
+
 theorem forestOffDiag_def (F : SimpleGraph V) (u : offDiagSym2 V → ℝ) :
     forestOffDiag F u =
       fun e ↦ Sym2.lift ⟨forestPairWeight F u, forestPairWeight_symm F u⟩ e.1 := by rfl
+
 @[simp, grind =] theorem forestOffDiag_mk (F : SimpleGraph V) (u : offDiagSym2 V → ℝ) {i j : V}
     (h : s(i, j) ∈ offDiagSym2 V) :
     forestOffDiag F u ⟨s(i, j), h⟩ = forestPairWeight F u i j := by rfl
@@ -308,10 +326,13 @@ theorem continuous_forestOffDiag (F : SimpleGraph V) :
 entries given by the minimum edge parameter along unique `F`-paths. -/
 noncomputable def forestMatrix (F : SimpleGraph V) (u : offDiagSym2 V → ℝ) : Matrix V V ℝ :=
   Matrix.of (forestPairWeight F u)
+
 theorem forestMatrix_def (F : SimpleGraph V) (u : offDiagSym2 V → ℝ) :
     forestMatrix F u = Matrix.of (forestPairWeight F u) := by rfl
+
 @[simp, grind =] theorem forestMatrix_apply (F : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (i j : V) : forestMatrix F u i j = forestPairWeight F u i j := by rfl
+
 @[grind =] theorem forestMatrix_diag (F : SimpleGraph V) (u : offDiagSym2 V → ℝ) (i : V) :
     forestMatrix F u i i = 1 := forestPairWeight_self F u i
 
@@ -378,10 +399,13 @@ def sigmaConnectedComponentEquiv {W : Type*} (F : SimpleGraph W) :
     have hc : F.connectedComponentMk v = c := (ConnectedComponent.mem_supp_iff c v).mp hv
     subst hc; rfl
   right_inv _ := rfl
+
 theorem sigmaConnectedComponentEquiv_def {W : Type*} (F : SimpleGraph W) :
     ⇑(sigmaConnectedComponentEquiv F) = fun p ↦ p.2.1 := by rfl
+
 @[simp, grind =] theorem sigmaConnectedComponentEquiv_apply {W : Type*} (F : SimpleGraph W)
     (p : Σ c : F.ConnectedComponent, c.supp) : sigmaConnectedComponentEquiv F p = p.2.1 := by rfl
+
 @[simp, grind =] theorem sigmaConnectedComponentEquiv_symm_apply {W : Type*} (F : SimpleGraph W)
     (v : W) : (sigmaConnectedComponentEquiv F).symm v =
       ⟨F.connectedComponentMk v, ⟨v, (ConnectedComponent.mem_supp_iff _ v).mpr rfl⟩⟩ := by rfl
@@ -397,9 +421,11 @@ theorem forestMatrix_eq_zero_of_not_reachable {F : SimpleGraph V} (u : offDiagSy
 noncomputable def componentForestMatrix (F : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (c : F.ConnectedComponent) : Matrix c.supp c.supp ℝ :=
   (forestMatrix F u).submatrix Subtype.val Subtype.val
+
 theorem componentForestMatrix_def (F : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (c : F.ConnectedComponent) :
     componentForestMatrix F u c = (forestMatrix F u).submatrix Subtype.val Subtype.val := by rfl
+
 @[simp, grind =] theorem componentForestMatrix_apply (F : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (c : F.ConnectedComponent) (i j : c.supp) :
     componentForestMatrix F u c i j = forestMatrix F u i.1 j.1 := by rfl
@@ -573,8 +599,10 @@ variable {ι : Type*} [DecidableEq ι] {E : Type*} [NormedAddCommGroup E] [Norme
 /-- Iterated first-order partial derivative $\partial^S f(x)$ along `S : Finset ι`. -/
 noncomputable def mixedPartial (S : Finset ι) (f : (ι → ℝ) → E) (x : ι → ℝ) : E :=
   S.toList.foldr (fun i g y ↦ fderiv ℝ g y (Pi.single i 1)) f x
+
 theorem mixedPartial_def (S : Finset ι) (f : (ι → ℝ) → E) (x : ι → ℝ) :
     mixedPartial S f x = S.toList.foldr (fun i g y ↦ fderiv ℝ g y (Pi.single i 1)) f x := by rfl
+
 @[simp, grind =] theorem mixedPartial_empty (f : (ι → ℝ) → E) (x : ι → ℝ) :
     mixedPartial ∅ f x = f x := by simp [mixedPartial]
 
@@ -661,13 +689,16 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 private def graphOfList (L : List (offDiagSym2 V)) : SimpleGraph V :=
   L.foldr (fun e G ↦ SimpleGraph.fromEdgeSet {e.1} ⊔ G) ⊥
+
 private lemma mem_edgeSet_fromEdgeSet_offDiag (e : offDiagSym2 V) (x : Sym2 V) :
     x ∈ (SimpleGraph.fromEdgeSet {e.1}).edgeSet ↔ x = e.1 := by
   rw [edgeSet_fromEdgeSet]; exact ⟨fun hx ↦ hx.1, fun h ↦ ⟨h, h.symm ▸ mem_offDiagSym2.mp e.2⟩⟩
+
 private lemma forestEdgeFinset_sup_fromEdgeSet (G : SimpleGraph V) (e : offDiagSym2 V) :
     forestEdgeFinset (G ⊔ SimpleGraph.fromEdgeSet {e.1}) = insert e (forestEdgeFinset G) := by
   ext a; simp only [mem_forestEdgeFinset, edgeSet_sup, Set.mem_union,
     mem_edgeSet_fromEdgeSet_offDiag, Finset.mem_insert, Subtype.ext_iff]; tauto
+
 private lemma forestEdgeFinset_graphOfList (L : List (offDiagSym2 V)) :
     forestEdgeFinset (graphOfList L) = L.toFinset := by
   induction L with
@@ -675,6 +706,7 @@ private lemma forestEdgeFinset_graphOfList (L : List (offDiagSym2 V)) :
   | cons e L ih =>
     change forestEdgeFinset (SimpleGraph.fromEdgeSet {e.1} ⊔ graphOfList L) = (e :: L).toFinset
     rw [sup_comm, forestEdgeFinset_sup_fromEdgeSet, ih, List.toFinset_cons]
+
 private lemma graphOfList_eq_iff {L : List (offDiagSym2 V)} {F : SimpleGraph V} :
     graphOfList L = F ↔ L.toFinset = forestEdgeFinset F := by
   refine ⟨fun h ↦ h ▸ (forestEdgeFinset_graphOfList L).symm, fun h ↦ ?_⟩
@@ -687,10 +719,13 @@ private lemma graphOfList_eq_iff {L : List (offDiagSym2 V)} {F : SimpleGraph V} 
 
 private def edgeEndpointsReachable (G : SimpleGraph V) (e : offDiagSym2 V) : Prop :=
   Sym2.lift ⟨G.Reachable, fun _ _ ↦ propext ⟨Reachable.symm, Reachable.symm⟩⟩ e.1
+
 private noncomputable def unreachedEdges (G : SimpleGraph V) : Finset (offDiagSym2 V) :=
   (Set.toFinite {e : offDiagSym2 V | ¬ edgeEndpointsReachable G e}).toFinset
+
 private lemma mem_unreachedEdges {G : SimpleGraph V} {e : offDiagSym2 V} :
     e ∈ unreachedEdges G ↔ ¬ edgeEndpointsReachable G e := by simp [unreachedEdges]
+
 private lemma notMem_forestEdgeFinset_of_mem_unreachedEdges {G : SimpleGraph V}
     {e : offDiagSym2 V} (he : e ∈ unreachedEdges G) : e ∉ forestEdgeFinset G := by
   obtain ⟨e₀, _⟩ := e; induction e₀ using Sym2.ind with | _ a b =>
@@ -735,11 +770,13 @@ private lemma card_sdiff_sup_fromEdgeSet_le {n : ℕ} {G : SimpleGraph V} {e : o
 private noncomputable def kruskalPoint (G : SimpleGraph V) (u : offDiagSym2 V → ℝ)
     (s : ℝ) (e : offDiagSym2 V) : ℝ :=
   @ite ℝ (edgeEndpointsReachable G e) (Classical.propDecidable _) (forestOffDiag G u e) s
+
 private lemma kruskalPoint_zero (G : SimpleGraph V) (u : offDiagSym2 V → ℝ) :
     kruskalPoint G u 0 = forestOffDiag G u := by
   ext ⟨e₀, _⟩; induction e₀ using Sym2.ind with | _ i j =>
     by_cases hr : G.Reachable i j <;>
       simp [kruskalPoint, edgeEndpointsReachable, hr, forestPairWeight_of_not_reachable]
+
 private lemma kruskalPoint_bot_one : kruskalPoint (⊥ : SimpleGraph V) 0 1 = fun _ ↦ 1 := by
   ext ⟨e₀, hnd⟩; induction e₀ using Sym2.ind with | _ i j =>
     have hnr : ¬ (⊥ : SimpleGraph V).Reachable i j := by simp [mk_mem_offDiagSym2.mp hnd]
@@ -840,6 +877,7 @@ private noncomputable def simplexIntegral {E : Type*} [NormedAddCommGroup E] [No
     (k : ℕ) → ((Fin k → ℝ) → E) → ℝ → E
   | 0, Φ, _ => Φ ![]
   | k + 1, Φ, top => ∫ s in (0 : ℝ)..top, simplexIntegral k (fun r ↦ Φ (Fin.cons s r)) s
+
 private lemma simplexIntegral_cast {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {m k : ℕ} (h : m = k) (Φ : (Fin m → ℝ) → E) (top : ℝ) :
     simplexIntegral m Φ top = simplexIntegral k (fun r ↦ Φ (r ∘ Fin.cast h)) top := by
@@ -867,12 +905,14 @@ private noncomputable def applyUpdates (u : offDiagSym2 V → ℝ) :
     (R : List (offDiagSym2 V)) → (Fin R.length → ℝ) → offDiagSym2 V → ℝ
   | [], _ => u
   | e₀ :: R', r => applyUpdates (Function.update u e₀ (r 0)) R' (Fin.tail r)
+
 private lemma continuous_update_pair {α : Type*} [TopologicalSpace α] (e₀ : offDiagSym2 V)
     {g : α → offDiagSym2 V → ℝ} (hg : Continuous g) {v : α → ℝ} (hv : Continuous v) :
     Continuous fun a ↦ Function.update (g a) e₀ (v a) := by
   refine continuous_pi fun e ↦ ?_; by_cases h : e = e₀
   · subst h; simp only [Function.update_self]; exact hv
   · simp only [Function.update_of_ne h]; exact (continuous_apply e).comp hg
+
 private lemma continuous_applyUpdates (R : List (offDiagSym2 V)) :
     Continuous fun p : (offDiagSym2 V → ℝ) × (Fin R.length → ℝ) ↦ applyUpdates p.1 R p.2 := by
   induction R with
@@ -883,12 +923,14 @@ private lemma continuous_applyUpdates (R : List (offDiagSym2 V)) :
       (continuous_update_pair e₀ continuous_fst
         ((continuous_apply (0 : Fin (R'.length + 1))).comp continuous_snd))
       (continuous_pi fun i ↦ (continuous_apply i.succ).comp continuous_snd))
+
 private lemma applyUpdates_of_notMem (u : offDiagSym2 V → ℝ) (R : List (offDiagSym2 V))
     (r : Fin R.length → ℝ) {e : offDiagSym2 V} (he : e ∉ R) : applyUpdates u R r e = u e := by
   induction R generalizing u with
   | nil => rfl
   | cons e₀ R' ih =>
     rw [List.mem_cons, not_or] at he; rw [applyUpdates, ih _ _ he.2, Function.update_of_ne he.1]
+
 private lemma applyUpdates_get {R : List (offDiagSym2 V)} (hnd : R.Nodup)
     (u : offDiagSym2 V → ℝ) (r : Fin R.length → ℝ) (i : Fin R.length) :
     applyUpdates u R r R[i] = r i := by
@@ -1030,6 +1072,7 @@ private lemma mem_kruskalHistoriesAux_iff :
 private def closedSimplex : (k : ℕ) → ℝ → Set (Fin k → ℝ)
   | 0, _ => Set.univ
   | k + 1, top => {r | r 0 ∈ Set.Icc 0 top ∧ Fin.tail r ∈ closedSimplex k (r 0)}
+
 private lemma closedSimplex_eq : ∀ (k : ℕ) (top : ℝ),
     closedSimplex k top = {r : Fin k → ℝ | (∀ i, r i ∈ Set.Icc 0 top) ∧ Antitone r}
   | 0, _ => by ext r; simp [closedSimplex, Antitone]
@@ -1041,6 +1084,7 @@ private lemma closedSimplex_eq : ∀ (k : ℕ) (top : ℝ),
     refine Fin.cases (Fin.cases (fun _ ↦ le_rfl) (fun j' _ ↦ (htb j').2) j) (fun i' ↦ ?_) i hij
     exact Fin.cases (fun h ↦ absurd h (Nat.not_le_of_gt (Fin.succ_pos i')))
       (fun _ hij' ↦ hta (Fin.succ_le_succ_iff.mp hij')) j
+
 private lemma measurableSet_closedSimplex (k : ℕ) (top : ℝ) :
     MeasurableSet (closedSimplex k top) := by
   rw [closedSimplex_eq, Set.ofPred_and]; refine (IsClosed.inter ?_ ?_).measurableSet
@@ -1055,6 +1099,7 @@ private lemma measurableSet_closedSimplex (k : ℕ) (top : ℝ) :
 
 private lemma isProbabilityMeasure_restrict_Icc :
     IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) := ⟨by simp [Real.volume_Icc]⟩
+
 private lemma integrable_pi_restrict_Icc {ι : Type*} [Fintype ι] {E : Type*}
     [NormedAddCommGroup E] {Ψ : (ι → ℝ) → E} (hΨ : Continuous Ψ) :
     Integrable Ψ (Measure.pi fun _ : ι ↦ volume.restrict (Set.Icc (0 : ℝ) 1)) := by
@@ -1406,6 +1451,7 @@ theorem posSemidef_forestMatrix_pathGraph (n : ℕ) {u : offDiagSym2 (Fin n) →
 /-- Symmetric unit-diagonal `[0, 1]` matrix on `Fin 3` violating forest ultrametricity. -/
 def nonUltrametricMatrixFinThree : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![1, 1, 0], ![1, 1, 1], ![0, 1, 1]]
+
 theorem nonUltrametricMatrixFinThree_def :
     nonUltrametricMatrixFinThree = Matrix.of ![![1, 1, 0], ![1, 1, 1], ![0, 1, 1]] := by rfl
 

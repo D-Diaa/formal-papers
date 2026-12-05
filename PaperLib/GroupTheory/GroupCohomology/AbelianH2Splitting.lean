@@ -147,6 +147,7 @@ def IsSymmetric (α : FactorSet A B) : Prop := ∀ a₁ a₂ : A, α (a₁, a₂
 
 @[simp, grind =] theorem isSymmetric_iff (α : FactorSet A B) :
     α.IsSymmetric ↔ ∀ a₁ a₂ : A, α (a₁, a₂) = α (a₂, a₁) := Iff.rfl
+
 theorem isSymmetric_one : (1 : FactorSet A B).IsSymmetric := fun _ _ ↦ by simp
 
 /-- Pointwise product of symmetric factor sets is symmetric. -/

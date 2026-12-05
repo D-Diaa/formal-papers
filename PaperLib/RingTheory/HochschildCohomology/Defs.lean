@@ -75,16 +75,21 @@ theorem ext_apply {f g : HochschildCochain R Λ n} (h : ∀ a, f a = g a) : f = 
 
 /-- Zero `n`-cochain. -/
 instance : Zero (HochschildCochain R Λ n) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition of `n`-cochains. -/
 instance : Add (HochschildCochain R Λ n) := ⟨fun f g ↦ ⟨f.toMultilinearMap + g.toMultilinearMap⟩⟩
+
 /-- Default inhabitant of `HochschildCochain R Λ n` is `0`. -/
 instance : Inhabited (HochschildCochain R Λ n) := ⟨0⟩
+
 /-- Pointwise scalar action on `n`-cochains. -/
 instance {S : Type*} [DistribSMul S Λ] [SMulCommClass R S Λ] :
     SMul S (HochschildCochain R Λ n) := ⟨fun c f ↦ ⟨c • f.toMultilinearMap⟩⟩
+
 /-- Additive commutative monoid structure on `HochschildCochain R Λ n`. -/
 instance : AddCommMonoid (HochschildCochain R Λ n) :=
   toMultilinearMap_injective.addCommMonoid toMultilinearMap rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `R`-module structure on `HochschildCochain R Λ n`. -/
 instance : Module R (HochschildCochain R Λ n) :=
   toMultilinearMap_injective.module R
@@ -92,13 +97,18 @@ instance : Module R (HochschildCochain R Λ n) :=
 
 @[simp] theorem coe_mk (f : (Fin n → Λ) →ₘₗ[R] Λ) :
     ⇑(mk f : HochschildCochain R Λ n) = f := (rfl)
+
 @[simp] theorem toMultilinearMap_mk (f : (Fin n → Λ) →ₘₗ[R] Λ) :
     (mk f : HochschildCochain R Λ n).toMultilinearMap = f := (rfl)
+
 @[simp] theorem coe_toMultilinearMap (f : HochschildCochain R Λ n) :
     ⇑f.toMultilinearMap = f := (rfl)
+
 @[simp] theorem zero_apply (a : Fin n → Λ) : (0 : HochschildCochain R Λ n) a = 0 := (rfl)
+
 @[simp] theorem add_apply (f g : HochschildCochain R Λ n) (a : Fin n → Λ) :
     (f + g) a = f a + g a := (rfl)
+
 @[simp] theorem smul_apply (c : R) (f : HochschildCochain R Λ n) (a : Fin n → Λ) :
     (c • f) a = c • f a := (rfl)
 
@@ -107,8 +117,10 @@ def ofMultilinearMap (f : (Fin n → Λ) →ₘₗ[R] Λ) : HochschildCochain R 
 
 @[simp] theorem ofMultilinearMap_apply (f : (Fin n → Λ) →ₘₗ[R] Λ)
     (a : Fin n → Λ) : ofMultilinearMap f a = f a := (rfl)
+
 @[simp] theorem toMultilinearMap_ofMultilinearMap (f : (Fin n → Λ) →ₘₗ[R] Λ) :
     (ofMultilinearMap f).toMultilinearMap = f := (rfl)
+
 @[simp] theorem ofMultilinearMap_toMultilinearMap (f : HochschildCochain R Λ n) :
     ofMultilinearMap f.toMultilinearMap = f := (rfl)
 
@@ -136,6 +148,7 @@ def linearEquivMultilinear (n : ℕ) :
 
 @[simp] theorem linearEquivMultilinear_apply {n : ℕ} (f : HochschildCochain R Λ n) :
     linearEquivMultilinear R Λ n f = f.toMultilinearMap := (rfl)
+
 @[simp] theorem linearEquivMultilinear_symm_apply {n : ℕ}
     (f : (Fin n → Λ) →ₘₗ[R] Λ) :
     (linearEquivMultilinear R Λ n).symm f = ofMultilinearMap f := (rfl)
@@ -160,6 +173,7 @@ def piTensorEquiv (n : ℕ) :
     (linearEquivMultilinear R Λ 0).symm
 
 @[simp] theorem constOfIsEmpty_apply (x : Λ) (a : Fin 0 → Λ) : constOfIsEmpty R Λ x a = x := (rfl)
+
 @[simp] theorem constOfIsEmpty_symm_apply (f : HochschildCochain R Λ 0) :
     (constOfIsEmpty R Λ).symm f = f 0 := (rfl)
 
@@ -173,6 +187,7 @@ def ofSubsingleton : (Λ →ₗ[R] Λ) ≃ₗ[R] HochschildCochain R Λ 1 :=
 
 @[simp] theorem ofSubsingleton_apply (φ : Λ →ₗ[R] Λ) (a : Fin 1 → Λ) :
     ofSubsingleton R Λ φ a = φ (a 0) := (rfl)
+
 @[simp] theorem ofSubsingleton_symm_apply (f : HochschildCochain R Λ 1) (x : Λ) :
     (ofSubsingleton R Λ).symm f x = f (fun _ ↦ x) := (rfl)
 
@@ -184,8 +199,10 @@ variable {R Λ : Type*} [CommSemiring R] [Ring Λ] [Algebra R Λ] {n : ℕ}
 
 /-- Pointwise negation of `n`-cochains. -/
 instance : Neg (HochschildCochain R Λ n) := ⟨fun f ↦ ⟨-f.toMultilinearMap⟩⟩
+
 /-- Pointwise subtraction of `n`-cochains. -/
 instance : Sub (HochschildCochain R Λ n) := ⟨fun f g ↦ ⟨f.toMultilinearMap - g.toMultilinearMap⟩⟩
+
 /-- Additive commutative group structure on `HochschildCochain R Λ n`. -/
 instance : AddCommGroup (HochschildCochain R Λ n) :=
   { toMultilinearMap_injective.addCommGroup toMultilinearMap rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
@@ -193,8 +210,10 @@ instance : AddCommGroup (HochschildCochain R Λ n) :=
     toAddCommMonoid := inferInstance }
 
 @[simp] theorem neg_apply (f : HochschildCochain R Λ n) (a : Fin n → Λ) : (-f) a = -f a := (rfl)
+
 @[simp] theorem sub_apply (f g : HochschildCochain R Λ n) (a : Fin n → Λ) :
     (f - g) a = f a - g a := (rfl)
+
 @[simp] theorem zsmul_apply (k : ℤ) (f : HochschildCochain R Λ n) (a : Fin n → Λ) :
     (k • f) a = k • f a := (rfl)
 
@@ -319,6 +338,7 @@ def cupProductHom {m n : ℕ} :
 
 /-- Graded multiplicative unit on `HochschildCochain R Λ`. -/
 instance : GradedMonoid.GOne (HochschildCochain R Λ) := ⟨one⟩
+
 /-- Graded cup-product multiplication on `HochschildCochain R Λ`. -/
 instance : GradedMonoid.GMul (HochschildCochain R Λ) := ⟨fun f g ↦ f.cupProduct g⟩
 
@@ -436,9 +456,11 @@ namespace HochschildComplex
 /-- Default inhabitant of `HochschildComplex R Λ` is `0`. -/
 instance : Inhabited (HochschildComplex R Λ) :=
   inferInstanceAs (Inhabited (DirectSum ℕ (HochschildCochain R Λ)))
+
 /-- Ring structure on `HochschildComplex R Λ` induced by the cup product. -/
 noncomputable instance : Ring (HochschildComplex R Λ) :=
   inferInstanceAs (Ring (DirectSum ℕ (HochschildCochain R Λ)))
+
 /-- `R`-algebra structure on `HochschildComplex R Λ`. -/
 noncomputable instance : Algebra R (HochschildComplex R Λ) :=
   inferInstanceAs (Algebra R (DirectSum ℕ (HochschildCochain R Λ)))

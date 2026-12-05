@@ -290,8 +290,10 @@ instance instSigmaBooleanHomClass : SigmaBooleanHomClass (SigmaBooleanHom A B) A
   map_csup f := f.map_csup'
 
 @[simp, grind =] lemma toFun_eq_coe (f : SigmaBooleanHom A B) : f.toFun = f := rfl
+
 @[simp, grind =] lemma coe_toBoundedLatticeHom (f : SigmaBooleanHom A B) :
     ⇑f.toBoundedLatticeHom = f := rfl
+
 @[simp, grind =] lemma coe_mk (f : BoundedLatticeHom A B) (hf) :
     ⇑(SigmaBooleanHom.mk f hf) = f := rfl
 
@@ -306,6 +308,7 @@ protected def id : SigmaBooleanHom A A where
   map_csup' _ := rfl
 
 @[simp, grind =] lemma coe_id : ⇑(SigmaBooleanHom.id A) = _root_.id := rfl
+
 @[simp, grind =] lemma id_apply (a : A) : SigmaBooleanHom.id A a = a := rfl
 
 /-- Composition of $\sigma$-Boolean homomorphisms. -/
@@ -315,6 +318,7 @@ def comp (g : SigmaBooleanHom B C) (f : SigmaBooleanHom A B) : SigmaBooleanHom A
 
 @[simp, grind =] lemma coe_comp (g : SigmaBooleanHom B C) (f : SigmaBooleanHom A B) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp, grind =] lemma comp_apply (g : SigmaBooleanHom B C) (f : SigmaBooleanHom A B) (a : A) :
     g.comp f a = g (f a) := rfl
 
@@ -325,6 +329,7 @@ def ofOrderIso (e : A ≃o B) : SigmaBooleanHom A B where
   map_csup' := e.map_csup
 
 @[simp, grind =] lemma coe_ofOrderIso (e : A ≃o B) : ⇑(ofOrderIso e) = e := rfl
+
 @[simp, grind =] lemma ofOrderIso_apply (e : A ≃o B) (a : A) : ofOrderIso e a = e a := rfl
 
 end SigmaBooleanHom
@@ -362,6 +367,7 @@ instance instSigmaBooleanHomClass : SigmaBooleanHomClass (SigmaBooleanEquiv A B)
   map_csup e := OrderIso.map_csup e.toRelIso
 
 @[simp, grind =] lemma coe_toRelIso (e : SigmaBooleanEquiv A B) : ⇑e.toRelIso = e := rfl
+
 @[simp, grind =] lemma coe_mk (e : A ≃o B) : ⇑(SigmaBooleanEquiv.mk e) = e := rfl
 
 /-- Two $\sigma$-Boolean isomorphisms are equal if they agree pointwise. -/
@@ -374,6 +380,7 @@ def toSigmaBooleanHom (e : SigmaBooleanEquiv A B) : SigmaBooleanHom A B :=
 
 @[simp, grind =] lemma coe_toSigmaBooleanHom (e : SigmaBooleanEquiv A B) :
     ⇑e.toSigmaBooleanHom = e := rfl
+
 @[simp, grind =] lemma toSigmaBooleanHom_apply (e : SigmaBooleanEquiv A B) (a : A) :
     e.toSigmaBooleanHom a = e a := rfl
 
@@ -383,6 +390,7 @@ protected def symm (e : SigmaBooleanEquiv A B) : SigmaBooleanEquiv B A where
 
 @[simp, grind =] lemma symm_apply_apply (e : SigmaBooleanEquiv A B) (a : A) : e.symm (e a) = a :=
   e.toRelIso.symm_apply_apply a
+
 @[simp, grind =] lemma apply_symm_apply (e : SigmaBooleanEquiv A B) (b : B) : e (e.symm b) = b :=
   e.toRelIso.apply_symm_apply b
 

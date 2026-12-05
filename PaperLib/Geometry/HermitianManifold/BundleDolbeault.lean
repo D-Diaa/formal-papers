@@ -160,12 +160,15 @@ variable {M F : Type*} [TopologicalSpace M] [TopologicalSpace F]
 /-- Open submanifold attached to the base set of a bundle trivialization `e`. -/
 abbrev BundleTypeForms.trivOpens (e : Trivialization F (π F V)) : Opens M :=
   ⟨e.baseSet, e.open_baseSet⟩
+
 /-- Explicit definition of the open submanifold `BundleTypeForms.trivOpens e`. -/
 theorem BundleTypeForms.trivOpens_def (e : Trivialization F (π F V)) :
     BundleTypeForms.trivOpens e = ⟨e.baseSet, e.open_baseSet⟩ := by rfl
+
 /-- Carrier set of `BundleTypeForms.trivOpens e`. -/
 @[simp, grind =] theorem BundleTypeForms.coe_trivOpens (e : Trivialization F (π F V)) :
     (BundleTypeForms.trivOpens e : Set M) = e.baseSet := by rfl
+
 /-- Membership in `BundleTypeForms.trivOpens e` reduces to membership in `e.baseSet`. -/
 @[grind =] theorem BundleTypeForms.mem_trivOpens (e : Trivialization F (π F V)) {x : M} :
     x ∈ BundleTypeForms.trivOpens e ↔ x ∈ e.baseSet := by rfl
@@ -241,14 +244,18 @@ theorem ext_val {Φ Ψ : BundleTypeForms E F V p q} (h : Φ.val = Ψ.val) : Φ =
 /-- Zero bundle-valued `(p, q)`-form. -/
 instance : Zero (BundleTypeForms E F V p q) :=
   ⟨⟨0, fun _ ↦ ContinuousAlternatingMap.isOfType_zero_iff.mpr rfl⟩⟩
+
 /-- Pointwise addition of bundle-valued `(p, q)`-forms. -/
 instance : Add (BundleTypeForms E F V p q) :=
   ⟨fun Φ Ψ ↦ ⟨Φ.val + Ψ.val, fun x ↦ (Φ.isOfType x).add (Ψ.isOfType x)⟩⟩
+
 /-- Pointwise negation of bundle-valued `(p, q)`-forms. -/
 instance : Neg (BundleTypeForms E F V p q) := ⟨fun Φ ↦ ⟨-Φ.val, fun x ↦ (Φ.isOfType x).neg⟩⟩
+
 /-- Pointwise subtraction of bundle-valued `(p, q)`-forms. -/
 instance : Sub (BundleTypeForms E F V p q) :=
   ⟨fun Φ Ψ ↦ ⟨Φ.val - Ψ.val, fun x ↦ (Φ.isOfType x).sub (Ψ.isOfType x)⟩⟩
+
 /-- Natural-number scalar action on bundle-valued `(p, q)`-forms. -/
 instance : SMul ℕ (BundleTypeForms E F V p q) := ⟨fun n Φ ↦ ⟨n • Φ.val, fun x ↦ by
   have hsm : (n • Φ.val).1 x = (n : ℂ) • Φ.val.1 x := by
@@ -256,6 +263,7 @@ instance : SMul ℕ (BundleTypeForms E F V p q) := ⟨fun n Φ ↦ ⟨n • Φ.v
     rw [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply,
       ← Nat.cast_smul_eq_nsmul ℂ n (Φ.val.1 x v)]
   rw [hsm]; exact (Φ.isOfType x).smul (n : ℂ)⟩⟩
+
 /-- Integer scalar action on bundle-valued `(p, q)`-forms. -/
 instance : SMul ℤ (BundleTypeForms E F V p q) := ⟨fun z Φ ↦ ⟨z • Φ.val, fun x ↦ by
   have hsm : (z • Φ.val).1 x = (z : ℂ) • Φ.val.1 x := by
@@ -272,13 +280,16 @@ instance : AddCommGroup (BundleTypeForms E F V p q) :=
 omit [VectorBundle ℂ F V] [ContMDiffVectorBundle ∞ F V 𝓘(ℂ, E)] in
 /-- Underlying smooth bundle form of `0` in `BundleTypeForms`. -/
 @[simp, grind =] theorem zero_val : (0 : BundleTypeForms E F V p q).val = 0 := by rfl
+
 omit [VectorBundle ℂ F V] [ContMDiffVectorBundle ∞ F V 𝓘(ℂ, E)] in
 /-- Underlying smooth bundle form of `Φ + Ψ` in `BundleTypeForms`. -/
 @[simp, grind =] theorem add_val (Φ Ψ : BundleTypeForms E F V p q) :
     (Φ + Ψ).val = Φ.val + Ψ.val := by rfl
+
 omit [VectorBundle ℂ F V] [ContMDiffVectorBundle ∞ F V 𝓘(ℂ, E)] in
 /-- Underlying smooth bundle form of `-Φ` in `BundleTypeForms`. -/
 @[simp, grind =] theorem neg_val (Φ : BundleTypeForms E F V p q) : (-Φ).val = -Φ.val := by rfl
+
 omit [VectorBundle ℂ F V] [ContMDiffVectorBundle ∞ F V 𝓘(ℂ, E)] in
 /-- Underlying smooth bundle form of `Φ - Ψ` in `BundleTypeForms`. -/
 @[simp, grind =] theorem sub_val (Φ Ψ : BundleTypeForms E F V p q) :
@@ -302,6 +313,7 @@ omit [ContMDiffVectorBundle ∞ F V 𝓘(ℂ, E)] in
 @[simp, grind =] theorem smul_complex_apply (c : ℂ) (Φ : BundleTypeForms E F V p q)
     (x : M) (v : Fin (p + q) → TangentSpace 𝓘(ℝ, E) x) :
     (c • Φ).val.1 x v = c • Φ.val.1 x v := by rfl
+
 omit [VectorBundle ℂ F V] [ContMDiffVectorBundle ∞ F V 𝓘(ℂ, E)] in
 /-- Underlying smooth bundle form of real scalar multiplication `r • Φ`. -/
 @[simp, grind =] theorem smul_real_val (r : ℝ) (Φ : BundleTypeForms E F V p q) :
@@ -312,10 +324,12 @@ instance : Module ℂ (BundleTypeForms E F V p q) where
   one_smul _ := ext fun _ _ ↦ one_smul ℂ _; mul_smul _ _ _ := ext fun _ _ ↦ mul_smul _ _ _
   smul_zero _ := ext fun _ _ ↦ smul_zero _; smul_add _ _ _ := ext fun _ _ ↦ smul_add _ _ _
   add_smul _ _ _ := ext fun _ _ ↦ add_smul _ _ _; zero_smul _ := ext fun _ _ ↦ zero_smul ℂ _
+
 /-- Real vector space structure on `BundleTypeForms E F V p q`. -/
 instance : Module ℝ (BundleTypeForms E F V p q) :=
   Function.Injective.module ℝ ⟨⟨val, by rfl⟩, fun _ _ ↦ by rfl⟩ (fun _ _ ↦ ext_val)
     fun _ _ ↦ by rfl
+
 /-- Scalar tower compatibility between `ℝ` and `ℂ` on `BundleTypeForms E F V p q`. -/
 instance : IsScalarTower ℝ ℂ (BundleTypeForms E F V p q) where
   smul_assoc r c Φ := ext fun x v ↦ smul_assoc r c (Φ.val.1 x v)
@@ -1042,9 +1056,11 @@ variable (E F V) in
 /-- Closed `V`-valued `(p, q)`-forms `ker(∂̄_V : Ω^{p, q}(M, V) → Ω^{p, q + 1}(M, V))`. -/
 def closedForms (p q : ℕ) : Submodule ℂ (BundleTypeForms E F V p q) :=
   LinearMap.ker (bundleDelBar E F V p q)
+
 /-- Definition of `closedForms` as the kernel of `bundleDelBar`. -/
 theorem closedForms_def (p q : ℕ) :
     closedForms E F V p q = LinearMap.ker (bundleDelBar E F V p q) := by rfl
+
 /-- Membership in `closedForms E F V p q` is equivalent to `bundleDelBar E F V p q Φ = 0`. -/
 @[simp, grind =] theorem mem_closedForms_iff (p q : ℕ) (Φ : BundleTypeForms E F V p q) :
     Φ ∈ closedForms E F V p q ↔ bundleDelBar E F V p q Φ = 0 := by rfl
@@ -1054,11 +1070,14 @@ variable (E F V) in
 def exactForms (p : ℕ) : (q : ℕ) → Submodule ℂ (BundleTypeForms E F V p q)
   | 0 => ⊥
   | q + 1 => LinearMap.range (bundleDelBar E F V p q)
+
 /-- In antiholomorphic degree `0`, there are no nonzero `∂̄_V`-exact forms. -/
 @[simp, grind =] theorem exactForms_zero (p : ℕ) : exactForms E F V p 0 = ⊥ := by rfl
+
 /-- In antiholomorphic degree `q + 1`, `∂̄_V`-exact forms are the range of `bundleDelBar`. -/
 @[simp, grind =] theorem exactForms_succ (p q : ℕ) :
     exactForms E F V p (q + 1) = LinearMap.range (bundleDelBar E F V p q) := by rfl
+
 /-- Characterization of `∂̄_V`-exact `(p, q + 1)`-forms as `∂̄_V Ψ` for some `Ψ`. -/
 theorem mem_exactForms_succ_iff (p q : ℕ) (Φ : BundleTypeForms E F V p (q + 1)) :
     Φ ∈ exactForms E F V p (q + 1) ↔ ∃ Ψ, bundleDelBar E F V p q Ψ = Φ := by rfl

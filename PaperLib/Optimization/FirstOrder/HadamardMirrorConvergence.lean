@@ -594,11 +594,13 @@ variable (I) in
 Hadamard manifold. -/
 def riemannianBregmanDiv (f : M → ℝ) (x y : M) : ℝ :=
   f x - (f y + mvfderiv I f y (hadamardLog I y x))
+
 variable (I) in
 /-- Definitional unfolding of `riemannianBregmanDiv`. -/
 theorem riemannianBregmanDiv_def (f : M → ℝ) (x y : M) :
     riemannianBregmanDiv I f x y = f x - (f y + mvfderiv I f y (hadamardLog I y x)) := by
   rw [riemannianBregmanDiv]
+
 variable (I) in
 /-- **Hadamard mirror descent sequence** `x_{k+1} = exp_{x_k}(-η · (∇^Q f)(x_k))`. -/
 def hadamardMirrorDescentSeq (Q : HolonomyConvexObjective I M) (f : M → ℝ) (η : ℝ) (x₀ : M) :
@@ -1185,11 +1187,13 @@ variable (I M) in
 theorem halfNormSqObjective_def :
     (halfNormSqObjective I M : (x : M) → StrongDual ℝ (TangentSpace I x) → WithTop ℝ) =
       fun _ α ↦ (((1 / 2 : ℝ) * ‖α‖ ^ 2 : ℝ) : WithTop ℝ) := by funext x α; rw [halfNormSqObjective]
+
 variable (I M) in
 /-- Evaluating `halfNormSqObjective` at a basepoint `x` and covector `α`. -/
 @[simp] theorem halfNormSqObjective_apply (x : M) (α : StrongDual ℝ (TangentSpace I x)) :
     halfNormSqObjective I M x α = (((1 / 2 : ℝ) * ‖α‖ ^ 2 : ℝ) : WithTop ℝ) := by
   rw [halfNormSqObjective]
+
 variable (I M) in
 /-- `halfNormSqObjective` is globally `1`-smooth. -/
 theorem isSmooth_halfNormSqObjective : (halfNormSqObjective I M).IsSmooth 1 := by
@@ -1207,6 +1211,7 @@ theorem isSmooth_halfNormSqObjective : (halfNormSqObjective I M).IsSmooth 1 := b
       = ‖γ (Riemannian.Tensor.rieszDual (I := I) x (α - β))‖ := by simp only [map_sub]
     _ ≤ ‖γ‖ * ‖Riemannian.Tensor.rieszDual (I := I) x (α - β)‖ := γ.le_opNorm _
     _ = ‖α - β‖ * ‖γ‖ := by rw [(Riemannian.Tensor.rieszDual (I := I) x).norm_map, mul_comm]
+
 variable (I) in
 /-- The `Q`-gradient of `f` for `halfNormSqObjective` equals the Riemannian gradient
 `mgradient I f`. -/
@@ -1253,16 +1258,19 @@ private lemma hadamardGeodesicParallelTransport_model_space {F : Type*} [NormedA
     geodesicParallelTransport_apply, ← heq]
   have hγ1 : γ 1 = y := by dsimp [γ]; rw [one_smul, riemannianExp_hadamardLog]
   generalize hq : γ 1 = q at *; cases hγ1; rfl
+
 private lemma hadamardLog_model_space {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (x y : F) :
     NormedSpace.fromTangentSpace x (hadamardLog 𝓘(ℝ, F) x y) = y - x :=
   eq_sub_of_add_eq' ((TauCeti.Manifold.riemannianExp_model_space x
     (hadamardLog 𝓘(ℝ, F) x y)).symm.trans (riemannianExp_hadamardLog 𝓘(ℝ, F) x y))
+
 private lemma hasFDerivAt_halfNormSq_real' {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (x : F) :
     HasFDerivAt (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) (innerSL ℝ x) x := by
   convert ((hasStrictFDerivAt_norm_sq x).hasFDerivAt.const_mul (1 / 2 : ℝ)) using 1
   ext v; simp [smul_eq_mul]
+
 private lemma mgradient_halfNormSq_model {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (x : F) :
     mgradient 𝓘(ℝ, F) (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) x = x := by
@@ -1270,12 +1278,14 @@ private lemma mgradient_halfNormSq_model {F : Type*} [NormedAddCommGroup F]
   change (InnerProductSpace.toDual ℝ F).symm (fderiv ℝ _ x) = x
   rw [(hasFDerivAt_halfNormSq_real' x).fderiv, (InnerProductSpace.toDual ℝ F).symm_apply_eq]
   ext y; simp [InnerProductSpace.toDual_apply_apply]
+
 private lemma mvfderiv_halfNormSq_model_apply {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (x : F) (u : TangentSpace 𝓘(ℝ, F) x) :
     mvfderiv 𝓘(ℝ, F) (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) x u =
       ⟪x, NormedSpace.fromTangentSpace x u⟫_ℝ := by
   rw [← inner_mgradient, inner_tangentSpace_vectorSpace]
   exact congrArg (⟪·, NormedSpace.fromTangentSpace x u⟫_ℝ) (mgradient_halfNormSq_model x)
+
 private lemma norm_mvfderiv_halfNormSq_model {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (z : F) :
     ‖mvfderiv 𝓘(ℝ, F) (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) z‖ = ‖z‖ := by
@@ -1289,6 +1299,7 @@ private lemma norm_mvfderiv_halfNormSq_model {F : Type*} [NormedAddCommGroup F]
     exact real_inner_self_eq_norm_sq z
   nlinarith [sq_nonneg (‖mgradient 𝓘(ℝ, F) (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) z‖ - ‖z‖),
     norm_nonneg (mgradient 𝓘(ℝ, F) (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) z), norm_nonneg z]
+
 private lemma riemannianBregmanDiv_halfNormSq_model {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (y x : F) :
     riemannianBregmanDiv 𝓘(ℝ, F) (fun z : F ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2) y x =
@@ -1296,6 +1307,7 @@ private lemma riemannianBregmanDiv_halfNormSq_model {F : Type*} [NormedAddCommGr
   rw [riemannianBregmanDiv_def, mvfderiv_halfNormSq_model_apply, hadamardLog_model_space,
     norm_sub_sq_real]
   simp only [← real_inner_self_eq_norm_sq, inner_sub_right, real_inner_comm y x]; ring
+
 private lemma isDualSmoothFun_halfNormSq {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] :
     IsDualSmoothFun 𝓘(ℝ, F) (fun y : F ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) 1 := by
@@ -1329,6 +1341,7 @@ private lemma isDualSmoothFun_halfNormSq {F : Type*} [NormedAddCommGroup F]
       ≤ ‖y - x‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hbound 2
     _ = 2 * 1 * riemannianBregmanDiv 𝓘(ℝ, F) (fun z : F ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2) y x := by
         rw [riemannianBregmanDiv_halfNormSq_model]; ring
+
 private lemma hadamardMirrorDescentSeq_halfNormSq_apply {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (η : ℝ) (x₀ : F) (k : ℕ) :
     hadamardMirrorDescentSeq 𝓘(ℝ, F) (halfNormSqObjective 𝓘(ℝ, F) F)
@@ -1341,6 +1354,7 @@ private lemma hadamardMirrorDescentSeq_halfNormSq_apply {F : Type*} [NormedAddCo
       mgradient_halfNormSq_model, pow_succ]
     change ((1 - η) ^ k : ℝ) • x₀ + -η • ((1 - η) ^ k : ℝ) • x₀ =
       (((1 - η) ^ k * (1 - η) : ℝ)) • x₀; module
+
 /-- Non-degenerate positive witness on `EuclideanSpace ℝ (Fin 2)`: joint satisfiability of
 `IsDualSmoothFun`, `IsRelativelySmoothPair`, `SatisfiesMirrorStepSize`, `IsHadamardMirrorFlow`
 with `Tmax = ⊤`, closed-form trajectories `t ↦ Real.exp (-t) • x₀` and `k ↦ (1 - η)^k • x₀`,
@@ -1411,6 +1425,7 @@ theorem euclideanSpace_fin_two_mirrorConvergence_witness :
   exact ⟨hf_dual, hrel, hstep, hadamardMirrorDescentSeq_halfNormSq_apply η x₀, hflow, hflow_le,
     mirrorDescent_sub_le 𝓘(ℝ, E) Q hf_conv hf_dual.2.1 hstep zero_lt_two (fun k _ ↦ hdom _) r
       hray_fin hbdd⟩
+
 /-- Sharpness of `L = 1` for `halfNormSqObjective.IsSmooth` on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem not_isSmooth_halfNormSqObjective_of_lt_one {L : ℝ} (hL : L < 1) :
     ¬ (halfNormSqObjective 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2))).IsSmooth
@@ -1440,10 +1455,12 @@ theorem not_isSmooth_halfNormSqObjective_of_lt_one {L : ℝ} (hL : L < 1) :
     have hop := (ContinuousLinearMap.apply ℝ ℝ (R α)).le_opNorm α
     rw [ContinuousLinearMap.apply_apply, ← hα_sq, hα, mul_one] at hop; exact hop
   linarith
+
 /-- Concrete non-smoothness witness at `L = 1/2` for `halfNormSqObjective`. -/
 theorem not_isSmooth_halfNormSqObjective_half :
     ¬ (halfNormSqObjective 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2))).IsSmooth
         (1 / 2) := not_isSmooth_halfNormSqObjective_of_lt_one (by norm_num)
+
 /-- Sharpness of `η ≤ 1` for `SatisfiesMirrorStepSize` on `EuclideanSpace ℝ (Fin 2)` with
 `f x = (1 / 2) * ‖x‖^2` and `halfNormSqObjective`: step size `η > 1` fails at step `k = 0`. -/
 theorem not_satisfiesMirrorStepSize_halfNormSq_of_one_lt {η : ℝ} (hη : 1 < η) :
@@ -1465,6 +1482,7 @@ theorem not_satisfiesMirrorStepSize_halfNormSq_of_one_lt {η : ℝ} (hη : 1 < �
   have h1 : (1 / 2 : ℝ) * η ^ 2 / η + (1 / 2 : ℝ) * |1 - η| ^ 2 =
       η / 2 + (1 / 2 : ℝ) * (1 - η) ^ 2 := by rw [sq_abs]; field_simp [(by linarith : η ≠ 0)]
   nlinarith
+
 /-- Concrete step-size failure witness at `η = 2 > 1` on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem not_satisfiesMirrorStepSize_halfNormSq_two :
     ¬ SatisfiesMirrorStepSize 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))

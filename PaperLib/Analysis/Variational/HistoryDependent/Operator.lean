@@ -185,6 +185,7 @@ theorem IsHistoryDependentWith.apply_zero_eq {L : ℝ} (hS : IsHistoryDependentW
   have h0 := hS u v ⟨0, le_rfl, hT⟩
   simp only [intervalIntegral.integral_same, mul_zero] at h0
   exact sub_eq_zero.mp (norm_le_zero_iff.mp h0)
+
 /-- Initial-value invariance for any history-dependent operator: $S u(0) = S v(0)$. -/
 theorem IsHistoryDependent.apply_zero_eq (hS : IsHistoryDependent hT S)
     (u v : C(Icc (0 : ℝ) T, X)) : S u ⟨0, le_rfl, hT⟩ = S v ⟨0, le_rfl, hT⟩ :=
@@ -205,14 +206,17 @@ theorem isHistoryDependentWith_const (hT : 0 ≤ T) {L : ℝ} (hL : 0 ≤ L) (c 
 theorem isHistoryDependent_const (hT : 0 ≤ T) (c : C(Icc (0 : ℝ) T, X)) :
     IsHistoryDependent hT (fun _ : C(Icc (0 : ℝ) T, X) ↦ c) :=
   (isHistoryDependentWith_const hT zero_le_one c).isHistoryDependent
+
 /-- The zero operator on $C([0, T], X)$ is history-dependent with constant $L \ge 0$. -/
 theorem isHistoryDependentWith_zero (hT : 0 ≤ T) {L : ℝ} (hL : 0 ≤ L) :
     IsHistoryDependentWith hT L (0 : C(Icc (0 : ℝ) T, X) → C(Icc (0 : ℝ) T, X)) :=
   isHistoryDependentWith_const hT hL 0
+
 /-- The zero operator on $C([0, T], X)$ is history-dependent. -/
 theorem isHistoryDependent_zero (hT : 0 ≤ T) :
     IsHistoryDependent hT (0 : C(Icc (0 : ℝ) T, X) → C(Icc (0 : ℝ) T, X)) :=
   (isHistoryDependentWith_zero hT zero_le_one).isHistoryDependent
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependentWith` under operator addition. -/
 theorem IsHistoryDependentWith.add {L₁ L₂ : ℝ} (hS₁ : IsHistoryDependentWith hT L₁ S₁)
     (hS₂ : IsHistoryDependentWith hT L₂ S₂) : IsHistoryDependentWith hT (L₁ + L₂) (S₁ + S₂) :=
@@ -221,26 +225,32 @@ theorem IsHistoryDependentWith.add {L₁ L₂ : ℝ} (hS₁ : IsHistoryDependent
           change ‖(S₁ u t + S₂ u t) - (S₁ v t + S₂ v t)‖ = _; congr 1; abel
       _ ≤ (L₁ + L₂) * ∫ s in (0 : ℝ)..(t : ℝ), ‖u (projIcc 0 T hT s) - v (projIcc 0 T hT s)‖ := by
           simpa [add_mul] using (norm_add_le _ _).trans (add_le_add (hS₁ u v t) (hS₂ u v t))
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependent` under operator addition. -/
 theorem IsHistoryDependent.add (hS₁ : IsHistoryDependent hT S₁) (hS₂ : IsHistoryDependent hT S₂) :
     IsHistoryDependent hT (S₁ + S₂) :=
   let ⟨_, _, h₁⟩ := hS₁; let ⟨_, _, h₂⟩ := hS₂; (h₁.add h₂).isHistoryDependent
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependentWith` under operator negation. -/
 theorem IsHistoryDependentWith.neg {L : ℝ} (hS : IsHistoryDependentWith hT L S) :
     IsHistoryDependentWith hT L (-S) := fun u v t ↦ by
   have hnorm : ‖(-S) u t - (-S) v t‖ = ‖S u t - S v t‖ := by
     change ‖-S u t - -S v t‖ = ‖S u t - S v t‖; rw [← norm_neg (S u t - S v t)]; congr 1; abel
   rw [hnorm]; exact hS u v t
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependent` under operator negation. -/
 theorem IsHistoryDependent.neg (hS : IsHistoryDependent hT S) : IsHistoryDependent hT (-S) :=
   let ⟨L, hL, hSL⟩ := hS; ⟨L, hL, hSL.neg⟩
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependentWith` under operator subtraction. -/
 theorem IsHistoryDependentWith.sub {L₁ L₂ : ℝ} (hS₁ : IsHistoryDependentWith hT L₁ S₁)
     (hS₂ : IsHistoryDependentWith hT L₂ S₂) : IsHistoryDependentWith hT (L₁ + L₂) (S₁ - S₂) :=
   sub_eq_add_neg S₁ S₂ ▸ hS₁.add hS₂.neg
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependent` under operator subtraction. -/
 theorem IsHistoryDependent.sub (hS₁ : IsHistoryDependent hT S₁) (hS₂ : IsHistoryDependent hT S₂) :
     IsHistoryDependent hT (S₁ - S₂) := sub_eq_add_neg S₁ S₂ ▸ hS₁.add hS₂.neg
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependentWith` under real scalar multiplication. -/
 theorem IsHistoryDependentWith.smul [NormedSpace ℝ X] {L : ℝ} (c : ℝ)
     (hS : IsHistoryDependentWith hT L S) : IsHistoryDependentWith hT (|c| * L) (c • S) :=
@@ -249,6 +259,7 @@ theorem IsHistoryDependentWith.smul [NormedSpace ℝ X] {L : ℝ} (c : ℝ)
           change ‖c • S u t - c • S v t‖ = _; rw [← smul_sub, norm_smul, Real.norm_eq_abs]
       _ ≤ (|c| * L) * ∫ s in (0 : ℝ)..(t : ℝ), ‖u (projIcc 0 T hT s) - v (projIcc 0 T hT s)‖ := by
           rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hS u v t) (abs_nonneg c)
+
 /-- Closure of `PaperLib.ContinuousMap.IsHistoryDependent` under real scalar multiplication. -/
 theorem IsHistoryDependent.smul [NormedSpace ℝ X] (c : ℝ) (hS : IsHistoryDependent hT S) :
     IsHistoryDependent hT (c • S) := let ⟨_, _, hSL⟩ := hS; (hSL.smul c).isHistoryDependent
@@ -522,12 +533,16 @@ noncomputable def coerciveLinearEquiv : X ≃L[ℝ] X :=
 
 @[simp] theorem toContinuousLinearMap_coerciveLinearEquiv :
     (coerciveLinearEquiv hm : X →L[ℝ] X) = A := by rfl
+
 @[simp, grind =] theorem coerciveLinearEquiv_apply (u : X) : coerciveLinearEquiv hm u = A u := by
   rfl
+
 @[simp, grind =] theorem apply_coerciveLinearEquiv_symm (y : X) :
     A ((coerciveLinearEquiv hm).symm y) = y := (coerciveLinearEquiv hm).apply_symm_apply y
+
 @[simp, grind =] theorem coerciveLinearEquiv_symm_apply_apply (u : X) :
     (coerciveLinearEquiv hm).symm (A u) = u := (coerciveLinearEquiv hm).symm_apply_apply u
+
 /-- Inverse Lipschitz bound $\|A^{-1} y\| \le m^{-1} \|y\|$ for coercivity constant $m > 0$. -/
 theorem norm_coerciveLinearEquiv_symm_apply_le {m : ℝ} (hm_pos : 0 < m)
     (hA : ∀ u : X, m * ‖u‖ ^ 2 ≤ ⟪A u, u⟫_ℝ) (y : X) :
@@ -542,12 +557,14 @@ theorem norm_coerciveLinearEquiv_symm_apply_le {m : ℝ} (hm_pos : 0 < m)
         _ = ⟪y, u⟫_ℝ := by rw [apply_coerciveLinearEquiv_symm]
         _ ≤ ‖y‖ * ‖u‖ := real_inner_le_norm y u
     exact (le_inv_mul_iff₀ hm_pos).mpr (le_of_mul_le_mul_right h1 hu_pos)
+
 /-- Operator norm bound $\|A^{-1}\| \le m^{-1}$ for coercivity constant $m > 0$. -/
 theorem norm_coerciveLinearEquiv_symm_le {m : ℝ} (hm_pos : 0 < m)
     (hA : ∀ u : X, m * ‖u‖ ^ 2 ≤ ⟪A u, u⟫_ℝ) :
     ‖(coerciveLinearEquiv hm).symm.toContinuousLinearMap‖ ≤ m⁻¹ :=
   ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr hm_pos.le)
     (norm_coerciveLinearEquiv_symm_apply_le hm hm_pos hA)
+
 /-- Quantitative coercivity of $A^{-1}$:
 $\langle A^{-1} y, y \rangle \ge (m / \max(\|A\|, m)^2) \|y\|^2$. -/
 theorem le_inner_coerciveLinearEquiv_symm_apply {m : ℝ} (hm_pos : 0 < m)
@@ -566,6 +583,7 @@ theorem le_inner_coerciveLinearEquiv_symm_apply {m : ℝ} (hm_pos : 0 < m)
     _ = m * ‖u‖ ^ 2 := by field_simp
     _ ≤ ⟪A u, u⟫_ℝ := hA u
     _ = ⟪u, y⟫_ℝ := by rw [real_inner_comm, apply_coerciveLinearEquiv_symm]
+
 /-- The continuous linear inverse $A^{-1}$ of a coercive operator $A \in \mathcal{L}(X)$ is
 coercive. -/
 theorem exists_pos_coercive_coerciveLinearEquiv_symm :
@@ -582,10 +600,12 @@ def addPointwiseCLM (T : ℝ) {X : Type*} [SeminormedAddCommGroup X] [NormedSpac
     (A : X →L[ℝ] X) (S : C(Icc (0 : ℝ) T, X) → C(Icc (0 : ℝ) T, X))
     (u : C(Icc (0 : ℝ) T, X)) : C(Icc (0 : ℝ) T, X) :=
   (ContinuousMap.mk A A.continuous).comp u + S u
+
 /-- Definitional unfolding of `PaperLib.ContinuousMap.addPointwiseCLM`. -/
 theorem addPointwiseCLM_def (T : ℝ) {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
     (A : X →L[ℝ] X) (S : C(Icc (0 : ℝ) T, X) → C(Icc (0 : ℝ) T, X)) (u : C(Icc (0 : ℝ) T, X)) :
     addPointwiseCLM T A S u = (ContinuousMap.mk A A.continuous).comp u + S u := by rfl
+
 @[simp, grind =] theorem addPointwiseCLM_apply (T : ℝ) {X : Type*}
     [SeminormedAddCommGroup X] [NormedSpace ℝ X] (A : X →L[ℝ] X)
     (S : C(Icc (0 : ℝ) T, X) → C(Icc (0 : ℝ) T, X)) (u : C(Icc (0 : ℝ) T, X))

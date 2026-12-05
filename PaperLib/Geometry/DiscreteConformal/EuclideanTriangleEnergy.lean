@@ -176,8 +176,11 @@ theorem lobachevsky_pi_sub (θ : ℝ) : lobachevsky (Real.pi - θ) = -lobachevsk
 /-! ### Vertex-Scaling Weights, Admissibility, and the Metric Triangle Cone -/
 
 private lemma fin3_add_one_add_one (k : Fin 3) : k + 1 + 1 = k + 2 := by fin_cases k <;> rfl
+
 private lemma fin3_add_one_add_two (k : Fin 3) : k + 1 + 2 = k := by fin_cases k <;> rfl
+
 private lemma fin3_add_two_add_one (k : Fin 3) : k + 2 + 1 = k := by fin_cases k <;> rfl
+
 private lemma fin3_add_two_add_two (k : Fin 3) : k + 2 + 2 = k + 1 := by fin_cases k <;> rfl
 
 private lemma fin3_eq_zero_or_one_or_two (k : Fin 3) : k = 0 ∨ k = 1 ∨ k = 2 := by

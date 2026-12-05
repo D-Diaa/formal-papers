@@ -965,8 +965,11 @@ namespace HasBoundedHInftyCalculus
 variable {A : X →ₗ.[ℂ] X} {ω θ : ℝ}
 
 lemma isSectorialOfAngle (h : A.HasBoundedHInftyCalculus ω θ) : A.IsSectorialOfAngle ω := h.1
+
 lemma angle_lt (h : A.HasBoundedHInftyCalculus ω θ) : ω < θ := h.2.1
+
 lemma lt_pi (h : A.HasBoundedHInftyCalculus ω θ) : θ < Real.pi := h.2.2.1
+
 lemma exists_bound (h : A.HasBoundedHInftyCalculus ω θ) :
     ∃ K > 0, ∀ f ∈ Complex.HInftyZeroIdeal θ,
       ‖A.sectorCalc ω θ (Complex.bcfZeroExtend f.1)‖ ≤ K * ‖f‖ := h.2.2.2

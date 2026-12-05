@@ -656,6 +656,7 @@ namespace CodingTheory
 section Witnesses
 
 private local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Positive Hermitian self-duality witness: over `GaloisField 2 2` ($q = 2$), the length-`2`

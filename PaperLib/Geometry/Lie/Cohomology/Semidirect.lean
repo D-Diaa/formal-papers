@@ -86,6 +86,7 @@ variable (Θ : SmoothAutHom I G J H)
 @[expose] def toProdEquiv : SemidirectLieGroup Θ ≃ H × G := Equiv.refl (H × G)
 
 theorem toProdEquiv_apply (x : SemidirectLieGroup Θ) : toProdEquiv Θ x = x := rfl
+
 theorem toProdEquiv_symm_apply (p : H × G) : (toProdEquiv Θ).symm p = p := rfl
 
 /-- Extensionality for elements of `SemidirectLieGroup Θ`. -/
@@ -205,8 +206,11 @@ section Morphisms
   contMDiff_toFun := contMDiff_snd
 
 @[simp, grind =] theorem snd_apply (x : SemidirectLieGroup Θ) : snd Θ x = (toProdEquiv Θ x).2 := rfl
+
 @[simp] theorem snd_inl (h : H) : snd Θ (inl Θ h) = 1 := rfl
+
 @[simp] theorem snd_inr (a : G) : snd Θ (inr Θ a) = a := rfl
+
 @[simp] theorem snd_comp_inr : (snd Θ).comp (inr Θ) = ContMDiffMonoidMorphism.id :=
   DFunLike.coe_injective <| funext fun _ ↦ by
     simp [ContMDiffMonoidMorphism.coe_comp, ContMDiffMonoidMorphism.coe_id]

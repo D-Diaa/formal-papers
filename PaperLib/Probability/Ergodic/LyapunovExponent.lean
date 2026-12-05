@@ -788,6 +788,7 @@ lemma expandingBoolUnit_def (b : Bool) :
 
 /-- Value of `expandingBoolUnit` at `true` coerced to `ℝ`. -/
 @[simp, grind =] lemma val_expandingBoolUnit_true : ((expandingBoolUnit true : ℝˣ) : ℝ) = 2 := rfl
+
 /-- Value of `expandingBoolUnit` at `false` coerced to `ℝ`. -/
 @[simp, grind =] lemma val_expandingBoolUnit_false : ((expandingBoolUnit false : ℝˣ) : ℝ) = 3 := rfl
 

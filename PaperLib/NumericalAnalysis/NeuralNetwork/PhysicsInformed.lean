@@ -753,7 +753,9 @@ end DiscreteErrors
 section Witnesses
 
 private def zeroProfile : Fin 2 → ℝ := fun _ ↦ 0
+
 private def unitProfile : Fin 2 → ℝ := fun _ ↦ 1
+
 private def stepProfile : Fin 2 → ℝ := fun i ↦ if i = 0 then 0 else 2
 
 /-- Non-vacuity positive and negative witness for `pinnLoss`: on `X = Y = W = B = ℝ` with a

@@ -91,6 +91,7 @@ theorem isFractionRing_sMaximalIntegralClosure (S T : Set (HeightOneSpectrum (�
     Subtype.ext (by
       have h := congrArg (fun z : lay.field ↦ z.val) hab
       rw [IntermediateField.coe_div] at h; exact h.symm)⟩
+
 /-- Contraction of a nonzero prime `v` of `S.integer F` to a nonzero prime of `𝓞 F`. -/
 @[expose] def heightOneSpectrumUnderSInteger (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) : HeightOneSpectrum (𝓞 F) where
@@ -111,6 +112,7 @@ theorem isFractionRing_sMaximalIntegralClosure (S T : Set (HeightOneSpectrum (�
     (v : HeightOneSpectrum (S.integer F)) :
     (heightOneSpectrumUnderSInteger F S v).asIdeal =
       v.asIdeal.comap (algebraMap (𝓞 F) (S.integer F)) := rfl
+
 /-- Every nonzero prime of `S.integer F` contracts to a prime of `𝓞 F` outside `S`. -/
 theorem heightOneSpectrumUnderSInteger_notMem (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) :
@@ -129,6 +131,7 @@ theorem heightOneSpectrumUnderSInteger_notMem (S : Set (HeightOneSpectrum (𝓞 
   exact v.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem v.asIdeal (show π ∈ v₀.asIdeal from
     (Ideal.pow_le_self (orderOf_pos c).ne') (hπ ▸ Submodule.subset_span rfl))
     (IsLocalization.map_units (S.integer F) ⟨π, hπ_sub⟩))
+
 /-- Canonical localization isomorphism between `𝓞 F` at `v ∩ 𝓞 F` and `S.integer F` at `v`. -/
 @[expose] def sIntegerAtPrimeEquiv (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) :
@@ -166,6 +169,7 @@ theorem heightOneSpectrumUnderSInteger_notMem (S : Set (HeightOneSpectrum (𝓞 
           c.1 * algebraMap (𝓞 F) (S.integer F) y from hc, map_mul, ← ht]; ring
   (IsLocalization.algEquiv v₀.asIdeal.primeCompl (Localization.AtPrime v₀.asIdeal)
     (Localization.AtPrime v.asIdeal)).toRingEquiv
+
 /-- `sIntegerAtPrimeEquiv` commutes with the canonical maps from `𝓞 F`. -/
 theorem sIntegerAtPrimeEquiv_algebraMap (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (r : 𝓞 F) :
@@ -174,6 +178,7 @@ theorem sIntegerAtPrimeEquiv_algebraMap (S : Set (HeightOneSpectrum (𝓞 F)))
       algebraMap (S.integer F) (Localization.AtPrime v.asIdeal)
         (algebraMap (𝓞 F) (S.integer F) r) := by
   dsimp only [sIntegerAtPrimeEquiv]; rw [AlgEquiv.coe_toRingEquiv, AlgEquiv.commutes]; rfl
+
 /-- The residue field `S.integer F ⧸ v.asIdeal` is finite for every nonzero prime `v`. -/
 theorem finite_residueField_sInteger (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) : Finite (S.integer F ⧸ v.asIdeal) := by
@@ -196,6 +201,7 @@ theorem finite_residueField_sInteger (S : Set (HeightOneSpectrum (𝓞 F)))
     mul_right_cancel₀ hφs ?_⟩
   rw [← map_mul, mul_assoc, inv_mul_cancel₀ (mt Ideal.Quotient.eq_zero_iff_mem.mp hs_not), mul_one]
   exact (congrArg (Ideal.Quotient.mk v.asIdeal) hs.symm).trans (map_mul _ _ _)
+
 /-- Local valuation bound under extension of number fields. -/
 theorem val_algMap_le_one {K L : Type*} [Field K] [NumberField K] [Field L]
     [NumberField L] [Algebra K L] {w : HeightOneSpectrum (𝓞 L)} {x : K}
@@ -210,9 +216,11 @@ theorem val_algMap_le_one {K L : Type*} [Field K] [NumberField K] [Field L]
   have hmul := congrArg (w.valuation L) hmap
   rw [map_mul, (w.valuation_eq_one_iff_notMem (K := L)).mpr fun h ↦ d.property h, mul_one] at hmul
   exact hmul ▸ w.valuation_le_one _
+
 /-- Finite-layer `S`-integer ring at `L : UnramifiedSepLayer F S`. -/
 abbrev layerSInt (S : Set (HeightOneSpectrum (𝓞 F))) (L : UnramifiedSepLayer F S) : Type u :=
   (primesAbovePullback (E := L.field) S).integer L.field
+
 /-- Canonical `(S.integer F)`-algebra ring homomorphism into `layerSInt F S L`. -/
 @[expose] def sIntegerToLayerSInt (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S) : S.integer F →+* layerSInt F S L where
@@ -220,14 +228,17 @@ abbrev layerSInt (S : Set (HeightOneSpectrum (𝓞 F))) (L : UnramifiedSepLayer 
     ⟨algebraMap F L.field r.val, fun w hw ↦ val_algMap_le_one (r.property (w.under (𝓞 F)) hw)⟩
   map_one' := Subtype.ext (map_one _); map_mul' _ _ := Subtype.ext (map_mul _ _ _)
   map_zero' := Subtype.ext (map_zero _); map_add' _ _ := Subtype.ext (map_add _ _ _)
+
 /-- Canonical `(S.integer F)`-algebra structure on `layerSInt F S L`. -/
 instance instAlgebraSIntegerLayerSInt (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S) : Algebra (S.integer F) (layerSInt F S L) :=
   (sIntegerToLayerSInt F S L).toAlgebra
+
 /-- Scalar action of `S.integer F` on `layerSInt F S L`. -/
 instance instSMulSIntegerLayerSInt (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S) : SMul (S.integer F) (layerSInt F S L) :=
   (instAlgebraSIntegerLayerSInt F S L).toSMul
+
 /-- `S.integer F` acts faithfully on `layerSInt F S L`. -/
 instance instFaithfulSMulSIntegerLayerSInt (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S) : FaithfulSMul (S.integer F) (layerSInt F S L) :=
@@ -235,6 +246,7 @@ instance instFaithfulSMulSIntegerLayerSInt (S : Set (HeightOneSpectrum (𝓞 F))
     have h1 := congrArg (fun z : layerSInt F S L ↦ (z : L.field)) (h 1)
     change (sIntegerToLayerSInt F S L x * 1 : L.field) = (sIntegerToLayerSInt F S L y * 1 : L.field)
       at h1; rwa [mul_one, mul_one] at h1))⟩
+
 private def layerIncHom (S : Set (HeightOneSpectrum (𝓞 F))) {L₁ L₂ : UnramifiedSepLayer F S}
     (h₁₂ : L₁ ≤ L₂) : layerSInt F S L₁ →+* layerSInt F S L₂ :=
   let _ : Algebra L₁.field L₂.field := (IntermediateField.inclusion h₁₂).toRingHom.toAlgebra
@@ -257,6 +269,7 @@ private def layerIncHom (S : Set (HeightOneSpectrum (𝓞 F))) {L₁ L₂ : Unra
   map_one' := Subtype.ext (Subtype.ext rfl); map_mul' _ _ := Subtype.ext (Subtype.ext rfl)
   map_zero' := Subtype.ext (Subtype.ext rfl); map_add' _ _ := Subtype.ext (Subtype.ext rfl)
   commutes' _ := Subtype.ext (Subtype.ext rfl)
+
 private theorem layerSInt_algebraMap_tower (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S) (r : 𝓞 F) :
     let _ : Algebra (S.integer F) (layerSInt F S L) := instAlgebraSIntegerLayerSInt F S L
@@ -265,6 +278,7 @@ private theorem layerSInt_algebraMap_tower (S : Set (HeightOneSpectrum (𝓞 F))
       algebraMap (S.integer F) (layerSInt F S L) (algebraMap (𝓞 F) (S.integer F) r) :=
   Subtype.ext ((IsScalarTower.algebraMap_apply (𝓞 F) (𝓞 L.field) L.field r).trans
     (IsScalarTower.algebraMap_apply (𝓞 F) F L.field r).symm)
+
 private theorem comap_layerSIntToMax_ne_bot (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S)
     {P : Ideal (sMaximalIntegralClosure F S S)} {r : S.integer F} (hr0 : r ≠ 0)
@@ -274,6 +288,7 @@ private theorem comap_layerSIntToMax_ne_bot (S : Set (HeightOneSpectrum (𝓞 F)
     ((Ideal.mem_bot.mp (hbot ▸ (show (layerSIntToMax F S L)
       (algebraMap (S.integer F) (layerSInt F S L) r) ∈ P by
         rw [(layerSIntToMax F S L).commutes]; exact hrP))).trans (map_zero _).symm))
+
 private theorem unramified_map_eq_maximalIdeal {E : Type u} [Field E] [NumberField E] [Algebra F E]
     (v₀ : HeightOneSpectrum (𝓞 F)) (w₀ : HeightOneSpectrum (𝓞 E))
     (hw₀_lies : w₀.asIdeal.LiesOver v₀.asIdeal) (hur : Algebra.IsUnramifiedIn (𝓞 E) v₀.asIdeal) :
@@ -287,6 +302,7 @@ private theorem unramified_map_eq_maximalIdeal {E : Type u} [Field E] [NumberFie
       (Localization.AtPrime w₀.asIdeal) := IsScalarTower.of_algebraMap_eq fun r ↦
     (Localization.localRingHom_to_map _ _ _ hw₀_lies.over r).symm
   exact Algebra.IsUnramifiedAt.map_eq (R := 𝓞 F) (p := v₀.asIdeal) (q := w₀.asIdeal)
+
 private theorem associated_of_unramified_hom {R E : Type u} [CommRing R]
     [Field E] [NumberField E] [Algebra F E] (S : Set (HeightOneSpectrum (𝓞 F)))
     (S' : Set (HeightOneSpectrum (𝓞 E))) [Algebra (S.integer F) R] (incL : S'.integer E →+* R)
@@ -356,6 +372,7 @@ private theorem associated_of_unramified_hom {R E : Type u} [CommRing R]
   refine ⟨n, Units.map φL.toMonoidHom uL, ?_⟩
   have h1 := congrArg φL huL; rw [hφL_zL, map_mul, map_pow, hφL_π] at h1
   rw [mul_comm]; exact h1.symm
+
 private theorem isLocallyDVR_of_exists_unramified_layer {R : Type u} [CommRing R] [IsDomain R]
     (S : Set (HeightOneSpectrum (𝓞 F))) [Algebra (S.integer F) R]
     [Algebra.IsIntegral (S.integer F) R] (hinj : Function.Injective (algebraMap (S.integer F) R))
@@ -456,37 +473,45 @@ theorem isLocallyDVR_sMaximalIntegralClosure (S : Set (HeightOneSpectrum (𝓞 F
 @[expose] def closedFiberIdeal (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) : Ideal (sMaximalIntegralClosure F S S) :=
   v.asIdeal.map (algebraMap (S.integer F) (sMaximalIntegralClosure F S S))
+
 /-- The closed-fiber ring `A_v := R_∞ ⧸ v R_∞` over the finite residue field `S.integer F ⧸ v`. -/
 @[expose] def closedFiberRing (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) : Type u :=
   sMaximalIntegralClosure F S S ⧸ closedFiberIdeal F S v
+
 /-- Commutative ring structure on `closedFiberRing F S v`. -/
 instance instCommRingClosedFiberRing (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) : CommRing (closedFiberRing F S v) :=
   Ideal.Quotient.commRing (closedFiberIdeal F S v)
+
 /-- Residue-field algebra structure on `closedFiberRing F S v`. -/
 instance instAlgebraResidueClosedFiberRing (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) :
     Algebra (S.integer F ⧸ v.asIdeal) (closedFiberRing F S v) :=
   Ideal.Quotient.algebraQuotientMapQuotient
+
 /-- The extended ideal `v R_L` in a finite unramified-outside-`S` layer `L`. -/
 abbrev layerFiberIdeal (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) : Ideal (layerSInt F S L) :=
   v.asIdeal.map (algebraMap (S.integer F) (layerSInt F S L))
+
 /-- The finite-layer closed-fiber quotient `R_L ⧸ v R_L`. -/
 @[expose] def layerFiberRing (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) : Type u :=
   layerSInt F S L ⧸ layerFiberIdeal F S v L
+
 /-- Commutative ring structure on `layerFiberRing F S v L`. -/
 instance instCommRingLayerFiberRing (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) :
     CommRing (layerFiberRing F S v L) :=
   Ideal.Quotient.commRing (layerFiberIdeal F S v L)
+
 /-- Residue-field algebra structure on `layerFiberRing F S v L`. -/
 instance instAlgebraResidueLayerFiber (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) :
     Algebra (S.integer F ⧸ v.asIdeal) (layerFiberRing F S v L) :=
   Ideal.Quotient.algebraQuotientMapQuotient
+
 /-- Canonical algebra homomorphism `R_L ⧸ v R_L →ₐ[k_v] R_∞ ⧸ v R_∞`. -/
 @[expose] def layerFiberToClosed (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) :
@@ -500,8 +525,10 @@ instance instAlgebraResidueLayerFiber (S : Set (HeightOneSpectrum (𝓞 F)))
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q
     change Ideal.Quotient.mk _ (layerSIntToMax F S L (algebraMap (S.integer F) _ r)) = _
     rw [(layerSIntToMax F S L).commutes r]; rfl
+
 private theorem ringHom_map_sum {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
     {ι : Type*} (s : Finset ι) (g : ι → A) : f (∑ i ∈ s, g i) = ∑ i ∈ s, f (g i) := map_sum f g s
+
 private theorem ideal_eq_of_loc_max {A : Type u} [CommRing A] {I J : Ideal A}
     (h : ∀ (P : Ideal A) [P.IsMaximal],
       I.map (algebraMap A (Localization.AtPrime P)) =
@@ -509,6 +536,7 @@ private theorem ideal_eq_of_loc_max {A : Type u} [CommRing A] {I J : Ideal A}
   Submodule.eq_of_localization_maximal (fun P _ ↦ Localization.AtPrime P) _
     (fun P _ ↦ Algebra.linearMap A (Localization.AtPrime P)) fun P _ ↦ by
       rw [Ideal.localized'_eq_map, Ideal.localized'_eq_map]; exact h P
+
 private theorem layerFiberIdeal_eq_iInf_of_unramified {E : Type u} [Field E] [NumberField E]
     [Algebra F E] (S : Set (HeightOneSpectrum (𝓞 F))) (S' : Set (HeightOneSpectrum (𝓞 E)))
     (v : HeightOneSpectrum (S.integer F)) [Algebra (S.integer F) (S'.integer E)]
@@ -565,6 +593,7 @@ private theorem layerFiberIdeal_eq_iInf_of_unramified {E : Type u} [Field E] [Nu
     rw [Ideal.map_sup, Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ haL)
       (IsLocalization.map_units (Localization.AtPrime P) (⟨a, haP⟩ : P.primeCompl))]
     exact le_top
+
 private theorem isIntegral_layerSInt (S : Set (HeightOneSpectrum (𝓞 F)))
     (L : UnramifiedSepLayer F S) [NumberField L.field] :
     Algebra.IsIntegral (S.integer F) (layerSInt F S L) := ⟨fun x ↦ by
@@ -578,6 +607,7 @@ private theorem isIntegral_layerSInt (S : Set (HeightOneSpectrum (𝓞 F)))
     RingHom.ext fun _ ↦ rfl
   change inc (Polynomial.eval₂ (algebraMap (S.integer F) (layerSInt F S L)) x p) = 0
   rw [Polynomial.hom_eval₂, hc]; exact hpx⟩
+
 /-- Because `v ∉ S` is unramified in `L`, `v R_L` is the intersection of the primes above `v`. -/
 theorem layerFiberIdeal_eq_iInf (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) :
@@ -589,6 +619,7 @@ theorem layerFiberIdeal_eq_iInf (S : Set (HeightOneSpectrum (𝓞 F)))
   exact layerFiberIdeal_eq_iInf_of_unramified F (E := L.field) S
     (primesAbovePullback (E := L.field) S) v (layerSInt_algebraMap_tower F S L)
     (L.mem.2.2 _ (heightOneSpectrumUnderSInteger_notMem F S v))
+
 /-- Only finitely many primes of `layerSInt F S L` lie over a given prime `v` of `S.integer F`. -/
 theorem finite_primesOverSInteger (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) :
@@ -629,6 +660,7 @@ theorem finite_primesOverSInteger (S : Set (HeightOneSpectrum (𝓞 F)))
   have : Finite (Set.range (fun w : W ↦ heightOneSpectrumUnderSInteger L.field S' w.1)) :=
     hfin0.subset hrange
   exact Finite.of_injective_finite_range hmap
+
 /-- The canonical finite-layer transition `R_L ⧸ v R_L → R_∞ ⧸ v R_∞` is injective. -/
 theorem layerFiberToClosed_injective (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S) :
@@ -714,6 +746,7 @@ theorem layerFiberToClosed_injective (S : Set (HeightOneSpectrum (𝓞 F)))
     change algebraMap (S.integer F) (layerSInt F S L) r ∈ w'.under (layerSInt F S L)
     rw [hw'over]; exact w.2.ge hr
   rw [← hw'over]; exact hle_w' hxL'
+
 /-- Residue-field homomorphism `k_v →+* R_L ⧸ w` for primes `w` over `v`. -/
 @[expose] def layerQuotHom (S : Set (HeightOneSpectrum (𝓞 F)))
     (v : HeightOneSpectrum (S.integer F)) (L : UnramifiedSepLayer F S)
@@ -723,6 +756,7 @@ theorem layerFiberToClosed_injective (S : Set (HeightOneSpectrum (𝓞 F)))
   Ideal.Quotient.lift v.asIdeal ((Ideal.Quotient.mk w.1.asIdeal).comp
     (algebraMap (S.integer F) (layerSInt F S L)))
     (fun _ hr ↦ Ideal.Quotient.eq_zero_iff_mem.mpr (by rw [← w.2] at hr; exact hr))
+
 /-- Chinese Remainder decomposition of a finite-layer closed fiber `R_L ⧸ v R_L` into a finite
 product of finite residue fields `∏_{w ∣ v} R_L ⧸ w`. -/
 @[expose] def layerFiberEquivPi (S : Set (HeightOneSpectrum (𝓞 F)))
@@ -759,10 +793,12 @@ private def resFun (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂) :
   | n + 1 => ⟨fun F ↦ (⟨(resFun eG eM n).1, (resFun eG eM n).2⟩ : C(_, _)).comp
         (F.comp ⟨eG.symm, eG.symm.continuous⟩),
       (ContinuousMap.continuous_postcomp _).comp (ContinuousMap.continuous_precomp _)⟩
+
 private theorem resFun_sub (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂) :
     ∀ n x y, (resFun eG eM n).1 (x - y) = (resFun eG eM n).1 x - (resFun eG eM n).1 y
   | 0, x, y => map_sub eM x y
   | n + 1, _, _ => ContinuousMap.ext fun _ ↦ resFun_sub eG eM n _ _
+
 private theorem resFun_smul (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂)
     (heM : ∀ g m, eM (g • m) = eG g • eM m) :
     ∀ n g x, (resFun eG eM n).1 ((TopRep.resolutionX (ofDiscreteModule ℤ G₁ M₁) n).ρ g x) =
@@ -774,6 +810,7 @@ private theorem resFun_smul (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂)
     change (resFun eG eM n).1
       ((TopRep.resolutionX (ofDiscreteModule ℤ G₁ M₁) n).ρ g (F (g⁻¹ * eG.symm h))) = _
     rw [hg, resFun_smul eG eM heM n g]; rfl
+
 private theorem resFun_d (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂) :
     ∀ n x, (resFun eG eM (n + 1)).1 (((ofDiscreteModule ℤ G₁ M₁).d n).hom x) =
       ((ofDiscreteModule ℤ G₂ M₂).d n).hom ((resFun eG eM n).1 x)
@@ -783,12 +820,14 @@ private theorem resFun_d (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂) :
     rw [TopRep.hom_d_succ, TopRep.hom_d_succ]
     change (resFun eG eM (n + 1)).1 (F - ((ofDiscreteModule ℤ G₁ M₁).d n).hom (F (eG.symm g))) = _
     rw [resFun_sub, resFun_d eG eM n]; rfl
+
 private theorem resFun_comp_symm (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂) :
     ∀ n x, (resFun eG eM n).1 ((resFun eG.symm eM.symm n).1 x) = x
   | 0, x => eM.apply_symm_apply x
   | n + 1, F => ContinuousMap.ext fun g ↦ by
     change (resFun eG eM n).1 ((resFun eG.symm eM.symm n).1 (F (eG (eG.symm g)))) = F g
     rw [eG.apply_symm_apply, resFun_comp_symm eG eM n]
+
 private theorem subsingleton_continuousCohomology_succ_of_equiv (eG : G₁ ≃ₜ* G₂) (eM : M₁ ≃+ M₂)
     (heM : ∀ g m, eM (g • m) = eG g • eM m) (m : ℕ)
     [Subsingleton (continuousCohomology (m + 1) (ofDiscreteModule ℤ G₁ M₁))] :
@@ -902,6 +941,7 @@ theorem cohomologicalDimensionAt_absoluteGaloisGroup_le_two {ℓ : ℕ} [hℓ : 
   obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := Nat.exists_eq_succ_of_ne_zero (by omega)
   exact subsingleton_continuousCohomology_succ_of_equiv eAll eM
     (fun g x ↦ eM.apply_symm_apply (eAll g • eM x)) m
+
 /-- For any number field `F`, any odd prime `ℓ`, and any set of places `S`, the `ℓ`-cohomological
 dimension of `AbsoluteGaloisGroup ↥(maximalUnramifiedSep F S)` is at most `2`. -/
 theorem cohomologicalDimensionAt_absoluteGaloisGroup_maximalUnramifiedSep_le_two
@@ -912,8 +952,10 @@ theorem cohomologicalDimensionAt_absoluteGaloisGroup_maximalUnramifiedSep_le_two
   rw [cohomologicalDimensionAt_congr (absoluteGaloisGroupEquivFixingSubgroup F ↥E E.val), hfr]
   exact (cohomologicalDimensionAt_le_of_isClosed (isClosed_fixing_maximalSep F S)).trans
     (cohomologicalDimensionAt_absoluteGaloisGroup_le_two hℓ2 F)
+
 private theorem addEquiv_nsmul_eq_zero {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (e : A ≃+ B) {n : ℕ} {x : A} (hx : n • x = 0) : n • e x = 0 := by rw [← map_nsmul, hx, map_zero]
+
 private theorem explicitMap2_nsmul_eq_zero {G₁ G₂ M₁ M₂ : Type*}
     [Monoid G₁] [TopologicalSpace G₁] [ContinuousMul G₁]
     [Monoid G₂] [TopologicalSpace G₂] [ContinuousMul G₂]
@@ -925,6 +967,7 @@ private theorem explicitMap2_nsmul_eq_zero {G₁ G₂ M₁ M₂ : Type*}
     (hfq : ∀ g m, q (f g • m) = g • q m) {n : ℕ} {z : H2 G₁ M₁} (hz : n • z = 0) :
     n • explicitMap2 G₁ M₁ G₂ M₂ f q hq hfq z = 0 := by
   rw [← map_nsmul, hz, map_zero]
+
 private theorem exists_openSubgroup_torsion_h2_lift {F₀ : Type} [Field F₀] [NumberField F₀]
     (H : Subgroup (AbsoluteGaloisGroup F₀))
     (hH_closed : IsClosed (H : Set (AbsoluteGaloisGroup F₀)))
@@ -1067,6 +1110,7 @@ private theorem explicitMap2_three_eq_two {G₀ G₁ G₂ G₃ G₁' M₀ M₁ M
   refine congrArg QuotientAddGroup.mk (Subtype.ext (funext fun ⟨g₁, g₂⟩ ↦ ?_))
   rw [cocyclesMap2_apply, cocyclesMap2_apply, cocyclesMap2_apply, cocyclesMap2_apply,
     cocyclesMap2_apply, hf g₁, hf g₂, hq]
+
 private theorem explicitMap2_cancel {G₁ G₂ M₁ M₂ : Type*}
     [Monoid G₁] [TopologicalSpace G₁] [ContinuousMul G₁] [Monoid G₂] [TopologicalSpace G₂]
     [ContinuousMul G₂] [AddCommGroup M₁] [TopologicalSpace M₁] [IsTopologicalAddGroup M₁]
@@ -1079,6 +1123,7 @@ private theorem explicitMap2_cancel {G₁ G₂ M₁ M₂ : Type*}
   obtain ⟨c, rfl⟩ := QuotientAddGroup.mk_surjective z; rw [explicitMap2_mk, explicitMap2_mk]
   refine congrArg QuotientAddGroup.mk (Subtype.ext (funext fun ⟨g₁, g₂⟩ ↦ ?_))
   rw [cocyclesMap2_apply, cocyclesMap2_apply, hf g₁, hf g₂, hq_inv]
+
 private theorem brBaseChange_eq_of_h2_lift {F₀ K E : Type} [Field F₀]
     [Field K] [Field E] [Algebra F₀ K] [Algebra F₀ E] [Algebra K E]
     (iK : K →ₐ[F₀] SeparableClosure F₀) (iE : E →ₐ[F₀] SeparableClosure F₀)
@@ -1144,6 +1189,7 @@ private theorem brBaseChange_eq_of_h2_lift {F₀ K E : Type} [Field F₀]
     ((ClassFieldTheory.unitsRepH2Equiv E).symm y)
   exact (congrArg (ClassFieldTheory.unitsRepH2Equiv E)
     (hcomm.trans ((congrArg _ hres).trans hback))).trans (AddEquiv.apply_symm_apply _ y)
+
 private theorem exists_openSubgroup_br_h2_lift {F₀ E : Type} [Field F₀] [NumberField F₀]
     [Field E] [Algebra F₀ E] (iE : E →ₐ[F₀] SeparableClosure F₀)
     (hH_closed : IsClosed (iE.fieldRange.fixingSubgroup : Set (AbsoluteGaloisGroup F₀)))
@@ -1165,6 +1211,7 @@ private theorem exists_openSubgroup_br_h2_lift {F₀ E : Type} [Field F₀] [Num
     (φ2 ((ClassFieldTheory.unitsRepH2Equiv E).symm y))
     (explicitMap2_nsmul_eq_zero _ _ _ _
       (addEquiv_nsmul_eq_zero (ClassFieldTheory.unitsRepH2Equiv E).symm hy))
+
 private theorem exists_normal_layer_br_lift {F₀ : Type} [Field F₀] [NumberField F₀]
     (S₀ : Set (HeightOneSpectrum (𝓞 F₀))) (n : ℕ)
     (y : ClassFieldTheory.Br ↥(maximalUnramifiedSep F₀ S₀)) (hy : n • y = 0) :
@@ -1210,6 +1257,7 @@ private theorem exists_normal_layer_br_lift {F₀ : Type} [Field F₀] [NumberFi
       (explicitMap2_nsmul_eq_zero _ _ _ _ (explicitMap2_nsmul_eq_zero _ _ _ _ hzU_tors)),
     (brBaseChangeOfLe_eq_brBaseChange hK₁E₀ rfl _).trans
       (brBaseChange_eq_of_h2_lift K₁.val E₀.val (fun _ ↦ rfl) hHU hUK₁ zU y hres_zU)⟩
+
 private theorem br_torsion_eq_zero_maximalUnramifiedSep_zero {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     (hℓ2 : ℓ ≠ 2) (F₀ : Type) [Field F₀] [NumberField F₀] (S₀ : Set (HeightOneSpectrum (𝓞 F₀)))
     (hS₀ℓ : primesAboveSet F₀ ℓ ⊆ S₀) (m : ℕ)
@@ -1233,6 +1281,7 @@ private theorem br_torsion_eq_zero_maximalUnramifiedSep_zero {ℓ : ℕ} [hℓ :
     (maximalUnramifiedSep_def F₀ S₀).symm ▸ le_sSup hL_mem
   exact hβ_eq.symm.trans
     (by rw [← brBaseChangeOfLe_comp (le_sup_left : K₁ ≤ L) hLE₀, hβL, map_zero])
+
 /-- Every `ℓ^m`-torsion Brauer class over `maximalUnramifiedSep F S` vanishes for odd prime `ℓ`
 and any (possibly infinite) set `S` containing all places above `ℓ`. -/
 theorem br_torsion_eq_zero_maximalUnramifiedSep {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)
@@ -1263,6 +1312,7 @@ theorem br_torsion_eq_zero_maximalUnramifiedSep {ℓ : ℕ} [Fact ℓ.Prime] (h�
   apply (ClassFieldTheory.brCongr eE).symm.injective; rw [map_zero]
   exact br_torsion_eq_zero_maximalUnramifiedSep_zero hℓ2 F₀ S₀ hS₀ℓ m _
     (by rw [← map_nsmul, hx, map_zero])
+
 private theorem subsingleton_continuousCohomology_2_kummer_of_br {K : Type u} [Field K] [CharZero K]
     (n : ℕ) (hn0 : n ≠ 0) (hbr : ∀ x : ClassFieldTheory.Br K, n • x = 0 → x = 0) :
     Subsingleton (continuousCohomology 2
@@ -1278,6 +1328,7 @@ private theorem subsingleton_continuousCohomology_2_kummer_of_br {K : Type u} [F
       (isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr hn0))
       ((hbr _ (ClassFieldTheory.nsmul_h2MuToBr _ _ a)).trans
         (hbr _ (ClassFieldTheory.nsmul_h2MuToBr _ _ b)).symm)⟩
+
 /-- For any number field `F`, odd prime `ℓ`, set `S` containing all places above `ℓ`, `m ≥ 0`,
 and every degree `q ≥ 2`, `H^q_ét(Spec (maximalUnramifiedSep F S), μ_{ℓ^m}) = 0`. -/
 theorem subsingleton_H_generic_mu_of_two_le {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)

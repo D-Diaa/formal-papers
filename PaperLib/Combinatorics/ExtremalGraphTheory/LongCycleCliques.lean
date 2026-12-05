@@ -1072,9 +1072,11 @@ private lemma card_cliqueFinsetOn_le_erase_add_choose {V : Type*} [DecidableEq V
         by rw [card_erase_of_mem ht.2, ht.1.2.card_eq]⟩
     · simp only [mem_coe, mem_filter] at ht₁ ht₂; dsimp only at heq
       rw [← insert_erase ht₁.2, ← insert_erase ht₂.2, heq]
+
 private def sdiffEdgesOn {V : Type*} [Fintype V] [DecidableEq V]
     (G₀ G₁ : SimpleGraph V) [DecidableRel G₀.Adj] [DecidableRel G₁.Adj] (S : Finset V) :
     Finset (Sym2 V) := (G₀.edgeFinset \ G₁.edgeFinset).filter fun e ↦ ∀ x ∈ e, x ∈ S
+
 private lemma card_sdiff_induce_eq_sdiffEdgesOn {V : Type*} [Fintype V] [DecidableEq V]
     (G₀ G₁ : SimpleGraph V) [DecidableRel G₀.Adj] [DecidableRel G₁.Adj] (S : Finset V) :
     #((G₀.induce (S : Set V)).edgeFinset \ (G₁.induce (S : Set V)).edgeFinset) =
@@ -1088,6 +1090,7 @@ private lemma card_sdiff_induce_eq_sdiffEdgesOn {V : Type*} [Fintype V] [Decidab
     rcases e with ⟨a, b⟩
     exact ⟨s(⟨a, he.2 a (Sym2.mem_mk_left a b)⟩, ⟨b, he.2 b (Sym2.mem_mk_right a b)⟩),
       mem_sdiff.mpr ⟨mem_edgeFinset.mpr he.1.1, by simpa [mem_edgeFinset] using he.1.2⟩, rfl⟩
+
 private lemma card_sdiffEdgesOn_le_erase_add {V : Type*} [Fintype V] [DecidableEq V]
     (G₀ G₁ : SimpleGraph V) [DecidableRel G₀.Adj] [DecidableRel G₁.Adj] {S : Finset V} {u : V} :
     #(sdiffEdgesOn G₀ G₁ S) ≤ #(sdiffEdgesOn G₀ G₁ (S.erase u)) +
@@ -1106,6 +1109,7 @@ private lemma card_sdiffEdgesOn_le_erase_add {V : Type*} [Fintype V] [DecidableE
     · exact mem_image.mpr ⟨a, mem_filter.mpr ⟨mem_erase.mpr
         ⟨he.1.1.1.ne, he.1.2 a (Sym2.mem_mk_left a u)⟩, he.1.1.1.symm, fun h ↦ he.1.1.2 h.symm⟩,
         Sym2.eq_swap⟩
+
 private lemma card_cliqueFinsetOn_add_sdiffEdgesOn_top_le {V : Type*} [Fintype V] [DecidableEq V]
     {r : ℕ} (hr : 3 ≤ r) (G₁ : SimpleGraph V) [DecidableRel G₁.Adj] (S : Finset V) :
     #(G₁.cliqueFinsetOn S r) + #(sdiffEdgesOn ⊤ G₁ S) ≤ max ((#S).choose r) ((#S).choose 2) := by
@@ -1145,6 +1149,7 @@ private lemma card_cliqueFinsetOn_add_sdiffEdgesOn_top_le {V : Type*} [Fintype V
           at hih; exact (by omega : _ ≤ (M - 1) + (M - 1).choose 2).trans (hp2 ▸ le_max_right _ _)
       · have hmstep := max_choose_step hr (M := M - 1) (d := #N₀) (by omega) hd1 (by omega)
         rw [show M - 1 + 1 = M by omega, show M - 1 - #N₀ = #N₁ by omega] at hmstep; omega
+
 private lemma peel_bound_aux {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {t m : ℕ} (f : Finset V → ℕ) (B c : ℕ)
     (hbase : ∀ S, #S = m → G.disintegrationCore t ⊆ S → f S ≤ B)
@@ -1163,6 +1168,7 @@ private lemma peel_bound_aux {V : Type*} [Fintype V] [DecidableEq V]
     calc f S ≤ f (S.erase u) + c := hstep S u huS hdeg
       _ ≤ (B + s * c) + c := Nat.add_le_add_right hih c
       _ = B + (s + 1) * c := by ring
+
 private lemma peel_cliqueFinsetOn_le {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {t m r : ℕ} {S : Finset V}
     (hcore : G.disintegrationCore t ⊆ S) (hm : #(G.disintegrationCore t) ≤ m) (hmS : m ≤ #S) :
@@ -1171,6 +1177,7 @@ private lemma peel_cliqueFinsetOn_le {V : Type*} [Fintype V] [DecidableEq V]
     (fun S hS _ ↦ by rw [← hS]; exact G.card_cliqueFinsetOn_le S r)
     (fun S u _ hdeg ↦ (card_cliqueFinsetOn_le_erase_add_choose G).trans
       (Nat.add_le_add_left (Nat.choose_le_choose _ hdeg) _)) hcore hm hmS
+
 private lemma peel_mixed_le {V : Type*} [Fintype V] [DecidableEq V]
     {G₀ G₁ : SimpleGraph V} [DecidableRel G₀.Adj] [DecidableRel G₁.Adj] (hle : G₁ ≤ G₀)
     {t m r : ℕ} (hr : 3 ≤ r) {S : Finset V}
@@ -1198,6 +1205,7 @@ private lemma peel_mixed_le {V : Type*} [Fintype V] [DecidableEq V]
     exact ((Nat.add_le_add (card_cliqueFinsetOn_le_erase_add_choose G₁)
       (card_sdiffEdgesOn_le_erase_add G₀ G₁)).trans_eq (by ring)).trans
         (Nat.add_le_add_left hdel _)
+
 private lemma exists_cover_of_not_isVertexConnected_two {V : Type*} [Fintype V] [DecidableEq V]
     {G₀ : SimpleGraph V} (hn3 : 3 ≤ Fintype.card V) (hnot : ¬ G₀.IsVertexConnected 2) :
     ∃ V₁ V₂ : Finset V, V₁ ∪ V₂ = Finset.univ ∧ 1 ≤ #V₁ ∧ 1 ≤ #V₂ ∧
@@ -1254,6 +1262,7 @@ private lemma exists_cover_of_not_isVertexConnected_two {V : Type*} [Fintype V] 
     exact ⟨V₁, V₂, hcov, hV₁1, hV₂1, by omega, by omega, by omega, fun a ha₂ b hb₁ hadj ↦
       hb₁ (mem_filter.mpr ⟨mem_univ b, (mem_filter.mp (by_contra fun h ↦
         ha₂ (mem_sdiff.mpr ⟨mem_univ a, h⟩))).2.trans hadj.reachable⟩)⟩
+
 private lemma card_cliqueFinset_le_add_of_cover {V : Type*} [Fintype V] [DecidableEq V]
     {G₀ G₁ : SimpleGraph V} [DecidableRel G₁.Adj] (hle : G₁ ≤ G₀) {r : ℕ} {V₁ V₂ : Finset V}
     (hcov : V₁ ∪ V₂ = Finset.univ) (hnocross : ∀ a, a ∉ V₂ → ∀ b, b ∉ V₁ → ¬ G₀.Adj a b) :
@@ -1265,6 +1274,7 @@ private lemma card_cliqueFinset_le_add_of_cover {V : Type*} [Fintype V] [Decidab
     by_contra ha₂; obtain ⟨b, hbK, hb₁⟩ := not_subset.mp hsub1
     have hab : a ≠ b := fun h ↦ hb₁ (h ▸ (mem_union.mp (hcov ▸ mem_univ a)).resolve_right ha₂)
     exact hnocross a ha₂ b hb₁ (hle (hK.isClique haK hbK hab))
+
 private lemma card_sdiff_le_add_of_cover {V : Type*} [Fintype V] [DecidableEq V]
     {G₀ G₁ : SimpleGraph V} [DecidableRel G₀.Adj] [DecidableRel G₁.Adj] {V₁ V₂ : Finset V}
     (hcov : V₁ ∪ V₂ = Finset.univ) (hnocross : ∀ a, a ∉ V₂ → ∀ b, b ∉ V₁ → ¬ G₀.Adj a b) :

@@ -424,9 +424,11 @@ instance instDecidablePredIsShufflePermThree (p q r : ℕ) :
 private lemma finCongr_add_assoc_cast_cast (p q r : ℕ) (i : Fin p) :
     finCongr (add_assoc p q r) (Fin.castAdd r (Fin.castAdd q i)) = Fin.castAdd (q + r) i := by
   ext; rfl
+
 private lemma finCongr_add_assoc_cast_nat (p q r : ℕ) (j : Fin q) :
     finCongr (add_assoc p q r) (Fin.castAdd r (Fin.natAdd p j)) =
       Fin.natAdd p (Fin.castAdd r j) := by ext; rfl
+
 private lemma finCongr_add_assoc_nat (p q r : ℕ) (k : Fin r) :
     finCongr (add_assoc p q r) (Fin.natAdd (p + q) k) = Fin.natAdd p (Fin.natAdd q k) := by
   ext; exact add_assoc p q k.val
@@ -563,12 +565,15 @@ private def swapMid (p₁ p₂ q₁ q₂ : ℕ) :
 @[simp] private lemma swapMid_cast_cast (p₁ p₂ q₁ q₂ : ℕ) (i₁ : Fin p₁) :
     swapMid p₁ p₂ q₁ q₂ (Fin.castAdd (q₁ + q₂) (Fin.castAdd p₂ i₁)) =
       Fin.castAdd (p₂ + q₂) (Fin.castAdd q₁ i₁) := by simp [swapMid]
+
 @[simp] private lemma swapMid_cast_nat (p₁ p₂ q₁ q₂ : ℕ) (i₂ : Fin p₂) :
     swapMid p₁ p₂ q₁ q₂ (Fin.castAdd (q₁ + q₂) (Fin.natAdd p₁ i₂)) =
       Fin.natAdd (p₁ + q₁) (Fin.castAdd q₂ i₂) := by simp [swapMid]
+
 @[simp] private lemma swapMid_nat_cast (p₁ p₂ q₁ q₂ : ℕ) (j₁ : Fin q₁) :
     swapMid p₁ p₂ q₁ q₂ (Fin.natAdd (p₁ + p₂) (Fin.castAdd q₂ j₁)) =
       Fin.castAdd (p₂ + q₂) (Fin.natAdd p₁ j₁) := by simp [swapMid]
+
 @[simp] private lemma swapMid_nat_nat (p₁ p₂ q₁ q₂ : ℕ) (j₂ : Fin q₂) :
     swapMid p₁ p₂ q₁ q₂ (Fin.natAdd (p₁ + p₂) (Fin.natAdd q₁ j₂)) =
       Fin.natAdd (p₁ + q₁) (Fin.natAdd p₂ j₂) := by simp [swapMid]
@@ -588,14 +593,17 @@ private def splicePerm {p₁ p₂ q₁ q₂ : ℕ} (α₁ : Equiv.Perm (Fin (p�
     (α₁ : Equiv.Perm (Fin (p₁ + q₁))) (α₂ : Equiv.Perm (Fin (p₂ + q₂))) (i₁ : Fin p₁) :
     (splicePerm α₁ α₂ (Fin.castAdd (q₁ + q₂) (Fin.castAdd p₂ i₁))).val =
       (α₁ (Fin.castAdd q₁ i₁)).val := by simp [splicePerm]
+
 @[simp] private lemma val_splicePerm_cast_nat {p₁ p₂ q₁ q₂ : ℕ}
     (α₁ : Equiv.Perm (Fin (p₁ + q₁))) (α₂ : Equiv.Perm (Fin (p₂ + q₂))) (i₂ : Fin p₂) :
     (splicePerm α₁ α₂ (Fin.castAdd (q₁ + q₂) (Fin.natAdd p₁ i₂))).val =
       (p₁ + q₁) + (α₂ (Fin.castAdd q₂ i₂)).val := by simp [splicePerm]
+
 @[simp] private lemma val_splicePerm_nat_cast {p₁ p₂ q₁ q₂ : ℕ}
     (α₁ : Equiv.Perm (Fin (p₁ + q₁))) (α₂ : Equiv.Perm (Fin (p₂ + q₂))) (j₁ : Fin q₁) :
     (splicePerm α₁ α₂ (Fin.natAdd (p₁ + p₂) (Fin.castAdd q₂ j₁))).val =
       (α₁ (Fin.natAdd p₁ j₁)).val := by simp [splicePerm]
+
 @[simp] private lemma val_splicePerm_nat_nat {p₁ p₂ q₁ q₂ : ℕ}
     (α₁ : Equiv.Perm (Fin (p₁ + q₁))) (α₂ : Equiv.Perm (Fin (p₂ + q₂))) (j₂ : Fin q₂) :
     (splicePerm α₁ α₂ (Fin.natAdd (p₁ + p₂) (Fin.natAdd q₁ j₂))).val =

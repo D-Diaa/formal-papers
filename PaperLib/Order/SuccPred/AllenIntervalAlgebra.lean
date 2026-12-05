@@ -60,14 +60,17 @@ open PaperLib.Order.CantorSuccMacNeille
 @[simp] theorem orbitSuccOrder_succ_coe {L : Type*} [LinearOrder L] [SuccOrder L]
     (c : Quotient (finiteOrbitEquiv L)) (x : Orbit L c) :
     ((orbitSuccOrder L c).succ x).1 = Order.succ x.1 := rfl
+
 @[simp] theorem orbitPredOrder_pred_coe {L : Type*} [LinearOrder L] [SuccOrder L] [PredOrder L]
     (c : Quotient (finiteOrbitEquiv L)) (x : Orbit L c) :
     ((orbitPredOrder L c).pred x).1 = Order.pred x.1 := rfl
+
 private theorem le_succ_iterate_self_local {L : Type*} [Preorder L] [SuccOrder L]
     (n : ℕ) (x : L) : x ≤ Order.succ^[n] x := by
   induction n with
   | zero => exact le_rfl
   | succ n ih => rw [Function.iterate_succ_apply']; exact ih.trans (Order.le_succ _)
+
 private theorem pred_iterate_le_self_local {L : Type*} [Preorder L] [PredOrder L]
     (n : ℕ) (x : L) : Order.pred^[n] x ≤ x := by
   induction n with
@@ -151,6 +154,7 @@ open PaperLib.Order.CantorSuccMacNeille
 /-- Dedekind conditional completeness: every nonempty subset bounded above has an `IsLUB`. -/
 def IsDedekindComplete (L : Type*) [LinearOrder L] : Prop :=
   ∀ S : Set L, S.Nonempty → BddAbove S → ∃ u : L, IsLUB S u
+
 theorem isDedekindComplete_def (L : Type*) [LinearOrder L] :
     IsDedekindComplete L ↔ ∀ S : Set L, S.Nonempty → BddAbove S → ∃ u : L, IsLUB S u := Iff.rfl
 
@@ -312,6 +316,7 @@ structure StrictInterval (L : Type u) [Preorder L] : Type u where
 
 @[simp] theorem StrictInterval.map_lo {L₁ : Type u} {L₂ : Type v} [Preorder L₁] [Preorder L₂]
     (e : L₁ ↪o L₂) (I : StrictInterval L₁) : (I.map e).lo = e I.lo := rfl
+
 @[simp] theorem StrictInterval.map_hi {L₁ : Type u} {L₂ : Type v} [Preorder L₁] [Preorder L₂]
     (e : L₁ ↪o L₂) (I : StrictInterval L₁) : (I.map e).hi = e I.hi := rfl
 
@@ -334,11 +339,13 @@ inductive AllenAtom : Type
 
 @[simp] theorem AllenAtom.mem_allAtoms (a : AllenAtom) : a ∈ AllenAtom.allAtoms := by
   cases a <;> decide
+
 theorem AllenAtom.allAtoms_nodup : AllenAtom.allAtoms.Nodup := by decide
 
 /-- Canonical `Fintype` instance on `AllenAtom` of cardinality 13. -/
 instance AllenAtom.instFintype : Fintype AllenAtom where
   elems := ⟨AllenAtom.allAtoms, AllenAtom.allAtoms_nodup⟩; complete := AllenAtom.mem_allAtoms
+
 @[simp] theorem AllenAtom.card_eq_thirteen : Fintype.card AllenAtom = 13 := by decide
 
 /-- Relational converse on the 13 Allen atoms. -/
@@ -377,6 +384,7 @@ theorem AllenRelation.ext_iff_toFun {R S : AllenRelation} :
 
 /-- Singleton Allen relation supported on a single atom `a`. -/
 @[expose] def AllenRelation.singleton (a : AllenAtom) : AllenRelation := ⟨fun x ↦ decide (x = a)⟩
+
 @[simp] theorem AllenRelation.singleton_toFun (a x : AllenAtom) :
     (AllenRelation.singleton a).toFun x = decide (x = a) := rfl
 
@@ -412,27 +420,37 @@ instance AllenRelation.instBooleanAlgebra : BooleanAlgebra AllenRelation where
   sdiff_eq _ _ := rfl; himp_eq _ _ := AllenRelation.ext (funext fun _ ↦ Bool.or_comm _ _)
 
 @[simp] theorem AllenRelation.bot_toFun (a : AllenAtom) : (⊥ : AllenRelation).toFun a = false := rfl
+
 @[simp] theorem AllenRelation.top_toFun (a : AllenAtom) : (⊤ : AllenRelation).toFun a = true := rfl
+
 @[simp] theorem AllenRelation.sup_toFun (R S : AllenRelation) (a : AllenAtom) :
     (R ⊔ S).toFun a = (R.toFun a || S.toFun a) := rfl
+
 @[simp] theorem AllenRelation.inf_toFun (R S : AllenRelation) (a : AllenAtom) :
     (R ⊓ S).toFun a = (R.toFun a && S.toFun a) := rfl
+
 @[simp] theorem AllenRelation.compl_toFun (R : AllenRelation) (a : AllenAtom) :
     Rᶜ.toFun a = !(R.toFun a) := rfl
+
 @[simp] theorem AllenRelation.sdiff_toFun (R S : AllenRelation) (a : AllenAtom) :
     (R \ S).toFun a = (R.toFun a && !(S.toFun a)) := rfl
+
 theorem AllenRelation.le_iff {R S : AllenRelation} :
     R ≤ S ↔ ∀ a : AllenAtom, R.toFun a = true → S.toFun a = true := Iff.rfl
 
 instance AllenRelation.instOne : One AllenRelation where one := AllenRelation.singleton .eq
+
 instance AllenRelation.instStar : Star AllenRelation where star R := ⟨fun a ↦ R.toFun a.converse⟩
+
 @[simp] theorem AllenRelation.one_toFun (a : AllenAtom) :
     (1 : AllenRelation).toFun a = decide (a = .eq) := rfl
+
 @[simp] theorem AllenRelation.star_toFun (R : AllenRelation) (a : AllenAtom) :
     (star R).toFun a = R.toFun a.converse := rfl
 
 /-- Construct an `AllenRelation` from a finite list of atoms. -/
 @[expose] def AllenRelation.ofAtomList (xs : List AllenAtom) : AllenRelation := ⟨fun a ↦ xs.elem a⟩
+
 @[simp] theorem AllenRelation.ofAtomList_toFun (xs : List AllenAtom) (a : AllenAtom) :
     (AllenRelation.ofAtomList xs).toFun a = xs.elem a := rfl
 
@@ -552,66 +570,80 @@ private theorem allenClassify_eq_iff_profile (a : AllenAtom) :
     allenClassify I J = a ↔ (compare I.lo J.lo, compare I.lo J.hi,
       compare I.hi J.lo, compare I.hi J.hi) = a.endpointProfile := by
   rw [← allenClassify_endpointProfile, AllenAtom.endpointProfile_injective.eq_iff]
+
 @[simp] theorem allenClassify_eq_before_iff : allenClassify I J = .before ↔ I.hi < J.lo := by
   have hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt]
   exact ⟨fun h ↦ h.2.2.1, fun h ↦ ⟨by order, by order, h, by order⟩⟩
+
 @[simp] theorem allenClassify_eq_after_iff : allenClassify I J = .after ↔ J.hi < I.lo := by
   have hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_gt_iff_gt]
   exact ⟨fun h ↦ h.2.1, fun h ↦ ⟨by order, h, by order, by order⟩⟩
+
 @[simp] theorem allenClassify_eq_meets_iff : allenClassify I J = .meets ↔ I.hi = J.lo := by
   have hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_eq_iff_eq]
   exact ⟨fun h ↦ h.2.2.1, fun h ↦ ⟨by order, by order, h, by order⟩⟩
+
 @[simp] theorem allenClassify_eq_metBy_iff : allenClassify I J = .metBy ↔ J.hi = I.lo := by
   have hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_eq_iff_eq, compare_gt_iff_gt]
   exact ⟨fun h ↦ h.2.1.symm, fun h ↦ ⟨by order, h.symm, by order, by order⟩⟩
+
 theorem allenClassify_eq_overlaps_iff :
     allenClassify I J = .overlaps ↔ I.lo < J.lo ∧ J.lo < I.hi ∧ I.hi < J.hi := by
   have hI := I.lt; have _hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.1, h.2.2.2⟩, fun ⟨a, b, c⟩ ↦ ⟨a, by order, b, c⟩⟩
+
 theorem allenClassify_eq_overlappedBy_iff :
     allenClassify I J = .overlappedBy ↔ J.lo < I.lo ∧ I.lo < J.hi ∧ J.hi < I.hi := by
   have hI := I.lt; have _hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2.2⟩, fun ⟨a, b, c⟩ ↦ ⟨a, b, by order, c⟩⟩
+
 @[simp] theorem allenClassify_eq_starts_iff :
     allenClassify I J = .starts ↔ I.lo = J.lo ∧ I.hi < J.hi := by
   have hI := I.lt; have _hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_eq_iff_eq, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 @[simp] theorem allenClassify_eq_startedBy_iff :
     allenClassify I J = .startedBy ↔ I.lo = J.lo ∧ J.hi < I.hi := by
   have hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_eq_iff_eq, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 @[simp] theorem allenClassify_eq_during_iff :
     allenClassify I J = .during ↔ J.lo < I.lo ∧ I.hi < J.hi := by
   have hI := I.lt; have _hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 @[simp] theorem allenClassify_eq_contains_iff :
     allenClassify I J = .contains ↔ I.lo < J.lo ∧ J.hi < I.hi := by
   have _hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 @[simp] theorem allenClassify_eq_finishes_iff :
     allenClassify I J = .finishes ↔ J.lo < I.lo ∧ I.hi = J.hi := by
   have hI := I.lt; have _hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_eq_iff_eq, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 @[simp] theorem allenClassify_eq_finishedBy_iff :
     allenClassify I J = .finishedBy ↔ I.lo < J.lo ∧ I.hi = J.hi := by
   have hI := I.lt; have hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_eq_iff_eq, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 @[simp] theorem allenClassify_eq_eq_iff : allenClassify I J = .eq ↔ I.lo = J.lo ∧ I.hi = J.hi := by
   have hI := I.lt; have _hJ := J.lt; rw [allenClassify_eq_iff_profile, AllenAtom.endpointProfile]
   simp only [Prod.mk.injEq, compare_lt_iff_lt, compare_eq_iff_eq, compare_gt_iff_gt]
   exact ⟨fun h ↦ ⟨h.1, h.2.2.2⟩, fun ⟨a, b⟩ ↦ ⟨a, by order, by order, b⟩⟩
+
 theorem allenClassify_eq_eq_iff_strictInterval : allenClassify I J = .eq ↔ I = J := by
   rw [allenClassify_eq_eq_iff, StrictInterval.ext_iff]
 
@@ -632,12 +664,14 @@ theorem allenClassify_jebd :
 private theorem allenAtom_endpointProfile_converse (a : AllenAtom) :
     a.converse.endpointProfile = (a.endpointProfile.1.swap, a.endpointProfile.2.2.1.swap,
       a.endpointProfile.2.1.swap, a.endpointProfile.2.2.2.swap) := by cases a <;> rfl
+
 private theorem compare_swap_local {α : Type*} [LinearOrder α] (x y : α) :
     compare y x = (compare x y).swap := by
   rcases lt_trichotomy x y with h | rfl | h
   · rw [compare_gt_iff_gt.mpr h, compare_lt_iff_lt.mpr h]; rfl
   · rw [compare_eq_iff_eq.mpr rfl]; rfl
   · rw [compare_lt_iff_lt.mpr h, compare_gt_iff_gt.mpr h]; rfl
+
 private theorem compare_map_local {α β : Type*} [LinearOrder α] [LinearOrder β]
     (e : α ↪o β) (x y : α) : compare (e x) (e y) = compare x y := by
   rcases lt_trichotomy x y with h | rfl | h
@@ -667,44 +701,56 @@ def allenSem (L : Type u) [LinearOrder L] (R : AllenRelation) :
     FullRelAlgebra (StrictInterval L) :=
   FullRelAlgebra.ofSetRel
     {p : StrictInterval L × StrictInterval L | R.toFun (allenClassify p.1 p.2) = true}
+
 @[simp] theorem mem_allenSem_iff {L : Type u} [LinearOrder L] {R : AllenRelation}
     {p : StrictInterval L × StrictInterval L} :
     p ∈ allenSem L R ↔ R.toFun (allenClassify p.1 p.2) = true := Iff.rfl
+
 @[simp] theorem allenSem_bot (L : Type u) [LinearOrder L] : allenSem L ⊥ = ⊥ :=
   FullRelAlgebra.ext_mem fun _ ↦ by simp
+
 @[simp] theorem allenSem_top (L : Type u) [LinearOrder L] : allenSem L ⊤ = ⊤ :=
   FullRelAlgebra.ext_mem fun _ ↦ by simp
+
 @[simp] theorem allenSem_sup (L : Type u) [LinearOrder L] (R S : AllenRelation) :
     allenSem L (R ⊔ S) = allenSem L R ⊔ allenSem L S :=
   FullRelAlgebra.ext_mem fun _ ↦ by simp [Bool.or_eq_true]
+
 @[simp] theorem allenSem_inf (L : Type u) [LinearOrder L] (R S : AllenRelation) :
     allenSem L (R ⊓ S) = allenSem L R ⊓ allenSem L S :=
   FullRelAlgebra.ext_mem fun _ ↦ by simp [Bool.and_eq_true]
+
 @[simp] theorem allenSem_compl (L : Type u) [LinearOrder L] (R : AllenRelation) :
     allenSem L Rᶜ = (allenSem L R)ᶜ :=
   FullRelAlgebra.ext_mem fun ⟨I, J⟩ ↦ by cases h : R.toFun (allenClassify I J) <;> simp [h]
+
 @[simp] theorem allenSem_sdiff (L : Type u) [LinearOrder L] (R S : AllenRelation) :
     allenSem L (R \ S) = allenSem L R \ allenSem L S := by
   rw [sdiff_eq, sdiff_eq, allenSem_inf, allenSem_compl]
+
 @[simp] theorem allenSem_one (L : Type u) [LinearOrder L] : allenSem L 1 = 1 :=
   FullRelAlgebra.ext_mem fun ⟨I, J⟩ ↦ by
     simp only [mem_allenSem_iff, AllenRelation.one_toFun, decide_eq_true_eq,
       allenClassify_eq_eq_iff_strictInterval, FullRelAlgebra.mem_one]
+
 @[simp] theorem allenSem_star (L : Type u) [LinearOrder L] (R : AllenRelation) :
     allenSem L (star R) = star (allenSem L R) :=
   FullRelAlgebra.ext_mem fun ⟨I, J⟩ ↦ by
     simp only [mem_allenSem_iff, AllenRelation.star_toFun, FullRelAlgebra.mem_star]
     rw [allenClassify_symm, AllenAtom.converse_converse]
+
 theorem allenSem_mono (L : Type u) [LinearOrder L] : Monotone (allenSem L) :=
   fun _ _ hRS _ hp ↦ hRS _ hp
 
 private def allIntervals (n : ℕ) : List (StrictInterval (Fin n)) :=
   (List.finRange n).flatMap fun a ↦
     (List.finRange n).filterMap fun b ↦ if h : a < b then some ⟨a, b, h⟩ else none
+
 private theorem mem_allIntervals {n : ℕ} (I : StrictInterval (Fin n)) : I ∈ allIntervals n := by
   rcases I with ⟨a, b, h⟩
   exact List.mem_flatMap.mpr ⟨a, List.mem_finRange a,
     List.mem_filterMap.mpr ⟨b, List.mem_finRange b, by simp [h]⟩⟩
+
 private def finClassify {n : ℕ} (I J : StrictInterval (Fin n)) : AllenAtom :=
   if I.hi.1 < J.lo.1 then .before else if I.hi.1 = J.lo.1 then .meets
   else if J.hi.1 < I.lo.1 then .after else if J.hi.1 = I.lo.1 then .metBy
@@ -713,24 +759,29 @@ private def finClassify {n : ℕ} (I J : StrictInterval (Fin n)) : AllenAtom :=
   else if I.lo.1 = J.lo.1 then
     if I.hi.1 < J.hi.1 then .starts else if I.hi.1 = J.hi.1 then .eq else .startedBy
   else if I.hi.1 < J.hi.1 then .during else if I.hi.1 = J.hi.1 then .finishes else .overlappedBy
+
 private theorem finClassify_eq_allenClassify {n : ℕ} (I J : StrictInterval (Fin n)) :
     finClassify I J = allenClassify I J := by
   unfold finClassify allenClassify
   have h1 : ∀ x y : Fin n, (x.1 < y.1) ↔ (x < y) := fun _ _ ↦ Fin.lt_def.symm
   have h2 : ∀ x y : Fin n, (x.1 = y.1) ↔ (x = y) := fun _ _ ↦ Fin.ext_iff.symm
   simp only [h1, h2]
+
 private theorem atomMul_sound_fin6_aux :
     (allIntervals 6).all (fun I ↦ (allIntervals 6).all fun J ↦
       let a := finClassify I J
       (allIntervals 6).all fun K ↦
         (AllenAtom.atomMul a (finClassify J K)).toFun (finClassify I K)) = true := by decide
+
 private theorem atomMul_sound_fin6 (I J K : StrictInterval (Fin 6)) :
     (AllenAtom.atomMul (allenClassify I J) (allenClassify J K)).toFun (allenClassify I K) =
       true := by
   have h := atomMul_sound_fin6_aux; simp only [List.all_eq_true] at h
   simpa [finClassify_eq_allenClassify] using
     h I (mem_allIntervals I) J (mem_allIntervals J) K (mem_allIntervals K)
+
 private def iv14 (a b : Fin 14) (h : a < b := by decide) : StrictInterval (Fin 14) := ⟨a, b, h⟩
+
 private def canonicalPair14 : AllenAtom → StrictInterval (Fin 14) × StrictInterval (Fin 14)
   | .before => (iv14 2 5, iv14 8 11) | .after => (iv14 8 11, iv14 2 5)
   | .meets => (iv14 2 5, iv14 5 8) | .metBy => (iv14 5 8, iv14 2 5)
@@ -739,15 +790,19 @@ private def canonicalPair14 : AllenAtom → StrictInterval (Fin 14) × StrictInt
   | .during => (iv14 5 8, iv14 2 11) | .contains => (iv14 2 11, iv14 5 8)
   | .finishes => (iv14 5 8, iv14 2 8) | .finishedBy => (iv14 2 8, iv14 5 8)
   | .eq => (iv14 2 5, iv14 2 5)
+
 private theorem canonicalPair14_classify (a : AllenAtom) :
     finClassify (canonicalPair14 a).1 (canonicalPair14 a).2 = a := by cases a <;> decide
+
 private def findK14 (I J : StrictInterval (Fin 14)) (b c : AllenAtom) :
     Option (StrictInterval (Fin 14)) :=
   (allIntervals 14).find? fun K ↦ finClassify J K == b && finClassify I K == c
+
 private theorem atomMul_complete_fin14_aux :
     AllenAtom.allAtoms.all (fun a ↦ let p := canonicalPair14 a
       AllenAtom.allAtoms.all fun b ↦ AllenAtom.allAtoms.all fun c ↦
         !(AllenAtom.atomMul a b).toFun c || (findK14 p.1 p.2 b c).isSome) = true := by decide
+
 private theorem atomMul_complete_fin14 (a b c : AllenAtom)
     (h : (AllenAtom.atomMul a b).toFun c = true) :
     ∃ I J K : StrictInterval (Fin 14), allenClassify I J = a ∧ allenClassify J K = b ∧
@@ -760,6 +815,7 @@ private theorem atomMul_complete_fin14 (a b c : AllenAtom)
   exact ⟨(canonicalPair14 a).1, (canonicalPair14 a).2, K,
     finClassify_eq_allenClassify _ _ ▸ canonicalPair14_classify a,
     finClassify_eq_allenClassify _ _ ▸ hp.1, finClassify_eq_allenClassify _ _ ▸ hp.2⟩
+
 private theorem allenClassify_eq_of_compare {L₁ : Type u} {L₂ : Type v}
     [LinearOrder L₁] [LinearOrder L₂] (I₁ J₁ : StrictInterval L₁) (I₂ J₂ : StrictInterval L₂)
     (h1 : compare I₁.lo J₁.lo = compare I₂.lo J₂.lo)
@@ -769,6 +825,7 @@ private theorem allenClassify_eq_of_compare {L₁ : Type u} {L₂ : Type v}
     allenClassify I₁ J₁ = allenClassify I₂ J₂ := by
   apply AllenAtom.endpointProfile_injective
   rw [allenClassify_endpointProfile, allenClassify_endpointProfile, h1, h2, h3, h4]
+
 private theorem compare_eq_of_lt_iff {L₁ : Type u} {L₂ : Type v}
     [LinearOrder L₁] [LinearOrder L₂] {x₁ y₁ : L₁} {x₂ y₂ : L₂}
     (hlt : x₁ < y₁ ↔ x₂ < y₂) (hgt : y₁ < x₁ ↔ y₂ < x₂) : compare x₁ y₁ = compare x₂ y₂ := by
@@ -1104,8 +1161,10 @@ theorem isEndpointConvex_def (R : AllenRelation) :
 
 theorem isEndpointConvex_bot : IsEndpointConvex ⊥ :=
   ⟨⟨.lt, .gt, .lt, .lt⟩, AllenRelation.ext (funext fun a ↦ by cases a <;> rfl)⟩
+
 theorem isEndpointConvex_top : IsEndpointConvex ⊤ :=
   ⟨⟨.any, .any, .any, .any⟩, AllenRelation.ext (funext fun a ↦ by cases a <;> rfl)⟩
+
 theorem isEndpointConvex_one : IsEndpointConvex 1 :=
   ⟨⟨.eq, .any, .any, .eq⟩, AllenRelation.ext (funext fun a ↦ by cases a <;> rfl)⟩
 
@@ -1125,11 +1184,13 @@ private theorem endpointOp_inter_eval (op₁ op₂ : EndpointOp) (r : Ordering) 
     (match EndpointOp.inter op₁ op₂ with
       | some op₃ => op₃.eval r | none => false) = (op₁.eval r && op₂.eval r) := by
   cases op₁ <;> cases op₂ <;> cases r <;> rfl
+
 private theorem bool_and4_inter (a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : Bool) :
     ((a₁ && b₁) && (a₂ && b₂) && (a₃ && b₃) && (a₄ && b₄)) =
       ((a₁ && a₂ && a₃ && a₄) && (b₁ && b₂ && b₃ && b₄)) := by
   cases a₁ <;> cases a₂ <;> cases a₃ <;> cases a₄ <;>
     cases b₁ <;> cases b₂ <;> cases b₃ <;> cases b₄ <;> rfl
+
 private theorem ofEndpointConstraint_inter (c₁ c₂ : EndpointConstraint) :
     ofEndpointConstraint c₁ ⊓ ofEndpointConstraint c₂ = ofEndpointConstraint (c₁.inter c₂) := by
   refine AllenRelation.ext (funext fun a ↦ ?_)
@@ -1158,6 +1219,7 @@ theorem isEndpointConvex_inf {R S : AllenRelation}
 
 private theorem endpointOp_flip_eval (op : EndpointOp) (r : Ordering) :
     op.flip.eval r = op.eval r.swap := by cases op <;> cases r <;> rfl
+
 private theorem bool_and4_swap (a b c d : Bool) : (a && c && b && d) = (a && b && c && d) := by
   cases a <;> cases b <;> cases c <;> cases d <;> rfl
 
@@ -1170,25 +1232,35 @@ theorem isEndpointConvex_star {R : AllenRelation} (hR : IsEndpointConvex R) :
   exact bool_and4_swap _ _ _ _
 
 private def allEndpointOps : List EndpointOp := [.lt, .le, .eq, .ge, .gt, .any]
+
 private theorem mem_allEndpointOps (op : EndpointOp) : op ∈ allEndpointOps := by
   cases op <;> simp [allEndpointOps]
+
 private def atomToBit : AllenAtom → Nat
   | .before => 0 | .after => 1 | .meets => 2 | .metBy => 3 | .overlaps => 4
   | .overlappedBy => 5 | .starts => 6 | .startedBy => 7 | .during => 8 | .contains => 9
   | .finishes => 10 | .finishedBy => 11 | .eq => 12
+
 private def bitToAtom : Nat → AllenAtom
   | 0 => .before | 1 => .after | 2 => .meets | 3 => .metBy | 4 => .overlaps
   | 5 => .overlappedBy | 6 => .starts | 7 => .startedBy | 8 => .during | 9 => .contains
   | 10 => .finishes | 11 => .finishedBy | _ => .eq
+
 private theorem bitToAtom_atomToBit (a : AllenAtom) : bitToAtom (atomToBit a) = a := by
   cases a <;> rfl
+
 private theorem atomToBit_bitToAtom {k : Nat} (hk : k < 13) : atomToBit (bitToAtom k) = k := by
   match k with | 0|1|2|3|4|5|6|7|8|9|10|11|12 => rfl | _ + 13 => omega
+
 private def bitVal (b : Bool) : Nat := if b then 1 else 0
+
 private theorem bitVal_le_one (b : Bool) : bitVal b ≤ 1 := by cases b <;> decide
+
 private def relToMask (R : AllenRelation) : Nat :=
   AllenAtom.allAtoms.foldr (fun a acc ↦ bitVal (R.toFun a) + 2 * acc) 0
+
 private def maskToRel (m : Nat) : AllenRelation := ⟨fun a ↦ ((m / 2 ^ atomToBit a) % 2) == 1⟩
+
 private theorem foldr_bit_div_mod (xs : List AllenAtom) (R : AllenRelation) (k : Nat) :
     ((xs.foldr (fun a acc ↦ bitVal (R.toFun a) + 2 * acc) 0) / 2 ^ k) % 2 =
       match xs[k]? with | some a => bitVal (R.toFun a) | none => 0 := by
@@ -1205,12 +1277,15 @@ private theorem foldr_bit_div_mod (xs : List AllenAtom) (R : AllenRelation) (k :
           (fun a acc ↦ bitVal (R.toFun a) + 2 * acc) 0) / 2 =
           xs.foldr (fun a acc ↦ bitVal (R.toFun a) + 2 * acc) 0 := by omega
       rw [hdiv]; exact ih k
+
 private theorem maskToRel_relToMask (R : AllenRelation) : maskToRel (relToMask R) = R := by
   refine AllenRelation.ext (funext fun a ↦ ?_); simp only [maskToRel, relToMask, foldr_bit_div_mod]
   have hidx : AllenAtom.allAtoms[atomToBit a]? = some a := by cases a <;> decide
   rw [hidx]; dsimp only; cases R.toFun a <;> rfl
+
 private inductive ConvexBST : Type
   | leaf | node (key : Nat) (c : EndpointConstraint) (l r : ConvexBST)
+
 private def bstOfSorted : Nat → List (Nat × EndpointConstraint) → ConvexBST
   | 0, _ | _, [] => .leaf
   | fuel + 1, xs =>
@@ -1218,12 +1293,15 @@ private def bstOfSorted : Nat → List (Nat × EndpointConstraint) → ConvexBST
     match xs[m]? with
     | none => .leaf
     | some (k, c) => .node k c (bstOfSorted fuel (xs.take m)) (bstOfSorted fuel (xs.drop (m + 1)))
+
 private def bstLookup (t : ConvexBST) (k : Nat) : Option EndpointConstraint :=
   match t with
   | .leaf => none
   | .node k₀ c₀ l r => if k < k₀ then bstLookup l k else if k₀ < k then bstLookup r k else some c₀
+
 private def bstAll (t : ConvexBST) (p : Nat → EndpointConstraint → Bool) : Bool :=
   match t with | .leaf => true | .node k c l r => p k c && bstAll l p && bstAll r p
+
 private theorem bstAll_spec (t : ConvexBST) (p : Nat → EndpointConstraint → Bool)
     (ht : bstAll t p = true) (k : Nat) (c : EndpointConstraint) (h : bstLookup t k = some c) :
     p k c = true := by
@@ -1236,6 +1314,7 @@ private theorem bstAll_spec (t : ConvexBST) (p : Nat → EndpointConstraint → 
     · exact ihr ht.2 h
     · have hk : k = k₀ := Nat.le_antisymm (Nat.not_lt.mp h2) (Nat.not_lt.mp h1)
       have hc : c₀ = c := Option.some.inj h; subst hk; subst hc; exact ht.1.1
+
 private def convexPairs83 : List (Nat × EndpointConstraint) :=
   [(0, ⟨.lt, .lt, .lt, .eq⟩), (1, ⟨.lt, .lt, .lt, .lt⟩), (2, ⟨.ge, .gt, .ge, .ge⟩),
    (4, ⟨.lt, .lt, .eq, .lt⟩), (5, ⟨.lt, .lt, .le, .lt⟩), (8, ⟨.ge, .eq, .ge, .ge⟩),
@@ -1265,13 +1344,17 @@ private def convexPairs83 : List (Nat × EndpointConstraint) :=
    (8180, ⟨.any, .lt, .ge, .any⟩), (8181, ⟨.any, .lt, .any, .any⟩), (8184, ⟨.any, .le, .gt, .any⟩),
    (8186, ⟨.any, .any, .gt, .any⟩), (8188, ⟨.any, .le, .ge, .any⟩), (8189, ⟨.any, .le, .any, .any⟩),
    (8190, ⟨.any, .any, .ge, .any⟩), (8191, ⟨.any, .any, .any, .any⟩)]
+
 private def convexBST : ConvexBST := bstOfSorted 8 convexPairs83
+
 private def bitOrLoop (p : Nat → Bool) (f : Nat → Nat) : Nat → Nat
   | 0 => 0 | n + 1 => if p n then bitOrLoop p f n ||| f n else bitOrLoop p f n
+
 private def mulMasks (m₁ m₂ : Nat) : Nat :=
   bitOrLoop (fun j ↦ (m₂ / 2 ^ j) % 2 == 1) (fun j ↦
     bitOrLoop (fun i ↦ (m₁ / 2 ^ i) % 2 == 1)
       (fun i ↦ relToMask (AllenAtom.atomMul (bitToAtom i) (bitToAtom j))) 13) 13
+
 private theorem lor_bit_eq_one_iff (x y k : Nat) :
     ((x ||| y) / 2 ^ k) % 2 = 1 ↔ (x / 2 ^ k) % 2 = 1 ∨ (y / 2 ^ k) % 2 = 1 := by
   have h1 : ((x ||| y) / 2 ^ k) % 2 =
@@ -1283,6 +1366,7 @@ private theorem lor_bit_eq_one_iff (x y k : Nat) :
     have hy : (y >>> k) &&& 1 = 0 ∨ (y >>> k) &&& 1 = 1 := by rw [Nat.and_one_is_mod]; omega
     rcases hx with a | a <;> rcases hy with b | b <;> simp [a, b]
   rw [h1]; simp only [ite_eq_left_iff, Bool.or_eq_true, beq_iff_eq, zero_ne_one, imp_false, not_not]
+
 private theorem bitOrLoop_bit_iff (p : Nat → Bool) (f : Nat → Nat) (n k : Nat) :
     ((bitOrLoop p f n) / 2 ^ k) % 2 = 1 ↔ ∃ i < n, p i = true ∧ (f i / 2 ^ k) % 2 = 1 := by
   induction n with | zero => simp [bitOrLoop] | succ n ih =>
@@ -1295,9 +1379,11 @@ private theorem bitOrLoop_bit_iff (p : Nat → Bool) (f : Nat → Nat) (n k : Na
     · rw [ih]; exact ⟨fun ⟨i, hi, hp, hf⟩ ↦ ⟨i, Nat.lt_succ_of_lt hi, hp, hf⟩,
         fun ⟨i, hi, hp, hf⟩ ↦ (Nat.lt_succ_iff_lt_or_eq.mp hi).elim (fun h ↦ ⟨i, h, hp, hf⟩)
           fun h ↦ absurd (h ▸ hp) hn⟩
+
 private theorem maskToRel_toFun_eq_true_iff (m : Nat) (a : AllenAtom) :
     (maskToRel m).toFun a = true ↔ (m / 2 ^ atomToBit a) % 2 = 1 := by
   simp only [maskToRel, beq_iff_eq]
+
 private theorem mulMasks_bit_iff (m₁ m₂ k : Nat) :
     (mulMasks m₁ m₂ / 2 ^ k) % 2 = 1 ↔ ∃ j < 13, (m₂ / 2 ^ j) % 2 = 1 ∧
       ∃ i < 13, (m₁ / 2 ^ i) % 2 = 1 ∧
@@ -1308,6 +1394,7 @@ private theorem mulMasks_bit_iff (m₁ m₂ k : Nat) :
     exact ⟨j, hj, beq_iff_eq.mp hm₂, i, hi, beq_iff_eq.mp hm₁, hat⟩
   · refine ⟨j, hj, beq_iff_eq.mpr hm₂, ?_⟩; rw [bitOrLoop_bit_iff]
     exact ⟨i, hi, beq_iff_eq.mpr hm₁, hat⟩
+
 private theorem maskToRel_mulMasks (m₁ m₂ : Nat) :
     maskToRel (mulMasks m₁ m₂) = maskToRel m₁ * maskToRel m₂ := by
   refine AllenRelation.ext (funext fun c ↦ Bool.eq_iff_iff.mpr ?_)
@@ -1327,6 +1414,7 @@ private theorem maskToRel_mulMasks (m₁ m₂ : Nat) :
       (maskToRel_relToMask (AllenAtom.atomMul a b))
     rw [bitToAtom_atomToBit, bitToAtom_atomToBit]
     rw [← hc, maskToRel_toFun_eq_true_iff] at hab; exact hab
+
 private theorem convexBST_master_aux :
     (bstAll convexBST (fun k c ↦ relToMask (ofEndpointConstraint c) == k) &&
       allEndpointOps.all (fun o1 ↦ allEndpointOps.all fun o2 ↦ allEndpointOps.all fun o3 ↦

@@ -51,32 +51,41 @@ section DomainAndMeasure
 
 /-- The parabolic biangle domain `Π = {x ∈ ℝ × ℝ | x.1 ^ 2 ≤ x.2 ∧ x.2 ≤ 1}`. -/
 def parabolicBiangle : Set (ℝ × ℝ) := {x | x.1 ^ 2 ≤ x.2 ∧ x.2 ≤ 1}
+
 /-- Definitional unfolding of `parabolicBiangle`. -/
 theorem parabolicBiangle_def : parabolicBiangle = {x : ℝ × ℝ | x.1 ^ 2 ≤ x.2 ∧ x.2 ≤ 1} := (rfl)
+
 @[simp] theorem mem_parabolicBiangle_iff {x : ℝ × ℝ} :
     x ∈ parabolicBiangle ↔ x.1 ^ 2 ≤ x.2 ∧ x.2 ≤ 1 := by rw [parabolicBiangle_def]; rfl
 
 /-- The curved parabolic part of the boundary `{x ∈ parabolicBiangle | x.2 = x.1 ^ 2}`. -/
 def parabolicBoundary : Set (ℝ × ℝ) := {x ∈ parabolicBiangle | x.2 = x.1 ^ 2}
+
 /-- Definitional unfolding of `parabolicBoundary`. -/
 theorem parabolicBoundary_def :
     parabolicBoundary = {x ∈ parabolicBiangle | x.2 = x.1 ^ 2} := (rfl)
+
 @[simp] theorem mem_parabolicBoundary_iff {x : ℝ × ℝ} :
     x ∈ parabolicBoundary ↔ x ∈ parabolicBiangle ∧ x.2 = x.1 ^ 2 := by
   rw [parabolicBoundary_def]; rfl
 
 /-- The distinguished corner point `(1, 1)` of the parabolic biangle. -/
 def parabolicCorner : ℝ × ℝ := (1, 1)
+
 /-- Definitional unfolding of `parabolicCorner`. -/
 theorem parabolicCorner_def : parabolicCorner = (1, 1) := (rfl)
+
 @[simp] theorem parabolicCorner_fst : parabolicCorner.1 = 1 := (rfl)
+
 @[simp] theorem parabolicCorner_snd : parabolicCorner.2 = 1 := (rfl)
+
 /-- The corner `(1, 1)` belongs to `parabolicBiangle`. -/
 theorem parabolicCorner_mem_parabolicBiangle : parabolicCorner ∈ parabolicBiangle := by simp
 
 /-- Every point `x ∈ parabolicBiangle` has `x.2 ∈ Set.Icc 0 1`. -/
 theorem snd_mem_Icc_of_mem_parabolicBiangle {x : ℝ × ℝ} (hx : x ∈ parabolicBiangle) :
     x.2 ∈ Set.Icc (0 : ℝ) 1 := ⟨le_trans (sq_nonneg x.1) hx.1, hx.2⟩
+
 /-- Every point `x ∈ parabolicBiangle` has `x.1 ∈ Set.Icc (-1) 1`. -/
 theorem fst_mem_Icc_of_mem_parabolicBiangle {x : ℝ × ℝ} (hx : x ∈ parabolicBiangle) :
     x.1 ∈ Set.Icc (-1 : ℝ) 1 :=
@@ -120,13 +129,16 @@ theorem measurableSet_parabolicBiangle : MeasurableSet parabolicBiangle :=
 /-- Classical weight `(1 - x.2) ^ a * (x.2 - x.1 ^ 2) ^ (b - 1 / 2)` on the parabolic biangle. -/
 def parabolicWeight (a b : ℝ) (x : ℝ × ℝ) : ℝ :=
   (1 - x.2) ^ a * (x.2 - x.1 ^ 2) ^ (b - 1 / 2)
+
 /-- Definitional unfolding of `parabolicWeight`. -/
 theorem parabolicWeight_def (a b : ℝ) (x : ℝ × ℝ) :
     parabolicWeight a b x = (1 - x.2) ^ a * (x.2 - x.1 ^ 2) ^ (b - 1 / 2) := (rfl)
+
 /-- Measurability of `parabolicWeight a b`. -/
 theorem measurable_parabolicWeight (a b : ℝ) : Measurable (parabolicWeight a b) := by
   rw [show parabolicWeight a b = fun x : ℝ × ℝ ↦ (1 - x.2) ^ a * (x.2 - x.1 ^ 2) ^ (b - 1 / 2)
     from funext (parabolicWeight_def a b)]; fun_prop
+
 /-- Nonnegativity of `parabolicWeight a b x` on `parabolicBiangle`. -/
 theorem parabolicWeight_nonneg (a b : ℝ) {x : ℝ × ℝ} (hx : x ∈ parabolicBiangle) :
     0 ≤ parabolicWeight a b x :=
@@ -135,16 +147,19 @@ theorem parabolicWeight_nonneg (a b : ℝ) {x : ℝ × ℝ} (hx : x ∈ paraboli
 /-- Probability normalization constant on the parabolic biangle. -/
 def parabolicNormConst (a b : ℝ) : ℝ :=
   Polynomial.gegenbauerWeightConst b * Polynomial.jacobiBetaConst b a
+
 /-- Definitional unfolding of `parabolicNormConst`. -/
 theorem parabolicNormConst_def (a b : ℝ) :
     parabolicNormConst a b =
       Polynomial.gegenbauerWeightConst b * Polynomial.jacobiBetaConst b a := (rfl)
+
 /-- Duplication identity expressing `parabolicNormConst a b` via `jacobiWeightNormConst`. -/
 theorem parabolicNormConst_eq_jacobiWeightNormConst_mul {a b : ℝ} (hb : -1 / 2 < b) :
     parabolicNormConst a b =
       Polynomial.jacobiWeightNormConst (b - 1 / 2) (b - 1 / 2) *
         Polynomial.jacobiBetaConst b a := by
   rw [parabolicNormConst_def, Polynomial.gegenbauerWeightConst_eq_jacobiWeightNormConst hb]
+
 /-- Strict positivity of `parabolicNormConst a b` for `-1 < a` and `-1 / 2 < b`. -/
 theorem parabolicNormConst_pos {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b) :
     0 < parabolicNormConst a b :=
@@ -361,6 +376,7 @@ theorem integral_parabolicBiangle_parabolicWeight {a b : ℝ} (ha : -1 < a) (hb 
 def parabolicMeasure (a b : ℝ) : Measure (ℝ × ℝ) :=
   (volume.restrict parabolicBiangle).withDensity
     (fun x ↦ ENNReal.ofReal (parabolicNormConst a b * parabolicWeight a b x))
+
 /-- Definitional unfolding of `parabolicMeasure`. -/
 theorem parabolicMeasure_def (a b : ℝ) :
     parabolicMeasure a b = (volume.restrict parabolicBiangle).withDensity
@@ -513,6 +529,7 @@ def parabolicBasisPoly (a b : ℝ) (k n : ℕ) : MvPolynomial (Fin 2) ℝ :=
     ∑ j ∈ Finset.range (k / 2 + 1),
       MvPolynomial.C ((Polynomial.jacobiPoly ℝ (b - 1 / 2) (b - 1 / 2) k).coeff (k - 2 * j)) *
         MvPolynomial.X 0 ^ (k - 2 * j) * MvPolynomial.X 1 ^ j
+
 /-- Definitional unfolding of `parabolicBasisPoly`. -/
 theorem parabolicBasisPoly_def (a b : ℝ) (k n : ℕ) :
     parabolicBasisPoly a b k n =
@@ -521,6 +538,7 @@ theorem parabolicBasisPoly_def (a b : ℝ) (k n : ℕ) :
         ∑ j ∈ Finset.range (k / 2 + 1),
           MvPolynomial.C ((Polynomial.jacobiPoly ℝ (b - 1 / 2) (b - 1 / 2) k).coeff (k - 2 * j)) *
             MvPolynomial.X 0 ^ (k - 2 * j) * MvPolynomial.X 1 ^ j := (rfl)
+
 @[simp] theorem parabolicBasisPoly_zero_zero (a b : ℝ) : parabolicBasisPoly a b 0 0 = 1 := by
   rw [parabolicBasisPoly_def]; simp [Polynomial.jacobiPoly_zero]
 
@@ -561,11 +579,13 @@ theorem totalDegree_parabolicBasisPoly_le (a b : ℝ) {k n : ℕ} (hkn : k ≤ n
 def parabolicBasisFun (a b : ℝ) (k n : ℕ) (x : ℝ × ℝ) : ℝ :=
   (Polynomial.jacobiPoly ℝ (b + (k : ℝ)) a (n - k)).eval (1 - 2 * x.2) * x.2 ^ ((k : ℝ) / 2) *
     (Polynomial.jacobiPoly ℝ (b - 1 / 2) (b - 1 / 2) k).eval (x.1 / Real.sqrt x.2)
+
 /-- Definitional unfolding of `parabolicBasisFun`. -/
 theorem parabolicBasisFun_def (a b : ℝ) (k n : ℕ) (x : ℝ × ℝ) :
     parabolicBasisFun a b k n x =
       (Polynomial.jacobiPoly ℝ (b + (k : ℝ)) a (n - k)).eval (1 - 2 * x.2) * x.2 ^ ((k : ℝ) / 2) *
         (Polynomial.jacobiPoly ℝ (b - 1 / 2) (b - 1 / 2) k).eval (x.1 / Real.sqrt x.2) := (rfl)
+
 @[simp] theorem parabolicBasisFun_zero_zero (a b : ℝ) (x : ℝ × ℝ) :
     parabolicBasisFun a b 0 0 x = 1 := by
   rw [parabolicBasisFun_def]; simp [Polynomial.jacobiPoly_zero]
@@ -623,12 +643,14 @@ def parabolicBasisNormSq (a b : ℝ) (k n : ℕ) : ℝ :=
   (Polynomial.jacobiBetaConst b a / Polynomial.jacobiBetaConst (b + (k : ℝ)) a) *
     Polynomial.normalizedJacobiNormSq (b + (k : ℝ)) a (n - k) *
     Polynomial.normalizedJacobiNormSq (b - 1 / 2) (b - 1 / 2) k
+
 /-- Definitional unfolding of `parabolicBasisNormSq`. -/
 theorem parabolicBasisNormSq_def (a b : ℝ) (k n : ℕ) :
     parabolicBasisNormSq a b k n =
       (Polynomial.jacobiBetaConst b a / Polynomial.jacobiBetaConst (b + (k : ℝ)) a) *
         Polynomial.normalizedJacobiNormSq (b + (k : ℝ)) a (n - k) *
         Polynomial.normalizedJacobiNormSq (b - 1 / 2) (b - 1 / 2) k := (rfl)
+
 @[simp] theorem parabolicBasisNormSq_zero_zero {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b) :
     parabolicBasisNormSq a b 0 0 = 1 := by
   rw [parabolicBasisNormSq_def]; simp only [Nat.cast_zero, add_zero, Nat.sub_zero]
@@ -643,6 +665,7 @@ theorem parabolicBasisNormSq_pos {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b) (k 
       (Polynomial.jacobiBetaConst_pos (by linarith) ha))
     (Polynomial.normalizedJacobiNormSq_pos (by linarith) ha (n - k)))
     (Polynomial.normalizedJacobiNormSq_pos (by linarith) (by linarith) k)
+
 /-- Nonvanishing of `parabolicBasisNormSq a b k n` for `-1 < a` and `-1 / 2 < b`. -/
 theorem parabolicBasisNormSq_ne_zero {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b) (k n : ℕ) :
     parabolicBasisNormSq a b k n ≠ 0 := (parabolicBasisNormSq_pos ha hb k n).ne'
@@ -835,16 +858,19 @@ section ReproducingAndCesaroKernels
 def parabolicReprodKernel (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1),
     parabolicBasisFun a b k n x * parabolicBasisFun a b k n y / parabolicBasisNormSq a b k n
+
 /-- Definitional unfolding of `parabolicReprodKernel`. -/
 theorem parabolicReprodKernel_def (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
     parabolicReprodKernel a b n x y = ∑ k ∈ Finset.range (n + 1),
       parabolicBasisFun a b k n x * parabolicBasisFun a b k n y /
         parabolicBasisNormSq a b k n := (rfl)
+
 /-- Symmetry of `parabolicReprodKernel`. -/
 theorem parabolicReprodKernel_symm (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
     parabolicReprodKernel a b n x y = parabolicReprodKernel a b n y x := by
   rw [parabolicReprodKernel_def, parabolicReprodKernel_def]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [mul_comm (parabolicBasisFun a b k n x)]
+
 @[simp] theorem parabolicReprodKernel_zero {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b)
     (x y : ℝ × ℝ) : parabolicReprodKernel a b 0 x y = 1 := by
   rw [parabolicReprodKernel_def, Finset.sum_range_one]
@@ -855,11 +881,13 @@ def parabolicReprodKernelPoly (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) : MvPolynom
   ∑ k ∈ Finset.range (n + 1),
     MvPolynomial.C (parabolicBasisFun a b k n x / parabolicBasisNormSq a b k n) *
       parabolicBasisPoly a b k n
+
 /-- Definitional unfolding of `parabolicReprodKernelPoly`. -/
 theorem parabolicReprodKernelPoly_def (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) :
     parabolicReprodKernelPoly a b n x = ∑ k ∈ Finset.range (n + 1),
       MvPolynomial.C (parabolicBasisFun a b k n x / parabolicBasisNormSq a b k n) *
         parabolicBasisPoly a b k n := (rfl)
+
 /-- Total-degree bound `(parabolicReprodKernelPoly a b n x).totalDegree ≤ n`. -/
 theorem totalDegree_parabolicReprodKernelPoly_le (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) :
     (parabolicReprodKernelPoly a b n x).totalDegree ≤ n := by
@@ -868,6 +896,7 @@ theorem totalDegree_parabolicReprodKernelPoly_le (a b : ℝ) (n : ℕ) (x : ℝ 
   refine le_trans (MvPolynomial.totalDegree_mul _ _) ?_
   rw [MvPolynomial.totalDegree_C, zero_add]
   exact totalDegree_parabolicBasisPoly_le a b (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+
 /-- Evaluation of `parabolicReprodKernelPoly a b n x` on `parabolicBiangle`. -/
 theorem eval_parabolicReprodKernelPoly (a b : ℝ) (n : ℕ) (x : ℝ × ℝ)
     {y : ℝ × ℝ} (hy : y ∈ parabolicBiangle) :
@@ -881,6 +910,7 @@ theorem eval_parabolicReprodKernelPoly (a b : ℝ) (n : ℕ) (x : ℝ × ℝ)
 /-- Orthogonal projection operator onto the degree-`n` harmonic subspace on `parabolicBiangle`. -/
 def parabolicProj (a b : ℝ) (n : ℕ) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
   ∫ y, f y * parabolicReprodKernel a b n x y ∂(parabolicMeasure a b)
+
 /-- Definitional unfolding of `parabolicProj`. -/
 theorem parabolicProj_def (a b : ℝ) (n : ℕ) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     parabolicProj a b n f x =
@@ -941,15 +971,18 @@ theorem parabolicProj_parabolicBasisFun {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 <
 /-- Partial-sum reproducing kernel `∑ m ∈ range (n + 1), parabolicReprodKernel a b m x y`. -/
 def parabolicSumKernel (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) : ℝ :=
   ∑ m ∈ Finset.range (n + 1), parabolicReprodKernel a b m x y
+
 /-- Definitional unfolding of `parabolicSumKernel`. -/
 theorem parabolicSumKernel_def (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
     parabolicSumKernel a b n x y =
       ∑ m ∈ Finset.range (n + 1), parabolicReprodKernel a b m x y := (rfl)
+
 /-- Symmetry of `parabolicSumKernel`. -/
 theorem parabolicSumKernel_symm (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
     parabolicSumKernel a b n x y = parabolicSumKernel a b n y x := by
   rw [parabolicSumKernel_def, parabolicSumKernel_def]
   exact Finset.sum_congr rfl fun m _ ↦ parabolicReprodKernel_symm a b m x y
+
 @[simp] theorem parabolicSumKernel_zero {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b)
     (x y : ℝ × ℝ) : parabolicSumKernel a b 0 x y = 1 := by
   rw [parabolicSumKernel_def, Finset.sum_range_one, parabolicReprodKernel_zero ha hb]
@@ -957,10 +990,12 @@ theorem parabolicSumKernel_symm (a b : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
 /-- Polynomial lift of `y ↦ parabolicSumKernel a b n x y` on `parabolicBiangle`. -/
 def parabolicSumKernelPoly (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) : MvPolynomial (Fin 2) ℝ :=
   ∑ m ∈ Finset.range (n + 1), parabolicReprodKernelPoly a b m x
+
 /-- Definitional unfolding of `parabolicSumKernelPoly`. -/
 theorem parabolicSumKernelPoly_def (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) :
     parabolicSumKernelPoly a b n x =
       ∑ m ∈ Finset.range (n + 1), parabolicReprodKernelPoly a b m x := (rfl)
+
 /-- Total-degree bound `(parabolicSumKernelPoly a b n x).totalDegree ≤ n`. -/
 theorem totalDegree_parabolicSumKernelPoly_le (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) :
     (parabolicSumKernelPoly a b n x).totalDegree ≤ n := by
@@ -968,6 +1003,7 @@ theorem totalDegree_parabolicSumKernelPoly_le (a b : ℝ) (n : ℕ) (x : ℝ × 
   exact MvPolynomial.totalDegree_finsetSum_le fun m hm ↦ le_trans
     (totalDegree_parabolicReprodKernelPoly_le a b m x)
     (Nat.lt_succ_iff.mp (Finset.mem_range.mp hm))
+
 /-- Evaluation of `parabolicSumKernelPoly a b n x` on `parabolicBiangle`. -/
 theorem eval_parabolicSumKernelPoly (a b : ℝ) (n : ℕ) (x : ℝ × ℝ)
     {y : ℝ × ℝ} (hy : y ∈ parabolicBiangle) :
@@ -975,6 +1011,7 @@ theorem eval_parabolicSumKernelPoly (a b : ℝ) (n : ℕ) (x : ℝ × ℝ)
       parabolicSumKernel a b n x y := by
   rw [parabolicSumKernelPoly_def, parabolicSumKernel_def, map_sum]
   exact Finset.sum_congr rfl fun m _ ↦ eval_parabolicReprodKernelPoly a b m x hy
+
 /-- Continuity of `y ↦ parabolicSumKernel a b n x y` on `parabolicBiangle`. -/
 theorem continuousOn_parabolicSumKernel_right (a b : ℝ) (n : ℕ) (x : ℝ × ℝ) :
     ContinuousOn (parabolicSumKernel a b n x) parabolicBiangle :=
@@ -1058,16 +1095,19 @@ theorem parabolicReprodKernel_boundary_left (a : ℝ) {b : ℝ} (hb : -1 / 2 < b
 def parabolicCesaroKernel (a b δ : ℝ) (n : ℕ) (x y : ℝ × ℝ) : ℝ :=
   (Ring.choose (δ + (n : ℝ)) n)⁻¹ * ∑ m ∈ Finset.range (n + 1),
     Ring.choose (δ - 1 + ((n - m : ℕ) : ℝ)) (n - m) * parabolicSumKernel a b m x y
+
 /-- Definitional unfolding of `parabolicCesaroKernel`. -/
 theorem parabolicCesaroKernel_def (a b δ : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
     parabolicCesaroKernel a b δ n x y = (Ring.choose (δ + (n : ℝ)) n)⁻¹ *
       ∑ m ∈ Finset.range (n + 1),
         Ring.choose (δ - 1 + ((n - m : ℕ) : ℝ)) (n - m) * parabolicSumKernel a b m x y := (rfl)
+
 /-- Symmetry of `parabolicCesaroKernel`. -/
 theorem parabolicCesaroKernel_symm (a b δ : ℝ) (n : ℕ) (x y : ℝ × ℝ) :
     parabolicCesaroKernel a b δ n x y = parabolicCesaroKernel a b δ n y x := by
   rw [parabolicCesaroKernel_def, parabolicCesaroKernel_def]
   congr 1; exact Finset.sum_congr rfl fun m _ ↦ by rw [parabolicSumKernel_symm]
+
 @[simp] theorem parabolicCesaroKernel_zero {a b : ℝ} (ha : -1 < a) (hb : -1 / 2 < b)
     (δ : ℝ) (x y : ℝ × ℝ) : parabolicCesaroKernel a b δ 0 x y = 1 := by
   rw [parabolicCesaroKernel_def, Finset.sum_range_one]; simp [parabolicSumKernel_zero ha hb]
@@ -1103,6 +1143,7 @@ theorem parabolicCesaroKernel_eq_sum_reprodKernel (a b δ : ℝ) (n : ℕ) (x y 
 /-- Cesàro `(C, δ)` mean operator of degree `n` on `parabolicMeasure a b`. -/
 def parabolicCesaroMean (a b δ : ℝ) (n : ℕ) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
   ∫ y, f y * parabolicCesaroKernel a b δ n x y ∂(parabolicMeasure a b)
+
 /-- Definitional unfolding of `parabolicCesaroMean`. -/
 theorem parabolicCesaroMean_def (a b δ : ℝ) (n : ℕ) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     parabolicCesaroMean a b δ n f x =

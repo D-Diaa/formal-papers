@@ -116,6 +116,7 @@ theorem exists_finset_vertexIdempotent_mul_eq_self_of_subset (a : TauCeti.pathAl
         have hnot : (⟨v, v, Quiver.Path.nil⟩ : TauCeti.Quiver.TotalPath Q).2.1 ≠ u := hvu
         rw [vertexIdempotent_eq_ofPath, ofPath_mul_ofPath_of_not_composable hnot, smul_zero]
       · intro habs; exact absurd hx1 habs
+
 private theorem exists_finset_sum_vertexIdempotent_mul_eq_self_aux
     (s : Finset (TauCeti.pathAlgebra k Q)) :
     ∃ F : Finset Q, ∀ {F' : Finset Q}, F ⊆ F' → ∀ a ∈ s,
@@ -131,6 +132,7 @@ private theorem exists_finset_sum_vertexIdempotent_mul_eq_self_aux
     rcases Finset.mem_insert.mp hb with rfl | hbs
     · exact hFa (Finset.union_subset_iff.mp hsub).1
     · exact hFs (Finset.union_subset_iff.mp hsub).2 b hbs
+
 /-- **Local units of a path algebra**: every finite subset `s : Finset (pathAlgebra k Q)` admits a
 finite set of vertices `F : Finset Q` whose idempotent sum `∑ v ∈ F, vertexIdempotent k v` acts as a
 two-sided identity on every element of `s`. -/
@@ -152,6 +154,7 @@ theorem smul_mem_twoSidedIdeal (I : TwoSidedIdeal (TauCeti.pathAlgebra k Q)) (r 
   obtain ⟨hL, -⟩ := hF a (Finset.mem_singleton_self a)
   rw [← hL, ← smul_mul_assoc]
   exact I.mul_mem_left _ _ ha
+
 /-- Ring congruences coming from `TwoSidedIdeal`s of `TauCeti.pathAlgebra k Q` respect `k`-scalar
 multiplication. -/
 theorem ringCon_smul (I : TwoSidedIdeal (TauCeti.pathAlgebra k Q)) (r : k)
@@ -182,36 +185,44 @@ No multiplicative identity `1 ∈ A` is required. -/
   (∀ {u v₁ v₂ : V} (e : u ⟶ v₁) (f : u ⟶ v₂),
     (⟨v₁, e⟩ : Star u) ≠ ⟨v₂, f⟩ → s e * t f = 0) ∧
   (∀ u : V, IsRegularVertex u → p u = ∑ᶠ x : Star u, t x.2 * s x.2)
+
 /-- On a unital semiring `B`, `IsNonUnitalCuntzKriegerFamily` agrees identically with
 `IsCuntzKriegerFamily`. -/
 @[simp]
 theorem isNonUnitalCuntzKriegerFamily_iff_isCuntzKriegerFamily {B : Type w'} [Semiring B]
     {p : V → B} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → B} :
     IsNonUnitalCuntzKriegerFamily p s t ↔ IsCuntzKriegerFamily p s t := Iff.rfl
+
 /-- Real path evaluation `σ(α)` in a `NonUnitalSemiring A`. -/
 @[expose] def nuRealPath (p : V → A) (s : ∀ ⦃u v : V⦄, (u ⟶ v) → A) {u : V} :
     ∀ {w : V}, Path u w → A
   | _, .nil => p u
   | _, .cons α e => s e * nuRealPath p s α
+
 /-- Ghost path evaluation `τ(α)` in a `NonUnitalSemiring A`. -/
 @[expose] def nuGhostPath (p : V → A) (t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) {u : V} :
     ∀ {w : V}, Path u w → A
   | _, .nil => p u
   | _, .cons α e => nuGhostPath p t α * t e
+
 /-- Real path evaluation at the trivial path `Path.nil` equals `p u`. -/
 @[simp] theorem nuRealPath_nil (p : V → A) (s : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (u : V) :
     nuRealPath p s (.nil : Path u u) = p u := rfl
+
 /-- Real path evaluation at `α.cons e` multiplies `s e` on the left of `nuRealPath p s α`. -/
 @[simp] theorem nuRealPath_cons (p : V → A) (s : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
     {u x w : V} (α : Path u x) (e : x ⟶ w) :
     nuRealPath p s (α.cons e) = s e * nuRealPath p s α := rfl
+
 /-- Ghost path evaluation at the trivial path `Path.nil` equals `p u`. -/
 @[simp] theorem nuGhostPath_nil (p : V → A) (t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (u : V) :
     nuGhostPath p t (.nil : Path u u) = p u := rfl
+
 /-- Ghost path evaluation at `α.cons e` multiplies `t e` on the right of `nuGhostPath p t α`. -/
 @[simp] theorem nuGhostPath_cons (p : V → A) (t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
     {u x w : V} (α : Path u x) (e : x ⟶ w) :
     nuGhostPath p t (α.cons e) = nuGhostPath p t α * t e := rfl
+
 /-- Target vertex idempotent absorbs `nuRealPath` on the left. -/
 theorem IsNonUnitalCuntzKriegerFamily.vertex_mul_nuRealPath
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
@@ -220,6 +231,7 @@ theorem IsNonUnitalCuntzKriegerFamily.vertex_mul_nuRealPath
   cases α with
   | nil => exact hF.1 u
   | cons α' e => rw [nuRealPath_cons, ← mul_assoc, (hF.2.2.1 e).1]
+
 /-- Source vertex idempotent absorbs `nuRealPath` on the right. -/
 theorem IsNonUnitalCuntzKriegerFamily.nuRealPath_mul_vertex
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
@@ -231,6 +243,7 @@ theorem IsNonUnitalCuntzKriegerFamily.nuRealPath_mul_vertex
     cases α' with
     | nil => rw [nuRealPath_cons, nuRealPath_nil, mul_assoc, hF.1 u, (hF.2.2.1 e).2.1]
     | cons α'' f => rw [nuRealPath_cons, mul_assoc, ih]
+
 /-- Source vertex idempotent absorbs `nuGhostPath` on the left. -/
 theorem IsNonUnitalCuntzKriegerFamily.vertex_mul_nuGhostPath
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
@@ -242,6 +255,7 @@ theorem IsNonUnitalCuntzKriegerFamily.vertex_mul_nuGhostPath
     cases α' with
     | nil => rw [nuGhostPath_cons, nuGhostPath_nil, ← mul_assoc, hF.1 u, (hF.2.2.1 e).2.2.1]
     | cons α'' f => rw [nuGhostPath_cons, ← mul_assoc, ih]
+
 /-- Target vertex idempotent absorbs `nuGhostPath` on the right. -/
 theorem IsNonUnitalCuntzKriegerFamily.nuGhostPath_mul_vertex
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
@@ -250,6 +264,7 @@ theorem IsNonUnitalCuntzKriegerFamily.nuGhostPath_mul_vertex
   cases α with
   | nil => exact hF.1 u
   | cons α' e => rw [nuGhostPath_cons, mul_assoc, (hF.2.2.1 e).2.2.2]
+
 /-- Self-contraction identity `σ(α) τ(α) = p_w` for any path `α : Path u w` in a non-unital
 Cuntz–Krieger family. -/
 theorem IsNonUnitalCuntzKriegerFamily.nuRealPath_mul_nuGhostPath_self
@@ -264,6 +279,7 @@ theorem IsNonUnitalCuntzKriegerFamily.nuRealPath_mul_nuGhostPath_self
       _ = s e * (p x * t e) := by rw [ih]
       _ = s e * t e := by rw [(hF.2.2.1 e).2.2.1]
       _ = p y := hF.2.2.2.1 e
+
 /-- Pushing a non-unital Cuntz–Krieger family forward along a `NonUnitalRingHom` `φ : A →ₙ+* B`. -/
 theorem IsNonUnitalCuntzKriegerFamily.map {B : Type w'} [NonUnitalSemiring B]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
@@ -298,12 +314,15 @@ variable (k : Type w) [CommRing k] (V : Type u) [_root_.Quiver.{v} V]
 /-- Non-unital associative ring structure on `NonUnitalLeavittPathAlgebra k V`. -/
 noncomputable instance instNonUnitalRing : NonUnitalRing (NonUnitalLeavittPathAlgebra k V) :=
   inferInstanceAs (NonUnitalRing (cuntzKriegerIdeal k V).ringCon.Quotient)
+
 /-- Default `0` inhabitant on `NonUnitalLeavittPathAlgebra k V`. -/
 noncomputable instance instInhabited : Inhabited (NonUnitalLeavittPathAlgebra k V) := ⟨0⟩
+
 /-- Scalar multiplication by `k` on `NonUnitalLeavittPathAlgebra k V`. -/
 noncomputable instance instSMul : SMul k (NonUnitalLeavittPathAlgebra k V) where
   smul r := Quotient.map' (r • ·) fun _ _ hxy ↦
     PaperLib.PathAlgebra.ringCon_smul (cuntzKriegerIdeal k V) r hxy
+
 /-- `k`-module structure on `NonUnitalLeavittPathAlgebra k V`. -/
 noncomputable instance instModule : Module k (NonUnitalLeavittPathAlgebra k V) where
   one_smul := Quotient.ind' fun x ↦
@@ -317,17 +336,20 @@ noncomputable instance instModule : Module k (NonUnitalLeavittPathAlgebra k V) w
     congrArg (@Quotient.mk'' _ (cuntzKriegerIdeal k V).ringCon.toSetoid) (add_smul r s x)
   zero_smul := Quotient.ind' fun x ↦
     congrArg (@Quotient.mk'' _ (cuntzKriegerIdeal k V).ringCon.toSetoid) (zero_smul k x)
+
 /-- Left scalar-tower compatibility `r • (x * y) = (r • x) * y` on `NonUnitalLeavittPathAlgebra`. -/
 noncomputable instance instIsScalarTower :
     IsScalarTower k (NonUnitalLeavittPathAlgebra k V) (NonUnitalLeavittPathAlgebra k V) where
   smul_assoc r := Quotient.ind₂' fun x y ↦
     congrArg (@Quotient.mk'' _ (cuntzKriegerIdeal k V).ringCon.toSetoid) (smul_mul_assoc r x y)
+
 /-- Right scalar-multiplication commutativity `r • (x * y) = x * (r • y)` on
 `NonUnitalLeavittPathAlgebra`. -/
 noncomputable instance instSMulCommClass :
     SMulCommClass k (NonUnitalLeavittPathAlgebra k V) (NonUnitalLeavittPathAlgebra k V) where
   smul_comm r := Quotient.ind₂' fun x y ↦
     congrArg (@Quotient.mk'' _ (cuntzKriegerIdeal k V).ringCon.toSetoid) (mul_smul_comm r x y).symm
+
 /-- Canonical surjective non-unital `k`-algebra quotient map
 `TauCeti.pathAlgebra k (Symmetrify V) →ₙₐ[k] NonUnitalLeavittPathAlgebra k V`. -/
 @[expose] noncomputable def mk :
@@ -337,9 +359,11 @@ noncomputable instance instSMulCommClass :
   map_zero' := rfl
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
+
 /-- Surjectivity of `NonUnitalLeavittPathAlgebra.mk`. -/
 theorem mk_surjective : Function.Surjective (mk k V) :=
   fun z ↦ @Quotient.exists_rep _ (cuntzKriegerIdeal k V).ringCon.toSetoid z
+
 /-- An element of the doubled path algebra maps to `0` under `mk k V` iff it lies in
 `cuntzKriegerIdeal k V`. -/
 @[simp]
@@ -349,6 +373,7 @@ theorem mk_eq_zero_iff {x : TauCeti.pathAlgebra k (Symmetrify V)} :
     @Quotient.mk'' _ (cuntzKriegerIdeal k V).ringCon.toSetoid 0 ↔ _
   rw [Quotient.eq'']
   exact (((cuntzKriegerIdeal k V).rel_iff x 0).trans (by rw [sub_zero]))
+
 /-- Equality of images under `mk k V` iff the difference lies in `cuntzKriegerIdeal k V`. -/
 theorem mk_eq_mk_iff {x y : TauCeti.pathAlgebra k (Symmetrify V)} :
     mk k V x = mk k V y ↔ x - y ∈ cuntzKriegerIdeal k V := by
@@ -357,42 +382,56 @@ variable {V}
 /-- Canonical vertex idempotent `p_u` in `NonUnitalLeavittPathAlgebra k V`. -/
 @[expose] noncomputable def vertex (u : V) : NonUnitalLeavittPathAlgebra k V :=
   mk k V (TauCeti.doubledVertexIdempotent k u)
+
 /-- Canonical real arrow generator `s_e` in `NonUnitalLeavittPathAlgebra k V` for `e : u ⟶ v`. -/
 @[expose] noncomputable def arrow ⦃u v : V⦄ (e : u ⟶ v) : NonUnitalLeavittPathAlgebra k V :=
   mk k V (TauCeti.PathAlgebra.ofArrow (Symmetrify.of.map e))
+
 /-- Canonical ghost arrow generator `t_e` in `NonUnitalLeavittPathAlgebra k V` for `e : u ⟶ v`. -/
 @[expose] noncomputable def ghostArrow ⦃u v : V⦄ (e : u ⟶ v) : NonUnitalLeavittPathAlgebra k V :=
   mk k V (TauCeti.PathAlgebra.ofArrow (_root_.Quiver.reverse (Symmetrify.of.map e)))
+
 /-- Canonical real path evaluation `σ(α)` in `NonUnitalLeavittPathAlgebra k V`. -/
 @[expose] noncomputable def realPath {u w : V} (α : Path u w) : NonUnitalLeavittPathAlgebra k V :=
   nuRealPath (vertex k (V := V)) (arrow k) α
+
 /-- Canonical ghost path evaluation `τ(α)` in `NonUnitalLeavittPathAlgebra k V`. -/
 @[expose] noncomputable def ghostPath {u w : V} (α : Path u w) : NonUnitalLeavittPathAlgebra k V :=
   nuGhostPath (vertex k (V := V)) (ghostArrow k) α
+
 /-- Definitional quotient-image formula for `vertex k u`. -/
 theorem vertex_def (u : V) : vertex k u = mk k V (TauCeti.doubledVertexIdempotent k u) := rfl
+
 /-- Definitional quotient-image formula for `arrow k e`. -/
 theorem arrow_def {u v : V} (e : u ⟶ v) :
     arrow k e = mk k V (TauCeti.PathAlgebra.ofArrow (Symmetrify.of.map e)) := rfl
+
 /-- Definitional quotient-image formula for `ghostArrow k e`. -/
 theorem ghostArrow_def {u v : V} (e : u ⟶ v) : ghostArrow k e =
     mk k V (TauCeti.PathAlgebra.ofArrow (_root_.Quiver.reverse (Symmetrify.of.map e))) := rfl
+
 /-- Definitional evaluation formula for `realPath k α`. -/
 theorem realPath_def {u w : V} (α : Path u w) :
     realPath k α = nuRealPath (vertex k (V := V)) (arrow k) α := rfl
+
 /-- Definitional evaluation formula for `ghostPath k α`. -/
 theorem ghostPath_def {u w : V} (α : Path u w) :
     ghostPath k α = nuGhostPath (vertex k (V := V)) (ghostArrow k) α := rfl
+
 /-- `realPath` on `Path.nil` equals `vertex k u`. -/
 @[simp] theorem realPath_nil (u : V) : realPath k (.nil : Path u u) = vertex k u := rfl
+
 /-- `realPath` on `α.cons e` equals `arrow k e * realPath k α`. -/
 @[simp] theorem realPath_cons {u x w : V} (α : Path u x) (e : x ⟶ w) :
     realPath k (α.cons e) = arrow k e * realPath k α := rfl
+
 /-- `ghostPath` on `Path.nil` equals `vertex k u`. -/
 @[simp] theorem ghostPath_nil (u : V) : ghostPath k (.nil : Path u u) = vertex k u := rfl
+
 /-- `ghostPath` on `α.cons e` equals `ghostPath k α * ghostArrow k e`. -/
 @[simp] theorem ghostPath_cons {u x w : V} (α : Path u x) (e : x ⟶ w) :
     ghostPath k (α.cons e) = ghostPath k α * ghostArrow k e := rfl
+
 variable (V) in
 /-- The canonical generators `(vertex, arrow, ghostArrow)` form a non-unital Cuntz–Krieger
 `V`-family in `NonUnitalLeavittPathAlgebra k V` for any quiver `V`. -/
@@ -433,48 +472,60 @@ theorem isNonUnitalCuntzKriegerFamily_universal :
     rw [hsum, mk_eq_mk_iff]
     have hrel := regularVertex_sub_mem_cuntzKriegerIdeal k hu
     rwa [finsum_eq_sum_of_fintype] at hrel
+
 /-- Idempotency `vertex k u * vertex k u = vertex k u`. -/
 @[simp] theorem vertex_mul_self (u : V) : vertex k u * vertex k u = vertex k u :=
   (isNonUnitalCuntzKriegerFamily_universal k V).1 u
+
 /-- Mutual orthogonality `vertex k u * vertex k v = 0` for `u ≠ v`. -/
 theorem vertex_mul_of_ne {u v : V} (h : u ≠ v) : vertex k u * vertex k v = 0 :=
   (isNonUnitalCuntzKriegerFamily_universal k V).2.1 h
+
 /-- Left target absorption `vertex k v * arrow k e = arrow k e`. -/
 @[simp] theorem vertex_mul_arrow {u v : V} (e : u ⟶ v) : vertex k v * arrow k e = arrow k e :=
   ((isNonUnitalCuntzKriegerFamily_universal k V).2.2.1 e).1
+
 /-- Right source absorption `arrow k e * vertex k u = arrow k e`. -/
 @[simp] theorem arrow_mul_vertex {u v : V} (e : u ⟶ v) : arrow k e * vertex k u = arrow k e :=
   ((isNonUnitalCuntzKriegerFamily_universal k V).2.2.1 e).2.1
+
 /-- Left source absorption `vertex k u * ghostArrow k e = ghostArrow k e`. -/
 @[simp] theorem vertex_mul_ghostArrow {u v : V} (e : u ⟶ v) :
     vertex k u * ghostArrow k e = ghostArrow k e :=
   ((isNonUnitalCuntzKriegerFamily_universal k V).2.2.1 e).2.2.1
+
 /-- Right target absorption `ghostArrow k e * vertex k v = ghostArrow k e`. -/
 @[simp] theorem ghostArrow_mul_vertex {u v : V} (e : u ⟶ v) :
     ghostArrow k e * vertex k v = ghostArrow k e :=
   ((isNonUnitalCuntzKriegerFamily_universal k V).2.2.1 e).2.2.2
+
 /-- Diagonal Cuntz–Krieger relation `(CK1)` `arrow k e * ghostArrow k e = vertex k v`. -/
 @[simp] theorem arrow_mul_ghostArrow_self {u v : V} (e : u ⟶ v) :
     arrow k e * ghostArrow k e = vertex k v :=
   (isNonUnitalCuntzKriegerFamily_universal k V).2.2.2.1 e
+
 /-- Off-diagonal Cuntz–Krieger relation `(CK1)` `arrow k e * ghostArrow k f = 0` for distinct
 arrows in `Star u`. -/
 theorem arrow_mul_ghostArrow_of_star_ne {u v₁ v₂ : V} (e : u ⟶ v₁) (f : u ⟶ v₂)
     (h : (⟨v₁, e⟩ : Star u) ≠ ⟨v₂, f⟩) : arrow k e * ghostArrow k f = 0 :=
   (isNonUnitalCuntzKriegerFamily_universal k V).2.2.2.2.1 e f h
+
 /-- Arrows with distinct source vertices satisfy `arrow k e * ghostArrow k f = 0`. -/
 theorem arrow_mul_ghostArrow_of_source_ne {u₁ v₁ u₂ v₂ : V} (e : u₁ ⟶ v₁) (f : u₂ ⟶ v₂)
     (h : u₁ ≠ u₂) : arrow k e * ghostArrow k f = 0 := by
   rw [← arrow_mul_vertex k e, ← vertex_mul_ghostArrow k f, mul_assoc,
     ← mul_assoc (vertex k u₁), vertex_mul_of_ne k h, zero_mul, mul_zero]
+
 /-- Regular-vertex Cuntz–Krieger relation `(CK2)` expressed as a finsum over `Star u`. -/
 theorem vertex_eq_finsum_star {u : V} (hu : IsRegularVertex u) :
     vertex k u = ∑ᶠ x : Star u, ghostArrow k x.2 * arrow k x.2 :=
   (isNonUnitalCuntzKriegerFamily_universal k V).2.2.2.2.2 u hu
+
 /-- Regular-vertex Cuntz–Krieger relation `(CK2)` expressed as a finite sum over `Star u`. -/
 theorem vertex_eq_sum_star {u : V} (hu : IsRegularVertex u) [Fintype (Star u)] :
     vertex k u = ∑ x : Star u, ghostArrow k x.2 * arrow k x.2 := by
   rw [vertex_eq_finsum_star k hu, finsum_eq_sum_of_fintype]
+
 /-- Path self-contraction `realPath k α * ghostPath k α = vertex k w` for `α : Path u w`. -/
 @[simp] theorem realPath_mul_ghostPath_self {u w : V} (α : Path u w) :
     realPath k α * ghostPath k α = vertex k w :=
@@ -483,21 +534,25 @@ theorem vertex_eq_sum_star {u : V} (hu : IsRegularVertex u) [Fintype (Star u)] :
 /-! ### 3. Universal `NonUnitalAlgHom` factorization and local units -/
 private def evalDoubledArrow {A : Type*} (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
     {x y : Symmetrify V} (b : x ⟶ y) : A := Sum.elim (@s x y) (@t y x) b
+
 private theorem evalDoubledArrow_left {A : Type*} [NonUnitalSemiring A]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A} (hF : IsNonUnitalCuntzKriegerFamily p s t)
     {x y : Symmetrify V} (b : x ⟶ y) :
     p y * evalDoubledArrow s t b = evalDoubledArrow s t b := by
   rcases b with e | e; exacts [(hF.2.2.1 e).1, (hF.2.2.1 e).2.2.1]
+
 private theorem evalDoubledArrow_right {A : Type*} [NonUnitalSemiring A]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A} (hF : IsNonUnitalCuntzKriegerFamily p s t)
     {x y : Symmetrify V} (b : x ⟶ y) :
     evalDoubledArrow s t b * p x = evalDoubledArrow s t b := by
   rcases b with e | e; exacts [(hF.2.2.1 e).2.1, (hF.2.2.1 e).2.2.2]
+
 private def evalDoubledPath {A : Type*} [NonUnitalSemiring A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) {x : Symmetrify V} :
     ∀ {y : Symmetrify V}, Path x y → A
   | _, .nil => p x
   | _, .cons q b => evalDoubledArrow s t b * evalDoubledPath p s t q
+
 private theorem evalDoubledPath_mul_source {A : Type*} [NonUnitalSemiring A]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
     (hF : IsNonUnitalCuntzKriegerFamily p s t) {x y : Symmetrify V} (q : Path x y) :
@@ -508,6 +563,7 @@ private theorem evalDoubledPath_mul_source {A : Type*} [NonUnitalSemiring A]
     rcases q' with _ | ⟨q'', b'⟩
     · dsimp only [evalDoubledPath]; rw [mul_assoc, hF.1 x, evalDoubledArrow_right hF b]
     · dsimp only [evalDoubledPath] at ih ⊢; rw [mul_assoc, ih]
+
 private theorem target_mul_evalDoubledPath {A : Type*} [NonUnitalSemiring A]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
     (hF : IsNonUnitalCuntzKriegerFamily p s t) {x y : Symmetrify V} (q : Path x y) :
@@ -515,6 +571,7 @@ private theorem target_mul_evalDoubledPath {A : Type*} [NonUnitalSemiring A]
   cases q with
   | nil => exact hF.1 x
   | cons q' b => dsimp only [evalDoubledPath]; rw [← mul_assoc, evalDoubledArrow_left hF b]
+
 private theorem evalDoubledPath_comp {A : Type*} [NonUnitalSemiring A]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
     (hF : IsNonUnitalCuntzKriegerFamily p s t)
@@ -524,6 +581,7 @@ private theorem evalDoubledPath_comp {A : Type*} [NonUnitalSemiring A]
   induction q₁ with
   | nil => exact target_mul_evalDoubledPath hF q₂
   | cons q₁' b ih => dsimp only [evalDoubledPath, Path.comp_cons]; rw [mul_assoc, ih]
+
 private theorem evalDoubledPath_mul_of_ne {A : Type*} [NonUnitalSemiring A]
     {p : V → A} {s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A}
     (hF : IsNonUnitalCuntzKriegerFamily p s t)
@@ -531,6 +589,7 @@ private theorem evalDoubledPath_mul_of_ne {A : Type*} [NonUnitalSemiring A]
     evalDoubledPath p s t x.2.2 * evalDoubledPath p s t y.2.2 = 0 := by
   rw [← evalDoubledPath_mul_source hF x.2.2, ← target_mul_evalDoubledPath hF y.2.2,
     mul_assoc, ← mul_assoc (p x.1), hF.2.1 hne.symm, zero_mul, mul_zero]
+
 private noncomputable def liftDoubledNonUnitalAlgHom
     {A : Type*} [NonUnitalSemiring A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
@@ -540,6 +599,7 @@ private noncomputable def liftDoubledNonUnitalAlgHom
     (fun x : TauCeti.Quiver.TotalPath (Symmetrify V) ↦ evalDoubledPath p s t x.2.2)
     (fun q₁ q₂ ↦ evalDoubledPath_comp hF q₁ q₂)
     (fun hne ↦ evalDoubledPath_mul_of_ne hF hne)
+
 private theorem liftDoubledNonUnitalAlgHom_vertex
     {A : Type*} [NonUnitalSemiring A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
@@ -548,6 +608,7 @@ private theorem liftDoubledNonUnitalAlgHom_vertex
   rw [liftDoubledNonUnitalAlgHom, TauCeti.doubledVertexIdempotent_def,
     TauCeti.PathAlgebra.vertexIdempotent_eq_ofPath,
     TauCeti.PathAlgebra.liftNonUnitalAlgHom_ofPath]; rfl
+
 private theorem liftDoubledNonUnitalAlgHom_inl
     {A : Type*} [NonUnitalSemiring A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
@@ -557,6 +618,7 @@ private theorem liftDoubledNonUnitalAlgHom_inl
   rw [liftDoubledNonUnitalAlgHom, TauCeti.PathAlgebra.ofArrow_eq_ofPath,
     TauCeti.PathAlgebra.liftNonUnitalAlgHom_ofPath]
   exact (hF.2.2.1 e).2.1
+
 private theorem liftDoubledNonUnitalAlgHom_inr
     {A : Type*} [NonUnitalSemiring A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
@@ -566,6 +628,7 @@ private theorem liftDoubledNonUnitalAlgHom_inr
   rw [liftDoubledNonUnitalAlgHom, TauCeti.PathAlgebra.ofArrow_eq_ofPath,
     TauCeti.PathAlgebra.liftNonUnitalAlgHom_ofPath]
   exact (hF.2.2.1 e).2.2.2
+
 private theorem cuntzKriegerIdeal_le_ker_liftDoubledNonUnital
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
@@ -597,6 +660,7 @@ private theorem cuntzKriegerIdeal_le_ker_liftDoubledNonUnital
     exact Finset.sum_congr rfl fun x _ ↦ by
       rw [← TauCeti.ofArrow_reverse_mul_ofArrow_eq_tailBacktrackElem, map_mul,
         liftDoubledNonUnitalAlgHom_inr, liftDoubledNonUnitalAlgHom_inl]
+
 /-- **Universal property of `NonUnitalLeavittPathAlgebra k V`**: any non-unital Cuntz–Krieger
 `V`-family `(p, s, t)` in a non-unital `k`-algebra `A` lifts to a `NonUnitalAlgHom`
 `NonUnitalLeavittPathAlgebra k V →ₙₐ[k] A`, with no finiteness restriction on `V`. -/
@@ -616,12 +680,14 @@ noncomputable def lift
   map_zero' := map_zero (liftDoubledNonUnitalAlgHom k p s t hF)
   map_add' := Quotient.ind₂' fun x y ↦ map_add (liftDoubledNonUnitalAlgHom k p s t hF) x y
   map_mul' := Quotient.ind₂' fun x y ↦ map_mul (liftDoubledNonUnitalAlgHom k p s t hF) x y
+
 private theorem lift_mk
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
     (hF : IsNonUnitalCuntzKriegerFamily p s t)
     (x : TauCeti.pathAlgebra k (Symmetrify V)) :
     lift k p s t hF (mk k V x) = liftDoubledNonUnitalAlgHom k p s t hF x := rfl
+
 /-- `lift` sends `vertex k u` to `p u`. -/
 @[simp] theorem lift_vertex
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
@@ -629,6 +695,7 @@ private theorem lift_mk
     (hF : IsNonUnitalCuntzKriegerFamily p s t) (u : V) :
     lift k p s t hF (vertex k u) = p u := by
   rw [vertex, lift_mk]; exact liftDoubledNonUnitalAlgHom_vertex k p s t hF u
+
 /-- `lift` sends `arrow k e` to `s e`. -/
 @[simp] theorem lift_arrow
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
@@ -636,6 +703,7 @@ private theorem lift_mk
     (hF : IsNonUnitalCuntzKriegerFamily p s t) {u v : V} (e : u ⟶ v) :
     lift k p s t hF (arrow k e) = s e := by
   rw [arrow, lift_mk]; exact liftDoubledNonUnitalAlgHom_inl k p s t hF e
+
 /-- `lift` sends `ghostArrow k e` to `t e`. -/
 @[simp] theorem lift_ghostArrow
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
@@ -643,6 +711,7 @@ private theorem lift_mk
     (hF : IsNonUnitalCuntzKriegerFamily p s t) {u v : V} (e : u ⟶ v) :
     lift k p s t hF (ghostArrow k e) = t e := by
   rw [ghostArrow, lift_mk]; exact liftDoubledNonUnitalAlgHom_inr k p s t hF e
+
 /-- `lift` sends `realPath k α` to `nuRealPath p s α`. -/
 @[simp] theorem lift_realPath
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
@@ -652,6 +721,7 @@ private theorem lift_mk
   induction α with
   | nil => simp
   | cons α' e ih => simp [ih]
+
 /-- `lift` sends `ghostPath k α` to `nuGhostPath p t α`. -/
 @[simp] theorem lift_ghostPath
     {A : Type*} [NonUnitalRing A] [Module k A] [IsScalarTower k A A] [SMulCommClass k A A]
@@ -661,6 +731,7 @@ private theorem lift_mk
   induction α with
   | nil => simp
   | cons α' e ih => simp [ih]
+
 variable {k} in
 /-- Two `NonUnitalAlgHom`s out of `NonUnitalLeavittPathAlgebra k V` coincide iff they agree on all
 vertex idempotents, real arrows, and ghost arrows. -/
@@ -693,6 +764,7 @@ vertex idempotents, real arrows, and ghost arrows. -/
     TauCeti.PathAlgebra.nonUnitalAlgHom_ext k hpath
   ext z; obtain ⟨x, rfl⟩ := mk_surjective k V z
   exact DFunLike.congr_fun hcomp x
+
 /-- **Local units of `NonUnitalLeavittPathAlgebra k V`**: for any finite subset
 `s : Finset (NonUnitalLeavittPathAlgebra k V)`, there exists a finite vertex subset `F : Finset V`
 whose idempotent sum `∑ v ∈ F, vertex k v` acts as a two-sided identity on every `a ∈ s`. -/
@@ -721,6 +793,7 @@ theorem exists_finset_sum_vertex_mul_eq_self (s : Finset (NonUnitalLeavittPathAl
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     rw [vertex, TauCeti.doubledVertexIdempotent_def, hinv_right x]
   rw [hsum_eq, ← hlift a, ← map_mul, ← map_mul, hL, hR]; exact ⟨rfl, rfl⟩
+
 /-- Monotonicity of finite-sum vertex local units: if `(∑ v ∈ F, vertex k v) * a = a` and
 `F ⊆ F'`, then `(∑ v ∈ F', vertex k v) * a = a`. -/
 theorem sum_vertex_mul_eq_self_of_subset {F F' : Finset V}
@@ -736,6 +809,7 @@ theorem sum_vertex_mul_eq_self_of_subset {F F' : Finset V}
     · intro v _ hvw; exact vertex_mul_of_ne k hvw
     · intro habs; exact absurd (hsub hw) habs
   rw [← ha, ← mul_assoc, idem_prod]
+
 /-- If `(∑ v ∈ F, vertex k v) * a = a` and `w ∉ F`, then `vertex k w * a = 0`. -/
 theorem vertex_mul_eq_zero_of_notMem {F : Finset V} {w : V}
     {a : NonUnitalLeavittPathAlgebra k V}
@@ -744,6 +818,7 @@ theorem vertex_mul_eq_zero_of_notMem {F : Finset V} {w : V}
   rw [← ha, ← mul_assoc, Finset.mul_sum, Finset.sum_eq_zero]
   · exact zero_mul a
   · intro v hv; exact vertex_mul_of_ne k (fun h ↦ hw (h ▸ hv))
+
 /-- Every two-sided ideal `J` of `NonUnitalLeavittPathAlgebra k V` is closed under `k`-scalar
 multiplication (`r • a ∈ J`). -/
 theorem smul_mem_twoSidedIdeal (J : TwoSidedIdeal (NonUnitalLeavittPathAlgebra k V))
@@ -752,6 +827,7 @@ theorem smul_mem_twoSidedIdeal (J : TwoSidedIdeal (NonUnitalLeavittPathAlgebra k
   obtain ⟨F, hF⟩ := exists_finset_sum_vertex_mul_eq_self k ({a} : Finset _)
   obtain ⟨hL, -⟩ := hF a (Finset.mem_singleton_self a)
   rw [← hL, ← smul_mul_assoc]; exact J.mul_mem_left _ _ ha
+
 /-- A two-sided ideal `J` of `NonUnitalLeavittPathAlgebra k V` containing every vertex idempotent
 `vertex k v` equals `⊤`. -/
 theorem eq_top_of_forall_vertex_mem {J : TwoSidedIdeal (NonUnitalLeavittPathAlgebra k V)}
@@ -771,6 +847,7 @@ noncomputable instance instRingOfFinite : Ring (NonUnitalLeavittPathAlgebra k V)
   let _ : Finite (Symmetrify V) := by
     let _ := Fintype.ofFinite V; exact Finite.of_fintype (Symmetrify V)
   inferInstanceAs (Ring (cuntzKriegerIdeal k V).ringCon.Quotient)
+
 /-- `k`-algebra structure on `NonUnitalLeavittPathAlgebra k V` when `V` is finite. -/
 noncomputable instance instAlgebraOfFinite : Algebra k (NonUnitalLeavittPathAlgebra k V) :=
   let _ : Finite (Symmetrify V) := by
@@ -844,18 +921,21 @@ noncomputable def algEquivLeavittPathAlgebra :
         (fun e ↦ by
           change fromLPA (toLPA_nu (ghostArrow k e)) = ghostArrow k e; simp [toLPA_nu, fromLPA])
     exact DFunLike.congr_fun hext z
+
 /-- `algEquivLeavittPathAlgebra` sends `vertex k u` to `LeavittPathAlgebra.vertex k u`. -/
 @[simp] theorem algEquivLeavittPathAlgebra_vertex (u : V) :
     algEquivLeavittPathAlgebra k V (vertex k u) = LeavittPathAlgebra.vertex k u := by
   dsimp [algEquivLeavittPathAlgebra]
   exact lift_vertex k _ _ _ (isNonUnitalCuntzKriegerFamily_iff_isCuntzKriegerFamily.mpr
     (LeavittPathAlgebra.isUnitalCuntzKriegerFamily_universal k V).1) u
+
 /-- `algEquivLeavittPathAlgebra` sends `arrow k e` to `LeavittPathAlgebra.arrow k e`. -/
 @[simp] theorem algEquivLeavittPathAlgebra_arrow {u v : V} (e : u ⟶ v) :
     algEquivLeavittPathAlgebra k V (arrow k e) = LeavittPathAlgebra.arrow k e := by
   dsimp [algEquivLeavittPathAlgebra]
   exact lift_arrow k _ _ _ (isNonUnitalCuntzKriegerFamily_iff_isCuntzKriegerFamily.mpr
     (LeavittPathAlgebra.isUnitalCuntzKriegerFamily_universal k V).1) e
+
 /-- `algEquivLeavittPathAlgebra` sends `ghostArrow k e` to `LeavittPathAlgebra.ghostArrow k e`. -/
 @[simp] theorem algEquivLeavittPathAlgebra_ghostArrow {u v : V} (e : u ⟶ v) :
     algEquivLeavittPathAlgebra k V (ghostArrow k e) = LeavittPathAlgebra.ghostArrow k e := by
@@ -916,6 +996,7 @@ private theorem exists_fixed_unimodular_of_idempotent_ne_zero {B : Type*}
   refine ⟨z, φ, hz_fix, ?_⟩
   simp only [φ, LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.lapply_apply, smul_eq_mul]
   exact hw_one
+
 /-- Exact scalar non-degeneracy of every vertex idempotent: `c • vertex k u = 0 ↔ c = 0` over any
 commutative ring `k` and arbitrary quiver `V`. -/
 @[simp] theorem smul_vertex_eq_zero_iff (c : k) (u : V) :
@@ -947,29 +1028,36 @@ commutative ring `k` and arbitrary quiver `V`. -/
   have hlin := congrArg ((TensorProduct.AlgebraTensorModule.rid ℤ k k).toLinearMap ∘ₗ
     φ.baseChange k) heval
   simpa [LinearMap.baseChange_tmul, hφz] using hlin
+
 /-- Over a nontrivial ring `k`, every vertex idempotent `vertex k u` in
 `NonUnitalLeavittPathAlgebra k V` is nonzero (even when `V` is infinite). -/
 @[simp] theorem vertex_ne_zero [Nontrivial k] (u : V) : vertex k u ≠ 0 := by
   intro h0
   have h1 : (1 : k) • vertex k u = 0 := by rw [one_smul, h0]
   exact one_ne_zero ((smul_vertex_eq_zero_iff k (1 : k) u).mp h1)
+
 /-- Over a nontrivial ring `k`, every real arrow `arrow k e` is nonzero. -/
 @[simp] theorem arrow_ne_zero [Nontrivial k] {u v : V} (e : u ⟶ v) : arrow k e ≠ 0 :=
   fun h0 ↦ vertex_ne_zero k v (by rw [← arrow_mul_ghostArrow_self k e, h0, zero_mul])
+
 /-- Over a nontrivial ring `k`, every ghost arrow `ghostArrow k e` is nonzero. -/
 @[simp] theorem ghostArrow_ne_zero [Nontrivial k] {u v : V} (e : u ⟶ v) : ghostArrow k e ≠ 0 :=
   fun h0 ↦ vertex_ne_zero k v (by rw [← arrow_mul_ghostArrow_self k e, h0, mul_zero])
+
 /-- Over a nontrivial ring `k`, every real path `realPath k α` is nonzero. -/
 theorem realPath_ne_zero [Nontrivial k] {u w : V} (α : Path u w) : realPath k α ≠ 0 :=
   fun h0 ↦ vertex_ne_zero k w (by rw [← realPath_mul_ghostPath_self k α, h0, zero_mul])
+
 /-- Over a nontrivial ring `k`, every ghost path `ghostPath k α` is nonzero. -/
 theorem ghostPath_ne_zero [Nontrivial k] {u w : V} (α : Path u w) : ghostPath k α ≠ 0 :=
   fun h0 ↦ vertex_ne_zero k w (by rw [← realPath_mul_ghostPath_self k α, h0, mul_zero])
+
 /-- `NonUnitalLeavittPathAlgebra k V` is nontrivial whenever `V` is nonempty and `k` is
 nontrivial. -/
 instance instNontrivial [Nonempty V] [Nontrivial k] :
     Nontrivial (NonUnitalLeavittPathAlgebra k V) :=
   let ⟨u⟩ := ‹Nonempty V›; ⟨⟨vertex k u, 0, vertex_ne_zero k u⟩⟩
+
 /-- When `V` is empty, `NonUnitalLeavittPathAlgebra k V` is the zero ring (`Subsingleton`). -/
 instance instSubsingletonOfIsEmpty [IsEmpty V] :
     Subsingleton (NonUnitalLeavittPathAlgebra k V) := by
@@ -980,6 +1068,7 @@ instance instSubsingletonOfIsEmpty [IsEmpty V] :
   have ha := (hF a (by simp)).1; have hb := (hF b (by simp)).1
   rw [hF_empty, Finset.sum_empty, zero_mul] at ha hb
   exact ha.symm.trans hb
+
 /-- **Infinite-vertex non-unitality**: if `V` is infinite and `k` is nontrivial,
 `NonUnitalLeavittPathAlgebra k V` possesses no two-sided multiplicative identity element. -/
 theorem not_exists_two_sided_one_of_infinite [Infinite V] [Nontrivial k] :

@@ -736,29 +736,35 @@ section BackwardQuadrature
 
 /-- Quadrature time coordinate `T(r) = ∫ s in (p + q) / 2..r, D s / z s`. -/
 def quadratureCoord (D z : ℝ → ℝ) (p q r : ℝ) : ℝ := ∫ s in (p + q) / 2..r, D s / z s
+
 theorem quadratureCoord_def (D z : ℝ → ℝ) (p q r : ℝ) :
     quadratureCoord D z p q r = ∫ s in (p + q) / 2..r, D s / z s := rfl
+
 @[simp] theorem quadratureCoord_mid (D z : ℝ → ℝ) (p q : ℝ) :
     quadratureCoord D z p q ((p + q) / 2) = 0 := by simp [quadratureCoord]
 
 /-- Open connected time domain `T(Ioo p q)` of the reconstructed profile. -/
 def quadratureDomain (D z : ℝ → ℝ) (p q : ℝ) : Set ℝ := quadratureCoord D z p q '' Ioo p q
+
 theorem quadratureDomain_def (D z : ℝ → ℝ) (p q : ℝ) :
     quadratureDomain D z p q = quadratureCoord D z p q '' Ioo p q := rfl
 
 /-- Left `EReal` endpoint `inf T(Ioo p q)`. -/
 def quadratureLeftEReal (D z : ℝ → ℝ) (p q : ℝ) : EReal := sInf ((↑) '' quadratureDomain D z p q)
+
 theorem quadratureLeftEReal_def (D z : ℝ → ℝ) (p q : ℝ) :
     quadratureLeftEReal D z p q = sInf ((↑) '' quadratureDomain D z p q) := rfl
 
 /-- Right `EReal` endpoint `sup T(Ioo p q)`. -/
 def quadratureRightEReal (D z : ℝ → ℝ) (p q : ℝ) : EReal := sSup ((↑) '' quadratureDomain D z p q)
+
 theorem quadratureRightEReal_def (D z : ℝ → ℝ) (p q : ℝ) :
     quadratureRightEReal D z p q = sSup ((↑) '' quadratureDomain D z p q) := rfl
 
 /-- Reconstructed traveling-wave profile `φ = T⁻¹` on `quadratureDomain D z p q`. -/
 def profileOfFlux (D z : ℝ → ℝ) (p q : ℝ) : ℝ → ℝ :=
   Function.invFunOn (quadratureCoord D z p q) (Ioo p q)
+
 theorem profileOfFlux_def (D z : ℝ → ℝ) (p q : ℝ) :
     profileOfFlux D z p q = Function.invFunOn (quadratureCoord D z p q) (Ioo p q) := rfl
 

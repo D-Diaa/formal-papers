@@ -63,8 +63,10 @@ variable {B : Type u} [Bicategory.{w, v} B]
 
 /-- A monad on `a : B` is a monoid object in the endomorphism monoidal category `EndMonoidal a`. -/
 abbrev Monad {a : B} (t : a ⟶ a) := MonObj t
+
 /-- The unit `2`-morphism `𝟙 a ⟶ t` of a monad `t` in a bicategory. -/
 abbrev Monad.eta {a : B} {t : a ⟶ a} [Monad t] : 𝟙 a ⟶ t := MonObj.one
+
 /-- The multiplication `2`-morphism `t ≫ t ⟶ t` of a monad `t` in a bicategory. -/
 abbrev Monad.mu {a : B} {t : a ⟶ a} [Monad t] : t ≫ t ⟶ t := MonObj.mul
 
@@ -73,12 +75,15 @@ section Laws
 variable {a : B} (t : a ⟶ a) [Monad t]
 /-- Left unit law `(Monad.eta ▷ t) ≫ Monad.mu = (λ_ t).hom` for a monad `t` in a bicategory. -/
 @[reassoc (attr := simp)] theorem eta_mu : Monad.eta ▷ t ≫ Monad.mu = (λ_ t).hom := MonObj.one_mul t
+
 /-- Right unit law `(t ◁ Monad.eta) ≫ Monad.mu = (ρ_ t).hom` for a monad `t` in a bicategory. -/
 @[reassoc (attr := simp)] theorem mu_eta : t ◁ Monad.eta ≫ Monad.mu = (ρ_ t).hom := MonObj.mul_one t
+
 /-- Associativity law `(Monad.mu ▷ t) ≫ Monad.mu = (α_ t t t).hom ≫ (t ◁ Monad.mu) ≫ Monad.mu`. -/
 @[reassoc (attr := simp)]
 theorem mu_assoc : Monad.mu ▷ t ≫ Monad.mu = (α_ t t t).hom ≫ t ◁ Monad.mu ≫ Monad.mu :=
   MonObj.mul_assoc t
+
 /-- Flipped associativity `(t ◁ Monad.mu) ≫ Monad.mu = (α_ t t t).inv ≫ Monad.mu ▷ t ≫ Monad.mu`. -/
 @[reassoc]
 theorem mu_assoc_flip : t ◁ Monad.mu ≫ Monad.mu = (α_ t t t).inv ≫ Monad.mu ▷ t ≫ Monad.mu :=
@@ -141,25 +146,34 @@ open scoped Lax.LaxTrans.LaxFunctor in
 /-- Bicategory structure on `LaxTrans.MonadBicat B` with lax transformations and modifications. -/
 scoped instance instBicategory : Bicategory (MonadBicat B) :=
   inferInstanceAs <| Bicategory (LocallyDiscrete (Discrete PUnit.{1}) ⥤ᴸ B)
+
 /-- Underlying lax functor `LocallyDiscrete (Discrete PUnit) ⥤ᴸ B` of `m : MonadBicat B`. -/
 @[expose, implicit_reducible]
 def toLax (m : MonadBicat B) : LocallyDiscrete (Discrete PUnit.{1}) ⥤ᴸ B := m
+
 /-- Definitional unfolding of `m.toLax` for `m : LaxTrans.MonadBicat B`. -/
 lemma toLax_def (m : MonadBicat B) : m.toLax = m := rfl
+
 /-- Underlying base object in `B` of `m : MonadBicat B`. -/
 @[expose, implicit_reducible] def obj (m : MonadBicat B) : B := m.toLax.obj ⟨⟨PUnit.unit⟩⟩
+
 /-- Definitional unfolding of `m.obj` for `m : LaxTrans.MonadBicat B`. -/
 lemma obj_def (m : MonadBicat B) : m.obj = m.toLax.obj ⟨⟨PUnit.unit⟩⟩ := rfl
+
 /-- Underlying endomorphism `1`-cell `m.obj ⟶ m.obj` of `m : MonadBicat B`. -/
 @[expose] def hom (m : MonadBicat B) : m.obj ⟶ m.obj :=
   m.toLax.map (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})))
+
 /-- Definitional unfolding of `m.hom` for `m : LaxTrans.MonadBicat B`. -/
 lemma hom_def (m : MonadBicat B) :
     m.hom = m.toLax.map (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1}))) := rfl
+
 /-- Canonical `Bicategory.Monad` instance on `m.hom` for `m : LaxTrans.MonadBicat B`. -/
 instance instMonadHom (m : MonadBicat B) : Monad m.hom := Monad.ofLaxFromUnit m.toLax
+
 /-- Package a monad `t : a ⟶ a` in `B` as an object of `LaxTrans.MonadBicat B`. -/
 abbrev mkOfMonad {a : B} (t : a ⟶ a) [Monad t] : MonadBicat B := Monad.toLax t
+
 /-- Definitional unfolding of `mkOfMonad t` as `Monad.toLax t`. -/
 lemma mkOfMonad_def {a : B} (t : a ⟶ a) [Monad t] : mkOfMonad t = Monad.toLax t := rfl
 
@@ -167,11 +181,14 @@ section SimpLemmas
 variable {a : B} (t : a ⟶ a) [Monad t]
 /-- The base object of `mkOfMonad t` is `a`. -/
 @[simp, grind =] theorem mkOfMonad_obj : (mkOfMonad t).obj = a := rfl
+
 /-- The underlying endomorphism `1`-cell of `mkOfMonad t` is `t`. -/
 @[simp, grind =] theorem mkOfMonad_hom : (mkOfMonad t).hom = t := rfl
+
 /-- The monad unit of `(mkOfMonad t).hom` agrees with `Monad.eta` of `t`. -/
 @[simp, grind =] theorem mkOfMonad_eta :
     Monad.eta (t := (mkOfMonad t).hom) = Monad.eta (t := t) := by exact rfl
+
 /-- The monad multiplication of `(mkOfMonad t).hom` agrees with `Monad.mu` of `t`. -/
 @[simp, grind =] theorem mkOfMonad_mu : Monad.mu (t := (mkOfMonad t).hom) = Monad.mu (t := t) := by
   change Monad.mu ≫ 𝟙 t = Monad.mu; exact Category.comp_id Monad.mu
@@ -196,24 +213,33 @@ open scoped Lax.OplaxTrans.LaxFunctor in
 /-- Bicategory structure on `OplaxTrans.MonadBicat B` with oplax transformations. -/
 scoped instance instBicategory : Bicategory (MonadBicat B) :=
   inferInstanceAs <| Bicategory (LocallyDiscrete (Discrete PUnit.{1}) ⥤ᴸ B)
+
 /-- Underlying lax functor `LocallyDiscrete (Discrete PUnit) ⥤ᴸ B` of `m : MonadBicat B`. -/
 @[expose] def toLax (m : MonadBicat B) : LocallyDiscrete (Discrete PUnit.{1}) ⥤ᴸ B := m
+
 /-- Definitional unfolding of `m.toLax` for `m : OplaxTrans.MonadBicat B`. -/
 lemma toLax_def (m : MonadBicat B) : m.toLax = m := rfl
+
 /-- Underlying base object in `B` of `m : MonadBicat B`. -/
 @[expose] def obj (m : MonadBicat B) : B := m.toLax.obj ⟨⟨PUnit.unit⟩⟩
+
 /-- Definitional unfolding of `m.obj` for `m : OplaxTrans.MonadBicat B`. -/
 lemma obj_def (m : MonadBicat B) : m.obj = m.toLax.obj ⟨⟨PUnit.unit⟩⟩ := rfl
+
 /-- Underlying endomorphism `1`-cell `m.obj ⟶ m.obj` of `m : MonadBicat B`. -/
 @[expose] def hom (m : MonadBicat B) : m.obj ⟶ m.obj :=
   m.toLax.map (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1})))
+
 /-- Definitional unfolding of `m.hom` for `m : OplaxTrans.MonadBicat B`. -/
 lemma hom_def (m : MonadBicat B) :
     m.hom = m.toLax.map (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit.{1}))) := rfl
+
 /-- Canonical `Bicategory.Monad` instance on `m.hom` for `m : OplaxTrans.MonadBicat B`. -/
 instance instMonadHom (m : MonadBicat B) : Monad m.hom := Monad.ofLaxFromUnit m.toLax
+
 /-- Package a monad `t : a ⟶ a` in `B` as an object of `OplaxTrans.MonadBicat B`. -/
 @[expose] def mkOfMonad {a : B} (t : a ⟶ a) [Monad t] : MonadBicat B := Monad.toLax t
+
 /-- Definitional unfolding of `mkOfMonad t` as `Monad.toLax t`. -/
 lemma mkOfMonad_def {a : B} (t : a ⟶ a) [Monad t] : mkOfMonad t = Monad.toLax t := rfl
 
@@ -221,11 +247,14 @@ section SimpLemmas
 variable {a : B} (t : a ⟶ a) [Monad t]
 /-- The base object of `mkOfMonad t` is `a`. -/
 @[simp, grind =] theorem mkOfMonad_obj : (mkOfMonad t).obj = a := rfl
+
 /-- The underlying endomorphism `1`-cell of `mkOfMonad t` is `t`. -/
 @[simp, grind =] theorem mkOfMonad_hom : (mkOfMonad t).hom = t := rfl
+
 /-- The monad unit of `(mkOfMonad t).hom` agrees with `Monad.eta` of `t`. -/
 @[simp, grind =] theorem mkOfMonad_eta :
     Monad.eta (t := (mkOfMonad t).hom) = Monad.eta (t := t) := by exact rfl
+
 /-- The monad multiplication of `(mkOfMonad t).hom` agrees with `Monad.mu` of `t`. -/
 @[simp, grind =] theorem mkOfMonad_mu : Monad.mu (t := (mkOfMonad t).hom) = Monad.mu (t := t) := by
   change Monad.mu ≫ 𝟙 t = Monad.mu; exact Category.comp_id Monad.mu
@@ -269,6 +298,7 @@ def mapMonad (F : B ⥤ᴸ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
 @[simp, grind =] theorem mapMonad_eta (F : B ⥤ᴸ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
     @Bicategory.Monad.eta _ _ _ (F.map t) (F.mapMonad t) =
       F.mapId a ≫ F.map₂ Bicategory.Monad.eta := rfl
+
 /-- The multiplication `2`-morphism of the transported monad `F.mapMonad t`. -/
 @[simp, grind =] theorem mapMonad_mu (F : B ⥤ᴸ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
     @Bicategory.Monad.mu _ _ _ (F.map t) (F.mapMonad t) =
@@ -305,6 +335,7 @@ def mapComonad (G : B ⥤ᵒᵖᴸ C) {a : B} (s : a ⟶ a) [Bicategory.Comonad 
 @[simp, grind =] theorem mapComonad_counit (G : B ⥤ᵒᵖᴸ C) {a : B} (s : a ⟶ a)
     [Bicategory.Comonad s] :
     @Comonad.counit _ _ _ (G.map s) (G.mapComonad s) = G.map₂ Comonad.counit ≫ G.mapId a := rfl
+
 /-- The comultiplication `2`-morphism of the transported comonad `G.mapComonad s`. -/
 @[simp, grind =] theorem mapComonad_comul (G : B ⥤ᵒᵖᴸ C) {a : B} (s : a ⟶ a)
     [Bicategory.Comonad s] :
@@ -318,10 +349,12 @@ variable {B : Type u₁} [Bicategory.{w₁, v₁} B] {C : Type u₂} [Bicategory
 @[expose, instance_reducible]
 def mapMonad (P : B ⥤ᵖ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
     Bicategory.Monad (P.map t) := P.toLax.mapMonad t
+
 /-- The unit `2`-morphism of the transported monad `P.mapMonad t`. -/
 @[simp, grind =] theorem mapMonad_eta (P : B ⥤ᵖ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
     @Bicategory.Monad.eta _ _ _ (P.map t) (P.mapMonad t) =
       (P.mapId a).inv ≫ P.map₂ Bicategory.Monad.eta := rfl
+
 /-- The multiplication `2`-morphism of the transported monad `P.mapMonad t`. -/
 @[simp, grind =] theorem mapMonad_mu (P : B ⥤ᵖ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
     @Bicategory.Monad.mu _ _ _ (P.map t) (P.mapMonad t) =
@@ -331,11 +364,13 @@ def mapMonad (P : B ⥤ᵖ C) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
 @[expose, instance_reducible]
 def mapComonad (P : B ⥤ᵖ C) {a : B} (s : a ⟶ a) [Bicategory.Comonad s] :
     Bicategory.Comonad (P.map s) := P.toOplax.mapComonad s
+
 /-- The counit `2`-morphism of the transported comonad `P.mapComonad s`. -/
 @[simp, grind =] theorem mapComonad_counit (P : B ⥤ᵖ C) {a : B} (s : a ⟶ a)
     [Bicategory.Comonad s] :
     @Comonad.counit _ _ _ (P.map s) (P.mapComonad s) = P.map₂ Comonad.counit ≫ (P.mapId a).hom :=
   rfl
+
 /-- The comultiplication `2`-morphism of the transported comonad `P.mapComonad s`. -/
 @[simp, grind =] theorem mapComonad_comul (P : B ⥤ᵖ C) {a : B} (s : a ⟶ a)
     [Bicategory.Comonad s] :
@@ -377,6 +412,7 @@ def toMonad (adj : f ⊣ g) : Bicategory.Monad (f ≫ g) where
 
 /-- The unit `2`-morphism of the adjunction monad `adj.toMonad` is `adj.unit`. -/
 @[simp] theorem toMonad_eta (adj : f ⊣ g) : @Monad.eta _ _ _ (f ≫ g) adj.toMonad = adj.unit := rfl
+
 /-- The multiplication `2`-morphism of the adjunction monad `adj.toMonad`. -/
 @[simp] theorem toMonad_mu (adj : f ⊣ g) :
     @Monad.mu _ _ _ (f ≫ g) adj.toMonad =
@@ -414,6 +450,7 @@ def toComonad (adj : f ⊣ g) : Bicategory.Comonad (g ≫ f) where
 /-- The counit `2`-morphism of the adjunction comonad `adj.toComonad` is `adj.counit`. -/
 @[simp] theorem toComonad_counit (adj : f ⊣ g) :
     @Comonad.counit _ _ _ (g ≫ f) adj.toComonad = adj.counit := rfl
+
 /-- The comultiplication `2`-morphism of the adjunction comonad `adj.toComonad`. -/
 @[simp] theorem toComonad_comul (adj : f ⊣ g) :
     @Comonad.comul _ _ _ (g ≫ f) adj.toComonad =
@@ -427,18 +464,23 @@ variable {C D : Type u} [Category.{v} C] [Category.{v} D] {F : C ⥤ D} {G : D �
 /-- In `Cat`, `(adj.toCat).toMonad` agrees on objects with `adj.toMonad`. -/
 theorem toCat_toMonad_obj (X : C) : (F.toCatHom ≫ G.toCatHom).toFunctor.obj X = adj.toMonad.obj X :=
   rfl
+
 /-- In `Cat`, `(adj.toCat).toMonad` agrees on morphisms with `adj.toMonad`. -/
 theorem toCat_toMonad_map {X Y : C} (f : X ⟶ Y) :
     (F.toCatHom ≫ G.toCatHom).toFunctor.map f = adj.toMonad.map f := rfl
+
 /-- In `Cat`, the unit natural transformation of `(adj.toCat).toMonad` equals `adj.toMonad.η`. -/
 theorem toCat_toMonad_eta_toNatTrans :
     (@Bicategory.Monad.eta _ _ _ _ adj.toCat.toMonad).toNatTrans = adj.toMonad.η := rfl
+
 /-- Componentwise agreement of the unit of `(adj.toCat).toMonad` with `adj.toMonad.η.app X`. -/
 theorem toCat_toMonad_eta_app (X : C) :
     (@Bicategory.Monad.eta _ _ _ _ adj.toCat.toMonad).toNatTrans.app X = adj.toMonad.η.app X := rfl
+
 /-- In `Cat`, the multiplication of `(adj.toCat).toMonad` equals `adj.toMonad.μ`. -/
 theorem toCat_toMonad_mu_toNatTrans :
     (@Bicategory.Monad.mu _ _ _ _ adj.toCat.toMonad).toNatTrans = adj.toMonad.μ := by ext X; simp
+
 /-- Componentwise agreement of the multiplication of `(adj.toCat).toMonad` with `adj.toMonad.μ`. -/
 theorem toCat_toMonad_mu_app (X : C) :
     (@Bicategory.Monad.mu _ _ _ _ adj.toCat.toMonad).toNatTrans.app X = adj.toMonad.μ.app X := by
@@ -493,9 +535,11 @@ instance instCategory {x a : B} (t : a ⟶ a) [Bicategory.Monad t] : Category (R
 /-- Two morphisms of generalized `t`-algebras are equal if their underlying `2`-morphisms agree. -/
 @[ext] theorem ext_hom {x a : B} {t : a ⟶ a} [Bicategory.Monad t] {u v : RightAlgebra x t}
     {φ ψ : u ⟶ v} (h : φ.hom₂ = ψ.hom₂) : φ = ψ := Hom.ext h
+
 /-- The underlying `2`-morphism of the identity morphism on `u : RightAlgebra x t` is `𝟙 u.hom`. -/
 @[simp, grind =] theorem id_hom₂ {x a : B} {t : a ⟶ a} [Bicategory.Monad t] (u : RightAlgebra x t) :
     (𝟙 u : u ⟶ u).hom₂ = 𝟙 u.hom := by exact rfl
+
 /-- The underlying `2`-morphism of a composite `φ ≫ ψ` in `RightAlgebra x t` is
 `φ.hom₂ ≫ ψ.hom₂`. -/
 @[simp, reassoc, grind =] theorem comp_hom₂ {x a : B} {t : a ⟶ a} [Bicategory.Monad t]
@@ -610,6 +654,7 @@ def freeForgetAdjunction (x : B) {a : B} (t : a ⟶ a) [Bicategory.Monad t] :
 @[simp, grind =] theorem freeForgetAdjunction_unit_app (x : B) {a : B} (t : a ⟶ a)
     [Bicategory.Monad t] (h : x ⟶ a) :
     (freeForgetAdjunction x t).unit.app h = (ρ_ h).inv ≫ h ◁ Monad.eta := by exact rfl
+
 /-- The underlying `2`-morphism of the counit of `freeForgetAdjunction x t` at `u`. -/
 @[simp, grind =] theorem freeForgetAdjunction_counit_app_hom₂ (x : B) {a : B} (t : a ⟶ a)
     [Bicategory.Monad t] (u : RightAlgebra x t) :
@@ -649,6 +694,7 @@ instance instIsEquivalenceEmComparison (x : B) : (emComparison alg x).IsEquivale
 
 /-- Street's free `1`-morphism `a ⟶ e`, chosen as an essential preimage of `selfAlgebra t`. -/
 @[expose] noncomputable def freeHom : a ⟶ e := (emComparison alg a).objPreimage (selfAlgebra t)
+
 /-- Definitional unfolding of `IsEilenbergMoore.freeHom alg`. -/
 lemma freeHom_def : freeHom alg = (emComparison alg a).objPreimage (selfAlgebra t) := rfl
 
@@ -660,6 +706,7 @@ lemma freeHom_def : freeHom alg = (emComparison alg a).objPreimage (selfAlgebra 
 /-- Underlying `2`-isomorphism `freeHom alg ≫ alg.hom ≅ t`. -/
 @[expose] noncomputable def monadIso : freeHom alg ≫ alg.hom ≅ t :=
   (forgetAlgebra a t).mapIso (freeAlgebraIso alg)
+
 /-- Definitional unfolding of `IsEilenbergMoore.monadIso alg`. -/
 lemma monadIso_def : monadIso alg = (forgetAlgebra a t).mapIso (freeAlgebraIso alg) := rfl
 

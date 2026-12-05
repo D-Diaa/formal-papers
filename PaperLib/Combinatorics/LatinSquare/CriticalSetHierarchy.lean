@@ -30,16 +30,20 @@ variable {α β γ : Type*} [DecidableEq α] [DecidableEq β]
 /-- Insert symbol `s₀` into cell `(r₀, c₀)` of a partial array `P : α → β → Option γ`. -/
 def insertCell (P : α → β → Option γ) (r₀ : α) (c₀ : β) (s₀ : γ) : α → β → Option γ :=
   fun r c ↦ if r = r₀ ∧ c = c₀ then some s₀ else P r c
+
 /-- Definitional unfolding of `LatinSquare.insertCell`. -/
 lemma insertCell_def (P : α → β → Option γ) (r₀ : α) (c₀ : β) (s₀ : γ) :
     insertCell P r₀ c₀ s₀ = fun r c ↦ if r = r₀ ∧ c = c₀ then some s₀ else P r c := by rfl
+
 /-- Evaluating `insertCell P r₀ c₀ s₀` at `(r, c)`. -/
 @[simp, grind =]
 lemma insertCell_apply (P : α → β → Option γ) (r₀ : α) (c₀ : β) (s₀ : γ) (r : α) (c : β) :
     insertCell P r₀ c₀ s₀ r c = if r = r₀ ∧ c = c₀ then some s₀ else P r c := by rfl
+
 /-- Evaluating `insertCell P r₀ c₀ s₀` at `(r₀, c₀)` returns `some s₀`. -/
 theorem insertCell_self (P : α → β → Option γ) (r₀ : α) (c₀ : β) (s₀ : γ) :
     insertCell P r₀ c₀ s₀ r₀ c₀ = some s₀ := by simp [insertCell_apply]
+
 /-- Evaluating `insertCell P r₀ c₀ s₀` at any cell `(r, c) ≠ (r₀, c₀)` returns `P r c`. -/
 theorem insertCell_ne (P : α → β → Option γ) {r₀ r : α} {c₀ c : β} (s₀ : γ)
     (h : (r, c) ≠ (r₀, c₀)) : insertCell P r₀ c₀ s₀ r c = P r c := by
@@ -117,10 +121,12 @@ variable {α : Type*}
 any other symbol `s' ≠ s` violates `IsPartialLatinSquare`. -/
 def IsStrongForced [DecidableEq α] (P : α → α → Option α) (r c s : α) : Prop :=
   P r c = none ∧ ∀ s' : α, s' ≠ s → ¬ IsPartialLatinSquare (insertCell P r c s')
+
 /-- Definitional unfolding of `LatinSquare.IsStrongForced`. -/
 lemma isStrongForced_def [DecidableEq α] (P : α → α → Option α) (r c s : α) :
     IsStrongForced P r c s =
       (P r c = none ∧ ∀ s' : α, s' ≠ s → ¬ IsPartialLatinSquare (insertCell P r c s')) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsStrongForced`. -/
 @[simp] lemma isStrongForced_iff [DecidableEq α] {P : α → α → Option α} {r c s : α} :
     IsStrongForced P r c s ↔
@@ -145,6 +151,7 @@ def IsForcedEntry (P : α → α → Option α) (r c s : α) : Prop :=
     ((∀ r' ≠ r, (∃ z ≠ c, P r' z = some s) ∨ (∃ z ≠ s, P r' c = some z)) ∨
      (∀ c' ≠ c, (∃ z ≠ r, P z c' = some s) ∨ (∃ z ≠ s, P r c' = some z)) ∨
      (∀ s' ≠ s, (∃ z ≠ r, P z c = some s') ∨ (∃ z ≠ c, P r z = some s')))
+
 /-- Definitional unfolding of `LatinSquare.IsForcedEntry`. -/
 lemma isForcedEntry_def (P : α → α → Option α) (r c s : α) :
     IsForcedEntry P r c s =
@@ -152,6 +159,7 @@ lemma isForcedEntry_def (P : α → α → Option α) (r c s : α) :
         ((∀ r' ≠ r, (∃ z ≠ c, P r' z = some s) ∨ (∃ z ≠ s, P r' c = some z)) ∨
          (∀ c' ≠ c, (∃ z ≠ r, P z c' = some s) ∨ (∃ z ≠ s, P r c' = some z)) ∨
          (∀ s' ≠ s, (∃ z ≠ r, P z c = some s') ∨ (∃ z ≠ c, P r z = some s')))) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsForcedEntry`. -/
 @[simp] lemma isForcedEntry_iff {P : α → α → Option α} {r c s : α} :
     IsForcedEntry P r c s ↔
@@ -175,6 +183,7 @@ def IsStrongCriticalSet [Fintype α] [DecidableEq α]
       P (Fin.last m) = (fun r c ↦ some (L r c)) ∧
       ∀ k : Fin m, ∃ r c, P k.succ = insertCell (P k.castSucc) r c (L r c) ∧
         IsStrongForced (P k.castSucc) r c (L r c)
+
 /-- Definitional unfolding of `LatinSquare.IsStrongCriticalSet`. -/
 lemma isStrongCriticalSet_def [Fintype α] [DecidableEq α]
     (C : α → α → Option α) (L : LatinSquare α) :
@@ -185,6 +194,7 @@ lemma isStrongCriticalSet_def [Fintype α] [DecidableEq α]
           P (Fin.last m) = (fun r c ↦ some (L r c)) ∧
           ∀ k : Fin m, ∃ r c, P k.succ = insertCell (P k.castSucc) r c (L r c) ∧
             IsStrongForced (P k.castSucc) r c (L r c)) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsStrongCriticalSet`. -/
 @[simp] lemma isStrongCriticalSet_iff [Fintype α] [DecidableEq α]
     {C : α → α → Option α} {L : LatinSquare α} :
@@ -206,6 +216,7 @@ def IsSemiStrongCriticalSet [Fintype α] [DecidableEq α]
       P (Fin.last m) = (fun r c ↦ some (L r c)) ∧
       ∀ k : Fin m, ∃ r c, P k.succ = insertCell (P k.castSucc) r c (L r c) ∧
         IsForcedEntry (P k.castSucc) r c (L r c)
+
 /-- Definitional unfolding of `LatinSquare.IsSemiStrongCriticalSet`. -/
 lemma isSemiStrongCriticalSet_def [Fintype α] [DecidableEq α]
     (C : α → α → Option α) (L : LatinSquare α) :
@@ -216,6 +227,7 @@ lemma isSemiStrongCriticalSet_def [Fintype α] [DecidableEq α]
           P (Fin.last m) = (fun r c ↦ some (L r c)) ∧
           ∀ k : Fin m, ∃ r c, P k.succ = insertCell (P k.castSucc) r c (L r c) ∧
             IsForcedEntry (P k.castSucc) r c (L r c)) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsSemiStrongCriticalSet`. -/
 @[simp] lemma isSemiStrongCriticalSet_iff [Fintype α] [DecidableEq α]
     {C : α → α → Option α} {L : LatinSquare α} :
@@ -231,10 +243,12 @@ lemma isSemiStrongCriticalSet_def [Fintype α] [DecidableEq α]
 def IsWeakCriticalSet [Fintype α] [DecidableEq α]
     (C : α → α → Option α) (L : LatinSquare α) : Prop :=
   IsCriticalSet C L ∧ ¬ IsSemiStrongCriticalSet C L
+
 /-- Definitional unfolding of `LatinSquare.IsWeakCriticalSet`. -/
 lemma isWeakCriticalSet_def [Fintype α] [DecidableEq α]
     (C : α → α → Option α) (L : LatinSquare α) :
     IsWeakCriticalSet C L = (IsCriticalSet C L ∧ ¬ IsSemiStrongCriticalSet C L) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsWeakCriticalSet`. -/
 @[simp] lemma isWeakCriticalSet_iff [Fintype α] [DecidableEq α]
     {C : α → α → Option α} {L : LatinSquare α} :
@@ -245,11 +259,13 @@ entries. -/
 def IsTotallyWeakCriticalSet [DecidableEq α]
     (C : α → α → Option α) (L : LatinSquare α) : Prop :=
   IsCriticalSet C L ∧ ∀ r c : α, C r c = none → ¬ IsForcedEntry C r c (L r c)
+
 /-- Definitional unfolding of `LatinSquare.IsTotallyWeakCriticalSet`. -/
 lemma isTotallyWeakCriticalSet_def [DecidableEq α]
     (C : α → α → Option α) (L : LatinSquare α) :
     IsTotallyWeakCriticalSet C L =
       (IsCriticalSet C L ∧ ∀ r c : α, C r c = none → ¬ IsForcedEntry C r c (L r c)) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsTotallyWeakCriticalSet`. -/
 @[simp] lemma isTotallyWeakCriticalSet_iff [DecidableEq α]
     {C : α → α → Option α} {L : LatinSquare α} :
@@ -335,12 +351,14 @@ def IsForcedOutCol (A : α → α → Finset α) (i j k : α) : Prop :=
   k ∈ A i j ∧
     ∃ R : Finset α, R.Nonempty ∧ i ∉ R ∧ (∀ i' ∈ R, (A i' j).Nonempty) ∧
       k ∈ R.biUnion (fun i' ↦ A i' j) ∧ (R.biUnion (fun i' ↦ A i' j)).card = R.card
+
 /-- Definitional unfolding of `LatinSquare.IsForcedOutCol`. -/
 lemma isForcedOutCol_def (A : α → α → Finset α) (i j k : α) :
     IsForcedOutCol A i j k =
       (k ∈ A i j ∧
         ∃ R : Finset α, R.Nonempty ∧ i ∉ R ∧ (∀ i' ∈ R, (A i' j).Nonempty) ∧
           k ∈ R.biUnion (fun i' ↦ A i' j) ∧ (R.biUnion (fun i' ↦ A i' j)).card = R.card) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsForcedOutCol`. -/
 @[simp] lemma isForcedOutCol_iff {A : α → α → Finset α} {i j k : α} :
     IsForcedOutCol A i j k ↔
@@ -358,15 +376,18 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 def arrayOfAlternatives (P : α → α → Option α) (i j : α) : Finset α :=
   if (P i j).isSome then ∅
   else Finset.univ \ (LatinTrade.partialRowSymbolFinset P i ∪ LatinTrade.partialColSymbolFinset P j)
+
 /-- Definitional unfolding of `LatinSquare.arrayOfAlternatives`. -/
 lemma arrayOfAlternatives_def (P : α → α → Option α) (i j : α) :
     arrayOfAlternatives P i j =
       if (P i j).isSome then ∅
       else Finset.univ \
         (LatinTrade.partialRowSymbolFinset P i ∪ LatinTrade.partialColSymbolFinset P j) := by rfl
+
 /-- If cell `(i, j)` is filled in `P`, its array of alternatives is empty. -/
 @[simp] lemma arrayOfAlternatives_of_isSome {P : α → α → Option α} {i j : α} (h : (P i j).isSome) :
     arrayOfAlternatives P i j = ∅ := by simp [arrayOfAlternatives_def, h]
+
 /-- Membership in `arrayOfAlternatives P i j` holds iff `(i, j)` is empty in `P` and `k` does not
 occur in row `i` or column `j` of `P`. -/
 @[simp, grind =]
@@ -396,17 +417,20 @@ theorem mem_arrayOfAlternatives_of_partialExtends {P : α → α → Option α} 
 coordinate convention of `LatinSquare.parastrophy`. -/
 def conjugateAlternatives (θ : Equiv.Perm (Fin 3)) (A : α → α → Finset α) (i j : α) : Finset α :=
   Finset.univ.filter fun k ↦ ![i, j, k] (θ 2) ∈ A (![i, j, k] (θ 0)) (![i, j, k] (θ 1))
+
 /-- Definitional unfolding of `LatinSquare.conjugateAlternatives`. -/
 lemma conjugateAlternatives_def (θ : Equiv.Perm (Fin 3)) (A : α → α → Finset α) (i j : α) :
     conjugateAlternatives θ A i j =
       Finset.univ.filter fun k ↦ ![i, j, k] (θ 2) ∈ A (![i, j, k] (θ 0)) (![i, j, k] (θ 1)) := by
   rfl
+
 /-- Membership characterization for `LatinSquare.conjugateAlternatives`. -/
 @[simp, grind =]
 lemma mem_conjugateAlternatives_iff {θ : Equiv.Perm (Fin 3)} {A : α → α → Finset α} {i j k : α} :
     k ∈ conjugateAlternatives θ A i j ↔
       ![i, j, k] (θ 2) ∈ A (![i, j, k] (θ 0)) (![i, j, k] (θ 1)) := by
   simp [conjugateAlternatives_def]
+
 /-- The identity permutation acts trivially on arrays of alternatives. -/
 @[simp] theorem conjugateAlternatives_one (A : α → α → Finset α) :
     conjugateAlternatives 1 A = A := by
@@ -418,12 +442,14 @@ def IsForcedOut (A : α → α → Finset α) (i j k : α) : Prop :=
   ∃ θ : Equiv.Perm (Fin 3),
     IsForcedOutCol (conjugateAlternatives θ A)
       (![i, j, k] (θ.symm 0)) (![i, j, k] (θ.symm 1)) (![i, j, k] (θ.symm 2))
+
 /-- Definitional unfolding of `LatinSquare.IsForcedOut`. -/
 lemma isForcedOut_def (A : α → α → Finset α) (i j k : α) :
     IsForcedOut A i j k =
       ∃ θ : Equiv.Perm (Fin 3),
         IsForcedOutCol (conjugateAlternatives θ A)
           (![i, j, k] (θ.symm 0)) (![i, j, k] (θ.symm 1)) (![i, j, k] (θ.symm 2)) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsForcedOut`. -/
 @[simp] lemma isForcedOut_iff {A : α → α → Finset α} {i j k : α} :
     IsForcedOut A i j k ↔
@@ -434,15 +460,18 @@ lemma isForcedOut_def (A : α → α → Finset α) (i j k : α) :
 /-- One synchronous reduction step removing all forced-out alternatives from `A`. -/
 noncomputable def reduceAlternativesStep (A : α → α → Finset α) (i j : α) : Finset α :=
   @Finset.filter α (fun k ↦ ¬ IsForcedOut A i j k) (Classical.decPred _) (A i j)
+
 /-- Definitional unfolding of `LatinSquare.reduceAlternativesStep`. -/
 lemma reduceAlternativesStep_def (A : α → α → Finset α) (i j : α) :
     reduceAlternativesStep A i j =
       @Finset.filter α (fun k ↦ ¬ IsForcedOut A i j k) (Classical.decPred _) (A i j) := by rfl
+
 /-- Membership characterization for `LatinSquare.reduceAlternativesStep`. -/
 @[simp, grind =]
 lemma mem_reduceAlternativesStep_iff {A : α → α → Finset α} {i j k : α} :
     k ∈ reduceAlternativesStep A i j ↔ k ∈ A i j ∧ ¬ IsForcedOut A i j k := by
   simp [reduceAlternativesStep_def]
+
 /-- One reduction step only shrinks each cell's finset of alternatives. -/
 theorem reduceAlternativesStep_subset (A : α → α → Finset α) (i j : α) :
     reduceAlternativesStep A i j ⊆ A i j :=
@@ -452,10 +481,12 @@ theorem reduceAlternativesStep_subset (A : α → α → Finset α) (i j : α) :
 `Fintype.card α ^ 3` times starting from `arrayOfAlternatives P`. -/
 noncomputable def reducedArrayOfAlternatives (P : α → α → Option α) : α → α → Finset α :=
   reduceAlternativesStep^[Fintype.card α ^ 3] (arrayOfAlternatives P)
+
 /-- Definitional unfolding of `LatinSquare.reducedArrayOfAlternatives`. -/
 lemma reducedArrayOfAlternatives_def (P : α → α → Option α) :
     reducedArrayOfAlternatives P =
       reduceAlternativesStep^[Fintype.card α ^ 3] (arrayOfAlternatives P) := by rfl
+
 /-- Pointwise evaluation of `LatinSquare.reducedArrayOfAlternatives`. -/
 @[simp] lemma reducedArrayOfAlternatives_apply (P : α → α → Option α) (i j : α) :
     reducedArrayOfAlternatives P i j =
@@ -624,6 +655,7 @@ def IsSemiForcedEntry (P : α → α → Option α) (i j k : α) : Prop :=
     ((reducedArrayOfAlternatives P i j = {k}) ∨
      (∀ j' ≠ j, k ∉ reducedArrayOfAlternatives P i j') ∨
      (∀ i' ≠ i, k ∉ reducedArrayOfAlternatives P i' j))
+
 /-- Definitional unfolding of `LatinSquare.IsSemiForcedEntry`. -/
 lemma isSemiForcedEntry_def (P : α → α → Option α) (i j k : α) :
     IsSemiForcedEntry P i j k =
@@ -631,6 +663,7 @@ lemma isSemiForcedEntry_def (P : α → α → Option α) (i j k : α) :
         ((reducedArrayOfAlternatives P i j = {k}) ∨
          (∀ j' ≠ j, k ∉ reducedArrayOfAlternatives P i j') ∨
          (∀ i' ≠ i, k ∉ reducedArrayOfAlternatives P i' j))) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsSemiForcedEntry`. -/
 @[simp] lemma isSemiForcedEntry_iff {P : α → α → Option α} {i j k : α} :
     IsSemiForcedEntry P i j k ↔
@@ -674,6 +707,7 @@ def IsNearStrongUC (U : α → α → Option α) (L : LatinSquare α) : Prop :=
       P 0 = U ∧ P (Fin.last m) = (fun r c ↦ some (L r c)) ∧
       ∀ k : Fin m, ∃ r c, P k.succ = insertCell (P k.castSucc) r c (L r c) ∧
         IsSemiForcedEntry (P k.castSucc) r c (L r c)
+
 /-- Definitional unfolding of `LatinSquare.IsNearStrongUC`. -/
 lemma isNearStrongUC_def (U : α → α → Option α) (L : LatinSquare α) :
     IsNearStrongUC U L =
@@ -682,6 +716,7 @@ lemma isNearStrongUC_def (U : α → α → Option α) (L : LatinSquare α) :
           P 0 = U ∧ P (Fin.last m) = (fun r c ↦ some (L r c)) ∧
           ∀ k : Fin m, ∃ r c, P k.succ = insertCell (P k.castSucc) r c (L r c) ∧
             IsSemiForcedEntry (P k.castSucc) r c (L r c)) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsNearStrongUC`. -/
 @[simp] lemma isNearStrongUC_iff {U : α → α → Option α} {L : LatinSquare α} :
     IsNearStrongUC U L ↔
@@ -695,10 +730,12 @@ lemma isNearStrongUC_def (U : α → α → Option α) (L : LatinSquare α) :
 with no semi-forced entries. -/
 def IsBedfordWhitehouseTotallyWeak (U : α → α → Option α) (L : LatinSquare α) : Prop :=
   IsDefiningSet U L ∧ ∀ r c : α, U r c = none → ¬ IsSemiForcedEntry U r c (L r c)
+
 /-- Definitional unfolding of `LatinSquare.IsBedfordWhitehouseTotallyWeak`. -/
 lemma isBedfordWhitehouseTotallyWeak_def (U : α → α → Option α) (L : LatinSquare α) :
     IsBedfordWhitehouseTotallyWeak U L =
       (IsDefiningSet U L ∧ ∀ r c : α, U r c = none → ¬ IsSemiForcedEntry U r c (L r c)) := by rfl
+
 /-- Unfolding characterization of `LatinSquare.IsBedfordWhitehouseTotallyWeak`. -/
 @[simp] lemma isBedfordWhitehouseTotallyWeak_iff {U : α → α → Option α} {L : LatinSquare α} :
     IsBedfordWhitehouseTotallyWeak U L ↔

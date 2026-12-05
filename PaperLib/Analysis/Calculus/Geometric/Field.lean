@@ -458,15 +458,20 @@ instance : Mul GeometricComplex := ⟨fun x y ↦ ofComplex (x.toComplex * y.toC
 noncomputable instance : Inv GeometricComplex := ⟨fun x ↦ ofComplex x.toComplex⁻¹⟩
 
 @[simp, grind =] theorem toComplex_zero : (0 : GeometricComplex).toComplex = 0 := rfl
+
 @[simp, grind =] theorem toComplex_one : (1 : GeometricComplex).toComplex = 1 := rfl
+
 @[simp, grind =]
 theorem toComplex_add (x y : GeometricComplex) : (x + y).toComplex = x.toComplex + y.toComplex :=
   rfl
+
 @[simp, grind =]
 theorem toComplex_neg (x : GeometricComplex) : (-x).toComplex = -x.toComplex := rfl
+
 @[simp, grind =]
 theorem toComplex_mul (x y : GeometricComplex) : (x * y).toComplex = x.toComplex * y.toComplex :=
   rfl
+
 @[simp, grind =]
 theorem toComplex_inv (x : GeometricComplex) : x⁻¹.toComplex = x.toComplex⁻¹ := rfl
 
@@ -495,18 +500,25 @@ theorem toComplex_div (x y : GeometricComplex) : (x / y).toComplex = x.toComplex
   rw [div_eq_mul_inv, toComplex_mul, toComplex_inv, div_eq_mul_inv]
 
 @[simp, grind =] theorem ofComplex_zero : ofComplex 0 = 0 := rfl
+
 @[simp, grind =] theorem ofComplex_one : ofComplex 1 = 1 := rfl
+
 @[simp, grind =]
 theorem ofComplex_add (z w : ℂ) : ofComplex (z + w) = ofComplex z + ofComplex w := rfl
+
 @[simp, grind =]
 theorem ofComplex_neg (z : ℂ) : ofComplex (-z) = -ofComplex z := rfl
+
 @[simp, grind =]
 theorem ofComplex_sub (z w : ℂ) : ofComplex (z - w) = ofComplex z - ofComplex w :=
   toComplex_injective (by simp)
+
 @[simp, grind =]
 theorem ofComplex_mul (z w : ℂ) : ofComplex (z * w) = ofComplex z * ofComplex w := rfl
+
 @[simp, grind =]
 theorem ofComplex_inv (z : ℂ) : ofComplex z⁻¹ = (ofComplex z)⁻¹ := rfl
+
 @[simp, grind =]
 theorem ofComplex_div (z w : ℂ) : ofComplex (z / w) = ofComplex z / ofComplex w :=
   toComplex_injective (by simp)

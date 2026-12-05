@@ -138,19 +138,25 @@ theorem countable_memSetAlg [Countable V] [Countable E] :
 
 /-- The set `ε(A)` of edges whose source belongs to `A`. -/
 @[expose] def emitted (A : Set V) : Set E := {e : E | G.source e ∈ A}
+
 theorem emitted_def (A : Set V) : G.emitted A = {e : E | G.source e ∈ A} := rfl
+
 @[simp, grind =] theorem mem_emitted {A : Set V} {e : E} :
     e ∈ G.emitted A ↔ G.source e ∈ A := Iff.rfl
+
 theorem emitted_mono {A B : Set V} (h : A ⊆ B) : G.emitted A ⊆ G.emitted B := fun _ he ↦ h he
 
 /-- A vertex `v` is a *sink* if it emits no edges. -/
 @[expose] def IsSink (v : V) : Prop := G.emitted {v} = ∅
+
 theorem isSink_def (v : V) : G.IsSink v ↔ G.emitted {v} = ∅ := Iff.rfl
+
 @[grind =] theorem isSink_iff (v : V) : G.IsSink v ↔ ∀ e : E, G.source e ≠ v := by
   simp [IsSink, Set.eq_empty_iff_forall_notMem]
 
 /-- An ultragraph `G` *has no sinks* if every vertex emits at least one edge. -/
 @[expose] def HasNoSinks : Prop := ∀ v : V, (G.emitted {v}).Nonempty
+
 theorem hasNoSinks_def : G.HasNoSinks ↔ ∀ v : V, (G.emitted {v}).Nonempty := Iff.rfl
 
 theorem HasNoSinks.finite_of_emitted_finite {G : Ultragraph V E} (hns : G.HasNoSinks)
@@ -160,6 +166,7 @@ theorem HasNoSinks.finite_of_emitted_finite {G : Ultragraph V E} (hns : G.HasNoS
 
 /-- A set `A ∈ 𝒢⁰` is an *infinite emitter* if `G.emitted A` is infinite. -/
 @[expose] def IsInfEmitter (A : Set V) : Prop := G.MemSetAlg A ∧ (G.emitted A).Infinite
+
 theorem isInfEmitter_def (A : Set V) :
     G.IsInfEmitter A ↔ G.MemSetAlg A ∧ (G.emitted A).Infinite := Iff.rfl
 
@@ -167,8 +174,10 @@ theorem isInfEmitter_def (A : Set V) :
 `𝒢⁰`. -/
 @[expose] def IsMinInfEmitter (A : Set V) : Prop :=
   G.IsInfEmitter A ∧ ∀ B, G.IsInfEmitter B → B ⊆ A → B = A
+
 theorem isMinInfEmitter_def (A : Set V) :
     G.IsMinInfEmitter A ↔ G.IsInfEmitter A ∧ ∀ B, G.IsInfEmitter B → B ⊆ A → B = A := Iff.rfl
+
 theorem IsMinInfEmitter.memSetAlg {G : Ultragraph V E} {A : Set V} (h : G.IsMinInfEmitter A) :
     G.MemSetAlg A := h.1.1
 
@@ -324,9 +333,12 @@ variable {V E : Type*} (G : Ultragraph V E)
 edges. -/
 @[expose] def IsPath (l : List E) : Prop :=
   ∀ i (hi : i + 1 < l.length), G.source l[i + 1] ∈ G.range l[i]
+
 theorem isPath_def (l : List E) :
     G.IsPath l ↔ ∀ i (hi : i + 1 < l.length), G.source l[i + 1] ∈ G.range l[i] := Iff.rfl
+
 @[simp] theorem isPath_nil : G.IsPath [] := fun _ hi ↦ by simp at hi
+
 @[simp] theorem isPath_singleton (e : E) : G.IsPath [e] := fun _ hi ↦ by simp at hi
 
 theorem isPath_cons {e : E} {l : List E} :
@@ -359,17 +371,22 @@ theorem IsPath.take {G : Ultragraph V E} {l : List E} (h : G.IsPath l) (n : ℕ)
 
 /-- The range set `G.range (l.getLast hne)` of a nonempty finite path `l`. -/
 @[expose] def pathRange (l : List E) (hne : l ≠ []) : Set V := G.range (l.getLast hne)
+
 theorem pathRange_def (l : List E) (hne : l ≠ []) :
     G.pathRange l hne = G.range (l.getLast hne) := rfl
+
 @[simp, grind =] theorem pathRange_singleton (e : E) (hne : [e] ≠ []) :
     G.pathRange [e] hne = G.range e := rfl
+
 @[simp, grind =] theorem pathRange_concat (l : List E) (e : E) (hne : l ++ [e] ≠ []) :
     G.pathRange (l ++ [e]) hne = G.range e := by simp [pathRange]
 
 /-- The source vertex `G.source (l.head hne)` of a nonempty finite path `l`. -/
 @[expose] def pathSource (l : List E) (hne : l ≠ []) : V := G.source (l.head hne)
+
 theorem pathSource_def (l : List E) (hne : l ≠ []) :
     G.pathSource l hne = G.source (l.head hne) := rfl
+
 @[simp, grind =] theorem pathSource_cons (e : E) (l : List E) (hne : e :: l ≠ []) :
     G.pathSource (e :: l) hne = G.source e := rfl
 
@@ -383,14 +400,17 @@ theorem infPath_take_isPath (γ : G.InfPath) (n : ℕ) :
 /-- Shifting an infinite path left by one edge. -/
 @[expose] def infPathShift (γ : G.InfPath) : G.InfPath :=
   ⟨fun i ↦ γ.1 (i + 1), fun i ↦ γ.2 (i + 1)⟩
+
 @[simp, grind =] theorem infPathShift_val (γ : G.InfPath) (i : ℕ) :
     (G.infPathShift γ).1 i = γ.1 (i + 1) := rfl
 
 /-- Prepending a compatible edge `e` to an infinite path `γ`. -/
 @[expose] def infPathCons (e : E) (γ : G.InfPath) (h : G.source (γ.1 0) ∈ G.range e) : G.InfPath :=
   ⟨fun i ↦ match i with | 0 => e | n + 1 => γ.1 n, fun i ↦ match i with | 0 => h | n + 1 => γ.2 n⟩
+
 @[simp, grind =] theorem infPathCons_zero (e : E) (γ : G.InfPath)
     (h : G.source (γ.1 0) ∈ G.range e) : (G.infPathCons e γ h).1 0 = e := rfl
+
 @[simp, grind =] theorem infPathCons_succ (e : E) (γ : G.InfPath)
     (h : G.source (γ.1 0) ∈ G.range e) (n : ℕ) : (G.infPathCons e γ h).1 (n + 1) = γ.1 n := rfl
 
@@ -406,20 +426,28 @@ variable {G : Ultragraph V E} {A B : Set V} {hA : G.MemSetAlg A} {hB : G.MemSetA
 
 /-- The length of an ultrapath. -/
 @[expose] def length : G.Ultrapath → ℕ | .zero _ _ => 0 | .pos α _ _ _ _ _ => α.length
+
 @[simp, grind =] theorem length_zero : (Ultrapath.zero A hA).length = 0 := rfl
+
 @[simp, grind =] theorem length_pos : (Ultrapath.pos α hne hpath A hA hsub).length = α.length := rfl
 
 /-- The range set `r(p) ∈ 𝒢⁰` of an ultrapath `p`. -/
 @[expose] def range : G.Ultrapath → Set V | .zero A _ => A | .pos _ _ _ A _ _ => A
+
 @[simp, grind =] theorem range_zero : (Ultrapath.zero A hA).range = A := rfl
+
 @[simp, grind =] theorem range_pos : (Ultrapath.pos α hne hpath A hA hsub).range = A := rfl
+
 theorem range_memSetAlg (p : G.Ultrapath) : G.MemSetAlg p.range := by
   cases p with | zero _ hA => exact hA | pos _ _ _ _ hA _ => exact hA
 
 /-- The underlying finite list of edges of an ultrapath (`[]` for length `0`). -/
 @[expose] def edges : G.Ultrapath → List E | .zero _ _ => [] | .pos α _ _ _ _ _ => α
+
 @[simp, grind =] theorem edges_zero : (Ultrapath.zero A hA).edges = [] := rfl
+
 @[simp, grind =] theorem edges_pos : (Ultrapath.pos α hne hpath A hA hsub).edges = α := rfl
+
 @[simp, grind =] theorem edges_length (p : G.Ultrapath) : p.edges.length = p.length := by
   cases p <;> rfl
 
@@ -436,16 +464,20 @@ theorem range_memSetAlg (p : G.Ultrapath) : G.MemSetAlg p.range := by
 /-- An ultrapath is *simple* if its range is a vertex singleton or a minimal infinite emitter. -/
 @[expose] def IsSimple (p : G.Ultrapath) : Prop :=
   (∃ v : V, p.range = {v}) ∨ G.IsMinInfEmitter p.range
+
 theorem isSimple_def (p : G.Ultrapath) :
     p.IsSimple ↔ (∃ v : V, p.range = {v}) ∨ G.IsMinInfEmitter p.range := Iff.rfl
 
 /-- The length-`1` ultrapath `(e, G.range e)` associated to an edge `e`. -/
 @[expose] def ofEdge (G : Ultragraph V E) (e : E) : G.Ultrapath :=
   .pos [e] (List.cons_ne_nil _ _) (G.isPath_singleton e) (G.range e) (.range e) Subset.rfl
+
 @[simp, grind =] theorem ofEdge_length (G : Ultragraph V E) (e : E) :
     (Ultrapath.ofEdge G e).length = 1 := rfl
+
 @[simp, grind =] theorem ofEdge_range (G : Ultragraph V E) (e : E) :
     (Ultrapath.ofEdge G e).range = G.range e := rfl
+
 @[simp, grind =] theorem ofEdge_edges (G : Ultragraph V E) (e : E) :
     (Ultrapath.ofEdge G e).edges = [e] := rfl
 
@@ -454,10 +486,13 @@ theorem isSimple_def (p : G.Ultrapath) :
     G.Ultrapath :=
   match p with
   | .zero _ _ => .zero B hB | .pos α hne hp _ _ hsub' => .pos α hne hp B hB (hsub.trans hsub')
+
 @[simp, grind =] theorem withRange_length (p : G.Ultrapath) (hsub : B ⊆ p.range) :
     (p.withRange B hB hsub).length = p.length := by cases p <;> rfl
+
 @[simp, grind =] theorem withRange_range (p : G.Ultrapath) (hsub : B ⊆ p.range) :
     (p.withRange B hB hsub).range = B := by cases p <;> rfl
+
 @[simp, grind =] theorem withRange_edges (p : G.Ultrapath) (hsub : B ⊆ p.range) :
     (p.withRange B hB hsub).edges = p.edges := by cases p <;> rfl
 
@@ -469,10 +504,13 @@ theorem isSimple_def (p : G.Ultrapath) :
     .pos (α ++ [e]) (List.append_ne_nil_of_right_ne_nil _ (List.cons_ne_nil _ _))
       (G.isPath_append_iff.mpr ⟨hp, G.isPath_singleton e, fun _ _ ↦ hsub he⟩)
       (G.range e) (.range e) (by simp)
+
 @[simp, grind =] theorem appendEdge_length (p : G.Ultrapath) (e : E) (he : G.source e ∈ p.range) :
     (p.appendEdge e he).length = p.length + 1 := by cases p <;> simp [appendEdge]
+
 @[simp, grind =] theorem appendEdge_range (p : G.Ultrapath) (e : E) (he : G.source e ∈ p.range) :
     (p.appendEdge e he).range = G.range e := by cases p <;> rfl
+
 @[simp, grind =] theorem appendEdge_edges (p : G.Ultrapath) (e : E) (he : G.source e ∈ p.range) :
     (p.appendEdge e he).edges = p.edges ++ [e] := by cases p <;> rfl
 end Ultrapath
@@ -510,23 +548,33 @@ variable {G : Ultragraph V E} {γ : G.InfPath} {A : Set V} {hA : G.IsMinInfEmitt
 /-- The length in `ℕ∞` of a shift point (`⊤`, `0`, or `α.length`). -/
 @[expose] def length : G.ShiftPoint → ℕ∞
   | .inf _ => ⊤ | .finZero _ _ => 0 | .finPos α _ _ _ _ _ => (α.length : ℕ∞)
+
 @[simp, grind =] theorem length_inf : (ShiftPoint.inf γ).length = ⊤ := rfl
+
 @[simp, grind =] theorem length_finZero : (ShiftPoint.finZero A hA).length = 0 := rfl
+
 @[simp, grind =] theorem length_finPos :
     (ShiftPoint.finPos α hne hpath A hA hsub).length = (α.length : ℕ∞) := rfl
 
 /-- Predicate characterizing finite boundary paths `X_fin ⊆ G.ShiftPoint`. -/
 @[expose] def IsFin (x : G.ShiftPoint) : Prop := x.length < ⊤
+
 theorem isFin_def (x : G.ShiftPoint) : x.IsFin ↔ x.length < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isFin_inf : (ShiftPoint.inf γ).IsFin ↔ False := by simp [IsFin]
+
 @[simp] theorem isFin_finZero : (ShiftPoint.finZero A hA).IsFin := by simp [IsFin]
+
 @[simp] theorem isFin_finPos : (ShiftPoint.finPos α hne hpath A hA hsub).IsFin := by simp [IsFin]
 
 /-- The `i`-th edge (0-indexed) of a shift point, or `none` if `x.length ≤ i`. -/
 @[expose] def edgeAt? : G.ShiftPoint → ℕ → Option E
   | .inf γ, i => some (γ.1 i) | .finZero _ _, _ => none | .finPos α _ _ _ _ _, i => α[i]?
+
 @[simp, grind =] theorem edgeAt?_inf (i : ℕ) : (ShiftPoint.inf γ).edgeAt? i = some (γ.1 i) := rfl
+
 @[simp, grind =] theorem edgeAt?_finZero (i : ℕ) : (ShiftPoint.finZero A hA).edgeAt? i = none := rfl
+
 @[simp, grind =] theorem edgeAt?_finPos (i : ℕ) :
     (ShiftPoint.finPos α hne hpath A hA hsub).edgeAt? i = α[i]? := rfl
 
@@ -549,12 +597,16 @@ theorem exists_edgeAt?_of_lt_length {x : G.ShiftPoint} {i : ℕ} (h : (i : ℕ�
 @[expose] def prefixList : G.ShiftPoint → ℕ → List E
   | .inf γ, n => List.ofFn fun i : Fin n ↦ γ.1 i | .finZero _ _, _ => []
   | .finPos α _ _ _ _ _, n => α.take n
+
 @[simp, grind =] theorem prefixList_inf (n : ℕ) :
     (ShiftPoint.inf γ).prefixList n = List.ofFn fun i : Fin n ↦ γ.1 i := rfl
+
 @[simp, grind =] theorem prefixList_finZero (n : ℕ) :
     (ShiftPoint.finZero A hA).prefixList n = [] := rfl
+
 @[simp, grind =] theorem prefixList_finPos (n : ℕ) :
     (ShiftPoint.finPos α hne hpath A hA hsub).prefixList n = α.take n := rfl
+
 @[simp, grind =] theorem prefixList_zero (x : G.ShiftPoint) : x.prefixList 0 = [] := by
   cases x <;> simp
 
@@ -600,11 +652,14 @@ theorem prefixList_succ_eq {x : G.ShiftPoint} {n : ℕ} {e : E} (h : x.edgeAt? n
 @[expose] def toUltrapath : (x : G.ShiftPoint) → x.IsFin → G.Ultrapath
   | .inf _, hx => absurd hx (lt_irrefl ⊤) | .finZero A hA, _ => .zero A hA.1.1
   | .finPos α hne hpath A hA hsub, _ => .pos α hne hpath A hA.1.1 hsub
+
 @[simp, grind =] theorem toUltrapath_finZero (hx : (ShiftPoint.finZero A hA).IsFin) :
     (ShiftPoint.finZero A hA).toUltrapath hx = .zero A hA.1.1 := rfl
+
 @[simp, grind =] theorem toUltrapath_finPos (hx : (ShiftPoint.finPos α hne hpath A hA hsub).IsFin) :
     (ShiftPoint.finPos α hne hpath A hA hsub).toUltrapath hx =
       .pos α hne hpath A hA.1.1 hsub := rfl
+
 @[simp, grind =] theorem toUltrapath_length (x : G.ShiftPoint) (hx : x.IsFin) :
     ((x.toUltrapath hx).length : ℕ∞) = x.length := by
   cases x with
@@ -660,16 +715,21 @@ variable {G} {γ : G.InfPath} {A B : Set V} {hA : G.IsMinInfEmitter A} {hB : G.M
   {hsubα : A ⊆ G.pathRange α hneα} {hsubβ : B ⊆ G.pathRange β hneβ}
 @[simp, grind =] theorem mem_cylinder_zero_inf :
     ShiftPoint.inf γ ∈ G.cylinder (.zero B hB) ↔ G.source (γ.1 0) ∈ B := Iff.rfl
+
 @[simp, grind =] theorem mem_cylinder_zero_finZero :
     ShiftPoint.finZero A hA ∈ G.cylinder (.zero B hB) ↔ A ⊆ B := Iff.rfl
+
 @[simp, grind =] theorem mem_cylinder_zero_finPos :
     ShiftPoint.finPos α hneα hpathα A hA hsubα ∈ G.cylinder (.zero B hB) ↔
       G.pathSource α hneα ∈ B := Iff.rfl
+
 @[simp, grind =] theorem mem_cylinder_pos_inf :
     ShiftPoint.inf γ ∈ G.cylinder (.pos β hneβ hpathβ B hB hsubβ) ↔
       List.ofFn (fun i : Fin β.length ↦ γ.1 i) = β ∧ G.source (γ.1 β.length) ∈ B := Iff.rfl
+
 @[simp, grind =] theorem mem_cylinder_pos_finZero :
     ShiftPoint.finZero A hA ∈ G.cylinder (.pos β hneβ hpathβ B hB hsubβ) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem mem_cylinder_pos_finPos :
     ShiftPoint.finPos α hneα hpathα A hA hsubα ∈ G.cylinder (.pos β hneβ hpathβ B hB hsubβ) ↔
       (α = β ∧ A ⊆ B) ∨ (β.length < α.length ∧ α.take β.length = β ∧
@@ -765,6 +825,7 @@ private theorem edgeAt?_succ_mem_pathRange {y : G.ShiftPoint} {n : ℕ}
 
 @[simp, grind =] theorem prefixPath_length {x : G.ShiftPoint} {n : ℕ} (h : (n : ℕ∞) < x.length) :
     (G.prefixPath x n h).length = n + 1 := ShiftPoint.prefixList_length (enat_succ_le_of_lt h)
+
 @[simp, grind =] theorem prefixPath_edges {x : G.ShiftPoint} {n : ℕ} (h : (n : ℕ∞) < x.length) :
     (G.prefixPath x n h).edges = x.prefixList (n + 1) := rfl
 
@@ -1077,8 +1138,10 @@ theorem cylinder_inter_eq_empty_or_cylinder (p₁ p₂ : G.Ultrapath) :
 theorem cylinderBasis_def : G.cylinderBasis =
     {U | (∃ p : G.Ultrapath, 1 ≤ p.length ∧ U = G.cylinder p) ∨
       (∃ (x : G.ShiftPoint) (hx : x.IsFin) (F : Finset E), U = G.puncturedCylinder x hx F)} := rfl
+
 theorem cylinder_mem_cylinderBasis {p : G.Ultrapath} (hp : 1 ≤ p.length) :
     G.cylinder p ∈ G.cylinderBasis := Or.inl ⟨p, hp, rfl⟩
+
 theorem puncturedCylinder_mem_cylinderBasis (x : G.ShiftPoint) (hx : x.IsFin) (F : Finset E) :
     G.puncturedCylinder x hx F ∈ G.cylinderBasis := Or.inr ⟨x, hx, F, rfl⟩
 

@@ -8,15 +8,16 @@ public import PaperLib.Combinatorics.HypergraphRegularity.MultipartiteConcentrat
 public import PaperLib.Combinatorics.HypergraphRegularity.MultipartiteTiling
 
 /-!
-# Bipartite Random Subgraph Concentration and Cover-Down Sampling
+# Multipartite Cover-Down Random Subgraph Sampling
 
-Provides reusable Bernoulli subset and disjoint-pair tail bounds (`PaperLib.bernoulli_subset_tail`,
-`PaperLib.bernoulli_pair_subset_tail`) and a general bipartite random subgraph concentration
-theorem (`PaperLib.exists_bipartite_random_subgraph_concentration`) for arbitrary finite families
-of cross-degree and pair-codegree queries.
+Proves `SimpleGraph.exists_random_cover_subgraph`, which samples each `A`–`B_clean` edge of a
+multipartite graph `G` independently with probability `q` to obtain a bipartite cover subgraph
+simultaneously concentrating `A`-degrees, `B_clean`-degrees, link degrees, pair codegrees, and
+triple non-neighbor counts.
 
-Also provides the multipartite specialization `SimpleGraph.exists_random_cover_subgraph` and
-basic graph utilities in `SimpleGraph` for downstream compatibility.
+Also provides supporting graph utilities in `SimpleGraph`, including `restrictGraph`, `bipGraph`,
+multipartite minimum-degree bounds, a common-neighbor inclusion-exclusion bound, and the
+edge-count bound `card_edgeFinset_le_of_support`.
 -/
 
 namespace SimpleGraph

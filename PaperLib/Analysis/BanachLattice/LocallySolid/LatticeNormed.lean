@@ -78,33 +78,46 @@ variable {X E : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup E] [Lattice
 instance instFunLike : FunLike (VectorLatticeNorm X E) X E where
   coe := toFun
   coe_injective p q h := by cases p; cases q; congr
+
 @[ext] theorem ext {p q : VectorLatticeNorm X E} (h : ∀ x : X, p x = q x) : p = q :=
   DFunLike.ext p q h
+
 @[simp, grind =] lemma toFun_eq_coe (p : VectorLatticeNorm X E) : p.toFun = p := rfl
+
 @[simp, grind =] lemma coe_mk (f : X → E) (h₁ h₂ h₃ h₄) : ⇑(mk f h₁ h₂ h₃ h₄) = f := rfl
+
 /-- Nonnegativity of a vector norm: `0 ≤ p x`. -/
 theorem apply_nonneg (p : VectorLatticeNorm X E) (x : X) : 0 ≤ p x := p.apply_nonneg' x
+
 @[simp, grind =] theorem map_eq_zero_iff (p : VectorLatticeNorm X E) {x : X} : p x = 0 ↔ x = 0 :=
   p.eq_zero_iff' x
+
 @[simp, grind =] theorem map_zero (p : VectorLatticeNorm X E) : p 0 = 0 := p.map_eq_zero_iff.mpr rfl
+
 /-- Strict positivity characterization `0 < p x ↔ x ≠ 0`. -/
 theorem apply_pos_iff (p : VectorLatticeNorm X E) {x : X} : 0 < p x ↔ x ≠ 0 :=
   ⟨fun h hx ↦ h.ne' (hx ▸ p.map_zero),
     fun h ↦ lt_of_le_of_ne (p.apply_nonneg x) (Ne.symm (mt p.map_eq_zero_iff.mp h))⟩
+
 @[simp, grind =] theorem map_smul (p : VectorLatticeNorm X E) (c : ℝ) (x : X) : p (c • x) = |c| • p
   x :=
   p.map_smul' c x
+
 @[simp, grind =] theorem map_neg (p : VectorLatticeNorm X E) (x : X) : p (-x) = p x := by
   simpa [neg_one_smul] using p.map_smul (-1) x
+
 /-- Triangle inequality `p (x + y) ≤ p x + p y`. -/
 theorem map_add_le (p : VectorLatticeNorm X E) (x y : X) : p (x + y) ≤ p x + p y :=
   p.map_add_le' x y
+
 /-- Triangle inequality for subtraction: `p (x - y) ≤ p x + p y`. -/
 theorem map_sub_le (p : VectorLatticeNorm X E) (x y : X) : p (x - y) ≤ p x + p y := by
   rw [sub_eq_add_neg, ← p.map_neg y]; exact p.map_add_le x (-y)
+
 /-- Symmetry of vector-norm distance: `p (x - y) = p (y - x)`. -/
 theorem map_sub_comm (p : VectorLatticeNorm X E) (x y : X) : p (x - y) = p (y - x) := by
   rw [← neg_sub y x, p.map_neg]
+
 /-- Reverse triangle inequality in the lattice codomain: `|p x - p y| ≤ p (x - y)`. -/
 theorem abs_sub_map_le [IsOrderedAddMonoid E] (p : VectorLatticeNorm X E) (x y : X) :
     |p x - p y| ≤ p (x - y) := by
@@ -112,10 +125,12 @@ theorem abs_sub_map_le [IsOrderedAddMonoid E] (p : VectorLatticeNorm X E) (x y :
   · simpa only [sub_add_cancel] using p.map_add_le (x - y) y
   · rw [neg_sub]; refine sub_le_iff_le_add.mpr ?_
     rw [p.map_sub_comm x y]; simpa only [sub_add_cancel] using p.map_add_le (y - x) x
+
 @[simp] theorem map_nsmul (p : VectorLatticeNorm X E) (n : ℕ) (x : X) : p (n • x) = n • p x := by
   have h1 : ((n : ℝ) • x) = n • x := Nat.cast_smul_eq_nsmul ℝ n x
   have h2 : ((n : ℝ) • p x) = n • p x := Nat.cast_smul_eq_nsmul ℝ n (p x)
   rw [← h1, p.map_smul, abs_of_nonneg (Nat.cast_nonneg n), h2]
+
 /-- Finite-sum triangle inequality `p (∑ i ∈ s, f i) ≤ ∑ i ∈ s, p (f i)`. -/
 theorem map_sum_le [IsOrderedAddMonoid E] {ι : Type*} (p : VectorLatticeNorm X E) (s : Finset ι)
     (f : ι → X) : p (∑ i ∈ s, f i) ≤ ∑ i ∈ s, p (f i) := by
@@ -125,14 +140,17 @@ theorem map_sum_le [IsOrderedAddMonoid E] {ι : Type*} (p : VectorLatticeNorm X 
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     exact (p.map_add_le (f i) (∑ j ∈ s, f j)).trans (add_le_add le_rfl ih)
+
 /-- A vector norm `p : VectorLatticeNorm X E` is *decomposable* if `p x = e₁ + e₂` with `e₁, e₂ ≥ 0`
 splits `x = x₁ + x₂` with `p x₁ = e₁` and `p x₂ = e₂`. -/
 @[expose] def IsDecomposable (p : VectorLatticeNorm X E) : Prop :=
   ∀ ⦃x : X⦄ ⦃e₁ e₂ : E⦄, 0 ≤ e₁ → 0 ≤ e₂ → p x = e₁ + e₂ →
     ∃ x₁ x₂ : X, x = x₁ + x₂ ∧ p x₁ = e₁ ∧ p x₂ = e₂
+
 lemma isDecomposable_def (p : VectorLatticeNorm X E) :
     p.IsDecomposable = (∀ ⦃x : X⦄ ⦃e₁ e₂ : E⦄, 0 ≤ e₁ → 0 ≤ e₂ → p x = e₁ + e₂ →
       ∃ x₁ x₂ : X, x = x₁ + x₂ ∧ p x₁ = e₁ ∧ p x₂ = e₂) := rfl
+
 @[grind =] lemma isDecomposable_iff {p : VectorLatticeNorm X E} :
     p.IsDecomposable ↔ ∀ ⦃x : X⦄ ⦃e₁ e₂ : E⦄, 0 ≤ e₁ → 0 ≤ e₂ → p x = e₁ + e₂ →
       ∃ x₁ x₂ : X, x = x₁ + x₂ ∧ p x₁ = e₁ ∧ p x₂ = e₂ := Iff.rfl
@@ -155,36 +173,51 @@ variable {X E : Type*} [AddCommGroup X] [Lattice X] [Module ℝ X]
 instance instFunLike : FunLike (LatticeNorm X E) X E where
   coe p := p.toFun
   coe_injective p q h := by cases p; cases q; congr; exact DFunLike.coe_injective h
+
 instance instCoeOut : CoeOut (LatticeNorm X E) (VectorLatticeNorm X E) :=
   ⟨LatticeNorm.toVectorLatticeNorm⟩
+
 @[ext] theorem ext {p q : LatticeNorm X E} (h : ∀ x : X, p x = q x) : p = q := DFunLike.ext p q h
+
 @[simp, grind =] lemma toVectorLatticeNorm_apply (p : LatticeNorm X E) (x : X) :
     p.toVectorLatticeNorm x = p x := rfl
+
 @[simp, grind =] lemma coe_mk (q : VectorLatticeNorm X E) (h) : ⇑(mk q h) = q := rfl
+
 /-- Nonnegativity of a lattice norm: `0 ≤ p x`. -/
 theorem apply_nonneg (p : LatticeNorm X E) (x : X) : 0 ≤ p x := p.toVectorLatticeNorm.apply_nonneg x
+
 @[simp, grind =] theorem map_eq_zero_iff (p : LatticeNorm X E) {x : X} : p x = 0 ↔ x = 0 :=
   p.toVectorLatticeNorm.map_eq_zero_iff
+
 @[simp, grind =] theorem map_zero (p : LatticeNorm X E) : p 0 = 0 := p.toVectorLatticeNorm.map_zero
+
 /-- Strict positivity characterization `0 < p x ↔ x ≠ 0`. -/
 theorem apply_pos_iff (p : LatticeNorm X E) {x : X} : 0 < p x ↔ x ≠ 0 :=
   p.toVectorLatticeNorm.apply_pos_iff
+
 @[simp, grind =] theorem map_smul (p : LatticeNorm X E) (c : ℝ) (x : X) : p (c • x) = |c| • p x :=
   p.toVectorLatticeNorm.map_smul c x
+
 @[simp, grind =] theorem map_neg (p : LatticeNorm X E) (x : X) : p (-x) = p x :=
   p.toVectorLatticeNorm.map_neg x
+
 /-- Triangle inequality `p (x + y) ≤ p x + p y`. -/
 theorem map_add_le (p : LatticeNorm X E) (x y : X) : p (x + y) ≤ p x + p y :=
   p.toVectorLatticeNorm.map_add_le x y
+
 /-- Triangle inequality for subtraction: `p (x - y) ≤ p x + p y`. -/
 theorem map_sub_le (p : LatticeNorm X E) (x y : X) : p (x - y) ≤ p x + p y :=
   p.toVectorLatticeNorm.map_sub_le x y
+
 /-- Symmetry of lattice-norm distance: `p (x - y) = p (y - x)`. -/
 theorem map_sub_comm (p : LatticeNorm X E) (x y : X) : p (x - y) = p (y - x) :=
   p.toVectorLatticeNorm.map_sub_comm x y
+
 /-- Reverse triangle inequality `|p x - p y| ≤ p (x - y)`. -/
 theorem abs_sub_map_le [IsOrderedAddMonoid E] (p : LatticeNorm X E) (x y : X) :
     |p x - p y| ≤ p (x - y) := p.toVectorLatticeNorm.abs_sub_map_le x y
+
 /-- Modulus monotonicity `|x| ≤ |y| → p x ≤ p y`. -/
 theorem mono_abs (p : LatticeNorm X E) {x y : X} (h : |x| ≤ |y|) : p x ≤ p y := p.mono_abs' h
 
@@ -193,23 +226,29 @@ variable [IsOrderedAddMonoid X]
 /-- Order monotonicity on the positive cone: `0 ≤ x → x ≤ y → p x ≤ p y`. -/
 theorem mono_of_nonneg (p : LatticeNorm X E) {x y : X} (hx : 0 ≤ x) (hxy : x ≤ y) :
     p x ≤ p y := p.mono_abs (abs_le_abs_of_nonneg hx hxy)
+
 @[simp, grind =] theorem map_abs (p : LatticeNorm X E) (x : X) : p |x| = p x :=
   le_antisymm (p.mono_abs (abs_abs x).le) (p.mono_abs (abs_abs x).ge)
+
 /-- Contraction on positive parts: `p x⁺ ≤ p x`. -/
 theorem map_posPart_le (p : LatticeNorm X E) (x : X) : p x⁺ ≤ p x :=
   p.mono_abs <| by
     rw [abs_of_nonneg (posPart_nonneg x), posPart_def]; exact sup_le (le_abs_self x) (abs_nonneg x)
+
 /-- Contraction on negative parts: `p x⁻ ≤ p x`. -/
 theorem map_negPart_le (p : LatticeNorm X E) (x : X) : p x⁻ ≤ p x :=
   (posPart_neg x ▸ p.map_posPart_le (-x)).trans_eq (p.map_neg x)
+
 /-- Birkhoff-Lipschitz bound for positive parts: `p (x⁺ - y⁺) ≤ p (x - y)`. -/
 theorem map_posPart_sub_posPart_le (p : LatticeNorm X E) (x y : X) : p (x⁺ - y⁺) ≤ p (x - y) :=
   p.mono_abs <| by simpa only [posPart_def] using abs_sup_sub_sup_le_abs x y 0
+
 /-- Birkhoff-Lipschitz bound for negative parts: `p (x⁻ - y⁻) ≤ p (x - y)`. -/
 theorem map_negPart_sub_negPart_le (p : LatticeNorm X E) (x y : X) : p (x⁻ - y⁻) ≤ p (x - y) := by
   have h1 : x⁻ - y⁻ = (-x)⁺ - (-y)⁺ := by rw [posPart_neg, posPart_neg]
   have h2 : (-x) - (-y) = -(x - y) := by abel
   rw [h1]; exact (p.map_posPart_sub_posPart_le (-x) (-y)).trans_eq (by rw [h2, p.map_neg])
+
 /-- Birkhoff-Lipschitz bound for suprema: `p (x ⊔ y - x' ⊔ y') ≤ p (x - x') + p (y - y')`. -/
 theorem map_sup_sub_sup_le (p : LatticeNorm X E) (x y x' y' : X) :
     p (x ⊔ y - x' ⊔ y') ≤ p (x - x') + p (y - y') := by
@@ -224,6 +263,7 @@ theorem map_sup_sub_sup_le (p : LatticeNorm X E) (x y x' y' : X) :
   calc p (x ⊔ y - x' ⊔ y') ≤ p (|x - x'| + |y - y'|) := p.mono_abs habs
     _ ≤ p |x - x'| + p |y - y'| := p.map_add_le _ _
     _ = p (x - x') + p (y - y') := by rw [p.map_abs, p.map_abs]
+
 /-- Birkhoff-Lipschitz bound for infima: `p (x ⊓ y - x' ⊓ y') ≤ p (x - x') + p (y - y')`. -/
 theorem map_inf_sub_inf_le (p : LatticeNorm X E) (x y x' y' : X) :
     p (x ⊓ y - x' ⊓ y') ≤ p (x - x') + p (y - y') := by
@@ -241,6 +281,7 @@ def restrict (p : LatticeNorm X E) (Y : VectorLattice.VectorSublattice X) : Latt
   map_smul' c y := p.map_smul c y.1
   map_add_le' y₁ y₂ := p.map_add_le y₁.1 y₂.1
   mono_abs' _ _ h := p.mono_abs (by exact VectorLattice.VectorSublattice.coe_le_coe.mpr h)
+
 @[simp, grind =] theorem restrict_apply (p : LatticeNorm X E) (Y : VectorLattice.VectorSublattice X)
     (y : ↥Y) : p.restrict Y y = p y.1 := rfl
 end BasicAPI
@@ -253,31 +294,39 @@ section PBounded
 variable {X E : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup E] [Lattice E] [Module ℝ E]
 /-- A subset `A : Set X` is *$p$-bounded* if `p '' A` is bounded above by some `e : E`. -/
 @[expose] def IsPBounded (p : VectorLatticeNorm X E) (A : Set X) : Prop := ∃ e : E, ∀ x ∈ A, p x ≤ e
+
 lemma isPBounded_def (p : VectorLatticeNorm X E) (A : Set X) :
     p.IsPBounded A = (∃ e : E, ∀ x ∈ A, p x ≤ e) := rfl
+
 @[grind =] lemma isPBounded_iff {p : VectorLatticeNorm X E} {A : Set X} :
     p.IsPBounded A ↔ ∃ e : E, ∀ x ∈ A, p x ≤ e := Iff.rfl
+
 /-- `A` is $p$-bounded if and only if its image `p '' A` is order bounded in `E`. -/
 theorem isPBounded_iff_isOrderBoundedSet_image (p : VectorLatticeNorm X E) (A : Set X) :
     p.IsPBounded A ↔ VectorLattice.IsOrderBoundedSet (p '' A) := by
   rw [isPBounded_iff, VectorLattice.isOrderBoundedSet_iff]
   refine ⟨fun ⟨e, he⟩ ↦ ⟨0, e, ?_⟩, fun ⟨_, b, hb⟩ ↦ ⟨b, fun x hx ↦ (hb ⟨x, hx, rfl⟩).2⟩⟩
   rintro _ ⟨x, hx, rfl⟩; exact ⟨p.apply_nonneg x, he x hx⟩
+
 /-- $p$-boundedness is hereditary under subsets. -/
 theorem IsPBounded.subset {p : VectorLatticeNorm X E} {A B : Set X} (hB : p.IsPBounded B) (hAB : A ⊆
   B) :
     p.IsPBounded A := let ⟨e, he⟩ := hB; ⟨e, fun x hx ↦ he x (hAB hx)⟩
+
 /-- The empty set is $p$-bounded. -/
 theorem isPBounded_empty (p : VectorLatticeNorm X E) : p.IsPBounded ∅ := ⟨0, fun _ h ↦ h.elim⟩
+
 /-- Every singleton `{a}` is $p$-bounded. -/
 theorem isPBounded_singleton (p : VectorLatticeNorm X E) (a : X) : p.IsPBounded {a} :=
   ⟨p a, fun _ h ↦ h ▸ le_rfl⟩
+
 /-- Binary unions of $p$-bounded sets are $p$-bounded. -/
 theorem IsPBounded.union {p : VectorLatticeNorm X E} {A B : Set X} (hA : p.IsPBounded A)
     (hB : p.IsPBounded B) : p.IsPBounded (A ∪ B) :=
   let ⟨e₁, he₁⟩ := hA; let ⟨e₂, he₂⟩ := hB
   ⟨e₁ ⊔ e₂, fun x hx ↦ hx.elim (fun h ↦ (he₁ x h).trans le_sup_left)
     (fun h ↦ (he₂ x h).trans le_sup_right)⟩
+
 /-- Real scalar scaling preserves $p$-boundedness when `[PosSMulMono ℝ E]`. -/
 theorem IsPBounded.smul [PosSMulMono ℝ E] {p : VectorLatticeNorm X E} {A : Set X} (c : ℝ)
     (hA : p.IsPBounded A) : p.IsPBounded ((c • ·) '' A) := by
@@ -296,6 +345,7 @@ private lemma orderTendsto_zero_of_nonneg_le {Γ E : Type*} [Preorder Γ]
   refine ⟨α₀, fun α hα ↦ ?_⟩
   rw [sub_zero, abs_of_nonneg (hf0 α)]
   exact (hle α).trans <| (le_abs_self _).trans <| by simpa only [sub_zero] using hα₀ α hα
+
 private lemma orderTendsto_comp_cofinal {Γ Λ E : Type*} [Preorder Γ] [Preorder Λ]
     [AddCommGroup E] [Lattice E] {x : Γ → E} {a : E} {φ : Λ → Γ}
     (hx : VectorLattice.OrderTendsto x a) (hφ : ∀ α₀ : Γ, ∃ β₀ : Λ, ∀ β ≥ β₀, α₀ ≤ φ β) :
@@ -304,10 +354,12 @@ private lemma orderTendsto_comp_cofinal {Γ Λ E : Type*} [Preorder Γ] [Preorde
   refine VectorLattice.orderTendsto_iff.mpr ⟨S, hne, hdir, hglb, fun s hs ↦ ?_⟩
   obtain ⟨α₀, hα₀⟩ := hbound s hs; obtain ⟨β₀, hβ₀⟩ := hφ α₀
   exact ⟨β₀, fun β hβ ↦ hα₀ (φ β) (hβ₀ β hβ)⟩
+
 private instance instIsDirectedOrderProd {Γ₁ Γ₂ : Type*} [Preorder Γ₁] [IsDirectedOrder Γ₁]
     [Preorder Γ₂] [IsDirectedOrder Γ₂] : IsDirectedOrder (Γ₁ × Γ₂) where
   directed p q := let ⟨a, ha₁, ha₂⟩ := exists_ge_ge p.1 q.1
     let ⟨b, hb₁, hb₂⟩ := exists_ge_ge p.2 q.2; ⟨(a, b), ⟨ha₁, hb₁⟩, ⟨ha₂, hb₂⟩⟩
+
 private lemma exists_ge_finset {Γ α : Type*} [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ]
     (f : α → Γ) (s : Finset α) : ∃ γ : Γ, ∀ p ∈ s, f p ≤ γ := by
   classical
@@ -322,22 +374,29 @@ variable {Γ X E : Type*} [Preorder Γ] [AddCommGroup X] [Module ℝ X]
 /-- A net `x : Γ → X` *$p$-converges* to `a : X` (`x_α →^p a`) if `p (x α - a) →^o 0` in `E`. -/
 @[expose] def PTendsto (p : VectorLatticeNorm X E) (x : Γ → X) (a : X) : Prop :=
   VectorLattice.OrderTendsto (fun α ↦ p (x α - a)) 0
+
 lemma pTendsto_def (p : VectorLatticeNorm X E) (x : Γ → X) (a : X) :
     p.PTendsto x a = VectorLattice.OrderTendsto (fun α ↦ p (x α - a)) 0 := rfl
+
 @[simp, grind =] lemma pTendsto_iff {p : VectorLatticeNorm X E} {x : Γ → X} {a : X} :
     p.PTendsto x a ↔ VectorLattice.OrderTendsto (fun α ↦ p (x α - a)) 0 := Iff.rfl
+
 /-- A net `x : Γ → X` is *$p$-Cauchy* if `(q.1, q.2) ↦ x q.1 - x q.2` $p$-converges to `0`. -/
 @[expose] def IsPCauchy (p : VectorLatticeNorm X E) (x : Γ → X) : Prop :=
   p.PTendsto (fun q : Γ × Γ ↦ x q.1 - x q.2) 0
+
 lemma isPCauchy_def (p : VectorLatticeNorm X E) (x : Γ → X) :
     p.IsPCauchy x = p.PTendsto (fun q : Γ × Γ ↦ x q.1 - x q.2) 0 := rfl
+
 @[simp, grind =] lemma isPCauchy_iff {p : VectorLatticeNorm X E} {x : Γ → X} :
     p.IsPCauchy x ↔ p.PTendsto (fun q : Γ × Γ ↦ x q.1 - x q.2) 0 := Iff.rfl
+
 /-- Constant nets $p$-converge to their value on any nonempty preorder. -/
 theorem pTendsto_const [Nonempty Γ] [IsOrderedAddMonoid E] (p : VectorLatticeNorm X E) (a : X) :
     p.PTendsto (fun _ : Γ ↦ a) a := by
   simpa only [pTendsto_iff, sub_self, map_zero] using
     VectorLattice.orderTendsto_const (Γ := Γ) (0 : E)
+
 /-- Negation preserves $p$-convergence. -/
 theorem PTendsto.neg {p : VectorLatticeNorm X E} {x : Γ → X} {a : X} (hx : p.PTendsto x a) :
     p.PTendsto (fun α ↦ -x α) (-a) := by
@@ -345,6 +404,7 @@ theorem PTendsto.neg {p : VectorLatticeNorm X E} {x : Γ → X} {a : X} (hx : p.
   have heq : (fun α ↦ p (-x α - -a)) = fun α ↦ p (x α - a) := funext fun α ↦ by
     rw [show -x α - -a = -(x α - a) by abel, p.map_neg]
   rwa [heq]
+
 /-- Scalar multiplication preserves $p$-convergence. -/
 theorem PTendsto.smul [PosSMulMono ℝ E] {p : VectorLatticeNorm X E} {x : Γ → X} {a : X} (c : ℝ)
     (hx : p.PTendsto x a) : p.PTendsto (fun α ↦ c • x α) (c • a) := by
@@ -373,10 +433,12 @@ theorem PTendsto.add {p : VectorLatticeNorm X E} {x y : Γ → X} {a b : X}
     (fun _ ↦ p.apply_nonneg _) fun α ↦ ?_
   calc p ((x α + y α) - (a + b)) = p ((x α - a) + (y α - b)) := by congr 1; abel
     _ ≤ p (x α - a) + p (y α - b) := p.map_add_le _ _
+
 /-- Subtraction of nets preserves $p$-convergence on directed preorders. -/
 theorem PTendsto.sub {p : VectorLatticeNorm X E} {x y : Γ → X} {a b : X}
     (hx : p.PTendsto x a) (hy : p.PTendsto y b) : p.PTendsto (fun α ↦ x α - y α) (a - b) := by
   simpa only [sub_eq_add_neg] using hx.add hy.neg
+
 /-- Uniqueness of $p$-limits on directed preorders. -/
 theorem PTendsto.unique {p : VectorLatticeNorm X E} {x : Γ → X} {a b : X}
     (ha : p.PTendsto x a) (hb : p.PTendsto x b) : a = b := by
@@ -391,6 +453,7 @@ theorem PTendsto.unique {p : VectorLatticeNorm X E} {x : Γ → X} {a b : X}
         _ = p (x α - a) + p (x α - b) := by rw [p.map_sub_comm]
   exact sub_eq_zero.mp (p.map_eq_zero_iff.mp
     ((VectorLattice.orderTendsto_const (p (a - b))).unique hconst))
+
 /-- Every $p$-convergent net on a directed preorder is $p$-Cauchy. -/
 theorem PTendsto.isPCauchy {p : VectorLatticeNorm X E} {x : Γ → X} {a : X} (hx : p.PTendsto x a) :
     p.IsPCauchy x := by
@@ -412,10 +475,12 @@ universe u v w
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : VectorLatticeNorm X E) : Prop :=
   ∀ ⦃Γ : Type (max u v)⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → X),
     p.IsPCauchy x → ∃ a : X, p.PTendsto x a
+
 lemma isPComplete_def {X : Type u} {E : Type v} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : VectorLatticeNorm X E) :
     p.IsPComplete = (∀ ⦃Γ : Type (max u v)⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ]
       (x : Γ → X), p.IsPCauchy x → ∃ a : X, p.PTendsto x a) := rfl
+
 @[grind =] lemma isPComplete_iff {X : Type u} {E : Type v} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] {p : VectorLatticeNorm X E} :
     p.IsPComplete ↔ ∀ ⦃Γ : Type (max u v)⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ]
@@ -472,12 +537,15 @@ $p$-converges in `X`. -/
 @[expose] def IsSeqPComplete {X E : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : VectorLatticeNorm X E) : Prop :=
   ∀ x : ℕ → X, p.IsPCauchy x → ∃ a : X, p.PTendsto x a
+
 lemma isSeqPComplete_def {X E : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : VectorLatticeNorm X E) :
     p.IsSeqPComplete = (∀ x : ℕ → X, p.IsPCauchy x → ∃ a : X, p.PTendsto x a) := rfl
+
 @[grind =] lemma isSeqPComplete_iff {X E : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] {p : VectorLatticeNorm X E} :
     p.IsSeqPComplete ↔ ∀ x : ℕ → X, p.IsPCauchy x → ∃ a : X, p.PTendsto x a := Iff.rfl
+
 /-- Every $p$-complete LNS is sequentially $p$-complete. -/
 theorem IsPComplete.toIsSeqPComplete {X : Type u} {E : Type v} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E] [Module ℝ E]
@@ -505,14 +573,17 @@ private lemma inf_add_le_add_inf {G : Type*} [AddCommGroup G] [Lattice G] [IsOrd
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : LatticeNorm X E) : Prop :=
   ∀ ⦃Γ : Type u⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → X),
     VectorLattice.OrderTendsto x 0 → VectorLattice.OrderTendsto (p ∘ x) 0
+
 lemma isOPContinuous_def {X : Type u} {E : Type v} [AddCommGroup X] [Lattice X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : LatticeNorm X E) :
     p.IsOPContinuous = (∀ ⦃Γ : Type u⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → X),
       VectorLattice.OrderTendsto x 0 → VectorLattice.OrderTendsto (p ∘ x) 0) := rfl
+
 @[grind =] lemma isOPContinuous_iff {X : Type u} {E : Type v} [AddCommGroup X] [Lattice X]
     [Module ℝ X] [AddCommGroup E] [Lattice E] [Module ℝ E] {p : LatticeNorm X E} :
     p.IsOPContinuous ↔ ∀ ⦃Γ : Type u⦄ [Preorder Γ] [Nonempty Γ] [IsDirectedOrder Γ] (x : Γ → X),
       VectorLattice.OrderTendsto x 0 → VectorLattice.OrderTendsto (p ∘ x) 0 := Iff.rfl
+
 /-- An order-to-$p$ continuous lattice norm is `VectorLattice.IsOrderContinuous`. -/
 theorem IsOPContinuous.isOrderContinuous {X : Type u} {E : Type v} [AddCommGroup X] [Lattice X]
     [IsOrderedAddMonoid X] [Module ℝ X] [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
@@ -526,6 +597,7 @@ theorem IsOPContinuous.isOrderContinuous {X : Type u} {E : Type v} [AddCommGroup
   obtain ⟨α₀, hα₀⟩ := hbound s hs
   refine ⟨α₀, fun α hα ↦ (p.abs_sub_map_le (x α) a).trans ?_⟩
   simpa only [Function.comp_apply, sub_zero, abs_of_nonneg (p.apply_nonneg _)] using hα₀ α hα
+
 /-- Equivalence between `IsOPContinuous p` and `VectorLattice.IsOrderContinuous p`. -/
 theorem isOPContinuous_iff_isOrderContinuous {X : Type u} {E : Type v} [AddCommGroup X] [Lattice X]
     [IsOrderedAddMonoid X] [Module ℝ X] [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
@@ -533,6 +605,7 @@ theorem isOPContinuous_iff_isOrderContinuous {X : Type u} {E : Type v} [AddCommG
     p.IsOPContinuous ↔ VectorLattice.IsOrderContinuous (p : X → E) :=
   ⟨IsOPContinuous.isOrderContinuous, fun hc _ _ _ _ x hx ↦ by
     simpa only [p.map_zero] using hc x 0 hx⟩
+
 /-- **Universe-polymorphic lift** of `IsOPContinuous`: `x_α →^o 0` implies `p (x_α) →^o 0` for
 nets in any universe `w`. -/
 theorem IsOPContinuous.orderTendsto_zero {X : Type u} {E : Type v} {Γ : Type w}
@@ -547,10 +620,12 @@ theorem IsOPContinuous.orderTendsto_zero {X : Type u} {E : Type v} {Γ : Type w}
 @[expose] def UPTendsto {Γ X E : Type*} [Preorder Γ] [AddCommGroup X] [Lattice X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : LatticeNorm X E) (x : Γ → X) (a : X) : Prop :=
   ∀ u : X, 0 ≤ u → VectorLattice.OrderTendsto (fun α ↦ p (|x α - a| ⊓ u)) 0
+
 lemma upTendsto_def {Γ X E : Type*} [Preorder Γ] [AddCommGroup X] [Lattice X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] (p : LatticeNorm X E) (x : Γ → X) (a : X) :
     p.UPTendsto x a =
       (∀ u : X, 0 ≤ u → VectorLattice.OrderTendsto (fun α ↦ p (|x α - a| ⊓ u)) 0) := rfl
+
 @[grind =] lemma upTendsto_iff {Γ X E : Type*} [Preorder Γ] [AddCommGroup X] [Lattice X]
     [Module ℝ X] [AddCommGroup E] [Lattice E] [Module ℝ E]
     {p : LatticeNorm X E} {x : Γ → X} {a : X} :
@@ -586,6 +661,7 @@ private lemma upTendsto_of_abs_le {p : LatticeNorm X E} {x y : Γ → X} {a b : 
     (hx : p.UPTendsto x a) (hle : ∀ α, |y α - b| ≤ |x α - a|) : p.UPTendsto y b := fun u hu ↦
   VectorLatticeNorm.orderTendsto_zero_of_nonneg_le (hx u hu) (fun _ ↦ p.apply_nonneg _) fun α ↦
     p.mono_of_nonneg (le_inf (abs_nonneg _) hu) (inf_le_inf_right u (hle α))
+
 private lemma upTendsto_of_abs_le_add [IsDirectedOrder Γ] {p : LatticeNorm X E}
     {x y z : Γ → X} {a b c : X} (hx : p.UPTendsto x a) (hy : p.UPTendsto y b)
     (hle : ∀ α, |z α - c| ≤ |x α - a| + |y α - b|) : p.UPTendsto z c := fun u hu ↦ by
@@ -597,20 +673,25 @@ private lemma upTendsto_of_abs_le_add [IsDirectedOrder Γ] {p : LatticeNorm X E}
       rw [inf_comm (|x α - a| + |y α - b|) u, inf_comm |x α - a| u, inf_comm |y α - b| u]
       exact inf_add_le_add_inf hu (abs_nonneg _) (abs_nonneg _)
   exact (p.mono_of_nonneg (le_inf (abs_nonneg _) hu) htri).trans (p.map_add_le _ _)
+
 /-- Negation preserves $up$-convergence. -/
 theorem UPTendsto.neg {p : LatticeNorm X E} {x : Γ → X} {a : X} (hx : p.UPTendsto x a) :
     p.UPTendsto (fun α ↦ -x α) (-a) :=
   upTendsto_of_abs_le hx fun α ↦ by rw [show -x α - -a = -(x α - a) by abel, abs_neg]
+
 /-- Lattice modulus `|·|` preserves $up$-convergence. -/
 theorem UPTendsto.abs {p : LatticeNorm X E} {x : Γ → X} {a : X} (hx : p.UPTendsto x a) :
     p.UPTendsto (fun α ↦ |x α|) |a| := upTendsto_of_abs_le hx fun α ↦ abs_abs_sub_abs_le (x α) a
+
 /-- Positive part `x⁺` preserves $up$-convergence. -/
 theorem UPTendsto.posPart {p : LatticeNorm X E} {x : Γ → X} {a : X} (hx : p.UPTendsto x a) :
     p.UPTendsto (fun α ↦ (x α)⁺) a⁺ :=
   upTendsto_of_abs_le hx fun α ↦ by simpa only [posPart_def] using abs_sup_sub_sup_le_abs (x α) a 0
+
 /-- Negative part `x⁻` preserves $up$-convergence. -/
 theorem UPTendsto.negPart {p : LatticeNorm X E} {x : Γ → X} {a : X} (hx : p.UPTendsto x a) :
     p.UPTendsto (fun α ↦ (x α)⁻) a⁻ := by simpa only [posPart_neg] using hx.neg.posPart
+
 /-- Real scalar multiplication preserves $up$-convergence. -/
 theorem UPTendsto.smul [PosSMulMono ℝ X] [PosSMulMono ℝ E] {p : LatticeNorm X E}
     {x : Γ → X} {a : X} (c : ℝ) (hx : p.UPTendsto x a) :
@@ -657,15 +738,18 @@ theorem UPTendsto.unique {p : LatticeNorm X E} {x : Γ → X} {a b : X}
         _ ≤ p (|x α - a| ⊓ u) + p (|x α - b| ⊓ u) := p.map_add_le _ _
   exact sub_eq_zero.mp (p.map_eq_zero_iff.mp
     ((VectorLattice.orderTendsto_const (p (a - b))).unique hconst))
+
 /-- Addition of nets preserves $up$-convergence on directed preorders. -/
 theorem UPTendsto.add {p : LatticeNorm X E} {x y : Γ → X} {a b : X}
     (hx : p.UPTendsto x a) (hy : p.UPTendsto y b) : p.UPTendsto (fun α ↦ x α + y α) (a + b) :=
   upTendsto_of_abs_le_add hx hy fun α ↦
     (show |x α + y α - (a + b)| = |(x α - a) + (y α - b)| by abel_nf).trans_le (abs_add_le _ _)
+
 /-- Subtraction of nets preserves $up$-convergence on directed preorders. -/
 theorem UPTendsto.sub {p : LatticeNorm X E} {x y : Γ → X} {a b : X}
     (hx : p.UPTendsto x a) (hy : p.UPTendsto y b) : p.UPTendsto (fun α ↦ x α - y α) (a - b) := by
   simpa only [sub_eq_add_neg] using hx.add hy.neg
+
 /-- Binary supremum preserves $up$-convergence on directed preorders. -/
 theorem UPTendsto.sup {p : LatticeNorm X E} {x y : Γ → X} {a b : X}
     (hx : p.UPTendsto x a) (hy : p.UPTendsto y b) : p.UPTendsto (fun α ↦ x α ⊔ y α) (a ⊔ b) :=
@@ -674,6 +758,7 @@ theorem UPTendsto.sup {p : LatticeNorm X E} {x y : Γ → X} {a b : X}
       abel_nf).trans_le (abs_add_le _ _)).trans
       (add_le_add (abs_sup_sub_sup_le_abs (x α) a (y α))
         (by simpa only [sup_comm] using abs_sup_sub_sup_le_abs (y α) b a))
+
 /-- Binary infimum preserves $up$-convergence on directed preorders. -/
 theorem UPTendsto.inf {p : LatticeNorm X E} {x y : Γ → X} {a b : X}
     (hx : p.UPTendsto x a) (hy : p.UPTendsto y b) : p.UPTendsto (fun α ↦ x α ⊓ y α) (a ⊓ b) :=
@@ -682,6 +767,7 @@ theorem UPTendsto.inf {p : LatticeNorm X E} {x y : Γ → X} {a b : X}
       abel_nf).trans_le (abs_add_le _ _)).trans
       (add_le_add (abs_inf_sub_inf_le_abs (x α) a (y α))
         (by simpa only [inf_comm] using abs_inf_sub_inf_le_abs (y α) b a))
+
 /-- Eventually order-bounded $up$-convergent nets on directed preorders are $p$-convergent. -/
 theorem UPTendsto.pTendsto_of_eventually_bdd {p : LatticeNorm X E} {x : Γ → X} {a : X}
     (hx : p.UPTendsto x a) (hbdd : ∃ α₀ : Γ, ∃ v : X, 0 ≤ v ∧ ∀ α ≥ α₀, |x α| ≤ v) :
@@ -707,9 +793,11 @@ namespace VectorLatticeNorm
 @[expose] noncomputable def mixedNorm {X E : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] [Norm E] (p : VectorLatticeNorm X E) (x : X) : ℝ :=
       ‖p x‖
+
 lemma mixedNorm_def {X E : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] [Norm E] (p : VectorLatticeNorm X E) (x : X) :
     p.mixedNorm x = ‖p x‖ := rfl
+
 @[simp, grind =] lemma mixedNorm_apply {X E : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup E] [Lattice E] [Module ℝ E] [Norm E] (p : VectorLatticeNorm X E) (x : X) :
     p.mixedNorm x = ‖p x‖ := rfl
@@ -725,20 +813,29 @@ section AlgebraicStructure
 variable {X E : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup E] [Lattice E] [Module ℝ E]
   (p : VectorLatticeNorm X E)
 instance instAddCommGroup : AddCommGroup (MixedNormedSpace p) := inferInstanceAs (AddCommGroup X)
+
 instance instModule : Module ℝ (MixedNormedSpace p) := inferInstanceAs (Module ℝ X)
+
 instance instInhabited : Inhabited (MixedNormedSpace p) := ⟨0⟩
+
 /-- Canonical `ℝ`-linear equivalence from `X` to `MixedNormedSpace p`. -/
 @[expose] def toMixedNormedSpace : X ≃ₗ[ℝ] MixedNormedSpace p := LinearEquiv.refl ℝ X
+
 /-- Canonical `ℝ`-linear equivalence from `MixedNormedSpace p` to `X`. -/
 @[expose] def ofMixedNormedSpace : MixedNormedSpace p ≃ₗ[ℝ] X := LinearEquiv.refl ℝ X
+
 @[simp, grind =] theorem ofMixedNormedSpace_toMixedNormedSpace (x : X) :
     ofMixedNormedSpace p (toMixedNormedSpace p x) = x := rfl
+
 @[simp, grind =] theorem toMixedNormedSpace_ofMixedNormedSpace (x : MixedNormedSpace p) :
     toMixedNormedSpace p (ofMixedNormedSpace p x) = x := rfl
+
 @[simp, grind =] theorem toMixedNormedSpace_symm :
     (toMixedNormedSpace p).symm = ofMixedNormedSpace p := rfl
+
 @[simp, grind =] theorem ofMixedNormedSpace_symm :
     (ofMixedNormedSpace p).symm = toMixedNormedSpace p := rfl
+
 @[ext] theorem ext {x y : MixedNormedSpace p}
     (h : ofMixedNormedSpace p x = ofMixedNormedSpace p y) : x = y :=
   (ofMixedNormedSpace p).injective h
@@ -748,16 +845,22 @@ section LatticeStructure
 variable {X E : Type*} [AddCommGroup X] [Lattice X] [Module ℝ X]
   [AddCommGroup E] [Lattice E] [Module ℝ E] (p : VectorLatticeNorm X E)
 instance instLattice : Lattice (MixedNormedSpace p) := inferInstanceAs (Lattice X)
+
 @[simp, grind =] theorem le_iff {x y : MixedNormedSpace p} :
     x ≤ y ↔ ofMixedNormedSpace p x ≤ ofMixedNormedSpace p y := Iff.rfl
+
 @[simp, grind =] theorem ofMixedNormedSpace_abs (x : MixedNormedSpace p) :
     ofMixedNormedSpace p |x| = |ofMixedNormedSpace p x| := rfl
+
 @[simp, grind =] theorem toMixedNormedSpace_abs (x : X) :
     toMixedNormedSpace p |x| = |toMixedNormedSpace p x| := rfl
+
 instance instIsOrderedAddMonoid [IsOrderedAddMonoid X] : IsOrderedAddMonoid (MixedNormedSpace p) :=
   inferInstanceAs (IsOrderedAddMonoid X)
+
 instance instPosSMulMono [PosSMulMono ℝ X] : PosSMulMono ℝ (MixedNormedSpace p) :=
   inferInstanceAs (PosSMulMono ℝ X)
+
 instance instIsArchimedeanLatticeGroup [IsArchimedeanLatticeGroup X] :
     IsArchimedeanLatticeGroup (MixedNormedSpace p) := inferInstanceAs (IsArchimedeanLatticeGroup X)
 end LatticeStructure
@@ -777,13 +880,17 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (MixedNormedS
       eq_zero_of_map_eq_zero' := fun x hx ↦ by
         rw [norm_eq_zero, p.map_eq_zero_iff] at hx
         exact (ofMixedNormedSpace p).injective (hx.trans (map_zero (ofMixedNormedSpace p)).symm) }
+
 noncomputable instance instNormedSpace : NormedSpace ℝ (MixedNormedSpace p) where
   norm_smul_le c x := by
     change ‖p (ofMixedNormedSpace p (c • x))‖ ≤ ‖c‖ * ‖p (ofMixedNormedSpace p x)‖
     rw [map_smul, p.map_smul, norm_smul, Real.norm_eq_abs, abs_abs, ← Real.norm_eq_abs]
+
 @[grind =] theorem norm_def (x : MixedNormedSpace p) :
     ‖x‖ = ‖p (ofMixedNormedSpace p x)‖ := rfl
+
 @[simp, grind =] theorem norm_toMixedNormedSpace (x : X) : ‖toMixedNormedSpace p x‖ = ‖p x‖ := rfl
+
 /-- On an LNVL `(X, q, E)` into a normed vector lattice `E`, the mixed norm on
 `MixedNormedSpace q.toVectorLatticeNorm` is solid (`HasSolidNorm`). -/
 instance instHasSolidNorm [Lattice X] (q : LatticeNorm X E) :
@@ -812,8 +919,10 @@ lattice `E`. -/
   map_smul' := VectorLattice.abs_smul
   map_add_le' := abs_add_le
   mono_abs' _ _ h := h
+
 @[simp, grind =] theorem abs_apply (E : Type*) [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
     [Module ℝ E] [PosSMulMono ℝ E] (x : E) : LatticeNorm.abs E x = |x| := rfl
+
 /-- The modulus lattice norm `x ↦ |x|` is decomposable via signed Riesz decomposition. -/
 theorem isDecomposable_abs (E : Type*) [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
     [Module ℝ E] [PosSMulMono ℝ E] : (LatticeNorm.abs E).toVectorLatticeNorm.IsDecomposable := by
@@ -825,11 +934,13 @@ theorem isDecomposable_abs (E : Type*) [AddCommGroup E] [Lattice E] [IsOrderedAd
   refine ⟨x₁, x₂, hsum, ?_, ?_⟩
   · exact le_antisymm hx₁ (le_of_add_le_add_right ((add_le_add le_rfl hx₂).trans_eq hadd.symm))
   · exact le_antisymm hx₂ (le_of_add_le_add_left ((add_le_add hx₁ le_rfl).trans_eq hadd.symm))
+
 /-- The modulus lattice norm `x ↦ |x|` is order-to-$p$ continuous. -/
 theorem isOPContinuous_abs (E : Type*) [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
     [Module ℝ E] [PosSMulMono ℝ E] : (LatticeNorm.abs E).IsOPContinuous := by
   intro Γ _ _ _ x hx; change VectorLattice.OrderTendsto (fun α ↦ |x α|) 0
   simpa only [abs_zero] using hx.abs
+
 /-- Unbounded `LatticeNorm.abs E`-convergence coincides with `VectorLattice.UnboundedOrderTendsto`.
 -/
 theorem upTendsto_abs_iff {Γ E : Type*} [Preorder Γ] [AddCommGroup E] [Lattice E]
@@ -837,6 +948,7 @@ theorem upTendsto_abs_iff {Γ E : Type*} [Preorder Γ] [AddCommGroup E] [Lattice
     (LatticeNorm.abs E).UPTendsto x a ↔ VectorLattice.UnboundedOrderTendsto x a := by
   refine forall₂_congr fun u hu ↦ ?_
   simp only [abs_apply, abs_of_nonneg (le_inf (abs_nonneg _) hu)]
+
 /-- Every solid real norm `‖·‖` on a normed vector lattice `X` gives an `ℝ`-valued lattice norm
 `LatticeNorm.ofNorm X`. -/
 @[expose] noncomputable def ofNorm (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [Lattice X]
@@ -847,6 +959,7 @@ theorem upTendsto_abs_iff {Γ E : Type*} [Preorder Γ] [AddCommGroup E] [Lattice
   map_smul' c x := by rw [norm_smul, Real.norm_eq_abs, smul_eq_mul]
   map_add_le' := norm_add_le
   mono_abs' _ _ h := HasSolidNorm.solid h
+
 @[simp, grind =] theorem ofNorm_apply (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
     [Lattice X] [HasSolidNorm X] (x : X) : LatticeNorm.ofNorm X x = ‖x‖ := rfl
 end ModulusAndScalar
@@ -860,8 +973,10 @@ private instance instPosSMulMonoBCF {α 𝕜 β : Type*} [TopologicalSpace α] [
 /-- The closed dual unit ball `B_{X^*} = {f ∈ X^* : ‖f‖ ≤ 1}` in `StrongDual ℝ X`. -/
 @[expose] noncomputable def DualUnitBall (X : Type*) [SeminormedAddCommGroup X] [NormedSpace ℝ X] :
     Set (StrongDual ℝ X) := Metric.closedBall 0 1
+
 lemma dualUnitBall_def (X : Type*) [SeminormedAddCommGroup X] [NormedSpace ℝ X] :
     DualUnitBall X = Metric.closedBall 0 1 := rfl
+
 @[simp, grind =] theorem mem_dualUnitBall_iff {X : Type*} [SeminormedAddCommGroup X]
     [NormedSpace ℝ X] {f : StrongDual ℝ X} : f ∈ DualUnitBall X ↔ ‖f‖ ≤ 1 := by
   rw [dualUnitBall_def, Metric.mem_closedBall, dist_zero_right]
@@ -872,9 +987,11 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Lattice X]
   [IsOrderedAddMonoid X] [PosSMulMono ℝ X] [HasSolidNorm X]
 private def dualAbsSet (f : StrongDual ℝ X) (u : X) : Set ℝ :=
   {r : ℝ | ∃ z : X, |z| ≤ u ∧ r = |f z|}
+
 omit [PosSMulMono ℝ X] [HasSolidNorm X] in
 private lemma dualAbsSet_nonempty (f : StrongDual ℝ X) {u : X} (hu : 0 ≤ u) :
     (dualAbsSet f u).Nonempty := ⟨0, 0, by simpa only [abs_zero] using hu, by simp⟩
+
 omit [PosSMulMono ℝ X] in
 private lemma dualAbsSet_bddAbove (f : StrongDual ℝ X) {u : X} (hu : 0 ≤ u) :
     BddAbove (dualAbsSet f u) := by
@@ -1067,6 +1184,7 @@ private lemma map_abs_of_map_sup {X Z : Type*} [AddCommGroup X] [Lattice X] [Mod
     [AddCommGroup Z] [Lattice Z] [Module ℝ Z] {ι : X →ₗ[ℝ] Z}
     (hι_sup : ∀ x y : X, ι (x ⊔ y) = ι x ⊔ ι y) (x : X) : ι |x| = |ι x| :=
   show ι (x ⊔ -x) = ι x ⊔ -ι x by rw [hι_sup, ι.map_neg]
+
 private lemma map_le_map_iff_of_inj_sup {X Z : Type*} [AddCommGroup X] [Lattice X] [Module ℝ X]
     [AddCommGroup Z] [Lattice Z] [Module ℝ Z] {ι : X →ₗ[ℝ] Z}
     (hι_inj : Function.Injective ι) (hι_sup : ∀ x y : X, ι (x ⊔ y) = ι x ⊔ ι y)
@@ -1191,6 +1309,7 @@ section Witnesses
   map_smul' c x := by ext <;> simp [abs_mul]
   map_add_le' x y := ⟨abs_add_le x y, abs_add_le x y⟩
   mono_abs' _ _ h := ⟨h, h⟩
+
 @[simp, grind =] lemma diagLatticeNormReal_apply (x : ℝ) :
     diagLatticeNormReal x = (|x|, |x|) := rfl
 

@@ -61,6 +61,7 @@ section Constants
 
 /-- Self-similar ZKB exponent parameter `ρ(m) = m / (2 (m + 2))`. -/
 def zkbRho (m : ℝ) : ℝ := m / (2 * (m + 2))
+
 theorem zkbRho_def (m : ℝ) : zkbRho m = m / (2 * (m + 2)) := rfl
 
 /-- Positivity of `zkbRho m` for `m > 0`. -/
@@ -70,6 +71,7 @@ theorem zkbRho_pos {m : ℝ} (hm : 0 < m) : 0 < zkbRho m := by
 /-- Normalizing constant `D(m) = ρ(m)^(-1/2) Β(1/2, (m + 1) / m)` for the 1D ZKB profile. -/
 def zkbConstD (m : ℝ) : ℝ :=
   (zkbRho m) ^ (-(1 / 2 : ℝ)) * beta (1 / 2) ((m + 1) / m)
+
 theorem zkbConstD_def (m : ℝ) :
     zkbConstD m = (zkbRho m) ^ (-(1 / 2 : ℝ)) * beta (1 / 2) ((m + 1) / m) := rfl
 
@@ -147,6 +149,7 @@ def zkbRadius (m θ t : ℝ) : ℝ :=
   (θ ^ (m / (m + 2)) * (m + 1) ^ (1 / (m + 2)) /
     (2 ^ (1 / (m + 2)) * (zkbRho m) ^ (1 / 2 : ℝ) * (zkbConstD m) ^ (m / (m + 2)))) *
     t ^ (1 / (m + 2))
+
 theorem zkbRadius_def (m θ t : ℝ) :
     zkbRadius m θ t =
       (θ ^ (m / (m + 2)) * (m + 1) ^ (1 / (m + 2)) /

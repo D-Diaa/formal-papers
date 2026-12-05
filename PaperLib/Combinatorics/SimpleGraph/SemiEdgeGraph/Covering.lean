@@ -141,6 +141,7 @@ variable {V₁ : Type u₁} {D₁ : Type v₁} {V₂ : Type u₂} {D₂ : Type v
 
 @[simp] theorem id_vertMap (G : SemiEdgeGraph V₁ D₁) :
     (CoveringMap.id G).vertMap = _root_.id := rfl
+
 @[simp] theorem id_dartMap (G : SemiEdgeGraph V₁ D₁) :
     (CoveringMap.id G).dartMap = _root_.id := rfl
 
@@ -155,15 +156,20 @@ variable {V₁ : Type u₁} {D₁ : Type v₁} {V₂ : Type u₂} {D₂ : Type v
 
 @[simp] theorem comp_vertMap (ρ : CoveringMap H K) (π : CoveringMap G H) :
     (ρ.comp π).vertMap = ρ.vertMap ∘ π.vertMap := rfl
+
 @[simp] theorem comp_dartMap (ρ : CoveringMap H K) (π : CoveringMap G H) :
     (ρ.comp π).dartMap = ρ.dartMap ∘ π.dartMap := rfl
+
 @[simp] theorem id_comp (π : CoveringMap G H) : (CoveringMap.id H).comp π = π := by ext <;> rfl
+
 @[simp] theorem comp_id (π : CoveringMap G H) : π.comp (CoveringMap.id G) = π := by ext <;> rfl
 
 theorem mapsTo_dartSet (π : CoveringMap G H) (v : V₁) :
     Set.MapsTo π.dartMap (G.dartSet v) (H.dartSet (π.vertMap v)) := (π.bijOn_dartSet v).mapsTo
+
 theorem injOn_dartSet (π : CoveringMap G H) (v : V₁) : Set.InjOn π.dartMap (G.dartSet v) :=
   (π.bijOn_dartSet v).injOn
+
 theorem surjOn_dartSet (π : CoveringMap G H) (v : V₁) :
     Set.SurjOn π.dartMap (G.dartSet v) (H.dartSet (π.vertMap v)) := (π.bijOn_dartSet v).surjOn
 
@@ -713,14 +719,17 @@ def abModelGraph {W : Type*} {a b : ℕ} (f : Fin a → Equiv.Perm W)
     (hf : ∀ i, Function.Involutive (f i)) (g : Fin b → Equiv.Perm W)
     (p : W × (Fin a ⊕ (Fin b × Bool))) : (abModelGraph f hf g).inc p = p.1 := by
   rw [abModelGraph]
+
 @[simp] theorem abModelGraph_mate_inl {W : Type*} {a b : ℕ} (f : Fin a → Equiv.Perm W)
     (hf : ∀ i, Function.Involutive (f i)) (g : Fin b → Equiv.Perm W) (w : W) (i : Fin a) :
     (abModelGraph f hf g).mate (w, .inl i) = (f i w, .inl i) := by
   rw [abModelGraph]; rfl
+
 @[simp] theorem abModelGraph_mate_inr_false {W : Type*} {a b : ℕ} (f : Fin a → Equiv.Perm W)
     (hf : ∀ i, Function.Involutive (f i)) (g : Fin b → Equiv.Perm W) (w : W) (j : Fin b) :
     (abModelGraph f hf g).mate (w, .inr (j, false)) = (g j w, .inr (j, true)) := by
   rw [abModelGraph]; rfl
+
 @[simp] theorem abModelGraph_mate_inr_true {W : Type*} {a b : ℕ} (f : Fin a → Equiv.Perm W)
     (hf : ∀ i, Function.Involutive (f i)) (g : Fin b → Equiv.Perm W) (w : W) (j : Fin b) :
     (abModelGraph f hf g).mate (w, .inr (j, true)) = ((g j).symm w, .inr (j, false)) := by
@@ -1005,6 +1014,7 @@ section AngluinGardiner
     {V₁ : Type u₁} {D₁ : Type v₁} {V₂ : Type u₂} {D₂ : Type v₂}
     [Nonempty V₂] (G : SemiEdgeGraph V₁ D₁) {H : SemiEdgeGraph V₂ D₂}
     (hH : H.IsRegularOfDegree 1) : (fstCoveringMapTensorProd G hH).vertMap = Prod.fst := rfl
+
 @[simp] theorem fstCoveringMapTensorProd_dartMap
     {V₁ : Type u₁} {D₁ : Type v₁} {V₂ : Type u₂} {D₂ : Type v₂}
     [Nonempty V₂] (G : SemiEdgeGraph V₁ D₁) {H : SemiEdgeGraph V₂ D₂}

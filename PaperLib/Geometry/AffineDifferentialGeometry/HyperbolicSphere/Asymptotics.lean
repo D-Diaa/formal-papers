@@ -44,11 +44,13 @@ variable {X V : Type*} [TopologicalSpace X] [NormedAddCommGroup V] [NormedSpace 
 def rayAccumulationSet (g : X → V) : Set V :=
   {v : V | v ≠ 0 ∧ ∀ ⦃U : Set V⦄, U ∈ 𝓝 v → ∀ ⦃K : Set X⦄, IsCompact K →
     ∃ x : X, x ∉ K ∧ ∃ c : ℝ, 0 < c ∧ c • g x ∈ U}
+
 /-- Definitional unfolding of `rayAccumulationSet g`. -/
 lemma rayAccumulationSet_def (g : X → V) :
     rayAccumulationSet g =
       {v : V | v ≠ 0 ∧ ∀ ⦃U : Set V⦄, U ∈ 𝓝 v → ∀ ⦃K : Set X⦄, IsCompact K →
         ∃ x : X, x ∉ K ∧ ∃ c : ℝ, 0 < c ∧ c • g x ∈ U} := rfl
+
 /-- Membership characterization for `rayAccumulationSet g`. -/
 @[simp, grind =] lemma mem_rayAccumulationSet_iff {g : X → V} {v : V} :
     v ∈ rayAccumulationSet g ↔ v ≠ 0 ∧ ∀ ⦃U : Set V⦄, U ∈ 𝓝 v → ∀ ⦃K : Set X⦄, IsCompact K →
@@ -59,18 +61,21 @@ def projectiveAccumulationSet (g : X → V) : Set (ℙ ℝ V) :=
   {p : ℙ ℝ V | ∃ (v : V) (hv : v ≠ 0), Projectivization.mk ℝ v hv = p ∧
     ∀ ⦃U : Set V⦄, U ∈ 𝓝 v → ∀ ⦃K : Set X⦄, IsCompact K →
       ∃ x : X, x ∉ K ∧ ∃ c : ℝ, 0 < c ∧ c • g x ∈ U}
+
 /-- Definitional unfolding of `projectiveAccumulationSet g`. -/
 lemma projectiveAccumulationSet_def (g : X → V) :
     projectiveAccumulationSet g =
       {p : ℙ ℝ V | ∃ (v : V) (hv : v ≠ 0), Projectivization.mk ℝ v hv = p ∧
         ∀ ⦃U : Set V⦄, U ∈ 𝓝 v → ∀ ⦃K : Set X⦄, IsCompact K →
           ∃ x : X, x ∉ K ∧ ∃ c : ℝ, 0 < c ∧ c • g x ∈ U} := rfl
+
 /-- Membership characterization for `projectiveAccumulationSet g`. -/
 @[simp, grind =] lemma mem_projectiveAccumulationSet_iff {g : X → V} {p : ℙ ℝ V} :
     p ∈ projectiveAccumulationSet g ↔
       ∃ (v : V) (hv : v ≠ 0), Projectivization.mk ℝ v hv = p ∧
         ∀ ⦃U : Set V⦄, U ∈ 𝓝 v → ∀ ⦃K : Set X⦄, IsCompact K →
           ∃ x : X, x ∉ K ∧ ∃ c : ℝ, 0 < c ∧ c • g x ∈ U := Iff.rfl
+
 /-- Projectivizing `rayAccumulationSet g` yields `projectiveAccumulationSet g`. -/
 @[simp, grind =] lemma projectivizeCone_rayAccumulationSet (g : X → V) :
     projectivizeCone (rayAccumulationSet g) = projectiveAccumulationSet g :=
@@ -109,12 +114,14 @@ structure IsAsymptoticToCone (C : Set V) (f : X → V) : Prop where
 /-- Every value `f x` of a map asymptotic to `C` lies in `C`. -/
 lemma IsAsymptoticToCone.mem_cone {C : Set V} {f : X → V} (hf : IsAsymptoticToCone C f) (x : X) :
     f x ∈ C := hf.range_subset (mem_range_self x)
+
 omit [NormedSpace ℝ V] in
 private lemma tendsto_norm_cocompact_atTop_of_isProperMap [ProperSpace V] {f : X → V}
     (hprop : IsProperMap f) : Tendsto (fun x : X ↦ ‖f x‖) (cocompact X) atTop :=
   Filter.tendsto_atTop.mpr fun b ↦ Filter.mem_of_superset
     (hprop.isCompact_preimage (isCompact_closedBall (0 : V) b)).compl_mem_cocompact fun _ hx ↦ by
       simp only [mem_compl_iff, mem_preimage, mem_closedBall_zero_iff, not_le] at hx; exact hx.le
+
 /-- The norm `‖f x‖` tends to `+∞` along `cocompact X` when `f` is asymptotic to `C` and `V` is
 proper. -/
 lemma IsAsymptoticToCone.tendsto_norm_cocompact_atTop [ProperSpace V] {C : Set V} {f : X → V}
@@ -269,6 +276,7 @@ noncomputable def asymptoticProjectiveHomeomorph [FiniteDimensional ℝ V] {C : 
   exact (Equiv.ofBijective πf hbij).toHomeomorphOfContinuousClosed
     (by rw [Equiv.coe_ofBijective]; exact hprop.continuous)
     (by rw [Equiv.coe_ofBijective]; exact hprop.isClosedMap)
+
 /-- Definitional evaluation formula for `asymptoticProjectiveHomeomorph`. -/
 lemma asymptoticProjectiveHomeomorph_def [FiniteDimensional ℝ V] {C : Set V}
     (hC : IsSharpConvexCone C) {f : X → V} (hf : IsAsymptoticToCone C f)
@@ -276,6 +284,7 @@ lemma asymptoticProjectiveHomeomorph_def [FiniteDimensional ℝ V] {C : Set V}
     asymptoticProjectiveHomeomorph hC hf hray x =
       ⟨Projectivization.mk ℝ (f x) (hC.ne_zero (hf.mem_cone x)),
         mk_mem_projectivizeCone_of_mem (hC.ne_zero (hf.mem_cone x)) (hf.mem_cone x)⟩ := rfl
+
 /-- Projective-space coercion formula for `asymptoticProjectiveHomeomorph hC hf hray x`. -/
 @[simp, grind =] lemma coe_asymptoticProjectiveHomeomorph_apply [FiniteDimensional ℝ V]
     {C : Set V} (hC : IsSharpConvexCone C) {f : X → V} (hf : IsAsymptoticToCone C f)
@@ -313,6 +322,7 @@ theorem exists_compact_fundamentalSet_of_isDivisibleConvexCone [FiniteDimensiona
 def HasUniqueAsymptoticSharpCone (f : X → V) : Prop :=
   ∃! C : Set V, IsSharpConvexCone C ∧ IsAsymptoticToCone C f ∧
     ∀ v ∈ C, ∃! x : X, ∃ t : ℝ, 0 < t ∧ f x = t • v
+
 /-- Unfolded characterization of `HasUniqueAsymptoticSharpCone f`. -/
 @[simp, grind =] lemma hasUniqueAsymptoticSharpCone_iff (f : X → V) :
     HasUniqueAsymptoticSharpCone f ↔

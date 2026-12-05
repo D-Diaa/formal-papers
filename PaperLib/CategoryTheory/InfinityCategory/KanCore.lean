@@ -244,11 +244,14 @@ lemma map_def {X Y : SSet.{u}} (f : X ⟶ Y) : map f = Subcomplex.lift (X.core.�
 @[reassoc (attr := simp)]
 lemma map_ι {X Y : SSet.{u}} (f : X ⟶ Y) : map f ≫ Y.core.ι = X.core.ι ≫ f := by
   rw [map_def, Subcomplex.lift_ι]
+
 @[simp, grind =] lemma map_app_coe {X Y : SSet.{u}} (f : X ⟶ Y) {n : SimplexCategoryᵒᵖ}
     (s : (X.core : SSet.{u}).obj n) :
     dsimp% ((map f).app n s).1 = f.app n s.1 := by rw [map_def, Subcomplex.lift_app_coe]; rfl
+
 @[simp] lemma map_id (X : SSet.{u}) : map (𝟙 X) = 𝟙 (X.core : SSet.{u}) := by
   rw [← cancel_mono X.core.ι, map_ι, Category.id_comp, Category.comp_id]
+
 @[simp, reassoc]
 lemma map_comp {X Y Z : SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) : map (f ≫ g) = map f ≫ map g := by
   rw [← cancel_mono Z.core.ι, map_ι, Category.assoc, map_ι, map_ι_assoc]
@@ -261,12 +264,16 @@ end core
   map f := ObjectProperty.homMk (core.map f.hom)
   map_id X := ObjectProperty.hom_ext _ (core.map_id X.obj)
   map_comp f g := ObjectProperty.hom_ext _ (core.map_comp f.hom g.hom)
+
 @[simp] lemma QCat.coreFunctor_obj (X : QCat.{u}) :
     (QCat.coreFunctor.obj X).obj = (X.obj.core : SSet.{u}) := rfl
+
 @[simp] lemma QCat.coreFunctor_map_hom {X Y : QCat.{u}} (f : X ⟶ Y) :
     (QCat.coreFunctor.map f).hom = core.map f.hom := rfl
+
 private def liftToCoreOfKan {K X : SSet.{u}} [KanComplex K] (f : K ⟶ X) : K ⟶ (X.core : SSet.{u}) :=
   Subcomplex.lift f (by rw [← Subcomplex.image_top, ← core_eq_top]; exact image_core_le f)
+
 private lemma liftToCoreOfKan_ι {K X : SSet.{u}} [KanComplex K] (f : K ⟶ X) :
     liftToCoreOfKan f ≫ X.core.ι = f := by rw [liftToCoreOfKan, Subcomplex.lift_ι]
 
@@ -280,9 +287,11 @@ def toQCatCoreHomEquiv (K : KanSSet.{u}) (X : QCat.{u}) :
   left_inv f := ObjectProperty.hom_ext _ (@liftToCoreOfKan_ι K.obj X.obj K.property f.hom)
   right_inv g := ObjectProperty.hom_ext _ ((cancel_mono X.obj.core.ι).1
     (@liftToCoreOfKan_ι K.obj X.obj K.property (g.hom ≫ X.obj.core.ι)))
+
 @[simp] lemma toQCatCoreHomEquiv_apply_ι (K : KanSSet.{u}) (X : QCat.{u}) (f : toQCat.obj K ⟶ X) :
     (toQCatCoreHomEquiv K X f).hom ≫ X.obj.core.ι = f.hom :=
   @liftToCoreOfKan_ι K.obj X.obj K.property f.hom
+
 @[simp] lemma toQCatCoreHomEquiv_symm_apply_hom (K : KanSSet.{u}) (X : QCat.{u})
     (g : K ⟶ QCat.coreFunctor.obj X) :
     ((toQCatCoreHomEquiv K X).symm g).hom = g.hom ≫ X.obj.core.ι := by rfl
@@ -298,10 +307,12 @@ def toQCatCoreAdjunction : toQCat.{u} ⊣ QCat.coreFunctor.{u} :=
           rw [Category.assoc, core.map_ι,
             @liftToCoreOfKan_ι K.obj Y'.obj K.property (f.hom ≫ g.hom),
             ← Category.assoc, @liftToCoreOfKan_ι K.obj Y.obj K.property f.hom])) }
+
 @[simp] lemma toQCatCoreAdjunction_unit_app_ι (K : KanSSet.{u}) :
     (toQCatCoreAdjunction.unit.app K).hom ≫ K.obj.core.ι = 𝟙 K.obj := by
   dsimp [toQCatCoreAdjunction, Adjunction.mkOfHomEquiv]
   exact toQCatCoreHomEquiv_apply_ι K (toQCat.obj K) (𝟙 (toQCat.obj K))
+
 @[simp] lemma toQCatCoreAdjunction_counit_app_hom (X : QCat.{u}) :
     (toQCatCoreAdjunction.counit.app X).hom = X.obj.core.ι := by
   simp [toQCatCoreAdjunction, Adjunction.mkOfHomEquiv]
@@ -333,11 +344,13 @@ private def liftFaceZero {X : SSet.{u}} {x y : X _⦋0⦌} {m : ℕ}
   if h : k = Fin.last (m + 3) then X.map (SimplexCategory.const ⦋m + 2⦌ ⦋0⦌ 0).op x
   else (σ₀.app _ (horn.face 0 (k.castPred h)
     (fun h0 ↦ hk (by rw [← Fin.castSucc_zero, ← h0, Fin.castSucc_castPred])))).1
+
 private lemma liftFaceZero_last {X : SSet.{u}} {x y : X _⦋0⦌} {m : ℕ}
     (σ₀ : (Λ[m + 2, 0] : SSet.{u}) ⟶ (X.rightMappingSpace x y : SSet.{u}))
     (hk : Fin.last (m + 3) ≠ 0) :
     liftFaceZero σ₀ (Fin.last (m + 3)) hk = X.map (SimplexCategory.const ⦋m + 2⦌ ⦋0⦌ 0).op x := by
   simp [liftFaceZero]
+
 private lemma liftFaceZero_castSucc {X : SSet.{u}} {x y : X _⦋0⦌} {m : ℕ}
     (σ₀ : (Λ[m + 2, 0] : SSet.{u}) ⟶ (X.rightMappingSpace x y : SSet.{u}))
     (j : Fin (m + 3)) (hj : j ≠ 0) (hk : j.castSucc ≠ 0) :
@@ -431,6 +444,7 @@ instance kanComplex {X : SSet.{u}} [Quasicategory X] (x y : X _⦋0⦌) :
     exact ⟨σ, fun j hj ↦ by rw [← horn.ι_ι 0 j hj, Category.assoc, ← hσ, hf.ι_desc]⟩
   · obtain ⟨σ, hσ⟩ := hornFilling hi hf.desc
     exact ⟨σ, fun j hj ↦ by rw [← horn.ι_ι i j hj, Category.assoc, ← hσ, hf.ι_desc]⟩
+
 private lemma nonempty_edge_iff_homotopyR {X : SSet.{u}} {x y : X _⦋0⦌}
     (v w : (X.rightMappingSpace x y : SSet.{u}) _⦋0⦌) :
     Nonempty ((X.rightMappingSpace x y : SSet.{u}).Edge v w) ↔
@@ -460,6 +474,7 @@ private lemma nonempty_edge_iff_homotopyR {X : SSet.{u}} {x y : X _⦋0⦌}
     exact ⟨Edge.mk ⟨c.simplex, hmem⟩
       (Subtype.ext (((coe_δ 1 ⟨c.simplex, hmem⟩).trans c.d₁).trans (obj₀Equiv_apply_edge v)))
       (Subtype.ext (((coe_δ 0 ⟨c.simplex, hmem⟩).trans c.d₀).trans (obj₀Equiv_apply_edge w)))⟩
+
 private lemma homMk_eq_iff_homotopicR {X : SSet.{u}} [Quasicategory X] {x y : X _⦋0⦌}
     (e e' : X.Edge x y) :
     HomotopyCategory.homMk e = HomotopyCategory.homMk e' ↔ Nonempty (Edge.HomotopyR e e') := by
@@ -473,6 +488,7 @@ private lemma homMk_eq_iff_homotopicR {X : SSet.{u}} [Quasicategory X] {x y : X 
     Truncated.HomotopyCategory₂.toHomotopyCategory_map_homMk] at hff
   simp only [cancel_epi, cancel_mono] at hff
   exact hff.trans Truncated.HomotopyCategory₂.homMk_eq_iff_homotopicR
+
 private noncomputable def homToHomotopyCategory₂ {X : SSet.{u}} [Quasicategory X] {x y : X _⦋0⦌}
     (f : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
     Truncated.HomotopyCategory₂.mk (X := (truncation 2).obj X) x ⟶
@@ -510,10 +526,12 @@ noncomputable def π₀EquivHomotopyCategory {X : SSet.{u}} [Quasicategory X] (x
     dsimp; rw [homToHomotopyCategory₂_homMk]
     change HomotopyCategory.homMk (obj₀Equiv (obj₀Equiv.symm (Edge.ofTruncated e.toTruncated))) = _
     rw [Equiv.apply_symm_apply]; rfl
+
 @[simp, grind =] lemma π₀EquivHomotopyCategory_mk {X : SSet.{u}} [Quasicategory X] {x y : X _⦋0⦌}
     (v : (X.rightMappingSpace x y : SSet.{u}) _⦋0⦌) :
     π₀EquivHomotopyCategory x y (π₀.mk v) = HomotopyCategory.homMk (obj₀Equiv v) := by
   rw [π₀EquivHomotopyCategory]; rfl
+
 @[simp, grind =]
 lemma π₀EquivHomotopyCategory_symm_homMk {X : SSet.{u}} [Quasicategory X] {x y : X _⦋0⦌}
     (e : X.Edge x y) :
@@ -546,11 +564,13 @@ namespace leftMappingSpace
 /-- Equivalence between the vertices of `X.leftMappingSpace x y` and the edges `X.Edge x y`. -/
 def obj₀Equiv {X : SSet.{u}} {x y : X _⦋0⦌} : (X.leftMappingSpace x y) _⦋0⦌ ≃ X.Edge x y :=
   opObjEquiv.trans (rightMappingSpace.obj₀Equiv.trans Edge.opEquiv.symm)
+
 @[simp, grind =]
 lemma obj₀Equiv_apply_edge {X : SSet.{u}} {x y : X _⦋0⦌} (s : (X.leftMappingSpace x y) _⦋0⦌) :
     (obj₀Equiv s).edge = X.opObjEquiv (opObjEquiv s).1 := by
   rw [obj₀Equiv, Equiv.trans_apply, Equiv.trans_apply, Edge.opEquiv_symm_edge,
     rightMappingSpace.obj₀Equiv_apply_edge]; rfl
+
 @[simp, grind =] lemma obj₀Equiv_symm_apply {X : SSet.{u}} {x y : X _⦋0⦌} (e : X.Edge x y) :
     obj₀Equiv.symm e = opObjEquiv.symm (rightMappingSpace.obj₀Equiv.symm (Edge.opEquiv e)) := by
   rw [obj₀Equiv]; rfl
@@ -565,6 +585,7 @@ lemma obj₀Equiv_apply_edge {X : SSet.{u}} {x y : X _⦋0⦌} (s : (X.leftMappi
 lemma map_def {X Y : SSet.{u}} (x y : X _⦋0⦌) (f : X ⟶ Y) :
     map x y f = opFunctor.map (rightMappingSpace.map (X.opObjEquiv.symm y) (X.opObjEquiv.symm x)
       (opFunctor.map f)) := rfl
+
 private lemma map_app_opObjEquiv_coe {X Y : SSet.{u}} {x y : X _⦋0⦌} (f : X ⟶ Y) {n : ℕ}
     (s : (X.leftMappingSpace x y) _⦋n⦌) :
     Y.opObjEquiv ((opObjEquiv ((map x y f).app _ s)).1 : Y.op _⦋n + 1⦌) =
@@ -573,10 +594,12 @@ private lemma map_app_opObjEquiv_coe {X Y : SSet.{u}} {x y : X _⦋0⦌} (f : X 
       (rightMappingSpace.map (X.opObjEquiv.symm y) (X.opObjEquiv.symm x) (opFunctor.map f)).app _
         (opObjEquiv s) := opObjEquiv.symm.injective (opFunctor_map _ s)
   rw [h1, rightMappingSpace.map_app_coe, opFunctor_map, Equiv.apply_symm_apply]; rfl
+
 @[simp]
 lemma map_id {X : SSet.{u}} (x y : X _⦋0⦌) : map x y (𝟙 X) = 𝟙 (X.leftMappingSpace x y) := by
   ext ⟨⟨n⟩⟩ s
   exact opObjEquiv.injective (Subtype.ext (X.opObjEquiv.injective (map_app_opObjEquiv_coe (𝟙 X) s)))
+
 @[simp, reassoc] lemma map_comp {X Y Z : SSet.{u}} (x y : X _⦋0⦌) (f : X ⟶ Y) (g : Y ⟶ Z) :
     map x y (f ≫ g) = map x y f ≫ map (f.app _ x) (f.app _ y) g := by
   ext ⟨⟨n⟩⟩ s
@@ -585,6 +608,7 @@ lemma map_id {X : SSet.{u}} (x y : X _⦋0⦌) : map x y (𝟙 X) = 𝟙 (X.left
     (((NatTrans.comp_app_apply f g _ _).trans
       (congrArg (g.app _) (map_app_opObjEquiv_coe f s).symm)).trans
       (map_app_opObjEquiv_coe g ((map x y f).app _ s)).symm)
+
 @[simp, grind =] lemma obj₀Equiv_map_app {X Y : SSet.{u}} {x y : X _⦋0⦌} (f : X ⟶ Y)
     (s : (X.leftMappingSpace x y) _⦋0⦌) :
     obj₀Equiv ((map x y f).app _ s) = (obj₀Equiv s).map f := by
@@ -674,6 +698,7 @@ instance Subcomplex.rightFibration_fromPreimage {X Y : SSet.{u}} (q : X ⟶ Y) [
     (A : Y.Subcomplex) : RightFibration (A.fromPreimage q) := by
   rw [rightFibration_iff_hasLiftingProperty]; intro n i h0
   have := (rightFibration_iff_hasLiftingProperty q).1 ‹_› i h0; infer_instance
+
 private lemma fiber_eq_preimage_ofSimplex {E B : SSet.{u}} (p : E ⟶ B) (b : B _⦋0⦌) :
     fiber p b = (Subcomplex.ofSimplex b).preimage p := by
   ext n x

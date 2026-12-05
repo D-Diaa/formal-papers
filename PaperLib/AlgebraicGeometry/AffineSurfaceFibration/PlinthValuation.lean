@@ -193,6 +193,7 @@ theorem hasAffinePlaneFibers_mvPolynomial_fin_two (R : Type*) [CommRing R] :
     HasAffinePlaneFibers R (MvPolynomial (Fin 2) R) := by
   rw [hasAffinePlaneFibers_iff]; intro p hp
   exact ⟨MvPolynomial.algebraTensorAlgEquiv R p.ResidueField⟩
+
 /-- `Algebra.HasAffinePlaneFibers` transfers forward along any `R`-algebra isomorphism. -/
 theorem HasAffinePlaneFibers.of_algEquiv {R B₁ B₂ : Type*} [CommRing R] [CommRing B₁]
     [CommRing B₂] [Algebra R B₁] [Algebra R B₂]
@@ -216,6 +217,7 @@ theorem hasAffinePlaneFibers_of_nonempty_algEquiv {R B : Type*} [CommRing R] [Co
     [Algebra R B] (h : Nonempty (B ≃ₐ[R] MvPolynomial (Fin 2) R)) :
     HasAffinePlaneFibers R B := by
   rcases h with ⟨e⟩; exact (hasAffinePlaneFibers_mvPolynomial_fin_two R).of_algEquiv e.symm
+
 /-- Over every integral domain `R`, `MvPolynomial (Fin 1) R` does not have affine plane fibers
 over $\mathrm{Spec}(R)$, since its generic fiber over `(0)` has transcendence degree `1 ≠ 2`. -/
 theorem not_hasAffinePlaneFibers_mvPolynomial_fin_one (R : Type*) [CommRing R] [IsDomain R] :
@@ -226,6 +228,7 @@ theorem not_hasAffinePlaneFibers_mvPolynomial_fin_one (R : Type*) [CommRing R] [
     (MvPolynomial.algebraTensorAlgEquiv R K).symm.trans φ
   have htr := ψ.trdeg_eq
   rw [MvPolynomial.trdeg_of_isDomain, MvPolynomial.trdeg_of_isDomain] at htr; simp at htr
+
 /-- Over every integral domain `R`, the univariate polynomial algebra `Polynomial R` does not
 have affine plane fibers over $\mathrm{Spec}(R)$. -/
 theorem not_hasAffinePlaneFibers_polynomial (R : Type*) [CommRing R] [IsDomain R] :
@@ -236,6 +239,7 @@ theorem not_hasAffinePlaneFibers_polynomial (R : Type*) [CommRing R] [IsDomain R
       (MvPolynomial.algHom_ext fun i ↦ by fin_cases i; simp)
       (Polynomial.algHom_ext (by simp))
   exact e.hasAffinePlaneFibers_iff.not.mpr (not_hasAffinePlaneFibers_mvPolynomial_fin_one R)
+
 /-- Under `Algebra.SathayeAffinePlaneFibrationProperty`, a finitely generated flat commutative
 `k[T]`-algebra `B` over a characteristic-zero field `k` is isomorphic over `k[T]` to
 `(k[T])[Y_0, Y_1]` if and only if `B` has affine plane fibers over $\mathrm{Spec}(k[T])$. -/
@@ -246,6 +250,7 @@ theorem nonempty_algEquiv_mvPolynomial_fin_two_iff_hasAffinePlaneFibers
     Nonempty (B ≃ₐ[Polynomial k] MvPolynomial (Fin 2) (Polynomial k)) ↔
       HasAffinePlaneFibers (Polynomial k) B :=
   ⟨hasAffinePlaneFibers_of_nonempty_algEquiv, hSathaye k B⟩
+
 /-- Under `Algebra.SathayeAffinePlaneFibrationProperty`, if a commutative `k[T]`-algebra `B` over
 a characteristic-zero field `k` has affine plane fibers over $\mathrm{Spec}(k[T])$ and admits a
 `k`-algebra isomorphism `e : B ≃ₐ[k] MvPolynomial (Fin 3) k` compatible with `k → k[T] → B`, then
@@ -322,6 +327,7 @@ theorem nonempty_notMem_kerSubalgebra_and_apply_mem_of_plinthIdeal_eq_span
   obtain ⟨s, hs⟩ := (D.mem_plinthIdeal_iff α).mp (hpl ▸ Ideal.subset_span rfl)
   refine ⟨s, fun hs_ker ↦ hα (Subtype.ext ?_), hs.symm ▸ α.2⟩
   rw [← hs, (D.mem_kerSubalgebra_iff s).mp hs_ker, ZeroMemClass.coe_zero]
+
 /-- **Degree-one plinth valuation formula**: if `D.plinthIdeal = Ideal.span {α}` with `α ≠ 0`,
 then for every `q : A`, `emultiplicity q (α : A)` equals the infimum in `ℕ∞` of `emultiplicity q
 (D g)` over `{g : A | g ∉ D.kerSubalgebra ∧ D g ∈ D.kerSubalgebra}`. -/
@@ -340,6 +346,7 @@ theorem emultiplicity_eq_sInf_image_apply_of_plinthIdeal_eq_span
     hpl ▸ (D.mem_plinthIdeal_iff _).mpr ⟨g, rfl⟩
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hg_pl
   exact emultiplicity_le_emultiplicity_of_dvd_right ⟨c.1, congr_arg Subtype.val hc⟩
+
 /-- **Preslice decomposition for principal plinth ideals**: over an integral domain `A`, if
 `D.plinthIdeal = Ideal.span {α}` with `α ≠ 0`, then there exists `s : A` with `D s = (α : A)`
 such that every `g : A` with `D g ∈ D.kerSubalgebra` admits a unique `c : D.kerSubalgebra`
@@ -417,6 +424,7 @@ theorem exists_emultiplicity_add_and_pow_dvd_coset_of_plinthIdeal_eq_span
         emultiplicity_pow_self hp.ne_zero hp.not_isUnit (l + 1), Nat.cast_add]
       exact add_le_add_right hi_le_Du _
     have hnat : l + 1 + i ≤ i + l := Nat.cast_le.mp hle; omega
+
 /-- **Disjoint-coset plinth containment**: over a characteristic-zero unique factorization domain
 `A`, if `D` is locally nilpotent with `D.plinthIdeal = Ideal.span {q}`, `s : A` satisfies `D s ≠
 0` and `D s ∈ D.kerSubalgebra`, `p : D.kerSubalgebra` is irreducible in `A` with `(p : A) ∣ D s`,
@@ -490,6 +498,7 @@ private theorem exists_eq_C_of_isUnit_mvPolynomial {ι : Type*} {f : MvPolynomia
     MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_add_eq_zero_right hdeg)
   refine ⟨(u : MvPolynomial ι k).coeff 0, fun h0 ↦ u.ne_zero ?_, hu_C⟩
   rw [hu_C, h0, map_zero]
+
 /-- For an irreducible triangular `k`-derivation `D` on `MvPolynomial (Fin 3) k` with
 `D.plinthIdeal ≠ ⊤`, `D (X 0) = 0`, `D (X 1)` is nonzero and lies in `k[X 0]`, and `D (X 1)`
 defines an element of `D.plinthIdeal`. -/
@@ -534,6 +543,7 @@ theorem IsTriangular.apply_X_zero_and_X_one_of_plinthIdeal_ne_top
       smul_smul, inv_mul_cancel₀ hr_ne, one_smul]
   exact ⟨hDX0, hDX1_ne, hDX1_adj, ⟨⟨D (MvPolynomial.X 1), hDX1_ker⟩, rfl,
     (D.mem_plinthIdeal_iff _).mpr ⟨MvPolynomial.X 1, rfl⟩⟩⟩
+
 private theorem conj_exists_mem_plinthIdeal_adjoin
     {D : Derivation k (MvPolynomial (Fin 3) k) (MvPolynomial (Fin 3) k)}
     (hirr : D.IsIrreducible) (hpl_ne : D.plinthIdeal ≠ ⊤)
@@ -567,6 +577,7 @@ private theorem conj_exists_mem_plinthIdeal_adjoin
   · change D (τ (MvPolynomial.X 1)) ∈ Algebra.adjoin k {τ.toAlgHom (MvPolynomial.X 0)}
     rw [← hh_eq, ← AlgHom.map_adjoin_singleton τ.toAlgHom (MvPolynomial.X 0)]
     exact Subalgebra.mem_map.mpr ⟨E (MvPolynomial.X 1), hEX1_adj, rfl⟩
+
 /-- If an irreducible `k`-derivation `D` on `MvPolynomial (Fin 3) k` with `D.plinthIdeal ≠ ⊤` is
 triangularizable, then `D.kerSubalgebra` contains a coordinate `p` together with a nonzero
 element `h ∈ D.plinthIdeal` lying in `k[p]`. -/
@@ -580,6 +591,7 @@ theorem IsTriangularizable.exists_isCoordinate_and_mem_plinthIdeal_adjoin
   obtain ⟨hp_ker, h, hh_ne, hh_pl, hh_adj⟩ :=
     conj_exists_mem_plinthIdeal_adjoin hirr hpl_ne τ hτ_tri
   exact ⟨⟨τ (MvPolynomial.X 0), hp_ker⟩, ⟨0, τ, rfl⟩, h, hh_ne, hh_pl, hh_adj⟩
+
 /-- If an irreducible `k`-derivation `D` on `MvPolynomial (Fin 3) k` with `D.plinthIdeal ≠ ⊤` is
 tamely triangularizable, then `D.kerSubalgebra` contains a tame coordinate `p` together with a
 nonzero element `h ∈ D.plinthIdeal` lying in `k[p]`. -/
@@ -593,6 +605,7 @@ theorem IsTamelyTriangularizable.exists_isTameCoordinate_and_mem_plinthIdeal_adj
   obtain ⟨hp_ker, h, hh_ne, hh_pl, hh_adj⟩ :=
     conj_exists_mem_plinthIdeal_adjoin hirr hpl_ne τ hτ_tri
   exact ⟨⟨τ (MvPolynomial.X 0), hp_ker⟩, ⟨0, τ, hτ_tame, rfl⟩, h, hh_ne, hh_pl, hh_adj⟩
+
 private theorem exists_irreducible_poly_aeval_eq_of_plinthIdeal_le_span
     {D : Derivation k (MvPolynomial (Fin 3) k) (MvPolynomial (Fin 3) k)}
     (htri : D.IsTriangularizable) (hirr : D.IsIrreducible) (hpl_ne : D.plinthIdeal ≠ ⊤)
@@ -620,6 +633,7 @@ private theorem exists_irreducible_poly_aeval_eq_of_plinthIdeal_le_span
     exact congr_arg Subtype.val
       ((MvPolynomial.adjoinCoordinateAlgEquiv hp_coord).apply_symm_apply x)
   exact ⟨p, P, hp_coord, hP_irr, hP_eval⟩
+
 /-- Let `D` be an irreducible triangularizable `k`-derivation on `MvPolynomial (Fin 3) k` with
 `D.plinthIdeal ≠ ⊤`, and let `q : D.kerSubalgebra` be prime in `MvPolynomial (Fin 3) k` with
 `D.plinthIdeal ≤ Ideal.span {q}`. If `q` vanishes at `x : Fin 3 → k`, then `q` is a coordinate. -/
@@ -646,6 +660,7 @@ theorem IsTriangularizable.isCoordinate_of_plinthIdeal_le_span_of_aeval_eq_zero
       Polynomial.aeval_C, MvPolynomial.algebraMap_eq, map_neg, map_mul]
     ring
   rw [hq_lin]; exact MvPolynomial.isCoordinate_C_mul_add_C hp_coord hu_unit.ne_zero (-(u * r₀))
+
 /-- **Singular-fiber non-triangularizability obstruction**: if `D` is an irreducible
 `k`-derivation on `MvPolynomial (Fin 3) k` with `D.plinthIdeal ≠ ⊤` and `D.plinthIdeal ≤
 Ideal.span {q}` for a polynomial `q : D.kerSubalgebra` prime in `MvPolynomial (Fin 3) k` having a
@@ -661,6 +676,7 @@ theorem not_isTriangularizable_of_plinthIdeal_le_span_of_aeval_pderiv_eq_zero
     ¬ D.IsTriangularizable :=
   fun htri ↦ MvPolynomial.not_isCoordinate_of_forall_aeval_pderiv_eq_zero x hsing
     (htri.isCoordinate_of_plinthIdeal_le_span_of_aeval_eq_zero hirr hpl_ne hq_prime hpl_le hx)
+
 /-- Over an algebraically closed field `k`, if `D` is an irreducible triangularizable
 `k`-derivation on `MvPolynomial (Fin 3) k` with `D.plinthIdeal ≠ ⊤`, then every `q :
 D.kerSubalgebra` prime in `MvPolynomial (Fin 3) k` with `D.plinthIdeal ≤ Ideal.span {q}` is a
@@ -682,6 +698,7 @@ theorem IsTriangularizable.isCoordinate_of_plinthIdeal_le_span_of_isAlgClosed [I
     conv_lhs => rw [← hP_eval, hP_lin]
     simp [MvPolynomial.algebraMap_eq]
   rw [hq_lin]; exact MvPolynomial.isCoordinate_C_mul_add_C hp_coord hlead (P.coeff 0)
+
 private theorem ne_zero_of_isIrreducible
     {D : Derivation k (MvPolynomial (Fin 3) k) (MvPolynomial (Fin 3) k)}
     (hirr : D.IsIrreducible) : D ≠ 0 := by
@@ -710,6 +727,7 @@ theorem exists_prime_plinthIdeal_le_span
   have hq_prime_ker : Prime q := UniqueFactorizationMonoid.irreducible_iff_prime.mp hq_irr
   refine ⟨q, (D.prime_kerSubalgebra_iff hD q).mp hq_prime_ker, ?_⟩
   rwa [← hα_span, Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
+
 @[megatheorem_corollary]
 private theorem exists_plinthIdeal_eq_span_aeval_of_coordinate
     {D : Derivation k (MvPolynomial (Fin 3) k) (MvPolynomial (Fin 3) k)}
@@ -754,6 +772,7 @@ private theorem exists_plinthIdeal_eq_span_aeval_of_coordinate
   refine ⟨P, hmem, hP_ne, hP_deg, ?_⟩
   rw [hα_span]
   exact congr_arg (fun z : D.kerSubalgebra ↦ Ideal.span {z}) (Subtype.ext hP_eval.symm)
+
 /-- **Kuroda-type coordinate-polynomial plinth generator** (triangularizable case): by
 `Derivation.isPrincipal_plinthIdeal`, for any irreducible triangularizable `k`-derivation `D` on
 `MvPolynomial (Fin 3) k` over a characteristic-zero field `k` with `D.plinthIdeal ≠ ⊤`,
@@ -773,6 +792,7 @@ theorem IsTriangularizable.exists_isCoordinate_plinthIdeal_eq_span_aeval
     exists_plinthIdeal_eq_span_aeval_of_coordinate htri.isLocallyNilpotent hirr hpl_ne hp_coord
       hh_ne hh_pl hh_adj
   exact ⟨p, P, hmem, hp_coord, hP_ne, hP_deg, hspan⟩
+
 /-- **Kuroda-type tame-coordinate-polynomial plinth generator** (tamely triangularizable case): by
 `Derivation.isPrincipal_plinthIdeal`, for any irreducible tamely triangularizable `k`-derivation
 `D` on `MvPolynomial (Fin 3) k` over a characteristic-zero field `k` with `D.plinthIdeal ≠ ⊤`,
@@ -792,6 +812,7 @@ theorem IsTamelyTriangularizable.exists_isTameCoordinate_plinthIdeal_eq_span_aev
     exists_plinthIdeal_eq_span_aeval_of_coordinate htame.isLocallyNilpotent hirr hpl_ne
       hp_tame.isCoordinate hh_ne hh_pl hh_adj
   exact ⟨p, P, hmem, hp_tame, hP_ne, hP_deg, hspan⟩
+
 /-- By `Derivation.isPrincipal_plinthIdeal`, over an algebraically closed field `k` of
 characteristic zero, every irreducible triangularizable `k`-derivation `D` on
 `MvPolynomial (Fin 3) k` with `D.plinthIdeal ≠ ⊤` satisfies `D.plinthIdeal ≤ Ideal.span {q}` for
@@ -818,6 +839,7 @@ theorem exists_nontrivial_hasAffinePlaneFibers :
       (_ : Algebra R B), HasAffinePlaneFibers R B :=
   ⟨ℤ, MvPolynomial (Fin 2) ℤ, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, hasAffinePlaneFibers_mvPolynomial_fin_two ℤ⟩
+
 /-- Non-degenerate `[Nontrivial]` negative witness for `Algebra.HasAffinePlaneFibers`:
 `MvPolynomial (Fin 1) ℤ` over `ℤ`. -/
 theorem exists_nontrivial_not_hasAffinePlaneFibers :
@@ -825,6 +847,7 @@ theorem exists_nontrivial_not_hasAffinePlaneFibers :
       (_ : Algebra R B), ¬ HasAffinePlaneFibers R B :=
   ⟨ℤ, MvPolynomial (Fin 1) ℤ, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, not_hasAffinePlaneFibers_mvPolynomial_fin_one ℤ⟩
+
 /-- Active non-degenerate witness for `Algebra.SathayeAffinePlaneFibrationProperty`:
 `MvPolynomial (Fin 2) (Polynomial ℚ)` over `Polynomial ℚ` is finitely generated and flat and
 satisfies both the hypothesis and the conclusion. -/
@@ -886,6 +909,7 @@ theorem exists_nontrivial_daigleKalimanPlinthPrincipality_witness :
     have hu0 := htop.map (MvPolynomial.aeval (0 : Fin 3 → ℚ)).toRingHom; simp [α] at hu0
   exact ⟨ℚ, inferInstance, inferInstance, D, α, hD_ne, hD_lnp, hα_ne, hpl_ne_top, hspan,
     ⟨α, hspan⟩⟩
+
 /-- Base case (under standard Lean axioms) for `Derivation.isPrincipal_plinthIdeal`: over every
 commutative ring `R`,
 the coordinate derivation `MvPolynomial.pderiv (0 : Fin 3)` has principal plinth ideal
@@ -899,6 +923,7 @@ theorem isPrincipal_plinthIdeal_pderiv_zero (R : Type*) [CommRing R] :
   exact ((MvPolynomial.pderiv (0 : Fin 3) :
     Derivation R (MvPolynomial (Fin 3) R) (MvPolynomial (Fin 3) R)).plinthIdeal_eq_top_iff).mpr
     ⟨MvPolynomial.X 0, MvPolynomial.pderiv_X_self 0⟩
+
 private theorem isUnit_of_dvd_X_pow_of_ne {n : ℕ} {k : Type*} [Field k]
     {i j : Fin n} (hij : i ≠ j) {m : ℕ} {a : MvPolynomial (Fin n) k}
     (hi : a ∣ MvPolynomial.X i ^ m) (hj : a ∣ MvPolynomial.X j ^ m) :
@@ -932,6 +957,7 @@ private theorem isUnit_of_dvd_X_pow_of_ne {n : ℕ} {k : Type*} [Field k]
   obtain ⟨w, hw⟩ := hXi_dvd_Xj
   have heval := congr_arg (MvPolynomial.aeval (fun t : Fin n ↦ if t = j then (1 : k) else 0)) hw
   simp [hij] at heval
+
 private theorem not_isPrincipal_plinthIdeal_of_mem_X_pow {n : ℕ} {k : Type*} [Field k]
     {D : Derivation k (MvPolynomial (Fin n) k) (MvPolynomial (Fin n) k)}
     {i j : Fin n} (hij : i ≠ j) {m : ℕ}
@@ -953,6 +979,7 @@ private theorem not_isPrincipal_plinthIdeal_of_mem_X_pow {n : ℕ} {k : Type*} [
   have heval := congr_arg (MvPolynomial.aeval (0 : Fin n → k)) (hf.trans hr_eq)
   rw [h0 f, MvPolynomial.aeval_C, Algebra.algebraMap_self_apply] at heval
   exact hr_ne heval.symm
+
 /-- **Characteristic-`p` sharpness counterexample for `Derivation.isPrincipal_plinthIdeal`**: over
 every field `k` of prime characteristic `p`, the `k`-derivation
 `(X 1 ^ p) • pderiv 0 + (X 2 ^ p) • pderiv 1` on `MvPolynomial (Fin 3) k` is nonzero and locally
@@ -985,6 +1012,7 @@ theorem not_isPrincipal_plinthIdeal_charP (p : ℕ) [Fact p.Prime] (k : Type*) [
     · exact ⟨2, by simp [Function.iterate_succ_apply', hD_X0, hD_pow]⟩
     · exact ⟨2, by simp [Function.iterate_succ_apply', hD_X1, hD_pow]⟩
     · exact ⟨1, by simpa using hD_X2⟩
+
 /-- **Dimension-four sharpness counterexample for `Derivation.isPrincipal_plinthIdeal`**: over every
 field `k` (in particular over any characteristic-zero field such as `ℚ`), the `k`-derivation
 `X 2 • pderiv 0 + X 3 • pderiv 1` on `MvPolynomial (Fin 4) k` is nonzero and locally nilpotent,

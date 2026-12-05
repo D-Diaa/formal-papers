@@ -82,32 +82,39 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 def IsAffineTransversal (k : ℕ) {ι : Type*} (F : ι → Set E) (L : AffineSubspace ℝ E) : Prop :=
   (L : Set E).Nonempty ∧ FiniteDimensional ℝ L.direction ∧
     Module.finrank ℝ L.direction = k ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty
+
 theorem isAffineTransversal_def (k : ℕ) {ι : Type*} (F : ι → Set E) (L : AffineSubspace ℝ E) :
     IsAffineTransversal k F L =
       ((L : Set E).Nonempty ∧ FiniteDimensional ℝ L.direction ∧
         Module.finrank ℝ L.direction = k ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty) := rfl
+
 @[simp, grind =] theorem isAffineTransversal_iff {k : ℕ} {ι : Type*} {F : ι → Set E}
     {L : AffineSubspace ℝ E} : IsAffineTransversal k F L ↔
       (L : Set E).Nonempty ∧ FiniteDimensional ℝ L.direction ∧
         Module.finrank ℝ L.direction = k ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty := Iff.rfl
+
 /-- Every affine `k`-transversal is nonempty. -/
 theorem IsAffineTransversal.nonempty {k : ℕ} {ι : Type*} {F : ι → Set E}
     {L : AffineSubspace ℝ E} (hL : IsAffineTransversal k F L) :
     (L : Set E).Nonempty := hL.1
+
 /-- The direction of every affine `k`-transversal is finite-dimensional. -/
 theorem IsAffineTransversal.finiteDimensional_direction {k : ℕ} {ι : Type*} {F : ι → Set E}
     {L : AffineSubspace ℝ E} (hL : IsAffineTransversal k F L) :
     FiniteDimensional ℝ L.direction := hL.2.1
+
 /-- Enlarging every set in a family preserves an affine `k`-transversal. -/
 theorem IsAffineTransversal.mono {k : ℕ} {ι : Type*} {F G : ι → Set E}
     {L : AffineSubspace ℝ E} (hL : IsAffineTransversal k F L) (hFG : ∀ i, F i ⊆ G i) :
     IsAffineTransversal k G L :=
   ⟨hL.1, hL.2.1, hL.2.2.1, fun i ↦ (hL.2.2.2 i).mono (Set.inter_subset_inter_left _ (hFG i))⟩
+
 /-- Reindexing a family preserves an affine `k`-transversal. -/
 theorem IsAffineTransversal.comp {k : ℕ} {ι ι' : Type*} {F : ι → Set E}
     {L : AffineSubspace ℝ E} (g : ι' → ι) (hL : IsAffineTransversal k F L) :
     IsAffineTransversal k (F ∘ g) L :=
   ⟨hL.1, hL.2.1, hL.2.2.1, fun i ↦ hL.2.2.2 (g i)⟩
+
 /-- Affine equivalences map affine `k`-transversals to affine `k`-transversals. -/
 theorem IsAffineTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {k : ℕ} {ι : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E}
@@ -122,6 +129,7 @@ theorem IsAffineTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Mo
   have := hL.2.1
   rw [AffineSubspace.map_direction]
   exact Module.Finite.equiv (e.linear.submoduleMap L.direction)
+
 /-- Affine equivalences preserve and reflect affine `k`-transversals. -/
 theorem isAffineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {k : ℕ} {ι : Type*} (e : E ≃ᵃ[ℝ] E') (F : ι → Set E) (L : AffineSubspace ℝ E) :
@@ -136,25 +144,31 @@ theorem isAffineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E']
 `Convex.IsAffineTransversal k F L`. -/
 def HasAffineTransversal (k : ℕ) {ι : Type*} (F : ι → Set E) : Prop :=
   ∃ L : AffineSubspace ℝ E, IsAffineTransversal k F L
+
 theorem hasAffineTransversal_def (k : ℕ) {ι : Type*} (F : ι → Set E) :
     HasAffineTransversal k F = ∃ L : AffineSubspace ℝ E, IsAffineTransversal k F L := rfl
+
 @[simp, grind =] theorem hasAffineTransversal_iff {k : ℕ} {ι : Type*} {F : ι → Set E} :
     HasAffineTransversal k F ↔ ∃ L : AffineSubspace ℝ E,
       (L : Set E).Nonempty ∧ FiniteDimensional ℝ L.direction ∧
         Module.finrank ℝ L.direction = k ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty := Iff.rfl
+
 /-- Enlarging every set in a family preserves existence of an affine `k`-transversal. -/
 theorem HasAffineTransversal.mono {k : ℕ} {ι : Type*} {F G : ι → Set E}
     (h : HasAffineTransversal k F) (hFG : ∀ i, F i ⊆ G i) : HasAffineTransversal k G :=
   let ⟨L, hL⟩ := h; ⟨L, hL.mono hFG⟩
+
 /-- Reindexing a family preserves existence of an affine `k`-transversal. -/
 theorem HasAffineTransversal.comp {k : ℕ} {ι ι' : Type*} {F : ι → Set E}
     (g : ι' → ι) (h : HasAffineTransversal k F) : HasAffineTransversal k (F ∘ g) :=
   let ⟨L, hL⟩ := h; ⟨L, hL.comp g⟩
+
 /-- Affine equivalences preserve existence of an affine `k`-transversal. -/
 theorem HasAffineTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {k : ℕ} {ι : Type*} {F : ι → Set E} (e : E ≃ᵃ[ℝ] E') (h : HasAffineTransversal k F) :
     HasAffineTransversal k (fun i ↦ e '' F i) :=
   let ⟨L, hL⟩ := h; ⟨L.map e.toAffineMap, hL.image_affineEquiv e⟩
+
 /-- Affine equivalences preserve and reflect existence of an affine `k`-transversal. -/
 theorem hasAffineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {k : ℕ} {ι : Type*} (e : E ≃ᵃ[ℝ] E') (F : ι → Set E) :
@@ -165,32 +179,39 @@ theorem hasAffineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'
 /-- An affine subspace `L` is a line transversal to `F` if it is an affine `1`-transversal. -/
 def IsLineTransversal {ι : Type*} (F : ι → Set E) (L : AffineSubspace ℝ E) : Prop :=
   IsAffineTransversal 1 F L
+
 theorem isLineTransversal_def {ι : Type*} (F : ι → Set E) (L : AffineSubspace ℝ E) :
     IsLineTransversal F L = IsAffineTransversal 1 F L := rfl
+
 @[simp, grind =] theorem isLineTransversal_iff {ι : Type*} {F : ι → Set E}
     {L : AffineSubspace ℝ E} : IsLineTransversal F L ↔
       Module.finrank ℝ L.direction = 1 ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty :=
   ⟨fun h ↦ ⟨h.2.2.1, h.2.2.2⟩, fun ⟨hdim, hhit⟩ ↦
     ⟨nonempty_of_finrank_direction_eq_one hdim, FiniteDimensional.of_finrank_eq_succ hdim,
       hdim, hhit⟩⟩
+
 /-- Every line transversal is nonempty. -/
 theorem IsLineTransversal.nonempty {ι : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E}
     (hL : IsLineTransversal F L) : (L : Set E).Nonempty :=
   IsAffineTransversal.nonempty hL
+
 /-- Enlarging every set in a family preserves a line transversal. -/
 theorem IsLineTransversal.mono {ι : Type*} {F G : ι → Set E} {L : AffineSubspace ℝ E}
     (hL : IsLineTransversal F L) (hFG : ∀ i, F i ⊆ G i) : IsLineTransversal G L :=
   IsAffineTransversal.mono hL hFG
+
 /-- Reindexing a family preserves a line transversal. -/
 theorem IsLineTransversal.comp {ι ι' : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E}
     (g : ι' → ι) (hL : IsLineTransversal F L) : IsLineTransversal (F ∘ g) L :=
   IsAffineTransversal.comp g hL
+
 /-- Affine equivalences map line transversals to line transversals. -/
 theorem IsLineTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E} (e : E ≃ᵃ[ℝ] E')
     (hL : IsLineTransversal F L) :
     IsLineTransversal (fun i ↦ e '' F i) (L.map e.toAffineMap) :=
   IsAffineTransversal.image_affineEquiv e hL
+
 /-- Affine equivalences preserve and reflect line transversals. -/
 theorem isLineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} (e : E ≃ᵃ[ℝ] E') (F : ι → Set E) (L : AffineSubspace ℝ E) :
@@ -199,23 +220,29 @@ theorem isLineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [
 
 /-- A family `F` admits a line transversal if there exists a line meeting every `F i`. -/
 def HasLineTransversal {ι : Type*} (F : ι → Set E) : Prop := HasAffineTransversal 1 F
+
 theorem hasLineTransversal_def {ι : Type*} (F : ι → Set E) :
     HasLineTransversal F = HasAffineTransversal 1 F := rfl
+
 @[simp, grind =] theorem hasLineTransversal_iff {ι : Type*} {F : ι → Set E} :
     HasLineTransversal F ↔ ∃ L : AffineSubspace ℝ E,
       Module.finrank ℝ L.direction = 1 ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty := by
   rw [hasLineTransversal_def, HasAffineTransversal]
   exact exists_congr fun L ↦ isLineTransversal_iff
+
 /-- Enlarging every set in a family preserves existence of a line transversal. -/
 theorem HasLineTransversal.mono {ι : Type*} {F G : ι → Set E} (h : HasLineTransversal F)
     (hFG : ∀ i, F i ⊆ G i) : HasLineTransversal G := HasAffineTransversal.mono h hFG
+
 /-- Reindexing a family preserves existence of a line transversal. -/
 theorem HasLineTransversal.comp {ι ι' : Type*} {F : ι → Set E} (g : ι' → ι)
     (h : HasLineTransversal F) : HasLineTransversal (F ∘ g) := HasAffineTransversal.comp g h
+
 /-- Affine equivalences preserve existence of a line transversal. -/
 theorem HasLineTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} {F : ι → Set E} (e : E ≃ᵃ[ℝ] E') (h : HasLineTransversal F) :
     HasLineTransversal (fun i ↦ e '' F i) := HasAffineTransversal.image_affineEquiv e h
+
 /-- Affine equivalences preserve and reflect existence of a line transversal. -/
 theorem hasLineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} (e : E ≃ᵃ[ℝ] E') (F : ι → Set E) :
@@ -227,24 +254,30 @@ theorem hasLineTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] 
 def IsHyperplaneTransversal {ι : Type*} (F : ι → Set E) (L : AffineSubspace ℝ E) : Prop :=
   (L : Set E).Nonempty ∧ Module.finrank ℝ (E ⧸ L.direction) = 1 ∧
     ∀ i, (F i ∩ (L : Set E)).Nonempty
+
 theorem isHyperplaneTransversal_def {ι : Type*} (F : ι → Set E) (L : AffineSubspace ℝ E) :
     IsHyperplaneTransversal F L = ((L : Set E).Nonempty ∧
       Module.finrank ℝ (E ⧸ L.direction) = 1 ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty) := rfl
+
 @[simp, grind =] theorem isHyperplaneTransversal_iff {ι : Type*} {F : ι → Set E}
     {L : AffineSubspace ℝ E} : IsHyperplaneTransversal F L ↔
       (L : Set E).Nonempty ∧ Module.finrank ℝ (E ⧸ L.direction) = 1 ∧
         ∀ i, (F i ∩ (L : Set E)).Nonempty := Iff.rfl
+
 /-- Every hyperplane transversal is nonempty. -/
 theorem IsHyperplaneTransversal.nonempty {ι : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E}
     (hL : IsHyperplaneTransversal F L) : (L : Set E).Nonempty := hL.1
+
 /-- Enlarging every set in a family preserves a hyperplane transversal. -/
 theorem IsHyperplaneTransversal.mono {ι : Type*} {F G : ι → Set E} {L : AffineSubspace ℝ E}
     (hL : IsHyperplaneTransversal F L) (hFG : ∀ i, F i ⊆ G i) : IsHyperplaneTransversal G L :=
   ⟨hL.1, hL.2.1, fun i ↦ (hL.2.2 i).mono (Set.inter_subset_inter_left _ (hFG i))⟩
+
 /-- Reindexing a family preserves a hyperplane transversal. -/
 theorem IsHyperplaneTransversal.comp {ι ι' : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E}
     (g : ι' → ι) (hL : IsHyperplaneTransversal F L) : IsHyperplaneTransversal (F ∘ g) L :=
   ⟨hL.1, hL.2.1, fun i ↦ hL.2.2 (g i)⟩
+
 /-- Affine equivalences map hyperplane transversals to hyperplane transversals. -/
 theorem IsHyperplaneTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} {F : ι → Set E} {L : AffineSubspace ℝ E} (e : E ≃ᵃ[ℝ] E')
@@ -255,6 +288,7 @@ theorem IsHyperplaneTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E']
         (by rw [AffineSubspace.map_direction]; rfl)).finrank_eq]; exact hL.2.1,
     fun i ↦ let ⟨x, hxF, hxL⟩ := hL.2.2 i
       ⟨e x, ⟨x, hxF, rfl⟩, AffineSubspace.mem_map_of_mem e.toAffineMap hxL⟩⟩
+
 /-- Affine equivalences preserve and reflect hyperplane transversals. -/
 theorem isHyperplaneTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} (e : E ≃ᵃ[ℝ] E') (F : ι → Set E) (L : AffineSubspace ℝ E) :
@@ -343,11 +377,14 @@ theorem isHyperplaneTransversal_iff_isAffineTransversal [FiniteDimensional ℝ E
 /-- A family `F` admits a hyperplane transversal if some affine hyperplane meets every `F i`. -/
 def HasHyperplaneTransversal {ι : Type*} (F : ι → Set E) : Prop :=
   ∃ L : AffineSubspace ℝ E, IsHyperplaneTransversal F L
+
 theorem hasHyperplaneTransversal_def {ι : Type*} (F : ι → Set E) :
     HasHyperplaneTransversal F = ∃ L : AffineSubspace ℝ E, IsHyperplaneTransversal F L := rfl
+
 @[simp, grind =] theorem hasHyperplaneTransversal_iff {ι : Type*} {F : ι → Set E} :
     HasHyperplaneTransversal F ↔ ∃ L : AffineSubspace ℝ E, (L : Set E).Nonempty ∧
       Module.finrank ℝ (E ⧸ L.direction) = 1 ∧ ∀ i, (F i ∩ (L : Set E)).Nonempty := Iff.rfl
+
 /-- A family admits a hyperplane transversal iff some nonzero linear functional attains a common
 value on every set in the family. -/
 theorem hasHyperplaneTransversal_iff_exists_linearMap {ι : Type*} (F : ι → Set E) :
@@ -358,25 +395,30 @@ theorem hasHyperplaneTransversal_iff_exists_linearMap {ι : Type*} (F : ι → S
     ⟨f, t, hf, fun i ↦ by simpa [hL_eq] using hhit i⟩,
    fun ⟨f, t, hf, hhit⟩ ↦ ⟨hyperplaneAffineSubspace f t,
     (isHyperplaneTransversal_iff_exists_linearMap F _).mpr ⟨⟨f, t, hf, rfl⟩, hhit⟩⟩⟩
+
 /-- In a nontrivial finite-dimensional space, admitting a hyperplane transversal is equivalent to
 admitting an affine `(finrank ℝ E - 1)`-transversal. -/
 theorem hasHyperplaneTransversal_iff_hasAffineTransversal [FiniteDimensional ℝ E] [Nontrivial E]
     {ι : Type*} (F : ι → Set E) :
     HasHyperplaneTransversal F ↔ HasAffineTransversal (Module.finrank ℝ E - 1) F :=
   exists_congr fun L ↦ isHyperplaneTransversal_iff_isAffineTransversal F L
+
 /-- Enlarging every set in a family preserves existence of a hyperplane transversal. -/
 theorem HasHyperplaneTransversal.mono {ι : Type*} {F G : ι → Set E}
     (h : HasHyperplaneTransversal F) (hFG : ∀ i, F i ⊆ G i) : HasHyperplaneTransversal G :=
   let ⟨L, hL⟩ := h; ⟨L, hL.mono hFG⟩
+
 /-- Reindexing a family preserves existence of a hyperplane transversal. -/
 theorem HasHyperplaneTransversal.comp {ι ι' : Type*} {F : ι → Set E} (g : ι' → ι)
     (h : HasHyperplaneTransversal F) : HasHyperplaneTransversal (F ∘ g) :=
   let ⟨L, hL⟩ := h; ⟨L, hL.comp g⟩
+
 /-- Affine equivalences preserve existence of a hyperplane transversal. -/
 theorem HasHyperplaneTransversal.image_affineEquiv {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} {F : ι → Set E} (e : E ≃ᵃ[ℝ] E') (h : HasHyperplaneTransversal F) :
     HasHyperplaneTransversal (fun i ↦ e '' F i) :=
   let ⟨L, hL⟩ := h; ⟨L.map e.toAffineMap, hL.image_affineEquiv e⟩
+
 /-- Affine equivalences preserve and reflect existence of a hyperplane transversal. -/
 theorem hasHyperplaneTransversal_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     {ι : Type*} (e : E ≃ᵃ[ℝ] E') (F : ι → Set E) :
@@ -424,8 +466,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 1-dimensional affine subspace `L`. -/
 def IsCylinder (A : Set E) : Prop := ∃ (C : Set E) (L : AffineSubspace ℝ E),
   C.Nonempty ∧ Convex ℝ C ∧ Module.finrank ℝ L.direction = 1 ∧ A = C + (L : Set E)
+
 theorem isCylinder_def (A : Set E) : IsCylinder A = ∃ (C : Set E) (L : AffineSubspace ℝ E),
     C.Nonempty ∧ Convex ℝ C ∧ Module.finrank ℝ L.direction = 1 ∧ A = C + (L : Set E) := rfl
+
 @[simp, grind =] theorem isCylinder_iff {A : Set E} : IsCylinder A ↔
     ∃ (C : Set E) (L : AffineSubspace ℝ E),
       C.Nonempty ∧ Convex ℝ C ∧ Module.finrank ℝ L.direction = 1 ∧ A = C + (L : Set E) := Iff.rfl
@@ -474,9 +518,11 @@ theorem isCylinder_iff_exists_nonzero_dir {A : Set E} :
 theorem IsCylinder.nonempty {A : Set E} (hA : IsCylinder A) : A.Nonempty :=
   let ⟨_, _, hCne, _, hLdim, hEq⟩ := hA
   hEq ▸ hCne.add (nonempty_of_finrank_direction_eq_one hLdim)
+
 /-- Every cylinder is convex. -/
 theorem IsCylinder.convex {A : Set E} (hA : IsCylinder A) : Convex ℝ A :=
   let ⟨_, L, _, hCconv, _, hEq⟩ := hA; hEq ▸ hCconv.add L.convex
+
 /-- Affine equivalences map cylinders to cylinders. -/
 theorem IsCylinder.affine_image {E' : Type*} [AddCommGroup E'] [Module ℝ E'] {A : Set E}
     (e : E ≃ᵃ[ℝ] E') (hA : IsCylinder A) : IsCylinder (e '' A) := by
@@ -490,26 +536,31 @@ theorem IsCylinder.affine_image {E' : Type*} [AddCommGroup E'] [Module ℝ E'] {
         by simpa [vadd_eq_add] using (e.map_vadd l c).symm⟩
     · rintro ⟨_, ⟨c, hc, rfl⟩, _, ⟨l, hl, rfl⟩, rfl⟩
       exact ⟨c + l, ⟨c, hc, l, hl, rfl⟩, by simpa [vadd_eq_add] using e.map_vadd l c⟩
+
 /-- Affine equivalences preserve and reflect cylinders. -/
 theorem isCylinder_image_affineEquiv_iff {E' : Type*} [AddCommGroup E'] [Module ℝ E']
     (e : E ≃ᵃ[ℝ] E') (A : Set E) : IsCylinder (e '' A) ↔ IsCylinder A :=
   ⟨fun h ↦ by
     have hb := h.affine_image e.symm; rwa [show e.symm '' (e '' A) = A by ext x; simp] at hb,
     fun h ↦ h.affine_image e⟩
+
 /-- Translation preserves cylinders. -/
 theorem IsCylinder.vadd {A : Set E} (hA : IsCylinder A) (v : E) : IsCylinder (v +ᵥ A) := by
   rw [← Set.image_vadd]; exact hA.affine_image (AffineEquiv.constVAdd ℝ E v)
+
 /-- Nonzero scalar dilation preserves cylinders. -/
 theorem IsCylinder.smul {A : Set E} (hA : IsCylinder A) {c : ℝ} (hc : c ≠ 0) :
     IsCylinder (c • A) := by
   let e : E ≃ᵃ[ℝ] E := AffineEquiv.homothetyUnitsMulHom (0 : E) (Units.mk0 c hc)
   rw [show c • A = e '' A by ext y; simp [e, AffineMap.homothety_apply, Set.mem_smul_set]]
   exact hA.affine_image e
+
 /-- Every cylinder is invariant under Minkowski addition with its 1-dimensional line direction. -/
 theorem IsCylinder.add_dir_eq {A : Set E} (hA : IsCylinder A) :
     ∃ u : E, u ≠ 0 ∧ A + (ℝ ∙ u : Set E) = A :=
   let ⟨C, u, _, _, hu0, hEq⟩ := isCylinder_iff_exists_nonzero_dir.mp hA
   ⟨u, hu0, hEq ▸ add_span_singleton_self C u⟩
+
 /-- Every cylinder contains an affine line. -/
 theorem IsCylinder.exists_affineSubspace_subset {A : Set E} (hA : IsCylinder A) :
     ∃ L : AffineSubspace ℝ E, Module.finrank ℝ L.direction = 1 ∧ (L : Set E) ⊆ A := by
@@ -633,8 +684,10 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 concentric closed ball of radius `R` with `r < R < D * r`. -/
 def IsWellRounded (D : ℝ) (A : Set E) : Prop :=
   ∃ (a : E) (r R : ℝ), 0 < r ∧ r < R ∧ R < D * r ∧ Metric.ball a r ⊆ A ∧ A ⊆ Metric.closedBall a R
+
 theorem isWellRounded_def (D : ℝ) (A : Set E) : IsWellRounded D A = ∃ (a : E) (r R : ℝ),
     0 < r ∧ r < R ∧ R < D * r ∧ Metric.ball a r ⊆ A ∧ A ⊆ Metric.closedBall a R := rfl
+
 @[simp, grind =] theorem isWellRounded_iff {D : ℝ} {A : Set E} : IsWellRounded D A ↔
     ∃ (a : E) (r R : ℝ),
       0 < r ∧ r < R ∧ R < D * r ∧ Metric.ball a r ⊆ A ∧ A ⊆ Metric.closedBall a R := Iff.rfl
@@ -645,27 +698,33 @@ theorem isWellRounded_of_ball_subset {D : ℝ} {A : Set E} {a : E} {r R : ℝ}
     (h1 : Metric.ball a r ⊆ A) (h2 : A ⊆ Metric.closedBall a R) : IsWellRounded D A :=
   ⟨a, r, (R + D * r) / 2, hr, by linarith, by linarith, h1,
     h2.trans (Metric.closedBall_subset_closedBall (by linarith))⟩
+
 /-- Sufficient condition for `D`-well-roundedness from concentric closed balls (`r ≤ R < D * r`). -/
 theorem isWellRounded_of_closedBall_subset {D : ℝ} {A : Set E} {a : E} {r R : ℝ}
     (hr : 0 < r) (hrR : r ≤ R) (hRD : R < D * r)
     (h1 : Metric.closedBall a r ⊆ A) (h2 : A ⊆ Metric.closedBall a R) : IsWellRounded D A :=
   isWellRounded_of_ball_subset hr hrR hRD (Metric.ball_subset_closedBall.trans h1) h2
+
 /-- Any `D`-well-rounded set forces `1 < D`. -/
 theorem IsWellRounded.one_lt {D : ℝ} {A : Set E} (hA : IsWellRounded D A) : 1 < D := by
   obtain ⟨_, r, R, hr, hrR, hRD, _⟩ := hA
   exact (mul_lt_mul_iff_left₀ hr).mp (by linarith : 1 * r < D * r)
+
 /-- Monotonicity of `Convex.IsWellRounded` in the aspect ratio `D`. -/
 theorem IsWellRounded.mono {D D' : ℝ} {A : Set E} (hDD' : D ≤ D') (hA : IsWellRounded D A) :
     IsWellRounded D' A :=
   let ⟨a, r, R, hr, hrR, hRD, h1, h2⟩ := hA
   ⟨a, r, R, hr, hrR, hRD.trans_le (mul_le_mul_of_nonneg_right hDD' hr.le), h1, h2⟩
+
 /-- Every well-rounded set is nonempty. -/
 theorem IsWellRounded.nonempty {D : ℝ} {A : Set E} (hA : IsWellRounded D A) : A.Nonempty :=
   let ⟨a, _, _, hr, _, _, h1, _⟩ := hA; ⟨a, h1 (Metric.mem_ball_self hr)⟩
+
 /-- Every well-rounded set is bounded. -/
 theorem IsWellRounded.isBounded {D : ℝ} {A : Set E} (hA : IsWellRounded D A) :
     Bornology.IsBounded A :=
   let ⟨_, _, _, _, _, _, _, h2⟩ := hA; (Metric.isBounded_closedBall).subset h2
+
 /-- Translation preserves `D`-well-roundedness. -/
 theorem IsWellRounded.vadd {D : ℝ} {A : Set E} (hA : IsWellRounded D A) (v : E) :
     IsWellRounded D (v +ᵥ A) := by
@@ -673,6 +732,7 @@ theorem IsWellRounded.vadd {D : ℝ} {A : Set E} (hA : IsWellRounded D A) (v : E
   refine ⟨v +ᵥ a, r, R, hr, hrR, hRD, ?_, ?_⟩
   · rw [← Metric.vadd_ball]; exact Set.vadd_set_mono h1
   · rw [← Metric.vadd_closedBall]; exact Set.vadd_set_mono h2
+
 /-- Translation preserves and reflects `D`-well-roundedness. -/
 theorem isWellRounded_vadd_iff {D : ℝ} {A : Set E} (v : E) :
     IsWellRounded D (v +ᵥ A) ↔ IsWellRounded D A :=
@@ -693,6 +753,7 @@ theorem IsWellRounded.smul {D : ℝ} {A : Set E} (hA : IsWellRounded D A) {c : �
       rw [_root_.smul_ball hc.ne', Real.norm_of_nonneg hc.le]]; exact Set.smul_set_mono h1
   · rw [show Metric.closedBall (c • a) (c * R) = c • Metric.closedBall a R by
       rw [smul_closedBall' hc.ne', Real.norm_of_nonneg hc.le]]; exact Set.smul_set_mono h2
+
 /-- Positive scalar dilation preserves and reflects `D`-well-roundedness. -/
 theorem isWellRounded_smul_iff {D : ℝ} {A : Set E} {c : ℝ} (hc : 0 < c) :
     IsWellRounded D (c • A) ↔ IsWellRounded D A :=
@@ -710,6 +771,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- No cylinder is well-rounded. -/
 theorem IsCylinder.not_isWellRounded {D : ℝ} {A : Set E} (hA : IsCylinder A) :
     ¬ IsWellRounded D A := fun hW ↦ hA.not_isBounded hW.isBounded
+
 /-- No well-rounded set is a cylinder. -/
 theorem IsWellRounded.not_isCylinder {D : ℝ} {A : Set E} (hW : IsWellRounded D A) :
     ¬ IsCylinder A := fun hA ↦ hA.not_isWellRounded hW
@@ -722,6 +784,7 @@ section Witnesses
 theorem isWellRounded_closedBall_zero_one3 :
     IsWellRounded 2 (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
   isWellRounded_of_closedBall_subset one_pos le_rfl (by norm_num) Subset.rfl Subset.rfl
+
 /-- Negative witness: `Convex.unitCylinder3` is not `D`-well-rounded for any `D`. -/
 theorem not_isWellRounded_unitCylinder3 (D : ℝ) : ¬ IsWellRounded D unitCylinder3 :=
   isCylinder_unitCylinder3.not_isWellRounded

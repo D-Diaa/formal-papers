@@ -1,12 +1,12 @@
 module
 
+public import PaperLib.AlgebraicTopology.DiscreteMorse.LexicographicMatching
 public import PaperLib.AlgebraicTopology.SimplicialComplex.SphericalNeighborhood.Basic
 public import PaperLib.AlgebraicTopology.Sphere.BouquetCohomology
 public import Mathlib.Topology.Category.TopCat.Sphere
 public import Mathlib.Topology.Homotopy.Equiv
 
 import PaperLib.AlgebraicTopology.DiscreteMorse.FundamentalTheorem
-import PaperLib.AlgebraicTopology.DiscreteMorse.LexicographicMatching
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
@@ -1282,6 +1282,51 @@ theorem circularArcNerve_homotopyEquiv_sphereBouquet {n k ℓ : ℕ} (hn : 2 ≤
   rw [Finset.card_union_of_disjoint hdisj]
   split_ifs <;> simp [hS_card]
 
+private lemma lexUnmatched_odd_critSet {n k ℓ : ℕ} (hn : 2 ≤ n) (hk : k + 1 < n)
+    (hlo : n * ℓ < k * (ℓ + 1)) (hhi : k * (ℓ + 2) < n * (ℓ + 1)) :
+    ∃ σ₀ : Finset (Fin n), σ₀.card = 2 * ℓ + 2 ∧
+      ∀ s : Finset (Fin n),
+        s ∈ DiscreteVectorField.lexUnmatched (circularArcNerve n k) n ↔
+          s = {⟨0, by omega⟩} ∨ s = σ₀ := by
+  classical
+  set m := n - 1 - k; set d := m + 1
+  have hm1 : 1 ≤ m := by omega
+  have hmn : m < n := by omega
+  have hk_eq : k + d = n := by omega
+  have hlow_d : (ℓ + 1) * d < n := by nlinarith
+  have hhi_d : n < (ℓ + 2) * d := by nlinarith
+  set r := n - (ℓ + 1) * d
+  have hr1 : 1 ≤ r := by omega
+  have hrd : r < d := by have : (ℓ + 2) * d = (ℓ + 1) * d + d := (by ring); omega
+  set a₀ := d - r
+  have ha₀1 : 1 ≤ a₀ := by omega
+  have ha₀m : a₀ ≤ m := by omega
+  have hb₀_eq : (ℓ + 1) * d = n - d + a₀ := by omega
+  refine ⟨critSet n d a₀ ((ℓ + 1) * d), ?_, fun s ↦ ?_⟩
+  · have hbmod : ((ℓ + 1) * d) % d = 0 := Nat.mul_mod_left (ℓ + 1) d
+    have hbdiv : ((ℓ + 1) * d) / d = ℓ + 1 := Nat.mul_div_cancel (ℓ + 1) (by omega)
+    rw [card_critSet ha₀1 (by omega) hlow_d (Or.inl hbmod), hbmod, hbdiv]
+    simp only [show ¬ (0 = a₀) by omega, ↓reduceIte]; omega
+  · rw [mem_lexUnmatched_iff_inUnmatched hn hk n (by omega) le_rfl]
+    constructor
+    · intro hs; by_cases h0 : s = {⟨0, by omega⟩}; · exact Or.inl h0
+      obtain ⟨a, ha1, ham, hbmod, rfl⟩ := eq_critSet_of_inUnmatched_n hn hm1 hmn hs h0
+      have hb_val : n - d + a = ℓ * d + (r + a) := by
+        have : (ℓ + 1) * d = ℓ * d + d := by ring
+        omega
+      have hbmod' : (r + a) % d = 0 ∨ (r + a) % d = a := by
+        rw [hb_val, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod] at hbmod; exact hbmod
+      have ha_eq : a = a₀ := by
+        rcases hbmod' with h0m | ham' <;> by_cases hlt : r + a < d
+        · rw [Nat.mod_eq_of_lt hlt] at h0m; omega
+        · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h0m; omega
+        · rw [Nat.mod_eq_of_lt hlt] at ham'; omega
+        · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at ham'; omega
+      subst ha_eq; exact Or.inr (by rw [← hb₀_eq])
+    · rintro (rfl | rfl)
+      · exact Or.inl rfl
+      · exact critSet_inUnmatched hn hmn ha₀1 ha₀m hb₀_eq (Or.inl (Nat.mul_mod_left _ d))
+
 /-- **Theorem 3.5 (odd-dimensional sphere-bouquet form)** of Adamaszek, Adams, Frick, Peterson,
 and Previte-Johnson (2016): if `2 ≤ n`, `k + 1 < n`, `n * ℓ < k * (ℓ + 1)`, and
 `k * (ℓ + 2) < n * (ℓ + 1)`, then `(circularArcNerve n k).Realization` is homotopy equivalent to
@@ -1290,86 +1335,26 @@ theorem circularArcNerve_homotopyEquiv_sphereBouquet_odd {n k ℓ : ℕ} (hn : 2
     (hlo : n * ℓ < k * (ℓ + 1)) (hhi : k * (ℓ + 2) < n * (ℓ + 1)) :
     Nonempty ((circularArcNerve n k).Realization ≃ₕ TopCat.sphereBouquet 1 (2 * ℓ + 1)) := by
   classical
-  set m := n - 1 - k
-  set d := m + 1
-  have hm1 : 1 ≤ m := by omega
-  have hmn : m < n := by omega
-  have hk_eq : k + d = n := by omega
-  have hlow_d : (ℓ + 1) * d < n := by
-    have hmul : (k + d) * (ℓ + 1) = k * (ℓ + 1) + d * (ℓ + 1) := by ring
-    have hmul2 : n * (ℓ + 1) = n * ℓ + n := by ring
-    rw [hk_eq, hmul2] at hmul; nlinarith
-  have hhi_d : n < (ℓ + 2) * d := by
-    have hmul : (k + d) * (ℓ + 2) = k * (ℓ + 2) + d * (ℓ + 2) := by ring
-    have hmul2 : n * (ℓ + 2) = n * (ℓ + 1) + n := by ring
-    rw [hk_eq, hmul2] at hmul; nlinarith
-  set r := n - (ℓ + 1) * d
-  have hr1 : 1 ≤ r := by omega
-  have hrd : r < d := by have : (ℓ + 2) * d = (ℓ + 1) * d + d := (by ring); omega
-  set a₀ := d - r
-  have ha₀1 : 1 ≤ a₀ := by omega
-  have ha₀m : a₀ ≤ m := by omega
-  have hb₀_eq : (ℓ + 1) * d = n - d + a₀ := by omega
+  obtain ⟨σ₀, hcard_odd, hcrit_unmatched⟩ := lexUnmatched_odd_critSet hn hk hlo hhi
   refine DiscreteVectorField.exists_homotopyEquiv_sphereBouquet (Set.toFinite _)
     (DiscreteVectorField.lexMatching_isGradient (circularArcNerve n k)) 1 (2 * ℓ + 1) ?_
-  have hcrit_iff : ∀ σ : Finset (Fin n),
-      (DiscreteVectorField.lexMatching (circularArcNerve n k)).IsCritical σ ↔
-        σ = {⟨0, by omega⟩} ∨ σ = critSet n d a₀ ((ℓ + 1) * d) := by
-    intro σ
-    rw [DiscreteVectorField.lexMatching_isCritical_iff,
-      mem_lexUnmatched_iff_inUnmatched hn hk n (by omega) le_rfl]
-    constructor
-    · intro hs
-      by_cases h0 : σ = {⟨0, by omega⟩}
-      · exact Or.inl h0
-      · obtain ⟨a, ha1, ham, hbmod, rfl⟩ := eq_critSet_of_inUnmatched_n hn hm1 hmn hs h0
-        have hb_val : n - d + a = ℓ * d + (r + a) := by
-          have : (ℓ + 1) * d = ℓ * d + d := by ring
-          omega
-        have hbmod' : (r + a) % d = 0 ∨ (r + a) % d = a := by
-          rw [hb_val, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod] at hbmod; exact hbmod
-        have ha_eq : a = a₀ := by
-          rcases hbmod' with h0m | ham'
-          · by_cases hlt : r + a < d
-            · rw [Nat.mod_eq_of_lt hlt] at h0m; omega
-            · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h0m; omega
-          · by_cases hlt : r + a < d
-            · rw [Nat.mod_eq_of_lt hlt] at ham'; omega
-            · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at ham'; omega
-        subst ha_eq; exact Or.inr (by rw [← hb₀_eq])
-    · rintro (rfl | rfl)
-      · exact Or.inl rfl
-      · exact critSet_inUnmatched hn hmn ha₀1 ha₀m hb₀_eq (Or.inl (Nat.mul_mod_left _ d))
-  have hcard_odd : (critSet n d a₀ ((ℓ + 1) * d)).card = 2 * ℓ + 2 := by
-    have hbmod : ((ℓ + 1) * d) % d = 0 := Nat.mul_mod_left (ℓ + 1) d
-    have hbdiv : ((ℓ + 1) * d) / d = ℓ + 1 := Nat.mul_div_cancel (ℓ + 1) (by omega)
-    rw [card_critSet ha₀1 (by omega) hlow_d (Or.inl hbmod), hbmod, hbdiv]
-    simp only [show ¬ (0 = a₀) by omega, ↓reduceIte]; omega
-  intro p
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  intro p; rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   have hfilt : Finset.univ.filter (fun σ : Finset (Fin n) ↦
       (DiscreteVectorField.lexMatching (circularArcNerve n k)).IsCritical σ ∧ σ.card = p + 1) =
-      if p = 0 then {{⟨0, by omega⟩}}
-      else if p = 2 * ℓ + 1 then {critSet n d a₀ ((ℓ + 1) * d)}
-      else ∅ := by
-    ext σ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hcrit_iff]
+      if p = 0 then {{⟨0, by omega⟩}} else if p = 2 * ℓ + 1 then {σ₀} else ∅ := by
+    ext σ; simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+      DiscreteVectorField.lexMatching_isCritical_iff, hcrit_unmatched]
     by_cases hp0 : p = 0
-    · subst hp0
-      simp only [zero_add, ↓reduceIte, Finset.mem_singleton]
+    · subst hp0; simp only [zero_add, ↓reduceIte, Finset.mem_singleton]
       exact ⟨fun ⟨h, hc⟩ ↦ h.elim id (fun he ↦ by rw [he, hcard_odd] at hc; omega),
         fun h ↦ ⟨Or.inl h, h ▸ Finset.card_singleton _⟩⟩
     · by_cases hp1 : p = 2 * ℓ + 1
-      · subst hp1
-        simp only [hp0, ↓reduceIte, Finset.mem_singleton]
+      · subst hp1; simp only [hp0, ↓reduceIte, Finset.mem_singleton]
         exact ⟨fun ⟨h, hc⟩ ↦ h.elim (fun he ↦ by rw [he, Finset.card_singleton] at hc; omega) id,
           fun h ↦ ⟨Or.inr h, h ▸ hcard_odd⟩⟩
       · simp only [hp0, hp1, ↓reduceIte, Finset.notMem_empty, iff_false, not_and]
-        rintro (rfl | rfl)
-        · simp [hp0]
-        · omega
-  rw [hfilt]
-  by_cases hp0 : p = 0
+        rintro (rfl | rfl) <;> [simp [hp0]; omega]
+  rw [hfilt]; by_cases hp0 : p = 0
   · subst hp0; simp
   · by_cases hp1 : p = 2 * ℓ + 1
     · subst hp1; simp
@@ -1465,3 +1450,42 @@ theorem circularArcNerve_seven_four_homotopyEquiv_sphere :
 end Witnesses
 
 end PreAbstractSimplicialComplex
+
+namespace PaperLib.CircularArcNerve
+
+open PreAbstractSimplicialComplex
+
+/-- Stage-by-stage characterization of `lexUnmatched (circularArcNerve n k) v` for
+`1 ≤ v ≤ n`. -/
+theorem mem_lexUnmatched_circularArcNerve_iff {n k : ℕ} (hn : 2 ≤ n) (hk : k + 1 < n)
+    {v : ℕ} (hv1 : 1 ≤ v) (hvn : v ≤ n) (s : Finset (Fin n)) :
+    s ∈ DiscreteVectorField.lexUnmatched (circularArcNerve n k) v ↔
+      s = {⟨0, by omega⟩} ∨
+        ∃ hne : s.Nonempty, (⟨0, by omega⟩ : Fin n) ∉ s ∧
+          let a := (s.min' hne).val
+          let b := (s.max' hne).val
+          let m := n - 1 - k
+          let d := m + 1
+          (1 ≤ a ∧ a ≤ m ∧ n - m ≤ b ∧ b ≤ n - 1 ∧ b - a ≤ n - d) ∧
+          (∀ x ∈ s, x.val < b → ∃ y ∈ s, x.val < y.val ∧ y.val ≤ x.val + m) ∧
+          (let u := min (v - 1) m
+           if u < a then n - d + u + 1 ≤ b
+           else b = n - d + a ∧ ∀ x ∈ s, ¬ (a < x.val ∧ x.val ≤ m)) ∧
+          (∀ w, d ≤ w → w < v → w ≤ b →
+            (w % d = 0 → ∃ hw : w < n, ⟨w, hw⟩ ∈ s ∧
+              ∀ x ∈ s, ¬ (w < x.val ∧ x.val < w + a ∧ x.val ≤ b)) ∧
+            (w % d = a → ∃ hw : w < n, ⟨w, hw⟩ ∈ s ∧
+              ∀ x ∈ s, ¬ (w < x.val ∧ x.val < (w / d + 1) * d ∧ x.val ≤ b))) :=
+  mem_lexUnmatched_iff_inUnmatched hn hk v hv1 hvn s
+
+/-- In the odd-sphere regime `n * ℓ < k * (ℓ + 1)` and `k * (ℓ + 2) < n * (ℓ + 1)`, the terminal
+unmatched simplices of `circularArcNerve n k` are `{0}` and one `(2 * ℓ + 1)`-simplex. -/
+theorem exists_crit_lexUnmatched_circularArcNerve_odd {n k ℓ : ℕ} (hn : 2 ≤ n) (hk : k + 1 < n)
+    (hlo : n * ℓ < k * (ℓ + 1)) (hhi : k * (ℓ + 2) < n * (ℓ + 1)) :
+    ∃ σ₀ : Finset (Fin n), σ₀.card = 2 * ℓ + 2 ∧
+      ∀ s : Finset (Fin n),
+        s ∈ DiscreteVectorField.lexUnmatched (circularArcNerve n k) n ↔
+          s = {⟨0, by omega⟩} ∨ s = σ₀ :=
+  lexUnmatched_odd_critSet hn hk hlo hhi
+
+end PaperLib.CircularArcNerve

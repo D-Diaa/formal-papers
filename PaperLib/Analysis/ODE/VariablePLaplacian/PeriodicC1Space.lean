@@ -196,16 +196,25 @@ instance instSMul : SMul ℝ (PeriodicC1 T) where
       periodic_deriv' := fun hT ↦ by simp [u.periodic_deriv' hT] }
 
 @[simp] theorem toFun_zero : (0 : PeriodicC1 T).toFun = 0 := rfl
+
 @[simp] theorem derivFun_zero : (0 : PeriodicC1 T).derivFun = 0 := rfl
+
 @[simp] theorem toFun_add (u v : PeriodicC1 T) : (u + v).toFun = u.toFun + v.toFun := rfl
+
 @[simp] theorem derivFun_add (u v : PeriodicC1 T) :
     (u + v).derivFun = u.derivFun + v.derivFun := rfl
+
 @[simp] theorem toFun_neg (u : PeriodicC1 T) : (-u).toFun = -u.toFun := rfl
+
 @[simp] theorem derivFun_neg (u : PeriodicC1 T) : (-u).derivFun = -u.derivFun := rfl
+
 @[simp] theorem toFun_sub (u v : PeriodicC1 T) : (u - v).toFun = u.toFun - v.toFun := rfl
+
 @[simp] theorem derivFun_sub (u v : PeriodicC1 T) :
     (u - v).derivFun = u.derivFun - v.derivFun := rfl
+
 @[simp] theorem toFun_smul (c : ℝ) (u : PeriodicC1 T) : (c • u).toFun = c • u.toFun := rfl
+
 @[simp] theorem derivFun_smul (c : ℝ) (u : PeriodicC1 T) :
     (c • u).derivFun = c • u.derivFun := rfl
 
@@ -596,12 +605,17 @@ theorem const_toFun (T a : ℝ) :
     (const T a).toFun = ContinuousMap.const (Set.Icc (0 : ℝ) T) a := by rfl
 
 @[simp] theorem const_derivFun (T a : ℝ) : (const T a).derivFun = 0 := by rfl
+
 @[simp] theorem const_zero (T : ℝ) : const T 0 = 0 := by ext t <;> rfl
+
 @[simp] theorem const_add (T a b : ℝ) : const T (a + b) = const T a + const T b := by
   ext t <;> simp
+
 @[simp] theorem const_sub (T a b : ℝ) : const T (a - b) = const T a - const T b := by
   ext t <;> simp
+
 @[simp] theorem const_neg (T a : ℝ) : const T (-a) = -const T a := by ext t <;> simp
+
 @[simp] theorem const_smul (T c a : ℝ) : const T (c * a) = c • const T a := by ext t <;> simp
 
 /-- For any `T` and `a`, `‖const T a‖ ≤ |a|`. -/

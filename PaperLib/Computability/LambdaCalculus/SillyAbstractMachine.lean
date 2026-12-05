@@ -80,8 +80,11 @@ theorem SillyMAMLabel.isPrincipal_def (l : SillyMAMLabel) :
   cases l <;> rfl
 
 @[simp] theorem SillyMAMLabel.isPrincipal_sea1 : SillyMAMLabel.sea1.isPrincipal = false := by rfl
+
 @[simp] theorem SillyMAMLabel.isPrincipal_sea2 : SillyMAMLabel.sea2.isPrincipal = false := by rfl
+
 @[simp] theorem SillyMAMLabel.isPrincipal_m : SillyMAMLabel.m.isPrincipal = true := by rfl
+
 @[simp] theorem SillyMAMLabel.isPrincipal_e : SillyMAMLabel.e.isPrincipal = true := by rfl
 
 /-- Ordered list of all binder occurrences across partial answers, code, stack, and environment. -/
@@ -131,6 +134,7 @@ theorem envVars_def (E : List (V × PreTerm V)) :
   cases E <;> rfl
 
 @[simp] theorem envVars_nil : envVars ([] : List (V × PreTerm V)) = ∅ := by rfl
+
 @[simp] theorem envVars_cons (x : V) (u : PreTerm V) (E : List (V × PreTerm V)) :
     envVars ((x, u) :: E) = insert x (envVars E) := by rfl
 
@@ -165,6 +169,7 @@ theorem pansVars_def (ps : List (PreTerm V × V)) :
   cases ps <;> rfl
 
 @[simp] theorem pansVars_nil : pansVars ([] : List (PreTerm V × V)) = ∅ := by rfl
+
 @[simp] theorem pansVars_cons (v : PreTerm V) (x : V) (ps : List (PreTerm V × V)) :
     pansVars ((v, x) :: ps) = insert x (pansVars ps) := by rfl
 
@@ -200,6 +205,7 @@ theorem decodeStack_def (π : List (PreTerm V)) :
   cases π <;> rfl
 
 @[simp] theorem decodeStack_nil : decodeStack ([] : List (PreTerm V)) = .hole := by rfl
+
 @[simp] theorem decodeStack_cons (u : PreTerm V) (π : List (PreTerm V)) :
     decodeStack (u :: π) = (decodeStack π).comp (.appL .hole (Term.mk u)) := by rfl
 
@@ -230,6 +236,7 @@ theorem decodeEnv_def (E : List (V × PreTerm V)) :
   cases E <;> rfl
 
 @[simp] theorem decodeEnv_nil : decodeEnv ([] : List (V × PreTerm V)) = .hole := by rfl
+
 @[simp] theorem decodeEnv_cons (x : V) (u : PreTerm V) (E : List (V × PreTerm V)) :
     decodeEnv ((x, u) :: E) = (decodeEnv E).comp (.esub .hole x (Term.mk u)) := by rfl
 

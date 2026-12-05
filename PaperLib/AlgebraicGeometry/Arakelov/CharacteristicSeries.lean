@@ -51,15 +51,19 @@ theorem invTodd_def :
 /-- The constant term of `invTodd R` equals `1`. -/
 @[simp, grind =] theorem constantCoeff_invTodd : constantCoeff (invTodd R) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_invTodd]; simp
+
 /-- Degree-$1$ coefficient of `invTodd R` equals `-1 / 2`. -/
 theorem coeff_one_invTodd : coeff 1 (invTodd R) = algebraMap ℚ R (-1 / 2) := by
   rw [coeff_invTodd]; norm_num [Nat.factorial]
+
 /-- Degree-$2$ coefficient of `invTodd R` equals `1 / 6`. -/
 theorem coeff_two_invTodd : coeff 2 (invTodd R) = algebraMap ℚ R (1 / 6) := by
   rw [coeff_invTodd]; norm_num [Nat.factorial]
+
 /-- Degree-$3$ coefficient of `invTodd R` equals `-1 / 24`. -/
 theorem coeff_three_invTodd : coeff 3 (invTodd R) = algebraMap ℚ R (-1 / 24) := by
   rw [coeff_invTodd]; norm_num [Nat.factorial]
+
 /-- Degree-$4$ coefficient of `invTodd R` equals `1 / 120`. -/
 theorem coeff_four_invTodd : coeff 4 (invTodd R) = algebraMap ℚ R (1 / 120) := by
   rw [coeff_invTodd]; norm_num [Nat.factorial]
@@ -119,13 +123,16 @@ $(2^{k + 1} - 1) B'_{k + 1} / (k + 1)!$ in `R`. -/
 @[simp, grind =] theorem constantCoeff_equivariantToddNegOne :
     constantCoeff (equivariantToddNegOne R) = algebraMap ℚ R (1 / 2) := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_equivariantToddNegOne]; norm_num
+
 /-- Degree-$1$ coefficient of `equivariantToddNegOne R` equals `1 / 4`. -/
 theorem coeff_one_equivariantToddNegOne :
     coeff 1 (equivariantToddNegOne R) = algebraMap ℚ R (1 / 4) := by
   rw [coeff_equivariantToddNegOne]; norm_num [Nat.factorial, bernoulli'_two]
+
 /-- Degree-$2$ coefficient of `equivariantToddNegOne R` vanishes. -/
 theorem coeff_two_equivariantToddNegOne : coeff 2 (equivariantToddNegOne R) = 0 := by
   simp [coeff_equivariantToddNegOne, bernoulli'_three]
+
 /-- Degree-$3$ coefficient of `equivariantToddNegOne R` equals `-1 / 48`. -/
 theorem coeff_three_equivariantToddNegOne :
     coeff 3 (equivariantToddNegOne R) = algebraMap ℚ R (-1 / 48) := by
@@ -294,10 +301,12 @@ theorem gilletSouleRSeries_def : gilletSouleRSeries =
 @[simp, grind =] theorem constantCoeff_gilletSouleRSeries :
     PowerSeries.constantCoeff gilletSouleRSeries = 0 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_gilletSouleRSeries]; simp
+
 /-- Odd-degree coefficient evaluation of `gilletSouleRSeries`. -/
 theorem coeff_two_mul_add_one_gilletSouleRSeries (k : ℕ) :
     PowerSeries.coeff (2 * k + 1) gilletSouleRSeries = gilletSouleRCoeff k := by
   rw [coeff_gilletSouleRSeries]; simp [Nat.mul_add_div]
+
 /-- Even-degree coefficients of `gilletSouleRSeries` vanish. -/
 theorem coeff_gilletSouleRSeries_of_even {m : ℕ} (hm : Even m) :
     PowerSeries.coeff m gilletSouleRSeries = 0 := by
@@ -459,9 +468,11 @@ variable {R S : Type*} [CommRing R] [CommRing S] {n : ℕ} {t : R}
 
 /-- Extraction of the root-of-unity relation `t ^ n = 1` from `IsCyclotomicLocalized R n t`. -/
 theorem IsCyclotomicLocalized.pow_eq_one (ht : IsCyclotomicLocalized R n t) : t ^ n = 1 := ht.1
+
 /-- Extraction of invertibility of `1 - t ^ k` for `0 < k < n`. -/
 theorem IsCyclotomicLocalized.isUnit_one_sub_pow (ht : IsCyclotomicLocalized R n t) {k : ℕ}
     (hk0 : 0 < k) (hkn : k < n) : IsUnit (1 - t ^ k) := ht.2 k hk0 hkn
+
 /-- Invertibility of `t ^ k - 1` for `0 < k < n`. -/
 theorem IsCyclotomicLocalized.isUnit_pow_sub_one (ht : IsCyclotomicLocalized R n t) {k : ℕ}
     (hk0 : 0 < k) (hkn : k < n) : IsUnit (t ^ k - 1) := by

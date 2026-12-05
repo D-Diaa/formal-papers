@@ -40,12 +40,15 @@ private lemma singleton_add_eq_vadd {F : Type*} [AddCommGroup F] (v : F) (S : Se
     ({v} : Set F) + S = v +ᵥ S := Set.ext fun x ↦ by
   simp only [mem_add, mem_singleton_iff, mem_vadd_set, vadd_eq_add]
   exact ⟨fun ⟨_, rfl, y, hy, h⟩ ↦ ⟨y, hy, h⟩, fun ⟨y, hy, h⟩ ↦ ⟨v, rfl, y, hy, h⟩⟩
+
 private lemma vadd_add_vadd {F : Type*} [AddCommGroup F] (u v : F) (A B : Set F) :
     (u +ᵥ A) + (v +ᵥ B) = (u + v) +ᵥ (A + B) := by
   rw [← singleton_add_eq_vadd, ← singleton_add_eq_vadd, ← singleton_add_eq_vadd,
     add_add_add_comm, Set.singleton_add_singleton]
+
 private lemma zero_set_eq_singleton {F : Type*} [Zero F] : (0 : Set F) = {0} := by
   ext x; simp [Set.mem_zero]
+
 private lemma isPolytope_vadd {E : Type*} [AddCommGroup E] [Module ℝ E] (v : E) {P : Set E}
     (hP : IsPolytope P) : IsPolytope (v +ᵥ P) :=
   singleton_add_eq_vadd v P ▸ (isPolytope_singleton v).add hP
@@ -60,30 +63,39 @@ a Minkowski sum $P = Q + R$ of polytopes neither positively homothetic to $P$. -
 def IsMinkowskiDecomposable (P : Set E) : Prop :=
   IsPolytope P ∧ ∃ Q R : Set E,
     IsPolytope Q ∧ IsPolytope R ∧ P = Q + R ∧ ¬ IsHomotheticSet Q P ∧ ¬ IsHomotheticSet R P
+
 theorem isMinkowskiDecomposable_def (P : Set E) :
     IsMinkowskiDecomposable P = (IsPolytope P ∧ ∃ Q R : Set E,
       IsPolytope Q ∧ IsPolytope R ∧ P = Q + R ∧
         ¬ IsHomotheticSet Q P ∧ ¬ IsHomotheticSet R P) := by rfl
+
 @[simp, grind =] theorem isMinkowskiDecomposable_iff {P : Set E} :
     IsMinkowskiDecomposable P ↔ IsPolytope P ∧ ∃ Q R : Set E,
       IsPolytope Q ∧ IsPolytope R ∧ P = Q + R ∧
         ¬ IsHomotheticSet Q P ∧ ¬ IsHomotheticSet R P := by rfl
+
 theorem IsMinkowskiDecomposable.isPolytope {P : Set E} (hP : IsMinkowskiDecomposable P) :
     IsPolytope P := hP.1
 
 /-- A subset $P \subseteq E$ is **Minkowski indecomposable** if $P$ is a convex polytope that is
 not Minkowski decomposable. -/
 def IsMinkowskiIndecomposable (P : Set E) : Prop := IsPolytope P ∧ ¬ IsMinkowskiDecomposable P
+
 theorem isMinkowskiIndecomposable_def (P : Set E) :
     IsMinkowskiIndecomposable P = (IsPolytope P ∧ ¬ IsMinkowskiDecomposable P) := by rfl
+
 @[simp, grind =] theorem isMinkowskiIndecomposable_iff {P : Set E} :
     IsMinkowskiIndecomposable P ↔ IsPolytope P ∧ ¬ IsMinkowskiDecomposable P := by rfl
+
 theorem IsMinkowskiIndecomposable.isPolytope {P : Set E} (hP : IsMinkowskiIndecomposable P) :
     IsPolytope P := hP.1
+
 theorem IsMinkowskiDecomposable.not_isMinkowskiIndecomposable {P : Set E}
     (hP : IsMinkowskiDecomposable P) : ¬ IsMinkowskiIndecomposable P := fun h ↦ h.2 hP
+
 theorem IsMinkowskiIndecomposable.not_isMinkowskiDecomposable {P : Set E}
     (hP : IsMinkowskiIndecomposable P) : ¬ IsMinkowskiDecomposable P := hP.2
+
 theorem IsPolytope.isMinkowskiDecomposable_or_isMinkowskiIndecomposable {P : Set E}
     (hP : IsPolytope P) : IsMinkowskiDecomposable P ∨ IsMinkowskiIndecomposable P := by
   by_cases h : IsMinkowskiDecomposable P <;> [exact Or.inl h; exact Or.inr ⟨hP, h⟩]
@@ -99,6 +111,7 @@ theorem isMinkowskiIndecomposable_iff_forall {P : Set E} :
       · exact Or.inl hQP
       · exact Or.inr (h hP Q R hQ hR hsum hQP),
     fun h _ Q R hQ hR hsum hQP ↦ (h Q R hQ hR hsum).resolve_left hQP⟩
+
 theorem IsMinkowskiIndecomposable.isHomotheticSet_or_isHomotheticSet {P Q R : Set E}
     (hP : IsMinkowskiIndecomposable P) (hQ : IsPolytope Q) (hR : IsPolytope R)
     (hsum : P = Q + R) : IsHomotheticSet Q P ∨ IsHomotheticSet R P :=
@@ -118,6 +131,7 @@ private lemma affineEquiv_image_eq {F : Type*} [AddCommGroup F] [Module ℝ F]
   simp only [mem_image, mem_vadd_set, vadd_eq_add]
   exact ⟨fun ⟨s, hs, hsy⟩ ↦ ⟨e.linear s, ⟨s, hs, rfl⟩, (he s).symm.trans hsy⟩,
     fun ⟨_, ⟨s, hs, rfl⟩, hsy⟩ ↦ ⟨s, hs, (he s).trans hsy⟩⟩
+
 private lemma isMinkowskiDecomposable_vadd_of {P : Set E} (hP : IsMinkowskiDecomposable P)
     (v : E) : IsMinkowskiDecomposable (v +ᵥ P) := by
   obtain ⟨hPp, Q, R, hQ, hR, hsum, hQP, hRP⟩ := isMinkowskiDecomposable_iff.mp hP
@@ -125,6 +139,7 @@ private lemma isMinkowskiDecomposable_vadd_of {P : Set E} (hP : IsMinkowskiDecom
     hR, by rw [hsum, ← zero_vadd E R, vadd_add_vadd, add_zero, zero_vadd],
     fun h ↦ hQP ((isHomotheticSet_vadd_right v Q P).mp ((isHomotheticSet_vadd_left v Q _).mp h)),
     fun h ↦ hRP ((isHomotheticSet_vadd_right v R P).mp h)⟩
+
 private lemma isMinkowskiDecomposable_image_affineEquiv_of {F : Type*} [AddCommGroup F]
     [Module ℝ F] {P : Set E} (hP : IsMinkowskiDecomposable P) (e : E ≃ᵃ[ℝ] F) :
     IsMinkowskiDecomposable (e '' P) := by
@@ -142,6 +157,7 @@ theorem isMinkowskiDecomposable_image_affineEquiv_iff {F : Type*} [AddCommGroup 
   ⟨fun h ↦ (show (e.symm : F → E) '' (e '' P) = P by ext; simp) ▸
       isMinkowskiDecomposable_image_affineEquiv_of h e.symm,
     fun h ↦ isMinkowskiDecomposable_image_affineEquiv_of h e⟩
+
 theorem isMinkowskiIndecomposable_image_affineEquiv_iff {F : Type*} [AddCommGroup F]
     [Module ℝ F] (e : E ≃ᵃ[ℝ] F) (P : Set E) :
     IsMinkowskiIndecomposable (e '' P) ↔ IsMinkowskiIndecomposable P :=
@@ -151,38 +167,48 @@ theorem isMinkowskiIndecomposable_image_affineEquiv_iff {F : Type*} [AddCommGrou
     fun h ↦ ⟨affineEquiv_image_eq e P ▸
       isPolytope_vadd (e 0) (h.1.image_linearMap e.linear.toLinearMap),
       fun hd ↦ h.2 ((isMinkowskiDecomposable_image_affineEquiv_iff e P).mp hd)⟩⟩
+
 theorem isMinkowskiDecomposable_image_linearEquiv_iff {F : Type*} [AddCommGroup F] [Module ℝ F]
     (e : E ≃ₗ[ℝ] F) (P : Set E) : IsMinkowskiDecomposable (e '' P) ↔ IsMinkowskiDecomposable P :=
   isMinkowskiDecomposable_image_affineEquiv_iff e.toAffineEquiv P
+
 theorem isMinkowskiIndecomposable_image_linearEquiv_iff {F : Type*} [AddCommGroup F]
     [Module ℝ F] (e : E ≃ₗ[ℝ] F) (P : Set E) :
     IsMinkowskiIndecomposable (e '' P) ↔ IsMinkowskiIndecomposable P :=
   isMinkowskiIndecomposable_image_affineEquiv_iff e.toAffineEquiv P
+
 theorem isMinkowskiDecomposable_vadd_iff (v : E) (P : Set E) :
     IsMinkowskiDecomposable (v +ᵥ P) ↔ IsMinkowskiDecomposable P :=
   ⟨fun h ↦ (neg_vadd_vadd v P) ▸ isMinkowskiDecomposable_vadd_of h (-v),
     fun h ↦ isMinkowskiDecomposable_vadd_of h v⟩
+
 theorem isMinkowskiIndecomposable_vadd_iff (v : E) (P : Set E) :
     IsMinkowskiIndecomposable (v +ᵥ P) ↔ IsMinkowskiIndecomposable P :=
   ⟨fun h ↦ ⟨(neg_vadd_vadd v P) ▸ isPolytope_vadd (-v) h.1,
       fun hd ↦ h.2 ((isMinkowskiDecomposable_vadd_iff v P).mpr hd)⟩,
     fun h ↦ ⟨isPolytope_vadd v h.1, fun hd ↦ h.2 ((isMinkowskiDecomposable_vadd_iff v P).mp hd)⟩⟩
+
 theorem isMinkowskiDecomposable_smul_iff_of_ne_zero {r : ℝ} (hr : r ≠ 0) (P : Set E) :
     IsMinkowskiDecomposable (r • P) ↔ IsMinkowskiDecomposable P :=
   isMinkowskiDecomposable_image_linearEquiv_iff (LinearEquiv.smulOfNeZero ℝ E r hr) P
+
 theorem isMinkowskiIndecomposable_smul_iff_of_ne_zero {r : ℝ} (hr : r ≠ 0) (P : Set E) :
     IsMinkowskiIndecomposable (r • P) ↔ IsMinkowskiIndecomposable P :=
   isMinkowskiIndecomposable_image_linearEquiv_iff (LinearEquiv.smulOfNeZero ℝ E r hr) P
+
 theorem isMinkowskiDecomposable_neg_iff (P : Set E) :
     IsMinkowskiDecomposable (-P) ↔ IsMinkowskiDecomposable P := by
   simpa using isMinkowskiDecomposable_smul_iff_of_ne_zero (r := -1) (by norm_num) P
+
 theorem isMinkowskiIndecomposable_neg_iff (P : Set E) :
     IsMinkowskiIndecomposable (-P) ↔ IsMinkowskiIndecomposable P := by
   simpa using isMinkowskiIndecomposable_smul_iff_of_ne_zero (r := -1) (by norm_num) P
+
 theorem IsHomotheticSet.isMinkowskiDecomposable_iff {P Q : Set E} (hPQ : IsHomotheticSet P Q) :
     IsMinkowskiDecomposable P ↔ IsMinkowskiDecomposable Q := by
   obtain ⟨v, r, hr, rfl⟩ := isHomotheticSet_iff.mp hPQ
   rw [isMinkowskiDecomposable_vadd_iff, isMinkowskiDecomposable_smul_iff_of_ne_zero hr.ne']
+
 theorem IsHomotheticSet.isMinkowskiIndecomposable_iff {P Q : Set E}
     (hPQ : IsHomotheticSet P Q) : IsMinkowskiIndecomposable P ↔ IsMinkowskiIndecomposable Q := by
   obtain ⟨v, r, hr, rfl⟩ := isHomotheticSet_iff.mp hPQ
@@ -195,6 +221,7 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 theorem isMinkowskiDecomposable_image_linearIsometryEquiv_iff (e : E ≃ₗᵢ[ℝ] F) (P : Set E) :
     IsMinkowskiDecomposable (e '' P) ↔ IsMinkowskiDecomposable P :=
   isMinkowskiDecomposable_image_linearEquiv_iff e.toLinearEquiv P
+
 theorem isMinkowskiIndecomposable_image_linearIsometryEquiv_iff (e : E ≃ₗᵢ[ℝ] F) (P : Set E) :
     IsMinkowskiIndecomposable (e '' P) ↔ IsMinkowskiIndecomposable P :=
   isMinkowskiIndecomposable_image_linearEquiv_iff e.toLinearEquiv P
@@ -208,11 +235,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private def ptBody (v : E) : ConvexBody E :=
   ⟨{v}, convex_singleton v, isCompact_singleton, singleton_nonempty v⟩
+
 private lemma ptBody_coe (v : E) : ((ptBody v : ConvexBody E) : Set E) = {v} := rfl
+
 private lemma ptBody_supportFun (v : E) (f : StrongDual ℝ E) : (ptBody v).supportFun f = f v := by
   rw [ConvexBody.supportFun_def, ptBody_coe, image_singleton, csSup_singleton]
+
 private lemma ptBody_width (v : E) (f : StrongDual ℝ E) : (ptBody v).width f = 0 := by
   rw [ConvexBody.width_def, ptBody_supportFun, ptBody_supportFun, neg_apply, add_neg_cancel]
+
 private lemma exists_width_pos_of_ne {K : ConvexBody E} {x y : E} (hx : x ∈ K) (hy : y ∈ K)
     (hxy : x ≠ y) : ∃ φ : StrongDual ℝ E, 0 < K.width φ := by
   obtain ⟨φ, _, hφ⟩ := exists_dual_vector'' (𝕜 := ℝ) (x - y)
@@ -335,6 +366,7 @@ private lemma convexHull_union_convexHull {E : Type*} [AddCommGroup E] [Module �
     (convexHull_min (union_subset ((subset_convexHull ℝ (A ∪ B)).trans' subset_union_left)
       (convexHull_mono subset_union_right)) (convex_convexHull ℝ (A ∪ B)))
     (convexHull_mono (union_subset_union_right A (subset_convexHull ℝ B)))
+
 private lemma combo_mem_smul_of_convex {F : Type*} [AddCommGroup F] [Module ℝ F]
     {P : Set F} (hP : Convex ℝ P) {u v : F} {r₁ r₂ a b : ℝ}
     (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂) (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -352,11 +384,13 @@ $(P_1 \times \{0\} \times \{0\}) \cup (\{0\} \times P_2 \times \{1\})$. -/
 def polytopeJoin (P₁ : Set E₁) (P₂ : Set E₂) : Set (E₁ × E₂ × ℝ) :=
   convexHull ℝ ((fun x ↦ (x, (0 : E₂), (0 : ℝ))) '' P₁ ∪
     (fun y ↦ ((0 : E₁), y, (1 : ℝ))) '' P₂)
+
 theorem polytopeJoin_def (P₁ : Set E₁) (P₂ : Set E₂) :
     polytopeJoin P₁ P₂ = convexHull ℝ ((fun x ↦ (x, (0 : E₂), (0 : ℝ))) '' P₁ ∪
       (fun y ↦ ((0 : E₁), y, (1 : ℝ))) '' P₂) := by rfl
 
 private def joinInlAffine : E₁ →ᵃ[ℝ] E₁ × E₂ × ℝ := (LinearMap.inl ℝ E₁ (E₂ × ℝ)).toAffineMap
+
 private def joinInrAffine : E₂ →ᵃ[ℝ] E₁ × E₂ × ℝ where
   toFun y := (0, y, 1)
   linear := (LinearMap.inr ℝ E₁ (E₂ × ℝ)).comp (LinearMap.inl ℝ E₂ ℝ)
@@ -540,6 +574,7 @@ theorem isMinkowskiIndecomposable_empty {E : Type*} [AddCommGroup E] [Module ℝ
   · rcases eq_empty_or_nonempty R with rfl | ⟨r, hr⟩
     · exact Or.inr (isHomotheticSet_refl ∅)
     · exact False.elim (notMem_empty (q + r) (hsum ▸ add_mem_add hq hr))
+
 theorem isMinkowskiIndecomposable_singleton {E : Type*} [AddCommGroup E] [Module ℝ E] (x : E) :
     IsMinkowskiIndecomposable ({x} : Set E) := by
   refine isMinkowskiIndecomposable_iff_forall.mpr ⟨isPolytope_singleton x, fun Q R _ _ hsum ↦ ?_⟩
@@ -553,10 +588,12 @@ theorem isMinkowskiIndecomposable_singleton {E : Type*} [AddCommGroup E] [Module
 
 private def stdCoordSimplex (k : ℕ) : Set (Fin k → ℝ) :=
   convexHull ℝ (insert 0 (Set.range fun i : Fin k ↦ Pi.single i (1 : ℝ)))
+
 private lemma isPolytope_stdCoordSimplex (k : ℕ) : IsPolytope (stdCoordSimplex k) := by
   classical
   let S : Finset (Fin k → ℝ) := insert 0 (Finset.univ.image fun i : Fin k ↦ Pi.single i (1 : ℝ))
   exact isPolytope_iff.mpr ⟨S, by rw [stdCoordSimplex]; congr 1; ext x; simp [S]⟩
+
 private def joinToCoordLinearEquiv (k : ℕ) :
     ((Fin 0 → ℝ) × (Fin k → ℝ) × ℝ) ≃ₗ[ℝ] (Fin (k + 1) → ℝ) where
   toFun p := Fin.cons (p.2.2 - ∑ j : Fin k, p.2.1 j) p.2.1
@@ -572,6 +609,7 @@ private def joinToCoordLinearEquiv (k : ℕ) :
   left_inv p := Prod.ext (Subsingleton.elim _ _)
     (Prod.ext rfl (by simp only [Fin.cons_zero, Fin.cons_succ]; ring))
   right_inv z := by ext i; exact Fin.cases (by simp [Fin.tail]) (fun _ ↦ rfl) i
+
 private lemma isMinkowskiIndecomposable_stdCoordSimplex :
     ∀ k : ℕ, IsMinkowskiIndecomposable (stdCoordSimplex k)
   | 0 => by
@@ -698,6 +736,7 @@ theorem isMinkowskiIndecomposable_closedSimplex {E : Type*} [AddCommGroup E] [Mo
 theorem IsSimplex.isMinkowskiIndecomposable {E : Type*} [AddCommGroup E] [Module ℝ E]
     {K : Set E} (hK : IsSimplex K) : IsMinkowskiIndecomposable K := by
   obtain ⟨_, s, rfl⟩ := isSimplex_iff.mp hK; exact isMinkowskiIndecomposable_closedSimplex s
+
 theorem isMinkowskiIndecomposable_segment {E : Type*} [AddCommGroup E] [Module ℝ E]
     (x y : E) : IsMinkowskiIndecomposable (segment ℝ x y) := by
   rcases eq_or_ne x y with rfl | hxy
@@ -708,6 +747,7 @@ theorem isMinkowskiIndecomposable_segment {E : Type*} [AddCommGroup E] [Module �
         show Set.range s.points = {x, y} by simp [s, Matrix.range_cons, Matrix.range_empty,
           Set.pair_comm], convexHull_pair]
     exact hs ▸ isMinkowskiIndecomposable_closedSimplex s
+
 theorem isMinkowskiIndecomposable_fullSimplex (n : ℕ) :
     IsMinkowskiIndecomposable (TauCeti.fullSimplex n) :=
   IsSimplex.isMinkowskiIndecomposable

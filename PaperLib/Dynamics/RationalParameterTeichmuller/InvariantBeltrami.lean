@@ -57,6 +57,7 @@ private lemma countable_critical_locus_of_nonconstant {f : ℂ → ℂ} (hf : Di
     exact heq ▸ Metric.isOpen_ball.preimage continuous_subtype_val
   have : Countable S := countable_of_Lindelof_of_discrete
   exact Set.countable_coe_iff.mp this
+
 /-- Every nonconstant entire map $f : \mathbb{C} \to \mathbb{C}$ is backward nonsingular with
 respect to planar Lebesgue measure (`QuasiMeasurePreserving f volume volume`). -/
 theorem _root_.Differentiable.quasiMeasurePreserving_volume {f : ℂ → ℂ} (hf : Differentiable ℂ f)
@@ -104,39 +105,48 @@ section InvariantBeltramiDefs
 /-- Holomorphic $f$-invariance $\mu(f(z)) \overline{f'(z)} = \mu(z) f'(z)$ for a.e. $z \in U$. -/
 def IsHolomorphicBeltramiInvariantOn (f μ : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∀ᵐ z : ℂ ∂volume.restrict U, μ (f z) * star (deriv f z) = μ z * deriv f z
+
 /-- Definitional unfolding of `Dynamics.IsHolomorphicBeltramiInvariantOn`. -/
 lemma isHolomorphicBeltramiInvariantOn_def (f μ : ℂ → ℂ) (U : Set ℂ) :
     IsHolomorphicBeltramiInvariantOn f μ U =
       (∀ᵐ z : ℂ ∂volume.restrict U, μ (f z) * star (deriv f z) = μ z * deriv f z) := rfl
+
 /-- Unfolding characterization of `Dynamics.IsHolomorphicBeltramiInvariantOn`. -/
 @[simp, grind =] lemma isHolomorphicBeltramiInvariantOn_iff {f μ : ℂ → ℂ} {U : Set ℂ} :
     IsHolomorphicBeltramiInvariantOn f μ U ↔
       ∀ᵐ z : ℂ ∂volume.restrict U, μ (f z) * star (deriv f z) = μ z * deriv f z := Iff.rfl
+
 /-- Subset monotonicity of `Dynamics.IsHolomorphicBeltramiInvariantOn`. -/
 theorem IsHolomorphicBeltramiInvariantOn.mono {f μ : ℂ → ℂ} {U V : Set ℂ}
     (h : IsHolomorphicBeltramiInvariantOn f μ U) (hVU : V ⊆ U) :
     IsHolomorphicBeltramiInvariantOn f μ V := ae_mono (Measure.restrict_mono hVU le_rfl) h
+
 /-- Global holomorphic $f$-invariance $\mu(f(z)) \overline{f'(z)} = \mu(z) f'(z)$ a.e. -/
 def IsHolomorphicBeltramiInvariant (f μ : ℂ → ℂ) : Prop :=
   ∀ᵐ z : ℂ ∂(volume : Measure ℂ), μ (f z) * star (deriv f z) = μ z * deriv f z
+
 /-- Definitional unfolding of `Dynamics.IsHolomorphicBeltramiInvariant`. -/
 lemma isHolomorphicBeltramiInvariant_def (f μ : ℂ → ℂ) :
     IsHolomorphicBeltramiInvariant f μ =
       (∀ᵐ z : ℂ ∂(volume : Measure ℂ), μ (f z) * star (deriv f z) = μ z * deriv f z) := rfl
+
 /-- Unfolding characterization of `Dynamics.IsHolomorphicBeltramiInvariant`. -/
 @[simp, grind =] lemma isHolomorphicBeltramiInvariant_iff {f μ : ℂ → ℂ} :
     IsHolomorphicBeltramiInvariant f μ ↔
       ∀ᵐ z : ℂ ∂(volume : Measure ℂ), μ (f z) * star (deriv f z) = μ z * deriv f z := Iff.rfl
+
 /-- Global holomorphic $f$-invariance coincides with `IsHolomorphicBeltramiInvariantOn` on
 `Set.univ`. -/
 theorem isHolomorphicBeltramiInvariantOn_univ {f μ : ℂ → ℂ} :
     IsHolomorphicBeltramiInvariantOn f μ Set.univ ↔ IsHolomorphicBeltramiInvariant f μ := by
   simp [Measure.restrict_univ]
+
 /-- Global holomorphic $f$-invariance restricts to any subset $U \subseteq \mathbb{C}$. -/
 theorem IsHolomorphicBeltramiInvariant.on {f μ : ℂ → ℂ}
     (h : IsHolomorphicBeltramiInvariant f μ) (U : Set ℂ) :
     IsHolomorphicBeltramiInvariantOn f μ U :=
   (isHolomorphicBeltramiInvariantOn_univ.mpr h).mono (subset_univ U)
+
 /-- Bridge to `Complex.SatisfiesBeltramiPullback` when $f$ is complex differentiable a.e. on $U$. -/
 theorem isHolomorphicBeltramiInvariantOn_iff_satisfiesBeltramiPullback_of_ae
     {f μ : ℂ → ℂ} {U : Set ℂ} (hf : ∀ᵐ z : ℂ ∂volume.restrict U, DifferentiableAt ℂ f z) :
@@ -145,6 +155,7 @@ theorem isHolomorphicBeltramiInvariantOn_iff_satisfiesBeltramiPullback_of_ae
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> filter_upwards [h, hf] with z hz hfz <;>
     simpa [Complex.planarWirtingerDeriv_of_differentiableAt hfz,
       Complex.planarWirtingerDerivBar_of_differentiableAt hfz] using hz
+
 /-- Bridge to `Complex.SatisfiesBeltramiPullback` on an open domain $U$ where $f$ is holomorphic. -/
 theorem isHolomorphicBeltramiInvariantOn_iff_satisfiesBeltramiPullback {f μ : ℂ → ℂ} {U : Set ℂ}
     (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) :
@@ -152,27 +163,32 @@ theorem isHolomorphicBeltramiInvariantOn_iff_satisfiesBeltramiPullback {f μ : �
   isHolomorphicBeltramiInvariantOn_iff_satisfiesBeltramiPullback_of_ae
     ((ae_restrict_iff' hU.measurableSet).mpr
       (Eventually.of_forall fun _ hz ↦ hf.differentiableAt (hU.mem_nhds hz)))
+
 /-- Global bridge to `Complex.SatisfiesBeltramiPullback` for an entire map $f$. -/
 theorem isHolomorphicBeltramiInvariant_iff_satisfiesBeltramiPullback {f μ : ℂ → ℂ}
     (hf : Differentiable ℂ f) :
     IsHolomorphicBeltramiInvariant f μ ↔ Complex.SatisfiesBeltramiPullback μ μ f Set.univ :=
   isHolomorphicBeltramiInvariantOn_univ.symm.trans
     (isHolomorphicBeltramiInvariantOn_iff_satisfiesBeltramiPullback isOpen_univ hf.differentiableOn)
+
 /-- Pointwise conformal bridge ($f'(z) \ne 0$) between $(f^* \mu)(z) = \mu(z)$ and invariance. -/
 theorem beltramiPullback_eq_self_iff_of_differentiableAt {f μ : ℂ → ℂ} {z : ℂ}
     (hf : DifferentiableAt ℂ f z) (hd : deriv f z ≠ 0) :
     Complex.beltramiPullback μ f z = μ z ↔ μ (f z) * star (deriv f z) = μ z * deriv f z := by
   rw [Complex.beltramiPullback_of_differentiableAt hf, ← mul_div_assoc, div_eq_iff hd]; rfl
+
 /-- Admissible $f$-invariant $k$-Beltrami coefficient ($0 \le k < 1$, $\lVert \mu \rVert \le k$
 a.e.). -/
 def IsInvariantBeltramiCoeff (f μ : ℂ → ℂ) (k : ℝ) : Prop :=
   Complex.IsBeltramiCoeff k ∧ Measurable μ ∧ (∀ᵐ z : ℂ ∂volume, ‖μ z‖ ≤ k) ∧
     IsHolomorphicBeltramiInvariant f μ
+
 /-- Definitional unfolding of `Dynamics.IsInvariantBeltramiCoeff`. -/
 lemma isInvariantBeltramiCoeff_def (f μ : ℂ → ℂ) (k : ℝ) :
     IsInvariantBeltramiCoeff f μ k =
       (Complex.IsBeltramiCoeff k ∧ Measurable μ ∧ (∀ᵐ z : ℂ ∂volume, ‖μ z‖ ≤ k) ∧
         IsHolomorphicBeltramiInvariant f μ) := rfl
+
 /-- Unfolding characterization of `Dynamics.IsInvariantBeltramiCoeff`. -/
 @[simp, grind =] lemma isInvariantBeltramiCoeff_iff {f μ : ℂ → ℂ} {k : ℝ} :
     IsInvariantBeltramiCoeff f μ k ↔
@@ -183,13 +199,17 @@ variable {f μ : ℂ → ℂ} {k : ℝ} (h : IsInvariantBeltramiCoeff f μ k)
 include h
 /-- The bound parameter $k$ satisfies `Complex.IsBeltramiCoeff k` ($0 \le k < 1$). -/
 lemma IsInvariantBeltramiCoeff.isBeltramiCoeff : Complex.IsBeltramiCoeff k := h.1
+
 /-- Every $f$-invariant $k$-Beltrami coefficient $\mu$ is measurable. -/
 lemma IsInvariantBeltramiCoeff.measurable : Measurable μ := h.2.1
+
 /-- Every $f$-invariant $k$-Beltrami coefficient satisfies $\lVert \mu(z) \rVert \le k$ a.e. -/
 lemma IsInvariantBeltramiCoeff.ae_norm_le : ∀ᵐ z : ℂ ∂volume, ‖μ z‖ ≤ k := h.2.2.1
+
 /-- Every $f$-invariant $k$-Beltrami coefficient is holomorphically $f$-invariant. -/
 lemma IsInvariantBeltramiCoeff.isHolomorphicBeltramiInvariant :
     IsHolomorphicBeltramiInvariant f μ := h.2.2.2
+
 /-- Every $f$-invariant $k$-Beltrami coefficient belongs to $L^\infty(\mathbb{C}, \mathbb{C})$. -/
 theorem IsInvariantBeltramiCoeff.memLp_top : MemLp μ ⊤ volume :=
   memLp_top_of_bound h.measurable.aestronglyMeasurable k h.ae_norm_le
@@ -198,22 +218,27 @@ end IsInvariantBeltramiCoeffAPI
 f'(z)$. -/
 noncomputable def beltramiInvarianceDefect (f μ : ℂ → ℂ) (z : ℂ) : ℂ :=
   μ (f z) * star (deriv f z) - μ z * deriv f z
+
 /-- Definitional unfolding of `Dynamics.beltramiInvarianceDefect`. -/
 lemma beltramiInvarianceDefect_def (f μ : ℂ → ℂ) :
     beltramiInvarianceDefect f μ = fun z ↦ μ (f z) * star (deriv f z) - μ z * deriv f z := rfl
+
 /-- Pointwise evaluation of `Dynamics.beltramiInvarianceDefect`. -/
 @[simp, grind =] lemma beltramiInvarianceDefect_apply (f μ : ℂ → ℂ) (z : ℂ) :
     beltramiInvarianceDefect f μ z = μ (f z) * star (deriv f z) - μ z * deriv f z := rfl
+
 /-- `IsHolomorphicBeltramiInvariant` holds iff `beltramiInvarianceDefect` vanishes a.e. -/
 theorem isHolomorphicBeltramiInvariant_iff_beltramiInvarianceDefect_ae_zero {f μ : ℂ → ℂ} :
     IsHolomorphicBeltramiInvariant f μ ↔ beltramiInvarianceDefect f μ =ᵐ[volume] 0 :=
   ⟨fun h ↦ h.mono fun _ ↦ sub_eq_zero.mpr, fun h ↦ h.mono fun _ ↦ sub_eq_zero.mp⟩
+
 /-- Under `QuasiMeasurePreserving f volume volume`, `beltramiInvarianceDefect f` respects `=ᵐ`. -/
 theorem beltramiInvarianceDefect_congr_ae {f μ₁ μ₂ : ℂ → ℂ}
     (hf : QuasiMeasurePreserving f volume volume) (hμ : μ₁ =ᵐ[volume] μ₂) :
     beltramiInvarianceDefect f μ₁ =ᵐ[volume] beltramiInvarianceDefect f μ₂ := by
   filter_upwards [hμ, hf.ae_eq_comp hμ] with z hz hfz
   simp only [beltramiInvarianceDefect_apply, Function.comp_apply] at hfz ⊢; rw [hz, hfz]
+
 /-- Under `QuasiMeasurePreserving f volume volume`, holomorphic $f$-invariance respects `=ᵐ`. -/
 theorem isHolomorphicBeltramiInvariant_congr_ae {f μ₁ μ₂ : ℂ → ℂ}
     (hf : QuasiMeasurePreserving f volume volume) (hμ : μ₁ =ᵐ[volume] μ₂) :
@@ -222,9 +247,11 @@ theorem isHolomorphicBeltramiInvariant_congr_ae {f μ₁ μ₂ : ℂ → ℂ}
     isHolomorphicBeltramiInvariant_iff_beltramiInvarianceDefect_ae_zero]
   exact ⟨(beltramiInvarianceDefect_congr_ae hf hμ).symm.trans,
     (beltramiInvarianceDefect_congr_ae hf hμ).trans⟩
+
 /-- The zero function is holomorphically $f$-invariant for every $f : \mathbb{C} \to \mathbb{C}$. -/
 theorem isHolomorphicBeltramiInvariant_zero (f : ℂ → ℂ) : IsHolomorphicBeltramiInvariant f 0 :=
   Eventually.of_forall fun _ ↦ by simp
+
 /-- The $\mathbb{C}$-submodule $\mathcal{B}_1(f) \le L^\infty(\mathbb{C}, \mathbb{C})$ of
 invariant forms. -/
 noncomputable def invariantBeltramiSubmodule (f : ℂ → ℂ)
@@ -241,20 +268,24 @@ noncomputable def invariantBeltramiSubmodule (f : ℂ → ℂ)
     rw [Set.mem_ofPred_eq, isHolomorphicBeltramiInvariant_congr_ae hf (Lp.coeFn_smul c μ),
       isHolomorphicBeltramiInvariant_iff]
     filter_upwards [hμ] with z hz; simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, hz]
+
 /-- Underlying carrier set of `Dynamics.invariantBeltramiSubmodule`. -/
 lemma invariantBeltramiSubmodule_def (f : ℂ → ℂ) (hf : QuasiMeasurePreserving f volume volume) :
     (invariantBeltramiSubmodule f hf : Set (Lp ℂ ⊤ (volume : Measure ℂ))) =
       {μ : Lp ℂ ⊤ (volume : Measure ℂ) | IsHolomorphicBeltramiInvariant f μ} := rfl
+
 /-- Membership characterization for `Dynamics.invariantBeltramiSubmodule`. -/
 @[simp, grind =] lemma mem_invariantBeltramiSubmodule_iff {f : ℂ → ℂ}
     {hf : QuasiMeasurePreserving f volume volume} {μ : Lp ℂ ⊤ (volume : Measure ℂ)} :
     μ ∈ invariantBeltramiSubmodule f hf ↔ IsHolomorphicBeltramiInvariant f μ := Iff.rfl
+
 /-- Membership of `hμ.toLp μ` in `invariantBeltramiSubmodule f hf` is equivalent to
 `IsHolomorphicBeltramiInvariant f μ`. -/
 theorem mem_invariantBeltramiSubmodule_toLp_iff {f μ : ℂ → ℂ}
     (hf : QuasiMeasurePreserving f volume volume) (hμ : MemLp μ ⊤ volume) :
     hμ.toLp μ ∈ invariantBeltramiSubmodule f hf ↔ IsHolomorphicBeltramiInvariant f μ :=
   isHolomorphicBeltramiInvariant_congr_ae hf (MemLp.coeFn_toLp hμ)
+
 /-- Every $f$-invariant $k$-Beltrami coefficient projects into `invariantBeltramiSubmodule f hf`. -/
 theorem IsInvariantBeltramiCoeff.toLp_mem_invariantBeltramiSubmodule {f μ : ℂ → ℂ} {k : ℝ}
     (h : IsInvariantBeltramiCoeff f μ k) (hf : QuasiMeasurePreserving f volume volume) :
@@ -277,6 +308,7 @@ private lemma isHolomorphicBeltramiInvariant_iterate_of_qmp {f μ : ℂ → ℂ}
       rw [Function.iterate_succ']; exact deriv_comp z (hf (f^[n] z)) ((hf.iterate n) z)
     rw [hd, Function.iterate_succ_apply', star_mul]
     linear_combination star (deriv (f^[n]) z) * hz₂ + deriv f (f^[n] z) * hz₁
+
 /-- Iterate invariance of `IsHolomorphicBeltramiInvariant` for any entire map $f$. -/
 theorem IsHolomorphicBeltramiInvariant.iterate {f μ : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hμ : IsHolomorphicBeltramiInvariant f μ) (n : ℕ) :
@@ -294,15 +326,18 @@ theorem IsHolomorphicBeltramiInvariant.iterate {f μ : ℂ → ℂ} (hf : Differ
         | zero => rfl
         | succ _ ih => funext z; rw [Function.iterate_succ_apply, ih]
       rw [hconst]; exact Eventually.of_forall fun _ ↦ by simp
+
 /-- Iterate invariance of `IsInvariantBeltramiCoeff` for any entire map $f$. -/
 theorem IsInvariantBeltramiCoeff.iterate {f μ : ℂ → ℂ} {k : ℝ} (hf : Differentiable ℂ f)
     (hμ : IsInvariantBeltramiCoeff f μ k) (n : ℕ) : IsInvariantBeltramiCoeff (f^[n]) μ k :=
   ⟨hμ.isBeltramiCoeff, hμ.measurable, hμ.ae_norm_le, hμ.isHolomorphicBeltramiInvariant.iterate hf n⟩
+
 /-- Submodule inclusion $\mathcal{B}_1(f) \le \mathcal{B}_1(f^{[n]})$ for entire nonsingular $f$. -/
 theorem invariantBeltramiSubmodule_le_iterate {f : ℂ → ℂ} (hf_diff : Differentiable ℂ f)
     (hf : QuasiMeasurePreserving f volume volume) (n : ℕ) :
     invariantBeltramiSubmodule f hf ≤ invariantBeltramiSubmodule (f^[n]) (hf.iterate n) :=
   fun _ hμ ↦ hμ.iterate hf_diff n
+
 /-- Indicator truncation to $S$ with $\mathrm{vol}(f^{-1}(S) \triangle S) = 0$ preserves
 invariance. -/
 theorem IsHolomorphicBeltramiInvariant.indicator {f μ : ℂ → ℂ} {S : Set ℂ}
@@ -315,12 +350,14 @@ theorem IsHolomorphicBeltramiInvariant.indicator {f μ : ℂ → ℂ} {S : Set �
   by_cases hmem : z ∈ S <;>
     [rw [Set.indicator_of_mem (hiff.mpr hmem), Set.indicator_of_mem hmem, hz];
      simp [mt hiff.mp hmem, hmem]]
+
 /-- Indicator truncation to $S^c$ with $\mathrm{vol}(f^{-1}(S) \triangle S) = 0$ preserves
 invariance. -/
 theorem IsHolomorphicBeltramiInvariant.indicator_compl {f μ : ℂ → ℂ} {S : Set ℂ}
     (hS : volume (symmDiff (f ⁻¹' S) S) = 0) (hμ : IsHolomorphicBeltramiInvariant f μ) :
     IsHolomorphicBeltramiInvariant f (Sᶜ.indicator μ) :=
   hμ.indicator (by rwa [Set.preimage_compl, compl_symmDiff_compl])
+
 /-- Truncating an $f$-invariant $k$-Beltrami coefficient to a measurable a.e.-invariant set $S$. -/
 theorem IsInvariantBeltramiCoeff.indicator {f μ : ℂ → ℂ} {k : ℝ} {S : Set ℂ}
     (hSm : MeasurableSet S) (hSi : volume (symmDiff (f ⁻¹' S) S) = 0)
@@ -329,11 +366,13 @@ theorem IsInvariantBeltramiCoeff.indicator {f μ : ℂ → ℂ} {k : ℝ} {S : S
     hμ.isHolomorphicBeltramiInvariant.indicator hSi⟩
   filter_upwards [hμ.ae_norm_le] with z hz
   by_cases hm : z ∈ S <;> [simpa [hm] using hz; simp [hm, hμ.isBeltramiCoeff.nonneg]]
+
 /-- Truncating an $f$-invariant $k$-Beltrami coefficient to $S^c$. -/
 theorem IsInvariantBeltramiCoeff.indicator_compl {f μ : ℂ → ℂ} {k : ℝ} {S : Set ℂ}
     (hSm : MeasurableSet S) (hSi : volume (symmDiff (f ⁻¹' S) S) = 0)
     (hμ : IsInvariantBeltramiCoeff f μ k) : IsInvariantBeltramiCoeff f (Sᶜ.indicator μ) k :=
   hμ.indicator hSm.compl (by rwa [Set.preimage_compl, compl_symmDiff_compl])
+
 /-- Linear indicator projection $\nu \mapsto [\mathbf{1}_S \nu]$ on $\mathcal{B}_1(f)$. -/
 noncomputable def invariantBeltramiIndicatorLinearMap (f : ℂ → ℂ)
     (hf : QuasiMeasurePreserving f volume volume) {S : Set ℂ} (hSm : MeasurableSet S)
@@ -375,6 +414,7 @@ theorem coeFn_invariantBeltramiIndicatorLinearMap (ν : invariantBeltramiSubmodu
       invariantBeltramiSubmodule f hf) : Lp ℂ ⊤ (volume : Measure ℂ)) =ᵐ[volume]
       S.indicator (ν : Lp ℂ ⊤ (volume : Measure ℂ)) :=
   MemLp.coeFn_toLp ((Lp.memLp ν.1).indicator hSm.nullMeasurableSet)
+
 /-- Idempotence $P_S \circ P_S = P_S$ of `Dynamics.invariantBeltramiIndicatorLinearMap`. -/
 @[simp] lemma invariantBeltramiIndicatorLinearMap_idem :
     (invariantBeltramiIndicatorLinearMap f hf hSm hSi).comp
@@ -387,6 +427,7 @@ theorem coeFn_invariantBeltramiIndicatorLinearMap (ν : invariantBeltramiSubmodu
   rw [hz1, hz2]
   by_cases hm : z ∈ S <;> [rw [Set.indicator_of_mem hm, hz2, Set.indicator_of_mem hm];
     rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hm]]
+
 /-- Complementary decomposition $\mathrm{id} = P_S + P_{S^c}$ on $\mathcal{B}_1(f)$. -/
 theorem invariantBeltramiIndicatorLinearMap_add_compl :
     invariantBeltramiIndicatorLinearMap f hf hSm hSi +
@@ -398,6 +439,7 @@ theorem invariantBeltramiIndicatorLinearMap_add_compl :
     coeFn_invariantBeltramiIndicatorLinearMap hf hSm.compl
       (by rwa [Set.preimage_compl, compl_symmDiff_compl]) ν] with z hz1 hz2
   simp only [Pi.add_apply]; rw [hz1, hz2, ← Pi.add_apply, Set.indicator_self_add_compl]
+
 /-- Orthogonality $P_S \circ P_{S^c} = 0$ of complementary indicator projections on
 $\mathcal{B}_1(f)$. -/
 @[simp] lemma invariantBeltramiIndicatorLinearMap_comp_compl :
@@ -420,6 +462,7 @@ end IndicatorLinearMapAPI
 theorem isInvariantBeltramiCoeff_zero (f : ℂ → ℂ) : IsInvariantBeltramiCoeff f 0 0 :=
   ⟨Complex.isBeltramiCoeff_zero, measurable_zero, Eventually.of_forall fun _ ↦ by simp,
     isHolomorphicBeltramiInvariant_zero f⟩
+
 /-- No nonzero constant $\mu \equiv c \ne 0$ satisfies `IsHolomorphicBeltramiInvariantOn` under
 $z \mapsto \mathrm{i} z$ on any set $U \subseteq \mathbb{C}$ of positive Lebesgue measure. -/
 theorem not_isHolomorphicBeltramiInvariantOn_const_mul_I {c : ℂ} (hc : c ≠ 0) {U : Set ℂ}
@@ -433,6 +476,7 @@ theorem not_isHolomorphicBeltramiInvariantOn_const_mul_I {c : ℂ} (hc : c ≠ 0
     rw [hd, Complex.star_def, Complex.conj_I, mul_neg] at hz
     exact mul_ne_zero two_ne_zero (mul_ne_zero hc Complex.I_ne_zero) (by linear_combination -hz)
   simpa [Measure.restrict_apply_univ] using ae_iff.mp hfalse
+
 /-- No nonzero constant $\mu \equiv c \ne 0$ is invariant under $z \mapsto \mathrm{i} z$. -/
 theorem not_isHolomorphicBeltramiInvariant_const_mul_I {c : ℂ} (hc : c ≠ 0) :
     ¬ IsHolomorphicBeltramiInvariant (fun z : ℂ ↦ Complex.I * z) (fun _ : ℂ ↦ c) := fun h ↦
@@ -440,17 +484,20 @@ theorem not_isHolomorphicBeltramiInvariant_const_mul_I {c : ℂ} (hc : c ≠ 0) 
     (ne_of_gt (lt_of_lt_of_le (Metric.measure_ball_pos volume (0 : ℂ) one_pos)
       (measure_mono (subset_univ _))))
     (isHolomorphicBeltramiInvariantOn_univ.mpr h)
+
 /-- No nonzero constant $c \ne 0$ satisfies `IsInvariantBeltramiCoeff` under $z \mapsto
 \mathrm{i} z$. -/
 theorem not_isInvariantBeltramiCoeff_const_mul_I {c : ℂ} (hc : c ≠ 0) (k : ℝ) :
     ¬ IsInvariantBeltramiCoeff (fun z : ℂ ↦ Complex.I * z) (fun _ : ℂ ↦ c) k :=
   fun h ↦ not_isHolomorphicBeltramiInvariant_const_mul_I hc h.isHolomorphicBeltramiInvariant
+
 /-- Every $1$-periodic function $\mu(z + 1) = \mu(z)$ is holomorphically `(· + 1)`-invariant. -/
 theorem isHolomorphicBeltramiInvariant_add_one_of_periodic {μ : ℂ → ℂ}
     (hper : ∀ z : ℂ, μ (z + 1) = μ z) : IsHolomorphicBeltramiInvariant (fun z : ℂ ↦ z + 1) μ :=
   Eventually.of_forall fun z ↦ by
     have hd : deriv (fun w : ℂ ↦ w + 1) z = 1 := ((hasDerivAt_id z).add_const (1 : ℂ)).deriv
     rw [hd, star_one, mul_one, mul_one, hper z]
+
 /-- Positive and negative separation witnesses for `IsHolomorphicBeltramiInvariantOn` on the unit
 disk `Metric.ball 0 1`: the nonzero constant $1/2$ is $(z \mapsto z + 1)$-invariant, while it is
 not $(z \mapsto \mathrm{i} z)$-invariant. -/
@@ -462,35 +509,44 @@ theorem exists_isHolomorphicBeltramiInvariantOn_and_not_ball :
   ⟨(isHolomorphicBeltramiInvariant_add_one_of_periodic fun _ ↦ rfl).on _,
     not_isHolomorphicBeltramiInvariantOn_const_mul_I (by norm_num)
       (Metric.measure_ball_pos volume (0 : ℂ) one_pos).ne'⟩
+
 /-- Every measurable $1$-periodic $\mu$ bounded a.e. by $0 \le k < 1$ is `(· + 1)`-invariant. -/
 theorem isInvariantBeltramiCoeff_add_one_of_periodic {μ : ℂ → ℂ} {k : ℝ}
     (hk : Complex.IsBeltramiCoeff k) (hμ : Measurable μ) (hbound : ∀ᵐ z : ℂ ∂volume, ‖μ z‖ ≤ k)
     (hper : ∀ z : ℂ, μ (z + 1) = μ z) : IsInvariantBeltramiCoeff (fun z : ℂ ↦ z + 1) μ k :=
   ⟨hk, hμ, hbound, isHolomorphicBeltramiInvariant_add_one_of_periodic hper⟩
+
 /-- The `n`-th unit horizontal strip $\{z \in \mathbb{C} \mid n < \mathrm{Im}(z) < n + 1\}$. -/
 def horizontalStrip (n : ℕ) : Set ℂ := {z : ℂ | (n : ℝ) < z.im ∧ z.im < (n : ℝ) + 1}
+
 /-- Definitional unfolding of `Dynamics.horizontalStrip`. -/
 lemma horizontalStrip_def (n : ℕ) :
     horizontalStrip n = {z : ℂ | (n : ℝ) < z.im ∧ z.im < (n : ℝ) + 1} := rfl
+
 /-- Membership characterization for `Dynamics.horizontalStrip n`. -/
 @[simp, grind =] lemma mem_horizontalStrip_iff {n : ℕ} {z : ℂ} :
     z ∈ horizontalStrip n ↔ (n : ℝ) < z.im ∧ z.im < (n : ℝ) + 1 := Iff.rfl
+
 /-- Every unit horizontal strip `Dynamics.horizontalStrip n` is open in $\mathbb{C}$. -/
 lemma isOpen_horizontalStrip (n : ℕ) : IsOpen (horizontalStrip n) :=
   (isOpen_lt continuous_const Complex.continuous_im).inter
     (isOpen_lt Complex.continuous_im continuous_const)
+
 /-- Every unit horizontal strip `Dynamics.horizontalStrip n` is Borel measurable. -/
 lemma measurableSet_horizontalStrip (n : ℕ) : MeasurableSet (horizontalStrip n) :=
   (isOpen_horizontalStrip n).measurableSet
+
 /-- Every unit horizontal strip `Dynamics.horizontalStrip n` has strictly positive Lebesgue
 measure. -/
 lemma volume_horizontalStrip_pos (n : ℕ) : 0 < volume (horizontalStrip n) :=
   (isOpen_horizontalStrip n).measure_pos volume ⟨((n : ℝ) + 1 / 2 : ℂ) * Complex.I, by
     have him : ((((n : ℝ) + 1 / 2 : ℂ) * Complex.I)).im = (n : ℝ) + 1 / 2 := by simp
     rw [mem_horizontalStrip_iff, him]; constructor <;> linarith⟩
+
 /-- Unit horizontal translation $z \mapsto z + 1$ preserves `Dynamics.horizontalStrip n`. -/
 @[simp] lemma preimage_add_one_horizontalStrip (n : ℕ) :
     (fun z : ℂ ↦ z + 1) ⁻¹' horizontalStrip n = horizontalStrip n := by ext; simp
+
 private lemma isInvariantBeltramiCoeff_horizontalStrip (n : ℕ) :
     IsInvariantBeltramiCoeff (fun z : ℂ ↦ z + 1)
       ((horizontalStrip n).indicator fun _ : ℂ ↦ (2⁻¹ : ℂ)) (1 / 2) ∧
@@ -509,16 +565,19 @@ private lemma isInvariantBeltramiCoeff_horizontalStrip (n : ℕ) :
       rw [Set.mem_ofPred_eq, Set.indicator_of_mem hz]; norm_num
     exact (volume_horizontalStrip_pos n).ne'
       (measure_mono_null hsub (by simpa [EventuallyEq] using ae_iff.mp hae))
+
 /-- Genuine nonzero invariant Beltrami witness on `horizontalStrip 0` for $z \mapsto z + 1$. -/
 theorem isInvariantBeltramiCoeff_horizontalStrip_zero :
     IsInvariantBeltramiCoeff (fun z : ℂ ↦ z + 1)
       ((horizontalStrip 0).indicator fun _ ↦ (2⁻¹ : ℂ)) (1 / 2) ∧
     ¬ (((horizontalStrip 0).indicator fun _ ↦ (2⁻¹ : ℂ)) =ᵐ[volume] 0) :=
   isInvariantBeltramiCoeff_horizontalStrip 0
+
 /-- Unit translation $z \mapsto z + 1$ preserves Lebesgue null sets backward. -/
 theorem quasiMeasurePreserving_add_one :
     QuasiMeasurePreserving (fun z : ℂ ↦ z + 1) volume volume :=
   (differentiable_id.add_const (1 : ℂ)).quasiMeasurePreserving_volume ⟨0, 1, by norm_num⟩
+
 /-- Nontriviality of $\mathcal{B}_1(z \mapsto z + 1)$. -/
 scoped instance instNontrivialInvariantBeltramiSubmoduleAddOne
     (hf : QuasiMeasurePreserving (fun z : ℂ ↦ z + 1) volume volume) :
@@ -578,6 +637,7 @@ theorem planarWirtingerDerivBar_eq_zero_iff_intertwining (hf : DifferentiableAt 
   · rw [hsub0, mul_zero] at heq
     exact ((mul_eq_zero.mp ((mul_eq_zero.mp heq).resolve_right h1m_c_ne)).resolve_right
       (star_ne_zero.mpr hd₁_ne))
+
 /-- Complex-differentiability form of `planarWirtingerDerivBar_eq_zero_iff_intertwining`. -/
 theorem differentiableAt_conj_iff_intertwining (hf : DifferentiableAt ℂ f z)
     (hw₁ : DifferentiableAt ℝ w₁ z) (hJ₁ : 0 < Complex.complexJacobian w₁ z)
@@ -589,6 +649,7 @@ theorem differentiableAt_conj_iff_intertwining (hf : DifferentiableAt ℂ f z)
     DifferentiableAt ℂ g (w₁ z) ↔ ν (f z) * star (deriv f z) = μ z * deriv f z :=
   (Complex.differentiableAt_iff_planarWirtingerDerivBar_eq_zero hg).trans
     (planarWirtingerDerivBar_eq_zero_iff_intertwining hf hw₁ hJ₁ hbel₁ hw₂ hd₂ hbel₂ hg hconj)
+
 /-- **Self-conjugacy Wirtinger straightening equivalence** ($w_1 = w_2 = w$, $\nu = \mu$). -/
 theorem planarWirtingerDerivBar_eq_zero_iff_beltrami_invariant (hf : DifferentiableAt ℂ f z)
     (hw_z : DifferentiableAt ℝ w z) (hJ_z : 0 < Complex.complexJacobian w z)
@@ -603,6 +664,7 @@ theorem planarWirtingerDerivBar_eq_zero_iff_beltrami_invariant (hf : Differentia
     linarith [sq_nonneg ‖Complex.planarWirtingerDerivBar w (f z)‖]
   exact planarWirtingerDerivBar_eq_zero_iff_intertwining hf hw_z hJ_z hbel_z hw_fz hd_fz hbel_fz
     hg hconj
+
 /-- Complex-differentiability form of `planarWirtingerDerivBar_eq_zero_iff_beltrami_invariant`. -/
 theorem differentiableAt_self_conj_iff_beltrami_invariant (hf : DifferentiableAt ℂ f z)
     (hw_z : DifferentiableAt ℝ w z) (hJ_z : 0 < Complex.complexJacobian w z)
@@ -663,6 +725,7 @@ theorem linearIndependent_of_aedisjoint_invariantBeltramiSubmodule
     LinearIndependent ℂ ν :=
   LinearIndependent.of_comp (invariantBeltramiSubmodule f hf).subtype
     (linearIndependent_lp_of_aedisjoint hdisj (fun i h0 ↦ hν_ne i (Subtype.ext h0)) hsupp)
+
 /-- **Sullivan finite-dimensionality bound**: $|\iota| \le \dim_{\mathbb{C}} \mathcal{B}_1(f)$. -/
 theorem card_le_finrank_of_aedisjoint_invariantBeltramiSubmodule [Fintype ι]
     [Module.Finite ℂ (invariantBeltramiSubmodule f hf)]
@@ -672,6 +735,7 @@ theorem card_le_finrank_of_aedisjoint_invariantBeltramiSubmodule [Fintype ι]
     Fintype.card ι ≤ Module.finrank ℂ (invariantBeltramiSubmodule f hf) :=
   (linearIndependent_of_aedisjoint_invariantBeltramiSubmodule hf hdisj hν_ne
     hsupp).fintype_card_le_finrank
+
 /-- **Infinite disjoint-support obstruction** when $\mathcal{B}_1(f)$ is finite-dimensional. -/
 theorem not_infinite_of_aedisjoint_invariantBeltramiSubmodule [Infinite ι]
     [Module.Finite ℂ (invariantBeltramiSubmodule f hf)]
@@ -716,6 +780,7 @@ theorem pairwise_aedisjoint_iUnion_iterate_image {ι : Type*} {f : ℂ → ℂ} 
       (hnull_iter n (inter_subset_left.trans (hsub i)) (hdisj_W hij))
   · rw [((hwand hnm).mono (Set.image_mono (hsub i)) (Set.image_mono (hsub j))).inter_eq,
       measure_empty]
+
 /-- **Wandering-set partition bound**: $|\iota| \le \dim_{\mathbb{C}} \mathcal{B}_1(f)$. -/
 theorem card_le_finrank_of_wandering_partition {ι : Type*} [Fintype ι] {f : ℂ → ℂ}
     (hf : QuasiMeasurePreserving f volume volume)
@@ -730,6 +795,7 @@ theorem card_le_finrank_of_wandering_partition {ι : Type*} [Fintype ι] {f : �
     Fintype.card ι ≤ Module.finrank ℂ (invariantBeltramiSubmodule f hf) :=
   card_le_finrank_of_aedisjoint_invariantBeltramiSubmodule hf
     (pairwise_aedisjoint_iUnion_iterate_image hwand hinj hf_null hsub hdisj_W) hν_ne hsupp
+
 /-- Pairwise disjointness of the unit horizontal strips `horizontalStrip n` ($n \in \mathbb{N}$). -/
 theorem pairwise_disjoint_horizontalStrip : Pairwise (Disjoint on horizontalStrip) := fun m n hmn ↦
   Set.disjoint_left.mpr fun _ hzm hzn ↦ (lt_or_gt_of_ne hmn).elim
@@ -737,6 +803,7 @@ theorem pairwise_disjoint_horizontalStrip : Pairwise (Disjoint on horizontalStri
       hzm.2, hzn.1, (by exact_mod_cast Nat.succ_le_of_lt hlt : (m : ℝ) + 1 ≤ n)])
     (fun hgt ↦ by linarith [
       hzm.1, hzn.2, (by exact_mod_cast Nat.succ_le_of_lt hgt : (n : ℝ) + 1 ≤ m)])
+
 /-- **Infinite-dimensionality witness**: $\mathcal{B}_1(z \mapsto z + 1)$ is
 infinite-dimensional. -/
 theorem not_module_finite_invariantBeltramiSubmodule_add_one
@@ -764,32 +831,41 @@ def homeoCentralizer (f : ℂ → ℂ) : Subgroup (ℂ ≃ₜ ℂ) where
   one_mem' _ := rfl
   mul_mem' {φ₁ φ₂} h₁ h₂ z := by change φ₁ (φ₂ (f z)) = f (φ₁ (φ₂ z)); rw [h₂ z, h₁ (φ₂ z)]
   inv_mem' {φ} h z := φ.injective (by simpa [Homeomorph.inv_apply] using (h (φ.symm z)).symm)
+
 /-- Underlying carrier set of `Dynamics.homeoCentralizer f`. -/
 lemma homeoCentralizer_def (f : ℂ → ℂ) :
     (homeoCentralizer f : Set (ℂ ≃ₜ ℂ)) = {φ : ℂ ≃ₜ ℂ | Function.Semiconj φ f f} := rfl
+
 /-- Membership characterization for `Dynamics.homeoCentralizer f`. -/
 @[simp, grind =] lemma mem_homeoCentralizer_iff {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ} :
     φ ∈ homeoCentralizer f ↔ Function.Semiconj φ f f := Iff.rfl
+
 /-- Predicate for a *$K$-quasiconformal dynamical automorphism* $\varphi$ of $f$. -/
 def IsQCDynamicalAut (f : ℂ → ℂ) (φ : ℂ ≃ₜ ℂ) (K : ℝ) : Prop :=
   φ ∈ homeoCentralizer f ∧ Complex.IsQuasiconformalHomeomorphOn K φ Set.univ Set.univ
+
 /-- Definitional unfolding of `Dynamics.IsQCDynamicalAut`. -/
 lemma isQCDynamicalAut_def (f : ℂ → ℂ) (φ : ℂ ≃ₜ ℂ) (K : ℝ) :
     IsQCDynamicalAut f φ K =
       (φ ∈ homeoCentralizer f ∧ Complex.IsQuasiconformalHomeomorphOn K φ Set.univ Set.univ) := rfl
+
 /-- Unfolding characterization of `Dynamics.IsQCDynamicalAut`. -/
 @[simp, grind =] lemma isQCDynamicalAut_iff {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ} {K : ℝ} :
     IsQCDynamicalAut f φ K ↔
       φ ∈ homeoCentralizer f ∧ Complex.IsQuasiconformalHomeomorphOn K φ Set.univ Set.univ := Iff.rfl
+
 /-- Every $K$-quasiconformal dynamical automorphism of $f$ belongs to `homeoCentralizer f`. -/
 lemma IsQCDynamicalAut.mem_homeoCentralizer {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ} {K : ℝ}
     (h : IsQCDynamicalAut f φ K) : φ ∈ homeoCentralizer f := h.1
+
 /-- Every $K$-quasiconformal dynamical automorphism is a global quasiconformal homeomorphism. -/
 lemma IsQCDynamicalAut.isQuasiconformalHomeomorph {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ} {K : ℝ}
     (h : IsQCDynamicalAut f φ K) : Complex.IsQuasiconformalHomeomorph φ := ⟨K, h.2⟩
+
 /-- `Homeomorph.refl ℂ` is a `1`-quasiconformal dynamical automorphism of every $f$. -/
 theorem isQCDynamicalAut_refl (f : ℂ → ℂ) : IsQCDynamicalAut f (Homeomorph.refl ℂ) 1 :=
   ⟨(homeoCentralizer f).one_mem, Complex.isQuasiconformalHomeomorphOn_id le_rfl Set.univ⟩
+
 /-- Non-holomorphic witness for `IsQCDynamicalAut` vs orientation-reversing `conjCLE`. -/
 theorem isQCDynamicalAut_affineBeltramiHomeomorph_id {c : ℂ} (hc : ‖c‖ < 1) :
     IsQCDynamicalAut id (Complex.affineBeltramiHomeomorph c hc) (Complex.maximalDilatation ‖c‖) ∧
@@ -797,6 +873,7 @@ theorem isQCDynamicalAut_affineBeltramiHomeomorph_id {c : ℂ} (hc : ‖c‖ < 1
   ⟨⟨fun _ ↦ rfl, funext (Complex.affineBeltramiHomeomorph_apply c hc) ▸
     Complex.isQuasiconformalHomeomorphOn_affineBeltramiMap hc⟩,
    fun K hK ↦ Complex.not_isQuasiconformalHomeomorph_conj ⟨K, hK.2⟩⟩
+
 /-- Any subgroup $G \le (\mathbb{C} \simeq_{\mathrm{t}} \mathbb{C})$ mapping $E$ into $E$
 satisfies $\varphi(E) = E$. -/
 theorem image_eq_of_mem_of_mapsTo {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ}
@@ -813,18 +890,22 @@ noncomputable def subgroupRestrictHomeomorph (φ : G) : E ≃ₜ E where
   right_inv z := Subtype.ext (φ.1.apply_symm_apply z.1)
   continuous_toFun := (φ.1.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (φ.1.symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 /-- Forward evaluation of `Dynamics.subgroupRestrictHomeomorph` coerced to $\mathbb{C}$. -/
 @[simp, grind =] lemma coe_restrictHomeomorph_apply (φ : G) (z : E) :
     ((subgroupRestrictHomeomorph hGE φ z : E) : ℂ) = φ.1 z.1 := rfl
+
 /-- Inverse evaluation of `Dynamics.subgroupRestrictHomeomorph` coerced to $\mathbb{C}$. -/
 @[simp, grind =] lemma coe_restrictHomeomorph_symm_apply (φ : G) (z : E) :
     (((subgroupRestrictHomeomorph hGE φ).symm z : E) : ℂ) = φ.1.symm z.1 := rfl
+
 /-- Restriction homomorphism $\rho_E : G \to (E \simeq_{\mathrm{t}} E)$. -/
 noncomputable def restrictHomeomorphHom (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ)
     (hGE : ∀ φ ∈ G, MapsTo φ E E) : G →* (E ≃ₜ E) where
   toFun := subgroupRestrictHomeomorph hGE
   map_one' := by ext; rfl
   map_mul' _ _ := by ext; rfl
+
 /-- Evaluation of `Dynamics.restrictHomeomorphHom` on an element $\varphi \in G$. -/
 @[simp, grind =] lemma restrictHomeomorphHom_apply (φ : G) :
     restrictHomeomorphHom G E hGE φ = subgroupRestrictHomeomorph hGE φ := rfl
@@ -836,12 +917,15 @@ def trivialOnSubgroup (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ) : Subgroup G
   mul_mem' {φ₁ φ₂} h₁ h₂ z hz := by change φ₁.1 (φ₂.1 z) = z; rw [h₂ z hz, h₁ z hz]
   inv_mem' {φ} h z hz := φ.1.injective (by
     change φ.1 (φ.1.symm z) = φ.1 z; rw [φ.1.apply_symm_apply, h z hz])
+
 /-- Underlying carrier set of `Dynamics.trivialOnSubgroup G E`. -/
 lemma trivialOnSubgroup_def (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ) :
     (trivialOnSubgroup G E : Set G) = {φ : G | ∀ z ∈ E, φ.1 z = z} := rfl
+
 /-- Membership characterization for `Dynamics.trivialOnSubgroup G E`. -/
 @[simp, grind =] lemma mem_trivialOnSubgroup_iff {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ} {φ : G} :
     φ ∈ trivialOnSubgroup G E ↔ ∀ z ∈ E, φ.1 z = z := Iff.rfl
+
 /-- `trivialOnSubgroup G E` coincides with the kernel of `restrictHomeomorphHom G E hGE`. -/
 theorem ker_restrictHomeomorphHom {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ}
     (hGE : ∀ φ ∈ G, MapsTo φ E E) :
@@ -849,28 +933,34 @@ theorem ker_restrictHomeomorphHom {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ}
   ext φ; rw [MonoidHom.mem_ker, mem_trivialOnSubgroup_iff]
   exact ⟨fun h z hz ↦ congrArg (fun e : E ≃ₜ E ↦ (e ⟨z, hz⟩ : ℂ)) h,
     fun h ↦ by ext ⟨z, hz⟩; exact h z hz⟩
+
 /-- Whenever $G$ maps $E$ into $E$, `trivialOnSubgroup G E` is a normal subgroup of $G$. -/
 theorem normal_trivialOnSubgroup_of_mapsTo {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ}
     (hGE : ∀ φ ∈ G, MapsTo φ E E) : (trivialOnSubgroup G E).Normal := by
   rw [← ker_restrictHomeomorphHom hGE]; exact MonoidHom.normal_ker (restrictHomeomorphHom G E hGE)
+
 /-- Mixin asserting that every element of $G \le (\mathbb{C} \simeq_{\mathrm{t}} \mathbb{C})$
 maps $E$ into $E$. -/
 class IsSetInvariantSubgroup (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ) : Prop where
   /-- Every homeomorphism in `G` maps `E` into `E`. -/
   mapsTo : ∀ φ ∈ G, MapsTo φ E E
+
 /-- Unfolding characterization of `Dynamics.IsSetInvariantSubgroup`. -/
 @[simp, grind =] lemma isSetInvariantSubgroup_iff {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ} :
     IsSetInvariantSubgroup G E ↔ ∀ φ ∈ G, MapsTo φ E E :=
   ⟨fun h ↦ h.mapsTo, fun h ↦ ⟨h⟩⟩
+
 /-- Automatic normality of `trivialOnSubgroup G E` whenever `[IsSetInvariantSubgroup G E]` holds. -/
 instance instNormalTrivialOnSubgroup (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ)
     [hGE : IsSetInvariantSubgroup G E] : (trivialOnSubgroup G E).Normal :=
   normal_trivialOnSubgroup_of_mapsTo hGE.mapsTo
+
 /-- For any $f : \mathbb{C} \to \mathbb{C}$, `homeoCentralizer f` preserves
 `Function.periodicPts f`. -/
 theorem isSetInvariantSubgroup_homeoCentralizer_periodicPts (f : ℂ → ℂ) :
     IsSetInvariantSubgroup (homeoCentralizer f) (Function.periodicPts f) :=
   ⟨fun _ hφ _ ⟨n, hn, hper⟩ ↦ ⟨n, hn, hper.map hφ⟩⟩
+
 /-- The centralizer of $z \mapsto z + 1$ does not preserve `horizontalStrip n`, as vertical
 translation $z \mapsto z + \mathrm{i}$ commutes with $z \mapsto z + 1$ and shifts the strip. -/
 theorem not_isSetInvariantSubgroup_homeoCentralizer_add_one_horizontalStrip (n : ℕ) :
@@ -888,6 +978,7 @@ theorem not_isSetInvariantSubgroup_homeoCentralizer_add_one_horizontalStrip (n :
     change (((n : ℝ) + 1 / 2 : ℂ) * Complex.I + Complex.I).im = (n : ℝ) + 3 / 2
     simp; ring
   linarith [hmem.2]
+
 /-- Positive and negative separation witnesses for `Dynamics.IsSetInvariantSubgroup` on nontrivial
 dynamical centralizers and proper subsets of $\mathbb{C}$. -/
 theorem exists_isSetInvariantSubgroup_and_not :
@@ -896,6 +987,7 @@ theorem exists_isSetInvariantSubgroup_and_not :
       ¬ IsSetInvariantSubgroup (homeoCentralizer (fun z : ℂ ↦ z + 1)) (horizontalStrip 0) :=
   ⟨isSetInvariantSubgroup_homeoCentralizer_periodicPts _,
     not_isSetInvariantSubgroup_homeoCentralizer_add_one_horizontalStrip 0⟩
+
 /-- The *marked dynamical moduli group* $\mathrm{Mod}(G, E) := G / G_0(E)$ relative to $E$. -/
 abbrev MarkedDynModuli (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ) : Type :=
   G ⧸ trivialOnSubgroup G E
@@ -906,10 +998,12 @@ noncomputable def markedDynModuliToHomeomorph :
     MarkedDynModuli G E →* (E ≃ₜ E) :=
   QuotientGroup.lift (trivialOnSubgroup G E) (restrictHomeomorphHom G E hGE.mapsTo) fun φ hφ ↦ by
     rwa [← ker_restrictHomeomorphHom hGE.mapsTo] at hφ
+
 /-- Evaluation of `markedDynModuliToHomeomorph` on a quotient coset `QuotientGroup.mk φ`. -/
 @[simp] lemma markedDynModuliToHomeomorph_mk (φ : G) :
     markedDynModuliToHomeomorph G E (QuotientGroup.mk φ) =
       subgroupRestrictHomeomorph hGE.mapsTo φ := rfl
+
 /-- Faithfulness: `markedDynModuliToHomeomorph G E` is injective. -/
 theorem markedDynModuliToHomeomorph_injective : Injective (markedDynModuliToHomeomorph G E) := by
   refine (MonoidHom.ker_eq_bot_iff (markedDynModuliToHomeomorph G E)).mp (eq_bot_iff.mpr ?_)
@@ -925,31 +1019,37 @@ theorem semiconj_markedDynModuliToHomeomorph {f : ℂ → ℂ} {G : Subgroup (�
       (hfE.restrict f E E) := by
   induction q using QuotientGroup.induction_on with
   | H φ => intro z; exact Subtype.ext (hGf φ.2 z.1)
+
 /-- Every $\varphi \in \mathrm{Cent}_{\mathrm{Homeo}}(f)$ commutes with all iterates $f^{[n]}$. -/
 theorem semiconj_iterate_of_mem_homeoCentralizer {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ}
     (hφ : φ ∈ homeoCentralizer f) (n : ℕ) : Function.Semiconj φ (f^[n]) (f^[n]) :=
   hφ.iterate_right n
+
 /-- Every $\varphi \in \mathrm{Cent}_{\mathrm{Homeo}}(f)$ maps the period-$n$ locus onto itself. -/
 theorem image_isPeriodicPt_of_mem_homeoCentralizer {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ}
     (hφ : φ ∈ homeoCentralizer f) (n : ℕ) :
     φ '' {z | IsPeriodicPt f n z} = {z | IsPeriodicPt f n z} :=
   image_eq_of_mem_of_mapsTo (G := homeoCentralizer f) (E := {z | IsPeriodicPt f n z})
     (fun _ hψ _ hz ↦ hz.map hψ) hφ
+
 /-- Every $\varphi \in \mathrm{Cent}_{\mathrm{Homeo}}(f)$ preserves `Function.periodicPts f`. -/
 theorem image_periodicPts_of_mem_homeoCentralizer {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ}
     (hφ : φ ∈ homeoCentralizer f) : φ '' Function.periodicPts f = Function.periodicPts f := by
   refine image_eq_of_mem_of_mapsTo (G := homeoCentralizer f) (fun _ hψ _ hz ↦ ?_) hφ
   obtain ⟨n, hn, hper⟩ := hz; exact ⟨n, hn, hper.map hψ⟩
+
 /-- Every affine $\varphi(z) = a z + b$ ($a \ne 0$) commuting with $f$ preserves `fatouSet f`. -/
 theorem image_fatouSet_of_mem_homeoCentralizer_affine {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ}
     (hφ : φ ∈ homeoCentralizer f) {a b : ℂ} (ha : a ≠ 0) (haff : ∀ z : ℂ, φ z = a * z + b) :
     φ '' fatouSet f = fatouSet f :=
   funext haff ▸ image_fatouSet_affine_conj ha fun z ↦ by simpa [haff] using hφ z
+
 /-- Every affine $\varphi(z) = a z + b$ ($a \ne 0$) commuting with $f$ preserves `juliaSet f`. -/
 theorem image_juliaSet_of_mem_homeoCentralizer_affine {f : ℂ → ℂ} {φ : ℂ ≃ₜ ℂ}
     (hφ : φ ∈ homeoCentralizer f) {a b : ℂ} (ha : a ≠ 0) (haff : ∀ z : ℂ, φ z = a * z + b) :
     φ '' juliaSet f = juliaSet f :=
   funext haff ▸ image_juliaSet_affine_conj ha fun z ↦ by simpa [haff] using hφ z
+
 /-- Conjugation by $h$ maps `homeoCentralizer f` onto `homeoCentralizer (h ∘ f ∘ h.symm)`. -/
 theorem map_conj_homeoCentralizer (f : ℂ → ℂ) (h : ℂ ≃ₜ ℂ) :
     (homeoCentralizer f).map (MulAut.conj h).toMonoidHom =
@@ -962,16 +1062,19 @@ theorem map_conj_homeoCentralizer (f : ℂ → ℂ) (h : ℂ ≃ₜ ℂ) :
     rw [hφ (h.symm z)]
   · have hz := hψ (h z); simp only [Function.comp_apply, Homeomorph.symm_apply_apply] at hz
     change h.symm (ψ (h (f z))) = f (h.symm (ψ (h z))); rw [hz, Homeomorph.symm_apply_apply]
+
 /-- Conjugacy isomorphism $\mathrm{Cent}_{\mathrm{Homeo}}(f) \simeq^*
 \mathrm{Cent}_{\mathrm{Homeo}}(h \circ f \circ h^{-1})$. -/
 noncomputable def homeoCentralizerConjMulEquiv (f : ℂ → ℂ) (h : ℂ ≃ₜ ℂ) :
     homeoCentralizer f ≃* homeoCentralizer (h ∘ f ∘ h.symm) :=
   ((homeoCentralizer f).equivMapOfInjective (MulAut.conj h).toMonoidHom
     (MulAut.conj h).injective).trans (MulEquiv.subgroupCongr (map_conj_homeoCentralizer f h))
+
 /-- Forward evaluation of `Dynamics.homeoCentralizerConjMulEquiv` as inner conjugation by $h$. -/
 @[simp, grind =]
 lemma coe_homeoCentralizerConjMulEquiv_apply (f : ℂ → ℂ) (h : ℂ ≃ₜ ℂ) (φ : homeoCentralizer f) :
     (homeoCentralizerConjMulEquiv f h φ : ℂ ≃ₜ ℂ) = h * φ.1 * h⁻¹ := rfl
+
 /-- Inverse evaluation of `Dynamics.homeoCentralizerConjMulEquiv` as inverse inner conjugation. -/
 @[simp, grind =] lemma coe_homeoCentralizerConjMulEquiv_symm_apply (f : ℂ → ℂ) (h : ℂ ≃ₜ ℂ)
     (ψ : homeoCentralizer (h ∘ f ∘ h.symm)) :
@@ -981,17 +1084,20 @@ lemma coe_homeoCentralizerConjMulEquiv_apply (f : ℂ → ℂ) (h : ℂ ≃ₜ �
     have happ : h * φ * h⁻¹ = ψ.1 :=
       congrArg Subtype.val ((homeoCentralizerConjMulEquiv f h).apply_symm_apply ψ)
     change h * φ * h⁻¹ = h * (h⁻¹ * ψ.1 * h) * h⁻¹; rw [happ]; group
+
 /-- Conjugation by $h$ transports `MapsTo φ E E` on $G$ to `MapsTo ψ (h '' E) (h '' E)`. -/
 theorem mapsTo_image_of_mem_map_conj {G : Subgroup (ℂ ≃ₜ ℂ)} {E : Set ℂ}
     (hGE : ∀ φ ∈ G, MapsTo φ E E) (h : ℂ ≃ₜ ℂ) :
     ∀ ψ ∈ G.map (MulAut.conj h).toMonoidHom, MapsTo ψ (h '' E) (h '' E) := by
   rintro _ ⟨φ, hφ, rfl⟩ _ ⟨z, hzE, rfl⟩
   exact ⟨φ z, hGE φ hφ hzE, by simp [MulAut.conj_apply]⟩
+
 /-- Instance propagation of `IsSetInvariantSubgroup` under conjugation by $h$. -/
 instance instIsSetInvariantSubgroupMapConj (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ) (h : ℂ ≃ₜ ℂ)
     [hGE : IsSetInvariantSubgroup G E] :
     IsSetInvariantSubgroup (G.map (MulAut.conj h).toMonoidHom) (h '' E) :=
   ⟨mapsTo_image_of_mem_map_conj hGE.mapsTo h⟩
+
 /-- Conjugacy isomorphism $\mathrm{Mod}(G, E) \simeq^* \mathrm{Mod}(h G h^{-1}, h(E))$. -/
 noncomputable def markedDynModuliConjMulEquiv (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ)
     [IsSetInvariantSubgroup G E] (h : ℂ ≃ₜ ℂ) :
@@ -1007,6 +1113,7 @@ noncomputable def markedDynModuliConjMulEquiv (G : Subgroup (ℂ ≃ₜ ℂ)) (E
         refine ⟨⟨φ, hφG⟩, mem_trivialOnSubgroup_iff.mpr fun z hzE ↦ h.injective ?_,
           Subtype.ext hφ_eq⟩
         simpa [← hφ_eq, MulAut.conj_apply] using hψ (h z) (mem_image_of_mem h hzE))
+
 /-- Evaluation of `markedDynModuliConjMulEquiv` on a quotient coset `QuotientGroup.mk φ`. -/
 lemma markedDynModuliConjMulEquiv_mk (G : Subgroup (ℂ ≃ₜ ℂ)) (E : Set ℂ)
     [IsSetInvariantSubgroup G E] (h : ℂ ≃ₜ ℂ) (φ : G) :

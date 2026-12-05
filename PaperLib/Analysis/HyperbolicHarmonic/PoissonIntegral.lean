@@ -54,6 +54,7 @@ open scoped ContDiff ENNReal Gradient Topology
 namespace Real
 
 private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private noncomputable abbrev Sn (n : ℕ) := Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1
 
 private lemma nontrivial_Rn {n : ℕ} [NeZero n] : Nontrivial (Rn n) :=

@@ -743,69 +743,88 @@ variable (k : Type u) [CommRing k] (Q : Type u) [Quiver.{u} Q]
 /-- The affine representation scheme `R_{Q^{(d)}} = Spec k[AuxArrowVar Q d]`. -/
 noncomputable abbrev auxRepScheme (d : ℕ) : Scheme.{u} :=
   Spec (.of (MvPolynomial (AuxArrowVar Q d) k))
+
 /-- Structure morphism `R_{Q^{(d)}} ⟶ Spec k`. -/
 noncomputable def auxRepToSpec (d : ℕ) : auxRepScheme k Q d ⟶ Spec (.of k) :=
   Spec.map (CommRingCat.ofHom MvPolynomial.C)
+
 /-- Closed subscheme `Spec (k[AuxArrowVar Q d] ⧸ J)` cut out by an ideal `J`. -/
 noncomputable abbrev relQuotScheme {d : ℕ} (J : Ideal (MvPolynomial (AuxArrowVar Q d) k)) :
     Scheme.{u} := Spec (.of (MvPolynomial (AuxArrowVar Q d) k ⧸ J))
+
 /-- Closed immersion `Spec (k[AuxArrowVar Q d] ⧸ J) ⟶ R_{Q^{(d)}}`. -/
 noncomputable def relQuotToRep {d : ℕ} (J : Ideal (MvPolynomial (AuxArrowVar Q d) k)) :
     relQuotScheme k Q J ⟶ auxRepScheme k Q d := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))
+
 /-- The closed relation subscheme `R_{Q^{(d)}, I^{(d)}}`. -/
 noncomputable abbrev auxRelScheme (I : TwoSidedIdeal (pathAlgebra k Q)) (d : ℕ) : Scheme.{u} :=
   relQuotScheme k Q (multilinIdeal k Q d I)
+
 /-- Open subset of `R_{Q^{(d)}}` where incoming arrows at `(m, j)` do not all vanish. -/
 noncomputable def inStepOpen (d : ℕ) (m : Fin d) (j : Q) : (auxRepScheme k Q d).Opens :=
   ⟨(PrimeSpectrum.zeroLocus {p | ∃ (s : Q) (a : s ⟶ j), p = MvPolynomial.X (auxArrowVar m a)})ᶜ,
     (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl⟩
+
 /-- Open subset of `R_{Q^{(d)}}` where outgoing arrows at `(m, j)` do not all vanish. -/
 noncomputable def outStepOpen (d : ℕ) (m : Fin d) (j : Q) : (auxRepScheme k Q d).Opens :=
   ⟨(PrimeSpectrum.zeroLocus {p | ∃ (t : Q) (a : j ⟶ t), p = MvPolynomial.X (auxArrowVar m a)})ᶜ,
     (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl⟩
+
 /-- The incoming non-vanishing open subset `(_Q 𝔸)^d ⊆ R_{Q^{(d)}}`. -/
 noncomputable def inOpenOpens [Finite Q] (d : ℕ) : (auxRepScheme k Q d).Opens :=
   let _ := Fintype.ofFinite Q
   ⟨⋂ (m : Fin d) (j : Q), (inStepOpen k Q d m j : Set (auxRepScheme k Q d)),
     isOpen_iInter_of_finite fun m ↦ isOpen_iInter_of_finite fun j ↦ (inStepOpen k Q d m j).2⟩
+
 /-- The outgoing non-vanishing open subset `(𝔸_Q)^d ⊆ R_{Q^{(d)}}`. -/
 noncomputable def outOpenOpens [Finite Q] (d : ℕ) : (auxRepScheme k Q d).Opens :=
   let _ := Fintype.ofFinite Q
   ⟨⋂ (m : Fin d) (j : Q), (outStepOpen k Q d m j : Set (auxRepScheme k Q d)),
     isOpen_iInter_of_finite fun m ↦ isOpen_iInter_of_finite fun j ↦ (outStepOpen k Q d m j).2⟩
+
 /-- Open subscheme `Z(J) ∩ U` of `Spec (k[AuxArrowVar Q d] ⧸ J)`. -/
 noncomputable abbrev relOpenOpens {d : ℕ} (J : Ideal (MvPolynomial (AuxArrowVar Q d) k))
     (U : (auxRepScheme k Q d).Opens) : (relQuotScheme k Q J).Opens := (relQuotToRep k Q J) ⁻¹ᵁ U
+
 /-- The quasi-affine scheme `Z(J) ∩ U : Scheme.{u}`. -/
 noncomputable abbrev relOpenScheme {d : ℕ} (J : Ideal (MvPolynomial (AuxArrowVar Q d) k))
     (U : (auxRepScheme k Q d).Opens) : Scheme.{u} := (relOpenOpens k Q J U : Scheme.{u})
+
 /-- Canonical immersion `Z(J) ∩ U ⟶ R_{Q^{(d)}}`. -/
 noncomputable def relOpenToRep {d : ℕ} (J : Ideal (MvPolynomial (AuxArrowVar Q d) k))
     (U : (auxRepScheme k Q d).Opens) : relOpenScheme k Q J U ⟶ auxRepScheme k Q d :=
   (relOpenOpens k Q J U).ι ≫ relQuotToRep k Q J
+
 /-- Structure morphism `Z(J) ∩ U ⟶ Spec k`. -/
 noncomputable def relOpenToSpec {d : ℕ} (J : Ideal (MvPolynomial (AuxArrowVar Q d) k))
     (U : (auxRepScheme k Q d).Opens) : relOpenScheme k Q J U ⟶ Spec (.of k) :=
   relOpenToRep k Q J U ≫ auxRepToSpec k Q d
+
 /-- The quasi-affine **weak point scheme** `U_d^w(A) : Scheme.{u}`. -/
 noncomputable abbrev weakPointScheme [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q)) (d : ℕ) :
     Scheme.{u} := relOpenScheme k Q (multilinIdeal k Q d I) (inOpenOpens k Q d)
+
 theorem weakPointScheme_def [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q)) (d : ℕ) :
     weakPointScheme k Q I d = relOpenScheme k Q (multilinIdeal k Q d I) (inOpenOpens k Q d) := rfl
+
 /-- The quasi-affine **strong point scheme** `U_d(A) : Scheme.{u}`. -/
 noncomputable abbrev strongPointScheme [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q)) (d : ℕ) :
     Scheme.{u} := relOpenScheme k Q (multilinIdeal k Q d I) (inOpenOpens k Q d ⊓ outOpenOpens k Q d)
+
 theorem strongPointScheme_def [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q)) (d : ℕ) :
     strongPointScheme k Q I d =
       relOpenScheme k Q (multilinIdeal k Q d I) (inOpenOpens k Q d ⊓ outOpenOpens k Q d) := rfl
+
 /-- Structure morphism `U_d^w(A) ⟶ Spec k`. -/
 @[expose] noncomputable def weakPointToSpec [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q))
     (d : ℕ) : weakPointScheme k Q I d ⟶ Spec (.of k) :=
   relOpenToSpec k Q (multilinIdeal k Q d I) (inOpenOpens k Q d)
+
 /-- Structure morphism `U_d(A) ⟶ Spec k`. -/
 @[expose] noncomputable def strongPointToSpec [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q))
     (d : ℕ) : strongPointScheme k Q I d ⟶ Spec (.of k) :=
   relOpenToSpec k Q (multilinIdeal k Q d I) (inOpenOpens k Q d ⊓ outOpenOpens k Q d)
+
 /-- Open immersion `U_d(A) ⟶ U_d^w(A)`. -/
 noncomputable def strongPointToWeak [Finite Q] (I : TwoSidedIdeal (pathAlgebra k Q)) (d : ℕ) :
     strongPointScheme k Q I d ⟶ weakPointScheme k Q I d :=
@@ -913,6 +932,7 @@ variable (k : Type u) [CommRing k] (Q : Type u) [Quiver.{u} Q]
 noncomputable def repHomToRingHom {d : ℕ} {T : Scheme.{u}} (f : T ⟶ auxRepScheme k Q d) :
     MvPolynomial (AuxArrowVar Q d) k →+* Γ(T, ⊤) :=
   ((Scheme.ΓSpecIso (.of (MvPolynomial (AuxArrowVar Q d) k))).inv ≫ f.appTop).hom
+
 /-- Scheme morphism `T ⟶ auxRepScheme` associated to `φ : k[AuxArrowVar Q d] →+* Γ(T, ⊤)`. -/
 noncomputable def ringHomToRepHom {d : ℕ} {T : Scheme.{u}}
     (φ : MvPolynomial (AuxArrowVar Q d) k →+* Γ(T, ⊤)) : T ⟶ auxRepScheme k Q d :=
@@ -961,6 +981,7 @@ variable {d : ℕ} {J : Ideal (MvPolynomial (AuxArrowVar Q d) k)} {U : (auxRepSc
 noncomputable def relOpenCoords {T : Scheme.{u}} (f : T ⟶ relOpenScheme k Q J U) :
     AuxArrowVar Q d → Γ(T, ⊤) :=
   fun v ↦ repHomToRingHom k Q (f ≫ relOpenToRep k Q J U) (MvPolynomial.X v)
+
 /-- Base ring map `k →+* Γ(T, ⊤)` from `f : T ⟶ relOpenScheme k Q J U`. -/
 noncomputable def relOpenBase {T : Scheme.{u}} (f : T ⟶ relOpenScheme k Q J U) : k →+* Γ(T, ⊤) :=
   (repHomToRingHom k Q (f ≫ relOpenToRep k Q J U)).comp MvPolynomial.C

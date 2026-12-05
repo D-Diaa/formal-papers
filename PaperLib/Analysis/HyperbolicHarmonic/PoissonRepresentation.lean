@@ -62,6 +62,7 @@ open scoped BoundedContinuousFunction ContDiff ENNReal Gradient RealInnerProduct
 section HaarAndRepresentation
 
 private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private noncomputable abbrev SnR (n : ℕ) := sphere (0 : Rn n) 1
 
 private noncomputable def orthHaar (n : ℕ) : Measure (Matrix.orthogonalGroup (Fin n) ℝ) :=

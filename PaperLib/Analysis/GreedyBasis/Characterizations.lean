@@ -43,7 +43,9 @@ namespace MarkushevichBasis
 /-! ### Section 1: Equivalent-norm transfer across `WithRenorm` -/
 namespace WithRenorm
 private def ofX {X : Type*} (N : X → ℝ) (x : X) : WithRenorm X N := x
+
 private def toX {X : Type*} {N : X → ℝ} (x : WithRenorm X N) : X := x
+
 private lemma bndP_iff {ι : Type*} {P : ι → Prop} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     {f f' g g' : ι → ℝ} (hf : ∀ i, P i → c₁ * f i ≤ f' i ∧ f' i ≤ c₂ * f i)
     (hg : ∀ i, P i → c₁ * g i ≤ g' i ∧ g' i ≤ c₂ * g i) :
@@ -55,6 +57,7 @@ private lemma bndP_iff {ι : Type*} {P : ι → Prop} {c₁ c₂ : ℝ} (hc₁ :
       (mul_le_mul_of_nonneg_left (h i hi) hc₂.le)).trans ((mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left ((le_div_iff₀' hc₁).mpr (hg i hi).1) hC.le) hc₂.le).trans_eq
       (by ring))⟩⟩
+
 private lemma bnd2_iff {α X : Type*} {N : X → ℝ} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     {f g : α → X → ℝ} {f' g' : α → WithRenorm X N → ℝ}
     (hf : ∀ a x, c₁ * f a x ≤ f' a (ofX N x) ∧ f' a (ofX N x) ≤ c₂ * f a x)
@@ -67,10 +70,12 @@ private lemma bnd2_iff {α X : Type*} {N : X → ℝ} {c₁ c₂ : ℝ} (hc₁ :
       ⟨D, hD, fun a x ↦ hle (a, x) trivial⟩,
    fun ⟨C, hC, hd⟩ ↦ let ⟨D, hD, hle⟩ := h.mpr ⟨C, hC, fun p _ ↦ hd p.1 p.2⟩
       ⟨D, hD, fun a x ↦ hle (a, toX x) trivial⟩⟩
+
 private lemma norm_cmp {X : Type*} [Norm X] {N : X → ℝ} {c₁ c₂ : ℝ}
     (hlo : ∀ x : X, c₁ * ‖x‖ ≤ N x) (hhi : ∀ x : X, N x ≤ c₂ * ‖x‖)
     (y : WithRenorm X N) (x : X) (heq : toX y = x) : c₁ * ‖x‖ ≤ ‖y‖ ∧ ‖y‖ ≤ c₂ * ‖x‖ := by
   rw [show ‖y‖ = N x from heq ▸ WithRenorm.norm_eq N y]; exact ⟨hlo x, hhi x⟩
+
 private lemma sInf_cmp {ι : Type*} {P P' : ι → Prop} {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     {f f' : ι → ℝ} (hP : ∀ i, P i ↔ P' i) {i₀ : ι} (hi₀ : P i₀) (hnn : ∀ i, 0 ≤ f i)
     (hnn' : ∀ i, 0 ≤ f' i) (h : ∀ i, c₁ * f i ≤ f' i ∧ f' i ≤ c₂ * f i) :
@@ -100,6 +105,7 @@ private lemma sigma_cmp (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X
     (Finset.card_range m) (fun _ ↦ hX.norm_nonneg _) (fun _ ↦ hX'.norm_nonneg _)
     (f := fun p ↦ ‖x - ∑ n ∈ p.1, p.2 n • b n‖)
     (f' := fun p ↦ ‖ofX N x - ∑ n ∈ p.1, p.2 n • (b') n‖) fun _ ↦ norm_cmp hlo hhi _ _ rfl
+
 private lemma greedySup_cmp {f f' : Finset ℕ → ℝ} (m : ℕ) (x : X)
     (hb : BddAbove {r | ∃ A, A.card = m ∧ b.IsGreedySet x A ∧ r = f A})
     (hb' : BddAbove {r | ∃ A, A.card = m ∧ (b').IsGreedySet (ofX N x) A ∧ r = f' A})
@@ -115,6 +121,7 @@ private lemma greedySup_cmp {f f' : Finset ℕ → ℝ} (m : ℕ) (x : X)
       hr ▸ (le_div_iff₀' hc₁).mpr ((hcmp A).1.trans (le_csSup hb' ⟨A, hc, (hiff A).mp hg, rfl⟩)),
     csSup_le ⟨f' A₀, A₀, hA₀c, (hiff A₀).mp hA₀g, rfl⟩ fun _ ⟨A, hc, hg, hr⟩ ↦ hr ▸ (hcmp A).2.trans
       (mul_le_mul_of_nonneg_left (le_csSup hb ⟨A, hc, (hiff A).mpr hg, rfl⟩) hc₂.le)⟩
+
 private lemma gamma_cmp (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X N) K') (m : ℕ)
     (x : X) : c₁ * b.gammaError m x ≤ (b').gammaError m (ofX N x) ∧
       (b').gammaError m (ofX N x) ≤ c₂ * b.gammaError m x :=
@@ -122,6 +129,7 @@ private lemma gamma_cmp (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X
     greedySup_cmp hX b hc₁ hc₂ hlo hhi m x (b.bddAbove_gammaError_set hX m x)
       ((b').bddAbove_gammaError_set hX' m (ofX N x)) fun _ ↦
         norm_cmp hlo hhi _ _ (by rw [proj_def, proj_def]; rfl)
+
 private lemma ind_rel_iff {ι : Type*} (P : ι → Prop) (A B : ι → Finset ℕ) (ε δ : ι → ℕ → 𝕜) :
     (∃ C, 0 < C ∧ ∀ i, P i →
       ‖(b').indicatorSum (ε i) (A i)‖ ≤ C * ‖(b').indicatorSum (δ i) (B i)‖) ↔
@@ -129,31 +137,37 @@ private lemma ind_rel_iff {ι : Type*} (P : ι → Prop) (A B : ι → Finset �
   bndP_iff hc₁ hc₂
     (fun _ _ ↦ norm_cmp hlo hhi _ _ (by rw [indicatorSum_def, indicatorSum_def]; rfl))
     (fun _ _ ↦ norm_cmp hlo hhi _ _ (by rw [indicatorSum_def, indicatorSum_def]; rfl))
+
 theorem isSchauder_iff : (b').IsSchauder ↔ b.IsSchauder := by
   simpa only [MarkushevichBasis.isSchauder_iff, MarkushevichBasis.isSchauderWith_iff] using
     bnd2_iff hc₁ hc₂ (f := fun m x ↦ ‖b.partialSum m x‖) (f' := fun m x ↦ ‖(b').partialSum m x‖)
       (fun _ _ ↦ norm_cmp hlo hhi _ _ (by rw [partialSum_def, partialSum_def]; rfl))
       (fun (_ : ℕ) x ↦ norm_cmp hlo hhi (ofX N x) x rfl)
+
 theorem isUnconditional_iff : (b').IsUnconditional ↔ b.IsUnconditional := by
   simpa only [MarkushevichBasis.isUnconditional_iff, MarkushevichBasis.isUnconditionalWith_iff]
     using bnd2_iff hc₁ hc₂ (f := fun A x ↦ ‖b.proj A x‖) (f' := fun A x ↦ ‖(b').proj A x‖)
       (fun _ _ ↦ norm_cmp hlo hhi _ _ (by rw [proj_def, proj_def]; rfl))
       (fun (_ : Finset ℕ) x ↦ norm_cmp hlo hhi (ofX N x) x rfl)
+
 theorem isQuasiGreedy_iff (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X N) K') :
     (b').IsQuasiGreedy ↔ b.IsQuasiGreedy := by
   simpa only [MarkushevichBasis.isQuasiGreedy_iff, MarkushevichBasis.isQuasiGreedyWith_iff] using
     bnd2_iff hc₁ hc₂ (gamma_cmp hX b hc₁ hc₂ hlo hhi hX')
       (fun (_ : ℕ) x ↦ norm_cmp hlo hhi (ofX N x) x rfl)
+
 theorem isPartiallyGreedy_iff (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X N) K') :
     (b').IsPartiallyGreedy ↔ b.IsPartiallyGreedy := by
   simpa only [MarkushevichBasis.isPartiallyGreedy_iff, MarkushevichBasis.isPartiallyGreedyWith_iff,
     betaError_def] using bnd2_iff hc₁ hc₂ (gamma_cmp hX b hc₁ hc₂ hlo hhi hX')
       (g := fun m x ↦ ‖x - b.partialSum m x‖) (g' := fun m x ↦ ‖x - (b').partialSum m x‖)
       (fun _ _ ↦ norm_cmp hlo hhi _ _ (by rw [partialSum_def, partialSum_def]; rfl))
+
 theorem isGreedy_iff (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X N) K') :
     (b').IsGreedy ↔ b.IsGreedy := by
   simpa only [MarkushevichBasis.isGreedy_iff, MarkushevichBasis.isGreedyWith_iff] using
     bnd2_iff hc₁ hc₂ (gamma_cmp hX b hc₁ hc₂ hlo hhi hX') (sigma_cmp hX b hc₁ hc₂ hlo hhi hX')
+
 theorem isSemiGreedy_iff (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm X N) K') :
     (b').IsSemiGreedy ↔ b.IsSemiGreedy := by
   simpa only [MarkushevichBasis.isSemiGreedy_iff, MarkushevichBasis.isSemiGreedyWith_iff] using
@@ -166,23 +180,27 @@ theorem isSemiGreedy_iff (hX' : NormedSpace.IsQuasiNormedSpace 𝕜 (WithRenorm 
             (fun _ ↦ hX'.norm_nonneg _) (f := fun c ↦ ‖x - ∑ n ∈ A, c n • b n‖)
             (f' := fun c ↦ ‖ofX N x - ∑ n ∈ A, c n • (b') n‖) fun _ ↦ norm_cmp hlo hhi _ _ rfl)
       (sigma_cmp hX b hc₁ hc₂ hlo hhi hX')
+
 theorem isSuperDemocratic_iff : (b').IsSuperDemocratic ↔ b.IsSuperDemocratic := by
   simpa only [MarkushevichBasis.isSuperDemocratic_iff, MarkushevichBasis.isSuperDemocraticWith_iff,
     Prod.forall, and_imp] using ind_rel_iff hX b hc₁ hc₂ hlo hhi
       (ι := Finset ℕ × Finset ℕ × (ℕ → 𝕜) × (ℕ → 𝕜))
       (fun q ↦ q.1.card ≤ q.2.1.card ∧ IsUnitSignOn q.2.2.1 q.1 ∧ IsUnitSignOn q.2.2.2 q.2.1)
       (·.1) (·.2.1) (·.2.2.1) (·.2.2.2)
+
 theorem isDemocratic_iff : (b').IsDemocratic ↔ b.IsDemocratic := by
   simpa only [MarkushevichBasis.isDemocratic_iff, MarkushevichBasis.isDemocraticWith_iff,
     Prod.forall, ← indicatorSum_const_one] using ind_rel_iff hX b hc₁ hc₂ hlo hhi
       (ι := Finset ℕ × Finset ℕ) (fun q ↦ q.1.card ≤ q.2.card) (·.1) (·.2) (fun _ _ ↦ 1)
       (fun _ _ ↦ 1)
+
 theorem isSuperConservative_iff : (b').IsSuperConservative ↔ b.IsSuperConservative := by
   simpa only [MarkushevichBasis.isSuperConservative_iff,
     MarkushevichBasis.isSuperConservativeWith_iff, Prod.forall, and_imp] using
     ind_rel_iff hX b hc₁ hc₂ hlo hhi (ι := Finset ℕ × Finset ℕ × (ℕ → 𝕜) × (ℕ → 𝕜))
       (fun q ↦ q.1.card ≤ q.2.1.card ∧ FinsetLt q.1 q.2.1 ∧
         IsUnitSignOn q.2.2.1 q.1 ∧ IsUnitSignOn q.2.2.2 q.2.1) (·.1) (·.2.1) (·.2.2.1) (·.2.2.2)
+
 theorem isConservative_iff : (b').IsConservative ↔ b.IsConservative := by
   simpa only [MarkushevichBasis.isConservative_iff, MarkushevichBasis.isConservativeWith_iff,
     Prod.forall, and_imp, ← indicatorSum_const_one] using ind_rel_iff hX b hc₁ hc₂ hlo hhi
@@ -197,46 +215,57 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] [Norm X
 private lemma eq_of_coord_eq (b : MarkushevichBasis 𝕜 X) {x y : X}
     (h : ∀ n, b.coord n x = b.coord n y) : x = y :=
   sub_eq_zero.mp (b.total (x - y) fun n ↦ by rw [map_sub, h n, sub_self])
+
 private lemma coord_ind (b : MarkushevichBasis 𝕜 X) (ε : ℕ → 𝕜) (A : Finset ℕ) (n : ℕ)
     [Decidable (n ∈ A)] : b.coord n (b.indicatorSum ε A) = if n ∈ A then ε n else 0 := by
   classical rw [indicatorSum_def, b.coord_sum]; convert rfl
+
 private lemma coord_uind (b : MarkushevichBasis 𝕜 X) (A : Finset ℕ) (n : ℕ) [Decidable (n ∈ A)] :
     b.coord n (b.unsignedIndicatorSum A) = if n ∈ A then 1 else 0 :=
   b.indicatorSum_const_one A ▸ coord_ind b _ A n
+
 private lemma coord_proj (b : MarkushevichBasis 𝕜 X) (A : Finset ℕ) (x : X) (n : ℕ)
     [Decidable (n ∈ A)] : b.coord n (b.proj A x) = if n ∈ A then b.coord n x else 0 := by
   classical rw [proj_def, b.coord_sum]; convert rfl
+
 private lemma coord_pSum (b : MarkushevichBasis 𝕜 X) (m : ℕ) (x : X) (n : ℕ) :
     b.coord n (b.partialSum m x) = if n < m then b.coord n x else 0 := by
   classical simp only [partialSum_def, b.coord_sum, Finset.mem_range]
+
 private lemma le_gammaError {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) {m : ℕ} {x : X} {A : Finset ℕ}
     (hAc : A.card = m) (hAg : b.IsGreedySet x A) : ‖x - b.proj A x‖ ≤ b.gammaError m x :=
   b.gammaError_def m x ▸ le_csSup (b.bddAbove_gammaError_set hX m x) ⟨A, hAc, hAg, rfl⟩
+
 private lemma greedySup_le_of {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) {m : ℕ} {x : X} {M : ℝ} {f : Finset ℕ → ℝ}
     (h : ∀ A : Finset ℕ, A.card = m → b.IsGreedySet x A → f A ≤ M) :
     sSup {r | ∃ A, A.card = m ∧ b.IsGreedySet x A ∧ r = f A} ≤ M :=
   let ⟨A₀, hA₀c, hA₀g⟩ := b.exists_isGreedySet_card hX m x
   csSup_le ⟨_, A₀, hA₀c, hA₀g, rfl⟩ fun _ ⟨A, hAc, hAg, hr⟩ ↦ hr ▸ h A hAc hAg
+
 private lemma gammaError_le_of {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) {m : ℕ} {x : X} {M : ℝ}
     (h : ∀ A : Finset ℕ, A.card = m → b.IsGreedySet x A → ‖x - b.proj A x‖ ≤ M) :
     b.gammaError m x ≤ M := b.gammaError_def m x ▸ greedySup_le_of hX h
+
 private lemma thetaError_le_of {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) {m : ℕ} {x : X} {M : ℝ}
     (h : ∀ A : Finset ℕ, A.card = m → b.IsGreedySet x A → b.distToSpan A x ≤ M) :
     b.thetaError m x ≤ M := b.thetaError_def m x ▸ greedySup_le_of hX h
+
 private lemma le_mul_sigmaError {b : MarkushevichBasis 𝕜 X} {C : ℝ} (hC : 0 < C) {m : ℕ} {x : X}
     {lhs : ℝ} (h : ∀ (B : Finset ℕ) (c : ℕ → 𝕜), B.card = m → lhs ≤ C * ‖x - ∑ n ∈ B, c n • b n‖) :
     lhs ≤ C * b.sigmaError m x := by
   rw [← div_le_iff₀' hC, sigmaError_def]
   exact le_csInf ⟨‖x‖, Finset.range m, fun _ ↦ 0, Finset.card_range m, by simp⟩
     fun _ ⟨B, c, hBc, hr⟩ ↦ hr ▸ (div_le_iff₀' hC).mpr (h B c hBc)
+
 private lemma sigmaError_le {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) {m : ℕ} {x : X} (A : Finset ℕ) (c : ℕ → 𝕜)
     (hAc : A.card = m) : b.sigmaError m x ≤ ‖x - ∑ n ∈ A, c n • b n‖ :=
   b.sigmaError_def m x ▸ csInf_le ⟨0, fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ hX.norm_nonneg _⟩ ⟨A, c, hAc, rfl⟩
+
 private lemma semiGreedy_step {b : MarkushevichBasis 𝕜 X} {K K₁ C_sg M : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (hK₁ : 0 < K₁) (hsg : b.IsSemiGreedyWith C_sg)
     {m : ℕ} {S : Finset ℕ} {v u : X} (hSc : S.card = m) (hSg : b.IsGreedySet v S)
@@ -249,16 +278,19 @@ private lemma semiGreedy_step {b : MarkushevichBasis 𝕜 X} {K K₁ C_sg M : �
   exact (h1.trans (mul_le_mul_of_nonneg_left
     ((b.thetaError_def m v ▸ le_csSup (b.bddAbove_thetaError_set hX m v) ⟨S, hSc, hSg, rfl⟩).trans
       ((hsg_le m v).trans (mul_le_mul_of_nonneg_left hσ hsg0.le))) hK₁.le)).trans_eq (by ring)
+
 private lemma inf_mul_indicatorSum_eq {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (x : X) {S : Finset ℕ} (hS : S.Nonempty) :
     S.inf' hS (fun n ↦ ‖b.coord n x‖) * ‖b.indicatorSum (fun n ↦ unitSign (b.coord n x)) S‖ =
       ‖b.restrictedTruncation x S‖ := by
   rw [b.restrictedTruncation_of_nonempty x hS, hX.norm_smul, RCLike.norm_ofReal,
     abs_of_nonneg ((Finset.le_inf'_iff hS _).mpr fun _ _ ↦ norm_nonneg _)]
+
 private lemma card_sdiff_eq {A B : Finset ℕ} (h : A.card = B.card) :
     (B \ A).card = (A \ B).card := by
   classical have := Finset.card_sdiff_add_card_inter B A
   have := Finset.card_sdiff_add_card_inter A B; rw [Finset.inter_comm] at this; omega
+
 private lemma norm_proj_le_of_coord_le {b : MarkushevichBasis 𝕜 X} {K p μ M : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (hp : NormedSpace.IsPSubadditiveNorm X p)
     (hμ : 0 ≤ μ) (S : Finset ℕ) (x : X) (hcoord : ∀ n ∈ S, ‖b.coord n x‖ ≤ μ)
@@ -279,6 +311,7 @@ private lemma norm_proj_le_of_coord_le {b : MarkushevichBasis 𝕜 X} {K p μ M 
       exact hcoord n hn)
     (fun ε hε ↦ by rw [← b.indicatorSum_def]; exact hind ε ((isUnitSignOn_iff _ _).mpr hε)))
     hμp.le).trans_eq (by ring)
+
 private lemma isGreedySet_ind_add_u {b : MarkushevichBasis 𝕜 X} {A D : Finset ℕ} {ε : ℕ → 𝕜}
     (hDA : Disjoint D A) (hε : IsUnitSignOn ε A) :
     b.IsGreedySet (b.indicatorSum ε A + b.unsignedIndicatorSum D) D := by
@@ -287,6 +320,7 @@ private lemma isGreedySet_ind_add_u {b : MarkushevichBasis 𝕜 X} {A D : Finset
     ite_eq_right (Finset.disjoint_left.mp hDA hn), zero_add, add_zero, norm_one]
   split_ifs with hkA; · exact ((isUnitSignOn_iff _ _).mp hε k hkA).le
   · simp
+
 private lemma isGreedySet_u_add_ind {b : MarkushevichBasis 𝕜 X} {B D : Finset ℕ} {δ : ℕ → 𝕜}
     (hDB : Disjoint D B) (hδ : IsUnitSignOn δ B) :
     b.IsGreedySet (b.unsignedIndicatorSum D + b.indicatorSum δ B) B := by
@@ -295,6 +329,7 @@ private lemma isGreedySet_u_add_ind {b : MarkushevichBasis 𝕜 X} {B D : Finset
     ite_eq_right (Finset.disjoint_right.mp hDB hn), zero_add, add_zero,
     (isUnitSignOn_iff _ _).mp hδ n hn]
   split_ifs <;> simp
+
 private lemma aoki_bounds {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) :
     0 < (4 : ℝ) ^ (-(1 / NormedSpace.aokiRolewiczExponent K)) ∧
     (∀ x : X, (4 : ℝ) ^ (-(1 / NormedSpace.aokiRolewiczExponent K)) * ‖x‖ ≤
@@ -302,12 +337,14 @@ private lemma aoki_bounds {K : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X 
     (∀ x : X, WithRenorm.aokiRolewiczNorm (X := X) K x ≤ 1 * ‖x‖) :=
   ⟨by positivity, fun x ↦ hX.isQuasiNorm.le_pNormRenorm x,
    fun x ↦ by simpa only [one_mul] using hX.isQuasiNorm.pNormRenorm_le x⟩
+
 private lemma norm_sub_le_mul_of_le {K C : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     {x y : X} (hy : ‖y‖ ≤ C * ‖x‖) : ‖x - y‖ ≤ K * (1 + C) * ‖x‖ := by
   rw [sub_eq_add_neg]
   have hle : ‖x‖ + ‖-y‖ ≤ ‖x‖ + C * ‖x‖ := by rw [hX.norm_neg]; exact add_le_add le_rfl hy
   exact (hX.norm_add_le x (-y)).trans
     ((mul_le_mul_of_nonneg_left hle (zero_le_one.trans hX.one_le)).trans_eq (by ring))
+
 private lemma partialSum_sub_span_eq {b : MarkushevichBasis 𝕜 X} {N : ℕ} {S : Finset ℕ} {u : X}
     (hu : ∀ i, N ≤ i → b.coord i u = 0) (hS : ∀ n ∈ S, N ≤ n) (c : ℕ → 𝕜) (t : 𝕜) :
     b.partialSum N ((u + t • b.unsignedIndicatorSum S) - ∑ n ∈ S, c n • b n) = u := by
@@ -316,6 +353,7 @@ private lemma partialSum_sub_span_eq {b : MarkushevichBasis 𝕜 X} {N : ℕ} {S
   by_cases hiN : i < N
   · simp [hiN, show i ∉ S from fun h ↦ Nat.not_le_of_lt hiN (hS i h)]
   · simp [hiN, hu i (by omega)]
+
 private lemma tail_sub_span_eq {b : MarkushevichBasis 𝕜 X} {N : ℕ} {A S : Finset ℕ} {u : X}
     (hu : ∀ i, N ≤ i → b.coord i u = 0) (hA : ∀ a ∈ A, a < N) (hS : ∀ n ∈ S, N ≤ n)
     (c : ℕ → 𝕜) (t : 𝕜) :
@@ -327,6 +365,7 @@ private lemma tail_sub_span_eq {b : MarkushevichBasis 𝕜 X} {N : ℕ} {A S : F
   by_cases hiN : i < N
   · simp [hiN, show i ∉ S from fun h ↦ Nat.not_le_of_lt hiN (hS i h)]
   · simp [hiN, show i ∉ A from fun h ↦ hiN (hA i h), hu i (by omega)]
+
 private lemma add_rpow_norm_le {K p a b_c A : ℝ} (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K)
     (hp : NormedSpace.IsPSubadditiveNorm X p) (ha : 0 ≤ a) (hb : 0 ≤ b_c) (hA : 0 ≤ A)
     {u v : X} (hu : ‖u‖ ≤ a * A) (hv : ‖v‖ ≤ b_c * A) :
@@ -340,6 +379,7 @@ private lemma add_rpow_norm_le {K p a b_c A : ℝ} (hX : NormedSpace.IsQuasiNorm
     Real.mul_rpow (add_nonneg (Real.rpow_nonneg ha p) (Real.rpow_nonneg hb p))
       (Real.rpow_nonneg hA p), ← Real.rpow_mul hA, mul_one_div_cancel hp.pos.ne', Real.rpow_one]
     at hr
+
 private lemma exists_disjoint_above (A B : Finset ℕ) :
     ∃ (N : ℕ) (C : Finset ℕ), C.card = A.card ∧ (∀ a ∈ A, a < N) ∧ (∀ n ∈ B, n < N) ∧
       (∀ c ∈ C, N ≤ c) ∧ Disjoint C A ∧ Disjoint C B := by
@@ -393,6 +433,7 @@ private lemma norm_sum_smul_le_four_rpow {K p M : ℝ} (hX : NormedSpace.IsQuasi
     (hreal _ fun n hn ↦ (RCLike.abs_re_le_norm _).trans (hd n hn)) him
   rwa [← Real.rpow_mul zero_le_two, one_div_mul_cancel hp.pos.ne', Real.rpow_one,
     show (2 : ℝ) + 2 = 4 by norm_num, ← mul_assoc] at hres
+
 private lemma sign_change_of_isQuasiGreedy {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (hq : b.IsQuasiGreedy) :
     ∃ S, 0 < S ∧ ∀ (A : Finset ℕ) (ε δ : ℕ → 𝕜),
@@ -433,6 +474,7 @@ private lemma sign_change_of_isQuasiGreedy {b : MarkushevichBasis 𝕜 X} {K : �
   rw [← mul_assoc] at h; rw [one_mul] at hcB
   exact ((le_div_iff₀' hc₁).mpr
     (hcA.trans (h.trans (mul_le_mul_of_nonneg_left hcB hS'0.le)))).trans_eq (by ring)
+
 private lemma super_of_unsigned_of_isQuasiGreedy {b : MarkushevichBasis 𝕜 X} {K : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (hq : b.IsQuasiGreedy)
     (P : Finset ℕ → Finset ℕ → Prop) :
@@ -447,6 +489,7 @@ private lemma super_of_unsigned_of_isQuasiGreedy {b : MarkushevichBasis 𝕜 X} 
     hS B (fun _ ↦ 1) δ (isUnitSign_const_one.isUnitSignOn B) hδ
   exact (h1.trans (mul_le_mul_of_nonneg_left (hC A B hP) hS0.le)).trans
     ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 hC0.le) hS0.le).trans_eq (by ring))
+
 /-- For a quasi-greedy basis in any quasi-Banach space, democracy is equivalent to
 super-democracy. -/
 theorem isDemocratic_iff_isSuperDemocratic_of_isQuasiGreedy {b : MarkushevichBasis 𝕜 X} {K : ℝ}
@@ -458,6 +501,7 @@ theorem isDemocratic_iff_isSuperDemocratic_of_isQuasiGreedy {b : MarkushevichBas
         (by simpa only [b.isDemocratic_iff, b.isDemocraticWith_iff] using hd),
    fun h ↦ let ⟨C, hC⟩ := b.isSuperDemocratic_iff.mp h
       b.isDemocratic_iff.mpr ⟨C, hC.isDemocraticWith⟩⟩
+
 /-- For a quasi-greedy basis in any quasi-Banach space, conservativeness is equivalent to
 super-conservativeness. -/
 theorem isConservative_iff_isSuperConservative_of_isQuasiGreedy {b : MarkushevichBasis 𝕜 X} {K : ℝ}
@@ -471,6 +515,7 @@ theorem isConservative_iff_isSuperConservative_of_isQuasiGreedy {b : Markushevic
         ⟨hC0, fun A B ε δ h1 h2 ↦ hC A B ε δ ⟨h1, h2⟩⟩⟩,
    fun h ↦ let ⟨C, hC⟩ := b.isSuperConservative_iff.mp h
       b.isConservative_iff.mpr ⟨C, hC.isConservativeWith⟩⟩
+
 private lemma exists_initial_subset_of_card_le {B : Finset ℕ} {k : ℕ} (hk : k ≤ B.card) :
     ∃ (B₀ : Finset ℕ) (N : ℕ), B₀ ⊆ B ∧ B₀.card = k ∧ Finset.range N ∩ B = B₀ := by
   classical obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hk
@@ -488,6 +533,7 @@ private lemma exists_initial_subset_of_card_le {B : Finset ℕ} {k : ℕ} (hk : 
       ⟨lt_of_le_of_ne (Finset.le_max' B₁ a haB₁) hane, hB₁B haB₁⟩⟩
     have hMN : M < N := Finset.mem_range.mp (Finset.mem_inter.mp (hB₁N ▸ hMB₁)).1
     exact ⟨haM.ne, hB₁N ▸ Finset.mem_inter.mpr ⟨Finset.mem_range.mpr (haM.trans hMN), haB⟩⟩
+
 private theorem isGreedy_pBanach {b : MarkushevichBasis 𝕜 X} {K p K_u C_sd : ℝ}
     (hX : NormedSpace.IsQuasiNormedSpace 𝕜 X K) (hp : NormedSpace.IsPSubadditiveNorm X p)
     (hu : b.IsUnconditionalWith K_u) (hsd : b.IsSuperDemocraticWith C_sd) : b.IsGreedy := by
@@ -546,6 +592,7 @@ private theorem isGreedy_pBanach {b : MarkushevichBasis 𝕜 X} {K p K_u C_sd : 
         hCsd0.le)).trans_eq (by dsimp only [M_c]; ring))
   · rw [Finset.not_nonempty_iff_eq_empty.mp hBA, b.proj_empty, hX.norm_zero]
     exact mul_nonneg hMc0.le (hX.norm_nonneg _)
+
 /-- **Konyagin–Temlyakov Greedy Characterization**:
 in any quasi-Banach space, `b.IsGreedy ↔ b.IsUnconditional ∧ b.IsSuperDemocratic`. -/
 theorem isGreedy_iff_isUnconditional_and_isSuperDemocratic {b : MarkushevichBasis 𝕜 X} {K : ℝ}
@@ -657,6 +704,7 @@ private theorem isPartiallyGreedy_pBanach {b : MarkushevichBasis 𝕜 X} {K p C_
         (NormedSpace.pConvexityConst_pos hp.pos).le).trans_eq (by dsimp only [M_c]; ring))
   · rw [Finset.not_nonempty_iff_eq_empty.mp hRA, b.proj_empty, hX.norm_zero]
     exact mul_nonneg hMc0.le (hX.norm_nonneg _)
+
 /-- **Partially Greedy Schauder Characterization**:
 a Schauder basis of any quasi-Banach space is partially greedy if and only if it is quasi-greedy
 and super-conservative. -/
@@ -850,6 +898,7 @@ theorem IsStrongQuasiGreedyWith.isSemiGreedyWith_of_isSuperDemocraticWith
   rw [← hdecomp, Real.mul_rpow (by positivity) hΓ0.le, ← Real.rpow_mul zero_le_two,
     one_div_mul_cancel hp.pos.ne', Real.rpow_one] at hroot
   exact hh_dist.trans hroot
+
 /-- Quantitative forward semi-greedy bound in a `p`-subadditive quasi-normed space under
 `C_q`-quasi-greediness and `C_sd`-super-democracy. -/
 theorem IsQuasiGreedyWith.isSemiGreedyWith_of_isSuperDemocraticWith
@@ -862,6 +911,7 @@ theorem IsQuasiGreedyWith.isSemiGreedyWith_of_isSuperDemocraticWith
           etaP p ((1 + C_q ^ p) ^ (1 / p))) ^ p) ^ (1 / p)) :=
   (hq.isStrongQuasiGreedyWith_of_isPSubadditiveNorm hX hp
     |>.isSemiGreedyWith_of_isSuperDemocraticWith hX hp hsd)
+
 /-- Quantitative super-democracy bound for a semi-greedy Schauder basis in a `p`-subadditive
 quasi-normed space: `C_sd ≤ K_b * (1 + K_b ^ p) ^ (1 / p) * C_sg ^ 2`. -/
 theorem IsSchauderWith.isSuperDemocraticWith_of_isSemiGreedyWith
@@ -893,6 +943,7 @@ theorem IsSchauderWith.isSuperDemocraticWith_of_isSemiGreedyWith
             hB_lt hC_ge c 1).symm)).trans_le
           (hKb.norm_sub_partialSum_le_of_isPSubadditiveNorm hX hp N _)
   exact (hstep1.trans (mul_le_mul_of_nonneg_left hstep2 (mul_pos hKb0 hsg0).le)).trans_eq (by ring)
+
 /-- Quantitative quasi-greediness bound for a semi-greedy Schauder basis in a `p`-subadditive
 quasi-normed space: `C_q ≤ K_b * C_sg * (1 + (1 + K_b ^ p) * C_sg ^ p) ^ (1 / p)`. -/
 theorem IsSchauderWith.isQuasiGreedyWith_of_isSemiGreedyWith
@@ -984,6 +1035,7 @@ theorem IsSchauderWith.isQuasiGreedyWith_of_isSemiGreedyWith
   exact le_of_tendsto_of_tendsto ((hcn.tendsto _).comp <| (hX.tendsto_iff_norm_sub_tendsto).mpr <|
     ((hX.tendsto_iff_norm_sub_tendsto).mp htSN).congr fun N ↦ by congr 1; abel)
     ((hcn.tendsto x |>.comp htSN).const_mul C_q) hev
+
 /-- Exact Banach (`p = 1`) specialization of the super-democracy bound for a semi-greedy
 Schauder basis. -/
 theorem IsSchauderWith.isSuperDemocraticWith_of_isSemiGreedyWith_banach
@@ -992,6 +1044,7 @@ theorem IsSchauderWith.isSuperDemocraticWith_of_isSemiGreedyWith_banach
     (hKb : b.IsSchauderWith K_b) (hsg : b.IsSemiGreedyWith C_sg) :
     b.IsSuperDemocraticWith (K_b * (1 + K_b) * C_sg ^ 2) := by
   simpa only [Real.rpow_one, div_one] using hKb.isSuperDemocraticWith_of_isSemiGreedyWith hX hp hsg
+
 /-- Exact Banach (`p = 1`) specialization of the quasi-greediness bound for a semi-greedy
 Schauder basis. -/
 theorem IsSchauderWith.isQuasiGreedyWith_of_isSemiGreedyWith_banach
@@ -1000,6 +1053,7 @@ theorem IsSchauderWith.isQuasiGreedyWith_of_isSemiGreedyWith_banach
     (hKb : b.IsSchauderWith K_b) (hsg : b.IsSemiGreedyWith C_sg) :
     b.IsQuasiGreedyWith (K_b * C_sg * (1 + (1 + K_b) * C_sg)) := by
   simpa only [Real.rpow_one, div_one] using hKb.isQuasiGreedyWith_of_isSemiGreedyWith hX hp hsg
+
 /-- **Semi-Greedy Schauder Characterization**:
 in any quasi-Banach space, a Schauder basis is semi-greedy if and only if it is quasi-greedy and
 super-democratic. -/

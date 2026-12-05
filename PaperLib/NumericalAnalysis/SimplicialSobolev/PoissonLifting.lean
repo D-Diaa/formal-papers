@@ -951,7 +951,9 @@ noncomputable def vec2SplitLIE : Vec2 ≃ₗᵢ[ℝ] WithLp 2 (ℝ × EuclideanS
     rfl
 
 @[simp, grind =] theorem vec2SplitLIE_fst (x : Vec2) : (vec2SplitLIE x).fst = x 0 := by rfl
+
 @[simp, grind =] theorem vec2SplitLIE_snd_zero (x : Vec2) : (vec2SplitLIE x).snd 0 = x 1 := by rfl
+
 @[simp, grind =] theorem vec2SplitLIE_symm_apply (y : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 1))) :
     vec2SplitLIE.symm y = vec2 y.fst (y.snd 0) := by rfl
 

@@ -36,20 +36,24 @@ section JordanBridge
 /-- In a field `K` of characteristic $\ne 2$, $2^{-1} \ne 0$. -/
 theorem two_inv_ne_zero {K : Type*} [Field K] [NeZero (2 : K)] : (2⁻¹ : K) ≠ 0 :=
   inv_ne_zero (NeZero.ne (2 : K))
+
 /-- In a field `K` of characteristic $\ne 2$, $2^{-1} \ne 1$. -/
 theorem two_inv_ne_one {K : Type*} [Field K] [NeZero (2 : K)] : (2⁻¹ : K) ≠ 1 := fun h ↦ by
   have h21 : (2 : K) = 1 :=
     (mul_one (2 : K)).symm.trans ((congrArg (2 * ·) h.symm).trans (mul_inv_cancel₀ (NeZero.ne 2)))
   have h11 : (1 : K) + 1 = 2 := one_add_one_eq_two
   rw [h21] at h11; exact one_ne_zero (by linear_combination h11)
+
 private lemma eigenspace_one_eq_peirceOne {K J : Type*} [CommRing K]
     [NonUnitalNonAssocCommRing J] [Module K J] [SMulCommClass K J J] (e : J) :
     eigenspace K e 1 = CommJordan.peirceOne K e := by
   ext x; rw [mem_eigenspace_iff, CommJordan.mem_peirceOne_iff, one_smul]
+
 private lemma eigenspace_zero_eq_peirceZero {K J : Type*} [CommRing K]
     [NonUnitalNonAssocCommRing J] [Module K J] [SMulCommClass K J J] (e : J) :
     eigenspace K e 0 = CommJordan.peirceZero K e := by
   ext x; rw [mem_eigenspace_iff, CommJordan.mem_peirceZero_iff, zero_smul]
+
 /-- In any commutative Jordan `K`-algebra ($\mathrm{char}\, K \ne 2$), a nonzero idempotent `e` has
 Peirce decomposition obeying all fusion rules of $\mathcal{J}(2^{-1})$, so `e` is a primitive
 $\mathcal{J}(2^{-1})$-axis if and only if $J_1(e) = K e$. -/
@@ -94,6 +98,7 @@ theorem isPrimitiveAxis_jordanFusionLaw_two_inv_iff {K J : Type*} [Field K] [NeZ
   · simp only [jordanFusionLaw_star_eta_eta, eigenspaceSum_insert, eigenspaceSum_singleton,
       h1, h0, hhalf] at hx hy ⊢
     exact CommJordan.mul_mem_peirceOne_sup_peirceZero_of_mem_peirceHalf K he hx hy
+
 /-- Seress's associativity lemma: for a primitive $\mathcal{F}$-axis `a` whose fusion law satisfies
 $0 \in S$ and $0 \star \mu \subseteq \{\mu\}$ for all $\mu \in S$, one has
 $a (x_0 y) = x_0 (a y)$ for every $x_0 \in A_0(a)$ and $y \in A$. -/
@@ -108,6 +113,7 @@ theorem seress_lemma {K A : Type*} [Field K] [NonUnitalNonAssocCommRing A]
   have hxz : x₀ * z ∈ eigenspace K a μ := eigenspaceSum_singleton K a μ ▸
     eigenspaceSum_mono K (hstar0 μ hμ) (ha.mul_mem_eigenspaceSum h0 hμ hx₀ hz)
   rw [(mem_eigenspace_iff K).mp hxz, (mem_eigenspace_iff K).mp hz, mul_smul_comm]
+
 /-- Specialization of Seress's lemma to any primitive $\mathcal{J}(\eta)$-axis. -/
 theorem seress_lemma_jordanFusionLaw {K A : Type*} [Field K] [NonUnitalNonAssocCommRing A]
     [Module K A] [SMulCommClass K A A] {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
@@ -120,8 +126,10 @@ section HRSDefs
 variable {K A : Type*} [CommRing K] [NonUnitalNonAssocCommRing A] [Module K A]
 /-- The Hall--Rehren--Shpectorov element $\sigma = a b - \eta(a + b)$ associated to `a, b : A`. -/
 def hrsSigma (η : K) (a b : A) : A := a * b - η • (a + b)
+
 /-- Explicit formula $\sigma = a b - \eta(a + b)$ for `AxialAlgebra.hrsSigma`. -/
 theorem hrsSigma_def (η : K) (a b : A) : hrsSigma η a b = a * b - η • (a + b) := by rfl
+
 /-- Symmetry of `AxialAlgebra.hrsSigma` in its two axis arguments: $\sigma(a, b) = \sigma(b, a)$. -/
 theorem hrsSigma_comm (η : K) (a b : A) : hrsSigma η a b = hrsSigma η b a := by
   rw [hrsSigma, hrsSigma, mul_comm a b, add_comm a b]
@@ -133,6 +141,7 @@ private lemma jordan_carrier_diff_one (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
     (jordanFusionLaw η hη0 hη1).carrier \ {1} = {0, η} := by
   ext; simp only [jordanFusionLaw_carrier, Set.mem_sdiff, Set.mem_insert_iff,
     Set.mem_singleton_iff]; have : (1 : K) ≠ 0 := one_ne_zero; grind
+
 private lemma exists_jordan_decomp {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a) (x : A) :
     ∃ x₀ ∈ eigenspace K a 0, ∃ xη ∈ eigenspace K a η, x = axisProj ha x • a + x₀ + xη := by
@@ -140,6 +149,7 @@ private lemma exists_jordan_decomp {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
   rw [jordan_carrier_diff_one hη0 hη1, eigenspaceSum_insert, eigenspaceSum_singleton] at hmem
   obtain ⟨x₀, hx₀, xη, hxη, hsum⟩ := Submodule.mem_sup.mp hmem
   exact ⟨x₀, hx₀, xη, hxη, by linear_combination (norm := abel) -hsum⟩
+
 /-- Uniqueness of the three-part decomposition $x = r a + x_0 + x_\eta$ relative to a primitive
 $\mathcal{J}(\eta)$-axis `a`. -/
 theorem jordan_decomp_unique {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
@@ -162,22 +172,27 @@ theorem jordan_decomp_unique {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (disjoint_eigenspace (K := K) (a := a) hη0.symm).le_bot
     ⟨Submodule.sub_mem _ hy₀ hx₀, hrest0 ▸ Submodule.neg_mem _ (Submodule.sub_mem _ hyη hxη)⟩).symm
   refine ⟨hr, hx0_eq, ?_⟩; subst hr; subst hx0_eq; linear_combination (norm := abel) heq
+
 /-- The $0$-eigenspace component $x_0 \in A_0(a)$ of `x : A` along `a`. -/
 noncomputable def jordanZeroPart {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a) (x : A) : A :=
   (exists_jordan_decomp ha x).choose
+
 /-- The $\eta$-eigenspace component $x_\eta \in A_\eta(a)$ of `x : A` along `a`. -/
 noncomputable def jordanEtaPart {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a) (x : A) : A :=
   (exists_jordan_decomp ha x).choose_spec.2.choose
+
 /-- The $0$-component `jordanZeroPart ha x` lies in the $0$-eigenspace $A_0(a)$. -/
 theorem jordanZeroPart_mem {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a) (x : A) :
     jordanZeroPart ha x ∈ eigenspace K a 0 := (exists_jordan_decomp ha x).choose_spec.1
+
 /-- The $\eta$-component `jordanEtaPart ha x` lies in the $\eta$-eigenspace $A_\eta(a)$. -/
 theorem jordanEtaPart_mem {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a) (x : A) :
     jordanEtaPart ha x ∈ eigenspace K a η := (exists_jordan_decomp ha x).choose_spec.2.choose_spec.1
+
 /-- Decomposition $x = \varphi_a(x) a + x_0 + x_\eta$ relative to `a`. -/
 theorem eq_axisProj_add_jordanParts {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a) (x : A) :
@@ -208,11 +223,13 @@ private lemma surjective_hrsSpanMap (η : K) (a b : A) :
     · exact ⟨![0, 1, 0], by simp [φ, e₁]⟩
     · exact ⟨![0, 0, 1], by simp [φ, e₂]⟩
   rcases hmem with ⟨c, hc⟩; exact ⟨c, Subtype.ext hc⟩
+
 /-- `Submodule.span K {a, b, hrsSigma η a b}` is finite-dimensional over `K`. -/
 instance finite_span_hrs (η : K) (a b : A) :
     Module.Finite K ↥(Submodule.span K ({a, b, hrsSigma η a b} : Set A)) := by
   obtain ⟨φ, hφ⟩ := surjective_hrsSpanMap (K := K) η a b
   exact Module.Finite.of_surjective φ hφ
+
 /-- The `K`-span $\mathrm{span}_K\{a, b, \sigma\}$ has dimension at most $3$. -/
 theorem finrank_span_hrs_le_three (η : K) (a b : A) :
     Module.finrank K ↥(Submodule.span K ({a, b, hrsSigma η a b} : Set A)) ≤ 3 := by
@@ -304,6 +321,7 @@ private lemma hrs_core {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (Submodule.smul_mem _ _ hbη) (Submodule.smul_mem _ pb hbη) hbsig
   exact ⟨hab, hsig, hmiy, hasig, hb₀bη, by linear_combination huniq_sig.1,
     huniq_sig.2.1, huniq_sig.2.2⟩
+
 /-- Hall--Rehren--Shpectorov projection symmetry $\varphi_a(b) = \varphi_b(a)$ for any two
 primitive $\mathcal{J}(\eta)$-axes `a` and `b`. -/
 theorem axisProj_symm {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
@@ -321,6 +339,7 @@ theorem axisProj_symm {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     apply hne; dsimp only [pa, pb]; rw [hla, hlb]
   have hl : (1 - η) * (la - lb) = 0 := by dsimp only [pa, pb] at hp; linear_combination hp
   exact sub_eq_zero.mp ((mul_eq_zero.mp hl).resolve_left (sub_ne_zero.mpr hη1.symm))
+
 /-- Explicit decomposition $\sigma = \pi a - \eta b_0$ with
 $\pi = (1 - \eta)\varphi_a(b) - \eta$. -/
 theorem hrsSigma_eq_sub_jordanZeroPart {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
@@ -328,27 +347,32 @@ theorem hrsSigma_eq_sub_jordanZeroPart {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b 
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     hrsSigma η a b = ((1 - η) * axisProj ha b - η) • a - η • jordanZeroPart ha b :=
   (hrs_core ha hb).2.1
+
 /-- Miyamoto invariance $\tau_a(\sigma) = \sigma$. -/
 theorem miyamoto_hrsSigma_left {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a)
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     miyamoto ha (hrsSigma η a b) = hrsSigma η a b := (hrs_core ha hb).2.2.1
+
 /-- Miyamoto invariance $\tau_b(\sigma) = \sigma$. -/
 theorem miyamoto_hrsSigma_right {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a)
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     miyamoto hb (hrsSigma η a b) = hrsSigma η a b := hrsSigma_comm η a b ▸ (hrs_core hb ha).2.2.1
+
 /-- Multiplication identity $a \sigma = \pi a$ with $\pi = (1 - \eta)\varphi_a(b) - \eta$. -/
 theorem mul_hrsSigma_left {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a)
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     a * hrsSigma η a b = ((1 - η) * axisProj ha b - η) • a := (hrs_core ha hb).2.2.2.1
+
 /-- Multiplication identity $b \sigma = \pi b$ with $\pi = (1 - \eta)\varphi_a(b) - \eta$. -/
 theorem mul_hrsSigma_right {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a)
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     b * hrsSigma η a b = ((1 - η) * axisProj ha b - η) • b := by
   rw [hrsSigma_comm η a b, axisProj_symm ha hb]; exact (hrs_core hb ha).2.2.2.1
+
 /-- Multiplication identity $\sigma^2 = \pi \sigma$ with $\pi = (1 - \eta)\varphi_a(b) - \eta$. -/
 theorem hrsSigma_mul_self {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a)
@@ -365,6 +389,7 @@ theorem hrsSigma_mul_self {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
   rw [hsig, sub_mul, mul_sub, mul_sub, hneg_sq, mul_comm (p • a) (η • b₀)]
   simp only [mul_smul_comm, mul_comm (p • a) a, mul_comm (η • b₀) a, ha.mul_self, hab₀,
     smul_zero, sub_zero, zero_sub, smul_smul]; module
+
 /-- The subspace $\mathrm{span}_K\{a, b, \sigma\}$ generated by two primitive
 $\mathcal{J}(\eta)$-axes is closed under multiplication. -/
 theorem mul_mem_span_hrs {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
@@ -397,6 +422,7 @@ theorem mul_mem_span_hrs {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
   · rw [mul_comm, mul_hrsSigma_left ha hb]; exact Submodule.smul_mem _ _ haS
   · rw [mul_comm, mul_hrsSigma_right ha hb]; exact Submodule.smul_mem _ _ hbS
   · rw [hrsSigma_mul_self ha hb]; exact Submodule.smul_mem _ _ hsigS
+
 /-- Bundled $K$-subalgebra $\mathrm{span}_K\{a, b, \sigma\}$ generated by two primitive
 $\mathcal{J}(\eta)$-axes. -/
 def hrsSubalgebra {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
@@ -404,11 +430,13 @@ def hrsSubalgebra {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) : NonUnitalSubalgebra K A :=
   (Submodule.span K ({a, b, hrsSigma η a b} : Set A)).toNonUnitalSubalgebra
     fun _ _ hx hy ↦ mul_mem_span_hrs ha hb hx hy
+
 /-- Membership characterization for `AxialAlgebra.hrsSubalgebra`. -/
 @[simp, grind =] theorem mem_hrsSubalgebra_iff {hη0 : η ≠ 0} {hη1 : η ≠ 1}
     {a b x : A} (ha : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw a)
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     x ∈ hrsSubalgebra ha hb ↔ x ∈ Submodule.span K ({a, b, hrsSigma η a b} : Set A) := Iff.rfl
+
 /-- Eigenvalue action $b_0 b_\eta = (2^{-1} - \lambda \eta) b_\eta$ of the $0$-component on the
 $\eta$-component of a second primitive $\mathcal{J}(\eta)$-axis `b`. -/
 theorem jordanZeroPart_mul_jordanEtaPart {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
@@ -416,6 +444,7 @@ theorem jordanZeroPart_mul_jordanEtaPart {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a 
     (hb : IsPrimitiveAxis (jordanFusionLaw η hη0 hη1).toFusionLaw b) :
     jordanZeroPart ha b * jordanEtaPart ha b =
       (2⁻¹ - axisProj ha b * η) • jordanEtaPart ha b := (hrs_core ha hb).2.2.2.2.1
+
 /-- Annihilation identity $(2\eta - 1)(\lambda - 2^{-1}\eta) b_\eta = 0$ for two primitive
 $\mathcal{J}(\eta)$-axes `a` and `b`. -/
 theorem hrs_etaPart_annihilator {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
@@ -428,6 +457,7 @@ theorem hrs_etaPart_annihilator {hη0 : η ≠ 0} {hη1 : η ≠ 1} {a b : A}
   have hsc : p * η - η * (2⁻¹ - l * η) - p = (2 * η - 1) * (l - 2⁻¹ * η) := by
     dsimp only [p]; have : (2 : K) ≠ 0 := NeZero.ne (2 : K); field_simp; ring
   rwa [hsc] at hsub
+
 /-- Hall--Rehren--Shpectorov dichotomy for distinct primitive $\mathcal{J}(\eta)$-axes when
 $\eta \ne 2^{-1}$: either $a b = 0$ ($\lambda = 0$ and $b_\eta = 0$), or $\lambda = 2^{-1}\eta$ and
 $c = \tau_a(b) = \tau_b(a) = a + b - 2\eta^{-1} a b$ is a primitive $\mathcal{J}(\eta)$-axis

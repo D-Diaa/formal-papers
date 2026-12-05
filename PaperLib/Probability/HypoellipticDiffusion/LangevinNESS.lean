@@ -578,22 +578,28 @@ lemma oscillatoryInitialDensity_def : oscillatoryInitialDensity =
 
 private lemma contDiff_oscillatoryProfile : ContDiff ℝ ∞ oscillatoryProfile :=
   contDiff_const.add (Real.contDiff_sin.comp (Real.contDiff_exp.comp (contDiff_id.pow 2)))
+
 private lemma oscillatoryProfile_ge_one (u : ℝ) : 1 ≤ oscillatoryProfile u := by
   rw [oscillatoryProfile_apply]; linarith [Real.neg_one_le_sin (Real.exp (u ^ 2))]
+
 private lemma oscillatoryProfile_le_three (u : ℝ) : oscillatoryProfile u ≤ 3 := by
   rw [oscillatoryProfile_apply]; linarith [Real.sin_le_one (Real.exp (u ^ 2))]
+
 private lemma integrable_oscillatoryProfile : Integrable oscillatoryProfile (gaussianReal 0 1) :=
   Integrable.of_bound contDiff_oscillatoryProfile.continuous.aestronglyMeasurable 3
     (ae_of_all _ fun u ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (by linarith [oscillatoryProfile_ge_one u])]
       exact oscillatoryProfile_le_three u)
+
 private lemma oscillatoryNormConst_ge_one : 1 ≤ oscillatoryNormConst := by
   simpa [oscillatoryNormConst_def] using
     integral_mono (integrable_const (1 : ℝ)) integrable_oscillatoryProfile oscillatoryProfile_ge_one
+
 private lemma oscillatoryNormConst_le_three : oscillatoryNormConst ≤ 3 := by
   simpa [oscillatoryNormConst_def] using
     integral_mono integrable_oscillatoryProfile (integrable_const (3 : ℝ))
       oscillatoryProfile_le_three
+
 private lemma oscillatoryNormConst_pos : 0 < oscillatoryNormConst :=
   lt_of_lt_of_le zero_lt_one oscillatoryNormConst_ge_one
 

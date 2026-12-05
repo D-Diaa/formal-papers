@@ -423,15 +423,24 @@ end AdmissibleArch
 section Witnesses
 
 private abbrev WienerPath2 := Fin 2 → ℕ → C(unitInterval, ℝ)
+
 private def witnessCompWidths : Fin 2 → ℕ | ⟨0, _⟩ => 2 | _ => 1
+
 private lemma hd0_wit : witnessCompWidths 0 = 2 := rfl
+
 private lemma hdL_wit : witnessCompWidths (Fin.last 1) = 1 := rfl
+
 private def witnessNetWidths : Fin 3 → ℕ | ⟨0, _⟩ => 2 | _ => 1
+
 private lemma hp0_wit : witnessNetWidths 0 = 2 := rfl
+
 private lemma hpL_wit : witnessNetWidths (Fin.last 2) = 1 := rfl
+
 private def witnessDriftVec : Euc(2) :=
   WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then 1 / 16 else -(1 / 32))
+
 private def witnessDrift (_ : Euc(2)) : Euc(2) := witnessDriftVec
+
 private def witnessDiff (_ : Euc(2)) : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 private lemma isMultidimLipschitzCoeff_witness :
@@ -465,12 +474,15 @@ private lemma isCompositeHolderOn_witnessDrift (i : Fin 2) :
 
 private def prodWienerMeasure (m : ℕ) : Measure (Fin m → WienerPath2) :=
   Measure.pi fun _ : Fin m ↦ piGluedWienerMeasure (Fin 2)
+
 private def prodWienerBrownian {m : ℕ} (k : Fin m) (i : Fin 2) (t : ℝ≥0)
     (ω : Fin m → WienerPath2) : ℝ := piGluedWienerProcess (Fin 2) i t (ω k)
+
 private lemma prodWienerBrownian_meas {m : ℕ} (k : Fin m) (t : ℝ≥0) :
     StronglyMeasurable fun (ω : Fin m → WienerPath2) (i : Fin 2) ↦ prodWienerBrownian k i t ω :=
   (Measurable.of_eval fun i ↦ (measurable_gluedWienerProcess t).comp
     ((measurable_pi_apply i).comp (measurable_pi_apply k))).stronglyMeasurable
+
 private def prodWienerFiltration {m : ℕ} (k : Fin m) :
     Filtration ℝ≥0 (inferInstance : MeasurableSpace (Fin m → WienerPath2)) :=
   Filtration.natural (fun u ω i ↦ prodWienerBrownian k i u ω) (prodWienerBrownian_meas k)
@@ -503,6 +515,7 @@ private lemma isFilteredIndepPreBrownian_prodWiener {m : ℕ} (k : Fin m) :
 
 private def prodDriftedPath {m : ℕ} (k : Fin m) (t : ℝ≥0) (ω : Fin m → WienerPath2) : Euc(2) :=
   (t : ℝ) • witnessDriftVec + WithLp.toLp 2 (fun i : Fin 2 ↦ prodWienerBrownian k i t ω)
+
 private lemma measurable_prodDriftedPath {m : ℕ} (k : Fin m) (t : ℝ≥0) :
     Measurable (prodDriftedPath k t) :=
   measurable_const.add ((PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).measurable.comp
@@ -551,6 +564,7 @@ private lemma solvesMultidimItoSDE_prodDriftedPath {m : ℕ} (k : Fin m) (T : �
   rw [hlhs, hω, hint_eq, WithLp.ofLp_zero, Pi.zero_apply, zero_add]
 
 private def clampUnit (u : ℝ) : ℝ := max (-1) (min 1 u)
+
 private lemma abs_clampUnit_le_one (u : ℝ) : |clampUnit u| ≤ 1 := by
   rw [clampUnit, abs_le]; exact ⟨le_max_left (-1) _, max_le (by norm_num) (min_le_left 1 u)⟩
 
@@ -569,6 +583,7 @@ private lemma sq_sub_clampUnit_le (u y : ℝ) (hy : |y| ≤ 1) :
 
 private def constShiftVec : (j : Fin 1) → Fin (witnessNetWidths j.succ.castSucc) → ℝ
   | ⟨0, _⟩ => fun _ ↦ -1
+
 private def constBiasNet (c : ℝ) : ReLUNetworkParams 1 witnessNetWidths where
   weightMat | ⟨0, _⟩ => 0 | ⟨1, _⟩ => Matrix.of fun _ _ ↦ c
   shiftVec := constShiftVec

@@ -66,6 +66,7 @@ def cartesianHarmonicPoly (ℓ : ℕ) (m : ℤ) (x : E3) : ℂ :=
       ((normFactor ℓ (m.natAbs : ℤ) * pv : ℝ) : ℂ) *
         ((x 0 : ℂ) - Complex.I * (x 1 : ℂ)) ^ m.natAbs
   else 0
+
 /-- Definitional equality for `SphericalHarmonic.cartesianHarmonicPoly`. -/
 lemma cartesianHarmonicPoly_def (ℓ : ℕ) (m : ℤ) :
     cartesianHarmonicPoly ℓ m = fun x : E3 ↦
@@ -78,6 +79,7 @@ lemma cartesianHarmonicPoly_def (ℓ : ℕ) (m : ℤ) :
           ((normFactor ℓ (m.natAbs : ℤ) * pv : ℝ) : ℂ) *
             ((x 0 : ℂ) - Complex.I * (x 1 : ℂ)) ^ m.natAbs
       else 0 := rfl
+
 /-- Pointwise evaluation formula for `SphericalHarmonic.cartesianHarmonicPoly`. -/
 lemma cartesianHarmonicPoly_apply (ℓ : ℕ) (m : ℤ) (x : E3) :
     cartesianHarmonicPoly ℓ m x =
@@ -90,11 +92,13 @@ lemma cartesianHarmonicPoly_apply (ℓ : ℕ) (m : ℤ) (x : E3) :
           ((normFactor ℓ (m.natAbs : ℤ) * pv : ℝ) : ℂ) *
             ((x 0 : ℂ) - Complex.I * (x 1 : ℂ)) ^ m.natAbs
       else 0 := rfl
+
 /-- Vanishing of `SphericalHarmonic.cartesianHarmonicPoly` for `m < -(ℓ : ℤ)`. -/
 @[simp, grind =]
 theorem cartesianHarmonicPoly_eq_zero_of_lt {ℓ : ℕ} {m : ℤ} (hm : m < -(ℓ : ℤ)) (x : E3) :
     cartesianHarmonicPoly ℓ m x = 0 := by
   simp only [cartesianHarmonicPoly_apply, show ¬|m| ≤ (ℓ : ℤ) by rw [abs_le]; omega, ↓reduceIte]
+
 /-- Vanishing of `SphericalHarmonic.cartesianHarmonicPoly` for `(ℓ : ℤ) < m`. -/
 @[simp, grind =]
 theorem cartesianHarmonicPoly_eq_zero_of_gt {ℓ : ℕ} {m : ℤ} (hm : (ℓ : ℤ) < m) (x : E3) :
@@ -892,6 +896,7 @@ theorem tesseralHarmonic3D_one_zero (x : E3) :
     tesseralHarmonic3D 1 0 x = Real.sqrt (3 / (4 * π)) * x 2 := by
   rw [tesseralHarmonic3D_zero_right, Nat.cast_one, Polynomial.legendre_one, Polynomial.eval_X]
   norm_num
+
 /-- Closed-form solid dipole evaluation: `solidTesseralHarmonic3D 1 0 x = √(3 / (4π)) * x 2`
 everywhere on $\mathbb{R}^3$. -/
 theorem solidTesseralHarmonic3D_one_zero (x : E3) :
@@ -902,18 +907,21 @@ theorem solidTesseralHarmonic3D_one_zero (x : E3) :
     change ‖x‖ * (Real.sqrt (3 / (4 * π)) * (‖x‖⁻¹ * x 2)) = Real.sqrt (3 / (4 * π)) * x 2
     have hxn : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
     field_simp [hxn]
+
 /-- Positive $L^2(\mathbb{S}^2)$ unit-norm witness for `tesseralHarmonic3D 1 0`. -/
 theorem integral_sq_tesseralHarmonic3D_one_zero_toSphere :
     ∫ x : S2, tesseralHarmonic3D 1 0 (x : E3) ^ 2 ∂(volume : Measure E3).toSphere = 1 := by
   simp_rw [sq]
   simpa using integral_tesseralHarmonic3D_mul_toSphere (ℓ₁ := 1) (ℓ₂ := 1) (m₁ := 0) (m₂ := 0)
     (by norm_num) (by norm_num)
+
 /-- Mode-orthogonality witness between distinct modes `(1, 0)` and `(1, 1)` on $\mathbb{S}^2$. -/
 theorem integral_tesseralHarmonic3D_one_zero_mul_one_one_toSphere :
     ∫ x : S2, tesseralHarmonic3D 1 0 (x : E3) * tesseralHarmonic3D 1 1 (x : E3)
       ∂(volume : Measure E3).toSphere = 0 := by
   simpa using integral_tesseralHarmonic3D_mul_toSphere (ℓ₁ := 1) (ℓ₂ := 1) (m₁ := 0) (m₂ := 1)
     (by norm_num) (by norm_num)
+
 /-- Negative witness: doubling `tesseralHarmonic3D 1 0` destroys $L^2(\mathbb{S}^2)$ unit
 normalization (`∫ (2 Y_{1,0})² = 4 ≠ 1`). -/
 theorem integral_sq_two_mul_tesseralHarmonic3D_one_zero_toSphere_ne_one :
@@ -922,10 +930,12 @@ theorem integral_sq_two_mul_tesseralHarmonic3D_one_zero_toSphere_ne_one :
       fun x : S2 ↦ (4 : ℝ) * tesseralHarmonic3D 1 0 (x : E3) ^ 2 := by ext x; ring
   rw [hfun, integral_const_mul, integral_sq_tesseralHarmonic3D_one_zero_toSphere]
   norm_num
+
 /-- Negative witness: out-of-range modes (`|m| > ℓ`, here `(0, 1)`) vanish and fail unit
 normalization on $\mathbb{S}^2$. -/
 theorem integral_sq_tesseralHarmonic3D_zero_one_toSphere_ne_one :
     ∫ x : S2, tesseralHarmonic3D 0 1 (x : E3) ^ 2 ∂(volume : Measure E3).toSphere ≠ 1 := by simp
+
 /-- Negative witness: `tesseralHarmonic3D 2 0` itself (unlike `solidTesseralHarmonic3D 2 0`) is
 not harmonic on $\mathbb{R}^3$, having strictly positive constant Laplacian. -/
 theorem not_harmonicAt_tesseralHarmonic3D_two_zero (x : E3) :

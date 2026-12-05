@@ -254,14 +254,18 @@ theorem sum_quad_bridge_I₁ {ι : Type*} [Fintype ι]
   linarith
 
 private def slotQuad₁ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W := T ∘ₗ S.toEnd
+
 private def slotQuad₂ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W :=
   (T.flip ∘ₗ S.toEnd).flip
+
 private def quadMap34 (L : (W →ₗ[ℝ] W →ₗ[ℝ] ℝ) →ₗ[ℝ] (W →ₗ[ℝ] W →ₗ[ℝ] ℝ))
     (T : QuadForm W) : QuadForm W :=
   LinearMap.mk₂ ℝ (fun u v ↦ L (T u v))
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 private def slotQuad₃ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W :=
   quadMap34 (LinearMap.lcomp ℝ (W →ₗ[ℝ] ℝ) S.toEnd) T
+
 private def slotQuad₄ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W :=
   quadMap34 ⟨⟨fun B ↦ (B.flip ∘ₗ S.toEnd).flip, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ T
 
@@ -643,14 +647,19 @@ section EinsteinSecondKindBochner
 variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 
 private def kdelta {κ : Type*} [DecidableEq κ] (i j : κ) : ℝ := if i = j then 1 else 0
+
 private lemma kdelta_symm {κ : Type*} [DecidableEq κ] (i j : κ) : kdelta i j = kdelta j i := by
   simp only [kdelta, eq_comm]
+
 private lemma kdelta_sq {κ : Type*} [DecidableEq κ] (i j : κ) :
     kdelta i j * kdelta i j = kdelta i j := by simp only [kdelta]; split_ifs <;> norm_num
+
 private lemma sum_kdelta_mul {κ : Type*} [Fintype κ] [DecidableEq κ] (i : κ) (f : κ → ℝ) :
     ∑ j, kdelta i j * f j = f i := by simp [kdelta]
+
 private lemma sum_kdelta_mul' {κ : Type*} [Fintype κ] [DecidableEq κ] (i : κ) (f : κ → ℝ) :
     ∑ j, kdelta j i * f j = f i := by simp [kdelta]
+
 private lemma sum_kdelta_one {κ : Type*} [Fintype κ] [DecidableEq κ] (i : κ) :
     ∑ j, kdelta i j = 1 := by simp [kdelta]
 

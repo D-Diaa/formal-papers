@@ -68,31 +68,43 @@ section CarriersAndGeometry
 
 /-- Three-dimensional real coordinate vector space $\mathbb{R}^3$. -/
 abbrev Vec3R : Type := Fin 3 → ℝ
+
 /-- Three-dimensional complex coordinate vector space $\mathbb{C}^3$. -/
 abbrev Vec3C : Type := Fin 3 → ℂ
+
 /-- Space of $3 \times 3$ real matrices $\mathbb{R}^{3 \times 3}$. -/
 abbrev Mat3R : Type := Matrix (Fin 3) (Fin 3) ℝ
+
 /-- Space of $3 \times 3$ complex matrices $\mathbb{C}^{3 \times 3}$. -/
 abbrev Mat3C : Type := Matrix (Fin 3) (Fin 3) ℂ
 
 /-- The $i$-th standard basis vector $e_i \in \mathbb{R}^3$. -/
 def stdBasisR (i : Fin 3) : Vec3R := Pi.single i 1
+
 lemma stdBasisR_def (i : Fin 3) : stdBasisR i = Pi.single i 1 := rfl
+
 @[simp, grind =] lemma stdBasisR_apply (i j : Fin 3) : stdBasisR i j = if j = i then 1 else 0 := by
   simp [stdBasisR, Pi.single_apply]
 
 /-- Coordinatewise embedding $\mathbb{R}^3 \hookrightarrow \mathbb{C}^3$. -/
 def realToComplexVec (v : Vec3R) : Vec3C := fun i ↦ (v i : ℂ)
+
 lemma realToComplexVec_def (v : Vec3R) : realToComplexVec v = fun i ↦ (v i : ℂ) := rfl
+
 @[simp, grind =] lemma realToComplexVec_apply (v : Vec3R) (i : Fin 3) :
     realToComplexVec v i = (v i : ℂ) := rfl
+
 @[simp] lemma realToComplexVec_zero : realToComplexVec 0 = 0 := by ext i; simp
+
 lemma realToComplexVec_add (u v : Vec3R) :
     realToComplexVec (u + v) = realToComplexVec u + realToComplexVec v := by ext i; simp
+
 lemma realToComplexVec_sub (u v : Vec3R) :
     realToComplexVec (u - v) = realToComplexVec u - realToComplexVec v := by ext i; simp
+
 lemma realToComplexVec_neg (v : Vec3R) : realToComplexVec (-v) = -realToComplexVec v := by
   ext i; simp
+
 lemma realToComplexVec_smul (c : ℝ) (v : Vec3R) :
     realToComplexVec (c • v) = (c : ℂ) • realToComplexVec v := by ext i; simp
 
@@ -108,17 +120,24 @@ theorem realToComplexVec_dotProduct (u v : Vec3R) :
 
 /-- Entrywise embedding $\mathbb{R}^{3 \times 3} \hookrightarrow \mathbb{C}^{3 \times 3}$. -/
 def realToComplexMat (A : Mat3R) : Mat3C := Matrix.of fun i j ↦ (A i j : ℂ)
+
 lemma realToComplexMat_def (A : Mat3R) :
     realToComplexMat A = Matrix.of fun i j ↦ (A i j : ℂ) := rfl
+
 @[simp, grind =] lemma realToComplexMat_apply (A : Mat3R) (i j : Fin 3) :
     realToComplexMat A i j = (A i j : ℂ) := rfl
+
 @[simp] lemma realToComplexMat_zero : realToComplexMat 0 = 0 := by ext i j; simp
+
 @[simp] lemma realToComplexMat_one : realToComplexMat 1 = 1 := by
   ext i j; by_cases h : i = j <;> simp [Matrix.one_apply, h]
+
 lemma realToComplexMat_add (A B : Mat3R) :
     realToComplexMat (A + B) = realToComplexMat A + realToComplexMat B := by ext i j; simp
+
 lemma realToComplexMat_sub (A B : Mat3R) :
     realToComplexMat (A - B) = realToComplexMat A - realToComplexMat B := by ext i j; simp
+
 lemma realToComplexMat_neg (A : Mat3R) : realToComplexMat (-A) = -realToComplexMat A := by
   ext i j; simp
 
@@ -146,9 +165,13 @@ theorem realToComplexMat_det (A : Mat3R) : (realToComplexMat A).det = (A.det : �
 
 /-- Squared Euclidean norm $\|x\|_2^2 = x \cdot x$ on $\mathbb{R}^3$. -/
 def normSqR (x : Vec3R) : ℝ := x ⬝ᵥ x
+
 lemma normSqR_def (x : Vec3R) : normSqR x = x ⬝ᵥ x := rfl
+
 @[grind =] lemma normSqR_apply (x : Vec3R) : normSqR x = x ⬝ᵥ x := rfl
+
 @[simp] lemma normSqR_zero : normSqR 0 = 0 := by simp [normSqR]
+
 @[simp] lemma normSqR_neg (x : Vec3R) : normSqR (-x) = normSqR x := by simp [normSqR]
 
 /-- Explicit coordinate sum formula $\|x\|_2^2 = x_0^2 + x_1^2 + x_2^2$. -/
@@ -179,9 +202,13 @@ theorem normSqR_pos {x : Vec3R} (hx : x ≠ 0) : 0 < normSqR x :=
 
 /-- Euclidean norm $\|x\|_2 = \sqrt{x \cdot x}$ on $\mathbb{R}^3$. -/
 noncomputable def euclidNormR (x : Vec3R) : ℝ := Real.sqrt (normSqR x)
+
 lemma euclidNormR_def (x : Vec3R) : euclidNormR x = Real.sqrt (normSqR x) := rfl
+
 @[grind =] lemma euclidNormR_apply (x : Vec3R) : euclidNormR x = Real.sqrt (normSqR x) := rfl
+
 @[simp] lemma euclidNormR_zero : euclidNormR 0 = 0 := by simp [euclidNormR]
+
 @[simp] lemma euclidNormR_neg (x : Vec3R) : euclidNormR (-x) = euclidNormR x := by
   simp [euclidNormR]
 
@@ -226,9 +253,12 @@ theorem abs_dotProduct_le_euclidNormR (x y : Vec3R) :
 
 /-- Unit radial normal $\hat{x} = x / \|x\|_2 \in \mathbb{R}^3$ (with $\hat{0} = 0$). -/
 noncomputable def unitRadialNormal (x : Vec3R) : Vec3R := (euclidNormR x)⁻¹ • x
+
 lemma unitRadialNormal_def (x : Vec3R) : unitRadialNormal x = (euclidNormR x)⁻¹ • x := rfl
+
 @[grind =] lemma unitRadialNormal_apply (x : Vec3R) :
     unitRadialNormal x = (euclidNormR x)⁻¹ • x := rfl
+
 @[simp] lemma unitRadialNormal_zero : unitRadialNormal 0 = 0 := by simp [unitRadialNormal]
 
 /-- Scaling the unit radial vector by $\|x\|_2$ recovers $x$ unconditionally. -/
@@ -257,17 +287,25 @@ theorem unitRadialNormal_smul_pos {c : ℝ} (hc : 0 < c) (x : Vec3R) :
 
 /-- Real quadratic form $\xi^T A \xi = \xi \cdot (A \xi)$ on $\mathbb{R}^3$. -/
 def quadFormR (A : Mat3R) (ξ : Vec3R) : ℝ := ξ ⬝ᵥ (A *ᵥ ξ)
+
 lemma quadFormR_def (A : Mat3R) (ξ : Vec3R) : quadFormR A ξ = ξ ⬝ᵥ (A *ᵥ ξ) := rfl
+
 @[grind =] lemma quadFormR_apply (A : Mat3R) (ξ : Vec3R) : quadFormR A ξ = ξ ⬝ᵥ (A *ᵥ ξ) := rfl
+
 @[simp] lemma quadFormR_zero (ξ : Vec3R) : quadFormR 0 ξ = 0 := by simp [quadFormR]
+
 @[simp] lemma quadFormR_zero_vec (A : Mat3R) : quadFormR A 0 = 0 := by simp [quadFormR]
+
 @[simp] lemma quadFormR_one (ξ : Vec3R) : quadFormR 1 ξ = normSqR ξ := by simp [quadFormR, normSqR]
+
 @[simp] lemma quadFormR_smul (c : ℝ) (A : Mat3R) (ξ : Vec3R) :
     quadFormR (c • A) ξ = c * quadFormR A ξ := by
   simp [quadFormR, Matrix.smul_mulVec, dotProduct_smul]
+
 lemma quadFormR_add (A B : Mat3R) (ξ : Vec3R) :
     quadFormR (A + B) ξ = quadFormR A ξ + quadFormR B ξ := by
   simp [quadFormR, Matrix.add_mulVec, dotProduct_add]
+
 lemma quadFormR_sub (A B : Mat3R) (ξ : Vec3R) :
     quadFormR (A - B) ξ = quadFormR A ξ - quadFormR B ξ := by
   simp [quadFormR, Matrix.sub_mulVec, dotProduct_sub]
@@ -275,20 +313,28 @@ lemma quadFormR_sub (A B : Mat3R) (ξ : Vec3R) :
 /-- Sesquilinear Hermitian inner product $\langle u, v \rangle = \sum_{i=0}^2 \overline{u_i} v_i$
 on $\mathbb{C}^3$. -/
 def hermitianDot (u v : Vec3C) : ℂ := ∑ i : Fin 3, star (u i) * v i
+
 lemma hermitianDot_def (u v : Vec3C) : hermitianDot u v = ∑ i : Fin 3, star (u i) * v i := rfl
+
 @[grind =] lemma hermitianDot_apply (u v : Vec3C) :
     hermitianDot u v = ∑ i : Fin 3, star (u i) * v i := rfl
+
 @[simp] lemma hermitianDot_zero_left (v : Vec3C) : hermitianDot 0 v = 0 := by simp [hermitianDot]
+
 @[simp] lemma hermitianDot_zero_right (u : Vec3C) : hermitianDot u 0 = 0 := by simp [hermitianDot]
+
 lemma hermitianDot_add_left (u₁ u₂ v : Vec3C) :
     hermitianDot (u₁ + u₂) v = hermitianDot u₁ v + hermitianDot u₂ v := by
   simp [hermitianDot, add_mul, Finset.sum_add_distrib]
+
 lemma hermitianDot_add_right (u v₁ v₂ : Vec3C) :
     hermitianDot u (v₁ + v₂) = hermitianDot u v₁ + hermitianDot u v₂ := by
   simp [hermitianDot, mul_add, Finset.sum_add_distrib]
+
 lemma hermitianDot_smul_left (c : ℂ) (u v : Vec3C) :
     hermitianDot (c • u) v = star c * hermitianDot u v := by
   simp [hermitianDot, Finset.mul_sum, mul_assoc]
+
 lemma hermitianDot_smul_right (c : ℂ) (u v : Vec3C) :
     hermitianDot u (c • v) = c * hermitianDot u v := by
   simp [hermitianDot, Finset.mul_sum, mul_left_comm]
@@ -299,10 +345,14 @@ theorem hermitianDot_conj_symm (u v : Vec3C) : star (hermitianDot u v) = hermiti
 
 /-- Squared Euclidean $\ell^2$ norm $\sum_{i=0}^2 |u_i|^2$ on $\mathbb{C}^3$. -/
 noncomputable def complexVecNormSq (u : Vec3C) : ℝ := ∑ i : Fin 3, ‖u i‖ ^ 2
+
 lemma complexVecNormSq_def (u : Vec3C) : complexVecNormSq u = ∑ i : Fin 3, ‖u i‖ ^ 2 := rfl
+
 @[grind =] lemma complexVecNormSq_apply (u : Vec3C) :
     complexVecNormSq u = ∑ i : Fin 3, ‖u i‖ ^ 2 := rfl
+
 @[simp] lemma complexVecNormSq_zero : complexVecNormSq 0 = 0 := by simp [complexVecNormSq]
+
 @[simp] lemma complexVecNormSq_smul (c : ℂ) (u : Vec3C) :
     complexVecNormSq (c • u) = ‖c‖ ^ 2 * complexVecNormSq u := by
   simp [complexVecNormSq, mul_pow, Finset.mul_sum]
@@ -407,12 +457,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Coordinate partial derivative $\partial_i f(x) = Df(x)(e_i)$ via `fderiv ℝ`. -/
 noncomputable def partialDerivC (i : Fin 3) (f : Vec3R → E) (x : Vec3R) : E :=
   fderiv ℝ f x (stdBasisR i)
+
 lemma partialDerivC_def (i : Fin 3) (f : Vec3R → E) (x : Vec3R) :
     partialDerivC i f x = fderiv ℝ f x (stdBasisR i) := rfl
+
 @[grind =] lemma partialDerivC_apply (i : Fin 3) (f : Vec3R → E) (x : Vec3R) :
     partialDerivC i f x = fderiv ℝ f x (stdBasisR i) := rfl
+
 @[simp] lemma partialDerivC_zero (i : Fin 3) (x : Vec3R) :
     partialDerivC i (0 : Vec3R → E) x = 0 := by simp [partialDerivC]
+
 @[simp] lemma partialDerivC_const (i : Fin 3) (c : E) (x : Vec3R) :
     partialDerivC i (fun _ ↦ c) x = 0 := by simp [partialDerivC]
 
@@ -491,16 +545,22 @@ theorem partialDerivC_comm {f : Vec3R → E} {x : Vec3R} (hf : ContDiffAt ℝ 2 
 /-- Classical complex gradient $\nabla \varphi(x) = (\partial_0 \varphi(x), \partial_1 \varphi(x),
 \partial_2 \varphi(x))$. -/
 noncomputable def grad3DC (φ : Vec3R → ℂ) (x : Vec3R) : Vec3C := fun i ↦ partialDerivC i φ x
+
 lemma grad3DC_def (φ : Vec3R → ℂ) (x : Vec3R) :
     grad3DC φ x = fun i ↦ partialDerivC i φ x := rfl
+
 @[simp, grind =] lemma grad3DC_apply (φ : Vec3R → ℂ) (x : Vec3R) (i : Fin 3) :
     grad3DC φ x i = partialDerivC i φ x := rfl
+
 @[simp] lemma grad3DC_zero (x : Vec3R) : grad3DC 0 x = 0 := by ext i; simp
+
 @[simp] lemma grad3DC_const (c : ℂ) (x : Vec3R) : grad3DC (fun _ ↦ c) x = 0 := by ext i; simp
+
 lemma grad3DC_add {φ ψ : Vec3R → ℂ} {x : Vec3R}
     (hφ : DifferentiableAt ℝ φ x) (hψ : DifferentiableAt ℝ ψ x) :
     grad3DC (fun y ↦ φ y + ψ y) x = grad3DC φ x + grad3DC ψ x := by
   ext i; exact partialDerivC_add hφ hψ i
+
 lemma grad3DC_smul (c : ℂ) {φ : Vec3R → ℂ} {x : Vec3R} (hφ : DifferentiableAt ℝ φ x) :
     grad3DC (fun y ↦ c * φ y) x = c • grad3DC φ x := by
   ext i; exact partialDerivC_smul_complex c hφ i
@@ -510,18 +570,24 @@ noncomputable def curl3DC (u : Vec3R → Vec3C) (x : Vec3R) : Vec3C :=
   ![partialDerivC 1 (fun y ↦ u y 2) x - partialDerivC 2 (fun y ↦ u y 1) x,
     partialDerivC 2 (fun y ↦ u y 0) x - partialDerivC 0 (fun y ↦ u y 2) x,
     partialDerivC 0 (fun y ↦ u y 1) x - partialDerivC 1 (fun y ↦ u y 0) x]
+
 lemma curl3DC_def (u : Vec3R → Vec3C) (x : Vec3R) :
     curl3DC u x =
       ![partialDerivC 1 (fun y ↦ u y 2) x - partialDerivC 2 (fun y ↦ u y 1) x,
         partialDerivC 2 (fun y ↦ u y 0) x - partialDerivC 0 (fun y ↦ u y 2) x,
         partialDerivC 0 (fun y ↦ u y 1) x - partialDerivC 1 (fun y ↦ u y 0) x] := rfl
+
 @[simp, grind =] lemma curl3DC_apply_zero (u : Vec3R → Vec3C) (x : Vec3R) :
     curl3DC u x 0 = partialDerivC 1 (fun y ↦ u y 2) x - partialDerivC 2 (fun y ↦ u y 1) x := rfl
+
 @[simp, grind =] lemma curl3DC_apply_one (u : Vec3R → Vec3C) (x : Vec3R) :
     curl3DC u x 1 = partialDerivC 2 (fun y ↦ u y 0) x - partialDerivC 0 (fun y ↦ u y 2) x := rfl
+
 @[simp, grind =] lemma curl3DC_apply_two (u : Vec3R → Vec3C) (x : Vec3R) :
     curl3DC u x 2 = partialDerivC 0 (fun y ↦ u y 1) x - partialDerivC 1 (fun y ↦ u y 0) x := rfl
+
 @[simp] lemma curl3DC_zero (x : Vec3R) : curl3DC 0 x = 0 := by ext i; fin_cases i <;> simp
+
 @[simp] lemma curl3DC_const (c : Vec3C) (x : Vec3R) : curl3DC (fun _ ↦ c) x = 0 := by
   ext i; fin_cases i <;> simp
 
@@ -622,11 +688,15 @@ theorem curl3DC_grad3DC {φ : Vec3R → ℂ} {x : Vec3R} (hφ : ContDiffAt ℝ 2
 /-- Classical three-dimensional divergence $\nabla \cdot u = \sum_{i=0}^2 \partial_i u_i$. -/
 noncomputable def div3DC (u : Vec3R → Vec3C) (x : Vec3R) : ℂ :=
   ∑ i : Fin 3, partialDerivC i (fun y ↦ u y i) x
+
 lemma div3DC_def (u : Vec3R → Vec3C) (x : Vec3R) :
     div3DC u x = ∑ i : Fin 3, partialDerivC i (fun y ↦ u y i) x := rfl
+
 @[grind =] lemma div3DC_apply (u : Vec3R → Vec3C) (x : Vec3R) :
     div3DC u x = ∑ i : Fin 3, partialDerivC i (fun y ↦ u y i) x := rfl
+
 @[simp] lemma div3DC_zero (x : Vec3R) : div3DC 0 x = 0 := by simp [div3DC]
+
 @[simp] lemma div3DC_const (c : Vec3C) (x : Vec3R) : div3DC (fun _ ↦ c) x = 0 := by simp [div3DC]
 
 lemma div3DC_add {u v : Vec3R → Vec3C} {x : Vec3R}
@@ -660,12 +730,16 @@ theorem div3DC_curl3DC {u : Vec3R → Vec3C} {x : Vec3R} (hu : ContDiffAt ℝ 2 
 
 /-- Double curl operator $\nabla \times (\nabla \times u)$ on $\mathbb{C}^3$-valued fields. -/
 noncomputable def curlCurl3DC (u : Vec3R → Vec3C) (x : Vec3R) : Vec3C := curl3DC (curl3DC u) x
+
 lemma curlCurl3DC_def (u : Vec3R → Vec3C) (x : Vec3R) :
     curlCurl3DC u x = curl3DC (curl3DC u) x := rfl
+
 @[grind =] lemma curlCurl3DC_apply (u : Vec3R → Vec3C) (x : Vec3R) :
     curlCurl3DC u x = curl3DC (curl3DC u) x := rfl
+
 @[simp] lemma curlCurl3DC_zero (x : Vec3R) : curlCurl3DC 0 x = 0 := by
   simp [curlCurl3DC, funext curl3DC_zero]
+
 @[simp] lemma curlCurl3DC_const (c : Vec3C) (x : Vec3R) : curlCurl3DC (fun _ ↦ c) x = 0 := by
   simp [curlCurl3DC, funext (curl3DC_const c)]
 
@@ -678,10 +752,13 @@ section PlaneWaves
 /-- Scalar plane-wave phase $e^{i \omega (d \cdot x)}$. -/
 noncomputable def planeWavePhase (ω : ℝ) (d x : Vec3R) : ℂ :=
   Complex.exp (Complex.I * (ω : ℂ) * ((d ⬝ᵥ x : ℝ) : ℂ))
+
 lemma planeWavePhase_def (ω : ℝ) (d x : Vec3R) :
     planeWavePhase ω d x = Complex.exp (Complex.I * (ω : ℂ) * ((d ⬝ᵥ x : ℝ) : ℂ)) := rfl
+
 @[grind =] lemma planeWavePhase_apply (ω : ℝ) (d x : Vec3R) :
     planeWavePhase ω d x = Complex.exp (Complex.I * (ω : ℂ) * ((d ⬝ᵥ x : ℝ) : ℂ)) := rfl
+
 @[simp] lemma planeWavePhase_zero (ω : ℝ) (d : Vec3R) : planeWavePhase ω d 0 = 1 := by
   simp [planeWavePhase]
 
@@ -744,16 +821,20 @@ theorem grad3DC_planeWavePhase (ω : ℝ) (d x : Vec3R) :
 /-- Complex electric plane wave $E(x) = e^{i \omega d \cdot x} P$. -/
 noncomputable def planeWaveField (ω : ℝ) (d : Vec3R) (P : Vec3C) (x : Vec3R) : Vec3C :=
   planeWavePhase ω d x • P
+
 lemma planeWaveField_def (ω : ℝ) (d : Vec3R) (P : Vec3C) (x : Vec3R) :
     planeWaveField ω d P x = planeWavePhase ω d x • P := rfl
+
 @[grind =] lemma planeWaveField_apply (ω : ℝ) (d : Vec3R) (P : Vec3C) (x : Vec3R) :
     planeWaveField ω d P x = planeWavePhase ω d x • P := rfl
 
 /-- Associated magnetic plane wave $H(x) = e^{i \omega d \cdot x} (d \times P)$. -/
 noncomputable def planeWaveMagneticField (ω : ℝ) (d : Vec3R) (P : Vec3C) (x : Vec3R) : Vec3C :=
   planeWavePhase ω d x • (realToComplexVec d ⨯₃ P)
+
 lemma planeWaveMagneticField_def (ω : ℝ) (d : Vec3R) (P : Vec3C) (x : Vec3R) :
     planeWaveMagneticField ω d P x = planeWavePhase ω d x • (realToComplexVec d ⨯₃ P) := rfl
+
 @[grind =] lemma planeWaveMagneticField_apply (ω : ℝ) (d : Vec3R) (P : Vec3C) (x : Vec3R) :
     planeWaveMagneticField ω d P x = planeWavePhase ω d x • (realToComplexVec d ⨯₃ P) := rfl
 
@@ -798,6 +879,7 @@ def IsRegularEMMedium (Ω : Set Vec3R) (ε μ σ : Vec3R → Mat3R) (c_m c_M : �
       c_m * normSqR ξ ≤ quadFormR (ε x) ξ ∧ quadFormR (ε x) ξ ≤ c_M * normSqR ξ ∧
       c_m * normSqR ξ ≤ quadFormR (μ x) ξ ∧ quadFormR (μ x) ξ ≤ c_M * normSqR ξ ∧
       0 ≤ quadFormR (σ x) ξ ∧ quadFormR (σ x) ξ ≤ c_M * normSqR ξ
+
 lemma isRegularEMMedium_def (Ω : Set Vec3R) (ε μ σ : Vec3R → Mat3R) (c_m c_M : ℝ) :
     IsRegularEMMedium Ω ε μ σ c_m c_M ↔
       0 < c_m ∧ 0 < c_M ∧
@@ -805,6 +887,7 @@ lemma isRegularEMMedium_def (Ω : Set Vec3R) (ε μ σ : Vec3R → Mat3R) (c_m c
           c_m * normSqR ξ ≤ quadFormR (ε x) ξ ∧ quadFormR (ε x) ξ ≤ c_M * normSqR ξ ∧
           c_m * normSqR ξ ≤ quadFormR (μ x) ξ ∧ quadFormR (μ x) ξ ≤ c_M * normSqR ξ ∧
           0 ≤ quadFormR (σ x) ξ ∧ quadFormR (σ x) ξ ≤ c_M * normSqR ξ := Iff.rfl
+
 @[simp, grind =] lemma isRegularEMMedium_iff {Ω : Set Vec3R} {ε μ σ : Vec3R → Mat3R}
     {c_m c_M : ℝ} :
     IsRegularEMMedium Ω ε μ σ c_m c_M ↔
@@ -842,12 +925,15 @@ theorem exists_not_isRegularEMMedium :
 \sigma(x)$. -/
 noncomputable def relPermittivity (ε σ : Vec3R → Mat3R) (ω : ℝ) (x : Vec3R) : Mat3C :=
   realToComplexMat (ε x) + (Complex.I / (ω : ℂ)) • realToComplexMat (σ x)
+
 lemma relPermittivity_def (ε σ : Vec3R → Mat3R) (ω : ℝ) (x : Vec3R) :
     relPermittivity ε σ ω x =
       realToComplexMat (ε x) + (Complex.I / (ω : ℂ)) • realToComplexMat (σ x) := rfl
+
 @[grind =] lemma relPermittivity_apply (ε σ : Vec3R → Mat3R) (ω : ℝ) (x : Vec3R) :
     relPermittivity ε σ ω x =
       realToComplexMat (ε x) + (Complex.I / (ω : ℂ)) • realToComplexMat (σ x) := rfl
+
 @[simp] lemma relPermittivity_zero_conductivity (ε : Vec3R → Mat3R) (ω : ℝ) (x : Vec3R) :
     relPermittivity ε (fun _ ↦ 0) ω x = realToComplexMat (ε x) := by simp [relPermittivity]
 
@@ -867,9 +953,11 @@ theorem neg_I_mul_omega_smul_relPermittivity (ε σ : Vec3R → Mat3R) {ω : ℝ
 L^2(\Omega)^3\}$. -/
 def MemHCurl (Ω : Set Vec3R) (u : Vec3R → Vec3C) : Prop :=
   MemLp u 2 (volume.restrict Ω) ∧ MemLp (curl3DC u) 2 (volume.restrict Ω)
+
 lemma memHCurl_def (Ω : Set Vec3R) (u : Vec3R → Vec3C) :
     MemHCurl Ω u ↔
       MemLp u 2 (volume.restrict Ω) ∧ MemLp (curl3DC u) 2 (volume.restrict Ω) := Iff.rfl
+
 @[simp, grind =] lemma memHCurl_iff {Ω : Set Vec3R} {u : Vec3R → Vec3C} :
     MemHCurl Ω u ↔
       MemLp u 2 (volume.restrict Ω) ∧ MemLp (curl3DC u) 2 (volume.restrict Ω) := Iff.rfl
@@ -926,15 +1014,20 @@ theorem exists_not_memHCurl : ∃ (Ω : Set Vec3R) (u : Vec3R → Vec3C), ¬ Mem
 /-- Tangential trace $(\nu \times E)(x) = \nu(x) \times E(x)$. -/
 def tangentialTrace (ν : Vec3R → Vec3R) (E : Vec3R → Vec3C) (x : Vec3R) : Vec3C :=
   realToComplexVec (ν x) ⨯₃ E x
+
 lemma tangentialTrace_def (ν : Vec3R → Vec3R) (E : Vec3R → Vec3C) (x : Vec3R) :
     tangentialTrace ν E x = realToComplexVec (ν x) ⨯₃ E x := rfl
+
 @[simp, grind =] lemma tangentialTrace_apply (ν : Vec3R → Vec3R) (E : Vec3R → Vec3C) (x : Vec3R) :
     tangentialTrace ν E x = realToComplexVec (ν x) ⨯₃ E x := rfl
+
 lemma tangentialTrace_zero (ν : Vec3R → Vec3R) (x : Vec3R) : tangentialTrace ν 0 x = 0 := by
   simp [tangentialTrace]
+
 lemma tangentialTrace_add (ν : Vec3R → Vec3R) (E₁ E₂ : Vec3R → Vec3C) (x : Vec3R) :
     tangentialTrace ν (fun y ↦ E₁ y + E₂ y) x =
       tangentialTrace ν E₁ x + tangentialTrace ν E₂ x := by simp [tangentialTrace, map_add]
+
 lemma tangentialTrace_smul (ν : Vec3R → Vec3R) (c : ℂ) (E : Vec3R → Vec3C) (x : Vec3R) :
     tangentialTrace ν (fun y ↦ c • E y) x = c • tangentialTrace ν E x := by
   simp [tangentialTrace, map_smul]
@@ -957,12 +1050,14 @@ def SatisfiesComplexMaxwellEquations (Ω : Set Vec3R) (ε μ : Vec3R → Mat3C)
   ∀ x ∈ Ω,
     curl3DC E x = (Complex.I * (ω : ℂ)) • (μ x *ᵥ H x) ∧
     curl3DC H x = (-Complex.I * (ω : ℂ)) • (ε x *ᵥ E x) + J x
+
 lemma satisfiesComplexMaxwellEquations_def (Ω : Set Vec3R) (ε μ : Vec3R → Mat3C)
     (J : Vec3R → Vec3C) (ω : ℝ) (E H : Vec3R → Vec3C) :
     SatisfiesComplexMaxwellEquations Ω ε μ J ω E H ↔
       ∀ x ∈ Ω,
         curl3DC E x = (Complex.I * (ω : ℂ)) • (μ x *ᵥ H x) ∧
         curl3DC H x = (-Complex.I * (ω : ℂ)) • (ε x *ᵥ E x) + J x := Iff.rfl
+
 @[simp, grind =] lemma satisfiesComplexMaxwellEquations_iff {Ω : Set Vec3R} {ε μ : Vec3R → Mat3C}
     {J : Vec3R → Vec3C} {ω : ℝ} {E H : Vec3R → Vec3C} :
     SatisfiesComplexMaxwellEquations Ω ε μ J ω E H ↔
@@ -976,11 +1071,13 @@ def SatisfiesMaxwellEquations (Ω : Set Vec3R) (ε μ σ : Vec3R → Mat3R)
     (J : Vec3R → Vec3C) (ω : ℝ) (E H : Vec3R → Vec3C) : Prop :=
   SatisfiesComplexMaxwellEquations Ω (relPermittivity ε σ ω) (fun x ↦ realToComplexMat (μ x))
     J ω E H
+
 lemma satisfiesMaxwellEquations_def (Ω : Set Vec3R) (ε μ σ : Vec3R → Mat3R)
     (J : Vec3R → Vec3C) (ω : ℝ) (E H : Vec3R → Vec3C) :
     SatisfiesMaxwellEquations Ω ε μ σ J ω E H ↔
       SatisfiesComplexMaxwellEquations Ω (relPermittivity ε σ ω)
         (fun x ↦ realToComplexMat (μ x)) J ω E H := Iff.rfl
+
 @[simp, grind =] lemma satisfiesMaxwellEquations_iff {Ω : Set Vec3R} {ε μ σ : Vec3R → Mat3R}
     {J : Vec3R → Vec3C} {ω : ℝ} {E H : Vec3R → Vec3C} :
     SatisfiesMaxwellEquations Ω ε μ σ J ω E H ↔
@@ -994,11 +1091,13 @@ def SatisfiesFreeSpaceMaxwell (Ω : Set Vec3R) (ω : ℝ) (E H : Vec3R → Vec3C
   ∀ x ∈ Ω,
     curl3DC E x = (Complex.I * (ω : ℂ)) • H x ∧
     curl3DC H x = (-Complex.I * (ω : ℂ)) • E x
+
 lemma satisfiesFreeSpaceMaxwell_def (Ω : Set Vec3R) (ω : ℝ) (E H : Vec3R → Vec3C) :
     SatisfiesFreeSpaceMaxwell Ω ω E H ↔
       ∀ x ∈ Ω,
         curl3DC E x = (Complex.I * (ω : ℂ)) • H x ∧
         curl3DC H x = (-Complex.I * (ω : ℂ)) • E x := Iff.rfl
+
 @[simp, grind =] lemma satisfiesFreeSpaceMaxwell_iff {Ω : Set Vec3R} {ω : ℝ}
     {E H : Vec3R → Vec3C} :
     SatisfiesFreeSpaceMaxwell Ω ω E H ↔

@@ -82,8 +82,10 @@ def leftInvariantWeakDualSet : Set (WeakDual ℝ (UCB G)) :=
 
 theorem leftInvariantWeakDualSet_def :
     leftInvariantWeakDualSet G = toWeakDual '' {m : Mean G | m.IsLeftInvariant} := (rfl)
+
 @[simp] theorem mem_leftInvariantWeakDualSet_iff {φ : WeakDual ℝ (UCB G)} :
     φ ∈ leftInvariantWeakDualSet G ↔ ∃ m : Mean G, m.IsLeftInvariant ∧ m.toWeakDual = φ := Iff.rfl
+
 theorem toWeakDual_mem_leftInvariantWeakDualSet_iff {m : Mean G} :
     m.toWeakDual ∈ leftInvariantWeakDualSet G ↔ m.IsLeftInvariant :=
   toWeakDual_injective.mem_set_image
@@ -183,9 +185,11 @@ theorem isExtremalLeftInvariant_iff_mem_extremePoints {m : Mean G} :
 theorem nonempty_apply_isLeftInvariant [Amenable G] (f : UCB G) :
     {μ f | (μ : Mean G) (_ : μ.IsLeftInvariant)}.Nonempty := by
   obtain ⟨μ, hμ⟩ := Amenable.exists_isLeftInvariant (G := G); exact ⟨μ f, μ, hμ, rfl⟩
+
 theorem bddAbove_apply_isLeftInvariant (f : UCB G) :
     BddAbove {μ f | (μ : Mean G) (_ : μ.IsLeftInvariant)} :=
   ⟨‖f‖, by rintro _ ⟨μ, _, rfl⟩; exact (le_abs_self _).trans (μ.abs_apply_le_norm f)⟩
+
 theorem bddBelow_apply_isLeftInvariant (f : UCB G) :
     BddBelow {μ f | (μ : Mean G) (_ : μ.IsLeftInvariant)} :=
   ⟨-‖f‖, by rintro _ ⟨μ, _, rfl⟩; exact neg_le_of_abs_le (μ.abs_apply_le_norm f)⟩
@@ -238,8 +242,10 @@ mean. -/
 theorem isExtremalLeftInvariant_uniform [Finite G] : (uniform G).IsExtremalLeftInvariant :=
   isExtremalLeftInvariant_iff.2
     ⟨isLeftInvariant_uniform, fun _ _ hm₁ hm₂ _ _ _ ↦ ⟨hm₁.eq_uniform, hm₂.eq_uniform⟩⟩
+
 theorem IsExtremalLeftInvariant.eq_uniform [Finite G] {m : Mean G}
     (hm : m.IsExtremalLeftInvariant) : m = uniform G := hm.isLeftInvariant.eq_uniform
+
 @[simp] theorem isExtremalLeftInvariant_iff_eq_uniform [Finite G] {m : Mean G} :
     m.IsExtremalLeftInvariant ↔ m = uniform G :=
   ⟨IsExtremalLeftInvariant.eq_uniform, fun h ↦ h ▸ isExtremalLeftInvariant_uniform⟩
@@ -260,8 +266,10 @@ theorem isRightInvariant_iff_isLeftInvariant {m : Mean G} :
   rw [isRightInvariant_iff, isLeftInvariant_iff]
   refine ⟨fun hm g f ↦ ?_, fun hm g f ↦ by rw [rightTranslation_eq_leftTranslation_inv, hm]⟩
   have h := hm g⁻¹ f; rwa [rightTranslation_eq_leftTranslation_inv, inv_inv] at h
+
 theorem IsLeftInvariant.isRightInvariant {m : Mean G} (hm : m.IsLeftInvariant) :
     m.IsRightInvariant := isRightInvariant_iff_isLeftInvariant.2 hm
+
 theorem IsLeftInvariant.isBiInvariant {m : Mean G} (hm : m.IsLeftInvariant) :
     m.IsBiInvariant := isBiInvariant_iff.2 ⟨hm, hm.isRightInvariant⟩
 
@@ -280,12 +288,15 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [DiscreteTopology G]
 /-- Construct an element of `UCB G` on a discrete group `G` from a bounded function `f : G → ℝ`. -/
 def ofBounded (f : G → ℝ) (C : ℝ) (hC : ∀ x : G, ‖f x‖ ≤ C) : UCB G :=
   (discreteAlgEquiv G).symm (BoundedContinuousFunction.ofNormedAddCommGroupDiscrete f C hC)
+
 theorem ofBounded_def (f : G → ℝ) (C : ℝ) (hC : ∀ x : G, ‖f x‖ ≤ C) :
     ofBounded f C hC =
       (discreteAlgEquiv G).symm (BoundedContinuousFunction.ofNormedAddCommGroupDiscrete f C hC) :=
   (rfl)
+
 @[simp] theorem ofBounded_apply (f : G → ℝ) (C : ℝ) (hC : ∀ x : G, ‖f x‖ ≤ C) (x : G) :
     (ofBounded f C hC : G →ᵇ ℝ) x = f x := by simp [ofBounded_def]
+
 theorem norm_ofBounded_le (f : G → ℝ) {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ x : G, ‖f x‖ ≤ C) :
     ‖ofBounded f C hC‖ ≤ C := by
   rw [ofBounded_def, ← discreteLinearIsometryEquiv_symm_apply, LinearIsometryEquiv.norm_map]
@@ -294,26 +305,37 @@ theorem norm_ofBounded_le (f : G → ℝ) {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ x 
 /-- Precomposition with group inversion `x ↦ x⁻¹` on a discrete group `G` as an involutive unital
 algebra equivalence `UCB G ≃ₐ[ℝ] UCB G`. -/
 def invComp : UCB G ≃ₐ[ℝ] UCB G := invAlgEquivOfEq ucb_eq_rightUcb_of_discreteTopology
+
 theorem invComp_def :
     invComp (G := G) = invAlgEquivOfEq ucb_eq_rightUcb_of_discreteTopology := (rfl)
+
 theorem invComp_eq_invAlgEquivOfEq (h : ucb G = rightUcb G) :
     invComp (G := G) = invAlgEquivOfEq h :=
   AlgEquiv.ext fun _ ↦ ext fun _ ↦ by simp [invComp_def]
+
 @[simp] theorem invComp_apply (f : UCB G) (x : G) :
     (invComp f : G →ᵇ ℝ) x = (f : G →ᵇ ℝ) x⁻¹ := by simp [invComp_def]
+
 @[simp] theorem invComp_symm : (invComp (G := G)).symm = invComp := by
   rw [invComp_def, invAlgEquivOfEq_symm]
+
 @[simp] theorem invComp_invComp (f : UCB G) : invComp (invComp f) = f :=
   invAlgEquivOfEq_invAlgEquivOfEq ucb_eq_rightUcb_of_discreteTopology f
+
 theorem norm_invComp (f : UCB G) : ‖invComp f‖ = ‖f‖ :=
   norm_invAlgEquivOfEq ucb_eq_rightUcb_of_discreteTopology f
+
 @[simp] theorem invComp_one : invComp (1 : UCB G) = 1 := map_one invComp
+
 @[simp] theorem invComp_le_invComp_iff {f g : UCB G} : invComp f ≤ invComp g ↔ f ≤ g :=
   invAlgEquivOfEq_le_invAlgEquivOfEq_iff ucb_eq_rightUcb_of_discreteTopology
+
 theorem monotone_invComp : Monotone (invComp (G := G)) := fun _ _ h ↦ invComp_le_invComp_iff.2 h
+
 @[simp] theorem invComp_leftTranslation (g : G) (f : UCB G) :
     invComp (leftTranslation g f) = rightTranslation g (invComp f) :=
   invAlgEquivOfEq_leftTranslation ucb_eq_rightUcb_of_discreteTopology g f
+
 @[simp] theorem invComp_rightTranslation (g : G) (f : UCB G) :
     invComp (rightTranslation g f) = leftTranslation g (invComp f) :=
   invAlgEquivOfEq_rightTranslation ucb_eq_rightUcb_of_discreteTopology g f
@@ -348,9 +370,11 @@ def meanConv (ν : Mean G) (f g : UCB G) : UCB G := meanCorr ν f (invComp g)
 
 theorem meanConv_eq_meanCorr_invComp (ν : Mean G) (f g : UCB G) :
     meanConv ν f g = meanCorr ν f (invComp g) := (rfl)
+
 @[simp] theorem meanConv_apply (ν : Mean G) (f g : UCB G) (s : G) :
     (meanConv ν f g : G →ᵇ ℝ) s = ν (f * leftTranslation s (invComp g)) :=
   meanCorr_apply ν f (invComp g) s
+
 theorem meanCorr_eq_meanConv_invComp (ν : Mean G) (f g : UCB G) :
     meanCorr ν f g = meanConv ν f (invComp g) := by
   rw [meanConv_eq_meanCorr_invComp, invComp_invComp]
@@ -366,41 +390,58 @@ theorem meanConv_apply_eq_ofBounded (ν : Mean G) (f g : UCB G) (s : G) :
 
 @[simp] theorem meanCorr_add_left (ν : Mean G) (f₁ f₂ g : UCB G) :
     meanCorr ν (f₁ + f₂) g = meanCorr ν f₁ g + meanCorr ν f₂ g := ext fun _ ↦ by simp [add_mul]
+
 @[simp] theorem meanCorr_add_right (ν : Mean G) (f g₁ g₂ : UCB G) :
     meanCorr ν f (g₁ + g₂) = meanCorr ν f g₁ + meanCorr ν f g₂ := ext fun _ ↦ by simp [mul_add]
+
 @[simp] theorem meanCorr_smul_left (ν : Mean G) (c : ℝ) (f g : UCB G) :
     meanCorr ν (c • f) g = c • meanCorr ν f g := ext fun _ ↦ by simp
+
 @[simp] theorem meanCorr_smul_right (ν : Mean G) (c : ℝ) (f g : UCB G) :
     meanCorr ν f (c • g) = c • meanCorr ν f g := ext fun _ ↦ by simp
+
 @[simp] theorem meanCorr_zero_left (ν : Mean G) (g : UCB G) :
     meanCorr ν 0 g = 0 := ext fun _ ↦ by simp
+
 @[simp] theorem meanCorr_zero_right (ν : Mean G) (f : UCB G) :
     meanCorr ν f 0 = 0 := ext fun _ ↦ by simp
+
 @[simp] theorem meanCorr_neg_left (ν : Mean G) (f g : UCB G) :
     meanCorr ν (-f) g = -meanCorr ν f g := by simpa using meanCorr_smul_left ν (-1 : ℝ) f g
+
 @[simp] theorem meanCorr_neg_right (ν : Mean G) (f g : UCB G) :
     meanCorr ν f (-g) = -meanCorr ν f g := by simpa using meanCorr_smul_right ν (-1 : ℝ) f g
+
 @[simp] theorem meanCorr_sub_left (ν : Mean G) (f₁ f₂ g : UCB G) :
     meanCorr ν (f₁ - f₂) g = meanCorr ν f₁ g - meanCorr ν f₂ g := by simp [sub_eq_add_neg]
+
 @[simp] theorem meanCorr_sub_right (ν : Mean G) (f g₁ g₂ : UCB G) :
     meanCorr ν f (g₁ - g₂) = meanCorr ν f g₁ - meanCorr ν f g₂ := by simp [sub_eq_add_neg]
+
 @[simp] theorem meanConv_add_left (ν : Mean G) (f₁ f₂ g : UCB G) :
     meanConv ν (f₁ + f₂) g = meanConv ν f₁ g + meanConv ν f₂ g := by
   simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_add_right (ν : Mean G) (f g₁ g₂ : UCB G) :
     meanConv ν f (g₁ + g₂) = meanConv ν f g₁ + meanConv ν f g₂ := by
   simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_smul_left (ν : Mean G) (c : ℝ) (f g : UCB G) :
     meanConv ν (c • f) g = c • meanConv ν f g := by simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_smul_right (ν : Mean G) (c : ℝ) (f g : UCB G) :
     meanConv ν f (c • g) = c • meanConv ν f g := by simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_zero_left (ν : Mean G) (g : UCB G) :
     meanConv ν 0 g = 0 := by simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_zero_right (ν : Mean G) (f : UCB G) :
     meanConv ν f 0 = 0 := by simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_sub_left (ν : Mean G) (f₁ f₂ g : UCB G) :
     meanConv ν (f₁ - f₂) g = meanConv ν f₁ g - meanConv ν f₂ g := by
   simp [meanConv_eq_meanCorr_invComp]
+
 @[simp] theorem meanConv_sub_right (ν : Mean G) (f g₁ g₂ : UCB G) :
     meanConv ν f (g₁ - g₂) = meanConv ν f g₁ - meanConv ν f g₂ := by
   simp [meanConv_eq_meanCorr_invComp]
@@ -408,8 +449,10 @@ theorem meanConv_apply_eq_ofBounded (ν : Mean G) (f g : UCB G) (s : G) :
 /-- Submultiplicative supremum-norm bounds and positivity for `UCB.meanCorr` and `UCB.meanConv`. -/
 theorem norm_meanCorr_le (ν : Mean G) (f g : UCB G) : ‖meanCorr ν f g‖ ≤ ‖f‖ * ‖g‖ :=
   norm_ofBounded_le _ (mul_nonneg (norm_nonneg f) (norm_nonneg g)) _
+
 theorem norm_meanConv_le (ν : Mean G) (f g : UCB G) : ‖meanConv ν f g‖ ≤ ‖f‖ * ‖g‖ := by
   rw [meanConv_eq_meanCorr_invComp, ← norm_invComp g]; exact norm_meanCorr_le ν f (invComp g)
+
 theorem meanCorr_nonneg (ν : Mean G) {f g : UCB G} (hf : 0 ≤ f) (hg : 0 ≤ g) :
     0 ≤ meanCorr ν f g := le_def.2 fun s ↦ by
   change 0 ≤ (meanCorr ν f g : G →ᵇ ℝ) s; rw [meanCorr_apply]
@@ -417,10 +460,13 @@ theorem meanCorr_nonneg (ν : Mean G) {f g : UCB G} (hf : 0 ≤ f) (hg : 0 ≤ g
   have hft : 0 ≤ (f : G →ᵇ ℝ) t := by simpa using le_def.1 hf t
   have hgt : 0 ≤ (leftTranslation s g : G →ᵇ ℝ) t := by simpa using le_def.1 hg (s⁻¹ * t)
   simpa using mul_nonneg hft hgt
+
 theorem meanConv_nonneg (ν : Mean G) {f g : UCB G} (hf : 0 ≤ f) (hg : 0 ≤ g) :
     0 ≤ meanConv ν f g := meanCorr_nonneg ν hf (by simpa using monotone_invComp hg)
+
 @[simp] theorem meanCorr_one_right (ν : Mean G) (f : UCB G) :
     meanCorr ν f 1 = algebraMap ℝ (UCB G) (ν f) := ext fun _ ↦ by simp
+
 @[simp] theorem meanConv_one_right (ν : Mean G) (f : UCB G) :
     meanConv ν f 1 = algebraMap ℝ (UCB G) (ν f) := by simp [meanConv_eq_meanCorr_invComp]
 
@@ -468,33 +514,45 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [DiscreteTopology G]
 /-- Dual inversion involution `m ↦ m.invConj` on `Mean G` for a discrete group `G`, defined by
 `m.invConj f = m (UCB.invComp f)`. -/
 def invConj (m : Mean G) : Mean G := m.invOfEq ucb_eq_rightUcb_of_discreteTopology
+
 theorem invConj_def (m : Mean G) :
     m.invConj = m.invOfEq ucb_eq_rightUcb_of_discreteTopology := (rfl)
+
 theorem invConj_eq_invOfEq (h : ucb G = rightUcb G) (m : Mean G) :
     m.invConj = m.invOfEq h :=
   ext fun f ↦ by simp [invConj_def, ← UCB.invComp_eq_invAlgEquivOfEq h]
+
 @[simp] theorem invConj_apply (m : Mean G) (f : UCB G) :
     m.invConj f = m (UCB.invComp f) := by simp [invConj_def, UCB.invComp_def]
+
 @[simp] theorem invConj_invConj (m : Mean G) : m.invConj.invConj = m :=
   invOfEq_invOfEq ucb_eq_rightUcb_of_discreteTopology m
+
 theorem invConj_injective : Function.Injective (invConj (G := G)) :=
   Function.LeftInverse.injective invConj_invConj
+
 @[simp] theorem isRightInvariant_invConj_iff {m : Mean G} :
     m.invConj.IsRightInvariant ↔ m.IsLeftInvariant :=
   isRightInvariant_invOfEq_iff ucb_eq_rightUcb_of_discreteTopology
+
 theorem isLeftInvariant_invConj_iff {m : Mean G} :
     m.invConj.IsLeftInvariant ↔ m.IsRightInvariant :=
   isLeftInvariant_invOfEq_iff ucb_eq_rightUcb_of_discreteTopology
+
 theorem IsLeftInvariant.isRightInvariant_invConj {m : Mean G} (hm : m.IsLeftInvariant) :
     m.invConj.IsRightInvariant := isRightInvariant_invConj_iff.2 hm
+
 theorem IsRightInvariant.isLeftInvariant_invConj {m : Mean G} (hm : m.IsRightInvariant) :
     m.invConj.IsLeftInvariant := isLeftInvariant_invConj_iff.2 hm
+
 @[simp] theorem invConj_midpoint (m₁ m₂ : Mean G) :
     (m₁.midpoint m₂).invConj = m₁.invConj.midpoint m₂.invConj :=
   invOfEq_midpoint ucb_eq_rightUcb_of_discreteTopology m₁ m₂
+
 @[simp] theorem IsLeftInvariant.meanCorr_one_left {ν : Mean G} (hν : ν.IsLeftInvariant)
     (g : UCB G) : UCB.meanCorr ν 1 g = algebraMap ℝ (UCB G) (ν g) :=
   UCB.ext fun _ ↦ by simp [hν.apply_leftTranslation]
+
 @[simp] theorem IsLeftInvariant.meanConv_one_left {ν : Mean G} (hν : ν.IsLeftInvariant)
     (g : UCB G) : UCB.meanConv ν 1 g = algebraMap ℝ (UCB G) (ν.invConj g) := by
   rw [UCB.meanConv_eq_meanCorr_invComp, hν.meanCorr_one_left, invConj_apply]
@@ -543,9 +601,11 @@ private def weightedCorrMean (m μ : Mean G) (f : UCB G) (hf0 : 0 ≤ f) (hmf : 
         simp only [UCB.meanCorr_smul_right, map_smul, smul_eq_mul, RingHom.id_apply]; ring }
     (fun _ hh ↦ mul_nonneg (inv_nonneg.2 hmf.le) (map_nonneg μ (UCB.meanCorr_nonneg m hf0 hh)))
     (by simp [hmf.ne'])
+
 private lemma weightedCorrMean_apply (m μ : Mean G) (f : UCB G) (hf0 : 0 ≤ f) (hmf : 0 < m f)
     (h : UCB G) : weightedCorrMean m μ f hf0 hmf h = (m f)⁻¹ * μ (UCB.meanCorr m f h) :=
   mk₀_apply _ _ _ h
+
 private lemma isLeftInvariant_weightedCorrMean (m : Mean G) {μ : Mean G} (hμ : μ.IsRightInvariant)
     (f : UCB G) (hf0 : 0 ≤ f) (hmf : 0 < m f) :
     (weightedCorrMean m μ f hf0 hmf).IsLeftInvariant :=
@@ -634,6 +694,7 @@ variable {G : Type*} [CommGroup G] [TopologicalSpace G] [DiscreteTopology G]
 left-invariance. -/
 theorem IsLeftInvariant.invConj {m : Mean G} (hm : m.IsLeftInvariant) :
     m.invConj.IsLeftInvariant := hm.isRightInvariant.isLeftInvariant_invConj
+
 @[simp] theorem isLeftInvariant_invConj_iff_of_commGroup {m : Mean G} :
     m.invConj.IsLeftInvariant ↔ m.IsLeftInvariant :=
   ⟨fun h ↦ by simpa using h.invConj, IsLeftInvariant.invConj⟩
@@ -646,6 +707,7 @@ theorem IsExtremalLeftInvariant.invConj {m : Mean G} (hm : m.IsExtremalLeftInvar
     simpa [invConj_apply] using hcomb (UCB.invComp f)
   obtain ⟨h₁, h₂⟩ := hm.eq_of_convex_comb hm₁.invConj hm₂.invConj ht hcomb'
   exact ⟨by simpa using congrArg Mean.invConj h₁, by simpa using congrArg Mean.invConj h₂⟩
+
 @[simp] theorem isExtremalLeftInvariant_invConj_iff {m : Mean G} :
     m.invConj.IsExtremalLeftInvariant ↔ m.IsExtremalLeftInvariant :=
   ⟨fun h ↦ by simpa using h.invConj, IsExtremalLeftInvariant.invConj⟩
@@ -656,6 +718,7 @@ extremal left-invariant and `μ` is left-invariant, then `μ (UCB.meanCorr m f g
 theorem IsExtremalLeftInvariant.apply_meanCorr_of_commGroup {m μ : Mean G}
     (hm : m.IsExtremalLeftInvariant) (hμ : μ.IsLeftInvariant) (f g : UCB G) :
     μ (UCB.meanCorr m f g) = m f * m g := hm.apply_meanCorr hμ.isRightInvariant f g
+
 theorem IsExtremalLeftInvariant.apply_meanConv_of_commGroup {m μ : Mean G}
     (hm : m.IsExtremalLeftInvariant) (hμ : μ.IsLeftInvariant) (f g : UCB G) :
     μ (UCB.meanConv m f g) = m f * m.invConj g := hm.apply_meanConv hμ.isRightInvariant f g
@@ -674,6 +737,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [DiscreteTopology G]
 
 private def invCompAux (f : ComplexUCB G) : ComplexUCB G :=
   ofReal (UCB.invComp (re f)) + I • ofReal (UCB.invComp (im f))
+
 private lemma invCompAux_apply (f : ComplexUCB G) (x : G) :
     (invCompAux f : G →ᵇ ℂ) x = (f : G →ᵇ ℂ) x⁻¹ :=
   Complex.ext (by simp [invCompAux]) (by simp [invCompAux])
@@ -693,10 +757,13 @@ def invComp : ComplexUCB G ≃ₐ[ℂ] ComplexUCB G :=
 
 @[simp] theorem invComp_apply (f : ComplexUCB G) (x : G) :
     (invComp f : G →ᵇ ℂ) x = (f : G →ᵇ ℂ) x⁻¹ := invCompAux_apply f x
+
 @[simp] theorem re_invComp (f : ComplexUCB G) : re (invComp f) = UCB.invComp (re f) :=
   UCB.ext fun _ ↦ by simp
+
 @[simp] theorem im_invComp (f : ComplexUCB G) : im (invComp f) = UCB.invComp (im f) :=
   UCB.ext fun _ ↦ by simp
+
 @[simp] theorem invComp_invComp (f : ComplexUCB G) : invComp (invComp f) = f := ext fun _ ↦ by simp
 
 /-- Complex-valued discrete **mean correlation** `(meanCorr ν f g) s =
@@ -704,12 +771,15 @@ def invComp : ComplexUCB G ≃ₐ[ℂ] ComplexUCB G :=
 def meanCorr (ν : Mean G) (f g : ComplexUCB G) : ComplexUCB G :=
   ofReal (UCB.meanCorr ν (re f) (re g) - UCB.meanCorr ν (im f) (im g)) +
     I • ofReal (UCB.meanCorr ν (re f) (im g) + UCB.meanCorr ν (im f) (re g))
+
 @[simp] theorem re_meanCorr (ν : Mean G) (f g : ComplexUCB G) :
     re (meanCorr ν f g) = UCB.meanCorr ν (re f) (re g) - UCB.meanCorr ν (im f) (im g) :=
   UCB.ext fun _ ↦ by simp [meanCorr]
+
 @[simp] theorem im_meanCorr (ν : Mean G) (f g : ComplexUCB G) :
     im (meanCorr ν f g) = UCB.meanCorr ν (re f) (im g) + UCB.meanCorr ν (im f) (re g) :=
   UCB.ext fun _ ↦ by simp [meanCorr]
+
 @[simp] theorem meanCorr_apply (ν : Mean G) (f g : ComplexUCB G) (s : G) :
     (meanCorr ν f g : G →ᵇ ℂ) s = ν.toComplexMean (f * leftTranslation s g) := by
   have hre : re (f * leftTranslation s g) =
@@ -724,8 +794,10 @@ def meanCorr (ν : Mean G) (f g : ComplexUCB G) : ComplexUCB G :=
 /-- Complex-valued discrete **mean convolution** `(meanConv ν f g) s =
 ν.toComplexMean (f * leftTranslation s (invComp g))`. -/
 def meanConv (ν : Mean G) (f g : ComplexUCB G) : ComplexUCB G := meanCorr ν f (invComp g)
+
 theorem meanConv_eq_meanCorr_invComp (ν : Mean G) (f g : ComplexUCB G) :
     meanConv ν f g = meanCorr ν f (invComp g) := (rfl)
+
 @[simp] theorem meanConv_apply (ν : Mean G) (f g : ComplexUCB G) (s : G) :
     (meanConv ν f g : G →ᵇ ℂ) s = ν.toComplexMean (f * leftTranslation s (invComp g)) :=
   meanCorr_apply ν f (invComp g) s
@@ -763,6 +835,7 @@ theorem IsExtremalLeftInvariant.toComplexMean_apply_meanCorr_of_commGroup
     (f g : ComplexUCB G) :
     μ.toComplexMean (ComplexUCB.meanCorr m f g) = m.toComplexMean f * m.toComplexMean g :=
   hm.toComplexMean_apply_meanCorr hμ.isRightInvariant f g
+
 theorem IsExtremalLeftInvariant.toComplexMean_apply_meanConv_of_commGroup
     {G : Type*} [CommGroup G] [TopologicalSpace G] [DiscreteTopology G]
     {m μ : Mean G} (hm : m.IsExtremalLeftInvariant) (hμ : μ.IsLeftInvariant)
@@ -779,6 +852,7 @@ section MultiplicativeIntWitnesses
 
 private def intNonnegIndicator : UCB (Multiplicative ℤ) :=
   UCB.ofBounded (fun x ↦ if 0 ≤ x.toAdd then (1 : ℝ) else 0) 1 (fun _ ↦ by split_ifs <;> norm_num)
+
 private lemma intNonnegIndicator_apply (x : Multiplicative ℤ) :
     (intNonnegIndicator : Multiplicative ℤ →ᵇ ℝ) x = if 0 ≤ x.toAdd then 1 else 0 := by
   simp [intNonnegIndicator]

@@ -336,42 +336,56 @@ def equiv : EffrosMarechal H ≃ VonNeumannAlgebra H where
 
 /-- Evaluating `EffrosMarechal.equiv` returns `N.toVNA`. -/
 @[simp, grind =] theorem equiv_apply (N : EffrosMarechal H) : equiv N = N.toVNA := rfl
+
 /-- Evaluating `EffrosMarechal.equiv.symm` wraps `N` via `ofVNA`. -/
 @[simp, grind =] theorem equiv_symm_apply (N : VonNeumannAlgebra H) : equiv.symm N = ofVNA N := rfl
+
 /-- `toVNA` is injective. -/
 theorem toVNA_injective : Injective (toVNA (H := H)) := equiv.injective
+
 /-- Complete lattice structure on `EffrosMarechal H` inherited from `VonNeumannAlgebra H`. -/
 noncomputable instance instCompleteLattice : CompleteLattice (EffrosMarechal H) :=
   equiv.completeLattice
+
 /-- Default element of `EffrosMarechal H`, given by `⊥`. -/
 noncomputable instance instInhabited : Inhabited (EffrosMarechal H) := ⟨⊥⟩
+
 /-- The order on `EffrosMarechal H` agrees with the order on `VonNeumannAlgebra H`. -/
 @[simp, grind =] theorem toVNA_le_toVNA {M N : EffrosMarechal H} :
     M.toVNA ≤ N.toVNA ↔ M ≤ N := Iff.rfl
+
 /-- `toVNA` sends `⊥` to `⊥`. -/
 @[simp, grind =] theorem toVNA_bot : (⊥ : EffrosMarechal H).toVNA = ⊥ := rfl
+
 /-- `toVNA` sends `⊤` to `⊤`. -/
 @[simp, grind =] theorem toVNA_top : (⊤ : EffrosMarechal H).toVNA = ⊤ := rfl
+
 /-- `toVNA` preserves binary infima. -/
 @[simp, grind =] theorem toVNA_inf (M N : EffrosMarechal H) :
     (M ⊓ N).toVNA = M.toVNA ⊓ N.toVNA := rfl
 
 /-- The Effros–Maréchal lower (`so*`-hit) set $\{N \mid ((N)_1 \cap U).\mathrm{Nonempty}\}$. -/
 def hitSet (U : Set (H →L[ℂ] H)) : Set (EffrosMarechal H) := {N | (vnaBall N.toVNA ∩ U).Nonempty}
+
 /-- The Effros–Maréchal upper (WOT-miss) set $\{N \mid (N)_1 \cap K = \emptyset\}$. -/
 def missSet (K : Set (H →L[ℂ] H)) : Set (EffrosMarechal H) := {N | Disjoint (vnaBall N.toVNA) K}
+
 /-- Membership criterion for `hitSet`. -/
 @[simp, grind =] theorem mem_hitSet_iff {U : Set (H →L[ℂ] H)} {N : EffrosMarechal H} :
     N ∈ hitSet U ↔ (vnaBall N.toVNA ∩ U).Nonempty := Iff.rfl
+
 /-- Membership criterion for `missSet`. -/
 @[simp, grind =] theorem mem_missSet_iff {K : Set (H →L[ℂ] H)} {N : EffrosMarechal H} :
     N ∈ missSet K ↔ Disjoint (vnaBall N.toVNA) K := Iff.rfl
+
 /-- Complement duality: `(missSet S)ᶜ = hitSet S`. -/
 @[simp, grind =] theorem compl_missSet (S : Set (H →L[ℂ] H)) : (missSet S)ᶜ = hitSet S := by
   ext N; simp [Set.not_disjoint_iff_nonempty_inter]
+
 /-- Complement duality: `(hitSet S)ᶜ = missSet S`. -/
 @[simp, grind =] theorem compl_hitSet (S : Set (H →L[ℂ] H)) : (hitSet S)ᶜ = missSet S := by
   rw [← compl_missSet, compl_compl]
+
 /-- Monotonicity of `hitSet`. -/
 theorem hitSet_mono {U₁ U₂ : Set (H →L[ℂ] H)} (h : U₁ ⊆ U₂) : hitSet U₁ ⊆ hitSet U₂ :=
   fun _ ⟨x, hxN, hxU⟩ ↦ ⟨x, hxN, h hxU⟩
@@ -381,19 +395,24 @@ variable (H) in
 def effrosMarechalSubbasis : Set (Set (EffrosMarechal H)) :=
   {S | ∃ U : Set (H →L[ℂ] H), IsSOTStarOpen U ∧ S = hitSet U} ∪
     {S | ∃ K : Set (H →L[ℂ] H), IsWOTClosed K ∧ S = missSet K}
+
 /-- The canonical **Effros–Maréchal topology** on `EffrosMarechal H`. -/
 instance instTopologicalSpace : TopologicalSpace (EffrosMarechal H) :=
   TopologicalSpace.generateFrom (effrosMarechalSubbasis H)
+
 /-- Explicit generator formula for `EffrosMarechal.instTopologicalSpace`. -/
 theorem topologicalSpace_eq_generateFrom :
     (inferInstance : TopologicalSpace (EffrosMarechal H)) =
       TopologicalSpace.generateFrom (effrosMarechalSubbasis H) := rfl
+
 /-- Every `so*`-open hit set `hitSet U` is open in `EffrosMarechal H`. -/
 theorem isOpen_hitSet {U : Set (H →L[ℂ] H)} (hU : IsSOTStarOpen U) : IsOpen (hitSet U) :=
   TopologicalSpace.isOpen_generateFrom_of_mem (Or.inl ⟨U, hU, rfl⟩)
+
 /-- Every WOT-closed miss set `missSet K` is open in `EffrosMarechal H`. -/
 theorem isOpen_missSet {K : Set (H →L[ℂ] H)} (hK : IsWOTClosed K) : IsOpen (missSet K) :=
   TopologicalSpace.isOpen_generateFrom_of_mem (Or.inr ⟨K, hK, rfl⟩)
+
 /-- Every WOT-closed hit set `hitSet K` is closed in `EffrosMarechal H`. -/
 theorem isClosed_hitSet {K : Set (H →L[ℂ] H)} (hK : IsWOTClosed K) : IsClosed (hitSet K) :=
   compl_missSet K ▸ (isOpen_missSet hK).isClosed_compl

@@ -961,6 +961,7 @@ def stabilizerPointsSubobjectConjEquiv {X : C} [ModObj G X]
   left_inv g := Subtype.ext (by group)
   right_inv g := Subtype.ext (by group)
   map_mul' g₁ g₂ := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
+
 /-- Conjugation isomorphism `stabilizerPoints G x T ≃* stabilizerPoints G (h • x) T`. -/
 theorem stabilizerPoints_subobject_conj_equiv {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) (h : 𝟙_ C ⟶ G) (T : C) :
@@ -968,6 +969,7 @@ theorem stabilizerPoints_subobject_conj_equiv {X : C} [ModObj G X]
       (∀ g, (e g : T ⟶ G) = (toUnit T ≫ h) * (g : T ⟶ G) * (toUnit T ≫ h)⁻¹) ∧
       (∀ g, ((e.symm g : T ⟶ G)) = (toUnit T ≫ h)⁻¹ * (g : T ⟶ G) * (toUnit T ≫ h)) :=
   ⟨stabilizerPointsSubobjectConjEquiv G x h T, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Forward conjugation evaluation for `stabilizerPointsSubobjectConjEquiv`. -/
 @[simp, grind =]
 theorem stabilizerPointsSubobjectConjEquiv_apply_coe {X : C} [ModObj G X]
@@ -975,6 +977,7 @@ theorem stabilizerPointsSubobjectConjEquiv_apply_coe {X : C} [ModObj G X]
     (stabilizerPointsSubobjectConjEquiv G x h T g : T ⟶ G) =
       (toUnit T ≫ h) * (g : T ⟶ G) * (toUnit T ≫ h)⁻¹ := by
   unfold stabilizerPointsSubobjectConjEquiv; rfl
+
 /-- Inverse conjugation evaluation for `stabilizerPointsSubobjectConjEquiv`. -/
 @[simp, grind =]
 theorem stabilizerPointsSubobjectConjEquiv_symm_apply_coe {X : C} [ModObj G X]
@@ -982,12 +985,14 @@ theorem stabilizerPointsSubobjectConjEquiv_symm_apply_coe {X : C} [ModObj G X]
     ((stabilizerPointsSubobjectConjEquiv G x h T).symm g : T ⟶ G) =
       (toUnit T ≫ h)⁻¹ * (g : T ⟶ G) * (toUnit T ≫ h) := by
   unfold stabilizerPointsSubobjectConjEquiv; rfl
+
 /-- Conjugation by `h = 1` acts as the identity on underlying `T`-points. -/
 theorem stabilizerPointsSubobjectConjEquiv_one_coe {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) (T : C) (g : TauCeti.stabilizerPoints G x T) :
     (stabilizerPointsSubobjectConjEquiv G x (1 : 𝟙_ C ⟶ G) T g : T ⟶ G) = (g : T ⟶ G) := by
   rw [stabilizerPointsSubobjectConjEquiv_apply_coe, MonObj.comp_one, _root_.one_mul, inv_one,
     _root_.mul_one]
+
 /-- Conjugation by `h = 1` reduces to `MulEquiv.refl` after `MulEquiv.subgroupCongr`. -/
 theorem stabilizerPointsSubobjectConjEquiv_one {X : C} [ModObj G X] (x : 𝟙_ C ⟶ X) (T : C) :
     (stabilizerPointsSubobjectConjEquiv G x (1 : 𝟙_ C ⟶ G) T).trans
@@ -995,6 +1000,7 @@ theorem stabilizerPointsSubobjectConjEquiv_one {X : C} [ModObj G X] (x : 𝟙_ C
       MulEquiv.refl (TauCeti.stabilizerPoints G x T) := by
   ext g; simp only [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply, MulEquiv.refl_apply,
     stabilizerPointsSubobjectConjEquiv_one_coe]
+
 /-- Conjugation by `h₁ * h₂` agrees pointwise with composing conjugations by `h₂` then `h₁`. -/
 theorem stabilizerPointsSubobjectConjEquiv_mul_coe {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) (h₁ h₂ : 𝟙_ C ⟶ G) (T : C) (g : TauCeti.stabilizerPoints G x T) :
@@ -1002,6 +1008,7 @@ theorem stabilizerPointsSubobjectConjEquiv_mul_coe {X : C} [ModObj G X]
       (stabilizerPointsSubobjectConjEquiv G (h₂ • x) h₁ T
         (stabilizerPointsSubobjectConjEquiv G x h₂ T g) : T ⟶ G) := by
   simp only [stabilizerPointsSubobjectConjEquiv_apply_coe, MonObj.comp_mul]; group
+
 /-- Cocycle / transitivity law for `stabilizerPointsSubobjectConjEquiv`. -/
 theorem stabilizerPointsSubobjectConjEquiv_mul {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) (h₁ h₂ : 𝟙_ C ⟶ G) (T : C) :
@@ -1011,6 +1018,7 @@ theorem stabilizerPointsSubobjectConjEquiv_mul {X : C} [ModObj G X]
       stabilizerPointsSubobjectConjEquiv G x (h₁ * h₂) T := by
   ext g; simp only [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply,
     stabilizerPointsSubobjectConjEquiv_mul_coe]
+
 /-- Context-substitution naturality of `stabilizerPointsSubobjectConjEquiv`. -/
 theorem stabilizerPointsSubobjectConjEquiv_naturality_coe {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) (h : 𝟙_ C ⟶ G) {T T' : C} (f : T' ⟶ T)
@@ -1020,6 +1028,7 @@ theorem stabilizerPointsSubobjectConjEquiv_naturality_coe {X : C} [ModObj G X]
         ⟨f ≫ g.1, TauCeti.comp_mem_stabilizerPoints G x f g.2⟩ : T' ⟶ G) := by
   simp only [stabilizerPointsSubobjectConjEquiv_apply_coe, MonObj.comp_mul, GrpObj.comp_inv,
     ← Category.assoc, toUnit_unique (f ≫ toUnit T) (toUnit T')]
+
 /-- Compatibility of `stabilizerPointsSubobjectConjEquiv` with `(smulIso G x h).inv`. -/
 theorem stabilizerPointsSubobjectConjEquiv_homMulEquiv {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) [HasPullback (TauCeti.orbitMap G x) x] (h : 𝟙_ C ⟶ G)
@@ -1029,6 +1038,7 @@ theorem stabilizerPointsSubobjectConjEquiv_homMulEquiv {X : C} [ModObj G X]
   ext1; rw [TauCeti.stabilizer.homMulEquiv_apply_coe,
     stabilizerPointsSubobjectConjEquiv_apply_coe, TauCeti.stabilizer.homMulEquiv_apply_coe,
     Category.assoc, TauCeti.stabilizer.comp_smulIso_inv_incl]
+
 /-- Compatibility of `(stabilizerPointsSubobjectConjEquiv G x h T).symm` with `smulIso.hom`. -/
 theorem stabilizerPointsSubobjectConjEquiv_symm_homMulEquiv {X : C} [ModObj G X]
     (x : 𝟙_ C ⟶ X) [HasPullback (TauCeti.orbitMap G x) x] (h : 𝟙_ C ⟶ G)

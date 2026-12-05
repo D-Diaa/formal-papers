@@ -254,10 +254,11 @@ theorem preLogLogWeight_mono_radius {N : ℕ} {r₁ r₂ : ℝ}
   | succ k =>
     exact pow_log_div_antitone_on_Icc k ht₂ ht₁₂
 
-/-! ## Section 2: Tubular Boundary Circle Flux and Pre-Log-Log Tangential 1-Forms -/
+/-! ## Section 2: Polar Circle Integrals and Pre-Log-Log Radial Growth Bounds -/
 
-/-- Radius-$\varepsilon$ boundary circle flux $\int_0^{2\pi} \alpha_\theta(\varepsilon,\theta)
-\varepsilon\,d\theta$ in Euclidean unit-arc polar measure. -/
+/-- Polar circle integral $\int_0^{2\pi} \alpha_\theta(\varepsilon, \theta)\,\varepsilon\,d\theta$
+of a real-valued function $\alpha_\theta : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$ at radius
+$\varepsilon$. -/
 noncomputable def boundaryCircleFlux (α_θ : ℝ → ℝ → ℝ) (ε : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi), α_θ ε θ * ε
 
@@ -403,7 +404,7 @@ theorem HasPreLogLogTangentialBound.mul_iterLog_bounded {r₀ : ℝ} {N K : ℕ}
     ring
   rwa [hident] at hprod
 
-/-! ## Section 3: Main Theorem 1 — Asymptotic Boundary Tube Residue Vanishing (BKK Prop. 7.7(1)) -/
+/-! ## Section 3: Asymptotic Vanishing of Polar Circle Integrals and Polyradius Sums -/
 
 /-- Private circle-flux bound from a pointwise tangential estimate at a single positive radius. -/
 private lemma abs_boundaryCircleFlux_le_of_radius_bound {α_θ : ℝ → ℝ → ℝ} {ε : ℝ}
@@ -448,7 +449,8 @@ theorem abs_tangential_arc_le_of_preLogLog {r₀ : ℝ} {N : ℕ} {C : ℝ} {α_
     field_simp [hε_ne]
   rwa [hcancel] at hmul
 
-/-- **Main Theorem 1a (Quantitative Boundary Circle Flux Estimate, BKK Prop. 7.7(1))**. -/
+/-- Quantitative upper bound on `|boundaryCircleFlux α_θ ε|` for a function satisfying
+`HasPreLogLogTangentialBound` at radius $\varepsilon \in (0, r_0]$. -/
 theorem abs_boundaryCircleFlux_le_of_preLogLog {r₀ : ℝ} {N : ℕ} {C : ℝ} {α_θ : ℝ → ℝ → ℝ}
     (h : HasPreLogLogTangentialBound r₀ N C α_θ) {ε : ℝ} (hε : ε ∈ Set.Ioc 0 r₀) :
     |boundaryCircleFlux α_θ ε| ≤
@@ -461,7 +463,8 @@ theorem tendsto_boundaryCircleFlux_zero_of_preLogLog {r₀ : ℝ} {N : ℕ} {C :
     Filter.Tendsto (boundaryCircleFlux α_θ) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
   tendsto_zero_of_collar_weight_bound h.1 (fun _ hε => abs_boundaryCircleFlux_le_of_preLogLog h hε)
 
-/-- Multi-codimension normal-crossing excised boundary tube flux. -/
+/-- Finite sum over $j \in \mathrm{Fin}\,m$ of the polar circle integrals
+`boundaryCircleFlux (face j ε) (ε j)` at radii $\varepsilon : \mathrm{Fin}\,m \to \mathbb{R}$. -/
 noncomputable def normalCrossingTubeFlux {m : ℕ}
     (face : Fin m → (Fin m → ℝ) → ℝ → ℝ → ℝ) (ε : Fin m → ℝ) : ℝ :=
   ∑ j : Fin m, boundaryCircleFlux (face j ε) (ε j)
@@ -582,7 +585,7 @@ theorem tendsto_normalCrossingTubeFlux_zero_of_max_tendsto_zero {ι : Type*} {l 
   · filter_upwards [hpos] with i hi
     exact hi j
 
-/-! ## Section 4: Main Theorem 2a — Distributional Stokes `[dω] = d[ω]` (BKK Thm. 7.6(2)) -/
+/-! ## Section 4: Improper 1D Integration by Parts Without Origin Boundary Term -/
 
 /-- Defines the pre-log-log radial flux growth condition on $(0, r_0]$. -/
 def HasPreLogLogRadialFluxBound (r₀ : ℝ) (N : ℕ) (C : ℝ) (F : ℝ → ℝ) : Prop :=
@@ -748,8 +751,10 @@ theorem distributional_stokes_defect_tendsto_zero {r₀ : ℝ} {N : ℕ} {C : �
     (hF'_cont.mono hsub_ioc) (fun r hr => hφ r (hsub_ioc hr))
     (hφ'_cont.mono hsub_icc) hφ_outer).symm
 
-/-- **Main Theorem 2a (Distributional Stokes Formula `[dω] = d[ω]` Without Origin Residue,
-BKK Thm. 7.6(2))**: improper integration by parts across $r = 0$ produces zero $\varphi(0)$ jump. -/
+/-- Improper 1D integration by parts on $(0, r_0]$: when $F$ satisfies
+`HasPreLogLogRadialFluxBound` and $\varphi(r_0) = 0$, $F \varphi'$ is integrable on $[0, r_0]$ and
+$\int_\varepsilon^{r_0} F' \varphi \to -\int_0^{r_0} F \varphi'$ as $\varepsilon \to 0^+$ with no
+boundary term at $r = 0$. -/
 theorem distributional_stokes_no_origin_residue {r₀ : ℝ} {N : ℕ} {C : ℝ} {F F' φ φ' : ℝ → ℝ}
     (hF_bd : HasPreLogLogRadialFluxBound r₀ N C F) (hF : ∀ r ∈ Set.Ioc 0 r₀, HasDerivAt F (F' r) r)
     (hF'_cont : ContinuousOn F' (Set.Ioc 0 r₀)) (hφ_cont : ContinuousOn φ (Set.Icc 0 r₀))
@@ -774,7 +779,7 @@ theorem distributional_stokes_no_origin_residue {r₀ : ℝ} {N : ℕ} {C : ℝ}
   refine ⟨hint, hlim_rhs, hlim_lhs, ?_⟩
   rw [hlim_lhs.limUnder_eq, hlim_rhs.limUnder_eq]
 
-/-! ## Section 5: Main Theorem 2b — Second-Order Green Reciprocity (BKK Thm. 7.6(3)) -/
+/-! ## Section 5: Radial Wronskian and Improper Second-Order Green Identity -/
 
 /-- Radial Wronskian $W(u, u', v, v')(r) = r(u'(r)v(r) - u(r)v'(r))$. -/
 def radialWronskian (u u' v v' : ℝ → ℝ) (r : ℝ) : ℝ := r * (u' r * v r - u r * v' r)
@@ -897,7 +902,9 @@ theorem tendsto_radialWronskian_zero_of_preLogLog
   tendsto_zero_of_collar_weight_bound hu.1 (fun _ hε =>
     abs_radialWronskian_le_of_preLogLog hu hv hε)
 
-/-- **Main Theorem 2b (Second-Order Green Reciprocity Without Cusp Defect, BKK Thm. 7.6(3))**. -/
+/-- Improper 1D second-order Green identity on $(0, r_0]$: for pairs $(u, u')$ and $(v, v')$
+satisfying `HasPreLogLogPotentialBound`, the integral $\int_\varepsilon^{r_0} (L_u v - u L_v)$
+converges to the outer radial Wronskian $W(u, u', v, v')(r_0)$ as $\varepsilon \to 0^+$. -/
 theorem green_reciprocity_no_cusp_defect
     {r₀ : ℝ} {N_u N_v : ℕ} {C_u C_v : ℝ} {u u' L_u v v' L_v : ℝ → ℝ}
     (hu_bd : HasPreLogLogPotentialBound r₀ N_u C_u u u')
@@ -921,7 +928,9 @@ theorem green_reciprocity_no_cusp_defect
     (fun r hr => hu r (hsub hr)) (fun r hr => hLu r (hsub hr)) (hLu_cont.mono hsub)
     (fun r hr => hv r (hsub hr)) (fun r hr => hLv r (hsub hr)) (hLv_cont.mono hsub)).symm
 
-/-- Exact Green symmetry $[dd^c u] \wedge v = u \wedge [dd^c v]$ when $u(r_0) = v(r_0) = 0$. -/
+/-- Vanishing of the improper integral $\int_\varepsilon^{r_0} (L_u v - u L_v)$ as
+$\varepsilon \to 0^+$ when $(u, u')$ and $(v, v')$ satisfy `HasPreLogLogPotentialBound` and
+$u(r_0) = v(r_0) = 0$. -/
 theorem green_symmetry_vanishing_outer_boundary
     {r₀ : ℝ} {N_u N_v : ℕ} {C_u C_v : ℝ} {u u' L_u v v' L_v : ℝ → ℝ}
     (hu_bd : HasPreLogLogPotentialBound r₀ N_u C_u u u')
@@ -936,7 +945,7 @@ theorem green_symmetry_vanishing_outer_boundary
   simpa [hu_outer, hv_outer] using
     green_reciprocity_no_cusp_defect hu_bd hv_bd hu hLu hLu_cont hv hLv hLv_cont
 
-/-! ## Section 6: Concrete Burgos–Kramer–Kühn Generators and Non-Vacuity Witnesses -/
+/-! ## Section 6: Explicit Iterated-Logarithmic Model Functions and Witnesses -/
 
 /-- Canonical Burgos–Kramer–Kühn tangential $1$-form coefficient (Burgos Gil, Kramer, and Kühn
 2007, §7.1). -/
@@ -1231,7 +1240,7 @@ theorem green_reciprocity_negIterLog_sqIterLog :
     ring
   rwa [hval] at hrec
 
-/-! ## Section 7: Sharpness — Classical Logarithmic Green Potential and Poincaré–Lelong Jump -/
+/-! ## Section 7: Sharpness — Classical Logarithmic Model and Nonzero Origin Boundary Term -/
 
 /-- Classical logarithmic tangential $1$-form $\alpha_{\mathrm{log}}(r, \theta) = \frac{1}{2\pi r}$
 (Griffiths and Harris 1978, Chapter 1, §1). -/
@@ -1286,7 +1295,9 @@ theorem hasDerivAt_logGreenFlux {r : ℝ} (hr : 0 < r) :
     have hs_ne : s ≠ 0 := ne_of_gt hs
     field_simp [hs_ne]
 
-/-- **Sharpness Theorem 3 (Poincaré–Lelong Dirac Jump for Logarithmic Green Potentials)**. -/
+/-- Sharpness for `logGreenPotential` ($r \mapsto \log(1/r)$): 1D integration by parts on
+$[\varepsilon, r_0]$ with $\varphi(r_0) = 0$ leaves the boundary term $\varphi(\varepsilon)$, which
+converges to $\varphi(0)$ as $\varepsilon \to 0^+$. -/
 theorem poincare_lelong_dirac_jump_logGreen {r₀ : ℝ} (hr₀ : 0 < r₀) {φ φ' : ℝ → ℝ}
     (hφ_cont : ContinuousOn φ (Set.Icc 0 r₀)) (hφ : ∀ r ∈ Set.Ioc 0 r₀, HasDerivAt φ (φ' r) r)
     (hφ'_cont : ContinuousOn φ' (Set.Icc 0 r₀)) (hφ_outer : φ r₀ = 0) :

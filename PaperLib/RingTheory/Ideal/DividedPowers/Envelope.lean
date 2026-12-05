@@ -103,8 +103,10 @@ theorem isDPMorphism_dividedPowersBot (hL : DividedPowers L) (f : A →+* B) :
 end BotMorphism
 
 private def TargetAlg {A B : Type*} [CommRing A] [CommRing B] (_ : A →+* B) : Type _ := B
+
 private instance {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) : CommRing (TargetAlg f) :=
   inferInstanceAs (CommRing B)
+
 private instance {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) : Algebra A (TargetAlg f) :=
   RingHom.toAlgebra f
 

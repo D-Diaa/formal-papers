@@ -100,29 +100,43 @@ variable {B : Subalgebra k A} {χ : B →ₐ[k] k}
 
 /-- Zero element of `CharacterModule χ`. -/
 instance instZero : Zero (CharacterModule χ) := ⟨⟨0⟩⟩
+
 /-- Unit scalar element `1` of `CharacterModule χ`. -/
 instance instOne : One (CharacterModule χ) := ⟨⟨1⟩⟩
+
 /-- Addition on `CharacterModule χ`. -/
 instance instAdd : Add (CharacterModule χ) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `CharacterModule χ`. -/
 instance instNeg : Neg (CharacterModule χ) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `CharacterModule χ`. -/
 instance instSub : Sub (CharacterModule χ) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Natural scalar multiplication on `CharacterModule χ`. -/
 instance instSMulNat : SMul ℕ (CharacterModule χ) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- Integer scalar multiplication on `CharacterModule χ`. -/
 instance instSMulInt : SMul ℤ (CharacterModule χ) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- Base-ring `k`-action on `CharacterModule χ`. -/
 instance instSMulBase : SMul k (CharacterModule χ) := ⟨fun r x ↦ ⟨r * x.val⟩⟩
+
 /-- Character `B`-action `b • x = χ b * x` on `CharacterModule χ`. -/
 instance instSMulSubalgebra : SMul B (CharacterModule χ) := ⟨fun b x ↦ ⟨χ b * x.val⟩⟩
 
 @[simp] theorem zero_val : (0 : CharacterModule χ).val = 0 := (rfl)
+
 @[simp] theorem one_val : (1 : CharacterModule χ).val = 1 := (rfl)
+
 @[simp] theorem add_val (x y : CharacterModule χ) : (x + y).val = x.val + y.val := (rfl)
+
 @[simp] theorem neg_val (x : CharacterModule χ) : (-x).val = -x.val := (rfl)
+
 @[simp] theorem sub_val (x y : CharacterModule χ) : (x - y).val = x.val - y.val := (rfl)
+
 @[simp] theorem smul_k_val (r : k) (x : CharacterModule χ) : (r • x).val = r * x.val := (rfl)
+
 @[simp] theorem smul_B_val (b : B) (x : CharacterModule χ) : (b • x).val = χ b * x.val := (rfl)
 
 /-- Additive group structure on `CharacterModule χ`. -/
@@ -167,7 +181,9 @@ def equivScalar (χ : B →ₐ[k] k) : CharacterModule χ ≃ₗ[k] k where
   left_inv _ := rfl; right_inv _ := rfl
 
 @[simp] theorem equivScalar_apply (x : CharacterModule χ) : equivScalar χ x = x.val := (rfl)
+
 @[simp] theorem equivScalar_symm_apply (c : k) : (equivScalar χ).symm c = ⟨c⟩ := (rfl)
+
 theorem eq_val_smul_one (x : CharacterModule χ) : x = x.val • (1 : CharacterModule χ) :=
   ext (by simp)
 
@@ -193,6 +209,7 @@ variable {A : Type v} [Ring A] [Algebra k A] {B : Subalgebra k A}
 /-- Additive group structure on `InducedCharacterModule A χ`. -/
 instance instAddCommGroupInduced (χ : B →ₐ[k] k) : AddCommGroup (InducedCharacterModule A χ) :=
   inferInstanceAs (AddCommGroup ((A ⊗[k] CharacterModule χ) ⧸ balancedSubmodule A χ))
+
 /-- Base `k`-module structure on `InducedCharacterModule A χ`. -/
 instance instModuleBaseInduced (χ : B →ₐ[k] k) : Module k (InducedCharacterModule A χ) :=
   inferInstanceAs (Module k ((A ⊗[k] CharacterModule χ) ⧸ balancedSubmodule A χ))
@@ -209,14 +226,17 @@ def inducedLeftAlgHom (χ : B →ₐ[k] k) : A →ₐ[k] Module.End k (InducedCh
 /-- Left `A`-module structure on `InducedCharacterModule A χ`. -/
 instance instModuleInduced (χ : B →ₐ[k] k) : Module A (InducedCharacterModule A χ) :=
   Module.compHom (InducedCharacterModule A χ) (inducedLeftAlgHom χ).toRingHom
+
 /-- Commutativity of `A`- and `k`-actions on `InducedCharacterModule A χ`. -/
 instance instSMulCommClassAKInduced (χ : B →ₐ[k] k) :
     SMulCommClass A k (InducedCharacterModule A χ) where
   smul_comm a₀ r q := (inducedLeftAlgHom χ a₀).map_smul r q
+
 /-- Symmetric commutativity of `k`- and `A`-actions on `InducedCharacterModule A χ`. -/
 instance instSMulCommClassKAInduced (χ : B →ₐ[k] k) :
     SMulCommClass k A (InducedCharacterModule A χ) :=
   SMulCommClass.symm A k (InducedCharacterModule A χ)
+
 /-- Scalar-tower compatibility of `k` and `A` on `InducedCharacterModule A χ`. -/
 instance instIsScalarTowerInduced (χ : B →ₐ[k] k) :
     IsScalarTower k A (InducedCharacterModule A χ) where
@@ -504,16 +524,23 @@ def ofHecke (h : HeckeReductionAlgebra A χ) : Module.End A (InducedCharacterMod
   MulOpposite.unop h
 
 private lemma ofHecke_injective : Function.Injective (ofHecke χ) := unop_injective
+
 @[simp] theorem ofHecke_toHecke (f : Module.End A (InducedCharacterModule A χ)) :
     ofHecke χ (toHecke χ f) = f := (rfl)
+
 @[simp] theorem toHecke_ofHecke (h : HeckeReductionAlgebra A χ) :
     toHecke χ (ofHecke χ h) = h := (rfl)
+
 @[simp] theorem ofHecke_one : ofHecke χ 1 = LinearMap.id := (rfl)
+
 @[simp] theorem ofHecke_zero : ofHecke χ 0 = 0 := (rfl)
+
 @[simp] theorem ofHecke_add (h₁ h₂ : HeckeReductionAlgebra A χ) :
     ofHecke χ (h₁ + h₂) = ofHecke χ h₁ + ofHecke χ h₂ := (rfl)
+
 @[simp] theorem ofHecke_mul (h₁ h₂ : HeckeReductionAlgebra A χ) :
     ofHecke χ (h₁ * h₂) = (ofHecke χ h₂).comp (ofHecke χ h₁) := (rfl)
+
 @[simp] theorem ofHecke_smul (r : k) (h : HeckeReductionAlgebra A χ) :
     ofHecke χ (r • h) = r • ofHecke χ h := (rfl)
 end HeckeOps

@@ -181,6 +181,7 @@ private lemma norm_exp_I_mul_ofReal_sub_one_le (t : ℝ) :
       simpa [sq_abs] using sq_le_sq.mpr (Real.abs_sin_le_abs (x := t / 2))
     linarith [Real.sin_sq_add_cos_sq t, Real.sin_sq_add_cos_sq (t / 2)]
   have hsqrt := Real.sqrt_le_sqrt hnsq; rwa [← Complex.norm_def, Real.sqrt_sq_eq_abs] at hsqrt
+
 private lemma norm_exp_I_mul_sub_eq (a b : ℝ) :
     ‖Complex.exp (Complex.I * (a : ℂ)) - Complex.exp (Complex.I * (b : ℂ))‖ =
       ‖Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1‖ := by
@@ -188,6 +189,7 @@ private lemma norm_exp_I_mul_sub_eq (a b : ℝ) :
       (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) * Complex.exp (Complex.I * (b : ℂ)) := by
     rw [sub_mul, one_mul, ← Complex.exp_add]; congr 2; simp only [Complex.ofReal_sub]; ring
   rw [hfac, norm_mul, mul_comm Complex.I (b : ℂ), Complex.norm_exp_ofReal_mul_I, mul_one]
+
 private lemma exists_chordal_radius_for_modTwoPi {δ : ℝ} (hδ : 0 < δ) :
     ∃ η > 0, ∀ t : ℝ, ‖Complex.exp (Complex.I * (t : ℂ)) - 1‖ < η →
       ∃ m : ℤ, |t - 2 * Real.pi * m| ≤ δ := by
@@ -282,8 +284,10 @@ local notation:max "Box(" n ", " M ")" => Fin n → Fin M
 
 private def bcfShift {n : ℕ} (a : Fin n → ℤ) (φ : (Fin n → ℤ) →ᵇ ℝ) : (Fin n → ℤ) →ᵇ ℝ :=
   φ.compContinuous ⟨fun m ↦ m + a, continuous_of_discreteTopology⟩
+
 private lemma bcfShift_apply {n : ℕ} (a : Fin n → ℤ) (φ : (Fin n → ℤ) →ᵇ ℝ) (m : Fin n → ℤ) :
     bcfShift a φ m = φ (m + a) := rfl
+
 private lemma exists_addInvariantMean (n : ℕ) : ∃ M : ((Fin n → ℤ) →ᵇ ℝ) →ₚ[ℝ] ℝ,
     M 1 = 1 ∧ ∀ (a : Fin n → ℤ) (φ : (Fin n → ℤ) →ᵇ ℝ), M (bcfShift a φ) = M φ := by
   let G := Multiplicative (Fin n → ℤ)
@@ -304,20 +308,26 @@ private lemma exists_addInvariantMean (n : ℕ) : ∃ M : ((Fin n → ℤ) →�
       ContinuousMap.coe_mk, inv_inv, add_comm]
     have hm : (ContinuousMap.mulLeft ofZ(a)) x = ofZ(a) * x := rfl; rw [hm, toAdd_mul, toAdd_ofAdd]
   exact (congrArg M₀ hshift).trans (hM₀_inv (ofZ(a))⁻¹ (lift φ))
+
 private noncomputable def bcfInd {n : ℕ} (B : Set (Fin n → ℤ)) : (Fin n → ℤ) →ᵇ ℝ :=
   BoundedContinuousFunction.mkOfBound
     ⟨fun m ↦ by classical exact if m ∈ B then (1 : ℝ) else 0, continuous_of_discreteTopology⟩ 1
     (fun _ _ ↦ by classical dsimp; split_ifs <;> norm_num)
+
 private lemma bcfInd_nonneg {n : ℕ} (B : Set (Fin n → ℤ)) (m : Fin n → ℤ) : 0 ≤ bcfInd B m := by
   dsimp [bcfInd]; split_ifs <;> norm_num
+
 private lemma bcfInd_ne_zero_mem {n : ℕ} {B : Set (Fin n → ℤ)} {m : Fin n → ℤ}
     (h : bcfInd B m ≠ 0) : m ∈ B := by
   dsimp [bcfInd] at h; split_ifs at h with hm
   · exact hm
   · exact False.elim (h rfl)
+
 private lemma bcfInd_of_mem {n : ℕ} {B : Set (Fin n → ℤ)} {m : Fin n → ℤ} (hm : m ∈ B) :
     bcfInd B m = 1 := by dsimp [bcfInd]; split_ifs; rfl
+
 private def boxVec {n M : ℕ} (u : Box(n, M)) : Fin n → ℤ := fun j ↦ (u j : ℤ)
+
 private lemma mean_bcfInd_pos {n : ℕ} {B : Set (Fin n → ℤ)} (hB : IsRelativelyDenseInt B)
     (M : ((Fin n → ℤ) →ᵇ ℝ) →ₚ[ℝ] ℝ) (hM_one : M 1 = 1)
     (hM_inv : ∀ a φ, M (bcfShift a φ) = M φ) : 0 < M (bcfInd B) := by
@@ -341,6 +351,7 @@ private lemma mean_bcfInd_pos {n : ℕ} {B : Set (Fin n → ℤ)} (hB : IsRelati
     simp only [S, map_sum, hM_inv, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
       Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
   exact pos_of_mul_pos_right (zero_lt_one.trans_le (hMS ▸ hM_le)) (by positivity)
+
 private lemma isPositiveDefiniteSub_corr {n : ℕ} (φ : (Fin n → ℤ) →ᵇ ℝ)
     (M : ((Fin n → ℤ) →ᵇ ℝ) →ₚ[ℝ] ℝ) (hM_inv : ∀ a ψ, M (bcfShift a ψ) = M ψ) :
     TauCeti.IsPositiveDefiniteSub (fun x : Fin n → ℤ ↦ (M (bcfShift x φ * φ) : ℂ)) := by
@@ -370,6 +381,7 @@ private lemma isPositiveDefiniteSub_corr {n : ℕ} (φ : (Fin n → ℤ) →ᵇ 
       simp [Qim, map_sum, map_smul]]
     rw [show Qim = 0 by ext m; simpa [Qim, P, bcfShift_apply] using
       (congrArg Complex.im (hZ m)).symm, map_zero]
+
 private lemma corr_fejer_lower_bound {n : ℕ} (φ : (Fin n → ℤ) →ᵇ ℝ)
     (M : ((Fin n → ℤ) →ᵇ ℝ) →ₚ[ℝ] ℝ) (hM_one : M 1 = 1)
     (hM_inv : ∀ a ψ, M (bcfShift a ψ) = M ψ) (N : ℕ) : (M φ) ^ 2 ≤ (((N + 1 : ℝ) ^ n) ^ 2)⁻¹ *
@@ -405,8 +417,10 @@ private lemma corr_fejer_lower_bound {n : ℕ} (φ : (Fin n → ℤ) →ᵇ ℝ)
       bcfShift (boxVec u) φ * bcfShift (boxVec v) φ by ext m; simp [bcfShift_apply, add_assoc],
       hM_inv]
   linarith
+
 private noncomputable def charAngle {n : ℕ} (χ : DualZN(n)) : Fin n → ℝ :=
   fun j ↦ Complex.arg (χ ofZ(Pi.single j 1) : ℂ)
+
 private lemma char_eval_eq_prod {n : ℕ} (χ : DualZN(n)) (m : Fin n → ℤ) :
     (χ ofZ(m) : ℂ) = ∏ j : Fin n, (χ ofZ(Pi.single j 1) : ℂ) ^ (m j) := by
   have hsum : ∀ s : Finset (Fin n), (χ ofZ(∑ j ∈ s, m j • Pi.single j (1 : ℤ)) : ℂ) =
@@ -418,6 +432,7 @@ private lemma char_eval_eq_prod {n : ℕ} (χ : DualZN(n)) (m : Fin n → ℤ) :
         ofAdd_zsmul, map_zpow, Circle.coe_zpow]
   conv_lhs => rw [show m = ∑ j : Fin n, m j • Pi.single j (1 : ℤ) by ext i; simp [Pi.single_apply]]
   exact hsum Finset.univ
+
 private lemma char_eval_eq_exp_charAngle {n : ℕ} (χ : DualZN(n)) (m : Fin n → ℤ) :
     (χ ofZ(m) : ℂ) = Complex.exp (Complex.I * (∑ j : Fin n, charAngle χ j * (m j : ℝ) : ℝ)) := by
   rw [char_eval_eq_prod]; have hc : ∀ j : Fin n, (χ ofZ(Pi.single j 1) : ℂ) ^ (m j) =
@@ -427,13 +442,18 @@ private lemma char_eval_eq_exp_charAngle {n : ℕ} (χ : DualZN(n)) (m : Fin n �
     congr 1; dsimp [charAngle, z]; simp only [Complex.ofReal_mul, Complex.ofReal_intCast]; ring
   simp_rw [hc, ← Complex.exp_sum]; congr 1
   simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_intCast, Finset.mul_sum]
+
 private noncomputable def fejer {n : ℕ} (N : ℕ) (χ : DualZN(n)) : ℝ :=
   ‖((((N + 1 : ℝ) ^ n : ℝ) : ℂ))⁻¹ * ∑ u : Box(n, N + 1), (χ ofZ(boxVec u) : ℂ)‖ ^ 2
+
 private lemma fejer_def {n : ℕ} (N : ℕ) (χ : DualZN(n)) : fejer N χ =
     ‖((((N + 1 : ℝ) ^ n : ℝ) : ℂ))⁻¹ * ∑ u : Box(n, N + 1), (χ ofZ(boxVec u) : ℂ)‖ ^ 2 := rfl
+
 private lemma continuous_fejer {n : ℕ} (N : ℕ) : Continuous (fejer (n := n) N) := by
   unfold fejer; fun_prop
+
 private lemma fejer_nonneg {n : ℕ} (N : ℕ) (χ : DualZN(n)) : 0 ≤ fejer N χ := sq_nonneg _
+
 private lemma fejer_le_one {n : ℕ} (N : ℕ) (χ : DualZN(n)) : fejer N χ ≤ 1 := by
   rw [fejer_def]; set K : ℝ := (N + 1 : ℝ) ^ n; have hK : 0 < K := by positivity
   have hs : ‖∑ u : Box(n, N + 1), (χ ofZ(boxVec u) : ℂ)‖ ≤ K :=
@@ -441,6 +461,7 @@ private lemma fejer_le_one {n : ℕ} (N : ℕ) (χ : DualZN(n)) : fejer N χ ≤
   have hn : ‖(K : ℂ)⁻¹ * ∑ u : Box(n, N + 1), (χ ofZ(boxVec u) : ℂ)‖ ≤ 1 := by
     rw [norm_mul, norm_inv, Complex.norm_of_nonneg hK.le]; exact inv_mul_le_one_of_le₀ hs hK.le
   nlinarith [norm_nonneg ((K : ℂ)⁻¹ * ∑ u : Box(n, N + 1), (χ ofZ(boxVec u) : ℂ))]
+
 private lemma fejer_eq_double_sum {n : ℕ} (N : ℕ) (χ : DualZN(n)) : (fejer N χ : ℂ) =
     ((((N + 1 : ℝ) ^ n) ^ 2 : ℝ) : ℂ)⁻¹ * ∑ u : Box(n, N + 1), ∑ v : Box(n, N + 1),
       (χ ofZ(boxVec u - boxVec v) : ℂ) := by
@@ -456,6 +477,7 @@ private lemma fejer_eq_double_sum {n : ℕ} (N : ℕ) (χ : DualZN(n)) : (fejer 
       ← ofAdd_add, sub_eq_add_neg]
   rw [show (K : ℂ)⁻¹ * S * ((K : ℂ)⁻¹ * conj S) = (((K ^ 2 : ℝ) : ℂ))⁻¹ * (S * conj S) by
     push_cast; ring, hSS]
+
 private lemma tendsto_fejer {n : ℕ} (χ : DualZN(n)) :
     Tendsto (fun N ↦ fejer N χ) atTop (𝓝 (by classical exact if χ = 1 then 1 else 0)) := by
   classical
@@ -507,9 +529,11 @@ private lemma tendsto_fejer {n : ℕ} (χ : DualZN(n)) :
         (tendsto_inv_atTop_zero.comp
           (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x := (1 : ℝ)))))
     exact squeeze_zero (fun N ↦ fejer_nonneg N χ) hbound (by simpa using h1.pow 2)
+
 private lemma continuous_evalC {n : ℕ} (x : Fin n → ℤ) :
     Continuous (fun χ : DualZN(n) ↦ (χ ofZ(x) : ℂ)) :=
   TauCeti.PontryaginDual.continuous_coe_eval_const _
+
 private lemma continuous_finset_sum_aux {X ι E : Type*} [TopologicalSpace X] [AddCommMonoid E]
     [TopologicalSpace E] [ContinuousAdd E] (s : Finset ι) {f : ι → X → E}
     (hf : ∀ i ∈ s, Continuous (f i)) : Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
@@ -519,6 +543,7 @@ private lemma continuous_finset_sum_aux {X ι E : Type*} [TopologicalSpace X] [A
   | @insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma integral_finset_sum_of_continuous {X ι E : Type*} [TopologicalSpace X]
     [CompactSpace X] [MeasurableSpace X] [OpensMeasurableSpace X] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure X} [IsFiniteMeasure μ] (s : Finset ι) {f : ι → X → E}
@@ -533,6 +558,7 @@ private lemma integral_finset_sum_of_continuous {X ι E : Type*} [TopologicalSpa
     rw [integral_add (hint _ (hf a (Finset.mem_insert_self a s)))
       (hint _ (continuous_finset_sum_aux s fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
 private lemma pontryagin_fejer_limit {n : ℕ} [MeasurableSpace (DualZN(n))] [BorelSpace (DualZN(n))]
     (μ : FiniteMeasure (DualZN(n))) (g : (Fin n → ℤ) → ℂ)
     (hg_int : ∀ x, g x = ∫ χ, (χ ofZ(x) : ℂ) ∂μ.toMeasure) :
@@ -620,6 +646,7 @@ private lemma pontryagin_fejer_limit {n : ℕ} [MeasurableSpace (DualZN(n))] [Bo
         exact hW_le N χ)
       (.of_forall fun χ ↦ tendsto_const_nhds.mul
         (Complex.continuous_ofReal.continuousAt.tendsto.comp (hW_tendsto χ)))
+
 private lemma exists_finset_atoms_gt {X : Type*} [TopologicalSpace X] [T1Space X]
     [MeasurableSpace X] [OpensMeasurableSpace X] (ν : Measure X) [IsFiniteMeasure ν]
     (hw_aesm : AEStronglyMeasurable (fun x ↦ ν.real {x}) ν)

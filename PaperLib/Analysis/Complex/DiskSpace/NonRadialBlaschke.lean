@@ -39,16 +39,21 @@ namespace Complex
 private lemma two_rpow_neg_lt_one {x : ℝ} (hx : 0 < x) : (2 : ℝ) ^ (-x) < 1 := by
   rw [Real.rpow_neg (by norm_num), inv_lt_one_iff₀]
   exact Or.inr (Real.one_lt_rpow (by norm_num) hx)
+
 private lemma two_rpow_le_two {x : ℝ} (hx : x ≤ 1) : (2 : ℝ) ^ x ≤ 2 :=
   (Real.rpow_le_rpow_of_exponent_le (by norm_num) hx).trans_eq (Real.rpow_one 2)
+
 private lemma norm_one_sub_sq_bounds {z : ℂ} (hz : ‖z‖ < 1) :
     0 < ‖1 - z ^ 2‖ ∧ ‖1 - z ^ 2‖ ≤ 2 := by
   have h2 := norm_sub_norm_le (1 : ℂ) (z ^ 2); have h3 := norm_sub_le (1 : ℂ) (z ^ 2)
   rw [norm_one, norm_pow] at h2 h3; have := norm_nonneg z; exact ⟨by nlinarith, by nlinarith⟩
+
 private lemma sq_mem_ball {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) : z ^ 2 ∈ ball (0 : ℂ) 1 :=
   mem_ball_zero_iff.mpr (by rw [norm_pow]; nlinarith [mem_ball_zero_iff.mp hz, norm_nonneg z])
+
 private lemma closedBall_abs_subset_ball {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     closedBall (0 : ℂ) |r| ⊆ ball (0 : ℂ) 1 := (abs_of_pos hr0).symm ▸ closedBall_subset_ball hr1
+
 private lemma jensen_sub_sum_le {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
     (hg0 : g 0 = 1) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (T : Finset ℂ)
     (hT : ∀ u ∈ T, u ∈ closedBall (0 : ℂ) ρ \ {0}) :
@@ -111,6 +116,7 @@ private lemma sum_biUnion_le_of_nonneg {α ι : Type*} [DecidableEq α] (s : Fin
       (Finset.mem_biUnion.mpr ⟨i, Finset.mem_insert_self i s, (Finset.mem_inter.mp ha).1⟩)
     linarith [Finset.sum_union_inter (s₁ := t i) (s₂ := s.biUnion t) (f := g), ih fun a ha ↦
       hg a (Finset.biUnion_subset_biUnion_of_subset_left t (Finset.subset_insert i s) ha)]
+
 private lemma sum_le_sum_dyadic (S : Finset ℂ) (w term : ℂ → ℝ)
     (hw : ∀ ζ ∈ S, 0 < w ζ ∧ w ζ ≤ 1 / 2) (hterm : ∀ ζ ∈ S, 0 ≤ term ζ) (F : ℕ → ℝ)
     (hF : ∀ k : ℕ, 1 ≤ k → ∑ ζ ∈ S.filter fun ζ ↦
@@ -142,6 +148,7 @@ private lemma sum_le_sum_dyadic (S : Finset ℂ) (w term : ℂ → ℝ)
   exact (Finset.sum_le_sum_of_subset_of_nonneg hcover fun ζ hζ _ ↦ hbi_nn ζ hζ).trans
     ((sum_biUnion_le_of_nonneg _ A term hbi_nn).trans
       ((Finset.sum_le_sum fun k hk ↦ hF k (Finset.mem_Icc.mp hk).1).trans (hsum N)))
+
 private lemma sum_blaschke_inner_le {ε K : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hK : 0 ≤ K)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (ball (0 : ℂ) 1)) (hf0 : f 0 = 1)
     (hbound : ∀ z ∈ ball (0 : ℂ) 1, Real.log ‖f z‖ ≤ K * ‖z‖ / ‖1 - z ^ 2‖)
@@ -222,12 +229,14 @@ private lemma cayley_props {z : ℂ} (hz : 0 < z.re) :
       ← normSq_eq_norm_sq, ← normSq_eq_norm_sq, normSq_apply, normSq_apply]; simp; nlinarith, by
     rw [norm_div, div_pow, ← normSq_eq_norm_sq (z - 1), ← normSq_eq_norm_sq (z + 1),
       one_sub_div (normSq_pos.mpr hz1).ne', normSq_apply, normSq_apply]; simp; ring⟩
+
 private lemma inv_cayley_re {w : ℂ} (hw : ‖w‖ < 1) :
     1 - w ≠ 0 ∧ ((1 + w) / (1 - w)).re = (1 - ‖w‖ ^ 2) / ‖1 - w‖ ^ 2 := by
   refine ⟨sub_ne_zero.mpr fun h ↦ by rw [← h] at hw; norm_num at hw, ?_⟩
   rw [Complex.div_re, normSq_eq_norm_sq (1 - w), ← add_div]
   simp only [add_re, one_re, sub_re, add_im, one_im, zero_add, sub_im, zero_sub]
   have := normSq_apply w; rw [normSq_eq_norm_sq] at this; congr 1; nlinarith
+
 private lemma eq_of_sq_eq_of_re_pos {a b : ℂ} (h : a ^ 2 = b ^ 2) (ha : 0 < a.re)
     (hb : 0 < b.re) : a = b :=
   sub_eq_zero.mp <| (mul_eq_zero.mp (by linear_combination h :
@@ -236,17 +245,23 @@ private lemma eq_of_sq_eq_of_re_pos {a b : ℂ} (h : a ^ 2 = b ^ 2) (ha : 0 < a.
 
 private def confV0 (R : ℝ) : ℂ :=
   (((R ^ 2 - 1 : ℝ) : ℂ) + (2 * R : ℝ) * I) / ((R ^ 2 + 1 : ℝ) : ℂ)
+
 private def confU0 (R : ℝ) : ℂ := confV0 R ^ 2
+
 private def confU (R : ℝ) (τ : ℂ) : ℂ :=
   ((confU0 R).re : ℂ) + I * ((confU0 R).im : ℂ) * ((1 + τ) / (1 - τ))
+
 private def confV (R : ℝ) (τ : ℂ) : ℂ := Complex.exp (Complex.log (confU R τ) / 2)
+
 private def confPhi (R : ℝ) (τ : ℂ) : ℂ := (R : ℂ) * I * ((1 - confV R τ) / (1 + confV R τ))
+
 private def confG (R : ℝ) (τ : ℂ) : ℂ := (confPhi R τ - 1) / (confPhi R τ + 1)
 
 private lemma confV0_re_im (R : ℝ) :
     (confV0 R).re = (R ^ 2 - 1) / (R ^ 2 + 1) ∧ (confV0 R).im = 2 * R / (R ^ 2 + 1) := by
   rw [confV0, div_ofReal_re, div_ofReal_im, add_re, add_im, ofReal_re, ofReal_im, mul_re,
     mul_im, ofReal_re, ofReal_im, I_re, I_im]; exact ⟨by ring, by ring⟩
+
 private lemma confU0_props {R : ℝ} (hR : 4 ≤ R) :
     (confU0 R).re = ((R ^ 2 - 1) ^ 2 - 4 * R ^ 2) / (R ^ 2 + 1) ^ 2 ∧
     (confU0 R).im = 4 * R * (R ^ 2 - 1) / (R ^ 2 + 1) ^ 2 ∧ ‖confU0 R‖ = 1 ∧
@@ -261,6 +276,7 @@ private lemma confU0_props {R : ℝ} (hR : 4 ≤ R) :
     by rw [him, div_le_div_iff₀ (by positivity) (by positivity)]
        have : 11 ≤ R ^ 2 - 5 := (by nlinarith); nlinarith [sq_nonneg (R ^ 2 - 5)],
     by rw [him, div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith⟩
+
 private lemma confPhi_mul_eq_one_add {R : ℝ} (hR : 4 ≤ R) :
     1 + confV0 R ≠ 0 ∧ (R : ℂ) * I * (1 - confV0 R) = 1 + confV0 R := by
   have hre : 0 < (1 + confV0 R).re := by
@@ -268,16 +284,19 @@ private lemma confPhi_mul_eq_one_add {R : ℝ} (hR : 4 ≤ R) :
   refine ⟨fun h ↦ by rw [h, zero_re] at hre; linarith, ?_⟩
   have hden : (R : ℂ) ^ 2 + 1 ≠ 0 := by exact_mod_cast (by positivity : R ^ 2 + 1 ≠ 0)
   dsimp [confV0]; push_cast; field_simp; ring_nf; simp [I_sq]
+
 private lemma confU_im_pos {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     0 < (confU R τ).im := by
   obtain ⟨h1m, hre⟩ := inv_cayley_re (mem_ball_zero_iff.mp hτ)
   rw [confU, add_im, ofReal_im, zero_add, mul_assoc, I_mul_im, re_ofReal_mul, hre]
   have : 0 < 1 - ‖τ‖ ^ 2 := by nlinarith [norm_nonneg τ, mem_ball_zero_iff.mp hτ]
   have := (confU0_props hR).2.2.2.1; have := sq_pos_of_pos (norm_pos_iff.mpr h1m); positivity
+
 private lemma confV_sq {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     confV R τ ^ 2 = confU R τ := by
   have hu0 : confU R τ ≠ 0 := fun h ↦ by have := confU_im_pos hR hτ; simp [h] at this
   dsimp [confV]; rw [sq, ← Complex.exp_add, add_halves, Complex.exp_log hu0]
+
 private lemma confV_re_im_pos {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     0 < (confV R τ).re ∧ 0 < (confV R τ).im := by
   have him := confU_im_pos hR hτ; have harg_pi := Complex.arg_lt_pi_iff.mpr (Or.inr him.ne')
@@ -288,9 +307,11 @@ private lemma confV_re_im_pos {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ 
   exact ⟨mul_pos (Real.exp_pos _) (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos],
     by linarith⟩), mul_pos (Real.exp_pos _) (Real.sin_pos_of_pos_of_lt_pi (by linarith)
     (by linarith))⟩
+
 private lemma one_add_confV_ne {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     1 + confV R τ ≠ 0 := fun h ↦ by
   have := congrArg Complex.re h; simp at this; linarith [(confV_re_im_pos hR hτ).1]
+
 private lemma confPhi_re_pos {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     0 < (confPhi R τ).re := by
   obtain ⟨_, him⟩ := confV_re_im_pos hR hτ
@@ -298,12 +319,14 @@ private lemma confPhi_re_pos {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ b
   rw [show (confPhi R τ).re = 2 * R * (confV R τ).im / ‖1 + confV R τ‖ ^ 2 by
     dsimp [confPhi]; rw [mul_assoc, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero,
       I_mul_re, Complex.div_im, ← normSq_eq_norm_sq]; simp; ring_nf]; positivity
+
 private lemma confPhi_norm_lt {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     ‖confPhi R τ‖ < R := by
   have hR0 : 0 < R := (by linarith); dsimp [confPhi]
   rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hR0.le, norm_I, mul_one]
   exact (mul_lt_mul_of_pos_left (by simpa [add_comm (confV R τ) 1, norm_sub_rev] using
     (cayley_props (confV_re_im_pos hR hτ).1).2.1) hR0).trans_eq (mul_one R)
+
 private lemma confPhi_norm_le_bound {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     ‖confPhi R τ‖ ≤ 8 / R + 8 / ‖1 - τ‖ := by
   have hR0 : 0 < R := (by linarith); have hnorm_phi : ‖confPhi R τ‖ ≤ R * ‖1 - confU R τ‖ := by
@@ -328,6 +351,7 @@ private lemma confPhi_norm_le_bound {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : �
   exact hnorm_phi.trans ((mul_le_mul_of_nonneg_left (le_of_eq_of_le (by
     congr 1; dsimp [confU]; push_cast; ring) ((norm_sub_le ((1 - (confU0 R).re : ℝ) : ℂ)
       _).trans (add_le_add hre_sub him_le))) hR0.le).trans_eq (by field_simp; ring))
+
 private lemma confG_zero {R : ℝ} (hR : 4 ≤ R) : confG R 0 = 0 := by
   have hv0 : confV R 0 = confV0 R := eq_of_sq_eq_of_re_pos (by
     rw [confV_sq hR (mem_ball_self zero_lt_one), show confU R 0 = confU0 R by
@@ -336,6 +360,7 @@ private lemma confG_zero {R : ℝ} (hR : 4 ≤ R) : confG R 0 = 0 := by
   dsimp [confG]; rw [show confPhi R 0 = 1 by dsimp [confPhi]; rw [hv0, mul_div_assoc',
     div_eq_iff (confPhi_mul_eq_one_add hR).1, one_mul]; exact (confPhi_mul_eq_one_add hR).2,
     sub_self, zero_div]
+
 private lemma confG_eq_zero_iff {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     confG R τ = 0 ↔ τ = 0 := by
   refine ⟨fun hG ↦ ?_, by rintro rfl; exact confG_zero hR⟩
@@ -352,6 +377,7 @@ private lemma confG_eq_zero_iff {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ �
       dsimp [confU] at hUeq; linear_combination hUeq
   linear_combination (((div_eq_iff (inv_cayley_re (mem_ball_zero_iff.mp hτ)).1).mp hmob1).trans
     (one_mul _)) / 2
+
 private lemma confPhi_hasDerivAt {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     ∃ φ' : ℂ, HasDerivAt (confPhi R) φ' τ ∧ φ' ≠ 0 := by
   have h1m := (inv_cayley_re (mem_ball_zero_iff.mp hτ)).1
@@ -367,9 +393,11 @@ private lemma confPhi_hasDerivAt {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ �
     (((hv.const_sub 1).fun_div (hv.const_add 1) h1pv).congr_deriv (by ring)).const_mul _, by
       simp [v', hv_ne, mul_eq_zero, div_eq_zero_iff, hu_ne, h1m, h1pv,
         (confU0_props hR).2.2.2.1.ne', show R ≠ 0 by linarith]⟩
+
 private lemma confPhi_continuousOn {R : ℝ} (hR : 4 ≤ R) :
     ContinuousOn (confPhi R) (ball (0 : ℂ) 1) := fun _ hτ ↦
   (confPhi_hasDerivAt hR hτ).choose_spec.1.continuousAt.continuousWithinAt
+
 private lemma confG_hasDerivAt {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈ ball (0 : ℂ) 1) :
     ∃ g' : ℂ, HasDerivAt (confG R) g' τ ∧ g' ≠ 0 := by
   obtain ⟨φ', hφ, hφ'_ne⟩ := confPhi_hasDerivAt hR hτ
@@ -377,6 +405,7 @@ private lemma confG_hasDerivAt {R : ℝ} (hR : 4 ≤ R) {τ : ℂ} (hτ : τ ∈
   exact ⟨(2 * φ') / (confPhi R τ + 1) ^ 2, ((hφ.sub_const 1).fun_div (hφ.add_const 1)
     h1pp).congr_deriv (by ring),
     div_ne_zero (mul_ne_zero two_ne_zero hφ'_ne) (pow_ne_zero 2 h1pp)⟩
+
 private lemma exists_conformal_psi {R : ℝ} (hR : 4 ≤ R) :
     ∃ ψ : ℂ → ℂ, AnalyticOnNhd ℂ ψ (ball (0 : ℂ) 1) ∧ MapsTo ψ (ball (0 : ℂ) 1) (ball (0 : ℂ) 1) ∧
       ψ 0 = 0 ∧ (∀ s ∈ ball (0 : ℂ) 1, ψ s ^ 2 = confG R (s ^ 2)) ∧
@@ -414,6 +443,7 @@ private lemma exists_conformal_psi {R : ℝ} (hR : 4 ≤ R) :
       simpa using this
     intro h0; rw [h0, mul_zero] at heq_deriv
     exact (mul_ne_zero hg'_ne (mul_ne_zero two_ne_zero hs.2)) heq_deriv.symm
+
 private lemma exists_preimage_confU {R : ℝ} (hR : 4 ≤ R) {u : ℂ} (hu_im : 0 < u.im) :
     ∃ τ ∈ ball (0 : ℂ) 1, confU R τ = u ∧
       1 - ‖τ‖ ^ 2 = 4 * (confU0 R).im * u.im / ‖u - conj (confU0 R)‖ ^ 2 := by
@@ -434,6 +464,7 @@ private lemma exists_preimage_confU {R : ℝ} (hR : 4 ≤ R) {u : ℂ} (hu_im : 
     rw [h1m_z, hz_re, hnorm_z1]; field_simp [himU0.ne']⟩
   dsimp [confU]; rw [show (1 + τ) / (1 - τ) = z by dsimp [τ]; field_simp [hz1_ne]; ring]
   dsimp [z]; rw [mul_div_cancel₀ _ him_ne]; ring
+
 private lemma exists_preimage_confPhi {R : ℝ} (hR : 4 ≤ R) {φ : ℂ}
     (hφ_re : 0 < φ.re) (hφ_norm : ‖φ‖ ≤ R / 2) :
     ∃ τ ∈ ball (0 : ℂ) 1, ∃ u : ℂ, confPhi R τ = φ ∧ ‖u‖ ≤ 9 ∧
@@ -476,6 +507,7 @@ private lemma exists_preimage_confPhi {R : ℝ} (hR : 4 ≤ R) {φ : ℂ}
       mul_div_mul_left _ _ two_ne_zero, mul_div_cancel₀ _ hRI']
   exact ⟨τ, hτ_ball, u, hPhiτ, by dsimp [u]; rw [norm_pow]; nlinarith [norm_nonneg v],
     hu_im_ge, hu_im_pos, h1mτ⟩
+
 private lemma exists_preimage_confG {R : ℝ} (hR : 4 ≤ R) {w : ℂ}
     (hw : w ∈ ball (0 : ℂ) 1) (hw0 : w ≠ 0)
     (hphi : ‖(1 + w) / (1 - w)‖ ≤ R / 2) (h1mw : ‖1 - w‖ ≤ 8 / R) : ∃ τ ∈ ball (0 : ℂ) 1 \ {0},
@@ -509,12 +541,14 @@ private lemma exists_preimage_confG {R : ℝ} (hR : 4 ≤ R) {w : ℂ}
 private lemma log_gt_one_of_four_le {R : ℝ} (hR : 4 ≤ R) : 1 < Real.log R :=
   ((Real.lt_log_iff_exp_lt (by norm_num)).mpr (by linarith [Real.exp_one_lt_d9])).trans_le
     (Real.log_le_log (by norm_num) hR)
+
 private lemma continuous_norm_confPhi_circle {R r : ℝ} (hR : 4 ≤ R) (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Continuous (fun θ : ℝ ↦ ‖confPhi R (circleMap 0 r θ)‖) := by
   have hb (θ : ℝ) : circleMap 0 r θ ∈ ball (0 : ℂ) 1 := by
     rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_nonneg hr0]; exact hr1
   exact continuous_iff_continuousAt.mpr fun θ ↦ ((confPhi_continuousOn hR _ (hb θ)).continuousAt
     (isOpen_ball.mem_nhds (hb θ)) |>.comp (continuous_circleMap 0 r).continuousAt).norm
+
 private lemma circleAverage_comp_sq (g : ℂ → ℝ)
     (hg : ∀ r, 0 ≤ r → r < 1 → Continuous (fun θ : ℝ ↦ g (circleMap 0 r θ)))
     {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
@@ -533,6 +567,7 @@ private lemma circleAverage_comp_sq (g : ℂ → ℝ)
     two_ne_zero, mul_zero, show (2 : ℝ) * (2 * π) = 4 * π by ring,
     ← intervalIntegral.integral_add_adjacent_intervals (hint 0 (2 * π)) (hint (2 * π) (4 * π)),
     hper]; simp only [smul_eq_mul]; ring
+
 private lemma norm_one_sub_circleMap_ge {r θ : ℝ} (hr : 1 / 4 ≤ r) (hθ : θ ∈ Icc (-π) π) :
     |θ| / π ≤ ‖1 - circleMap 0 r θ‖ := by
   have hcos : Real.cos θ = 1 - 2 * Real.sin (θ / 2) ^ 2 := by
@@ -548,6 +583,7 @@ private lemma norm_one_sub_circleMap_ge {r θ : ℝ} (hr : 1 / 4 ≤ r) (hθ : �
   refine (Real.mul_le_sin (by positivity) (by linarith [abs_le.mpr hθ])).trans ?_
   rcases le_total 0 θ with h | h <;> [simpa [abs_of_nonneg h] using le_abs_self _;
     simpa [abs_of_nonpos h, neg_div] using neg_le_abs _]
+
 private lemma circleAverage_norm_confPhi_le {R r : ℝ} (hR : 4 ≤ R) (hr0 : 1 / 4 ≤ r)
     (hr1 : r < 1) : Real.circleAverage (fun τ ↦ ‖confPhi R τ‖) 0 r ≤ 16 * Real.log R := by
   have hr_pos : 0 < r := by linarith
@@ -619,6 +655,7 @@ private lemma log_ratio_ge_half_one_sub {x ρ : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
   exact (div_le_div_of_nonneg_left (by linarith) (by positivity) (by linarith : 1 + x ≤ 2)).trans
     (h5.trans <| by rw [← div_eq_mul_inv]; exact Real.log_le_log (by positivity) <|
       (div_div (1 + x) 2 x).symm ▸ div_le_div_of_nonneg_right hρ (by positivity))
+
 private lemma outer_preimage {k : ℕ} {ψ : ℂ → ℂ} {ζ : ℂ} (hk1 : 1 ≤ k)
     (hζ_ball : ζ ∈ ball (0 : ℂ) 1) (hζ0 : ζ ≠ 0)
     (hlo : (2 : ℝ) ^ (-(k + 1 : ℤ)) < ‖1 - ζ ^ 2‖ / 4)
@@ -662,6 +699,7 @@ private lemma outer_preimage {k : ℕ} {ψ : ℂ → ℂ} {ζ : ℂ} (hk1 : 1 �
       show ‖s‖ ^ 2 = ‖τ‖ by rw [← norm_pow, hs_sq]]
   exact ⟨s, ⟨hs_ball, fun h0 ↦ hτ_mem.2 (by rw [← hs_sq, Set.mem_singleton_iff.mp h0]; norm_num)⟩,
     hψs, by linarith⟩
+
 private lemma outer_circleAverage_le {R K ρ : ℝ} (hR4 : 4 ≤ R) (hK : 0 ≤ K) (hρ34 : 3 / 4 ≤ ρ)
     (hρ_lt1 : ρ < 1) {f ψ : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (ball (0 : ℂ) 1))
     (hψ_an : AnalyticOnNhd ℂ ψ (ball (0 : ℂ) 1))
@@ -702,6 +740,7 @@ private lemma outer_circleAverage_le {R K ρ : ℝ} (hR4 : 4 ≤ R) (hK : 0 ≤ 
   nlinarith [log_gt_one_of_four_le hR4, hmono.trans (by gcongr :
     (K / 2) * (1 + Real.circleAverage (fun τ ↦ ‖confPhi R τ‖) 0 (ρ ^ 2)) ≤
       (K / 2) * (1 + 16 * Real.log R))]
+
 private lemma sum_blaschke_outer_le {ε K : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hK : 0 ≤ K)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (ball (0 : ℂ) 1)) (hf0 : f 0 = 1)
     (hbound : ∀ z ∈ ball (0 : ℂ) 1, Real.log ‖f z‖ ≤ K * ‖z‖ / ‖1 - z ^ 2‖)

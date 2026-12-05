@@ -312,6 +312,7 @@ section LevelsAndStrands
 
 /-- The finite set of generator levels `i : Fin (n - 1)` occurring in a braid word `w`. -/
 def usedLevels {n : ℕ} (w : BraidWord n) : Finset (Fin (n - 1)) := (w.map Prod.fst).toFinset
+
 /-- Defining equation for `TauCeti.BraidWord.usedLevels`. -/
 theorem usedLevels_def {n : ℕ} (w : BraidWord n) :
     w.usedLevels = (w.map Prod.fst).toFinset := (rfl)
@@ -370,6 +371,7 @@ theorem mem_usedLevels_iff_exists_sign {n : ℕ} {w : BraidWord n} {i : Fin (n -
 /-- The finite set of active strand positions `p : Fin n` meeting at least one crossing of `w`. -/
 def activeStrands {n : ℕ} (w : BraidWord n) : Finset (Fin n) :=
   Finset.univ.filter fun p ↦ w.crossingsAt p ≠ []
+
 /-- Defining equation for `TauCeti.BraidWord.activeStrands`. -/
 theorem activeStrands_def {n : ℕ} (w : BraidWord n) :
     w.activeStrands = Finset.univ.filter fun p ↦ w.crossingsAt p ≠ [] := (rfl)
@@ -428,6 +430,7 @@ theorem mem_activeStrands_iff_exists {n : ℕ} {w : BraidWord n} {p : Fin n} :
 
 /-- A braid word uses all levels when every generator index in `Fin (n - 1)` occurs in `w`. -/
 def UsesAllLevels {n : ℕ} (w : BraidWord n) : Prop := w.usedLevels = Finset.univ
+
 /-- Defining equation for `TauCeti.BraidWord.UsesAllLevels`. -/
 theorem usesAllLevels_def {n : ℕ} (w : BraidWord n) :
     w.UsesAllLevels = (w.usedLevels = Finset.univ) := (rfl)
@@ -477,6 +480,7 @@ theorem usesAllLevels_iff_forall_mem_usedLevels {n : ℕ} {w : BraidWord n} :
 /-- Positive witness: `[(0, 1), (1, 1)]` on `3` strands uses both generator levels `0` and `1`. -/
 theorem usesAllLevels_pair_three : UsesAllLevels ([(0, 1), (1, 1)] : BraidWord 3) := by
   rw [usesAllLevels_iff]; intro i; fin_cases i <;> simp
+
 /-- Negative witness: `[(0, 1)]` on `3` strands omits generator level `1`. -/
 theorem not_usesAllLevels_single_three : ¬ UsesAllLevels ([(0, 1)] : BraidWord 3) := by
   rw [usesAllLevels_iff]; push Not; exact ⟨1, by simp⟩
@@ -484,10 +488,12 @@ theorem not_usesAllLevels_single_three : ¬ UsesAllLevels ([(0, 1)] : BraidWord 
 /-- A braid word is level-contiguous when `w.usedLevels` is order-convex in `Fin (n - 1)`. -/
 def IsLevelContiguous {n : ℕ} (w : BraidWord n) : Prop :=
   ∀ ⦃i j k : Fin (n - 1)⦄, i ≤ j → j ≤ k → i ∈ w.usedLevels → k ∈ w.usedLevels → j ∈ w.usedLevels
+
 /-- Defining equation for `TauCeti.BraidWord.IsLevelContiguous`. -/
 theorem isLevelContiguous_def {n : ℕ} (w : BraidWord n) :
     w.IsLevelContiguous = ∀ ⦃i j k : Fin (n - 1)⦄,
       i ≤ j → j ≤ k → i ∈ w.usedLevels → k ∈ w.usedLevels → j ∈ w.usedLevels := (rfl)
+
 /-- Order-convexity characterization of `TauCeti.BraidWord.IsLevelContiguous`. -/
 @[grind =] theorem isLevelContiguous_iff {n : ℕ} {w : BraidWord n} :
     w.IsLevelContiguous ↔ ∀ ⦃i j k : Fin (n - 1)⦄,
@@ -921,6 +927,7 @@ a commutative ring `R`, defined on `w.closure` via universal planarity `w.isPlan
 noncomputable def khovanovComplex {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R] (j : ℤ) :
     CochainComplex (ModuleCat.{u} R) ℤ :=
   w.closure.khovanovComplex w.isPlanar_closure R j
+
 /-- Defining equation for `TauCeti.BraidWord.khovanovComplex`. -/
 theorem khovanovComplex_def {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R] (j : ℤ) :
     w.khovanovComplex R j = w.closure.khovanovComplex w.isPlanar_closure R j := (rfl)
@@ -929,6 +936,7 @@ theorem khovanovComplex_def {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R
 instance instFreeKhovanovComplexX {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R] (j i : ℤ) :
     Module.Free R ((w.khovanovComplex R j).X i) :=
   w.khovanovComplex_def R j ▸ inferInstance
+
 /-- Every cochain group of `w.khovanovComplex R j` is a finitely generated `R`-module. -/
 instance instFiniteKhovanovComplexX {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R]
     (j i : ℤ) : Module.Finite R ((w.khovanovComplex R j).X i) :=
@@ -939,6 +947,7 @@ commutative ring `R`, defined via universal planarity `w.isPlanar_closure`. -/
 noncomputable def khovanovHomology {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R]
     (i j : ℤ) : ModuleCat.{u} R :=
   w.closure.khovanovHomology w.isPlanar_closure R i j
+
 /-- Defining equation for `TauCeti.BraidWord.khovanovHomology`. -/
 theorem khovanovHomology_def {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R] (i j : ℤ) :
     w.khovanovHomology R i j = w.closure.khovanovHomology w.isPlanar_closure R i j := (rfl)
@@ -989,6 +998,7 @@ of a braid word `w` over a nontrivial commutative ring `R`. -/
 noncomputable def khovanovEulerChar {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R]
     [Nontrivial R] : ℤ[T;T⁻¹] :=
   w.closure.khovanovEulerChar w.isPlanar_closure R
+
 /-- Defining equation for `TauCeti.BraidWord.khovanovEulerChar`. -/
 theorem khovanovEulerChar_def {n : ℕ} (w : BraidWord n) (R : Type u) [CommRing R] [Nontrivial R] :
     w.khovanovEulerChar R = w.closure.khovanovEulerChar w.isPlanar_closure R := (rfl)

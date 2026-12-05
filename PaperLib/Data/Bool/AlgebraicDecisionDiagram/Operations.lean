@@ -104,18 +104,25 @@ private lemma restrict_branch_eq [DecidableEq V] [DecidableEq α]
 
 private lemma rootVar?_leaf (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).rootVar? = none := rfl
+
 private lemma rootVar?_branch (v : V) (lo hi : AlgebraicDecisionDiagram V α) :
     (branch v lo hi : AlgebraicDecisionDiagram V α).rootVar? = some v := rfl
+
 private lemma minOpt_none_none [LinearOrder V] :
     minOpt (none : Option V) none = none := rfl
+
 private lemma minOpt_none_some [LinearOrder V] (y : V) :
     minOpt none (some y) = some y := rfl
+
 private lemma minOpt_some_none [LinearOrder V] (x : V) :
     minOpt (some x) none = some x := rfl
+
 private lemma minOpt_some_some [LinearOrder V] (x y : V) :
     minOpt (some x) (some y) = some (min x y) := rfl
+
 private lemma step_leaf [DecidableEq V] (bit : Bool) (v : V) (c : α) :
     (leaf c : AlgebraicDecisionDiagram V α).step bit v = leaf c := rfl
+
 private lemma step_branch [DecidableEq V] (bit : Bool) (v w : V)
     (lo hi : AlgebraicDecisionDiagram V α) :
     (branch w lo hi).step bit v =

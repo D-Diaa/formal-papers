@@ -43,64 +43,90 @@ section Zero
 variable {H : Type*} [Zero H]
 /-- The zero univariate polynomial over `H`. -/
 instance instZero : Zero (HyperPoly H) := ⟨⟨0⟩⟩
+
 /-- The `n`-th coefficient of `p : HyperPoly H`. -/
 def coeff (p : HyperPoly H) (n : ℕ) : H := p.toFinsupp n
+
 @[simp, grind =] theorem coeff_zero (n : ℕ) : (0 : HyperPoly H).coeff n = 0 := by rfl
+
 /-- Extensionality of univariate polynomials by coefficients. -/
 @[ext] theorem ext {p q : HyperPoly H} (h : ∀ n, p.coeff n = q.coeff n) : p = q := by
   cases p; cases q; congr 1; exact Finsupp.ext h
+
 /-- Finite support `{n : ℕ | p.coeff n ≠ 0}` of `p`. -/
 def support (p : HyperPoly H) : Finset ℕ := p.toFinsupp.support
+
 @[simp, grind =] theorem mem_support_iff {p : HyperPoly H} {n : ℕ} :
     n ∈ p.support ↔ p.coeff n ≠ 0 := Finsupp.mem_support_iff
+
 @[simp, grind =] theorem support_zero : (0 : HyperPoly H).support = ∅ := by rfl
+
 @[simp] theorem support_eq_empty {p : HyperPoly H} : p.support = ∅ ↔ p = 0 :=
   Finsupp.support_eq_empty.trans ⟨fun h ↦ by cases p; subst h; rfl, fun h ↦ h ▸ rfl⟩
+
 /-- Monomial `c · Xⁿ` concentrated in degree `n`. -/
 noncomputable def monomial (n : ℕ) (c : H) : HyperPoly H := ⟨Finsupp.single n c⟩
+
 @[simp, grind =] theorem coeff_monomial (n m : ℕ) (c : H) :
     (monomial n c).coeff m = if n = m then c else 0 := Finsupp.single_apply
+
 @[simp] theorem monomial_zero_right (n : ℕ) : monomial n (0 : H) = 0 := by ext m; simp
+
 /-- Constant polynomial `c` in degree `0`. -/
 noncomputable def C (c : H) : HyperPoly H := monomial 0 c
+
 @[simp, grind =] theorem coeff_C (c : H) (n : ℕ) :
     (C c).coeff n = if n = 0 then c else 0 := by simp [C, eq_comm]
+
 /-- Indeterminate `X` as the monic degree-`1` monomial. -/
 noncomputable def X [One H] : HyperPoly H := monomial 1 (1 : H)
+
 @[simp, grind =] theorem coeff_X [One H] (n : ℕ) :
     (X : HyperPoly H).coeff n = if n = 1 then 1 else 0 := by simp [X, eq_comm]
+
 /-- Polynomial with prescribed coefficients `c 0, …, c n` in degrees `0, …, n` and `0` above `n`. -/
 noncomputable def ofFin {n : ℕ} (c : Fin (n + 1) → H) : HyperPoly H :=
   ⟨Finsupp.onFinset (Finset.range (n + 1)) (fun k ↦ if h : k < n + 1 then c ⟨k, h⟩ else 0)
     fun k hk ↦ Finset.mem_range.mpr (by by_contra hle; simp [hle] at hk)⟩
+
 @[simp, grind =] theorem coeff_ofFin {n : ℕ} (c : Fin (n + 1) → H) (k : ℕ) :
     (ofFin c).coeff k = if h : k < n + 1 then c ⟨k, h⟩ else 0 := by rfl
+
 /-- Degree of `p` in `WithBot ℕ`, equal to `⊥` when `p = 0`. -/
 def degree (p : HyperPoly H) : WithBot ℕ := p.support.max
+
 /-- Natural degree of `p`, defaulting to `0` on `0`. -/
 def natDegree (p : HyperPoly H) : ℕ := p.degree.unbotD 0
+
 /-- Leading coefficient `p.coeff p.natDegree`. -/
 def leadingCoeff (p : HyperPoly H) : H := p.coeff p.natDegree
+
 @[simp, grind =] theorem degree_zero : (0 : HyperPoly H).degree = ⊥ := by rfl
+
 @[simp, grind =] theorem natDegree_zero : (0 : HyperPoly H).natDegree = 0 := by rfl
+
 private lemma exists_max_natDegree {p : HyperPoly H} (hp : p ≠ 0) :
     ∃ m : ℕ, p.support.max = m ∧ p.natDegree = m := by
   obtain ⟨m, hm⟩ := Finset.max_of_nonempty (Finset.nonempty_iff_ne_empty.mpr
     (mt support_eq_empty.mp hp))
   exact ⟨m, hm, by rw [natDegree, degree, hm]; rfl⟩
+
 @[simp] theorem coeff_natDegree_ne_zero {p : HyperPoly H} (hp : p ≠ 0) :
     p.coeff p.natDegree ≠ 0 := by
   obtain ⟨m, hm, hnd⟩ := exists_max_natDegree hp
   exact hnd ▸ mem_support_iff.mp (Finset.mem_of_max hm)
+
 @[simp] theorem coeff_eq_zero_of_natDegree_lt {p : HyperPoly H} {n : ℕ} (h : p.natDegree < n) :
     p.coeff n = 0 := by
   by_cases hp : p = 0; · simp [hp]
   · obtain ⟨m, hm, hnd⟩ := exists_max_natDegree hp
     by_contra hne; have hmax := hm ▸ Finset.le_max (mem_support_iff.mpr hne)
     exact absurd (WithBot.coe_le_coe.mp hmax) (hnd ▸ h).not_ge
+
 @[simp] theorem le_natDegree_of_ne_zero {p : HyperPoly H} {n : ℕ} (h : p.coeff n ≠ 0) :
     n ≤ p.natDegree :=
   Nat.le_of_not_lt fun hlt ↦ h (coeff_eq_zero_of_natDegree_lt hlt)
+
 /-- Upper bound characterization `p.natDegree ≤ N` via vanishing of coefficients above `N`. -/
 theorem natDegree_le_iff_coeff_eq_zero {p : HyperPoly H} {N : ℕ} :
     p.natDegree ≤ N ↔ ∀ n : ℕ, N < n → p.coeff n = 0 :=
@@ -113,10 +139,14 @@ section LinearFactorDef
 variable {H : Type*} [Polygroup H] [One H]
 /-- Monic linear factor `X + (-a)` with constant term `-a` and degree-`1` coefficient `1`. -/
 noncomputable def linearFactor (a : H) : HyperPoly H := ofFin ![-a, (1 : H)]
+
 @[simp, grind =] theorem coeff_linearFactor_zero (a : H) : (linearFactor a).coeff 0 = -a := by rfl
+
 @[simp, grind =] theorem coeff_linearFactor_one (a : H) : (linearFactor a).coeff 1 = 1 := by rfl
+
 @[simp, grind =] theorem coeff_linearFactor_add_two (a : H) (k : ℕ) :
     (linearFactor a).coeff (k + 2) = 0 := by simp [linearFactor]
+
 @[simp] theorem linearFactor_zero : linearFactor (0 : H) = X := by ext (_ | _ | k) <;> simp
 end LinearFactorDef
 
@@ -125,10 +155,13 @@ variable {H : Type*} [KrasnerHyperring H]
 /-- Set-valued evaluation `p(a) = ⊞_{i ∈ p.support} p.coeff i * a ^ i`. -/
 def eval (p : HyperPoly H) (a : H) : Set H :=
   AddCanonicalHypergroup.haddFinset p.support (fun i ↦ p.coeff i * a ^ i)
+
 /-- Unfolding identity for `HyperPoly.eval`. -/
 lemma eval_def (p : HyperPoly H) (a : H) :
     p.eval a = AddCanonicalHypergroup.haddFinset p.support (fun i ↦ p.coeff i * a ^ i) := by rfl
+
 @[simp, grind =] theorem eval_zero (a : H) : (0 : HyperPoly H).eval a = {0} := by simp [eval]
+
 /-- Whenever `p.natDegree ≤ N`, `p.eval a` agrees with the hypersum over `Finset.range (N + 1)`. -/
 theorem eval_eq_haddFinset_range {p : HyperPoly H} (a : H) {N : ℕ} (hN : p.natDegree ≤ N) :
     p.eval a = AddCanonicalHypergroup.haddFinset (Finset.range (N + 1))
@@ -136,40 +169,54 @@ theorem eval_eq_haddFinset_range {p : HyperPoly H} (a : H) {N : ℕ} (hN : p.nat
   AddCanonicalHypergroup.haddFinset_subset_of_eq_zero (fun i hi ↦ Finset.mem_range.mpr
     (Nat.lt_succ_of_le ((le_natDegree_of_ne_zero (mem_support_iff.mp hi)).trans hN))) fun i _ hni ↦
     by simp [show p.coeff i = 0 by by_contra hne; exact hni (mem_support_iff.mpr hne)]
+
 @[simp, grind =] theorem eval_monomial (n : ℕ) (c a : H) : (monomial n c).eval a = {c * a ^ n} := by
   classical
   by_cases hc : c = 0; · simp [hc]
   · simp [eval, show (monomial n c).support = {n} by ext m; simp [mem_support_iff, eq_comm, hc]]
+
 @[simp, grind =] theorem eval_C (c a : H) : (C c).eval a = {c} := by simp [C]
+
 @[simp, grind =] theorem eval_X (a : H) : (X : HyperPoly H).eval a = {a} := by simp [X]
+
 @[simp, grind =] theorem eval_zero_arg (p : HyperPoly H) : p.eval 0 = {p.coeff 0} := by
   rw [eval_eq_haddFinset_range 0 le_rfl, ← AddCanonicalHypergroup.haddFinset_subset_of_eq_zero
     (s := {0}) (by simp) fun i _ hi0 ↦ by simp [zero_pow (Finset.notMem_singleton.mp hi0)]]; simp
+
 /-- Zero locus (variety) `{a : H | 0 ∈ p.eval a}` of `p`. -/
 def variety (p : HyperPoly H) : Set H := {a : H | (0 : H) ∈ p.eval a}
+
 @[simp, grind =] theorem mem_variety_iff {p : HyperPoly H} {a : H} :
     a ∈ p.variety ↔ (0 : H) ∈ p.eval a := by rfl
+
 /-- Scalar zero lies in `p.variety` if and only if `p.coeff 0 = 0`. -/
 @[grind =] theorem zero_mem_variety_iff {p : HyperPoly H} :
     (0 : H) ∈ p.variety ↔ p.coeff 0 = 0 := by
   rw [mem_variety_iff, eval_zero_arg, Set.mem_singleton_iff, eq_comm]
+
 /-- A nonzero constant polynomial has empty variety. -/
 theorem variety_C_of_ne_zero {c : H} (hc : c ≠ 0) : (C c).variety = ∅ := by ext; simp [hc.symm]
+
 /-- Multivalued convolution product `p ⊙ q` of two univariate polynomials over `H`. -/
 def hmul (p q : HyperPoly H) : Set (HyperPoly H) :=
   {r | ∀ k : ℕ, r.coeff k ∈ AddCanonicalHypergroup.haddFinset (Finset.antidiagonal k)
     (fun ij ↦ p.coeff ij.1 * q.coeff ij.2)}
+
 theorem mem_hmul_iff {p q r : HyperPoly H} :
     r ∈ hmul p q ↔ ∀ k : ℕ, r.coeff k ∈ AddCanonicalHypergroup.haddFinset (Finset.antidiagonal k)
       (fun ij ↦ p.coeff ij.1 * q.coeff ij.2) := by rfl
+
 /-- Iterated multivalued product `(X - a₁) ⊙ ⋯ ⊙ (X - aₘ) ⊙ q` along a list of roots. -/
 noncomputable def hmulLinearFactors : List H → HyperPoly H → Set (HyperPoly H)
   | [], q => {q}
   | a :: as, q => ⋃ r ∈ hmulLinearFactors as q, hmul (linearFactor a) r
+
 @[simp, grind =] theorem hmulLinearFactors_nil (q : HyperPoly H) :
     hmulLinearFactors [] q = {q} := by rfl
+
 @[simp, grind =] theorem hmulLinearFactors_cons (a : H) (as : List H) (q : HyperPoly H) :
     hmulLinearFactors (a :: as) q = ⋃ r ∈ hmulLinearFactors as q, hmul (linearFactor a) r := by rfl
+
 /-- Coefficientwise characterization of `r ∈ hmul (linearFactor a) q`. -/
 theorem mem_hmul_linearFactor_iff {a : H} {r q : HyperPoly H} :
     r ∈ hmul (linearFactor a) q ↔ r.coeff 0 = (-a) * q.coeff 0 ∧
@@ -193,6 +240,7 @@ theorem mem_hmul_linearFactor_iff {a : H} {r q : HyperPoly H} :
   refine ⟨fun h ↦ ⟨by simpa using h 0, fun k ↦ hsucc k ▸ h (k + 1)⟩, fun ⟨hz, hs⟩ n ↦ ?_⟩
   rcases n with _ | k; · simpa using hz
   · exact (hsucc k).symm ▸ hs k
+
 /-- Nonzero `r ∈ hmul (linearFactor a) q` satisfies `q ≠ 0` and `r.natDegree = q.natDegree + 1`. -/
 theorem ne_zero_and_natDegree_eq_of_mem_hmul_linearFactor {a : H} {r q : HyperPoly H} (hr0 : r ≠ 0)
     (hr : r ∈ hmul (linearFactor a) q) : q ≠ 0 ∧ r.natDegree = q.natDegree + 1 := by
@@ -219,15 +267,21 @@ variable [HyperAdd H₁] [Zero H₁] [One H₁] [Mul H₁]
   [HyperAdd H₂] [Zero H₂] [One H₂] [Mul H₂] [HyperAdd H₃] [Zero H₃] [One H₃] [Mul H₃]
 @[simp, grind =] theorem coeff_map (f : HyperringHom H₁ H₂) (p : HyperPoly H₁) (n : ℕ) :
     (p.map f).coeff n = f (p.coeff n) := by rfl
+
 @[simp] theorem map_id (p : HyperPoly H₁) : p.map (HyperringHom.id H₁) = p := by ext n; simp
+
 /-- Functoriality `(p.map f).map g = p.map (g.comp f)`. -/
 theorem map_comp (g : HyperringHom H₂ H₃) (f : HyperringHom H₁ H₂) (p : HyperPoly H₁) :
     p.map (g.comp f) = (p.map f).map g := by ext n; simp
+
 @[simp] theorem map_zero (f : HyperringHom H₁ H₂) : (0 : HyperPoly H₁).map f = 0 := by ext n; simp
+
 @[simp] theorem map_monomial (f : HyperringHom H₁ H₂) (n : ℕ) (c : H₁) :
     (monomial n c).map f = monomial n (f c) := by
   ext m; simp only [coeff_map, coeff_monomial]; split_ifs <;> simp
+
 @[simp] theorem map_C (f : HyperringHom H₁ H₂) (c : H₁) : (C c).map f = C (f c) := by simp [C]
+
 @[simp] theorem map_X (f : HyperringHom H₁ H₂) : (X : HyperPoly H₁).map f = X := by simp [X]
 end MapBasic
 @[simp] theorem map_linearFactor [Polygroup H₁] [One H₁] [Mul H₁] [Polygroup H₂] [One H₂] [Mul H₂]
@@ -244,15 +298,18 @@ theorem image_eval_subset_eval_map (f : HyperringHom H₁ H₂) (p : HyperPoly H
     (fun i _ hni ↦ by rw [show (p.map f).coeff i = 0 by
       by_contra h; exact hni (mem_support_iff.mpr h), zero_mul])]
   exact AddCanonicalHypergroup.haddFinset_congr rfl fun i _ ↦ by simp [map_pow]
+
 /-- Homomorphisms map roots to roots: `f '' p.variety ⊆ (p.map f).variety`. -/
 theorem image_variety_subset_variety_map (f : HyperringHom H₁ H₂) (p : HyperPoly H₁) :
     f '' p.variety ⊆ (p.map f).variety := by
   rintro _ ⟨a, ha, rfl⟩
   exact mem_variety_iff.mpr (f.map_zero ▸ image_eval_subset_eval_map f p a ⟨0, ha, rfl⟩)
+
 private lemma map_mem_hmul (f : HyperringHom H₁ H₂) {p q r : HyperPoly H₁} (hr : r ∈ hmul p q) :
     r.map f ∈ hmul (p.map f) (q.map f) := fun k ↦ by
   simpa [coeff_map, f.map_mul] using f.image_haddFinset_subset (Finset.antidiagonal k)
     (fun ij ↦ p.coeff ij.1 * q.coeff ij.2) ⟨r.coeff k, hr k, rfl⟩
+
 /-- Iterated linear-factor products push forward along any `HyperringHom`. -/
 theorem map_mem_hmulLinearFactors (f : HyperringHom H₁ H₂) {l : List H₁} {p q : HyperPoly H₁}
     (hp : p ∈ hmulLinearFactors l q) : p.map f ∈ hmulLinearFactors (l.map f) (q.map f) := by
@@ -267,10 +324,13 @@ section MapHyperfield
 variable [KrasnerHyperfield H₁] [KrasnerHyperfield H₂]
 @[simp, grind =] theorem support_map (f : HyperringHom H₁ H₂) (p : HyperPoly H₁) :
     (p.map f).support = p.support := by ext n; simp [mem_support_iff, f.map_eq_zero_iff]
+
 @[simp, grind =] theorem degree_map (f : HyperringHom H₁ H₂) (p : HyperPoly H₁) :
     (p.map f).degree = p.degree := by simp [degree]
+
 @[simp, grind =] theorem natDegree_map (f : HyperringHom H₁ H₂) (p : HyperPoly H₁) :
     (p.map f).natDegree = p.natDegree := by simp [natDegree]
+
 @[simp, grind =] theorem map_eq_zero_iff (f : HyperringHom H₁ H₂) {p : HyperPoly H₁} :
     p.map f = 0 ↔ p = 0 := by rw [← support_eq_empty, support_map, support_eq_empty]
 end MapHyperfield
@@ -361,15 +421,19 @@ noncomputable def rootMult (p : HyperPoly H) (a : H) : ℕ := by
       q.1.rootMult a)
 termination_by p.natDegree
 decreasing_by have := (ne_zero_and_natDegree_eq_of_mem_hmul_linearFactor hp q.2).2; omega
+
 @[simp, grind =] theorem rootMult_zero (a : H) : (0 : HyperPoly H).rootMult a = 0 := by
   rw [rootMult]; simp
+
 /-- Elements outside `p.variety` have root multiplicity `0`. -/
 theorem rootMult_of_notMem_variety {p : HyperPoly H} {a : H} (ha : a ∉ p.variety) :
     p.rootMult a = 0 := by rw [rootMult]; simp [ha]
+
 /-- Recursive unfolding formula for `rootMult` on a root `a ∈ p.variety` of `p ≠ 0`. -/
 theorem rootMult_of_mem_variety {p : HyperPoly H} {a : H} (hp : p ≠ 0) (ha : a ∈ p.variety) :
     p.rootMult a = 1 + sSup ((fun q ↦ q.rootMult a) '' {q | p ∈ hmul (linearFactor a) q}) := by
   rw [rootMult]; simp only [hp, ↓reduceDIte, ha, not_true_eq_false, ↓reduceIte]; congr 2; ext; simp
+
 /-- Every individual root multiplicity is bounded by `p.natDegree`. -/
 theorem rootMult_le_natDegree (p : HyperPoly H) (a : H) : p.rootMult a ≤ p.natDegree := by
   induction hn : p.natDegree using Nat.strong_induction_on generalizing p with | _ n ih =>
@@ -383,19 +447,23 @@ theorem rootMult_le_natDegree (p : HyperPoly H) (a : H) : p.rootMult a ≤ p.nat
           exact hqm ▸ (ih q.natDegree (by omega) q rfl).trans (by omega)
       rw [rootMult_of_mem_variety hp0 ha]; omega
     · rw [rootMult_of_notMem_variety ha]; exact Nat.zero_le _
+
 private lemma bddAbove_rootMult_image {p : HyperPoly H} (hp : p ≠ 0) (a : H) :
     BddAbove ((fun q : HyperPoly H ↦ q.rootMult a) '' {q | p ∈ hmul (linearFactor a) q}) :=
   ⟨p.natDegree, fun _ ⟨q, hq, hqr⟩ ↦ hqr ▸ (rootMult_le_natDegree q a).trans
     (by have := (ne_zero_and_natDegree_eq_of_mem_hmul_linearFactor hp hq).2; omega)⟩
+
 @[simp] theorem rootMult_pos_iff {p : HyperPoly H} {a : H} (hp : p ≠ 0) :
     0 < p.rootMult a ↔ a ∈ p.variety :=
   ⟨fun hpos ↦ by by_contra ha; rw [rootMult_of_notMem_variety ha] at hpos; omega,
     fun ha ↦ by rw [rootMult_of_mem_variety hp ha]; omega⟩
+
 /-- Every linear-factor quotient `q` of `p ≠ 0` satisfies `q.rootMult a + 1 ≤ p.rootMult a`. -/
 theorem succ_rootMult_le_of_mem_hmul_linearFactor {p q : HyperPoly H} {a : H} (hp : p ≠ 0)
     (hq : p ∈ hmul (linearFactor a) q) : q.rootMult a + 1 ≤ p.rootMult a := by
   rw [rootMult_of_mem_variety hp (mem_variety_of_mem_hmul_linearFactor hq), add_comm]
   exact Nat.add_le_add_left (le_csSup (bddAbove_rootMult_image hp a) ⟨q, hq, rfl⟩) 1
+
 /-- For `p ≠ 0` and `a ∈ p.variety`, the supremum in `rootMult` is attained by some quotient `q`. -/
 theorem exists_mem_hmul_linearFactor_rootMult_eq {p : HyperPoly H} {a : H} (hp : p ≠ 0)
     (ha : a ∈ p.variety) :
@@ -404,6 +472,7 @@ theorem exists_mem_hmul_linearFactor_rootMult_eq {p : HyperPoly H} {a : H} (hp :
   obtain ⟨q, hq, hsup⟩ := (Set.mem_image _ _ _).mp
     (Nat.sSup_mem ⟨_, q₀, hq₀, rfl⟩ (bddAbove_rootMult_image hp a))
   exact ⟨q, hq, by rw [rootMult_of_mem_variety hp ha, ← hsup, add_comm]⟩
+
 /-- Dividing out `(X - b)` `m` times from `p ≠ 0` implies `m ≤ p.rootMult b`. -/
 theorem le_rootMult_of_mem_hmulLinearFactors_replicate {m : ℕ} {b : H} {p q : HyperPoly H}
     (hp0 : p ≠ 0) (hp : p ∈ hmulLinearFactors (List.replicate m b) q) : m ≤ p.rootMult b := by
@@ -414,16 +483,20 @@ theorem le_rootMult_of_mem_hmulLinearFactors_replicate {m : ℕ} {b : H} {p q : 
     rcases hp with ⟨r, hr, hpr⟩
     have h1 := ih (ne_zero_and_natDegree_eq_of_mem_hmul_linearFactor hp0 hpr).1 hr
     have h2 := succ_rootMult_le_of_mem_hmul_linearFactor hp0 hpr; omega
+
 /-- Total root multiplicity `∑' a : H, (p.rootMult a : ℕ∞)` in `ℕ∞`. -/
 noncomputable def totalRootMult (p : HyperPoly H) : ℕ∞ := ∑' a : H, (p.rootMult a : ℕ∞)
+
 /-- Unfolding identity for `HyperPoly.totalRootMult`. -/
 lemma totalRootMult_def (p : HyperPoly H) :
     p.totalRootMult = ∑' a : H, (p.rootMult a : ℕ∞) := by rfl
+
 /-- Linear-factor inheritance at a polynomial `p`. -/
 def HasInheritanceAt (p : HyperPoly H) : Prop := by
   classical
   exact ∀ l : List H, (∀ a : H, l.count a ≤ p.rootMult a) → l.length ≤ p.natDegree →
     ∃ q : HyperPoly H, p ∈ hmulLinearFactors l q
+
 theorem hasInheritanceAt_iff [DecidableEq H] {p : HyperPoly H} :
     HasInheritanceAt p ↔ ∀ l : List H, (∀ a : H, l.count a ≤ p.rootMult a) →
       l.length ≤ p.natDegree → ∃ q : HyperPoly H, p ∈ hmulLinearFactors l q := by
@@ -434,21 +507,27 @@ end Hyperfield
 /-- Every nonzero polynomial over `H` has total root multiplicity at most its degree in `ℕ∞`. -/
 def HasMultiplicityBound (H : Type*) [KrasnerHyperfield H] : Prop :=
   ∀ p : HyperPoly H, p ≠ 0 → p.totalRootMult ≤ (p.natDegree : ℕ∞)
+
 theorem hasMultiplicityBound_iff {H : Type*} [KrasnerHyperfield H] :
     HasMultiplicityBound H ↔
       ∀ p : HyperPoly H, p ≠ 0 → p.totalRootMult ≤ (p.natDegree : ℕ∞) := by rfl
+
 /-- Every nonzero polynomial over `H` has total root multiplicity equal to its degree in `ℕ∞`. -/
 def HasMultiplicityEquality (H : Type*) [KrasnerHyperfield H] : Prop :=
   ∀ p : HyperPoly H, p ≠ 0 → p.totalRootMult = (p.natDegree : ℕ∞)
+
 theorem hasMultiplicityEquality_iff {H : Type*} [KrasnerHyperfield H] :
     HasMultiplicityEquality H ↔
       ∀ p : HyperPoly H, p ≠ 0 → p.totalRootMult = (p.natDegree : ℕ∞) := by rfl
+
 /-- Multiplicity equality implies the multiplicity bound. -/
 theorem HasMultiplicityEquality.hasMultiplicityBound {H : Type*} [KrasnerHyperfield H]
     (h : HasMultiplicityEquality H) : HasMultiplicityBound H := fun p hp ↦ (h p hp).le
+
 /-- Linear-factor inheritance for every nonzero polynomial over `H`. -/
 def HasInheritance (H : Type*) [KrasnerHyperfield H] : Prop :=
   ∀ p : HyperPoly H, p ≠ 0 → HasInheritanceAt p
+
 theorem hasInheritance_iff {H : Type*} [KrasnerHyperfield H] :
     HasInheritance H ↔ ∀ p : HyperPoly H, p ≠ 0 → HasInheritanceAt p := by rfl
 
@@ -459,21 +538,26 @@ universe u
 Conjecture 4.6; Bowler and Su, *Journal of Algebra* 574 (2021), 669–698). -/
 def DoublyDistributiveMultiplicityBoundConjecture : Prop :=
   ∀ (H : Type u) [KrasnerHyperfield H], IsDoublyDistributive H → HasMultiplicityBound H
+
 lemma doublyDistributiveMultiplicityBoundConjecture_def :
     DoublyDistributiveMultiplicityBoundConjecture.{u} =
       ∀ (H : Type u) [KrasnerHyperfield H], IsDoublyDistributive H → HasMultiplicityBound H := by
   rfl
+
 theorem doublyDistributiveMultiplicityBoundConjecture_iff :
     DoublyDistributiveMultiplicityBoundConjecture.{u} ↔
       ∀ (H : Type u) [KrasnerHyperfield H], IsDoublyDistributive H → HasMultiplicityBound H := by
   rfl
+
 /-- Doubly distributive inheritance conjecture (Maxwell, *Journal of Algebra* 637 (2024),
 Conjecture 4.7; Bowler and Su, *Journal of Algebra* 574 (2021), 669–698). -/
 def DoublyDistributiveInheritanceConjecture : Prop :=
   ∀ (H : Type u) [KrasnerHyperfield H], IsDoublyDistributive H → HasInheritance H
+
 lemma doublyDistributiveInheritanceConjecture_def :
     DoublyDistributiveInheritanceConjecture.{u} =
       ∀ (H : Type u) [KrasnerHyperfield H], IsDoublyDistributive H → HasInheritance H := by rfl
+
 theorem doublyDistributiveInheritanceConjecture_iff :
     DoublyDistributiveInheritanceConjecture.{u} ↔
       ∀ (H : Type u) [KrasnerHyperfield H], IsDoublyDistributive H → HasInheritance H := by rfl
@@ -487,30 +571,40 @@ variable {K : Type*} [Field K]
 /-- Embedding of `p : K[X]` as a `HyperPoly` over `DiscreteHyper K`. -/
 noncomputable def toHyperPoly (p : K[X]) : HyperPoly (DiscreteHyper K) :=
   ⟨(AddMonoidAlgebra.coeff p).mapRange DiscreteHyper.mk rfl⟩
+
 /-- Coefficientwise equivalence `K[X] ≃ HyperPoly (DiscreteHyper K)`. -/
 noncomputable def equivHyperPoly : K[X] ≃ HyperPoly (DiscreteHyper K) :=
   ⟨toHyperPoly, fun q ↦ ⟨q.toFinsupp.mapRange DiscreteHyper.val rfl⟩,
     fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩
+
 @[simp, grind =] theorem equivHyperPoly_apply (p : K[X]) :
     equivHyperPoly p = p.toHyperPoly := by rfl
+
 @[simp, grind =] theorem coeff_toHyperPoly (p : K[X]) (n : ℕ) :
     p.toHyperPoly.coeff n = ⟨p.coeff n⟩ := by rfl
+
 @[simp] theorem toHyperPoly_zero : (0 : K[X]).toHyperPoly = 0 := by ext n; simp
+
 @[simp] theorem support_toHyperPoly (p : K[X]) : p.toHyperPoly.support = p.support := by
   ext n; simp [HyperPoly.mem_support_iff, DiscreteHyper.ext_iff]
+
 @[simp, grind =] theorem natDegree_toHyperPoly (p : K[X]) :
     p.toHyperPoly.natDegree = p.natDegree := by
   simp [HyperPoly.natDegree, HyperPoly.degree, natDegree, degree]
+
 @[simp, grind =] theorem toHyperPoly_eq_zero_iff {p : K[X]} : p.toHyperPoly = 0 ↔ p = 0 :=
   ⟨fun h ↦ equivHyperPoly.injective (h.trans toHyperPoly_zero.symm), fun h ↦ h ▸ toHyperPoly_zero⟩
+
 @[simp, grind =] theorem eval_toHyperPoly (p : K[X]) (a : K) :
     p.toHyperPoly.eval ⟨a⟩ = {⟨p.eval a⟩} := by
   rw [HyperPoly.eval, support_toHyperPoly, AddCanonicalHypergroup.haddFinset_discreteHyper,
     eval_eq_sum, sum_def]; rfl
+
 /-- Over `DiscreteHyper K`, `p.toHyperPoly` vanishes at `a` iff `p.IsRoot a`. -/
 @[grind =] theorem mem_variety_toHyperPoly_iff {p : K[X]} {a : K} :
     (⟨a⟩ : DiscreteHyper K) ∈ p.toHyperPoly.variety ↔ p.IsRoot a := by
   simp [HyperPoly.mem_variety_iff, IsRoot, DiscreteHyper.ext_iff, eq_comm]
+
 @[simp, grind =] theorem hmul_toHyperPoly (p q : K[X]) :
     HyperPoly.hmul p.toHyperPoly q.toHyperPoly = {(p * q).toHyperPoly} := by
   ext r; rw [HyperPoly.mem_hmul_iff, Set.mem_singleton_iff, HyperPoly.ext_iff]
@@ -520,6 +614,7 @@ noncomputable def equivHyperPoly : K[X] ≃ HyperPoly (DiscreteHyper K) :=
 private lemma linearFactor_discreteHyper_eq (a : K) :
     HyperPoly.linearFactor (⟨a⟩ : DiscreteHyper K) = (X - C a).toHyperPoly := by
   ext (_ | _ | k) <;> simp [coeff_X, coeff_C, sub_eq_add_neg]
+
 private lemma toHyperPoly_listProd_mul_mem_hmulLinearFactors (l : List K) (q : K[X]) :
     ((l.map (fun a ↦ X - C a)).prod * q).toHyperPoly ∈
       HyperPoly.hmulLinearFactors (l.map DiscreteHyper.mk) q.toHyperPoly := by
@@ -528,12 +623,15 @@ private lemma toHyperPoly_listProd_mul_mem_hmulLinearFactors (l : List K) (q : K
   | cons a as ih =>
     simp only [List.map_cons, List.prod_cons, mul_assoc, HyperPoly.hmulLinearFactors_cons,
       Set.mem_iUnion₂]; exact ⟨_, ih, by rw [linearFactor_discreteHyper_eq, hmul_toHyperPoly]; rfl⟩
+
 private lemma variety_discreteHyper_eq (p : HyperPoly (DiscreteHyper K)) :
     @HyperPoly.variety (DiscreteHyper K)
       KrasnerHyperfield.toCommKrasnerHyperring.toKrasnerHyperring p = p.variety := rfl
+
 private lemma hmul_discreteHyper_eq (p q : HyperPoly (DiscreteHyper K)) :
     @HyperPoly.hmul (DiscreteHyper K)
       KrasnerHyperfield.toCommKrasnerHyperring.toKrasnerHyperring p q = HyperPoly.hmul p q := rfl
+
 private lemma hmulLinearFactors_discreteHyper_eq (l : List (DiscreteHyper K))
     (q : HyperPoly (DiscreteHyper K)) :
     @HyperPoly.hmulLinearFactors (DiscreteHyper K)
@@ -659,6 +757,7 @@ private lemma totalRootMult_toHyperPoly {K : Type*} [Field K] {p : Polynomial K}
   unfold HyperPoly.totalRootMult; rw [← tsum_comp_eq_tsum_of_equiv DiscreteHyper.equiv]
   simp [DiscreteHyper.equiv_apply, Polynomial.rootMult_toHyperPoly,
     Polynomial.tsum_rootMultiplicity_eq_card_roots hp]
+
 /-- Every discrete field `DiscreteHyper K` satisfies `HyperPoly.HasMultiplicityBound`. -/
 theorem hasMultiplicityBound {K : Type*} [Field K] :
     HyperPoly.HasMultiplicityBound (DiscreteHyper K) := by
@@ -666,6 +765,7 @@ theorem hasMultiplicityBound {K : Type*} [Field K] :
   rw [Polynomial.equivHyperPoly_apply] at hp ⊢
   rw [totalRootMult_toHyperPoly (mt Polynomial.toHyperPoly_eq_zero_iff.mpr hp),
     Polynomial.natDegree_toHyperPoly, Nat.cast_le]; exact Polynomial.card_roots' p₀
+
 /-- Every algebraically closed discrete field satisfies `HyperPoly.HasMultiplicityEquality`. -/
 theorem hasMultiplicityEquality {K : Type*} [Field K] [IsAlgClosed K] :
     HyperPoly.HasMultiplicityEquality (DiscreteHyper K) := by
@@ -674,6 +774,7 @@ theorem hasMultiplicityEquality {K : Type*} [Field K] [IsAlgClosed K] :
   have hp₀ : p₀ ≠ 0 := mt Polynomial.toHyperPoly_eq_zero_iff.mpr hp
   rw [totalRootMult_toHyperPoly hp₀, Polynomial.natDegree_toHyperPoly,
     IsAlgClosed.card_roots_eq_natDegree]
+
 /-- Every discrete field `DiscreteHyper K` satisfies `HyperPoly.HasInheritance`. -/
 theorem hasInheritance {K : Type*} [Field K] : HyperPoly.HasInheritance (DiscreteHyper K) := by
   classical
@@ -703,25 +804,36 @@ section Zero
 variable {σ H : Type*} [Zero H]
 /-- The zero multivariate polynomial in variables `σ` over `H`. -/
 instance instZero : Zero (MvHyperPoly σ H) := ⟨⟨0⟩⟩
+
 /-- Coefficient of multi-index `m : σ →₀ ℕ` in `p : MvHyperPoly σ H`. -/
 def coeff (p : MvHyperPoly σ H) (m : σ →₀ ℕ) : H := p.toFinsupp m
+
 @[simp, grind =] theorem coeff_zero (m : σ →₀ ℕ) : (0 : MvHyperPoly σ H).coeff m = 0 := by rfl
+
 /-- Extensionality of multivariate polynomials by multi-index coefficients. -/
 @[ext] theorem ext {p q : MvHyperPoly σ H} (h : ∀ m, p.coeff m = q.coeff m) : p = q := by
   cases p; cases q; congr 1; exact Finsupp.ext h
+
 /-- Finite multi-index support of `p : MvHyperPoly σ H`. -/
 def support (p : MvHyperPoly σ H) : Finset (σ →₀ ℕ) := p.toFinsupp.support
+
 @[simp, grind =] theorem mem_support_iff {p : MvHyperPoly σ H} {m : σ →₀ ℕ} :
     m ∈ p.support ↔ p.coeff m ≠ 0 := Finsupp.mem_support_iff
+
 @[simp, grind =] theorem support_zero : (0 : MvHyperPoly σ H).support = ∅ := by rfl
+
 /-- Multivariate monomial `c · X^m` concentrated at multi-index `m`. -/
 noncomputable def monomial (m : σ →₀ ℕ) (c : H) : MvHyperPoly σ H := ⟨Finsupp.single m c⟩
+
 /-- Constant multivariate polynomial `c`. -/
 noncomputable def C (c : H) : MvHyperPoly σ H := monomial 0 c
+
 /-- Coordinate variable `X_i` in `MvHyperPoly σ H`. -/
 noncomputable def X [One H] (i : σ) : MvHyperPoly σ H := monomial (Finsupp.single i 1) 1
+
 @[simp] theorem monomial_zero_right (m : σ →₀ ℕ) : monomial m (0 : H) = 0 := by
   ext n; change (Finsupp.single m (0 : H)) n = 0; simp
+
 @[simp] theorem support_eq_empty {p : MvHyperPoly σ H} : p.support = ∅ ↔ p = 0 :=
   Finsupp.support_eq_empty.trans ⟨fun h ↦ by cases p; subst h; rfl, fun h ↦ h ▸ rfl⟩
 end Zero
@@ -731,16 +843,20 @@ variable {σ H : Type*} [CommKrasnerHyperring H]
 /-- Set-valued evaluation of `p : MvHyperPoly σ H` at `x : σ → H`. -/
 def eval (p : MvHyperPoly σ H) (x : σ → H) : Set H :=
   AddCanonicalHypergroup.haddFinset p.support (fun m ↦ p.coeff m * m.prod (fun i k ↦ x i ^ k))
+
 /-- Unfolding identity for `MvHyperPoly.eval`. -/
 lemma eval_def (p : MvHyperPoly σ H) (x : σ → H) :
     p.eval x =
       AddCanonicalHypergroup.haddFinset p.support
         (fun m ↦ p.coeff m * m.prod (fun i k ↦ x i ^ k)) := by rfl
+
 @[simp, grind =] theorem coeff_monomial_apply {σ₀ H₀ : Type*} [DecidableEq σ₀] [Zero H₀]
     (m n : σ₀ →₀ ℕ) (c : H₀) :
     (monomial m c).coeff n = if m = n then c else 0 := Finsupp.single_apply
+
 @[simp, grind =] theorem eval_zero (x : σ → H) : (0 : MvHyperPoly σ H).eval x = {0} := by
   simp [eval]
+
 @[simp, grind =] theorem eval_monomial (m : σ →₀ ℕ) (c : H) (x : σ → H) :
     (monomial m c).eval x = {c * m.prod (fun i k ↦ x i ^ k)} := by
   classical
@@ -748,12 +864,16 @@ lemma eval_def (p : MvHyperPoly σ H) (x : σ → H) :
   · rw [eval, show (monomial m c).support = {m} by
       ext n; by_cases hmn : m = n <;> simp [mem_support_iff, hmn, hc, eq_comm]]
     simp
+
 @[simp, grind =] theorem eval_C (c : H) (x : σ → H) : (C c : MvHyperPoly σ H).eval x = {c} := by
   simp [C]
+
 @[simp, grind =] theorem eval_X (i : σ) (x : σ → H) : (X i : MvHyperPoly σ H).eval x = {x i} := by
   simp [X, Finsupp.prod_single_index]
+
 /-- Affine variety `{x : σ → H | 0 ∈ p.eval x}` of `p : MvHyperPoly σ H`. -/
 def variety (p : MvHyperPoly σ H) : Set (σ → H) := {x | (0 : H) ∈ p.eval x}
+
 @[simp, grind =] theorem mem_variety_iff {p : MvHyperPoly σ H} {x : σ → H} :
     x ∈ p.variety ↔ (0 : H) ∈ p.eval x := by rfl
 end Eval
@@ -764,9 +884,11 @@ variable {σ H₁ H₂ : Type*}
 noncomputable def map [HyperAdd H₁] [Zero H₁] [One H₁] [Mul H₁]
     [HyperAdd H₂] [Zero H₂] [One H₂] [Mul H₂] (f : HyperringHom H₁ H₂) (p : MvHyperPoly σ H₁) :
     MvHyperPoly σ H₂ := ⟨p.toFinsupp.mapRange f f.map_zero⟩
+
 @[simp, grind =] theorem coeff_map [HyperAdd H₁] [Zero H₁] [One H₁] [Mul H₁]
     [HyperAdd H₂] [Zero H₂] [One H₂] [Mul H₂] (f : HyperringHom H₁ H₂) (p : MvHyperPoly σ H₁)
     (m : σ →₀ ℕ) : (p.map f).coeff m = f (p.coeff m) := by rfl
+
 /-- Multivariate polynomial evaluation pushes forward by inclusion along `HyperringHom`. -/
 theorem image_eval_subset_eval_map [CommKrasnerHyperring H₁] [CommKrasnerHyperring H₂]
     (f : HyperringHom H₁ H₂) (p : MvHyperPoly σ H₁) (x : σ → H₁) :
@@ -777,6 +899,7 @@ theorem image_eval_subset_eval_map [CommKrasnerHyperring H₁] [CommKrasnerHyper
     (fun m _ hnm ↦ by rw [show (p.map f).coeff m = 0 by
       by_contra h; exact hnm (mem_support_iff.mpr h), zero_mul])]
   exact AddCanonicalHypergroup.haddFinset_congr rfl fun m _ ↦ by simp [map_finsuppProd, map_pow]
+
 /-- Multivariate varieties push forward along `HyperringHom`. -/
 theorem image_variety_subset_variety_map [CommKrasnerHyperring H₁] [CommKrasnerHyperring H₂]
     (f : HyperringHom H₁ H₂) (p : MvHyperPoly σ H₁) :
@@ -794,11 +917,14 @@ variable {σ R : Type*} [CommRing R]
 noncomputable def toMvHyperPoly : MvPolynomial σ R ≃ MvHyperPoly σ (DiscreteHyper R) :=
   ⟨fun p ↦ ⟨(AddMonoidAlgebra.coeff p).mapRange DiscreteHyper.mk rfl⟩,
     fun q ↦ ⟨q.toFinsupp.mapRange DiscreteHyper.val rfl⟩, fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩
+
 @[simp, grind =] theorem coeff_toMvHyperPoly (p : MvPolynomial σ R) (m : σ →₀ ℕ) :
     (toMvHyperPoly p).coeff m = ⟨p.coeff m⟩ := by rfl
+
 @[simp] theorem support_toMvHyperPoly (p : MvPolynomial σ R) :
     (toMvHyperPoly p).support = p.support := by
   ext m; simp [MvHyperPoly.mem_support_iff, DiscreteHyper.ext_iff]
+
 /-- Over `DiscreteHyper R`, `toMvHyperPoly p` evaluates to `{⟨MvPolynomial.eval x p⟩}`. -/
 theorem eval_toMvHyperPoly (p : MvPolynomial σ R) (x : σ → R) :
     (toMvHyperPoly p).eval (fun i ↦ ⟨x i⟩) = {⟨MvPolynomial.eval x p⟩} := by
@@ -807,6 +933,7 @@ theorem eval_toMvHyperPoly (p : MvPolynomial σ R) (x : σ → R) :
     eval_eq]; congr 2; refine Finset.sum_congr rfl fun m _ ↦ ?_
   exact (ψ.map_mul _ _).trans (congrArg (p.coeff m * ·) ((map_prod ψ _ _).trans
     (Finset.prod_congr rfl fun i _ ↦ ψ.map_pow ⟨x i⟩ (m i))))
+
 /-- Over `DiscreteHyper R`, `toMvHyperPoly p` vanishes at `x` iff `MvPolynomial.eval x p = 0`. -/
 theorem mem_variety_toMvHyperPoly_iff {p : MvPolynomial σ R} {x : σ → R} :
     (fun i ↦ (⟨x i⟩ : DiscreteHyper R)) ∈ (toMvHyperPoly p).variety ↔

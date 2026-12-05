@@ -58,6 +58,7 @@ private lemma exact_of_epi_precomp {X₀ X₁ X₂ X₃ : C} (e : X₀ ⟶ X₁)
   have : IsIso φ.τ₂ := inferInstanceAs (IsIso (𝟙 X₂))
   have : Mono φ.τ₃ := inferInstanceAs (Mono (𝟙 X₃))
   (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).mpr h
+
 private lemma exact_of_comp_mono {X₁ X₂ X₃ X₄ : C} {f : X₁ ⟶ X₂} {g : X₂ ⟶ X₃}
     (m : X₃ ⟶ X₄) [Mono m] {w : f ≫ g = 0} (h : (ShortComplex.mk f g w).Exact) :
     (ShortComplex.mk f (g ≫ m) (by rw [reassoc_of% w, zero_comp])).Exact :=
@@ -67,13 +68,16 @@ private lemma exact_of_comp_mono {X₁ X₂ X₃ X₄ : C} {f : X₁ ⟶ X₂} {
   have : IsIso φ.τ₂ := inferInstanceAs (IsIso (𝟙 X₂))
   have : Mono φ.τ₃ := inferInstanceAs (Mono m)
   (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).mp h
+
 private lemma exact_of_eq {X₁ X₂ X₃ : C} {f f' : X₁ ⟶ X₂} {g g' : X₂ ⟶ X₃}
     {w : f ≫ g = 0} {w' : f' ≫ g' = 0} (hf : f = f') (hg : g = g')
     (h : (ShortComplex.mk f g w).Exact) : (ShortComplex.mk f' g' w').Exact := by
   subst hf; subst hg; exact h
+
 private noncomputable def isoOfEqTop {X : C} {P : Subobject X} (hP : P = ⊤) : (P : C) ≅ X :=
   have : IsIso P.arrow := (Subobject.isIso_arrow_iff_eq_top P).mpr hP
   asIso P.arrow
+
 private lemma isZero_of_eq_bot {X : C} {P : Subobject X} (hP : P = ⊥) : IsZero (P : C) :=
   hP ▸ IsZero.of_iso (isZero_zero C) Subobject.botCoeIsoZero
 
@@ -83,6 +87,7 @@ private lemma arrow_comp_isoOfEqTop_inv {X : C} {P Q : Subobject X} (hPQ : P ≤
   rw [← cancel_mono Q.arrow, Category.assoc]
   have h1 : (isoOfEqTop hQ).inv ≫ Q.arrow = 𝟙 X := (isoOfEqTop hQ).inv_hom_id
   rw [h1, Category.comp_id, Subobject.ofLE_arrow]
+
 private noncomputable def homologyIsoOfZeroD {ι : Type*} {c : ComplexShape ι}
     (K : HomologicalComplex C c) (i j k : ι) (hi : c.prev j = i) (hk : c.next j = k)
     (h1 : K.d i j = 0) (h2 : K.d j k = 0) : K.homology j ≅ K.X j :=
@@ -104,16 +109,20 @@ abbrev HomSpectralSeq (C : Type u) [Category.{v} C] [Abelian C] (r₀ : ℤ) :=
   toFun pq := (-pq.1, -pq.2); invFun pq := (-pq.1, -pq.2)
   left_inv pq := by ext <;> dsimp <;> lia
   right_inv pq := by ext <;> dsimp <;> lia
+
 @[simp] lemma homToCohomBidegreeEquiv_apply (pq : ℤ × ℤ) :
     homToCohomBidegreeEquiv pq = (-pq.1, -pq.2) := rfl
+
 @[simp] lemma homToCohomBidegreeEquiv_symm_apply (pq : ℤ × ℤ) :
     homToCohomBidegreeEquiv.symm pq = (-pq.1, -pq.2) := rfl
+
 lemma homToCohomBidegreeEquiv_rel_iff (r : ℤ) (i j : ℤ × ℤ) :
     (ComplexShape.up' (⟨r, 1 - r⟩ : ℤ × ℤ)).Rel i j ↔
       (ComplexShape.up' (⟨-(r + 0), r + 0 - 1⟩ : ℤ × ℤ)).Rel
         (homToCohomBidegreeEquiv i) (homToCohomBidegreeEquiv j) := by
   obtain ⟨p, q⟩ := i; obtain ⟨p', q'⟩ := j
   simp only [ComplexShape.up', homToCohomBidegreeEquiv_apply, Prod.mk_add_mk, Prod.mk.injEq]; lia
+
 lemma cohomToHomBidegreeEquiv_rel_iff (r : ℤ) (i j : ℤ × ℤ) :
     (ComplexShape.up' (⟨-r, r - 1⟩ : ℤ × ℤ)).Rel i j ↔
       (ComplexShape.up' (⟨r + 0, 1 - (r + 0)⟩ : ℤ × ℤ)).Rel
@@ -146,6 +155,7 @@ noncomputable def CohomSpectralSeq.toHomPageXIso (E : CohomSpectralSeq C r₀) (
     (p q : ℤ) : (E.toHom.page r hr).X (p, q) ≅ (E.page r (by lia)).X (-p, -q) :=
   CategoryTheory.SpectralSequence.reindexPageXIso 0 homToCohomBidegreeEquiv
     cohomToHomBidegreeEquiv_rel_iff (by lia) E r r hr (add_zero r) (p, q) (-p, -q) rfl
+
 lemma prodComm_cohom_rel_iff (r : ℤ) (i j : ℤ × ℤ) :
     (ComplexShape.up' (⟨1 - r, r⟩ : ℤ × ℤ)).Rel i j ↔
       (ComplexShape.up' (⟨r + 0, 1 - (r + 0)⟩ : ℤ × ℤ)).Rel
@@ -181,9 +191,11 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 entries `(p, q)` with `p < 0` or `q < 0` vanish on the initial page `r₀`. -/
 @[expose] def IsFirstQuadrant {r₀ : ℤ} (E : CohomSpectralSeq C r₀) : Prop :=
   ∀ p q : ℤ, p < 0 ∨ q < 0 → Limits.IsZero ((E.page r₀ le_rfl).X (p, q))
+
 lemma IsFirstQuadrant_iff {r₀ : ℤ} (E : CohomSpectralSeq C r₀) :
     IsFirstQuadrant E ↔ ∀ p q : ℤ, p < 0 ∨ q < 0 → Limits.IsZero ((E.page r₀ le_rfl).X (p, q)) :=
   Iff.rfl
+
 lemma IsFirstQuadrant.isZero_page_X {r₀ : ℤ} {E : CohomSpectralSeq C r₀} (hE : IsFirstQuadrant E)
     {r : ℤ} (hr : r₀ ≤ r) {p q : ℤ} (hpq : p < 0 ∨ q < 0) :
     Limits.IsZero ((E.page r hr).X (p, q)) :=
@@ -210,6 +222,7 @@ later page `s ≥ R` vanishes. -/
     ((ComplexShape.up' (⟨s, 1 - s⟩ : ℤ × ℤ)).Rel pq pq' ∨
       (ComplexShape.up' (⟨s, 1 - s⟩ : ℤ × ℤ)).Rel pq' pq) →
     Limits.IsZero ((E.page R hR).X pq')
+
 lemma FirstQuadrantStabilizes_iff {r₀ : ℤ} (E : CohomSpectralSeq C r₀) :
     FirstQuadrantStabilizes E ↔
       ∀ pq : ℤ × ℤ, ∃ (R : ℤ) (hR : r₀ ≤ R), ∀ s : ℤ, R ≤ s → ∀ pq' : ℤ × ℤ,
@@ -226,9 +239,11 @@ theorem IsFirstQuadrant.firstQuadrantStabilizes {r₀ : ℤ} {E : CohomSpectralS
 /-- A chosen stabilization page `R ≥ r₀` at bidegree `pq` for a stabilizing spectral sequence. -/
 noncomputable def FirstQuadrantStabilizes.stabilizationPage {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (pq : ℤ × ℤ) : ℤ := (h pq).choose
+
 lemma FirstQuadrantStabilizes.le_stabilizationPage {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (pq : ℤ × ℤ) : r₀ ≤ h.stabilizationPage pq :=
   (h pq).choose_spec.choose
+
 lemma FirstQuadrantStabilizes.isZero_neighbor {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (pq : ℤ × ℤ) (s : ℤ) (hs : h.stabilizationPage pq ≤ s)
     (pq' : ℤ × ℤ)
@@ -251,6 +266,7 @@ noncomputable def FirstQuadrantStabilizes.pageXIsoBetween {r₀ : ℤ} {E : Coho
     (E.page r₁ ((h.le_stabilizationPage pq).trans hr₁)).X pq ≅
       (E.page r₂ ((h.le_stabilizationPage pq).trans hr₂)).X pq :=
   h.pageXIsoOfLE pq r₁ hr₁ ≪≫ (h.pageXIsoOfLE pq r₂ hr₂).symm
+
 lemma FirstQuadrantStabilizes.page_d_eq_zero {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (pq : ℤ × ℤ) (s : ℤ) (hs : h.stabilizationPage pq ≤ s)
     {i j : ℤ × ℤ} (hij : i = pq ∨ j = pq) :
@@ -261,6 +277,7 @@ lemma FirstQuadrantStabilizes.page_d_eq_zero {r₀ : ℤ} {E : CohomSpectralSeq 
 @[expose] noncomputable def eInftyPage {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (p q : ℤ) : C :=
   (E.page (h.stabilizationPage (p, q)) (h.le_stabilizationPage (p, q))).X (p, q)
+
 lemma eInftyPage_def {r₀ : ℤ} {E : CohomSpectralSeq C r₀} (h : FirstQuadrantStabilizes E)
     (p q : ℤ) :
     eInftyPage h p q =
@@ -271,6 +288,7 @@ noncomputable def eInftyPageIsoOfLE {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (p q r : ℤ) (hr : h.stabilizationPage (p, q) ≤ r) :
     (E.page r ((h.le_stabilizationPage (p, q)).trans hr)).X (p, q) ≅ eInftyPage h p q :=
   h.pageXIsoOfLE (p, q) r hr
+
 @[simp] lemma eInftyPageIsoOfLE_stabilizationPage {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     (h : FirstQuadrantStabilizes E) (p q : ℤ) :
     eInftyPageIsoOfLE h p q (h.stabilizationPage (p, q)) le_rfl = Iso.refl _ :=
@@ -307,6 +325,7 @@ filtration `F : ℤ → ∀ n : ℤ, Subobject (H n)` of a graded object `H : �
 @[expose] noncomputable def gradedPiece {H : ℤ → C} (F : ℤ → ∀ n : ℤ, Subobject (H n))
     (hF : ∀ n : ℤ, Antitone (F · n)) (p n : ℤ) : C :=
   Limits.cokernel (Subobject.ofLE (F (p + 1) n) (F p n) (hF n (Int.le_add_one le_rfl)))
+
 lemma gradedPiece_def {H : ℤ → C} (F : ℤ → ∀ n : ℤ, Subobject (H n))
     (hF : ∀ n : ℤ, Antitone (F · n)) (p n : ℤ) :
     gradedPiece F hF p n =
@@ -316,9 +335,11 @@ lemma gradedPiece_def {H : ℤ → C} (F : ℤ → ∀ n : ℤ, Subobject (H n))
 @[expose] noncomputable def gradedPieceπ {H : ℤ → C} (F : ℤ → ∀ n : ℤ, Subobject (H n))
     (hF : ∀ n : ℤ, Antitone (F · n)) (p n : ℤ) : (F p n : C) ⟶ gradedPiece F hF p n :=
   cokernel.π (Subobject.ofLE (F (p + 1) n) (F p n) (hF n (Int.le_add_one le_rfl)))
+
 instance epi_gradedPieceπ {H : ℤ → C} (F : ℤ → ∀ n : ℤ, Subobject (H n))
     (hF : ∀ n : ℤ, Antitone (F · n)) (p n : ℤ) : Epi (gradedPieceπ F hF p n) :=
   inferInstanceAs (Epi (cokernel.π _))
+
 @[reassoc (attr := simp)] lemma ofLE_comp_gradedPieceπ {H : ℤ → C}
     (F : ℤ → ∀ n : ℤ, Subobject (H n)) (hF : ∀ n : ℤ, Antitone (F · n)) (p n : ℤ) :
     Subobject.ofLE (F (p + 1) n) (F p n) (hF n (Int.le_add_one le_rfl)) ≫
@@ -343,6 +364,7 @@ noncomputable def gradedPieceIsoOfEqBot {H : ℤ → C} (F : ℤ → ∀ n : ℤ
     gradedPiece F hF p n ≅ (F p n : C) :=
   have : IsIso (gradedPieceπ F hF p n) := cokernel.π_of_zero ((isZero_of_eq_bot hbot).eq_of_src _ _)
   (asIso (gradedPieceπ F hF p n)).symm
+
 @[reassoc (attr := simp)] lemma gradedPieceIsoOfEqBot_π_hom {H : ℤ → C}
     (F : ℤ → ∀ n : ℤ, Subobject (H n)) (hF : ∀ n : ℤ, Antitone (F · n)) (p n : ℤ)
     (hbot : F (p + 1) n = ⊥) :
@@ -450,11 +472,13 @@ lemma ConvergesToFiltered.filtration_eq_bot_of_isZero_ge {r₀ : ℤ} {E : Cohom
       (fun k _ ih hk ↦ ?_) p (by lia)) le_rfl
     have heq := hconv.filtration_eq_of_isZero_eInfty (k - 1) n (hz (k - 1) (by lia))
     rw [show k - 1 + 1 = k by lia] at heq; exact heq.symm.trans (ih (by lia))
+
 lemma ConvergesToFiltered.filtration_zero_eq_top {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     {H : ℤ → C} {F : ℤ → ∀ n : ℤ, Subobject (H n)} (hconv : ConvergesToFiltered E H F)
     (hFQ : IsFirstQuadrant E) (n : ℤ) : F 0 n = ⊤ :=
   hconv.filtration_eq_top_of_isZero_lt n 0 fun p' hp' ↦
     hFQ.isZero_page_X (hconv.stabilizes.le_stabilizationPage (p', n - p')) (Or.inl hp')
+
 lemma ConvergesToFiltered.filtration_succ_eq_bot {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     {H : ℤ → C} {F : ℤ → ∀ n : ℤ, Subobject (H n)} (hconv : ConvergesToFiltered E H F)
     (hFQ : IsFirstQuadrant E) (n : ℤ) : F (n + 1) n = ⊥ :=
@@ -470,12 +494,14 @@ noncomputable def ConvergesToFiltered.pageXIsoEInftyOfFirstQuadrant {r₀ : ℤ}
     (E.page r ((le_max_left _ _).trans hr)).X (p, q) ≅ eInftyPage hconv.stabilizes p q :=
   firstQuadrantPageXIsoEInfty hFQ p q r hr ≪≫
     eInftyPageIsoOfStabilizes hFQ.firstQuadrantStabilizes hconv.stabilizes p q
+
 private lemma arrow_comp_isoOfEqTop_inv_gradedPieceπ {H : ℤ → C}
     (F : ℤ → ∀ n : ℤ, Subobject (H n)) (hF : ∀ n : ℤ, Antitone (F · n)) {p n : ℤ}
     (htop : F p n = ⊤) :
     (F (p + 1) n).arrow ≫ (isoOfEqTop htop).inv ≫ gradedPieceπ F hF p n = 0 := by
   rw [← Category.assoc, arrow_comp_isoOfEqTop_inv (hF n (Int.le_add_one le_rfl)) htop]
   exact ofLE_comp_gradedPieceπ F hF p n
+
 private lemma exact_subobject_quot_of_eq_top {H : ℤ → C} (F : ℤ → ∀ n : ℤ, Subobject (H n))
     (hF : ∀ n : ℤ, Antitone (F · n)) {p n : ℤ} (htop : F p n = ⊤) :
     (ShortComplex.mk (F (p + 1) n).arrow ((isoOfEqTop htop).inv ≫ gradedPieceπ F hF p n)
@@ -502,6 +528,7 @@ lemma IsFirstQuadrant.page_d_from_base_eq_zero {E : CohomSpectralSeq C 2}
   · have h2 : 0 + (1 - r) = pq'.2 := congrArg Prod.snd hrel
     exact E.page_d_eq_zero_of_le le_rfl (Or.inr (hFQ pq'.1 pq'.2 (Or.inr (by lia)))) r hr
   · exact (E.page r hr).shape (p, 0) pq' hrel
+
 lemma IsFirstQuadrant.page_d_to_fiber_eq_zero {E : CohomSpectralSeq C 2}
     (hFQ : IsFirstQuadrant E) (q r : ℤ) (hr : 2 ≤ r) (pq : ℤ × ℤ) :
     (E.page r hr).d pq (0, q) = 0 := by
@@ -516,6 +543,7 @@ noncomputable def basePageStep {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant
   (E.page r hr).pOpcycles (p, 0) ≫ ((E.page r hr).isoHomologyι (p, 0) ((p, 0) + (r, 1 - r))
     ((ComplexShape.up' (⟨r, 1 - r⟩ : ℤ × ℤ)).next_eq' rfl)
     (hFQ.page_d_from_base_eq_zero p r hr _)).inv ≫ (E.iso r (r + 1) (p, 0) rfl hr).hom
+
 instance epi_basePageStep {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E)
     (p r : ℤ) (hr : 2 ≤ r) : Epi (basePageStep hFQ p r hr) := by
   dsimp [basePageStep]; infer_instance
@@ -527,9 +555,11 @@ noncomputable def fiberPageStep {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadran
     ((E.page r hr).isoHomologyπ (0 - r, q - (1 - r)) (0, q)
       ((ComplexShape.up' (⟨r, 1 - r⟩ : ℤ × ℤ)).prev_eq' (Prod.ext (by dsimp; lia) (by dsimp; lia)))
       (hFQ.page_d_to_fiber_eq_zero q r hr _)).inv ≫ (E.page r hr).iCycles (0, q)
+
 instance mono_fiberPageStep {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E)
     (q r : ℤ) (hr : 2 ≤ r) : Mono (fiberPageStep hFQ q r hr) := by
   dsimp [fiberPageStep]; infer_instance
+
 private lemma isIso_basePageStep_of_gt {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E)
     (p r : ℤ) (hr : 2 ≤ r) (hpr : p < r) : IsIso (basePageStep hFQ p r hr) := by
   dsimp [basePageStep]
@@ -545,6 +575,7 @@ noncomputable def basePageStepIter {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuad
   | 0 => (E.pageXIsoOfEq (p, 0) 2 (2 + (0 : ℕ)) (by lia)).hom
   | k + 1 => basePageStepIter hFQ p k ≫ basePageStep hFQ p (2 + k) (by lia) ≫
       (E.pageXIsoOfEq (p, 0) (2 + k + 1) (2 + ((k + 1 : ℕ) : ℤ)) (by push_cast; lia)).hom
+
 instance epi_basePageStepIter {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E) (p : ℤ) :
     ∀ k : ℕ, Epi (basePageStepIter hFQ p k)
   | 0 => by dsimp [basePageStepIter]; infer_instance
@@ -556,6 +587,7 @@ noncomputable def fiberPageStepIter {E : CohomSpectralSeq C 2} (hFQ : IsFirstQua
   | 0 => (E.pageXIsoOfEq (0, q) (2 + (0 : ℕ)) 2 (by lia)).hom
   | k + 1 => (E.pageXIsoOfEq (0, q) (2 + ((k + 1 : ℕ) : ℤ)) (2 + k + 1) (by push_cast; lia)).hom ≫
       fiberPageStep hFQ q (2 + k) (by lia) ≫ fiberPageStepIter hFQ q k
+
 instance mono_fiberPageStepIter {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E) (q : ℤ) :
     ∀ k : ℕ, Mono (fiberPageStepIter hFQ q k)
   | 0 => by dsimp [fiberPageStepIter]; infer_instance
@@ -584,6 +616,7 @@ noncomputable def baseToEInfty {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant
     (E.page 2 le_rfl).X (n, 0) ⟶ eInftyPage hstab n 0 :=
   basePageStepIter hFQ n n ≫ (firstQuadrantPageXIsoEInfty hFQ n 0 (2 + n) (by lia)).hom ≫
     (eInftyPageIsoOfStabilizes hFQ.firstQuadrantStabilizes hstab n 0).hom
+
 instance epi_baseToEInfty {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E)
     (hstab : FirstQuadrantStabilizes E) (n : ℕ) : Epi (baseToEInfty hFQ hstab n) := by
   dsimp [baseToEInfty]; infer_instance
@@ -594,9 +627,11 @@ noncomputable def eInftyToFiber {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadran
     eInftyPage hstab 0 n ⟶ (E.page 2 le_rfl).X (0, n) :=
   (eInftyPageIsoOfStabilizes hFQ.firstQuadrantStabilizes hstab 0 n).inv ≫
     (firstQuadrantPageXIsoEInfty hFQ 0 n (2 + n) (by lia)).inv ≫ fiberPageStepIter hFQ n n
+
 instance mono_eInftyToFiber {E : CohomSpectralSeq C 2} (hFQ : IsFirstQuadrant E)
     (hstab : FirstQuadrantStabilizes E) (n : ℕ) : Mono (eInftyToFiber hFQ hstab n) := by
   dsimp [eInftyToFiber]; infer_instance
+
 instance isIso_edgeHomBase_zero {E : CohomSpectralSeq C 2} {H : ℤ → C}
     {F : ℤ → ∀ n : ℤ, Subobject (H n)} (hconv : ConvergesToFiltered E H F)
     (hFQ : IsFirstQuadrant E) : IsIso (edgeHomBase hconv hFQ 0) := by
@@ -604,6 +639,7 @@ instance isIso_edgeHomBase_zero {E : CohomSpectralSeq C 2} {H : ℤ → C}
   have : IsIso (F 0 0).arrow :=
     (Subobject.isIso_arrow_iff_eq_top (F 0 0)).mpr (hconv.filtration_zero_eq_top hFQ 0)
   infer_instance
+
 instance isIso_edgeHomFiber_zero {E : CohomSpectralSeq C 2} {H : ℤ → C}
     {F : ℤ → ∀ n : ℤ, Subobject (H n)} (hconv : ConvergesToFiltered E H F)
     (hFQ : IsFirstQuadrant E) : IsIso (edgeHomFiber hconv hFQ 0) := by
@@ -611,16 +647,19 @@ instance isIso_edgeHomFiber_zero {E : CohomSpectralSeq C 2} {H : ℤ → C}
   have : IsIso (gradedPieceπ F hconv.antitone 0 0) :=
     cokernel.π_of_zero ((isZero_of_eq_bot (hconv.filtration_succ_eq_bot hFQ 0)).eq_of_src _ _)
   infer_instance
+
 instance mono_edgeHomBase_one {E : CohomSpectralSeq C 2} {H : ℤ → C}
     {F : ℤ → ∀ n : ℤ, Subobject (H n)} (hconv : ConvergesToFiltered E H F)
     (hFQ : IsFirstQuadrant E) : Mono (edgeHomBase hconv hFQ 1) := by
   have : IsIso (basePageStep hFQ 1 2 le_rfl) := isIso_basePageStep_of_gt hFQ 1 2 le_rfl (by lia)
   dsimp [edgeHomBase, basePageStepIter]; infer_instance
+
 @[reassoc (attr := simp)] lemma fiberPageStep_comp_d_two {E : CohomSpectralSeq C 2}
     (hFQ : IsFirstQuadrant E) (q : ℤ) :
     fiberPageStep hFQ q 2 le_rfl ≫ (E.page 2 le_rfl).d (0, q) (2, q - 1) = 0 := by
   dsimp [fiberPageStep]
   rw [Category.assoc, Category.assoc, (E.page 2 le_rfl).iCycles_d, comp_zero, comp_zero]
+
 @[reassoc (attr := simp)] lemma d_two_comp_basePageStep {E : CohomSpectralSeq C 2}
     (hFQ : IsFirstQuadrant E) (p : ℤ) :
     (E.page 2 le_rfl).d (p - 2, 1) (p, 0) ≫ basePageStep hFQ p 2 le_rfl = 0 := by
@@ -869,6 +908,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 `q = 0` and `q = k` if every entry on page `r₀` with `q ≠ 0` and `q ≠ k` vanishes. -/
 @[expose] def IsConcentratedInTwoRows {r₀ : ℤ} (E : CohomSpectralSeq C r₀) (k : ℤ) : Prop :=
   ∀ p q : ℤ, q ≠ 0 → q ≠ k → IsZero ((E.page r₀ le_rfl).X (p, q))
+
 lemma IsConcentratedInTwoRows_iff {r₀ : ℤ} (E : CohomSpectralSeq C r₀) (k : ℤ) :
     IsConcentratedInTwoRows E k ↔
       ∀ p q : ℤ, q ≠ 0 → q ≠ k → IsZero ((E.page r₀ le_rfl).X (p, q)) := Iff.rfl
@@ -1120,6 +1160,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 every differential on every page `r ≥ r₁` vanishes identically. -/
 @[expose] def CollapsesAt {r₀ : ℤ} (E : CohomSpectralSeq C r₀) (r₁ : ℤ) (hr₁ : r₀ ≤ r₁) : Prop :=
   ∀ (r : ℤ) (hr : r₁ ≤ r) (i j : ℤ × ℤ), (E.page r (hr₁.trans hr)).d i j = 0
+
 lemma CollapsesAt_iff {r₀ : ℤ} (E : CohomSpectralSeq C r₀) (r₁ : ℤ) (hr₁ : r₀ ≤ r₁) :
     CollapsesAt E r₁ hr₁ ↔
       ∀ (r : ℤ) (hr : r₁ ≤ r) (i j : ℤ × ℤ), (E.page r (hr₁.trans hr)).d i j = 0 := Iff.rfl
@@ -1150,6 +1191,7 @@ theorem collapseAtTwo_gradedIso {E : CohomSpectralSeq C 2} {H : ℤ → C}
     (hcol : CollapsesAt E 2 le_rfl) (p q : ℤ) :
     Nonempty (gradedPiece F hconv.antitone p (p + q) ≅ (E.page 2 le_rfl).X (p, q)) :=
   ⟨collapseAtTwoGradedIso hconv hcol p q⟩
+
 private noncomputable def singleAxisCollapseIso {r₀ : ℤ} {E : CohomSpectralSeq C r₀}
     {H : ℤ → C} {F : ℤ → ∀ n : ℤ, Subobject (H n)} (hconv : ConvergesToFiltered E H F)
     (hcol : CollapsesAt E r₀ le_rfl) (n p₀ : ℤ)
@@ -1295,11 +1337,13 @@ structure FilteredConvergenceHom {r₀ : ℤ} {E₁ E₂ : CohomSpectralSeq C r�
       (h₂.gradedIso p q).hom ≫ (eInftyPageIsoOfLE h₂.stabilizes p q r hr₂).inv =
       (h₁.gradedIso p q).hom ≫ (eInftyPageIsoOfLE h₁.stabilizes p q r hr₁).inv ≫
         (specMap.hom r ((h₁.stabilizes.le_stabilizationPage (p, q)).trans hr₁)).f (p, q)
+
 private noncomputable def FilteredConvergenceHom.subMap {r₀ : ℤ} {E₁ E₂ : CohomSpectralSeq C r₀}
     {H₁ H₂ : ℤ → C} {F₁ : ℤ → ∀ n : ℤ, Subobject (H₁ n)} {F₂ : ℤ → ∀ n : ℤ, Subobject (H₂ n)}
     {h₁ : ConvergesToFiltered E₁ H₁ F₁} {h₂ : ConvergesToFiltered E₂ H₂ F₂}
     (Φ : FilteredConvergenceHom h₁ h₂) (p n : ℤ) : (F₁ p n : C) ⟶ (F₂ p n : C) :=
   Subobject.factorThru (F₂ p n) ((F₁ p n).arrow ≫ Φ.abutMap n) (Φ.preservesFiltration p n)
+
 private noncomputable def FilteredConvergenceHom.grMap {r₀ : ℤ} {E₁ E₂ : CohomSpectralSeq C r₀}
     {H₁ H₂ : ℤ → C} {F₁ : ℤ → ∀ n : ℤ, Subobject (H₁ n)} {F₂ : ℤ → ∀ n : ℤ, Subobject (H₂ n)}
     {h₁ : ConvergesToFiltered E₁ H₁ F₁} {h₂ : ConvergesToFiltered E₂ H₂ F₂}
@@ -1309,6 +1353,7 @@ private noncomputable def FilteredConvergenceHom.grMap {r₀ : ℤ} {E₁ E₂ :
     (Subobject.ofLE (F₂ (p + 1) n) (F₂ p n) (h₂.antitone n (by lia)))
     (Φ.subMap (p + 1) n) (Φ.subMap p n)
     (by rw [← cancel_mono (F₂ p n).arrow]; simp [FilteredConvergenceHom.subMap])
+
 private lemma comparison_gr_iso {r₀ : ℤ} {E₁ E₂ : CohomSpectralSeq C r₀}
     {H₁ H₂ : ℤ → C} {F₁ : ℤ → ∀ n : ℤ, Subobject (H₁ n)} {F₂ : ℤ → ∀ n : ℤ, Subobject (H₂ n)}
     {h₁ : ConvergesToFiltered E₁ H₁ F₁} {h₂ : ConvergesToFiltered E₂ H₂ F₂}

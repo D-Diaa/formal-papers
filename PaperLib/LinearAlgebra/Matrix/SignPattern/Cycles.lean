@@ -118,6 +118,7 @@ def empty (P : SignPattern ι) : CompositeCycle P where
 instance : Inhabited (CompositeCycle P) := ⟨empty P⟩
 
 @[simp, grind =] theorem empty_support (P : SignPattern ι) : (empty P).support = ∅ := by rfl
+
 @[simp, grind =] theorem empty_length (P : SignPattern ι) : (empty P).length = 0 := by rfl
 
 theorem length_eq_zero_iff {Γ : CompositeCycle P} : Γ.length = 0 ↔ Γ = empty P :=

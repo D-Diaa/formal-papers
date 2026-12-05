@@ -121,14 +121,19 @@ instance instSMulInt : SMul ℤ (IdelicBruhatSpace K) where
     exact ⟨𝔪, R, (n : ℂ) • ψ, by rw [map_smul, h]; ext c; simp [zsmul_eq_mul]⟩
 
 @[simp] theorem zero_apply (c : IdeleClassGroup (𝓞 K) K) : (0 : IdelicBruhatSpace K) c = 0 := rfl
+
 @[simp] theorem add_apply (φ₁ φ₂ : IdelicBruhatSpace K) (c : IdeleClassGroup (𝓞 K) K) :
     (φ₁ + φ₂) c = φ₁ c + φ₂ c := rfl
+
 @[simp] theorem neg_apply (φ : IdelicBruhatSpace K) (c : IdeleClassGroup (𝓞 K) K) :
     (-φ) c = -φ c := rfl
+
 @[simp] theorem sub_apply (φ₁ φ₂ : IdelicBruhatSpace K) (c : IdeleClassGroup (𝓞 K) K) :
     (φ₁ - φ₂) c = φ₁ c - φ₂ c := rfl
+
 @[simp] theorem smul_apply (a : ℂ) (φ : IdelicBruhatSpace K) (c : IdeleClassGroup (𝓞 K) K) :
     (a • φ) c = a * φ c := rfl
+
 @[simp] theorem real_smul_apply (a : ℝ) (φ : IdelicBruhatSpace K) (c : IdeleClassGroup (𝓞 K) K) :
     (a • φ) c = (a : ℂ) * φ c := rfl
 

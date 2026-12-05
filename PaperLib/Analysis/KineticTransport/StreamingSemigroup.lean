@@ -83,9 +83,11 @@ def kineticStream (t : ℝ) (f : E × E → ℝ) (p : E × E) : ℝ := f (p.1 - 
 
 theorem kineticStream_def (t : ℝ) (f : E × E → ℝ) (p : E × E) :
     kineticStream t f p = f (p.1 - t • p.2, p.2) := rfl
+
 @[simp, grind =]
 theorem kineticStream_apply (t : ℝ) (f : E × E → ℝ) (p : E × E) :
     kineticStream t f p = f (p.1 - t • p.2, p.2) := rfl
+
 @[simp, grind =]
 theorem kineticStream_zero (f : E × E → ℝ) : kineticStream 0 f = f := by ext ⟨x, v⟩; simp
 
@@ -93,17 +95,21 @@ theorem kineticStream_zero (f : E × E → ℝ) : kineticStream 0 f = f := by ex
 theorem kineticStream_add (s t : ℝ) (f : E × E → ℝ) :
     kineticStream s (kineticStream t f) = kineticStream (s + t) f := by
   ext ⟨x, v⟩; simp only [kineticStream_apply, sub_sub, ← add_smul]
+
 @[simp, grind =]
 theorem kineticStream_comp_neg (t : ℝ) (f : E × E → ℝ) :
     kineticStream (-t) (kineticStream t f) = f := by
   rw [kineticStream_add, neg_add_cancel, kineticStream_zero]
+
 @[simp, grind =]
 theorem kineticStream_neg_comp (t : ℝ) (f : E × E → ℝ) :
     kineticStream t (kineticStream (-t) f) = f := by
   rw [kineticStream_add, add_neg_cancel, kineticStream_zero]
+
 @[simp]
 theorem kineticStream_smul (t c : ℝ) (f : E × E → ℝ) :
     kineticStream t (fun p ↦ c * f p) = fun p ↦ c * kineticStream t f p := rfl
+
 @[simp]
 theorem kineticStream_fun_add (t : ℝ) (f g : E × E → ℝ) :
     kineticStream t (fun p ↦ f p + g p) =
@@ -123,12 +129,15 @@ def kineticStreamEquiv (t : ℝ) : (E × E) ≃ᵐ (E × E) where
 
 theorem kineticStreamEquiv_def (t : ℝ) (p : E × E) :
     kineticStreamEquiv t p = (p.1 - t • p.2, p.2) := rfl
+
 @[simp, grind =]
 theorem kineticStreamEquiv_apply (t : ℝ) (p : E × E) :
     kineticStreamEquiv t p = (p.1 - t • p.2, p.2) := rfl
+
 @[simp, grind =]
 theorem kineticStreamEquiv_symm_apply (t : ℝ) (p : E × E) :
     (kineticStreamEquiv t).symm p = (p.1 + t • p.2, p.2) := rfl
+
 @[simp, grind =]
 theorem kineticStreamEquiv_symm (t : ℝ) :
     (kineticStreamEquiv (d := d) t).symm = kineticStreamEquiv (-t) := by
@@ -218,9 +227,11 @@ def velWeightMul (ℓ : ℝ) (f : E × E → ℝ) (p : E × E) : ℝ :=
 
 theorem velWeightMul_def (ℓ : ℝ) (f : E × E → ℝ) (p : E × E) :
     velWeightMul ℓ f p = (1 + ‖p.2‖ ^ 2) ^ (ℓ / 2) * f p := rfl
+
 @[simp, grind =]
 theorem velWeightMul_apply (ℓ : ℝ) (f : E × E → ℝ) (p : E × E) :
     velWeightMul ℓ f p = (1 + ‖p.2‖ ^ 2) ^ (ℓ / 2) * f p := rfl
+
 @[simp, grind =]
 theorem velWeightMul_zero (f : E × E → ℝ) : velWeightMul 0 f = f := by ext p; simp
 
@@ -229,10 +240,12 @@ theorem velWeightMul_add (ℓ₁ ℓ₂ : ℝ) (f : E × E → ℝ) :
     velWeightMul ℓ₁ (velWeightMul ℓ₂ f) = velWeightMul (ℓ₁ + ℓ₂) f := by
   ext p; have hpos : (0 : ℝ) < 1 + ‖p.2‖ ^ 2 := by positivity
   simp only [velWeightMul_apply, ← mul_assoc, ← Real.rpow_add hpos]; congr 2; ring
+
 @[simp, grind =]
 theorem velWeightMul_neg_comp (ℓ : ℝ) (f : E × E → ℝ) :
     velWeightMul (-ℓ) (velWeightMul ℓ f) = f := by
   rw [velWeightMul_add, neg_add_cancel, velWeightMul_zero]
+
 @[simp, grind =]
 theorem velWeightMul_comp_neg (ℓ : ℝ) (f : E × E → ℝ) :
     velWeightMul ℓ (velWeightMul (-ℓ) f) = f := by
@@ -245,6 +258,7 @@ theorem velWeightMul_kineticStream (ℓ t : ℝ) (f : E × E → ℝ) :
 /-- Exact commutation with backward free streaming $U(-t)$. -/
 theorem velWeightMul_kineticStream_neg (ℓ t : ℝ) (f : E × E → ℝ) :
     velWeightMul ℓ (kineticStream (-t) f) = kineticStream (-t) (velWeightMul ℓ f) := rfl
+
 @[simp]
 theorem velWeightMul_fun_add (ℓ : ℝ) (f g : E × E → ℝ) :
     velWeightMul ℓ (fun p ↦ f p + g p) =
@@ -256,9 +270,11 @@ def kineticDuhamel (F : ℝ → E × E → ℝ) (t : ℝ) (p : E × E) : ℝ :=
 
 theorem kineticDuhamel_def (F : ℝ → E × E → ℝ) (t : ℝ) (p : E × E) :
     kineticDuhamel F t p = ∫ s in Set.Icc 0 t, kineticStream (t - s) (F s) p := rfl
+
 @[simp, grind =]
 theorem kineticDuhamel_apply (F : ℝ → E × E → ℝ) (t : ℝ) (p : E × E) :
     kineticDuhamel F t p = ∫ s in Set.Icc 0 t, kineticStream (t - s) (F s) p := rfl
+
 @[simp]
 theorem kineticDuhamel_zero (t : ℝ) :
     kineticDuhamel (d := d) (fun _ _ ↦ 0) t = fun _ ↦ 0 := by ext p; simp
@@ -277,9 +293,12 @@ section StrichartzFramework
 
 /-- Harmonic mean $\mathrm{HM}(p, r) = 2 / (p^{-1} + r^{-1})$ in `ℝ≥0∞`. -/
 def kineticHM (p r : ℝ≥0∞) : ℝ≥0∞ := 2 / (p⁻¹ + r⁻¹)
+
 theorem kineticHM_def (p r : ℝ≥0∞) : kineticHM p r = 2 / (p⁻¹ + r⁻¹) := rfl
+
 theorem kineticHM_comm (p r : ℝ≥0∞) : kineticHM p r = kineticHM r p := by
   rw [kineticHM_def, kineticHM_def, add_comm]
+
 @[simp, grind =]
 theorem kineticHM_self (a : ℝ≥0∞) : kineticHM a a = a := by
   rw [kineticHM_def, ← two_mul, ENNReal.div_eq_inv_mul,
@@ -292,15 +311,18 @@ def kineticPStar (d : ℕ) (a : ℝ≥0∞) : ℝ≥0∞ :=
   if d = 0 then 1
   else if ((d : ℝ≥0∞) + 1) / d ≤ a then (d : ℝ≥0∞) * a / (d + 1)
   else 1
+
 theorem kineticPStar_def (d : ℕ) (a : ℝ≥0∞) :
     kineticPStar d a = if d = 0 then 1
       else if ((d : ℝ≥0∞) + 1) / d ≤ a then (d : ℝ≥0∞) * a / (d + 1)
       else 1 := rfl
+
 theorem kineticPStar_of_ge {d : ℕ} (hd : 1 ≤ d) {a : ℝ≥0∞}
     (ha : ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞) ≤ a) :
     kineticPStar d a = (d : ℝ≥0∞) * a / ((d : ℝ≥0∞) + 1) := by
   have hd0 : d ≠ 0 := by omega
   simp [kineticPStar_def, hd0, ha]
+
 theorem kineticPStar_of_lt {d : ℕ} {a : ℝ≥0∞}
     (ha : a < ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞)) : kineticPStar d a = 1 := by
   rw [kineticPStar_def]; split_ifs with hd0 hge
@@ -314,17 +336,20 @@ def kineticRStar (d : ℕ) (a : ℝ≥0∞) : ℝ≥0∞ :=
   else if ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞) ≤ a then
     if d = 1 then ∞ else (d : ℝ≥0∞) * a / ((d : ℝ≥0∞) - 1)
   else a / (2 - a)
+
 theorem kineticRStar_def (d : ℕ) (a : ℝ≥0∞) :
     kineticRStar d a = if d = 0 then ∞
       else if ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞) ≤ a then
         if d = 1 then ∞ else (d : ℝ≥0∞) * a / ((d : ℝ≥0∞) - 1)
       else a / (2 - a) := rfl
+
 theorem kineticRStar_of_ge {d : ℕ} (hd : 2 ≤ d) {a : ℝ≥0∞}
     (ha : ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞) ≤ a) :
     kineticRStar d a = (d : ℝ≥0∞) * a / ((d : ℝ≥0∞) - 1) := by
   have hd0 : d ≠ 0 := by omega
   have hd1 : d ≠ 1 := by omega
   simp [kineticRStar_def, hd0, hd1, ha]
+
 theorem kineticRStar_of_lt {d : ℕ} (hd : 1 ≤ d) {a : ℝ≥0∞}
     (ha : a < ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞)) : kineticRStar d a = a / (2 - a) := by
   have hd0 : d ≠ 0 := by omega
@@ -338,6 +363,7 @@ def IsKtAdmissible (d : ℕ) (q r p : ℝ≥0∞) : Prop :=
     q⁻¹ + ((d : ℝ≥0∞) / 2) * r⁻¹ = ((d : ℝ≥0∞) / 2) * p⁻¹ ∧
     kineticPStar d a ≤ p ∧ p ≤ a ∧ a ≤ r ∧ r ≤ kineticRStar d a ∧
     ¬ (d = 1 ∧ a < ∞ ∧ q = a ∧ r = ∞ ∧ p = a / 2)
+
 @[simp, grind =]
 theorem isKtAdmissible_iff (d : ℕ) (q r p : ℝ≥0∞) :
     IsKtAdmissible d q r p ↔
@@ -352,6 +378,7 @@ def IsKtEndpoint (d : ℕ) (q r p : ℝ≥0∞) : Prop :=
   let a := kineticHM p r
   1 ≤ d ∧ ((d : ℝ≥0∞) + 1) / (d : ℝ≥0∞) ≤ a ∧ a < ∞ ∧
     q = a ∧ r = kineticRStar d a ∧ p = kineticPStar d a
+
 @[simp, grind =]
 theorem isKtEndpoint_iff (d : ℕ) (q r p : ℝ≥0∞) :
     IsKtEndpoint d q r p ↔
@@ -417,16 +444,20 @@ def lpNormENN {α : Type*} [MeasurableSpace α] (f : α → ℝ≥0∞) (p : ℝ
 theorem lpNormENN_def {α : Type*} [MeasurableSpace α] (f : α → ℝ≥0∞) (p : ℝ≥0∞)
     (μ : Measure α) : lpNormENN f p μ = if p = 0 then 0 else if p = ∞ then essSup f μ
       else (∫⁻ x, f x ^ p.toReal ∂μ) ^ (1 / p.toReal) := rfl
+
 @[simp, grind =]
 theorem lpNormENN_zero_exp {α : Type*} [MeasurableSpace α] (f : α → ℝ≥0∞)
     (μ : Measure α) : lpNormENN f 0 μ = 0 := by simp [lpNormENN_def]
+
 @[simp, grind =]
 theorem lpNormENN_top_exp {α : Type*} [MeasurableSpace α] (f : α → ℝ≥0∞)
     (μ : Measure α) : lpNormENN f ∞ μ = essSup f μ := by simp [lpNormENN_def]
+
 theorem lpNormENN_of_ne_zero_ne_top {α : Type*} [MeasurableSpace α] (f : α → ℝ≥0∞)
     {p : ℝ≥0∞} (hp0 : p ≠ 0) (hpTop : p ≠ ∞) (μ : Measure α) :
     lpNormENN f p μ = (∫⁻ x, f x ^ p.toReal ∂μ) ^ (1 / p.toReal) := by
   simp [lpNormENN_def, hp0, hpTop]
+
 @[simp]
 theorem lpNormENN_zero_fun {α : Type*} [MeasurableSpace α] (p : ℝ≥0∞) (μ : Measure α) :
     lpNormENN (fun _ : α ↦ (0 : ℝ≥0∞)) p μ = 0 := by

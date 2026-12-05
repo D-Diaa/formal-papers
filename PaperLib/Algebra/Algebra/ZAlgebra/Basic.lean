@@ -88,8 +88,10 @@ variable {C : ℤ → ℤ → Type v} [∀ i j, AddCommMonoid (C i j)] [∀ i j,
 
 /-- `B` is upper triangular if every strictly lower-triangular component (`j < i`) is trivial. -/
 def IsUpperTriangular (_B : ZAlgebra R C) : Prop := ∀ ⦃i j : ℤ⦄, j < i → Subsingleton (C i j)
+
 @[grind =] theorem isUpperTriangular_iff (B : ZAlgebra R C) :
     B.IsUpperTriangular ↔ ∀ ⦃i j : ℤ⦄, j < i → Subsingleton (C i j) := Iff.rfl
+
 theorem eq_zero_of_lt {B : ZAlgebra R C} (hB : B.IsUpperTriangular) {i j : ℤ} (hij : j < i)
     (x : C i j) : x = 0 := @Subsingleton.elim _ (hB hij) x 0
 
@@ -101,14 +103,22 @@ theorem eq_zero_of_lt {B : ZAlgebra R C} (hB : B.IsUpperTriangular) {i j : ℤ} 
 namespace Diag
 variable (B : ZAlgebra R C) (i : ℤ)
 theorem val_injective : Function.Injective (Diag.val (B := B) (i := i)) := fun _ _ ↦ Diag.ext
+
 instance : Zero (B.Diag i) := ⟨⟨0⟩⟩
+
 instance : One (B.Diag i) := ⟨⟨B.one i⟩⟩
+
 instance : Add (B.Diag i) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Mul (B.Diag i) := ⟨fun x y ↦ ⟨B.mul x.val y.val⟩⟩
+
 instance : SMul ℕ (B.Diag i) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul R (B.Diag i) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance : AddCommMonoid (B.Diag i) :=
   (val_injective B i).addCommMonoid Diag.val rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance : Semiring (B.Diag i) where
   left_distrib x y z := Diag.ext (map_add (B.mul x.val) y.val z.val)
   right_distrib x y z := Diag.ext (by
@@ -119,25 +129,34 @@ instance : Semiring (B.Diag i) where
   mul_assoc x y z := Diag.ext (B.mul_assoc x.val y.val z.val)
   one_mul x := Diag.ext (B.one_mul x.val)
   mul_one x := Diag.ext (B.mul_one x.val)
+
 instance : Module R (B.Diag i) :=
   (val_injective B i).module R ⟨⟨Diag.val, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)
+
 instance : Algebra R (B.Diag i) := Algebra.ofModule
   (fun r x y ↦ Diag.ext (by
     change B.mul (r • x.val) y.val = r • B.mul x.val y.val; rw [map_smul, LinearMap.smul_apply]))
   (fun r x y ↦ Diag.ext (map_smul (B.mul x.val) r y.val))
 
 @[simp] theorem val_zero : (0 : B.Diag i).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : B.Diag i).val = B.one i := rfl
+
 @[simp] theorem val_add (x y : B.Diag i) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_mul (x y : B.Diag i) : (x * y).val = B.mul x.val y.val := rfl
+
 @[simp] theorem val_smul (r : R) (x : B.Diag i) : (r • x).val = r • x.val := rfl
+
 @[simp] theorem val_algebraMap (r : R) : (algebraMap R (B.Diag i) r).val = r • B.one i := rfl
 
 /-- The canonical $R$-linear equivalence `B.Diag i ≃ₗ[R] C i i`. -/
 def linearEquiv : B.Diag i ≃ₗ[R] C i i :=
   { toFun := Diag.val, invFun := fun x ↦ ⟨x⟩, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem linearEquiv_apply (x : B.Diag i) : Diag.linearEquiv B i x = x.val := by rfl
+
 @[simp] theorem linearEquiv_symm_apply (x : C i i) : (Diag.linearEquiv B i).symm x = ⟨x⟩ := by rfl
 end Diag
 end BasicAPI
@@ -154,7 +173,9 @@ instance (B : ZAlgebra R C) (i : ℤ) : Ring (B.Diag i) where
   zsmul_succ' n x := Diag.ext (SubNegMonoid.zsmul_succ' n x.val)
   zsmul_neg' n x := Diag.ext (SubNegMonoid.zsmul_neg' n x.val)
   neg_add_cancel x := Diag.ext (neg_add_cancel x.val)
+
 @[simp] theorem Diag.val_neg (B : ZAlgebra R C) (i : ℤ) (x : B.Diag i) : (-x).val = -x.val := rfl
+
 @[simp] theorem Diag.val_sub (B : ZAlgebra R C) (i : ℤ) (x y : B.Diag i) :
     (x - y).val = x.val - y.val := rfl
 end DiagRing
@@ -180,24 +201,34 @@ namespace ZAlgebraHom
 variable {B₁ : ZAlgebra R C₁} {B₂ : ZAlgebra R C₂} {B₃ : ZAlgebra R C₃}
 @[ext] theorem ext {f g : ZAlgebraHom B₁ B₂} (h : ∀ {i j : ℤ} (x : C₁ i j), f.toFun x = g.toFun x) :
     f = g := by cases f; cases g; simp only [mk.injEq]; funext i j; exact LinearMap.ext h
+
 @[simp] theorem map_one (f : ZAlgebraHom B₁ B₂) (i : ℤ) :
     f.toFun (B₁.one i) = B₂.one i := f.map_one' i
+
 @[simp] theorem map_mul (f : ZAlgebraHom B₁ B₂) {i j k : ℤ} (a : C₁ i j) (b : C₁ j k) :
     f.toFun (B₁.mul a b) = B₂.mul (f.toFun a) (f.toFun b) := f.map_mul' a b
+
 /-- Identity $\mathbb{Z}$-algebra homomorphism. -/
 def id (B : ZAlgebra R C₁) : ZAlgebraHom B B := ⟨LinearMap.id, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp] theorem id_toFun (B : ZAlgebra R C₁) (i j : ℤ) :
     (id B).toFun (i := i) (j := j) = LinearMap.id := by rfl
+
 /-- Composition of $\mathbb{Z}$-algebra homomorphisms. -/
 def comp (g : ZAlgebraHom B₂ B₃) (f : ZAlgebraHom B₁ B₂) : ZAlgebraHom B₁ B₃ :=
   ⟨fun {i j} ↦ g.toFun.comp (f.toFun (i := i) (j := j)), fun _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 @[simp] theorem comp_toFun (g : ZAlgebraHom B₂ B₃) (f : ZAlgebraHom B₁ B₂) (i j : ℤ) :
     (g.comp f).toFun (i := i) (j := j) = g.toFun.comp f.toFun := by rfl
+
 @[simp] theorem id_comp (f : ZAlgebraHom B₁ B₂) : (id B₂).comp f = f := by ext; rfl
+
 @[simp] theorem comp_id (f : ZAlgebraHom B₁ B₂) : f.comp (id B₁) = f := by ext; rfl
+
 theorem comp_assoc {C₄ : ℤ → ℤ → Type*} [∀ i j, AddCommMonoid (C₄ i j)] [∀ i j, Module R (C₄ i j)]
     {B₄ : ZAlgebra R C₄} (h : ZAlgebraHom B₃ B₄) (g : ZAlgebraHom B₂ B₃) (f : ZAlgebraHom B₁ B₂) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
+
 /-- Induced $R$-algebra homomorphism on the `i`-th diagonal algebra. -/
 def diagAlgHom (f : ZAlgebraHom B₁ B₂) (i : ℤ) : B₁.Diag i →ₐ[R] B₂.Diag i :=
   { toFun := fun x ↦ ⟨f.toFun x.val⟩, map_one' := ZAlgebra.Diag.ext (f.map_one i),
@@ -205,6 +236,7 @@ def diagAlgHom (f : ZAlgebraHom B₁ B₂) (i : ℤ) : B₁.Diag i →ₐ[R] B�
     map_zero' := ZAlgebra.Diag.ext (map_zero f.toFun),
     map_add' := fun x y ↦ ZAlgebra.Diag.ext (map_add f.toFun x.val y.val),
     commutes' := fun _ ↦ ZAlgebra.Diag.ext (by simp) }
+
 @[simp] theorem diagAlgHom_apply (f : ZAlgebraHom B₁ B₂) (i : ℤ) (x : B₁.Diag i) :
     (f.diagAlgHom i x).val = f.toFun x.val := by rfl
 end ZAlgebraHom
@@ -225,9 +257,11 @@ variable {B₁ : ZAlgebra R C₁} {B₂ : ZAlgebra R C₂} {B₃ : ZAlgebra R C�
 /-- Reflexive $\mathbb{Z}$-algebra equivalence. -/
 def refl (B : ZAlgebra R C₁) : ZAlgebraEquiv B B :=
   ⟨ZAlgebraHom.id B, ZAlgebraHom.id B, ZAlgebraHom.id_comp _, ZAlgebraHom.id_comp _⟩
+
 /-- Symmetry of $\mathbb{Z}$-algebra equivalences. -/
 def symm (e : ZAlgebraEquiv B₁ B₂) : ZAlgebraEquiv B₂ B₁ :=
   ⟨e.invHom, e.toHom, e.right_inv, e.left_inv⟩
+
 /-- Transitivity of $\mathbb{Z}$-algebra equivalences. -/
 def trans (e₁ : ZAlgebraEquiv B₁ B₂) (e₂ : ZAlgebraEquiv B₂ B₃) : ZAlgebraEquiv B₁ B₃ :=
   ⟨e₂.toHom.comp e₁.toHom, e₁.invHom.comp e₂.invHom,
@@ -235,20 +269,27 @@ def trans (e₁ : ZAlgebraEquiv B₁ B₂) (e₂ : ZAlgebraEquiv B₂ B₃) : ZA
       ZAlgebraHom.id_comp, e₁.left_inv],
     by rw [ZAlgebraHom.comp_assoc, ← ZAlgebraHom.comp_assoc e₁.toHom, e₁.right_inv,
       ZAlgebraHom.id_comp, e₂.right_inv]⟩
+
 @[simp] theorem apply_symm_apply (e : ZAlgebraEquiv B₁ B₂) {i j : ℤ} (y : C₂ i j) :
     e.toHom.toFun (e.invHom.toFun y) = y := by
   simpa using congrArg (fun φ : ZAlgebraHom B₂ B₂ ↦ φ.toFun y) e.right_inv
+
 @[simp] theorem symm_apply_apply (e : ZAlgebraEquiv B₁ B₂) {i j : ℤ} (x : C₁ i j) :
     e.invHom.toFun (e.toHom.toFun x) = x := by
   simpa using congrArg (fun φ : ZAlgebraHom B₁ B₁ ↦ φ.toFun x) e.left_inv
+
 @[simp] theorem refl_toHom (B : ZAlgebra R C₁) : (refl B).toHom = ZAlgebraHom.id B := by rfl
+
 @[simp] theorem symm_toHom (e : ZAlgebraEquiv B₁ B₂) : e.symm.toHom = e.invHom := by rfl
+
 @[simp] theorem trans_toHom (e₁ : ZAlgebraEquiv B₁ B₂) (e₂ : ZAlgebraEquiv B₂ B₃) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := by rfl
+
 /-- Induced $R$-linear equivalence on each `(i, j)`-component. -/
 def toLinearEquiv (e : ZAlgebraEquiv B₁ B₂) (i j : ℤ) : C₁ i j ≃ₗ[R] C₂ i j :=
   { e.toHom.toFun with
     invFun := e.invHom.toFun, left_inv := e.symm_apply_apply, right_inv := e.apply_symm_apply }
+
 /-- Induced $R$-algebra equivalence on the `i`-th diagonal algebra. -/
 def diagAlgEquiv (e : ZAlgebraEquiv B₁ B₂) (i : ℤ) : B₁.Diag i ≃ₐ[R] B₂.Diag i :=
   { toFun := fun x ↦ ⟨e.toHom.toFun x.val⟩, invFun := fun x ↦ ⟨e.invHom.toFun x.val⟩,
@@ -278,9 +319,12 @@ def op (B : ZAlgebra R C) : ZAlgebra R (fun i j ↦ C (-j) (-i)) :=
   ⟨fun {i j k} ↦ LinearMap.mk₂' R R (fun (a : C (-j) (-i)) (b : C (-k) (-j)) ↦ B.mul b a)
       (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp),
     fun i ↦ B.one (-i), fun a b c ↦ (B.mul_assoc c b a).symm, B.mul_one, B.one_mul⟩
+
 @[simp] theorem op_mul (B : ZAlgebra R C) {i j k : ℤ} (a : C (-j) (-i)) (b : C (-k) (-j)) :
     B.op.mul a b = B.mul b a := by rfl
+
 @[simp] theorem op_one (B : ZAlgebra R C) (i : ℤ) : B.op.one i = B.one (-i) := by rfl
+
 theorem isUpperTriangular_op_iff (B : ZAlgebra R C) :
     B.op.IsUpperTriangular ↔ B.IsUpperTriangular :=
   ⟨fun h i j hij ↦ by simpa only [Int.neg_neg] using h (i := -j) (j := -i) (by omega),
@@ -294,6 +338,7 @@ def diagOpAlgEquiv (B : ZAlgebra R C) (i : ℤ) : B.op.Diag i ≃ₐ[R] (B.Diag 
 
 theorem castComponent_one (B : ZAlgebra R C) {i₁ i₂ : ℤ} (h : i₁ = i₂) :
     castComponent R C h h (B.one i₁) = B.one i₂ := by cases h; rfl
+
 theorem castComponent_mul (B : ZAlgebra R C) {i₁ i₂ j₁ j₂ k₁ k₂ : ℤ}
     (hi : i₁ = i₂) (hj : j₁ = j₂) (hk : k₁ = k₂) (a : C i₁ j₁) (b : C j₁ k₁) :
     castComponent R C hi hk (B.mul a b) =
@@ -319,20 +364,26 @@ def opOpEquiv (B : ZAlgebra R C) : ZAlgebraEquiv B.op.op B where
 /-- Shifting `B` by `n : ℤ` yields the $\mathbb{Z}$-algebra on `(i, j) ↦ C (i + n) (j + n)`. -/
 def shift (B : ZAlgebra R C) (n : ℤ) : ZAlgebra R (fun i j ↦ C (i + n) (j + n)) :=
   ⟨B.mul, fun i ↦ B.one (i + n), B.mul_assoc, B.one_mul, B.mul_one⟩
+
 @[simp] theorem shift_mul (B : ZAlgebra R C) (n : ℤ) {i j k : ℤ}
     (a : C (i + n) (j + n)) (b : C (j + n) (k + n)) : (B.shift n).mul a b = B.mul a b := by rfl
+
 @[simp] theorem shift_one (B : ZAlgebra R C) (n i : ℤ) : (B.shift n).one i = B.one (i + n) := by rfl
+
 theorem isUpperTriangular_shift_iff (B : ZAlgebra R C) (n : ℤ) :
     (B.shift n).IsUpperTriangular ↔ B.IsUpperTriangular :=
   ⟨fun h i j hij ↦ by simpa only [sub_add_cancel] using h (i := i - n) (j := j - n) (by omega),
     fun h _ _ hij ↦ h (by omega)⟩
+
 /-- The `i`-th diagonal algebra of `B.shift n` is isomorphic to `B.Diag (i + n)`. -/
 def diagShiftAlgEquiv (B : ZAlgebra R C) (n i : ℤ) : (B.shift n).Diag i ≃ₐ[R] B.Diag (i + n) :=
   { toFun := fun x ↦ ⟨x.val⟩, invFun := fun x ↦ ⟨x.val⟩,
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl }
+
 /-- `B` is shift-periodic if it is equivalent to `B.shift n` for every `n : ℤ`. -/
 def IsShiftPeriodic (B : ZAlgebra R C) : Prop := ∀ n : ℤ, Nonempty (ZAlgebraEquiv (B.shift n) B)
+
 @[grind =] theorem isShiftPeriodic_iff (B : ZAlgebra R C) :
     B.IsShiftPeriodic ↔ ∀ n : ℤ, Nonempty (ZAlgebraEquiv (B.shift n) B) := Iff.rfl
 end OpAndShift
@@ -347,9 +398,11 @@ variable {R : Type u} [CommSemiring R] {S : Type v} [Semiring S] [Algebra R S]
 /-- `(i, j)`-graded piece `Submodule R S` of `𝒜`: `𝒜 (j - i).toNat` for `i ≤ j`, `⊥` for `j < i`. -/
 def gradedPiece (𝒜 : ℕ → Submodule R S) (i j : ℤ) : Submodule R S :=
   if i ≤ j then 𝒜 (j - i).toNat else ⊥
+
 @[simp] theorem mem_gradedPiece_iff (𝒜 : ℕ → Submodule R S) {i j : ℤ} {x : S} :
     x ∈ gradedPiece 𝒜 i j ↔ (i ≤ j ∧ x ∈ 𝒜 (j - i).toNat) ∨ (j < i ∧ x = 0) := by
   by_cases hij : i ≤ j <;> simp [gradedPiece, hij, not_lt.mpr, lt_of_not_ge]
+
 theorem gradedPiece_shift (𝒜 : ℕ → Submodule R S) (n i j : ℤ) :
     gradedPiece 𝒜 (i + n) (j + n) = gradedPiece 𝒜 i j := by
   by_cases hij : i ≤ j
@@ -378,8 +431,10 @@ def ofGraded (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜] :
 @[simp] theorem ofGraded_mul_coe (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜]
     {i j k : ℤ} (a : gradedPiece 𝒜 i j) (b : gradedPiece 𝒜 j k) :
     ((ofGraded 𝒜).mul a b : S) = a.1 * b.1 := by rfl
+
 @[simp] theorem ofGraded_one_coe (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜] (i : ℤ) :
     ((ofGraded 𝒜).one i : S) = 1 := by rfl
+
 theorem ofGraded_isUpperTriangular (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜] :
     (ofGraded 𝒜).IsUpperTriangular := fun i j hij ↦ ⟨fun x y ↦ Subtype.ext <| by
   have h0 (z : gradedPiece 𝒜 i j) : (z : S) = 0 := by
@@ -391,8 +446,10 @@ theorem ofGraded_isUpperTriangular (𝒜 : ℕ → Submodule R S) [SetLike.Grade
 /-- For `i ≤ j`, `gradedPiece 𝒜 i j` is $R$-linearly equivalent to `𝒜 (j - i).toNat`. -/
 def ofGradedPieceEquiv (𝒜 : ℕ → Submodule R S) {i j : ℤ} (hij : i ≤ j) :
     gradedPiece 𝒜 i j ≃ₗ[R] 𝒜 (j - i).toNat := LinearEquiv.ofEq _ _ (by simp [gradedPiece, hij])
+
 @[simp] theorem ofGradedPieceEquiv_coe (𝒜 : ℕ → Submodule R S) {i j : ℤ} (hij : i ≤ j)
     (x : gradedPiece 𝒜 i j) : (ofGradedPieceEquiv 𝒜 hij x : S) = x.1 := by rfl
+
 @[simp] theorem ofGradedPieceEquiv_symm_coe (𝒜 : ℕ → Submodule R S) {i j : ℤ} (hij : i ≤ j)
     (x : 𝒜 (j - i).toNat) : ((ofGradedPieceEquiv 𝒜 hij).symm x : S) = x.1 := by rfl
 
@@ -407,6 +464,7 @@ def ofGradedDiagAlgEquiv (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid �
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl,
     commutes' := fun _ ↦ Subtype.ext (by simp [Algebra.algebraMap_eq_smul_one]) }
+
 @[simp] theorem ofGradedDiagAlgEquiv_coe (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜]
     (i : ℤ) (x : (ofGraded 𝒜).Diag i) : ((ofGradedDiagAlgEquiv 𝒜 i x : 𝒜 0) : S) = x.val.1 := by rfl
 
@@ -418,6 +476,7 @@ def ofGradedShiftEquiv (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜
     ⟨fun {i j} ↦ (LinearEquiv.ofEq _ _ (gradedPiece_shift 𝒜 n i j).symm).toLinearMap,
       fun _ ↦ Subtype.ext rfl, fun _ _ ↦ Subtype.ext rfl⟩,
     by ext; rfl, by ext; rfl⟩
+
 theorem ofGraded_isShiftPeriodic (𝒜 : ℕ → Submodule R S) [SetLike.GradedMonoid 𝒜] :
     (ofGraded 𝒜).IsShiftPeriodic := fun n ↦ ⟨ofGradedShiftEquiv 𝒜 n⟩
 end ZAlgebra
@@ -449,23 +508,28 @@ variable {B : ZAlgebra R C} {M : ℤ → Type w} [∀ i, AddCommMonoid (M i)] [�
 @[ext] theorem ext {N₁ N₂ : ZAlgebraModule R B M}
     (h : ∀ {i j : ℤ} (a : C i j) (m : M j), N₁.smul a m = N₂.smul a m) : N₁ = N₂ := by
   cases N₁; cases N₂; simp only [mk.injEq]; funext i j; exact LinearMap.ext₂ h
+
 /-- The diagonal algebra `B.Diag i` acts on `M i` as a module. -/
 @[instance_reducible] def diagModule (N : ZAlgebraModule R B M) (i : ℤ) : Module (B.Diag i) (M i) :=
   { smul := fun a m ↦ N.smul a.val m, one_smul := N.one_smul,
     mul_smul := fun a b m ↦ N.mul_smul a.val b.val m,
     smul_zero := fun a ↦ map_zero (N.smul a.val), smul_add := fun a ↦ map_add (N.smul a.val),
     add_smul := fun _ _ _ ↦ by simp [HSMul.hSMul], zero_smul := fun _ ↦ by simp [HSMul.hSMul] }
+
 /-- Shift of a `B`-module by `n : ℤ`, yielding a `(B.shift n)`-module on `i ↦ M (i + n)`. -/
 def shift (N : ZAlgebraModule R B M) (n : ℤ) :
     ZAlgebraModule R (B.shift n) (fun i ↦ M (i + n)) := ⟨N.smul, N.mul_smul, N.one_smul⟩
+
 @[simp] theorem shift_smul (N : ZAlgebraModule R B M) (n : ℤ) {i j : ℤ}
     (a : C (i + n) (j + n)) (m : M (j + n)) : (N.shift n).smul a m = N.smul a m := by rfl
+
 /-- Restriction of scalars along `f : ZAlgebraHom B₁ B`. -/
 def comap {C₁ : ℤ → ℤ → Type v₁} [∀ i j, AddCommMonoid (C₁ i j)] [∀ i j, Module R (C₁ i j)]
     {B₁ : ZAlgebra R C₁} (f : ZAlgebraHom B₁ B) (N : ZAlgebraModule R B M) :
     ZAlgebraModule R B₁ M :=
   ⟨fun {i j} ↦ N.smul.comp (f.toFun (i := i) (j := j)), fun _ _ _ ↦ by simp [N.mul_smul],
     fun _ ↦ by simp⟩
+
 @[simp] theorem comap_smul {C₁ : ℤ → ℤ → Type v₁} [∀ i j, AddCommMonoid (C₁ i j)]
     [∀ i j, Module R (C₁ i j)] {B₁ : ZAlgebra R C₁} (f : ZAlgebraHom B₁ B)
     (N : ZAlgebraModule R B M) {i j : ℤ} (a : C₁ i j) (m : M j) :
@@ -492,18 +556,25 @@ variable {N₁ : ZAlgebraModule R B M₁} {N₂ : ZAlgebraModule R B M₂} {N₃
 @[ext] theorem ext {f g : ZAlgebraModuleHom N₁ N₂}
     (h : ∀ {i : ℤ} (x : M₁ i), f.toFun x = g.toFun x) : f = g := by
   cases f; cases g; simp only [mk.injEq]; funext i; exact LinearMap.ext h
+
 @[simp] theorem map_smul (f : ZAlgebraModuleHom N₁ N₂) {i j : ℤ} (a : C i j) (m : M₁ j) :
     f.toFun (N₁.smul a m) = N₂.smul a (f.toFun m) := f.map_smul' a m
+
 /-- Identity homomorphism of a `B`-module. -/
 def id (N : ZAlgebraModule R B M₁) : ZAlgebraModuleHom N N := ⟨LinearMap.id, fun _ _ ↦ rfl⟩
+
 @[simp] theorem id_toFun (N : ZAlgebraModule R B M₁) (i : ℤ) :
     (id N).toFun (i := i) = LinearMap.id := by rfl
+
 /-- Composition of `B`-module homomorphisms. -/
 def comp (g : ZAlgebraModuleHom N₂ N₃) (f : ZAlgebraModuleHom N₁ N₂) : ZAlgebraModuleHom N₁ N₃ :=
   ⟨fun {i} ↦ g.toFun.comp (f.toFun (i := i)), fun _ _ ↦ by simp⟩
+
 @[simp] theorem comp_toFun (g : ZAlgebraModuleHom N₂ N₃) (f : ZAlgebraModuleHom N₁ N₂) (i : ℤ) :
     (g.comp f).toFun (i := i) = g.toFun.comp f.toFun := by rfl
+
 @[simp] theorem id_comp (f : ZAlgebraModuleHom N₁ N₂) : (id N₂).comp f = f := by ext; rfl
+
 @[simp] theorem comp_id (f : ZAlgebraModuleHom N₁ N₂) : f.comp (id N₁) = f := by ext; rfl
 end ZAlgebraModuleHom
 
@@ -514,6 +585,7 @@ variable {S : Type*} [Semiring S] [Algebra R S] (𝒜 : ℕ → Submodule R S) [
 /-- `ℤ`-graded piece of `ℳ : ℕ → Submodule R M`: `ℳ (-i).toNat` for `i ≤ 0`, `⊥` for `0 < i`. -/
 def gradedPiece {M : Type*} [AddCommMonoid M] [Module R M] (ℳ : ℕ → Submodule R M) (i : ℤ) :
     Submodule R M := if i ≤ 0 then ℳ (-i).toNat else ⊥
+
 @[simp] theorem mem_gradedPiece_iff {M : Type*} [AddCommMonoid M] [Module R M]
     (ℳ : ℕ → Submodule R M) {i : ℤ} {m : M} :
     m ∈ gradedPiece ℳ i ↔ (i ≤ 0 ∧ m ∈ ℳ (-i).toNat) ∨ (0 < i ∧ m = 0) := by
@@ -542,6 +614,7 @@ def ofGraded {M : Type*} [AddCommMonoid M] [Module R M] [Module S M] [IsScalarTo
     [IsScalarTower R S M] (ℳ : ℕ → Submodule R M) [SetLike.GradedSMul 𝒜 ℳ]
     {i j : ℤ} (a : ZAlgebra.gradedPiece 𝒜 i j) (m : gradedPiece ℳ j) :
     (((ofGraded 𝒜 ℳ).smul a m : gradedPiece ℳ i) : M) = a.1 • m.1 := by rfl
+
 /-- For `k : ℕ`, `gradedPiece ℳ (-k)` is $R$-linearly equivalent to `ℳ k`. -/
 def gradedPieceNegNatEquiv {M : Type*} [AddCommMonoid M] [Module R M]
     (ℳ : ℕ → Submodule R M) (k : ℕ) : gradedPiece ℳ (-k : ℤ) ≃ₗ[R] ℳ k :=
@@ -639,6 +712,7 @@ variable [SetLike τ M] [AddSubmonoidClass τ M] (ℳ : ℕ → τ) [SetLike.Gra
 def gradeZeroSubmodule (k : ℕ) : Submodule (SetLike.GradeZero.subsemiring 𝒜) M :=
   { carrier := (ℳ k : Set M), add_mem' := add_mem, zero_mem' := zero_mem (ℳ k),
     smul_mem' := fun c _ hm ↦ Nat.zero_add k ▸ SetLike.GradedSMul.smul_mem c.2 hm }
+
 @[simp] theorem mem_gradeZeroSubmodule_iff (k : ℕ) (m : M) :
     m ∈ gradeZeroSubmodule 𝒜 ℳ k ↔ m ∈ ℳ k := Iff.rfl
 
@@ -712,14 +786,17 @@ open Polynomial
 /-- Standard $\mathbb{N}$-grading on `R[X]` placing `r * X ^ n` in degree `n`. -/
 noncomputable def polynomialNatGrade (R : Type*) [CommSemiring R] (n : ℕ) : Submodule R R[X] :=
   AddMonoidAlgebra.grade R n
+
 theorem mem_polynomialNatGrade_iff {R : Type*} [CommSemiring R] (n : ℕ) (p : R[X]) :
     p ∈ polynomialNatGrade R n ↔ ∀ m ∈ p.support, m = n := by
   rw [polynomialNatGrade, AddMonoidAlgebra.mem_grade_iff, Polynomial.support,
     Finset.subset_singleton_iff']
+
 theorem X_pow_mem_polynomialNatGrade (R : Type*) [CommSemiring R] (n : ℕ) :
     (X ^ n : R[X]) ∈ polynomialNatGrade R n := by
   rw [mem_polynomialNatGrade_iff]; intro m hm
   rw [mem_support_iff, coeff_X_pow] at hm; by_contra hne; simp [hne] at hm
+
 noncomputable instance instGradedMonoidPolynomialNatGrade (R : Type*) [CommSemiring R] :
     SetLike.GradedMonoid (polynomialNatGrade R) where
   one_mem := by rw [← pow_zero (X : R[X])]; exact X_pow_mem_polynomialNatGrade R 0
@@ -744,6 +821,7 @@ private theorem ofGraded_polynomialRat_witness :
 /-- Submodule family in `ℚ × ℚ`: `ℚ · (1, 1)` at `(0, 0)`, `⊤` at `(i, i)` (`i ≠ 0`), `⊥` else. -/
 def diagVarySubmodule (i j : ℤ) : Submodule ℚ (ℚ × ℚ) :=
   if i = j then (if i = 0 then Submodule.span ℚ {((1 : ℚ), (1 : ℚ))} else ⊤) else ⊥
+
 @[simp] theorem mem_diagVarySubmodule_iff {i j : ℤ} {x : ℚ × ℚ} :
     x ∈ diagVarySubmodule i j ↔
       (i = j ∧ ((i = 0 ∧ x.1 = x.2) ∨ i ≠ 0)) ∨ (i ≠ j ∧ x = 0) := by

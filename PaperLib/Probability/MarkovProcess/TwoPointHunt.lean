@@ -149,6 +149,7 @@ private lemma parityFin2_zero_iff (k : ℕ) : parityFin2 k = 0 ↔ k % 2 = 0 := 
 private lemma fin_two_cases (a : Fin 2) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
 
 private noncomputable def pSame (t : ℝ≥0) : ℝ := (1 + Real.exp (-2 * (t : ℝ))) / 2
+
 private noncomputable def pFlip (t : ℝ≥0) : ℝ := (1 - Real.exp (-2 * (t : ℝ))) / 2
 
 private lemma pSame_nonneg (t : ℝ≥0) : 0 ≤ pSame t := by

@@ -38,36 +38,48 @@ section BasicQDefs
 variable {K : Type*} [Field K] [TopologicalSpace K]
 /-- The $p$-adic $q$-logarithm $\log_p(q) = L_1(q - 1)$ in a topological field `K`. -/
 noncomputable def qLog (q : K) : K := degLog (1 : K) (q - 1)
+
 /-- Definitional unfolding of `Padic.qLog`. -/
 theorem qLog_def (q : K) : qLog q = degLog (1 : K) (q - 1) := rfl
+
 /-- Specialization $\log_p(1) = 0$. -/
 @[simp, grind =] theorem qLog_one : qLog (1 : K) = 0 := by
   rw [qLog_def, sub_self, degLog_zero_right]
+
 /-- The analytic $q$-power $q^z = \exp(z \cdot \log_p(q))$ in a topological field `K`. -/
 noncomputable def qPow (q z : K) : K := exp (z * qLog q)
+
 /-- Definitional unfolding of `Padic.qPow`. -/
 theorem qPow_def (q z : K) : qPow q z = exp (z * qLog q) := rfl
+
 /-- Base-one specialization $1^z = 1$. -/
 @[simp, grind =] theorem qPow_one_left (z : K) : qPow (1 : K) z = 1 := by
   rw [qPow_def, qLog_one, mul_zero, exp_zero]
+
 /-- Zero-exponent specialization $q^0 = 1$. -/
 @[simp, grind =] theorem qPow_zero_right (q : K) : qPow q 0 = 1 := by
   rw [qPow_def, zero_mul, exp_zero]
+
 /-- Analytic $q$-bracket $[z]_q$, equal to $z$ at $q = 1$ and $(1 - q^z) / (1 - q)$ otherwise. -/
 noncomputable def qBracket (q z : K) : K :=
   @ite K (q = 1) (Classical.propDecidable (q = 1)) z ((1 - qPow q z) / (1 - q))
+
 /-- Definitional unfolding of `Padic.qBracket`. -/
 theorem qBracket_def (q z : K) : qBracket q z =
     @ite K (q = 1) (Classical.propDecidable (q = 1)) z ((1 - qPow q z) / (1 - q)) := rfl
+
 /-- For $q \neq 1$, `qBracket q z` unfolds to `(1 - qPow q z) / (1 - q)`. -/
 theorem qBracket_of_ne_one {q : K} (hq1 : q ≠ 1) (z : K) :
     qBracket q z = (1 - qPow q z) / (1 - q) := by classical rw [qBracket_def, ite_eq_right hq1]
+
 /-- Base-one specialization $[z]_1 = z$. -/
 @[simp, grind =] theorem qBracket_one_left (z : K) : qBracket (1 : K) z = z := by
   classical simp [qBracket_def]
+
 /-- Zero-argument specialization $[0]_q = 0$. -/
 @[simp, grind =] theorem qBracket_zero_right (q : K) : qBracket q 0 = 0 := by
   classical rw [qBracket_def]; split_ifs <;> simp
+
 /-- Unconditional telescoping identity `(1 - q) * [z]_q = 1 - q^z` for all `q, z : K`. -/
 theorem one_sub_mul_qBracket (q z : K) : (1 - q) * qBracket q z = 1 - qPow q z := by
   classical rw [qBracket_def]; split_ifs with hq1; · subst hq1; simp
@@ -77,9 +89,11 @@ end BasicQDefs
 private lemma norm_sub_le_max_local {E : Type*} [SeminormedAddCommGroup E] [IsUltrametricDist E]
     (x y : E) : ‖x - y‖ ≤ max ‖x‖ ‖y‖ := by
   simpa only [sub_eq_add_neg, norm_neg] using IsUltrametricDist.norm_add_le_max x (-y)
+
 private lemma norm_padicInt_coe_le_one {p : ℕ} [Fact p.Prime] {K : Type*} [NormedField K]
     [NormedAlgebra ℚ_[p] K] (y : ℤ_[p]) : ‖algebraMap ℚ_[p] K (y : ℚ_[p])‖ ≤ 1 := by
   rw [norm_algebraMap', PadicInt.norm_coe]; exact PadicInt.norm_le_one y
+
 private lemma norm_padicInt_mul_lt {p : ℕ} [Fact p.Prime] {K : Type*} [NormedField K]
     [NormedAlgebra ℚ_[p] K] {q : K} (hq : ‖1 - q‖ < expRadius p) (y : ℤ_[p]) :
     ‖algebraMap ℚ_[p] K (y : ℚ_[p])‖ * ‖1 - q‖ < expRadius p :=
@@ -97,14 +111,17 @@ theorem exp_injOn {z w : K} (hz : ‖z‖ < expRadius p) (hw : ‖w‖ < expRadi
       mul_inv_cancel₀ (exp_ne_zero hw)]
   exact sub_eq_zero.mp (norm_eq_zero.mp
     (by rw [← norm_exp_sub_one_eq hzw, hexp, sub_self, norm_zero]))
+
 /-- Exact ultrametric isometry `‖qLog q‖ = ‖1 - q‖` on `‖1 - q‖ < expRadius p`. -/
 theorem norm_qLog_eq {q : K} (hq : ‖1 - q‖ < expRadius p) : ‖qLog q‖ = ‖1 - q‖ := by
   rw [qLog_def, norm_degLog_eq (p := p) (by simpa only [one_mul, norm_sub_rev] using hq),
     norm_sub_rev]
+
 /-- Nonvanishing of `qLog q` for `q ≠ 1` with `‖1 - q‖ < expRadius p`. -/
 theorem qLog_ne_zero {q : K} (hq1 : q ≠ 1) (hq : ‖1 - q‖ < expRadius p) : qLog q ≠ 0 :=
   norm_ne_zero_iff.mp
     (by rw [norm_qLog_eq hq]; exact norm_ne_zero_iff.mpr (sub_ne_zero.mpr (Ne.symm hq1)))
+
 /-- Exponential-logarithm inversion `exp (qLog q) = q` for `‖1 - q‖ < expRadius p`. -/
 theorem exp_qLog {q : K} (hq : ‖1 - q‖ < expRadius p) : exp (qLog q) = q := by
   have hdesc0 : ∀ k : ℕ, degenerateDescFactorial (1 : K) (1 : K) (k + 2) = 0 := fun k ↦ by
@@ -118,6 +135,7 @@ theorem exp_qLog {q : K} (hq : ‖1 - q‖ < expRadius p) : exp (qLog q) = q := 
   have hfac := degenerateExp_eq_exp_mul_degLog (p := p) (lam := (1 : K)) (x := (1 : K))
     (by simpa only [norm_one, max_self, one_mul, norm_sub_rev] using hq)
   rwa [hdeg1, one_mul, ← qLog_def, eq_comm] at hfac
+
 /-- For `‖1 - q‖ < expRadius p` and `m : ℕ`, `exp (m * qLog q) = q ^ m`. -/
 theorem exp_natCast_mul_qLog {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) :
     exp ((m : K) * qLog q) = q ^ m := by
@@ -128,17 +146,20 @@ theorem exp_natCast_mul_qLog {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) 
       rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _)
         (IsUltrametricDist.norm_natCast_le_one K m)).trans_lt hlog
     rw [Nat.cast_succ, add_mul, one_mul, exp_add hm_lt hlog, ih, exp_qLog hq, pow_succ]
+
 /-- Exact ultrametric power-distance identity `‖1 - q ^ m‖ = ‖(m : K)‖ * ‖1 - q‖`. -/
 theorem norm_one_sub_pow_eq {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) :
     ‖1 - q ^ m‖ = ‖(m : K)‖ * ‖1 - q‖ := by
   rw [norm_sub_rev, ← exp_natCast_mul_qLog hq m, norm_exp_sub_one_eq (by
     rw [norm_mul, norm_qLog_eq hq]; exact (mul_le_of_le_one_left (norm_nonneg _)
       (IsUltrametricDist.norm_natCast_le_one K m)).trans_lt hq), norm_mul, norm_qLog_eq hq]
+
 /-- The open disc `‖1 - q‖ < expRadius p` is closed under natural powers `q ^ m`. -/
 theorem norm_one_sub_pow_lt_expRadius {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) :
     ‖1 - q ^ m‖ < expRadius p := by
   rw [norm_one_sub_pow_eq hq]; exact (mul_le_of_le_one_left (norm_nonneg _)
     (IsUltrametricDist.norm_natCast_le_one K m)).trans_lt hq
+
 /-- Absence of nontrivial roots of unity inside `‖1 - q‖ < expRadius p`. -/
 theorem pow_ne_one_of_norm_one_sub_lt_expRadius {q : K} (hq : ‖1 - q‖ < expRadius p)
     (hq1 : q ≠ 1) {m : ℕ} (hm : 1 ≤ m) : q ^ m ≠ 1 := by
@@ -147,6 +168,7 @@ theorem pow_ne_one_of_norm_one_sub_lt_expRadius {q : K} (hq : ‖1 - q‖ < expR
   rw [norm_one_sub_pow_eq hq] at h0
   exact mul_ne_zero (norm_ne_zero_iff.mpr (Nat.cast_ne_zero.mpr (by omega)))
     (norm_ne_zero_iff.mpr (sub_ne_zero.mpr (Ne.symm hq1))) h0
+
 /-- Every positive $q$-integer `[m]_q` (`1 ≤ m`) is nonzero on `‖1 - q‖ < expRadius p`. -/
 theorem qInt_ne_zero_of_norm_one_sub_lt_expRadius {q : K} (hq : ‖1 - q‖ < expRadius p)
     {m : ℕ} (hm : 1 ≤ m) : QAnalogue.qInt q m ≠ 0 := by
@@ -155,6 +177,7 @@ theorem qInt_ne_zero_of_norm_one_sub_lt_expRadius {q : K} (hq : ‖1 - q‖ < ex
   · rw [QAnalogue.qInt_one_left]; exact Nat.cast_ne_zero.mpr (by omega)
   · intro h0; have hmul := QAnalogue.one_sub_mul_qInt q m; rw [h0, mul_zero] at hmul
     exact pow_ne_one_of_norm_one_sub_lt_expRadius hq hq1 hm (sub_eq_zero.mp hmul.symm).symm
+
 /-- Logarithm power law `qLog (q ^ m) = m * qLog q` on `‖1 - q‖ < expRadius p`. -/
 theorem qLog_pow {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) :
     qLog (q ^ m) = (m : K) * qLog q := by
@@ -163,12 +186,15 @@ theorem qLog_pow {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) :
     rw [norm_mul, norm_qLog_eq hq]; exact (mul_le_of_le_one_left (norm_nonneg _)
       (IsUltrametricDist.norm_natCast_le_one K m)).trans_lt hq)
     ((exp_qLog hqm).trans (exp_natCast_mul_qLog hq m).symm)
+
 /-- Analytic first power `qPow q 1 = q` on `‖1 - q‖ < expRadius p`. -/
 theorem qPow_one_right {q : K} (hq : ‖1 - q‖ < expRadius p) : qPow q 1 = q := by
   rw [qPow_def, one_mul, exp_qLog hq]
+
 /-- Agreement of `qPow q (n : K)` with `q ^ n` on `‖1 - q‖ < expRadius p`. -/
 theorem qPow_natCast {q : K} (hq : ‖1 - q‖ < expRadius p) (n : ℕ) : qPow q (n : K) = q ^ n := by
   rw [qPow_def, exp_natCast_mul_qLog hq]
+
 /-- On `ℤ_[p] ↪ K`, `Padic.qPow` agrees with `PadicInt.padicQPow` when `‖1 - q‖ < expRadius p`. -/
 theorem qPow_eq_padicQPow {q : K} (hq : ‖1 - q‖ < expRadius p) (x : ℤ_[p]) :
     qPow q (algebraMap ℚ_[p] K (x : ℚ_[p])) =
@@ -180,12 +206,14 @@ theorem qPow_eq_padicQPow {q : K} (hq : ‖1 - q‖ < expRadius p) (x : ℤ_[p])
   exact congrFun (PadicInt.denseRange_natCast.equalizer hc_lhs
     (PadicInt.padicQPow p q _).continuous (funext fun n ↦ by dsimp only [Function.comp_apply]; rw [
       PadicInt.coe_natCast, map_natCast, qPow_natCast hq n, PadicInt.padicQPow_natCast])) x
+
 /-- Addition law `qPow q (z₁ + z₂) = qPow q z₁ * qPow q z₂` inside `expRadius p`. -/
 theorem qPow_add {q : K} (hq : ‖1 - q‖ < expRadius p) {z₁ z₂ : K}
     (hz₁ : ‖z₁‖ * ‖1 - q‖ < expRadius p) (hz₂ : ‖z₂‖ * ‖1 - q‖ < expRadius p) :
     qPow q (z₁ + z₂) = qPow q z₁ * qPow q z₂ := by
   rw [qPow_def, qPow_def, qPow_def, add_mul]
   exact exp_add (by rwa [norm_mul, norm_qLog_eq hq]) (by rwa [norm_mul, norm_qLog_eq hq])
+
 /-- Natural-multiple exponent law `qPow q (l * z) = qPow q z ^ l` inside `expRadius p`. -/
 theorem qPow_natCast_mul {q : K} (hq : ‖1 - q‖ < expRadius p) {z : K}
     (hz : ‖z‖ * ‖1 - q‖ < expRadius p) (l : ℕ) : qPow q ((l : K) * z) = qPow q z ^ l := by
@@ -194,24 +222,29 @@ theorem qPow_natCast_mul {q : K} (hq : ‖1 - q‖ < expRadius p) {z : K}
   | succ l ih => rw [Nat.cast_succ, add_mul, one_mul, qPow_add hq (by
       rw [norm_mul, mul_assoc]; exact (mul_le_of_le_one_left (by positivity)
         (IsUltrametricDist.norm_natCast_le_one K l)).trans_lt hz) hz, ih, pow_succ]
+
 /-- Unit ultrametric norm `‖qPow q z‖ = 1` inside `expRadius p`. -/
 theorem norm_qPow_eq_one {q : K} (hq : ‖1 - q‖ < expRadius p) {z : K}
     (hz : ‖z‖ * ‖1 - q‖ < expRadius p) : ‖qPow q z‖ = 1 := by
   rw [qPow_def]; exact norm_exp_eq_one (by rwa [norm_mul, norm_qLog_eq hq])
+
 /-- Unconditional base-power law `qPow (q ^ m) z = qPow q (m * z)` on `‖1 - q‖ < expRadius p`. -/
 theorem qPow_pow_left {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) (z : K) :
     qPow (q ^ m) z = qPow q ((m : K) * z) := by
   rw [qPow_def, qPow_def, qLog_pow hq m, mul_left_comm, mul_assoc]
+
 /-- Analytic $q$-bracket at `1`: `qBracket q 1 = 1` for `‖1 - q‖ < expRadius p`. -/
 theorem qBracket_one_right {q : K} (hq : ‖1 - q‖ < expRadius p) : qBracket q 1 = 1 := by
   rcases eq_or_ne q 1 with rfl | hq1; · simp
   rw [qBracket_of_ne_one hq1, qPow_one_right hq, div_self (sub_ne_zero.mpr (Ne.symm hq1))]
+
 /-- Agreement of `qBracket q (n : K)` with `QAnalogue.qInt q n` on `‖1 - q‖ < expRadius p`. -/
 theorem qBracket_natCast {q : K} (hq : ‖1 - q‖ < expRadius p) (n : ℕ) :
     qBracket q (n : K) = QAnalogue.qInt q n := by
   rcases eq_or_ne q 1 with rfl | hq1; · simp
   exact mul_left_cancel₀ (sub_ne_zero.mpr (Ne.symm hq1))
     (by rw [one_sub_mul_qBracket, qPow_natCast hq n, QAnalogue.one_sub_mul_qInt])
+
 /-- On `ℤ_[p] ↪ K`, `Padic.qBracket` agrees with `PadicInt.padicQBracket` inside `expRadius p`. -/
 theorem qBracket_eq_padicQBracket {q : K} (hq : ‖1 - q‖ < expRadius p) (x : ℤ_[p]) :
     qBracket q (algebraMap ℚ_[p] K (x : ℚ_[p])) =
@@ -219,6 +252,7 @@ theorem qBracket_eq_padicQBracket {q : K} (hq : ‖1 - q‖ < expRadius p) (x : 
   rcases eq_or_ne q 1 with rfl | hq1; · simp [TauCeti.padicIntAlgebraMap_apply]
   exact mul_left_cancel₀ (sub_ne_zero.mpr (Ne.symm hq1))
     (by rw [one_sub_mul_qBracket, qPow_eq_padicQPow hq x, PadicInt.one_sub_mul_padicQBracket])
+
 private lemma norm_exp_sub_one_sub_self_le_local {w : K} (hw : ‖w‖ < expRadius p) :
     ‖exp w - 1 - w‖ ≤ ‖w‖ * (‖w‖ / expRadius p) := by
   have hs := (summable_exp_term (p := p) hw).sum_add_tsum_nat_add 2
@@ -243,6 +277,7 @@ private lemma norm_exp_sub_one_sub_self_le_local {w : K} (hw : ‖w‖ < expRadi
     rw [pow_succ' ‖w‖ (k + 1), div_pow]; field_simp [(expRadius_pos (p := p)).ne']]
   exact mul_le_mul (mul_le_of_le_one_right (norm_nonneg w) hleg) hpow_le
     (pow_nonneg (div_nonneg (norm_nonneg w) expRadius_pos.le) (k + 1)) (norm_nonneg w)
+
 include hp hK in
 /-- Classical limit $\lim_{q \to 1} [z]_q = z$ in any complete ultrametric extension `K / ℚ_[p]`. -/
 theorem tendsto_qBracket_one (z : K) : Tendsto (fun q : K ↦ qBracket q z) (𝓝 1) (𝓝 z) := by
@@ -278,6 +313,7 @@ theorem tendsto_qBracket_one (z : K) : Tendsto (fun q : K ↦ qBracket q z) (�
     exact ((div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h2 (norm_nonneg z))
       (norm_nonneg _)).trans_eq (by field_simp [htn0])).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
+
 /-- Exact norm isometry `‖qBracket q z‖ = ‖z‖` inside `expRadius p`. -/
 theorem norm_qBracket_eq {q : K} (hq : ‖1 - q‖ < expRadius p) {z : K}
     (hz : ‖z‖ * ‖1 - q‖ < expRadius p) : ‖qBracket q z‖ = ‖z‖ := by
@@ -285,6 +321,7 @@ theorem norm_qBracket_eq {q : K} (hq : ‖1 - q‖ < expRadius p) {z : K}
   rw [qBracket_of_ne_one hq1, norm_div, norm_sub_rev 1, qPow_def,
     norm_exp_sub_one_eq (by rwa [norm_mul, norm_qLog_eq hq]), norm_mul, norm_qLog_eq hq,
     mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr (Ne.symm hq1)))]
+
 /-- Addition law `qBracket q (z₁ + z₂) = qBracket q z₁ + qPow q z₁ * qBracket q z₂`. -/
 theorem qBracket_add {q : K} (hq : ‖1 - q‖ < expRadius p) {z₁ z₂ : K}
     (hz₁ : ‖z₁‖ * ‖1 - q‖ < expRadius p) (hz₂ : ‖z₂‖ * ‖1 - q‖ < expRadius p) :
@@ -293,6 +330,7 @@ theorem qBracket_add {q : K} (hq : ‖1 - q‖ < expRadius p) {z₁ z₂ : K}
   refine mul_left_cancel₀ (sub_ne_zero.mpr (Ne.symm hq1)) ?_
   rw [one_sub_mul_qBracket, qPow_add hq hz₁ hz₂, mul_add, one_sub_mul_qBracket,
     ← mul_left_comm, one_sub_mul_qBracket]; ring
+
 /-- Unconditional scale-base identity `qBracket q (m * z) = [m]_q * qBracket (q ^ m) z`. -/
 theorem qBracket_natCast_mul {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) (z : K) :
     qBracket q ((m : K) * z) = QAnalogue.qInt q m * qBracket (q ^ m) z := by
@@ -300,6 +338,7 @@ theorem qBracket_natCast_mul {q : K} (hq : ‖1 - q‖ < expRadius p) (m : ℕ) 
   exact mul_left_cancel₀ (sub_ne_zero.mpr (Ne.symm hq1)) (by
     rw [one_sub_mul_qBracket, ← mul_assoc, QAnalogue.one_sub_mul_qInt, one_sub_mul_qBracket,
       qPow_pow_left hq m z])
+
 /-- Strict $C^1(\mathbb{Z}_p, K)$ regularity of `y ↦ qPow q (z + c * y)` for `‖c‖ ≤ 1`. -/
 theorem contDiffOne_qPow_affine {q z c : K} (hq : ‖1 - q‖ < expRadius p)
     (hz : ‖z‖ * ‖1 - q‖ < expRadius p) (hc : ‖c‖ ≤ 1) :
@@ -314,6 +353,7 @@ theorem contDiffOne_qPow_affine {q z c : K} (hq : ‖1 - q‖ < expRadius p)
             (norm_padicInt_coe_le_one y)).trans_lt hc_lt)]; congr 1; ring]
   exact (PadicInt.ContDiffOne.const _).mul (contDiffOne_exp_add (p := p)
     (by simpa only [norm_zero, max_eq_left zero_le_one, one_mul] using hc_lt))
+
 /-- Strict $C^1(\mathbb{Z}_p, K)$ regularity of `y ↦ qBracket q (z + c * y)` for `‖c‖ ≤ 1`. -/
 theorem contDiffOne_qBracket_affine {q z c : K} (hq : ‖1 - q‖ < expRadius p)
     (hz : ‖z‖ * ‖1 - q‖ < expRadius p) (hc : ‖c‖ ≤ 1) :
@@ -327,6 +367,7 @@ theorem contDiffOne_qBracket_affine {q z c : K} (hq : ‖1 - q‖ < expRadius p)
       ext y; rw [qBracket_of_ne_one hq1, div_eq_inv_mul]]
     exact (PadicInt.ContDiffOne.const (1 - q)⁻¹).mul
       ((PadicInt.ContDiffOne.const 1).sub (contDiffOne_qPow_affine hq hz hc))
+
 /-- The $p$-adic derivative of `y ↦ [y]_q` at `0 : ℤ_[p]`. -/
 theorem padicDeriv_qBracket_zero {q : K} (hq : ‖1 - q‖ < expRadius p) :
     PadicInt.padicDeriv (fun y : ℤ_[p] ↦ qBracket q (algebraMap ℚ_[p] K (y : ℚ_[p]))) 0 =
@@ -357,17 +398,20 @@ section QVolkenbornSumDef
 noncomputable def qVolkenbornSum (p : ℕ) [Fact p.Prime] {K : Type*} [Field K] (q : K) (d : ℕ)
     (f : ℤ_[p] → K) (N : ℕ) : K :=
   (QAnalogue.qInt q (d * p ^ N))⁻¹ * ∑ x ∈ Finset.range (d * p ^ N), f (x : ℤ_[p]) * q ^ x
+
 /-- Definitional unfolding of `PadicInt.qVolkenbornSum`. -/
 theorem qVolkenbornSum_def (p : ℕ) [Fact p.Prime] {K : Type*} [Field K] (q : K) (d : ℕ)
     (f : ℤ_[p] → K) (N : ℕ) : qVolkenbornSum p q d f N =
       (QAnalogue.qInt q (d * p ^ N))⁻¹ * ∑ x ∈ Finset.range (d * p ^ N), f (x : ℤ_[p]) * q ^ x :=
   rfl
+
 /-- At $q = 1$ and $d = 1$, `qVolkenbornSum` reduces to `volkenbornSum`. -/
 @[simp, grind =] theorem qVolkenbornSum_one_q_one_d {p : ℕ} [Fact p.Prime] {K : Type*}
     [NormedField K] [NormedAlgebra ℚ_[p] K] (f : ℤ_[p] → K) (N : ℕ) :
     qVolkenbornSum p (1 : K) 1 f N = volkenbornSum f N := by
   rw [qVolkenbornSum_def, volkenbornSum_def, one_mul, QAnalogue.qInt_one_left, Algebra.smul_def,
     map_inv₀, map_pow, map_natCast, Nat.cast_pow]; simp only [one_pow, mul_one]
+
 /-- Dyadic root-of-unity sharpness at $p = 2, q = -1 \in \mathbb{Q}_2$ for $N \ge 1$. -/
 theorem qVolkenbornSum_two_neg_one_eq_zero (d : ℕ) {N : ℕ} (hN : 1 ≤ N) :
     qVolkenbornSum 2 (-1 : ℚ_[2]) d (fun _ ↦ 1) N = 0 := by
@@ -390,23 +434,28 @@ variable {p : ℕ} [Fact p.Prime] {K : Type*} [NormedField K] [NormedAlgebra ℚ
 theorem qVolkenbornIntegral_def (q : K) (f : ℤ_[p] → K) : qVolkenbornIntegral p q f =
     volkenbornIntegral (fun x : ℤ_[p] ↦ f x * Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) /
       volkenbornIntegral (fun x : ℤ_[p] ↦ Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) := rfl
+
 /-- Pointwise congruence for `PadicInt.qVolkenbornIntegral`. -/
 theorem qVolkenbornIntegral_congr {q : K} {f g : ℤ_[p] → K} (hfg : ∀ x, f x = g x) :
     qVolkenbornIntegral p q f = qVolkenbornIntegral p q g := by
   rw [qVolkenbornIntegral_def, qVolkenbornIntegral_def,
     volkenbornIntegral_congr fun x ↦ by rw [hfg x]]
+
 /-- At $q = 1$, `qVolkenbornIntegral` reduces to `volkenbornIntegral`. -/
 @[simp, grind =] theorem qVolkenbornIntegral_one_left (f : ℤ_[p] → K) :
     qVolkenbornIntegral p (1 : K) f = volkenbornIntegral f := by
   rw [qVolkenbornIntegral_def]
   simp only [Padic.qPow_one_left, mul_one, volkenbornIntegral_const, div_one]
+
 private lemma volkenbornIntegral_const_mul (c : K) {f : ℤ_[p] → K} (hf : VolkenbornIntegrable f) :
     volkenbornIntegral (fun x ↦ c * f x) = c * volkenbornIntegral f := by
   simpa using ((ContinuousLinearMap.mulLeftRight ℚ_[p] K c 1).map_volkenbornIntegral hf).symm
+
 private lemma norm_apply_le_max {f : ℤ_[p] → K} (hf : ContDiffOne f) (z : ℤ_[p]) :
     ‖f z‖ ≤ max 1 ‖hf.toContinuousMap‖ := by
   rw [← congrFun hf.coe_toContinuousMap z]
   exact (hf.toContinuousMap.norm_coe_le_norm z).trans (le_max_right _ _)
+
 private lemma norm_pow_div_factorial_le_expRadius (t : K) (m : ℕ) :
     ‖t ^ m / (m.factorial : K)‖ ≤ (‖t‖ / Padic.expRadius p) ^ m := by
   rw [norm_div, norm_pow, div_eq_mul_inv, div_pow, ← norm_inv,
@@ -415,6 +464,7 @@ private lemma norm_pow_div_factorial_le_expRadius (t : K) (m : ℕ) :
       field_simp [(Padic.expRadius_pos (p := p)).ne']]
   exact mul_le_of_le_one_right (div_nonneg (by positivity) (pow_nonneg Padic.expRadius_pos.le _))
     (Padic.norm_inv_natCast_factorial_mul_expRadius_pow_le_one (p := p) (K := K) m)
+
 private lemma norm_quotient_le_of_offDiag {f : ℤ_[p] → K} (hf : ContDiffOne f) {C : ℝ}
     (hC0 : 0 ≤ C) (h : ∀ x y : ℤ_[p], x ≠ y → ‖hf.quotient (x, y)‖ ≤ C) : ‖hf.quotient‖ ≤ C := by
   refine (ContinuousMap.norm_le _ hC0).mpr fun ⟨x, y⟩ ↦ ?_
@@ -435,10 +485,12 @@ private lemma contDiffOne_qPow_coe {q : K} (hq : ‖1 - q‖ < Padic.expRadius p
     ContDiffOne (fun x : ℤ_[p] ↦ Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) := by
   simpa only [zero_add, one_mul] using Padic.contDiffOne_qPow_affine (p := p) (z := 0) (c := 1) hq
     (by simp [Padic.expRadius_pos]) (by simp)
+
 private lemma volkenbornIntegrable_mul_qPow {q : K} (hq : ‖1 - q‖ < Padic.expRadius p)
     {f : ℤ_[p] → K} (hf : ContDiffOne f) :
     VolkenbornIntegrable (fun x : ℤ_[p] ↦ f x * Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) :=
   (hf.mul (contDiffOne_qPow_coe hq)).volkenbornIntegrable
+
 private lemma padicDeriv_qPow_coe_zero {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) :
     padicDeriv (fun x : ℤ_[p] ↦ Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) 0 =
       Padic.qLog q := by
@@ -446,12 +498,14 @@ private lemma padicDeriv_qPow_coe_zero {q : K} (hq : ‖1 - q‖ < Padic.expRadi
     mul_one] using Padic.padicDeriv_exp_add (p := p)
       (by simpa only [norm_zero, max_eq_left zero_le_one, one_mul, Padic.norm_qLog_eq hq] using hq :
         max 1 ‖(0 : K)‖ * ‖Padic.qLog q‖ < Padic.expRadius p) 0
+
 private lemma qPow_coe_add_one {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) (x : ℤ_[p]) :
     Padic.qPow q (algebraMap ℚ_[p] K ((x + 1 : ℤ_[p]) : ℚ_[p])) =
       q * Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p])) := by
   rw [PadicInt.coe_add, PadicInt.coe_one, map_add, map_one, add_comm,
     Padic.qPow_add hq (by simpa only [norm_one, one_mul] using hq)
       (Padic.norm_padicInt_mul_lt hq x), Padic.qPow_one_right hq]
+
 /-- Closed-form Volkenborn integral of `x ↦ qPow q x` on `ℤ_[p]` for `‖1 - q‖ < expRadius p`. -/
 theorem volkenbornIntegral_qPow_eq {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) :
     volkenbornIntegral (fun x : ℤ_[p] ↦ Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) =
@@ -462,22 +516,26 @@ theorem volkenbornIntegral_qPow_eq {q : K} (hq : ‖1 - q‖ < Padic.expRadius p
   rw [funext (qPow_coe_add_one hq), volkenbornIntegral_const_mul q hcq.volkenbornIntegrable,
     padicDeriv_qPow_coe_zero hq] at hshift
   rw [eq_div_iff (sub_ne_zero.mpr hq1)]; linear_combination hshift
+
 /-- Exact unit ultrametric norm `‖∫ q^x dx‖ = 1` on `‖1 - q‖ < expRadius p`. -/
 theorem norm_volkenbornIntegral_qPow_eq_one {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) :
     ‖volkenbornIntegral (fun x : ℤ_[p] ↦ Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p])))‖ = 1 := by
   classical rw [volkenbornIntegral_qPow_eq hq]; split_ifs with hq1; · exact norm_one
   rw [norm_div, Padic.norm_qLog_eq hq, norm_sub_rev q 1,
     div_self (norm_ne_zero_iff.mpr (sub_ne_zero.mpr (Ne.symm hq1)))]
+
 /-- Nonvanishing `∫ q^x dx ≠ 0` on `‖1 - q‖ < expRadius p`. -/
 theorem volkenbornIntegral_qPow_ne_zero {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) :
     volkenbornIntegral (fun x : ℤ_[p] ↦ Padic.qPow q (algebraMap ℚ_[p] K (x : ℚ_[p]))) ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_volkenbornIntegral_qPow_eq_one hq]; exact one_ne_zero)
+
 /-- Normalization `qVolkenbornIntegral p q (fun _ ↦ c) = c` on `‖1 - q‖ < expRadius p`. -/
 theorem qVolkenbornIntegral_const {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) (c : K) :
     qVolkenbornIntegral p q (fun _ ↦ c) = c := by
   rw [qVolkenbornIntegral_def,
     volkenbornIntegral_const_mul c (contDiffOne_qPow_coe hq).volkenbornIntegrable,
     mul_div_cancel_right₀ _ (volkenbornIntegral_qPow_ne_zero hq)]
+
 /-- Additivity of `PadicInt.qVolkenbornIntegral` on `C^1(ℤ_[p], K)` for `‖1 - q‖ < expRadius p`. -/
 theorem qVolkenbornIntegral_add {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) {f g : ℤ_[p] → K}
     (hf : ContDiffOne f) (hg : ContDiffOne g) :
@@ -487,12 +545,14 @@ theorem qVolkenbornIntegral_add {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) {
   rw [volkenbornIntegral_congr fun _ ↦ add_mul _ _ _,
     volkenbornIntegral_add (volkenbornIntegrable_mul_qPow hq hf)
       (volkenbornIntegrable_mul_qPow hq hg)]
+
 /-- Scalar homogeneity `I_q(c * f) = c * I_q(f)` on `C^1(ℤ_[p], K)` for `‖1 - q‖ < expRadius p`. -/
 theorem qVolkenbornIntegral_const_mul {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) (c : K)
     {f : ℤ_[p] → K} (hf : ContDiffOne f) :
     qVolkenbornIntegral p q (fun x ↦ c * f x) = c * qVolkenbornIntegral p q f := by
   rw [qVolkenbornIntegral_def, qVolkenbornIntegral_def, mul_div_assoc']; congr 1
   simpa only [mul_assoc] using volkenbornIntegral_const_mul c (volkenbornIntegrable_mul_qPow hq hf)
+
 /-- Finite-sum linearity of `PadicInt.qVolkenbornIntegral` on `C^1(ℤ_[p], K)` families. -/
 theorem qVolkenbornIntegral_finset_sum {ι : Type*} (s : Finset ι) {q : K}
     (hq : ‖1 - q‖ < Padic.expRadius p) {f : ι → ℤ_[p] → K} (hf : ∀ i ∈ s, ContDiffOne (f i)) :
@@ -500,6 +560,7 @@ theorem qVolkenbornIntegral_finset_sum {ι : Type*} (s : Finset ι) {q : K}
   simp only [qVolkenbornIntegral_def, ← Finset.sum_div]; congr 1
   rw [volkenbornIntegral_congr fun x ↦ Finset.sum_mul _ _ _]
   exact volkenbornIntegral_sum s fun i hi ↦ volkenbornIntegrable_mul_qPow hq (hf i hi)
+
 /-- Block convergence `qVolkenbornSum p q d f N → qVolkenbornIntegral p q f` for `1 ≤ d`. -/
 theorem ContDiffOne.tendsto_qVolkenbornSum {f : ℤ_[p] → K} (hf : ContDiffOne f) {q : K}
     (hq : ‖1 - q‖ < Padic.expRadius p) {d : ℕ} (hd : 1 ≤ d) :
@@ -515,6 +576,7 @@ theorem ContDiffOne.tendsto_qVolkenbornSum {f : ℤ_[p] → K} (hf : ContDiffOne
     PadicInt.coe_natCast, Padic.qPow_natCast hq]
   rw [qVolkenbornSum_def, QAnalogue.qInt_def, mul_div_mul_left _ _ (inv_ne_zero hdN_ne),
     div_eq_inv_mul]
+
 /-- Kim's bosonic $q$-shift equation for `f ∈ C^1(ℤ_[p], K)` and `q ≠ 1` inside `expRadius p`. -/
 theorem ContDiffOne.qVolkenbornIntegral_shift {f : ℤ_[p] → K} (hf : ContDiffOne f) {q : K}
     (hq : ‖1 - q‖ < Padic.expRadius p) (hq1 : q ≠ 1) :
@@ -541,6 +603,7 @@ private lemma contDiffOne_pow_mul_qPow {f : ℤ_[p] → K} (hf : ContDiffOne f) 
     (hq : ‖1 - q‖ < Padic.expRadius p) (m : ℕ) :
     ContDiffOne (fun y : ℤ_[p] ↦ f y ^ m * Padic.qPow q (algebraMap ℚ_[p] K (y : ℚ_[p]))) :=
   (hf.pow m).mul (contDiffOne_qPow_coe hq)
+
 private lemma norm_pow_mul_qPow_quotient_le {f : ℤ_[p] → K} (hf : ContDiffOne f) {q : K}
     (hq : ‖1 - q‖ < Padic.expRadius p) (m : ℕ) :
     ‖(contDiffOne_pow_mul_qPow hf hq m).quotient‖ ≤
@@ -670,6 +733,7 @@ theorem ContDiffOne.isBoundedPadic_qVolkenbornIntegral_pow {f : ℤ_[p] → K} (
     _ ≤ C * 1 := mul_le_mul_of_nonneg_left
       (Padic.norm_inv_natCast_factorial_mul_expRadius_pow_le_one (p := p) (K := K) m) hC0
     _ = C := mul_one C
+
 /-- Termwise exponential series integration `I_q(exp (f(·) * t)) = ∑' m, I_q(f^m) * (t^m / m!)`. -/
 theorem ContDiffOne.qVolkenbornIntegral_exp_mul_eq_tsum {f : ℤ_[p] → K} (hf : ContDiffOne f)
     {q t : K} (hq : ‖1 - q‖ < Padic.expRadius p)
@@ -711,6 +775,7 @@ noncomputable def qBernoulli (q : K) : ℕ → K
         have : i.1 < n + 1 := i.2
         ((n + 1).choose i.1 : K) * q ^ i.1 * qBernoulli q i.1) / (q ^ (n + 2) - 1))
 termination_by m => m
+
 /-- Recursive unfolding of `Padic.qBernoulli` over `Finset.range`. -/
 theorem qBernoulli_def (q : K) (n : ℕ) : qBernoulli q n =
     match n with
@@ -722,13 +787,16 @@ theorem qBernoulli_def (q : K) (n : ℕ) : qBernoulli q n =
           (q ^ (k + 2) - 1)) := by
   cases n with | zero => rw [qBernoulli] | succ k =>
     rw [qBernoulli]; dsimp only; rw [← Fin.sum_univ_eq_sum_range]
+
 /-- Zeroth Carlitz $q$-Bernoulli number $\beta_{0, q} = 1$. -/
 @[simp, grind =] theorem qBernoulli_zero (q : K) : qBernoulli q 0 = 1 := by rw [qBernoulli]
+
 /-- Specialization $\beta_{n, 1} = B_n$ at $q = 1$. -/
 @[simp, grind =] theorem qBernoulli_one_left (n : ℕ) :
     qBernoulli (1 : K) n = algebraMap ℚ K (_root_.bernoulli n) := by
   classical cases n with
   | zero => rw [qBernoulli_zero, _root_.bernoulli_zero, map_one] | succ k => simp [qBernoulli_def]
+
 /-- First Carlitz $q$-Bernoulli number $\beta_{1, q} = -(1 + q)^{-1}$ when `1 + q ≠ 0`. -/
 theorem qBernoulli_one_right {q : K} (hq : 1 + q ≠ 0) : qBernoulli q 1 = -(1 + q)⁻¹ := by
   classical have : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective
@@ -739,6 +807,7 @@ theorem qBernoulli_one_right {q : K} (hq : 1 + q ≠ 0) : qBernoulli q 1 = -(1 +
     simp only [hq1, Nat.zero_add, ↓reduceIte, Finset.sum_range_one, Nat.choose_zero_right,
       Nat.cast_one, pow_zero, mul_one, qBernoulli_zero]
     rw [show q ^ 2 - 1 = (q - 1) * (1 + q) by ring]; field_simp [hq, sub_ne_zero.mpr hq1]; ring
+
 /-- Carlitz's umbral recurrence for `1 ≤ n` and `q = 1 ∨ q ^ (n + 1) ≠ 1`. -/
 theorem qBernoulli_umbral {q : K} {n : ℕ} (hn : 1 ≤ n) (hq : q = 1 ∨ q ^ (n + 1) ≠ 1) :
     q * (∑ i ∈ Finset.range (n + 1), (n.choose i : K) * q ^ i * qBernoulli q i) -
@@ -752,6 +821,7 @@ theorem qBernoulli_umbral {q : K} {n : ℕ} (hn : 1 ≤ n) (hq : q = 1 ∨ q ^ (
     have hqk : q ^ (k + 2) - 1 ≠ 0 := sub_ne_zero.mpr (hq.resolve_left hq1)
     rw [Finset.sum_range_succ, Nat.choose_self, Nat.cast_one, one_mul, mul_add, ← mul_assoc,
       ← pow_succ', qBernoulli_def]; dsimp only; simp only [hq1, ↓reduceIte]; field_simp [hqk]; ring
+
 /-- Uniqueness of Carlitz's $q$-Bernoulli numbers away from roots of unity. -/
 theorem qBernoulli_unique {q : K} (hq : ∀ k : ℕ, 1 ≤ k → q ^ (k + 1) ≠ 1) {b : ℕ → K}
     (hb0 : b 0 = 1) (humb : ∀ k : ℕ, 1 ≤ k →
@@ -776,13 +846,16 @@ variable {K : Type*} [Field K] [TopologicalSpace K] [Algebra ℚ K]
 noncomputable def qBernoulliPoly (q : K) (n : ℕ) (x : K) : K :=
   ∑ l ∈ Finset.range (n + 1),
     (n.choose l : K) * qPow q x ^ l * qBracket q x ^ (n - l) * qBernoulli q l
+
 /-- Definitional unfolding of `Padic.qBernoulliPoly`. -/
 theorem qBernoulliPoly_def (q : K) (n : ℕ) (x : K) : qBernoulliPoly q n x =
     ∑ l ∈ Finset.range (n + 1),
       (n.choose l : K) * qPow q x ^ l * qBracket q x ^ (n - l) * qBernoulli q l := rfl
+
 /-- Degree-zero Carlitz $q$-Bernoulli polynomial $\beta_{0, q}(x) = 1$. -/
 @[simp, grind =] theorem qBernoulliPoly_zero_deg (q : K) (x : K) : qBernoulliPoly q 0 x = 1 := by
   simp [qBernoulliPoly_def]
+
 /-- Evaluation at zero $\beta_{n, q}(0) = \beta_{n, q}$. -/
 @[simp, grind =] theorem qBernoulliPoly_zero_arg (q : K) (n : ℕ) :
     qBernoulliPoly q n 0 = qBernoulli q n := by
@@ -790,6 +863,7 @@ theorem qBernoulliPoly_def (q : K) (n : ℕ) (x : K) : qBernoulliPoly q n x =
   · intro l hl _; rw [qBracket_zero_right, zero_pow (Nat.sub_ne_zero_of_lt (by
       have := Finset.mem_range.mp hl; omega)), mul_zero, zero_mul]
   · simp
+
 /-- At $q = 1$, `qBernoulliPoly` agrees with the classical Bernoulli polynomial $B_n(x)$. -/
 @[simp, grind =] theorem qBernoulliPoly_one_q (n : ℕ) (x : K) :
     qBernoulliPoly (1 : K) n x = Polynomial.aeval x (Polynomial.bernoulli n) := by
@@ -799,6 +873,7 @@ theorem qBernoulliPoly_def (q : K) (n : ℕ) (x : K) : qBernoulliPoly q n x =
   simp only [qPow_one_left, one_pow, mul_one, qBracket_one_left, qBernoulli_one_left,
     Nat.add_sub_cancel, Polynomial.aeval_monomial, map_mul, map_natCast,
     Nat.sub_sub_self hl_le, Nat.choose_symm hl_le]; ring
+
 /-- Degree-one Carlitz $q$-Bernoulli polynomial $\beta_{1, q}(x) = [x]_q - q^x / (1 + q)$. -/
 theorem qBernoulliPoly_one_deg {q : K} (hq : 1 + q ≠ 0) (x : K) :
     qBernoulliPoly q 1 x = qBracket q x - qPow q x / (1 + q) := by
@@ -829,6 +904,7 @@ private lemma contDiffOne_qBracket_coe {q : K} (hq : ‖1 - q‖ < Padic.expRadi
     ContDiffOne (fun x : ℤ_[p] ↦ Padic.qBracket q (algebraMap ℚ_[p] K (x : ℚ_[p]))) := by
   simpa only [zero_add, one_mul] using Padic.contDiffOne_qBracket_affine (p := p) (z := 0) (c := 1)
     hq (by simp [Padic.expRadius_pos]) (by simp)
+
 private lemma qVolkenbornIntegral_sum_pow {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) (n : ℕ)
     (c : ℕ → K) {B : ℤ_[p] → K} (hB : ContDiffOne B) :
     qVolkenbornIntegral p q (fun y ↦ ∑ l ∈ Finset.range (n + 1), c l * B y ^ l) =
@@ -840,6 +916,7 @@ private lemma qVolkenbornIntegral_sum_pow {q : K} (hq : ‖1 - q‖ < Padic.expR
   exact Finset.sum_congr rfl fun l _ ↦ by
     have hpl : ContDiffOne (fun y : ℤ_[p] ↦ B y ^ l) := hB.pow l
     exact qVolkenbornIntegral_const_mul hq (c l) hpl
+
 /-- Shift difference `q * I_q([· + 1]_q^n) - I_q([·]_q^n)` for `‖1 - q‖ < expRadius p`. -/
 theorem qVolkenbornIntegral_qBracket_add_one_pow_sub {q : K} (hq : ‖1 - q‖ < Padic.expRadius p)
     (n : ℕ) : q * qVolkenbornIntegral p q
@@ -908,6 +985,7 @@ theorem qVolkenbornIntegral_qBracket_pow {q : K} (hq : ‖1 - q‖ < Padic.expRa
   change q * qVolkenbornIntegral p q (fun x ↦ B (x + 1) ^ k) -
     qVolkenbornIntegral p q (fun x ↦ B x ^ k) = _ at hsh
   simp only [show k ≠ 0 by omega, ↓reduceIte] at hsh; rwa [← hsum_int]
+
 /-- Integral formula $\int_{\mathbb{Z}_p} [x + y]_q^n\,\mathrm{d}\mu_q(y) = \beta_{n, q}(x)$. -/
 theorem qVolkenbornIntegral_qBracket_add_pow {q : K} (hq : ‖1 - q‖ < Padic.expRadius p) {x : K}
     (hx : ‖x‖ * ‖1 - q‖ < Padic.expRadius p) (n : ℕ) : qVolkenbornIntegral p q
@@ -922,6 +1000,7 @@ theorem qVolkenbornIntegral_qBracket_add_pow {q : K} (hq : ‖1 - q‖ < Padic.e
     exact Finset.sum_congr rfl fun l _ ↦ by dsimp only [B]; rw [mul_pow]; ring,
     qVolkenbornIntegral_sum_pow hq n _ (contDiffOne_qBracket_coe hq), Padic.qBernoulliPoly_def]
   exact Finset.sum_congr rfl fun l _ ↦ by rw [qVolkenbornIntegral_qBracket_pow hq l]
+
 /-- Symmetric form $\int_{\mathbb{Z}_p} [y + x]_q^n\,\mathrm{d}\mu_q(y) = \beta_{n, q}(x)$. -/
 theorem qVolkenbornIntegral_qBracket_coe_add_pow {q : K} (hq : ‖1 - q‖ < Padic.expRadius p)
     {x : K} (hx : ‖x‖ * ‖1 - q‖ < Padic.expRadius p) (n : ℕ) : qVolkenbornIntegral p q
@@ -946,6 +1025,7 @@ theorem mul_qBernoulliPoly_one_sub_qBernoulli {p : ℕ} [Fact p.Prime] {K : Type
   simp only [show n ≠ 0 by omega, ↓reduceIte] at hsh
   rwa [← PadicInt.qVolkenbornIntegral_congr fun y ↦ by
     rw [PadicInt.coe_add, PadicInt.coe_one, map_add, map_one]] at hsh
+
 /-- Concrete $3$-adic benchmark witness on $\mathbb{C}_3$ at $q = 4$. -/
 theorem qBernoulliPoly_padicComplex_three_four :
     qBernoulliPoly (4 : ℂ_[3]) 1 1 = 1 / 5 ∧ qBernoulli (4 : ℂ_[3]) 1 = -1 / 5 := by

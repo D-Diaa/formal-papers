@@ -367,6 +367,7 @@ variable (R : Type u) [CommRing R] (B : Type (max u v)) [CommRing B] [_root_.Alg
     (n : ℕ) : _root_.ModuleCat.{max u v} B :=
   (((tensorRight (_root_.ModuleCat.of B M)).mapHomologicalComplex _).obj
     (cotangentComplex.{u, v} R B)).homology n
+
 /-- Unfolding lemma for `andreQuillenHomology` as degree-`n` homology of `L_{B/R} ⊗_B M`. -/
 lemma andreQuillenHomology_def (M : Type (max u v)) [AddCommGroup M] [Module B M] (n : ℕ) :
     andreQuillenHomology.{u, v} R B M n =
@@ -445,14 +446,17 @@ variable (R : Type u) [CommRing R] (B : Type (max u v)) [CommRing B] [_root_.Alg
     MonoidalCategory.whiskerLeft_id ((cotangentComplex.{u, v} R B).X n) M)
   map_comp f g := HomologicalComplex.Hom.ext (funext fun n ↦
     MonoidalCategory.whiskerLeft_comp ((cotangentComplex.{u, v} R B).X n) f g)
+
 /-- `cotangentComplexTensorRightFunctor` is additive. -/
 instance : (cotangentComplexTensorRightFunctor.{u, v} R B).Additive where
   map_add {_ _ f g} := HomologicalComplex.Hom.ext (funext fun n ↦
     MonoidalPreadditive.whiskerLeft_add (X := (cotangentComplex.{u, v} R B).X n) f g)
+
 /-- `cotangentComplexTensorRightFunctor` is `B`-linear. -/
 instance : (cotangentComplexTensorRightFunctor.{u, v} R B).Linear B where
   map_smul {_ _} f b := HomologicalComplex.Hom.ext (funext fun n ↦
     MonoidalLinear.whiskerLeft_smul ((cotangentComplex.{u, v} R B).X n) b f)
+
 /-- `Hom_B(L_{B/R}, -)` is `B`-linear. -/
 instance : ((cotangentComplex.{u, v} R B).linearYonedaObjFunctor B).Linear B where
   map_smul {Y Z} g b := by
@@ -468,6 +472,7 @@ instance : ((cotangentComplex.{u, v} R B).linearYonedaObjFunctor B).Linear B whe
     _root_.ModuleCat.{max u v} B ⥤ _root_.ModuleCat.{max u v} B :=
   cotangentComplexTensorRightFunctor.{u, v} R B ⋙
     HomologicalComplex.homologyFunctor (_root_.ModuleCat.{max u v} B) (ComplexShape.down ℕ) n
+
 /-- Unfolding lemma for `andreQuillenHomologyFunctor` as the composite of tensoring with `L_{B/R}`
 and taking degree-`n` homology. -/
 lemma andreQuillenHomologyFunctor_def (n : ℕ) : andreQuillenHomologyFunctor.{u, v} R B n =
@@ -481,16 +486,19 @@ lemma andreQuillenHomologyFunctor_obj (M : Type (max u v)) [AddCommGroup M]
     [Module B M] (n : ℕ) :
     (andreQuillenHomologyFunctor.{u, v} R B n).obj (_root_.ModuleCat.of B M) =
       andreQuillenHomology.{u, v} R B M n := rfl
+
 /-- `andreQuillenHomologyFunctor` is additive. -/
 instance (n : ℕ) : (andreQuillenHomologyFunctor.{u, v} R B n).Additive :=
   inferInstanceAs ((cotangentComplexTensorRightFunctor.{u, v} R B ⋙
     HomologicalComplex.homologyFunctor (_root_.ModuleCat.{max u v} B)
       (ComplexShape.down ℕ) n).Additive)
+
 /-- `andreQuillenHomologyFunctor` is `B`-linear. -/
 instance (n : ℕ) : (andreQuillenHomologyFunctor.{u, v} R B n).Linear B :=
   inferInstanceAs ((cotangentComplexTensorRightFunctor.{u, v} R B ⋙
     HomologicalComplex.homologyFunctor (_root_.ModuleCat.{max u v} B)
       (ComplexShape.down ℕ) n).Linear B)
+
 /-- `andreQuillenHomologyFunctor` preserves finite biproducts. -/
 instance (n : ℕ) : PreservesFiniteBiproducts (andreQuillenHomologyFunctor.{u, v} R B n) :=
   Functor.preservesFiniteBiproductsOfAdditive (andreQuillenHomologyFunctor.{u, v} R B n)
@@ -514,16 +522,19 @@ lemma andreQuillenCohomologyFunctor_obj (M : Type (max u v)) [AddCommGroup M]
     [Module B M] (n : ℕ) :
     (andreQuillenCohomologyFunctor.{u, v} R B n).obj (_root_.ModuleCat.of B M) =
       andreQuillenCohomology.{u, v} R B M n := rfl
+
 /-- `andreQuillenCohomologyFunctor` is additive. -/
 instance (n : ℕ) : (andreQuillenCohomologyFunctor.{u, v} R B n).Additive :=
   inferInstanceAs (((cotangentComplex.{u, v} R B).linearYonedaObjFunctor B ⋙
     HomologicalComplex.homologyFunctor (_root_.ModuleCat.{max u v} B)
       (ComplexShape.up ℕ) n).Additive)
+
 /-- `andreQuillenCohomologyFunctor` is `B`-linear. -/
 instance (n : ℕ) : (andreQuillenCohomologyFunctor.{u, v} R B n).Linear B :=
   inferInstanceAs (((cotangentComplex.{u, v} R B).linearYonedaObjFunctor B ⋙
     HomologicalComplex.homologyFunctor (_root_.ModuleCat.{max u v} B)
       (ComplexShape.up ℕ) n).Linear B)
+
 /-- `andreQuillenCohomologyFunctor` preserves finite biproducts. -/
 instance (n : ℕ) : PreservesFiniteBiproducts (andreQuillenCohomologyFunctor.{u, v} R B n) :=
   Functor.preservesFiniteBiproductsOfAdditive (andreQuillenCohomologyFunctor.{u, v} R B n)
@@ -536,6 +547,7 @@ include hS
 theorem shortExact_cotangentComplex_linearYonedaObjFunctor :
     (S.map ((cotangentComplex.{u, v} R B).linearYonedaObjFunctor B)).ShortExact :=
   (cotangentComplex.{u, v} R B).shortExact_map_linearYonedaObjFunctor B hS
+
 /-- Applying `L_{B/R} ⊗_B -` to a short exact sequence yields a short exact chain sequence. -/
 theorem shortExact_cotangentComplex_tensorRightFunctor :
     (S.map (cotangentComplexTensorRightFunctor.{u, v} R B)).ShortExact := by
@@ -545,21 +557,25 @@ theorem shortExact_cotangentComplex_tensorRightFunctor :
       (Module.Flat.lTensor_shortComplex_exact ((cotangentComplex.{u, v} R B).X n) S hS.exact)
       (inferInstanceAs (Mono ((tensorLeft ((cotangentComplex.{u, v} R B).X n)).map S.f)))
       (inferInstanceAs (Epi ((tensorLeft ((cotangentComplex.{u, v} R B).X n)).map S.g)))
+
 /-- Connecting homomorphism `δ^n : D^n(B/R, S.X₃) ⟶ D^{n+1}(B/R, S.X₁)`. -/
 @[expose] noncomputable def andreQuillenCohomologyδ (n : ℕ) :
     (andreQuillenCohomologyFunctor.{u, v} R B n).obj S.X₃ ⟶
       (andreQuillenCohomologyFunctor.{u, v} R B (n + 1)).obj S.X₁ :=
   (shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).δ n (n + 1) rfl
+
 /-- Injectivity `0 → D^0(B/R, S.X₁) → D^0(B/R, S.X₂)` in degree `0`. -/
 theorem mono_andreQuillenCohomologyFunctor_zero :
     Mono ((andreQuillenCohomologyFunctor.{u, v} R B 0).map S.f) := by
   have := (shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).mono_f
   exact HomologicalComplex.mono_homologyMap_of_mono_of_not_rel
     ((S.map ((cotangentComplex.{u, v} R B).linearYonedaObjFunctor B)).f) 0 Nat.succ_ne_zero
+
 /-- Exactness of `D^n(B/R, S.X₁) ⟶ D^n(B/R, S.X₂) ⟶ D^n(B/R, S.X₃)`. -/
 theorem andreQuillenCohomology_exact₂ (n : ℕ) :
     (S.map (andreQuillenCohomologyFunctor.{u, v} R B n)).Exact :=
   (shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).homology_exact₂ n
+
 /-- Exactness of `D^n(B/R, S.X₂) ⟶ D^n(B/R, S.X₃) ⟶ D^{n+1}(B/R, S.X₁)`. -/
 theorem andreQuillenCohomology_exact₃ (n : ℕ) :
     (ShortComplex.mk ((andreQuillenCohomologyFunctor.{u, v} R B n).map S.g)
@@ -567,6 +583,7 @@ theorem andreQuillenCohomology_exact₃ (n : ℕ) :
       ((shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).comp_δ n (n + 1)
         rfl)).Exact :=
   (shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).homology_exact₃ n (n + 1) rfl
+
 /-- Exactness of `D^n(B/R, S.X₃) ⟶ D^{n+1}(B/R, S.X₁) ⟶ D^{n+1}(B/R, S.X₂)`. -/
 theorem andreQuillenCohomology_exact₁ (n : ℕ) :
     (ShortComplex.mk (andreQuillenCohomologyδ (R := R) hS n)
@@ -574,27 +591,32 @@ theorem andreQuillenCohomology_exact₁ (n : ℕ) :
       ((shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).δ_comp n (n + 1)
         rfl)).Exact :=
   (shortExact_cotangentComplex_linearYonedaObjFunctor (R := R) hS).homology_exact₁ n (n + 1) rfl
+
 /-- Connecting homomorphism `∂_{n+1} : D_{n+1}(B/R, S.X₃) ⟶ D_n(B/R, S.X₁)`. -/
 @[expose] noncomputable def andreQuillenHomologyδ (n : ℕ) :
     (andreQuillenHomologyFunctor.{u, v} R B (n + 1)).obj S.X₃ ⟶
       (andreQuillenHomologyFunctor.{u, v} R B n).obj S.X₁ :=
   (shortExact_cotangentComplex_tensorRightFunctor (R := R) hS).δ (n + 1) n rfl
+
 /-- Surjectivity `D_0(B/R, S.X₂) → D_0(B/R, S.X₃) → 0` in degree `0`. -/
 theorem epi_andreQuillenHomologyFunctor_zero :
     Epi ((andreQuillenHomologyFunctor.{u, v} R B 0).map S.g) := by
   have := (shortExact_cotangentComplex_tensorRightFunctor (R := R) hS).epi_g
   exact HomologicalComplex.epi_homologyMap_of_epi_of_not_rel
     ((S.map (cotangentComplexTensorRightFunctor.{u, v} R B)).g) 0 Nat.succ_ne_zero
+
 /-- Exactness of `D_n(B/R, S.X₁) ⟶ D_n(B/R, S.X₂) ⟶ D_n(B/R, S.X₃)`. -/
 theorem andreQuillenHomology_exact₂ (n : ℕ) :
     (S.map (andreQuillenHomologyFunctor.{u, v} R B n)).Exact :=
   (shortExact_cotangentComplex_tensorRightFunctor (R := R) hS).homology_exact₂ n
+
 /-- Exactness of `D_{n+1}(B/R, S.X₂) ⟶ D_{n+1}(B/R, S.X₃) ⟶ D_n(B/R, S.X₁)`. -/
 theorem andreQuillenHomology_exact₃ (n : ℕ) :
     (ShortComplex.mk ((andreQuillenHomologyFunctor.{u, v} R B (n + 1)).map S.g)
       (andreQuillenHomologyδ (R := R) hS n)
       ((shortExact_cotangentComplex_tensorRightFunctor (R := R) hS).comp_δ (n + 1) n rfl)).Exact :=
   (shortExact_cotangentComplex_tensorRightFunctor (R := R) hS).homology_exact₃ (n + 1) n rfl
+
 /-- Exactness of `D_{n+1}(B/R, S.X₃) ⟶ D_n(B/R, S.X₁) ⟶ D_n(B/R, S.X₂)`. -/
 theorem andreQuillenHomology_exact₁ (n : ℕ) :
     (ShortComplex.mk (andreQuillenHomologyδ (R := R) hS n)
@@ -658,6 +680,7 @@ variable (R : Type u) [CommRing R] (B : Type (max u v)) [CommRing B] [_root_.Alg
     andreQuillenCohomology.{u, v} R B M n →ₗ[B]
       (cotangentHomology.{u, v} R B n ⟶ _root_.ModuleCat.of B M) :=
   TauCeti.ChainComplex.kronecker B (cotangentComplex.{u, v} R B) (_root_.ModuleCat.of B M) n
+
 /-- Unfolding lemma for `andreQuillenKronecker` as the chain-complex Kronecker evaluation map on
 `cotangentComplex R B`. -/
 lemma andreQuillenKronecker_def (n : ℕ) : andreQuillenKronecker.{u, v} R B M n =
@@ -690,6 +713,7 @@ theorem andreQuillenKronecker_naturality {N : Type (max u v)} [AddCommGroup N] [
 theorem andreQuillenKronecker_zero_bijective :
     Function.Bijective (andreQuillenKronecker.{u, v} R B M 0) :=
   TauCeti.ChainComplex.kronecker_bijective_of_isIso 0
+
 /-- Canonical `B`-linear equivalence `D^0(B/R, M) ≃ₗ[B] (H_0(L_{B/R}) ⟶ ModuleCat.of B M)`. -/
 @[expose] noncomputable def andreQuillenKroneckerZeroEquiv :
     andreQuillenCohomology.{u, v} R B M 0 ≃ₗ[B]
@@ -709,6 +733,7 @@ theorem andreQuillenKronecker_bijective_of_injective
     [_root_.CategoryTheory.Injective (_root_.ModuleCat.of B M)] (n : ℕ) :
     Function.Bijective (andreQuillenKronecker.{u, v} R B M n) :=
   TauCeti.ChainComplex.kronecker_bijective n
+
 /-- Canonical `B`-linear equivalence `D^n(B/R, M) ≃ₗ[B] (H_n(L_{B/R}) ⟶ ModuleCat.of B M)` for
 injective `M`. -/
 @[expose] noncomputable def andreQuillenKroneckerInjectiveEquiv
@@ -732,6 +757,7 @@ theorem andreQuillenKronecker_bijective_of_projective_lt (n : ℕ)
     (h : ∀ j < n, _root_.CategoryTheory.Projective (cotangentHomology.{u, v} R B j)) :
     Function.Bijective (andreQuillenKronecker.{u, v} R B M n) :=
   TauCeti.ChainComplex.kronecker_bijective_of_projective_homology_lt n h
+
 /-- Bundled `B`-linear equivalence `D^n(B/R, M) ≃ₗ[B] (H_n(L_{B/R}) ⟶ ModuleCat.of B M)` when
 `H_j(L_{B/R})` is projective for all `j < n`. -/
 @[expose] noncomputable def andreQuillenKroneckerEquivOfProjectiveLt (n : ℕ)
@@ -748,6 +774,7 @@ lemma andreQuillenKroneckerEquivOfProjectiveLt_apply (n : ℕ)
     (x : andreQuillenCohomology.{u, v} R B M n) :
     andreQuillenKroneckerEquivOfProjectiveLt.{u, v} R B M n h x =
       andreQuillenKronecker.{u, v} R B M n x := rfl
+
 /-- Surjectivity of `κ_n` whenever `Z_n(L_{B/R}) ↪ L_n(B/R)` splits. -/
 theorem andreQuillenKronecker_surjective_of_isSplitMono (n : ℕ)
     [IsSplitMono ((cotangentComplex.{u, v} R B).iCycles n)] :
@@ -762,12 +789,14 @@ theorem andreQuillenKronecker_surjective_of_isSplitMono (n : ℕ)
       andreQuillenCohomology.{u, v} R B M (j + 1) :=
   TauCeti.ChainComplex.extToHomology.{max u v} B (cotangentComplex.{u, v} R B)
     (_root_.ModuleCat.of B M) (j + 1) j
+
 /-- Injectivity of `Ext^1_B(H_j(L_{B/R}), M) →ₗ[B] D^{j+1}(B/R, M)`. -/
 theorem andreQuillenExtToCohomology_injective (j : ℕ)
     [_root_.CategoryTheory.Projective ((cotangentComplex.{u, v} R B).cycles j)]
     [IsSplitMono ((cotangentComplex.{u, v} R B).iCycles j)] :
     Function.Injective (andreQuillenExtToCohomology.{u, v} R B M j) :=
   TauCeti.ChainComplex.extToHomology_injective rfl
+
 /-- Exactness of `0 → Ext^1_B(H_j(L_{B/R}), M) → D^{j+1}(B/R, M) → Hom_B(H_{j+1}(L_{B/R}), M)`. -/
 theorem exact_andreQuillenExtToCohomology_kronecker (j : ℕ)
     [_root_.CategoryTheory.Projective ((cotangentComplex.{u, v} R B).cycles j)]
@@ -780,20 +809,24 @@ theorem exact_andreQuillenExtToCohomology_kronecker (j : ℕ)
 instance instIsSplitMonoCotangentComplexICyclesZero :
     IsSplitMono ((cotangentComplex.{u, v} R B).iCycles 0) :=
   IsSplitMono.of_iso ((cotangentComplex.{u, v} R B).iCycles 0)
+
 /-- In degree `0`, `Z_0(L_{B/R}) ≅ L_0(B/R)` is projective in `ModuleCat B` unconditionally. -/
 instance instProjectiveCotangentComplexCyclesZero :
     _root_.CategoryTheory.Projective ((cotangentComplex.{u, v} R B).cycles 0) :=
   _root_.CategoryTheory.Projective.of_iso (asIso ((cotangentComplex.{u, v} R B).iCycles 0)).symm
     (inferInstance : _root_.CategoryTheory.Projective ((cotangentComplex.{u, v} R B).X 0))
+
 /-- Unconditional `Ext^1` map `Ext^1_B(H_0(L_{B/R}), M) →ₗ[B] D^1(B/R, M)` for arbitrary `B/R`. -/
 @[expose] noncomputable def andreQuillenExtToCohomologyOne :
     Abelian.Ext.{max u v} (cotangentHomology.{u, v} R B 0) (_root_.ModuleCat.of B M) 1 →ₗ[B]
       andreQuillenCohomology.{u, v} R B M 1 :=
   andreQuillenExtToCohomology.{u, v} R B M 0
+
 /-- Unconditional injectivity of `Ext^1_B(H_0(L_{B/R}), M) →ₗ[B] D^1(B/R, M)`. -/
 theorem andreQuillenExtToCohomologyOne_injective :
     Function.Injective (andreQuillenExtToCohomologyOne.{u, v} R B M) :=
   andreQuillenExtToCohomology_injective R B M 0
+
 /-- Unconditional exactness of `0 → Ext^1_B(H_0(L_{B/R}), M) → D^1(B/R, M) →
 Hom_B(H_1(L_{B/R}), M)`. -/
 theorem exact_andreQuillenExtToCohomologyOne_kronecker :
@@ -837,16 +870,19 @@ noncomputable def cotangentHomologyZeroMvPolynomialIso :
       _root_.ModuleCat.of (MvPolynomial ι R) Ω[MvPolynomial ι R⁄R] :=
   (cotangentComplexMvPolynomialHomotopyEquiv.{u, v} R ι).toHomologyIso 0 ≪≫
     HomologicalComplex.singleObjHomologySelfIso (ComplexShape.down ℕ) 0 _
+
 /-- Canonical `R[X_ι]`-linear equivalence `H_0(L_{R[X_ι]/R}) ≃ₗ[R[X_ι]] Ω[R[X_ι]⁄R]`. -/
 noncomputable def cotangentHomologyZeroMvPolynomialLinearEquiv :
     (cotangentHomology.{u, v} R (MvPolynomial ι R) 0 : Type (max u v)) ≃ₗ[MvPolynomial ι R]
       Ω[MvPolynomial ι R⁄R] :=
   (cotangentHomologyZeroMvPolynomialIso.{u, v} R ι).toLinearEquiv
+
 /-- Higher cotangent homology `H_{n+1}(L_{R[X_ι]/R})` vanishes on polynomial algebras. -/
 theorem isZero_cotangentHomology_succ_mvPolynomial (n : ℕ) :
     IsZero (cotangentHomology.{u, v} R (MvPolynomial ι R) (n + 1)) :=
   IsZero.of_iso (HomologicalComplex.isZero_single_obj_homology _ 0 _ (n + 1) (Nat.succ_ne_zero n))
     ((cotangentComplexMvPolynomialHomotopyEquiv.{u, v} R ι).toHomologyIso (n + 1))
+
 /-- Subsingleton instance for `H_{n+1}(L_{R[X_ι]/R})`. -/
 instance instSubsingletonCotangentHomologySuccMvPolynomial (n : ℕ) :
     Subsingleton (cotangentHomology.{u, v} R (MvPolynomial ι R) (n + 1)) :=
@@ -865,6 +901,7 @@ noncomputable def andreQuillenHomologyZeroMvPolynomialIso
       ((HomologicalComplex.singleMapHomologicalComplex (tensorRight (_root_.ModuleCat.of _ M))
         (ComplexShape.down ℕ) 0).app _) 0 ≪≫
     HomologicalComplex.singleObjHomologySelfIso (ComplexShape.down ℕ) 0 _
+
 /-- Canonical `R[X_ι]`-module isomorphism `D^0(R[X_ι]/R, M) ≅ Hom_{R[X_ι]}(Ω[R[X_ι]⁄R], M)`. -/
 noncomputable def andreQuillenCohomologyZeroMvPolynomialIso
     (M : Type (max u v)) [AddCommGroup M] [Module (MvPolynomial ι R) M] :
@@ -890,6 +927,7 @@ theorem isZero_andreQuillenHomology_succ_mvPolynomial
       HomologicalComplex.homologyMapIso
         ((HomologicalComplex.singleMapHomologicalComplex (tensorRight (_root_.ModuleCat.of _ M))
           (ComplexShape.down ℕ) 0).app _) (n + 1))
+
 /-- Subsingleton instance for `D_{n+1}(R[X_ι]/R, M)`. -/
 instance instSubsingletonAndreQuillenHomologySuccMvPolynomial
     (M : Type (max u v)) [AddCommGroup M] [Module (MvPolynomial ι R) M] (n : ℕ) :
@@ -908,6 +946,7 @@ theorem isZero_andreQuillenCohomology_succ_mvPolynomial
         (TauCeti.ChainComplex.linearYonedaObjSingle₀Iso (MvPolynomial ι R)
           (_root_.ModuleCat.of (MvPolynomial ι R) Ω[MvPolynomial ι R⁄R])
           (_root_.ModuleCat.of (MvPolynomial ι R) M)) (n + 1))
+
 /-- Subsingleton instance for `D^{n+1}(R[X_ι]/R, M)`. -/
 instance instSubsingletonAndreQuillenCohomologySuccMvPolynomial
     (M : Type (max u v)) [AddCommGroup M] [Module (MvPolynomial ι R) M] (n : ℕ) :
@@ -1009,6 +1048,7 @@ theorem isZero_cotangentHomology_succ_of_algRetract
     (IsZero.of_iso
       (HomologicalComplex.isZero_single_obj_homology _ 0 _ (n + 1) (Nat.succ_ne_zero n))
       ((extendScalarsCotangentComplexMvPolynomialHomotopyEquiv.{u, v} r).toHomologyIso (n + 1)))
+
 /-- If `B` is an `R`-algebra retract of `MvPolynomial ι R`, then `D_{n+1}(B/R, M) = 0`. -/
 theorem isZero_andreQuillenHomology_succ_of_algRetract
     (s : B →ₐ[R] MvPolynomial ι R) (r : MvPolynomial ι R →ₐ[R] B)
@@ -1027,6 +1067,7 @@ theorem isZero_andreQuillenHomology_succ_of_algRetract
         HomologicalComplex.homologyMapIso
           ((HomologicalComplex.singleMapHomologicalComplex (tensorRight (_root_.ModuleCat.of B M))
             (ComplexShape.down ℕ) 0).app _) (n + 1)))
+
 /-- If `B` is an `R`-algebra retract of `MvPolynomial ι R`, then `D^{n+1}(B/R, M) = 0`. -/
 theorem isZero_andreQuillenCohomology_succ_of_algRetract
     (s : B →ₐ[R] MvPolynomial ι R) (r : MvPolynomial ι R →ₐ[R] B)
@@ -1044,6 +1085,7 @@ theorem isZero_andreQuillenCohomology_succ_of_algRetract
         B (_root_.ModuleCat.of B M)).symm).toHomologyIso (n + 1) ≪≫
         HomologicalComplex.homologyMapIso
           (TauCeti.ChainComplex.linearYonedaObjSingle₀Iso B _ (_root_.ModuleCat.of B M)) (n + 1)))
+
 /-- Subsingleton form of `isZero_cotangentHomology_succ_of_algRetract`. -/
 theorem subsingleton_cotangentHomology_succ_of_algRetract
     (s : B →ₐ[R] MvPolynomial ι R) (r : MvPolynomial ι R →ₐ[R] B)
@@ -1051,6 +1093,7 @@ theorem subsingleton_cotangentHomology_succ_of_algRetract
     Subsingleton (cotangentHomology.{u, v} R B (n + 1)) :=
   _root_.ModuleCat.subsingleton_of_isZero
     (isZero_cotangentHomology_succ_of_algRetract.{u, v} s r hrs n)
+
 /-- Subsingleton form of `isZero_andreQuillenHomology_succ_of_algRetract`. -/
 theorem subsingleton_andreQuillenHomology_succ_of_algRetract
     (s : B →ₐ[R] MvPolynomial ι R) (r : MvPolynomial ι R →ₐ[R] B)
@@ -1059,6 +1102,7 @@ theorem subsingleton_andreQuillenHomology_succ_of_algRetract
     Subsingleton (andreQuillenHomology.{u, v} R B M (n + 1)) :=
   _root_.ModuleCat.subsingleton_of_isZero
     (isZero_andreQuillenHomology_succ_of_algRetract.{u, v} s r hrs M n)
+
 /-- Subsingleton form of `isZero_andreQuillenCohomology_succ_of_algRetract`. -/
 theorem subsingleton_andreQuillenCohomology_succ_of_algRetract
     (s : B →ₐ[R] MvPolynomial ι R) (r : MvPolynomial ι R →ₐ[R] B)
@@ -1077,12 +1121,14 @@ theorem isZero_cotangentHomology_succ_self (n : ℕ) :
   isZero_cotangentHomology_succ_of_algRetract.{u, u}
     (_root_.Algebra.ofId R (MvPolynomial PEmpty.{u + 1} R)) (MvPolynomial.aeval PEmpty.elim)
     (AlgHom.ext fun _ ↦ MvPolynomial.aeval_C _ _) n
+
 /-- Higher André–Quillen homology `D_{n+1}(R/R, M)` vanishes for every `R`-module `M`. -/
 theorem isZero_andreQuillenHomology_succ_self (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) :
     IsZero (andreQuillenHomology.{u, u} R R M (n + 1)) :=
   isZero_andreQuillenHomology_succ_of_algRetract.{u, u}
     (_root_.Algebra.ofId R (MvPolynomial PEmpty.{u + 1} R)) (MvPolynomial.aeval PEmpty.elim)
     (AlgHom.ext fun _ ↦ MvPolynomial.aeval_C _ _) M n
+
 /-- Higher André–Quillen cohomology `D^{n+1}(R/R, M)` vanishes for every `R`-module `M`. -/
 theorem isZero_andreQuillenCohomology_succ_self (M : Type u) [AddCommGroup M] [Module R M]
     (n : ℕ) : IsZero (andreQuillenCohomology.{u, u} R R M (n + 1)) :=
@@ -1103,6 +1149,7 @@ private theorem nontrivial_andreQuillenHomology_zero_mvPolynomial_int :
   have hFinsupp : Nontrivial (Unit →₀ P) := ⟨0, Finsupp.single () 1, fun h0 ↦ by
     have h1 := congrArg (fun f : Unit →₀ P ↦ f ()) h0; simp at h1⟩
   exact @Equiv.nontrivial _ _ (iso0.toLinearEquiv.trans (eTensor.trans eBasis)).toEquiv hFinsupp
+
 /-- Concrete nontriviality witness: `D^0(ℤ[X]/ℤ, ℤ[X])` is nontrivial while `D^1` vanishes. -/
 private theorem nontrivial_andreQuillenCohomology_zero_mvPolynomial_int :
     Nontrivial (andreQuillenCohomology.{0, 0} ℤ (MvPolynomial Unit ℤ) (MvPolynomial Unit ℤ) 0) := by
@@ -1117,6 +1164,7 @@ private theorem nontrivial_andreQuillenCohomology_zero_mvPolynomial_int :
       change (0 : P) = b.constr P (fun _ ↦ (1 : P)) (b ()) at h1
       rw [Module.Basis.constr_basis] at h1; exact zero_ne_one h1⟩
   exact @Equiv.nontrivial _ _ iso0.toLinearEquiv.toEquiv hHom
+
 /-- Separating degree-`0` nontriviality and degree-`1` vanishing of André–Quillen homology and
 cohomology on `ℤ[X]` over `ℤ`. -/
 private theorem nontrivial_zero_and_isZero_one_andreQuillen_int :

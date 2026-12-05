@@ -37,21 +37,26 @@ variable {n : ℕ} {s t : ℝ}
 
 private theorem one_add_pos (ξ : Fin n → ℤ) : 0 < 1 + waveNormSq ξ :=
   zero_lt_one.trans_le (le_add_of_nonneg_right (waveNormSq_nonneg ξ))
+
 private theorem rpow_sub_one_mul (s : ℝ) (ξ : Fin n → ℤ) :
     (1 + waveNormSq ξ) ^ (s - 1) * (1 + waveNormSq ξ) = (1 + waveNormSq ξ) ^ s := by
   rw [← Real.rpow_add_one (one_add_pos ξ).ne', sub_add_cancel]
+
 private theorem sq_coord_le (ξ : Fin n → ℤ) (j : Fin n) : (ξ j : ℝ) ^ 2 ≤ waveNormSq ξ := by
   rw [waveNormSq_def]
   exact Finset.single_le_sum (fun i _ ↦ sq_nonneg (ξ i : ℝ)) (Finset.mem_univ j)
+
 private theorem norm_two_pi_I (z : ℂ) :
     ‖2 * (Real.pi : ℂ) * Complex.I * z‖ = 2 * Real.pi * ‖z‖ := by
   have hc : 2 * (Real.pi : ℂ) = ((2 * Real.pi : ℝ) : ℂ) := by push_cast; rfl
   rw [hc, norm_mul, norm_mul, Complex.norm_real, Complex.norm_I,
     Real.norm_of_nonneg (by positivity), mul_one]
+
 private theorem norm_two_pi_I_coord (ξ : Fin n → ℤ) (j : Fin n) (z : ℂ) :
     ‖2 * (Real.pi : ℂ) * Complex.I * (ξ j : ℂ) * z‖ = 2 * Real.pi * |(ξ j : ℝ)| * ‖z‖ := by
   rw [mul_assoc (2 * (Real.pi : ℂ) * Complex.I), norm_two_pi_I, norm_mul,
     ← Complex.ofReal_intCast, Complex.norm_real, Real.norm_eq_abs, ← mul_assoc]
+
 private theorem bessel_mul_le_of_sq {s t C : ℝ} {c z : ℂ} {ξ : Fin n → ℤ} (hC : 0 ≤ C)
     (h : (1 + waveNormSq ξ) ^ t * ‖c‖ ^ 2 ≤ C ^ 2 * (1 + waveNormSq ξ) ^ s) :
     besselWeight t ξ * ‖c * z‖ ≤ C * (besselWeight s ξ * ‖z‖) := by
@@ -75,6 +80,7 @@ private def fourierMultZM {n : ℕ} (s t : ℝ) (c : (Fin n → ℤ) → ℂ) (C
       map_smul' := fun _ _ ↦ Subtype.ext <| ToroidalSobolev.ext <| funext fun _ ↦ by
         simp only [Submodule.coe_smul_of_tower, smul_coeff, RingHom.id_apply]; ring }
     C fun _ ↦ norm_le_of_forall_le hC fun ξ ↦ bessel_mul_le_of_sq hC (hb ξ)
+
 private theorem opNorm_fourierMultZM_le {n : ℕ} (s t : ℝ) (c : (Fin n → ℤ) → ℂ) (C : ℝ)
     (hC : 0 ≤ C) (hc0 : c 0 = 0) (hc : ∀ ξ, c (-ξ) = starRingEnd ℂ (c ξ))
     (hb : ∀ ξ, (1 + waveNormSq ξ) ^ t * ‖c ξ‖ ^ 2 ≤ C ^ 2 * (1 + waveNormSq ξ) ^ s) :
@@ -96,10 +102,12 @@ def partDeriv (n : ℕ) (s : ℝ) (j : Fin n) :
         (mul_nonneg (by positivity : (0 : ℝ) ≤ (2 * Real.pi) ^ 2)
           (Real.rpow_nonneg (one_add_pos ξ).le (s - 1)))
       rw [hn, mul_pow, sq_abs, ← rpow_sub_one_mul s ξ]; linarith
+
 /-- Definition lemma for `partDeriv`. -/
 theorem partDeriv_def (n : ℕ) (s : ℝ) (j : Fin n) (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (partDeriv n s j u : ToroidalSobolev n (s - 1)).coeff ξ =
       2 * Real.pi * Complex.I * (ξ j : ℂ) * u.coeff ξ := by rfl
+
 /-- Fourier-coefficient formula for `partDeriv`. -/
 @[simp, grind =] theorem partDeriv_coeff (n : ℕ) (s : ℝ) (j : Fin n) (u : ToroidalSobolev n s)
     (ξ : Fin n → ℤ) : (partDeriv n s j u : ToroidalSobolev n (s - 1)).coeff ξ =
@@ -109,31 +117,38 @@ theorem partDeriv_def (n : ℕ) (s : ℝ) (j : Fin n) (u : ToroidalSobolev n s) 
 def partDerivSobolev (n : ℕ) (s : ℝ) (j : Fin n) :
     ToroidalSobolev n s →L[ℝ] ToroidalSobolev n (s - 1) :=
   (toroidalZeroMeanSubmodule n (s - 1)).subtypeL.comp (partDeriv n s j)
+
 /-- Definition lemma for `partDerivSobolev`. -/
 theorem partDerivSobolev_def (n : ℕ) (s : ℝ) (j : Fin n) :
     partDerivSobolev n s j =
       (toroidalZeroMeanSubmodule n (s - 1)).subtypeL.comp (partDeriv n s j) := by rfl
+
 /-- Fourier-coefficient formula for `partDerivSobolev`. -/
 @[simp, grind =] theorem partDerivSobolev_coeff (n : ℕ) (s : ℝ) (j : Fin n)
     (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (partDerivSobolev n s j u).coeff ξ = 2 * Real.pi * Complex.I * (ξ j : ℂ) * u.coeff ξ := by rfl
+
 /-- Operator norm bound `‖partDeriv n s j‖ ≤ 2π`. -/
 theorem opNorm_partDeriv_le (n : ℕ) (s : ℝ) (j : Fin n) : ‖partDeriv n s j‖ ≤ 2 * Real.pi :=
   opNorm_fourierMultZM_le s (s - 1) _ (2 * Real.pi) _ _ _ _
+
 /-- Norm bound `‖partDeriv n s j u‖ ≤ 2π ‖u‖`. -/
 theorem norm_partDeriv_le (n : ℕ) (s : ℝ) (j : Fin n) (u : ToroidalSobolev n s) :
     ‖partDeriv n s j u‖ ≤ 2 * Real.pi * ‖u‖ :=
   (partDeriv n s j).le_of_opNorm_le (opNorm_partDeriv_le n s j) u
+
 /-- Commutation of `partDeriv` with Sobolev `inclusion` and `zeroMeanInclusion`. -/
 theorem partDeriv_inclusion (h : t ≤ s) (j : Fin n) (u : ToroidalSobolev n s) :
     partDeriv n t j (inclusion h u) =
       zeroMeanInclusion (sub_le_sub_right h 1) (partDeriv n s j u) := by
   apply Subtype.ext; ext ξ; simp
+
 /-- Commutation of `partDeriv` with finite-ball spectral truncation `freqTrunc`. -/
 theorem partDeriv_freqTrunc (n : ℕ) (s : ℝ) (j : Fin n) (m : ℕ) (u : ToroidalSobolev n s) :
     (partDeriv n s j (freqTrunc n s m u) : ToroidalSobolev n (s - 1)) =
       freqTrunc n (s - 1) m (partDeriv n s j u) := by
   ext ξ; simp only [partDeriv_coeff, freqTrunc_coeff]; split_ifs <;> simp
+
 /-- Symmetry of mixed spectral partial derivatives. -/
 theorem partDerivSobolev_comm (n : ℕ) (s : ℝ) (i j : Fin n) (u : ToroidalSobolev n s) :
     partDerivSobolev n (s - 1) i (partDerivSobolev n s j u) =
@@ -143,6 +158,7 @@ theorem partDerivSobolev_comm (n : ℕ) (s : ℝ) (i j : Fin n) (u : ToroidalSob
 private theorem coord_ite_mul (ξ η : Fin n → ℤ) (j : Fin n) :
     (η j : ℂ) * (if η = ξ then 1 else 0) = (ξ j : ℂ) * (if η = ξ then 1 else 0) := by
   split_ifs with h <;> simp [h]
+
 /-- Explicit action of `partDeriv` on `singleCos`: `∂_j cos(2π ξ·x) = -2π ξ_j sin(2π ξ·x)`. -/
 theorem partDeriv_singleCos (n : ℕ) (s : ℝ) (j : Fin n) (ξ : Fin n → ℤ) :
     (partDeriv n s j (singleCos n s ξ) : ToroidalSobolev n (s - 1)) =
@@ -152,6 +168,7 @@ theorem partDeriv_singleCos (n : ℕ) (s : ℝ) (j : Fin n) (ξ : Fin n → ℤ)
   simp only [partDeriv_coeff, singleCos_coeff, neg_smul, neg_coeff, smul_coeff, singleSin_coeff,
     Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_intCast]
   linear_combination (Real.pi : ℂ) * Complex.I * h1 + (Real.pi : ℂ) * Complex.I * h2
+
 /-- Explicit action of `partDeriv` on `singleSin`: `∂_j sin(2π ξ·x) = 2π ξ_j cos(2π ξ·x)`. -/
 theorem partDeriv_singleSin (n : ℕ) (s : ℝ) (j : Fin n) (ξ : Fin n → ℤ) :
     (partDeriv n s j (singleSin n s ξ) : ToroidalSobolev n (s - 1)) =
@@ -172,6 +189,7 @@ theorem dualPairing_partDeriv (j : Fin n) (u : ToroidalSobolev n s)
   rw [dualPairing_def, dualPairing_def, ← Complex.neg_re, ← tsum_neg]
   congr 2; ext ξ
   simp only [partDerivSobolev_coeff, recast_coeff, Pi.neg_apply, Int.cast_neg]; ring
+
 /-- `H¹` integration-by-parts specialization of `dualPairing_partDeriv` at `s = 1`. -/
 theorem dualPairing_partDeriv_one (j : Fin n) (u v : ToroidalSobolev n 1) :
     dualPairing (recast (sub_self 1) (partDerivSobolev n 1 j u))
@@ -192,6 +210,7 @@ private theorem hasSum_sum_partDeriv (u : ToroidalSobolev n s) :
       rw [partDeriv_coeff, norm_two_pi_I_coord, mul_pow, mul_pow, sq_abs]; ring
   refine (hasSum_sum fun j _ ↦ hj j).congr_fun fun ξ ↦ ?_
   rw [waveNormSq_def]; simp_rw [mul_assoc, ← Finset.mul_sum, ← Finset.sum_mul]; ring
+
 private theorem sum_partDeriv_le (u : ToroidalSobolev n s) :
     ∑ j : Fin n, ‖partDeriv n s j u‖ ^ 2 ≤ (2 * Real.pi * ‖u‖) ^ 2 := by
   have hrhs : HasSum (fun ξ ↦ 4 * Real.pi ^ 2 * ((1 + waveNormSq ξ) ^ s * ‖u.coeff ξ‖ ^ 2))
@@ -212,17 +231,21 @@ def sobolevGrad (n : ℕ) (s : ℝ) : ToroidalSobolev n s →L[ℝ] ToroidalVecZ
     (2 * Real.pi) fun u ↦ by
       rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), PiLp.norm_sq_eq_of_L2]
       exact sum_partDeriv_le u
+
 /-- Definition lemma for `sobolevGrad`. -/
 theorem sobolevGrad_def (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s) :
     sobolevGrad n s u = WithLp.toLp 2 fun j ↦ partDeriv n s j u := by rfl
+
 /-- Coordinate evaluation of `sobolevGrad`. -/
 @[simp, grind =] theorem sobolevGrad_apply (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s) (j : Fin n) :
     sobolevGrad n s u j = partDeriv n s j u := by rfl
+
 /-- Exact Fourier Parseval series for `‖sobolevGrad n s u‖ ^ 2`. -/
 theorem hasSum_norm_sq_sobolevGrad (u : ToroidalSobolev n s) :
     HasSum (fun ξ ↦ 4 * Real.pi ^ 2 * (1 + waveNormSq ξ) ^ (s - 1) * waveNormSq ξ *
         ‖u.coeff ξ‖ ^ 2) (‖sobolevGrad n s u‖ ^ 2) := by
   rw [PiLp.norm_sq_eq_of_L2]; exact hasSum_sum_partDeriv u
+
 /-- Dimension-free norm bound `‖sobolevGrad n s u‖ ≤ 2π ‖u‖`. -/
 theorem norm_sobolevGrad_le (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s) :
     ‖sobolevGrad n s u‖ ≤ 2 * Real.pi * ‖u‖ :=
@@ -231,9 +254,11 @@ theorem norm_sobolevGrad_le (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s) :
 /-- Scalar spectral gradient `∇ : H^s_#(𝕋ⁿ) →L[ℝ] (H^(s - 1)_#(𝕋ⁿ))ⁿ` into `ToroidalVec`. -/
 def torusGradVec (n : ℕ) (s : ℝ) : ToroidalSobolev n s →L[ℝ] ToroidalVec n (s - 1) :=
   (ToroidalVecZeroMean.toVecCLM n (s - 1)).comp (sobolevGrad n s)
+
 /-- Definition lemma for `torusGradVec`. -/
 theorem torusGradVec_def (n : ℕ) (s : ℝ) :
     torusGradVec n s = (ToroidalVecZeroMean.toVecCLM n (s - 1)).comp (sobolevGrad n s) := by rfl
+
 /-- Coordinate evaluation of `torusGradVec`. -/
 @[simp, grind =] theorem torusGradVec_apply (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s)
     (j : Fin n) : torusGradVec n s u j = partDerivSobolev n s j u := by
@@ -251,18 +276,22 @@ def vecGrad (n : ℕ) (s : ℝ) : ToroidalVec n s →L[ℝ] ToroidalMat n (s - 1
       refine (Finset.sum_le_sum fun β _ ↦ sum_partDeriv_le (v β)).trans_eq ?_
       rw [mul_pow, PiLp.norm_sq_eq_of_L2, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Definition lemma for `vecGrad`. -/
 theorem vecGrad_def (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     vecGrad n s v = WithLp.toLp 2 fun p : Fin n × Fin n ↦ partDerivSobolev n s p.1 (v p.2) := by
   rfl
+
 /-- Matrix-entry evaluation of `vecGrad`. -/
 @[simp, grind =] theorem vecGrad_apply (n : ℕ) (s : ℝ) (v : ToroidalVec n s) (j β : Fin n) :
     vecGrad n s v (j, β) = partDerivSobolev n s j (v β) := by rfl
+
 /-- Squared Frobenius–Sobolev norm of `vecGrad` equals the sum of component gradient norms. -/
 theorem norm_sq_vecGrad_eq_sum_sobolevGrad (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     ‖vecGrad n s v‖ ^ 2 = ∑ β : Fin n, ‖sobolevGrad n s (v β)‖ ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, Finset.sum_comm]
   refine Finset.sum_congr rfl fun β _ ↦ ?_; rw [PiLp.norm_sq_eq_of_L2]; rfl
+
 /-- Dimension-free norm bound `‖vecGrad n s v‖ ≤ 2π ‖v‖`. -/
 theorem norm_vecGrad_le (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     ‖vecGrad n s v‖ ≤ 2 * Real.pi * ‖v‖ :=
@@ -302,18 +331,22 @@ def torusDiv (n : ℕ) (s : ℝ) : ToroidalVec n s →L[ℝ] ToroidalZeroMean n 
       map_add' := fun _ _ ↦ by simp [Finset.sum_add_distrib]
       map_smul' := fun _ _ ↦ by simp [Finset.smul_sum] }
     (2 * Real.pi) norm_sum_partDeriv_le
+
 /-- Definition lemma for `torusDiv`. -/
 theorem torusDiv_def (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     torusDiv n s v = ∑ j : Fin n, partDeriv n s j (v j) := by rfl
+
 /-- Fourier-coefficient formula for `torusDiv`. -/
 @[simp, grind =] theorem torusDiv_coeff (n : ℕ) (s : ℝ) (v : ToroidalVec n s) (ξ : Fin n → ℤ) :
     (torusDiv n s v : ToroidalSobolev n (s - 1)).coeff ξ =
       2 * Real.pi * Complex.I * ∑ j : Fin n, (ξ j : ℂ) * (v j).coeff ξ := by
   rw [torusDiv_def, Submodule.coe_sum, sum_coeff]
   simp_rw [partDeriv_coeff, mul_assoc, ← Finset.mul_sum]
+
 /-- Dimension-free norm bound `‖torusDiv n s v‖ ≤ 2π ‖v‖`. -/
 theorem norm_torusDiv_le (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     ‖torusDiv n s v‖ ≤ 2 * Real.pi * ‖v‖ := norm_sum_partDeriv_le v
+
 /-- Coordinatewise integration by parts for `torusDiv` against `φ : ToroidalSobolev n (1 - s)`. -/
 theorem dualPairing_torusDiv (v : ToroidalVec n s) (φ : ToroidalSobolev n (1 - s)) :
     dualPairing (torusDiv n s v : ToroidalSobolev n (s - 1))
@@ -324,6 +357,7 @@ theorem dualPairing_torusDiv (v : ToroidalVec n s) (φ : ToroidalSobolev n (1 - 
     Finset.sum_apply, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   simpa [partDerivSobolev_def] using dualPairing_partDeriv j (v j) φ
+
 /-- Integration by parts intertwining `torusDiv` and `-torusGradVec` across regularity `s : ℝ`. -/
 theorem dualPairing_torusDiv_eq_neg_vecDualPairing_torusGrad (v : ToroidalVec n s)
     (φ : ToroidalSobolev n (1 - s)) :
@@ -333,6 +367,7 @@ theorem dualPairing_torusDiv_eq_neg_vecDualPairing_torusGrad (v : ToroidalVec n 
         recast (by ring : 1 - s - 1 = -s) (torusGradVec n (1 - s) φ j)) := by
   rw [dualPairing_torusDiv, vecDualPairing_def]
   congr 1; exact Finset.sum_congr rfl fun j _ ↦ by simp
+
 /-- `H¹` integration-by-parts specialization of `torusDiv` against `q : ToroidalSobolev n 1`. -/
 theorem dualPairing_torusDiv_one (v : ToroidalVec n 1) (q : ToroidalSobolev n 1) :
     dualPairing (recast (sub_self 1) (torusDiv n 1 v : ToroidalSobolev n (1 - 1)))
@@ -349,6 +384,7 @@ private theorem norm_matT {t : ℝ} (M : ToroidalMat n t) :
     ‖WithLp.toLp 2 (fun p : Fin n × Fin n ↦ M p.swap)‖ = ‖M‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), PiLp.norm_sq_eq_of_L2,
     PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, Fintype.sum_prod_type, Finset.sum_comm]; rfl
+
 private def matTranspose (n : ℕ) (t : ℝ) : ToroidalMat n t →L[ℝ] ToroidalMat n t :=
   LinearMap.mkContinuous
     { toFun := fun M ↦ WithLp.toLp 2 fun p : Fin n × Fin n ↦ M p.swap
@@ -360,17 +396,21 @@ private def matTranspose (n : ℕ) (t : ℝ) : ToroidalMat n t →L[ℝ] Toroida
 /-- Symmetric strain tensor `D(v)_{j, β} = (1 / 2) (∂_j v_β + ∂_β v_j)`. -/
 def symmGrad (n : ℕ) (s : ℝ) : ToroidalVec n s →L[ℝ] ToroidalMat n (s - 1) :=
   (1 / 2 : ℝ) • (vecGrad n s + (matTranspose n (s - 1)).comp (vecGrad n s))
+
 /-- Definition lemma for `symmGrad`. -/
 theorem symmGrad_def (n : ℕ) (s : ℝ) (v : ToroidalVec n s) (j β : Fin n) :
     symmGrad n s v (j, β) =
       (1 / 2 : ℝ) • (partDerivSobolev n s j (v β) + partDerivSobolev n s β (v j)) := by rfl
+
 /-- Matrix-entry evaluation of `symmGrad`. -/
 @[simp, grind =] theorem symmGrad_apply (n : ℕ) (s : ℝ) (v : ToroidalVec n s) (j β : Fin n) :
     symmGrad n s v (j, β) =
       (1 / 2 : ℝ) • (partDerivSobolev n s j (v β) + partDerivSobolev n s β (v j)) := by rfl
+
 /-- Index symmetry of the symmetric strain tensor `symmGrad`. -/
 theorem symmGrad_swap (n : ℕ) (s : ℝ) (v : ToroidalVec n s) (j β : Fin n) :
     symmGrad n s v (j, β) = symmGrad n s v (β, j) := by simp only [symmGrad_apply, add_comm]
+
 /-- Pointwise norm contraction `‖symmGrad n s v‖ ≤ ‖vecGrad n s v‖`. -/
 theorem norm_symmGrad_le (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     ‖symmGrad n s v‖ ≤ ‖vecGrad n s v‖ := by
@@ -378,6 +418,7 @@ theorem norm_symmGrad_le (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
   change ‖(1 / 2 : ℝ) • (vecGrad n s v + matTranspose n (s - 1) (vecGrad n s v))‖ ≤ _
   rw [norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 2)]
   linarith [norm_add_le (vecGrad n s v) (matTranspose n (s - 1) (vecGrad n s v))]
+
 /-- Trace identity `∑ j, symmGrad n s v (j, j) = torusDiv n s v`. -/
 theorem sum_diag_symmGrad (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     ∑ j : Fin n, symmGrad n s v (j, j) = (torusDiv n s v : ToroidalSobolev n (s - 1)) := by
@@ -408,19 +449,23 @@ def torusNegLaplacian (n : ℕ) (s : ℝ) :
           (Real.rpow_nonneg (one_add_pos ξ).le (s - 2)))
       rw [hc, Complex.norm_real, Real.norm_of_nonneg (mul_nonneg (by positivity)
         (waveNormSq_nonneg ξ)), mul_pow, ← hr]; linarith
+
 /-- Definition lemma for `torusNegLaplacian`. -/
 theorem torusNegLaplacian_def (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s) (ξ : Fin n → ℤ) :
     (torusNegLaplacian n s u : ToroidalSobolev n (s - 2)).coeff ξ =
       (4 * Real.pi ^ 2 * waveNormSq ξ : ℂ) * u.coeff ξ := by rfl
+
 /-- Fourier-coefficient formula for `torusNegLaplacian`. -/
 @[simp, grind =] theorem torusNegLaplacian_coeff (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s)
     (ξ : Fin n → ℤ) : (torusNegLaplacian n s u : ToroidalSobolev n (s - 2)).coeff ξ =
       (4 * Real.pi ^ 2 * waveNormSq ξ : ℂ) * u.coeff ξ := by rfl
+
 /-- Dimension-free norm bound `‖torusNegLaplacian n s u‖ ≤ 4π² ‖u‖`. -/
 theorem norm_torusNegLaplacian_le (n : ℕ) (s : ℝ) (u : ToroidalSobolev n s) :
     ‖torusNegLaplacian n s u‖ ≤ 4 * Real.pi ^ 2 * ‖u‖ :=
   (torusNegLaplacian n s).le_of_opNorm_le
     (opNorm_fourierMultZM_le s (s - 2) _ (4 * Real.pi ^ 2) _ _ _ _) u
+
 /-- Operator factorization `-Δu = -∑ j, ∂_j (∂_j u)` (up to `s - 1 - 1 = s - 2`). -/
 theorem torusNegLaplacian_eq_neg_sum_partDerivSobolev (n : ℕ) (s : ℝ)
     (u : ToroidalSobolev n s) :
@@ -455,6 +500,7 @@ theorem two_pi_sq_mul_norm_sq_le_sobolevGrad (g : ToroidalZeroMean n s) :
         (Real.rpow_nonneg (one_add_pos ξ).le (s - 1))))
       (sq_nonneg ‖(g : ToroidalSobolev n s).coeff ξ‖)
     rw [← rpow_sub_one_mul s ξ]; linarith
+
 /-- Upper gradient norm bound `‖∇g‖² ≤ 4π² ‖g‖²` on `ToroidalZeroMean n s`. -/
 theorem norm_sq_sobolevGrad_le_four_pi_sq (g : ToroidalZeroMean n s) :
     ‖sobolevGrad n s (g : ToroidalSobolev n s)‖ ^ 2 ≤ 4 * Real.pi ^ 2 * ‖g‖ ^ 2 := by
@@ -467,12 +513,14 @@ theorem norm_sq_sobolevGrad_le_four_pi_sq (g : ToroidalZeroMean n s) :
       (Real.rpow_nonneg (one_add_pos ξ).le (s - 1))))
     (sq_nonneg ‖(g : ToroidalSobolev n s).coeff ξ‖)
   rw [← rpow_sub_one_mul s ξ]; linarith
+
 /-- Vector Poincaré-type lower bound `2π² ‖v‖² ≤ ‖∇v‖²` on `ToroidalVecZeroMean n s`. -/
 theorem two_pi_sq_mul_norm_sq_le_vecGrad (v : ToroidalVecZeroMean n s) :
     2 * Real.pi ^ 2 * ‖v‖ ^ 2 ≤ ‖vecGrad n s (ToroidalVecZeroMean.toVecCLM n s v)‖ ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Finset.mul_sum, norm_sq_vecGrad_eq_sum_sobolevGrad]
   refine Finset.sum_le_sum fun β _ ↦ ?_
   rw [ToroidalVecZeroMean.toVecCLM_apply]; exact two_pi_sq_mul_norm_sq_le_sobolevGrad (v β)
+
 /-- Vector upper gradient bound `‖∇v‖² ≤ 4π² ‖v‖²` on `ToroidalVecZeroMean n s`. -/
 theorem norm_sq_vecGrad_le_four_pi_sq (v : ToroidalVecZeroMean n s) :
     ‖vecGrad n s (ToroidalVecZeroMean.toVecCLM n s v)‖ ^ 2 ≤ 4 * Real.pi ^ 2 * ‖v‖ ^ 2 := by
@@ -530,6 +578,7 @@ theorem two_mul_norm_sq_symmGrad_eq (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
       4 * Real.pi ^ 2 * ‖∑ j : Fin n, ((ξ j : ℝ) : ℂ) * (v j).coeff ξ‖ ^ 2 := by
     rw [torusDiv_coeff, norm_two_pi_I]; simp only [Complex.ofReal_intCast]; ring
   simp_rw [hs_t, hv_t, hd_t, ← Finset.mul_sum, ← Finset.sum_mul, sum_symm_norm_sq_complex]; ring
+
 /-- **Periodic First Korn Inequality**: `‖vecGrad n s v‖ ^ 2 ≤ 2 * ‖symmGrad n s v‖ ^ 2`. -/
 theorem norm_sq_vecGrad_le_two_mul_symmGrad (n : ℕ) (s : ℝ) (v : ToroidalVec n s) :
     ‖vecGrad n s v‖ ^ 2 ≤ 2 * ‖symmGrad n s v‖ ^ 2 := by
@@ -545,13 +594,16 @@ section SolenoidalAndInfSup
 -/
 def toroidalSolenoidalSubmodule (n : ℕ) (s : ℝ) : Submodule ℝ (ToroidalVecZeroMean n s) :=
   LinearMap.ker ((torusDiv n s).comp (ToroidalVecZeroMean.toVecCLM n s)).toLinearMap
+
 /-- `toroidalSolenoidalSubmodule n s` is closed in `ToroidalVecZeroMean n s`. -/
 theorem isClosed_toroidalSolenoidalSubmodule (n : ℕ) (s : ℝ) :
     IsClosed (toroidalSolenoidalSubmodule n s : Set (ToroidalVecZeroMean n s)) :=
   ContinuousLinearMap.isClosed_ker ((torusDiv n s).comp (ToroidalVecZeroMean.toVecCLM n s))
+
 instance instCompleteSpaceToroidalSolenoidalSubmodule (n : ℕ) (s : ℝ) :
     CompleteSpace (toroidalSolenoidalSubmodule n s) :=
   (isClosed_toroidalSolenoidalSubmodule n s).completeSpace_coe
+
 /-- The divergence-free zero-mean toroidal Sobolev Hilbert space `Ḣ^s_σ(𝕋ⁿ)`. -/
 abbrev ToroidalSolenoidal (n : ℕ) (s : ℝ) : Type := ↥(toroidalSolenoidalSubmodule n s)
 
@@ -559,26 +611,32 @@ abbrev ToroidalSolenoidal (n : ℕ) (s : ℝ) : Type := ↥(toroidalSolenoidalSu
 def ToroidalSolenoidal.toVecZeroMeanCLM (n : ℕ) (s : ℝ) :
     ToroidalSolenoidal n s →L[ℝ] ToroidalVecZeroMean n s :=
   (toroidalSolenoidalSubmodule n s).subtypeL
+
 /-- Definition lemma for `ToroidalSolenoidal.toVecZeroMeanCLM`. -/
 theorem ToroidalSolenoidal.toVecZeroMeanCLM_def (n : ℕ) (s : ℝ) :
     ToroidalSolenoidal.toVecZeroMeanCLM n s = (toroidalSolenoidalSubmodule n s).subtypeL := by rfl
+
 /-- Evaluation of `ToroidalSolenoidal.toVecZeroMeanCLM`. -/
 @[simp, grind =] theorem ToroidalSolenoidal.toVecZeroMeanCLM_apply {n : ℕ} {s : ℝ}
     (w : ToroidalSolenoidal n s) :
     ToroidalSolenoidal.toVecZeroMeanCLM n s w = (w : ToroidalVecZeroMean n s) := by rfl
+
 /-- Canonical isometric embedding `ToroidalSolenoidal n s →L[ℝ] ToroidalVec n s`. -/
 def ToroidalSolenoidal.toVecCLM (n : ℕ) (s : ℝ) :
     ToroidalSolenoidal n s →L[ℝ] ToroidalVec n s :=
   (ToroidalVecZeroMean.toVecCLM n s).comp (ToroidalSolenoidal.toVecZeroMeanCLM n s)
+
 /-- Definition lemma for `ToroidalSolenoidal.toVecCLM`. -/
 theorem ToroidalSolenoidal.toVecCLM_def (n : ℕ) (s : ℝ) :
     ToroidalSolenoidal.toVecCLM n s =
       (ToroidalVecZeroMean.toVecCLM n s).comp (ToroidalSolenoidal.toVecZeroMeanCLM n s) := by rfl
+
 /-- Coordinate evaluation of `ToroidalSolenoidal.toVecCLM`. -/
 @[simp, grind =] theorem ToroidalSolenoidal.toVecCLM_apply {n : ℕ} {s : ℝ}
     (w : ToroidalSolenoidal n s) (j : Fin n) : ToroidalSolenoidal.toVecCLM n s w j =
       ((w : ToroidalVecZeroMean n s) j : ToroidalSobolev n s) := by
   simp [ToroidalSolenoidal.toVecCLM_def]
+
 /-- Fourier incompressibility characterization of `toroidalSolenoidalSubmodule n s`. -/
 @[simp, grind =] theorem mem_toroidalSolenoidalSubmodule_iff {n : ℕ} {s : ℝ}
     {w : ToroidalVecZeroMean n s} : w ∈ toroidalSolenoidalSubmodule n s ↔
@@ -591,6 +649,7 @@ theorem ToroidalSolenoidal.toVecCLM_def (n : ℕ) (s : ℝ) :
   refine forall_congr' fun ξ ↦ ?_
   rw [ZeroMemClass.coe_zero, zero_coeff, torusDiv_coeff]
   simp only [ToroidalVecZeroMean.toVecCLM_apply, mul_eq_zero, hc, false_or]
+
 /-- Continuous solenoidal inclusion `ToroidalSolenoidal n s →L[ℝ] ToroidalSolenoidal n t`. -/
 def solenoidalInclusion {n : ℕ} {t s : ℝ} (h : t ≤ s) :
     ToroidalSolenoidal n s →L[ℝ] ToroidalSolenoidal n t :=
@@ -601,9 +660,11 @@ def solenoidalInclusion {n : ℕ} {t s : ℝ} (h : t ≤ s) :
       map_add' := fun u v ↦ Subtype.ext (map_add (vecZeroMeanInclusion h) u.1 v.1)
       map_smul' := fun c u ↦ Subtype.ext (map_smul (vecZeroMeanInclusion h) c u.1) }
     1 fun w ↦ by rw [one_mul]; exact norm_vecZeroMeanInclusion_le h w.1
+
 /-- Definition lemma for `solenoidalInclusion`. -/
 theorem solenoidalInclusion_def {n : ℕ} {t s : ℝ} (h : t ≤ s) (w : ToroidalSolenoidal n s) :
     (solenoidalInclusion h w : ToroidalVecZeroMean n t) = vecZeroMeanInclusion h w.1 := by rfl
+
 /-- Coercion of `solenoidalInclusion`. -/
 @[simp, grind =] theorem solenoidalInclusion_coe {n : ℕ} {t s : ℝ} (h : t ≤ s)
     (w : ToroidalSolenoidal n s) :
@@ -611,6 +672,7 @@ theorem solenoidalInclusion_def {n : ℕ} {t s : ℝ} (h : t ≤ s) (w : Toroida
 
 private def divRightInvMul {n : ℕ} (j : Fin n) (ξ : Fin n → ℤ) : ℂ :=
   if ξ = 0 then 0 else Complex.I * (ξ j : ℂ) / (2 * Real.pi * waveNormSq ξ)
+
 private theorem norm_divRightInvMul_sq {n : ℕ} (j : Fin n) {ξ : Fin n → ℤ} (hξ : ξ ≠ 0) :
     ‖divRightInvMul j ξ‖ ^ 2 = (ξ j : ℝ) ^ 2 / (4 * Real.pi ^ 2 * waveNormSq ξ ^ 2) := by
   have hWpos : 0 < waveNormSq ξ := zero_lt_one.trans_le (waveNormSq_pos_of_ne_zero hξ)
@@ -620,6 +682,7 @@ private theorem norm_divRightInvMul_sq {n : ℕ} (j : Fin n) {ξ : Fin n → ℤ
     Complex.norm_I, one_mul, ← Complex.ofReal_intCast, Complex.norm_real, Complex.norm_real,
     Real.norm_eq_abs, Real.norm_of_nonneg (mul_nonneg (by positivity) hWpos.le), div_pow, sq_abs]
   ring
+
 private def divRightInvCoord (n : ℕ) (s : ℝ) (j : Fin n) :
     ToroidalZeroMean n (s - 1) →L[ℝ] ToroidalZeroMean n s :=
   (fourierMultZM (s - 1) s (divRightInvMul j) 1 zero_le_one (by simp [divRightInvMul])
@@ -689,6 +752,7 @@ def divRightInv (n : ℕ) (s : ℝ) :
     (1 / (Real.sqrt 2 * Real.pi)) fun q ↦ by
       rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), PiLp.norm_sq_eq_of_L2]
       exact sum_divRightInvCoord_le q
+
 /-- Definition lemma for `divRightInv`. -/
 theorem divRightInv_def (n : ℕ) (s : ℝ) (q : ToroidalZeroMean n (s - 1)) (j : Fin n)
     (ξ : Fin n → ℤ) : (divRightInv n s q j : ToroidalSobolev n s).coeff ξ =
@@ -696,15 +760,18 @@ theorem divRightInv_def (n : ℕ) (s : ℝ) (q : ToroidalZeroMean n (s - 1)) (j 
         (q : ToroidalSobolev n (s - 1)).coeff ξ := by
   change divRightInvMul j ξ * (q : ToroidalSobolev n (s - 1)).coeff ξ = _
   rw [divRightInvMul]; split_ifs <;> simp
+
 /-- Fourier-coefficient formula for `divRightInv`. -/
 @[simp, grind =] theorem divRightInv_coeff (n : ℕ) (s : ℝ) (q : ToroidalZeroMean n (s - 1))
     (j : Fin n) (ξ : Fin n → ℤ) : (divRightInv n s q j : ToroidalSobolev n s).coeff ξ =
       if ξ = 0 then 0 else (Complex.I * (ξ j : ℂ) / (2 * Real.pi * waveNormSq ξ)) *
         (q : ToroidalSobolev n (s - 1)).coeff ξ := divRightInv_def n s q j ξ
+
 /-- Pointwise norm bound `‖divRightInv n s q‖ ≤ (1 / (√2 * π)) * ‖q‖`. -/
 theorem norm_divRightInv_le (n : ℕ) (s : ℝ) (q : ToroidalZeroMean n (s - 1)) :
     ‖divRightInv n s q‖ ≤ (1 / (Real.sqrt 2 * Real.pi)) * ‖q‖ :=
   (divRightInv n s).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ (by positivity) _) q
+
 /-- Right-inverse identity `torusDiv (divRightInv q) = -q` on `ToroidalZeroMean n (s - 1)`. -/
 @[simp] theorem torusDiv_divRightInv (n : ℕ) (s : ℝ) (q : ToroidalZeroMean n (s - 1)) :
     torusDiv n s (ToroidalVecZeroMean.toVecCLM n s (divRightInv n s q)) = -q := by
@@ -731,15 +798,18 @@ private def lerayAmbientCLM (n : ℕ) (s : ℝ) :
     ToroidalVecZeroMean n s →L[ℝ] ToroidalVecZeroMean n s :=
   ContinuousLinearMap.id ℝ (ToroidalVecZeroMean n s) +
     (divRightInv n s).comp ((torusDiv n s).comp (ToroidalVecZeroMean.toVecCLM n s))
+
 /-- Leray–Helmholtz orthogonal projection `ℙ : (Ḣ^s_#(𝕋ⁿ))ⁿ →L[ℝ] Ḣ^s_σ(𝕋ⁿ)`. -/
 def lerayProj (n : ℕ) (s : ℝ) : ToroidalVecZeroMean n s →L[ℝ] ToroidalSolenoidal n s :=
   (lerayAmbientCLM n s).codRestrict (toroidalSolenoidalSubmodule n s) fun v ↦ by
     change torusDiv n s (ToroidalVecZeroMean.toVecCLM n s (lerayAmbientCLM n s v)) = 0
     simp [lerayAmbientCLM]
+
 /-- Definition lemma for `lerayProj`. -/
 theorem lerayProj_def (n : ℕ) (s : ℝ) (v : ToroidalVecZeroMean n s) :
     (lerayProj n s v : ToroidalVecZeroMean n s) =
       v + divRightInv n s (torusDiv n s (ToroidalVecZeroMean.toVecCLM n s v)) := by rfl
+
 /-- Fourier-coefficient formula for `lerayProj`. -/
 @[simp, grind =] theorem lerayProj_coeff (n : ℕ) (s : ℝ) (v : ToroidalVecZeroMean n s)
     (j : Fin n) (ξ : Fin n → ℤ) :
@@ -759,12 +829,14 @@ theorem lerayProj_def (n : ℕ) (s : ℝ) (v : ToroidalVecZeroMean n s) :
     simp only [ToroidalVecZeroMean.toVecCLM_apply]; field_simp [hpine, hWne]
     linear_combination (ξ j : ℂ) *
       (∑ k : Fin n, (ξ k : ℂ) * (v k : ToroidalSobolev n s).coeff ξ) * Complex.I_mul_I
+
 /-- `lerayProj` acts as the identity on solenoidal fields `w : ToroidalSolenoidal n s`. -/
 @[simp] theorem lerayProj_id_on_solenoidal (n : ℕ) (s : ℝ) (w : ToroidalSolenoidal n s) :
     lerayProj n s w.1 = w := by
   apply Subtype.ext; rw [lerayProj_def]
   have hw : torusDiv n s (ToroidalVecZeroMean.toVecCLM n s w.1) = 0 := w.2
   rw [hw, map_zero, add_zero]
+
 /-- Orthogonality of `(lerayProj n s v : ToroidalVecZeroMean n s) - v` to `ToroidalSolenoidal`. -/
 theorem inner_lerayProj_sub_eq_zero (n : ℕ) (s : ℝ) (v : ToroidalVecZeroMean n s)
     (w : ToroidalSolenoidal n s) :
@@ -796,6 +868,7 @@ theorem inner_lerayProj_sub_eq_zero (n : ℕ) (s : ℝ) (v : ToroidalVecZeroMean
       simp only [divRightInv_coeff, hξ, ite_false, hc, map_mul, map_div₀, Complex.conj_I,
         map_intCast, Complex.conj_ofReal]; push_cast; ring
     rw [hfactor, mem_toroidalSolenoidalSubmodule_iff.1 w.2 ξ, mul_zero, Complex.zero_re, mul_zero]
+
 /-- `lerayProj n s` is an orthogonal projection contraction: `‖lerayProj n s v‖ ≤ ‖v‖`. -/
 theorem norm_lerayProj_le (n : ℕ) (s : ℝ) (v : ToroidalVecZeroMean n s) :
     ‖lerayProj n s v‖ ≤ ‖v‖ := by
@@ -813,10 +886,12 @@ private theorem dualPairing_self_zero {n : ℕ} (u : ToroidalSobolev n 0) :
     dualPairing u (recast neg_zero.symm u) = ‖u‖ ^ 2 := by
   have heq : recast neg_zero.symm u = rieszEquiv n 0 u := by ext ξ; simp
   rw [heq, dualPairing_rieszEquiv, real_inner_self_eq_norm_sq]
+
 private def divZeroCLM (n : ℕ) : ToroidalVecZeroMean n 1 →L[ℝ] ToroidalSobolev n 0 :=
   (recast (sub_self 1)).toLinearIsometry.toContinuousLinearMap.comp
     ((toroidalZeroMeanSubmodule n (1 - 1)).subtypeL.comp
       ((torusDiv n 1).comp (ToroidalVecZeroMean.toVecCLM n 1)))
+
 private def pressureZeroCLM (n : ℕ) : ToroidalZeroMean n 0 →L[ℝ] ToroidalSobolev n (-0) :=
   (recast neg_zero.symm).toLinearIsometry.toContinuousLinearMap.comp
     (toroidalZeroMeanSubmodule n 0).subtypeL
@@ -827,6 +902,7 @@ def divConstraintForm (n : ℕ) :
     ToroidalVecZeroMean n 1 →L[ℝ] ToroidalZeroMean n 0 →L[ℝ] ℝ :=
   -((ContinuousLinearMap.compL ℝ (ToroidalZeroMean n 0) (ToroidalSobolev n (-0)) ℝ).flip
       (pressureZeroCLM n)).comp ((dualPairingCLM n 0).comp (divZeroCLM n))
+
 /-- Definition lemma for `divConstraintForm`. -/
 theorem divConstraintForm_def (n : ℕ) (v : ToroidalVecZeroMean n 1) (q : ToroidalZeroMean n 0) :
     divConstraintForm n v q = -dualPairing
@@ -834,6 +910,7 @@ theorem divConstraintForm_def (n : ℕ) (v : ToroidalVecZeroMean n 1) (q : Toroi
           (torusDiv n 1 (ToroidalVecZeroMean.toVecCLM n 1 v) : ToroidalSobolev n (1 - 1)))
         (recast neg_zero.symm (q : ToroidalSobolev n 0)) := by
   simp [divConstraintForm, divZeroCLM, pressureZeroCLM]
+
 /-- Evaluation of `divConstraintForm`. -/
 @[simp, grind =] theorem divConstraintForm_apply (n : ℕ) (v : ToroidalVecZeroMean n 1)
     (q : ToroidalZeroMean n 0) :
@@ -841,6 +918,7 @@ theorem divConstraintForm_def (n : ℕ) (v : ToroidalVecZeroMean n 1) (q : Toroi
         (recast (sub_self 1)
           (torusDiv n 1 (ToroidalVecZeroMean.toVecCLM n 1 v) : ToroidalSobolev n (1 - 1)))
         (recast neg_zero.symm (q : ToroidalSobolev n 0)) := divConstraintForm_def n v q
+
 /-- The algebraic kernel of `divConstraintForm n` equals `toroidalSolenoidalSubmodule n 1`. -/
 theorem ker_divConstraintForm (n : ℕ) :
     LinearMap.ker (divConstraintForm n).toLinearMap = toroidalSolenoidalSubmodule n 1 := by
@@ -856,9 +934,11 @@ theorem ker_divConstraintForm (n : ℕ) :
     apply Subtype.ext; simpa [d] using congrArg (recast (sub_self 1)).symm h0
   · ext q; have hdiv : torusDiv n 1 (ToroidalVecZeroMean.toVecCLM n 1 v) = 0 := hv
     simp [divConstraintForm_apply, hdiv, ← dualPairingCLM_apply]
+
 /-- Continuous-linear-map kernel of `divConstraintForm n`. -/
 theorem clmKer_divConstraintForm (n : ℕ) :
     (divConstraintForm n).ker = toroidalSolenoidalSubmodule n 1 := ker_divConstraintForm n
+
 /-- Dimension-free operator norm bound `‖divConstraintForm n‖ ≤ 2π`. -/
 theorem norm_divConstraintForm_le (n : ℕ) : ‖divConstraintForm n‖ ≤ 2 * Real.pi :=
   ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦
@@ -869,6 +949,7 @@ theorem norm_divConstraintForm_le (n : ℕ) : ‖divConstraintForm n‖ ≤ 2 * 
         ToroidalZeroMean.norm_subtype, ToroidalZeroMean.norm_subtype]
       exact (mul_le_mul_of_nonneg_right (norm_torusDiv_le n 1 _) (norm_nonneg q)).trans_eq
         (by rw [norm_toVecCLM])
+
 /-- **Periodic Ladyzhenskaya–Babuška–Brezzi Inf–Sup Theorem**: for every dimension `n : ℕ`,
 `(divConstraintForm n).flip` satisfies the trial inf–sup condition with constant `√2 * π`. -/
 theorem satisfiesInfSupWith_flip_divConstraintForm (n : ℕ) :
@@ -900,6 +981,7 @@ theorem satisfiesInfSupWith_flip_divConstraintForm (n : ℕ) :
         ‖(divConstraintForm n).flip q‖ * ‖q‖ := by field_simp [hcpos.ne']
     exact le_of_mul_le_mul_right
       (by linarith [mul_le_mul_of_nonneg_left hcs hcpos.le]) hqpos
+
 /-- Adjoint nondegeneracy of `divConstraintForm n`: any zero-mean pressure `q` orthogonal to all
 periodic divergences vanishes. -/
 theorem isAdjointNondegenerate_divConstraintForm (n : ℕ) :

@@ -55,11 +55,14 @@ namespace Quaternion
 
 /-- Standard imaginary quaternion basis `(i, j, k)`. -/
 def quatImagBasis : Fin 3 → ℍ[ℝ] := ![⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 1⟩]
+
 /-- Standard quaternion basis `(1, i, j, k)`. -/
 def quatBasis : Fin 4 → ℍ[ℝ] := ![1, ⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 1⟩]
+
 /-- Definitional unfolding of `quatImagBasis`. -/
 theorem quatImagBasis_def :
     quatImagBasis = ![⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 1⟩] := by rfl
+
 /-- Definitional unfolding of `quatBasis`. -/
 theorem quatBasis_def : quatBasis = ![1, ⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 1⟩] := by rfl
 
@@ -107,23 +110,32 @@ section StandardUnits
 
 /-- The standard quaternion imaginary unit `i = ⟨⟨0, 1, 0, 0⟩, 0⟩` in `DivisionOctonionReal`. -/
 def stdI : DivisionOctonionReal := CayleyDickson.inl ⟨0, 1, 0, 0⟩
+
 /-- The standard quaternion imaginary unit `j = ⟨⟨0, 0, 1, 0⟩, 0⟩` in `DivisionOctonionReal`. -/
 def stdJ : DivisionOctonionReal := CayleyDickson.inl ⟨0, 0, 1, 0⟩
+
 /-- The standard quaternion imaginary unit `k = ⟨⟨0, 0, 0, 1⟩, 0⟩` in `DivisionOctonionReal`. -/
 def stdK : DivisionOctonionReal := CayleyDickson.inl ⟨0, 0, 0, 1⟩
+
 /-- The standard Cayley--Dickson doubling unit `ℓ = ⟨0, 1⟩` in `DivisionOctonionReal`. -/
 def stdL : DivisionOctonionReal := CayleyDickson.doublingUnit ℍ[ℝ]
+
 /-- Definitional unfolding of `stdI`. -/
 theorem stdI_def : stdI = CayleyDickson.inl ⟨0, 1, 0, 0⟩ := by rfl
+
 /-- Definitional unfolding of `stdJ`. -/
 theorem stdJ_def : stdJ = CayleyDickson.inl ⟨0, 0, 1, 0⟩ := by rfl
+
 /-- Definitional unfolding of `stdK`. -/
 theorem stdK_def : stdK = CayleyDickson.inl ⟨0, 0, 0, 1⟩ := by rfl
+
 /-- Definitional unfolding of `stdL`. -/
 theorem stdL_def : stdL = CayleyDickson.doublingUnit ℍ[ℝ] := by rfl
+
 /-- Product relation `stdI * stdJ = stdK`. -/
 @[simp, grind =] theorem stdI_mul_stdJ : stdI * stdJ = stdK := by
   ext <;> simp [stdI_def, stdJ_def, stdK_def]
+
 /-- Product relation `stdK * stdL = ⟨0, ⟨0, 0, 0, 1⟩⟩`. -/
 @[simp, grind =] theorem stdK_mul_stdL : stdK * stdL = ⟨0, ⟨0, 0, 0, 1⟩⟩ := by
   ext <;> simp [stdK_def, stdL_def]

@@ -11,13 +11,19 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.Topology.UrysohnsLemma
 
 /-!
-# Riesz–Hunt Balayage Kernel and Proof of `IsJumpHuntHeatKernel`
+# Riesz–Hunt Balayage Measure
 
-Constructs the canonical Green-potential balayage kernel onto every nonempty compact obstacle
+Constructs a Green-potential balayage measure onto every nonempty compact obstacle
 $K \subseteq \mathbb{R}^d$ under the transience regime `(if β = 0 then α else 2) < d` via
 Riesz–Markov–Kakutani representation of penalized resolvents and Prokhorov weak-compactness
-limits ($c \to \infty$, $\varepsilon \to 0^+$, $\lambda \to 0^+$), and proves
-`isJumpHuntHeatKernel_pCan`.
+limits ($c \to \infty$, $\varepsilon \to 0^+$, $\lambda \to 0^+$).
+
+## Main declarations
+
+* `ProbabilityTheory.greenPotentialBCF`: the Green potential of a compactly supported continuous
+  function, packaged as a bounded continuous function.
+* `ProbabilityTheory.exists_balayageMeasure`: existence of a sub-probability balayage measure
+  supported on a nonempty compact set $K$ with the survival-probability and Green-potential bounds.
 -/
 
 @[expose] public section

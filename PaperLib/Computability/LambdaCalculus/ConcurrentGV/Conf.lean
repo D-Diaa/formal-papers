@@ -68,8 +68,11 @@ theorem add?_def (φ₁ φ₂ : Marker) :
   cases φ₁ <;> cases φ₂ <;> rfl
 
 @[simp] theorem add?_main_child : Marker.main.add? .child = some .main := by rw [add?]
+
 @[simp] theorem add?_child_main : Marker.child.add? .main = some .main := by rw [add?]
+
 @[simp] theorem add?_child_child : Marker.child.add? .child = some .child := by rw [add?]
+
 @[simp] theorem add?_main_main : Marker.main.add? .main = none := by rw [add?]
 
 /-- Relational composition `Add φ₁ φ₂ φ₃` expressing that `φ₁ + φ₂ = φ₃` is defined. -/

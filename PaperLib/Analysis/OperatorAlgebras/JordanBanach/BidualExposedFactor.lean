@@ -296,6 +296,7 @@ theorem ext {x y : FactorCompress A z hz} (h : x.1 = y.1) : x = y := by
   cases x; cases y; simp only at h; subst h; rfl
 
 instance instOne : One (FactorCompress A z hz) := ⟨⟨z, hz.1⟩⟩
+
 instance instMul : Mul (FactorCompress A z hz) :=
   ⟨fun x y ↦ ⟨x.1 * y.1, by rw [hz.2, x.2]⟩⟩
 
@@ -344,12 +345,19 @@ instance instNormedSpace : NormedSpace ℝ (FactorCompress A z hz) where
   norm_smul_le r x := norm_smul_le r x.1
 
 @[simp] theorem val_zero : (0 : FactorCompress A z hz).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : FactorCompress A z hz).val = z := rfl
+
 @[simp] theorem val_add (x y : FactorCompress A z hz) : (x + y).1 = x.1 + y.1 := rfl
+
 @[simp] theorem val_neg (x : FactorCompress A z hz) : (-x).1 = -x.1 := rfl
+
 @[simp] theorem val_sub (x y : FactorCompress A z hz) : (x - y).1 = x.1 - y.1 := rfl
+
 @[simp] theorem val_smul (r : ℝ) (x : FactorCompress A z hz) : (r • x).1 = r • x.1 := rfl
+
 @[simp] theorem val_mul (x y : FactorCompress A z hz) : (x * y).1 = x.1 * y.1 := rfl
+
 theorem norm_def (x : FactorCompress A z hz) : ‖x‖ = ‖x.1‖ := rfl
 
 theorem val_sum {ι : Type*} (s : Finset ι) (f : ι → FactorCompress A z hz) :

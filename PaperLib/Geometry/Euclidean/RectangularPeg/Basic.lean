@@ -83,8 +83,11 @@ namespace PaperLib.EuclideanGeometry
 /-! ### 1. Euclidean Rectangles, Similarity, and Diagonal-Angle APIs -/
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private def vec2 (x y : ℝ) : E2 := WithLp.toLp 2 ![x, y]
+
 @[simp] private theorem vec2_zero (x y : ℝ) : vec2 x y 0 = x := rfl
+
 @[simp] private theorem vec2_one (x y : ℝ) : vec2 x y 1 = y := rfl
 
 private theorem ext_fin2 {p q : E2} (h0 : p 0 = q 0) (h1 : p 1 = q 1) : p = q := by
@@ -338,7 +341,9 @@ private theorem isThetaRectangle_pi_div_two_iff :
     InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
 
 private def perp2 (v : E2) : E2 := vec2 (-v 1) (v 0)
+
 private def frameFun (e : E2) (σ : ℝ) (x : E2) : E2 := x 0 • e + (σ * x 1) • perp2 e
+
 private def frameInv (e : E2) (σ : ℝ) (y : E2) : E2 :=
   vec2 (e 0 * y 0 + e 1 * y 1) (σ * (-e 1 * y 0 + e 0 * y 1))
 

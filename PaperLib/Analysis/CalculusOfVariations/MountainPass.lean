@@ -57,9 +57,11 @@ variable {K E : Type*} [TopologicalSpace K] [TopologicalSpace E]
 /-- Given `K₀ ⊆ K` and `g₀ : C(K, E)`, the *admissible minimax path space* consists of all
 continuous maps `γ : C(K, E)` agreeing with `g₀` on `K₀`. -/
 def minimaxPathSpace (K₀ : Set K) (g₀ : C(K, E)) : Set C(K, E) := {γ | ∀ u ∈ K₀, γ u = g₀ u}
+
 /-- Definitional equality for `TauCeti.minimaxPathSpace`. -/
 theorem minimaxPathSpace_def (K₀ : Set K) (g₀ : C(K, E)) :
     minimaxPathSpace K₀ g₀ = {γ : C(K, E) | ∀ u ∈ K₀, γ u = g₀ u} := rfl
+
 /-- Membership characterization for `TauCeti.minimaxPathSpace K₀ g₀`. -/
 @[simp, grind =] theorem mem_minimaxPathSpace_iff {K₀ : Set K} {g₀ γ : C(K, E)} :
     γ ∈ minimaxPathSpace K₀ g₀ ↔ ∀ u ∈ K₀, γ u = g₀ u := Iff.rfl
@@ -67,9 +69,11 @@ theorem minimaxPathSpace_def (K₀ : Set K) (g₀ : C(K, E)) :
 /-- The reference map `g₀` always belongs to `TauCeti.minimaxPathSpace K₀ g₀`. -/
 theorem self_mem_minimaxPathSpace (K₀ : Set K) (g₀ : C(K, E)) :
     g₀ ∈ minimaxPathSpace K₀ g₀ := fun _ _ ↦ rfl
+
 /-- The admissible minimax path space `TauCeti.minimaxPathSpace K₀ g₀` is always nonempty. -/
 theorem nonempty_minimaxPathSpace (K₀ : Set K) (g₀ : C(K, E)) :
     (minimaxPathSpace K₀ g₀).Nonempty := ⟨g₀, self_mem_minimaxPathSpace K₀ g₀⟩
+
 /-- When `E` is Hausdorff, `TauCeti.minimaxPathSpace K₀ g₀` is closed in `C(K, E)`. -/
 theorem isClosed_minimaxPathSpace [T2Space E] (K₀ : Set K) (g₀ : C(K, E)) :
     IsClosed (minimaxPathSpace K₀ g₀) := by
@@ -84,6 +88,7 @@ theorem add_smul_mem_minimaxPathSpace {F : Type*} [NormedAddCommGroup F] [Normed
 
 /-- The *path supremum* `sup_{u ∈ K} φ(γ(u))` of `φ : E → ℝ` along `γ : C(K, E)`. -/
 noncomputable def pathSupremum (φ : E → ℝ) (γ : C(K, E)) : ℝ := sSup (range (φ ∘ γ))
+
 /-- Definitional equality for `TauCeti.pathSupremum`. -/
 theorem pathSupremum_def (φ : E → ℝ) (γ : C(K, E)) : pathSupremum φ γ = sSup (range (φ ∘ γ)) := rfl
 
@@ -92,19 +97,23 @@ theorem pathSupremum_def (φ : E → ℝ) (γ : C(K, E)) : pathSupremum φ γ = 
     pathSupremum φ (ContinuousMap.const K x) = φ x := by
   have hrng : range (φ ∘ ContinuousMap.const K x) = {φ x} := by ext y; simp [Function.comp_def]
   rw [pathSupremum_def, hrng, csSup_singleton]
+
 /-- On a compact domain `K`, continuous `φ` satisfies `φ (γ u) ≤ pathSupremum φ γ` for `u : K`. -/
 theorem le_pathSupremum [CompactSpace K] {φ : E → ℝ} (hφ : Continuous φ) (γ : C(K, E)) (u : K) :
     φ (γ u) ≤ pathSupremum φ γ :=
   le_csSup (isCompact_range (hφ.comp γ.continuous)).bddAbove (mem_range_self u)
+
 /-- On nonempty compact `K` with continuous `φ`, `pathSupremum φ γ ≤ M ↔ ∀ u, φ (γ u) ≤ M`. -/
 theorem pathSupremum_le_iff [CompactSpace K] [Nonempty K] {φ : E → ℝ} (hφ : Continuous φ)
     {γ : C(K, E)} {M : ℝ} : pathSupremum φ γ ≤ M ↔ ∀ u : K, φ (γ u) ≤ M :=
   ⟨fun h u ↦ (le_pathSupremum hφ γ u).trans h,
     fun h ↦ csSup_le (range_nonempty (φ ∘ γ)) (forall_mem_range.mpr h)⟩
+
 /-- On nonempty compact `K`, `TauCeti.pathSupremum φ γ` is attained whenever `φ` is continuous. -/
 theorem exists_eq_pathSupremum [CompactSpace K] [Nonempty K] {φ : E → ℝ} (hφ : Continuous φ)
     (γ : C(K, E)) : ∃ u : K, φ (γ u) = pathSupremum φ γ :=
   mem_range.mp ((isCompact_range (hφ.comp γ.continuous)).sSup_mem (range_nonempty (φ ∘ γ)))
+
 /-- On compact `K`, `TauCeti.pathSupremum φ : C(K, E) → ℝ` is continuous when `φ` is continuous. -/
 theorem continuous_pathSupremum [CompactSpace K] {φ : E → ℝ} (hφ : Continuous φ) :
     Continuous (pathSupremum φ : C(K, E) → ℝ) := by
@@ -119,6 +128,7 @@ theorem continuous_pathSupremum [CompactSpace K] {φ : E → ℝ} (hφ : Continu
 /-- The *minimax value* `inf_{γ ∈ minimaxPathSpace K₀ g₀} pathSupremum φ γ`. -/
 noncomputable def minimaxValue (φ : E → ℝ) (K₀ : Set K) (g₀ : C(K, E)) : ℝ :=
   sInf (pathSupremum φ '' minimaxPathSpace K₀ g₀)
+
 /-- Definitional equality for `TauCeti.minimaxValue`. -/
 theorem minimaxValue_def (φ : E → ℝ) (K₀ : Set K) (g₀ : C(K, E)) :
     minimaxValue φ K₀ g₀ = sInf (pathSupremum φ '' minimaxPathSpace K₀ g₀) := rfl
@@ -128,17 +138,20 @@ theorem minimaxValue_def (φ : E → ℝ) (K₀ : Set K) (g₀ : C(K, E)) :
     minimaxValue φ univ g₀ = pathSupremum φ g₀ := by
   have hset : minimaxPathSpace univ g₀ = {g₀} := by ext γ; simp [ContinuousMap.ext_iff]
   rw [minimaxValue_def, hset, image_singleton, csInf_singleton]
+
 /-- Under `BddBelow`, `minimaxValue φ K₀ g₀ ≤ pathSupremum φ γ` for `γ ∈ minimaxPathSpace K₀ g₀`. -/
 theorem minimaxValue_le_pathSupremum {φ : E → ℝ} {K₀ : Set K} {g₀ γ : C(K, E)}
     (hbdd : BddBelow (pathSupremum φ '' minimaxPathSpace K₀ g₀))
     (hγ : γ ∈ minimaxPathSpace K₀ g₀) : minimaxValue φ K₀ g₀ ≤ pathSupremum φ γ :=
   csInf_le hbdd (mem_image_of_mem (pathSupremum φ) hγ)
+
 /-- Any uniform lower bound on `pathSupremum φ γ` over `minimaxPathSpace K₀ g₀` bounds
 `TauCeti.minimaxValue φ K₀ g₀` from below. -/
 theorem le_minimaxValue {φ : E → ℝ} {K₀ : Set K} {g₀ : C(K, E)} {M : ℝ}
     (hM : ∀ γ ∈ minimaxPathSpace K₀ g₀, M ≤ pathSupremum φ γ) : M ≤ minimaxValue φ K₀ g₀ :=
   le_csInf ((nonempty_minimaxPathSpace K₀ g₀).image (pathSupremum φ)) <| by
     rintro _ ⟨γ, hγ, rfl⟩; exact hM γ hγ
+
 /-- Under `BddBelow`, `M ≤ minimaxValue φ K₀ g₀` iff `M ≤ pathSupremum φ γ` for admissible `γ`. -/
 theorem le_minimaxValue_iff {φ : E → ℝ} {K₀ : Set K} {g₀ : C(K, E)} {M : ℝ}
     (hbdd : BddBelow (pathSupremum φ '' minimaxPathSpace K₀ g₀)) :
@@ -153,22 +166,27 @@ noncomputable def tentFunction (u : K) (r : ℝ) : C(K, ℝ) where
   toFun w := max 0 (1 - dist w u / r)
   continuous_toFun :=
     continuous_const.max (continuous_const.sub ((continuous_id.dist continuous_const).div_const r))
+
 /-- Definitional equality for the underlying function of `TauCeti.tentFunction`. -/
 theorem tentFunction_def (u : K) (r : ℝ) :
     (tentFunction u r : K → ℝ) = fun w ↦ max 0 (1 - dist w u / r) := rfl
+
 /-- Pointwise evaluation of `TauCeti.tentFunction`. -/
 @[simp, grind =] theorem tentFunction_apply (u : K) (r : ℝ) (w : K) :
     tentFunction u r w = max 0 (1 - dist w u / r) := rfl
 
 /-- Normalized tent functions take nonnegative values everywhere. -/
 theorem tentFunction_nonneg (u : K) (r : ℝ) (w : K) : 0 ≤ tentFunction u r w := le_max_left 0 _
+
 /-- For `0 ≤ r`, normalized tent functions are bounded above by `1`. -/
 theorem tentFunction_le_one (u : K) {r : ℝ} (hr : 0 ≤ r) (w : K) : tentFunction u r w ≤ 1 := by
   rw [tentFunction_apply]; exact max_le zero_le_one (sub_le_self 1 (div_nonneg dist_nonneg hr))
+
 /-- Outside the open ball of radius `r > 0` around `u`, `TauCeti.tentFunction u r` vanishes. -/
 theorem tentFunction_eq_zero_of_le_dist {u w : K} {r : ℝ} (hr : 0 < r) (hd : r ≤ dist w u) :
     tentFunction u r w = 0 := by
   rw [tentFunction_apply, max_eq_left_iff, sub_nonpos, one_le_div hr]; exact hd
+
 /-- On the half-radius ball `dist w u < r / 2` (`r > 0`), `1 / 2 ≤ tentFunction u r w`. -/
 theorem one_half_le_tentFunction_of_dist_lt {u w : K} {r : ℝ} (hr : 0 < r) (hd : dist w u < r / 2) :
     1 / 2 ≤ tentFunction u r w := by
@@ -433,9 +451,11 @@ end PathSpaceMinimax
 section MountainPassPaths
 /-- The two-point *Mountain Pass boundary* `{0, 1}` inside `Set.Icc (0 : ℝ) 1`. -/
 def mountainPassBoundary : Set (Icc (0 : ℝ) 1) := {t : Icc (0 : ℝ) 1 | (t : ℝ) = 0 ∨ (t : ℝ) = 1}
+
 /-- Definitional equality for `TauCeti.mountainPassBoundary`. -/
 theorem mountainPassBoundary_def :
     mountainPassBoundary = {t : Icc (0 : ℝ) 1 | (t : ℝ) = 0 ∨ (t : ℝ) = 1} := rfl
+
 /-- Membership characterization for `TauCeti.mountainPassBoundary`. -/
 @[simp, grind =] theorem mem_mountainPassBoundary_iff {t : Icc (0 : ℝ) 1} :
     t ∈ mountainPassBoundary ↔ (t : ℝ) = 0 ∨ (t : ℝ) = 1 := Iff.rfl
@@ -449,9 +469,11 @@ variable {E : Type*} [TopologicalSpace E] [AddCommMonoid E] [Module ℝ E] [Cont
 /-- The *straight-line path* `t ↦ (t : ℝ) • e` in `C(Set.Icc (0 : ℝ) 1, E)` joining `0` to `e`. -/
 def straightLinePath (e : E) : C(Icc (0 : ℝ) 1, E) :=
   ⟨fun t ↦ (t : ℝ) • e, continuous_subtype_val.smul continuous_const⟩
+
 /-- Definitional equality for the underlying function of `TauCeti.straightLinePath`. -/
 theorem straightLinePath_def (e : E) :
     (straightLinePath e : Icc (0 : ℝ) 1 → E) = fun t : Icc (0 : ℝ) 1 ↦ (t : ℝ) • e := rfl
+
 /-- Pointwise evaluation of `TauCeti.straightLinePath`. -/
 @[simp, grind =] theorem straightLinePath_apply (e : E) (t : Icc (0 : ℝ) 1) :
     straightLinePath e t = (t : ℝ) • e := rfl
@@ -459,6 +481,7 @@ theorem straightLinePath_def (e : E) :
 /-- The *admissible Mountain Pass path space* joining `0` at `t = 0` to `e` at `t = 1`. -/
 def originMountainPassPaths (e : E) : Set C(Icc (0 : ℝ) 1, E) :=
   minimaxPathSpace mountainPassBoundary (straightLinePath e)
+
 /-- Definitional equality for `TauCeti.originMountainPassPaths`. -/
 theorem originMountainPassPaths_def (e : E) :
     originMountainPassPaths e = minimaxPathSpace mountainPassBoundary (straightLinePath e) := rfl
@@ -480,13 +503,16 @@ and `1`. -/
 theorem straightLinePath_mem_mountainPassPaths (e : E) :
     straightLinePath e ∈ originMountainPassPaths e :=
   self_mem_minimaxPathSpace mountainPassBoundary (straightLinePath e)
+
 /-- The set `TauCeti.originMountainPassPaths e` of Mountain Pass paths is always nonempty. -/
 theorem nonempty_mountainPassPaths (e : E) : (originMountainPassPaths e).Nonempty :=
   nonempty_minimaxPathSpace mountainPassBoundary (straightLinePath e)
+
 /-- The *Ambrosetti--Rabinowitz Mountain Pass minimax level*
 `inf_{γ ∈ TauCeti.originMountainPassPaths e} sup_{t ∈ [0, 1]} φ(γ(t))`. -/
 noncomputable def originMountainPassLevel (φ : E → ℝ) (e : E) : ℝ :=
   minimaxValue φ mountainPassBoundary (straightLinePath e)
+
 /-- Definitional equality for `TauCeti.originMountainPassLevel`. -/
 theorem originMountainPassLevel_def (φ : E → ℝ) (e : E) :
     originMountainPassLevel φ e = minimaxValue φ mountainPassBoundary (straightLinePath e) := rfl
@@ -529,6 +555,7 @@ geometry* with sphere radius `ρ > 0` and barrier height `α > 0` if `ρ < ‖e�
 def HasMountainPassGeometry {E : Type*} [SeminormedAddCommGroup E] (φ : E → ℝ) (e : E)
     (ρ α : ℝ) : Prop :=
   0 < ρ ∧ 0 < α ∧ ρ < ‖e‖ ∧ φ 0 ≤ 0 ∧ φ e ≤ 0 ∧ ∀ u : E, ‖u‖ = ρ → α ≤ φ u
+
 /-- Characterization of `TauCeti.HasMountainPassGeometry` by its sphere barrier and endpoint
 inequalities. -/
 @[simp, grind =] theorem hasMountainPassGeometry_iff {E : Type*} [SeminormedAddCommGroup E]
@@ -539,14 +566,19 @@ section Seminormed
 variable {E : Type*} [SeminormedAddCommGroup E]
 private lemma HasMountainPassGeometry.rho_pos {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (h : HasMountainPassGeometry φ e ρ α) : 0 < ρ := h.1
+
 private lemma HasMountainPassGeometry.alpha_pos {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (h : HasMountainPassGeometry φ e ρ α) : 0 < α := h.2.1
+
 private lemma HasMountainPassGeometry.rho_lt_norm {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (h : HasMountainPassGeometry φ e ρ α) : ρ < ‖e‖ := h.2.2.1
+
 private lemma HasMountainPassGeometry.map_zero_le {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (h : HasMountainPassGeometry φ e ρ α) : φ 0 ≤ 0 := h.2.2.2.1
+
 private lemma HasMountainPassGeometry.map_endpoint_le {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (h : HasMountainPassGeometry φ e ρ α) : φ e ≤ 0 := h.2.2.2.2.1
+
 private lemma HasMountainPassGeometry.le_of_norm_eq {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (h : HasMountainPassGeometry φ e ρ α) {u : E} (hu : ‖u‖ = ρ) : α ≤ φ u := h.2.2.2.2.2 u hu
 
@@ -579,16 +611,19 @@ theorem HasMountainPassGeometry.bddBelow {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (hmp : HasMountainPassGeometry φ e ρ α) (hφ : Continuous φ) :
     BddBelow (pathSupremum φ '' originMountainPassPaths e) :=
   ⟨α, by rintro _ ⟨γ, hγ, rfl⟩; exact hmp.le_pathSupremum hφ hγ⟩
+
 /-- Under `TauCeti.HasMountainPassGeometry` and continuity of `φ`,
 `α ≤ TauCeti.originMountainPassLevel φ e`. -/
 theorem HasMountainPassGeometry.le_mountainPassLevel {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (hmp : HasMountainPassGeometry φ e ρ α) (hφ : Continuous φ) : α ≤ originMountainPassLevel φ e :=
   le_minimaxValue fun _ hγ ↦ hmp.le_pathSupremum hφ hγ
+
 /-- Under `TauCeti.HasMountainPassGeometry` and continuity of `φ`,
 `0 < TauCeti.originMountainPassLevel φ e`. -/
 theorem HasMountainPassGeometry.mountainPassLevel_pos {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (hmp : HasMountainPassGeometry φ e ρ α) (hφ : Continuous φ) : 0 < originMountainPassLevel φ e :=
   hmp.alpha_pos.trans_le (hmp.le_mountainPassLevel hφ)
+
 private lemma HasMountainPassGeometry.boundary_lt_mountainPassLevel {φ : E → ℝ} {e : E} {ρ α : ℝ}
     (hmp : HasMountainPassGeometry φ e ρ α) (hφ : Continuous φ) :
     ∀ t ∈ mountainPassBoundary, φ (straightLinePath e t) < originMountainPassLevel φ e := by
@@ -602,15 +637,18 @@ section Banach
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The *Nehari manifold* `{u : E | u ≠ 0 ∧ fderiv ℝ φ u u = 0}` for `φ : E → ℝ`. -/
 def nehariManifold (φ : E → ℝ) : Set E := {u : E | u ≠ 0 ∧ fderiv ℝ φ u u = 0}
+
 /-- Definitional equality for `TauCeti.nehariManifold`. -/
 theorem nehariManifold_def (φ : E → ℝ) :
     nehariManifold φ = {u : E | u ≠ 0 ∧ fderiv ℝ φ u u = 0} := rfl
+
 /-- Membership characterization for `TauCeti.nehariManifold φ`. -/
 @[simp, grind =] theorem mem_nehariManifold_iff {φ : E → ℝ} {u : E} :
     u ∈ nehariManifold φ ↔ u ≠ 0 ∧ fderiv ℝ φ u u = 0 := Iff.rfl
 
 /-- The origin never belongs to `TauCeti.nehariManifold φ`. -/
 theorem zero_notMem_nehariManifold (φ : E → ℝ) : (0 : E) ∉ nehariManifold φ := by simp
+
 /-- Every nonzero critical point of `φ` lies on `TauCeti.nehariManifold φ`. -/
 theorem mem_nehariManifold_of_fderiv_eq_zero {φ : E → ℝ} {u : E} (hu : u ≠ 0)
     (hcrit : fderiv ℝ φ u = 0) : u ∈ nehariManifold φ := by simp [hu, hcrit]
@@ -685,6 +723,7 @@ section AmbrosettiRabinowitz
 def HasAmbrosettiRabinowitz {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → ℝ) (μ R : ℝ) : Prop :=
   2 < μ ∧ 0 ≤ R ∧ ∀ u : E, R ≤ ‖u‖ → 0 ≤ F u ∧ μ * F u ≤ fderiv ℝ F u u
+
 /-- Characterization of `TauCeti.HasAmbrosettiRabinowitz` by its superquadratic growth and radial
 derivative lower bound outside radius `R`. -/
 @[simp, grind =] theorem hasAmbrosettiRabinowitz_iff {E : Type*} [SeminormedAddCommGroup E]
@@ -806,6 +845,7 @@ theorem HasAmbrosettiRabinowitz.coercive_le {F : E → ℝ} {μ R : ℝ}
     (1 / 2 - 1 / μ) * ‖u‖ ^ 2 ≤ ((1 / 2) * ‖u‖ ^ 2 - F u) -
       (1 / μ) * fderiv ℝ (fun v ↦ (1 / 2) * ‖v‖ ^ 2 - F v) u u :=
   har.coercive_le_of_differentiableAt_norm_sq (Differentiable.norm_sq ℝ differentiable_id u) hu
+
 /-- **Palais--Smale norm boundedness under $(\mathrm{AR})_\mu$ on real inner product spaces.** -/
 theorem HasAmbrosettiRabinowitz.isBounded_range_of_isPalaisSmaleSeqAt {F : E → ℝ} {μ R c : ℝ}
     {u : ℕ → E} (har : HasAmbrosettiRabinowitz F μ R)
@@ -830,6 +870,7 @@ private lemma hasFDerivAt_quartic_potential {E : Type*} [NormedAddCommGroup E]
       simpa using hasDerivAt_pow 2 (‖u‖ ^ 2)
     convert hsq.const_mul (1 / 4) using 1; ring
   convert hg.comp_hasFDerivAt u (hasStrictFDerivAt_norm_sq u).hasFDerivAt using 1; ext w; simp; ring
+
 private lemma hasFDerivAt_quartic_action {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u : E) :
     HasFDerivAt (fun v : E ↦ (1 / 2) * ‖v‖ ^ 2 - (1 / 4) * ‖v‖ ^ 4)
@@ -837,6 +878,7 @@ private lemma hasFDerivAt_quartic_action {E : Type*} [NormedAddCommGroup E]
   have hquad : HasFDerivAt (fun v : E ↦ (1 / 2) * ‖v‖ ^ 2) (innerSL ℝ u) u := by
     convert (hasStrictFDerivAt_norm_sq u).hasFDerivAt.const_mul (1 / 2 : ℝ) using 1; ext w; simp
   convert hquad.sub (hasFDerivAt_quartic_potential u) using 1; ext w; simp; ring
+
 /-- On any real inner product space `E`, `u ↦ (1 / 4) * ‖u‖ ^ 4` satisfies $(\mathrm{AR})_4$
 globally (`R = 0`). -/
 theorem hasAmbrosettiRabinowitz_quartic (E : Type*) [NormedAddCommGroup E]
@@ -845,6 +887,7 @@ theorem hasAmbrosettiRabinowitz_quartic (E : Type*) [NormedAddCommGroup E]
   rw [(hasFDerivAt_quartic_potential u).fderiv]
   simp only [smul_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul]
   exact le_of_eq (by ring)
+
 /-- On any nontrivial real inner product space `E`, `u ↦ (1 / 2) * ‖u‖ ^ 2` fails
 `TauCeti.HasAmbrosettiRabinowitz` for all `μ` and `R`. -/
 theorem not_hasAmbrosettiRabinowitz_half_norm_sq {E : Type*} [NormedAddCommGroup E]
@@ -860,12 +903,14 @@ theorem not_hasAmbrosettiRabinowitz_half_norm_sq {E : Type*} [NormedAddCommGroup
   have hle := (hcond u (by linarith)).2
   rw [fderiv_half_norm_sq_apply_self (Differentiable.norm_sq ℝ differentiable_id u), hu_norm] at hle
   nlinarith [sq_pos_of_pos (by linarith : 0 < R + 1)]
+
 /-- On any seminormed space `E`, `u ↦ (1 / 2) * ‖u‖ ^ 2` never satisfies
 `TauCeti.HasMountainPassGeometry`. -/
 theorem not_hasMountainPassGeometry_half_norm_sq {E : Type*} [SeminormedAddCommGroup E]
     (e : E) (ρ α : ℝ) : ¬ HasMountainPassGeometry (fun u : E ↦ (1 / 2) * ‖u‖ ^ 2) e ρ α := by
   intro hmp; have he_pos : 0 < ‖e‖ := hmp.rho_pos.trans hmp.rho_lt_norm
   linarith [hmp.map_endpoint_le, show 0 < (1 / 2 : ℝ) * ‖e‖ ^ 2 by positivity]
+
 /-- **Positive and negative witnesses on any nontrivial real inner product space.** The superlinear
 model `φ u = (1 / 2) * ‖u‖ ^ 2 - (1 / 4) * ‖u‖ ^ 4` and quadratic model `ψ u = (1 / 2) * ‖u‖ ^ 2`
 exhibit $C^1$ positive and negative instances of `TauCeti.HasMountainPassGeometry`,

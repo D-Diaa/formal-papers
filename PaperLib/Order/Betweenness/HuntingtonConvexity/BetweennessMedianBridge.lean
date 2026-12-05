@@ -409,6 +409,7 @@ theorem betweennessOfLinearOrder_huntington_axioms (X : Type*) [LinearOrder X] :
 section HuntingtonRepresentation
 
 private def rayLeft {X : Type*} [BetweennessSpace X] (o e x : X) : Prop := between x o e
+
 private def rayRight {X : Type*} [BetweennessSpace X] (o e x : X) : Prop :=
   between o x e ∨ between o e x
 

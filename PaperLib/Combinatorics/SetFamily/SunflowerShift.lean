@@ -278,6 +278,7 @@ theorem lexShiftPairs_def (n : ℕ) :
       ((List.finRange n).filter fun j ↦ i < j).map fun j ↦ (i, j) := rfl
 
 @[simp] theorem lexShiftPairs_zero : lexShiftPairs 0 = [] := rfl
+
 @[simp] theorem lexShiftPairs_one : lexShiftPairs 1 = [] := rfl
 
 /-- Membership in `Finset.lexShiftPairs n`: `p ∈ lexShiftPairs n` holds iff `p.1 < p.2`. -/

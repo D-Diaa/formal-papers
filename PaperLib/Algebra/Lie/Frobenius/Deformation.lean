@@ -123,6 +123,7 @@ variable {μ : V →ₗ[R] V →ₗ[R] V} {hμ : IsLieBracket μ}
 def ofVal (v : V) : OfLieBracket hμ := ⟨v⟩
 
 @[simp, grind =] theorem toVal_ofVal (v : V) : (ofVal (hμ := hμ) v).toVal = v := rfl
+
 @[simp, grind =] theorem ofVal_toVal (x : OfLieBracket hμ) : ofVal x.toVal = x := rfl
 
 /-- Underlying set equivalence `OfLieBracket hμ ≃ V`. -/
@@ -137,8 +138,11 @@ instance instAddCommGroup : AddCommGroup (OfLieBracket hμ) :=
   (toValEquiv hμ).addCommGroup
 
 @[simp] theorem toVal_zero : (0 : OfLieBracket hμ).toVal = 0 := rfl
+
 @[simp] theorem toVal_add (x y : OfLieBracket hμ) : (x + y).toVal = x.toVal + y.toVal := rfl
+
 @[simp] theorem toVal_neg (x : OfLieBracket hμ) : (-x).toVal = -x.toVal := rfl
+
 @[simp] theorem toVal_sub (x y : OfLieBracket hμ) : (x - y).toVal = x.toVal - y.toVal := rfl
 
 /-- `R`-module structure on `OfLieBracket hμ` transported from `V`. -/
@@ -684,11 +688,15 @@ instance instAddCommGroup : AddCommGroup (FormalSeriesModule R M) :=
   coeffEquiv.addCommGroup
 
 @[simp] theorem coeff_zero (n : ℕ) : (0 : FormalSeriesModule R M).coeff n = 0 := rfl
+
 @[simp] theorem coeff_add (x y : FormalSeriesModule R M) (n : ℕ) :
     (x + y).coeff n = x.coeff n + y.coeff n := rfl
+
 @[simp] theorem coeff_neg (x : FormalSeriesModule R M) (n : ℕ) : (-x).coeff n = -x.coeff n := rfl
+
 @[simp] theorem coeff_sub (x y : FormalSeriesModule R M) (n : ℕ) :
     (x - y).coeff n = x.coeff n - y.coeff n := rfl
+
 @[simp] theorem coeff_sum {α : Type*} (s : Finset α) (f : α → FormalSeriesModule R M) (n : ℕ) :
     (∑ a ∈ s, f a).coeff n = ∑ a ∈ s, (f a).coeff n := by
   classical
@@ -1019,6 +1027,7 @@ def trivialFormalSeries : ℕ → (L →ₗ[R] L →ₗ[R] L) :=
   fun n ↦ if n = 0 then ad R L else 0
 
 @[simp] theorem trivialFormalSeries_zero : trivialFormalSeries (R := R) (L := L) 0 = ad R L := rfl
+
 @[simp] theorem trivialFormalSeries_succ (n : ℕ) :
     trivialFormalSeries (R := R) (L := L) (n + 1) = 0 := rfl
 

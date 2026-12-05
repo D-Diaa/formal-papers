@@ -222,7 +222,9 @@ private noncomputable def f4 (a b c d : ℕ) : Fin 4 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm ![a, b, c, d]
 
 private lemma f4_apply_1 (a b c d : ℕ) : f4 a b c d 1 = b := rfl
+
 private lemma f4_apply_2 (a b c d : ℕ) : f4 a b c d 2 = c := rfl
+
 private lemma f4_apply_3 (a b c d : ℕ) : f4 a b c d 3 = d := rfl
 
 private noncomputable def weight (u : Fin 4 →₀ ℕ) : Fin 2 →₀ ℕ :=

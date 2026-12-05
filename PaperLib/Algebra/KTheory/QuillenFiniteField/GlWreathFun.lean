@@ -22,17 +22,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Tensor-Power Differential and Functoriality on `BasisComplex.pow`
 
-Building on `GlWreathPow`, this module proves functoriality and contractibility of the `ℓ`-fold
-tensor power `C.pow ℓ` of any `BasisComplex k`:
+Building on `GlWreathPow`, this module computes the tensor-power differential on pure tensors and
+proves functoriality of the `ℓ`-fold tensor power `C.pow ℓ` of any `BasisComplex k`:
 
-1. **Differential & Functoriality (`powDiff_powTensor`, `BasisHom.pow`)**:
-   Computes `(D.pow ℓ).diffLin` on `powTensor`, constructs the `ℓ`-fold tensor power
-   `BasisHom.pow f ℓ : BasisHom (C.pow ℓ) (D.pow ℓ)`, and proves compatibility with
-   `powShiftLin` (`BasisHom.pow_shift`), composition (`BasisHom.pow_comp`), and identity
-   (`BasisHom.pow_id`).
-2. **Closed-Form Telescoping Contraction (`BasisContraction.pow`, `BasisHom.pow_contraction`)**:
-   Lifts any `BasisContraction C` to an explicit telescoping contracting homotopy on `C.pow ℓ`
-   and proves naturality under contraction-preserving `BasisHom`s.
+1. **Tensor-power differential (`powDiff_powTensor`)**:
+   Computes `(D.pow ℓ).diffLin` on `powTensor` using multilinear helper lemmas.
+2. **Functoriality (`BasisHom.pow`)**:
+   Constructs the `ℓ`-fold tensor power `BasisHom.pow f ℓ : BasisHom (C.pow ℓ) (D.pow ℓ)` and
+   proves compatibility with `powShiftLin` (`BasisHom.pow_shift`), composition
+   (`BasisHom.pow_comp`), and identity (`BasisHom.pow_id`).
 
 ## References
 

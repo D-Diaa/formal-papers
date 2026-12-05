@@ -65,29 +65,36 @@ theorem _root_.Topology.IsEmbedding.isSelivanovPi0_two_range {X Y : Type*} [Topo
   exact (hg_range.preimage hgY_cont).inter (IsSelivanovPi0.iInter (by norm_num) fun W ↦
     ((hB.isOpen W.2).isSelivanovPi0_two_himp ((hO_open W).preimage hgY_cont)).inter
       (((hO_open W).preimage hgY_cont).isSelivanovPi0_two_himp (hB.isOpen W.2)))
+
 /-- `TopologicalSpace.IsPi0Two` form of `Topology.IsEmbedding.isSelivanovPi0_two_range`. -/
 theorem _root_.Topology.IsEmbedding.isPi0Two_range {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [IsQuasiPolishSpace X] [T0Space Y] [SecondCountableTopology Y] {f : X → Y}
     (hf : IsEmbedding f) : IsPi0Two (range f) :=
   isSelivanovPi0_two_iff_isPi0Two.mp hf.isSelivanovPi0_two_range
+
 /-- Every `IsSelivanovPi0 2` subspace of a quasi-Polish space is quasi-Polish. -/
 theorem IsSelivanovPi0.isQuasiPolishSpace {X : Type*} [TopologicalSpace X] [IsQuasiPolishSpace X]
     {s : Set X} (hs : IsSelivanovPi0 2 s) : IsQuasiPolishSpace s :=
   IsQuasiPolishSpace.of_isEmbedding .subtypeVal
     (Subtype.range_coe ▸ isSelivanovPi0_two_iff_isPi0Two.mp hs)
+
 /-- Subspace characterization: `IsSelivanovPi0 2 s ↔ IsQuasiPolishSpace s` on quasi-Polish `X`. -/
 theorem isSelivanovPi0_two_iff_isQuasiPolishSpace {X : Type*} [TopologicalSpace X]
     [IsQuasiPolishSpace X] {s : Set X} : IsSelivanovPi0 2 s ↔ IsQuasiPolishSpace s :=
   ⟨IsSelivanovPi0.isQuasiPolishSpace, fun _ ↦ by
     simpa [Subtype.range_coe] using IsEmbedding.subtypeVal.isSelivanovPi0_two_range (X := s)⟩
+
 /-- `IsPi0Two` form of `isSelivanovPi0_two_iff_isQuasiPolishSpace`. -/
 theorem _root_.TopologicalSpace.isPi0Two_iff_isQuasiPolishSpace {X : Type*} [TopologicalSpace X]
     [IsQuasiPolishSpace X] {s : Set X} : IsPi0Two s ↔ IsQuasiPolishSpace s :=
   isSelivanovPi0_two_iff_isPi0Two.symm.trans isSelivanovPi0_two_iff_isQuasiPolishSpace
+
 /-- Every `IsSelivanovPi0 2` subspace of a Polish space is Polish. -/
 theorem IsSelivanovPi0.polishSpace {X : Type*} [TopologicalSpace X] [PolishSpace X] {s : Set X}
     (hs : IsSelivanovPi0 2 s) : PolishSpace s := (isSelivanovPi0_two_iff_isGδ.mp hs).polishSpace
+
 /-! ### Adjoining $\boldsymbol{\Delta}^0_2$ sets, countable joins, open covers, and coproducts -/
+
 /-- Adjoining a single `IsSelivanovDelta0 2` set `s` as open to a quasi-Polish topology `t` yields
 a finer quasi-Polish topology `t ⊓ generateFrom {s}`. -/
 theorem _root_.TopologicalSpace.IsQuasiPolishSpace.adjoin_isSelivanovDelta0_two {X : Type*} [t :
@@ -118,6 +125,7 @@ theorem _root_.TopologicalSpace.IsQuasiPolishSpace.adjoin_isSelivanovDelta0_two 
   exact ((((isSelivanovDelta0_iff.mp hs.compl).2).preimage continuous_fst).union
     hp_open.isSelivanovPi0_two).inter (hp_open.isClosed_compl.isSelivanovPi0_two.union
       (((isSelivanovDelta0_iff.mp hs).2).preimage continuous_fst))
+
 /-- **Countable join closure**: if `τ : ι → TopologicalSpace X` (`[Countable ι] [Nonempty ι]`) is a
 family of quasi-Polish topologies each `≤ t₀` (`T0Space`, `SecondCountableTopology`), then
 `⨅ i, τ i` is quasi-Polish. -/
@@ -149,14 +157,17 @@ theorem _root_.TopologicalSpace.IsQuasiPolishSpace.iInf {X : Type*} [t₀ : Topo
     @IsSelivanovPi0.preimage _ (X × X) tPi instTopologicalSpaceProd (fun g ↦ (g i₀, g i))
       (@Continuous.prodMk X X _ t₀ t₀ tPi _ _ (h_cont i₀) (h_cont i)) 2 _
       isSelivanovPi0_two_diagonal
+
 private def extendOpenToCube {X : Type*} (s : Set X) (f : s → ℕ → Prop) (x : X) (k : ℕ) : Prop :=
   ∃ hx : x ∈ s, f ⟨x, hx⟩ k
+
 private lemma continuous_extendOpenToCube {X : Type*} [TopologicalSpace X] {s : Set X} (hs : IsOpen
     s) {f : s → ℕ → Prop} (hf : Continuous f) : Continuous (extendOpenToCube s f) := by
   refine continuous_pi fun k ↦ continuous_Prop.mpr ?_
   exact (show {x : X | extendOpenToCube s f x k} = Subtype.val '' {u : s | f u k} by
     ext x; simp [extendOpenToCube]) ▸
       hs.isOpenMap_subtype_val _ (continuous_Prop.mp ((continuous_apply k).comp hf))
+
 /-- **Countable open cover theorem**: any topological space covered by countably many open
 quasi-Polish subspaces is quasi-Polish. -/
 theorem _root_.TopologicalSpace.IsQuasiPolishSpace.of_open_cover {X : Type*} [TopologicalSpace X]
@@ -206,6 +217,7 @@ theorem _root_.TopologicalSpace.IsQuasiPolishSpace.of_open_cover {X : Type*} [To
   exact h_range ▸ (isOpen_iUnion hW_open).isSelivanovPi0_two.inter
     (IsSelivanovPi0.iInter (by norm_num) fun i ↦
       (hW_open i).isClosed_compl.isSelivanovPi0_two.union (hGU_pi02 i))
+
 /-- Countable disjoint unions `Σ i : ι, Y i` of quasi-Polish spaces are quasi-Polish. -/
 instance _root_.TopologicalSpace.instIsQuasiPolishSpaceSigma {ι : Type*} [Countable ι] {Y : ι →
     Type*} [∀ i, TopologicalSpace (Y i)] [∀ i, IsQuasiPolishSpace (Y i)] : IsQuasiPolishSpace (Σ i,
@@ -214,6 +226,7 @@ instance _root_.TopologicalSpace.instIsQuasiPolishSpaceSigma {ι : Type*} [Count
     (fun i ↦ (IsOpenEmbedding.sigmaMk (σ := Y) (i := i)).isOpen_range)
     (eq_univ_of_forall fun ⟨i, y⟩ ↦ mem_iUnion.mpr ⟨i, y, rfl⟩) fun i ↦
       (IsOpenEmbedding.sigmaMk (σ := Y) (i := i)).toIsEmbedding.toHomeomorph.isQuasiPolishSpace
+
 /-- Binary disjoint unions `X ⊕ Y` of quasi-Polish spaces are quasi-Polish. -/
 instance _root_.TopologicalSpace.instIsQuasiPolishSpaceSum {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [IsQuasiPolishSpace X] [IsQuasiPolishSpace Y] : IsQuasiPolishSpace (X ⊕ Y)
@@ -225,7 +238,9 @@ instance _root_.TopologicalSpace.instIsQuasiPolishSpaceSum {X Y : Type*} [Topolo
       exact mem_iUnion.mpr ⟨false, y, rfl⟩]
   · cases b <;> [exact IsOpenEmbedding.inr.toIsEmbedding.toHomeomorph.isQuasiPolishSpace;
       exact IsOpenEmbedding.inl.toIsEmbedding.toHomeomorph.isQuasiPolishSpace]
+
 /-! ### Open quotients of Polish spaces and Polish-regular equivalence -/
+
 /-- Every continuous open $T_0$ surjection image of a Polish space is quasi-Polish. -/
 theorem _root_.PolishSpace.isQuasiPolishSpace_of_isOpenMap_surjective {P Y : Type*}
     [TopologicalSpace P] [TopologicalSpace Y] [PolishSpace P] [T0Space Y] {p : P → Y} (hp_cont :
@@ -332,10 +347,12 @@ theorem _root_.PolishSpace.isQuasiPolishSpace_of_isOpenMap_surjective {P Y : Typ
       (IsSelivanovPi0.iInter_nat fun n₁ ↦ IsSelivanovPi0.iInter_nat fun n₂ ↦ by
         split_ifs <;> [exact (h_open_topAt n₁).isSelivanovPi0_two_himp (h_open_topAt n₂);
           exact IsSelivanovPi0.univ (by norm_num)])))
+
 /-- Every Polish space is quasi-Polish. -/
 instance (priority := 100) _root_.PolishSpace.isQuasiPolishSpace {X : Type*} [TopologicalSpace X]
     [PolishSpace X] : IsQuasiPolishSpace X :=
   PolishSpace.isQuasiPolishSpace_of_isOpenMap_surjective continuous_id IsOpenMap.id surjective_id
+
 /-- Urysohn embedding: every second-countable regular $T_0$ space embeds into `ℕ → ℝ`. -/
 theorem exists_isEmbedding_nat_real (X : Type*) [TopologicalSpace X] [RegularSpace X] [T0Space X]
     [SecondCountableTopology X] : ∃ f : X → (ℕ → ℝ), IsEmbedding f := by
@@ -360,29 +377,35 @@ theorem exists_isEmbedding_nat_real (X : Type*) [TopologicalSpace X] [RegularSpa
       let ⟨_, ⟨n, rfl⟩, hxn, hUV⟩ := hU_basis.exists_subset_of_mem_open hxV hV
       ⟨n, hUV, hU_pre n ▸ hxn⟩⟩
   exact ⟨f, hf_ind, hf_ind.injective⟩
+
 /-- Every regular quasi-Polish space is a Polish space. -/
 theorem _root_.TopologicalSpace.IsQuasiPolishSpace.polishSpace_of_regularSpace {X : Type*}
     [TopologicalSpace X] [IsQuasiPolishSpace X] [RegularSpace X] : PolishSpace X :=
   let ⟨f, hf⟩ := exists_isEmbedding_nat_real X
   have _ : PolishSpace (range f) := hf.isSelivanovPi0_two_range.polishSpace
   hf.toHomeomorph.isClosedEmbedding.polishSpace
+
 /-- **Polish characterization**: `IsQuasiPolishSpace X ∧ RegularSpace X ↔ PolishSpace X`. -/
 theorem isQuasiPolishSpace_and_regularSpace_iff_polishSpace (X : Type*) [TopologicalSpace X] :
     IsQuasiPolishSpace X ∧ RegularSpace X ↔ PolishSpace X :=
   ⟨fun ⟨_, _⟩ ↦ IsQuasiPolishSpace.polishSpace_of_regularSpace,
     fun _ ↦ ⟨inferInstance, inferInstance⟩⟩
+
 /-- $T_3$ form of `isQuasiPolishSpace_and_regularSpace_iff_polishSpace`. -/
 theorem isQuasiPolishSpace_and_t3Space_iff_polishSpace (X : Type*) [TopologicalSpace X] :
     IsQuasiPolishSpace X ∧ T3Space X ↔ PolishSpace X :=
   ⟨fun ⟨_, _⟩ ↦ IsQuasiPolishSpace.polishSpace_of_regularSpace,
     fun _ ↦ ⟨inferInstance, inferInstance⟩⟩
+
 /-- `TFAE` between `PolishSpace X`, `IsQuasiPolishSpace X ∧ RegularSpace X`, and `T3Space X`. -/
 theorem polishSpace_tfae (X : Type*) [TopologicalSpace X] : List.TFAE [PolishSpace X,
     IsQuasiPolishSpace X ∧ RegularSpace X, IsQuasiPolishSpace X ∧ T3Space X] := by
   tfae_have 1 ↔ 2 := (isQuasiPolishSpace_and_regularSpace_iff_polishSpace X).symm
   tfae_have 1 ↔ 3 := (isQuasiPolishSpace_and_t3Space_iff_polishSpace X).symm
   tfae_finish
+
 /-! ### Borel-preserving refinements, clopen bases, and standard Borel structure -/
+
 /-- Closure of `IsSelivanovSigma0 α` (`1 ≤ α`) under finite set intersections `⋂₀ S`. -/
 theorem IsSelivanovSigma0.sInter_of_finite {X : Type*} [TopologicalSpace X] {α : Ordinal.{0}} (hα :
     1 ≤ α) {S : Set (Set X)} (hS_fin : S.Finite) (hS : ∀ s ∈ S, IsSelivanovSigma0 α s) :
@@ -392,6 +415,7 @@ theorem IsSelivanovSigma0.sInter_of_finite {X : Type*} [TopologicalSpace X] {α 
   | insert _ _ ih =>
     rw [sInter_insert]
     exact (hS _ (mem_insert _ _)).inter (ih fun b hb ↦ hS b (mem_insert_of_mem _ hb))
+
 /-- If `generateFrom G` is second-countable and `G ⊆ IsSelivanovSigma0 α` in `t₀` (`1 ≤ α`), then
 every `(generateFrom G)`-open set belongs to `IsSelivanovSigma0 α` in `t₀`. -/
 theorem isSelivanovSigma0_of_isOpen_generateFrom {X : Type*} [t₀ : TopologicalSpace X] {α :
@@ -407,11 +431,13 @@ theorem isSelivanovSigma0_of_isOpen_generateFrom {X : Type*} [t₀ : Topological
   refine @IsSelivanovSigma0.iUnion X t₀ _ hTc α hα (fun i : T ↦ f i.1) fun i ↦ ?_
   rcases hfB i.1 with ⟨F, ⟨hF_fin, hFG⟩, hFi⟩; rw [← hFi]
   exact @IsSelivanovSigma0.sInter_of_finite X t₀ α hα F hF_fin fun s hs ↦ hG s (hFG hs)
+
 private lemma iInf_eq_generateFrom_iUnion_isOpen {X ι : Type*} (τ : ι → TopologicalSpace X) : (⨅ i,
     τ i) = generateFrom (⋃ i, {u | @IsOpen X (τ i) u}) :=
   le_antisymm (le_generateFrom_iff_subset_isOpen.mpr fun u hu ↦
     let ⟨i, hi⟩ := mem_iUnion.mp hu; @iInf_le (TopologicalSpace X) ι _ τ i u hi)
     (le_iInf fun i u hu ↦ .basic u (mem_iUnion.mpr ⟨i, hu⟩))
+
 private lemma inf_generateFrom_eq {X : Type*} (τ : TopologicalSpace X) (G : Set (Set X)) : τ ⊓
     generateFrom G = generateFrom ({u | @IsOpen X τ u} ∪ G) := by
   refine le_antisymm ?_ (le_inf (fun _ hu ↦ .basic _ (Or.inl hu))
@@ -419,6 +445,7 @@ private lemma inf_generateFrom_eq {X : Type*} (τ : TopologicalSpace X) (G : Set
   rw [le_generateFrom_iff_subset_isOpen]; rintro u (hu | hu)
   · exact @inf_le_left _ _ τ _ u hu
   · exact @inf_le_right _ _ τ _ u (.basic u hu)
+
 /-- Making a single `IsSelivanovSigma0 α` set open in a finer quasi-Polish topology `τ ≤ t₀`. -/
 theorem exists_le_isQuasiPolishSpace_isOpen_of_isSelivanovSigma0_single {X : Type*} [t₀ :
     TopologicalSpace X] [IsQuasiPolishSpace X] {α : Ordinal.{0}} {A : Set X} (hA :
@@ -462,6 +489,7 @@ theorem exists_le_isQuasiPolishSpace_isOpen_of_isSelivanovSigma0_single {X : Typ
       refine @isSelivanovSigma0_of_isOpen_generateFrom X t₀ α hα1 _ ?_ h_sc U (h_eq ▸ hU)
       intro g hg; obtain ⟨⟨i, b⟩, hg_open⟩ := mem_iUnion.mp hg
       cases b <;> [exact hτC'_sigma i g hg_open; exact (hτB_sigma i g hg_open).mono (hβ i).le]
+
 /-- **Making countably many $\boldsymbol{\Sigma}^0_\alpha$ sets open**: refines `(X, t₀)` to a
 quasi-Polish `τ ≤ t₀` making all `A i` open with all `τ`-open sets in `IsSelivanovSigma0 α`. -/
 theorem exists_le_isQuasiPolishSpace_isOpen_of_isSelivanovSigma0 {X : Type*} [t₀ : TopologicalSpace
@@ -486,6 +514,7 @@ theorem exists_le_isQuasiPolishSpace_isOpen_of_isSelivanovSigma0 {X : Type*} [t�
   intro g hg; obtain ⟨o, hg_open⟩ := mem_iUnion.mp hg
   rcases o with _ | i <;> [exact (@IsOpen.isSelivanovSigma0_one X t₀ g hg_open).mono hα;
     exact hτi_sigma i g hg_open]
+
 private lemma borel_le_of_isSelivanovSigma0 {X : Type*} (τ t₀ : TopologicalSpace X)
     {α : Ordinal.{0}} (h : ∀ u, @IsOpen X τ u → @IsSelivanovSigma0 X t₀ α u) :
     @borel X τ ≤ @borel X t₀ := fun u hu ↦ by
@@ -497,6 +526,7 @@ private lemma borel_le_of_isSelivanovSigma0 {X : Type*} (τ t₀ : TopologicalSp
   | empty => exact @MeasurableSet.empty X (@borel X t₀)
   | compl _ _ ih => exact ih.compl
   | iUnion _ _ ih => exact @MeasurableSet.iUnion X _ (@borel X t₀) _ _ ih
+
 /-- Making countably many $\boldsymbol{\Delta}^0_\alpha$ sets clopen while preserving `borel X`. -/
 theorem exists_le_isQuasiPolishSpace_isClopen_of_isSelivanovDelta0 {X : Type*} [t₀ :
     TopologicalSpace X] [IsQuasiPolishSpace X] {ι : Type*} [Countable ι] {α : Ordinal.{0}} (hα : 1
@@ -512,6 +542,7 @@ theorem exists_le_isQuasiPolishSpace_isClopen_of_isSelivanovDelta0 {X : Type*} [
   have hb_le := borel_le_of_isSelivanovSigma0 τ t₀ hτ_sigma
   exact ⟨τ, hτ_le, hτ_qp, fun i ↦ ⟨(@isOpen_compl_iff X (A i) τ).mp (hB_open (Sum.inr i)),
     hB_open (Sum.inl i)⟩, hτ_sigma, le_antisymm hb_le (@borel_anti X τ t₀ hτ_le)⟩
+
 /-- On any topological Borel space `X`, `MeasurableSet B ↔ ∃ α, 1 ≤ α ∧ IsSelivanovSigma0 α B`. -/
 theorem measurableSet_iff_exists_isSelivanovSigma0 {X : Type*} [TopologicalSpace X]
     [MeasurableSpace X] [BorelSpace X] {B : Set X} : MeasurableSet B ↔ ∃ α : Ordinal.{0}, 1 ≤ α ∧
@@ -529,6 +560,7 @@ theorem measurableSet_iff_exists_isSelivanovSigma0 {X : Type*} [TopologicalSpace
           (hα i).mono ((Ordinal.le_iSup α i).trans (le_max_right 1 _))⟩ }
   exact MeasurableSpace.generateFrom_le (m := m)
     (fun U hU ↦ ⟨1, le_rfl, IsSelivanovSigma0.one hU⟩) B hB
+
 /-- Given countably many Borel sets `A i` in `(X, t₀)`, some finer quasi-Polish `τ ≤ t₀` with
 `@borel X τ = @borel X t₀` makes every `A i` open. -/
 theorem exists_le_isQuasiPolishSpace_isOpen_of_measurableSet {X : Type*} [t₀ : TopologicalSpace X]
@@ -547,11 +579,13 @@ theorem exists_le_isQuasiPolishSpace_isOpen_of_measurableSet {X : Type*} [t₀ :
           hn ▸ (Ordinal.le_iSup (fun k : ℕ ↦ α (e k)) n).trans (le_max_right 1 _))
     have hb_le := borel_le_of_isSelivanovSigma0 τ t₀ hτ_sigma
     exact ⟨τ, hτ_le, hτ_qp, hA_open, le_antisymm hb_le (@borel_anti X τ t₀ hτ_le)⟩
+
 /-- Every discrete topological space has a topological basis of clopen sets. -/
 theorem isTopologicalBasis_isClopen_of_discreteTopology (X : Type*) [TopologicalSpace X]
     [DiscreteTopology X] : IsTopologicalBasis {W : Set X | IsClopen W} :=
   isTopologicalBasis_of_isOpen_of_nhds (fun _ hW ↦ hW.2) fun x _ hxU _ ↦
     ⟨{x}, ⟨isClosed_discrete _, isOpen_discrete _⟩, mem_singleton x, singleton_subset_iff.mpr hxU⟩
+
 /-- Clopen topological bases are preserved by binary products. -/
 theorem isTopologicalBasis_isClopen_prod {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (hX : IsTopologicalBasis {U : Set X | IsClopen U}) (hY : IsTopologicalBasis {V : Set Y |
@@ -559,6 +593,7 @@ theorem isTopologicalBasis_isClopen_prod {X Y : Type*} [TopologicalSpace X] [Top
   isTopologicalBasis_of_isOpen_of_nhds (fun _ hW ↦ hW.2) fun _ _ hpO hO ↦
     let ⟨_, ⟨U, hU, V, hV, rfl⟩, hpW, hWO⟩ := (hX.prod hY).exists_subset_of_mem_open hpO hO
     ⟨U ×ˢ V, hU.prod hV, hpW, hWO⟩
+
 /-- Clopen topological bases are preserved by arbitrary indexed products. -/
 theorem isTopologicalBasis_isClopen_pi {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
     (hX : ∀ i, IsTopologicalBasis {U : Set (X i) | IsClopen U}) : IsTopologicalBasis {W : Set (∀ i,
@@ -572,6 +607,7 @@ theorem isTopologicalBasis_isClopen_pi {ι : Type*} {X : ι → Type*} [∀ i, T
     isClopen_iInter_of_finite fun i ↦ (hv_cl i).preimage (continuous_apply i.1),
     mem_iInter.mpr fun i ↦ hx_v i,
     fun y hy ↦ hIu fun i hi ↦ hv_u ⟨i, hi⟩ (mem_iInter.mp hy ⟨i, hi⟩)⟩
+
 /-- Clopen topological bases are preserved by `Sigma` disjoint unions. -/
 theorem isTopologicalBasis_isClopen_sigma {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
     (hX : ∀ i, IsTopologicalBasis {U : Set (X i) | IsClopen U}) : IsTopologicalBasis {W : Set (Σ i,
@@ -583,6 +619,7 @@ theorem isTopologicalBasis_isClopen_sigma {ι : Type*} {X : ι → Type*} [∀ i
   by_cases hij : i = j
   · subst hij; rw [preimage_image_eq _ sigma_mk_injective]; exact hU_cl.1
   · exact (show Sigma.mk j ⁻¹' (Sigma.mk i '' U) = ∅ by ext; simp [hij]) ▸ isClosed_empty
+
 /-- Clopen topological bases pull back along `Topology.IsInducing` maps. -/
 theorem _root_.Topology.IsInducing.isTopologicalBasis_isClopen {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y} (hf : IsInducing f) (hY : IsTopologicalBasis {W : Set Y |
@@ -591,11 +628,13 @@ theorem _root_.Topology.IsInducing.isTopologicalBasis_isClopen {X Y : Type*} [To
   obtain ⟨V, hV, rfl⟩ := hf.isOpen_iff.mp hO
   obtain ⟨W, hW_cl, hxW, hWV⟩ := hY.exists_subset_of_mem_open hxO hV
   exact ⟨f ⁻¹' W, hW_cl.preimage hf.continuous, hxW, preimage_mono hWV⟩
+
 /-- Clopen topological bases pass to arbitrary subspaces. -/
 theorem isTopologicalBasis_isClopen_subtype {X : Type*} [TopologicalSpace X] (hX :
     IsTopologicalBasis {W : Set X | IsClopen W}) (S : Set X) : IsTopologicalBasis {U : Set S |
     IsClopen U} :=
   IsInducing.subtypeVal.isTopologicalBasis_isClopen hX
+
 /-- Every $T_0$ space with a clopen topological basis is `TotallyDisconnectedSpace`. -/
 theorem totallyDisconnectedSpace_of_isTopologicalBasis_isClopen {X : Type*} [TopologicalSpace X]
     [T0Space X] (hX : IsTopologicalBasis {W : Set X | IsClopen W}) : TotallyDisconnectedSpace X :=
@@ -606,6 +645,7 @@ theorem totallyDisconnectedSpace_of_isTopologicalBasis_isClopen {X : Type*} [Top
     exact hyU (hWU (IsPreconnected.subset_isClopen hS hW_cl ⟨x, hx, hxW⟩ hy))
   · obtain ⟨W, hW_cl, hyW, hWU⟩ := hX.exists_subset_of_mem_open hyU hU
     exact hxU (hWU (IsPreconnected.subset_isClopen hS hW_cl ⟨y, hy, hyW⟩ hx))
+
 /-- **Zero-dimensional Polish refinement**: adjoining countably many `t₀`-closed sets refines any
 quasi-Polish space `(X, t₀)` to a zero-dimensional Polish topology preserving `borel X`. -/
 theorem
@@ -685,6 +725,7 @@ theorem
         exact (hF_closed n).isSelivanovSigma0_two]) h_sc w (ht'_gen ▸ hw)
   exact ⟨h_pol, h_td, h_clopen, h_qp,
     le_antisymm hb_le (@borel_anti X (t₀ ⊓ generateFrom (range F)) t₀ inf_le_left)⟩
+
 /-- Every quasi-Polish topology `t₁` admits a finer clopen-based quasi-Polish topology `τ₂ ≤ t₁`
 preserving `borel X`. -/
 theorem exists_le_isQuasiPolishSpace_isTopologicalBasis_isClopen (X : Type*) [t₁ : TopologicalSpace
@@ -693,6 +734,7 @@ theorem exists_le_isQuasiPolishSpace_isTopologicalBasis_isClopen (X : Type*) [t�
   let ⟨F, _, _, _, h_clopen, h_qp, h_borel⟩ :=
     IsQuasiPolishSpace.exists_zeroDimensional_polishSpace_adjoin_isClosed (X := X)
   ⟨t₁ ⊓ generateFrom (range F), inf_le_left, h_qp, h_clopen, h_borel⟩
+
 /-- **Standard Borel theorem**: every quasi-Polish Borel space is `StandardBorelSpace`. -/
 instance (priority := 100) _root_.TopologicalSpace.IsQuasiPolishSpace.standardBorelSpace
     {X : Type*} [TopologicalSpace X] [IsQuasiPolishSpace X] [MeasurableSpace X] [BorelSpace X] :
@@ -701,13 +743,17 @@ instance (priority := 100) _root_.TopologicalSpace.IsQuasiPolishSpace.standardBo
     IsQuasiPolishSpace.exists_zeroDimensional_polishSpace_adjoin_isClosed (X := X)
   ⟨⟨_, @BorelSpace.mk X (_ ⊓ generateFrom (range F)) _
     ((BorelSpace.measurable_eq (α := X)).trans hBorel.symm), hPol⟩⟩
+
 /-! ### Open quotients, Baire category, and continuous sections -/
+
 private def baireToSierpinskiCube (α : ℕ → ℕ) (m : ℕ) : Prop := m ∈ range α
+
 private lemma continuous_baireToSierpinskiCube : Continuous baireToSierpinskiCube := by
   refine continuous_pi fun m ↦ continuous_Prop.mpr ?_
   exact (show {α : ℕ → ℕ | baireToSierpinskiCube α m} = ⋃ k : ℕ, (fun α : ℕ → ℕ ↦ α k) ⁻¹' {m} by
     ext α; simp [baireToSierpinskiCube]) ▸
       isOpen_iUnion fun k ↦ (isOpen_discrete ({m} : Set ℕ)).preimage (continuous_apply k)
+
 /-- Every quasi-Polish space `X` is a continuous open surjection image of a zero-dimensional Polish
 space `Z`. -/
 theorem
@@ -765,6 +811,7 @@ theorem
       rw [show w.1 i = z.1 i from hαI i hi]; exact (hu i hi).2
     exact ⟨w, hwV, hE_emb.injective ((hq w).trans hα_eval)⟩
   exact ⟨S, inferInstance, inferInstance, inferInstance, hS_clopen, q, hq_cont, hq_open, hq_surj⟩
+
 /-- **Open quotient theorem**: every continuous open $T_0$ quotient of a quasi-Polish space is
 quasi-Polish. -/
 theorem _root_.TopologicalSpace.IsQuasiPolishSpace.of_isOpenMap_surjective {X Y : Type*}
@@ -775,6 +822,7 @@ theorem _root_.TopologicalSpace.IsQuasiPolishSpace.of_isOpenMap_surjective {X Y 
     IsQuasiPolishSpace.exists_zeroDimensional_polishSpace_open_surjective X
   exact PolishSpace.isQuasiPolishSpace_of_isOpenMap_surjective
     (hf_cont.comp hq_cont) (hf_open.comp hq_open) (hf_surj.comp hq_surj)
+
 /-- In any quasi-Polish space `X`, every countable intersection of dense `IsSelivanovPi0 2` subsets
 is dense. -/
 theorem dense_iInter_of_isSelivanovPi0_two {X : Type*} [TopologicalSpace X] [IsQuasiPolishSpace X]
@@ -793,6 +841,7 @@ theorem dense_iInter_of_isSelivanovPi0_two {X : Type*} [TopologicalSpace X] [IsQ
   intro x; rw [mem_closure_iff]; intro U hU hxU; obtain ⟨z, rfl⟩ := hq_surj x
   obtain ⟨w, hwU, hwA⟩ := mem_closure_iff.mp (h_inter_dense z) (q ⁻¹' U) (hU.preimage hq_cont) hxU
   exact ⟨q w, hwU, hwA⟩
+
 /-- Binary intersection of dense `IsSelivanovPi0 2` sets in a quasi-Polish space is dense. -/
 theorem IsSelivanovPi0.dense_inter {X : Type*} [TopologicalSpace X] [IsQuasiPolishSpace X] {A B :
     Set X} (hA : IsSelivanovPi0 2 A) (hB : IsSelivanovPi0 2 B) (hdA : Dense A) (hdB : Dense B) :
@@ -800,6 +849,7 @@ theorem IsSelivanovPi0.dense_inter {X : Type*} [TopologicalSpace X] [IsQuasiPoli
   (show A ∩ B = ⋂ b : Bool, cond b A B by ext; simp [Bool.forall_bool, and_comm]) ▸
     dense_iInter_of_isSelivanovPi0_two (fun b ↦ by cases b <;> assumption)
       fun b ↦ by cases b <;> assumption
+
 /-- `ℚ` with its standard order topology is not quasi-Polish. -/
 theorem not_isQuasiPolishSpace_rat : ¬ IsQuasiPolishSpace ℚ := fun h ↦ by
   have _ : BaireSpace ℚ := @IsQuasiPolishSpace.baireSpace ℚ _ h
@@ -807,6 +857,7 @@ theorem not_isQuasiPolishSpace_rat : ¬ IsQuasiPolishSpace ℚ := fun h ↦ by
     (fun _ ↦ isClosed_singleton.isOpen_compl)
     fun q ↦ dense_compl_singleton_iff_not_open.mpr (not_isOpen_singleton q)
   exact ((show (⋂ q : ℚ, ({q}ᶜ : Set ℚ)) = ∅ by ext; simp) ▸ hd).nonempty.elim fun _ hx ↦ hx
+
 private lemma exists_countable_clopen_basis {X : Type*} [TopologicalSpace X]
     [SecondCountableTopology X] (hB : IsTopologicalBasis {U : Set X | IsClopen U}) : ∃ C : ℕ → Set
     X, (∀ k, IsClopen (C k)) ∧ IsTopologicalBasis (range C) := by
@@ -836,6 +887,7 @@ private lemma exists_countable_clopen_basis {X : Type*} [TopologicalSpace X]
   obtain ⟨k, hk⟩ := hf ⟨u, mem_insert_of_mem univ (mem_iUnion.mpr ⟨⟨b, hbB₀⟩, huT⟩)⟩
   have hfk : (f k).1 = u := congr_arg Subtype.val hk
   exact ⟨(f k).1, ⟨k, rfl⟩, hfk.symm ▸ hxu, hfk.symm ▸ (hT_cl ⟨b, hbB₀⟩ u huT).2.trans hbV⟩
+
 private structure ClopenLevel {P X : Type*} [TopologicalSpace P] [TopologicalSpace X]
     (p : P → X) where
   (W : ℕ → Set X) (O : ℕ → Set P)
@@ -845,6 +897,7 @@ private structure ClopenLevel {P X : Type*} [TopologicalSpace P] [TopologicalSpa
   isOpen_O : ∀ j, IsOpen (O j)
   subset_image_O : ∀ j, W j ⊆ p '' O j
   subset_preimage_W : ∀ j, O j ⊆ p ⁻¹' W j
+
 private lemma exists_next_clopenLevel {P X : Type*} [MetricSpace P] [TopologicalSpace X] {U : ℕ →
     Set P} (hU_open : ∀ n, IsOpen (U n)) (hU_basis : IsTopologicalBasis (range U)) {C : ℕ → Set X}
     (hC_clopen : ∀ k, IsClopen (C k)) (hC_basis : IsTopologicalBasis (range C)) {p : P → X}
@@ -941,6 +994,7 @@ private lemma exists_next_clopenLevel {P X : Type*} [MetricSpace P] [Topological
   exact ⟨⟨W', O_next, fun _ ↦ hD_clopen _ _, hW'_disj, hW'_union, fun _ ↦ hO'_open _ _,
     fun _ ↦ hD_img _ _, fun _ ↦ hO'_pre _ _⟩, hW'_sub, fun _ ↦ hD_C _ _,
     fun _ hne ↦ hD_ball _ _ hne⟩
+
 /-- Every continuous open surjection `p : P → X` from a Polish space `P` onto a second-countable
 $T_0$ space `X` with a clopen basis admits a continuous section `s : X → P`. -/
 theorem _root_.PolishSpace.exists_continuous_section_of_isOpenMap_surjective {P X : Type*}
@@ -1006,6 +1060,7 @@ theorem _root_.PolishSpace.exists_continuous_section_of_isOpenMap_surjective {P 
     rcases (hL_succ k).2.1 (idx (k + 1) x) with hsub | hsub <;>
       [exact iff_of_true (hsub hps) (hsub (hidx (k + 1) x));
         exact iff_of_false (hsub hps) (hsub (hidx (k + 1) x))]
+
 /-- **Continuous section theorem**: every continuous open surjection `p : E → X` from a
 quasi-Polish space `E` onto a second-countable $T_0$ space `X` with a clopen basis admits a
 continuous section `s : X → E`. -/
@@ -1019,7 +1074,9 @@ theorem exists_continuous_section_of_isOpenMap_surjective {E X : Type*} [Topolog
     PolishSpace.exists_continuous_section_of_isOpenMap_surjective hB_clopen
       (hp_cont.comp hq_cont) (hp_open.comp hq_open) (hp_surj.comp hq_surj)
   exact ⟨q ∘ s₀, hq_cont.comp hs₀_cont, fun x ↦ hs₀_right x⟩
+
 /-! ### Non-vacuity and separation witnesses -/
+
 /-- Strict separation witness on `[Nontrivial]` `Prop` (`sierpinskiSpace`): `Prop` is quasi-Polish
 (`IsQuasiPolishSpace Prop`), yet fails `RegularSpace Prop` and `PolishSpace Prop`. -/
 theorem isQuasiPolishSpace_and_not_polishSpace_prop : IsQuasiPolishSpace Prop ∧ ¬ RegularSpace Prop
@@ -1032,6 +1089,7 @@ theorem isQuasiPolishSpace_and_not_polishSpace_prop : IsQuasiPolishSpace Prop �
     simp at ht
   exact ⟨inferInstance, hnot_reg, fun hpol ↦ hnot_reg
     ((isQuasiPolishSpace_and_regularSpace_iff_polishSpace Prop).mpr hpol).2⟩
+
 /-- Non-vacuity witness on Baire space `ℕ → ℕ`: `Prod.fst : ((ℕ → ℕ) × Prop) → (ℕ → ℕ)` from the
 non-Polish quasi-Polish space `(ℕ → ℕ) × Prop` admits a continuous section. -/
 theorem exists_continuous_section_fst_baire : ∃ s : (ℕ → ℕ) → (ℕ → ℕ) × Prop, Continuous s ∧

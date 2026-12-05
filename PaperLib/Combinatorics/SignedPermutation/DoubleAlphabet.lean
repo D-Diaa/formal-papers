@@ -82,6 +82,7 @@ lemma posIdx_def (j : Fin n) : (posIdx j : Fin (2 * n)) = ⟨n + j.val, by omega
 lemma negIdx_def (j : Fin n) : (negIdx j : Fin (2 * n)) = ⟨n - 1 - j.val, by omega⟩ := (rfl)
 
 @[simp, grind =] lemma val_posIdx (j : Fin n) : (posIdx j).val = n + j.val := (rfl)
+
 @[simp, grind =] lemma val_negIdx (j : Fin n) : (negIdx j).val = n - 1 - j.val := (rfl)
 
 @[simp, grind =] lemma rev_posIdx (j : Fin n) : Fin.rev (posIdx j) = negIdx j :=

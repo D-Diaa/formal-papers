@@ -60,12 +60,16 @@ section QuasiCharacters
 variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 
 private lemma residueCard_pos : (0 : ℝ) < (Nat.card 𝓀[K] : ℝ) := Nat.cast_pos.mpr Nat.card_pos
+
 private lemma residueCard_one_lt : (1 : ℝ) < (Nat.card 𝓀[K] : ℝ) := by
   exact_mod_cast (Finite.one_lt_card : 1 < Nat.card 𝓀[K])
+
 private lemma residueCard_ne_zero_complex : (Nat.card 𝓀[K] : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+
 private lemma neg_one_mem_U0 : (-1 : Kˣ) ∈ unitFiltration K 0 := by
   rw [mem_unitFiltration_zero, Units.val_neg, Units.val_one, Valuation.map_neg, map_one]
+
 private lemma normAbs_pos (x : Kˣ) : (0 : ℝ) < (normalizedAbsoluteValue K (x : K) : ℝ) := by
   exact_mod_cast pos_iff_ne_zero.mpr ((normalizedAbsoluteValue K).ne_zero_iff.mpr x.ne_zero)
 
@@ -91,7 +95,9 @@ noncomputable def nonarchNormCpow (s : ℂ) : Kˣ →ₜ* ℂˣ where
 @[simp] theorem coe_nonarchNormCpow_apply (s : ℂ) (x : Kˣ) :
     ((nonarchNormCpow K s x : ℂˣ) : ℂ) = ((normalizedAbsoluteValue K (x : K) : ℝ) : ℂ) ^ s := by
   rfl
+
 @[simp] theorem nonarchNormCpow_zero : nonarchNormCpow K 0 = 1 := by ext x; simp
+
 @[simp] theorem nonarchNormCpow_add (s t : ℂ) :
     nonarchNormCpow K (s + t) = nonarchNormCpow K s * nonarchNormCpow K t := by
   ext x; exact cpow_add s t (ofReal_ne_zero.mpr (normAbs_pos x).ne')
@@ -105,6 +111,7 @@ theorem coe_nonarchNormCpow_of_isUniformizer (s : ℂ) {ϖ : Kˣ} (hϖ : IsUnifo
   rw [inv_cpow _ _ (by
       rw [← ofReal_natCast, arg_ofReal_of_nonneg (residueCard_pos (K := K)).le]
       exact Real.pi_ne_zero.symm), ← cpow_neg]
+
 /-- `nonarchNormCpow K s` is trivial on the integral unit group `unitFiltration K 0`. -/
 theorem nonarchNormCpow_apply_of_mem_unitFiltration_zero (s : ℂ) {u : Kˣ}
     (hu : u ∈ unitFiltration K 0) : nonarchNormCpow K s u = 1 := Units.ext <| by
@@ -112,8 +119,10 @@ theorem nonarchNormCpow_apply_of_mem_unitFiltration_zero (s : ℂ) {u : Kˣ}
 
 /-- The Tate dual quasi-character $\hat{\chi} = \lvert \cdot \rvert_K \cdot \chi^{-1}$. -/
 noncomputable def dualNonarchChar (χ : Kˣ →ₜ* ℂˣ) : Kˣ →ₜ* ℂˣ := nonarchNormCpow K 1 * χ⁻¹
+
 theorem dualNonarchChar_def (χ : Kˣ →ₜ* ℂˣ) : dualNonarchChar χ = nonarchNormCpow K 1 * χ⁻¹ := by
   rfl
+
 @[simp] theorem dualNonarchChar_apply (χ : Kˣ →ₜ* ℂˣ) (x : Kˣ) :
     dualNonarchChar χ x = nonarchNormCpow K 1 x * (χ x)⁻¹ := by rfl
 
@@ -122,14 +131,17 @@ noncomputable def conjNonarchChar (χ : Kˣ →ₜ* ℂˣ) : Kˣ →ₜ* ℂˣ w
   toMonoidHom := (Units.map (starRingEnd ℂ).toMonoidHom).comp χ.toMonoidHom
   continuous_toFun := Units.isEmbedding_val₀.continuous_iff.mpr
     (Complex.continuous_conj.comp (Units.continuous_val.comp χ.continuous_toFun))
+
 omit [ValuativeRel K] [IsNonarchimedeanLocalField K] in
 @[simp] theorem coe_conjNonarchChar_apply (χ : Kˣ →ₜ* ℂˣ) (x : Kˣ) :
     ((conjNonarchChar χ x : ℂˣ) : ℂ) = star ((χ x : ℂˣ) : ℂ) := by rfl
 
 /-- The twisted quasi-character $\chi_s(x) = \chi(x) \lvert x \rvert_K^s$. -/
 noncomputable def twistNonarchChar (χ : Kˣ →ₜ* ℂˣ) (s : ℂ) : Kˣ →ₜ* ℂˣ := χ * nonarchNormCpow K s
+
 theorem twistNonarchChar_def (χ : Kˣ →ₜ* ℂˣ) (s : ℂ) :
     twistNonarchChar χ s = χ * nonarchNormCpow K s := by rfl
+
 @[simp] theorem twistNonarchChar_apply (χ : Kˣ →ₜ* ℂˣ) (s : ℂ) (x : Kˣ) :
     twistNonarchChar χ s x = χ x * nonarchNormCpow K s x := by rfl
 
@@ -222,15 +234,18 @@ theorem exists_unitFiltration_ker (χ : Kˣ →ₜ* ℂˣ) :
 noncomputable def localCharConductor (χ : Kˣ →ₜ* ℂˣ) : ℕ :=
   let := Classical.decPred fun n : ℕ ↦ ∀ u ∈ unitFiltration K n, χ u = 1
   Nat.find (exists_unitFiltration_ker χ)
+
 /-- Every element of `unitFiltration K (localCharConductor χ)` lies in the kernel of `χ`. -/
 theorem apply_eq_one_of_mem_unitFiltration_conductor (χ : Kˣ →ₜ* ℂˣ) {u : Kˣ}
     (hu : u ∈ unitFiltration K (localCharConductor χ)) : χ u = 1 := by
   classical exact Nat.find_spec (exists_unitFiltration_ker χ) u hu
+
 /-- When `localCharConductor χ > 0`, `χ` is nontrivial on `unitFiltration K (m - 1)`. -/
 theorem exists_mem_unitFiltration_pred_ne_one {χ : Kˣ →ₜ* ℂˣ} (hpos : 0 < localCharConductor χ) :
     ∃ u ∈ unitFiltration K (localCharConductor χ - 1), χ u ≠ 1 := by
   classical have h := Nat.find_min (exists_unitFiltration_ker χ) (Nat.sub_lt hpos zero_lt_one)
   push Not at h; exact h
+
 /-- `localCharConductor χ ≤ n` iff `χ` is trivial on `unitFiltration K n`. -/
 theorem localCharConductor_le_iff (χ : Kˣ →ₜ* ℂˣ) (n : ℕ) :
     localCharConductor χ ≤ n ↔ ∀ u ∈ unitFiltration K n, χ u = 1 := by
@@ -245,19 +260,23 @@ private lemma localCharConductor_eq_of_iff {χ₁ χ₂ : Kˣ →ₜ* ℂˣ}
       hu)).mpr (apply_eq_one_of_mem_unitFiltration_conductor χ₂ hu))
     ((localCharConductor_le_iff _ _).mpr fun u hu ↦ (h u (unitFiltration_antitone (Nat.zero_le _)
       hu)).mp (apply_eq_one_of_mem_unitFiltration_conductor χ₁ hu))
+
 @[simp] theorem localCharConductor_inv (χ : Kˣ →ₜ* ℂˣ) :
     localCharConductor χ⁻¹ = localCharConductor χ :=
   localCharConductor_eq_of_iff fun _ _ ↦ inv_eq_one
+
 @[simp] theorem localCharConductor_conj (χ : Kˣ →ₜ* ℂˣ) :
     localCharConductor (conjNonarchChar χ) = localCharConductor χ :=
   localCharConductor_eq_of_iff fun u _ ↦
     ⟨fun h ↦ Units.ext <| by
       simpa [coe_conjNonarchChar_apply] using congrArg (fun z : ℂˣ ↦ star (z : ℂ)) h,
      fun h ↦ Units.ext <| by rw [coe_conjNonarchChar_apply, h, Units.val_one, star_one]⟩
+
 @[simp] theorem localCharConductor_twist (χ : Kˣ →ₜ* ℂˣ) (s : ℂ) :
     localCharConductor (twistNonarchChar χ s) = localCharConductor χ :=
   localCharConductor_eq_of_iff fun u hu ↦ by
     rw [twistNonarchChar_apply, nonarchNormCpow_apply_of_mem_unitFiltration_zero s hu, mul_one]
+
 @[simp] theorem localCharConductor_dual (χ : Kˣ →ₜ* ℂˣ) :
     localCharConductor (dualNonarchChar χ) = localCharConductor χ := by
   change localCharConductor (nonarchNormCpow K 1 * χ⁻¹) = _
@@ -288,6 +307,7 @@ theorem norm_apply_eq_one_of_mem_unitFiltration_zero (χ : Kˣ →ₜ* ℂˣ) {u
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) hkpos.ne').mp (by
     rw [← norm_pow, ← Units.val_pow_eq_pow_val, ← map_pow,
       apply_eq_one_of_mem_unitFiltration_conductor χ huk, Units.val_one, norm_one])
+
 private lemma star_U0 (χ : Kˣ →ₜ* ℂˣ) {u : Kˣ} (hu : u ∈ unitFiltration K 0) :
     star (χ u : ℂ) = (χ u : ℂ)⁻¹ := eq_inv_of_mul_eq_one_left (by
   rw [RCLike.star_def, conj_mul', norm_apply_eq_one_of_mem_unitFiltration_zero χ hu]; simp)
@@ -304,14 +324,17 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchi
 /-- The canonical integer conductor $c(\psi) \in \mathbb{Z}$ of $\psi$. -/
 noncomputable def addCharConductor {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ) : ℤ :=
   Classical.choose hψ.exists_conductor
+
 /-- `ψ` is trivial on `valuationBall K (addCharConductor hψ)`. -/
 theorem apply_eq_one_of_mem_valuationBall_conductor {ψ : AddChar K ℂ}
     (hψ : IsSmoothUnitaryAddChar ψ) {z : K} (hz : z ∈ valuationBall K (addCharConductor hψ)) :
     ψ z = 1 := (Classical.choose_spec hψ.exists_conductor).1 z hz
+
 /-- `ψ` is nontrivial on `valuationBall K (addCharConductor hψ - 1)`. -/
 theorem exists_mem_valuationBall_pred_ne_one {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ) :
     ∃ x₀ ∈ valuationBall K (addCharConductor hψ - 1), ψ x₀ ≠ 1 :=
   (Classical.choose_spec hψ.exists_conductor).2
+
 /-- Uniqueness of `addCharConductor`. -/
 theorem eq_addCharConductor {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ) {c : ℤ}
     (htriv : ∀ z ∈ valuationBall K c, ψ z = 1)
@@ -329,18 +352,22 @@ private lemma psi_eq_of_sub_mem {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddCh
   have h1 := apply_eq_one_of_mem_valuationBall_conductor hψ h
   rw [sub_eq_add_neg, AddChar.map_add_eq_mul] at h1
   have h2 := congrArg (· * ψ y) h1; rwa [mul_assoc, hψ.apply_neg_mul, mul_one, one_mul] at h2
+
 private lemma zpow_unif_mem {ϖ : Kˣ} (hϖ : IsUniformizer K ϖ) (n : ℤ) :
     (ϖ : K) ^ n ∈ valuationBall K n := by
   rw [mem_valuationBall_iff_normalizedAbsoluteValue_le, ← Units.val_zpow_eq_zpow_val,
     normalizedAbsoluteValue_coe,
     normalizedValuation_zpow_of_eq_ofAdd_one ((isUniformizer_def ϖ).mp hϖ), toAdd_ofAdd]
+
 private lemma mem_O_of_U0 {u : Kˣ} (hu : u ∈ unitFiltration K 0) : (u : K) ∈ 𝒪[K] := by
   rw [mem_integer_iff_normalizedAbsoluteValue_le_one,
     (normalizedAbsoluteValue_eq_one_iff _).mpr ((mem_unitFiltration_zero _).mp hu)]
+
 private lemma sub_one_mem_ball {m : ℕ} {u : Kˣ} (hu : u ∈ unitFiltration K m) :
     (u : K) - 1 ∈ valuationBall K (m : ℤ) := by
   obtain ⟨v, hv, hvu⟩ := mem_unitFiltration_iff_exists.mp hu
   rw [← image_maximalIdeal_pow_eq_valuationBall m]; exact ⟨(v : 𝒪[K]) - 1, hv, by simp [hvu]⟩
+
 private lemma psi_mul_unit_wd {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ)
     {ϖ : Kˣ} (hϖ : IsUniformizer K ϖ) {m : ℕ} {a : K} (ha : a ∈ 𝒪[K]) {u₁ u₂ : unitFiltration K 0}
     (hrel : QuotientGroup.leftRel ((unitFiltration K m).subgroupOf (unitFiltration K 0)) u₁ u₂) :
@@ -357,6 +384,7 @@ private lemma psi_mul_unit_wd {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar
   rw [sub_add_cancel] at h1
   have h2 := mul_mem_valuationBall
     (by rw [valuationBall_zero]; exact mul_mem (mem_O_of_U0 u₁.2) ha) h1; rwa [zero_add] at h2
+
 private lemma gaussTerm_wd (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAddChar ψ)
     (χ : Kˣ →ₜ* ℂˣ) {ϖ : Kˣ} (hϖ : IsUniformizer K ϖ) (u₁ u₂ : unitFiltration K 0)
     (hrel : QuotientGroup.leftRel ((unitFiltration K (localCharConductor χ)).subgroupOf
@@ -384,6 +412,7 @@ noncomputable def localGaussSum (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAddCh
         ψ ((ϖ : K) ^ (addCharConductor hψ - (localCharConductor χ : ℤ)) * ((u : Kˣ) : K)))
       (gaussTerm_wd ψ hψ χ hϖ)
   else 0
+
 private lemma localGaussSum_eq_sum (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAddChar ψ)
     (χ : Kˣ →ₜ* ℂˣ) {ϖ : Kˣ} (hϖ : IsUniformizer K ϖ)
     [Fintype (unitQuot K (localCharConductor χ))] :
@@ -394,6 +423,7 @@ private lemma localGaussSum_eq_sum (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAd
         (gaussTerm_wd ψ hψ χ hϖ) := by
   classical simp only [localGaussSum, dite_eq_left hϖ]
   exact Finset.sum_congr (by ext x; simp) (fun _ _ ↦ rfl)
+
 private lemma localGaussSum_congr_char {ψ : AddChar K ℂ} (hψ : IsSmoothUnitaryAddChar ψ)
     {χ₁ χ₂ : Kˣ →ₜ* ℂˣ} (hcond : localCharConductor χ₁ = localCharConductor χ₂)
     (hagree : ∀ u : unitFiltration K 0, χ₁ u = χ₂ u) (ϖ : Kˣ) :
@@ -436,12 +466,14 @@ theorem localGaussSum_mul_left (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAddCha
       Units.val_zpow_eq_zpow_val, mul_zpow]
     rw [← mul_assoc, ← mul_assoc, ← zpow_add₀ (χ v).ne_zero, neg_add_cancel, zpow_zero, one_mul]
     congr 2; ring
+
 /-- Twisting `χ` by `|·|^s` leaves `localGaussSum` unchanged since `|u| = 1` on `U_K^(0)`. -/
 theorem localGaussSum_twist (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAddChar ψ)
     (χ : Kˣ →ₜ* ℂˣ) (s : ℂ) (ϖ : Kˣ) :
     localGaussSum ψ hψ (twistNonarchChar χ s) ϖ = localGaussSum ψ hψ χ ϖ :=
   localGaussSum_congr_char hψ (localCharConductor_twist χ s) (fun u ↦ by
     rw [twistNonarchChar_apply, nonarchNormCpow_apply_of_mem_unitFiltration_zero s u.2, mul_one]) ϖ
+
 /-- On `U_K^(0)`, `conjNonarchChar χ` agrees with `χ⁻¹`, so their Gauss sums coincide. -/
 theorem localGaussSum_conj_eq_inv (ψ : AddChar K ℂ) (hψ : IsSmoothUnitaryAddChar ψ)
     (χ : Kˣ →ₜ* ℂˣ) (ϖ : Kˣ) :
@@ -1124,10 +1156,12 @@ private lemma valued_algebraMap_rat (v₀ : HeightOneSpectrum (𝓞 ℚ)) (r : �
       map_add' := HeightOneSpectrum.adicCompletion.coe_add ℚ v₀ }
   rw [congrArg (· r) (Subsingleton.elim (algebraMap ℚ (v₀.adicCompletion ℚ)) f)]
   exact HeightOneSpectrum.adicCompletion.valued_coe ℚ v₀ r
+
 private lemma mem_O_rat_iff (v₀ : HeightOneSpectrum (𝓞 ℚ)) (r : ℚ) :
     algebraMap ℚ (v₀.adicCompletion ℚ) r ∈ 𝒪[v₀.adicCompletion ℚ] ↔ v₀.valuation ℚ r ≤ 1 := by
   rw [HeightOneSpectrum.integer_eq_adicCompletionIntegers, ValuationSubring.mem_toSubring,
     HeightOneSpectrum.mem_adicCompletionIntegers, valued_algebraMap_rat]
+
 private lemma exists_rat_principal_part (v₀ : HeightOneSpectrum (𝓞 ℚ)) (x : v₀.adicCompletion ℚ) :
     ∃ (a : ℤ) (n : ℕ), x - algebraMap ℚ (v₀.adicCompletion ℚ)
       ((a : ℚ) / (Rat.HeightOneSpectrum.natGenerator v₀ : ℚ) ^ n) ∈ 𝒪[v₀.adicCompletion ℚ] := by
@@ -1168,6 +1202,7 @@ private lemma exists_rat_principal_part (v₀ : HeightOneSpectrum (𝓞 ℚ)) (x
     rw [show x - algebraMap ℚ (v₀.adicCompletion ℚ) r = -y by linear_combination hry']
     exact neg_mem hy
   convert add_mem hxr hdiff_mem using 1; rw [map_sub]; ring
+
 private lemma rat_principal_part_exp_wd (v₀ : HeightOneSpectrum (𝓞 ℚ))
     {x : v₀.adicCompletion ℚ} {a₁ a₂ : ℤ} {n₁ n₂ : ℕ}
     (h₁ : x - algebraMap ℚ (v₀.adicCompletion ℚ)
@@ -1254,10 +1289,12 @@ theorem ratLocalAddChar_eq_exp_of_sub_mem (v₀ : HeightOneSpectrum (𝓞 ℚ))
         (((a : ℚ) / (Rat.HeightOneSpectrum.natGenerator v₀ : ℚ) ^ n : ℚ) : ℂ)) :=
   rat_principal_part_exp_wd v₀
     (Classical.choose_spec (Classical.choose_spec (exists_rat_principal_part v₀ x))) hx
+
 /-- `ratLocalAddChar v₀` is trivial on the valuation ring `𝒪[v₀.adicCompletion ℚ]`. -/
 theorem ratLocalAddChar_apply_of_mem_integer (v₀ : HeightOneSpectrum (𝓞 ℚ))
     {x : v₀.adicCompletion ℚ} (hx : x ∈ 𝒪[v₀.adicCompletion ℚ]) : ratLocalAddChar v₀ x = 1 := by
   rw [ratLocalAddChar_eq_exp_of_sub_mem v₀ (a := 0) (n := 0) (by simpa using hx)]; simp
+
 private lemma ratLocalAddChar_inv_prime_ne_one (v₀ : HeightOneSpectrum (𝓞 ℚ)) :
     ratLocalAddChar v₀
       (algebraMap ℚ (v₀.adicCompletion ℚ) ((1 : ℚ) / (Rat.HeightOneSpectrum.natGenerator v₀ : ℚ))) ≠
@@ -1277,6 +1314,7 @@ private lemma ratLocalAddChar_inv_prime_ne_one (v₀ : HeightOneSpectrum (𝓞 �
       (k : ℚ) * (p : ℚ) = 1)
   exact (mt Nat.eq_one_of_dvd_one hp.ne_one)
     (Int.natCast_dvd_natCast.mp ⟨k, by linear_combination -hk_int⟩)
+
 private lemma continuous_of_triv_O {L : Type*} [Field L] [ValuativeRel L]
     [TopologicalSpace L] [IsNonarchimedeanLocalField L] (ψ : AddChar L ℂ)
     (htriv : ∀ u ∈ 𝒪[L], ψ u = 1) : Continuous ψ :=

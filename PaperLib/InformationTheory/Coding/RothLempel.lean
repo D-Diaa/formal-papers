@@ -1382,6 +1382,7 @@ theorem isMonomialEquivalent_rothLempelCode_two_reedSolomonCode
   exact isMonomialEquivalent_grsCode_reedSolomonCode _ _ 2
 
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 /-- Concrete evaluation locus `![0, 1, 2, 4] : Fin 4 → ZMod 7`, whose pairwise sums over

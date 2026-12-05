@@ -48,11 +48,14 @@ namespace Gabor
 
 private lemma qmp_add_vol (c : ℝ) : QuasiMeasurePreserving (· + c) (volume : Measure ℝ) volume :=
   (measurePreserving_add_right volume c).quasiMeasurePreserving
+
 private lemma qmp_sub_vol (c : ℝ) : QuasiMeasurePreserving (· - c) (volume : Measure ℝ) volume :=
   (measurePreserving_sub_right volume c).quasiMeasurePreserving
+
 private lemma aesm_star_sub {w : ℝ → ℂ} (hw : AEStronglyMeasurable w volume) (c : ℝ) :
     AEStronglyMeasurable (fun x ↦ star (w (x - c))) volume :=
   continuous_star.comp_aestronglyMeasurable (hw.comp_quasiMeasurePreserving (qmp_sub_vol c))
+
 private lemma exists_abs_gt_eq_zero_of_notMem_Icc {α₀ : Type*} [Zero α₀] {f : ℝ → α₀} {a b : ℝ}
     (hf : ∀ x ∉ Set.Icc a b, f x = 0) : ∃ R : ℝ, ∀ x, R < |x| → f x = 0 :=
   ⟨max |a| |b|, fun x hx ↦ hf x fun ⟨_, _⟩ ↦ hx.not_ge (abs_le.mpr
@@ -65,8 +68,10 @@ section PainlessExpansions
 
 /-- Periodized squared modulus `G(x) = ∑' n : ℤ, ‖g (x - n * α)‖ ^ 2` of `g : ℝ → ℂ` at step `α`. -/
 def periodizedWindowSq (g : ℝ → ℂ) (α x : ℝ) : ℝ := ∑' n : ℤ, ‖g (x - n * α)‖ ^ 2
+
 theorem periodizedWindowSq_def (g : ℝ → ℂ) (α x : ℝ) :
     periodizedWindowSq g α x = ∑' n : ℤ, ‖g (x - n * α)‖ ^ 2 := by rfl
+
 theorem periodizedWindowSq_apply (g : ℝ → ℂ) (α x : ℝ) :
     periodizedWindowSq g α x = ∑' n : ℤ, ‖g (x - n * α)‖ ^ 2 := by rfl
 
@@ -964,9 +969,11 @@ section PartitionOfUnityDual
 `∑ n ∈ Finset.Icc (-(N : ℤ) + 1) ((N : ℤ) - 1), a n * g (x + n)` of `g : ℝ → ℝ`. -/
 def partitionDualWindow (N : ℕ) (a : ℤ → ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc (-(N : ℤ) + 1) ((N : ℤ) - 1), a n * g (x + n)
+
 theorem partitionDualWindow_def (N : ℕ) (a : ℤ → ℝ) (g : ℝ → ℝ) (x : ℝ) :
     partitionDualWindow N a g x =
       ∑ n ∈ Finset.Icc (-(N : ℤ) + 1) ((N : ℤ) - 1), a n * g (x + n) := by rfl
+
 @[simp, grind =] theorem partitionDualWindow_apply (N : ℕ) (a : ℤ → ℝ) (g : ℝ → ℝ) (x : ℝ) :
     partitionDualWindow N a g x =
       ∑ n ∈ Finset.Icc (-(N : ℤ) + 1) ((N : ℤ) - 1), a n * g (x + n) := by rfl
@@ -1173,9 +1180,11 @@ theorem isDualGaborWindow_partitionOfUnity_symm {N : ℕ} (hN : 1 ≤ N) (c : �
 `β * g x + 2 * β * ∑ n ∈ Finset.Icc 1 (N - 1), g (x + n)`. -/
 def asymmetricDualWindow (N : ℕ) (β : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   β * g x + 2 * β * ∑ n ∈ Finset.Icc (1 : ℤ) ((N : ℤ) - 1), g (x + n)
+
 theorem asymmetricDualWindow_def (N : ℕ) (β : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     asymmetricDualWindow N β g x =
       β * g x + 2 * β * ∑ n ∈ Finset.Icc (1 : ℤ) ((N : ℤ) - 1), g (x + n) := by rfl
+
 @[simp, grind =] theorem asymmetricDualWindow_apply (N : ℕ) (β : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     asymmetricDualWindow N β g x =
       β * g x + 2 * β * ∑ n ∈ Finset.Icc (1 : ℤ) ((N : ℤ) - 1), g (x + n) := by rfl

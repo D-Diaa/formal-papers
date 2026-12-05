@@ -252,9 +252,11 @@ private lemma gradient_rpow_of_nonneg {d : ℕ} {w : Euc d → ℝ} {r : ℝ} (h
 
 private def autocorr {E : Type*} [NormedAddCommGroup E] [MeasureSpace E] (ρ : E → ℝ) : E → ℝ :=
   ρ ⋆ (fun y ↦ ρ (-y))
+
 private lemma autocorr_zero {E : Type*} [NormedAddCommGroup E] [MeasureSpace E] (ρ : E → ℝ) :
     autocorr ρ 0 = ∫ x, ρ x ^ 2 := by
   simp only [autocorr, convolution_lsmul, smul_eq_mul, zero_sub, neg_neg, sq]
+
 private lemma hasCompactSupport_autocorr {E : Type*} [NormedAddCommGroup E] [MeasureSpace E]
     {ρ : E → ℝ} (hρ_supp : HasCompactSupport ρ) : HasCompactSupport (autocorr ρ) :=
   hρ_supp.convolution (lsmul ℝ ℝ) (hρ_supp.comp_homeomorph (Homeomorph.neg E))

@@ -627,20 +627,28 @@ theorem ofTensor_injective :
 
 /-- Inhabited instance on `ChapotonTensor R V`. -/
 instance instInhabited : Inhabited (ChapotonTensor R V) := ⟨⟨0⟩⟩
+
 /-- Zero element of `ChapotonTensor R V`. -/
 instance instZero : Zero (ChapotonTensor R V) := ⟨⟨0⟩⟩
+
 /-- Addition on `ChapotonTensor R V`. -/
 instance instAdd : Add (ChapotonTensor R V) := ⟨fun x y ↦ ⟨x.toTensor + y.toTensor⟩⟩
+
 /-- Negation on `ChapotonTensor R V`. -/
 instance instNeg : Neg (ChapotonTensor R V) := ⟨fun x ↦ ⟨-x.toTensor⟩⟩
+
 /-- Subtraction on `ChapotonTensor R V`. -/
 instance instSub : Sub (ChapotonTensor R V) := ⟨fun x y ↦ ⟨x.toTensor - y.toTensor⟩⟩
+
 /-- Scalar action of `ℕ` on `ChapotonTensor R V`. -/
 instance instSMulNat : SMul ℕ (ChapotonTensor R V) := ⟨fun n x ↦ ⟨n • x.toTensor⟩⟩
+
 /-- Scalar action of `ℤ` on `ChapotonTensor R V`. -/
 instance instSMulInt : SMul ℤ (ChapotonTensor R V) := ⟨fun n x ↦ ⟨n • x.toTensor⟩⟩
+
 /-- `R`-scalar multiplication on `ChapotonTensor R V`. -/
 instance instSMulR : SMul R (ChapotonTensor R V) := ⟨fun r x ↦ ⟨r • x.toTensor⟩⟩
+
 /-- Left `U((FreePreLie R V)^c)`-scalar action on `ChapotonTensor R V`. -/
 instance instSMulU :
     SMul (UniversalEnvelopingAlgebra R (FreePreLie R V)) (ChapotonTensor R V) :=

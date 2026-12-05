@@ -202,6 +202,7 @@ local notation "ESp " n:arg => EuclideanSpace ℝ (Fin (n + 1))
 
 private local instance (priority := high) {d : ℕ} : MeasurableSpace (EuclideanSpace ℝ (Fin d)) :=
   TauCeti.extChartAtMeasurableSpaceE
+
 private local instance (priority := high) {d : ℕ} : BorelSpace (EuclideanSpace ℝ (Fin d)) :=
   TauCeti.extChartAtBorelSpaceE
 

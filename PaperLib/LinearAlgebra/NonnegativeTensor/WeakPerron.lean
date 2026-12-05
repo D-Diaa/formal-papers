@@ -84,22 +84,29 @@ section TransposeTensor
 `(A.transposeTensor σ) m = A (m ∘ σ)`. -/
 def transposeTensor {r : ℕ} {V R : Type*} (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) : Hypermatrix r V R := fun m ↦ A (m ∘ σ)
+
 theorem transposeTensor_def {r : ℕ} {V R : Type*} (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) : A.transposeTensor σ = fun m ↦ A (m ∘ σ) := rfl
+
 @[simp, grind =] theorem transposeTensor_apply {r : ℕ} {V R : Type*} (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) (m : Fin r → V) : A.transposeTensor σ m = A (m ∘ σ) := rfl
+
 @[simp] theorem transposeTensor_one {r : ℕ} {V R : Type*} (A : Hypermatrix r V R) :
     A.transposeTensor 1 = A := rfl
+
 /-- Composition law for mode-permutation transposition. -/
 theorem transposeTensor_trans {r : ℕ} {V R : Type*} (σ₁ σ₂ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) :
     (A.transposeTensor σ₁).transposeTensor σ₂ = A.transposeTensor (σ₁.trans σ₂) := rfl
+
 @[simp] theorem transposeTensor_symm {r : ℕ} {V R : Type*} (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) : (A.transposeTensor σ).transposeTensor σ.symm = A := by
   rw [transposeTensor_trans, Equiv.self_trans_symm]; rfl
+
 @[simp] theorem transposeTensor_symm_self {r : ℕ} {V R : Type*} (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) : (A.transposeTensor σ.symm).transposeTensor σ = A := by
   rw [transposeTensor_trans, Equiv.symm_trans_self]; rfl
+
 /-- Whenever `σ * σ = 1` (for example `Fin.revPerm`), `transposeTensor σ` is involutive. -/
 theorem transposeTensor_involutive {r : ℕ} {V R : Type*} {σ : Equiv.Perm (Fin r)}
     (hσ : σ * σ = 1) (A : Hypermatrix r V R) :
@@ -107,40 +114,51 @@ theorem transposeTensor_involutive {r : ℕ} {V R : Type*} {σ : Equiv.Perm (Fin
   rw [transposeTensor_trans]
   have htrans : σ.trans σ = 1 := hσ
   rw [htrans, transposeTensor_one]
+
 @[simp] theorem transposeTensor_zero {r : ℕ} {V R : Type*} [Zero R] (σ : Equiv.Perm (Fin r)) :
     (0 : Hypermatrix r V R).transposeTensor σ = 0 := rfl
+
 @[simp] theorem transposeTensor_add {r : ℕ} {V R : Type*} [Add R] (σ : Equiv.Perm (Fin r))
     (A B : Hypermatrix r V R) :
     (A + B).transposeTensor σ = A.transposeTensor σ + B.transposeTensor σ := rfl
+
 @[simp] theorem transposeTensor_neg {r : ℕ} {V R : Type*} [Neg R] (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V R) : (-A).transposeTensor σ = -A.transposeTensor σ := rfl
+
 @[simp] theorem transposeTensor_sub {r : ℕ} {V R : Type*} [Sub R] (σ : Equiv.Perm (Fin r))
     (A B : Hypermatrix r V R) :
     (A - B).transposeTensor σ = A.transposeTensor σ - B.transposeTensor σ := rfl
+
 @[simp] theorem transposeTensor_smul {r : ℕ} {V R S : Type*} [SMul S R]
     (σ : Equiv.Perm (Fin r)) (c : S) (A : Hypermatrix r V R) :
     (c • A).transposeTensor σ = c • A.transposeTensor σ := rfl
+
 /-- A symmetric hypermatrix is invariant under every mode-permutation transposition. -/
 theorem IsSymmetric.transposeTensor_eq {r : ℕ} {V R : Type*} {A : Hypermatrix r V R}
     (hA : A.IsSymmetric) (σ : Equiv.Perm (Fin r)) : A.transposeTensor σ = A :=
   funext fun m ↦ (isSymmetric_iff A).mp hA σ m
+
 /-- Symmetry is equivalent to invariance under all mode-permutation transpositions. -/
 theorem isSymmetric_iff_forall_transposeTensor_eq {r : ℕ} {V R : Type*} (A : Hypermatrix r V R) :
     A.IsSymmetric ↔ ∀ σ : Equiv.Perm (Fin r), A.transposeTensor σ = A :=
   ⟨fun h σ ↦ h.transposeTensor_eq σ, fun h σ m ↦ congrFun (h σ) m⟩
+
 /-- Mode-permutation transposition preserves entrywise nonnegativity. -/
 theorem IsNonneg.transposeTensor {r : ℕ} {V R : Type*} [Zero R] [LE R]
     {A : Hypermatrix r V R} (hA : A.IsNonneg) (σ : Equiv.Perm (Fin r)) :
     (A.transposeTensor σ).IsNonneg := fun m ↦ (isNonneg_iff A).mp hA (m ∘ σ)
+
 theorem transposeTensor_isNonneg_iff {r : ℕ} {V R : Type*} [Zero R] [LE R]
     (σ : Equiv.Perm (Fin r)) (A : Hypermatrix r V R) :
     (A.transposeTensor σ).IsNonneg ↔ A.IsNonneg := by
   refine ⟨fun h m ↦ ?_, fun h ↦ h.transposeTensor σ⟩
   have hcomp : (m ∘ σ.symm) ∘ σ = m := funext fun j ↦ by simp
   exact hcomp ▸ (isNonneg_iff _).mp h (m ∘ σ.symm)
+
 @[simp] theorem toComplex_transposeTensor {r : ℕ} {V : Type*} (σ : Equiv.Perm (Fin r))
     (A : Hypermatrix r V ℝ) :
     (A.transposeTensor σ).toComplex = A.toComplex.transposeTensor σ := rfl
+
 /-- Mode-permutation transposition preserves the homogeneous degree-`r` evaluation form. -/
 theorem eval_transposeTensor {r : ℕ} {V R : Type*} [Fintype V] [CommSemiring R]
     (σ : Equiv.Perm (Fin r)) (A : Hypermatrix r V R) (x : V → R) :
@@ -172,16 +190,21 @@ def bensonMatrix {V R : Type*} [Fintype V] [AddCommMonoid R] :
   | 0, _ => 0
   | 1, _ => 0
   | _ + 2, A => Matrix.of fun i j ↦ ∑ t : Fin _ → V, A (Fin.cons i (Fin.cons j t))
+
 @[simp] theorem bensonMatrix_zero_order {V R : Type*} [Fintype V] [AddCommMonoid R]
     (A : Hypermatrix 0 V R) : A.bensonMatrix = 0 := rfl
+
 @[simp] theorem bensonMatrix_one_order {V R : Type*} [Fintype V] [AddCommMonoid R]
     (A : Hypermatrix 1 V R) : A.bensonMatrix = 0 := rfl
+
 @[simp, grind =] theorem bensonMatrix_apply_succ_succ {r' : ℕ} {V R : Type*} [Fintype V]
     [AddCommMonoid R] (A : Hypermatrix (r' + 2) V R) (i j : V) :
     A.bensonMatrix i j = ∑ t : Fin r' → V, A (Fin.cons i (Fin.cons j t)) := rfl
+
 theorem bensonMatrix_apply_two {V R : Type*} [Fintype V] [AddCommMonoid R]
     (A : Hypermatrix 2 V R) (i j : V) : A.bensonMatrix i j = A ![i, j] := by
   rw [bensonMatrix_apply_succ_succ, Fintype.sum_unique]; congr 1
+
 /-- Entrywise nonnegativity of `A` implies entrywise nonnegativity of `A.bensonMatrix`. -/
 theorem bensonMatrix_nonneg {r : ℕ} {V R : Type*} [Fintype V] [AddCommMonoid R] [PartialOrder R]
     [IsOrderedAddMonoid R] {A : Hypermatrix r V R} (hNonneg : A.IsNonneg) (i j : V) :
@@ -194,6 +217,7 @@ theorem bensonMatrix_nonneg {r : ℕ} {V R : Type*} [Fintype V] [AddCommMonoid R
     | succ r' =>
       rw [bensonMatrix_apply_succ_succ]
       exact Finset.sum_nonneg fun t _ ↦ (isNonneg_iff A).mp hNonneg _
+
 /-- For a nonnegative order-`(r' + 2)` hypermatrix, `0 < A.bensonMatrix i j` iff some tail tuple
 `t : Fin r' → V` satisfies `0 < A (Fin.cons i (Fin.cons j t))`. -/
 theorem bensonMatrix_pos_iff {r' : ℕ} {V R : Type*} [Fintype V] [AddCommMonoid R]
@@ -203,17 +227,21 @@ theorem bensonMatrix_pos_iff {r' : ℕ} {V R : Type*} [Fintype V] [AddCommMonoid
   rw [bensonMatrix_apply_succ_succ,
     Finset.sum_pos_iff_of_nonneg fun t _ ↦ (isNonneg_iff A).mp hNonneg _]
   simp
+
 /-- Directed graph on `V` formed by the first two modes of strictly positive entries of `A`. -/
 def bensonDigraph {r : ℕ} {V R : Type*} [Zero R] [LT R] (A : Hypermatrix r V R) : Digraph V where
   Adj u v := ∃ m : Fin r → V, 0 < A m ∧ ∃ h : 1 < r, m ⟨0, Nat.zero_lt_of_lt h⟩ = u ∧ m ⟨1, h⟩ = v
+
 theorem bensonDigraph_def {r : ℕ} {V R : Type*} [Zero R] [LT R] (A : Hypermatrix r V R) :
     A.bensonDigraph = ⟨fun u v ↦ ∃ m : Fin r → V, 0 < A m ∧
       ∃ h : 1 < r, m ⟨0, Nat.zero_lt_of_lt h⟩ = u ∧ m ⟨1, h⟩ = v⟩ := rfl
+
 @[simp, grind =] theorem bensonDigraph_adj {r : ℕ} {V R : Type*} [Zero R] [LT R]
     (A : Hypermatrix r V R) (u v : V) :
     A.bensonDigraph.Adj u v ↔
       ∃ m : Fin r → V, 0 < A m ∧ ∃ h : 1 < r, m ⟨0, Nat.zero_lt_of_lt h⟩ = u ∧ m ⟨1, h⟩ = v :=
   .rfl
+
 /-- For nonnegative `A` of order `r ≥ 2` on finite `V`, adjacency in `A.bensonDigraph` coincides
 with positivity of `A.bensonMatrix`. -/
 theorem bensonDigraph_adj_iff_bensonMatrix_pos {r : ℕ} {V R : Type*} [Fintype V]
@@ -229,24 +257,29 @@ theorem bensonDigraph_adj_iff_bensonMatrix_pos {r : ℕ} {V R : Type*} [Fintype 
   have hm_eq : Fin.cons u (Fin.cons v (Fin.tail (Fin.tail m))) = m := by
     funext k; exact Fin.cases hm0'.symm (fun j ↦ Fin.cases hm1'.symm (fun _ ↦ rfl) j) k
   simpa only [hm_eq] using hm
+
 /-- Friedland–Gaubert–Han connectivity digraph on `V`: `(u, v)` is an arc iff some multi-index
 `m` with `0 < A m` has `m 0 = u` and `m k = v` for some `0 < k`. -/
 def fghDigraph {r : ℕ} {V R : Type*} [Zero R] [LT R] (A : Hypermatrix r V R) : Digraph V where
   Adj u v := ∃ m : Fin r → V, 0 < A m ∧ (∃ h : 0 < r, m ⟨0, h⟩ = u) ∧
     ∃ k : Fin r, 0 < k.val ∧ m k = v
+
 theorem fghDigraph_def {r : ℕ} {V R : Type*} [Zero R] [LT R] (A : Hypermatrix r V R) :
     A.fghDigraph = ⟨fun u v ↦ ∃ m : Fin r → V, 0 < A m ∧ (∃ h : 0 < r, m ⟨0, h⟩ = u) ∧
       ∃ k : Fin r, 0 < k.val ∧ m k = v⟩ := rfl
+
 @[simp, grind =] theorem fghDigraph_adj {r : ℕ} {V R : Type*} [Zero R] [LT R]
     (A : Hypermatrix r V R) (u v : V) :
     A.fghDigraph.Adj u v ↔
       ∃ m : Fin r → V, 0 < A m ∧ (∃ h : 0 < r, m ⟨0, h⟩ = u) ∧ ∃ k : Fin r, 0 < k.val ∧ m k = v :=
   .rfl
+
 /-- `bensonDigraph` is always a spanning subdigraph of `fghDigraph`. -/
 theorem bensonDigraph_le_fghDigraph {r : ℕ} {V R : Type*} [Zero R] [LT R]
     (A : Hypermatrix r V R) : A.bensonDigraph ≤ A.fghDigraph := by
   rintro u v ⟨m, hm, h1, hm0, hm1⟩
   exact ⟨m, hm, ⟨Nat.zero_lt_of_lt h1, hm0⟩, ⟨⟨1, h1⟩, Nat.zero_lt_one, hm1⟩⟩
+
 /-- For `1 ≤ r` on an arbitrary vertex type `V`, weak irreducibility of `A` is equivalent to
 strong connectivity of `A.fghDigraph`. -/
 theorem isWeaklyIrreducible_iff_isStronglyConnected_fghDigraph {r : ℕ} {V R : Type*}
@@ -270,12 +303,14 @@ theorem isWeaklyIrreducible_iff_isStronglyConnected_fghDigraph {r : ℕ} {V R : 
     obtain ⟨u, hu, v, hv, hadj⟩ := hConn.exists_adj_mem_notMem hIne hIuniv
     obtain ⟨m, hm_pos, ⟨h0, hm0⟩, ⟨k, _, hmk⟩⟩ := (fghDigraph_adj A u v).mp hadj
     exact ⟨m, hm_pos, (congrArg m (Fin.ext rfl)).trans hm0 ▸ hu, ⟨k, hmk ▸ hv⟩⟩
+
 /-- Strong connectivity of `A.bensonDigraph` implies weak irreducibility of `A` (`2 ≤ r`). -/
 theorem isWeaklyIrreducible_of_isStronglyConnected_bensonDigraph {r : ℕ} {V R : Type*}
     [Zero R] [LT R] (hr : 2 ≤ r) {A : Hypermatrix r V R}
     (hConn : A.bensonDigraph.IsStronglyConnected) : A.IsWeaklyIrreducible :=
   (isWeaklyIrreducible_iff_isStronglyConnected_fghDigraph (by omega) A).mpr
     (hConn.mono (bensonDigraph_le_fghDigraph A))
+
 /-- For nonnegative `A` of order `r ≥ 2` on finite `V`, strong connectivity of the positive
 support digraph of `A.bensonMatrix` implies weak irreducibility of `A`. -/
 theorem isWeaklyIrreducible_of_isStronglyConnected_bensonMatrix {r : ℕ} {V R : Type*}
@@ -286,6 +321,7 @@ theorem isWeaklyIrreducible_of_isStronglyConnected_bensonMatrix {r : ℕ} {V R :
   have hle : (⟨fun i j ↦ 0 < A.bensonMatrix i j⟩ : Digraph V) ≤ A.bensonDigraph :=
     fun u v h ↦ (bensonDigraph_adj_iff_bensonMatrix_pos hr hNonneg u v).mpr h
   exact isWeaklyIrreducible_of_isStronglyConnected_bensonDigraph hr (hConn.mono hle)
+
 /-- Under tail-mode permutation invariance of order `r' + 2`, `bensonDigraph` equals
 `fghDigraph`. -/
 theorem bensonDigraph_eq_fghDigraph_of_tailPerm {r' : ℕ} {V R : Type*} [Zero R] [LT R]
@@ -301,6 +337,7 @@ theorem bensonDigraph_eq_fghDigraph_of_tailPerm {r' : ℕ} {V R : Type*} [Zero R
   refine ⟨m', (hTail m σ).symm ▸ hm_pos, by omega, by simpa [m'] using hm0, ?_⟩
   change m' (Fin.succ 0) = v
   simpa [m', σ, j, Fin.tail] using hmk
+
 /-- Under full symmetry of order `r ≥ 2`, `bensonDigraph` equals `fghDigraph`. -/
 theorem IsSymmetric.bensonDigraph_eq_fghDigraph {r : ℕ} {V R : Type*} [Zero R] [LT R]
     (hr : 2 ≤ r) {A : Hypermatrix r V R} (hSym : A.IsSymmetric) :
@@ -315,6 +352,7 @@ theorem IsSymmetric.bensonDigraph_eq_fghDigraph {r : ℕ} {V R : Type*} [Zero R]
   have hm_eq : m ∘ τ = Fin.cons (m 0) ((Fin.tail m) ∘ σ) :=
     funext fun i ↦ Fin.cases rfl (fun _ ↦ rfl) i
   simpa [hm_eq] using (isSymmetric_iff A).mp hSym τ m
+
 /-- Under full symmetry of order `r ≥ 2`, weak irreducibility of `A` is equivalent to strong
 connectivity of `A.bensonDigraph`. -/
 theorem IsSymmetric.isWeaklyIrreducible_iff_isStronglyConnected_bensonDigraph {r : ℕ}
@@ -332,8 +370,10 @@ section WeakPerronFrobenius
 /-- Standard probability simplex `Δ(V) = { x : V → ℝ | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 }`. -/
 def probSimplex (V : Type*) [Fintype V] : Set (V → ℝ) :=
   { x | (∀ i : V, 0 ≤ x i) ∧ ∑ i : V, x i = 1 }
+
 theorem probSimplex_def (V : Type*) [Fintype V] :
     probSimplex V = { x | (∀ i : V, 0 ≤ x i) ∧ ∑ i : V, x i = 1 } := rfl
+
 @[simp, grind =] theorem mem_probSimplex {V : Type*} [Fintype V] {x : V → ℝ} :
     x ∈ probSimplex V ↔ (∀ i : V, 0 ≤ x i) ∧ ∑ i : V, x i = 1 := .rfl
 
@@ -838,8 +878,10 @@ section Witnesses
 on `(0, 1)`, `4` on `(1, 0)`, and `0` on the diagonal. -/
 def finTwoAsymmIrred : Hypermatrix 2 (Fin 2) ℝ :=
   fun m ↦ if m 0 = 0 ∧ m 1 = 1 then 1 else if m 0 = 1 ∧ m 1 = 0 then 4 else 0
+
 theorem finTwoAsymmIrred_def : finTwoAsymmIrred =
     fun m ↦ if m 0 = 0 ∧ m 1 = 1 then 1 else if m 0 = 1 ∧ m 1 = 0 then 4 else 0 := rfl
+
 @[simp, grind =] theorem finTwoAsymmIrred_apply (m : Fin 2 → Fin 2) :
     finTwoAsymmIrred m =
       if m 0 = 0 ∧ m 1 = 1 then 1 else if m 0 = 1 ∧ m 1 = 0 then 4 else 0 := rfl
@@ -879,8 +921,10 @@ theorem finTwoAsymmIrred_properties :
 elsewhere. -/
 def finTwoUpperWitness : Hypermatrix 2 (Fin 2) ℝ :=
   fun m ↦ if m 0 = 0 ∧ m 1 = 1 then 1 else 0
+
 theorem finTwoUpperWitness_def :
     finTwoUpperWitness = fun m ↦ if m 0 = 0 ∧ m 1 = 1 then 1 else 0 := rfl
+
 @[simp, grind =] theorem finTwoUpperWitness_apply (m : Fin 2 → Fin 2) :
     finTwoUpperWitness m = if m 0 = 0 ∧ m 1 = 1 then 1 else 0 := rfl
 
@@ -909,8 +953,10 @@ theorem finTwoUpperWitness_properties :
 its `bensonDigraph` has only self-loops. -/
 def finTwoOrderThreeAsymm : Hypermatrix 3 (Fin 2) ℝ :=
   fun m ↦ if (m 0 = 0 ∧ m 1 = 0 ∧ m 2 = 1) ∨ (m 0 = 1 ∧ m 1 = 1 ∧ m 2 = 0) then 1 else 0
+
 theorem finTwoOrderThreeAsymm_def : finTwoOrderThreeAsymm =
     fun m ↦ if (m 0 = 0 ∧ m 1 = 0 ∧ m 2 = 1) ∨ (m 0 = 1 ∧ m 1 = 1 ∧ m 2 = 0) then 1 else 0 := rfl
+
 @[simp, grind =] theorem finTwoOrderThreeAsymm_apply (m : Fin 3 → Fin 2) :
     finTwoOrderThreeAsymm m =
       if (m 0 = 0 ∧ m 1 = 0 ∧ m 2 = 1) ∨ (m 0 = 1 ∧ m 1 = 1 ∧ m 2 = 0) then 1 else 0 := rfl

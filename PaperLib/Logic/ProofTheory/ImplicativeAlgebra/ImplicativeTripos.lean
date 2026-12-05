@@ -64,21 +64,26 @@ variable {A : Type*} [ImplicativeStructure A]
 private lemma abstract1_mem {S : Set A} [IsSeparator A S] (e : CombExpr (Fin 1) A)
     (hc : e.consts ⊆ S) : (e.abstractList [0]).eval (fun _ ↦ (⊤ : A)) ∈ S :=
   CombExpr.eval_abstractList_mem_separator e [0] (fun x ↦ by fin_cases x; simp) hc (fun _ ↦ ⊤)
+
 private lemma abstract2_mem {S : Set A} [IsSeparator A S] (e : CombExpr (Fin 2) A)
     (hc : e.consts ⊆ S) : (e.abstractList [0, 1]).eval (fun _ ↦ (⊤ : A)) ∈ S :=
   CombExpr.eval_abstractList_mem_separator e [0, 1] (fun x ↦ by fin_cases x <;> simp) hc
     (fun _ ↦ ⊤)
+
 private lemma abstract3_mem {S : Set A} [IsSeparator A S] (e : CombExpr (Fin 3) A)
     (hc : e.consts ⊆ S) : (e.abstractList [0, 1, 2]).eval (fun _ ↦ (⊤ : A)) ∈ S :=
   CombExpr.eval_abstractList_mem_separator e [0, 1, 2] (fun x ↦ by fin_cases x <;> simp) hc
     (fun _ ↦ ⊤)
+
 private lemma abstract4_mem {S : Set A} [IsSeparator A S] (e : CombExpr (Fin 4) A)
     (hc : e.consts ⊆ S) : (e.abstractList [0, 1, 2, 3]).eval (fun _ ↦ (⊤ : A)) ∈ S :=
   CombExpr.eval_abstractList_mem_separator e [0, 1, 2, 3] (fun x ↦ by fin_cases x <;> simp) hc
     (fun _ ↦ ⊤)
 
 private def vec2 {α : Type*} (a b : α) : Fin 2 → α | ⟨0, _⟩ => a | ⟨1, _⟩ => b
+
 private def vec3 {α : Type*} (a b c : α) : Fin 3 → α | ⟨0, _⟩ => a | ⟨1, _⟩ => b | ⟨2, _⟩ => c
+
 private def vec4 {α : Type*} (a b c d : α) : Fin 4 → α
   | ⟨0, _⟩ => a | ⟨1, _⟩ => b | ⟨2, _⟩ => c | ⟨3, _⟩ => d
 
@@ -87,12 +92,14 @@ private lemma app_abstract1_le (e : CombExpr (Fin 1) A) (a : A) :
   have heq : [(0, a)].foldl (fun σ p ↦ Function.update σ p.1 p.2) (fun _ : Fin 1 ↦ (⊤ : A)) =
       fun _ ↦ a := by ext i; fin_cases i; simp [Function.update]
   simpa [heq] using CombExpr.foldl_app_eval_abstractList_le e [(0, a)] (fun _ ↦ ⊤)
+
 private lemma app_abstract2_le (e : CombExpr (Fin 2) A) (a b : A) :
     app (app ((e.abstractList [0, 1]).eval (fun _ ↦ ⊤)) a) b ≤ e.eval (vec2 a b) := by
   have heq : [(0, a), (1, b)].foldl (fun σ p ↦ Function.update σ p.1 p.2)
       (fun _ : Fin 2 ↦ (⊤ : A)) = vec2 a b := by
     ext i; fin_cases i <;> simp [Function.update, vec2]
   simpa [heq] using CombExpr.foldl_app_eval_abstractList_le e [(0, a), (1, b)] (fun _ ↦ ⊤)
+
 private lemma app_abstract3_le (e : CombExpr (Fin 3) A) (a b c : A) :
     app (app (app ((e.abstractList [0, 1, 2]).eval (fun _ ↦ ⊤)) a) b) c ≤
       e.eval (vec3 a b c) := by
@@ -100,6 +107,7 @@ private lemma app_abstract3_le (e : CombExpr (Fin 3) A) (a b c : A) :
       (fun _ : Fin 3 ↦ (⊤ : A)) = vec3 a b c := by
     ext i; fin_cases i <;> simp [Function.update, vec3]
   simpa [heq] using CombExpr.foldl_app_eval_abstractList_le e [(0, a), (1, b), (2, c)] (fun _ ↦ ⊤)
+
 private lemma app_abstract4_le (e : CombExpr (Fin 4) A) (a b c d : A) :
     app (app (app (app ((e.abstractList [0, 1, 2, 3]).eval (fun _ ↦ ⊤)) a) b) c) d ≤
       e.eval (vec4 a b c d) := by
@@ -111,9 +119,11 @@ private lemma app_abstract4_le (e : CombExpr (Fin 4) A) (a b c d : A) :
 
 /-- Entailment preorder on `X → A` relative to `S`: `⨅ x : X, imp (a x) (b x) ∈ S`. -/
 def Entails (S : Set A) {X : Type*} (a b : X → A) : Prop := (⨅ x : X, imp (a x) (b x)) ∈ S
+
 /-- Definitional unfolding of `ImplicativeAlgebra.Entails`. -/
 theorem entails_def (S : Set A) {X : Type*} (a b : X → A) :
     Entails S a b ↔ (⨅ x : X, imp (a x) (b x)) ∈ S := by rfl
+
 /-- Reflexivity of `Entails S` on `X → A`. -/
 theorem Entails.refl {S : Set A} [IsSeparator A S] {X : Type*} (a : X → A) : Entails S a a :=
   IsSeparator.mem_of_le IsSeparator.iComb_mem (le_iInf fun x ↦ iComb_le (a x))
@@ -145,29 +155,36 @@ namespace FiberQuot
 /-- Canonical quotient map sending `a : X → A` to its equivalence class in `FiberQuot S X`. -/
 @[expose] def mk (S : Set A) [IsSeparator A S] {X : Type*} (a : X → A) : FiberQuot S X :=
   toAntisymmetrization (Entails S) a
+
 /-- Definitional unfolding of `FiberQuot.mk`. -/
 theorem mk_def (S : Set A) [IsSeparator A S] {X : Type*} (a : X → A) :
     mk S a = toAntisymmetrization (Entails S) a := by rfl
+
 /-- Induction principle on `FiberQuot S X`. -/
 protected theorem ind {S : Set A} [IsSeparator A S] {X : Type*}
     {P : FiberQuot S X → Prop} (h : ∀ a, P (mk S a)) (q : FiberQuot S X) : P q := by
   exact Quotient.ind h q
+
 /-- Binary induction principle on `FiberQuot S X`. -/
 protected theorem ind₂ {S : Set A} [IsSeparator A S] {X : Type*}
     {P : FiberQuot S X → FiberQuot S X → Prop} (h : ∀ a b, P (mk S a) (mk S b))
     (q₁ q₂ : FiberQuot S X) : P q₁ q₂ := by exact Quotient.ind₂ h q₁ q₂
+
 /-- Ternary induction principle on `FiberQuot S X`. -/
 protected theorem ind₃ {S : Set A} [IsSeparator A S] {X : Type*}
     {P : FiberQuot S X → FiberQuot S X → FiberQuot S X → Prop}
     (h : ∀ a b c, P (mk S a) (mk S b) (mk S c)) (q₁ q₂ q₃ : FiberQuot S X) : P q₁ q₂ q₃ := by
   exact Quotient.inductionOn₃' q₁ q₂ q₃ h
+
 /-- Surjectivity of `FiberQuot.mk S`. -/
 theorem mk_surjective (S : Set A) [IsSeparator A S] {X : Type*} :
     Function.Surjective (mk S (X := X)) := by exact Quotient.mk_surjective
+
 /-- Lift a function on representatives `X → A` respecting bi-entailment to `FiberQuot S X`. -/
 def lift (S : Set A) [IsSeparator A S] {X : Type*} {β : Sort*} (f : (X → A) → β)
     (hf : ∀ a b, Entails S a b ∧ Entails S b a → f a = f b) : FiberQuot S X → β :=
   Quotient.lift f hf
+
 /-- Evaluation of `FiberQuot.lift` on a representative `mk S a`. -/
 @[simp, grind =] theorem lift_mk (S : Set A) [IsSeparator A S] {X : Type*} {β : Sort*}
     (f : (X → A) → β) (hf : ∀ a b, Entails S a b ∧ Entails S b a → f a = f b) (a : X → A) :
@@ -380,21 +397,28 @@ namespace FiberQuot
 
 /-- Order characterization on `FiberQuot S X`: `mk S a ≤ mk S b ↔ Entails S a b`. -/
 @[simp, grind =] theorem mk_le_mk_iff {a b : X → A} : mk S a ≤ mk S b ↔ Entails S a b := by rfl
+
 /-- Equality characterization on `FiberQuot S X`. -/
 @[simp, grind =] theorem mk_eq_mk_iff {a b : X → A} :
     mk S a = mk S b ↔ Entails S a b ∧ Entails S b a := by exact Quotient.eq
+
 /-- Quotient class of constant `⊥` in `FiberQuot S X` is `⊥`. -/
 @[simp, grind =] theorem mk_bot : mk S (fun _ : X ↦ (⊥ : A)) = ⊥ := by rfl
+
 /-- Quotient class of constant `⊤` in `FiberQuot S X` is `⊤`. -/
 @[simp, grind =] theorem mk_top : mk S (fun _ : X ↦ (⊤ : A)) = ⊤ := by rfl
+
 /-- Pointwise Church conjunction descends to `⊓` on `FiberQuot S X`. -/
 @[simp] theorem mk_inf (a b : X → A) :
     mk S (fun x ↦ churchAnd (a x) (b x)) = mk S a ⊓ mk S b := by rfl
+
 /-- Pointwise Church disjunction descends to `⊔` on `FiberQuot S X`. -/
 @[simp] theorem mk_sup (a b : X → A) :
     mk S (fun x ↦ churchOr (a x) (b x)) = mk S a ⊔ mk S b := by rfl
+
 /-- Pointwise implication descends to `⇨` on `FiberQuot S X`. -/
 @[simp] theorem mk_himp (a b : X → A) : mk S (fun x ↦ imp (a x) (b x)) = mk S a ⇨ mk S b := by rfl
+
 /-- Pointwise negation `a x → ⊥` descends to `ᶜ` on `FiberQuot S X`. -/
 theorem mk_compl (a : X → A) : mk S (fun x ↦ imp (a x) ⊥) = (mk S a)ᶜ := by rfl
 
@@ -460,10 +484,12 @@ def reindexHom (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y) :
 /-- Evaluation of `reindexHom S f` on a representative `mk S b`. -/
 @[simp, grind =] theorem reindexHom_mk (S : Set A) [IsSeparator A S] {X Y : Type*}
     (f : X → Y) (b : Y → A) : reindexHom S f (mk S b) = mk S (b ∘ f) := by rfl
+
 /-- Identity reindexing is the identity Heyting homomorphism. -/
 theorem reindexHom_id (S : Set A) [IsSeparator A S] (X : Type*) :
     reindexHom S (id : X → X) = HeytingHom.id (FiberQuot S X) := by
   exact HeytingHom.ext fun q ↦ by obtain ⟨a, rfl⟩ := FiberQuot.mk_surjective S q; rfl
+
 /-- Functoriality of reindexing under function composition: `(g ∘ f)^* = f^* ∘ g^*`. -/
 theorem reindexHom_comp (S : Set A) [IsSeparator A S] {X Y Z : Type*} (g : Y → Z) (f : X → Y) :
     reindexHom S (g ∘ f) = (reindexHom S f).comp (reindexHom S g) := by
@@ -472,11 +498,14 @@ theorem reindexHom_comp (S : Set A) [IsSeparator A S] {X Y Z : Type*} (g : Y →
 /-- Representative formula for existential quantification along `f : X → Y`. -/
 def existsWitness {X Y : Type*} (f : X → Y) (a : X → A) (y : Y) : A :=
   ⨅ c : A, imp (sInf ((fun x ↦ imp (a x) c) '' (f ⁻¹' {y}))) c
+
 /-- Definitional unfolding of `FiberQuot.existsWitness`. -/
 theorem existsWitness_def {X Y : Type*} (f : X → Y) (a : X → A) (y : Y) :
     existsWitness f a y = ⨅ c : A, imp (sInf ((fun x ↦ imp (a x) c) '' (f ⁻¹' {y}))) c := by rfl
+
 /-- Representative formula for universal quantification along `f : X → Y`. -/
 def forallWitness {X Y : Type*} (f : X → Y) (a : X → A) (y : Y) : A := sInf (a '' (f ⁻¹' {y}))
+
 /-- Definitional unfolding of `FiberQuot.forallWitness`. -/
 theorem forallWitness_def {X Y : Type*} (f : X → Y) (a : X → A) (y : Y) :
     forallWitness f a y = sInf (a '' (f ⁻¹' {y})) := by rfl
@@ -546,6 +575,7 @@ def existsMap (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y) :
     obtain ⟨y, rfl⟩ := FiberQuot.mk_surjective S b
     exact fun h ↦ (entails_existsWitness_iff f x _).mpr <|
       (mk_le_mk_iff.mp h).trans ((entails_existsWitness_iff f y _).mp (Entails.refl _))
+
 /-- Universal quantifier map `∀_f : FiberQuot S X →o FiberQuot S Y` right adjoint to `f^*`. -/
 def forallMap (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y) :
     FiberQuot S X →o FiberQuot S Y where
@@ -563,25 +593,30 @@ def forallMap (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y) :
 /-- Evaluation of `existsMap S f` on a representative `mk S a`. -/
 @[simp, grind =] theorem existsMap_mk (S : Set A) [IsSeparator A S] {X Y : Type*}
     (f : X → Y) (a : X → A) : existsMap S f (mk S a) = mk S (existsWitness f a) := by rfl
+
 /-- Evaluation of `forallMap S f` on a representative `mk S a`. -/
 @[simp, grind =] theorem forallMap_mk (S : Set A) [IsSeparator A S] {X Y : Type*}
     (f : X → Y) (a : X → A) : forallMap S f (mk S a) = mk S (forallWitness f a) := by rfl
+
 /-- Existential quantifier adjunction `∃_f ⊣ f^*`. -/
 theorem galoisConnection_existsMap (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y) :
     GaloisConnection (existsMap S f) (reindexHom S f) := fun p q ↦ by
   obtain ⟨a, rfl⟩ := FiberQuot.mk_surjective S p
   obtain ⟨b, rfl⟩ := FiberQuot.mk_surjective S q
   exact entails_existsWitness_iff f a b
+
 /-- Universal quantifier adjunction `f^* ⊣ ∀_f`. -/
 theorem galoisConnection_forallMap (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y) :
     GaloisConnection (reindexHom S f) (forallMap S f) := fun q p ↦ by
   obtain ⟨b, rfl⟩ := FiberQuot.mk_surjective S q
   obtain ⟨a, rfl⟩ := FiberQuot.mk_surjective S p
   exact (entails_forallWitness_iff f b a).symm
+
 /-- Adjunction equivalence `existsMap S f p ≤ q ↔ p ≤ reindexHom S f q`. -/
 theorem existsMap_le_iff (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y)
     (p : FiberQuot S X) (q : FiberQuot S Y) :
     existsMap S f p ≤ q ↔ p ≤ reindexHom S f q := galoisConnection_existsMap S f p q
+
 /-- Adjunction equivalence `q ≤ forallMap S f p ↔ reindexHom S f q ≤ p`. -/
 theorem le_forallMap_iff (S : Set A) [IsSeparator A S] {X Y : Type*} (f : X → Y)
     (q : FiberQuot S Y) (p : FiberQuot S X) :
@@ -609,6 +644,7 @@ theorem existsMap_reindexHom_of_isPullback (S : Set A) [IsSeparator A S]
   simp only [reindexHom_mk, existsMap_mk]; congr 1; ext x₁
   simp only [existsWitness_def, Function.comp_apply]; congr 1; ext c; congr 1
   rw [← image_preimage_eq_of_isPullback h x₁, Set.image_image]
+
 /-- Universal pullback Beck–Chevalley identity `∀_{f₁} (f₂^* p) = g₁^* (∀_{g₂} p)`. -/
 theorem forallMap_reindexHom_of_isPullback (S : Set A) [IsSeparator A S]
     {W X₁ X₂ Y : Type u} {f₁ : W → X₁} {f₂ : W → X₂} {g₁ : X₁ → Y} {g₂ : X₂ → Y}
@@ -622,8 +658,10 @@ theorem forallMap_reindexHom_of_isPullback (S : Set A) [IsSeparator A S]
 
 /-- Generic predicate `tr_A := [id_A] : FiberQuot S A`. -/
 def genericPred (S : Set A) [IsSeparator A S] : FiberQuot S A := mk S id
+
 /-- Definitional unfolding of `FiberQuot.genericPred`. -/
 theorem genericPred_def (S : Set A) [IsSeparator A S] : genericPred S = mk S id := by rfl
+
 /-- Every element of `FiberQuot S X` arises by reindexing `genericPred S` along `σ : X → A`. -/
 theorem surjective_reindexHom_genericPred (S : Set A) [IsSeparator A S] (X : Type*) :
     Function.Surjective (fun σ : X → A ↦ reindexHom S σ (genericPred S)) := by
@@ -654,6 +692,7 @@ variable (A : Type u) [ImplicativeStructure A]
 @[simp, grind =] theorem reindex_triposFunctor (S : Set A) [IsSeparator A S]
     {X Y : Type u} (f : X → Y) (q : FiberQuot S Y) :
     SetTripos.reindex (triposFunctor A S) f q = FiberQuot.reindexHom S f q := by rfl
+
 /-- Reindexing in `triposFunctor A S` evaluated on a representative `FiberQuot.mk S b`. -/
 theorem reindex_triposFunctor_mk (S : Set A) [IsSeparator A S] {X Y : Type u}
     (f : X → Y) (b : Y → A) :
@@ -677,16 +716,19 @@ instance instIsSetTriposTriposFunctor (S : Set A) [IsSeparator A S] :
     SetTripos.existsMap (triposFunctor A S) f = FiberQuot.existsMap S f :=
   SetTripos.existsMap_eq_of_galoisConnection (triposFunctor A S) f
     (FiberQuot.existsMap S f) (FiberQuot.galoisConnection_existsMap S f)
+
 /-- Universal quantification in `triposFunctor A S` agrees with `FiberQuot.forallMap S f`. -/
 @[simp, grind =] theorem forallMap_triposFunctor (S : Set A) [IsSeparator A S]
     {X Y : Type u} (f : X → Y) :
     SetTripos.forallMap (triposFunctor A S) f = FiberQuot.forallMap S f :=
   SetTripos.forallMap_eq_of_galoisConnection (triposFunctor A S) f
     (FiberQuot.forallMap S f) (FiberQuot.galoisConnection_forallMap S f)
+
 /-- `FiberQuot.genericPred S` over `A` is a generic predicate for `triposFunctor A S`. -/
 theorem isGenericPredicate_genericPred_triposFunctor (S : Set A) [IsSeparator A S] :
     SetTripos.IsGenericPredicate (triposFunctor A S) (FiberQuot.genericPred S) :=
   FiberQuot.surjective_reindexHom_genericPred S
+
 /-- When `S` is a classical separator, `triposFunctor A S` is a classical `Set`-based tripos. -/
 instance instIsClassicalSetTriposTriposFunctor (S : Set A) [IsClassicalSeparator A S] :
     IsClassicalSetTripos (triposFunctor A S) where
@@ -710,10 +752,12 @@ classical separator `S`. -/
 `triposFunctor A S` definitionally. -/
 theorem boolTriposFunctor_comp_forget (S : Set A) [IsClassicalSeparator A S] :
     boolTriposFunctor A S ⋙ forget₂ BoolAlg HeytAlg = triposFunctor A S := by rfl
+
 /-- Canonical natural isomorphism between `boolTriposFunctor A S ⋙ forget₂ BoolAlg HeytAlg` and
 `triposFunctor A S`. -/
 def boolTriposFunctorCompForgetIso (S : Set A) [IsClassicalSeparator A S] :
     boolTriposFunctor A S ⋙ forget₂ BoolAlg HeytAlg ≅ triposFunctor A S := Iso.refl _
+
 /-- `boolTriposFunctor A S ⋙ forget₂ BoolAlg HeytAlg` is a `Set`-based tripos. -/
 instance instIsSetTriposBoolTriposFunctorCompForget (S : Set A) [IsClassicalSeparator A S] :
     IsSetTripos (boolTriposFunctor A S ⋙ forget₂ BoolAlg HeytAlg) :=
@@ -757,6 +801,7 @@ def fiberQuotOrderIso (H : Type*) [Order.Frame H] (X : Type*) :
 @[simp, grind =] theorem fiberQuotOrderIso_apply_mk (H : Type*) [Order.Frame H] (X : Type*)
     (a : X → H) :
     fiberQuotOrderIso H X (ImplicativeAlgebra.FiberQuot.mk {(⊤ : H)} a) = a := by rfl
+
 /-- Inverse action of `Order.Frame.fiberQuotOrderIso`. -/
 @[simp, grind =] theorem fiberQuotOrderIso_symm_apply (H : Type*) [Order.Frame H] (X : Type*)
     (a : X → H) :

@@ -26,23 +26,29 @@ namespace Order
   le_trans _ _ _ hab hbc := hab.trans hbc
   lt_iff_le_not_ge _ _ := ⟨False.elim, fun ⟨h1, h2⟩ ↦ h2 h1.symm⟩
   le_antisymm _ _ hab _ := hab
+
 @[simp, grind =] lemma discretePartialOrder_le_iff {α : Type u} {a b : α} :
     (discretePartialOrder α).le a b ↔ a = b := Iff.rfl
+
 @[simp, grind =] lemma discretePartialOrder_lt_iff {α : Type u} {a b : α} :
     (discretePartialOrder α).lt a b ↔ False := Iff.rfl
+
 /-- Under `Order.discretePartialOrder`, `Set.univ` is an antichain. -/
 @[simp] theorem isAntichain_univ_discretePartialOrder (α : Type u) :
     IsAntichain (discretePartialOrder α).le Set.univ := fun _ _ _ _ hne hle ↦ hne hle
+
 /-- A partial order $P$ equals `Order.discretePartialOrder α` iff `Set.univ` is an antichain. -/
 theorem eq_discretePartialOrder_iff_isAntichain {α : Type u} {P : PartialOrder α} :
     P = discretePartialOrder α ↔ IsAntichain P.le Set.univ := by
   refine ⟨fun h ↦ h ▸ isAntichain_univ_discretePartialOrder α, fun hanti ↦
     PartialOrder.ext fun a b ↦ ⟨fun hab ↦ ?_, fun hab ↦ hab ▸ P.le_refl a⟩⟩
   by_contra hne; exact hanti (Set.mem_univ a) (Set.mem_univ b) hne hab
+
 /-- Every bijection from a preorder into $\alpha$ is a linear extension of the discrete order. -/
 lemma isLinearExtension_discretePartialOrder {α : Type u} {β : Type v} [Preorder β]
     (e : β ≃ α) : @Equiv.IsLinearExtension β α _ (discretePartialOrder α).toLE e :=
   fun _ _ hij ↦ (e.injective hij).le
+
 @[instance_reducible]
 private def extendPair {α : Type u} (P : PartialOrder α) {x y : α} (hnot : ¬ P.le y x) :
     PartialOrder α where
@@ -60,6 +66,7 @@ private def extendPair {α : Type u} (P : PartialOrder α) {x y : α} (hnot : ¬
       (hnot (P.le_trans y u x hyu (P.le_trans u v x huv hvx))).elim,
       (hnot (P.le_trans y v x hyv (P.le_trans v u x hvu hux))).elim,
       (hnot (P.le_trans y v x hyv hvx)).elim]
+
 private lemma isLinearExtension_extendPair_iff {α : Type u} {β : Type v} [Preorder β]
     (P : PartialOrder α) {x y : α} (hnot : ¬ P.le y x) (e : β ≃ α) :
     @Equiv.IsLinearExtension β α _ (extendPair P hnot).toLE e ↔
@@ -83,50 +90,73 @@ namespace ComparisonTree
 variable {α : Type u} {β : Type v}
 /-- Default one-leaf comparison tree on an inhabited type. -/
 instance instInhabited [Inhabited α] : Inhabited (ComparisonTree α) := ⟨.leaf default⟩
+
 /-- Evaluates a comparison tree `T` under a Boolean comparison oracle `lt : α → α → Bool`. -/
 def eval : ComparisonTree α → (α → α → Bool) → α
   | .leaf val, _ => val | .node lhs rhs l r, lt => if lt lhs rhs then l.eval lt else r.eval lt
+
 @[simp, grind =] lemma eval_leaf (v : α) (lt : α → α → Bool) : (leaf v).eval lt = v := rfl
+
 @[simp, grind =] lemma eval_node (x y : α) (l r : ComparisonTree α) (lt : α → α → Bool) :
     (node x y l r).eval lt = if lt x y then l.eval lt else r.eval lt := rfl
+
 /-- Number of comparisons performed along the execution path of `T` under `lt`. -/
 def pathCost : ComparisonTree α → (α → α → Bool) → ℕ
   | .leaf _, _ => 0
   | .node lhs rhs l r, lt => 1 + if lt lhs rhs then l.pathCost lt else r.pathCost lt
+
 @[simp, grind =] lemma pathCost_leaf (v : α) (lt : α → α → Bool) : (leaf v).pathCost lt = 0 := rfl
+
 @[simp, grind =] lemma pathCost_node (x y : α) (l r : ComparisonTree α) (lt : α → α → Bool) :
     (node x y l r).pathCost lt = 1 + if lt x y then l.pathCost lt else r.pathCost lt := rfl
+
 /-- Worst-case height (maximum root-to-leaf path length) of a comparison tree `T`. -/
 def depth : ComparisonTree α → ℕ | .leaf _ => 0 | .node _ _ l r => 1 + max l.depth r.depth
+
 @[simp, grind =] lemma depth_leaf (v : α) : (leaf v).depth = 0 := rfl
+
 @[simp, grind =] lemma depth_node (x y : α) (l r : ComparisonTree α) :
     (node x y l r).depth = 1 + max l.depth r.depth := rfl
+
 /-- Total number of leaves in a comparison tree `T`. -/
 def numLeaves : ComparisonTree α → ℕ | .leaf _ => 1 | .node _ _ l r => l.numLeaves + r.numLeaves
+
 @[simp, grind =] lemma numLeaves_leaf (v : α) : (leaf v).numLeaves = 1 := rfl
+
 @[simp, grind =] lemma numLeaves_node (x y : α) (l r : ComparisonTree α) :
     (node x y l r).numLeaves = l.numLeaves + r.numLeaves := rfl
+
 /-- Functorial relabeling of elements in a comparison tree along `f : α → β`. -/
 def map (f : α → β) : ComparisonTree α → ComparisonTree β
   | .leaf v => .leaf (f v) | .node x y l r => .node (f x) (f y) (l.map f) (r.map f)
+
 @[simp, grind =] lemma map_leaf (f : α → β) (v : α) : (leaf v).map f = leaf (f v) := rfl
+
 @[simp, grind =] lemma map_node (f : α → β) (x y : α) (l r : ComparisonTree α) :
     (node x y l r).map f = node (f x) (f y) (l.map f) (r.map f) := rfl
+
 @[simp, grind =] lemma map_id (T : ComparisonTree α) : T.map id = T := by induction T <;> simp [*]
+
 lemma map_comp {γ : Type*} (g : β → γ) (f : α → β) (T : ComparisonTree α) :
     (T.map f).map g = T.map (g ∘ f) := by induction T <;> simp [*]
+
 /-- Order-dual comparison tree obtained by swapping `(lhs, rhs)` at every internal query node. -/
 def flip : ComparisonTree α → ComparisonTree α
   | .leaf v => .leaf v | .node x y l r => .node y x l.flip r.flip
+
 @[simp, grind =] lemma flip_leaf (v : α) : (leaf v).flip = leaf v := rfl
+
 @[simp, grind =] lemma flip_node (x y : α) (l r : ComparisonTree α) :
     (node x y l r).flip = node y x l.flip r.flip := rfl
+
 @[simp, grind =] lemma flip_flip (T : ComparisonTree α) : T.flip.flip = T := by
   induction T <;> simp [*]
+
 /-- Every comparison tree has at least one leaf. -/
 theorem numLeaves_pos (T : ComparisonTree α) : 0 < T.numLeaves := by
   induction T with
   | leaf _ => exact zero_lt_one | node _ _ _ _ ihl _ => exact Nat.add_pos_left ihl _
+
 /-- Along every comparison oracle `lt`, the execution path cost is bounded by the tree depth. -/
 theorem pathCost_le_depth (T : ComparisonTree α) (lt : α → α → Bool) :
     T.pathCost lt ≤ T.depth := by
@@ -136,6 +166,7 @@ theorem pathCost_le_depth (T : ComparisonTree α) (lt : α → α → Bool) :
     cases h : lt x y <;> simp only [pathCost_node, depth_node, h, Bool.false_eq_true, ↓reduceIte]
     exacts [Nat.add_le_add_left (ihr.trans (le_max_right _ _)) 1,
       Nat.add_le_add_left (ihl.trans (le_max_left _ _)) 1]
+
 /-- Binary tree leaf bound: `T.numLeaves ≤ 2 ^ T.depth`. -/
 theorem numLeaves_le_two_pow_depth (T : ComparisonTree α) : T.numLeaves ≤ 2 ^ T.depth := by
   induction T with
@@ -145,32 +176,43 @@ theorem numLeaves_le_two_pow_depth (T : ComparisonTree α) : T.numLeaves ≤ 2 ^
     have hr := ihr.trans (Nat.pow_le_pow_right (by omega) (le_max_right l.depth r.depth))
     simpa only [numLeaves_node, depth_node, Nat.add_comm 1, Nat.pow_succ, Nat.mul_two] using
       Nat.add_le_add hl hr
+
 @[simp, grind =] lemma depth_map (f : α → β) (T : ComparisonTree α) :
     (T.map f).depth = T.depth := by induction T <;> simp [*]
+
 @[simp, grind =] lemma numLeaves_map (f : α → β) (T : ComparisonTree α) :
     (T.map f).numLeaves = T.numLeaves := by induction T <;> simp [*]
+
 @[simp, grind =] lemma eval_map (f : α → β) (T : ComparisonTree α) (lt : β → β → Bool) :
     (T.map f).eval lt = f (T.eval fun x y ↦ lt (f x) (f y)) := by
   induction T with
   | leaf _ => rfl | node x y _ _ ihl ihr => cases h : lt (f x) (f y) <;> simp [h, ihl, ihr]
+
 @[simp, grind =] lemma pathCost_map (f : α → β) (T : ComparisonTree α) (lt : β → β → Bool) :
     (T.map f).pathCost lt = T.pathCost fun x y ↦ lt (f x) (f y) := by induction T <;> simp [*]
+
 @[simp, grind =] lemma depth_flip (T : ComparisonTree α) : T.flip.depth = T.depth := by
   induction T <;> simp [*]
+
 @[simp, grind =] lemma numLeaves_flip (T : ComparisonTree α) : T.flip.numLeaves = T.numLeaves := by
   induction T <;> simp [*]
+
 @[simp, grind =] lemma eval_flip (T : ComparisonTree α) (lt : α → α → Bool) :
     T.flip.eval lt = T.eval fun x y ↦ lt y x := by induction T <;> simp [*]
+
 @[simp, grind =] lemma pathCost_flip (T : ComparisonTree α) (lt : α → α → Bool) :
     T.flip.pathCost lt = T.pathCost fun x y ↦ lt y x := by induction T <;> simp [*]
+
 private def pathComparisons : ComparisonTree α → (α → α → Bool) → List (α × α)
   | .leaf _, _ => []
   | .node x y l r, lt => (x, y) :: if lt x y then l.pathComparisons lt else r.pathComparisons lt
+
 private lemma length_pathComparisons (T : ComparisonTree α) (lt : α → α → Bool) :
     (T.pathComparisons lt).length = T.pathCost lt := by
   induction T with
   | leaf _ => rfl
   | node x y _ _ ihl ihr => cases h : lt x y <;> simp [pathComparisons, h, ihl, ihr, Nat.add_comm]
+
 private lemma eval_eq_of_eq_on_pathComparisons (T : ComparisonTree α) {lt₁ lt₂ : α → α → Bool}
     (heq : ∀ p ∈ T.pathComparisons lt₁, lt₂ p.1 p.2 = lt₁ p.1 p.2) :
     T.eval lt₂ = T.eval lt₁ := by
@@ -190,6 +232,7 @@ private lemma card_filter_lt_equiv_fin {α : Type u} [Fintype α] {m : ℕ} (f :
     (fun a _ b _ h ↦ f.injective (Fin.ext (congr_arg (Fin.val : Fin (k : ℕ) → ℕ) h))) fun j _ ↦
     ⟨f.symm ⟨j.1, j.2.trans k.2⟩,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [Equiv.apply_symm_apply]; exact j.2⟩, by simp⟩
+
 private lemma card_filter_ge_equiv_fin {α : Type u} [Fintype α] {m : ℕ} (f : α ≃ Fin m)
     (k : Fin m) : (Finset.univ.filter fun x : α ↦ k ≤ f x).card = m - (k : ℕ) := by
   have hc : Fintype.card α = m := (Fintype.card_congr f).trans (Fintype.card_fin m)
@@ -204,32 +247,41 @@ def SelectsRank (P : PartialOrder α) (i : ℕ) (T : ComparisonTree α) : Prop :
   ∃ hi : 1 ≤ i ∧ i ≤ Fintype.card α,
     ∀ e : Fin (Fintype.card α) ≃ α, @Equiv.IsLinearExtension _ _ _ P.toLE e →
       T.eval (fun x y ↦ decide (e.symm x < e.symm y)) = e ⟨i - 1, by omega⟩
+
 @[simp, grind =] lemma selectsRank_iff {P : PartialOrder α} {i : ℕ} {T : ComparisonTree α} :
     T.SelectsRank P i ↔ ∃ hi : 1 ≤ i ∧ i ≤ Fintype.card α,
       ∀ e : Fin (Fintype.card α) ≃ α, @Equiv.IsLinearExtension _ _ _ P.toLE e →
         T.eval (fun x y ↦ decide (e.symm x < e.symm y)) = e ⟨i - 1, by omega⟩ := Iff.rfl
+
 lemma SelectsRank.one_le {P : PartialOrder α} {i : ℕ} {T : ComparisonTree α}
     (h : T.SelectsRank P i) : 1 ≤ i := h.1.1
+
 lemma SelectsRank.le_card {P : PartialOrder α} {i : ℕ} {T : ComparisonTree α}
     (h : T.SelectsRank P i) : i ≤ Fintype.card α := h.1.2
+
 lemma SelectsRank.eval_eq {P : PartialOrder α} {i : ℕ} {T : ComparisonTree α}
     (h : T.SelectsRank P i) (e : Fin (Fintype.card α) ≃ α)
     (he : @Equiv.IsLinearExtension _ _ _ P.toLE e) :
     T.eval (fun x y ↦ decide (e.symm x < e.symm y)) =
       e ⟨i - 1, by have := h.one_le; have := h.le_card; omega⟩ := h.2 e he
+
 /-- `T` has worst-case active path cost at most `d` across all linear extensions of `P`. -/
 def HasWorstCostLe (P : PartialOrder α) (d : ℕ) (T : ComparisonTree α) : Prop :=
   ∀ e : Fin (Fintype.card α) ≃ α, @Equiv.IsLinearExtension _ _ _ P.toLE e →
     T.pathCost (fun x y ↦ decide (e.symm x < e.symm y)) ≤ d
+
 @[simp, grind =] lemma hasWorstCostLe_iff {P : PartialOrder α} {d : ℕ} {T : ComparisonTree α} :
     T.HasWorstCostLe P d ↔ ∀ e : Fin (Fintype.card α) ≃ α,
       @Equiv.IsLinearExtension _ _ _ P.toLE e →
         T.pathCost (fun x y ↦ decide (e.symm x < e.symm y)) ≤ d := Iff.rfl
+
 lemma HasWorstCostLe.mono {P : PartialOrder α} {d₁ d₂ : ℕ} {T : ComparisonTree α}
     (h : T.HasWorstCostLe P d₁) (hd : d₁ ≤ d₂) :
     T.HasWorstCostLe P d₂ := fun e he ↦ (h e he).trans hd
+
 lemma hasWorstCostLe_of_depth_le {P : PartialOrder α} {d : ℕ} {T : ComparisonTree α}
     (hd : T.depth ≤ d) : T.HasWorstCostLe P d := fun _ _ ↦ (T.pathCost_le_depth _).trans hd
+
 /-- Characterization of `SelectsRank P i` via all linear orders $L$ on $\alpha$ extending $P$. -/
 theorem selectsRank_iff_forall_linearOrder (P : PartialOrder α) (i : ℕ) (T : ComparisonTree α) :
     T.SelectsRank P i ↔ (1 ≤ i ∧ i ≤ Fintype.card α) ∧
@@ -261,6 +313,7 @@ theorem selectsRank_iff_forall_linearOrder (P : PartialOrder α) (i : ℕ) (T : 
       e.symm x < e.symm (T.eval fun a b ↦ decide (e.symm a < e.symm b))).card = i - 1 at hcard
     rw [card_filter_lt_equiv_fin e.symm] at hcard
     exact (e.eq_symm_apply.mp (Fin.ext hcard.symm)).symm
+
 /-- **Unreachable-branch pruning**: any `T` selecting rank `i` on `P` with worst-case active cost
 `≤ d` can be pruned to `T'` with `T'.depth ≤ d` and `T'.numLeaves ≤ T.numLeaves`. -/
 theorem exists_depth_le_of_hasWorstCostLe {P : PartialOrder α} {i d : ℕ} {T : ComparisonTree α}
@@ -320,13 +373,16 @@ end ComparisonTree
 private def countLtTree {α : Type u} (x : α) : List α → (ℕ → ComparisonTree α) → ComparisonTree α
   | [], k => k 0
   | y :: ys, k => .node y x (countLtTree x ys fun c ↦ k (c + 1)) (countLtTree x ys k)
+
 private lemma eval_countLtTree {α : Type u} (x : α) (ys : List α) (k : ℕ → ComparisonTree α)
     (lt : α → α → Bool) : (countLtTree x ys k).eval lt = (k (ys.countP (lt · x))).eval lt := by
   induction ys generalizing k with
   | nil => rfl | cons y _ ih => cases h : lt y x <;> simp [countLtTree, h, ih, Nat.add_comm]
+
 private def findRankTree {α : Type u} (all : List α) (t : ℕ) (fb : α) : List α → ComparisonTree α
   | [] => .leaf fb
   | x :: xs => countLtTree x all fun c ↦ if c = t then .leaf x else findRankTree all t fb xs
+
 private lemma eval_findRankTree {α : Type u} {all : List α} {t : ℕ} {fb : α} {lt : α → α → Bool}
     {ans : α} (huniq : ∀ x, all.countP (lt · x) = t ↔ x = ans) :
     ∀ {xs : List α}, ans ∈ xs → (findRankTree all t fb xs).eval lt = ans
@@ -336,6 +392,7 @@ private lemma eval_findRankTree {α : Type u} {all : List α} {t : ℕ} {fb : α
     · simp only [hx, ↓reduceIte, ComparisonTree.eval_leaf]; exact (huniq x).mp hx
     · simp only [hx, ↓reduceIte]; exact (List.mem_cons.mp hmem).elim
         (fun h ↦ (hx ((huniq x).mpr h.symm)).elim) (eval_findRankTree huniq)
+
 /-- For every finite poset $(\alpha, P)$ and $1 \le i \le |\alpha|$, some tree selects rank `i`. -/
 theorem exists_comparisonTree_selectsRank {α : Type u} [Fintype α] (P : PartialOrder α)
     {i : ℕ} (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -353,17 +410,22 @@ theorem exists_comparisonTree_selectsRank {α : Type u} [Fintype α] (P : Partia
   rw [List.countP_eq_length_filter, ← List.toFinset_card_of_nodup hnd, htf,
     card_filter_lt_equiv_fin e.symm (e.symm x)]
   exact ⟨fun h ↦ (e.eq_symm_apply.mp (Fin.ext h : e.symm x = idx).symm).symm, fun h ↦ by simp [h]⟩
+
 /-- Worst-case comparison complexity $V_i(P)$ of selecting rank $i$ on $(\alpha, P)$. -/
 noncomputable def posetSelectionComplexity {α : Type u} [Fintype α] (P : PartialOrder α) (i : ℕ) :
     ℕ := sInf {d : ℕ | ∃ T : ComparisonTree α, T.SelectsRank P i ∧ T.depth ≤ d}
+
 lemma posetSelectionComplexity_def {α : Type u} [Fintype α] (P : PartialOrder α) (i : ℕ) :
     posetSelectionComplexity P i =
       sInf {d : ℕ | ∃ T : ComparisonTree α, T.SelectsRank P i ∧ T.depth ≤ d} := rfl
+
 /-- Worst-case comparison complexity $V_i(n)$ of selecting rank $i$ of $n$ unstructured items. -/
 noncomputable def selectionComplexity (n i : ℕ) : ℕ :=
   posetSelectionComplexity (discretePartialOrder (Fin n)) i
+
 lemma selectionComplexity_def (n i : ℕ) :
     selectionComplexity n i = posetSelectionComplexity (discretePartialOrder (Fin n)) i := rfl
+
 private lemma selectsRank_map_equiv {α : Type u} {β : Type v} [Fintype α] [Fintype β]
     {P : PartialOrder α} {Q : PartialOrder β} (f : α ≃ β)
     (hf : ∀ x y, P.le x y ↔ Q.le (f x) (f y)) {i : ℕ} {T : ComparisonTree α}
@@ -377,6 +439,7 @@ private lemma selectsRank_map_equiv {α : Type u} {β : Type v} [Fintype α] [Fi
       fun x y ↦ decide (ea.symm x < ea.symm y) := by
     funext x y; exact decide_eq_decide.mpr (by simp [ea])
   rw [ComparisonTree.eval_map, hlt, hT ea hea]; simp [ea]
+
 /-- Order-isomorphic finite partial orders have identical selection complexity. -/
 theorem posetSelectionComplexity_congr {α : Type u} {β : Type v} [Fintype α] [Fintype β]
     {P : PartialOrder α} {Q : PartialOrder β} (f : α ≃ β)
@@ -392,6 +455,7 @@ variable {α : Type u} [Fintype α]
 lemma posetSelectionComplexity_le_of_depth_le {P : PartialOrder α} {i d : ℕ} {T : ComparisonTree α}
     (hsel : T.SelectsRank P i) (hd : T.depth ≤ d) :
     posetSelectionComplexity P i ≤ d := Nat.sInf_le ⟨T, hsel, hd⟩
+
 /-- Existence of an optimal comparison tree achieving depth `posetSelectionComplexity P i`. -/
 theorem exists_selectsRank_depth_eq_posetSelectionComplexity (P : PartialOrder α) {i : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -400,6 +464,7 @@ theorem exists_selectsRank_depth_eq_posetSelectionComplexity (P : PartialOrder �
   obtain ⟨T, hsel, hle⟩ := Nat.sInf_mem (s := {d | ∃ T, T.SelectsRank P i ∧ T.depth ≤ d})
     ⟨T₀.depth, T₀, hT₀, le_rfl⟩
   exact ⟨T, hsel, le_antisymm hle (posetSelectionComplexity_le_of_depth_le hsel le_rfl)⟩
+
 /-- Upper-bound characterization of `posetSelectionComplexity P i` via tree depth. -/
 theorem posetSelectionComplexity_le_iff {P : PartialOrder α} {i d : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -408,6 +473,7 @@ theorem posetSelectionComplexity_le_iff {P : PartialOrder α} {i d : ℕ}
   refine ⟨fun hd ↦ ?_, fun ⟨_, hsel, hd⟩ ↦ posetSelectionComplexity_le_of_depth_le hsel hd⟩
   obtain ⟨T, hsel, hdepth⟩ := exists_selectsRank_depth_eq_posetSelectionComplexity P hi1 hi2
   exact ⟨T, hsel, hdepth.le.trans hd⟩
+
 /-- Upper-bound characterization of `posetSelectionComplexity P i` via `HasWorstCostLe`. -/
 theorem posetSelectionComplexity_le_iff_hasWorstCostLe {P : PartialOrder α} {i d : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -418,6 +484,7 @@ theorem posetSelectionComplexity_le_iff_hasWorstCostLe {P : PartialOrder α} {i 
     fun ⟨T, hsel, hcost⟩ ↦ ?_⟩
   obtain ⟨T', hsel', hd', _⟩ := ComparisonTree.exists_depth_le_of_hasWorstCostLe hsel hcost
   exact ⟨T', hsel', hd'⟩
+
 /-- Lower-bound characterization of `posetSelectionComplexity P i`. -/
 theorem le_posetSelectionComplexity_iff {P : PartialOrder α} {i d : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -427,6 +494,7 @@ theorem le_posetSelectionComplexity_iff {P : PartialOrder α} {i d : ℕ}
     fun hall ↦ ?_⟩
   obtain ⟨T, hsel, hdepth⟩ := exists_selectsRank_depth_eq_posetSelectionComplexity P hi1 hi2
   exact hdepth ▸ hall T hsel
+
 /-- Refining a partial order ($x \le_P y \implies x \le_Q y$) satisfies $V_i(Q) \le V_i(P)$. -/
 theorem posetSelectionComplexity_anti {P Q : PartialOrder α}
     (hPQ : ∀ x y, P.le x y → Q.le x y) {i : ℕ} (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -434,6 +502,7 @@ theorem posetSelectionComplexity_anti {P Q : PartialOrder α}
   obtain ⟨T, hsel, hdepth⟩ := exists_selectsRank_depth_eq_posetSelectionComplexity P hi1 hi2
   exact hdepth ▸ posetSelectionComplexity_le_of_depth_le
     ⟨hsel.1, fun e he ↦ hsel.2 e fun _ _ h ↦ he (hPQ _ _ h)⟩ le_rfl
+
 /-- If `Set.univ` is an antichain under $P$, then $V_i(P) = V_i(|\alpha|)$. -/
 theorem posetSelectionComplexity_eq_selectionComplexity (P : PartialOrder α)
     (hanti : IsAntichain P.le Set.univ) (i : ℕ) :
@@ -441,11 +510,13 @@ theorem posetSelectionComplexity_eq_selectionComplexity (P : PartialOrder α)
   rw [eq_discretePartialOrder_iff_isAntichain.mpr hanti, selectionComplexity_def]
   exact posetSelectionComplexity_congr (Fintype.equivFin α)
     (fun x y ↦ by simp [(Fintype.equivFin α).injective.eq_iff]) i
+
 /-- Cardinality-indexed form of `Order.posetSelectionComplexity_eq_selectionComplexity`. -/
 theorem posetSelectionComplexity_eq_selectionComplexity_of_card_eq (P : PartialOrder α)
     (hanti : IsAntichain P.le Set.univ) {n : ℕ} (hcard : Fintype.card α = n) (i : ℕ) :
     posetSelectionComplexity P i = selectionComplexity n i := by
   subst hcard; exact posetSelectionComplexity_eq_selectionComplexity P hanti i
+
 /-- Every finite poset $P$ on $n$ elements satisfies $V_i(P) \le V_i(n)$ for $1 \le i \le n$. -/
 theorem posetSelectionComplexity_le_selectionComplexity (P : PartialOrder α) {n i : ℕ}
     (hcard : Fintype.card α = n) (hi1 : 1 ≤ i) (hi2 : i ≤ n) :
@@ -454,6 +525,7 @@ theorem posetSelectionComplexity_le_selectionComplexity (P : PartialOrder α) {n
   exact (posetSelectionComplexity_anti (fun x _ h ↦ h ▸ P.le_refl x) hi1 hi2).trans_eq
     (posetSelectionComplexity_eq_selectionComplexity (discretePartialOrder α)
       (isAntichain_univ_discretePartialOrder α) i)
+
 private lemma posetSelectionComplexity_orderDual_le (P : PartialOrder α) {i : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
     posetSelectionComplexity (@OrderDual.instPartialOrder α P) (Fintype.card α + 1 - i) ≤
@@ -477,6 +549,7 @@ private lemma posetSelectionComplexity_orderDual_le (P : PartialOrder α) {i : �
   simp only [T', ComparisonTree.eval_map, ComparisonTree.eval_flip, hlt_eq, hsel.2 e he, e,
     Equiv.trans_apply, OrderDual.toDual_ofDual]
   congr 1; ext; simp only [finCongr_apply, Fin.val_cast, Fin.revPerm_apply, Fin.val_rev]; omega
+
 /-- **Order-dual symmetry**: $V_i(P) = V_{|\alpha| + 1 - i}(P^{\mathrm{op}})$. -/
 theorem posetSelectionComplexity_orderDual (P : PartialOrder α) {i : ℕ}
     (hi1 : 1 ≤ i) (hi2 : i ≤ Fintype.card α) :
@@ -502,6 +575,7 @@ end PosetLemmas
         T.SelectsRank (inferInstance : PartialOrder α) i ∧ T.depth ≤ d} = ∅ from
       Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨_, hT, _⟩ ↦ hi hT.1]
     exact Nat.sInf_empty
+
 /-- **Rank symmetry of unstructured selection**: $V_i(n) = V_{n + 1 - i}(n)$ for $1 \le i \le n$. -/
 theorem selectionComplexity_symm {n i : ℕ} (hi1 : 1 ≤ i) (hi2 : i ≤ n) :
     selectionComplexity n i = selectionComplexity n (n + 1 - i) := by
@@ -519,12 +593,17 @@ private inductive Tour (α : Type u) : Type u where
 section TourHelpers
 variable {α : Type u} {β : Type*} [LinearOrder β]
 private def Tour.winner : Tour α → α | .leaf x => x | .branch w _ => w.winner
+
 private def Tour.height : Tour α → ℕ | .leaf _ => 0 | .branch w l => 1 + max w.height l.height
+
 private def Tour.leaves : Tour α → List α | .leaf x => [x] | .branch w l => w.leaves ++ l.leaves
+
 private def Tour.spineLosers : Tour α → List α
   | .leaf _ => [] | .branch w l => l.winner :: w.spineLosers
+
 private def Tour.Valid (f : α → β) : Tour α → Prop
   | .leaf _ => True | .branch w l => w.Valid f ∧ l.Valid f ∧ f w.winner ≤ f l.winner
+
 private lemma Tour.winner_mem_and_le {f : α → β} {t : Tour α} (hv : t.Valid f) :
     t.winner ∈ t.leaves ∧ ∀ z ∈ t.leaves, f t.winner ≤ f z := by
   induction t with
@@ -533,10 +612,12 @@ private lemma Tour.winner_mem_and_le {f : α → β} {t : Tour α} (hv : t.Valid
     obtain ⟨hw, hl, hwl⟩ := hv; obtain ⟨hmw, hlew⟩ := ihw hw; obtain ⟨_, hlel⟩ := ihl hl
     exact ⟨List.mem_append_left _ hmw, fun z hz ↦
       (List.mem_append.mp hz).elim (hlew z) fun h ↦ hwl.trans (hlel z h)⟩
+
 private lemma Tour.length_spineLosers_le (t : Tour α) : t.spineLosers.length ≤ t.height := by
   induction t with
   | leaf _ => simp [Tour.spineLosers, Tour.height]
   | branch _ _ _ _ => simp only [Tour.spineLosers, List.length_cons, Tour.height]; omega
+
 private lemma Tour.spineLosers_spec {f : α → β} {t : Tour α} (hv : t.Valid f)
     (hnodup : t.leaves.Nodup) : (∀ u ∈ t.spineLosers, u ∈ t.leaves ∧ u ≠ t.winner) ∧
       ∀ z ∈ t.leaves, z ≠ t.winner → ∃ u ∈ t.spineLosers, f u ≤ f z := by
@@ -552,12 +633,16 @@ private lemma Tour.spineLosers_spec {f : α → β} {t : Tour α} (hv : t.Valid 
       fun z hz hzne ↦ (List.mem_append.mp hz).elim
         (fun hz ↦ let ⟨u, hu, hfu⟩ := hex_w z hz hzne; ⟨u, List.mem_cons_of_mem _ hu, hfu⟩)
         fun hz ↦ ⟨l.winner, List.mem_cons_self, hlel z hz⟩⟩
+
 private def RunsTo (f : α → β) (ans : α) (B : ℕ) (T : ComparisonTree α) : Prop :=
   T.eval (fun x y ↦ decide (f x < f y)) = ans ∧ T.pathCost (fun x y ↦ decide (f x < f y)) ≤ B
+
 private lemma RunsTo.mono {f : α → β} {ans : α} {B₁ B₂ : ℕ} {T : ComparisonTree α}
     (h : RunsTo f ans B₁ T) (hB : B₁ ≤ B₂) : RunsTo f ans B₂ T := ⟨h.1, h.2.trans hB⟩
+
 private def combineTour (l r : Tour α) (cont : Tour α → ComparisonTree α) : ComparisonTree α :=
   .node l.winner r.winner (cont (.branch l r)) (cont (.branch r l))
+
 private lemma combineTour_spec (f : α → β) (l r : Tour α) (cont : Tour α → ComparisonTree α)
     {ans : α} {B : ℕ} (hl : l.Valid f) (hr : r.Valid f)
     (hcont : ∀ t, t.Valid f → t.height = 1 + max l.height r.height →
@@ -571,12 +656,14 @@ private lemma combineTour_spec (f : α → β) (l r : Tour α) (cont : Tour α �
       (by simp [Tour.height, Nat.max_comm]) List.perm_append_comm
     exact ⟨by rw [combineTour, ComparisonTree.eval_node, decide_eq_false h]; exact hev,
       by rw [combineTour, ComparisonTree.pathCost_node, decide_eq_false h]; dsimp; omega⟩
+
 private def initTour (fb : α) : ℕ → List α → (Tour α → ComparisonTree α) → ComparisonTree α
   | 0, xs, cont => cont (.leaf (xs.headD fb))
   | r + 1, xs, cont =>
     if xs.length ≤ 1 then cont (.leaf (xs.headD fb))
     else initTour fb r (xs.take (xs.length / 2)) fun tl ↦
       initTour fb r (xs.drop (xs.length / 2)) fun tr ↦ combineTour tl tr cont
+
 private lemma initTour_spec (f : α → β) (fb : α) :
     ∀ (r : ℕ) (xs : List α) (cont : Tour α → ComparisonTree α) {ans : α} {B : ℕ},
       1 ≤ xs.length → xs.length ≤ 2 ^ r →
@@ -600,9 +687,11 @@ private lemma initTour_spec (f : α → β) (fb : α) :
             hcont t₀ hv₀ (by omega)
               (hp₀.trans ((hpl.append hpr).trans (by rw [List.take_append_drop])))).mono
         (by rw [htk, hdp]; omega)
+
 private def replaceWinner (z : α) : Tour α → (Tour α → ComparisonTree α) → ComparisonTree α
   | .leaf _, cont => cont (.leaf z)
   | .branch w l, cont => replaceWinner z w fun w' ↦ combineTour w' l cont
+
 private lemma replaceWinner_spec (f : α → β) (z : α) :
     ∀ (t : Tour α) (cont : Tour α → ComparisonTree α) {ans : α} {B : ℕ}, t.Valid f →
       (∀ t', t'.Valid f → t'.height ≤ t.height → List.Perm (t.winner :: t'.leaves) (z :: t.leaves) →
@@ -617,6 +706,7 @@ private lemma replaceWinner_spec (f : α → β) (z : α) :
         hcont t' ht' (by simp only [Tour.height, hht']; omega)
           ((List.Perm.cons _ hlt').trans (hperm.append_right l.leaves))).mono
       (by simp only [Tour.height]; omega)
+
 private def streamReplace : List α → Tour α → (Tour α → ComparisonTree α) → ComparisonTree α
   | [], t, cont => cont t | z :: zs, t, cont => replaceWinner z t fun t' ↦ streamReplace zs t' cont
 end TourHelpers
@@ -688,6 +778,7 @@ theorem selectionComplexity_one {n : ℕ} (hn : 1 ≤ n) : selectionComplexity n
     Finset.univ).card = 0 at hcard₁
   rw [hev₁, Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hcard₁
   exact hcard₁ (Finset.mem_univ k) (by change score k < score _; simp [score, hk0.symm])
+
 /-- **Exact maximum selection complexity**: for every $n \ge 1$, $V_n(n) = n - 1$. -/
 theorem selectionComplexity_self {n : ℕ} (hn : 1 ≤ n) : selectionComplexity n n = n - 1 := by
   rw [selectionComplexity_symm hn le_rfl, Nat.add_sub_cancel_left, selectionComplexity_one hn]
@@ -700,6 +791,7 @@ private lemma winner_lt_of_card_leaves {n m k i : ℕ} (hm : m = n) (hk : k = n 
     fun x hx ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hle x (List.mem_toFinset.mp hx)⟩
   have h1 : t.leaves.toFinset.card = k := by rw [List.toFinset_card_of_nodup hnodup, hlen]
   have h2 := (Finset.card_le_card hsub).trans_eq (card_filter_ge_equiv_fin f (f t.winner)); omega
+
 private lemma streamReplace_spec {n m k i L : ℕ} (hm : m = n) (hk : k = n + 2 - i) (hi2 : i ≤ n)
     (f : Fin n ≃ Fin m) :
     ∀ (zs : List (Fin n)) (t : Tour (Fin n)) (cont : Tour (Fin n) → ComparisonTree (Fin n))

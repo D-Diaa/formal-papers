@@ -32,8 +32,9 @@ connected witnesses of orders `6` and `9`.
 
 ## Main results
 
-* `Quandle.Galkin.act_eq`, `Quandle.Galkin.invAct_eq`, `Quandle.card_galkin`,
-  `Quandle.natCard_galkin`: action formulas and cardinality formulas (`3 * |A|`).
+* `Quandle.Galkin.act_eq`, `Quandle.Galkin.invAct_eq`, `Quandle.Galkin.act_mk`,
+  `Quandle.Galkin.invAct_mk`, `Quandle.card_galkin`, `Quandle.natCard_galkin`: action formulas
+  and cardinality formulas (`3 * |A|`).
 * `Quandle.isFaithful_galkin`, `Quandle.isConnected_galkin`, `Quandle.isInvolutory_galkin_iff`,
   `Quandle.antiPerm_mem_anti`, `Quandle.isSelfDual_galkin`: faithfulness, connectedness,
   involutivity criterion, and unconditional self-duality.

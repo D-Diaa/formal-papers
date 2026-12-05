@@ -73,11 +73,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Predicted reduction $f(x) - \Phi_k(y)$ achieved by `secondOrderModel φk Q x` at `y`. -/
 noncomputable def predGain (f φk : E → ℝ) (Q : E →L[ℝ] E) (x y : E) : ℝ :=
   f x - secondOrderModel φk Q x y
+
 /-- Definitional unfolding of `PaperLib.BundleTrustRegion.predGain`. -/
 @[grind =] theorem predGain_def (f φk : E → ℝ) (Q : E →L[ℝ] E) (x y : E) :
     predGain f φk Q x y = f x - secondOrderModel φk Q x y := by rfl
+
 theorem predGain_self {f φk : E → ℝ} {Q : E →L[ℝ] E} {x : E} (h : φk x = f x) :
     predGain f φk Q x x = 0 := by simp [predGain_def, h]
+
 /-- Under PSD $Q$, the second-order predicted gain is at most $f(x) - \phi_k(y)$. -/
 theorem predGain_le_workingModel_sub {f φk : E → ℝ} {Q : E →L[ℝ] E} {x y : E}
     (hQ_psd : ∀ v : E, 0 ≤ ⟪v, Q v⟫_ℝ) : predGain f φk Q x y ≤ f x - φk y := by
@@ -87,9 +90,11 @@ theorem predGain_le_workingModel_sub {f φk : E → ℝ} {Q : E →L[ℝ] E} {x 
 $\theta (f(x) - \Phi_k(y^k)) \le f(x) - \Phi_k(z^k)$. -/
 @[expose] def IsAdmissibleTrial (f φk : E → ℝ) (Q : E →L[ℝ] E) (x yk zk : E) (θ M : ℝ) : Prop :=
   ‖zk - x‖ ≤ M * ‖yk - x‖ ∧ θ * predGain f φk Q x yk ≤ predGain f φk Q x zk
+
 @[simp, grind =] theorem isAdmissibleTrial_iff {f φk : E → ℝ} {Q : E →L[ℝ] E} {x yk zk : E}
     {θ M : ℝ} : IsAdmissibleTrial f φk Q x yk zk θ M ↔
       ‖zk - x‖ ≤ M * ‖yk - x‖ ∧ θ * predGain f φk Q x yk ≤ predGain f φk Q x zk := Iff.rfl
+
 /-- The tangent solution `yk` is admissible when `θ ≤ 1`, `1 ≤ M`, and `0 ≤ predGain`. -/
 theorem isAdmissibleTrial_self {f φk : E → ℝ} {Q : E →L[ℝ] E} {x yk : E} {θ M : ℝ}
     (hθ : θ ≤ 1) (hM : 1 ≤ M) (hgain : 0 ≤ predGain f φk Q x yk) :
@@ -99,6 +104,7 @@ theorem isAdmissibleTrial_self {f φk : E → ℝ} {Q : E →L[ℝ] E} {x yk : E
 $\gamma (f(x) - \Phi_k(z^k)) \le f(x) - f(z^k)$. -/
 @[expose] def IsAcceptableTrial (f φk : E → ℝ) (Q : E →L[ℝ] E) (x zk : E) (γ : ℝ) : Prop :=
   γ * predGain f φk Q x zk ≤ f x - f zk
+
 @[simp, grind =] theorem isAcceptableTrial_iff {f φk : E → ℝ} {Q : E →L[ℝ] E} {x zk : E} {γ : ℝ} :
     IsAcceptableTrial f φk Q x zk γ ↔ γ * predGain f φk Q x zk ≤ f x - f zk := Iff.rfl
 
@@ -106,6 +112,7 @@ $\gamma (f(x) - \Phi_k(z^k)) \le f(x) - f(z^k)$. -/
 $f(x) - \phi(z^k, x) \le \widetilde{\gamma} (f(x) - \Phi_k(z^k))$. -/
 @[expose] def IsCuttingPlaneStep (f : E → ℝ) (φ : E → E → ℝ) (φk : E → ℝ) (Q : E →L[ℝ] E)
     (x zk : E) (γTilde : ℝ) : Prop := f x - φ zk x ≤ γTilde * predGain f φk Q x zk
+
 @[simp, grind =] theorem isCuttingPlaneStep_iff {f : E → ℝ} {φ : E → E → ℝ} {φk : E → ℝ}
     {Q : E →L[ℝ] E} {x zk : E} {γTilde : ℝ} :
     IsCuttingPlaneStep f φ φk Q x zk γTilde ↔ f x - φ zk x ≤ γTilde * predGain f φk Q x zk :=

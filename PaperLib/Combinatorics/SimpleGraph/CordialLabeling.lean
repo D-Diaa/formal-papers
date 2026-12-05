@@ -118,6 +118,7 @@ variable {V W : Type*}
 defined classically without decidability assumptions on `V` or `G.Adj`). -/
 @[expose] noncomputable def edgeBoundaryCard [Fintype V] (G : SimpleGraph V) (S : Finset V) : ℕ :=
   by classical exact #(G.edgeBoundaryFinset S)
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.edgeBoundaryCard`. -/
 theorem edgeBoundaryCard_def [Fintype V] (G : SimpleGraph V) (S : Finset V) :
     edgeBoundaryCard G S = by classical exact #(G.edgeBoundaryFinset S) := rfl
@@ -126,6 +127,7 @@ theorem edgeBoundaryCard_def [Fintype V] (G : SimpleGraph V) (S : Finset V) :
 @[expose] noncomputable def signedEdgeBoundaryDiscrepancy [Fintype V] (G : SimpleGraph V)
     (S : Finset V) : ℤ :=
   2 * (edgeBoundaryCard G S : ℤ) - (G.edgeSet.ncard : ℤ)
+
 /-- Definitional expansion of
 `PaperLib.SimpleGraph.CordialLabeling.signedEdgeBoundaryDiscrepancy`. -/
 theorem signedEdgeBoundaryDiscrepancy_def [Fintype V] (G : SimpleGraph V) (S : Finset V) :
@@ -136,6 +138,7 @@ theorem signedEdgeBoundaryDiscrepancy_def [Fintype V] (G : SimpleGraph V) (S : F
 @[expose] noncomputable def edgeBoundaryDiscrepancy [Fintype V] (G : SimpleGraph V)
     (S : Finset V) : ℕ :=
   (signedEdgeBoundaryDiscrepancy G S).natAbs
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.edgeBoundaryDiscrepancy`. -/
 theorem edgeBoundaryDiscrepancy_def [Fintype V] (G : SimpleGraph V) (S : Finset V) :
     edgeBoundaryDiscrepancy G S = (signedEdgeBoundaryDiscrepancy G S).natAbs := rfl
@@ -208,19 +211,25 @@ theorem edgeBoundaryCard_eq_card_interedges_compl [Fintype V] [DecidableEq V] (G
 @[simp] theorem edgeBoundaryCard_bot [Fintype V] (S : Finset V) :
     edgeBoundaryCard (⊥ : SimpleGraph V) S = 0 := by
   classical simp [edgeBoundaryCard_eq_card_edgeBoundaryFinset, edgeBoundaryFinset_def]
+
 @[simp, grind =] theorem edgeBoundaryCard_empty [Fintype V] (G : SimpleGraph V) :
     edgeBoundaryCard G ∅ = 0 := by classical simp [edgeBoundaryCard_eq_card_edgeBoundaryFinset]
+
 @[simp, grind =] theorem edgeBoundaryCard_univ [Fintype V] (G : SimpleGraph V) :
     edgeBoundaryCard G Finset.univ = 0 := by
   classical simp [edgeBoundaryCard_eq_card_edgeBoundaryFinset]
+
 @[simp, grind =] theorem signedEdgeBoundaryDiscrepancy_empty [Fintype V] (G : SimpleGraph V) :
     signedEdgeBoundaryDiscrepancy G ∅ = -(G.edgeSet.ncard : ℤ) := by
   simp [signedEdgeBoundaryDiscrepancy_def]
+
 @[simp, grind =] theorem signedEdgeBoundaryDiscrepancy_univ [Fintype V] (G : SimpleGraph V) :
     signedEdgeBoundaryDiscrepancy G Finset.univ = -(G.edgeSet.ncard : ℤ) := by
   simp [signedEdgeBoundaryDiscrepancy_def]
+
 @[simp, grind =] theorem edgeBoundaryDiscrepancy_empty [Fintype V] (G : SimpleGraph V) :
     edgeBoundaryDiscrepancy G ∅ = G.edgeSet.ncard := by simp [edgeBoundaryDiscrepancy_def]
+
 @[simp, grind =] theorem edgeBoundaryDiscrepancy_univ [Fintype V] (G : SimpleGraph V) :
     edgeBoundaryDiscrepancy G Finset.univ = G.edgeSet.ncard := by simp [edgeBoundaryDiscrepancy_def]
 
@@ -256,6 +265,7 @@ theorem edgeBoundaryDiscrepancy_le_ncard_edgeSet [Fintype V] (G : SimpleGraph V)
 @[simp] theorem edgeBoundaryCard_compl [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (S : Finset V) : edgeBoundaryCard G Sᶜ = edgeBoundaryCard G S := by
   classical simp only [edgeBoundaryCard_eq_card_edgeBoundaryFinset, edgeBoundaryFinset_compl]
+
 /-- Complement invariance of `PaperLib.SimpleGraph.CordialLabeling.edgeBoundaryCard` for
 `Finset.univ \ S`. -/
 theorem edgeBoundaryCard_sdiff_univ [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -266,6 +276,7 @@ theorem edgeBoundaryCard_sdiff_univ [Fintype V] [DecidableEq V] (G : SimpleGraph
     (G : SimpleGraph V) (S : Finset V) :
     signedEdgeBoundaryDiscrepancy G Sᶜ = signedEdgeBoundaryDiscrepancy G S := by
   simp only [signedEdgeBoundaryDiscrepancy_def, edgeBoundaryCard_compl]
+
 /-- Complement invariance of `PaperLib.SimpleGraph.CordialLabeling.signedEdgeBoundaryDiscrepancy`
 for `Finset.univ \ S`. -/
 theorem signedEdgeBoundaryDiscrepancy_sdiff_univ [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -276,6 +287,7 @@ theorem signedEdgeBoundaryDiscrepancy_sdiff_univ [Fintype V] [DecidableEq V] (G 
 @[simp] theorem edgeBoundaryDiscrepancy_compl [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (S : Finset V) : edgeBoundaryDiscrepancy G Sᶜ = edgeBoundaryDiscrepancy G S := by
   simp only [edgeBoundaryDiscrepancy_def, signedEdgeBoundaryDiscrepancy_compl]
+
 /-- Complement invariance of `PaperLib.SimpleGraph.CordialLabeling.edgeBoundaryDiscrepancy` for
 `Finset.univ \ S`. -/
 theorem edgeBoundaryDiscrepancy_sdiff_univ [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -521,24 +533,30 @@ variable {V W A B : Type*}
 @[expose] def inducedSumEdgeLabeling [AddCommMonoid A] (G : SimpleGraph V) (f : V → A) :
     G.EdgeLabeling A :=
   fun e ↦ Sym2.lift ⟨fun u v ↦ f u + f v, fun u v ↦ add_comm (f u) (f v)⟩ e.1
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.inducedSumEdgeLabeling`. -/
 theorem inducedSumEdgeLabeling_def [AddCommMonoid A] (G : SimpleGraph V) (f : V → A)
     (e : G.edgeSet) :
     inducedSumEdgeLabeling G f e =
       Sym2.lift ⟨fun u v ↦ f u + f v, fun u v ↦ add_comm (f u) (f v)⟩ e.1 := rfl
+
 @[simp, grind =] theorem inducedSumEdgeLabeling_get [AddCommMonoid A] (G : SimpleGraph V)
     (f : V → A) {u v : V} (h : G.Adj u v) :
     (inducedSumEdgeLabeling G f).get u v h = f u + f v := rfl
+
 @[simp, grind =] theorem inducedSumEdgeLabeling_mk [AddCommMonoid A] (G : SimpleGraph V)
     (f : V → A) {u v : V} (h : s(u, v) ∈ G.edgeSet) :
     inducedSumEdgeLabeling G f ⟨s(u, v), h⟩ = f u + f v := rfl
+
 @[simp] private lemma labelGraph_inducedSumEdgeLabeling_adj [AddCommMonoid A] (G : SimpleGraph V)
     (f : V → A) (a : A) (u v : V) :
     ((inducedSumEdgeLabeling G f).labelGraph a).Adj u v ↔ G.Adj u v ∧ f u + f v = a := by
   rw [EdgeLabeling.labelGraph_adj]; exact ⟨fun ⟨h, ha⟩ ↦ ⟨h, ha⟩, fun ⟨h, ha⟩ ↦ ⟨h, ha⟩⟩
+
 @[simp] theorem inducedSumEdgeLabeling_pullback [AddCommMonoid A] {G : SimpleGraph V}
     {H : SimpleGraph W} (f : W → A) (φ : G →g H) :
     (inducedSumEdgeLabeling H f).pullback φ = inducedSumEdgeLabeling G (f ∘ φ) := by ext u v h; rfl
+
 @[simp] theorem inducedSumEdgeLabeling_compRight [AddCommMonoid A] [AddCommMonoid B] {F : Type*}
     [FunLike F A B] [AddMonoidHomClass F A B] (G : SimpleGraph V) (f : V → A) (π : F) :
     (inducedSumEdgeLabeling G f).compRight π = inducedSumEdgeLabeling G (π ∘ f) := by
@@ -551,6 +569,7 @@ fiber cardinalities of any two elements of `A` in `Finset.univ` differ by at mos
     classical
     exact ∀ a b : A,
       #(Finset.univ.filter fun v ↦ f v = a) ≤ #(Finset.univ.filter fun v ↦ f v = b) + 1
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsVertexCordialBalanced`. -/
 theorem isVertexCordialBalanced_def [Fintype V] (f : V → A) :
     IsVertexCordialBalanced f =
@@ -612,6 +631,7 @@ label multiplicities differ by at most `1` across all pairs `a, b : A`. -/
       classical
       exact ∀ a b : A,
         (inducedSumEdgeLabeling G f).edgeCount a ≤ (inducedSumEdgeLabeling G f).edgeCount b + 1
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsACordialLabeling`. -/
 theorem isACordialLabeling_def [Fintype V] [AddCommMonoid A] (G : SimpleGraph V) (f : V → A) :
     IsACordialLabeling G f =
@@ -621,6 +641,7 @@ theorem isACordialLabeling_def [Fintype V] [AddCommMonoid A] (G : SimpleGraph V)
           exact ∀ a b : A,
             (inducedSumEdgeLabeling G f).edgeCount a ≤
               (inducedSumEdgeLabeling G f).edgeCount b + 1) := rfl
+
 /-- Every $A$-cordial labeling is cordial vertex-balanced. -/
 theorem IsACordialLabeling.isVertexCordialBalanced [Fintype V] [AddCommMonoid A]
     {G : SimpleGraph V} {f : V → A} (hf : IsACordialLabeling G f) :
@@ -661,9 +682,11 @@ theorem isACordialLabeling_iff_ncard [Fintype V] [AddCommMonoid A] {G : SimpleGr
 -/
 @[expose] def IsACordial [Fintype V] (G : SimpleGraph V) (A : Type*) [AddCommMonoid A] : Prop :=
   ∃ f : V → A, IsACordialLabeling G f
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsACordial`. -/
 theorem isACordial_def [Fintype V] (G : SimpleGraph V) (A : Type*) [AddCommMonoid A] :
     IsACordial G A = ∃ f : V → A, IsACordialLabeling G f := rfl
+
 @[grind =] theorem isACordial_iff [Fintype V] {G : SimpleGraph V} {A : Type*}
     [AddCommMonoid A] : IsACordial G A ↔ ∃ f : V → A, IsACordialLabeling G f := Iff.rfl
 
@@ -671,17 +694,21 @@ theorem isACordial_def [Fintype V] (G : SimpleGraph V) (A : Type*) [AddCommMonoi
 @[expose] def IsKCordialLabeling [Fintype V] (G : SimpleGraph V) (k : ℕ)
     (f : V → ZMod k) : Prop :=
   IsACordialLabeling G f
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsKCordialLabeling`. -/
 theorem isKCordialLabeling_def [Fintype V] (G : SimpleGraph V) (k : ℕ) (f : V → ZMod k) :
     IsKCordialLabeling G k f = IsACordialLabeling G f := rfl
+
 @[simp, grind =] theorem isKCordialLabeling_iff [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {f : V → ZMod k} : IsKCordialLabeling G k f ↔ IsACordialLabeling G f := Iff.rfl
 
 /-- A finite simple graph `G` is *$k$-cordial* (Hovey, 1991) if it is `(ZMod k)`-cordial. -/
 @[expose] def IsKCordial [Fintype V] (G : SimpleGraph V) (k : ℕ) : Prop := IsACordial G (ZMod k)
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsKCordial`. -/
 theorem isKCordial_def [Fintype V] (G : SimpleGraph V) (k : ℕ) :
     IsKCordial G k = IsACordial G (ZMod k) := rfl
+
 /-- Existential characterization of `PaperLib.SimpleGraph.CordialLabeling.IsKCordial`. -/
 theorem isKCordial_iff_exists [Fintype V] {G : SimpleGraph V} {k : ℕ} :
     IsKCordial G k ↔ ∃ f : V → ZMod k, IsKCordialLabeling G k f := Iff.rfl
@@ -689,6 +716,7 @@ theorem isKCordial_iff_exists [Fintype V] {G : SimpleGraph V} {k : ℕ} :
 /-- Cahit's (1987) *cordial labeling*: a `2`-cordial labeling `f : V → ZMod 2` of `G`. -/
 @[expose] def IsCordialLabeling [Fintype V] (G : SimpleGraph V) (f : V → ZMod 2) : Prop :=
   IsKCordialLabeling G 2 f
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsCordialLabeling`. -/
 theorem isCordialLabeling_def [Fintype V] (G : SimpleGraph V) (f : V → ZMod 2) :
     IsCordialLabeling G f = IsKCordialLabeling G 2 f := rfl
@@ -707,8 +735,10 @@ theorem isCordialLabeling_iff_isEdgeFriendly [Fintype V] {G : SimpleGraph V} [De
 
 /-- Cahit's (1987) *cordial graph*: a finite simple graph `G` that is `2`-cordial. -/
 @[expose] def IsCordial [Fintype V] (G : SimpleGraph V) : Prop := IsKCordial G 2
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.IsCordial`. -/
 theorem isCordial_def [Fintype V] (G : SimpleGraph V) : IsCordial G = IsKCordial G 2 := rfl
+
 /-- Existential characterization of `PaperLib.SimpleGraph.CordialLabeling.IsCordial`. -/
 theorem isCordial_iff_exists [Fintype V] {G : SimpleGraph V} :
     IsCordial G ↔ ∃ f : V → ZMod 2, IsCordialLabeling G f := Iff.rfl
@@ -765,15 +795,18 @@ theorem Iso.isKCordialLabeling_comp_iff [Fintype V] [Fintype W] {G : SimpleGraph
     {H : SimpleGraph W} (e : G ≃g H) (k : ℕ) (f : W → ZMod k) :
     IsKCordialLabeling G k (f ∘ e) ↔ IsKCordialLabeling H k f :=
   Iso.isACordialLabeling_comp_iff e f
+
 /-- Graph isomorphisms preserve and reflect `PaperLib.SimpleGraph.CordialLabeling.IsKCordial`. -/
 theorem Iso.isKCordial_iff [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (k : ℕ) : IsKCordial G k ↔ IsKCordial H k := Iso.isACordial_iff e (ZMod k)
+
 /-- Graph isomorphisms preserve and reflect
 `PaperLib.SimpleGraph.CordialLabeling.IsCordialLabeling` under pullback. -/
 theorem Iso.isCordialLabeling_comp_iff [Fintype V] [Fintype W] {G : SimpleGraph V}
     {H : SimpleGraph W} (e : G ≃g H) (f : W → ZMod 2) :
     IsCordialLabeling G (f ∘ e) ↔ IsCordialLabeling H f :=
   Iso.isACordialLabeling_comp_iff e f
+
 /-- Graph isomorphisms preserve and reflect `PaperLib.SimpleGraph.CordialLabeling.IsCordial`. -/
 theorem Iso.isCordial_iff [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : IsCordial G ↔ IsCordial H := Iso.isKCordial_iff e 2
@@ -879,6 +912,7 @@ theorem isCordial_iff_exists_card_and_edgeBoundaryCard_mem [Fintype V] {G : Simp
 /-- Hovey's $3$-cordial conjecture (1991): every finite simple graph on `Fin n` is $3$-cordial. -/
 @[expose] def HoveyThreeCordialConjecture : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), IsKCordial G 3
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.CordialLabeling.HoveyThreeCordialConjecture`.
 -/
 theorem hoveyThreeCordialConjecture_def :

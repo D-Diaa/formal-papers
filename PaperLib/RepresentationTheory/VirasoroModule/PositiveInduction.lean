@@ -146,6 +146,7 @@ theorem negWord_erase_sortedWord (K : Type*) [Field K] [CharZero K]
   rw [Multiset.toFinsupp_apply, ← list_count_eq_multiset_count, list_count_erase, count_sortedWord,
     Finsupp.tsub_apply]
   by_cases hy : y = z <;> [ (subst hy; simp); simp [hy, Finsupp.single_eq_of_ne hy] ]
+
 theorem deg_le_length_of_mem_repr_negWord {K : Type*} [Field K] [CharZero K]
     {w : List NegIdx} {m : NegModeExp}
     (hm : m ∈ ((negBasis K).pbwBasis.repr (negWord K w)).support) :
@@ -154,6 +155,7 @@ theorem deg_le_length_of_mem_repr_negWord {K : Type*} [Field K] [CharZero K]
     pbwMonomial_mem_pbwFiltration K (negSubalgebra K) (negBasis K) w
   have hdeg := ((negBasis K).mem_pbwFiltration_iff_pbwBasis_repr.mp hfilt) m hm
   rw [NegModeExp.deg_def]; exact hdeg
+
 private lemma neg_gen_zero_lie_mem_neg (K : Type*) [Field K] [CharZero K]
     (x : negSubalgebra K) : ⁅-gen K 0, (x : VirasoroAlgebra K)⁆ ∈ negSubalgebra K := by
   have hexp : x.1 ∈ Submodule.span K (basis K '' {idx | ∃ i < 0, idx = some i}) := by
@@ -165,6 +167,7 @@ private lemma neg_gen_zero_lie_mem_neg (K : Type*) [Field K] [CharZero K]
   · rw [lie_zero]; exact (negSubalgebra K).zero_mem
   · intro u v _ _ hu hv; rw [lie_add]; exact (negSubalgebra K).add_mem hu hv
   · intro c u _ hu; rw [lie_smul]; exact (negSubalgebra K).smul_mem c hu
+
 private noncomputable def negEulerDeriv (K : Type*) [Field K] [CharZero K] :
     LieDerivation K (negSubalgebra K) (negSubalgebra K) where
   toFun x := ⟨⁅-gen K 0, x.1⁆, neg_gen_zero_lie_mem_neg K x⟩
@@ -173,6 +176,7 @@ private noncomputable def negEulerDeriv (K : Type*) [Field K] [CharZero K] :
   leibniz' x y := Subtype.ext <| by
     change ⁅-gen K 0, ⁅x.1, y.1⁆⁆ = ⁅x.1, ⁅-gen K 0, y.1⁆⁆ - ⁅y.1, ⁅-gen K 0, x.1⁆⁆
     rw [leibniz_lie, ← lie_skew y.1]; abel
+
 private lemma negEulerDeriv_negBasis (K : Type*) [Field K] [CharZero K] (z : NegIdx) :
     negEulerDeriv K (negBasis K z) = ((-z.1).toNat : K) • negBasis K z := by
   apply Subtype.ext
@@ -184,6 +188,7 @@ private lemma negEulerDeriv_negBasis (K : Type*) [Field K] [CharZero K] (z : Neg
   have hnat : ((-z.1).toNat : ℤ) = -z.1 := by omega
   have hcast : ((-z.1).toNat : K) = -(z.1 : K) := by exact_mod_cast hnat
   exact hcast.symm
+
 private lemma envelopingEuler_negWord (K : Type*) [Field K] [CharZero K] (w : List NegIdx) :
     (envelopingDerivation K (negSubalgebra K) (negEulerDeriv K) :
       Module.End K (UniversalEnvelopingAlgebra K (negSubalgebra K))) (negWord K w) =
@@ -202,11 +207,13 @@ private lemma envelopingEuler_negWord (K : Type*) [Field K] [CharZero K] (w : Li
     change E (UniversalEnvelopingAlgebra.ι K (negBasis K z) * negWord K w) = _ at hmul
     rw [hmul, envelopingDerivation_ι, negEulerDeriv_negBasis, map_smul, ih, smul_mul_assoc,
       mul_smul_comm, ← add_smul, Nat.cast_add]
+
 private lemma envelopingEuler_pbwBasis (K : Type*) [Field K] [CharZero K] (m : NegModeExp) :
     (envelopingDerivation K (negSubalgebra K) (negEulerDeriv K) :
       Module.End K (UniversalEnvelopingAlgebra K (negSubalgebra K))) ((negBasis K).pbwBasis m) =
       (NegModeExp.wt m : K) • (negBasis K).pbwBasis m := by
   rw [← negWord_sortedWord K m, envelopingEuler_negWord, wordWt_sortedWord]
+
 private lemma repr_envelopingEuler {K : Type*} [Field K] [CharZero K]
     (u : UniversalEnvelopingAlgebra K (negSubalgebra K)) (m : NegModeExp) :
     (negBasis K).pbwBasis.repr
@@ -228,6 +235,7 @@ private lemma repr_envelopingEuler {K : Type*} [Field K] [CharZero K]
   by_cases hnm : n = m
   · subst hnm; simp
   · rw [Finsupp.single_eq_of_ne (Ne.symm hnm), mul_zero, mul_zero]
+
 theorem wt_eq_wordWt_of_mem_repr_negWord {K : Type*} [Field K] [CharZero K]
     {w : List NegIdx} {m : NegModeExp}
     (hm : m ∈ ((negBasis K).pbwBasis.repr (negWord K w)).support) :
@@ -303,6 +311,7 @@ theorem pbwEquiv_actNegWord_apply (w : List NegIdx) (v : N) (m : NegModeExp) :
     intro b hb
     have hbm : m ≠ b := fun h ↦ hm (h ▸ hb)
     simp [Finsupp.single_eq_of_ne hbm]
+
 private lemma wt_eq_and_deg_le_of_mem_support_actNegWord {w : List NegIdx} {v : N} {m : NegModeExp}
     (hm : m ∈ (inducedCentralPBWEquiv K θ N (actNegWord θ w v)).support) :
     NegModeExp.wt m = wordWt w ∧ NegModeExp.deg m ≤ w.length := by
@@ -310,6 +319,7 @@ private lemma wt_eq_and_deg_le_of_mem_support_actNegWord {w : List NegIdx} {v : 
   have hrepr : m ∈ ((negBasis K).pbwBasis.repr (negWord K w)).support :=
     Finsupp.mem_support_iff.mpr fun h0 ↦ hm (by rw [h0, zero_smul])
   exact ⟨wt_eq_wordWt_of_mem_repr_negWord hrepr, deg_le_length_of_mem_repr_negWord hrepr⟩
+
 private lemma wt_deg_of_lie_neg_pbw {z : NegIdx} {y : InducedCentral K θ N} {m : NegModeExp}
     (hm : m ∈ (inducedCentralPBWEquiv K θ N ⁅gen K z.1, y⁆).support) :
     ∃ m' ∈ (inducedCentralPBWEquiv K θ N y).support,
@@ -330,6 +340,7 @@ private lemma wt_deg_of_lie_neg_pbw {z : NegIdx} {y : InducedCentral K θ N} {m 
   rw [wordWt_cons, wordWt_sortedWord] at hwt
   rw [List.length_cons, length_sortedWord, Nat.add_comm] at hdeg
   exact ⟨m', hm'_mem, hwt, hdeg⟩
+
 /-- Commutation of `l_0` with `actNegWord θ w v` on `InducedCentral K θ N`. -/
 theorem lie_zero_actNegWord (w : List NegIdx) (v : N) :
     ⁅gen K 0, actNegWord θ w v⁆ =
@@ -349,6 +360,7 @@ theorem lie_zero_actNegWord (w : List NegIdx) (v : N) :
       have h2 : z.1 = -((-z.1).toNat : ℤ) := by omega
       exact_mod_cast h2
     rw [hcast, neg_smul]
+
 private lemma wt_deg_lie_same_neg_gen (s : ℕ) (w : List NegIdx) (v : N) {m : NegModeExp}
     (hm : m ∈ (inducedCentralPBWEquiv K θ N ⁅⁅gen K (s : ℤ), gen K (-(s : ℤ))⁆,
       actNegWord θ w v⁆).support) :
@@ -361,6 +373,7 @@ private lemma wt_deg_lie_same_neg_gen (s : ℕ) (w : List NegIdx) (v : N) {m : N
       exact wt_eq_and_deg_le_of_mem_support_actNegWord θ (Finsupp.support_smul ha)
     · exact wt_eq_and_deg_le_of_mem_support_actNegWord θ hb
   · exact wt_eq_and_deg_le_of_mem_support_actNegWord θ (Finsupp.support_smul hc)
+
 private lemma wt_le_of_mem_support_lie_nonneg_actNegWord :
     ∀ (L : ℕ) (w : List NegIdx), w.length ≤ L → ∀ (r : ℕ) (v : N) (m : NegModeExp),
       m ∈ (inducedCentralPBWEquiv K θ N ⁅gen K (r : ℤ), actNegWord θ w v⁆).support →
@@ -409,6 +422,7 @@ private lemma wt_le_of_mem_support_lie_nonneg_actNegWord :
       · obtain ⟨m', hm', hwt', hdeg'⟩ := wt_deg_of_lie_neg_pbw θ hm2
         obtain ⟨hwt0, hdeg0⟩ := wt_le_of_mem_support_lie_nonneg_actNegWord L w hw_len r v m' hm'
         exact ⟨by rw [wordWt_cons]; omega, by simp only [List.length_cons]; omega⟩
+
 private lemma wt_lt_of_mem_support_comm_pos_actNegWord :
     ∀ (w : List NegIdx) {r : ℕ} (_ : 1 ≤ r) (v : N) {m : NegModeExp},
       m ∈ (inducedCentralPBWEquiv K θ N
@@ -451,9 +465,11 @@ private lemma wt_lt_of_mem_support_comm_pos_actNegWord :
     · obtain ⟨m', hm', hwt', -⟩ := wt_deg_of_lie_neg_pbw θ hm2
       have hlt := wt_lt_of_mem_support_comm_pos_actNegWord w hr v hm'
       rw [wordWt_cons]; omega
+
 private def eraseSplits (z₀ : NegIdx) : List NegIdx → List (List NegIdx)
   | [] => []
   | z :: w => (if z = z₀ then [w] else []) ++ (eraseSplits z₀ w).map (z :: ·)
+
 private lemma mem_eraseSplits_length_wt {z₀ : NegIdx} {w u : List NegIdx}
     (hu : u ∈ eraseSplits z₀ w) :
     u.length + 1 = w.length ∧ wordWt u + (-z₀.1).toNat = wordWt w := by
@@ -468,6 +484,7 @@ private lemma mem_eraseSplits_length_wt {z₀ : NegIdx} {w u : List NegIdx}
       · simp at hhead
     · obtain ⟨hl, hw⟩ := ih hu'
       exact ⟨by simp [hl], by rw [wordWt_cons, wordWt_cons]; omega⟩
+
 private lemma eraseSplits_of_pairwise {z₀ : NegIdx} {w : List NegIdx} (hw : w.Pairwise (· ≤ ·)) :
     (eraseSplits z₀ w).length = w.count z₀ ∧ ∀ u ∈ eraseSplits z₀ w, u = w.erase z₀ := by
   induction w with
@@ -504,11 +521,13 @@ private lemma eraseSplits_of_pairwise {z₀ : NegIdx} {w : List NegIdx} (hw : w.
       refine ⟨by rw [List.length_map, hlen, List.count_cons, hbeq_ne]; simp, fun u hu ↦ ?_⟩
       obtain ⟨u', hu', rfl⟩ := List.mem_map.mp hu
       rw [hall u' hu', List.erase_cons_tail (by rw [hbeq_ne]; decide)]
+
 private noncomputable def mainStraightenTerm (k p : ℕ) (hp : 1 ≤ p) (w : List NegIdx)
     (v : N) : InducedCentral K θ N :=
   (-((k + 2 * p : ℕ) : K)) •
     ((eraseSplits (NegModeExp.ofPosNat p hp) w).map
       fun u ↦ actNegWord θ u ⁅nonnegGen K k, v⁆).sum
+
 private lemma wt_lt_of_gt_p_comm {k p : ℕ} (hk : 1 ≤ k) (_ : 1 ≤ p) {z : NegIdx}
     (hgt : p < (-z.1).toNat) (w : List NegIdx) (v : N) {m : NegModeExp}
     (hm : m ∈ (inducedCentralPBWEquiv K θ N
@@ -535,6 +554,7 @@ private lemma wt_lt_of_gt_p_comm {k p : ℕ} (hk : 1 ≤ k) (_ : 1 ≤ p) {z : N
     obtain ⟨hwt, -⟩ := wt_le_of_mem_support_lie_nonneg_actNegWord θ w.length w le_rfl
       (k + p - s) v m hmem
     rw [wordWt_cons]; dsimp [s] at *; omega
+
 private lemma straighten_error_support {k : ℕ} (hk : 1 ≤ k)
     (hann : ∀ i : ℕ, k < i → ∀ v : N, ⁅nonnegGen K i, v⁆ = 0) :
     ∀ (w : List NegIdx) (p : ℕ) (hp : 1 ≤ p) (v : N) (m : NegModeExp),
@@ -627,6 +647,7 @@ private lemma straighten_error_support {k : ℕ} (hk : 1 ≤ k)
       rcases straighten_error_support hk hann w p hp v m' hm' with hlt | ⟨heq, hdeg0⟩
       · exact Or.inl (by rw [wordWt_cons]; omega)
       · exact Or.inr ⟨by rw [wordWt_cons]; omega, by simp only [List.length_cons]; omega⟩
+
 private lemma mainStraightenTerm_sortedWord (k p : ℕ) (hp : 1 ≤ p) (i : NegModeExp) (v : N) :
     mainStraightenTerm θ k p hp (sortedWord i) v =
       (-((i (NegModeExp.ofPosNat p hp) * (k + 2 * p) : ℕ) : K)) •
@@ -653,6 +674,7 @@ private lemma mainStraightenTerm_sortedWord (k p : ℕ) (hp : 1 ≤ p) (i : NegM
         ((eraseSplits zp (sortedWord i)).map fun u ↦ actNegWord θ u ⁅nonnegGen K k, v⁆).sum = _
     rw [hmap, List.sum_replicate, ← Nat.cast_smul_eq_nsmul K, smul_smul]
     congr 1; push_cast; ring
+
 private lemma wt_deg_sub_single_of_ne_zero {j : NegModeExp} {p : ℕ} (hp : 1 ≤ p)
     (hjz : j (NegModeExp.ofPosNat p hp) ≠ 0) :
     NegModeExp.wt (j - Finsupp.single (NegModeExp.ofPosNat p hp) 1) + p = NegModeExp.wt j ∧
@@ -668,6 +690,7 @@ private lemma wt_deg_sub_single_of_ne_zero {j : NegModeExp} {p : ℕ} (hp : 1 �
   refine ⟨?_, ?_⟩ <;> conv_rhs => rw [hsplit]
   · rw [NegModeExp.wt_add, NegModeExp.wt_single, one_mul, hzp_nat]
   · rw [NegModeExp.deg_add, NegModeExp.deg_single]
+
 private lemma straighten_other_coord_zero {k p : ℕ} (hk : 1 ≤ k) (hp : 1 ≤ p)
     (hann : ∀ i : ℕ, k < i → ∀ v : N, ⁅nonnegGen K i, v⁆ = 0)
     {i j : NegModeExp} (hjzp : j (NegModeExp.ofPosNat p hp) ≠ 0)
@@ -713,6 +736,7 @@ private lemma straighten_other_coord_zero {k p : ℕ} (hk : 1 ≤ k) (hp : 1 ≤
       rw [wordWt_sortedWord] at heq
       rw [length_sortedWord] at hdeg
       rcases hmax with hw | ⟨_, hd | ⟨hd, -⟩⟩ <;> omega
+
 private lemma straighten_descent {k : ℕ} (hk : 1 ≤ k)
     (hinj : Function.Injective (LieModule.toEnd K (nonnegSubalgebra K) N (nonnegGen K k)))
     (hann : ∀ i : ℕ, k < i → ∀ v : N, ⁅nonnegGen K i, v⁆ = 0)
@@ -803,6 +827,7 @@ private lemma straighten_descent {k : ℕ} (hk : 1 ≤ k)
     · intro hnot; exact absurd hj_mem hnot
   rw [hz0, map_zero, Finsupp.zero_apply] at hcoord
   exact hj_coord hcoord.symm
+
 private lemma exists_includeInducedCentral_mem_of_ne_bot {k : ℕ} (hk : 1 ≤ k)
     (hinj : Function.Injective (LieModule.toEnd K (nonnegSubalgebra K) N (nonnegGen K k)))
     (hann : ∀ i : ℕ, k < i → ∀ v : N, ⁅nonnegGen K i, v⁆ = 0)
@@ -887,11 +912,13 @@ theorem includeInducedCentral_injective (θ : K) {N : Type*} [AddCommGroup N] [M
   intro v₁ v₂ h
   have h1 := congrArg (fun z ↦ (inducedCentralPBWEquiv K θ N z) 0) h
   simpa using h1
+
 /-- When `N` is nontrivial, `InducedCentral K θ N` is nontrivial. -/
 instance instNontrivialInducedCentral (θ : K) (N : Type*) [AddCommGroup N] [Module K N]
     [LieRingModule (nonnegSubalgebra K) N] [LieModule K (nonnegSubalgebra K) N] [Nontrivial N] :
     Nontrivial (InducedCentral K θ N) :=
   (includeInducedCentral_injective θ).nontrivial
+
 /-- **Injectivity of Frobenius lifts (`inducedCentralLift_injective`)**:
 if `1 ≤ k`, `l_k` acts injectively on `N`, `l_i N = 0` for all `i > k`, and `f : N →ₗ[K] M` is an
 injective `nonnegSubalgebra K`-equivariant map into a central-charge-`θ` `VirasoroAlgebra K`-module
@@ -910,6 +937,7 @@ theorem inducedCentralLift_injective {θ : K} {N M : Type*} [AddCommGroup N] [Mo
   obtain ⟨v, hv_ne, hv_mem⟩ := exists_includeInducedCentral_mem_of_ne_bot θ hk hinj hann hker
   rw [LieModuleHom.mem_ker, inducedCentralLift_include] at hv_mem
   exact hv_ne (hf_inj (hv_mem.trans f.map_zero.symm))
+
 /-- **Bijectivity of Frobenius lifts onto an irreducible Virasoro module**:
 if `N` is nontrivial, `1 ≤ k`, `l_k` acts injectively on `N`, `l_i N = 0` (`i > k`), and `L` is an
 irreducible `VirasoroAlgebra K`-module of central charge `θ`, any injective intertwining map
@@ -938,6 +966,7 @@ theorem inducedCentralLift_bijective {θ : K} {N L : Type*} [AddCommGroup N] [Mo
   intro y
   have hy : y ∈ Φ.range := by rw [hrange_top]; trivial
   exact hy
+
 /-- **Simplicity transfer from `InducedCentral K θ N` to `N`**:
 if `InducedCentral K θ N` is an irreducible `VirasoroAlgebra K`-module, then `N` is an irreducible
 `nonnegSubalgebra K`-module. -/
@@ -990,6 +1019,7 @@ theorem isIrreducible_of_isIrreducible_inducedCentral {θ : K} {N : Type*} [AddC
   rcases IsSimpleOrder.eq_bot_or_eq_top piLift.ker with h | h
   · exact hker_ne_bot h
   · exact hker_ne_top h
+
 /-- **Positive-Part Induction Simplicity Theorem**:
 Let `N` be an irreducible `VirasoroAlgebra.nonnegSubalgebra K`-module over a characteristic-zero
 field `K`, and suppose there exists `k ≥ 1` such that:

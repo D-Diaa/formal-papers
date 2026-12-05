@@ -80,33 +80,45 @@ formal power series $\sum_{n \ge 0} a_n X^n$ to $\sum_{n \ge 0} a_{n+1} X^n$. -/
 
 /-- Definitional unfolding of `PaperLib.PowerSeries.shiftX`. -/
 theorem shiftX_def (φ : R⟦X⟧) : shiftX φ = _root_.PowerSeries.mk fun n ↦ coeff (n + 1) φ := rfl
+
 /-- The `n`-th coefficient of `PaperLib.PowerSeries.shiftX φ` is `coeff (n + 1) φ`. -/
 @[simp, grind =] theorem coeff_shiftX (n : ℕ) (φ : R⟦X⟧) :
     coeff n (shiftX φ) = coeff (n + 1) φ := coeff_mk _ _
+
 /-- The constant coefficient of `PaperLib.PowerSeries.shiftX φ` is `coeff 1 φ`. -/
 @[simp] theorem constantCoeff_shiftX (φ : R⟦X⟧) : constantCoeff (shiftX φ) = coeff 1 φ := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_shiftX]
+
 /-- Shifting `0` gives `0`. -/
 @[simp] theorem shiftX_zero : shiftX (0 : R⟦X⟧) = 0 := by ext n; simp
+
 /-- Shifting `1` gives `0`. -/
 @[simp] theorem shiftX_one : shiftX (1 : R⟦X⟧) = 0 := by ext n; simp
+
 /-- Shifting any constant series `C a` gives `0`. -/
 @[simp] theorem shiftX_C (a : R) : shiftX (C a : R⟦X⟧) = 0 := by ext n; simp
+
 /-- Shifting `X` gives `1`. -/
 @[simp] theorem shiftX_X : shiftX (X : R⟦X⟧) = 1 := by ext n; simp [coeff_X]
+
 /-- Shifting `X * φ` recovers `φ`. -/
 @[simp] theorem shiftX_X_mul (φ : R⟦X⟧) : shiftX (X * φ) = φ := by ext n; simp
+
 /-- Shifting `φ * X` recovers `φ`. -/
 @[simp] theorem shiftX_mul_X (φ : R⟦X⟧) : shiftX (φ * X) = φ := by ext n; simp
+
 /-- Shifting `X ^ (k + 1)` yields `X ^ k`. -/
 theorem shiftX_X_pow_succ (k : ℕ) : shiftX ((X : R⟦X⟧) ^ (k + 1)) = X ^ k := by
   rw [pow_succ', shiftX_X_mul]
+
 /-- Constant-splitting identity `X * shiftX φ + C (constantCoeff φ) = φ`. -/
 theorem X_mul_shiftX_add_C (φ : R⟦X⟧) : X * shiftX φ + C (constantCoeff φ) = φ := by
   simpa only [shiftX_def] using (eq_X_mul_shift_add_const φ).symm
+
 /-- If `constantCoeff φ = 0`, then `X * shiftX φ = φ`. -/
 theorem X_mul_shiftX_of_constantCoeff_eq_zero {φ : R⟦X⟧} (hφ : constantCoeff φ = 0) :
     X * shiftX φ = φ := by simpa [hφ] using X_mul_shiftX_add_C φ
+
 /-- If `constantCoeff φ = 0`, then `shiftX (φ * ψ) = shiftX φ * ψ`. -/
 theorem shiftX_mul_of_constantCoeff_eq_zero {φ : R⟦X⟧} (hφ : constantCoeff φ = 0) (ψ : R⟦X⟧) :
     shiftX (φ * ψ) = shiftX φ * ψ := by
@@ -114,6 +126,7 @@ theorem shiftX_mul_of_constantCoeff_eq_zero {φ : R⟦X⟧} (hφ : constantCoeff
     shiftX (φ * ψ) = shiftX (X * shiftX φ * ψ) := by rw [X_mul_shiftX_of_constantCoeff_eq_zero hφ]
     _ = shiftX (X * (shiftX φ * ψ)) := by rw [mul_assoc]
     _ = shiftX φ * ψ := shiftX_X_mul _
+
 /-- If `constantCoeff ψ = 0`, then `shiftX (φ * ψ) = φ * shiftX ψ`. -/
 theorem mul_shiftX_of_constantCoeff_eq_zero {ψ : R⟦X⟧} (hψ : constantCoeff ψ = 0) (φ : R⟦X⟧) :
     shiftX (φ * ψ) = φ * shiftX ψ := by
@@ -126,11 +139,14 @@ theorem mul_shiftX_of_constantCoeff_eq_zero {ψ : R⟦X⟧} (hψ : constantCoeff
     shiftX (φ * ψ) = shiftX (φ * (X * shiftX ψ)) := by rw [X_mul_shiftX_of_constantCoeff_eq_zero hψ]
     _ = shiftX (X * (φ * shiftX ψ)) := by rw [hcomm]
     _ = φ * shiftX ψ := shiftX_X_mul _
+
 /-- Ring homomorphisms commute with `PaperLib.PowerSeries.shiftX`. -/
 @[simp] theorem map_shiftX {S : Type*} [Semiring S] (f : R →+* S) (φ : R⟦X⟧) :
     map f (shiftX φ) = shiftX (map f φ) := by ext n; simp
+
 /-- `PaperLib.PowerSeries.shiftX` preserves addition. -/
 @[simp] theorem shiftX_add (φ ψ : R⟦X⟧) : shiftX (φ + ψ) = shiftX φ + shiftX ψ := by ext n; simp
+
 /-- `PaperLib.PowerSeries.shiftX` commutes with scalar multiplication. -/
 @[simp] theorem shiftX_smul {A : Type*} [Semiring A] [Module A R] (a : A) (φ : R⟦X⟧) :
     shiftX (a • φ) = a • shiftX φ := by ext n; simp
@@ -141,8 +157,10 @@ section ShiftXRing
 variable {R : Type*} [Ring R]
 /-- `PaperLib.PowerSeries.shiftX` preserves negation. -/
 @[simp] theorem shiftX_neg (φ : R⟦X⟧) : shiftX (-φ) = -shiftX φ := by ext n; simp
+
 /-- `PaperLib.PowerSeries.shiftX` preserves subtraction. -/
 @[simp] theorem shiftX_sub (φ ψ : R⟦X⟧) : shiftX (φ - ψ) = shiftX φ - shiftX ψ := by ext n; simp
+
 /-- Difference identity `X * shiftX φ = φ - C (constantCoeff φ)`. -/
 theorem X_mul_shiftX_eq_sub_C (φ : R⟦X⟧) : X * shiftX φ = φ - C (constantCoeff φ) :=
   eq_sub_iff_add_eq.mpr (X_mul_shiftX_add_C φ)
@@ -160,16 +178,20 @@ section ShiftXQAlgebra
 /-- The constant coefficient of `shiftX (exp R - 1)` is `1` over any `ℚ`-algebra `R`. -/
 theorem shiftX_exp_sub_one_constantCoeff {R : Type*} [Ring R] [Algebra ℚ R] :
     constantCoeff (shiftX (exp R - 1)) = 1 := by simp
+
 /-- `shiftX (exp R - 1)` is a unit in `R⟦X⟧` over any `ℚ`-algebra `R`. -/
 theorem isUnit_shiftX_exp_sub_one {R : Type*} [Ring R] [Algebra ℚ R] :
     IsUnit (shiftX (exp R - 1)) :=
   isUnit_iff_constantCoeff.mpr (by rw [shiftX_exp_sub_one_constantCoeff]; exact isUnit_one)
+
 /-- The constant coefficient of `shiftX (log R)` is `1` over any commutative `ℚ`-algebra `R`. -/
 theorem constantCoeff_shiftX_log {R : Type*} [CommRing R] [Algebra ℚ R] :
     constantCoeff (shiftX (log R)) = 1 := by simp
+
 /-- `shiftX (log R)` is a unit in `R⟦X⟧` over any commutative `ℚ`-algebra `R`. -/
 theorem isUnit_shiftX_log {R : Type*} [CommRing R] [Algebra ℚ R] : IsUnit (shiftX (log R)) :=
   isUnit_iff_constantCoeff.mpr (by rw [constantCoeff_shiftX_log]; exact isUnit_one)
+
 /-- The constant coefficient of `shiftX (-(log R).subst (-X))` is `1` over any commutative
 `ℚ`-algebra `R`. -/
 theorem constantCoeff_shiftX_neg_log_subst_neg_X {R : Type*} [CommRing R] [Algebra ℚ R] :
@@ -177,6 +199,7 @@ theorem constantCoeff_shiftX_neg_log_subst_neg_X {R : Type*} [CommRing R] [Algeb
   have hneg : (-X : R⟦X⟧) = (-1 : R) • X := by rw [neg_one_smul]
   rw [constantCoeff_shiftX, map_neg, hneg, ← rescale_eq_subst, coeff_rescale, coeff_one_log]
   simp
+
 /-- `shiftX (-(log R).subst (-X))` is a unit in `R⟦X⟧` over any commutative `ℚ`-algebra `R`. -/
 theorem isUnit_shiftX_neg_log_subst_neg_X {R : Type*} [CommRing R] [Algebra ℚ R] :
     IsUnit (shiftX (-(log R).subst (-X : R⟦X⟧))) :=
@@ -207,15 +230,19 @@ theorem riordanCoeff_def (d f : R⟦X⟧) (n k : ℕ) :
 /-- Evaluation formula for `PaperLib.PowerSeries.riordanCoeff`. -/
 @[simp, grind =] theorem riordanCoeff_eq (d f : R⟦X⟧) (n k : ℕ) :
     riordanCoeff d f n k = coeff n (d * f ^ k) := rfl
+
 /-- Definitional unfolding of `PaperLib.PowerSeries.riordanEntry`. -/
 theorem riordanEntry_def (b c : R⟦X⟧) (n k : ℕ) :
     riordanEntry b c n k = coeff n (b * (X * c) ^ k) := rfl
+
 /-- Evaluation formula for `PaperLib.PowerSeries.riordanEntry`. -/
 @[simp, grind =] theorem riordanEntry_eq (b c : R⟦X⟧) (n k : ℕ) :
     riordanEntry b c n k = coeff n (b * (X * c) ^ k) := rfl
+
 /-- Expressing `riordanEntry b c` via `riordanCoeff b (X * c)`. -/
 theorem riordanEntry_eq_riordanCoeff (b c : R⟦X⟧) (n k : ℕ) :
     riordanEntry b c n k = riordanCoeff b (X * c) n k := rfl
+
 /-- Expressing `riordanCoeff d f` via `riordanEntry d (shiftX f)` when `constantCoeff f = 0`. -/
 theorem riordanCoeff_eq_riordanEntry_shiftX {d f : R⟦X⟧} (hf : constantCoeff f = 0) (n k : ℕ) :
     riordanCoeff d f n k = riordanEntry d (shiftX f) n k := by
@@ -223,31 +250,40 @@ theorem riordanCoeff_eq_riordanEntry_shiftX {d f : R⟦X⟧} (hf : constantCoeff
 
 /-- The `0`-th column of `riordanCoeff d f` consists of the coefficients of `d`. -/
 theorem riordanCoeff_zero_right (d f : R⟦X⟧) (n : ℕ) : riordanCoeff d f n 0 = coeff n d := by simp
+
 /-- The `0`-th column of `riordanEntry b c` consists of the coefficients of `b`. -/
 theorem riordanEntry_zero_right (b c : R⟦X⟧) (n : ℕ) : riordanEntry b c n 0 = coeff n b := by simp
+
 /-- Vanishing of `riordanCoeff` when the multiplier series is `0`. -/
 theorem riordanCoeff_zero_left (f : R⟦X⟧) (n k : ℕ) :
     riordanCoeff (0 : R⟦X⟧) f n k = 0 := by simp
+
 /-- Vanishing of `riordanEntry` when the multiplier series is `0`. -/
 theorem riordanEntry_zero_left (c : R⟦X⟧) (n k : ℕ) :
     riordanEntry (0 : R⟦X⟧) c n k = 0 := by simp
+
 /-- Additivity of `riordanCoeff` in its multiplier series. -/
 theorem riordanCoeff_add_left (d₁ d₂ f : R⟦X⟧) (n k : ℕ) :
     riordanCoeff (d₁ + d₂) f n k = riordanCoeff d₁ f n k + riordanCoeff d₂ f n k := by
   simp [add_mul]
+
 /-- Additivity of `riordanEntry` in its multiplier series. -/
 theorem riordanEntry_add_left (b₁ b₂ c : R⟦X⟧) (n k : ℕ) :
     riordanEntry (b₁ + b₂) c n k = riordanEntry b₁ c n k + riordanEntry b₂ c n k := by
   simp [add_mul]
+
 /-- Scalar linearity of `riordanCoeff` in its multiplier series. -/
 theorem riordanCoeff_smul_left (a : R) (d f : R⟦X⟧) (n k : ℕ) :
     riordanCoeff (a • d) f n k = a * riordanCoeff d f n k := by simp [smul_eq_C_mul, mul_assoc]
+
 /-- Scalar linearity of `riordanEntry` in its multiplier series. -/
 theorem riordanEntry_smul_left (a : R) (b c : R⟦X⟧) (n k : ℕ) :
     riordanEntry (a • b) c n k = a * riordanEntry b c n k := by simp [smul_eq_C_mul, mul_assoc]
+
 /-- The identity Riordan array `(1, X)` has Kronecker delta entries. -/
 theorem riordanCoeff_one_X (n k : ℕ) :
     riordanCoeff (1 : R⟦X⟧) X n k = if n = k then 1 else 0 := by simp [coeff_X_pow]
+
 /-- The parameterized identity Riordan array `(1, 1)` has Kronecker delta entries. -/
 theorem riordanEntry_one_one (n k : ℕ) :
     riordanEntry (1 : R⟦X⟧) 1 n k = if n = k then 1 else 0 := by simp [coeff_X_pow]
@@ -294,15 +330,19 @@ theorem riordanEntry_of_le (b c : R⟦X⟧) {n k : ℕ} (hk : k ≤ n) :
 /-- Semiring homomorphisms commute with `PaperLib.PowerSeries.riordanCoeff`. -/
 theorem map_riordanCoeff {S : Type*} [Semiring S] (φ : R →+* S) (d f : R⟦X⟧) (n k : ℕ) :
     φ (riordanCoeff d f n k) = riordanCoeff (d.map φ) (f.map φ) n k := by simp [← coeff_map]
+
 /-- Semiring homomorphisms commute with `PaperLib.PowerSeries.riordanEntry`. -/
 theorem map_riordanEntry {S : Type*} [Semiring S] (φ : R →+* S) (b c : R⟦X⟧) (n k : ℕ) :
     φ (riordanEntry b c n k) = riordanEntry (b.map φ) (c.map φ) n k := by simp [← coeff_map]
+
 /-- Shifting the multiplier by `X` vanishes in row `0`. -/
 theorem riordanEntry_zero_X_mul (b c : R⟦X⟧) (k : ℕ) :
     riordanEntry (X * b) c 0 k = 0 := by simp [mul_assoc]
+
 /-- Shifting the multiplier by `X` shifts the row index by `1`. -/
 theorem riordanEntry_X_mul (b c : R⟦X⟧) (n k : ℕ) :
     riordanEntry (X * b) c (n + 1) k = riordanEntry b c n k := by simp [mul_assoc]
+
 /-- Column-shift identity `riordanCoeff d f n (k + 1) = riordanCoeff (d * f) f n k`. -/
 theorem riordanCoeff_succ_right (d f : R⟦X⟧) (n k : ℕ) :
     riordanCoeff d f n (k + 1) = riordanCoeff (d * f) f n k := by

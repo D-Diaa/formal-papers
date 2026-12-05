@@ -162,17 +162,22 @@ private lemma pent_sum_eq_of_sq_eq {k₁ m₁ k₂ m₂ : ℤ}
     linarith
 
 private abbrev pentCondA (p : ℤ × ℤ) : Prop := (5 : ℤ) ∣ 3 * (6 * p.1 - 1) - 4 * (6 * p.2 - 1)
+
 private abbrev pentCondB (p : ℤ × ℤ) : Prop := (5 : ℤ) ∣ 3 * (6 * p.1 - 1) + 4 * (6 * p.2 - 1)
 
 private def pentInvA (p : ℤ × ℤ) : ℤ × ℤ :=
   ((3 * p.1 - 4 * p.2 + 1) / 5, (-4 * p.1 - 3 * p.2 + 2) / 5)
+
 private def pentInvB (p : ℤ × ℤ) : ℤ × ℤ :=
   ((-3 * p.1 - 4 * p.2 + 2) / 5, (-4 * p.1 + 3 * p.2 + 1) / 5)
+
 private def pentLiftB (q : ℤ × ℤ) : ℤ × ℤ := (3 * q.1 + 4 * q.2 - 1, 4 * q.1 - 3 * q.2)
+
 private def pentDropB (p : ℤ × ℤ) : ℤ × ℤ := ((1 - (pentInvB p).1) / 5, (1 - (pentInvB p).2) / 5)
 
 private lemma pentCondA_iff (p : ℤ × ℤ) : pentCondA p ↔ (5 : ℤ) ∣ 3 * p.1 - 4 * p.2 + 1 := by
   simp only [pentCondA, Int.dvd_iff_emod_eq_zero]; omega
+
 private lemma pentCondB_iff (p : ℤ × ℤ) : pentCondB p ↔ (5 : ℤ) ∣ -3 * p.1 - 4 * p.2 + 2 := by
   simp only [pentCondB, Int.dvd_iff_emod_eq_zero]; omega
 
@@ -578,12 +583,17 @@ private lemma pent_tri_sum_eq_iff_sq (k m : ℤ) (n : ℕ) :
   constructor <;> intro h <;> omega
 
 private def sevenMapPos (q : ℤ × ℤ) : ℤ × ℤ := (-2 * q.1 - q.2, -3 * q.1 + 2 * q.2 + 1)
+
 private def sevenMapNeg (q : ℤ × ℤ) : ℤ × ℤ := (-2 * q.1 + q.2 + 1, 3 * q.1 + 2 * q.2)
+
 private def sevenInvPos (p : ℤ × ℤ) : ℤ × ℤ :=
   ((-2 * p.1 - p.2 + 1) / 7, (-3 * p.1 + 2 * p.2 - 2) / 7)
+
 private def sevenInvNeg (p : ℤ × ℤ) : ℤ × ℤ :=
   ((-2 * p.1 + p.2 + 2) / 7, (3 * p.1 + 2 * p.2 - 3) / 7)
+
 private abbrev sevenCondPos (p : ℤ × ℤ) : Prop := (7 : ℤ) ∣ (6 * p.1 - 1) - 2 * (2 * p.2 + 1)
+
 private abbrev sevenCondNeg (p : ℤ × ℤ) : Prop := (7 : ℤ) ∣ (6 * p.1 - 1) + 2 * (2 * p.2 + 1)
 
 private lemma sevenMapPos_props (q : ℤ × ℤ) :

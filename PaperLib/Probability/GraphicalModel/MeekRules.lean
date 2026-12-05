@@ -138,36 +138,44 @@ lemma meekRule4_def (G : MixedGraph V) (c d : V) :
 
 /-- Closure of `G` under Meek's Rule 1. -/
 def IsMeek1Closed (G : MixedGraph V) : Prop := ∀ b c : V, ¬ G.MeekRule1 b c
+
 /-- Definitional unfolding of `MixedGraph.IsMeek1Closed`. -/
 lemma isMeek1Closed_def (G : MixedGraph V) :
     G.IsMeek1Closed = ∀ b c : V, ¬ G.MeekRule1 b c := by with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.IsMeek1Closed`. -/
 @[simp, grind =] theorem isMeek1Closed_iff {G : MixedGraph V} :
     G.IsMeek1Closed ↔ ∀ b c : V, ¬ G.MeekRule1 b c := by rw [isMeek1Closed_def]
 
 /-- Closure of `G` under Meek's Rule 2. -/
 def IsMeek2Closed (G : MixedGraph V) : Prop := ∀ a c : V, ¬ G.MeekRule2 a c
+
 /-- Definitional unfolding of `MixedGraph.IsMeek2Closed`. -/
 lemma isMeek2Closed_def (G : MixedGraph V) :
     G.IsMeek2Closed = ∀ a c : V, ¬ G.MeekRule2 a c := by with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.IsMeek2Closed`. -/
 @[simp, grind =] theorem isMeek2Closed_iff {G : MixedGraph V} :
     G.IsMeek2Closed ↔ ∀ a c : V, ¬ G.MeekRule2 a c := by rw [isMeek2Closed_def]
 
 /-- Closure of `G` under Meek's Rule 3. -/
 def IsMeek3Closed (G : MixedGraph V) : Prop := ∀ a d : V, ¬ G.MeekRule3 a d
+
 /-- Definitional unfolding of `MixedGraph.IsMeek3Closed`. -/
 lemma isMeek3Closed_def (G : MixedGraph V) :
     G.IsMeek3Closed = ∀ a d : V, ¬ G.MeekRule3 a d := by with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.IsMeek3Closed`. -/
 @[simp, grind =] theorem isMeek3Closed_iff {G : MixedGraph V} :
     G.IsMeek3Closed ↔ ∀ a d : V, ¬ G.MeekRule3 a d := by rw [isMeek3Closed_def]
 
 /-- Closure of `G` under Meek's Rule 4. -/
 def IsMeek4Closed (G : MixedGraph V) : Prop := ∀ c d : V, ¬ G.MeekRule4 c d
+
 /-- Definitional unfolding of `MixedGraph.IsMeek4Closed`. -/
 lemma isMeek4Closed_def (G : MixedGraph V) :
     G.IsMeek4Closed = ∀ c d : V, ¬ G.MeekRule4 c d := by with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.IsMeek4Closed`. -/
 @[simp, grind =] theorem isMeek4Closed_iff {G : MixedGraph V} :
     G.IsMeek4Closed ↔ ∀ c d : V, ¬ G.MeekRule4 c d := by rw [isMeek4Closed_def]
@@ -175,10 +183,12 @@ lemma isMeek4Closed_def (G : MixedGraph V) :
 /-- Simultaneous closure of `G` under Meek's Rules 1, 2, and 3. -/
 def IsMeek13Closed (G : MixedGraph V) : Prop :=
   G.IsMeek1Closed ∧ G.IsMeek2Closed ∧ G.IsMeek3Closed
+
 /-- Definitional unfolding of `MixedGraph.IsMeek13Closed`. -/
 lemma isMeek13Closed_def (G : MixedGraph V) :
     G.IsMeek13Closed = (G.IsMeek1Closed ∧ G.IsMeek2Closed ∧ G.IsMeek3Closed) := by
   with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.IsMeek13Closed`. -/
 @[simp, grind =] theorem isMeek13Closed_iff {G : MixedGraph V} :
     G.IsMeek13Closed ↔ G.IsMeek1Closed ∧ G.IsMeek2Closed ∧ G.IsMeek3Closed := by
@@ -187,9 +197,11 @@ lemma isMeek13Closed_def (G : MixedGraph V) :
 /-- A `Meek13Closed` graph is closed under Meek's Rule 1. -/
 theorem IsMeek13Closed.meek1 {G : MixedGraph V} (h : G.IsMeek13Closed) : G.IsMeek1Closed :=
   (isMeek13Closed_iff.mp h).1
+
 /-- A `Meek13Closed` graph is closed under Meek's Rule 2. -/
 theorem IsMeek13Closed.meek2 {G : MixedGraph V} (h : G.IsMeek13Closed) : G.IsMeek2Closed :=
   (isMeek13Closed_iff.mp h).2.1
+
 /-- A `Meek13Closed` graph is closed under Meek's Rule 3. -/
 theorem IsMeek13Closed.meek3 {G : MixedGraph V} (h : G.IsMeek13Closed) : G.IsMeek3Closed :=
   (isMeek13Closed_iff.mp h).2.2
@@ -197,10 +209,12 @@ theorem IsMeek13Closed.meek3 {G : MixedGraph V} (h : G.IsMeek13Closed) : G.IsMee
 /-- Full closure of `G` under Meek's Rules 1–4. -/
 def IsMeekClosed (G : MixedGraph V) : Prop :=
   G.IsMeek1Closed ∧ G.IsMeek2Closed ∧ G.IsMeek3Closed ∧ G.IsMeek4Closed
+
 /-- Definitional unfolding of `MixedGraph.IsMeekClosed`. -/
 lemma isMeekClosed_def (G : MixedGraph V) :
     G.IsMeekClosed = (G.IsMeek1Closed ∧ G.IsMeek2Closed ∧ G.IsMeek3Closed ∧ G.IsMeek4Closed) := by
   with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.IsMeekClosed`. -/
 @[simp, grind =] theorem isMeekClosed_iff {G : MixedGraph V} :
     G.IsMeekClosed ↔ G.IsMeek1Closed ∧ G.IsMeek2Closed ∧ G.IsMeek3Closed ∧ G.IsMeek4Closed := by
@@ -209,15 +223,19 @@ lemma isMeekClosed_def (G : MixedGraph V) :
 /-- A `MeekClosed` graph is closed under Meek's Rule 1. -/
 theorem IsMeekClosed.meek1 {G : MixedGraph V} (h : G.IsMeekClosed) : G.IsMeek1Closed :=
   (isMeekClosed_iff.mp h).1
+
 /-- A `MeekClosed` graph is closed under Meek's Rule 2. -/
 theorem IsMeekClosed.meek2 {G : MixedGraph V} (h : G.IsMeekClosed) : G.IsMeek2Closed :=
   (isMeekClosed_iff.mp h).2.1
+
 /-- A `MeekClosed` graph is closed under Meek's Rule 3. -/
 theorem IsMeekClosed.meek3 {G : MixedGraph V} (h : G.IsMeekClosed) : G.IsMeek3Closed :=
   (isMeekClosed_iff.mp h).2.2.1
+
 /-- A `MeekClosed` graph is closed under Meek's Rule 4. -/
 theorem IsMeekClosed.meek4 {G : MixedGraph V} (h : G.IsMeekClosed) : G.IsMeek4Closed :=
   (isMeekClosed_iff.mp h).2.2.2
+
 /-- A `MeekClosed` graph is `Meek13Closed`. -/
 theorem IsMeekClosed.meek13 {G : MixedGraph V} (h : G.IsMeekClosed) : G.IsMeek13Closed :=
   isMeek13Closed_iff.mpr ⟨h.meek1, h.meek2, h.meek3⟩
@@ -307,10 +325,12 @@ theorem Represents.adj_of_meekRule4 {G : MixedGraph V} {D : Digraph V} (h : G.Re
 /-- One orientation step applying Meek's Rule 1. -/
 def Meek1Step (G G' : MixedGraph V) : Prop :=
   ∃ b c : V, G.MeekRule1 b c ∧ G' = G.orientArc b c
+
 /-- Definitional unfolding of `MixedGraph.Meek1Step`. -/
 lemma meek1Step_def (G G' : MixedGraph V) :
     G.Meek1Step G' = ∃ b c : V, G.MeekRule1 b c ∧ G' = G.orientArc b c := by
   with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.Meek1Step`. -/
 @[simp, grind =] theorem meek1Step_iff {G G' : MixedGraph V} :
     G.Meek1Step G' ↔ ∃ b c : V, G.MeekRule1 b c ∧ G' = G.orientArc b c := by rw [meek1Step_def]
@@ -320,11 +340,13 @@ def Meek13Step (G G' : MixedGraph V) : Prop :=
   G.Meek1Step G' ∨
     (∃ a c : V, G.MeekRule2 a c ∧ G' = G.orientArc a c) ∨
     (∃ a d : V, G.MeekRule3 a d ∧ G' = G.orientArc a d)
+
 /-- Definitional unfolding of `MixedGraph.Meek13Step`. -/
 lemma meek13Step_def (G G' : MixedGraph V) :
     G.Meek13Step G' = (G.Meek1Step G' ∨
       (∃ a c : V, G.MeekRule2 a c ∧ G' = G.orientArc a c) ∨
       (∃ a d : V, G.MeekRule3 a d ∧ G' = G.orientArc a d)) := by with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.Meek13Step`. -/
 @[simp, grind =] theorem meek13Step_iff {G G' : MixedGraph V} :
     G.Meek13Step G' ↔ G.Meek1Step G' ∨
@@ -334,10 +356,12 @@ lemma meek13Step_def (G G' : MixedGraph V) :
 /-- One orientation step applying any of Meek's Rules 1–4. -/
 def MeekStep (G G' : MixedGraph V) : Prop :=
   G.Meek13Step G' ∨ ∃ c d : V, G.MeekRule4 c d ∧ G' = G.orientArc c d
+
 /-- Definitional unfolding of `MixedGraph.MeekStep`. -/
 lemma meekStep_def (G G' : MixedGraph V) :
     G.MeekStep G' = (G.Meek13Step G' ∨ ∃ c d : V, G.MeekRule4 c d ∧ G' = G.orientArc c d) := by
   with_unfolding_all rfl
+
 /-- Characterization of `MixedGraph.MeekStep`. -/
 @[simp, grind =] theorem meekStep_iff {G G' : MixedGraph V} :
     G.MeekStep G' ↔ G.Meek13Step G' ∨ ∃ c d : V, G.MeekRule4 c d ∧ G' = G.orientArc c d := by
@@ -345,17 +369,21 @@ lemma meekStep_def (G G' : MixedGraph V) :
 
 /-- Multi-step reachability under Meek's Rule 1. -/
 def Meek1Reach (G G' : MixedGraph V) : Prop := ReflTransGen Meek1Step G G'
+
 /-- Multi-step reachability under Meek's Rules 1–3. -/
 def Meek13Reach (G G' : MixedGraph V) : Prop := ReflTransGen Meek13Step G G'
+
 /-- Multi-step reachability under Meek's Rules 1–4. -/
 def MeekReach (G G' : MixedGraph V) : Prop := ReflTransGen MeekStep G G'
 
 /-- Definitional unfolding of `MixedGraph.Meek1Reach`. -/
 lemma meek1Reach_def (G G' : MixedGraph V) :
     G.Meek1Reach G' = ReflTransGen Meek1Step G G' := by with_unfolding_all rfl
+
 /-- Definitional unfolding of `MixedGraph.Meek13Reach`. -/
 lemma meek13Reach_def (G G' : MixedGraph V) :
     G.Meek13Reach G' = ReflTransGen Meek13Step G G' := by with_unfolding_all rfl
+
 /-- Definitional unfolding of `MixedGraph.MeekReach`. -/
 lemma meekReach_def (G G' : MixedGraph V) :
     G.MeekReach G' = ReflTransGen MeekStep G G' := by with_unfolding_all rfl
@@ -363,9 +391,11 @@ lemma meekReach_def (G G' : MixedGraph V) :
 /-- Characterization of `MixedGraph.Meek1Reach`. -/
 @[simp, grind =] theorem meek1Reach_iff {G G' : MixedGraph V} :
     G.Meek1Reach G' ↔ ReflTransGen Meek1Step G G' := by rw [meek1Reach_def]
+
 /-- Characterization of `MixedGraph.Meek13Reach`. -/
 @[simp, grind =] theorem meek13Reach_iff {G G' : MixedGraph V} :
     G.Meek13Reach G' ↔ ReflTransGen Meek13Step G G' := by rw [meek13Reach_def]
+
 /-- Characterization of `MixedGraph.MeekReach`. -/
 @[simp, grind =] theorem meekReach_iff {G G' : MixedGraph V} :
     G.MeekReach G' ↔ ReflTransGen MeekStep G G' := by rw [meekReach_def]
@@ -373,15 +403,19 @@ lemma meekReach_def (G G' : MixedGraph V) :
 /-- Every Meek-1 step is a Meek-1..3 step. -/
 theorem Meek1Step.meek13Step {G G' : MixedGraph V} (h : G.Meek1Step G') : G.Meek13Step G' :=
   .inl h
+
 /-- Every Meek-1..3 step is a Meek-1..4 step. -/
 theorem Meek13Step.meekStep {G G' : MixedGraph V} (h : G.Meek13Step G') : G.MeekStep G' :=
   .inl h
+
 /-- Every Meek-1 reachability chain is a Meek-1..3 reachability chain. -/
 theorem Meek1Reach.meek13Reach {G G' : MixedGraph V} (h : G.Meek1Reach G') : G.Meek13Reach G' :=
   ReflTransGen.mono (fun _ _ ↦ Meek1Step.meek13Step) G G' h
+
 /-- Every Meek-1..3 reachability chain is a Meek-1..4 reachability chain. -/
 theorem Meek13Reach.meekReach {G G' : MixedGraph V} (h : G.Meek13Reach G') : G.MeekReach G' :=
   ReflTransGen.mono (fun _ _ ↦ Meek13Step.meekStep) G G' h
+
 /-- Every Meek-1 reachability chain is a Meek-1..4 reachability chain. -/
 theorem Meek1Reach.meekReach {G G' : MixedGraph V} (h : G.Meek1Reach G') : G.MeekReach G' :=
   h.meek13Reach.meekReach

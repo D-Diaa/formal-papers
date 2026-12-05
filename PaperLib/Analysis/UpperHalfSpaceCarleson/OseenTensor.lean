@@ -73,23 +73,28 @@ private lemma finrank_fin3 : finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3 := by 
 def leraySymbol (j k : Fin 3) (ξ : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   (if j = k then 1 else 0) - TauCeti.hessianSymbol (EuclideanSpace.single j 1)
     (EuclideanSpace.single k 1) ξ
+
 theorem leraySymbol_def (j k : Fin 3) (ξ : EuclideanSpace ℝ (Fin 3)) :
     leraySymbol j k ξ =
       (if j = k then 1 else 0) - TauCeti.hessianSymbol (EuclideanSpace.single j 1)
         (EuclideanSpace.single k 1) ξ := rfl
+
 /-- Explicit coordinate formula `δ_{jk} - ξ_j ξ_k / ‖ξ‖²` for `leraySymbol`. -/
 theorem leraySymbol_apply (j k : Fin 3) (ξ : EuclideanSpace ℝ (Fin 3)) :
     leraySymbol j k ξ = (if j = k then 1 else 0) - ((ξ j * ξ k / ‖ξ‖ ^ 2 : ℝ) : ℂ) := by
   simp [leraySymbol_def, TauCeti.hessianSymbol_apply, EuclideanSpace.inner_single_right]
+
 /-- Relation with Riesz symbols: `leraySymbol j k ξ = δ_{jk} + R_j(ξ) R_k(ξ)`. -/
 theorem leraySymbol_eq_add_rieszSymbol (j k : Fin 3) (ξ : EuclideanSpace ℝ (Fin 3)) :
     leraySymbol j k ξ = (if j = k then 1 else 0) +
       TauCeti.rieszSymbol (EuclideanSpace.single j 1) ξ *
         TauCeti.rieszSymbol (EuclideanSpace.single k 1) ξ := by
   rw [leraySymbol_def, TauCeti.rieszSymbol_mul_rieszSymbol, sub_eq_add_neg]
+
 theorem leraySymbol_symm (j k : Fin 3) (ξ : EuclideanSpace ℝ (Fin 3)) :
     leraySymbol j k ξ = leraySymbol k j ξ := by
   simp only [leraySymbol_apply, eq_comm, mul_comm (ξ j)]
+
 /-- Homogeneity of degree `0` of `leraySymbol`. -/
 @[simp] theorem leraySymbol_smul {c : ℝ} (hc : 0 < c) (j k : Fin 3)
     (ξ : EuclideanSpace ℝ (Fin 3)) : leraySymbol j k (c • ξ) = leraySymbol j k ξ := by
@@ -160,6 +165,7 @@ def leraySymbolLp (j k : Fin 3) : Lp ℂ ∞ (volume : Measure (EuclideanSpace �
         unfold leraySymbol; exact measurable_const.sub (TauCeti.measurable_hessianSymbol _ _)
       exact hm.aestronglyMeasurable)
     1 (.of_forall (norm_leraySymbol_le j k))).toLp _
+
 theorem coeFn_leraySymbolLp (j k : Fin 3) : leraySymbolLp j k =ᵐ[volume] leraySymbol j k :=
   MemLp.coeFn_toLp _
 
@@ -169,6 +175,7 @@ def lerayProjectorEntry (j k : Fin 3) :
     Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))) →L[ℂ]
       Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))) :=
   Lp.fourierMultiplierCLM ℂ (leraySymbolLp j k)
+
 theorem lerayProjectorEntry_def (j k : Fin 3) :
     lerayProjectorEntry j k = Lp.fourierMultiplierCLM ℂ (leraySymbolLp j k) := rfl
 
@@ -201,6 +208,7 @@ theorem lerayProjectorEntry_eq_riesz (j k : Fin 3) :
 def oseenTensorSymbol (j k l : Fin 3) (t : ℝ) (ξ : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   (2 * Real.pi * Complex.I * (ξ l : ℂ)) * leraySymbol j k ξ *
     (Real.exp (-(4 * Real.pi ^ 2 * t * ‖ξ‖ ^ 2)) : ℂ)
+
 theorem oseenTensorSymbol_def (j k l : Fin 3) (t : ℝ) (ξ : EuclideanSpace ℝ (Fin 3)) :
     oseenTensorSymbol j k l t ξ =
       (2 * Real.pi * Complex.I * (ξ l : ℂ)) * leraySymbol j k ξ *
@@ -275,6 +283,7 @@ def oseenTensorKernel (j k l : Fin 3) (t : ℝ) (x : EuclideanSpace ℝ (Fin 3))
   (if j = k then fderiv ℝ (TauCeti.heatKernel t) x (EuclideanSpace.single l 1) else 0) +
     ∫ s in Ioi t, iteratedFDeriv ℝ 3 (TauCeti.heatKernel s) x
       ![EuclideanSpace.single l 1, EuclideanSpace.single j 1, EuclideanSpace.single k 1]
+
 theorem oseenTensorKernel_def (j k l : Fin 3) (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     oseenTensorKernel j k l t x =
       (if j = k then fderiv ℝ (TauCeti.heatKernel t) x (EuclideanSpace.single l 1) else 0) +

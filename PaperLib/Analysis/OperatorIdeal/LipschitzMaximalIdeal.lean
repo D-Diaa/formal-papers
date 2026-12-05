@@ -69,16 +69,21 @@ variable {𝕜 : Type*} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [Norme
 
 /-- The normed finite-dimensional subspace carrier `Z.carrier` in `Type v`. -/
 abbrev Space (Z : FinSubspace 𝕜 X) : Type v := Z.carrier
+
 instance instFiniteDimensionalSpace (Z : FinSubspace 𝕜 X) : FiniteDimensional 𝕜 Z.Space :=
   Z.finiteDimensional
+
 instance instCompleteSpaceSpace (Z : FinSubspace 𝕜 X) : CompleteSpace Z.Space :=
   FiniteDimensional.completeSpace 𝕜 Z.Space
 
 /-- Isometric inclusion `ι_Z : Z.Space →L[𝕜] X`. -/
 def incl (Z : FinSubspace 𝕜 X) : Z.Space →L[𝕜] X := Z.carrier.subtypeL
+
 @[simp] theorem incl_apply (Z : FinSubspace 𝕜 X) (x : Z.Space) : Z.incl x = (x : X) := by rfl
+
 theorem norm_incl_apply (Z : FinSubspace 𝕜 X) (x : Z.Space) : ‖Z.incl x‖ = ‖x‖ := by
   simp [incl_apply]
+
 theorem norm_incl_le (Z : FinSubspace 𝕜 X) : ‖Z.incl‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by simp [incl_apply]
 
@@ -134,11 +139,14 @@ abbrev Quot (Y : CofinSubspace 𝕜 E) : Type v := E ⧸ Y.carrier
 instance instNormedAddCommGroupQuot (Y : CofinSubspace 𝕜 E) : NormedAddCommGroup Y.Quot :=
   have : IsClosed (Y.carrier : Set E) := Y.isClosed
   inferInstanceAs <| NormedAddCommGroup (E ⧸ Y.carrier)
+
 instance instNormedSpaceQuot (Y : CofinSubspace 𝕜 E) : NormedSpace 𝕜 Y.Quot :=
   have : IsClosed (Y.carrier : Set E) := Y.isClosed
   inferInstanceAs <| NormedSpace 𝕜 (E ⧸ Y.carrier)
+
 instance instFiniteDimensionalQuot (Y : CofinSubspace 𝕜 E) : FiniteDimensional 𝕜 Y.Quot :=
   Y.finiteDimensional_quotient
+
 instance instCompleteSpaceQuot (Y : CofinSubspace 𝕜 E) : CompleteSpace Y.Quot :=
   FiniteDimensional.completeSpace 𝕜 Y.Quot
 
@@ -148,6 +156,7 @@ def quotProj (Y : CofinSubspace 𝕜 E) : E →L[𝕜] Y.Quot :=
 
 @[simp] theorem quotProj_apply (Y : CofinSubspace 𝕜 E) (y : E) :
     Y.quotProj y = (Y.carrier.mkQ y : Y.Quot) := by rfl
+
 theorem norm_quotProj_le (Y : CofinSubspace 𝕜 E) : ‖Y.quotProj‖ ≤ 1 := by
   have : IsClosed (Y.carrier : Set E) := Y.isClosed; exact Y.carrier.norm_mkQL_le
 
@@ -222,15 +231,21 @@ def rawEquiv (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [SeminormedAddCommGroup 
 variable {𝕜 : Type u} [RCLike 𝕜] {E : Type v} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 instance instZero : Zero (SmallDoubleDual 𝕜 E) := ⟨(rawEquiv 𝕜 E).symm 0⟩
+
 instance instAdd : Add (SmallDoubleDual 𝕜 E) :=
   ⟨fun x y ↦ (rawEquiv 𝕜 E).symm (rawEquiv 𝕜 E x + rawEquiv 𝕜 E y)⟩
+
 instance instNeg : Neg (SmallDoubleDual 𝕜 E) := ⟨fun x ↦ (rawEquiv 𝕜 E).symm (-rawEquiv 𝕜 E x)⟩
+
 instance instSub : Sub (SmallDoubleDual 𝕜 E) :=
   ⟨fun x y ↦ (rawEquiv 𝕜 E).symm (rawEquiv 𝕜 E x - rawEquiv 𝕜 E y)⟩
+
 instance instSMulNat : SMul ℕ (SmallDoubleDual 𝕜 E) :=
   ⟨fun n x ↦ (rawEquiv 𝕜 E).symm (n • rawEquiv 𝕜 E x)⟩
+
 instance instSMulInt : SMul ℤ (SmallDoubleDual 𝕜 E) :=
   ⟨fun z x ↦ (rawEquiv 𝕜 E).symm (z • rawEquiv 𝕜 E x)⟩
+
 instance instSMul : SMul 𝕜 (SmallDoubleDual 𝕜 E) :=
   ⟨fun c x ↦ (rawEquiv 𝕜 E).symm (c • rawEquiv 𝕜 E x)⟩
 
@@ -263,6 +278,7 @@ noncomputable def addGroupNorm : AddGroupNorm (SmallDoubleDual 𝕜 E) where
 
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (SmallDoubleDual 𝕜 E) :=
   (addGroupNorm 𝕜 E).toNormedAddCommGroup
+
 noncomputable instance instNormedSpace : NormedSpace 𝕜 (SmallDoubleDual 𝕜 E) where
   norm_smul_le c x := by
     change ‖rawEquiv 𝕜 E ((rawEquiv 𝕜 E).symm (c • rawEquiv 𝕜 E x))‖ ≤ ‖c‖ * ‖rawEquiv 𝕜 E x‖

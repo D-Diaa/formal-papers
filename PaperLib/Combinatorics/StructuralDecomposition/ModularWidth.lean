@@ -134,10 +134,13 @@ def ModularExpr.width : ModularExpr → ℕ
   | .subst p _ _ children => max p (Finset.univ.sup fun i ↦ (children i).width)
 
 @[simp] theorem ModularExpr.width_vertex : ModularExpr.vertex.width = 0 := (rfl)
+
 @[simp] theorem ModularExpr.width_disjointUnion (e₁ e₂ : ModularExpr) :
     (ModularExpr.disjointUnion e₁ e₂).width = max e₁.width e₂.width := (rfl)
+
 @[simp] theorem ModularExpr.width_join (e₁ e₂ : ModularExpr) :
     (ModularExpr.join e₁ e₂).width = max e₁.width e₂.width := (rfl)
+
 @[simp] theorem ModularExpr.width_subst (p : ℕ) (hp : 0 < p) (Q : SimpleGraph (Fin p))
     (children : Fin p → ModularExpr) : (ModularExpr.subst p hp Q children).width =
       max p (Finset.univ.sup fun i ↦ (children i).width) := (rfl)
@@ -149,10 +152,13 @@ def ModularExpr.size : ModularExpr → ℕ
   | .subst _ _ _ children => (∑ i, (children i).size) + 1
 
 @[simp] theorem ModularExpr.size_vertex : ModularExpr.size .vertex = 1 := (rfl)
+
 @[simp] theorem ModularExpr.size_disjointUnion (e₁ e₂ : ModularExpr) :
     (ModularExpr.disjointUnion e₁ e₂).size = e₁.size + e₂.size + 1 := (rfl)
+
 @[simp] theorem ModularExpr.size_join (e₁ e₂ : ModularExpr) :
     (ModularExpr.join e₁ e₂).size = e₁.size + e₂.size + 1 := (rfl)
+
 @[simp] theorem ModularExpr.size_subst (p : ℕ) (hp : 0 < p) (Q : SimpleGraph (Fin p))
     (children : Fin p → ModularExpr) :
     (ModularExpr.subst p hp Q children).size = (∑ i, (children i).size) + 1 := (rfl)
@@ -177,10 +183,13 @@ def ModularExpr.compl : ModularExpr → ModularExpr
   | .subst p hp Q children => .subst p hp Qᶜ (fun i ↦ (children i).compl)
 
 @[simp] theorem ModularExpr.compl_vertex : ModularExpr.vertex.compl = .vertex := (rfl)
+
 @[simp] theorem ModularExpr.compl_disjointUnion (e₁ e₂ : ModularExpr) :
     (ModularExpr.disjointUnion e₁ e₂).compl = .join e₁.compl e₂.compl := (rfl)
+
 @[simp] theorem ModularExpr.compl_join (e₁ e₂ : ModularExpr) :
     (ModularExpr.join e₁ e₂).compl = .disjointUnion e₁.compl e₂.compl := (rfl)
+
 @[simp] theorem ModularExpr.compl_subst (p : ℕ) (hp : 0 < p) (Q : SimpleGraph (Fin p))
     (children : Fin p → ModularExpr) : (ModularExpr.subst p hp Q children).compl =
       .subst p hp Qᶜ (fun i ↦ (children i).compl) := (rfl)

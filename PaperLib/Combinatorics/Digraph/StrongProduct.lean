@@ -84,10 +84,12 @@ to a distinct pair `q : V × W` iff `p.1 = q.1 ∨ D₁.Adj p.1 q.1` and
 `p.2 = q.2 ∨ D₂.Adj p.2 q.2`. -/
 def strongProd (D₁ : Digraph V) (D₂ : Digraph W) : Digraph (V × W) where
   Adj p q := p ≠ q ∧ (p.1 = q.1 ∨ D₁.Adj p.1 q.1) ∧ (p.2 = q.2 ∨ D₂.Adj p.2 q.2)
+
 /-- Definitional unfolding of `Digraph.strongProd`. -/
 lemma strongProd_def (D₁ : Digraph V) (D₂ : Digraph W) (p q : V × W) :
     (D₁.strongProd D₂).Adj p q =
       (p ≠ q ∧ (p.1 = q.1 ∨ D₁.Adj p.1 q.1) ∧ (p.2 = q.2 ∨ D₂.Adj p.2 q.2)) := rfl
+
 /-- Coordinatewise adjacency characterization for `Digraph.strongProd`. -/
 @[simp, grind =] theorem strongProd_adj {D₁ : Digraph V} {D₂ : Digraph W} {p q : V × W} :
     (D₁.strongProd D₂).Adj p q ↔
@@ -131,9 +133,11 @@ instance instDecidableRelStrongProdAdj [DecidableEq V] [DecidableEq W]
     DecidableRel (D₁.strongProd D₂).Adj := fun p q ↦
   inferInstanceAs <|
     Decidable (p ≠ q ∧ (p.1 = q.1 ∨ D₁.Adj p.1 q.1) ∧ (p.2 = q.2 ∨ D₂.Adj p.2 q.2))
+
 /-- Every strong product of digraphs is loopless. -/
 @[simp] theorem isLoopless_strongProd (D₁ : Digraph V) (D₂ : Digraph W) :
     (D₁.strongProd D₂).IsLoopless := fun _ h ↦ h.1 rfl
+
 /-- Deleting self-loops from the factors does not change `Digraph.strongProd`. -/
 @[simp] theorem strongProd_loopless (D₁ : Digraph V) (D₂ : Digraph W) :
     D₁.loopless.strongProd D₂.loopless = D₁.strongProd D₂ := by
@@ -141,19 +145,23 @@ instance instDecidableRelStrongProdAdj [DecidableEq V] [DecidableEq W]
   refine and_congr_right fun _ ↦ and_congr ?_ ?_
   · by_cases h1 : p.1 = q.1 <;> simp [h1]
   · by_cases h2 : p.2 = q.2 <;> simp [h2]
+
 /-- Spanning subdigraph monotonicity of `Digraph.strongProd`. -/
 @[gcongr] theorem strongProd_mono {D₁ D₁' : Digraph V} {D₂ D₂' : Digraph W}
     (h₁ : D₁ ≤ D₁') (h₂ : D₂ ≤ D₂') : D₁.strongProd D₂ ≤ D₁'.strongProd D₂' :=
   fun _ _ ⟨hne, ha, hb⟩ ↦ ⟨hne, ha.imp id (@h₁ _ _), hb.imp id (@h₂ _ _)⟩
+
 /-- Arc reversal distributes over `Digraph.strongProd`. -/
 @[simp] theorem reverse_strongProd (D₁ : Digraph V) (D₂ : Digraph W) :
     (D₁.strongProd D₂).reverse = D₁.reverse.strongProd D₂.reverse := by
   ext p q; simp [strongProd_adj, eq_comm]
+
 /-- The strong product of two symmetric digraphs is symmetric. -/
 theorem IsSymmetric.strongProd {D₁ : Digraph V} {D₂ : Digraph W}
     (h₁ : D₁.IsSymmetric) (h₂ : D₂.IsSymmetric) : (D₁.strongProd D₂).IsSymmetric := by
   rw [isSymmetric_iff_reverse_eq, reverse_strongProd,
     isSymmetric_iff_reverse_eq.mp h₁, isSymmetric_iff_reverse_eq.mp h₂]
+
 /-- Adjacency within a horizontal fiber of `D₁.strongProd D₂`. -/
 theorem strongProd_adj_left {D₁ : Digraph V} {D₂ : Digraph W} {u₁ u₂ : V} {w : W} :
     (D₁.strongProd D₂).Adj (u₁, w) (u₂, w) ↔ u₁ ≠ u₂ ∧ D₁.Adj u₁ u₂ := by
@@ -162,6 +170,7 @@ theorem strongProd_adj_left {D₁ : Digraph V} {D₂ : Digraph W} {u₁ u₂ : V
     fun ⟨hne, h1⟩ ↦ ⟨fun hp ↦ hne (congrArg Prod.fst hp), .inr h1, .inl rfl⟩⟩
   have hne1 : u₁ ≠ u₂ := fun h ↦ hne (Prod.ext h rfl)
   exact ⟨hne1, h1.resolve_left hne1⟩
+
 /-- Adjacency within a vertical fiber of `D₁.strongProd D₂`. -/
 theorem strongProd_adj_right {D₁ : Digraph V} {D₂ : Digraph W} {v : V} {w₁ w₂ : W} :
     (D₁.strongProd D₂).Adj (v, w₁) (v, w₂) ↔ w₁ ≠ w₂ ∧ D₂.Adj w₁ w₂ := by
@@ -176,41 +185,50 @@ an arc runs from `f` to a distinct tuple `g` iff at every coordinate `i`, either
 `(D i).Adj (f i) (g i)`. -/
 def piStrongProd {ι : Type*} {X : ι → Type*} (D : ∀ i, Digraph (X i)) : Digraph (∀ i, X i) where
   Adj f g := f ≠ g ∧ ∀ i, f i = g i ∨ (D i).Adj (f i) (g i)
+
 /-- Definitional unfolding of `Digraph.piStrongProd`. -/
 lemma piStrongProd_def {ι : Type*} {X : ι → Type*} (D : ∀ i, Digraph (X i)) (f g : ∀ i, X i) :
     (piStrongProd D).Adj f g = (f ≠ g ∧ ∀ i, f i = g i ∨ (D i).Adj (f i) (g i)) := rfl
+
 /-- Coordinatewise adjacency characterization for `Digraph.piStrongProd`. -/
 @[simp, grind =] theorem piStrongProd_adj {ι : Type*} {X : ι → Type*}
     {D : ∀ i, Digraph (X i)} {f g : ∀ i, X i} :
     (piStrongProd D).Adj f g ↔ f ≠ g ∧ ∀ i, f i = g i ∨ (D i).Adj (f i) (g i) := .rfl
+
 /-- Adjacency in `Digraph.piStrongProd` is decidable over a finite index type when coordinate
 equality and factor adjacencies are decidable. -/
 instance instDecidableRelPiStrongProdAdj {ι : Type*} [Fintype ι] {X : ι → Type*}
     [∀ i, DecidableEq (X i)] (D : ∀ i, Digraph (X i)) [∀ i, DecidableRel (D i).Adj] :
     DecidableRel (piStrongProd D).Adj := fun f g ↦
   inferInstanceAs <| Decidable (f ≠ g ∧ ∀ i, f i = g i ∨ (D i).Adj (f i) (g i))
+
 /-- Every indexed strong product of digraphs is loopless. -/
 @[simp] theorem isLoopless_piStrongProd {ι : Type*} {X : ι → Type*} (D : ∀ i, Digraph (X i)) :
     (piStrongProd D).IsLoopless := fun _ h ↦ h.1 rfl
+
 /-- Deleting self-loops coordinatewise does not change `Digraph.piStrongProd`. -/
 @[simp] theorem piStrongProd_loopless {ι : Type*} {X : ι → Type*} (D : ∀ i, Digraph (X i)) :
     piStrongProd (fun i ↦ (D i).loopless) = piStrongProd D := by
   ext f g; simp only [piStrongProd_adj, loopless_adj]
   refine and_congr_right fun _ ↦ forall_congr' fun i ↦ ?_
   by_cases hi : f i = g i <;> simp [hi]
+
 /-- Spanning subdigraph monotonicity of `Digraph.piStrongProd`. -/
 theorem piStrongProd_mono {ι : Type*} {X : ι → Type*} {D D' : ∀ i, Digraph (X i)}
     (h : ∀ i, D i ≤ D' i) : piStrongProd D ≤ piStrongProd D' :=
   fun _ _ ⟨hne, hadj⟩ ↦ ⟨hne, fun i ↦ (hadj i).imp id fun hi ↦ h i hi⟩
+
 /-- Arc reversal distributes over `Digraph.piStrongProd`. -/
 @[simp] theorem reverse_piStrongProd {ι : Type*} {X : ι → Type*} (D : ∀ i, Digraph (X i)) :
     (piStrongProd D).reverse = piStrongProd (fun i ↦ (D i).reverse) := by
   ext f g; simp [piStrongProd_adj, eq_comm]
+
 /-- An indexed strong product of symmetric digraphs is symmetric. -/
 theorem IsSymmetric.piStrongProd {ι : Type*} {X : ι → Type*} {D : ∀ i, Digraph (X i)}
     (h : ∀ i, (D i).IsSymmetric) : (piStrongProd D).IsSymmetric := by
   rw [isSymmetric_iff_reverse_eq, reverse_piStrongProd]
   congr 1; ext i : 1; exact isSymmetric_iff_reverse_eq.mp (h i)
+
 /-- Over an empty index type, `Digraph.piStrongProd D` is the empty digraph `⊥` on `∀ i, X i`. -/
 @[simp] theorem piStrongProd_eq_bot_of_isEmpty {ι : Type*} [IsEmpty ι] {X : ι → Type*}
     (D : ∀ i, Digraph (X i)) : piStrongProd D = ⊥ := by
@@ -219,31 +237,40 @@ theorem IsSymmetric.piStrongProd {ι : Type*} {X : ι → Type*} {D : ∀ i, Dig
 /-- The $p$-fold **strong power** of a digraph `D` on `Fin p → V`, defined as the constant indexed
 strong product over `Fin p`. -/
 def strongPow (D : Digraph V) (p : ℕ) : Digraph (Fin p → V) := piStrongProd (fun _ : Fin p ↦ D)
+
 /-- Definitional unfolding of `Digraph.strongPow` in terms of `Digraph.piStrongProd`. -/
 lemma strongPow_def (D : Digraph V) (p : ℕ) :
     D.strongPow p = piStrongProd (fun _ : Fin p ↦ D) := rfl
+
 /-- Coordinatewise adjacency characterization for `Digraph.strongPow`. -/
 @[simp, grind =] theorem strongPow_adj {D : Digraph V} {p : ℕ} {f g : Fin p → V} :
     (D.strongPow p).Adj f g ↔ f ≠ g ∧ ∀ i : Fin p, f i = g i ∨ D.Adj (f i) (g i) := .rfl
+
 /-- Adjacency in `D.strongPow p` is decidable when equality and adjacency in `D` are decidable. -/
 instance instDecidableRelStrongPowAdj [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (p : ℕ) : DecidableRel (D.strongPow p).Adj := fun f g ↦
   inferInstanceAs <| Decidable (f ≠ g ∧ ∀ i : Fin p, f i = g i ∨ D.Adj (f i) (g i))
+
 /-- Every strong power of a digraph is loopless. -/
 @[simp] theorem isLoopless_strongPow (D : Digraph V) (p : ℕ) : (D.strongPow p).IsLoopless :=
   isLoopless_piStrongProd _
+
 /-- Deleting self-loops from `D` does not change `D.strongPow p`. -/
 @[simp] theorem loopless_strongPow (D : Digraph V) (p : ℕ) :
     D.loopless.strongPow p = D.strongPow p := piStrongProd_loopless _
+
 /-- Spanning subdigraph monotonicity of `Digraph.strongPow`. -/
 @[gcongr] theorem strongPow_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (p : ℕ) :
     D₁.strongPow p ≤ D₂.strongPow p := piStrongProd_mono fun _ ↦ h
+
 /-- Arc reversal commutes with `Digraph.strongPow`. -/
 @[simp] theorem reverse_strongPow (D : Digraph V) (p : ℕ) :
     (D.strongPow p).reverse = D.reverse.strongPow p := reverse_piStrongProd _
+
 /-- Strong powers preserve digraph symmetry. -/
 theorem IsSymmetric.strongPow {D : Digraph V} (h : D.IsSymmetric) (p : ℕ) :
     (D.strongPow p).IsSymmetric := IsSymmetric.piStrongProd fun _ ↦ h
+
 /-- The $0$-th strong power of any digraph is the empty digraph `⊥` on `Fin 0 → V`. -/
 @[simp] theorem strongPow_zero (D : Digraph V) : D.strongPow 0 = ⊥ :=
   piStrongProd_eq_bot_of_isEmpty _
@@ -289,14 +316,17 @@ theorem toSimpleGraphInclusive_piStrongProd_le {ι : Type*} {X : ι → Type*}
 theorem toSimpleGraphInclusive_strongPow_le (D : Digraph V) (p : ℕ) :
     (D.strongPow p).toSimpleGraphInclusive ≤ D.toSimpleGraphInclusive.strongPow p :=
   toSimpleGraphInclusive_piStrongProd_le (fun _ : Fin p ↦ D)
+
 /-- Bidirected-digraph functoriality for binary strong products:
 `G₁.toDigraph.strongProd G₂.toDigraph = (G₁ ⊠ G₂).toDigraph`. -/
 @[simp] theorem toDigraph_strongProd (G₁ : SimpleGraph V) (G₂ : SimpleGraph W) :
     G₁.toDigraph.strongProd G₂.toDigraph = (G₁ ⊠ G₂).toDigraph := rfl
+
 /-- Bidirected-digraph functoriality for indexed strong products. -/
 @[simp] theorem toDigraph_piStrongProd {ι : Type*} {X : ι → Type*} (G : ∀ i, SimpleGraph (X i)) :
     piStrongProd (fun i ↦ (G i).toDigraph) =
       (PaperLib.SimpleGraph.piStrongProd G).toDigraph := rfl
+
 /-- Bidirected-digraph functoriality for strong powers:
 `G.toDigraph.strongPow p = (G.strongPow p).toDigraph`. -/
 @[simp] theorem toDigraph_strongPow (G : SimpleGraph V) (p : ℕ) :
@@ -343,9 +373,11 @@ def Iso.strongProdComm (D₁ : Digraph V) (D₂ : Digraph W) :
     (D₁.strongProd D₂).Iso (D₂.strongProd D₁) where
   toEquiv := Equiv.prodComm V W
   map_rel_iff' := by simp only [strongProd_adj, Equiv.prodComm_apply, ne_eq, Prod.swap_inj]; tauto
+
 /-- Evaluation of `Digraph.Iso.strongProdComm`. -/
 @[simp] theorem Iso.strongProdComm_apply (D₁ : Digraph V) (D₂ : Digraph W) (p : V × W) :
     Iso.strongProdComm D₁ D₂ p = p.swap := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongProdComm`. -/
 @[simp] theorem Iso.strongProdComm_symm_apply (D₁ : Digraph V) (D₂ : Digraph W) (q : W × V) :
     (Iso.strongProdComm D₁ D₂).symm q = q.swap := rfl
@@ -357,9 +389,11 @@ def Iso.strongProdAssoc (D₁ : Digraph V) (D₂ : Digraph W) (D₃ : Digraph U)
   map_rel_iff' {x y} := by
     rcases x with ⟨⟨a, b⟩, c⟩; rcases y with ⟨⟨a', b'⟩, c'⟩
     simp only [strongProd_adj, Equiv.prodAssoc_apply, ne_eq, Prod.ext_iff]; tauto
+
 /-- Evaluation of `Digraph.Iso.strongProdAssoc`. -/
 @[simp] theorem Iso.strongProdAssoc_apply (D₁ : Digraph V) (D₂ : Digraph W) (D₃ : Digraph U)
     (x : (V × W) × U) : Iso.strongProdAssoc D₁ D₂ D₃ x = (x.1.1, (x.1.2, x.2)) := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongProdAssoc`. -/
 @[simp] theorem Iso.strongProdAssoc_symm_apply (D₁ : Digraph V) (D₂ : Digraph W) (D₃ : Digraph U)
     (y : V × (W × U)) : (Iso.strongProdAssoc D₁ D₂ D₃).symm y = ((y.1, y.2.1), y.2.2) := rfl
@@ -371,10 +405,12 @@ def Iso.strongProdCongr {D₁ : Digraph V₁} {D₂ : Digraph V₂} {E₁ : Digr
   map_rel_iff' {p q} := by
     rcases p with ⟨a, b⟩; rcases q with ⟨c, d⟩
     simp [strongProd_adj, Prod.ext_iff, e₁.map_rel_iff, e₂.map_rel_iff]
+
 /-- Evaluation of `Digraph.Iso.strongProdCongr`. -/
 @[simp] theorem Iso.strongProdCongr_apply {D₁ : Digraph V₁} {D₂ : Digraph V₂} {E₁ : Digraph W₁}
     {E₂ : Digraph W₂} (e₁ : D₁.Iso D₂) (e₂ : E₁.Iso E₂) (p : V₁ × W₁) :
     Iso.strongProdCongr e₁ e₂ p = (e₁ p.1, e₂ p.2) := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongProdCongr`. -/
 @[simp] theorem Iso.strongProdCongr_symm_apply {D₁ : Digraph V₁} {D₂ : Digraph V₂}
     {E₁ : Digraph W₁} {E₂ : Digraph W₂} (e₁ : D₁.Iso D₂) (e₂ : E₁.Iso E₂) (q : V₂ × W₂) :
@@ -389,10 +425,12 @@ def Iso.piStrongProdCongr {ι : Type*} {X Y : ι → Type*} {D : ∀ i, Digraph 
     change (piStrongProd E).Adj (fun i ↦ e i (f i)) (fun i ↦ e i (g i)) ↔ (piStrongProd D).Adj f g
     simp only [piStrongProd_adj, ne_eq, funext_iff, EmbeddingLike.apply_eq_iff_eq]
     exact Iff.and .rfl (forall_congr' fun i ↦ or_congr .rfl (e i).map_rel_iff)
+
 /-- Evaluation of `Digraph.Iso.piStrongProdCongr`. -/
 @[simp] theorem Iso.piStrongProdCongr_apply {ι : Type*} {X Y : ι → Type*} {D : ∀ i, Digraph (X i)}
     {E : ∀ i, Digraph (Y i)} (e : ∀ i, (D i).Iso (E i)) (f : ∀ i, X i) (i : ι) :
     Iso.piStrongProdCongr e f i = e i (f i) := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.piStrongProdCongr`. -/
 @[simp] theorem Iso.piStrongProdCongr_symm_apply {ι : Type*} {X Y : ι → Type*}
     {D : ∀ i, Digraph (X i)} {E : ∀ i, Digraph (Y i)} (e : ∀ i, (D i).Iso (E i)) (g : ∀ i, Y i)
@@ -421,9 +459,11 @@ def Iso.strongPowOne (D : Digraph V) : (D.strongPow 1).Iso D.loopless where
     · rcases hcoord 0 with h0 | h0
       · exact (hne (funext fun i ↦ by rw [Fin.eq_zero i]; exact h0)).elim
       · exact ⟨h0, fun h0eq ↦ hne (funext fun i ↦ by rw [Fin.eq_zero i]; exact h0eq)⟩
+
 /-- Evaluation of `Digraph.Iso.strongPowOne`. -/
 @[simp] theorem Iso.strongPowOne_apply (D : Digraph V) (f : Fin 1 → V) :
     Iso.strongPowOne D f = f 0 := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongPowOne`. -/
 @[simp] theorem Iso.strongPowOne_symm_apply (D : Digraph V) (v : V) (i : Fin 1) :
     (Iso.strongPowOne D).symm v i = v := rfl
@@ -435,9 +475,11 @@ def Iso.strongPowOneOfIsLoopless {D : Digraph V} (hD : D.IsLoopless) : (D.strong
     change D.Adj (f 0) (g 0) ↔ (D.strongPow 1).Adj f g
     rw [← isLoopless_iff_loopless_eq.mp hD, loopless_strongPow]
     exact (Iso.strongPowOne D).map_rel_iff
+
 /-- Evaluation of `Digraph.Iso.strongPowOneOfIsLoopless`. -/
 @[simp] theorem Iso.strongPowOneOfIsLoopless_apply {D : Digraph V} (hD : D.IsLoopless)
     (f : Fin 1 → V) : Iso.strongPowOneOfIsLoopless hD f = f 0 := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongPowOneOfIsLoopless`. -/
 @[simp] theorem Iso.strongPowOneOfIsLoopless_symm_apply {D : Digraph V} (hD : D.IsLoopless)
     (v : V) (i : Fin 1) : (Iso.strongPowOneOfIsLoopless hD).symm v i = v := rfl
@@ -466,9 +508,11 @@ def Iso.strongPowSucc (D : Digraph V) (p : ℕ) :
         rw [← Fin.cons_self_tail f, ← Fin.cons_self_tail g, hp0, hpt]
       refine ⟨hpair, hcoord 0,
         (or_not_and_iff fun hteq j ↦ .inl (congrFun hteq j)).mpr fun j ↦ hcoord j.succ⟩
+
 /-- Evaluation of `Digraph.Iso.strongPowSucc`. -/
 @[simp] theorem Iso.strongPowSucc_apply (D : Digraph V) (p : ℕ) (f : Fin (p + 1) → V) :
     Iso.strongPowSucc D p f = (f 0, Fin.tail f) := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongPowSucc`. -/
 @[simp] theorem Iso.strongPowSucc_symm_apply (D : Digraph V) (p : ℕ) (x : V × (Fin p → V)) :
     (Iso.strongPowSucc D p).symm x = Fin.cons x.1 x.2 := rfl
@@ -521,9 +565,11 @@ def Iso.strongPowMul (D : Digraph V) (p q : ℕ) :
 /-- Congruence isomorphism for `Digraph.strongPow`. -/
 def Iso.strongPowCongr {D₁ : Digraph V} {D₂ : Digraph W} (e : D₁.Iso D₂) (p : ℕ) :
     (D₁.strongPow p).Iso (D₂.strongPow p) := Iso.piStrongProdCongr fun _ : Fin p ↦ e
+
 /-- Evaluation of `Digraph.Iso.strongPowCongr`. -/
 @[simp] theorem Iso.strongPowCongr_apply {D₁ : Digraph V} {D₂ : Digraph W} (e : D₁.Iso D₂) (p : ℕ)
     (f : Fin p → V) (i : Fin p) : Iso.strongPowCongr e p f i = e (f i) := rfl
+
 /-- Inverse evaluation of `Digraph.Iso.strongPowCongr`. -/
 @[simp] theorem Iso.strongPowCongr_symm_apply {D₁ : Digraph V} {D₂ : Digraph W} (e : D₁.Iso D₂)
     (p : ℕ) (g : Fin p → W) (i : Fin p) : (Iso.strongPowCongr e p).symm g i = e.symm (g i) := rfl
@@ -560,6 +606,7 @@ noncomputable def strongProdFstArrowWalk {D₁ : Digraph V} {D₂ : Digraph W} {
     let w₁ := strongProdFstArrowWalk w
     exact if h : r.1 = q.1 then h ▸ w₁
       else w₁.cons ⟨((strongProd_adj.mp e.down).2.1).resolve_left h⟩
+
 /-- Projecting a directed walk in `D₁.strongProd D₂` onto `D₁` does not increase walk length. -/
 theorem length_strongProdFstArrowWalk_le {D₁ : Digraph V} {D₂ : Digraph W} {p q : V × W}
     (w : TauCeti.ArrowWalk (D₁.strongProd D₂).AdjHom p q) :
@@ -583,6 +630,7 @@ noncomputable def strongProdSndArrowWalk {D₁ : Digraph V} {D₂ : Digraph W} {
     let w₂ := strongProdSndArrowWalk w
     exact if h : r.2 = q.2 then h ▸ w₂
       else w₂.cons ⟨((strongProd_adj.mp e.down).2.2).resolve_left h⟩
+
 /-- Projecting a directed walk in `D₁.strongProd D₂` onto `D₂` does not increase walk length. -/
 theorem length_strongProdSndArrowWalk_le {D₁ : Digraph V} {D₂ : Digraph W} {p q : V × W}
     (w : TauCeti.ArrowWalk (D₁.strongProd D₂).AdjHom p q) :
@@ -601,6 +649,7 @@ theorem edist_le_edist_strongProd_left (D₁ : Digraph V) (D₂ : Digraph W) (p 
   rw [edist_def (D₁.strongProd D₂)]
   exact le_iInf fun w ↦ (edist_le_length (strongProdFstArrowWalk w)).trans
     (Nat.cast_le.mpr (length_strongProdFstArrowWalk_le w))
+
 /-- Second-coordinate lower bound on extended directed distance in `D₁.strongProd D₂`. -/
 theorem edist_le_edist_strongProd_right (D₁ : Digraph V) (D₂ : Digraph W) (p q : V × W) :
     D₂.edist p.2 q.2 ≤ (D₁.strongProd D₂).edist p q := by
@@ -774,6 +823,7 @@ noncomputable def projPiStrongProdArrowWalk {ι : Type*} {X : ι → Type*} {D :
     let wi := projPiStrongProdArrowWalk i w
     exact if h : r i = g i then h ▸ wi
       else wi.cons ⟨((piStrongProd_adj.mp e.down).2 i).resolve_left h⟩
+
 /-- Projecting a walk in `Digraph.piStrongProd D` onto coordinate `i` does not increase walk
 length. -/
 theorem length_projPiStrongProdArrowWalk_le {ι : Type*} {X : ι → Type*} {D : ∀ i, Digraph (X i)}
@@ -786,6 +836,7 @@ theorem length_projPiStrongProdArrowWalk_le {ι : Type*} {X : ι → Type*} {D :
     simp only [projPiStrongProdArrowWalk]; split_ifs with h
     · rw [length_eq_rec_arrowWalk]; exact ih.trans (Nat.le_succ _)
     · exact Nat.succ_le_succ ih
+
 /-- Coordinate lower bound on extended directed distance in `Digraph.piStrongProd D` (valid over
 arbitrary index types `ι`). -/
 theorem edist_le_edist_piStrongProd {ι : Type*} {X : ι → Type*} (D : ∀ i, Digraph (X i))
@@ -798,13 +849,16 @@ private def arrowWalkPrev {D : Digraph V} {u : V} :
     ∀ {v : V}, TauCeti.ArrowWalk D.AdjHom u v → V
   | _, @Quiver.Path.nil _ .(_) _ => u
   | _, @Quiver.Path.cons _ .(_) _ z _ _ _ => z
+
 private def arrowWalkInit {D : Digraph V} {u : V} :
     ∀ {v : V} (p : TauCeti.ArrowWalk D.AdjHom u v), TauCeti.ArrowWalk D.AdjHom u (arrowWalkPrev p)
   | _, @Quiver.Path.nil _ .(_) _ => TauCeti.ArrowWalk.nil u
   | _, @Quiver.Path.cons _ .(_) _ _ _ q _ => q
+
 private theorem arrowWalkPrev_eq_or_adj {D : Digraph V} {u v : V}
     (p : TauCeti.ArrowWalk D.AdjHom u v) : arrowWalkPrev p = v ∨ D.Adj (arrowWalkPrev p) v := by
   cases p with | nil => exact .inl rfl | cons _ e => exact .inr e.down
+
 private theorem length_arrowWalkInit_le {D : Digraph V} {u v : V}
     {p : TauCeti.ArrowWalk D.AdjHom u v} {m : ℕ} (hp : p.length ≤ m + 1) :
     (arrowWalkInit p).length ≤ m := by
@@ -885,6 +939,7 @@ theorem edist_piStrongProd {ι : Type*} [Finite ι] {X : ι → Type*} (D : ∀ 
 theorem reflTransGen_strongPow_iff {D : Digraph V} {p : ℕ} {f g : Fin p → V} :
     ReflTransGen (D.strongPow p).Adj f g ↔ ∀ i : Fin p, ReflTransGen D.Adj (f i) (g i) :=
   reflTransGen_piStrongProd_iff
+
 /-- **Exact $\ell_\infty$ extended directed distance on `Digraph.strongPow`** (valid for every
 `p : ℕ`, including `p = 0`, and every digraph `D`):
 `(D.strongPow p).edist f g = ⨆ i : Fin p, D.edist (f i) (g i)`. -/

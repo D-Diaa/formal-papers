@@ -498,6 +498,7 @@ def psl2zLeftEmbedding : Multiplicative (ZMod 2) →* PSL(2, ℤ) :=
 /-- Explicit definition of `ModularGroup.psl2zLeftEmbedding`. -/
 theorem psl2zLeftEmbedding_def :
     psl2zLeftEmbedding = cyclicZModHom 2 (S : PSL(2, ℤ)) coe_S_sq := by rfl
+
 /-- Evaluation formula for `ModularGroup.psl2zLeftEmbedding`. -/
 @[simp, grind =] theorem psl2zLeftEmbedding_apply (k : Multiplicative (ZMod 2)) :
     psl2zLeftEmbedding k = (S : PSL(2, ℤ)) ^ (Multiplicative.toAdd k).val := by rfl
@@ -510,6 +511,7 @@ def psl2zRightEmbedding : Multiplicative (ZMod 3) →* PSL(2, ℤ) :=
 /-- Explicit definition of `ModularGroup.psl2zRightEmbedding`. -/
 theorem psl2zRightEmbedding_def :
     psl2zRightEmbedding = cyclicZModHom 3 ((T : PSL(2, ℤ)) * S) coe_T_mul_coe_S_pow_three := by rfl
+
 /-- Evaluation formula for `ModularGroup.psl2zRightEmbedding`. -/
 @[simp, grind =] theorem psl2zRightEmbedding_apply (k : Multiplicative (ZMod 3)) :
     psl2zRightEmbedding k = ((T : PSL(2, ℤ)) * S) ^ (Multiplicative.toAdd k).val := by rfl
@@ -539,6 +541,7 @@ def leftHalfPlane : Set ℍ := {τ : ℍ | τ.re < 0}
 
 /-- Explicit set definition of `ModularGroup.leftHalfPlane`. -/
 theorem leftHalfPlane_def : leftHalfPlane = {τ : ℍ | τ.re < 0} := by rfl
+
 /-- Characterization of membership in `ModularGroup.leftHalfPlane`. -/
 @[simp, grind =] theorem mem_leftHalfPlane_iff {τ : ℍ} : τ ∈ leftHalfPlane ↔ τ.re < 0 := by rfl
 
@@ -547,6 +550,7 @@ def rightHalfPlane : Set ℍ := {τ : ℍ | 0 < τ.re}
 
 /-- Explicit set definition of `ModularGroup.rightHalfPlane`. -/
 theorem rightHalfPlane_def : rightHalfPlane = {τ : ℍ | 0 < τ.re} := by rfl
+
 /-- Characterization of membership in `ModularGroup.rightHalfPlane`. -/
 @[simp, grind =] theorem mem_rightHalfPlane_iff {τ : ℍ} : τ ∈ rightHalfPlane ↔ 0 < τ.re := by rfl
 
@@ -618,7 +622,9 @@ theorem psl2zCoprodHom_injective : Function.Injective psl2zCoprodHom := by
     · rw [h2]; exact coe_T_mul_coe_S_sq_smul_leftHalfPlane_subset
 
 private lemma zmod2_val_one : ZMod.val (1 : ZMod 2) = 1 := rfl
+
 private lemma zmod3_val_one : ZMod.val (1 : ZMod 3) = 1 := rfl
+
 /-- The binary free-product homomorphism `ModularGroup.psl2zCoprodHom` is surjective. -/
 theorem psl2zCoprodHom_surjective : Function.Surjective psl2zCoprodHom := by
   rw [← MonoidHom.range_eq_top, eq_top_iff, ← closure_coe_S_coe_T_mul_coe_S, Subgroup.closure_le]

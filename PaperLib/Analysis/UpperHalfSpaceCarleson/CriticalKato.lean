@@ -71,31 +71,40 @@ variable {E F : Type*}
 
 /-- Critical Navier–Stokes initial-data rescaling `a_c(x) = c • a(c • x)`. -/
 def criticalInitialRescale [SMul ℝ E] [SMul ℝ F] (c : ℝ) (a : E → F) (x : E) : F := c • a (c • x)
+
 theorem criticalInitialRescale_def [SMul ℝ E] [SMul ℝ F] (c : ℝ) (a : E → F) (x : E) :
     criticalInitialRescale c a x = c • a (c • x) := rfl
+
 @[simp, grind =] theorem criticalInitialRescale_apply [SMul ℝ E] [SMul ℝ F] (c : ℝ) (a : E → F)
     (x : E) : criticalInitialRescale c a x = c • a (c • x) := rfl
+
 @[simp] theorem criticalInitialRescale_zero [SMul ℝ E] [Zero F] [SMulWithZero ℝ F] (c : ℝ) :
     criticalInitialRescale c (0 : E → F) = 0 := by ext x; simp
 
 /-- Critical Navier–Stokes velocity rescaling `u_c(x, t) = c • u(c • x, c² t)`. -/
 def criticalVelocityRescale [SMul ℝ E] [SMul ℝ F] (c : ℝ) (u : E → ℝ → F) (x : E) (t : ℝ) : F :=
   c • u (c • x) (c ^ 2 * t)
+
 theorem criticalVelocityRescale_def [SMul ℝ E] [SMul ℝ F] (c : ℝ) (u : E → ℝ → F) (x : E) (t : ℝ) :
     criticalVelocityRescale c u x t = c • u (c • x) (c ^ 2 * t) := rfl
+
 @[simp, grind =] theorem criticalVelocityRescale_apply [SMul ℝ E] [SMul ℝ F] (c : ℝ)
     (u : E → ℝ → F) (x : E) (t : ℝ) :
     criticalVelocityRescale c u x t = c • u (c • x) (c ^ 2 * t) := rfl
+
 @[simp] theorem criticalVelocityRescale_zero [SMul ℝ E] [Zero F] [SMulWithZero ℝ F] (c : ℝ) :
     criticalVelocityRescale c (0 : E → ℝ → F) = 0 := by ext x t; simp
 
 /-- Critical Navier–Stokes pressure rescaling `p_c(x, t) = c² p(c • x, c² t)`. -/
 def criticalPressureRescale [SMul ℝ E] (c : ℝ) (p : E → ℝ → ℝ) (x : E) (t : ℝ) : ℝ :=
   c ^ 2 * p (c • x) (c ^ 2 * t)
+
 theorem criticalPressureRescale_def [SMul ℝ E] (c : ℝ) (p : E → ℝ → ℝ) (x : E) (t : ℝ) :
     criticalPressureRescale c p x t = c ^ 2 * p (c • x) (c ^ 2 * t) := rfl
+
 @[simp, grind =] theorem criticalPressureRescale_apply [SMul ℝ E] (c : ℝ) (p : E → ℝ → ℝ)
     (x : E) (t : ℝ) : criticalPressureRescale c p x t = c ^ 2 * p (c • x) (c ^ 2 * t) := rfl
+
 @[simp] theorem criticalPressureRescale_zero [SMul ℝ E] (c : ℝ) :
     criticalPressureRescale c (0 : E → ℝ → ℝ) = 0 := by ext x t; simp
 
@@ -147,22 +156,28 @@ theorem aestronglyMeasurable_heatExtension {a : E → ℝ} (ha : AEStronglyMeasu
 /-- Componentwise heat extension of a vector field `a : E → EuclideanSpace ℝ (Fin m)`. -/
 def vecHeatExtension {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m)) (x : E) (t : ℝ) :
     EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun j ↦ heatExtension (fun y ↦ a y j) x t
+
 theorem vecHeatExtension_def {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m)) (x : E) (t : ℝ) :
     vecHeatExtension a x t = WithLp.toLp 2 fun j ↦ heatExtension (fun y ↦ a y j) x t := rfl
+
 @[simp, grind =] theorem vecHeatExtension_apply {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m))
     (x : E) (t : ℝ) (j : Fin m) :
     vecHeatExtension a x t j = heatExtension (fun y ↦ a y j) x t := rfl
+
 @[simp] theorem vecHeatExtension_zero {m : ℕ} (x : E) (t : ℝ) :
     vecHeatExtension (0 : E → EuclideanSpace ℝ (Fin m)) x t = 0 := by
   ext j; exact heatExtension_zero x t
+
 theorem vecHeatExtension_smul {m : ℕ} (c : ℝ) (a : E → EuclideanSpace ℝ (Fin m)) (x : E) (t : ℝ) :
     vecHeatExtension (c • a) x t = c • vecHeatExtension a x t := by
   ext j; exact heatExtension_smul c (fun y ↦ a y j) x t
+
 theorem vecHeatExtension_add {m : ℕ} {a b : E → EuclideanSpace ℝ (Fin m)} {x : E} {t : ℝ}
     (ha : ∀ j, Integrable (fun y : E ↦ TauCeti.heatKernel t (x - y) * a y j))
     (hb : ∀ j, Integrable (fun y : E ↦ TauCeti.heatKernel t (x - y) * b y j)) :
     vecHeatExtension (a + b) x t = vecHeatExtension a x t + vecHeatExtension b x t := by
   ext j; exact heatExtension_add (ha j) (hb j)
+
 /-- **Critical scaling covariance of the vector heat extension**: for `c > 0` and `t > 0`,
 `e^{tΔ}(a_c)(x) = c • (e^{c² t Δ} a)(c • x)`. -/
 theorem vecHeatExtension_criticalInitialRescale {m : ℕ} {c t : ℝ} (hc : 0 < c) (ht : 0 < t)
@@ -170,6 +185,7 @@ theorem vecHeatExtension_criticalInitialRescale {m : ℕ} {c t : ℝ} (hc : 0 < 
     vecHeatExtension (criticalInitialRescale c a) x t =
       c • vecHeatExtension a (c • x) (c ^ 2 * t) := by
   ext j; exact heatExtension_criticalInitialRescale hc ht (fun y ↦ a y j) x
+
 /-- Joint measurability of each coordinate of `vecHeatExtension a`. -/
 theorem aestronglyMeasurable_vecHeatExtension_coord {m : ℕ} {a : E → EuclideanSpace ℝ (Fin m)}
     (ha : AEStronglyMeasurable a volume) (j : Fin m) :
@@ -181,9 +197,11 @@ theorem aestronglyMeasurable_vecHeatExtension_coord {m : ℕ} {a : E → Euclide
 /-- Vector-valued homogeneous Besov seminorm `∑ j, ‖a_j‖_{Ḃ^{-1, ∞}_∞}`. -/
 def vecHomBesovNegOneInftySeminorm {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m)) : ℝ≥0∞ :=
   ∑ j : Fin m, homBesovNegOneInftySeminorm (fun y ↦ a y j)
+
 theorem vecHomBesovNegOneInftySeminorm_def {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m)) :
     vecHomBesovNegOneInftySeminorm a = ∑ j : Fin m, homBesovNegOneInftySeminorm (fun y ↦ a y j) :=
   rfl
+
 @[simp] theorem vecHomBesovNegOneInftySeminorm_zero {m : ℕ} :
     vecHomBesovNegOneInftySeminorm (0 : E → EuclideanSpace ℝ (Fin m)) = 0 :=
   Finset.sum_eq_zero fun _ _ ↦ homBesovNegOneInftySeminorm_zero
@@ -191,13 +209,16 @@ theorem vecHomBesovNegOneInftySeminorm_def {m : ℕ} (a : E → EuclideanSpace �
 /-- Membership in the vector-valued thermic Besov space `Ḃ^{-1, ∞}_∞(E; ℝᵐ)`. -/
 def MemVecHomBesovNegOneInfty {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m)) : Prop :=
   AEStronglyMeasurable a volume ∧ vecHomBesovNegOneInftySeminorm a < ⊤
+
 theorem memVecHomBesovNegOneInfty_def {m : ℕ} (a : E → EuclideanSpace ℝ (Fin m)) :
     MemVecHomBesovNegOneInfty a =
       (AEStronglyMeasurable a volume ∧ vecHomBesovNegOneInftySeminorm a < ⊤) := rfl
+
 @[simp, grind =] theorem memVecHomBesovNegOneInfty_iff {m : ℕ}
     {a : E → EuclideanSpace ℝ (Fin m)} :
     MemVecHomBesovNegOneInfty a ↔
       AEStronglyMeasurable a volume ∧ vecHomBesovNegOneInftySeminorm a < ⊤ := Iff.rfl
+
 theorem memVecHomBesovNegOneInfty_zero {m : ℕ} :
     MemVecHomBesovNegOneInfty (0 : E → EuclideanSpace ℝ (Fin m)) :=
   ⟨aestronglyMeasurable_zero, by simp⟩
@@ -206,10 +227,12 @@ theorem memVecHomBesovNegOneInfty_zero {m : ℕ} :
 def vecHeatCarlesonInitialSeminorm {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (a : E → EuclideanSpace ℝ (Fin m)) : ℝ≥0∞ :=
   ∑ j : Fin m, heatCarlesonInitialSeminorm α T (fun y ↦ a y j)
+
 theorem vecHeatCarlesonInitialSeminorm_def {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (a : E → EuclideanSpace ℝ (Fin m)) :
     vecHeatCarlesonInitialSeminorm α T a =
       ∑ j : Fin m, heatCarlesonInitialSeminorm α T (fun y ↦ a y j) := rfl
+
 @[simp] theorem vecHeatCarlesonInitialSeminorm_zero {m : ℕ} (α : ℝ) (T : ℝ≥0∞) :
     vecHeatCarlesonInitialSeminorm α T (0 : E → EuclideanSpace ℝ (Fin m)) = 0 :=
   Finset.sum_eq_zero fun _ _ ↦ heatCarlesonInitialSeminorm_zero α T
@@ -218,14 +241,17 @@ theorem vecHeatCarlesonInitialSeminorm_def {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
 def MemVecHeatCarlesonInitial {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (a : E → EuclideanSpace ℝ (Fin m)) : Prop :=
   AEStronglyMeasurable a volume ∧ vecHeatCarlesonInitialSeminorm α T a < ⊤
+
 theorem memVecHeatCarlesonInitial_def {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (a : E → EuclideanSpace ℝ (Fin m)) :
     MemVecHeatCarlesonInitial α T a =
       (AEStronglyMeasurable a volume ∧ vecHeatCarlesonInitialSeminorm α T a < ⊤) := rfl
+
 @[simp, grind =] theorem memVecHeatCarlesonInitial_iff {m : ℕ} {α : ℝ} {T : ℝ≥0∞}
     {a : E → EuclideanSpace ℝ (Fin m)} :
     MemVecHeatCarlesonInitial α T a ↔
       AEStronglyMeasurable a volume ∧ vecHeatCarlesonInitialSeminorm α T a < ⊤ := Iff.rfl
+
 theorem memVecHeatCarlesonInitial_zero {m : ℕ} (α : ℝ) (T : ℝ≥0∞) :
     MemVecHeatCarlesonInitial α T (0 : E → EuclideanSpace ℝ (Fin m)) :=
   ⟨aestronglyMeasurable_zero, by simp⟩
@@ -234,9 +260,11 @@ theorem memVecHeatCarlesonInitial_zero {m : ℕ} (α : ℝ) (T : ℝ≥0∞) :
 def vecKatoSolutionSeminorm {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (u : E → ℝ → EuclideanSpace ℝ (Fin m)) : ℝ≥0∞ :=
   ∑ j : Fin m, katoSolutionSeminorm α T (fun y t ↦ u y t j)
+
 theorem vecKatoSolutionSeminorm_def {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (u : E → ℝ → EuclideanSpace ℝ (Fin m)) :
     vecKatoSolutionSeminorm α T u = ∑ j : Fin m, katoSolutionSeminorm α T (fun y t ↦ u y t j) := rfl
+
 @[simp] theorem vecKatoSolutionSeminorm_zero {m : ℕ} (α : ℝ) (T : ℝ≥0∞) :
     vecKatoSolutionSeminorm α T (0 : E → ℝ → EuclideanSpace ℝ (Fin m)) = 0 :=
   Finset.sum_eq_zero fun _ _ ↦ katoSolutionSeminorm_zero α T
@@ -244,12 +272,15 @@ theorem vecKatoSolutionSeminorm_def {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
 /-- Membership in the vector-valued Kato solution space `X_{n + 2α, T}(E × (0, ∞); ℝᵐ)`. -/
 def MemVecKatoSolution {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (u : E → ℝ → EuclideanSpace ℝ (Fin m)) : Prop := vecKatoSolutionSeminorm α T u < ⊤
+
 theorem memVecKatoSolution_def {m : ℕ} (α : ℝ) (T : ℝ≥0∞)
     (u : E → ℝ → EuclideanSpace ℝ (Fin m)) :
     MemVecKatoSolution α T u = (vecKatoSolutionSeminorm α T u < ⊤) := rfl
+
 @[simp, grind =] theorem memVecKatoSolution_iff {m : ℕ} {α : ℝ} {T : ℝ≥0∞}
     {u : E → ℝ → EuclideanSpace ℝ (Fin m)} :
     MemVecKatoSolution α T u ↔ vecKatoSolutionSeminorm α T u < ⊤ := Iff.rfl
+
 theorem memVecKatoSolution_zero {m : ℕ} (α : ℝ) (T : ℝ≥0∞) :
     MemVecKatoSolution α T (0 : E → ℝ → EuclideanSpace ℝ (Fin m)) := by simp
 

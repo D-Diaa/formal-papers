@@ -60,31 +60,40 @@ section HelmholtzKernels
 /-- 2D outgoing Helmholtz single-layer kernel $G_k(x, y) = \frac{i}{4} H_0^{(1)}(k \|x - y\|)$. -/
 def helmholtzSingleKernel (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (Complex.I / 4) * Complex.hankelH1Int 0 (k * ‖x - y‖)
+
 theorem helmholtzSingleKernel_def (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleKernel k x y = (Complex.I / 4) * Complex.hankelH1Int 0 (k * ‖x - y‖) := rfl
+
 @[simp, grind =] theorem helmholtzSingleKernel_apply (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleKernel k x y = (Complex.I / 4) * Complex.hankelH1Int 0 (k * ‖x - y‖) := rfl
+
 theorem helmholtzSingleKernel_eq_helmholtzFundSol (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleKernel k x y = Elasticity.helmholtzFundSol k x y := by
   rw [helmholtzSingleKernel_def, Elasticity.helmholtzFundSol_def]
+
 theorem helmholtzSingleKernel_comm (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleKernel k x y = helmholtzSingleKernel k y x := by
   simp only [helmholtzSingleKernel_def, norm_sub_rev]
+
 theorem helmholtzSingleKernel_self (k : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleKernel k x x = Complex.I / 4 := by simp [Complex.hankelH1Int_def]
+
 theorem helmholtzSingleKernel_ne_zero {k : ℝ} (hk : 0 < k)
     {x y : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) : helmholtzSingleKernel k x y ≠ 0 := by
   rw [helmholtzSingleKernel_eq_helmholtzFundSol]; exact Elasticity.helmholtzFundSol_ne_zero hk hxy
+
 theorem contDiffAt_helmholtzSingleKernel_left {k : ℝ} (hk : 0 < k)
     {x y : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) :
     ContDiffAt ℝ ∞ (fun z ↦ helmholtzSingleKernel k z y) x := by
   simp_rw [helmholtzSingleKernel_eq_helmholtzFundSol]
   exact Elasticity.contDiffAt_helmholtzFundSol_left hk hxy
+
 theorem contDiffAt_helmholtzSingleKernel_right {k : ℝ} (hk : 0 < k)
     {x y : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) :
     ContDiffAt ℝ ∞ (fun z ↦ helmholtzSingleKernel k x z) y := by
   simp_rw [helmholtzSingleKernel_eq_helmholtzFundSol]
   exact Elasticity.contDiffAt_helmholtzFundSol_right hk hxy
+
 theorem contDiffOn_helmholtzSingleKernel {k : ℝ} (hk : 0 < k) :
     ContDiffOn ℝ ∞ (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
       helmholtzSingleKernel k p.1 p.2) {p | p.1 ≠ p.2} := by
@@ -93,6 +102,7 @@ theorem contDiffOn_helmholtzSingleKernel {k : ℝ} (hk : 0 < k) :
     contDiffAt_const.mul ((contDiffAt_norm ℝ hsub).comp p (contDiffAt_fst.sub contDiffAt_snd))
   exact (contDiffAt_const.mul ((Complex.contDiffAt_hankelH1Int 0
     (mul_pos hk (norm_pos_iff.mpr hsub))).comp p hnorm)).contDiffWithinAt
+
 theorem laplacian_helmholtzSingleKernel_add_sq_eq_zero {k : ℝ} (hk : 0 < k)
     {x y : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) :
     Δ (fun z ↦ helmholtzSingleKernel k z y) x + (k : ℂ) ^ 2 * helmholtzSingleKernel k x y = 0 := by
@@ -107,27 +117,34 @@ H_1^{(1)}(k \|x - y\|)$. -/
 def helmholtzDoubleKernel (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (Complex.I * (k : ℂ) / 4) * ((inner ℝ (x - y) νy : ℂ) / (‖x - y‖ : ℂ)) *
     Complex.hankelH1Int 1 (k * ‖x - y‖)
+
 theorem helmholtzDoubleKernel_def (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleKernel k x y νy = (Complex.I * (k : ℂ) / 4) *
       ((inner ℝ (x - y) νy : ℂ) / (‖x - y‖ : ℂ)) * Complex.hankelH1Int 1 (k * ‖x - y‖) := rfl
+
 @[simp, grind =] theorem helmholtzDoubleKernel_apply (k : ℝ)
     (x y νy : EuclideanSpace ℝ (Fin 2)) : helmholtzDoubleKernel k x y νy =
       (Complex.I * (k : ℂ) / 4) * ((inner ℝ (x - y) νy : ℂ) / (‖x - y‖ : ℂ)) *
         Complex.hankelH1Int 1 (k * ‖x - y‖) := rfl
+
 theorem helmholtzDoubleKernel_self (k : ℝ) (x νy : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleKernel k x x νy = 0 := by simp
+
 theorem helmholtzDoubleKernel_neg_right (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleKernel k x y (-νy) = -helmholtzDoubleKernel k x y νy := by
   simp only [helmholtzDoubleKernel_def, inner_neg_right, Complex.ofReal_neg, neg_div, mul_neg,
     neg_mul]
+
 theorem helmholtzDoubleKernel_smul_right (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) (c : ℝ)
     (νy : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleKernel k x y (c • νy) = (c : ℂ) * helmholtzDoubleKernel k x y νy := by
   simp only [helmholtzDoubleKernel_def, inner_smul_right, Complex.ofReal_mul]; ring
+
 theorem helmholtzDoubleKernel_add_right (k : ℝ) (x y ν₁ ν₂ : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleKernel k x y (ν₁ + ν₂) =
       helmholtzDoubleKernel k x y ν₁ + helmholtzDoubleKernel k x y ν₂ := by
   simp only [helmholtzDoubleKernel_def, inner_add_right, Complex.ofReal_add, add_div]; ring
+
 private lemma hasFDerivAt_norm_sub_right {x y : E₂} (hxy : x ≠ y) :
     HasFDerivAt (fun z : E₂ ↦ ‖x - z‖) (-((‖x - y‖)⁻¹ • innerSL ℝ (x - y))) y := by
   have hpos : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
@@ -140,6 +157,7 @@ private lemma hasFDerivAt_norm_sub_right {x y : E₂} (hxy : x ≠ y) :
     (Real.sqrt_sq (norm_nonneg (x - z))).symm)).congr_fderiv ?_
   ext v; simp [Real.sqrt_sq hpos.le, smul_eq_mul, nsmul_eq_mul]
   field_simp [hpos.ne']
+
 /-- Full Fréchet derivative of $z \mapsto G_k(x, z)$ at $y \ne x$ ($k > 0$). -/
 theorem hasFDerivAt_helmholtzSingleKernel_right {k : ℝ} (hk : 0 < k)
     {x y : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) :
@@ -157,6 +175,7 @@ theorem hasFDerivAt_helmholtzSingleKernel_right {k : ℝ} (hk : 0 < k)
     Complex.ofRealCLM_apply, innerSL_apply_apply, ContinuousLinearMap.toSpanSingleton_apply,
     smul_eq_mul, Complex.real_smul, Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_inv]
   field_simp [Complex.ofReal_ne_zero.mpr hpos.ne']
+
 theorem helmholtzDoubleKernel_eq_fderiv_right {k : ℝ} (hk : 0 < k)
     {x y νy : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) :
     helmholtzDoubleKernel k x y νy = fderiv ℝ (fun z ↦ helmholtzSingleKernel k x z) y νy := by
@@ -164,6 +183,7 @@ theorem helmholtzDoubleKernel_eq_fderiv_right {k : ℝ} (hk : 0 < k)
   simp only [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply,
     Complex.ofRealCLM_apply, innerSL_apply_apply, helmholtzDoubleKernel_def, smul_eq_mul]
   rw [real_inner_comm]; ring
+
 theorem helmholtzDoubleKernel_eq_neg_fderiv_left {k : ℝ} (hk : 0 < k)
     {x y νy : EuclideanSpace ℝ (Fin 2)} (hxy : x ≠ y) :
     helmholtzDoubleKernel k x y νy = -fderiv ℝ (fun z ↦ helmholtzSingleKernel k z y) x νy := by
@@ -172,6 +192,7 @@ theorem helmholtzDoubleKernel_eq_neg_fderiv_left {k : ℝ} (hk : 0 < k)
     ← helmholtzDoubleKernel_eq_fderiv_right hk hxy.symm, helmholtzDoubleKernel_def,
     helmholtzDoubleKernel_def, norm_sub_rev, ← neg_sub x y, inner_neg_left, Complex.ofReal_neg]
   ring
+
 theorem contDiffOn_helmholtzDoubleKernel {k : ℝ} (hk : 0 < k) :
     ContDiffOn ℝ ∞
       (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
@@ -235,42 +256,55 @@ section ColtonKressSplitting
 /-- Even entire cofactor $\widetilde{J}_0(s) = \sum_{j=0}^\infty \frac{(-1)^j}{(j!)^2 4^j} s^j$. -/
 def besselJZeroSq (s : ℝ) : ℝ :=
   ∑' j : ℕ, (-1 : ℝ) ^ j / ((j.factorial : ℝ) ^ 2 * (4 : ℝ) ^ j) * s ^ j
+
 theorem besselJZeroSq_def (s : ℝ) : besselJZeroSq s =
     ∑' j : ℕ, (-1 : ℝ) ^ j / ((j.factorial : ℝ) ^ 2 * (4 : ℝ) ^ j) * s ^ j := rfl
+
 @[simp, grind =] theorem besselJZeroSq_apply (s : ℝ) : besselJZeroSq s =
     ∑' j : ℕ, (-1 : ℝ) ^ j / ((j.factorial : ℝ) ^ 2 * (4 : ℝ) ^ j) * s ^ j := rfl
+
 /-- Even entire cofactor $\widetilde{J}_1(s)$. -/
 def besselJOneDivSq (s : ℝ) : ℝ := ∑' j : ℕ, (-1 : ℝ) ^ j /
     ((j.factorial : ℝ) * ((j + 1).factorial : ℝ) * (2 : ℝ) ^ (2 * j + 1)) * s ^ j
+
 theorem besselJOneDivSq_def (s : ℝ) : besselJOneDivSq s = ∑' j : ℕ, (-1 : ℝ) ^ j /
     ((j.factorial : ℝ) * ((j + 1).factorial : ℝ) * (2 : ℝ) ^ (2 * j + 1)) * s ^ j := rfl
+
 @[simp, grind =] theorem besselJOneDivSq_apply (s : ℝ) : besselJOneDivSq s = ∑' j : ℕ,
     (-1 : ℝ) ^ j / ((j.factorial : ℝ) * ((j + 1).factorial : ℝ) * (2 : ℝ) ^ (2 * j + 1)) * s ^ j :=
   rfl
+
 /-- Even entire Neumann cofactor $\widetilde{Y}_0(s)$. -/
 def besselYZeroSeriesSq (s : ℝ) : ℝ :=
   ∑' j : ℕ, (-1 : ℝ) ^ j * (2 * (harmonic j : ℝ)) / ((j.factorial : ℝ) ^ 2 * (4 : ℝ) ^ j) * s ^ j
+
 theorem besselYZeroSeriesSq_def (s : ℝ) : besselYZeroSeriesSq s = ∑' j : ℕ,
     (-1 : ℝ) ^ j * (2 * (harmonic j : ℝ)) / ((j.factorial : ℝ) ^ 2 * (4 : ℝ) ^ j) * s ^ j := rfl
+
 @[simp, grind =] theorem besselYZeroSeriesSq_apply (s : ℝ) : besselYZeroSeriesSq s = ∑' j : ℕ,
     (-1 : ℝ) ^ j * (2 * (harmonic j : ℝ)) / ((j.factorial : ℝ) ^ 2 * (4 : ℝ) ^ j) * s ^ j := rfl
+
 /-- Even entire Neumann cofactor $\widetilde{Y}_1(s)$. -/
 def besselYOneDivSq (s : ℝ) : ℝ :=
   ∑' j : ℕ, (-1 : ℝ) ^ j * ((harmonic j : ℝ) + (harmonic (j + 1) : ℝ)) /
     ((j.factorial : ℝ) * ((j + 1).factorial : ℝ) * (2 : ℝ) ^ (2 * j + 1)) * s ^ j
+
 theorem besselYOneDivSq_def (s : ℝ) : besselYOneDivSq s =
     ∑' j : ℕ, (-1 : ℝ) ^ j * ((harmonic j : ℝ) + (harmonic (j + 1) : ℝ)) /
       ((j.factorial : ℝ) * ((j + 1).factorial : ℝ) * (2 : ℝ) ^ (2 * j + 1)) * s ^ j := rfl
+
 @[simp, grind =] theorem besselYOneDivSq_apply (s : ℝ) : besselYOneDivSq s =
     ∑' j : ℕ, (-1 : ℝ) ^ j * ((harmonic j : ℝ) + (harmonic (j + 1) : ℝ)) /
       ((j.factorial : ℝ) * ((j + 1).factorial : ℝ) * (2 : ℝ) ^ (2 * j + 1)) * s ^ j := rfl
 
 private lemma harmonic_nonneg_real (n : ℕ) : 0 ≤ (harmonic n : ℝ) := by
   induction n with | zero => simp | succ n ih => rw [harmonic_succ]; push_cast; positivity
+
 private lemma harmonic_le_nat (n : ℕ) : (harmonic n : ℝ) ≤ n := by
   induction n with | zero => simp | succ n ih =>
     rw [harmonic_succ]; push_cast
     linarith [inv_le_one_of_one_le₀ (by linarith [n.cast_nonneg (α := ℝ)] : (1 : ℝ) ≤ n + 1)]
+
 private lemma analyticOnNhd_of_coeff_bound {a : ℕ → ℝ}
     (ha : ∀ j : ℕ, |a j| ≤ 2 * (1 / 4 : ℝ) ^ j / (j.factorial : ℝ)) :
     AnalyticOnNhd ℝ (fun s : ℝ ↦ ∑' j : ℕ, a j * s ^ j) Set.univ := by
@@ -334,42 +368,54 @@ private lemma coeff_bound_besselYOneDivSq (j : ℕ) :
     linarith [(harmonic_le_nat j).trans (Nat.cast_le.mpr (Nat.le_succ j)), harmonic_le_nat (j + 1),
       show ((j + 1 : ℕ) : ℝ) ≤ ((j + 1).factorial : ℝ) from
         Nat.cast_le.mpr (Nat.self_le_factorial (j + 1))])
+
 theorem besselJZeroSq_zero : besselJZeroSq 0 = 1 := by
   rw [besselJZeroSq_def, tsum_eq_single 0] <;> simp +contextual
+
 theorem besselJOneDivSq_zero : besselJOneDivSq 0 = 1 / 2 := by
   rw [besselJOneDivSq_def, tsum_eq_single 0] <;> simp +contextual
+
 theorem besselYZeroSeriesSq_zero : besselYZeroSeriesSq 0 = 0 := by
   rw [besselYZeroSeriesSq_def, tsum_eq_single 0] <;> simp +contextual
+
 theorem besselYOneDivSq_zero : besselYOneDivSq 0 = 1 / 2 := by
   rw [besselYOneDivSq_def, tsum_eq_single 0] <;> simp +contextual
+
 theorem analyticOnNhd_besselJZeroSq : AnalyticOnNhd ℝ besselJZeroSq Set.univ :=
   analyticOnNhd_of_coeff_bound fun j ↦ by
     simpa using coeff_bound_zero_like zero_le_one
       (by linarith [show (1 : ℝ) ≤ j.factorial by exact_mod_cast Nat.factorial_pos j])
+
 theorem analyticOnNhd_besselJOneDivSq : AnalyticOnNhd ℝ besselJOneDivSq Set.univ :=
   analyticOnNhd_of_coeff_bound coeff_bound_besselJOneDivSq
+
 theorem analyticOnNhd_besselYZeroSeriesSq : AnalyticOnNhd ℝ besselYZeroSeriesSq Set.univ :=
   analyticOnNhd_of_coeff_bound fun j ↦
     coeff_bound_zero_like (mul_nonneg zero_le_two (harmonic_nonneg_real j))
       (mul_le_mul_of_nonneg_left
         ((harmonic_le_nat j).trans (Nat.cast_le.mpr (Nat.self_le_factorial j))) zero_le_two)
+
 theorem analyticOnNhd_besselYOneDivSq : AnalyticOnNhd ℝ besselYOneDivSq Set.univ :=
   analyticOnNhd_of_coeff_bound coeff_bound_besselYOneDivSq
+
 theorem besselJZeroSq_sq (x : ℝ) : besselJZeroSq (x ^ 2) = Real.besselJ (0 : ℤ) x := by
   have hs := Real.hasSum_besselJ_natCast 0 x; simp only [Nat.cast_zero] at hs
   rw [besselJZeroSq_def, Int.cast_zero]
   exact (hs.congr_fun fun j ↦ by
     simp_rw [add_zero, div_pow, pow_mul, show (2 : ℝ) ^ 2 = 4 by norm_num]; ring).tsum_eq
+
 theorem mul_besselJOneDivSq_sq (x : ℝ) : x * besselJOneDivSq (x ^ 2) = Real.besselJ (1 : ℤ) x := by
   have hs := (summable_of_coeff_bound coeff_bound_besselJOneDivSq (x ^ 2)).hasSum.mul_left x
   rw [← besselJOneDivSq_def] at hs
   exact hs.unique ((Real.hasSum_besselJ_natCast 1 x).congr_fun fun j ↦ by
     simp_rw [div_pow, pow_add, pow_one, pow_mul, show (2 : ℝ) ^ 2 = 4 by norm_num]; ring)
+
 theorem besselYZeroSeriesSq_sq (x : ℝ) :
     besselYZeroSeriesSq (x ^ 2) = Real.besselYSeriesNat 0 x := by
   rw [besselYZeroSeriesSq_def]
   exact ((Real.hasSum_besselYSeriesNat 0 x).congr_fun fun j ↦ by
     simp_rw [add_zero, div_pow, pow_mul, show (2 : ℝ) ^ 2 = 4 by norm_num]; ring).tsum_eq
+
 theorem mul_besselYOneDivSq_sq (x : ℝ) :
     x * besselYOneDivSq (x ^ 2) = Real.besselYSeriesNat 1 x := by
   have hs := (summable_of_coeff_bound coeff_bound_besselYOneDivSq (x ^ 2)).hasSum.mul_left x
@@ -380,40 +426,49 @@ theorem mul_besselYOneDivSq_sq (x : ℝ) :
 /-- Smooth logarithmic cofactor $A_k(x, y) = -\frac{1}{4\pi} \widetilde{J}_0(k^2 \|x - y\|^2)$. -/
 def helmholtzSingleLogFactor (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   -(1 / (4 * (Real.pi : ℂ))) * (besselJZeroSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ)
+
 theorem helmholtzSingleLogFactor_def (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleLogFactor k x y =
       -(1 / (4 * (Real.pi : ℂ))) * (besselJZeroSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) := rfl
+
 @[simp, grind =] theorem helmholtzSingleLogFactor_apply (k : ℝ)
     (x y : EuclideanSpace ℝ (Fin 2)) : helmholtzSingleLogFactor k x y =
       -(1 / (4 * (Real.pi : ℂ))) * (besselJZeroSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) := rfl
+
 /-- Smooth analytic remainder $B_k(x, y)$ in the Colton--Kress single-layer splitting. -/
 def helmholtzSingleSmoothPart (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (Complex.I / 4 - 1 / (2 * (Real.pi : ℂ)) *
       ((Real.log (k / 2) : ℂ) + (Real.eulerMascheroniConstant : ℂ))) *
     (besselJZeroSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) +
   (1 / (4 * (Real.pi : ℂ))) * (besselYZeroSeriesSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ)
+
 theorem helmholtzSingleSmoothPart_def (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleSmoothPart k x y = (Complex.I / 4 - 1 / (2 * (Real.pi : ℂ)) *
         ((Real.log (k / 2) : ℂ) + (Real.eulerMascheroniConstant : ℂ))) *
       (besselJZeroSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) +
     (1 / (4 * (Real.pi : ℂ))) * (besselYZeroSeriesSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) := rfl
+
 @[simp, grind =] theorem helmholtzSingleSmoothPart_apply (k : ℝ)
     (x y : EuclideanSpace ℝ (Fin 2)) : helmholtzSingleSmoothPart k x y =
       (Complex.I / 4 - 1 / (2 * (Real.pi : ℂ)) *
           ((Real.log (k / 2) : ℂ) + (Real.eulerMascheroniConstant : ℂ))) *
         (besselJZeroSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) +
       (1 / (4 * (Real.pi : ℂ))) * (besselYZeroSeriesSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) := rfl
+
 /-- Smooth logarithmic cofactor $C_k(x, y; \nu_y)$ in the Colton--Kress double-layer splitting. -/
 def helmholtzDoubleLogFactor (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   -((k : ℂ) ^ 2 / (4 * (Real.pi : ℂ))) * (inner ℝ (x - y) νy : ℂ) *
     (besselJOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ)
+
 theorem helmholtzDoubleLogFactor_def (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleLogFactor k x y νy = -((k : ℂ) ^ 2 / (4 * (Real.pi : ℂ))) *
       (inner ℝ (x - y) νy : ℂ) * (besselJOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) := rfl
+
 @[simp, grind =] theorem helmholtzDoubleLogFactor_apply (k : ℝ)
     (x y νy : EuclideanSpace ℝ (Fin 2)) : helmholtzDoubleLogFactor k x y νy =
       -((k : ℂ) ^ 2 / (4 * (Real.pi : ℂ))) * (inner ℝ (x - y) νy : ℂ) *
         (besselJOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) := rfl
+
 /-- Smooth analytic remainder $D_k(x, y; \nu_y)$ in the Colton--Kress double-layer splitting. -/
 def helmholtzDoubleSmoothPart (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (inner ℝ (x - y) νy : ℂ) * (k : ℂ) ^ 2 *
@@ -421,12 +476,14 @@ def helmholtzDoubleSmoothPart (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) :
         ((Real.log (k / 2) : ℂ) + (Real.eulerMascheroniConstant : ℂ))) *
       (besselJOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) +
     (1 / (4 * (Real.pi : ℂ))) * (besselYOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ))
+
 theorem helmholtzDoubleSmoothPart_def (k : ℝ) (x y νy : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleSmoothPart k x y νy = (inner ℝ (x - y) νy : ℂ) * (k : ℂ) ^ 2 *
       ((Complex.I / 4 - 1 / (2 * (Real.pi : ℂ)) *
           ((Real.log (k / 2) : ℂ) + (Real.eulerMascheroniConstant : ℂ))) *
         (besselJOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ) +
       (1 / (4 * (Real.pi : ℂ))) * (besselYOneDivSq (k ^ 2 * ‖x - y‖ ^ 2) : ℂ)) := rfl
+
 @[simp, grind =] theorem helmholtzDoubleSmoothPart_apply (k : ℝ)
     (x y νy : EuclideanSpace ℝ (Fin 2)) : helmholtzDoubleSmoothPart k x y νy =
       (inner ℝ (x - y) νy : ℂ) * (k : ℂ) ^ 2 *
@@ -449,6 +506,7 @@ private lemma analyticOnNhd_bessel_clm {X : Type*} [NormedAddCommGroup X] [Norme
 
 private noncomputable abbrev pairDiffCLM : E₂ × E₂ →L[ℝ] E₂ :=
   ContinuousLinearMap.fst ℝ E₂ E₂ - ContinuousLinearMap.snd ℝ E₂ E₂
+
 private noncomputable abbrev tripleDiffCLM : E₂ × E₂ × E₂ →L[ℝ] E₂ :=
   ContinuousLinearMap.fst ℝ E₂ (E₂ × E₂) -
     (ContinuousLinearMap.fst ℝ E₂ E₂).comp (ContinuousLinearMap.snd ℝ E₂ (E₂ × E₂))
@@ -471,6 +529,7 @@ theorem analyticOnNhd_helmholtzSingleLogFactor (k : ℝ) :
     AnalyticOnNhd ℝ (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
       helmholtzSingleLogFactor k p.1 p.2) Set.univ :=
   analyticOnNhd_const.mul (analyticOnNhd_bessel_clm analyticOnNhd_besselJZeroSq k pairDiffCLM)
+
 theorem analyticOnNhd_helmholtzSingleSmoothPart (k : ℝ) :
     AnalyticOnNhd ℝ (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
       helmholtzSingleSmoothPart k p.1 p.2) Set.univ :=
@@ -478,12 +537,14 @@ theorem analyticOnNhd_helmholtzSingleSmoothPart (k : ℝ) :
       (analyticOnNhd_bessel_clm analyticOnNhd_besselJZeroSq k pairDiffCLM)).add
     (analyticOnNhd_const.mul
       (analyticOnNhd_bessel_clm analyticOnNhd_besselYZeroSeriesSq k pairDiffCLM))
+
 theorem analyticOnNhd_helmholtzDoubleLogFactor (k : ℝ) :
     AnalyticOnNhd ℝ
       (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
         helmholtzDoubleLogFactor k p.1 p.2.1 p.2.2) Set.univ :=
   (analyticOnNhd_const.mul analyticOnNhd_inner_sub_triple).mul
     (analyticOnNhd_bessel_clm analyticOnNhd_besselJOneDivSq k tripleDiffCLM)
+
 theorem analyticOnNhd_helmholtzDoubleSmoothPart (k : ℝ) :
     AnalyticOnNhd ℝ
       (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
@@ -559,37 +620,46 @@ section LayerPotentials
 def helmholtzSingleLayerPotential (k : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ∫ t in a..b, helmholtzSingleKernel k x (γ t) * (curveSpeed (deriv γ) t : ℂ) * ψ t
+
 theorem helmholtzSingleLayerPotential_def (k : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) : helmholtzSingleLayerPotential k γ a b ψ x =
       ∫ t in a..b, helmholtzSingleKernel k x (γ t) * (curveSpeed (deriv γ) t : ℂ) * ψ t := rfl
+
 @[simp, grind =] theorem helmholtzSingleLayerPotential_apply (k : ℝ)
     (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleLayerPotential k γ a b ψ x =
       ∫ t in a..b, helmholtzSingleKernel k x (γ t) * (curveSpeed (deriv γ) t : ℂ) * ψ t := rfl
+
 /-- Parametrized 2D Helmholtz double-layer potential. -/
 def helmholtzDoubleLayerPotential (k : ℝ) (γ ν : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ∫ t in a..b, helmholtzDoubleKernel k x (γ t) (ν t) * (curveSpeed (deriv γ) t : ℂ) * ψ t
+
 theorem helmholtzDoubleLayerPotential_def (k : ℝ) (γ ν : ℝ → EuclideanSpace ℝ (Fin 2))
     (a b : ℝ) (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleLayerPotential k γ ν a b ψ x = ∫ t in a..b,
       helmholtzDoubleKernel k x (γ t) (ν t) * (curveSpeed (deriv γ) t : ℂ) * ψ t := rfl
+
 @[simp, grind =] theorem helmholtzDoubleLayerPotential_apply (k : ℝ)
     (γ ν : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleLayerPotential k γ ν a b ψ x = ∫ t in a..b,
       helmholtzDoubleKernel k x (γ t) (ν t) * (curveSpeed (deriv γ) t : ℂ) * ψ t := rfl
+
 theorem helmholtzSingleLayerPotential_zero_density (k : ℝ)
     (γ : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleLayerPotential k γ a b 0 x = 0 := by simp
+
 theorem helmholtzDoubleLayerPotential_zero_density (k : ℝ)
     (γ ν : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleLayerPotential k γ ν a b 0 x = 0 := by simp
+
 theorem helmholtzSingleLayerPotential_smul_density (k : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin 2))
     (a b : ℝ) (c : ℂ) (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzSingleLayerPotential k γ a b (fun t ↦ c * ψ t) x =
       c * helmholtzSingleLayerPotential k γ a b ψ x := by
   simp only [helmholtzSingleLayerPotential_def, ← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun _ _ ↦ by ring
+
 theorem helmholtzDoubleLayerPotential_smul_density (k : ℝ) (γ ν : ℝ → EuclideanSpace ℝ (Fin 2))
     (a b : ℝ) (c : ℂ) (ψ : ℝ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     helmholtzDoubleLayerPotential k γ ν a b (fun t ↦ c * ψ t) x =
@@ -702,6 +772,7 @@ private lemma singleLayer_smooth_and_pde {k a b : ℝ} (hab : a ≤ b) (hk : 0 <
     (contDiffOn_helmholtzSingleKernel hk) (fun _ hx t ht hxy ↦ hx ⟨t, ht, hxy.symm⟩)
     (fun _ hx t ht ↦ laplacian_helmholtzSingleKernel_add_sq_eq_zero hk fun hxy ↦
       hx ⟨t, ht, hxy.symm⟩)
+
 private lemma doubleLayer_smooth_and_pde {k a b : ℝ} (hab : a ≤ b) (hk : 0 < k)
     {γ ν : ℝ → E₂} (hγ : ContinuousOn γ (Set.Icc a b))
     (hspeed : ContinuousOn (curveSpeed (deriv γ)) (Set.Icc a b))
@@ -723,6 +794,7 @@ theorem contDiffOn_helmholtzSingleLayerPotential {k a b : ℝ} (hab : a ≤ b) (
     {ψ : ℝ → ℂ} (hψ : IntervalIntegrable ψ volume a b) :
     ContDiffOn ℝ ∞ (helmholtzSingleLayerPotential k γ a b ψ) {x | x ∉ γ '' Set.Icc a b} :=
   (singleLayer_smooth_and_pde hab hk hγ hspeed hψ).1
+
 theorem laplacian_helmholtzSingleLayerPotential_add_sq_eq_zero {k a b : ℝ} (hab : a ≤ b)
     (hk : 0 < k) {γ : ℝ → EuclideanSpace ℝ (Fin 2)} (hγ : ContinuousOn γ (Set.Icc a b))
     (hspeed : ContinuousOn (curveSpeed (deriv γ)) (Set.Icc a b))
@@ -731,12 +803,14 @@ theorem laplacian_helmholtzSingleLayerPotential_add_sq_eq_zero {k a b : ℝ} (ha
     Δ (helmholtzSingleLayerPotential k γ a b ψ) x +
       (k : ℂ) ^ 2 * helmholtzSingleLayerPotential k γ a b ψ x = 0 :=
   (singleLayer_smooth_and_pde hab hk hγ hspeed hψ).2 x hx
+
 theorem contDiffOn_helmholtzDoubleLayerPotential {k a b : ℝ} (hab : a ≤ b) (hk : 0 < k)
     {γ ν : ℝ → EuclideanSpace ℝ (Fin 2)} (hγ : ContinuousOn γ (Set.Icc a b))
     (hspeed : ContinuousOn (curveSpeed (deriv γ)) (Set.Icc a b))
     (hν : ContinuousOn ν (Set.Icc a b)) {ψ : ℝ → ℂ} (hψ : IntervalIntegrable ψ volume a b) :
     ContDiffOn ℝ ∞ (helmholtzDoubleLayerPotential k γ ν a b ψ) {x | x ∉ γ '' Set.Icc a b} :=
   (doubleLayer_smooth_and_pde hab hk hγ hspeed hν hψ).1
+
 theorem laplacian_helmholtzDoubleLayerPotential_add_sq_eq_zero {k a b : ℝ} (hab : a ≤ b)
     (hk : 0 < k) {γ ν : ℝ → EuclideanSpace ℝ (Fin 2)} (hγ : ContinuousOn γ (Set.Icc a b))
     (hspeed : ContinuousOn (curveSpeed (deriv γ)) (Set.Icc a b))
@@ -791,11 +865,13 @@ private lemma hasDerivAt_unitCircleCurve (t : ℝ) : HasDerivAt unitCircleCurve
     hasDerivAt_pi.mpr fun i ↦ by fin_cases i <;> [exact hcos; exact hsin]
   exact (e.hasFDerivAt.comp_hasDerivAt t hpi).congr_of_eventuallyEq
     (Eventually.of_forall fun _ ↦ rfl)
+
 private lemma norm_unitCircleCurve (t : ℝ) : ‖unitCircleCurve t‖ = 1 := by
   have hsq : ‖unitCircleCurve t‖ ^ 2 = 1 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
     simp [unitCircleCurve_apply_zero, unitCircleCurve_apply_one, Real.cos_sq_add_sin_sq]
   nlinarith [norm_nonneg (unitCircleCurve t)]
+
 private lemma curveSpeed_deriv_unitCircleCurve (t : ℝ) :
     curveSpeed (deriv unitCircleCurve) t = 2 * Real.pi := by
   rw [curveSpeed_apply, (hasDerivAt_unitCircleCurve t).deriv]
@@ -808,6 +884,7 @@ private lemma curveSpeed_deriv_unitCircleCurve (t : ℝ) :
       _ = (2 * Real.pi) ^ 2 := by rw [Real.sin_sq_add_cos_sq, mul_one]
   nlinarith [norm_nonneg (!₂[-(2 * Real.pi) * Real.sin (2 * Real.pi * t),
     2 * Real.pi * Real.cos (2 * Real.pi * t)] : E₂), Real.pi_pos]
+
 private lemma outerUnitNormalParam_deriv_unitCircleCurve (t : ℝ) :
     outerUnitNormalParam (deriv unitCircleCurve) t = unitCircleCurve t := by
   rw [outerUnitNormalParam_apply, (hasDerivAt_unitCircleCurve t).deriv,

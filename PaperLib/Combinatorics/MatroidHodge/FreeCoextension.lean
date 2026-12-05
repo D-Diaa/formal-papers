@@ -50,24 +50,30 @@ variable {K : Type*} [Field K] {E E₁ E₂ : Type*}
 /-- The matroid on `E` realized by coordinate functionals restricted to `L ≤ (E → K)`. -/
 def realizedMatroid (L : Submodule K (E → K)) : Matroid E :=
   Matroid.vectorMatroid K (fun e ↦ (LinearMap.proj (R := K) e).comp L.subtype) Set.univ
+
 /-- Definitional unfolding of `Submodule.realizedMatroid`. -/
 lemma realizedMatroid_def (L : Submodule K (E → K)) :
     L.realizedMatroid =
       Matroid.vectorMatroid K (fun e ↦ (LinearMap.proj (R := K) e).comp L.subtype) Set.univ := rfl
+
 /-- The ground set of `L.realizedMatroid` is `Set.univ`. -/
 @[simp, grind =] theorem realizedMatroid_ground (L : Submodule K (E → K)) :
     L.realizedMatroid.E = Set.univ := rfl
+
 /-- On a finite index type `E`, `L.realizedMatroid` is a finite matroid. -/
 instance instFiniteRealizedMatroid [Finite E] (L : Submodule K (E → K)) :
     L.realizedMatroid.Finite := ⟨Set.finite_univ⟩
+
 /-- Independence in `L.realizedMatroid` is `K`-linear independence of coordinate functionals. -/
 @[simp, grind =] theorem realizedMatroid_indep_iff (L : Submodule K (E → K)) (I : Set E) :
     L.realizedMatroid.Indep I ↔
       LinearIndependent K (fun e : I ↦ (LinearMap.proj (R := K) (e : E)).comp L.subtype) := by
   rw [realizedMatroid_def, Matroid.vectorMatroid_indep_iff, and_iff_right (subset_univ I)]
+
 /-- Every subspace-realized matroid `L.realizedMatroid` is `K`-representable. -/
 theorem realizedMatroid_isRepresentableOver (L : Submodule K (E → K)) :
     L.realizedMatroid.IsRepresentableOver K := Matroid.vectorMatroid_isRepresentableOver K _ univ
+
 /-- For a finite index type `E`, the rank of `L.realizedMatroid` equals `Module.finrank K L`. -/
 theorem realizedMatroid_rank_eq_finrank [Finite E] (L : Submodule K (E → K)) :
     L.realizedMatroid.rank = Module.finrank K L := by
@@ -78,6 +84,7 @@ theorem realizedMatroid_rank_eq_finrank [Finite E] (L : Submodule K (E → K)) :
   have hsum := Subspace.finrank_add_finrank_dualCoannihilator_eq (span K (v '' Set.univ))
   rw [hcoann, finrank_bot, add_zero] at hsum
   rw [realizedMatroid_def, Matroid.vectorMatroid_rank_eq_finrank K v Set.univ, hsum]
+
 /-- `e` is a loop of `L.realizedMatroid` iff every vector in `L` vanishes at coordinate `e`. -/
 theorem realizedMatroid_isLoop_iff (L : Submodule K (E → K)) (e : E) :
     L.realizedMatroid.IsLoop e ↔ ∀ x ∈ L, x e = 0 := by
@@ -86,12 +93,14 @@ theorem realizedMatroid_isLoop_iff (L : Submodule K (E → K)) (e : E) :
   rw [← hnot, realizedMatroid_indep_iff, linearIndependent_unique_iff, not_ne_iff]
   exact ⟨fun h x hx ↦ congrArg (fun f : Module.Dual K L ↦ f ⟨x, hx⟩) h,
     fun h ↦ LinearMap.ext fun ⟨x, hx⟩ ↦ h x hx⟩
+
 /-- `L.realizedMatroid` is loopless iff every coordinate is nonzero on some `x ∈ L`. -/
 theorem realizedMatroid_loopless_iff (L : Submodule K (E → K)) :
     L.realizedMatroid.Loopless ↔ ∀ e : E, ∃ x ∈ L, x e ≠ 0 := by
   rw [Matroid.loopless_iff_forall_not_isLoop]
   simp only [realizedMatroid_ground, mem_univ, true_implies, realizedMatroid_isLoop_iff, not_forall,
     exists_prop]
+
 /-- Coordinate relabeling `e : E₁ ≃ E₂` induces a matroid isomorphism on `realizedMatroid`. -/
 def realizedMatroidIsoOfCoordEquiv (L : Submodule K (E₁ → K)) (e : E₁ ≃ E₂) :
     L.realizedMatroid.Iso
@@ -118,6 +127,7 @@ def realizedMatroidIsoOfCoordEquiv (L : Submodule K (E₁ → K)) (e : E₁ ≃ 
     funext fun x ↦ LinearMap.ext fun u ↦ by change u.1 x.1 = φ u.1 (e x.1); simp [φ]
   rw [hcomp, LinearMap.linearIndependent_iff ψdual.toLinearMap
     (LinearMap.ker_eq_bot.mpr ψdual.injective), linearIndependent_equiv g]
+
 /-- Evaluation of `realizedMatroidIsoOfCoordEquiv` on ground elements. -/
 theorem realizedMatroidIsoOfCoordEquiv_apply (L : Submodule K (E₁ → K)) (e : E₁ ≃ E₂)
     (x : L.realizedMatroid.E) :
@@ -181,6 +191,7 @@ theorem isRepresentableOver_iff_exists_isIso_realizedMatroid {K : Type*} [Field 
       simp only [map_smul, Finsupp.lapply_apply, smul_eq_mul] at hx; exact hx
   · rintro ⟨_, L, ⟨e⟩⟩
     exact e.isRepresentableOver_iff.mpr L.realizedMatroid_isRepresentableOver
+
 /-- Real-to-complex scalar extension: every `ℝ`-representable matroid is `ℂ`-representable. -/
 theorem IsRepresentableOver.complex_of_real (hM : M.IsRepresentableOver ℝ) :
     M.IsRepresentableOver ℂ := by
@@ -219,27 +230,33 @@ noncomputable def reducedWhitneyCount (M : Matroid α) (i : ℕ) : ℤ :=
   if i ≤ M.rank then
     (MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] M.tuttePoly).coeff (M.rank - i)
   else 0
+
 /-- Unfolded definition of `Matroid.reducedWhitneyCount`. -/
 lemma reducedWhitneyCount_def (M : Matroid α) (i : ℕ) :
     M.reducedWhitneyCount i = if i ≤ M.rank then
       (MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] M.tuttePoly).coeff (M.rank - i)
     else 0 := rfl
+
 /-- Reduced Whitney counts vanish above the matroid rank. -/
 @[simp] theorem reducedWhitneyCount_eq_zero_of_rank_lt (M : Matroid α) {i : ℕ} (hi : M.rank < i) :
     M.reducedWhitneyCount i = 0 := by rw [reducedWhitneyCount_def, ite_eq_right (by omega)]
+
 /-- Isomorphic matroids have identical reduced Whitney counts. -/
 theorem Iso.reducedWhitneyCount_eq {N : Matroid β} (f : M.Iso N) (i : ℕ) :
     M.reducedWhitneyCount i = N.reducedWhitneyCount i := by
   rw [reducedWhitneyCount_def, reducedWhitneyCount_def, f.tuttePoly_eq, f.rank_eq]
+
 /-- If a finite matroid `M` contains a loop, every reduced Whitney count vanishes. -/
 theorem reducedWhitneyCount_eq_zero_of_isLoop [M.Finite] (he : M.IsLoop e) (i : ℕ) :
     M.reducedWhitneyCount i = 0 := by
   rw [reducedWhitneyCount_def, he.tuttePoly_eq, map_mul, MvPolynomial.aeval_X,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, zero_mul, coeff_zero, ite_self]
+
 private lemma eval_aeval_eq (f : Fin 2 → Polynomial ℤ) (a : ℤ) (p : MvPolynomial (Fin 2) ℤ) :
     (MvPolynomial.aeval f p).eval a = MvPolynomial.eval (fun i ↦ (f i).eval a) p := by
   induction p using MvPolynomial.induction_on with
   | C c => simp | add p q hp hq => simp [hp, hq] | mul_X p i hp => simp [hp]
+
 /-- For a nonempty finite matroid `M`, `M.reducedWhitneyCount i = 0` whenever `M.rank ≤ i`. -/
 theorem reducedWhitneyCount_eq_zero_of_rank_le [M.Finite] [M.Nonempty] {i : ℕ}
     (hi : M.rank ≤ i) : M.reducedWhitneyCount i = 0 := by
@@ -249,6 +266,7 @@ theorem reducedWhitneyCount_eq_zero_of_rank_le [M.Finite] [M.Nonempty] {i : ℕ}
       show (fun j : Fin 2 ↦ (![Polynomial.X, (0 : Polynomial ℤ)] j).eval 0) = ![0, 0]
         by ext j; fin_cases j <;> simp, eval_zero_zero_tuttePoly_of_nonempty]
   · exact reducedWhitneyCount_eq_zero_of_rank_lt M hlt
+
 /-- Coloop recurrence for `reducedWhitneyCount` on any finite matroid `M`. -/
 theorem reducedWhitneyCount_of_isColoop [M.Finite] (he : M.IsColoop e) (i : ℕ) :
     M.reducedWhitneyCount i =
@@ -261,6 +279,7 @@ theorem reducedWhitneyCount_of_isColoop [M.Finite] (he : M.IsColoop e) (i : ℕ)
   · rw [ite_eq_right hi]; split_ifs
     · rw [show (M ＼ {e}).rank + 1 - i = 0 by omega, coeff_X_mul_zero]
     · rfl
+
 /-- Strict-index coloop recurrence when `M ＼ {e}` is nonempty (e.g. `2 ≤ M.E.ncard`). -/
 theorem reducedWhitneyCount_of_isColoop_of_nonempty [M.Finite] (he : M.IsColoop e)
     [(M ＼ {e}).Nonempty] (i : ℕ) :
@@ -271,6 +290,7 @@ theorem reducedWhitneyCount_of_isColoop_of_nonempty [M.Finite] (he : M.IsColoop 
   · exact reducedWhitneyCount_eq_zero_of_rank_le (by omega)
   · omega
   · rfl
+
 /-- Tutte polynomial of a finite free (Boolean) matroid: $T_{B_E}(x, y) = x^{|E|}$. -/
 theorem tuttePoly_freeOn {E : Set α} (hE : E.Finite) :
     (freeOn E).tuttePoly = (MvPolynomial.X (0 : Fin 2)) ^ E.ncard := by
@@ -281,6 +301,7 @@ theorem tuttePoly_freeOn {E : Set α} (hE : E.Finite) :
   rw [hcol.tuttePoly_eq_deleteElem, show (freeOn (insert a s)) ＼ {a} = freeOn s by
     rw [delete_eq_restrict, freeOn_ground, insert_sdiff_self_of_notMem ha,
       freeOn_restrict (subset_insert a s)], ih, ncard_insert_of_notMem ha hs, pow_succ']
+
 /-- On any finite free matroid `freeOn E`, `reducedWhitneyCount i = if i = 0 then 1 else 0`. -/
 theorem reducedWhitneyCount_freeOn {E : Set α} (hE : E.Finite) (i : ℕ) :
     (freeOn E).reducedWhitneyCount i = if i = 0 then 1 else 0 := by
@@ -291,6 +312,7 @@ theorem reducedWhitneyCount_freeOn {E : Set α} (hE : E.Finite) (i : ℕ) :
   by_cases hi : i = 0
   · subst hi; simp
   · rw [ite_eq_right hi]; split_ifs <;> omega
+
 /-- For a finite loopless matroid `M`, `T_M(1, 0) = w^+_{r(M)}(M)`. -/
 theorem eval_one_zero_tuttePoly_eq_unsignedWhitneyFirst_rank [M.Finite] [M.Loopless] :
     MvPolynomial.eval ![1, 0] M.tuttePoly = M.unsignedWhitneyFirst M.rank := by
@@ -303,6 +325,7 @@ theorem eval_one_zero_tuttePoly_eq_unsignedWhitneyFirst_rank [M.Finite] [M.Loopl
       by ext j; fin_cases j <;> simp] at h0
   rw [unsignedWhitneyFirst_def, h0, ← mul_assoc, ← pow_add,
     show M.rank + M.rank = 2 * M.rank by omega, pow_mul]; norm_num
+
 private lemma coeff_one_aeval_X_zero (p : MvPolynomial (Fin 2) ℤ) :
     (MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] p).coeff 1 =
       p.coeff (Finsupp.single 0 1) := by
@@ -320,6 +343,7 @@ private lemma coeff_one_aeval_X_zero (p : MvPolynomial (Fin 2) ℤ) :
       · rw [ite_eq_right h0, ite_eq_right (fun h ↦ h0 (hiff.mp h))]
     · rw [zero_pow hd1, mul_zero, mul_zero, coeff_zero, ite_eq_right (fun h ↦ hd1 (by simp [h]))]
   | add p q hp hq => simp [map_add, hp, hq]
+
 /-- For every finite matroid `M` with `1 ≤ M.rank`, `M.reducedWhitneyCount (M.rank - 1)` equals
 Crapo's beta invariant `M.crapoBeta`. -/
 theorem reducedWhitneyCount_rank_sub_one_eq_crapoBeta [M.Finite] (hr : 1 ≤ M.rank) :
@@ -329,30 +353,37 @@ theorem reducedWhitneyCount_rank_sub_one_eq_crapoBeta [M.Finite] (hr : 1 ≤ M.r
   rw [reducedWhitneyCount_def, ite_eq_left (Nat.sub_le _ _),
     show M.rank - (M.rank - 1) = 1 by omega, coeff_one_aeval_X_zero,
     coeff_X_zero_tuttePoly_eq_crapoBeta]
+
 /-- The `i`-th independent-set `h`-vector entry $h_i(M) := [x^{r(M) - i}]\, T_M(x, 1)$ for
 $i \le r(M)$ (and $0$ for $i > r(M)$). -/
 noncomputable def indepHVector (M : Matroid α) (i : ℕ) : ℤ :=
   if i ≤ M.rank then
     (MvPolynomial.aeval ![Polynomial.X, (1 : Polynomial ℤ)] M.tuttePoly).coeff (M.rank - i)
   else 0
+
 /-- Unfolded definition of `Matroid.indepHVector`. -/
 lemma indepHVector_def (M : Matroid α) (i : ℕ) :
     M.indepHVector i = if i ≤ M.rank then
       (MvPolynomial.aeval ![Polynomial.X, (1 : Polynomial ℤ)] M.tuttePoly).coeff (M.rank - i)
     else 0 := rfl
+
 /-- Independent-set `h`-vector entries vanish above the matroid rank. -/
 @[simp] theorem indepHVector_eq_zero_of_rank_lt (M : Matroid α) {i : ℕ} (hi : M.rank < i) :
     M.indepHVector i = 0 := by rw [indepHVector_def, ite_eq_right (by omega)]
+
 /-- Isomorphic matroids have identical independent-set `h`-vectors. -/
 theorem Iso.indepHVector_eq {N : Matroid β} (f : M.Iso N) (i : ℕ) :
     M.indepHVector i = N.indepHVector i := by
   rw [indepHVector_def, indepHVector_def, f.tuttePoly_eq, f.rank_eq]
+
 /-- The number $I_k(M)$ of `k`-element independent sets of `M`. -/
 noncomputable def indepCount (M : Matroid α) (k : ℕ) : ℕ :=
   {I : Set α | M.Indep I ∧ I.ncard = k}.ncard
+
 /-- Unfolded definition of `Matroid.indepCount`. -/
 lemma indepCount_def (M : Matroid α) (k : ℕ) :
     M.indepCount k = {I : Set α | M.Indep I ∧ I.ncard = k}.ncard := rfl
+
 /-- Isomorphic matroids have identical independent-set counts. -/
 theorem Iso.indepCount_eq {N : Matroid β} (f : M.Iso N) (k : ℕ) :
     M.indepCount k = N.indepCount k :=
@@ -363,12 +394,14 @@ theorem Iso.indepCount_eq {N : Matroid β} (f : M.Iso N) (k : ℕ) :
     fun J ⟨hJ, hc⟩ ↦ ⟨f.symm.image J,
       ⟨(f.symm.indep_image_iff hJ.subset_ground).mpr hJ,
         (f.symm.ncard_image hJ.subset_ground).trans hc⟩, f.image_symm_image hJ.subset_ground⟩⟩
+
 /-- For any rank-finite matroid `M`, `M.indepCount 0 = 1`. -/
 @[simp] theorem indepCount_zero (M : Matroid α) [RankFinite M] : M.indepCount 0 = 1 := by
   rw [indepCount_def, show {I : Set α | M.Indep I ∧ I.ncard = 0} = {∅} by
     ext I; simp only [Set.mem_ofPred_eq, mem_singleton_iff]
     exact ⟨fun ⟨hI, h0⟩ ↦ (ncard_eq_zero hI.finite).mp h0, fun h ↦ h ▸ ⟨M.empty_indep, by simp⟩⟩,
     ncard_singleton]
+
 /-- For a finite matroid `M` and `k ≤ M.rank`, `M` has at least one `k`-element independent set. -/
 theorem indepCount_pos_of_le_rank [M.Finite] {k : ℕ} (hk : k ≤ M.rank) : 0 < M.indepCount k := by
   obtain ⟨B, hB⟩ := M.exists_isBase; have hBfin : B.Finite := hB.finite
@@ -378,12 +411,14 @@ theorem indepCount_pos_of_le_rank [M.Finite] {k : ℕ} (hk : k ≤ M.rank) : 0 <
     (t := {I | M.Indep I ∧ I.ncard = k}) fun _ h ↦ h.1.subset_ground)]
   exact ⟨(I : Set α), hB.indep.subset (hBfin.coe_toFinset ▸ Finset.coe_subset.mpr hIB),
     by rw [ncard_coe_finset, hIcard]⟩
+
 private lemma tuttePoly_eq_finsum_powerset_local {γ : Type*} (N : Matroid γ) :
     N.tuttePoly = ∑ᶠ A ∈ 𝒫 N.E, ((MvPolynomial.X 0 - 1 : MvPolynomial (Fin 2) ℤ) ^ N.corank A *
       (MvPolynomial.X 1 - 1) ^ N.nullity A) :=
   N.tuttePoly_def.trans <| finsum_subtype_eq_finsum_cond
     (f := fun A ↦ (MvPolynomial.X 0 - 1 : MvPolynomial (Fin 2) ℤ) ^ N.corank A *
       (MvPolynomial.X 1 - 1) ^ N.nullity A) (· ⊆ N.E)
+
 private lemma natDegree_aeval_tuttePoly_le [M.Finite] (y : Polynomial ℤ) (hy : y.natDegree = 0) :
     (MvPolynomial.aeval ![Polynomial.X, y] M.tuttePoly).natDegree ≤ M.rank := by
   rw [tuttePoly_eq_finsum_powerset_local,
@@ -398,6 +433,7 @@ private lemma natDegree_aeval_tuttePoly_le [M.Finite] (y : Polynomial ℤ) (hy :
     Nat.eq_zero_of_le_zero <| natDegree_pow_le.trans <| by
       have := (natDegree_sub_le y (1 : Polynomial ℤ)).trans (max_le hy.le (by simp)); nlinarith
   exact natDegree_mul_le.trans (by rw [corank_def] at h1 ⊢; omega)
+
 private lemma coeff_sum_C_mul_X_pow_sub (a : ℕ → ℤ) {r k : ℕ} (hk : k ≤ r) :
     (∑ j ∈ Finset.range (r + 1), C (a j) * X ^ (r - j)).coeff (r - k) = a k := by
   rw [finsetSum_coeff, Finset.sum_eq_single k]
@@ -405,6 +441,7 @@ private lemma coeff_sum_C_mul_X_pow_sub (a : ℕ → ℤ) {r k : ℕ} (hk : k �
   · intro j hj hjk; have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     rw [coeff_C_mul_X_pow, ite_eq_right (by omega)]
   · exact fun h ↦ (h (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))).elim
+
 private lemma coeff_comp_X_add_one {p : Polynomial ℤ} {r k : ℕ} (hdeg : p.natDegree ≤ r)
     (hk : k ≤ r) :
     (p.comp (X + 1)).coeff (r - k) =
@@ -436,6 +473,7 @@ private lemma coeff_comp_X_add_one {p : Polynomial ℤ} {r k : ℕ} (hdeg : p.na
       lt_of_le_of_lt (natDegree_pow_le.trans <| by
         rw [show X + (1 : Polynomial ℤ) = X + C 1 by simp, natDegree_X_add_C, mul_one]) (by omega)
     rw [coeff_eq_zero_of_natDegree_lt hdeg_lt, mul_zero]
+
 /-- Composing a univariate specialization of `M.tuttePoly` with a polynomial `g` distributes over
 `MvPolynomial.aeval`. -/
 theorem aeval_tuttePoly_comp (M : Matroid α) (f : Fin 2 → Polynomial ℤ) (g : Polynomial ℤ) :
@@ -447,6 +485,7 @@ theorem aeval_tuttePoly_comp (M : Matroid α) (f : Fin 2 → Polynomial ℤ) (g 
     | C a => simp | add p q hp hq => simp [map_add, add_comp, hp, hq]
     | mul_X p i hp => simp [map_mul, mul_comp, hp]
   exact hgen M.tuttePoly
+
 /-- **Hoggar Binomial-Shift Identity for Whitney Numbers**: for every finite loopless matroid `M`
 and `k ≤ M.rank`, `M.unsignedWhitneyFirst k` is the binomial shift of `M.reducedWhitneyCount`. -/
 theorem unsignedWhitneyFirst_eq_sum_reducedWhitneyCount [M.Finite] [M.Loopless] {k : ℕ}
@@ -484,6 +523,7 @@ theorem unsignedWhitneyFirst_eq_sum_reducedWhitneyCount [M.Finite] [M.Loopless] 
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hir : i ≤ M.rank := by have := Finset.mem_range.mp hi; omega
   rw [reducedWhitneyCount_def, ite_eq_left hir]
+
 /-- **Hoggar Binomial-Shift Identity for Independent Sets**: for every finite matroid `M` and
 `k ≤ M.rank`, `(M.indepCount k : ℤ)` is the binomial shift of `M.indepHVector`. -/
 theorem indepCount_eq_sum_indepHVector [M.Finite] {k : ℕ} (hk : k ≤ M.rank) :
@@ -536,12 +576,14 @@ theorem indepCount_eq_sum_indepHVector [M.Finite] {k : ℕ} (hk : k ≤ M.rank) 
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hir : i ≤ M.rank := by have := Finset.mem_range.mp hi; omega
   rw [indepHVector_def, ite_eq_left hir]
+
 private lemma reducedCharCoeff_eq_zero_of_not_loopless [M.Finite] (hL : ¬ M.Loopless) (k : ℕ) :
     M.reducedCharCoeff k = 0 := by
   rw [loopless_iff_forall_not_isLoop] at hL; push Not at hL
   obtain ⟨_, _, hf⟩ := hL
   rw [reducedCharCoeff_def, reducedCharPoly_def, hf.charPoly_eq_zero, zero_divByMonic, coeff_zero,
     mul_zero]
+
 /-- **standard Lean axioms Strict Positivity of `reducedCharCoeff`**: for every finite loopless
 matroid `M`
 of rank `d + 1` and `k ≤ d`, `0 < M.reducedCharCoeff k` (by deletion-contraction induction). -/
@@ -602,12 +644,14 @@ theorem reducedCharCoeff_pos (M : Matroid α) [M.Finite] [M.Loopless] {d k : ℕ
             (d := d - 1) (by omega) (by omega)).le
         · rw [reducedCharCoeff_eq_zero_of_not_loopless hL]
       omega
+
 /-- Nonnegativity of `M.reducedCharCoeff k` for every finite matroid `M` and `k < M.rank`. -/
 theorem reducedCharCoeff_nonneg (M : Matroid α) [M.Finite] {k : ℕ} (hk : k < M.rank) :
     0 ≤ M.reducedCharCoeff k := by
   by_cases hL : M.Loopless
   · exact (reducedCharCoeff_pos M (d := M.rank - 1) (by omega) (by omega)).le
   · rw [reducedCharCoeff_eq_zero_of_not_loopless hL]
+
 /-- Absence of internal zeros in `(μ^0(M), …, μ^{r(M)-1}(M))` for every finite matroid `M`. -/
 theorem hasNoInternalZerosFin_reducedCharCoeff (M : Matroid α) [M.Finite] :
     HasNoInternalZerosFin (fun i : Fin M.rank ↦ M.reducedCharCoeff i.1) := by
@@ -624,9 +668,11 @@ variable {α : Type*} {M : Matroid α}
 private def freeExtendBaseMatroid (M : Matroid α) : Matroid (Option α) :=
   (M.map Option.some (Option.some_injective α).injOn).disjointSum (freeOn {none})
     (by rw [map_ground, freeOn_ground]; simp)
+
 private lemma freeExtendBaseMatroid_ground (M : Matroid α) :
     (freeExtendBaseMatroid M).E = insert none (Option.some '' M.E) := by
   rw [freeExtendBaseMatroid, disjointSum_ground_eq, map_ground, freeOn_ground, union_singleton]
+
 private lemma freeExtendBaseMatroid_indep_iff (M : Matroid α) {I : Set (Option α)} :
     (freeExtendBaseMatroid M).Indep I ↔
       I ⊆ insert none (Option.some '' M.E) ∧ M.Indep (Option.some ⁻¹' I) := by
@@ -649,6 +695,7 @@ private lemma freeExtendBaseMatroid_indep_iff (M : Matroid α) {I : Set (Option 
     · simp
     · simp only [mem_inter_iff, mem_image, Option.some.injEq, mem_preimage, exists_eq_right]
       exact ⟨fun h ↦ h.1, fun ha ↦ ⟨ha, hInd.subset_ground ha⟩⟩
+
 private lemma freeExtend_card_aug {I J : Set (Option α)}
     (hI : I ⊆ insert none (Option.some '' M.E) ∧ M.Indep (Option.some ⁻¹' I) ∧ I.encard ≤ M.eRank)
     (hJ : J ⊆ insert none (Option.some '' M.E) ∧ M.Indep (Option.some ⁻¹' J) ∧ J.encard ≤ M.eRank)
@@ -686,6 +733,7 @@ private lemma freeExtend_card_aug {I J : Set (Option α)}
   exact ⟨some a, haJ, haI, insert_subset (hJ.1 haJ) hI.1,
     (show Option.some ⁻¹' insert (some a) I = insert a (Option.some ⁻¹' I) by ext; simp) ▸ haug,
     hins_le _ haI⟩
+
 /-- The single-element free extension `M + e` (with new element `none : Option α`) of `M`. -/
 def freeExtend (M : Matroid α) : Matroid (Option α) :=
   let E' : Set (Option α) := insert none (Option.some '' M.E)
@@ -713,17 +761,21 @@ def freeExtend (M : Matroid α) : Matroid (Option α) :=
         · obtain ⟨r, hr⟩ := ENat.ne_top_iff_exists.mp htop
           exact fun X _ ↦ Matroid.existsMaximalSubsetProperty_of_bdd ⟨r, fun _ hI ↦ hr ▸ hI.2.2⟩ X
       subset_ground := fun _ hI ↦ hI.1 }
+
 /-- The ground set of `M.freeExtend` is `insert none (Option.some '' M.E)`. -/
 @[simp, grind =] theorem freeExtend_ground (M : Matroid α) :
     M.freeExtend.E = insert none (Option.some '' M.E) := rfl
+
 /-- Characterization of independence in `M.freeExtend`. -/
 @[simp, grind =] theorem freeExtend_indep_iff (M : Matroid α) (I : Set (Option α)) :
     M.freeExtend.Indep I ↔
       I ⊆ insert none (Option.some '' M.E) ∧ M.Indep (Option.some ⁻¹' I) ∧ I.encard ≤ M.eRank :=
   Iff.rfl
+
 /-- The free extension of a finite matroid is finite. -/
 instance freeExtend_finite (M : Matroid α) [M.Finite] : M.freeExtend.Finite :=
   ⟨(M.ground_finite.image Option.some).insert none⟩
+
 private lemma freeExtend_isBase_of_indep [RankFinite M] {B : Set (Option α)}
     (hB : M.freeExtend.Indep B) (hc : B.encard = M.eRank) : M.freeExtend.IsBase B := by
   refine isBase_iff_maximal_indep.mpr ⟨hB, fun I hI hBI ↦ ?_⟩
@@ -733,29 +785,37 @@ private lemma freeExtend_isBase_of_indep [RankFinite M] {B : Set (Option α)}
   rw [← hIfin.cast_ncard_eq, ← M.cast_rank_eq, Nat.cast_inj] at h3
   rw [← hBfin.cast_ncard_eq, ← M.cast_rank_eq, Nat.cast_inj] at hc
   exact (eq_of_subset_of_ncard_le hBI (by omega) hIfin).ge
+
 private lemma freeExtend_isBase_of_isBase [RankFinite M] {B : Set α} (hB : M.IsBase B) :
     M.freeExtend.IsBase (Option.some '' B) := by
   have hc : (Option.some '' B).encard = M.eRank := by
     rw [(Option.some_injective α).encard_image, hB.encard_eq_eRank]
   exact freeExtend_isBase_of_indep ⟨(image_mono hB.subset_ground).trans (subset_insert none _),
     by simpa [preimage_image_eq _ (Option.some_injective α)] using hB.indep, hc.le⟩ hc
+
 /-- The single-element free extension preserves matroid rank (`M.freeExtend.rank = M.rank`). -/
 theorem freeExtend_rank (M : Matroid α) [RankFinite M] : M.freeExtend.rank = M.rank := by
   obtain ⟨B, hB⟩ := M.exists_isBase
   rw [← (freeExtend_isBase_of_isBase hB).ncard_eq_rank, ← hB.ncard_eq_rank,
     ncard_image_of_injective B (Option.some_injective α)]
+
 /-- The Lenz–Brylawski single-element free coextension `M × e := (M✶.freeExtend)✶`. -/
 def freeCoextend (M : Matroid α) : Matroid (Option α) := M✶.freeExtend✶
+
 /-- Definitional unfolding of `Matroid.freeCoextend`. -/
 lemma freeCoextend_def (M : Matroid α) : M.freeCoextend = M✶.freeExtend✶ := rfl
+
 /-- The ground set of `M.freeCoextend` is `insert none (Option.some '' M.E)`. -/
 @[simp, grind =] theorem freeCoextend_ground (M : Matroid α) :
     M.freeCoextend.E = insert none (Option.some '' M.E) := rfl
+
 /-- The free coextension of a finite matroid is finite. -/
 instance freeCoextend_finite (M : Matroid α) [M.Finite] : M.freeCoextend.Finite :=
   ⟨(M.ground_finite.image Option.some).insert none⟩
+
 /-- Every free coextension has nonempty ground set (containing `none`). -/
 instance freeCoextend_nonempty (M : Matroid α) : M.freeCoextend.Nonempty := ⟨⟨none, mem_insert _ _⟩⟩
+
 /-- For every finite matroid `M`, `M.freeCoextend.rank = M.rank + 1`. -/
 theorem freeCoextend_rank (M : Matroid α) [M.Finite] : M.freeCoextend.rank = M.rank + 1 := by
   have := M✶.freeExtend.rank_add_dual_rank; have := M.rank_add_dual_rank
@@ -764,6 +824,7 @@ theorem freeCoextend_rank (M : Matroid α) [M.Finite] : M.freeCoextend.rank = M.
     rw [freeExtend_ground, dual_ground, ncard_insert_of_notMem (by simp)
       (M.ground_finite.image Option.some), ncard_image_of_injective _ (Option.some_injective α)]
   rw [freeCoextend_def]; omega
+
 /-- For every finite matroid `M` (even with loops), `M.freeCoextend` is loopless. -/
 theorem freeCoextend_loopless (M : Matroid α) [M.Finite] : M.freeCoextend.Loopless := by
   rw [loopless_iff_forall_not_isLoop]; intro x _ hloop
@@ -786,6 +847,7 @@ theorem freeCoextend_loopless (M : Matroid α) [M.Finite] : M.freeCoextend.Loopl
           hB'enc.le⟩ hB'enc
       exact (by simp [B'] : some a ∉ B') (hloop hB'base)
     · exact (by simp [haB] : some a ∉ Option.some '' B) (hloop hBext)
+
 private lemma freeExtend_rk_image_some {S : Set α} (hS : S ⊆ M.E) :
     M.freeExtend.rk (Option.some '' S) = M.rk S := by
   obtain ⟨I, hI⟩ := M.exists_isBasis S
@@ -803,6 +865,7 @@ private lemma freeExtend_rk_image_some {S : Set α} (hS : S ⊆ M.E) :
     rw [hJeq, ← hI.eq_of_subset_indep hJind.2.1 (fun a ha ↦ hIJ (mem_image_of_mem Option.some ha))
       (fun a ha ↦ by rcases hJS ha with ⟨_, hbS, hb⟩; cases hb; exact hbS)]
   rw [hIext.rk_eq_ncard, hI.rk_eq_ncard, ncard_image_of_injective _ (Option.some_injective α)]
+
 private lemma freeExtend_rk_insert_none [M.Finite] {S : Set α} (hS : S ⊆ M.E) :
     M.freeExtend.rk (insert none (Option.some '' S)) = min (M.rk S + 1) M.rank := by
   have hrk_some := freeExtend_rk_image_some hS
@@ -825,6 +888,7 @@ private lemma freeExtend_rk_insert_none [M.Finite] {S : Set α} (hS : S ⊆ M.E)
     exact (min_le_left _ _).trans hle
   · have hmono := M.freeExtend.rk_mono (subset_insert none (Option.some '' S))
     rw [hrk_some] at hmono; exact (min_le_right _ _).trans ((Nat.le_of_not_lt hlt).trans hmono)
+
 private lemma aeval_zero_X_freeExtend_tuttePoly [M.Finite] :
     MvPolynomial.aeval ![(0 : Polynomial ℤ), Polynomial.X] M.freeExtend.tuttePoly =
       Polynomial.X * MvPolynomial.aeval ![(1 : Polynomial ℤ), Polynomial.X] M.tuttePoly := by
@@ -877,6 +941,7 @@ private lemma aeval_zero_X_freeExtend_tuttePoly [M.Finite] :
       show M.rank - (M.rk S + 1) = c by rw [corank_def] at hc; omega,
       show S.ncard + 1 - (M.rk S + 1) = M.nullity S by omega,
       hc, zero_pow (Nat.succ_ne_zero c), zero_mul, mul_zero, pow_succ]; ring
+
 /-- **Brylawski Free-Coextension Identity**: for every finite matroid `M` and `i ≤ M.rank`,
 `M.freeCoextend.reducedWhitneyCount i = M.indepHVector i`. -/
 theorem reducedWhitneyCount_freeCoextend_eq_indepHVector (M : Matroid α) [M.Finite]
@@ -922,6 +987,7 @@ private lemma exists_notMem_biUnion_proper_submodules {K W ι : Type*} [Field K]
       have hcv : c • v ∈ P a := add_sub_cancel_left u (c • v) ▸ (P a).sub_mem (hia ▸ hmem) hua
       simpa [smul_smul, inv_mul_cancel₀ hc.1] using (P a).smul_mem c⁻¹ hcv
     · exact ⟨u, fun i hi ↦ (Finset.mem_insert.mp hi).elim (· ▸ hua) (hu i)⟩
+
 /-- Over any infinite field `K`, the single-element free extension `M.freeExtend` of a finite
 `K`-representable matroid `M` is `K`-representable. -/
 theorem IsRepresentableOver.freeExtend {K : Type*} [Field K] [Infinite K] [M.Finite]
@@ -983,6 +1049,7 @@ theorem IsRepresentableOver.freeExtend {K : Type*} [Field K] [Infinite K] [M.Fin
     refine ⟨fun h ↦ h.1, fun hind ↦ ⟨hind, ?_⟩⟩
     rw [(Option.some_injective α).encard_image, ← hJfin.cast_ncard_eq, ← M.cast_rank_eq,
       Nat.cast_le, ← hind.rk_eq_ncard]; exact M.rk_le_rank J
+
 /-- Over any infinite field `K`, the Lenz–Brylawski single-element free coextension
 `M.freeCoextend` of a finite `K`-representable matroid `M` is `K`-representable. -/
 theorem IsRepresentableOver.freeCoextend {K : Type*} [Field K] [Infinite K] [M.Finite]

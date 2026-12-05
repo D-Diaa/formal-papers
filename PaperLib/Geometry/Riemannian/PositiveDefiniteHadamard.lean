@@ -89,25 +89,38 @@ theorem val_injective : Function.Injective (SymMatrix.val : SymMatrix n → Matr
   fun _ _ h ↦ SymMatrix.ext h
 
 instance instZero : Zero (SymMatrix n) := ⟨⟨0, isSymm_zero⟩⟩
+
 instance instOne [DecidableEq n] : One (SymMatrix n) := ⟨⟨1, isSymm_one⟩⟩
+
 instance instAdd : Add (SymMatrix n) := ⟨fun A B ↦ ⟨A.val + B.val, A.isSymm.add B.isSymm⟩⟩
+
 instance instNeg : Neg (SymMatrix n) := ⟨fun A ↦ ⟨-A.val, A.isSymm.neg⟩⟩
+
 instance instSub : Sub (SymMatrix n) := ⟨fun A B ↦ ⟨A.val - B.val, A.isSymm.sub B.isSymm⟩⟩
+
 instance instSMulNat : SMul ℕ (SymMatrix n) :=
   ⟨fun k A ↦ ⟨k • A.val, by rw [Matrix.IsSymm, Matrix.transpose_smul, A.isSymm.eq]⟩⟩
+
 instance instSMulInt : SMul ℤ (SymMatrix n) :=
   ⟨fun k A ↦ ⟨k • A.val, by rw [Matrix.IsSymm, Matrix.transpose_smul, A.isSymm.eq]⟩⟩
+
 instance instSMulReal : SMul ℝ (SymMatrix n) := ⟨fun c A ↦ ⟨c • A.val, A.isSymm.smul c⟩⟩
 
 @[simp] theorem val_zero : (0 : SymMatrix n).val = 0 := rfl
+
 @[simp] theorem val_one [DecidableEq n] : (1 : SymMatrix n).val = 1 := rfl
+
 @[simp] theorem val_add (A B : SymMatrix n) : (A + B).val = A.val + B.val := rfl
+
 @[simp] theorem val_neg (A : SymMatrix n) : (-A).val = -A.val := rfl
+
 @[simp] theorem val_sub (A B : SymMatrix n) : (A - B).val = A.val - B.val := rfl
+
 @[simp] theorem val_smul (c : ℝ) (A : SymMatrix n) : (c • A).val = c • A.val := rfl
 
 instance instAddCommGroup : AddCommGroup (SymMatrix n) := val_injective.addCommGroup
   SymMatrix.val rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModuleReal : Module ℝ (SymMatrix n) := val_injective.module ℝ
   { toFun := SymMatrix.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } (fun _ _ ↦ rfl)
 
@@ -157,6 +170,7 @@ instance instInnerProductSpaceCore : InnerProductSpace.Core ℝ (SymMatrix n) wh
 /-- The Frobenius normed additive commutative group structure on `SymMatrix n`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (SymMatrix n) :=
   InnerProductSpace.Core.toNormedAddCommGroup (𝕜 := ℝ)
+
 /-- The Frobenius inner product space structure on `SymMatrix n`. -/
 instance instInnerProductSpace : InnerProductSpace ℝ (SymMatrix n) := InnerProductSpace.ofCore _
 
@@ -484,10 +498,13 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 instance instRegularSpacePosDefHadamard : RegularSpace (PosDefHadamard n) :=
   (WithMetric.homeomorph (traceRiemannianMetric n)).isInducing.regularSpace
+
 instance instT0SpacePosDefHadamard : T0Space (PosDefHadamard n) :=
   (WithMetric.homeomorph (traceRiemannianMetric n)).isEmbedding.t0Space
+
 instance instContractibleSpacePosDefHadamard : ContractibleSpace (PosDefHadamard n) :=
   (WithMetric.homeomorph (traceRiemannianMetric n)).contractibleSpace
+
 instance instSimplyConnectedSpacePosDefHadamard : SimplyConnectedSpace (PosDefHadamard n) :=
   SimplyConnectedSpace.ofContractible _
 
@@ -495,23 +512,30 @@ instance instSimplyConnectedSpacePosDefHadamard : SimplyConnectedSpace (PosDefHa
 sharing its manifold topology definitionally and avoiding `Subtype.pseudoMetricSpace`. -/
 @[reducible] instance instMetricSpacePosDefHadamard : MetricSpace (PosDefHadamard n) :=
   TauCeti.MetricSpace.ofRiemannianMetric 𝓘(ℝ, SymMatrix n) (PosDefHadamard n)
+
 instance instIsRiemannianManifoldPosDefHadamard :
     IsRiemannianManifold 𝓘(ℝ, SymMatrix n) (PosDefHadamard n) := inferInstance
 
 /-- Underlying symmetric matrix of a point in `PosDefHadamard n`. -/
 @[expose] def PosDefHadamard.sym (P : PosDefHadamard n) : SymMatrix n := P.ofWithMetric.1
+
 /-- Underlying `n × n` matrix of a point in `PosDefHadamard n`. -/
 @[expose] def PosDefHadamard.mat (P : PosDefHadamard n) : Matrix n n ℝ := P.ofWithMetric.1.val
+
 /-- Positive definiteness of `P.mat`. -/
 theorem PosDefHadamard.posDef (P : PosDefHadamard n) : P.mat.PosDef := P.ofWithMetric.2
+
 /-- Symmetry of `P.mat`. -/
 theorem PosDefHadamard.isSymm (P : PosDefHadamard n) : P.mat.IsSymm := P.ofWithMetric.1.isSymm
+
 @[ext] theorem PosDefHadamard.ext {P Q : PosDefHadamard n} (h : P.mat = Q.mat) : P = Q :=
   WithMetric.ext (Subtype.ext (SymMatrix.ext h))
 
 instance instOnePosDefHadamard : One (PosDefHadamard n) :=
   ⟨WithMetric.toWithMetric (traceRiemannianMetric n) ⟨1, mem_posDefCone_iff.mpr Matrix.PosDef.one⟩⟩
+
 @[simp] theorem PosDefHadamard.mat_one : ((1 : PosDefHadamard n).mat) = 1 := rfl
+
 @[simp] theorem PosDefHadamard.sym_one : ((1 : PosDefHadamard n).sym) = 1 := rfl
 
 /-- Canonical bijection between `PosDefHadamard n` and `Matrix.PosDefMatrix n`. -/
@@ -524,6 +548,7 @@ instance instOnePosDefHadamard : One (PosDefHadamard n) :=
 
 @[simp] theorem posDefHadamardEquivPosDefMatrix_apply (P : PosDefHadamard n) :
     (posDefHadamardEquivPosDefMatrix P : Matrix n n ℝ) = P.mat := rfl
+
 @[simp] theorem posDefHadamardEquivPosDefMatrix_symm_apply (Q : Matrix.PosDefMatrix n) :
     (posDefHadamardEquivPosDefMatrix.symm Q).mat = Q.val := rfl
 

@@ -72,17 +72,23 @@ def delPezzoPermEquiv (r : ℕ) (σ : Equiv.Perm (Fin r)) :
 
 theorem delPezzoPermEquiv_def (r : ℕ) (σ : Equiv.Perm (Fin r)) (v : ℤ × (Fin r → ℤ)) :
     delPezzoPermEquiv r σ v = (v.1, v.2 ∘ σ.symm) := rfl
+
 @[simp, grind =] theorem delPezzoPermEquiv_apply (r : ℕ) (σ : Equiv.Perm (Fin r))
     (v : ℤ × (Fin r → ℤ)) : delPezzoPermEquiv r σ v = (v.1, v.2 ∘ σ.symm) := rfl
+
 @[simp, grind =] theorem delPezzoPermEquiv_symm (r : ℕ) (σ : Equiv.Perm (Fin r)) :
     (delPezzoPermEquiv r σ).symm = delPezzoPermEquiv r σ⁻¹ := rfl
+
 @[simp, grind =] theorem delPezzoPermEquiv_one (r : ℕ) : delPezzoPermEquiv r 1 = 1 := rfl
+
 @[simp, grind =] theorem delPezzoPermEquiv_mul (r : ℕ) (σ τ : Equiv.Perm (Fin r)) :
     delPezzoPermEquiv r (σ * τ) = delPezzoPermEquiv r σ * delPezzoPermEquiv r τ := by
   ext v <;> simp [LinearEquiv.mul_eq_trans, Equiv.Perm.mul_def, Function.comp]
+
 /-- `delPezzoPermEquiv r σ` fixes `delPezzoHyperplane r`. -/
 @[grind =] theorem delPezzoPermEquiv_hyperplane (r : ℕ) (σ : Equiv.Perm (Fin r)) :
     delPezzoPermEquiv r σ (delPezzoHyperplane r) = delPezzoHyperplane r := rfl
+
 /-- `delPezzoPermEquiv r σ` maps $E_{r, i}$ to $E_{r, \sigma(i)}$. -/
 @[grind =] theorem delPezzoPermEquiv_exceptional (r : ℕ) (σ : Equiv.Perm (Fin r))
     (i : Fin r) :
@@ -111,13 +117,16 @@ def delPezzoSwapReflection (r : ℕ) (i : Fin (r - 1)) :
 theorem delPezzoSwapReflection_def (r : ℕ) (i : Fin (r - 1)) :
     delPezzoSwapReflection r i =
       delPezzoPermEquiv r (Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩) := rfl
+
 @[simp, grind =] theorem delPezzoSwapReflection_apply (r : ℕ) (i : Fin (r - 1))
     (v : ℤ × (Fin r → ℤ)) :
     delPezzoSwapReflection r i v =
       (v.1, v.2 ∘ Equiv.swap ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩) := rfl
+
 @[simp, grind =] theorem delPezzoSwapReflection_symm (r : ℕ) (i : Fin (r - 1)) :
     (delPezzoSwapReflection r i).symm = delPezzoSwapReflection r i := by
   rw [delPezzoSwapReflection_def, delPezzoPermEquiv_symm, Equiv.Perm.inv_def, Equiv.symm_swap]
+
 /-- `delPezzoSwapReflection r i` fixes `delPezzoHyperplane r`. -/
 @[grind =] theorem delPezzoSwapReflection_hyperplane (r : ℕ) (i : Fin (r - 1)) :
     delPezzoSwapReflection r i (delPezzoHyperplane r) = delPezzoHyperplane r := rfl
@@ -171,10 +180,12 @@ theorem delPezzoCremonaEquiv_def (r : ℕ) (hr : 3 ≤ r) :
         (show (⟨0, by omega⟩ : Fin r) ≠ ⟨1, by omega⟩ by simp [Fin.ext_iff])
         (show (⟨0, by omega⟩ : Fin r) ≠ ⟨2, by omega⟩ by simp [Fin.ext_iff])
         (show (⟨1, by omega⟩ : Fin r) ≠ ⟨2, by omega⟩ by simp [Fin.ext_iff]) := rfl
+
 @[simp, grind =] theorem delPezzoCremonaEquiv_apply (r : ℕ) (hr : 3 ≤ r)
     (v : ℤ × (Fin r → ℤ)) :
     delPezzoCremonaEquiv r hr v =
       cremonaReflection r ⟨0, by omega⟩ ⟨1, by omega⟩ ⟨2, by omega⟩ v := rfl
+
 @[simp, grind =] theorem delPezzoCremonaEquiv_symm (r : ℕ) (hr : 3 ≤ r) :
     (delPezzoCremonaEquiv r hr).symm = delPezzoCremonaEquiv r hr := by
   rw [delPezzoCremonaEquiv_def, cremonaReflectionEquiv_symm]
@@ -206,6 +217,7 @@ theorem delPezzoWeylGen_def (r : ℕ) :
     delPezzoWeylGen r =
       {w | (∃ i : Fin (r - 1), w = delPezzoSwapReflection r i) ∨
         (∃ hr : 3 ≤ r, w = delPezzoCremonaEquiv r hr)} := rfl
+
 @[simp, grind =] theorem mem_delPezzoWeylGen_iff {r : ℕ}
     {w : (ℤ × (Fin r → ℤ)) ≃ₗ[ℤ] (ℤ × (Fin r → ℤ))} :
     w ∈ delPezzoWeylGen r ↔

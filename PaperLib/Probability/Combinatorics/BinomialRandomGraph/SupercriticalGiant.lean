@@ -270,9 +270,13 @@ theorem DFSState.queried_def {M : ℕ} (st : DFSState M) : st.queried = st.query
 theorem dfsInit_def (M : ℕ) : dfsInit M = ⟨∅, [], Finset.univ, []⟩ := rfl
 
 @[simp] theorem dfsInit_retired (M : ℕ) : (dfsInit M).retired = ∅ := rfl
+
 @[simp] theorem dfsInit_active (M : ℕ) : (dfsInit M).active = [] := rfl
+
 @[simp] theorem dfsInit_unvisited (M : ℕ) : (dfsInit M).unvisited = Finset.univ := rfl
+
 @[simp] theorem dfsInit_queryLog (M : ℕ) : (dfsInit M).queryLog = [] := rfl
+
 @[simp] theorem dfsInit_queried (M : ℕ) : (dfsInit M).queried = ∅ := rfl
 
 /-- Single step of the tape-driven depth-first exploration on `Fin M` driven by `bit : ℕ → Bool`. -/

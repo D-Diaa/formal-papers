@@ -68,24 +68,36 @@ private lemma isIndefinite_of_sig {L : IntegralLattice V} (hp : 0 < L.sigPos) (h
     L.IsIndefinite := L.isIndefinite_iff_not_semidef.mpr
   ⟨fun h ↦ hn.ne' (L.isPosSemidef_iff_sigNeg_eq_zero.mp h),
     fun h ↦ hp.ne' (L.isNegSemidef_iff_sigPos_eq_zero.mp h)⟩
+
 private lemma nontrivial_of_finrank_pos {L : IntegralLattice V} (h : 0 < Module.finrank ℤ L) :
     Nontrivial L := by
   by_contra hs; rw [not_nontrivial_iff_subsingleton] at hs
   exact h.ne' (Module.finrank_zero_of_subsingleton (R := ℤ) (M := L))
+
 private lemma finrank_E₈ : Module.finrank ℤ typeE₈RootLattice = 8 := by
   rw [typeE₈RootLattice.finrank_carrier]; simp
+
 private lemma sig_E₈ : typeE₈RootLattice.signature = (8, 0, 0) := by
   simpa only [finrank_E₈] using isPosDef_typeE₈RootLattice.signature_eq
+
 private lemma sigPos_E₈ : typeE₈RootLattice.sigPos = 8 := congrArg Prod.fst sig_E₈
+
 private lemma sigNull_E₈ : typeE₈RootLattice.sigNull = 0 := congrArg (Prod.fst ∘ Prod.snd) sig_E₈
+
 private lemma sigNeg_E₈ : typeE₈RootLattice.sigNeg = 0 := congrArg (Prod.snd ∘ Prod.snd) sig_E₈
+
 private lemma finrank_A₂ : Module.finrank ℤ (typeARootLattice 2) = 2 := by
   rw [(typeARootLattice 2).finrank_carrier]; simp
+
 private lemma sig_A₂ : (typeARootLattice 2).signature = (2, 0, 0) := by
   simpa only [finrank_A₂] using (isPosDef_typeARootLattice 2).signature_eq
+
 private lemma sigPos_A₂ : (typeARootLattice 2).sigPos = 2 := congrArg Prod.fst sig_A₂
+
 private lemma sigNull_A₂ : (typeARootLattice 2).sigNull = 0 := congrArg (Prod.fst ∘ Prod.snd) sig_A₂
+
 private lemma sigNeg_A₂ : (typeARootLattice 2).sigNeg = 0 := congrArg (Prod.snd ∘ Prod.snd) sig_A₂
+
 private lemma isPosDef_orthogonalSum_of_isPosDef {L : IntegralLattice V} {M : IntegralLattice W}
     (hL : L.IsPosDef) (hM : M.IsPosDef) : (L.orthogonalSum M).IsPosDef := by
   obtain ⟨hnL, hmL⟩ := L.isPosDef_iff_sigNull_eq_zero_and_sigNeg_eq_zero.mp hL
@@ -99,126 +111,161 @@ end LatticeHelpers
 `(16, 0, 0)`. -/
 noncomputable def positiveE₈PairLattice : IntegralLattice ((Fin 8 → ℚ) × (Fin 8 → ℚ)) :=
   typeE₈RootLattice.orthogonalSum typeE₈RootLattice
+
 /-- Definitional unfolding of `positiveE₈PairLattice`. -/
 theorem positiveE₈PairLattice_def :
     positiveE₈PairLattice = typeE₈RootLattice.orthogonalSum typeE₈RootLattice := (rfl)
+
 /-- The positive $E_8$ pair lattice $E_8^{\oplus 2}$ is nondegenerate. -/
 instance instIsNondegeneratePositiveE₈PairLattice : positiveE₈PairLattice.IsNondegenerate :=
   instIsNondegenerateOrthogonalSum typeE₈RootLattice typeE₈RootLattice
+
 /-- The positive $E_8$ pair lattice $E_8^{\oplus 2}$ is even. -/
 theorem isEven_positiveE₈PairLattice : positiveE₈PairLattice.IsEven :=
   (isEven_orthogonalSum_iff _ _).mpr ⟨isEven_typeE₈RootLattice, isEven_typeE₈RootLattice⟩
+
 /-- The positive $E_8$ pair lattice $E_8^{\oplus 2}$ is positive definite. -/
 theorem isPosDef_positiveE₈PairLattice : positiveE₈PairLattice.IsPosDef :=
   isPosDef_orthogonalSum_of_isPosDef isPosDef_typeE₈RootLattice isPosDef_typeE₈RootLattice
+
 /-- The positive $E_8$ pair lattice $E_8^{\oplus 2}$ is unimodular. -/
 theorem isUnimodular_positiveE₈PairLattice : positiveE₈PairLattice.IsUnimodular :=
   isUnimodular_orthogonalSum_of_isUnimodular isUnimodular_typeE₈RootLattice
     isUnimodular_typeE₈RootLattice
+
 /-- The `ℤ`-rank of $E_8^{\oplus 2}$ is `16`. -/
 @[simp, grind =] theorem finrank_positiveE₈PairLattice :
     Module.finrank ℤ positiveE₈PairLattice = 16 := by
   rw [positiveE₈PairLattice_def, finrank_orthogonalSum, finrank_E₈]
+
 /-- The discriminant of $E_8^{\oplus 2}$ is `1`. -/
 @[simp, grind =] theorem discriminant_positiveE₈PairLattice :
     positiveE₈PairLattice.discriminant = 1 := by simp [positiveE₈PairLattice_def]
+
 /-- The signed determinant of $E_8^{\oplus 2}$ is `1`. -/
 @[simp, grind =] theorem determinant_positiveE₈PairLattice :
     positiveE₈PairLattice.determinant = 1 := by simp [positiveE₈PairLattice_def]
+
 /-- The positive inertia index of $E_8^{\oplus 2}$ is `16`. -/
 @[simp, grind =] theorem sigPos_positiveE₈PairLattice : positiveE₈PairLattice.sigPos = 16 := by
   simp [positiveE₈PairLattice_def, sigPos_E₈]
+
 /-- The nullity of $E_8^{\oplus 2}$ is `0`. -/
 @[simp, grind =] theorem sigNull_positiveE₈PairLattice : positiveE₈PairLattice.sigNull = 0 := by
   simp [positiveE₈PairLattice_def, sigNull_E₈]
+
 /-- The negative inertia index of $E_8^{\oplus 2}$ is `0`. -/
 @[simp, grind =] theorem sigNeg_positiveE₈PairLattice : positiveE₈PairLattice.sigNeg = 0 := by
   simp [positiveE₈PairLattice_def, sigNeg_E₈]
+
 /-- The signature of $E_8^{\oplus 2}$ is `(16, 0, 0)`. -/
 @[grind =] theorem signature_positiveE₈PairLattice :
     positiveE₈PairLattice.signature = (16, 0, 0) := Prod.ext sigPos_positiveE₈PairLattice
   (Prod.ext sigNull_positiveE₈PairLattice sigNeg_positiveE₈PairLattice)
+
 /-- The carrier of $E_8^{\oplus 2}$ is nontrivial. -/
 instance instNontrivialPositiveE₈PairLattice : Nontrivial positiveE₈PairLattice :=
   nontrivial_of_finrank_pos (by rw [finrank_positiveE₈PairLattice]; decide)
+
 /-- Ambient rational space of $U^{\oplus 2} \oplus E_8^{\oplus 2}$. -/
 abbrev CubicFourfoldUnimodularSpace := ((Fin 2 → ℚ) × (Fin 2 → ℚ)) × ((Fin 8 → ℚ) × (Fin 8 → ℚ))
+
 /-- Ambient rational space of $\Lambda_0$. -/
 abbrev CubicFourfoldPrimitiveSpace := CubicFourfoldUnimodularSpace × (Fin 2 → ℚ)
+
 /-- Ambient rational space of $\Lambda = H^4(X, \mathbb{Z})$. -/
 abbrev CubicFourfoldCohomologySpace := ℚ × CubicFourfoldPrimitiveSpace
+
 /-- The even unimodular core $U^{\oplus 2} \oplus E_8^{\oplus 2}$ of rank `20`. -/
 noncomputable def cubicFourfoldUnimodularLattice : IntegralLattice CubicFourfoldUnimodularSpace :=
   hyperbolicPlaneTwo.orthogonalSum positiveE₈PairLattice
+
 /-- Definitional unfolding of `cubicFourfoldUnimodularLattice`. -/
 theorem cubicFourfoldUnimodularLattice_def :
     cubicFourfoldUnimodularLattice =
       hyperbolicPlaneTwo.orthogonalSum positiveE₈PairLattice := (rfl)
+
 /-- The unimodular block $U^{\oplus 2} \oplus E_8^{\oplus 2}$ is nondegenerate. -/
 instance instIsNondegenerateCubicFourfoldUnimodularLattice :
     cubicFourfoldUnimodularLattice.IsNondegenerate :=
   instIsNondegenerateOrthogonalSum hyperbolicPlaneTwo positiveE₈PairLattice
+
 /-- The unimodular block $U^{\oplus 2} \oplus E_8^{\oplus 2}$ is even. -/
 theorem isEven_cubicFourfoldUnimodularLattice : cubicFourfoldUnimodularLattice.IsEven :=
   (isEven_orthogonalSum_iff _ _).mpr ⟨isEven_hyperbolicPlaneTwo, isEven_positiveE₈PairLattice⟩
+
 /-- The block $U^{\oplus 2} \oplus E_8^{\oplus 2}$ is unimodular. -/
 theorem isUnimodular_cubicFourfoldUnimodularLattice :
     cubicFourfoldUnimodularLattice.IsUnimodular := isUnimodular_orthogonalSum_of_isUnimodular
   isUnimodular_hyperbolicPlaneTwo isUnimodular_positiveE₈PairLattice
+
 /-- The discriminant group of $U^{\oplus 2} \oplus E_8^{\oplus 2}$ is trivial. -/
 instance instSubsingletonDiscriminantGroupCubicFourfoldUnimodularLattice :
     Subsingleton cubicFourfoldUnimodularLattice.DiscriminantGroup :=
   cubicFourfoldUnimodularLattice.isUnimodular_iff_subsingleton_discriminantGroup.mp
     isUnimodular_cubicFourfoldUnimodularLattice
+
 /-- The **primitive cubic fourfold lattice** $\Lambda_0 := (U^{\oplus 2} \oplus E_8^{\oplus 2})
 \oplus A_2$ of rank `22`, signature `(20, 0, 2)`, and discriminant `3`. -/
 @[expose] noncomputable def cubicFourfoldPrimitiveLattice :
     IntegralLattice CubicFourfoldPrimitiveSpace :=
   cubicFourfoldUnimodularLattice.orthogonalSum (typeARootLattice 2)
+
 /-- Definitional unfolding of `cubicFourfoldPrimitiveLattice`. -/
 theorem cubicFourfoldPrimitiveLattice_def : cubicFourfoldPrimitiveLattice =
     cubicFourfoldUnimodularLattice.orthogonalSum (typeARootLattice 2) := (rfl)
+
 /-- The primitive cubic fourfold lattice $\Lambda_0$ is nondegenerate. -/
 noncomputable instance instIsNondegenerateCubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.IsNondegenerate :=
   instIsNondegenerateOrthogonalSum cubicFourfoldUnimodularLattice (typeARootLattice 2)
+
 /-- The primitive cubic fourfold lattice $\Lambda_0$ is even. -/
 theorem isEven_cubicFourfoldPrimitiveLattice : cubicFourfoldPrimitiveLattice.IsEven :=
   (isEven_orthogonalSum_iff _ _).mpr
     ⟨isEven_cubicFourfoldUnimodularLattice, isEven_typeARootLattice 2⟩
+
 /-- The `ℤ`-rank of $\Lambda_0$ is `22`. -/
 @[simp, grind =] theorem finrank_cubicFourfoldPrimitiveLattice :
     Module.finrank ℤ cubicFourfoldPrimitiveLattice = 22 := by
   rw [cubicFourfoldPrimitiveLattice_def, cubicFourfoldUnimodularLattice_def, finrank_orthogonalSum,
     finrank_orthogonalSum, finrank_hyperbolicPlaneTwo, finrank_positiveE₈PairLattice, finrank_A₂]
+
 /-- The positive inertia index of $\Lambda_0$ is `20`. -/
 @[simp, grind =] theorem sigPos_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.sigPos = 20 := by
   simp [cubicFourfoldPrimitiveLattice_def, cubicFourfoldUnimodularLattice_def, sigPos_A₂]
+
 /-- The nullity of $\Lambda_0$ is `0`. -/
 @[simp, grind =] theorem sigNull_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.sigNull = 0 := by
   simp [cubicFourfoldPrimitiveLattice_def, cubicFourfoldUnimodularLattice_def, sigNull_A₂]
+
 /-- The negative inertia index of $\Lambda_0$ is `2`. -/
 @[simp, grind =] theorem sigNeg_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.sigNeg = 2 := by
   simp [cubicFourfoldPrimitiveLattice_def, cubicFourfoldUnimodularLattice_def, sigNeg_A₂]
+
 /-- The signature `(n₊, n₀, n₋)` of $\Lambda_0$ is `(20, 0, 2)`. -/
 @[simp, grind =] theorem signature_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.signature = (20, 0, 2) := Prod.ext
   sigPos_cubicFourfoldPrimitiveLattice
   (Prod.ext sigNull_cubicFourfoldPrimitiveLattice sigNeg_cubicFourfoldPrimitiveLattice)
+
 /-- The primitive cubic fourfold lattice $\Lambda_0$ is indefinite. -/
 theorem isIndefinite_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.IsIndefinite := isIndefinite_of_sig (by simp) (by simp)
+
 /-- The signed determinant of $\Lambda_0$ is `3`. -/
 @[simp, grind =] theorem determinant_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.determinant = 3 := by
   simp [cubicFourfoldPrimitiveLattice_def, cubicFourfoldUnimodularLattice_def]
+
 /-- The discriminant of $\Lambda_0$ is `3`. -/
 @[simp, grind =] theorem discriminant_cubicFourfoldPrimitiveLattice :
     cubicFourfoldPrimitiveLattice.discriminant = 3 := by
   simp [cubicFourfoldPrimitiveLattice_def, cubicFourfoldUnimodularLattice_def]
+
 /-- The carrier of $\Lambda_0$ is nontrivial. -/
 instance instNontrivialCubicFourfoldPrimitiveLattice : Nontrivial cubicFourfoldPrimitiveLattice :=
   nontrivial_of_finrank_pos (by rw [finrank_cubicFourfoldPrimitiveLattice]; decide)
@@ -243,21 +290,25 @@ noncomputable def cubicFourfoldPrimitiveDiscriminantEquiv :
         (0, typeADiscriminantGroupEquiv 2 a) + (0, typeADiscriminantGroupEquiv 2 b) := by
       ext <;> simp
     rw [hp, map_add]; rfl
+
 /-- Forward evaluation of `cubicFourfoldPrimitiveDiscriminantEquiv`. -/
 @[grind =] theorem cubicFourfoldPrimitiveDiscriminantEquiv_apply (a : ZMod 3) :
     cubicFourfoldPrimitiveDiscriminantEquiv a =
       (cubicFourfoldUnimodularLattice.discriminantGroupOrthogonalSumEquiv
         (typeARootLattice 2)).symm (0, typeADiscriminantGroupEquiv 2 a) := (rfl)
+
 /-- Inverse evaluation of `cubicFourfoldPrimitiveDiscriminantEquiv`. -/
 @[grind =] theorem cubicFourfoldPrimitiveDiscriminantEquiv_symm_apply
     (x : cubicFourfoldPrimitiveLattice.DiscriminantGroup) :
     cubicFourfoldPrimitiveDiscriminantEquiv.symm x = (typeADiscriminantGroupEquiv 2).symm
       (cubicFourfoldUnimodularLattice.discriminantGroupOrthogonalSumEquiv
         (typeARootLattice 2) x).2 := (rfl)
+
 /-- The discriminant group of $\Lambda_0$ has cardinality `3`. -/
 @[simp, grind =] theorem natCard_discriminantGroup_cubicFourfoldPrimitiveLattice :
     Nat.card cubicFourfoldPrimitiveLattice.DiscriminantGroup = 3 := by
   rw [natCard_discriminantGroup, discriminant_cubicFourfoldPrimitiveLattice]
+
 /-- Evaluation of `discriminantQuadraticMap` of $\Lambda_0$ on
 `cubicFourfoldPrimitiveDiscriminantEquiv a`. -/
 @[simp] theorem discriminantQuadraticMap_cubicFourfoldPrimitiveDiscriminantEquiv (a : ZMod 3) :
@@ -278,6 +329,7 @@ noncomputable def cubicFourfoldPrimitiveDiscriminantEquiv :
   rw [map_zero, zero_add] at hprod
   exact hprod.symm.trans (by simpa [typeADiscriminantQuadraticIsometry_apply] using
     (typeADiscriminantQuadraticIsometry 2).map_app a)
+
 /-- Evaluation of `discriminantPairing` of $\Lambda_0$ on
 `cubicFourfoldPrimitiveDiscriminantEquiv`. -/
 @[simp] theorem discriminantPairing_cubicFourfoldPrimitiveDiscriminantEquiv (a b : ZMod 3) :
@@ -289,6 +341,7 @@ noncomputable def cubicFourfoldPrimitiveDiscriminantEquiv :
       isEven_cubicFourfoldPrimitiveLattice]
   simp only [QuadraticMap.polar, ← map_add cubicFourfoldPrimitiveDiscriminantEquiv,
     discriminantQuadraticMap_cubicFourfoldPrimitiveDiscriminantEquiv]; rfl
+
 /-- Canonical isometry identifying the discriminant quadratic module of $\Lambda_0$ with
 `typeAStandardQuadraticModule 2` on `ZMod 3` (`q(1) = 1/3 mod ℤ`, `b(1, 1) = 2/3 mod ℤ`). -/
 noncomputable def cubicFourfoldPrimitiveDiscriminantQuadraticIsometry :
@@ -303,15 +356,18 @@ noncomputable def cubicFourfoldPrimitiveDiscriminantQuadraticIsometry :
       cubicFourfoldPrimitiveLattice.discriminantQuadraticMap isEven_cubicFourfoldPrimitiveLattice x
     rw [← discriminantQuadraticMap_cubicFourfoldPrimitiveDiscriminantEquiv,
       cubicFourfoldPrimitiveDiscriminantEquiv.apply_symm_apply x]
+
 /-- Forward evaluation of `cubicFourfoldPrimitiveDiscriminantQuadraticIsometry`. -/
 @[simp, grind =] theorem cubicFourfoldPrimitiveDiscriminantQuadraticIsometry_apply
     (x : cubicFourfoldPrimitiveLattice.DiscriminantGroup) :
     cubicFourfoldPrimitiveDiscriminantQuadraticIsometry x =
       cubicFourfoldPrimitiveDiscriminantEquiv.symm x := (rfl)
+
 /-- Inverse evaluation of `cubicFourfoldPrimitiveDiscriminantQuadraticIsometry`. -/
 @[simp, grind =] theorem cubicFourfoldPrimitiveDiscriminantQuadraticIsometry_symm_apply
     (a : ZMod 3) : cubicFourfoldPrimitiveDiscriminantQuadraticIsometry.symm a =
       cubicFourfoldPrimitiveDiscriminantEquiv a := (rfl)
+
 /-- Negation `-1 ∈ O(Λ₀)` does not lie in `Õ(Λ₀)` because `A_{Λ₀} ≃ ℤ/3ℤ` is not `2`-elementary. -/
 theorem neg_notMem_discriminantKernel_cubicFourfoldPrimitiveLattice :
     Isometry.neg cubicFourfoldPrimitiveLattice ∉
@@ -321,6 +377,7 @@ theorem neg_notMem_discriminantKernel_cubicFourfoldPrimitiveLattice :
   rw [← map_zsmul cubicFourfoldPrimitiveDiscriminantEquiv] at h1
   exact absurd (cubicFourfoldPrimitiveDiscriminantEquiv.injective (h1.trans
     (map_zero cubicFourfoldPrimitiveDiscriminantEquiv).symm)) (by decide)
+
 /-- Every self-isometry `g ∈ O(Λ₀)` acts on `A_{Λ₀} ≃ ℤ/3ℤ` as either `1` or `-1`. -/
 theorem discriminantGroupEquiv_cubicFourfoldPrimitiveLattice_eq_id_or_neg
     (g : Isometry cubicFourfoldPrimitiveLattice cubicFourfoldPrimitiveLattice) :
@@ -346,6 +403,7 @@ theorem discriminantGroupEquiv_cubicFourfoldPrimitiveLattice_eq_id_or_neg
   · refine Or.inr (LinearEquiv.ext fun x ↦ ?_)
     obtain ⟨a, rfl⟩ := e.surjective x; obtain ⟨k, rfl⟩ := ZMod.intCast_surjective a
     rw [← zsmul_one, map_zsmul e, map_zsmul, ← hce, hcn1, map_neg, smul_neg, LinearEquiv.neg_apply]
+
 /-- For every self-isometry `g ∈ O(Λ₀)`, either `g ∈ Õ(Λ₀)` or `(-1) * g ∈ Õ(Λ₀)`. -/
 theorem mem_or_neg_mul_mem_discriminantKernel_cubicFourfoldPrimitiveLattice
     (g : Isometry cubicFourfoldPrimitiveLattice cubicFourfoldPrimitiveLattice) :
@@ -367,20 +425,24 @@ noncomputable def cubicFourfoldGlueEquiv : (⊤ : AddSubgroup (rankOne 3).Discri
       (⊤ : AddSubgroup cubicFourfoldPrimitiveLattice.DiscriminantGroup) :=
   AddSubgroup.topEquiv.trans ((rankOneDiscriminantEquiv 3).trans
     (cubicFourfoldPrimitiveDiscriminantEquiv.trans AddSubgroup.topEquiv.symm))
+
 /-- Definitional unfolding of `cubicFourfoldGlueEquiv`. -/
 theorem cubicFourfoldGlueEquiv_def :
     cubicFourfoldGlueEquiv = AddSubgroup.topEquiv.trans ((rankOneDiscriminantEquiv 3).trans
       (cubicFourfoldPrimitiveDiscriminantEquiv.trans AddSubgroup.topEquiv.symm)) := (rfl)
+
 /-- Forward subtype evaluation of `cubicFourfoldGlueEquiv`. -/
 @[simp, grind =] theorem coe_cubicFourfoldGlueEquiv_apply
     (x : (⊤ : AddSubgroup (rankOne 3).DiscriminantGroup)) :
     (cubicFourfoldGlueEquiv x : cubicFourfoldPrimitiveLattice.DiscriminantGroup) =
       cubicFourfoldPrimitiveDiscriminantEquiv (rankOneDiscriminantEquiv 3 x.1) := (rfl)
+
 /-- Inverse subtype evaluation of `cubicFourfoldGlueEquiv`. -/
 @[simp, grind =] theorem coe_cubicFourfoldGlueEquiv_symm_apply
     (y : (⊤ : AddSubgroup cubicFourfoldPrimitiveLattice.DiscriminantGroup)) :
     (cubicFourfoldGlueEquiv.symm y : (rankOne 3).DiscriminantGroup) =
       (rankOneDiscriminantEquiv 3).symm (cubicFourfoldPrimitiveDiscriminantEquiv.symm y.1) := (rfl)
+
 /-- **Bilinear anti-isometry of the cubic fourfold glue map**: on `rankOne 3`, `1/3 + ℤ` has
 self-pairing `1/3 mod ℤ`, whereas `(0, ω₁)` on `Λ₀` has self-pairing `2/3 = -1/3 mod ℤ`. -/
 theorem isBilinearAntiIsometry_cubicFourfoldGlueEquiv :
@@ -405,6 +467,7 @@ theorem isBilinearAntiIsometry_cubicFourfoldGlueEquiv :
   push_cast
   rw [← AddCircle.coe_neg, ← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
   exact ⟨k * l, by ring⟩
+
 /-- The **full middle cohomology lattice of a smooth cubic fourfold**
 $\Lambda = H^4(X, \mathbb{Z}) := \langle 3 \rangle \perp_\gamma \Lambda_0$, constructed by Nikulin
 partial gluing of `rankOne 3` and `cubicFourfoldPrimitiveLattice` along `cubicFourfoldGlueEquiv`. -/
@@ -412,39 +475,49 @@ partial gluing of `rankOne 3` and `cubicFourfoldPrimitiveLattice` along `cubicFo
     IntegralLattice CubicFourfoldCohomologySpace :=
   partialGlue (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv
+
 /-- Definitional unfolding of `cubicFourfoldCohomologyLattice`. -/
 theorem cubicFourfoldCohomologyLattice_def :
     cubicFourfoldCohomologyLattice = partialGlue (rankOne 3) cubicFourfoldPrimitiveLattice
       cubicFourfoldGlueEquiv isBilinearAntiIsometry_cubicFourfoldGlueEquiv := (rfl)
+
 /-- The full cubic fourfold cohomology lattice $\Lambda$ is nondegenerate. -/
 noncomputable instance instIsNondegenerateCubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.IsNondegenerate :=
   instIsNondegeneratePartialGlue (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv
+
 private lemma sigPos_r3 : (rankOne 3).sigPos = 1 :=
   congrArg Prod.fst (rankOne_signature_of_pos (by decide : (0 : ℤ) < 3))
+
 private lemma sigNull_r3 : (rankOne 3).sigNull = 0 :=
   congrArg (Prod.fst ∘ Prod.snd) (rankOne_signature_of_pos (by decide : (0 : ℤ) < 3))
+
 private lemma sigNeg_r3 : (rankOne 3).sigNeg = 0 :=
   congrArg (Prod.snd ∘ Prod.snd) (rankOne_signature_of_pos (by decide : (0 : ℤ) < 3))
+
 /-- The signature `(n₊, n₀, n₋)` of the full cubic fourfold lattice $\Lambda$ is `(21, 0, 2)`. -/
 @[simp, grind =] theorem signature_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.signature = (21, 0, 2) := by
   rw [cubicFourfoldCohomologyLattice_def, signature_partialGlue, sigPos_r3, sigNull_r3, sigNeg_r3,
     sigPos_cubicFourfoldPrimitiveLattice, sigNull_cubicFourfoldPrimitiveLattice,
     sigNeg_cubicFourfoldPrimitiveLattice]
+
 /-- The positive inertia index of $\Lambda$ is `21`. -/
 @[simp, grind =] theorem sigPos_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.sigPos = 21 :=
   congrArg Prod.fst signature_cubicFourfoldCohomologyLattice
+
 /-- The nullity of $\Lambda$ is `0`. -/
 @[simp, grind =] theorem sigNull_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.sigNull = 0 :=
   congrArg (Prod.fst ∘ Prod.snd) signature_cubicFourfoldCohomologyLattice
+
 /-- The negative inertia index of $\Lambda$ is `2`. -/
 @[simp, grind =] theorem sigNeg_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.sigNeg = 2 :=
   congrArg (Prod.snd ∘ Prod.snd) signature_cubicFourfoldCohomologyLattice
+
 /-- The `ℤ`-rank of the full cubic fourfold lattice $\Lambda$ is `23`. -/
 @[simp, grind =] theorem finrank_cubicFourfoldCohomologyLattice :
     Module.finrank ℤ cubicFourfoldCohomologyLattice = 23 := by
@@ -455,6 +528,7 @@ private lemma sigNeg_r3 : (rankOne 3).sigNeg = 0 :=
       cubicFourfoldCohomologyLattice.signature =
         ((rankOne 3).orthogonalSum cubicFourfoldPrimitiveLattice).signature),
     finrank_orthogonalSum, finrank_rankOne, finrank_cubicFourfoldPrimitiveLattice]
+
 /-- The discriminant of the full cubic fourfold lattice $\Lambda$ is `1`. -/
 @[simp, grind =] theorem discriminant_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.discriminant = 1 := by
@@ -466,51 +540,63 @@ private lemma sigNeg_r3 : (rankOne 3).sigNeg = 0 :=
     discriminant_cubicFourfoldPrimitiveLattice] at h
   have h' : cubicFourfoldCohomologyLattice.discriminant * 9 = 9 := by simpa using h
   omega
+
 /-- The signed determinant of the full cubic fourfold lattice $\Lambda$ is `1`. -/
 @[simp, grind =] theorem determinant_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.determinant = 1 := by
   rw [determinant_eq_neg_one_pow_sigNeg_mul_discriminant, sigNeg_cubicFourfoldCohomologyLattice,
     discriminant_cubicFourfoldCohomologyLattice]; norm_num
+
 /-- The full cubic fourfold cohomology lattice $\Lambda$ is unimodular. -/
 theorem isUnimodular_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.IsUnimodular :=
   cubicFourfoldCohomologyLattice.isUnimodular_iff_discriminant_eq_one.mpr
     discriminant_cubicFourfoldCohomologyLattice
+
 /-- The full cubic fourfold lattice $\Lambda$ is indefinite. -/
 theorem isIndefinite_cubicFourfoldCohomologyLattice :
     cubicFourfoldCohomologyLattice.IsIndefinite := isIndefinite_of_sig (by simp) (by simp)
+
 /-- The carrier of the full cubic fourfold lattice $\Lambda$ is nontrivial. -/
 instance instNontrivialCubicFourfoldCohomologyLattice :
     Nontrivial cubicFourfoldCohomologyLattice :=
   nontrivial_of_finrank_pos (by rw [finrank_cubicFourfoldCohomologyLattice]; decide)
+
 /-- The generator `1` of the rank-one lattice `⟨3⟩`. -/
 noncomputable def rankOneThreeOne : rankOne 3 := ⟨1, (mem_rankOne_carrier_iff 3 1).mpr ⟨1, by simp⟩⟩
+
 /-- Ambient coercion of `rankOneThreeOne`. -/
 @[simp, grind =] theorem coe_rankOneThreeOne : ((rankOneThreeOne : rankOne 3) : ℚ) = 1 := (rfl)
+
 /-- The distinguished **hyperplane-square class** $h^2 \in \Lambda = H^4(X, \mathbb{Z})$ of self-
 intersection $3$, given by the image of $1 \in \langle 3 \rangle$ under `partialGlueLeft`. -/
 noncomputable def cubicFourfoldHyperplaneSq : cubicFourfoldCohomologyLattice :=
   partialGlueLeft (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv rankOneThreeOne
+
 /-- Definitional unfolding of `cubicFourfoldHyperplaneSq`. -/
 theorem cubicFourfoldHyperplaneSq_def :
     cubicFourfoldHyperplaneSq = partialGlueLeft (rankOne 3) cubicFourfoldPrimitiveLattice
       cubicFourfoldGlueEquiv isBilinearAntiIsometry_cubicFourfoldGlueEquiv rankOneThreeOne := (rfl)
+
 /-- Ambient coordinates `(1, 0)` of `cubicFourfoldHyperplaneSq`. -/
 @[simp, grind =] theorem coe_cubicFourfoldHyperplaneSq :
     (cubicFourfoldHyperplaneSq : CubicFourfoldCohomologySpace) = (1, 0) :=
   coe_partialGlueLeft_apply (rankOne 3) cubicFourfoldPrimitiveLattice
     cubicFourfoldGlueEquiv isBilinearAntiIsometry_cubicFourfoldGlueEquiv rankOneThreeOne
+
 /-- Canonical primitive `ℤ`-linear isometric embedding
 $\iota_0 \colon \Lambda_0 \hookrightarrow \Lambda$ via `partialGlueRight`. -/
 noncomputable def cubicFourfoldPrimitiveToCohomology :
     cubicFourfoldPrimitiveLattice →ₗ[ℤ] cubicFourfoldCohomologyLattice :=
   partialGlueRight (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv
+
 /-- Definitional unfolding of `cubicFourfoldPrimitiveToCohomology`. -/
 theorem cubicFourfoldPrimitiveToCohomology_def :
     cubicFourfoldPrimitiveToCohomology = partialGlueRight (rankOne 3) cubicFourfoldPrimitiveLattice
       cubicFourfoldGlueEquiv isBilinearAntiIsometry_cubicFourfoldGlueEquiv := (rfl)
+
 /-- Ambient coordinates `(0, x)` of `cubicFourfoldPrimitiveToCohomology x`. -/
 @[simp, grind =] theorem coe_cubicFourfoldPrimitiveToCohomology_apply
     (x : cubicFourfoldPrimitiveLattice) :
@@ -518,11 +604,13 @@ theorem cubicFourfoldPrimitiveToCohomology_def :
       (0, (x : CubicFourfoldPrimitiveSpace)) :=
   coe_partialGlueRight_apply (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv x
+
 /-- The primitive embedding $\iota_0 \colon \Lambda_0 \hookrightarrow \Lambda$ is injective. -/
 theorem cubicFourfoldPrimitiveToCohomology_injective :
     Function.Injective cubicFourfoldPrimitiveToCohomology :=
   partialGlueRight_injective (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv
+
 /-- The primitive embedding $\iota_0$ preserves the integral bilinear pairing. -/
 @[simp, grind =] theorem integralForm_cubicFourfoldPrimitiveToCohomology
     (x y : cubicFourfoldPrimitiveLattice) :
@@ -530,12 +618,14 @@ theorem cubicFourfoldPrimitiveToCohomology_injective :
         (cubicFourfoldPrimitiveToCohomology y) = cubicFourfoldPrimitiveLattice.integralForm x y :=
   integralForm_partialGlueRight (rankOne 3) cubicFourfoldPrimitiveLattice cubicFourfoldGlueEquiv
     isBilinearAntiIsometry_cubicFourfoldGlueEquiv x y
+
 /-- The primitive embedding $\iota_0$ preserves the integral quadratic norm. -/
 @[simp, grind =] theorem integralNorm_cubicFourfoldPrimitiveToCohomology
     (x : cubicFourfoldPrimitiveLattice) :
     cubicFourfoldCohomologyLattice.integralNorm (cubicFourfoldPrimitiveToCohomology x) =
       cubicFourfoldPrimitiveLattice.integralNorm x := by
   rw [integralNorm_apply, integralNorm_apply, integralForm_cubicFourfoldPrimitiveToCohomology]
+
 /-- The hyperplane-square class $h^2 \in \Lambda$ has self-intersection $(h^2, h^2) = 3$. -/
 @[simp, grind =] theorem integralNorm_cubicFourfoldHyperplaneSq :
     cubicFourfoldCohomologyLattice.integralNorm cubicFourfoldHyperplaneSq = 3 := by
@@ -545,6 +635,7 @@ theorem cubicFourfoldPrimitiveToCohomology_injective :
         isBilinearAntiIsometry_cubicFourfoldGlueEquiv rankOneThreeOne) = 3
   rw [integralNorm_apply, integralForm_partialGlueLeft, ← integralNorm_apply]
   simpa using integralNorm_rankOne_eq rankOneThreeOne (k := 1) coe_rankOneThreeOne
+
 /-- The full cubic fourfold cohomology lattice $\Lambda$ is odd (not even). -/
 theorem not_isEven_cubicFourfoldCohomologyLattice : ¬ cubicFourfoldCohomologyLattice.IsEven := by
   intro hev
@@ -552,6 +643,7 @@ theorem not_isEven_cubicFourfoldCohomologyLattice : ¬ cubicFourfoldCohomologyLa
     (cubicFourfoldCohomologyLattice.even_integralNorm_iff cubicFourfoldHyperplaneSq).mpr
       (hev.exists_norm_eq_two_mul cubicFourfoldHyperplaneSq)
   rw [integralNorm_cubicFourfoldHyperplaneSq] at h2; exact Int.not_even_iff_odd.mpr ⟨1, rfl⟩ h2
+
 /-- The rank-one sublattice $\mathbb{Z} h^2 \le \Lambda$ spanned by `cubicFourfoldHyperplaneSq` is
 saturated (primitive) in $\Lambda$. -/
 theorem isSaturated_span_cubicFourfoldHyperplaneSq :
@@ -569,6 +661,7 @@ theorem isSaturated_span_cubicFourfoldHyperplaneSq :
   rw [hspan, Submodule.isSaturated_iff_isTorsionFree_quotient]
   exact isTorsionFree_quotient_range_partialGlueLeft (rankOne 3) cubicFourfoldPrimitiveLattice
     cubicFourfoldGlueEquiv isBilinearAntiIsometry_cubicFourfoldGlueEquiv
+
 /-- The orthogonal complement $\langle h^2 \rangle^\perp \le \Lambda$ equals the image of the
 primitive cubic fourfold lattice $\Lambda_0$ under `cubicFourfoldPrimitiveToCohomology`. -/
 theorem orthogonal_span_cubicFourfoldHyperplaneSq_eq_range :
@@ -596,11 +689,13 @@ theorem orthogonal_span_cubicFourfoldHyperplaneSq_eq_range :
   refine ⟨fun hz ↦ hpair_iff.mp (hz _ (Submodule.mem_span_singleton_self _)), fun hz y hy ↦ ?_⟩
   obtain ⟨k, rfl⟩ := Submodule.mem_span_singleton.mp hy
   rw [LinearMap.BilinForm.smul_left, hpair_iff.mpr hz, mul_zero]
+
 /-- The orthogonal complement submodule $\langle h^2 \rangle^\perp \le \Lambda$. -/
 noncomputable abbrev cubicFourfoldHyperplaneOrthogonal :
     Submodule ℤ cubicFourfoldCohomologyLattice :=
   cubicFourfoldCohomologyLattice.integralForm.orthogonal
     (Submodule.span ℤ {cubicFourfoldHyperplaneSq})
+
 /-- Canonical `ℤ`-linear equivalence between `cubicFourfoldPrimitiveLattice` and the carrier of
 `cubicFourfoldCohomologyLattice.restrict cubicFourfoldHyperplaneOrthogonal`. -/
 noncomputable def cubicFourfoldPrimitiveOrthogonalCarrierEquiv :
@@ -610,6 +705,7 @@ noncomputable def cubicFourfoldPrimitiveOrthogonalCarrierEquiv :
       cubicFourfoldPrimitiveToCohomology_injective).trans
       (LinearEquiv.ofEq _ _ orthogonal_span_cubicFourfoldHyperplaneSq_eq_range.symm)).trans
     (cubicFourfoldCohomologyLattice.restrictCarrierEquiv cubicFourfoldHyperplaneOrthogonal)
+
 /-- `cubicFourfoldPrimitiveOrthogonalCarrierEquiv` preserves the integral bilinear pairing. -/
 theorem integralForm_cubicFourfoldPrimitiveOrthogonalCarrierEquiv
     (x y : cubicFourfoldPrimitiveLattice) :
@@ -623,6 +719,7 @@ theorem integralForm_cubicFourfoldPrimitiveOrthogonalCarrierEquiv
       (LinearEquiv.ofEq _ _ orthogonal_span_cubicFourfoldHyperplaneSq_eq_range.symm)
   exact (cubicFourfoldCohomologyLattice.integralForm_restrictCarrierEquiv _ (e x) (e y)).trans
     (integralForm_cubicFourfoldPrimitiveToCohomology x y)
+
 /-- Canonical lattice isometry $\Lambda_0 \xrightarrow{\sim} \langle h^2 \rangle^\perp$ between
 `cubicFourfoldPrimitiveLattice` and `cubicFourfoldCohomologyLattice.restrict (⟨h²⟩⊥)`. -/
 noncomputable def cubicFourfoldPrimitiveIsoOrthogonalHyperplaneSq :
@@ -631,12 +728,14 @@ noncomputable def cubicFourfoldPrimitiveIsoOrthogonalHyperplaneSq :
         (Submodule.span ℤ {cubicFourfoldHyperplaneSq}))) :=
   Isometry.ofCarrierEquiv cubicFourfoldPrimitiveOrthogonalCarrierEquiv
     integralForm_cubicFourfoldPrimitiveOrthogonalCarrierEquiv
+
 /-- Carrier equivalence of `cubicFourfoldPrimitiveIsoOrthogonalHyperplaneSq`. -/
 @[simp, grind =] theorem carrierEquiv_cubicFourfoldPrimitiveIsoOrthogonalHyperplaneSq :
     cubicFourfoldPrimitiveIsoOrthogonalHyperplaneSq.carrierEquiv =
       cubicFourfoldPrimitiveOrthogonalCarrierEquiv :=
   Isometry.carrierEquiv_ofCarrierEquiv cubicFourfoldPrimitiveOrthogonalCarrierEquiv
     integralForm_cubicFourfoldPrimitiveOrthogonalCarrierEquiv
+
 /-- Rational inclusion evaluation of `cubicFourfoldPrimitiveOrthogonalCarrierEquiv`. -/
 @[simp] theorem restrictMap_cubicFourfoldPrimitiveOrthogonalCarrierEquiv
     (x : cubicFourfoldPrimitiveLattice) :
@@ -657,37 +756,47 @@ section CubicRoots
 variable {V W : Type*} [AddCommGroup V] [Module ℚ V] [AddCommGroup W] [Module ℚ W]
 /-- A vector `v` in an integral lattice `L` is a **short root** (nodal root) when `(v, v) = 2`. -/
 def IsCubicShortRoot (L : IntegralLattice V) (v : L) : Prop := L.integralNorm v = 2
+
 /-- Definitional characterization of `IsCubicShortRoot`. -/
 @[grind =] theorem isCubicShortRoot_iff (L : IntegralLattice V) (v : L) :
     IsCubicShortRoot L v ↔ L.integralNorm v = 2 := Iff.rfl
+
 /-- A vector `v` in an integral lattice `L` is a **long root** when `(v, v) = 6` and `3 ∣ (v, x)`
 for all `x : L`. -/
 def IsCubicLongRoot (L : IntegralLattice V) (v : L) : Prop :=
   L.integralNorm v = 6 ∧ ∀ x : L, (3 : ℤ) ∣ L.integralForm v x
+
 /-- Definitional characterization of `IsCubicLongRoot`. -/
 @[grind =] theorem isCubicLongRoot_iff (L : IntegralLattice V) (v : L) :
     IsCubicLongRoot L v ↔ L.integralNorm v = 6 ∧ ∀ x : L, (3 : ℤ) ∣ L.integralForm v x := Iff.rfl
+
 /-- No vector is simultaneously a short root and a long root. -/
 theorem IsCubicShortRoot.not_isCubicLongRoot {L : IntegralLattice V} {v : L}
     (hv : IsCubicShortRoot L v) : ¬ IsCubicLongRoot L v := by
   rintro ⟨h6, -⟩; rw [isCubicShortRoot_iff] at hv; omega
+
 /-- Every short root is nonzero. -/
 theorem IsCubicShortRoot.ne_zero {L : IntegralLattice V} {v : L} (hv : IsCubicShortRoot L v) :
     v ≠ 0 := by rintro rfl; rw [isCubicShortRoot_iff, map_zero] at hv; omega
+
 /-- Every long root is nonzero. -/
 theorem IsCubicLongRoot.ne_zero {L : IntegralLattice V} {v : L} (hv : IsCubicLongRoot L v) :
     v ≠ 0 := by rintro rfl; rcases hv with ⟨h6, -⟩; rw [map_zero] at h6; omega
+
 /-- Negation preserves short roots. -/
 @[simp] theorem isCubicShortRoot_neg_iff (L : IntegralLattice V) (v : L) :
     IsCubicShortRoot L (-v) ↔ IsCubicShortRoot L v := by simp [IsCubicShortRoot]
+
 /-- Negation preserves long roots. -/
 @[simp] theorem isCubicLongRoot_neg_iff (L : IntegralLattice V) (v : L) :
     IsCubicLongRoot L (-v) ↔ IsCubicLongRoot L v := by
   simp only [isCubicLongRoot_iff, integralNorm_neg, LinearMap.BilinForm.neg_left, dvd_neg]
+
 /-- Lattice isometries preserve and reflect short roots. -/
 @[simp] theorem isCubicShortRoot_carrierEquiv_iff {L : IntegralLattice V} {M : IntegralLattice W}
     (e : Isometry L M) (v : L) : IsCubicShortRoot M (e.carrierEquiv v) ↔ IsCubicShortRoot L v := by
   simp [IsCubicShortRoot, integralNorm_apply]
+
 /-- Lattice isometries preserve and reflect long roots. -/
 @[simp] theorem isCubicLongRoot_carrierEquiv_iff {L : IntegralLattice V} {M : IntegralLattice W}
     (e : Isometry L M) (v : L) : IsCubicLongRoot M (e.carrierEquiv v) ↔ IsCubicLongRoot L v := by
@@ -707,6 +816,7 @@ private lemma integralForm_inr_typeA₂ (w : typeARootLattice 2) (x : cubicFourf
     (orthogonalSumInr cubicFourfoldUnimodularLattice (typeARootLattice 2) w) x'
   rw [orthogonalSumFst_inr, orthogonalSumSnd_inr, LinearMap.BilinForm.zero_left, zero_add] at h
   exact h
+
 private lemma integralNorm_inr_typeA₂ (w : typeARootLattice 2) :
     cubicFourfoldPrimitiveLattice.integralNorm
         (orthogonalSumInr cubicFourfoldUnimodularLattice (typeARootLattice 2) w) =
@@ -717,26 +827,32 @@ private lemma integralNorm_inr_typeA₂ (w : typeARootLattice 2) :
     integralNorm_apply]
   exact congrArg ((typeARootLattice 2).integralForm w)
     (orthogonalSumSnd_inr cubicFourfoldUnimodularLattice (typeARootLattice 2) w)
+
 private lemma form_A₂_basis (i j : Fin 2) :
     (typeARootLattice 2).integralForm (typeASimpleRootBasis 2 i) (typeASimpleRootBasis 2 j) =
       CartanMatrix.A 2 i j := by rw [← gramMatrix_apply, gramMatrix_typeASimpleRootBasis]
+
 /-- Concrete **short root** witness $\alpha_0 \in A_2 \subset \Lambda_0$ of norm `2`. -/
 noncomputable def cubicFourfoldShortRootWitness : cubicFourfoldPrimitiveLattice :=
   orthogonalSumInr cubicFourfoldUnimodularLattice (typeARootLattice 2) (typeASimpleRootBasis 2 0)
+
 /-- `cubicFourfoldShortRootWitness` is a short root of `cubicFourfoldPrimitiveLattice`. -/
 theorem isCubicShortRoot_cubicFourfoldShortRootWitness :
     IsCubicShortRoot cubicFourfoldPrimitiveLattice cubicFourfoldShortRootWitness := by
   rw [isCubicShortRoot_iff, cubicFourfoldShortRootWitness, integralNorm_inr_typeA₂,
     integralNorm_apply, form_A₂_basis]; decide
+
 /-- `cubicFourfoldShortRootWitness` is not a long root of `cubicFourfoldPrimitiveLattice`. -/
 theorem not_isCubicLongRoot_cubicFourfoldShortRootWitness :
     ¬ IsCubicLongRoot cubicFourfoldPrimitiveLattice cubicFourfoldShortRootWitness :=
   isCubicShortRoot_cubicFourfoldShortRootWitness.not_isCubicLongRoot
+
 /-- Concrete **long root** witness $\alpha_0 - \alpha_1 \in A_2 \subset \Lambda_0$ of norm `6` and
 divisibility `3`. -/
 noncomputable def cubicFourfoldLongRootWitness : cubicFourfoldPrimitiveLattice :=
   orthogonalSumInr cubicFourfoldUnimodularLattice (typeARootLattice 2)
     (typeASimpleRootBasis 2 0 - typeASimpleRootBasis 2 1)
+
 /-- `cubicFourfoldLongRootWitness` is a long root of `cubicFourfoldPrimitiveLattice`. -/
 theorem isCubicLongRoot_cubicFourfoldLongRootWitness :
     IsCubicLongRoot cubicFourfoldPrimitiveLattice cubicFourfoldLongRootWitness := by
@@ -756,13 +872,16 @@ theorem isCubicLongRoot_cubicFourfoldLongRootWitness :
   simp only [map_add, map_sub, map_zsmul, LinearMap.sub_apply, smul_eq_mul,
     form_A₂_basis, h00, h01, h10, h11]
   exact ⟨(typeASimpleRootBasis 2).repr y 0 - (typeASimpleRootBasis 2).repr y 1, by ring⟩
+
 /-- `cubicFourfoldLongRootWitness` is not a short root of `cubicFourfoldPrimitiveLattice`. -/
 theorem not_isCubicShortRoot_cubicFourfoldLongRootWitness :
     ¬ IsCubicShortRoot cubicFourfoldPrimitiveLattice cubicFourfoldLongRootWitness :=
   fun hs ↦ hs.not_isCubicLongRoot isCubicLongRoot_cubicFourfoldLongRootWitness
+
 /-- Concrete **nonzero non-root** witness $2 \alpha_0 \in A_2 \subset \Lambda_0$ of norm `8`. -/
 noncomputable def cubicFourfoldNonRootWitness : cubicFourfoldPrimitiveLattice :=
   (2 : ℤ) • cubicFourfoldShortRootWitness
+
 /-- The integral norm of `cubicFourfoldNonRootWitness` is `8`. -/
 @[simp] theorem integralNorm_cubicFourfoldNonRootWitness :
     cubicFourfoldPrimitiveLattice.integralNorm cubicFourfoldNonRootWitness = 8 := by
@@ -770,25 +889,31 @@ noncomputable def cubicFourfoldNonRootWitness : cubicFourfoldPrimitiveLattice :=
     isCubicShortRoot_cubicFourfoldShortRootWitness
   rw [cubicFourfoldNonRootWitness, integralNorm_apply] at *
   simp only [map_zsmul, LinearMap.smul_apply, smul_eq_mul, h2]; norm_num
+
 /-- `cubicFourfoldNonRootWitness` is nonzero in `cubicFourfoldPrimitiveLattice`. -/
 theorem cubicFourfoldNonRootWitness_ne_zero : cubicFourfoldNonRootWitness ≠ 0 := fun h0 ↦ by
   have hn := integralNorm_cubicFourfoldNonRootWitness; rw [h0, map_zero] at hn; omega
+
 /-- `cubicFourfoldNonRootWitness` is not a short root of `cubicFourfoldPrimitiveLattice`. -/
 theorem not_isCubicShortRoot_cubicFourfoldNonRootWitness :
     ¬ IsCubicShortRoot cubicFourfoldPrimitiveLattice cubicFourfoldNonRootWitness := by
   rw [isCubicShortRoot_iff, integralNorm_cubicFourfoldNonRootWitness]; decide
+
 /-- `cubicFourfoldNonRootWitness` is not a long root of `cubicFourfoldPrimitiveLattice`. -/
 theorem not_isCubicLongRoot_cubicFourfoldNonRootWitness :
     ¬ IsCubicLongRoot cubicFourfoldPrimitiveLattice cubicFourfoldNonRootWitness := by
   rw [isCubicLongRoot_iff, integralNorm_cubicFourfoldNonRootWitness]; rintro ⟨h8, -⟩; omega
+
 /-- Nontrivial existence of a short root in `cubicFourfoldPrimitiveLattice`. -/
 theorem exists_isCubicShortRoot_cubicFourfoldPrimitiveLattice :
     ∃ v : cubicFourfoldPrimitiveLattice, IsCubicShortRoot cubicFourfoldPrimitiveLattice v :=
   ⟨cubicFourfoldShortRootWitness, isCubicShortRoot_cubicFourfoldShortRootWitness⟩
+
 /-- Nontrivial existence of a long root in `cubicFourfoldPrimitiveLattice`. -/
 theorem exists_isCubicLongRoot_cubicFourfoldPrimitiveLattice :
     ∃ v : cubicFourfoldPrimitiveLattice, IsCubicLongRoot cubicFourfoldPrimitiveLattice v :=
   ⟨cubicFourfoldLongRootWitness, isCubicLongRoot_cubicFourfoldLongRootWitness⟩
+
 /-- Nontrivial existence of a nonzero non-root vector in `cubicFourfoldPrimitiveLattice`. -/
 theorem exists_ne_zero_not_isCubicRoot_cubicFourfoldPrimitiveLattice :
     ∃ v, v ≠ 0 ∧ ¬ IsCubicShortRoot cubicFourfoldPrimitiveLattice v ∧

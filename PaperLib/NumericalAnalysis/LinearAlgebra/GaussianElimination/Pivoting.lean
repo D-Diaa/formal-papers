@@ -111,20 +111,25 @@ theorem partialPivotedSet_def (n : ℕ) (S : Set K) : partialPivotedSet n S =
 theorem mem_partialPivotedSet_iff (n : ℕ) (S : Set K) (A : Matrix (Fin n) (Fin n) K) :
     A ∈ partialPivotedSet n S ↔ A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧
       ∀ k i : Fin n, k ≤ i → ‖geIter A k.val i k‖ ≤ ‖geIter A k.val k k‖ := Iff.rfl
+
 theorem completePivotedSet_def (n : ℕ) (S : Set K) : completePivotedSet n S =
     {A | A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧
       ∀ k i j : Fin n, k ≤ i → k ≤ j → ‖geIter A k.val i j‖ ≤ ‖geIter A k.val k k‖} := rfl
+
 theorem mem_completePivotedSet_iff (n : ℕ) (S : Set K) (A : Matrix (Fin n) (Fin n) K) :
     A ∈ completePivotedSet n S ↔ A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧
       ∀ k i j : Fin n, k ≤ i → k ≤ j → ‖geIter A k.val i j‖ ≤ ‖geIter A k.val k k‖ := Iff.rfl
+
 theorem rookPivotedSet_def (n : ℕ) (S : Set K) : rookPivotedSet n S =
     {A | A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧ ∀ k : Fin n,
       (∀ i : Fin n, k ≤ i → ‖geIter A k.val i k‖ ≤ ‖geIter A k.val k k‖) ∧
       (∀ j : Fin n, k ≤ j → ‖geIter A k.val k j‖ ≤ ‖geIter A k.val k k‖)} := rfl
+
 theorem mem_rookPivotedSet_iff (n : ℕ) (S : Set K) (A : Matrix (Fin n) (Fin n) K) :
     A ∈ rookPivotedSet n S ↔ A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧ ∀ k : Fin n,
       (∀ i : Fin n, k ≤ i → ‖geIter A k.val i k‖ ≤ ‖geIter A k.val k k‖) ∧
       (∀ j : Fin n, k ≤ j → ‖geIter A k.val k j‖ ≤ ‖geIter A k.val k k‖) := Iff.rfl
+
 theorem thresholdCompletePivotedSet_def (S : Set K) (ε : Fin (n - 1) → ℝ) :
     thresholdCompletePivotedSet S ε = {A | A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧
       ∀ (k : Fin (n - 1)) (i j : Fin n),
@@ -132,6 +137,7 @@ theorem thresholdCompletePivotedSet_def (S : Set K) (ε : Fin (n - 1) → ℝ) :
           (i, j) ≠ (Fin.castLE (Nat.sub_le n 1) k, Fin.castLE (Nat.sub_le n 1) k) →
           ‖geIter A k.val i j‖ ≤ (1 + ε k) * ‖geIter A k.val
             (Fin.castLE (Nat.sub_le n 1) k) (Fin.castLE (Nat.sub_le n 1) k)‖} := rfl
+
 theorem mem_thresholdCompletePivotedSet_iff (S : Set K) (ε : Fin (n - 1) → ℝ)
     (A : Matrix (Fin n) (Fin n) K) : A ∈ thresholdCompletePivotedSet S ε ↔
       A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧ ∀ (k : Fin (n - 1)) (i j : Fin n),
@@ -139,6 +145,7 @@ theorem mem_thresholdCompletePivotedSet_iff (S : Set K) (ε : Fin (n - 1) → �
           (i, j) ≠ (Fin.castLE (Nat.sub_le n 1) k, Fin.castLE (Nat.sub_le n 1) k) →
           ‖geIter A k.val i j‖ ≤ (1 + ε k) * ‖geIter A k.val
             (Fin.castLE (Nat.sub_le n 1) k) (Fin.castLE (Nat.sub_le n 1) k)‖ := Iff.rfl
+
 theorem thresholdRookPivotedSet_def (S : Set K) (ε : Fin (n - 1) → ℝ) :
     thresholdRookPivotedSet S ε = {A | A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧ ∀ k : Fin (n - 1),
       (∀ i : Fin n, Fin.castLE (Nat.sub_le n 1) k < i →
@@ -147,6 +154,7 @@ theorem thresholdRookPivotedSet_def (S : Set K) (ε : Fin (n - 1) → ℝ) :
       (∀ j : Fin n, Fin.castLE (Nat.sub_le n 1) k < j →
         ‖geIter A k.val (Fin.castLE (Nat.sub_le n 1) k) j‖ ≤ (1 + ε k) * ‖geIter A k.val
           (Fin.castLE (Nat.sub_le n 1) k) (Fin.castLE (Nat.sub_le n 1) k)‖)} := rfl
+
 theorem mem_thresholdRookPivotedSet_iff (S : Set K) (ε : Fin (n - 1) → ℝ)
     (A : Matrix (Fin n) (Fin n) K) : A ∈ thresholdRookPivotedSet S ε ↔
       A.det ≠ 0 ∧ (∀ i j, A i j ∈ S) ∧ ∀ k : Fin (n - 1),
@@ -159,13 +167,17 @@ theorem mem_thresholdRookPivotedSet_iff (S : Set K) (ε : Fin (n - 1) → ℝ)
 
 theorem partialPivotedSet_subset_of_subset {S T : Set K} (hST : S ⊆ T) : partialPivotedSet n S ⊆
     partialPivotedSet n T := fun _ ⟨hd, hS, hP⟩ ↦ ⟨hd, fun i j ↦ hST (hS i j), hP⟩
+
 theorem completePivotedSet_subset_of_subset {S T : Set K} (hST : S ⊆ T) : completePivotedSet n S ⊆
     completePivotedSet n T := fun _ ⟨hd, hS, hP⟩ ↦ ⟨hd, fun i j ↦ hST (hS i j), hP⟩
+
 theorem rookPivotedSet_subset_of_subset {S T : Set K} (hST : S ⊆ T) : rookPivotedSet n S ⊆
     rookPivotedSet n T := fun _ ⟨hd, hS, hP⟩ ↦ ⟨hd, fun i j ↦ hST (hS i j), hP⟩
+
 theorem thresholdCompletePivotedSet_subset_of_subset {S T : Set K} (hST : S ⊆ T)
     (ε : Fin (n - 1) → ℝ) : thresholdCompletePivotedSet S ε ⊆ thresholdCompletePivotedSet T ε :=
   fun _ ⟨hd, hS, hP⟩ ↦ ⟨hd, fun i j ↦ hST (hS i j), hP⟩
+
 theorem thresholdRookPivotedSet_subset_of_subset {S T : Set K} (hST : S ⊆ T)
     (ε : Fin (n - 1) → ℝ) : thresholdRookPivotedSet S ε ⊆ thresholdRookPivotedSet T ε :=
   fun _ ⟨hd, hS, hP⟩ ↦ ⟨hd, fun i j ↦ hST (hS i j), hP⟩

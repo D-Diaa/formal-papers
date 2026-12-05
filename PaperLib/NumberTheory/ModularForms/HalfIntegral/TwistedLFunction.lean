@@ -447,6 +447,7 @@ theorem twistedHalfIntegralL_zero_one {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegr
     (hq : 1 ≤ q) (p : ℤ) (s : ℂ) :
     twistedHalfIntegralCompletedL hN hq p (0 : HalfIntegralCuspForm N k) s = 0 := by
   simp [twistedHalfIntegralCompletedL_def, mellin]
+
 @[simp, grind =] lemma twistedHalfIntegralCompletedL_add {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (f g : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralCompletedL hN hq p (f + g) s =
@@ -454,16 +455,19 @@ theorem twistedHalfIntegralL_zero_one {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegr
   simp only [twistedHalfIntegralCompletedL_def, HalfIntegralCuspForm.coe_add, Pi.add_apply]
   exact (hasMellin_add (hasMellin_twistedHalfIntegralCompletedL hN hq p f s).1
     (hasMellin_twistedHalfIntegralCompletedL hN hq p g s).1).2
+
 @[simp, grind =] lemma twistedHalfIntegralCompletedL_smul {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (c : ℂ) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralCompletedL hN hq p (c • f) s =
       c * twistedHalfIntegralCompletedL hN hq p f s := by
   simp only [twistedHalfIntegralCompletedL_def, HalfIntegralCuspForm.coe_smul, Pi.smul_apply]
   simp_rw [← smul_eq_mul, mellin_const_smul]
+
 @[simp, grind =] lemma twistedHalfIntegralCompletedL_neg {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralCompletedL hN hq p (-f) s = -twistedHalfIntegralCompletedL hN hq p f s := by
   rw [show -f = (-1 : ℂ) • f by ext; simp, twistedHalfIntegralCompletedL_smul]; ring
+
 @[simp, grind =] lemma twistedHalfIntegralCompletedL_sub {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (f g : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralCompletedL hN hq p (f - g) s =
@@ -475,19 +479,23 @@ theorem twistedHalfIntegralL_zero_one {N k : ℕ} (hN : 1 ≤ N) (f : HalfIntegr
     (hq : 1 ≤ q) (p : ℤ) (s : ℂ) :
     twistedHalfIntegralL hN hq p (0 : HalfIntegralCuspForm N k) s = 0 := by
   simp [twistedHalfIntegralL_def]
+
 @[simp, grind =] lemma twistedHalfIntegralL_add {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (f g : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralL hN hq p (f + g) s =
       twistedHalfIntegralL hN hq p f s + twistedHalfIntegralL hN hq p g s := by
   simp only [twistedHalfIntegralL_def, twistedHalfIntegralCompletedL_add]; ring
+
 @[simp, grind =] lemma twistedHalfIntegralL_smul {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (c : ℂ) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralL hN hq p (c • f) s = c * twistedHalfIntegralL hN hq p f s := by
   simp only [twistedHalfIntegralL_def, twistedHalfIntegralCompletedL_smul]; ring
+
 @[simp, grind =] lemma twistedHalfIntegralL_neg {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (f : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralL hN hq p (-f) s = -twistedHalfIntegralL hN hq p f s := by
   simp only [twistedHalfIntegralL_def, twistedHalfIntegralCompletedL_neg]; ring
+
 @[simp, grind =] lemma twistedHalfIntegralL_sub {N k : ℕ} (hN : 1 ≤ N) {q : ℕ}
     (hq : 1 ≤ q) (p : ℤ) (f g : HalfIntegralCuspForm N k) (s : ℂ) :
     twistedHalfIntegralL hN hq p (f - g) s =

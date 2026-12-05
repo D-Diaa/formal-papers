@@ -152,8 +152,11 @@ instance instGroup : Group (SemidirectGroup α) where
         MulAut.one_apply, inv_mul_cancel]
 
 @[simp] theorem time_one : (1 : SemidirectGroup α).time = 0 := rfl
+
 @[simp] theorem elt_one : (1 : SemidirectGroup α).elt = 1 := rfl
+
 @[simp] theorem time_mul (p q : SemidirectGroup α) : (p * q).time = p.time + q.time := rfl
+
 @[simp] theorem elt_mul (p q : SemidirectGroup α) :
     (p * q).elt = α q.time p.elt * q.elt := rfl
 

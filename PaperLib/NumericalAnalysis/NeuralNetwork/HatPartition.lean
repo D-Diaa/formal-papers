@@ -98,7 +98,9 @@ def hat1DReluChain (scale shift : ℝ) : ANNChain 1 1 :=
 def hat1DRelu (scale shift : ℝ) : ANN := ANN.mk 1 1 (hat1DReluChain scale shift)
 
 @[simp, grind =] lemma inDim_hat1DRelu (s t : ℝ) : (hat1DRelu s t).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_hat1DRelu (s t : ℝ) : (hat1DRelu s t).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_hat1DRelu (s t : ℝ) : (hat1DRelu s t).length = 2 := rfl
 
 @[simp, grind =] lemma maxHiddenWidth_hat1DRelu (scale shift : ℝ) :
@@ -320,7 +322,9 @@ noncomputable def symAbsSumDiff (B : ℝ) : ANN :=
          0⟩))
 
 @[simp, grind =] lemma inDim_symAbsSumDiff (B : ℝ) : (symAbsSumDiff B).inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_symAbsSumDiff (B : ℝ) : (symAbsSumDiff B).outDim = 2 := rfl
+
 @[simp, grind =] lemma length_symAbsSumDiff (B : ℝ) : (symAbsSumDiff B).length = 2 := rfl
 
 @[simp, grind =] lemma maxHiddenWidth_symAbsSumDiff (B : ℝ) :
@@ -365,6 +369,7 @@ noncomputable def symMulRelu (B : ℝ) (m : ℕ) : ANN :=
     (by rw [inDim_comp, inDim_parallel₂, inDim_yarotskySquareRelu, outDim_symAbsSumDiff])
 
 @[simp, grind =] lemma inDim_symMulRelu (B : ℝ) (m : ℕ) : (symMulRelu B m).inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_symMulRelu (B : ℝ) (m : ℕ) : (symMulRelu B m).outDim = 1 := rfl
 
 @[simp, grind =] lemma length_symMulRelu (B : ℝ) (m : ℕ) :
@@ -510,6 +515,7 @@ noncomputable def symClipMulUnit (m : ℕ) : ANN :=
   (clipRelu 1).comp (symMulRelu 1 m) (by rw [inDim_clipRelu, outDim_symMulRelu])
 
 @[simp, grind =] lemma inDim_symClipMulUnit (m : ℕ) : (symClipMulUnit m).inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_symClipMulUnit (m : ℕ) : (symClipMulUnit m).outDim = 1 := rfl
 
 @[simp, grind =] lemma length_symClipMulUnit (m : ℕ) : (symClipMulUnit m).length = m + 3 := by

@@ -67,8 +67,10 @@ namespace AugmentedQuiver
 
 /-- Inclusion of an original vertex `i : Q` into `AugmentedQuiver Q wVec`. -/
 @[expose] def ofVertex {Q : Type v} (wVec : Q → ℕ) (i : Q) : AugmentedQuiver Q wVec := some i
+
 /-- The adjoined framing vertex `∞` of `AugmentedQuiver Q wVec`. -/
 @[expose] def infty {Q : Type v} (wVec : Q → ℕ) : AugmentedQuiver Q wVec := none
+
 /-- Canonical bijection between `AugmentedQuiver Q wVec` and `Option Q`. -/
 @[expose] def optionEquiv {Q : Type v} (wVec : Q → ℕ) : AugmentedQuiver Q wVec ≃ Option Q :=
   Equiv.refl (Option Q)
@@ -82,12 +84,15 @@ def casesOn {Q : Type v} {wVec : Q → ℕ} {motive : AugmentedQuiver Q wVec →
 /-- `optionEquiv` sends an original vertex `ofVertex wVec i` to `some i`. -/
 @[simp, grind =] theorem optionEquiv_ofVertex {Q : Type v} (wVec : Q → ℕ) (i : Q) :
     optionEquiv wVec (ofVertex wVec i) = some i := rfl
+
 /-- `optionEquiv` sends the adjoined vertex `infty wVec` to `none`. -/
 @[simp, grind =] theorem optionEquiv_infty {Q : Type v} (wVec : Q → ℕ) :
     optionEquiv wVec (infty wVec) = none := rfl
+
 /-- `(optionEquiv wVec).symm` sends `some i` to `ofVertex wVec i`. -/
 @[simp, grind =] theorem optionEquiv_symm_some {Q : Type v} (wVec : Q → ℕ) (i : Q) :
     (optionEquiv wVec).symm (some i) = ofVertex wVec i := rfl
+
 /-- `(optionEquiv wVec).symm` sends `none` to `infty wVec`. -/
 @[simp, grind =] theorem optionEquiv_symm_none {Q : Type v} (wVec : Q → ℕ) :
     (optionEquiv wVec).symm none = infty wVec := rfl
@@ -102,9 +107,11 @@ instance instQuiver {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) :
 /-- Equivalence indexing the `wVec i` incoming framing arrows `infty ⟶ ofVertex i`. -/
 @[expose] def framingArrowEquiv {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) (i : Q) :
     Fin (wVec i) ≃ (infty wVec ⟶ ofVertex wVec i) := Equiv.ulift.symm
+
 /-- Forward evaluation of `framingArrowEquiv` on an index `r : Fin (wVec i)`. -/
 @[simp, grind =] theorem framingArrowEquiv_apply {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ)
     (i : Q) (r : Fin (wVec i)) : framingArrowEquiv wVec i r = ULift.up r := rfl
+
 /-- Inverse evaluation of `framingArrowEquiv` on a framing arrow `infty ⟶ ofVertex i`. -/
 @[simp, grind =] theorem framingArrowEquiv_symm_apply {Q : Type v} [_root_.Quiver.{w} Q]
     (wVec : Q → ℕ) (i : Q) (a : infty wVec ⟶ ofVertex wVec i) :
@@ -113,9 +120,11 @@ instance instQuiver {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) :
 /-- Equivalence identifying arrows `ofVertex i ⟶ ofVertex j` with original arrows `i ⟶ j`. -/
 @[expose] def baseArrowEquiv {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) (i j : Q) :
     (i ⟶ j) ≃ (ofVertex wVec i ⟶ ofVertex wVec j) := Equiv.refl (i ⟶ j)
+
 /-- Forward evaluation of `baseArrowEquiv` on an arrow `a : i ⟶ j`. -/
 @[simp, grind =] theorem baseArrowEquiv_apply {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ)
     (i j : Q) (a : i ⟶ j) : baseArrowEquiv wVec i j a = a := rfl
+
 /-- Inverse evaluation of `baseArrowEquiv` on a base arrow `ofVertex i ⟶ ofVertex j`. -/
 @[simp, grind =] theorem baseArrowEquiv_symm_apply {Q : Type v} [_root_.Quiver.{w} Q]
     (wVec : Q → ℕ) (i j : Q) (a : ofVertex wVec i ⟶ ofVertex wVec j) :
@@ -124,9 +133,11 @@ instance instQuiver {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) :
 /-- Decidable vertex equality on `AugmentedQuiver Q wVec` inherited from `Option Q`. -/
 instance instDecidableEq {Q : Type v} [DecidableEq Q] (wVec : Q → ℕ) :
     DecidableEq (AugmentedQuiver Q wVec) := inferInstanceAs (DecidableEq (Option Q))
+
 /-- Finite vertex type instance on `AugmentedQuiver Q wVec` when `Q` is finite. -/
 instance instFinite {Q : Type v} [Finite Q] (wVec : Q → ℕ) :
     Finite (AugmentedQuiver Q wVec) := inferInstanceAs (Finite (Option Q))
+
 /-- `Fintype` instance on `AugmentedQuiver Q wVec` inherited from `Option Q`. -/
 instance instFintype {Q : Type v} [Fintype Q] (wVec : Q → ℕ) :
     Fintype (AugmentedQuiver Q wVec) := inferInstanceAs (Fintype (Option Q))
@@ -142,6 +153,7 @@ instance instFintypeHom {Q : Type v} [_root_.Quiver.{w} Q] [∀ i j : Q, Fintype
 /-- No outgoing arrows from an original vertex to `infty`. -/
 instance instIsEmptyHomOfVertexInfty {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) (i : Q) :
     IsEmpty (ofVertex wVec i ⟶ infty wVec) := inferInstanceAs (IsEmpty PEmpty.{w + 1})
+
 /-- No loop arrows at `infty`. -/
 instance instIsEmptyHomInftyInfty {Q : Type v} [_root_.Quiver.{w} Q] (wVec : Q → ℕ) :
     IsEmpty (infty wVec ⟶ infty wVec) := inferInstanceAs (IsEmpty PEmpty.{w + 1})
@@ -338,14 +350,17 @@ def stdFramingSpace (k : Type u) {Q : Type v} (wVec : Q → ℕ) (i : Symmetrify
 instance instAddCommMonoidStdFramingSpace (k : Type u) [AddCommMonoid k] {Q : Type v}
     (wVec : Q → ℕ) (i : Symmetrify Q) : AddCommMonoid (stdFramingSpace k wVec i) :=
   inferInstanceAs (AddCommMonoid (Fin (wVec i) → k))
+
 /-- Additive group structure on `stdFramingSpace k wVec i`. -/
 instance instAddCommGroupStdFramingSpace (k : Type u) [AddCommGroup k] {Q : Type v} (wVec : Q → ℕ)
     (i : Symmetrify Q) : AddCommGroup (stdFramingSpace k wVec i) :=
   inferInstanceAs (AddCommGroup (Fin (wVec i) → k))
+
 /-- `k`-module structure on `stdFramingSpace k wVec i`. -/
 instance instModuleStdFramingSpace (k : Type u) [Semiring k] {Q : Type v} (wVec : Q → ℕ)
     (i : Symmetrify Q) : Module k (stdFramingSpace k wVec i) :=
   inferInstanceAs (Module k (Fin (wVec i) → k))
+
 /-- Finite-dimensionality of `stdFramingSpace k wVec i` over a field `k`. -/
 instance instFiniteDimensionalStdFramingSpace (k : Type u) [Field k] {Q : Type v} (wVec : Q → ℕ)
     (i : Symmetrify Q) : FiniteDimensional k (stdFramingSpace k wVec i) :=
@@ -363,6 +378,7 @@ instance instFiniteDimensionalStdFramingSpace (k : Type u) [Field k] {Q : Type v
     [_root_.Quiver.{w} Q] (wVec : Q → ℕ) (v : Q)
     (x : stdFramingSpace k wVec (Symmetrify.of.obj v)) :
     stdFramingSpaceEquiv k wVec v x = x := rfl
+
 /-- Inverse evaluation of `stdFramingSpaceEquiv k wVec v`. -/
 @[simp, grind =] theorem stdFramingSpaceEquiv_symm_apply {k : Type u} [Semiring k] {Q : Type v}
     [_root_.Quiver.{w} Q] (wVec : Q → ℕ) (v : Q) (x : Fin (wVec v) → k) :
@@ -401,6 +417,7 @@ theorem augmentedDoubledRep_def :
 
 private noncomputable abbrev augV (x : Symmetrify (AugmentedQuiver Q wVec)) :=
   vertexSpace k (Symmetrify (AugmentedQuiver Q wVec)) (augmentedDoubledRep wVec F) x
+
 private noncomputable abbrev augPathMap {x y : Symmetrify (AugmentedQuiver Q wVec)}
     (p : _root_.Quiver.Path x y) :=
   mapₗ k (Symmetrify (AugmentedQuiver Q wVec)) (augmentedDoubledRep wVec F) p
@@ -417,6 +434,7 @@ private noncomputable abbrev augPathMap {x y : Symmetrify (AugmentedQuiver Q wVe
     (x : vertexSpace k (Symmetrify (AugmentedQuiver Q wVec)) (augmentedDoubledRep wVec F)
       (Symmetrify.of.obj (AugmentedQuiver.ofVertex wVec v))) :
     augVertexSomeEquiv wVec F v x = x := rfl
+
 /-- Inverse evaluation of `augVertexSomeEquiv wVec F v`. -/
 @[simp, grind =] theorem augVertexSomeEquiv_symm_apply (v : Q)
     (x : vertexSpace k (Symmetrify Q) F.rep (Symmetrify.of.obj v)) :
@@ -432,6 +450,7 @@ private noncomputable abbrev augPathMap {x y : Symmetrify (AugmentedQuiver Q wVe
     (c : vertexSpace k (Symmetrify (AugmentedQuiver Q wVec)) (augmentedDoubledRep wVec F)
       (Symmetrify.of.obj (AugmentedQuiver.infty wVec))) :
     augVertexInftyEquiv wVec F c = c := rfl
+
 /-- Inverse evaluation of `augVertexInftyEquiv wVec F`. -/
 @[simp, grind =] theorem augVertexInftyEquiv_symm_apply (c : k) :
     (augVertexInftyEquiv wVec F).symm c = c := rfl
@@ -619,10 +638,13 @@ private noncomputable def a2DoubledPrefunctor : Symmetrify A2Quiv ⥤q ModuleCat
 
 private noncomputable abbrev a2DoubledRep : QuiverRep.{0, 0, 1, 0} ℚ (Symmetrify A2Quiv) :=
   Paths.lift a2DoubledPrefunctor
+
 private noncomputable abbrev a2VertexEquiv (v : Symmetrify A2Quiv) :
     vertexSpace ℚ (Symmetrify A2Quiv) a2DoubledRep v ≃ₗ[ℚ] ℚ := LinearEquiv.refl ℚ ℚ
+
 private noncomputable abbrev a2FramingEquiv (v : Symmetrify A2Quiv) :
     stdFramingSpace ℚ (fun _ : A2Quiv ↦ 1) v ≃ₗ[ℚ] (Fin 1 → ℚ) := LinearEquiv.refl ℚ (Fin 1 → ℚ)
+
 private def a2Sign : Symmetrify A2Quiv → ℚ := fun v ↦
   match (v : A2Quiv) with | .src => 1 | .tgt => -1
 

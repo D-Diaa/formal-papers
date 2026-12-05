@@ -38,11 +38,13 @@ def IsPfaffianClosed (D : Real.OMinimalStructure) : Prop :=
   ∀ (n : ℕ) (U : Set (Fin n → ℝ)) (a : (Fin n → ℝ) → (Fin n → ℝ)) (L : Set (Fin n → ℝ)),
     IsOpen U → D.IsDefinable U → ContDiffOn ℝ 1 a U → D.IsDefinableMap U a →
       (∀ x ∈ U, a x ≠ 0) → Real.IsRolleLeaf U a L → D.IsDefinable L
+
 lemma isPfaffianClosed_def (D : Real.OMinimalStructure) :
     D.IsPfaffianClosed =
       (∀ (n : ℕ) (U : Set (Fin n → ℝ)) (a : (Fin n → ℝ) → (Fin n → ℝ)) (L : Set (Fin n → ℝ)),
         IsOpen U → D.IsDefinable U → ContDiffOn ℝ 1 a U → D.IsDefinableMap U a →
           (∀ x ∈ U, a x ≠ 0) → Real.IsRolleLeaf U a L → D.IsDefinable L) := rfl
+
 @[grind =] lemma isPfaffianClosed_iff {D : Real.OMinimalStructure} :
     D.IsPfaffianClosed ↔
       ∀ (n : ℕ) (U : Set (Fin n → ℝ)) (a : (Fin n → ℝ) → (Fin n → ℝ)) (L : Set (Fin n → ℝ)),
@@ -52,8 +54,10 @@ lemma isPfaffianClosed_def (D : Real.OMinimalStructure) :
 /-- `D.IsPfaffianUpperBound D'` states that `D'` is a Pfaffian-closed o-minimal expansion of `D`.
 -/
 def IsPfaffianUpperBound (D D' : Real.OMinimalStructure) : Prop := D ≤ D' ∧ D'.IsPfaffianClosed
+
 lemma isPfaffianUpperBound_def (D D' : Real.OMinimalStructure) :
     D.IsPfaffianUpperBound D' = (D ≤ D' ∧ D'.IsPfaffianClosed) := rfl
+
 @[grind =] lemma isPfaffianUpperBound_iff {D D' : Real.OMinimalStructure} :
     D.IsPfaffianUpperBound D' ↔ D ≤ D' ∧ D'.IsPfaffianClosed := Iff.rfl
 
@@ -61,14 +65,17 @@ lemma isPfaffianUpperBound_def (D D' : Real.OMinimalStructure) :
 `D`. -/
 def IsPfaffianClosureOf (D P : Real.OMinimalStructure) : Prop :=
   D.IsPfaffianUpperBound P ∧ ∀ D' : Real.OMinimalStructure, D.IsPfaffianUpperBound D' → P ≤ D'
+
 lemma isPfaffianClosureOf_def (D P : Real.OMinimalStructure) :
     D.IsPfaffianClosureOf P =
       (D.IsPfaffianUpperBound P ∧
         ∀ D' : Real.OMinimalStructure, D.IsPfaffianUpperBound D' → P ≤ D') := rfl
+
 @[grind =] lemma isPfaffianClosureOf_iff {D P : Real.OMinimalStructure} :
     D.IsPfaffianClosureOf P ↔
       D.IsPfaffianUpperBound P ∧
         ∀ D' : Real.OMinimalStructure, D.IsPfaffianUpperBound D' → P ≤ D' := Iff.rfl
+
 /-- Expanded characterization of `Real.OMinimalStructure.IsPfaffianClosureOf` unfolding
 `IsPfaffianUpperBound`. -/
 lemma isPfaffianClosureOf_iff_forall {D P : Real.OMinimalStructure} :

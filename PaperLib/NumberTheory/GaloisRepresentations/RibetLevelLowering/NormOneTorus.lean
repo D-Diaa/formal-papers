@@ -210,17 +210,26 @@ scoped instance instCharPQuadFieldFp (p : ℕ) (d : ZMod p) :
 namespace QuadFieldFp
 
 @[simp] lemma zero_re (p : ℕ) (d : ZMod p) : (0 : QuadFieldFp p d).re = 0 := rfl
+
 @[simp] lemma zero_im (p : ℕ) (d : ZMod p) : (0 : QuadFieldFp p d).im = 0 := rfl
+
 @[simp] lemma one_re (p : ℕ) (d : ZMod p) : (1 : QuadFieldFp p d).re = 1 := rfl
+
 @[simp] lemma one_im (p : ℕ) (d : ZMod p) : (1 : QuadFieldFp p d).im = 0 := rfl
+
 @[simp] lemma add_re {p : ℕ} {d : ZMod p} (x y : QuadFieldFp p d) :
     (x + y).re = x.re + y.re := rfl
+
 @[simp] lemma add_im {p : ℕ} {d : ZMod p} (x y : QuadFieldFp p d) :
     (x + y).im = x.im + y.im := rfl
+
 @[simp] lemma neg_re {p : ℕ} {d : ZMod p} (x : QuadFieldFp p d) : (-x).re = -x.re := rfl
+
 @[simp] lemma neg_im {p : ℕ} {d : ZMod p} (x : QuadFieldFp p d) : (-x).im = -x.im := rfl
+
 @[simp] lemma mul_re {p : ℕ} {d : ZMod p} (x y : QuadFieldFp p d) :
     (x * y).re = x.re * y.re + d * x.im * y.im := rfl
+
 @[simp] lemma mul_im {p : ℕ} {d : ZMod p} (x y : QuadFieldFp p d) :
     (x * y).im = x.re * y.im + x.im * y.re := rfl
 

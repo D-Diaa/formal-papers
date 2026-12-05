@@ -61,10 +61,13 @@ lemma stabilityPosMatPoly_def (a : ℝ) :
 
 @[simp, grind =] lemma stabilityPosMatPoly_apply_zero_zero (a : ℝ) :
     stabilityPosMatPoly a 0 0 = 1 := rfl
+
 @[simp, grind =] lemma stabilityPosMatPoly_apply_zero_one (a : ℝ) :
     stabilityPosMatPoly a 0 1 = Polynomial.C a * Polynomial.X := rfl
+
 @[simp, grind =] lemma stabilityPosMatPoly_apply_one_zero (a : ℝ) :
     stabilityPosMatPoly a 1 0 = 0 := rfl
+
 @[simp, grind =] lemma stabilityPosMatPoly_apply_one_one (a : ℝ) :
     stabilityPosMatPoly a 1 1 = 1 := rfl
 
@@ -88,11 +91,14 @@ lemma stabilityFGMatPoly_def (b c : ℝ) :
 
 @[simp, grind =] lemma stabilityFGMatPoly_apply_zero_zero (b c : ℝ) :
     stabilityFGMatPoly b c 0 0 = 1 := rfl
+
 @[simp, grind =] lemma stabilityFGMatPoly_apply_zero_one (b c : ℝ) :
     stabilityFGMatPoly b c 0 1 = 0 := rfl
+
 @[simp, grind =] lemma stabilityFGMatPoly_apply_one_zero (b c : ℝ) :
     stabilityFGMatPoly b c 1 0 =
       Polynomial.C (-b) * Polynomial.X + Polynomial.C (2 * c) * Polynomial.X ^ 3 := rfl
+
 @[simp, grind =] lemma stabilityFGMatPoly_apply_one_one (b c : ℝ) :
     stabilityFGMatPoly b c 1 1 = 1 := rfl
 
@@ -218,8 +224,11 @@ lemma reflectSignMatrix_def :
       Matrix.of fun i j ↦ if i = j then (if i = 0 then 1 else -1) else 0 := rfl
 
 @[simp, grind =] lemma reflectSignMatrix_apply_zero_zero : reflectSignMatrix 0 0 = 1 := rfl
+
 @[simp, grind =] lemma reflectSignMatrix_apply_zero_one : reflectSignMatrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma reflectSignMatrix_apply_one_zero : reflectSignMatrix 1 0 = 0 := rfl
+
 @[simp, grind =] lemma reflectSignMatrix_apply_one_one : reflectSignMatrix 1 1 = -1 := rfl
 
 private noncomputable def reflectSignMatrixPoly : Matrix (Fin 2) (Fin 2) (Polynomial ℝ) :=

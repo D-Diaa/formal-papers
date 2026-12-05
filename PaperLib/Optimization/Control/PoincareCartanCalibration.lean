@@ -69,6 +69,7 @@ variable {X U : Type*}
 /-- The **running cost functional** `∫ t in a..b, φ (x t) (u t)` of `(x, u)` over `a..b`. -/
 noncomputable def controlCost (φ : X → U → ℝ) (x : ℝ → X) (u : ℝ → U) (a b : ℝ) : ℝ :=
   ∫ t in a..b, φ (x t) (u t)
+
 @[simp, grind =] lemma controlCost_apply (φ : X → U → ℝ) (x : ℝ → X) (u : ℝ → U) (a b : ℝ) :
     controlCost φ x u a b = ∫ t in a..b, φ (x t) (u t) := rfl
 end ControlCost
@@ -79,8 +80,10 @@ variable {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The **Pontryagin pseudo-Hamiltonian** `H(x, p, p₀, u) = p(f(x, u)) + p₀ * φ(x, u)`. -/
 def pseudoHamiltonian (f : E → U → E) (φ : E → U → ℝ) (p0 : ℝ)
     (z : E × StrongDual ℝ E) (u : U) : ℝ := z.2 (f z.1 u) + p0 * φ z.1 u
+
 lemma pseudoHamiltonian_def (f : E → U → E) (φ : E → U → ℝ) (p0 : ℝ) :
     pseudoHamiltonian f φ p0 = fun z u ↦ z.2 (f z.1 u) + p0 * φ z.1 u := rfl
+
 @[simp, grind =] lemma pseudoHamiltonian_apply (f : E → U → E) (φ : E → U → ℝ) (p0 : ℝ)
     (z : E × StrongDual ℝ E) (u : U) :
     pseudoHamiltonian f φ p0 z u = z.2 (f z.1 u) + p0 * φ z.1 u := rfl
@@ -90,6 +93,7 @@ def IsMaximizedHamiltonianOn (f : E → U → E) (φ : E → U → ℝ) (p0 : �
     (Uset : Set U) (Ω : Set (E × StrongDual ℝ E)) (Hmax : E × StrongDual ℝ E → ℝ) : Prop :=
   ∀ z ∈ Ω, (∀ u ∈ Uset, pseudoHamiltonian f φ p0 z u ≤ Hmax z) ∧
     ∃ u ∈ Uset, pseudoHamiltonian f φ p0 z u = Hmax z
+
 @[simp, grind =] lemma isMaximizedHamiltonianOn_iff {f : E → U → E} {φ : E → U → ℝ} {p0 : ℝ}
     {Uset : Set U} {Ω : Set (E × StrongDual ℝ E)} {Hmax : E × StrongDual ℝ E → ℝ} :
     IsMaximizedHamiltonianOn f φ p0 Uset Ω Hmax ↔
@@ -121,6 +125,7 @@ def IsC1AdmissibleControlTrajOn (f : E → U → E) (φ : E → U → ℝ) (Uset
     (∀ t ∈ Ioo a b, HasDerivAt x (f (x t) (u t)) t) ∧
     IntervalIntegrable (fun t ↦ f (x t) (u t)) volume a b ∧
     IntervalIntegrable (fun t ↦ φ (x t) (u t)) volume a b
+
 @[simp, grind =] lemma isC1AdmissibleControlTrajOn_iff {f : E → U → E} {φ : E → U → ℝ}
     {Uset : Set U} {a b : ℝ} {x : ℝ → E} {u : ℝ → U} :
     IsC1AdmissibleControlTrajOn f φ Uset a b x u ↔
@@ -136,6 +141,7 @@ def IsCaratheodoryAdmissibleOn (f : E → U → E) (φ : E → U → ℝ) (Uset 
     IntervalIntegrable (fun t ↦ f (x t) (u t)) volume a b ∧
     IntervalIntegrable (fun t ↦ φ (x t) (u t)) volume a b ∧
     ∀ t ∈ Icc a b, x t = x a + ∫ s in a..t, f (x s) (u s)
+
 @[simp, grind =] lemma isCaratheodoryAdmissibleOn_iff {f : E → U → E} {φ : E → U → ℝ}
     {Uset : Set U} {a b : ℝ} {x : ℝ → E} {u : ℝ → U} :
     IsCaratheodoryAdmissibleOn f φ Uset a b x u ↔
@@ -187,6 +193,7 @@ section VerticalTangent
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A variation `δz : ℝ → E × StrongDual ℝ E` is **vertical at time `t`** if `(δz t).1 = 0`. -/
 def IsVerticalAt (δz : ℝ → E × StrongDual ℝ E) (t : ℝ) : Prop := (δz t).1 = 0
+
 @[simp, grind =] lemma isVerticalAt_iff {δz : ℝ → E × StrongDual ℝ E} {t : ℝ} :
     IsVerticalAt δz t ↔ (δz t).1 = 0 := Iff.rfl
 end VerticalTangent
@@ -199,6 +206,7 @@ def IsHamiltonianExtremalOn (H : E × StrongDual ℝ E → ℝ) (z : ℝ → E �
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt z
     ((strongDualCotangentSymplecticForm (V := E)).hamiltonianVectorField H (z t)) t
+
 @[simp, grind =] lemma isHamiltonianExtremalOn_iff {H : E × StrongDual ℝ E → ℝ}
     {z : ℝ → E × StrongDual ℝ E} {s : Set ℝ} : IsHamiltonianExtremalOn H z s ↔
       ∀ t ∈ s, HasDerivAt z
@@ -209,6 +217,7 @@ def IsJacobiFieldOn (H : E × StrongDual ℝ E → ℝ) (z δz : ℝ → E × St
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt δz (fderiv ℝ
     ((strongDualCotangentSymplecticForm (V := E)).hamiltonianVectorField H) (z t) (δz t)) t
+
 @[simp, grind =] lemma isJacobiFieldOn_iff {H : E × StrongDual ℝ E → ℝ}
     {z δz : ℝ → E × StrongDual ℝ E} {s : Set ℝ} : IsJacobiFieldOn H z δz s ↔ ∀ t ∈ s,
       HasDerivAt δz (fderiv ℝ
@@ -220,6 +229,7 @@ nonzero at `t₀` and vertical at `t₀` and `tc`. -/
 def IsConjugateTime (H : E × StrongDual ℝ E → ℝ) (z : ℝ → E × StrongDual ℝ E)
     (t₀ tc : ℝ) : Prop :=
   ∃ δz, IsJacobiFieldOn H z δz (uIcc t₀ tc) ∧ δz t₀ ≠ 0 ∧ IsVerticalAt δz t₀ ∧ IsVerticalAt δz tc
+
 @[simp, grind =] lemma isConjugateTime_iff {H : E × StrongDual ℝ E → ℝ}
     {z : ℝ → E × StrongDual ℝ E} {t₀ tc : ℝ} : IsConjugateTime H z t₀ tc ↔
       ∃ δz, IsJacobiFieldOn H z δz (uIcc t₀ tc) ∧ δz t₀ ≠ 0 ∧
@@ -355,6 +365,7 @@ noncomputable def strongDualFinEquiv (d : ℕ) : StrongDual ℝ (Fin d → ℝ) 
 
 @[simp] lemma strongDualFinEquiv_apply {d : ℕ} (α : StrongDual ℝ (Fin d → ℝ)) (i : Fin d) :
     strongDualFinEquiv d α i = α (Pi.single i 1) := rfl
+
 @[simp] lemma strongDualFinEquiv_symm_apply {d : ℕ} (p x : Fin d → ℝ) :
     (strongDualFinEquiv d).symm p x = p ⬝ᵥ x := rfl
 
@@ -367,11 +378,14 @@ noncomputable def cotangentSumEquiv (d : ℕ) :
 @[simp] lemma cotangentSumEquiv_apply_inl {d : ℕ}
     (z : (Fin d → ℝ) × StrongDual ℝ (Fin d → ℝ)) (i : Fin d) :
     cotangentSumEquiv d z (Sum.inl i) = z.1 i := rfl
+
 @[simp] lemma cotangentSumEquiv_apply_inr {d : ℕ}
     (z : (Fin d → ℝ) × StrongDual ℝ (Fin d → ℝ)) (i : Fin d) :
     cotangentSumEquiv d z (Sum.inr i) = z.2 (Pi.single i 1) := rfl
+
 @[simp] lemma cotangentSumEquiv_symm_fst {d : ℕ} (v : Fin d ⊕ Fin d → ℝ) (i : Fin d) :
     ((cotangentSumEquiv d).symm v).1 i = v (Sum.inl i) := rfl
+
 @[simp] lemma cotangentSumEquiv_symm_snd {d : ℕ} (v : Fin d ⊕ Fin d → ℝ) (x : Fin d → ℝ) :
     ((cotangentSumEquiv d).symm v).2 x = (fun i ↦ v (Sum.inr i)) ⬝ᵥ x := rfl
 
@@ -467,6 +481,7 @@ variable {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def poincareCartanAction (H : E × StrongDual ℝ E → ℝ) (ψ : W → ℝ)
     (Z : ℝ × W → E × StrongDual ℝ E) (t : ℝ) (s : W) : ℝ :=
   ψ s + ∫ r in (0 : ℝ)..t, ((Z (r, s)).2 (deriv (fun τ ↦ (Z (τ, s)).1) r) - H (Z (r, s)))
+
 @[simp, grind =] lemma poincareCartanAction_zero (H : E × StrongDual ℝ E → ℝ) (ψ : W → ℝ)
     (Z : ℝ × W → E × StrongDual ℝ E) (s : W) : poincareCartanAction H ψ Z 0 s = ψ s := by
   simp [poincareCartanAction]
@@ -477,10 +492,12 @@ noncomputable def brokenPoincareCartanAction (H₁ H₂ : E × StrongDual ℝ E 
   if t ≤ τ s then poincareCartanAction H₁ ψ Z₁ t s
   else poincareCartanAction H₁ ψ Z₁ (τ s) s +
     ∫ r in (τ s)..t, ((Z₂ (r, s)).2 (deriv (fun τ' ↦ (Z₂ (τ', s)).1) r) - H₂ (Z₂ (r, s)))
+
 @[simp, grind =] lemma brokenPoincareCartanAction_of_le (H₁ H₂ : E × StrongDual ℝ E → ℝ)
     (ψ : W → ℝ) (τ : W → ℝ) (Z₁ Z₂ : ℝ × W → E × StrongDual ℝ E) {t : ℝ} {s : W} (ht : t ≤ τ s) :
     brokenPoincareCartanAction H₁ H₂ ψ τ Z₁ Z₂ t s = poincareCartanAction H₁ ψ Z₁ t s :=
   ite_eq_left ht
+
 lemma brokenPoincareCartanAction_of_gt (H₁ H₂ : E × StrongDual ℝ E → ℝ) (ψ : W → ℝ) (τ : W → ℝ)
     (Z₁ Z₂ : ℝ × W → E × StrongDual ℝ E) {t : ℝ} {s : W} (ht : τ s < t) :
     brokenPoincareCartanAction H₁ H₂ ψ τ Z₁ Z₂ t s =
@@ -1074,6 +1091,7 @@ section SymplecticRiccati
 noncomputable def quadraticLagrangianPotential {d : ℕ}
     (S₀ : Matrix (Fin d) (Fin d) ℝ) (x₀ p₀ x : Fin d → ℝ) : ℝ :=
   p₀ ⬝ᵥ (x - x₀) + (1 / 2 : ℝ) * ((x - x₀) ⬝ᵥ (S₀⁻¹ *ᵥ (x - x₀)))
+
 @[simp, grind =] lemma quadraticLagrangianPotential_self {d : ℕ}
     (S₀ : Matrix (Fin d) (Fin d) ℝ) (x₀ p₀ : Fin d → ℝ) :
     quadraticLagrangianPotential S₀ x₀ p₀ x₀ = 0 := by simp [quadraticLagrangianPotential]

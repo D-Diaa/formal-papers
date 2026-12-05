@@ -79,9 +79,11 @@ $(p(i)_k)_{(i, k) \in \iota \times \mathrm{Fin}\,d}$ is algebraically independen
 $\mathbb{Q}$. -/
 def IsGenericConfig {ι : Type*} {d : ℕ} (p : ι → EuclideanSpace ℝ (Fin d)) : Prop :=
   AlgebraicIndependent ℚ (fun x : ι × Fin d ↦ p x.1 x.2)
+
 /-- Definitional unfolding of `EuclideanGeometry.IsGenericConfig`. -/
 theorem isGenericConfig_def {ι : Type*} {d : ℕ} (p : ι → EuclideanSpace ℝ (Fin d)) :
     IsGenericConfig p = AlgebraicIndependent ℚ (fun x : ι × Fin d ↦ p x.1 x.2) := rfl
+
 /-- Unfolding characterization of `EuclideanGeometry.IsGenericConfig`. -/
 @[grind =] theorem isGenericConfig_iff {ι : Type*} {d : ℕ} {p : ι → EuclideanSpace ℝ (Fin d)} :
     IsGenericConfig p ↔ AlgebraicIndependent ℚ (fun x : ι × Fin d ↦ p x.1 x.2) := Iff.rfl
@@ -351,6 +353,7 @@ theorem rigidityMatroid_deleteEdges_singleton [Finite ι] (G : SimpleGraph ι) (
 /-- The generic $d$-dimensional rigidity rank $r_d(G) := \mathrm{rank}(\mathcal{R}_d(G))$. -/
 noncomputable def rigidityRank [Finite ι] (G : SimpleGraph ι) (d : ℕ) : ℕ :=
   (G.rigidityMatroid d).rank
+
 /-- Definitional unfolding of `SimpleGraph.rigidityRank`. -/
 theorem rigidityRank_def [Finite ι] (G : SimpleGraph ι) (d : ℕ) :
     G.rigidityRank d = (G.rigidityMatroid d).rank := rfl
@@ -621,6 +624,7 @@ variable {ι : Type*}
 $\mathcal{R}_d(G)$. -/
 def IsRigidityIndep [Finite ι] (G : SimpleGraph ι) (d : ℕ) : Prop :=
   (G.rigidityMatroid d).Indep G.edgeSet
+
 /-- Unfolding equation for `SimpleGraph.IsRigidityIndep`. -/
 theorem isRigidityIndep_def [Finite ι] (G : SimpleGraph ι) (d : ℕ) :
     G.IsRigidityIndep d = (G.rigidityMatroid d).Indep G.edgeSet := rfl

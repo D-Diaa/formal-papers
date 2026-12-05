@@ -68,10 +68,14 @@ namespace UniversalArityBound
 
 /-- Number of existential natural-number unknowns (`13`) in `expKernelPoly`. -/
 @[expose] public def expArity : ℕ := 13
+
 /-- Explicit numeral value `expArity = 13`. -/
 @[scoped simp] public theorem expArity_eq : expArity = 13 := by rfl
+
 private def expIdx (r : Fin 13) : Fin expArity := r
+
 private def packExp (s : Fin 13 → ℕ) : Fin expArity → ℕ := s
+
 private lemma nat_pell_iff_int_pell (x d y : ℕ) :
     x * x - d * y * y = 1 ↔ (x : ℤ) ^ 2 - (d : ℤ) * (y : ℤ) ^ 2 = 1 := by
   rw [show (x * x - d * y * y = 1) ↔ x * x = d * y * y + 1 by omega]
@@ -85,11 +89,13 @@ private lemma nat_pell_iff_int_pell (x d y : ℕ) :
       push_cast
       linarith [hz, sq (x : ℤ), sq (y : ℤ)]
     exact Int.ofNat.inj hcast
+
 private lemma nat_pell_disc_cast {a : ℕ} (ha : 1 ≤ a) :
     ((a * a - 1 : ℕ) : ℤ) = (a : ℤ) ^ 2 - 1 := by
   rw [Int.ofNat_sub (by nlinarith : 1 ≤ a * a)]
   push_cast
   ring
+
 private lemma exists_add_mul_of_modEq {r u z : ℕ} (hru : r ≤ u) (hz : 0 < z)
     (hmod : z ≡ r [MOD u]) : ∃ q : ℕ, z = r + u * q := by
   rcases lt_or_eq_of_le hru with hlt | rfl
@@ -103,6 +109,7 @@ private lemma exists_add_mul_of_modEq {r u z : ℕ} (hru : r ≤ u) (hz : 0 < z)
     rw [Nat.mul_sub_one]
     have hr_le : r ≤ r * k := Nat.le_mul_of_pos_right r hk
     omega
+
 private lemma sum_seven_sq_eq_zero_iff (e₁ e₂ e₃ e₄ e₅ e₆ e₇ : ℤ) :
     e₁ ^ 2 + e₂ ^ 2 + e₃ ^ 2 + e₄ ^ 2 + e₅ ^ 2 + e₆ ^ 2 + e₇ ^ 2 = 0 ↔
       e₁ = 0 ∧ e₂ = 0 ∧ e₃ = 0 ∧ e₄ = 0 ∧ e₅ = 0 ∧ e₆ = 0 ∧ e₇ = 0 := by
@@ -114,6 +121,7 @@ private lemma sum_seven_sq_eq_zero_iff (e₁ e₂ e₃ e₄ e₅ e₆ e₇ : ℤ
     sq_eq_zero_iff.mp (by linarith), sq_eq_zero_iff.mp (by linarith),
     sq_eq_zero_iff.mp (by linarith), sq_eq_zero_iff.mp (by linarith),
     sq_eq_zero_iff.mp (by linarith)⟩
+
 /-- **Explicit Fixed-Arity Pell--Matiyasevich Exponential Kernel**: integer polynomial in `3`
 parameters `(b, e, m)` and `expArity = 13` natural-number unknowns cutting out `b ^ e = m` for all
 `b ≥ 2` and `e ≥ 1`. -/
@@ -137,12 +145,14 @@ public noncomputable def expKernelPoly : MvPolynomial (Fin 3 ⊕ Fin expArity) �
     (xP ^ 2 - (aP ^ 2 - 1) * yP ^ 2 - 1) ^ 2 + (uP ^ 2 - (aP ^ 2 - 1) * vP ^ 2 - 1) ^ 2 +
     (bpP - (aP + uP * MvPolynomial.X (Sum.inr (expIdx 10)))) ^ 2 +
     (spP ^ 2 - (bpP ^ 2 - 1) * tpP ^ 2 - 1) ^ 2
+
 /-- `expKernelPoly` evaluates to a non-negative integer at every integer assignment. -/
 public theorem eval_expKernelPoly_nonneg (p : Fin 3 → ℤ) (w : Fin expArity → ℤ) :
     0 ≤ MvPolynomial.eval (Sum.elim p w) expKernelPoly := by
   unfold expKernelPoly
   simp only [map_add, map_pow]
   positivity
+
 private lemma eval_expKernelPoly_eq_zero_unpack (b e m : ℤ) (w : Fin expArity → ℤ) :
     MvPolynomial.eval (Sum.elim ![b, e, m] w) expKernelPoly = 0 ↔
       (w (expIdx 0) + 2) ^ 2 - ((b + e + 1) ^ 2 - 1) * ((b + e) * w (expIdx 1)) ^ 2 - 1 = 0 ∧
@@ -163,6 +173,7 @@ private lemma eval_expKernelPoly_eq_zero_unpack (b e m : ℤ) (w : Fin expArity 
   have hp2 : (![b, e, m] : Fin 3 → ℤ) 2 = m := rfl
   rw [hp2]
   exact sum_seven_sq_eq_zero_iff _ _ _ _ _ _ _
+
 /-- **Fixed-Arity Pell--Matiyasevich Exponential Theorem**: for all `b, e, m : ℕ` with `2 ≤ b` and
 `1 ≤ e`, `b ^ e = m` holds iff `expKernelPoly` vanishes at `(b, e, m)` on `Fin expArity → ℕ`. -/
 public theorem exists_eval_expKernelPoly_eq_zero_iff {b e m : ℕ} (hb : 2 ≤ b) (he : 1 ≤ e) :
@@ -372,11 +383,13 @@ public theorem exists_eval_expKernelPoly_eq_zero_iff {b e m : ℕ} (hb : 2 ≤ b
         ⟨wNat, a, tMod, z, ha1, htm, hta,
           Nat.lt_of_lt_of_le (Nat.lt_succ_self m) (Nat.le_add_right (m + 1) dm),
           Nat.le_add_right b e, Nat.le_add_left e b, hzp_nat⟩⟩⟩)
+
 /-- Concrete positive witness: `2 ^ 3 = 8` admits a natural-number root of `expKernelPoly`. -/
 public theorem exists_eval_expKernelPoly_two_cubed :
     ∃ w : Fin expArity → ℕ,
       MvPolynomial.eval (Sum.elim ![(2 : ℤ), 3, 8] (fun i ↦ (w i : ℤ))) expKernelPoly = 0 :=
   (exists_eval_expKernelPoly_eq_zero_iff (by decide : 2 ≤ 2) (by decide : 1 ≤ 3)).mp (by decide)
+
 /-- Concrete negative refutation: `2 ^ 3 ≠ 9`, so `expKernelPoly` has no root at `(2, 3, 9)`. -/
 public theorem not_exists_eval_expKernelPoly_two_cubed_nine :
     ¬ ∃ w : Fin expArity → ℕ,
@@ -397,6 +410,7 @@ private lemma sum_range_pred_mul_pow_add_one {B : ℕ} (hB : 1 ≤ B) :
       (B - 1) * B ^ k + B ^ k = (B - 1 + 1) * B ^ k := by ring
       _ = B * B ^ k := by rw [Nat.sub_add_cancel hB]
     omega
+
 /-- **General Radix Binomial Extraction**: for any `n, k, B : ℕ` with `2 ^ n < B`, the binomial
 coefficient `n.choose k` equals the `k`-th base-`B` digit `((B + 1) ^ n / B ^ k) % B`. -/
 public theorem choose_eq_div_pow_mod_of_two_pow_lt (n k B : ℕ) (hB : 2 ^ n < B) :
@@ -442,6 +456,7 @@ public theorem choose_eq_div_pow_mod_of_two_pow_lt (n k B : ℕ) (hB : 2 ^ n < B
   · have hlt : ∑ j ∈ Finset.range (n + 1), n.choose j * B ^ j < B ^ k :=
       (htail_lt (n + 1)).trans_le (Nat.pow_le_pow_right hB_pos (Nat.lt_of_not_ge hk))
     rw [Nat.div_eq_of_lt hlt, Nat.zero_mod, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hk)]
+
 /-- **Power-of-Two Divisibility Characterization**: for `2 ≤ U` and `U ≤ K`, `2 ^ K` is a positive
 multiple of `U` if and only if `(2 * U - 1).choose U` is odd. -/
 public theorem dvd_two_pow_iff_odd_choose_two_mul_sub_one {U K : ℕ} (hU : 2 ≤ U) (hUK : U ≤ K) :
@@ -457,20 +472,26 @@ public theorem dvd_two_pow_iff_odd_choose_two_mul_sub_one {U K : ℕ} (hU : 2 �
       have h2K : 0 < 2 ^ K := Nat.two_pow_pos K
       simp [hk, hk0] at h2K
     exact ⟨k - 1, by rwa [Nat.sub_add_cancel hk_pos]⟩
+
 /-- Doubling and incrementing both indices preserves the parity of `Nat.choose`. -/
 public theorem odd_choose_iff_odd_choose_double_succ (M W : ℕ) :
     Odd (M.choose W) ↔ Odd ((2 * M + 1).choose (2 * W + 1)) := by
   rw [Nat.odd_iff, Nat.odd_iff, KroneckerMasking.choose_two_mul_add_one_two_mul_add_one_mod_two]
+
 /-- Number of existential natural-number unknowns (`47`) in `kummerKernelPoly`. -/
 @[expose] public def kummerArity : ℕ := 8 + (expArity + (expArity + expArity))
+
 /-- Explicit numeral value `kummerArity = 47`. -/
 @[scoped simp] public theorem kummerArity_eq : kummerArity = 47 := by rfl
+
 private lemma eval_bind₁_eq {σ τ : Type*} (f : σ → MvPolynomial τ ℤ) (P : MvPolynomial σ ℤ)
     (v : τ → ℤ) : MvPolynomial.eval v (MvPolynomial.bind₁ f P) =
       MvPolynomial.eval (fun s ↦ MvPolynomial.eval v (f s)) P := MvPolynomial.aeval_bind₁ v f P
+
 private noncomputable def substExpKernel {σ : Type*} (b e m : MvPolynomial σ ℤ)
     (w : Fin expArity → MvPolynomial σ ℤ) : MvPolynomial σ ℤ :=
   MvPolynomial.bind₁ (Sum.elim ![b, e, m] w) expKernelPoly
+
 private lemma eval_substExpKernel {σ : Type*} (b e m : MvPolynomial σ ℤ)
     (w : Fin expArity → MvPolynomial σ ℤ) (v : σ → ℤ) :
     MvPolynomial.eval v (substExpKernel b e m w) = MvPolynomial.eval
@@ -485,28 +506,38 @@ private lemma eval_substExpKernel {σ : Type*} (b e m : MvPolynomial σ ℤ)
     · rfl
     · rfl
   · rfl
+
 private def kumScalIdx (r : Fin 8) : Fin kummerArity :=
   Fin.castAdd (expArity + (expArity + expArity)) r
+
 private def kumBlock0 (i : Fin expArity) : Fin kummerArity :=
   Fin.natAdd 8 (Fin.castAdd (expArity + expArity) i)
+
 private def kumBlock1 (i : Fin expArity) : Fin kummerArity :=
   Fin.natAdd 8 (Fin.natAdd expArity (Fin.castAdd expArity i))
+
 private def kumBlock2 (i : Fin expArity) : Fin kummerArity :=
   Fin.natAdd 8 (Fin.natAdd expArity (Fin.natAdd expArity i))
+
 private def packKummer (s : Fin 8 → ℕ) (w0 w1 w2 : Fin expArity → ℕ) : Fin kummerArity → ℕ :=
   Fin.append s (Fin.append w0 (Fin.append w1 w2))
+
 private lemma packKummer_scal (s : Fin 8 → ℕ) (w0 w1 w2 : Fin expArity → ℕ) (r : Fin 8) :
     packKummer s w0 w1 w2 (kumScalIdx r) = s r := by simp only [packKummer, kumScalIdx,
       Fin.append_left]
+
 private lemma packKummer_b0 (s : Fin 8 → ℕ) (w0 w1 w2 : Fin expArity → ℕ) (i : Fin expArity) :
     packKummer s w0 w1 w2 (kumBlock0 i) = w0 i := by
   simp only [packKummer, kumBlock0, Fin.append_right, Fin.append_left]
+
 private lemma packKummer_b1 (s : Fin 8 → ℕ) (w0 w1 w2 : Fin expArity → ℕ) (i : Fin expArity) :
     packKummer s w0 w1 w2 (kumBlock1 i) = w1 i := by
   simp only [packKummer, kumBlock1, Fin.append_right, Fin.append_left]
+
 private lemma packKummer_b2 (s : Fin 8 → ℕ) (w0 w1 w2 : Fin expArity → ℕ) (i : Fin expArity) :
     packKummer s w0 w1 w2 (kumBlock2 i) = w2 i := by
   simp only [packKummer, kumBlock2, Fin.append_right]
+
 private lemma sum_six_sq_eq_zero_iff (e₁ e₂ e₃ e₄ e₅ e₆ : ℤ) :
     e₁ ^ 2 + e₂ ^ 2 + e₃ ^ 2 + e₄ ^ 2 + e₅ ^ 2 + e₆ ^ 2 = 0 ↔
       e₁ = 0 ∧ e₂ = 0 ∧ e₃ = 0 ∧ e₄ = 0 ∧ e₅ = 0 ∧ e₆ = 0 := by
@@ -516,6 +547,7 @@ private lemma sum_six_sq_eq_zero_iff (e₁ e₂ e₃ e₄ e₅ e₆ : ℤ) :
   exact ⟨sq_eq_zero_iff.mp (by linarith), sq_eq_zero_iff.mp (by linarith),
     sq_eq_zero_iff.mp (by linarith), sq_eq_zero_iff.mp (by linarith),
     sq_eq_zero_iff.mp (by linarith), sq_eq_zero_iff.mp (by linarith)⟩
+
 /-- **Explicit Fixed-Arity Kummer Binomial-Parity & Power-of-Two Kernel**: integer polynomial in
 `3` parameters `(U, M, W)` and `kummerArity = 47` natural-number unknowns encoding
 `Odd ((2 * U - 1).choose U) ∧ Odd (M.choose W)` for all `U ≥ 2`. -/
@@ -535,12 +567,14 @@ public noncomputable def kummerKernelPoly : MvPolynomial (Fin 3 ⊕ Fin kummerAr
     (e1P - (qDivP * e2P + rDivP)) ^ 2 +
     (rDivP + 1 + MvPolynomial.X (Sum.inr (kumScalIdx 4)) - e2P) ^ 2 +
     (2 * qOddP + 2 + MvPolynomial.X (Sum.inr (kumScalIdx 7)) - (e0P + 1)) ^ 2
+
 /-- `kummerKernelPoly` evaluates to a non-negative integer at every integer assignment. -/
 public theorem eval_kummerKernelPoly_nonneg (p : Fin 3 → ℤ) (y : Fin kummerArity → ℤ) :
     0 ≤ MvPolynomial.eval (Sum.elim p y) kummerKernelPoly := by
   unfold kummerKernelPoly
   simp only [map_add, map_pow]
   positivity
+
 private lemma kummer_vec3_eq (U M W qU e1 e2 : ℕ) :
     ![(2 : ℤ), 2 * (M : ℤ) + 1 + (U : ℤ), (U : ℤ) * ((qU : ℤ) + 1)] =
       ![((2 : ℕ) : ℤ), (((2 * M + 1) + U : ℕ) : ℤ), ((U * (qU + 1) : ℕ) : ℤ)] ∧
@@ -552,6 +586,7 @@ private lemma kummer_vec3_eq (U M W qU e1 e2 : ℕ) :
   · simp
   · simp
   · simp
+
 /-- **Fixed-Arity Kummer Binomial-Parity & Power-of-Two Theorem**: for all `U, M, W : ℕ` with
 `2 ≤ U`, both `(2 * U - 1).choose U` and `M.choose W` are odd iff `kummerKernelPoly` vanishes at
 `(U, M, W)` for some `47`-tuple `y : Fin kummerArity → ℕ`. -/
@@ -689,11 +724,13 @@ public theorem exists_eval_kummerKernelPoly_eq_zero_iff {U M W : ℕ} (hU : 2 �
     have hchoose_eq := choose_eq_div_pow_mod_of_two_pow_lt mOdd wOdd (e0 + 1) h2m_lt
     rw [show e0 + 1 + 1 = e0 + 2 by omega, he1_pow, he2_pow, hmod_eq] at hchoose_eq
     exact ⟨hU_odd, (odd_choose_iff_odd_choose_double_succ M W).mpr ⟨qOdd, hchoose_eq⟩⟩
+
 /-- Concrete positive witness: at `U = 4`, `M = 3`, `W = 1`, `kummerKernelPoly` admits a root. -/
 public theorem exists_eval_kummerKernelPoly_four_three_one :
     ∃ y : Fin kummerArity → ℕ,
       MvPolynomial.eval (Sum.elim ![(4 : ℤ), 3, 1] (fun i ↦ (y i : ℤ))) kummerKernelPoly = 0 :=
   (exists_eval_kummerKernelPoly_eq_zero_iff (by decide : 2 ≤ 4)).mp ⟨by decide, by decide⟩
+
 /-- Concrete negative refutation: at `U = 6`, `kummerKernelPoly` has no root at `(6, 7, 1)`. -/
 public theorem not_exists_eval_kummerKernelPoly_six_seven_one :
     ¬ ∃ y : Fin kummerArity → ℕ,
@@ -708,6 +745,7 @@ public theorem not_exists_eval_kummerKernelPoly_six_seven_one :
 public noncomputable def padPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 1 ⊕ Fin (m + 1)) ℤ :=
   MvPolynomial.rename (Sum.map id Fin.castSucc) P
+
 /-- Evaluating `padPoly P` ignores the last coordinate `Fin.last m`. -/
 @[scoped simp] public theorem eval_padPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ)
     (x : Fin (m + 1) → ℤ) :
@@ -719,6 +757,7 @@ public noncomputable def padPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) �
   rcases s with i | j
   · rfl
   · rfl
+
 /-- Existential natural-number solvability of `padPoly P` is equivalent to that of `P`. -/
 public theorem exists_eval_padPoly_eq_zero_iff {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ)
     (a : ℕ) :
@@ -733,23 +772,32 @@ public theorem exists_eval_padPoly_eq_zero_iff {m : ℕ} (P : MvPolynomial (Fin 
   · rintro ⟨x', hx'⟩
     rw [eval_padPoly] at hx'
     exact ⟨fun j ↦ x' j.castSucc, hx'⟩
+
 /-- Universal existential natural-number arity (`5 + kummerArity = 52`). -/
 @[expose] public def universalNatArity : ℕ := 5 + kummerArity
+
 /-- Explicit numeral value `universalNatArity = 52`. -/
 @[scoped simp] public theorem universalNatArity_eq : universalNatArity = 52 := by rfl
+
 private def natHeadIdx (r : Fin 5) : Fin universalNatArity := Fin.castAdd kummerArity r
+
 private def natKumIdx (i : Fin kummerArity) : Fin universalNatArity := Fin.natAdd 5 i
+
 private def packNat (s : Fin 5 → ℕ) (yk : Fin kummerArity → ℕ) : Fin universalNatArity → ℕ :=
   Fin.append s yk
+
 private lemma packNat_head (s : Fin 5 → ℕ) (yk : Fin kummerArity → ℕ) (r : Fin 5) :
     packNat s yk (natHeadIdx r) = s r := by simp only [packNat, natHeadIdx, Fin.append_left]
+
 private lemma packNat_kum (s : Fin 5 → ℕ) (yk : Fin kummerArity → ℕ) (i : Fin kummerArity) :
     packNat s yk (natKumIdx i) = yk i := by simp only [packNat, natKumIdx, Fin.append_right]
+
 private lemma eval_bind₁_fin1 {σ : Type*} (u : MvPolynomial σ ℤ) (Q : MvPolynomial (Fin 1) ℤ)
     (v : σ → ℤ) : MvPolynomial.eval v (MvPolynomial.bind₁ ![u] Q) =
       MvPolynomial.eval ![MvPolynomial.eval v u] Q := by
   rw [eval_bind₁_eq]
   exact congrArg (fun g ↦ MvPolynomial.eval g Q) (funext fun i ↦ Fin.eq_zero i ▸ rfl)
+
 private lemma eval_bind₁_fin4 {σ : Type*} (u0 u1 u2 u3 : MvPolynomial σ ℤ)
     (Q : MvPolynomial (Fin 4) ℤ) (v : σ → ℤ) :
     MvPolynomial.eval v (MvPolynomial.bind₁ ![u0, u1, u2, u3] Q) = MvPolynomial.eval
@@ -757,6 +805,7 @@ private lemma eval_bind₁_fin4 {σ : Type*} (u0 u1 u2 u3 : MvPolynomial σ ℤ)
         MvPolynomial.eval v u2, MvPolynomial.eval v u3] Q := by
   rw [eval_bind₁_eq]
   exact congrArg (fun g ↦ MvPolynomial.eval g Q) (List.ofFn_inj.mp (by simp))
+
 private lemma eval_bind₁_kummer {σ : Type*} (u m w : MvPolynomial σ ℤ)
     (ys : Fin kummerArity → MvPolynomial σ ℤ) (v : σ → ℤ) :
     MvPolynomial.eval v (MvPolynomial.bind₁ (Sum.elim ![u, m, w] ys) kummerKernelPoly) =
@@ -770,6 +819,7 @@ private lemma eval_bind₁_kummer {σ : Type*} (u m w : MvPolynomial σ ℤ)
     · rfl
     · rfl
   · rfl
+
 /-- **Universal `ℕ`-Compression Polynomial**: compresses an arbitrary `m`-unknown polynomial `P`
 into `universalNatArity = 52` natural-number unknowns via `KroneckerMasking` and
 `kummerKernelPoly`. -/
@@ -787,6 +837,7 @@ public noncomputable def compressNatPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ 
   (MvPolynomial.bind₁ (Sum.elim ![uP, mMaskP, w0P] (fun i ↦ MvPolynomial.X (Sum.inr (natKumIdx i))))
     kummerKernelPoly) ^ 2 +
     (4 * remP ^ 2 + 1 + MvPolynomial.X (Sum.inr (natHeadIdx 4)) - winP) ^ 2
+
 /-- `compressNatPoly P` evaluates to a non-negative integer at every integer assignment. -/
 public theorem eval_compressNatPoly_nonneg {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ)
     (w : Fin universalNatArity → ℤ) :
@@ -794,6 +845,7 @@ public theorem eval_compressNatPoly_nonneg {m : ℕ} (P : MvPolynomial (Fin 1 �
   unfold compressNatPoly
   simp only [map_add, map_pow]
   positivity
+
 /-- **Universal Fixed-Arity Compression Theorem over `ℕ`**: for every `m : ℕ`, every
 `P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ`, and every `a : ℕ`, `P(a, x) = 0` is solvable in `Fin m → ℕ`
 iff `(compressNatPoly P)(a, w) = 0` is solvable in `Fin universalNatArity → ℕ`. -/
@@ -869,6 +921,7 @@ public theorem exists_eval_compressNatPoly_eq_zero_iff {m : ℕ}
     have hdWin_nn : (0 : ℤ) ≤ (w (natHeadIdx 4) : ℤ) := Nat.cast_nonneg _
     exact ⟨U, w (natHeadIdx 1), MNat, (w (natHeadIdx 2) : ℤ) - (w (natHeadIdx 3) : ℤ),
       hbound, hU_odd, hM_eq, hMW_odd, by linarith [hwin_eq]⟩
+
 /-- **Universal Fixed-Arity DPRM Theorem over `ℕ`**: every computably enumerable subset `S ⊆ ℕ`
 is defined by a single polynomial equation in `universalNatArity = 52` natural-number unknowns. -/
 public theorem exists_fixedArity_nat_of_rePred {S : Set ℕ} (hS : REPred (· ∈ S)) :
@@ -884,11 +937,14 @@ public theorem exists_fixedArity_nat_of_rePred {S : Set ℕ} (hS : REPred (· �
   have hcast : (fun i : Fin 1 ↦ ((![a] i : ℕ) : ℤ)) = ![(a : ℤ)] :=
     funext fun i ↦ Fin.eq_zero i ▸ rfl
   exact (hP₀ ![a]).trans (hcast ▸ exists_eval_compressNatPoly_eq_zero_iff P₀ a)
+
 private lemma primrec_singleton_nat : Primrec fun a : ℕ ↦ (![a] : Fin 1 → ℕ) :=
   Primrec.fin_curry.mpr (Primrec.fst.of_eq fun p ↦ Fin.eq_zero p.2 ▸ rfl)
+
 private lemma primrec_singleton_int_of_nat : Primrec fun a : ℕ ↦ (![(a : ℤ)] : Fin 1 → ℤ) :=
   Primrec.fin_curry.mpr ((Computability.primrec_int_ofNat.comp Primrec.fst).of_eq fun p ↦
     Fin.eq_zero p.2 ▸ rfl)
+
 /-- Exact fixed-arity characterization of computably enumerable subsets `S ⊆ ℕ` over `ℕ`. -/
 public theorem rePred_iff_exists_fixedArity_nat (S : Set ℕ) :
     REPred (· ∈ S) ↔ ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalNatArity) ℤ, ∀ a : ℕ,
@@ -907,6 +963,7 @@ public theorem rePred_iff_exists_fixedArity_nat (S : Set ℕ) :
 private noncomputable def liftOrigFin {n m extra : ℕ}
     (Q : MvPolynomial (Fin n ⊕ Fin m) ℤ) : MvPolynomial (Fin n ⊕ Fin (m + extra)) ℤ :=
   MvPolynomial.rename (Sum.map id (Fin.castAdd extra)) Q
+
 private lemma eval_liftOrigFin {n m extra : ℕ} (Q : MvPolynomial (Fin n ⊕ Fin m) ℤ)
     (x : Fin n → ℤ) (y : Fin (m + extra) → ℤ) :
     MvPolynomial.eval (Sum.elim x y) (liftOrigFin Q) =
@@ -917,24 +974,31 @@ private lemma eval_liftOrigFin {n m extra : ℕ} (Q : MvPolynomial (Fin n ⊕ Fi
   rcases s with i | j
   · rfl
   · rfl
+
 private def lagrFinIdx {m r tail : ℕ} (j : Fin r) (t : Fin 3) : Fin (m + (r * 3 + tail)) :=
   Fin.natAdd m (Fin.castAdd tail (finProdFinEquiv (j, t)))
+
 private def mixedTailIdx {m r tail : ℕ} (c : Fin tail) : Fin (m + (r * 3 + tail)) :=
   Fin.natAdd m (Fin.natAdd (r * 3) c)
+
 private def packMixed {m r tail : ℕ} (z : Fin m → ℤ) (U : Fin r → Fin 3 → ℤ)
     (tl : Fin tail → ℤ) : Fin (m + (r * 3 + tail)) → ℤ :=
   Fin.append z (Fin.append (fun p ↦ U (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm p).2) tl)
+
 private lemma packMixed_orig {m r tail : ℕ} (z : Fin m → ℤ) (U : Fin r → Fin 3 → ℤ)
     (tl : Fin tail → ℤ) : (fun i : Fin m ↦ packMixed z U tl (Fin.castAdd (r * 3 + tail) i)) = z :=
   funext fun i ↦ by simp only [packMixed, Fin.append_left]
+
 private lemma packMixed_lagr {m r tail : ℕ} (z : Fin m → ℤ) (U : Fin r → Fin 3 → ℤ)
     (tl : Fin tail → ℤ) (j : Fin r) (t : Fin 3) :
     packMixed z U tl (lagrFinIdx j t) = U j t := by
   simp only [packMixed, lagrFinIdx, Fin.append_right, Fin.append_left, Equiv.symm_apply_apply]
+
 private lemma packMixed_tail {m r tail : ℕ} (z : Fin m → ℤ) (U : Fin r → Fin 3 → ℤ)
     (tl : Fin tail → ℤ) (c : Fin tail) :
     packMixed z U tl (mixedTailIdx c) = tl c := by
   simp only [packMixed, mixedTailIdx, Fin.append_right]
+
 private lemma eval_mixedAppend {n m k r tail : ℕ} (B : Fin k → MvPolynomial (Fin n ⊕ Fin m) ℤ)
     (G : Fin r → MvPolynomial (Fin n ⊕ Fin m) ℤ) (x : Fin n → ℤ)
     (y : Fin (m + (r * 3 + tail)) → ℤ) :
@@ -952,6 +1016,7 @@ private lemma eval_mixedAppend {n m k r tail : ℕ} (B : Fin k → MvPolynomial 
   · simp only [Fin.append_left, eval_liftOrigFin]
   · simp only [Fin.append_right, map_sub, map_pow, eval_liftOrigFin, MvPolynomial.eval_X,
       Sum.elim_inr]
+
 /-- **Mixed Equation + `k`-Square + `r`-Non-Negativity Combiner (Nonzero Last Unknown)**:
 combines `E = 0`, `∀ i, IsSquare (B i)`, and `∀ j, 0 ≤ G j` into one polynomial equation in
 `m + (r * 3 + 2)` integer unknowns with nonzero last unknown. -/
@@ -968,11 +1033,13 @@ public noncomputable def combineEqSquaresNonnegNonzeroPoly {n m k r : ℕ}
   let sVar := MvPolynomial.X (Sum.inr (mixedTailIdx (1 : Fin 2)))
   (liftOrigFin E) ^ 2 +
     (RelationCombining.substCombinePoly (Fin.append bLift gLift) sVar 0 mVar) ^ 2
+
 private lemma mixedTail_one_eq_last (m r : ℕ) :
     mixedTailIdx (m := m) (r := r) (1 : Fin 2) = Fin.last (m + (r * 3 + 1)) := by
   ext
   simp only [mixedTailIdx, Fin.val_natAdd, Fin.val_last]
   rfl
+
 /-- **Simultaneous Equation, Square, and Non-Negativity Compression Theorem (`z_last ≠ 0`)**:
 over `ℤ`, `E(x, z) = 0 ∧ (∀ i, IsSquare (B_i(x, z))) ∧ (∀ j, 0 ≤ G_j(x, z))` is solvable in
 `z : Fin m → ℤ` iff `combineEqSquaresNonnegNonzeroPoly E B G` vanishes with nonzero last unknown. -/
@@ -1011,6 +1078,7 @@ public theorem exists_int_nonzero_of_poly_squares_nonneg {n m k r : ℕ}
       (fun j ↦ MvPolynomial.eval (Sum.elim x fun i' ↦ y (Fin.castAdd _ i')) (G j)) hlast_ne).mp
       ⟨fun j t ↦ y (lagrFinIdx j t), y (mixedTailIdx (0 : Fin 2)), hcomb0⟩
     exact ⟨fun i ↦ y (Fin.castAdd _ i), hE0, hB, hG⟩
+
 /-- **Mixed Equation + `k`-Square + `r`-Non-Negativity Combiner (Unrestricted `ℤ` Unknowns)**:
 replaces `T = 0` by `(2 * R + 1) * (3 * R + 1)` in `+ 1` variable `R`, eliminating `z_last ≠ 0`. -/
 public noncomputable def combineEqSquaresNonnegPoly {n m k r : ℕ}
@@ -1028,6 +1096,7 @@ public noncomputable def combineEqSquaresNonnegPoly {n m k r : ℕ}
   (liftOrigFin E) ^ 2 +
     (RelationCombining.substCombinePoly (Fin.append bLift gLift) sVar
       ((2 * rVar + 1) * (3 * rVar + 1)) mVar) ^ 2
+
 /-- **Unconditional Equation, Square, and Non-Negativity Compression Theorem over `ℤ`**:
 `E(x, z) = 0 ∧ (∀ i, IsSquare (B_i(x, z))) ∧ (∀ j, 0 ≤ G_j(x, z))` is solvable in `z : Fin m → ℤ`
 iff `combineEqSquaresNonnegPoly E B G` vanishes at some `y : Fin (m + (r * 3 + 3)) → ℤ`. -/
@@ -1066,6 +1135,7 @@ public theorem exists_int_of_poly_squares_nonneg {n m k r : ℕ}
       ⟨fun j t ↦ y (lagrFinIdx j t), y (mixedTailIdx (0 : Fin 3)),
         y (mixedTailIdx (1 : Fin 3)), hcomb0⟩
     exact ⟨fun i ↦ y (Fin.castAdd _ i), hE0, hB, hG⟩
+
 /-- **Standalone Nonzero-Constraint Elimination over `ℤ`**: eliminates `z (Fin.last m) ≠ 0` from
 any polynomial `F : MvPolynomial (Fin n ⊕ Fin (m + 1)) ℤ` using `+ 2` integer unknowns `(R, M)`. -/
 public noncomputable def elimLastNonzeroPoly {n m : ℕ}
@@ -1075,6 +1145,7 @@ public noncomputable def elimLastNonzeroPoly {n m : ℕ}
   let mVar := MvPolynomial.X (Sum.inr (Fin.natAdd (m + 1) (1 : Fin 2)))
   (liftOrigFin F) ^ 2 +
     (RelationCombining.substCombinePoly Fin.elim0 sVar ((2 * rVar + 1) * (3 * rVar + 1)) mVar) ^ 2
+
 /-- Any nonzero-last-unknown Diophantine equation in `m + 1` integer unknowns reduces equivalently
 to an unrestricted integer equation in `(m + 1) + 2` unknowns via `elimLastNonzeroPoly`. -/
 public theorem exists_eval_elimLastNonzeroPoly_eq_zero_iff {n m : ℕ}
@@ -1113,25 +1184,32 @@ public theorem exists_eval_elimLastNonzeroPoly_eq_zero_iff {n m : ℕ}
       (y (Fin.castAdd 2 (Fin.last m)))).mp
       ⟨y (Fin.natAdd (m + 1) 0), y (Fin.natAdd (m + 1) 1), hcomb0⟩
     exact ⟨fun i ↦ y (Fin.castAdd 2 i), hF0, hs_ne⟩
+
 /-- Universal existential integer arity (`210`) with nonzero last unknown (`z_last ≠ 0`). -/
 @[expose] public def universalIntNonzeroArity : ℕ :=
   universalNatArity + (universalNatArity * 3 + 2)
+
 /-- Explicit numeral value `universalIntNonzeroArity = 210`. -/
 @[scoped simp] public theorem universalIntNonzeroArity_eq : universalIntNonzeroArity = 210 := by rfl
+
 /-- Universal unrestricted existential integer arity (`211`). -/
 @[expose] public def universalIntArity : ℕ := universalNatArity + (universalNatArity * 3 + 3)
+
 /-- Explicit numeral value `universalIntArity = 211`. -/
 @[scoped simp] public theorem universalIntArity_eq : universalIntArity = 211 := by rfl
+
 /-- **Universal Nonzero-Constrained `ℤ`-Compression Polynomial** (`210` integer unknowns). -/
 public noncomputable def compressIntNonzeroPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 1 ⊕ Fin universalIntNonzeroArity) ℤ :=
   combineEqSquaresNonnegNonzeroPoly (compressNatPoly P) Fin.elim0
     fun j : Fin universalNatArity ↦ MvPolynomial.X (Sum.inr j)
+
 /-- **Universal Unrestricted `ℤ`-Compression Polynomial** (`211` unrestricted integer unknowns). -/
 public noncomputable def compressIntPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 1 ⊕ Fin universalIntArity) ℤ :=
   combineEqSquaresNonnegPoly (compressNatPoly P) Fin.elim0
     fun j : Fin universalNatArity ↦ MvPolynomial.X (Sum.inr j)
+
 private lemma exists_nat_eval_iff_int_nonneg {N : ℕ} (Q : MvPolynomial (Fin 1 ⊕ Fin N) ℤ) (a : ℕ) :
     (∃ w : Fin N → ℕ, MvPolynomial.eval (Sum.elim ![(a : ℤ)] (fun j ↦ (w j : ℤ))) Q = 0) ↔
       ∃ z : Fin N → ℤ, MvPolynomial.eval (Sum.elim ![(a : ℤ)] z) Q = 0 ∧
@@ -1146,6 +1224,7 @@ private lemma exists_nat_eval_iff_int_nonneg {N : ℕ} (Q : MvPolynomial (Fin 1 
         simp only [MvPolynomial.eval_X, Sum.elim_inr] at hj
         exact Int.toNat_of_nonneg hj
       rwa [hcast]⟩⟩
+
 /-- **Universal Fixed-Arity Compression over `ℤ` (`z_last ≠ 0`)**: every `ℕ`-Diophantine equation
 `P(a, x) = 0` compresses equivalently to `(compressIntNonzeroPoly P)(a, z) = 0 ∧ z_last ≠ 0`. -/
 public theorem exists_eval_compressIntNonzeroPoly_eq_zero_iff {m : ℕ}
@@ -1158,6 +1237,7 @@ public theorem exists_eval_compressIntNonzeroPoly_eq_zero_iff {m : ℕ}
     exists_nat_eval_iff_int_nonneg (compressNatPoly P) a]
   exact exists_int_nonzero_of_poly_squares_nonneg (compressNatPoly P) Fin.elim0
     (fun j : Fin universalNatArity ↦ MvPolynomial.X (Sum.inr j)) ![(a : ℤ)]
+
 /-- **Universal Fixed-Arity Compression over `ℤ` (Unrestricted)**: every `ℕ`-Diophantine equation
 `P(a, x) = 0` compresses equivalently to `(compressIntPoly P)(a, z) = 0` in `211` `ℤ`-unknowns. -/
 public theorem exists_eval_compressIntPoly_eq_zero_iff {m : ℕ}
@@ -1169,6 +1249,7 @@ public theorem exists_eval_compressIntPoly_eq_zero_iff {m : ℕ}
     exists_nat_eval_iff_int_nonneg (compressNatPoly P) a]
   exact exists_int_of_poly_squares_nonneg (compressNatPoly P) Fin.elim0
     (fun j : Fin universalNatArity ↦ MvPolynomial.X (Sum.inr j)) ![(a : ℤ)]
+
 /-- **Universal Fixed-Arity DPRM Theorem over `ℤ` (`z_last ≠ 0`)** (`210` integer unknowns). -/
 public theorem exists_fixedArity_int_nonzero_of_rePred {S : Set ℕ} (hS : REPred (· ∈ S)) :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntNonzeroArity) ℤ, ∀ a : ℕ,
@@ -1177,6 +1258,7 @@ public theorem exists_fixedArity_int_nonzero_of_rePred {S : Set ℕ} (hS : REPre
   obtain ⟨Q, hQ⟩ := exists_fixedArity_nat_of_rePred hS
   exact ⟨compressIntNonzeroPoly Q, fun a ↦
     (hQ a).trans (exists_eval_compressIntNonzeroPoly_eq_zero_iff Q a)⟩
+
 /-- Exact nonzero-constrained fixed-arity `ℤ`-characterization of computably enumerable `S ⊆ ℕ`. -/
 public theorem rePred_iff_exists_fixedArity_int_nonzero (S : Set ℕ) :
     REPred (· ∈ S) ↔ ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntNonzeroArity) ℤ, ∀ a : ℕ,
@@ -1190,6 +1272,7 @@ public theorem rePred_iff_exists_fixedArity_int_nonzero (S : Set ℕ) :
       elimLastNonzeroPoly P, fun x ↦ exists_eval_elimLastNonzeroPoly_eq_zero_iff P x⟩
   exact REPred.of_manyOneReducible
     ⟨fun a ↦ ![(a : ℤ)], primrec_singleton_int_of_nat.to_comp, fun a ↦ hP a⟩ hInt.rePred
+
 /-- **Universal Fixed-Arity DPRM Theorem over `ℤ` (Unrestricted)** (`211` integer unknowns). -/
 public theorem exists_fixedArity_int_of_rePred {S : Set ℕ} (hS : REPred (· ∈ S)) :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntArity) ℤ, ∀ a : ℕ,
@@ -1197,6 +1280,7 @@ public theorem exists_fixedArity_int_of_rePred {S : Set ℕ} (hS : REPred (· �
         MvPolynomial.eval (Sum.elim ![(a : ℤ)] z) P = 0 := by
   obtain ⟨Q, hQ⟩ := exists_fixedArity_nat_of_rePred hS
   exact ⟨compressIntPoly Q, fun a ↦ (hQ a).trans (exists_eval_compressIntPoly_eq_zero_iff Q a)⟩
+
 /-- Exact unrestricted fixed-arity `ℤ`-characterization of computably enumerable subsets `S ⊆ ℕ`. -/
 public theorem rePred_iff_exists_fixedArity_int (S : Set ℕ) :
     REPred (· ∈ S) ↔ ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntArity) ℤ, ∀ a : ℕ,
@@ -1215,6 +1299,7 @@ public theorem rePred_iff_exists_fixedArity_int (S : Set ℕ) :
 public noncomputable def specializeParam {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     MvPolynomial (Fin m) ℤ :=
   MvPolynomial.eval₂Hom MvPolynomial.C (Sum.elim (fun _ ↦ MvPolynomial.C a) MvPolynomial.X) P
+
 /-- Evaluating `specializeParam P a` at `x` agrees with evaluating `P` at `Sum.elim ![a] x`. -/
 @[scoped simp] public theorem eval_specializeParam {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ)
     (a : ℤ) (x : Fin m → ℤ) :
@@ -1231,18 +1316,22 @@ public noncomputable def specializeParam {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ 
     · rw [Fin.eq_zero i]
       simp
     · simp
+
 /-- `specializeParam` preserves constant polynomials `MvPolynomial.C c`. -/
 @[scoped simp] public theorem specializeParam_C {m : ℕ} (c a : ℤ) :
     specializeParam (MvPolynomial.C c : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) a = MvPolynomial.C c := by
   simp [specializeParam]
+
 /-- `specializeParam` maps the parameter variable `Sum.inl i` to `MvPolynomial.C a`. -/
 @[scoped simp] public theorem specializeParam_X_inl {m : ℕ} (i : Fin 1) (a : ℤ) :
     specializeParam (MvPolynomial.X (Sum.inl i) : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) a =
       MvPolynomial.C a := by simp [specializeParam]
+
 /-- `specializeParam` maps each unknown variable `Sum.inr j` to `MvPolynomial.X j`. -/
 @[scoped simp] public theorem specializeParam_X_inr {m : ℕ} (j : Fin m) (a : ℤ) :
     specializeParam (MvPolynomial.X (Sum.inr j) : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) a =
       MvPolynomial.X j := by simp [specializeParam]
+
 /-- For every fixed `P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ`, `a ↦ specializeParam P (a : ℤ)` is
 computable from `ℕ` into `MvPolynomial (Fin m) ℤ`. -/
 public theorem computable_specializeParam_nat {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
@@ -1256,6 +1345,7 @@ public theorem computable_specializeParam_nat {m : ℕ} (P : MvPolynomial (Fin 1
     · exact (ih.mul ((MvPolynomial.computable_C_fin m).comp
         Computability.primrec_int_ofNat.to_comp)).of_eq fun a ↦ by simp [specializeParam]
     · exact (ih.mul (Computable.const (MvPolynomial.X j))).of_eq fun a ↦ by simp [specializeParam]
+
 /-- **Fixed-Arity Undecidable Parametric Equation over `ℕ`** (`52` natural-number unknowns). -/
 public theorem exists_noncomputable_rePred_fixedArity_nat :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalNatArity) ℤ,
@@ -1266,6 +1356,7 @@ public theorem exists_noncomputable_rePred_fixedArity_nat :
   exact ⟨P, fun hcomp ↦
     Nat.Partrec.isOneOneComplete_diagonalHaltingSet.isManyOneComplete.not_computablePred
       (hcomp.of_eq fun a ↦ (hP a).symm)⟩
+
 /-- **Fixed-Arity Hilbert's Tenth Problem over `ℕ`**: deciding natural-number solvability of
 polynomials in `MvPolynomial (Fin universalNatArity) ℤ` (`52` unknowns) is undecidable. -/
 public theorem not_computablePred_exists_eval_fin_nat_universal :
@@ -1276,6 +1367,7 @@ public theorem not_computablePred_exists_eval_fin_nat_universal :
   refine hP_undec (ComputablePred.computable_of_manyOneReducible
     ⟨fun a : ℕ ↦ specializeParam P (a : ℤ), computable_specializeParam_nat P, fun a ↦ ?_⟩ hcomp)
   simp only [eval_specializeParam]
+
 /-- **Fixed-Arity Undecidable Parametric Equation over `ℤ` (`z_last ≠ 0`)** (`210` unknowns). -/
 public theorem exists_noncomputable_rePred_fixedArity_int_nonzero :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntNonzeroArity) ℤ,
@@ -1286,6 +1378,7 @@ public theorem exists_noncomputable_rePred_fixedArity_int_nonzero :
   exact ⟨P, fun hcomp ↦
     Nat.Partrec.isOneOneComplete_diagonalHaltingSet.isManyOneComplete.not_computablePred
       (hcomp.of_eq fun a ↦ (hP a).symm)⟩
+
 /-- **Fixed-Arity Hilbert's Tenth Problem over `ℤ` (`z_last ≠ 0`)**: deciding solvability with
 nonzero last unknown in `MvPolynomial (Fin universalIntNonzeroArity) ℤ` (`210` unknowns) is
 undecidable. -/
@@ -1297,6 +1390,7 @@ public theorem not_computablePred_exists_eval_fin_int_nonzero_universal :
   refine hP_undec (ComputablePred.computable_of_manyOneReducible
     ⟨fun a : ℕ ↦ specializeParam P (a : ℤ), computable_specializeParam_nat P, fun a ↦ ?_⟩ hcomp)
   simp only [eval_specializeParam]
+
 /-- **Fixed-Arity Undecidable Parametric Equation over `ℤ` (Unrestricted)** (`211` unknowns). -/
 public theorem exists_noncomputable_rePred_fixedArity_int :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntArity) ℤ,
@@ -1307,6 +1401,7 @@ public theorem exists_noncomputable_rePred_fixedArity_int :
   exact ⟨P, fun hcomp ↦
     Nat.Partrec.isOneOneComplete_diagonalHaltingSet.isManyOneComplete.not_computablePred
       (hcomp.of_eq fun a ↦ (hP a).symm)⟩
+
 /-- **Fixed-Arity Hilbert's Tenth Problem over `ℤ` (Unrestricted)**: deciding integer solvability
 of polynomials in `MvPolynomial (Fin universalIntArity) ℤ` (`211` unknowns) is undecidable. -/
 public theorem not_computablePred_exists_eval_fin_int_universal :
@@ -1317,6 +1412,7 @@ public theorem not_computablePred_exists_eval_fin_int_universal :
   refine hP_undec (ComputablePred.computable_of_manyOneReducible
     ⟨fun a : ℕ ↦ specializeParam P (a : ℤ), computable_specializeParam_nat P, fun a ↦ ?_⟩ hcomp)
   simp only [eval_specializeParam]
+
 /-- **Sharpness of `REPred` over `ℕ`**: `(diagonalHaltingSet)ᶜ` admits no Diophantine
 representation at `universalNatArity`. -/
 public theorem not_exists_fixedArity_nat_diagonalHaltingCompl :
@@ -1326,6 +1422,7 @@ public theorem not_exists_fixedArity_nat_diagonalHaltingCompl :
   intro hex
   exact Nat.Partrec.isOneOneComplete_diagonalHaltingSet.isManyOneComplete.not_rePred_not
     ((rePred_iff_exists_fixedArity_nat (Nat.Partrec.diagonalHaltingSet)ᶜ).mpr hex)
+
 /-- **Sharpness of `REPred` over `ℤ` (`z_last ≠ 0`)**: `(diagonalHaltingSet)ᶜ` admits no
 nonzero-constrained integer Diophantine representation at `universalIntNonzeroArity`. -/
 public theorem not_exists_fixedArity_int_nonzero_diagonalHaltingCompl :
@@ -1335,6 +1432,7 @@ public theorem not_exists_fixedArity_int_nonzero_diagonalHaltingCompl :
   intro hex
   exact Nat.Partrec.isOneOneComplete_diagonalHaltingSet.isManyOneComplete.not_rePred_not
     ((rePred_iff_exists_fixedArity_int_nonzero (Nat.Partrec.diagonalHaltingSet)ᶜ).mpr hex)
+
 /-- **Sharpness of `REPred` over `ℤ` (Unrestricted)**: `(diagonalHaltingSet)ᶜ` admits no
 unrestricted integer Diophantine representation at `universalIntArity`. -/
 public theorem not_exists_fixedArity_int_diagonalHaltingCompl :
@@ -1344,18 +1442,21 @@ public theorem not_exists_fixedArity_int_diagonalHaltingCompl :
   intro hex
   exact Nat.Partrec.isOneOneComplete_diagonalHaltingSet.isManyOneComplete.not_rePred_not
     ((rePred_iff_exists_fixedArity_int (Nat.Partrec.diagonalHaltingSet)ᶜ).mpr hex)
+
 /-- Concrete ground witness: `∅ : Set ℕ` is represented at `universalNatArity` by `1`. -/
 public theorem exists_fixedArity_nat_empty :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalNatArity) ℤ, ∀ a : ℕ,
       a ∈ (∅ : Set ℕ) ↔ ∃ w : Fin universalNatArity → ℕ,
         MvPolynomial.eval (Sum.elim ![(a : ℤ)] (fun j ↦ (w j : ℤ))) P = 0 :=
   ⟨1, fun _ ↦ by simp⟩
+
 /-- Concrete ground witness: `Set.univ : Set ℕ` is represented at `universalNatArity` by `0`. -/
 public theorem exists_fixedArity_nat_univ :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalNatArity) ℤ, ∀ a : ℕ,
       a ∈ (Set.univ : Set ℕ) ↔ ∃ w : Fin universalNatArity → ℕ,
         MvPolynomial.eval (Sum.elim ![(a : ℤ)] (fun j ↦ (w j : ℤ))) P = 0 :=
   ⟨0, fun _ ↦ ⟨fun _ ↦ ⟨fun _ ↦ 0, by simp⟩, fun _ ↦ trivial⟩⟩
+
 /-- Concrete ground witness over `ℕ`: every `s : Finset ℕ` is represented at `universalNatArity`. -/
 public theorem exists_fixedArity_nat_finset (s : Finset ℕ) :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalNatArity) ℤ, ∀ a : ℕ,
@@ -1365,6 +1466,7 @@ public theorem exists_fixedArity_nat_finset (s : Finset ℕ) :
   simp only [Finset.mem_coe, map_prod, map_sub, MvPolynomial.eval_X, MvPolynomial.eval_C,
     Sum.elim_inl, Matrix.cons_val_zero, Finset.prod_eq_zero_iff, sub_eq_zero]
   exact ⟨fun ha ↦ ⟨fun _ ↦ 0, a, ha, rfl⟩, fun ⟨_, b, hb, hab⟩ ↦ (Int.ofNat.inj hab) ▸ hb⟩
+
 /-- Concrete ground witness over `ℤ`: every `s : Finset ℕ` is represented at `universalIntArity`. -/
 public theorem exists_fixedArity_int_finset (s : Finset ℕ) :
     ∃ P : MvPolynomial (Fin 1 ⊕ Fin universalIntArity) ℤ, ∀ a : ℕ,

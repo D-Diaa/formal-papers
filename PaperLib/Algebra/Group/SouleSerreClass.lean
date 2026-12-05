@@ -499,6 +499,7 @@ noncomputable def IsModSouleSerreHom.baseChangeEquivOfLeTwo {A : Type*} [CommRin
     A ⊗[ℤ] G ≃ₗ[A] A ⊗[ℤ] H :=
   LinearEquiv.ofBijective (f.toIntLinearMap.baseChange A)
     (hf.bijective_baseChange_of_le_two h2 hn)
+
 /-- Definitional formula for `IsModSouleSerreHom.baseChangeEquivOfLeTwo` via
 `LinearEquiv.ofBijective`. -/
 theorem IsModSouleSerreHom.baseChangeEquivOfLeTwo_def {A : Type*} [CommRing A]

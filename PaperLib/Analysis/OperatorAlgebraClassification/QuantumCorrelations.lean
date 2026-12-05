@@ -73,10 +73,12 @@ if each `E x a` is a $*$-projection, distinct outcomes for a fixed input are mut
 def IsCompletePVMSystem {X A : Type*} [Fintype A] (E : X → A → H →L[ℂ] H) : Prop :=
   (∀ x a, IsStarProjection (E x a)) ∧
     (∀ x a₁ a₂, a₁ ≠ a₂ → E x a₁ * E x a₂ = 0) ∧ (∀ x, ∑ a : A, E x a = 1)
+
 /-- Definitional unfolding of `IsCompletePVMSystem`. -/
 theorem isCompletePVMSystem_def {X A : Type*} [Fintype A] (E : X → A → H →L[ℂ] H) :
     IsCompletePVMSystem H E = ((∀ x a, IsStarProjection (E x a)) ∧
       (∀ x a₁ a₂, a₁ ≠ a₂ → E x a₁ * E x a₂ = 0) ∧ (∀ x, ∑ a : A, E x a = 1)) := rfl
+
 /-- Characterization of a complete PVM system `E` in terms of $*$-projections, pairwise
 orthogonality, and resolution of the identity. -/
 @[grind =] theorem isCompletePVMSystem_iff {X A : Type*} [Fintype A] {E : X → A → H →L[ℂ] H} :
@@ -92,9 +94,11 @@ variable {H X Y A B : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 -/
 def pvmCorrelationTable (E : X → A → H →L[ℂ] H) (F : Y → B → H →L[ℂ] H) (ξ : H) :
     BipartiteCorrelation X Y A B := fun x y a b ↦ (⟪ξ, (E x a * F y b) ξ⟫_ℂ).re
+
 /-- Definitional unfolding of `pvmCorrelationTable`. -/
 theorem pvmCorrelationTable_def (E : X → A → H →L[ℂ] H) (F : Y → B → H →L[ℂ] H) (ξ : H) :
     pvmCorrelationTable E F ξ = fun x y a b ↦ (⟪ξ, (E x a * F y b) ξ⟫_ℂ).re := rfl
+
 /-- Entrywise evaluation of `pvmCorrelationTable` at inputs `(x, y)` and outputs `(a, b)`. -/
 @[simp, grind =] theorem pvmCorrelationTable_apply (E : X → A → H →L[ℂ] H) (F : Y → B → H →L[ℂ] H)
     (ξ : H) (x : X) (y : Y) (a : A) (b : B) :
@@ -143,6 +147,7 @@ def tensorRightCLM (S : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ
     (T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))
     (ξ : EuclideanSpace ℂ (Fin dA × Fin dB)) (p : Fin dA × Fin dB) :
     tensorLeftCLM T ξ p = T (WithLp.toLp 2 fun i ↦ ξ (i, p.2)) p.1 := rfl
+
 /-- Coordinate evaluation of right tensor amplification `tensorRightCLM`. -/
 @[simp, grind =] theorem tensorRightCLM_apply
     (S : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))
@@ -153,19 +158,24 @@ def tensorRightCLM (S : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ
 @[simp] theorem tensorLeftCLM_one :
     tensorLeftCLM (dB := dB) (1 : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) = 1 :=
   by ext ξ p; rfl
+
 /-- Left tensor amplification preserves the zero operator. -/
 @[simp] theorem tensorLeftCLM_zero :
     tensorLeftCLM (dB := dB) (0 : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) = 0 :=
   by ext ξ p; rfl
+
 /-- Left tensor amplification is additive. -/
 theorem tensorLeftCLM_add (T₁ T₂ : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
     tensorLeftCLM (dB := dB) (T₁ + T₂) = tensorLeftCLM T₁ + tensorLeftCLM T₂ := by ext ξ p; rfl
+
 /-- Left tensor amplification preserves complex scalar multiplication. -/
 theorem tensorLeftCLM_smul (c : ℂ) (T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
     tensorLeftCLM (dB := dB) (c • T) = c • tensorLeftCLM T := by ext ξ p; rfl
+
 /-- Left tensor amplification is multiplicative. -/
 theorem tensorLeftCLM_mul (T₁ T₂ : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
     tensorLeftCLM (dB := dB) (T₁ * T₂) = tensorLeftCLM T₁ * tensorLeftCLM T₂ := by ext ξ p; rfl
+
 /-- Left tensor amplification preserves finite sums of operators. -/
 theorem tensorLeftCLM_sum {ι : Type*} (s : Finset ι)
     (T : ι → EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
@@ -173,6 +183,7 @@ theorem tensorLeftCLM_sum {ι : Type*} (s : Finset ι)
   classical
   exact Finset.induction_on s (by simp) fun a t hat ih ↦ by
     rw [Finset.sum_insert hat, Finset.sum_insert hat, tensorLeftCLM_add, ih]
+
 /-- Left tensor amplification commutes with taking the Hilbert-space adjoint. -/
 @[simp] theorem tensorLeftCLM_star (T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
     tensorLeftCLM (dB := dB) (star T) = star (tensorLeftCLM T) := by
@@ -184,12 +195,14 @@ theorem tensorLeftCLM_sum {ι : Type*} (s : Finset ι)
   have h := ContinuousLinearMap.adjoint_inner_right T
     (WithLp.toLp 2 fun i ↦ ξ (i, j)) (WithLp.toLp 2 fun i ↦ η (i, j))
   rw [← ContinuousLinearMap.star_eq_adjoint] at h; simpa [PiLp.inner_apply] using h
+
 /-- Left tensor amplification preserves $*$-projections. -/
 theorem isStarProjection_tensorLeftCLM
     {T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)} (hT : IsStarProjection T) :
     IsStarProjection (tensorLeftCLM (dB := dB) T) :=
   ⟨by change tensorLeftCLM T * tensorLeftCLM T = _; rw [← tensorLeftCLM_mul, hT.isIdempotentElem],
    by change star (tensorLeftCLM T) = _; rw [← tensorLeftCLM_star, hT.isSelfAdjoint.star_eq]⟩
+
 /-- Left tensor amplification preserves complete PVM systems. -/
 theorem isCompletePVMSystem_tensorLeftCLM {X A : Type*} [Fintype A]
     {E : X → A → EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)}
@@ -203,20 +216,25 @@ theorem isCompletePVMSystem_tensorLeftCLM {X A : Type*} [Fintype A]
 @[simp] theorem tensorRightCLM_one :
     tensorRightCLM (dA := dA) (1 : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) = 1 :=
   by ext ξ p; rfl
+
 /-- Right tensor amplification preserves the zero operator. -/
 @[simp] theorem tensorRightCLM_zero :
     tensorRightCLM (dA := dA) (0 : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) = 0 :=
   by ext ξ p; rfl
+
 /-- Right tensor amplification is additive. -/
 theorem tensorRightCLM_add (S₁ S₂ : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
     tensorRightCLM (dA := dA) (S₁ + S₂) = tensorRightCLM S₁ + tensorRightCLM S₂ := by ext ξ p; rfl
+
 /-- Right tensor amplification preserves complex scalar multiplication. -/
 theorem tensorRightCLM_smul (c : ℂ)
     (S : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
     tensorRightCLM (dA := dA) (c • S) = c • tensorRightCLM S := by ext ξ p; rfl
+
 /-- Right tensor amplification is multiplicative. -/
 theorem tensorRightCLM_mul (S₁ S₂ : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
     tensorRightCLM (dA := dA) (S₁ * S₂) = tensorRightCLM S₁ * tensorRightCLM S₂ := by ext ξ p; rfl
+
 /-- Right tensor amplification preserves finite sums of operators. -/
 theorem tensorRightCLM_sum {ι : Type*} (s : Finset ι)
     (S : ι → EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
@@ -224,6 +242,7 @@ theorem tensorRightCLM_sum {ι : Type*} (s : Finset ι)
   classical
   exact Finset.induction_on s (by simp) fun a t hat ih ↦ by
     rw [Finset.sum_insert hat, Finset.sum_insert hat, tensorRightCLM_add, ih]
+
 /-- Right tensor amplification commutes with taking the Hilbert-space adjoint. -/
 @[simp] theorem tensorRightCLM_star
     (S : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
@@ -235,6 +254,7 @@ theorem tensorRightCLM_sum {ι : Type*} (s : Finset ι)
   have h := ContinuousLinearMap.adjoint_inner_right S
     (WithLp.toLp 2 fun j ↦ ξ (i, j)) (WithLp.toLp 2 fun j ↦ η (i, j))
   rw [← ContinuousLinearMap.star_eq_adjoint] at h; simpa [PiLp.inner_apply] using h
+
 /-- Right tensor amplification preserves $*$-projections. -/
 theorem isStarProjection_tensorRightCLM
     {S : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)} (hS : IsStarProjection S) :
@@ -242,6 +262,7 @@ theorem isStarProjection_tensorRightCLM
   ⟨by change tensorRightCLM S * tensorRightCLM S = _
       rw [← tensorRightCLM_mul, hS.isIdempotentElem],
    by change star (tensorRightCLM S) = _; rw [← tensorRightCLM_star, hS.isSelfAdjoint.star_eq]⟩
+
 /-- Right tensor amplification preserves complete PVM systems. -/
 theorem isCompletePVMSystem_tensorRightCLM {Y B : Type*} [Fintype B]
     {F : Y → B → EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)}
@@ -250,6 +271,7 @@ theorem isCompletePVMSystem_tensorRightCLM {Y B : Type*} [Fintype B]
   ⟨fun y b ↦ isStarProjection_tensorRightCLM (hF.1 y b),
    fun y b₁ b₂ hne ↦ by rw [← tensorRightCLM_mul, hF.2.1 y b₁ b₂ hne, tensorRightCLM_zero],
    fun y ↦ by rw [← tensorRightCLM_sum, hF.2.2 y, tensorRightCLM_one]⟩
+
 /-- Left and right tensor amplifications commute:
 $(T \otimes I_{d_B})(I_{d_A} \otimes S) = (I_{d_A} \otimes S)(T \otimes I_{d_B})$. -/
 theorem tensorLeftCLM_mul_tensorRightCLM
@@ -291,6 +313,7 @@ def FiniteTensorCorrelations : Set (BipartiteCorrelation X Y A B) :=
       IsCompletePVMSystem (EuclideanSpace ℂ (Fin dB)) F ∧ ‖ξ‖ = 1 ∧
       p = pvmCorrelationTable (fun x a ↦ tensorLeftCLM (E x a))
             (fun y b ↦ tensorRightCLM (F y b)) ξ}
+
 /-- Definitional unfolding of `FiniteTensorCorrelations`. -/
 theorem finiteTensorCorrelations_def : FiniteTensorCorrelations X Y A B =
     {p | ∃ (dA dB : ℕ), 1 ≤ dA ∧ 1 ≤ dB ∧
@@ -321,15 +344,19 @@ variable (X Y A B : Type*) [Fintype A] [Fintype B]
 tensor-product quantum correlations. -/
 def ApproxTensorCorrelations : Set (BipartiteCorrelation X Y A B) :=
   closure (FiniteTensorCorrelations X Y A B)
+
 /-- Definitional unfolding of `ApproxTensorCorrelations`. -/
 theorem approxTensorCorrelations_def :
     ApproxTensorCorrelations X Y A B = closure (FiniteTensorCorrelations X Y A B) := rfl
+
 /-- $C_q \subseteq C_{qa}$. -/
 theorem finiteTensorCorrelations_subset_approxTensorCorrelations :
     FiniteTensorCorrelations X Y A B ⊆ ApproxTensorCorrelations X Y A B := subset_closure
+
 /-- $C_{qa}$ is closed in the product topology on `BipartiteCorrelation X Y A B`. -/
 theorem isClosed_approxTensorCorrelations :
     IsClosed (ApproxTensorCorrelations X Y A B) := isClosed_closure
+
 /-- The set $C_{qc}(X, Y, A, B)$ of commuting-operator quantum correlations realized on a complex
 Hilbert space `H : Type`. -/
 def CommutingOperatorCorrelations : Set (BipartiteCorrelation X Y A B) :=
@@ -337,6 +364,7 @@ def CommutingOperatorCorrelations : Set (BipartiteCorrelation X Y A B) :=
       (E : X → A → H →L[ℂ] H) (F : Y → B → H →L[ℂ] H) (ξ : H),
       IsCompletePVMSystem H E ∧ IsCompletePVMSystem H F ∧
       (∀ x y a b, E x a * F y b = F y b * E x a) ∧ ‖ξ‖ = 1 ∧ p = pvmCorrelationTable E F ξ}
+
 /-- Definitional unfolding of `CommutingOperatorCorrelations`. -/
 theorem commutingOperatorCorrelations_def : CommutingOperatorCorrelations X Y A B =
     {p | ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
@@ -367,6 +395,7 @@ private lemma inner_re_nonneg_of_isStarProjection {H : Type*} [NormedAddCommGrou
     rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
   rw [h2, inner_self_eq_norm_sq_to_K]
   exact (Complex.ofReal_pow ‖P ξ‖ 2 ▸ Complex.ofReal_re (‖P ξ‖ ^ 2)).symm ▸ sq_nonneg ‖P ξ‖
+
 private lemma isStarProjection_mul_of_commute {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {P Q : H →L[ℂ] H}
     (hP : IsStarProjection P) (hQ : IsStarProjection Q) (hcomm : P * Q = Q * P) :
@@ -377,6 +406,7 @@ private lemma isStarProjection_mul_of_commute {H : Type*} [NormedAddCommGroup H]
         _ = P * Q := by rw [hP.isIdempotentElem.eq, hQ.isIdempotentElem.eq],
    by change star (P * Q) = P * Q
       rw [star_mul, hP.isSelfAdjoint.star_eq, hQ.isSelfAdjoint.star_eq, hcomm]⟩
+
 /-- Every entry of a commuting-operator quantum correlation lies in $[0, 1]$. -/
 theorem mem_Icc_of_mem_commutingOperatorCorrelations {X Y A B : Type*} [Fintype A] [Fintype B]
     {p : BipartiteCorrelation X Y A B} (hp : p ∈ CommutingOperatorCorrelations X Y A B)
@@ -392,6 +422,7 @@ theorem mem_Icc_of_mem_commutingOperatorCorrelations {X Y A B : Type*} [Fintype 
   have hself : (⟪ξ, ξ⟫_ℂ).re = 1 := by rw [inner_self_eq_norm_sq_to_K, hξ]; simp
   rw [sub_apply, one_apply_eq_self, inner_sub_right, Complex.sub_re, hself] at hcomp
   change (⟪ξ, (E x a * F y b) ξ⟫_ℂ).re ≤ 1; linarith
+
 /-- For every input pair $(x, y)$, a commuting-operator quantum correlation sums to $1$ over all
 outcome pairs $(a, b)$. -/
 theorem sum_eq_one_of_mem_commutingOperatorCorrelations {X Y A B : Type*} [Fintype A] [Fintype B]
@@ -407,6 +438,7 @@ theorem sum_eq_one_of_mem_commutingOperatorCorrelations {X Y A B : Type*} [Finty
   have hre : (∑ a : A, ∑ b : B, (⟪ξ, (E x a * F y b) ξ⟫_ℂ).re) = (⟪ξ, ξ⟫_ℂ).re := by
     rw [← hsum]; simp [Complex.re_sum]
   simpa [pvmCorrelationTable_apply, inner_self_eq_norm_sq_to_K, hξ] using hre
+
 /-- Left no-signaling: Alice's marginal distribution $\sum_b p(a, b \mid x, y)$ is independent of
 Bob's input $y$. -/
 theorem noSignaling_left_of_mem_commutingOperatorCorrelations {X Y A B : Type*} [Fintype A]
@@ -418,6 +450,7 @@ theorem noSignaling_left_of_mem_commutingOperatorCorrelations {X Y A B : Type*} 
     rw [← show (∑ b : B, ⟪ξ, (E x a * F y b) ξ⟫_ℂ) = ⟪ξ, E x a ξ⟫_ℂ by
       rw [← inner_sum, ← sum_apply, ← Finset.mul_sum, hF.2.2 y, mul_one], Complex.re_sum]
   simp only [pvmCorrelationTable_apply, hmarg]
+
 /-- Right no-signaling: Bob's marginal distribution $\sum_a p(a, b \mid x, y)$ is independent of
 Alice's input $x$. -/
 theorem noSignaling_right_of_mem_commutingOperatorCorrelations {X Y A B : Type*} [Fintype A]
@@ -429,6 +462,7 @@ theorem noSignaling_right_of_mem_commutingOperatorCorrelations {X Y A B : Type*}
     rw [← show (∑ a : A, ⟪ξ, (E x a * F y b) ξ⟫_ℂ) = ⟪ξ, F y b ξ⟫_ℂ by
       rw [← inner_sum, ← sum_apply, ← Finset.sum_mul, hE.2.2 x, one_mul], Complex.re_sum]
   simp only [pvmCorrelationTable_apply, hmarg]
+
 /-- Every finite-dimensional tensor-product quantum correlation is a commuting-operator quantum
 correlation: $C_q \subseteq C_{qc}$. -/
 theorem finiteTensorCorrelations_subset_commutingOperatorCorrelations (X Y A B : Type*)
@@ -439,6 +473,7 @@ theorem finiteTensorCorrelations_subset_commutingOperatorCorrelations (X Y A B :
     fun x a ↦ tensorLeftCLM (E x a), fun y b ↦ tensorRightCLM (F y b), ξ,
     isCompletePVMSystem_tensorLeftCLM hE, isCompletePVMSystem_tensorRightCLM hF,
     fun x y a b ↦ tensorLeftCLM_mul_tensorRightCLM (E x a) (F y b), hξ, rfl⟩
+
 /-- When both outcome alphabets are nonempty, $C_q(X, Y, A, B)$ is nonempty (witnessed by a
 deterministic strategy on $\mathbb{C}^1 \otimes \mathbb{C}^1$). -/
 theorem nonempty_finiteTensorCorrelations (X Y A B : Type*) [Fintype A] [Fintype B]
@@ -465,10 +500,13 @@ private def directSumCLM (T₁ : H₁ →L[ℂ] H₁) (T₂ : H₂ →L[ℂ] H�
     WithLp 2 (H₁ × H₂) →L[ℂ] WithLp 2 (H₁ × H₂) :=
   (WithLp.prodContinuousLinearEquiv 2 ℂ H₁ H₂).symm.toContinuousLinearMap ∘L
     (T₁.prodMap T₂) ∘L (WithLp.prodContinuousLinearEquiv 2 ℂ H₁ H₂).toContinuousLinearMap
+
 private lemma directSumCLM_apply (T₁ : H₁ →L[ℂ] H₁) (T₂ : H₂ →L[ℂ] H₂) (v : WithLp 2 (H₁ × H₂)) :
     directSumCLM T₁ T₂ v = WithLp.toLp 2 (T₁ (WithLp.ofLp v).1, T₂ (WithLp.ofLp v).2) := rfl
+
 private lemma directSumCLM_mul (T₁ S₁ : H₁ →L[ℂ] H₁) (T₂ S₂ : H₂ →L[ℂ] H₂) :
     directSumCLM (T₁ * S₁) (T₂ * S₂) = directSumCLM T₁ T₂ * directSumCLM S₁ S₂ := by ext v; rfl
+
 private lemma directSumCLM_sum {ι : Type*} (s : Finset ι)
     (T₁ : ι → H₁ →L[ℂ] H₁) (T₂ : ι → H₂ →L[ℂ] H₂) :
     directSumCLM (∑ k ∈ s, T₁ k) (∑ k ∈ s, T₂ k) = ∑ k ∈ s, directSumCLM (T₁ k) (T₂ k) := by
@@ -534,6 +572,7 @@ private lemma blockDiagCLM_castAdd {d₁ d₂ : ℕ}
   by change Fin.addCases (motive := fun _ ↦ ℂ)
       (fun r ↦ T₁ (WithLp.toLp 2 fun k ↦ v (Fin.castAdd d₂ k)) r)
       (fun r ↦ T₂ (WithLp.toLp 2 fun k ↦ v (Fin.natAdd d₁ k)) r) (Fin.castAdd d₂ i) = _; simp
+
 private lemma blockDiagCLM_natAdd {d₁ d₂ : ℕ}
     (T₁ : EuclideanSpace ℂ (Fin d₁) →L[ℂ] EuclideanSpace ℂ (Fin d₁))
     (T₂ : EuclideanSpace ℂ (Fin d₂) →L[ℂ] EuclideanSpace ℂ (Fin d₂))
@@ -542,6 +581,7 @@ private lemma blockDiagCLM_natAdd {d₁ d₂ : ℕ}
   by change Fin.addCases (motive := fun _ ↦ ℂ)
       (fun r ↦ T₁ (WithLp.toLp 2 fun k ↦ v (Fin.castAdd d₂ k)) r)
       (fun r ↦ T₂ (WithLp.toLp 2 fun k ↦ v (Fin.natAdd d₁ k)) r) (Fin.natAdd d₁ j) = _; simp
+
 private lemma isCompletePVMSystem_blockDiagCLM {d₁ d₂ : ℕ} {X A : Type*} [Fintype A]
     {E₁ : X → A → EuclideanSpace ℂ (Fin d₁) →L[ℂ] EuclideanSpace ℂ (Fin d₁)}
     {E₂ : X → A → EuclideanSpace ℂ (Fin d₂) →L[ℂ] EuclideanSpace ℂ (Fin d₂)}
@@ -579,12 +619,14 @@ private lemma isCompletePVMSystem_blockDiagCLM {d₁ d₂ : ℕ} {X A : Type*} [
     rw [show ∑ a : A, blockDiagCLM (E₁ x a) (E₂ x a) v =
         U.symm ((∑ a : A, directSumCLM (E₁ x a) (E₂ x a)) (U v)) by rw [sum_apply, map_sum]; rfl,
       (isCompletePVMSystem_directSumCLM hE₁ hE₂).2.2 x, one_apply_eq_self, U.symm_apply_apply]
+
 private def blockMixVec {dA₁ dA₂ dB₁ dB₂ : ℕ} (s t : ℝ)
     (ξ₁ : EuclideanSpace ℂ (Fin dA₁ × Fin dB₁)) (ξ₂ : EuclideanSpace ℂ (Fin dA₂ × Fin dB₂)) :
     EuclideanSpace ℂ (Fin (dA₁ + dA₂) × Fin (dB₁ + dB₂)) :=
   WithLp.toLp 2 fun p ↦ Fin.addCases
     (fun i₁ ↦ Fin.addCases (fun j₁ ↦ (Real.sqrt s : ℂ) * ξ₁ (i₁, j₁)) (fun _ ↦ 0) p.2)
     (fun i₂ ↦ Fin.addCases (fun _ ↦ 0) (fun j₂ ↦ (Real.sqrt t : ℂ) * ξ₂ (i₂, j₂)) p.2) p.1
+
 private lemma sum_sqrt_inner_scale {n₁ n₂ : ℕ} {r : ℝ} (hr : 0 ≤ r) (f g : Fin n₁ → Fin n₂ → ℂ) :
     (∑ i : Fin n₁, ∑ j : Fin n₂, ⟪(Real.sqrt r : ℂ) * f i j, (Real.sqrt r : ℂ) * g i j⟫_ℂ) =
       (r : ℂ) * ∑ i : Fin n₁, ∑ j : Fin n₂, ⟪f i j, g i j⟫_ℂ := by
@@ -792,28 +834,33 @@ def HasLanceWEP (A : Type u) [CStarAlgebra A] : Prop :=
     (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)), Function.Injective π →
     ∃ Φ : (H →L[ℂ] H) →CP VonNeumannAlgebra.adjoin (Set.range π),
       Φ.IsContractive ∧ ∀ a : A, (Φ (π a) : H →L[ℂ] H) = π a
+
 /-- Definitional unfolding of `HasLanceWEP`. -/
 theorem hasLanceWEP_def (A : Type u) [CStarAlgebra A] : HasLanceWEP A =
     (∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
       (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)), Function.Injective π →
       ∃ Φ : (H →L[ℂ] H) →CP VonNeumannAlgebra.adjoin (Set.range π),
         Φ.IsContractive ∧ ∀ a : A, (Φ (π a) : H →L[ℂ] H) = π a) := rfl
+
 /-- Characterization of Lance's weak expectation property `HasLanceWEP`. -/
 @[grind =] theorem hasLanceWEP_iff (A : Type u) [CStarAlgebra A] : HasLanceWEP A ↔
     ∀ (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
       (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)), Function.Injective π →
       ∃ Φ : (H →L[ℂ] H) →CP VonNeumannAlgebra.adjoin (Set.range π),
         Φ.IsContractive ∧ ∀ a : A, (Φ (π a) : H →L[ℂ] H) = π a := Iff.rfl
+
 /-- **Kirchberg's QWEP property:** a unital $C^*$-algebra `A` has QWEP if it is $*$-isomorphic to
 a quotient $B / I$ of a unital $C^*$-algebra $B$ with Lance's weak expectation property by a
 norm-closed two-sided ideal $I \triangleleft B$. -/
 def HasKirchbergQWEP (A : Type u) [CStarAlgebra A] : Prop :=
   ∃ (B : Type u) (_ : CStarAlgebra B) (I : TwoSidedIdeal B) (_ : IsClosed (I : Set B)),
     HasLanceWEP B ∧ Nonempty ((B ⧸ I) ≃⋆ₐ[ℂ] A)
+
 /-- Definitional unfolding of `HasKirchbergQWEP`. -/
 theorem hasKirchbergQWEP_def (A : Type u) [CStarAlgebra A] : HasKirchbergQWEP A =
     (∃ (B : Type u) (_ : CStarAlgebra B) (I : TwoSidedIdeal B) (_ : IsClosed (I : Set B)),
       HasLanceWEP B ∧ Nonempty ((B ⧸ I) ≃⋆ₐ[ℂ] A)) := rfl
+
 /-- Characterization of Kirchberg's QWEP property `HasKirchbergQWEP`. -/
 @[grind =] theorem hasKirchbergQWEP_iff (A : Type u) [CStarAlgebra A] : HasKirchbergQWEP A ↔
     ∃ (B : Type u) (_ : CStarAlgebra B) (I : TwoSidedIdeal B) (_ : IsClosed (I : Set B)),
@@ -847,6 +894,7 @@ private def vectorStateCP {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
     let u : H := ∑ i : Fin k, w i • R r i v; change 0 ≤ ⟪u, u⟫_ℂ
     rw [inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow,
       Complex.zero_le_real]; exact sq_nonneg _
+
 /-- $\mathbb{C}$ has Lance's weak expectation property. -/
 theorem hasLanceWEP_complex : HasLanceWEP ℂ := by
   intro H _ _ _ π hπ
@@ -869,6 +917,7 @@ theorem hasLanceWEP_complex : HasLanceWEP ℂ := by
     change (algebraMap ℂ (VonNeumannAlgebra.adjoin (Set.range π)) ⟪v, π a v⟫_ℂ : H →L[ℂ] H) = π a
     rw [hπa, smul_apply, one_apply_eq_self, inner_smul_right, hv, mul_one,
       Algebra.algebraMap_eq_smul_one]; rfl
+
 /-- Every unital $C^*$-algebra with Lance's WEP has Kirchberg's QWEP (via quotient by `⊥`). -/
 theorem hasKirchbergQWEP_of_hasLanceWEP {A : Type u} [CStarAlgebra A] (hA : HasLanceWEP A) :
     HasKirchbergQWEP A := by
@@ -878,6 +927,7 @@ theorem hasKirchbergQWEP_of_hasLanceWEP {A : Type u} [CStarAlgebra A] (hA : HasL
   exact ⟨A, inferInstance, ⊥, hclosed, hA,
     ⟨(TwoSidedIdeal.Quotient.quotStarAlgEquivOfEq hker.symm).trans
       (StarAlgHom.quotientKerEquivOfSurjective (φ := StarAlgHom.id ℂ A) Function.surjective_id)⟩⟩
+
 /-- $\mathbb{C}$ has Kirchberg's QWEP. -/
 theorem hasKirchbergQWEP_complex : HasKirchbergQWEP ℂ :=
   hasKirchbergQWEP_of_hasLanceWEP hasLanceWEP_complex
@@ -893,14 +943,17 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 $\|Z\|_{2,\tau_k}^2 = \mathrm{Re}\,\tau_k(Z^* Z)$ on $\mathrm{M}_k(\mathbb{C})$. -/
 def matrixTracialL2NormSq {k : ℕ} (Z : CStarMatrix (Fin k) (Fin k) ℂ) : ℝ :=
   (CStarMatrix.normalizedTrace k (star Z * Z)).re
+
 /-- Definitional unfolding of `matrixTracialL2NormSq`. -/
 theorem matrixTracialL2NormSq_def {k : ℕ} :
     matrixTracialL2NormSq (k := k) =
       fun Z ↦ (CStarMatrix.normalizedTrace k (star Z * Z)).re := rfl
+
 /-- Evaluation of `matrixTracialL2NormSq` on a matrix `Z`. -/
 @[grind =] theorem matrixTracialL2NormSq_apply {k : ℕ}
     (Z : CStarMatrix (Fin k) (Fin k) ℂ) :
     matrixTracialL2NormSq Z = (CStarMatrix.normalizedTrace k (star Z * Z)).re := rfl
+
 /-- The normalized Hilbert--Schmidt $L^2$-norm squared of the zero matrix is `0`. -/
 @[simp] theorem matrixTracialL2NormSq_zero (k : ℕ) :
     matrixTracialL2NormSq (0 : CStarMatrix (Fin k) (Fin k) ℂ) = 0 := by
@@ -922,6 +975,7 @@ def IsConnesEmbeddable (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ) : Prop
         (∀ x ∈ F, ∀ y ∈ F, Real.sqrt (matrixTracialL2NormSq (φ (x * y) - φ x * φ y)) < ε) ∧
         (∀ x ∈ F, Real.sqrt (matrixTracialL2NormSq (φ (star x) - star (φ x))) < ε) ∧
         (∀ x ∈ F, ‖CStarMatrix.normalizedTrace k (φ x) - τ x‖ < ε)
+
 /-- Definitional unfolding of `IsConnesEmbeddable`. -/
 theorem isConnesEmbeddable_def (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ) :
     M.IsConnesEmbeddable τ = (τ.IsTracialState ∧ τ.IsFaithful ∧
@@ -932,6 +986,7 @@ theorem isConnesEmbeddable_def (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ
           (∀ x ∈ F, ∀ y ∈ F, Real.sqrt (matrixTracialL2NormSq (φ (x * y) - φ x * φ y)) < ε) ∧
           (∀ x ∈ F, Real.sqrt (matrixTracialL2NormSq (φ (star x) - star (φ x))) < ε) ∧
           (∀ x ∈ F, ‖CStarMatrix.normalizedTrace k (φ x) - τ x‖ < ε)) := rfl
+
 /-- Characterization of Connes embeddability `IsConnesEmbeddable` via bounded finite-dimensional
 matricial microstates. -/
 @[grind =] theorem isConnesEmbeddable_iff {M : VonNeumannAlgebra H} {τ : M →ₚ[ℂ] ℂ} :
@@ -992,16 +1047,19 @@ private lemma isConnesEmbeddable_of_starAlgEquiv_cstarMatrix {M : VonNeumannAlge
           matrixTracialL2NormSq_zero, Real.sqrt_zero]; exact hε,
       fun x _ ↦ by change ‖CStarMatrix.normalizedTrace k (e x) - τ x‖ < ε
                    rw [hτ_eq, sub_self, norm_zero]; exact hε⟩
+
 private def botStarAlgEquivComplex [Nontrivial H] : (⊥ : VonNeumannAlgebra H) ≃⋆ₐ[ℂ] ℂ :=
   (StarAlgEquiv.ofBijective (StarAlgHom.ofId ℂ (⊥ : VonNeumannAlgebra H))
     ⟨RingHom.injective (algebraMap ℂ (⊥ : VonNeumannAlgebra H)), fun ⟨_, hx⟩ ↦ by
       obtain ⟨c, hc⟩ := mem_bot.mp hx; exact ⟨c, Subtype.ext hc⟩⟩).symm
+
 /-- On any nontrivial Hilbert space `H`, the scalar von Neumann algebra $\mathbb{C} \cdot 1_H =
 \bot$ is Connes-embeddable with respect to every tracial state $\tau$. -/
 theorem isConnesEmbeddable_bot [Nontrivial H] (τ : (⊥ : VonNeumannAlgebra H) →ₚ[ℂ] ℂ)
     (hτ : τ.IsTracialState) : (⊥ : VonNeumannAlgebra H).IsConnesEmbeddable τ :=
   isConnesEmbeddable_of_starAlgEquiv_cstarMatrix le_rfl
     (botStarAlgEquivComplex.trans (CStarMatrix.toOneByOne (Fin 1) ℂ ℂ)) hτ
+
 /-- On any nontrivial Hilbert space `H`, the scalar von Neumann algebra $\bot$ admits a faithful
 tracial state making it Connes-embeddable. -/
 theorem exists_isConnesEmbeddable_bot [Nontrivial H] :
@@ -1045,6 +1103,7 @@ private def topEuclideanEquivCStarMatrix (k : ℕ) :
       rw [EuclideanSpace.inner_single_left]; simp
     rw [hs, hs, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
       RCLike.star_def, inner_conj_symm]
+
 /-- For every $k \ge 1$, $\mathcal{B}(\mathbb{C}^k) = \top$ is Connes-embeddable with respect to
 every tracial state $\tau$. -/
 theorem isConnesEmbeddable_top_euclideanSpace {k : ℕ} (hk : 1 ≤ k)
@@ -1052,6 +1111,7 @@ theorem isConnesEmbeddable_top_euclideanSpace {k : ℕ} (hk : 1 ≤ k)
     (hτ : τ.IsTracialState) :
     (⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin k))).IsConnesEmbeddable τ :=
   isConnesEmbeddable_of_starAlgEquiv_cstarMatrix hk (topEuclideanEquivCStarMatrix k) hτ
+
 /-- For every $k \ge 1$, $\mathcal{B}(\mathbb{C}^k) = \top$ admits a faithful tracial state making
 it Connes-embeddable. -/
 theorem exists_isConnesEmbeddable_top_euclideanSpace {k : ℕ} (hk : 1 ≤ k) :
@@ -1084,16 +1144,19 @@ def ConnesEmbeddingProblem : Prop :=
   ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [SeparableSpace H] (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ),
     τ.IsTracialState → τ.IsFaithful → M.IsConnesEmbeddable τ
+
 /-- Definitional unfolding of `ConnesEmbeddingProblem`. -/
 theorem connesEmbeddingProblem_def : ConnesEmbeddingProblem =
     (∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
       [SeparableSpace H] (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ),
       τ.IsTracialState → τ.IsFaithful → M.IsConnesEmbeddable τ) := rfl
+
 /-- Characterization of Connes's Embedding Problem `ConnesEmbeddingProblem`. -/
 @[grind =] theorem connesEmbeddingProblem_iff : ConnesEmbeddingProblem ↔
     ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
       [SeparableSpace H] (M : VonNeumannAlgebra H) (τ : M →ₚ[ℂ] ℂ),
       τ.IsTracialState → τ.IsFaithful → M.IsConnesEmbeddable τ := Iff.rfl
+
 /-- **Type $\mathrm{II}_1$ factor specialization of Connes's Embedding Problem:** every Type
 $\mathrm{II}_1$ factor `M` acting on a separable complex Hilbert space `H : Type` equipped with a
 faithful tracial state `τ` is Connes-embeddable. -/
@@ -1102,12 +1165,14 @@ def ConnesEmbeddingII1FactorProblem : Prop :=
     [SeparableSpace H] (M : VonNeumannAlgebra H) (D : M → ℝ≥0∞) (τ : M →ₚ[ℂ] ℂ),
     M.IsFactor → StarProjection.IsTypeII1Factor M D →
     τ.IsTracialState → τ.IsFaithful → M.IsConnesEmbeddable τ
+
 /-- Definitional unfolding of `ConnesEmbeddingII1FactorProblem`. -/
 theorem connesEmbeddingII1FactorProblem_def : ConnesEmbeddingII1FactorProblem =
     (∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
       [SeparableSpace H] (M : VonNeumannAlgebra H) (D : M → ℝ≥0∞) (τ : M →ₚ[ℂ] ℂ),
       M.IsFactor → StarProjection.IsTypeII1Factor M D →
       τ.IsTracialState → τ.IsFaithful → M.IsConnesEmbeddable τ) := rfl
+
 /-- Characterization of the Type $\mathrm{II}_1$ factor specialization
 `ConnesEmbeddingII1FactorProblem`. -/
 @[grind =] theorem connesEmbeddingII1FactorProblem_iff : ConnesEmbeddingII1FactorProblem ↔
@@ -1115,6 +1180,7 @@ theorem connesEmbeddingII1FactorProblem_def : ConnesEmbeddingII1FactorProblem =
       [SeparableSpace H] (M : VonNeumannAlgebra H) (D : M → ℝ≥0∞) (τ : M →ₚ[ℂ] ℂ),
       M.IsFactor → StarProjection.IsTypeII1Factor M D →
       τ.IsTracialState → τ.IsFaithful → M.IsConnesEmbeddable τ := Iff.rfl
+
 /-- General Connes's Embedding Problem implies its Type $\mathrm{II}_1$ factor specialization. -/
 theorem connesEmbeddingII1FactorProblem_of_connesEmbeddingProblem
     (h : ConnesEmbeddingProblem) : ConnesEmbeddingII1FactorProblem :=
@@ -1126,22 +1192,27 @@ namespace CStarAlgebra
 Kirchberg's QWEP property. -/
 def KirchbergQWEPConjecture : Prop :=
   ∀ (A : Type) [CStarAlgebra A] [SeparableSpace A], HasKirchbergQWEP A
+
 /-- Definitional unfolding of `KirchbergQWEPConjecture`. -/
 theorem kirchbergQWEPConjecture_def : KirchbergQWEPConjecture =
     (∀ (A : Type) [CStarAlgebra A] [SeparableSpace A], HasKirchbergQWEP A) := rfl
+
 /-- Characterization of Kirchberg's QWEP Conjecture `KirchbergQWEPConjecture`. -/
 @[grind =] theorem kirchbergQWEPConjecture_iff : KirchbergQWEPConjecture ↔
     ∀ (A : Type) [CStarAlgebra A] [SeparableSpace A], HasKirchbergQWEP A := Iff.rfl
+
 /-- **Tsirelson's Problem** (Tsirelson 1993; Fritz 2012; Junge--Navascués--Palazuelos--
 Pérez-García--Scholz--Werner 2011): for all finite question and answer alphabets $X, Y, A, B$,
 $C_{qa}(X, Y, A, B) = C_{qc}(X, Y, A, B)$. -/
 def TsirelsonProblem : Prop :=
   ∀ (X Y A B : Type) [Fintype X] [Fintype Y] [Fintype A] [Fintype B],
     ApproxTensorCorrelations X Y A B = CommutingOperatorCorrelations X Y A B
+
 /-- Definitional unfolding of `TsirelsonProblem`. -/
 theorem tsirelsonProblem_def : TsirelsonProblem =
     (∀ (X Y A B : Type) [Fintype X] [Fintype Y] [Fintype A] [Fintype B],
       ApproxTensorCorrelations X Y A B = CommutingOperatorCorrelations X Y A B) := rfl
+
 /-- Characterization of Tsirelson's Problem `TsirelsonProblem`. -/
 @[grind =] theorem tsirelsonProblem_iff : TsirelsonProblem ↔
     ∀ (X Y A B : Type) [Fintype X] [Fintype Y] [Fintype A] [Fintype B],

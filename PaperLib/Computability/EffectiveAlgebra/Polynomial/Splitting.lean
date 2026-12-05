@@ -44,19 +44,24 @@ section Roots
 
 /-- Root-existence predicate on `R[X]`: `f.HasRoot` holds when `∃ a : R, f.IsRoot a`. -/
 def HasRoot {R : Type*} [Semiring R] (f : R[X]) : Prop := ∃ a : R, f.IsRoot a
+
 /-- Definitional unfolding of `Polynomial.HasRoot`. -/
 theorem hasRoot_def {R : Type*} [Semiring R] (f : R[X]) : f.HasRoot ↔ ∃ a : R, f.IsRoot a :=
   Iff.rfl
+
 /-- `f.HasRoot` holds iff `f.eval a = 0` for some `a : R`. -/
 @[simp, grind =] theorem hasRoot_iff {R : Type*} [Semiring R] {f : R[X]} :
     f.HasRoot ↔ ∃ a : R, f.eval a = 0 := Iff.rfl
+
 /-- The zero polynomial has a root in every semiring (`0`). -/
 theorem hasRoot_zero {R : Type*} [Semiring R] : (0 : R[X]).HasRoot := ⟨0, eval_zero⟩
+
 /-- Push a polynomial root forward along any semiring homomorphism `φ : R →+* S`. -/
 theorem HasRoot.map {R S : Type*} [Semiring R] [Semiring S] (φ : R →+* S) {f : R[X]}
     (hf : f.HasRoot) : (f.map φ).HasRoot := by
   rcases hf with ⟨a, ha⟩
   exact ⟨φ a, by rw [IsRoot.def, eval_map, eval₂_hom, ha, map_zero]⟩
+
 /-- `Polynomial.HasRoot` is invariant under pushing coefficients along any `R ≃+* S`. -/
 @[grind =] theorem hasRoot_mapEquiv_iff {R S : Type*} [Semiring R] [Semiring S]
     (e : R ≃+* S) {f : R[X]} : (mapEquiv e f).HasRoot ↔ f.HasRoot :=
@@ -64,12 +69,14 @@ theorem HasRoot.map {R S : Type*} [Semiring R] [Semiring S] (φ : R →+* S) {f 
     have h' := h.map (e.symm : S →+* R)
     rwa [mapEquiv_apply, map_map, RingEquiv.symm_comp, map_id] at h',
     fun h ↦ h.map (e : R →+* S)⟩
+
 /-- Over every computable semiring `R`, `Polynomial.HasRoot : R[X] → Prop` is c.e. -/
 theorem rePred_hasRoot {R : Type*} [Semiring R] [Primcodable R] [IsComputableSemiring R] :
     REPred (HasRoot : R[X] → Prop) :=
   PaperLib.REPred.exists_primcodable
     ((computable₂_eval.comp Computable.snd Computable.fst).computablePred_eq
       (Computable.const 0)).to_re
+
 /-- Over every finite computable semiring `R`, `Polynomial.HasRoot : R[X] → Prop` is computable. -/
 theorem computablePred_hasRoot_of_finite {R : Type*} [Semiring R] [Primcodable R]
     [IsComputableSemiring R] [Finite R] : ComputablePred (HasRoot : R[X] → Prop) := by
@@ -78,8 +85,10 @@ theorem computablePred_hasRoot_of_finite {R : Type*} [Semiring R] [Primcodable R
   exact (ComputablePred.exists_mem_list (Computable.const Finset.univ.toList)
     ((computable₂_eval.comp Computable.snd Computable.fst).computablePred_eq
       (Computable.const 0))).of_eq fun _ ↦ by simp
+
 private def intCandidates (b : ℕ) : List ℤ :=
   (List.range (b + 1)).map Int.ofNat ++ (List.range b).map Int.negSucc
+
 private lemma mem_intCandidates_iff {z : ℤ} {b : ℕ} : z ∈ intCandidates b ↔ z.natAbs ≤ b := by
   dsimp only [intCandidates]; rw [List.mem_append, List.mem_map, List.mem_map]
   cases z with
@@ -94,12 +103,14 @@ private lemma mem_intCandidates_iff {z : ℤ} {b : ℕ} : z ∈ intCandidates b 
     simp only [List.mem_range, Int.natAbs_negSucc]
     refine ⟨?_, fun hn ↦ Or.inr ⟨n, by omega, rfl⟩⟩
     rintro (⟨_, _, hmn⟩ | ⟨m, hm, hmn⟩) <;> [cases hmn; (injection hmn with hmn'; omega)]
+
 private lemma primrec_intCandidates : Primrec intCandidates :=
   Primrec.list_append.comp
     (Primrec.list_map (Primrec.list_range.comp Primrec.succ)
       (Computability.primrec_int_ofNat.comp Primrec.snd).to₂)
     (Primrec.list_map Primrec.list_range
       (Computability.primrec_int_negSucc.comp Primrec.snd).to₂)
+
 /-- **Gauss--Kronecker Integer Root Decidability**: `Polynomial.HasRoot : ℤ[X] → Prop` is
 computable. -/
 theorem computablePred_hasRoot_int : ComputablePred (HasRoot : ℤ[X] → Prop) := by
@@ -114,6 +125,7 @@ theorem computablePred_hasRoot_int : ComputablePred (HasRoot : ℤ[X] → Prop) 
   · have hdvd : z ∣ f.eval z - f.eval 0 := by simpa using sub_dvd_eval_sub z 0 f
     rw [hz, zero_sub, dvd_neg] at hdvd
     exact ⟨z, mem_intCandidates_iff.mpr (Int.natAbs_le_of_dvd_ne_zero hdvd hf0), hz⟩
+
 /-- **Gauss--Kronecker Rational Root Decidability**: `Polynomial.HasRoot : ℚ[X] → Prop` is
 computable. -/
 theorem computablePred_hasRoot_rat : ComputablePred (HasRoot : ℚ[X] → Prop) := by
@@ -186,14 +198,17 @@ computable on `K[X]`. -/
 class HasSplittingAlgorithm (K : Type*) [Field K] [Primcodable K] : Prop where
   /-- Irreducibility of univariate polynomials over `K` is a computable predicate. -/
   computablePred_irreducible : ComputablePred (Irreducible : K[X] → Prop)
+
 /-- Characterization of `HasSplittingAlgorithm K` by computability of `Irreducible` on `K[X]`. -/
 @[simp, grind =] theorem hasSplittingAlgorithm_iff {K : Type*} [Field K] [Primcodable K] :
     HasSplittingAlgorithm K ↔ ComputablePred (Irreducible : K[X] → Prop) :=
   ⟨fun h ↦ h.computablePred_irreducible, fun h ↦ ⟨h⟩⟩
+
 /-- Extract `ComputablePred (Irreducible : K[X] → Prop)` from `[HasSplittingAlgorithm K]`. -/
 theorem computablePred_irreducible {K : Type*} [Field K] [Primcodable K]
     [HasSplittingAlgorithm K] : ComputablePred (Irreducible : K[X] → Prop) :=
   HasSplittingAlgorithm.computablePred_irreducible
+
 /-- Transport `Polynomial.HasSplittingAlgorithm` forward along a computable field isomorphism. -/
 theorem _root_.RingEquiv.hasSplittingAlgorithm {K L : Type*} [Field K] [Primcodable K]
     [Field L] [Primcodable L] [HasSplittingAlgorithm K] (e : K ≃+* L) (he : _root_.Computable e) :
@@ -203,6 +218,7 @@ theorem _root_.RingEquiv.hasSplittingAlgorithm {K L : Type*} [Field K] [Primcoda
   refine ⟨(ComputablePred.computable_of_manyOneReducible
     (ManyOneReducible.mk _ (computable_map hsymm)) computablePred_irreducible).of_eq fun f ↦ ?_⟩
   simpa [mapEquiv_apply] using (MulEquiv.irreducible_iff (mapEquiv e.symm) (x := f))
+
 /-- Computable field isomorphisms preserve `Polynomial.HasSplittingAlgorithm` in both directions. -/
 theorem _root_.RingEquiv.hasSplittingAlgorithm_iff {K L : Type*} [Field K] [Primcodable K]
     [Field L] [Primcodable L] (e : K ≃+* L) (he : _root_.Computable e) :
@@ -210,11 +226,13 @@ theorem _root_.RingEquiv.hasSplittingAlgorithm_iff {K L : Type*} [Field K] [Prim
   ⟨fun h ↦ @RingEquiv.hasSplittingAlgorithm K L _ _ _ _ h e he, fun h ↦
     @RingEquiv.hasSplittingAlgorithm L K _ _ _ _ h e.symm
       (Equiv.computable_symm_of_computable (e := e.toEquiv) he)⟩
+
 /-- Over any `Primcodable` field `K`, `IsUnit : K[X] → Prop` is computable. -/
 theorem computablePred_isUnit {K : Type*} [Field K] [Primcodable K] :
     ComputablePred (IsUnit : K[X] → Prop) :=
   ((Primrec.eq.comp primrec_degree (Primrec.const (0 : WithBot ℕ))).computablePred).of_eq
     fun _ ↦ isUnit_iff_degree_eq_zero.symm
+
 /-- Over any computable field `K`, the nonconstant reducibility set
 `{f : K[X] | f ≠ 0 ∧ ¬ IsUnit f ∧ ¬ Irreducible f}` is computably enumerable. -/
 theorem rePred_reducible {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
@@ -237,6 +255,7 @@ theorem rePred_reducible {K : Type*} [Field K] [Primcodable K] [IsComputableRing
   rcases hnirr with h1 | h2
   · exact (h1 hnu).elim
   · push Not at h2; obtain ⟨g, h, hgh, hg, hh⟩ := h2; exact ⟨(g, h), hg, hh, hgh.symm⟩
+
 /-- Over any computable field `K`, `fun f : K[X] ↦ ¬ Irreducible f` is computably enumerable. -/
 theorem rePred_not_irreducible {K : Type*} [Field K] [Primcodable K] [IsComputableRing K] :
     REPred fun f : K[X] ↦ ¬ Irreducible f := by
@@ -248,16 +267,19 @@ theorem rePred_not_irreducible {K : Type*} [Field K] [Primcodable K] [IsComputab
     · exact hnirr
   · by_cases hf0 : f = 0 <;> [exact Or.inl (Or.inl hf0); skip]
     by_cases hu : IsUnit f <;> [exact Or.inl (Or.inr hu); exact Or.inr ⟨hf0, hu, hnirr⟩]
+
 /-- **Rabin's Splitting Algorithm Characterization**: over any computable field `K`,
 `HasSplittingAlgorithm K ↔ REPred (Irreducible : K[X] → Prop)`. -/
 theorem hasSplittingAlgorithm_iff_rePred_irreducible {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] : HasSplittingAlgorithm K ↔ REPred (Irreducible : K[X] → Prop) := by
   rw [hasSplittingAlgorithm_iff, ComputablePred.computable_iff_re_compl_re']
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, rePred_not_irreducible⟩⟩
+
 private noncomputable def factorSelectorRel {K : Type*} [Field K]
     (f : K[X]) (L : List K[X]) : Prop :=
   (f = 0 ∧ L = []) ∨
   (f ≠ 0 ∧ (∀ p ∈ L, p.leadingCoeff = 1 ∧ Irreducible p) ∧ C f.leadingCoeff * L.prod = f)
+
 private lemma exists_computable_monicIrreducibleFactors {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] :
     ∃ F : K[X] → List K[X], Computable F ∧ ∀ f : K[X], factorSelectorRel f (F f) := by
@@ -288,11 +310,13 @@ private lemma exists_computable_monicIrreducibleFactors {K : Type*} [Field K] [P
       · rw [Multiset.prod_toList]; exact leadingCoeff_mul_prod_normalizedFactors f
   exact ⟨fun f ↦ (sel f).get (htot f), hsel.of_eq fun f ↦ Part.eq_some_iff.mpr (Part.get_mem _),
     fun f ↦ hsound f _ (Part.get_mem (htot f))⟩
+
 /-- Canonical computable monic irreducible factorization map `K[X] → List K[X]` over `[Field K]`
 with `[HasSplittingAlgorithm K]`. -/
 noncomputable def monicIrreducibleFactors {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] (f : K[X]) : List K[X] :=
   exists_computable_monicIrreducibleFactors.choose f
+
 /-- Complete dichotomy specification of `Polynomial.monicIrreducibleFactors`. -/
 theorem monicIrreducibleFactors_def {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] (f : K[X]) :
@@ -300,17 +324,20 @@ theorem monicIrreducibleFactors_def {K : Type*} [Field K] [Primcodable K]
       (f ≠ 0 ∧ (∀ p ∈ monicIrreducibleFactors f, p.Monic ∧ Irreducible p) ∧
         C f.leadingCoeff * (monicIrreducibleFactors f).prod = f) :=
   exists_computable_monicIrreducibleFactors.choose_spec.2 f
+
 /-- `monicIrreducibleFactors` is computable when `K` has a splitting algorithm. -/
 theorem computable_monicIrreducibleFactors {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] :
     Computable (monicIrreducibleFactors : K[X] → List K[X]) :=
   exists_computable_monicIrreducibleFactors.choose_spec.1
+
 /-- The monic irreducible factor list of `0 : K[X]` is empty. -/
 @[simp, grind =] theorem monicIrreducibleFactors_zero {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] :
     monicIrreducibleFactors (0 : K[X]) = [] := by
   rcases monicIrreducibleFactors_def (0 : K[X]) with ⟨_, hL⟩ | ⟨h0, _⟩ <;>
     [exact hL; exact (h0 rfl).elim]
+
 /-- Every member of `monicIrreducibleFactors f` is monic and irreducible. -/
 theorem mem_monicIrreducibleFactors {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] {f p : K[X]}
@@ -318,11 +345,13 @@ theorem mem_monicIrreducibleFactors {K : Type*} [Field K] [Primcodable K]
   rcases monicIrreducibleFactors_def f with ⟨_, hL⟩ | ⟨_, hall, _⟩
   · rw [hL] at hp; cases hp
   · exact hall p hp
+
 /-- For every polynomial `f : K[X]`, `C f.leadingCoeff * (monicIrreducibleFactors f).prod = f`. -/
 @[simp, grind =] theorem leadingCoeff_mul_prod_monicIrreducibleFactors {K : Type*} [Field K]
     [Primcodable K] [IsComputableRing K] [HasSplittingAlgorithm K] (f : K[X]) :
     C f.leadingCoeff * (monicIrreducibleFactors f).prod = f := by
   rcases monicIrreducibleFactors_def f with ⟨rfl, hL⟩ | ⟨_, _, hprod⟩ <;> [simp [hL]; exact hprod]
+
 /-- A nonzero polynomial `f : K[X]` has a root in `K` if and only if `monicIrreducibleFactors f`
 contains a degree-`1` factor. -/
 theorem hasRoot_iff_exists_degree_one_mem_monicIrreducibleFactors {K : Type*} [Field K]
@@ -343,6 +372,7 @@ theorem hasRoot_iff_exists_degree_one_mem_monicIrreducibleFactors {K : Type*} [F
   · obtain ⟨a, ha⟩ := exists_root_of_degree_eq_one hp1
     exact ⟨a, ha.dvd (leadingCoeff_mul_prod_monicIrreducibleFactors f ▸
       (List.dvd_prod hpL).trans (dvd_mul_left _ _))⟩
+
 /-- Whenever `K` has a splitting algorithm, `Polynomial.HasRoot : K[X] → Prop` is computable. -/
 theorem computablePred_hasRoot_of_hasSplittingAlgorithm {K : Type*} [Field K] [Primcodable K]
     [IsComputableRing K] [HasSplittingAlgorithm K] :
@@ -358,6 +388,7 @@ theorem computablePred_hasRoot_of_hasSplittingAlgorithm {K : Type*} [Field K] [P
   · subst hf; exact ⟨fun _ ↦ hasRoot_zero, fun _ ↦ Or.inl rfl⟩
   · rw [← hasRoot_iff_exists_degree_one_mem_monicIrreducibleFactors hf]
     exact ⟨fun h ↦ h.resolve_left hf, Or.inr⟩
+
 /-- Every finite computable field possesses a splitting algorithm. -/
 instance instHasSplittingAlgorithmOfFinite {K : Type*} [Field K] [Primcodable K] [Finite K] :
     HasSplittingAlgorithm K where
@@ -445,27 +476,35 @@ theorem exists_hasRoot_and_hasSplittingAlgorithm_witnesses :
     nlinarith [sq_nonneg q]
   · let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact inferInstance
+
 private def posSeq (n : ℕ) : ℚ := (n : ℚ) + 2
+
 private def negSqSeq (n : ℕ) : ℚ := -(((n : ℚ) + 1) ^ 2)
+
 private lemma posSeq_injective : Function.Injective posSeq := fun m n h ↦ by
   exact_mod_cast (by dsimp only [posSeq] at h; linarith : (m : ℚ) = n)
+
 private lemma negSqSeq_injective : Function.Injective negSqSeq := fun m n h ↦ by
   have h1 : (0 : ℚ) < (m : ℚ) + 1 := by positivity
   have h2 : (0 : ℚ) < (n : ℚ) + 1 := by positivity
   exact_mod_cast (by dsimp only [negSqSeq] at h; nlinarith : (m : ℚ) = n)
+
 private lemma posSeq_ne_negSqSeq (m n : ℕ) : posSeq m ≠ negSqSeq n := by
   dsimp only [posSeq, negSqSeq]; intro h; nlinarith [sq_nonneg ((n : ℚ) + 1)]
+
 private noncomputable def ratSplitFun (A : Set ℕ) (q : ℚ) : ℚ := by
   classical
   exact if h : ∃ n ∈ A, q = posSeq n then negSqSeq h.choose
     else if h : ∃ n ∈ A, q = negSqSeq n then posSeq h.choose
     else q
+
 private lemma ratSplitFun_posSeq_of_mem {A : Set ℕ} {n : ℕ} (hn : n ∈ A) :
     ratSplitFun A (posSeq n) = negSqSeq n := by
   classical
   have hex : ∃ k ∈ A, posSeq n = posSeq k := ⟨n, hn, rfl⟩
   simp only [ratSplitFun, hex, ↓reduceDIte]
   exact congrArg negSqSeq (posSeq_injective hex.choose_spec.2).symm
+
 private lemma ratSplitFun_negSqSeq_of_mem {A : Set ℕ} {n : ℕ} (hn : n ∈ A) :
     ratSplitFun A (negSqSeq n) = posSeq n := by
   classical
@@ -473,12 +512,14 @@ private lemma ratSplitFun_negSqSeq_of_mem {A : Set ℕ} {n : ℕ} (hn : n ∈ A)
   have hex : ∃ k ∈ A, negSqSeq n = negSqSeq k := ⟨n, hn, rfl⟩
   simp only [ratSplitFun, hno, hex, ↓reduceDIte]
   exact congrArg posSeq (negSqSeq_injective hex.choose_spec.2).symm
+
 private lemma ratSplitFun_posSeq_of_notMem {A : Set ℕ} {n : ℕ} (hn : n ∉ A) :
     ratSplitFun A (posSeq n) = posSeq n := by
   classical
   have h1 : ¬ ∃ k ∈ A, posSeq n = posSeq k := fun ⟨k, hkA, hk⟩ ↦ hn (posSeq_injective hk ▸ hkA)
   have h2 : ¬ ∃ k ∈ A, posSeq n = negSqSeq k := fun ⟨k, _, hk⟩ ↦ posSeq_ne_negSqSeq n k hk
   simp only [ratSplitFun, h1, h2, ↓reduceDIte]
+
 private lemma ratSplitFun_involutive (A : Set ℕ) : Function.Involutive (ratSplitFun A) := by
   intro q; classical
   by_cases h1 : ∃ n ∈ A, q = posSeq n
@@ -489,20 +530,27 @@ private lemma ratSplitFun_involutive (A : Set ℕ) : Function.Involutive (ratSpl
       rw [ratSplitFun_negSqSeq_of_mem hn, ratSplitFun_posSeq_of_mem hn]
     · have hfix : ratSplitFun A q = q := by simp only [ratSplitFun, h1, h2, ↓reduceDIte]
       rw [hfix, hfix]
+
 private structure RatSplitCopy (A : Set ℕ) where
   ofRaw ::
   raw : ℚ
+
 private def RatSplitCopy.equivRaw (A : Set ℕ) : RatSplitCopy A ≃ ℚ :=
   ⟨RatSplitCopy.raw, RatSplitCopy.ofRaw, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 private instance instPrimcodableRatSplitCopy (A : Set ℕ) : Primcodable (RatSplitCopy A) :=
   Primcodable.ofEquiv ℚ (RatSplitCopy.equivRaw A)
+
 private noncomputable def RatSplitCopy.equivRat (A : Set ℕ) : RatSplitCopy A ≃ ℚ :=
   (RatSplitCopy.equivRaw A).trans
     ⟨ratSplitFun A, ratSplitFun A, ratSplitFun_involutive A, ratSplitFun_involutive A⟩
+
 private noncomputable instance instFieldRatSplitCopy (A : Set ℕ) : Field (RatSplitCopy A) :=
   (RatSplitCopy.equivRat A).field
+
 private noncomputable def RatSplitCopy.ringEquivRat (A : Set ℕ) : RatSplitCopy A ≃+* ℚ :=
   (RatSplitCopy.equivRat A).ringEquiv
+
 private lemma irreducible_X_sq_add_C_of_pos {c : ℚ} (hc : 0 < c) :
     Irreducible (X ^ 2 + C c) := by
   have hd : (X ^ 2 + C c).natDegree = 2 := by compute_degree!
@@ -519,6 +567,7 @@ private lemma irreducible_X_sq_add_C_of_pos {c : ℚ} (hc : 0 < c) :
   have hev : (X ^ 2 + C c).eval q = 0 := by rw [hab, eval_mul, hq.eq_zero, zero_mul]
   rw [eval_add, eval_pow, eval_X, eval_C] at hev
   nlinarith [sq_nonneg q]
+
 private lemma not_irreducible_X_sq_sub_C_sq (r : ℚ) :
     ¬ Irreducible (X ^ 2 + C (-(r ^ 2))) := by
   intro hirr
@@ -527,6 +576,7 @@ private lemma not_irreducible_X_sq_sub_C_sq (r : ℚ) :
     rw [isUnit_iff_degree_eq_zero] at hu
   · rw [degree_X_sub_C] at hu; exact absurd hu (by decide)
   · rw [degree_X_add_C] at hu; exact absurd hu (by decide)
+
 /-- Negative witness for `Polynomial.HasSplittingAlgorithm` on a nontrivial `Primcodable` field
 isomorphic to `ℚ`. -/
 theorem exists_field_not_hasSplittingAlgorithm :

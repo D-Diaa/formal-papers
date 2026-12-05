@@ -47,6 +47,7 @@ namespace Representation
 /-- Degree-$j$ monomial exponent set $\mathcal{M}_j(\iota) = \{m \in \mathbb{N}^{(\iota)} \mid
 \sum_{i \in \iota} m(i) = j\}$ on an index type $\iota$. -/
 abbrev MonomialDeg (ι : Type*) (j : ℕ) : Type _ := { m : ι →₀ ℕ // (m.sum fun _ c ↦ c) = j }
+
 /-- Definitional expansion of `Representation.MonomialDeg`. -/
 theorem monomialDeg_def (ι : Type*) (j : ℕ) :
     MonomialDeg ι j = { m : ι →₀ ℕ // (m.sum fun _ c ↦ c) = j } := (rfl)
@@ -55,6 +56,7 @@ theorem monomialDeg_def (ι : Type*) (j : ℕ) :
 \mathbb{N} \times \mathbb{N}^{(\iota)} \mid a + \sum_{i \in \iota} m(i) = n\}$ on $k \oplus T$. -/
 abbrev PaddedMonomialDeg (ι : Type*) (n : ℕ) : Type _ :=
   { p : ℕ × (ι →₀ ℕ) // p.1 + (p.2.sum fun _ c ↦ c) = n }
+
 /-- Definitional expansion of `Representation.PaddedMonomialDeg`. -/
 theorem paddedMonomialDeg_def (ι : Type*) (n : ℕ) :
     PaddedMonomialDeg ι n = { p : ℕ × (ι →₀ ℕ) // p.1 + (p.2.sum fun _ c ↦ c) = n } := (rfl)
@@ -63,6 +65,7 @@ theorem paddedMonomialDeg_def (ι : Type*) (n : ℕ) :
 ordered tuple $u : \mathrm{Fin}\, j \to \iota$. -/
 noncomputable def tupleToMonomialDeg {ι : Type*} {j : ℕ} (u : Fin j → ι) : MonomialDeg ι j :=
   ⟨∑ s : Fin j, Finsupp.single (u s) 1, (Finsupp.exists_sum_single_eq_iff _).mp ⟨u, rfl⟩⟩
+
 /-- Coercion of `Representation.tupleToMonomialDeg` to `ι →₀ ℕ`. -/
 @[simp, grind =] theorem tupleToMonomialDeg_val {ι : Type*} {j : ℕ} (u : Fin j → ι) :
     (tupleToMonomialDeg u).1 = ∑ s : Fin j, Finsupp.single (u s) 1 := (rfl)
@@ -95,12 +98,15 @@ theorem exists_tupleToMonomialDeg_eq {ι : Type*} {j : ℕ} (m : MonomialDeg ι 
 noncomputable def sumUnitFinsuppEquiv (ι : Type*) : (Unit ⊕ ι →₀ ℕ) ≃ ℕ × (ι →₀ ℕ) :=
   (Finsupp.sumFinsuppEquivProdFinsupp (α := Unit) (β := ι) (γ := ℕ)).trans
     ((Finsupp.uniqueEquiv () (M := ℕ)).prodCongr (_root_.Equiv.refl (ι →₀ ℕ)))
+
 theorem sumUnitFinsuppEquiv_def (ι : Type*) :
     sumUnitFinsuppEquiv ι = (Finsupp.sumFinsuppEquivProdFinsupp (α := Unit) (β := ι) (γ := ℕ)).trans
       ((Finsupp.uniqueEquiv () (M := ℕ)).prodCongr (_root_.Equiv.refl (ι →₀ ℕ))) := (rfl)
+
 @[simp, grind =] theorem sumUnitFinsuppEquiv_apply (ι : Type*) (f : Unit ⊕ ι →₀ ℕ) :
     sumUnitFinsuppEquiv ι f = (f (Sum.inl ()), f.comapDomain Sum.inr Sum.inr_injective.injOn) := by
   simp [sumUnitFinsuppEquiv]
+
 @[simp, grind =] theorem sumUnitFinsuppEquiv_symm_apply (ι : Type*) (p : ℕ × (ι →₀ ℕ)) :
     (sumUnitFinsuppEquiv ι).symm p = (Finsupp.single () p.1).sumElim p.2 := by
   simp [sumUnitFinsuppEquiv]
@@ -111,6 +117,7 @@ private theorem sum_sumUnitFinsuppEquiv (ι : Type*) (f : Unit ⊕ ι →₀ ℕ
   obtain ⟨⟨a, m⟩, rfl⟩ := (sumUnitFinsuppEquiv ι).symm.surjective f
   rw [_root_.Equiv.apply_symm_apply, sumUnitFinsuppEquiv_symm_apply, Finsupp.sum_sumElim,
     Finsupp.sum_single_index rfl]; rfl
+
 private theorem sum_sumUnitFinsuppEquiv_symm (ι : Type*) {n : ℕ} (p : PaddedMonomialDeg ι n) :
     (((sumUnitFinsuppEquiv ι).symm p.1).sum fun _ c ↦ c) = n := by
   rw [← sum_sumUnitFinsuppEquiv ι ((sumUnitFinsuppEquiv ι).symm p.1),
@@ -125,24 +132,29 @@ noncomputable def sumUnitMonomialDegEquiv (ι : Type*) (n : ℕ) :
   invFun p := ⟨(sumUnitFinsuppEquiv ι).symm p.1, sum_sumUnitFinsuppEquiv_symm ι p⟩
   left_inv m := Subtype.ext ((sumUnitFinsuppEquiv ι).symm_apply_apply m.1)
   right_inv p := Subtype.ext ((sumUnitFinsuppEquiv ι).apply_symm_apply p.1)
+
 @[simp, grind =] theorem sumUnitMonomialDegEquiv_apply_val (ι : Type*) (n : ℕ)
     (m : MonomialDeg (Unit ⊕ ι) n) :
     (sumUnitMonomialDegEquiv ι n m).1 = sumUnitFinsuppEquiv ι m.1 := (rfl)
+
 @[simp, grind =] theorem sumUnitMonomialDegEquiv_symm_apply_val (ι : Type*) (n : ℕ)
     (p : PaddedMonomialDeg ι n) :
     ((sumUnitMonomialDegEquiv ι n).symm p).1 = (sumUnitFinsuppEquiv ι).symm p.1 := (rfl)
 
 private theorem paddedMonomialDeg_snd_sum_lt {ι : Type*} {n : ℕ} (p : PaddedMonomialDeg ι n) :
     (p.1.2.sum fun _ c ↦ c) < n + 1 := by have hp := p.2; omega
+
 private theorem paddedMonomialDeg_inv_deg_eq {ι : Type*} {n : ℕ}
     (s : Σ j : Fin (n + 1), MonomialDeg ι j.1) :
     (n - s.1.1) + (s.2.1.sum fun _ c ↦ c) = n := by have hj := s.1.2; have hm := s.2.2; omega
+
 private theorem paddedMonomialDeg_left_inv {ι : Type*} {n : ℕ} (p : PaddedMonomialDeg ι n) :
     (⟨(n - (p.1.2.sum fun _ c ↦ c), p.1.2), paddedMonomialDeg_inv_deg_eq
       ⟨⟨p.1.2.sum fun _ c ↦ c, paddedMonomialDeg_snd_sum_lt p⟩, ⟨p.1.2, rfl⟩⟩⟩ :
       PaddedMonomialDeg ι n) = p := by
   rcases p with ⟨⟨a, m⟩, h⟩; dsimp only at h ⊢; refine Subtype.ext (Prod.ext ?_ rfl)
   dsimp only; omega
+
 private theorem paddedMonomialDeg_right_inv {ι : Type*} {n : ℕ}
     (s : Σ j : Fin (n + 1), MonomialDeg ι j.1) :
     (⟨⟨s.2.1.sum fun _ c ↦ c,
@@ -159,14 +171,18 @@ def paddedMonomialDegEquiv (ι : Type*) (n : ℕ) :
   invFun s := ⟨(n - s.1.1, s.2.1), paddedMonomialDeg_inv_deg_eq s⟩
   left_inv := paddedMonomialDeg_left_inv
   right_inv := paddedMonomialDeg_right_inv
+
 theorem paddedMonomialDegEquiv_def (ι : Type*) (n : ℕ) (p : PaddedMonomialDeg ι n) :
     (paddedMonomialDegEquiv ι n p).1.1 = (p.1.2.sum fun _ c ↦ c) ∧
       (paddedMonomialDegEquiv ι n p).2.1 = p.1.2 := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem paddedMonomialDegEquiv_apply_fst_val {ι : Type*} {n : ℕ}
     (p : PaddedMonomialDeg ι n) :
     (paddedMonomialDegEquiv ι n p).1.1 = p.1.2.sum fun _ c ↦ c := (rfl)
+
 @[simp, grind =] theorem paddedMonomialDegEquiv_apply_snd_val {ι : Type*} {n : ℕ}
     (p : PaddedMonomialDeg ι n) : (paddedMonomialDegEquiv ι n p).2.1 = p.1.2 := (rfl)
+
 @[simp, grind =] theorem paddedMonomialDegEquiv_symm_apply_val {ι : Type*} {n : ℕ}
     (s : Σ j : Fin (n + 1), MonomialDeg ι j.1) :
     ((paddedMonomialDegEquiv ι n).symm s).1 = (n - s.1.1, s.2.1) := (rfl)
@@ -179,21 +195,26 @@ variable (k ι : Type*) [Semiring k] (n : ℕ)
 noncomputable def veroneseFinsuppEquiv :
     (PaddedMonomialDeg ι n →₀ k) ≃ₗ[k] Π₀ j : Fin (n + 1), (MonomialDeg ι j.1 →₀ k) :=
   (Finsupp.domLCongr (paddedMonomialDegEquiv ι n)).trans (sigmaFinsuppLequivDFinsupp (R := k))
+
 theorem veroneseFinsuppEquiv_def :
     veroneseFinsuppEquiv k ι n = (Finsupp.domLCongr (paddedMonomialDegEquiv ι n)).trans
       (sigmaFinsuppLequivDFinsupp (R := k)) := (rfl)
+
 @[simp, grind =] theorem veroneseFinsuppEquiv_apply (f : PaddedMonomialDeg ι n →₀ k)
     (j : Fin (n + 1)) (m : MonomialDeg ι j.1) :
     veroneseFinsuppEquiv k ι n f j m = f ((paddedMonomialDegEquiv ι n).symm ⟨j, m⟩) := (rfl)
+
 @[simp, grind =] theorem veroneseFinsuppEquiv_symm_apply
     (g : Π₀ j : Fin (n + 1), (MonomialDeg ι j.1 →₀ k)) (p : PaddedMonomialDeg ι n) :
     (veroneseFinsuppEquiv k ι n).symm g p =
       g (paddedMonomialDegEquiv ι n p).1 (paddedMonomialDegEquiv ι n p).2 := (rfl)
+
 @[simp, grind =] theorem veroneseFinsuppEquiv_single (p : PaddedMonomialDeg ι n) (c : k) :
     veroneseFinsuppEquiv k ι n (Finsupp.single p c) = DFinsupp.single
       (paddedMonomialDegEquiv ι n p).1 (Finsupp.single (paddedMonomialDegEquiv ι n p).2 c) := by
   rw [veroneseFinsuppEquiv_def, LinearEquiv.trans_apply, Finsupp.domLCongr_single]
   exact sigmaFinsuppEquivDFinsupp_single (paddedMonomialDegEquiv ι n p) c
+
 @[simp, grind =] theorem veroneseFinsuppEquiv_symm_single (j : Fin (n + 1))
     (m : MonomialDeg ι j.1) (c : k) :
     (veroneseFinsuppEquiv k ι n).symm (DFinsupp.single j (Finsupp.single m c)) =
@@ -214,10 +235,12 @@ private noncomputable def tensorToMonomialFinsupp (b : Module.Basis ι k T) (j :
     (⨂[k]^j T) →ₗ[k] (MonomialDeg ι j →₀ k) :=
   (Basis.piTensorProduct (fun _ : Fin j ↦ b)).constr k
     (fun u ↦ Finsupp.single (tupleToMonomialDeg u) 1)
+
 private theorem tensorToMonomialFinsupp_tprod (b : Module.Basis ι k T) (j : ℕ) (u : Fin j → ι) :
     tensorToMonomialFinsupp b j (⨂ₜ[k] s, b (u s)) = Finsupp.single (tupleToMonomialDeg u) 1 := by
   rw [← Basis.piTensorProduct_apply (fun _ : Fin j ↦ b) u]
   exact Module.Basis.constr_basis _ _ _ _
+
 private theorem tensorToMonomialFinsupp_comp_reindex (b : Module.Basis ι k T) (j : ℕ)
     (σ : Equiv.Perm (Fin j)) :
     tensorToMonomialFinsupp b j ∘ₗ
@@ -232,6 +255,7 @@ private theorem tensorToMonomialFinsupp_comp_reindex (b : Module.Basis ι k T) (
 private noncomputable def toMonomialFinsupp (b : Module.Basis ι k T) (j : ℕ) :
     CoinvariantSymPower k (Fin j) T →ₗ[k] (MonomialDeg ι j →₀ k) :=
   lift (tensorToMonomialFinsupp b j) (tensorToMonomialFinsupp_comp_reindex b j)
+
 private theorem toMonomialFinsupp_mk_tprod (b : Module.Basis ι k T) (j : ℕ) (u : Fin j → ι) :
     toMonomialFinsupp b j (mk (⨂ₜ[k] s, b (u s))) = Finsupp.single (tupleToMonomialDeg u) 1 := by
   rw [toMonomialFinsupp, lift_mk, tensorToMonomialFinsupp_tprod]
@@ -241,9 +265,11 @@ $m \in \mathcal{M}_j(\iota)$ relative to a basis $b$ of $T$. -/
 noncomputable def monomialBasisElem (b : Module.Basis ι k T) (j : ℕ) (m : MonomialDeg ι j) :
     CoinvariantSymPower k (Fin j) T :=
   mk (⨂ₜ[k] s, b (Classical.choose (exists_tupleToMonomialDeg_eq m) s))
+
 theorem monomialBasisElem_def (b : Module.Basis ι k T) (j : ℕ) (m : MonomialDeg ι j) :
     monomialBasisElem b j m =
       mk (⨂ₜ[k] s, b (Classical.choose (exists_tupleToMonomialDeg_eq m) s)) := (rfl)
+
 @[simp, grind =] theorem monomialBasisElem_tuple (b : Module.Basis ι k T) (j : ℕ) (u : Fin j → ι) :
     monomialBasisElem b j (tupleToMonomialDeg u) = mk (⨂ₜ[k] s, b (u s)) := by
   rw [monomialBasisElem_def]
@@ -256,10 +282,12 @@ theorem monomialBasisElem_def (b : Module.Basis ι k T) (j : ℕ) (m : MonomialD
 private noncomputable def ofMonomialFinsupp (b : Module.Basis ι k T) (j : ℕ) :
     (MonomialDeg ι j →₀ k) →ₗ[k] CoinvariantSymPower k (Fin j) T :=
   Finsupp.linearCombination k (monomialBasisElem b j)
+
 private theorem ofMonomialFinsupp_left_inv (b : Module.Basis ι k T) (j : ℕ) :
     ofMonomialFinsupp b j ∘ₗ toMonomialFinsupp b j = LinearMap.id := by
   refine hom_ext (PiTensorProduct.ext (Module.Basis.ext_multilinear (fun _ : Fin j ↦ b) fun u ↦ ?_))
   simp [toMonomialFinsupp_mk_tprod, ofMonomialFinsupp]
+
 private theorem ofMonomialFinsupp_right_inv (b : Module.Basis ι k T) (j : ℕ) :
     toMonomialFinsupp b j ∘ₗ ofMonomialFinsupp b j = LinearMap.id := by
   refine Finsupp.lhom_ext' fun m ↦ LinearMap.ext fun c ↦ ?_
@@ -272,12 +300,15 @@ noncomputable def monomialEquiv (b : Module.Basis ι k T) (j : ℕ) :
     CoinvariantSymPower k (Fin j) T ≃ₗ[k] (MonomialDeg ι j →₀ k) :=
   LinearEquiv.ofLinearMap (toMonomialFinsupp b j) (ofMonomialFinsupp b j)
     (ofMonomialFinsupp_right_inv b j) (ofMonomialFinsupp_left_inv b j)
+
 theorem monomialEquiv_def (b : Module.Basis ι k T) (j : ℕ) (m : MonomialDeg ι j) :
     (monomialEquiv b j).symm (Finsupp.single m 1) = monomialBasisElem b j m := by
   simp [monomialEquiv, ofMonomialFinsupp]
+
 @[simp, grind ←] theorem monomialEquiv_mk_tprod (b : Module.Basis ι k T) (j : ℕ) (u : Fin j → ι) :
     monomialEquiv b j (mk (⨂ₜ[k] s, b (u s))) = Finsupp.single (tupleToMonomialDeg u) 1 :=
   toMonomialFinsupp_mk_tprod b j u
+
 @[simp, grind =] theorem monomialEquiv_symm_single_tuple (b : Module.Basis ι k T) (j : ℕ)
     (u : Fin j → ι) (c : k) :
     (monomialEquiv b j).symm (Finsupp.single (tupleToMonomialDeg u) c) =
@@ -287,10 +318,13 @@ theorem monomialEquiv_def (b : Module.Basis ι k T) (j : ℕ) (m : MonomialDeg �
 noncomputable def monomialBasis (b : Module.Basis ι k T) (j : ℕ) :
     Module.Basis (MonomialDeg ι j) k (CoinvariantSymPower k (Fin j) T) :=
   Module.Basis.ofRepr (monomialEquiv b j)
+
 theorem monomialBasis_def (b : Module.Basis ι k T) (j : ℕ) :
     monomialBasis b j = Module.Basis.ofRepr (monomialEquiv b j) := (rfl)
+
 @[simp, grind =] theorem monomialBasis_repr (b : Module.Basis ι k T) (j : ℕ) :
     (monomialBasis b j).repr = monomialEquiv b j := (rfl)
+
 @[simp, grind =] theorem monomialBasis_apply (b : Module.Basis ι k T) (j : ℕ)
     (m : MonomialDeg ι j) : monomialBasis b j m = monomialBasisElem b j m := by
   rw [monomialBasis_def, Module.Basis.coe_ofRepr]; exact monomialEquiv_def b j m
@@ -304,15 +338,18 @@ noncomputable def veroneseEquiv (b : Module.Basis ι k T) (n : ℕ) :
   ((monomialEquiv ((Module.Basis.singleton Unit k).prod b) n).trans
     (Finsupp.domLCongr (sumUnitMonomialDegEquiv ι n))).trans ((veroneseFinsuppEquiv k ι n).trans
       (DFinsupp.mapRange.linearEquiv fun j : Fin (n + 1) ↦ (monomialEquiv b j.1).symm))
+
 theorem veroneseEquiv_def (b : Module.Basis ι k T) (n : ℕ) :
     veroneseEquiv b n = ((monomialEquiv ((Module.Basis.singleton Unit k).prod b) n).trans
       (Finsupp.domLCongr (sumUnitMonomialDegEquiv ι n))).trans ((veroneseFinsuppEquiv k ι n).trans
       (DFinsupp.mapRange.linearEquiv fun j : Fin (n + 1) ↦ (monomialEquiv b j.1).symm)) := (rfl)
+
 @[simp, grind =] theorem veroneseEquiv_apply (b : Module.Basis ι k T) (n : ℕ)
     (x : CoinvariantSymPower k (Fin n) (k × T)) (j : Fin (n + 1)) :
     veroneseEquiv b n x j = (monomialEquiv b j.1).symm (veroneseFinsuppEquiv k ι n
       (Finsupp.domLCongr (R := k) (M := k) (sumUnitMonomialDegEquiv ι n)
         (monomialEquiv ((Module.Basis.singleton Unit k).prod b) n x)) j) := by simp [veroneseEquiv]
+
 @[simp, grind =] theorem veroneseEquiv_symm_apply (b : Module.Basis ι k T) (n : ℕ)
     (g : Π₀ j : Fin (n + 1), CoinvariantSymPower k (Fin j.1) T) :
     (veroneseEquiv b n).symm g =
@@ -417,6 +454,7 @@ noncomputable def tMonomialToPaddedMonomial {μ : YoungDiagram} {n : ℕ}
     (m : μ.TMonomial) (hm : μ.tDegree m ≤ n) :
     Representation.PaddedMonomialDeg (Fin (μ.colLen 0)) n :=
   ⟨(n - μ.tDegree m, Finsupp.equivFunOnFinite.symm m), tMonomialToPaddedMonomial_deg_eq m hm⟩
+
 @[simp, grind =] theorem tMonomialToPaddedMonomial_val {μ : YoungDiagram} {n : ℕ}
     (m : μ.TMonomial) (hm : μ.tDegree m ≤ n) :
     (tMonomialToPaddedMonomial m hm).1 = (n - μ.tDegree m, Finsupp.equivFunOnFinite.symm m) := (rfl)
@@ -438,6 +476,7 @@ noncomputable def plethysmConfigToMonomialDeg {μ : YoungDiagram} {d n : ℕ}
   ⟨Multiset.toFinsupp
       (x.1.pmap (fun m hm ↦ tMonomialToPaddedMonomial m hm) (isPlethysmConfig_iff.mp x.2).2.2),
     plethysmConfig_toFinsupp_pmap_sum_eq x⟩
+
 @[simp, grind =] theorem plethysmConfigToMonomialDeg_val {μ : YoungDiagram} {d n : ℕ}
     (x : μ.PlethysmConfig d n) : (plethysmConfigToMonomialDeg x).1 = Multiset.toFinsupp (x.1.pmap
       (fun m hm ↦ tMonomialToPaddedMonomial m hm) (isPlethysmConfig_iff.mp x.2).2.2) := (rfl)
@@ -467,11 +506,13 @@ noncomputable def coinvariantSymPowerProdBasis (n : ℕ) :
   Module.Basis.ofRepr
     ((Representation.CoinvariantSymPower.monomialEquiv ((Module.Basis.singleton Unit k).prod b)
         n).trans (Finsupp.domLCongr (Representation.sumUnitMonomialDegEquiv (Fin (μ.colLen 0)) n)))
+
 theorem coinvariantSymPowerProdBasis_def (n : ℕ) :
     μ.coinvariantSymPowerProdBasis b n = Module.Basis.ofRepr
       ((Representation.CoinvariantSymPower.monomialEquiv ((Module.Basis.singleton Unit k).prod b)
           n).trans
         (Finsupp.domLCongr (Representation.sumUnitMonomialDegEquiv (Fin (μ.colLen 0)) n))) := (rfl)
+
 @[simp, grind =] theorem coinvariantSymPowerProdBasis_repr (n : ℕ) :
     (μ.coinvariantSymPowerProdBasis b n).repr =
       (Representation.CoinvariantSymPower.monomialEquiv ((Module.Basis.singleton Unit k).prod b)
@@ -487,11 +528,13 @@ noncomputable def weightSpaceToPlethysm (d n : ℕ) :
   (Representation.CoinvariantSymPower.monomialEquiv
       (μ.coinvariantSymPowerProdBasis b n) d).symm.toLinearMap.comp
     (Finsupp.lmapDomain k k (plethysmConfigToMonomialDeg (μ := μ) (d := d) (n := n)))
+
 theorem weightSpaceToPlethysm_def (d n : ℕ) :
     μ.weightSpaceToPlethysm b d n =
       (Representation.CoinvariantSymPower.monomialEquiv
           (μ.coinvariantSymPowerProdBasis b n) d).symm.toLinearMap.comp
         (Finsupp.lmapDomain k k (plethysmConfigToMonomialDeg (μ := μ) (d := d) (n := n))) := (rfl)
+
 @[simp, grind =] theorem weightSpaceToPlethysm_single (d n : ℕ) (x : μ.PlethysmConfig d n)
     (c : k) : μ.weightSpaceToPlethysm b d n (Finsupp.single x c) =
       (Representation.CoinvariantSymPower.monomialEquiv (μ.coinvariantSymPowerProdBasis b n) d).symm
@@ -511,9 +554,11 @@ noncomputable def hwToPlethysm (d n : ℕ) :
       Representation.CoinvariantSymPower k (Fin d)
         (Representation.CoinvariantSymPower k (Fin n) (k × T)) :=
   (μ.weightSpaceToPlethysm b d n).comp (μ.PlethysmHW k d n).subtype
+
 theorem hwToPlethysm_def (d n : ℕ) :
     μ.hwToPlethysm b d n = (μ.weightSpaceToPlethysm b d n).comp (μ.PlethysmHW k d n).subtype :=
   (rfl)
+
 @[simp, grind =] theorem hwToPlethysm_apply (d n : ℕ) (v : μ.PlethysmHW k d n) :
     μ.hwToPlethysm b d n v = μ.weightSpaceToPlethysm b d n v.1 := (rfl)
 
@@ -527,18 +572,22 @@ $S^d_k(S^n_k(k \oplus T))$. -/
 noncomputable def plethysmHWEquivRange (d n : ℕ) :
     μ.PlethysmHW k d n ≃ₗ[k] LinearMap.range (μ.hwToPlethysm b d n) :=
   LinearEquiv.ofInjective (μ.hwToPlethysm b d n) (μ.hwToPlethysm_injective b d n)
+
 theorem plethysmHWEquivRange_def (d n : ℕ) :
     μ.plethysmHWEquivRange b d n =
       LinearEquiv.ofInjective (μ.hwToPlethysm b d n) (μ.hwToPlethysm_injective b d n) := (rfl)
+
 @[simp, grind =] theorem plethysmHWEquivRange_apply_coe (d n : ℕ) (v : μ.PlethysmHW k d n) :
     (μ.plethysmHWEquivRange b d n v :
       Representation.CoinvariantSymPower k (Fin d)
         (Representation.CoinvariantSymPower k (Fin n) (k × T))) =
       μ.hwToPlethysm b d n v := (rfl)
+
 @[simp, grind =] theorem plethysmHWEquivRange_symm_apply (d n : ℕ) (v : μ.PlethysmHW k d n)
     (h : μ.weightSpaceToPlethysm b d n v.1 ∈ LinearMap.range (μ.hwToPlethysm b d n)) :
     (μ.plethysmHWEquivRange b d n).symm ⟨μ.weightSpaceToPlethysm b d n v.1, h⟩ = v := by
   apply (μ.plethysmHWEquivRange b d n).injective; ext; simp
+
 @[simp, grind =] theorem weightSpaceToPlethysm_plethysmHWEquivRange_symm (d n : ℕ)
     (y : LinearMap.range (μ.hwToPlethysm b d n)) :
     μ.weightSpaceToPlethysm b d n ((μ.plethysmHWEquivRange b d n).symm y).1 = y.1 :=

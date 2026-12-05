@@ -4,12 +4,35 @@ public import Mathlib.Analysis.Convex.Segment
 public import PaperLib.Geometry.Packing.PackingBoundaryWinding
 
 /-!
-# Region Covering and Univalence Multiplicity of Developing Circle Packings
+# Regions and Local Boundary Behavior of Developing Circle Packings
 
-This module defines the open inner triangles `openTri` and open boundary caps `openCap` associated
-with a developing circle packing `(c, r)` of a finite combinatorial triangulation with boundary
-`(M, d_out)`, and proves by a transverse line-crossing multiplicity argument that every point of
-`unitDisk \ packingSkeleton M d_out c` lies in a unique region (`coverCount = 1`).
+This module defines the open inner triangles (`openTriOfDart`, `openTri`), open boundary caps
+(`openCap`), 1-skeleton (`packingSkeleton`), and region covering count (`coverCount`) associated
+with a developing circle packing of a combinatorial triangulation with boundary `(M, d_out)`, and
+establishes local boundary and side-flip lemmas for these regions.
+
+## Main definitions
+
+* `cross2`: 2D signed area / cross product of complex numbers.
+* `openTriOfDart`, `openTri`: open inner triangles indexed by darts and face orbits.
+* `openCap`: open boundary cap in `unitDisk` associated to an outer dart.
+* `packingSkeleton`: union of all closed edge segments and outer radial segments.
+* `coverCount`: number of open inner triangles and open boundary caps containing a point `z : ℂ`.
+
+## Main results
+
+* `barycentric_sum`, `barycentric_combo`, `norm_le_max_of_mem_openTri`: barycentric identities and
+  norm bound for points in an open positively oriented triangle.
+* `openTri_eq_openTriOfDart`, `isOpen_openTri`, `isOpen_openCap`, `openCap_subset_unitDisk`: basic
+  topological properties and well-definedness of the regions.
+* `coverCount_eq_card_add_card`: unfolding `coverCount` as a sum of filtered cardinalities.
+* `mem_tri_boundary_of_closure_diff`, `eventually_mem_openTriOfDart_const`,
+  `eventually_mem_openTriOfDart_openSegment`: boundary characterization, local constancy, and
+  side-flip across open edge segments for inner triangles.
+* `eventually_mem_openCap_openSegment_edge`, `eventually_mem_openCap_openSegment_u0`,
+  `eventually_mem_openCap_openSegment_u1`, `mem_cap_boundary_of_closure_diff`,
+  `eventually_mem_openCap_const`: local side-flip, boundary characterization, and local constancy
+  for open boundary caps in `unitDisk`.
 -/
 
 public section

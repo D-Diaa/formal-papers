@@ -330,8 +330,10 @@ variable {p n : ℕ} {W : Type*} {q : Fin n → W} {c : Fin n → Fin n → W}
 
 @[simp, grind =] theorem equivProd_apply (a : ClassTwoZModExtension p n W q c) :
     equivProd p n W q c a = (a.v, a.w) := (rfl)
+
 @[simp, grind =] theorem equivProd_symm_apply (x : (Fin n → ZMod p) × W) :
     (equivProd p n W q c).symm x = ⟨x.1, x.2⟩ := (rfl)
+
 instance instFinite [Fact p.Prime] [Finite W] : Finite (ClassTwoZModExtension p n W q c) :=
   Finite.of_equiv _ (equivProd p n W q c).symm
 
@@ -345,6 +347,7 @@ theorem gen_def [Zero W] (q : Fin n → W) (c : Fin n → Fin n → W) (i : Fin 
 
 @[simp, grind =] theorem gen_v [Zero W] (q : Fin n → W) (c : Fin n → Fin n → W) (i : Fin n) :
     (gen (p := p) q c i).v = Pi.single i 1 := (rfl)
+
 @[simp, grind =] theorem gen_w [Zero W] (q : Fin n → W) (c : Fin n → Fin n → W) (i : Fin n) :
     (gen (p := p) q c i).w = 0 := (rfl)
 
@@ -445,11 +448,15 @@ instance instGroup : Group (ClassTwoZModExtension p n W q c) where
 
 @[simp, grind =] theorem mul_v (a b : ClassTwoZModExtension p n W q c) : (a * b).v = a.v + b.v :=
   (rfl)
+
 @[simp, grind =] theorem mul_w (a b : ClassTwoZModExtension p n W q c) :
     (a * b).w = a.w + b.w + (∑ i : Fin n, (((a.v i).val + (b.v i).val) / p : ℕ) • q i) -
       ∑ i : Fin n, ∑ j ∈ Finset.Iio i, (a.v i * b.v j) • c j i := (rfl)
+
 @[simp, grind =] theorem one_v : (1 : ClassTwoZModExtension p n W q c).v = 0 := (rfl)
+
 @[simp, grind =] theorem one_w : (1 : ClassTwoZModExtension p n W q c).w = 0 := (rfl)
+
 @[simp, grind =] theorem inv_v (a : ClassTwoZModExtension p n W q c) : a⁻¹.v = -a.v := (rfl)
 
 /-- Every element of `ClassTwoZModExtension p n W q c` satisfies `a ^ p ^ 2 = 1`. -/

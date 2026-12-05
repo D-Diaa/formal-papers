@@ -299,26 +299,37 @@ instance instSMulNat {p : ℝ≥0∞} : SMul ℕ (AnalyticEllpSpace p) where smu
 instance instSMulInt {p : ℝ≥0∞} : SMul ℤ (AnalyticEllpSpace p) where smul k f := (k : ℂ) • f
 
 @[simp, grind =] theorem zero_apply {p : ℝ≥0∞} (z : ℂ) : (0 : AnalyticEllpSpace p) z = 0 := by rfl
+
 @[simp, grind =] theorem add_apply {p : ℝ≥0∞} (f g : AnalyticEllpSpace p) (z : ℂ) :
     (f + g) z = f z + g z := by rfl
+
 @[simp, grind =] theorem neg_apply {p : ℝ≥0∞} (f : AnalyticEllpSpace p) (z : ℂ) :
     (-f) z = -f z := by rfl
+
 @[simp, grind =] theorem sub_apply {p : ℝ≥0∞} (f g : AnalyticEllpSpace p) (z : ℂ) :
     (f - g) z = f z - g z := by rfl
+
 @[simp, grind =] theorem smul_apply {p : ℝ≥0∞} (c : ℂ) (f : AnalyticEllpSpace p) (z : ℂ) :
     (c • f) z = c * f z := by rfl
+
 @[simp, grind =] theorem real_smul_apply {p : ℝ≥0∞} (r : ℝ) (f : AnalyticEllpSpace p) (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := by rfl
+
 @[simp, grind =] theorem coeff_zero {p : ℝ≥0∞} (n : ℕ) :
     (0 : AnalyticEllpSpace p).coeff n = 0 := by rfl
+
 @[simp, grind =] theorem coeff_add {p : ℝ≥0∞} (f g : AnalyticEllpSpace p) (n : ℕ) :
     (f + g).coeff n = f.coeff n + g.coeff n := by rfl
+
 @[simp, grind =] theorem coeff_neg {p : ℝ≥0∞} (f : AnalyticEllpSpace p) (n : ℕ) :
     (-f).coeff n = -f.coeff n := by rfl
+
 @[simp, grind =] theorem coeff_sub {p : ℝ≥0∞} (f g : AnalyticEllpSpace p) (n : ℕ) :
     (f - g).coeff n = f.coeff n - g.coeff n := by rfl
+
 @[simp, grind =] theorem coeff_smul {p : ℝ≥0∞} (c : ℂ) (f : AnalyticEllpSpace p) (n : ℕ) :
     (c • f).coeff n = c * f.coeff n := by rfl
+
 @[simp, grind =] theorem coeff_real_smul {p : ℝ≥0∞} (r : ℝ) (f : AnalyticEllpSpace p) (n : ℕ) :
     (r • f).coeff n = (r : ℂ) * f.coeff n := by rfl
 
@@ -818,6 +829,7 @@ end InclusionAndDuality
 section Witnesses
 
 local instance instAnalyticEllpFactOneLeTwo : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
+
 local instance instAnalyticEllpFactOneLeThree : Fact ((1 : ℝ≥0∞) ≤ 3) := ⟨by norm_num⟩
 
 /-- Strict exponent norm decay witness in `AnalyticEllpSpace 1 ↪ AnalyticEllpSpace 2`:

@@ -567,13 +567,19 @@ instance : SMul ℕ (DotBV μ) := ⟨fun c u ↦ DotBV.mk (c • u.toSubmodule)�
 instance : SMul ℤ (DotBV μ) := ⟨fun c u ↦ DotBV.mk (c • u.toSubmodule)⟩
 
 @[simp] theorem toAEEqFun_zero : (0 : DotBV μ).toAEEqFun = 0 := (rfl)
+
 @[simp] theorem toAEEqFun_add (u v : DotBV μ) : (u + v).toAEEqFun = u.toAEEqFun + v.toAEEqFun :=
   (rfl)
+
 @[simp] theorem toAEEqFun_neg (u : DotBV μ) : (-u).toAEEqFun = -u.toAEEqFun := (rfl)
+
 @[simp] theorem toAEEqFun_sub (u v : DotBV μ) : (u - v).toAEEqFun = u.toAEEqFun - v.toAEEqFun :=
   (rfl)
+
 @[simp] theorem toAEEqFun_smul (c : ℝ) (u : DotBV μ) : (c • u).toAEEqFun = c • u.toAEEqFun := (rfl)
+
 @[simp] theorem toAEEqFun_nsmul (c : ℕ) (u : DotBV μ) : (c • u).toAEEqFun = c • u.toAEEqFun := (rfl)
+
 @[simp] theorem toAEEqFun_zsmul (c : ℤ) (u : DotBV μ) : (c • u).toAEEqFun = c • u.toAEEqFun := (rfl)
 
 /-- Additive commutative group structure on `DotBV μ`, inherited from `E →ₘ[μ] ℝ`. -/

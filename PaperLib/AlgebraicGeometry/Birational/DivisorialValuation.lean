@@ -91,17 +91,21 @@ theorem valuationSubring_def : valuationSubring R K =
 `(algebraMap R K).range`. -/
 @[simp, grind =] theorem toSubring_valuationSubring :
     (valuationSubring R K).toSubring = (algebraMap R K).range := rfl
+
 /-- The carrier set of `ValuationRing.valuationSubring R K` is `Set.range (algebraMap R K)`. -/
 @[simp, grind =] theorem coe_valuationSubring :
     (valuationSubring R K : Set K) = Set.range (algebraMap R K) := rfl
+
 variable {R K} in
 /-- An element `x : K` belongs to `ValuationRing.valuationSubring R K` if and only if it lies in
 the image of `algebraMap R K`. -/
 @[grind =] theorem mem_valuationSubring_iff {x : K} :
     x ∈ valuationSubring R K ↔ ∃ r : R, algebraMap R K r = x := Iff.rfl
+
 /-- Every element of `algebraMap R K` belongs to `ValuationRing.valuationSubring R K`. -/
 @[simp] theorem algebraMap_mem_valuationSubring (r : R) :
     algebraMap R K r ∈ valuationSubring R K := ⟨r, rfl⟩
+
 /-- `(ValuationRing.valuation R K).valuationSubring` equals `ValuationRing.valuationSubring R K`. -/
 theorem valuation_valuationSubring_eq :
     (valuation R K).valuationSubring = valuationSubring R K := by
@@ -125,16 +129,19 @@ theorem equivValuationSubring_def :
 `algebraMap R K r`. -/
 @[simp, grind =] theorem coe_equivValuationSubring (r : R) :
     (equivValuationSubring R K r : K) = algebraMap R K r := rfl
+
 /-- Evaluating `ValuationRing.equivValuationSubring R K` at `r : R` yields the subtype element
 `⟨algebraMap R K r, _⟩` of `ValuationRing.valuationSubring R K`. -/
 @[grind =] theorem equivValuationSubring_apply (r : R) :
     equivValuationSubring R K r =
       Subtype.mk (algebraMap R K r) (algebraMap_mem_valuationSubring R K r) := rfl
+
 /-- Applying `algebraMap R K` to `(ValuationRing.equivValuationSubring R K).symm x` recovers
 `(x : K)`. -/
 @[simp, grind =] theorem algebraMap_equivValuationSubring_symm_apply (x : valuationSubring R K) :
     algebraMap R K ((equivValuationSubring R K).symm x) = x :=
   congrArg Subtype.val ((equivValuationSubring R K).apply_symm_apply x)
+
 /-- Applying `(ValuationRing.equivValuationSubring R K).symm` to `⟨algebraMap R K r, hr⟩`
 recovers `r`. -/
 @[simp, grind =] theorem equivValuationSubring_symm_mk (r : R)
@@ -145,13 +152,16 @@ recovers `r`. -/
 /-- `ValuationRing.equivValuationSubring R K` is a local ring homomorphism. -/
 instance instIsLocalHomEquivValuationSubring : IsLocalHom (equivValuationSubring R K) :=
   isLocalHom_of_ringEquiv _
+
 /-- The underlying `RingHom` of `ValuationRing.equivValuationSubring R K` is local. -/
 instance instIsLocalHomEquivValuationSubringToRingHom :
     IsLocalHom (equivValuationSubring R K).toRingHom :=
   inferInstanceAs (IsLocalHom (equivValuationSubring R K : R →+* valuationSubring R K))
+
 /-- `(ValuationRing.equivValuationSubring R K).symm` is a local ring homomorphism. -/
 instance instIsLocalHomEquivValuationSubringSymm : IsLocalHom (equivValuationSubring R K).symm :=
   isLocalHom_of_ringEquiv _
+
 /-- The underlying `RingHom` of `(ValuationRing.equivValuationSubring R K).symm` is local. -/
 instance instIsLocalHomEquivValuationSubringSymmToRingHom :
     IsLocalHom (equivValuationSubring R K).symm.toRingHom :=
@@ -230,10 +240,12 @@ def ofCoheightEqOne {Y : Scheme.{u}} [IsIntegral Y] [IsNormalScheme Y] [IsLocall
 @[simp, grind =] theorem ofCoheightEqOne_model {Y : Scheme.{u}} [IsIntegral Y] [IsNormalScheme Y]
     [IsLocallyNoetherian Y] (μ : Y ⟶ X) [IsModification μ] (y : Y) (hy : Order.coheight y = 1) :
     (ofCoheightEqOne μ y hy).model = Y := rfl
+
 /-- The underlying modification of `PrimeDivisorOver.ofCoheightEqOne μ y hy` is `μ`. -/
 @[simp, grind =] theorem ofCoheightEqOne_hom {Y : Scheme.{u}} [IsIntegral Y] [IsNormalScheme Y]
     [IsLocallyNoetherian Y] (μ : Y ⟶ X) [IsModification μ] (y : Y) (hy : Order.coheight y = 1) :
     (ofCoheightEqOne μ y hy).hom = μ := rfl
+
 /-- The underlying divisorial point of `PrimeDivisorOver.ofCoheightEqOne μ y hy` is `y`. -/
 @[simp, grind =] theorem ofCoheightEqOne_point {Y : Scheme.{u}} [IsIntegral Y] [IsNormalScheme Y]
     [IsLocallyNoetherian Y] (μ : Y ⟶ X) [IsModification μ] (y : Y) (hy : Order.coheight y = 1) :
@@ -258,11 +270,14 @@ theorem point_ne_genericPoint (d : X.PrimeDivisorOver) :
 
 /-- The *center* `c_X(d) = closure {d.hom d.point} ⊆ X` of a prime divisor `d` over `X`. -/
 def center (d : X.PrimeDivisorOver) : Set X := closure {d.hom d.point}
+
 /-- Definitional unfolding of `PrimeDivisorOver.center d` as `closure {d.hom d.point}`. -/
 theorem center_def (d : X.PrimeDivisorOver) : d.center = closure {d.hom d.point} := rfl
+
 /-- The image `d.hom d.point` of the divisorial point lies in the center `d.center`. -/
 @[simp] theorem mem_center_self (d : X.PrimeDivisorOver) : d.hom d.point ∈ d.center :=
   subset_closure rfl
+
 /-- A point `x : X` belongs to the center `d.center` if and only if `d.hom d.point` specializes
 to `x`. -/
 theorem mem_center_iff_specializes {d : X.PrimeDivisorOver} {x : X} :
@@ -270,12 +285,15 @@ theorem mem_center_iff_specializes {d : X.PrimeDivisorOver} {x : X} :
 
 /-- The center `d.center` of a prime divisor `d` over `X` is closed in `X`. -/
 theorem isClosed_center (d : X.PrimeDivisorOver) : IsClosed d.center := isClosed_closure
+
 /-- The center `d.center` of a prime divisor `d` over `X` is nonempty. -/
 theorem nonempty_center (d : X.PrimeDivisorOver) : d.center.Nonempty :=
   ⟨d.hom d.point, d.mem_center_self⟩
+
 /-- The center `d.center` of a prime divisor `d` over `X` is an irreducible subset of `X`. -/
 theorem isIrreducible_center (d : X.PrimeDivisorOver) : IsIrreducible d.center :=
   isIrreducible_singleton.closure
+
 /-- `d.hom d.point` is a generic point of the center `d.center` in `X`. -/
 theorem isGenericPoint_hom_point_center (d : X.PrimeDivisorOver) :
     IsGenericPoint (d.hom d.point) d.center := isGenericPoint_closure
@@ -283,10 +301,12 @@ theorem isGenericPoint_hom_point_center (d : X.PrimeDivisorOver) :
 /-- A prime divisor `d` over `X` is *exceptional* (with respect to its model modification `d.hom`)
 if `d.point` lies in the exceptional locus `d.hom.exceptionalLocus`. -/
 def IsExceptional (d : X.PrimeDivisorOver) : Prop := d.point ∈ d.hom.exceptionalLocus
+
 /-- Definitional characterization of `d.IsExceptional` as membership of `d.point` in
 `d.hom.exceptionalLocus`. -/
 theorem isExceptional_def (d : X.PrimeDivisorOver) :
     d.IsExceptional ↔ d.point ∈ d.hom.exceptionalLocus := Iff.rfl
+
 /-- A prime divisor `d` over `X` is exceptional if and only if `d.hom d.point` lies outside the
 maximal base isomorphism open `d.hom.maxIsoOpen`. -/
 @[simp, grind =] theorem isExceptional_iff (d : X.PrimeDivisorOver) :
@@ -311,11 +331,13 @@ valuation subring `ValuationRing.valuationSubring 𝒪_{d.model, d.point} K(d.mo
 noncomputable def valuationSubring (d : X.PrimeDivisorOver) : ValuationSubring X.functionField :=
   (ValuationRing.valuationSubring (d.model.presheaf.stalk d.point) d.model.functionField).comap
     (IsBirational.functionFieldRingEquiv d.hom).toRingHom
+
 /-- Definitional unfolding of `PrimeDivisorOver.valuationSubring d` as the comap of the stalk
 valuation subring along `IsBirational.functionFieldRingEquiv d.hom`. -/
 theorem valuationSubring_def (d : X.PrimeDivisorOver) : d.valuationSubring =
     (ValuationRing.valuationSubring (d.model.presheaf.stalk d.point) d.model.functionField).comap
       (IsBirational.functionFieldRingEquiv d.hom).toRingHom := rfl
+
 /-- An element `x : X.functionField` belongs to `d.valuationSubring` if and only if
 `d.hom.functionFieldMap x` lies in the image of `d.model.presheaf.stalk d.point` inside
 `d.model.functionField`. -/
@@ -323,6 +345,7 @@ theorem valuationSubring_def (d : X.PrimeDivisorOver) : d.valuationSubring =
     x ∈ d.valuationSubring ↔ ∃ s : d.model.presheaf.stalk d.point,
       algebraMap (d.model.presheaf.stalk d.point) d.model.functionField s =
         d.hom.functionFieldMap x := Iff.rfl
+
 /-- An element `x : X.functionField` belongs to `d.valuationSubring` if and only if
 `d.hom.functionFieldMap x` belongs to the canonical stalk valuation subring of
 `d.model.functionField`. -/
@@ -381,13 +404,16 @@ theorem functionFieldMap_coe_valuationSubringEquivStalk_symm_apply (d : X.PrimeD
 /-- `d.valuationSubringEquivStalk` is a local ring homomorphism. -/
 instance instIsLocalHomValuationSubringEquivStalk (d : X.PrimeDivisorOver) :
     IsLocalHom d.valuationSubringEquivStalk := isLocalHom_of_ringEquiv _
+
 /-- The underlying `RingHom` of `d.valuationSubringEquivStalk` is local. -/
 instance instIsLocalHomValuationSubringEquivStalkToRingHom (d : X.PrimeDivisorOver) :
     IsLocalHom d.valuationSubringEquivStalk.toRingHom := inferInstanceAs (IsLocalHom
   (d.valuationSubringEquivStalk : d.valuationSubring →+* d.model.presheaf.stalk d.point))
+
 /-- `d.valuationSubringEquivStalk.symm` is a local ring homomorphism. -/
 instance instIsLocalHomValuationSubringEquivStalkSymm (d : X.PrimeDivisorOver) :
     IsLocalHom d.valuationSubringEquivStalk.symm := isLocalHom_of_ringEquiv _
+
 /-- The underlying `RingHom` of `d.valuationSubringEquivStalk.symm` is local. -/
 instance instIsLocalHomValuationSubringEquivStalkSymmToRingHom (d : X.PrimeDivisorOver) :
     IsLocalHom d.valuationSubringEquivStalk.symm.toRingHom := inferInstanceAs (IsLocalHom
@@ -402,13 +428,16 @@ instance instIsDiscreteValuationRingValuationSubring (d : X.PrimeDivisorOver) :
 /-- Two prime divisors `d₁` and `d₂` over `X` are *equivalent* (`d₁.Equiv d₂`) when their
 divisorial valuation subrings inside `X.functionField` coincide. -/
 def Equiv (d₁ d₂ : X.PrimeDivisorOver) : Prop := d₁.valuationSubring = d₂.valuationSubring
+
 /-- Definitional equality for `PrimeDivisorOver.Equiv`. -/
 theorem equiv_def {d₁ d₂ : X.PrimeDivisorOver} :
     d₁.Equiv d₂ = (d₁.valuationSubring = d₂.valuationSubring) := rfl
+
 /-- Two prime divisors `d₁` and `d₂` over `X` are equivalent if and only if their divisorial
 valuation subrings in `X.functionField` are equal. -/
 @[simp, grind =] theorem equiv_iff {d₁ d₂ : X.PrimeDivisorOver} :
     d₁.Equiv d₂ ↔ d₁.valuationSubring = d₂.valuationSubring := Iff.rfl
+
 /-- Every prime divisor over `X` is equivalent to itself. -/
 @[refl] theorem Equiv.refl (d : X.PrimeDivisorOver) : d.Equiv d := Eq.refl d.valuationSubring
 
@@ -579,11 +608,13 @@ section Witnesses
 noncomputable def affineLineRatPrime (a : ℚ) : Spec (.of ℚ[X]) :=
   ⟨Ideal.span {Polynomial.X - Polynomial.C a},
     (PrincipalIdealRing.isMaximal_of_irreducible (Polynomial.irreducible_X_sub_C a)).isPrime⟩
+
 /-- Definitional unfolding of `PrimeDivisorOver.affineLineRatPrime a`. -/
 theorem affineLineRatPrime_def (a : ℚ) : affineLineRatPrime a =
     ⟨Ideal.span {Polynomial.X - Polynomial.C a},
       (PrincipalIdealRing.isMaximal_of_irreducible
         (Polynomial.irreducible_X_sub_C a)).isPrime⟩ := rfl
+
 /-- The prime ideal corresponding to `PrimeDivisorOver.affineLineRatPrime a` is the principal
 ideal generated by `X - C a`. -/
 @[simp, grind =] theorem affineLineRatPrime_asIdeal (a : ℚ) :
@@ -600,6 +631,7 @@ theorem coheight_affineLineRatPrime (a : ℚ) :
 /-- The prime divisor `(Spec ℚ[X], 𝟙, (X - a))` over `Spec ℚ[X]` attached to `a : ℚ`. -/
 noncomputable def affineLineRat (a : ℚ) : (Spec (.of ℚ[X])).PrimeDivisorOver :=
   ofCoheightEqOne (𝟙 (Spec (.of ℚ[X]))) (affineLineRatPrime a) (coheight_affineLineRatPrime a)
+
 /-- Definitional unfolding of `PrimeDivisorOver.affineLineRat a`. -/
 theorem affineLineRat_def (a : ℚ) :
     affineLineRat a = ofCoheightEqOne (𝟙 (Spec (.of ℚ[X]))) (affineLineRatPrime a)
@@ -608,10 +640,12 @@ theorem affineLineRat_def (a : ℚ) :
 /-- The birational model of `PrimeDivisorOver.affineLineRat a` is `Spec (.of ℚ[X])`. -/
 @[simp, grind =] theorem affineLineRat_model (a : ℚ) :
     (affineLineRat a).model = Spec (.of ℚ[X]) := rfl
+
 /-- The modification morphism of `PrimeDivisorOver.affineLineRat a` is the identity on
 `Spec (.of ℚ[X])`. -/
 @[simp, grind =] theorem affineLineRat_hom (a : ℚ) :
     (affineLineRat a).hom = 𝟙 (Spec (.of ℚ[X])) := rfl
+
 /-- The divisorial point of `PrimeDivisorOver.affineLineRat a` is `affineLineRatPrime a`. -/
 @[simp, grind =] theorem affineLineRat_point (a : ℚ) :
     (affineLineRat a).point = affineLineRatPrime a := rfl
@@ -673,6 +707,7 @@ theorem not_isDiscreteValuationRing_stalk_genericPoint (X : Scheme.{u}) [IsInteg
     ¬ IsDiscreteValuationRing (X.presheaf.stalk (genericPoint X)) :=
   fun _ ↦ IsDiscreteValuationRing.not_isField (X.presheaf.stalk (genericPoint X))
     (Field.toIsField X.functionField)
+
 /-- The stalk at `(0) ∈ Spec ℚ[X]` is a field and hence not a discrete valuation ring. -/
 theorem not_isDiscreteValuationRing_stalk_genericPoint_affineLineRat :
     ¬ IsDiscreteValuationRing
@@ -709,9 +744,11 @@ private noncomputable def cuspSubringRat : Subring ℚ[X] where
 
 private lemma x_sq_mem_cuspSubringRat : (Polynomial.X ^ 2 : ℚ[X]) ∈ cuspSubringRat := by
   change (Polynomial.X ^ 2 : ℚ[X]).coeff 1 = 0; simp [Polynomial.coeff_X_pow]
+
 private lemma mul_x_sq_mem_cuspSubringRat (f : ℚ[X]) :
     Polynomial.X ^ 2 * f ∈ cuspSubringRat := by
   change (Polynomial.X ^ 2 * f).coeff 1 = 0; rw [Polynomial.coeff_X_pow_mul']; simp
+
 private noncomputable def cuspNormHom : Spec (.of ℚ[X]) ⟶ Spec (.of cuspSubringRat) :=
   _root_.AlgebraicGeometry.Spec.map (CommRingCat.ofHom cuspSubringRat.subtype)
 

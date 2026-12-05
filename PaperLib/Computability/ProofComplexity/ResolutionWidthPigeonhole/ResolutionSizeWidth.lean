@@ -77,15 +77,18 @@ variable [DecidableEq α] {F : CNFFormula α}
 def TreeResolutionDerivation.leafCount : {C : Clause α} → TreeResolutionDerivation F C → ℕ
   | _, .axiom_clause _ => 1
   | _, .resolve _ _ _ t₁ t₂ => t₁.leafCount + t₂.leafCount
+
 /-- Leaf count of an axiom leaf is `1`. -/
 @[simp] theorem TreeResolutionDerivation.leafCount_axiom_clause {C : Clause α} (hC : C ∈ F) :
     (TreeResolutionDerivation.axiom_clause hC).leafCount = 1 := by rfl
+
 /-- Leaf count of a resolution node is the sum of its children's leaf counts. -/
 @[simp] theorem TreeResolutionDerivation.leafCount_resolve {C₁ C₂ : Clause α} (v : α)
     (h₁ : (⟨v, true⟩ : Literal α) ∈ C₁) (h₂ : (⟨v, false⟩ : Literal α) ∈ C₂)
     (t₁ : TreeResolutionDerivation F C₁) (t₂ : TreeResolutionDerivation F C₂) :
     (TreeResolutionDerivation.resolve v h₁ h₂ t₁ t₂).leafCount =
       t₁.leafCount + t₂.leafCount := by rfl
+
 /-- Every tree-like Resolution derivation has at least one leaf. -/
 theorem TreeResolutionDerivation.one_le_leafCount {C : Clause α}
     (t : TreeResolutionDerivation F C) : 1 ≤ t.leafCount := by
@@ -97,15 +100,18 @@ theorem TreeResolutionDerivation.one_le_leafCount {C : Clause α}
 def TreeResolutionDerivation.nodeCount : {C : Clause α} → TreeResolutionDerivation F C → ℕ
   | _, .axiom_clause _ => 1
   | _, .resolve _ _ _ t₁ t₂ => t₁.nodeCount + t₂.nodeCount + 1
+
 /-- Node count of an axiom leaf is `1`. -/
 @[simp] theorem TreeResolutionDerivation.nodeCount_axiom_clause {C : Clause α} (hC : C ∈ F) :
     (TreeResolutionDerivation.axiom_clause hC).nodeCount = 1 := by rfl
+
 /-- Node count of a resolution node is `t₁.nodeCount + t₂.nodeCount + 1`. -/
 @[simp] theorem TreeResolutionDerivation.nodeCount_resolve {C₁ C₂ : Clause α} (v : α)
     (h₁ : (⟨v, true⟩ : Literal α) ∈ C₁) (h₂ : (⟨v, false⟩ : Literal α) ∈ C₂)
     (t₁ : TreeResolutionDerivation F C₁) (t₂ : TreeResolutionDerivation F C₂) :
     (TreeResolutionDerivation.resolve v h₁ h₂ t₁ t₂).nodeCount =
       t₁.nodeCount + t₂.nodeCount + 1 := by rfl
+
 /-- Full binary tree identity relating node count and leaf count. -/
 theorem TreeResolutionDerivation.nodeCount_eq_two_mul_leafCount_sub_one {C : Clause α}
     (t : TreeResolutionDerivation F C) : t.nodeCount = 2 * t.leafCount - 1 := by
@@ -114,6 +120,7 @@ theorem TreeResolutionDerivation.nodeCount_eq_two_mul_leafCount_sub_one {C : Cla
   | resolve _ _ _ t₁ t₂ ih₁ ih₂ =>
     have := t₁.one_le_leafCount; have := t₂.one_le_leafCount
     simp only [nodeCount_resolve, leafCount_resolve]; omega
+
 /-- Leaf count never exceeds node count. -/
 theorem TreeResolutionDerivation.leafCount_le_nodeCount {C : Clause α}
     (t : TreeResolutionDerivation F C) : t.leafCount ≤ t.nodeCount := by
@@ -124,9 +131,11 @@ def TreeResolutionDerivation.treeWidth : {C : Clause α} → TreeResolutionDeriv
   | C, .axiom_clause _ => C.card
   | _, .resolve (C₁ := C₁) (C₂ := C₂) v _ _ t₁ t₂ =>
       max (resolvent C₁ C₂ v).card (max t₁.treeWidth t₂.treeWidth)
+
 /-- Width of an axiom leaf is its clause cardinality. -/
 @[simp] theorem TreeResolutionDerivation.treeWidth_axiom_clause {C : Clause α} (hC : C ∈ F) :
     (TreeResolutionDerivation.axiom_clause hC).treeWidth = C.card := by rfl
+
 /-- Width of a resolution node is the maximum of the resolvent and subtree widths. -/
 @[simp] theorem TreeResolutionDerivation.treeWidth_resolve {C₁ C₂ : Clause α} (v : α)
     (h₁ : (⟨v, true⟩ : Literal α) ∈ C₁) (h₂ : (⟨v, false⟩ : Literal α) ∈ C₂)
@@ -139,6 +148,7 @@ private theorem foldr_max_append (l₁ l₂ : List ℕ) :
   induction l₁ with
   | nil => simp
   | cons a t ih => simp only [List.cons_append, List.foldr_cons, ih, max_assoc]
+
 private theorem valid_append_prefix (π : Derivation F) (l : List (Clause α))
     (i : Fin (π.steps ++ l).length) (hi : i.1 < π.steps.length) :
     (π.steps ++ l)[i] ∈ F ∨
@@ -150,6 +160,7 @@ private theorem valid_append_prefix (π : Derivation F) (l : List (Clause α))
   · refine Or.inr ⟨⟨j.1, by rw [List.length_append]; omega⟩,
       ⟨k.1, by rw [List.length_append]; omega⟩, v, hj, hk, ?_⟩
     simpa [List.getElem_append_left j.2, List.getElem_append_left k.2] using hres
+
 private def derivationAppend (π₁ π₂ : Derivation F) : Derivation F where
   steps := π₁.steps ++ π₂.steps
   valid i := by
@@ -168,6 +179,7 @@ private def derivationAppend (π₁ π₂ : Derivation F) : Derivation F where
           by dsimp only; omega, by dsimp only; omega, ?_⟩
         simpa [List.getElem_append_right (by omega : π₁.steps.length ≤ π₁.steps.length + j.1),
           List.getElem_append_right (by omega : π₁.steps.length ≤ π₁.steps.length + k.1)] using hres
+
 private def derivationSnoc (π : Derivation F) (C : Clause α)
     (hC : C ∈ F ∨ ∃ (j k : Fin π.steps.length) (v : α),
       IsResolvent π.steps[j] π.steps[k] v C) : Derivation F where
@@ -183,6 +195,7 @@ private def derivationSnoc (π : Derivation F) (C : Clause α)
           ⟨k.1, by rw [List.length_append]; omega⟩, v,
           by dsimp only; omega, by dsimp only; omega, ?_⟩
         simpa [List.getElem_append_left j.2, List.getElem_append_left k.2] using hres
+
 private def toDerivationAux :
     {C : Clause α} → (t : TreeResolutionDerivation F C) →
       { π : Derivation F // C ∈ π.steps ∧ π.size = t.nodeCount ∧ π.width = t.treeWidth }
@@ -215,25 +228,31 @@ private def toDerivationAux :
 /-- Converts a tree-like Resolution derivation into a DAG `Derivation`. -/
 def TreeResolutionDerivation.toDerivation {C : Clause α}
     (t : TreeResolutionDerivation F C) : Derivation F := (toDerivationAux t).1
+
 /-- The derived clause `C` occurs in `t.toDerivation.steps`. -/
 theorem TreeResolutionDerivation.mem_toDerivation_steps {C : Clause α}
     (t : TreeResolutionDerivation F C) : C ∈ t.toDerivation.steps := (toDerivationAux t).2.1
+
 /-- Exact size preservation under tree-to-DAG conversion. -/
 theorem TreeResolutionDerivation.toDerivation_size {C : Clause α}
     (t : TreeResolutionDerivation F C) : t.toDerivation.size = t.nodeCount :=
   (toDerivationAux t).2.2.1
+
 /-- Exact width preservation under tree-to-DAG conversion. -/
 theorem TreeResolutionDerivation.toDerivation_width {C : Clause α}
     (t : TreeResolutionDerivation F C) : t.toDerivation.width = t.treeWidth :=
   (toDerivationAux t).2.2.2
+
 /-- Converts a tree-like Resolution refutation into a DAG `ResolutionRefutation`. -/
 def TreeResolutionRefutation.toRefutation (T : TreeResolutionRefutation F) :
     ResolutionRefutation F where
   toDerivation := T.toDerivation
   empty_mem := T.mem_toDerivation_steps
+
 /-- Size of `T.toRefutation` equals `T.nodeCount`. -/
 theorem TreeResolutionRefutation.toRefutation_size (T : TreeResolutionRefutation F) :
     T.toRefutation.size = T.nodeCount := T.toDerivation_size
+
 /-- Width of `T.toRefutation` equals `T.treeWidth`. -/
 @[simp] theorem TreeResolutionRefutation.toRefutation_width (T : TreeResolutionRefutation F) :
     T.toRefutation.width = T.treeWidth := T.toDerivation_width
@@ -333,6 +352,7 @@ variable {α : Type u}
 private theorem mem_resolvent_left [DecidableEq α] {C₁ C₂ : Clause α} {v : α} {l : Literal α}
     (hne : l ≠ ⟨v, true⟩) (hl : l ∈ C₁) : l ∈ resolvent C₁ C₂ v := by
   rw [resolvent_apply]; exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hne, hl⟩)
+
 private theorem mem_resolvent_right [DecidableEq α] {C₁ C₂ : Clause α} {v : α} {l : Literal α}
     (hne : l ≠ ⟨v, false⟩) (hl : l ∈ C₂) : l ∈ resolvent C₁ C₂ v := by
   rw [resolvent_apply]; exact Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hne, hl⟩)
@@ -677,24 +697,29 @@ section PigeonholeLowerBound
 /-- Pigeon clause `P_i = ⋁_{j < n} x_{i,j}` asserting pigeon `i` occupies some hole. -/
 def phpPigeonClause (n : ℕ) (i : Fin (n + 1)) : Clause (Fin (n + 1) × Fin n) :=
   Finset.univ.image fun j : Fin n ↦ (⟨(i, j), true⟩ : Literal (Fin (n + 1) × Fin n))
+
 /-- Hole clause `H_{i₁,i₂,j} = ¬x_{i₁,j} ∨ ¬x_{i₂,j}` forbidding two pigeons in hole `j`. -/
 def phpHoleClause (n : ℕ) (i₁ i₂ : Fin (n + 1)) (j : Fin n) : Clause (Fin (n + 1) × Fin n) :=
   {(⟨(i₁, j), false⟩ : Literal (Fin (n + 1) × Fin n)), ⟨(i₂, j), false⟩}
+
 /-- The propositional pigeonhole principle CNF formula `PHP_n^{n+1}`. -/
 def phpFormula (n : ℕ) : CNFFormula (Fin (n + 1) × Fin n) :=
   (Finset.univ.image (phpPigeonClause n)) ∪
     ((Finset.univ.filter fun p : Fin (n + 1) × Fin (n + 1) ↦ p.1 ≠ p.2).biUnion
       fun p ↦ Finset.univ.image fun j : Fin n ↦ phpHoleClause n p.1 p.2 j)
+
 /-- Membership characterization for `phpPigeonClause`. -/
 @[simp] theorem mem_phpPigeonClause {n : ℕ} {i : Fin (n + 1)}
     {l : Literal (Fin (n + 1) × Fin n)} :
     l ∈ phpPigeonClause n i ↔ ∃ j : Fin n, (⟨(i, j), true⟩ : Literal _) = l := by
   simp [phpPigeonClause]
+
 /-- Membership characterization for `phpHoleClause`. -/
 @[simp] theorem mem_phpHoleClause {n : ℕ} {i₁ i₂ : Fin (n + 1)} {j : Fin n}
     {l : Literal (Fin (n + 1) × Fin n)} :
     l ∈ phpHoleClause n i₁ i₂ j ↔ l = ⟨(i₁, j), false⟩ ∨ l = ⟨(i₂, j), false⟩ := by
   simp [phpHoleClause]
+
 /-- Membership characterization for `phpFormula`. -/
 @[simp] theorem mem_phpFormula {n : ℕ} {C : Clause (Fin (n + 1) × Fin n)} :
     C ∈ phpFormula n ↔
@@ -731,15 +756,19 @@ theorem phpFormula_unsat (n : ℕ) : ¬ IsSatisfiable (phpFormula n) := by
 
 private def FalsifiesClause {α : Type u} (ρ : α → Option Bool) (C : Clause α) : Prop :=
   ∀ l ∈ C, ρ l.var = some (!l.polarity)
+
 private def IsPartialMatchingAssign (n : ℕ) (ρ : Fin (n + 1) × Fin n → Option Bool) : Prop :=
   (∀ i j₁ j₂, ρ (i, j₁) = some true → ρ (i, j₂) = some true → j₁ = j₂) ∧
     (∀ i₁ i₂ j, ρ (i₁, j) = some true → ρ (i₂, j) = some true → i₁ = i₂)
+
 private def matchedHoles (n : ℕ) (ρ : Fin (n + 1) × Fin n → Option Bool) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦ ∃ i : Fin (n + 1), ρ (i, j) = some true
+
 private def blockedUnmatchedHoles (n : ℕ) (ρ : Fin (n + 1) × Fin n → Option Bool)
     (i : Fin (n + 1)) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦
     ρ (i, j) = some false ∧ ∀ i' : Fin (n + 1), ρ (i', j) ≠ some true
+
 private def DelayerInv (n : ℕ) (ρ : Fin (n + 1) × Fin n → Option Bool) (pts : ℕ) : Prop :=
   IsPartialMatchingAssign n ρ ∧
     ∀ i : Fin (n + 1), (∀ j : Fin n, ρ (i, j) ≠ some true) →
@@ -942,6 +971,7 @@ variable {V : Type*} [Fintype V]
 /-- Total charge of `χ : V → Bool` is odd. -/
 def tseitinTotalChargeOdd (χ : V → Bool) : Prop :=
   (Finset.univ.filter fun v : V ↦ χ v = true).card % 2 = 1
+
 /-- Definitional unfolding of `tseitinTotalChargeOdd`. -/
 @[simp] theorem tseitinTotalChargeOdd_iff (χ : V → Bool) :
     tseitinTotalChargeOdd χ ↔ (Finset.univ.filter fun v : V ↦ χ v = true).card % 2 = 1 := Iff.rfl
@@ -951,13 +981,16 @@ variable [DecidableEq V]
 /-- Edge variable type for Tseitin formulas on a finite graph `G`. -/
 abbrev tseitinEdgeVar (G : SimpleGraph V) [DecidableRel G.Adj] :=
   { e : Sym2 V // e ∈ G.edgeFinset }
+
 /-- Finite set of edge variables incident to a vertex `v` in `G`. -/
 def incidentEdgeVars (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
     Finset (tseitinEdgeVar G) := Finset.univ.filter fun e ↦ v ∈ e.1
+
 /-- Membership characterization for `incidentEdgeVars`. -/
 @[simp] theorem mem_incidentEdgeVars {G : SimpleGraph V} [DecidableRel G.Adj]
     {v : V} {e : tseitinEdgeVar G} : e ∈ incidentEdgeVars G v ↔ v ∈ e.1 := by
   simp [incidentEdgeVars]
+
 /-- The number of incident edge variables at `v` equals `G.degree v`. -/
 theorem card_incidentEdgeVars_eq_degree (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
     (incidentEdgeVars G v).card = G.degree v := by
@@ -967,27 +1000,33 @@ theorem card_incidentEdgeVars_eq_degree (G : SimpleGraph V) [DecidableRel G.Adj]
     exact SimpleGraph.mem_incidenceFinset.mpr ⟨G.mem_edgeFinset.mp e.2, mem_incidentEdgeVars.mp he⟩
   · intro e he; rw [SimpleGraph.mem_incidenceFinset] at he
     exact ⟨⟨e, G.mem_edgeFinset.mpr he.1⟩, mem_incidentEdgeVars.mpr he.2, rfl⟩
+
 /-- Mod-2 parity of the `true`-assigned edges incident to `v` under `σ`. -/
 def tseitinVertexParity (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : tseitinEdgeVar G → Bool) (v : V) : Bool :=
   (((incidentEdgeVars G v).filter fun e ↦ σ e = true).card % 2 == 1)
+
 /-- Definitional unfolding of `tseitinVertexParity`. -/
 theorem tseitinVertexParity_def (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : tseitinEdgeVar G → Bool) (v : V) :
     tseitinVertexParity G σ v =
       (((incidentEdgeVars G v).filter fun e ↦ σ e = true).card % 2 == 1) := by rfl
+
 /-- Clause forbidding the exact local truth-set `A ⊆ incidentEdgeVars G v` at vertex `v`. -/
 def tseitinForbidClause (G : SimpleGraph V) [DecidableRel G.Adj] (v : V)
     (A : Finset (tseitinEdgeVar G)) : Clause (tseitinEdgeVar G) :=
   (incidentEdgeVars G v).image fun e ↦ (⟨e, decide (e ∉ A)⟩ : Literal (tseitinEdgeVar G))
+
 /-- Tseitin parity clauses enforcing `tseitinVertexParity G σ v = χ v` at vertex `v`. -/
 def tseitinVertexClauses (G : SimpleGraph V) [DecidableRel G.Adj] (χ : V → Bool) (v : V) :
     CNFFormula (tseitinEdgeVar G) :=
   ((incidentEdgeVars G v).powerset.filter fun A ↦ (A.card % 2 == 1) ≠ χ v).image
     (tseitinForbidClause G v)
+
 /-- Tseitin CNF subformula restricted to a vertex subset `S : Finset V`. -/
 def tseitinSubCNF (G : SimpleGraph V) [DecidableRel G.Adj] (χ : V → Bool) (S : Finset V) :
     CNFFormula (tseitinEdgeVar G) := S.biUnion (tseitinVertexClauses G χ)
+
 /-- Full Tseitin CNF formula `Tseitin(G, χ)` over all vertices of `G`. -/
 def tseitinCNF (G : SimpleGraph V) [DecidableRel G.Adj] (χ : V → Bool) :
     CNFFormula (tseitinEdgeVar G) := tseitinSubCNF G χ Finset.univ
@@ -1070,13 +1109,18 @@ theorem maxClauseWidth_tseitinCNF_le (G : SimpleGraph V) [DecidableRel G.Adj] (�
     ((card_incidentEdgeVars_eq_degree G v).le.trans (G.degree_le_maxDegree v))
 
 private def boolToZMod2 (b : Bool) : ZMod 2 := if b then 1 else 0
+
 private theorem boolToZMod2_eq_iff (b₁ b₂ : Bool) :
     boolToZMod2 b₁ = boolToZMod2 b₂ ↔ b₁ = b₂ := by cases b₁ <;> cases b₂ <;> decide
+
 private theorem boolToZMod2_not (b : Bool) :
     boolToZMod2 (!b) = boolToZMod2 b + 1 := by cases b <;> decide
+
 private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by fin_cases a <;> decide
+
 private theorem boolToZMod2_add_one_eq_of_ne {b₁ b₂ : Bool} (h : b₁ ≠ b₂) :
     boolToZMod2 b₁ + 1 = boolToZMod2 b₂ := by cases b₁ <;> cases b₂ <;> simp at h <;> decide
+
 private theorem boolToZMod2_card_mod_two {ι : Type*} (s : Finset ι) (f : ι → Bool) :
     boolToZMod2 ((s.filter fun x ↦ f x = true).card % 2 == 1) = ∑ x ∈ s, boolToZMod2 (f x) := by
   have hsum : (∑ x ∈ s, boolToZMod2 (f x)) = ((s.filter fun x ↦ f x = true).card : ZMod 2) := by
@@ -1085,10 +1129,12 @@ private theorem boolToZMod2_card_mod_two {ι : Type*} (s : Finset ι) (f : ι �
   rw [hsum, ← ZMod.natCast_mod]
   rcases Nat.mod_two_eq_zero_or_one (s.filter fun x ↦ f x = true).card with h | h <;>
     simp [h, boolToZMod2]
+
 private theorem zmod2_parity_eq (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : tseitinEdgeVar G → Bool) (v : V) :
     boolToZMod2 (tseitinVertexParity G σ v) =
       ∑ e ∈ incidentEdgeVars G v, boolToZMod2 (σ e) := boolToZMod2_card_mod_two _ σ
+
 private theorem sum_zmod2_parity_eq_zero (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : tseitinEdgeVar G → Bool) : (∑ v : V, boolToZMod2 (tseitinVertexParity G σ v)) = 0 := by
   simp_rw [zmod2_parity_eq, incidentEdgeVars, Finset.sum_filter]; rw [Finset.sum_comm]

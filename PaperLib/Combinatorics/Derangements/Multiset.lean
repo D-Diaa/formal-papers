@@ -236,12 +236,14 @@ private theorem biUnionEquivSigmaCard_fst_eq_iff {α ι : Type*} [DecidableEq α
     {A : ι → Finset α} (hA : Pairwise (_root_.Disjoint on A)) (σ : multisetDerangementsOn A) :
     ((multisetDerangementsOnEquiv hA σ : Perm (Σ i : ι, Fin (A i).card))) =
       (biUnionEquivSigmaCard hA).permCongr σ.1 := rfl
+
 /-- `PaperLib.Equiv.Perm.multisetDerangementsOnEquiv` preserves `TauCeti.orbitCount`. -/
 theorem orbitCount_multisetDerangementsOnEquiv {α ι : Type*} [DecidableEq α] [Fintype ι]
     {A : ι → Finset α} (hA : Pairwise (_root_.Disjoint on A)) (σ : multisetDerangementsOn A) :
     TauCeti.orbitCount (multisetDerangementsOnEquiv hA σ : Perm (Σ i : ι, Fin (A i).card)) =
       TauCeti.orbitCount σ.1 := by
   rw [multisetDerangementsOnEquiv_apply_coe, _root_.Equiv.orbitCount_permCongr]
+
 /-- Cardinality equality between `multisetDerangementsOn A` and
 `multisetDerangements (fun i ↦ (A i).card)` for pairwise-disjoint `A`. -/
 theorem card_multisetDerangementsOn_eq {α ι : Type*} [DecidableEq α] [Fintype ι] [DecidableEq ι]

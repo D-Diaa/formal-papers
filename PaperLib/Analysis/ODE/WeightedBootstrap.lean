@@ -44,15 +44,25 @@ open scoped BigOperators ENNReal
 
 /-- Truncated time weight `σ(t) = min 1 t` on `ℝ`. -/
 def timeWeight (t : ℝ) : ℝ := min 1 t
+
 lemma timeWeight_def (t : ℝ) : timeWeight t = min 1 t := rfl
+
 lemma timeWeight_zero : timeWeight 0 = 0 := by simp [timeWeight]
+
 lemma timeWeight_one : timeWeight 1 = 1 := by simp [timeWeight]
+
 @[simp] lemma timeWeight_of_le_one {t : ℝ} (ht : t ≤ 1) : timeWeight t = t := min_eq_right ht
+
 @[simp] lemma timeWeight_of_one_le {t : ℝ} (ht : 1 ≤ t) : timeWeight t = 1 := min_eq_left ht
+
 lemma timeWeight_of_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ timeWeight t := le_min zero_le_one ht
+
 lemma timeWeight_pos {t : ℝ} (ht : 0 < t) : 0 < timeWeight t := lt_min zero_lt_one ht
+
 @[simp] lemma timeWeight_le_one (t : ℝ) : timeWeight t ≤ 1 := min_le_left 1 t
+
 @[simp] lemma timeWeight_le_self (t : ℝ) : timeWeight t ≤ t := min_le_right 1 t
+
 lemma measurable_timeWeight : Measurable timeWeight := measurable_const.min measurable_id
 
 /-- Integrability of `(timeWeight τ) ^ (-α)` on `(0, t)` for any `α < 1`. -/

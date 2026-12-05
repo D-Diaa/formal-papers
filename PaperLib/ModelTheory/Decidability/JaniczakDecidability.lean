@@ -92,7 +92,9 @@ def encodeBoolExpr : JaniczakBoolExpr → ℕ
   | .imp e₁ e₂ => Nat.pair 2 (Nat.pair (encodeBoolExpr e₁) (encodeBoolExpr e₂))
 
 @[simp] theorem encodeBoolExpr_bot : encodeBoolExpr .bot = 0 := by rfl
+
 @[simp] theorem encodeBoolExpr_atom (n : ℕ) : encodeBoolExpr (.atom n) = Nat.pair 1 n := by rfl
+
 @[simp] theorem encodeBoolExpr_imp (e₁ e₂ : JaniczakBoolExpr) :
     encodeBoolExpr (.imp e₁ e₂) = Nat.pair 2 (Nat.pair (encodeBoolExpr e₁) (encodeBoolExpr e₂)) :=
   by rfl

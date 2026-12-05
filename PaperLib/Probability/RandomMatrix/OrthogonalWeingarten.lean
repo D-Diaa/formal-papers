@@ -55,49 +55,60 @@ section DefsAndGram
 def pairingDelta {d k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k)))
     (i : Fin (2 * k) → Fin d) : ℝ :=
   if ∀ r : Fin (2 * k), i (p.val r) = i r then 1 else 0
+
 /-- Definitional unfolding of `Matrix.pairingDelta`. -/
 theorem pairingDelta_def {d k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k)))
     (i : Fin (2 * k) → Fin d) :
     pairingDelta p i = if ∀ r : Fin (2 * k), i (p.val r) = i r then 1 else 0 := rfl
+
 @[simp, grind =] theorem pairingDelta_eq_one_iff {d k : ℕ}
     {p : TauCeti.PerfectMatching (Fin (2 * k))} {i : Fin (2 * k) → Fin d} :
     pairingDelta p i = 1 ↔ ∀ r : Fin (2 * k), i (p.val r) = i r := by
   rw [pairingDelta_def]; split_ifs with h <;> simp [h]
+
 @[simp, grind =] theorem pairingDelta_eq_zero_iff {d k : ℕ}
     {p : TauCeti.PerfectMatching (Fin (2 * k))} {i : Fin (2 * k) → Fin d} :
     pairingDelta p i = 0 ↔ ¬ ∀ r : Fin (2 * k), i (p.val r) = i r := by
   rw [pairingDelta_def]; split_ifs with h <;> simp [h]
+
 /-- If `i` is constant on every arc of `p`, then `pairingDelta p i = 1`. -/
 theorem pairingDelta_of_forall {d k : ℕ} {p : TauCeti.PerfectMatching (Fin (2 * k))}
     {i : Fin (2 * k) → Fin d} (h : ∀ r : Fin (2 * k), i (p.val r) = i r) :
     pairingDelta p i = 1 := pairingDelta_eq_one_iff.mpr h
+
 /-- If `i` fails to be constant on some arc of `p`, then `pairingDelta p i = 0`. -/
 theorem pairingDelta_of_not_forall {d k : ℕ} {p : TauCeti.PerfectMatching (Fin (2 * k))}
     {i : Fin (2 * k) → Fin d} (h : ¬ ∀ r : Fin (2 * k), i (p.val r) = i r) :
     pairingDelta p i = 0 := pairingDelta_eq_zero_iff.mpr h
+
 @[simp, grind =] theorem pairingDelta_mul_self {d k : ℕ}
     (p : TauCeti.PerfectMatching (Fin (2 * k))) (i : Fin (2 * k) → Fin d) :
     pairingDelta p i * pairingDelta p i = pairingDelta p i := by
   rw [pairingDelta_def]; split_ifs <;> ring
+
 /-- `pairingDelta p i` is nonnegative. -/
 theorem pairingDelta_nonneg {d k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k)))
     (i : Fin (2 * k) → Fin d) : 0 ≤ pairingDelta p i := by
   rw [pairingDelta_def]; split_ifs <;> norm_num
+
 /-- Number of alternating loops formed by the union of two perfect matchings `p₁, p₂` of
 `Fin (2 * k)`, defined as the quotient cardinality of `b = p₂.val a ∨ b = p₁.val a`. -/
 def pairingLoopCount {k : ℕ} (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * k))) : ℕ :=
   Nat.card
     (Quotient (Relation.EqvGen.setoid fun a b : Fin (2 * k) ↦ b = p₂.val a ∨ b = p₁.val a))
+
 /-- Definitional unfolding of `Matrix.pairingLoopCount`. -/
 theorem pairingLoopCount_def {k : ℕ} (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * k))) :
     pairingLoopCount p₁ p₂ =
       Nat.card (Quotient
         (Relation.EqvGen.setoid fun a b : Fin (2 * k) ↦ b = p₂.val a ∨ b = p₁.val a)) := rfl
+
 /-- **Cycle-reversal loop identity**: twice `pairingLoopCount p₁ p₂` equals `TauCeti.orbitCount`
 of `p₁.val * p₂.val`. -/
 theorem two_mul_pairingLoopCount {k : ℕ} (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * k))) :
     2 * pairingLoopCount p₁ p₂ = TauCeti.orbitCount (p₁.val * p₂.val) :=
   p₁.prop.two_mul_card_quotient_eqvGen p₂.prop
+
 /-- Symmetry of `Matrix.pairingLoopCount`. -/
 theorem pairingLoopCount_comm {k : ℕ} (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * k))) :
     pairingLoopCount p₁ p₂ = pairingLoopCount p₂ p₁ := by
@@ -105,43 +116,55 @@ theorem pairingLoopCount_comm {k : ℕ} (p₁ p₂ : TauCeti.PerfectMatching (Fi
       fun a b : Fin (2 * k) ↦ b = p₁.val a ∨ b = p₂.val a :=
     funext fun _ ↦ funext fun _ ↦ propext or_comm
   rw [pairingLoopCount_def, pairingLoopCount_def, hrel]
+
 @[simp, grind =] theorem pairingLoopCount_self {k : ℕ}
     (p : TauCeti.PerfectMatching (Fin (2 * k))) : pairingLoopCount p p = k := by
   have hmul : p.val * p.val = 1 := Equiv.ext p.apply_apply
   have h2 := two_mul_pairingLoopCount p p
   rw [hmul, TauCeti.orbitCount_one, Nat.card_eq_fintype_card, Fintype.card_fin] at h2; omega
+
 /-- Combinatorial pairing Gram matrix `G_{d, k}(p₁, p₂) = d ^ pairingLoopCount p₁ p₂`. -/
 def pairingGram (d k : ℕ) :
     Matrix (TauCeti.PerfectMatching (Fin (2 * k))) (TauCeti.PerfectMatching (Fin (2 * k))) ℝ :=
   Matrix.of fun p₁ p₂ ↦ (d : ℝ) ^ pairingLoopCount p₁ p₂
+
 /-- Definitional unfolding of `Matrix.pairingGram`. -/
 theorem pairingGram_def (d k : ℕ) :
     pairingGram d k =
       Matrix.of fun p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * k)) ↦
         (d : ℝ) ^ pairingLoopCount p₁ p₂ := rfl
+
 @[simp, grind =] theorem pairingGram_apply (d k : ℕ)
     (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * k))) :
     pairingGram d k p₁ p₂ = (d : ℝ) ^ pairingLoopCount p₁ p₂ := rfl
+
 @[simp, grind =] theorem pairingGram_transpose (d k : ℕ) : (pairingGram d k)ᵀ = pairingGram d k :=
   Matrix.ext fun _ _ ↦ by simp only [transpose_apply, pairingGram_apply, pairingLoopCount_comm]
+
 /-- `Matrix.pairingGram d k` is Hermitian over `ℝ`. -/
 theorem isHermitian_pairingGram (d k : ℕ) : (pairingGram d k).IsHermitian := by
   rw [IsHermitian, conjTranspose_eq_transpose_of_trivial, pairingGram_transpose]
+
 /-- Nonsingular orthogonal Weingarten matrix `(pairingGram d k)⁻¹`. -/
 def orthWeingarten (d k : ℕ) :
     Matrix (TauCeti.PerfectMatching (Fin (2 * k))) (TauCeti.PerfectMatching (Fin (2 * k))) ℝ :=
   (pairingGram d k)⁻¹
+
 /-- Definitional unfolding of `Matrix.orthWeingarten`. -/
 theorem orthWeingarten_def (d k : ℕ) : orthWeingarten d k = (pairingGram d k)⁻¹ := rfl
+
 @[simp, grind =] theorem orthWeingarten_transpose (d k : ℕ) :
     (orthWeingarten d k)ᵀ = orthWeingarten d k := by
   rw [orthWeingarten_def, transpose_nonsing_inv, pairingGram_transpose]
+
 /-- Moore–Penrose orthogonal Weingarten matrix `(pairingGram d k).pinv`. -/
 def orthWeingartenPinv (d k : ℕ) :
     Matrix (TauCeti.PerfectMatching (Fin (2 * k))) (TauCeti.PerfectMatching (Fin (2 * k))) ℝ :=
   (pairingGram d k).pinv
+
 /-- Definitional unfolding of `Matrix.orthWeingartenPinv`. -/
 theorem orthWeingartenPinv_def (d k : ℕ) : orthWeingartenPinv d k = (pairingGram d k).pinv := rfl
+
 @[simp, grind =] theorem orthWeingartenPinv_transpose (d k : ℕ) :
     (orthWeingartenPinv d k)ᵀ = orthWeingartenPinv d k := by
   rw [orthWeingartenPinv_def, ← conjTranspose_eq_transpose_of_trivial, ← pinv_conjTranspose,
@@ -208,6 +231,7 @@ private lemma min_arc_lt_apply {k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * 
   rcases lt_or_gt_of_ne (p.apply_ne r) with hlt | hgt
   · rw [min_eq_right hlt.le, p.apply_apply]; exact hlt
   · rw [min_eq_left hgt.le]; exact hgt
+
 private lemma card_upperArcs {k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k))) :
     Fintype.card {x : Fin (2 * k) // x < p.val x} = k := by
   let e : {x : Fin (2 * k) // x < p.val x} ≃ {x : Fin (2 * k) // ¬ x < p.val x} :=
@@ -218,6 +242,7 @@ private lemma card_upperArcs {k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k)
       right_inv := fun y ↦ Subtype.ext (p.apply_apply y.1) }
   have hcompl := Fintype.card_subtype_compl (fun x : Fin (2 * k) ↦ x < p.val x)
   have heq := Fintype.card_congr e; rw [Fintype.card_fin] at hcompl; omega
+
 private lemma exists_separating_multiIndex {d k : ℕ} (hkd : k ≤ d)
     (p : TauCeti.PerfectMatching (Fin (2 * k))) :
     ∃ i : Fin (2 * k) → Fin d, ∀ q : TauCeti.PerfectMatching (Fin (2 * k)),
@@ -241,6 +266,7 @@ private lemma exists_separating_multiIndex {d k : ℕ} (hkd : k ≤ d)
     · exact ((congrArg p.val (h1.symm.trans (hmin.trans h2))).symm.trans
         (p.apply_apply (q.val r))).symm
     · exact absurd (p.val.injective (h1.symm.trans (hmin.trans h2))) (q.apply_ne r)
+
 /-- **Positive definiteness of `Matrix.pairingGram` for `k ≤ d`**: whenever `k ≤ d` (including
 `k = 0, d = 0`), `pairingGram d k` is symmetric positive definite. -/
 theorem posDef_pairingGram_of_le {d k : ℕ} (hkd : k ≤ d) : (pairingGram d k).PosDef := by
@@ -260,15 +286,19 @@ theorem posDef_pairingGram_of_le {d k : ℕ} (hkd : k ≤ d) : (pairingGram d k)
   rw [hquad]
   exact Finset.sum_pos' (fun i _ ↦ sq_nonneg ((Δ *ᵥ x) i))
     ⟨i₀, Finset.mem_univ i₀, sq_pos_of_ne_zero hi₀⟩
+
 /-- For `k ≤ d`, `pairingGram d k` has strictly positive determinant. -/
 theorem det_pairingGram_pos_of_le {d k : ℕ} (hkd : k ≤ d) : 0 < (pairingGram d k).det :=
   (posDef_pairingGram_of_le hkd).det_pos
+
 /-- For `k ≤ d`, `(pairingGram d k).det` is a unit in `ℝ`. -/
 theorem isUnit_det_pairingGram_of_le {d k : ℕ} (hkd : k ≤ d) : IsUnit (pairingGram d k).det :=
   isUnit_iff_ne_zero.mpr (det_pairingGram_pos_of_le hkd).ne'
+
 /-- For `k ≤ d`, `pairingGram d k` is invertible (`IsUnit`). -/
 theorem isUnit_pairingGram_of_le {d k : ℕ} (hkd : k ≤ d) : IsUnit (pairingGram d k) :=
   (isUnit_iff_isUnit_det _).mpr (isUnit_det_pairingGram_of_le hkd)
+
 /-- In the stable range `k ≤ d`, `orthWeingarten d k = orthWeingartenPinv d k`. -/
 theorem orthWeingarten_eq_orthWeingartenPinv_of_le {d k : ℕ} (hkd : k ≤ d) :
     orthWeingarten d k = orthWeingartenPinv d k := by
@@ -324,14 +354,17 @@ theorem integral_prod_odd_orthogonalHaarProbMeasure {d k : ℕ}
     rw [Odd.neg_one_pow ⟨k, rfl⟩, neg_one_mul]
   have hinv : ∫ R, f (g * R) ∂μ = ∫ R, f R ∂μ := integral_mul_left_eq_self f g
   simp_rw [hmul, integral_neg] at hinv; linarith
+
 private def stdAdjPerfectMatching (k : ℕ) : TauCeti.PerfectMatching (Fin (2 * k)) :=
   let adj : Fin (2 * k) → Fin (2 * k) := fun x ↦ ⟨2 * (x.1 / 2) + (1 - x.1 % 2), by omega⟩
   have hadj : ∀ x, adj (adj x) = x := fun x ↦ Fin.ext (by dsimp only [adj]; omega)
   ⟨{ toFun := adj, invFun := adj, left_inv := hadj, right_inv := hadj },
     TauCeti.isPerfectMatching_iff.mpr ⟨hadj, fun x hx ↦ by
       have hv : (adj x).1 = x.1 := congrArg Fin.val hx; dsimp only [adj] at hv; omega⟩⟩
+
 private lemma stdAdjPerfectMatching_val {k : ℕ} (x : Fin (2 * k)) :
     ((stdAdjPerfectMatching k).val x).1 = 2 * (x.1 / 2) + (1 - x.1 % 2) := rfl
+
 private lemma pairingMultilinear_single_eq_pairingDelta {d k : ℕ}
     (σ : Equiv.Perm (Fin (2 * k))) (i : Fin (2 * k) → Fin d) :
     pairingMultilinear d k σ (fun r ↦ Pi.single (i r) (1 : ℝ)) =
@@ -360,12 +393,15 @@ private lemma pairingMultilinear_single_eq_pairingDelta {d k : ℕ}
           p.apply_eq_of_apply_eq (hp_even r), hno r]
     obtain ⟨r₀, hr₀⟩ := hex
     exact Finset.prod_eq_zero (Finset.mem_univ r₀) (ite_eq_right hr₀)
+
 private def kroneckerOrth {d m : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin m → Fin d) (Fin m → Fin d) ℝ := Matrix.of fun i j ↦ ∏ r : Fin m, A (i r) (j r)
+
 private lemma kroneckerOrth_mul {d m : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) :
     kroneckerOrth (m := m) (A * B) = kroneckerOrth A * kroneckerOrth B := by
   ext i l; simp only [kroneckerOrth, of_apply, Matrix.mul_apply]
   rw [Fintype.prod_sum]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.prod_mul_distrib
+
 private def splitArcEquiv {k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k))) :
     {x : Fin (2 * k) // x < p.val x} ⊕ {x : Fin (2 * k) // x < p.val x} ≃ Fin (2 * k) where
   toFun | Sum.inl x => x.1 | Sum.inr x => p.val x.1
@@ -386,6 +422,7 @@ private def splitArcEquiv {k : ℕ} (p : TauCeti.PerfectMatching (Fin (2 * k))) 
     dsimp only; split_ifs
     · rfl
     · exact p.apply_apply r
+
 private lemma kroneckerOrth_mul_pairingDelta {d k : ℕ}
     (g : Matrix.orthogonalGroup (Fin d) ℝ) (p : TauCeti.PerfectMatching (Fin (2 * k)))
     (i : Fin (2 * k) → Fin d) :
@@ -452,11 +489,13 @@ private lemma kroneckerOrth_mul_pairingDelta {d k : ℕ}
       · exact (hno ⟨r, hgt⟩).symm
     obtain ⟨x₀, hx₀⟩ := hex
     exact Finset.prod_eq_zero (Finset.mem_univ x₀) (ite_eq_right hx₀)
+
 private lemma prod_erase_update {d m : ℕ} [DecidableEq (Fin m)]
     (v : Fin m → Fin d → ℝ) (r₀ : Fin m) (z : Fin d → ℝ) (i : Fin m → Fin d) :
     (∏ r ∈ Finset.univ.erase r₀, Function.update v r₀ z r (i r)) =
       ∏ r ∈ Finset.univ.erase r₀, v r (i r) :=
   Finset.prod_congr rfl fun r hr ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hr)]
+
 private def tensorMultilinear {d m : ℕ} (x : (Fin m → Fin d) → ℝ) :
     MultilinearMap (RingHom.id ℝ) (fun _ : Fin m ↦ Fin d → ℝ) ℝ where
   toFun v := ∑ i : Fin m → Fin d, (∏ r : Fin m, v r (i r)) * x i
@@ -472,6 +511,7 @@ private def tensorMultilinear {d m : ℕ} (x : (Fin m → Fin d) → ℝ) :
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ r₀),
       ← Finset.mul_prod_erase _ _ (Finset.mem_univ r₀)]
     simp only [Function.update_self, Pi.smul_apply, smul_eq_mul, prod_erase_update]; ring
+
 private lemma tensorMultilinear_single {d m : ℕ} (x : (Fin m → Fin d) → ℝ) (i : Fin m → Fin d) :
     tensorMultilinear x (fun r ↦ Pi.single (i r) (1 : ℝ)) = x i := by
   classical
@@ -482,6 +522,7 @@ private lemma tensorMultilinear_single {d m : ℕ} (x : (Fin m → Fin d) → �
   · intro j _ hji; obtain ⟨r₀, hr₀⟩ := Function.ne_iff.mp hji
     rw [Finset.prod_eq_zero (Finset.mem_univ r₀) (by simp [hr₀]), zero_mul]
   · intro hi; exact absurd (Finset.mem_univ i) hi
+
 private lemma exists_delta_comb_of_kroneckerOrth_invariant {d k : ℕ}
     {x : (Fin (2 * k) → Fin d) → ℝ}
     (hinv : ∀ g : Matrix.orthogonalGroup (Fin d) ℝ,
@@ -540,6 +581,7 @@ private lemma exists_delta_comb_of_kroneckerOrth_invariant {d k : ℕ}
           simp only [_root_.smul_apply, hc i, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ ↦ by ring⟩) hsub
   exact ⟨c, fun i ↦ (tensorMultilinear_single x i).symm.trans (hc i)⟩
+
 /-- **Collins–Matsumoto orthogonal Haar Weingarten integration (Moore–Penrose form)**: for *all*
 `d, k : ℕ` and `i, j : Fin (2 * k) → Fin d`, the orthogonal Haar integral of
 `∏ r, R (i r) (j r)` equals the bilinear pairing contraction against `orthWeingartenPinv d k`. -/
@@ -617,6 +659,7 @@ theorem integral_prod_orthogonalHaarProbMeasure_pinv {d k : ℕ} (i j : Fin (2 *
   simp only [M, P, Δ, Matrix.mul_apply, transpose_apply, of_apply, Finset.sum_mul] at hij
   rw [hij, Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- **Collins–Matsumoto orthogonal Haar Weingarten integration** (`k ≤ d`): when `k ≤ d`, the Haar
 expectation of `∏ r : Fin (2 * k), R (i r) (j r)` contracts against `Matrix.orthWeingarten d k`. -/
 theorem integral_prod_orthogonalHaarProbMeasure {d k : ℕ} (hkd : k ≤ d)
@@ -642,6 +685,7 @@ private instance instUniquePerfectMatchingFinTwo :
     fin_cases x <;>
       (revert hne; generalize p.val _ = y;
        fin_cases y <;> intro hne <;> first | exact absurd rfl hne | decide)
+
 /-- Unconditional `k = 1` Moore–Penrose Weingarten evaluation: for every `d : ℕ` (including `d = 0`
 via `(0 : ℝ)⁻¹ = 0`), `orthWeingartenPinv d 1 p₁ p₂ = (d : ℝ)⁻¹`. -/
 theorem orthWeingartenPinv_one (d : ℕ) (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * 1))) :
@@ -659,11 +703,13 @@ theorem orthWeingartenPinv_one (d : ℕ) (p₁ p₂ : TauCeti.PerfectMatching (F
         pairingLoopCount_self, pow_one, B, of_apply, one_apply_eq]
       exact mul_inv_cancel₀ ((Nat.cast_ne_zero (R := ℝ)).mpr hd.ne')
     rw [Matrix.inv_eq_right_inv hmul]; rfl
+
 /-- Explicit `k = 1` orthogonal Weingarten formula: for `1 ≤ d`,
 `orthWeingarten d 1 p₁ p₂ = (d : ℝ)⁻¹`. -/
 theorem orthWeingarten_one {d : ℕ} (hd : 1 ≤ d)
     (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * 1))) : orthWeingarten d 1 p₁ p₂ = (d : ℝ)⁻¹ := by
   rw [orthWeingarten_eq_orthWeingartenPinv_of_le hd, orthWeingartenPinv_one]
+
 /-- **Quadratic orthogonal Haar moment formula (`k = 1`)**: for every `d : ℕ` and
 `i₁, i₂, j₁, j₂ : Fin d`,
 `∫ R, R i₁ j₁ * R i₂ j₂ ∂orthogonalHaarProbMeasure d = if i₁ = i₂ ∧ j₁ = j₂ then d⁻¹ else 0`. -/
@@ -691,14 +737,17 @@ theorem integral_two_orthogonalHaarProbMeasure {d : ℕ} (i₁ i₂ j₁ j₂ : 
   rw [hprod, integral_prod_orthogonalHaarProbMeasure_pinv]
   simp only [Finset.univ_unique, Finset.sum_singleton, orthWeingartenPinv_one, i, j, hdelta]
   by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj]
+
 private lemma pairingLoopCount_fin_four (p₁ p₂ : TauCeti.PerfectMatching (Fin (2 * 2))) :
     pairingLoopCount p₁ p₂ = if p₁ = p₂ then 2 else 1 := by
   have h2 := two_mul_pairingLoopCount p₁ p₂; have horb := p₁.prop.orbitCount_mul_fin_four p₂.prop
   have heq : (p₁.val = p₂.val) ↔ (p₁ = p₂) := Subtype.ext_iff.symm
   simp only [horb, heq] at h2; split_ifs at h2 ⊢ <;> omega
+
 private lemma card_perfectMatching_fin_four :
     Fintype.card (TauCeti.PerfectMatching (Fin (2 * 2))) = 3 := by
   simpa using TauCeti.card_perfectMatching (Fin 4) (m := 2) (Fintype.card_fin 4)
+
 /-- Explicit `k = 2` orthogonal Weingarten formula: for `1 < d`, `orthWeingarten d 2 p₁ p₂` equals
 `(d + 1) / (d * (d - 1) * (d + 2))` if `p₁ = p₂` and `-1 / (d * (d - 1) * (d + 2))` otherwise. -/
 theorem orthWeingarten_two {d : ℕ} (hd : 1 < d)
@@ -743,26 +792,34 @@ theorem orthWeingarten_two {d : ℕ} (hd : 1 < d)
       rw [hrest2, Finset.sum_const, hc2]
       simp only [↓reduceIte, hq, one_smul, pow_one]; dsimp only [D]; field_simp; ring
   rw [orthWeingarten_def, Matrix.inv_eq_right_inv hmul]; rfl
+
 private def pmFinFour₁ : TauCeti.PerfectMatching (Fin (2 * 2)) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, (TauCeti.isPerfectMatching_fin_four_iff _).mpr (Or.inl rfl)⟩
+
 private def pmFinFour₂ : TauCeti.PerfectMatching (Fin (2 * 2)) :=
   ⟨Equiv.swap 0 2 * Equiv.swap 1 3,
     (TauCeti.isPerfectMatching_fin_four_iff _).mpr (Or.inr (Or.inl rfl))⟩
+
 private def pmFinFour₃ : TauCeti.PerfectMatching (Fin (2 * 2)) :=
   ⟨Equiv.swap 0 3 * Equiv.swap 1 2,
     (TauCeti.isPerfectMatching_fin_four_iff _).mpr (Or.inr (Or.inr rfl))⟩
+
 private lemma ne_pmFinFour₁₂ : pmFinFour₁ ≠ pmFinFour₂ :=
   fun h ↦ by have h0 := Equiv.congr_fun (congrArg Subtype.val h) 0; revert h0; decide
+
 private lemma ne_pmFinFour₁₃ : pmFinFour₁ ≠ pmFinFour₃ :=
   fun h ↦ by have h0 := Equiv.congr_fun (congrArg Subtype.val h) 0; revert h0; decide
+
 private lemma ne_pmFinFour₂₃ : pmFinFour₂ ≠ pmFinFour₃ :=
   fun h ↦ by have h0 := Equiv.congr_fun (congrArg Subtype.val h) 0; revert h0; decide
+
 private lemma univ_perfectMatching_fin_four :
     (Finset.univ : Finset (TauCeti.PerfectMatching (Fin (2 * 2)))) =
       {pmFinFour₁, pmFinFour₂, pmFinFour₃} := by
   ext p; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
   rcases (TauCeti.isPerfectMatching_fin_four_iff p.val).mp p.prop with h | h | h
   exacts [Or.inl (Subtype.ext h), Or.inr (Or.inl (Subtype.ext h)), Or.inr (Or.inr (Subtype.ext h))]
+
 private lemma pairingDelta_fin_four_eq {d : ℕ}
     (p : TauCeti.PerfectMatching (Fin (2 * 2))) (a₁ a₂ a₃ a₄ : Fin d) {Q : Prop} [Decidable Q]
     (hQ : ((![a₁, a₂, a₃, a₄] : Fin 4 → Fin d) (p.val 0) = a₁ ∧
@@ -779,6 +836,7 @@ private lemma pairingDelta_fin_four_eq {d : ℕ}
       ![a₁, a₂, a₃, a₄] r then (1 : ℝ) else 0) = _
   split_ifs with h1 h2 h2
   exacts [rfl, absurd (hiff.mp h1) h2, absurd (hiff.mpr h2) h1, rfl]
+
 private lemma pairingDelta_pmFinFour {d : ℕ} (a₁ a₂ a₃ a₄ : Fin d) :
     pairingDelta pmFinFour₁ ![a₁, a₂, a₃, a₄] = (if a₁ = a₂ ∧ a₃ = a₄ then 1 else 0) ∧
     pairingDelta pmFinFour₂ ![a₁, a₂, a₃, a₄] = (if a₁ = a₃ ∧ a₂ = a₄ then 1 else 0) ∧
@@ -795,6 +853,7 @@ private lemma pairingDelta_pmFinFour {d : ℕ} (a₁ a₂ a₃ a₄ : Fin d) :
   · rw [show pmFinFour₃.val 0 = 3 by decide, show pmFinFour₃.val 1 = 2 by decide,
       show pmFinFour₃.val 2 = 1 by decide, show pmFinFour₃.val 3 = 0 by decide]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; tauto
+
 /-- **Quartic orthogonal Haar moment formula (`k = 2`)**: for `1 < d` and any
 `i₁, i₂, i₃, i₄, j₁, j₂, j₃, j₄ : Fin d`, the Haar expectation of
 `R i₁ j₁ * R i₂ j₂ * R i₃ j₃ * R i₄ j₄` expands over the three pairings of four elements. -/
@@ -842,6 +901,7 @@ theorem integral_four_orthogonalHaarProbMeasure {d : ℕ} (hd : 1 < d)
     orthWeingarten_two hd, ↓reduceIte, ne_pmFinFour₁₂, ne_pmFinFour₁₂.symm, ne_pmFinFour₁₃,
     ne_pmFinFour₁₃.symm, ne_pmFinFour₂₃, ne_pmFinFour₂₃.symm, i, j,
     hi₁, hi₂, hi₃, hj₁, hj₂, hj₃]; ring
+
 /-- On `O(1)`, the fourth moment of the unique entry `R 0 0` equals `1`. -/
 theorem integral_pow_four_orthogonalHaarProbMeasure_one :
     ∫ R, ((R : Matrix (Fin 1) (Fin 1) ℝ) 0 0) ^ 4
@@ -857,6 +917,7 @@ theorem integral_pow_four_orthogonalHaarProbMeasure_one :
     calc A 0 0 ^ 4 = (A 0 0 * A 0 0) ^ 2 := by ring
       _ = 1 := by rw [horth, one_pow]
   simp [hentry]
+
 /-- Fourth moment of any single matrix entry `R a b` (`a, b : Fin d`) under
 `orthogonalHaarProbMeasure d`, equal to `3 / (d * (d + 2))` for all `d : ℕ`. -/
 theorem integral_pow_four_orthogonalHaarProbMeasure {d : ℕ} (a b : Fin d) :
@@ -879,15 +940,18 @@ theorem integral_pow_four_orthogonalHaarProbMeasure {d : ℕ} (a b : Fin d) :
     have hd2_ne : (d : ℝ) + 2 ≠ 0 := by positivity
     rw [hpow, integral_four_orthogonalHaarProbMeasure hd_gt1]
     simp only [and_self, ↓reduceIte]; field_simp; ring
+
 /-- **Singular boundary at `d = 1, k = 2`**: `(pairingGram 1 2).det = 0`, showing that `k ≤ d` in
 `Matrix.isUnit_det_pairingGram_of_le` is sharp. -/
 theorem pairingGram_one_two_det_zero : (pairingGram 1 2).det = 0 :=
   det_zero_of_row_eq ne_pmFinFour₁₂ (funext fun _ ↦ by simp)
+
 /-- At `d = 1, k = 2`, the nonsingular orthogonal Weingarten matrix `orthWeingarten 1 2` is `0`. -/
 @[simp] theorem orthWeingarten_one_two : orthWeingarten 1 2 = 0 := by
   rw [orthWeingarten_def]
   exact nonsing_inv_apply_not_isUnit (pairingGram 1 2)
     (by rw [pairingGram_one_two_det_zero]; exact not_isUnit_zero)
+
 private lemma mul_const_fin_four (c₁ c₂ : ℝ) :
     (Matrix.of fun _ _ : TauCeti.PerfectMatching (Fin (2 * 2)) ↦ c₁) *
       (Matrix.of fun _ _ : TauCeti.PerfectMatching (Fin (2 * 2)) ↦ c₂) =
@@ -895,6 +959,7 @@ private lemma mul_const_fin_four (c₁ c₂ : ℝ) :
   ext q₁ q₂
   simp only [Matrix.mul_apply, of_apply, Finset.sum_const, Finset.card_univ,
     card_perfectMatching_fin_four, nsmul_eq_mul]; ring
+
 /-- **Moore–Penrose Weingarten evaluation at `d = 1, k = 2`**: every entry of
 `orthWeingartenPinv 1 2` equals `1 / 9`, recovering
 `∫ R, R 0 0 ^ 4 ∂orthogonalHaarProbMeasure 1 = 1` via

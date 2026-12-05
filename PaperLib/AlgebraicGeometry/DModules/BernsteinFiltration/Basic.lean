@@ -84,6 +84,7 @@ theorem bernsteinFiltration_mono {m n : ℕ} (h : m ≤ n) :
 /-- `bernsteinFiltration k σ` is monotone in the filtration degree `m : ℕ`. -/
 theorem monotone_bernsteinFiltration : Monotone (bernsteinFiltration k σ) :=
   fun _ _ h ↦ bernsteinFiltration_mono h
+
 private lemma finsupp_eq_zero_of_sum_eq_zero {α : σ →₀ ℕ} (h : (α.sum fun _ d ↦ d) = 0) :
     α = 0 := by
   ext i; change α i = 0; by_contra hi
@@ -103,11 +104,13 @@ theorem bernsteinFiltration_zero : bernsteinFiltration k σ 0 = 1 := by
     exact Submodule.one_le.mp le_rfl
   · rw [Submodule.one_le, show (1 : WeylAlgebra k σ) = XMonomial k 0 * DMonomial k 0 by simp]
     exact XMonomial_mul_DMonomial_mem_bernsteinFiltration (by simp)
+
 private lemma pow_mem_submodule_pow {S : Submodule k (WeylAlgebra k σ)} {w : WeylAlgebra k σ}
     (hw : w ∈ S) (d : ℕ) : w ^ d ∈ S ^ d := by
   induction d with
   | zero => rw [pow_zero, pow_zero]; exact Submodule.one_le.mp le_rfl
   | succ d ih => rw [pow_succ, pow_succ]; exact Submodule.mul_mem_mul ih hw
+
 private lemma monomial_mem_pow_generators (M : (σ →₀ ℕ) → WeylAlgebra k σ) (g : σ → WeylAlgebra k σ)
     (h0 : M 0 = 1) (hadd : ∀ α β, M (α + β) = M α * M β)
     (hsingle : ∀ i d, M (Finsupp.single i d) = g i ^ d)
@@ -121,6 +124,7 @@ private lemma monomial_mem_pow_generators (M : (σ →₀ ℕ) → WeylAlgebra k
       pow_add, hadd, hsingle]
     exact Submodule.mul_mem_mul
       (pow_mem_submodule_pow (Submodule.mem_sup_right (Submodule.subset_span (hg i))) d) ih
+
 private lemma pow_generators_mono {m n : ℕ} (h : m ≤ n) :
     ((1 : Submodule k (WeylAlgebra k σ)) ⊔ Submodule.span k (generators k σ)) ^ m ≤
       (1 ⊔ Submodule.span k (generators k σ)) ^ n := by
@@ -132,9 +136,11 @@ private lemma pow_generators_mono {m n : ℕ} (h : m ≤ n) :
     exact ih.trans fun x hx ↦ by
       simpa only [mul_one] using Submodule.mul_mem_mul hx
         (Submodule.mem_sup_left (Submodule.one_le.mp le_rfl))
+
 private lemma sum_add_single_one (α : σ →₀ ℕ) (i : σ) :
     ((α + Finsupp.single i 1).sum fun _ d ↦ d) = (α.sum fun _ d ↦ d) + 1 := by
   rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl), Finsupp.sum_single_index rfl]
+
 private lemma sum_sub_single_one_le (α : σ →₀ ℕ) (i : σ) :
     ((α - Finsupp.single i 1).sum fun _ d ↦ d) ≤ α.sum fun _ d ↦ d := by
   classical
@@ -143,6 +149,7 @@ private lemma sum_sub_single_one_le (α : σ →₀ ℕ) (i : σ) :
     exact Finsupp.mem_support_iff.mpr (by omega)
   exact (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ Nat.zero_le _).trans
     (Finset.sum_le_sum fun j _ ↦ by rw [Finsupp.tsub_apply]; exact Nat.sub_le _ _)
+
 private lemma D_mul_XMonomial_mem_bernsteinFiltration (i : σ) (α β : σ →₀ ℕ) {m : ℕ}
     (h : (α.sum fun _ d ↦ d) + (β.sum fun _ d ↦ d) ≤ m) :
     D k i * (XMonomial k α * DMonomial k β) ∈ bernsteinFiltration k σ (m + 1) := by
@@ -157,6 +164,7 @@ private lemma D_mul_XMonomial_mem_bernsteinFiltration (i : σ) (α β : σ →�
       rw [add_comm, DMonomial_add, DMonomial_single, pow_one], smul_mul_assoc]
   exact Submodule.add_mem _ (XMonomial_mul_DMonomial_mem_bernsteinFiltration (by omega))
     (Submodule.smul_mem _ _ (XMonomial_mul_DMonomial_mem_bernsteinFiltration (by omega)))
+
 private lemma gen_mul_mem_bernsteinFiltration_succ {g w : WeylAlgebra k σ} {m : ℕ}
     (hg : g ∈ (1 : Submodule k (WeylAlgebra k σ)) ⊔ Submodule.span k (generators k σ))
     (hw : w ∈ bernsteinFiltration k σ m) :
@@ -275,6 +283,7 @@ private lemma lie_generators_mem_zero {g h : WeylAlgebra k σ}
       exact Submodule.one_le.mp le_rfl
     · rw [Ring.lie_def, D_mul_X_of_ne hij, sub_self]; exact zero_mem _
   · rw [Ring.lie_def, D_mul_D i j, sub_self]; exact zero_mem _
+
 private lemma lie_step_one_step_one {g h : WeylAlgebra k σ}
     (hg : g ∈ bernsteinFiltration k σ 1) (hh : h ∈ bernsteinFiltration k σ 1) :
     ⁅g, h⁆ ∈ bernsteinFiltration k σ 0 := by

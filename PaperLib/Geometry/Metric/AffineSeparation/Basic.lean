@@ -327,6 +327,7 @@ theorem isConvex_def (ℬ : ReversibleBicombing X) (S : Set X) :
   Iff.rfl
 
 @[simp] theorem isConvex_empty (ℬ : ReversibleBicombing X) : ℬ.IsConvex ∅ := fun _ hx ↦ hx.elim
+
 @[simp] theorem isConvex_univ (ℬ : ReversibleBicombing X) : ℬ.IsConvex univ :=
   fun _ _ _ _ _ _ ↦ mem_univ _
 

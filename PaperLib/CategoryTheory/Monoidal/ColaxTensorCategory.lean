@@ -148,6 +148,7 @@ abbrev id : ColaxTensorCategory.{u₁, v₁} S where
   base := 𝟭 S
 
 lemma id_obj : (ColaxTensorCategory.id S).obj = S := rfl
+
 lemma id_base : (ColaxTensorCategory.id S).base = 𝟭 S := rfl
 
 /-- The identity colax tensor category on `S` is strong. -/

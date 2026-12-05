@@ -187,16 +187,25 @@ instance instMul : Mul F1pmPair :=
 instance instSMulNat : SMul ℕ F1pmPair := ⟨fun n p ↦ ⟨n * p.pos, n * p.neg⟩⟩
 
 @[simp] theorem pos_zero : (0 : F1pmPair).pos = 0 := rfl
+
 @[simp] theorem neg_zero : (0 : F1pmPair).neg = 0 := rfl
+
 @[simp] theorem pos_one : (1 : F1pmPair).pos = 1 := rfl
+
 @[simp] theorem neg_one : (1 : F1pmPair).neg = 0 := rfl
+
 @[simp] theorem pos_add (p q : F1pmPair) : (p + q).pos = p.pos + q.pos := rfl
+
 @[simp] theorem neg_add (p q : F1pmPair) : (p + q).neg = p.neg + q.neg := rfl
+
 @[simp] theorem pos_mul (p q : F1pmPair) :
     (p * q).pos = p.pos * q.pos + p.neg * q.neg := rfl
+
 @[simp] theorem neg_mul (p q : F1pmPair) :
     (p * q).neg = p.pos * q.neg + p.neg * q.pos := rfl
+
 @[simp] theorem pos_nsmul (n : ℕ) (p : F1pmPair) : (n • p).pos = n * p.pos := rfl
+
 @[simp] theorem neg_nsmul (n : ℕ) (p : F1pmPair) : (n • p).neg = n * p.neg := rfl
 
 instance instCommSemiring : CommSemiring F1pmPair where

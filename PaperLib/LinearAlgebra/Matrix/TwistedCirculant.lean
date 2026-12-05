@@ -48,13 +48,17 @@ variable {R : Type*} [Zero R] [One R]
 /-- The `N × N` subdiagonal nilpotent shift matrix (`1` at `(i : ℕ) = j + 1`, `0` elsewhere). -/
 def subdiagShift (N : ℕ) : Matrix (Fin N) (Fin N) R :=
   Matrix.of fun (i j : Fin N) ↦ if (i : ℕ) = j + 1 then 1 else 0
+
 theorem subdiagShift_def (N : ℕ) : (subdiagShift N : Matrix (Fin N) (Fin N) R) =
     Matrix.of fun (i j : Fin N) ↦ if (i : ℕ) = j + 1 then 1 else 0 := by rfl
+
 @[simp, grind =] theorem subdiagShift_apply (N : ℕ) (i j : Fin N) :
     (subdiagShift N : Matrix (Fin N) (Fin N) R) i j = if (i : ℕ) = j + 1 then 1 else 0 := by rfl
+
 theorem subdiagShift_eq_transpose_superdiagonalShift (N : ℕ) :
     (subdiagShift N : Matrix (Fin N) (Fin N) R) = (TauCeti.superdiagonalShift N)ᵀ := by
   ext i j; rw [subdiagShift_apply, transpose_apply, TauCeti.superdiagonalShift_apply]
+
 @[simp, grind =] theorem transpose_subdiagShift (N : ℕ) :
     (subdiagShift N : Matrix (Fin N) (Fin N) R)ᵀ = TauCeti.superdiagonalShift N := by
   rw [subdiagShift_eq_transpose_superdiagonalShift, transpose_transpose]
@@ -63,10 +67,13 @@ theorem subdiagShift_eq_transpose_superdiagonalShift (N : ℕ) :
 and `0` elsewhere (`S_ε = [ε]` when `N = 1`). -/
 def twistedShift (N : ℕ) (ε : R) : Matrix (Fin N) (Fin N) R := Matrix.of fun (i j : Fin N) ↦
   if (i : ℕ) = j + 1 then 1 else if (i : ℕ) = 0 ∧ (j : ℕ) + 1 = N then ε else 0
+
 theorem twistedShift_def (N : ℕ) (ε : R) : twistedShift N ε = Matrix.of fun (i j : Fin N) ↦
     if (i : ℕ) = j + 1 then 1 else if (i : ℕ) = 0 ∧ (j : ℕ) + 1 = N then ε else 0 := by rfl
+
 @[simp, grind =] theorem twistedShift_apply (N : ℕ) (ε : R) (i j : Fin N) : twistedShift N ε i j =
     if (i : ℕ) = j + 1 then 1 else if (i : ℕ) = 0 ∧ (j : ℕ) + 1 = N then ε else 0 := by rfl
+
 @[simp, grind =] theorem twistedShift_zero (N : ℕ) : twistedShift N (0 : R) = subdiagShift N := by
   ext i j; simp only [twistedShift_apply, subdiagShift_apply, ite_self]
 end ShiftDefs
@@ -77,6 +84,7 @@ variable {R : Type*} [Semiring R]
 theorem map_subdiagShift {S : Type*} [Semiring S] (f : R →+* S) (N : ℕ) :
     (subdiagShift N : Matrix (Fin N) (Fin N) R).map f = subdiagShift N := by
   ext i j; simp only [map_apply, subdiagShift_apply]; split_ifs <;> simp [map_one, map_zero]
+
 theorem map_twistedShift {S : Type*} [Semiring S] (f : R →+* S) (N : ℕ) (ε : R) :
     (twistedShift N ε).map f = twistedShift N (f ε) := by
   ext i j; simp only [map_apply, twistedShift_apply]; split_ifs <;> simp [map_one, map_zero]
@@ -99,12 +107,15 @@ theorem map_twistedShift {S : Type*} [Semiring S] (f : R →+* S) (N : ℕ) (ε 
     · rw [ite_eq_right_iff.2 fun h ↦ absurd h hij]
       exact Finset.sum_eq_zero fun k _ ↦ by
         rw [subdiagShift_apply, ih]; split_ifs <;> first | omega | simp
+
 theorem subdiagShift_pow_eq_zero_of_le {N m : ℕ} (hm : N ≤ m) :
     (subdiagShift N : Matrix (Fin N) (Fin N) R) ^ m = 0 := by
   ext i j; rw [subdiagShift_pow_apply, Matrix.zero_apply, ite_eq_right_iff]
   intro h; have := i.isLt; omega
+
 @[simp] theorem subdiagShift_pow_self_eq_zero (N : ℕ) :
     (subdiagShift N : Matrix (Fin N) (Fin N) R) ^ N = 0 := subdiagShift_pow_eq_zero_of_le le_rfl
+
 theorem isNilpotent_subdiagShift (N : ℕ) :
     IsNilpotent (subdiagShift N : Matrix (Fin N) (Fin N) R) := ⟨N, subdiagShift_pow_self_eq_zero N⟩
 
@@ -162,6 +173,7 @@ theorem twistedShift_pow_mul_add {S : Type*} [CommSemiring S] {N : ℕ} [NeZero 
     (ε : S) (q r : ℕ) : (twistedShift N ε) ^ (q * N + r) = ε ^ q • (twistedShift N ε) ^ r := by
   rw [pow_add, mul_comm q N, pow_mul, twistedShift_pow_self, smul_pow, one_pow, smul_mul_assoc,
     Matrix.one_mul]
+
 theorem twistedShift_pow_sub_subdiagShift_pow {S : Type*} [Ring S] {N m : ℕ}
     (hm1 : 1 ≤ m) (hmN : m < N) (ε : S) :
     (twistedShift N ε) ^ m - (subdiagShift N : Matrix (Fin N) (Fin N) S) ^ m =
@@ -175,8 +187,10 @@ theorem twistedShift_pow_sub_subdiagShift_pow {S : Type*} [Ring S] {N m : ℕ}
 /-- The lower-triangular banded Toeplitz polynomial `∑ m ≤ p, r m • (subdiagShift N) ^ m`. -/
 def lowerToeplitzPoly (N p : ℕ) (r : ℕ → R) : Matrix (Fin N) (Fin N) R :=
   ∑ m ∈ Finset.range (p + 1), r m • (subdiagShift N : Matrix (Fin N) (Fin N) R) ^ m
+
 theorem lowerToeplitzPoly_def (N p : ℕ) (r : ℕ → R) : lowerToeplitzPoly N p r =
     ∑ m ∈ Finset.range (p + 1), r m • (subdiagShift N : Matrix (Fin N) (Fin N) R) ^ m := by rfl
+
 @[simp, grind =] theorem lowerToeplitzPoly_apply (N p : ℕ) (r : ℕ → R) (i j : Fin N) :
     lowerToeplitzPoly N p r i j = if (j : ℕ) ≤ i ∧ (i : ℕ) - j ≤ p then r ((i : ℕ) - j) else 0 := by
   rw [lowerToeplitzPoly_def]; simp only [Matrix.sum_apply, Matrix.smul_apply,
@@ -188,8 +202,10 @@ theorem lowerToeplitzPoly_def (N p : ℕ) (r : ℕ → R) : lowerToeplitzPoly N 
     · exact fun hm ↦ absurd (Finset.mem_range.2 (by omega)) hm
   · exact Finset.sum_eq_zero fun m hm ↦ ite_eq_right_iff.2 fun heq ↦ by
       rw [Finset.mem_range] at hm; exact absurd ⟨by omega, by omega⟩ h
+
 theorem lowerToeplitzPoly_apply_diag (N p : ℕ) (r : ℕ → R) (i : Fin N) :
     lowerToeplitzPoly N p r i i = r 0 := by simp
+
 theorem lowerToeplitzPoly_apply_of_lt (N p : ℕ) (r : ℕ → R) {i j : Fin N} (hij : i < j) :
     lowerToeplitzPoly N p r i j = 0 := by
   have hlt : (i : ℕ) < j := hij; rw [lowerToeplitzPoly_apply, ite_eq_right_iff.2 fun h ↦ by omega]
@@ -197,8 +213,10 @@ theorem lowerToeplitzPoly_apply_of_lt (N p : ℕ) (r : ℕ → R) {i j : Fin N} 
 /-- The twisted circulant polynomial `∑ m ≤ p, r m • (twistedShift N ε) ^ m`. -/
 def twistedCirculantPoly (N p : ℕ) (r : ℕ → R) (ε : R) : Matrix (Fin N) (Fin N) R :=
   ∑ m ∈ Finset.range (p + 1), r m • (twistedShift N ε) ^ m
+
 theorem twistedCirculantPoly_def (N p : ℕ) (r : ℕ → R) (ε : R) : twistedCirculantPoly N p r ε =
     ∑ m ∈ Finset.range (p + 1), r m • (twistedShift N ε) ^ m := by rfl
+
 @[simp, grind =] theorem twistedCirculantPoly_zero (N p : ℕ) (r : ℕ → R) :
     twistedCirculantPoly N p r 0 = lowerToeplitzPoly N p r := by
   simp [twistedCirculantPoly_def, lowerToeplitzPoly_def]
@@ -248,6 +266,7 @@ theorem twistedCirculantPoly_sub_lowerToeplitzPoly_eq_smul_sum {R : Type*} [Comm
   refine Finset.sum_congr rfl fun m hm ↦ ?_
   rw [Finset.mem_Icc] at hm
   rw [← smul_sub, twistedShift_pow_sub_subdiagShift_pow hm.1 (by omega) ε, smul_comm]
+
 theorem twistedCirculantPoly_sub_lowerToeplitzPoly_eq_smul_one {R : Type*} [CommRing R]
     {N p : ℕ} (hp : p < N) (r : ℕ → R) (ε : R) :
     twistedCirculantPoly N p r ε - lowerToeplitzPoly N p r =
@@ -313,7 +332,9 @@ end PerturbationNorms
 
 /-- The positive-phase unitary DFT matrix `F_N = (dftMatrix N)ᴴ`. -/
 noncomputable def posDFTMatrix (N : ℕ) : Matrix (Fin N) (Fin N) ℂ := (dftMatrix N)ᴴ
+
 theorem posDFTMatrix_def (N : ℕ) : posDFTMatrix N = (dftMatrix N)ᴴ := by rfl
+
 @[simp, grind =] theorem posDFTMatrix_apply (N : ℕ) (i j : Fin N) :
     posDFTMatrix N i j = ((Real.sqrt N : ℂ)⁻¹) *
       Complex.exp (2 * Real.pi * Complex.I * (i : ℂ) * (j : ℂ) / (N : ℂ)) := by
@@ -321,16 +342,21 @@ theorem posDFTMatrix_def (N : ℕ) : posDFTMatrix N = (dftMatrix N)ᴴ := by rfl
     map_inv₀, Complex.conj_ofReal, ← Complex.exp_conj]
   congr 2; simp only [map_div₀, map_mul, map_neg, map_ofNat, Complex.conj_ofReal, Complex.conj_I,
     Complex.conj_natCast]; ring
+
 @[simp] theorem transpose_posDFTMatrix (N : ℕ) : (posDFTMatrix N)ᵀ = posDFTMatrix N := by
   ext i j; rw [transpose_apply, posDFTMatrix_apply, posDFTMatrix_apply]; congr 2; ring
+
 @[simp] theorem conjTranspose_posDFTMatrix (N : ℕ) : (posDFTMatrix N)ᴴ = dftMatrix N := by
   rw [posDFTMatrix_def, conjTranspose_conjTranspose]
+
 theorem posDFTMatrix_mem_unitaryGroup (N : ℕ) [NeZero N] :
     posDFTMatrix N ∈ Matrix.unitaryGroup (Fin N) ℂ :=
   Unitary.star_mem (dftMatrix_mem_unitaryGroup N)
+
 theorem posDFTMatrix_conjTranspose_mul_self (N : ℕ) [NeZero N] :
     (posDFTMatrix N)ᴴ * posDFTMatrix N = 1 :=
   Unitary.star_mul_self_of_mem (posDFTMatrix_mem_unitaryGroup N)
+
 theorem posDFTMatrix_mul_conjTranspose_self (N : ℕ) [NeZero N] :
     posDFTMatrix N * (posDFTMatrix N)ᴴ = 1 := by
   rw [posDFTMatrix_def, conjTranspose_conjTranspose]; exact dftMatrix_conjTranspose_mul_self N
@@ -357,6 +383,7 @@ theorem star_posDFTMatrix_apply (N : ℕ) [NeZero N] (k j : Fin N) :
     star (posDFTMatrix N k j) = posDFTMatrix N (-k) j := by
   rw [posDFTMatrix_apply, posDFTMatrix_apply, RCLike.star_def, map_mul, map_inv₀,
     Complex.conj_ofReal, conj_exp_two_pi_I_fin k j]
+
 theorem star_posDFTMatrix_apply_sub {N : ℕ} (k j : Fin N) (hk : 1 ≤ (k : ℕ)) :
     star (posDFTMatrix N k j) = posDFTMatrix N ⟨N - k, by omega⟩ j := by
   have : NeZero N := ⟨by have := k.isLt; omega⟩; rw [star_posDFTMatrix_apply]
@@ -365,26 +392,33 @@ theorem star_posDFTMatrix_apply_sub {N : ℕ} (k j : Fin N) (hk : 1 ≤ (k : ℕ
 /-- Real radial diagonal scaling matrix `D_ε = diag(ε ^ (k / N))_{k=0}^{N-1}`. -/
 noncomputable def twistedScaleDiagReal (N : ℕ) (ε : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   diagonal fun k : Fin N ↦ ε ^ ((k : ℝ) / (N : ℝ))
+
 theorem twistedScaleDiagReal_def (N : ℕ) (ε : ℝ) :
     twistedScaleDiagReal N ε = diagonal fun k : Fin N ↦ ε ^ ((k : ℝ) / (N : ℝ)) := by rfl
+
 @[simp, grind =] theorem twistedScaleDiagReal_apply (N : ℕ) (ε : ℝ) (i j : Fin N) :
     twistedScaleDiagReal N ε i j = if i = j then ε ^ ((i : ℝ) / (N : ℝ)) else 0 := by
   rw [twistedScaleDiagReal_def, diagonal_apply]
+
 @[simp] theorem twistedScaleDiagReal_one (N : ℕ) : twistedScaleDiagReal N 1 = 1 := by
   ext i j; simp [Matrix.one_apply]
 
 /-- Complex radial diagonal scaling matrix `(twistedScaleDiagReal N ε).map Complex.ofReal`. -/
 noncomputable def twistedScaleDiag (N : ℕ) (ε : ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   (twistedScaleDiagReal N ε).map Complex.ofReal
+
 theorem twistedScaleDiag_def (N : ℕ) (ε : ℝ) :
     twistedScaleDiag N ε = (twistedScaleDiagReal N ε).map Complex.ofReal := by rfl
+
 theorem twistedScaleDiag_eq_diagonal (N : ℕ) (ε : ℝ) :
     twistedScaleDiag N ε = diagonal fun k : Fin N ↦ Complex.ofReal (ε ^ ((k : ℝ) / (N : ℝ))) := by
   ext i j; rw [twistedScaleDiag_def, map_apply, twistedScaleDiagReal_apply, diagonal_apply]
   split_ifs <;> simp
+
 @[simp, grind =] theorem twistedScaleDiag_apply (N : ℕ) (ε : ℝ) (i j : Fin N) :
     twistedScaleDiag N ε i j = if i = j then Complex.ofReal (ε ^ ((i : ℝ) / (N : ℝ))) else 0 := by
   rw [twistedScaleDiag_eq_diagonal, diagonal_apply]
+
 @[simp] theorem twistedScaleDiag_one (N : ℕ) : twistedScaleDiag N 1 = 1 := by
   ext i j; simp [Matrix.one_apply]
 
@@ -392,14 +426,17 @@ theorem isUnit_twistedScaleDiagReal {N : ℕ} {ε : ℝ} (hε : 0 < ε) :
     IsUnit (twistedScaleDiagReal N ε) := by
   rw [isUnit_iff_isUnit_det, twistedScaleDiagReal_def, det_diagonal, isUnit_iff_ne_zero]
   exact Finset.prod_ne_zero_iff.mpr fun _ _ ↦ (Real.rpow_pos_of_pos hε _).ne'
+
 theorem inv_twistedScaleDiagReal {N : ℕ} {ε : ℝ} (hε : 0 < ε) :
     (twistedScaleDiagReal N ε)⁻¹ = diagonal fun k : Fin N ↦ ε ^ (-((k : ℝ) / (N : ℝ))) :=
   Matrix.inv_eq_right_inv <| by
     rw [twistedScaleDiagReal_def, diagonal_mul_diagonal]; ext i j
     simp only [diagonal_apply, Matrix.one_apply]
     split_ifs <;> first | rw [← Real.rpow_add hε, add_neg_cancel, Real.rpow_zero] | rfl
+
 theorem isUnit_twistedScaleDiag {N : ℕ} {ε : ℝ} (hε : 0 < ε) : IsUnit (twistedScaleDiag N ε) :=
   (isUnit_twistedScaleDiagReal hε).map (RingHom.mapMatrix Complex.ofRealHom)
+
 theorem inv_twistedScaleDiag {N : ℕ} {ε : ℝ} (hε : 0 < ε) :
     (twistedScaleDiag N ε)⁻¹ =
       diagonal fun k : Fin N ↦ Complex.ofReal (ε ^ (-((k : ℝ) / (N : ℝ)))) :=
@@ -415,6 +452,7 @@ private lemma neg_sub_one_div_eq {N : ℕ} [NeZero N] :
     -(((N - 1 : ℕ) : ℝ) / (N : ℝ)) = 1 / (N : ℝ) - 1 := by
   have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
   rw [Nat.cast_sub (NeZero.pos N), Nat.cast_one]; field_simp [hNne]; ring
+
 theorem inv_twistedScaleDiagReal_last {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) :
     (twistedScaleDiagReal N ε)⁻¹ ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩
       ⟨N - 1, Nat.sub_lt (NeZero.pos N) zero_lt_one⟩ = ε ^ (1 / (N : ℝ) - 1) := by
@@ -431,6 +469,7 @@ private lemma pi_norm_rpow_eq_one {𝕜 : Type*} [RCLike 𝕜] (N : ℕ) [NeZero
     exact Real.rpow_le_one hε.le hε1 (by positivity))
     (by simpa using norm_le_pi_norm (fun k : Fin N ↦ RCLike.ofReal (K := 𝕜)
       (ε ^ ((k : ℝ) / (N : ℝ)))) ⟨0, NeZero.pos N⟩)
+
 private lemma pi_norm_neg_rpow_eq {𝕜 : Type*} [RCLike 𝕜] (N : ℕ) [NeZero N] {ε : ℝ}
     (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ‖fun k : Fin N ↦ RCLike.ofReal (K := 𝕜) (ε ^ (-((k : ℝ) / (N : ℝ))))‖ =
@@ -447,20 +486,25 @@ private lemma pi_norm_neg_rpow_eq {𝕜 : Type*} [RCLike 𝕜] (N : ℕ) [NeZero
 theorem l2_opNorm_twistedScaleDiagReal {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ‖twistedScaleDiagReal N ε‖ = 1 := by
   rw [twistedScaleDiagReal_def, l2_opNorm_diagonal]; exact pi_norm_rpow_eq_one (𝕜 := ℝ) N hε hε1
+
 theorem l2_opNorm_inv_twistedScaleDiagReal {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ‖(twistedScaleDiagReal N ε)⁻¹‖ = ε ^ (1 / (N : ℝ) - 1) := by
   rw [inv_twistedScaleDiagReal hε, l2_opNorm_diagonal]
   exact pi_norm_neg_rpow_eq (𝕜 := ℝ) N hε hε1
+
 theorem l2CondNumber_twistedScaleDiagReal {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     (twistedScaleDiagReal N ε).l2CondNumber = ε ^ (1 / (N : ℝ) - 1) := by
   rw [l2CondNumber_def, l2_opNorm_twistedScaleDiagReal hε hε1,
     l2_opNorm_inv_twistedScaleDiagReal hε hε1, one_mul]
+
 theorem l2_opNorm_twistedScaleDiag {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ‖twistedScaleDiag N ε‖ = 1 := by
   rw [twistedScaleDiag_eq_diagonal, l2_opNorm_diagonal]; exact pi_norm_rpow_eq_one (𝕜 := ℂ) N hε hε1
+
 theorem l2_opNorm_inv_twistedScaleDiag {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ‖(twistedScaleDiag N ε)⁻¹‖ = ε ^ (1 / (N : ℝ) - 1) := by
   rw [inv_twistedScaleDiag hε, l2_opNorm_diagonal]; exact pi_norm_neg_rpow_eq (𝕜 := ℂ) N hε hε1
+
 theorem l2CondNumber_twistedScaleDiag {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     (twistedScaleDiag N ε).l2CondNumber = ε ^ (1 / (N : ℝ) - 1) := by
   rw [l2CondNumber_def, l2_opNorm_twistedScaleDiag hε hε1,
@@ -472,6 +516,7 @@ theorem tendsto_rpow_inv_sub_one_nhdsGT_zero {N : ℕ} (hN : 2 ≤ N) :
   have hNR : (2 : ℝ) ≤ N := by exact_mod_cast hN
   exact tendsto_rpow_neg_nhdsGT_zero
     (by linarith [(div_lt_one (by linarith)).mpr (by linarith : (1 : ℝ) < N)])
+
 theorem tendsto_l2CondNumber_twistedScaleDiagReal_atTop {N : ℕ} (hN : 2 ≤ N) :
     Filter.Tendsto (fun ε : ℝ ↦ (twistedScaleDiagReal N ε).l2CondNumber)
       (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop := by
@@ -487,12 +532,15 @@ end ScaleNorms
 noncomputable def twistedEigenvalues (N p : ℕ) (r : ℕ → ℝ) (ε : ℝ) (k : Fin N) : ℂ :=
   ∑ j ∈ Finset.range (p + 1), (r j : ℂ) * Complex.ofReal (ε ^ ((j : ℝ) / (N : ℝ))) *
     Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (j : ℂ) / (N : ℂ))
+
 theorem twistedEigenvalues_def (N p : ℕ) (r : ℕ → ℝ) (ε : ℝ) (k : Fin N) :
     twistedEigenvalues N p r ε k = ∑ j ∈ Finset.range (p + 1), (r j : ℂ) *
       Complex.ofReal (ε ^ ((j : ℝ) / (N : ℝ))) *
       Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (j : ℂ) / (N : ℂ)) := by rfl
+
 @[simp, grind =] theorem twistedEigenvalues_zero_deg (N : ℕ) (r : ℕ → ℝ) (ε : ℝ) (k : Fin N) :
     twistedEigenvalues N 0 r ε k = (r 0 : ℂ) := by simp [twistedEigenvalues_def]
+
 @[simp, grind =] theorem twistedEigenvalues_zero_eps (N p : ℕ) (r : ℕ → ℝ) (k : Fin N) :
     twistedEigenvalues N p r 0 k = (r 0 : ℂ) := by
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (Fin.pos k)
@@ -509,6 +557,7 @@ theorem star_twistedEigenvalues (N p : ℕ) [NeZero N] (r : ℕ → ℝ) (ε : �
   rw [twistedEigenvalues_def, twistedEigenvalues_def, RCLike.star_def, map_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [map_mul, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, conj_exp_two_pi_I_fin k j]
+
 theorem star_twistedEigenvalues_sub {N p : ℕ} (r : ℕ → ℝ) (ε : ℝ) (k : Fin N)
     (hk : 1 ≤ (k : ℕ)) :
     star (twistedEigenvalues N p r ε k) = twistedEigenvalues N p r ε ⟨N - k, by omega⟩ := by
@@ -568,6 +617,7 @@ private lemma scale_conj_left_inv {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε)
   rw [Matrix.mul_assoc, ← Matrix.mul_assoc (posDFTMatrix N)ᴴ, posDFTMatrix_conjTranspose_mul_self,
     Matrix.one_mul, nonsing_inv_mul _ ((twistedScaleDiag N ε).isUnit_iff_isUnit_det.mp
       (isUnit_twistedScaleDiag hε))]
+
 private lemma scale_conj_right_inv {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε) :
     (posDFTMatrix N * twistedScaleDiag N ε) * ((twistedScaleDiag N ε)⁻¹ * (posDFTMatrix N)ᴴ) =
       1 := by
@@ -658,25 +708,32 @@ theorem twistedEigenvalues_eq_sqrt_mul_posDFTMatrix_mulVec {N p : ℕ} (hp : p <
 def blockDiagLeft {ι J R : Type*} [DecidableEq ι] [Zero R] (B : ι → Matrix J J R) :
     Matrix (ι × J) (ι × J) R :=
   Matrix.of fun (p q : ι × J) ↦ if p.1 = q.1 then B p.1 p.2 q.2 else 0
+
 theorem blockDiagLeft_def {ι J R : Type*} [DecidableEq ι] [Zero R] (B : ι → Matrix J J R) :
     blockDiagLeft B =
       Matrix.of fun (p q : ι × J) ↦ if p.1 = q.1 then B p.1 p.2 q.2 else 0 := by rfl
+
 @[simp, grind =] theorem blockDiagLeft_apply {ι J R : Type*} [DecidableEq ι] [Zero R]
     (B : ι → Matrix J J R) (p q : ι × J) :
     blockDiagLeft B p q = if p.1 = q.1 then B p.1 p.2 q.2 else 0 := by rfl
+
 @[simp] theorem blockDiagLeft_zero {ι J R : Type*} [DecidableEq ι] [Zero R] :
     blockDiagLeft (fun _ : ι ↦ (0 : Matrix J J R)) = 0 := by ext p q; simp
+
 @[simp] theorem blockDiagLeft_one {ι J R : Type*} [DecidableEq ι] [DecidableEq J] [Zero R]
     [One R] : blockDiagLeft (fun _ : ι ↦ (1 : Matrix J J R)) = 1 := by
   ext ⟨i, j⟩ ⟨i', j'⟩; simp only [blockDiagLeft_apply, Matrix.one_apply, Prod.mk.injEq]
   by_cases hi : i = i' <;> by_cases hj : j = j' <;> simp [hi, hj]
+
 theorem blockDiagLeft_add {ι J R : Type*} [DecidableEq ι] [AddZeroClass R]
     (B C : ι → Matrix J J R) :
     blockDiagLeft (fun i ↦ B i + C i) = blockDiagLeft B + blockDiagLeft C := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 theorem blockDiagLeft_smul {ι J S R : Type*} [DecidableEq ι] [Zero R] [SMulZeroClass S R]
     (c : S) (B : ι → Matrix J J R) : blockDiagLeft (fun i ↦ c • B i) = c • blockDiagLeft B := by
   ext p q; by_cases h : p.1 = q.1 <;> simp [h]
+
 @[simp] theorem blockDiagLeft_mul {ι J R : Type*} [DecidableEq ι] [Fintype ι] [Fintype J]
     [Semiring R] (B C : ι → Matrix J J R) :
     blockDiagLeft B * blockDiagLeft C = blockDiagLeft (fun i ↦ B i * C i) := by
@@ -687,10 +744,12 @@ theorem blockDiagLeft_smul {ι J S R : Type*} [DecidableEq ι] [Zero R] [SMulZer
     · simp [hi]
   · intro k _ hk; simp [Ne.symm hk]
   · exact fun h ↦ absurd (Finset.mem_univ i) h
+
 theorem diagonal_kronecker_eq_blockDiagLeft {ι J R : Type*} [DecidableEq ι] [Semiring R]
     (d : ι → R) (A : Matrix J J R) : diagonal d ⊗ₖ A = blockDiagLeft (fun i ↦ d i • A) := by
   ext ⟨i, j⟩ ⟨i', j'⟩; simp only [kroneckerMap_apply, diagonal_apply, blockDiagLeft_apply,
     Matrix.smul_apply, smul_eq_mul]; split_ifs <;> simp
+
 theorem one_kronecker_eq_blockDiagLeft {ι J R : Type*} [DecidableEq ι] [Semiring R]
     (A : Matrix J J R) : (1 : Matrix ι ι R) ⊗ₖ A = blockDiagLeft (fun _ : ι ↦ A) := by
   simpa only [diagonal_one, one_smul] using
@@ -721,6 +780,7 @@ theorem isUnit_blockDiagLeft_iff {ι J R : Type*} [DecidableEq ι] [Fintype ι] 
         (funext fun i ↦ by rw [← hu i]; exact (u i).mul_inv)
     · rw [blockDiagLeft_mul]; simpa only [← blockDiagLeft_one] using congrArg blockDiagLeft
         (funext fun i ↦ by rw [← hu i]; exact (u i).inv_mul)
+
 theorem inv_blockDiagLeft {ι J R : Type*} [DecidableEq ι] [Fintype ι] [DecidableEq J]
     [Fintype J] [CommRing R] {B : ι → Matrix J J R} (hB : ∀ i : ι, IsUnit (B i)) :
     (blockDiagLeft B)⁻¹ = blockDiagLeft (fun i ↦ (B i)⁻¹) :=
@@ -828,6 +888,7 @@ theorem isRowDiagDominant_lowerToeplitzPoly_iff_min {N p : ℕ} [NeZero N] (r : 
   · rw [offDiagRowSum_lowerToeplitzPoly, lowerToeplitzPoly_apply_diag, Real.norm_eq_abs]
     exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (min_le_min_right p
       (Nat.le_sub_one_of_lt i.isLt))) fun _ _ _ ↦ abs_nonneg _).trans h
+
 theorem isColDiagDominant_lowerToeplitzPoly_iff_min {N p : ℕ} [NeZero N] (r : ℕ → ℝ) :
     (lowerToeplitzPoly N p r).IsColDiagDominant ↔
       ∑ m ∈ Finset.Icc 1 (min (N - 1) p), |r m| ≤ |r 0| := by
@@ -836,14 +897,17 @@ theorem isColDiagDominant_lowerToeplitzPoly_iff_min {N p : ℕ} [NeZero N] (r : 
   · rw [offDiagColSum_lowerToeplitzPoly, lowerToeplitzPoly_apply_diag, Real.norm_eq_abs]
     exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (min_le_min_right p
       (Nat.sub_le _ _))) fun _ _ _ ↦ abs_nonneg _).trans h
+
 theorem isRowDiagDominant_lowerToeplitzPoly_iff {N p : ℕ} (hp : p < N) (r : ℕ → ℝ) :
     (lowerToeplitzPoly N p r).IsRowDiagDominant ↔ ∑ m ∈ Finset.Icc 1 p, |r m| ≤ |r 0| := by
   have : NeZero N := ⟨by omega⟩
   rw [isRowDiagDominant_lowerToeplitzPoly_iff_min, min_eq_right (by omega)]
+
 theorem isColDiagDominant_lowerToeplitzPoly_iff {N p : ℕ} (hp : p < N) (r : ℕ → ℝ) :
     (lowerToeplitzPoly N p r).IsColDiagDominant ↔ ∑ m ∈ Finset.Icc 1 p, |r m| ≤ |r 0| := by
   have : NeZero N := ⟨by omega⟩
   rw [isColDiagDominant_lowerToeplitzPoly_iff_min, min_eq_right (by omega)]
+
 theorem isColDiagDominant_lowerToeplitzPoly_iff_isRowDiagDominant (N p : ℕ) (r : ℕ → ℝ) :
     (lowerToeplitzPoly N p r).IsColDiagDominant ↔ (lowerToeplitzPoly N p r).IsRowDiagDominant := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -875,18 +939,22 @@ theorem re_twistedEigenvalues_ge_of_mem_Icc {N p : ℕ} {r : ℕ → ℝ} {ε : 
       exact mul_le_of_le_one_right (abs_nonneg _) (Real.rpow_le_one hε.1 hε.2 (by positivity))
     linarith [(neg_le_abs z.re).trans ((Complex.abs_re_le_norm z).trans hnorm)]
   linarith
+
 theorem re_twistedEigenvalues_ge_of_mem_Ioc {N p : ℕ} {r : ℕ → ℝ} {ε : ℝ}
     (hε : ε ∈ Set.Ioc (0 : ℝ) 1) (k : Fin N) :
     r 0 - ∑ m ∈ Finset.Icc 1 p, |r m| ≤ (twistedEigenvalues N p r ε k).re :=
   re_twistedEigenvalues_ge_of_mem_Icc ⟨hε.1.le, hε.2⟩ k
+
 theorem re_twistedEigenvalues_nonneg_of_sum_le {N p : ℕ} {r : ℕ → ℝ} {ε : ℝ}
     (hε : ε ∈ Set.Icc (0 : ℝ) 1) (hsum : ∑ m ∈ Finset.Icc 1 p, |r m| ≤ r 0) (k : Fin N) :
     0 ≤ (twistedEigenvalues N p r ε k).re := by
   linarith [re_twistedEigenvalues_ge_of_mem_Icc (N := N) (p := p) (r := r) hε k]
+
 theorem re_twistedEigenvalues_pos_of_sum_lt {N p : ℕ} {r : ℕ → ℝ} {ε : ℝ}
     (hε : ε ∈ Set.Icc (0 : ℝ) 1) (hsum : ∑ m ∈ Finset.Icc 1 p, |r m| < r 0) (k : Fin N) :
     0 < (twistedEigenvalues N p r ε k).re := by
   linarith [re_twistedEigenvalues_ge_of_mem_Icc (N := N) (p := p) (r := r) hε k]
+
 theorem re_twistedEigenvalues_nonneg_of_isRowDiagDominant {N p : ℕ} (hp : p < N) {r : ℕ → ℝ}
     (hr0 : 0 ≤ r 0) (hdom : (lowerToeplitzPoly N p r).IsRowDiagDominant) {ε : ℝ}
     (hε : ε ∈ Set.Icc (0 : ℝ) 1) (k : Fin N) : 0 ≤ (twistedEigenvalues N p r ε k).re := by
@@ -899,6 +967,7 @@ theorem subdiagShift_fin_three_sq_ne_zero {R : Type*} [Semiring R] [Nontrivial R
     (subdiagShift 3 : Matrix (Fin 3) (Fin 3) R) ^ 2 ≠ 0 := by
   intro h; have h20 := congrFun (congrFun h 2) 0
   rw [subdiagShift_pow_apply, Matrix.zero_apply] at h20; simp at h20
+
 theorem twistedShift_fin_two_ne_subdiagShift {R : Type*} [Semiring R] [Nontrivial R] :
     twistedShift 2 (1 : R) ≠ subdiagShift 2 := by
   intro h; have h01 := congrFun (congrFun h 0) 1

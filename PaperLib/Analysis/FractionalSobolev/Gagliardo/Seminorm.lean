@@ -56,8 +56,10 @@ def gagliardoWeight (s p : ℝ) (z : E × E) : ℝ≥0∞ :=
 theorem gagliardoWeight_def (s p : ℝ) (z : E × E) :
     gagliardoWeight s p z =
       ENNReal.ofReal (‖z.1 - z.2‖ ^ (-((Module.finrank ℝ E : ℝ) + s * p))) := by rfl
+
 theorem gagliardoWeight_lt_top (s p : ℝ) (z : E × E) : gagliardoWeight s p z < ⊤ :=
   ENNReal.ofReal_lt_top
+
 theorem gagliardoWeight_two_eq (s : ℝ) (z : E × E) :
     gagliardoWeight s 2 z = MeasureTheory.gagliardoWeight s z := by
   rw [gagliardoWeight_def, MeasureTheory.gagliardoWeight_def, mul_comm s 2]
@@ -89,14 +91,17 @@ theorem eGagliardoSeminorm_def (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω u = (∫⁻ x in Ω, ∫⁻ y in Ω,
       ‖u x - u y‖ₑ ^ p / ‖x - y‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p)
         ∂volume ∂volume) ^ (1 / p) := by rfl
+
 /-- Bridge expressing `eGagliardoSeminorm s p Ω u` as `TauCeti.gagliardoEnergy p s Ω u ^ (1/p)`. -/
 theorem eGagliardoSeminorm_eq_gagliardoEnergy_rpow (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω u = TauCeti.gagliardoEnergy p s Ω u ^ (1 / p) := by
   rw [eGagliardoSeminorm_def, TauCeti.gagliardoEnergy_def, mul_comm s p]
+
 theorem eGagliardoSeminorm_rpow_eq_gagliardoEnergy (s : ℝ) {p : ℝ} (hp : p ≠ 0) (Ω : Set E)
     (u : E → ℝ) : eGagliardoSeminorm s p Ω u ^ p = TauCeti.gagliardoEnergy p s Ω u := by
   rw [eGagliardoSeminorm_eq_gagliardoEnergy_rpow, ← ENNReal.rpow_mul, one_div_mul_cancel hp,
     ENNReal.rpow_one]
+
 theorem eGagliardoSeminorm_ne_top_iff_gagliardoEnergy_ne_top (s : ℝ) {p : ℝ} (hp : 0 < p)
     (Ω : Set E) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω u ≠ ⊤ ↔ TauCeti.gagliardoEnergy p s Ω u ≠ ⊤ := by
@@ -107,8 +112,10 @@ theorem eGagliardoSeminorm_ne_top_iff_gagliardoEnergy_ne_top (s : ℝ) {p : ℝ}
 
 /-- Real-valued Gagliardo--Slobodeckij seminorm `[u]_{W^{s,p}(Ω)}`. -/
 def gagliardoSeminorm (s p : ℝ) (Ω : Set E) (u : E → ℝ) : ℝ := (eGagliardoSeminorm s p Ω u).toReal
+
 theorem gagliardoSeminorm_def (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     gagliardoSeminorm s p Ω u = (eGagliardoSeminorm s p Ω u).toReal := by rfl
+
 /-- Bridge identifying `FractionalSobolev.gagliardoSeminorm` with `TauCeti.gagliardoSeminorm`. -/
 theorem gagliardoSeminorm_eq_tauCeti (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     gagliardoSeminorm s p Ω u = TauCeti.gagliardoSeminorm p s Ω u := by
@@ -118,12 +125,15 @@ theorem gagliardoSeminorm_eq_tauCeti (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
 /-- Membership predicate for `W^{s,p}(Ω)`: `u ∈ L^p(Ω)` and `eGagliardoSeminorm s p Ω u ≠ ⊤`. -/
 def MemWsp (s p : ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   MemLp u (ENNReal.ofReal p) (volume.restrict Ω) ∧ eGagliardoSeminorm s p Ω u ≠ ⊤
+
 theorem memWsp_def (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     MemWsp s p Ω u =
       (MemLp u (ENNReal.ofReal p) (volume.restrict Ω) ∧ eGagliardoSeminorm s p Ω u ≠ ⊤) := by rfl
+
 @[simp, grind =] theorem memWsp_iff (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     MemWsp s p Ω u ↔
       MemLp u (ENNReal.ofReal p) (volume.restrict Ω) ∧ eGagliardoSeminorm s p Ω u ≠ ⊤ := Iff.rfl
+
 /-- Bridge identifying `FractionalSobolev.MemWsp s p Ω u` with `TauCeti.MemWsp p s Ω u`. -/
 theorem memWsp_iff_tauCeti (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (u : E → ℝ) :
     MemWsp s p Ω u ↔ TauCeti.MemWsp p s Ω u := by
@@ -132,20 +142,25 @@ theorem memWsp_iff_tauCeti (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (u : E 
 theorem eGagliardoSeminorm_congr_ae {s p : ℝ} {Ω : Set E} {u v : E → ℝ}
     (h : u =ᵐ[volume.restrict Ω] v) : eGagliardoSeminorm s p Ω u = eGagliardoSeminorm s p Ω v := by
   simp only [eGagliardoSeminorm_eq_gagliardoEnergy_rpow, TauCeti.gagliardoEnergy_congr_ae h]
+
 @[simp] theorem eGagliardoSeminorm_const (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (c : ℝ) :
     eGagliardoSeminorm s p Ω (fun _ ↦ c) = 0 := by
   rw [eGagliardoSeminorm_eq_gagliardoEnergy_rpow, TauCeti.gagliardoEnergy_const hp,
     ENNReal.zero_rpow_of_pos (one_div_pos.mpr hp)]
+
 @[simp] theorem eGagliardoSeminorm_zero (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) :
     eGagliardoSeminorm s p Ω 0 = 0 := eGagliardoSeminorm_const s hp Ω 0
+
 @[simp] theorem eGagliardoSeminorm_neg (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω (-u) = eGagliardoSeminorm s p Ω u := by
   simp only [eGagliardoSeminorm_eq_gagliardoEnergy_rpow, TauCeti.gagliardoEnergy_neg]
+
 theorem eGagliardoSeminorm_smul (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (c : ℝ) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω (c • u) = ‖c‖ₑ * eGagliardoSeminorm s p Ω u := by
   rw [eGagliardoSeminorm_eq_gagliardoEnergy_rpow, TauCeti.gagliardoEnergy_smul hp.le,
     ENNReal.mul_rpow_of_nonneg _ _ (one_div_pos.mpr hp).le, ← ENNReal.rpow_mul,
     mul_one_div_cancel hp.ne', ENNReal.rpow_one, eGagliardoSeminorm_eq_gagliardoEnergy_rpow]
+
 theorem eGagliardoSeminorm_mono (s : ℝ) {p : ℝ} (hp : 0 < p) {Ω₁ Ω₂ : Set E} (hΩ : Ω₁ ⊆ Ω₂)
     (u : E → ℝ) : eGagliardoSeminorm s p Ω₁ u ≤ eGagliardoSeminorm s p Ω₂ u := by
   rw [eGagliardoSeminorm_eq_gagliardoEnergy_rpow, eGagliardoSeminorm_eq_gagliardoEnergy_rpow]
@@ -153,19 +168,25 @@ theorem eGagliardoSeminorm_mono (s : ℝ) {p : ℝ} (hp : 0 < p) {Ω₁ Ω₂ : 
 
 theorem gagliardoSeminorm_nonneg (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     0 ≤ gagliardoSeminorm s p Ω u := ENNReal.toReal_nonneg
+
 theorem gagliardoSeminorm_congr_ae {s p : ℝ} {Ω : Set E} {u v : E → ℝ}
     (h : u =ᵐ[volume.restrict Ω] v) : gagliardoSeminorm s p Ω u = gagliardoSeminorm s p Ω v := by
   simp only [gagliardoSeminorm_def, eGagliardoSeminorm_congr_ae h]
+
 @[simp] theorem gagliardoSeminorm_const (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (c : ℝ) :
     gagliardoSeminorm s p Ω (fun _ ↦ c) = 0 := by simp [gagliardoSeminorm_def, hp]
+
 @[simp] theorem gagliardoSeminorm_zero (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) :
     gagliardoSeminorm s p Ω 0 = 0 := gagliardoSeminorm_const s hp Ω 0
+
 @[simp] theorem gagliardoSeminorm_neg (s p : ℝ) (Ω : Set E) (u : E → ℝ) :
     gagliardoSeminorm s p Ω (-u) = gagliardoSeminorm s p Ω u := by simp [gagliardoSeminorm_def]
+
 theorem gagliardoSeminorm_smul (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (c : ℝ) (u : E → ℝ) :
     gagliardoSeminorm s p Ω (c • u) = |c| * gagliardoSeminorm s p Ω u := by
   rw [gagliardoSeminorm_eq_tauCeti, gagliardoSeminorm_eq_tauCeti]
   exact TauCeti.gagliardoSeminorm_smul hp s Ω c u
+
 theorem gagliardoSeminorm_mono (s : ℝ) {p : ℝ} (hp : 0 < p) {Ω₁ Ω₂ : Set E} (hΩ : Ω₁ ⊆ Ω₂)
     {u : E → ℝ} (hu : eGagliardoSeminorm s p Ω₂ u ≠ ⊤) :
     gagliardoSeminorm s p Ω₁ u ≤ gagliardoSeminorm s p Ω₂ u :=
@@ -173,21 +194,28 @@ theorem gagliardoSeminorm_mono (s : ℝ) {p : ℝ} (hp : 0 < p) {Ω₁ Ω₂ : S
 
 theorem MemWsp.memLp {s p : ℝ} {Ω : Set E} {u : E → ℝ} (hu : MemWsp s p Ω u) :
     MemLp u (ENNReal.ofReal p) (volume.restrict Ω) := hu.1
+
 theorem MemWsp.eGagliardoSeminorm_ne_top {s p : ℝ} {Ω : Set E} {u : E → ℝ} (hu : MemWsp s p Ω u) :
     eGagliardoSeminorm s p Ω u ≠ ⊤ := hu.2
+
 theorem memWsp_zero (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) : MemWsp s p Ω 0 :=
   (memWsp_iff_tauCeti s hp Ω 0).mpr (TauCeti.memWsp_zero hp s Ω)
+
 theorem memWsp_const_of_measure_lt_top (s : ℝ) {p : ℝ} (hp : 0 < p) {Ω : Set E}
     (hΩ : (volume : Measure E) Ω < ⊤) (c : ℝ) : MemWsp s p Ω (fun _ ↦ c) :=
   (memWsp_iff_tauCeti s hp Ω _).mpr (TauCeti.memWsp_const_of_measure_lt_top hp s hΩ c)
+
 theorem MemWsp.neg {s p : ℝ} {Ω : Set E} {u : E → ℝ} (hu : MemWsp s p Ω u) :
     MemWsp s p Ω (-u) := ⟨hu.1.neg, by simpa using hu.2⟩
+
 theorem MemWsp.smul {s p : ℝ} (hp : 0 < p) {Ω : Set E} (c : ℝ) {u : E → ℝ}
     (hu : MemWsp s p Ω u) : MemWsp s p Ω (c • u) :=
   (memWsp_iff_tauCeti s hp Ω _).mpr (((memWsp_iff_tauCeti s hp Ω _).mp hu).smul hp.le c)
+
 theorem MemWsp.mono {s p : ℝ} (hp : 0 < p) {Ω₁ Ω₂ : Set E} (hΩ : Ω₁ ⊆ Ω₂) {u : E → ℝ}
     (hu : MemWsp s p Ω₂ u) : MemWsp s p Ω₁ u :=
   (memWsp_iff_tauCeti s hp Ω₁ _).mpr (((memWsp_iff_tauCeti s hp Ω₂ _).mp hu).mono hΩ)
+
 theorem MemWsp.congr_ae {s p : ℝ} {Ω : Set E} {u v : E → ℝ} (hu : MemWsp s p Ω u)
     (h : u =ᵐ[volume.restrict Ω] v) : MemWsp s p Ω v :=
   ⟨hu.1.ae_eq h, by rw [← eGagliardoSeminorm_congr_ae h]; exact hu.2⟩
@@ -204,16 +232,20 @@ theorem measurable_gagliardoWeight (s p : ℝ) :
 /-- Symmetric Gagliardo weighted product measure on `E × E`. -/
 def gagliardoMeasure (s p : ℝ) (Ω : Set E) : Measure (E × E) :=
   ((volume.restrict Ω).prod (volume.restrict Ω)).withDensity (gagliardoWeight s p)
+
 theorem gagliardoMeasure_def (s p : ℝ) (Ω : Set E) :
     gagliardoMeasure s p Ω =
       ((volume.restrict Ω).prod (volume.restrict Ω)).withDensity (gagliardoWeight s p) := by rfl
+
 theorem gagliardoMeasure_absolutelyContinuous (s p : ℝ) (Ω : Set E) :
     gagliardoMeasure s p Ω ≪ (volume.restrict Ω).prod (volume.restrict Ω) :=
   withDensity_absolutelyContinuous _ _
+
 theorem ae_gagliardoMeasure_of_ae_restrict {s p : ℝ} {Ω : Set E} {P : E → Prop}
     (hP : ∀ᵐ x ∂volume.restrict Ω, P x) : ∀ᵐ z ∂gagliardoMeasure s p Ω, P z.1 ∧ P z.2 :=
   gagliardoMeasure_absolutelyContinuous s p Ω
     ((Measure.quasiMeasurePreserving_fst.ae hP).and (Measure.quasiMeasurePreserving_snd.ae hP))
+
 theorem gagliardoMeasure_two_eq (s : ℝ) (Ω : Set E) :
     gagliardoMeasure s 2 Ω = MeasureTheory.gagliardoProdMeasure s Ω := by
   rw [gagliardoMeasure_def, MeasureTheory.gagliardoProdMeasure_def]
@@ -288,6 +320,7 @@ theorem MemWsp.add {s p : ℝ} (hp : 1 ≤ p) {Ω : Set E} {u v : E → ℝ}
   ⟨hu.1.add hv.1, ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hu.2, hv.2⟩)
     (eGagliardoSeminorm_add_le hp hu.1.aestronglyMeasurable.aemeasurable
       hv.1.aestronglyMeasurable.aemeasurable)⟩
+
 theorem MemWsp.sub {s p : ℝ} (hp : 1 ≤ p) {Ω : Set E} {u v : E → ℝ}
     (hu : MemWsp s p Ω u) (hv : MemWsp s p Ω v) : MemWsp s p Ω (u - v) := by
   simpa [sub_eq_add_neg] using hu.add hp hv.neg
@@ -328,12 +361,15 @@ theorem eGagliardoSeminorm_comp_add_right (s p : ℝ) (Ω : Set E) (u : E → �
     eGagliardoSeminorm s p ((· + a) ⁻¹' Ω) (fun x ↦ u (x + a)) = eGagliardoSeminorm s p Ω u :=
   eGagliardoSeminorm_comp_measurePreserving_isometry (e := MeasurableEquiv.addRight a)
     (measurePreserving_add_right volume a) (fun x y ↦ by simp [MeasurableEquiv.addRight]) s p Ω u
+
 theorem eGagliardoSeminorm_univ_comp_add_right (s p : ℝ) (u : E → ℝ) (a : E) :
     eGagliardoSeminorm s p Set.univ (fun x ↦ u (x + a)) = eGagliardoSeminorm s p Set.univ u := by
   simpa using eGagliardoSeminorm_comp_add_right s p Set.univ u a
+
 theorem gagliardoSeminorm_comp_add_right (s p : ℝ) (Ω : Set E) (u : E → ℝ) (a : E) :
     gagliardoSeminorm s p ((· + a) ⁻¹' Ω) (fun x ↦ u (x + a)) = gagliardoSeminorm s p Ω u := by
   simp only [gagliardoSeminorm_def, eGagliardoSeminorm_comp_add_right]
+
 theorem gagliardoSeminorm_univ_comp_add_right (s p : ℝ) (u : E → ℝ) (a : E) :
     gagliardoSeminorm s p Set.univ (fun x ↦ u (x + a)) = gagliardoSeminorm s p Set.univ u := by
   simpa using gagliardoSeminorm_comp_add_right s p Set.univ u a
@@ -345,13 +381,16 @@ theorem eGagliardoSeminorm_comp_linearIsometryEquiv (s p : ℝ) (Ω : Set E) (u 
   eGagliardoSeminorm_comp_measurePreserving_isometry (e := e.toHomeomorph.toMeasurableEquiv)
     e.measurePreserving
     (fun x y ↦ by change ‖e x - e y‖ₑ = ‖x - y‖ₑ; rw [← map_sub, e.eNorm_map]) s p Ω u
+
 theorem eGagliardoSeminorm_univ_comp_linearIsometryEquiv (s p : ℝ) (u : E → ℝ) (e : E ≃ₗᵢ[ℝ] E) :
     eGagliardoSeminorm s p Set.univ (fun x ↦ u (e x)) = eGagliardoSeminorm s p Set.univ u := by
   simpa using eGagliardoSeminorm_comp_linearIsometryEquiv s p Set.univ u e
+
 theorem gagliardoSeminorm_comp_linearIsometryEquiv (s p : ℝ) (Ω : Set E) (u : E → ℝ)
     (e : E ≃ₗᵢ[ℝ] E) : gagliardoSeminorm s p (e ⁻¹' Ω) (fun x ↦ u (e x)) =
       gagliardoSeminorm s p Ω u := by
   simp only [gagliardoSeminorm_def, eGagliardoSeminorm_comp_linearIsometryEquiv]
+
 theorem gagliardoSeminorm_univ_comp_linearIsometryEquiv (s p : ℝ) (u : E → ℝ) (e : E ≃ₗᵢ[ℝ] E) :
     gagliardoSeminorm s p Set.univ (fun x ↦ u (e x)) = gagliardoSeminorm s p Set.univ u := by
   simpa using gagliardoSeminorm_comp_linearIsometryEquiv s p Set.univ u e
@@ -366,12 +405,15 @@ theorem eGagliardoSeminorm_comp_isometryEquiv (s p : ℝ) (Ω : Set E) (u : E �
     show (fun x ↦ u (e x)) = fun x ↦ (fun y ↦ u (y + e 0)) (L x) from funext fun x ↦ by rw [he x]]
   exact (eGagliardoSeminorm_comp_linearIsometryEquiv s p ((· + e 0) ⁻¹' Ω)
       (fun y ↦ u (y + e 0)) L).trans (eGagliardoSeminorm_comp_add_right s p Ω u (e 0))
+
 theorem eGagliardoSeminorm_univ_comp_isometryEquiv (s p : ℝ) (u : E → ℝ) (e : E ≃ᵢ E) :
     eGagliardoSeminorm s p Set.univ (fun x ↦ u (e x)) = eGagliardoSeminorm s p Set.univ u := by
   simpa using eGagliardoSeminorm_comp_isometryEquiv s p Set.univ u e
+
 theorem gagliardoSeminorm_comp_isometryEquiv (s p : ℝ) (Ω : Set E) (u : E → ℝ) (e : E ≃ᵢ E) :
     gagliardoSeminorm s p (e ⁻¹' Ω) (fun x ↦ u (e x)) = gagliardoSeminorm s p Ω u := by
   simp only [gagliardoSeminorm_def, eGagliardoSeminorm_comp_isometryEquiv]
+
 theorem gagliardoSeminorm_univ_comp_isometryEquiv (s p : ℝ) (u : E → ℝ) (e : E ≃ᵢ E) :
     gagliardoSeminorm s p Set.univ (fun x ↦ u (e x)) = gagliardoSeminorm s p Set.univ u := by
   simpa using gagliardoSeminorm_comp_isometryEquiv s p Set.univ u e
@@ -452,33 +494,39 @@ theorem eGagliardoSeminorm_comp_inv_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr 
       ENNReal.ofReal (r ^ ((Module.finrank ℝ E : ℝ) / p - s)) * eGagliardoSeminorm s p Ω u := by
   rw [eGagliardoSeminorm_comp_smul s hp (inv_pos.mpr hr) Ω u, Real.inv_rpow hr.le,
     ← Real.rpow_neg hr.le]; congr 3; ring
+
 theorem eGagliardoSeminorm_univ_comp_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (u : E → ℝ) :
     eGagliardoSeminorm s p Set.univ (fun x ↦ u (r • x)) =
       ENNReal.ofReal (r ^ (s - (Module.finrank ℝ E : ℝ) / p)) *
         eGagliardoSeminorm s p Set.univ u := by
   simpa using eGagliardoSeminorm_comp_smul s hp hr Set.univ u
+
 theorem eGagliardoSeminorm_univ_comp_inv_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr : 0 < r)
     (u : E → ℝ) :
     eGagliardoSeminorm s p Set.univ (fun x ↦ u (r⁻¹ • x)) =
       ENNReal.ofReal (r ^ ((Module.finrank ℝ E : ℝ) / p - s)) *
         eGagliardoSeminorm s p Set.univ u := by
   simpa using eGagliardoSeminorm_comp_inv_smul s hp hr Set.univ u
+
 theorem gagliardoSeminorm_comp_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (Ω : Set E)
     (u : E → ℝ) :
     gagliardoSeminorm s p ((r • ·) ⁻¹' Ω) (fun x ↦ u (r • x)) =
       r ^ (s - (Module.finrank ℝ E : ℝ) / p) * gagliardoSeminorm s p Ω u := by
   rw [gagliardoSeminorm_def, gagliardoSeminorm_def, eGagliardoSeminorm_comp_smul s hp hr Ω u,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.rpow_nonneg hr.le _)]
+
 theorem gagliardoSeminorm_comp_inv_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (Ω : Set E)
     (u : E → ℝ) :
     gagliardoSeminorm s p ((r⁻¹ • ·) ⁻¹' Ω) (fun x ↦ u (r⁻¹ • x)) =
       r ^ ((Module.finrank ℝ E : ℝ) / p - s) * gagliardoSeminorm s p Ω u := by
   rw [gagliardoSeminorm_def, gagliardoSeminorm_def, eGagliardoSeminorm_comp_inv_smul s hp hr Ω u,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.rpow_nonneg hr.le _)]
+
 theorem gagliardoSeminorm_univ_comp_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr : 0 < r) (u : E → ℝ) :
     gagliardoSeminorm s p Set.univ (fun x ↦ u (r • x)) =
       r ^ (s - (Module.finrank ℝ E : ℝ) / p) * gagliardoSeminorm s p Set.univ u := by
   simpa using gagliardoSeminorm_comp_smul s hp hr Set.univ u
+
 theorem gagliardoSeminorm_univ_comp_inv_smul (s : ℝ) {p r : ℝ} (hp : 0 < p) (hr : 0 < r)
     (u : E → ℝ) :
     gagliardoSeminorm s p Set.univ (fun x ↦ u (r⁻¹ • x)) =
@@ -523,17 +571,21 @@ theorem eGagliardoSeminorm_posPart_le (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set
     eGagliardoSeminorm s p Ω (fun x ↦ max (u x) 0) ≤ eGagliardoSeminorm s p Ω u := by
   simpa [Function.comp_def] using eGagliardoSeminorm_comp_le_of_lipschitz s hp zero_le_one Ω
     (f := fun t : ℝ ↦ max t 0) (fun a b ↦ by simpa using abs_posPart_sub_le a b) u
+
 theorem gagliardoSeminorm_posPart_le (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) {u : E → ℝ}
     (hu : eGagliardoSeminorm s p Ω u ≠ ⊤) :
     gagliardoSeminorm s p Ω (fun x ↦ max (u x) 0) ≤ gagliardoSeminorm s p Ω u :=
   ENNReal.toReal_mono hu (eGagliardoSeminorm_posPart_le s hp Ω u)
+
 theorem eGagliardoSeminorm_negPart_le (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω (fun x ↦ max (-u x) 0) ≤ eGagliardoSeminorm s p Ω u := by
   simpa [Pi.neg_apply, eGagliardoSeminorm_neg] using eGagliardoSeminorm_posPart_le s hp Ω (-u)
+
 theorem eGagliardoSeminorm_abs_le (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (u : E → ℝ) :
     eGagliardoSeminorm s p Ω (fun x ↦ |u x|) ≤ eGagliardoSeminorm s p Ω u := by
   simpa [Function.comp_def] using eGagliardoSeminorm_comp_le_of_lipschitz s hp zero_le_one Ω
     (f := abs) (fun a b ↦ by simpa using abs_abs_sub_abs_le a b) u
+
 theorem eGagliardoSeminorm_posPartSub_le (s : ℝ) {p : ℝ} (hp : 0 < p) (Ω : Set E) (k : ℝ)
     (u : E → ℝ) :
     eGagliardoSeminorm s p Ω (fun x ↦ max (u x - k) 0) ≤ eGagliardoSeminorm s p Ω u := by
@@ -560,8 +612,10 @@ theorem MemWsp.posPart {s p : ℝ} (hp : 0 < p) {Ω : Set E} {u : E → ℝ} (hu
     MemWsp s p Ω (fun x ↦ max (u x) 0) :=
   hu.comp_lipschitz hp zero_le_one (f := fun t : ℝ ↦ max t 0) (by simp)
     (fun a b ↦ by simpa using abs_posPart_sub_le a b)
+
 theorem MemWsp.negPart {s p : ℝ} (hp : 0 < p) {Ω : Set E} {u : E → ℝ} (hu : MemWsp s p Ω u) :
     MemWsp s p Ω (fun x ↦ max (-u x) 0) := by simpa [Pi.neg_apply] using hu.neg.posPart hp
+
 theorem MemWsp.abs {s p : ℝ} (hp : 0 < p) {Ω : Set E} {u : E → ℝ} (hu : MemWsp s p Ω u) :
     MemWsp s p Ω (fun x ↦ |u x|) :=
   hu.comp_lipschitz hp zero_le_one (f := _root_.abs) (by simp)
@@ -583,6 +637,7 @@ namespace WspSpace
 theorem toLp_injective {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} :
     Function.Injective (toLp : WspSpace s p Ω → Lp ℝ p (volume.restrict Ω)) :=
   fun _ _ h ↦ WspSpace.ext h
+
 @[simp, grind =] theorem toLp_inj {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} {u v : WspSpace s p Ω} :
     u.toLp = v.toLp ↔ u = v := toLp_injective.eq_iff
 
@@ -616,48 +671,62 @@ instance instZero {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : Zero (WspSpace s p �
   ⟨⟨0, (MemLp.zero (p := p) (μ := gagliardoMeasure s p.toReal Ω)).ae_eq
     ((ae_gagliardoMeasure_of_ae_restrict (Lp.coeFn_zero ℝ p (volume.restrict Ω))).mono
       fun _ ⟨h1, h2⟩ ↦ by simp only [Pi.zero_apply, h1, h2, sub_self])⟩⟩
+
 instance instInhabited {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : Inhabited (WspSpace s p Ω) := ⟨0⟩
+
 instance instAdd {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : Add (WspSpace s p Ω) :=
   ⟨fun u v ↦ ⟨u.toLp + v.toLp, (u.memLp_diff.add v.memLp_diff).ae_eq
     ((ae_gagliardoMeasure_of_ae_restrict (Lp.coeFn_add u.toLp v.toLp)).mono
       fun _ ⟨h1, h2⟩ ↦ by simp only [Pi.add_apply, h1, h2]; ring)⟩⟩
+
 instance instNeg {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : Neg (WspSpace s p Ω) :=
   ⟨fun u ↦ ⟨-u.toLp, u.memLp_diff.neg.ae_eq
     ((ae_gagliardoMeasure_of_ae_restrict (Lp.coeFn_neg u.toLp)).mono
       fun _ ⟨h1, h2⟩ ↦ by simp only [Pi.neg_apply, h1, h2]; ring)⟩⟩
+
 instance instSub {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : Sub (WspSpace s p Ω) :=
   ⟨fun u v ↦ ⟨u.toLp - v.toLp, (u.memLp_diff.sub v.memLp_diff).ae_eq
     ((ae_gagliardoMeasure_of_ae_restrict (Lp.coeFn_sub u.toLp v.toLp)).mono
       fun _ ⟨h1, h2⟩ ↦ by simp only [Pi.sub_apply, h1, h2]; ring)⟩⟩
+
 instance instSMulReal {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : SMul ℝ (WspSpace s p Ω) :=
   ⟨fun c u ↦ ⟨c • u.toLp, (u.memLp_diff.const_smul c).ae_eq
     ((ae_gagliardoMeasure_of_ae_restrict (Lp.coeFn_smul c u.toLp)).mono
       fun _ ⟨h1, h2⟩ ↦ by simp only [Pi.smul_apply, smul_eq_mul, h1, h2]; ring)⟩⟩
+
 instance instSMulNat {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : SMul ℕ (WspSpace s p Ω) :=
   ⟨fun n u ↦ ⟨n • u.toLp, by
     rw [← Nat.cast_smul_eq_nsmul ℝ n u.toLp]; exact ((n : ℝ) • u).memLp_diff⟩⟩
+
 instance instSMulInt {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : SMul ℤ (WspSpace s p Ω) :=
   ⟨fun z u ↦ ⟨z • u.toLp, by
     rw [← Int.cast_smul_eq_zsmul ℝ z u.toLp]; exact ((z : ℝ) • u).memLp_diff⟩⟩
 
 @[simp, grind =] theorem toLp_zero {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : (0 : WspSpace s p Ω).toLp = 0 :=
   by rfl
+
 @[simp, grind =] theorem toLp_add {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (u v : WspSpace s p Ω) :
     (u + v).toLp = u.toLp + v.toLp := by rfl
+
 @[simp, grind =] theorem toLp_neg {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (u : WspSpace s p Ω) :
     (-u).toLp = -u.toLp := by rfl
+
 @[simp, grind =] theorem toLp_sub {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (u v : WspSpace s p Ω) :
     (u - v).toLp = u.toLp - v.toLp := by rfl
+
 @[simp, grind =] theorem toLp_nsmul {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (n : ℕ) (u : WspSpace s p Ω) :
     (n • u).toLp = n • u.toLp := by rfl
+
 @[simp, grind =] theorem toLp_zsmul {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (z : ℤ) (u : WspSpace s p Ω) :
     (z • u).toLp = z • u.toLp := by rfl
+
 @[simp, grind =] theorem toLp_smul {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (c : ℝ) (u : WspSpace s p Ω) :
     (c • u).toLp = c • u.toLp := by rfl
 
 instance instAddCommGroup {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : AddCommGroup (WspSpace s p Ω) :=
   toLp_injective.addCommGroup toLp rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModuleReal {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} : Module ℝ (WspSpace s p Ω) :=
   Function.Injective.module ℝ ⟨⟨toLp, rfl⟩, fun _ _ ↦ rfl⟩ toLp_injective (fun _ _ ↦ rfl)
 
@@ -681,6 +750,7 @@ def diffLp {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} :
 theorem coeFn_diffLp {s : ℝ} {p : ℝ≥0∞} {Ω : Set E} (u : WspSpace s p Ω) :
     (diffLp u : E × E → ℝ) =ᵐ[gagliardoMeasure s p.toReal Ω] fun z ↦ u.toLp z.1 - u.toLp z.2 :=
   u.memLp_diff.coeFn_toLp
+
 theorem norm_diffLp {s : ℝ} {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp_top : p ≠ ∞) {Ω : Set E}
     (u : WspSpace s p Ω) : ‖diffLp u‖ = gagliardoSeminorm s p.toReal Ω u.toLp := by
   rw [Lp.norm_def, eLpNorm_congr_ae u.coeFn_diffLp, gagliardoSeminorm_def]
@@ -697,8 +767,10 @@ def jetₗ (s : ℝ) (p : ℝ≥0∞) (Ω : Set E) : WspSpace s p Ω →ₗ[ℝ]
 
 @[simp, grind =] theorem fst_jetₗ (s : ℝ) (p : ℝ≥0∞) (Ω : Set E) (u : WspSpace s p Ω) :
     (jetₗ s p Ω u).fst = u.toLp := by rfl
+
 @[simp, grind =] theorem snd_jetₗ (s : ℝ) (p : ℝ≥0∞) (Ω : Set E) (u : WspSpace s p Ω) :
     (jetₗ s p Ω u).snd = diffLp u := by rfl
+
 theorem jetₗ_injective (s : ℝ) (p : ℝ≥0∞) (Ω : Set E) : Function.Injective (jetₗ s p Ω) :=
   fun _ _ h ↦ toLp_injective (congrArg (fun q ↦ (WithLp.ofLp q).1) h)
 
@@ -707,11 +779,13 @@ instance instNormedAddCommGroup {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {Ω 
   NormedAddCommGroup.induced (WspSpace s p Ω)
     (WithLp p (Lp ℝ p (volume.restrict Ω) × Lp ℝ p (gagliardoMeasure s p.toReal Ω)))
     (jetₗ s p Ω) (jetₗ_injective s p Ω)
+
 instance instNormedSpace {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {Ω : Set E} :
     NormedSpace ℝ (WspSpace s p Ω) :=
   NormedSpace.induced ℝ (WspSpace s p Ω)
     (WithLp p (Lp ℝ p (volume.restrict Ω) × Lp ℝ p (gagliardoMeasure s p.toReal Ω)))
     (jetₗ s p Ω)
+
 theorem norm_eq_jetₗ (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (Ω : Set E) (u : WspSpace s p Ω) :
     ‖u‖ = ‖jetₗ s p Ω u‖ := rfl
 
@@ -764,8 +838,10 @@ instance instCompleteSpace {s : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {Ω : Set
 
 instance instInner {s : ℝ} {Ω : Set E} : Inner ℝ (WspSpace s 2 Ω) :=
   ⟨fun u v ↦ ⟪jetₗ s 2 Ω u, jetₗ s 2 Ω v⟫_ℝ⟩
+
 theorem inner_eq_jetₗ (s : ℝ) (Ω : Set E) (u v : WspSpace s 2 Ω) :
     ⟪u, v⟫_ℝ = ⟪jetₗ s 2 Ω u, jetₗ s 2 Ω v⟫_ℝ := rfl
+
 instance instInnerProductSpace {s : ℝ} {Ω : Set E} : InnerProductSpace ℝ (WspSpace s 2 Ω) where
   norm_sq_eq_re_inner u := norm_sq_eq_re_inner (jetₗ s 2 Ω u)
   conj_inner_symm u v := inner_conj_symm (jetₗ s 2 Ω u) (jetₗ s 2 Ω v)
@@ -800,6 +876,7 @@ def equivGagliardoH (s : ℝ) (Ω : Set E) :
 
 @[simp, grind =] theorem equivGagliardoH_toLp (s : ℝ) (Ω : Set E) (u : WspSpace s 2 Ω) :
     (equivGagliardoH s Ω u).toLp = u.toLp := by rfl
+
 @[simp, grind =] theorem equivGagliardoH_symm_toLp (s : ℝ) (Ω : Set E)
     (v : MeasureTheory.GagliardoH s Ω) : ((equivGagliardoH s Ω).symm v).toLp = v.toLp := by rfl
 
@@ -1170,8 +1247,10 @@ theorem toReal_eLpNorm_sub_setAverage_ball_le {s p R : ℝ} (hs : 0 < s) (hp : 1
 /-- Open `ℓ^∞`-cube of center `x₀` and half-side-length `r` in `EuclideanSpace ℝ (Fin d)`. -/
 def openCube {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) (r : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, |x i - x₀ i| < r}
+
 theorem openCube_def {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     openCube x₀ r = {x | ∀ i, |x i - x₀ i| < r} := by rfl
+
 @[simp, grind =] theorem mem_openCube_iff {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) (r : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : x ∈ openCube x₀ r ↔ ∀ i, |x i - x₀ i| < r := Iff.rfl
 

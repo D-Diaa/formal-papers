@@ -491,6 +491,7 @@ private lemma isChoiBiconcaveMajorant_cycle_lower_bound {p c s₁ t₁ δ : ℝ}
     _ = c := by field_simp [h1ms₁_pos.ne']
 
 private def lbQ : ℝ := Real.exp (-2) / (1 + Real.exp (-2))
+
 private def lbX : ℝ := 2 * (1 - 2 * lbQ)
 
 private lemma lbQ_bounds : (1 : ℝ) / 9 < lbQ ∧ lbQ < 1 / 8 := by
@@ -517,16 +518,24 @@ private lemma lb_exp_neg_two_eq : Real.exp (-2) = lbQ / (1 - lbQ) := by
   field_simp [hpos, h1q]; ring
 
 private noncomputable def lbS₁ (p : ℝ) : ℝ := 1 - 2 / p
+
 private noncomputable def lbT₁ (p : ℝ) : ℝ := 1 - lbX / p ^ 2
+
 private noncomputable def lbDelta (p : ℝ) : ℝ := 1 / p ^ 4
+
 private noncomputable def lbAlpha (p : ℝ) : ℝ := 1 + lbDelta p / lbT₁ p
+
 private noncomputable def lbLam₂ (p : ℝ) : ℝ :=
   lbDelta p / ((lbT₁ p + lbDelta p) * (1 - lbS₁ p * lbT₁ p))
+
 private noncomputable def lbProd (p : ℝ) : ℝ := (1 - lbLam₂ p) * (lbAlpha p) ^ p
+
 private noncomputable def lbR (p : ℝ) : ℝ := (lbProd p - 1) / lbLam₂ p
+
 private noncomputable def lbT₂ (p : ℝ) : ℝ := lbT₁ p - lbDelta p / (lbProd p - 1)
 
 private lemma lbX_pos : 0 < lbX := by dsimp only [lbX]; linarith [lbQ_bounds.2]
+
 private lemma lbX_lt_two : lbX < 2 := by dsimp only [lbX]; linarith [lbQ_bounds.1]
 
 private lemma lb_t₁_ev : ∀ᶠ p : ℝ in atTop, 1 / 2 ≤ lbT₁ p ∧ lbT₁ p < 1 := by

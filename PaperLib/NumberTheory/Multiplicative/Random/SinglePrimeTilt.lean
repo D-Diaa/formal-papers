@@ -395,14 +395,19 @@ $w_p^{(R)}(t, w) = (1 + 1/p)^{-1} \|1 + w p^{-1/2 - it}\|^2$. -/
 
 theorem steinhausTiltWeight_def (t : ℝ) (p : ℕ) (w : ℂ) : steinhausTiltWeight t p w =
     (1 - 1 / (p : ℝ)) * (‖1 - w * (p : ℂ) ^ (-((1 / 2 : ℝ) + (t : ℂ) * Complex.I))‖ ^ 2)⁻¹ := rfl
+
 theorem rademacherTiltWeight_def (t : ℝ) (p : ℕ) (w : ℂ) : rademacherTiltWeight t p w =
     (1 + 1 / (p : ℝ))⁻¹ * ‖1 + w * (p : ℂ) ^ (-((1 / 2 : ℝ) + (t : ℂ) * Complex.I))‖ ^ 2 := rfl
+
 theorem steinhausLogCoord_def (t : ℝ) (p : ℕ) (w : ℂ) : steinhausLogCoord t p w =
     -2 * Real.log ‖1 - w * (p : ℂ) ^ (-((1 / 2 : ℝ) + (t : ℂ) * Complex.I))‖ := rfl
+
 theorem rademacherLogCoord_def (t : ℝ) (p : ℕ) (w : ℂ) : rademacherLogCoord t p w =
     2 * Real.log ‖1 + w * (p : ℂ) ^ (-((1 / 2 : ℝ) + (t : ℂ) * Complex.I))‖ := rfl
+
 @[simp] theorem steinhausLogCoord_zero (t : ℝ) (p : ℕ) : steinhausLogCoord t p 0 = 0 := by
   simp [steinhausLogCoord]
+
 @[simp] theorem rademacherLogCoord_zero (t : ℝ) (p : ℕ) : rademacherLogCoord t p 0 = 0 := by
   simp [rademacherLogCoord]
 

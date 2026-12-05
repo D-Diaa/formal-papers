@@ -250,9 +250,13 @@ instance instModule : Module ℝ (E →ₗb[ℝ] F) :=
     (fun _ _ ↦ rfl)
 
 @[simp] theorem zero_apply (x : E) : (0 : E →ₗb[ℝ] F) x = 0 := rfl
+
 @[simp] theorem add_apply (T S : E →ₗb[ℝ] F) (x : E) : (T + S) x = T x + S x := rfl
+
 @[simp] theorem neg_apply (T : E →ₗb[ℝ] F) (x : E) : (-T) x = -T x := rfl
+
 @[simp] theorem sub_apply (T S : E →ₗb[ℝ] F) (x : E) : (T - S) x = T x - S x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (T : E →ₗb[ℝ] F) (x : E) : (c • T) x = c • T x := rfl
 
 end VectorSpace
@@ -924,9 +928,13 @@ instance instModule : Module ℝ (E →ₗn[ℝ] F) :=
     (fun _ _ ↦ rfl)
 
 @[simp] theorem zero_apply (x : E) : (0 : E →ₗn[ℝ] F) x = 0 := rfl
+
 @[simp] theorem add_apply (T S : E →ₗn[ℝ] F) (x : E) : (T + S) x = T x + S x := rfl
+
 @[simp] theorem neg_apply (T : E →ₗn[ℝ] F) (x : E) : (-T) x = -T x := rfl
+
 @[simp] theorem sub_apply (T S : E →ₗn[ℝ] F) (x : E) : (T - S) x = T x - S x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (T : E →ₗn[ℝ] F) (x : E) : (c • T) x = c • T x := rfl
 
 instance instPartialOrder : PartialOrder (E →ₗn[ℝ] F) :=

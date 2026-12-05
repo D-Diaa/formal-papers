@@ -45,15 +45,19 @@ namespace Language
 
 /-- First-order language of strict Presburger arithmetic `(0, 1, +, <)`. -/
 def strictPresburger : Language.{0, 0} := Language.sum Language.presburger Language.strictOrder
+
 theorem strictPresburger_def :
     Language.strictPresburger = Language.sum Language.presburger Language.strictOrder := rfl
+
 instance instIsStrictOrderedStrictPresburger : Language.IsStrictOrdered Language.strictPresburger :=
   inferInstanceAs (Language.IsStrictOrdered (Language.sum Language.presburger Language.strictOrder))
 
 /-- First-order language of strict arithmetic `(0, 1, +, *, <)`. -/
 def strictArithmetic : Language.{0, 0} := Language.sum Language.semiring Language.strictOrder
+
 theorem strictArithmetic_def :
     Language.strictArithmetic = Language.sum Language.semiring Language.strictOrder := rfl
+
 instance instIsStrictOrderedStrictArithmetic : Language.IsStrictOrdered Language.strictArithmetic :=
   inferInstanceAs (Language.IsStrictOrdered (Language.sum Language.semiring Language.strictOrder))
 
@@ -69,8 +73,10 @@ def strictPresburgerSymbolsEquiv : Language.strictPresburger.Symbols ≃ Fin 4 w
     | .inl ⟨_, .inr f⟩ => Empty.elim f | .inr ⟨_, .inl r⟩ => Empty.elim r
     | .inr ⟨2, .inr .lt⟩ => rfl
   right_inv | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl
+
 instance strictPresburger.instFintypeSymbols : Fintype Language.strictPresburger.Symbols :=
   Fintype.ofEquiv (Fin 4) strictPresburgerSymbolsEquiv.symm
+
 @[simp, grind =] theorem card_strictPresburger : Language.strictPresburger.card = 4 := by
   have h := Fintype.card_congr strictPresburgerSymbolsEquiv
   rw [Language.card, Cardinal.mk_fintype, h]; rfl
@@ -88,11 +94,14 @@ def strictArithmeticSymbolsEquiv : Language.strictArithmetic.Symbols ≃ Fin 5 w
     | .inl ⟨2, .inl .mul⟩ => rfl | .inl ⟨_, .inr f⟩ => Empty.elim f
     | .inr ⟨_, .inl r⟩ => Empty.elim r | .inr ⟨2, .inr .lt⟩ => rfl
   right_inv | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl | ⟨4, _⟩ => rfl
+
 instance strictArithmetic.instFintypeSymbols : Fintype Language.strictArithmetic.Symbols :=
   Fintype.ofEquiv (Fin 5) strictArithmeticSymbolsEquiv.symm
+
 @[simp, grind =] theorem card_strictArithmetic : Language.strictArithmetic.card = 5 := by
   have h := Fintype.card_congr strictArithmeticSymbolsEquiv
   rw [Language.card, Cardinal.mk_fintype, h]; rfl
+
 private lemma computablePred_finiteRange (F : ℕ → Type) (enc : ∀ n, F n → ℕ)
     (l : List (Σ n, F n)) (hl : ∀ n (x : F n), ⟨n, x⟩ ∈ l) :
     ComputablePred fun p : ℕ × ℕ ↦ ∃ x : F p.1, enc p.1 x = p.2 := by
@@ -109,6 +118,7 @@ private lemma computablePred_finiteRange (F : ℕ → Type) (enc : ∀ n, F n �
     (hmem.to_comp.of_eq fun _ ↦ by simp)).of_eq (hiff ps)).of_eq fun ⟨n, c⟩ ↦ ?_
   simp only [ps, List.mem_map, Prod.mk.injEq, Sigma.exists]
   exact ⟨fun ⟨_, x, _, h1, h2⟩ ↦ by subst h1; exact ⟨x, h2⟩, fun ⟨x, hx⟩ ↦ ⟨n, x, hl n x, rfl, hx⟩⟩
+
 @[instance_reducible]
 private def ofFiniteLists (L : Language.{0, 0})
     (ef : ∀ n, L.Functions n → ℕ) (hef : ∀ n, Function.Injective (ef n))
@@ -185,9 +195,11 @@ open Language Language.Structure
 /-- Nullary constant symbol `0` in `Language.strictPresburger`. -/
 abbrev zeroFunc : Language.strictPresburger.Functions 0 :=
   Sum.inl (presburgerFunc.zero : Language.presburger.Functions 0)
+
 /-- Nullary constant symbol `1` in `Language.strictPresburger`. -/
 abbrev oneFunc : Language.strictPresburger.Functions 0 :=
   Sum.inl (presburgerFunc.one : Language.presburger.Functions 0)
+
 /-- Binary addition symbol `+` in `Language.strictPresburger`. -/
 abbrev addFunc : Language.strictPresburger.Functions 2 :=
   Sum.inl (presburgerFunc.add : Language.presburger.Functions 2)
@@ -196,20 +208,29 @@ section TermAlgebra
 variable {α : Type*}
 /-- Zero term `0` in `Language.strictPresburger.Term α`. -/
 instance instZeroTerm : Zero (Language.strictPresburger.Term α) := ⟨Constants.term zeroFunc⟩
+
 theorem zero_def : (0 : Language.strictPresburger.Term α) = Constants.term zeroFunc := rfl
+
 /-- Unit term `1` in `Language.strictPresburger.Term α`. -/
 instance instOneTerm : One (Language.strictPresburger.Term α) := ⟨Constants.term oneFunc⟩
+
 theorem one_def : (1 : Language.strictPresburger.Term α) = Constants.term oneFunc := rfl
+
 /-- Binary addition of terms in `Language.strictPresburger.Term α`. -/
 instance instAddTerm : Add (Language.strictPresburger.Term α) := ⟨addFunc.apply₂⟩
+
 theorem add_def (t₁ t₂ : Language.strictPresburger.Term α) : t₁ + t₂ = addFunc.apply₂ t₁ t₂ := rfl
+
 /-- Explicit numeral term (`0 ↦ 0`, `1 ↦ 1`, `n + 2 ↦ numeralTerm (n + 1) + 1`). -/
 def numeralTerm : ℕ → Language.strictPresburger.Term α
   | 0 => 0 | 1 => 1 | n + 2 => numeralTerm (n + 1) + 1
+
 @[simp, grind =] theorem numeralTerm_zero :
     (numeralTerm 0 : Language.strictPresburger.Term α) = 0 := rfl
+
 @[simp, grind =] theorem numeralTerm_one :
     (numeralTerm 1 : Language.strictPresburger.Term α) = 1 := rfl
+
 @[simp, grind =] theorem numeralTerm_succ_succ (n : ℕ) :
     (numeralTerm (n + 2) : Language.strictPresburger.Term α) = numeralTerm (n + 1) + 1 := rfl
 end TermAlgebra
@@ -232,6 +253,7 @@ attribute [simp] funMap_zero funMap_one funMap_add
 instance instStrictOrderedStructureOfCompatible (M : Type*) [Zero M] [One M] [Add M] [LT M]
     [CompatibleStrictPresburger M] : Language.strictPresburger.StrictOrderedStructure M where
   relMap_ltSymb := CompatibleStrictPresburger.relMap_lt
+
 /-- Canonical `CompatibleStrictPresburger` instance on any type carrying `(0, 1, +, <)`. -/
 @[instance_reducible]
 def compatibleStrictPresburgerOf (M : Type*) [Zero M] [One M] [Add M] [LT M] :
@@ -240,18 +262,22 @@ def compatibleStrictPresburgerOf (M : Type*) [Zero M] [One M] [Add M] [LT M] :
     | 0, .inl .zero => 0 | 0, .inl .one => 1 | 2, .inl .add => x 0 + x 1 | _, .inr g => g.elim
   RelMap {n} r x := match n, r with | _, .inl s => s.elim | 2, .inr .lt => x 0 < x 1
   funMap_zero _ := rfl; funMap_one _ := rfl; funMap_add _ := rfl; relMap_lt _ := Iff.rfl
+
 /-- Standard `CompatibleStrictPresburger` structure on `ℕ`. -/
 instance instCompatibleStrictPresburgerNat : CompatibleStrictPresburger ℕ :=
   compatibleStrictPresburgerOf ℕ
+
 /-- Non-compatible `Language.strictPresburger.Structure` on `ℕ` swapping `0` and `1`. -/
 @[instance_reducible]
 def swappedNatStructure : Language.strictPresburger.Structure ℕ where
   funMap {n} f x := match n, f with
     | 0, .inl .zero => 1 | 0, .inl .one => 0 | 2, .inl .add => x 0 + x 1 | _, .inr g => g.elim
   RelMap {n} r x := match n, r with | _, .inl s => s.elim | 2, .inr .lt => x 0 < x 1
+
 theorem not_compatibleStrictPresburger_swappedNat :
     ¬ ∃ h : CompatibleStrictPresburger ℕ, h.toStructure = swappedNatStructure := by
   rintro ⟨h, hEq⟩; have hz := h.funMap_zero default; rw [hEq] at hz; exact one_ne_zero hz
+
 theorem exists_nontrivial_compatibleStrictPresburger_and_not :
     (∃ S : Language.strictPresburger.Structure ℕ,
       ∃ h : CompatibleStrictPresburger ℕ, h.toStructure = S) ∧
@@ -263,17 +289,21 @@ theorem exists_nontrivial_compatibleStrictPresburger_and_not :
 /-- Evaluates the closed strict-Presburger numeral `numeralTerm n` in `M`. -/
 def evalNumeral (M : Type*) [Language.strictPresburger.Structure M] (n : ℕ) : M :=
   (numeralTerm n : Language.strictPresburger.Term Empty).realize Empty.elim
+
 theorem evalNumeral_def (M : Type*) [Language.strictPresburger.Structure M] (n : ℕ) :
     evalNumeral M n =
       (numeralTerm n : Language.strictPresburger.Term Empty).realize Empty.elim := rfl
+
 private lemma realize_zero_term {M α : Type*} [Language.strictPresburger.Structure M] (v : α → M) :
     (0 : Language.strictPresburger.Term α).realize v = funMap zeroFunc ![] := by
   rw [zero_def, Constants.term, Term.realize_func]
   exact congrArg (funMap zeroFunc) (Subsingleton.elim _ _)
+
 private lemma realize_one_term {M α : Type*} [Language.strictPresburger.Structure M] (v : α → M) :
     (1 : Language.strictPresburger.Term α).realize v = funMap oneFunc ![] := by
   rw [one_def, Constants.term, Term.realize_func]
   exact congrArg (funMap oneFunc) (Subsingleton.elim _ _)
+
 private lemma realize_add_term {M α : Type*} [Language.strictPresburger.Structure M]
     (t₁ t₂ : Language.strictPresburger.Term α) (v : α → M) :
     (t₁ + t₂).realize v = funMap addFunc ![t₁.realize v, t₂.realize v] := by
@@ -286,8 +316,10 @@ section Ops
 variable [Zero M] [One M] [Add M] [LT M] [CompatibleStrictPresburger M]
 @[simp, grind =] theorem realize_zero (v : α → M) :
     Term.realize v (0 : Language.strictPresburger.Term α) = 0 := by simp [zero_def, constantMap]
+
 @[simp, grind =] theorem realize_one (v : α → M) :
     Term.realize v (1 : Language.strictPresburger.Term α) = 1 := by simp [one_def, constantMap]
+
 @[simp, grind =] theorem realize_add (t₁ t₂ : Language.strictPresburger.Term α) (v : α → M) :
     Term.realize v (t₁ + t₂) = Term.realize v t₁ + Term.realize v t₂ := by simp [add_def]
 end Ops
@@ -299,11 +331,14 @@ end Ops
   | 1 => simp
   | n + 2 =>
     rw [numeralTerm_succ_succ, realize_add, realize_numeralTerm (n + 1), realize_one]; norm_cast
+
 @[simp, grind =] theorem evalNumeral_eq_natCast [AddMonoidWithOne M] [LT M]
     [CompatibleStrictPresburger M] (n : ℕ) : evalNumeral M n = (n : M) := by
   rw [evalNumeral_def, realize_numeralTerm]
+
 @[grind =] theorem evalNumeral_nat (n : ℕ) : evalNumeral ℕ n = n := by
   rw [evalNumeral_eq_natCast, Nat.cast_id]
+
 @[simp, grind =] theorem realize_numeralTerm_eq_evalNumeral
     (M : Type*) [Language.strictPresburger.Structure M] (n : ℕ) (v : α → M) :
     (numeralTerm n : Language.strictPresburger.Term α).realize v = evalNumeral M n := by
@@ -338,8 +373,10 @@ def strictPresburgerToOrderedFormula {α : Type*} :
 /-- Translates a `Language.strictPresburger`-sentence into `Language.orderedPresburger`. -/
 def strictPresburgerToOrderedSentence (σ : Language.strictPresburger.Sentence) :
     Language.orderedPresburger.Sentence := strictPresburgerToOrderedFormula σ
+
 theorem strictPresburgerToOrderedSentence_def (σ : Language.strictPresburger.Sentence) :
     strictPresburgerToOrderedSentence σ = strictPresburgerToOrderedFormula σ := rfl
+
 theorem realize_strictPresburgerToOrderedTerm {M : Type*} [Zero M] [One M] [Add M] [LT M] [LE M]
     [CompatibleStrictPresburger M] [OrderedPresburger.CompatibleOrderedPresburger M]
     {α : Type*} (t : Language.strictPresburger.Term α) (v : α → M) :
@@ -351,6 +388,7 @@ theorem realize_strictPresburgerToOrderedTerm {M : Type*} [Zero M] [One M] [Add 
       | one => simp [strictPresburgerToOrderedTerm]
       | add => simp [strictPresburgerToOrderedTerm, ih 0, ih 1]
     · exact Empty.elim f
+
 theorem realize_strictPresburgerToOrderedFormula_iff {M : Type*} [Zero M] [One M] [Add M]
     [PartialOrder M] [CompatibleStrictPresburger M]
     [OrderedPresburger.CompatibleOrderedPresburger M] {α : Type*} {n : ℕ}
@@ -371,12 +409,14 @@ theorem realize_strictPresburgerToOrderedFormula_iff {M : Type*} [Zero M] [One M
   | all _ ih =>
     simp only [strictPresburgerToOrderedFormula, BoundedFormula.realize_all]
     exact forall_congr' fun a ↦ ih (Fin.snoc xs a)
+
 theorem realize_strictPresburgerToOrderedSentence_iff {M : Type*} [Zero M] [One M] [Add M]
     [PartialOrder M] [CompatibleStrictPresburger M]
     [OrderedPresburger.CompatibleOrderedPresburger M] (σ : Language.strictPresburger.Sentence) :
     (M ⊨ strictPresburgerToOrderedSentence σ) ↔ (M ⊨ σ) := by
   simpa [Sentence.Realize, Formula.Realize, strictPresburgerToOrderedSentence] using
     realize_strictPresburgerToOrderedFormula_iff (M := M) σ default default
+
 theorem realize_strictPresburgerToOrderedSentence_nat_iff (σ : Language.strictPresburger.Sentence) :
     (ℕ ⊨ strictPresburgerToOrderedSentence σ) ↔ (ℕ ⊨ σ) :=
   realize_strictPresburgerToOrderedSentence_iff σ
@@ -638,12 +678,15 @@ open Language Language.Structure BoundedFormula
 /-- Nullary constant symbol `0` in `Language.strictArithmetic`. -/
 abbrev zeroFunc : Language.strictArithmetic.Functions 0 :=
   Sum.inl (semiringFunc.zero : Language.semiring.Functions 0)
+
 /-- Nullary constant symbol `1` in `Language.strictArithmetic`. -/
 abbrev oneFunc : Language.strictArithmetic.Functions 0 :=
   Sum.inl (semiringFunc.one : Language.semiring.Functions 0)
+
 /-- Binary addition symbol `+` in `Language.strictArithmetic`. -/
 abbrev addFunc : Language.strictArithmetic.Functions 2 :=
   Sum.inl (semiringFunc.add : Language.semiring.Functions 2)
+
 /-- Binary multiplication symbol `*` in `Language.strictArithmetic`. -/
 abbrev mulFunc : Language.strictArithmetic.Functions 2 :=
   Sum.inl (semiringFunc.mul : Language.semiring.Functions 2)
@@ -652,24 +695,34 @@ section TermAlgebra
 variable {α : Type*}
 /-- Zero term `0` in `Language.strictArithmetic.Term α`. -/
 instance instZeroTerm : Zero (Language.strictArithmetic.Term α) := ⟨Constants.term zeroFunc⟩
+
 theorem zero_def : (0 : Language.strictArithmetic.Term α) = Constants.term zeroFunc := rfl
+
 /-- Unit term `1` in `Language.strictArithmetic.Term α`. -/
 instance instOneTerm : One (Language.strictArithmetic.Term α) := ⟨Constants.term oneFunc⟩
+
 theorem one_def : (1 : Language.strictArithmetic.Term α) = Constants.term oneFunc := rfl
+
 /-- Binary addition of terms in `Language.strictArithmetic.Term α`. -/
 instance instAddTerm : Add (Language.strictArithmetic.Term α) := ⟨addFunc.apply₂⟩
+
 theorem add_def (t₁ t₂ : Language.strictArithmetic.Term α) : t₁ + t₂ = addFunc.apply₂ t₁ t₂ := rfl
+
 /-- Binary multiplication of terms in `Language.strictArithmetic.Term α`. -/
 instance instMulTerm : Mul (Language.strictArithmetic.Term α) := ⟨mulFunc.apply₂⟩
+
 theorem mul_def (t₁ t₂ : Language.strictArithmetic.Term α) : t₁ * t₂ = mulFunc.apply₂ t₁ t₂ := rfl
 
 /-- Explicit numeral term (`0 ↦ 0`, `1 ↦ 1`, `n + 2 ↦ numeralTerm (n + 1) + 1`). -/
 def numeralTerm : ℕ → Language.strictArithmetic.Term α
   | 0 => 0 | 1 => 1 | n + 2 => numeralTerm (n + 1) + 1
+
 @[simp, grind =] theorem numeralTerm_zero :
     (numeralTerm 0 : Language.strictArithmetic.Term α) = 0 := rfl
+
 @[simp, grind =] theorem numeralTerm_one :
     (numeralTerm 1 : Language.strictArithmetic.Term α) = 1 := rfl
+
 @[simp, grind =] theorem numeralTerm_succ_succ (n : ℕ) :
     (numeralTerm (n + 2) : Language.strictArithmetic.Term α) = numeralTerm (n + 1) + 1 := rfl
 end TermAlgebra
@@ -693,6 +746,7 @@ attribute [simp] funMap_zero funMap_one funMap_add funMap_mul
 instance instStrictOrderedStructureOfCompatible (M : Type*) [Zero M] [One M] [Add M] [Mul M]
     [LT M] [CompatibleStrictArithmetic M] : Language.strictArithmetic.StrictOrderedStructure M where
   relMap_ltSymb := CompatibleStrictArithmetic.relMap_lt
+
 /-- Canonical `CompatibleStrictArithmetic` instance on any type carrying `(0, 1, +, *, <)`. -/
 @[instance_reducible]
 def compatibleStrictArithmeticOf (M : Type*) [Zero M] [One M] [Add M] [Mul M] [LT M] :
@@ -703,9 +757,11 @@ def compatibleStrictArithmeticOf (M : Type*) [Zero M] [One M] [Add M] [Mul M] [L
   RelMap {n} r x := match n, r with | _, .inl s => s.elim | 2, .inr .lt => x 0 < x 1
   funMap_zero _ := rfl; funMap_one _ := rfl; funMap_add _ := rfl; funMap_mul _ := rfl
   relMap_lt _ := Iff.rfl
+
 /-- Standard `CompatibleStrictArithmetic` structure on `ℕ`. -/
 instance instCompatibleStrictArithmeticNat : CompatibleStrictArithmetic ℕ :=
   compatibleStrictArithmeticOf ℕ
+
 /-- Non-compatible `Language.strictArithmetic.Structure` on `ℕ` swapping `0` and `1`. -/
 @[instance_reducible]
 def swappedNatStructure : Language.strictArithmetic.Structure ℕ where
@@ -713,9 +769,11 @@ def swappedNatStructure : Language.strictArithmetic.Structure ℕ where
     | 0, .inl .zero => 1 | 0, .inl .one => 0 | 2, .inl .add => x 0 + x 1
     | 2, .inl .mul => x 0 * x 1 | _, .inr g => g.elim
   RelMap {n} r x := match n, r with | _, .inl s => s.elim | 2, .inr .lt => x 0 < x 1
+
 theorem not_compatibleStrictArithmetic_swappedNat :
     ¬ ∃ h : CompatibleStrictArithmetic ℕ, h.toStructure = swappedNatStructure := by
   rintro ⟨h, hEq⟩; have hz := h.funMap_zero default; rw [hEq] at hz; exact one_ne_zero hz
+
 theorem exists_nontrivial_compatibleStrictArithmetic_and_not :
     (∃ S : Language.strictArithmetic.Structure ℕ,
       ∃ h : CompatibleStrictArithmetic ℕ, h.toStructure = S) ∧
@@ -727,24 +785,29 @@ theorem exists_nontrivial_compatibleStrictArithmetic_and_not :
 /-- Evaluates the closed strict-arithmetic numeral `numeralTerm n` in `M`. -/
 def evalNumeral (M : Type*) [Language.strictArithmetic.Structure M] (n : ℕ) : M :=
   (numeralTerm n : Language.strictArithmetic.Term Empty).realize Empty.elim
+
 theorem evalNumeral_def (M : Type*) [Language.strictArithmetic.Structure M] (n : ℕ) :
     evalNumeral M n =
       (numeralTerm n : Language.strictArithmetic.Term Empty).realize Empty.elim := rfl
+
 private lemma realize_zero_funMap {M α : Type*}
     [Language.strictArithmetic.Structure M] (v : α → M) :
     (0 : Language.strictArithmetic.Term α).realize v = funMap zeroFunc ![] := by
   rw [zero_def, Constants.term, Term.realize_func]
   exact congrArg (funMap zeroFunc) (Subsingleton.elim _ _)
+
 private lemma realize_one_funMap {M α : Type*}
     [Language.strictArithmetic.Structure M] (v : α → M) :
     (1 : Language.strictArithmetic.Term α).realize v = funMap oneFunc ![] := by
   rw [one_def, Constants.term, Term.realize_func]
   exact congrArg (funMap oneFunc) (Subsingleton.elim _ _)
+
 private lemma realize_add_funMap {M α : Type*} [Language.strictArithmetic.Structure M]
     (t₁ t₂ : Language.strictArithmetic.Term α) (v : α → M) :
     (t₁ + t₂).realize v = funMap addFunc ![t₁.realize v, t₂.realize v] := by
   rw [add_def, Functions.apply₂, Term.realize_func]
   exact congrArg (funMap addFunc) (funext fun i ↦ by fin_cases i <;> rfl)
+
 private lemma realize_mul_funMap {M α : Type*} [Language.strictArithmetic.Structure M]
     (t₁ t₂ : Language.strictArithmetic.Term α) (v : α → M) :
     (t₁ * t₂).realize v = funMap mulFunc ![t₁.realize v, t₂.realize v] := by
@@ -757,10 +820,13 @@ section Ops
 variable [Zero M] [One M] [Add M] [Mul M] [LT M] [CompatibleStrictArithmetic M]
 @[simp, grind =] theorem realize_zero (v : α → M) :
     Term.realize v (0 : Language.strictArithmetic.Term α) = 0 := by simp [zero_def, constantMap]
+
 @[simp, grind =] theorem realize_one (v : α → M) :
     Term.realize v (1 : Language.strictArithmetic.Term α) = 1 := by simp [one_def, constantMap]
+
 @[simp, grind =] theorem realize_add (t₁ t₂ : Language.strictArithmetic.Term α) (v : α → M) :
     Term.realize v (t₁ + t₂) = Term.realize v t₁ + Term.realize v t₂ := by simp [add_def]
+
 @[simp, grind =] theorem realize_mul (t₁ t₂ : Language.strictArithmetic.Term α) (v : α → M) :
     Term.realize v (t₁ * t₂) = Term.realize v t₁ * Term.realize v t₂ := by simp [mul_def]
 end Ops
@@ -772,15 +838,20 @@ end Ops
   | 1 => simp
   | n + 2 =>
     rw [numeralTerm_succ_succ, realize_add, realize_numeralTerm (n + 1), realize_one]; norm_cast
+
 @[simp, grind =] theorem evalNumeral_eq_natCast [AddMonoidWithOne M] [Mul M] [LT M]
     [CompatibleStrictArithmetic M] (n : ℕ) : evalNumeral M n = (n : M) := by
   rw [evalNumeral_def, realize_numeralTerm]
+
 @[grind =] theorem evalNumeral_nat (n : ℕ) : evalNumeral ℕ n = n := by
   rw [evalNumeral_eq_natCast, Nat.cast_id]
+
 theorem evalNumeral_zero (M : Type*) [Language.strictArithmetic.Structure M] :
     evalNumeral M 0 = Structure.funMap zeroFunc ![] := realize_zero_funMap Empty.elim
+
 theorem evalNumeral_one (M : Type*) [Language.strictArithmetic.Structure M] :
     evalNumeral M 1 = Structure.funMap oneFunc ![] := realize_one_funMap Empty.elim
+
 @[simp, grind =] theorem realize_numeralTerm_eq_evalNumeral
     (M : Type*) [Language.strictArithmetic.Structure M] (n : ℕ) (v : α → M) :
     (numeralTerm n : Language.strictArithmetic.Term α).realize v = evalNumeral M n := by
@@ -801,6 +872,7 @@ def robinsonQLt : Language.strictArithmetic.Theory :=
     ∀' ∀' ((&0).bdLt (&1 + 1) ⇔ ((&0).bdLt &1 ⊔ (&0 =' &1))),
     ∀' ∀' (((&0).bdLt &1 ⊔ (&0 =' &1)) ⊔ (&1).bdLt &0),
     (((0 : Language.strictArithmetic.Term (Empty ⊕ Fin 0)) + 1) =' 1) }
+
 theorem robinsonQLt_def : robinsonQLt =
     { ∀' ∼((&0 + 1) =' 0), ∀' ∀' (((&0 + 1) =' (&1 + 1)) ⟹ (&0 =' &1)),
       ∀' (∼(&0 =' 0) ⟹ ∃' (&0 =' (&1 + 1))), ∀' ((&0 + 0) =' &0),
@@ -809,14 +881,19 @@ theorem robinsonQLt_def : robinsonQLt =
       ∀' ∀' ((&0).bdLt (&1 + 1) ⇔ ((&0).bdLt &1 ⊔ (&0 =' &1))),
       ∀' ∀' (((&0).bdLt &1 ⊔ (&0 =' &1)) ⊔ (&1).bdLt &0),
       (((0 : Language.strictArithmetic.Term (Empty ⊕ Fin 0)) + 1) =' 1) } := rfl
+
 theorem robinsonQLt_finite : robinsonQLt.Finite := by
   rw [robinsonQLt_def]; simp only [Set.finite_insert, Set.finite_singleton]
+
 private lemma fin_snoc_default1 {α : Type*} (x : α) : Fin.snoc (default : Fin 0 → α) x = ![x] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_single {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_pair {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_triple {α : Type*} (a b c d : α) :
     Fin.snoc ![a, b, c] d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
 
@@ -854,6 +931,7 @@ namespace FirstOrder.StrictArithmetic
 open Language Language.Structure BoundedFormula
 
 theorem robinsonQLt_isSatisfiable : robinsonQLt.IsSatisfiable := ⟨Theory.ModelType.of robinsonQLt ℕ⟩
+
 theorem not_models_robinsonQLt_nnrat :
     let _ : CompatibleStrictArithmetic ℚ≥0 := compatibleStrictArithmeticOf ℚ≥0
     ¬ (ℚ≥0 ⊨ robinsonQLt) := by
@@ -882,6 +960,7 @@ private lemma realize_bdLt_strict {M : Type*} [Language.strictArithmetic.Structu
   have hord : Language.strictArithmetic.StrictOrderedStructure M :=
     Language.strictOrderedStructure_ltOfStructure Language.strictArithmetic M
   rw [Term.realize_bdLt]; rfl
+
 private lemma realize_bdLe_strict {M : Type*} [Language.strictArithmetic.Structure M]
     {k : ℕ} (t₁ t₂ : Language.strictArithmetic.Term (Empty ⊕ Fin k)) (xs : Fin k → M) :
     (t₁.bdLe t₂).Realize Empty.elim xs ↔
@@ -890,6 +969,7 @@ private lemma realize_bdLe_strict {M : Type*} [Language.strictArithmetic.Structu
       t₁.realize (Sum.elim Empty.elim xs) = t₂.realize (Sum.elim Empty.elim xs) := by
   rw [Term.bdLe_def, BoundedFormula.realize_sup, BoundedFormula.realize_bdEqual,
     realize_bdLt_strict]
+
 private lemma q_axioms_ops (M : Type*) [Language.strictArithmetic.Structure M] [M ⊨ robinsonQLt] :
     let z : M := funMap zeroFunc ![]; let o : M := funMap oneFunc ![]
     (∀ x : M, funMap addFunc ![x, o] ≠ z) ∧
@@ -927,12 +1007,14 @@ theorem evalNumeral_succ (n : ℕ) :
   | zero => rw [evalNumeral_one, evalNumeral_zero]; exact (q_axioms_ops M).2.2.2.2.2.2.2.2.2.symm
   | succ n => rw [evalNumeral_def, numeralTerm_succ_succ, realize_add_funMap,
       realize_numeralTerm_eq_evalNumeral, realize_one_funMap]
+
 theorem evalNumeral_add (m n : ℕ) :
     funMap addFunc ![evalNumeral M m, evalNumeral M n] = evalNumeral M (m + n) := by
   induction n with
   | zero => rw [evalNumeral_zero, Nat.add_zero]; exact (q_axioms_ops M).2.2.1 _
   | succ n ih =>
     rw [evalNumeral_succ, (q_axioms_ops M).2.2.2.1, ih, ← Nat.add_assoc, evalNumeral_succ]
+
 theorem evalNumeral_mul (m n : ℕ) :
     funMap mulFunc ![evalNumeral M m, evalNumeral M n] = evalNumeral M (m * n) := by
   induction n with
@@ -941,6 +1023,7 @@ theorem evalNumeral_mul (m n : ℕ) :
   | succ n ih =>
     rw [evalNumeral_succ, (q_axioms_ops M).2.2.2.2.2.1, ih, Nat.mul_succ]
     exact evalNumeral_add (m * n) m
+
 theorem evalNumeral_injective : Function.Injective (evalNumeral M) := by
   intro m n hmn; induction m generalizing n with
   | zero => cases n with | zero => rfl | succ n =>
@@ -951,8 +1034,10 @@ theorem evalNumeral_injective : Function.Injective (evalNumeral M) := by
     | succ n =>
       rw [evalNumeral_succ, evalNumeral_succ] at hmn
       exact congrArg Nat.succ (ih ((q_axioms_ops M).2.1 _ _ hmn))
+
 @[simp, grind =] theorem evalNumeral_eq_iff (m n : ℕ) :
     evalNumeral M m = evalNumeral M n ↔ m = n := evalNumeral_injective.eq_iff
+
 theorem relMap_lt_evalNumeral_iff (x : M) (n : ℕ) :
     RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![x, evalNumeral M n] ↔
       ∃ k < n, x = evalNumeral M k := by
@@ -967,11 +1052,13 @@ theorem relMap_lt_evalNumeral_iff (x : M) (n : ℕ) :
     · rintro ⟨k, hk, h⟩; rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
       · exact Or.inl ⟨k, hlt, h⟩
       · exact Or.inr h
+
 theorem relMap_lt_evalNumeral_iff_fin (x : M) (n : ℕ) :
     RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![x, evalNumeral M n] ↔
       ∃ i : Fin n, x = evalNumeral M i.1 := by
   rw [relMap_lt_evalNumeral_iff]
   exact ⟨fun ⟨k, hk, h⟩ ↦ ⟨⟨k, hk⟩, h⟩, fun ⟨i, h⟩ ↦ ⟨i.1, i.isLt, h⟩⟩
+
 theorem relMap_le_evalNumeral_iff (x : M) (n : ℕ) :
     (RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![x, evalNumeral M n] ∨
       x = evalNumeral M n) ↔ ∃ k ≤ n, x = evalNumeral M k := by
@@ -982,26 +1069,31 @@ theorem relMap_le_evalNumeral_iff (x : M) (n : ℕ) :
   · rintro ⟨k, hk, h⟩; rcases lt_or_eq_of_le hk with hlt | rfl
     · exact Or.inl ⟨k, hlt, h⟩
     · exact Or.inr h
+
 theorem relMap_lt_trichotomy (x y : M) :
     RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![x, y] ∨ x = y ∨
       RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![y, x] :=
   (q_axioms_ops M).2.2.2.2.2.2.2.2.1 x y
+
 theorem relMap_lt_evalNumeral_trichotomy (x : M) (n : ℕ) :
     RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![x, evalNumeral M n] ∨
       x = evalNumeral M n ∨
       RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![evalNumeral M n, x] :=
   relMap_lt_trichotomy x (evalNumeral M n)
+
 @[simp, grind =] theorem evalNumeral_lt_evalNumeral_iff (m n : ℕ) :
     RelMap (ltSymb : Language.strictArithmetic.Relations 2)
       ![evalNumeral M m, evalNumeral M n] ↔ m < n := by
   rw [relMap_lt_evalNumeral_iff]
   exact ⟨fun ⟨k, hk, h⟩ ↦ (evalNumeral_injective h) ▸ hk, fun hmn ↦ ⟨m, hmn, rfl⟩⟩
+
 @[grind =] theorem evalNumeral_le_evalNumeral_iff (m n : ℕ) :
     (RelMap (ltSymb : Language.strictArithmetic.Relations 2)
         ![evalNumeral M m, evalNumeral M n] ∨
       evalNumeral M m = evalNumeral M n) ↔ m ≤ n := by
   rw [relMap_le_evalNumeral_iff]
   exact ⟨fun ⟨k, hk, h⟩ ↦ (evalNumeral_injective h) ▸ hk, fun hmn ↦ ⟨m, hmn, rfl⟩⟩
+
 theorem lt_of_le_of_evalNumeral_lt {w : M} {d w₀ : ℕ} (hd : d ≤ w₀)
     (hw : RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![evalNumeral M w₀, w]) :
     RelMap (ltSymb : Language.strictArithmetic.Relations 2) ![evalNumeral M d, w] := by
@@ -1020,6 +1112,7 @@ theorem provable_numeralTerm_add (m n : ℕ) :
   rw [Theory.provable_iff_models, Theory.models_sentence_iff]; intro M
   simp only [Sentence.Realize, Formula.Realize, BoundedFormula.realize_bdEqual,
     realize_add_funMap, realize_numeralTerm_eq_evalNumeral, evalNumeral_add]
+
 theorem provable_numeralTerm_mul (m n : ℕ) :
     robinsonQLt.Provable
       (((numeralTerm m * numeralTerm n : Language.strictArithmetic.Term (Empty ⊕ Fin 0)) ='
@@ -1027,6 +1120,7 @@ theorem provable_numeralTerm_mul (m n : ℕ) :
   rw [Theory.provable_iff_models, Theory.models_sentence_iff]; intro M
   simp only [Sentence.Realize, Formula.Realize, BoundedFormula.realize_bdEqual,
     realize_mul_funMap, realize_numeralTerm_eq_evalNumeral, evalNumeral_mul]
+
 theorem provable_numeralTerm_ne {m n : ℕ} (hmn : m ≠ n) :
     robinsonQLt.Provable
       (∼((numeralTerm m : Language.strictArithmetic.Term (Empty ⊕ Fin 0)) =' numeralTerm n) :
@@ -1046,16 +1140,22 @@ def arithToStrictTerm {α : Type*} : Language.arithmetic.Term α → Language.st
   | .func (.inl .add) ts => arithToStrictTerm (ts 0) + arithToStrictTerm (ts 1)
   | .func (.inl .mul) ts => arithToStrictTerm (ts 0) * arithToStrictTerm (ts 1)
   | .func (.inr f) _ => Empty.elim f
+
 @[simp, grind =] theorem arithToStrictTerm_var {α : Type*} (a : α) :
     arithToStrictTerm (.var a : Language.arithmetic.Term α) = .var a := rfl
+
 @[simp, grind =] theorem arithToStrictTerm_zero {α : Type*} :
     arithToStrictTerm (0 : Language.arithmetic.Term α) = 0 := rfl
+
 @[simp, grind =] theorem arithToStrictTerm_one {α : Type*} :
     arithToStrictTerm (1 : Language.arithmetic.Term α) = 1 := rfl
+
 @[simp, grind =] theorem arithToStrictTerm_add {α : Type*} (t₁ t₂ : Language.arithmetic.Term α) :
     arithToStrictTerm (t₁ + t₂) = arithToStrictTerm t₁ + arithToStrictTerm t₂ := rfl
+
 @[simp, grind =] theorem arithToStrictTerm_mul {α : Type*} (t₁ t₂ : Language.arithmetic.Term α) :
     arithToStrictTerm (t₁ * t₂) = arithToStrictTerm t₁ * arithToStrictTerm t₂ := rfl
+
 private lemma arithToStrictTerm_relabel {α β : Type*} (g : α → β) (t : Language.arithmetic.Term α) :
     arithToStrictTerm (t.relabel g) = (arithToStrictTerm t).relabel g := by
   induction t with | var _ => rfl | func f _ ih =>
@@ -1083,37 +1183,47 @@ def arithToStrictBoundedFormula {α : Type*} :
   | _, .rel (.inr .le) ts => (arithToStrictTerm (ts 0)).bdLe (arithToStrictTerm (ts 1))
   | _, .imp φ₁ φ₂ => (arithToStrictBoundedFormula φ₁).imp (arithToStrictBoundedFormula φ₂)
   | _, .all φ => (arithToStrictBoundedFormula φ).all
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_falsum {α : Type*} {n : ℕ} :
     arithToStrictBoundedFormula (⊥ : Language.arithmetic.BoundedFormula α n) = ⊥ := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_equal {α : Type*} {n : ℕ}
     (t₁ t₂ : Language.arithmetic.Term (α ⊕ Fin n)) :
     arithToStrictBoundedFormula (t₁.bdEqual t₂) =
       (arithToStrictTerm t₁).bdEqual (arithToStrictTerm t₂) := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_le {α : Type*} {n : ℕ}
     (t₁ t₂ : Language.arithmetic.Term (α ⊕ Fin n)) :
     arithToStrictBoundedFormula (t₁.le t₂) =
       (arithToStrictTerm t₁).bdLe (arithToStrictTerm t₂) := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_imp {α : Type*} {n : ℕ}
     (φ₁ φ₂ : Language.arithmetic.BoundedFormula α n) :
     arithToStrictBoundedFormula (φ₁.imp φ₂) =
       (arithToStrictBoundedFormula φ₁).imp (arithToStrictBoundedFormula φ₂) := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_all {α : Type*} {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula α (n + 1)) :
     arithToStrictBoundedFormula φ.all = (arithToStrictBoundedFormula φ).all := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_not {α : Type*} {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula α n) :
     arithToStrictBoundedFormula (∼φ) = ∼(arithToStrictBoundedFormula φ) := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_inf {α : Type*} {n : ℕ}
     (φ₁ φ₂ : Language.arithmetic.BoundedFormula α n) :
     arithToStrictBoundedFormula (φ₁ ⊓ φ₂) =
       arithToStrictBoundedFormula φ₁ ⊓ arithToStrictBoundedFormula φ₂ := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_sup {α : Type*} {n : ℕ}
     (φ₁ φ₂ : Language.arithmetic.BoundedFormula α n) :
     arithToStrictBoundedFormula (φ₁ ⊔ φ₂) =
       arithToStrictBoundedFormula φ₁ ⊔ arithToStrictBoundedFormula φ₂ := rfl
+
 @[simp, grind =] theorem arithToStrictBoundedFormula_ex {α : Type*} {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula α (n + 1)) :
     arithToStrictBoundedFormula φ.ex = (arithToStrictBoundedFormula φ).ex := rfl
+
 theorem realize_arithToStrictTerm {M : Type*} [Zero M] [One M] [Add M] [Mul M] [LE M] [LT M]
     [Arithmetic.CompatibleArithmetic M] [CompatibleStrictArithmetic M] {α : Type*}
     (t : Language.arithmetic.Term α) (v : α → M) :
@@ -1126,6 +1236,7 @@ theorem realize_arithToStrictTerm {M : Type*} [Zero M] [One M] [Add M] [Mul M] [
       | add => simp [arithToStrictTerm, realize_add, ih 0, ih 1]
       | mul => simp [arithToStrictTerm, realize_mul, ih 0, ih 1]
     · exact Empty.elim f
+
 theorem realize_arithToStrictBoundedFormula_iff {M : Type*} [Zero M] [One M] [Add M] [Mul M]
     [PartialOrder M] [Arithmetic.CompatibleArithmetic M] [CompatibleStrictArithmetic M]
     {α : Type*} {n : ℕ} (φ : Language.arithmetic.BoundedFormula α n) (v : α → M) (xs : Fin n → M) :
@@ -1145,10 +1256,12 @@ theorem realize_arithToStrictBoundedFormula_iff {M : Type*} [Zero M] [One M] [Ad
   | all _ ih =>
     simp only [arithToStrictBoundedFormula_all, BoundedFormula.realize_all]
     exact forall_congr' fun a ↦ ih (Fin.snoc xs a)
+
 @[simp, grind =] theorem realize_arithToStrictBoundedFormula_nat {α : Type*} {n : ℕ}
     (φ : Language.arithmetic.BoundedFormula α n) (v : α → ℕ) (xs : Fin n → ℕ) :
     (arithToStrictBoundedFormula φ).Realize v xs ↔ φ.Realize v xs :=
   realize_arithToStrictBoundedFormula_iff φ v xs
+
 private lemma realize_arithToStrictTerm_evalNumeral {M : Type*}
     [Language.strictArithmetic.Structure M] [M ⊨ robinsonQLt] {k : ℕ}
     (t : Language.arithmetic.Term (Empty ⊕ Fin k)) (xs : Fin k → ℕ) :
@@ -1172,11 +1285,13 @@ private lemma realize_arithToStrictTerm_evalNumeral {M : Type*}
         simp only [arithToStrictTerm, realize_mul_funMap, ih 0, ih 1, evalNumeral_mul]
         exact congrArg (evalNumeral M) (by simp)
     · exact Empty.elim f
+
 private lemma fin_snoc_evalNumeral {M : Type*} [Language.strictArithmetic.Structure M] {k : ℕ}
     (xs : Fin k → ℕ) (a : ℕ) :
     Fin.snoc (fun i ↦ evalNumeral M (xs i)) (evalNumeral M a) =
       fun i ↦ evalNumeral M ((Fin.snoc xs a : Fin (k + 1) → ℕ) i) := by
   ext i; refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
+
 private lemma realize_arithToStrict_bdRelabel {M : Type*} [Language.strictArithmetic.Structure M]
     {k : ℕ} (t : Language.arithmetic.Term (Empty ⊕ Fin k)) (xs : Fin k → M) (x : M) :
     (arithToStrictTerm (t.relabel (Sum.map id Fin.castSucc))).realize
@@ -1185,6 +1300,7 @@ private lemma realize_arithToStrict_bdRelabel {M : Type*} [Language.strictArithm
   rw [arithToStrictTerm_relabel, Term.realize_relabel,
     show (Sum.elim Empty.elim (Fin.snoc xs x) ∘ Sum.map id Fin.castSucc) =
       Sum.elim Empty.elim xs by ext (_ | _) <;> simp]
+
 private lemma realize_arithToStrict_bdAllLe {M : Type*} [Language.strictArithmetic.Structure M]
     {k : ℕ} (t : Language.arithmetic.Term (Empty ⊕ Fin k))
     (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) (xs : Fin k → M) :
@@ -1198,6 +1314,7 @@ private lemma realize_arithToStrict_bdAllLe {M : Type*} [Language.strictArithmet
   refine forall_congr' fun x ↦ ?_
   rw [BoundedFormula.realize_imp, realize_bdLe_strict, realize_arithToStrict_bdRelabel,
     arithToStrictTerm_var, Term.realize_var, Sum.elim_inr, Fin.snoc_last]
+
 private lemma realize_arithToStrict_bdExLe {M : Type*} [Language.strictArithmetic.Structure M]
     {k : ℕ} (t : Language.arithmetic.Term (Empty ⊕ Fin k))
     (φ : Language.arithmetic.BoundedFormula Empty (k + 1)) (xs : Fin k → M) :

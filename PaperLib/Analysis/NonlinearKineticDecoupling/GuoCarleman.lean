@@ -4,15 +4,15 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoSymm
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 
 /-!
-# Carleman Representation and Gain-Operator Reduction
+# Polar Integration Bridge and Gain-Operator Reduction
 
 1. Polar-coordinate integration bridge between `volume` on $\mathbb{R}^d$ and
-   `sphereSurfaceMeasure d`.
-2. Exact reduction `starToGainProfile` of the second gain operator $K_{2,2}^{(\varphi)}$ to the
-   first gain operator $K_{2,1}^{(\tilde\varphi)}$ on cut-off angular profiles.
-3. Explicit Carleman integral kernel $k_{2,1}^{(\psi)}(v, v')$ for truncated profiles $\psi$
-   supported away from $\pm 1$, together with Gaussian-polynomial kernel bounds placing
-   $\nu(v)^{-1/2} k_{2,1}^{(\psi)}(v, v') \nu(v')^{-1/2} \in L^2(\mathbb{R}^d \times \mathbb{R}^d)$.
+   `sphereSurfaceMeasure d` (`lintegral_polar_sphereSurfaceMeasure`,
+   `integral_polar_sphereSurfaceMeasure`).
+2. Orthogonal-splitting helpers (`carlemanSplitEquiv`, `exists_linearIsometryEquiv_map_e0`)
+   and exact reduction (`starToGainProfile`, `guoLinearK2StarProf_eq_guoLinearK2GainProf`)
+   of the second gain operator $K_{2,2}^{(\varphi)}$ to the first gain operator
+   $K_{2,1}^{(\tilde\varphi)}$ on even angular profiles.
 -/
 
 @[expose] public section

@@ -131,6 +131,7 @@ namespace CompleteTernaryTreeVert
   | _, .branch _ u => u.depth + 1
 
 @[simp] theorem depth_root {k : ℕ} : (.root : CompleteTernaryTreeVert k).depth = 0 := rfl
+
 @[simp] theorem depth_branch {d : ℕ} (b : Fin 3) (u : PerfectBinaryTreeVertex d) :
     (branch b u).depth = u.depth + 1 := rfl
 
@@ -154,8 +155,10 @@ instance instDecidablePredIsTernaryLeaf (k : ℕ) : DecidablePred (@IsTernaryLea
 
 lemma isTernaryLeaf_def {k : ℕ} (v : CompleteTernaryTreeVert k) :
     IsTernaryLeaf v = (v.depth = k) := rfl
+
 @[simp] theorem isTernaryLeaf_iff {k : ℕ} {v : CompleteTernaryTreeVert k} :
     IsTernaryLeaf v ↔ v.depth = k := Iff.rfl
+
 theorem not_isTernaryLeaf_root_succ (d : ℕ) :
     ¬ IsTernaryLeaf (.root : CompleteTernaryTreeVert (d + 1)) := by simp
 
@@ -189,14 +192,18 @@ instance instDecidableRelCompleteTernaryTreeAdj :
     inferInstanceAs (Decidable (b₁ = b₂ ∧ (perfectBinaryTree d).Adj u v))
 
 @[simp] theorem completeTernaryTree_zero : completeTernaryTree 0 = ⊥ := rfl
+
 theorem completeTernaryTree_adj_root_root {k : ℕ} :
     ¬ (completeTernaryTree k).Adj .root .root := by cases k <;> exact id
+
 @[simp] theorem completeTernaryTree_adj_root_branch {d : ℕ} {b : Fin 3}
     {v : PerfectBinaryTreeVertex d} :
     (completeTernaryTree (d + 1)).Adj .root (.branch b v) ↔ v = .root := Iff.rfl
+
 @[simp] theorem completeTernaryTree_adj_branch_root {d : ℕ} {b : Fin 3}
     {u : PerfectBinaryTreeVertex d} :
     (completeTernaryTree (d + 1)).Adj (.branch b u) .root ↔ u = .root := Iff.rfl
+
 @[simp] theorem completeTernaryTree_adj_branch_branch {d : ℕ} {b₁ b₂ : Fin 3}
     {u v : PerfectBinaryTreeVertex d} :
     (completeTernaryTree (d + 1)).Adj (.branch b₁ u) (.branch b₂ v) ↔
@@ -1206,6 +1213,7 @@ underlying simple graph is acyclic, and every vertex has at most $3$ incident ed
 lemma isSubcubicForest_def (G : Graph α β) :
     G.IsSubcubicForest =
       (G.Simple ∧ G.toSimpleGraph.IsAcyclic ∧ ∀ v ∈ V(G), (G.incidenceSet v).encard ≤ 3) := rfl
+
 @[simp] theorem isSubcubicForest_iff {G : Graph α β} :
     G.IsSubcubicForest ↔
       G.Simple ∧ G.toSimpleGraph.IsAcyclic ∧ ∀ v ∈ V(G), (G.incidenceSet v).encard ≤ 3 := Iff.rfl

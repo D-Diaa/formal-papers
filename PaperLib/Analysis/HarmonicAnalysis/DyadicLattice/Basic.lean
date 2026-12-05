@@ -56,25 +56,31 @@ variable {ι : Type*}
 
 /-- Predicate that `Q ⊆ (ι → ℝ)` is a half-open axis-aligned cube of positive side length. -/
 def IsAxisCube (Q : Set (ι → ℝ)) : Prop := ∃ c : ι → ℝ, ∃ L > 0, Q = axisCube c L
+
 lemma isAxisCube_def (Q : Set (ι → ℝ)) :
     IsAxisCube Q = (∃ c : ι → ℝ, ∃ L > 0, Q = axisCube c L) := rfl
+
 @[simp, grind =] theorem isAxisCube_iff {Q : Set (ι → ℝ)} :
     IsAxisCube Q ↔ ∃ c : ι → ℝ, ∃ L > 0, Q = axisCube c L := Iff.rfl
 
 /-- Every `axisCube c L` with `0 < L` is a positive-side axis-aligned cube. -/
 theorem isAxisCube_axisCube {c : ι → ℝ} {L : ℝ} (hL : 0 < L) : IsAxisCube (axisCube c L) :=
   ⟨c, L, hL, rfl⟩
+
 /-- Every positive-side axis-aligned cube is nonempty. -/
 theorem IsAxisCube.nonempty {Q : Set (ι → ℝ)} (hQ : IsAxisCube Q) : Q.Nonempty := by
   obtain ⟨c, L, hL, rfl⟩ := hQ; exact axisCube_nonempty c hL
+
 /-- Every positive-side axis-aligned cube in `ι → ℝ` is measurable when `ι` is countable. -/
 theorem IsAxisCube.measurableSet [Countable ι] {Q : Set (ι → ℝ)} (hQ : IsAxisCube Q) :
     MeasurableSet Q := by obtain ⟨c, L, _, rfl⟩ := hQ; exact measurableSet_axisCube c L
+
 /-- Every positive-side axis-aligned cube in `ι → ℝ` (`[Fintype ι]`) has positive measure. -/
 theorem IsAxisCube.volume_pos [Fintype ι] {Q : Set (ι → ℝ)} (hQ : IsAxisCube Q) :
     0 < volume Q := by
   obtain ⟨c, L, hL, rfl⟩ := hQ
   rw [volume_axisCube c hL.le]; exact ENNReal.ofReal_pos.2 (pow_pos hL _)
+
 /-- Every positive-side axis-aligned cube in `ι → ℝ` (`[Fintype ι]`) has finite measure. -/
 theorem IsAxisCube.volume_ne_top [Fintype ι] {Q : Set (ι → ℝ)} (hQ : IsAxisCube Q) :
     volume Q ≠ ∞ := by
@@ -129,12 +135,14 @@ theorem axisCube_eq_axisCube_iff [Nonempty ι] {c₁ c₂ : ι → ℝ} {L₁ L�
 /-- Lower-left corner `c : ι → ℝ` of `Q = axisCube c L`, defaulting to `0` otherwise. -/
 noncomputable def cubeCorner (Q : Set (ι → ℝ)) : ι → ℝ :=
   @dite _ (IsAxisCube Q) (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ 0)
+
 lemma cubeCorner_def (Q : Set (ι → ℝ)) : cubeCorner Q =
     @dite _ (IsAxisCube Q) (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ 0) := rfl
 
 /-- Side length `L > 0` of `Q = axisCube c L`, defaulting to `0` otherwise. -/
 noncomputable def cubeSideLen (Q : Set (ι → ℝ)) : ℝ :=
   @dite _ (IsAxisCube Q) (Classical.propDecidable _) (fun h ↦ h.choose_spec.choose) (fun _ ↦ 0)
+
 lemma cubeSideLen_def (Q : Set (ι → ℝ)) : cubeSideLen Q =
     @dite _ (IsAxisCube Q) (Classical.propDecidable _)
       (fun h ↦ h.choose_spec.choose) (fun _ ↦ 0) := rfl
@@ -200,6 +208,7 @@ variable {ι : Type*}
 noncomputable def dyadicGen (j : ℕ) (R : Set (ι → ℝ)) : Set (Set (ι → ℝ)) :=
   @ite _ (IsAxisCube R) (Classical.propDecidable _)
     (Set.range (dyadicSubcube (cubeCorner R) (cubeSideLen R) j)) ∅
+
 lemma dyadicGen_def (j : ℕ) (R : Set (ι → ℝ)) : dyadicGen j R =
     @ite _ (IsAxisCube R) (Classical.propDecidable _)
       (Set.range (dyadicSubcube (cubeCorner R) (cubeSideLen R) j)) ∅ := rfl
@@ -225,7 +234,9 @@ theorem dyadicGen_axisCube {c : ι → ℝ} {L : ℝ} (hL : 0 < L) (j : ℕ) :
 
 /-- The set of all dyadic subcubes of `R` across all generations `j : ℕ`. -/
 noncomputable def dyadicSubtree (R : Set (ι → ℝ)) : Set (Set (ι → ℝ)) := ⋃ j : ℕ, dyadicGen j R
+
 lemma dyadicSubtree_def (R : Set (ι → ℝ)) : dyadicSubtree R = ⋃ j : ℕ, dyadicGen j R := rfl
+
 @[simp, grind =] theorem mem_dyadicSubtree {Q R : Set (ι → ℝ)} :
     Q ∈ dyadicSubtree R ↔ ∃ j : ℕ, Q ∈ dyadicGen j R := Set.mem_iUnion
 
@@ -499,11 +510,13 @@ def IsDyadicLattice (𝒟 : Set (Set (ι → ℝ))) : Prop :=
     (∀ ⦃Q⦄, Q ∈ 𝒟 → dyadicSubtree Q ⊆ 𝒟) ∧
     (∀ ⦃Q₁⦄, Q₁ ∈ 𝒟 → ∀ ⦃Q₂⦄, Q₂ ∈ 𝒟 → ∃ Q ∈ 𝒟, Q₁ ∈ dyadicSubtree Q ∧ Q₂ ∈ dyadicSubtree Q) ∧
     (∀ ⦃K : Set (ι → ℝ)⦄, IsCompact K → ∃ Q ∈ 𝒟, K ⊆ Q)
+
 lemma isDyadicLattice_def (𝒟 : Set (Set (ι → ℝ))) : IsDyadicLattice 𝒟 =
     ((∀ ⦃Q⦄, Q ∈ 𝒟 → IsAxisCube Q) ∧ (∀ ⦃Q⦄, Q ∈ 𝒟 → dyadicSubtree Q ⊆ 𝒟) ∧
       (∀ ⦃Q₁⦄, Q₁ ∈ 𝒟 → ∀ ⦃Q₂⦄, Q₂ ∈ 𝒟 →
         ∃ Q ∈ 𝒟, Q₁ ∈ dyadicSubtree Q ∧ Q₂ ∈ dyadicSubtree Q) ∧
       (∀ ⦃K : Set (ι → ℝ)⦄, IsCompact K → ∃ Q ∈ 𝒟, K ⊆ Q)) := rfl
+
 theorem isDyadicLattice_iff {𝒟 : Set (Set (ι → ℝ))} : IsDyadicLattice 𝒟 ↔
     (∀ ⦃Q⦄, Q ∈ 𝒟 → IsAxisCube Q) ∧ (∀ ⦃Q⦄, Q ∈ 𝒟 → dyadicSubtree Q ⊆ 𝒟) ∧
       (∀ ⦃Q₁⦄, Q₁ ∈ 𝒟 → ∀ ⦃Q₂⦄, Q₂ ∈ 𝒟 →
@@ -513,17 +526,21 @@ theorem isDyadicLattice_iff {𝒟 : Set (Set (ι → ℝ))} : IsDyadicLattice �
 /-- Every cube in a dyadic lattice is a positive-side axis-aligned cube. -/
 theorem IsDyadicLattice.isAxisCube {𝒟 : Set (Set (ι → ℝ))} (h𝒟 : IsDyadicLattice 𝒟)
     {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) : IsAxisCube Q := h𝒟.1 hQ
+
 /-- First Lerner–Nazarov axiom (`dl1`): every dyadic subcube of `Q ∈ 𝒟` belongs to `𝒟`. -/
 theorem IsDyadicLattice.dl1 {𝒟 : Set (Set (ι → ℝ))} (h𝒟 : IsDyadicLattice 𝒟)
     {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) : dyadicSubtree Q ⊆ 𝒟 := h𝒟.2.1 hQ
+
 /-- Second Lerner–Nazarov axiom (`dl2`): any two cubes in `𝒟` share a common ancestor in `𝒟`. -/
 theorem IsDyadicLattice.dl2 {𝒟 : Set (Set (ι → ℝ))} (h𝒟 : IsDyadicLattice 𝒟)
     {Q₁ Q₂ : Set (ι → ℝ)} (hQ₁ : Q₁ ∈ 𝒟) (hQ₂ : Q₂ ∈ 𝒟) :
     ∃ Q ∈ 𝒟, Q₁ ∈ dyadicSubtree Q ∧ Q₂ ∈ dyadicSubtree Q := h𝒟.2.2.1 hQ₁ hQ₂
+
 /-- Third Lerner–Nazarov axiom (`dl3`): every compact subset of `ι → ℝ` is contained in some cube
 of `𝒟`. -/
 theorem IsDyadicLattice.dl3 {𝒟 : Set (Set (ι → ℝ))} (h𝒟 : IsDyadicLattice 𝒟)
     {K : Set (ι → ℝ)} (hK : IsCompact K) : ∃ Q ∈ 𝒟, K ⊆ Q := h𝒟.2.2.2 hK
+
 /-- Every Lerner–Nazarov dyadic lattice is nonempty. -/
 theorem IsDyadicLattice.nonempty {𝒟 : Set (Set (ι → ℝ))} (h𝒟 : IsDyadicLattice 𝒟) :
     𝒟.Nonempty := by obtain ⟨Q, hQ, _⟩ := h𝒟.dl3 isCompact_empty; exact ⟨Q, hQ⟩
@@ -615,6 +632,7 @@ theorem IsDyadicLattice.existsUnique_parent [Nonempty ι] {𝒟 : Set (Set (ι �
 noncomputable def parentCube (𝒟 : Set (Set (ι → ℝ))) (Q : Set (ι → ℝ)) : Set (ι → ℝ) :=
   @dite _ (∃ P, P ∈ 𝒟 ∧ Q ∈ dyadicGen 1 P) (Classical.propDecidable _)
     (fun h ↦ h.choose) (fun _ ↦ Q)
+
 lemma parentCube_def (𝒟 : Set (Set (ι → ℝ))) (Q : Set (ι → ℝ)) : parentCube 𝒟 Q =
     @dite _ (∃ P, P ∈ 𝒟 ∧ Q ∈ dyadicGen 1 P) (Classical.propDecidable _)
       (fun h ↦ h.choose) (fun _ ↦ Q) := rfl
@@ -624,12 +642,14 @@ theorem IsDyadicLattice.parentCube_mem [Nonempty ι] {𝒟 : Set (Set (ι → �
     (h𝒟 : IsDyadicLattice 𝒟) {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) : parentCube 𝒟 Q ∈ 𝒟 := by
   have hex := (h𝒟.existsUnique_parent hQ).exists
   rw [parentCube_def, dite_eq_left hex]; exact hex.choose_spec.1
+
 /-- Every `Q ∈ 𝒟` is a generation-`1` dyadic child of `parentCube 𝒟 Q`. -/
 theorem IsDyadicLattice.mem_dyadicGen_one_parentCube [Nonempty ι] {𝒟 : Set (Set (ι → ℝ))}
     (h𝒟 : IsDyadicLattice 𝒟) {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) :
     Q ∈ dyadicGen 1 (parentCube 𝒟 Q) := by
   have hex := (h𝒟.existsUnique_parent hQ).exists
   rw [parentCube_def, dite_eq_left hex]; exact hex.choose_spec.2
+
 /-- Uniqueness characterization: if `P ∈ 𝒟` and `Q ∈ dyadicGen 1 P`, then `parentCube 𝒟 Q = P`. -/
 theorem IsDyadicLattice.parentCube_eq_of_mem_dyadicGen_one [Nonempty ι] {𝒟 : Set (Set (ι → ℝ))}
     (h𝒟 : IsDyadicLattice 𝒟) {Q P : Set (ι → ℝ)} (hP : P ∈ 𝒟) (hQP : Q ∈ dyadicGen 1 P) :
@@ -637,12 +657,14 @@ theorem IsDyadicLattice.parentCube_eq_of_mem_dyadicGen_one [Nonempty ι] {𝒟 :
   have hQ : Q ∈ 𝒟 := h𝒟.dl1 hP (dyadicGen_subset_dyadicSubtree 1 P hQP)
   exact (h𝒟.existsUnique_parent hQ).unique
     ⟨h𝒟.parentCube_mem hQ, h𝒟.mem_dyadicGen_one_parentCube hQ⟩ ⟨hP, hQP⟩
+
 /-- The side length of `parentCube 𝒟 Q` is twice the side length of `Q`. -/
 theorem IsDyadicLattice.cubeSideLen_parentCube [Nonempty ι] {𝒟 : Set (Set (ι → ℝ))}
     (h𝒟 : IsDyadicLattice 𝒟) {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) :
     cubeSideLen (parentCube 𝒟 Q) = 2 * cubeSideLen Q := by
   have h := cubeSideLen_of_mem_dyadicGen (h𝒟.mem_dyadicGen_one_parentCube hQ)
   rw [pow_one] at h; linarith
+
 /-- Every `Q ∈ 𝒟` is strictly contained in `parentCube 𝒟 Q`. -/
 theorem IsDyadicLattice.ssubset_parentCube [Nonempty ι] {𝒟 : Set (Set (ι → ℝ))}
     (h𝒟 : IsDyadicLattice 𝒟) {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) : Q ⊂ parentCube 𝒟 Q := by
@@ -650,11 +672,13 @@ theorem IsDyadicLattice.ssubset_parentCube [Nonempty ι] {𝒟 : Set (Set (ι �
     fun heq ↦ ?_⟩
   have hlen := h𝒟.cubeSideLen_parentCube hQ
   rw [← heq] at hlen; linarith [(h𝒟.isAxisCube hQ).cubeSideLen_pos]
+
 /-- The Lebesgue measure of `parentCube 𝒟 Q` is `2 ^ |ι| * volume Q`. -/
 theorem IsDyadicLattice.volume_parentCube [Fintype ι] [Nonempty ι] {𝒟 : Set (Set (ι → ℝ))}
     (h𝒟 : IsDyadicLattice 𝒟) {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) :
     volume (parentCube 𝒟 Q) = (2 : ℝ≥0∞) ^ Fintype.card ι * volume Q := by
   simpa using (mul_volume_of_mem_dyadicGen (h𝒟.mem_dyadicGen_one_parentCube hQ)).symm
+
 /-- Iterating `parentCube 𝒟` `n` times from `Q ∈ 𝒟` stays in `𝒟`. -/
 theorem IsDyadicLattice.iterate_parentCube_mem [Nonempty ι] {𝒟 : Set (Set (ι → ℝ))}
     (h𝒟 : IsDyadicLattice 𝒟) {Q : Set (ι → ℝ)} (hQ : Q ∈ 𝒟) (n : ℕ) :
@@ -760,20 +784,25 @@ section ShiftedDyadicLattice
 noncomputable def altLeft : ℕ → ℝ
   | 0 => 0
   | n + 1 => if Even n then altLeft n - (2 : ℝ) ^ n else altLeft n
+
 lemma altLeft_def : ∀ n : ℕ, altLeft n = match n with
     | 0 => 0
     | k + 1 => if Even k then altLeft k - (2 : ℝ) ^ k else altLeft k
   | 0 => rfl
   | _ + 1 => rfl
+
 @[simp, grind =] theorem altLeft_zero : altLeft 0 = 0 := rfl
+
 @[simp, grind =] theorem altLeft_succ (n : ℕ) :
     altLeft (n + 1) = if Even n then altLeft n - (2 : ℝ) ^ n else altLeft n := rfl
 
 /-- The `n`-th alternating root cube `∏ _, [altLeft n, altLeft n + 2 ^ n)` in `ι → ℝ`. -/
 noncomputable def altRootCube (ι : Type*) (n : ℕ) : Set (ι → ℝ) :=
   axisCube (fun _ : ι ↦ altLeft n) ((2 : ℝ) ^ n)
+
 lemma altRootCube_def (ι : Type*) (n : ℕ) :
     altRootCube ι n = axisCube (fun _ : ι ↦ altLeft n) ((2 : ℝ) ^ n) := rfl
+
 /-- Every alternating root cube is a positive-side axis-aligned cube. -/
 theorem isAxisCube_altRootCube (ι : Type*) (n : ℕ) : IsAxisCube (altRootCube ι n) :=
   isAxisCube_axisCube (by positivity)
@@ -818,8 +847,10 @@ private lemma altLeft_even_bounds (m : ℕ) :
 alternating root cubes `altRootCube ι n`. -/
 noncomputable def altDyadicLattice (ι : Type*) : Set (Set (ι → ℝ)) :=
   ⋃ n : ℕ, dyadicSubtree (axisCube (fun _ : ι ↦ altLeft n) ((2 : ℝ) ^ n))
+
 lemma altDyadicLattice_def (ι : Type*) : altDyadicLattice ι =
     ⋃ n : ℕ, dyadicSubtree (axisCube (fun _ : ι ↦ altLeft n) ((2 : ℝ) ^ n)) := rfl
+
 @[simp, grind =] theorem mem_altDyadicLattice {ι : Type*} {Q : Set (ι → ℝ)} :
     Q ∈ altDyadicLattice ι ↔ ∃ n : ℕ, Q ∈ dyadicSubtree (altRootCube ι n) := Set.mem_iUnion
 

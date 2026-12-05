@@ -43,10 +43,12 @@ namespace FormalTopology
 theorem IsJoinSuplatticeOp.isBasicCover_joinElemCovers {L : Type*} {join : Set L → L}
     (h : IsJoinSuplatticeOp join) : IsBasicCover (JoinElemCovers join) :=
   ⟨fun _ _ ha ↦ h.joinElemCovers_mem ha, fun _ _ _ ha hUV ↦ h.joinElemCovers_trans ha hUV⟩
+
 /-- Bundle the basic cover `(L, JoinElemCovers join)` of a join-axiomatized suplattice. -/
 def IsJoinSuplatticeOp.toBasicCover {L : Type u} {join : Set L → L}
     (h : IsJoinSuplatticeOp join) : BasicCover.{u} :=
   BasicCover.of (JoinElemCovers join) h.isBasicCover_joinElemCovers
+
 @[simp, grind =] theorem IsJoinSuplatticeOp.cov_toBasicCover {L : Type u} {join : Set L → L}
     (h : IsJoinSuplatticeOp join) (a : L) (U : Set L) :
     h.toBasicCover.cov a U ↔ JoinElemCovers join a U := Iff.rfl
@@ -58,51 +60,64 @@ variable {S : Type*}
 /-- Downward common-refinement set `U ↓ V = {b | ∃ u ∈ U, ∃ v ∈ V, b ◁ {u} ∧ b ◁ {v}}`. -/
 def coverDown (cov : S → Set S → Prop) (U V : Set S) : Set S :=
   {b | ∃ u ∈ U, ∃ v ∈ V, cov b {u} ∧ cov b {v}}
+
 theorem coverDown_def (cov : S → Set S → Prop) (U V : Set S) :
     coverDown cov U V = {b | ∃ u ∈ U, ∃ v ∈ V, cov b {u} ∧ cov b {v}} := rfl
+
 @[simp, grind =] theorem mem_coverDown_iff {cov : S → Set S → Prop} {U V : Set S} {b : S} :
     b ∈ coverDown cov U V ↔ ∃ u ∈ U, ∃ v ∈ V, cov b {u} ∧ cov b {v} := Iff.rfl
+
 /-- Symmetry of downward intersection: `U ↓ V = V ↓ U`. -/
 theorem coverDown_comm (cov : S → Set S → Prop) (U V : Set S) :
     coverDown cov U V = coverDown cov V U :=
   Set.ext fun _ ↦ ⟨fun ⟨u, hu, v, hv, hbu, hbv⟩ ↦ ⟨v, hv, u, hu, hbv, hbu⟩,
     fun ⟨v, hv, u, hu, hbv, hbu⟩ ↦ ⟨u, hu, v, hv, hbu, hbv⟩⟩
+
 /-- Monotonicity of `coverDown` in both subset arguments. -/
 theorem coverDown_mono {cov : S → Set S → Prop} {U₁ U₂ V₁ V₂ : Set S}
     (hU : U₁ ⊆ U₂) (hV : V₁ ⊆ V₂) : coverDown cov U₁ V₁ ⊆ coverDown cov U₂ V₂ :=
   fun _ ⟨u, hu, v, hv, hbu, hbv⟩ ↦ ⟨u, hU hu, v, hV hv, hbu, hbv⟩
+
 @[simp] theorem coverDown_empty_left (cov : S → Set S → Prop) (V : Set S) :
     coverDown cov ∅ V = ∅ := by ext b; simp
+
 @[simp] theorem coverDown_empty_right (cov : S → Set S → Prop) (U : Set S) :
     coverDown cov U ∅ = ∅ := by ext b; simp
+
 @[simp] theorem coverDown_union_left (cov : S → Set S → Prop) (U₁ U₂ V : Set S) :
     coverDown cov (U₁ ∪ U₂) V = coverDown cov U₁ V ∪ coverDown cov U₂ V :=
   Set.ext fun _ ↦ ⟨fun ⟨u, hu, v, hv, hbu, hbv⟩ ↦ hu.elim (fun h ↦ Or.inl ⟨u, h, v, hv, hbu, hbv⟩)
       (fun h ↦ Or.inr ⟨u, h, v, hv, hbu, hbv⟩),
     fun h ↦ h.elim (fun ⟨u, hu, v, hv, hbu, hbv⟩ ↦ ⟨u, Or.inl hu, v, hv, hbu, hbv⟩)
       (fun ⟨u, hu, v, hv, hbu, hbv⟩ ↦ ⟨u, Or.inr hu, v, hv, hbu, hbv⟩)⟩
+
 @[simp] theorem coverDown_union_right (cov : S → Set S → Prop) (U V₁ V₂ : Set S) :
     coverDown cov U (V₁ ∪ V₂) = coverDown cov U V₁ ∪ coverDown cov U V₂ := by
   rw [coverDown_comm, coverDown_union_left, coverDown_comm cov V₁ U, coverDown_comm cov V₂ U]
+
 /-- Left distributivity of `coverDown` over arbitrary set unions. -/
 theorem coverDown_sUnion_left (cov : S → Set S → Prop) (ℱ : Set (Set S)) (V : Set S) :
     coverDown cov (⋃₀ ℱ) V = ⋃ U ∈ ℱ, coverDown cov U V := by
   ext b; simp only [mem_coverDown_iff, Set.mem_sUnion, Set.mem_iUnion, exists_prop]
   exact ⟨fun ⟨u, ⟨U, hU, huU⟩, v, hv, hbu, hbv⟩ ↦ ⟨U, hU, u, huU, v, hv, hbu, hbv⟩,
     fun ⟨U, hU, u, huU, v, hv, hbu, hbv⟩ ↦ ⟨u, ⟨U, hU, huU⟩, v, hv, hbu, hbv⟩⟩
+
 /-- Right distributivity of `coverDown` over arbitrary set unions. -/
 theorem coverDown_sUnion_right (cov : S → Set S → Prop) (U : Set S) (ℱ : Set (Set S)) :
     coverDown cov U (⋃₀ ℱ) = ⋃ V ∈ ℱ, coverDown cov U V := by
   rw [coverDown_comm, coverDown_sUnion_left]; simp_rw [coverDown_comm cov _ U]
+
 /-- For `memCover`, downward intersection coincides with set intersection `∩`. -/
 @[simp] theorem coverDown_memCover (U V : Set S) : coverDown memCover U V = U ∩ V :=
   Set.ext fun b ↦ ⟨fun ⟨_, hu, _, hv, hbu, hbv⟩ ↦
     ⟨Set.mem_singleton_iff.mp hbu ▸ hu, Set.mem_singleton_iff.mp hbv ▸ hv⟩,
     fun ⟨hbU, hbV⟩ ↦ ⟨b, hbU, b, hbV, rfl, rfl⟩⟩
+
 /-- For any basic cover `cov`, `U ↓ V ◁ U`. -/
 theorem coverDown_subset_of_basic {cov : S → Set S → Prop} (hcov : IsBasicCover cov)
     (U V : Set S) : SubsetCovers cov (coverDown cov U V) U :=
   fun _ ⟨_, hu, _, _, hbu, _⟩ ↦ hcov.mono (Set.singleton_subset_iff.mpr hu) hbu
+
 /-- For any basic cover `cov`, `U ↓ V ◁ V`. -/
 theorem coverDown_subset_of_basic_right {cov : S → Set S → Prop} (hcov : IsBasicCover cov)
     (U V : Set S) : SubsetCovers cov (coverDown cov U V) V := by
@@ -112,14 +127,18 @@ theorem coverDown_subset_of_basic_right {cov : S → Set S → Prop} (hcov : IsB
 -/
 def IsConvergentCover (cov : S → Set S → Prop) : Prop :=
   IsBasicCover cov ∧ ∀ (a : S) (U V : Set S), cov a U → cov a V → cov a (coverDown cov U V)
+
 theorem isConvergentCover_def (cov : S → Set S → Prop) : IsConvergentCover cov ↔
     IsBasicCover cov ∧ ∀ (a : S) (U V : Set S), cov a U → cov a V → cov a (coverDown cov U V) :=
   Iff.rfl
+
 theorem IsConvergentCover.toIsBasicCover {cov : S → Set S → Prop} (h : IsConvergentCover cov) :
     IsBasicCover cov := h.1
+
 theorem IsConvergentCover.convergent {cov : S → Set S → Prop} (h : IsConvergentCover cov)
     {a : S} {U V : Set S} (hU : cov a U) (hV : cov a V) : cov a (coverDown cov U V) :=
   h.2 a U V hU hV
+
 /-- The discrete membership cover `memCover` is convergent on any type `S`. -/
 theorem isConvergentCover_memCover (S : Type*) : IsConvergentCover (memCover (S := S)) :=
   ⟨isBasicCover_memCover S, fun _ _ _ hU hV ↦ by
@@ -129,6 +148,7 @@ theorem isConvergentCover_memCover (S : Type*) : IsConvergentCover (memCover (S 
 structure ConvergentCover : Type (u + 1) extends BasicCover.{u} where
   /-- Binary convergence axiom: if `a ◁ U` and `a ◁ V`, then `a ◁ U ↓ V`. -/
   convergent : ∀ (a : carrier) (U V : Set carrier), cov a U → cov a V → cov a (coverDown cov U V)
+
 /-- Coerce a `ConvergentCover` to its underlying carrier type. -/
 instance : CoeSort ConvergentCover.{u} (Type u) := ⟨fun 𝒮 ↦ 𝒮.carrier⟩
 
@@ -136,14 +156,18 @@ namespace ConvergentCover
 /-- Construct a `ConvergentCover` from a type, a cover relation, and `IsConvergentCover`. -/
 def of {S : Type u} (cov : S → Set S → Prop) (h : IsConvergentCover cov) : ConvergentCover.{u} :=
   ⟨BasicCover.of cov h.toIsBasicCover, h.2⟩
+
 /-- Extract `IsConvergentCover 𝒮.cov` from a bundled `ConvergentCover`. -/
 theorem isConvergentCover (𝒮 : ConvergentCover.{u}) : IsConvergentCover 𝒮.cov :=
   ⟨𝒮.isBasicCover, 𝒮.convergent⟩
+
 /-- The discrete convergent cover `(S, ∈)` on any type `S`. -/
 def discrete (S : Type u) : ConvergentCover.{u} :=
   ⟨⟨S, memCover, isBasicCover_memCover S⟩, (isConvergentCover_memCover S).2⟩
+
 theorem toBasicCover_discrete (S : Type u) :
     (discrete S).toBasicCover = BasicCover.discrete S := rfl
+
 @[simp, grind =] theorem cov_discrete {S : Type u} (a : S) (U : Set S) :
     (discrete S).cov a U ↔ a ∈ U := Iff.rfl
 end ConvergentCover
@@ -152,21 +176,27 @@ section ConcreteNbhd
 variable {X : Type*}
 /-- Cover relation `a ◁_N U` induced by `N : S → Set X`: `N a ⊆ ⋃ u ∈ U, N u`. -/
 def nbhdCover (N : S → Set X) (a : S) (U : Set S) : Prop := N a ⊆ ⋃ u ∈ U, N u
+
 theorem nbhdCover_def (N : S → Set X) (a : S) (U : Set S) :
     nbhdCover N a U ↔ N a ⊆ ⋃ u ∈ U, N u := Iff.rfl
+
 @[simp, grind =] theorem nbhdCover_iff {N : S → Set X} {a : S} {U : Set S} :
     nbhdCover N a U ↔ N a ⊆ ⋃ u ∈ U, N u := Iff.rfl
+
 theorem nbhdCover_singleton_iff {N : S → Set X} {a b : S} :
     nbhdCover N a {b} ↔ N a ⊆ N b := by simp only [nbhdCover_iff, Set.biUnion_singleton]
+
 /-- On singletons, `coverDown (nbhdCover N) {a} {b}` agrees with `nbhdDown N a b`. -/
 theorem coverDown_nbhdCover_singleton (N : S → Set X) (a b : S) :
     coverDown (nbhdCover N) {a} {b} = nbhdDown N a b := by
   ext c; simp only [mem_coverDown_iff, Set.mem_singleton_iff, exists_eq_left,
     nbhdCover_singleton_iff, mem_nbhdDown_iff]
+
 /-- Every neighborhood map `N : S → Set X` induces a basic cover `nbhdCover N`. -/
 theorem isBasicCover_nbhdCover (N : S → Set X) : IsBasicCover (nbhdCover N) :=
   ⟨fun _ _ ha _ hxa ↦ Set.mem_biUnion ha hxa, fun _ _ _ hU hUV _ hxa ↦ by
     obtain ⟨u, hu, hxu⟩ := Set.mem_iUnion₂.mp (hU hxa); exact hUV u hu hxu⟩
+
 /-- Every concrete neighborhood presentation `(X, S, N)` induces a convergent cover. -/
 theorem IsNeighborhoodPresentation.isConvergentCover_nbhdCover {N : S → Set X}
     (hN : IsNeighborhoodPresentation N) : IsConvergentCover (nbhdCover N) := by
@@ -177,10 +207,12 @@ theorem IsNeighborhoodPresentation.isConvergentCover_nbhdCover {N : S → Set X}
   exact Set.mem_biUnion ⟨u, hu, v, hv,
     nbhdCover_singleton_iff.mpr (hcuv.trans Set.inter_subset_left),
     nbhdCover_singleton_iff.mpr (hcuv.trans Set.inter_subset_right)⟩ hxc
+
 /-- Bundle the convergent cover `(S, ◁_N)` induced by a neighborhood presentation `N`. -/
 def IsNeighborhoodPresentation.toConvergentCover {S : Type u} {N : S → Set X}
     (hN : IsNeighborhoodPresentation N) : ConvergentCover.{u} :=
   ⟨⟨S, nbhdCover N, isBasicCover_nbhdCover N⟩, hN.isConvergentCover_nbhdCover.2⟩
+
 @[simp, grind =] theorem IsNeighborhoodPresentation.cov_toConvergentCover {S : Type u}
     {N : S → Set X} (hN : IsNeighborhoodPresentation N) (a : S) (U : Set S) :
     hN.toConvergentCover.cov a U ↔ N a ⊆ ⋃ u ∈ U, N u := Iff.rfl
@@ -220,10 +252,12 @@ def IsNeighborhoodPresentation.coverQuotientOrderIsoOpens {S : Type u} {N : S �
       change extSetOfRel (relOfNbhd N) U' ⊆ extSetOfRel (relOfNbhd N) V' ↔
         SubsetCovers (nbhdCover N) U' V'
       rw [extSetOfRel_relOfNbhd, extSetOfRel_relOfNbhd, Set.iUnion₂_subset_iff]; rfl }
+
 @[simp] theorem IsNeighborhoodPresentation.coverQuotientOrderIsoOpens_apply_mk {S : Type u}
     {N : S → Set X} (hN : IsNeighborhoodPresentation N) (U : Set S) :
     (hN.coverQuotientOrderIsoOpens (CoverQuotient.mk (𝒮 := hN.toConvergentCover.toBasicCover) U) :
       Set X) = extSetOfRel (relOfNbhd N) U := rfl
+
 @[simp] theorem IsNeighborhoodPresentation.coverQuotientOrderIsoOpens_symm_apply {S : Type u}
     {N : S → Set X} (hN : IsNeighborhoodPresentation N)
     (W : @TopologicalSpace.Opens X (neighborhoodTopology N)) :
@@ -232,11 +266,13 @@ def IsNeighborhoodPresentation.coverQuotientOrderIsoOpens {S : Type u} {N : S �
 
 /-- Reusable positive convergent-cover witness on `ℤ` induced by the upper rays `Set.Ici a`. -/
 def iciIntCCov : ConvergentCover.{0} := isNeighborhoodPresentation_ici_int.toConvergentCover
+
 @[simp] theorem iciIntCCov_cov_iff (a : ℤ) (U : Set ℤ) :
     iciIntCCov.cov a U ↔ ∃ u ∈ U, u ≤ a := by
   change Set.Ici a ⊆ ⋃ u ∈ U, Set.Ici u ↔ ∃ u ∈ U, u ≤ a
   refine ⟨fun h ↦ ?_, fun ⟨u, hu, hua⟩ _ hax ↦ Set.mem_biUnion hu (le_trans hua hax)⟩
   obtain ⟨u, hu, hau⟩ := Set.mem_iUnion₂.mp (h (Set.mem_Ici.mpr le_rfl)); exact ⟨u, hu, hau⟩
+
 theorem iciIntCCov_coverDown_iff (U V : Set ℤ) (b : ℤ) :
     b ∈ coverDown (S := ℤ) iciIntCCov.cov U V ↔ ∃ u ∈ U, ∃ v ∈ V, u ≤ b ∧ v ≤ b :=
   ⟨fun ⟨u, hu, v, hv, hbu, hbv⟩ ↦
@@ -255,19 +291,23 @@ namespace CoverQuotient
 /-- For any basic cover `𝒮`, `[U ↓ V] ≤ [U]` in `CoverQuotient 𝒮`. -/
 theorem mk_coverDown_le_left {𝒮 : BasicCover.{u}} (U V : Set 𝒮) :
     mk (𝒮 := 𝒮) (coverDown 𝒮.cov U V) ≤ mk U := coverDown_subset_of_basic 𝒮.isBasicCover U V
+
 /-- For any basic cover `𝒮`, `[U ↓ V] ≤ [V]` in `CoverQuotient 𝒮`. -/
 theorem mk_coverDown_le_right {𝒮 : BasicCover.{u}} (U V : Set 𝒮) :
     mk (𝒮 := 𝒮) (coverDown 𝒮.cov U V) ≤ mk V := coverDown_subset_of_basic_right 𝒮.isBasicCover U V
+
 /-- In a convergent cover `𝒮`, any lower bound of `[U]` and `[V]` lies below `[U ↓ V]`. -/
 theorem le_mk_coverDown {𝒮 : ConvergentCover.{u}} {x : CoverQuotient 𝒮.toBasicCover}
     {U V : Set 𝒮} (hxU : x ≤ mk U) (hxV : x ≤ mk V) :
     x ≤ mk (𝒮 := 𝒮.toBasicCover) (coverDown 𝒮.cov U V) := by
   obtain ⟨W, rfl⟩ := exists_rep x; exact fun w hw ↦ 𝒮.convergent w U V (hxU w hw) (hxV w hw)
+
 /-- In a convergent cover `𝒮`, binary meets in `CoverQuotient` equal `[U ↓ V]`. -/
 theorem mk_coverDown_eq_inf {𝒮 : ConvergentCover.{u}} (U V : Set 𝒮) :
     mk (𝒮 := 𝒮.toBasicCover) (coverDown 𝒮.cov U V) = mk U ⊓ mk V :=
   le_antisymm (le_inf (mk_coverDown_le_left U V) (mk_coverDown_le_right U V))
     (le_mk_coverDown inf_le_left inf_le_right)
+
 @[simp] theorem inf_mk {𝒮 : ConvergentCover.{u}} (U V : Set 𝒮) :
     mk (𝒮 := 𝒮.toBasicCover) U ⊓ mk V = mk (coverDown 𝒮.cov U V) := (mk_coverDown_eq_inf U V).symm
 end CoverQuotient
@@ -339,17 +379,23 @@ variable {L : Type u} [Order.Frame L] {B : Set L}
 /-- Bundle the convergent cover `(B, baseCover B)` on a suplattice base `B` of a frame `L`. -/
 def ConvergentCover.ofBase (hB : IsSuplatticeBase B) : ConvergentCover.{u} :=
   ⟨BasicCover.ofBase B, (isConvergentCover_baseCover hB).2⟩
+
 theorem ConvergentCover.toBasicCover_ofBase (hB : IsSuplatticeBase B) :
     (ofBase hB).toBasicCover = BasicCover.ofBase B := rfl
+
 @[simp, grind =] theorem ConvergentCover.cov_ofBase (hB : IsSuplatticeBase B) (a : B) (U : Set B) :
     (ofBase hB).cov a U ↔ (a : L) ≤ sSup (Subtype.val '' U) := Iff.rfl
+
 /-- Order isomorphism `CoverQuotient (ofBase hB) ≃o L` for any suplattice base `B` of a frame. -/
 def frameBaseQuotientOrderIso (hB : IsSuplatticeBase B) :
     CoverQuotient (ConvergentCover.ofBase hB).toBasicCover ≃o L := baseCoverQuotientOrderIso hB
+
 @[simp] theorem frameBaseQuotientOrderIso_apply_mk (hB : IsSuplatticeBase B) (U : Set B) :
     frameBaseQuotientOrderIso hB (CoverQuotient.mk U) = sSup (Subtype.val '' U) := rfl
+
 @[simp] theorem frameBaseQuotientOrderIso_symm_apply (hB : IsSuplatticeBase B) (p : L) :
     (frameBaseQuotientOrderIso hB).symm p = CoverQuotient.mk {a : B | (a : L) ≤ p} := rfl
+
 /-- Order isomorphism `CoverQuotient (ofBase isSuplatticeBase_univ) ≃o L` for any frame `L`. -/
 def frameCoverQuotientOrderIso :
     CoverQuotient (ConvergentCover.ofBase (isSuplatticeBase_univ (L := L))).toBasicCover ≃o L :=
@@ -367,6 +413,7 @@ def IsConvergentRel (𝒮₁ 𝒮₂ : ConvergentCover.{u}) (s : 𝒮₁ → �
     SubsetCovers 𝒮₁.cov Set.univ (relPreimage s Set.univ) ∧
     ∀ U V : Set 𝒮₂, SubsetCovers 𝒮₁.cov (coverDown 𝒮₁.cov (relPreimage s U) (relPreimage s V))
       (relPreimage s (coverDown 𝒮₂.cov U V))
+
 theorem isConvergentRel_def (𝒮₁ 𝒮₂ : ConvergentCover.{u}) (s : 𝒮₁ → 𝒮₂ → Prop) :
     IsConvergentRel 𝒮₁ 𝒮₂ s ↔ RespectsCovers 𝒮₁.toBasicCover 𝒮₂.toBasicCover s ∧
       SubsetCovers 𝒮₁.cov Set.univ (relPreimage s Set.univ) ∧
@@ -377,8 +424,10 @@ section ConvergentRelAPI
 variable {𝒮₁ 𝒮₂ 𝒮₃ : ConvergentCover.{u}} {s s' : 𝒮₁ → 𝒮₂ → Prop} {t : 𝒮₂ → 𝒮₃ → Prop}
 theorem IsConvergentRel.respectsCovers (hs : IsConvergentRel 𝒮₁ 𝒮₂ s) :
     RespectsCovers 𝒮₁.toBasicCover 𝒮₂.toBasicCover s := hs.1
+
 theorem IsConvergentRel.top_covered (hs : IsConvergentRel 𝒮₁ 𝒮₂ s) :
     SubsetCovers 𝒮₁.cov Set.univ (relPreimage s Set.univ) := hs.2.1
+
 theorem IsConvergentRel.coverDown_covered (hs : IsConvergentRel 𝒮₁ 𝒮₂ s) (U V : Set 𝒮₂) :
     SubsetCovers 𝒮₁.cov (coverDown 𝒮₁.cov (relPreimage s U) (relPreimage s V))
       (relPreimage s (coverDown 𝒮₂.cov U V)) := hs.2.2 U V
@@ -450,8 +499,10 @@ def relSetoid (𝒮₁ 𝒮₂ : ConvergentCover.{u}) :
     Setoid {s : 𝒮₁ → 𝒮₂ → Prop // IsConvergentRel 𝒮₁ 𝒮₂ s} where
   r x y := CoverRelEquiv 𝒮₁.toBasicCover 𝒮₂.toBasicCover x.1 y.1
   iseqv := ⟨fun x ↦ coverRelEquiv_refl _ _ x.1, coverRelEquiv_symm, coverRelEquiv_trans⟩
+
 /-- Morphisms in `CCov`: equivalence classes of convergent relations modulo `CoverRelEquiv`. -/
 def Hom (𝒮₁ 𝒮₂ : ConvergentCover.{u}) : Type u := Quotient (relSetoid 𝒮₁ 𝒮₂)
+
 /-- Category structure on `CCov`. -/
 instance instCategory : Category.{u} CCov.{u} where
   Hom 𝒮₁ 𝒮₂ := Hom 𝒮₁ 𝒮₂
@@ -479,16 +530,20 @@ variable {𝒮₁ 𝒮₂ 𝒮₃ : ConvergentCover.{u}}
 /-- Construct a morphism in `CCov` from a convergent relation. -/
 def mkHom (s : 𝒮₁ → 𝒮₂ → Prop) (hs : IsConvergentRel 𝒮₁ 𝒮₂ s) : 𝒮₁ ⟶ 𝒮₂ :=
   Quotient.mk (relSetoid 𝒮₁ 𝒮₂) ⟨s, hs⟩
+
 /-- Induction principle on morphisms in `CCov`. -/
 @[elab_as_elim] theorem homInductionOn {motive : (𝒮₁ ⟶ 𝒮₂) → Prop} (f : 𝒮₁ ⟶ 𝒮₂)
     (h : ∀ (s : 𝒮₁ → 𝒮₂ → Prop) (hs : IsConvergentRel 𝒮₁ 𝒮₂ s), motive (mkHom s hs)) :
     motive f := Quotient.inductionOn (s := relSetoid 𝒮₁ 𝒮₂) f fun ⟨s, hs⟩ ↦ h s hs
+
 theorem hom_eq_iff {s s' : 𝒮₁ → 𝒮₂ → Prop} (hs : IsConvergentRel 𝒮₁ 𝒮₂ s)
     (hs' : IsConvergentRel 𝒮₁ 𝒮₂ s') :
     mkHom s hs = mkHom s' hs' ↔ CoverRelEquiv 𝒮₁.toBasicCover 𝒮₂.toBasicCover s s' :=
   Quotient.eq (r := relSetoid 𝒮₁ 𝒮₂)
+
 theorem id_eq_mkHom (𝒮 : ConvergentCover.{u}) :
     (𝟙 𝒮 : 𝒮 ⟶ 𝒮) = mkHom (relId 𝒮) (isConvergentRel_relId 𝒮) := rfl
+
 @[simp] theorem comp_mkHom {s : 𝒮₁ → 𝒮₂ → Prop} (hs : IsConvergentRel 𝒮₁ 𝒮₂ s)
     {t : 𝒮₂ → 𝒮₃ → Prop} (ht : IsConvergentRel 𝒮₂ 𝒮₃ t) :
     mkHom s hs ≫ mkHom t ht = mkHom (relComp t s) (isConvergentRel_relComp hs ht) := rfl
@@ -503,10 +558,13 @@ def forgetToBCov : CCov.{u} ⥤ BCov.{u} where
   map_comp {𝒮₁ 𝒮₂ 𝒮₃} f g := by
     induction f using homInductionOn with | _ s hs =>
     induction g using homInductionOn with | _ t ht => rfl
+
 @[simp] theorem forgetToBCov_obj (𝒮 : ConvergentCover.{u}) :
     forgetToBCov.obj 𝒮 = 𝒮.toBasicCover := rfl
+
 @[simp] theorem forgetToBCov_map_mkHom (s : 𝒮₁ → 𝒮₂ → Prop) (hs : IsConvergentRel 𝒮₁ 𝒮₂ s) :
     forgetToBCov.map (mkHom s hs) = BCov.mkHom s hs.respectsCovers := rfl
+
 /-- The forgetful functor `CCov.forgetToBCov : CCov ⥤ BCov` is faithful. -/
 instance instFaithfulForgetToBCov : forgetToBCov.{u}.Faithful where
   map_injective {𝒮₁ 𝒮₂ f g} h := by
@@ -523,14 +581,18 @@ def toFrameHom (f : 𝒮₁ ⟶ 𝒮₂) :
       | _ _ hs => exact ((isConvergentRel_iff_toSupHom_map_top_inf hs.respectsCovers).mp hs).1
     map_inf' := fun x y ↦ by induction f using homInductionOn with
       | _ _ hs => exact ((isConvergentRel_iff_toSupHom_map_top_inf hs.respectsCovers).mp hs).2 x y }
+
 theorem toFrameHom_apply (f : 𝒮₁ ⟶ 𝒮₂) (x : CoverQuotient 𝒮₂.toBasicCover) :
     toFrameHom f x = BCov.toSupHom (forgetToBCov.map f) x := rfl
+
 @[simp] theorem toFrameHom_mkHom_apply_mk (s : 𝒮₁ → 𝒮₂ → Prop) (hs : IsConvergentRel 𝒮₁ 𝒮₂ s)
     (U : Set 𝒮₂) :
     toFrameHom (mkHom s hs) (CoverQuotient.mk U) = CoverQuotient.mk (relPreimage s U) := rfl
+
 @[simp] theorem toFrameHom_id (𝒮 : ConvergentCover.{u}) :
     toFrameHom (𝟙 𝒮 : 𝒮 ⟶ 𝒮) = FrameHom.id (CoverQuotient 𝒮.toBasicCover) :=
   FrameHom.ext fun x ↦ DFunLike.congr_fun (BCov.toSupHom_id 𝒮.toBasicCover) x
+
 @[simp] theorem toFrameHom_comp (f : 𝒮₁ ⟶ 𝒮₂) (g : 𝒮₂ ⟶ 𝒮₃) :
     toFrameHom (f ≫ g) = (toFrameHom f).comp (toFrameHom g) := by
   ext x; change BCov.toSupHom (forgetToBCov.map (f ≫ g)) x = _
@@ -546,22 +608,28 @@ theorem isConvergentRel_supHomRel
   rw [isConvergentRel_iff_toSupHom_map_top_inf hs,
     show BCov.toSupHom (BCov.mkHom (BCov.supHomRel ψ) hs) = ψ from BCov.toSupHom_ofSupHom ψ]
   exact ⟨map_top φ, fun x y ↦ map_inf φ x y⟩
+
 /-- Convert a `FrameHom (CoverQuotient 𝒮₂) (CoverQuotient 𝒮₁)` into a `CCov` morphism. -/
 def ofFrameHom (φ : FrameHom (CoverQuotient 𝒮₂.toBasicCover) (CoverQuotient 𝒮₁.toBasicCover)) :
     𝒮₁ ⟶ 𝒮₂ := mkHom (BCov.supHomRel ⟨φ, map_sSup φ⟩) (isConvergentRel_supHomRel φ)
+
 @[simp] theorem toFrameHom_ofFrameHom
     (φ : FrameHom (CoverQuotient 𝒮₂.toBasicCover) (CoverQuotient 𝒮₁.toBasicCover)) :
     toFrameHom (ofFrameHom φ) = φ := FrameHom.ext fun x ↦ DFunLike.congr_fun
   (BCov.toSupHom_ofSupHom (⟨φ, map_sSup φ⟩ : sSupHom (CoverQuotient 𝒮₂.toBasicCover) _)) x
+
 @[simp] theorem ofFrameHom_toFrameHom (f : 𝒮₁ ⟶ 𝒮₂) : ofFrameHom (toFrameHom f) = f :=
   forgetToBCov.map_injective (BCov.toSupHom_injective (sSupHom.ext fun x ↦ DFunLike.congr_fun
     (BCov.toSupHom_ofSupHom (⟨toFrameHom f, map_sSup (toFrameHom f)⟩ :
       sSupHom (CoverQuotient 𝒮₂.toBasicCover) _)) x))
+
 theorem toFrameHom_injective : Function.Injective (toFrameHom (𝒮₁ := 𝒮₁) (𝒮₂ := 𝒮₂)) :=
   fun f g h ↦ by rw [← ofFrameHom_toFrameHom f, ← ofFrameHom_toFrameHom g, h]
+
 @[simp] theorem ofFrameHom_id (𝒮 : ConvergentCover.{u}) :
     ofFrameHom (FrameHom.id (CoverQuotient 𝒮.toBasicCover)) = 𝟙 𝒮 :=
   toFrameHom_injective (by rw [toFrameHom_ofFrameHom, toFrameHom_id])
+
 @[simp] theorem ofFrameHom_comp
     (φ : FrameHom (CoverQuotient 𝒮₂.toBasicCover) (CoverQuotient 𝒮₁.toBasicCover))
     (ψ : FrameHom (CoverQuotient 𝒮₃.toBasicCover) (CoverQuotient 𝒮₂.toBasicCover)) :
@@ -572,8 +640,10 @@ theorem toFrameHom_injective : Function.Injective (toFrameHom (𝒮₁ := 𝒮�
 def homEquivFrameHom (𝒮₁ 𝒮₂ : ConvergentCover.{u}) :
     (𝒮₁ ⟶ 𝒮₂) ≃ FrameHom (CoverQuotient 𝒮₂.toBasicCover) (CoverQuotient 𝒮₁.toBasicCover) :=
   ⟨toFrameHom, ofFrameHom, ofFrameHom_toFrameHom, toFrameHom_ofFrameHom⟩
+
 @[simp] theorem homEquivFrameHom_apply (f : 𝒮₁ ⟶ 𝒮₂) :
     homEquivFrameHom 𝒮₁ 𝒮₂ f = toFrameHom f := rfl
+
 @[simp] theorem homEquivFrameHom_symm_apply
     (φ : FrameHom (CoverQuotient 𝒮₂.toBasicCover) (CoverQuotient 𝒮₁.toBasicCover)) :
     (homEquivFrameHom 𝒮₁ 𝒮₂).symm φ = ofFrameHom φ := rfl
@@ -602,10 +672,12 @@ def isoOfCoverQuotientOrderIso
   inv_hom_id := toFrameHom_injective <| by
     rw [toFrameHom_comp, toFrameHom_ofFrameHom, toFrameHom_ofFrameHom, toFrameHom_id]
     ext x; exact e.symm_apply_apply x
+
 @[simp] theorem toFrameHom_isoOfCoverQuotientOrderIso_hom
     (e : CoverQuotient 𝒮₂.toBasicCover ≃o CoverQuotient 𝒮₁.toBasicCover)
     (x : CoverQuotient 𝒮₂.toBasicCover) : toFrameHom (isoOfCoverQuotientOrderIso e).hom x = e x :=
   DFunLike.congr_fun (toFrameHom_ofFrameHom ⟨⟨⟨e, map_inf e⟩, map_top e⟩, map_sSup e⟩) x
+
 @[simp] theorem toFrameHom_isoOfCoverQuotientOrderIso_inv
     (e : CoverQuotient 𝒮₂.toBasicCover ≃o CoverQuotient 𝒮₁.toBasicCover)
     (x : CoverQuotient 𝒮₁.toBasicCover) :
@@ -617,10 +689,12 @@ def canonicalBaseIso (𝒮 : ConvergentCover.{u}) :
     𝒮 ≅ ConvergentCover.ofBase (CoverQuotient.isSuplatticeBase_canonicalBase 𝒮.toBasicCover) :=
   isoOfCoverQuotientOrderIso
     (frameBaseQuotientOrderIso (CoverQuotient.isSuplatticeBase_canonicalBase 𝒮.toBasicCover))
+
 /-- Any suplattice base `B` of a frame `L` presents the same object in `CCov` as `Set.univ`. -/
 def baseIsoOfIsSuplatticeBase {L : Type u} [Order.Frame L] {B : Set L} (hB : IsSuplatticeBase B) :
     ConvergentCover.ofBase hB ≅ ConvergentCover.ofBase (isSuplatticeBase_univ (L := L)) :=
   isoOfCoverQuotientOrderIso (frameCoverQuotientOrderIso.trans (frameBaseQuotientOrderIso hB).symm)
+
 /-- Contravariant functor `CCov ⥤ Frmᵒᵖ` sending `𝒮` to `op (Frm.of (CoverQuotient 𝒮))`. -/
 def toFrmOp : CCov.{u} ⥤ (_root_.Frm.{u})ᵒᵖ where
   obj 𝒮 := op (_root_.Frm.of (CoverQuotient 𝒮.toBasicCover))
@@ -690,8 +764,10 @@ section FunctionalMaps
 /-- A function `f : 𝒮₁ → 𝒮₂` is a functional convergent cover map if `funRel f` is convergent. -/
 def IsConvergentCoverMap (𝒮₁ 𝒮₂ : ConvergentCover.{u}) (f : 𝒮₁ → 𝒮₂) : Prop :=
   IsConvergentRel 𝒮₁ 𝒮₂ (funRel f)
+
 theorem isConvergentCoverMap_def (𝒮₁ 𝒮₂ : ConvergentCover.{u}) (f : 𝒮₁ → 𝒮₂) :
     IsConvergentCoverMap 𝒮₁ 𝒮₂ f ↔ IsConvergentRel 𝒮₁ 𝒮₂ (funRel f) := Iff.rfl
+
 /-- Unfolded characterization of `IsConvergentCoverMap` (`f ⁻¹' Set.univ = Set.univ` is automatic).
 -/
 theorem isConvergentCoverMap_iff (𝒮₁ 𝒮₂ : ConvergentCover.{u}) (f : 𝒮₁ → 𝒮₂) :
@@ -703,9 +779,11 @@ theorem isConvergentCoverMap_iff (𝒮₁ 𝒮₂ : ConvergentCover.{u}) (f : �
     relPreimage_funRel, Set.preimage_univ]
   exact ⟨fun ⟨h1, _, h2⟩ ↦ ⟨h1, h2⟩, fun ⟨h1, h2⟩ ↦
     ⟨h1, SubsetCovers.refl 𝒮₁.isBasicCover Set.univ, h2⟩⟩
+
 /-- The identity map on any convergent cover is a functional convergent cover map. -/
 theorem isConvergentCoverMap_id (𝒮 : ConvergentCover.{u}) : IsConvergentCoverMap 𝒮 𝒮 id :=
   isConvergentRel_relId 𝒮
+
 /-- Composition of functional convergent cover maps is a functional convergent cover map. -/
 theorem isConvergentCoverMap_comp {𝒮₁ 𝒮₂ 𝒮₃ : ConvergentCover.{u}} {g : 𝒮₂ → 𝒮₃} {f : 𝒮₁ → 𝒮₂}
     (hg : IsConvergentCoverMap 𝒮₂ 𝒮₃ g) (hf : IsConvergentCoverMap 𝒮₁ 𝒮₂ f) :
@@ -724,25 +802,35 @@ variable {𝒮₁ 𝒮₂ 𝒮₃ : ConvergentCover.{u}}
 /-- `FunLike` instance coercing a `ConvergentCoverMap` to its underlying function. -/
 instance instFunLike : FunLike (ConvergentCoverMap 𝒮₁ 𝒮₂) 𝒮₁ 𝒮₂ where
   coe f := f.toFun; coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {f g : ConvergentCoverMap 𝒮₁ 𝒮₂} (h : ∀ a, f a = g a) : f = g :=
   DFunLike.ext f g h
+
 /-- Identity functional convergent cover map. -/
 def id (𝒮 : ConvergentCover.{u}) : ConvergentCoverMap 𝒮 𝒮 := ⟨_root_.id, isConvergentCoverMap_id 𝒮⟩
+
 /-- Composition of functional convergent cover maps. -/
 def comp (g : ConvergentCoverMap 𝒮₂ 𝒮₃) (f : ConvergentCoverMap 𝒮₁ 𝒮₂) :
     ConvergentCoverMap 𝒮₁ 𝒮₃ :=
   ⟨g.toFun ∘ f.toFun, isConvergentCoverMap_comp g.isConvergent f.isConvergent⟩
+
 theorem coe_id (𝒮 : ConvergentCover.{u}) : ⇑(id 𝒮) = _root_.id := rfl
+
 @[simp] theorem id_apply (𝒮 : ConvergentCover.{u}) (a : 𝒮) : id 𝒮 a = a := rfl
+
 theorem coe_comp (g : ConvergentCoverMap 𝒮₂ 𝒮₃) (f : ConvergentCoverMap 𝒮₁ 𝒮₂) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp] theorem comp_apply (g : ConvergentCoverMap 𝒮₂ 𝒮₃) (f : ConvergentCoverMap 𝒮₁ 𝒮₂)
     (a : 𝒮₁) : (g.comp f) a = g (f a) := rfl
+
 /-- Embed a functional convergent cover map into `CCov` via its graph relation. -/
 def toCCovHom (f : ConvergentCoverMap 𝒮₁ 𝒮₂) : (𝒮₁ : CCov.{u}) ⟶ 𝒮₂ :=
   CCov.mkHom (funRel f) f.isConvergent
+
 @[simp] theorem toCCovHom_id (𝒮 : ConvergentCover.{u}) :
     (id 𝒮).toCCovHom = 𝟙 (𝒮 : CCov.{u}) := rfl
+
 @[simp] theorem toCCovHom_comp (g : ConvergentCoverMap 𝒮₂ 𝒮₃) (f : ConvergentCoverMap 𝒮₁ 𝒮₂) :
     (g.comp f).toCCovHom = f.toCCovHom ≫ g.toCCovHom := by
   refine (CCov.hom_eq_iff _ _).mpr fun W ↦ ?_
@@ -761,6 +849,7 @@ structure FuncCCov : Type (u + 1) where
 namespace FuncCCov
 /-- Coerce an object of `FuncCCov` to the underlying carrier type of its convergent cover. -/
 instance : CoeSort FuncCCov.{u} (Type u) := ⟨fun X ↦ X.toConvergentCover⟩
+
 /-- Category structure on `FuncCCov` with functional convergent cover maps as morphisms. -/
 instance instCategory : Category.{u} FuncCCov.{u} where
   Hom X Y := ConvergentCoverMap X.toConvergentCover Y.toConvergentCover
@@ -769,12 +858,15 @@ instance instCategory : Category.{u} FuncCCov.{u} where
   id_comp _ := by ext _; rfl
   comp_id _ := by ext _; rfl
   assoc _ _ _ := by ext _; rfl
+
 /-- Canonical functor `FuncCCov ⥤ CCov` sending a functional map to the class of its graph. -/
 def toCCov : FuncCCov.{u} ⥤ CCov.{u} where
   obj X := X.toConvergentCover; map f := f.toCCovHom
   map_id X := ConvergentCoverMap.toCCovHom_id X.toConvergentCover
   map_comp f g := ConvergentCoverMap.toCCovHom_comp g f
+
 @[simp] theorem toCCov_obj (X : FuncCCov.{u}) : toCCov.obj X = X.toConvergentCover := rfl
+
 @[simp] theorem toCCov_map {X Y : FuncCCov.{u}} (f : X ⟶ Y) : toCCov.map f = f.toCCovHom := rfl
 end FuncCCov
 end FunctionalMaps

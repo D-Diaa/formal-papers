@@ -111,12 +111,17 @@ def size : BiModalFormula P → ℕ
   | .dia φ => φ.size + 1
 
 @[simp, grind =] lemma size_atom (p : P) : (BiModalFormula.atom p).size = 1 := rfl
+
 @[simp, grind =] lemma size_bot : (BiModalFormula.bot : BiModalFormula P).size = 1 := rfl
+
 @[simp, grind =] lemma size_conj (φ ψ : BiModalFormula P) :
     (φ.conj ψ).size = φ.size + ψ.size + 1 := rfl
+
 @[simp, grind =] lemma size_impl (φ ψ : BiModalFormula P) :
     (φ.impl ψ).size = φ.size + ψ.size + 1 := rfl
+
 @[simp, grind =] lemma size_box (φ : BiModalFormula P) : φ.box.size = φ.size + 1 := rfl
+
 @[simp, grind =] lemma size_dia (φ : BiModalFormula P) : φ.dia.size = φ.size + 1 := rfl
 
 lemma size_pos (φ : BiModalFormula P) : 0 < φ.size := by
@@ -132,22 +137,32 @@ def map (f : P → Q) : BiModalFormula P → BiModalFormula Q
   | .dia φ => .dia (φ.map f)
 
 @[simp, grind =] lemma map_atom (f : P → Q) (p : P) : (atom p).map f = atom (f p) := rfl
+
 @[simp, grind =] lemma map_bot (f : P → Q) : (bot : BiModalFormula P).map f = bot := rfl
+
 @[simp, grind =] lemma map_conj (f : P → Q) (φ ψ : BiModalFormula P) :
     (φ.conj ψ).map f = (φ.map f).conj (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_impl (f : P → Q) (φ ψ : BiModalFormula P) :
     (φ.impl ψ).map f = (φ.map f).impl (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_box (f : P → Q) (φ : BiModalFormula P) :
     φ.box.map f = (φ.map f).box := rfl
+
 @[simp, grind =] lemma map_dia (f : P → Q) (φ : BiModalFormula P) :
     φ.dia.map f = (φ.map f).dia := rfl
+
 @[simp, grind =] lemma map_top (f : P → Q) : (top : BiModalFormula P).map f = top := rfl
+
 @[simp, grind =] lemma map_neg (f : P → Q) (φ : BiModalFormula P) : φ.neg.map f = (φ.map f).neg :=
   rfl
+
 @[simp, grind =] lemma map_iff (f : P → Q) (φ ψ : BiModalFormula P) :
     (φ.iff ψ).map f = (φ.map f).iff (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_meet (f : P → Q) (φ ψ : BiModalFormula P) :
     (φ.meet ψ).map f = (φ.map f).meet (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_join (f : P → Q) (φ ψ : BiModalFormula P) :
     (φ.join ψ).map f = (φ.map f).join (ψ.map f) := rfl
 
@@ -178,13 +193,18 @@ def atoms [DecidableEq P] : BiModalFormula P → Finset P
   | .dia φ => φ.atoms
 
 @[simp, grind =] lemma atoms_atom [DecidableEq P] (p : P) : (atom p).atoms = {p} := rfl
+
 @[simp, grind =] lemma atoms_bot [DecidableEq P] : (bot : BiModalFormula P).atoms = ∅ := rfl
+
 @[simp, grind =] lemma atoms_conj [DecidableEq P] (φ ψ : BiModalFormula P) :
     (φ.conj ψ).atoms = φ.atoms ∪ ψ.atoms := rfl
+
 @[simp, grind =] lemma atoms_impl [DecidableEq P] (φ ψ : BiModalFormula P) :
     (φ.impl ψ).atoms = φ.atoms ∪ ψ.atoms := rfl
+
 @[simp, grind =] lemma atoms_box [DecidableEq P] (φ : BiModalFormula P) :
     φ.box.atoms = φ.atoms := rfl
+
 @[simp, grind =] lemma atoms_dia [DecidableEq P] (φ : BiModalFormula P) :
     φ.dia.atoms = φ.atoms := rfl
 
@@ -290,6 +310,7 @@ def conjList : List (BiModalFormula P) → BiModalFormula P
   | φ :: l => .conj φ (conjList l)
 
 @[simp, grind =] lemma conjList_nil : conjList ([] : List (BiModalFormula P)) = top := rfl
+
 @[simp, grind =] lemma conjList_cons (φ : BiModalFormula P) (l : List (BiModalFormula P)) :
     conjList (φ :: l) = .conj φ (conjList l) := rfl
 
@@ -299,6 +320,7 @@ def disjList : List (BiModalFormula P) → BiModalFormula P
   | φ :: l => φ.join (disjList l)
 
 @[simp, grind =] lemma disjList_nil : disjList ([] : List (BiModalFormula P)) = .bot := rfl
+
 @[simp, grind =] lemma disjList_cons (φ : BiModalFormula P) (l : List (BiModalFormula P)) :
     disjList (φ :: l) = φ.join (disjList l) := rfl
 
@@ -344,24 +366,34 @@ variable {P : Type*}
 
 @[simp, grind =] lemma toBLFormula_atom (p : P) :
     (atom p).toBLFormula = BLFormula.atom (ModalAtom.var p) := rfl
+
 @[simp, grind =] lemma toBLFormula_bot :
     (bot : BiModalFormula P).toBLFormula = BLFormula.bot := rfl
+
 @[simp, grind =] lemma toBLFormula_conj (φ ψ : BiModalFormula P) :
     (φ.conj ψ).toBLFormula = .conj φ.toBLFormula ψ.toBLFormula := rfl
+
 @[simp, grind =] lemma toBLFormula_impl (φ ψ : BiModalFormula P) :
     (φ.impl ψ).toBLFormula = .impl φ.toBLFormula ψ.toBLFormula := rfl
+
 @[simp, grind =] lemma toBLFormula_box (φ : BiModalFormula P) :
     φ.box.toBLFormula = .atom (.box φ) := rfl
+
 @[simp, grind =] lemma toBLFormula_dia (φ : BiModalFormula P) :
     φ.dia.toBLFormula = .atom (.dia φ) := rfl
+
 @[simp, grind =] lemma toBLFormula_top :
     (top : BiModalFormula P).toBLFormula = BLFormula.top := rfl
+
 @[simp, grind =] lemma toBLFormula_neg (φ : BiModalFormula P) :
     φ.neg.toBLFormula = BLFormula.neg φ.toBLFormula := rfl
+
 @[simp, grind =] lemma toBLFormula_iff (φ ψ : BiModalFormula P) :
     (φ.iff ψ).toBLFormula = BLFormula.iff φ.toBLFormula ψ.toBLFormula := rfl
+
 @[simp, grind =] lemma toBLFormula_meet (φ ψ : BiModalFormula P) :
     (φ.meet ψ).toBLFormula = BLFormula.meet φ.toBLFormula ψ.toBLFormula := rfl
+
 @[simp, grind =] lemma toBLFormula_join (φ ψ : BiModalFormula P) :
     (φ.join ψ).toBLFormula = BLFormula.join φ.toBLFormula ψ.toBLFormula := rfl
 
@@ -379,24 +411,34 @@ variable {P : Type*}
 
 @[simp, grind =] lemma ofBLFormula_atom_var (p : P) :
     ofBLFormula (.atom (.var p)) = atom p := rfl
+
 @[simp, grind =] lemma ofBLFormula_atom_box (φ : BiModalFormula P) :
     ofBLFormula (.atom (.box φ)) = box φ := rfl
+
 @[simp, grind =] lemma ofBLFormula_atom_dia (φ : BiModalFormula P) :
     ofBLFormula (.atom (.dia φ)) = dia φ := rfl
+
 @[simp, grind =] lemma ofBLFormula_bot :
     ofBLFormula (.bot : BLFormula (ModalAtom P)) = bot := rfl
+
 @[simp, grind =] lemma ofBLFormula_conj (φ ψ : BLFormula (ModalAtom P)) :
     ofBLFormula (.conj φ ψ) = .conj (ofBLFormula φ) (ofBLFormula ψ) := rfl
+
 @[simp, grind =] lemma ofBLFormula_impl (φ ψ : BLFormula (ModalAtom P)) :
     ofBLFormula (.impl φ ψ) = .impl (ofBLFormula φ) (ofBLFormula ψ) := rfl
+
 @[simp, grind =] lemma ofBLFormula_top :
     ofBLFormula (BLFormula.top : BLFormula (ModalAtom P)) = top := rfl
+
 @[simp, grind =] lemma ofBLFormula_neg (φ : BLFormula (ModalAtom P)) :
     ofBLFormula (BLFormula.neg φ) = (ofBLFormula φ).neg := rfl
+
 @[simp, grind =] lemma ofBLFormula_iff (φ ψ : BLFormula (ModalAtom P)) :
     ofBLFormula (BLFormula.iff φ ψ) = (ofBLFormula φ).iff (ofBLFormula ψ) := rfl
+
 @[simp, grind =] lemma ofBLFormula_meet (φ ψ : BLFormula (ModalAtom P)) :
     ofBLFormula (BLFormula.meet φ ψ) = (ofBLFormula φ).meet (ofBLFormula ψ) := rfl
+
 @[simp, grind =] lemma ofBLFormula_join (φ ψ : BLFormula (ModalAtom P)) :
     ofBLFormula (BLFormula.join φ ψ) = (ofBLFormula φ).join (ofBLFormula ψ) := rfl
 

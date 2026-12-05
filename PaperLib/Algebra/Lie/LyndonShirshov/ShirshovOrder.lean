@@ -87,22 +87,29 @@ section ShirshovLex
 /-- Type synonym for `FreeMonoid X` equipped with Shirshov's lexicographic linear order (`1` is top
 and `of x * u < of y * v ↔ x < y ∨ (x = y ∧ u < v)`). -/
 def ShirshovLex (X : Type*) : Type _ := FreeMonoid X
+
 /-- Multiplicative cancel-monoid structure on `FreeMonoid.ShirshovLex X`. -/
 instance instCancelMonoidShirshovLex {X : Type*} : CancelMonoid (ShirshovLex X) :=
   inferInstanceAs (CancelMonoid (FreeMonoid X))
+
 /-- Default empty word `1` on `FreeMonoid.ShirshovLex X`. -/
 instance instInhabitedShirshovLex {X : Type*} : Inhabited (ShirshovLex X) := ⟨1⟩
+
 /-- Multiplicative isomorphism from `FreeMonoid X` to `FreeMonoid.ShirshovLex X`. -/
 def toShirshovLex {X : Type*} : FreeMonoid X ≃* ShirshovLex X where
   toFun := id; invFun := id; left_inv _ := rfl; right_inv _ := rfl; map_mul' _ _ := rfl
+
 /-- Multiplicative isomorphism from `FreeMonoid.ShirshovLex X` to `FreeMonoid X`. -/
 def ofShirshovLex {X : Type*} : ShirshovLex X ≃* FreeMonoid X := toShirshovLex.symm
 
 @[simp] lemma ofShirshovLex_toShirshovLex {X : Type*} (u : FreeMonoid X) :
     ofShirshovLex (toShirshovLex u) = u := rfl
+
 @[simp] lemma toShirshovLex_ofShirshovLex {X : Type*} (u : ShirshovLex X) :
     toShirshovLex (ofShirshovLex u) = u := rfl
+
 @[simp] lemma toShirshovLex_symm {X : Type*} : (@toShirshovLex X).symm = ofShirshovLex := rfl
+
 @[simp] lemma ofShirshovLex_symm {X : Type*} : (@ofShirshovLex X).symm = toShirshovLex := rfl
 
 /-- Embedding of `FreeMonoid.ShirshovLex X` into `OrderDual (List (OrderDual X))`. -/
@@ -134,6 +141,7 @@ def shirshovLexOrderIsoDual : ShirshovLex X ≃o OrderDual (List (OrderDual X)) 
 @[simp] lemma shirshovLexOrderIsoDual_apply (u : ShirshovLex X) :
     shirshovLexOrderIsoDual u = OrderDual.toDual ((ofShirshovLex u).toList.map OrderDual.toDual) :=
   rfl
+
 @[simp] lemma shirshovLexOrderIsoDual_symm_apply (d : OrderDual (List (OrderDual X))) :
     shirshovLexOrderIsoDual.symm d =
       toShirshovLex (ofList ((OrderDual.ofDual d).map OrderDual.ofDual)) := rfl
@@ -163,8 +171,11 @@ instance ShirshovLex.instOrderTop : OrderTop (ShirshovLex X) where
   top := 1; le_top := ShirshovLex.le_one
 
 @[simp] lemma ShirshovLex.top_eq_one : (⊤ : ShirshovLex X) = 1 := rfl
+
 @[simp] lemma ShirshovLex.lt_one_iff {t : ShirshovLex X} : t < 1 ↔ t ≠ 1 := lt_top_iff_ne_top
+
 @[simp] lemma ShirshovLex.not_one_lt (t : ShirshovLex X) : ¬ (1 : ShirshovLex X) < t := not_top_lt
+
 lemma toShirshovLex_lt_one_iff {t : FreeMonoid X} : toShirshovLex t < 1 ↔ t ≠ 1 := by
   rw [ShirshovLex.lt_one_iff, ← map_one toShirshovLex, toShirshovLex.injective.ne_iff]
 
@@ -377,9 +388,12 @@ instance instDecidablePredIsALSW : DecidablePred (IsALSW (X := X)) :=
   fun _ ↦ decidable_of_iff _ isALSW_iff_list_isLyndon.symm
 
 lemma IsALSW.ne_one {w : FreeMonoid X} (hw : IsALSW w) : w ≠ 1 := hw.1
+
 lemma IsALSW.length_pos {w : FreeMonoid X} (hw : IsALSW w) : 0 < w.toList.length :=
   ne_one_iff_length_pos.mp hw.ne_one
+
 lemma not_isALSW_one : ¬ IsALSW (1 : FreeMonoid X) := fun h ↦ h.ne_one rfl
+
 lemma isALSW_of (x : X) : IsALSW (of x) :=
   isALSW_iff_list_isLyndon.mpr (List.isLyndon_singleton (OrderDual.toDual x))
 

@@ -50,16 +50,20 @@ variable {X : Type*} [TopologicalSpace X]
 /-- The Kuratowski sequential lower limit $\liminf_{n \to \infty} S_n$ of `S : ℕ → Set X`. -/
 def seqSetLiminf (S : ℕ → Set X) : Set X :=
   {x | ∀ U ∈ 𝓝 x, ∀ᶠ n in atTop, (U ∩ S n).Nonempty}
+
 lemma seqSetLiminf_def (S : ℕ → Set X) :
     seqSetLiminf S = {x | ∀ U ∈ 𝓝 x, ∀ᶠ n in atTop, (U ∩ S n).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_seqSetLiminf_iff {S : ℕ → Set X} {x : X} :
     x ∈ seqSetLiminf S ↔ ∀ U ∈ 𝓝 x, ∀ᶠ n in atTop, (U ∩ S n).Nonempty := Iff.rfl
 
 /-- The Kuratowski sequential upper limit $\limsup_{n \to \infty} S_n$ of `S : ℕ → Set X`. -/
 def seqSetLimsup (S : ℕ → Set X) : Set X :=
   {x | ∀ U ∈ 𝓝 x, ∃ᶠ n in atTop, (U ∩ S n).Nonempty}
+
 lemma seqSetLimsup_def (S : ℕ → Set X) :
     seqSetLimsup S = {x | ∀ U ∈ 𝓝 x, ∃ᶠ n in atTop, (U ∩ S n).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_seqSetLimsup_iff {S : ℕ → Set X} {x : X} :
     x ∈ seqSetLimsup S ↔ ∀ U ∈ 𝓝 x, ∃ᶠ n in atTop, (U ∩ S n).Nonempty := Iff.rfl
 
@@ -68,6 +72,7 @@ lemma mem_seqSetLiminf_iff_isOpen {S : ℕ → Set X} {x : X} :
   ⟨fun hx U hU hxU ↦ hx U (hU.mem_nhds hxU), fun hx _ hU ↦
     let ⟨V, hVU, hV, hxV⟩ := mem_nhds_iff.mp hU
     (hx V hV hxV).mono fun _ h ↦ h.mono (inter_subset_inter_left _ hVU)⟩
+
 lemma mem_seqSetLimsup_iff_isOpen {S : ℕ → Set X} {x : X} :
     x ∈ seqSetLimsup S ↔ ∀ U, IsOpen U → x ∈ U → ∃ᶠ n in atTop, (U ∩ S n).Nonempty :=
   ⟨fun hx U hU hxU ↦ hx U (hU.mem_nhds hxU), fun hx _ hU ↦
@@ -100,6 +105,7 @@ theorem isClosed_seqSetLimsup (S : ℕ → Set X) : IsClosed (seqSetLimsup S) :=
 
 @[simp, grind =] lemma closure_seqSetLiminf_eq (S : ℕ → Set X) :
     closure (seqSetLiminf S) = seqSetLiminf S := (isClosed_seqSetLiminf S).closure_eq
+
 @[simp, grind =] lemma closure_seqSetLimsup_eq (S : ℕ → Set X) :
     closure (seqSetLimsup S) = seqSetLimsup S := (isClosed_seqSetLimsup S).closure_eq
 
@@ -107,6 +113,7 @@ theorem isClosed_seqSetLimsup (S : ℕ → Set X) : IsClosed (seqSetLimsup S) :=
 theorem seqSetLiminf_mono {S T : ℕ → Set X} (hST : ∀ᶠ n in atTop, S n ⊆ T n) :
     seqSetLiminf S ⊆ seqSetLiminf T := fun _ hx U hU ↦
   (hx U hU).and hST |>.mono fun _ ⟨h1, h2⟩ ↦ h1.mono (inter_subset_inter_right U h2)
+
 /-- Eventual monotonicity of `TopologicalSpace.seqSetLimsup`. -/
 theorem seqSetLimsup_mono {S T : ℕ → Set X} (hST : ∀ᶠ n in atTop, S n ⊆ T n) :
     seqSetLimsup S ⊆ seqSetLimsup T := fun _ hx U hU ↦
@@ -115,6 +122,7 @@ theorem seqSetLimsup_mono {S T : ℕ → Set X} (hST : ∀ᶠ n in atTop, S n �
 /-- The Kuratowski sequential lower limit of a constant sequence equals the closure of the set. -/
 @[simp] theorem seqSetLiminf_const (A : Set X) : seqSetLiminf (fun _ ↦ A) = closure A := by
   ext x; rw [mem_seqSetLiminf_iff_isOpen, mem_closure_iff]; simp only [eventually_const]
+
 /-- The Kuratowski sequential upper limit of a constant sequence equals the closure of the set. -/
 @[simp] theorem seqSetLimsup_const (A : Set X) : seqSetLimsup (fun _ ↦ A) = closure A := by
   ext x; rw [mem_seqSetLimsup_iff_isOpen, mem_closure_iff]; simp only [frequently_const]

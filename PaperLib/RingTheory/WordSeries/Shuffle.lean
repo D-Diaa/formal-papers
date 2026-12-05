@@ -51,8 +51,10 @@ def unshuffleSplits : List α → List (List α × List α)
   | [] => [([], [])]
   | a :: w => (unshuffleSplits w).map (fun p ↦ (a :: p.1, p.2)) ++
       (unshuffleSplits w).map (fun p ↦ (p.1, a :: p.2))
+
 /-- Unshuffle splittings of the empty word. -/
 @[simp, grind =] lemma unshuffleSplits_nil : unshuffleSplits ([] : List α) = [([], [])] := rfl
+
 /-- Recursive step for `unshuffleSplits` on a non-empty word `a :: w`. -/
 @[simp, grind =] lemma unshuffleSplits_cons (a : α) (w : List α) :
     unshuffleSplits (a :: w) = (unshuffleSplits w).map (fun p ↦ (a :: p.1, p.2)) ++
@@ -270,6 +272,7 @@ scoped infixl:70 " ⧢ " => shuffleMul
 theorem shuffleMul_def (f g : WordSeries ι R) :
     f ⧢ g = mk fun w ↦ ((List.unshuffleSplits w.toList).map
       (fun p ↦ coeff (FreeMonoid.ofList p.1) f * coeff (FreeMonoid.ofList p.2) g)).sum := rfl
+
 /-- Coefficient extraction formula for the shuffle product `f ⧢ g`. -/
 @[simp, grind =] theorem coeff_shuffleMul (f g : WordSeries ι R) (w : FreeMonoid ι) :
     coeff w (f ⧢ g) = ((List.unshuffleSplits w.toList).map
@@ -322,30 +325,39 @@ theorem one_shuffleMul (f : WordSeries ι R) : 1 ⧢ f = f := by
 
 /-- Right multiplicative identity for the shuffle product: `f ⧢ 1 = f`. -/
 theorem shuffleMul_one (f : WordSeries ι R) : f ⧢ 1 = f := by rw [shuffleMul_comm, one_shuffleMul]
+
 /-- Left absorption by zero: `0 ⧢ f = 0`. -/
 theorem zero_shuffleMul (f : WordSeries ι R) : 0 ⧢ f = 0 := by ext w; simp
+
 /-- Right absorption by zero: `f ⧢ 0 = 0`. -/
 theorem shuffleMul_zero (f : WordSeries ι R) : f ⧢ 0 = 0 := by ext w; simp
+
 /-- Left distributivity of the shuffle product over addition. -/
 theorem add_shuffleMul (f g h : WordSeries ι R) : (f + g) ⧢ h = f ⧢ h + g ⧢ h := by
   ext w; simp only [coeff_shuffleMul, coeff_add, add_mul, List.sum_map_add]
+
 /-- Right distributivity of the shuffle product over addition. -/
 theorem shuffleMul_add (f g h : WordSeries ι R) : f ⧢ (g + h) = f ⧢ g + f ⧢ h := by
   ext w; simp only [coeff_shuffleMul, coeff_add, mul_add, List.sum_map_add]
+
 /-- Left compatibility of the shuffle product with scalar multiplication. -/
 theorem smul_shuffleMul (r : R) (f g : WordSeries ι R) : (r • f) ⧢ g = r • (f ⧢ g) := by
   ext w; simp only [coeff_shuffleMul, coeff_smul, smul_eq_mul, mul_assoc, List.sum_map_mul_left]
+
 /-- Right compatibility of the shuffle product with scalar multiplication. -/
 theorem shuffleMul_smul (r : R) (f g : WordSeries ι R) : f ⧢ (r • g) = r • (f ⧢ g) := by
   rw [shuffleMul_comm, smul_shuffleMul, shuffleMul_comm]
+
 /-- Left shuffle multiplication by `C r` equals scalar multiplication `r • f`. -/
 theorem C_shuffleMul (r : R) (f : WordSeries ι R) : C r ⧢ f = r • f := by
   have hC : (C r : WordSeries ι R) = r • 1 := by
     rw [← algebraMap_eq_C, Algebra.algebraMap_eq_smul_one]
   rw [hC, smul_shuffleMul, one_shuffleMul]
+
 /-- Right shuffle multiplication by `C r` equals scalar multiplication `r • f`. -/
 theorem shuffleMul_C (r : R) (f : WordSeries ι R) : f ⧢ C r = r • f := by
   rw [shuffleMul_comm, C_shuffleMul]
+
 /-- The constant coefficient homomorphism is multiplicative for the shuffle product. -/
 @[simp, grind =] theorem constantCoeff_shuffleMul (f g : WordSeries ι R) :
     constantCoeff (f ⧢ g) = constantCoeff f * constantCoeff g := by simp [constantCoeff_apply]
@@ -418,6 +430,7 @@ theorem X_mul_shuffleMul_X_mul (i j : ι) (f g : WordSeries ι R) :
 /-- Right-constant recursive step for left-letter products under shuffle multiplication. -/
 theorem X_mul_shuffleMul_C (i : ι) (f : WordSeries ι R) (r : R) :
     (X i * f) ⧢ C r = X i * (f ⧢ C r) := by rw [shuffleMul_C, shuffleMul_C, mul_smul_comm]
+
 /-- Left-constant recursive step for left-letter products under shuffle multiplication. -/
 theorem C_shuffleMul_X_mul (r : R) (j : ι) (g : WordSeries ι R) :
     C r ⧢ (X j * g) = X j * (C r ⧢ g) := by rw [C_shuffleMul, C_shuffleMul, mul_smul_comm]
@@ -430,12 +443,15 @@ variable [CommRing R]
 /-- Left negation law for the shuffle product. -/
 theorem neg_shuffleMul (f g : WordSeries ι R) : (-f) ⧢ g = -(f ⧢ g) := by
   ext w; simp only [coeff_shuffleMul, coeff_neg, neg_mul, List.sum_map_neg_aux]
+
 /-- Right negation law for the shuffle product. -/
 theorem shuffleMul_neg (f g : WordSeries ι R) : f ⧢ (-g) = -(f ⧢ g) := by
   ext w; simp only [coeff_shuffleMul, coeff_neg, mul_neg, List.sum_map_neg_aux]
+
 /-- Left subtraction distributivity for the shuffle product. -/
 theorem sub_shuffleMul (f g h : WordSeries ι R) : (f - g) ⧢ h = f ⧢ h - g ⧢ h := by
   rw [sub_eq_add_neg, add_shuffleMul, neg_shuffleMul, ← sub_eq_add_neg]
+
 /-- Right subtraction distributivity for the shuffle product. -/
 theorem shuffleMul_sub (f g h : WordSeries ι R) : f ⧢ (g - h) = f ⧢ g - f ⧢ h := by
   rw [sub_eq_add_neg, shuffleMul_add, shuffleMul_neg, ← sub_eq_add_neg]
@@ -456,17 +472,22 @@ variable {ι R : Type*}
 
 /-- Pointwise zero on `ShuffleWordSeries ι R`. -/
 instance [Zero R] : Zero (ShuffleWordSeries ι R) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `ShuffleWordSeries ι R`. -/
 instance [AddCommMonoid R] : Add (ShuffleWordSeries ι R) :=
   ⟨fun x y ↦ ⟨x.ofShuffle + y.ofShuffle⟩⟩
+
 /-- Pointwise negation on `ShuffleWordSeries ι R`. -/
 instance [AddCommGroup R] : Neg (ShuffleWordSeries ι R) := ⟨fun x ↦ ⟨-x.ofShuffle⟩⟩
+
 /-- Pointwise subtraction on `ShuffleWordSeries ι R`. -/
 instance [AddCommGroup R] : Sub (ShuffleWordSeries ι R) :=
   ⟨fun x y ↦ ⟨x.ofShuffle - y.ofShuffle⟩⟩
+
 /-- Coefficientwise scalar action on `ShuffleWordSeries ι R`. -/
 instance {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
     SMul S (ShuffleWordSeries ι R) := ⟨fun s x ↦ ⟨s • x.ofShuffle⟩⟩
+
 /-- Nontriviality inherited from `R`. -/
 instance [Nontrivial R] : Nontrivial (ShuffleWordSeries ι R) := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne R
@@ -507,12 +528,16 @@ instance {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
   zero_smul _ := ShuffleWordSeries.ext (zero_smul _ _)
 
 @[simp] theorem ofShuffle_zero [Zero R] : (0 : ShuffleWordSeries ι R).ofShuffle = 0 := rfl
+
 @[simp] theorem ofShuffle_add [AddCommMonoid R] (x y : ShuffleWordSeries ι R) :
     (x + y).ofShuffle = x.ofShuffle + y.ofShuffle := rfl
+
 @[simp] theorem ofShuffle_neg [AddCommGroup R] (x : ShuffleWordSeries ι R) :
     (-x).ofShuffle = -x.ofShuffle := rfl
+
 @[simp] theorem ofShuffle_sub [AddCommGroup R] (x y : ShuffleWordSeries ι R) :
     (x - y).ofShuffle = x.ofShuffle - y.ofShuffle := rfl
+
 @[simp] theorem ofShuffle_smul {S : Type*} [Semiring S] [AddCommMonoid R] [Module S R]
     (s : S) (x : ShuffleWordSeries ι R) : (s • x).ofShuffle = s • x.ofShuffle := rfl
 
@@ -524,6 +549,7 @@ def toShuffle [Semiring R] : WordSeries ι R ≃ₗ[R] ShuffleWordSeries ι R wh
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Definitional characterization of `toShuffle`. -/
 theorem toShuffle_def [Semiring R] :
     (toShuffle : WordSeries ι R ≃ₗ[R] ShuffleWordSeries ι R) =
@@ -532,13 +558,17 @@ theorem toShuffle_def [Semiring R] :
         right_inv := (toShuffle : WordSeries ι R ≃ₗ[R] ShuffleWordSeries ι R).right_inv,
         map_add' := (toShuffle : WordSeries ι R ≃ₗ[R] ShuffleWordSeries ι R).map_add',
         map_smul' := (toShuffle : WordSeries ι R ≃ₗ[R] ShuffleWordSeries ι R).map_smul' } := rfl
+
 /-- Applying `toShuffle` wraps a word series into `ShuffleWordSeries`. -/
 theorem toShuffle_apply [Semiring R] (f : WordSeries ι R) :
     toShuffle f = ShuffleWordSeries.mk f := rfl
+
 @[simp] theorem toShuffle_symm_apply [Semiring R] (x : ShuffleWordSeries ι R) :
     (toShuffle (ι := ι) (R := R)).symm x = x.ofShuffle := rfl
+
 @[simp] theorem ofShuffle_toShuffle [Semiring R] (f : WordSeries ι R) :
     (toShuffle f).ofShuffle = f := rfl
+
 @[simp] theorem toShuffle_ofShuffle [Semiring R] (x : ShuffleWordSeries ι R) :
     toShuffle x.ofShuffle = x := rfl
 
@@ -547,8 +577,10 @@ variable [CommSemiring R]
 
 /-- Multiplicative identity `1` in `ShuffleWordSeries ι R`. -/
 instance : One (ShuffleWordSeries ι R) := ⟨⟨1⟩⟩
+
 /-- Shuffle multiplication on `ShuffleWordSeries ι R`. -/
 instance : Mul (ShuffleWordSeries ι R) := ⟨fun x y ↦ ⟨x.ofShuffle ⧢ y.ofShuffle⟩⟩
+
 /-- `AddMonoidWithOne` instance on `ShuffleWordSeries ι R`. -/
 instance : AddMonoidWithOne (ShuffleWordSeries ι R) where
   natCast n := ⟨(n : WordSeries ι R)⟩
@@ -582,15 +614,21 @@ instance {S : Type*} [CommSemiring S] [Algebra S R] : Algebra S (ShuffleWordSeri
     rw [C_shuffleMul]; ext w; simp [Algebra.smul_def, algebraMap_eq_C]
 
 @[simp] theorem ofShuffle_one : (1 : ShuffleWordSeries ι R).ofShuffle = 1 := rfl
+
 @[simp] theorem ofShuffle_mul (x y : ShuffleWordSeries ι R) :
     (x * y).ofShuffle = x.ofShuffle ⧢ y.ofShuffle := rfl
+
 @[simp] theorem ofShuffle_algebraMap {S : Type*} [CommSemiring S] [Algebra S R] (s : S) :
     (algebraMap S (ShuffleWordSeries ι R) s).ofShuffle = C (algebraMap S R s) := rfl
+
 @[simp] theorem ofShuffle_natCast (n : ℕ) :
     ((n : ShuffleWordSeries ι R)).ofShuffle = (n : WordSeries ι R) := rfl
+
 @[simp] theorem toShuffle_one : toShuffle (1 : WordSeries ι R) = 1 := rfl
+
 @[simp] theorem toShuffle_shuffleMul (f g : WordSeries ι R) :
     toShuffle (f ⧢ g) = toShuffle f * toShuffle g := rfl
+
 @[simp] theorem toShuffle_C (r : R) :
     toShuffle (C r : WordSeries ι R) = algebraMap R (ShuffleWordSeries ι R) r := rfl
 
@@ -601,11 +639,14 @@ def shuffleConstantCoeff : ShuffleWordSeries ι R →+* R where
   map_mul' _ _ := by simp
   map_zero' := by simp
   map_add' _ _ := by simp
+
 /-- Definitional formula for `shuffleConstantCoeff`. -/
 theorem shuffleConstantCoeff_def (x : ShuffleWordSeries ι R) :
     shuffleConstantCoeff x = constantCoeff x.ofShuffle := rfl
+
 @[simp, grind =] theorem shuffleConstantCoeff_apply (x : ShuffleWordSeries ι R) :
     shuffleConstantCoeff x = constantCoeff x.ofShuffle := rfl
+
 @[simp] theorem shuffleConstantCoeff_toShuffle (f : WordSeries ι R) :
     shuffleConstantCoeff (toShuffle f) = constantCoeff f := rfl
 
@@ -618,13 +659,17 @@ def shuffleFiltration (n : ℕ) : Ideal (ShuffleWordSeries ι R) where
     change (a * x).ofShuffle ∈ filtration n; rw [ofShuffle_mul]
     simpa only [zero_add] using
       shuffleMul_mem_filtration (show a.ofShuffle ∈ filtration 0 by simp) hx
+
 @[simp] theorem mem_shuffleFiltration (x : ShuffleWordSeries ι R) (n : ℕ) :
     x ∈ shuffleFiltration n ↔ x.ofShuffle ∈ filtration n := Iff.rfl
+
 /-- The shuffle filtration is antitone in the degree index. -/
 theorem shuffleFiltration_antitone :
     Antitone (shuffleFiltration (ι := ι) (R := R)) := fun _ _ h _ hx ↦ filtration_antitone h hx
+
 @[simp] theorem shuffleFiltration_zero :
     shuffleFiltration (ι := ι) (R := R) 0 = ⊤ := by ext x; simp
+
 /-- The first shuffle filtration ideal is the kernel of `shuffleConstantCoeff`. -/
 theorem shuffleFiltration_one :
     shuffleFiltration (ι := ι) (R := R) 1 = RingHom.ker shuffleConstantCoeff := by
@@ -633,28 +678,36 @@ theorem shuffleFiltration_one :
 
 /-- The `n`-th shuffle power of `f : WordSeries ι R`, defined as `(toShuffle f ^ n).ofShuffle`. -/
 def shufflePow (f : WordSeries ι R) (n : ℕ) : WordSeries ι R := (toShuffle f ^ n).ofShuffle
+
 /-- Definitional formula for `shufflePow`. -/
 theorem shufflePow_def (f : WordSeries ι R) (n : ℕ) :
     shufflePow f n = (toShuffle f ^ n).ofShuffle := rfl
+
 @[simp] theorem shufflePow_zero (f : WordSeries ι R) :
     shufflePow f 0 = 1 := by simp [shufflePow_def]
+
 /-- Successor recurrence for `shufflePow`: `shufflePow f (n + 1) = shufflePow f n ⧢ f`. -/
 theorem shufflePow_succ (f : WordSeries ι R) (n : ℕ) :
     shufflePow f (n + 1) = shufflePow f n ⧢ f := by simp [shufflePow_def, pow_succ]
+
 @[simp] theorem shufflePow_one (f : WordSeries ι R) : shufflePow f 1 = f := by simp [shufflePow_def]
+
 /-- Multiplicative law for shuffle powers: `shufflePow f (m + n) = shufflePow f m ⧢ shufflePow f n`.
 -/
 theorem shufflePow_add (f : WordSeries ι R) (m n : ℕ) :
     shufflePow f (m + n) = shufflePow f m ⧢ shufflePow f n := by simp [shufflePow_def, pow_add]
+
 /-- Shuffle powers multiply degree filtration levels. -/
 theorem shufflePow_mem_filtration {f : WordSeries ι R} {m : ℕ}
     (hf : f ∈ filtration m) (n : ℕ) : shufflePow f n ∈ filtration (n * m) := by
   induction n with
   | zero => simp
   | succ n ih => rw [shufflePow_succ, Nat.succ_mul]; exact shuffleMul_mem_filtration ih hf
+
 @[simp] theorem constantCoeff_shufflePow (f : WordSeries ι R) (n : ℕ) :
     constantCoeff (shufflePow f n) = constantCoeff f ^ n := by
   rw [shufflePow_def, ← shuffleConstantCoeff_apply, map_pow, shuffleConstantCoeff_toShuffle]
+
 @[simp] theorem shufflePow_C (r : R) (n : ℕ) :
     shufflePow (C r : WordSeries ι R) n = C (r ^ n) := by
   rw [shufflePow_def, toShuffle_C, ← map_pow, ofShuffle_algebraMap]; simp
@@ -673,6 +726,7 @@ instance : CommRing (ShuffleWordSeries ι R) :=
     intCast_negSucc := fun n ↦ ShuffleWordSeries.ext <| by
       change (Int.negSucc n : WordSeries ι R) = -((n + 1 : ℕ) : WordSeries ι R)
       exact Int.cast_negSucc n }
+
 @[simp] theorem ofShuffle_intCast (z : ℤ) :
     ((z : ShuffleWordSeries ι R)).ofShuffle = (z : WordSeries ι R) := rfl
 
@@ -691,14 +745,17 @@ variable [CommSemiring R]
 `|w|`. -/
 def shInvOneSub (f : WordSeries ι R) : WordSeries ι R :=
   mk fun w ↦ ∑ k ∈ Finset.range (w.toList.length + 1), coeff w (shufflePow f k)
+
 /-- Definitional formula for `shInvOneSub`. -/
 theorem shInvOneSub_def (f : WordSeries ι R) :
     shInvOneSub f =
       mk fun w ↦ ∑ k ∈ Finset.range (w.toList.length + 1), coeff w (shufflePow f k) := rfl
+
 @[simp] theorem coeff_shInvOneSub (f : WordSeries ι R) (w : FreeMonoid ι) :
     coeff w (shInvOneSub f) =
       ∑ k ∈ Finset.range (w.toList.length + 1), coeff w (shufflePow f k) := by
   rw [shInvOneSub_def, coeff_mk]
+
 @[simp] theorem constantCoeff_shInvOneSub (f : WordSeries ι R) :
     constantCoeff (shInvOneSub f) = 1 := by simp [constantCoeff_apply]
 
@@ -753,22 +810,27 @@ theorem one_sub_shuffleMul_shInvOneSub {f : WordSeries ι R} (hf : constantCoeff
     (1 - f) ⧢ shInvOneSub f = 1 := by
   rw [sub_shuffleMul, one_shuffleMul, sub_eq_iff_eq_add]
   exact (one_add_shuffleMul_shInvOneSub hf).symm
+
 /-- Right inverse identity `shInvOneSub f ⧢ (1 - f) = 1` when `constantCoeff f = 0`. -/
 theorem shInvOneSub_shuffleMul_one_sub {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     shInvOneSub f ⧢ (1 - f) = 1 := by rw [shuffleMul_comm, one_sub_shuffleMul_shInvOneSub hf]
 
 /-- The shuffle inverse of a word series with constant coefficient `1`. -/
 def shInvUnit (f : WordSeries ι R) : WordSeries ι R := shInvOneSub (1 - f)
+
 /-- Definitional formula for `shInvUnit`. -/
 theorem shInvUnit_def (f : WordSeries ι R) : shInvUnit f = shInvOneSub (1 - f) := rfl
+
 @[simp] theorem constantCoeff_shInvUnit (f : WordSeries ι R) :
     constantCoeff (shInvUnit f) = 1 := constantCoeff_shInvOneSub (1 - f)
+
 /-- Right shuffle inverse identity for unipotent series: `f ⧢ shInvUnit f = 1` when
 `constantCoeff f = 1`. -/
 theorem shuffleMul_shInvUnit {f : WordSeries ι R} (hf : constantCoeff f = 1) :
     f ⧢ shInvUnit f = 1 := by
   have h := one_sub_shuffleMul_shInvOneSub (f := 1 - f) (by simp [hf])
   rwa [sub_sub_cancel, ← shInvUnit_def] at h
+
 /-- Left shuffle inverse identity for unipotent series: `shInvUnit f ⧢ f = 1` when
 `constantCoeff f = 1`. -/
 theorem shInvUnit_shuffleMul {f : WordSeries ι R} (hf : constantCoeff f = 1) :
@@ -778,19 +840,23 @@ theorem shInvUnit_shuffleMul {f : WordSeries ι R} (hf : constantCoeff f = 1) :
 constant coefficient. -/
 def shInv (f : WordSeries ι R) : WordSeries ι R :=
   Ring.inverse (constantCoeff f) • shInvUnit (Ring.inverse (constantCoeff f) • f)
+
 /-- Definitional formula for `shInv`. -/
 theorem shInv_def (f : WordSeries ι R) :
     shInv f = Ring.inverse (constantCoeff f) • shInvUnit (Ring.inverse (constantCoeff f) • f) :=
   rfl
+
 /-- Right shuffle inverse identity `f ⧢ shInv f = 1` when `IsUnit (constantCoeff f)`. -/
 theorem shuffleMul_shInv_self {f : WordSeries ι R} (hf : IsUnit (constantCoeff f)) :
     f ⧢ shInv f = 1 := by
   rw [shInv_def, shuffleMul_smul, ← smul_shuffleMul]; apply shuffleMul_shInvUnit
   rw [constantCoeff_apply, coeff_smul, smul_eq_mul, ← constantCoeff_apply]
   exact Ring.inverse_mul_cancel _ hf
+
 /-- Left shuffle inverse identity `shInv f ⧢ f = 1` when `IsUnit (constantCoeff f)`. -/
 theorem shInv_shuffleMul_self {f : WordSeries ι R} (hf : IsUnit (constantCoeff f)) :
     shInv f ⧢ f = 1 := by rw [shuffleMul_comm, shuffleMul_shInv_self hf]
+
 /-- The constant coefficient of `shInv f` is `Ring.inverse (constantCoeff f)`. -/
 @[simp] theorem constantCoeff_shInv (f : WordSeries ι R) :
     constantCoeff (shInv f) = Ring.inverse (constantCoeff f) := by
@@ -865,6 +931,7 @@ def piShuffleEquiv : ShuffleWordSeries ι (κ → S) ≃ₐ[S] (κ → ShuffleWo
     funext k; apply ShuffleWordSeries.ext; ext w; classical
     simp only [ofShuffle_toShuffle, coeff_mk, ofShuffle_algebraMap, Pi.algebraMap_apply, coeff_C]
     split_ifs <;> rfl
+
 /-- Definitional characterization of `piShuffleEquiv`. -/
 theorem piShuffleEquiv_def :
     (piShuffleEquiv : ShuffleWordSeries ι (κ → S) ≃ₐ[S] (κ → ShuffleWordSeries ι S)) =
@@ -880,8 +947,10 @@ theorem piShuffleEquiv_def :
           ShuffleWordSeries ι (κ → S) ≃ₐ[S] (κ → ShuffleWordSeries ι S)).map_add'
         commutes' := (piShuffleEquiv :
           ShuffleWordSeries ι (κ → S) ≃ₐ[S] (κ → ShuffleWordSeries ι S)).commutes' } := rfl
+
 @[simp] theorem piShuffleEquiv_apply (x : ShuffleWordSeries ι (κ → S)) (k : κ) :
     piShuffleEquiv x k = toShuffle (mk fun w ↦ coeff w x.ofShuffle k) := rfl
+
 @[simp] theorem piShuffleEquiv_symm_apply (g : κ → ShuffleWordSeries ι S) :
     (piShuffleEquiv (ι := ι) (κ := κ) (S := S)).symm g =
       toShuffle (mk fun w k ↦ coeff w (g k).ofShuffle) := rfl

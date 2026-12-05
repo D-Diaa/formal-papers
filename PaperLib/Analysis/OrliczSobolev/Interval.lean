@@ -373,19 +373,32 @@ def derivCLM : W1PhiInterval E Φ a b →L[ℝ] OrliczSpace E Φ (volume.restric
   (ContinuousLinearMap.snd ℝ _ _).comp (w1PhiIntervalSubmodule E Φ a b).subtypeL
 
 @[simp] theorem valueCLM_apply (w : W1PhiInterval E Φ a b) : valueCLM w = value w := rfl
+
 @[simp] theorem derivCLM_apply (w : W1PhiInterval E Φ a b) : derivCLM w = deriv w := rfl
+
 theorem value_def (w : W1PhiInterval E Φ a b) : value w = w.1.1 := rfl
+
 theorem deriv_def (w : W1PhiInterval E Φ a b) : deriv w = w.1.2 := rfl
+
 @[simp] theorem value_zero : value (0 : W1PhiInterval E Φ a b) = 0 := rfl
+
 @[simp] theorem deriv_zero : deriv (0 : W1PhiInterval E Φ a b) = 0 := rfl
+
 @[simp] theorem value_neg (w : W1PhiInterval E Φ a b) : value (-w) = -value w := rfl
+
 @[simp] theorem deriv_neg (w : W1PhiInterval E Φ a b) : deriv (-w) = -deriv w := rfl
+
 @[simp] theorem value_add (u v : W1PhiInterval E Φ a b) : value (u + v) = value u + value v := rfl
+
 @[simp] theorem deriv_add (u v : W1PhiInterval E Φ a b) : deriv (u + v) = deriv u + deriv v := rfl
+
 @[simp] theorem value_sub (u v : W1PhiInterval E Φ a b) : value (u - v) = value u - value v := rfl
+
 @[simp] theorem deriv_sub (u v : W1PhiInterval E Φ a b) : deriv (u - v) = deriv u - deriv v := rfl
+
 @[simp] theorem value_smul (c : ℝ) (w : W1PhiInterval E Φ a b) :
     value (c • w) = c • value w := rfl
+
 @[simp] theorem deriv_smul (c : ℝ) (w : W1PhiInterval E Φ a b) :
     deriv (c • w) = c • deriv w := rfl
 

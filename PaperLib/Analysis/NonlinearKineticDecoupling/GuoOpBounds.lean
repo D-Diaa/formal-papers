@@ -8,13 +8,25 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoDuhamelEst
 
 /-!
-# Phase-Space Operator Bounds for `guoLinearK` and Cutoff `Γ_{θ_R}`
+# Phase-Space Operator Bounds for `guoLinearK`
 
-1. Phase-space smoothness, torus-derivative commutation, and `ν⁻¹ L²` / finite-rank Schwartz
-   splitting (`K = K_m + R_m`) and multi-derivative commutator bounds for `guoLinearK`.
-2. Pointwise exponential decay bounds for `velOnlyMultiDeriv q (fun w ↦ exp (-τ * ν w))`.
-3. `IsDuhamelForcing` persistence under `guoLinearK` and `guoGammaWith`, plus tame `H^m` (`m ≥ N`)
-   `L²` bounds for `guoGammaWith d γ b (thetaR γ R)`.
+Phase-space smoothness, torus-derivative commutation, `ν⁻¹ L²` bounds, finite-rank Schwartz
+splitting (`K = K_m + R_m`), and multi-derivative commutator bounds for the compact collision
+operator `guoLinearK`.
+
+## Main results
+
+- `isPhaseSmooth_guoLinearK`, `isPhaseSmooth_guoLinearK_infty`: phase-space smoothness of
+  `guoLinearK`.
+- `phasePartialDeriv_torus_guoLinearK`, `phasePartialDeriv_guoLinearK_vel_eq`: commutation of
+  `guoLinearK` with torus derivatives and velocity multi-derivative formula.
+- `phase_inv_nu_sq_guoLinearK_le`: phase-space `ν⁻¹ L²` bound for `guoLinearK`.
+- `continuous_guoGammaPhaseShiftOp_param`, `continuous_guoK1Split_param`: parameter continuity
+  for phase-shift and split collision operators.
+- `exists_phase_guoLinearK_finrank_split`: phase-space finite-rank Schwartz splitting
+  `K = K_m + R_m` for `guoLinearK`.
+- `exists_phasePartialDeriv_guoLinearK_comm_bound`: multi-derivative commutator bound for
+  `guoLinearK`.
 -/
 
 @[expose] public section

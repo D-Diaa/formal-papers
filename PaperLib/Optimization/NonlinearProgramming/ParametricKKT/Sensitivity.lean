@@ -522,6 +522,7 @@ end ParametricNonlinearProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
 
 private lemma diffAt_slice {g : R2 × ℝ → ℝ} (hg : ContDiff ℝ 2 g) (p : ℝ) (y : R2) :

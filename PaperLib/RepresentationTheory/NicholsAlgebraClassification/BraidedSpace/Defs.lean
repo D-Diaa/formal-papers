@@ -47,16 +47,20 @@ variable {K V : Type*} [CommSemiring K] [AddCommMonoid V] [Module K V]
 def ybLeft (c : (V ⊗[K] V) →ₗ[K] (V ⊗[K] V)) : (V ⊗[K] (V ⊗[K] V)) →ₗ[K] (V ⊗[K] (V ⊗[K] V)) :=
   (TensorProduct.assoc K V V V).toLinearMap ∘ₗ (c.rTensor V) ∘ₗ
     (TensorProduct.assoc K V V V).symm.toLinearMap
+
 theorem ybLeft_def (c : (V ⊗[K] V) →ₗ[K] (V ⊗[K] V)) :
     ybLeft c = (TensorProduct.assoc K V V V).toLinearMap ∘ₗ (c.rTensor V) ∘ₗ
       (TensorProduct.assoc K V V V).symm.toLinearMap := rfl
+
 @[simp, grind =] theorem ybLeft_tmul (c : (V ⊗[K] V) →ₗ[K] (V ⊗[K] V)) (x y z : V) :
     ybLeft c (x ⊗ₜ[K] (y ⊗ₜ[K] z)) = (TensorProduct.assoc K V V V) (c (x ⊗ₜ[K] y) ⊗ₜ[K] z) := rfl
 
 /-- Right Yang–Baxter operator `id ⊗ c` on `V ⊗[K] (V ⊗[K] V)`. -/
 def ybRight (c : (V ⊗[K] V) →ₗ[K] (V ⊗[K] V)) : (V ⊗[K] (V ⊗[K] V)) →ₗ[K] (V ⊗[K] (V ⊗[K] V)) :=
   c.lTensor V
+
 theorem ybRight_def (c : (V ⊗[K] V) →ₗ[K] (V ⊗[K] V)) : ybRight c = c.lTensor V := rfl
+
 @[simp, grind =] theorem ybRight_tmul (c : (V ⊗[K] V) →ₗ[K] (V ⊗[K] V)) (x y z : V) :
     ybRight c (x ⊗ₜ[K] (y ⊗ₜ[K] z)) = x ⊗ₜ[K] c (y ⊗ₜ[K] z) := rfl
 end YB
@@ -82,14 +86,17 @@ variable (K) in
 def IsBraidedLinearMap (f : V →ₗ[K] W) : Prop :=
   (BraidedVectorSpace.braid (K := K) (V := W)).toLinearMap ∘ₗ TensorProduct.map f f =
     TensorProduct.map f f ∘ₗ (BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap
+
 theorem isBraidedLinearMap_def (f : V →ₗ[K] W) :
     IsBraidedLinearMap K f =
       ((BraidedVectorSpace.braid (K := K) (V := W)).toLinearMap ∘ₗ TensorProduct.map f f =
         TensorProduct.map f f ∘ₗ (BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap) := rfl
+
 @[simp, grind =] theorem isBraidedLinearMap_iff {f : V →ₗ[K] W} :
     IsBraidedLinearMap K f ↔
       (BraidedVectorSpace.braid (K := K) (V := W)).toLinearMap ∘ₗ TensorProduct.map f f =
         TensorProduct.map f f ∘ₗ (BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap := Iff.rfl
+
 theorem isBraidedLinearMap_iff_tmul {f : V →ₗ[K] W} :
     IsBraidedLinearMap K f ↔ ∀ x y : V,
       BraidedVectorSpace.braid (f x ⊗ₜ[K] f y) =
@@ -125,9 +132,11 @@ theorem IsBraidedLinearMap.symm {e : V ≃ₗ[K] W} (he : IsBraidedLinearMap K e
 /-- A braided vector space `V` has diagonal braiding `q` in basis `b`. -/
 def IsDiagonalBraiding (b : Module.Basis I K V) (q : Matrix I I K) : Prop :=
   ∀ i j : I, BraidedVectorSpace.braid (b i ⊗ₜ[K] b j) = q i j • (b j ⊗ₜ[K] b i)
+
 theorem isDiagonalBraiding_def (b : Module.Basis I K V) (q : Matrix I I K) :
     IsDiagonalBraiding b q =
       (∀ i j : I, BraidedVectorSpace.braid (b i ⊗ₜ[K] b j) = q i j • (b j ⊗ₜ[K] b i)) := rfl
+
 @[simp, grind =] theorem isDiagonalBraiding_iff {b : Module.Basis I K V} {q : Matrix I I K} :
     IsDiagonalBraiding b q ↔
       ∀ i j : I, BraidedVectorSpace.braid (b i ⊗ₜ[K] b j) = q i j • (b j ⊗ₜ[K] b i) := Iff.rfl
@@ -137,6 +146,7 @@ end Maps
 noncomputable def diagBraidMap (b : Module.Basis I K V) (q : Matrix I I K) :
     (V ⊗[K] V) →ₗ[K] (V ⊗[K] V) :=
   (b.tensorProduct b).constr K fun p ↦ q p.1 p.2 • (b p.2 ⊗ₜ[K] b p.1)
+
 @[simp, grind =] theorem diagBraidMap_tmul (b : Module.Basis I K V) (q : Matrix I I K)
     (i j : I) : diagBraidMap b q (b i ⊗ₜ[K] b j) = q i j • (b j ⊗ₜ[K] b i) := by
   simpa [diagBraidMap, Module.Basis.tensorProduct_apply] using
@@ -155,10 +165,12 @@ noncomputable def diagBraidMap (b : Module.Basis I K V) (q : Matrix I I K) :
       ybRight_tmul, ← TensorProduct.smul_tmul', TensorProduct.tmul_smul, map_smul,
       TensorProduct.assoc_tmul, smul_smul]
     exact congrArg (fun r : K ↦ r • (b k ⊗ₜ[K] (b j ⊗ₜ[K] b i))) (by ac_rfl)
+
 theorem BraidedVectorSpace.ofDiagonalMatrix_braid_tmul (b : Module.Basis I K V)
     (q : Matrix I I Kˣ) (i j : I) :
     (BraidedVectorSpace.ofDiagonalMatrix b q).braid (b i ⊗ₜ[K] b j) =
       (q i j : K) • (b j ⊗ₜ[K] b i) := diagBraidMap_tmul b (valMatrix q) i j
+
 /-- `BraidedVectorSpace.ofDiagonalMatrix b q` has diagonal braiding `valMatrix q` in basis `b`. -/
 theorem isDiagonalBraiding_ofDiagonalMatrix (b : Module.Basis I K V) (q : Matrix I I Kˣ) :
     let _ := BraidedVectorSpace.ofDiagonalMatrix b q
@@ -175,6 +187,7 @@ braiding matrix `q : Matrix I I K`. -/
     (b : Module.Basis I K S) (q : Matrix I I K) (hq : ∀ i j : I, q i j ≠ 0) :
     BraidedVectorSpace K S :=
   BraidedVectorSpace.ofDiagonalMatrix b (Matrix.of fun i j ↦ Units.mk0 (q i j) (hq i j))
+
 /-- `BraidedVectorSpace.ofDiagonalSubmodule` has diagonal braiding `q` in basis `b`. -/
 theorem isDiagonalBraiding_ofDiagonalSubmodule (S : Submodule K V) (b : Module.Basis I K S)
     (q : Matrix I I K) (hq : ∀ i j : I, q i j ≠ 0) :
@@ -260,21 +273,26 @@ def mulLeftAlg (j : V →ₗ[K] A) : V ⊗[K] A →ₗ[K] A :=
   TensorProduct.lift (LinearMap.mk₂ K (fun v a ↦ j v * a)
     (fun _ _ _ ↦ by rw [map_add, add_mul]) (fun _ _ _ ↦ by rw [map_smul, Algebra.smul_mul_assoc])
     (fun _ _ _ ↦ by rw [mul_add]) (fun _ _ _ ↦ by rw [Algebra.mul_smul_comm]))
+
 @[simp, grind =] theorem mulLeftAlg_tmul (j : V →ₗ[K] A) (v : V) (a : A) :
     mulLeftAlg j (v ⊗ₜ[K] a) = j v * a := rfl
 
 variable (K V) in
 /-- Left multiplication map `v ⊗ₜ u ↦ TensorAlgebra.ι K v * u` on `TensorAlgebra K V`. -/
 def mulLeftV : V ⊗[K] TensorAlgebra K V →ₗ[K] TensorAlgebra K V := mulLeftAlg (TensorAlgebra.ι K)
+
 theorem mulLeftV_def : mulLeftV K V = mulLeftAlg (TensorAlgebra.ι K) := rfl
+
 @[simp, grind =] theorem mulLeftV_tmul (v : V) (u : TensorAlgebra K V) :
     mulLeftV K V (v ⊗ₜ[K] u) = TensorAlgebra.ι K v * u := rfl
 
 /-- Pairing `V ⊗[K] M →ₗ[K] M` against a dual functional `φ : Module.Dual K V`. -/
 def evalDual {M : Type*} [AddCommMonoid M] [Module K M] (φ : Module.Dual K V) :
     V ⊗[K] M →ₗ[K] M := (TensorProduct.lid K M).toLinearMap ∘ₗ (φ.rTensor M)
+
 @[simp, grind =] theorem evalDual_tmul {M : Type*} [AddCommMonoid M] [Module K M]
     (φ : Module.Dual K V) (v : V) (m : M) : evalDual φ (v ⊗ₜ[K] m) = φ v • m := rfl
+
 /-- `evalDual φ` intertwines right multiplication by `y` on `TensorAlgebra K V`. -/
 theorem evalDual_mulRight (φ : Module.Dual K V) (y : TensorAlgebra K V)
     (ξ : V ⊗[K] TensorAlgebra K V) :
@@ -289,6 +307,7 @@ def braidStepAlg (j : V →ₗ[K] A) : V →ₗ[K] Module.End K (V ⊗[K] A) :=
   TensorProduct.curry (((mulLeftAlg j).lTensor V) ∘ₗ (TensorProduct.assoc K V V A).toLinearMap ∘ₗ
     ((BraidedVectorSpace.braid (K := K) (V := V)).toLinearMap.rTensor A) ∘ₗ
     (TensorProduct.assoc K V V A).symm.toLinearMap)
+
 @[simp, grind =] theorem braidStepAlg_tmul (j : V →ₗ[K] A) (v w : V) (a : A) :
     braidStepAlg j v (w ⊗ₜ[K] a) = ((mulLeftAlg j).lTensor V)
       ((TensorProduct.assoc K V V A) (BraidedVectorSpace.braid (v ⊗ₜ[K] w) ⊗ₜ[K] a)) := rfl
@@ -301,13 +320,16 @@ def diffStepAlg (j : V →ₗ[K] A) : V →ₗ[K] Module.End K (A × (V ⊗[K] A
       map_smul' := fun _ _ ↦ by ext <;> simp [Algebra.mul_smul_comm, smul_add] }
   map_add' _ _ := by ext _ <;> simp [add_mul, TensorProduct.add_tmul]
   map_smul' _ _ := by ext _ <;> simp [Algebra.smul_mul_assoc, TensorProduct.smul_tmul']
+
 @[simp, grind =] theorem diffStepAlg_apply (j : V →ₗ[K] A) (v : V) (p : A × (V ⊗[K] A)) :
     diffStepAlg j v p = (j v * p.1, v ⊗ₜ[K] p.1 + braidStepAlg j v p.2) := rfl
 
 variable (K V) in
 /-- One-step braided shift operator on `V ⊗[K] TensorAlgebra K V`. -/
 def braidStep : V →ₗ[K] Module.End K (V ⊗[K] TensorAlgebra K V) := braidStepAlg (TensorAlgebra.ι K)
+
 theorem braidStep_def : braidStep K V = braidStepAlg (TensorAlgebra.ι K) := rfl
+
 @[simp, grind =] theorem braidStep_tmul (v w : V) (u : TensorAlgebra K V) :
     braidStep K V v (w ⊗ₜ[K] u) = ((mulLeftV K V).lTensor V)
       ((TensorProduct.assoc K V V (TensorAlgebra K V))
@@ -317,14 +339,19 @@ variable (K V) in
 /-- Algebra representation `TensorAlgebra K V →ₐ[K] End_K(V ⊗[K] TensorAlgebra K V)`. -/
 def braidShift : TensorAlgebra K V →ₐ[K] Module.End K (V ⊗[K] TensorAlgebra K V) :=
   TensorAlgebra.lift K (braidStep K V)
+
 theorem braidShift_def : braidShift K V = TensorAlgebra.lift K (braidStep K V) := rfl
+
 @[grind =] theorem braidShift_one (ξ : V ⊗[K] TensorAlgebra K V) :
     braidShift K V 1 ξ = ξ := by rw [map_one]; rfl
+
 @[grind =] theorem braidShift_algebraMap (r : K) (ξ : V ⊗[K] TensorAlgebra K V) :
     braidShift K V (algebraMap K (TensorAlgebra K V) r) ξ = r • ξ := by rw [AlgHom.commutes]; rfl
+
 @[simp, grind =] theorem braidShift_ι (v : V) (ξ : V ⊗[K] TensorAlgebra K V) :
     braidShift K V (TensorAlgebra.ι K v) ξ = braidStep K V v ξ := by
   rw [braidShift_def, TensorAlgebra.lift_ι_apply]
+
 @[grind =] theorem braidShift_mul (x y : TensorAlgebra K V) (ξ : V ⊗[K] TensorAlgebra K V) :
     braidShift K V (x * y) ξ = braidShift K V x (braidShift K V y ξ) := by rw [map_mul]; rfl
 
@@ -333,6 +360,7 @@ variable (K V) in
 def diffAction :
     TensorAlgebra K V →ₐ[K] Module.End K (TensorAlgebra K V × (V ⊗[K] TensorAlgebra K V)) :=
   TensorAlgebra.lift K (diffStepAlg (TensorAlgebra.ι K))
+
 theorem diffAction_def : diffAction K V = TensorAlgebra.lift K (diffStepAlg (TensorAlgebra.ι K)) :=
   rfl
 
@@ -342,6 +370,7 @@ def leftDiff : TensorAlgebra K V →ₗ[K] V ⊗[K] TensorAlgebra K V where
   toFun u := (diffAction K V u (1, 0)).2
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
+
 theorem leftDiff_def (u : TensorAlgebra K V) : leftDiff K V u = (diffAction K V u (1, 0)).2 := rfl
 
 /-- `braidShift K V u` commutes with right multiplication on the `TensorAlgebra K V` factor. -/
@@ -391,10 +420,13 @@ private theorem diffAction_apply (u a : TensorAlgebra K V) (ξ : V ⊗[K] Tensor
 
 @[simp, grind =] theorem leftDiff_algebraMap (r : K) :
     leftDiff K V (algebraMap K (TensorAlgebra K V) r) = 0 := by simp [leftDiff_def, AlgHom.commutes]
+
 @[simp, grind =] theorem leftDiff_one : leftDiff K V 1 = 0 := by
   simpa using leftDiff_algebraMap (K := K) (V := V) 1
+
 @[simp, grind =] theorem leftDiff_ι (v : V) : leftDiff K V (TensorAlgebra.ι K v) = v ⊗ₜ[K] 1 := by
   rw [leftDiff_def, diffAction_def, TensorAlgebra.lift_ι_apply]; simp
+
 /-- Braided Leibniz rule for `leftDiff K V`. -/
 theorem leftDiff_mul (x y : TensorAlgebra K V) :
     leftDiff K V (x * y) = ((LinearMap.mulRight K y).lTensor V) (leftDiff K V x) +
@@ -406,18 +438,24 @@ theorem leftDiff_mul (x y : TensorAlgebra K V) :
 def braidedSkewDeriv (φ : Module.Dual K V) : TensorAlgebra K V →ₗ[K] TensorAlgebra K V :=
   (TensorProduct.lid K (TensorAlgebra K V)).toLinearMap ∘ₗ
     (φ.rTensor (TensorAlgebra K V)) ∘ₗ leftDiff K V
+
 theorem braidedSkewDeriv_def (φ : Module.Dual K V) :
     braidedSkewDeriv φ = (TensorProduct.lid K (TensorAlgebra K V)).toLinearMap ∘ₗ
       (φ.rTensor (TensorAlgebra K V)) ∘ₗ leftDiff K V := rfl
+
 theorem braidedSkewDeriv_apply (φ : Module.Dual K V) (u : TensorAlgebra K V) :
     braidedSkewDeriv φ u = evalDual φ (leftDiff K V u) := rfl
+
 @[simp, grind =] theorem braidedSkewDeriv_algebraMap (φ : Module.Dual K V) (r : K) :
     braidedSkewDeriv φ (algebraMap K (TensorAlgebra K V) r) = 0 := by simp [braidedSkewDeriv_apply]
+
 @[simp, grind =] theorem braidedSkewDeriv_one (φ : Module.Dual K V) :
     braidedSkewDeriv φ 1 = 0 := by simp [braidedSkewDeriv_apply]
+
 @[simp, grind =] theorem braidedSkewDeriv_ι (φ : Module.Dual K V) (v : V) :
     braidedSkewDeriv φ (TensorAlgebra.ι K v) = algebraMap K (TensorAlgebra K V) (φ v) := by
   simp [braidedSkewDeriv_apply, Algebra.algebraMap_eq_smul_one]
+
 /-- Braided Leibniz product rule for `braidedSkewDeriv φ`. -/
 theorem braidedSkewDeriv_mul (φ : Module.Dual K V) (x y : TensorAlgebra K V) :
     braidedSkewDeriv φ (x * y) =
@@ -429,12 +467,15 @@ def iteratedBraidedSkewDeriv :
     List (Module.Dual K V) → (TensorAlgebra K V →ₗ[K] TensorAlgebra K V)
   | [] => LinearMap.id
   | φ :: w => (braidedSkewDeriv φ).comp (iteratedBraidedSkewDeriv w)
+
 @[simp, grind =] theorem iteratedBraidedSkewDeriv_nil :
     iteratedBraidedSkewDeriv (K := K) (V := V) [] = LinearMap.id := rfl
+
 @[simp, grind =] theorem iteratedBraidedSkewDeriv_cons (φ : Module.Dual K V)
     (w : List (Module.Dual K V)) :
     iteratedBraidedSkewDeriv (φ :: w) =
       (braidedSkewDeriv φ).comp (iteratedBraidedSkewDeriv w) := rfl
+
 @[simp, grind =] theorem iteratedBraidedSkewDeriv_append (v w : List (Module.Dual K V)) :
     iteratedBraidedSkewDeriv (v ++ w) =
       (iteratedBraidedSkewDeriv v).comp (iteratedBraidedSkewDeriv w) := by

@@ -35,8 +35,6 @@ Mostowski collapse into standard nested relations.
 
 - `PaperLib.NestedRelation.NRStructure.isExtensional_standard`: standard nested relational
   structures are extensional.
-- `PaperLib.NestedRelation.NRStructure.collapse_standard`: the typed Mostowski collapse is the
-  identity on standard nested relational structures.
 - `PaperLib.NestedRelation.NRStructure.collapse_injective_of_isExtensional` and
   `PaperLib.NestedRelation.NRStructure.mem_iff_collapse_mem_of_isExtensional`: injectivity and
   membership reflection of the typed Mostowski collapse on extensional structures.
@@ -99,9 +97,12 @@ lemma size_def (t : NRType) :
   cases t <;> rfl
 
 @[simp] lemma size_ur : NRType.ur.size = 1 := by rfl
+
 @[simp] lemma size_unit : NRType.unit.size = 1 := by rfl
+
 @[simp] lemma size_prod (t₁ t₂ : NRType) : (NRType.prod t₁ t₂).size = 1 + t₁.size + t₂.size := by
   rfl
+
 @[simp] lemma size_set (t : NRType) : (NRType.set t).size = 1 + t.size := by rfl
 
 /-- Every nested relational type has positive size. -/
@@ -125,9 +126,12 @@ lemma depth_def (t : NRType) :
   cases t <;> rfl
 
 @[simp] lemma depth_ur : NRType.ur.depth = 0 := by rfl
+
 @[simp] lemma depth_unit : NRType.unit.depth = 0 := by rfl
+
 @[simp] lemma depth_prod (t₁ t₂ : NRType) :
     (NRType.prod t₁ t₂).depth = 1 + max t₁.depth t₂.depth := by rfl
+
 @[simp] lemma depth_set (t : NRType) : (NRType.set t).depth = 1 + t.depth := by rfl
 
 /-- The `n`-th monadic nested relational type `Ur_n`, defined by `Ur_0 = ur` and
@@ -144,6 +148,7 @@ lemma monadic_def (n : ℕ) :
   cases n <;> rfl
 
 @[simp] lemma monadic_zero : monadic 0 = .ur := by rfl
+
 @[simp] lemma monadic_succ (n : ℕ) : monadic (n + 1) = .set (monadic n) := by rfl
 
 /-- The depth of `monadic n` equals `n`. -/
@@ -168,10 +173,13 @@ lemma isMonadic_def (t : NRType) : t.IsMonadic = ∃ n : ℕ, t = monadic n := b
 lemma isMonadic_iff {t : NRType} : t.IsMonadic ↔ ∃ n : ℕ, t = monadic n := Iff.rfl
 
 @[simp] theorem isMonadic_ur : NRType.ur.IsMonadic := ⟨0, rfl⟩
+
 @[simp] theorem not_isMonadic_unit : ¬ NRType.unit.IsMonadic := by
   rintro ⟨_ | n, h⟩ <;> cases h
+
 @[simp] theorem not_isMonadic_prod (t₁ t₂ : NRType) : ¬ (NRType.prod t₁ t₂).IsMonadic := by
   rintro ⟨_ | n, h⟩ <;> cases h
+
 @[simp] theorem isMonadic_set_iff (t : NRType) : (NRType.set t).IsMonadic ↔ t.IsMonadic := by
   constructor
   · rintro ⟨_ | n, h⟩
@@ -196,9 +204,12 @@ lemma isSubtype_def (s t : NRType) :
   cases t <;> rfl
 
 @[simp] lemma isSubtype_ur (s : NRType) : IsSubtype s .ur ↔ s = .ur := Iff.rfl
+
 @[simp] lemma isSubtype_unit (s : NRType) : IsSubtype s .unit ↔ s = .unit := Iff.rfl
+
 @[simp] lemma isSubtype_prod (s t₁ t₂ : NRType) :
     IsSubtype s (.prod t₁ t₂) ↔ s = .prod t₁ t₂ ∨ IsSubtype s t₁ ∨ IsSubtype s t₂ := Iff.rfl
+
 @[simp] lemma isSubtype_set (s t : NRType) :
     IsSubtype s (.set t) ↔ s = .set t ∨ IsSubtype s t := Iff.rfl
 
@@ -272,9 +283,12 @@ lemma subtypes_def (t : NRType) :
   cases t <;> rfl
 
 @[simp] lemma subtypes_ur : NRType.ur.subtypes = {.ur} := by rfl
+
 @[simp] lemma subtypes_unit : NRType.unit.subtypes = {.unit} := by rfl
+
 @[simp] lemma subtypes_prod (t₁ t₂ : NRType) :
     (NRType.prod t₁ t₂).subtypes = insert (.prod t₁ t₂) (t₁.subtypes ∪ t₂.subtypes) := by rfl
+
 @[simp] lemma subtypes_set (t : NRType) :
     (NRType.set t).subtypes = insert (.set t) t.subtypes := by rfl
 
@@ -302,7 +316,9 @@ lemma prodList_def (ts : List NRType) :
   rcases ts with _ | ⟨t, _ | ⟨u, us⟩⟩ <;> rfl
 
 @[simp] lemma prodList_nil : prodList [] = .unit := by rfl
+
 @[simp] lemma prodList_singleton (t : NRType) : prodList [t] = t := by rfl
+
 @[simp] lemma prodList_cons_cons (t₁ t₂ : NRType) (ts : List NRType) :
     prodList (t₁ :: t₂ :: ts) = .prod t₁ (prodList (t₂ :: ts)) := by rfl
 
@@ -333,9 +349,12 @@ def length : ∀ {t u : NRType}, SubtypeOcc t u → ℕ
   | _, _, .snd p => 1 + p.length
 
 @[simp] lemma length_nil {t : NRType} : (SubtypeOcc.nil (t := t)).length = 0 := by rfl
+
 @[simp] lemma length_mem {t u : NRType} (p : SubtypeOcc t u) : p.mem.length = 1 + p.length := by rfl
+
 @[simp] lemma length_fst {t₁ t₂ u : NRType} (p : SubtypeOcc t₁ u) :
     (SubtypeOcc.fst (t₂ := t₂) p).length = 1 + p.length := by rfl
+
 @[simp] lemma length_snd {t₁ t₂ u : NRType} (p : SubtypeOcc t₂ u) :
     (SubtypeOcc.snd (t₁ := t₁) p).length = 1 + p.length := by rfl
 
@@ -348,10 +367,13 @@ def comp : ∀ {t u v : NRType}, SubtypeOcc t u → SubtypeOcc u v → SubtypeOc
 
 @[simp] lemma comp_nil_left {t u : NRType} (q : SubtypeOcc t u) : SubtypeOcc.nil.comp q = q := by
   rfl
+
 @[simp] lemma comp_mem {t u v : NRType} (p : SubtypeOcc t u) (q : SubtypeOcc u v) :
     p.mem.comp q = (p.comp q).mem := by rfl
+
 @[simp] lemma comp_fst {t₁ t₂ u v : NRType} (p : SubtypeOcc t₁ u) (q : SubtypeOcc u v) :
     (SubtypeOcc.fst (t₂ := t₂) p).comp q = SubtypeOcc.fst (p.comp q) := by rfl
+
 @[simp] lemma comp_snd {t₁ t₂ u v : NRType} (p : SubtypeOcc t₂ u) (q : SubtypeOcc u v) :
     (SubtypeOcc.snd (t₁ := t₁) p).comp q = SubtypeOcc.snd (p.comp q) := by rfl
 
@@ -382,10 +404,13 @@ lemma snocMem_def {t u : NRType} (p : SubtypeOcc t (.set u)) :
 
 @[simp] lemma snocMem_nil {u : NRType} :
     (SubtypeOcc.nil (t := .set u)).snocMem = .mem .nil := by rfl
+
 @[simp] lemma snocMem_mem {t u : NRType} (p : SubtypeOcc t (.set u)) :
     p.mem.snocMem = p.snocMem.mem := by rfl
+
 @[simp] lemma snocMem_fst {t₁ t₂ u : NRType} (p : SubtypeOcc t₁ (.set u)) :
     (SubtypeOcc.fst (t₂ := t₂) p).snocMem = SubtypeOcc.fst p.snocMem := by rfl
+
 @[simp] lemma snocMem_snd {t₁ t₂ u : NRType} (p : SubtypeOcc t₂ (.set u)) :
     (SubtypeOcc.snd (t₁ := t₁) p).snocMem = SubtypeOcc.snd p.snocMem := by rfl
 
@@ -515,9 +540,12 @@ lemma defaultVal_def {U : Type u} (d : U) (t : NRType) :
   cases t <;> rfl
 
 @[simp] lemma defaultVal_ur {U : Type u} (d : U) : defaultVal d .ur = d := by rfl
+
 @[simp] lemma defaultVal_unit {U : Type u} (d : U) : defaultVal d .unit = PUnit.unit := by rfl
+
 @[simp] lemma defaultVal_prod {U : Type u} (d : U) (t₁ t₂ : NRType) :
     defaultVal d (.prod t₁ t₂) = (defaultVal d t₁, defaultVal d t₂) := by rfl
+
 @[simp] lemma defaultVal_set {U : Type u} (d : U) (t : NRType) :
     defaultVal d (.set t) = (∅ : Set (NRVal U t)) := by rfl
 
@@ -632,12 +660,16 @@ instance instNRVal (U : Type u) : NRStructure (NRVal U) where
 
 @[simp] lemma standard_unitVal (U : Type u) :
     (unitVal (M := NRVal U)) = PUnit.unit := by rfl
+
 @[simp] lemma standard_pair (U : Type u) {t₁ t₂ : NRType} (x : NRVal U t₁) (y : NRVal U t₂) :
     pair (M := NRVal U) x y = (x, y) := by rfl
+
 @[simp] lemma standard_fst (U : Type u) {t₁ t₂ : NRType} (p : NRVal U (.prod t₁ t₂)) :
     fst (M := NRVal U) p = p.1 := by rfl
+
 @[simp] lemma standard_snd (U : Type u) {t₁ t₂ : NRType} (p : NRVal U (.prod t₁ t₂)) :
     snd (M := NRVal U) p = p.2 := by rfl
+
 @[simp] lemma standard_mem (U : Type u) {t : NRType} (x : NRVal U t) (s : NRVal U (.set t)) :
     mem (M := NRVal U) x s ↔ x ∈ (s : Set (NRVal U t)) := Iff.rfl
 
@@ -666,18 +698,23 @@ lemma collapse_def (M : NRType → Type u) [NRStructure M] (t : NRType) (x : M t
 
 @[simp] lemma collapse_ur (M : NRType → Type u) [NRStructure M] (x : M .ur) :
     collapse M .ur x = x := by rfl
+
 @[simp] lemma collapse_unit (M : NRType → Type u) [NRStructure M] (x : M .unit) :
     collapse M .unit x = PUnit.unit := by rfl
+
 @[simp] lemma collapse_prod (M : NRType → Type u) [NRStructure M] {t₁ t₂ : NRType}
     (p : M (.prod t₁ t₂)) :
     collapse M (.prod t₁ t₂) p = (collapse M t₁ (fst p), collapse M t₂ (snd p)) := by rfl
+
 lemma collapse_pair (M : NRType → Type u) [NRStructure M] {t₁ t₂ : NRType} (x : M t₁)
     (y : M t₂) :
     collapse M (.prod t₁ t₂) (pair x y) = (collapse M t₁ x, collapse M t₂ y) := by
   simp [collapse_prod]
+
 lemma collapse_fst (M : NRType → Type u) [NRStructure M] {t₁ t₂ : NRType}
     (p : M (.prod t₁ t₂)) :
     (collapse M (.prod t₁ t₂) p).1 = collapse M t₁ (fst p) := by rfl
+
 lemma collapse_snd (M : NRType → Type u) [NRStructure M] {t₁ t₂ : NRType}
     (p : M (.prod t₁ t₂)) :
     (collapse M (.prod t₁ t₂) p).2 = collapse M t₂ (snd p) := by rfl

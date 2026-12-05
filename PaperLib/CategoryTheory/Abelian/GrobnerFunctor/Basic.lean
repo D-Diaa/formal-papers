@@ -69,28 +69,40 @@ def le {y : C} (φ ψ : x ⟶ y) : Prop := @LE.le (x ⟶ y) (G.homOrder y).toLE 
 def lt {y : C} (φ ψ : x ⟶ y) : Prop := @LT.lt (x ⟶ y) (G.homOrder y).toLT φ ψ
 
 lemma le_def {y : C} (φ ψ : x ⟶ y) : G.le φ ψ ↔ @LE.le (x ⟶ y) (G.homOrder y).toLE φ ψ := Iff.rfl
+
 lemma lt_def {y : C} (φ ψ : x ⟶ y) : G.lt φ ψ ↔ @LT.lt (x ⟶ y) (G.homOrder y).toLT φ ψ := Iff.rfl
+
 theorem le_refl {y : C} (φ : x ⟶ y) : G.le φ φ := (G.homOrder y).le_refl φ
+
 theorem le_trans {y : C} {φ ψ θ : x ⟶ y} (h₁ : G.le φ ψ) (h₂ : G.le ψ θ) : G.le φ θ :=
   (G.homOrder y).le_trans _ _ _ h₁ h₂
+
 theorem le_antisymm {y : C} {φ ψ : x ⟶ y} (h₁ : G.le φ ψ) (h₂ : G.le ψ φ) : φ = ψ :=
   (G.homOrder y).le_antisymm _ _ h₁ h₂
+
 theorem le_total {y : C} (φ ψ : x ⟶ y) : G.le φ ψ ∨ G.le ψ φ := (G.homOrder y).le_total φ ψ
+
 theorem le_of_lt {y : C} {φ ψ : x ⟶ y} (h : G.lt φ ψ) : G.le φ ψ :=
   let _ := G.homOrder y; _root_.le_of_lt h
+
 theorem lt_iff_le_not_ge {y : C} {φ ψ : x ⟶ y} : G.lt φ ψ ↔ G.le φ ψ ∧ ¬ G.le ψ φ :=
   (G.homOrder y).lt_iff_le_not_ge _ _
+
 theorem lt_of_le_of_ne {y : C} {φ ψ : x ⟶ y} (h₁ : G.le φ ψ) (h₂ : φ ≠ ψ) : G.lt φ ψ :=
   let _ := G.homOrder y; _root_.lt_of_le_of_ne h₁ h₂
+
 theorem strictMono_comp_right {y z : C} (ω : y ⟶ z) :
     @StrictMono (x ⟶ y) (x ⟶ z) (G.homOrder y).toPreorder (G.homOrder z).toPreorder (· ≫ ω) :=
   fun _ _ h ↦ G.strictMono_comp_right' ω h
+
 theorem monotone_comp_right {y z : C} (ω : y ⟶ z) :
     @Monotone (x ⟶ y) (x ⟶ z) (G.homOrder y).toPreorder (G.homOrder z).toPreorder (· ≫ ω) :=
   let _ := G.homOrder y; let _ := G.homOrder z; (G.strictMono_comp_right ω).monotone
+
 theorem eq_of_comp_eq (G : GrobnerEnrichment C x) {y z : C} {φ ψ : x ⟶ y} (ω : y ⟶ z)
     (h : φ ≫ ω = ψ ≫ ω) : φ = ψ :=
   let _ := G.homOrder y; let _ := G.homOrder z; (G.strictMono_comp_right ω).injective h
+
 theorem wellFoundedGT (y : C) : @WellFoundedGT (x ⟶ y) (G.homOrder y).toLT := G.wellFoundedGT' y
 
 theorem exists_greatest {y : C} {s : Set (x ⟶ y)} (hs : s.Nonempty) :
@@ -101,17 +113,23 @@ theorem exists_greatest {y : C} {s : Set (x ⟶ y)} (hs : s.Nonempty) :
 
 /-- The closed tail `{ψ : x ⟶ y | G.le φ ψ}` of `φ : x ⟶ y`. -/
 def tail {y : C} (φ : x ⟶ y) : Set (x ⟶ y) := {ψ : x ⟶ y | G.le φ ψ}
+
 /-- The strict tail `{ψ : x ⟶ y | G.lt φ ψ}` of `φ : x ⟶ y`. -/
 def strictTail {y : C} (φ : x ⟶ y) : Set (x ⟶ y) := {ψ : x ⟶ y | G.lt φ ψ}
 
 @[simp, grind =] theorem mem_tail_iff {y : C} {φ ψ : x ⟶ y} : ψ ∈ G.tail φ ↔ G.le φ ψ := Iff.rfl
+
 @[simp, grind =] theorem mem_strictTail_iff {y : C} {φ ψ : x ⟶ y} :
     ψ ∈ G.strictTail φ ↔ G.lt φ ψ := Iff.rfl
+
 theorem self_mem_tail {y : C} (φ : x ⟶ y) : φ ∈ G.tail φ := G.le_refl φ
+
 theorem tail_subset_tail {y : C} {φ ψ : x ⟶ y} (h : G.le φ ψ) : G.tail ψ ⊆ G.tail φ :=
   fun _ hθ ↦ G.le_trans h hθ
+
 theorem strictTail_subset_tail {y : C} (φ : x ⟶ y) : G.strictTail φ ⊆ G.tail φ :=
   fun _ hψ ↦ G.le_of_lt hψ
+
 theorem strictTail_eq_biUnion_tail {y : C} (φ : x ⟶ y) :
     G.strictTail φ = ⋃ ψ ∈ G.strictTail φ, G.tail ψ := by
   ext θ; simp only [Set.mem_iUnion, exists_prop]
@@ -141,9 +159,11 @@ def compRightOrderEmbedding {y z : C} (ω : y ⟶ z) :
 
 @[simp, grind =] theorem compRightOrderEmbedding_apply {y z : C} (ω : y ⟶ z) (φ : x ⟶ y) :
     G.compRightOrderEmbedding ω φ = φ ≫ ω := rfl
+
 @[simp] theorem compRightOrderEmbedding_id (y : C) :
     G.compRightOrderEmbedding (𝟙 y) =
       @RelEmbedding.refl (x ⟶ y) (@LE.le (x ⟶ y) (G.homOrder y).toLE) := by ext φ; simp
+
 theorem compRightOrderEmbedding_comp {y z w : C} (ω₁ : y ⟶ z) (ω₂ : z ⟶ w) :
     G.compRightOrderEmbedding (ω₁ ≫ ω₂) = @RelEmbedding.trans (x ⟶ y) (x ⟶ z) (x ⟶ w)
       (@LE.le (x ⟶ y) (G.homOrder y).toLE) (@LE.le (x ⟶ z) (G.homOrder z).toLE)
@@ -911,10 +931,13 @@ namespace ChaoticNat
 
 instance instSmallCategory : SmallCategory ChaoticNat where
   Hom _ _ := PUnit; id _ := PUnit.unit; comp _ _ := PUnit.unit
+
 instance instSubsingletonHom (x y : ChaoticNat) : Subsingleton (x ⟶ y) :=
   (inferInstance : Subsingleton PUnit)
+
 theorem has_grobner (x : ChaoticNat) : Nonempty (GrobnerEnrichment ChaoticNat x) :=
   ⟨grobnerEnrichmentOfSubsingleton x⟩
+
 theorem infinite_outMor : ¬ Finite (OutMor ChaoticNat ⟨0⟩) :=
   (Infinite.of_injective (fun n : ℕ ↦ OutMor.mk ⟨n⟩ PUnit.unit)
     fun _ _ h ↦ by cases h; rfl).not_finite

@@ -43,90 +43,122 @@ variable {L : Type*} [Loop L]
 characterized by `(x * y) * leftInnerPerm x y z = x * (y * z)`. -/
 def leftInnerPerm (x y : L) : Equiv.Perm L :=
   (Quasigroup.leftMulPerm (x * y))⁻¹ * Quasigroup.leftMulPerm x * Quasigroup.leftMulPerm y
+
 /-- Right inner mapping permutation `R(x, y) = R_{x * y}⁻¹ * R_y * R_x` on a loop `L`,
 characterized by `rightInnerPerm x y z * (x * y) = (z * x) * y`. -/
 def rightInnerPerm (x y : L) : Equiv.Perm L :=
   (Quasigroup.rightMulPerm (x * y))⁻¹ * Quasigroup.rightMulPerm y * Quasigroup.rightMulPerm x
+
 /-- Conjugation inner mapping permutation `T_x = L_x⁻¹ * R_x` on a loop `L`, characterized by
 `x * conjInnerPerm x z = z * x`. -/
 def conjInnerPerm (x : L) : Equiv.Perm L :=
   (Quasigroup.leftMulPerm x)⁻¹ * Quasigroup.rightMulPerm x
+
 /-- Middle inner mapping permutation `M(x, y) = R_y⁻¹ * L_x⁻¹ * R_y * L_x` on a loop `L`,
 characterized by `x * (midInnerPerm x y z * y) = (x * z) * y`. -/
 def midInnerPerm (x y : L) : Equiv.Perm L :=
   (Quasigroup.rightMulPerm y)⁻¹ * (Quasigroup.leftMulPerm x)⁻¹ *
     Quasigroup.rightMulPerm y * Quasigroup.leftMulPerm x
+
 theorem leftInnerPerm_def (x y : L) : leftInnerPerm x y =
     (Quasigroup.leftMulPerm (x * y))⁻¹ * Quasigroup.leftMulPerm x * Quasigroup.leftMulPerm y := rfl
+
 theorem rightInnerPerm_def (x y : L) : rightInnerPerm x y =
     (Quasigroup.rightMulPerm (x * y))⁻¹ * Quasigroup.rightMulPerm y *
       Quasigroup.rightMulPerm x := rfl
+
 theorem conjInnerPerm_def (x : L) :
     conjInnerPerm x = (Quasigroup.leftMulPerm x)⁻¹ * Quasigroup.rightMulPerm x := rfl
+
 theorem midInnerPerm_def (x y : L) : midInnerPerm x y =
     (Quasigroup.rightMulPerm y)⁻¹ * (Quasigroup.leftMulPerm x)⁻¹ *
       Quasigroup.rightMulPerm y * Quasigroup.leftMulPerm x := rfl
+
 @[simp, grind =] theorem leftInnerPerm_apply (x y z : L) :
     leftInnerPerm x y z = Quasigroup.ldiv (x * y) (x * (y * z)) := rfl
+
 @[simp, grind =] theorem rightInnerPerm_apply (x y z : L) :
     rightInnerPerm x y z = Quasigroup.rdiv ((z * x) * y) (x * y) := rfl
+
 @[simp, grind =] theorem conjInnerPerm_apply (x z : L) :
     conjInnerPerm x z = Quasigroup.ldiv x (z * x) := rfl
+
 @[simp, grind =] theorem midInnerPerm_apply (x y z : L) :
     midInnerPerm x y z = Quasigroup.rdiv (Quasigroup.ldiv x ((x * z) * y)) y := rfl
+
 @[simp, grind =] theorem leftInnerPerm_symm_apply (x y z : L) :
     (leftInnerPerm x y).symm z = Quasigroup.ldiv y (Quasigroup.ldiv x ((x * y) * z)) := rfl
+
 @[simp, grind =] theorem rightInnerPerm_symm_apply (x y z : L) :
     (rightInnerPerm x y).symm z = Quasigroup.rdiv (Quasigroup.rdiv (z * (x * y)) y) x := rfl
+
 @[simp, grind =] theorem conjInnerPerm_symm_apply (x z : L) :
     (conjInnerPerm x).symm z = Quasigroup.rdiv (x * z) x := rfl
+
 @[simp, grind =] theorem midInnerPerm_symm_apply (x y z : L) :
     (midInnerPerm x y).symm z = Quasigroup.ldiv x (Quasigroup.rdiv (x * (z * y)) y) := rfl
+
 theorem leftInnerPerm_one (x y : L) : leftInnerPerm x y 1 = 1 := by
   simp only [leftInnerPerm_apply, mul_one, ldiv_self]
+
 theorem rightInnerPerm_one (x y : L) : rightInnerPerm x y 1 = 1 := by
   simp only [rightInnerPerm_apply, one_mul, rdiv_self]
+
 theorem conjInnerPerm_one (x : L) : conjInnerPerm x 1 = 1 := by
   simp only [conjInnerPerm_apply, one_mul, ldiv_self]
+
 theorem midInnerPerm_one (x y : L) : midInnerPerm x y 1 = 1 := by
   simp only [midInnerPerm_apply, mul_one, Quasigroup.ldiv_mul_cancel, rdiv_self]
+
 /-- Characterizing identity of `leftInnerPerm`: `(x * y) * L(x, y)(z) = x * (y * z)`. -/
 theorem mul_leftInnerPerm (x y z : L) : (x * y) * leftInnerPerm x y z = x * (y * z) :=
   Quasigroup.mul_ldiv_cancel (x * y) (x * (y * z))
+
 /-- Characterizing identity of `rightInnerPerm`: `R(x, y)(z) * (x * y) = (z * x) * y`. -/
 theorem rightInnerPerm_mul (x y z : L) : rightInnerPerm x y z * (x * y) = (z * x) * y :=
   Quasigroup.rdiv_mul_cancel ((z * x) * y) (x * y)
+
 /-- Characterizing identity of `conjInnerPerm`: `x * T_x(z) = z * x`. -/
 theorem mul_conjInnerPerm (x z : L) : x * conjInnerPerm x z = z * x :=
   Quasigroup.mul_ldiv_cancel x (z * x)
+
 /-- Characterizing identity of `midInnerPerm`: `x * (M(x, y)(z) * y) = (x * z) * y`. -/
 theorem mul_midInnerPerm_mul (x y z : L) : x * (midInnerPerm x y z * y) = (x * z) * y := by
   simp only [midInnerPerm_apply, Quasigroup.rdiv_mul_cancel, Quasigroup.mul_ldiv_cancel]
+
 /-- Characterizing identity of `(leftInnerPerm x y).symm`. -/
 theorem mul_mul_leftInnerPerm_symm (x y z : L) :
     x * (y * (leftInnerPerm x y).symm z) = (x * y) * z := by
   simp only [leftInnerPerm_symm_apply, Quasigroup.mul_ldiv_cancel]
+
 /-- Characterizing identity of `(rightInnerPerm x y).symm`. -/
 theorem rightInnerPerm_symm_mul_mul (x y z : L) :
     ((rightInnerPerm x y).symm z * x) * y = z * (x * y) := by
   simp only [rightInnerPerm_symm_apply, Quasigroup.rdiv_mul_cancel]
+
 /-- Characterizing identity of `(conjInnerPerm x).symm`. -/
 theorem conjInnerPerm_symm_mul (x z : L) : (conjInnerPerm x).symm z * x = x * z :=
   Quasigroup.rdiv_mul_cancel (x * z) x
+
 /-- Characterizing identity of `(midInnerPerm x y).symm`. -/
 theorem mul_midInnerPerm_symm_mul (x y z : L) :
     (x * (midInnerPerm x y).symm z) * y = x * (z * y) := by
   simp only [midInnerPerm_symm_apply, Quasigroup.mul_ldiv_cancel, Quasigroup.rdiv_mul_cancel]
+
 theorem leftInnerPerm_eq_iff {x y z w : L} :
     leftInnerPerm x y z = w ↔ (x * y) * w = x * (y * z) := Quasigroup.ldiv_eq_iff
+
 theorem rightInnerPerm_eq_iff {x y z w : L} :
     rightInnerPerm x y z = w ↔ w * (x * y) = (z * x) * y := Quasigroup.rdiv_eq_iff
+
 theorem conjInnerPerm_eq_iff {x z w : L} : conjInnerPerm x z = w ↔ x * w = z * x :=
   Quasigroup.ldiv_eq_iff
+
 theorem midInnerPerm_eq_iff {x y z w : L} :
     midInnerPerm x y z = w ↔ x * (w * y) = (x * z) * y :=
   ⟨fun h ↦ by rw [← h, mul_midInnerPerm_mul], fun h ↦ by
     rw [midInnerPerm_apply, Quasigroup.rdiv_eq_iff, Quasigroup.eq_ldiv_iff, h]⟩
+
 /-- Factorization of `midInnerPerm x y` in terms of `leftInnerPerm`, `rightInnerPerm`, and
 `conjInnerPerm`. -/
 theorem midInnerPerm_eq_innerPerm (x y : L) :
@@ -134,41 +166,52 @@ theorem midInnerPerm_eq_innerPerm (x y : L) :
       rightInnerPerm x y * (conjInnerPerm x)⁻¹ := by
   simp only [midInnerPerm_def, leftInnerPerm_def, rightInnerPerm_def, conjInnerPerm_def,
     mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel_left]
+
 /-- Every element of `rightNucleus L` is fixed by `leftInnerPerm x y`. -/
 theorem leftInnerPerm_apply_of_mem_rightNucleus {a : L} (ha : a ∈ rightNucleus L) (x y : L) :
     leftInnerPerm x y a = a := leftInnerPerm_eq_iff.mpr (ha x y)
+
 /-- Every element of `leftNucleus L` is fixed by `rightInnerPerm x y`. -/
 theorem rightInnerPerm_apply_of_mem_leftNucleus {a : L} (ha : a ∈ leftNucleus L) (x y : L) :
     rightInnerPerm x y a = a := rightInnerPerm_eq_iff.mpr (ha x y).symm
+
 /-- Every element of `midNucleus L` is fixed by `midInnerPerm x y`. -/
 theorem midInnerPerm_apply_of_mem_midNucleus {a : L} (ha : a ∈ midNucleus L) (x y : L) :
     midInnerPerm x y a = a := midInnerPerm_eq_iff.mpr (ha x y).symm
+
 /-- Every element of `nucleus L` is fixed by `leftInnerPerm x y`. -/
 theorem leftInnerPerm_apply_of_mem_nucleus {a : L} (ha : a ∈ nucleus L) (x y : L) :
     leftInnerPerm x y a = a :=
   leftInnerPerm_apply_of_mem_rightNucleus (mem_nucleus_iff.mp ha).2.2 x y
+
 /-- Every element of `nucleus L` is fixed by `rightInnerPerm x y`. -/
 theorem rightInnerPerm_apply_of_mem_nucleus {a : L} (ha : a ∈ nucleus L) (x y : L) :
     rightInnerPerm x y a = a :=
   rightInnerPerm_apply_of_mem_leftNucleus (mem_nucleus_iff.mp ha).1 x y
+
 /-- Every element of `nucleus L` is fixed by `midInnerPerm x y`. -/
 theorem midInnerPerm_apply_of_mem_nucleus {a : L} (ha : a ∈ nucleus L) (x y : L) :
     midInnerPerm x y a = a :=
   midInnerPerm_apply_of_mem_midNucleus (mem_nucleus_iff.mp ha).2.1 x y
+
 /-- Every element of `center L` is fixed by `conjInnerPerm x`. -/
 theorem conjInnerPerm_apply_of_mem_center {a : L} (ha : a ∈ center L) (x : L) :
     conjInnerPerm x a = a := conjInnerPerm_eq_iff.mpr (ha.2 x).symm
+
 /-- In a commutative loop, every conjugation inner mapping is the identity permutation. -/
 theorem conjInnerPerm_eq_one_of_isCommutative (h : IsCommutative L) (x : L) :
     conjInnerPerm x = 1 := by ext z; exact conjInnerPerm_eq_iff.mpr (h x z)
+
 /-- In an associative loop, every left inner mapping is the identity permutation. -/
 theorem leftInnerPerm_eq_one_of_mul_assoc (h : ∀ a b c : L, (a * b) * c = a * (b * c))
     (x y : L) : leftInnerPerm x y = 1 := by
   ext z; exact leftInnerPerm_eq_iff.mpr (h x y z)
+
 /-- In an associative loop, every right inner mapping is the identity permutation. -/
 theorem rightInnerPerm_eq_one_of_mul_assoc (h : ∀ a b c : L, (a * b) * c = a * (b * c))
     (x y : L) : rightInnerPerm x y = 1 := by
   ext z; exact rightInnerPerm_eq_iff.mpr (h z x y).symm
+
 /-- In an associative loop, every middle inner mapping is the identity permutation. -/
 theorem midInnerPerm_eq_one_of_mul_assoc (h : ∀ a b c : L, (a * b) * c = a * (b * c))
     (x y : L) : midInnerPerm x y = 1 := by
@@ -203,14 +246,17 @@ variable {L Q : Type*} [Loop L] [Loop Q]
 theorem map_leftInnerPerm (f : L →* Q) (x y z : L) :
     f (leftInnerPerm x y z) = leftInnerPerm (f x) (f y) (f z) := by
   simp only [leftInnerPerm_apply, map_ldiv, map_mul]
+
 /-- Loop homomorphisms are equivariant with respect to `rightInnerPerm`. -/
 theorem map_rightInnerPerm (f : L →* Q) (x y z : L) :
     f (rightInnerPerm x y z) = rightInnerPerm (f x) (f y) (f z) := by
   simp only [rightInnerPerm_apply, map_rdiv, map_mul]
+
 /-- Loop homomorphisms are equivariant with respect to `conjInnerPerm`. -/
 theorem map_conjInnerPerm (f : L →* Q) (x z : L) :
     f (conjInnerPerm x z) = conjInnerPerm (f x) (f z) := by
   simp only [conjInnerPerm_apply, map_ldiv, map_mul]
+
 /-- Loop homomorphisms are equivariant with respect to `midInnerPerm`. -/
 theorem map_midInnerPerm (f : L →* Q) (x y z : L) :
     f (midInnerPerm x y z) = midInnerPerm (f x) (f y) (f z) := by
@@ -238,34 +284,43 @@ theorem mulGroup_def :
     mulGroup L =
       Subgroup.closure (Set.range Quasigroup.leftMulPerm ∪ Set.range Quasigroup.rightMulPerm) :=
   rfl
+
 /-- Every left multiplication permutation belongs to `mulGroup L`. -/
 theorem leftMulPerm_mem_mulGroup (x : L) : Quasigroup.leftMulPerm x ∈ mulGroup L :=
   Subgroup.subset_closure (Or.inl ⟨x, rfl⟩)
+
 /-- Every right multiplication permutation belongs to `mulGroup L`. -/
 theorem rightMulPerm_mem_mulGroup (x : L) : Quasigroup.rightMulPerm x ∈ mulGroup L :=
   Subgroup.subset_closure (Or.inr ⟨x, rfl⟩)
+
 @[simp, grind =] theorem mem_innerMappingGroup_iff {φ : Equiv.Perm L} :
     φ ∈ innerMappingGroup L ↔ φ ∈ mulGroup L ∧ φ 1 = 1 := Iff.rfl
+
 /-- `innerMappingGroup L` is a subgroup of `mulGroup L`. -/
 theorem innerMappingGroup_le_mulGroup : innerMappingGroup L ≤ mulGroup L := fun _ hφ ↦ hφ.1
+
 /-- Every element of `innerMappingGroup L` fixes `1`. -/
 theorem apply_one_of_mem_innerMappingGroup {φ : Equiv.Perm L} (hφ : φ ∈ innerMappingGroup L) :
     φ 1 = 1 := hφ.2
+
 /-- Every `leftInnerPerm x y` belongs to `innerMappingGroup L`. -/
 theorem leftInnerPerm_mem_innerMappingGroup (x y : L) :
     leftInnerPerm x y ∈ innerMappingGroup L :=
   ⟨mul_mem (mul_mem (inv_mem (leftMulPerm_mem_mulGroup (x * y))) (leftMulPerm_mem_mulGroup x))
     (leftMulPerm_mem_mulGroup y), leftInnerPerm_one x y⟩
+
 /-- Every `rightInnerPerm x y` belongs to `innerMappingGroup L`. -/
 theorem rightInnerPerm_mem_innerMappingGroup (x y : L) :
     rightInnerPerm x y ∈ innerMappingGroup L :=
   ⟨mul_mem (mul_mem (inv_mem (rightMulPerm_mem_mulGroup (x * y))) (rightMulPerm_mem_mulGroup y))
     (rightMulPerm_mem_mulGroup x), rightInnerPerm_one x y⟩
+
 /-- Every `conjInnerPerm x` belongs to `innerMappingGroup L`. -/
 theorem conjInnerPerm_mem_innerMappingGroup (x : L) :
     conjInnerPerm x ∈ innerMappingGroup L :=
   ⟨mul_mem (inv_mem (leftMulPerm_mem_mulGroup x)) (rightMulPerm_mem_mulGroup x),
     conjInnerPerm_one x⟩
+
 /-- Every `midInnerPerm x y` belongs to `innerMappingGroup L`. -/
 theorem midInnerPerm_mem_innerMappingGroup (x y : L) :
     midInnerPerm x y ∈ innerMappingGroup L :=
@@ -352,6 +407,7 @@ theorem mul_mul_eq_mul_innerPerm (x y a b : L) :
           leftInnerPerm (x * a) y b) := by
   rw [mul_midInnerPerm_mul, mul_leftInnerPerm, mul_conjInnerPerm, mul_midInnerPerm_mul,
     mul_leftInnerPerm]
+
 /-- Nuclear coset product expansion: when `a, b, conjInnerPerm y a ∈ nucleus L`, the general
 inner-mapping coset product collapses to `(x * a) * (y * b) = (x * y) * (T_y(a) * b)`. -/
 theorem mul_mul_eq_mul_conjInnerPerm_of_mem_nucleus {x y a b : L}
@@ -373,35 +429,47 @@ variable {L : Type*} [Loop L]
 inner mapping group `innerMappingGroup L`. -/
 def IsNormalSubloop (N : Set L) : Prop :=
   IsSubloop N ∧ ∀ φ ∈ innerMappingGroup L, ∀ n ∈ N, φ n ∈ N
+
 @[simp, grind =] theorem isNormalSubloop_iff {N : Set L} :
     IsNormalSubloop N ↔ IsSubloop N ∧ ∀ φ ∈ innerMappingGroup L, ∀ n ∈ N, φ n ∈ N := Iff.rfl
+
 theorem IsNormalSubloop.isSubloop {N : Set L} (hN : IsNormalSubloop N) : IsSubloop N := hN.1
+
 theorem IsNormalSubloop.apply_mem {N : Set L} (hN : IsNormalSubloop N) {φ : Equiv.Perm L}
     (hφ : φ ∈ innerMappingGroup L) {n : L} (hn : n ∈ N) : φ n ∈ N := hN.2 φ hφ n hn
+
 theorem IsNormalSubloop.apply_mem_iff {N : Set L} (hN : IsNormalSubloop N) {φ : Equiv.Perm L}
     (hφ : φ ∈ innerMappingGroup L) (n : L) : φ n ∈ N ↔ n ∈ N :=
   ⟨fun h ↦ Equiv.symm_apply_apply φ n ▸ hN.2 φ⁻¹ (inv_mem hφ) (φ n) h, fun h ↦ hN.2 φ hφ n h⟩
+
 theorem IsNormalSubloop.leftInnerPerm_mem {N : Set L} (hN : IsNormalSubloop N) (x y : L)
     {n : L} (hn : n ∈ N) : leftInnerPerm x y n ∈ N :=
   hN.apply_mem (leftInnerPerm_mem_innerMappingGroup x y) hn
+
 theorem IsNormalSubloop.leftInnerPerm_symm_mem {N : Set L} (hN : IsNormalSubloop N) (x y : L)
     {n : L} (hn : n ∈ N) : (leftInnerPerm x y).symm n ∈ N :=
   hN.apply_mem (inv_mem (leftInnerPerm_mem_innerMappingGroup x y)) hn
+
 theorem IsNormalSubloop.rightInnerPerm_mem {N : Set L} (hN : IsNormalSubloop N) (x y : L)
     {n : L} (hn : n ∈ N) : rightInnerPerm x y n ∈ N :=
   hN.apply_mem (rightInnerPerm_mem_innerMappingGroup x y) hn
+
 theorem IsNormalSubloop.rightInnerPerm_symm_mem {N : Set L} (hN : IsNormalSubloop N) (x y : L)
     {n : L} (hn : n ∈ N) : (rightInnerPerm x y).symm n ∈ N :=
   hN.apply_mem (inv_mem (rightInnerPerm_mem_innerMappingGroup x y)) hn
+
 theorem IsNormalSubloop.conjInnerPerm_mem {N : Set L} (hN : IsNormalSubloop N) (x : L)
     {n : L} (hn : n ∈ N) : conjInnerPerm x n ∈ N :=
   hN.apply_mem (conjInnerPerm_mem_innerMappingGroup x) hn
+
 theorem IsNormalSubloop.conjInnerPerm_symm_mem {N : Set L} (hN : IsNormalSubloop N) (x : L)
     {n : L} (hn : n ∈ N) : (conjInnerPerm x).symm n ∈ N :=
   hN.apply_mem (inv_mem (conjInnerPerm_mem_innerMappingGroup x)) hn
+
 theorem IsNormalSubloop.midInnerPerm_mem {N : Set L} (hN : IsNormalSubloop N) (x y : L)
     {n : L} (hn : n ∈ N) : midInnerPerm x y n ∈ N :=
   hN.apply_mem (midInnerPerm_mem_innerMappingGroup x y) hn
+
 /-- Characterization of normal subloops by bidirectional invariance under Bruck's three families
 of inner mapping generators `leftInnerPerm`, `rightInnerPerm`, and `conjInnerPerm`. -/
 theorem isNormalSubloop_iff_generators {N : Set L} :
@@ -468,6 +536,7 @@ theorem isNormalSubloop_iff_coset {N : Set L} :
 theorem IsNormalSubloop.mul_mem_iff_right {N : Set L} (hN : IsNormalSubloop N) (x y : L) :
     (∃ n ∈ N, x * n = y) ↔ (∃ n ∈ N, n * x = y) :=
   Set.ext_iff.mp ((isNormalSubloop_iff_coset.mp hN).2.1 x) y
+
 /-- For a normal subloop `N`, `ldiv x y ∈ N ↔ rdiv y x ∈ N`. -/
 theorem IsNormalSubloop.ldiv_mem_iff_rdiv_mem {N : Set L} (hN : IsNormalSubloop N) (x y : L) :
     Quasigroup.ldiv x y ∈ N ↔ Quasigroup.rdiv y x ∈ N :=
@@ -475,21 +544,26 @@ theorem IsNormalSubloop.ldiv_mem_iff_rdiv_mem {N : Set L} (hN : IsNormalSubloop 
     Quasigroup.rdiv_eq_iff.mpr hmx ▸ hm,
    fun h ↦ let ⟨_, hm, hxm⟩ := (hN.mul_mem_iff_right x y).mpr ⟨_, h, Quasigroup.rdiv_mul_cancel y x⟩
     Quasigroup.ldiv_eq_iff.mpr hxm ▸ hm⟩
+
 /-- The trivial subloop `{1}` is normal in every loop `L`. -/
 theorem isNormalSubloop_bot : IsNormalSubloop ({1} : Set L) :=
   ⟨⟨rfl, by rintro _ _ rfl rfl; exact mul_one 1, by rintro _ _ rfl rfl; exact ldiv_self 1,
     by rintro _ _ rfl rfl; exact rdiv_self 1⟩, by rintro φ hφ _ rfl; exact hφ.2⟩
+
 /-- The whole loop `Set.univ` is a normal subloop of `L`. -/
 theorem isNormalSubloop_top : IsNormalSubloop (Set.univ : Set L) :=
   ⟨isSubloop_univ, fun _ _ _ _ ↦ trivial⟩
+
 /-- The intersection of two normal subloops is a normal subloop. -/
 theorem IsNormalSubloop.inter {N K : Set L} (hN : IsNormalSubloop N) (hK : IsNormalSubloop K) :
     IsNormalSubloop (N ∩ K) :=
   ⟨hN.1.inter hK.1, fun φ hφ _ hn ↦ ⟨hN.2 φ hφ _ hn.1, hK.2 φ hφ _ hn.2⟩⟩
+
 /-- Every subloop contained in `center L` is normal in `L`. -/
 theorem isNormalSubloop_of_subset_center {N : Set L} (hN : IsSubloop N) (hZ : N ⊆ center L) :
     IsNormalSubloop N :=
   ⟨hN, fun _ hφ _ hn ↦ by rwa [apply_eq_self_of_mem_center hφ (hZ hn)]⟩
+
 /-- The center `center L` is a normal subloop of `L`. -/
 theorem isNormalSubloop_center : IsNormalSubloop (center L) :=
   isNormalSubloop_of_subset_center isSubloop_center Set.Subset.rfl
@@ -532,6 +606,7 @@ def normalSetoid (N : Set L) (hN : IsNormalSubloop N) : Setoid L where
 
 @[simp] theorem normalSetoid_iff {N : Set L} (hN : IsNormalSubloop N) (x y : L) :
     (normalSetoid N hN).r x y ↔ Quasigroup.ldiv x y ∈ N := Iff.rfl
+
 /-- Multiplication respects the congruence `normalSetoid N hN`. -/
 theorem normalSetoid_mul {N : Set L} (hN : IsNormalSubloop N)
     {x₁ x₂ y₁ y₂ : L} (hx : (normalSetoid N hN).r x₁ x₂) (hy : (normalSetoid N hN).r y₁ y₂) :
@@ -541,6 +616,7 @@ theorem normalSetoid_mul {N : Set L} (hN : IsNormalSubloop N)
     mul_mul_eq_mul_innerPerm, Quasigroup.ldiv_mul_cancel]
   exact hN.1.mul_mem (hN.midInnerPerm_mem _ _ (hN.leftInnerPerm_mem _ _ (hN.conjInnerPerm_mem _
     (hN.midInnerPerm_mem _ _ hx)))) (hN.leftInnerPerm_mem _ _ hy)
+
 private theorem normalSetoid_mul_left_cancel {N : Set L} (hN : IsNormalSubloop N)
     {x u₁ u₂ : L} (h : (normalSetoid N hN).r (x * u₁) (x * u₂)) : (normalSetoid N hN).r u₁ u₂ := by
   have hu : u₁ * (leftInnerPerm x u₁).symm (Quasigroup.ldiv (x * u₁) (x * u₂)) = u₂ :=
@@ -548,6 +624,7 @@ private theorem normalSetoid_mul_left_cancel {N : Set L} (hN : IsNormalSubloop N
       rw [mul_mul_leftInnerPerm_symm, Quasigroup.mul_ldiv_cancel]
   change Quasigroup.ldiv u₁ u₂ ∈ N
   rw [Quasigroup.ldiv_eq_iff.mpr hu]; exact hN.leftInnerPerm_symm_mem x u₁ h
+
 private theorem normalSetoid_mul_right_cancel {N : Set L} (hN : IsNormalSubloop N)
     {y v₁ v₂ : L} (h : (normalSetoid N hN).r (v₁ * y) (v₂ * y)) : (normalSetoid N hN).r v₁ v₂ := by
   have hv : (rightInnerPerm v₁ y).symm (Quasigroup.rdiv (v₂ * y) (v₁ * y)) * v₁ = v₂ :=
@@ -555,6 +632,7 @@ private theorem normalSetoid_mul_right_cancel {N : Set L} (hN : IsNormalSubloop 
       rw [rightInnerPerm_symm_mul_mul, Quasigroup.rdiv_mul_cancel]
   exact (hN.ldiv_mem_iff_rdiv_mem v₁ v₂).mpr <| Quasigroup.rdiv_eq_iff.mpr hv ▸
     hN.rightInnerPerm_symm_mem v₁ y ((hN.ldiv_mem_iff_rdiv_mem _ _).mp h)
+
 /-- Left division respects the congruence `normalSetoid N hN`. -/
 theorem normalSetoid_ldiv {N : Set L} (hN : IsNormalSubloop N)
     {x₁ x₂ y₁ y₂ : L} (hx : (normalSetoid N hN).r x₁ x₂) (hy : (normalSetoid N hN).r y₁ y₂) :
@@ -564,6 +642,7 @@ theorem normalSetoid_ldiv {N : Set L} (hN : IsNormalSubloop N)
   refine normalSetoid_mul_left_cancel hN (x := x₂) ?_
   rw [Quasigroup.mul_ldiv_cancel]
   exact (normalSetoid N hN).trans ((normalSetoid N hN).symm h1) hy
+
 /-- Right division respects the congruence `normalSetoid N hN`. -/
 theorem normalSetoid_rdiv {N : Set L} (hN : IsNormalSubloop N)
     {x₁ x₂ y₁ y₂ : L} (hx : (normalSetoid N hN).r x₁ x₂) (hy : (normalSetoid N hN).r y₁ y₂) :
@@ -585,6 +664,7 @@ section Basic
 variable {L : Type*} [Loop L] {N : Set L} (hN : IsNormalSubloop N)
 /-- Canonical projection from `L` to `Loop.Quotient N hN`. -/
 def mk (x : L) : Quotient N hN := _root_.Quotient.mk (normalSetoid N hN) x
+
 /-- Quotient loop structure on `Loop.Quotient N hN`. -/
 instance instLoop : Loop (Quotient N hN) where
   one := mk hN 1
@@ -604,26 +684,33 @@ instance instLoop : Loop (Quotient N hN) where
     Quasigroup.rdiv_mul_cancel _ _
   mul_rdiv_cancel := _root_.Quotient.ind₂ fun _ _ ↦ congrArg (mk hN) <|
     Quasigroup.mul_rdiv_cancel _ _
+
 /-- The quotient projection `L →* Loop.Quotient N hN` as a `MonoidHom`. -/
 def mk' : L →* Quotient N hN where
   toFun := mk hN
   map_one' := rfl
   map_mul' _ _ := rfl
+
 @[grind =] theorem mk'_apply (x : L) : mk' hN x = mk hN x := rfl
+
 /-- The quotient homomorphism `mk' hN` is surjective. -/
 theorem mk'_surjective : Function.Surjective (mk' hN) :=
   fun q ↦ _root_.Quotient.inductionOn q fun x ↦ ⟨x, rfl⟩
+
 /-- Induction principle for `Loop.Quotient N hN` via `mk'`. -/
 theorem ind {p : Quotient N hN → Prop} (h : ∀ x : L, p (mk' hN x)) (q : Quotient N hN) : p q :=
   _root_.Quotient.ind h q
+
 /-- Equality of cosets in `Loop.Quotient N hN`. -/
 theorem mk'_eq_mk'_iff {x y : L} : mk' hN x = mk' hN y ↔ Quasigroup.ldiv x y ∈ N :=
   _root_.Quotient.eq (r := normalSetoid N hN)
+
 /-- The kernel of `mk' hN` is precisely `N`. -/
 @[simp, grind =] theorem mk'_eq_one_iff {x : L} : mk' hN x = 1 ↔ x ∈ N :=
   (mk'_eq_mk'_iff hN (y := 1)).trans
     ⟨fun h ↦ leftInv_rightInv x ▸ hN.1.rdiv_mem hN.1.one_mem h,
      fun hx ↦ hN.1.ldiv_mem hx hN.1.one_mem⟩
+
 /-- Universal property of the quotient loop: a loop homomorphism `f : L →* Q` vanishing on `N`
 descends uniquely to `Loop.Quotient N hN →* Q`. -/
 def lift {Q : Type*} [Loop Q] (f : L →* Q) (hf : ∀ n ∈ N, f n = 1) : Quotient N hN →* Q where
@@ -632,8 +719,10 @@ def lift {Q : Type*} [Loop Q] (f : L →* Q) (hf : ∀ n ∈ N, f n = 1) : Quoti
     rwa [map_ldiv, Quasigroup.ldiv_eq_iff, mul_one] at hfn
   map_one' := map_one f
   map_mul' := _root_.Quotient.ind₂ fun x y ↦ map_mul f x y
+
 @[simp, grind =] theorem lift_mk' {Q : Type*} [Loop Q] (f : L →* Q) (hf : ∀ n ∈ N, f n = 1)
     (x : L) : lift hN f hf (mk' hN x) = f x := rfl
+
 /-- `lift hN f hf` is injective if and only if `N` contains the kernel of `f`. -/
 theorem lift_injective_iff {Q : Type*} [Loop Q] (f : L →* Q) (hf : ∀ n ∈ N, f n = 1) :
     Function.Injective (lift hN f hf) ↔ ∀ x : L, f x = 1 → x ∈ N := by
@@ -663,9 +752,11 @@ noncomputable def kerEquivRange (f : L →* Q) :
     ⟨fun _ _ hq ↦ ((lift_injective_iff (isNormalSubloop_ker f) f (fun _ h ↦ h)).mpr
         (fun _ hx ↦ hx)) (congrArg Subtype.val hq),
       fun ⟨_, x, hx⟩ ↦ ⟨mk' (isNormalSubloop_ker f) x, Subtype.ext hx⟩⟩
+
 @[simp] theorem kerEquivRange_apply_coe (f : L →* Q) (x : L) :
     (kerEquivRange f (mk' (isNormalSubloop_ker f) x) : Q) = f x := by
   simp only [kerEquivRange]; rfl
+
 @[simp] theorem kerEquivRange_symm_apply (f : L →* Q) (x : L) :
     (kerEquivRange f).symm ⟨f x, ⟨x, rfl⟩⟩ = mk' (isNormalSubloop_ker f) x :=
   (kerEquivRange f).injective (Subtype.ext (by simp only [MulEquiv.apply_symm_apply,
@@ -682,8 +773,10 @@ def rangeSubgroup (θ : Q →* G) : Subgroup G where
   one_mem' := ⟨1, map_one θ⟩
   mul_mem' := by rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨x * y, map_mul θ x y⟩
   inv_mem' := by rintro _ ⟨x, rfl⟩; exact ⟨leftInv x, by rw [map_leftInv, group_leftInv]⟩
+
 @[simp, grind =] theorem coe_rangeSubgroup (θ : Q →* G) :
     (rangeSubgroup θ : Set G) = Set.range θ := rfl
+
 @[simp, grind =] theorem mem_rangeSubgroup_iff (θ : Q →* G) {g : G} :
     g ∈ rangeSubgroup θ ↔ ∃ x : Q, θ x = g := Iff.rfl
 
@@ -693,11 +786,14 @@ namespace Quotient
 def liftGroupHom (θ : Q →* G) :
     Quotient {x : Q | θ x = 1} (isNormalSubloop_ker θ) →* G :=
   lift (isNormalSubloop_ker θ) θ (fun _ h ↦ h)
+
 @[simp, grind =] theorem liftGroupHom_mk' (θ : Q →* G) (x : Q) :
     liftGroupHom θ (mk' (isNormalSubloop_ker θ) x) = θ x := rfl
+
 /-- `liftGroupHom θ` is injective. -/
 theorem liftGroupHom_injective (θ : Q →* G) : Function.Injective (liftGroupHom θ) :=
   (lift_injective_iff (isNormalSubloop_ker θ) θ (fun _ h ↦ h)).mpr (fun _ h ↦ h)
+
 /-- Nishigori's factor group theorem: for any loop homomorphism `θ : Q →* G` into a group `G`,
 the quotient loop `Loop.Quotient (ker θ)` is associative and carries a canonical `Group` structure
 sharing `Loop.toMulOneClass`. -/
@@ -705,6 +801,7 @@ sharing `Loop.toMulOneClass`. -/
 def groupOfHomToGroup (θ : Q →* G) :
     Group (Quotient {x : Q | θ x = 1} (isNormalSubloop_ker θ)) :=
   groupOfMulAssoc fun a b c ↦ liftGroupHom_injective θ <| by simp only [map_mul, mul_assoc]
+
 /-- The quotient factor group `Loop.Quotient (ker θ)` is multiplicatively isomorphic to the
 subgroup `Loop.rangeSubgroup θ ≤ G`. -/
 noncomputable def equivRangeGroup (θ : Q →* G) :
@@ -718,9 +815,11 @@ noncomputable def equivRangeGroup (θ : Q →* G) :
       Quotient {x : Q | θ x = 1} (isNormalSubloop_ker θ) →* rangeSubgroup θ)
     ⟨fun _ _ hq ↦ liftGroupHom_injective θ (congrArg Subtype.val hq),
       fun ⟨_, x, hx⟩ ↦ ⟨mk' (isNormalSubloop_ker θ) x, Subtype.ext hx⟩⟩
+
 @[simp] theorem equivRangeGroup_apply_coe (θ : Q →* G) (x : Q) :
     (equivRangeGroup θ (mk' (isNormalSubloop_ker θ) x) : G) = θ x := by
   simp only [equivRangeGroup]; rfl
+
 @[simp] theorem equivRangeGroup_symm_apply (θ : Q →* G) (x : Q) :
     (equivRangeGroup θ).symm ⟨θ x, ⟨x, rfl⟩⟩ = mk' (isNormalSubloop_ker θ) x :=
   (equivRangeGroup θ).injective (Subtype.ext (by simp only [MulEquiv.apply_symm_apply,

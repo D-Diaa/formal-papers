@@ -51,9 +51,11 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
 /-- The degree-`n` right `Ext`-orthogonal $\mathcal{P}^{\perp_n}$ of `P : ObjectProperty C`. -/
 def extRightOrthogonal (P : ObjectProperty C) (n : ℕ) : ObjectProperty C :=
   fun Y ↦ ∀ ⦃X : C⦄, P X → ∀ e : Ext.{w} X Y n, e = 0
+
 /-- Definitional equation for `extRightOrthogonal`. -/
 lemma extRightOrthogonal_def (P : ObjectProperty C) (n : ℕ) :
     P.extRightOrthogonal n = fun Y ↦ ∀ ⦃X : C⦄, P X → ∀ e : Ext.{w} X Y n, e = 0 := rfl
+
 /-- Membership characterization for `P.extRightOrthogonal n`. -/
 @[simp, grind =] lemma extRightOrthogonal_iff (P : ObjectProperty C) (n : ℕ) (Y : C) :
     P.extRightOrthogonal n Y ↔ ∀ ⦃X : C⦄, P X → ∀ e : Ext.{w} X Y n, e = 0 := Iff.rfl
@@ -61,10 +63,12 @@ lemma extRightOrthogonal_def (P : ObjectProperty C) (n : ℕ) :
 /-- The positive right `Ext`-orthogonal $\mathcal{P}^{\perp_{>0}}$ of `P : ObjectProperty C`. -/
 def posExtRightOrthogonal (P : ObjectProperty C) : ObjectProperty C :=
   fun Y ↦ ∀ (k : ℕ) ⦃X : C⦄, P X → ∀ e : Ext.{w} X Y (k + 1), e = 0
+
 /-- Definitional equation for `posExtRightOrthogonal`. -/
 lemma posExtRightOrthogonal_def (P : ObjectProperty C) :
     P.posExtRightOrthogonal = fun Y ↦ ∀ (k : ℕ) ⦃X : C⦄, P X → ∀ e : Ext.{w} X Y (k + 1), e = 0 :=
   rfl
+
 /-- Membership characterization for `P.posExtRightOrthogonal`. -/
 @[simp, grind =] lemma posExtRightOrthogonal_iff (P : ObjectProperty C) (Y : C) :
     P.posExtRightOrthogonal Y ↔ ∀ (k : ℕ) ⦃X : C⦄, P X → ∀ e : Ext.{w} X Y (k + 1), e = 0 := Iff.rfl
@@ -76,10 +80,12 @@ theorem posExtRightOrthogonal_eq_iInf (P : ObjectProperty C) :
 /-- The positive left `Ext`-orthogonal ${}^{\perp_{>0}}\mathcal{P}$ of `P : ObjectProperty C`. -/
 def posExtLeftOrthogonal (P : ObjectProperty C) : ObjectProperty C :=
   fun X ↦ ∀ (k : ℕ) ⦃Y : C⦄, P Y → ∀ e : Ext.{w} X Y (k + 1), e = 0
+
 /-- Definitional equation for `posExtLeftOrthogonal`. -/
 lemma posExtLeftOrthogonal_def (P : ObjectProperty C) :
     P.posExtLeftOrthogonal =
       fun X ↦ ∀ (k : ℕ) ⦃Y : C⦄, P Y → ∀ e : Ext.{w} X Y (k + 1), e = 0 := rfl
+
 /-- Membership characterization for `P.posExtLeftOrthogonal`. -/
 @[simp, grind =] lemma posExtLeftOrthogonal_iff (P : ObjectProperty C) (X : C) :
     P.posExtLeftOrthogonal X ↔ ∀ (k : ℕ) ⦃Y : C⦄, P Y → ∀ e : Ext.{w} X Y (k + 1), e = 0 := Iff.rfl
@@ -96,10 +102,12 @@ variable (P : ObjectProperty C) (n : ℕ)
 /-- Every right `Ext`-orthogonal contains a zero object. -/
 instance instContainsZeroExtRightOrthogonal : (P.extRightOrthogonal n).ContainsZero :=
   ⟨0, isZero_zero C, fun _ _ _ ↦ (subsingleton_ext_of_isZero_right _ (isZero_zero C) n).elim _ _⟩
+
 /-- Every positive right `Ext`-orthogonal contains a zero object. -/
 instance instContainsZeroPosExtRightOrthogonal : P.posExtRightOrthogonal.ContainsZero :=
   ⟨0, isZero_zero C, fun k _ _ _ ↦
     (subsingleton_ext_of_isZero_right _ (isZero_zero C) (k + 1)).elim _ _⟩
+
 /-- Every positive left `Ext`-orthogonal contains a zero object. -/
 instance instContainsZeroPosExtLeftOrthogonal : P.posExtLeftOrthogonal.ContainsZero :=
   ⟨0, isZero_zero C, fun k _ _ _ ↦
@@ -111,6 +119,7 @@ instance instIsStableUnderRetractsExtRightOrthogonal :
   of_retract r hY₂ X hX e := by
     rw [← e.comp_mk₀_id, ← r.retract, ← Ext.mk₀_comp_mk₀, ← Ext.comp_assoc_of_second_deg_zero,
       hY₂ hX (e.comp (Ext.mk₀ r.i) (add_zero n)), Ext.zero_comp]
+
 /-- Every left `Ext`-orthogonal is stable under retracts. -/
 instance instIsStableUnderRetractsExtLeftOrthogonal :
     (P.extLeftOrthogonal n).IsStableUnderRetracts where
@@ -118,11 +127,13 @@ instance instIsStableUnderRetractsExtLeftOrthogonal :
     rw [extLeftOrthogonal_iff] at hX₂ ⊢; intro Y hY e
     rw [← e.mk₀_id_comp, ← r.retract, ← Ext.mk₀_comp_mk₀, Ext.comp_assoc_of_second_deg_zero,
       hX₂ hY ((Ext.mk₀ r.r).comp e (zero_add n)), Ext.comp_zero]
+
 /-- Every positive right `Ext`-orthogonal is stable under retracts. -/
 instance instIsStableUnderRetractsPosExtRightOrthogonal :
     P.posExtRightOrthogonal.IsStableUnderRetracts where
   of_retract r hY := by
     rw [posExtRightOrthogonal_eq_iInf] at hY ⊢; exact IsStableUnderRetracts.of_retract r hY
+
 /-- Every positive left `Ext`-orthogonal is stable under retracts. -/
 instance instIsStableUnderRetractsPosExtLeftOrthogonal :
     P.posExtLeftOrthogonal.IsStableUnderRetracts where
@@ -134,15 +145,18 @@ instance instIsClosedUnderExtensionsExtRightOrthogonal :
     (P.extRightOrthogonal n).IsClosedUnderExtensions where
   prop_X₂_of_shortExact hS h₁ h₃ X hX e := by
     obtain ⟨y, rfl⟩ := Ext.covariant_sequence_exact₂ X hS e (h₃ hX _); rw [h₁ hX y, Ext.zero_comp]
+
 /-- Every left `Ext`-orthogonal is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsExtLeftOrthogonal :
     (P.extLeftOrthogonal n).IsClosedUnderExtensions :=
   (ExactStructure.isExtensionClosed_abelian_iff _).mp (P.isExtensionClosed_extLeftOrthogonal n)
+
 /-- Every positive right `Ext`-orthogonal is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsPosExtRightOrthogonal :
     P.posExtRightOrthogonal.IsClosedUnderExtensions where
   prop_X₂_of_shortExact hS h₁ h₃ k :=
     (P.extRightOrthogonal (k + 1)).prop_X₂_of_shortExact hS (h₁ k) (h₃ k)
+
 /-- Every positive left `Ext`-orthogonal is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsPosExtLeftOrthogonal :
     P.posExtLeftOrthogonal.IsClosedUnderExtensions where
@@ -155,11 +169,13 @@ instance instIsClosedUnderBinaryProductsExtRightOrthogonal :
     (P.extRightOrthogonal n).IsClosedUnderBinaryProducts :=
   (P.extRightOrthogonal n).isClosedUnderBinaryProducts_of_prop_biprod fun _ _ h₁ h₂ ↦
     (P.extRightOrthogonal n).prop_biprod h₁ h₂
+
 /-- Every positive right `Ext`-orthogonal is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsPosExtRightOrthogonal :
     P.posExtRightOrthogonal.IsClosedUnderBinaryProducts :=
   P.posExtRightOrthogonal.isClosedUnderBinaryProducts_of_prop_biprod fun _ _ h₁ h₂ ↦
     P.posExtRightOrthogonal.prop_biprod h₁ h₂
+
 /-- Every positive left `Ext`-orthogonal is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsPosExtLeftOrthogonal :
     P.posExtLeftOrthogonal.IsClosedUnderBinaryProducts :=
@@ -169,12 +185,15 @@ instance instIsClosedUnderBinaryProductsPosExtLeftOrthogonal :
 /-- Every right `Ext`-orthogonal is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsExtRightOrthogonal :
     (P.extRightOrthogonal n).IsClosedUnderFiniteProducts := IsClosedUnderFiniteProducts.mk'
+
 /-- Every left `Ext`-orthogonal is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsExtLeftOrthogonal :
     (P.extLeftOrthogonal n).IsClosedUnderFiniteProducts := IsClosedUnderFiniteProducts.mk'
+
 /-- Every positive right `Ext`-orthogonal is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsPosExtRightOrthogonal :
     P.posExtRightOrthogonal.IsClosedUnderFiniteProducts := IsClosedUnderFiniteProducts.mk'
+
 /-- Every positive left `Ext`-orthogonal is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsPosExtLeftOrthogonal :
     P.posExtLeftOrthogonal.IsClosedUnderFiniteProducts := IsClosedUnderFiniteProducts.mk'
@@ -183,9 +202,11 @@ end ClosureInstances
 
 /-- Single-object degree-`n` right `Ext`-orthogonal $T^{\perp_n} := \{T\}^{\perp_n}$. -/
 def extRightOrthogonalObj (T : C) (n : ℕ) : ObjectProperty C := (singleton T).extRightOrthogonal n
+
 /-- Definitional equation for `extRightOrthogonalObj`. -/
 lemma extRightOrthogonalObj_def (T : C) (n : ℕ) :
     extRightOrthogonalObj T n = (singleton T).extRightOrthogonal n := rfl
+
 /-- Membership characterization for `extRightOrthogonalObj T n`. -/
 @[simp, grind =] lemma extRightOrthogonalObj_iff (T : C) (n : ℕ) (Y : C) :
     extRightOrthogonalObj T n Y ↔ ∀ e : Ext.{w} T Y n, e = 0 := by simp [extRightOrthogonalObj_def]
@@ -194,22 +215,27 @@ lemma extRightOrthogonalObj_def (T : C) (n : ℕ) :
 instance instContainsZeroExtRightOrthogonalObj (T : C) (n : ℕ) :
     (extRightOrthogonalObj.{w} T n).ContainsZero :=
   inferInstanceAs ((singleton T).extRightOrthogonal n).ContainsZero
+
 /-- `extRightOrthogonalObj T n` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsExtRightOrthogonalObj (T : C) (n : ℕ) :
     (extRightOrthogonalObj.{w} T n).IsClosedUnderIsomorphisms :=
   inferInstanceAs ((singleton T).extRightOrthogonal n).IsClosedUnderIsomorphisms
+
 /-- `extRightOrthogonalObj T n` is stable under retracts. -/
 instance instIsStableUnderRetractsExtRightOrthogonalObj (T : C) (n : ℕ) :
     (extRightOrthogonalObj.{w} T n).IsStableUnderRetracts :=
   inferInstanceAs ((singleton T).extRightOrthogonal n).IsStableUnderRetracts
+
 /-- `extRightOrthogonalObj T n` is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsExtRightOrthogonalObj (T : C) (n : ℕ) :
     (extRightOrthogonalObj.{w} T n).IsClosedUnderExtensions :=
   inferInstanceAs ((singleton T).extRightOrthogonal n).IsClosedUnderExtensions
+
 /-- `extRightOrthogonalObj T n` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsExtRightOrthogonalObj (T : C) (n : ℕ) :
     (extRightOrthogonalObj.{w} T n).IsClosedUnderBinaryProducts :=
   inferInstanceAs ((singleton T).extRightOrthogonal n).IsClosedUnderBinaryProducts
+
 /-- `extRightOrthogonalObj T n` is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsExtRightOrthogonalObj (T : C) (n : ℕ) :
     (extRightOrthogonalObj.{w} T n).IsClosedUnderFiniteProducts :=
@@ -217,9 +243,11 @@ instance instIsClosedUnderFiniteProductsExtRightOrthogonalObj (T : C) (n : ℕ) 
 
 /-- Single-object positive right `Ext`-orthogonal $T^{\perp_{>0}} := \{T\}^{\perp_{>0}}$. -/
 def posExtRightOrthogonalObj (T : C) : ObjectProperty C := (singleton T).posExtRightOrthogonal
+
 /-- Definitional equation for `posExtRightOrthogonalObj`. -/
 lemma posExtRightOrthogonalObj_def (T : C) :
     posExtRightOrthogonalObj T = (singleton T).posExtRightOrthogonal := rfl
+
 /-- Membership characterization for `posExtRightOrthogonalObj T`. -/
 @[simp, grind =] lemma posExtRightOrthogonalObj_iff (T : C) (Y : C) :
     posExtRightOrthogonalObj T Y ↔ ∀ (k : ℕ) (e : Ext.{w} T Y (k + 1)), e = 0 := by
@@ -229,22 +257,27 @@ lemma posExtRightOrthogonalObj_def (T : C) :
 instance instContainsZeroPosExtRightOrthogonalObj (T : C) :
     (posExtRightOrthogonalObj.{w} T).ContainsZero :=
   inferInstanceAs ((singleton T).posExtRightOrthogonal).ContainsZero
+
 /-- `posExtRightOrthogonalObj T` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsPosExtRightOrthogonalObj (T : C) :
     (posExtRightOrthogonalObj.{w} T).IsClosedUnderIsomorphisms :=
   inferInstanceAs ((singleton T).posExtRightOrthogonal).IsClosedUnderIsomorphisms
+
 /-- `posExtRightOrthogonalObj T` is stable under retracts. -/
 instance instIsStableUnderRetractsPosExtRightOrthogonalObj (T : C) :
     (posExtRightOrthogonalObj.{w} T).IsStableUnderRetracts :=
   inferInstanceAs ((singleton T).posExtRightOrthogonal).IsStableUnderRetracts
+
 /-- `posExtRightOrthogonalObj T` is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsPosExtRightOrthogonalObj (T : C) :
     (posExtRightOrthogonalObj.{w} T).IsClosedUnderExtensions :=
   inferInstanceAs ((singleton T).posExtRightOrthogonal).IsClosedUnderExtensions
+
 /-- `posExtRightOrthogonalObj T` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsPosExtRightOrthogonalObj (T : C) :
     (posExtRightOrthogonalObj.{w} T).IsClosedUnderBinaryProducts :=
   inferInstanceAs ((singleton T).posExtRightOrthogonal).IsClosedUnderBinaryProducts
+
 /-- `posExtRightOrthogonalObj T` is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsPosExtRightOrthogonalObj (T : C) :
     (posExtRightOrthogonalObj.{w} T).IsClosedUnderFiniteProducts :=
@@ -252,9 +285,11 @@ instance instIsClosedUnderFiniteProductsPosExtRightOrthogonalObj (T : C) :
 
 /-- Single-object degree-`n` left `Ext`-orthogonal ${}^{\perp_n}T := {}^{\perp_n}\{T\}$. -/
 def extLeftOrthogonalObj (T : C) (n : ℕ) : ObjectProperty C := (singleton T).extLeftOrthogonal n
+
 /-- Definitional equation for `extLeftOrthogonalObj`. -/
 lemma extLeftOrthogonalObj_def (T : C) (n : ℕ) :
     extLeftOrthogonalObj T n = (singleton T).extLeftOrthogonal n := rfl
+
 /-- Membership characterization for `extLeftOrthogonalObj T n`. -/
 @[simp, grind =] lemma extLeftOrthogonalObj_iff (T : C) (n : ℕ) (X : C) :
     extLeftOrthogonalObj T n X ↔ ∀ e : Ext.{w} X T n, e = 0 := by
@@ -264,22 +299,27 @@ lemma extLeftOrthogonalObj_def (T : C) (n : ℕ) :
 instance instContainsZeroExtLeftOrthogonalObj (T : C) (n : ℕ) :
     (extLeftOrthogonalObj.{w} T n).ContainsZero :=
   inferInstanceAs ((singleton T).extLeftOrthogonal n).ContainsZero
+
 /-- `extLeftOrthogonalObj T n` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsExtLeftOrthogonalObj (T : C) (n : ℕ) :
     (extLeftOrthogonalObj.{w} T n).IsClosedUnderIsomorphisms :=
   inferInstanceAs ((singleton T).extLeftOrthogonal n).IsClosedUnderIsomorphisms
+
 /-- `extLeftOrthogonalObj T n` is stable under retracts. -/
 instance instIsStableUnderRetractsExtLeftOrthogonalObj (T : C) (n : ℕ) :
     (extLeftOrthogonalObj.{w} T n).IsStableUnderRetracts :=
   inferInstanceAs ((singleton T).extLeftOrthogonal n).IsStableUnderRetracts
+
 /-- `extLeftOrthogonalObj T n` is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsExtLeftOrthogonalObj (T : C) (n : ℕ) :
     (extLeftOrthogonalObj.{w} T n).IsClosedUnderExtensions :=
   inferInstanceAs ((singleton T).extLeftOrthogonal n).IsClosedUnderExtensions
+
 /-- `extLeftOrthogonalObj T n` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsExtLeftOrthogonalObj (T : C) (n : ℕ) :
     (extLeftOrthogonalObj.{w} T n).IsClosedUnderBinaryProducts :=
   inferInstanceAs ((singleton T).extLeftOrthogonal n).IsClosedUnderBinaryProducts
+
 /-- `extLeftOrthogonalObj T n` is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsExtLeftOrthogonalObj (T : C) (n : ℕ) :
     (extLeftOrthogonalObj.{w} T n).IsClosedUnderFiniteProducts :=
@@ -287,9 +327,11 @@ instance instIsClosedUnderFiniteProductsExtLeftOrthogonalObj (T : C) (n : ℕ) :
 
 /-- Single-object positive left `Ext`-orthogonal ${}^{\perp_{>0}}T := {}^{\perp_{>0}}\{T\}$. -/
 def posExtLeftOrthogonalObj (T : C) : ObjectProperty C := (singleton T).posExtLeftOrthogonal
+
 /-- Definitional equation for `posExtLeftOrthogonalObj`. -/
 lemma posExtLeftOrthogonalObj_def (T : C) :
     posExtLeftOrthogonalObj T = (singleton T).posExtLeftOrthogonal := rfl
+
 /-- Membership characterization for `posExtLeftOrthogonalObj T`. -/
 @[simp, grind =] lemma posExtLeftOrthogonalObj_iff (T : C) (X : C) :
     posExtLeftOrthogonalObj T X ↔ ∀ (k : ℕ) (e : Ext.{w} X T (k + 1)), e = 0 := by
@@ -299,22 +341,27 @@ lemma posExtLeftOrthogonalObj_def (T : C) :
 instance instContainsZeroPosExtLeftOrthogonalObj (T : C) :
     (posExtLeftOrthogonalObj.{w} T).ContainsZero :=
   inferInstanceAs ((singleton T).posExtLeftOrthogonal).ContainsZero
+
 /-- `posExtLeftOrthogonalObj T` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsPosExtLeftOrthogonalObj (T : C) :
     (posExtLeftOrthogonalObj.{w} T).IsClosedUnderIsomorphisms :=
   inferInstanceAs ((singleton T).posExtLeftOrthogonal).IsClosedUnderIsomorphisms
+
 /-- `posExtLeftOrthogonalObj T` is stable under retracts. -/
 instance instIsStableUnderRetractsPosExtLeftOrthogonalObj (T : C) :
     (posExtLeftOrthogonalObj.{w} T).IsStableUnderRetracts :=
   inferInstanceAs ((singleton T).posExtLeftOrthogonal).IsStableUnderRetracts
+
 /-- `posExtLeftOrthogonalObj T` is closed under extensions in short exact sequences. -/
 instance instIsClosedUnderExtensionsPosExtLeftOrthogonalObj (T : C) :
     (posExtLeftOrthogonalObj.{w} T).IsClosedUnderExtensions :=
   inferInstanceAs ((singleton T).posExtLeftOrthogonal).IsClosedUnderExtensions
+
 /-- `posExtLeftOrthogonalObj T` is closed under binary products. -/
 instance instIsClosedUnderBinaryProductsPosExtLeftOrthogonalObj (T : C) :
     (posExtLeftOrthogonalObj.{w} T).IsClosedUnderBinaryProducts :=
   inferInstanceAs ((singleton T).posExtLeftOrthogonal).IsClosedUnderBinaryProducts
+
 /-- `posExtLeftOrthogonalObj T` is closed under finite products. -/
 instance instIsClosedUnderFiniteProductsPosExtLeftOrthogonalObj (T : C) :
     (posExtLeftOrthogonalObj.{w} T).IsClosedUnderFiniteProducts :=
@@ -323,9 +370,11 @@ instance instIsClosedUnderFiniteProductsPosExtLeftOrthogonalObj (T : C) :
 /-- Every injective object belongs to `P.extRightOrthogonal (k + 1)` for all `k : ℕ`. -/
 theorem extRightOrthogonal_of_injective (P : ObjectProperty C) (I : C) [Injective I] (k : ℕ) :
     P.extRightOrthogonal (k + 1) I := fun _ _ e ↦ Ext.eq_zero_of_injective e
+
 /-- Every injective object belongs to `P.posExtRightOrthogonal`. -/
 theorem posExtRightOrthogonal_of_injective (P : ObjectProperty C) (I : C) [Injective I] :
     P.posExtRightOrthogonal I := fun k ↦ P.extRightOrthogonal_of_injective I k
+
 /-- Every projective object belongs to `P.posExtLeftOrthogonal`. -/
 theorem posExtLeftOrthogonal_of_projective (P : ObjectProperty C) (Q : C) [Projective Q] :
     P.posExtLeftOrthogonal Q :=
@@ -334,13 +383,16 @@ theorem posExtLeftOrthogonal_of_projective (P : ObjectProperty C) (Q : C) [Proje
 /-- Contravariance of `extRightOrthogonal` in `P`. -/
 theorem extRightOrthogonal_anti {P Q : ObjectProperty C} (hPQ : P ≤ Q) (n : ℕ) :
     Q.extRightOrthogonal n ≤ P.extRightOrthogonal n := fun _ hY X hPX ↦ hY (hPQ X hPX)
+
 /-- Contravariance of `posExtRightOrthogonal` in `P`. -/
 theorem posExtRightOrthogonal_anti {P Q : ObjectProperty C} (hPQ : P ≤ Q) :
     Q.posExtRightOrthogonal ≤ P.posExtRightOrthogonal := fun _ hY k X hPX ↦ hY k (hPQ X hPX)
+
 /-- Contravariance of `extLeftOrthogonal` in `P`. -/
 theorem extLeftOrthogonal_anti {P Q : ObjectProperty C} (hPQ : P ≤ Q) (n : ℕ) :
     Q.extLeftOrthogonal n ≤ P.extLeftOrthogonal n :=
   fun _ hX ↦ extLeftOrthogonal_iff.mpr fun Y hPY ↦ (extLeftOrthogonal_iff.mp hX) (hPQ Y hPY)
+
 /-- Contravariance of `posExtLeftOrthogonal` in `P`. -/
 theorem posExtLeftOrthogonal_anti {P Q : ObjectProperty C} (hPQ : P ≤ Q) :
     Q.posExtLeftOrthogonal ≤ P.posExtLeftOrthogonal := fun _ hX k Y hPY ↦ hX k (hPQ Y hPY)

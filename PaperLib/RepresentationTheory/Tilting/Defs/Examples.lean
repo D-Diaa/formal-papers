@@ -78,6 +78,7 @@ theorem hasProjectiveDimensionLE_simpleRep_kronecker_src :
 $A_2$ quiver `Quiver.Kronecker Unit`. -/
 noncomputable def kroneckerAPRTilting : QuiverRep k (Quiver.Kronecker Unit) :=
   indecProjRep k (Quiver.Kronecker Unit) src ⊞ simpleRep k (Quiver.Kronecker Unit) src
+
 /-- Definitional equation for `kroneckerAPRTilting k`. -/
 lemma kroneckerAPRTilting_def :
     kroneckerAPRTilting k =
@@ -180,6 +181,7 @@ theorem not_isPartialTilting_simpleRep_biprod_kronecker (d : ℕ) :
     ¬ IsPartialTilting
       (simpleRep k (Quiver.Kronecker Unit) src ⊞ simpleRep k (Quiver.Kronecker Unit) tgt) d :=
   fun h ↦ not_isSelfOrthogonal_simpleRep_biprod_kronecker k h.2
+
 /-- On the oriented $A_2$ quiver, $S_1 \oplus S_2$ is not partial `d`-cotilting for any `d : ℕ`. -/
 theorem not_isPartialCotilting_simpleRep_biprod_kronecker (d : ℕ) :
     ¬ IsPartialCotilting
@@ -212,10 +214,12 @@ private lemma not_isZero_fgModuleCat_self : ¬ IsZero (FGModuleCat.of k k) := fu
 /-- Over any field `k`, `FGModuleCat.{u} k` is `[Nontrivial]`. -/
 theorem nontrivial_fgModuleCat : Nontrivial (FGModuleCat.{u} k) :=
   ⟨⟨0, FGModuleCat.of k k, fun h ↦ not_isZero_fgModuleCat_self (h ▸ isZero_zero _)⟩⟩
+
 /-- `FGModuleCat.of k k` is a `0`-tilting object in `FGModuleCat.{u} k`. -/
 theorem isTiltingObject_fgModuleCat_self : IsTiltingObject (FGModuleCat.of k k) 0 :=
   isTiltingObject_zero_iff.mpr
     ⟨FGModuleCat.projective k _, fun X _ ↦ additiveClosure_fgModuleCat_self X⟩
+
 /-- `FGModuleCat.of k k` is a `0`-cotilting object in `FGModuleCat.{u} k`. -/
 theorem isCotiltingObject_fgModuleCat_self : IsCotiltingObject (FGModuleCat.of k k) 0 :=
   isCotiltingObject_zero_iff.mpr
@@ -227,6 +231,7 @@ theorem not_isTiltingObject_fgModuleCat_zero (d : ℕ) :
   have _ : Projective (FGModuleCat.of k k) := FGModuleCat.projective k _
   exact h.not_isZero_of_projective (P := FGModuleCat.of k k) not_isZero_fgModuleCat_self
     (isZero_zero _)
+
 /-- `(0 : FGModuleCat.{u} k)` is not a `d`-cotilting object for any `d : ℕ`. -/
 theorem not_isCotiltingObject_fgModuleCat_zero (d : ℕ) :
     ¬ IsCotiltingObject (0 : FGModuleCat.{u} k) d := fun h ↦ by

@@ -64,6 +64,7 @@ private theorem comap_pow_eq_self {F E : Type u} [Field F] [Field E] [Algebra F 
   | succ n ih =>
     ext x; rw [pow_succ', mem_comap]
     exact (SetLike.ext_iff.mp he ((e ^ n) x)).trans (SetLike.ext_iff.mp ih x)
+
 private theorem one_add_lam_pow_pow {K : Type u} [Field K] {A : ValuationSubring K} {p : ℕ}
     (hp0 : p ≠ 0) (lam b : A) (n : ℕ) :
     ∃ c : A, (1 + lam ^ p * b) ^ n = 1 + lam ^ p * c ∧
@@ -77,6 +78,7 @@ private theorem one_add_lam_pow_pow {K : Type u} [Field K] {A : ValuationSubring
       fun I hb ↦ I.add_mem (I.add_mem (hI I hb) hb) (I.mul_mem_left _ hb), fun φ hlam ↦ by
         simp only [map_add, map_mul, map_pow, hlam, zero_pow hp0, zero_mul, add_zero,
           hres φ hlam, Nat.cast_add, Nat.cast_one]; ring⟩
+
 private theorem one_add_lam_pow_prod {K : Type u} [Field K] {A : ValuationSubring K} {p : ℕ}
     (hp0 : p ≠ 0) {ι : Type*} (s : Finset ι) (lam : A) (b : ι → A) :
     ∃ B : A, ∏ i ∈ s, (1 + lam ^ p * b i) = 1 + lam ^ p * B ∧
@@ -93,6 +95,7 @@ private theorem one_add_lam_pow_prod {K : Type u} [Field K] {A : ValuationSubrin
         (I.mul_mem_left _ (hI I fun i hi ↦ hb i (Finset.mem_insert_of_mem hi))),
       fun φ hlam ↦ by rw [Finset.sum_insert ha]; simp only [map_add, map_mul, map_pow, hlam,
         zero_pow hp0, zero_mul, add_zero, hres φ hlam]⟩
+
 private theorem comap_comapResidue_eq {K L : Type u} [Field K] [Field L] [Algebra K L]
     {A : ValuationSubring K} {A' : ValuationSubring L} (hA' : A'.comap (algebraMap K L) = A)
     [A.valuation.HasExtension A'.valuation] {B : ValuationSubring (ResidueField A)}
@@ -104,6 +107,7 @@ private theorem comap_comapResidue_eq {K L : Type u} [Field K] [Field L] [Algebr
       hB' ▸ mem_comap.mpr (by rwa [ResidueField.algebraMap_residue])⟩,
     fun ⟨hxA, hxB⟩ ↦ ⟨mem_comap.mp (hA'.symm ▸ hxA), ?_⟩⟩
   have h1 := mem_comap.mp (hB'.symm ▸ hxB); rwa [ResidueField.algebraMap_residue] at h1
+
 private theorem isPrimitiveRoot_residue {K : Type u} [Field K] {A : ValuationSubring K}
     {p : ℕ} (hp : p.Prime) (hchar : (p : ResidueField A) ≠ 0) {ζ : K}
     (hζ : IsPrimitiveRoot ζ p) (hζA : ζ ∈ A) :
@@ -117,6 +121,7 @@ private theorem isPrimitiveRoot_residue {K : Type u} [Field K] {A : ValuationSub
     (Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hl) (orderOf_dvd_of_pow_eq_one hpow1))
   rw [(hp.coprime_iff_not_dvd.mpr hnd).symm.gcd_eq_one, pow_one] at h1
   exact residue_primitiveRoot_ne_one hp hchar hζ hζA h1
+
 private theorem exists_artinSchreier_root_of_finrank_lt {k k' : Type u} [Field k] [Field k']
     [Algebra k k'] [FiniteDimensional k k'] {p : ℕ} (hp : p.Prime) [CharP k p]
     (hfin : Module.finrank k k' < p) {a : k} (r : k') (hr : r ^ p - r = algebraMap k k' a) :
@@ -133,6 +138,7 @@ private theorem exists_artinSchreier_root_of_finrank_lt {k k' : Type u} [Field k
       Polynomial.natDegree_artinSchreier hp.one_lt]
   exact Nat.not_dvd_of_pos_of_lt Module.finrank_pos hfin
     ⟨Module.finrank k⟮r⟯ k', by rw [← hdimr, Module.finrank_mul_finrank k k⟮r⟯ k']⟩
+
 private theorem hasDegreePGaloisExt_of_ringEquiv {F₁ F₂ : Type u} [Field F₁] [Field F₂]
     (e : F₁ ≃+* F₂) {p : ℕ} (h : HasDegreePGaloisExt F₁ p) : HasDegreePGaloisExt F₂ p := by
   classical
@@ -174,6 +180,7 @@ private theorem hasDegreePGaloisExt_of_ringEquiv {F₁ F₂ : Type u} [Field F�
   exact ⟨L, inferInstance, inferInstance, hfin₂,
     IsGalois.of_card_aut_eq_finrank (F := F₂) (E := L)
       (by rw [← Nat.card_congr mkAut, IsGalois.card_aut_eq_finrank F₁ L, hdim, hdim₂]), hdim₂⟩
+
 private theorem exists_approx_one_zero_finset {K K' : Type u} [Field K] [Field K'] [Algebra K K']
     [Algebra.IsAlgebraic K K'] {A : ValuationSubring K} {S : Finset (ValuationSubring K')}
     (hS : ∀ W ∈ S, W.comap (algebraMap K K') = A) {A' : ValuationSubring K'} (hA' : A' ∈ S) :
@@ -194,6 +201,7 @@ private theorem exists_approx_one_zero_finset {K K' : Type u} [Field K] [Field K
   · rw [show e A' * s⁻¹ - 1 = -(s - e A') * s⁻¹ by field_simp [hs0]; ring,
       map_mul, Valuation.map_neg, map_inv₀, hs_val A' hA', inv_one, mul_one]; exact hs_sub A' hA'
   · rw [map_mul, map_inv₀, hs_val W hW, inv_one, mul_one]; exact (he A' hA').2 W hW hne
+
 private theorem exists_clear_poles_finset {K K' : Type u} [Field K] [Field K'] [Algebra K K']
     [Algebra.IsAlgebraic K K'] {A : ValuationSubring K} {S : Finset (ValuationSubring K')}
     (hS : ∀ W ∈ S, W.comap (algebraMap K K') = A) {A' : ValuationSubring K'} (hA' : A' ∈ S)
@@ -242,6 +250,7 @@ private theorem exists_clear_poles_finset {K K' : Type u} [Field K] [Field K'] [
           rw [sub_mul, inv_mul_cancel_right₀ hden0, inv_mul_cancel_right₀ hden0]; ring),
       map_mul, map_mul, Valuation.map_neg, map_inv₀, hdenA', inv_one, mul_one]
     exact (mul_le_of_le_one_right zero_le ((A'.valuation_le_one_iff _).mpr a'.2)).trans_lt hza'
+
 private theorem pow_eigenspace_factor {F : Type*} [Field F] {p : ℕ} (hp : p.Prime)
     {a c : F} (ha0 : a ≠ 0) (hc0 : c ≠ 0) (u : (ZMod p)ˣ) :
     ∃ d : F, d ≠ 0 ∧ (a ^ u.val.val * c ^ p) ^ (u⁻¹).val.val = a * d ^ p := by
@@ -296,6 +305,7 @@ private theorem exists_le_valuation_of_algebraic {K K' : Type u} [Field K] [Fiel
   refine ⟨(f.coeff i₀)⁻¹, inv_ne_zero hc0, ?_⟩
   rw [map_inv₀, map_inv₀, show A'.valuation y = (A'.valuation z)⁻¹ by rw [map_inv₀, inv_inv]]
   exact inv_anti₀ (A'.valuation.pos_iff.mpr hz0) hle_c
+
 private theorem exists_small_in_base {K K' : Type u} [Field K] [Field K'] [Algebra K K']
     [Algebra.IsAlgebraic K K'] {A : ValuationSubring K} {A' : ValuationSubring K'}
     (hA' : A'.comap (algebraMap K K') = A) {ι : Type*} [Finite ι] [Nonempty ι]
@@ -508,6 +518,7 @@ private theorem artinSchreier_residue_of_mixedChar_pow {K : Type u} [Field K]
   have h0 : Polynomial.eval (residue A ⟨w, hwA⟩) (f.map (residue A)) = 0 := by
     rw [Polynomial.eval_map_apply, hA0, map_zero]
   rw [hf_red] at h0; exact ⟨residue A ⟨w, hwA⟩, by simpa [sub_eq_zero] using h0⟩
+
 private theorem exists_mixedChar_eigenspace_lift {K K' : Type u} [Field K] [Field K']
     [Algebra K K'] [FiniteDimensional K K'] {p : ℕ} (hp : p.Prime)
     {A : ValuationSubring K} [CharP (ResidueField A) p] {A' : ValuationSubring K'}
@@ -580,6 +591,7 @@ private theorem exists_mixedChar_eigenspace_lift {K K' : Type u} [Field K] [Fiel
       rw [← Nat.cast_mul, CharP.cast_eq_mod (R := ResidueField A') p, hmod, Nat.cast_one, one_mul]
     simp [hterm, Nat.card_eq_fintype_card]
   · rw [← hPx]; exact (eigenspaceProjector_spec (K := K) (K' := K') hp (χ := χ)).2 x hx0 τ
+
 private theorem exists_equiChar_eigenspace_lift {K K' : Type u} [Field K] [Field K']
     [Algebra K K'] [FiniteDimensional K K'] [IsGalois K K'] {p : ℕ} (hp : p.Prime)
     {A : ValuationSubring K} {A' : ValuationSubring K'} (hA' : A'.comap (algebraMap K K') = A)
@@ -692,6 +704,7 @@ private theorem exists_equiChar_eigenspace_lift {K K' : Type u} [Field K] [Field
       Finset.prod_const, Finset.card_univ, ← Finset.prod_pow, Nat.card_eq_fintype_card]
   · rw [show (y : K') = ∏ σ : K' ≃ₐ[K] K', (σ x) ^ e σ by simp [y]]
     exact (eigenspaceProjector_spec (K := K) (K' := K') hp (χ := χ)).2 x hx0 τ
+
 private theorem pow_eq_of_pow_eq_pow_mul_pow {F : Type*} [Field F] {p k : ℕ} (hp : p.Prime)
     (hk : Nat.Coprime k p) {a b d : F} (ha : a ≠ 0) (hd : d ≠ 0) (hb : b ^ p = a ^ k * d ^ p) :
     ∃ γ : F, γ ^ p = a := by
@@ -714,6 +727,7 @@ private theorem pow_eq_of_pow_eq_pow_mul_pow {F : Type*} [Field F] {p k : ℕ} (
     _ = a := by
         rw [← mul_pow, mul_inv_cancel₀ ha, one_pow,
           mul_inv_cancel₀ (pow_ne_zero _ hd), mul_one, mul_one]
+
 private theorem finrank_residueField_lt_of_card_aut_lt {K K' : Type u} [Field K] [Field K']
     [Algebra K K'] [FiniteDimensional K K'] [IsGalois K K'] {A : ValuationSubring K}
     {A' : ValuationSubring K'} [A.valuation.HasExtension A'.valuation] {p : ℕ}
@@ -722,6 +736,7 @@ private theorem finrank_residueField_lt_of_card_aut_lt {K K' : Type u} [Field K]
   have hle := A.ramificationIndex_mul_residueDegree_le_finrank A'
   rw [A.residueDegree_def, ← IsGalois.card_aut_eq_finrank K K'] at hle
   have := A.ramificationIndex_pos A'; nlinarith
+
 private theorem exists_aut_residueAutHomOfInv_ne_one_of_kummer {K' : Type u} [Field K'] {p : ℕ}
     (hp : p.Prime) {A' : ValuationSubring K'} {ζ : K'} (hζ : IsPrimitiveRoot ζ p)
     (hζ_res : IsPrimitiveRoot (residue A' ⟨ζ, primitiveRoot_mem_valuationSubring A' hp hζ⟩) p)
@@ -782,6 +797,7 @@ private theorem exists_aut_residueAutHomOfInv_ne_one_of_kummer {K' : Type u} [Fi
   have ⟨hfinRM, hdimRM, _⟩ :=
     isGalois_residueField_of_residueAutHomOfInv_ne_one hp hdimE' hM_inv hgbar_ne1
   exact ⟨g, hgbar_ne1, hfinRM, hdimRM⟩
+
 private theorem eq_of_residue_galois_aut_inv {k k' ℓ R : Type u} [Field k] [Field k'] [Field ℓ]
     [Field R] [Algebra k k'] [FiniteDimensional k k'] [Algebra k ℓ] [FiniteDimensional k ℓ]
     [IsGalois k ℓ] [Algebra k' R] [FiniteDimensional k' R] [Algebra k R] [IsScalarTower k k' R]

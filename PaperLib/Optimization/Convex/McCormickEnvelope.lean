@@ -91,27 +91,36 @@ theorem isMcCormickProduct_def (xL xU yL yU x y w : ℝ) :
 
 theorem IsMcCormickProduct.left_lower {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : xL ≤ x := h.1
+
 theorem IsMcCormickProduct.left_upper {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : x ≤ xU := h.2.1
+
 theorem IsMcCormickProduct.right_lower {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : yL ≤ y := h.2.2.1
+
 theorem IsMcCormickProduct.right_upper {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : y ≤ yU := h.2.2.2.1
+
 theorem IsMcCormickProduct.under_le {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : mccormickUnder xL xU yL yU x y ≤ w :=
   h.2.2.2.2.1
+
 theorem IsMcCormickProduct.le_over {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : w ≤ mccormickOver xL xU yL yU x y :=
   h.2.2.2.2.2
+
 theorem IsMcCormickProduct.under_lower_le {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : yL * x + xL * y - xL * yL ≤ w :=
   (mccormickUnder_le_iff.mp h.under_le).1
+
 theorem IsMcCormickProduct.under_upper_le {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : yU * x + xU * y - xU * yU ≤ w :=
   (mccormickUnder_le_iff.mp h.under_le).2
+
 theorem IsMcCormickProduct.le_over_lower_upper {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : w ≤ yL * x + xU * y - xU * yL :=
   (le_mccormickOver_iff.mp h.le_over).1
+
 theorem IsMcCormickProduct.le_over_upper_lower {xL xU yL yU x y w : ℝ}
     (h : IsMcCormickProduct xL xU yL yU x y w) : w ≤ yU * x + xL * y - xL * yU :=
   (le_mccormickOver_iff.mp h.le_over).2

@@ -218,6 +218,7 @@ theorem uniformSphereMeasure_abs_inner_lt_le {E : Type*} [NormedAddCommGroup E]
 /-! ### 2. Exact Beta Pushforward, Tail Bound, and Negative Moments on the Grassmannian -/
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Grass (n m : ℕ) := projectionGrassmannian (EuclideanSpace ℝ (Fin n)) m
 
 private lemma continuous_eval_proj (n m : ℕ) : Continuous fun p : Grass n m × Euc n ↦ p.1.1 p.2 :=

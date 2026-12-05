@@ -24,18 +24,22 @@ namespace Metric
 
 private lemma nnreal_rpow_pos {x : ℝ≥0} (hx : 0 < x) (p : ℝ) : 0 < x ^ p := by
   rw [← NNReal.coe_pos, NNReal.coe_rpow]; exact Real.rpow_pos_of_pos hx p
+
 private lemma rpow_inv_le_self {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) {R : ℝ≥0}
     (hR0 : 0 < R) (hR1 : R ≤ 1) : R ^ θ⁻¹ ≤ R := by
   rw [← NNReal.coe_le_coe, NNReal.coe_rpow]
   simpa using Real.rpow_le_rpow_of_exponent_ge (NNReal.coe_pos.mpr hR0) hR1
     ((one_le_inv₀ hθ.1).mpr hθ.2.le)
+
 private lemma pos_of_pos_le_rpow_inv {θ : ℝ} (hθ : 0 < θ) {r R : ℝ≥0}
     (hr0 : 0 < r) (hrR : r ≤ R ^ θ⁻¹) : 0 < R :=
   pos_iff_ne_zero.mpr fun h0 ↦ by
     subst h0; rw [NNReal.zero_rpow (inv_ne_zero hθ.ne')] at hrR; exact (hr0.trans_le hrR).false
+
 private lemma scale_div_mul_rpow (a C R r s : ℝ≥0) :
     C * ((a * R) / r) ^ (s : ℝ) = (a ^ (s : ℝ) * C) * (R / r) ^ (s : ℝ) := by
   rw [mul_div_assoc, NNReal.mul_rpow]; ring
+
 private lemma finset_biUnion_sup_of_union {α ι : Type*} (f : Set α → ℝ≥0∞) (h0 : f ∅ = 0)
     (hu : ∀ A B, f (A ∪ B) = max (f A) (f B)) (F : Finset ι) (S : ι → Set α) :
     f (⋃ i ∈ F, S i) = F.sup fun i ↦ f (S i) := by
@@ -94,28 +98,35 @@ theorem hasAssouadSpectrumScaling_def :
       (Bornology.IsBounded A ∧ ∀ ⦃x : X⦄, x ∈ A → ∀ ⦃R : ℝ≥0⦄, 0 < R → R ≤ 1 →
         (externalCoveringNumber (R ^ θ⁻¹) (A ∩ closedBall x R) : ℝ≥0∞) ≤
           ↑(C * (R / R ^ θ⁻¹) ^ (s : ℝ))) := rfl
+
 @[simp, grind =] theorem hasAssouadSpectrumScaling_iff :
     HasAssouadSpectrumScaling C θ s A ↔
       Bornology.IsBounded A ∧ ∀ ⦃x : X⦄, x ∈ A → ∀ ⦃R : ℝ≥0⦄, 0 < R → R ≤ 1 →
         (externalCoveringNumber (R ^ θ⁻¹) (A ∩ closedBall x R) : ℝ≥0∞) ≤
           ↑(C * (R / R ^ θ⁻¹) ^ (s : ℝ)) := Iff.rfl
+
 theorem assouadSpectrum_def (θ : ℝ) (A : Set X) :
     assouadSpectrum θ A =
       ⨅ (s : ℝ≥0) (_ : ∃ C : ℝ≥0, HasAssouadSpectrumScaling C θ s A), (s : ℝ≥0∞) := rfl
+
 theorem assouadSpectrum_le_of_hasAssouadSpectrumScaling (h : HasAssouadSpectrumScaling C θ s A) :
     assouadSpectrum θ A ≤ s := iInf₂_le s ⟨C, h⟩
+
 theorem le_assouadSpectrum_iff {t : ℝ≥0∞} :
     t ≤ assouadSpectrum θ A ↔ ∀ s C : ℝ≥0, HasAssouadSpectrumScaling C θ s A → t ≤ s := by
   simp only [assouadSpectrum, le_iInf_iff, exists_imp]
+
 theorem exists_hasAssouadSpectrumScaling_of_assouadSpectrum_lt {t : ℝ≥0∞}
     (ht : assouadSpectrum θ A < t) :
     ∃ s : ℝ≥0, (s : ℝ≥0∞) < t ∧ ∃ C : ℝ≥0, HasAssouadSpectrumScaling C θ s A := by
   simp only [assouadSpectrum, iInf_lt_iff, exists_prop] at ht
   rcases ht with ⟨s, hCs, hst⟩; exact ⟨s, hst, hCs⟩
+
 theorem HasAssouadSpectrumScaling.mono_const (h : HasAssouadSpectrumScaling C θ s A)
     (hC : C ≤ C') : HasAssouadSpectrumScaling C' θ s A :=
   ⟨h.1, fun _ hx _ hR0 hR1 ↦
     (h.2 hx hR0 hR1).trans (ENNReal.coe_le_coe.mpr (mul_le_mul_of_nonneg_right hC zero_le))⟩
+
 theorem HasAssouadSpectrumScaling.mono_exp {s₁ s₂ : ℝ≥0} (hθ : θ ∈ Ioo (0 : ℝ) 1) (hs : s₁ ≤ s₂)
     (h : HasAssouadSpectrumScaling C θ s₁ A) : HasAssouadSpectrumScaling C θ s₂ A :=
   ⟨h.1, fun _ hx _ hR0 hR1 ↦ (h.2 hx hR0 hR1).trans (ENNReal.coe_le_coe.mpr
@@ -126,28 +137,35 @@ theorem hasUpperAssouadSpectrumScaling_def :
     HasUpperAssouadSpectrumScaling C θ s A =
       (Bornology.IsBounded A ∧ ∀ ⦃x : X⦄, x ∈ A → ∀ ⦃r R : ℝ≥0⦄, 0 < r → r ≤ R ^ θ⁻¹ → R ≤ 1 →
         (externalCoveringNumber r (A ∩ closedBall x R) : ℝ≥0∞) ≤ ↑(C * (R / r) ^ (s : ℝ))) := rfl
+
 @[simp, grind =] theorem hasUpperAssouadSpectrumScaling_iff :
     HasUpperAssouadSpectrumScaling C θ s A ↔
       Bornology.IsBounded A ∧ ∀ ⦃x : X⦄, x ∈ A → ∀ ⦃r R : ℝ≥0⦄, 0 < r → r ≤ R ^ θ⁻¹ → R ≤ 1 →
         (externalCoveringNumber r (A ∩ closedBall x R) : ℝ≥0∞) ≤ ↑(C * (R / r) ^ (s : ℝ)) := Iff.rfl
+
 theorem upperAssouadSpectrum_def (θ : ℝ) (A : Set X) :
     upperAssouadSpectrum θ A =
       ⨅ (s : ℝ≥0) (_ : ∃ C : ℝ≥0, HasUpperAssouadSpectrumScaling C θ s A), (s : ℝ≥0∞) := rfl
+
 theorem upperAssouadSpectrum_le_of_hasUpperAssouadSpectrumScaling
     (h : HasUpperAssouadSpectrumScaling C θ s A) : upperAssouadSpectrum θ A ≤ s := iInf₂_le s ⟨C, h⟩
+
 theorem le_upperAssouadSpectrum_iff {t : ℝ≥0∞} :
     t ≤ upperAssouadSpectrum θ A ↔
       ∀ s C : ℝ≥0, HasUpperAssouadSpectrumScaling C θ s A → t ≤ s := by
   simp only [upperAssouadSpectrum, le_iInf_iff, exists_imp]
+
 theorem exists_hasUpperAssouadSpectrumScaling_of_upperAssouadSpectrum_lt {t : ℝ≥0∞}
     (ht : upperAssouadSpectrum θ A < t) :
     ∃ s : ℝ≥0, (s : ℝ≥0∞) < t ∧ ∃ C : ℝ≥0, HasUpperAssouadSpectrumScaling C θ s A := by
   simp only [upperAssouadSpectrum, iInf_lt_iff, exists_prop] at ht
   rcases ht with ⟨s, hCs, hst⟩; exact ⟨s, hst, hCs⟩
+
 theorem HasUpperAssouadSpectrumScaling.mono_const (h : HasUpperAssouadSpectrumScaling C θ s A)
     (hC : C ≤ C') : HasUpperAssouadSpectrumScaling C' θ s A :=
   ⟨h.1, fun _ hx _ _ hr0 hrR hR1 ↦
     (h.2 hx hr0 hrR hR1).trans (ENNReal.coe_le_coe.mpr (mul_le_mul_of_nonneg_right hC zero_le))⟩
+
 theorem HasUpperAssouadSpectrumScaling.mono_exp {s₁ s₂ : ℝ≥0} (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (hs : s₁ ≤ s₂) (h : HasUpperAssouadSpectrumScaling C θ s₁ A) :
     HasUpperAssouadSpectrumScaling C θ s₂ A :=
@@ -158,23 +176,29 @@ theorem HasUpperAssouadSpectrumScaling.mono_exp {s₁ s₂ : ℝ≥0} (hθ : θ 
 
 theorem quasiAssouadDim_def (A : Set X) :
     quasiAssouadDim A = ⨆ θ ∈ Ioo (0 : ℝ) 1, upperAssouadSpectrum θ A := rfl
+
 theorem upperAssouadSpectrum_le_quasiAssouadDim {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) (A : Set X) :
     upperAssouadSpectrum θ A ≤ quasiAssouadDim A :=
   le_iSup₂ (f := fun (θ : ℝ) (_ : θ ∈ Ioo (0 : ℝ) 1) ↦ upperAssouadSpectrum θ A) θ hθ
+
 theorem quasiAssouadDim_le_iff {t : ℝ≥0∞} {A : Set X} :
     quasiAssouadDim A ≤ t ↔ ∀ θ ∈ Ioo (0 : ℝ) 1, upperAssouadSpectrum θ A ≤ t := iSup₂_le_iff
+
 theorem lt_quasiAssouadDim_iff {t : ℝ≥0∞} {A : Set X} :
     t < quasiAssouadDim A ↔ ∃ θ ∈ Ioo (0 : ℝ) 1, t < upperAssouadSpectrum θ A := by
   simp only [quasiAssouadDim, lt_iSup_iff, exists_prop]
+
 theorem assouadPhaseTransition_def (A : Set X) :
     assouadPhaseTransition A =
       sInf (insert (1 : ℝ) {θ ∈ Ioo (0 : ℝ) 1 | assouadSpectrum θ A = quasiAssouadDim A}) := rfl
+
 /-- The Assouad phase transition lies in $[0, 1]$. -/
 theorem assouadPhaseTransition_mem_Icc (A : Set X) :
     assouadPhaseTransition A ∈ Icc (0 : ℝ) 1 := by
   have hlb : ∀ θ ∈ insert (1 : ℝ) {θ ∈ Ioo (0 : ℝ) 1 | assouadSpectrum θ A = quasiAssouadDim A},
       (0 : ℝ) ≤ θ := by rintro θ (rfl | ⟨hθ, _⟩); exacts [zero_le_one, hθ.1.le]
   exact ⟨le_csInf ⟨1, mem_insert 1 _⟩ hlb, csInf_le ⟨0, hlb⟩ (mem_insert 1 _)⟩
+
 theorem hasThreeParameterAssouadSpectrum_def (A : Set X) :
     HasThreeParameterAssouadSpectrum A =
       (upperBoxDim A = quasiAssouadDim A ∨
@@ -183,6 +207,7 @@ theorem hasThreeParameterAssouadSpectrum_def (A : Set X) :
             ((1 - assouadPhaseTransition A) * θ / ((1 - θ) * assouadPhaseTransition A)) *
               ((quasiAssouadDim A).toReal - (upperBoxDim A).toReal))
             (quasiAssouadDim A).toReal)) := rfl
+
 @[grind =] theorem hasThreeParameterAssouadSpectrum_iff (A : Set X) :
     HasThreeParameterAssouadSpectrum A ↔
       upperBoxDim A = quasiAssouadDim A ∨
@@ -191,12 +216,15 @@ theorem hasThreeParameterAssouadSpectrum_def (A : Set X) :
             ((1 - assouadPhaseTransition A) * θ / ((1 - θ) * assouadPhaseTransition A)) *
               ((quasiAssouadDim A).toReal - (upperBoxDim A).toReal))
             (quasiAssouadDim A).toReal) := Iff.rfl
+
 theorem assouadSpectrum_eq_top_of_not_isBounded (hA : ¬ Bornology.IsBounded A) (θ : ℝ) :
     assouadSpectrum θ A = ⊤ := by
   simp only [assouadSpectrum, iInf_eq_top]; rintro s ⟨C, hC⟩; exact (hA hC.1).elim
+
 theorem upperAssouadSpectrum_eq_top_of_not_isBounded (hA : ¬ Bornology.IsBounded A) (θ : ℝ) :
     upperAssouadSpectrum θ A = ⊤ := by
   simp only [upperAssouadSpectrum, iInf_eq_top]; rintro s ⟨C, hC⟩; exact (hA hC.1).elim
+
 theorem quasiAssouadDim_eq_top_of_not_isBounded (hA : ¬ Bornology.IsBounded A) :
     quasiAssouadDim A = ⊤ :=
   top_unique <| (upperAssouadSpectrum_eq_top_of_not_isBounded hA (1 / 2)).symm.trans_le
@@ -214,17 +242,21 @@ theorem HasAssouadSpectrumScaling.mono_set (h : HasAssouadSpectrumScaling C θ s
     (hAB : A ⊆ B) : HasAssouadSpectrumScaling C θ s A :=
   ⟨h.1.subset hAB, fun _ hx _ hR0 hR1 ↦ (ENat.toENNReal_mono (externalCoveringNumber_mono_set
     (inter_subset_inter_left _ hAB))).trans (h.2 (hAB hx) hR0 hR1)⟩
+
 @[gcongr] theorem assouadSpectrum_mono (θ : ℝ) (hAB : A ⊆ B) :
     assouadSpectrum θ A ≤ assouadSpectrum θ B :=
   le_iInf₂ fun _ ⟨_, hC⟩ ↦ assouadSpectrum_le_of_hasAssouadSpectrumScaling (hC.mono_set hAB)
+
 theorem HasUpperAssouadSpectrumScaling.mono_set (h : HasUpperAssouadSpectrumScaling C θ s B)
     (hAB : A ⊆ B) : HasUpperAssouadSpectrumScaling C θ s A :=
   ⟨h.1.subset hAB, fun _ hx _ _ hr0 hrR hR1 ↦ (ENat.toENNReal_mono (externalCoveringNumber_mono_set
     (inter_subset_inter_left _ hAB))).trans (h.2 (hAB hx) hr0 hrR hR1)⟩
+
 @[gcongr] theorem upperAssouadSpectrum_mono (θ : ℝ) (hAB : A ⊆ B) :
     upperAssouadSpectrum θ A ≤ upperAssouadSpectrum θ B :=
   le_iInf₂ fun _ ⟨_, hC⟩ ↦
     upperAssouadSpectrum_le_of_hasUpperAssouadSpectrumScaling (hC.mono_set hAB)
+
 @[gcongr] theorem quasiAssouadDim_mono (hAB : A ⊆ B) : quasiAssouadDim A ≤ quasiAssouadDim B :=
   iSup₂_le fun θ hθ ↦
     (upperAssouadSpectrum_mono θ hAB).trans (upperAssouadSpectrum_le_quasiAssouadDim hθ B)
@@ -239,39 +271,51 @@ theorem _root_.Set.Finite.upperAssouadSpectrum_eq_zero (hA : A.Finite) (θ : ℝ
     simpa only [NNReal.coe_zero, NNReal.rpow_zero, mul_one, ENNReal.coe_natCast,
       ENat.toENNReal_le_natCast] using (externalCoveringNumber_le_encard_self _).trans
         ((encard_le_encard inter_subset_left).trans_eq hA.encard_eq_coe_toFinset_card)⟩
+
 theorem HasUpperAssouadSpectrumScaling.hasAssouadSpectrumScaling
     (h : HasUpperAssouadSpectrumScaling C θ s A) : HasAssouadSpectrumScaling C θ s A :=
   ⟨h.1, fun _ hx _ hR0 hR1 ↦ h.2 hx (nnreal_rpow_pos hR0 _) le_rfl hR1⟩
+
 /-- For every $\theta \in \mathbb{R}$ and $A \subseteq X$,
 $\dim_{\mathrm{A}}^\theta(A) \le \overline{\dim}_{\mathrm{A}}^\theta(A)$. -/
 theorem assouadSpectrum_le_upperAssouadSpectrum (θ : ℝ) (A : Set X) :
     assouadSpectrum θ A ≤ upperAssouadSpectrum θ A :=
   le_iInf₂ fun _ ⟨_, hC⟩ ↦
     assouadSpectrum_le_of_hasAssouadSpectrumScaling hC.hasAssouadSpectrumScaling
+
 theorem _root_.Set.Finite.assouadSpectrum_eq_zero (hA : A.Finite) (θ : ℝ) :
     assouadSpectrum θ A = 0 :=
   le_antisymm ((assouadSpectrum_le_upperAssouadSpectrum θ A).trans_eq
     (hA.upperAssouadSpectrum_eq_zero θ)) zero_le
+
 @[simp] theorem assouadSpectrum_empty (θ : ℝ) : assouadSpectrum θ (∅ : Set X) = 0 :=
   finite_empty.assouadSpectrum_eq_zero θ
+
 @[simp] theorem assouadSpectrum_singleton (θ : ℝ) (x : X) :
     assouadSpectrum θ ({x} : Set X) = 0 := (finite_singleton x).assouadSpectrum_eq_zero θ
+
 @[simp] theorem upperAssouadSpectrum_empty (θ : ℝ) : upperAssouadSpectrum θ (∅ : Set X) = 0 :=
   finite_empty.upperAssouadSpectrum_eq_zero θ
+
 @[simp] theorem upperAssouadSpectrum_singleton (θ : ℝ) (x : X) :
     upperAssouadSpectrum θ ({x} : Set X) = 0 := (finite_singleton x).upperAssouadSpectrum_eq_zero θ
+
 theorem _root_.Set.Finite.quasiAssouadDim_eq_zero (hA : A.Finite) : quasiAssouadDim A = 0 :=
   le_antisymm (quasiAssouadDim_le_iff.mpr fun θ _ ↦ (hA.upperAssouadSpectrum_eq_zero θ).le) zero_le
+
 @[simp] theorem quasiAssouadDim_empty : quasiAssouadDim (∅ : Set X) = 0 :=
   finite_empty.quasiAssouadDim_eq_zero
+
 @[simp] theorem quasiAssouadDim_singleton (x : X) : quasiAssouadDim ({x} : Set X) = 0 :=
   (finite_singleton x).quasiAssouadDim_eq_zero
+
 theorem _root_.Set.Finite.assouadPhaseTransition_eq_zero (hA : A.Finite) :
     assouadPhaseTransition A = 0 := by
   have hS : insert (1 : ℝ) {θ ∈ Ioo (0 : ℝ) 1 | assouadSpectrum θ A = quasiAssouadDim A} =
       Ioc (0 : ℝ) 1 := by
     ext θ; simp [hA.assouadSpectrum_eq_zero, hA.quasiAssouadDim_eq_zero]; grind
   rw [assouadPhaseTransition, hS, csInf_Ioc zero_lt_one]
+
 theorem _root_.Set.Finite.hasThreeParameterAssouadSpectrum (hA : A.Finite) :
     HasThreeParameterAssouadSpectrum A :=
   Or.inl (hA.upperBoxDim_eq_zero.trans hA.quasiAssouadDim_eq_zero.symm)
@@ -282,16 +326,19 @@ theorem HasUpperAssouadSpectrumScaling.anti_theta {θ₁ θ₂ : ℝ} (hθ₁ : 
   rw [← NNReal.coe_le_coe, NNReal.coe_rpow, NNReal.coe_rpow]
   exact Real.rpow_le_rpow_of_exponent_ge (NNReal.coe_pos.mpr (pos_of_pos_le_rpow_inv hθ₁ hr0 hrR))
     hR1 (inv_anti₀ hθ₁ hθ₁₂)
+
 /-- The upper Assouad spectrum is monotone nondecreasing on $(0, 1)$. -/
 theorem upperAssouadSpectrum_monoOn (A : Set X) :
     MonotoneOn (fun θ ↦ upperAssouadSpectrum θ A) (Ioo 0 1) := fun _ hθ₁ _ _ hθ₁₂ ↦
   le_iInf₂ fun _ ⟨_, hC⟩ ↦
     upperAssouadSpectrum_le_of_hasUpperAssouadSpectrumScaling (hC.anti_theta hθ₁.1 hθ₁₂)
+
 theorem IsAssouadHomogeneous.hasUpperAssouadSpectrumScaling (hA : Bornology.IsBounded A)
     (h : IsAssouadHomogeneous C s A) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     HasUpperAssouadSpectrumScaling C θ s A :=
   ⟨hA, fun _ hx _ _ hr0 hrR hR1 ↦
     h hx hr0 (hrR.trans (rpow_inv_le_self hθ (pos_of_pos_le_rpow_inv hθ.1 hr0 hrR) hR1))⟩
+
 /-- For every bounded subset $A \subseteq X$, $\dim_{\mathrm{qA}}(A) \le \dim_{\mathrm{A}}(A)$. -/
 theorem _root_.Bornology.IsBounded.quasiAssouadDim_le_assouadDim (hA : Bornology.IsBounded A) :
     quasiAssouadDim A ≤ assouadDim A :=
@@ -388,6 +435,7 @@ private lemma externalCoveringNumber_biUnion_le {ι : Type*} (r : ℝ≥0) (F : 
   | @insert a F ha ih =>
     rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
     exact (externalCoveringNumber_union_le r _ _).trans (add_le_add le_rfl ih)
+
 private lemma toENNReal_finset_sum {ι : Type*} (F : Finset ι) (f : ι → ℕ∞) :
     ((∑ i ∈ F, f i : ℕ∞) : ℝ≥0∞) = ∑ i ∈ F, (f i : ℝ≥0∞) := by
   classical
@@ -422,6 +470,7 @@ private lemma toENNReal_le_coe_mul_rpow_of_le {a : ℕ∞} {M C' q s : ℝ≥0}
     (ha : (a : ℝ≥0∞) ≤ M) (hM : M ≤ C') (hq : 1 ≤ q) : (a : ℝ≥0∞) ≤ ↑(C' * q ^ (s : ℝ)) :=
   ha.trans (ENNReal.coe_le_coe.mpr ((hM.trans_eq (mul_one _).symm).trans
     (mul_le_mul_of_nonneg_left (NNReal.one_le_rpow hq s.coe_nonneg) zero_le)))
+
 private lemma enat_toNat_eq_of_lt_top {a : ℕ∞} (ha : a < ⊤) :
     ((a.toNat : ℝ≥0) : ℝ≥0∞) = (a : ℝ≥0∞) := by lift a to ℕ using ha.ne; simp
 
@@ -525,12 +574,15 @@ private lemma externalCoveringNumber_le_step_of_hasAssouadSpectrumScaling {A : S
 
 private noncomputable def iterScale (θ : ℝ) (r : ℝ≥0) : ℕ → ℝ≥0
   | 0 => r | k + 1 => iterScale θ r k ^ θ / 2
+
 private lemma iterScale_pos {θ : ℝ} {r : ℝ≥0} (hr0 : 0 < r) : ∀ k : ℕ, 0 < iterScale θ r k
   | 0 => hr0 | k + 1 => div_pos (nnreal_rpow_pos (iterScale_pos hr0 k) θ) zero_lt_two
+
 private lemma iterScale_le_one {θ : ℝ} (hθ : 0 ≤ θ) {r : ℝ≥0} (hr1 : r ≤ 1) :
     ∀ k : ℕ, iterScale θ r k ≤ 1
   | 0 => hr1
   | k + 1 => (NNReal.half_le_self _).trans (NNReal.rpow_le_one (iterScale_le_one hθ hr1 k) hθ)
+
 private lemma iterScale_lower_bound {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) {r : ℝ≥0} (hr0 : 0 < r)
     (k : ℕ) : (2 : ℝ≥0) ^ (-(1 - θ)⁻¹) * r ^ (θ ^ k) ≤ iterScale θ r k := by
   have hsum : ∀ n : ℕ, ∑ j ∈ Finset.range n, θ ^ j ≤ (1 - θ)⁻¹ := fun n ↦ by
@@ -690,11 +742,13 @@ theorem _root_.Bornology.IsBounded.upperBoxDim_le_assouadSpectrum [IsDoubling X]
     (hA : Bornology.IsBounded A) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     upperBoxDim A ≤ assouadSpectrum θ A :=
   (Metric.IsBounded.totallyBounded_of_isDoubling hA).upperBoxDim_le_assouadSpectrum hθ
+
 theorem _root_.TotallyBounded.dimH_le_assouadSpectrum {Y : Type*} [MetricSpace Y] {A : Set Y}
     (hA : TotallyBounded A) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     dimH A ≤ assouadSpectrum θ A :=
   ((dimH_le_lowerBoxDim A).trans (lowerBoxDim_le_upperBoxDim A)).trans
     (hA.upperBoxDim_le_assouadSpectrum hθ)
+
 theorem _root_.Bornology.IsBounded.dimH_le_assouadSpectrum {Y : Type*} [MetricSpace Y]
     [IsDoubling Y] {A : Set Y} (hA : Bornology.IsBounded A) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     dimH A ≤ assouadSpectrum θ A :=
@@ -889,19 +943,23 @@ theorem upperAssouadSpectrum_closure [IsDoubling X] {θ : ℝ} (hθ : θ ∈ Ioo
   le_antisymm (le_iInf₂ fun _ ⟨_, hC⟩ ↦ upperAssouadSpectrum_le_of_hasUpperAssouadSpectrumScaling
     (hasUpperAssouadSpectrumScaling_closure hθ hC).choose_spec)
     (upperAssouadSpectrum_mono θ subset_closure)
+
 /-- Closure invariance of `Metric.assouadSpectrum` in doubling spaces. -/
 theorem assouadSpectrum_closure [IsDoubling X] {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) (A : Set X) :
     assouadSpectrum θ (closure A) = assouadSpectrum θ A :=
   le_antisymm (le_iInf₂ fun _ ⟨_, hC⟩ ↦ assouadSpectrum_le_of_hasAssouadSpectrumScaling
     (hasAssouadSpectrumScaling_closure hθ hC).choose_spec) (assouadSpectrum_mono θ subset_closure)
+
 theorem quasiAssouadDim_closure [IsDoubling X] (A : Set X) :
     quasiAssouadDim (closure A) = quasiAssouadDim A :=
   iSup_congr fun _ ↦ iSup_congr fun hθ ↦ upperAssouadSpectrum_closure hθ A
+
 theorem assouadPhaseTransition_closure [IsDoubling X] (A : Set X) :
     assouadPhaseTransition (closure A) = assouadPhaseTransition A := by
   dsimp [assouadPhaseTransition]; congr 1; congr 1; ext θ
   simp only [Set.mem_ofPred_eq, and_congr_right_iff]
   intro hθ; rw [assouadSpectrum_closure hθ, quasiAssouadDim_closure]
+
 theorem hasThreeParameterAssouadSpectrum_closure_iff [IsDoubling X] (A : Set X) :
     HasThreeParameterAssouadSpectrum (closure A) ↔ HasThreeParameterAssouadSpectrum A := by
   simp only [HasThreeParameterAssouadSpectrum, upperBoxDim_closure, quasiAssouadDim_closure,
@@ -989,20 +1047,24 @@ theorem assouadSpectrum_union [IsDoubling X] {θ : ℝ} (hθ : θ ∈ Ioo (0 : �
     rw [← ENNReal.coe_add]; congr 1; ring
   exact absurd ((assouadSpectrum_le_of_hasAssouadSpectrumScaling hC').trans_lt
     (by simpa [s] using max_lt hs₁ hs₂)) (lt_irrefl _)
+
 theorem quasiAssouadDim_union [IsDoubling X] (A B : Set X) :
     quasiAssouadDim (A ∪ B) = max (quasiAssouadDim A) (quasiAssouadDim B) :=
   le_antisymm (iSup₂_le fun _ hθ ↦ (upperAssouadSpectrum_union hθ A B).trans_le
     (max_le_max (upperAssouadSpectrum_le_quasiAssouadDim hθ A)
       (upperAssouadSpectrum_le_quasiAssouadDim hθ B)))
     (max_le (quasiAssouadDim_mono subset_union_left) (quasiAssouadDim_mono subset_union_right))
+
 theorem upperAssouadSpectrum_finset_biUnion [IsDoubling X] {ι : Type*} (F : Finset ι)
     (S : ι → Set X) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     upperAssouadSpectrum θ (⋃ i ∈ F, S i) = F.sup fun i ↦ upperAssouadSpectrum θ (S i) :=
   finset_biUnion_sup_of_union _ (upperAssouadSpectrum_empty θ) (upperAssouadSpectrum_union hθ) F S
+
 theorem assouadSpectrum_finset_biUnion [IsDoubling X] {ι : Type*} (F : Finset ι)
     (S : ι → Set X) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     assouadSpectrum θ (⋃ i ∈ F, S i) = F.sup fun i ↦ assouadSpectrum θ (S i) :=
   finset_biUnion_sup_of_union _ (assouadSpectrum_empty θ) (assouadSpectrum_union hθ) F S
+
 theorem quasiAssouadDim_finset_biUnion [IsDoubling X] {ι : Type*} (F : Finset ι) (S : ι → Set X) :
     quasiAssouadDim (⋃ i ∈ F, S i) = F.sup fun i ↦ quasiAssouadDim (S i) :=
   finset_biUnion_sup_of_union _ quasiAssouadDim_empty quasiAssouadDim_union F S
@@ -1245,12 +1307,14 @@ theorem _root_.BiLipschitzOnWith.quasiAssouadDim_image [IsDoubling X] {K₁ K₂
     {f : X → Y} {A : Set X} (hf : BiLipschitzOnWith K₁ K₂ f A) :
     quasiAssouadDim (f '' A) = quasiAssouadDim A :=
   iSup_congr fun _ ↦ iSup_congr fun hθ ↦ hf.upperAssouadSpectrum_image hθ
+
 theorem _root_.BiLipschitzOnWith.assouadPhaseTransition_image [IsDoubling X] {K₁ K₂ : ℝ≥0}
     {f : X → Y} {A : Set X} (hf : BiLipschitzOnWith K₁ K₂ f A) :
     assouadPhaseTransition (f '' A) = assouadPhaseTransition A := by
   dsimp [assouadPhaseTransition]; congr 1; congr 1; ext θ
   simp only [Set.mem_ofPred_eq, and_congr_right_iff]
   intro hθ; rw [hf.assouadSpectrum_image hθ, hf.quasiAssouadDim_image]
+
 theorem _root_.BiLipschitzOnWith.hasThreeParameterAssouadSpectrum_image_iff [IsDoubling X]
     {K₁ K₂ : ℝ≥0} {f : X → Y} {A : Set X} (hf : BiLipschitzOnWith K₁ K₂ f A) :
     HasThreeParameterAssouadSpectrum (f '' A) ↔ HasThreeParameterAssouadSpectrum A := by
@@ -1279,17 +1343,20 @@ theorem assouadSpectrum_Icc_zero_one {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
         assouadDim_Icc_zero_one))
     (upperBoxDim_Icc_zero_one ▸
       (Metric.isBounded_Icc (0 : ℝ) 1).upperBoxDim_le_assouadSpectrum hθ)
+
 theorem upperAssouadSpectrum_Icc_zero_one {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     upperAssouadSpectrum θ (Icc (0 : ℝ) 1) = 1 :=
   le_antisymm ((upperAssouadSpectrum_le_quasiAssouadDim hθ _).trans
       ((Metric.isBounded_Icc (0 : ℝ) 1).quasiAssouadDim_le_assouadDim.trans_eq
         assouadDim_Icc_zero_one))
     ((assouadSpectrum_Icc_zero_one hθ).symm.trans_le (assouadSpectrum_le_upperAssouadSpectrum θ _))
+
 theorem quasiAssouadDim_Icc_zero_one : quasiAssouadDim (Icc (0 : ℝ) 1) = 1 :=
   le_antisymm ((Metric.isBounded_Icc (0 : ℝ) 1).quasiAssouadDim_le_assouadDim.trans_eq
       assouadDim_Icc_zero_one)
     ((upperAssouadSpectrum_Icc_zero_one (θ := 1 / 2) (by norm_num)).symm.trans_le
       (upperAssouadSpectrum_le_quasiAssouadDim (by norm_num) _))
+
 theorem assouadPhaseTransition_Icc_zero_one : assouadPhaseTransition (Icc (0 : ℝ) 1) = 0 := by
   have hS : insert (1 : ℝ) {θ ∈ Ioo (0 : ℝ) 1 |
       assouadSpectrum θ (Icc (0 : ℝ) 1) = quasiAssouadDim (Icc (0 : ℝ) 1)} = Ioc (0 : ℝ) 1 := by
@@ -1300,19 +1367,24 @@ theorem assouadPhaseTransition_Icc_zero_one : assouadPhaseTransition (Icc (0 : �
       · exact Or.inr ⟨⟨h0, hlt⟩,
           (assouadSpectrum_Icc_zero_one ⟨h0, hlt⟩).trans quasiAssouadDim_Icc_zero_one.symm⟩
   rw [assouadPhaseTransition, hS, csInf_Ioc zero_lt_one]
+
 theorem hasThreeParameterAssouadSpectrum_Icc_zero_one :
     HasThreeParameterAssouadSpectrum (Icc (0 : ℝ) 1) :=
   Or.inl (upperBoxDim_Icc_zero_one.trans quasiAssouadDim_Icc_zero_one.symm)
+
 theorem exists_hasUpperAssouadSpectrumScaling {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     ∃ A : Set ℝ, HasUpperAssouadSpectrumScaling 2 θ 1 A :=
   ⟨Icc 0 1, (isAssouadHomogeneous_two_one_univ_real.mono_set (subset_univ _))
     |>.hasUpperAssouadSpectrumScaling (Metric.isBounded_Icc 0 1) hθ⟩
+
 theorem exists_not_hasUpperAssouadSpectrumScaling (C s : ℝ≥0) (θ : ℝ) :
     ∃ A : Set ℝ, ¬ HasUpperAssouadSpectrumScaling C θ s A :=
   ⟨univ, fun h ↦ not_isBounded_univ_real h.1⟩
+
 theorem exists_hasAssouadSpectrumScaling {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     ∃ A : Set ℝ, HasAssouadSpectrumScaling 2 θ 1 A :=
   let ⟨A, hA⟩ := exists_hasUpperAssouadSpectrumScaling hθ; ⟨A, hA.hasAssouadSpectrumScaling⟩
+
 theorem exists_not_hasAssouadSpectrumScaling (C s : ℝ≥0) (θ : ℝ) :
     ∃ A : Set ℝ, ¬ HasAssouadSpectrumScaling C θ s A :=
   ⟨univ, fun h ↦ not_isBounded_univ_real h.1⟩

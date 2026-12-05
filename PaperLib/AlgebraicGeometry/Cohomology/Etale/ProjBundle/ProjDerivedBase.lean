@@ -42,26 +42,42 @@ open scoped TensorProduct PaperLib
 universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle
 private abbrev etT (S : Scheme.{u}) := S.smallEtaleTopology
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private abbrev sb {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleBaseChange
+
 private abbrev sP {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtaleBaseChangeProj f
+
 private abbrev sbP {X Y : Scheme.{u}} (f : X ⟶ Y) := smallEtaleBaseChangeIsoPullback f
+
 private abbrev eF {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtalePushforward f AddCommGrpCat.{u}
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtalePullback AddCommGrpCat.{u} f
+
 private abbrev eA {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtaleAdjunction AddCommGrpCat.{u} f
+
 private abbrev pC := @PaperLib.EtaleCohomology.smallEtalePushforwardComp
+
 private abbrev pE := @PaperLib.EtaleCohomology.smallEtalePushforwardEq
+
 private abbrev bC := @PaperLib.EtaleCohomology.smallEtalePullbackComp
+
 private abbrev bE := @PaperLib.EtaleCohomology.smallEtalePullbackEq
+
 private abbrev cbc := @PaperLib.EtaleCohomology.coneBaseChangeIso
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
+
 private lemma instAdditive_eF {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (PaperLib.EtaleCohomology.smallEtalePushforward f AddCommGrpCat.{u}).Additive :=
   (eA f).right_adjoint_additive
+
 private lemma instPresLim_eF {X Y : Scheme.{u}} (f : X ⟶ Y) :
     PreservesFiniteLimits (PaperLib.EtaleCohomology.smallEtalePushforward f AddCommGrpCat.{u}) :=
   have := (eA f).rightAdjoint_preservesLimits
@@ -75,6 +91,7 @@ lemma preservesHomology_Gamma_of_strictHenselian (A : Type u) [CommRing A] [Hens
     (Sheaf.Γ (Spec (.of A)).smallEtaleTopology AddCommGrpCat.{u}).PreservesHomology :=
   have := preservesEpimorphisms_Gamma_of_isLocalSite (Spec (.of A)).smallEtaleTopology
   Functor.preservesHomology_of_preservesEpis_and_kernels _
+
 /-- Global sections on `Spec A` preserve finite colimits for strictly Henselian local `A`. -/
 lemma preservesFiniteColimits_Gamma_of_strictHenselian (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] :
@@ -91,6 +108,7 @@ def smallEtalePullbackEquivIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
       f.smallEtalePullback AddCommGrpCat.{u} :=
   (PaperLib.EtaleCohomology.smallEtaleAdjunction AddCommGrpCat.{u} f).leftAdjointUniq
     (f.smallEtaleAdjunction AddCommGrpCat.{u})
+
 /-- Adjunction-mate characterization of `(smallEtalePullbackEquivIso f).hom.app F`. -/
 lemma smallEtalePullbackEquivIso_homEquiv {X Y : Scheme.{u}} (f : X ⟶ Y)
     (F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{u}) :
@@ -100,12 +118,14 @@ lemma smallEtalePullbackEquivIso_homEquiv {X Y : Scheme.{u}} (f : X ⟶ Y)
   Adjunction.homEquiv_leftAdjointUniq_hom_app
     (PaperLib.EtaleCohomology.smallEtaleAdjunction AddCommGrpCat.{u} f)
     (f.smallEtaleAdjunction AddCommGrpCat.{u}) F
+
 private lemma pE_hom_app {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g) (F : EtSh X)
     (U : Y.Etaleᵒᵖ) :
     ((pE h).hom.app F).hom.app U =
       F.obj.map ((smallEtaleBaseChangeEq h.symm).hom.app U.unop).op := by
   rw [← smallEtalePushforwardEq_inv_eq_symm h.symm]
   exact smallEtalePushforwardEq_inv_app_app h.symm F U
+
 private lemma pC_hom_app {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (F : EtSh X)
     (U : Z.Etaleᵒᵖ) :
     ((pC f g).hom.app F).hom.app U =
@@ -118,6 +138,7 @@ private lemma pC_hom_app {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (F : E
   apply (cancel_mono (((pC f g).inv.app F).hom.app U)).mp
   rw [hComp, hInv]; change 𝟙 _ = F.obj.map _ ≫ F.obj.map _
   rw [← F.obj.map_comp, ← op_comp, Iso.hom_inv_id_app, op_id]; exact (F.obj.map_id _).symm
+
 @[reassoc]
 private lemma sbC_inv_proj {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (U : Z.Etale) :
     ((smallEtaleBaseChangeComp f g).inv.app U).left ≫ smallEtaleBaseChangeProj (f ≫ g) U =
@@ -128,11 +149,13 @@ private lemma sbC_inv_proj {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (U :
     cA (fun φ : (sb f).obj ((sb g).obj U) ⟶ (sb f).obj ((sb g).obj U) ↦ φ.left)
       ((smallEtaleBaseChangeComp f g).inv_hom_id_app U)
   rw [← h1, ← Category.assoc, ← Category.assoc, h3, Category.id_comp]
+
 @[reassoc]
 private lemma sbE_hom_proj {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g) (U : Y.Etale) :
     ((smallEtaleBaseChangeEq h).hom.app U).left ≫ smallEtaleBaseChangeProj g U =
       smallEtaleBaseChangeProj f U :=
   smallEtaleBaseChangeEq_hom_proj h U
+
 /-- Sheaf-level Beck–Chevalley natural transformation `g^* π_* ⟶ π'_* f^*` for any commuting
 square `f ≫ π = π' ≫ g`. -/
 def bcSheafNat {P' P T S : Scheme.{u}} {f : P' ⟶ P} {π' : P' ⟶ T} {π : P ⟶ S} {g : T ⟶ S}
@@ -175,6 +198,7 @@ def bcSheafNat {P' P T S : Scheme.{u}} {f : P' ⟶ P} {π' : P' ⟶ T} {π : P �
     dsimp only [Functor.comp_map] at h1 h2 h3
     rw [← eFπ.map_comp_assoc, hu, eFπ.map_comp_assoc, Category.assoc, Category.assoc,
       Category.assoc, reassoc_of% h1, reassoc_of% h2, h3]
+
 /-- Adjunction-mate characterization of `(bcSheafNat w).app E`. -/
 lemma bcSheafNat_homEquiv {P' P T S : Scheme.{u}} {f : P' ⟶ P} {π' : P' ⟶ T} {π : P ⟶ S}
     {g : T ⟶ S} (w : f ≫ π = π' ≫ g) (E : Sheaf P.smallEtaleTopology AddCommGrpCat.{u}) :
@@ -189,6 +213,7 @@ lemma bcSheafNat_homEquiv {P' P T S : Scheme.{u}} {f : P' ⟶ P} {π' : P' ⟶ T
         (PaperLib.EtaleCohomology.smallEtalePushforwardComp π' g).hom.app
           ((PaperLib.EtaleCohomology.smallEtalePullback AddCommGrpCat.{u} f).obj E) :=
   Equiv.apply_symm_apply _ _
+
 /-- Horizontal pasting compatibility of `bcSheafNat` for two adjacent commuting squares. -/
 lemma bcSheafNat_comp {P₃ P₂ P₁ S₃ S₂ S₁ : Scheme.{u}}
     {f₂ : P₃ ⟶ P₂} {f₁ : P₂ ⟶ P₁} {π₃ : P₃ ⟶ S₃} {π₂ : P₂ ⟶ S₂} {π₁ : P₁ ⟶ S₁}
@@ -337,6 +362,7 @@ lemma bcSheafNat_comp {P₃ P₂ P₁ S₃ S₂ S₁ : Scheme.{u}}
         rw [← Category.assoc, MorphismProperty.Over.w α]
       simp only [hComp, Category.assoc, smallEtaleBaseChangeProj_comp_hom, hW]
   simpa only [Category.assoc, hunit12] using hpush
+
 private def restrictSiteAdj {X U : Scheme.{u}} (j : U ⟶ X) [Etale j] :
     ((Scheme.Etale.overEquivalence (Scheme.Etale.mk j)).inverse ⋙
       Over.forget (Scheme.Etale.mk j)) ⊣ j.smallEtaleBaseChange :=
@@ -384,6 +410,7 @@ private def restrictSiteAdj {X U : Scheme.{u}} (j : U ⟶ X) [Etale j] :
           exact (Category.assoc _ _ _).trans <| (cA (_ ≫ ·) h1).trans <|
             (Category.assoc _ _ _).symm.trans <| (cA (· ≫ sP j V) h2).trans <|
             (Category.id_comp _).trans (Category.id_comp _).symm) }
+
 private def restrictAdj {X U : Scheme.{u}} (j : U ⟶ X) [Etale j] :
     Scheme.Etale.sheafRestrict (Scheme.Etale.mk j) AddCommGrpCat.{u} ⊣ eF j :=
   (Adjunction.whiskerLeft AddCommGrpCat.{u} (restrictSiteAdj j).op).restrictFullyFaithful
@@ -393,6 +420,7 @@ private def restrictAdj {X U : Scheme.{u}} (j : U ⟶ X) [Etale j] :
       (Category.comp_id _).trans (Category.id_comp _).symm)
     (NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦
       (Category.comp_id _).trans (Category.id_comp _).symm)
+
 /-- **Étale Beck–Chevalley**: for a Cartesian square `hPb : IsPullback f π' π g` with `g` étale,
 the base-change natural transformation `(bcSheafNat hPb.w).app E : g^* π_* E ⟶ π'_* f^* E` is
 an isomorphism for every abelian étale sheaf `E`. -/
@@ -593,6 +621,7 @@ lemma isIso_bcSheafNat_of_etale {P' P T S : Scheme.{u}} {f : P' ⟶ P} {π' : P'
   have hIsoComp : IsIso (eRg.hom.app ((eF π).obj E) ≫ (bcSheafNat hPb.w).app E) :=
     hKey ▸ @IsIso.comp_isIso _ _ _ _ _ _ _ eRestBC.isIso_hom ((eF π').mapIso (eRf.app E)).isIso_hom
   exact IsIso.of_isIso_comp_left (eRg.hom.app ((eF π).obj E)) ((bcSheafNat hPb.w).app E)
+
 /-- Global-sections base-change natural transformation
 `Γ(Spec A, f^* π_* E) ⟶ Γ(ℙ^{N-1}_A, f_P^* E)` for any `f : Spec A ⟶ S`. -/
 def projBaseChangeNat {S : Scheme.{u}} (A : Type u) [CommRing A]
@@ -607,6 +636,7 @@ def projBaseChangeNat {S : Scheme.{u}} (A : Type u) [CommRing A]
     (Functor.associator _ _ _).hom ≫
     Functor.whiskerLeft _ (PaperLib.smallEtalePushforwardCompΓIso
       (projSpaceProj (Spec (.of A)) N)).hom
+
 /-- Componentwise formula for `projBaseChangeNat`. -/
 lemma projBaseChangeNat_app {S : Scheme.{u}} (A : Type u) [CommRing A]
     (f : Spec (.of A) ⟶ S) (N : ℕ)
@@ -618,6 +648,7 @@ lemma projBaseChangeNat_app {S : Scheme.{u}} (A : Type u) [CommRing A]
           ((PaperLib.EtaleCohomology.smallEtalePullback AddCommGrpCat.{u}
             (projSpaceBaseChangeMap f N)).obj E) :=
   (Category.id_comp _).trans (cA (_ ≫ ·) (Category.id_comp _))
+
 private lemma bcSquare_topStage_comm {T S S₀ : Scheme.{u}} (g : T ⟶ S) (h₁ : S ⟶ S₀)
     (h₂ : T ⟶ S₀) (hw : g ≫ h₁ = h₂) (N : ℕ) (E : EtSh (projSpaceOver S₀ N))
     (hTPT_g : IsTerminal ((sb (projSpaceBaseChangeMap g N)).obj
@@ -741,6 +772,7 @@ private lemma bcSquare_topStage_comm {T S S₀ : Scheme.{u}} (g : T ⟶ S) (h₁
     rw [reassoc_of% hN, ← ((eB h₂P).obj E).obj.map_comp, ← op_comp]
     congr 2; congr 1; exact hTPT_g.hom_ext _ _
   exact hNat.symm.trans (cA (· ≫ _) hγ.symm)
+
 /-- Projective space `ℙ^{N-1}_S` over a quasi-compact base scheme `S` is quasi-compact. -/
 lemma compactSpace_projSpaceOver (S : Scheme.{u}) [CompactSpace S] (N : ℕ) :
     CompactSpace (projSpaceOver S N) :=
@@ -748,6 +780,7 @@ lemma compactSpace_projSpaceOver (S : Scheme.{u}) [CompactSpace S] (N : ℕ) :
     ⟨fun _ _ ↦ (@Scheme.Hom.isProperMap _ _ (projSpaceProj S N)
       (instIsProperProjSpaceProj S N).toUniversallyClosed).isCompact_preimage⟩
   QuasiCompact.compactSpace_of_compactSpace (projSpaceProj S N)
+
 /-- Projective space `ℙ^{N-1}_S` over a quasi-separated base scheme `S` is quasi-separated. -/
 lemma quasiSeparatedSpace_projSpaceOver (S : Scheme.{u}) [QuasiSeparatedSpace S] (N : ℕ) :
     QuasiSeparatedSpace (projSpaceOver S N) :=
@@ -755,12 +788,14 @@ lemma quasiSeparatedSpace_projSpaceOver (S : Scheme.{u}) [QuasiSeparatedSpace S]
     (instIsProperProjSpaceProj S N).toIsSeparated.isClosedImmersion_diagonal
   have : QuasiSeparated (projSpaceProj S N) := ⟨inferInstance⟩
   quasiSeparatedSpace_of_quasiSeparated (projSpaceProj S N)
+
 /-- Structure morphism from stage `i` of the strict-Henselization diagram to `Spec R`. -/
 @[expose] def shStageMap (R Ω₀ : Type u) [CommRing R] [Field Ω₀] [Algebra R Ω₀]
     (i : (SmallModel (Neighbourhood R Ω₀))ᵒᵖ) :
     (strictHenselizationBaseDiagram R Ω₀).obj i ⟶ Spec (.of R) :=
   Spec.map (CommRingCat.ofHom (algebraMap R
     ((equivSmallModel (Neighbourhood R Ω₀)).inverse.obj i.unop).obj.left))
+
 /-- Transition compatibility of `shStageMap` along the strict-Henselization diagram. -/
 @[simp] lemma shStageMap_comp (R Ω₀ : Type u) [CommRing R] [Field Ω₀] [Algebra R Ω₀]
     {j i} (u : j ⟶ i) :
@@ -768,6 +803,7 @@ lemma quasiSeparatedSpace_projSpaceOver (S : Scheme.{u}) [QuasiSeparatedSpace S]
   change Spec.map _ ≫ Spec.map _ = Spec.map _; rw [← Spec.map_comp]; congr 1
   apply CommRingCat.hom_ext; ext r
   exact ((equivSmallModel (Neighbourhood R Ω₀)).inverse.map u.unop).hom.left.hom.commutes r
+
 /-- Limit-cone compatibility of `shStageMap` with `Spec (algebra R Ω₀) ⟶ Spec R`. -/
 @[simp] lemma shStageMap_lim (R Ω₀ : Type u) [CommRing R] [Field Ω₀] [Algebra R Ω₀] (i) :
     (strictHenselizationBaseCone R Ω₀).π.app i ≫ shStageMap R Ω₀ i =
@@ -776,12 +812,14 @@ lemma quasiSeparatedSpace_projSpaceOver (S : Scheme.{u}) [QuasiSeparatedSpace S]
   apply CommRingCat.hom_ext; ext r
   exact (TauCeti.StrictHenselization.stage R Ω₀
     ((equivSmallModel (Neighbourhood R Ω₀)).inverse.obj i.unop)).commutes r
+
 /-- Every stage morphism `shStageMap R Ω₀ i` is étale. -/
 lemma shStageMap_etale (R Ω₀ : Type u) [CommRing R] [Field Ω₀] [Algebra R Ω₀] (i) :
     Etale (shStageMap R Ω₀ i) :=
   (HasRingHomProperty.Spec_iff (P := @Etale)).mpr <| (RingHom.etale_algebraMap (R := R)
       (S := ((equivSmallModel (Neighbourhood R Ω₀)).inverse.obj i.unop).obj.left)).mpr
       (TauCeti.StrictHenselization.Neighbourhood.etale R Ω₀ _)
+
 /-- For `A = StrictHenselization.algebra R Ω₀` and `f : Spec A ⟶ Spec R`, global-sections base
 change `projBaseChangeNat` is an isomorphism on every abelian small étale sheaf `E` on
 `ℙ^{N-1}_{Spec R}`. -/
@@ -989,6 +1027,7 @@ lemma isIso_projBaseChangeNat_of_strictHenselization (R Ω₀ : Type u) [CommRin
           (have := preservesFiniteLimits_smallEtaleBaseChange (cP.π.app l)
            (hTPl_u.isTerminalObj (sb (cP.π.app l)) _).hom_ext _ _)
           t _ hsl_u
+
 /-- Derived base-change natural transformation
 `Rπ_{S*} ⋙ mapDPlus (f^* ⋙ Γ(Spec A)) ⟶ mapDPlus f_P^* ⋙ RΓ(ℙ^{N-1}_A)`
 for any morphism `f : Spec A ⟶ S` from a strictly Henselian local scheme `Spec A`. -/
@@ -1028,6 +1067,7 @@ for any morphism `f : Spec A ⟶ S` from a strictly Henselian local scheme `Spec
   (rightDerivedPlusCompExactIso pfS (pb ⋙ ΓA)).inv ≫
     F₁.rightDerivedFunctorPlus.rightDerivedDesc F₁.rightDerivedFunctorPlusUnit
       (CochainComplex.Plus.quasiIso _) _ β
+
 instance instCommShiftProjBaseChangeDerived {S : Scheme.{u}} (A : Type u) [CommRing A]
     [HenselianLocalRing A] [IsSepClosed (IsLocalRing.ResidueField A)] (f : Spec (.of A) ⟶ S)
     (N : ℕ) [HasDerivedCategory (Sheaf S.smallEtaleTopology AddCommGrpCat.{u})]
@@ -1075,6 +1115,7 @@ instance instCommShiftProjBaseChangeDerived {S : Scheme.{u}} (A : Type u) [CommR
   exact NatTrans.CommShift.comp (τ := (rightDerivedPlusCompExactIso pfS (eB f ⋙ ΓA)).inv)
     (τ' := F₁.rightDerivedFunctorPlus.rightDerivedDesc F₁.rightDerivedFunctorPlusUnit
       (CochainComplex.Plus.quasiIso _) _ β) ℤ
+
 /-- Compatibility of `projBaseChangeDerived` with `rightDerivedFunctorPlusUnit` and
 `projBaseChangeNat` on every bounded-below cochain complex `K`. -/
 lemma unit_comp_projBaseChangeDerived_app {S : Scheme.{u}} (A : Type u) [CommRing A]
@@ -1111,16 +1152,20 @@ lemma unit_comp_projBaseChangeDerived_app {S : Scheme.{u}} (A : Type u) [CommRin
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp, Category.comp_id,
     Category.assoc, DerivedCategory.Plus.Q.map_comp]; rfl
+
 private abbrev sPlus (C : Type*) [Category* C] [Abelian C] (p : ℤ) (X : C) :
     CochainComplex.Plus C := ⟨(CochainComplex.singleFunctor C p).obj X, p, inferInstance⟩
+
 private lemma ffWhiskerRight_preimageIso_hom {C D J : Type*} [Category* C] [Category* D]
     [Category* J] {F : C ⥤ D} (hF : F.FullyFaithful) {G H : J ⥤ C} (e : G ⋙ F ≅ H ⋙ F)
     (X : J) : F.map (((hF.whiskeringRight J).preimageIso e).hom.app X) = e.hom.app X :=
   NatTrans.congr_app ((hF.whiskeringRight J).map_preimage e.hom) X
+
 private lemma ffWhiskerRight_preimageIso_inv {C D J : Type*} [Category* C] [Category* D]
     [Category* J] {F : C ⥤ D} (hF : F.FullyFaithful) {G H : J ⥤ C} (e : G ⋙ F ≅ H ⋙ F)
     (X : J) : F.map (((hF.whiskeringRight J).preimageIso e).inv.app X) = e.inv.app X :=
   NatTrans.congr_app ((hF.whiskeringRight J).map_preimage e.inv) X
+
 private def toQSingle {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
     (p : ℤ) (X : C) : (DerivedCategory.Plus.singleFunctor C p).obj X ≅
       DerivedCategory.Plus.Q.obj (sPlus C p X) :=
@@ -1128,16 +1173,19 @@ private def toQSingle {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory 
     ((DerivedCategory.Plus.singleFunctorιIso C p).app X ≪≫
       (DerivedCategory.singleFunctorIsoCompQ C p).app X ≪≫
       (DerivedCategory.Plus.QCompιIso C).symm.app (sPlus C p X))
+
 private lemma toQSingle_ι_hom {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
     (p : ℤ) (X : C) : DerivedCategory.Plus.ι.map (toQSingle p X).hom =
       (DerivedCategory.Plus.singleFunctorιIso C p).hom.app X ≫
         (DerivedCategory.singleFunctorIsoCompQ C p).hom.app X ≫
         (DerivedCategory.Plus.QCompιIso C).inv.app (sPlus C p X) := by simp [toQSingle]
+
 private lemma toQSingle_ι_inv {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
     (p : ℤ) (X : C) : DerivedCategory.Plus.ι.map (toQSingle p X).inv =
       (DerivedCategory.Plus.QCompιIso C).hom.app (sPlus C p X) ≫
         (DerivedCategory.singleFunctorIsoCompQ C p).inv.app X ≫
         (DerivedCategory.Plus.singleFunctorιIso C p).inv.app X := by simp [toQSingle]
+
 private lemma mapCochainComplexPlusCompIso_inv_hom {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C₂]
     [Category* C₃] [Abelian C₁] [Abelian C₂] [Abelian C₃] (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
     [F.Additive] [G.Additive] (K : CochainComplex.Plus C₁) :
@@ -1150,6 +1198,7 @@ private lemma mapCochainComplexPlusCompIso_inv_hom {C₁ C₂ C₃ : Type*} [Cat
       Functor.isoWhiskerLeft _ (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (.up ℤ)) ≪≫
       (F ⋙ G).mapCochainComplexPlusCompι.symm) K
   exact h.trans (by simp [Functor.mapCochainComplexPlusCompι])
+
 private lemma singlePlusRightDerivedComparison_eq {C₁ C₂ : Type*} [Category* C₁] [Category* C₂]
     [Abelian C₁] [Abelian C₂] [EnoughInjectives C₁] [HasDerivedCategory C₁] [HasDerivedCategory C₂]
     (F : C₁ ⥤ C₂) [F.Additive] (p : ℤ) (X : C₁) :
@@ -1159,6 +1208,7 @@ private lemma singlePlusRightDerivedComparison_eq {C₁ C₂ : Type*} [Category*
           ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) p).inv.app X)) ≫
         F.rightDerivedFunctorPlusUnit.app (sPlus C₁ p X) ≫
         F.rightDerivedFunctorPlus.map (toQSingle p X).inv := rfl
+
 private lemma mapDPlus_toQSingle_inv {C₁ C₂ : Type*} [Category* C₁] [Category* C₂]
     [Abelian C₁] [Abelian C₂] [HasDerivedCategory C₁] [HasDerivedCategory C₂]
     (F : C₁ ⥤ C₂) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -1213,6 +1263,7 @@ private lemma mapDPlus_toQSingle_inv {C₁ C₂ : Type*} [Category* C₁] [Categ
       DerivedCategory.Plus.ι.map ((mapDPlusSingleIso F p).inv.app X)
   rw [mapDPlusFactors_iota_inv, toQSingle_ι_inv, toQSingle_ι_inv, mapDPlusSingleIso_iota_inv]
   exact hBody
+
 /-- Compatibility of `projBaseChangeDerived` with `singlePlusRightDerivedComparison` in any
 cohomological degree `p : ℤ`. -/
 lemma projBaseChangeDerived_singlePlusComparison {S : Scheme.{u}} (A : Type u) [CommRing A]

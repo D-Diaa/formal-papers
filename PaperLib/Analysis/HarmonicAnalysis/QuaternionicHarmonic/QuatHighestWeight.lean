@@ -63,17 +63,21 @@ private lemma ite_and_zero_poly {n : ℕ} {P Q : Prop} [Decidable P] [Decidable 
 private lemma quatPolyLieLeft_zero_right {n : ℕ}
     (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ) : quatPolyLieLeft M 0 = 0 := by
   rw [← quatPolyLieLeftDerivation_apply, map_zero]
+
 private lemma quatPolyLieLeft_neg_right {n : ℕ} (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ)
     (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieLeft M (-P) = -quatPolyLieLeft M P := by
   rw [← quatPolyLieLeftDerivation_apply, map_neg, quatPolyLieLeftDerivation_apply]
+
 private lemma quatPolyLieLeft_ite {n : ℕ} (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ)
     {C : Prop} [Decidable C] (P Q : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieLeft M (if C then P else Q) =
       if C then quatPolyLieLeft M P else quatPolyLieLeft M Q := by split_ifs <;> rfl
+
 private lemma quatPolyLieRight_zero_right {n : ℕ} (N : Matrix (Fin 2) (Fin 2) ℂ) :
     quatPolyLieRight (n := n) N 0 = 0 := by
   rw [← quatPolyLieRightDerivation_apply, map_zero]
+
 private lemma quatPolyLieRight_neg_right {n : ℕ} (N : Matrix (Fin 2) (Fin 2) ℂ)
     (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieRight N (-P) = -quatPolyLieRight N P := by

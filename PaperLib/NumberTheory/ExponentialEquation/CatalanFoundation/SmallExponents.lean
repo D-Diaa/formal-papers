@@ -375,7 +375,9 @@ private structure EisenInt where
   deriving DecidableEq
 
 private def EisenInt.norm (x : EisenInt) : ℤ := x.a ^ 2 - x.a * x.b + x.b ^ 2
+
 private def EisenInt.conj (x : EisenInt) : EisenInt := ⟨x.a - x.b, -x.b⟩
+
 private def eMul (x y : EisenInt) : EisenInt :=
   ⟨x.a * y.a - x.b * y.b, x.a * y.b + x.b * y.a - x.b * y.b⟩
 
@@ -419,16 +421,24 @@ private instance instEisenIntCommRing : CommRing EisenInt where
     · exact neg_zero.symm
 
 private lemma EisenInt.add_a (x y : EisenInt) : (x + y).a = x.a + y.a := rfl
+
 private lemma EisenInt.add_b (x y : EisenInt) : (x + y).b = x.b + y.b := rfl
+
 private lemma EisenInt.sub_a (x y : EisenInt) : (x - y).a = x.a - y.a := rfl
+
 private lemma EisenInt.sub_b (x y : EisenInt) : (x - y).b = x.b - y.b := rfl
+
 private lemma EisenInt.mul_a (x y : EisenInt) : (x * y).a = x.a * y.a - x.b * y.b := rfl
+
 private lemma EisenInt.mul_b (x y : EisenInt) :
     (x * y).b = x.a * y.b + x.b * y.a - x.b * y.b := rfl
+
 private lemma EisenInt.norm_mul (x y : EisenInt) : (x * y).norm = x.norm * y.norm := by
   simp only [EisenInt.norm, EisenInt.mul_a, EisenInt.mul_b]; ring
+
 private lemma EisenInt.norm_nonneg (x : EisenInt) : 0 ≤ x.norm := by
   unfold EisenInt.norm; nlinarith [sq_nonneg (2 * x.a - x.b), sq_nonneg x.b]
+
 private lemma EisenInt.norm_eq_zero {x : EisenInt} : x.norm = 0 ↔ x = 0 := by
   refine ⟨fun h => ?_, fun h => by subst h; decide⟩
   unfold EisenInt.norm at h

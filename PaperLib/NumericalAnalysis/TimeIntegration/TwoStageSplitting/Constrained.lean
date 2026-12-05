@@ -84,8 +84,10 @@ section ManifoldPredicates
 
 /-- Position configuration constraint `g q = 0`. -/
 def IsConstrainedPosition {E F : Type*} [Zero F] (g : E → F) (q : E) : Prop := g q = 0
+
 lemma isConstrainedPosition_def {E F : Type*} [Zero F] (g : E → F) (q : E) :
     IsConstrainedPosition g q = (g q = 0) := rfl
+
 @[simp, grind =] lemma isConstrainedPosition_iff {E F : Type*} [Zero F] {g : E → F} {q : E} :
     IsConstrainedPosition g q ↔ g q = 0 := Iff.rfl
 
@@ -96,10 +98,13 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Velocity constraint `fderiv ℝ g q (Minv p) = 0` along `(q, p)`. -/
 def IsConstrainedVelocity (g : E → F) (Minv : E →L[ℝ] E) (q p : E) : Prop :=
   fderiv ℝ g q (Minv p) = 0
+
 lemma isConstrainedVelocity_def (g : E → F) (Minv : E →L[ℝ] E) (q p : E) :
     IsConstrainedVelocity g Minv q p = (fderiv ℝ g q (Minv p) = 0) := rfl
+
 @[simp, grind =] lemma isConstrainedVelocity_iff {g : E → F} {Minv : E →L[ℝ] E} {q p : E} :
     IsConstrainedVelocity g Minv q p ↔ fderiv ℝ g q (Minv p) = 0 := Iff.rfl
+
 /-- Negating momentum preserves `IsConstrainedVelocity`. -/
 lemma isConstrainedVelocity_neg {g : E → F} {Minv : E →L[ℝ] E} {q p : E}
     (hv : IsConstrainedVelocity g Minv q p) : IsConstrainedVelocity g Minv q (-p) := by
@@ -108,20 +113,26 @@ lemma isConstrainedVelocity_neg {g : E → F} {Minv : E →L[ℝ] E} {q p : E}
 /-- Full constrained phase-space state `g z.1 = 0 ∧ fderiv ℝ g z.1 (Minv z.2) = 0`. -/
 def IsConstrainedState (g : E → F) (Minv : E →L[ℝ] E) (z : E × E) : Prop :=
   g z.1 = 0 ∧ fderiv ℝ g z.1 (Minv z.2) = 0
+
 lemma isConstrainedState_def (g : E → F) (Minv : E →L[ℝ] E) (z : E × E) :
     IsConstrainedState g Minv z = (g z.1 = 0 ∧ fderiv ℝ g z.1 (Minv z.2) = 0) := rfl
+
 @[simp, grind =] lemma isConstrainedState_iff {g : E → F} {Minv : E →L[ℝ] E} {z : E × E} :
     IsConstrainedState g Minv z ↔ g z.1 = 0 ∧ fderiv ℝ g z.1 (Minv z.2) = 0 := Iff.rfl
+
 /-- Decomposition of `IsConstrainedState` into position and velocity constraints. -/
 lemma isConstrainedState_iff_position_velocity {g : E → F} {Minv : E →L[ℝ] E} {z : E × E} :
     IsConstrainedState g Minv z ↔
       IsConstrainedPosition g z.1 ∧ IsConstrainedVelocity g Minv z.1 z.2 := Iff.rfl
+
 /-- Position constraint projection from `IsConstrainedState`. -/
 lemma IsConstrainedState.position {g : E → F} {Minv : E →L[ℝ] E} {z : E × E}
     (hz : IsConstrainedState g Minv z) : IsConstrainedPosition g z.1 := hz.1
+
 /-- Velocity constraint projection from `IsConstrainedState`. -/
 lemma IsConstrainedState.velocity {g : E → F} {Minv : E →L[ℝ] E} {z : E × E}
     (hz : IsConstrainedState g Minv z) : IsConstrainedVelocity g Minv z.1 z.2 := hz.2
+
 /-- Momentum negation preserves `IsConstrainedState`. -/
 lemma IsConstrainedState.velFlip {g : E → F} {Minv : E →L[ℝ] E} {z : E × E}
     (hz : IsConstrainedState g Minv z) : IsConstrainedState g Minv (z.1, -z.2) :=
@@ -130,30 +141,38 @@ lemma IsConstrainedState.velFlip {g : E → F} {Minv : E →L[ℝ] E} {z : E × 
 /-- Tangent vector condition `fderiv ℝ g q δz.1 = 0` along the configuration constraint
 `g(q) = 0` at base position `q`. -/
 def IsConstrainedTangent (g : E → F) (q : E) (δz : E × E) : Prop := fderiv ℝ g q δz.1 = 0
+
 lemma isConstrainedTangent_def (g : E → F) (q : E) (δz : E × E) :
     IsConstrainedTangent g q δz = (fderiv ℝ g q δz.1 = 0) := rfl
+
 @[simp, grind =] lemma isConstrainedTangent_iff {g : E → F} {q : E} {δz : E × E} :
     IsConstrainedTangent g q δz ↔ fderiv ℝ g q δz.1 = 0 := Iff.rfl
+
 lemma isConstrainedTangent_zero (g : E → F) (q : E) :
     IsConstrainedTangent g q (0 : E × E) := by simp [IsConstrainedTangent]
+
 /-- Addition preserves `IsConstrainedTangent`. -/
 lemma isConstrainedTangent_add {g : E → F} {q : E} {u v : E × E}
     (hu : IsConstrainedTangent g q u) (hv : IsConstrainedTangent g q v) :
     IsConstrainedTangent g q (u + v) := by
   simp only [isConstrainedTangent_iff, Prod.fst_add, map_add] at hu hv ⊢; rw [hu, hv, add_zero]
+
 /-- Scalar multiplication preserves `IsConstrainedTangent`. -/
 lemma isConstrainedTangent_smul {g : E → F} {q : E} (c : ℝ) {u : E × E}
     (hu : IsConstrainedTangent g q u) : IsConstrainedTangent g q (c • u) := by
   simp only [isConstrainedTangent_iff, Prod.smul_fst, map_smul] at hu ⊢; rw [hu, smul_zero]
+
 /-- Negation preserves `IsConstrainedTangent`. -/
 lemma isConstrainedTangent_neg {g : E → F} {q : E} {u : E × E}
     (hu : IsConstrainedTangent g q u) : IsConstrainedTangent g q (-u) := by
   simpa using isConstrainedTangent_smul (-1 : ℝ) hu
+
 /-- Subtraction preserves `IsConstrainedTangent`. -/
 lemma isConstrainedTangent_sub {g : E → F} {q : E} {u v : E × E}
     (hu : IsConstrainedTangent g q u) (hv : IsConstrainedTangent g q v) :
     IsConstrainedTangent g q (u - v) := by
   simpa [sub_eq_add_neg] using isConstrainedTangent_add hu (isConstrainedTangent_neg hv)
+
 lemma isConstrainedTangent_zero_constraint (q : E) (δz : E × E) :
     IsConstrainedTangent (fun _ : E ↦ (0 : F)) q δz := by simp [IsConstrainedTangent]
 end DifferentialManifold
@@ -227,10 +246,12 @@ theorem exists_isGeneralizedRattleStep_iff_unscaled {Minv : E →L[ℝ] E} {grad
 def IsStandardRattleStep (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (h : ℝ) (z₀ z₁ : E × E) (μ₁ μ₂ : F) : Prop :=
   IsGeneralizedRattleStep Minv gradV g (h / 2) h (h / 2) z₀ z₁ μ₁ μ₂
+
 lemma isStandardRattleStep_def (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (h : ℝ) (z₀ z₁ : E × E) (μ₁ μ₂ : F) :
     IsStandardRattleStep Minv gradV g h z₀ z₁ μ₁ μ₂ =
       IsGeneralizedRattleStep Minv gradV g (h / 2) h (h / 2) z₀ z₁ μ₁ μ₂ := rfl
+
 @[simp, grind =] lemma isStandardRattleStep_iff {Minv : E →L[ℝ] E} {gradV : E → E} {g : E → F}
     {h : ℝ} {z₀ z₁ : E × E} {μ₁ μ₂ : F} :
     IsStandardRattleStep Minv gradV g h z₀ z₁ μ₁ μ₂ ↔
@@ -241,11 +262,13 @@ lemma isStandardRattleStep_def (Minv : E →L[ℝ] E) (gradV : E → E) (g : E �
 def IsConstrainedTwoStageHalf1Step (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (b h : ℝ) (z₀ z₁ : E × E) (μ₁ μ₂ : F) : Prop :=
   IsGeneralizedRattleStep Minv gradV g (b * h) (h / 2) ((1 / 2 - b) * h) z₀ z₁ μ₁ μ₂
+
 lemma isConstrainedTwoStageHalf1Step_def (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (b h : ℝ) (z₀ z₁ : E × E) (μ₁ μ₂ : F) :
     IsConstrainedTwoStageHalf1Step Minv gradV g b h z₀ z₁ μ₁ μ₂ =
       IsGeneralizedRattleStep Minv gradV g (b * h) (h / 2) ((1 / 2 - b) * h)
         z₀ z₁ μ₁ μ₂ := rfl
+
 @[simp, grind =] lemma isConstrainedTwoStageHalf1Step_iff {Minv : E →L[ℝ] E} {gradV : E → E}
     {g : E → F} {b h : ℝ} {z₀ z₁ : E × E} {μ₁ μ₂ : F} :
     IsConstrainedTwoStageHalf1Step Minv gradV g b h z₀ z₁ μ₁ μ₂ ↔
@@ -271,11 +294,13 @@ theorem isConstrainedTwoStageHalf1Step_unscaled_iff (Minv : E →L[ℝ] E) (grad
 def IsConstrainedTwoStageHalf2Step (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (b h : ℝ) (z₀ z₁ : E × E) (μ₁ μ₂ : F) : Prop :=
   IsGeneralizedRattleStep Minv gradV g ((1 / 2 - b) * h) (h / 2) (b * h) z₀ z₁ μ₁ μ₂
+
 lemma isConstrainedTwoStageHalf2Step_def (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (b h : ℝ) (z₀ z₁ : E × E) (μ₁ μ₂ : F) :
     IsConstrainedTwoStageHalf2Step Minv gradV g b h z₀ z₁ μ₁ μ₂ =
       IsGeneralizedRattleStep Minv gradV g ((1 / 2 - b) * h) (h / 2) (b * h)
         z₀ z₁ μ₁ μ₂ := rfl
+
 @[simp, grind =] lemma isConstrainedTwoStageHalf2Step_iff {Minv : E →L[ℝ] E} {gradV : E → E}
     {g : E → F} {b h : ℝ} {z₀ z₁ : E × E} {μ₁ μ₂ : F} :
     IsConstrainedTwoStageHalf2Step Minv gradV g b h z₀ z₁ μ₁ μ₂ ↔
@@ -300,11 +325,13 @@ def IsConstrainedTwoStageStep (Minv : E →L[ℝ] E) (gradV : E → E) (g : E �
     (b h : ℝ) (z₀ z_mid z₁ : E × E) (μ₁ μ₂ μ₃ μ₄ : F) : Prop :=
   IsConstrainedTwoStageHalf1Step Minv gradV g b h z₀ z_mid μ₁ μ₂ ∧
     IsConstrainedTwoStageHalf2Step Minv gradV g b h z_mid z₁ μ₃ μ₄
+
 lemma isConstrainedTwoStageStep_def (Minv : E →L[ℝ] E) (gradV : E → E) (g : E → F)
     (b h : ℝ) (z₀ z_mid z₁ : E × E) (μ₁ μ₂ μ₃ μ₄ : F) :
     IsConstrainedTwoStageStep Minv gradV g b h z₀ z_mid z₁ μ₁ μ₂ μ₃ μ₄ =
       (IsConstrainedTwoStageHalf1Step Minv gradV g b h z₀ z_mid μ₁ μ₂ ∧
         IsConstrainedTwoStageHalf2Step Minv gradV g b h z_mid z₁ μ₃ μ₄) := rfl
+
 @[simp, grind =] lemma isConstrainedTwoStageStep_iff {Minv : E →L[ℝ] E} {gradV : E → E}
     {g : E → F} {b h : ℝ} {z₀ z_mid z₁ : E × E} {μ₁ μ₂ μ₃ μ₄ : F} :
     IsConstrainedTwoStageStep Minv gradV g b h z₀ z_mid z₁ μ₁ μ₂ μ₃ μ₄ ↔
@@ -332,8 +359,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Canonical symplectic $2$-form `⟪u.1, v.2⟫_ℝ - ⟪u.2, v.1⟫_ℝ` on `(q, p) ∈ E × E`. -/
 def canonicalSymplecticForm (u v : E × E) : ℝ := ⟪u.1, v.2⟫_ℝ - ⟪u.2, v.1⟫_ℝ
+
 lemma canonicalSymplecticForm_def (u v : E × E) :
     canonicalSymplecticForm u v = ⟪u.1, v.2⟫_ℝ - ⟪u.2, v.1⟫_ℝ := rfl
+
 @[simp, grind =] lemma canonicalSymplecticForm_apply (u v : E × E) :
     canonicalSymplecticForm u v = ⟪u.1, v.2⟫_ℝ - ⟪u.2, v.1⟫_ℝ := rfl
 
@@ -381,12 +410,14 @@ def IsConstrainedSymplecticAt (g : E → F) (Φ : E × E → E × E) (z₀ : E �
     (∀ u : E × E, IsConstrainedTangent g z₀.1 u → IsConstrainedTangent g (Φ z₀).1 (L u)) ∧
     ∀ u v : E × E, IsConstrainedTangent g z₀.1 u → IsConstrainedTangent g z₀.1 v →
       canonicalSymplecticForm (L u) (L v) = canonicalSymplecticForm u v
+
 lemma isConstrainedSymplecticAt_def (g : E → F) (Φ : E × E → E × E) (z₀ : E × E) :
     IsConstrainedSymplecticAt g Φ z₀ =
       (∃ L : (E × E) →L[ℝ] (E × E), HasFDerivAt Φ L z₀ ∧
         (∀ u : E × E, IsConstrainedTangent g z₀.1 u → IsConstrainedTangent g (Φ z₀).1 (L u)) ∧
         ∀ u v : E × E, IsConstrainedTangent g z₀.1 u → IsConstrainedTangent g z₀.1 v →
           canonicalSymplecticForm (L u) (L v) = canonicalSymplecticForm u v) := rfl
+
 @[simp, grind =] lemma isConstrainedSymplecticAt_iff {g : E → F} {Φ : E × E → E × E}
     {z₀ : E × E} :
     IsConstrainedSymplecticAt g Φ z₀ ↔
@@ -1050,8 +1081,10 @@ section ConcreteWitness
 /-- Spherical / circular holonomic constraint `g(q) = (‖q‖^2 - L^2) / 2` on a normed space `E`. -/
 noncomputable def sphereConstraint {E : Type*} [NormedAddCommGroup E] (L : ℝ) (q : E) : ℝ :=
   (‖q‖ ^ 2 - L ^ 2) / 2
+
 lemma sphereConstraint_def {E : Type*} [NormedAddCommGroup E] (L : ℝ) (q : E) :
     sphereConstraint L q = (‖q‖ ^ 2 - L ^ 2) / 2 := rfl
+
 @[simp, grind =] lemma sphereConstraint_apply {E : Type*} [NormedAddCommGroup E] (L : ℝ) (q : E) :
     sphereConstraint L q = (‖q‖ ^ 2 - L ^ 2) / 2 := rfl
 

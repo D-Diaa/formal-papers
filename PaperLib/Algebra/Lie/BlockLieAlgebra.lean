@@ -307,6 +307,7 @@ variable {F A : Type*} [CommRing F] [AddCommGroup A]
 
 @[simp, grind =] theorem toAlg_ofAlg (x : AddMonoidAlgebra F A) :
     (ofAlg (g := g) (f := f) (hf := hf) (hgf := hgf) x).toAlg = x := rfl
+
 @[simp, grind =] theorem ofAlg_toAlg (x : BlockLie g f hf hgf) : ofAlg x.toAlg = x := rfl
 
 /-- Injectivity of `LieAlgebra.BlockLie.toAlg`. -/
@@ -315,23 +316,35 @@ theorem toAlg_injective :
   fun _ _ h ↦ BlockLie.ext h
 
 noncomputable instance instZero : Zero (BlockLie g f hf hgf) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (BlockLie g f hf hgf) := ⟨fun x y ↦ ⟨x.toAlg + y.toAlg⟩⟩
+
 noncomputable instance instNeg : Neg (BlockLie g f hf hgf) := ⟨fun x ↦ ⟨-x.toAlg⟩⟩
+
 noncomputable instance instSub : Sub (BlockLie g f hf hgf) := ⟨fun x y ↦ ⟨x.toAlg - y.toAlg⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (BlockLie g f hf hgf) := ⟨fun n x ↦ ⟨n • x.toAlg⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (BlockLie g f hf hgf) := ⟨fun z x ↦ ⟨z • x.toAlg⟩⟩
+
 noncomputable instance instSMul : SMul F (BlockLie g f hf hgf) := ⟨fun c x ↦ ⟨c • x.toAlg⟩⟩
+
 noncomputable instance instBracket : Bracket (BlockLie g f hf hgf) (BlockLie g f hf hgf) :=
   ⟨fun x y ↦ ⟨blockBracket g f x.toAlg y.toAlg⟩⟩
 
 @[simp, grind =] theorem toAlg_zero : (0 : BlockLie g f hf hgf).toAlg = 0 := rfl
+
 @[simp, grind =] theorem toAlg_add (x y : BlockLie g f hf hgf) :
     (x + y).toAlg = x.toAlg + y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_neg (x : BlockLie g f hf hgf) : (-x).toAlg = -x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_sub (x y : BlockLie g f hf hgf) :
     (x - y).toAlg = x.toAlg - y.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_smul (c : F) (x : BlockLie g f hf hgf) :
     (c • x).toAlg = c • x.toAlg := rfl
+
 @[simp, grind =] theorem toAlg_lie (x y : BlockLie g f hf hgf) :
     ⁅x, y⁆.toAlg = blockBracket g f x.toAlg y.toAlg := rfl
 
@@ -377,9 +390,11 @@ theorem u_def (a : A) : (u a : BlockLie g f hf hgf) = ⟨AddMonoidAlgebra.single
 
 @[simp, grind =] theorem toAlg_u (a : A) :
     (u a : BlockLie g f hf hgf).toAlg = AddMonoidAlgebra.single a 1 := rfl
+
 @[simp, grind =] theorem toFinsuppEquiv_u (a : A) :
     toFinsuppEquiv (u a : BlockLie g f hf hgf) = Finsupp.single a 1 := by
   ext c; change (u a : BlockLie g f hf hgf).toAlg.coeff c = (Finsupp.single a 1) c; simp
+
 @[simp, grind =] theorem toFinsuppEquiv_symm_single (a : A) (r : F) :
     (toFinsuppEquiv : BlockLie g f hf hgf ≃ₗ[F] (A →₀ F)).symm (Finsupp.single a r) =
       r • u a := by

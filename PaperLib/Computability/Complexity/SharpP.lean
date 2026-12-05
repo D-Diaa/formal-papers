@@ -80,6 +80,7 @@ lemma allBoolListsLe_def (B : ℕ) :
   cases B <;> rfl
 
 @[simp, grind =] lemma allBoolListsLe_zero : allBoolListsLe 0 = [[]] := rfl
+
 @[simp, grind =] lemma allBoolListsLe_succ (B : ℕ) :
     allBoolListsLe (B + 1) =
       [] :: ((allBoolListsLe B).map (false :: ·) ++ (allBoolListsLe B).map (true :: ·)) := rfl
@@ -246,6 +247,7 @@ namespace OracleFinTM2
 
 /-- Decidable equality on stack indices of an `OracleFinTM2`. -/
 instance decidableEqK (tm : OracleFinTM2) : DecidableEq tm.K := tm.kDecidableEq
+
 /-- Inhabited instance on the internal state type of an `OracleFinTM2`. -/
 instance inhabitedσ (tm : OracleFinTM2) : Inhabited tm.σ := ⟨tm.initialState⟩
 
@@ -1099,22 +1101,28 @@ section PermVerifierHelpers
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   ComputableInPolyTime.comp (ComputableInPolyTime.prodMk hf hg) computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   ComputableInPolyTime.comp (ComputableInPolyTime.prodMk hf hg) computableInPolyTime_mul_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   ComputableInPolyTime.comp (ComputableInPolyTime.prodMk hf hg) computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=

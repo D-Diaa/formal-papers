@@ -689,11 +689,14 @@ theorem indepNum_singleEdgeFin2 : singleEdgeFin2.indepNum = 1 := by
   rw [hcomp, indepNum_complete (by decide), Fintype.card_fin]; decide
 
 private def b00 : Lex (Fin 2 → Fin 2) := toLex (fun _ ↦ 0)
+
 private def b01 : Lex (Fin 2 → Fin 2) := toLex (fun i ↦ if i = 0 then 0 else 1)
+
 private def b10 : Lex (Fin 2 → Fin 2) := toLex (fun i ↦ if i = 0 then 1 else 0)
 
 private lemma lt_b00_b01 : b00 < b01 :=
   ⟨1, fun j hj ↦ by fin_cases j <;> [simp [b00, b01]; exact absurd hj (lt_irrefl 1)], by decide⟩
+
 private lemma lt_b01_b10 : b01 < b10 := ⟨0, fun _ hj ↦ absurd hj (Fin.not_lt_zero _), by decide⟩
 
 /-- Concrete non-vacuity witness for `cliqueNum`, `indepNum`, and `Pi.firstDiff` on `Fin 2`. -/

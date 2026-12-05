@@ -52,32 +52,40 @@ section Sharpness
 /-- A `FourierLayer` is **spatially homogeneous** (bias-free) if `L.bias = 0`. -/
 def FourierLayer.IsSpatiallyHomogeneous {d m n : ℕ} (L : FourierLayer d m n) : Prop :=
   L.bias = 0
+
 /-- Definitional unfolding of `FourierLayer.IsSpatiallyHomogeneous`. -/
 theorem FourierLayer.isSpatiallyHomogeneous_def {d m n : ℕ} (L : FourierLayer d m n) :
     L.IsSpatiallyHomogeneous ↔ L.bias = 0 := by rfl
+
 /-- Characterization of `FourierLayer.IsSpatiallyHomogeneous`. -/
 @[simp, grind =]
 theorem FourierLayer.isSpatiallyHomogeneous_iff {d m n : ℕ} (L : FourierLayer d m n) :
     L.IsSpatiallyHomogeneous ↔ L.bias = 0 := by rfl
+
 /-- A `FourierLayer` has **spatially constant bias** if `L.bias` is a constant vector on
 `UnitAddTorus (Fin d)`. -/
 def FourierLayer.HasConstantBias {d m n : ℕ} (L : FourierLayer d m n) : Prop :=
   ∃ c : EuclideanSpace ℝ (Fin n), ∀ x : UnitAddTorus (Fin d), L.bias x = c
+
 /-- Definitional unfolding of `FourierLayer.HasConstantBias`. -/
 theorem FourierLayer.hasConstantBias_def {d m n : ℕ} (L : FourierLayer d m n) : L.HasConstantBias ↔
     ∃ c : EuclideanSpace ℝ (Fin n), ∀ x, L.bias x = c := by rfl
+
 /-- Every spatially homogeneous `FourierLayer` has constant bias (`0`). -/
 theorem FourierLayer.IsSpatiallyHomogeneous.hasConstantBias {d m n : ℕ} {L : FourierLayer d m n}
     (hL : L.IsSpatiallyHomogeneous) : L.HasConstantBias :=
   ⟨0, fun x ↦ by rw [hL]; rfl⟩
+
 /-- Every layer in a `FourierChain` has `bias = 0`. -/
 def FourierChain.IsBiasFree {d : ℕ} : {m n : ℕ} → FourierChain d m n → Prop
   | _, _, .single L => L.IsSpatiallyHomogeneous
   | _, _, .cons head tail => head.IsSpatiallyHomogeneous ∧ tail.IsBiasFree
+
 /-- Every layer in a `FourierChain` has spatially constant bias. -/
 def FourierChain.HasConstantBias {d : ℕ} : {m n : ℕ} → FourierChain d m n → Prop
   | _, _, .single L => L.HasConstantBias
   | _, _, .cons head tail => head.HasConstantBias ∧ tail.HasConstantBias
+
 /-- `IsBiasFree` implies `HasConstantBias` for `FourierChain`. -/
 theorem FourierChain.IsBiasFree.hasConstantBias {d m n : ℕ} {c : FourierChain d m n} (hc :
     c.IsBiasFree) : c.HasConstantBias := by
@@ -85,26 +93,32 @@ theorem FourierChain.IsBiasFree.hasConstantBias {d m n : ℕ} {c : FourierChain 
   | single L => exact FourierLayer.IsSpatiallyHomogeneous.hasConstantBias hc
   | cons head tail ih =>
       exact ⟨FourierLayer.IsSpatiallyHomogeneous.hasConstantBias hc.1, ih hc.2⟩
+
 /-- A `FourierNeuralOperator` is **bias-free** if `lift.bias = 0`, `proj.bias = 0`, and every
 Fourier layer has `bias = 0`. -/
 def FourierNeuralOperator.IsBiasFree {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) : Prop
     :=
   N.lift.bias = 0 ∧ N.proj.bias = 0 ∧ N.chain.IsBiasFree
+
 /-- Definitional unfolding of `FourierNeuralOperator.IsBiasFree`. -/
 theorem FourierNeuralOperator.isBiasFree_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u)
     : N.IsBiasFree ↔ N.lift.bias = 0 ∧ N.proj.bias = 0 ∧ N.chain.IsBiasFree := by rfl
+
 /-- A `FourierNeuralOperator` has **spatially constant biases** if every layer in `N.chain` has
 spatially constant bias. -/
 def FourierNeuralOperator.HasConstantBias {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u) :
     Prop :=
   N.chain.HasConstantBias
+
 /-- Definitional unfolding of `FourierNeuralOperator.HasConstantBias`. -/
 theorem FourierNeuralOperator.hasConstantBias_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a
     d_u) : N.HasConstantBias ↔ N.chain.HasConstantBias := by rfl
+
 /-- Every bias-free `FourierNeuralOperator` has spatially constant biases. -/
 theorem FourierNeuralOperator.IsBiasFree.hasConstantBias {d d_a d_u : ℕ} {N : FourierNeuralOperator
     d d_a d_u} (hN : N.IsBiasFree) : N.HasConstantBias :=
   FourierChain.IsBiasFree.hasConstantBias hN.2.2
+
 /-- Translation equivariance of `matrixTorusConv` under `x ↦ x - h`. -/
 theorem matrixTorusConv_translate_sub {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)) (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (h x : UnitAddTorus (Fin d)) :
@@ -114,16 +128,19 @@ theorem matrixTorusConv_translate_sub {d m n : ℕ} (κ : Matrix (Fin n) (Fin m)
   rw [← integral_sub_right_eq_self (fun y : UnitAddTorus (Fin d) ↦ κ i j (x - h - y) * (v y) j) h]
   exact integral_congr_ae (Eventually.of_forall fun y ↦ by
     dsimp only; rw [show x - h - (y - h) = x - y by abel])
+
 /-- Translation equivariance of `matrixTorusConv` under `x ↦ x + h`. -/
 theorem matrixTorusConv_translate_add {d m n : ℕ} (κ : Matrix (Fin n) (Fin m) (UnitAddTorus (Fin d)
     → ℝ)) (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (h x : UnitAddTorus (Fin d)) :
     matrixTorusConv κ (fun y ↦ v (y + h)) x = matrixTorusConv κ v (x + h) := by
   simpa only [sub_neg_eq_add] using matrixTorusConv_translate_sub κ v (-h) x
+
 private theorem layer_evalFn_translate_sub {d m n : ℕ} {L : FourierLayer d m n} (hL :
     L.HasConstantBias) (σ : ℝ → ℝ) (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (h :
     UnitAddTorus (Fin d)) : L.evalFn σ (fun y ↦ v (y - h)) = fun x ↦ L.evalFn σ v (x - h) := by
   obtain ⟨c, hc⟩ := hL
   ext x i; simp only [FourierLayer.evalFn_apply, matrixTorusConv_translate_sub, hc x, hc (x - h)]
+
 private theorem chain_evalFn_translate_sub {d m n : ℕ} {c : FourierChain d m n} (hc :
     c.HasConstantBias) (σ : ℝ → ℝ) (v : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)) (h :
     UnitAddTorus (Fin d)) : c.evalFn σ (fun y ↦ v (y - h)) = fun x ↦ c.evalFn σ v (x - h) := by
@@ -132,6 +149,7 @@ private theorem chain_evalFn_translate_sub {d m n : ℕ} {c : FourierChain d m n
   | cons head tail ih =>
       simp only [FourierChain.evalFn_cons]
       rw [layer_evalFn_translate_sub hc.1 σ v h, ih hc.2 (head.evalFn σ v)]
+
 /-- **Exact translation equivariance**: every `FourierNeuralOperator` with spatially constant
 biases commutes with spatial shifts $(\tau_h v)(x) = v(x - h)$. -/
 theorem FourierNeuralOperator.HasConstantBias.evalFn_translate_sub {d d_a d_u : ℕ} {N :
@@ -143,12 +161,14 @@ theorem FourierNeuralOperator.HasConstantBias.evalFn_translate_sub {d d_a d_u : 
     ext y; simp only [FourierNeuralOperator.liftFn_apply]
   simp only [FourierNeuralOperator.evalFn_apply, hlift]
   rw [chain_evalFn_translate_sub hN σ (N.liftFn v) h]
+
 /-- Exact translation equivariance of a constant-bias `FourierNeuralOperator` under `x ↦ x + h`. -/
 theorem FourierNeuralOperator.HasConstantBias.evalFn_translate_add {d d_a d_u : ℕ} {N :
     FourierNeuralOperator d d_a d_u} (hN : N.HasConstantBias) (σ : ℝ → ℝ) (v : UnitAddTorus (Fin d)
     → EuclideanSpace ℝ (Fin d_a)) (h : UnitAddTorus (Fin d)) : N.evalFn σ (fun y ↦ v (y + h)) = fun
     x ↦ N.evalFn σ v (x + h) := by
   simpa only [sub_neg_eq_add] using hN.evalFn_translate_sub σ v (-h)
+
 /-- Any `SobolevFNO` with spatially constant biases maps `0` to an almost-everywhere constant
 vector field on `UnitAddTorus (Fin d)`. -/
 theorem SobolevFNO.exists_ae_const_op_zero_of_hasConstantBias {σ : ℝ → ℝ} {d d_a d_u : ℕ} {s s' :
@@ -163,6 +183,7 @@ theorem SobolevFNO.exists_ae_const_op_zero_of_hasConstantBias {σ : ℝ → ℝ}
   refine ⟨F.arch.evalFn σ z₀ 0,
     (F.ae_eq_evalFn 0).trans ((F.arch.evalFn_congr_ae σ (Lp.coeFn_zero _ 2 _)).trans ?_)⟩
   exact Eventually.of_forall fun x ↦ by simpa only [zero_sub, neg_neg] using hconst_fn (-x)
+
 private theorem contDiff_cosFirstMode {d d_u : ℕ} (hd : 1 ≤ d) (hdu : 1 ≤ d_u) : ContDiff ℝ ∞ fun x
     : Fin d → ℝ ↦ (mFourier (-Pi.single (⟨0, hd⟩ : Fin d) (1 : ℤ)) (fun i ↦ (x i :
     UnitAddCircle))).re • EuclideanSpace.single (⟨0, hdu⟩ : Fin d_u) (1 : ℝ) := by
@@ -170,6 +191,7 @@ private theorem contDiff_cosFirstMode {d d_u : ℕ} (hd : 1 ≤ d) (hdu : 1 ≤ 
       (mFourier (-Pi.single (⟨0, hd⟩ : Fin d) (1 : ℤ)) (fun i ↦ (x i : UnitAddCircle))).re) :=
     Complex.reCLM.contDiff.comp (TauCeti.UnitAddTorus.contDiff_mFourier_coe _)
   exact hre.smul contDiff_const
+
 /-- Constant continuous operator $G_*(a)(x) = \cos(2\pi x_0)\,e_0$ mapping every element of
 `PeriodicEuclideanSobolev d s d_a` to the fundamental first-coordinate cosine mode in
 `PeriodicEuclideanSobolev d s' d_u`. -/
@@ -178,9 +200,11 @@ def cosFirstModeConstOp (d d_a d_u : ℕ) (s s' : ℝ) (hd : 1 ≤ d) (hdu : 1 �
   fun _ ↦ PeriodicVectorSobolev.ofSmooth s'
     (fun z ↦ (mFourier (-Pi.single (⟨0, hd⟩ : Fin d) (1 : ℤ)) z).re •
       EuclideanSpace.single (⟨0, hdu⟩ : Fin d_u) (1 : ℝ)) (contDiff_cosFirstMode hd hdu)
+
 /-- `cosFirstModeConstOp` is globally continuous. -/
 theorem continuous_cosFirstModeConstOp (d d_a d_u : ℕ) (s s' : ℝ) (hd : 1 ≤ d) (hdu : 1 ≤ d_u) :
     Continuous (cosFirstModeConstOp d d_a d_u s s' hd hdu) := continuous_const
+
 /-- **Translation-equivariance $1 / \sqrt{2}$ obstruction**: for `1 ≤ d`, `1 ≤ d_u`, and `0 ≤ s'`,
 every `F : SobolevFNO σ d d_a d_u s s'` with spatially constant biases incurs error
 `‖cosFirstModeConstOp ... 0 - F.op 0‖ ≥ 1 / √2` at input `0`. -/
@@ -243,17 +267,21 @@ theorem SobolevFNO.norm_sub_zero_ge_one_div_sqrt_two_of_hasConstantBias {σ : �
     rw [PeriodicVectorSobolev.toL2_apply] at hval
     exact hL2_sq.trans (pow_le_pow_left₀ (norm_nonneg _) hval 2)
   nlinarith [norm_nonneg (w₀ - F.op 0), (by positivity : 0 ≤ 1 / Real.sqrt 2)]
+
 /-- Bias-free specialization of `SobolevFNO.norm_sub_zero_ge_one_div_sqrt_two_of_hasConstantBias`.
 -/
 theorem SobolevFNO.norm_sub_zero_ge_one_div_sqrt_two_of_isBiasFree {σ : ℝ → ℝ} {d d_a d_u : ℕ} {s
     s' : ℝ} (hd : 1 ≤ d) (hdu : 1 ≤ d_u) (hs' : 0 ≤ s') (F : SobolevFNO σ d d_a d_u s s') (hF :
     F.arch.IsBiasFree) : 1 / Real.sqrt 2 ≤ ‖cosFirstModeConstOp d d_a d_u s s' hd hdu 0 - F.op 0‖
     := F.norm_sub_zero_ge_one_div_sqrt_two_of_hasConstantBias hd hdu hs' hF.hasConstantBias
+
 private def mulVecCLM {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ) : EuclideanSpace ℝ (Fin m) →L[ℝ]
     EuclideanSpace ℝ (Fin n) := (Matrix.toEuclideanLin W).toContinuousLinearMap
+
 private theorem mulVecCLM_apply {m n : ℕ} (W : Matrix (Fin n) (Fin m) ℝ)
     (z : EuclideanSpace ℝ (Fin m)) (i : Fin n) :
     (mulVecCLM W z) i = (W.mulVec (WithLp.ofLp z)) i := rfl
+
 private theorem memLp_affine_evalFn {d m n : ℕ} (α β : ℝ) (L : FourierLayer d m n) {v :
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hv : MemLp v 2 (volume : Measure
     (UnitAddTorus (Fin d)))) : MemLp (L.evalFn (fun t ↦ α * t + β) v) 2 (volume : Measure
@@ -267,6 +295,7 @@ private theorem memLp_affine_evalFn {d m n : ℕ} (α β : ℝ) (L : FourierLaye
         (WithLp.toLp 2 fun _ : Fin n ↦ β) by
     ext x i; simp [FourierLayer.evalFn_apply, mulVecCLM_apply]; ring]
   exact (hpre.const_smul α).add hconst
+
 private theorem evalFn_affine_midpoint_layer {d m n : ℕ} (α β : ℝ) (L : FourierLayer d m n) {u w :
     UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin m)} (hu : MemLp u 2 (volume : Measure
     (UnitAddTorus (Fin d)))) (hw : MemLp w 2 (volume : Measure (UnitAddTorus (Fin d)))) : L.evalFn
@@ -288,6 +317,7 @@ private theorem evalFn_affine_midpoint_layer {d m n : ℕ} (α β : ℝ) (L : Fo
   dsimp only [Pi.add_apply, Pi.smul_apply]
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, FourierLayer.evalFn_apply, hconv, hmul]
   ring
+
 private theorem chain_affine_midpoint {d m n : ℕ} (α β : ℝ) (c : FourierChain d m n) : (∀ {v},
     MemLp v 2 (volume : Measure (UnitAddTorus (Fin d))) → MemLp (c.evalFn (fun t ↦ α * t + β) v) 2
     (volume : Measure (UnitAddTorus (Fin d)))) ∧ (∀ {u w}, MemLp u 2 (volume : Measure
@@ -304,6 +334,7 @@ private theorem chain_affine_midpoint {d m n : ℕ} (α β : ℝ) (c : FourierCh
       · simpa only [FourierChain.evalFn_cons] using ih.1 (memLp_affine_evalFn α β head hv)
       · simp only [FourierChain.evalFn_cons, evalFn_affine_midpoint_layer α β head hu hw]
         exact ih.2 (memLp_affine_evalFn α β head hu) (memLp_affine_evalFn α β head hw)
+
 private def zeroModeCoordCLM {d m : ℕ} (j : Fin m) : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume :
     Measure (UnitAddTorus (Fin d))) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
@@ -320,9 +351,11 @@ private def zeroModeCoordCLM {d m : ℕ} (j : Fin m) : Lp (EuclideanSpace ℝ (F
       simp only [Finset.sum_singleton, torusSinCoeff_zero, norm_zero, sq, mul_zero,
         add_zero] at hle
       exact h1.trans (by nlinarith [norm_nonneg (torusCosCoeff v 0), norm_nonneg v])
+
 private def zeroModeSobolevCLM {d m : ℕ} {s : ℝ} (hs : 0 ≤ s) (j : Fin m) :
     PeriodicEuclideanSobolev d s m →L[ℝ] ℝ :=
   (zeroModeCoordCLM j).comp (PeriodicVectorSobolev.toL2 hs)
+
 private theorem abs_zeroModeSobolevCLM_le {d m : ℕ} {s : ℝ} (hs : 0 ≤ s) (j : Fin m)
     (a : PeriodicEuclideanSobolev d s m) : |zeroModeSobolevCLM hs j a| ≤ ‖a‖ := by
   have hclm : ‖zeroModeCoordCLM (d := d) j‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
@@ -331,19 +364,23 @@ private theorem abs_zeroModeSobolevCLM_le {d m : ℕ} {s : ℝ} (hs : 0 ≤ s) (
         simpa only [zeroModeSobolevCLM, ContinuousLinearMap.comp_apply, Real.norm_eq_abs, one_mul]
           using (zeroModeCoordCLM j).le_of_opNorm_le hclm (PeriodicVectorSobolev.toL2 hs a)
     _ ≤ ‖a‖ := PeriodicVectorSobolev.norm_toL2_le hs a
+
 private def constUnitMode {d m : ℕ} (s : ℝ) (j : Fin m) : PeriodicEuclideanSobolev d s m :=
   PeriodicVectorSobolev.ofSmooth s
     (fun _ : UnitAddTorus (Fin d) ↦ EuclideanSpace.single j (1 : ℝ)) contDiff_const
+
 private theorem torusCosCoeff_zero_smul_constUnitMode {d m : ℕ} (s : ℝ) (j : Fin m) (lam : ℝ) :
     (torusCosCoeff (lam • constUnitMode (d := d) s j).val 0) j = lam := by
   dsimp only [constUnitMode]
   rw [PeriodicVectorSobolev.val_smul, torusCosCoeff_lp_smul, PiLp.smul_apply, smul_eq_mul,
     PeriodicVectorSobolev.torusCosCoeff_ofSmooth, torusCosCoeff_zero]
   simp [EuclideanSpace.single]
+
 private theorem zeroModeSobolevCLM_smul_constUnitMode {d m : ℕ} {s : ℝ} (hs : 0 ≤ s) (j : Fin m)
     (lam : ℝ) : zeroModeSobolevCLM hs j (lam • constUnitMode (d := d) s j) = lam := by
   simp only [zeroModeSobolevCLM, ContinuousLinearMap.comp_apply, PeriodicVectorSobolev.toL2_apply]
   exact torusCosCoeff_zero_smul_constUnitMode s j lam
+
 /-- **Affine-activation obstruction**: for `1 ≤ d_a`, `1 ≤ d_u`, `0 ≤ s`, `0 ≤ s'`, and any affine
 activation `σ(t) = α t + β` (at arbitrary depth!), there exist a compact set
 `K ⊆ PeriodicEuclideanSobolev d s d_a` and a continuous nonlinear operator
@@ -456,6 +493,7 @@ theorem SobolevFNO.not_universal_of_affine_activation {d d_a d_u : ℕ} {s s' : 
   linarith [hlt e_a ⟨1, ⟨by norm_num, by norm_num⟩, one_smul _ _⟩,
     hlt (-e_a) ⟨-1, ⟨by norm_num, by norm_num⟩, neg_one_smul _ _⟩,
     hlt 0 ⟨0, ⟨by norm_num, by norm_num⟩, zero_smul _ _⟩]
+
 /-- Constant-activation specialization of `SobolevFNO.not_universal_of_affine_activation`. -/
 theorem SobolevFNO.not_universal_of_const_activation {d d_a d_u : ℕ} {s s' : ℝ} (hda : 1 ≤ d_a)
     (hdu : 1 ≤ d_u) (hs : 0 ≤ s) (hs' : 0 ≤ s') (c : ℝ) :
@@ -465,34 +503,42 @@ theorem SobolevFNO.not_universal_of_const_activation {d d_a d_u : ℕ} {s s' : �
       ∀ F : SobolevFNO (fun _ ↦ c) d d_a d_u s s', ∃ a ∈ K, 1 / 2 ≤ ‖G a - F.op a‖ := by
   rw [show (fun _ : ℝ ↦ c) = fun t : ℝ ↦ 0 * t + c from funext fun _ ↦ by ring]
   exact SobolevFNO.not_universal_of_affine_activation hda hdu hs hs' 0 c
+
 /-- A `FourierLayer` has continuous parameters if all entries of `kernel` and `bias` are continuous
 on `UnitAddTorus (Fin d)`. -/
 def FourierLayer.HasContinuousParams {d m n : ℕ} (L : FourierLayer d m n) : Prop :=
   (∀ i j, Continuous (L.kernel i j)) ∧ Continuous L.bias
+
 /-- Definitional unfolding of `FourierLayer.HasContinuousParams`. -/
 theorem FourierLayer.hasContinuousParams_def {d m n : ℕ} (L : FourierLayer d m n) :
     L.HasContinuousParams ↔ (∀ i j, Continuous (L.kernel i j)) ∧ Continuous L.bias := by rfl
+
 /-- Every layer in a `FourierChain` has continuous kernels and biases. -/
 def FourierChain.HasContinuousParams {d : ℕ} : {m n : ℕ} → FourierChain d m n → Prop
   | _, _, .single L => L.HasContinuousParams
   | _, _, .cons head tail => head.HasContinuousParams ∧ tail.HasContinuousParams
+
 /-- Every Fourier layer of a `FourierNeuralOperator` has continuous kernels and biases. -/
 def FourierNeuralOperator.HasContinuousParams {d d_a d_u : ℕ} (N : FourierNeuralOperator d d_a d_u)
     : Prop := N.chain.HasContinuousParams
+
 /-- Definitional unfolding of `FourierNeuralOperator.HasContinuousParams`. -/
 theorem FourierNeuralOperator.hasContinuousParams_def {d d_a d_u : ℕ} (N : FourierNeuralOperator d
     d_a d_u) : N.HasContinuousParams ↔ N.chain.HasContinuousParams := by rfl
+
 private def IsContPolyMap {d m : ℕ} (D : ℕ) (v : ℝ → UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin
     m)) : Prop :=
   ∃ q : Fin m → UnitAddTorus (Fin d) → Polynomial ℝ,
     (∀ i x, (q i x).natDegree ≤ D) ∧ (∀ i p, Continuous fun x ↦ (q i x).coeff p) ∧
     ∀ (lam : ℝ) (x : UnitAddTorus (Fin d)) (i : Fin m), (v lam x) i = (q i x).eval lam
+
 private theorem poly_coeff_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ[X]) (p : ℕ) : (∑ i ∈ s,
     f i).coeff p = ∑ i ∈ s, (f i).coeff p := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Polynomial.coeff_add, ih]
+
 private theorem continuous_finset_sum_fn {X ι : Type*} [TopologicalSpace X] (s : Finset ι) {f : ι →
     X → ℝ} (hf : ∀ i ∈ s, Continuous (f i)) : Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
   classical
@@ -502,6 +548,7 @@ private theorem continuous_finset_sum_fn {X ι : Type*} [TopologicalSpace X] (s 
       simp_rw [Finset.sum_insert ha]
       exact (hf a (Finset.mem_insert_self a s)).add
         (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private theorem continuous_conv_of_continuous {d : ℕ} {κ g : UnitAddTorus (Fin d) → ℝ} (hκ :
     Continuous κ) (hg : Continuous g) : Continuous (fun x : UnitAddTorus (Fin d) ↦ ∫ y :
     UnitAddTorus (Fin d), κ (x - y) * g y) := by
@@ -511,6 +558,7 @@ private theorem continuous_conv_of_continuous {d : ℕ} {κ g : UnitAddTorus (Fi
   exact (HasCompactSupport.of_compactSpace κ).continuous_convolution_right
     (L := ContinuousLinearMap.mul ℝ ℝ)
     (hg.integrable_of_hasCompactSupport (.of_compactSpace _)).locallyIntegrable hκ
+
 private theorem continuous_coeff_pow {d : ℕ} {q : UnitAddTorus (Fin d) → Polynomial ℝ} (hq : ∀ p,
     Continuous fun x ↦ (q x).coeff p) (k : ℕ) : ∀ p, Continuous fun x ↦ ((q x) ^ k).coeff p := by
   induction k with
@@ -520,6 +568,7 @@ private theorem continuous_coeff_pow {d : ℕ} {q : UnitAddTorus (Fin d) → Pol
       rw [show (fun x ↦ ((q x) ^ (k + 1)).coeff p) = fun x ↦ ∑ ab ∈ Finset.antidiagonal p,
           ((q x) ^ k).coeff ab.1 * (q x).coeff ab.2 by ext x; rw [pow_succ, Polynomial.coeff_mul]]
       exact continuous_finset_sum_fn _ fun ab _ ↦ (ih ab.1).mul (hq ab.2)
+
 private theorem continuous_coeff_comp {d : ℕ} (P : Polynomial ℝ) {q : UnitAddTorus (Fin d) →
     Polynomial ℝ} (hq : ∀ p, Continuous fun x ↦ (q x).coeff p) (p : ℕ) : Continuous fun x ↦ (P.comp
     (q x)).coeff p := by
@@ -532,6 +581,7 @@ private theorem continuous_coeff_comp {d : ℕ} (P : Polynomial ℝ) {q : UnitAd
     ext x; rw [hdecomp x, poly_coeff_finset_sum]
     exact Finset.sum_congr rfl fun k _ ↦ Polynomial.coeff_C_mul _]
   exact continuous_finset_sum_fn _ fun k _ ↦ continuous_const.mul (continuous_coeff_pow hq k p)
+
 private theorem isContPolyMap_layer {d m n : ℕ} {P : Polynomial ℝ} {r : ℕ} (hr : P.natDegree ≤ r)
     {L : FourierLayer d m n} (hL : L.HasContinuousParams) {D : ℕ} {v : ℝ → UnitAddTorus (Fin d) →
     EuclideanSpace ℝ (Fin m)} (hv : IsContPolyMap D v) : IsContPolyMap (r * D) (fun lam ↦ L.evalFn
@@ -598,6 +648,7 @@ private theorem isContPolyMap_layer {d m n : ℕ} {P : Polynomial ℝ} {r : ℕ}
   · simp only [FourierLayer.evalFn_apply, Polynomial.eval_comp, qPre, Polynomial.eval_add,
       Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, hconv_eval, hq_eval,
       matrixTorusConv_apply, Matrix.mulVec, dotProduct, Finset.sum_add_distrib]
+
 private theorem isContPolyMap_chain {d m n : ℕ} {P : Polynomial ℝ} {r : ℕ} (hr : P.natDegree ≤ r)
     {c : FourierChain d m n} (hc : c.HasContinuousParams) : ∀ {D : ℕ} {v : ℝ → UnitAddTorus (Fin d)
     → EuclideanSpace ℝ (Fin m)}, IsContPolyMap D v → IsContPolyMap (r ^ c.length * D) (fun lam ↦
@@ -607,6 +658,7 @@ private theorem isContPolyMap_chain {d m n : ℕ} {P : Polynomial ℝ} {r : ℕ}
       FourierChain.evalFn_single] using isContPolyMap_layer hr hc hv
   | cons head tail ih => intro D v hv; simpa only [FourierChain.length_cons, pow_succ, mul_assoc,
       FourierChain.evalFn_cons] using ih hc.2 (isContPolyMap_layer hr hc.1 hv)
+
 /-- **Polynomial-activation degree obstruction**: for `1 ≤ d_a`, `1 ≤ d_u`, `0 ≤ s`, `0 ≤ s'`,
 `1 ≤ r`, any polynomial `P : ℝ[X]` with `P.natDegree ≤ r`, and any depth bound `L : ℕ`, there exist
 a compact set `K ⊆ PeriodicEuclideanSobolev d s d_a`, a continuous nonlinear operator

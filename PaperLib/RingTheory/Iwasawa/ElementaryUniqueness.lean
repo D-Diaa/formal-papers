@@ -244,15 +244,18 @@ theorem truncatedCharLength_def (𝔭 : PrimeSpectrum A) (k : ℕ) :
     truncatedCharLength A M 𝔭 k = charDivisor A
       (Submodule.torsion A M ⧸ ((𝔭.asIdeal ^ k) • (⊤ : Submodule A (Submodule.torsion A M)))) 𝔭 :=
   (rfl)
+
 /-- Definitional expansion of `TauCeti.Iwasawa.truncatedCharStep`. -/
 theorem truncatedCharStep_def (𝔭 : PrimeSpectrum A) (k : ℕ) :
     truncatedCharStep A M 𝔭 k = truncatedCharLength A M 𝔭 (k + 1) - truncatedCharLength A M 𝔭 k :=
   (rfl)
+
 /-- Definitional case split of `TauCeti.Iwasawa.elementaryMultiplicity`. -/
 theorem elementaryMultiplicity_def (𝔭 : PrimeSpectrum A) (m : ℕ) :
     elementaryMultiplicity A M 𝔭 m = match m with
       | 0 => 0 | k + 1 => truncatedCharStep A M 𝔭 k - truncatedCharStep A M 𝔭 (k + 1) := by
   cases m <;> exact (rfl)
+
 /-- The primary elementary multiplicity at exponent `0` is `0`. -/
 @[simp] theorem elementaryMultiplicity_zero (𝔭 : PrimeSpectrum A) :
     elementaryMultiplicity A M 𝔭 0 = 0 := (rfl)
@@ -303,6 +306,7 @@ theorem elementaryMultiplicity_of_ne_zero (𝔭 : PrimeSpectrum A) {m : ℕ} (hm
 @[simp] theorem elementaryMultiplicity_of_height_ne_one {𝔭 : PrimeSpectrum A}
     (h : 𝔭.asIdeal.height ≠ 1) (m : ℕ) : elementaryMultiplicity A M 𝔭 m = 0 := by
   cases m <;> simp [elementaryMultiplicity_succ, h]
+
 private noncomputable def quotSMulTopIdealCongr {P Q : Type*} [AddCommGroup P] [Module A P]
     [AddCommGroup Q] [Module A Q] (I : Ideal A) (e : P ≃ₗ[A] Q) :
     (P ⧸ (I • (⊤ : Submodule A P))) ≃ₗ[A] (Q ⧸ (I • (⊤ : Submodule A Q))) :=
@@ -318,12 +322,14 @@ theorem _root_.LinearEquiv.truncatedCharLength_eq {N : Type*} [AddCommGroup N] [
       ⟨e.symm x, e.symm.toLinearMap.le_comap_torsion hx, e.apply_symm_apply x⟩
   rw [truncatedCharLength_def, truncatedCharLength_def,
     (quotSMulTopIdealCongr (𝔭.asIdeal ^ k) (e.ofSubmodules _ _ hmap)).charDivisor_eq]
+
 /-- Linearly equivalent modules have equal `truncatedCharStep`. -/
 theorem _root_.LinearEquiv.truncatedCharStep_eq {N : Type*} [AddCommGroup N] [Module A N]
     (e : M ≃ₗ[A] N) (𝔭 : PrimeSpectrum A) (k : ℕ) :
     truncatedCharStep A M 𝔭 k = truncatedCharStep A N 𝔭 k := by
   rw [truncatedCharStep_def, truncatedCharStep_def, e.truncatedCharLength_eq,
     e.truncatedCharLength_eq]
+
 /-- Linearly equivalent modules have equal `elementaryMultiplicity`. -/
 theorem _root_.LinearEquiv.elementaryMultiplicity_eq {N : Type*} [AddCommGroup N] [Module A N]
     (e : M ≃ₗ[A] N) (𝔭 : PrimeSpectrum A) (m : ℕ) :
@@ -379,6 +385,7 @@ private theorem localizedModule_mk_eq_smul {A : Type*} [CommRing A] {S : Submono
     {P : Type*} [AddCommGroup P] [Module A P] (p : P) (s : S) :
     LocalizedModule.mk p s = Localization.mk (1 : A) s • LocalizedModule.mk p 1 := by
   rw [LocalizedModule.mk_smul_mk, one_smul, mul_one]
+
 private theorem smul_top_le_comap {A M N : Type*} [CommRing A] [AddCommGroup M] [Module A M]
     [AddCommGroup N] [Module A N] (I : Ideal A) (f : M →ₗ[A] N) :
     (I • (⊤ : Submodule A M)) ≤ (I • (⊤ : Submodule A N)).comap f := by
@@ -521,12 +528,14 @@ theorem truncatedCharLength_fin_fun_prod [IsDomain A] {M : Type*} [AddCommGroup 
     [Module.Finite A M] (r : ℕ) (𝔭 : PrimeSpectrum A) (k : ℕ) :
     truncatedCharLength A ((Fin r → A) × M) 𝔭 k = truncatedCharLength A M 𝔭 k := by
   rw [truncatedCharLength_prod, truncatedCharLength_eq_zero_of_isTorsionFree, zero_add]
+
 /-- Left product with `Fin r → A` preserves `truncatedCharStep` over a Noetherian domain. -/
 theorem truncatedCharStep_fin_fun_prod [IsDomain A] {M : Type*} [AddCommGroup M] [Module A M]
     [Module.Finite A M] (r : ℕ) (𝔭 : PrimeSpectrum A) (k : ℕ) :
     truncatedCharStep A ((Fin r → A) × M) 𝔭 k = truncatedCharStep A M 𝔭 k := by
   rw [truncatedCharStep_def, truncatedCharStep_def, truncatedCharLength_fin_fun_prod,
     truncatedCharLength_fin_fun_prod]
+
 /-- Left product with `Fin r → A` preserves `elementaryMultiplicity` over a Noetherian domain. -/
 theorem elementaryMultiplicity_fin_fun_prod [IsDomain A] {M : Type*} [AddCommGroup M] [Module A M]
     [Module.Finite A M] (r : ℕ) (𝔭 : PrimeSpectrum A) (m : ℕ) :
@@ -542,6 +551,7 @@ private noncomputable def quotientQuotSMulTopEquivQuotSup (J I : Ideal A) :
     rw [← LinearMap.range_eq_top.mpr (Submodule.mkQ_surjective J), ← Submodule.map_top,
       ← Submodule.map_smul'', smul_eq_mul, Ideal.mul_top]
   exact Submodule.quotEquivOfEq _ _ hEq ≪≫ₗ Submodule.quotientQuotientEquivQuotientSup J I
+
 omit [IsNoetherianRing A] [IsIntegrallyClosed A] in
 private theorem isTorsion_quotient_pow_of_height_eq_one {𝔭 : PrimeSpectrum A}
     (h𝔭 : 𝔭.asIdeal.height = 1) (n : ℕ) : Module.IsTorsion A (A ⧸ 𝔭.asIdeal ^ n) := by
@@ -549,6 +559,7 @@ private theorem isTorsion_quotient_pow_of_height_eq_one {𝔭 : PrimeSpectrum A}
     (𝔭.asIdeal.ne_bot_of_height_eq_one h𝔭)
   exact Ideal.isTorsion_quotient_of_mem (Ideal.pow_mem_pow hx𝔭 n)
     (mem_nonZeroDivisors_of_ne_zero (pow_ne_zero n hx0))
+
 omit [IsDomain A] [IsNoetherianRing A] [IsIntegrallyClosed A] in
 private theorem charDivisor_apply_quotient_eq_zero_of_height_eq_one_of_ne {𝔮 𝔭 : PrimeSpectrum A}
     (h𝔮 : 𝔮.asIdeal.height = 1) (hne : 𝔮 ≠ 𝔭) {I : Ideal A} {n : ℕ}
@@ -809,18 +820,22 @@ private noncomputable def horizontalPrime {F : O[X]} (hF : F.IsDistinguishedAt (
     (hirr : Irreducible F) : PrimeSpectrum O⟦X⟧ :=
   have hF' : Prime (F : O⟦X⟧) := hF.prime_coe_iff.mpr hirr.prime
   ⟨Ideal.span {(F : O⟦X⟧)}, (Ideal.span_singleton_prime hF'.ne_zero).mpr hF'⟩
+
 private theorem horizontalPrime_asIdeal {F : O[X]} (hF : F.IsDistinguishedAt (maximalIdeal O))
     (hirr : Irreducible F) : (horizontalPrime hF hirr).asIdeal = Ideal.span {(F : O⟦X⟧)} := rfl
+
 private theorem height_horizontalPrime {F : O[X]} (hF : F.IsDistinguishedAt (maximalIdeal O))
     (hirr : Irreducible F) : (horizontalPrime hF hirr).asIdeal.height = 1 := by
   have hF' : Prime (F : O⟦X⟧) := hF.prime_coe_iff.mpr hirr.prime
   exact Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
     (mem_nonZeroDivisors_of_ne_zero hF'.ne_zero) hF'.not_isUnit
+
 private theorem horizontalPrime_ne_verticalPrime {F : O[X]}
     (hF : F.IsDistinguishedAt (maximalIdeal O)) (hirr : Irreducible F) :
     horizontalPrime hF hirr ≠ verticalPrime O := fun h ↦
   coe_notMem_verticalPrime_of_monic hF.monic
     (congrArg PrimeSpectrum.asIdeal h ▸ Ideal.mem_span_singleton_self (F : O⟦X⟧))
+
 private noncomputable def elementaryToSumPiEquiv {ϖ : O} (hϖ : Irreducible ϖ) (r : ℕ) {a b : ℕ}
     (m : Fin a → ℕ) {F : Fin b → O[X]} (n : Fin b → ℕ)
     (hF : ∀ j, (F j).IsDistinguishedAt (maximalIdeal O) ∧ Irreducible (F j) ∧ n j ≠ 0) :

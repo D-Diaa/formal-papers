@@ -43,13 +43,13 @@ all-rank mod-`ℓ` cohomology theorem for `GL_N(𝔽_q)` (odd `ℓ ∤ q`; `ℓ 
    - `nakaoka_wreath_detection_prod`: Nakaoka's detection theorem with an arbitrary finite spectator
      group `A` (`CohomologyRing (ZMod ℓ) (A × CyclicWreath H ℓ)` detected by `A × H^ℓ` and
      `A × (H × C_ℓ)`).
-   - `iterBlockWreath`, `iterBlockWreathMatHom`, `sylowBlockWreath`, `sylowBlockWreathMatHom`:
-     iterated cyclic wreath products of a `d × d` matrix subgroup `H₀ ≤ GL_d(R)` carrying a
-     central `ℓ`-th root of unity scalar subgroup `z₀ : C_ℓ →* H₀`.
-   - `sylowBlockWreath_detection`: universal block-DFT detection theorem proving that for ANY
-     commuting embeddings `emb : GL (Fin (m * d)) R →* Γ` and `embRem : E_rem →* Γ`, any class in
-     `CohomologyRing (ZMod ℓ) Γ` vanishing on `(Fin m → H₀) × E_rem` vanishes on the entire wreath
-     Sylow product `sylowBlockWreath H₀ ℓ m × E_rem`.
+   - `iterBlockWreath`, `iterBlockWreathMatHom`: iterated cyclic wreath products of depth `s`
+     over a `d × d` matrix subgroup `H₀ ≤ GL_d(R)` carrying a central `ℓ`-th root of unity
+     scalar subgroup `z₀ : C_ℓ →* H₀`.
+   - `iterBlockWreath_prod_detection`: inductive block-DFT detection theorem proving that for any
+     commuting embeddings `embA : A →* Γ` and `embM : GL (Fin (ℓ ^ s * d)) R →* Γ`, any class in
+     `CohomologyRing (ZMod ℓ) Γ` vanishing on `A × (Fin (ℓ ^ s) → H₀)` vanishes on
+     `A × iterBlockWreath H₀ ℓ s`.
 
 ## References
 

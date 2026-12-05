@@ -833,10 +833,13 @@ theorem exists_nontrivial_twoPointCoshPotential_witness :
   exact ⟨ℱ, δ, p₁, p₂, by norm_num [δ], hint, h0, hp, hdrift, hcond_eq, fun t x ↦ (htail t x).1⟩
 
 private def fairStep (b : Bool) : ℝ := if b then 2 else -2
+
 private def fairPref (T k : ℕ) (ω : Fin T → Bool) : Fin T → Bool :=
   fun i ↦ if i.1 < k then ω i else false
+
 private def fairWalk (T k : ℕ) (ω : Fin T → Bool) : ℝ :=
   ∑ i : Fin T, if i.1 < k then fairStep (ω i) else 0
+
 private noncomputable def fairUniform (T : ℕ) : Measure (Fin T → Bool) :=
   Measure.uniformOfFinset (Finset.univ : Finset (Fin T → Bool))
 

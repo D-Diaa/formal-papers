@@ -1228,13 +1228,16 @@ theorem hemisphereImm_def : hemisphereImm =
 
 @[simp] theorem hemisphereImm_apply_zero (u : EuclideanSpace ℝ (Fin 2)) :
     hemisphereImm u 0 = u 0 := rfl
+
 @[simp] theorem hemisphereImm_apply_one (u : EuclideanSpace ℝ (Fin 2)) :
     hemisphereImm u 1 = u 1 := rfl
+
 @[simp] theorem hemisphereImm_apply_two (u : EuclideanSpace ℝ (Fin 2)) :
     hemisphereImm u 2 = Real.sqrt (1 - u 0 ^ 2 - u 1 ^ 2) := rfl
 
 private def p0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0
+
 private def p1 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ :=
   PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1
 

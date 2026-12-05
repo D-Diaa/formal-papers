@@ -62,27 +62,32 @@ variable {P₁ P₀ : ObjectProperty C} [P₁.IsTriangulated]
 noncomputable def transitionMap (hP : P₁ ≤ P₀) (X : C) : L₁.loc.obj X ⟶ L₀.loc.obj X :=
   (L₁.homEquivOfRightOrthogonal X
     (ObjectProperty.antitone_rightOrthogonal hP _ (L₀.loc_mem X))).symm (L₀.η.app X)
+
 /-- Definitional unfolding of `transitionMap L₁ L₀ hP X`. -/
 lemma transitionMap_def (hP : P₁ ≤ P₀) (X : C) :
     transitionMap L₁ L₀ hP X =
       (L₁.homEquivOfRightOrthogonal X
         (ObjectProperty.antitone_rightOrthogonal hP _ (L₀.loc_mem X))).symm (L₀.η.app X) := rfl
+
 /-- Compatibility of the chromatic transition morphism with the localization units:
 `L₁.η.app X ≫ transitionMap L₁ L₀ hP X = L₀.η.app X`. -/
 @[simp, reassoc, grind =] theorem η_comp_transitionMap (hP : P₁ ≤ P₀) (X : C) :
     L₁.η.app X ≫ transitionMap L₁ L₀ hP X = L₀.η.app X :=
   L₁.η_comp_homEquivOfRightOrthogonal_symm X
     (ObjectProperty.antitone_rightOrthogonal hP _ (L₀.loc_mem X)) (L₀.η.app X)
+
 /-- Uniqueness criterion for `transitionMap L₁ L₀ hP X` from compatibility with the units. -/
 theorem eq_transitionMap_of_η_comp {hP : P₁ ≤ P₀} {X : C} {g : L₁.loc.obj X ⟶ L₀.loc.obj X}
     (hg : L₁.η.app X ≫ g = L₀.η.app X) : g = transitionMap L₁ L₀ hP X :=
   (L₁.bijective_precomp_η X (ObjectProperty.antitone_rightOrthogonal hP _ (L₀.loc_mem X))).1
     (hg.trans (η_comp_transitionMap L₁ L₀ hP X).symm)
+
 /-- Unique characterization of the chromatic transition morphism `L₁.loc.obj X ⟶ L₀.loc.obj X`. -/
 theorem existsUnique_transitionMap (hP : P₁ ≤ P₀) (X : C) :
     ∃! g : L₁.loc.obj X ⟶ L₀.loc.obj X, L₁.η.app X ≫ g = L₀.η.app X :=
   ⟨transitionMap L₁ L₀ hP X, η_comp_transitionMap L₁ L₀ hP X,
     fun _ hg ↦ eq_transitionMap_of_η_comp L₁ L₀ hg⟩
+
 /-- Naturality of the chromatic transition morphism `transitionMap L₁ L₀ hP`. -/
 @[reassoc] theorem transitionMap_naturality (hP : P₁ ≤ P₀) {X Y : C} (f : X ⟶ Y) :
     L₁.loc.map f ≫ transitionMap L₁ L₀ hP Y = transitionMap L₁ L₀ hP X ≫ L₀.loc.map f := by
@@ -92,15 +97,18 @@ theorem existsUnique_transitionMap (hP : P₁ ≤ P₀) (X : C) :
   dsimp
   rw [← Category.assoc, ← hnat₁, Category.assoc, η_comp_transitionMap, hnat₀, ← Category.assoc,
     η_comp_transitionMap]
+
 /-- The chromatic transition natural transformation `L₁.loc ⟶ L₀.loc` for `hP : P₁ ≤ P₀`. -/
 @[simps app]
 noncomputable def transitionNatTrans (hP : P₁ ≤ P₀) : L₁.loc ⟶ L₀.loc where
   app X := transitionMap L₁ L₀ hP X
   naturality _ _ f := transitionMap_naturality L₁ L₀ hP f
+
 /-- Definitional unfolding of `transitionNatTrans L₁ L₀ hP`. -/
 lemma transitionNatTrans_def (hP : P₁ ≤ P₀) :
     transitionNatTrans L₁ L₀ hP =
       ⟨fun X ↦ transitionMap L₁ L₀ hP X, fun _ _ f ↦ transitionMap_naturality L₁ L₀ hP f⟩ := rfl
+
 /-- Compatibility `transitionMap L₁ L₀ hP X ≫ L₀.loc.map (L₁.η.app X) = L₀.η.app (L₁.loc.obj X)`. -/
 @[reassoc] theorem transitionMap_comp_loc_map_η (hP : P₁ ≤ P₀) (X : C) :
     transitionMap L₁ L₀ hP X ≫ L₀.loc.map (L₁.η.app X) = L₀.η.app (L₁.loc.obj X) := by
@@ -115,14 +123,17 @@ end Transition
 def monochromaticFunctor {P₁ P₀ : ObjectProperty C}
     (L₁ : BousfieldLocalization P₁) (L₀ : BousfieldLocalization P₀) : C ⥤ C :=
   L₁.loc ⋙ L₀.coloc
+
 /-- Definitional unfolding of `monochromaticFunctor L₁ L₀`. -/
 lemma monochromaticFunctor_def {P₁ P₀ : ObjectProperty C}
     (L₁ : BousfieldLocalization P₁) (L₀ : BousfieldLocalization P₀) :
     monochromaticFunctor L₁ L₀ = L₁.loc ⋙ L₀.coloc := rfl
+
 /-- Object action of `monochromaticFunctor L₁ L₀`: `L₀.coloc.obj (L₁.loc.obj X)`. -/
 @[simp, grind =] lemma monochromaticFunctor_obj {P₁ P₀ : ObjectProperty C}
     (L₁ : BousfieldLocalization P₁) (L₀ : BousfieldLocalization P₀) (X : C) :
     (monochromaticFunctor L₁ L₀).obj X = L₀.coloc.obj (L₁.loc.obj X) := rfl
+
 /-- Morphism action of `monochromaticFunctor L₁ L₀`: `L₀.coloc.map (L₁.loc.map f)`. -/
 @[simp, grind =] lemma monochromaticFunctor_map {P₁ P₀ : ObjectProperty C}
     (L₁ : BousfieldLocalization P₁) (L₀ : BousfieldLocalization P₀) {X Y : C} (f : X ⟶ Y) :
@@ -149,6 +160,7 @@ variable {P₁ P₀ : ObjectProperty C} [P₁.IsTriangulated]
 @[simps! obj₁ obj₂ obj₃ mor₁ mor₂ mor₃]
 noncomputable def triangle (M : MonochromaticFiber L₁ L₀ hP X) : Triangle C :=
   Triangle.mk M.ι (BousfieldLocalization.transitionMap L₁ L₀ hP X) M.δ
+
 /-- Definitional unfolding of `MonochromaticFiber.triangle`. -/
 lemma triangle_def (M : MonochromaticFiber L₁ L₀ hP X) :
     M.triangle = Triangle.mk M.ι (BousfieldLocalization.transitionMap L₁ L₀ hP X) M.δ := rfl
@@ -169,10 +181,12 @@ variable {P₁ P₀ : ObjectProperty C} [P₁.IsTriangulated]
 theorem isIso_η_loc_of_le (hP : P₁ ≤ P₀) (X : C) : IsIso (L₁.η.app (L₀.loc.obj X)) :=
   (L₁.rightOrthogonal_iff_isIso_η (L₀.loc.obj X)).mp
     (ObjectProperty.antitone_rightOrthogonal hP _ (L₀.loc_mem X))
+
 /-- Canonical isomorphism `L₀.loc.obj X ≅ L₁.loc.obj (L₀.loc.obj X)` for `hP : P₁ ≤ P₀`. -/
 noncomputable def locCompLocIsoOfLE' (hP : P₁ ≤ P₀) (X : C) :
     L₀.loc.obj X ≅ L₁.loc.obj (L₀.loc.obj X) :=
   @asIso _ _ _ _ (L₁.η.app (L₀.loc.obj X)) (isIso_η_loc_of_le L₁ L₀ hP X)
+
 /-- The forward morphism of `locCompLocIsoOfLE' L₁ L₀ hP X` is `L₁.η.app (L₀.loc.obj X)`. -/
 @[simp, grind =] lemma locCompLocIsoOfLE'_hom (hP : P₁ ≤ P₀) (X : C) :
     (locCompLocIsoOfLE' L₁ L₀ hP X).hom = L₁.η.app (L₀.loc.obj X) := rfl
@@ -185,10 +199,12 @@ variable {P₁ P₀ : ObjectProperty C} [P₀.IsTriangulated]
 theorem isIso_loc_map_η_of_le (hP : P₁ ≤ P₀) (X : C) : IsIso (L₀.loc.map (L₁.η.app X)) :=
   (Triangle.isZero₁_iff_isIso₂ _ (L₀.loc.map_distinguished _ (L₁.distinguished X))).mp
     (L₀.isZero_loc_of_mem (hP _ (L₁.coloc_mem X)))
+
 /-- Canonical isomorphism `L₀.loc.obj X ≅ L₀.loc.obj (L₁.loc.obj X)` for `hP : P₁ ≤ P₀`. -/
 noncomputable def locCompLocIsoOfLE (hP : P₁ ≤ P₀) (X : C) :
     L₀.loc.obj X ≅ L₀.loc.obj (L₁.loc.obj X) :=
   @asIso _ _ _ _ (L₀.loc.map (L₁.η.app X)) (isIso_loc_map_η_of_le L₁ L₀ hP X)
+
 /-- The forward morphism of `locCompLocIsoOfLE L₁ L₀ hP X` is `L₀.loc.map (L₁.η.app X)`. -/
 @[simp, grind =] lemma locCompLocIsoOfLE_hom (hP : P₁ ≤ P₀) (X : C) :
     (locCompLocIsoOfLE L₁ L₀ hP X).hom = L₀.loc.map (L₁.η.app X) := rfl
@@ -204,11 +220,13 @@ variable {P₁ P₀ : ObjectProperty C} [P₁.IsTriangulated] [P₀.IsTriangulat
   change transitionMap L₁ L₀ hP X ≫
     (locCompLocIsoOfLE L₁ L₀ hP X).hom ≫ (locCompLocIsoOfLE L₁ L₀ hP X).inv = _
   rw [Iso.hom_inv_id, Category.comp_id]
+
 /-- The chromatic transition morphism `transitionMap L₁ L₀ hP X` belongs to `P₀.trW`. -/
 theorem transitionMap_mem_trW (hP : P₁ ≤ P₀) (X : C) : P₀.trW (transitionMap L₁ L₀ hP X) := by
   rw [← η_comp_locCompLocIsoOfLE_inv L₁ L₀ hP X]
   exact MorphismProperty.RespectsIso.postcomp P₀.trW (locCompLocIsoOfLE L₁ L₀ hP X).inv
     (L₀.η.app (L₁.loc.obj X)) (L₀.η_app_mem_trW (L₁.loc.obj X))
+
 /-- Canonical `MonochromaticFiber` on `X` with fiber `(monochromaticFunctor L₁ L₀).obj X`. -/
 @[simps fiber ι δ]
 noncomputable def canonicalMonochromaticFiber (hP : P₁ ≤ P₀) (X : C) :
@@ -232,12 +250,15 @@ variable {P₁ P₀ : ObjectProperty C} [P₁.IsTriangulated]
 theorem rightOrthogonal_fiber (M : MonochromaticFiber L₁ L₀ hP X) : P₁.rightOrthogonal M.fiber :=
   P₁.rightOrthogonal.ext_of_isTriangulatedClosed₁ _ M.distinguished
     (L₁.loc_mem X) (ObjectProperty.antitone_rightOrthogonal hP _ (L₀.loc_mem X))
+
 /-- Since `M.fiber` is `P₁`-local, `L₁.η.app M.fiber` is an isomorphism. -/
 theorem isIso_η_fiber (M : MonochromaticFiber L₁ L₀ hP X) : IsIso (L₁.η.app M.fiber) :=
   (L₁.rightOrthogonal_iff_isIso_η M.fiber).mp M.rightOrthogonal_fiber
+
 /-- Canonical isomorphism `L₁.loc.obj M.fiber ≅ M.fiber`. -/
 noncomputable def locIso (M : MonochromaticFiber L₁ L₀ hP X) : L₁.loc.obj M.fiber ≅ M.fiber :=
   (@asIso _ _ _ _ (L₁.η.app M.fiber) M.isIso_η_fiber).symm
+
 /-- The inverse morphism of `M.locIso` is `L₁.η.app M.fiber`. -/
 @[simp, grind =] lemma locIso_inv (M : MonochromaticFiber L₁ L₀ hP X) :
     M.locIso.inv = L₁.η.app M.fiber := rfl
@@ -251,14 +272,17 @@ variable {P₁ P₀ : ObjectProperty C} [P₁.IsTriangulated] [P₀.IsTriangulat
 theorem prop_fiber (M : MonochromaticFiber L₁ L₀ hP X) : P₀ M.fiber :=
   (P₀.trW_iff_of_distinguished' _ M.distinguished).mp
     (BousfieldLocalization.transitionMap_mem_trW L₁ L₀ hP X)
+
 /-- Any monochromatic fiber `M` on `X` defines a `P₀`-localization sequence on `L₁.loc.obj X`. -/
 noncomputable def toLocalizationSeq (M : MonochromaticFiber L₁ L₀ hP X) :
     BousfieldLocalizationSeq P₀ (L₁.loc.obj X) :=
   ⟨M.fiber, L₀.loc.obj X, M.ι, BousfieldLocalization.transitionMap L₁ L₀ hP X, M.δ,
     M.distinguished, M.prop_fiber, L₀.loc_mem X⟩
+
 /-- Since `M.fiber` is `P₀`-acyclic, `L₀.loc.obj M.fiber` is a zero object. -/
 theorem isZero_loc (M : MonochromaticFiber L₁ L₀ hP X) : IsZero (L₀.loc.obj M.fiber) :=
   L₀.isZero_loc_of_mem M.prop_fiber
+
 /-- Canonical isomorphism `M.fiber ≅ (monochromaticFunctor L₁ L₀).obj X`. -/
 noncomputable def isoMonochromaticFunctor (M : MonochromaticFiber L₁ L₀ hP X) :
     M.fiber ≅ (BousfieldLocalization.monochromaticFunctor L₁ L₀).obj X :=
@@ -276,6 +300,7 @@ noncomputable def monochromaticFunctorIdemIso (hP : P₁ ≤ P₀) (X : C) :
       (monochromaticFunctor L₁ L₀).obj X :=
   L₀.coloc.mapIso (canonicalMonochromaticFiber L₁ L₀ hP X).locIso ≪≫
     @asIso _ _ _ _ (L₀.ε.app (L₀.coloc.obj (L₁.loc.obj X))) (L₀.isIso_ε_coloc (L₁.loc.obj X))
+
 /-- Vanishing of the monochromatic functor on `P₀`-localizations: `IsZero (M_n (L_{n-1} X))`. -/
 theorem isZero_monochromaticFunctor_loc (hP : P₁ ≤ P₀) (X : C) :
     IsZero ((monochromaticFunctor L₁ L₀).obj (L₀.loc.obj X)) :=
@@ -368,6 +393,7 @@ noncomputable def fractureMap (hPK : P₁ = P₀ ⊓ K) (X : C) :
   (Equiv.ofBijective _ (hloc (transitionMap L₁ L₀ hP₀ X)
     (transitionMap_mem_trW L₁ L₀ hP₀ X))).symm
     (transitionMap L₁ LK hK X ≫ L₀.η.app (LK.loc.obj X))
+
 /-- Commutativity of the chromatic fracture square: `α_X ≫ φ_X = β_X ≫ L₀.η.app (LK.loc.obj X)`. -/
 @[simp, reassoc, grind =] theorem transitionMap_comp_fractureMap (hPK : P₁ = P₀ ⊓ K) (X : C) :
     transitionMap L₁ L₀ (hPK.trans_le inf_le_left) X ≫ fractureMap L₁ L₀ LK hPK X =
@@ -377,6 +403,7 @@ noncomputable def fractureMap (hPK : P₁ = P₀ ⊓ K) (X : C) :
     rw [P₀.isLocal_trW]; exact L₀.loc_mem (LK.loc.obj X)
   exact (Equiv.ofBijective _ (hloc (transitionMap L₁ L₀ hP₀ X)
     (transitionMap_mem_trW L₁ L₀ hP₀ X))).apply_symm_apply _
+
 /-- Uniqueness criterion for `fractureMap L₁ L₀ LK hPK X` from the fracture square identity. -/
 theorem eq_fractureMap_of_comp {hPK : P₁ = P₀ ⊓ K} {X : C}
     {φ : L₀.loc.obj X ⟶ L₀.loc.obj (LK.loc.obj X)}
@@ -388,6 +415,7 @@ theorem eq_fractureMap_of_comp {hPK : P₁ = P₀ ⊓ K} {X : C}
     rw [P₀.isLocal_trW]; exact L₀.loc_mem (LK.loc.obj X)
   exact (hloc (transitionMap L₁ L₀ hP₀ X) (transitionMap_mem_trW L₁ L₀ hP₀ X)).1
     (hφ.trans (transitionMap_comp_fractureMap L₁ L₀ LK hPK X).symm)
+
 /-- Existence and uniqueness of `fractureMap L₁ L₀ LK hPK X`. -/
 theorem existsUnique_fractureMap (hPK : P₁ = P₀ ⊓ K) (X : C) :
     ∃! φ : L₀.loc.obj X ⟶ L₀.loc.obj (LK.loc.obj X),
@@ -395,6 +423,7 @@ theorem existsUnique_fractureMap (hPK : P₁ = P₀ ⊓ K) (X : C) :
         transitionMap L₁ LK (hPK.trans_le inf_le_right) X ≫ L₀.η.app (LK.loc.obj X) :=
   ⟨fractureMap L₁ L₀ LK hPK X, transitionMap_comp_fractureMap L₁ L₀ LK hPK X,
     fun _ hφ ↦ eq_fractureMap_of_comp L₁ L₀ LK hφ⟩
+
 /-- Explicit identification `fractureMap L₁ L₀ LK hPK X = L₀.loc.map (LK.η.app X)`. -/
 theorem fractureMap_eq_loc_map_η (hPK : P₁ = P₀ ⊓ K) (X : C) :
     fractureMap L₁ L₀ LK hPK X = L₀.loc.map (LK.η.app X) := by
@@ -441,11 +470,13 @@ theorem isIso_coloc_map_transition (hPK : P₁ = P₀ ⊓ K) (horth : P₀.right
     rw [← Category.comp_id g, ← hret, ← Category.assoc, hzero, zero_comp]
   exact (Triangle.isZero₁_iff_isIso₂ _ (L₀.coloc.map_distinguished _ fibK.distinguished)).mp
     ((L₀.rightOrthogonal_iff_isZero_coloc F).mp hF_orth₀)
+
 /-- Canonical isomorphism `(monochromaticFunctor L₁ L₀).obj X ≅ L₀.coloc.obj (LK.loc.obj X)`. -/
 noncomputable def monochromaticIsoColocAux (hPK : P₁ = P₀ ⊓ K) (horth : P₀.rightOrthogonal ≤ K)
     (X : C) : (monochromaticFunctor L₁ L₀).obj X ≅ L₀.coloc.obj (LK.loc.obj X) :=
   @asIso _ _ _ _ (L₀.coloc.map (transitionMap L₁ LK (hPK.trans_le inf_le_right) X))
     (isIso_coloc_map_transition L₁ L₀ LK hPK horth X)
+
 /-- **Chromatic Mayer–Vietoris fracture triangle**: in a triangulated category `C`, if
 `hPK : P₁ = P₀ ⊓ K` and `horth : P₀.rightOrthogonal ≤ K`, then for every `X : C` there exists a
 connecting morphism assembling `(α_X, β_X)` and `φ_X - γ_X` into a distinguished triangle
@@ -499,19 +530,23 @@ variable {P : ℕ → ObjectProperty C} [∀ k, (P k).IsTriangulated]
 noncomputable def towerTransition (hP : Antitone P) {j k : ℕ} (hjk : j ≤ k) (X : C) :
     (L k).loc.obj X ⟶ (L j).loc.obj X :=
   transitionMap (L k) (L j) (hP hjk) X
+
 /-- Definitional unfolding of `towerTransition L hP hjk X`. -/
 lemma towerTransition_def (hP : Antitone P) {j k : ℕ} (hjk : j ≤ k) (X : C) :
     towerTransition L hP hjk X = transitionMap (L k) (L j) (hP hjk) X := rfl
+
 /-- Identity law $\pi_{k, k, X} = \mathrm{id}_{L_k X}$ along a chromatic tower. -/
 @[simp, grind =] theorem towerTransition_self (hP : Antitone P) (k : ℕ) (X : C) :
     towerTransition L hP (le_refl k) X = 𝟙 ((L k).loc.obj X) :=
   (eq_transitionMap_of_η_comp (L k) (L k) (Category.comp_id _)).symm
+
 /-- Cocycle composition law $\pi_{k, j, X} \gg \pi_{j, i, X} = \pi_{k, i, X}$ for `i ≤ j ≤ k`. -/
 @[reassoc] theorem towerTransition_comp (hP : Antitone P) {i j k : ℕ}
     (hij : i ≤ j) (hjk : j ≤ k) (X : C) :
     towerTransition L hP hjk X ≫ towerTransition L hP hij X =
       towerTransition L hP (hij.trans hjk) X :=
   eq_transitionMap_of_η_comp (L k) (L i) (by rw [← Category.assoc]; simp [towerTransition])
+
 /-- **Asymmetric Hom-orthogonality of monochromatic layers**: along an antitone tower `P` of
 isomorphism-closed triangulated subcategories, for `j < k`, every morphism
 `M_{k+1} X ⟶ (M_{j+1} Y)⟦s⟧` vanishes for all `X, Y : C` and `s : ℤ`. -/
@@ -534,19 +569,23 @@ indexed by `Fin (m + 1)`. -/
 noncomputable def finTowerTransition (hP : Antitone P) {j k : Fin (m + 1)} (hjk : j ≤ k) (X : C) :
     (L k).loc.obj X ⟶ (L j).loc.obj X :=
   transitionMap (L k) (L j) (hP hjk) X
+
 /-- Definitional unfolding of `finTowerTransition L hP hjk X`. -/
 lemma finTowerTransition_def (hP : Antitone P) {j k : Fin (m + 1)} (hjk : j ≤ k) (X : C) :
     finTowerTransition L hP hjk X = transitionMap (L k) (L j) (hP hjk) X := rfl
+
 /-- Identity law $\pi_{k, k, X} = \mathrm{id}_{L_k X}$ for a finite chromatic tower. -/
 @[simp, grind =] theorem finTowerTransition_self (hP : Antitone P) (k : Fin (m + 1)) (X : C) :
     finTowerTransition L hP (le_refl k) X = 𝟙 ((L k).loc.obj X) :=
   (eq_transitionMap_of_η_comp (L k) (L k) (Category.comp_id _)).symm
+
 /-- Cocycle composition law $\pi_{k, j, X} \gg \pi_{j, i, X} = \pi_{k, i, X}$ (`i ≤ j ≤ k`). -/
 @[reassoc] theorem finTowerTransition_comp (hP : Antitone P) {i j k : Fin (m + 1)}
     (hij : i ≤ j) (hjk : j ≤ k) (X : C) :
     finTowerTransition L hP hjk X ≫ finTowerTransition L hP hij X =
       finTowerTransition L hP (hij.trans hjk) X :=
   eq_transitionMap_of_η_comp (L k) (L i) (by rw [← Category.assoc]; simp [finTowerTransition])
+
 /-- **Asymmetric Hom-orthogonality for finite chromatic towers**: for `0 ≤ j < k` with `k + 1 ≤ m`,
 every morphism `M_{k+1} X ⟶ (M_{j+1} Y)⟦s⟧` vanishes for all `X, Y : C` and `s : ℤ`. -/
 theorem finTowerMonochromatic_orthogonal [∀ k, (P k).IsClosedUnderIsomorphisms]

@@ -117,6 +117,7 @@ private lemma mem_dyckSupp_of_peak {n : ℕ} (hn : 2 ≤ n) (p : DyckPathGen n)
 
 private abbrev toPathFin {n : ℕ} (hn : 2 ≤ n) (x : Fin (n - 1)) : Fin ((n - 2) + 1) :=
   ⟨x.val, by have := x.isLt; omega⟩
+
 private abbrev ofPathFin {n : ℕ} (hn : 2 ≤ n) (x : Fin ((n - 2) + 1)) : Fin (n - 1) :=
   ⟨x.val, by have := x.isLt; omega⟩
 
@@ -147,6 +148,7 @@ def admissibleDyckShiftRel (n : ℕ) (hn : 2 ≤ n) (dir : Fin (n - 2) → Bool)
 private lemma step_fst_peak {n : ℕ} {hn : 2 ≤ n} {dir : Fin (n - 2) → Bool}
     {p q : DyckPathGen n} (e : (admissibleDyckShiftRel n hn dir).allow p q) :
     p.1.peakCount = n - 1 := e.down.1
+
 private lemma step_snd_peak {n : ℕ} {hn : 2 ≤ n} {dir : Fin (n - 2) → Bool}
     {p q : DyckPathGen n} (e : (admissibleDyckShiftRel n hn dir).allow p q) :
     q.1.peakCount = n - 1 := e.down.2.1

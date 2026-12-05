@@ -53,27 +53,45 @@ private lemma EisensteinInt.ext {x y : EisensteinInt} (hre : x.re = y.re)
   cases x; cases y; simp only at hre him; subst hre; subst him; rfl
 
 private instance : Zero EisensteinInt := ⟨⟨0, 0⟩⟩
+
 private instance : One EisensteinInt := ⟨⟨1, 0⟩⟩
+
 private instance : Add EisensteinInt := ⟨fun x y ↦ ⟨x.re + y.re, x.im + y.im⟩⟩
+
 private instance : Neg EisensteinInt := ⟨fun x ↦ ⟨-x.re, -x.im⟩⟩
+
 private instance : Sub EisensteinInt := ⟨fun x y ↦ ⟨x.re - y.re, x.im - y.im⟩⟩
+
 private instance : Mul EisensteinInt :=
   ⟨fun x y ↦ ⟨x.re * y.re - x.im * y.im, x.re * y.im + x.im * y.re - x.im * y.im⟩⟩
+
 private instance : NatCast EisensteinInt := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 private instance : IntCast EisensteinInt := ⟨fun k ↦ ⟨k, 0⟩⟩
 
 @[simp] private lemma eisenstein_zero_re : (0 : EisensteinInt).re = 0 := rfl
+
 @[simp] private lemma eisenstein_zero_im : (0 : EisensteinInt).im = 0 := rfl
+
 @[simp] private lemma eisenstein_one_re : (1 : EisensteinInt).re = 1 := rfl
+
 @[simp] private lemma eisenstein_one_im : (1 : EisensteinInt).im = 0 := rfl
+
 @[simp] private lemma eisenstein_add_re (x y : EisensteinInt) : (x + y).re = x.re + y.re := rfl
+
 @[simp] private lemma eisenstein_add_im (x y : EisensteinInt) : (x + y).im = x.im + y.im := rfl
+
 @[simp] private lemma eisenstein_neg_re (x : EisensteinInt) : (-x).re = -x.re := rfl
+
 @[simp] private lemma eisenstein_neg_im (x : EisensteinInt) : (-x).im = -x.im := rfl
+
 @[simp] private lemma eisenstein_sub_re (x y : EisensteinInt) : (x - y).re = x.re - y.re := rfl
+
 @[simp] private lemma eisenstein_sub_im (x y : EisensteinInt) : (x - y).im = x.im - y.im := rfl
+
 @[simp] private lemma eisenstein_mul_re (x y : EisensteinInt) :
     (x * y).re = x.re * y.re - x.im * y.im := rfl
+
 @[simp] private lemma eisenstein_mul_im (x y : EisensteinInt) :
     (x * y).im = x.re * y.im + x.im * y.re - x.im * y.im := rfl
 

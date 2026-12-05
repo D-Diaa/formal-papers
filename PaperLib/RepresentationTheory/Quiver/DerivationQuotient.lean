@@ -66,8 +66,10 @@ universe u v w
 section ArrowIndices
 /-- The total type of all arrows of a quiver `Q`, pairing source, target, and arrow. -/
 abbrev TotalArrow (Q : Type u) [Quiver.{v} Q] : Type _ := Σ a b : Q, a ⟶ b
+
 /-- The type of arrows of `Q` with target vertex `v`. -/
 abbrev InArrow (Q : Type u) [Quiver.{v} Q] (v : Q) : Type _ := Σ a : Q, a ⟶ v
+
 /-- The type of arrows of `Q` with source vertex `v`. -/
 abbrev OutArrow (Q : Type u) [Quiver.{v} Q] (v : Q) : Type _ := Σ b : Q, v ⟶ b
 
@@ -133,10 +135,13 @@ variable {k : Type w} [CommSemiring k] {Q : Type u} [Quiver.{v} Q] [Finite Q]
 homogeneous component `grade k Q n` into itself. -/
 def IsGradedPathAlgAut (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) : Prop :=
   ∀ n : ℕ, ∀ x ∈ grade k Q n, μ x ∈ grade k Q n
+
 theorem isGradedPathAlgAut_def (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) :
     IsGradedPathAlgAut μ ↔ ∀ n : ℕ, ∀ x ∈ grade k Q n, μ x ∈ grade k Q n := Iff.rfl
+
 theorem IsGradedPathAlgAut.refl :
     IsGradedPathAlgAut (AlgEquiv.refl : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) := fun _ _ hx ↦ hx
+
 theorem IsGradedPathAlgAut.trans {μ ν : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q}
     (hμ : IsGradedPathAlgAut μ) (hν : IsGradedPathAlgAut ν) : IsGradedPathAlgAut (μ.trans ν) :=
   fun n x hx ↦ hν n (μ x) (hμ n x hx)
@@ -199,13 +204,16 @@ theorem isGradedPathAlgAut_of_vertexIdempotent_ofArrow {μ : pathAlgebra k Q ≃
 `μ (e_v) = e_{σ v}` for every vertex `v`. -/
 def IsVertexPermutingAut (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (σ : Q ≃ Q) : Prop :=
   IsGradedPathAlgAut μ ∧ ∀ v : Q, μ (vertexIdempotent k v) = vertexIdempotent k (σ v)
+
 theorem isVertexPermutingAut_def (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (σ : Q ≃ Q) :
     IsVertexPermutingAut μ σ ↔
       IsGradedPathAlgAut μ ∧ ∀ v : Q, μ (vertexIdempotent k v) = vertexIdempotent k (σ v) := Iff.rfl
+
 theorem IsVertexPermutingAut.symm {μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q} {σ : Q ≃ Q}
     (h : IsVertexPermutingAut μ σ) : IsVertexPermutingAut μ.symm σ.symm :=
   ⟨h.1.symm, fun v ↦ μ.injective <| by
     rw [AlgEquiv.apply_symm_apply, h.2 (σ.symm v), Equiv.apply_symm_apply]⟩
+
 theorem IsVertexPermutingAut.map_ofArrow_corner {μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q}
     {σ : Q ≃ Q} (h : IsVertexPermutingAut μ σ) {s t : Q} (a : s ⟶ t) :
     vertexIdempotent k (σ t) * μ (ofArrow a) * vertexIdempotent k (σ s) = μ (ofArrow a) := by
@@ -222,20 +230,26 @@ noncomputable def rescaleAlgEquiv (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ) :
         exact (rescale_congr _ _ fun _ _ e ↦ Units.mul_inv (c e)).trans rescale_one)
     (by rw [rescale_comp_rescale]
         exact (rescale_congr _ _ fun _ _ e ↦ Units.inv_mul (c e)).trans rescale_one)
+
 @[simp, grind =] theorem rescaleAlgEquiv_apply (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ)
     (x : pathAlgebra k Q) : rescaleAlgEquiv c x = rescale (fun _ _ e ↦ (c e : k)) x := by rfl
+
 @[simp, grind =] theorem rescaleAlgEquiv_symm_apply (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ)
     (x : pathAlgebra k Q) :
     (rescaleAlgEquiv c).symm x = rescale (fun _ _ e ↦ (((c e)⁻¹ : kˣ) : k)) x := by rfl
+
 @[grind =] theorem rescaleAlgEquiv_vertexIdempotent (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ)
     (v : Q) : rescaleAlgEquiv c (vertexIdempotent k v) = vertexIdempotent k v := by
   rw [rescaleAlgEquiv_apply, rescale_vertexIdempotent]
+
 theorem rescaleAlgEquiv_ofArrow (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ) {a b : Q} (e : a ⟶ b) :
     rescaleAlgEquiv c (ofArrow e) = (c e : k) • ofArrow e := by
   rw [rescaleAlgEquiv_apply, rescale_ofArrow]
+
 theorem rescaleAlgEquiv_symm_ofArrow (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ) {a b : Q} (e : a ⟶ b) :
     (rescaleAlgEquiv c).symm (ofArrow e) = (((c e)⁻¹ : kˣ) : k) • ofArrow e := by
   rw [rescaleAlgEquiv_symm_apply, rescale_ofArrow]
+
 theorem isVertexPermutingAut_rescaleAlgEquiv (c : ∀ ⦃a b : Q⦄, (a ⟶ b) → kˣ) :
     IsVertexPermutingAut (rescaleAlgEquiv c) (Equiv.refl Q) :=
   ⟨fun _ _ hx ↦ by rw [rescaleAlgEquiv_apply]; exact rescale_mem_grade _ hx,
@@ -266,17 +280,21 @@ theorem cyclicShift_ofPath (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (e :
         | Sum.inl _ => μ (vertexIdempotent k x.1)
         | Sum.inr ⟨b, a, q⟩ => μ (ofArrow a) * ofPath ⟨b, x.2.1, q⟩
       else 0 := liftLinear_ofPath k _ x
+
 @[simp, grind =] theorem cyclicShift_ofPath_of_length_ne (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q)
     {e : ℕ} {x : Quiver.TotalPath Q} (h : x.2.2.length ≠ e) :
     cyclicShift k Q μ e (ofPath x) = 0 := by rw [cyclicShift_ofPath, ite_eq_right h]
+
 @[simp, grind =] theorem cyclicShift_zero_vertexIdempotent
     (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (v : Q) :
     cyclicShift k Q μ 0 (vertexIdempotent k v) = μ (vertexIdempotent k v) := by
   rw [vertexIdempotent_eq_ofPath, cyclicShift_ofPath]; simp [vertexIdempotent_eq_ofPath]
+
 @[simp, grind =] theorem cyclicShift_succ_vertexIdempotent
     (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (n : ℕ) (v : Q) :
     cyclicShift k Q μ (n + 1) (vertexIdempotent k v) = 0 := by
   rw [vertexIdempotent_eq_ofPath]; exact cyclicShift_ofPath_of_length_ne μ (by simp)
+
 @[simp, grind =] theorem cyclicShift_ofPath_toPath_comp (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q)
     {n : ℕ} {s b t : Q} (a : s ⟶ b) (q : _root_.Quiver.Path b t) (hq : q.length = n) :
     cyclicShift k Q μ (n + 1) (ofPath ⟨s, t, a.toPath.comp q⟩) =
@@ -343,6 +361,7 @@ variable {k : Type w} [CommRing k] {Q : Type u} [Quiver.{v} Q] [Finite Q]
 def IsTwistedSuperpotential (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (e : ℕ)
     (ω : pathAlgebra k Q) : Prop :=
   ω ∈ grade k Q e ∧ cyclicShift k Q μ e ω = (-1 : k) ^ (e - 1) • ω
+
 theorem isTwistedSuperpotential_def (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (e : ℕ)
     (ω : pathAlgebra k Q) :
     IsTwistedSuperpotential μ e ω ↔
@@ -410,17 +429,21 @@ noncomputable def rightTruncDeriv {s t : Q} (a : s ⟶ t) :
 
 @[simp, grind =] theorem leftTruncDeriv_ofPath_nil {s t : Q} (a : s ⟶ t) (v : Q) :
     leftTruncDeriv k a (ofPath ⟨v, v, _root_.Quiver.Path.nil⟩) = 0 := liftLinear_ofPath k _ _
+
 @[simp, grind =] theorem leftTruncDeriv_vertexIdempotent {s t : Q} (a : s ⟶ t) (v : Q) :
     leftTruncDeriv k a (vertexIdempotent k v) = 0 := by
   rw [vertexIdempotent_eq_ofPath]; exact leftTruncDeriv_ofPath_nil k a v
+
 theorem leftTruncDeriv_ofPath_cons {s t u m v : Q} (a : s ⟶ t) (p : _root_.Quiver.Path u m)
     (b : m ⟶ v) : leftTruncDeriv k a (ofPath ⟨u, v, p.cons b⟩) =
       @ite _ ((⟨m, v, b⟩ : TotalArrow Q) = ⟨s, t, a⟩) (Classical.propDecidable _)
         (ofPath ⟨u, m, p⟩) 0 := liftLinear_ofPath k _ ⟨u, v, p.cons b⟩
+
 @[simp, grind =] theorem leftTruncDeriv_ofPath_cons_self {s t u : Q} (a : s ⟶ t)
     (p : _root_.Quiver.Path u s) :
     leftTruncDeriv k a (ofPath ⟨u, t, p.cons a⟩) = ofPath ⟨u, s, p⟩ := by
   rw [leftTruncDeriv_ofPath_cons, ite_eq_left rfl]
+
 @[grind =] theorem leftTruncDeriv_ofArrow_mul_self {s t : Q} (a : s ⟶ t)
     (x : pathAlgebra k Q) : leftTruncDeriv k a (ofArrow a * x) = vertexIdempotent k s * x :=
   ofPath_lin_eq (by simp) (fun _ _ h1 h2 ↦ by simp only [mul_add, map_add, h1, h2])
@@ -430,6 +453,7 @@ theorem leftTruncDeriv_ofPath_cons {s t u m v : Q} (a : s ⟶ t) (p : _root_.Qui
         rw [ofArrow_mul_ofPath, leftTruncDeriv_ofPath_cons_self, vertexIdempotent_mul_ofPath]
       · rw [ofArrow_eq_ofPath, ofPath_mul_ofPath_of_not_composable hv, map_zero,
           vertexIdempotent_mul_ofPath_of_ne _ (Ne.symm hv)]) x
+
 theorem leftTruncDeriv_ofArrow_mul_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ t')
     (h : (⟨s', t', b⟩ : TotalArrow Q) ≠ ⟨s, t, a⟩) (x : pathAlgebra k Q) :
     leftTruncDeriv k a (ofArrow b * x) = 0 :=
@@ -438,14 +462,17 @@ theorem leftTruncDeriv_ofArrow_mul_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' �
       by_cases hv : v = s'
       · subst hv; rw [ofArrow_mul_ofPath, leftTruncDeriv_ofPath_cons, ite_eq_right h]
       · rw [ofArrow_eq_ofPath, ofPath_mul_ofPath_of_not_composable hv, map_zero]) x
+
 @[grind =] theorem leftTruncDeriv_ofArrow_self {s t : Q} (a : s ⟶ t) :
     leftTruncDeriv k a (ofArrow a) = vertexIdempotent k s := by
   simpa only [ofArrow_mul_vertexIdempotent_self, vertexIdempotent_mul_self] using
     leftTruncDeriv_ofArrow_mul_self k a (vertexIdempotent k s)
+
 theorem leftTruncDeriv_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ t')
     (h : (⟨s', t', b⟩ : TotalArrow Q) ≠ ⟨s, t, a⟩) : leftTruncDeriv k a (ofArrow b) = 0 := by
   simpa only [ofArrow_mul_vertexIdempotent_self] using
     leftTruncDeriv_ofArrow_mul_of_ne k a b h (vertexIdempotent k s')
+
 @[simp, grind =] theorem vertexIdempotent_mul_leftTruncDeriv {s t : Q} (a : s ⟶ t)
     (x : pathAlgebra k Q) : vertexIdempotent k s * leftTruncDeriv k a x = leftTruncDeriv k a x :=
   ofPath_lin_eq (by simp) (fun _ _ h1 h2 ↦ by simp only [map_add, mul_add, h1, h2])
@@ -456,6 +483,7 @@ theorem leftTruncDeriv_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ t
         rw [leftTruncDeriv_ofPath_cons]; split_ifs with h
         · obtain ⟨rfl, -⟩ := totalArrow_inj h; exact vertexIdempotent_mul_ofPath p'
         · rw [mul_zero]) x
+
 @[simp, grind =] theorem leftTruncDeriv_mul_vertexIdempotent {s t : Q} (a : s ⟶ t)
     (x : pathAlgebra k Q) (v : Q) :
     leftTruncDeriv k a (x * vertexIdempotent k v) = leftTruncDeriv k a x * vertexIdempotent k v :=
@@ -472,6 +500,7 @@ theorem leftTruncDeriv_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ t
           rw [leftTruncDeriv_ofPath_cons]; split_ifs
           · rw [ofPath_mul_vertexIdempotent_of_ne _ hvu]
           · rw [zero_mul]) x
+
 theorem leftTruncDeriv_mul_of_mem_grade_succ {s t : Q} (a : s ⟶ t) {n : ℕ}
     {x : pathAlgebra k Q} (hx : x ∈ grade k Q (n + 1)) (y : pathAlgebra k Q) :
     leftTruncDeriv k a (x * y) = leftTruncDeriv k a x * y :=
@@ -486,6 +515,7 @@ theorem leftTruncDeriv_mul_of_mem_grade_succ {s t : Q} (a : s ⟶ t) {n : ℕ}
           rw [leftTruncDeriv_ofArrow_mul_self, leftTruncDeriv_ofArrow_mul_self, mul_assoc]
         · rw [leftTruncDeriv_ofArrow_mul_of_ne k a b hba,
             leftTruncDeriv_ofArrow_mul_of_ne k a b hba, zero_mul]) hx
+
 theorem leftTruncDeriv_mem_grade {s t : Q} (a : s ⟶ t) {e : ℕ} {x : pathAlgebra k Q}
     (hx : x ∈ grade k Q e) : leftTruncDeriv k a x ∈ grade k Q (e - 1) :=
   grade_lin_eq (by rw [map_zero]; exact Submodule.zero_mem _)
@@ -502,18 +532,22 @@ theorem leftTruncDeriv_mem_grade {s t : Q} (a : s ⟶ t) {e : ℕ} {x : pathAlge
 @[simp, grind =] theorem rightTruncDeriv_ofPath_nil {s t : Q} (a : s ⟶ t) (v : Q) :
     rightTruncDeriv k a (ofPath ⟨v, v, _root_.Quiver.Path.nil⟩) = 0 := by
   rw [rightTruncDeriv, liftLinear_ofPath, pathFirstArrowEquiv_nil]
+
 @[simp, grind =] theorem rightTruncDeriv_vertexIdempotent {s t : Q} (a : s ⟶ t) (v : Q) :
     rightTruncDeriv k a (vertexIdempotent k v) = 0 := by
   rw [vertexIdempotent_eq_ofPath]; exact rightTruncDeriv_ofPath_nil k a v
+
 theorem rightTruncDeriv_ofPath_toPath_comp {s t u m v : Q} (a : s ⟶ t) (b : u ⟶ m)
     (q : _root_.Quiver.Path m v) : rightTruncDeriv k a (ofPath ⟨u, v, b.toPath.comp q⟩) =
       @ite _ ((⟨u, m, b⟩ : TotalArrow Q) = ⟨s, t, a⟩) (Classical.propDecidable _)
         (ofPath ⟨m, v, q⟩) 0 := by
   rw [rightTruncDeriv, liftLinear_ofPath, pathFirstArrowEquiv_toPath_comp]
+
 @[simp, grind =] theorem rightTruncDeriv_ofPath_toPath_comp_self {s t v : Q} (a : s ⟶ t)
     (q : _root_.Quiver.Path t v) :
     rightTruncDeriv k a (ofPath ⟨s, v, a.toPath.comp q⟩) = ofPath ⟨t, v, q⟩ := by
   rw [rightTruncDeriv_ofPath_toPath_comp, ite_eq_left rfl]
+
 @[grind =] theorem rightTruncDeriv_mul_ofArrow_self {s t : Q} (a : s ⟶ t)
     (x : pathAlgebra k Q) : rightTruncDeriv k a (x * ofArrow a) = x * vertexIdempotent k t :=
   ofPath_lin_eq (by simp) (fun _ _ h1 h2 ↦ by simp only [add_mul, map_add, h1, h2])
@@ -523,6 +557,7 @@ theorem rightTruncDeriv_ofPath_toPath_comp {s t u m v : Q} (a : s ⟶ t) (b : u 
           rightTruncDeriv_ofPath_toPath_comp_self, ofPath_mul_vertexIdempotent]
       · rw [ofArrow_eq_ofPath, ofPath_mul_ofPath_of_not_composable (Ne.symm hu), map_zero,
           ofPath_mul_vertexIdempotent_of_ne _ (Ne.symm hu)]) x
+
 theorem rightTruncDeriv_mul_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ t')
     (h : (⟨s', t', b⟩ : TotalArrow Q) ≠ ⟨s, t, a⟩) (x : pathAlgebra k Q) :
     rightTruncDeriv k a (x * ofArrow b) = 0 :=
@@ -532,14 +567,17 @@ theorem rightTruncDeriv_mul_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' 
       · subst hu; rw [ofArrow_eq_ofPath, ofPath_mul_ofPath_of_comp,
           rightTruncDeriv_ofPath_toPath_comp, ite_eq_right h]
       · rw [ofArrow_eq_ofPath, ofPath_mul_ofPath_of_not_composable (Ne.symm hu), map_zero]) x
+
 @[grind =] theorem rightTruncDeriv_ofArrow_self {s t : Q} (a : s ⟶ t) :
     rightTruncDeriv k a (ofArrow a) = vertexIdempotent k t := by
   simpa only [vertexIdempotent_mul_ofArrow_self, vertexIdempotent_mul_self] using
     rightTruncDeriv_mul_ofArrow_self k a (vertexIdempotent k t)
+
 theorem rightTruncDeriv_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ t')
     (h : (⟨s', t', b⟩ : TotalArrow Q) ≠ ⟨s, t, a⟩) : rightTruncDeriv k a (ofArrow b) = 0 := by
   simpa only [vertexIdempotent_mul_ofArrow_self] using
     rightTruncDeriv_mul_ofArrow_of_ne k a b h (vertexIdempotent k t')
+
 @[simp, grind =] theorem rightTruncDeriv_mul_vertexIdempotent {s t : Q} (a : s ⟶ t)
     (x : pathAlgebra k Q) : rightTruncDeriv k a x * vertexIdempotent k t = rightTruncDeriv k a x :=
   ofPath_lin_eq (by simp) (fun _ _ h1 h2 ↦ by simp only [map_add, add_mul, h1, h2])
@@ -548,6 +586,7 @@ theorem rightTruncDeriv_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ 
         rw [rightTruncDeriv_ofPath_toPath_comp]; split_ifs with h
         · obtain ⟨-, rfl, -⟩ := totalArrow_inj h; exact ofPath_mul_vertexIdempotent q'
         · rw [zero_mul]) p) x
+
 @[simp, grind =] theorem rightTruncDeriv_mul_vertexIdempotent_self {s t : Q} (a : s ⟶ t)
     (x : pathAlgebra k Q) :
     rightTruncDeriv k a (x * vertexIdempotent k s) = rightTruncDeriv k a x :=
@@ -561,6 +600,7 @@ theorem rightTruncDeriv_ofArrow_of_ne {s t s' t' : Q} (a : s ⟶ t) (b : s' ⟶ 
         | hcons b q' =>
           rw [rightTruncDeriv_ofPath_toPath_comp, ite_eq_right]
           exact fun h ↦ hu (totalArrow_inj h).1.symm) x
+
 theorem rightTruncDeriv_mul_of_mem_grade_succ {s t : Q} (a : s ⟶ t) {n : ℕ}
     (x : pathAlgebra k Q) {y : pathAlgebra k Q} (hy : y ∈ grade k Q (n + 1)) :
     rightTruncDeriv k a (x * y) = x * rightTruncDeriv k a y :=
@@ -575,6 +615,7 @@ theorem rightTruncDeriv_mul_of_mem_grade_succ {s t : Q} (a : s ⟶ t) {n : ℕ}
           rw [rightTruncDeriv_mul_ofArrow_self, rightTruncDeriv_mul_ofArrow_self, mul_assoc]
         · rw [rightTruncDeriv_mul_ofArrow_of_ne k a b hba,
             rightTruncDeriv_mul_ofArrow_of_ne k a b hba, mul_zero]) hy
+
 theorem rightTruncDeriv_mem_grade {s t : Q} (a : s ⟶ t) {e : ℕ} {x : pathAlgebra k Q}
     (hx : x ∈ grade k Q e) : rightTruncDeriv k a x ∈ grade k Q (e - 1) :=
   grade_lin_eq (by rw [map_zero]; exact Submodule.zero_mem _)
@@ -698,36 +739,46 @@ variable (k : Type w) (Q : Type u) [CommRing k] [Quiver.{v} Q]
 /-- The **derivation-quotient ideal** `I_L(ω)` generated by `{leftTruncDeriv k a ω | a}`. -/
 noncomputable def derivationQuotientIdeal (ω : pathAlgebra k Q) : TwoSidedIdeal (pathAlgebra k Q) :=
   TwoSidedIdeal.span (Set.range fun a : TotalArrow Q ↦ leftTruncDeriv k a.2.2 ω)
+
 theorem derivationQuotientIdeal_def (ω : pathAlgebra k Q) :
     derivationQuotientIdeal k Q ω =
       TwoSidedIdeal.span (Set.range fun a : TotalArrow Q ↦ leftTruncDeriv k a.2.2 ω) := by rfl
+
 /-- The right-sided derivation-quotient ideal `I_R(ω)` generated by `{∂^R_a(ω) | a}`. -/
 noncomputable def rightDerivationQuotientIdeal (ω : pathAlgebra k Q) :
     TwoSidedIdeal (pathAlgebra k Q) :=
   TwoSidedIdeal.span (Set.range fun a : TotalArrow Q ↦ rightTruncDeriv k a.2.2 ω)
+
 theorem rightDerivationQuotientIdeal_def (ω : pathAlgebra k Q) :
     rightDerivationQuotientIdeal k Q ω =
       TwoSidedIdeal.span (Set.range fun a : TotalArrow Q ↦ rightTruncDeriv k a.2.2 ω) := by rfl
+
 theorem leftTruncDeriv_mem_derivationQuotientIdeal (ω : pathAlgebra k Q) {s t : Q} (a : s ⟶ t) :
     leftTruncDeriv k a ω ∈ derivationQuotientIdeal k Q ω :=
   TwoSidedIdeal.subset_span ⟨⟨s, t, a⟩, rfl⟩
+
 theorem rightTruncDeriv_mem_rightDerivationQuotientIdeal (ω : pathAlgebra k Q) {s t : Q}
     (a : s ⟶ t) : rightTruncDeriv k a ω ∈ rightDerivationQuotientIdeal k Q ω :=
   TwoSidedIdeal.subset_span ⟨⟨s, t, a⟩, rfl⟩
+
 /-- The **derivation-quotient algebra** `D(Q, ω) = kQ / (∂^L_a(ω) | a ∈ Q₁)`. -/
 noncomputable abbrev DerivationQuotient [Finite Q] (ω : pathAlgebra k Q) : Type _ :=
   pathAlgebra k Q ⧸ (derivationQuotientIdeal k Q ω).asIdeal
+
 /-- Canonical quotient algebra homomorphism `pathAlgebra k Q →ₐ[k] DerivationQuotient k Q ω`. -/
 noncomputable def mkDerivationQuotientAlgHom [Finite Q] (ω : pathAlgebra k Q) :
     pathAlgebra k Q →ₐ[k] DerivationQuotient k Q ω :=
   Ideal.Quotient.mkₐ k (derivationQuotientIdeal k Q ω).asIdeal
+
 theorem mkDerivationQuotientAlgHom_def [Finite Q] (ω f : pathAlgebra k Q) :
     mkDerivationQuotientAlgHom k Q ω f =
       Ideal.Quotient.mk (derivationQuotientIdeal k Q ω).asIdeal f := by rfl
+
 @[simp, grind =] theorem mkDerivationQuotientAlgHom_eq_zero_iff [Finite Q] (ω : pathAlgebra k Q)
     {f : pathAlgebra k Q} :
     mkDerivationQuotientAlgHom k Q ω f = 0 ↔ f ∈ derivationQuotientIdeal k Q ω := by
   rw [mkDerivationQuotientAlgHom_def, Ideal.Quotient.eq_zero_iff_mem, TwoSidedIdeal.mem_asIdeal]
+
 @[simp, grind =] theorem mkDerivationQuotientAlgHom_leftTruncDeriv [Finite Q] (ω : pathAlgebra k Q)
     {s t : Q} (a : s ⟶ t) : mkDerivationQuotientAlgHom k Q ω (leftTruncDeriv k a ω) = 0 :=
   (mkDerivationQuotientAlgHom_eq_zero_iff k Q ω).2
@@ -835,21 +886,26 @@ variable (k : Type w) (Q : Type u) [CommSemiring k] [Quiver.{v} Q]
 noncomputable def superpotentialMatrixM (ω : pathAlgebra k Q) (σ : Q ≃ Q) (v : Q) :
     Matrix (InArrow Q (σ v)) (OutArrow Q v) (pathAlgebra k Q) :=
   Matrix.of fun z x ↦ rightTruncDeriv k x.2 (leftTruncDeriv k z.2 ω)
+
 /-- **Canonical left-left vertex relation matrix** `N_v^{\mathrm{can}}`: `(z, w)` entry is
 `∂^L_z (∂^L_w ω)`. -/
 noncomputable def superpotentialMatrixN (ω : pathAlgebra k Q) (v : Q) :
     Matrix (InArrow Q v) (OutArrow Q v) (pathAlgebra k Q) :=
   Matrix.of fun z w ↦ leftTruncDeriv k z.2 (leftTruncDeriv k w.2 ω)
+
 @[simp, grind =] theorem superpotentialMatrixM_apply (ω : pathAlgebra k Q) (σ : Q ≃ Q) (v : Q)
     (z : InArrow Q (σ v)) (x : OutArrow Q v) :
     superpotentialMatrixM k Q ω σ v z x = rightTruncDeriv k x.2 (leftTruncDeriv k z.2 ω) := by rfl
+
 @[simp, grind =] theorem superpotentialMatrixN_apply (ω : pathAlgebra k Q) (v : Q)
     (z : InArrow Q v) (w : OutArrow Q v) :
     superpotentialMatrixN k Q ω v z w = leftTruncDeriv k z.2 (leftTruncDeriv k w.2 ω) := by rfl
+
 theorem superpotentialMatrixM_mem_grade_one {ω : pathAlgebra k Q} (hω : ω ∈ grade k Q 3)
     (σ : Q ≃ Q) (v : Q) (z : InArrow Q (σ v)) (x : OutArrow Q v) :
     superpotentialMatrixM k Q ω σ v z x ∈ grade k Q 1 :=
   rightTruncDeriv_mem_grade k x.2 (leftTruncDeriv_mem_grade k z.2 hω)
+
 theorem superpotentialMatrixN_mem_grade_one {ω : pathAlgebra k Q} (hω : ω ∈ grade k Q 3)
     (v : Q) (z : InArrow Q v) (w : OutArrow Q v) :
     superpotentialMatrixN k Q ω v z w ∈ grade k Q 1 :=
@@ -889,6 +945,7 @@ def IsStandardMatrixPair {k : Type w} [CommRing k] {A : Type*} [Ring A] [Algebra
   ∃ (Q' : Matrix m m' k) (Q'inv : Matrix m' m k) (Q : Matrix n' n k) (Qinv : Matrix n n' k),
     Q' * Q'inv = 1 ∧ Q'inv * Q' = 1 ∧ Q * Qinv = 1 ∧ Qinv * Q = 1 ∧
       M = Q'.map (algebraMap k A) * N * Q.map (algebraMap k A)
+
 theorem isStandardMatrixPair_def {k : Type w} [CommRing k] {A : Type*} [Ring A] [Algebra k A]
     {m m' n n' : Type*} [Fintype m] [Fintype m'] [Fintype n] [Fintype n']
     [DecidableEq m] [DecidableEq m'] [DecidableEq n] [DecidableEq n']
@@ -902,14 +959,17 @@ variable (k : Type w) (Q : Type u) [CommRing k] [Quiver.{v} Q] [Finite Q]
 noncomputable def outArrowMatrix (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (σ : Q ≃ Q) (v : Q) :
     Matrix (OutArrow Q v) (OutArrow Q (σ v)) k :=
   Matrix.of fun b a ↦ (pathAlgebraBasis k Q).repr (μ (ofArrow b.2)) ⟨σ v, a.1, a.2.toPath⟩
+
 /-- Scalar matrix of `μ.symm` on outgoing arrows at `σ v`. -/
 noncomputable def outArrowInvMatrix (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q) (σ : Q ≃ Q)
     (v : Q) : Matrix (OutArrow Q (σ v)) (OutArrow Q v) k :=
   Matrix.of fun a b ↦ (pathAlgebraBasis k Q).repr (μ.symm (ofArrow a.2)) ⟨v, b.1, b.2.toPath⟩
+
 @[simp, grind =] theorem outArrowMatrix_apply (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q)
     (σ : Q ≃ Q) (v : Q) (b : OutArrow Q v) (a : OutArrow Q (σ v)) :
     outArrowMatrix k Q μ σ v b a =
       (pathAlgebraBasis k Q).repr (μ (ofArrow b.2)) ⟨σ v, a.1, a.2.toPath⟩ := by rfl
+
 @[simp, grind =] theorem outArrowInvMatrix_apply (μ : pathAlgebra k Q ≃ₐ[k] pathAlgebra k Q)
     (σ : Q ≃ Q) (v : Q) (a : OutArrow Q (σ v)) (b : OutArrow Q v) :
     outArrowInvMatrix k Q μ σ v a b =
@@ -1168,6 +1228,7 @@ noncomputable def quantumThreeSpaceSuperpotential (p q r : kˣ) : pathAlgebra k 
   let z : pathAlgebra k ThreeLoopQuiver := ofArrow (ThreeLoopQuiver.arrow 2)
   x * (y * z - (r : k) • (z * y)) + (p : k) • (y * ((q : k) • (z * x) - x * z)) +
     ((q : k) * (r : k)) • (z * (x * y - (p : k) • (y * x)))
+
 theorem quantumThreeSpaceSuperpotential_def (p q r : kˣ) :
     quantumThreeSpaceSuperpotential k p q r =
       ofArrow (ThreeLoopQuiver.arrow 0) *
@@ -1180,17 +1241,21 @@ theorem quantumThreeSpaceSuperpotential_def (p q r : kˣ) :
           (ofArrow (ThreeLoopQuiver.arrow 0) * ofArrow (ThreeLoopQuiver.arrow 1) -
             (p : k) • (ofArrow (ThreeLoopQuiver.arrow 1) * ofArrow (ThreeLoopQuiver.arrow 0)))) :=
   by rfl
+
 /-- Unit arrow weights for `T_{p, q, r}`: `x ↦ (pq)⁻¹ x`, `y ↦ (p/r) y`, `z ↦ (qr) z`. -/
 def quantumThreeSpaceWeights (p q r : kˣ) ⦃a b : ThreeLoopQuiver⦄ (e : a ⟶ b) : kˣ :=
   (fun i : Fin 3 ↦ match i with | 0 => (p * q)⁻¹ | 1 => p * r⁻¹ | 2 => q * r) e
+
 /-- Diagonal intertwiner entries `(pq, r/p, (qr)⁻¹)` for `T_{p, q, r}`. -/
 def quantumThreeSpaceDiag (p q r : kˣ) (a : OutArrow ThreeLoopQuiver .vertex) : k :=
   (fun i : Fin 3 ↦ match i with
     | 0 => ((p * q : kˣ) : k) | 1 => ((r * p⁻¹ : kˣ) : k) | 2 => (((q * r)⁻¹ : kˣ) : k)) a.2
+
 /-- Nakayama automorphism `μ` of `T_{p, q, r}` lifted to `pathAlgebra k ThreeLoopQuiver`. -/
 noncomputable def quantumThreeSpaceAut (p q r : kˣ) :
     pathAlgebra k ThreeLoopQuiver ≃ₐ[k] pathAlgebra k ThreeLoopQuiver :=
   rescaleAlgEquiv (quantumThreeSpaceWeights k p q r)
+
 theorem isVertexPermutingAut_quantumThreeSpaceAut (p q r : kˣ) :
     IsVertexPermutingAut (quantumThreeSpaceAut k p q r) (Equiv.refl ThreeLoopQuiver) :=
   isVertexPermutingAut_rescaleAlgEquiv (quantumThreeSpaceWeights k p q r)
@@ -1201,6 +1266,7 @@ private lemma threeLoop_triple_mem (i j l : Fin 3) :
       grade k ThreeLoopQuiver 3 :=
   grade_mul_grade_le 2 1 (Submodule.mul_mem_mul (grade_mul_grade_le 1 1 (Submodule.mul_mem_mul
     (ofArrow_mem_grade_one _) (ofArrow_mem_grade_one _))) (ofArrow_mem_grade_one _))
+
 private lemma threeLoop_cyclicShift_triple (μ : pathAlgebra k ThreeLoopQuiver ≃ₐ[k] _)
     (i j l : Fin 3) :
     cyclicShift k ThreeLoopQuiver μ 3
@@ -1214,10 +1280,12 @@ private lemma threeLoop_cyclicShift_triple (μ : pathAlgebra k ThreeLoopQuiver �
       (ofArrow_mem_grade_one _) (ofArrow_mem_grade_one _))
   rw [cyclicShift_mul_ofArrow_of_mem_grade μ h2 (ThreeLoopQuiver.arrow l), mul_assoc,
     ofArrow_mul_vertexIdempotent_self]
+
 private lemma threeLoop_arrow_total_ne {i d : Fin 3} (h : i ≠ d) :
     (⟨.vertex, .vertex, ThreeLoopQuiver.arrow i⟩ : TotalArrow ThreeLoopQuiver) ≠
       ⟨.vertex, .vertex, ThreeLoopQuiver.arrow d⟩ := fun heq ↦
   h (ThreeLoopQuiver.arrow_injective (eq_of_heq (totalArrow_inj heq).2.2))
+
 private lemma threeLoop_leftDeriv3 (d i j l : Fin 3) :
     leftTruncDeriv k (ThreeLoopQuiver.arrow d)
       (ofArrow (ThreeLoopQuiver.arrow i) * ofArrow (ThreeLoopQuiver.arrow j) *
@@ -1228,6 +1296,7 @@ private lemma threeLoop_leftDeriv3 (d i j l : Fin 3) :
   · subst h; rw [ite_eq_left rfl, leftTruncDeriv_ofArrow_mul_self, ← mul_assoc,
       vertexIdempotent_mul_ofArrow_self]
   · rw [ite_eq_right h, leftTruncDeriv_ofArrow_mul_of_ne k _ _ (threeLoop_arrow_total_ne h)]
+
 private lemma threeLoop_rightDeriv2 (d j l : Fin 3) :
     rightTruncDeriv k (ThreeLoopQuiver.arrow d)
       (ofArrow (ThreeLoopQuiver.arrow j) * ofArrow (ThreeLoopQuiver.arrow l)) =
@@ -1236,6 +1305,7 @@ private lemma threeLoop_rightDeriv2 (d j l : Fin 3) :
   · subst h
     rw [ite_eq_left rfl, rightTruncDeriv_mul_ofArrow_self, ofArrow_mul_vertexIdempotent_self]
   · rw [ite_eq_right h, rightTruncDeriv_mul_ofArrow_of_ne k _ _ (threeLoop_arrow_total_ne h)]
+
 private lemma threeLoop_leftDeriv2 (d j l : Fin 3) :
     leftTruncDeriv k (ThreeLoopQuiver.arrow d)
       (ofArrow (ThreeLoopQuiver.arrow j) * ofArrow (ThreeLoopQuiver.arrow l)) =
@@ -1244,6 +1314,7 @@ private lemma threeLoop_leftDeriv2 (d j l : Fin 3) :
   · subst h
     rw [ite_eq_left rfl, leftTruncDeriv_ofArrow_mul_self, vertexIdempotent_mul_ofArrow_self]
   · rw [ite_eq_right h, leftTruncDeriv_ofArrow_mul_of_ne k _ _ (threeLoop_arrow_total_ne h)]
+
 private lemma quantumThreeSpaceSuperpotential_expand (p q r : kˣ) :
     quantumThreeSpaceSuperpotential k p q r =
       ofArrow (ThreeLoopQuiver.arrow 0) * ofArrow (ThreeLoopQuiver.arrow 1) *

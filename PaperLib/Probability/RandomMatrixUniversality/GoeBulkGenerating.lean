@@ -10,20 +10,24 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import TauCeti.Analysis.Matrix.Eigenvalues.Continuous
 
 /-!
-# Generating-Function Fredholm Determinant and Uniform Tensor Convergence for Bulk GOE
+# Generating-Function Fredholm Determinant and Polarization for Bulk GOE
 
-This module proves locally uniform convergence of `k`-point empirical bulk correlations of
-`GOE(N)` for continuous compactly supported tensor-product observables `∏ r, φ r (x r)`,
-uniformly over compact bulk energy intervals `u ∈ Icc a₀ b₀ ⊂ (-2, 2)`:
-1. Affine rescaling + diagonal gauge conjugation equating the squared GOE generating function
+This module develops the generating-function Fredholm determinant, Rademacher--Walsh polarization,
+and analytic square-root identification for `k`-point empirical bulk correlations of `GOE(N)` on
+tensor-product observables `∏ r, φ r (x r)`:
+1. Affine rescaling and diagonal gauge conjugation
+   (`integral_goe_one_add_sq_eq_rescaledFredholmDet`) equating the squared GOE generating function
    `E_{GOE(N)}[∏ j, (1 + ψ(N ρ_sc(u) (λ_j - u)))]^2` with a `2 × 2` block Fredholm determinant
    on `Ioc (-R) R × Fin 2` using `(rescaledGoeS, rescaledGoeD, rescaledGoeI)`.
-2. Exact 1-D Rademacher--Walsh polarization identity extracting the `k`-point correlation
+2. Exact 1-D Rademacher--Walsh polarization (`inv_factorial_mul_iteratedDeriv_goePolAvg` and
+   `inv_factorial_mul_iteratedDeriv_goeGenAvgZ`) extracting the `k`-point correlation
    `∫ g, empiricalCorrelationSum (GOE N g) k u (ρ_sc u) (fun x ↦ ∏ r, φ r (x r))` as
-   `(k!)⁻¹ * (iteratedDeriv k (G_N u) 0).re`.
-3. Complex analytic extension `F_N(s, u, z)`, square-root identification `Z_N = exp(1/2 log F_N)`
-   on a uniform small disk `ball 0 r₀`, uniform convergence `F_N → F_∞`, and Cauchy derivative
-   estimates yielding `tendstoUniformlyOn_goe_empiricalCorrelationSum_tensor`.
+   `(k!)⁻¹ * iteratedDeriv k (goeGenAvgZ N k u φ) 0`.
+3. Complex analytic Fredholm extensions `rademacherFredholmC` and `sineFredholmC` on `ball 0 2`,
+   the holomorphic square identity `goeGenZ_sq_eq_rademacherFredholmC`, the small-kernel bound
+   `norm_measureFredholmDetC_sub_one_le`, and the square-root identification
+   `goeGenZ_eq_exp_half_log_of_norm_sub_one_lt` on any disk `ball 0 r₀` where
+   `‖rademacherFredholmC - 1‖ < 1 / 2`.
 -/
 
 @[expose] public section

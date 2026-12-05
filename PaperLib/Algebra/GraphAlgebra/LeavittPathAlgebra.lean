@@ -356,6 +356,7 @@ private theorem map_sub_eq_zero_of_eq {R A : Type*} [Ring R] [Algebra k R]
     _ = φ (x + (-1 : k) • y) := by rw [neg_one_smul, sub_eq_add_neg]
     _ = (1 : k) • φ y + (-1 : k) • φ y := by rw [map_add, map_smul, h, one_smul]
     _ = 0 := by rw [← add_smul, add_neg_cancel, zero_smul]
+
 private def doubledArrowEval {A : Type*} (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A)
     {x y : Symmetrify V} (b : x ⟶ y) : A := Sum.elim (@s x y) (@t y x) b
 
@@ -390,6 +391,7 @@ private theorem liftDoubledAlgHom_doubledVertexIdempotent {A : Type*} [Semiring 
     (@TauCeti.instFintypeSymmetrify V hvFin) A _ _ (fun x : Symmetrify V ↦ p x) _
     (doubledArrowEval s t) (doubledArrowEval_left hF.1) (doubledArrowEval_right hF.1)
     (Symmetrify.of.obj u)
+
 private theorem liftDoubledAlgHom_inl {A : Type*} [Semiring A] [Algebra k A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (hF : IsUnitalCuntzKriegerFamily p s t)
     {u v : V} (e : u ⟶ v) :
@@ -400,6 +402,7 @@ private theorem liftDoubledAlgHom_inl {A : Type*} [Semiring A] [Algebra k A]
     (@TauCeti.instFintypeSymmetrify V hvFin) A _ _ (fun x : Symmetrify V ↦ p x) _
     (doubledArrowEval s t) (doubledArrowEval_left hF.1) (doubledArrowEval_right hF.1) _ _
     (Symmetrify.of.map e)
+
 private theorem liftDoubledAlgHom_inr {A : Type*} [Semiring A] [Algebra k A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (hF : IsUnitalCuntzKriegerFamily p s t)
     {u v : V} (e : u ⟶ v) :
@@ -411,6 +414,7 @@ private theorem liftDoubledAlgHom_inr {A : Type*} [Semiring A] [Algebra k A]
     (@TauCeti.instFintypeSymmetrify V hvFin) A _ _ (fun x : Symmetrify V ↦ p x) _
     (doubledArrowEval s t) (doubledArrowEval_left hF.1) (doubledArrowEval_right hF.1) _ _
     (Quiver.reverse (Symmetrify.of.map e))
+
 private theorem cuntzKriegerIdeal_le_ker_liftDoubledAlgHom {A : Type*} [Semiring A] [Algebra k A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (hF : IsUnitalCuntzKriegerFamily p s t) :
     cuntzKriegerIdeal k V ≤ TwoSidedIdeal.ker (liftDoubledAlgHom k p s t hF) := by
@@ -432,6 +436,7 @@ private theorem cuntzKriegerIdeal_le_ker_liftDoubledAlgHom {A : Type*} [Semiring
     exact Finset.sum_congr rfl fun x _ ↦ by
       rw [← TauCeti.ofArrow_reverse_mul_ofArrow_eq_tailBacktrackElem, map_mul,
         liftDoubledAlgHom_inr, liftDoubledAlgHom_inl]
+
 private theorem liftDoubledAlgHom_vanishes {A : Type*} [Semiring A] [Algebra k A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (hF : IsUnitalCuntzKriegerFamily p s t) :
     ∀ a ∈ (cuntzKriegerIdeal k V).asIdeal, liftDoubledAlgHom k p s t hF a = 0 :=
@@ -446,6 +451,7 @@ noncomputable def liftAlgHom {A : Type*} [Semiring A] [Algebra k A]
     LeavittPathAlgebra k V →ₐ[k] A :=
   Ideal.Quotient.liftₐ (cuntzKriegerIdeal k V).asIdeal (liftDoubledAlgHom k p s t hF)
     (liftDoubledAlgHom_vanishes k p s t hF)
+
 private theorem liftAlgHom_mkAlgHom {A : Type*} [Semiring A] [Algebra k A]
     (p : V → A) (s t : ∀ ⦃u v : V⦄, (u ⟶ v) → A) (hF : IsUnitalCuntzKriegerFamily p s t)
     (x : TauCeti.pathAlgebra k (Symmetrify V)) :
@@ -572,20 +578,26 @@ noncomputable def mapRingHom {k' : Type w'} [CommRing k'] (η : k →+* k') :
   exact AlgHom.commutes
     (liftAlgHom k (vertex k' (V := V)) (arrow k') (ghostArrow k')
       (isUnitalCuntzKriegerFamily_universal k' V)) r
+
 private noncomputable def revAlgHom :
     LeavittPathAlgebra k V →ₐ[k] (LeavittPathAlgebra k V)ᵐᵒᵖ :=
   liftAlgHom k (fun u ↦ MulOpposite.op (vertex k u))
     (fun _ _ e ↦ MulOpposite.op (ghostArrow k e)) (fun _ _ e ↦ MulOpposite.op (arrow k e))
     (isUnitalCuntzKriegerFamily_universal k V).mulOpposite
+
 private noncomputable def involLinearMap : LeavittPathAlgebra k V →ₗ[k] LeavittPathAlgebra k V :=
   (MulOpposite.opLinearEquiv k).symm.toLinearMap.comp (revAlgHom k (V := V)).toLinearMap
+
 private theorem involLinearMap_apply (x : LeavittPathAlgebra k V) :
     involLinearMap k x = (revAlgHom k x).unop := rfl
+
 private theorem involLinearMap_one : involLinearMap k (1 : LeavittPathAlgebra k V) = 1 :=
   congrArg MulOpposite.unop (map_one (revAlgHom k (V := V)))
+
 private theorem involLinearMap_mul (x y : LeavittPathAlgebra k V) :
     involLinearMap k (x * y) = involLinearMap k y * involLinearMap k x :=
   congrArg MulOpposite.unop (map_mul (revAlgHom k (V := V)) x y)
+
 private theorem involLinearMap_involLinearMap (x : LeavittPathAlgebra k V) :
     involLinearMap k (involLinearMap k x) = x := by
   let sqHom : LeavittPathAlgebra k V →ₐ[k] LeavittPathAlgebra k V :=
@@ -614,6 +626,7 @@ noncomputable def invol : LeavittPathAlgebra k V ≃ₗ[k] LeavittPathAlgebra k 
   LinearEquiv.ofLinearMap (involLinearMap k) (involLinearMap k)
     (LinearMap.ext (involLinearMap_involLinearMap k))
     (LinearMap.ext (involLinearMap_involLinearMap k))
+
 private theorem invol_apply_eq_involLinearMap (x : LeavittPathAlgebra k V) :
     invol k V x = involLinearMap k x := rfl
 
@@ -745,6 +758,7 @@ theorem arrow_mem_normalFormSet {u v : V} (e : u ⟶ v) : arrow k e ∈ normalFo
 theorem ghostArrow_mem_normalFormSet {u v : V} (e : u ⟶ v) : ghostArrow k e ∈ normalFormSet k V :=
   (mem_normalFormSet_iff k).mpr ⟨v, u, v, .nil, e.toPath, by
     rw [normalFormMonomial_def, ghostPath_toPath, realPath_nil, ghostArrow_mul_vertex]⟩
+
 /-- Every product of two normal-form monomials either vanishes or belongs to `normalFormSet k V`. -/
 theorem normalFormMonomial_mul_eq_zero_or_mem {u₁ v₁ w₁ u₂ v₂ w₂ : V}
     (α₁ : Path u₁ w₁) (β₁ : Path v₁ w₁) (α₂ : Path u₂ w₂) (β₂ : Path v₂ w₂) :
@@ -834,6 +848,7 @@ section EdgelessModel
 variable (k : Type w) [CommRing k] (V : Type u) [Quiver.{v} V] [Finite V]
   [∀ u v : V, IsEmpty (u ⟶ v)]
 private noncomputable def edgelessInd (u : V) : V → k := by classical exact Pi.single u 1
+
 private theorem isUnitalCuntzKriegerFamily_edgelessInd :
     IsUnitalCuntzKriegerFamily (edgelessInd k V)
       (fun _ _ e ↦ isEmptyElim e) (fun _ _ e ↦ isEmptyElim e) := by
@@ -854,6 +869,7 @@ private theorem isUnitalCuntzKriegerFamily_edgelessInd :
     · simp
     · intro u _ huw; simp [huw.symm]
     · intro hw; exact absurd (Finset.mem_univ w) hw
+
 /-- **Edgeless Leavitt path algebra model**: if `V` has no arrows, then
 `LeavittPathAlgebra k V ≃ₐ[k] (V → k)` via `vertex k u ↦ 1_{u}`. -/
 noncomputable def edgelessAlgEquiv : LeavittPathAlgebra k V ≃ₐ[k] (V → k) :=
@@ -901,6 +917,7 @@ noncomputable def edgelessAlgEquiv : LeavittPathAlgebra k V ≃ₐ[k] (V → k) 
         · intro v _ hvu; simp [hvu]
         · intro hu; exact absurd (Finset.mem_univ u) hu)
       (fun e ↦ isEmptyElim e) (fun e ↦ isEmptyElim e))
+
 /-- The edgeless equivalence evaluates `vertex k u` to `1` at `u`. -/
 @[simp, grind =] theorem edgelessAlgEquiv_vertex_self (u : V) :
     edgelessAlgEquiv k V (vertex k u) u = 1 := by
@@ -926,6 +943,7 @@ private noncomputable def a2FromMatrixLinearMap :
   map_add' M N := by simp only [Matrix.add_apply, add_smul]; abel
   map_smul' r M := by
     simp only [Matrix.smul_apply, smul_eq_mul, mul_smul, RingHom.id_apply, smul_add]
+
 private theorem a2_vertex_v₀_eq_ghostArrow_mul_arrow :
     vertex k OrientedA2.v₀ = ghostArrow k OrientedA2.edge * arrow k OrientedA2.edge := by
   rw [vertex_eq_sum_star k OrientedA2.isRegularVertex_v₀, Finset.univ_unique, Finset.sum_singleton]
@@ -1027,20 +1045,24 @@ variable (k : Type w) [CommRing k] {V : Type u} [Quiver.{v} V]
 private noncomputable def starCard {u : V} (hu : IsRegularVertex u) : ℕ :=
   have _ : Finite (Star u) := (isRegularVertex_iff_nonempty_star.mp hu).2
   @Fintype.card (Star u) (Fintype.ofFinite (Star u))
+
 private theorem starCard_pos {u : V} (hu : IsRegularVertex u) : 0 < starCard hu := by
   have _ : Finite (Star u) := (isRegularVertex_iff_nonempty_star.mp hu).2
   exact @Fintype.card_pos (Star u) (Fintype.ofFinite (Star u))
     (isRegularVertex_iff_nonempty_star.mp hu).1
+
 private noncomputable def starFinEquiv {u : V} (hu : IsRegularVertex u) :
     Star u ≃ Fin (starCard hu) :=
   have _ : Finite (Star u) := (isRegularVertex_iff_nonempty_star.mp hu).2
   let _ := Fintype.ofFinite (Star u)
   Fintype.equivFin (Star u)
+
 /-- Vertex projection endomorphism `P_u` on the free module
 `((V × List (Σ a b : V, a ⟶ b) × ℕ) →₀ k)`. -/
 noncomputable def freeRepVertex (u : V) :
     Module.End k ((V × List (Σ a b : V, a ⟶ b) × ℕ) →₀ k) :=
   Finsupp.linearCombination k fun b ↦ by classical exact if b.1 = u then Finsupp.single b 1 else 0
+
 /-- Real arrow endomorphism `S_e` on `((V × List (Σ a b : V, a ⟶ b) × ℕ) →₀ k)` for `e : u ⟶ v`. -/
 noncomputable def freeRepArrow ⦃u v : V⦄ (e : u ⟶ v) :
     Module.End k ((V × List (Σ a b : V, a ⟶ b) × ℕ) →₀ k) :=
@@ -1052,6 +1074,7 @@ noncomputable def freeRepArrow ⦃u v : V⦄ (e : u ⟶ v) :
     else match b.2.1 with
       | [] => 0
       | η :: w' => if b.1 = u ∧ η = ⟨u, v, e⟩ then Finsupp.single (v, w', b.2.2) 1 else 0
+
 /-- Ghost arrow endomorphism `T_e` on `((V × List (Σ a b : V, a ⟶ b) × ℕ) →₀ k)` for `e : u ⟶ v`. -/
 noncomputable def freeRepGhostArrow ⦃u v : V⦄ (e : u ⟶ v) :
     Module.End k ((V × List (Σ a b : V, a ⟶ b) × ℕ) →₀ k) :=
@@ -1061,19 +1084,23 @@ noncomputable def freeRepGhostArrow ⦃u v : V⦄ (e : u ⟶ v) :
       if b.1 = v then
         Finsupp.single (u, b.2.1, starCard hu * b.2.2 + (starFinEquiv hu ⟨v, e⟩).1) 1 else 0
     else if b.1 = v then Finsupp.single (u, ⟨u, v, e⟩ :: b.2.1, b.2.2) 1 else 0
+
 private theorem end_finsupp_ext {B : Type*} {f g : Module.End k (B →₀ k)}
     (h : ∀ b : B, f (Finsupp.single b 1) = g (Finsupp.single b 1)) : f = g :=
   Finsupp.lhom_ext' fun b ↦ LinearMap.ext_ring (by simpa using h b)
+
 private theorem freeRepVertex_single (u : V) (b : V × List (Σ a b : V, a ⟶ b) × ℕ) :
     freeRepVertex k u (Finsupp.single b 1) =
       by classical exact if b.1 = u then Finsupp.single b 1 else 0 := by
   classical simp only [freeRepVertex, Finsupp.linearCombination_single, one_smul]
+
 private theorem freeRepArrow_single_reg {u v : V} (hu : IsRegularVertex u) (e : u ⟶ v)
     (b : V × List (Σ a b : V, a ⟶ b) × ℕ) :
     freeRepArrow k e (Finsupp.single b 1) =
       by classical exact if b.1 = u ∧ b.2.2 % starCard hu = (starFinEquiv hu ⟨v, e⟩).1 then
           Finsupp.single (v, b.2.1, b.2.2 / starCard hu) 1 else 0 := by
   classical simp only [freeRepArrow, Finsupp.linearCombination_single, one_smul, dite_eq_left hu]
+
 private theorem freeRepArrow_single_sing {u v : V} (hu : ¬ IsRegularVertex u) (e : u ⟶ v)
     (b : V × List (Σ a b : V, a ⟶ b) × ℕ) :
     freeRepArrow k e (Finsupp.single b 1) =
@@ -1081,6 +1108,7 @@ private theorem freeRepArrow_single_sing {u v : V} (hu : ¬ IsRegularVertex u) (
         | [] => 0
         | η :: w' => if b.1 = u ∧ η = ⟨u, v, e⟩ then Finsupp.single (v, w', b.2.2) 1 else 0 := by
   classical simp only [freeRepArrow, Finsupp.linearCombination_single, one_smul, dite_eq_right hu]
+
 private theorem freeRepGhostArrow_single_reg {u v : V} (hu : IsRegularVertex u) (e : u ⟶ v)
     (b : V × List (Σ a b : V, a ⟶ b) × ℕ) :
     freeRepGhostArrow k e (Finsupp.single b 1) =
@@ -1088,6 +1116,7 @@ private theorem freeRepGhostArrow_single_reg {u v : V} (hu : IsRegularVertex u) 
           Finsupp.single (u, b.2.1, starCard hu * b.2.2 + (starFinEquiv hu ⟨v, e⟩).1) 1 else 0 := by
   classical
   simp only [freeRepGhostArrow, Finsupp.linearCombination_single, one_smul, dite_eq_left hu]
+
 private theorem freeRepGhostArrow_single_sing {u v : V} (hu : ¬ IsRegularVertex u) (e : u ⟶ v)
     (b : V × List (Σ a b : V, a ⟶ b) × ℕ) :
     freeRepGhostArrow k e (Finsupp.single b 1) = by
@@ -1207,12 +1236,14 @@ theorem isUnitalCuntzKriegerFamily_freeRep [Finite V] :
   · rw [freeRepVertex_single, ite_eq_left rfl]
   · intro u _ hub; rw [freeRepVertex_single, ite_eq_right hub.symm]
   · intro hb; exact absurd (Finset.mem_univ b.1) hb
+
 /-- Over a nontrivial ring `k`, every vertex projection `freeRepVertex k u` is nonzero. -/
 theorem freeRepVertex_ne_zero [Nontrivial k] (u : V) : freeRepVertex k (V := V) u ≠ 0 := by
   intro h0
   have eval0 := LinearMap.congr_fun h0 (Finsupp.single (u, [], 0) (1 : k))
   rw [freeRepVertex_single, ite_eq_left rfl, LinearMap.zero_apply] at eval0
   exact Finsupp.single_ne_zero.mpr one_ne_zero eval0
+
 /-- Over a nontrivial ring `k` and finite vertex set `V`, every canonical vertex idempotent
 `vertex k u` in `LeavittPathAlgebra k V` is nonzero. -/
 @[simp] theorem vertex_ne_zero [Finite V] [Nontrivial k] (u : V) : vertex k u ≠ 0 := by
@@ -1222,15 +1253,18 @@ theorem freeRepVertex_ne_zero [Nontrivial k] (u : V) : freeRepVertex k (V := V) 
   have hρ : ρ (vertex k u) = 0 := by rw [h0, map_zero]
   rw [liftAlgHom_vertex] at hρ
   exact freeRepVertex_ne_zero k u hρ
+
 /-- Over a nontrivial ring `k` and finite vertex set `V`, every real arrow generator `arrow k e`
 in `LeavittPathAlgebra k V` is nonzero. -/
 @[simp] theorem arrow_ne_zero [Finite V] [Nontrivial k] {u v : V} (e : u ⟶ v) : arrow k e ≠ 0 :=
   fun h0 ↦ vertex_ne_zero k v (by rw [← arrow_mul_ghostArrow_self k e, h0, zero_mul])
+
 /-- Over a nontrivial ring `k` and finite vertex set `V`, every ghost arrow generator
 `ghostArrow k e` in `LeavittPathAlgebra k V` is nonzero. -/
 @[simp] theorem ghostArrow_ne_zero [Finite V] [Nontrivial k] {u v : V} (e : u ⟶ v) :
     ghostArrow k e ≠ 0 :=
   fun h0 ↦ vertex_ne_zero k v (by rw [← arrow_mul_ghostArrow_self k e, h0, mul_zero])
+
 /-- Over a nontrivial ring `k` and finite vertex set `V`, every real path evaluation `realPath k α`
 is nonzero. -/
 theorem realPath_ne_zero [Finite V] [Nontrivial k] {u w : V} (α : Path u w) : realPath k α ≠ 0 := by
@@ -1238,6 +1272,7 @@ theorem realPath_ne_zero [Finite V] [Nontrivial k] {u w : V} (α : Path u w) : r
   have hw := (isCuntzKriegerFamily_universal k V).ckRealPath_mul_ckGhostPath_self α
   rw [← realPath_def, h0, zero_mul] at hw
   exact vertex_ne_zero k w hw.symm
+
 /-- Over a nontrivial ring `k` and finite vertex set `V`, every ghost path evaluation
 `ghostPath k α` is nonzero. -/
 theorem ghostPath_ne_zero [Finite V] [Nontrivial k] {u w : V} (α : Path u w) :
@@ -1246,6 +1281,7 @@ theorem ghostPath_ne_zero [Finite V] [Nontrivial k] {u w : V} (α : Path u w) :
   have hw := (isCuntzKriegerFamily_universal k V).ckRealPath_mul_ckGhostPath_self α
   rw [← ghostPath_def, h0, mul_zero] at hw
   exact vertex_ne_zero k w hw.symm
+
 /-- `LeavittPathAlgebra k V` is nontrivial whenever `V` is nonempty and `k` is nontrivial. -/
 instance instNontrivial [Finite V] [Nonempty V] [Nontrivial k] :
     Nontrivial (LeavittPathAlgebra k V) :=

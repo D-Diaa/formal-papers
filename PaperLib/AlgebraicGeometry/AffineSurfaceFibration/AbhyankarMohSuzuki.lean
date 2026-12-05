@@ -475,25 +475,32 @@ variable (R : Type*) [CommSemiring R]
 /-- The **Segre–Nagata polynomial** `X_1^4 + X_0^6 + X_0 ∈ R[X_0, X_1]`, whose zero locus in
 characteristic `2` is isomorphic to `𝔸^1` yet fails to be a polynomial coordinate. -/
 noncomputable def segreNagataPoly : MvPolynomial (Fin 2) R := X 1 ^ 4 + X 0 ^ 6 + X 0
+
 /-- Definitional unfolding of `MvPolynomial.segreNagataPoly`. -/
 theorem segreNagataPoly_def : segreNagataPoly R = X 1 ^ 4 + X 0 ^ 6 + X 0 := rfl
+
 @[simp, grind =]
 theorem aeval_segreNagataPoly {S : Type*} [CommSemiring S] [Algebra R S] (v : Fin 2 → S) :
     aeval v (segreNagataPoly R) = v 1 ^ 4 + v 0 ^ 6 + v 0 := by simp [segreNagataPoly_def]
+
 @[simp, grind =]
 theorem map_segreNagataPoly {S : Type*} [CommSemiring S] (ψ : R →+* S) :
     map ψ (segreNagataPoly R) = segreNagataPoly S := by simp [segreNagataPoly_def]
+
 /-- The **Segre–Nagata epimorphism** `R[X_0, X_1] →ₐ[R] R[T]` sending `X_0 ↦ T^4` and
 `X_1 ↦ T^6 + T`. Over any characteristic-2 ring, this is surjective with kernel
 `(segreNagataPoly R)`. -/
 noncomputable def segreNagataEpimorphism : MvPolynomial (Fin 2) R →ₐ[R] Polynomial R :=
   aeval ![Polynomial.X ^ 4, Polynomial.X ^ 6 + Polynomial.X]
+
 /-- Definitional unfolding of `MvPolynomial.segreNagataEpimorphism`. -/
 theorem segreNagataEpimorphism_def :
     segreNagataEpimorphism R = aeval ![Polynomial.X ^ 4, Polynomial.X ^ 6 + Polynomial.X] := rfl
+
 @[simp, grind =]
 theorem segreNagataEpimorphism_X_zero :
     segreNagataEpimorphism R (X 0) = Polynomial.X ^ 4 := by simp [segreNagataEpimorphism_def]
+
 @[simp, grind =]
 theorem segreNagataEpimorphism_X_one :
     segreNagataEpimorphism R (X 1) = Polynomial.X ^ 6 + Polynomial.X := by
@@ -504,23 +511,28 @@ section SegreNagataCharTwo
 
 private lemma charTwo_two_eq_zero (A : Type*) [CommSemiring A] [CharP A 2] : (2 : A) = 0 := by
   have h := CharP.cast_eq_zero A 2; simpa only [Nat.cast_ofNat] using h
+
 private lemma charTwo_add_self {A : Type*} [CommSemiring A] [CharP A 2] (x : A) : x + x = 0 := by
   calc x + x = (2 : A) * x := by ring
     _ = 0 := by rw [charTwo_two_eq_zero A, zero_mul]
+
 private lemma charTwo_add_sq {A : Type*} [CommSemiring A] [CharP A 2] (x y : A) :
     (x + y) ^ 2 = x ^ 2 + y ^ 2 := by
   calc (x + y) ^ 2 = x ^ 2 + (2 : A) * (x * y) + y ^ 2 := by ring
     _ = x ^ 2 + y ^ 2 := by rw [charTwo_two_eq_zero A, zero_mul, add_zero]
+
 private lemma charTwo_add_pow_four {A : Type*} [CommSemiring A] [CharP A 2] (x y : A) :
     (x + y) ^ 4 = x ^ 4 + y ^ 4 := by
   calc (x + y) ^ 4 = ((x + y) ^ 2) ^ 2 := by ring
     _ = (x ^ 2) ^ 2 + (y ^ 2) ^ 2 := by rw [charTwo_add_sq, charTwo_add_sq]
     _ = x ^ 4 + y ^ 4 := by ring
+
 private lemma charTwo_eq_of_add_eq_zero {A : Type*} [CommSemiring A] [CharP A 2] {a b : A}
     (h : a + b = 0) : a = b := by
   calc a = a + (b + b) := by rw [charTwo_add_self, add_zero]
     _ = (a + b) + b := by rw [add_assoc]
     _ = b := by rw [h, zero_add]
+
 private lemma charP_quotient_of_lift {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] [CharP A 2] [CharP B 2] (I : Ideal A) (fwd : (A ⧸ I) →ₐ[R] B) :
     CharP (A ⧸ I) 2 := ⟨fun n ↦ by
@@ -528,6 +540,7 @@ private lemma charP_quotient_of_lift {R A B : Type*} [CommRing R] [CommRing A] [
   refine ⟨fun h0 ↦ ?_, fun hdvd ↦ by rw [(CharP.cast_eq_zero_iff A 2 n).mpr hdvd, map_zero]⟩
   exact (CharP.cast_eq_zero_iff B 2 n).mp
     (by simpa only [map_natCast, map_zero] using congr_arg fwd h0)⟩
+
 private lemma segreNagata_charTwo_mod_relations {A : Type*} [CommSemiring A] [CharP A 2]
     {x y : A} (hf : y ^ 4 + x ^ 6 + x = 0) :
     let s := y + (y ^ 2 + x ^ 3) ^ 3; s ^ 4 = x ∧ s ^ 6 + s = y := by
@@ -545,6 +558,7 @@ private lemma segreNagata_charTwo_mod_relations {A : Type*} [CommSemiring A] [Ch
     by calc s ^ 6 + s = (s ^ 2) ^ 3 + (y + u ^ 3) := by ring
         _ = (u ^ 3 + u ^ 3) + y := by rw [hs2]; ring
         _ = y := by rw [charTwo_add_self, zero_add]⟩
+
 private lemma segreNagata_charTwo_section_eval {A : Type*} [CommSemiring A] [CharP A 2] (t : A) :
     (t ^ 6 + t) + ((t ^ 6 + t) ^ 2 + (t ^ 4) ^ 3) ^ 3 = t ∧
       (t ^ 6 + t) ^ 4 + (t ^ 4) ^ 6 + t ^ 4 = 0 := by
@@ -557,10 +571,12 @@ private lemma segreNagata_charTwo_section_eval {A : Type*} [CommSemiring A] [Cha
   rw [charTwo_add_pow_four]
   calc (t ^ 6) ^ 4 + t ^ 4 + (t ^ 4) ^ 6 + t ^ 4 = (t ^ 24 + t ^ 24) + (t ^ 4 + t ^ 4) := by ring
     _ = 0 := by rw [charTwo_add_self, charTwo_add_self, add_zero]
+
 private lemma segreNagataEpimorphism_apply_section {R : Type*} [CommSemiring R] [CharP R 2] :
     segreNagataEpimorphism R (X 1 + (X 1 ^ 2 + X 0 ^ 3) ^ 3) = Polynomial.X := by
   simp only [map_add, map_pow, segreNagataEpimorphism_X_one, segreNagataEpimorphism_X_zero]
   exact (segreNagata_charTwo_section_eval (Polynomial.X : Polynomial R)).1
+
 private lemma segreNagataEpimorphism_apply_segreNagataPoly {R : Type*} [CommSemiring R]
     [CharP R 2] : segreNagataEpimorphism R (segreNagataPoly R) = 0 := by
   rw [segreNagataEpimorphism_def, aeval_segreNagataPoly]
@@ -641,6 +657,7 @@ private lemma ker_segreNagataEpimorphism {R : Type*} [CommRing R] [CharP R 2] :
   ext p; change segreNagataEpimorphism R p = 0 ↔ p ∈ Ideal.span {segreNagataPoly R}
   rw [← quotientSegreNagataAlgEquiv_mk p,
     map_eq_zero_iff _ (quotientSegreNagataAlgEquiv R).injective, Ideal.Quotient.eq_zero_iff_mem]
+
 private lemma segreNagata_frobenius_identity {A : Type*} [CommRing A] [CharP A 2]
     {P Q tA : A} (hrel : Q ^ 4 + P ^ 6 + P = tA) :
     let U := Q ^ 2 + P ^ 3; let W := Q + U ^ 3 + tA * U
@@ -674,6 +691,7 @@ private lemma segreNagata_frobenius_identity {A : Type*} [CommRing A] [CharP A 2
           (tA ^ 2 * U ^ 2 + tA ^ 2 * U ^ 2) := by ring
     _ = U + tA ^ 3 := by
         rw [charTwo_add_self, charTwo_add_self, charTwo_add_self, add_zero, add_zero, add_zero]
+
 private lemma fractionRing_X_not_sq {k : Type*} [Field k] (z : FractionRing (Polynomial k)) :
     z ^ 2 ≠ algebraMap (Polynomial k) (FractionRing (Polynomial k)) Polynomial.X := by
   intro hz; obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := Polynomial k) z
@@ -687,6 +705,7 @@ private lemma fractionRing_X_not_sq {k : Type*} [Field k] (z : FractionRing (Pol
   have hdeg := congr_arg Polynomial.natDegree heq
   rw [Polynomial.natDegree_pow, Polynomial.natDegree_mul Polynomial.X_ne_zero (pow_ne_zero 2 hb0),
     Polynomial.natDegree_X, Polynomial.natDegree_pow] at hdeg; omega
+
 private lemma eq_C_of_segreNagata_eq_C {L : Type*} [Field L] [CharP L 2] {m : ℕ}
     {t : L} (ht : ∀ z : L, z ^ 2 ≠ t) {P Q : MvPolynomial (Fin m) L}
     (hrel : Q ^ 4 + P ^ 6 + P = C t) : (∃ p₀ : L, P = C p₀) ∧ (∃ q₀ : L, Q = C q₀) := by
@@ -744,6 +763,7 @@ private lemma eq_C_of_segreNagata_eq_C {L : Type*} [Field L] [CharP L 2] {m : �
       exact (mem_support_iff.mp hν) (eq_zero_of_pow_eq_zero hc)
     rw [hν0, Finsupp.sum_zero_index]
   exact ⟨⟨u₀ ^ 2 + t, hP_C⟩, ⟨Q.coeff 0, totalDegree_eq_zero_iff_eq_C.mp hQ_deg⟩⟩
+
 private lemma exists_surjective_segreNagata_C {k : Type*} [Field k] [CharP k 2] {n : ℕ}
     (hn : 2 ≤ n + 1)
     (hf : (rename (Fin.castLE hn) (segreNagataPoly k) :

@@ -464,8 +464,10 @@ private def modThreeShearEquiv : ((ℤ × ℤ) ⊕ (ℤ × ℤ)) ⊕ (ℤ × ℤ
 
 @[simp] private lemma modThreeShearEquiv_inl_inl (x : ℤ × ℤ) :
     modThreeShearEquiv (Sum.inl (Sum.inl x)) = (x.1 - 2 * x.2, x.1 + x.2) := rfl
+
 @[simp] private lemma modThreeShearEquiv_inl_inr (x : ℤ × ℤ) :
     modThreeShearEquiv (Sum.inl (Sum.inr x)) = (-x.1 - 1 + 2 * x.2, -x.1 - x.2) := rfl
+
 @[simp] private lemma modThreeShearEquiv_inr (x : ℤ × ℤ) :
     modThreeShearEquiv (Sum.inr x) = (x.1 + 1 - 2 * x.2, x.1 + x.2) := rfl
 

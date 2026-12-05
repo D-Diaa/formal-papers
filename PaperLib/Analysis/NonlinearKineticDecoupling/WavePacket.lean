@@ -60,18 +60,23 @@ open scoped RealInnerProductSpace
 /-- First $d - 1$ spatial-frequency coordinates of $x \in \mathbb{R}^d$, in $\mathbb{R}^{d-1}$. -/
 noncomputable def euclidInit {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin (d - 1)) := WithLp.toLp 2 fun i : Fin (d - 1) ↦ x ⟨i.1, by omega⟩
+
 lemma euclidInit_def {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     euclidInit x = WithLp.toLp 2 fun i : Fin (d - 1) ↦ x ⟨i.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma euclidInit_apply {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (i : Fin (d - 1)) :
     euclidInit x i = x ⟨i.1, by omega⟩ := rfl
 
 /-- Last coordinate $x_d \in \mathbb{R}$ of $x \in \mathbb{R}^d$ ($0$ when $d = 0$). -/
 noncomputable def euclidLast {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   if hd : 0 < d then x ⟨d - 1, Nat.sub_lt hd Nat.one_pos⟩ else 0
+
 lemma euclidLast_def {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     euclidLast x = if hd : 0 < d then x ⟨d - 1, Nat.sub_lt hd Nat.one_pos⟩ else 0 := rfl
+
 @[simp, grind =] lemma euclidLast_zero (x : EuclideanSpace ℝ (Fin 0)) : euclidLast x = 0 := by
   simp [euclidLast]
+
 lemma euclidLast_of_pos {d : ℕ} (hd : 0 < d) (x : EuclideanSpace ℝ (Fin d)) :
     euclidLast x = x ⟨d - 1, Nat.sub_lt hd Nat.one_pos⟩ := by simp [euclidLast, hd]
 
@@ -79,13 +84,17 @@ lemma euclidLast_of_pos {d : ℕ} (hd : 0 < d) (x : EuclideanSpace ℝ (Fin d)) 
 noncomputable def euclidSnoc {d : ℕ} (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : ℝ) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i : Fin d ↦ if hi : i.1 < d - 1 then x' ⟨i.1, hi⟩ else xd
+
 lemma euclidSnoc_def {d : ℕ} (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : ℝ) :
     euclidSnoc x' xd = WithLp.toLp 2 fun i : Fin d ↦
       if hi : i.1 < d - 1 then x' ⟨i.1, hi⟩ else xd := rfl
+
 lemma euclidSnoc_apply {d : ℕ} (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : ℝ) (i : Fin d) :
     euclidSnoc x' xd i = if hi : i.1 < d - 1 then x' ⟨i.1, hi⟩ else xd := rfl
+
 @[simp, grind =] lemma euclidInit_euclidSnoc {d : ℕ} (x' : EuclideanSpace ℝ (Fin (d - 1)))
     (xd : ℝ) : euclidInit (euclidSnoc x' xd) = x' := by ext i; simp [euclidInit, euclidSnoc]
+
 @[simp, grind =] lemma euclidLast_euclidSnoc {d : ℕ} (hd : 0 < d)
     (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : ℝ) :
     euclidLast (euclidSnoc x' xd) = xd := by simp [euclidLast, hd, euclidSnoc]
@@ -93,8 +102,10 @@ lemma euclidSnoc_apply {d : ℕ} (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : �
 /-- Closed unit frequency hypercube $[-1, 1]^m \subset \mathbb{R}^m$. -/
 def unitFreqCube (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {ξ : EuclideanSpace ℝ (Fin m) | ∀ i : Fin m, ξ i ∈ Set.Icc (-1 : ℝ) 1}
+
 lemma unitFreqCube_def (m : ℕ) :
     unitFreqCube m = {ξ : EuclideanSpace ℝ (Fin m) | ∀ i : Fin m, ξ i ∈ Set.Icc (-1 : ℝ) 1} := rfl
+
 @[simp, grind =] lemma mem_unitFreqCube_iff {m : ℕ} {ξ : EuclideanSpace ℝ (Fin m)} :
     ξ ∈ unitFreqCube m ↔ ∀ i : Fin m, ξ i ∈ Set.Icc (-1 : ℝ) 1 := Iff.rfl
 
@@ -102,8 +113,10 @@ lemma unitFreqCube_def (m : ℕ) :
 $\mathbb{P}^{d-1} = \{(\xi, \lVert \xi \rVert^2) \in \mathbb{R}^d : \xi \in [-1, 1]^{d-1}\}$. -/
 def truncatedParaboloid (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {ζ | euclidInit ζ ∈ unitFreqCube (d - 1) ∧ euclidLast ζ = ‖euclidInit ζ‖ ^ 2}
+
 lemma truncatedParaboloid_def (d : ℕ) : truncatedParaboloid d =
     {ζ | euclidInit ζ ∈ unitFreqCube (d - 1) ∧ euclidLast ζ = ‖euclidInit ζ‖ ^ 2} := rfl
+
 @[simp, grind =] lemma mem_truncatedParaboloid_iff {d : ℕ} {ζ : EuclideanSpace ℝ (Fin d)} :
     ζ ∈ truncatedParaboloid d ↔
       euclidInit ζ ∈ unitFreqCube (d - 1) ∧ euclidLast ζ = ‖euclidInit ζ‖ ^ 2 := Iff.rfl
@@ -114,6 +127,7 @@ noncomputable def paraboloidExtensionOp {d : ℕ} (g : EuclideanSpace ℝ (Fin (
     (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : ℝ) : ℂ :=
   ∫ ξ in unitFreqCube (d - 1),
     g ξ * Complex.exp (2 * Real.pi * Complex.I * ((inner ℝ x' ξ + xd * ‖ξ‖ ^ 2 : ℝ) : ℂ))
+
 @[simp, grind =] lemma paraboloidExtensionOp_apply {d : ℕ} (g : EuclideanSpace ℝ (Fin (d - 1)) → ℂ)
     (x' : EuclideanSpace ℝ (Fin (d - 1))) (xd : ℝ) :
     paraboloidExtensionOp g x' xd = ∫ ξ in unitFreqCube (d - 1),
@@ -127,11 +141,13 @@ noncomputable def paraboloidFreqCube (d : ℕ) (δ : ℝ)
   let M : ℝ := (Nat.floor (δ ^ (-(1 / 2 : ℝ))) : ℝ)
   {ξ | ∀ i, ξ i ∈ Set.Icc (((m i : ℝ) - M) * δ ^ (1 / 2 : ℝ))
     (((m i : ℝ) + 1 - M) * δ ^ (1 / 2 : ℝ))}
+
 lemma paraboloidFreqCube_def (d : ℕ) (δ : ℝ)
     (m : Fin (d - 1) → Fin (2 * Nat.floor (δ ^ (-(1 / 2 : ℝ))))) :
     paraboloidFreqCube d δ m = let M : ℝ := (Nat.floor (δ ^ (-(1 / 2 : ℝ))) : ℝ)
       {ξ | ∀ i, ξ i ∈ Set.Icc (((m i : ℝ) - M) * δ ^ (1 / 2 : ℝ))
         (((m i : ℝ) + 1 - M) * δ ^ (1 / 2 : ℝ))} := rfl
+
 @[simp, grind =] lemma mem_paraboloidFreqCube_iff {d : ℕ} {δ : ℝ}
     {m : Fin (d - 1) → Fin (2 * Nat.floor (δ ^ (-(1 / 2 : ℝ))))}
     {ξ : EuclideanSpace ℝ (Fin (d - 1))} :
@@ -144,6 +160,7 @@ $\delta^{1/2}$ covering $[-1, 1]^{d-1}$ for $M = \lfloor \delta^{-1/2} \rfloor$.
 noncomputable def paraboloidCapPartition (d : ℕ) (δ : ℝ) :
     Finset (Set (EuclideanSpace ℝ (Fin (d - 1)))) := by
   classical exact Finset.univ.image (paraboloidFreqCube d δ)
+
 lemma mem_paraboloidCapPartition_iff {d : ℕ} {δ : ℝ} {θ : Set (EuclideanSpace ℝ (Fin (d - 1)))} :
     θ ∈ paraboloidCapPartition d δ ↔
       ∃ m : Fin (d - 1) → Fin (2 * Nat.floor (δ ^ (-(1 / 2 : ℝ)))),
@@ -153,9 +170,11 @@ lemma mem_paraboloidCapPartition_iff {d : ℕ} {δ : ℝ} {θ : Set (EuclideanSp
 def paraboloidCapNbhd (d : ℕ) (δ : ℝ) (θ : Set (EuclideanSpace ℝ (Fin (d - 1)))) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {ζ | euclidInit ζ ∈ θ ∧ |euclidLast ζ - ‖euclidInit ζ‖ ^ 2| ≤ δ}
+
 lemma paraboloidCapNbhd_def (d : ℕ) (δ : ℝ) (θ : Set (EuclideanSpace ℝ (Fin (d - 1)))) :
     paraboloidCapNbhd d δ θ =
       {ζ | euclidInit ζ ∈ θ ∧ |euclidLast ζ - ‖euclidInit ζ‖ ^ 2| ≤ δ} := rfl
+
 @[simp, grind =] lemma mem_paraboloidCapNbhd_iff {d : ℕ} {δ : ℝ}
     {θ : Set (EuclideanSpace ℝ (Fin (d - 1)))} {ζ : EuclideanSpace ℝ (Fin d)} :
     ζ ∈ paraboloidCapNbhd d δ θ ↔
@@ -165,14 +184,17 @@ lemma paraboloidCapNbhd_def (d : ℕ) (δ : ℝ) (θ : Set (EuclideanSpace ℝ (
 \bigcup_{\theta \in \Theta_\delta} \mathcal{N}_\delta(\mathbb{P}^{d-1}_\theta)$. -/
 def paraboloidNbhd (d : ℕ) (δ : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   ⋃ θ ∈ paraboloidCapPartition d δ, paraboloidCapNbhd d δ θ
+
 lemma paraboloidNbhd_def (d : ℕ) (δ : ℝ) :
     paraboloidNbhd d δ = ⋃ θ ∈ paraboloidCapPartition d δ, paraboloidCapNbhd d δ θ := rfl
+
 @[simp, grind =] lemma mem_paraboloidNbhd_iff {d : ℕ} {δ : ℝ} {ζ : EuclideanSpace ℝ (Fin d)} :
     ζ ∈ paraboloidNbhd d δ ↔
       (∃ θ ∈ paraboloidCapPartition d δ, euclidInit ζ ∈ θ) ∧
         |euclidLast ζ - ‖euclidInit ζ‖ ^ 2| ≤ δ := by
   simp only [paraboloidNbhd, Set.mem_iUnion, mem_paraboloidCapNbhd_iff]
   exact ⟨fun ⟨θ, hθ, h1, h2⟩ ↦ ⟨⟨θ, hθ, h1⟩, h2⟩, fun ⟨⟨θ, hθ, h1⟩, h2⟩ ↦ ⟨θ, hθ, h1, h2⟩⟩
+
 lemma paraboloidCapNbhd_subset_paraboloidNbhd {d : ℕ} {δ : ℝ}
     {θ : Set (EuclideanSpace ℝ (Fin (d - 1)))} (hθ : θ ∈ paraboloidCapPartition d δ) :
     paraboloidCapNbhd d δ θ ⊆ paraboloidNbhd d δ :=
@@ -183,9 +205,11 @@ $K = \lfloor \delta^{-1/k} \rfloor$. -/
 noncomputable def momentInterval (k : ℕ) (δ : ℝ)
     (m : Fin (Nat.floor (δ ^ (-(1 / (k : ℝ)))))) : Set ℝ :=
   Set.Icc ((m : ℝ) * δ ^ (1 / (k : ℝ))) (((m : ℝ) + 1) * δ ^ (1 / (k : ℝ)))
+
 lemma momentInterval_def (k : ℕ) (δ : ℝ) (m : Fin (Nat.floor (δ ^ (-(1 / (k : ℝ)))))) :
     momentInterval k δ m =
       Set.Icc ((m : ℝ) * δ ^ (1 / (k : ℝ))) (((m : ℝ) + 1) * δ ^ (1 / (k : ℝ))) := rfl
+
 @[simp, grind =] lemma mem_momentInterval_iff {k : ℕ} {δ : ℝ}
     {m : Fin (Nat.floor (δ ^ (-(1 / (k : ℝ)))))} {t : ℝ} :
     t ∈ momentInterval k δ m ↔
@@ -195,6 +219,7 @@ lemma momentInterval_def (k : ℕ) (δ : ℝ) (m : Fin (Nat.floor (δ ^ (-(1 / (
 closed subintervals of length $\delta^{1/k}$. -/
 noncomputable def momentIntervalPartition (k : ℕ) (δ : ℝ) : Finset (Set ℝ) := by
   classical exact Finset.univ.image (momentInterval k δ)
+
 lemma mem_momentIntervalPartition_iff {k : ℕ} {δ : ℝ} {I : Set ℝ} :
     I ∈ momentIntervalPartition k δ ↔
       ∃ m : Fin (Nat.floor (δ ^ (-(1 / (k : ℝ))))), momentInterval k δ m = I := by
@@ -208,11 +233,13 @@ noncomputable def momentCurveFrenetTube (k : ℕ) (δ : ℝ) (I : Set ℝ) :
   {x | ∃ c : Fin k → ℝ, (∀ j : Fin k, |c j| ≤ δ ^ (((j.1 + 1 : ℕ) : ℝ) / (k : ℝ))) ∧
     x = EuclideanSpace.momentCurve k tMid +
       ∑ j : Fin k, c j • iteratedDeriv (j.1 + 1) (EuclideanSpace.momentCurve k) tMid}
+
 lemma momentCurveFrenetTube_def (k : ℕ) (δ : ℝ) (I : Set ℝ) :
     momentCurveFrenetTube k δ I = let tMid : ℝ := (sInf I + sSup I) / 2
       {x | ∃ c : Fin k → ℝ, (∀ j : Fin k, |c j| ≤ δ ^ (((j.1 + 1 : ℕ) : ℝ) / (k : ℝ))) ∧
         x = EuclideanSpace.momentCurve k tMid +
           ∑ j : Fin k, c j • iteratedDeriv (j.1 + 1) (EuclideanSpace.momentCurve k) tMid} := rfl
+
 @[simp, grind =] lemma mem_momentCurveFrenetTube_iff {k : ℕ} {δ : ℝ} {I : Set ℝ}
     {x : EuclideanSpace ℝ (Fin k)} :
     x ∈ momentCurveFrenetTube k δ I ↔ ∃ c : Fin k → ℝ,
@@ -227,6 +254,7 @@ noncomputable def momentCurveExtensionOp {k : ℕ} (g : ℝ → ℂ)
     (x : EuclideanSpace ℝ (Fin k)) : ℂ :=
   ∫ t in Set.Icc (0 : ℝ) 1, g t * Complex.exp (2 * Real.pi * Complex.I *
     ((inner ℝ x (EuclideanSpace.momentCurve k t) : ℝ) : ℂ))
+
 @[simp, grind =] lemma momentCurveExtensionOp_apply {k : ℕ} (g : ℝ → ℂ)
     (x : EuclideanSpace ℝ (Fin k)) :
     momentCurveExtensionOp g x = ∫ t in Set.Icc (0 : ℝ) 1, g t * Complex.exp
@@ -251,8 +279,10 @@ noncomputable def bourgainDemeterRadialBump (m : ℕ) {r : ℝ} (hr : 0 < r) :
   rOut := r / 2
   rIn_pos := by positivity
   rIn_lt_rOut := by linarith
+
 @[simp, grind =] lemma bourgainDemeterRadialBump_rIn (m : ℕ) {r : ℝ} (hr : 0 < r) :
     (bourgainDemeterRadialBump m hr).rIn = r / 4 := rfl
+
 @[simp, grind =] lemma bourgainDemeterRadialBump_rOut (m : ℕ) {r : ℝ} (hr : 0 < r) :
     (bourgainDemeterRadialBump m hr).rOut = r / 2 := rfl
 
@@ -269,6 +299,7 @@ noncomputable def bourgainDemeterWavePacket {m : ℕ} {Φ : EuclideanSpace ℝ (
     (hΦ_supp : HasCompactSupport Φ) (hΦ_smooth : ContDiff ℝ ∞ Φ)
     {δ : ℝ} (hδ : 0 < δ) (ζ : EuclideanSpace ℝ (Fin m)) : 𝓢(EuclideanSpace ℝ (Fin m), ℂ) :=
   𝓕⁻ ((bourgainDemeterShiftScale_hasCompactSupport hΦ_supp hδ ζ).toSchwartzMap (by fun_prop))
+
 lemma bourgainDemeterWavePacket_def {m : ℕ} {Φ : EuclideanSpace ℝ (Fin m) → ℂ}
     (hΦ_supp : HasCompactSupport Φ) (hΦ_smooth : ContDiff ℝ ∞ Φ)
     {δ : ℝ} (hδ : 0 < δ) (ζ : EuclideanSpace ℝ (Fin m)) :
@@ -394,18 +425,23 @@ $\lVert \mathcal{F}^{-1} \Phi(z) \rVert \ge 1$ on $[-1, 1]^m$. -/
 def BourgainDemeterIsFreqEnvelope (m : ℕ) (r : ℝ) (Φ : EuclideanSpace ℝ (Fin m) → ℂ) : Prop :=
   HasCompactSupport Φ ∧ ContDiff ℝ ∞ Φ ∧ tsupport Φ ⊆ Metric.ball 0 r ∧
     ∀ z ∈ unitFreqCube m, 1 ≤ ‖𝓕⁻ Φ z‖
+
 @[simp, grind =] lemma bourgainDemeterIsFreqEnvelope_iff {m : ℕ} {r : ℝ}
     {Φ : EuclideanSpace ℝ (Fin m) → ℂ} :
     BourgainDemeterIsFreqEnvelope m r Φ ↔ HasCompactSupport Φ ∧ ContDiff ℝ ∞ Φ ∧
       tsupport Φ ⊆ Metric.ball 0 r ∧ ∀ z ∈ unitFreqCube m, 1 ≤ ‖𝓕⁻ Φ z‖ := Iff.rfl
+
 lemma BourgainDemeterIsFreqEnvelope.hasCompactSupport {m : ℕ} {r : ℝ}
     {Φ : EuclideanSpace ℝ (Fin m) → ℂ} :
     BourgainDemeterIsFreqEnvelope m r Φ → HasCompactSupport Φ | ⟨h, _⟩ => h
+
 lemma BourgainDemeterIsFreqEnvelope.contDiff {m : ℕ} {r : ℝ} {Φ : EuclideanSpace ℝ (Fin m) → ℂ} :
     BourgainDemeterIsFreqEnvelope m r Φ → ContDiff ℝ ∞ Φ | ⟨_, h, _⟩ => h
+
 lemma BourgainDemeterIsFreqEnvelope.tsupport_subset_ball {m : ℕ} {r : ℝ}
     {Φ : EuclideanSpace ℝ (Fin m) → ℂ} :
     BourgainDemeterIsFreqEnvelope m r Φ → tsupport Φ ⊆ Metric.ball 0 r | ⟨_, _, h, _⟩ => h
+
 lemma BourgainDemeterIsFreqEnvelope.one_le_norm_fourierInv {m : ℕ} {r : ℝ}
     {Φ : EuclideanSpace ℝ (Fin m) → ℂ} :
     BourgainDemeterIsFreqEnvelope m r Φ → ∀ z ∈ unitFreqCube m, 1 ≤ ‖𝓕⁻ Φ z‖ | ⟨_, _, _, h⟩ => h
@@ -515,9 +551,11 @@ from a finite index set $S \subseteq \alpha$. -/
 noncomputable def bourgainDemeterPartitionExtend (S : Finset α) (ι : α → β)
     (g : α → 𝓢(E, ℂ)) (b : β) : 𝓢(E, ℂ) := by
   classical exact if h : ∃ a ∈ S, ι a = b then g (Classical.choose h) else 0
+
 @[simp, grind =] lemma bourgainDemeterPartitionExtend_empty (ι : α → β) (g : α → 𝓢(E, ℂ))
     (b : β) : bourgainDemeterPartitionExtend (∅ : Finset α) ι g b = 0 := by
   classical simp [bourgainDemeterPartitionExtend]
+
 @[simp, grind =] lemma bourgainDemeterPartitionExtend_zero (S : Finset α) (ι : α → β) (b : β) :
     bourgainDemeterPartitionExtend S ι (0 : α → 𝓢(E, ℂ)) b = 0 := by
   classical simp [bourgainDemeterPartitionExtend]
@@ -619,9 +657,11 @@ noncomputable def bourgainDemeterEuclidSnocLIE {d : ℕ} (hd : 0 < d) :
           fun h ↦ (Finset.mem_erase.mp hi).1 (Fin.ext h); omega⟩, Finset.mem_univ _, rfl⟩)
         (fun j _ ↦ by simp [euclidSnoc_apply, j.2])
     rw [← Finset.sum_erase_add _ _ (Finset.mem_univ iLast), ← hbij]; simp [euclidSnoc_apply, iLast]
+
 @[simp, grind =] lemma bourgainDemeterEuclidSnocLIE_apply {d : ℕ} (hd : 0 < d)
     (p : WithLp 2 (EuclideanSpace ℝ (Fin (d - 1)) × ℝ)) :
     bourgainDemeterEuclidSnocLIE hd p = euclidSnoc p.ofLp.1 p.ofLp.2 := rfl
+
 @[simp, grind =] lemma bourgainDemeterEuclidSnocLIE_symm_apply {d : ℕ} (hd : 0 < d)
     (x : EuclideanSpace ℝ (Fin d)) :
     (bourgainDemeterEuclidSnocLIE hd).symm x = WithLp.toLp 2 (euclidInit x, euclidLast x) := rfl

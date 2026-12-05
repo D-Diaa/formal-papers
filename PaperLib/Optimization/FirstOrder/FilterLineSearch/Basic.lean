@@ -102,72 +102,95 @@ theorem FilterParams.isAdmissible_iff (P : FilterParams) :
 
 /-- Strict positivity of `γθ` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.γθ_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.γθ := h.1
+
 /-- Strict upper bound `γθ < 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.γθ_lt_one {P : FilterParams} (h : P.IsAdmissible) : P.γθ < 1 :=
   h.2.1
+
 /-- Strict positivity of `1 - γθ` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.one_sub_γθ_pos {P : FilterParams} (h : P.IsAdmissible) :
     0 < 1 - P.γθ := sub_pos.mpr h.γθ_lt_one
+
 /-- Strict upper bound `1 - γθ < 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.one_sub_γθ_lt_one {P : FilterParams} (h : P.IsAdmissible) :
     1 - P.γθ < 1 := sub_lt_self 1 h.γθ_pos
+
 /-- Strict positivity of `γf` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.γf_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.γf :=
   h.2.2.1
+
 /-- Strict upper bound `γf < 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.γf_lt_one {P : FilterParams} (h : P.IsAdmissible) : P.γf < 1 :=
   h.2.2.2.1
+
 /-- Strict positivity of `1 - γf` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.one_sub_γf_pos {P : FilterParams} (h : P.IsAdmissible) :
     0 < 1 - P.γf := sub_pos.mpr h.γf_lt_one
+
 /-- Strict positivity of `δ` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.δ_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.δ :=
   h.2.2.2.2.1
+
 /-- Strict positivity of `γα` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.γα_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.γα :=
   h.2.2.2.2.2.1
+
 /-- Upper bound `γα ≤ 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.γα_le_one {P : FilterParams} (h : P.IsAdmissible) : P.γα ≤ 1 :=
   h.2.2.2.2.2.2.1
+
 /-- Superlinear infeasibility exponent `1 < sθ` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.one_lt_sθ {P : FilterParams} (h : P.IsAdmissible) : 1 < P.sθ :=
   h.2.2.2.2.2.2.2.1
+
 /-- Strict positivity of `sθ` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.sθ_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.sθ :=
   zero_lt_one.trans h.one_lt_sθ
+
 /-- Non-vanishing of `sθ` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.sθ_ne_zero {P : FilterParams} (h : P.IsAdmissible) :
     P.sθ ≠ 0 := h.sθ_pos.ne'
+
 /-- Lower bound `1 ≤ sf` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.one_le_sf {P : FilterParams} (h : P.IsAdmissible) : 1 ≤ P.sf :=
   h.2.2.2.2.2.2.2.2.1
+
 /-- Strict positivity of `sf` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.sf_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.sf :=
   zero_lt_one.trans_le h.one_le_sf
+
 /-- Nonnegativity of `sf - 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.sf_sub_one_nonneg {P : FilterParams} (h : P.IsAdmissible) :
     0 ≤ P.sf - 1 := sub_nonneg.mpr h.one_le_sf
+
 /-- Strict positivity of `ηf` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.ηf_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.ηf :=
   h.2.2.2.2.2.2.2.2.2.1
+
 /-- Strict upper bound `ηf < 1 / 2` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.ηf_lt_half {P : FilterParams} (h : P.IsAdmissible) :
     P.ηf < 1 / 2 := h.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Strict upper bound `ηf < 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.ηf_lt_one {P : FilterParams} (h : P.IsAdmissible) : P.ηf < 1 :=
   h.ηf_lt_half.trans (by norm_num)
+
 /-- Strict positivity of `τ₁` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.τ₁_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.τ₁ :=
   h.2.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Ordering `τ₁ ≤ τ₂` of backtracking contraction factors for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.τ₁_le_τ₂ {P : FilterParams} (h : P.IsAdmissible) :
     P.τ₁ ≤ P.τ₂ := h.2.2.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Strict contraction bound `τ₂ < 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.τ₂_lt_one {P : FilterParams} (h : P.IsAdmissible) : P.τ₂ < 1 :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.2
+
 /-- Strict positivity of `τ₂` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.τ₂_pos {P : FilterParams} (h : P.IsAdmissible) : 0 < P.τ₂ :=
   h.τ₁_pos.trans_le h.τ₁_le_τ₂
+
 /-- Strict contraction bound `τ₁ < 1` for admissible filter parameters. -/
 theorem FilterParams.IsAdmissible.τ₁_lt_one {P : FilterParams} (h : P.IsAdmissible) : P.τ₁ < 1 :=
   h.τ₁_le_τ₂.trans_lt h.τ₂_lt_one
@@ -185,13 +208,21 @@ theorem defaultFilterParams_def :
         sθ := 2, sf := 2, ηf := 1 / 4, τ₁ := 1 / 4, τ₂ := 3 / 4 } := rfl
 
 @[simp, grind =] theorem defaultFilterParams_γθ : defaultFilterParams.γθ = 1 / 10 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_γf : defaultFilterParams.γf = 1 / 10 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_δ : defaultFilterParams.δ = 1 / 4 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_γα : defaultFilterParams.γα = 1 / 2 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_sθ : defaultFilterParams.sθ = 2 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_sf : defaultFilterParams.sf = 2 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_ηf : defaultFilterParams.ηf = 1 / 4 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_τ₁ : defaultFilterParams.τ₁ = 1 / 4 := rfl
+
 @[simp, grind =] theorem defaultFilterParams_τ₂ : defaultFilterParams.τ₂ = 3 / 4 := rfl
 
 /-- The canonical concrete filter parameter tuple `defaultFilterParams` is admissible. -/

@@ -371,7 +371,9 @@ end Specializations
 section ConcreteWitnesses
 
 local instance instFactPrimeTwoRoos : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeSevenRoos : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
+
 local instance instFactPrimeElevenRoos : Fact (Nat.Prime 11) := ⟨Nat.prime_eleven⟩
 
 /-- Non-vacuity witness for length-`15` binary cyclic codes: `GaloisField 2 4` contains a

@@ -62,6 +62,7 @@ surjective). -/
 @[to_additive] class IsCoHopfian (G : Type*) [Group G] : Prop where
   /-- Every injective endomorphism of $G$ is surjective. -/
   surjective_of_injective : ∀ f : G →* G, Function.Injective f → Function.Surjective f
+
 /-- A group $G$ is co-Hopfian if and only if every injective endomorphism of $G$ is surjective. -/
 @[to_additive (attr := simp, grind =)
   /-- An additive group $G$ is co-Hopfian if and only if every injective additive endomorphism of
@@ -82,6 +83,7 @@ theorem isCoHopfian_congr (e : G ≃* H) : IsCoHopfian G ↔ IsCoHopfian H := by
   · obtain ⟨x, hx⟩ := hH (e.toMonoidHom.comp (f.comp e.symm.toMonoidHom))
       (e.injective.comp (hf.comp e.symm.injective)) (e y)
     exact ⟨e.symm x, e.injective hx⟩
+
 /-- Normal-quotient characterization of Hopficity ($G / N \simeq^* G \implies N = \bot$). -/
 @[to_additive /-- Quotient characterization of additive Hopficity. -/]
 theorem isHopfian_iff_quotient :
@@ -92,6 +94,7 @@ theorem isHopfian_iff_quotient :
   exact hG (e.toMonoidHom.comp (QuotientGroup.mk' N))
     (e.surjective.comp (QuotientGroup.mk'_surjective N))
     (by simp [(QuotientGroup.eq_one_iff x).mpr hx])
+
 /-- Subgroup characterization of co-Hopficity: $G$ is co-Hopfian iff every subgroup $K \le G$
 isomorphic to $G$ satisfies $K = \top$. -/
 @[to_additive AddGroup.isCoHopfian_iff_subgroup
@@ -121,6 +124,7 @@ theorem not_isHopfian_of_surjective_not_injective (e : G ≃* H) {φ : G →* H}
   fun hG ↦ hninj fun _ _ hxy ↦
     hG.injective_of_surjective (φ := e.symm.toMonoidHom.comp φ)
       (e.symm.surjective.comp hsurj) (congrArg e.symm hxy)
+
 /-- If $G \simeq^* H$ admits a surjective non-injective homomorphism $\varphi : G \to^* H$ and
 $G \simeq^* \ker \varphi$, then $G$ is not co-Hopfian. -/
 @[to_additive /-- Additive non-co-Hopficity when $G \simeq^+ H$ and $G \simeq^+ \ker \varphi$. -/]
@@ -134,6 +138,7 @@ theorem not_isCoHopfian_of_surjective_not_injective (e : G ≃* H) {φ : G →* 
       (MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top x₂)).symm⟩
   have : Subsingleton G := e.toEquiv.subsingleton
   exact hninj fun x₁ x₂ _ ↦ Subsingleton.elim x₁ x₂
+
 /-- If $G \simeq^* G \times H$ with $H$ nontrivial, then $G$ is not Hopfian. -/
 @[to_additive AddGroup.not_isHopfian_of_addEquiv_prod
   /-- If $G \simeq^+ G \times H$ with $H$ nontrivial, then $G$ is not Hopfian. -/]
@@ -144,6 +149,7 @@ theorem not_isHopfian_of_mulEquiv_prod [Nontrivial H] (e : G ≃* G × H) : ¬ I
     obtain ⟨y, hy⟩ := exists_ne (1 : H)
     exact hy (congrArg Prod.snd (e.symm.injective (hinj (a₁ := e.symm (1, y))
       (a₂ := e.symm (1, 1)) (by simp [f]))))
+
 /-- If $G \simeq^* G \times H$ with $H$ nontrivial, then $G$ is not co-Hopfian. -/
 @[to_additive AddGroup.not_isCoHopfian_of_addEquiv_prod
   /-- If $G \simeq^+ G \times H$ with $H$ nontrivial, then $G$ is not co-Hopfian. -/]
@@ -154,30 +160,35 @@ theorem not_isCoHopfian_of_mulEquiv_prod [Nontrivial H] (e : G ≃* G × H) : ¬
     obtain ⟨y, hy⟩ := exists_ne (1 : H)
     obtain ⟨x, hx⟩ := hG.surjective_of_injective f hinj (e.symm (1, y))
     exact hy (congrArg Prod.snd (e.symm.injective hx)).symm
+
 /-- Left direct factor descent for `Group.IsHopfian`. -/
 @[to_additive AddGroup.IsHopfian.of_prod_left
   /-- Left direct factor descent for `AddGroup.IsHopfian`. -/]
 theorem IsHopfian.of_prod_left (h : IsHopfian (G × H)) : IsHopfian G where
   injective_of_surjective _ hf := ((MonoidHom.prodMap_injective_iff _ (.id H)).mp
     (h.injective_of_surjective (hf.prodMap Function.surjective_id))).1
+
 /-- Right direct factor descent for `Group.IsHopfian`. -/
 @[to_additive AddGroup.IsHopfian.of_prod_right
   /-- Right direct factor descent for `AddGroup.IsHopfian`. -/]
 theorem IsHopfian.of_prod_right (h : IsHopfian (G × H)) : IsHopfian H where
   injective_of_surjective _ hf := ((MonoidHom.prodMap_injective_iff (.id G) _).mp
     (h.injective_of_surjective (Function.surjective_id.prodMap hf))).2
+
 /-- Left direct factor descent for `Group.IsCoHopfian`. -/
 @[to_additive AddGroup.IsCoHopfian.of_prod_left
   /-- Left direct factor descent for `AddGroup.IsCoHopfian`. -/]
 theorem IsCoHopfian.of_prod_left (h : IsCoHopfian (G × H)) : IsCoHopfian G where
   surjective_of_injective f hf := ((MonoidHom.prodMap_surjective_iff f (.id H)).mp
     (h.surjective_of_injective _ (hf.prodMap Function.injective_id))).1
+
 /-- Right direct factor descent for `Group.IsCoHopfian`. -/
 @[to_additive AddGroup.IsCoHopfian.of_prod_right
   /-- Right direct factor descent for `AddGroup.IsCoHopfian`. -/]
 theorem IsCoHopfian.of_prod_right (h : IsCoHopfian (G × H)) : IsCoHopfian H where
   surjective_of_injective f hf := ((MonoidHom.prodMap_surjective_iff (.id G) f).mp
     (h.surjective_of_injective _ (Function.injective_id.prodMap hf))).2
+
 /-- For periodic groups $G, H$ of coprime element orders, $G \times H$ is Hopfian iff both $G$ and
 $H$ are Hopfian. -/
 @[to_additive /-- Additive coprime periodic product splitting for `AddGroup.IsHopfian`. -/]
@@ -188,6 +199,7 @@ theorem isHopfian_prod_iff_of_areCoprimeMulTorsion (hGH : AreCoprimeMulTorsion G
   obtain ⟨h₁, h₂⟩ := (MonoidHom.prodMap_surjective_iff _ _).mp hθ
   exact (MonoidHom.prodMap_injective_iff _ _).mpr
     ⟨hG.injective_of_surjective h₁, hH.injective_of_surjective h₂⟩
+
 /-- For periodic groups $G, H$ of coprime element orders, $G \times H$ is co-Hopfian iff both $G$
 and $H$ are co-Hopfian. -/
 @[to_additive /-- Additive coprime periodic product splitting for `AddGroup.IsCoHopfian`. -/]
@@ -220,6 +232,7 @@ theorem isHopfian_directSum_iff_of_isPairwiseCoprimeAddTorsion {ι : Type*} {A :
   · rw [((directSumAddMonoidHomEquiv hAB).left_inv θ).symm] at hθ ⊢
     have hsurj := (DirectSum.map_surjective _).mp hθ
     exact (DirectSum.map_injective _).mpr fun i ↦ (h i).injective_of_surjective (hsurj i)
+
 /-- For a pairwise-coprime family $(A_i)_{i \in \iota}$ of periodic additive commutative groups,
 $\bigoplus_{i \in \iota} A_i$ is co-Hopfian if and only if every summand $A_i$ is co-Hopfian. -/
 theorem isCoHopfian_directSum_iff_of_isPairwiseCoprimeAddTorsion {ι : Type*} {A : ι → Type*}
@@ -238,6 +251,7 @@ theorem isCoHopfian_directSum_iff_of_isPairwiseCoprimeAddTorsion {ι : Type*} {A
   · rw [((directSumAddMonoidHomEquiv hAB).left_inv θ).symm] at hθ ⊢
     have hinj := (DirectSum.map_injective _).mp hθ
     exact (DirectSum.map_surjective _).mpr fun i ↦ (h i).surjective_of_injective _ (hinj i)
+
 /-- For any periodic additive commutative group $T$ and torsion-free additive commutative group $V$,
 the direct product $T \times V$ is co-Hopfian if and only if both $T$ and $V$ are co-Hopfian. -/
 theorem isCoHopfian_prod_iff_of_isAddTorsion_of_isAddTorsionFree {T V : Type*}
@@ -282,6 +296,7 @@ def pruferToPrimaryComponent {p : ℕ} (hp : p.Prime) :
       rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_zmultiples_iff]
       have hpk : ((p : ℚ) ^ k) ≠ 0 := pow_ne_zero k (Nat.cast_ne_zero.mpr hp.ne_zero)
       exact ⟨a, by rw [zsmul_one, hx, nsmul_eq_mul, Nat.cast_pow, mul_div_cancel₀ _ hpk]⟩
+
 /-- Definitional unfolding of `Rat.pruferToPrimaryComponent` as the quotient lift from
 $\mathbb{Z}[1/p]$ to $\mathbb{Q}/\mathbb{Z}$. -/
 lemma pruferToPrimaryComponent_def {p : ℕ} (hp : p.Prime) (z : PruferGroup p) :
@@ -291,12 +306,14 @@ lemma pruferToPrimaryComponent_def {p : ℕ} (hp : p.Prime) (z : PruferGroup p) 
           (addSubgroupInvPrime p).subtype)
         (fun _ hx ↦ (QuotientAddGroup.eq_zero_iff _).mpr (mem_intSubgroupInInvPrimes.mp hx)) z :=
   rfl
+
 /-- Evaluation of `Rat.pruferToPrimaryComponent` on a quotient class in `Rat.PruferGroup p`. -/
 @[simp, grind =]
 lemma coe_pruferToPrimaryComponent_pruferQuotientMk {p : ℕ} (hp : p.Prime)
     (x : addSubgroupInvPrime p) :
     (pruferToPrimaryComponent hp (pruferQuotientMk p x) : ℚ ⧸ AddSubgroup.zmultiples (1 : ℚ)) =
       QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℚ)) (x : ℚ) := rfl
+
 /-- Canonical additive isomorphism
 $\mathbb{Z}(p^\infty) \xrightarrow{\sim} (\mathbb{Q}/\mathbb{Z})[p^\infty]$ for prime $p$. -/
 noncomputable def pruferEquivPrimaryComponent {p : ℕ} (hp : p.Prime) :
@@ -314,32 +331,38 @@ noncomputable def pruferEquivPrimaryComponent {p : ℕ} (hp : p.Prime) :
       have ha' : (a : ℚ) = (p : ℚ) ^ k * q := by simpa [zsmul_one, nsmul_eq_mul] using ha
       exact ⟨pruferQuotientMk p ⟨q, (mem_addSubgroupInvPrime_iff_exists_div_pow hp).mpr
         ⟨a, k, by rw [ha', mul_div_cancel_left₀ _ hpk]⟩⟩, Subtype.ext rfl⟩
+
 /-- The underlying additive homomorphism of `Rat.pruferEquivPrimaryComponent` is
 `Rat.pruferToPrimaryComponent`. -/
 lemma pruferEquivPrimaryComponent_def {p : ℕ} (hp : p.Prime) :
     (pruferEquivPrimaryComponent hp).toAddMonoidHom = pruferToPrimaryComponent hp := rfl
+
 /-- Evaluation of `Rat.pruferEquivPrimaryComponent` on a quotient class in `Rat.PruferGroup p`. -/
 @[simp, grind =]
 theorem coe_pruferEquivPrimaryComponent_pruferQuotientMk {p : ℕ} (hp : p.Prime)
     (x : addSubgroupInvPrime p) :
     (pruferEquivPrimaryComponent hp (pruferQuotientMk p x) : ℚ ⧸ AddSubgroup.zmultiples (1 : ℚ)) =
       QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℚ)) (x : ℚ) := rfl
+
 /-- Standard $p^k$-torsion generator $g_k = (1 / p^k) + \mathbb{Z}$ in `Rat.PruferGroup p` when $p$
 is prime (and $0$ when $p$ is not prime). -/
 def pruferGen (p k : ℕ) : PruferGroup p :=
   if hp : p.Prime then
     pruferQuotientMk p ⟨((p : ℚ) ^ k)⁻¹, inv_natCast_pow_mem_addSubgroupInvPrime hp k⟩
   else 0
+
 /-- Definitional unfolding of `Rat.pruferGen p k`. -/
 lemma pruferGen_def (p k : ℕ) :
     pruferGen p k = if hp : p.Prime then
       pruferQuotientMk p ⟨((p : ℚ) ^ k)⁻¹, inv_natCast_pow_mem_addSubgroupInvPrime hp k⟩
     else 0 := rfl
+
 /-- Explicit quotient-class formula for `Rat.pruferGen p k` when $p$ is prime. -/
 lemma pruferGen_of_prime {p : ℕ} (hp : p.Prime) (k : ℕ) :
     pruferGen p k =
       pruferQuotientMk p ⟨((p : ℚ) ^ k)⁻¹, inv_natCast_pow_mem_addSubgroupInvPrime hp k⟩ :=
   dite_eq_left hp
+
 /-- The zeroth standard generator `Rat.pruferGen p 0` equals $0$. -/
 @[simp, grind =]
 lemma pruferGen_zero (p : ℕ) : pruferGen p 0 = 0 := by
@@ -347,6 +370,7 @@ lemma pruferGen_zero (p : ℕ) : pruferGen p 0 = 0 := by
   · rw [pruferQuotientMk_eq_zero_iff, mem_intSubgroupInInvPrimes, AddSubgroup.mem_zmultiples_iff]
     exact ⟨1, by simp⟩
   · rfl
+
 /-- In `Rat.PruferGroup p`, $p^k \cdot g_k = 0$ for every $p, k \in \mathbb{N}$. -/
 @[simp, grind =]
 theorem pow_nsmul_pruferGen (p k : ℕ) : (p ^ k) • pruferGen p k = 0 := by
@@ -357,18 +381,21 @@ theorem pow_nsmul_pruferGen (p k : ℕ) : (p ^ k) • pruferGen p k = 0 := by
     exact ⟨1, by rw [one_zsmul, AddSubmonoidClass.coe_nsmul, nsmul_eq_mul, Nat.cast_pow,
       mul_inv_cancel₀ hpk]⟩
   · exact nsmul_zero _
+
 /-- Compatibility relation $p \cdot g_{k+1} = g_k$ in `Rat.PruferGroup p` for prime $p$. -/
 theorem p_nsmul_pruferGen_succ {p : ℕ} (hp : p.Prime) (k : ℕ) :
     p • pruferGen p (k + 1) = pruferGen p k := by
   rw [pruferGen_of_prime hp, pruferGen_of_prime hp, ← map_nsmul]; congr 1; apply Subtype.ext
   change (p : ℚ) * ((p : ℚ) ^ (k + 1))⁻¹ = ((p : ℚ) ^ k)⁻¹
   rw [pow_succ', mul_inv, ← mul_assoc, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hp.ne_zero), one_mul]
+
 /-- Iterated compatibility $p^d \cdot g_{k+d} = g_k$ in `Rat.PruferGroup p` for prime $p$. -/
 theorem pow_nsmul_pruferGen_add {p : ℕ} (hp : p.Prime) (k d : ℕ) :
     (p ^ d) • pruferGen p (k + d) = pruferGen p k := by
   induction d with
   | zero => simp
   | succ d ih => rw [pow_succ, mul_nsmul', ← Nat.add_assoc, p_nsmul_pruferGen_succ hp, ih]
+
 /-- For prime $p$, the socle generator $g_1 = (1/p) + \mathbb{Z}$ in `Rat.PruferGroup p` is
 nonzero. -/
 theorem pruferGen_one_ne_zero {p : ℕ} (hp : p.Prime) : pruferGen p 1 ≠ 0 := by
@@ -382,6 +409,7 @@ theorem pruferGen_one_ne_zero {p : ℕ} (hp : p.Prime) : pruferGen p 1 ≠ 0 := 
   have habs : (p : ℤ).natAbs = 1 :=
     Int.natAbs_eq_of_dvd_dvd ⟨m, by rw [mul_comm]; exact hpm.symm⟩ (one_dvd _)
   rw [Int.natAbs_natCast] at habs; exact hp.ne_one habs
+
 /-- For prime $p$ and $k \in \mathbb{N}$, `Rat.pruferGen p k` has additive order $p^k$. -/
 theorem addOrderOf_pruferGen {p : ℕ} (hp : p.Prime) (k : ℕ) :
     addOrderOf (pruferGen p k) = p ^ k := by
@@ -396,15 +424,18 @@ namespace PruferGroup
 /-- For prime $p$, `Rat.PruferGroup p` is an additive $p$-group (`IsAddPGroup p`). -/
 theorem isAddPGroup {p : ℕ} (hp : p.Prime) : IsAddPGroup p (PruferGroup p) :=
   fun x ↦ PruferGroup.exists_pow_smul_eq_zero hp x
+
 /-- The Prüfer group `Rat.PruferGroup p` is countable for every $p \in \mathbb{N}$. -/
 instance instCountable (p : ℕ) : Countable (PruferGroup p) :=
   (pruferQuotientMk_surjective p).countable
+
 /-- For prime $p$, `Rat.PruferGroup p` is infinite. -/
 theorem infinite {p : ℕ} (hp : p.Prime) : Infinite (PruferGroup p) :=
   Infinite.of_injective (fun k : ℕ ↦ pruferGen p k) fun j k hjk ↦
     Nat.pow_right_injective hp.two_le <|
       (addOrderOf_pruferGen hp j).symm.trans ((congrArg addOrderOf hjk).trans
         (addOrderOf_pruferGen hp k))
+
 /-- Global `Infinite` instance on `Rat.PruferGroup p` under `[Fact p.Prime]`. -/
 instance instInfinite (p : ℕ) [Fact p.Prime] : Infinite (PruferGroup p) :=
   infinite Fact.out
@@ -434,6 +465,7 @@ private lemma exists_nsmul_pruferGen_of_pow_nsmul_eq_zero {p : ℕ} (hp : p.Prim
     natCast_zsmul, pow_nsmul_pruferGen, zsmul_zero, add_zero]
   change (a % (p ^ k : ℕ)) • pruferGen p k = r • pruferGen p k
   rw [← Int.toNat_of_nonneg hr_nonneg, natCast_zsmul]
+
 /-- **Subgroup dichotomy for $\mathbb{Z}(p^\infty)$**: for prime $p$, every additive subgroup
 $H \le \mathbb{Z}(p^\infty)$ is either all of $\mathbb{Z}(p^\infty)$ or finite. -/
 theorem PruferGroup.eq_top_or_finite_addSubgroup {p : ℕ} (hp : p.Prime)
@@ -485,9 +517,11 @@ theorem isCoHopfian {p : ℕ} (hp : p.Prime) : AddGroup.IsCoHopfian (PruferGroup
   · exact htop
   · have : Infinite (PruferGroup p) := infinite hp
     exact (@not_finite (PruferGroup p) _ (Finite.of_equiv K e.symm.toEquiv)).elim
+
 /-- `AddGroup.IsCoHopfian` instance on `Rat.PruferGroup p` under `[Fact p.Prime]`. -/
 instance instIsCoHopfian (p : ℕ) [Fact p.Prime] :
     AddGroup.IsCoHopfian (PruferGroup p) := isCoHopfian Fact.out
+
 /-- For prime $p$, the Prüfer $p^\infty$-group $\mathbb{Z}(p^\infty)$ is not Hopfian. -/
 theorem not_isHopfian {p : ℕ} (hp : p.Prime) : ¬ AddGroup.IsHopfian (PruferGroup p) :=
   fun hG ↦ by
@@ -506,63 +540,77 @@ theorem not_isCoHopfian_int : ¬ IsCoHopfian ℤ := fun hZ ↦ by
     change (2 : ℕ) • a = (2 : ℕ) • b at hab; rw [nsmul_eq_mul, nsmul_eq_mul] at hab; omega
   obtain ⟨k, hk⟩ := hZ.surjective_of_injective f hinj 1
   change (2 : ℕ) • k = 1 at hk; rw [nsmul_eq_mul] at hk; omega
+
 /-- Every finite-dimensional $\mathbb{Q}$-vector space is Hopfian as an additive group. -/
 theorem isHopfian_of_module_finite_rat (V : Type*) [AddCommGroup V] [Module ℚ V]
     [Module.Finite ℚ V] : IsHopfian V where
   injective_of_surjective f hf :=
     (LinearMap.injective_iff_surjective (f := f.toRatLinearMap)).mpr hf
+
 /-- Every finite-dimensional $\mathbb{Q}$-vector space is co-Hopfian as an additive group. -/
 theorem isCoHopfian_of_module_finite_rat (V : Type*) [AddCommGroup V] [Module ℚ V]
     [Module.Finite ℚ V] : IsCoHopfian V where
   surjective_of_injective f hf :=
     (LinearMap.injective_iff_surjective (f := f.toRatLinearMap)).mp hf
+
 private def natSumUnitEquivNat : ℕ ⊕ Unit ≃ ℕ where
   toFun := Sum.elim Nat.succ fun _ ↦ 0
   invFun n := match n with | 0 => Sum.inr () | n + 1 => Sum.inl n
   left_inv x := by cases x <;> rfl
   right_inv n := by cases n <;> rfl
+
 private noncomputable def finsuppUnitAddEquiv (A : Type*) [AddCommGroup A] : (Unit →₀ A) ≃+ A where
   toFun f := f ()
   invFun a := Finsupp.single () a
   left_inv f := Finsupp.ext fun _ ↦ by simp
   right_inv a := by simp
   map_add' f g := Finsupp.add_apply f g ()
+
 private noncomputable def finsuppNatAddEquivProd (A : Type*) [AddCommGroup A] :
     (ℕ →₀ A) ≃+ (ℕ →₀ A) × A :=
   ((Finsupp.domLCongr (R := ℤ) (M := A) natSumUnitEquivNat.symm).trans
     (Finsupp.sumFinsuppLEquivProdFinsupp ℤ)).toAddEquiv.trans
     (AddEquiv.prodCongr (.refl (ℕ →₀ A)) (finsuppUnitAddEquiv A))
+
 private noncomputable def directSumNatAddEquivProd (A : Type*) [AddCommGroup A] :
     (⨁ _ : ℕ, A) ≃+ (⨁ _ : ℕ, A) × A :=
   (finsuppLEquivDirectSum ℤ A ℕ).symm.toAddEquiv.trans
     ((finsuppNatAddEquivProd A).trans
       (AddEquiv.prodCongr (finsuppLEquivDirectSum ℤ A ℕ).toAddEquiv (.refl A)))
+
 /-- For any nontrivial additive commutative group $A$, $\mathbb{N} \to_0 A$ is not Hopfian. -/
 theorem not_isHopfian_finsupp_nat (A : Type*) [AddCommGroup A] [Nontrivial A] :
     ¬ IsHopfian (ℕ →₀ A) := not_isHopfian_of_addEquiv_prod (finsuppNatAddEquivProd A)
+
 /-- For any nontrivial additive commutative group $A$, $\mathbb{N} \to_0 A$ is not co-Hopfian. -/
 theorem not_isCoHopfian_finsupp_nat (A : Type*) [AddCommGroup A] [Nontrivial A] :
     ¬ IsCoHopfian (ℕ →₀ A) := not_isCoHopfian_of_addEquiv_prod (finsuppNatAddEquivProd A)
+
 /-- For any nontrivial additive commutative group $A$, $\bigoplus_{n \in \mathbb{N}} A$ is not
 Hopfian. -/
 theorem not_isHopfian_directSum_nat (A : Type*) [AddCommGroup A] [Nontrivial A] :
     ¬ IsHopfian (⨁ _ : ℕ, A) := not_isHopfian_of_addEquiv_prod (directSumNatAddEquivProd A)
+
 /-- For any nontrivial additive commutative group $A$, $\bigoplus_{n \in \mathbb{N}} A$ is not
 co-Hopfian. -/
 theorem not_isCoHopfian_directSum_nat (A : Type*) [AddCommGroup A] [Nontrivial A] :
     ¬ IsCoHopfian (⨁ _ : ℕ, A) := not_isCoHopfian_of_addEquiv_prod (directSumNatAddEquivProd A)
+
 /-- Non-vacuity witness: there exists a nontrivial Hopfian additive commutative group. -/
 theorem exists_isHopfian : ∃ (G : Type) (_ : AddCommGroup G) (_ : Nontrivial G), IsHopfian G :=
   ⟨ℤ, inferInstance, inferInstance, inferInstance⟩
+
 /-- Non-tautology witness: there exists a nontrivial non-Hopfian additive commutative group. -/
 theorem exists_not_isHopfian :
     ∃ (G : Type) (_ : AddCommGroup G) (_ : Nontrivial G), ¬ IsHopfian G :=
   ⟨Rat.PruferGroup 2, inferInstance, Rat.PruferGroup.nontrivial Nat.prime_two,
     Rat.PruferGroup.not_isHopfian Nat.prime_two⟩
+
 /-- Non-vacuity witness: there exists a nontrivial co-Hopfian additive commutative group. -/
 theorem exists_isCoHopfian : ∃ (G : Type) (_ : AddCommGroup G) (_ : Nontrivial G), IsCoHopfian G :=
   ⟨Rat.PruferGroup 2, inferInstance, Rat.PruferGroup.nontrivial Nat.prime_two,
     Rat.PruferGroup.isCoHopfian Nat.prime_two⟩
+
 /-- Non-tautology witness: there exists a nontrivial non-co-Hopfian additive commutative group. -/
 theorem exists_not_isCoHopfian :
     ∃ (G : Type) (_ : AddCommGroup G) (_ : Nontrivial G), ¬ IsCoHopfian G :=
@@ -573,6 +621,7 @@ namespace Group
 /-- Non-vacuity witness: there exists a nontrivial Hopfian group. -/
 theorem exists_isHopfian : ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), IsHopfian G :=
   ⟨Multiplicative ℤ, inferInstance, ⟨.ofAdd 0, .ofAdd 1, by decide⟩, inferInstance⟩
+
 /-- Non-tautology witness: there exists a nontrivial group that is not Hopfian. -/
 theorem exists_not_isHopfian : ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), ¬ IsHopfian G :=
   ⟨Multiplicative (Rat.PruferGroup 2), inferInstance,
@@ -580,6 +629,7 @@ theorem exists_not_isHopfian : ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), 
       (Rat.PruferGroup.nontrivial Nat.prime_two),
     fun hG ↦ Rat.PruferGroup.not_isHopfian Nat.prime_two
       (Group.isHopfian_multiplicative_iff.mp hG)⟩
+
 /-- Non-vacuity witness: there exists a nontrivial co-Hopfian group. -/
 theorem exists_isCoHopfian : ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), IsCoHopfian G :=
   ⟨Multiplicative (Rat.PruferGroup 2), inferInstance,
@@ -587,6 +637,7 @@ theorem exists_isCoHopfian : ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), Is
       (Rat.PruferGroup.nontrivial Nat.prime_two),
     ⟨fun f hf ↦ (Rat.PruferGroup.isCoHopfian Nat.prime_two).surjective_of_injective
       (AddMonoidHom.toMultiplicative.symm f) hf⟩⟩
+
 /-- Non-tautology witness: there exists a nontrivial group that is not co-Hopfian. -/
 theorem exists_not_isCoHopfian : ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), ¬ IsCoHopfian G :=
   ⟨Multiplicative ℤ, inferInstance, ⟨.ofAdd 0, .ofAdd 1, by decide⟩,
@@ -604,6 +655,7 @@ $H, K \le G$ satisfy $H \cap K = \{1\}$ and $H \sqcup K = \top$, either $H = \bo
 def Group.IsDirectlyIndecomposable (G : Type*) [Group G] : Prop :=
   Nontrivial G ∧ ∀ H K : Subgroup G, (∀ h ∈ H, ∀ k ∈ K, Commute h k) →
     H ⊓ K = ⊥ → H ⊔ K = ⊤ → H = ⊥ ∨ K = ⊥
+
 /-- A group $G$ is directly indecomposable if and only if $G$ is nontrivial and has no nontrivial
 elementwise-commuting complementary subgroups. -/
 @[to_additive (attr := simp, grind =)
@@ -613,6 +665,7 @@ theorem Group.isDirectlyIndecomposable_iff (G : Type*) [Group G] :
     Group.IsDirectlyIndecomposable G ↔
       Nontrivial G ∧ ∀ H K : Subgroup G, (∀ h ∈ H, ∀ k ∈ K, Commute h k) →
         H ⊓ K = ⊥ → H ⊔ K = ⊤ → H = ⊥ ∨ K = ⊥ := Iff.rfl
+
 @[to_additive]
 private lemma Subgroup.exists_mul_eq_of_commute {G : Type*} [Group G] {H K : Subgroup G}
     (hcomm : ∀ h ∈ H, ∀ k ∈ K, Commute h k) {x : G} (hx : x ∈ H ⊔ K) :
@@ -629,6 +682,7 @@ private lemma Subgroup.exists_mul_eq_of_commute {G : Type*} [Group G] {H K : Sub
       _ = (h₁ * k₁) * (h₂ * k₂) := by simp only [mul_assoc]
   · rintro _ _ ⟨h, hh, k, hk, rfl⟩
     exact ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, by rw [mul_inv_rev, (hcomm h hh k hk).inv_inv.eq]⟩
+
 @[to_additive]
 private noncomputable def Subgroup.prodMulEquivOfCommute {G : Type*} [Group G] {H K : Subgroup G}
     (hcomm : ∀ h ∈ H, ∀ k ∈ K, Commute h k) (hinf : H ⊓ K = ⊥) (hsup : H ⊔ K = ⊤) :
@@ -694,6 +748,7 @@ theorem isDirectlyIndecomposable_iff_forall_mulEquiv_prod {G : Type u} [Group G]
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : H) 1))
     · right; rw [eq_bot_iff]; intro x hx
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : K) 1))
+
 @[to_additive]
 private lemma isDirectlyIndecomposable_of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : IsDirectlyIndecomposable G) (e : G ≃* H) : IsDirectlyIndecomposable H := by
@@ -707,12 +762,14 @@ private lemma isDirectlyIndecomposable_of_mulEquiv {G H : Type*} [Group G] [Grou
   rcases hind _ _ (hcomm_pull hcomm) hinf' hsup' with h0 | h0
   · exact Or.inl (oIso.injective (h0.trans oIso.map_bot.symm))
   · exact Or.inr (oIso.injective (h0.trans oIso.map_bot.symm))
+
 /-- Direct indecomposability is invariant under multiplicative group isomorphisms. -/
 @[to_additive /-- Direct indecomposability is invariant under additive group isomorphisms. -/]
 theorem isDirectlyIndecomposable_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     IsDirectlyIndecomposable G ↔ IsDirectlyIndecomposable H :=
   ⟨fun h ↦ isDirectlyIndecomposable_of_mulEquiv h e,
     fun h ↦ isDirectlyIndecomposable_of_mulEquiv h e.symm⟩
+
 /-- No direct product $A \times B$ of two nontrivial groups is directly indecomposable. -/
 @[to_additive AddGroup.not_isDirectlyIndecomposable_prod
   /-- No direct product $A \times B$ of two nontrivial additive groups is directly
@@ -748,12 +805,14 @@ theorem isDirectlyIndecomposable_iff_isIndecomposableModule_int {A : Type*} [Add
     rcases h H.toIntSubmodule K.toIntSubmodule hcompl with h0 | h0
     · exact Or.inl (AddSubgroup.toIntSubmodule.injective h0)
     · exact Or.inr (AddSubgroup.toIntSubmodule.injective h0)
+
 /-- **Uniform / essential-intersection criterion**: every nontrivial additive commutative group
 whose nonzero additive subgroups intersect nontrivially is directly indecomposable. -/
 theorem isDirectlyIndecomposable_of_inf_ne_bot {A : Type*} [AddCommGroup A] [Nontrivial A]
     (hinf_ne : ∀ H K : AddSubgroup A, H ≠ ⊥ → K ≠ ⊥ → H ⊓ K ≠ ⊥) :
     AddGroup.IsDirectlyIndecomposable A :=
   ⟨inferInstance, fun H K _ hinf _ ↦ by by_contra! hne; exact hinf_ne H K hne.1 hne.2 hinf⟩
+
 /-- In a $p$-primary additive commutative group ($p$ prime) whose $p$-socle $A[p]$ is generated by
 a single element $g$, every nonzero additive subgroup $L \le A$ contains $g$. -/
 theorem mem_of_pSocle_eq_zmultiples {A : Type*} [AddCommGroup A] {p : ℕ} (hp : p.Prime)
@@ -784,6 +843,7 @@ theorem mem_of_pSocle_eq_zmultiples {A : Type*} [AddCommGroup A] {p : ℕ} (hp :
   have hcop : Nat.Coprime c p := (hp.coprime_iff_not_dvd.mpr
     fun hdvd ↦ not_le_of_gt hc_lt (Nat.le_of_dvd (Nat.pos_of_ne_zero hc0) hdvd)).symm
   exact AddSubgroup.mem_of_nsmul_mem_of_coprime (hcg ▸ hsL) (hg_soc ▸ L.zero_mem) hcop
+
 /-- **Cyclic $p$-socle criterion**: every $p$-primary additive commutative group ($p$ prime) whose
 $p$-socle $A[p]$ is generated by a single nonzero element $g \ne 0$ is directly indecomposable. -/
 theorem isDirectlyIndecomposable_of_pSocle_eq_zmultiples {A : Type*} [AddCommGroup A] {p : ℕ}
@@ -818,9 +878,11 @@ theorem Rat.inf_ne_bot_of_ne_bot {H K : AddSubgroup ℚ} (hH : H ≠ ⊥) (hK : 
     · exact ha0 (Rat.num_eq_zero.mp (Int.cast_eq_zero.mp hanum))
     · exact b.den_nz (Nat.cast_eq_zero.mp hbden)
   · exact hb0 hb
+
 /-- The additive group $\mathbb{Q}$ of rational numbers is directly indecomposable. -/
 theorem Rat.isDirectlyIndecomposable : AddGroup.IsDirectlyIndecomposable ℚ :=
   AddCommGroup.isDirectlyIndecomposable_of_inf_ne_bot fun _ _ ↦ Rat.inf_ne_bot_of_ne_bot
+
 /-- For prime $p$, the $p$-socle of `Rat.PruferGroup p` is generated by `Rat.pruferGen p 1`. -/
 theorem Rat.PruferGroup.pSocle_eq_zmultiples {p : ℕ} (hp : p.Prime) :
     AddCommGroup.pSocle (Rat.PruferGroup p) p = AddSubgroup.zmultiples (Rat.pruferGen p 1) := by
@@ -830,12 +892,14 @@ theorem Rat.PruferGroup.pSocle_eq_zmultiples {p : ℕ} (hp : p.Prime) :
     exact AddSubgroup.mem_zmultiples_iff.mpr ⟨r.1, natCast_zsmul _ _⟩
   · rw [AddSubgroup.zmultiples_le, AddCommGroup.mem_pSocle_iff]
     simpa using Rat.pow_nsmul_pruferGen p 1
+
 /-- For prime $p$, the Prüfer $p^\infty$-group `Rat.PruferGroup p` is directly indecomposable. -/
 theorem Rat.PruferGroup.isDirectlyIndecomposable {p : ℕ} (hp : p.Prime) :
     AddGroup.IsDirectlyIndecomposable (Rat.PruferGroup p) :=
   AddCommGroup.isDirectlyIndecomposable_of_pSocle_eq_zmultiples hp
     (Rat.PruferGroup.isAddPGroup hp) (Rat.pruferGen_one_ne_zero hp)
     (Rat.PruferGroup.pSocle_eq_zmultiples hp)
+
 /-- For prime $p$ and $k \ge 1$, the $p$-socle of $\mathbb{Z}/p^k\mathbb{Z}$ is generated by
 $p^{k-1} \bmod p^k$. -/
 theorem ZMod.pSocle_prime_pow_eq_zmultiples {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
@@ -854,6 +918,7 @@ theorem ZMod.pSocle_prime_pow_eq_zmultiples {p k : ℕ} (hp : p.Prime) (hk : 1 �
       rw [natCast_zsmul, nsmul_eq_mul, ← Nat.cast_mul, mul_comm q, ← hq, ZMod.natCast_zmod_val]⟩
   · rw [AddSubgroup.zmultiples_le, AddCommGroup.mem_pSocle_iff, nsmul_eq_mul, ← Nat.cast_mul,
       ← pow_succ', hk1, ZMod.natCast_self]
+
 /-- For prime $p$ and $k \ge 1$, the cyclic group $\mathbb{Z}/p^k\mathbb{Z}$ (`ZMod (p ^ k)`) is
 directly indecomposable. -/
 theorem ZMod.isDirectlyIndecomposable_prime_pow {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
@@ -866,16 +931,19 @@ theorem ZMod.isDirectlyIndecomposable_prime_pow {p k : ℕ} (hp : p.Prime) (hk :
     ⟨k, by rw [nsmul_eq_mul, Nat.cast_pow, ← Nat.cast_pow, ZMod.natCast_self, zero_mul]⟩
   exact AddCommGroup.isDirectlyIndecomposable_of_pSocle_eq_zmultiples hp hP hg0
     (ZMod.pSocle_prime_pow_eq_zmultiples hp hk)
+
 /-- Non-vacuity witness: there exists a nontrivial directly indecomposable additive group. -/
 theorem AddGroup.exists_isDirectlyIndecomposable :
     ∃ (G : Type) (_ : AddCommGroup G) (_ : Nontrivial G), AddGroup.IsDirectlyIndecomposable G :=
   ⟨ℚ, inferInstance, inferInstance, Rat.isDirectlyIndecomposable⟩
+
 /-- Non-tautology witness: there exists a nontrivial additive group that is not directly
 indecomposable. -/
 theorem AddGroup.exists_not_isDirectlyIndecomposable :
     ∃ (G : Type) (_ : AddCommGroup G) (_ : Nontrivial G),
       ¬ AddGroup.IsDirectlyIndecomposable G :=
   ⟨ℤ × ℤ, inferInstance, inferInstance, AddGroup.not_isDirectlyIndecomposable_prod ℤ ℤ⟩
+
 /-- Non-vacuity witness: there exists a nontrivial directly indecomposable group. -/
 theorem Group.exists_isDirectlyIndecomposable :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), Group.IsDirectlyIndecomposable G := by
@@ -888,6 +956,7 @@ theorem Group.exists_isDirectlyIndecomposable :
     hinf' hsup' with h0 | h0
   · exact Or.inl (e.injective h0)
   · exact Or.inr (e.injective h0)
+
 /-- Non-tautology witness: there exists a nontrivial group that is not directly indecomposable. -/
 theorem Group.exists_not_isDirectlyIndecomposable :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G), ¬ Group.IsDirectlyIndecomposable G := by

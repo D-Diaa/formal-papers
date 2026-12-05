@@ -101,29 +101,36 @@ private lemma contDiffAt_matrix_of_entries {F : E → Matrix p q ℝ}
     (hF : ∀ i j, ContDiffAt ℝ r (fun x ↦ F x i j) z) : ContDiffAt ℝ r F z :=
   (matrixEntriesCLE p q).contDiff.contDiffAt.comp z
     (contDiffAt_pi.mpr fun i ↦ contDiffAt_pi.mpr fun j ↦ hF i j)
+
 private lemma contDiffAt_entry_of_matrix {F : E → Matrix p q ℝ}
     (hF : ContDiffAt ℝ r F z) (i : p) (j : q) : ContDiffAt ℝ r (fun x ↦ F x i j) z :=
   (contDiffAt_pi.mp ((contDiffAt_pi.mp
     ((matrixEntriesCLE p q).symm.contDiff.contDiffAt.comp z hF)) i)) j
+
 private lemma contDiffAt_matrix_add {F G : E → Matrix p q ℝ}
     (hF : ContDiffAt ℝ r F z) (hG : ContDiffAt ℝ r G z) : ContDiffAt ℝ r (fun x ↦ F x + G x) z :=
   contDiffAt_matrix_of_entries fun i j ↦
     (contDiffAt_entry_of_matrix hF i j).add (contDiffAt_entry_of_matrix hG i j)
+
 private lemma contDiffAt_matrix_sub {F G : E → Matrix p q ℝ}
     (hF : ContDiffAt ℝ r F z) (hG : ContDiffAt ℝ r G z) : ContDiffAt ℝ r (fun x ↦ F x - G x) z :=
   contDiffAt_matrix_of_entries fun i j ↦
     (contDiffAt_entry_of_matrix hF i j).sub (contDiffAt_entry_of_matrix hG i j)
+
 private lemma contDiffAt_matrix_const_smul (c : ℝ) {F : E → Matrix p q ℝ}
     (hF : ContDiffAt ℝ r F z) : ContDiffAt ℝ r (fun x ↦ c • F x) z :=
   contDiffAt_matrix_of_entries fun i j ↦ (contDiffAt_entry_of_matrix hF i j).const_smul c
+
 private lemma contDiffAt_matrix_mul {F : E → Matrix p q ℝ} {G : E → Matrix q s ℝ}
     (hF : ContDiffAt ℝ r F z) (hG : ContDiffAt ℝ r G z) : ContDiffAt ℝ r (fun x ↦ F x * G x) z :=
   contDiffAt_matrix_of_entries fun i k ↦ by
     simp only [Matrix.mul_apply]; exact ContDiffAt.sum fun j _ ↦
       (contDiffAt_entry_of_matrix hF i j).mul (contDiffAt_entry_of_matrix hG j k)
+
 private lemma contDiffAt_matrix_transpose {F : E → Matrix p q ℝ}
     (hF : ContDiffAt ℝ r F z) : ContDiffAt ℝ r (fun x ↦ (F x)ᵀ) z :=
   contDiffAt_matrix_of_entries fun i j ↦ contDiffAt_entry_of_matrix hF j i
+
 private lemma contDiffAt_finset_prod_real {ι : Type*} (u : Finset ι) {f : ι → E → ℝ}
     (hf : ∀ k ∈ u, ContDiffAt ℝ r (f k) z) : ContDiffAt ℝ r (fun x ↦ ∏ k ∈ u, f k x) z := by
   classical
@@ -134,6 +141,7 @@ private lemma contDiffAt_finset_prod_real {ι : Type*} (u : Finset ι) {f : ι �
       ext x; exact Finset.prod_insert ha]
     exact (hf a (Finset.mem_insert_self a u)).mul
       (ih fun k hk ↦ hf k (Finset.mem_insert_of_mem hk))
+
 private lemma contDiffAt_matrix_det [DecidableEq p] {M : E → Matrix p p ℝ}
     (hM : ContDiffAt ℝ r M z) : ContDiffAt ℝ r (fun x ↦ (M x).det) z := by
   classical
@@ -141,6 +149,7 @@ private lemma contDiffAt_matrix_det [DecidableEq p] {M : E → Matrix p p ℝ}
       ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ k : p, M x (σ k) k by ext x; simp [Matrix.det_apply']]
   exact ContDiffAt.sum fun σ _ ↦ contDiffAt_const.mul <|
     contDiffAt_finset_prod_real Finset.univ fun k _ ↦ contDiffAt_entry_of_matrix hM (σ k) k
+
 private lemma contDiffAt_matrix_inv [DecidableEq p] {M : E → Matrix p p ℝ}
     (hM : ContDiffAt ℝ r M z) (hU : IsUnit (M z)) : ContDiffAt ℝ r (fun x ↦ (M x)⁻¹) z := by
   classical
@@ -155,6 +164,7 @@ private lemma contDiffAt_matrix_inv [DecidableEq p] {M : E → Matrix p p ℝ}
   rw [show (fun x ↦ (M x)⁻¹ i j) = fun x ↦ (M x).det⁻¹ * (M x).adjugate i j by
     ext x; simp [Matrix.inv_def]]
   exact ((contDiffAt_matrix_det hM).inv hdet_ne).mul (hadj i j)
+
 omit [Fintype p] [Fintype q] in
 private lemma hasDerivAt_matrix_of_entries [Finite p] [Finite q]
     {γ : ℝ → Matrix p q ℝ} {V : Matrix p q ℝ} {t₀ : ℝ}
@@ -172,9 +182,11 @@ end FrobeniusHelpers
 private lemma hasDerivAt_real_add {f g : ℝ → ℝ} {f' g' t₀ : ℝ}
     (hf : HasDerivAt f f' t₀) (hg : HasDerivAt g g' t₀) :
     HasDerivAt (fun t ↦ f t + g t) (f' + g') t₀ := hf.add hg
+
 private lemma hasDerivAt_real_mul {f g : ℝ → ℝ} {f' g' t₀ : ℝ}
     (hf : HasDerivAt f f' t₀) (hg : HasDerivAt g g' t₀) :
     HasDerivAt (fun t ↦ f t * g t) (f' * g t₀ + f t₀ * g') t₀ := hf.mul hg
+
 private lemma hasDerivAt_matrix_mul_entry {p q s : Type*} [Fintype q]
     {F : ℝ → Matrix p q ℝ} {G : ℝ → Matrix q s ℝ} {F' : Matrix p q ℝ} {G' : Matrix q s ℝ}
     {t₀ : ℝ} (hF : ∀ i k, HasDerivAt (fun t ↦ F t i k) (F' i k) t₀)
@@ -184,6 +196,7 @@ private lemma hasDerivAt_matrix_mul_entry {p q s : Type*} [Fintype q]
   rw [show (∑ k ∈ Finset.univ, fun t : ℝ ↦ F t i k * G t k j) = fun t ↦ (F t * G t) i j by
     ext t; simp [Matrix.mul_apply]] at htot
   exact htot.congr_deriv (by simp [Finset.sum_add_distrib, Matrix.add_apply, Matrix.mul_apply])
+
 private lemma hasDerivAt_exp_smul_entry {q : Type*} [Fintype q] [DecidableEq q]
     (A : Matrix q q ℝ) (i j : q) :
     HasDerivAt (fun t : ℝ ↦ NormedSpace.exp (t • A) i j) (A i j) 0 := by
@@ -195,6 +208,7 @@ private lemma hasDerivAt_exp_smul_entry {q : Type*} [Fintype q] [DecidableEq q]
       0 := hasDerivAt_exp_smul_const A (0 : ℝ)
   rw [zero_smul, NormedSpace.exp_zero, Matrix.one_mul] at hd
   exact ev.hasFDerivAt.comp_hasDerivAt 0 hd
+
 private lemma transpose_exp_mul_self_of_skew {p : Type*} [Fintype p] [DecidableEq p]
     {A M : Matrix p p ℝ} (h : Aᵀ * M + M * A = 0) :
     (NormedSpace.exp A)ᵀ * M * NormedSpace.exp A = M := by
@@ -206,6 +220,7 @@ private lemma transpose_exp_mul_self_of_skew {p : Type*} [Fintype p] [DecidableE
     hsemi.exp_neg_mul_mul_exp_eq_self
   rw [neg_neg] at hexp
   exact (congrArg (fun E ↦ E * M * NormedSpace.exp A) (Matrix.exp_transpose A)).symm.trans hexp
+
 private lemma smw_isUnit_and_cayley {p q : Type*} [Fintype p] [Fintype q]
     [DecidableEq p] [DecidableEq q] (U : Matrix p q ℝ) (V : Matrix q p ℝ) :
     (IsUnit (1 - (1 / 2 : ℝ) • (V * U)) ↔ IsUnit (1 - (1 / 2 : ℝ) • (U * V))) ∧
@@ -233,6 +248,7 @@ private lemma smw_isUnit_and_cayley {p q : Type*} [Fintype p] [Fintype q]
           ((1 - (1 / 2 : ℝ) • (U * V)) * (1 + U * (1 - (1 / 2 : ℝ) • (V * U))⁻¹ * V)) := by
         rw [hmul]
     _ = _ := by rw [← Matrix.mul_assoc, hUV_l, Matrix.one_mul]
+
 private lemma isLocalRetractionOn_of_cle {E₁ E₂ : Type*}
     [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
     {M₁ : Set E₁} {T₁ : E₁ → Submodule ℝ E₁} {dom₁ U₁ : Set (E₁ × E₁)} {R₁ : E₁ → E₁ → E₁}
@@ -324,15 +340,18 @@ variable {l m : Type*} [DecidableEq l] [DecidableEq m] [Fintype l] [Fintype m]
 `1 - (1 / 2) • (X * stdSymplecticJ m ℝ * Xᵀ * (stdSymplecticJ l ℝ)ᵀ)`. -/
 noncomputable def spCayleyG (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (l ⊕ l) (l ⊕ l) ℝ :=
   1 - (1 / 2 : ℝ) • (X * stdSymplecticJ m ℝ * Xᵀ * (stdSymplecticJ l ℝ)ᵀ)
+
 /-- Symmetric `2l × 2l` generator
 `spCayleyG X * Y * (X * stdSymplecticJ m ℝ)ᵀ + X * stdSymplecticJ m ℝ * ...`. -/
 noncomputable def spCayleyS (X Y : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (l ⊕ l) (l ⊕ l) ℝ :=
   spCayleyG X * Y * (X * stdSymplecticJ m ℝ)ᵀ + X * stdSymplecticJ m ℝ * (spCayleyG X * Y)ᵀ
+
 variable (l m) in
 /-- Domain `{(X, Z) | IsUnit (1 - (1 / 2) • (spCayleyS X Z * stdSymplecticJ l ℝ))}` of the
 Cayley map. -/
 def spCayleyDom : Set (Matrix (l ⊕ l) (m ⊕ m) ℝ × Matrix (l ⊕ l) (m ⊕ m) ℝ) :=
   {p | IsUnit (1 - (1 / 2 : ℝ) • (spCayleyS p.1 p.2 * stdSymplecticJ l ℝ))}
+
 /-- The **symplectic Cayley retraction** on `Matrix.symplecticStiefel m l ℝ`. -/
 noncomputable def spCayleyRetract (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (l ⊕ l) (m ⊕ m) ℝ :=
   (1 - (1 / 2 : ℝ) • (spCayleyS X Z * stdSymplecticJ l ℝ))⁻¹ *
@@ -341,32 +360,41 @@ noncomputable def spCayleyRetract (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matri
 theorem spCayleyG_def (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyG X = 1 - (1 / 2 : ℝ) • (X * stdSymplecticJ m ℝ * Xᵀ * (stdSymplecticJ l ℝ)ᵀ) := by
   rfl
+
 theorem spCayleyS_def (X Y : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyS X Y =
       spCayleyG X * Y * (X * stdSymplecticJ m ℝ)ᵀ +
         X * stdSymplecticJ m ℝ * (spCayleyG X * Y)ᵀ := by rfl
+
 theorem spCayleyDom_def : spCayleyDom l m = {p : Matrix (l ⊕ l) (m ⊕ m) ℝ ×
     Matrix (l ⊕ l) (m ⊕ m) ℝ |
     IsUnit (1 - (1 / 2 : ℝ) • (spCayleyS p.1 p.2 * stdSymplecticJ l ℝ))} := by rfl
+
 @[simp, grind =] theorem mem_spCayleyDom_iff {p : Matrix (l ⊕ l) (m ⊕ m) ℝ ×
     Matrix (l ⊕ l) (m ⊕ m) ℝ} :
     p ∈ spCayleyDom l m ↔
       IsUnit (1 - (1 / 2 : ℝ) • (spCayleyS p.1 p.2 * stdSymplecticJ l ℝ)) := Iff.rfl
+
 theorem spCayleyRetract_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyRetract X Z = (1 - (1 / 2 : ℝ) • (spCayleyS X Z * stdSymplecticJ l ℝ))⁻¹ *
       (1 + (1 / 2 : ℝ) • (spCayleyS X Z * stdSymplecticJ l ℝ)) * X := by rfl
+
 @[simp, grind =] theorem spCayleyG_zero : spCayleyG (0 : Matrix (l ⊕ l) (m ⊕ m) ℝ) = 1 := by
   simp [spCayleyG_def]
+
 theorem spCayleyG_eq_one_sub_half_mul_symplecticLeftInv (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyG X = 1 - (1 / 2 : ℝ) • (X * symplecticLeftInv X) := by
   rw [spCayleyG_def, symplecticLeftInv_def, transpose_stdSymplecticJ,
     transpose_stdSymplecticJ]
   simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
+
 @[simp, grind =] theorem spCayleyS_zero_right (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyS X 0 = 0 := by simp [spCayleyS_def]
+
 @[simp] theorem spCayleyS_smul_right (c : ℝ) (X Y : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyS X (c • Y) = c • spCayleyS X Y := by
   simp [spCayleyS_def, Matrix.mul_smul, Matrix.smul_mul, smul_add]
+
 private lemma isSymm_mul_transpose_add {p q : Type*} [Fintype q] (B C : Matrix p q ℝ) :
     (B * Cᵀ + C * Bᵀ).IsSymm := by
   rw [IsSymm, transpose_add, transpose_mul, transpose_mul, transpose_transpose,
@@ -431,6 +459,7 @@ theorem spCayleyS_mul_stdSymplecticJ_mul_eq_self_of_mem_spTangent {X Z : Matrix 
 /-- Every `(X, 0)` belongs to `PaperLib.Matrix.spCayleyDom l m`. -/
 theorem mem_spCayleyDom_zero (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     (X, 0) ∈ spCayleyDom l m := by simp [mem_spCayleyDom_iff]
+
 /-- At the zero tangent vector, `spCayleyRetract X 0 = X`. -/
 @[simp, grind =] theorem spCayleyRetract_zero (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyRetract X 0 = X := by simp [spCayleyRetract_def]
@@ -556,6 +585,7 @@ noncomputable def spCayleySMWU (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     Matrix (l ⊕ l) ((m ⊕ m) ⊕ (m ⊕ m)) ℝ :=
   Matrix.of fun i j ↦
     Sum.elim (fun k ↦ (spCayleyG X * Z) i k) (fun k ↦ (X * stdSymplecticJ m ℝ) i k) j
+
 /-- Right `4m × 2l` factor
 `[(X * stdSymplecticJ m ℝ)ᵀ * stdSymplecticJ l ℝ; (spCayleyG X * Z)ᵀ * stdSymplecticJ l ℝ]`. -/
 noncomputable def spCayleySMWV (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
@@ -566,19 +596,24 @@ noncomputable def spCayleySMWV (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
 theorem spCayleySMWU_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleySMWU X Z = Matrix.of fun i j ↦
       Sum.elim (fun k ↦ (spCayleyG X * Z) i k) (fun k ↦ (X * stdSymplecticJ m ℝ) i k) j := by rfl
+
 theorem spCayleySMWV_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleySMWV X Z = Matrix.of fun j i ↦
       Sum.elim (fun k ↦ ((X * stdSymplecticJ m ℝ)ᵀ * stdSymplecticJ l ℝ) k i)
         (fun k ↦ ((spCayleyG X * Z)ᵀ * stdSymplecticJ l ℝ) k i) j := by rfl
+
 @[simp, grind =] theorem spCayleySMWU_apply_inl (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ)
     (i : l ⊕ l) (k : m ⊕ m) : spCayleySMWU X Z i (Sum.inl k) = (spCayleyG X * Z) i k := by rfl
+
 @[simp, grind =] theorem spCayleySMWU_apply_inr (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ)
     (i : l ⊕ l) (k : m ⊕ m) :
     spCayleySMWU X Z i (Sum.inr k) = (X * stdSymplecticJ m ℝ) i k := by rfl
+
 @[simp, grind =] theorem spCayleySMWV_apply_inl (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ)
     (k : m ⊕ m) (i : l ⊕ l) :
     spCayleySMWV X Z (Sum.inl k) i =
       ((X * stdSymplecticJ m ℝ)ᵀ * stdSymplecticJ l ℝ) k i := by rfl
+
 @[simp, grind =] theorem spCayleySMWV_apply_inr (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ)
     (k : m ⊕ m) (i : l ⊕ l) :
     spCayleySMWV X Z (Sum.inr k) i = ((spCayleyG X * Z)ᵀ * stdSymplecticJ l ℝ) k i := by rfl
@@ -613,6 +648,7 @@ theorem spCayley_eq_smw {X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ} (hdom : (X, Z) �
 /-- Horizontal component `Z - X * (stdSymplecticJ m ℝ)ᵀ * Xᵀ * stdSymplecticJ l ℝ * Z`. -/
 def spCayleyH (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (l ⊕ l) (m ⊕ m) ℝ :=
   Z - X * (stdSymplecticJ m ℝ)ᵀ * Xᵀ * stdSymplecticJ l ℝ * Z
+
 /-- The `2m × 2m` Bendokat--Zimmermann Cayley factor `spCayleyK X Z`. -/
 noncomputable def spCayleyK (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (m ⊕ m) (m ⊕ m) ℝ :=
   (1 / 4 : ℝ) • ((stdSymplecticJ m ℝ)ᵀ * (spCayleyH X Z)ᵀ * stdSymplecticJ l ℝ * spCayleyH X Z) -
@@ -620,12 +656,15 @@ noncomputable def spCayleyK (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (m �
 
 theorem spCayleyH_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyH X Z = Z - X * (stdSymplecticJ m ℝ)ᵀ * Xᵀ * stdSymplecticJ l ℝ * Z := by rfl
+
 theorem spCayleyK_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : spCayleyK X Z =
     (1 / 4 : ℝ) •
         ((stdSymplecticJ m ℝ)ᵀ * (spCayleyH X Z)ᵀ * stdSymplecticJ l ℝ * spCayleyH X Z) -
       (1 / 2 : ℝ) • ((stdSymplecticJ m ℝ)ᵀ * Xᵀ * stdSymplecticJ l ℝ * Z) + 1 := by rfl
+
 @[simp, grind =] theorem spCayleyH_zero_right (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyH X 0 = 0 := by simp [spCayleyH_def]
+
 @[simp, grind =] theorem spCayleyK_zero_right (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spCayleyK X 0 = 1 := by simp [spCayleyK_def]
 
@@ -807,6 +846,7 @@ def spQGeoBlock (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
   Matrix.fromBlocks (-(stdSymplecticJ m ℝ * (Xᵀ * stdSymplecticJ l ℝ * Z)))
     (stdSymplecticJ m ℝ * (Zᵀ * stdSymplecticJ l ℝ * Z)) 1
     (-(stdSymplecticJ m ℝ * (Xᵀ * stdSymplecticJ l ℝ * Z)))
+
 /-- The **symplectic quasi-geodesic retraction** on `Matrix.symplecticStiefel m l ℝ`. -/
 noncomputable def spQGeoRetract (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : Matrix (l ⊕ l) (m ⊕ m) ℝ :=
   (X * (NormedSpace.exp (spQGeoBlock X Z)).toBlocks₁₁ +
@@ -817,10 +857,12 @@ theorem spQGeoBlock_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : spQGeoBlock X Z
     Matrix.fromBlocks (-(stdSymplecticJ m ℝ * (Xᵀ * stdSymplecticJ l ℝ * Z)))
       (stdSymplecticJ m ℝ * (Zᵀ * stdSymplecticJ l ℝ * Z)) 1
       (-(stdSymplecticJ m ℝ * (Xᵀ * stdSymplecticJ l ℝ * Z))) := by rfl
+
 theorem spQGeoRetract_def (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : spQGeoRetract X Z =
     (X * (NormedSpace.exp (spQGeoBlock X Z)).toBlocks₁₁ +
       Z * (NormedSpace.exp (spQGeoBlock X Z)).toBlocks₂₁) *
       NormedSpace.exp (stdSymplecticJ m ℝ * (Xᵀ * stdSymplecticJ l ℝ * Z)) := by rfl
+
 @[simp, grind =] theorem spQGeoBlock_zero_right (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     spQGeoBlock X 0 = Matrix.fromBlocks 0 0 1 0 := by simp [spQGeoBlock_def]
 
@@ -1070,6 +1112,7 @@ def spTangentFinSubspace (X : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
 theorem spTangentFinSubspace_def (X : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     (spTangentFinSubspace X : Set (Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ)) =
       {Z | Zᵀ * sympJFin n ℝ * X + Xᵀ * sympJFin n ℝ * Z = 0} := by rfl
+
 @[simp, grind =] theorem mem_spTangentFinSubspace_iff
     {X Z : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ} :
     Z ∈ spTangentFinSubspace X ↔ Zᵀ * sympJFin n ℝ * X + Xᵀ * sympJFin n ℝ * Z = 0 := Iff.rfl
@@ -1100,12 +1143,14 @@ def spCayleyDomFin (n k : ℕ) :
     Set (Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ × Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :=
   {p | (p.1.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k),
     p.2.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k)) ∈ spCayleyDom (Fin n) (Fin k)}
+
 /-- `Fin`-indexed symplectic Cayley retraction on `PaperLib.Matrix.spStiefelFinSet n k`. -/
 noncomputable def spCayleyRetractFin (X Z : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ :=
   (spCayleyRetract (X.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k))
     (Z.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k))).reindex
     (finTwoMulEquivSum n).symm (finTwoMulEquivSum k).symm
+
 /-- `Fin`-indexed symplectic quasi-geodesic retraction on `PaperLib.Matrix.spStiefelFinSet n k`. -/
 noncomputable def spQGeoRetractFin (X Z : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ :=
@@ -1118,24 +1163,29 @@ theorem spCayleyDomFin_def (n k : ℕ) : spCayleyDomFin n k =
       (p.1.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k),
         p.2.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k)) ∈
         spCayleyDom (Fin n) (Fin k)} := by rfl
+
 @[simp, grind =] theorem mem_spCayleyDomFin_iff
     {p : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ × Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ} :
     p ∈ spCayleyDomFin n k ↔
       (p.1.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k),
         p.2.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k)) ∈
         spCayleyDom (Fin n) (Fin k) := Iff.rfl
+
 theorem spCayleyRetractFin_def (X Z : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     spCayleyRetractFin X Z =
       (spCayleyRetract (X.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k))
         (Z.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k))).reindex
         (finTwoMulEquivSum n).symm (finTwoMulEquivSum k).symm := by rfl
+
 theorem spQGeoRetractFin_def (X Z : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     spQGeoRetractFin X Z =
       (spQGeoRetract (X.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k))
         (Z.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k))).reindex
         (finTwoMulEquivSum n).symm (finTwoMulEquivSum k).symm := by rfl
+
 @[simp, grind =] theorem spCayleyRetractFin_zero (X : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     spCayleyRetractFin X 0 = X := by rw [spCayleyRetractFin_def]; simp
+
 @[simp, grind =] theorem spQGeoRetractFin_zero (X : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ) :
     spQGeoRetractFin X 0 = X := by rw [spQGeoRetractFin_def]; simp
 

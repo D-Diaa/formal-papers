@@ -957,7 +957,7 @@ theorem stdGaussian_shiftedPolytope_sub_le {d m : ℕ}
   have hhpos : 0 ≤ h := le_of_lt hh.1
   nlinarith
 
-/-! ### Section 5: Polytope approximation and bounds for general convex sets -/
+/-! ### Section 5: Polytope approximation of closed convex sets -/
 
 lemma interior_closure_eq_interior_of_convex {d : ℕ}
     {A : Set (EuclideanSpace ℝ (Fin d))} (hA : Convex ℝ A) :

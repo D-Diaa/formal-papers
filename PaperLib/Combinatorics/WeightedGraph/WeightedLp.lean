@@ -314,9 +314,13 @@ noncomputable instance instNorm : Norm (WeightedLp μ hμ p) where
 lemma norm_def (u : WeightedLp μ hμ p) : ‖u‖ = ‖u.toLp‖ := rfl
 
 @[simp] lemma toLp_zero : (0 : WeightedLp μ hμ p).toLp = 0 := rfl
+
 @[simp] lemma toLp_add (u v : WeightedLp μ hμ p) : (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp] lemma toLp_neg (u : WeightedLp μ hμ p) : (-u).toLp = -u.toLp := rfl
+
 @[simp] lemma toLp_sub (u v : WeightedLp μ hμ p) : (u - v).toLp = u.toLp - v.toLp := rfl
+
 @[simp] lemma toLp_smul (c : ℝ) (u : WeightedLp μ hμ p) : (c • u).toLp = c • u.toLp := rfl
 
 @[simp, grind =]

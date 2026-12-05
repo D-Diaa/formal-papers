@@ -453,6 +453,7 @@ variable (Λ : Type u) [CommRing Λ]
 /-- Raw germs `(U, s)` with `U ◁_o G` and `s ∈ F(G ⧸ U)` (`\label{def:sct-egs-stalk}`). -/
 private abbrev RawGerm (F : Sheaf (equivGaloisTopology H G) (ModuleCat.{u} Λ)) : Type u :=
   Σ U : OpenNormalSubgroup G, F.obj.obj (op ⟨galoisCosetObj G U⟩)
+
 private def germRel (F : Sheaf (equivGaloisTopology H G) (ModuleCat.{u} Λ))
     (x y : RawGerm H G Λ F) : Prop :=
   ∃ (V : OpenNormalSubgroup G) (h₁ : V ≤ x.1) (h₂ : V ≤ y.1),

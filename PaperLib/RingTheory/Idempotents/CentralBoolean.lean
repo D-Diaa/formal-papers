@@ -45,15 +45,18 @@ variable {R : Type*} [Ring R] {e f : R}
 private theorem one_sub_mul_one_sub_eq_iff {p q : R} : (1 - q) * (1 - p) = 1 - q ↔ q * p = p := by
   rw [← sub_eq_zero, show (1 - q) * (1 - p) - (1 - q) = q * p - p by
     rw [mul_sub, mul_one, sub_mul, one_mul]; abel, sub_eq_zero]
+
 private theorem one_sub_mul_one_sub_eq_right_iff {p q : R} :
     (1 - p) * (1 - q) = 1 - q ↔ p * q = p := by
   rw [← sub_eq_zero, show (1 - p) * (1 - q) - (1 - q) = p * q - p by
     rw [mul_sub, mul_one, sub_mul, one_mul]; abel, sub_eq_zero]
+
 /-- Two-sided absorption `e * f = e ∧ f * e = e` against an idempotent `f` iff `f * e * f = e`. -/
 theorem mul_eq_and_mul_eq_iff_mul_mul_eq (hf : IsIdempotentElem f) :
     e * f = e ∧ f * e = e ↔ f * e * f = e :=
   ⟨fun ⟨hef, hfe⟩ ↦ by rw [hfe, hef], fun h ↦
     ⟨by rw [← h, mul_assoc, hf.eq, h], by rw [← h, ← mul_assoc, ← mul_assoc, hf.eq, h]⟩⟩
+
 /-- For idempotents `e, f : R`, `e * f = e ∧ f * e = e` iff `f - e` is an orthogonal idempotent. -/
 theorem mul_eq_and_mul_eq_iff_isIdempotentElem_sub_and_mul_eq_zero (he : IsIdempotentElem e)
     (hf : IsIdempotentElem f) : e * f = e ∧ f * e = e ↔
@@ -61,20 +64,24 @@ theorem mul_eq_and_mul_eq_iff_isIdempotentElem_sub_and_mul_eq_zero (he : IsIdemp
   ⟨fun ⟨hef, hfe⟩ ↦ ⟨he.sub hf hef hfe, by rw [mul_sub, hef, he.eq, sub_self],
     by rw [sub_mul, hfe, he.eq, sub_self]⟩, fun ⟨_, h1, h2⟩ ↦ by
     rw [mul_sub, he.eq, sub_eq_zero] at h1; rw [sub_mul, he.eq, sub_eq_zero] at h2; exact ⟨h1, h2⟩⟩
+
 /-- For `p : S` and an idempotent `q : S` in a semiring, `S p ≤ S q` iff `p * q = p`. -/
 theorem span_singleton_le_iff_mul_eq {S : Type*} [Semiring S] {p q : S} (hq : IsIdempotentElem q) :
     (Ideal.span {p} : Ideal S) ≤ Ideal.span {q} ↔ p * q = p := by
   rw [Ideal.span_singleton_le_iff_mem, TauCeti.mem_span_singleton_iff_mul_eq_self hq]
+
 /-- For idempotents `e, f : R`, `e * f = e ∧ f * e = e` iff `R e ≤ R f ∧ R (1 - f) ≤ R (1 - e)`. -/
 theorem mul_eq_and_mul_eq_iff_span_le (he : IsIdempotentElem e) (hf : IsIdempotentElem f) :
     e * f = e ∧ f * e = e ↔ (Ideal.span {e} : Ideal R) ≤ Ideal.span {f} ∧
       (Ideal.span {1 - f} : Ideal R) ≤ Ideal.span {1 - e} := by
   rw [span_singleton_le_iff_mul_eq hf, span_singleton_le_iff_mul_eq he.one_sub,
     one_sub_mul_one_sub_eq_iff]
+
 /-- `e * f = e ∧ f * e = e` holds iff `(1 - f) * (1 - e) = 1 - f ∧ (1 - e) * (1 - f) = 1 - f`. -/
 theorem mul_eq_and_mul_eq_iff_one_sub_mul :
     e * f = e ∧ f * e = e ↔ (1 - f) * (1 - e) = 1 - f ∧ (1 - e) * (1 - f) = 1 - f := by
   rw [one_sub_mul_one_sub_eq_iff, one_sub_mul_one_sub_eq_right_iff, and_comm]
+
 /-- **Five-Way Characterization of Noncommutative Idempotent Absorption** in a ring `R`. -/
 theorem absorption_tfae (he : IsIdempotentElem e) (hf : IsIdempotentElem f) :
     List.TFAE
@@ -93,35 +100,47 @@ section Shears
 variable {R : Type*} [Ring R]
 /-- The *left Peirce shear* `e + e * x * (1 - e)` of an element `e : R` along `x : R`. -/
 def leftShear (e x : R) : R := e + e * x * (1 - e)
+
 /-- The *right Peirce shear* `e + (1 - e) * x * e` of an element `e : R` along `x : R`. -/
 def rightShear (e x : R) : R := e + (1 - e) * x * e
+
 /-- Definitional unfolding of `IsIdempotentElem.leftShear`. -/
 theorem leftShear_def (e x : R) : leftShear e x = e + e * x * (1 - e) := rfl
+
 /-- Definitional unfolding of `IsIdempotentElem.rightShear`. -/
 theorem rightShear_def (e x : R) : rightShear e x = e + (1 - e) * x * e := rfl
+
 /-- Left Peirce shearing along `0` is the identity. -/
 @[simp, grind =] theorem leftShear_zero_right (e : R) : leftShear e 0 = e := by simp [leftShear_def]
+
 /-- Right Peirce shearing along `0` is the identity. -/
 @[simp, grind =] theorem rightShear_zero_right (e : R) : rightShear e 0 = e := by
   rw [rightShear_def, mul_zero, zero_mul, add_zero]
+
 /-- Left Peirce shearing `0` yields `0`. -/
 @[simp, grind =] theorem leftShear_zero_left (x : R) : leftShear 0 x = 0 := by simp [leftShear_def]
+
 /-- Right Peirce shearing `0` yields `0`. -/
 @[simp, grind =] theorem rightShear_zero_left (x : R) : rightShear 0 x = 0 := by
   rw [rightShear_def, mul_zero, add_zero]
+
 /-- Left Peirce shearing `1` yields `1`. -/
 @[simp, grind =] theorem leftShear_one_left (x : R) : leftShear 1 x = 1 := by simp [leftShear_def]
+
 /-- Right Peirce shearing `1` yields `1`. -/
 @[simp, grind =] theorem rightShear_one_left (x : R) : rightShear 1 x = 1 := by
   rw [rightShear_def, sub_self, zero_mul, zero_mul, add_zero]
+
 private theorem mul_one_sub_sq_zero {e : R} (he : IsIdempotentElem e) (x : R) :
     (e * x * (1 - e)) * (e * x * (1 - e)) = 0 :=
   (by simp only [mul_assoc] : _ = e * x * ((1 - e) * e) * x * (1 - e)).trans
     (by rw [he.one_sub_mul_self, mul_zero, zero_mul, zero_mul])
+
 private theorem one_sub_mul_sq_zero {e : R} (he : IsIdempotentElem e) (x : R) :
     ((1 - e) * x * e) * ((1 - e) * x * e) = 0 :=
   (by simp only [mul_assoc] : _ = (1 - e) * x * (e * (1 - e)) * x * e).trans
     (by rw [he.mul_one_sub_self, mul_zero, zero_mul, zero_mul])
+
 /-- For any idempotent `e : R` and `x : R`, `leftShear e x` is idempotent. -/
 theorem isIdempotentElem_leftShear {e : R} (he : IsIdempotentElem e) (x : R) :
     IsIdempotentElem (leftShear e x) := by
@@ -129,6 +148,7 @@ theorem isIdempotentElem_leftShear {e : R} (he : IsIdempotentElem e) (x : R) :
   have h2 : e * x * (1 - e) * e = 0 := by rw [mul_assoc, he.one_sub_mul_self, mul_zero]
   rw [IsIdempotentElem, leftShear_def, add_mul, mul_add, mul_add, he.eq, h1, h2,
     mul_one_sub_sq_zero he x, add_zero, add_zero]
+
 /-- For any idempotent `e : R` and `x : R`, `rightShear e x` is idempotent. -/
 theorem isIdempotentElem_rightShear {e : R} (he : IsIdempotentElem e) (x : R) :
     IsIdempotentElem (rightShear e x) := by
@@ -137,56 +157,71 @@ theorem isIdempotentElem_rightShear {e : R} (he : IsIdempotentElem e) (x : R) :
   have h2 : (1 - e) * x * e * e = (1 - e) * x * e := by rw [mul_assoc, he.eq]
   rw [IsIdempotentElem, rightShear_def, add_mul, mul_add, mul_add, he.eq, h1, h2,
     one_sub_mul_sq_zero he x, add_zero, add_zero]
+
 /-- Left multiplication by `e` fixes `leftShear e x` when `e` is idempotent. -/
 @[simp, grind =] theorem mul_leftShear {e : R} (he : IsIdempotentElem e) (x : R) :
     e * leftShear e x = leftShear e x := by
   rw [leftShear_def, mul_add, he.eq, ← mul_assoc, ← mul_assoc, he.eq]
+
 /-- Right multiplication of `leftShear e x` by an idempotent `e` recovers `e`. -/
 @[simp, grind =] theorem leftShear_mul {e : R} (he : IsIdempotentElem e) (x : R) :
     leftShear e x * e = e := by
   rw [leftShear_def, add_mul, he.eq, mul_assoc, he.one_sub_mul_self, mul_zero, add_zero]
+
 /-- Right multiplication of `leftShear e x` by `1 - e` extracts `e * x * (1 - e)`. -/
 @[simp, grind =] theorem leftShear_mul_one_sub {e : R} (he : IsIdempotentElem e) (x : R) :
     leftShear e x * (1 - e) = e * x * (1 - e) := by
   rw [leftShear_def, add_mul, he.mul_one_sub_self, zero_add, mul_assoc, he.one_sub.eq]
+
 /-- Left multiplication of `rightShear e x` by an idempotent `e` recovers `e`. -/
 @[simp, grind =] theorem mul_rightShear {e : R} (he : IsIdempotentElem e) (x : R) :
     e * rightShear e x = e := by
   rw [rightShear_def, mul_add, he.eq, ← mul_assoc, ← mul_assoc, he.mul_one_sub_self,
     zero_mul, zero_mul, add_zero]
+
 /-- Right multiplication by `e` fixes `rightShear e x` when `e` is idempotent. -/
 @[simp, grind =] theorem rightShear_mul {e : R} (he : IsIdempotentElem e) (x : R) :
     rightShear e x * e = rightShear e x := by
   rw [rightShear_def, add_mul, he.eq, mul_assoc, he.eq]
+
 private theorem add_mul_sub_eq_one {y : R} (hy : y * y = 0) : (1 + y) * (1 - y) = 1 := by
   rw [add_mul, one_mul, mul_sub, mul_one, hy, sub_zero, sub_add_cancel]
+
 private theorem sub_mul_add_eq_one {y : R} (hy : y * y = 0) : (1 - y) * (1 + y) = 1 := by
   rw [sub_mul, one_mul, mul_add, mul_one, hy, add_zero, add_sub_cancel_right]
+
 /-- The unipotent *left Peirce shear unit* `1 + e * x * (1 - e)`. -/
 def leftShearUnit {e : R} (he : IsIdempotentElem e) (x : R) : Rˣ :=
   ⟨1 + e * x * (1 - e), 1 - e * x * (1 - e), by exact add_mul_sub_eq_one (mul_one_sub_sq_zero he x),
     by exact sub_mul_add_eq_one (mul_one_sub_sq_zero he x)⟩
+
 /-- The unipotent *right Peirce shear unit* `1 + (1 - e) * x * e`. -/
 def rightShearUnit {e : R} (he : IsIdempotentElem e) (x : R) : Rˣ :=
   ⟨1 + (1 - e) * x * e, 1 - (1 - e) * x * e, by exact add_mul_sub_eq_one (one_sub_mul_sq_zero he x),
     by exact sub_mul_add_eq_one (one_sub_mul_sq_zero he x)⟩
+
 /-- Underlying ring element of `IsIdempotentElem.leftShearUnit`. -/
 @[simp, grind =] theorem val_leftShearUnit {e : R} (he : IsIdempotentElem e) (x : R) :
     (he.leftShearUnit x : R) = 1 + e * x * (1 - e) := rfl
+
 /-- Underlying ring element of the inverse of `IsIdempotentElem.leftShearUnit`. -/
 @[simp, grind =] theorem val_inv_leftShearUnit {e : R} (he : IsIdempotentElem e) (x : R) :
     (↑(he.leftShearUnit x)⁻¹ : R) = 1 - e * x * (1 - e) := rfl
+
 /-- Underlying ring element of `IsIdempotentElem.rightShearUnit`. -/
 @[simp, grind =] theorem val_rightShearUnit {e : R} (he : IsIdempotentElem e) (x : R) :
     (he.rightShearUnit x : R) = 1 + (1 - e) * x * e := rfl
+
 /-- Underlying ring element of the inverse of `IsIdempotentElem.rightShearUnit`. -/
 @[simp, grind =] theorem val_inv_rightShearUnit {e : R} (he : IsIdempotentElem e) (x : R) :
     (↑(he.rightShearUnit x)⁻¹ : R) = 1 - (1 - e) * x * e := rfl
+
 /-- Conjugating `e` by `he.leftShearUnit x` yields `leftShear e x`. -/
 theorem leftShearUnit_inv_mul_mul {e : R} (he : IsIdempotentElem e) (x : R) :
     (↑(he.leftShearUnit x)⁻¹ : R) * e * he.leftShearUnit x = leftShear e x := by
   rw [val_inv_leftShearUnit, val_leftShearUnit, leftShear_def, sub_mul, one_mul, mul_assoc,
     he.one_sub_mul_self, mul_zero, sub_zero, mul_add, mul_one, ← mul_assoc, ← mul_assoc, he.eq]
+
 /-- Conjugating `e` by `(he.rightShearUnit x)⁻¹` yields `rightShear e x`. -/
 theorem rightShearUnit_mul_mul_inv {e : R} (he : IsIdempotentElem e) (x : R) :
     (he.rightShearUnit x : R) * e * ↑(he.rightShearUnit x)⁻¹ = rightShear e x := by
@@ -194,11 +229,13 @@ theorem rightShearUnit_mul_mul_inv {e : R} (he : IsIdempotentElem e) (x : R) :
     rw [← mul_assoc, ← mul_assoc, he.mul_one_sub_self, zero_mul, zero_mul]
   rw [val_rightShearUnit, val_inv_rightShearUnit, rightShear_def, add_mul, one_mul, mul_assoc,
     he.eq, mul_sub, mul_one, add_mul, h0, one_sub_mul_sq_zero he x, zero_add, sub_zero]
+
 /-- Right Peirce shearing preserves the principal left ideal `R e`. -/
 @[simp] theorem span_singleton_rightShear {e : R} (he : IsIdempotentElem e) (x : R) :
     (Ideal.span {rightShear e x} : Ideal R) = Ideal.span {e} :=
   le_antisymm ((span_singleton_le_iff_mul_eq he).mpr (rightShear_mul he x))
     ((span_singleton_le_iff_mul_eq (he.isIdempotentElem_rightShear x)).mpr (mul_rightShear he x))
+
 /-- Left Peirce shearing preserves the principal right ideal `e R` (spelled in `Rᵐᵒᵖ`). -/
 @[simp] theorem span_singleton_op_leftShear {e : R} (he : IsIdempotentElem e) (x : R) :
     (Ideal.span {MulOpposite.op (leftShear e x)} : Ideal Rᵐᵒᵖ) =
@@ -230,10 +267,12 @@ variable {R S : Type*} [Semiring R] [Semiring S]
 @[grind =] theorem isIdempotentCentral_iff :
     Ring.IsIdempotentCentral R ↔ ∀ ⦃e : R⦄, IsIdempotentElem e → e ∈ Subsemiring.center R :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 /-- In an abelian semiring, every idempotent commutes with every element. -/
 theorem IsIdempotentCentral.commute_of_isIdempotentElem [Ring.IsIdempotentCentral R] {e : R}
     (he : IsIdempotentElem e) (x : R) : Commute e x :=
   (Subsemiring.mem_center_iff.mp (IsIdempotentCentral.mem_center_of_isIdempotentElem he) x).symm
+
 variable (R) in
 /-- Every abelian semiring `R` is Dedekind-finite (`x * y = 1 → y * x = 1`). -/
 theorem IsIdempotentCentral.isDedekindFiniteMonoid [Ring.IsIdempotentCentral R] :
@@ -247,6 +286,7 @@ theorem IsIdempotentCentral.isDedekindFiniteMonoid [Ring.IsIdempotentCentral R] 
       _ = (x * y) * (x * y) := by
           rw [(IsIdempotentCentral.commute_of_isIdempotentElem hyx x).eq]; simp only [mul_assoc]
       _ = 1 := by rw [hxy, mul_one]
+
 /-- Isomorphism invariance of `Ring.IsIdempotentCentral`. -/
 theorem _root_.RingEquiv.isIdempotentCentral_iff (σ : R ≃+* S) :
     Ring.IsIdempotentCentral R ↔ Ring.IsIdempotentCentral S :=
@@ -257,15 +297,18 @@ theorem _root_.RingEquiv.isIdempotentCentral_iff (σ : R ≃+* S) :
    fun h ↦ ⟨fun {_} he ↦ Subsemiring.mem_center_iff.mpr fun g ↦ by
       simpa only [map_mul, σ.symm_apply_apply] using congrArg σ.symm
         (@IsIdempotentCentral.commute_of_isIdempotentElem S _ h _ (he.map σ) (σ g)).symm.eq⟩⟩
+
 /-- Every commutative semiring is abelian. -/
 instance instIsIdempotentCentralOfCommSemiring (T : Type*) [CommSemiring T] :
     Ring.IsIdempotentCentral T := ⟨fun {_} _ ↦ Subsemiring.mem_center_iff.mpr fun g ↦ mul_comm g _⟩
+
 /-- Binary products of abelian semirings are abelian. -/
 instance instIsIdempotentCentralProd [Ring.IsIdempotentCentral R] [Ring.IsIdempotentCentral S] :
     Ring.IsIdempotentCentral (R × S) :=
   ⟨fun {_} he ↦ Subsemiring.mem_center_iff.mpr fun g ↦ Prod.ext
     ((IsIdempotentCentral.commute_of_isIdempotentElem (congrArg Prod.fst he.eq) g.1).symm.eq)
     ((IsIdempotentCentral.commute_of_isIdempotentElem (congrArg Prod.snd he.eq) g.2).symm.eq)⟩
+
 /-- A binary product `R × S` of semirings is abelian iff both factors are abelian. -/
 @[simp, grind =] theorem _root_.Prod.isIdempotentCentral_iff :
     Ring.IsIdempotentCentral (R × S) ↔ Ring.IsIdempotentCentral R ∧ Ring.IsIdempotentCentral S :=
@@ -279,12 +322,14 @@ instance instIsIdempotentCentralProd [Ring.IsIdempotentCentral R] [Ring.IsIdempo
           (h.mem_center_of_isIdempotentElem (Prod.ext (zero_mul 0) he.eq :
             IsIdempotentElem ((0 : R), e))) (0, g)⟩⟩,
    fun ⟨_, _⟩ ↦ inferInstance⟩
+
 /-- Arbitrary indexed products of abelian semirings are abelian. -/
 instance instIsIdempotentCentralPi {ι : Type*} {A : ι → Type*} [∀ i, Semiring (A i)]
     [∀ i, Ring.IsIdempotentCentral (A i)] : Ring.IsIdempotentCentral (∀ i, A i) :=
   ⟨fun {_} he ↦ Subsemiring.mem_center_iff.mpr fun g ↦ funext fun i ↦
     (IsIdempotentCentral.commute_of_isIdempotentElem
       (Pi.isIdempotentElem_iff.mp he i) (g i)).symm.eq⟩
+
 /-- An indexed product `∀ i, A i` of semirings is abelian iff every factor `A i` is abelian. -/
 @[simp] theorem _root_.Pi.isIdempotentCentral_iff {ι : Type*} {A : ι → Type*}
     [∀ i, Semiring (A i)] :
@@ -298,18 +343,21 @@ instance instIsIdempotentCentralPi {ι : Type*} {A : ι → Type*} [∀ i, Semir
     · simp only [Pi.single_eq_of_ne hj]; exact IsIdempotentElem.zero
   simpa only [Pi.mul_apply, Pi.single_eq_same] using congrFun
     (Subsemiring.mem_center_iff.mp (h.mem_center_of_isIdempotentElem he') (Pi.single i g)) i
+
 /-- Opposite semirings of abelian semirings are abelian. -/
 instance instIsIdempotentCentralMulOpposite [Ring.IsIdempotentCentral R] :
     Ring.IsIdempotentCentral Rᵐᵒᵖ :=
   ⟨fun {_} he ↦ Subsemiring.mem_center_iff.mpr fun g ↦ congrArg MulOpposite.op
     (IsIdempotentCentral.commute_of_isIdempotentElem
       (congrArg MulOpposite.unop he.eq) g.unop).eq⟩
+
 /-- The opposite semiring `Rᵐᵒᵖ` is abelian iff `R` is abelian. -/
 @[simp] theorem _root_.MulOpposite.isIdempotentCentral_iff :
     Ring.IsIdempotentCentral Rᵐᵒᵖ ↔ Ring.IsIdempotentCentral R :=
   ⟨fun h ↦ ⟨fun {_} he ↦ Subsemiring.mem_center_iff.mpr fun g ↦ congrArg MulOpposite.unop
       (Subsemiring.mem_center_iff.mp (h.mem_center_of_isIdempotentElem he.op)
         (MulOpposite.op g)).symm⟩, fun _ ↦ inferInstance⟩
+
 /-- Every idempotent corner `e R e` of an abelian semiring `R` is again abelian. -/
 instance instIsIdempotentCentralCorner [Ring.IsIdempotentCentral R] {e : R}
     (he : IsIdempotentElem e) : Ring.IsIdempotentCentral he.Corner :=
@@ -323,10 +371,12 @@ theorem IsIdempotentCentral.mem_subring_center [Ring.IsIdempotentCentral R] {e :
     (he : IsIdempotentElem e) : e ∈ Subring.center R :=
   Subring.mem_center_iff.mpr (Subsemiring.mem_center_iff.mp
     (IsIdempotentCentral.mem_center_of_isIdempotentElem he))
+
 /-- In an abelian ring `R`, every idempotent belongs to `TauCeti.centralIdempotents R`. -/
 theorem IsIdempotentCentral.mem_centralIdempotents [Ring.IsIdempotentCentral R] {e : R}
     (he : IsIdempotentElem e) : e ∈ TauCeti.centralIdempotents R :=
   TauCeti.mem_centralIdempotents.mpr ⟨he, IsIdempotentCentral.mem_subring_center he⟩
+
 /-- **Five-Way Characterization of Abelian Rings** over an associative ring `R`. -/
 theorem isIdempotentCentral_tfae :
     List.TFAE
@@ -361,31 +411,38 @@ theorem isIdempotentCentral_tfae :
           ((TauCeti.mem_span_singleton_iff_mul_eq_self he).mp hmem).symm
       _ = 0 := by rw [mul_assoc, he.one_sub_mul_self, mul_zero]
   tfae_finish
+
 /-- `R` is abelian iff any two idempotents of `R` commute. -/
 theorem isIdempotentCentral_iff_commute : Ring.IsIdempotentCentral R ↔
     ∀ e f : R, IsIdempotentElem e → IsIdempotentElem f → Commute e f :=
   (isIdempotentCentral_tfae (R := R)).out 1 2
+
 /-- `R` is abelian iff the product of any two idempotents of `R` is idempotent. -/
 theorem isIdempotentCentral_iff_isIdempotentElem_mul : Ring.IsIdempotentCentral R ↔
     ∀ e f : R, IsIdempotentElem e → IsIdempotentElem f → IsIdempotentElem (e * f) :=
   (isIdempotentCentral_tfae (R := R)).out 1 3
+
 /-- `R` is abelian iff `e * x * (1 - e) = 0` for every idempotent `e` and every `x : R`. -/
 theorem isIdempotentCentral_iff_mul_mul_one_sub_eq_zero :
     Ring.IsIdempotentCentral R ↔ ∀ e x : R, IsIdempotentElem e → e * x * (1 - e) = 0 :=
   (isIdempotentCentral_tfae (R := R)).out 1 4
+
 /-- `R` is abelian iff every idempotent `e : R` generates a two-sided left ideal. -/
 theorem isIdempotentCentral_iff_isTwoSided_span : Ring.IsIdempotentCentral R ↔
     ∀ e : R, IsIdempotentElem e → (Ideal.span {e} : Ideal R).IsTwoSided :=
   (isIdempotentCentral_tfae (R := R)).out 1 5
+
 /-- Every semicommutative ring (hence every reduced, symmetric, or reversible ring) is abelian. -/
 instance instIsIdempotentCentralOfIsSemicommutative [Ring.IsSemicommutative R] :
     Ring.IsIdempotentCentral R :=
   isIdempotentCentral_iff_mul_mul_one_sub_eq_zero.mpr fun _ x he ↦
     IsSemicommutative.mul_zero_insert he.mul_one_sub_self x
+
 /-- Every local ring is abelian, since its only idempotents are `0` and `1`. -/
 instance instIsIdempotentCentralOfIsLocalRing [IsLocalRing R] : Ring.IsIdempotentCentral R :=
   ⟨fun {_} he ↦ (IsIdempotentElem.eq_zero_or_eq_one_of_isLocalRing he).elim
     (fun h ↦ h ▸ Subsemiring.zero_mem _) (fun h ↦ h ▸ Subsemiring.one_mem _)⟩
+
 /-- Every subring of an abelian ring is abelian. -/
 instance instIsIdempotentCentralSubring [Ring.IsIdempotentCentral R] (T : Subring R) :
     Ring.IsIdempotentCentral T :=
@@ -395,6 +452,7 @@ end Ring
 
 /-- `ℤ × ℤ` is a `[Nontrivial]` abelian ring. -/
 theorem isIdempotentCentral_int_prod : Ring.IsIdempotentCentral (ℤ × ℤ) := inferInstance
+
 /-- `ℤ × ℤ` is `[Nontrivial]`, abelian, and has a nontrivial idempotent `(1, 0)`. -/
 theorem exists_nontrivial_idempotent_int_prod :
     Nontrivial (ℤ × ℤ) ∧ Ring.IsIdempotentCentral (ℤ × ℤ) ∧
@@ -432,43 +490,52 @@ theorem mul_mem_centralIdempotents {e f : R} (he : e ∈ centralIdempotents R)
   rw [mem_centralIdempotents] at he hf ⊢
   exact ⟨he.1.mul_of_commute (Subring.mem_center_iff.mp he.2 f).symm hf.1,
     Subring.mul_mem _ he.2 hf.2⟩
+
 /-- Central idempotents of `R` are closed under `e ↦ 1 - e`. -/
 theorem one_sub_mem_centralIdempotents {e : R} (he : e ∈ centralIdempotents R) :
     1 - e ∈ centralIdempotents R := by
   rw [mem_centralIdempotents] at he ⊢
   exact ⟨he.1.one_sub, Subring.sub_mem _ (Subring.one_mem _) he.2⟩
+
 /-- Central idempotents of `R` are closed under the Boolean join `e + f - e * f`. -/
 theorem add_sub_mul_mem_centralIdempotents {e f : R} (he : e ∈ centralIdempotents R)
     (hf : f ∈ centralIdempotents R) : e + f - e * f ∈ centralIdempotents R := by
   rw [mem_centralIdempotents] at he hf ⊢
   exact ⟨he.1.add_sub_mul_of_commute (Subring.mem_center_iff.mp he.2 f).symm hf.1,
     Subring.sub_mem _ (Subring.add_mem _ he.2 hf.2) (Subring.mul_mem _ he.2 hf.2)⟩
+
 /-- If `e, f` are central idempotents with `e * f = e`, then `f - e` is a central idempotent. -/
 theorem sub_mem_centralIdempotents_of_mul_eq {e f : R} (he : e ∈ centralIdempotents R)
     (hf : f ∈ centralIdempotents R) (hef : e * f = e) : f - e ∈ centralIdempotents R := by
   have hfe : f * e = e := (mul_comm_of_mem_centralIdempotents he f).symm.trans hef
   rw [mem_centralIdempotents] at he hf ⊢
   exact ⟨he.1.sub hf.1 hef hfe, Subring.sub_mem _ hf.2 he.2⟩
+
 /-- Orthogonal central idempotents have a central idempotent sum. -/
 theorem add_mem_centralIdempotents_of_mul_eq_zero {e f : R} (he : e ∈ centralIdempotents R)
     (hf : f ∈ centralIdempotents R) (hef : e * f = 0) : e + f ∈ centralIdempotents R := by
   simpa only [hef, sub_zero] using add_sub_mul_mem_centralIdempotents he hf
+
 /-- Any finite partial sum of an orthogonal family of central idempotents is central idempotent. -/
 theorem sum_mem_centralIdempotents_of_orthogonal {I : Type*} {b : I → R}
     (hortho : OrthogonalIdempotents b) (hcent : ∀ i, b i ∈ centralIdempotents R) (s : Finset I) :
     (∑ i ∈ s, b i) ∈ centralIdempotents R :=
   mem_centralIdempotents.mpr ⟨hortho.isIdempotentElem_sum,
     Subring.sum_mem _ fun i _ ↦ (mem_centralIdempotents.mp (hcent i)).2⟩
+
 private def toCenterIdempotent (a : centralIdempotents R) :
     {z : Subring.center R // IsIdempotentElem z} :=
   ⟨⟨a.1, (mem_centralIdempotents.mp a.2).2⟩,
     Subtype.ext (isIdempotentElem_of_mem_centralIdempotents a.2).eq⟩
+
 /-- Canonical absorption order `e ≤ f ↔ e * f = e` on `TauCeti.centralIdempotents R`. -/
 instance (priority := 10000) instLECentralIdempotents : LE (centralIdempotents R) where
   le a b := (a : R) * (b : R) = (a : R)
+
 /-- Strict absorption order on `TauCeti.centralIdempotents R`. -/
 instance (priority := 10000) instLTCentralIdempotents : LT (centralIdempotents R) where
   lt a b := a ≤ b ∧ ¬ b ≤ a
+
 /-- Canonical partial order on `TauCeti.centralIdempotents R` given by `e ≤ f ↔ e * f = e`. -/
 instance (priority := 10000) instPartialOrderCentralIdempotents :
     PartialOrder (centralIdempotents R) where
@@ -483,6 +550,7 @@ instance (priority := 10000) instPartialOrderCentralIdempotents :
       _ = (a : R) := hab
   le_antisymm a b hab hba := Subtype.ext <|
     hab.symm.trans ((mul_comm_of_mem_centralIdempotents a.2 b).trans hba)
+
 /-- **Boolean Algebra of Central Idempotents** of an associative ring `R` under `e ≤ f ↔ e * f = e`,
 `e ⊓ f = e * f`, `e ⊔ f = e + f - e * f`, `eᶜ = 1 - e`, `⊥ = 0`, and `⊤ = 1`. -/
 instance (priority := 10000) instBooleanAlgebraCentralIdempotents :
@@ -538,29 +606,38 @@ instance (priority := 10000) instBooleanAlgebraCentralIdempotents :
   himp_eq a b := Subtype.ext <| by
     change 1 - (a : R) * (1 - (b : R)) = (b : R) + (1 - (a : R)) - (b : R) * (1 - (a : R))
     rw [mul_sub, mul_one, mul_sub, mul_one, mul_comm_of_mem_centralIdempotents a.2 (b : R)]; abel
+
 /-- Characterization of the absorption order on `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem centralIdempotents_le_iff (e f : centralIdempotents R) :
     e ≤ f ↔ (e : R) * (f : R) = (e : R) := Iff.rfl
+
 /-- Underlying ring element of the meet `e ⊓ f` in `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem coe_centralIdempotents_inf (e f : centralIdempotents R) :
     ((e ⊓ f : centralIdempotents R) : R) = (e : R) * (f : R) := rfl
+
 /-- Underlying ring element of the join `e ⊔ f` in `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem coe_centralIdempotents_sup (e f : centralIdempotents R) :
     ((e ⊔ f : centralIdempotents R) : R) = (e : R) + (f : R) - (e : R) * (f : R) := rfl
+
 /-- Underlying ring element of the complement `eᶜ` in `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem coe_centralIdempotents_compl (e : centralIdempotents R) :
     ((eᶜ : centralIdempotents R) : R) = 1 - (e : R) := rfl
+
 /-- Underlying ring element of `⊥` in `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem coe_centralIdempotents_bot : ((⊥ : centralIdempotents R) : R) = 0 := rfl
+
 /-- Underlying ring element of `⊤` in `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem coe_centralIdempotents_top : ((⊤ : centralIdempotents R) : R) = 1 := rfl
+
 /-- Underlying ring element of the difference `e \ f` in `TauCeti.centralIdempotents R`. -/
 @[simp, grind =] theorem coe_centralIdempotents_sdiff (e f : centralIdempotents R) :
     ((e \ f : centralIdempotents R) : R) = (e : R) * (1 - (f : R)) := rfl
+
 /-- Two central idempotents are disjoint in `centralIdempotents R` iff their product is `0`. -/
 theorem disjoint_centralIdempotents_iff {e f : centralIdempotents R} :
     Disjoint e f ↔ (e : R) * (f : R) = 0 := by
   rw [disjoint_iff, Subtype.ext_iff, coe_centralIdempotents_inf, coe_centralIdempotents_bot]
+
 /-- The supremum of a `SupIndep` finite family in `centralIdempotents R` equals its sum in `R`. -/
 theorem coe_finset_sup_centralIdempotents_of_supIndep {ι : Type*} {s : Finset ι}
     {f : ι → centralIdempotents R} (hs : s.SupIndep f) :
@@ -575,6 +652,7 @@ theorem coe_finset_sup_centralIdempotents_of_supIndep {ι : Type*} {s : Finset �
     rw [Finset.sup_insert, Finset.sum_insert has, coe_centralIdempotents_sup,
       disjoint_centralIdempotents_iff.mp hdisj, sub_zero,
       ih (hs.subset (Finset.subset_insert a s))]
+
 variable (R) in
 /-- Canonical order isomorphism between `centralIdempotents R` and
 `{a : Subring.center R // IsIdempotentElem a}`. -/
@@ -588,16 +666,19 @@ def centralIdempotentsOrderIsoCenterIdempotents :
   map_rel_iff' {a b} := by
     change (⟨(a : R), _⟩ : Subring.center R) * ⟨(b : R), _⟩ = ⟨(a : R), _⟩ ↔ a ≤ b
     rw [Subtype.ext_iff, centralIdempotents_le_iff]; rfl
+
 /-- Underlying ring element of `TauCeti.centralIdempotentsOrderIsoCenterIdempotents`. -/
 @[simp, grind =] theorem coe_centralIdempotentsOrderIsoCenterIdempotents_apply
     (e : centralIdempotents R) :
     (((centralIdempotentsOrderIsoCenterIdempotents R e).1 : Subring.center R) : R) = (e : R) := rfl
+
 /-- Underlying ring element of the inverse of
 `TauCeti.centralIdempotentsOrderIsoCenterIdempotents`. -/
 @[simp, grind =] theorem coe_centralIdempotentsOrderIsoCenterIdempotents_symm_apply
     (a : {z : Subring.center R // IsIdempotentElem z}) :
     (((centralIdempotentsOrderIsoCenterIdempotents R).symm a : centralIdempotents R) : R) =
       (a.1 : R) := rfl
+
 variable (R) in
 /-- The principal left-ideal map `e ↦ R e` embeds `centralIdempotents R` into `Ideal R`. -/
 def centralIdempotentsIdealOrderEmbedding : centralIdempotents R ↪o Ideal R where
@@ -610,9 +691,11 @@ def centralIdempotentsIdealOrderEmbedding : centralIdempotents R ↪o Ideal R wh
   map_rel_iff' {a b} :=
     (IsIdempotentElem.span_singleton_le_iff_mul_eq
       (isIdempotentElem_of_mem_centralIdempotents b.2)).trans (centralIdempotents_le_iff a b).symm
+
 /-- Evaluation formula for `TauCeti.centralIdempotentsIdealOrderEmbedding`. -/
 @[simp, grind =] theorem centralIdempotentsIdealOrderEmbedding_apply (e : centralIdempotents R) :
     centralIdempotentsIdealOrderEmbedding R e = Ideal.span {(e : R)} := rfl
+
 /-- Central idempotents of the corner ring `b R b` of a central idempotent `b` are precisely the
 central idempotents `c` of `R` absorbed by `b` (`c * b = c`). -/
 theorem mem_centralIdempotents_corner_iff {b : R} (hb : b ∈ centralIdempotents R)
@@ -653,24 +736,29 @@ def centralIdempotentsOrderIso (σ : R ≃+* S) :
       (σ.centralIdempotentsCongr a : S) ↔ (a : R) * (b : R) = (a : R)
     rw [coe_centralIdempotentsCongr_apply, coe_centralIdempotentsCongr_apply, ← map_mul,
       σ.injective.eq_iff]
+
 /-- Underlying value of `RingEquiv.centralIdempotentsOrderIso`. -/
 @[simp, grind =] theorem coe_centralIdempotentsOrderIso_apply (σ : R ≃+* S)
     (e : TauCeti.centralIdempotents R) :
     (σ.centralIdempotentsOrderIso e : S) = σ e := σ.coe_centralIdempotentsCongr_apply e
+
 /-- Underlying value of the inverse of `RingEquiv.centralIdempotentsOrderIso`. -/
 @[grind =] theorem coe_centralIdempotentsOrderIso_symm_apply (σ : R ≃+* S)
     (e : TauCeti.centralIdempotents S) :
     (σ.centralIdempotentsOrderIso.symm e : R) = σ.symm e :=
   σ.coe_centralIdempotentsCongr_symm_apply e
+
 /-- The inverse of `σ.centralIdempotentsOrderIso` is `σ.symm.centralIdempotentsOrderIso`. -/
 @[simp, grind =] theorem centralIdempotentsOrderIso_symm (σ : R ≃+* S) :
     σ.centralIdempotentsOrderIso.symm = σ.symm.centralIdempotentsOrderIso :=
   OrderIso.ext <| funext fun _ ↦ Subtype.ext <| by
     rw [coe_centralIdempotentsOrderIso_symm_apply, coe_centralIdempotentsOrderIso_apply]
+
 /-- `RingEquiv.centralIdempotentsOrderIso` sends `RingEquiv.refl` to `OrderIso.refl`. -/
 @[simp] theorem centralIdempotentsOrderIso_refl :
     (RingEquiv.refl R).centralIdempotentsOrderIso = OrderIso.refl _ :=
   OrderIso.ext <| funext fun _ ↦ Subtype.ext <| by simp
+
 /-- `RingEquiv.centralIdempotentsOrderIso` respects composition of ring isomorphisms. -/
 @[simp] theorem centralIdempotentsOrderIso_trans (σ : R ≃+* S) (τ : S ≃+* T) :
     (σ.trans τ).centralIdempotentsOrderIso =
@@ -687,32 +775,41 @@ def IsBlockIdempotent (b : R) : Prop :=
   b ∈ TauCeti.centralIdempotents R ∧ b ≠ 0 ∧
     ∀ c₁ c₂ : R, c₁ ∈ TauCeti.centralIdempotents R → c₂ ∈ TauCeti.centralIdempotents R →
       c₁ * c₂ = 0 → c₁ + c₂ = b → c₁ = 0 ∨ c₂ = 0
+
 /-- Definitional unfolding of `Ring.IsBlockIdempotent`. -/
 theorem isBlockIdempotent_def (b : R) : Ring.IsBlockIdempotent b =
     (b ∈ TauCeti.centralIdempotents R ∧ b ≠ 0 ∧ ∀ c₁ c₂ : R, c₁ ∈ TauCeti.centralIdempotents R →
       c₂ ∈ TauCeti.centralIdempotents R → c₁ * c₂ = 0 → c₁ + c₂ = b → c₁ = 0 ∨ c₂ = 0) := rfl
+
 /-- Unfolding equivalence for `Ring.IsBlockIdempotent`. -/
 @[simp, grind =] theorem isBlockIdempotent_iff {b : R} : Ring.IsBlockIdempotent b ↔
     b ∈ TauCeti.centralIdempotents R ∧ b ≠ 0 ∧ ∀ c₁ c₂ : R, c₁ ∈ TauCeti.centralIdempotents R →
       c₂ ∈ TauCeti.centralIdempotents R → c₁ * c₂ = 0 → c₁ + c₂ = b → c₁ = 0 ∨ c₂ = 0 := Iff.rfl
+
 /-- A block idempotent belongs to `TauCeti.centralIdempotents R`. -/
 theorem IsBlockIdempotent.mem_centralIdempotents {b : R} (hb : Ring.IsBlockIdempotent b) :
     b ∈ TauCeti.centralIdempotents R := hb.1
+
 /-- A block idempotent is idempotent. -/
 theorem IsBlockIdempotent.isIdempotentElem {b : R} (hb : Ring.IsBlockIdempotent b) :
     IsIdempotentElem b := TauCeti.isIdempotentElem_of_mem_centralIdempotents hb.1
+
 /-- A block idempotent is multiplicatively central in `R`. -/
 theorem IsBlockIdempotent.isMulCentral {b : R} (hb : Ring.IsBlockIdempotent b) :
     IsMulCentral b := Semigroup.mem_center_iff.mpr
   (Subring.mem_center_iff.mp (TauCeti.mem_centralIdempotents.mp hb.1).2)
+
 /-- A block idempotent is nonzero. -/
 theorem IsBlockIdempotent.ne_zero {b : R} (hb : Ring.IsBlockIdempotent b) : b ≠ 0 := hb.2.1
+
 /-- `0` is never a block idempotent. -/
 theorem not_isBlockIdempotent_zero : ¬ Ring.IsBlockIdempotent (0 : R) :=
   fun h ↦ h.ne_zero rfl
+
 /-- In any domain `R`, the identity `1` is a block idempotent. -/
 theorem isBlockIdempotent_one_of_isDomain [IsDomain R] : Ring.IsBlockIdempotent (1 : R) :=
   ⟨TauCeti.one_mem_centralIdempotents, one_ne_zero, fun _ _ _ _ h12 _ ↦ mul_eq_zero.mp h12⟩
+
 /-- In the product `R × S` of two nontrivial rings, `1` is a nonzero central idempotent that is not
 a block idempotent, splitting orthogonally as `(1, 0) + (0, 1)`. -/
 theorem not_isBlockIdempotent_one_prod [Nontrivial R] [Nontrivial S] :
@@ -727,6 +824,7 @@ theorem not_isBlockIdempotent_one_prod [Nontrivial R] [Nontrivial S] :
     (Prod.ext (add_zero 1) (zero_add 1)) with h1 | h2
   · exact one_ne_zero (α := R) (congrArg Prod.fst h1)
   · exact one_ne_zero (α := S) (congrArg Prod.snd h2)
+
 /-- `b : R` is a block idempotent iff `b` is an atom of `TauCeti.centralIdempotents R`. -/
 theorem isBlockIdempotent_iff_exists_isAtom {b : R} :
     Ring.IsBlockIdempotent b ↔
@@ -751,6 +849,7 @@ theorem isBlockIdempotent_iff_exists_isAtom {b : R} :
     · exact Or.inl (congrArg Subtype.val hbot)
     · have hc₁eq : c₁ = b := congrArg Subtype.val htop
       exact Or.inr (add_left_cancel ((hc₁eq ▸ hsum).trans (add_zero b).symm))
+
 /-- A central idempotent `b` is an atom of `TauCeti.centralIdempotents R` iff its corner ring
 `b R b` is nontrivial and has central idempotents `{0, 1}`. -/
 theorem isAtom_centralIdempotents_iff_corner_eq_pair {b : R}
@@ -789,6 +888,7 @@ theorem isAtom_centralIdempotents_iff_corner_eq_pair {b : R}
       exact absurd (Subtype.ext hc_zero) hc0
     · have hc_eq : (c : R) = b := congrArg (fun x : hb_idem.Corner ↦ x.1) hc'1
       exact (Subtype.ext hc_eq).ge
+
 /-- **Three-Way Characterization of Block Idempotents** in an associative ring `R`. -/
 theorem isBlockIdempotent_tfae (b : R) : List.TFAE
     [Ring.IsBlockIdempotent b,
@@ -800,6 +900,7 @@ theorem isBlockIdempotent_tfae (b : R) : List.TFAE
   tfae_have 1 ↔ 2 := isBlockIdempotent_iff_exists_isAtom
   tfae_have 2 ↔ 3 := exists_congr fun hb ↦ isAtom_centralIdempotents_iff_corner_eq_pair hb
   tfae_finish
+
 /-- Ring isomorphisms preserve block idempotents. -/
 theorem IsBlockIdempotent.map (σ : R ≃+* S) {b : R} (hb : Ring.IsBlockIdempotent b) :
     Ring.IsBlockIdempotent (σ b) := by
@@ -808,10 +909,12 @@ theorem IsBlockIdempotent.map (σ : R ≃+* S) {b : R} (hb : Ring.IsBlockIdempot
     Subtype.ext (σ.coe_centralIdempotentsOrderIso_apply ⟨b, hmem⟩)
   exact isBlockIdempotent_iff_exists_isAtom.mpr ⟨σ.map_mem_centralIdempotents hmem,
     heq ▸ (σ.centralIdempotentsOrderIso.isAtom_iff ⟨b, hmem⟩).mpr hatom⟩
+
 /-- A ring isomorphism `σ : R ≃+* S` preserves and reflects `Ring.IsBlockIdempotent`. -/
 @[grind =] theorem _root_.RingEquiv.isBlockIdempotent_iff (σ : R ≃+* S) {b : R} :
     Ring.IsBlockIdempotent (σ b) ↔ Ring.IsBlockIdempotent b :=
   ⟨fun h ↦ σ.symm_apply_apply b ▸ h.map σ.symm, fun h ↦ h.map σ⟩
+
 /-- For any central idempotent `c` and block idempotent `b`, either `c * b = 0` or `c * b = b`. -/
 theorem IsBlockIdempotent.mul_eq_zero_or_eq {b c : R} (hb : Ring.IsBlockIdempotent b)
     (hc : c ∈ TauCeti.centralIdempotents R) : c * b = 0 ∨ c * b = b := by
@@ -845,6 +948,7 @@ theorem isBlockIdempotent_one_fin_two_rat :
   refine ⟨TauCeti.one_mem_centralIdempotents, one_ne_zero, fun c₁ _ hc₁ _ _ hsum ↦ ?_⟩
   rw [TauCeti.centralIdempotents_eq_pair, Set.mem_insert_iff, Set.mem_singleton_iff] at hc₁
   exact hc₁.imp id fun h1 ↦ add_left_cancel ((h1 ▸ hsum).trans (add_zero _).symm)
+
 /-- In `Matrix (Fin 2) (Fin 2) ℚ`, the identity `1 = E₀₀ + E₁₁` is not a primitive idempotent. -/
 theorem not_isPrimitiveIdempotent_one_fin_two_rat :
     ¬ TauCeti.IsPrimitiveIdempotent (1 : Matrix (Fin 2) (Fin 2) ℚ) := fun hprim ↦ by
@@ -859,6 +963,7 @@ theorem not_isPrimitiveIdempotent_one_fin_two_rat :
     (Matrix.isIdempotentElem_single_one 1) h01 h10 hsum with h0 | h1
   · exact one_ne_zero (α := ℚ) (by simpa [E₀] using congrFun (congrFun h0 (0 : Fin 2)) (0 : Fin 2))
   · exact one_ne_zero (α := ℚ) (by simpa [E₁] using congrFun (congrFun h1 (1 : Fin 2)) (1 : Fin 2))
+
 /-- Strict separation between block idempotents and primitive idempotents on
 `Matrix (Fin 2) (Fin 2) ℚ`. -/
 theorem isBlockIdempotent_one_and_not_isPrimitiveIdempotent_fin_two_rat :
@@ -875,6 +980,7 @@ theorem CompleteOrthogonalIdempotents.injective_of_isBlockIdempotent
   by_contra hne
   have h0 : b i * b j = 0 := hb.ortho hne
   rw [← hij, (hb.idem i).eq] at h0; exact (hblock i).ne_zero h0
+
 /-- Order isomorphism `TauCeti.centralIdempotents R ≃o Finset I` induced by a finite complete
 orthogonal family `b : I → R` of block idempotents (`c ↦ {i | c * b i = b i}`). -/
 noncomputable def TauCeti.centralIdempotentsOrderIsoFinset
@@ -917,6 +1023,7 @@ noncomputable def TauCeti.centralIdempotentsOrderIsoFinset
             _ = ((c₁ : R) * (c₂ : R)) * b i := by
                 rw [← mul_assoc, TauCeti.mul_comm_of_mem_centralIdempotents c₂.2 (c₁ : R)]
             _ = b i := by rw [hle, hi] }
+
 /-- Membership characterization for `TauCeti.centralIdempotentsOrderIsoFinset`. -/
 @[simp] theorem TauCeti.mem_centralIdempotentsOrderIsoFinset_iff
     (hb : CompleteOrthogonalIdempotents b) (hblock : ∀ i, Ring.IsBlockIdempotent (b i))
@@ -924,12 +1031,14 @@ noncomputable def TauCeti.centralIdempotentsOrderIsoFinset
     i ∈ TauCeti.centralIdempotentsOrderIsoFinset hb hblock c ↔ (c : R) * b i = b i := by
   classical
   change i ∈ Finset.univ.filter (fun j ↦ (c : R) * b j = b j) ↔ (c : R) * b i = b i; simp
+
 /-- Underlying ring element of the inverse of `TauCeti.centralIdempotentsOrderIsoFinset`. -/
 @[simp] theorem TauCeti.coe_centralIdempotentsOrderIsoFinset_symm_apply
     (hb : CompleteOrthogonalIdempotents b) (hblock : ∀ i, Ring.IsBlockIdempotent (b i))
     (s : Finset I) :
     (((TauCeti.centralIdempotentsOrderIsoFinset hb hblock).symm s :
       TauCeti.centralIdempotents R) : R) = ∑ i ∈ s, b i := by classical rfl
+
 /-- Given a finite complete orthogonal family `b : I → R` of block idempotents, the set of all
 block idempotents of `R` equals `Set.range b` intrinsically. -/
 theorem CompleteOrthogonalIdempotents.setOf_isBlockIdempotent_eq_range
@@ -951,6 +1060,7 @@ theorem CompleteOrthogonalIdempotents.setOf_isBlockIdempotent_eq_range
       TauCeti.centralIdempotents R) : R) = b i := by
     rw [TauCeti.coe_centralIdempotentsOrderIsoFinset_symm_apply, Finset.sum_singleton]
   exact ⟨i, hsum.symm.trans hsymm.symm⟩
+
 /-- For a finite complete orthogonal family `b : I → R` of block idempotents,
 `Nat.card (TauCeti.centralIdempotents R) = 2 ^ Fintype.card I`. -/
 theorem CompleteOrthogonalIdempotents.card_centralIdempotents_of_isBlockIdempotent
@@ -967,6 +1077,7 @@ namespace TauCeti
 /-- Over a left Noetherian ring `R`, `TauCeti.centralIdempotents R` satisfies `WellFoundedGT`. -/
 instance instWellFoundedGTCentralIdempotents : WellFoundedGT (centralIdempotents R) :=
   (centralIdempotentsIdealOrderEmbedding R).wellFoundedGT
+
 /-- Over a left Noetherian ring `R`, `TauCeti.centralIdempotents R` satisfies `WellFoundedLT`. -/
 instance instWellFoundedLTCentralIdempotents : WellFoundedLT (centralIdempotents R) :=
   (OrderIso.compl (centralIdempotents R)).toOrderEmbedding.wellFoundedLT
@@ -994,11 +1105,13 @@ theorem Ring.exists_completeOrthogonalIdempotents_isBlockIdempotent :
       _ = 1 := congrArg (fun x : TauCeti.centralIdempotents R ↦ (x : R)) hsup
   exact ⟨s.card, b, CompleteOrthogonalIdempotents.iff_ortho_complete.mpr ⟨hortho, hcomplete⟩,
     fun i ↦ Ring.isBlockIdempotent_iff_exists_isAtom.mpr ⟨(f i).2, hatom (f i) (σ.symm i).2⟩⟩
+
 /-- In any left Noetherian ring `R`, `TauCeti.centralIdempotents R` is finite. -/
 theorem TauCeti.finite_centralIdempotents_of_isNoetherianRing :
     Finite (TauCeti.centralIdempotents R) := by
   obtain ⟨_, b, hb, hblock⟩ := Ring.exists_completeOrthogonalIdempotents_isBlockIdempotent R
   exact Finite.of_equiv (Finset _) (TauCeti.centralIdempotentsOrderIsoFinset hb hblock).symm.toEquiv
+
 /-- Every left Noetherian ring `R` decomposes into a finite product `R ≃+* ∀ i : Fin n, bᵢ R bᵢ`
 of nontrivial centrally indecomposable corner rings. -/
 theorem Ring.exists_ringEquiv_pi_corner_of_isNoetherianRing :

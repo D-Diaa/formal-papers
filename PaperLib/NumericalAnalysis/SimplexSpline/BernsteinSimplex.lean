@@ -54,9 +54,11 @@ section Basic
 variable {k k' m d : ℕ}
 
 @[simp, grind =] theorem sum_eq (α : SimplexMultiIndex k d) : ∑ a : Fin (k + 1), α.1 a = d := α.2
+
 /-- Every component of a degree-`d` simplicial multi-index is at most `d`. -/
 theorem apply_le (α : SimplexMultiIndex k d) (a : Fin (k + 1)) : α.1 a ≤ d :=
   (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ a)).trans α.sum_eq.le
+
 /-- At degree `d = 0`, `SimplexMultiIndex k 0` has at most one element. -/
 instance instSubsingletonZero (k : ℕ) : Subsingleton (SimplexMultiIndex k 0) :=
   ⟨fun α β ↦ Subtype.ext <| funext fun a ↦ by
@@ -66,16 +68,21 @@ instance instSubsingletonZero (k : ℕ) : Subsingleton (SimplexMultiIndex k 0) :
 def reindex (α : SimplexMultiIndex k d) (e : Fin (k + 1) ≃ Fin (k' + 1)) :
     SimplexMultiIndex k' d :=
   ⟨α.1 ∘ e.symm, by simpa only [Function.comp_apply] using (Equiv.sum_comp e.symm α.1).trans α.2⟩
+
 @[simp, grind =] theorem reindex_apply (α : SimplexMultiIndex k d)
     (e : Fin (k + 1) ≃ Fin (k' + 1)) (a : Fin (k' + 1)) :
     (α.reindex e).1 a = α.1 (e.symm a) := by rfl
+
 @[simp] theorem reindex_refl (α : SimplexMultiIndex k d) : α.reindex (Equiv.refl _) = α := by
   ext a; simp
+
 @[simp] theorem reindex_trans {k₃ : ℕ} (α : SimplexMultiIndex k d)
     (e₁₂ : Fin (k + 1) ≃ Fin (k' + 1)) (e₂₃ : Fin (k' + 1) ≃ Fin (k₃ + 1)) :
     α.reindex (e₁₂.trans e₂₃) = (α.reindex e₁₂).reindex e₂₃ := by ext a; simp
+
 @[simp] theorem reindex_symm_reindex (α : SimplexMultiIndex k d)
     (e : Fin (k + 1) ≃ Fin (k' + 1)) : (α.reindex e).reindex e.symm = α := by ext a; simp
+
 @[simp] theorem reindex_reindex_symm (β : SimplexMultiIndex k' d)
     (e : Fin (k + 1) ≃ Fin (k' + 1)) : (β.reindex e.symm).reindex e = β := by ext a; simp
 
@@ -84,8 +91,10 @@ def reindexEquiv (e : Fin (k + 1) ≃ Fin (k' + 1)) :
     SimplexMultiIndex k d ≃ SimplexMultiIndex k' d :=
   ⟨fun α ↦ α.reindex e, fun β ↦ β.reindex e.symm, fun α ↦ α.reindex_symm_reindex e,
     fun β ↦ β.reindex_reindex_symm e⟩
+
 @[simp, grind =] theorem reindexEquiv_apply (e : Fin (k + 1) ≃ Fin (k' + 1))
     (α : SimplexMultiIndex k d) : reindexEquiv e α = α.reindex e := by rfl
+
 @[simp, grind =] theorem reindexEquiv_symm (e : Fin (k + 1) ≃ Fin (k' + 1)) :
     (reindexEquiv e (d := d)).symm = reindexEquiv e.symm := by rfl
 
@@ -99,31 +108,39 @@ def reindexEquiv (e : Fin (k + 1) ≃ Fin (k' + 1)) :
 /-- A simplicial multi-index `α` is supported on `J` when `α.1 a = 0` for every `a ∉ J`. -/
 @[expose] def IsSupportedOn (α : SimplexMultiIndex k d) (J : Finset (Fin (k + 1))) : Prop :=
   ∀ a : Fin (k + 1), a ∉ J → α.1 a = 0
+
 @[grind =] theorem isSupportedOn_iff {α : SimplexMultiIndex k d} {J : Finset (Fin (k + 1))} :
     α.IsSupportedOn J ↔ ∀ a : Fin (k + 1), a ∉ J → α.1 a = 0 := Iff.rfl
+
 /-- Decidability of `SimplexMultiIndex.IsSupportedOn`. -/
 instance instDecidableIsSupportedOn (α : SimplexMultiIndex k d) (J : Finset (Fin (k + 1))) :
     Decidable (α.IsSupportedOn J) := inferInstanceAs (Decidable (∀ a, a ∉ J → α.1 a = 0))
+
 @[simp, grind =] theorem isSupportedOn_univ (α : SimplexMultiIndex k d) :
     α.IsSupportedOn Finset.univ := fun _ h ↦ (h (Finset.mem_univ _)).elim
+
 @[simp, grind =] theorem isSupportedOn_empty_iff {α : SimplexMultiIndex k d} :
     α.IsSupportedOn ∅ ↔ d = 0 := by
   refine ⟨fun h ↦ ?_, fun hd a _ ↦ by subst hd; exact Nat.eq_zero_of_le_zero (α.apply_le a)⟩
   rw [← α.sum_eq]; exact Finset.sum_eq_zero fun a _ ↦ h a (Finset.notMem_empty a)
+
 /-- Monotonicity of `IsSupportedOn` in the vertex subset `J`. -/
 theorem IsSupportedOn.mono {α : SimplexMultiIndex k d} {J₁ J₂ : Finset (Fin (k + 1))}
     (hJ : J₁ ⊆ J₂) (hα : α.IsSupportedOn J₁) : α.IsSupportedOn J₂ :=
   fun a ha ↦ hα a fun ha₁ ↦ ha (hJ ha₁)
+
 @[simp, grind =] theorem isSupportedOn_inter_iff {α : SimplexMultiIndex k d}
     {J₁ J₂ : Finset (Fin (k + 1))} :
     α.IsSupportedOn (J₁ ∩ J₂) ↔ α.IsSupportedOn J₁ ∧ α.IsSupportedOn J₂ := by
   simp only [isSupportedOn_iff, Finset.mem_inter, not_and_or]
   exact ⟨fun h ↦ ⟨fun a ha ↦ h a (Or.inl ha), fun a ha ↦ h a (Or.inr ha)⟩,
     fun ⟨h₁, h₂⟩ a ha ↦ ha.elim (h₁ a) (h₂ a)⟩
+
 /-- If `α` is supported on `J`, its entries over `J` sum to `d`. -/
 theorem IsSupportedOn.sum_eq {α : SimplexMultiIndex k d} {J : Finset (Fin (k + 1))}
     (hα : α.IsSupportedOn J) : ∑ a ∈ J, α.1 a = d := by
   rw [Finset.sum_subset (Finset.subset_univ J) fun a _ ha ↦ hα a ha, α.sum_eq]
+
 @[simp, grind =] theorem isSupportedOn_reindex_iff (α : SimplexMultiIndex k d)
     (e : Fin (k + 1) ≃ Fin (k' + 1)) (J : Finset (Fin (k + 1))) :
     (α.reindex e).IsSupportedOn (J.map e.toEmbedding) ↔ α.IsSupportedOn J := by
@@ -156,9 +173,11 @@ def supportedEquiv {J : Finset (Fin (k + 1))} (hJ : J.card = m + 1) :
     change (if h : J.orderEmbOfFin hJ i ∈ J then
       β.1 ((J.orderIsoOfFin hJ).symm ⟨J.orderEmbOfFin hJ i, h⟩) else 0) = β.1 i
     simp [hi, hsub]
+
 @[simp, grind =] theorem supportedEquiv_apply {J : Finset (Fin (k + 1))} (hJ : J.card = m + 1)
     (α : {α : SimplexMultiIndex k d // α.IsSupportedOn J}) (i : Fin (m + 1)) :
     (supportedEquiv hJ α).1 i = α.1.1 (J.orderEmbOfFin hJ i) := by rfl
+
 /-- Multinomial coefficients are preserved under `SimplexMultiIndex.supportedEquiv`. -/
 @[simp, grind =] theorem multinomial_supportedEquiv {J : Finset (Fin (k + 1))}
     (hJ : J.card = m + 1) (α : {α : SimplexMultiIndex k d // α.IsSupportedOn J}) :
@@ -187,9 +206,11 @@ def simplexMultiIndexEquivPrincipalLattice (k d : ℕ) :
     have hlast : d - ∑ j : Fin k, α.1 (Fin.castSucc j) = α.1 (Fin.last k) := by omega
     simpa [MvPolynomial.barycentricSlack_def, Fin.init_def, hlast] using Fin.snoc_init_self α.1
   right_inv β := Subtype.ext <| by ext j; simp [Fin.init_def]
+
 @[simp, grind =] theorem simplexMultiIndexEquivPrincipalLattice_apply {k d : ℕ}
     (α : SimplexMultiIndex k d) (j : Fin k) :
     (simplexMultiIndexEquivPrincipalLattice k d α).1 j = α.1 (Fin.castSucc j) := by rfl
+
 @[simp, grind =] theorem barycentricSlack_simplexMultiIndexEquivPrincipalLattice {k d : ℕ}
     (α : SimplexMultiIndex k d) :
     MvPolynomial.barycentricSlack (simplexMultiIndexEquivPrincipalLattice k d α) =
@@ -197,14 +218,17 @@ def simplexMultiIndexEquivPrincipalLattice (k d : ℕ) :
   have hsum := α.sum_eq; rw [Fin.sum_univ_castSucc] at hsum
   rw [MvPolynomial.barycentricSlack_def]; simp only [simplexMultiIndexEquivPrincipalLattice_apply]
   omega
+
 @[simp, grind =] theorem simplexMultiIndexEquivPrincipalLattice_symm_apply_castSucc {k d : ℕ}
     (β : MvPolynomial.PrincipalLattice k d) (j : Fin k) :
     ((simplexMultiIndexEquivPrincipalLattice k d).symm β).1 (Fin.castSucc j) = β.1 j := by
   simp [simplexMultiIndexEquivPrincipalLattice]
+
 @[simp, grind =] theorem simplexMultiIndexEquivPrincipalLattice_symm_apply_last {k d : ℕ}
     (β : MvPolynomial.PrincipalLattice k d) :
     ((simplexMultiIndexEquivPrincipalLattice k d).symm β).1 (Fin.last k) =
       MvPolynomial.barycentricSlack β := by simp [simplexMultiIndexEquivPrincipalLattice]
+
 /-- **Stars-and-bars cardinality**: `Fintype.card (SimplexMultiIndex k d) = (d + k).choose k`. -/
 @[simp] theorem card_simplexMultiIndex (k d : ℕ) :
     Fintype.card (SimplexMultiIndex k d) = (d + k).choose k := by
@@ -237,6 +261,7 @@ noncomputable def polyFunPullbackEquiv (Φ : E ≃ᵃ[ℝ] E') (d : ℕ) :
       ⟨r, hr, fun y ↦ hval (Φ.symm y)⟩⟩
   left_inv p := by ext y; simp
   right_inv q := by ext x; simp
+
 @[simp, grind =] theorem polyFunPullbackEquiv_apply (Φ : E ≃ᵃ[ℝ] E') (d : ℕ)
     (p : Module.polyFunSubmodule E' d) (x : E) :
     (Module.polyFunPullbackEquiv Φ d p).1 x = p.1 (Φ x) := by rfl
@@ -252,8 +277,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E] {
 /-- Canonical `AffineBasis (Fin (k + 1)) ℝ E` of a full-dimensional `k`-simplex `S` in `E`. -/
 noncomputable def toAffineBasis (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k) :
     AffineBasis (Fin (k + 1)) ℝ E := ⟨S.points, S.independent, S.affineSpan_eq_top hdim⟩
+
 theorem toAffineBasis_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k) :
     S.toAffineBasis hdim = ⟨S.points, S.independent, S.affineSpan_eq_top hdim⟩ := by rfl
+
 @[simp, grind =] theorem toAffineBasis_apply (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (a : Fin (k + 1)) :
     S.toAffineBasis hdim a = S.points a := by rfl
@@ -262,36 +289,44 @@ theorem toAffineBasis_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank �
 noncomputable def barycentricCoordAffine (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (a : Fin (k + 1)) : E →ᵃ[ℝ] ℝ :=
   (S.toAffineBasis hdim).coord a
+
 theorem barycentricCoordAffine_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (a : Fin (k + 1)) : S.barycentricCoordAffine hdim a = (S.toAffineBasis hdim).coord a := by rfl
+
 @[simp] theorem sum_barycentricCoordAffine_eq_one (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (x : E) :
     ∑ a : Fin (k + 1), S.barycentricCoordAffine hdim a x = 1 :=
   (S.toAffineBasis hdim).sum_coord_apply_eq_one x
+
 @[simp] theorem sum_barycentricCoordAffine_smul_points (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (x : E) :
     ∑ a : Fin (k + 1), S.barycentricCoordAffine hdim a x • S.points a = x :=
   (S.toAffineBasis hdim).linear_combination_coord_eq_self x
+
 theorem affineCombination_barycentricCoordAffine (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (x : E) :
     Finset.univ.affineCombination ℝ S.points (fun a ↦ S.barycentricCoordAffine hdim a x) = x :=
   (S.toAffineBasis hdim).affineCombination_coord_eq_self x
+
 @[simp, grind =] theorem barycentricCoordAffine_points (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (a b : Fin (k + 1)) :
     S.barycentricCoordAffine hdim a (S.points b) = if a = b then 1 else 0 :=
   (S.toAffineBasis hdim).coord_apply a b
+
 /-- Evaluating `barycentricCoordAffine` on `∑ b, w b • v_b` with `∑ b, w b = 1` recovers `w a`. -/
 theorem barycentricCoordAffine_sum_smul (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     {w : Fin (k + 1) → ℝ} (hw : ∑ b : Fin (k + 1), w b = 1) (a : Fin (k + 1)) :
     S.barycentricCoordAffine hdim a (∑ b : Fin (k + 1), w b • S.points b) = w a := by
   rw [← Finset.univ.affineCombination_eq_linear_combination S.points w hw]
   exact (S.toAffineBasis hdim).coord_apply_combination_of_mem (Finset.mem_univ a) hw
+
 /-- **Pointwise uniqueness of affine barycentric weights**. -/
 theorem eq_barycentricCoordAffine_of_sum_smul_eq (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) {x : E} {w : Fin (k + 1) → ℝ}
     (hw : ∑ b : Fin (k + 1), w b = 1) (hx : ∑ b : Fin (k + 1), w b • S.points b = x)
     (a : Fin (k + 1)) : w a = S.barycentricCoordAffine hdim a x := by
   subst hx; exact (S.barycentricCoordAffine_sum_smul hdim hw a).symm
+
 /-- Existence and uniqueness of affine barycentric weights of every `x : E`. -/
 theorem existsUnique_barycentricCoordAffine_weights (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (x : E) :
@@ -299,6 +334,7 @@ theorem existsUnique_barycentricCoordAffine_weights (S : Affine.Simplex ℝ E k)
   ⟨fun a ↦ S.barycentricCoordAffine hdim a x,
     ⟨S.sum_barycentricCoordAffine_eq_one hdim x, S.sum_barycentricCoordAffine_smul_points hdim x⟩,
     fun _ ⟨hw, hx⟩ ↦ funext (S.eq_barycentricCoordAffine_of_sum_smul_eq hdim hw hx)⟩
+
 /-- **Functional uniqueness of `barycentricCoordAffine`**. -/
 theorem eq_barycentricCoordAffine_of_forall_sum_eq (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) {ℓ : Fin (k + 1) → (E →ᵃ[ℝ] ℝ)}
@@ -306,6 +342,7 @@ theorem eq_barycentricCoordAffine_of_forall_sum_eq (S : Affine.Simplex ℝ E k)
     (hpt : ∀ x : E, ∑ a : Fin (k + 1), ℓ a x • S.points a = x) (a : Fin (k + 1)) :
     ℓ a = S.barycentricCoordAffine hdim a := by
   ext x; exact S.eq_barycentricCoordAffine_of_sum_smul_eq hdim (hsum x) (hpt x) a
+
 /-- First `k` barycentric coordinates agree with `(S.refAffineEquiv hdim).symm`. -/
 theorem barycentricCoordAffine_castSucc_eq_refAffineEquiv_symm (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (j : Fin k) (x : E) :
@@ -318,6 +355,7 @@ theorem barycentricCoordAffine_castSucc_eq_refAffineEquiv_symm (S : Affine.Simpl
     rw [add_comm, ← S.refAffineEquiv_apply_eq_barycentric hdim y]
     exact (S.refAffineEquiv hdim).apply_symm_apply x
   simpa [w, y] using (S.eq_barycentricCoordAffine_of_sum_smul_eq hdim hw hx (Fin.castSucc j)).symm
+
 /-- Final barycentric coordinate `λ_k(x) = 1 - ∑ j, (S.refAffineEquiv hdim).symm x j`. -/
 theorem barycentricCoordAffine_last_eq_refAffineEquiv_symm (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (x : E) :
@@ -337,6 +375,7 @@ theorem mem_convexHull_range_points_iff_barycentricCoordAffine_nonneg (S : Affin
   refine ⟨fun h a ↦ (h a).1, fun h a ↦ ⟨h a, ?_⟩⟩
   rw [← S.sum_barycentricCoordAffine_eq_one hdim x]
   exact Finset.single_le_sum (fun b _ ↦ h b) (Finset.mem_univ a)
+
 /-- Face membership characterization: for nonempty `J`, `x ∈ convexHull ℝ (S.points '' J)` iff all
 barycentric coordinates are nonnegative and vanish outside `J`. -/
 theorem mem_convexHull_image_points_iff (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
@@ -358,10 +397,12 @@ theorem mem_convexHull_image_points_iff (S : Affine.Simplex ℝ E k) (hdim : Mod
 noncomputable def bernsteinPoly (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) (x : E) : ℝ :=
   (Nat.multinomial Finset.univ α.1 : ℝ) * ∏ a, S.barycentricCoordAffine hdim a x ^ α.1 a
+
 theorem bernsteinPoly_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) (x : E) :
     S.bernsteinPoly hdim d α x = (Nat.multinomial Finset.univ α.1 : ℝ) *
       ∏ a : Fin (k + 1), S.barycentricCoordAffine hdim a x ^ α.1 a := by rfl
+
 /-- Explicit factorial-ratio formula `B^S_α(x) = (d! / ∏ a, (α_a)!) * ∏ a, λ_a(x)^{α_a}`. -/
 theorem bernsteinPoly_eq_factorial_div (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) (x : E) :
@@ -373,6 +414,7 @@ theorem bernsteinPoly_eq_factorial_div (S : Affine.Simplex ℝ E k) (hdim : Modu
   have hne : (∏ a : Fin (k + 1), ((α.1 a)! : ℝ)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun a _ ↦ Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (α.1 a))
   exact eq_div_of_mul_eq hne (by linarith)
+
 @[simp, grind =] theorem bernsteinPoly_zero (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (α : SimplexMultiIndex k 0) (x : E) :
     S.bernsteinPoly hdim 0 α x = 1 := by
@@ -406,6 +448,7 @@ theorem bernsteinPoly_mem_polyFunSubmodule (S : Affine.Simplex ℝ E k)
   exact (MvPolynomial.totalDegree_finsetProd _ _).trans <|
     (Finset.sum_le_sum fun a _ ↦ MvPolynomial.totalDegree_pow _ _).trans <|
       (Finset.sum_le_sum fun a _ ↦ Nat.mul_le_mul_left _ (hL_deg a)).trans_eq (by simp [α.sum_eq])
+
 /-- Each affine barycentric coordinate belongs to `Module.polyFunSubmodule E 1`. -/
 theorem barycentricCoordAffine_mem_polyFunSubmodule (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (a : Fin (k + 1)) :
@@ -415,12 +458,14 @@ theorem barycentricCoordAffine_mem_polyFunSubmodule (S : Affine.Simplex ℝ E k)
     ext x; rw [bernsteinPoly_def, Nat.multinomial_single, Nat.cast_one, one_mul,
       Finset.prod_eq_single a (fun b _ hb ↦ by simp [hb]) (by simp)]; simp
   exact heq ▸ S.bernsteinPoly_mem_polyFunSubmodule hdim 1 _
+
 /-- Simplicial Bernstein polynomials are nonnegative on `convexHull ℝ (Set.range S.points)`. -/
 theorem bernsteinPoly_nonneg (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) {x : E}
     (hx : x ∈ convexHull ℝ (Set.range S.points)) : 0 ≤ S.bernsteinPoly hdim d α x := by
   have hlam := (S.mem_convexHull_range_points_iff_barycentricCoordAffine_nonneg hdim).mp hx
   exact mul_nonneg (Nat.cast_nonneg _) (Finset.prod_nonneg fun a _ ↦ pow_nonneg (hlam a) _)
+
 /-- **Partition of unity**: `∑ α : SimplexMultiIndex k d, S.bernsteinPoly hdim d α x = 1`. -/
 @[simp] theorem sum_bernsteinPoly_eq_one (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) (x : E) :
@@ -433,6 +478,7 @@ theorem bernsteinPoly_nonneg (S : Affine.Simplex ℝ E k) (hdim : Module.finrank
     (fun _ _ _ _ h ↦ Subtype.ext h)
     (fun f hf ↦ ⟨⟨f, (Finset.mem_piAntidiag.mp hf).1⟩, Finset.mem_univ _, rfl⟩)
     fun _ _ ↦ by rw [bernsteinPoly_def]).trans hpow.symm
+
 /-- On a face `convexHull ℝ (S.points '' J)`, `B^S_α` vanishes whenever `¬ α.IsSupportedOn J`. -/
 theorem bernsteinPoly_eq_zero_of_mem_face_of_not_isSupportedOn (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) {d : ℕ} {α : SimplexMultiIndex k d}
@@ -509,6 +555,7 @@ theorem top_le_span_bernsteinPoly (S : Affine.Simplex ℝ E k) (hdim : Module.fi
       Submodule.span ℝ (Set.range (S.bernsteinPoly hdim d)) := by
     rw [Submodule.map_span, ← Set.range_comp]; rfl
   rw [← hmap, Submodule.mem_map] at hp; obtain ⟨q, hq, hqp⟩ := hp; rwa [← Subtype.ext hqp]
+
 /-- Linear independence of the Bernstein polynomials in `Module.polyFunSubmodule E d`. -/
 theorem linearIndependent_bernsteinPoly_subtype (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) :
@@ -519,6 +566,7 @@ theorem linearIndependent_bernsteinPoly_subtype (S : Affine.Simplex ℝ E k)
     (S.top_le_span_bernsteinPoly hdim d) ?_
   rw [card_simplexMultiIndex, Module.finrank_polyFunSubmodule, hdim, add_comm d k,
     Nat.choose_symm_add]
+
 /-- Linear independence of the degree-`d` Bernstein polynomials in `E → ℝ`. -/
 theorem linearIndependent_bernsteinPoly (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) : LinearIndependent ℝ (S.bernsteinPoly hdim d) :=
@@ -531,13 +579,16 @@ noncomputable def bernsteinBasis (S : Affine.Simplex ℝ E k) (hdim : Module.fin
     (d : ℕ) : Module.Basis (SimplexMultiIndex k d) ℝ (Module.polyFunSubmodule E d) :=
   Module.Basis.mk (S.linearIndependent_bernsteinPoly_subtype hdim d)
     (S.top_le_span_bernsteinPoly hdim d)
+
 theorem bernsteinBasis_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k) (d : ℕ) :
     S.bernsteinBasis hdim d = Module.Basis.mk (S.linearIndependent_bernsteinPoly_subtype hdim d)
       (S.top_le_span_bernsteinPoly hdim d) := by rfl
+
 theorem coe_bernsteinBasis (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) :
     ((S.bernsteinBasis hdim d α : Module.polyFunSubmodule E d) : E → ℝ) =
       S.bernsteinPoly hdim d α := by rw [bernsteinBasis_def, Module.Basis.coe_mk]
+
 @[simp, grind =] theorem bernsteinBasis_apply (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) (α : SimplexMultiIndex k d) (x : E) :
     (S.bernsteinBasis hdim d α : Module.polyFunSubmodule E d).1 x =
@@ -548,18 +599,22 @@ associated with `S.bernsteinBasis hdim d`. -/
 noncomputable def bernsteinCoeff (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) : Module.polyFunSubmodule E d →ₗ[ℝ] ℝ :=
   (S.bernsteinBasis hdim d).coord α
+
 theorem bernsteinCoeff_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (d : ℕ) (α : SimplexMultiIndex k d) :
     S.bernsteinCoeff hdim d α = (S.bernsteinBasis hdim d).coord α := by rfl
+
 @[simp, grind =] theorem bernsteinCoeff_bernsteinBasis (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) (α β : SimplexMultiIndex k d) :
     S.bernsteinCoeff hdim d α (S.bernsteinBasis hdim d β) = if α = β then 1 else 0 := by
   rw [bernsteinCoeff_def, Module.Basis.coord_apply, Module.Basis.repr_self]
   simp [Finsupp.single_apply, eq_comm]
+
 @[simp] theorem sum_bernsteinCoeff_smul_bernsteinBasis (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) (p : Module.polyFunSubmodule E d) :
     ∑ α, S.bernsteinCoeff hdim d α p • S.bernsteinBasis hdim d α = p :=
   (S.bernsteinBasis hdim d).sum_repr p
+
 @[simp] theorem sum_bernsteinCoeff_mul_bernsteinPoly (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) (p : Module.polyFunSubmodule E d) (x : E) :
     ∑ α, S.bernsteinCoeff hdim d α p * S.bernsteinPoly hdim d α x = p.1 x := by
@@ -567,11 +622,13 @@ theorem bernsteinCoeff_def (S : Affine.Simplex ℝ E k) (hdim : Module.finrank �
     (S.sum_bernsteinCoeff_smul_bernsteinBasis hdim d p)
   simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
     S.bernsteinBasis_apply] at h; exact h
+
 /-- **Bernstein--Bézier expansion**: `p(x) = ∑ α, c_α(p) * B^S_α(x)`. -/
 theorem eq_sum_bernsteinCoeff_mul_bernsteinPoly (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (d : ℕ) (p : Module.polyFunSubmodule E d) (x : E) :
     p.1 x = ∑ α, S.bernsteinCoeff hdim d α p * S.bernsteinPoly hdim d α x :=
   (S.sum_bernsteinCoeff_mul_bernsteinPoly hdim d p x).symm
+
 /-- **Uniqueness of Bernstein--Bézier coefficients**. -/
 theorem eq_bernsteinCoeff_of_forall_eq_sum (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) {d : ℕ} {p : Module.polyFunSubmodule E d}
@@ -582,6 +639,7 @@ theorem eq_bernsteinCoeff_of_forall_eq_sum (S : Affine.Simplex ℝ E k)
     ext x; simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, S.bernsteinBasis_apply, hp x]
   rw [hsub, map_sum]; simp [map_smul, smul_eq_mul]
+
 /-- Two polynomials in `Module.polyFunSubmodule E d` are equal iff all Bernstein--Bézier
 coefficients coincide. -/
 theorem ext_bernsteinCoeff (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
@@ -685,6 +743,7 @@ theorem eqOn_zero_convexHull_image_points_iff_bernsteinCoeff_eq_zero (S : Affine
     by_cases hα : α.IsSupportedOn J
     · rw [hcoeff α hα, zero_mul]
     · rw [S.bernsteinPoly_eq_zero_of_mem_face_of_not_isSupportedOn hdim hJ hx hα, mul_zero]
+
 /-- **Face restriction of Bernstein--Bézier representations**: `p` and `q` agree on
 `convexHull ℝ (S.points '' J)` iff their `J`-supported Bernstein--Bézier coefficients agree. -/
 theorem eqOn_convexHull_image_points_iff_bernsteinCoeff_eq (S : Affine.Simplex ℝ E k)
@@ -708,12 +767,14 @@ variable {E E' : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E
 @[simp] theorem toAffineBasis_reindex (S : Affine.Simplex ℝ E k) (hdim : Module.finrank ℝ E = k)
     (σ : Equiv.Perm (Fin (k + 1))) :
     (S.reindex σ).toAffineBasis hdim = (S.toAffineBasis hdim).reindex σ := AffineBasis.ext rfl
+
 /-- Vertex-permutation covariance of `barycentricCoordAffine`. -/
 @[simp, grind =] theorem barycentricCoordAffine_reindex (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (σ : Equiv.Perm (Fin (k + 1))) (a : Fin (k + 1)) :
     (S.reindex σ).barycentricCoordAffine hdim a = S.barycentricCoordAffine hdim (σ.symm a) := by
   rw [barycentricCoordAffine_def, S.toAffineBasis_reindex hdim σ, AffineBasis.coord_reindex,
     barycentricCoordAffine_def]
+
 /-- Vertex-permutation covariance of `bernsteinPoly`. -/
 @[simp, grind =] theorem bernsteinPoly_reindex (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (σ : Equiv.Perm (Fin (k + 1))) (d : ℕ)
@@ -722,11 +783,13 @@ variable {E E' : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E
   ext x; simp only [bernsteinPoly_def, SimplexMultiIndex.multinomial_reindex,
     barycentricCoordAffine_reindex, SimplexMultiIndex.reindex_apply]
   congr 1; exact Equiv.prod_comp σ.symm fun a ↦ S.barycentricCoordAffine hdim a x ^ α.1 a
+
 @[simp, grind =] theorem bernsteinBasis_reindex (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (σ : Equiv.Perm (Fin (k + 1))) (d : ℕ)
     (α : SimplexMultiIndex k d) :
     (S.reindex σ).bernsteinBasis hdim d (α.reindex σ) = S.bernsteinBasis hdim d α :=
   Subtype.ext (by rw [coe_bernsteinBasis, coe_bernsteinBasis, S.bernsteinPoly_reindex hdim σ d α])
+
 /-- Vertex-permutation covariance of `bernsteinCoeff`. -/
 @[simp, grind =] theorem bernsteinCoeff_reindex (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (σ : Equiv.Perm (Fin (k + 1))) (d : ℕ)
@@ -757,12 +820,14 @@ variable {E E' : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E
         (S.sum_barycentricCoordAffine_eq_one hdim x)] at hcomb; exact hcomb.symm
   exact ((S.map Φ.toAffineMap Φ.injective).eq_barycentricCoordAffine_of_sum_smul_eq hdim'
     (S.sum_barycentricCoordAffine_eq_one hdim x) hx.symm a).symm
+
 @[simp] theorem barycentricCoordAffine_map_affineEquiv_comp (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (Φ : E ≃ᵃ[ℝ] E') (hdim' : Module.finrank ℝ E' = k)
     (a : Fin (k + 1)) :
     ((S.map Φ.toAffineMap Φ.injective).barycentricCoordAffine hdim' a).comp Φ.toAffineMap =
       S.barycentricCoordAffine hdim a := by
   ext x; exact S.barycentricCoordAffine_map_affineEquiv hdim Φ hdim' a x
+
 /-- Affine covariance of `bernsteinPoly` under `Φ : E ≃ᵃ[ℝ] E'`. -/
 @[simp, grind =] theorem bernsteinPoly_map_affineEquiv (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (Φ : E ≃ᵃ[ℝ] E') (hdim' : Module.finrank ℝ E' = k) (d : ℕ)
@@ -770,6 +835,7 @@ variable {E E' : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E
     (S.map Φ.toAffineMap Φ.injective).bernsteinPoly hdim' d α (Φ x) =
       S.bernsteinPoly hdim d α x := by
   simp [bernsteinPoly_def, S.barycentricCoordAffine_map_affineEquiv hdim Φ hdim']
+
 /-- Affine covariance of `bernsteinCoeff` under pullback along `Φ : E ≃ᵃ[ℝ] E'`. -/
 @[simp, grind =] theorem bernsteinCoeff_map_affineEquiv (S : Affine.Simplex ℝ E k)
     (hdim : Module.finrank ℝ E = k) (Φ : E ≃ᵃ[ℝ] E') (hdim' : Module.finrank ℝ E' = k) (d : ℕ)
@@ -799,10 +865,13 @@ noncomputable def stdPlanarTriangle : Affine.Triangle ℝ (EuclideanSpace ℝ (F
           simp [pts, vsub_eq_sub, finSuccAboveEquiv_apply, Fin.succAbove]
       rw [← linearIndependent_equiv (finSuccAboveEquiv (Fin.last 2)), heq]
       exact (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 2)).linearIndependent }
+
 @[simp, grind =] theorem stdPlanarTriangle_points_zero :
     stdPlanarTriangle.points 0 = EuclideanSpace.single 0 1 := by simp [stdPlanarTriangle]
+
 @[simp, grind =] theorem stdPlanarTriangle_points_one :
     stdPlanarTriangle.points 1 = EuclideanSpace.single 1 1 := by simp [stdPlanarTriangle]
+
 @[simp, grind =] theorem stdPlanarTriangle_points_two :
     stdPlanarTriangle.points 2 = 0 := by simp [stdPlanarTriangle]
 
@@ -820,6 +889,7 @@ theorem barycentricCoordAffine_stdPlanarTriangle (x : EuclideanSpace ℝ (Fin 2)
   have h := stdPlanarTriangle.eq_barycentricCoordAffine_of_sum_smul_eq
     finrank_euclideanSpace_fin hw hx
   exact ⟨(h 0).symm, (h 1).symm, (h 2).symm⟩
+
 /-- **Planar quadratic Bernstein benchmark**: on `stdPlanarTriangle`, `B_{(1, 1, 0)}(x) =
 2 * x_0 * x_1` and `B_{(1, 1, 0)}(1/3, 1/3) = 2 / 9`. -/
 theorem bernsteinPoly_stdPlanarTriangle_one_one_zero :
@@ -836,6 +906,7 @@ theorem bernsteinPoly_stdPlanarTriangle_one_one_zero :
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
       Matrix.head_cons, h0, h1, h2, pow_one, pow_zero, mul_one]; norm_num; ring
   exact ⟨hval, by rw [hval]; norm_num⟩
+
 /-- **Planar quadratic Bernstein--Bézier expansion and edge-restriction benchmark**: at degree
 `d = 2` on `stdPlanarTriangle`, `p(x) = x_0^2 + x_0 * x_1` and `q(x) = x_0^2` are distinct, agree
 on the edge `convexHull ℝ (stdPlanarTriangle.points '' {0, 2})`, share all `{0, 2}`-supported

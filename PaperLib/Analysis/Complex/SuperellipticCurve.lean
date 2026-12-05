@@ -70,13 +70,18 @@ variable {m N : ℕ} {a : Fin N → ℂ}
 
 /-- The unbranched base `ℂ \ Set.range a` of the superelliptic curve. -/
 def superellipticBase (a : Fin N → ℂ) : Set ℂ := (Set.range a)ᶜ
+
 theorem superellipticBase_def (a : Fin N → ℂ) : superellipticBase a = (Set.range a)ᶜ := by rfl
+
 @[simp] theorem mem_superellipticBase {z : ℂ} : z ∈ superellipticBase a ↔ z ∉ Set.range a := Iff.rfl
+
 theorem isOpen_superellipticBase : IsOpen (superellipticBase a) :=
   (Set.finite_range a).isClosed.isOpen_compl
+
 theorem prod_sub_ne_zero_of_mem_superellipticBase {z : ℂ} (hz : z ∈ superellipticBase a) :
     ∏ i : Fin N, (z - a i) ≠ 0 :=
   Finset.prod_ne_zero_iff.2 fun i _ hiz ↦ hz ⟨i, (sub_eq_zero.1 hiz).symm⟩
+
 theorem isPathConnected_superellipticBase : IsPathConnected (superellipticBase a) :=
   (Set.finite_range a).countable.isPathConnected_compl_of_one_lt_rank
     (by simp [Complex.rank_real_complex])
@@ -85,16 +90,20 @@ theorem isPathConnected_superellipticBase : IsPathConnected (superellipticBase a
 -/
 def affineSuperelliptic (m : ℕ) (a : Fin N → ℂ) : Set (superellipticBase a × ℂ) :=
   {q | q.2 ^ m = ∏ i : Fin N, ((q.1 : ℂ) - a i)}
+
 theorem affineSuperelliptic_def (m : ℕ) (a : Fin N → ℂ) :
     affineSuperelliptic m a = {q | q.2 ^ m = ∏ i : Fin N, ((q.1 : ℂ) - a i)} := by rfl
+
 @[simp] theorem mem_affineSuperelliptic {q : superellipticBase a × ℂ} :
     q ∈ affineSuperelliptic m a ↔ q.2 ^ m = ∏ i : Fin N, ((q.1 : ℂ) - a i) := Iff.rfl
 
 /-- The coordinate projection `(ζ, w) ↦ ζ` from `affineSuperelliptic m a` to
 `superellipticBase a`. -/
 def affineSuperellipticProj : affineSuperelliptic m a → superellipticBase a := fun q ↦ q.1.1
+
 theorem affineSuperellipticProj_def (q : affineSuperelliptic m a) :
     affineSuperellipticProj q = q.1.1 := by rfl
+
 @[simp] theorem affineSuperellipticProj_apply (q : affineSuperelliptic m a) :
     affineSuperellipticProj q = q.1.1 := by rfl
 
@@ -170,25 +179,34 @@ private lemma exists_finiteRadius (ha : Function.Injective a) :
 
 /-- Explicit positive radius `r ≤ 1` separating branch discs (`2 * r < ‖a i - a j‖`). -/
 def finiteRadius (ha : Function.Injective a) : ℝ := (exists_finiteRadius ha).choose
+
 theorem finiteRadius_pos (ha : Function.Injective a) : 0 < finiteRadius ha :=
   (exists_finiteRadius ha).choose_spec.1
+
 theorem finiteRadius_le_one (ha : Function.Injective a) : finiteRadius ha ≤ 1 :=
   (exists_finiteRadius ha).choose_spec.2.1
+
 theorem two_mul_finiteRadius_lt (ha : Function.Injective a) {i j : Fin N} (hij : i ≠ j) :
     2 * finiteRadius ha < ‖a i - a j‖ := (exists_finiteRadius ha).choose_spec.2.2 i j hij
 
 /-- Explicit bounding radius `R > 1` strictly enclosing every branch point (`‖a i‖ + 2 < R`). -/
 def inftyRadius (a : Fin N → ℂ) : ℝ := 3 + ∑ i : Fin N, ‖a i‖
+
 theorem inftyRadius_def (a : Fin N → ℂ) : inftyRadius a = 3 + ∑ i : Fin N, ‖a i‖ := by rfl
+
 theorem one_lt_inftyRadius (a : Fin N → ℂ) : 1 < inftyRadius a := by
   rw [inftyRadius_def]; linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ norm_nonneg (a i)]
+
 theorem inftyRadius_pos (a : Fin N → ℂ) : 0 < inftyRadius a :=
   zero_lt_one.trans (one_lt_inftyRadius a)
+
 theorem norm_add_two_lt_inftyRadius (a : Fin N → ℂ) (i : Fin N) : ‖a i‖ + 2 < inftyRadius a := by
   rw [inftyRadius_def]
   linarith [Finset.single_le_sum (fun j _ ↦ norm_nonneg (a j)) (Finset.mem_univ i)]
+
 theorem norm_div_inftyRadius_lt_one (a : Fin N → ℂ) (i : Fin N) : ‖a i‖ / inftyRadius a < 1 :=
   (div_lt_one (inftyRadius_pos a)).2 (by linarith [norm_add_two_lt_inftyRadius a i])
+
 theorem finiteRadius_lt_norm_sub_of_inftyRadius_lt (ha : Function.Injective a) {ζ : ℂ}
     (hζ : inftyRadius a < ‖ζ‖) (i : Fin N) : finiteRadius ha < ‖ζ - a i‖ := by
   linarith [norm_sub_norm_le ζ (a i), norm_add_two_lt_inftyRadius a i, finiteRadius_le_one ha]
@@ -197,10 +215,12 @@ theorem finiteRadius_lt_norm_sub_of_inftyRadius_lt (ha : Function.Injective a) {
 def finiteBranchCoeff (hm : 0 < m) (ha : Function.Injective a) (k : Fin N) : ℂ :=
   (IsAlgClosed.exists_pow_nat_eq
     ((finiteRadius ha : ℂ) * ∏ h ∈ Finset.univ.erase k, (a k - a h)) hm).choose
+
 theorem finiteBranchCoeff_pow_m (hm : 0 < m) (ha : Function.Injective a) (k : Fin N) :
     finiteBranchCoeff hm ha k ^ m =
       (finiteRadius ha : ℂ) * ∏ h ∈ Finset.univ.erase k, (a k - a h) :=
   (IsAlgClosed.exists_pow_nat_eq _ hm).choose_spec
+
 theorem finiteBranchCoeff_ne_zero (hm : 0 < m) (ha : Function.Injective a) (k : Fin N) :
     finiteBranchCoeff hm ha k ≠ 0 := fun h ↦ by
   have hp := finiteBranchCoeff_pow_m hm ha k
@@ -920,9 +940,11 @@ def inftyPt (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a) (α : Fin (Nat
 
 theorem affineIncl_injective (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a) :
     Function.Injective (affineIncl hm hN ha) := TauCeti.PunctureFilling.incl_injective
+
 theorem finiteBranchPt_injective (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a) :
     Function.Injective (finiteBranchPt hm hN ha) := fun _ _ h ↦
   Sum.inl.inj (TauCeti.PunctureFilling.center_injective h)
+
 theorem inftyPt_injective (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a) :
     Function.Injective (inftyPt hm hN ha) := fun _ _ h ↦
   Sum.inr.inj (TauCeti.PunctureFilling.center_injective h)
@@ -931,9 +953,11 @@ theorem inftyPt_injective (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a) 
     {q₁ q₂ : affineSuperelliptic m a} :
     affineIncl hm hN ha q₁ = affineIncl hm hN ha q₂ ↔ q₁ = q₂ :=
   (affineIncl_injective hm hN ha).eq_iff
+
 @[simp] theorem finiteBranchPt_inj (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     {k₁ k₂ : Fin N} : finiteBranchPt hm hN ha k₁ = finiteBranchPt hm hN ha k₂ ↔ k₁ = k₂ :=
   (finiteBranchPt_injective hm hN ha).eq_iff
+
 @[simp] theorem inftyPt_inj (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     {α₁ α₂ : Fin (Nat.gcd m N)} :
     inftyPt hm hN ha α₁ = inftyPt hm hN ha α₂ ↔ α₁ = α₂ :=
@@ -943,21 +967,26 @@ theorem inftyPt_injective (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a) 
     (q : affineSuperelliptic m a) (k : Fin N) :
     affineIncl hm hN ha q ≠ finiteBranchPt hm hN ha k :=
   TauCeti.PunctureFilling.incl_ne_center q (Sum.inl k)
+
 @[simp] theorem finiteBranchPt_ne_affineIncl (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     (k : Fin N) (q : affineSuperelliptic m a) :
     finiteBranchPt hm hN ha k ≠ affineIncl hm hN ha q :=
   (affineIncl_ne_finiteBranchPt hm hN ha q k).symm
+
 @[simp] theorem affineIncl_ne_inftyPt (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     (q : affineSuperelliptic m a) (α : Fin (Nat.gcd m N)) :
     affineIncl hm hN ha q ≠ inftyPt hm hN ha α :=
   TauCeti.PunctureFilling.incl_ne_center q (Sum.inr α)
+
 @[simp] theorem inftyPt_ne_affineIncl (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     (α : Fin (Nat.gcd m N)) (q : affineSuperelliptic m a) :
     inftyPt hm hN ha α ≠ affineIncl hm hN ha q := (affineIncl_ne_inftyPt hm hN ha q α).symm
+
 @[simp] theorem finiteBranchPt_ne_inftyPt (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     (k : Fin N) (α : Fin (Nat.gcd m N)) :
     finiteBranchPt hm hN ha k ≠ inftyPt hm hN ha α := fun h ↦
   Sum.inl_ne_inr (TauCeti.PunctureFilling.center_injective h)
+
 @[simp] theorem inftyPt_ne_finiteBranchPt (hm : 0 < m) (hN : 0 < N) (ha : Function.Injective a)
     (α : Fin (Nat.gcd m N)) (k : Fin N) :
     inftyPt hm hN ha α ≠ finiteBranchPt hm hN ha k := (finiteBranchPt_ne_inftyPt hm hN ha k α).symm
@@ -1040,15 +1069,20 @@ def wFun : SuperellipticSurface hm hN ha → ℂ :=
 @[simp] theorem zeta_affineIncl (q : affineSuperelliptic m a) :
     zeta (affineIncl hm hN ha q) = (q.1.1 : ℂ) := by
   unfold zeta affineIncl; exact TauCeti.PunctureFilling.extend_incl _ _ q
+
 @[simp] theorem zeta_finiteBranchPt (k : Fin N) : zeta (finiteBranchPt hm hN ha k) = a k := by
   unfold zeta finiteBranchPt; exact TauCeti.PunctureFilling.extend_center _ _ (Sum.inl k)
+
 @[simp] theorem zeta_inftyPt (α : Fin (Nat.gcd m N)) : zeta (inftyPt hm hN ha α) = 0 := by
   unfold zeta inftyPt; exact TauCeti.PunctureFilling.extend_center _ _ (Sum.inr α)
+
 @[simp] theorem wFun_affineIncl (q : affineSuperelliptic m a) :
     wFun (affineIncl hm hN ha q) = q.1.2 := by
   unfold wFun affineIncl; exact TauCeti.PunctureFilling.extend_incl _ _ q
+
 @[simp] theorem wFun_finiteBranchPt (k : Fin N) : wFun (finiteBranchPt hm hN ha k) = 0 := by
   unfold wFun finiteBranchPt; exact TauCeti.PunctureFilling.extend_center _ _ (Sum.inl k)
+
 @[simp] theorem wFun_inftyPt (α : Fin (Nat.gcd m N)) : wFun (inftyPt hm hN ha α) = 0 := by
   unfold wFun inftyPt; exact TauCeti.PunctureFilling.extend_center _ _ (Sum.inr α)
 

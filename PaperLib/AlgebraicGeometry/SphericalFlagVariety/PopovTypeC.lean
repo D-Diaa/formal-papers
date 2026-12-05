@@ -67,6 +67,7 @@ section TypeCCarrier
 variable (K : Type u) [Field K]
 
 private abbrev cZero (m : ℕ) : Fin (DynkinType.C (m + 1)).rank := ⟨0, by simp⟩
+
 private abbrev cLast (m : ℕ) : Fin (DynkinType.C (m + 1)).rank := ⟨m, by simp⟩
 
 private lemma diagramSymmetry_C_eq_id {l : ℕ} (hl : 3 ≤ l)

@@ -313,13 +313,18 @@ private instance instTopologicalSpaceModelCopy {K : Type*} [TopologicalSpace K] 
   TopologicalSpace.induced ModelCopy.val inferInstance
 
 private instance instOneModelCopy {K : Type*} [One K] : One (ModelCopy K) := ⟨⟨1⟩⟩
+
 private instance instMulModelCopy {K : Type*} [Mul K] : Mul (ModelCopy K) :=
   ⟨fun a b ↦ ⟨a.val * b.val⟩⟩
+
 private instance instInvModelCopy {K : Type*} [Inv K] : Inv (ModelCopy K) := ⟨fun a ↦ ⟨a.val⁻¹⟩⟩
+
 private instance instDivModelCopy {K : Type*} [Div K] : Div (ModelCopy K) :=
   ⟨fun a b ↦ ⟨a.val / b.val⟩⟩
+
 private instance instNPowModelCopy {K : Type*} [Pow K ℕ] : Pow (ModelCopy K) ℕ :=
   ⟨fun a k ↦ ⟨a.val ^ k⟩⟩
+
 private instance instZPowModelCopy {K : Type*} [Pow K ℤ] : Pow (ModelCopy K) ℤ :=
   ⟨fun a k ↦ ⟨a.val ^ k⟩⟩
 

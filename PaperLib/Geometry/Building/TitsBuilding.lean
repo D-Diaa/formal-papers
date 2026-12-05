@@ -46,6 +46,7 @@ section CoreDefinitions
 variable {G : Type*} [Group G] (T : TitsSystem G)
 /-- The **Tits chamber space** `C(G, B) = G ⧸ B` of a Tits system `(G, B, N, S)`. -/
 abbrev Chamber : Type _ := G ⧸ T.subgroupB
+
 /-- The **Bruhat Weyl distance** `δ_T : G ⧸ B → G ⧸ B → W`, sending `(g B, h B)` to the unique
 `w : T.WeylGroup` satisfying `g⁻¹ * h ∈ T.bruhatCell w`. -/
 noncomputable def titsDist (x y : G ⧸ T.subgroupB) : T.WeylGroup :=
@@ -58,18 +59,22 @@ noncomputable def titsDist (x y : G ⧸ T.subgroupB) : T.WeylGroup :=
         ← T.bruhatCell_mul_subgroupB, ← T.subgroupB_mul_bruhatCell]
       exact Set.mul_mem_mul (Set.mul_mem_mul (inv_mem hg)
         (T.existsUnique_mem_bruhatCell (g₁⁻¹ * h₁)).choose_spec.1) hh
+
 /-- Definitional unfolding of `T.titsDist` on coset representatives `g B` and `h B`. -/
 theorem titsDist_def (g h : G) : T.titsDist (g : G ⧸ T.subgroupB) (h : G ⧸ T.subgroupB) =
     (T.existsUnique_mem_bruhatCell (g⁻¹ * h)).choose := (rfl)
+
 /-- `g⁻¹ * h` lies in the Bruhat cell indexed by `T.titsDist (g B) (h B)`. -/
 theorem mem_bruhatCell_titsDist (g h : G) :
     g⁻¹ * h ∈ T.bruhatCell (T.titsDist (g : G ⧸ T.subgroupB) (h : G ⧸ T.subgroupB)) :=
   (T.existsUnique_mem_bruhatCell (g⁻¹ * h)).choose_spec.1
+
 /-- Characterization of `T.titsDist` on coset representatives via Bruhat cell membership. -/
 @[simp] theorem titsDist_mk_eq_iff {g h : G} {w : T.WeylGroup} :
     T.titsDist (g : G ⧸ T.subgroupB) (h : G ⧸ T.subgroupB) = w ↔ g⁻¹ * h ∈ T.bruhatCell w :=
   ⟨fun hw ↦ hw ▸ T.mem_bruhatCell_titsDist g h,
    fun hw ↦ (T.existsUnique_mem_bruhatCell (g⁻¹ * h)).unique (T.mem_bruhatCell_titsDist g h) hw⟩
+
 /-- Left `G`-invariance of the Bruhat Weyl distance: `δ_T(g • x, g • y) = δ_T(x, y)`. -/
 @[simp, grind =] theorem titsDist_smul (g : G) (x y : G ⧸ T.subgroupB) :
     T.titsDist (g • x) (g • y) = T.titsDist x y := by
@@ -78,22 +83,27 @@ theorem mem_bruhatCell_titsDist (g h : G) :
   change T.titsDist ((g * x₀ : G) : G ⧸ T.subgroupB) ((g * y₀ : G) : G ⧸ T.subgroupB) = _
   rw [T.titsDist_mk_eq_iff, show (g * x₀)⁻¹ * (g * y₀) = x₀⁻¹ * y₀ by group]
   exact T.mem_bruhatCell_titsDist x₀ y₀
+
 /-- If `g ∈ T.bruhatCell w`, then `T.titsDist (1 B) (g B) = w`. -/
 theorem titsDist_one_mk_of_mem_bruhatCell {g : G} {w : T.WeylGroup} (hg : g ∈ T.bruhatCell w) :
     T.titsDist ((1 : G) : G ⧸ T.subgroupB) (g : G ⧸ T.subgroupB) = w := by
   rwa [T.titsDist_mk_eq_iff, inv_one, one_mul]
+
 /-- The **standard apartment map** `α₀ : W → G ⧸ B`, sending `n (B ∩ N)` (`n ∈ N`) to `n B`. -/
 noncomputable def standardApartmentMap (w : T.WeylGroup) : G ⧸ T.subgroupB :=
   Quotient.liftOn' w (fun n : T.subgroupN ↦ ((n : G) : G ⧸ T.subgroupB)) fun n m h ↦ by
     rw [QuotientGroup.leftRel_apply, T.mem_intersection] at h
     exact QuotientGroup.eq.mpr (by simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h)
+
 /-- Evaluation of `T.standardApartmentMap` on `QuotientGroup.mk n` is `(n : G) B`. -/
 @[simp, grind =] theorem standardApartmentMap_mk (n : T.subgroupN) :
     T.standardApartmentMap (QuotientGroup.mk n) = ((n : G) : G ⧸ T.subgroupB) := (rfl)
+
 /-- `T.standardApartmentMap` sends `1 : T.WeylGroup` to the base chamber `1 B`. -/
 @[simp, grind =] theorem standardApartmentMap_one :
     T.standardApartmentMap 1 = ((1 : G) : G ⧸ T.subgroupB) := by
   rw [← QuotientGroup.mk_one, T.standardApartmentMap_mk, Subgroup.coe_one]
+
 /-- The range of `T.standardApartmentMap` coincides with `T.standardApartment`. -/
 theorem range_standardApartmentMap :
     Set.range T.standardApartmentMap = PaperLib.TitsSystem.standardApartment T := by
@@ -101,6 +111,7 @@ theorem range_standardApartmentMap :
   rw [Set.mem_range, PaperLib.TitsSystem.mem_standardApartment_iff T]
   exact ⟨fun ⟨w, hw⟩ ↦ let ⟨n, hn⟩ := QuotientGroup.mk_surjective w; ⟨n, by rwa [← hn] at hw⟩,
     fun ⟨n, hn⟩ ↦ ⟨QuotientGroup.mk n, hn⟩⟩
+
 /-- Equivalence relation on `Set T.simple × G` identifying `(J, g)` and `(K, h)` when `J = K` and
 `g⁻¹ * h ∈ T.standardParabolic J`. -/
 def parabolicSimplexSetoid : Setoid (Set T.simple × G) where
@@ -110,29 +121,37 @@ def parabolicSimplexSetoid : Setoid (Set T.simple × G) where
       symm := fun {_ _} ⟨hJK, hgh⟩ ↦ ⟨hJK.symm, hJK ▸ by simpa using inv_mem hgh⟩
       trans := fun {_ _ _} ⟨h₁, hgh⟩ ⟨h₂, hhk⟩ ↦
         ⟨h₁.trans h₂, by rw [← h₁] at hhk; simpa [mul_assoc] using mul_mem hgh hhk⟩ }
+
 /-- Relation characterization for `T.parabolicSimplexSetoid`. -/
 theorem parabolicSimplexSetoid_rel_iff {p q : Set T.simple × G} :
     T.parabolicSimplexSetoid p q ↔ p.1 = q.1 ∧ p.2⁻¹ * q.2 ∈ T.standardParabolic p.1 := Iff.rfl
+
 /-- The **parabolic simplex poset** `Δ(G, B)`, quotient of `Set T.simple × G` by
 `T.parabolicSimplexSetoid`. -/
 def ParabolicPoset : Type _ := Quotient T.parabolicSimplexSetoid
+
 /-- Constructs the simplex `(J, g P_J)` in `T.ParabolicPoset`. -/
 def mkParabolicSimplex (J : Set T.simple) (g : G) : T.ParabolicPoset :=
   Quotient.mk T.parabolicSimplexSetoid (J, g)
+
 /-- Definitional unfolding of `T.mkParabolicSimplex J g`. -/
 theorem mkParabolicSimplex_def (J : Set T.simple) (g : G) :
     T.mkParabolicSimplex J g = Quotient.mk T.parabolicSimplexSetoid (J, g) := (rfl)
+
 /-- Induction principle on `T.ParabolicPoset` via `T.mkParabolicSimplex`. -/
 @[elab_as_elim] theorem ParabolicPoset.ind {motive : T.ParabolicPoset → Prop}
     (mk : ∀ (J : Set T.simple) (g : G), motive (T.mkParabolicSimplex J g))
     (σ : T.ParabolicPoset) : motive σ := Quotient.ind (fun ⟨J, g⟩ ↦ mk J g) σ
+
 /-- Equality criterion for simplices in `T.ParabolicPoset`. -/
 @[simp, grind =] theorem mkParabolicSimplex_eq_iff {J K : Set T.simple} {g h : G} :
     T.mkParabolicSimplex J g = T.mkParabolicSimplex K h ↔
       J = K ∧ g⁻¹ * h ∈ T.standardParabolic J := Quotient.eq
+
 /-- The cotype `J : Set T.simple` of a simplex `(J, g P_J)` in `T.ParabolicPoset`. -/
 def ParabolicPoset.cotype {T : TitsSystem G} (σ : T.ParabolicPoset) : Set T.simple :=
   Quotient.liftOn σ Prod.fst fun _ _ h ↦ h.1
+
 /-- The underlying left coset `{x : G | g⁻¹ * x ∈ T.standardParabolic J}` of `σ` in `G`. -/
 def ParabolicPoset.cosetCarrier {T : TitsSystem G} (σ : T.ParabolicPoset) : Set G :=
   Quotient.liftOn σ (fun p ↦ {x : G | p.2⁻¹ * x ∈ T.standardParabolic p.1})
@@ -140,20 +159,25 @@ def ParabolicPoset.cosetCarrier {T : TitsSystem G} (σ : T.ParabolicPoset) : Set
       subst hJK; ext x; simp only [Set.mem_ofPred_eq]
       exact ⟨fun hgx ↦ by simpa [mul_assoc] using mul_mem (inv_mem hgh) hgx,
         fun hhx ↦ by simpa [mul_assoc] using mul_mem hgh hhx⟩
+
 /-- The cotype of `T.mkParabolicSimplex J g` is `J`. -/
 @[simp, grind =] theorem cotype_mkParabolicSimplex (J : Set T.simple) (g : G) :
     (T.mkParabolicSimplex J g).cotype = J := (rfl)
+
 /-- The coset carrier of `T.mkParabolicSimplex J g` is
 `{x : G | g⁻¹ * x ∈ T.standardParabolic J}`. -/
 @[simp, grind =] theorem cosetCarrier_mkParabolicSimplex (J : Set T.simple) (g : G) :
     (T.mkParabolicSimplex J g).cosetCarrier = {x : G | g⁻¹ * x ∈ T.standardParabolic J} := (rfl)
+
 /-- Membership in `(T.mkParabolicSimplex J g).cosetCarrier` holds iff
 `g⁻¹ * x ∈ T.standardParabolic J`. -/
 @[grind =] theorem mem_cosetCarrier_mkParabolicSimplex {J : Set T.simple} {g x : G} :
     x ∈ (T.mkParabolicSimplex J g).cosetCarrier ↔ g⁻¹ * x ∈ T.standardParabolic J := Iff.rfl
+
 /-- Every representative `g` belongs to the coset carrier of `T.mkParabolicSimplex J g`. -/
 theorem self_mem_cosetCarrier_mkParabolicSimplex (J : Set T.simple) (g : G) :
     g ∈ (T.mkParabolicSimplex J g).cosetCarrier := by simp
+
 /-- Left action of `G` on `T.ParabolicPoset` via `x • (J, g P_J) = (J, (x * g) P_J)`. -/
 instance ParabolicPoset.instMulAction {T : TitsSystem G} : MulAction G T.ParabolicPoset where
   smul x := Quotient.map' (fun p : Set T.simple × G ↦ (p.1, x * p.2))
@@ -161,9 +185,11 @@ instance ParabolicPoset.instMulAction {T : TitsSystem G} : MulAction G T.Parabol
   one_smul σ := ParabolicPoset.ind T (fun J g ↦ congrArg (T.mkParabolicSimplex J) (one_mul g)) σ
   mul_smul x y σ :=
     ParabolicPoset.ind T (fun J g ↦ congrArg (T.mkParabolicSimplex J) (mul_assoc x y g)) σ
+
 /-- Left action of `x : G` on `T.mkParabolicSimplex J g` yields `T.mkParabolicSimplex J (x * g)`. -/
 @[simp, grind =] theorem smul_mkParabolicSimplex (x : G) (J : Set T.simple) (g : G) :
     x • T.mkParabolicSimplex J g = T.mkParabolicSimplex J (x * g) := (rfl)
+
 /-- Left `G`-translation preserves the cotype of every parabolic simplex. -/
 @[simp, grind =] theorem cotype_smul_parabolicPoset (x : G) (σ : T.ParabolicPoset) :
     (x • σ).cotype = σ.cotype := by induction σ using ParabolicPoset.ind with | mk J g => rfl
@@ -217,6 +243,7 @@ instance instIsWeylBuildingTitsDist : T.coxeterSystem.IsWeylBuilding T.titsDist 
       refine DoubleCoset.mem_doubleCoset.mpr ⟨b₁, hb₁, 1, one_mem _, ?_⟩
       rw [show g₁⁻¹ * (g₂ * b₂⁻¹ * (n_s : G)) = (g₁⁻¹ * g₂) * b₂⁻¹ * (n_s : G) by group, hfac]
       simp [Subgroup.coe_mul, mul_assoc]
+
 /-- **Residue–parabolic correspondence**: `h B` lies in the `J`-residue of `g B` in
 `(G ⧸ B, T.titsDist)` if and only if `g P_J = h P_J` in `G ⧸ T.standardParabolic J`. -/
 theorem mem_buildingResidue_titsDist_iff (J : Set T.simple) (g h : G) :
@@ -226,11 +253,13 @@ theorem mem_buildingResidue_titsDist_iff (J : Set T.simple) (g h : G) :
     ← (PaperLib.TitsSystem.weylDist_eq_iff_mem_bruhatCell T).mpr (T.mem_bruhatCell_titsDist g h),
     ← PaperLib.TitsSystem.residueProj_eq_iff_weylDist_mem T,
     PaperLib.TitsSystem.residueProj_mk T, PaperLib.TitsSystem.residueProj_mk T]
+
 private lemma buildingResidue_smul_titsDist (J : Set T.simple) (g : G) (c : G ⧸ T.subgroupB) :
     T.coxeterSystem.buildingResidue T.titsDist J (g • c) =
       g • T.coxeterSystem.buildingResidue T.titsDist J c := by
   ext y; simp only [Set.mem_smul_set_iff_inv_smul_mem, CoxeterSystem.mem_buildingResidue_iff]
   rw [← T.titsDist_smul g⁻¹ (g • c) y, inv_smul_smul]
+
 /-- Left action of `G` on `J`-residues of `(G ⧸ B, T.titsDist)` by chamber translation. -/
 instance instMulActionBuildingResidueSubtype (J : Set T.simple) :
     MulAction G {R : Set (G ⧸ T.subgroupB) //
@@ -238,10 +267,12 @@ instance instMulActionBuildingResidueSubtype (J : Set T.simple) :
   smul g R := ⟨g • R.1, let ⟨c, hc⟩ := R.2; ⟨g • c, by rw [hc, buildingResidue_smul_titsDist]⟩⟩
   one_smul R := Subtype.ext (one_smul G R.1)
   mul_smul g h R := Subtype.ext (mul_smul g h R.1)
+
 /-- Coercion of `g • R` for a `J`-residue subtype agrees with set translation `g • R.1`. -/
 @[simp] theorem coe_smul_buildingResidueSubtype (J : Set T.simple) (g : G)
     (R : {R : Set (G ⧸ T.subgroupB) // ∃ c, R = T.coxeterSystem.buildingResidue T.titsDist J c}) :
     (g • R).1 = g • R.1 := (rfl)
+
 /-- **Canonical `G`-equivariant bijection** between `J`-residues of `(G ⧸ B, T.titsDist)` and
 standard parabolic cosets `G ⧸ T.standardParabolic J`. -/
 noncomputable def buildingResidueEquivQuotient (J : Set T.simple) :
@@ -281,11 +312,13 @@ noncomputable def buildingResidueEquivQuotient (J : Set T.simple) :
     refine ((T.mem_buildingResidue_titsDist_iff J _ g).mp ?_)
     rw [hg', ← hc]
     exact T.coxeterSystem.self_mem_buildingResidue T.titsDist J (g : G ⧸ T.subgroupB)
+
 /-- Inverse evaluation of `T.buildingResidueEquivQuotient J` on a parabolic coset `g P_J`. -/
 @[simp] theorem buildingResidueEquivQuotient_symm_apply (J : Set T.simple) (g : G) :
     ((T.buildingResidueEquivQuotient J).symm (g : G ⧸ T.standardParabolic J) :
         Set (G ⧸ T.subgroupB)) =
       T.coxeterSystem.buildingResidue T.titsDist J (g : G ⧸ T.subgroupB) := (rfl)
+
 /-- Forward evaluation of `T.buildingResidueEquivQuotient J` on the `J`-residue of `g B`. -/
 @[simp] theorem buildingResidueEquivQuotient_apply (J : Set T.simple) (g : G) :
     T.buildingResidueEquivQuotient J
@@ -294,6 +327,7 @@ noncomputable def buildingResidueEquivQuotient (J : Set T.simple) :
   (T.buildingResidueEquivQuotient J).symm.injective <| by
     apply Subtype.ext
     rw [Equiv.symm_apply_apply, buildingResidueEquivQuotient_symm_apply]
+
 /-- `G`-equivariance of `T.buildingResidueEquivQuotient J`. -/
 @[simp, grind =] theorem buildingResidueEquivQuotient_smul (J : Set T.simple) (g : G)
     (R : {R : Set (G ⧸ T.subgroupB) // ∃ c, R = T.coxeterSystem.buildingResidue T.titsDist J c}) :
@@ -306,6 +340,7 @@ noncomputable def buildingResidueEquivQuotient (J : Set T.simple) :
         ⟨((g * h : G) : G ⧸ T.subgroupB), rfl⟩⟩ :=
     Subtype.ext (buildingResidue_smul_titsDist T J g (h : G ⧸ T.subgroupB)).symm
   rw [hsmul, T.buildingResidueEquivQuotient_apply, T.buildingResidueEquivQuotient_apply]; rfl
+
 /-- `ParabolicPoset.cosetCarrier` is injective on `T.ParabolicPoset`. -/
 theorem cosetCarrier_injective : Function.Injective (ParabolicPoset.cosetCarrier (T := T)) := by
   intro σ τ hEq
@@ -325,17 +360,21 @@ theorem cosetCarrier_injective : Function.Injective (ParabolicPoset.cosetCarrier
       ((T.standardParabolic_le_standardParabolic_iff J K).mp hsub.le)
       ((T.standardParabolic_le_standardParabolic_iff K J).mp hsub.ge)
     exact T.mkParabolicSimplex_eq_iff.mpr ⟨hJK, hJK ▸ by simpa using inv_mem hgK⟩
+
 /-- Two simplices in `T.ParabolicPoset` coincide iff their coset carriers coincide. -/
 @[simp, grind =] theorem ParabolicPoset.cosetCarrier_inj {T : TitsSystem G}
     {σ τ : T.ParabolicPoset} : σ.cosetCarrier = τ.cosetCarrier ↔ σ = τ :=
   T.cosetCarrier_injective.eq_iff
+
 /-- Reverse-inclusion partial order on `T.ParabolicPoset`. -/
 instance ParabolicPoset.instPartialOrder {T : TitsSystem G} : PartialOrder T.ParabolicPoset :=
   PartialOrder.lift (fun σ ↦ OrderDual.toDual σ.cosetCarrier) T.cosetCarrier_injective
+
 /-- Order characterization in `T.ParabolicPoset`: `σ ≤ τ` iff
 `τ.cosetCarrier ⊆ σ.cosetCarrier`. -/
 theorem ParabolicPoset.le_iff_cosetCarrier_subset {T : TitsSystem G} {σ τ : T.ParabolicPoset} :
     σ ≤ τ ↔ τ.cosetCarrier ⊆ σ.cosetCarrier := Iff.rfl
+
 /-- Face order in `T.ParabolicPoset`: `(J, g P_J) ≤ (K, h P_K) ↔ K ⊆ J ∧ g⁻¹ * h ∈ P_J`. -/
 @[simp, grind =] theorem mkParabolicSimplex_le_iff {J K : Set T.simple} {g h : G} :
     T.mkParabolicSimplex J g ≤ T.mkParabolicSimplex K h ↔
@@ -351,25 +390,31 @@ theorem ParabolicPoset.le_iff_cosetCarrier_subset {T : TitsSystem G} {σ τ : T.
   · exact T.mem_cosetCarrier_mkParabolicSimplex.mpr (by
       simpa [mul_assoc] using mul_mem hgh
         (T.standardParabolic_monotone hKJ (T.mem_cosetCarrier_mkParabolicSimplex.mp hx)))
+
 /-- Bottom element `⊥ = (Set.univ, 1 P_S) = G` of `T.ParabolicPoset`. -/
 instance ParabolicPoset.instOrderBot {T : TitsSystem G} : OrderBot T.ParabolicPoset where
   bot := T.mkParabolicSimplex Set.univ 1
   bot_le σ := by induction σ using ParabolicPoset.ind with | mk J g => simp
+
 /-- Definitional unfolding of `⊥ : T.ParabolicPoset` as `T.mkParabolicSimplex Set.univ 1`. -/
 theorem bot_eq_mkParabolicSimplex_univ :
     (⊥ : T.ParabolicPoset) = T.mkParabolicSimplex Set.univ 1 := (rfl)
+
 /-- Left multiplication by `g : G` induces an order automorphism of `T.ParabolicPoset`. -/
 def parabolicSmulOrderIso (g : G) : T.ParabolicPoset ≃o T.ParabolicPoset where
   toEquiv := MulAction.toPerm g
   map_rel_iff' := fun {σ τ} ↦ ParabolicPoset.ind T (fun J x ↦ ParabolicPoset.ind T (fun K y ↦ by
     rw [MulAction.toPerm_apply, MulAction.toPerm_apply, smul_mkParabolicSimplex,
       smul_mkParabolicSimplex]; simp [mul_assoc]) τ) σ
+
 /-- Evaluation of `T.parabolicSmulOrderIso g` at `σ` is `g • σ`. -/
 @[simp, grind =] theorem parabolicSmulOrderIso_apply (g : G) (σ : T.ParabolicPoset) :
     T.parabolicSmulOrderIso g σ = g • σ := (rfl)
+
 /-- Inverse evaluation of `T.parabolicSmulOrderIso g` at `σ` is `g⁻¹ • σ`. -/
 @[simp, grind =] theorem parabolicSmulOrderIso_symm_apply (g : G) (σ : T.ParabolicPoset) :
     (T.parabolicSmulOrderIso g).symm σ = g⁻¹ • σ := (rfl)
+
 /-- **Unconditional thickness of Tits buildings**: every Tits system `(G, B, N, S)` yields a thick
 building `(G ⧸ T.subgroupB, T.titsDist)`, with at least three chambers `g B`, `g r B`, `g b r B`
 in every `s`-panel. -/
@@ -423,31 +468,37 @@ variable {G : Type*} [Group G] (T : TitsSystem G)
   rw [T.standardApartmentMap_mk, T.standardApartmentMap_mk, T.titsDist_mk_eq_iff,
     ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, T.bruhatCell_mk]
   exact DoubleCoset.mem_doubleCoset_self _ _ _
+
 /-- The standard apartment map `α₀ : W → G ⧸ B` is injective. -/
 theorem standardApartmentMap_injective : Function.Injective T.standardApartmentMap := fun _ _ h ↦ by
   have hd : T.titsDist (T.standardApartmentMap _) (T.standardApartmentMap _) = 1 :=
     (CoxeterSystem.IsWeylBuilding.dist_eq_one_iff (cs := T.coxeterSystem) _ _).mpr h
   rw [T.titsDist_standardApartmentMap] at hd; exact inv_mul_eq_one.mp hd
+
 /-- `T.standardApartmentMap` is a global Weyl isometry (`CoxeterSystem.IsWeylIsometry`) of
 `(G ⧸ T.subgroupB, T.titsDist)`. -/
 theorem isWeylIsometry_standardApartmentMap :
     T.coxeterSystem.IsWeylIsometry T.titsDist T.standardApartmentMap :=
   T.coxeterSystem.isWeylIsometry_iff.mpr T.titsDist_standardApartmentMap
+
 /-- The standard apartment `T.standardApartment` is an apartment (`CoxeterSystem.IsApartment`) of
 `(G ⧸ T.subgroupB, T.titsDist)`. -/
 theorem isApartment_standardApartment :
     T.coxeterSystem.IsApartment T.titsDist (PaperLib.TitsSystem.standardApartment T) :=
   T.coxeterSystem.isApartment_iff.mpr
     ⟨T.standardApartmentMap, T.isWeylIsometry_standardApartmentMap, T.range_standardApartmentMap⟩
+
 /-- Every translated apartment map `w ↦ g • α₀(w)` is a global Weyl isometry onto `g • Σ₀`. -/
 @[grind =] theorem titsDist_smul_standardApartmentMap (g : G) (u v : T.WeylGroup) :
     T.titsDist (g • T.standardApartmentMap u) (g • T.standardApartmentMap v) = u⁻¹ * v := by
   rw [T.titsDist_smul, T.titsDist_standardApartmentMap]
+
 /-- Every translated standard apartment map `w ↦ g • α₀(w)` satisfies
 `CoxeterSystem.IsWeylIsometry`. -/
 theorem isWeylIsometry_smul_standardApartmentMap (g : G) :
     T.coxeterSystem.IsWeylIsometry T.titsDist (fun w ↦ g • T.standardApartmentMap w) :=
   T.coxeterSystem.isWeylIsometry_iff.mpr (T.titsDist_smul_standardApartmentMap g)
+
 /-- Every translated standard apartment `g • T.standardApartment` is an apartment
 (`CoxeterSystem.IsApartment`) of `(G ⧸ T.subgroupB, T.titsDist)`. -/
 theorem isApartment_smul_standardApartment (g : G) :
@@ -457,6 +508,7 @@ theorem isApartment_smul_standardApartment (g : G) :
       ext c; simp only [Set.mem_range, ← T.range_standardApartmentMap, Set.mem_smul_set]
       exact ⟨fun ⟨w, hw⟩ ↦ ⟨T.standardApartmentMap w, ⟨w, rfl⟩, hw⟩,
         fun ⟨_, ⟨w, rfl⟩, hw⟩ ↦ ⟨w, hw⟩⟩⟩
+
 /-- Explicit double-coset apartment witness: if `g₁⁻¹ * g₂ = b₁ * n * b₂` with `b₁, b₂ ∈ B` and
 `n ∈ N`, then both `g₁ B` and `g₂ B` belong to `(g₁ * b₁) • T.standardApartment`. -/
 theorem mem_smul_standardApartment_of_doubleCoset {g₁ g₂ b₁ b₂ : G} {n : T.subgroupN}
@@ -473,6 +525,7 @@ theorem mem_smul_standardApartment_of_doubleCoset {g₁ g₂ b₁ b₂ : G} {n :
     change ((g₁ * b₁ * n : G) : G ⧸ T.subgroupB) = (g₂ : G ⧸ T.subgroupB)
     rw [QuotientGroup.eq, eq_mul_of_inv_mul_eq hfac,
       show (g₁ * b₁ * (n : G))⁻¹ * (g₁ * (b₁ * (n : G) * b₂)) = b₂ by group]; exact hb₂
+
 /-- **Apartment coverage**: every pair of chambers `x, y : G ⧸ T.subgroupB` lies in a common
 translated apartment `g • T.standardApartment`. -/
 theorem exists_mem_smul_standardApartment (x y : G ⧸ T.subgroupB) :
@@ -483,17 +536,21 @@ theorem exists_mem_smul_standardApartment (x y : G ⧸ T.subgroupB) :
   obtain ⟨n, hn⟩ := T.exists_mem_doubleCoset (g₁⁻¹ * g₂)
   obtain ⟨b₁, hb₁, b₂, hb₂, hfac⟩ := DoubleCoset.mem_doubleCoset.mp hn
   exact ⟨g₁ * b₁, T.mem_smul_standardApartment_of_doubleCoset hb₁ hb₂ hfac⟩
+
 /-- The **pointwise stabilizer** `K = ⋂_{n ∈ N} n B n⁻¹` of the standard apartment `Σ₀` in `G`. -/
 def standardApartmentFixer : Subgroup G :=
   ⨅ n : T.subgroupN, T.subgroupB.map (MulAut.conj (n : G)).toMonoidHom
+
 /-- Definitional unfolding of `T.standardApartmentFixer`. -/
 theorem standardApartmentFixer_def : T.standardApartmentFixer =
     ⨅ n : T.subgroupN, T.subgroupB.map (MulAut.conj (n : G)).toMonoidHom := (rfl)
+
 /-- Membership in `T.standardApartmentFixer` holds iff `n⁻¹ * g * n ∈ B` for all `n ∈ N`. -/
 theorem mem_standardApartmentFixer_iff_forall_subgroupN {g : G} :
     g ∈ T.standardApartmentFixer ↔ ∀ n : T.subgroupN, (n : G)⁻¹ * g * (n : G) ∈ T.subgroupB := by
   rw [T.standardApartmentFixer_def, Subgroup.mem_iInf]
   exact forall_congr' fun n ↦ by rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, mul_assoc]
+
 /-- `T.standardApartmentFixer` is the exact pointwise stabilizer of `T.standardApartment` in `G`. -/
 @[simp, grind =] theorem mem_standardApartmentFixer_iff {g : G} :
     g ∈ T.standardApartmentFixer ↔
@@ -504,9 +561,11 @@ theorem mem_standardApartmentFixer_iff_forall_subgroupN {g : G} :
     exact QuotientGroup.eq.mpr (by simpa [mul_assoc] using inv_mem (hg n))
   · simpa [mul_assoc] using inv_mem (QuotientGroup.eq.mp
       (hg _ ((PaperLib.TitsSystem.mem_standardApartment_iff T).mpr ⟨n, rfl⟩)))
+
 /-- The pointwise apartment fixer `K` is contained in `B`. -/
 theorem standardApartmentFixer_le_subgroupB : T.standardApartmentFixer ≤ T.subgroupB :=
   fun _ hg ↦ by simpa using T.mem_standardApartmentFixer_iff_forall_subgroupN.mp hg 1
+
 /-- The intersection `B ∩ N` is contained in `K ∩ N` (`B ∩ N ≤ K`). -/
 theorem subgroupOf_standardApartmentFixer_ge_intersection :
     T.intersection ≤ T.standardApartmentFixer.subgroupOf T.subgroupN := fun h hh ↦ by
@@ -515,6 +574,7 @@ theorem subgroupOf_standardApartmentFixer_ge_intersection :
   have hnorm : n⁻¹ * h * n ∈ T.intersection := by
     simpa [mul_assoc] using T.intersection_normal.conj_mem h hh n⁻¹
   simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using (T.mem_intersection _).mp hnorm
+
 /-- `N` normalizes the pointwise apartment fixer `K`. -/
 theorem subgroupN_le_normalizer_standardApartmentFixer :
     T.subgroupN ≤ Subgroup.normalizer (T.standardApartmentFixer : Set G) := fun n₀ hn₀ ↦ by
@@ -522,18 +582,21 @@ theorem subgroupN_le_normalizer_standardApartmentFixer :
   simp only [T.mem_standardApartmentFixer_iff_forall_subgroupN]
   exact ⟨fun hg n ↦ by simpa [mul_assoc] using hg (⟨n₀, hn₀⟩⁻¹ * n),
     fun hg n ↦ by simpa [mul_assoc] using hg (⟨n₀, hn₀⟩ * n)⟩
+
 /-- The subgroup join `N ⊔ K` has underlying set `N * K`. -/
 theorem coe_subgroupN_sup_standardApartmentFixer :
     ((T.subgroupN ⊔ T.standardApartmentFixer : Subgroup G) : Set G) =
       (T.subgroupN : Set G) * (T.standardApartmentFixer : Set G) :=
   Subgroup.coe_mul_of_left_le_normalizer_right T.subgroupN T.standardApartmentFixer
     T.subgroupN_le_normalizer_standardApartmentFixer
+
 /-- Set-level commutativity of the product `N * K = K * N`. -/
 theorem subgroupN_mul_standardApartmentFixer_comm :
     (T.subgroupN : Set G) * (T.standardApartmentFixer : Set G) =
       (T.standardApartmentFixer : Set G) * (T.subgroupN : Set G) :=
   Subgroup.set_mul_normalizer_comm (T.subgroupN : Set G) T.standardApartmentFixer
     T.subgroupN_le_normalizer_standardApartmentFixer
+
 /-- Normality of `K` inside the subgroup `N ⊔ K`. -/
 instance instNormalStandardApartmentFixerSubgroupOfSup :
     (T.standardApartmentFixer.subgroupOf (T.subgroupN ⊔ T.standardApartmentFixer)).Normal where
@@ -547,6 +610,7 @@ instance instNormalStandardApartmentFixerSubgroupOfSup :
     exact (Subgroup.mem_normalizer_iff.mp
       (T.subgroupN_le_normalizer_standardApartmentFixer hn) _).mp
       (mul_mem (mul_mem hk₀ hk) (inv_mem hk₀))
+
 /-- **Rigidity of `B` on `Σ₀`**: every `b ∈ B` with `b • Σ₀ ⊆ Σ₀` fixes `Σ₀` pointwise (`b ∈ K`). -/
 theorem mem_standardApartmentFixer_of_mem_subgroupB_of_subset {b : G} (hb : b ∈ T.subgroupB)
     (hsub : b • PaperLib.TitsSystem.standardApartment T ⊆
@@ -563,6 +627,7 @@ theorem mem_standardApartmentFixer_of_mem_subgroupB_of_subset {b : G} (hb : b �
     rw [T.bruhatCell_mk]; exact DoubleCoset.mem_doubleCoset_self _ _ _
   rw [← hn', ← T.standardApartmentMap_mk, ← T.standardApartmentMap_mk,
     T.eq_of_mem_bruhatCell_of_mem hn'_self hn'_cell]
+
 /-- Every element `n ∈ N` stabilizes `T.standardApartment` setwise. -/
 theorem smul_standardApartment_of_mem_subgroupN {n : G} (hn : n ∈ T.subgroupN) :
     n • PaperLib.TitsSystem.standardApartment T = PaperLib.TitsSystem.standardApartment T := by
@@ -570,6 +635,7 @@ theorem smul_standardApartment_of_mem_subgroupN {n : G} (hn : n ∈ T.subgroupN)
   simp only [Set.mem_smul_set_iff_inv_smul_mem, PaperLib.TitsSystem.mem_standardApartment_iff T]
   exact ⟨fun ⟨m, hm⟩ ↦ ⟨⟨n, hn⟩ * m, by change n • ((m : G) : G ⧸ _) = c; rw [hm, smul_inv_smul]⟩,
     fun ⟨m, hm⟩ ↦ ⟨⟨n, hn⟩⁻¹ * m, by change n⁻¹ • ((m : G) : G ⧸ _) = n⁻¹ • c; rw [hm]⟩⟩
+
 /-- Setwise stabilizer characterization: `g • Σ₀ = Σ₀` iff `g ∈ N * K`. -/
 theorem smul_standardApartment_eq_self_iff {g : G} :
     g • PaperLib.TitsSystem.standardApartment T = PaperLib.TitsSystem.standardApartment T ↔
@@ -595,12 +661,14 @@ theorem smul_standardApartment_eq_self_iff {g : G} :
         rw [smul_inv_smul] at hfix; exact hfix ▸ hc
       · rwa [T.mem_standardApartmentFixer_iff.mp (inv_mem hk) c hc]
     rw [hk_eq, T.smul_standardApartment_of_mem_subgroupN hn]
+
 /-- The setwise stabilizer of `T.standardApartment` is `T.subgroupN ⊔ T.standardApartmentFixer`. -/
 @[simp, grind =] theorem stabilizer_standardApartment :
     MulAction.stabilizer G (PaperLib.TitsSystem.standardApartment T) =
       T.subgroupN ⊔ T.standardApartmentFixer := by
   ext g; rw [MulAction.mem_stabilizer_iff, T.smul_standardApartment_eq_self_iff,
     ← T.coe_subgroupN_sup_standardApartmentFixer, SetLike.mem_coe]
+
 /-- **Strong transitivity**: `G` acts transitively on pairs `(gᵢ • Σ₀, cᵢ)` consisting of a
 translated standard apartment and a chamber belonging to it. -/
 theorem exists_smul_standardApartment_and_chamber {g₁ g₂ : G} {c₁ c₂ : G ⧸ T.subgroupB}
@@ -691,6 +759,7 @@ private lemma exists_basis_toFlag {n : ℕ} {V : Type*} [AddCommGroup V] [Module
   refine ⟨b, SetLike.coe_injective (b.toFlag.max_chain' F.chain_le fun U hU ↦ ?_)⟩
   obtain ⟨r, rfl⟩ := (Module.Basis.mem_toFlag b).mp hU
   rw [Module.Basis.flag, coe_basisOfTopLeSpanOfCardEqFinrank v htop _, hspan r]; exact hWF r
+
 private lemma map_stdBasis_flag_le_of_isUpperTriangular {n : ℕ} {g : GL (Fin n) k}
     (hg : (g : Matrix (Fin n) (Fin n) k).IsUpperTriangular) (i : Fin (n + 1)) :
     ((Pi.basisFun k (Fin n)).flag i).map (g : Matrix (Fin n) (Fin n) k).mulVecLin ≤
@@ -700,6 +769,7 @@ private lemma map_stdBasis_flag_le_of_isUpperTriangular {n : ℕ} {g : GL (Fin n
   intro r hr
   simp only [Pi.basisFun_apply, Pi.basisFun_repr, Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
   exact hg (Fin.castSucc_lt_castSucc_iff.mp (hj.trans_le hr))
+
 variable (k) in
 /-- Monoid homomorphism sending `g : GL (Fin n) k` to the induced order automorphism of
 `Submodule k (Fin n → k)`. -/
@@ -712,14 +782,17 @@ noncomputable def glSubmoduleOrderIsoHom (n : ℕ) :
       x ∈ (U.map (g₂ : Matrix (Fin n) (Fin n) k).mulVecLin).map
         (g₁ : Matrix (Fin n) (Fin n) k).mulVecLin
     simp [Matrix.mulVecLin_mul, Submodule.map_comp]
+
 /-- Left action of `GL (Fin n) k` on complete flags `Flag (Submodule k (Fin n → k))`. -/
 noncomputable instance instMulActionGLFlag {n : ℕ} :
     MulAction (GL (Fin n) k) (Flag (Submodule k (Fin n → k))) :=
   MulAction.compHom (Flag (Submodule k (Fin n → k))) (glSubmoduleOrderIsoHom k n)
+
 variable (k) in
 /-- The standard complete linear flag `0 ⊂ ⟨e₁⟩ ⊂ ⋯ ⊂ kⁿ` in `Fin n → k`. -/
 noncomputable def stdSubmoduleFlag (n : ℕ) : Flag (Submodule k (Fin n → k)) :=
   (Pi.basisFun k (Fin n)).toFlag
+
 private lemma smul_basis_toFlag {n : ℕ} (g : GL (Fin n) k)
     (b : Module.Basis (Fin n) k (Fin n → k)) :
     g • b.toFlag = (b.map (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv).toFlag := by
@@ -729,6 +802,7 @@ private lemma smul_basis_toFlag {n : ℕ} (g : GL (Fin n) k)
   simp only [Set.mem_image, SetLike.mem_coe, Module.Basis.mem_toFlag]
   exact ⟨fun ⟨_, ⟨i, rfl⟩, hU⟩ ↦ ⟨i, (b.flag_map _ i).trans hU⟩,
     fun ⟨i, hU⟩ ↦ ⟨b.flag i, ⟨i, rfl⟩, (b.flag_map _ i).symm.trans hU⟩⟩
+
 /-- The stabilizer in `GL (Fin n) k` of `stdSubmoduleFlag k n` is
 `upperTriangularGroup (Fin n) k`. -/
 theorem smul_stdSubmoduleFlag_eq_iff {n : ℕ} (g : GL (Fin n) k) :
@@ -757,6 +831,7 @@ theorem smul_stdSubmoduleFlag_eq_iff {n : ℕ} (g : GL (Fin n) k) :
       exact Submodule.eq_of_le_of_finrank_eq (map_stdBasis_flag_le_of_isUpperTriangular hg i)
         ((Matrix.GeneralLinearGroup.toLin g).toLinearEquiv.finrank_map_eq _)
     rw [hmap]
+
 /-- `GL (Fin n) k` acts transitively on complete linear flags `Flag (Submodule k (Fin n → k))`. -/
 theorem exists_gl_smul_stdSubmoduleFlag {n : ℕ} (F : Flag (Submodule k (Fin n → k))) :
     ∃ g : GL (Fin n) k, g • stdSubmoduleFlag k n = F := by
@@ -768,11 +843,13 @@ theorem exists_gl_smul_stdSubmoduleFlag {n : ℕ} (F : Flag (Submodule k (Fin n 
     simp only [MulEquiv.apply_symm_apply]; rfl
   rw [stdSubmoduleFlag, smul_basis_toFlag, he, show (Pi.basisFun k (Fin n)).map e = b by
     ext j; simp [e]]
+
 private lemma swap_lt_swap_of_lt_adj {n : ℕ} {i : Fin n} {r c : Fin (n + 1)}
     (hcr : c < r) (hne : ¬ (c = i.castSucc ∧ r = i.succ)) :
     Equiv.swap i.castSucc i.succ c < Equiv.swap i.castSucc i.succ r := by
   simp only [Equiv.swap_apply_def]; simp only [Fin.lt_def, Fin.ext_iff] at hcr hne ⊢
   split_ifs <;> simp_all <;> omega
+
 private lemma mem_doubleCoset_simple_iff_transvection {n : ℕ} (i : Fin n)
     (g : GL (Fin (n + 1)) k) :
     g ∈ DoubleCoset.doubleCoset (permutationGL (k := k) (Equiv.swap i.castSucc i.succ))
@@ -834,10 +911,12 @@ noncomputable def glSimpleIndexEquiv (n : ℕ) : Fin n ≃ (glTitsSystem k n).si
       by_contra hne
       exact (lt_or_gt_of_ne hne).elim (fun hlt ↦ step hlt hab) (fun hgt ↦ step hgt hab.symm),
      fun ⟨s, hs⟩ ↦ by rw [glTitsSystem_simple] at hs; obtain ⟨i, rfl⟩ := hs; exact ⟨i, rfl⟩⟩
+
 /-- Underlying Weyl-group element of `glSimpleIndexEquiv k n i`. -/
 @[simp, grind =] theorem coe_glSimpleIndexEquiv (n : ℕ) (i : Fin n) :
     (glSimpleIndexEquiv k n i : (glTitsSystem k n).WeylGroup) =
       QuotientGroup.mk (glTitsSystemSimpleRep k n i) := (rfl)
+
 /-- The Coxeter matrix of `glTitsSystem k n` agrees under `glSimpleIndexEquiv k n` with
 `CoxeterMatrix.A n`. -/
 theorem glTitsSystem_coxeterMatrix_eq_A (n : ℕ) (i j : Fin n) :
@@ -852,9 +931,11 @@ theorem glTitsSystem_coxeterMatrix_eq_A (n : ℕ) (i j : Fin n) :
     coe_glSimpleIndexEquiv, coe_glSimpleIndexEquiv,
     glTitsSystemWeylGroupMulEquivPerm_simpleRep, glTitsSystemWeylGroupMulEquivPerm_simpleRep,
     hstrand i, hstrand j, (permCoxeterSystem (n + 1)).orderOf_simple_mul_simple]; rfl
+
 /-- Positive Coxeter rank `m + 1 ≥ 1`: `(glTitsSystem k (m + 1)).simple` is nonempty. -/
 instance instNonemptyGLSimple (m : ℕ) : Nonempty (glTitsSystem k (m + 1)).simple :=
   ⟨glSimpleIndexEquiv k (m + 1) 0⟩
+
 /-- Nontriviality of the Tits chamber space `GL (Fin (m + 2)) k ⧸ B` for all `m : ℕ`. -/
 instance instNontrivialGLChamber (m : ℕ) :
     Nontrivial (GL (Fin (m + 2)) k ⧸ (glTitsSystem k (m + 1)).subgroupB) := by
@@ -864,14 +945,17 @@ instance instNontrivialGLChamber (m : ℕ) :
     (cs := T.coxeterSystem) (δ := T.titsDist) c₀ c₀ s
   exact ⟨c₀, z, fun h ↦ T.coxeterSystem.simple_ne_one s (hz.symm.trans
     ((CoxeterSystem.IsWeylBuilding.dist_eq_one_iff (cs := T.coxeterSystem) _ _).mpr h))⟩
+
 /-- The Tits building of `GL (Fin (m + 2)) k` is thick. -/
 theorem isThickBuilding_glTitsSystem (m : ℕ) :
     (glTitsSystem k (m + 1)).coxeterSystem.IsThickBuilding (glTitsSystem k (m + 1)).titsDist :=
   (glTitsSystem k (m + 1)).isThickBuilding_titsDist
+
 /-- The Tits building of `GL (Fin (m + 2)) k` is not thin. -/
 theorem not_isThinBuilding_glTitsSystem (m : ℕ) :
     ¬ (glTitsSystem k (m + 1)).coxeterSystem.IsThinBuilding (glTitsSystem k (m + 1)).titsDist :=
   fun hthin ↦ hthin.not_isThickBuilding (isThickBuilding_glTitsSystem k m)
+
 /-- Every panel in the Tits building of `GL (Fin (n + 1)) k` has exact extended cardinality
 `ENat.card k + 1` (parametrized over `1 B` by `{1 B} ⊔ {uᵢ(a) sᵢ B | a ∈ k}`). -/
 theorem encard_panel_glTitsSystem (n : ℕ) (s : (glTitsSystem k n).simple)
@@ -931,6 +1015,7 @@ theorem encard_panel_glTitsSystem (n : ℕ) (s : (glTitsSystem k n).simple)
         (transvectionUnit hlt.ne a * P_mat * b) = b by group]⟩
   rw [hpanel_eq, Set.encard_insert_of_notMem hc₀_notMem, ← Set.image_univ, hφ_inj.encard_image,
     Set.encard_univ]
+
 /-- Over any field `k` with `[Nontrivial kˣ]`, every panel in `glTitsSystem k n` has `Set.encard`
 at least `4`. -/
 theorem four_le_encard_panel_glTitsSystem (n : ℕ) (s : (glTitsSystem k n).simple)
@@ -943,6 +1028,7 @@ theorem four_le_encard_panel_glTitsSystem (n : ℕ) (s : (glTitsSystem k n).simp
         Units.val_inj.not.mpr huv, rfl⟩]
     exact Set.encard_mono (Set.subset_univ _)
   exact (by norm_num : (4 : ℕ∞) = 3 + 1).trans_le (add_le_add h3 le_rfl)
+
 /-- Canonical `GL (Fin (n + 1)) k`-equivariant bijection between the Tits chamber space
 `GL (Fin (n + 1)) k ⧸ (glTitsSystem k n).subgroupB` and complete linear flags
 `Flag (Submodule k (Fin (n + 1) → k))`. -/
@@ -960,10 +1046,12 @@ noncomputable def glChamberEquivFlag (n : ℕ) :
           rw [QuotientGroup.leftRel_apply, glTitsSystem_subgroupB,
             ← smul_stdSubmoduleFlag_eq_iff, mul_smul, ← hab, inv_smul_smul]) h,
      fun F ↦ let ⟨g, hg⟩ := exists_gl_smul_stdSubmoduleFlag F; ⟨(g : _), hg⟩⟩
+
 /-- Evaluation of `glChamberEquivFlag k n` on a coset `g B` is `g • stdSubmoduleFlag k (n + 1)`. -/
 @[simp] theorem glChamberEquivFlag_mk (n : ℕ) (g : GL (Fin (n + 1)) k) :
     glChamberEquivFlag k n (g : GL (Fin (n + 1)) k ⧸ (glTitsSystem k n).subgroupB) =
       g • stdSubmoduleFlag k (n + 1) := (rfl)
+
 /-- `GL (Fin (n + 1)) k`-equivariance of `TauCeti.glChamberEquivFlag`. -/
 @[simp, grind =] theorem glChamberEquivFlag_smul (n : ℕ) (g : GL (Fin (n + 1)) k)
     (q : GL (Fin (n + 1)) k ⧸ (glTitsSystem k n).subgroupB) :
@@ -979,6 +1067,7 @@ section ConcreteRatWitness
 /-- `ℚˣ` is nontrivial, witnessed by `1` and `-1`. -/
 private instance instNontrivialRatUnits : Nontrivial ℚˣ where
   exists_pair_ne := ⟨1, -1, by decide⟩
+
 /-- Concrete unconditional `[Nontrivial]` witness on `GL (Fin 2) ℚ` with zero uninstantiated
 typeclasses: `glTitsSystem ℚ 1` yields a nontrivial thick Tits building with infinite panels. -/
 theorem glTwoRat_thick_building_witness :

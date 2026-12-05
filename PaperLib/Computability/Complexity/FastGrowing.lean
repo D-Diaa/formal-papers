@@ -48,6 +48,7 @@ namespace Turing
 open Computability StateTransition
 
 private abbrev TCompK (K₁ K₂ : Type) := (K₁ ⊕ K₂) ⊕ Unit
+
 private abbrev TCompΛ (Λ₁ Λ₂ : Type) := (Λ₁ ⊕ Λ₂) ⊕ Bool
 
 private abbrev tcompΓ {K₁ K₂ : Type} (Γ₁ : K₁ → Type) (Γ₂ : K₂ → Type) (βΓ : Type) :

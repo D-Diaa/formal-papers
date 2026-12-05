@@ -58,9 +58,12 @@ variable {V V' W W' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'}
 def AdjOrEq (G : SimpleGraph V) (u v : V) : Prop := G.Adj u v ∨ u = v
 
 theorem adjOrEq_def (G : SimpleGraph V) (u v : V) : G.AdjOrEq u v = (G.Adj u v ∨ u = v) := rfl
+
 @[simp, grind =] theorem adjOrEq_iff {u v : V} : G.AdjOrEq u v ↔ G.Adj u v ∨ u = v := Iff.rfl
+
 /-- `AdjOrEq` is reflexive. -/
 theorem adjOrEq_refl (G : SimpleGraph V) (u : V) : G.AdjOrEq u u := Or.inr rfl
+
 /-- `AdjOrEq` is symmetric. -/
 theorem adjOrEq_symm {u v : V} (h : G.AdjOrEq u v) : G.AdjOrEq v u := h.imp G.adj_symm Eq.symm
 
@@ -104,17 +107,21 @@ noncomputable def pairDistMin (G : SimpleGraph V) {W : Type*} (f g : W → V) : 
 
 theorem pairDistMin_def (G : SimpleGraph V) (f g : W → V) :
     G.pairDistMin f g = sInf (Set.range fun w : W ↦ G.dist (f w) (g w)) := rfl
+
 /-- `G.pairDistMin f g` is at most `G.dist (f w) (g w)` for every `w : W`. -/
 theorem pairDistMin_le (G : SimpleGraph V) (f g : W → V) (w : W) :
     G.pairDistMin f g ≤ G.dist (f w) (g w) := Nat.sInf_le ⟨w, rfl⟩
+
 /-- Lower-bound characterization of `pairDistMin` on a nonempty index type `W`. -/
 theorem le_pairDistMin_iff [Nonempty W] {G : SimpleGraph V} {f g : W → V} {d : ℕ} :
     d ≤ G.pairDistMin f g ↔ ∀ w : W, d ≤ G.dist (f w) (g w) :=
   ⟨fun h w ↦ h.trans (G.pairDistMin_le f g w),
     fun h ↦ le_csInf (Set.range_nonempty _) (by rintro _ ⟨w, rfl⟩; exact h w)⟩
+
 /-- On a nonempty index type `W`, `pairDistMin` is attained at some `w : W`. -/
 theorem exists_dist_eq_pairDistMin [Nonempty W] (G : SimpleGraph V) (f g : W → V) :
     ∃ w : W, G.dist (f w) (g w) = G.pairDistMin f g := Nat.sInf_mem (Set.range_nonempty _)
+
 /-- Symmetry of `pairDistMin` in its two maps. -/
 theorem pairDistMin_comm (G : SimpleGraph V) (f g : W → V) :
     G.pairDistMin f g = G.pairDistMin g f := by simp only [pairDistMin, G.dist_comm]
@@ -129,15 +136,20 @@ def IsTraversalPair (P : SimpleGraph (V × V)) {W : Type*} (K : SimpleGraph W)
 theorem isTraversalPair_def (P : SimpleGraph (V × V)) (K : SimpleGraph W) (f g : W → V) :
     IsTraversalPair P K f g = (K.Connected ∧ Function.Surjective f ∧ Function.Surjective g ∧
       ∀ ⦃x y : W⦄, K.Adj x y → P.AdjOrEq (f x, g x) (f y, g y)) := rfl
+
 @[simp, grind =] theorem isTraversalPair_iff {P : SimpleGraph (V × V)} {K : SimpleGraph W}
     {f g : W → V} : IsTraversalPair P K f g ↔ K.Connected ∧ Function.Surjective f ∧
       Function.Surjective g ∧ ∀ ⦃x y : W⦄, K.Adj x y → P.AdjOrEq (f x, g x) (f y, g y) := Iff.rfl
+
 theorem IsTraversalPair.connected {P : SimpleGraph (V × V)} {K : SimpleGraph W} {f g : W → V}
     (h : IsTraversalPair P K f g) : K.Connected := h.1
+
 theorem IsTraversalPair.surjective_fst {P : SimpleGraph (V × V)} {K : SimpleGraph W} {f g : W → V}
     (h : IsTraversalPair P K f g) : Function.Surjective f := h.2.1
+
 theorem IsTraversalPair.surjective_snd {P : SimpleGraph (V × V)} {K : SimpleGraph W} {f g : W → V}
     (h : IsTraversalPair P K f g) : Function.Surjective g := h.2.2.1
+
 theorem IsTraversalPair.map_adj {P : SimpleGraph (V × V)} {K : SimpleGraph W} {f g : W → V}
     (h : IsTraversalPair P K f g) {x y : W} (hxy : K.Adj x y) :
     P.AdjOrEq (f x, g x) (f y, g y) := h.2.2.2 hxy
@@ -152,9 +164,11 @@ def IsStrictTraversalPair (P : SimpleGraph (V × V)) {W : Type*} (K : SimpleGrap
 theorem isStrictTraversalPair_def (P : SimpleGraph (V × V)) (K : SimpleGraph W) (f g : W → V) :
     IsStrictTraversalPair P K f g = (K.Connected ∧ Function.Surjective f ∧ Function.Surjective g ∧
       ∀ ⦃x y : W⦄, K.Adj x y → P.Adj (f x, g x) (f y, g y)) := rfl
+
 @[simp, grind =] theorem isStrictTraversalPair_iff {P : SimpleGraph (V × V)} {K : SimpleGraph W}
     {f g : W → V} : IsStrictTraversalPair P K f g ↔ K.Connected ∧ Function.Surjective f ∧
       Function.Surjective g ∧ ∀ ⦃x y : W⦄, K.Adj x y → P.Adj (f x, g x) (f y, g y) := Iff.rfl
+
 /-- Every strict traversal pair is a traversal pair. -/
 theorem IsStrictTraversalPair.isTraversalPair {P : SimpleGraph (V × V)} {K : SimpleGraph W}
     {f g : W → V} (h : IsStrictTraversalPair P K f g) : IsTraversalPair P K f g :=
@@ -167,6 +181,7 @@ def Subgraph.SpansBothFactors {P : SimpleGraph (V × V)} (H : P.Subgraph) : Prop
 
 theorem Subgraph.spansBothFactors_def {P : SimpleGraph (V × V)} (H : P.Subgraph) :
     H.SpansBothFactors = (Prod.fst '' H.verts = Set.univ ∧ Prod.snd '' H.verts = Set.univ) := rfl
+
 @[simp, grind =] theorem Subgraph.spansBothFactors_iff {P : SimpleGraph (V × V)} {H : P.Subgraph} :
     H.SpansBothFactors ↔ ∀ v : V, (∃ w, (v, w) ∈ H.verts) ∧ (∃ u, (u, v) ∈ H.verts) := by
   simp only [Subgraph.SpansBothFactors, Set.eq_univ_iff_forall, Set.mem_image, Prod.exists]
@@ -182,15 +197,18 @@ noncomputable def Subgraph.projDistMin {P : SimpleGraph (V × V)} (H : P.Subgrap
 
 theorem Subgraph.projDistMin_def {P : SimpleGraph (V × V)} (H : P.Subgraph) (G : SimpleGraph V) :
     H.projDistMin G = sInf ((fun p : V × V ↦ G.dist p.1 p.2) '' H.verts) := rfl
+
 /-- `H.projDistMin G` is at most `G.dist p.1 p.2` for every vertex `p ∈ H.verts`. -/
 theorem Subgraph.projDistMin_le {P : SimpleGraph (V × V)} {H : P.Subgraph} (G : SimpleGraph V)
     {p : V × V} (hp : p ∈ H.verts) : H.projDistMin G ≤ G.dist p.1 p.2 := Nat.sInf_le ⟨p, hp, rfl⟩
+
 /-- Lower-bound characterization of `Subgraph.projDistMin` on a nonempty subgraph `H`. -/
 theorem Subgraph.le_projDistMin_iff {P : SimpleGraph (V × V)} {H : P.Subgraph}
     {G : SimpleGraph V} (hne : H.verts.Nonempty) {d : ℕ} :
     d ≤ H.projDistMin G ↔ ∀ p ∈ H.verts, d ≤ G.dist p.1 p.2 :=
   ⟨fun h p hp ↦ h.trans (H.projDistMin_le G hp),
     fun h ↦ le_csInf (hne.image _) (by rintro _ ⟨p, hp, rfl⟩; exact h p hp)⟩
+
 /-- On a nonempty subgraph `H`, `H.projDistMin G` is attained at some vertex `p ∈ H.verts`. -/
 theorem Subgraph.exists_mem_verts_dist_eq_projDistMin {P : SimpleGraph (V × V)} {H : P.Subgraph}
     (G : SimpleGraph V) (hne : H.verts.Nonempty) :
@@ -207,6 +225,7 @@ def traversalSubgraph (P : SimpleGraph (V × V)) {W : Type*} (K : SimpleGraph W)
 
 @[simp, grind =] theorem traversalSubgraph_verts (P : SimpleGraph (V × V)) (K : SimpleGraph W)
     (f g : W → V) : (traversalSubgraph P K f g).verts = Set.range fun w : W ↦ (f w, g w) := rfl
+
 @[simp, grind =] theorem traversalSubgraph_adj (P : SimpleGraph (V × V)) (K : SimpleGraph W)
     (f g : W → V) {p q : V × V} :
     (traversalSubgraph P K f g).Adj p q ↔
@@ -346,8 +365,10 @@ theorem traversalSpanSet_eq_strictPathDistSet [Finite V] (G : SimpleGraph V)
 
 /-- The strong vertex span $\sigma_{\boxtimes}(G)$ of a simple graph `G`. -/
 noncomputable def strongVertexSpan (G : SimpleGraph V) : ℕ := G.traversalVertexSpan (G ⊠ G)
+
 theorem strongVertexSpan_def (G : SimpleGraph V) :
     G.strongVertexSpan = G.traversalVertexSpan (G ⊠ G) := rfl
+
 /-- Subgraph supremum characterization of `SimpleGraph.strongVertexSpan`. -/
 theorem strongVertexSpan_eq_sSup_subgraph (G : SimpleGraph V) :
     G.strongVertexSpan = sSup ((fun H : (G ⊠ G).Subgraph ↦ H.projDistMin G) ''
@@ -356,8 +377,10 @@ theorem strongVertexSpan_eq_sSup_subgraph (G : SimpleGraph V) :
 /-- The direct (tensor) vertex span $\sigma_{\times}(G)$ of a simple graph `G`. -/
 noncomputable def directVertexSpan (G : SimpleGraph V) : ℕ :=
   G.traversalVertexSpan (G.tensorProd G)
+
 theorem directVertexSpan_def (G : SimpleGraph V) :
     G.directVertexSpan = G.traversalVertexSpan (G.tensorProd G) := rfl
+
 /-- Subgraph supremum characterization of `SimpleGraph.directVertexSpan`. -/
 theorem directVertexSpan_eq_sSup_subgraph (G : SimpleGraph V) :
     G.directVertexSpan = sSup ((fun H : (G.tensorProd G).Subgraph ↦ H.projDistMin G) ''
@@ -365,8 +388,10 @@ theorem directVertexSpan_eq_sSup_subgraph (G : SimpleGraph V) :
 
 /-- The Cartesian (box) vertex span $\sigma_{\square}(G)$ of a simple graph `G`. -/
 noncomputable def cartesianVertexSpan (G : SimpleGraph V) : ℕ := G.traversalVertexSpan (G □ G)
+
 theorem cartesianVertexSpan_def (G : SimpleGraph V) :
     G.cartesianVertexSpan = G.traversalVertexSpan (G □ G) := rfl
+
 /-- Subgraph supremum characterization of `SimpleGraph.cartesianVertexSpan`. -/
 theorem cartesianVertexSpan_eq_sSup_subgraph (G : SimpleGraph V) :
     G.cartesianVertexSpan = sSup ((fun H : (G □ G).Subgraph ↦ H.projDistMin G) ''
@@ -537,9 +562,11 @@ private lemma traversalVertexSpan_congr {P : SimpleGraph (V × V)} {P' : SimpleG
 /-- Strong vertex span is invariant under graph isomorphism. -/
 theorem Iso.strongVertexSpan_eq (e : G ≃g G') : G.strongVertexSpan = G'.strongVertexSpan :=
   traversalVertexSpan_congr e (e.strongProdCongr e) fun _ ↦ rfl
+
 /-- Direct vertex span is invariant under graph isomorphism. -/
 theorem Iso.directVertexSpan_eq (e : G ≃g G') : G.directVertexSpan = G'.directVertexSpan :=
   traversalVertexSpan_congr e (e.tensorProdCongr e) fun _ ↦ rfl
+
 /-- Cartesian vertex span is invariant under graph isomorphism. -/
 theorem Iso.cartesianVertexSpan_eq (e : G ≃g G') :
     G.cartesianVertexSpan = G'.cartesianVertexSpan :=
@@ -556,18 +583,23 @@ private lemma traversalVertexSpan_eq_zero_of_subsingleton [Subsingleton V]
 /-- Strong vertex span vanishes on subsingleton vertex types. -/
 theorem strongVertexSpan_eq_zero_of_subsingleton [Subsingleton V] (G : SimpleGraph V) :
     G.strongVertexSpan = 0 := traversalVertexSpan_eq_zero_of_subsingleton G (G ⊠ G)
+
 /-- Direct vertex span vanishes on subsingleton vertex types. -/
 theorem directVertexSpan_eq_zero_of_subsingleton [Subsingleton V] (G : SimpleGraph V) :
     G.directVertexSpan = 0 := traversalVertexSpan_eq_zero_of_subsingleton G (G.tensorProd G)
+
 /-- Cartesian vertex span vanishes on subsingleton vertex types. -/
 theorem cartesianVertexSpan_eq_zero_of_subsingleton [Subsingleton V] (G : SimpleGraph V) :
     G.cartesianVertexSpan = 0 := traversalVertexSpan_eq_zero_of_subsingleton G (G □ G)
+
 /-- Strong vertex span vanishes on empty vertex types. -/
 theorem strongVertexSpan_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     G.strongVertexSpan = 0 := strongVertexSpan_eq_zero_of_subsingleton G
+
 /-- Direct vertex span vanishes on empty vertex types. -/
 theorem directVertexSpan_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     G.directVertexSpan = 0 := directVertexSpan_eq_zero_of_subsingleton G
+
 /-- Cartesian vertex span vanishes on empty vertex types. -/
 theorem cartesianVertexSpan_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     G.cartesianVertexSpan = 0 := cartesianVertexSpan_eq_zero_of_subsingleton G
@@ -582,10 +614,12 @@ private lemma traversalVertexSpan_le_toNat_radius [Finite V] (hconn : G.Connecte
 /-- Radius upper bound for `strongVertexSpan` on a finite connected graph. -/
 theorem Connected.strongVertexSpan_le_toNat_radius [Finite V] (hconn : G.Connected) :
     G.strongVertexSpan ≤ G.radius.toNat := traversalVertexSpan_le_toNat_radius hconn (G ⊠ G)
+
 /-- Radius upper bound for `directVertexSpan` on a finite connected graph. -/
 theorem Connected.directVertexSpan_le_toNat_radius [Finite V] (hconn : G.Connected) :
     G.directVertexSpan ≤ G.radius.toNat :=
   traversalVertexSpan_le_toNat_radius hconn (G.tensorProd G)
+
 /-- Radius upper bound for `cartesianVertexSpan` on a finite connected graph. -/
 theorem Connected.cartesianVertexSpan_le_toNat_radius [Finite V] (hconn : G.Connected) :
     G.cartesianVertexSpan ≤ G.radius.toNat := traversalVertexSpan_le_toNat_radius hconn (G □ G)
@@ -602,10 +636,12 @@ private lemma coe_traversalVertexSpan_le_radius (hconn : G.Connected)
 /-- Extended-natural (`ℕ∞`) radius upper bound for `strongVertexSpan`. -/
 theorem Connected.coe_strongVertexSpan_le_radius (hconn : G.Connected) :
     (G.strongVertexSpan : ℕ∞) ≤ G.radius := coe_traversalVertexSpan_le_radius hconn (G ⊠ G)
+
 /-- Extended-natural (`ℕ∞`) radius upper bound for `directVertexSpan`. -/
 theorem Connected.coe_directVertexSpan_le_radius (hconn : G.Connected) :
     (G.directVertexSpan : ℕ∞) ≤ G.radius :=
   coe_traversalVertexSpan_le_radius hconn (G.tensorProd G)
+
 /-- Extended-natural (`ℕ∞`) radius upper bound for `cartesianVertexSpan`. -/
 theorem Connected.coe_cartesianVertexSpan_le_radius (hconn : G.Connected) :
     (G.cartesianVertexSpan : ℕ∞) ≤ G.radius := coe_traversalVertexSpan_le_radius hconn (G □ G)
@@ -774,8 +810,10 @@ def offDiagBoxSubgraph (G : SimpleGraph V) : (G □ G).Subgraph :=
 
 theorem offDiagBoxSubgraph_def (G : SimpleGraph V) :
     G.offDiagBoxSubgraph = (⊤ : (G □ G).Subgraph).induce {p : V × V | p.1 ≠ p.2} := rfl
+
 @[simp, grind =] theorem mem_offDiagBoxSubgraph_verts (G : SimpleGraph V) {p : V × V} :
     p ∈ G.offDiagBoxSubgraph.verts ↔ p.1 ≠ p.2 := Iff.rfl
+
 @[simp, grind =] theorem offDiagBoxSubgraph_adj (G : SimpleGraph V) {p q : V × V} :
     G.offDiagBoxSubgraph.Adj p q ↔ p.1 ≠ p.2 ∧ q.1 ≠ q.2 ∧ (G □ G).Adj p q := by
   simp [offDiagBoxSubgraph, Subgraph.induce_adj]
@@ -783,8 +821,10 @@ theorem offDiagBoxSubgraph_def (G : SimpleGraph V) :
 /-- Construct a vertex of `G.offDiagBoxSubgraph` from distinct vertices `u ≠ v`. -/
 def offDiagVert (G : SimpleGraph V) {u v : V} (h : u ≠ v) : G.offDiagBoxSubgraph.verts :=
   ⟨(u, v), h⟩
+
 theorem offDiagVert_def (G : SimpleGraph V) {u v : V} (h : u ≠ v) :
     G.offDiagVert h = ⟨(u, v), h⟩ := rfl
+
 @[simp, grind =] theorem offDiagVert_val (G : SimpleGraph V) {u v : V} (h : u ≠ v) :
     (G.offDiagVert h).1 = (u, v) := rfl
 

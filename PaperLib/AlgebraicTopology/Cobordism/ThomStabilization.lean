@@ -60,6 +60,7 @@ def sphereBundleSubspace (W : Submodule ℝ H) : Submodule ℝ (WithLp 2 (ℝ ×
   add_mem' ha hb := W.add_mem ha hb
   zero_mem' := W.zero_mem
   smul_mem' c _ hx := W.smul_mem c hx
+
 /-- Membership characterization for `Cobordism.ThomStabilization.sphereBundleSubspace`. -/
 @[simp, grind =] theorem mem_sphereBundleSubspace (W : Submodule ℝ H) (p : WithLp 2 (ℝ × H)) :
     p ∈ sphereBundleSubspace W ↔ (WithLp.ofLp p).2 ∈ W := Iff.rfl
@@ -1103,6 +1104,7 @@ lemma sphereChainComplex_def (R : Type u) [Ring R] (d : ℕ) :
 instance instModuleFreeSphereChainComplex (R : Type u) [CommRing R] (d k : ℕ) :
     Module.Free R ((sphereChainComplex R d).X k) :=
   inferInstanceAs (Module.Free R (SphereCellularChain R d k))
+
 /-- Every degree of `sphereChainComplex R d` is finitely generated over $R$. -/
 instance instModuleFiniteSphereChainComplex (R : Type u) [Ring R] (d k : ℕ) :
     Module.Finite R ((sphereChainComplex R d).X k) :=

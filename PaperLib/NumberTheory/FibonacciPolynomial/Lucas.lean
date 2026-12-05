@@ -109,6 +109,7 @@ theorem lucasPoly_def (n : ℕ) :
   rcases n with _ | _ | _ <;> rfl
 
 @[simp, grind =] theorem lucasPoly_zero : lucasPoly R 0 = 2 := rfl
+
 @[simp, grind =] theorem lucasPoly_one : lucasPoly R 1 = X := rfl
 
 /-- Three-term recurrence `L_{n+2}(X) = X * L_{n+1}(X) + L_n(X)` for Lucas polynomials. -/
@@ -250,14 +251,20 @@ theorem lucasPolyZ_def (n : ℤ) :
 
 @[simp, grind =] theorem fibonacciPolyZ_natCast (n : ℕ) : fibonacciPolyZ R n = fibonacciPoly R n :=
   rfl
+
 @[simp, grind =] theorem lucasPolyZ_natCast (n : ℕ) : lucasPolyZ R n = lucasPoly R n := rfl
+
 @[simp, grind =] theorem fibonacciPolyZ_zero : fibonacciPolyZ R 0 = 0 := rfl
+
 @[simp, grind =] theorem fibonacciPolyZ_one : fibonacciPolyZ R 1 = 1 := rfl
+
 @[simp, grind =] theorem lucasPolyZ_zero : lucasPolyZ R 0 = 2 := rfl
+
 @[simp, grind =] theorem lucasPolyZ_one : lucasPolyZ R 1 = X := rfl
 
 @[simp, grind =] theorem fibonacciPolyZ_neg_one : fibonacciPolyZ R (-1) = 1 := by
   change (-1 : R[X]) ^ 0 * fibonacciPoly R 1 = 1; simp
+
 @[simp, grind =] theorem lucasPolyZ_neg_one : lucasPolyZ R (-1) = -X := by
   change (-1 : R[X]) ^ 1 * lucasPoly R 1 = -X; simp
 
@@ -498,10 +505,14 @@ theorem pell_def (n : ℕ) :
   rcases n with _ | _ | _ <;> rfl
 
 @[simp, grind =] theorem pell_zero : pell 0 = 0 := rfl
+
 @[simp, grind =] theorem pell_one : pell 1 = 1 := rfl
+
 @[simp, grind =] theorem pell_add_two (n : ℕ) : pell (n + 2) = 2 * pell (n + 1) + pell n := rfl
+
 /-- Small value `pell 2 = 2`. -/
 theorem pell_two : pell 2 = 2 := rfl
+
 /-- Small value `pell 3 = 5`. -/
 theorem pell_three : pell 3 = 5 := rfl
 
@@ -517,11 +528,15 @@ theorem pellLucas_def (n : ℕ) :
   rcases n with _ | _ | _ <;> rfl
 
 @[simp, grind =] theorem pellLucas_zero : pellLucas 0 = 2 := rfl
+
 @[simp, grind =] theorem pellLucas_one : pellLucas 1 = 2 := rfl
+
 @[simp, grind =]
 theorem pellLucas_add_two (n : ℕ) : pellLucas (n + 2) = 2 * pellLucas (n + 1) + pellLucas n := rfl
+
 /-- Small value `pellLucas 2 = 6`. -/
 theorem pellLucas_two : pellLucas 2 = 6 := rfl
+
 /-- Small value `pellLucas 3 = 14`. -/
 theorem pellLucas_three : pellLucas 3 = 14 := rfl
 
@@ -541,8 +556,11 @@ theorem pell_def (n : ℤ) :
       | Int.negSucc m => (-1) ^ m * (Nat.pell (m + 1) : ℤ) := by cases n <;> rfl
 
 @[simp, grind =] theorem pell_natCast (n : ℕ) : pell n = (Nat.pell n : ℤ) := rfl
+
 @[simp, grind =] theorem pell_zero : pell 0 = 0 := rfl
+
 @[simp, grind =] theorem pell_one : pell 1 = 1 := rfl
+
 @[simp, grind =] theorem pell_neg_one : pell (-1) = 1 := rfl
 
 /-- Reflection law `Int.pell (-n) = (-1)^(n+1) * Nat.pell n` for `n : ℕ`. -/
@@ -575,8 +593,11 @@ theorem pellLucas_def (n : ℤ) :
       | Int.negSucc m => (-1) ^ (m + 1) * (Nat.pellLucas (m + 1) : ℤ) := by cases n <;> rfl
 
 @[simp, grind =] theorem pellLucas_natCast (n : ℕ) : pellLucas n = (Nat.pellLucas n : ℤ) := rfl
+
 @[simp, grind =] theorem pellLucas_zero : pellLucas 0 = 2 := rfl
+
 @[simp, grind =] theorem pellLucas_one : pellLucas 1 = 2 := rfl
+
 @[simp, grind =] theorem pellLucas_neg_one : pellLucas (-1) = -2 := rfl
 
 /-- Reflection law `Int.pellLucas (-n) = (-1)^n * Nat.pellLucas n` for `n : ℕ`. -/
@@ -708,12 +729,16 @@ theorem jacobsthal_def (n : ℕ) :
   rcases n with _ | _ | _ <;> rfl
 
 @[simp, grind =] theorem jacobsthal_zero : jacobsthal 0 = 0 := rfl
+
 @[simp, grind =] theorem jacobsthal_one : jacobsthal 1 = 1 := rfl
+
 @[simp, grind =]
 theorem jacobsthal_add_two (n : ℕ) :
     jacobsthal (n + 2) = jacobsthal (n + 1) + 2 * jacobsthal n := rfl
+
 /-- Small value `jacobsthal 2 = 1`. -/
 theorem jacobsthal_two : jacobsthal 2 = 1 := rfl
+
 /-- Small value `jacobsthal 3 = 3`. -/
 theorem jacobsthal_three : jacobsthal 3 = 3 := rfl
 
@@ -730,12 +755,16 @@ theorem jacobsthalLucas_def (n : ℕ) :
   rcases n with _ | _ | _ <;> rfl
 
 @[simp, grind =] theorem jacobsthalLucas_zero : jacobsthalLucas 0 = 2 := rfl
+
 @[simp, grind =] theorem jacobsthalLucas_one : jacobsthalLucas 1 = 1 := rfl
+
 @[simp, grind =]
 theorem jacobsthalLucas_add_two (n : ℕ) :
     jacobsthalLucas (n + 2) = jacobsthalLucas (n + 1) + 2 * jacobsthalLucas n := rfl
+
 /-- Small value `jacobsthalLucas 2 = 5`. -/
 theorem jacobsthalLucas_two : jacobsthalLucas 2 = 5 := rfl
+
 /-- Small value `jacobsthalLucas 3 = 7`. -/
 theorem jacobsthalLucas_three : jacobsthalLucas 3 = 7 := rfl
 

@@ -104,8 +104,10 @@ instance instSMulMemClass : SMulMemClass (LieRinehartSubmodule A L M) A M where
 
 @[simp, grind =] theorem mem_toSubmodule (N : LieRinehartSubmodule A L M) {m : M} :
     m ∈ N.toSubmodule ↔ m ∈ N := Iff.rfl
+
 @[simp, grind =] theorem mem_mk (p : Submodule A M) (h) {m : M} :
     m ∈ (⟨p, h⟩ : LieRinehartSubmodule A L M) ↔ m ∈ p := Iff.rfl
+
 @[simp] theorem coe_toSubmodule (N : LieRinehartSubmodule A L M) :
     (N.toSubmodule : Set M) = N := rfl
 
@@ -178,13 +180,19 @@ instance instInhabited : Inhabited (LieRinehartSubmodule A L M) := ⟨⊥⟩
 
 @[simp, grind =] theorem mem_bot {m : M} : m ∈ (⊥ : LieRinehartSubmodule A L M) ↔ m = 0 :=
   Submodule.mem_bot A
+
 @[simp] theorem mem_top (m : M) : m ∈ (⊤ : LieRinehartSubmodule A L M) := Submodule.mem_top
+
 @[simp, grind =] theorem mem_inf {N₁ N₂ : LieRinehartSubmodule A L M} {m : M} :
     m ∈ N₁ ⊓ N₂ ↔ m ∈ N₁ ∧ m ∈ N₂ := Iff.rfl
+
 @[simp] theorem bot_toSubmodule : (⊥ : LieRinehartSubmodule A L M).toSubmodule = ⊥ := rfl
+
 @[simp] theorem top_toSubmodule : (⊤ : LieRinehartSubmodule A L M).toSubmodule = ⊤ := rfl
+
 @[simp] theorem inf_toSubmodule (N₁ N₂ : LieRinehartSubmodule A L M) :
     (N₁ ⊓ N₂).toSubmodule = N₁.toSubmodule ⊓ N₂.toSubmodule := rfl
+
 @[simp] theorem sup_toSubmodule (N₁ N₂ : LieRinehartSubmodule A L M) :
     (N₁ ⊔ N₂).toSubmodule = N₁.toSubmodule ⊔ N₂.toSubmodule := rfl
 
@@ -333,8 +341,10 @@ instance instLinearMapClass : LinearMapClass (LieRinehartModuleHom A L M₁ M₂
 
 @[simp, grind =] theorem coe_mk (f : M₁ →ₗ[A] M₂) (h) :
     ⇑(⟨f, h⟩ : LieRinehartModuleHom A L M₁ M₂) = f := rfl
+
 @[simp, grind =] theorem coe_toLinearMap (φ : LieRinehartModuleHom A L M₁ M₂) :
     ⇑φ.toLinearMap = φ := rfl
+
 @[simp, grind =] theorem map_lie (φ : LieRinehartModuleHom A L M₁ M₂) (x : L) (m : M₁) :
     φ ⁅x, m⁆ = ⁅x, φ m⁆ := φ.map_lie' x m
 

@@ -77,20 +77,27 @@ private lemma qaryEntropy_eq_mul_log_add_binEntropy (q : ℕ) (p : ℝ) :
       hx.2.ne⟩) ⟨hp0.le, hp1⟩ ⟨le_rfl, zero_le_one⟩).trans (by simp [g])
   · exact (hc (convex_Ici 1) (fun x hx ↦ by rw [interior_Ici, Set.mem_Ioi] at hx; exact
       ⟨(zero_lt_one.trans hx).ne', hx.ne'⟩) hp1.le le_rfl).trans (by simp [g, Int.cast_sub])
+
 private lemma log_natCast_pos_of_two_le {q : ℕ} (hq : 2 ≤ q) : 0 < log (q : ℝ) :=
   log_pos (by exact_mod_cast (by omega : 1 < q))
+
 /-- Base-$q$ normalized $q$-ary entropy $H_q(x) = h_q(x) / \log q$. -/
 noncomputable def qaryEntropyBase (q : ℕ) (x : ℝ) : ℝ := qaryEntropy q x / log q
+
 theorem qaryEntropyBase_def (q : ℕ) (x : ℝ) : qaryEntropyBase q x = qaryEntropy q x / log q := rfl
+
 @[simp] theorem qaryEntropyBase_zero (q : ℕ) : qaryEntropyBase q 0 = 0 := by
   simp [qaryEntropyBase_def]
+
 @[simp] theorem qaryEntropyBase_one (q : ℕ) : qaryEntropyBase q 1 = log (q - 1 : ℤ) / log q := by
   simp [qaryEntropyBase_def]
+
 /-- Base-$q$ logarithmic expansion of `Real.qaryEntropyBase`. -/
 theorem qaryEntropyBase_eq_logb (q : ℕ) (x : ℝ) :
     qaryEntropyBase q x = x * logb q ((q : ℝ) - 1) - x * logb q x - (1 - x) * logb q (1 - x) := by
   rw [qaryEntropyBase_def, qaryEntropy_eq_mul_log_add_binEntropy,
     binEntropy_eq_negMulLog_add_negMulLog_one_sub]; simp only [negMulLog_def, logb]; ring
+
 /-- At `x = 1 - 1 / q`, `qaryEntropyBase q (1 - 1 / q) = 1` for every `2 ≤ q`. -/
 theorem qaryEntropyBase_one_sub_inv {q : ℕ} (hq : 2 ≤ q) :
     qaryEntropyBase q (1 - 1 / (q : ℝ)) = 1 := by
@@ -101,30 +108,38 @@ theorem qaryEntropyBase_one_sub_inv {q : ℕ} (hq : 2 ≤ q) :
   simp only [negMulLog_def]; rw [show 1 - 1 / (q : ℝ) = ((q : ℝ) - 1) / q by field_simp,
     log_div hq1.ne' hq0.ne', one_div, log_inv]
   field_simp [(log_natCast_pos_of_two_le hq).ne']; ring
+
 /-- Concrete witness: `qaryEntropyBase 2 (1 / 2) = 1`. -/
 theorem qaryEntropyBase_two_half : qaryEntropyBase 2 (1 / 2) = 1 := by
   have h := qaryEntropyBase_one_sub_inv (q := 2) (by decide); norm_num at h ⊢; exact h
+
 /-- On `[0, 1]`, `qaryEntropyBase q x` is nonnegative. -/
 theorem qaryEntropyBase_nonneg (q : ℕ) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     0 ≤ qaryEntropyBase q x := div_nonneg (qaryEntropy_nonneg hx0 hx1) (log_natCast_nonneg q)
+
 /-- On `(0, 1)`, `qaryEntropyBase q x` is strictly positive for `2 ≤ q`. -/
 theorem qaryEntropyBase_pos {q : ℕ} (hq : 2 ≤ q) {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     0 < qaryEntropyBase q x := div_pos (qaryEntropy_pos hx0 hx1) (log_natCast_pos_of_two_le hq)
+
 /-- `qaryEntropyBase q` is continuous everywhere. -/
 @[fun_prop] theorem qaryEntropyBase_continuous (q : ℕ) : Continuous (qaryEntropyBase q) :=
   qaryEntropy_continuous.div_const _
+
 /-- Derivative of `qaryEntropyBase q` away from `0` and `1`. -/
 theorem hasDerivAt_qaryEntropyBase (q : ℕ) {x : ℝ} (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
     HasDerivAt (qaryEntropyBase q) ((log ((q : ℝ) - 1) + log (1 - x) - log x) / log q) x :=
   (hasDerivAt_qaryEntropy (q := q) hx0 hx1).div_const (log q)
+
 /-- For `2 ≤ q`, `qaryEntropyBase q` is strictly increasing on `[0, 1 - 1 / q]`. -/
 theorem qaryEntropyBase_strictMonoOn {q : ℕ} (hq : 2 ≤ q) :
     StrictMonoOn (qaryEntropyBase q) (Icc 0 (1 - 1 / (q : ℝ))) := fun _ hx _ hy hxy ↦
   div_lt_div_of_pos_right (qaryEntropy_strictMonoOn hq hx hy hxy) (log_natCast_pos_of_two_le hq)
+
 /-- For `2 ≤ q`, `qaryEntropyBase q` is strictly decreasing on `[1 - 1 / q, 1]`. -/
 theorem qaryEntropyBase_strictAntiOn {q : ℕ} (hq : 2 ≤ q) :
     StrictAntiOn (qaryEntropyBase q) (Icc (1 - 1 / (q : ℝ)) 1) := fun _ hx _ hy hxy ↦
   div_lt_div_of_pos_right (qaryEntropy_strictAntiOn hq hx hy hxy) (log_natCast_pos_of_two_le hq)
+
 /-- For `2 ≤ q`, `qaryEntropyBase q` is strictly concave on `[0, 1]`. -/
 theorem strictConcaveOn_qaryEntropyBase {q : ℕ} (hq : 2 ≤ q) :
     StrictConcaveOn ℝ (Icc 0 1) (qaryEntropyBase q) := by
@@ -133,6 +148,7 @@ theorem strictConcaveOn_qaryEntropyBase {q : ℕ} (hq : 2 ≤ q) :
   simp only [qaryEntropyBase_def, smul_eq_mul] at h ⊢
   rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
   exact div_lt_div_of_pos_right h (log_natCast_pos_of_two_le hq)
+
 /-- On `[0, 1]`, `qaryEntropyBase q x < 1` away from `1 - 1 / q`. -/
 theorem qaryEntropyBase_lt_one {q : ℕ} (hq : 2 ≤ q) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
     (hne : x ≠ 1 - 1 / (q : ℝ)) : qaryEntropyBase q x < 1 := by
@@ -142,6 +158,7 @@ theorem qaryEntropyBase_lt_one {q : ℕ} (hq : 2 ≤ q) {x : ℝ} (hx0 : 0 ≤ x
   rw [← qaryEntropyBase_one_sub_inv hq]; rcases lt_or_gt_of_ne hne with hlt | hgt <;>
     [exact qaryEntropyBase_strictMonoOn hq ⟨hx0, hlt.le⟩ ⟨by linarith, le_rfl⟩ hlt;
      exact qaryEntropyBase_strictAntiOn hq ⟨le_rfl, by linarith⟩ ⟨hgt.le, hx1⟩ hgt]
+
 /-- On `[0, 1]`, `qaryEntropyBase q x ≤ 1`. -/
 theorem qaryEntropyBase_le_one {q : ℕ} (hq : 2 ≤ q) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     qaryEntropyBase q x ≤ 1 := by
@@ -164,9 +181,11 @@ private lemma rpow_qaryEntropyBase_mul_binom_weight {q n m : ℕ} (hq : 2 ≤ q)
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
     Real.log_rpow hq0, Real.log_pow, Real.log_pow, Real.log_pow, Nat.cast_sub hmn.le,
     Real.qaryEntropyBase_eq_logb]; simp only [Real.logb]; field_simp [hlogq, hn0.ne']; ring
+
 private lemma hammingSphereVolume_cast {q : ℕ} (hq : 1 ≤ q) (n m : ℕ) :
     (hammingSphereVolume q n m : ℝ) = (n.choose m : ℝ) * ((q : ℝ) - 1) ^ m := by
   rw [hammingSphereVolume_def]; push_cast; rw [Nat.cast_sub hq, Nat.cast_one]
+
 private lemma rpow_qaryEntropyBase_one {q n : ℕ} (hq : 2 ≤ q) :
     (q : ℝ) ^ ((n : ℝ) * Real.qaryEntropyBase q 1) = ((q : ℝ) - 1) ^ n := by
   have hq0 : (0 : ℝ) < q := by positivity
@@ -176,10 +195,12 @@ private lemma rpow_qaryEntropyBase_one {q n : ℕ} (hq : 2 ≤ q) :
     show ((q - 1 : ℤ) : ℝ) = (q : ℝ) - 1 by push_cast; rfl,
     show Real.log (q : ℝ) * ((n : ℝ) * (Real.log ((q : ℝ) - 1) / Real.log (q : ℝ))) =
       (n : ℝ) * Real.log ((q : ℝ) - 1) by field_simp [hlogq], Real.exp_nat_mul, Real.exp_log hq1]
+
 private lemma sum_binom_prob (p : ℝ) (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1), (n.choose j : ℝ) * (p ^ j * (1 - p) ^ (n - j)) = 1 := by
   have h := add_pow p (1 - p) n; rw [add_sub_cancel, one_pow] at h
   exact (Finset.sum_congr rfl fun j _ ↦ by ring).trans h.symm
+
 /-- **Upper entropy bound on Hamming sphere volume**: `V_q^\circ(n, m) ≤ q ^ (n * H_q(m / n))`. -/
 theorem hammingSphereVolume_le_rpow_qaryEntropyBase {q n m : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n)
     (hm : m ≤ n) : (hammingSphereVolume q n m : ℝ) ≤
@@ -199,6 +220,7 @@ theorem hammingSphereVolume_le_rpow_qaryEntropyBase {q n m : ℕ} (hq : 2 ≤ q)
     linarith [show (q : ℝ) ^ ((n : ℝ) * Real.qaryEntropyBase q p) * ((n.choose m : ℝ) *
       (p ^ m * (1 - p) ^ (n - m))) = (n.choose m : ℝ) * ((q : ℝ) ^ ((n : ℝ) *
       Real.qaryEntropyBase q p) * (p ^ m * (1 - p) ^ (n - m))) by ring]
+
 private lemma binom_term_le_mode {n m j : ℕ} (hm0 : 0 < m) (hmn : m < n) (hj : j ≤ n) :
     (n.choose j : ℝ) * (((m : ℝ) / n) ^ j * (1 - (m : ℝ) / n) ^ (n - j)) ≤
       (n.choose m : ℝ) * (((m : ℝ) / n) ^ m * (1 - (m : ℝ) / n) ^ (n - m)) := by
@@ -239,6 +261,7 @@ private lemma binom_term_le_mode {n m j : ℕ} (hm0 : 0 < m) (hmn : m < n) (hj :
         f (m + d + 1) ≤ f (m + d)).trans (ih (m + d) rfl (by omega))
   rcases le_total j m with hjm | hmj <;>
     [exact hup (m - j) j (by omega); exact hdown (j - m) j (by omega) hj]
+
 /-- **Lower entropy bound on Hamming sphere volume**: `q^(n H_q(m/n)) / (n + 1) ≤ V_q^\circ`. -/
 theorem rpow_qaryEntropyBase_div_le_hammingSphereVolume {q n m : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n)
     (hm : m ≤ n) : (q : ℝ) ^ ((n : ℝ) * Real.qaryEntropyBase q ((m : ℝ) / n)) / (n + 1 : ℝ) ≤
@@ -267,6 +290,7 @@ theorem rpow_qaryEntropyBase_div_le_hammingSphereVolume {q n m : ℕ} (hq : 2 �
       show (q : ℝ) ^ ((n : ℝ) * Real.qaryEntropyBase q p) * ((n.choose m : ℝ) *
         (p ^ m * (1 - p) ^ (n - m))) = (n.choose m : ℝ) * ((q : ℝ) ^ ((n : ℝ) *
         Real.qaryEntropyBase q p) * (p ^ m * (1 - p) ^ (n - m))) by ring]
+
 /-- **Upper entropy bound on Hamming ball volume** (`r / n ≤ 1 - 1 / q`). -/
 theorem hammingBallVolume_le_rpow_qaryEntropyBase {q n r : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n)
     (hr : (r : ℝ) / n ≤ 1 - 1 / (q : ℝ)) :
@@ -306,6 +330,7 @@ theorem hammingBallVolume_le_rpow_qaryEntropyBase {q n r : ℕ} (hq : 2 ≤ q) (
   have hinv : (1 - p) ^ n * (1 - p)⁻¹ ^ n = 1 := by rw [← mul_pow, mul_inv_cancel₀ hp1.ne', one_pow]
   have hpos : 0 < lam ^ r * (1 - p) ^ n := by positivity
   nlinarith
+
 /-- **Floored upper entropy bound on Hamming ball volume** (`ρ ∈ [0, 1 - 1 / q]`). -/
 theorem hammingBallVolume_floor_le_rpow_qaryEntropyBase {q n : ℕ} {ρ : ℝ} (hq : 2 ≤ q) (hn : 1 ≤ n)
     (hρ : ρ ∈ Icc (0 : ℝ) (1 - 1 / (q : ℝ))) :
@@ -317,6 +342,7 @@ theorem hammingBallVolume_floor_le_rpow_qaryEntropyBase {q n : ℕ} {ρ : ℝ} (
     (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (by omega : 1 ≤ q))
       (mul_le_mul_of_nonneg_left ((Real.qaryEntropyBase_strictMonoOn hq).monotoneOn
         ⟨by positivity, hle_ρ.trans hρ.2⟩ hρ hle_ρ) hn0.le))
+
 /-- **Lower entropy bound on Hamming ball volume**: `q ^ (n * H_q(r / n)) / (n + 1) ≤ V_q(n, r)`. -/
 theorem rpow_qaryEntropyBase_div_le_hammingBallVolume {q n r : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n)
     (hr : r ≤ n) : (q : ℝ) ^ ((n : ℝ) * Real.qaryEntropyBase q ((r : ℝ) / n)) / (n + 1 : ℝ) ≤
@@ -325,10 +351,12 @@ theorem rpow_qaryEntropyBase_div_le_hammingBallVolume {q n r : ℕ} (hq : 2 ≤ 
   rw [hammingBallVolume_eq_sum_hammingSphereVolume]; exact Finset.single_le_sum
     (f := fun j ↦ hammingSphereVolume q n j) (fun _ _ ↦ Nat.zero_le _)
     (Finset.mem_range.mpr (Nat.lt_succ_self r))
+
 private lemma hammingBallVolume_mono_radius (q n : ℕ) {r₁ r₂ : ℕ} (hr : r₁ ≤ r₂) :
     hammingBallVolume q n r₁ ≤ hammingBallVolume q n r₂ := by
   rw [hammingBallVolume_eq_sum_hammingSphereVolume, hammingBallVolume_eq_sum_hammingSphereVolume]
   exact Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ hr))
+
 /-- For `1 ≤ q`, the Hamming ball volume `V_q(n, r)` is at most `q ^ n`. -/
 theorem hammingBallVolume_le_pow {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) :
     hammingBallVolume q n r ≤ q ^ n := by
@@ -337,12 +365,14 @@ theorem hammingBallVolume_le_pow {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) :
   · rw [hammingBallVolume_eq_sum_hammingSphereVolume, ← sum_hammingSphereVolume_eq_pow hq n]
     exact (Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hnr)) fun j _ hj ↦
       hammingSphereVolume_eq_zero_of_lt q (by rw [Finset.mem_range] at hj; omega)).ge
+
 private lemma tendsto_logb_linear_div {q a b : ℝ} (ha : 0 < a) :
     Tendsto (fun n : ℕ ↦ Real.logb q ((n : ℝ) * a + b) / (n : ℝ)) atTop (nhds 0) :=
   ((Real.tendsto_pow_logb_div_mul_add_atTop (b := q) a⁻¹ (-b / a) 1 (inv_ne_zero ha.ne')).comp
     ((Tendsto.atTop_mul_const ha tendsto_natCast_atTop_atTop).atTop_add tendsto_const_nhds)).congr'
     (by filter_upwards [Filter.eventually_ge_atTop 1] with n _; dsimp [Function.comp_def]
         rw [pow_one, show a⁻¹ * ((n : ℝ) * a + b) + -b / a = (n : ℝ) by field_simp [ha.ne']; ring])
+
 private lemma tendsto_floor_mul_div {ρ : ℝ} (hρ : 0 ≤ ρ) :
     Tendsto (fun n : ℕ ↦ ((⌊ρ * (n : ℝ)⌋₊ : ℕ) : ℝ) / (n : ℝ)) atTop (nhds ρ) := by
   have hlo : Tendsto (fun n : ℕ ↦ ρ - 1 / (n : ℝ)) atTop (nhds ρ) := by
@@ -354,6 +384,7 @@ private lemma tendsto_floor_mul_div {ρ : ℝ} (hρ : 0 ≤ ρ) :
     linarith [Nat.lt_floor_add_one (ρ * (n : ℝ))]
   · filter_upwards [Filter.eventually_ge_atTop 1] with n hn; have hn0 : (0 : ℝ) < n := by positivity
     exact (div_le_iff₀ hn0).mpr (Nat.floor_le (mul_nonneg hρ hn0.le))
+
 /-- **Asymptotic Hamming ball log-volume limit** (`ρ ∈ [0, 1 - 1 / q]`): `→ H_q(ρ)`. -/
 theorem tendsto_logb_hammingBallVolume_div {q : ℕ} {ρ : ℝ} (hq : 2 ≤ q)
     (hρ : ρ ∈ Icc (0 : ℝ) (1 - 1 / (q : ℝ))) :
@@ -376,6 +407,7 @@ theorem tendsto_logb_hammingBallVolume_div {q : ℕ} {ρ : ℝ} (hq : 2 ≤ q)
     have hlog := Real.logb_le_logb_of_le hq1 (by exact_mod_cast hammingBallVolume_pos q n ⌊ρ * n⌋₊)
       (hammingBallVolume_floor_le_rpow_qaryEntropyBase hq hn hρ)
     rw [Real.logb_rpow (by positivity) hq1.ne'] at hlog; rw [div_le_iff₀ hn0]; linarith
+
 /-- **Asymptotic Hamming ball log-volume limit** (`ρ ≥ 1 - 1 / q`): `→ 1`. -/
 theorem tendsto_logb_hammingBallVolume_div_of_ge {q : ℕ} {ρ : ℝ} (hq : 2 ≤ q)
     (hρ : 1 - 1 / (q : ℝ) ≤ ρ) :
@@ -395,6 +427,7 @@ theorem tendsto_logb_hammingBallVolume_div_of_ge {q : ℕ} {ρ : ℝ} (hq : 2 �
       (by exact_mod_cast hammingBallVolume_le_pow (by omega) n _ :
         (hammingBallVolume q n ⌊ρ * n⌋₊ : ℝ) ≤ (q : ℝ) ^ n)
     rw [Real.logb_pow, Real.logb_self_eq_one hq1, mul_one] at hlog; rw [div_le_iff₀ hn0]; linarith
+
 private lemma tendsto_covering_rate_sandwich {q : ℕ} {ρ L : ℝ} {f err : ℕ → ℝ}
     (hV : Tendsto (fun n : ℕ ↦ Real.logb q (hammingBallVolume q n ⌊ρ * n⌋₊) / n) atTop (nhds L))
     (herr : Tendsto err atTop (nhds 0)) (hlo : ∀ᶠ n : ℕ in atTop,
@@ -419,9 +452,11 @@ section MinCoveringCard
 covering radius $\le r$. -/
 noncomputable def minCoveringCard (q n r : ℕ) : ℕ :=
   sInf {M : ℕ | ∃ C : Set (Fin n → Fin q), C.Nonempty ∧ Nat.card C = M ∧ coveringRadius C ≤ r}
+
 theorem minCoveringCard_def (q n r : ℕ) : minCoveringCard q n r =
     sInf {M : ℕ | ∃ C : Set (Fin n → Fin q), C.Nonempty ∧ Nat.card C = M ∧ coveringRadius C ≤ r} :=
   rfl
+
 /-- For `1 ≤ q`, `minCoveringCard q n r` is attained by a nonempty code of covering radius `≤ r`. -/
 theorem exists_code_of_minCoveringCard {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) :
     ∃ C : Set (Fin n → Fin q), C.Nonempty ∧ Nat.card C = minCoveringCard q n r ∧
@@ -433,21 +468,25 @@ theorem exists_code_of_minCoveringCard {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) :
     ⟨Nat.card (Set.univ : Set (Fin n → Fin q)), Set.univ, Set.univ_nonempty, rfl,
       (coveringRadius_le_iff Set.univ_nonempty).mpr fun y ↦
         ⟨y, Set.mem_univ y, self_mem_hammingBall y r⟩⟩
+
 /-- Any nonempty code `C` with `coveringRadius C ≤ r` upper-bounds `minCoveringCard q n r`. -/
 theorem minCoveringCard_le_natCard {q n r : ℕ} {C : Set (Fin n → Fin q)} (hC : C.Nonempty)
     (hr : coveringRadius C ≤ r) : minCoveringCard q n r ≤ Nat.card C := by
   rw [minCoveringCard_def]; exact Nat.sInf_le ⟨C, hC, rfl, hr⟩
+
 /-- **Sphere-covering lower bound**: `q ^ n ≤ minCoveringCard q n r * V_q(n, r)`. -/
 theorem pow_le_minCoveringCard_mul_hammingBallVolume {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) :
     q ^ n ≤ minCoveringCard q n r * hammingBallVolume q n r := by
   obtain ⟨C, hC, hcard, hr⟩ := exists_code_of_minCoveringCard hq n r
   simpa [hcard, Fintype.card_fin] using
     pow_le_natCard_mul_hammingBallVolume_of_coveringRadius_le hC hr
+
 /-- For `1 ≤ q`, `minCoveringCard q n r` is strictly positive. -/
 theorem minCoveringCard_pos {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) : 0 < minCoveringCard q n r := by
   have h := pow_le_minCoveringCard_mul_hammingBallVolume hq n r
   have hpow : 0 < q ^ n := pow_pos (by omega : 0 < q) n
   exact Nat.pos_of_ne_zero fun h0 ↦ by rw [h0, zero_mul] at h; omega
+
 /-- For `1 ≤ q`, `minCoveringCard q n r ≤ q ^ n`. -/
 theorem minCoveringCard_le_pow {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) : minCoveringCard q n r ≤ q ^ n := by
   have : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
@@ -455,6 +494,7 @@ theorem minCoveringCard_le_pow {q : ℕ} (hq : 1 ≤ q) (n r : ℕ) : minCoverin
     minCoveringCard_le_natCard (C := (Set.univ : Set (Fin n → Fin q))) Set.univ_nonempty
       ((coveringRadius_le_iff Set.univ_nonempty).mpr fun y ↦
         ⟨y, Set.mem_univ y, self_mem_hammingBall y r⟩)
+
 /-- Whenever `n ≤ r` and `1 ≤ q`, `minCoveringCard q n r = 1`. -/
 theorem minCoveringCard_eq_one_of_le {q : ℕ} (hq : 1 ≤ q) {n r : ℕ} (hr : n ≤ r) :
     minCoveringCard q n r = 1 := by
@@ -465,6 +505,7 @@ theorem minCoveringCard_eq_one_of_le {q : ℕ} (hq : 1 ≤ q) {n r : ℕ} (hr : 
         (by simpa [Fintype.card_fin]))⟩)
   have hpos := minCoveringCard_pos hq n r
   simp only [Nat.card_eq_fintype_card, Set.card_singleton] at hle; omega
+
 /-- Concrete `[Nontrivial]` witness: `K_2(3, 1) = 2` (attained by the binary repetition code). -/
 theorem minCoveringCard_two_three_one : minCoveringCard 2 3 1 = 2 := by
   have hlb : 2 ≤ minCoveringCard 2 3 1 := by
@@ -488,6 +529,7 @@ theorem minCoveringCard_two_three_one : minCoveringCard 2 3 1 = 2 := by
     classical
     rw [Nat.card_eq_fintype_card, ← Set.toFinset_card]; simp [Finset.card_pair hne]
   omega
+
 /-- **Greedy nonlinear covering**: `∃ C ⊆ ι → α` nonempty with `coveringRadius C ≤ r` and
 `|C| ≤ q^n * log(q^n) / V_q(n, r) + 1`. -/
 theorem exists_code_greedy_covering {ι α : Type*} [Fintype ι] [Fintype α] [Nonempty α]
@@ -565,6 +607,7 @@ theorem exists_code_greedy_covering {ι α : Type*} [Fintype ι] [Fintype α] [N
   · rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
     exact (Nat.cast_le.mpr hScard).trans
       (by simp only [m, Nat.cast_add, Nat.cast_one]; linarith [Nat.floor_le ht0])
+
 private lemma tendsto_logb_minCoveringCard_div_aux {q : ℕ} {ρ L : ℝ} (hq : 2 ≤ q)
     (hV : Tendsto (fun n : ℕ ↦ Real.logb q (hammingBallVolume q n ⌊ρ * n⌋₊) / n) atTop (nhds L)) :
     Tendsto (fun n : ℕ ↦ Real.logb q (minCoveringCard q n ⌊ρ * n⌋₊) / n) atTop (nhds (1 - L)) := by
@@ -603,12 +646,14 @@ private lemma tendsto_logb_minCoveringCard_div_aux {q : ℕ} {ρ L : ℝ} (hq : 
     rw [Real.logb_div (by positivity) hV0.ne', Real.logb_mul (by positivity) (by positivity),
       Real.logb_pow, Real.logb_self_eq_one hq1, mul_one] at hlog
     rw [mul_div_cancel₀ _ hn0.ne', mul_div_cancel₀ _ hn0.ne']; linarith
+
 /-- **First-order optimal covering rate** (`ρ ∈ [0, 1 - 1 / q]`): `→ 1 - H_q(ρ)`. -/
 theorem tendsto_logb_minCoveringCard_div {q : ℕ} {ρ : ℝ} (hq : 2 ≤ q)
     (hρ : ρ ∈ Icc (0 : ℝ) (1 - 1 / (q : ℝ))) :
     Tendsto (fun n : ℕ ↦ Real.logb q (minCoveringCard q n ⌊ρ * n⌋₊) / n)
       atTop (nhds (1 - Real.qaryEntropyBase q ρ)) :=
   tendsto_logb_minCoveringCard_div_aux hq (tendsto_logb_hammingBallVolume_div hq hρ)
+
 /-- **First-order optimal covering rate** (`ρ ≥ 1 - 1 / q`): `→ 0`. -/
 theorem tendsto_logb_minCoveringCard_div_of_ge {q : ℕ} {ρ : ℝ} (hq : 2 ≤ q)
     (hρ : 1 - 1 / (q : ℝ) ≤ ρ) :
@@ -623,6 +668,7 @@ noncomputable def minLinearCoveringDim (F : Type*) [Field F] [Fintype F] (n r : 
   classical
   exact sInf {k : ℕ | ∃ C : LinearCode F (Fin n), Module.finrank F C = k ∧
     coveringRadius (C : Set (Fin n → F)) ≤ r}
+
 theorem minLinearCoveringDim_def (F : Type*) [Field F] [Fintype F] [DecidableEq F] (n r : ℕ) :
     minLinearCoveringDim F n r = sInf {k : ℕ | ∃ C : LinearCode F (Fin n),
       Module.finrank F C = k ∧ coveringRadius (C : Set (Fin n → F)) ≤ r} := by
@@ -630,6 +676,7 @@ theorem minLinearCoveringDim_def (F : Type*) [Field F] [Fintype F] [DecidableEq 
   exact exists_congr fun C ↦ and_congr_right fun _ ↦ by
     rw [show @coveringRadius (Fin n) F _ _ (Classical.decEq F) (C : Set (Fin n → F)) =
       coveringRadius (C : Set (Fin n → F)) by congr 1]
+
 /-- `minLinearCoveringDim F n r` is attained by a linear code of covering radius `≤ r`. -/
 theorem exists_linearCode_of_minLinearCoveringDim (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     (n r : ℕ) : ∃ C : LinearCode F (Fin n), Module.finrank F C = minLinearCoveringDim F n r ∧
@@ -641,11 +688,13 @@ theorem exists_linearCode_of_minLinearCoveringDim (F : Type*) [Field F] [Fintype
     ⟨Module.finrank F (⊤ : LinearCode F (Fin n)), ⊤, rfl,
       (coveringRadius_le_iff ⟨0, Submodule.zero_mem ⊤⟩).mpr fun y ↦
         ⟨y, Submodule.mem_top, self_mem_hammingBall y r⟩⟩
+
 /-- Any linear code with `coveringRadius C ≤ r` upper-bounds `minLinearCoveringDim F n r`. -/
 theorem minLinearCoveringDim_le_finrank {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     {n r : ℕ} {C : LinearCode F (Fin n)} (hr : coveringRadius (C : Set (Fin n → F)) ≤ r) :
     minLinearCoveringDim F n r ≤ Module.finrank F C := by
   rw [minLinearCoveringDim_def]; exact Nat.sInf_le ⟨C, rfl, hr⟩
+
 /-- **Sphere-covering lower bound**: `|F|^n ≤ |F|^(minLinearCoveringDim F n r) * V_{|F|}(n, r)`. -/
 theorem pow_le_pow_minLinearCoveringDim_mul_hammingBallVolume (F : Type*) [Field F] [Fintype F]
     (n r : ℕ) : Fintype.card F ^ n ≤
@@ -657,6 +706,7 @@ theorem pow_le_pow_minLinearCoveringDim_mul_hammingBallVolume (F : Type*) [Field
     change Nat.card C = Fintype.card F ^ Module.finrank F C
     rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F) (V := C)]
   rwa [hcard, hdim, Fintype.card_fin] at hcov
+
 /-- The minimal linear covering dimension never exceeds the block length `n`. -/
 theorem minLinearCoveringDim_le (F : Type*) [Field F] [Fintype F] (n r : ℕ) :
     minLinearCoveringDim F n r ≤ n := by
@@ -665,6 +715,7 @@ theorem minLinearCoveringDim_le (F : Type*) [Field F] [Fintype F] (n r : ℕ) :
     minLinearCoveringDim_le_finrank (C := (⊤ : LinearCode F (Fin n)))
       ((coveringRadius_le_iff ⟨0, Submodule.zero_mem ⊤⟩).mpr fun y ↦
         ⟨y, Submodule.mem_top, self_mem_hammingBall y r⟩)
+
 /-- Whenever `n ≤ r`, `minLinearCoveringDim F n r = 0`. -/
 theorem minLinearCoveringDim_eq_zero_of_le (F : Type*) [Field F] [Fintype F] {n r : ℕ}
     (hr : n ≤ r) : minLinearCoveringDim F n r = 0 := by
@@ -673,6 +724,7 @@ theorem minLinearCoveringDim_eq_zero_of_le (F : Type*) [Field F] [Fintype F] {n 
     ((coveringRadius_le_iff ⟨0, Submodule.zero_mem ⊥⟩).mpr fun y ↦ ⟨0, Submodule.zero_mem ⊥,
       mem_hammingBall.mpr ((hammingDist_le_card_fintype (x := 0) (y := y)).trans
         (by simpa [Fintype.card_fin]))⟩)
+
 /-- Concrete `[Nontrivial]` witness: `minLinearCoveringDim (ZMod 2) 3 1 = 1` (repetition code). -/
 theorem minLinearCoveringDim_zmod_two_three_one : minLinearCoveringDim (ZMod 2) 3 1 = 1 := by
   classical
@@ -702,6 +754,7 @@ private lemma card_filter_equiv_image {α β : Type*} [Fintype α] [DecidableEq 
     (fun _ _ _ _ h ↦ e.injective h)
     (fun b hb ↦ ⟨e.symm b, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hb⟩,
       e.apply_symm_apply b⟩)
+
 /-- **Cohen–Frankl coset-squaring**: adjoining `span F {v}` satisfies `|U'| * |F|^|ι| ≤ |U|^2`. -/
 theorem exists_add_span_uncovered_sq_le {F ι : Type*} [Field F] [Fintype F] [DecidableEq F]
     [Fintype ι] (C : LinearCode F ι) (r : ℕ) :
@@ -736,6 +789,7 @@ theorem exists_add_span_uncovered_sq_le {F ι : Type*} [Field F] [Fintype F] [De
   exact (by simp [Finset.sum_const, Fintype.card_pi, mul_comm] :
     (U' v).card * Fintype.card F ^ Fintype.card ι = ∑ _z : ι → F, (U' v).card).trans_le
     ((Finset.sum_le_sum fun z hz ↦ hv_min z hz).trans hsum_le)
+
 private lemma card_zero_mul_le_of_moments {Ω : Type*} [Fintype Ω] (X : Ω → ℝ) {μ : ℝ} (hμ : 0 < μ)
     (h1 : ∑ ω, X ω = Fintype.card Ω * μ) (h2 : ∑ ω, (X ω) ^ 2 ≤ Fintype.card Ω * (μ + μ ^ 2))
     (T : Finset Ω) (hT : ∀ ω ∈ T, X ω = 0) : (T.card : ℝ) * μ ≤ Fintype.card Ω := by
@@ -749,6 +803,7 @@ private lemma card_zero_mul_le_of_moments {Ω : Type*} [Fintype Ω] (X : Ω → 
       ((Finset.sum_le_sum fun ω hω ↦ by rw [hT ω hω]; simp).trans
         (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _))
   rw [h1] at hexp; nlinarith
+
 private lemma card_affine_pair_hits {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]
     [DecidableEq ι] (k : ℕ) (S₁ S₂ : Finset (ι → F)) {u₁ u₂ : Fin k → F} (hne : u₁ ≠ u₂) :
     (Fintype.card F ^ Fintype.card ι) *
@@ -797,6 +852,7 @@ private lemma card_affine_pair_hits {F ι : Type*} [Field F] [Fintype F] [Decida
         ext ⟨x, g, b⟩; simp [e, ← hws],
     Finset.card_product, Finset.card_product, Finset.card_product] at h
   simpa [Fintype.card_fun] using h
+
 private lemma exists_linearCode_chebyshev_init {F ι : Type*} [Field F] [Fintype F] [DecidableEq F]
     [Fintype ι] (k r : ℕ) : ∃ C : LinearCode F ι, Module.finrank F C ≤ k + 1 ∧
       Nat.card {y : ι → F | ∀ c ∈ C, y ∉ hammingBall c r} *
@@ -927,6 +983,7 @@ private lemma exists_linearCode_chebyshev_init {F ι : Type*} [Field F] [Fintype
   have hΩr : (0 : ℝ) < Fintype.card Ω := by exact_mod_cast hΩ_pos
   have hmul := mul_le_mul_of_nonneg_right havg (by positivity : 0 ≤ (M : ℝ) * (V : ℝ))
   exact_mod_cast (by nlinarith : ((unc ω).card : ℝ) * ((M : ℝ) * (V : ℝ)) ≤ (N : ℝ) ^ 2)
+
 /-- **Cohen–Frankl linear covering bound**: `∃ C : LinearCode F ι` with `coveringRadius C ≤ r` and
 `finrank F C ≤ Nat.clog q (2 * q ^ n / V_q(n, r) + 1) + Nat.clog 2 (Nat.clog 2 (q ^ n + 1)) + 1`. -/
 theorem exists_linearCode_covering_bound {F ι : Type*} [Field F] [Fintype F] [DecidableEq F]
@@ -977,6 +1034,7 @@ theorem exists_linearCode_covering_bound {F ι : Type*} [Field F] [Fintype F] [D
   have hpos : 0 < Nat.card {z : ι → F | ∀ c ∈ C, z ∉ hammingBall c r} := by
     rw [Nat.card_eq_fintype_card]; exact Fintype.card_pos_iff.mpr ⟨⟨y, hnot⟩⟩
   omega
+
 private lemma clog_cast_le_logb_add_one {b m : ℕ} (hb : 2 ≤ b) (hm : 1 ≤ m) :
     (Nat.clog b m : ℝ) ≤ Real.logb b m + 1 := by
   have hb1 : (1 : ℝ) < b := by exact_mod_cast (by omega : 1 < b)
@@ -986,6 +1044,7 @@ private lemma clog_cast_le_logb_add_one {b m : ℕ} (hb : 2 ≤ b) (hm : 1 ≤ m
       (b : ℝ) ^ (Nat.clog b m).pred < (m : ℝ))
   rw [Real.logb_pow, Real.logb_self_eq_one hb1, mul_one, Nat.pred_eq_sub_one,
     Nat.cast_sub (Nat.clog_pos (by omega) hm1), Nat.cast_one] at hlog; linarith
+
 private lemma tendsto_minLinearCoveringDim_div_aux {F : Type*} [Field F] [Fintype F] {ρ L : ℝ}
     (hV : Tendsto (fun n : ℕ ↦ Real.logb (Fintype.card F)
       (hammingBallVolume (Fintype.card F) n ⌊ρ * n⌋₊) / n) atTop (nhds L)) :
@@ -1048,12 +1107,14 @@ private lemma tendsto_minLinearCoveringDim_div_aux {F : Type*} [Field F] [Fintyp
         (by linarith : (Nat.clog 2 (q ^ n + 1) : ℝ) ≤ (n : ℝ) * Real.logb 2 q + 3)
       linarith
     rw [mul_div_cancel₀ _ hn0.ne', mul_div_cancel₀ _ hn0.ne']; linarith
+
 /-- **First-order optimal linear covering rate** (`ρ ∈ [0, 1 - 1 / |F|]`): `→ 1 - H_q(ρ)`. -/
 theorem tendsto_minLinearCoveringDim_div {F : Type*} [Field F] [Fintype F] {ρ : ℝ}
     (hρ : ρ ∈ Icc (0 : ℝ) (1 - 1 / (Fintype.card F : ℝ))) :
     Tendsto (fun n : ℕ ↦ (minLinearCoveringDim F n ⌊ρ * n⌋₊ : ℝ) / n)
       atTop (nhds (1 - Real.qaryEntropyBase (Fintype.card F) ρ)) :=
   tendsto_minLinearCoveringDim_div_aux (tendsto_logb_hammingBallVolume_div Fintype.one_lt_card hρ)
+
 /-- **First-order optimal linear covering rate** (`ρ ≥ 1 - 1 / |F|`): `→ 0`. -/
 theorem tendsto_minLinearCoveringDim_div_of_ge {F : Type*} [Field F] [Fintype F] {ρ : ℝ}
     (hρ : 1 - 1 / (Fintype.card F : ℝ) ≤ ρ) :

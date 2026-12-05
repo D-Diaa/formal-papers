@@ -883,8 +883,10 @@ section Witnesses
 
 /-- Local primality witness `Fact (Nat.Prime 3)` for finite-field witnesses over $\mathbb{F}_3$. -/
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 /-- Local primality witness `Fact (Nat.Prime 5)` for finite-field witnesses over $\mathbb{F}_5$. -/
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 /-- Local primality witness `Fact (Nat.Prime 7)` for finite-field witnesses over $\mathbb{F}_7$. -/
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 

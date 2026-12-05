@@ -81,15 +81,20 @@ lemma ext {u v : FuzzySupSpace X} (h : ∀ x, u x = v x) : u = v :=
 
 /-- Extracting `toNormal` from `ofNormal u` returns `u`. -/
 @[simp] lemma toNormal_ofNormal (u : NormalFuzzySet X) : (ofNormal u).toNormal = u := rfl
+
 /-- Wrapping `u.toNormal` in `ofNormal` returns `u`. -/
 @[simp, grind =] lemma ofNormal_toNormal (u : FuzzySupSpace X) : ofNormal u.toNormal = u := rfl
+
 /-- Coercion of `ofNormal u` to a function `X → unitInterval` equals `⇑u`. -/
 lemma coe_ofNormal (u : NormalFuzzySet X) : ⇑(ofNormal u) = u := rfl
+
 /-- Pointwise evaluation of `ofNormal u` equals `u x`. -/
 @[simp, grind =] lemma ofNormal_apply (u : NormalFuzzySet X) (x : X) : ofNormal u x = u x := rfl
+
 /-- `FuzzySupSpace.ofNormal` is injective. -/
 lemma ofNormal_injective : Function.Injective (ofNormal : NormalFuzzySet X → FuzzySupSpace X) :=
   fun _ _ h ↦ congrArg toNormal h
+
 /-- `FuzzySupSpace.toNormal` is injective. -/
 lemma toNormal_injective : Function.Injective (toNormal : FuzzySupSpace X → NormalFuzzySet X) :=
   fun u v h ↦ by rw [← ofNormal_toNormal u, ← ofNormal_toNormal v, h]
@@ -104,6 +109,7 @@ def equivNormalFuzzySet : FuzzySupSpace X ≃ NormalFuzzySet X where
 /-- Forward evaluation of `equivNormalFuzzySet`. -/
 @[simp, grind =] lemma equivNormalFuzzySet_apply (u : FuzzySupSpace X) :
     equivNormalFuzzySet u = u.toNormal := rfl
+
 /-- Inverse evaluation of `equivNormalFuzzySet`. -/
 @[simp, grind =] lemma equivNormalFuzzySet_symm_apply (u : NormalFuzzySet X) :
     equivNormalFuzzySet.symm u = ofNormal u := rfl
@@ -116,9 +122,11 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X]
 /-- Characteristic normal fuzzy set $\chi_K$ embedded into `FuzzySupSpace X`. -/
 noncomputable def ofCompact (K : TopologicalSpace.NonemptyCompacts X) : FuzzySupSpace X :=
   ofNormal (NormalFuzzySet.ofCompact K)
+
 /-- Underlying normal fuzzy set of `FuzzySupSpace.ofCompact K`. -/
 @[simp, grind =] lemma toNormal_ofCompact (K : TopologicalSpace.NonemptyCompacts X) :
     (ofCompact K).toNormal = NormalFuzzySet.ofCompact K := rfl
+
 /-- The characteristic embedding `ofCompact` into `FuzzySupSpace X` is injective. -/
 lemma ofCompact_injective :
     Function.Injective (ofCompact : TopologicalSpace.NonemptyCompacts X → FuzzySupSpace X) :=
@@ -128,12 +136,15 @@ lemma ofCompact_injective :
 noncomputable def zadehMap (f : X → X) (hf : Continuous f) (u : FuzzySupSpace X) :
     FuzzySupSpace X :=
   ofNormal (u.toNormal.zadehMap f hf)
+
 /-- Definitional unfolding of `FuzzySupSpace.zadehMap`. -/
 lemma zadehMap_def (f : X → X) (hf : Continuous f) (u : FuzzySupSpace X) :
     zadehMap f hf u = ofNormal (u.toNormal.zadehMap f hf) := rfl
+
 /-- Pointwise evaluation of `FuzzySupSpace.zadehMap`. -/
 lemma zadehMap_apply (f : X → X) (hf : Continuous f) (u : FuzzySupSpace X) (y : X) :
     zadehMap f hf u y = u.toNormal.zadehMap f hf y := rfl
+
 /-- Underlying normal fuzzy set of `zadehMap f hf u`. -/
 @[simp, grind =] lemma toNormal_zadehMap (f : X → X) (hf : Continuous f) (u : FuzzySupSpace X) :
     (zadehMap f hf u).toNormal = u.toNormal.zadehMap f hf := rfl
@@ -207,26 +218,32 @@ lemma bddAbove_range_dist_levelCompact (u v : NormalFuzzySet X) :
 lemma dist_levelCompact_le_supDist (u v : NormalFuzzySet X) (α : unitInterval) :
     dist (u.levelCompact α) (v.levelCompact α) ≤ supDist u v :=
   le_csSup (bddAbove_range_dist_levelCompact u v) ⟨α, rfl⟩
+
 /-- Upper bound criterion for `supDist u v`: if every level-cut Hausdorff distance is at most `r`,
 then `supDist u v ≤ r`. -/
 lemma supDist_le {u v : NormalFuzzySet X} {r : ℝ}
     (h : ∀ α : unitInterval, dist (u.levelCompact α) (v.levelCompact α) ≤ r) :
     supDist u v ≤ r :=
   csSup_le (Set.range_nonempty _) (Set.forall_mem_range.mpr h)
+
 /-- `supDist u v` is nonnegative. -/
 lemma supDist_nonneg (u v : NormalFuzzySet X) : 0 ≤ supDist u v :=
   dist_nonneg.trans (dist_levelCompact_le_supDist u v 0)
+
 /-- The supremum distance from `u` to itself vanishes. -/
 @[simp] lemma supDist_self (u : NormalFuzzySet X) : supDist u u = 0 :=
   le_antisymm (supDist_le fun _ ↦ by simp) (supDist_nonneg u u)
+
 /-- Symmetry of `supDist`. -/
 lemma supDist_comm (u v : NormalFuzzySet X) : supDist u v = supDist v u := by
   simp only [supDist_def, dist_comm]
+
 /-- Triangle inequality for `supDist`. -/
 lemma supDist_triangle (u v w : NormalFuzzySet X) :
     supDist u w ≤ supDist u v + supDist v w :=
   supDist_le fun α ↦ (dist_triangle _ (v.levelCompact α) _).trans
     (add_le_add (dist_levelCompact_le_supDist u v α) (dist_levelCompact_le_supDist v w α))
+
 /-- If `supDist u v = 0`, then `u = v`. -/
 lemma eq_of_supDist_eq_zero {u v : NormalFuzzySet X} (h : supDist u v = 0) : u = v :=
   NormalFuzzySet.ext_levelCompact_iff.mpr fun α ↦ eq_of_dist_eq_zero
@@ -250,10 +267,12 @@ noncomputable instance instMetricSpace : MetricSpace (FuzzySupSpace X) where
 /-- The distance on `FuzzySupSpace X` equals `supDist u.toNormal v.toNormal`. -/
 @[simp, grind =] lemma dist_eq (u v : FuzzySupSpace X) :
     dist u v = supDist u.toNormal v.toNormal := rfl
+
 /-- Each level-cut Hausdorff distance is bounded above by the distance in `FuzzySupSpace X`. -/
 lemma dist_levelCompact_le_dist (u v : FuzzySupSpace X) (α : unitInterval) :
     dist (u.toNormal.levelCompact α) (v.toNormal.levelCompact α) ≤ dist u v :=
   dist_levelCompact_le_supDist u.toNormal v.toNormal α
+
 /-- Upper bound criterion for `dist` in `FuzzySupSpace X`. -/
 lemma dist_le_of_forall {u v : FuzzySupSpace X} {r : ℝ}
     (h : ∀ α : unitInterval, dist (u.toNormal.levelCompact α) (v.toNormal.levelCompact α) ≤ r) :

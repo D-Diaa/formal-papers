@@ -452,12 +452,16 @@ variable {σ : Type u} {R : Type v} [CommSemiring R]
 theorem InversePoly.ext {x y : InversePoly σ R} (h : ∀ α, x α = y α) : x = y := Finsupp.ext h
 
 @[simp] theorem InversePoly.zero_apply (α : σ →₀ ℕ) : (0 : InversePoly σ R) α = 0 := rfl
+
 @[simp] theorem InversePoly.add_apply (x y : InversePoly σ R) (α : σ →₀ ℕ) :
     (x + y) α = x α + y α := rfl
+
 @[simp] theorem InversePoly.smul_apply (r : R) (x : InversePoly σ R) (α : σ →₀ ℕ) :
     (r • x) α = r * x α := rfl
+
 @[simp] theorem InversePoly.toFinsupp_apply (x : InversePoly σ R) (α : σ →₀ ℕ) :
     InversePoly.toFinsupp σ R x α = x α := rfl
+
 @[simp] theorem InversePoly.toFinsupp_symm_apply (f : (σ →₀ ℕ) →₀ R) (α : σ →₀ ℕ) :
     (InversePoly.toFinsupp σ R).symm f α = f α := rfl
 
@@ -474,8 +478,10 @@ def invMonomial (α : σ →₀ ℕ) (r : R) : InversePoly σ R := Finsupp.singl
 
 @[simp] theorem invMonomial_apply [DecidableEq σ] (α β : σ →₀ ℕ) (r : R) :
     (invMonomial α r) β = if α = β then r else 0 := Finsupp.single_apply
+
 @[simp] theorem invMonomial_apply_self (α : σ →₀ ℕ) (r : R) : (invMonomial α r) α = r :=
   Finsupp.single_eq_same
+
 @[simp] theorem invMonomial_zero (α : σ →₀ ℕ) : invMonomial α (0 : R) = 0 := Finsupp.single_zero α
 
 theorem invMonomial_add (α : σ →₀ ℕ) (r s : R) :

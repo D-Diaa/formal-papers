@@ -83,6 +83,7 @@ theorem IsHorizontallyWeaklyConformalAtWith.laplaceBeltrami_comp {φ : M → N} 
   simp only [B, LinearMap.mk₂_apply, smul_eq_mul,
     ← Manifold.laplaceBeltrami_eq_sum_hessian J u (φ x) bF] at hsum
   rw [hsum]
+
 /-- **Pointwise Laplace–Beltrami intertwining** at a point where `φ` is harmonic and horizontally
 weakly conformal with dilation `c`: `Δ_M(u ∘ φ)(x) = c ^ 2 * Δ_N u(φ x)`. -/
 theorem IsHorizontallyWeaklyConformalAtWith.laplaceBeltrami_comp_of_isHarmonicMapAt
@@ -91,6 +92,7 @@ theorem IsHorizontallyWeaklyConformalAtWith.laplaceBeltrami_comp_of_isHarmonicMa
     Manifold.laplaceBeltrami I (u ∘ φ) x = c ^ 2 * Manifold.laplaceBeltrami J u (φ x) := by
   rcases Manifold.isHarmonicMapAt_iff.mp hharm with ⟨hφ, hτ⟩
   rw [hconf.laplaceBeltrami_comp hφ hu, hτ, inner_zero_right, zero_add]
+
 /-- **Global Laplace–Beltrami intertwining** for a harmonic map `φ : M → N` that is horizontally
 weakly conformal with dilation `lam : M → ℝ`: `Δ_M(u ∘ φ)(x) = lam x ^ 2 * Δ_N u(φ x)`. -/
 theorem IsHorizontallyWeaklyConformalWith.laplaceBeltrami_comp_of_isHarmonicMap
@@ -100,6 +102,7 @@ theorem IsHorizontallyWeaklyConformalWith.laplaceBeltrami_comp_of_isHarmonicMap
     Manifold.laplaceBeltrami I (u ∘ φ) x = lam x ^ 2 * Manifold.laplaceBeltrami J u (φ x) :=
   (isHorizontallyWeaklyConformalWith_iff.mp hconf x).laplaceBeltrami_comp_of_isHarmonicMapAt
     (hharm.isHarmonicMapAt x) hu
+
 /-- **Fuglede–Ishihara sufficiency (explicit dilation):** every `C²` harmonic map that is
 horizontally weakly conformal with dilation `lam` is a harmonic morphism. -/
 theorem IsHorizontallyWeaklyConformalWith.isHarmonicMorphism_of_isHarmonicMap
@@ -110,6 +113,7 @@ theorem IsHorizontallyWeaklyConformalWith.isHarmonicMorphism_of_isHarmonicMap
   refine ⟨hu.comp hφ.contMDiffOn (fun _ hx ↦ hx), fun x hx ↦ ?_⟩
   rw [hconf.laplaceBeltrami_comp_of_isHarmonicMap hharm (hu.contMDiffAt (hVopen.mem_nhds hx)),
     hΔ (φ x) hx, mul_zero]
+
 /-- **Fuglede–Ishihara sufficiency:** every horizontally weakly conformal harmonic map into a
 boundaryless Riemannian manifold is a harmonic morphism. -/
 theorem IsHorizontallyWeaklyConformal.isHarmonicMorphism_of_isHarmonicMap {φ : M → N}
@@ -141,6 +145,7 @@ def AdmitsLocalHarmonicTwoJetsAt (J : ModelWithCorners ℝ F G) {N : Type*}
     ∃ (V : Set N) (u : N → ℝ), IsOpen V ∧ y ∈ V ∧ ContMDiffOn J 𝓘(ℝ) 2 u V ∧
       (∀ z ∈ V, laplaceBeltrami J u z = 0) ∧
       mvfderiv J u y = α ∧ ∀ v w, hessian J u y v w = B v w
+
 /-- Definitional unfolding of `TauCeti.Manifold.AdmitsLocalHarmonicTwoJetsAt`. -/
 theorem admitsLocalHarmonicTwoJetsAt_def (J : ModelWithCorners ℝ F G) {N : Type*}
     [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 2 N]
@@ -155,6 +160,7 @@ theorem admitsLocalHarmonicTwoJetsAt_def (J : ModelWithCorners ℝ F G) {N : Typ
           (∀ z ∈ V, laplaceBeltrami J u z = 0) ∧
           mvfderiv J u y = α ∧ ∀ v w, hessian J u y v w = B v w := by
   rw [AdmitsLocalHarmonicTwoJetsAt]
+
 @[grind =] theorem admitsLocalHarmonicTwoJetsAt_iff {J : ModelWithCorners ℝ F G} {N : Type*}
     [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 2 N]
     [RiemannianBundle (fun y : N ↦ TangentSpace J y)]
@@ -168,6 +174,7 @@ theorem admitsLocalHarmonicTwoJetsAt_def (J : ModelWithCorners ℝ F G) {N : Typ
           (∀ z ∈ V, laplaceBeltrami J u z = 0) ∧
           mvfderiv J u y = α ∧ ∀ v w, hessian J u y v w = B v w := by
   rw [AdmitsLocalHarmonicTwoJetsAt]
+
 /-- A Riemannian manifold `N` **admits local harmonic two-jets** if it admits local harmonic
 two-jets at every point `y : N`. -/
 def AdmitsLocalHarmonicTwoJets (J : ModelWithCorners ℝ F G) (N : Type*)
@@ -175,6 +182,7 @@ def AdmitsLocalHarmonicTwoJets (J : ModelWithCorners ℝ F G) (N : Type*)
     [RiemannianBundle (fun y : N ↦ TangentSpace J y)]
     [IsContMDiffRiemannianBundle J 1 F (fun y : N ↦ TangentSpace J y)] : Prop :=
   ∀ y : N, AdmitsLocalHarmonicTwoJetsAt J y
+
 /-- Definitional unfolding of `TauCeti.Manifold.AdmitsLocalHarmonicTwoJets`. -/
 theorem admitsLocalHarmonicTwoJets_def (J : ModelWithCorners ℝ F G) (N : Type*)
     [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 2 N]
@@ -182,12 +190,14 @@ theorem admitsLocalHarmonicTwoJets_def (J : ModelWithCorners ℝ F G) (N : Type*
     [IsContMDiffRiemannianBundle J 1 F (fun y : N ↦ TangentSpace J y)] :
     AdmitsLocalHarmonicTwoJets J N = ∀ y : N, AdmitsLocalHarmonicTwoJetsAt J y := by
   rw [AdmitsLocalHarmonicTwoJets]
+
 @[grind =] theorem admitsLocalHarmonicTwoJets_iff {J : ModelWithCorners ℝ F G} {N : Type*}
     [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 2 N]
     [RiemannianBundle (fun y : N ↦ TangentSpace J y)]
     [IsContMDiffRiemannianBundle J 1 F (fun y : N ↦ TangentSpace J y)] :
     AdmitsLocalHarmonicTwoJets J N ↔ ∀ y : N, AdmitsLocalHarmonicTwoJetsAt J y := by
   rw [AdmitsLocalHarmonicTwoJets]
+
 /-- Orthonormal-basis-independent instantiation of `AdmitsLocalHarmonicTwoJetsAt`: if `B` has zero
 trace in any orthonormal basis `b` of `TangentSpace J y`, a local harmonic realization exists. -/
 theorem AdmitsLocalHarmonicTwoJetsAt.exists_of_orthonormalBasis
@@ -289,6 +299,7 @@ theorem admitsLocalHarmonicTwoJetsAt_modelSpace (y : F) :
       map_zero, add_zero]
     simp [α', esym]
   · rw [hHess, hB'_apply]; simp [esym]
+
 /-- Every finite-dimensional real inner product space `F` satisfies
 `AdmitsLocalHarmonicTwoJets 𝓘(ℝ, F) F`. -/
 theorem admitsLocalHarmonicTwoJets_modelSpace : AdmitsLocalHarmonicTwoJets 𝓘(ℝ, F) F :=
@@ -403,6 +414,7 @@ theorem IsHarmonicMorphism.isHarmonicMap_and_isHorizontallyWeaklyConformal
       rw [hparseval, hparseval] at hv
       linarith [real_inner_comm (ContinuousLinearMap.adjoint L (bF k))
         (ContinuousLinearMap.adjoint L (bF j))]
+
 /-- **The Fuglede–Ishihara Theorem.** On Riemannian manifolds where the boundaryless target `(N, h)`
 admits local harmonic two-jets, a `C²` map `φ : M → N` is a harmonic morphism if and only if `φ` is
 both a harmonic map (`τ(φ) = 0`) and horizontally weakly conformal. -/
@@ -428,6 +440,7 @@ theorem isHarmonicMorphism_vectorSpace_iff {φ : M → F} (hφ : ContMDiff I �
       IsHarmonicMap I 𝓘(ℝ, F) φ ∧ TauCeti.IsHorizontallyWeaklyConformal I 𝓘(ℝ, F) φ :=
   isHarmonicMorphism_iff_isHarmonicMap_and_isHorizontallyWeaklyConformal
     admitsLocalHarmonicTwoJets_modelSpace hφ
+
 /-- **Componentwise Euclidean-target Fuglede–Ishihara criterion:** given an orthonormal basis `bF`
 of `F`, a `C²` map `φ : M → F` is a harmonic morphism iff all components `y ↦ ⟪φ y, bF α⟫_ℝ` have
 vanishing `laplaceBeltrami` and `φ` is horizontally weakly conformal. -/
@@ -547,6 +560,7 @@ private lemma mapSecondFundamentalForm_apply_frameExpansion {φ : M → N} {x : 
   rw [hev_M.mvfderiv_eq, hm_sum, hn_sum, hcov_Z, map_sub, map_add, map_sum, map_sum]
   simp only [map_smul, smul_eq_mul, Finset.sum_add_distrib]
   ring
+
 /-- **Complex-linearity of `mapSecondFundamentalForm` on Kähler manifolds:** for a `C²`
 `(JM, JN)`-pseudoholomorphic map `φ : M → N` between smooth Kähler manifolds (`∇^M JM = 0` and
 `∇^N JN = 0`), `(∇ dφ)_x(v, JM_x w) = JN_{φ(x)}((∇ dφ)_x(v, w))`. -/
@@ -608,6 +622,7 @@ theorem IsPseudoholomorphic.mapSecondFundamentalForm_apply_right
   rw [h1, h2, hcov_JM, (hhol.isPseudoholomorphicAt x).mfderiv_apply_commute]
   simp only [hcov_JN _ (hF_mdiff _), hJN_lin, _root_.map_sub, _root_.map_add, _root_.map_sum,
     _root_.map_smul]
+
 /-- **Anti-invariance of `mapSecondFundamentalForm` under `JM`:** for a `C²`
 `(JM, JN)`-pseudoholomorphic map between Kähler manifolds,
 `(∇ dφ)_x(JM_x v, JM_x w) = -(∇ dφ)_x(v, w)`. -/
@@ -621,6 +636,7 @@ theorem IsPseudoholomorphic.mapSecondFundamentalForm_apply_apply_eq_neg
     Manifold.mapSecondFundamentalForm_symm,
     hhol.mapSecondFundamentalForm_apply_right hJM hJN hφ,
     JN.apply_apply, Manifold.mapSecondFundamentalForm_symm]
+
 /-- Pointwise vanishing of `tensionField` for a `C²` pseudoholomorphic map between Kähler
 manifolds. -/
 theorem IsPseudoholomorphic.tensionField_eq_zero
@@ -646,6 +662,7 @@ theorem IsPseudoholomorphic.tensionField_eq_zero
   exact ext_inner_right ℝ fun u ↦ by
     have hu := congrArg (fun z ↦ ⟪z, u⟫_ℝ) h2
     rw [inner_neg_left] at hu; rw [inner_zero_left]; linarith
+
 /-- **Lichnerowicz's Kähler harmonicity theorem.** Every `C²` `(JM, JN)`-pseudoholomorphic map
 `φ : M → N` between smooth Kähler manifolds (`J.Boundaryless`) is a harmonic map (`τ(φ) = 0`). -/
 theorem IsPseudoholomorphic.isHarmonicMap
@@ -677,14 +694,17 @@ private noncomputable def orthonormalBasisOfHermitianDimTwo
   exact (basisOfOrthonormalOfCardEqFinrank horth
     (by rw [Fintype.card_fin, finrank_tangentSpace, hdim])).toOrthonormalBasis
     (by simpa using horth)
+
 private lemma orthonormalBasisOfHermitianDimTwo_zero {j : SmoothAlmostComplexStructure J N}
     (hj : j.IsRiemannianHermitian) (hdim : Module.finrank ℝ F = 2) (y : N) {e : TangentSpace J y}
     (he : ‖e‖ = 1) : orthonormalBasisOfHermitianDimTwo hj hdim y he 0 = e := by
   simp [orthonormalBasisOfHermitianDimTwo]
+
 private lemma orthonormalBasisOfHermitianDimTwo_one {j : SmoothAlmostComplexStructure J N}
     (hj : j.IsRiemannianHermitian) (hdim : Module.finrank ℝ F = 2) (y : N) {e : TangentSpace J y}
     (he : ‖e‖ = 1) : orthonormalBasisOfHermitianDimTwo hj hdim y he 1 = j y e := by
   simp [orthonormalBasisOfHermitianDimTwo]
+
 /-- **Automatic Kähler parallelism in real dimension two.** On any two-dimensional smooth
 Riemannian manifold (`Module.finrank ℝ F = 2`), every Riemannian-Hermitian almost complex structure
 `j` satisfies `∇ j = 0`, hence is a Kähler structure. -/
@@ -718,6 +738,7 @@ theorem SmoothAlmostComplexStructure.IsRiemannianHermitian.isKahlerStructure_of_
         he0, he1, zero_smul, zero_smul, add_zero]
     rw [show v = ‖v‖ • e by rw [smul_smul, mul_inv_cancel₀ hnorm, one_smul],
       (cov.hom cov j.toEndomorphism y u).map_smul, hzero_e, smul_zero]
+
 /-- **Horizontal weak conformality into Riemann surfaces.** Every `(JM, j)`-pseudoholomorphic map
 `φ : M → N` from a Riemannian-Hermitian manifold `(M, g, JM)` into a two-dimensional
 Riemannian-Hermitian manifold `(N, h, j)` (`Module.finrank ℝ F = 2`) is horizontally weakly
@@ -768,6 +789,7 @@ theorem IsPseudoholomorphic.isHorizontallyWeaklyConformal_of_finrank_eq_two
       · exact (hik rfl).elim
   exact ContinuousLinearMap.isHorizontallyWeaklyConformal_iff_horizontalDilation.mp
     (ContinuousLinearMap.isHorizontallyWeaklyConformal_iff.mpr ⟨_, hconf⟩)
+
 /-- **Pseudoholomorphic maps from Kähler manifolds to Riemann surfaces are harmonic morphisms.**
 For any `C²` `(JM, j)`-pseudoholomorphic map `φ : M → N` from a smooth Kähler manifold `(M, g, JM)`
 into a boundaryless two-dimensional Riemannian-Hermitian manifold `(N, h, j)`
@@ -797,10 +819,12 @@ private lemma isRiemannianHermitian_complex :
   rw [Manifold.inner_tangentSpace_vectorSpace, Manifold.inner_tangentSpace_vectorSpace,
     fromTangentSpace_ofComplexManifold, fromTangentSpace_ofComplexManifold]
   simp [smul_eq_mul, Complex.inner, Complex.mul_re, Complex.mul_im]
+
 /-- The standard Euclidean metric and complex structure on `ℂ` form a smooth Kähler manifold. -/
 theorem isKahlerStructure_ofComplexManifold_complex :
     (ofComplexManifold ℂ ℂ).IsKahlerStructure :=
   isRiemannianHermitian_complex.isKahlerStructure_of_finrank_eq_two Complex.finrank_real_complex
+
 /-- **Positive nontrivial witness on `ℂ`:** `z ↦ z ^ 2` is pseudoholomorphic, harmonic,
 horizontally weakly conformal with non-constant dilation `z ↦ 2 * ‖z‖`, and a harmonic morphism. -/
 theorem isPseudoholomorphic_and_isHarmonicMorphism_complexSq :
@@ -817,6 +841,7 @@ theorem isPseudoholomorphic_and_isHarmonicMorphism_complexSq :
   exact ⟨hhol, hhol.isHarmonicMorphism_of_finrank_eq_two
     isKahlerStructure_ofComplexManifold_complex isRiemannianHermitian_complex
     Complex.finrank_real_complex hφ⟩
+
 /-- **Negative witness on `EuclideanSpace ℝ (Fin 2)`:** `planarAnisotropicMap` `(x, y) ↦ (2 * x, y)`
 is a smooth harmonic map (`IsHarmonicMap`), yet fails `IsHorizontallyWeaklyConformal` and is
 **not** a harmonic morphism (`¬ IsHarmonicMorphism`). -/
@@ -851,6 +876,7 @@ theorem isHarmonicMap_and_not_isHarmonicMorphism_planarAnisotropicMap :
   have hnot_conf := not_isHorizontallyWeaklyConformal_planarAnisotropicMap.2
   exact ⟨hharm, hnot_conf,
     fun hmorph ↦ hnot_conf ((Manifold.isHarmonicMorphism_vectorSpace_iff hφ).mp hmorph).2⟩
+
 /-- **Negative pseudoholomorphic witness on `ℂ`:** complex conjugation `star : ℂ → ℂ` is smooth and
 conformal (horizontally weakly conformal with constant dilation `1`), yet is **not**
 `(ofComplexManifold ℂ ℂ, ofComplexManifold ℂ ℂ)`-pseudoholomorphic. -/

@@ -52,8 +52,11 @@ open TauCeti
 namespace Hardy
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2R := Lp ℂ 2 (volume : Measure ℝ)
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma cont_toC : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
@@ -64,11 +67,14 @@ private lemma add_conj_ne_zero {s w : ℂ} (hs : 0 ≤ s.re) (hw : 0 < w.re) :
   simp only [Complex.add_re, Complex.conj_re, Complex.zero_re] at hre; linarith
 
 private def radialSeqH (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeqH_pos (n : ℕ) : 0 < radialSeqH n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp only [radialSeqH]; linarith
+
 private lemma radialSeqH_lt_one (n : ℕ) : radialSeqH n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeqH : Tendsto radialSeqH atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr

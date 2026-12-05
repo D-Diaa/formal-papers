@@ -56,8 +56,11 @@ open PaperLib.Analysis.PDE
 section PullbackDefs
 
 private noncomputable abbrev e3C (k : Fin 3) : Euclid3 := EuclideanSpace.single k (1 : ℝ)
+
 private noncomputable abbrev e2C (α : Fin 2) : Euc2 := EuclideanSpace.single α (1 : ℝ)
+
 private abbrev pQC (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private noncomputable abbrev μHsC : Measure Euclid3 := volume.restrict halfSpace3
 
 private noncomputable def slopeAt (ψ : Euc2 → ℝ) (k : Fin 3) (u : Euclid3) : ℝ :=

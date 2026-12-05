@@ -88,6 +88,7 @@ def IsStandardRiemannSemigroupOn (Ω : Set (EuclideanSpace ℝ (Fin n)))
         IsLaxConvexEntropyPairOn Ω F η q →
         SatisfiesLaxEntropyIneqOn (Set.Ioi (0 : ℝ) ×ˢ Set.univ) η q
           (fun p ↦ flow p.1 u₀ p.2)
+
 /-- Admissible Glimm–Bressan Standard Riemann Semigroup anchored at $\bar{u} \in \Omega$: combines
 `IsStandardRiemannSemigroupOn` with sequential $L^1$-closedness of $\mathcal{D}$ among integrable
 perturbations of $\bar{u}$ and localized finite-speed characteristic-cone $L^1$ Lipschitz stability
@@ -108,6 +109,7 @@ def IsAdmissibleSRSOn (Ω : Set (EuclideanSpace ℝ (Fin n)))
         (volume.restrict (Metric.closedBall x₀ (R₀ - speedBound * t))) ≤
         ENNReal.ofReal L *
           eLpNorm (fun x ↦ u x - w x) 1 (volume.restrict (Metric.closedBall x₀ R₀))
+
 /-- Full Glimm–Bressan–Bianchini Standard Riemann Semigroup characterization around
 $\bar{u} \in \Omega$: combines `IsAdmissibleSRSOn` with Bianchini–Bressan parabolic
 vanishing-viscosity approximation (staying uniformly inside a compact subset $S \subseteq \Omega$
@@ -195,18 +197,23 @@ variable (h : IsStandardRiemannSemigroupOn Ω F uBar dom rIn rOut L flow)
 include h
 /-- The reference state `uBar` belongs to the state domain `Ω`. -/
 lemma IsStandardRiemannSemigroupOn.refState_mem : uBar ∈ Ω := h.1
+
 /-- The inner total-variation radius `rIn` is strictly positive. -/
 lemma IsStandardRiemannSemigroupOn.rIn_pos : 0 < rIn := h.2.1
+
 /-- The inner total-variation radius `rIn` is strictly smaller than the outer radius `rOut`. -/
 lemma IsStandardRiemannSemigroupOn.rIn_lt_rOut : rIn < rOut := h.2.2.1
+
 /-- The space-time $L^1$ Lipschitz constant `L` is at least `1`. -/
 lemma IsStandardRiemannSemigroupOn.one_le_lipschitzConst : 1 ≤ L := h.2.2.2.1
+
 /-- Every integrable state perturbation of `uBar` with total variation at most `rIn` lies in
 `dom`. -/
 lemma IsStandardRiemannSemigroupOn.mem_domain_of_distributionalTV_le
     {u : ℝ → EuclideanSpace ℝ (Fin n)} (hu : IsIntegrableStatePerturbation Ω uBar u)
     (htv : distributionalTV u ≤ ENNReal.ofReal rIn) : u ∈ dom :=
   h.2.2.2.2.1 u hu htv
+
 /-- Every profile in `dom` is an integrable state perturbation of `uBar` valued in `Ω`. -/
 lemma IsStandardRiemannSemigroupOn.isIntegrableStatePerturbation
     {u : ℝ → EuclideanSpace ℝ (Fin n)} (hu : u ∈ dom) :
@@ -1243,6 +1250,7 @@ theorem not_hasLaxDichotomyOn_cubicFlux {Ω : Set (EuclideanSpace ℝ (Fin 1))}
     have hr : rightEigvec 0 (EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) = 0 := by
       ext k; fin_cases k; exact hr0
     simp [hr] at hnorm
+
 /-- **Sharpness (under standard Lean axioms) counterexample (characteristic speed bound)**: although
 `counterPropFlow` satisfies `IsAdmissibleSRSOn` at speed $\lambda_* = 1$
 (`isAdmissibleSRSOn_counterProp`), localized cone contraction fails for every $M < 1$. -/
@@ -1276,6 +1284,7 @@ theorem not_isAdmissibleSRSOn_counterProp_of_speedBound_lt_one {rIn rOut L M : �
     rw [ae_restrict_iff' measurableSet_Ioo] at hae_Ioo
     refine measure_mono_null (fun x hx ↦ ?_) hae_Ioo; exact fun hfn ↦ hne x hx (hfn hx)
   rw [Real.volume_Ioo, ENNReal.ofReal_eq_zero] at hmeas0; linarith
+
 /-- Non-tautology witness refuting `IsStandardRiemannSemigroupOn` in dimension $2$. -/
 theorem exists_not_isStandardRiemannSemigroupOn :
     ∃ (Ω : Set (EuclideanSpace ℝ (Fin 2)))
@@ -1284,6 +1293,7 @@ theorem exists_not_isStandardRiemannSemigroupOn :
       (flow : ℝ → (ℝ → EuclideanSpace ℝ (Fin 2)) → (ℝ → EuclideanSpace ℝ (Fin 2))),
       ¬ IsStandardRiemannSemigroupOn Ω F uBar dom rIn rOut L flow :=
   ⟨Set.univ, counterPropFlux, 0, ∅, 0, 1, 1, fun _ u ↦ u, fun h ↦ lt_irrefl 0 h.rIn_pos⟩
+
 /-- Non-tautology witness refuting `IsAdmissibleSRSOn` in dimension $2$. -/
 theorem exists_not_isAdmissibleSRSOn :
     ∃ (Ω : Set (EuclideanSpace ℝ (Fin 2)))
@@ -1293,6 +1303,7 @@ theorem exists_not_isAdmissibleSRSOn :
       ¬ IsAdmissibleSRSOn Ω F uBar dom rIn rOut L speedBound flow :=
   ⟨Set.univ, counterPropFlux, 0, ∅, 0, 1, 1, 0, fun _ u ↦ u,
     fun h ↦ lt_irrefl 0 h.isStandardRiemannSemigroupOn.rIn_pos⟩
+
 /-- Non-tautology witness refuting `SatisfiesGlimmBressanSRS` in dimension $2$. -/
 theorem exists_not_satisfiesGlimmBressanSRS :
     ∃ (Ω : Set (EuclideanSpace ℝ (Fin 2)))
@@ -1302,12 +1313,14 @@ theorem exists_not_satisfiesGlimmBressanSRS :
       ¬ SatisfiesGlimmBressanSRS Ω F uBar dom rIn rOut L speedBound flow :=
   ⟨Set.univ, counterPropFlux, 0, ∅, 0, 1, 1, 0, fun _ u ↦ u,
     fun h ↦ lt_irrefl 0 h.isStandardRiemannSemigroupOn.rIn_pos⟩
+
 private lemma locallyIntegrable_euclid1Profile {w : EuclideanSpace ℝ (Fin 1) → ℝ}
     (hw : LocallyIntegrable w volume) : LocallyIntegrable (euclid1Profile w) volume := fun x ↦ by
   obtain ⟨U, hU, hi⟩ := (locallyIntegrableOn_univ.mp (locallyIntegrableOn_comp_homeomorph
     euclid1Equiv.toHomeomorph euclid1Equiv.measurePreserving isOpen_univ isOpen_univ
     (fun _ _ ↦ trivial) (locallyIntegrableOn_univ.mpr hw))) x
   exact ⟨U, hU, euclid1Equiv.toContinuousLinearEquiv.toContinuousLinearMap.integrable_comp hi⟩
+
 private lemma eLpNorm_spatialShift_euclid1Profile_sub {w : EuclideanSpace ℝ (Fin 1) → ℝ}
     (hw : LocallyIntegrable w volume) (h : ℝ) :
     eLpNorm (fun x ↦ spatialShift h (euclid1Profile w) x - euclid1Profile w x) 1 volume =
@@ -1331,7 +1344,7 @@ private lemma eLpNorm_spatialShift_euclid1Profile_sub {w : EuclideanSpace ℝ (F
   rw [map_sub euclid1Equiv x h, ← map_sub euclid1Equiv, LinearIsometryEquiv.norm_map]
 end StandardAxiomsSharpnessCounterexamples
 
-/-! ### Section 4: Glimm–Bressan–Bianchini Megatheorem and Corollaries -/
+/-! ### Section 4: One-Dimensional Kružkov TVD Inequality -/
 section GlimmBressanMegatheorem
 
 section GlimmBressanCorollaries

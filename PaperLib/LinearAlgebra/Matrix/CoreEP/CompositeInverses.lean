@@ -93,6 +93,7 @@ theorem range_pinv (A : Matrix m n R) :
         _ = A.pinv * (A * Aᴴ) := by rw [(isHermitian_pinv_mul A).eq, Matrix.mul_assoc]
     conv_lhs => rw [h2]
     rw [mulVecLin_mul]; exact LinearMap.range_comp_le_range _ A.pinv.mulVecLin
+
 /-- Over a star-ordered field `R`, the null space of `A.pinv` equals the null space of `Aᴴ`. -/
 theorem ker_pinv (A : Matrix m n R) :
     LinearMap.ker A.pinv.mulVecLin = LinearMap.ker Aᴴ.mulVecLin := by
@@ -106,6 +107,7 @@ theorem ker_pinv (A : Matrix m n R) :
         _ = (A.pinv * A.pinvᴴ) * Aᴴ := by rw [conjTranspose_mul, Matrix.mul_assoc]
     conv_rhs => rw [h2]
     rw [mulVecLin_mul]; exact LinearMap.ker_le_ker_comp Aᴴ.mulVecLin (A.pinv * A.pinvᴴ).mulVecLin
+
 /-- Over a star-ordered field `R`, the column space of `A * A.pinv` equals the column space of `A`.
 -/
 theorem range_mul_pinv (A : Matrix m n R) :
@@ -113,6 +115,7 @@ theorem range_mul_pinv (A : Matrix m n R) :
   refine le_antisymm (by rw [mulVecLin_mul]; exact LinearMap.range_comp_le_range _ _) ?_
   conv_lhs => rw [← mul_pinv_mul_self A]
   rw [mulVecLin_mul]; exact LinearMap.range_comp_le_range A.mulVecLin (A * A.pinv).mulVecLin
+
 /-- Over a star-ordered field `R`, the null space of `A * A.pinv` equals the null space of `Aᴴ`. -/
 theorem ker_mul_pinv (A : Matrix m n R) :
     LinearMap.ker (A * A.pinv).mulVecLin = LinearMap.ker Aᴴ.mulVecLin := by
@@ -121,11 +124,13 @@ theorem ker_mul_pinv (A : Matrix m n R) :
   conv_rhs => rw [← pinv_mul_self_mul_pinv A]
   rw [Matrix.mul_assoc, mulVecLin_mul A.pinv (A * A.pinv)]
   exact LinearMap.ker_le_ker_comp (A * A.pinv).mulVecLin A.pinv.mulVecLin
+
 /-- Over a star-ordered field `R`, the column space of `A.pinv * A` equals the column space of
 `Aᴴ`. -/
 theorem range_pinv_mul (A : Matrix m n R) :
     LinearMap.range (A.pinv * A).mulVecLin = LinearMap.range Aᴴ.mulVecLin := by
   rw [← range_pinv]; simpa only [pinv_pinv] using range_mul_pinv A.pinv
+
 /-- Over a star-ordered field `R`, the null space of `A.pinv * A` equals the null space of `A`. -/
 theorem ker_pinv_mul (A : Matrix m n R) :
     LinearMap.ker (A.pinv * A).mulVecLin = LinearMap.ker A.mulVecLin := by
@@ -152,6 +157,7 @@ theorem range_le_iff_mul_pinv_mul {k : Type*} [Fintype k] {A : Matrix m n R} {B 
     ext i j; simpa only [mulVec_single_one, col_apply] using congrFun (hmv (Pi.single j 1)) i
   · rw [← heq, Matrix.mul_assoc, mulVecLin_mul]
     exact LinearMap.range_comp_le_range (A.pinv * B).mulVecLin A.mulVecLin
+
 /-- Over a star-ordered field `R`, `LinearMap.ker A.mulVecLin ≤ LinearMap.ker B.mulVecLin` holds if
 and only if `B * A.pinv * A = B`. -/
 theorem ker_le_iff_mul_pinv_mul {k : Type*} {A : Matrix m n R} {B : Matrix k n R} :
@@ -194,6 +200,7 @@ square matrix `A` over a star-ordered field `R`. -/
           conv_lhs => enter [1, 1]; rw [← drazinInverse_sq_mul_self A]
           simp only [Matrix.mul_assoc]
     _ = drazinInverse A := by rw [mul_pinv_mul_self, drazinInverse_sq_mul_self]
+
 /-- Unconditional left Penrose absorption `A * A.pinv * drazinInverse A = drazinInverse A` for any
 square matrix `A` over a star-ordered field `R`. -/
 @[simp, grind =] theorem mul_pinv_mul_drazinInverse (A : Matrix n n R) :
@@ -203,6 +210,7 @@ square matrix `A` over a star-ordered field `R`. -/
           conv_lhs => enter [2]; rw [← mul_drazinInverse_sq A]
           simp only [Matrix.mul_assoc]
     _ = drazinInverse A := by rw [mul_pinv_mul_self, mul_drazinInverse_sq]
+
 /-- **Greville's power formula for the Drazin inverse**: over a star-ordered field `R`, for any
 square matrix `A : Matrix n n R` and any `m : ℕ` with `drazinIndex A ≤ m`,
 `drazinInverse A = A ^ m * (A ^ (2 * m + 1)).pinv * A ^ m`. -/
@@ -224,6 +232,7 @@ theorem drazinInverse_eq_pow_mul_pinv_mul_pow {A : Matrix n n R} {m : ℕ}
           conv_lhs => enter [2, 1]; rw [← mul_pinv_mul_self (A ^ (2 * m + 1))]
           simp only [Matrix.mul_assoc]
     _ = A ^ m * (A ^ (2 * m + 1)).pinv * A ^ m := by rw [← hL, ← hR]
+
 /-- Specialization of Greville's power formula at `m = drazinIndex A`. -/
 theorem drazinInverse_eq_pow_drazinIndex_mul_pinv (A : Matrix n n R) :
     drazinInverse A =
@@ -241,11 +250,14 @@ variable {R n : Type*} [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing 
 /-- A square matrix `A : Matrix n n R` over a star-ordered field `R` is **EP** (equal-projector /
 range-Hermitian) if `A * A.pinv = A.pinv * A`. -/
 def IsEP (A : Matrix n n R) : Prop := A * A.pinv = A.pinv * A
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsEP`. -/
 theorem isEP_def (A : Matrix n n R) : IsEP A ↔ A * A.pinv = A.pinv * A := Iff.rfl
+
 /-- Equational characterization of `PaperLib.Matrix.IsEP`. -/
 @[grind =] theorem isEP_iff {A : Matrix n n R} :
     IsEP A ↔ A * A.pinv = A.pinv * A := Iff.rfl
+
 /-- An EP matrix commutes with its Moore–Penrose pseudoinverse. -/
 theorem IsEP.commute_pinv {A : Matrix n n R} (h : IsEP A) : Commute A A.pinv := h
 
@@ -265,12 +277,15 @@ theorem isEP_iff_range_eq_range_conjTranspose {A : Matrix n n R} :
 
 /-- The zero matrix `0 : Matrix n n R` is EP. -/
 @[simp] theorem isEP_zero : IsEP (0 : Matrix n n R) := by simp [isEP_iff]
+
 /-- Every Hermitian matrix over a star-ordered field `R` is EP. -/
 theorem IsHermitian.isEP {A : Matrix n n R} (hA : A.IsHermitian) : IsEP A :=
   isEP_iff_range_eq_range_conjTranspose.mpr (by rw [hA.eq])
+
 /-- `A.pinv` is EP if and only if `A` is EP. -/
 @[simp] theorem isEP_pinv_iff {A : Matrix n n R} : IsEP A.pinv ↔ IsEP A := by
   rw [isEP_iff, pinv_pinv, eq_comm, ← isEP_iff]
+
 /-- `Aᴴ` is EP if and only if `A` is EP. -/
 @[simp] theorem isEP_conjTranspose_iff {A : Matrix n n R} : IsEP Aᴴ ↔ IsEP A := by
   rw [isEP_iff_range_eq_range_conjTranspose, conjTranspose_conjTranspose, eq_comm,
@@ -285,14 +300,17 @@ variable {R n : Type*} [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing 
 
 /-- The identity matrix `1 : Matrix n n R` is EP. -/
 @[simp] theorem isEP_one : IsEP (1 : Matrix n n R) := by simp [isEP_iff]
+
 /-- Every invertible square matrix `A : Matrix n n R` is EP. -/
 theorem IsUnit.isEP {A : Matrix n n R} (hA : IsUnit A) : IsEP A := by
   have hdet : IsUnit A.det := (isUnit_iff_isUnit_det A).mp hA
   rw [isEP_iff, IsUnit.pinv_eq_inv hA, A.mul_nonsing_inv hdet, A.nonsing_inv_mul hdet]
+
 /-- Every EP matrix is group invertible, with `A.pinv` serving as its index-`1` Drazin inverse. -/
 theorem IsEP.isGroupInvertible {A : Matrix n n R} (hA : IsEP A) : IsGroupInvertible A :=
   ⟨A.pinv, isDrazinInverseOf_one_iff_mul_and_comm.mpr
     ⟨mul_pinv_mul_self A, pinv_mul_self_mul_pinv A, hA⟩⟩
+
 /-- For any EP matrix `A`, its Drazin (group) inverse coincides with `A.pinv`. -/
 theorem IsEP.drazinInverse_eq_pinv {A : Matrix n n R} (hA : IsEP A) :
     drazinInverse A = A.pinv :=
@@ -300,19 +318,25 @@ theorem IsEP.drazinInverse_eq_pinv {A : Matrix n n R} (hA : IsEP A) :
 
 /-- A square matrix `A : Matrix n n R` is **Core–EP** if `A.pinv` commutes with `corePart A`. -/
 def IsCoreEP (A : Matrix n n R) : Prop := A.pinv * corePart A = corePart A * A.pinv
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsCoreEP`. -/
 theorem isCoreEP_def (A : Matrix n n R) :
     IsCoreEP A ↔ A.pinv * corePart A = corePart A * A.pinv := Iff.rfl
+
 /-- Equational characterization of `PaperLib.Matrix.IsCoreEP`. -/
 @[grind =] theorem isCoreEP_iff {A : Matrix n n R} :
     IsCoreEP A ↔ A.pinv * corePart A = corePart A * A.pinv := Iff.rfl
+
 /-- The zero matrix `0 : Matrix n n R` is Core–EP. -/
 @[simp] theorem isCoreEP_zero : IsCoreEP (0 : Matrix n n R) := by simp [isCoreEP_iff]
+
 /-- The identity matrix `1 : Matrix n n R` is Core–EP. -/
 @[simp] theorem isCoreEP_one : IsCoreEP (1 : Matrix n n R) := by simp [isCoreEP_iff]
+
 /-- Every EP matrix is Core–EP. -/
 theorem IsEP.isCoreEP {A : Matrix n n R} (hA : IsEP A) : IsCoreEP A := by
   rw [isCoreEP_iff, corePart_eq_self_iff_isGroupInvertible.mpr hA.isGroupInvertible, hA.symm]
+
 /-- `Aᴴ` is Core–EP if and only if `A` is Core–EP. -/
 @[simp] theorem isCoreEP_conjTranspose_iff {A : Matrix n n R} : IsCoreEP Aᴴ ↔ IsCoreEP A := by
   rw [isCoreEP_iff, isCoreEP_iff, pinv_conjTranspose, corePart_conjTranspose,
@@ -322,16 +346,21 @@ theorem IsEP.isCoreEP {A : Matrix n n R} (hA : IsEP A) : IsCoreEP A := by
 `A ^ drazinIndex A` commutes with `A.pinv`. -/
 def IsKEP (A : Matrix n n R) : Prop :=
   A ^ drazinIndex A * A.pinv = A.pinv * A ^ drazinIndex A
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsKEP`. -/
 theorem isKEP_def (A : Matrix n n R) :
     IsKEP A ↔ A ^ drazinIndex A * A.pinv = A.pinv * A ^ drazinIndex A := Iff.rfl
+
 /-- Equational characterization of `PaperLib.Matrix.IsKEP`. -/
 @[grind =] theorem isKEP_iff {A : Matrix n n R} :
     IsKEP A ↔ A ^ drazinIndex A * A.pinv = A.pinv * A ^ drazinIndex A := Iff.rfl
+
 /-- The zero matrix `0 : Matrix n n R` is `k`-EP. -/
 @[simp] theorem isKEP_zero : IsKEP (0 : Matrix n n R) := by simp [isKEP_iff]
+
 /-- The identity matrix `1 : Matrix n n R` is `k`-EP. -/
 @[simp] theorem isKEP_one : IsKEP (1 : Matrix n n R) := by simp [isKEP_iff]
+
 /-- `Aᴴ` is `k`-EP if and only if `A` is `k`-EP. -/
 @[simp] theorem isKEP_conjTranspose_iff {A : Matrix n n R} : IsKEP Aᴴ ↔ IsKEP A := by
   rw [isKEP_iff, isKEP_iff, drazinIndex_conjTranspose, pinv_conjTranspose,
@@ -350,15 +379,19 @@ variable {R n : Type*} [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing 
 field `R`, defined by `drazinInverse A * A ^ drazinIndex A * (A ^ drazinIndex A).pinv`. -/
 noncomputable def coreEPInverse (A : Matrix n n R) : Matrix n n R :=
   drazinInverse A * A ^ drazinIndex A * (A ^ drazinIndex A).pinv
+
 /-- Definitional unfolding of `PaperLib.Matrix.coreEPInverse`. -/
 theorem coreEPInverse_def (A : Matrix n n R) :
     coreEPInverse A = drazinInverse A * A ^ drazinIndex A * (A ^ drazinIndex A).pinv := by rfl
+
 /-- `coreEPInverse (0 : Matrix n n R) = 0`. -/
 @[simp, grind =] theorem coreEPInverse_zero : coreEPInverse (0 : Matrix n n R) = 0 := by
   simp [coreEPInverse_def]
+
 /-- `coreEPInverse (1 : Matrix n n R) = 1`. -/
 @[simp, grind =] theorem coreEPInverse_one : coreEPInverse (1 : Matrix n n R) = 1 := by
   simp [coreEPInverse_def]
+
 /-- **Bridge between the matrix Core–EP inverse and Gao–Chen's involutive pseudo-core inverse**:
 over a star-ordered field `R`, `coreEPInverse A = StarRing.pseudoCoreInverse A` for every
 `A : Matrix n n R`. -/
@@ -381,6 +414,7 @@ theorem coreEPInverse_eq_pseudoCoreInverse (A : Matrix n n R) :
         rw [star_eq_conjTranspose, (isHermitian_mul_pinv (A ^ drazinIndex A)).eq]⟩
     exact (StarRing.pseudoCoreInverse_eq_drazinInverse_mul_pow_of_isOneThreeInverse
       (isDrazinInvertible A) hpos.le h13).symm
+
 /-- Left multiplication by `A` turns `coreEPInverse A` into the orthogonal projector onto
 `LinearMap.range (A ^ drazinIndex A).mulVecLin`. -/
 @[simp, grind =] theorem mul_coreEPInverse (A : Matrix n n R) :
@@ -389,6 +423,7 @@ theorem coreEPInverse_eq_pseudoCoreInverse (A : Matrix n n R) :
     rw [← Matrix.mul_assoc, mul_drazinInverse_comm, Matrix.mul_assoc, ← pow_succ',
       drazinInverse_mul_pow_succ_drazinIndex]
   rw [coreEPInverse_def, ← Matrix.mul_assoc, hd]
+
 /-- `coreEPInverse A` is an outer `{2}`-inverse of `A`. -/
 theorem isOuterInverse_coreEPInverse (A : Matrix n n R) :
     A.IsOuterInverse (coreEPInverse A) := by
@@ -398,6 +433,7 @@ theorem isOuterInverse_coreEPInverse (A : Matrix n n R) :
           (A ^ drazinIndex A * (A ^ drazinIndex A).pinv * A ^ drazinIndex A) *
           (A ^ drazinIndex A).pinv := by rw [coreEPInverse_def]; simp only [Matrix.mul_assoc]
     _ = coreEPInverse A := by rw [mul_pinv_mul_self, ← coreEPInverse_def]
+
 /-- The column space of `coreEPInverse A` equals `LinearMap.range (A ^ drazinIndex A).mulVecLin`. -/
 theorem range_coreEPInverse (A : Matrix n n R) :
     LinearMap.range (coreEPInverse A).mulVecLin =
@@ -417,6 +453,7 @@ theorem range_coreEPInverse (A : Matrix n n R) :
     rw [mulVecLin_mul]
     exact LinearMap.range_comp_le_range (A ^ (drazinIndex A + 1)).mulVecLin
       (coreEPInverse A).mulVecLin
+
 /-- The column space of `(coreEPInverse A)ᴴ` equals `LinearMap.range (A ^ drazinIndex A).mulVecLin`.
 -/
 theorem range_conjTranspose_coreEPInverse (A : Matrix n n R) :
@@ -464,20 +501,25 @@ theorem eq_coreEPInverse_iff {A X : Matrix n n R} :
 /-- The **DMP inverse** (Malik–Thome) of a square matrix `A : Matrix n n R` over a star-ordered
 field `R`, defined by `drazinInverse A * A * A.pinv`. -/
 noncomputable def dmpInverse (A : Matrix n n R) : Matrix n n R := drazinInverse A * A * A.pinv
+
 /-- Definitional unfolding of `PaperLib.Matrix.dmpInverse`. -/
 theorem dmpInverse_def (A : Matrix n n R) : dmpInverse A = drazinInverse A * A * A.pinv := by rfl
+
 /-- `dmpInverse (0 : Matrix n n R) = 0`. -/
 @[simp, grind =] theorem dmpInverse_zero : dmpInverse (0 : Matrix n n R) = 0 := by
   simp [dmpInverse_def]
+
 /-- `dmpInverse (1 : Matrix n n R) = 1`. -/
 @[simp, grind =] theorem dmpInverse_one : dmpInverse (1 : Matrix n n R) = 1 := by
   simp [dmpInverse_def]
+
 /-- Right multiplication of `dmpInverse A` by `A` recovers the Fitting projector
 `drazinInverse A * A`. -/
 @[simp, grind =] theorem dmpInverse_mul_self (A : Matrix n n R) :
     dmpInverse A * A = drazinInverse A * A := by
   rw [dmpInverse_def, Matrix.mul_assoc (drazinInverse A) A A.pinv, Matrix.mul_assoc,
     mul_pinv_mul_self]
+
 /-- Left multiplication of `dmpInverse A` by `A ^ drazinIndex A` yields
 `A ^ drazinIndex A * A.pinv`. -/
 @[simp, grind =] theorem pow_drazinIndex_mul_dmpInverse (A : Matrix n n R) :
@@ -486,6 +528,7 @@ theorem dmpInverse_def (A : Matrix n n R) : dmpInverse A = drazinInverse A * A *
       = (A ^ drazinIndex A * drazinInverse A * A) * A.pinv := by
           rw [dmpInverse_def]; simp only [Matrix.mul_assoc]
     _ = A ^ drazinIndex A * A.pinv := by rw [pow_drazinIndex_mul_drazinInverse_mul]
+
 /-- `dmpInverse A` is an outer `{2}`-inverse of `A`. -/
 theorem isOuterInverse_dmpInverse (A : Matrix n n R) : A.IsOuterInverse (dmpInverse A) := by
   rw [isOuterInverse_iff]
@@ -493,11 +536,13 @@ theorem isOuterInverse_dmpInverse (A : Matrix n n R) : A.IsOuterInverse (dmpInve
       = (drazinInverse A * A * drazinInverse A) * A * A.pinv := by
           rw [dmpInverse_mul_self, dmpInverse_def]; simp only [Matrix.mul_assoc]
     _ = dmpInverse A := by rw [drazinInverse_mul_self, ← dmpInverse_def]
+
 /-- Left multiplication of `dmpInverse A` by `drazinInverse A` yields
 `drazinInverse A ^ 2 * A * A.pinv`. -/
 theorem drazinInverse_mul_dmpInverse (A : Matrix n n R) :
     drazinInverse A * dmpInverse A = drazinInverse A ^ 2 * A * A.pinv := by
   rw [dmpInverse_def, sq, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
+
 /-- Right multiplication of `dmpInverse A` by `drazinInverse A` yields `drazinInverse A ^ 2`. -/
 @[simp, grind =] theorem dmpInverse_mul_drazinInverse (A : Matrix n n R) :
     dmpInverse A * drazinInverse A = drazinInverse A ^ 2 := by
@@ -505,6 +550,7 @@ theorem drazinInverse_mul_dmpInverse (A : Matrix n n R) :
       = drazinInverse A * (A * A.pinv * drazinInverse A) := by
           rw [dmpInverse_def]; simp only [Matrix.mul_assoc]
     _ = drazinInverse A ^ 2 := by rw [mul_pinv_mul_drazinInverse, sq]
+
 /-- Positive powers of the DMP inverse satisfy `dmpInverse A ^ m = drazinInverse A ^ m * A * A.pinv`
 for every `1 ≤ m`. -/
 theorem dmpInverse_pow {A : Matrix n n R} {m : ℕ} (hm : 1 ≤ m) :
@@ -576,30 +622,37 @@ theorem isOuterInverseWith_dmpInverse (A : Matrix n n R) :
 /-- The **MPD inverse** (Malik–Thome) of a square matrix `A : Matrix n n R` over a star-ordered
 field `R`, defined by `A.pinv * A * drazinInverse A`. -/
 noncomputable def mpdInverse (A : Matrix n n R) : Matrix n n R := A.pinv * A * drazinInverse A
+
 /-- Definitional unfolding of `PaperLib.Matrix.mpdInverse`. -/
 theorem mpdInverse_def (A : Matrix n n R) :
     mpdInverse A = A.pinv * A * drazinInverse A := by rfl
+
 /-- `mpdInverse (0 : Matrix n n R) = 0`. -/
 @[simp, grind =] theorem mpdInverse_zero : mpdInverse (0 : Matrix n n R) = 0 := by
   simp [mpdInverse_def]
+
 /-- `mpdInverse (1 : Matrix n n R) = 1`. -/
 @[simp, grind =] theorem mpdInverse_one : mpdInverse (1 : Matrix n n R) = 1 := by
   simp [mpdInverse_def]
+
 /-- Conjugate-transpose duality `(dmpInverse A)ᴴ = mpdInverse Aᴴ`. -/
 @[simp, grind =] theorem conjTranspose_dmpInverse (A : Matrix n n R) :
     (dmpInverse A)ᴴ = mpdInverse Aᴴ := by
   rw [dmpInverse_def, mpdInverse_def, conjTranspose_mul, conjTranspose_mul,
     pinv_conjTranspose, drazinInverse_conjTranspose, Matrix.mul_assoc]
+
 /-- Conjugate-transpose duality `(mpdInverse A)ᴴ = dmpInverse Aᴴ`. -/
 @[simp, grind =] theorem conjTranspose_mpdInverse (A : Matrix n n R) :
     (mpdInverse A)ᴴ = dmpInverse Aᴴ := by
   simpa only [conjTranspose_conjTranspose] using
     congrArg conjTranspose (conjTranspose_dmpInverse Aᴴ).symm
+
 /-- Left multiplication of `mpdInverse A` by `A` recovers the Fitting projector
 `A * drazinInverse A`. -/
 @[simp, grind =] theorem mul_mpdInverse (A : Matrix n n R) :
     A * mpdInverse A = A * drazinInverse A := by
   rw [mpdInverse_def, ← Matrix.mul_assoc, ← Matrix.mul_assoc, mul_pinv_mul_self]
+
 /-- Right multiplication of `mpdInverse A` by `A ^ drazinIndex A` yields
 `A.pinv * A ^ drazinIndex A`. -/
 @[simp, grind =] theorem mpdInverse_mul_pow_drazinIndex (A : Matrix n n R) :
@@ -611,10 +664,12 @@ theorem mpdInverse_def (A : Matrix n n R) :
       = A.pinv * (A * drazinInverse A * A ^ drazinIndex A) := by
           rw [mpdInverse_def]; simp only [Matrix.mul_assoc]
     _ = A.pinv * A ^ drazinIndex A := by rw [hd]
+
 /-- `mpdInverse A` is an outer `{2}`-inverse of `A`. -/
 theorem isOuterInverse_mpdInverse (A : Matrix n n R) : A.IsOuterInverse (mpdInverse A) := by
   rw [← isOuterInverse_conjTranspose_iff, conjTranspose_mpdInverse]
   exact isOuterInverse_dmpInverse Aᴴ
+
 /-- Left multiplication of `mpdInverse A` by `drazinInverse A` yields `drazinInverse A ^ 2`. -/
 @[simp, grind =] theorem drazinInverse_mul_mpdInverse (A : Matrix n n R) :
     drazinInverse A * mpdInverse A = drazinInverse A ^ 2 := by
@@ -622,6 +677,7 @@ theorem isOuterInverse_mpdInverse (A : Matrix n n R) : A.IsOuterInverse (mpdInve
       = (drazinInverse A * A.pinv * A) * drazinInverse A := by
           rw [mpdInverse_def]; simp only [Matrix.mul_assoc]
     _ = drazinInverse A ^ 2 := by rw [drazinInverse_mul_pinv_mul_self, sq]
+
 /-- **Unique three-equation characterization of the MPD inverse**: over a star-ordered field `R`,
 `X = mpdInverse A` holds if and only if `X * A * X = X`, `A * X = A * drazinInverse A`, and
 `X * A ^ drazinIndex A = A.pinv * A ^ drazinIndex A`. -/
@@ -642,6 +698,7 @@ theorem eq_mpdInverse_iff {A X : Matrix n n R} :
   · simpa only [conjTranspose_mul, drazinInverse_conjTranspose] using congrArg conjTranspose h2
   · simpa only [conjTranspose_mul, conjTranspose_pow, drazinIndex_conjTranspose,
       pinv_conjTranspose] using congrArg conjTranspose h3
+
 /-- **Ferreyra–Levis–Thome prescribed-subspace outer-inverse characterization of `mpdInverse`**:
 `mpdInverse A` is the unique outer `{2}`-inverse of `A` with column space
 `LinearMap.range (A.pinv * A ^ drazinIndex A).mulVecLin` and null space
@@ -678,28 +735,35 @@ theorem isOuterInverseWith_mpdInverse (A : Matrix n n R) :
 /-- The **CMP inverse** (Mehdipoor–Salemi) of a square matrix `A : Matrix n n R` over a
 star-ordered field `R`, defined by `A.pinv * corePart A * A.pinv`. -/
 noncomputable def cmpInverse (A : Matrix n n R) : Matrix n n R := A.pinv * corePart A * A.pinv
+
 /-- Definitional unfolding of `PaperLib.Matrix.cmpInverse`. -/
 theorem cmpInverse_def (A : Matrix n n R) :
     cmpInverse A = A.pinv * corePart A * A.pinv := by rfl
+
 /-- `cmpInverse (0 : Matrix n n R) = 0`. -/
 @[simp, grind =] theorem cmpInverse_zero : cmpInverse (0 : Matrix n n R) = 0 := by
   simp [cmpInverse_def]
+
 /-- `cmpInverse (1 : Matrix n n R) = 1`. -/
 @[simp, grind =] theorem cmpInverse_one : cmpInverse (1 : Matrix n n R) = 1 := by
   simp [cmpInverse_def]
+
 /-- Conjugate transposition commutes with `PaperLib.Matrix.cmpInverse`. -/
 @[simp, grind =] theorem conjTranspose_cmpInverse (A : Matrix n n R) :
     (cmpInverse A)ᴴ = cmpInverse Aᴴ := by
   rw [cmpInverse_def, cmpInverse_def, conjTranspose_mul, conjTranspose_mul,
     pinv_conjTranspose, corePart_conjTranspose, Matrix.mul_assoc]
+
 /-- Decomposition `cmpInverse A = mpdInverse A * A * A.pinv`. -/
 theorem cmpInverse_eq_mpdInverse_mul_pinv (A : Matrix n n R) :
     cmpInverse A = mpdInverse A * A * A.pinv := by
   rw [cmpInverse_def, mpdInverse_def, corePart_def]; simp only [Matrix.mul_assoc]
+
 /-- Decomposition `cmpInverse A = A.pinv * A * dmpInverse A`. -/
 theorem cmpInverse_eq_pinv_mul_dmpInverse (A : Matrix n n R) :
     cmpInverse A = A.pinv * A * dmpInverse A := by
   rw [cmpInverse_def, dmpInverse_def, corePart_def]; simp only [Matrix.mul_assoc]
+
 /-- Left multiplication of `cmpInverse A` by `A` yields `corePart A * A.pinv`. -/
 @[simp, grind =] theorem mul_cmpInverse (A : Matrix n n R) :
     A * cmpInverse A = corePart A * A.pinv := by
@@ -712,6 +776,7 @@ theorem cmpInverse_eq_pinv_mul_dmpInverse (A : Matrix n n R) :
       = (A * A.pinv * corePart A) * A.pinv := by
           rw [cmpInverse_def]; simp only [Matrix.mul_assoc]
     _ = corePart A * A.pinv := by rw [h]
+
 /-- Right multiplication of `cmpInverse A` by `A` yields `A.pinv * corePart A`. -/
 @[simp, grind =] theorem cmpInverse_mul_self (A : Matrix n n R) :
     cmpInverse A * A = A.pinv * corePart A := by
@@ -724,6 +789,7 @@ theorem cmpInverse_eq_pinv_mul_dmpInverse (A : Matrix n n R) :
       = A.pinv * (corePart A * A.pinv * A) := by
           rw [cmpInverse_def]; simp only [Matrix.mul_assoc]
     _ = A.pinv * corePart A := by rw [h]
+
 /-- `cmpInverse A` is an outer `{2}`-inverse of `A`. -/
 theorem isOuterInverse_cmpInverse (A : Matrix n n R) : A.IsOuterInverse (cmpInverse A) := by
   have h : corePart A * A.pinv * corePart A = corePart A := by
@@ -740,6 +806,7 @@ theorem isOuterInverse_cmpInverse (A : Matrix n n R) : A.IsOuterInverse (cmpInve
       = A.pinv * (corePart A * A.pinv * corePart A) * A.pinv := by
           rw [cmpInverse_mul_self, cmpInverse_def]; simp only [Matrix.mul_assoc]
     _ = cmpInverse A := by rw [h, ← cmpInverse_def]
+
 /-- **Kheirandish–Salemi three-equation characterization of the CMP inverse**: over a star-ordered
 field `R`, `X = cmpInverse A` holds if and only if `X * A * X = X`, `A * X = corePart A * A.pinv`,
 and `X * A = A.pinv * corePart A`. -/
@@ -759,15 +826,19 @@ theorem eq_cmpInverse_iff {A X : Matrix n n R} :
 defined by `A.pinv * A * coreEPInverse A * A * A.pinv`. -/
 noncomputable def cceInverse (A : Matrix n n R) : Matrix n n R :=
   A.pinv * A * coreEPInverse A * A * A.pinv
+
 /-- Definitional unfolding of `PaperLib.Matrix.cceInverse`. -/
 theorem cceInverse_def (A : Matrix n n R) :
     cceInverse A = A.pinv * A * coreEPInverse A * A * A.pinv := by rfl
+
 /-- `cceInverse (0 : Matrix n n R) = 0`. -/
 @[simp, grind =] theorem cceInverse_zero : cceInverse (0 : Matrix n n R) = 0 := by
   simp [cceInverse_def]
+
 /-- `cceInverse (1 : Matrix n n R) = 1`. -/
 @[simp, grind =] theorem cceInverse_one : cceInverse (1 : Matrix n n R) = 1 := by
   simp [cceInverse_def]
+
 /-- Left multiplication of `cceInverse A` by `A` yields
 `A ^ drazinIndex A * (A ^ drazinIndex A).pinv * A * A.pinv`. -/
 @[simp, grind =] theorem mul_cceInverse (A : Matrix n n R) :
@@ -777,6 +848,7 @@ theorem cceInverse_def (A : Matrix n n R) :
           rw [cceInverse_def]; simp only [Matrix.mul_assoc]
     _ = A ^ drazinIndex A * (A ^ drazinIndex A).pinv * A * A.pinv := by
           rw [mul_pinv_mul_self, mul_coreEPInverse]
+
 /-- Right multiplication of `cceInverse A` by `A` yields `A.pinv * A * coreEPInverse A * A`. -/
 @[simp, grind =] theorem cceInverse_mul_self (A : Matrix n n R) :
     cceInverse A * A = A.pinv * A * coreEPInverse A * A := by
@@ -784,6 +856,7 @@ theorem cceInverse_def (A : Matrix n n R) :
       = A.pinv * A * coreEPInverse A * (A * A.pinv * A) := by
           rw [cceInverse_def]; simp only [Matrix.mul_assoc]
     _ = A.pinv * A * coreEPInverse A * A := by rw [mul_pinv_mul_self]
+
 /-- `cceInverse A` is an outer `{2}`-inverse of `A`. -/
 theorem isOuterInverse_cceInverse (A : Matrix n n R) : A.IsOuterInverse (cceInverse A) := by
   rw [isOuterInverse_iff, cceInverse_mul_self]
@@ -890,21 +963,25 @@ private lemma cmpInverse_eq_drazinInverse_imp_isCoreEP {A : Matrix n n R}
 theorem IsCoreEP.dmpInverse_eq_drazinInverse {A : Matrix n n R} (hA : IsCoreEP A) :
     dmpInverse A = drazinInverse A :=
   (isKEP_imp_dmp_and_mpd_eq_drazinInverse (isCoreEP_imp_isKEP hA)).1
+
 /-- For a Core–EP matrix `A`, `mpdInverse A = drazinInverse A`. -/
 theorem IsCoreEP.mpdInverse_eq_drazinInverse {A : Matrix n n R} (hA : IsCoreEP A) :
     mpdInverse A = drazinInverse A :=
   (isKEP_imp_dmp_and_mpd_eq_drazinInverse (isCoreEP_imp_isKEP hA)).2
+
 /-- For a Core–EP matrix `A`, `cmpInverse A = drazinInverse A`. -/
 theorem IsCoreEP.cmpInverse_eq_drazinInverse {A : Matrix n n R} (hA : IsCoreEP A) :
     cmpInverse A = drazinInverse A := by
   rw [cmpInverse_eq_pinv_mul_dmpInverse, hA.dmpInverse_eq_drazinInverse, ← mpdInverse_def,
     hA.mpdInverse_eq_drazinInverse]
+
 /-- **Equivalence of Core–EP and `k`-EP matrices**: over a star-ordered field `R`, `IsCoreEP A`
 holds if and only if `IsKEP A`. -/
 theorem isCoreEP_iff_isKEP {A : Matrix n n R} : IsCoreEP A ↔ IsKEP A := by
   refine ⟨isCoreEP_imp_isKEP, fun hK ↦ cmpInverse_eq_drazinInverse_imp_isCoreEP ?_⟩
   obtain ⟨hdmp, hmpd⟩ := isKEP_imp_dmp_and_mpd_eq_drazinInverse hK
   rw [cmpInverse_eq_pinv_mul_dmpInverse, hdmp, ← mpdInverse_def, hmpd]
+
 /-- Over a star-ordered field `R`, `A` is Core–EP if and only if `dmpInverse A = mpdInverse A`. -/
 theorem isCoreEP_iff_dmpInverse_eq_mpdInverse {A : Matrix n n R} :
     IsCoreEP A ↔ dmpInverse A = mpdInverse A := by
@@ -912,11 +989,13 @@ theorem isCoreEP_iff_dmpInverse_eq_mpdInverse {A : Matrix n n R} :
     fun heq ↦ cmpInverse_eq_drazinInverse_imp_isCoreEP ?_⟩
   obtain ⟨hdmp, hmpd⟩ := dmp_eq_mpd_imp_eq_drazinInverse heq
   rw [cmpInverse_eq_pinv_mul_dmpInverse, hdmp, ← mpdInverse_def, hmpd]
+
 /-- Over a star-ordered field `R`, `A` is Core–EP if and only if `cmpInverse A = drazinInverse A`.
 -/
 theorem isCoreEP_iff_cmpInverse_eq_drazinInverse {A : Matrix n n R} :
     IsCoreEP A ↔ cmpInverse A = drazinInverse A :=
   ⟨IsCoreEP.cmpInverse_eq_drazinInverse, cmpInverse_eq_drazinInverse_imp_isCoreEP⟩
+
 /-- Over a star-ordered field `R`, `A` is Core–EP if and only if both
 `dmpInverse A = drazinInverse A` and `mpdInverse A = drazinInverse A`. -/
 theorem isCoreEP_iff_dmpInverse_eq_drazinInverse_and_mpdInverse_eq_drazinInverse
@@ -924,6 +1003,7 @@ theorem isCoreEP_iff_dmpInverse_eq_drazinInverse_and_mpdInverse_eq_drazinInverse
     IsCoreEP A ↔ dmpInverse A = drazinInverse A ∧ mpdInverse A = drazinInverse A :=
   ⟨fun hA ↦ ⟨hA.dmpInverse_eq_drazinInverse, hA.mpdInverse_eq_drazinInverse⟩,
     fun ⟨hdmp, hmpd⟩ ↦ isCoreEP_iff_dmpInverse_eq_mpdInverse.mpr (hdmp.trans hmpd.symm)⟩
+
 /-- **`k`-EP coincidence theorem for composite generalized inverses**: over a star-ordered field
 `R`, `A` is `k`-EP if and only if `cmpInverse A = dmpInverse A`, `dmpInverse A = mpdInverse A`, and
 `mpdInverse A = drazinInverse A`. -/
@@ -954,16 +1034,20 @@ theorem pinv_finThreeCoreEPBenchmark :
         simp [finThreeCoreEPBenchmark_def, Matrix.mul_apply, Fin.sum_univ_three])
     | (fin_cases i <;> fin_cases j <;>
         simp [finThreeCoreEPBenchmark_def, Matrix.mul_apply, Fin.sum_univ_three])
+
 /-- `PaperLib.Matrix.finThreeCoreEPBenchmark` is Core–EP. -/
 theorem isCoreEP_finThreeCoreEPBenchmark : IsCoreEP finThreeCoreEPBenchmark := by
   rw [isCoreEP_iff, pinv_finThreeCoreEPBenchmark, corePart_finThreeCoreEPBenchmark]
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+
 /-- `PaperLib.Matrix.finThreeCoreEPBenchmark` is `k`-EP (at `k = drazinIndex = 2`). -/
 theorem isKEP_finThreeCoreEPBenchmark : IsKEP finThreeCoreEPBenchmark :=
   isCoreEP_iff_isKEP.mp isCoreEP_finThreeCoreEPBenchmark
+
 /-- `PaperLib.Matrix.finThreeCoreEPBenchmark` is not EP. -/
 theorem not_isEP_finThreeCoreEPBenchmark : ¬ IsEP finThreeCoreEPBenchmark :=
   fun h ↦ not_isGroupInvertible_finThreeCoreEPBenchmark h.isGroupInvertible
+
 /-- Concrete `Fin 3` separation witness over `ℚ`: `Matrix.of ![![1, 0, 0], ![0, 0, 1], ![0, 0, 0]]`
 is Core–EP and `k`-EP with exact Drazin index `2`, yet is not EP. -/
 theorem finThreeCoreEPBenchmark_coreEP_not_ep :

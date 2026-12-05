@@ -20,28 +20,25 @@ import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Place
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Sheaf
 
 /-!
-# Semilinear Scheme-Automorphism Equivariance of `Pic⁰ X ≃+ Cl⁰(k(X))`
+# Scheme Automorphisms on Function Fields, Places, and Weil Divisor Sheaves
 
-For any smooth proper integral curve `X` over a field `k` and any scheme automorphism `e : X ≅ X`
-covering a field automorphism `g : k ≃+* k` (`e.hom ≫ (X ↘ Spec k) = (X ↘ Spec k) ≫ Spec g`),
-this module proves that `SchemeWeilDivisor.picZeroAddEquivDegreeZeroClassGroup` intertwines
-line-bundle pullback `LineBundleClass.pullbackHom e.hom` with
-`Divisor.degreeZeroClassGroupEquivOfRingEquiv g (schemeAutFunctionFieldEquiv e)`.
+For a scheme automorphism `e : X ≅ X`, this module constructs the induced bijection on
+codimension-one points, the induced ring automorphism of `X.functionField` (when `X` is integral),
+its compatibility with base-field automorphisms and places, and an explicit restriction
+isomorphism for Weil divisor sheaves.
 
 ## Main definitions and results
 
+* `schemeAutCodimOneEquiv`: the induced bijection on `CodimensionOnePoint X`.
 * `schemeAutFunctionFieldEquiv`: the ring automorphism `X.functionField ≃+* X.functionField`
   induced by `e.hom.functionFieldMap`.
-* `schemeAutCodimOneEquiv`: the induced bijection on `CodimensionOnePoint X`.
+* `schemeAutFunctionFieldEquiv_algebraMap` and `place_equivOfRingEquiv_schemeAut_toPlace`:
+  compatibility with a base-field automorphism `g : k ≃+* k` covered by `e` and with the
+  associated map on places `X.toPlace`.
 * `restrictSheafIso`: explicit isomorphism
-  `(SchemeWeilDivisor.sheaf D).restrict e.hom ≅ SchemeWeilDivisor.sheaf (domCongr e⁻¹ D)` via
+  `(SchemeWeilDivisor.sheaf D).restrict e.hom ≅`
+    `SchemeWeilDivisor.sheaf (Finsupp.domCongr (schemeAutCodimOneEquiv e).symm D)` via
   `Scheme.rationalFunctionsHom` and `SchemeWeilDivisor.sheafLift`.
-* `pullback_toLineBundleClass_of_iso`, `eulerDegree_pullback_semilinear`, and
-  `picZeroAddEquivDegreeZeroClassGroup_pullback`: preservation of Euler-characteristic degree and
-  exact intertwining on `Pic⁰ X ≃+ Cl⁰(k(X))` for both `k`-linear (e.g. diamond) and semilinear
-  (e.g. Galois) scheme automorphisms.
-
-All results are proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
 
 ## References
 

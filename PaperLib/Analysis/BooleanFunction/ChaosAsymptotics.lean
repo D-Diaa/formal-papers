@@ -59,24 +59,33 @@ section ElemSymmChaos
 
 /-- The Rademacher coordinate sum $S_n(x) := \sum_{i \in \mathrm{Fin}\,n} \sigma(x_i)$. -/
 def rademacherSum (n : ℕ) (x : Ω[Fin n]) : ℝ := ∑ i : Fin n, σ (x i)
+
 lemma rademacherSum_def (n : ℕ) (x : Ω[Fin n]) : rademacherSum n x = ∑ i : Fin n, σ (x i) := rfl
+
 @[simp, grind =] lemma rademacherSum_zero (x : Ω[Fin 0]) : rademacherSum 0 x = 0 := by
   simp [rademacherSum_def]
+
 lemma rademacherSum_eq_sum_walshChar (n : ℕ) (x : Ω[Fin n]) :
     rademacherSum n x = ∑ i : Fin n, walshChar ({i} : Finset (Fin n)) x := by
   simp [rademacherSum_def, walshChar_singleton]
+
 /-- Unnormalized degree-$d$ elementary symmetric Rademacher chaos on $n$ variables. -/
 def elemSymmRaw (n d : ℕ) (x : Ω[Fin n]) : ℝ :=
   ∑ S ∈ Finset.powersetCard d (Finset.univ : Finset (Fin n)), walshChar S x
+
 lemma elemSymmRaw_def (n d : ℕ) (x : Ω[Fin n]) : elemSymmRaw n d x =
     ∑ S ∈ Finset.powersetCard d (Finset.univ : Finset (Fin n)), walshChar S x := rfl
+
 @[simp, grind =] lemma elemSymmRaw_zero (n : ℕ) (x : Ω[Fin n]) : elemSymmRaw n 0 x = 1 := by
   simp [elemSymmRaw_def]
+
 @[simp, grind =] lemma elemSymmRaw_one (n : ℕ) (x : Ω[Fin n]) :
     elemSymmRaw n 1 x = rademacherSum n x := by
   rw [elemSymmRaw_def, rademacherSum_eq_sum_walshChar, Finset.powersetCard_one, Finset.sum_map]; rfl
+
 lemma elemSymmRaw_eq_zero_of_lt {n d : ℕ} (hd : n < d) (x : Ω[Fin n]) : elemSymmRaw n d x = 0 := by
   rw [elemSymmRaw_def, Finset.powersetCard_eq_empty.mpr (by simpa using hd), Finset.sum_empty]
+
 @[simp, grind =] lemma fourierCoeff_elemSymmRaw (n d : ℕ) (S : Finset (Fin n)) :
     fourierCoeff (elemSymmRaw n d) S = if S.card = d then 1 else 0 := by
   change fourierCoeff
@@ -86,12 +95,15 @@ lemma elemSymmRaw_eq_zero_of_lt {n d : ℕ} (hd : n < d) (x : Ω[Fin n]) : elemS
       (fun hm ↦ absurd (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ S, hS⟩) hm)]; simp
   · exact Finset.sum_eq_zero fun T hT ↦ by
       simp [show T ≠ S from fun h ↦ hS (h ▸ (Finset.mem_powersetCard.mp hT).2)]
+
 /-- `elemSymmRaw n d` has Walsh–Fourier degree at most $d$. -/
 theorem hasFourierDegreeLE_elemSymmRaw (n d : ℕ) : HasFourierDegreeLE d (elemSymmRaw n d) := by
   rw [hasFourierDegreeLE_iff]; intro S hS; rw [fourierCoeff_elemSymmRaw]; simp [Nat.ne_of_gt hS]
+
 /-- The Rademacher sum `rademacherSum n` has Walsh–Fourier degree at most $1$. -/
 theorem hasFourierDegreeLE_rademacherSum (n : ℕ) : HasFourierDegreeLE 1 (rademacherSum n) :=
   (funext fun x ↦ (elemSymmRaw_one n x).symm) ▸ hasFourierDegreeLE_elemSymmRaw n 1
+
 /-- Second moment of `elemSymmRaw n d`: $\mathbb{E}[E_{n, d}^2] = \binom{n}{d}$. -/
 theorem cubeExpect_elemSymmRaw_sq (n d : ℕ) :
     cubeExpect (fun x ↦ elemSymmRaw n d x ^ 2) = (n.choose d : ℝ) := by
@@ -100,15 +112,18 @@ theorem cubeExpect_elemSymmRaw_sq (n d : ℕ) :
       if S.card = d then 1 else 0 from fun _ ↦ by split_ifs <;> norm_num,
     Finset.sum_boole, Finset.univ_filter_card_eq, Finset.card_powersetCard,
     Finset.card_univ, Fintype.card_fin]
+
 /-- Exact $L^2$ norm of the Rademacher sum: $\|S_n\|_2 = \sqrt{n}$. -/
 theorem cubeLpNorm_two_rademacherSum (n : ℕ) : cubeLpNorm 2 (rademacherSum n) = Real.sqrt n := by
   rw [← Real.sqrt_sq (cubeLpNorm_nonneg 2 _), cubeLpNorm_two_sq,
     show rademacherSum n = elemSymmRaw n 1 from funext fun x ↦ (elemSymmRaw_one n x).symm,
     cubeExpect_elemSymmRaw_sq, Nat.choose_one_right]
+
 private lemma boolSign_mul_walshChar_of_mem {n : ℕ} {i : Fin n} {S : Finset (Fin n)}
     (hi : i ∈ S) (x : Ω[Fin n]) : σ (x i) * walshChar S x = walshChar (S.erase i) x := by
   rw [walshChar_def, walshChar_def, ← Finset.mul_prod_erase S _ hi, ← mul_assoc]
   cases x i <;> simp [CommunicationComplexity.boolSign_false, CommunicationComplexity.boolSign_true]
+
 private lemma sum_powersetCard_erase_insert {n k : ℕ} (i : Fin n) (f : Finset (Fin n) → ℝ) :
     (∑ S ∈ (Finset.powersetCard (k + 1) (Finset.univ : Finset (Fin n))).filter (i ∈ ·),
       f (S.erase i)) =
@@ -126,6 +141,7 @@ private lemma sum_powersetCard_erase_insert {n k : ℕ} (i : Fin n) (f : Finset 
         Finset.mem_insert_self i U⟩)
     (fun _ hS ↦ Finset.insert_erase (Finset.mem_filter.mp hS).2)
     (fun _ hU ↦ Finset.erase_insert (Finset.mem_filter.mp hU).2) (fun _ _ ↦ rfl)
+
 /-- **Exact three-term algebraic recurrence** for elementary symmetric Rademacher chaos:
 $(d + 2)\,E_{n, d+2}(x) = S_n(x)\,E_{n, d+1}(x) - (n - d)\,E_{n, d}(x)$. -/
 theorem mul_elemSymmRaw_add_two (n d : ℕ) (x : Ω[Fin n]) :
@@ -163,21 +179,27 @@ theorem mul_elemSymmRaw_add_two (n d : ℕ) (x : Ω[Fin n]) :
     rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter,
       Finset.sum_const, nsmul_eq_mul, (Finset.mem_powersetCard.mp hT).2]
   rw [hprod, Finset.sum_add_distrib, hterm1, hterm2]; ring
+
 /-- Real-valued $L^2$-normalized elementary symmetric Walsh chaos of degree $d$ on $n$ variables:
 $e_{n, d}(x) := \binom{n}{d}^{-1/2} \sum_{|S| = d} \chi_S(x)$. -/
 def elemSymmWalshChaosReal (n d : ℕ) (x : Ω[Fin n]) : ℝ :=
   (Real.sqrt (n.choose d : ℝ))⁻¹ * elemSymmRaw n d x
+
 lemma elemSymmWalshChaosReal_def (n d : ℕ) (x : Ω[Fin n]) :
     elemSymmWalshChaosReal n d x = (Real.sqrt (n.choose d : ℝ))⁻¹ * elemSymmRaw n d x := rfl
+
 @[simp, grind =] lemma elemSymmWalshChaosReal_zero (n : ℕ) (x : Ω[Fin n]) :
     elemSymmWalshChaosReal n 0 x = 1 := by simp [elemSymmWalshChaosReal_def]
+
 lemma elemSymmWalshChaosReal_eq_zero_of_lt {n d : ℕ} (hd : n < d) (x : Ω[Fin n]) :
     elemSymmWalshChaosReal n d x = 0 := by
   simp [elemSymmWalshChaosReal_def, elemSymmRaw_eq_zero_of_lt hd]
+
 /-- `elemSymmWalshChaosReal n d` has Walsh–Fourier degree at most $d$. -/
 theorem hasFourierDegreeLE_elemSymmWalshChaosReal (n d : ℕ) :
     HasFourierDegreeLE d (elemSymmWalshChaosReal n d) :=
   (hasFourierDegreeLE_elemSymmRaw n d).smul _
+
 /-- Unit $L^2$ normalization of `elemSymmWalshChaosReal n d` whenever $d \le n$. -/
 theorem cubeLpNorm_two_elemSymmWalshChaosReal {n d : ℕ} (hd : d ≤ n) :
     cubeLpNorm 2 (elemSymmWalshChaosReal n d) = 1 := by
@@ -187,13 +209,17 @@ theorem cubeLpNorm_two_elemSymmWalshChaosReal {n d : ℕ} (hd : d ≤ n) :
       fun x ↦ (n.choose d : ℝ)⁻¹ * elemSymmRaw n d x ^ 2 from funext fun x ↦ by
         rw [elemSymmWalshChaosReal_def, mul_pow, inv_pow, Real.sq_sqrt hpos.le],
     cubeExpect_smul, cubeExpect_elemSymmRaw_sq, inv_mul_cancel₀ hpos.ne', Real.sqrt_one]
+
 /-- Complex-valued $L^2$-normalized elementary symmetric Walsh chaos of degree $d$. -/
 def elemSymmWalshChaos (n d : ℕ) (x : Ω[Fin n]) : ℂ := (elemSymmWalshChaosReal n d x : ℂ)
+
 lemma elemSymmWalshChaos_def (n d : ℕ) (x : Ω[Fin n]) :
     elemSymmWalshChaos n d x = (elemSymmWalshChaosReal n d x : ℂ) := rfl
+
 lemma cubeLpNormC_elemSymmWalshChaos_eq (p : ℝ) (n d : ℕ) :
     cubeLpNormC p (elemSymmWalshChaos n d) = cubeLpNorm p (elemSymmWalshChaosReal n d) :=
   cubeLpNormC_ofReal_eq_cubeLpNorm p (elemSymmWalshChaosReal n d)
+
 /-- `elemSymmWalshChaos n d` is a homogeneous Walsh polynomial of degree $d$. -/
 theorem isWalshHomogeneous_elemSymmWalshChaos (n d : ℕ) :
     IsWalshHomogeneous d (elemSymmWalshChaos n d) := isWalshHomogeneous_iff.mpr fun S hS ↦ by
@@ -203,10 +229,12 @@ theorem isWalshHomogeneous_elemSymmWalshChaos (n d : ℕ) :
     change fourierCoeff (fun x ↦ (Real.sqrt (n.choose d : ℝ))⁻¹ * elemSymmRaw n d x) S = 0
     rw [fourierCoeff_smul, fourierCoeff_elemSymmRaw]; simp [hS]
   rw [this, Complex.ofReal_zero]
+
 /-- Unit complex $L^2$ normalization of `elemSymmWalshChaos n d` whenever $d \le n$. -/
 theorem cubeLpNormC_two_elemSymmWalshChaos {n d : ℕ} (hd : d ≤ n) :
     cubeLpNormC 2 (elemSymmWalshChaos n d) = 1 := by
   rw [cubeLpNormC_elemSymmWalshChaos_eq, cubeLpNorm_two_elemSymmWalshChaosReal hd]
+
 /-- Nonvanishing of `elemSymmWalshChaos n d` whenever $d \le n$. -/
 theorem elemSymmWalshChaos_ne_zero {n d : ℕ} (hd : d ≤ n) : elemSymmWalshChaos n d ≠ 0 := fun h ↦ by
   have h1 := cubeLpNormC_two_elemSymmWalshChaos hd
@@ -225,11 +253,15 @@ def elemSymmPoly (n : ℕ) : ℕ → Polynomial ℝ
   | 1 => Polynomial.X
   | d + 2 => Polynomial.X * elemSymmPoly n (d + 1) -
       Polynomial.C (((d + 1 : ℕ) : ℝ) * (1 - (d : ℝ) / (n : ℝ))) * elemSymmPoly n d
+
 @[simp, grind =] lemma elemSymmPoly_zero (n : ℕ) : elemSymmPoly n 0 = 1 := rfl
+
 @[simp, grind =] lemma elemSymmPoly_one (n : ℕ) : elemSymmPoly n 1 = Polynomial.X := rfl
+
 lemma elemSymmPoly_add_two (n d : ℕ) :
     elemSymmPoly n (d + 2) = Polynomial.X * elemSymmPoly n (d + 1) -
       Polynomial.C (((d + 1 : ℕ) : ℝ) * (1 - (d : ℝ) / (n : ℝ))) * elemSymmPoly n d := rfl
+
 /-- Degree bound $\deg P_{n, d} \le d$ for all $n, d \in \mathbb{N}$. -/
 theorem natDegree_elemSymmPoly_le (n d : ℕ) : (elemSymmPoly n d).natDegree ≤ d := by
   induction d using Nat.strong_induction_on with
@@ -240,11 +272,14 @@ theorem natDegree_elemSymmPoly_le (n d : ℕ) : (elemSymmPoly n d).natDegree ≤
         (Polynomial.natDegree_mul_le.trans (by
           rw [Polynomial.natDegree_X]; have := ih (d + 1) (by omega); omega))
         ((Polynomial.natDegree_C_mul_le _ _).trans ((ih d (by omega)).trans (by omega))))
+
 lemma coeff_elemSymmPoly_eq_zero_of_lt {n d k : ℕ} (hk : d < k) :
     (elemSymmPoly n d).coeff k = 0 :=
   Polynomial.coeff_eq_zero_of_natDegree_lt ((natDegree_elemSymmPoly_le n d).trans_lt hk)
+
 private lemma natCast_rpow_div_two (n d : ℕ) : (n : ℝ) ^ ((d : ℝ) / 2) = Real.sqrt n ^ d := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]; congr 1; ring
+
 /-- Exact evaluation identity linking `elemSymmPoly n d` to `elemSymmRaw n d`:
 for $n \ge 1$ and $d \in \mathbb{N}$,
 $P_{n, d}(S_n(x) / \sqrt{n}) = \frac{d!}{n^{d / 2}}\,E_{n, d}(x)$. -/
@@ -274,10 +309,13 @@ theorem eval_elemSymmPoly_rademacherSum {n : ℕ} (hn : 1 ≤ n) (d : ℕ) (x : 
                 ((n : ℝ) - (d : ℝ)) * elemSymmRaw n d x) := by
             field_simp [hn_pos.ne', hsq_pos.ne', hpow_ne]; rw [hsq_sq]; ring
         _ = _ := by rw [← mul_elemSymmRaw_add_two n d x]; push_cast; ring
+
 private lemma hermiteℝ_eq_zero_deg : TauCeti.hermiteℝ 0 = 1 :=
   Polynomial.funext fun _ ↦ by simp [TauCeti.eval_hermiteℝ]
+
 private lemma hermiteℝ_eq_one_deg : TauCeti.hermiteℝ 1 = Polynomial.X :=
   Polynomial.funext fun _ ↦ by simp [TauCeti.eval_hermiteℝ]
+
 private lemma hermiteℝ_add_two (d : ℕ) :
     TauCeti.hermiteℝ (d + 2) = Polynomial.X * TauCeti.hermiteℝ (d + 1) -
       Polynomial.C ((d + 1 : ℕ) : ℝ) * TauCeti.hermiteℝ d :=
@@ -285,6 +323,7 @@ private lemma hermiteℝ_add_two (d : ℕ) :
     rw [TauCeti.eval_hermiteℝ, Polynomial.hermite_add_two, map_sub, map_mul, Polynomial.aeval_X,
       map_nsmul, nsmul_eq_mul, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X,
       Polynomial.eval_mul, Polynomial.eval_C, TauCeti.eval_hermiteℝ, TauCeti.eval_hermiteℝ]
+
 /-- Coefficientwise convergence of `elemSymmPoly n d` to `TauCeti.hermiteℝ d` as $n \to \infty$. -/
 theorem tendsto_coeff_elemSymmPoly (d k : ℕ) :
     Tendsto (fun n : ℕ ↦ (elemSymmPoly n d).coeff k) atTop
@@ -305,6 +344,7 @@ theorem tendsto_coeff_elemSymmPoly (d k : ℕ) :
           (tendsto_const_div_atTop_nhds_zero_nat (d : ℝ))).const_mul ((d + 1 : ℕ) : ℝ)
       simpa only [elemSymmPoly_add_two, hermiteℝ_add_two, Polynomial.coeff_sub,
         Polynomial.coeff_C_mul] using hterm1.sub (hfac.mul (ih d (by omega) k))
+
 /-- Asymptotic normalization ratio: $n^d / (d!\,\binom{n}{d}) \to 1$ as $n \to \infty$. -/
 theorem tendsto_pow_div_factorial_mul_choose (d : ℕ) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ d / ((d.factorial : ℝ) * (n.choose d : ℝ))) atTop (𝓝 1) := by
@@ -331,6 +371,7 @@ theorem tendsto_pow_div_factorial_mul_choose (d : ℕ) :
       ((d.factorial : ℝ) * (n.choose d : ℝ)) / (n : ℝ) ^ d by
     rw [hdesc, show (n : ℝ) ^ d = ∏ _k ∈ Finset.range d, (n : ℝ) by simp, ← Finset.prod_div_distrib]
     exact Finset.prod_congr rfl fun _ _ ↦ by field_simp [hn_pos.ne'], inv_div]
+
 /-- Exact expansion of the difference between `elemSymmWalshChaosReal n d` and
 `normHermite d (S_n / √n)` as a polynomial of degree $\le d$ in $S_n / \sqrt{n}$. -/
 theorem elemSymmWalshChaosReal_sub_normHermite_eq_sum {n d : ℕ} (hn : 1 ≤ n) (hd : d ≤ n)
@@ -393,6 +434,7 @@ theorem charFun_map_rademacherSum_div_sqrt (n : ℕ) (t : ℝ) :
   congr 1; rw [Fintype.sum_bool, Complex.ofReal_cos, Complex.cos]
   simp only [CommunicationComplexity.boolSign_true, CommunicationComplexity.boolSign_false,
     Complex.ofReal_neg, Complex.ofReal_one, mul_neg, mul_one, neg_mul, add_comm]
+
 /-- Classical trigonometric limit $(\cos(t / \sqrt{n}))^n \to e^{-t^2 / 2}$ as $n \to \infty$. -/
 theorem tendsto_cos_div_sqrt_pow (t : ℝ) :
     Tendsto (fun n : ℕ ↦ Real.cos (t / Real.sqrt n) ^ n) atTop (𝓝 (Real.exp (-t ^ 2 / 2))) := by
@@ -443,6 +485,7 @@ theorem tendsto_cos_div_sqrt_pow (t : ℝ) :
   filter_upwards [hcos.eventually (Ioi_mem_nhds zero_lt_one)] with n hpos
   change Real.exp ((n : ℝ) * Real.log (Real.cos (t / Real.sqrt n))) = _
   rw [Real.exp_nat_mul, Real.exp_log hpos]
+
 /-- **Central limit theorem for normalized Rademacher sums** (weak convergence in
 `ProbabilityMeasure ℝ`): the law of $S_n / \sqrt{n}$ converges weakly to `gaussianReal 0 1`. -/
 theorem tendsto_map_rademacherSum_div_sqrt :
@@ -461,6 +504,7 @@ theorem tendsto_map_rademacherSum_div_sqrt :
     rw [charFun_gaussianReal, Complex.ofReal_exp]; congr 1; simp; ring]
   exact ((Complex.continuous_ofReal.tendsto _).comp (tendsto_cos_div_sqrt_pow t)).congr
     fun _ ↦ by simp only [Function.comp_apply, Complex.ofReal_pow]
+
 /-- Weak convergence on any bounded continuous $g : \mathbb{R} \to \mathbb{R}$:
 $\mathbb{E}[g(S_n / \sqrt{n})] \to \int g\,d\gamma$ as $n \to \infty$. -/
 theorem tendsto_cubeExpect_comp_rademacherSum_div_sqrt {g : ℝ → ℝ} (hg : Continuous g)
@@ -497,12 +541,14 @@ theorem cubeLpNorm_rademacherSum_div_sqrt_le {n : ℕ} (hn : 1 ≤ n) {r : ℝ} 
     (hfn ▸ (hasFourierDegreeLE_rademacherSum n).smul _ :
       HasFourierDegreeLE 1 (fun x : Ω[Fin n] ↦ rademacherSum n x / Real.sqrt n)).cubeLpNorm_le_two
       hr
+
 /-- Uniform hypercontractive bound for elementary symmetric Walsh chaos: for $d \le n$ and
 $r \ge 2$, $\|e_{n, d}\|_r \le (r - 1)^{d / 2}$. -/
 theorem cubeLpNorm_elemSymmWalshChaosReal_le {n d : ℕ} (hd : d ≤ n) {r : ℝ} (hr : 2 ≤ r) :
     cubeLpNorm r (elemSymmWalshChaosReal n d) ≤ (r - 1) ^ ((d : ℝ) / 2) := by
   simpa only [cubeLpNorm_two_elemSymmWalshChaosReal hd, mul_one] using
     (hasFourierDegreeLE_elemSymmWalshChaosReal n d).cubeLpNorm_le_two hr
+
 private lemma cubeLpNorm_sum_le {ι α : Type*} [Fintype ι] {r : ℝ} (hr : 1 ≤ r) (s : Finset α)
     (f : α → Ω[ι] → ℝ) : cubeLpNorm r (fun x ↦ ∑ a ∈ s, f a x) ≤ ∑ a ∈ s, cubeLpNorm r (f a) := by
   classical
@@ -512,6 +558,7 @@ private lemma cubeLpNorm_sum_le {ι α : Type*} [Fintype ι] {r : ℝ} (hr : 1 �
     rw [show (fun x ↦ ∑ b ∈ insert a s, f b x) = f a + fun x ↦ ∑ b ∈ s, f b x from
       funext fun x ↦ Finset.sum_insert ha, Finset.sum_insert ha]
     exact (cubeLpNorm_add_le hr (f a) _).trans (add_le_add le_rfl ih)
+
 private lemma cubeLpNorm_pow_rademacherSum_div_sqrt_le {n : ℕ} (hn : 1 ≤ n) (k : ℕ)
     {r : ℝ} (hr : 0 < r) :
     cubeLpNorm r (fun x : Ω[Fin n] ↦ (rademacherSum n x / Real.sqrt n) ^ k) ≤
@@ -534,6 +581,7 @@ private lemma cubeLpNorm_pow_rademacherSum_div_sqrt_le {n : ℕ} (hn : 1 ≤ n) 
     exact pow_le_pow_left₀ (cubeLpNorm_nonneg _ _)
       ((cubeLpNorm_mono (mul_pos hk_pos hr) (le_max_right 2 _) _).trans
         (cubeLpNorm_rademacherSum_div_sqrt_le hn (le_max_left 2 _))) (k + 1)
+
 private lemma exists_bound_cubeExpect_abs_normHermite_rpow (d : ℕ) {q : ℝ} (hq : 0 < q) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ n : ℕ, 1 ≤ n →
       cubeExpect
@@ -561,12 +609,14 @@ private lemma exists_bound_cubeExpect_abs_normHermite_rpow (d : ℕ) {q : ℝ} (
   rw [← cubeLpNorm_rpow hq]
   exact Real.rpow_le_rpow (cubeLpNorm_nonneg _ _)
     ((cubeLpNorm_mono hq (le_max_right 1 q) _).trans hnorm_r) hq.le
+
 private lemma sub_min_le_sq_div {a M : ℝ} (ha : 0 ≤ a) (hM : 0 < M) :
     0 ≤ a - min a M ∧ a - min a M ≤ a ^ 2 / M := by
   refine ⟨sub_nonneg.mpr (min_le_left a M), ?_⟩
   rcases le_or_gt a M with h | h
   · rw [min_eq_left h, sub_self]; positivity
   · rw [min_eq_right h.le, le_div_iff₀ hM]; nlinarith
+
 /-- Convergence of the $p$-th absolute moment of `normHermite d (S_n / √n)` to
 $\int |h_d|^p\,d\gamma$ for every $p > 0$ and $d \in \mathbb{N}$. -/
 theorem tendsto_cubeExpect_abs_normHermite_rpow_rademacherSum {p : ℝ} (hp : 0 < p) (d : ℕ) :
@@ -621,6 +671,7 @@ theorem tendsto_cubeExpect_abs_normHermite_rpow_rademacherSum {p : ℝ} (hp : 0 
   rw [abs_sub_comm (∫ y, gM y ∂gaussianReal 0 1)] at h2
   change |cubeExpect (fun x ↦ g (S x)) - ∫ y, g y ∂gaussianReal 0 1| < ε
   linarith [show B / M + G / M = (B + G) / M by ring]
+
 private lemma tendsto_cubeLpNorm_elemSymmWalshChaosReal_sub_normHermite (d : ℕ) {r : ℝ}
     (hr : 1 ≤ r) :
     Tendsto (fun n : ℕ ↦ cubeLpNorm r (fun x : Ω[Fin n] ↦
@@ -651,6 +702,7 @@ private lemma tendsto_cubeLpNorm_elemSymmWalshChaosReal_sub_normHermite (d : ℕ
     rw [cubeLpNorm_smul hr_pos]
     exact mul_le_mul_of_nonneg_left
       (cubeLpNorm_pow_rademacherSum_div_sqrt_le (le_of_max_le_right hn) k hr_pos) (abs_nonneg _))
+
 private lemma abs_rpow_sub_abs_rpow_le {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (a b : ℝ) :
     |(|a| ^ p - |b| ^ p)| ≤ |a - b| ^ p := by
   have h1 := (Real.rpow_le_rpow (abs_nonneg a) (by simpa using abs_add_le b (a - b)) hp0.le).trans
@@ -659,6 +711,7 @@ private lemma abs_rpow_sub_abs_rpow_le {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (
     (by simpa [abs_sub_comm b a] using abs_add_le a (b - a)) hp0.le).trans
     (Real.rpow_add_le_add_rpow (abs_nonneg a) (abs_nonneg (a - b)) hp0.le hp1)
   rw [abs_le]; constructor <;> linarith
+
 /-- **Exact $L^p$ convergence of real elementary symmetric Walsh chaos**: for every $p > 0$ and
 $d \in \mathbb{N}$, $\|e_{n, d}\|_p \to \|h_d\|_{L^p(\gamma)}$ as $n \to \infty$. -/
 theorem tendsto_cubeLpNorm_elemSymmWalshChaosReal {p : ℝ} (hp : 0 < p) (d : ℕ) :
@@ -699,6 +752,7 @@ theorem tendsto_cubeLpNorm_elemSymmWalshChaosReal {p : ℝ} (hp : 0 < p) (d : �
     rw [normHermiteLpNorm_def]
     simpa only [Function.comp_def, cubeLpNorm_def, fn] using
       (hcont_inv.tendsto _).comp (by simpa [gn] using hzero.add hmom)
+
 /-- **Exact $L^p$ convergence of complex elementary symmetric Walsh chaos**: for every $p > 0$
 and $d \in \mathbb{N}$, $\|e_{n, d}\|_p \to \|h_d\|_{L^p(\gamma)}$ as $n \to \infty$. -/
 theorem tendsto_cubeLpNormC_elemSymmWalshChaos {p : ℝ} (hp : 0 < p) (d : ℕ) :
@@ -719,6 +773,7 @@ theorem normHermiteLpNorm_le_rpow_of_two_le {q : ℝ} (hq : 2 ≤ q) (d : ℕ) :
   refine le_of_tendsto (tendsto_cubeLpNorm_elemSymmWalshChaosReal (by linarith) d) ?_
   filter_upwards [eventually_ge_atTop d] with n hn
   exact cubeLpNorm_elemSymmWalshChaosReal_le hn hq
+
 /-- **Exact Larsson-Cohn root-scale limit** for $q \ge 2$:
 $\|h_d\|_{L^q(\gamma)}^{1 / d} \to \sqrt{q - 1}$ as $d \to \infty$. -/
 theorem tendsto_normHermiteLpNorm_rpow_one_div {q : ℝ} (hq : 2 ≤ q) :
@@ -738,28 +793,36 @@ polynomials across all finite dimensions $n \in \mathbb{N}$. -/
 def walshChaosRatioSet (p q : ℝ) (d : ℕ) : Set ℝ :=
   {r : ℝ | ∃ (n : ℕ) (h : Ω[Fin n] → ℂ),
     IsWalshHomogeneous d h ∧ h ≠ 0 ∧ r = cubeLpNormC q h / cubeLpNormC p h}
+
 lemma walshChaosRatioSet_def (p q : ℝ) (d : ℕ) : walshChaosRatioSet p q d =
     {r : ℝ | ∃ (n : ℕ) (h : Ω[Fin n] → ℂ),
       IsWalshHomogeneous d h ∧ h ≠ 0 ∧ r = cubeLpNormC q h / cubeLpNormC p h} := rfl
+
 @[simp, grind =] lemma mem_walshChaosRatioSet_iff {p q r : ℝ} {d : ℕ} :
     r ∈ walshChaosRatioSet p q d ↔ ∃ (n : ℕ) (h : Ω[Fin n] → ℂ),
       IsWalshHomogeneous d h ∧ h ≠ 0 ∧ r = cubeLpNormC q h / cubeLpNormC p h := Iff.rfl
+
 /-- Dimension-free optimal hypercontractive constant $C_{p, q}(d) := \sup_{n, h} \|h\|_q / \|h\|_p$
 for complex homogeneous degree-$d$ Walsh polynomials. -/
 def optimalWalshChaosConst (p q : ℝ) (d : ℕ) : ℝ := sSup (walshChaosRatioSet p q d)
+
 lemma optimalWalshChaosConst_def (p q : ℝ) (d : ℕ) :
     optimalWalshChaosConst p q d = sSup (walshChaosRatioSet p q d) := rfl
+
 private lemma cubeLpNormC_walshChar_eq_one {ι : Type*} [Fintype ι] (r : ℝ) (S : Finset ι) :
     cubeLpNormC r (fun x : Ω[ι] ↦ (walshChar S x : ℂ)) = 1 := by
   rw [cubeLpNormC_ofReal_eq_cubeLpNorm, cubeLpNorm_def]
   simp only [abs_walshChar, Real.one_rpow, cubeExpect_const]
+
 private lemma walshChar_univ_ne_zero (d : ℕ) :
     (fun x : Ω[Fin d] ↦ (walshChar (Finset.univ : Finset (Fin d)) x : ℂ)) ≠ 0 := by
   intro hw; have h1 := cubeLpNormC_walshChar_eq_one 1 (Finset.univ : Finset (Fin d))
   rw [hw, cubeLpNormC_zero zero_lt_one] at h1; norm_num at h1
+
 /-- `walshChaosRatioSet p q d` is nonempty for all $p, q \in \mathbb{R}$ and $d \in \mathbb{N}$. -/
 theorem nonempty_walshChaosRatioSet (p q : ℝ) (d : ℕ) : (walshChaosRatioSet p q d).Nonempty :=
   ⟨_, d, _, isWalshHomogeneous_walshChar (by simp), walshChar_univ_ne_zero d, rfl⟩
+
 /-- Complex bounded-degree $(2, r)$ moment bound: for Fourier degree $\le d$ and $r \ge 2$,
 $\|h\|_r \le \sqrt{2}\,(r - 1)^{d / 2}\,\|h\|_2$. -/
 theorem HasFourierDegreeLEC.cubeLpNormC_le_sqrt_two_mul {ι : Type*} [Fintype ι]
@@ -789,6 +852,7 @@ theorem HasFourierDegreeLEC.cubeLpNormC_le_sqrt_two_mul {ι : Type*} [Fintype ι
   have hmul := mul_le_mul_of_nonneg_left hcs
     (Real.rpow_nonneg (by linarith : 0 ≤ r - 1) ((d : ℝ) / 2))
   linarith [hre_d.cubeLpNorm_le_two hr, him_d.cubeLpNorm_le_two hr]
+
 /-- `walshChaosRatioSet p q d` is bounded above for all $p, q > 0$ and $d \in \mathbb{N}$. -/
 theorem bddAbove_walshChaosRatioSet {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (d : ℕ) :
     BddAbove (walshChaosRatioSet p q d) := by
@@ -832,16 +896,19 @@ theorem bddAbove_walshChaosRatioSet {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (d : �
       mul_one_div] at h2_le
     exact (div_le_iff₀ hp_pos).mpr
       ((h2q n h hh).trans ((mul_le_mul_of_nonneg_left h2_le hAq_nn).trans_eq (by ring)))
+
 /-- `optimalWalshChaosConst p q d` is nonnegative for all $p, q \in \mathbb{R}$ and $d$. -/
 theorem optimalWalshChaosConst_nonneg (p q : ℝ) (d : ℕ) : 0 ≤ optimalWalshChaosConst p q d :=
   Real.sSup_nonneg fun _ ⟨_, h, _, _, hr⟩ ↦
     hr ▸ div_nonneg (cubeLpNormC_nonneg q h) (cubeLpNormC_nonneg p h)
+
 /-- `optimalWalshChaosConst p q d ≥ 1` for all $p, q > 0$ and $d \in \mathbb{N}$. -/
 theorem one_le_optimalWalshChaosConst {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (d : ℕ) :
     1 ≤ optimalWalshChaosConst p q d :=
   le_csSup (bddAbove_walshChaosRatioSet hp hq d) ⟨d, _, isWalshHomogeneous_walshChar (by simp),
     walshChar_univ_ne_zero d, by
       rw [cubeLpNormC_walshChar_eq_one q, cubeLpNormC_walshChar_eq_one p, div_one]⟩
+
 /-- Exact characterization of upper bounds on `optimalWalshChaosConst p q d`. -/
 theorem optimalWalshChaosConst_le_iff {p q C : ℝ} (hp : 0 < p) (hq : 0 < q) (d : ℕ) :
     optimalWalshChaosConst p q d ≤ C ↔
@@ -853,11 +920,13 @@ theorem optimalWalshChaosConst_le_iff {p q C : ℝ} (hp : 0 < p) (hq : 0 < q) (d
       (hsup _ ⟨n, h, hh, hne, rfl⟩),
     fun hle _ ⟨n, h, hh, hne, hr⟩ ↦
       hr ▸ (div_le_iff₀ ((cubeLpNormC_pos_iff hp).mpr hne)).mpr (hle n h hh hne)⟩
+
 /-- Diagonal identity: $C_{p, p}(d) = 1$ for every $p > 0$ and $d \in \mathbb{N}$. -/
 @[simp] theorem optimalWalshChaosConst_self {p : ℝ} (hp : 0 < p) (d : ℕ) :
     optimalWalshChaosConst p p d = 1 :=
   le_antisymm ((optimalWalshChaosConst_le_iff hp hp d).mpr fun _ h _ _ ↦ by rw [one_mul])
     (one_le_optimalWalshChaosConst hp hp d)
+
 /-- Dimension-free optimal hypercontractive inequality over any finite index type `[Fintype ι]`:
 for $p, q > 0$ and homogeneous degree-$d$ $h$, $\|h\|_q \le C_{p, q}(d)\,\|h\|_p$. -/
 theorem cubeLpNormC_le_optimalWalshChaosConst_mul {ι : Type*} [Fintype ι]
@@ -873,6 +942,7 @@ theorem cubeLpNormC_le_optimalWalshChaosConst_mul {ι : Type*} [Fintype ι]
     have hbound := (optimalWalshChaosConst_le_iff hp hq d).mp le_rfl (Fintype.card ι)
       (fun x ↦ h (eΩ x)) (hh.comp_equiv e) hne'
     rwa [cubeLpNormC_comp_equiv eΩ q h, cubeLpNormC_comp_equiv eΩ p h] at hbound
+
 /-- Gaussian Hermite lower bound: $\|h_d\|_{L^q(\gamma)} / \|h_d\|_{L^p(\gamma)} \le C_{p, q}(d)$
 for all $p, q > 0$ and $d \in \mathbb{N}$. -/
 theorem normHermiteLpNorm_div_le_optimalWalshChaosConst {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
@@ -882,6 +952,7 @@ theorem normHermiteLpNorm_div_le_optimalWalshChaosConst {p q : ℝ} (hp : 0 < p)
   filter_upwards [eventually_ge_atTop d] with n hn
   exact (div_le_iff₀ ((cubeLpNormC_pos_iff hp).mpr (elemSymmWalshChaos_ne_zero hn))).mpr
     (cubeLpNormC_le_optimalWalshChaosConst_mul hp hq (isWalshHomogeneous_elemSymmWalshChaos n d))
+
 private lemma exists_elemSymmWalshChaos_gt_of_lt {p q a : ℝ} (hp : 0 < p) (hq : 0 < q) (d : ℕ)
     (hstrict : a * normHermiteLpNorm p d < normHermiteLpNorm q d) :
     ∃ (n : ℕ) (h : Ω[Fin n] → ℂ),
@@ -892,6 +963,7 @@ private lemma exists_elemSymmWalshChaos_gt_of_lt {p q a : ℝ} (hp : 0 < p) (hq 
     ((hdiff.eventually (Ioi_mem_nhds (sub_pos.mpr hstrict))).and (eventually_ge_atTop d)).exists
   exact ⟨n, elemSymmWalshChaos n d, isWalshHomogeneous_elemSymmWalshChaos n d,
     elemSymmWalshChaos_ne_zero hnd, sub_pos.mp hn_gt⟩
+
 private lemma rpow_lt_normHermiteLpNorm_of_sqrt_lt {q b : ℝ} {d : ℕ} (hb : 0 ≤ b) (hd : 1 ≤ d)
     (hlt : Real.sqrt b < normHermiteLpNorm q d ^ (1 / (d : ℝ))) :
     b ^ ((d : ℝ) / 2) < normHermiteLpNorm q d := by
@@ -900,6 +972,7 @@ private lemma rpow_lt_normHermiteLpNorm_of_sqrt_lt {q b : ℝ} {d : ℕ} (hb : 0
   rwa [Real.sqrt_eq_rpow, ← Real.rpow_mul hb, ← Real.rpow_mul (normHermiteLpNorm_nonneg q d),
     one_div_mul_cancel hd_pos.ne', Real.rpow_one,
     show (1 / 2 : ℝ) * (d : ℝ) = (d : ℝ) / 2 by ring] at h1
+
 /-- **Asymptotic sharpness below $\sqrt{q - 1}$** ($0 < p \le 2$, $1 < q$): for $0 \le c < q - 1$,
 eventually there is nonzero homogeneous degree-$d$ $h$ with $c^{d/2}\,\|h\|_p < \|h\|_q$. -/
 theorem eventually_exists_isWalshHomogeneous_gt_of_lt_sub_one {p q c : ℝ}
@@ -913,6 +986,7 @@ theorem eventually_exists_isWalshHomogeneous_gt_of_lt_sub_one {p q c : ℝ}
   exact exists_elemSymmWalshChaos_gt_of_lt hp (zero_lt_one.trans hq) d
     ((mul_le_of_le_one_right (Real.rpow_nonneg hc0 _) hp_le1).trans_lt
       (rpow_lt_normHermiteLpNorm_of_sqrt_lt hc0 hd1 hd_lt))
+
 /-- **Asymptotic sharpness below $\sqrt{(q - 1) / (p - 1)}$** ($2 \le p$, $1 < q$): for
 $0 \le c < (q - 1) / (p - 1)$, eventually there is nonzero homogeneous degree-$d$ $h$ with
 $c^{d / 2}\,\|h\|_p < \|h\|_q$. -/
@@ -929,11 +1003,13 @@ theorem eventually_exists_isWalshHomogeneous_gt_of_lt_div {p q c : ℝ}
   exact exists_elemSymmWalshChaos_gt_of_lt (by linarith) (zero_lt_one.trans hq) d
     ((mul_le_mul_of_nonneg_left (normHermiteLpNorm_le_rpow_of_two_le hp d)
       (Real.rpow_nonneg hc0 _)).trans_lt hpow)
+
 private lemma tendsto_const_rpow_one_div {C : ℝ} (hC : 0 < C) :
     Tendsto (fun d : ℕ ↦ C ^ (1 / (d : ℝ))) atTop (𝓝 1) := by
   simpa only [Function.comp_def, Real.rpow_zero] using
     ((Real.continuous_const_rpow hC.ne').tendsto 0).comp
       (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ))
+
 /-- Squeeze helper (with constant factor $C > 0$) for $0 < p \le 2$, $1 < q$: if eventually
 $C_{p, q}(d) \le C\,(q - 1)^{d / 2}$, then $C_{p, q}(d)^{1 / d} \to \sqrt{q - 1}$. -/
 theorem tendsto_optimalWalshChaosConst_rpow_one_div_of_le_mul_sub_one
@@ -959,6 +1035,7 @@ theorem tendsto_optimalWalshChaosConst_rpow_one_div_of_le_mul_sub_one
       (by rw [Real.mul_rpow hC.le (Real.rpow_nonneg hq1_pos.le _), ← Real.rpow_mul hq1_pos.le,
         Real.sqrt_eq_rpow, show (d : ℝ) / 2 * (1 / (d : ℝ)) = 1 / 2 by field_simp [hd_pos.ne'],
         one_div])
+
 /-- Squeeze helper for $0 < p \le 2$, $1 < q$: if eventually
 $C_{p, q}(d) \le (q - 1)^{d / 2}$, then $C_{p, q}(d)^{1 / d} \to \sqrt{q - 1}$. -/
 theorem tendsto_optimalWalshChaosConst_rpow_one_div_of_le_sub_one
@@ -968,6 +1045,7 @@ theorem tendsto_optimalWalshChaosConst_rpow_one_div_of_le_sub_one
       atTop (𝓝 (Real.sqrt (q - 1))) :=
   tendsto_optimalWalshChaosConst_rpow_one_div_of_le_mul_sub_one hp hp2 hq zero_lt_one
     (by simpa only [one_mul] using hle)
+
 /-- Squeeze helper for $2 \le p$, $1 < q$: if eventually
 $C_{p, q}(d) \le ((q - 1) / (p - 1))^{d / 2}$, then
 $C_{p, q}(d)^{1 / d} \to \sqrt{(q - 1) / (p - 1)}$. -/
@@ -1000,6 +1078,7 @@ theorem tendsto_optimalWalshChaosConst_rpow_one_div_of_le_div
     have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
     exact (Real.rpow_le_rpow (optimalWalshChaosConst_nonneg p q d) hd_le (by positivity)).trans_eq
       (by rw [← Real.rpow_mul (by positivity), Real.sqrt_eq_rpow]; congr 1; field_simp [hd_pos.ne'])
+
 /-- **Unconditional root-scale limit at $p = 2 \le q$**:
 $C_{2, q}(d)^{1 / d} \to \sqrt{q - 1}$ as $d \to \infty$. -/
 theorem tendsto_optimalWalshChaosConst_two_rpow_one_div {q : ℝ} (hq : 2 ≤ q) :
@@ -1020,10 +1099,12 @@ section Witnesses
 /-- Concrete non-vacuity witness on the 3-dimensional hypercube: `elemSymmWalshChaos 3 2 ≠ 0`. -/
 theorem elemSymmWalshChaos_ne_zero_three_two : elemSymmWalshChaos 3 2 ≠ 0 :=
   elemSymmWalshChaos_ne_zero (by decide)
+
 /-- Concrete $L^2$-normalization witness at $(n, d) = (3, 2)$. -/
 theorem cubeLpNormC_two_elemSymmWalshChaos_three_two :
     cubeLpNormC 2 (elemSymmWalshChaos 3 2) = 1 :=
   cubeLpNormC_two_elemSymmWalshChaos (by decide)
+
 /-- Sharpness witness showing $d \le n$ cannot be dropped in
 `cubeLpNorm_two_elemSymmWalshChaosReal`: $\|e_{2, 3}\|_2 = 0 \ne 1$. -/
 theorem cubeLpNorm_two_elemSymmWalshChaosReal_two_three_ne_one :
@@ -1031,11 +1112,13 @@ theorem cubeLpNorm_two_elemSymmWalshChaosReal_two_three_ne_one :
   rw [show elemSymmWalshChaosReal 2 3 = 0 from
     funext fun x ↦ elemSymmWalshChaosReal_eq_zero_of_lt (by decide) x, cubeLpNorm_zero two_pos]
   norm_num
+
 /-- Strict expansion witness for `optimalWalshChaosConst`: $1 < C_{2, 4}(1)$. -/
 theorem one_lt_optimalWalshChaosConst_two_four_one : 1 < optimalWalshChaosConst 2 4 1 :=
   one_lt_normHermiteLpNorm_four_one.trans_le (by
     simpa [normHermiteLpNorm_two_eq_one] using
       normHermiteLpNorm_div_le_optimalWalshChaosConst (p := 2) (q := 4) two_pos (by norm_num) 1)
+
 /-- Strict expansion witness below $p = 2$: $1 < C_{1, 2}(1)$. -/
 theorem one_lt_optimalWalshChaosConst_one_two_one : 1 < optimalWalshChaosConst 1 2 1 :=
   ((one_lt_div (normHermiteLpNorm_pos zero_lt_one 1)).mpr normHermiteLpNorm_one_one_lt_one).trans_le

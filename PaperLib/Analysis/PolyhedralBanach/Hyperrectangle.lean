@@ -64,7 +64,9 @@ variable {ι : Type*}
 /-- The axis-aligned closed hyperrectangle `{x : ι → ℝ | ∀ i, l i ≤ x i ∧ x i ≤ u i}` in `ι → ℝ`.
 -/
 def piBox (l u : ι → ℝ) : Set (ι → ℝ) := {x | ∀ i, l i ≤ x i ∧ x i ≤ u i}
+
 theorem piBox_def (l u : ι → ℝ) : piBox l u = {x | ∀ i, l i ≤ x i ∧ x i ≤ u i} := rfl
+
 @[simp, grind =] theorem mem_piBox_iff {l u x : ι → ℝ} :
     x ∈ piBox l u ↔ ∀ i, l i ≤ x i ∧ x i ≤ u i := Iff.rfl
 
@@ -75,31 +77,40 @@ theorem piBox_eq_univ_pi (l u : ι → ℝ) :
 
 /-- The lower `i`-th coordinate slice `{x ∈ piBox l u | x i = l i}` of `piBox l u`. -/
 def piBoxLowerSlice (l u : ι → ℝ) (i : ι) : Set (ι → ℝ) := {x ∈ piBox l u | x i = l i}
+
 theorem piBoxLowerSlice_def (l u : ι → ℝ) (i : ι) :
     piBoxLowerSlice l u i = {x ∈ piBox l u | x i = l i} := rfl
+
 @[simp, grind =] theorem mem_piBoxLowerSlice_iff {l u : ι → ℝ} {i : ι} {x : ι → ℝ} :
     x ∈ piBoxLowerSlice l u i ↔ x ∈ piBox l u ∧ x i = l i := Iff.rfl
 
 /-- The upper `i`-th coordinate slice `{x ∈ piBox l u | x i = u i}` of `piBox l u`. -/
 def piBoxUpperSlice (l u : ι → ℝ) (i : ι) : Set (ι → ℝ) := {x ∈ piBox l u | x i = u i}
+
 theorem piBoxUpperSlice_def (l u : ι → ℝ) (i : ι) :
     piBoxUpperSlice l u i = {x ∈ piBox l u | x i = u i} := rfl
+
 @[simp, grind =] theorem mem_piBoxUpperSlice_iff {l u : ι → ℝ} {i : ι} {x : ι → ℝ} :
     x ∈ piBoxUpperSlice l u i ↔ x ∈ piBox l u ∧ x i = u i := Iff.rfl
 
 /-- The coordinate face of `piBox l u` fixing coordinates in `I₀` to `l` and in `I₁` to `u`. -/
 def piBoxFace (l u : ι → ℝ) (I₀ I₁ : Finset ι) : Set (ι → ℝ) :=
   {x ∈ piBox l u | (∀ i ∈ I₀, x i = l i) ∧ (∀ i ∈ I₁, x i = u i)}
+
 theorem piBoxFace_def (l u : ι → ℝ) (I₀ I₁ : Finset ι) :
     piBoxFace l u I₀ I₁ =
       {x ∈ piBox l u | (∀ i ∈ I₀, x i = l i) ∧ (∀ i ∈ I₁, x i = u i)} := rfl
+
 @[simp, grind =] theorem mem_piBoxFace_iff {l u : ι → ℝ} {I₀ I₁ : Finset ι} {x : ι → ℝ} :
     x ∈ piBoxFace l u I₀ I₁ ↔
       x ∈ piBox l u ∧ (∀ i ∈ I₀, x i = l i) ∧ (∀ i ∈ I₁, x i = u i) := Iff.rfl
+
 @[simp] theorem piBoxFace_empty_empty (l u : ι → ℝ) : piBoxFace l u ∅ ∅ = piBox l u := by
   ext x; simp
+
 theorem piBoxLowerSlice_eq_piBoxFace (l u : ι → ℝ) (i : ι) :
     piBoxLowerSlice l u i = piBoxFace l u {i} ∅ := by ext x; simp
+
 theorem piBoxUpperSlice_eq_piBoxFace (l u : ι → ℝ) (i : ι) :
     piBoxUpperSlice l u i = piBoxFace l u ∅ {i} := by ext x; simp
 
@@ -107,16 +118,20 @@ theorem piBoxUpperSlice_eq_piBoxFace (l u : ι → ℝ) (i : ι) :
 `{x : EuclideanSpace ℝ ι | ∀ i, l i ≤ x.ofLp i ∧ x.ofLp i ≤ u i}` in `EuclideanSpace ℝ ι`. -/
 def euclideanBox (l u : ι → ℝ) : Set (EuclideanSpace ℝ ι) :=
   {x | ∀ i, l i ≤ x.ofLp i ∧ x.ofLp i ≤ u i}
+
 theorem euclideanBox_def (l u : ι → ℝ) :
     euclideanBox l u = {x | ∀ i, l i ≤ x.ofLp i ∧ x.ofLp i ≤ u i} := rfl
+
 @[simp, grind =] theorem mem_euclideanBox_iff {l u : ι → ℝ} {x : EuclideanSpace ℝ ι} :
     x ∈ euclideanBox l u ↔ ∀ i, l i ≤ x.ofLp i ∧ x.ofLp i ≤ u i := Iff.rfl
 
 /-- The lower `i`-th coordinate slice `{x ∈ euclideanBox l u | x.ofLp i = l i}`. -/
 def euclideanBoxLowerSlice (l u : ι → ℝ) (i : ι) : Set (EuclideanSpace ℝ ι) :=
   {x ∈ euclideanBox l u | x.ofLp i = l i}
+
 theorem euclideanBoxLowerSlice_def (l u : ι → ℝ) (i : ι) :
     euclideanBoxLowerSlice l u i = {x ∈ euclideanBox l u | x.ofLp i = l i} := rfl
+
 @[simp, grind =] theorem mem_euclideanBoxLowerSlice_iff {l u : ι → ℝ} {i : ι}
     {x : EuclideanSpace ℝ ι} :
     x ∈ euclideanBoxLowerSlice l u i ↔ x ∈ euclideanBox l u ∧ x.ofLp i = l i := Iff.rfl
@@ -124,8 +139,10 @@ theorem euclideanBoxLowerSlice_def (l u : ι → ℝ) (i : ι) :
 /-- The upper `i`-th coordinate slice `{x ∈ euclideanBox l u | x.ofLp i = u i}`. -/
 def euclideanBoxUpperSlice (l u : ι → ℝ) (i : ι) : Set (EuclideanSpace ℝ ι) :=
   {x ∈ euclideanBox l u | x.ofLp i = u i}
+
 theorem euclideanBoxUpperSlice_def (l u : ι → ℝ) (i : ι) :
     euclideanBoxUpperSlice l u i = {x ∈ euclideanBox l u | x.ofLp i = u i} := rfl
+
 @[simp, grind =] theorem mem_euclideanBoxUpperSlice_iff {l u : ι → ℝ} {i : ι}
     {x : EuclideanSpace ℝ ι} :
     x ∈ euclideanBoxUpperSlice l u i ↔ x ∈ euclideanBox l u ∧ x.ofLp i = u i := Iff.rfl
@@ -134,17 +151,22 @@ theorem euclideanBoxUpperSlice_def (l u : ι → ℝ) (i : ι) :
 -/
 def euclideanBoxFace (l u : ι → ℝ) (I₀ I₁ : Finset ι) : Set (EuclideanSpace ℝ ι) :=
   {x ∈ euclideanBox l u | (∀ i ∈ I₀, x.ofLp i = l i) ∧ (∀ i ∈ I₁, x.ofLp i = u i)}
+
 theorem euclideanBoxFace_def (l u : ι → ℝ) (I₀ I₁ : Finset ι) :
     euclideanBoxFace l u I₀ I₁ =
       {x ∈ euclideanBox l u | (∀ i ∈ I₀, x.ofLp i = l i) ∧ (∀ i ∈ I₁, x.ofLp i = u i)} := rfl
+
 @[simp, grind =] theorem mem_euclideanBoxFace_iff {l u : ι → ℝ} {I₀ I₁ : Finset ι}
     {x : EuclideanSpace ℝ ι} :
     x ∈ euclideanBoxFace l u I₀ I₁ ↔
       x ∈ euclideanBox l u ∧ (∀ i ∈ I₀, x.ofLp i = l i) ∧ (∀ i ∈ I₁, x.ofLp i = u i) := Iff.rfl
+
 @[simp] theorem euclideanBoxFace_empty_empty (l u : ι → ℝ) :
     euclideanBoxFace l u ∅ ∅ = euclideanBox l u := by ext x; simp
+
 theorem euclideanBoxLowerSlice_eq_euclideanBoxFace (l u : ι → ℝ) (i : ι) :
     euclideanBoxLowerSlice l u i = euclideanBoxFace l u {i} ∅ := by ext x; simp
+
 theorem euclideanBoxUpperSlice_eq_euclideanBoxFace (l u : ι → ℝ) (i : ι) :
     euclideanBoxUpperSlice l u i = euclideanBoxFace l u ∅ {i} := by ext x; simp
 

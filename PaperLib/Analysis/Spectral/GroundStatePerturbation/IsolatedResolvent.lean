@@ -269,6 +269,7 @@ namespace IsReducedResolventAt
 variable {T : E →ₗ.[ℂ] E} {P₀ R : E →L[ℂ] E} {z : ℂ}
 
 theorem comp_proj (hR : IsReducedResolventAt T P₀ z R) : R.comp P₀ = 0 := hR.1
+
 theorem proj_comp (hR : IsReducedResolventAt T P₀ z R) : P₀.comp R = 0 := hR.2.1
 
 theorem comp_proj_apply (hR : IsReducedResolventAt T P₀ z R) (x : E) : R (P₀ x) = 0 := by

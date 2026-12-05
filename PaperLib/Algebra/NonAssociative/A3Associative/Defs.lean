@@ -176,21 +176,28 @@ variable {R A}
 
 /-- Evaluation of `A3Associative.leftMul`: `leftMul R A x y = x * y`. -/
 @[simp, grind =] theorem leftMul_apply (x y : A) : leftMul R A x y = x * y := rfl
+
 /-- Evaluation of `A3Associative.rightMul`: `rightMul R A x y = y * x`. -/
 @[simp, grind =] theorem rightMul_apply (x y : A) : rightMul R A x y = y * x := rfl
+
 /-- Left multiplication by `0` vanishes. -/
 @[grind =] theorem leftMul_zero : leftMul R A 0 = 0 := map_zero (leftMul R A)
+
 /-- Left multiplication preserves addition. -/
 @[grind =] theorem leftMul_add (x y : A) :
     leftMul R A (x + y) = leftMul R A x + leftMul R A y := map_add (leftMul R A) x y
+
 /-- Left multiplication commutes with scalar multiplication. -/
 @[grind =] theorem leftMul_smul (r : R) (x : A) :
     leftMul R A (r • x) = r • leftMul R A x := map_smul (leftMul R A) r x
+
 /-- Right multiplication by `0` vanishes. -/
 @[grind =] theorem rightMul_zero : rightMul R A 0 = 0 := map_zero (rightMul R A)
+
 /-- Right multiplication preserves addition. -/
 @[grind =] theorem rightMul_add (x y : A) :
     rightMul R A (x + y) = rightMul R A x + rightMul R A y := map_add (rightMul R A) x y
+
 /-- Right multiplication commutes with scalar multiplication. -/
 @[grind =] theorem rightMul_smul (r : R) (x : A) :
     rightMul R A (r • x) = r • rightMul R A x := map_smul (rightMul R A) r x
@@ -298,23 +305,32 @@ variable {A : Type*}
 
 /-- Zero element of `CommutatorLie A`. -/
 instance instZero [Zero A] : Zero (CommutatorLie A) := ⟨⟨0⟩⟩
+
 /-- Inhabited witness `0` on `CommutatorLie A`. -/
 instance instInhabited [Zero A] : Inhabited (CommutatorLie A) := ⟨0⟩
+
 /-- Addition on `CommutatorLie A`. -/
 instance instAdd [Add A] : Add (CommutatorLie A) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `CommutatorLie A`. -/
 instance instNeg [Neg A] : Neg (CommutatorLie A) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `CommutatorLie A`. -/
 instance instSub [Sub A] : Sub (CommutatorLie A) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `CommutatorLie A`. -/
 instance instSMul {R : Type*} [SMul R A] : SMul R (CommutatorLie A) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
 
 @[simp, grind =] theorem zero_val [Zero A] : (0 : CommutatorLie A).val = 0 := rfl
+
 @[simp, grind =] theorem add_val [Add A] (x y : CommutatorLie A) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val [Neg A] (x : CommutatorLie A) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val [Sub A] (x y : CommutatorLie A) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem smul_val {R : Type*} [SMul R A] (r : R) (x : CommutatorLie A) :
     (r • x).val = r • x.val := rfl
 
@@ -371,9 +387,11 @@ end CommutatorLie
 /-- Evaluation of `toCommutatorLie` on `x : A`. -/
 @[simp, grind =] theorem toCommutatorLie_apply {R A : Type*} [Semiring R] [AddCommGroup A]
     [Module R A] (x : A) : (toCommutatorLie (R := R) x).val = x := rfl
+
 /-- Evaluation of `toCommutatorLie.symm` on `x : CommutatorLie A`. -/
 @[simp, grind =] theorem toCommutatorLie_symm_apply {R A : Type*} [Semiring R] [AddCommGroup A]
     [Module R A] (x : CommutatorLie A) : (toCommutatorLie (R := R) (A := A)).symm x = x.val := rfl
+
 /-- `toCommutatorLie` intertwines `Ring.instBracket` on `A` with `CommutatorLie.instBracket`. -/
 @[simp, grind =] theorem toCommutatorLie_lie {R A : Type*} [Semiring R] [NonUnitalNonAssocRing A]
     [Module R A] (x y : A) :
@@ -471,25 +489,34 @@ variable {R : Type*}
 
 /-- Zero element of `AdmissibleEx213 R`. -/
 instance instZero [Zero R] : Zero (AdmissibleEx213 R) := ⟨⟨0⟩⟩
+
 /-- Inhabited witness `0` on `AdmissibleEx213 R`. -/
 instance instInhabited [Zero R] : Inhabited (AdmissibleEx213 R) := ⟨0⟩
+
 /-- Addition on `AdmissibleEx213 R`. -/
 instance instAdd [Add R] : Add (AdmissibleEx213 R) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `AdmissibleEx213 R`. -/
 instance instNeg [Neg R] : Neg (AdmissibleEx213 R) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `AdmissibleEx213 R`. -/
 instance instSub [Sub R] : Sub (AdmissibleEx213 R) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `AdmissibleEx213 R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (AdmissibleEx213 R) :=
   ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
 @[simp, grind =] theorem zero_val [Zero R] (i : Fin 2) : (0 : AdmissibleEx213 R).val i = 0 := rfl
+
 @[simp, grind =] theorem add_val [Add R] (x y : AdmissibleEx213 R) (i : Fin 2) :
     (x + y).val i = x.val i + y.val i := rfl
+
 @[simp, grind =] theorem neg_val [Neg R] (x : AdmissibleEx213 R) (i : Fin 2) :
     (-x).val i = -x.val i := rfl
+
 @[simp, grind =] theorem sub_val [Sub R] (x y : AdmissibleEx213 R) (i : Fin 2) :
     (x - y).val i = x.val i - y.val i := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S R] (s : S) (x : AdmissibleEx213 R)
     (i : Fin 2) : (s • x).val i = s • x.val i := rfl
 
@@ -508,6 +535,7 @@ instance instMul : Mul (AdmissibleEx213 R) :=
 
 @[simp, grind =] theorem mul_val_zero (x y : AdmissibleEx213 R) :
     (x * y).val 0 = x.val 0 * y.val 0 + x.val 0 * y.val 1 + x.val 1 * y.val 0 := rfl
+
 @[simp, grind =] theorem mul_val_one (x y : AdmissibleEx213 R) :
     (x * y).val 1 =
       2 * (x.val 0 * y.val 0 + x.val 0 * y.val 1 + x.val 1 * y.val 0) + x.val 1 * y.val 1 :=
@@ -541,12 +569,16 @@ instance instSMulCommClass : SMulCommClass R (AdmissibleEx213 R) (AdmissibleEx21
 
 /-- First standard basis vector `e₀` of `AdmissibleEx213 R`. -/
 @[expose] def e₀ : AdmissibleEx213 R := ⟨![1, 0]⟩
+
 /-- Second standard basis vector `e₁` of `AdmissibleEx213 R`. -/
 @[expose] def e₁ : AdmissibleEx213 R := ⟨![0, 1]⟩
 
 @[simp, grind =] theorem e₀_val_zero : (e₀ : AdmissibleEx213 R).val 0 = 1 := rfl
+
 @[simp, grind =] theorem e₀_val_one : (e₀ : AdmissibleEx213 R).val 1 = 0 := rfl
+
 @[simp, grind =] theorem e₁_val_zero : (e₁ : AdmissibleEx213 R).val 0 = 0 := rfl
+
 @[simp, grind =] theorem e₁_val_one : (e₁ : AdmissibleEx213 R).val 1 = 1 := rfl
 
 /-- Coordinate `R`-linear equivalence `AdmissibleEx213 R ≃ₗ[R] (Fin 2 → R)`. -/
@@ -555,6 +587,7 @@ instance instSMulCommClass : SMulCommClass R (AdmissibleEx213 R) (AdmissibleEx21
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
 
 @[simp, grind =] theorem equivFun_apply (x : AdmissibleEx213 R) : equivFun x = x.val := rfl
+
 @[simp, grind =] theorem equivFun_symm_apply (f : Fin 2 → R) :
     (equivFun : AdmissibleEx213 R ≃ₗ[R] (Fin 2 → R)).symm f = ⟨f⟩ := rfl
 
@@ -565,33 +598,42 @@ instance instSMulCommClass : SMulCommClass R (AdmissibleEx213 R) (AdmissibleEx21
 @[simp, grind =]
 theorem basis_zero : (basis : Module.Basis (Fin 2) R (AdmissibleEx213 R)) 0 = e₀ := by
   ext i; fin_cases i <;> simp [basis]
+
 @[simp, grind =]
 theorem basis_one : (basis : Module.Basis (Fin 2) R (AdmissibleEx213 R)) 1 = e₁ := by
   ext i; fin_cases i <;> simp [basis]
+
 @[simp, grind =] theorem basis_repr (x : AdmissibleEx213 R) (i : Fin 2) :
     (basis : Module.Basis (Fin 2) R (AdmissibleEx213 R)).repr x i = x.val i := rfl
 
 /-- `AdmissibleEx213 R` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (AdmissibleEx213 R) := Module.Free.of_basis (basis (R := R))
+
 /-- `AdmissibleEx213 R` is a finitely generated `R`-module. -/
 instance instModuleFinite : Module.Finite R (AdmissibleEx213 R) :=
   Module.Finite.of_basis (basis (R := R))
+
 /-- `AdmissibleEx213 R` is commutative. -/
 instance instIsMulCommutative : IsMulCommutative (AdmissibleEx213 R) where
   is_comm := ⟨fun x y ↦ by ext i; fin_cases i <;> simp <;> ring⟩
+
 /-- `AdmissibleEx213 R` is $A_3$-associative over any commutative ring `R`. -/
 instance instIsA3Associative : IsA3Associative (AdmissibleEx213 R) where
   a3_assoc x y z := by ext i; fin_cases i <;> simp [associator_apply] <;> ring
+
 /-- `AdmissibleEx213 R` is anti-flexible over any commutative ring `R`. -/
 instance instIsAntiFlexible : IsAntiFlexible (AdmissibleEx213 R) where
   anti_flexible x y z := by ext i; fin_cases i <;> simp [associator_apply] <;> ring
 
 @[simp] theorem e₀_mul_e₀ : (e₀ : AdmissibleEx213 R) * e₀ = e₀ + (2 : R) • e₁ := by
   ext i; fin_cases i <;> simp
+
 @[simp] theorem e₀_mul_e₁ : (e₀ : AdmissibleEx213 R) * e₁ = e₀ + (2 : R) • e₁ := by
   ext i; fin_cases i <;> simp
+
 @[simp] theorem e₁_mul_e₀ : (e₁ : AdmissibleEx213 R) * e₀ = e₀ + (2 : R) • e₁ := by
   ext i; fin_cases i <;> simp
+
 @[simp] theorem e₁_mul_e₁ : (e₁ : AdmissibleEx213 R) * e₁ = e₁ := by
   ext i; fin_cases i <;> simp
 
@@ -638,24 +680,33 @@ variable {R : Type*}
 
 /-- Zero element of `NonAbelianLie2D R`. -/
 instance instZero [Zero R] : Zero (NonAbelianLie2D R) := ⟨⟨0⟩⟩
+
 /-- Inhabited witness `0` on `NonAbelianLie2D R`. -/
 instance instInhabited [Zero R] : Inhabited (NonAbelianLie2D R) := ⟨0⟩
+
 /-- Addition on `NonAbelianLie2D R`. -/
 instance instAdd [Add R] : Add (NonAbelianLie2D R) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `NonAbelianLie2D R`. -/
 instance instNeg [Neg R] : Neg (NonAbelianLie2D R) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `NonAbelianLie2D R`. -/
 instance instSub [Sub R] : Sub (NonAbelianLie2D R) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `NonAbelianLie2D R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (NonAbelianLie2D R) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
 
 @[simp, grind =] theorem zero_val [Zero R] (i : Fin 2) : (0 : NonAbelianLie2D R).val i = 0 := rfl
+
 @[simp, grind =] theorem add_val [Add R] (x y : NonAbelianLie2D R) (i : Fin 2) :
     (x + y).val i = x.val i + y.val i := rfl
+
 @[simp, grind =] theorem neg_val [Neg R] (x : NonAbelianLie2D R) (i : Fin 2) :
     (-x).val i = -x.val i := rfl
+
 @[simp, grind =] theorem sub_val [Sub R] (x y : NonAbelianLie2D R) (i : Fin 2) :
     (x - y).val i = x.val i - y.val i := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S R] (s : S) (x : NonAbelianLie2D R)
     (i : Fin 2) : (s • x).val i = s • x.val i := rfl
 
@@ -670,6 +721,7 @@ instance instMul : Mul (NonAbelianLie2D R) :=
   ⟨fun x y ↦ ⟨![0, x.val 0 * y.val 1 - x.val 1 * y.val 0]⟩⟩
 
 @[simp, grind =] theorem mul_val_zero (x y : NonAbelianLie2D R) : (x * y).val 0 = 0 := rfl
+
 @[simp, grind =] theorem mul_val_one (x y : NonAbelianLie2D R) :
     (x * y).val 1 = x.val 0 * y.val 1 - x.val 1 * y.val 0 := rfl
 
@@ -690,21 +742,27 @@ instance instNonUnitalNonAssocRing : NonUnitalNonAssocRing (NonAbelianLie2D R) w
 instance instModule : Module R (NonAbelianLie2D R) :=
   Function.Injective.module R ⟨⟨NonAbelianLie2D.val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ h ↦ NonAbelianLie2D.ext h) (fun _ _ ↦ rfl)
+
 /-- Left scalar associativity on `NonAbelianLie2D R`. -/
 instance instIsScalarTower : IsScalarTower R (NonAbelianLie2D R) (NonAbelianLie2D R) where
   smul_assoc r x y := by ext i; fin_cases i <;> simp; ring
+
 /-- Right scalar commutativity on `NonAbelianLie2D R`. -/
 instance instSMulCommClass : SMulCommClass R (NonAbelianLie2D R) (NonAbelianLie2D R) where
   smul_comm r x y := by ext i; fin_cases i <;> simp; ring
 
 /-- First standard basis vector `e₀` of `NonAbelianLie2D R`. -/
 @[expose] def e₀ : NonAbelianLie2D R := ⟨![1, 0]⟩
+
 /-- Second standard basis vector `e₁` of `NonAbelianLie2D R`. -/
 @[expose] def e₁ : NonAbelianLie2D R := ⟨![0, 1]⟩
 
 @[simp, grind =] theorem e₀_val_zero : (e₀ : NonAbelianLie2D R).val 0 = 1 := rfl
+
 @[simp, grind =] theorem e₀_val_one : (e₀ : NonAbelianLie2D R).val 1 = 0 := rfl
+
 @[simp, grind =] theorem e₁_val_zero : (e₁ : NonAbelianLie2D R).val 0 = 0 := rfl
+
 @[simp, grind =] theorem e₁_val_one : (e₁ : NonAbelianLie2D R).val 1 = 1 := rfl
 
 /-- Coordinate `R`-linear equivalence `NonAbelianLie2D R ≃ₗ[R] (Fin 2 → R)`. -/
@@ -713,6 +771,7 @@ instance instSMulCommClass : SMulCommClass R (NonAbelianLie2D R) (NonAbelianLie2
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
 
 @[simp, grind =] theorem equivFun_apply (x : NonAbelianLie2D R) : equivFun x = x.val := rfl
+
 @[simp, grind =] theorem equivFun_symm_apply (f : Fin 2 → R) :
     (equivFun : NonAbelianLie2D R ≃ₗ[R] (Fin 2 → R)).symm f = ⟨f⟩ := rfl
 
@@ -723,27 +782,35 @@ instance instSMulCommClass : SMulCommClass R (NonAbelianLie2D R) (NonAbelianLie2
 @[simp, grind =]
 theorem basis_zero : (basis : Module.Basis (Fin 2) R (NonAbelianLie2D R)) 0 = e₀ := by
   ext i; fin_cases i <;> simp [basis]
+
 @[simp, grind =]
 theorem basis_one : (basis : Module.Basis (Fin 2) R (NonAbelianLie2D R)) 1 = e₁ := by
   ext i; fin_cases i <;> simp [basis]
+
 @[simp, grind =] theorem basis_repr (x : NonAbelianLie2D R) (i : Fin 2) :
     (basis : Module.Basis (Fin 2) R (NonAbelianLie2D R)).repr x i = x.val i := rfl
 
 /-- `NonAbelianLie2D R` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (NonAbelianLie2D R) := Module.Free.of_basis (basis (R := R))
+
 /-- `NonAbelianLie2D R` is a finitely generated `R`-module. -/
 instance instModuleFinite : Module.Finite R (NonAbelianLie2D R) :=
   Module.Finite.of_basis (basis (R := R))
+
 /-- `NonAbelianLie2D R` is $A_3$-associative over any commutative ring `R`. -/
 instance instIsA3Associative : IsA3Associative (NonAbelianLie2D R) where
   a3_assoc x y z := by ext i; fin_cases i <;> simp [associator_apply]; ring
+
 /-- `NonAbelianLie2D R` is anti-flexible over any commutative ring `R`. -/
 instance instIsAntiFlexible : IsAntiFlexible (NonAbelianLie2D R) where
   anti_flexible x y z := by ext i; fin_cases i <;> simp [associator_apply]; ring
 
 @[simp] theorem e₀_mul_e₀ : (e₀ : NonAbelianLie2D R) * e₀ = 0 := by ext i; fin_cases i <;> simp
+
 @[simp] theorem e₀_mul_e₁ : (e₀ : NonAbelianLie2D R) * e₁ = e₁ := by ext i; fin_cases i <;> simp
+
 @[simp] theorem e₁_mul_e₀ : (e₁ : NonAbelianLie2D R) * e₀ = -e₁ := by ext i; fin_cases i <;> simp
+
 @[simp] theorem e₁_mul_e₁ : (e₁ : NonAbelianLie2D R) * e₁ = 0 := by ext i; fin_cases i <;> simp
 
 /-- Explicit value of the associator `(e₀, e₀, e₁) = -e₁` in `NonAbelianLie2D R`. -/
@@ -797,28 +864,40 @@ namespace NonA3Witness
 
 /-- Zero element of `NonA3Witness`. -/
 instance instZero : Zero NonA3Witness := ⟨⟨0⟩⟩
+
 /-- Inhabited witness `0` on `NonA3Witness`. -/
 instance instInhabited : Inhabited NonA3Witness := ⟨0⟩
+
 /-- Addition on `NonA3Witness`. -/
 instance instAdd : Add NonA3Witness := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `NonA3Witness`. -/
 instance instNeg : Neg NonA3Witness := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `NonA3Witness`. -/
 instance instSub : Sub NonA3Witness := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `NonA3Witness`. -/
 instance instSMul {S : Type*} [SMul S ℚ] : SMul S NonA3Witness := ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Multiplication on `NonA3Witness`: `e₀ * e₁ = e₁`, all other basis products zero. -/
 instance instMul : Mul NonA3Witness := ⟨fun x y ↦ ⟨![0, x.val 0 * y.val 1]⟩⟩
 
 @[simp, grind =] theorem zero_val (i : Fin 2) : (0 : NonA3Witness).val i = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : NonA3Witness) (i : Fin 2) :
     (x + y).val i = x.val i + y.val i := rfl
+
 @[simp, grind =] theorem neg_val (x : NonA3Witness) (i : Fin 2) : (-x).val i = -x.val i := rfl
+
 @[simp, grind =] theorem sub_val (x y : NonA3Witness) (i : Fin 2) :
     (x - y).val i = x.val i - y.val i := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S ℚ] (s : S) (x : NonA3Witness) (i : Fin 2) :
     (s • x).val i = s • x.val i := rfl
+
 @[simp, grind =] theorem mul_val_zero (x y : NonA3Witness) : (x * y).val 0 = 0 := rfl
+
 @[simp, grind =] theorem mul_val_one (x y : NonA3Witness) : (x * y).val 1 = x.val 0 * y.val 1 := rfl
 
 /-- Additive commutative group structure on `NonA3Witness`. -/
@@ -838,20 +917,25 @@ instance instNonUnitalNonAssocRing : NonUnitalNonAssocRing NonA3Witness where
 instance instModule : Module ℚ NonA3Witness :=
   Function.Injective.module ℚ ⟨⟨NonA3Witness.val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ h ↦ NonA3Witness.ext h) (fun _ _ ↦ rfl)
+
 /-- Left scalar associativity on `NonA3Witness`. -/
 instance instIsScalarTower : IsScalarTower ℚ NonA3Witness NonA3Witness where
   smul_assoc r x y := by ext i; fin_cases i <;> simp; ring
+
 /-- Right scalar commutativity on `NonA3Witness`. -/
 instance instSMulCommClass : SMulCommClass ℚ NonA3Witness NonA3Witness where
   smul_comm r x y := by ext i; fin_cases i <;> simp; ring
+
 /-- `NonA3Witness` is a left pre-Lie ring (hence Lie-admissible). -/
 instance instLeftPreLieRing : LeftPreLieRing NonA3Witness where
   assoc_symm' x y z := by ext i; fin_cases i <;> simp [associator_apply]; ring
+
 /-- `NonA3Witness` is a left pre-Lie `ℚ`-algebra. -/
 instance instLeftPreLieAlgebra : LeftPreLieAlgebra ℚ NonA3Witness where
 
 /-- First standard basis vector `e₀` of `NonA3Witness`. -/
 @[expose] def e₀ : NonA3Witness := ⟨![1, 0]⟩
+
 /-- Second standard basis vector `e₁` of `NonA3Witness`. -/
 @[expose] def e₁ : NonA3Witness := ⟨![0, 1]⟩
 
@@ -874,17 +958,23 @@ namespace A3NotAntiFlexibleWitness
 
 /-- Zero element of `A3NotAntiFlexibleWitness`. -/
 instance instZero : Zero A3NotAntiFlexibleWitness := ⟨⟨0⟩⟩
+
 /-- Inhabited witness `0` on `A3NotAntiFlexibleWitness`. -/
 instance instInhabited : Inhabited A3NotAntiFlexibleWitness := ⟨0⟩
+
 /-- Addition on `A3NotAntiFlexibleWitness`. -/
 instance instAdd : Add A3NotAntiFlexibleWitness := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `A3NotAntiFlexibleWitness`. -/
 instance instNeg : Neg A3NotAntiFlexibleWitness := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `A3NotAntiFlexibleWitness`. -/
 instance instSub : Sub A3NotAntiFlexibleWitness := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `A3NotAntiFlexibleWitness`. -/
 instance instSMul {S : Type*} [SMul S ℚ] : SMul S A3NotAntiFlexibleWitness :=
   ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Multiplication on `A3NotAntiFlexibleWitness`: `e₀ * e₀ = 0`, `e₀ * e₁ = e₁`,
 `e₁ * e₀ = e₀ - e₁`, and `e₁ * e₁ = e₁`. -/
 instance instMul : Mul A3NotAntiFlexibleWitness :=
@@ -892,16 +982,22 @@ instance instMul : Mul A3NotAntiFlexibleWitness :=
     ⟨![x.val 1 * y.val 0, x.val 0 * y.val 1 - x.val 1 * y.val 0 + x.val 1 * y.val 1]⟩⟩
 
 @[simp, grind =] theorem zero_val (i : Fin 2) : (0 : A3NotAntiFlexibleWitness).val i = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : A3NotAntiFlexibleWitness) (i : Fin 2) :
     (x + y).val i = x.val i + y.val i := rfl
+
 @[simp, grind =] theorem neg_val (x : A3NotAntiFlexibleWitness) (i : Fin 2) :
     (-x).val i = -x.val i := rfl
+
 @[simp, grind =] theorem sub_val (x y : A3NotAntiFlexibleWitness) (i : Fin 2) :
     (x - y).val i = x.val i - y.val i := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S ℚ] (s : S)
     (x : A3NotAntiFlexibleWitness) (i : Fin 2) : (s • x).val i = s • x.val i := rfl
+
 @[simp, grind =] theorem mul_val_zero (x y : A3NotAntiFlexibleWitness) :
     (x * y).val 0 = x.val 1 * y.val 0 := rfl
+
 @[simp, grind =] theorem mul_val_one (x y : A3NotAntiFlexibleWitness) :
     (x * y).val 1 = x.val 0 * y.val 1 - x.val 1 * y.val 0 + x.val 1 * y.val 1 := rfl
 
@@ -923,20 +1019,24 @@ instance instNonUnitalNonAssocRing : NonUnitalNonAssocRing A3NotAntiFlexibleWitn
 instance instModule : Module ℚ A3NotAntiFlexibleWitness :=
   Function.Injective.module ℚ ⟨⟨A3NotAntiFlexibleWitness.val, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ h ↦ A3NotAntiFlexibleWitness.ext h) (fun _ _ ↦ rfl)
+
 /-- Left scalar associativity on `A3NotAntiFlexibleWitness`. -/
 instance instIsScalarTower :
     IsScalarTower ℚ A3NotAntiFlexibleWitness A3NotAntiFlexibleWitness where
   smul_assoc r x y := by ext i; fin_cases i <;> simp <;> ring
+
 /-- Right scalar commutativity on `A3NotAntiFlexibleWitness`. -/
 instance instSMulCommClass :
     SMulCommClass ℚ A3NotAntiFlexibleWitness A3NotAntiFlexibleWitness where
   smul_comm r x y := by ext i; fin_cases i <;> simp <;> ring
+
 /-- `A3NotAntiFlexibleWitness` is $A_3$-associative. -/
 instance instIsA3Associative : IsA3Associative A3NotAntiFlexibleWitness where
   a3_assoc x y z := by ext i; fin_cases i <;> simp [associator_apply] <;> ring
 
 /-- First standard basis vector `e₀` of `A3NotAntiFlexibleWitness`. -/
 @[expose] def e₀ : A3NotAntiFlexibleWitness := ⟨![1, 0]⟩
+
 /-- Second standard basis vector `e₁` of `A3NotAntiFlexibleWitness`. -/
 @[expose] def e₁ : A3NotAntiFlexibleWitness := ⟨![0, 1]⟩
 

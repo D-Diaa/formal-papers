@@ -83,16 +83,21 @@ theorem partialSpaceDeriv_def (r : ℕ) (U : ℝ × ℝ → E) (p : ℝ × ℝ) 
 
 @[simp, grind =] theorem partialTimeDeriv_zero (U : ℝ × ℝ → E) (p : ℝ × ℝ) :
     partialTimeDeriv 0 U p = U p := by simp [partialTimeDeriv_def]
+
 @[simp, grind =] theorem partialSpaceDeriv_zero (U : ℝ × ℝ → E) (p : ℝ × ℝ) :
     partialSpaceDeriv 0 U p = U p := by simp [partialSpaceDeriv_def]
+
 @[simp, grind =] theorem partialTimeDeriv_one (U : ℝ × ℝ → E) (p : ℝ × ℝ) :
     partialTimeDeriv 1 U p = partialFst U p := by simp [partialTimeDeriv_def, partialFst_def]
+
 @[simp, grind =] theorem partialSpaceDeriv_one (U : ℝ × ℝ → E) (p : ℝ × ℝ) :
     partialSpaceDeriv 1 U p = partialSnd U p := by simp [partialSpaceDeriv_def, partialSnd_def]
+
 /-- `(k + 1)`-th time derivative equals `partialFst` of the `k`-th time derivative. -/
 theorem partialTimeDeriv_succ (k : ℕ) (U : ℝ × ℝ → E) (p : ℝ × ℝ) :
     partialTimeDeriv (k + 1) U p = partialFst (partialTimeDeriv k U) p := by
   rw [partialTimeDeriv_def, iteratedDeriv_succ, partialFst_def]; rfl
+
 /-- `(r + 1)`-th spatial derivative equals `partialSnd` of the `r`-th spatial derivative. -/
 theorem partialSpaceDeriv_succ (r : ℕ) (U : ℝ × ℝ → E) (p : ℝ × ℝ) :
     partialSpaceDeriv (r + 1) U p = partialSnd (partialSpaceDeriv r U) p := by
@@ -244,24 +249,31 @@ theorem packJet_def {α : Type*} {m : ℕ} (v vx vxx : Fin m → α) (t : α) :
 
 /-- Extract state `v`, `vx`, `vxx`, and time `t` from `Fin (3 * m + 1) → α`. -/
 def unpackJetV {α : Type*} {m : ℕ} (w : Fin (3 * m + 1) → α) (j : Fin m) : α := w ⟨j, by omega⟩
+
 /-- Extract the first spatial derivative component `vx` from `Fin (3 * m + 1) → α`. -/
 def unpackJetVx {α : Type*} {m : ℕ} (w : Fin (3 * m + 1) → α) (j : Fin m) : α :=
   w ⟨m + j, by omega⟩
+
 /-- Extract the second spatial derivative component `vxx` from `Fin (3 * m + 1) → α`. -/
 def unpackJetVxx {α : Type*} {m : ℕ} (w : Fin (3 * m + 1) → α) (j : Fin m) : α :=
   w ⟨2 * m + j, by omega⟩
+
 /-- Extract the time coordinate `t` from `Fin (3 * m + 1) → α`. -/
 def unpackJetT {α : Type*} {m : ℕ} (w : Fin (3 * m + 1) → α) : α := w ⟨3 * m, by omega⟩
+
 @[simp, grind =] theorem unpackJetV_packJet {α : Type*} {m : ℕ} (v vx vxx : Fin m → α) (t : α) :
     unpackJetV (packJet v vx vxx t) = v := by ext j; simp [unpackJetV, packJet, j.isLt]
+
 @[simp, grind =] theorem unpackJetVx_packJet {α : Type*} {m : ℕ} (v vx vxx : Fin m → α) (t : α) :
     unpackJetVx (packJet v vx vxx t) = vx := by
   ext j; simp [unpackJetVx, packJet, show ¬ (m + (j : ℕ) < m) by omega,
     show m + (j : ℕ) < 2 * m by omega]
+
 @[simp, grind =] theorem unpackJetVxx_packJet {α : Type*} {m : ℕ} (v vx vxx : Fin m → α) (t : α) :
     unpackJetVxx (packJet v vx vxx t) = vxx := by
   ext j; simp [unpackJetVxx, packJet, show ¬ (2 * m + (j : ℕ) < m) by omega,
     show ¬ (2 * m + (j : ℕ) < 2 * m) by omega, show 2 * m + (j : ℕ) < 3 * m by omega]
+
 @[simp, grind =] theorem unpackJetT_packJet {α : Type*} {m : ℕ} (v vx vxx : Fin m → α) (t : α) :
     unpackJetT (packJet v vx vxx t) = t := by
   simp [unpackJetT, packJet, show ¬ (3 * m < m) by omega, show ¬ (3 * m < 2 * m) by omega]

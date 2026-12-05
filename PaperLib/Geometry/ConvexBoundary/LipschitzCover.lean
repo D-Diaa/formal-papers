@@ -155,15 +155,20 @@ private def negFstEquiv : WithLp 2 (ℝ × E) ≃ₗᵢ[ℝ] WithLp 2 (ℝ × E)
       WithLp.prod_norm_sq_eq_of_L2]; simp
 
 private lemma negFstEquiv_apply_fst (p : WithLp 2 (ℝ × E)) : (negFstEquiv p).fst = -p.fst := rfl
+
 private lemma negFstEquiv_toLp (t : ℝ) (x' : E) :
     negFstEquiv (WithLp.toLp 2 (t, x')) = WithLp.toLp 2 (-t, x') := rfl
+
 private lemma negFstEquiv_involutive (p : WithLp 2 (ℝ × E)) : negFstEquiv (negFstEquiv p) = p :=
   WithLp.ofLp_injective 2 (Prod.ext (neg_neg p.fst) rfl)
+
 private lemma negFstEquiv_inner (p q : WithLp 2 (ℝ × E)) :
     ⟪negFstEquiv p, negFstEquiv q⟫_ℝ = ⟪p, q⟫_ℝ := by simp [negFstEquiv, WithLp.prod_inner_apply]
+
 private lemma closure_negFstEquiv_image (Ω : Set (WithLp 2 (ℝ × E))) :
     closure (negFstEquiv '' Ω) = negFstEquiv '' closure Ω :=
   (negFstEquiv.toHomeomorph.image_closure Ω).symm
+
 private lemma snd_image_closure_negFstEquiv (Ω : Set (WithLp 2 (ℝ × E))) :
     WithLp.snd '' closure (negFstEquiv '' Ω) = WithLp.snd '' closure Ω := by
   rw [closure_negFstEquiv_image, image_image]; rfl

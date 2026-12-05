@@ -51,11 +51,13 @@ variable {R₀ A R₁ R₂ C : Type*} [CommRing R₀] [CommSemiring A]
 private noncomputable def pushoutInr : R₂ →ₐ[ℤ] (R₁ ⊗[R₀] R₂) :=
   AlgHom.mk Algebra.TensorProduct.includeRight.toRingHom
     (map_intCast Algebra.TensorProduct.includeRight.toRingHom)
+
 private lemma pushoutInr_algebraMap (r : R₀) :
     pushoutInr (alg1 := alg1) (alg2 := alg2) (algebraMap R₀ R₂ r) =
       algebraMap R₁ (R₁ ⊗[R₀] R₂) (algebraMap R₀ R₁ r) := by
   change Algebra.TensorProduct.includeRight (algebraMap R₀ R₂ r) = _
   rw [Algebra.TensorProduct.includeRight_apply, ← Algebra.TensorProduct.algebraMap_apply']; rfl
+
 private noncomputable def pushoutLiftAlgHom (h₀ : R₁ →ₐ[A] C) (g : R₂ →ₐ[R₀] C)
     (hh : ∀ r : R₀, h₀ (algebraMap R₀ R₁ r) = algebraMap R₀ C r) : (R₁ ⊗[R₀] R₂) →ₐ[A] C :=
   let φ : (R₁ ⊗[R₀] R₂) →ₐ[R₀] C := Algebra.TensorProduct.lift (AlgHom.mk h₀.toRingHom hh) g
@@ -64,10 +66,12 @@ private noncomputable def pushoutLiftAlgHom (h₀ : R₁ →ₐ[A] C) (g : R₂ 
     change φ (algebraMap R₁ (R₁ ⊗[R₀] R₂) (algebraMap A R₁ a)) = algebraMap A C a
     rw [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.lift_tmul, map_one, mul_one]
     exact h₀.commutes a
+
 private lemma pushoutLiftAlgHom_algebraMap (h₀ : R₁ →ₐ[A] C) (g : R₂ →ₐ[R₀] C)
     (hh : ∀ r : R₀, h₀ (algebraMap R₀ R₁ r) = algebraMap R₀ C r) (c : R₁) :
     pushoutLiftAlgHom (alg1 := alg1) (alg2 := alg2) (algC := algC) (comm := comm) h₀ g hh
       (algebraMap R₁ (R₁ ⊗[R₀] R₂) c) = h₀ c := by change h₀ c * g 1 = h₀ c; rw [map_one, mul_one]
+
 private lemma pushoutLiftAlgHom_inr (h₀ : R₁ →ₐ[A] C) (g : R₂ →ₐ[R₀] C)
     (hh : ∀ r : R₀, h₀ (algebraMap R₀ R₁ r) = algebraMap R₀ C r) (z : R₂) :
     pushoutLiftAlgHom (alg1 := alg1) (alg2 := alg2) (algC := algC) (comm := comm) h₀ g hh
@@ -97,6 +101,7 @@ noncomputable def exactifiedChartAlgebra (α₀ : P →* C₀) (f : P →* Q) : 
     inferInstance inferInstance (MonoidAlgebra.lift ℤ C₀ P α₀).toRingHom.toAlgebra.toModule
     (MonoidAlgebra.lift ℤ (MonoidAlgebra ℤ f.exactification) P
       ((MonoidAlgebra.of ℤ f.exactification).comp f.toExactification)).toRingHom.toAlgebra.toModule
+
 /-- Commutative ring structure on `α₀.exactifiedChartAlgebra f`. -/
 noncomputable instance instCommRingExactifiedChartAlgebra (α₀ : P →* C₀) (f : P →* Q) :
     CommRing (α₀.exactifiedChartAlgebra f) :=
@@ -104,6 +109,7 @@ noncomputable instance instCommRingExactifiedChartAlgebra (α₀ : P →* C₀) 
     inferInstance inferInstance (MonoidAlgebra.lift ℤ C₀ P α₀).toRingHom.toAlgebra inferInstance
     (MonoidAlgebra.lift ℤ (MonoidAlgebra ℤ f.exactification) P
       ((MonoidAlgebra.of ℤ f.exactification).comp f.toExactification)).toRingHom.toAlgebra
+
 /-- Scalar `A`-algebra structure on `α₀.exactifiedChartAlgebra f` from `[Algebra A C₀]`. -/
 noncomputable instance (priority := 100) instAlgebraExactifiedChartAlgebra
     [CommSemiring A] [Algebra A C₀] (α₀ : P →* C₀) (f : P →* Q) :
@@ -117,6 +123,7 @@ noncomputable instance (priority := 100) instAlgebraExactifiedChartAlgebra
         change (MonoidAlgebra.lift ℤ C₀ P α₀) r * (s • c) =
           s • ((MonoidAlgebra.lift ℤ C₀ P α₀) r * c)
         rw [Algebra.smul_def, Algebra.smul_def, mul_left_comm])
+
 /-- Scalar-tower compatibility `A → C₀ → α₀.exactifiedChartAlgebra f`. -/
 instance (priority := 100) instIsScalarTowerExactifiedChartAlgebra
     [CommSemiring A] [Algebra A C₀] (α₀ : P →* C₀) (f : P →* Q) :
@@ -134,21 +141,25 @@ variable {A B C₀ C P Q M : Type*} [CommRing C₀] [CommMonoid P] [CommMonoid Q
 @[instance_reducible] private noncomputable def chartLeftAlg (α₀ : P →* C₀) :
     Algebra (MonoidAlgebra ℤ P) C₀ :=
   (MonoidAlgebra.lift ℤ C₀ P α₀).toRingHom.toAlgebra
+
 @[instance_reducible] private noncomputable def chartRightAlg (f : P →* Q) :
     Algebra (MonoidAlgebra ℤ P) (MonoidAlgebra ℤ f.exactification) :=
   (MonoidAlgebra.lift ℤ (MonoidAlgebra ℤ f.exactification) P
     ((MonoidAlgebra.of ℤ f.exactification).comp f.toExactification)).toRingHom.toAlgebra
+
 private lemma chartSMulComm [CommSemiring A] [Algebra A C₀] (α₀ : P →* C₀) :
     @SMulCommClass (MonoidAlgebra ℤ P) A C₀ (chartLeftAlg α₀).toSMul _ :=
   @SMulCommClass.mk (MonoidAlgebra ℤ P) A C₀ (chartLeftAlg α₀).toSMul _ fun r s c ↦ by
     change (MonoidAlgebra.lift ℤ C₀ P α₀) r * (s • c) = s • ((MonoidAlgebra.lift ℤ C₀ P α₀) r * c)
     rw [Algebra.smul_def, Algebra.smul_def, mul_left_comm]
+
 /-- Canonical exactified monoid chart `α₀^ex : f.exactification →* α₀.exactifiedChartAlgebra f`
 sending `x ↦ 1 ⊗ e^x`. -/
 noncomputable def exactifiedChart (α₀ : P →* C₀) (f : P →* Q) :
     f.exactification →* α₀.exactifiedChartAlgebra f :=
   (pushoutInr (alg1 := chartLeftAlg α₀) (alg2 := chartRightAlg f)).toRingHom.toMonoidHom.comp
     (MonoidAlgebra.of ℤ f.exactification)
+
 /-- Compatibility of `exactifiedChart` with `toExactification` and `algebraMap C₀ _`. -/
 @[simp, grind =] theorem exactifiedChart_toExactification (α₀ : P →* C₀) (f : P →* Q) (p : P) :
     α₀.exactifiedChart f (f.toExactification p) =
@@ -161,6 +172,7 @@ noncomputable def exactifiedChart (α₀ : P →* C₀) (f : P →* Q) :
   exact (congrArg (pushoutInr (alg1 := chartLeftAlg α₀) (alg2 := chartRightAlg f)) h2.symm).trans
     ((pushoutInr_algebraMap (alg1 := chartLeftAlg α₀) (alg2 := chartRightAlg f) _).trans
       (congrArg (algebraMap C₀ (α₀.exactifiedChartAlgebra f)) h1))
+
 /-- Composing `exactifiedChart` with `toExactification` equals `algebraMap C₀ _ ∘ α₀`. -/
 @[simp] theorem exactifiedChart_comp_toExactification (α₀ : P →* C₀) (f : P →* Q) :
     (α₀.exactifiedChart f).comp f.toExactification =
@@ -183,6 +195,7 @@ variable [CommSemiring A] [Algebra A C₀] [CommRing C] [Algebra A C]
         (pushoutInr (alg1 := chartLeftAlg α₀) (alg2 := chartRightAlg f)) =
       (AlgHom.mk φ₂.toRingHom (map_intCast φ₂)).comp
         (pushoutInr (alg1 := chartLeftAlg α₀) (alg2 := chartRightAlg f))) z
+
 /-- Universal `A`-algebra pushout lift `α₀.exactifiedChartAlgebra f →ₐ[A] C`. -/
 noncomputable def exactifiedChartLift (α₀ : P →* C₀) (f : P →* Q) (h₀ : C₀ →ₐ[A] C)
     (w : f.exactification →* C)
@@ -201,6 +214,7 @@ noncomputable def exactifiedChartLift (α₀ : P →* C₀) (f : P →* Q) (h₀
     DFunLike.congr_fun (by ext p; simpa using (DFunLike.congr_fun hw p).symm :
       (AlgHom.mk h₀.toRingHom (map_intCast h₀) : C₀ →ₐ[ℤ] C).comp
         (MonoidAlgebra.lift ℤ C₀ P α₀) = MonoidAlgebra.lift ℤ C P (w.comp f.toExactification)) r
+
 /-- Evaluating `exactifiedChartLift` on `algebraMap C₀ _ c` recovers `h₀ c`. -/
 @[simp, grind =] theorem exactifiedChartLift_algebraMap (α₀ : P →* C₀) (f : P →* Q)
     (h₀ : C₀ →ₐ[A] C) (w : f.exactification →* C)
@@ -209,6 +223,7 @@ noncomputable def exactifiedChartLift (α₀ : P →* C₀) (f : P →* Q) (h₀
   pushoutLiftAlgHom_algebraMap (alg1 := chartLeftAlg α₀) (alg2 := chartRightAlg f)
     (algC := (MonoidAlgebra.lift ℤ C P (w.comp f.toExactification)).toRingHom.toAlgebra)
     (comm := chartSMulComm α₀) h₀ _ _ c
+
 /-- Precomposing `exactifiedChartLift` with `IsScalarTower.toAlgHom A C₀ _` recovers `h₀`. -/
 @[simp] theorem exactifiedChartLift_comp_toAlgHom (α₀ : P →* C₀) (f : P →* Q)
     (h₀ : C₀ →ₐ[A] C) (w : f.exactification →* C)
@@ -216,6 +231,7 @@ noncomputable def exactifiedChartLift (α₀ : P →* C₀) (f : P →* Q) (h₀
     (α₀.exactifiedChartLift f h₀ w hw).comp
       (IsScalarTower.toAlgHom A C₀ (α₀.exactifiedChartAlgebra f)) = h₀ :=
   AlgHom.ext (α₀.exactifiedChartLift_algebraMap f h₀ w hw)
+
 /-- Evaluating `exactifiedChartLift` along `exactifiedChart` recovers `w x`. -/
 @[simp, grind =] theorem exactifiedChartLift_exactifiedChart (α₀ : P →* C₀) (f : P →* Q)
     (h₀ : C₀ →ₐ[A] C) (w : f.exactification →* C)
@@ -225,6 +241,7 @@ noncomputable def exactifiedChartLift (α₀ : P →* C₀) (f : P →* Q) (h₀
     (algC := (MonoidAlgebra.lift ℤ C P (w.comp f.toExactification)).toRingHom.toAlgebra)
     (comm := chartSMulComm α₀) h₀ _ _ (MonoidAlgebra.of ℤ f.exactification x)).trans
     (MonoidAlgebra.lift_of w x)
+
 /-- Precomposing `exactifiedChartLift` with `exactifiedChart` recovers `w`. -/
 theorem exactifiedChartLift_comp_exactifiedChart (α₀ : P →* C₀) (f : P →* Q)
     (h₀ : C₀ →ₐ[A] C) (w : f.exactification →* C)
@@ -242,12 +259,14 @@ noncomputable def exactifiedChartAugmentation (α₀ : P →* C₀) (f : P →* 
     α₀.exactifiedChartAlgebra f →ₐ[A] B :=
   α₀.exactifiedChartLift f q₀ (β₀.comp f.exactify)
     (by rw [MonoidHom.comp_assoc, f.exactify_comp_toExactification, hq₀])
+
 /-- Evaluating `exactifiedChartAugmentation` on `algebraMap C₀ _ c` recovers `q₀ c`. -/
 @[simp, grind =] theorem exactifiedChartAugmentation_algebraMap (α₀ : P →* C₀) (f : P →* Q)
     (q₀ : C₀ →ₐ[A] B) (β₀ : Q →* B) (hq₀ : β₀.comp f = q₀.toRingHom.toMonoidHom.comp α₀)
     (c : C₀) : α₀.exactifiedChartAugmentation f q₀ β₀ hq₀
       (algebraMap C₀ (α₀.exactifiedChartAlgebra f) c) = q₀ c :=
   α₀.exactifiedChartLift_algebraMap f q₀ (β₀.comp f.exactify) _ c
+
 /-- Evaluating `exactifiedChartAugmentation` along `exactifiedChart` recovers
 `β₀ (f.exactify x)`. -/
 @[simp, grind =] theorem exactifiedChartAugmentation_exactifiedChart (α₀ : P →* C₀) (f : P →* Q)
@@ -255,6 +274,7 @@ noncomputable def exactifiedChartAugmentation (α₀ : P →* C₀) (f : P →* 
     (x : f.exactification) :
     α₀.exactifiedChartAugmentation f q₀ β₀ hq₀ (α₀.exactifiedChart f x) = β₀ (f.exactify x) :=
   α₀.exactifiedChartLift_exactifiedChart f q₀ (β₀.comp f.exactify) _ x
+
 /-- When `q₀ : C₀ →ₐ[A] B` is surjective, `exactifiedChartAugmentation` is surjective. -/
 theorem exactifiedChartAugmentation_surjective (α₀ : P →* C₀) (f : P →* Q)
     {q₀ : C₀ →ₐ[A] B} (hq₀_surj : Function.Surjective q₀) (β₀ : Q →* B)
@@ -263,6 +283,7 @@ theorem exactifiedChartAugmentation_surjective (α₀ : P →* C₀) (f : P →*
   let ⟨c₀, hc₀⟩ := hq₀_surj b
   ⟨algebraMap C₀ (α₀.exactifiedChartAlgebra f) c₀,
     (α₀.exactifiedChartAugmentation_algebraMap f q₀ β₀ hq₀ c₀).trans hc₀⟩
+
 /-- **Universal property of Kato's charted exactification algebra**: compatible pairs
 `(h₀ : C₀ →ₐ[A] C, w₀ : P →* M)` correspond bijectively to exactified pairs
 `(h^ex : C₀^ex →ₐ[A] C, w̃ : P^ex →* M)` satisfying `q ∘ h^ex = q₀^ex`. -/
@@ -314,6 +335,7 @@ noncomputable def exactifiedChartUniversalEquiv [CommRing C] [Algebra A C]
     (α₀.exactifiedChartLift_comp_toAlgHom f pair₀.1.1 _
       (by rw [MonoidHom.comp_assoc, f.exactifyLift_comp_toExactification, pair₀.2.2.2]))
     (f.exactifyLift_comp_toExactification pair₀.1.2 hu pair₀.2.2.1))
+
 /-- Ideal-mapping corollary of `exactifiedChartUniversalEquiv` into any ideal `K ≥ ker(q)`. -/
 theorem map_ker_exactifiedChartAugmentation_le [CommRing C] [Algebra A C]
     {α₀ : P →* C₀} {f : P →* Q} {q₀ : C₀ →ₐ[A] B} {β₀ : Q →* B}
@@ -339,10 +361,12 @@ private lemma ker_fstHom_int_sq_eq_zero :
     rw [RingHom.mem_ker, Ideal.mem_span_singleton, ← DualNumber.fst_eq_zero_iff_eps_dvd]; rfl
   rw [hker, Ideal.span_singleton_pow, DualNumber.eps_pow_two]
   exact (Ideal.span_singleton_eq_bot.mpr rfl).trans Submodule.zero_eq_bot.symm
+
 /-- Canonical square-zero divided-power structure on `ker(fstHom : DualNumber ℤ →+* ℤ)`. -/
 noncomputable def DividedPowers.dualNumberIntKerDividedPowers :
     DividedPowers (RingHom.ker (TrivSqZeroExt.fstHom ℤ ℤ ℤ).toRingHom) := by
   classical exact DividedPowers.OfSquareZero.dividedPowers ker_fstHom_int_sq_eq_zero
+
 /-- **Nontrivial positive witness for `PaperLib.DividedPowers.IsLogDPThickening`** over
 `DualNumber ℤ →+* ℤ` with rank-`1` hollow logarithmic structures. -/
 theorem DividedPowers.isLogDPThickening_dualNumber_hollow :
@@ -402,6 +426,7 @@ theorem DividedPowers.isLogDPThickening_dualNumber_hollow :
           PaperLib.RingHom.mem_oneAddKerSubgroup_iff.mpr hv)
       rw [hm₂, hsymm v, map_mul, HollowLogMonoid.map_ofUnit, hqv, HollowLogMonoid.ofUnit.map_one,
         one_mul]
+
 /-- **Separation witness**: `(DualNumber ℤ)ˣ →* HollowLogMonoid ℤ 1` over the square-zero
 thickening `DualNumber ℤ →+* ℤ` is an exact homomorphism of integral logarithmic monoids that is
 **not** strict. -/
@@ -422,6 +447,7 @@ theorem MonoidHom.isExactHom_and_not_isStrictLogMorphism_dualNumber :
   have hexp := congrArg (fun x : HollowLogMonoid ℤ 1 ↦ x.exp 0) hv
   simp only [MonoidHom.comp_apply, HollowLogMonoid.ofUnit_exp, Pi.zero_apply,
     HollowLogMonoid.stdGen_exp, Pi.single_eq_same] at hexp; omega
+
 /-- **Negative witness for `PaperLib.DividedPowers.IsLogDPThickening`**: equipping the square-zero
 thickening `DualNumber ℤ →+* ℤ` with the trivial logarithmic structure `(DualNumber ℤ)ˣ` on the
 source and the rank-`1` hollow logarithmic structure on `ℤ` fails `IsLogDPThickening` because the

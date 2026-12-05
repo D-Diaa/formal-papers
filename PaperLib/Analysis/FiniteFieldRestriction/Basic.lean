@@ -55,21 +55,28 @@ variable {F : Type*} [CommSemiring F] {m : ℕ}
 def dotProd (x y : Fin m → F) : F := ∑ i : Fin m, x i * y i
 
 theorem dotProd_def (x y : Fin m → F) : dotProd x y = ∑ i : Fin m, x i * y i := rfl
+
 theorem dotProd_comm (x y : Fin m → F) : dotProd x y = dotProd y x := by
   simp only [dotProd, mul_comm]
+
 @[simp, grind =] theorem dotProd_zero_left (y : Fin m → F) : dotProd (0 : Fin m → F) y = 0 := by
   simp [dotProd]
+
 @[simp, grind =] theorem dotProd_zero_right (x : Fin m → F) : dotProd x (0 : Fin m → F) = 0 := by
   simp [dotProd]
+
 @[simp] theorem dotProd_add_left (x y z : Fin m → F) :
     dotProd (x + y) z = dotProd x z + dotProd y z := by
   simp only [dotProd, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 @[simp] theorem dotProd_add_right (x y z : Fin m → F) :
     dotProd x (y + z) = dotProd x y + dotProd x z := by
   simp only [dotProd, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem dotProd_smul_left (a : F) (x y : Fin m → F) :
     dotProd (a • x) y = a * dotProd x y := by
   simp only [dotProd, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 @[simp] theorem dotProd_smul_right (a : F) (x y : Fin m → F) :
     dotProd x (a • y) = a * dotProd x y := by
   rw [dotProd_comm, dotProd_smul_left, dotProd_comm]
@@ -79,23 +86,31 @@ def dotProdExt (x y : (Fin m → F) × F) : F := dotProd x.1 y.1 + x.2 * y.2
 
 theorem dotProdExt_def (x y : (Fin m → F) × F) :
     dotProdExt x y = dotProd x.1 y.1 + x.2 * y.2 := rfl
+
 @[simp, grind =] theorem dotProdExt_mk (u v : Fin m → F) (s t : F) :
     dotProdExt (u, s) (v, t) = dotProd u v + s * t := rfl
+
 theorem dotProdExt_comm (x y : (Fin m → F) × F) : dotProdExt x y = dotProdExt y x := by
   simp only [dotProdExt, dotProd_comm, mul_comm]
+
 @[simp, grind =] theorem dotProdExt_zero_left (y : (Fin m → F) × F) :
     dotProdExt (0 : (Fin m → F) × F) y = 0 := by simp [dotProdExt]
+
 @[simp, grind =] theorem dotProdExt_zero_right (x : (Fin m → F) × F) :
     dotProdExt x (0 : (Fin m → F) × F) = 0 := by simp [dotProdExt]
+
 @[simp] theorem dotProdExt_add_left (x y z : (Fin m → F) × F) :
     dotProdExt (x + y) z = dotProdExt x z + dotProdExt y z := by
   simp only [dotProdExt, Prod.fst_add, Prod.snd_add, dotProd_add_left, add_mul]; ring
+
 @[simp] theorem dotProdExt_add_right (x y z : (Fin m → F) × F) :
     dotProdExt x (y + z) = dotProdExt x y + dotProdExt x z := by
   simp only [dotProdExt, Prod.fst_add, Prod.snd_add, dotProd_add_right, mul_add]; ring
+
 @[simp] theorem dotProdExt_smul_left (a : F) (x y : (Fin m → F) × F) :
     dotProdExt (a • x) y = a * dotProdExt x y := by
   simp only [dotProdExt, Prod.smul_fst, Prod.smul_snd, dotProd_smul_left, smul_eq_mul]; ring
+
 @[simp] theorem dotProdExt_smul_right (a : F) (x y : (Fin m → F) × F) :
     dotProdExt x (a • y) = a * dotProdExt x y := by
   rw [dotProdExt_comm, dotProdExt_smul_left, dotProdExt_comm]
@@ -108,23 +123,30 @@ variable {F : Type*} [CommRing F] {m : ℕ}
 
 @[simp] theorem dotProd_neg_left (x y : Fin m → F) : dotProd (-x) y = -dotProd x y := by
   simp only [dotProd, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+
 @[simp] theorem dotProd_neg_right (x y : Fin m → F) : dotProd x (-y) = -dotProd x y := by
   simp only [dotProd, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
 @[simp] theorem dotProd_sub_left (x y z : Fin m → F) :
     dotProd (x - y) z = dotProd x z - dotProd y z := by
   simp only [sub_eq_add_neg, dotProd_add_left, dotProd_neg_left]
+
 @[simp] theorem dotProd_sub_right (x y z : Fin m → F) :
     dotProd x (y - z) = dotProd x y - dotProd x z := by
   simp only [sub_eq_add_neg, dotProd_add_right, dotProd_neg_right]
+
 @[simp] theorem dotProdExt_neg_left (x y : (Fin m → F) × F) :
     dotProdExt (-x) y = -dotProdExt x y := by
   simp only [dotProdExt, Prod.fst_neg, Prod.snd_neg, dotProd_neg_left, neg_mul, neg_add]
+
 @[simp] theorem dotProdExt_neg_right (x y : (Fin m → F) × F) :
     dotProdExt x (-y) = -dotProdExt x y := by
   simp only [dotProdExt, Prod.fst_neg, Prod.snd_neg, dotProd_neg_right, mul_neg, neg_add]
+
 @[simp] theorem dotProdExt_sub_left (x y z : (Fin m → F) × F) :
     dotProdExt (x - y) z = dotProdExt x z - dotProdExt y z := by
   simp only [sub_eq_add_neg, dotProdExt_add_left, dotProdExt_neg_left]
+
 @[simp] theorem dotProdExt_sub_right (x y z : (Fin m → F) × F) :
     dotProdExt x (y - z) = dotProdExt x y - dotProdExt x z := by
   simp only [sub_eq_add_neg, dotProdExt_add_right, dotProdExt_neg_right]
@@ -146,6 +168,7 @@ def coordSplitEquiv (F : Type*) (m : ℕ) : ((Fin m → F) × F) ≃ (Fin (m + 1
 
 @[simp, grind =] theorem coordSplitEquiv_apply {F : Type*} {m : ℕ} (p : (Fin m → F) × F) :
     coordSplitEquiv F m p = Fin.snoc p.1 p.2 := rfl
+
 @[simp, grind =] theorem coordSplitEquiv_symm_apply {F : Type*} {m : ℕ} (x : Fin (m + 1) → F) :
     (coordSplitEquiv F m).symm x = (Fin.init x, x (Fin.last m)) := rfl
 
@@ -170,7 +193,9 @@ variable {F : Type*} [CommSemiring F] {m : ℕ}
 def paraboloidLift (ξ : Fin m → F) : (Fin m → F) × F := (ξ, dotProd ξ ξ)
 
 theorem paraboloidLift_def (ξ : Fin m → F) : paraboloidLift ξ = (ξ, dotProd ξ ξ) := rfl
+
 @[simp, grind =] theorem paraboloidLift_fst (ξ : Fin m → F) : (paraboloidLift ξ).1 = ξ := rfl
+
 @[simp, grind =] theorem paraboloidLift_snd (ξ : Fin m → F) :
     (paraboloidLift ξ).2 = dotProd ξ ξ := rfl
 
@@ -179,6 +204,7 @@ theorem paraboloidLift_injective : Function.Injective (paraboloidLift (F := F) (
 
 @[simp] theorem paraboloidLift_inj {ξ η : Fin m → F} :
     paraboloidLift ξ = paraboloidLift η ↔ ξ = η := paraboloidLift_injective.eq_iff
+
 @[simp] theorem paraboloidLift_zero : paraboloidLift (0 : Fin m → F) = 0 := by
   ext <;> simp [paraboloidLift]
 
@@ -241,28 +267,35 @@ variable {F : Type*} [CommRing F] [Fintype F] {m : ℕ}
 
 theorem ffFourier_def (e : AddChar F ℂ) (g : (Fin m → F) × F → ℂ) (ξ : (Fin m → F) × F) :
     ffFourier e g ξ = ∑ x : (Fin m → F) × F, g x * e (-(dotProdExt x ξ)) := rfl
+
 @[simp] theorem ffFourier_zero (e : AddChar F ℂ) (ξ : (Fin m → F) × F) :
     ffFourier e (0 : (Fin m → F) × F → ℂ) ξ = 0 := by simp [ffFourier]
+
 @[simp] theorem ffFourier_add (e : AddChar F ℂ) (f g : (Fin m → F) × F → ℂ)
     (ξ : (Fin m → F) × F) :
     ffFourier e (f + g) ξ = ffFourier e f ξ + ffFourier e g ξ := by
   simp only [ffFourier, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 @[simp] theorem ffFourier_sub (e : AddChar F ℂ) (f g : (Fin m → F) × F → ℂ)
     (ξ : (Fin m → F) × F) :
     ffFourier e (f - g) ξ = ffFourier e f ξ - ffFourier e g ξ := by
   simp only [ffFourier, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+
 @[simp] theorem ffFourier_neg (e : AddChar F ℂ) (g : (Fin m → F) × F → ℂ)
     (ξ : (Fin m → F) × F) :
     ffFourier e (-g) ξ = -ffFourier e g ξ := by
   simp only [ffFourier, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+
 @[simp] theorem ffFourier_smul (e : AddChar F ℂ) (c : ℂ) (g : (Fin m → F) × F → ℂ)
     (ξ : (Fin m → F) × F) :
     ffFourier e (c • g) ξ = c * ffFourier e g ξ := by
   simp only [ffFourier, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 theorem ffFourier_sum {ι : Type*} (e : AddChar F ℂ) (s : Finset ι)
     (g : ι → (Fin m → F) × F → ℂ) (ξ : (Fin m → F) × F) :
     ffFourier e (∑ i ∈ s, g i) ξ = ∑ i ∈ s, ffFourier e (g i) ξ := by
   simp only [ffFourier, Finset.sum_apply, Finset.sum_mul]; exact Finset.sum_comm
+
 @[simp] theorem ffFourier_at_zero (e : AddChar F ℂ) (g : (Fin m → F) × F → ℂ) :
     ffFourier e g 0 = ∑ x : (Fin m → F) × F, g x := by simp [ffFourier]
 
@@ -280,26 +313,34 @@ variable {F : Type*} [AddGroup F] [Fintype F] {m : ℕ}
 
 theorem ffConv_def (f g : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv f g x = ∑ y : (Fin m → F) × F, f y * g (x - y) := rfl
+
 @[simp] theorem ffConv_zero_left (g : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv 0 g x = 0 := by simp [ffConv]
+
 @[simp] theorem ffConv_zero_right (f : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv f 0 x = 0 := by simp [ffConv]
+
 @[simp] theorem ffConv_add_left (f₁ f₂ g : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv (f₁ + f₂) g x = ffConv f₁ g x + ffConv f₂ g x := by
   simp only [ffConv, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 @[simp] theorem ffConv_add_right (f g₁ g₂ : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv f (g₁ + g₂) x = ffConv f g₁ x + ffConv f g₂ x := by
   simp only [ffConv, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem ffConv_smul_left (c : ℂ) (f g : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv (c • f) g x = c * ffConv f g x := by
   simp only [ffConv, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 @[simp] theorem ffConv_smul_right (c : ℂ) (f g : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv f (c • g) x = c * ffConv f g x := by
   simp only [ffConv, Pi.smul_apply, smul_eq_mul, mul_left_comm, Finset.mul_sum]
+
 theorem ffConv_sum_left {ι : Type*} (s : Finset ι) (f : ι → (Fin m → F) × F → ℂ)
     (g : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv (∑ i ∈ s, f i) g x = ∑ i ∈ s, ffConv (f i) g x := by
   simp only [ffConv, Finset.sum_apply, Finset.sum_mul]; exact Finset.sum_comm
+
 theorem ffConv_sum_right {ι : Type*} (s : Finset ι) (f : (Fin m → F) × F → ℂ)
     (g : ι → (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     ffConv f (∑ i ∈ s, g i) x = ∑ i ∈ s, ffConv f (g i) x := by
@@ -353,24 +394,30 @@ variable {F : Type*} [CommRing F] [Fintype F] [DecidableEq F] {m : ℕ}
 theorem paraboloidExt_def (e : AddChar F ℂ) (f : (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     paraboloidExt e f x =
       (Fintype.card F : ℂ) ^ (-(m : ℤ)) * ∑ ξ ∈ paraboloid F m, f ξ * e (dotProdExt x ξ) := rfl
+
 @[simp] theorem paraboloidExt_zero (e : AddChar F ℂ) (x : (Fin m → F) × F) :
     paraboloidExt e (0 : (Fin m → F) × F → ℂ) x = 0 := by simp [paraboloidExt]
+
 @[simp] theorem paraboloidExt_add (e : AddChar F ℂ) (f g : (Fin m → F) × F → ℂ)
     (x : (Fin m → F) × F) :
     paraboloidExt e (f + g) x = paraboloidExt e f x + paraboloidExt e g x := by
   simp only [paraboloidExt, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_add]
+
 @[simp] theorem paraboloidExt_sub (e : AddChar F ℂ) (f g : (Fin m → F) × F → ℂ)
     (x : (Fin m → F) × F) :
     paraboloidExt e (f - g) x = paraboloidExt e f x - paraboloidExt e g x := by
   simp only [paraboloidExt, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, mul_sub]
+
 @[simp] theorem paraboloidExt_neg (e : AddChar F ℂ) (f : (Fin m → F) × F → ℂ)
     (x : (Fin m → F) × F) :
     paraboloidExt e (-f) x = -paraboloidExt e f x := by
   simp only [paraboloidExt, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib, mul_neg]
+
 @[simp] theorem paraboloidExt_smul (e : AddChar F ℂ) (c : ℂ) (f : (Fin m → F) × F → ℂ)
     (x : (Fin m → F) × F) :
     paraboloidExt e (c • f) x = c * paraboloidExt e f x := by
   simp only [paraboloidExt, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring
+
 theorem paraboloidExt_sum {ι : Type*} (e : AddChar F ℂ) (s : Finset ι)
     (f : ι → (Fin m → F) × F → ℂ) (x : (Fin m → F) × F) :
     paraboloidExt e (∑ i ∈ s, f i) x = ∑ i ∈ s, paraboloidExt e (f i) x := by
@@ -409,11 +456,14 @@ variable {α : Type*} [Fintype α]
 
 theorem ffLpNorm_def (r : ℝ) (f : α → ℂ) :
     ffLpNorm r f = (∑ x : α, ‖f x‖ ^ r) ^ (1 / r) := rfl
+
 theorem ffLpNorm_nonneg (r : ℝ) (f : α → ℂ) : 0 ≤ ffLpNorm r f :=
   Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _) _
+
 @[simp] theorem ffLpNorm_zero {r : ℝ} (hr : r ≠ 0) : ffLpNorm r (0 : α → ℂ) = 0 := by
   simp only [ffLpNorm, Pi.zero_apply, norm_zero, Real.zero_rpow hr, Finset.sum_const_zero,
     Real.zero_rpow (one_div_ne_zero hr)]
+
 theorem ffLpNorm_rpow {r : ℝ} (hr : r ≠ 0) (f : α → ℂ) :
     ffLpNorm r f ^ r = ∑ x : α, ‖f x‖ ^ r := by
   rw [ffLpNorm, ← Real.rpow_mul (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _),
@@ -432,8 +482,10 @@ theorem ffLpNorm_smul {r : ℝ} (hr : 0 < r) (c : ℂ) (f : α → ℂ) :
 
 @[simp] theorem ffLpNorm_neg (r : ℝ) (f : α → ℂ) : ffLpNorm r (-f) = ffLpNorm r f := by
   simp [ffLpNorm]
+
 theorem ffLpNorm_star (r : ℝ) (f : α → ℂ) :
     ffLpNorm r (fun x ↦ star (f x)) = ffLpNorm r f := by simp [ffLpNorm]
+
 theorem ffLpNorm_one (f : α → ℂ) : ffLpNorm 1 f = ∑ x : α, ‖f x‖ := by simp [ffLpNorm]
 
 theorem ffLpNorm_eq_zero_iff {r : ℝ} (hr : 0 < r) (f : α → ℂ) :
@@ -590,14 +642,17 @@ variable {F : Type*} [CommSemiring F] [Fintype F] [DecidableEq F] {m : ℕ}
 theorem paraboloidLpNorm_def (r : ℝ) (f : (Fin m → F) × F → ℂ) :
     paraboloidLpNorm r f =
       ((Fintype.card F : ℝ) ^ (-(m : ℝ)) * ∑ ξ ∈ paraboloid F m, ‖f ξ‖ ^ r) ^ (1 / r) := rfl
+
 theorem paraboloidLpNorm_nonneg (r : ℝ) (f : (Fin m → F) × F → ℂ) :
     0 ≤ paraboloidLpNorm r f :=
   Real.rpow_nonneg (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
     (Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _)) _
+
 @[simp] theorem paraboloidLpNorm_zero {r : ℝ} (hr : r ≠ 0) :
     paraboloidLpNorm r (0 : (Fin m → F) × F → ℂ) = 0 := by
   simp only [paraboloidLpNorm, Pi.zero_apply, norm_zero, Real.zero_rpow hr,
     Finset.sum_const_zero, mul_zero, Real.zero_rpow (one_div_ne_zero hr)]
+
 theorem paraboloidLpNorm_rpow {r : ℝ} (hr : r ≠ 0) (f : (Fin m → F) × F → ℂ) :
     paraboloidLpNorm r f ^ r =
       (Fintype.card F : ℝ) ^ (-(m : ℝ)) * ∑ ξ ∈ paraboloid F m, ‖f ξ‖ ^ r := by
@@ -646,16 +701,20 @@ theorem paraboloidLpNorm_two_sq (f : (Fin m → F) × F → ℂ) :
     paraboloidLpNorm 2 f ^ 2 =
       (Fintype.card F : ℝ) ^ (-(m : ℝ)) * ∑ ξ ∈ paraboloid F m, ‖f ξ‖ ^ 2 := by
   simpa [Real.rpow_two] using paraboloidLpNorm_rpow (r := (2 : ℝ)) (by norm_num) f
+
 theorem paraboloidLpNorm_two_smul (c : ℂ) (f : (Fin m → F) × F → ℂ) :
     paraboloidLpNorm 2 (c • f) = ‖c‖ * paraboloidLpNorm 2 f :=
   paraboloidLpNorm_smul (by norm_num) c f
+
 theorem paraboloidLpNorm_two_add_le (f g : (Fin m → F) × F → ℂ) :
     paraboloidLpNorm 2 (f + g) ≤ paraboloidLpNorm 2 f + paraboloidLpNorm 2 g :=
   paraboloidLpNorm_add_le (by norm_num) f g
+
 theorem paraboloidLpNorm_two_sum_le {ι : Type*} (s : Finset ι)
     (f : ι → (Fin m → F) × F → ℂ) :
     paraboloidLpNorm 2 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, paraboloidLpNorm 2 (f i) :=
   paraboloidLpNorm_sum_le (by norm_num) s f
+
 theorem paraboloidLpNorm_congr_on_paraboloid (r : ℝ) {f g : (Fin m → F) × F → ℂ}
     (h : ∀ ξ ∈ paraboloid F m, f ξ = g ξ) :
     paraboloidLpNorm r f = paraboloidLpNorm r g := by
@@ -707,12 +766,16 @@ def sliceAt (z : F) (h : (Fin m → F) × F → ℂ) (u : Fin m → F) : ℂ := 
 
 theorem sliceAt_def (z : F) (h : (Fin m → F) × F → ℂ) (u : Fin m → F) :
     sliceAt z h u = h (u, z) := rfl
+
 @[simp, grind =] theorem sliceAt_apply (z : F) (h : (Fin m → F) × F → ℂ) (u : Fin m → F) :
     sliceAt z h u = h (u, z) := rfl
+
 @[simp] theorem sliceAt_zero (z : F) (u : Fin m → F) :
     sliceAt z (0 : (Fin m → F) × F → ℂ) u = 0 := rfl
+
 @[simp] theorem sliceAt_add (z : F) (h₁ h₂ : (Fin m → F) × F → ℂ) (u : Fin m → F) :
     sliceAt z (h₁ + h₂) u = sliceAt z h₁ u + sliceAt z h₂ u := rfl
+
 @[simp] theorem sliceAt_smul (z : F) (c : ℂ) (h : (Fin m → F) × F → ℂ) (u : Fin m → F) :
     sliceAt z (c • h) u = c * sliceAt z h u := rfl
 
@@ -723,12 +786,16 @@ def sliceEmbed [DecidableEq F] (z : F) (g : (Fin m → F) → ℂ) (x : (Fin m �
 
 theorem sliceEmbed_def [DecidableEq F] (z : F) (g : (Fin m → F) → ℂ) (x : (Fin m → F) × F) :
     sliceEmbed z g x = if x.2 = z then g x.1 else 0 := rfl
+
 @[simp, grind =] theorem sliceEmbed_apply [DecidableEq F] (z : F) (g : (Fin m → F) → ℂ)
     (x : (Fin m → F) × F) : sliceEmbed z g x = if x.2 = z then g x.1 else 0 := rfl
+
 theorem sliceEmbed_apply_same [DecidableEq F] (z : F) (g : (Fin m → F) → ℂ)
     (u : Fin m → F) : sliceEmbed z g (u, z) = g u := by simp [sliceEmbed]
+
 theorem sliceEmbed_apply_of_ne [DecidableEq F] {z : F} (g : (Fin m → F) → ℂ)
     {x : (Fin m → F) × F} (hx : x.2 ≠ z) : sliceEmbed z g x = 0 := by simp [sliceEmbed, hx]
+
 theorem sliceAt_sliceEmbed [DecidableEq F] (z : F) (g : (Fin m → F) → ℂ)
     (u : Fin m → F) : sliceAt z (sliceEmbed z g) u = g u := by simp [sliceAt, sliceEmbed]
 
@@ -779,8 +846,10 @@ def paraboloidSliceLift (g : (Fin m → F) → ℂ) (ξ : (Fin m → F) × F) : 
 
 theorem paraboloidSliceLift_def (g : (Fin m → F) → ℂ) (ξ : (Fin m → F) × F) :
     paraboloidSliceLift g ξ = g ξ.1 := rfl
+
 @[simp, grind =] theorem paraboloidSliceLift_apply (g : (Fin m → F) → ℂ) (ξ : (Fin m → F) × F) :
     paraboloidSliceLift g ξ = g ξ.1 := rfl
+
 @[simp] theorem paraboloidSliceLift_paraboloidLift [CommSemiring F] (g : (Fin m → F) → ℂ)
     (u : Fin m → F) : paraboloidSliceLift g (paraboloidLift u) = g u := rfl
 

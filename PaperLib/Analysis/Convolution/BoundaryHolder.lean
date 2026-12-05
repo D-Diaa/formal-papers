@@ -42,26 +42,34 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 /-- Interior $\delta$-shrunk subdomain
 $\Omega_\delta = \{x \in \Omega : \Omega = X \vee \delta < \mathrm{infDist}(x, \Omega^c)\}$. -/
 def shrunkDomain (Ω : Set X) (δ : ℝ) : Set X := {x ∈ Ω | Ω = univ ∨ δ < infDist x Ωᶜ}
+
 /-- Definitional formula for `Metric.shrunkDomain`. -/
 theorem shrunkDomain_def (Ω : Set X) (δ : ℝ) :
     shrunkDomain Ω δ = {x ∈ Ω | Ω = univ ∨ δ < infDist x Ωᶜ} := by rfl
+
 /-- Membership characterization for `Metric.shrunkDomain`. -/
 @[simp, grind =] theorem mem_shrunkDomain_iff {x : X} :
     x ∈ shrunkDomain Ω δ ↔ x ∈ Ω ∧ (Ω = univ ∨ δ < infDist x Ωᶜ) := by rfl
+
 /-- The $\delta$-shrunk subdomain of the full space `Set.univ` is `Set.univ`. -/
 @[simp, grind =] theorem shrunkDomain_univ (δ : ℝ) :
     shrunkDomain (univ : Set X) δ = univ := by ext x; simp
+
 /-- The $\delta$-shrunk subdomain of the empty set is empty. -/
 @[simp, grind =] theorem shrunkDomain_empty (δ : ℝ) :
     shrunkDomain (∅ : Set X) δ = ∅ := by ext x; simp
+
 /-- Every $\delta$-shrunk subdomain is contained in $\Omega$. -/
 theorem shrunkDomain_subset (Ω : Set X) (δ : ℝ) : shrunkDomain Ω δ ⊆ Ω := fun _ hx ↦ hx.1
+
 /-- For $\delta < 0$, the $\delta$-shrunk subdomain equals $\Omega$. -/
 theorem shrunkDomain_of_neg (hδ : δ < 0) : shrunkDomain Ω δ = Ω := by
   ext x; exact ⟨fun hx ↦ hx.1, fun hx ↦ ⟨hx, Or.inr (hδ.trans_le infDist_nonneg)⟩⟩
+
 /-- Antitonicity of `Metric.shrunkDomain` in the shrinking radius $\delta$. -/
 theorem shrunkDomain_anti_right (hδ : δ₁ ≤ δ₂) : shrunkDomain Ω δ₂ ⊆ shrunkDomain Ω δ₁ :=
   fun _ ⟨hx, h⟩ ↦ ⟨hx, h.imp_right hδ.trans_lt⟩
+
 /-- Monotonicity of `Metric.shrunkDomain` under domain inclusion $\Omega_1 \subseteq \Omega_2$. -/
 theorem shrunkDomain_mono_left (hΩ : Ω₁ ⊆ Ω₂) (δ : ℝ) : shrunkDomain Ω₁ δ ⊆ shrunkDomain Ω₂ δ := by
   intro x ⟨hx, h⟩; refine ⟨hΩ hx, ?_⟩
@@ -69,17 +77,20 @@ theorem shrunkDomain_mono_left (hΩ : Ω₁ ⊆ Ω₂) (δ : ℝ) : shrunkDomain
   · exact Or.inl rfl
   · exact Or.inr ((h.resolve_left fun h₁ ↦ hΩ₂ (univ_subset_iff.mp (h₁ ▸ hΩ))).trans_le
       (infDist_le_infDist_of_subset (compl_subset_compl.mpr hΩ) (nonempty_compl.mpr hΩ₂)))
+
 /-- Openness of $\Omega_\delta$ whenever $\Omega$ is open. -/
 theorem _root_.IsOpen.shrunkDomain (hΩ : IsOpen Ω) (δ : ℝ) : IsOpen (Metric.shrunkDomain Ω δ) := by
   rcases eq_or_ne Ω univ with rfl | hne
   · rw [shrunkDomain_univ]; exact isOpen_univ
   · have h_eq : Metric.shrunkDomain Ω δ = Ω ∩ {x | δ < infDist x Ωᶜ} := by ext x; simp [hne]
     rw [h_eq]; exact hΩ.inter (isOpen_lt continuous_const (continuous_infDist_pt Ωᶜ))
+
 /-- Closed-ball inclusion $\overline{B_\delta(x)} \subseteq \Omega$ for $x \in \Omega_\delta$. -/
 theorem closedBall_subset_of_mem_shrunkDomain {x : X} (hx : x ∈ shrunkDomain Ω δ) :
     closedBall x δ ⊆ Ω := fun y hy ↦
   hx.2.elim (fun h ↦ h ▸ mem_univ y) fun hlt ↦ notMem_compl_iff.mp <| notMem_of_dist_lt_infDist <|
     ((dist_comm x y).trans_le (mem_closedBall.mp hy)).trans_lt hlt
+
 /-- Step-shrinking $\overline{B_{\delta_1}(x)} \subseteq \Omega_{\delta_2}$ for
 $x \in \Omega_{\delta_1 + \delta_2}$ and $\delta_2 \ge 0$. -/
 theorem mem_shrunkDomain_of_mem_closedBall {x z : X} (hδ₂ : 0 ≤ δ₂)
@@ -89,6 +100,7 @@ theorem mem_shrunkDomain_of_mem_closedBall {x z : X} (hδ₂ : 0 ≤ δ₂)
   have htri : infDist x Ωᶜ ≤ infDist z Ωᶜ + dist x z := infDist_le_infDist_add_dist
   have hdz : dist x z ≤ δ₁ := (dist_comm x z).trans_le (mem_closedBall.mp hz)
   linarith
+
 /-- Preimage of a shrunk subdomain under an isometry equivalence $e : X \simeq_{\mathrm{i}} Y$. -/
 @[simp] theorem preimage_shrunkDomain_isometryEquiv (e : X ≃ᵢ Y) (Ω : Set Y) (δ : ℝ) :
     e ⁻¹' shrunkDomain Ω δ = shrunkDomain (e ⁻¹' Ω) δ := by
@@ -98,49 +110,60 @@ theorem mem_shrunkDomain_of_mem_closedBall {x z : X} (hδ₂ : 0 ≤ δ₂)
   have hdist : infDist (e x) Ωᶜ = infDist x (e ⁻¹' Ω)ᶜ := by
     rw [← Set.image_preimage_eq Ωᶜ e.surjective, infDist_image e.isometry]; rfl
   rw [huniv, hdist]
+
 /-- Image of a shrunk subdomain under an isometry equivalence $e : X \simeq_{\mathrm{i}} Y$. -/
 @[simp] theorem image_shrunkDomain_isometryEquiv (e : X ≃ᵢ Y) (Ω : Set X) (δ : ℝ) :
     e '' shrunkDomain Ω δ = shrunkDomain (e '' Ω) δ := by
   rw [← e.coe_toEquiv, e.toEquiv.image_eq_preimage_symm, e.toEquiv.image_eq_preimage_symm]
   exact preimage_shrunkDomain_isometryEquiv e.symm Ω δ
+
 /-- Closed-ball supremum translation $M_\delta u(x) = \sup_{y \in \overline{B_\delta(x)}} u(y)$. -/
 def ballSupTranslate (δ : ℝ) (u : X → ℝ) (x : X) : ℝ := sSup (u '' closedBall x δ)
+
 /-- Definitional formula for `Metric.ballSupTranslate`. -/
 theorem ballSupTranslate_def (δ : ℝ) (u : X → ℝ) :
     ballSupTranslate δ u = fun x ↦ sSup (u '' closedBall x δ) := by rfl
+
 /-- Pointwise evaluation of `Metric.ballSupTranslate`. -/
 @[simp, grind =] theorem ballSupTranslate_apply (δ : ℝ) (u : X → ℝ) (x : X) :
     ballSupTranslate δ u x = sSup (u '' closedBall x δ) := by rfl
+
 /-- Pointwise bound $u(y) \le M_\delta u(x)$ for $y \in \overline{B_\delta(x)}$ under `BddAbove`. -/
 theorem le_ballSupTranslate_of_mem_closedBall {x y : X}
     (hbdd : BddAbove (u '' closedBall x δ)) (hy : y ∈ closedBall x δ) :
     u y ≤ ballSupTranslate δ u x := le_csSup hbdd (mem_image_of_mem u hy)
+
 /-- Lower bound $u(x) \le M_\delta u(x)$ for $\delta \ge 0$ under `BddAbove`. -/
 theorem self_le_ballSupTranslate {x : X} (hδ : 0 ≤ δ) (hbdd : BddAbove (u '' closedBall x δ)) :
     u x ≤ ballSupTranslate δ u x :=
   le_ballSupTranslate_of_mem_closedBall hbdd (mem_closedBall_self hδ)
+
 /-- Order characterization of $M_\delta u(x) \le C$ for $\delta \ge 0$ under `BddAbove`. -/
 theorem ballSupTranslate_le_iff {x : X} {C : ℝ} (hδ : 0 ≤ δ)
     (hbdd : BddAbove (u '' closedBall x δ)) :
     ballSupTranslate δ u x ≤ C ↔ ∀ y ∈ closedBall x δ, u y ≤ C := by
   rw [ballSupTranslate_apply, csSup_le_iff hbdd ((nonempty_closedBall.mpr hδ).image u),
     forall_mem_image]
+
 /-- Pointwise monotonicity of `Metric.ballSupTranslate` in $u$ for $\delta \ge 0$. -/
 theorem ballSupTranslate_mono {x : X} (hδ : 0 ≤ δ) (hbdd : BddAbove (u₂ '' closedBall x δ))
     (h12 : ∀ y ∈ closedBall x δ, u₁ y ≤ u₂ y) :
     ballSupTranslate δ u₁ x ≤ ballSupTranslate δ u₂ x :=
   csSup_le ((nonempty_closedBall.mpr hδ).image u₁) <| forall_mem_image.mpr fun _ hy ↦
     (h12 _ hy).trans (le_ballSupTranslate_of_mem_closedBall hbdd hy)
+
 /-- Monotonicity of `Metric.ballSupTranslate` in the radius $0 \le \delta_1 \le \delta_2$. -/
 theorem ballSupTranslate_mono_radius {x : X} (hδ₁ : 0 ≤ δ₁) (hδ : δ₁ ≤ δ₂)
     (hbdd : BddAbove (u '' closedBall x δ₂)) :
     ballSupTranslate δ₁ u x ≤ ballSupTranslate δ₂ u x :=
   csSup_le_csSup hbdd ((nonempty_closedBall.mpr hδ₁).image u)
     (image_mono (closedBall_subset_closedBall hδ))
+
 /-- Isometric equivariance of `Metric.ballSupTranslate` along $e : X \simeq_{\mathrm{i}} Y$. -/
 theorem ballSupTranslate_comp_isometryEquiv (e : X ≃ᵢ Y) (δ : ℝ) (u : Y → ℝ) (x : X) :
     ballSupTranslate δ (u ∘ e) x = ballSupTranslate δ u (e x) := by
   rw [ballSupTranslate_apply, ballSupTranslate_apply, Set.image_comp u (⇑e), e.image_closedBall x δ]
+
 private lemma le_add_rpow_of_holderOnWith_closedBall (hu : HolderOnWith κ α u (closure Ω))
     {x y : X} (hx : x ∈ shrunkDomain Ω δ) (hy : y ∈ closedBall x δ) :
     u y ≤ u x + κ * δ ^ (α : ℝ) := by
@@ -149,12 +172,14 @@ private lemma le_add_rpow_of_holderOnWith_closedBall (hu : HolderOnWith κ α u 
   have hr := mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow dist_nonneg (mem_closedBall.mp hy) α.coe_nonneg) κ.coe_nonneg
   linarith [le_abs_self (u y - u x)]
+
 /-- Upper boundedness of $u$ on $\overline{B_\delta(x)}$ for $(\kappa, \alpha)$-Hölder $u$ on
 $\overline{\Omega}$ and $x \in \Omega_\delta$. -/
 theorem bddAbove_image_closedBall_of_holderOnWith (hu : HolderOnWith κ α u (closure Ω))
     {x : X} (hx : x ∈ shrunkDomain Ω δ) : BddAbove (u '' closedBall x δ) :=
   ⟨u x + κ * δ ^ (α : ℝ),
     forall_mem_image.mpr fun _ hy ↦ le_add_rpow_of_holderOnWith_closedBall hu hx hy⟩
+
 /-- If $u$ is $(\kappa, \alpha)$-Hölder on $\overline{\Omega}$, then
 $M_\delta u(x) - u(x) \le \kappa\,\delta^\alpha$ for $\delta \ge 0$ and $x \in \Omega_\delta$. -/
 theorem ballSupTranslate_sub_le_of_holderOnWith (hu : HolderOnWith κ α u (closure Ω))
@@ -163,27 +188,33 @@ theorem ballSupTranslate_sub_le_of_holderOnWith (hu : HolderOnWith κ α u (clos
   sub_le_iff_le_add'.mpr ((ballSupTranslate_le_iff hδ
     (bddAbove_image_closedBall_of_holderOnWith hu hx)).mpr fun _ hy ↦
       le_add_rpow_of_holderOnWith_closedBall hu hx hy)
+
 /-- Near-boundary $(\kappa, \alpha)$-Hölder continuity on $\Omega$ at collar scale $\delta_1 > 0$:
 $|u(z) - u(\zeta)| \le \kappa\, d(z, \zeta)^\alpha$ for $\zeta \in \partial\Omega$, $z \in \Omega$,
 $d(z, \zeta) < \delta_1$. -/
 def HasBoundaryHolderOnWith (κ α : ℝ≥0) (δ₁ : ℝ) (u : X → ℝ) (Ω : Set X) : Prop :=
   0 < δ₁ ∧ ∀ ζ ∈ frontier Ω, ∀ z ∈ Ω, dist z ζ < δ₁ → |u z - u ζ| ≤ κ * dist z ζ ^ (α : ℝ)
+
 /-- Definitional characterization of `Metric.HasBoundaryHolderOnWith`. -/
 @[simp, grind =] theorem hasBoundaryHolderOnWith_iff :
     HasBoundaryHolderOnWith κ α δ₁ u Ω ↔ 0 < δ₁ ∧
       ∀ ζ ∈ frontier Ω, ∀ z ∈ Ω, dist z ζ < δ₁ → |u z - u ζ| ≤ κ * dist z ζ ^ (α : ℝ) := by rfl
+
 /-- Positivity $\delta_1 > 0$ of the collar scale in `Metric.HasBoundaryHolderOnWith`. -/
 theorem HasBoundaryHolderOnWith.pos (h : HasBoundaryHolderOnWith κ α δ₁ u Ω) : 0 < δ₁ := h.1
+
 /-- Pointwise near-boundary Hölder bound $|u(z) - u(\zeta)| \le \kappa\, d(z, \zeta)^\alpha$. -/
 theorem HasBoundaryHolderOnWith.abs_sub_le (h : HasBoundaryHolderOnWith κ α δ₁ u Ω)
     {ζ z : X} (hζ : ζ ∈ frontier Ω) (hz : z ∈ Ω) (hd : dist z ζ < δ₁) :
     |u z - u ζ| ≤ κ * dist z ζ ^ (α : ℝ) := h.2 ζ hζ z hz hd
+
 /-- Global $(\kappa, \alpha)$-Hölder maps on $\overline{\Omega}$ are near-boundary Hölder at any
 $\delta_1 > 0$. -/
 theorem _root_.HolderOnWith.hasBoundaryHolderOnWith (h : HolderOnWith κ α u (closure Ω))
     (hδ₁ : 0 < δ₁) : HasBoundaryHolderOnWith κ α δ₁ u Ω :=
   ⟨hδ₁, fun _ hζ _ hz _ ↦ Real.dist_eq _ _ ▸ h.dist_le (subset_closure hz)
     (frontier_subset_closure hζ)⟩
+
 /-- Collar-ball characterization of `Metric.HasBoundaryHolderOnWith`. -/
 theorem hasBoundaryHolderOnWith_iff_forall_ball_le :
     HasBoundaryHolderOnWith κ α δ₁ u Ω ↔ 0 < δ₁ ∧
@@ -198,12 +229,14 @@ theorem hasBoundaryHolderOnWith_iff_forall_ball_le :
       (nhdsWithin_le_nhds (s := Ioi (dist z ζ)))) ?_
     filter_upwards [Ioo_mem_nhdsGT hd] with r hr
     exact h ζ hζ r ⟨dist_nonneg.trans_lt hr.1, hr.2⟩ z ⟨hzΩ, hr.1⟩
+
 /-- Upper boundedness of $|u(\cdot) - u(\zeta)|$ on $\Omega \cap B_\delta(\zeta)$. -/
 theorem HasBoundaryHolderOnWith.bddAbove_abs_sub (h : HasBoundaryHolderOnWith κ α δ₁ u Ω)
     {ζ : X} (hζ : ζ ∈ frontier Ω) {δ : ℝ} (hδ : δ ∈ Ioo 0 δ₁) :
     BddAbove ((fun z ↦ |u z - u ζ|) '' (Ω ∩ ball ζ δ)) := by
   refine ⟨κ * δ ^ (α : ℝ), ?_⟩; rintro _ ⟨z, hz, rfl⟩
   exact (hasBoundaryHolderOnWith_iff_forall_ball_le.mp h).2 ζ hζ δ hδ z hz
+
 /-- Collar-supremum bound $\sup_{z \in \Omega \cap B_\delta(\zeta)} |u(z) - u(\zeta)| \le
 \kappa\,\delta^\alpha$. -/
 theorem HasBoundaryHolderOnWith.sSup_abs_sub_le (h : HasBoundaryHolderOnWith κ α δ₁ u Ω)
@@ -212,6 +245,7 @@ theorem HasBoundaryHolderOnWith.sSup_abs_sub_le (h : HasBoundaryHolderOnWith κ 
   obtain ⟨z₀, hz₀Ω, hz₀d⟩ := Metric.mem_closure_iff.mp (frontier_subset_closure hζ) δ hδ.1
   refine csSup_le (Nonempty.image _ ⟨z₀, hz₀Ω, by rwa [mem_ball, dist_comm]⟩) ?_
   rintro _ ⟨z, hz, rfl⟩; exact (hasBoundaryHolderOnWith_iff_forall_ball_le.mp h).2 ζ hζ δ hδ z hz
+
 /-- Collar-supremum equivalence for `Metric.HasBoundaryHolderOnWith`. -/
 theorem hasBoundaryHolderOnWith_iff_sSup_le :
     HasBoundaryHolderOnWith κ α δ₁ u Ω ↔ 0 < δ₁ ∧ ∀ ζ ∈ frontier Ω, ∀ δ ∈ Ioo 0 δ₁,
@@ -220,21 +254,25 @@ theorem hasBoundaryHolderOnWith_iff_sSup_le :
   ⟨fun h ↦ ⟨h.pos, fun _ hζ _ hδ ↦ ⟨h.bddAbove_abs_sub hζ hδ, h.sSup_abs_sub_le hζ hδ⟩⟩,
    fun ⟨hδ₁, h⟩ ↦ hasBoundaryHolderOnWith_iff_forall_ball_le.mpr ⟨hδ₁, fun ζ hζ δ hδ z hz ↦
      (le_csSup (h ζ hζ δ hδ).1 ⟨z, hz, rfl⟩).trans (h ζ hζ δ hδ).2⟩⟩
+
 /-- Monotonicity of `Metric.HasBoundaryHolderOnWith` in the constant $\kappa_1 \le \kappa_2$. -/
 theorem HasBoundaryHolderOnWith.mono_const (h : HasBoundaryHolderOnWith κ₁ α δ₁ u Ω)
     (hκ : κ₁ ≤ κ₂) : HasBoundaryHolderOnWith κ₂ α δ₁ u Ω :=
   ⟨h.pos, fun _ hζ _ hz hd ↦ (h.abs_sub_le hζ hz hd).trans
     (mul_le_mul_of_nonneg_right (NNReal.coe_le_coe.mpr hκ) (Real.rpow_nonneg dist_nonneg _))⟩
+
 /-- Antitonicity of `Metric.HasBoundaryHolderOnWith` in the scale $0 < \delta_1 \le \delta_2$. -/
 theorem HasBoundaryHolderOnWith.anti_scale (h : HasBoundaryHolderOnWith κ α δ₂ u Ω)
     (hδ₁ : 0 < δ₁) (hδ : δ₁ ≤ δ₂) : HasBoundaryHolderOnWith κ α δ₁ u Ω :=
   ⟨hδ₁, fun _ hζ _ hz hd ↦ h.abs_sub_le hζ hz (hd.trans_le hδ)⟩
+
 /-- Exponent lowering from $\alpha$ to $\beta \le \alpha$ at collar scale $\min(\delta_1, 1)$. -/
 theorem HasBoundaryHolderOnWith.mono_exponent (h : HasBoundaryHolderOnWith κ α δ₁ u Ω)
     (hβα : β ≤ α) : HasBoundaryHolderOnWith κ β (min δ₁ 1) u Ω :=
   ⟨lt_min h.pos zero_lt_one, fun _ hζ _ hz hd ↦ (h.abs_sub_le hζ hz (lt_min_iff.mp hd).1).trans
     (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_ge' dist_nonneg
       (lt_min_iff.mp hd).2.le β.coe_nonneg (NNReal.coe_le_coe.mpr hβα)) κ.coe_nonneg)⟩
+
 /-- Two-sided barrier sandwich rule for `Metric.HasBoundaryHolderOnWith`. -/
 theorem HasBoundaryHolderOnWith.of_barrier_sandwich
     (hw₁ : HasBoundaryHolderOnWith κ α δ₁ w₁ Ω) (hw₂ : HasBoundaryHolderOnWith κ α δ₁ w₂ Ω)
@@ -244,6 +282,7 @@ theorem HasBoundaryHolderOnWith.of_barrier_sandwich
   ⟨hw₁.pos, fun ζ hζ z hz hd ↦ abs_le.mpr
     ⟨by linarith [(abs_le.mp (hw₁.abs_sub_le hζ hz hd)).1, hle₁ z hz, heq₁ ζ hζ],
      by linarith [(abs_le.mp (hw₂.abs_sub_le hζ hz hd)).2, hle₂ z hz, heq₂ ζ hζ]⟩⟩
+
 /-- Isometric precomposition invariance of `Metric.HasBoundaryHolderOnWith`. -/
 theorem hasBoundaryHolderOnWith_comp_isometryEquiv_iff (e : X ≃ᵢ Y) {Ω : Set Y} {u : Y → ℝ} :
     HasBoundaryHolderOnWith κ α δ₁ (u ∘ e) (e ⁻¹' Ω) ↔ HasBoundaryHolderOnWith κ α δ₁ u Ω := by
@@ -253,11 +292,13 @@ theorem hasBoundaryHolderOnWith_comp_isometryEquiv_iff (e : X ≃ᵢ Y) {Ω : Se
   · simpa [e.symm.dist_eq] using h (e.symm ζ) (by simpa using hζ) (e.symm z) (by simpa using hz)
       (by simpa [e.symm.dist_eq] using hd)
   · exact e.dist_eq z ζ ▸ h (e ζ) hζ (e z) hz ((e.dist_eq z ζ).trans_lt hd)
+
 /-- Isometric image invariance of `Metric.HasBoundaryHolderOnWith`. -/
 theorem hasBoundaryHolderOnWith_image_isometryEquiv_iff (e : X ≃ᵢ Y) {Ω : Set X} {u : X → ℝ} :
     HasBoundaryHolderOnWith κ α δ₁ (u ∘ e.symm) (e '' Ω) ↔ HasBoundaryHolderOnWith κ α δ₁ u Ω := by
   rw [← e.coe_toEquiv, e.toEquiv.image_eq_preimage_symm]
   exact hasBoundaryHolderOnWith_comp_isometryEquiv_iff e.symm
+
 /-- Extension of $(\kappa, \alpha)$-Hölder continuity ($\alpha > 0$) from $\Omega$ to
 $\overline{\Omega}$ under `Metric.HasBoundaryHolderOnWith`, preserving $\kappa$. -/
 theorem _root_.HolderOnWith.closure_of_hasBoundaryHolderOnWith {κ_b : ℝ≥0} (hα : 0 < α)
@@ -345,6 +386,7 @@ theorem infDist_compl_eq_infDist_frontier (hΩ : Ω ≠ univ) {x : E} (hx : x �
     infDist_le_infDist_of_subset hfr ⟨z₀, hz₀⟩)
     ((le_infDist (nonempty_compl.mpr hΩ)).mpr fun y hy ↦ ?_)
   obtain ⟨z, hz, hdz⟩ := hseg y hy; exact (infDist_le_dist_of_mem hz).trans hdz
+
 /-- On a real seminormed space $E$ with $\Omega \neq E$, $x \in \Omega_\delta$ iff $x \in \Omega$
 and $\delta < \mathrm{infDist}(x, \partial\Omega)$. -/
 theorem mem_shrunkDomain_iff_infDist_frontier (hΩ : Ω ≠ univ) {x : E} :
@@ -369,6 +411,7 @@ private lemma exists_frontier_and_interior_ball_one {t : ℝ} (ht0 : 0 < t) (ht1
   refine ⟨ζ, z, ?_, by simp [hζ_norm], hz_mem, ?_⟩
   · rw [frontier_ball (0 : E) one_ne_zero, mem_sphere_zero_iff_norm]; exact hζ_norm
   · rw [dist_eq_norm, hsub, norm_smul, hζ_norm, mul_one, Real.norm_eq_abs, abs_neg, abs_of_pos ht0]
+
 /-- On a nontrivial real normed space $E$, $\mathbf{1}_{B_1(0)}$ fails
 `Metric.HasBoundaryHolderOnWith` for every $\alpha > 0$, $\kappa \ge 0$, and $\delta_1$. -/
 theorem not_hasBoundaryHolderOnWith_indicator_ball (hα : 0 < α) :
@@ -389,6 +432,7 @@ theorem not_hasBoundaryHolderOnWith_indicator_ball (hα : 0 < α) :
   simp only [indicator_of_mem hz_mem, indicator_of_notMem hζ_not, Pi.one_apply, sub_zero,
     abs_one, hdist] at hle
   have ht_lt' : (κ : ℝ) * t ^ (α : ℝ) < 1 := ht_lt; linarith
+
 /-- Parameter characterization of `Metric.HasBoundaryHolderOnWith` for $\mathbf{1}_{B_1(0)}$. -/
 theorem hasBoundaryHolderOnWith_indicator_ball_iff :
     HasBoundaryHolderOnWith κ α δ₁ ((ball (0 : E) 1).indicator 1) (ball (0 : E) 1) ↔
@@ -408,6 +452,7 @@ theorem hasBoundaryHolderOnWith_indicator_ball_iff :
     have hζ_not : ζ ∉ ball (0 : E) 1 := by simp [hζ]
     simp only [indicator_of_mem hz, indicator_of_notMem hζ_not, Pi.one_apply, sub_zero,
       abs_one, NNReal.coe_zero, Real.rpow_zero, mul_one]; exact_mod_cast hκ
+
 /-- Non-vacuity and non-tautology witness on any nontrivial real normed space $E$ for
 $0 < \alpha \le 1$. -/
 theorem exists_hasBoundaryHolderOnWith_and_not (hα0 : 0 < α) (hα1 : α ≤ 1) :
@@ -468,6 +513,7 @@ private lemma integrable_indicator_of_isBounded (hΩ_open : IsOpen Ω) (hΩ_bdd 
   rw [ae_restrict_iff' hΩ_open.measurableSet]
   exact Eventually.of_forall fun x hx ↦
     (Real.norm_eq_abs (u x)).trans_le (hu_bdd x (subset_closure hx))
+
 private lemma radialMollification_indicator_eq {x : E} (hδ : 0 < δ)
     (hφ_supp : ∀ w : E, 1 ≤ ‖w‖ → φ w = 0) (hx : x ∈ shrunkDomain Ω δ) :
     radialMollification φ δ (Ω.indicator u) x = radialMollification φ δ u x := by
@@ -477,12 +523,14 @@ private lemma radialMollification_indicator_eq {x : E} (hδ : 0 < δ)
     closedBall_subset_of_mem_shrunkDomain hx <| by
       rw [mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg]
       exact (mem_ball_zero_iff.mp (support_rescaledMollifier_subset_ball hδ hφ_supp hy)).le
+
 private lemma radialMollification_sub_const {f : E → ℝ} {c : ℝ} {x : E} (hδ : 0 < δ)
     (hφ_cont : Continuous φ) (hφ_supp : ∀ w : E, 1 ≤ ‖w‖ → φ w = 0) (hφ_int : ∫ w, φ w = 1)
     (hf : LocallyIntegrable f volume) :
     radialMollification φ δ f x - c = radialMollification φ δ (fun p ↦ f p - c) x := by
   rw [radialMollification_sub hδ hφ_cont hφ_supp hf (locallyIntegrable_const c) x,
     radialMollification_const_of_integral_eq_one hδ hφ_int c x]
+
 private lemma radialMollification_le_of_le_on_closedBall {u₁ u₂ : E → ℝ} {x : E} (hδ : 0 < δ)
     (hφ_cont : Continuous φ) (hφ_nn : ∀ w, 0 ≤ φ w) (hφ_supp : ∀ w : E, 1 ≤ ‖w‖ → φ w = 0)
     (hu₁ : LocallyIntegrable u₁ volume) (hu₂ : LocallyIntegrable u₂ volume)
@@ -491,6 +539,7 @@ private lemma radialMollification_le_of_le_on_closedBall {u₁ u₂ : E → ℝ}
   radialMollification_mono_on_closedBall (u₁ := u₁) (u₂ := u₂) hδ hφ_nn hφ_supp
     (integrable_mul_rescaledMollifier_of_locallyIntegrable (u := u₁) hδ hφ_cont hφ_supp hu₁ x)
     (integrable_mul_rescaledMollifier_of_locallyIntegrable (u := u₂) hδ hφ_cont hφ_supp hu₂ x) hle
+
 private lemma abs_radialMollification_le_of_abs_le_on_closedBall {v : E → ℝ} {B : ℝ} {x : E}
     (hδ : 0 < δ) (hφ_nn : ∀ w, 0 ≤ φ w) (hφ_supp : ∀ w : E, 1 ≤ ‖w‖ → φ w = 0)
     (hφ_int : ∫ w, φ w = 1) (hv_le : ∀ z ∈ closedBall x δ, |v z| ≤ B) :
@@ -500,6 +549,7 @@ private lemma abs_radialMollification_le_of_abs_le_on_closedBall {v : E → ℝ}
     (support_rescaledMollifier_subset_ball hδ hφ_supp)
     (rescaledMollifier_nonneg hδ.le hφ_nn) ((integral_rescaledMollifier hδ).trans hφ_int)
     fun z hz ↦ (Real.norm_eq_abs _).trans_le (hv_le z (ball_subset_closedBall hz))
+
 private lemma abs_double_radialMollification_sub_le {p : E} (hδ : δ ∈ Ioo 0 δ₀)
     (hφ_cont : Continuous φ) (hφ_nn : ∀ w, 0 ≤ φ w) (hφ_supp : ∀ w : E, 1 ≤ ‖w‖ → φ w = 0)
     (hφ_int : ∫ w, φ w = 1) (hv_int : Integrable (Ω.indicator u) volume)
@@ -533,6 +583,7 @@ private lemma abs_double_radialMollification_sub_le {p : E} (hδ : δ ∈ Ioo 0 
     at hle
   have heq_p := hv_eq p hp_shrunk; have hmoll_p := h_moll δ hδ p hp_shrunk
   dsimp only [v, vδ, B] at h_low heq_p hle ⊢; exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 private lemma norm_fderiv_double_radialMollification_sub_half_le {z : E} (hC : 0 ≤ C)
     (hr : r ∈ Ioo 0 δ₀) (hφ_diff : ContDiff ℝ 1 φ) (hφ_supp : ∀ w : E, 1 ≤ ‖w‖ → φ w = 0)
     (hv_int : Integrable (Ω.indicator u) volume)
@@ -589,6 +640,7 @@ private lemma norm_fderiv_double_radialMollification_sub_half_le {z : E} (hC : 0
         3 * C * mollifierFirstDerivConst φ * r ^ ((α : ℝ) - 1) := by
     rw [Real.rpow_sub hr.1, Real.rpow_one]; have hr_ne : r ≠ 0 := hr.1.ne'; field_simp; ring
   linarith
+
 private lemma exists_dyadic_scale_in_Ioc {R : ℝ} (hδ : 0 < δ) (hδR : δ ≤ R) :
     ∃ m : ℕ, R / 2 < (2 : ℝ) ^ m * δ ∧ (2 : ℝ) ^ m * δ ≤ R := by
   classical
@@ -601,6 +653,7 @@ private lemma exists_dyadic_scale_in_Ioc {R : ℝ} (hδ : 0 < δ) (hδR : δ ≤
     (Nat.find_min hex (Nat.sub_lt (Nat.pos_of_ne_zero hk₀_ne) zero_lt_one))⟩
   have hsucc : k₀ - 1 + 1 = k₀ := Nat.sub_add_cancel (Nat.pos_of_ne_zero hk₀_ne)
   rw [← hsucc, pow_succ', mul_assoc] at hk₀_spec; linarith
+
 private lemma norm_fderiv_double_radialMollification_le_on_closedBall {x ζ z : E} {R₁ : ℝ}
     (hM_nn : 0 ≤ M) (hC : 0 ≤ C) (hδ₀ : 0 < δ₀) (hδ_pos : 0 < δ)
     (hR₁_pos : 0 < R₁) (hR₁_δ₀ : R₁ ≤ δ₀ / 2) (hR₁_δ₁ : R₁ ≤ δ₁ / 16)

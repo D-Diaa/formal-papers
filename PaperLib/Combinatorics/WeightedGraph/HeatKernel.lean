@@ -84,16 +84,23 @@ noncomputable def deltaLp (u : V) : ℓ²(V) :=
 
 lemma deltaLp_def [DecidableEq V] (u : V) : deltaLp u = lp.single 2 u (1 : ℂ) := by
   dsimp only [deltaLp]; congr 1; exact Subsingleton.elim _ _
+
 @[simp, grind =] lemma deltaLp_apply [DecidableEq V] (u v : V) :
     deltaLp u v = if v = u then 1 else 0 := by rw [deltaLp_def, lp.single_apply, Pi.single_apply]
+
 @[simp, grind =] lemma deltaLp_apply_self (u : V) : deltaLp u u = 1 := by classical simp
+
 lemma deltaLp_apply_of_ne {u v : V} (h : v ≠ u) : deltaLp u v = 0 := by classical simp [h]
+
 @[simp, grind =] lemma norm_deltaLp (u : V) : ‖deltaLp u‖ = 1 := by
   classical
   rw [deltaLp_def, lp.norm_single (E := fun _ : V ↦ ℂ) (p := 2) (by norm_num) u 1, norm_one]
+
 lemma deltaLp_ne_zero (u : V) : deltaLp u ≠ 0 := fun h ↦ by simpa [h] using norm_deltaLp u
+
 @[simp, grind =] lemma inner_deltaLp_left (u : V) (f : ℓ²(V)) : ⟪deltaLp u, f⟫_ℂ = f u := by
   classical simp [deltaLp_def, lp.inner_single_left]
+
 @[simp, grind =] lemma inner_deltaLp_right (f : ℓ²(V)) (v : V) :
     ⟪f, deltaLp v⟫_ℂ = star (f v) := by classical simp [deltaLp_def, lp.inner_single_right]
 
@@ -117,23 +124,31 @@ theorem opMatrixCoeff_eq_apply (A : ℓ²(V) →L[ℂ] ℓ²(V)) (u v : V) :
 
 @[simp, grind =] lemma opMatrixCoeff_zero (u v : V) :
     opMatrixCoeff (0 : ℓ²(V) →L[ℂ] ℓ²(V)) u v = 0 := by simp [opMatrixCoeff_eq_apply]
+
 @[simp, grind =] lemma opMatrixCoeff_id [DecidableEq V] (u v : V) :
     opMatrixCoeff (ContinuousLinearMap.id ℂ ℓ²(V)) u v = if u = v then 1 else 0 := by
   simp [opMatrixCoeff_eq_apply]
+
 @[simp, grind =] lemma opMatrixCoeff_one [DecidableEq V] (u v : V) :
     opMatrixCoeff (1 : ℓ²(V) →L[ℂ] ℓ²(V)) u v = if u = v then 1 else 0 := opMatrixCoeff_id u v
+
 lemma opMatrixCoeff_one_self (u : V) : opMatrixCoeff (1 : ℓ²(V) →L[ℂ] ℓ²(V)) u u = 1 := by
   classical simp
+
 lemma opMatrixCoeff_one_of_ne {u v : V} (h : u ≠ v) :
     opMatrixCoeff (1 : ℓ²(V) →L[ℂ] ℓ²(V)) u v = 0 := by classical simp [h]
+
 @[simp, grind =] lemma opMatrixCoeff_add (A B : ℓ²(V) →L[ℂ] ℓ²(V)) (u v : V) :
     opMatrixCoeff (A + B) u v = opMatrixCoeff A u v + opMatrixCoeff B u v := by
   simp [opMatrixCoeff_eq_apply]
+
 @[simp, grind =] lemma opMatrixCoeff_sub (A B : ℓ²(V) →L[ℂ] ℓ²(V)) (u v : V) :
     opMatrixCoeff (A - B) u v = opMatrixCoeff A u v - opMatrixCoeff B u v := by
   simp [opMatrixCoeff_eq_apply]
+
 @[simp, grind =] lemma opMatrixCoeff_neg (A : ℓ²(V) →L[ℂ] ℓ²(V)) (u v : V) :
     opMatrixCoeff (-A) u v = -opMatrixCoeff A u v := by simp [opMatrixCoeff_eq_apply]
+
 @[simp, grind =] lemma opMatrixCoeff_smul (c : ℂ) (A : ℓ²(V) →L[ℂ] ℓ²(V)) (u v : V) :
     opMatrixCoeff (c • A) u v = c * opMatrixCoeff A u v := by simp [opMatrixCoeff_eq_apply]
 
@@ -317,6 +332,7 @@ noncomputable def normAdjOp (w : V → V → ℝ) (hw : IsSymmWeight w) : ℓ²(
 lemma normAdjOp_def (w : V → V → ℝ) (hw : IsSymmWeight w) (f : ℓ²(V)) (u : V) :
     normAdjOp w hw f u =
       ∑' v : V, ((w u v / Real.sqrt (weightedDegree w u * weightedDegree w v) : ℝ) : ℂ) * f v := rfl
+
 @[simp, grind =] theorem normAdjOp_apply (w : V → V → ℝ) (hw : IsSymmWeight w) (f : ℓ²(V))
     (u : V) : normAdjOp w hw f u =
       ∑' v : V, ((w u v / Real.sqrt (weightedDegree w u * weightedDegree w v) : ℝ) : ℂ) * f v := rfl
@@ -357,6 +373,7 @@ noncomputable def normLaplacian (w : V → V → ℝ) (hw : IsSymmWeight w) : �
 
 lemma normLaplacian_def (w : V → V → ℝ) (hw : IsSymmWeight w) :
     normLaplacian w hw = ContinuousLinearMap.id ℂ ℓ²(V) - normAdjOp w hw := rfl
+
 @[simp, grind =] theorem normLaplacian_apply (w : V → V → ℝ) (hw : IsSymmWeight w) (f : ℓ²(V))
     (u : V) : normLaplacian w hw f u = f u - ∑' v : V,
       ((w u v / Real.sqrt (weightedDegree w u * weightedDegree w v) : ℝ) : ℂ) * f v := rfl
@@ -570,6 +587,7 @@ noncomputable def coveringPullback : ℓ²(V) →L[ℂ] ℓ²(V_tilde) :=
 
 lemma coveringPullback_def (f : ℓ²(V)) (x : V_tilde) :
     coveringPullback hw_tilde hw hconn hcov hfin f x = (Real.sqrt (lam (π x)) : ℂ) * f (π x) := rfl
+
 @[simp, grind =] theorem coveringPullback_apply (f : ℓ²(V)) (x : V_tilde) :
     coveringPullback hw_tilde hw hconn hcov hfin f x = (Real.sqrt (lam (π x)) : ℂ) * f (π x) := rfl
 
@@ -944,9 +962,11 @@ lemma heatKernel_def (w : V → V → ℝ) (hw : IsSymmWeight w) (t : ℝ) (x y 
 
 @[simp, grind =] theorem heatOp_zero (w : V → V → ℝ) (hw : IsSymmWeight w) :
     heatOp w hw 0 = 1 := by simp [heatOp_def]
+
 @[simp, grind =] theorem heatKernel_zero [DecidableEq V] (w : V → V → ℝ) (hw : IsSymmWeight w)
     (x y : V) : heatKernel w hw 0 x y = if x = y then 1 else 0 := by
   rw [heatKernel_def, heatOp_zero, opMatrixCoeff_one]
+
 theorem heatKernel_zero_self (w : V → V → ℝ) (hw : IsSymmWeight w) (x : V) :
     heatKernel w hw 0 x x = 1 := by classical simp
 

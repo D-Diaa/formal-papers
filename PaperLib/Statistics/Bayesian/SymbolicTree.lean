@@ -97,8 +97,10 @@ def depth : SymbolicTree OpU OpB Feat → ℕ
 
 @[simp] theorem depth_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).depth = 0 := by rfl
+
 @[simp] theorem depth_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).depth = c.depth + 1 := by rfl
+
 @[simp] theorem depth_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).depth = max l.depth r.depth + 1 := by rfl
 
@@ -110,8 +112,10 @@ def opCount : SymbolicTree OpU OpB Feat → ℕ
 
 @[simp] theorem opCount_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).opCount = 0 := by rfl
+
 @[simp] theorem opCount_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).opCount = c.opCount + 1 := by rfl
+
 @[simp] theorem opCount_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).opCount = l.opCount + r.opCount + 1 := by rfl
 
@@ -123,8 +127,10 @@ def leafCount : SymbolicTree OpU OpB Feat → ℕ
 
 @[simp] theorem leafCount_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).leafCount = 1 := by rfl
+
 @[simp] theorem leafCount_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).leafCount = c.leafCount := by rfl
+
 @[simp] theorem leafCount_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).leafCount = l.leafCount + r.leafCount := by rfl
 
@@ -136,8 +142,10 @@ def nodeCount : SymbolicTree OpU OpB Feat → ℕ
 
 @[simp] theorem nodeCount_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).nodeCount = 1 := by rfl
+
 @[simp] theorem nodeCount_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).nodeCount = c.nodeCount + 1 := by rfl
+
 @[simp] theorem nodeCount_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).nodeCount = l.nodeCount + r.nodeCount + 1 := by rfl
 
@@ -151,12 +159,16 @@ def opCountAtDepth : SymbolicTree OpU OpB Feat → ℕ → ℕ
 
 @[simp] theorem opCountAtDepth_leaf (h : Feat) (m : ℕ) :
     (leaf h : SymbolicTree OpU OpB Feat).opCountAtDepth m = 0 := by rfl
+
 @[simp] theorem opCountAtDepth_unary_zero (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).opCountAtDepth 0 = 1 := by rfl
+
 @[simp] theorem opCountAtDepth_unary_succ (op : OpU) (c : SymbolicTree OpU OpB Feat) (m : ℕ) :
     (unary op c).opCountAtDepth (m + 1) = c.opCountAtDepth m := by rfl
+
 @[simp] theorem opCountAtDepth_binary_zero (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).opCountAtDepth 0 = 1 := by rfl
+
 @[simp] theorem opCountAtDepth_binary_succ (op : OpB) (l r : SymbolicTree OpU OpB Feat) (m : ℕ) :
     (binary op l r).opCountAtDepth (m + 1) = l.opCountAtDepth m + r.opCountAtDepth m := by rfl
 
@@ -171,14 +183,19 @@ def leafCountAtDepth : SymbolicTree OpU OpB Feat → ℕ → ℕ
 
 @[simp] theorem leafCountAtDepth_leaf_zero (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).leafCountAtDepth 0 = 1 := by rfl
+
 @[simp] theorem leafCountAtDepth_leaf_succ (h : Feat) (m : ℕ) :
     (leaf h : SymbolicTree OpU OpB Feat).leafCountAtDepth (m + 1) = 0 := by rfl
+
 @[simp] theorem leafCountAtDepth_unary_zero (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).leafCountAtDepth 0 = 0 := by rfl
+
 @[simp] theorem leafCountAtDepth_unary_succ (op : OpU) (c : SymbolicTree OpU OpB Feat) (m : ℕ) :
     (unary op c).leafCountAtDepth (m + 1) = c.leafCountAtDepth m := by rfl
+
 @[simp] theorem leafCountAtDepth_binary_zero (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).leafCountAtDepth 0 = 0 := by rfl
+
 @[simp] theorem leafCountAtDepth_binary_succ (op : OpB) (l r : SymbolicTree OpU OpB Feat)
     (m : ℕ) :
     (binary op l r).leafCountAtDepth (m + 1) = l.leafCountAtDepth m + r.leafCountAtDepth m := by
@@ -193,8 +210,10 @@ def preorderCode : SymbolicTree OpU OpB Feat → List (Fin 3)
 
 @[simp] theorem preorderCode_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).preorderCode = [0] := by rfl
+
 @[simp] theorem preorderCode_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).preorderCode = 1 :: c.preorderCode := by rfl
+
 @[simp] theorem preorderCode_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).preorderCode = 2 :: (l.preorderCode ++ r.preorderCode) := by rfl
 
@@ -206,8 +225,10 @@ def opList : SymbolicTree OpU OpB Feat → List (OpU ⊕ OpB)
 
 @[simp] theorem opList_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).opList = [] := by rfl
+
 @[simp] theorem opList_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).opList = Sum.inl op :: c.opList := by rfl
+
 @[simp] theorem opList_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).opList = Sum.inr op :: (l.opList ++ r.opList) := by rfl
 
@@ -219,8 +240,10 @@ def featList : SymbolicTree OpU OpB Feat → List Feat
 
 @[simp] theorem featList_leaf (h : Feat) :
     (leaf h : SymbolicTree OpU OpB Feat).featList = [h] := by rfl
+
 @[simp] theorem featList_unary (op : OpU) (c : SymbolicTree OpU OpB Feat) :
     (unary op c).featList = c.featList := by rfl
+
 @[simp] theorem featList_binary (op : OpB) (l r : SymbolicTree OpU OpB Feat) :
     (binary op l r).featList = l.featList ++ r.featList := by rfl
 
@@ -264,9 +287,11 @@ def eval {α : Type*} (evalU : OpU → α → α) (evalB : OpB → α → α →
 @[simp] theorem eval_leaf {α : Type*} (evalU : OpU → α → α) (evalB : OpB → α → α → α)
     (h : Feat) (x : Feat → α) :
     (leaf h : SymbolicTree OpU OpB Feat).eval evalU evalB x = x h := by rfl
+
 @[simp] theorem eval_unary {α : Type*} (evalU : OpU → α → α) (evalB : OpB → α → α → α)
     (op : OpU) (c : SymbolicTree OpU OpB Feat) (x : Feat → α) :
     (unary op c).eval evalU evalB x = evalU op (c.eval evalU evalB x) := by rfl
+
 @[simp] theorem eval_binary {α : Type*} (evalU : OpU → α → α) (evalB : OpB → α → α → α)
     (op : OpB) (l r : SymbolicTree OpU OpB Feat) (x : Feat → α) :
     (binary op l r).eval evalU evalB x =

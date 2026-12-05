@@ -64,17 +64,21 @@ section FluidImpulseAndCircle
 noncomputable def crossPeriodic {s : ℝ} (hs : 1 / 2 < s) :
     CircleSobolev s E₃ →L[ℂ] CircleSobolev s E₃ →L[ℂ] CircleSobolev s E₃ :=
   CircleSobolev.convolution hs crossC3
+
 theorem crossPeriodic_def {s : ℝ} (hs : 1 / 2 < s) :
     crossPeriodic hs = CircleSobolev.convolution hs crossC3 := rfl
+
 @[simp] theorem coeff_crossPeriodic_apply {s : ℝ} (hs : 1 / 2 < s)
     (u v : CircleSobolev s E₃) (n : ℤ) :
     (crossPeriodic hs u v).coeff n = ∑' m : ℤ, crossC3 (u.coeff (n - m)) (v.coeff m) :=
   coeff_convolution_apply hs crossC3 u v n
+
 @[simp] theorem toContinuousMap_crossPeriodic (L : ℝ) [Fact (0 < L)] {s : ℝ} (hs : 1 / 2 < s)
     (u v : CircleSobolev s E₃) (θ : AddCircle L) :
     toContinuousMap L hs (crossPeriodic hs u v) θ =
       crossC3 (toContinuousMap L hs u θ) (toContinuousMap L hs v θ) :=
   toContinuousMap_convolution_apply L hs crossC3 u v θ
+
 theorem crossPeriodic_isRealPeriodic {s : ℝ} (hs : 1 / 2 < s) {u v : CircleSobolev s E₃}
     (hu : IsRealPeriodic u) (hv : IsRealPeriodic v) : IsRealPeriodic (crossPeriodic hs u v) := by
   have : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
@@ -147,10 +151,12 @@ def IsArclengthPeriodicCurve (L : ℝ) [Fact (0 < L)] {s : ℝ} (hs : 3 / 2 < s)
   ∀ θ : AddCircle L,
     ‖toContinuousMap L (by linarith)
       (CircleSobolev.derivative L (by linarith : (s - 1) + 1 ≤ s) u) θ‖ = 1
+
 theorem isArclengthPeriodicCurve_def (L : ℝ) [Fact (0 < L)] {s : ℝ} (hs : 3 / 2 < s)
     (u : CircleSobolev s E₃) : IsArclengthPeriodicCurve L hs u ↔ ∀ θ : AddCircle L,
       ‖toContinuousMap L (by linarith)
         (CircleSobolev.derivative L (by linarith : (s - 1) + 1 ≤ s) u) θ‖ = 1 := Iff.rfl
+
 @[simp] theorem isArclengthPeriodicCurve_iff (L : ℝ) [Fact (0 < L)] {s : ℝ} (hs : 3 / 2 < s)
     (u : CircleSobolev s E₃) : IsArclengthPeriodicCurve L hs u ↔ ∀ θ : AddCircle L,
       ‖toContinuousMap L (by linarith)
@@ -296,8 +302,10 @@ noncomputable def l2CrossIntegral (L : ℝ) [hL : Fact (0 < L)] :
       intro u v; rw [LinearMap.mk₂_apply, norm_smul, Complex.norm_real,
         Real.norm_of_nonneg hL.out.le, mul_assoc]
       exact mul_le_mul_of_nonneg_left (summable_cross_coeff u v).2 hL.out.le)
+
 theorem l2CrossIntegral_def (L : ℝ) [Fact (0 < L)] (u v : CircleSobolev 0 E₃) :
     l2CrossIntegral L u v = (L : ℂ) • ∑' n : ℤ, crossC3 (u.coeff (-n)) (v.coeff n) := rfl
+
 theorem norm_l2CrossIntegral_le (L : ℝ) [hL : Fact (0 < L)] (u v : CircleSobolev 0 E₃) :
     ‖l2CrossIntegral L u v‖ ≤ L * ‖u‖ * ‖v‖ := by
   rw [l2CrossIntegral_def, norm_smul, Complex.norm_real, Real.norm_of_nonneg hL.out.le, mul_assoc]
@@ -344,6 +352,7 @@ noncomputable def fluidImpulseBilC (L : ℝ) [hL : Fact (0 < L)] :
             mul_le_mul_of_nonneg_left (mul_le_mul (mul_le_mul_of_nonneg_left hinc hL.out.le)
               hder (norm_nonneg _) (mul_nonneg hL.out.le (norm_nonneg _))) (by norm_num)
         _ = π * ‖u‖ * ‖v‖ := by field_simp [hL.out.ne'])
+
 theorem fluidImpulseBilC_def (L : ℝ) [Fact (0 < L)] (u v : CircleSobolev 1 E₃) :
     fluidImpulseBilC L u v =
       (1 / 2 : ℂ) • l2CrossIntegral L (CircleSobolev.inclusion (show (0 : ℝ) ≤ 1 by norm_num) u)
@@ -376,13 +385,17 @@ theorem fluidImpulseBilC_symm (L : ℝ) [Fact (0 < L)] (u v : CircleSobolev 1 E�
 /-- Complex fluid impulse functional $I(u) = \frac{1}{2} \int_0^L u \wedge u_x\,dx$. -/
 noncomputable def fluidImpulseC (L : ℝ) [Fact (0 < L)] (u : CircleSobolev 1 E₃) : E₃ :=
   fluidImpulseBilC L u u
+
 theorem fluidImpulseC_def (L : ℝ) [Fact (0 < L)] (u : CircleSobolev 1 E₃) :
     fluidImpulseC L u = fluidImpulseBilC L u u := rfl
+
 /-- Real fluid impulse vector $\mathrm{Re}(I(u)) \in \mathbb{R}^3$. -/
 noncomputable def fluidImpulse (L : ℝ) [Fact (0 < L)] (u : CircleSobolev 1 E₃) : R₃ :=
   reE3 (fluidImpulseC L u)
+
 theorem fluidImpulse_def (L : ℝ) [Fact (0 < L)] (u : CircleSobolev 1 E₃) :
     fluidImpulse L u = reE3 (fluidImpulseC L u) := rfl
+
 theorem hasSum_fluidImpulseC (L : ℝ) [Fact (0 < L)] (u : CircleSobolev 1 E₃) :
     HasSum (fun n : ℤ ↦ (π * Complex.I * n : ℂ) • crossC3 (u.coeff (-n)) (u.coeff n))
       (fluidImpulseC L u) := hasSum_fluidImpulseBilC L u u
@@ -571,8 +584,10 @@ theorem norm_fluidImpulse_sub_le (L : ℝ) [hL : Fact (0 < L)] (u v : CircleSobo
 /-- First Fourier mode $\frac{R}{2}(e_0 - i e_1) \in \mathbb{C}^3$ of the circular filament. -/
 noncomputable def circularVecC1 (R : ℝ) : E₃ :=
   ((R / 2 : ℝ) : ℂ) • (e3CBasis 0 - Complex.I • e3CBasis 1)
+
 theorem circularVecC1_def (R : ℝ) :
     circularVecC1 R = ((R / 2 : ℝ) : ℂ) • (e3CBasis 0 - Complex.I • e3CBasis 1) := rfl
+
 @[simp] theorem circularVecC1_apply (R : ℝ) (i : Fin 3) :
     circularVecC1 R i = match i with
       | 0 => ((R / 2 : ℝ) : ℂ) | 1 => -(Complex.I * ((R / 2 : ℝ) : ℂ)) | 2 => 0 := by
@@ -581,10 +596,12 @@ theorem circularVecC1_def (R : ℝ) :
 /-- Canonical circular vortex filament profile of radius $R$ in $H^s(\mathbb{T}_{2\pi R})$. -/
 noncomputable def circularProfile (R s : ℝ) : CircleSobolev s E₃ :=
   CircleSobolev.single 1 (circularVecC1 R) + CircleSobolev.single (-1) (conjVec3 (circularVecC1 R))
+
 theorem circularProfile_def (R s : ℝ) :
     circularProfile R s =
       CircleSobolev.single 1 (circularVecC1 R) +
         CircleSobolev.single (-1) (conjVec3 (circularVecC1 R)) := rfl
+
 @[simp] theorem coeff_circularProfile (R s : ℝ) (n : ℤ) :
     (circularProfile R s).coeff n =
       if n = 1 then circularVecC1 R else if n = -1 then conjVec3 (circularVecC1 R) else 0 := by

@@ -467,18 +467,24 @@ variable {R : Type*} [CommRing R] {q : R}
 
 /-- Zero element `(0, 0)` of `SmallQuantumP1 R q`. -/
 instance instZero : Zero (SmallQuantumP1 R q) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity `e₀ = (1, 0)` of `SmallQuantumP1 R q`. -/
 instance instOne : One (SmallQuantumP1 R q) := ⟨⟨1, 0⟩⟩
+
 /-- Coordinatewise addition on `SmallQuantumP1 R q`. -/
 instance instAdd : Add (SmallQuantumP1 R q) := ⟨fun u v ↦ ⟨u.u₀ + v.u₀, u.u₁ + v.u₁⟩⟩
+
 /-- Coordinatewise negation on `SmallQuantumP1 R q`. -/
 instance instNeg : Neg (SmallQuantumP1 R q) := ⟨fun u ↦ ⟨-u.u₀, -u.u₁⟩⟩
+
 /-- Coordinatewise subtraction on `SmallQuantumP1 R q`. -/
 instance instSub : Sub (SmallQuantumP1 R q) := ⟨fun u v ↦ ⟨u.u₀ - v.u₀, u.u₁ - v.u₁⟩⟩
+
 /-- Small quantum multiplication
 $(u_0, u_1) \star_q (v_0, v_1) = (u_0 v_0 + q u_1 v_1, u_0 v_1 + u_1 v_0)$. -/
 instance instMul : Mul (SmallQuantumP1 R q) :=
   ⟨fun u v ↦ ⟨u.u₀ * v.u₀ + q * u.u₁ * v.u₁, u.u₀ * v.u₁ + u.u₁ * v.u₀⟩⟩
+
 /-- Scalar multiplication by `R` on `SmallQuantumP1 R q`. -/
 instance instSMul : SMul R (SmallQuantumP1 R q) := ⟨fun r u ↦ ⟨r * u.u₀, r * u.u₁⟩⟩
 
@@ -724,6 +730,7 @@ theorem isReduced_rat_one : IsReduced (SmallQuantumP1 ℚ 1) := by
 
 /-- Positive orthogonal idempotent $\frac{1}{2}(1 + e_1)$ in `SmallQuantumP1 ℚ 1`. -/
 @[expose] def idempotentPos : SmallQuantumP1 ℚ 1 := ⟨2⁻¹, 2⁻¹⟩
+
 /-- Negative orthogonal idempotent $\frac{1}{2}(1 - e_1)$ in `SmallQuantumP1 ℚ 1`. -/
 @[expose] def idempotentNeg : SmallQuantumP1 ℚ 1 := ⟨2⁻¹, -2⁻¹⟩
 

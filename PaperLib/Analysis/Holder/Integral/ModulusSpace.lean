@@ -343,6 +343,7 @@ instance instFunLike : FunLike (ModulusSpace ρ) unitInterval ℝ where
 
 @[simp] theorem toContinuousMap_apply (x : ModulusSpace ρ) (t : unitInterval) :
     x.toContinuousMap t = x t := rfl
+
 @[simp] theorem coe_mk (f : C(unitInterval, ℝ)) (hf : MemModulusSpace ρ f) :
     ⇑(⟨f, hf⟩ : ModulusSpace ρ) = f := rfl
 
@@ -356,25 +357,34 @@ theorem toContinuousMap_injective :
 
 /-- Zero element of `ModulusSpace ρ`. -/
 instance instZero : Zero (ModulusSpace ρ) := ⟨⟨0, memModulusSpace_zero ρ⟩⟩
+
 /-- Pointwise negation on `ModulusSpace ρ`. -/
 instance instNeg : Neg (ModulusSpace ρ) := ⟨fun x ↦ ⟨-x.toContinuousMap, memModulusSpace_neg x.mem⟩⟩
+
 /-- Real scalar multiplication on `ModulusSpace ρ`. -/
 instance instSMul : SMul ℝ (ModulusSpace ρ) :=
   ⟨fun c x ↦ ⟨c • x.toContinuousMap, memModulusSpace_smul c x.mem⟩⟩
+
 /-- Natural-number scalar multiplication on `ModulusSpace ρ`. -/
 instance instSMulNat : SMul ℕ (ModulusSpace ρ) := ⟨fun n x ↦ ⟨n • x.toContinuousMap, by
   rw [← Nat.cast_smul_eq_nsmul ℝ]; exact memModulusSpace_smul (n : ℝ) x.mem⟩⟩
+
 /-- Integer scalar multiplication on `ModulusSpace ρ`. -/
 instance instSMulInt : SMul ℤ (ModulusSpace ρ) := ⟨fun n x ↦ ⟨n • x.toContinuousMap, by
   rw [← Int.cast_smul_eq_zsmul ℝ]; exact memModulusSpace_smul (n : ℝ) x.mem⟩⟩
 
 @[simp] theorem toContinuousMap_zero : (0 : ModulusSpace ρ).toContinuousMap = 0 := rfl
+
 @[simp] theorem toContinuousMap_neg (x : ModulusSpace ρ) :
     (-x).toContinuousMap = -x.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_smul (c : ℝ) (x : ModulusSpace ρ) :
     (c • x).toContinuousMap = c • x.toContinuousMap := rfl
+
 @[simp] theorem zero_apply (t : unitInterval) : (0 : ModulusSpace ρ) t = 0 := rfl
+
 @[simp] theorem neg_apply (x : ModulusSpace ρ) (t : unitInterval) : (-x) t = -x t := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (x : ModulusSpace ρ) (t : unitInterval) :
     (c • x) t = c * x t := rfl
 
@@ -395,15 +405,19 @@ variable {ρ : ℝ → ℝ} [IsModulusOfContinuity ρ]
 /-- Pointwise addition on `ModulusSpace ρ`. -/
 instance instAdd : Add (ModulusSpace ρ) :=
   ⟨fun x y ↦ ⟨x.toContinuousMap + y.toContinuousMap, memModulusSpace_add x.mem y.mem⟩⟩
+
 /-- Pointwise subtraction on `ModulusSpace ρ`. -/
 instance instSub : Sub (ModulusSpace ρ) :=
   ⟨fun x y ↦ ⟨x.toContinuousMap - y.toContinuousMap, memModulusSpace_sub x.mem y.mem⟩⟩
 
 @[simp] theorem toContinuousMap_add (x y : ModulusSpace ρ) :
     (x + y).toContinuousMap = x.toContinuousMap + y.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_sub (x y : ModulusSpace ρ) :
     (x - y).toContinuousMap = x.toContinuousMap - y.toContinuousMap := rfl
+
 @[simp] theorem add_apply (x y : ModulusSpace ρ) (t : unitInterval) : (x + y) t = x t + y t := rfl
+
 @[simp] theorem sub_apply (x y : ModulusSpace ρ) (t : unitInterval) : (x - y) t = x t - y t := rfl
 
 /-- Additive commutative group structure on `ModulusSpace ρ`. -/

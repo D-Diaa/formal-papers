@@ -105,6 +105,7 @@ def splitTransCoeff {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) �
   | 0, j + 1 => if hj : j < d + 1 then (θ 0 - θ (Fin.rev ⟨j, hj⟩)) * splitTransCoeff θ 0 j else 0
   | k + 1, j + 1 => splitTransCoeff θ k j + if hk : k + 1 < d + 1 then if hj : j < d + 1 then
       (θ ⟨k + 1, hk⟩ - θ (Fin.rev ⟨j, hj⟩)) * splitTransCoeff θ (k + 1) j else 0 else 0
+
 lemma splitTransCoeff_def {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) → R₀) (k j : ℕ) :
     splitTransCoeff θ k j = match k, j with
       | 0, 0 => 1 | _ + 1, 0 => 0
@@ -113,14 +114,18 @@ lemma splitTransCoeff_def {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d 
       | k + 1, j + 1 => splitTransCoeff θ k j + if hk : k + 1 < d + 1 then if hj : j < d + 1 then
           (θ ⟨k + 1, hk⟩ - θ (Fin.rev ⟨j, hj⟩)) * splitTransCoeff θ (k + 1) j else 0 else 0 := by
   cases k <;> cases j <;> rfl
+
 @[simp, grind =] lemma splitTransCoeff_zero_zero {R₀ : Type*} [CommRing R₀] {d : ℕ}
     (θ : Fin (d + 1) → R₀) : splitTransCoeff θ 0 0 = 1 := rfl
+
 @[simp, grind =] lemma splitTransCoeff_succ_zero {R₀ : Type*} [CommRing R₀] {d : ℕ}
     (θ : Fin (d + 1) → R₀) (k : ℕ) : splitTransCoeff θ (k + 1) 0 = 0 := rfl
+
 lemma splitTransCoeff_zero_succ {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) → R₀)
     {j : ℕ} (hj : j < d + 1) :
     splitTransCoeff θ 0 (j + 1) = (θ 0 - θ (Fin.rev ⟨j, hj⟩)) * splitTransCoeff θ 0 j := by
   simp [splitTransCoeff, hj]
+
 lemma splitTransCoeff_succ_succ {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) → R₀)
     {k j : ℕ} (hk : k + 1 < d + 1) (hj : j < d + 1) : splitTransCoeff θ (k + 1) (j + 1) =
       splitTransCoeff θ k j + (θ ⟨k + 1, hk⟩ - θ (Fin.rev ⟨j, hj⟩)) *
@@ -158,8 +163,10 @@ private lemma map_splitTransCoeff {R₀ R₁ : Type*} [CommRing R₀] [CommRing 
 /-- Upper-unitriangular `(d + 1) × (d + 1)` transition matrix `R k j = splitTransCoeff θ k j`. -/
 def splitTransMat {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) → R₀) :
     Matrix (Fin (d + 1)) (Fin (d + 1)) R₀ := Matrix.of fun k j ↦ splitTransCoeff θ k j
+
 lemma splitTransMat_def {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) → R₀) :
     splitTransMat θ = Matrix.of fun (k j : Fin (d + 1)) ↦ splitTransCoeff θ k j := rfl
+
 @[simp, grind =] lemma splitTransMat_apply {R₀ : Type*} [CommRing R₀] {d : ℕ}
     (θ : Fin (d + 1) → R₀) (k j : Fin (d + 1)) :
     splitTransMat θ k j = splitTransCoeff θ k j := rfl
@@ -227,25 +234,32 @@ section UniversalRecurrenceEngine
 section QFieldIdentities
 variable {F : Type*} [Field F]
 private def qVal (q cP cM c0 : F) (r : ℕ) : F := cP * q ^ r + cM * (q⁻¹) ^ r + c0
+
 private def qSym (q : F) (d m : ℕ) : F :=
   (1 - q ^ m) * (1 - q ^ (d + 1 - m)) / ((1 - q) * (1 - q ^ d))
+
 private def polySymSumNum {R₀ : Type*} [CommRing R₀] {d : ℕ} (θ : Fin (d + 1) → R₀)
     (m : ℕ) : R₀ :=
   ∑ l ∈ univ.filter (fun l : Fin (d + 1) ↦ (l : ℕ) < m), (θ l - θ (Fin.rev l))
+
 private lemma map_polySymSumNum {R₀ R₁ : Type*} [CommRing R₀] [CommRing R₁] {d : ℕ}
     (f : R₀ →+* R₁) (θ : Fin (d + 1) → R₀) (m : ℕ) :
     f (polySymSumNum θ m) = polySymSumNum (f ∘ θ) m := by simp [polySymSumNum]
+
 private lemma q_pow_sub {q : F} (hq : q ≠ 0) {a b : ℕ} (h : b ≤ a) :
     q ^ (a - b) = q ^ a / q ^ b :=
   eq_div_of_mul_eq (pow_ne_zero b hq) (by rw [← pow_add, Nat.sub_add_cancel h])
+
 private lemma qVal_sub {q : F} (hq : q ≠ 0) (cP cM c0 : F) (a b : ℕ) :
   qVal q cP cM c0 a - qVal q cP cM c0 b = (q ^ a - q ^ b) * (cP - (q⁻¹) ^ (a + b) * cM) := by
   have := pow_ne_zero a hq; have := pow_ne_zero b hq; simp only [qVal, pow_add, inv_pow]
   field_simp; ring
+
 private lemma qSym_ne_zero {q : F} (h1q : ∀ m, 1 ≤ m → 1 - q ^ m ≠ 0)
     {d m : ℕ} (hd : 1 ≤ d) (hm1 : 1 ≤ m) (hm2 : m ≤ d) : qSym q d m ≠ 0 :=
   div_ne_zero (mul_ne_zero (h1q m hm1) (h1q _ (by omega)))
     (mul_ne_zero (by simpa using h1q 1 (le_refl 1)) (h1q d hd))
+
 private lemma polySymSumNum_qVal {q : F} (hq : q ≠ 0) (h1q : ∀ m, 1 ≤ m → 1 - q ^ m ≠ 0)
     (cP cM c0 : F) {d m : ℕ} (hd : 1 ≤ d) (hm : m ≤ d + 1) :
     polySymSumNum (fun i : Fin (d + 1) ↦ qVal q cP cM c0 i) m =
@@ -269,11 +283,13 @@ private lemma polySymSumNum_qVal {q : F} (hq : q ≠ 0) (h1q : ∀ m, 1 ≤ m �
   have hq1 : 1 - q ≠ 0 := by simpa using h1q 1 (le_refl 1)
   rw [hfilter, qVal_sub hq, zero_add, pow_zero, qSym]; apply mul_left_cancel₀ hq1
   rw [← mul_assoc, hsum]; field_simp
+
 private lemma prod_qSym_shift (q : F) (d k j : ℕ) :
     (∏ m ∈ range (k + 1), qSym q d (j + 1 - m)) =
       (∏ m ∈ range k, qSym q d (j - m)) * qSym q d (j + 1) := by
   rw [prod_range_succ', Nat.sub_zero]; exact congrArg (· * qSym q d (j + 1))
     (prod_congr rfl fun m _ ↦ by rw [Nat.succ_sub_succ_eq_sub])
+
 private lemma splitTransCoeff_qVal {q : F} (hq : q ≠ 0) (h1q : ∀ m, 1 ≤ m → 1 - q ^ m ≠ 0)
     (cP cM c0 : F) {d : ℕ} (hd : 1 ≤ d) (k j : ℕ) (hk : k ≤ j) (hj : j ≤ d) :
     splitTransCoeff (fun i : Fin (d + 1) ↦ qVal q cP cM c0 i) k j =
@@ -324,27 +340,36 @@ private lemma splitTransCoeff_qVal {q : F} (hq : q ≠ 0) (h1q : ∀ m, 1 ≤ m 
 end QFieldIdentities
 
 private abbrev UnivBase := MvPolynomial (Fin 6) ℤ
+
 private abbrev UnivRing := Polynomial UnivBase
+
 private abbrev UnivFrac := FractionRing UnivRing
+
 private noncomputable def univQ : UnivFrac := algebraMap UnivRing UnivFrac X
+
 private lemma univQ_ne_zero : univQ ≠ 0 := fun h ↦
   X_ne_zero (IsFractionRing.injective UnivRing UnivFrac (by rwa [map_zero]))
+
 private lemma univ_one_sub_q_pow_ne_zero (m : ℕ) (hm : 1 ≤ m) :
     (1 : UnivFrac) - univQ ^ m ≠ 0 := fun h ↦ by
   have hc := congrArg (fun p : UnivRing ↦ p.coeff m) (IsFractionRing.injective UnivRing UnivFrac
     (show algebraMap UnivRing UnivFrac (1 - X ^ m) = algebraMap UnivRing UnivFrac 0
       by simpa [univQ] using h))
   simp [coeff_one, show m ≠ 0 by omega] at hc
+
 private lemma univ_q_sub_inv_ne_zero : univQ - univQ⁻¹ ≠ 0 := fun h ↦
   univ_one_sub_q_pow_ne_zero 2 (by omega)
     (by linear_combination -(congrArg (univQ * ·) h) - mul_inv_cancel₀ univQ_ne_zero)
+
 private lemma univ_two_sub_q_sub_inv_ne_zero : (2 : UnivFrac) - univQ - univQ⁻¹ ≠ 0 := fun h ↦
   univ_one_sub_q_pow_ne_zero 1 (le_refl 1) (by
     have hsq : (univQ - 1) ^ 2 = 0 := by
       linear_combination -(congrArg (univQ * ·) h) - mul_inv_cancel₀ univQ_ne_zero
     linear_combination -eq_zero_of_pow_eq_zero hsq)
+
 private noncomputable def univEmbed : UnivRing →+* UnivFrac :=
   eval₂RingHom ((algebraMap UnivRing UnivFrac).comp C) (univQ + univQ⁻¹)
+
 private lemma injective_univEmbed : Function.Injective univEmbed := by
   rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
   intro p hp; by_contra hp_ne; let m := p.natDegree
@@ -385,8 +410,10 @@ private lemma injective_univEmbed : Function.Injective univEmbed := by
         (by compute_degree! : ((X : UnivRing) ^ 2 + 1).natDegree ≤ 2))) (natDegree_X_pow_le _)))
       (by omega)), mul_zero]
   · simp
+
 private noncomputable def univSeq (x₀ x₁ g : UnivRing) : ℕ → UnivRing
   | 0 => x₀ | 1 => x₁ | r + 2 => g + X * univSeq x₀ x₁ g (r + 1) - univSeq x₀ x₁ g r
+
 private lemma map_univSeq_eq {K : Type*} [Field K] {d : ℕ} {β γ : K} {θ : Fin (d + 1) → K}
     (hd : 1 ≤ d) (hrec : IsBetaGammaRecurrent β γ θ) (ev : UnivRing →+* K) (hX : ev X = β)
     {x₀ x₁ g : UnivRing} (hx₀ : ev x₀ = θ 0) (hx₁ : ev x₁ = θ ⟨1, by omega⟩) (hg : ev g = γ) :
@@ -399,11 +426,15 @@ private lemma map_univSeq_eq {K : Type*} [Field K] {d : ℕ} {β γ : K} {θ : F
       simp only [univSeq, map_sub, map_add, map_mul, hX, hg]
       rw [ih (r + 1) (by omega) (by omega), ih r (by omega) (by omega)]
       linear_combination -(hrec r (by omega))
+
 private noncomputable def univC0 (g : UnivRing) : UnivFrac := univEmbed g / (2 - univQ - univQ⁻¹)
+
 private noncomputable def univCPlus (x₀ x₁ g : UnivRing) : UnivFrac :=
   ((univEmbed x₁ - univC0 g) - univQ⁻¹ * (univEmbed x₀ - univC0 g)) / (univQ - univQ⁻¹)
+
 private noncomputable def univCMinus (x₀ x₁ g : UnivRing) : UnivFrac :=
   (univQ * (univEmbed x₀ - univC0 g) - (univEmbed x₁ - univC0 g)) / (univQ - univQ⁻¹)
+
 private lemma univEmbed_univSeq (x₀ x₁ g : UnivRing) (r : ℕ) :
     univEmbed (univSeq x₀ x₁ g r) =
       qVal univQ (univCPlus x₀ x₁ g) (univCMinus x₀ x₁ g) (univC0 g) r := by
@@ -426,20 +457,29 @@ private lemma univEmbed_univSeq (x₀ x₁ g : UnivRing) (r : ℕ) :
         by simp [univEmbed], ih (r + 1) (by omega), ih r (by omega), qVal, hg, pow_succ]
       linear_combination (univCPlus x₀ x₁ g * univQ ^ r + univCMinus x₀ x₁ g * (univQ⁻¹) ^ r) *
         mul_inv_cancel₀ univQ_ne_zero
+
 private noncomputable abbrev uVar (i : Fin 6) : UnivRing := C (MvPolynomial.X i)
+
 private noncomputable def univTheta : ℕ → UnivRing := univSeq (uVar 0) (uVar 1) (uVar 2)
+
 private noncomputable def univThetaStar : ℕ → UnivRing := univSeq (uVar 3) (uVar 4) (uVar 5)
+
 private noncomputable abbrev uTh (d : ℕ) : Fin (d + 1) → UnivRing := fun i ↦ univTheta i
+
 private noncomputable abbrev qThVal : ℕ → UnivFrac :=
   qVal univQ (univCPlus (uVar 0) (uVar 1) (uVar 2))
     (univCMinus (uVar 0) (uVar 1) (uVar 2)) (univC0 (uVar 2))
+
 private noncomputable abbrev qThsVal : ℕ → UnivFrac :=
   qVal univQ (univCPlus (uVar 3) (uVar 4) (uVar 5))
     (univCMinus (uVar 3) (uVar 4) (uVar 5)) (univC0 (uVar 5))
+
 private lemma univEmbed_univTheta (r : ℕ) : univEmbed (univTheta r) = qThVal r :=
   univEmbed_univSeq _ _ _ r
+
 private lemma univEmbed_univThetaStar (r : ℕ) : univEmbed (univThetaStar r) = qThsVal r :=
   univEmbed_univSeq _ _ _ r
+
 private lemma univEmbed_comp_uTh (d : ℕ) :
     univEmbed ∘ uTh d = fun i : Fin (d + 1) ↦ qThVal i := funext fun i ↦ univEmbed_univTheta i
 
@@ -560,18 +600,21 @@ private noncomputable def evalUniv {K : Type*} [Field K] {d : ℕ} (hd : 1 ≤ d
     (β γ γstar : K) (θ θstar : Fin (d + 1) → K) : UnivRing →+* K :=
   eval₂RingHom (MvPolynomial.eval₂Hom (Int.castRingHom K)
     ![θ 0, θ ⟨1, by omega⟩, γ, θstar 0, θstar ⟨1, by omega⟩, γstar]) β
+
 private lemma evalUniv_univTheta {K : Type*} [Field K] {d : ℕ} (hd : 1 ≤ d)
     {β γ : K} (γstar : K) {θ : Fin (d + 1) → K} (θstar : Fin (d + 1) → K)
     (hrec : IsBetaGammaRecurrent β γ θ) {r : ℕ} (hr : r ≤ d) :
     evalUniv hd β γ γstar θ θstar (univTheta r) = θ ⟨r, by omega⟩ :=
   map_univSeq_eq hd hrec _ (by simp [evalUniv]) (by simp [evalUniv])
     (by simp [evalUniv]) (by simp [evalUniv]) r hr
+
 private lemma evalUniv_univThetaStar {K : Type*} [Field K] {d : ℕ} (hd : 1 ≤ d)
     {β γstar : K} (γ : K) (θ : Fin (d + 1) → K) {θstar : Fin (d + 1) → K}
     (hrec : IsBetaGammaRecurrent β γstar θstar) {r : ℕ} (hr : r ≤ d) :
     evalUniv hd β γ γstar θ θstar (univThetaStar r) = θstar ⟨r, by omega⟩ :=
   map_univSeq_eq hd hrec _ (by simp [evalUniv]) (by simp [evalUniv])
     (by simp [evalUniv]) (by simp [evalUniv]) r hr
+
 private lemma evalUniv_comp_uTh {K : Type*} [Field K] {d : ℕ} (hd : 1 ≤ d)
     {β γ : K} (γstar : K) {θ : Fin (d + 1) → K} (θstar : Fin (d + 1) → K)
     (hrec : IsBetaGammaRecurrent β γ θ) :
@@ -584,6 +627,7 @@ namespace ParamArray
 /-- Dual array $\mathcal{P}^* = (\theta^*; \theta; \varphi; \phi \circ \mathrm{rev})$. -/
 def dual {K : Type*} {d : ℕ} (P : ParamArray K d) : ParamArray K d :=
   ⟨P.thetaStar, P.theta, P.varphi, P.phi ∘ Fin.rev⟩
+
 lemma dual_def {K : Type*} {d : ℕ} (P : ParamArray K d) :
     P.dual = ⟨P.thetaStar, P.theta, P.varphi, P.phi ∘ Fin.rev⟩ := rfl
 
@@ -592,6 +636,7 @@ $\mathcal{P}^\downarrow = (\theta; \theta^* \circ \mathrm{rev}; \phi \circ \math
 \varphi \circ \mathrm{rev})$. -/
 def down {K : Type*} {d : ℕ} (P : ParamArray K d) : ParamArray K d :=
   ⟨P.theta, P.thetaStar ∘ Fin.rev, P.phi ∘ Fin.rev, P.varphi ∘ Fin.rev⟩
+
 lemma down_def {K : Type*} {d : ℕ} (P : ParamArray K d) :
     P.down = ⟨P.theta, P.thetaStar ∘ Fin.rev, P.phi ∘ Fin.rev, P.varphi ∘ Fin.rev⟩ := rfl
 
@@ -599,6 +644,7 @@ lemma down_def {K : Type*} {d : ℕ} (P : ParamArray K d) :
 $\mathcal{P}^\Downarrow = (\theta \circ \mathrm{rev}; \theta^*; \phi; \varphi)$. -/
 def ddown {K : Type*} {d : ℕ} (P : ParamArray K d) : ParamArray K d :=
   ⟨P.theta ∘ Fin.rev, P.thetaStar, P.phi, P.varphi⟩
+
 lemma ddown_def {K : Type*} {d : ℕ} (P : ParamArray K d) :
     P.ddown = ⟨P.theta ∘ Fin.rev, P.thetaStar, P.phi, P.varphi⟩ := rfl
 
@@ -606,6 +652,7 @@ lemma ddown_def {K : Type*} {d : ℕ} (P : ParamArray K d) :
 def affine {K : Type*} [Ring K] {d : ℕ} (P : ParamArray K d) (ξ ζ ξstar ζstar : K) :
     ParamArray K d := ⟨fun i ↦ ξ * P.theta i + ζ, fun i ↦ ξstar * P.thetaStar i + ζstar,
   fun i ↦ ξ * ξstar * P.varphi i, fun i ↦ ξ * ξstar * P.phi i⟩
+
 lemma affine_def {K : Type*} [Ring K] {d : ℕ} (P : ParamArray K d) (ξ ζ ξstar ζstar : K) :
     P.affine ξ ζ ξstar ζstar = ⟨fun i ↦ ξ * P.theta i + ζ, fun i ↦ ξstar * P.thetaStar i + ζstar,
       fun i ↦ ξ * ξstar * P.varphi i, fun i ↦ ξ * ξstar * P.phi i⟩ := rfl
@@ -621,12 +668,15 @@ $S_i = \sum_{\ell < i} (\theta_\ell - \theta_{d-\ell}) / (\theta_0 - \theta_d)$ 
 noncomputable def symSum (P : ParamArray K d) (i : ℕ) : K :=
   ∑ l ∈ univ.filter (fun l : Fin (d + 1) ↦ (l : ℕ) < i),
     (P.theta l - P.theta (Fin.rev l)) / (P.theta 0 - P.theta (Fin.last d))
+
 lemma symSum_def (P : ParamArray K d) (i : ℕ) :
     P.symSum i = ∑ l ∈ univ.filter (fun l : Fin (d + 1) ↦ (l : ℕ) < i),
       (P.theta l - P.theta (Fin.rev l)) / (P.theta 0 - P.theta (Fin.last d)) := rfl
+
 private lemma symSum_eq_polySymSumNum_div (P : ParamArray K d) (i : ℕ) :
     P.symSum i = polySymSumNum P.theta i / (P.theta 0 - P.theta (Fin.last d)) := by
   simp only [symSum, polySymSumNum, div_eq_mul_inv, ← sum_mul]
+
 @[simp, grind =] lemma symSum_zero (P : ParamArray K d) : P.symSum 0 = 0 := by simp [symSum]
 
 /-- When `P.theta 0 ≠ P.theta (Fin.last d)`, `P.symSum 1 = 1`. -/
@@ -688,6 +738,7 @@ private lemma ddown_theta_ratio (θ : Fin (d + 1) → K) {i : ℕ} (hi : i + 3 �
     fin_rev_mk (by omega) (show i + 1 + (d - 3 - i + 2) = d by omega),
     fin_rev_mk (by omega) (show i + 2 + (d - 3 - i + 1) = d by omega),
     ← neg_sub (θ ⟨d - 3 - i, _⟩), ← neg_sub (θ ⟨d - 3 - i + 1, _⟩), neg_div_neg_eq]
+
 private lemma affine_sub_div {ξ : K} (ζ a b c e : K) (hξ : ξ ≠ 0) :
     (ξ * a + ζ - (ξ * b + ζ)) / (ξ * c + ζ - (ξ * e + ζ)) = (a - b) / (c - e) := by
   rw [show ξ * a + ζ - (ξ * b + ζ) = ξ * (a - b) by ring,
@@ -740,6 +791,7 @@ def IsAdmissible (P : ParamArray K d) : Prop :=
       (P.theta ⟨i + 1, by omega⟩ - P.theta ⟨i + 2, by omega⟩) = β + 1) ∧
     (∀ i (hi : i + 3 ≤ d), (P.thetaStar ⟨i, by omega⟩ - P.thetaStar ⟨i + 3, by omega⟩) /
       (P.thetaStar ⟨i + 1, by omega⟩ - P.thetaStar ⟨i + 2, by omega⟩) = β + 1))
+
 lemma isAdmissible_def (P : ParamArray K d) : P.IsAdmissible ↔
     (Function.Injective P.theta ∧ Function.Injective P.thetaStar) ∧
     ((∀ k : Fin d, P.varphi k ≠ 0) ∧ (∀ k : Fin d, P.phi k ≠ 0)) ∧
@@ -1039,6 +1091,7 @@ theorem ParamArray.exists_isAdmissible_three : ∃ P : ParamArray ℚ 3, P.IsAdm
   · intro _ k; fin_cases k <;> [rw [hS.1]; rw [hS.2.1]; rw [hS.2.2]] <;> norm_num [P]
   · intro i hi; obtain rfl : i = 0 := (by omega); norm_num [P]
   · intro i hi; obtain rfl : i = 0 := (by omega); norm_num [P]
+
 /-- Negative witness: a diameter-`3` parameter array over `ℚ` with injective spectra and nonzero
 split sequences that violates the split-sequence relation of `ParamArray.IsAdmissible`. -/
 theorem ParamArray.exists_not_isAdmissible_three :

@@ -169,20 +169,29 @@ instance instSMulComplex : SMul ℂ (HalfIntegralModularForm N k χ) where
     fun γ ↦ by simpa [halfSlash_smul] using isBoundedAtImInfty_smul c (f.bounded_at_cusps γ)⟩
 
 @[simp] lemma coe_zero : ((0 : HalfIntegralModularForm N k χ) : ℍ → ℂ) = 0 := rfl
+
 @[simp, grind =] lemma zero_apply (z : ℍ) : (0 : HalfIntegralModularForm N k χ) z = 0 := rfl
+
 @[simp] lemma coe_add (f g : HalfIntegralModularForm N k χ) :
     ((f + g : HalfIntegralModularForm N k χ) : ℍ → ℂ) = f + g := rfl
+
 @[simp, grind =] lemma add_apply (f g : HalfIntegralModularForm N k χ) (z : ℍ) :
     (f + g) z = f z + g z := rfl
+
 @[simp] lemma coe_neg (f : HalfIntegralModularForm N k χ) :
     ((-f : HalfIntegralModularForm N k χ) : ℍ → ℂ) = -f := rfl
+
 @[simp, grind =] lemma neg_apply (f : HalfIntegralModularForm N k χ) (z : ℍ) : (-f) z = -f z := rfl
+
 @[simp] lemma coe_sub (f g : HalfIntegralModularForm N k χ) :
     ((f - g : HalfIntegralModularForm N k χ) : ℍ → ℂ) = f - g := rfl
+
 @[simp, grind =] lemma sub_apply (f g : HalfIntegralModularForm N k χ) (z : ℍ) :
     (f - g) z = f z - g z := rfl
+
 @[simp] lemma coe_smul (c : ℂ) (f : HalfIntegralModularForm N k χ) :
     ((c • f : HalfIntegralModularForm N k χ) : ℍ → ℂ) = c • ⇑f := rfl
+
 @[simp, grind =] lemma smul_apply (c : ℂ) (f : HalfIntegralModularForm N k χ) (z : ℍ) :
     (c • f) z = c * f z := rfl
 
@@ -285,21 +294,30 @@ instance instSMulComplex : SMul ℂ (HalfIntegralCuspFormWithChar N k χ) where
     fun γ ↦ by simpa [halfSlash_smul] using tendsto_const_nhds.mul (f.zero_at_cusps γ)⟩
 
 @[simp] lemma coe_zero : ((0 : HalfIntegralCuspFormWithChar N k χ) : ℍ → ℂ) = 0 := rfl
+
 @[simp, grind =] lemma zero_apply (z : ℍ) : (0 : HalfIntegralCuspFormWithChar N k χ) z = 0 := rfl
+
 @[simp] lemma coe_add (f g : HalfIntegralCuspFormWithChar N k χ) :
     ((f + g : HalfIntegralCuspFormWithChar N k χ) : ℍ → ℂ) = f + g := rfl
+
 @[simp, grind =] lemma add_apply (f g : HalfIntegralCuspFormWithChar N k χ) (z : ℍ) :
     (f + g) z = f z + g z := rfl
+
 @[simp] lemma coe_neg (f : HalfIntegralCuspFormWithChar N k χ) :
     ((-f : HalfIntegralCuspFormWithChar N k χ) : ℍ → ℂ) = -f := rfl
+
 @[simp, grind =] lemma neg_apply (f : HalfIntegralCuspFormWithChar N k χ) (z : ℍ) :
     (-f) z = -f z := rfl
+
 @[simp] lemma coe_sub (f g : HalfIntegralCuspFormWithChar N k χ) :
     ((f - g : HalfIntegralCuspFormWithChar N k χ) : ℍ → ℂ) = f - g := rfl
+
 @[simp, grind =] lemma sub_apply (f g : HalfIntegralCuspFormWithChar N k χ) (z : ℍ) :
     (f - g) z = f z - g z := rfl
+
 @[simp] lemma coe_smul (c : ℂ) (f : HalfIntegralCuspFormWithChar N k χ) :
     ((c • f : HalfIntegralCuspFormWithChar N k χ) : ℍ → ℂ) = c • ⇑f := rfl
+
 @[simp, grind =] lemma smul_apply (c : ℂ) (f : HalfIntegralCuspFormWithChar N k χ) (z : ℍ) :
     (c • f) z = c * f z := rfl
 

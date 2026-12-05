@@ -67,49 +67,63 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The extended relative radius `⨆ y ∈ C, edist x y` of a set `C` centered at `x`. -/
 noncomputable def relativeRadius (x : X) (C : Set X) : ℝ≥0∞ := ⨆ y ∈ C, edist x y
+
 /-- Definitional unfolding of `Metric.relativeRadius`. -/
 theorem relativeRadius_def (x : X) (C : Set X) :
     relativeRadius x C = ⨆ y ∈ C, edist x y := rfl
 
 /-- The real-valued relative radius `(relativeRadius x C).toReal` of a set `C` at `x`. -/
 noncomputable def relRadius (x : X) (C : Set X) : ℝ := (relativeRadius x C).toReal
+
 /-- Definitional unfolding of `Metric.relRadius`. -/
 theorem relRadius_def (x : X) (C : Set X) : relRadius x C = (relativeRadius x C).toReal := rfl
 
 /-- The extended Chebyshev radius `⨅ x ∈ C, relativeRadius x C` of a set `C`. -/
 noncomputable def chebyshevRadius (C : Set X) : ℝ≥0∞ := ⨅ x ∈ C, relativeRadius x C
+
 /-- Definitional unfolding of `Metric.chebyshevRadius`. -/
 theorem chebyshevRadius_def (C : Set X) :
     chebyshevRadius C = ⨅ x ∈ C, relativeRadius x C := rfl
 
 /-- The real-valued Chebyshev radius `(chebyshevRadius C).toReal` of a set `C`. -/
 noncomputable def chebRadius (C : Set X) : ℝ := (chebyshevRadius C).toReal
+
 /-- Definitional unfolding of `Metric.chebRadius`. -/
 theorem chebRadius_def (C : Set X) : chebRadius C = (chebyshevRadius C).toReal := rfl
 
 @[simp, grind =] theorem relativeRadius_empty (x : X) : relativeRadius x ∅ = 0 := by
   simp [relativeRadius]
+
 @[simp, grind =] theorem relRadius_empty (x : X) : relRadius x ∅ = 0 := by simp [relRadius]
+
 @[simp, grind =] theorem relativeRadius_singleton (x y : X) : relativeRadius x {y} = edist x y := by
   simp [relativeRadius]
+
 @[simp, grind =] theorem relRadius_singleton (x y : X) : relRadius x {y} = dist x y := by
   simp [relRadius, dist_edist]
+
 @[simp, grind =] theorem chebyshevRadius_empty : chebyshevRadius (∅ : Set X) = ⊤ := by
   simp [chebyshevRadius]
+
 @[simp, grind =] theorem chebRadius_empty : chebRadius (∅ : Set X) = 0 := by simp [chebRadius]
+
 @[simp, grind =] theorem chebyshevRadius_singleton (x : X) :
     chebyshevRadius ({x} : Set X) = 0 := by simp [chebyshevRadius]
+
 @[simp, grind =] theorem chebRadius_singleton (x : X) : chebRadius ({x} : Set X) = 0 := by
   simp [chebRadius]
 
 @[simp, grind =] theorem relativeRadius_le_iff {x : X} {C : Set X} {r : ℝ≥0∞} :
     relativeRadius x C ≤ r ↔ ∀ y ∈ C, edist x y ≤ r := by simp only [relativeRadius, iSup_le_iff]
+
 /-- Every point `y ∈ C` has `edist x y ≤ relativeRadius x C`. -/
 theorem edist_le_relativeRadius {x y : X} {C : Set X} (hy : y ∈ C) :
     edist x y ≤ relativeRadius x C := le_biSup (fun z ↦ edist x z) hy
+
 /-- `relativeRadius x C` is monotone in `C`. -/
 @[gcongr] theorem relativeRadius_mono (x : X) {C D : Set X} (h : C ⊆ D) :
     relativeRadius x C ≤ relativeRadius x D := iSup₂_le fun _ hy ↦ edist_le_relativeRadius (h hy)
+
 /-- A bounded set has finite extended relative radius at every point. -/
 theorem relativeRadius_lt_top_of_isBounded {C : Set X} (hC : Bornology.IsBounded C) (x : X) :
     relativeRadius x C < ⊤ := by
@@ -117,32 +131,39 @@ theorem relativeRadius_lt_top_of_isBounded {C : Set X} (hC : Bornology.IsBounded
   refine lt_of_le_of_lt ?_ (ENNReal.ofReal_lt_top (r := r))
   exact relativeRadius_le_iff.mpr fun y hy ↦
     edist_dist x y ▸ ENNReal.ofReal_le_ofReal (Metric.mem_closedBall'.mp (hr hy))
+
 /-- A bounded set does not have infinite extended relative radius at any point. -/
 theorem relativeRadius_ne_top_of_isBounded {C : Set X} (hC : Bornology.IsBounded C) (x : X) :
     relativeRadius x C ≠ ⊤ := (relativeRadius_lt_top_of_isBounded hC x).ne
+
 /-- `relRadius` is always nonnegative. -/
 theorem relRadius_nonneg {x : X} {C : Set X} : 0 ≤ relRadius x C := ENNReal.toReal_nonneg
+
 /-- On a bounded set `C`, every `y ∈ C` satisfies `dist x y ≤ relRadius x C`. -/
 theorem dist_le_relRadius_of_isBounded {C : Set X} (hC : Bornology.IsBounded C) {x y : X}
     (hy : y ∈ C) : dist x y ≤ relRadius x C := by
   rw [dist_edist, relRadius]
   exact ENNReal.toReal_mono (relativeRadius_ne_top_of_isBounded hC x) (edist_le_relativeRadius hy)
+
 /-- `relRadius x` is monotone on bounded sets. -/
 theorem relRadius_mono (x : X) {C D : Set X} (h : C ⊆ D) (hD : Bornology.IsBounded D) :
     relRadius x C ≤ relRadius x D :=
   ENNReal.toReal_mono (relativeRadius_ne_top_of_isBounded hD x) (relativeRadius_mono x h)
+
 /-- Characterization of `relRadius x C ≤ r` for bounded `C` and `0 ≤ r`. -/
 theorem relRadius_le_iff_of_isBounded {C : Set X} (hC : Bornology.IsBounded C) {x : X} {r : ℝ}
     (hr : 0 ≤ r) : relRadius x C ≤ r ↔ ∀ y ∈ C, dist x y ≤ r := by
   refine ⟨fun h y hy ↦ (dist_le_relRadius_of_isBounded hC hy).trans h, fun h ↦ ?_⟩
   refine ENNReal.toReal_le_of_le_ofReal hr (relativeRadius_le_iff.mpr fun y hy ↦ ?_)
   rw [edist_dist]; exact ENNReal.ofReal_le_ofReal (h y hy)
+
 /-- Triangle inequality for `relativeRadius`:
 `relativeRadius x C ≤ edist x z + relativeRadius z C`. -/
 theorem relativeRadius_triangle (x z : X) (C : Set X) :
     relativeRadius x C ≤ edist x z + relativeRadius z C :=
   relativeRadius_le_iff.mpr fun _ hy ↦
     (edist_triangle x z _).trans (add_le_add le_rfl (edist_le_relativeRadius hy))
+
 /-- Triangle inequality for `relRadius` on bounded sets. -/
 theorem relRadius_triangle {C : Set X} (hC : Bornology.IsBounded C) (x z : X) :
     relRadius x C ≤ dist x z + relRadius z C := by
@@ -157,26 +178,32 @@ theorem relRadius_triangle {C : Set X} (hC : Bornology.IsBounded C) (x z : X) :
 @[simp, grind =] theorem le_chebyshevRadius_iff {C : Set X} {r : ℝ≥0∞} :
     r ≤ chebyshevRadius C ↔ ∀ x ∈ C, r ≤ relativeRadius x C := by
   simp only [chebyshevRadius, le_iInf_iff]
+
 /-- Every `x ∈ C` gives an upper bound `chebyshevRadius C ≤ relativeRadius x C`. -/
 theorem chebyshevRadius_le_of_mem {x : X} {C : Set X} (hx : x ∈ C) :
     chebyshevRadius C ≤ relativeRadius x C := biInf_le (fun y ↦ relativeRadius y C) hx
+
 /-- A nonempty bounded set has finite extended Chebyshev radius. -/
 theorem chebyshevRadius_lt_top_of_nonempty_of_isBounded {C : Set X} (hC : C.Nonempty)
     (hCb : Bornology.IsBounded C) : chebyshevRadius C < ⊤ :=
   let ⟨x, hx⟩ := hC
   (chebyshevRadius_le_of_mem hx).trans_lt (relativeRadius_lt_top_of_isBounded hCb x)
+
 /-- `chebRadius` is always nonnegative. -/
 theorem chebRadius_nonneg {C : Set X} : 0 ≤ chebRadius C := ENNReal.toReal_nonneg
+
 /-- On a bounded set, every `x ∈ C` gives `chebRadius C ≤ relRadius x C`. -/
 theorem chebRadius_le_of_mem {C : Set X} (hCb : Bornology.IsBounded C) {x : X} (hx : x ∈ C) :
     chebRadius C ≤ relRadius x C :=
   ENNReal.toReal_mono (relativeRadius_ne_top_of_isBounded hCb x) (chebyshevRadius_le_of_mem hx)
+
 /-- On any nonempty set `C`, `chebyshevRadius C ≤ Metric.ediam C`. -/
 theorem chebyshevRadius_le_ediam {C : Set X} (hC : C.Nonempty) :
     chebyshevRadius C ≤ Metric.ediam C := by
   obtain ⟨x, hx⟩ := hC
   exact (chebyshevRadius_le_of_mem hx).trans
     (relativeRadius_le_iff.mpr fun _ hy ↦ Metric.edist_le_ediam_of_mem hx hy)
+
 /-- On any nonempty set `C`, `Metric.ediam C ≤ 2 * chebyshevRadius C`. -/
 theorem ediam_le_two_mul_chebyshevRadius {C : Set X} (_hC : C.Nonempty) :
     Metric.ediam C ≤ 2 * chebyshevRadius C := by
@@ -191,10 +218,12 @@ theorem ediam_le_two_mul_chebyshevRadius {C : Set X} (_hC : C.Nonempty) :
   calc edist y z = 2 * (edist y z / 2) := by
         rw [ENNReal.mul_div_cancel (by norm_num) (by norm_num)]
     _ ≤ 2 * chebyshevRadius C := mul_le_mul_of_nonneg_left hhalf zero_le_two
+
 /-- On a nonempty bounded set `C`, `chebRadius C ≤ Metric.diam C`. -/
 theorem chebRadius_le_diam {C : Set X} (hC : C.Nonempty) (hCb : Bornology.IsBounded C) :
     chebRadius C ≤ Metric.diam C :=
   ENNReal.toReal_mono hCb.ediam_ne_top (chebyshevRadius_le_ediam hC)
+
 /-- On a nonempty bounded set `C`, `Metric.diam C ≤ 2 * chebRadius C`. -/
 theorem diam_le_two_mul_chebRadius {C : Set X} (hC : C.Nonempty) (hCb : Bornology.IsBounded C) :
     Metric.diam C ≤ 2 * chebRadius C := by
@@ -219,24 +248,30 @@ def IsAdmissible (A : Set X) : Prop :=
 theorem isAdmissible_def (A : Set X) :
     IsAdmissible A = (A.Nonempty ∧ ∃ 𝓑 : Set (X × ℝ), 𝓑.Nonempty ∧ (∀ p ∈ 𝓑, 0 < p.2) ∧
       A = ⋂ p ∈ 𝓑, Metric.closedBall p.1 p.2) := rfl
+
 /-- Characterization of `Metric.IsAdmissible A`. -/
 theorem isAdmissible_iff {A : Set X} :
     IsAdmissible A ↔ A.Nonempty ∧ ∃ 𝓑 : Set (X × ℝ), 𝓑.Nonempty ∧ (∀ p ∈ 𝓑, 0 < p.2) ∧
       A = ⋂ p ∈ 𝓑, Metric.closedBall p.1 p.2 := Iff.rfl
+
 /-- Every admissible set is nonempty. -/
 theorem IsAdmissible.nonempty {A : Set X} (hA : IsAdmissible A) : A.Nonempty := hA.1
+
 /-- Every admissible set is closed. -/
 theorem isClosed_of_isAdmissible {A : Set X} (hA : IsAdmissible A) : IsClosed A := by
   obtain ⟨_, _, _, _, rfl⟩ := hA; exact isClosed_biInter fun _ _ ↦ Metric.isClosed_closedBall
+
 /-- Every admissible set is bounded. -/
 theorem isBounded_of_isAdmissible {A : Set X} (hA : IsAdmissible A) : Bornology.IsBounded A := by
   obtain ⟨_, _, ⟨_, hp⟩, _, rfl⟩ := hA
   exact Metric.isBounded_closedBall.subset (biInter_subset_of_mem hp)
+
 /-- Every closed ball of positive radius `0 < r` is admissible. -/
 theorem isAdmissible_closedBall (x : X) {r : ℝ} (hr : 0 < r) :
     IsAdmissible (Metric.closedBall x r) :=
   ⟨⟨x, Metric.mem_closedBall_self hr.le⟩, {(x, r)}, ⟨(x, r), rfl⟩,
     fun _ hp ↦ by rcases hp with rfl; exact hr, by simp⟩
+
 /-- In a real normed vector space, every admissible set is convex. -/
 theorem convex_of_isAdmissible {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {A : Set E}
     (hA : IsAdmissible A) : Convex ℝ A := by
@@ -246,21 +281,26 @@ theorem convex_of_isAdmissible {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 containing `C`. -/
 def admissibleHull (C : Set X) : Set X :=
   ⋂ p ∈ {p : X × ℝ | 0 < p.2 ∧ C ⊆ Metric.closedBall p.1 p.2}, Metric.closedBall p.1 p.2
+
 /-- Definitional unfolding of `Metric.admissibleHull`. -/
 theorem admissibleHull_def (C : Set X) :
     admissibleHull C = ⋂ p ∈ {p : X × ℝ | 0 < p.2 ∧ C ⊆ Metric.closedBall p.1 p.2},
       Metric.closedBall p.1 p.2 := rfl
+
 /-- Membership characterization for `Metric.admissibleHull`. -/
 @[simp, grind =] theorem mem_admissibleHull_iff {C : Set X} {z : X} :
     z ∈ admissibleHull C ↔
       ∀ (x : X) (r : ℝ), 0 < r → C ⊆ Metric.closedBall x r → z ∈ Metric.closedBall x r := by
   simp only [admissibleHull, mem_iInter, mem_ofPred_eq, and_imp, Prod.forall]
+
 /-- The admissible hull of any set is closed. -/
 theorem isClosed_admissibleHull (C : Set X) : IsClosed (admissibleHull C) :=
   isClosed_biInter fun _ _ ↦ Metric.isClosed_closedBall
+
 /-- Every set is contained in its admissible hull. -/
 theorem subset_admissibleHull (C : Set X) : C ⊆ admissibleHull C := fun _ hz ↦
   mem_admissibleHull_iff.mpr fun _ _ _ hC ↦ hC hz
+
 /-- The admissible hull of a nonempty bounded set is admissible. -/
 theorem isAdmissible_admissibleHull {C : Set X} (hC : C.Nonempty)
     (hCb : Bornology.IsBounded C) : IsAdmissible (admissibleHull C) := by
@@ -269,10 +309,12 @@ theorem isAdmissible_admissibleHull {C : Set X} (hC : C.Nonempty)
   obtain ⟨x⟩ := hC; obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall x).mp hCb
   exact ⟨(x, max R 1), lt_of_lt_of_le zero_lt_one (le_max_right _ _),
     hR.trans (Metric.closedBall_subset_closedBall (le_max_left _ _))⟩
+
 /-- `admissibleHull` is monotone under set inclusion. -/
 @[gcongr] theorem admissibleHull_mono {C D : Set X} (h : C ⊆ D) :
     admissibleHull C ⊆ admissibleHull D := fun _ hz ↦
   mem_admissibleHull_iff.mpr fun x r hr hD ↦ mem_admissibleHull_iff.mp hz x r hr (h.trans hD)
+
 /-- Every admissible set coincides with its admissible hull. -/
 theorem IsAdmissible.admissibleHull_eq {A : Set X} (hA : IsAdmissible A) :
     admissibleHull A = A := by
@@ -280,12 +322,14 @@ theorem IsAdmissible.admissibleHull_eq {A : Set X} (hA : IsAdmissible A) :
   obtain ⟨_, 𝓑, _, hpos, rfl⟩ := hA; intro z hz
   exact mem_iInter₂.mpr fun p hp ↦
     mem_admissibleHull_iff.mp hz p.1 p.2 (hpos p hp) (biInter_subset_of_mem hp)
+
 /-- `admissibleHull` is idempotent. -/
 @[simp] theorem admissibleHull_admissibleHull (C : Set X) :
     admissibleHull (admissibleHull C) = admissibleHull C := by
   refine subset_antisymm ?_ (subset_admissibleHull _)
   intro z hz; refine mem_admissibleHull_iff.mpr fun x r hr hC ↦
     mem_admissibleHull_iff.mp hz x r hr fun w hw ↦ mem_admissibleHull_iff.mp hw x r hr hC
+
 /-- Every point `z ∈ admissibleHull C` satisfies `edist y z ≤ relativeRadius y C`. -/
 theorem edist_le_relativeRadius_of_mem_admissibleHull {C : Set X} {y z : X}
     (hz : z ∈ admissibleHull C) : edist y z ≤ relativeRadius y C := by
@@ -301,18 +345,21 @@ theorem edist_le_relativeRadius_of_mem_admissibleHull {C : Set X} {y z : X}
       exact Metric.mem_closedBall'.mpr (hle.trans (lt_add_of_pos_right _ (half_pos hε)).le)
     have hzmem := mem_admissibleHull_iff.mp hz y (relRadius y C + ε / 2) hrpos hsub
     exact (Metric.mem_closedBall'.mp hzmem).trans_lt (by rw [← relRadius_def]; linarith)
+
 /-- On a bounded set `C`, every `z ∈ admissibleHull C` satisfies `dist y z ≤ relRadius y C`. -/
 theorem dist_le_relRadius_of_mem_admissibleHull {C : Set X} (hCb : Bornology.IsBounded C)
     {y z : X} (hz : z ∈ admissibleHull C) : dist y z ≤ relRadius y C := by
   rw [dist_edist, relRadius]
   exact ENNReal.toReal_mono (relativeRadius_ne_top_of_isBounded hCb y)
     (edist_le_relativeRadius_of_mem_admissibleHull hz)
+
 /-- Taking the admissible hull preserves `relativeRadius` at every point. -/
 @[simp, grind =] theorem relativeRadius_admissibleHull (x : X) (C : Set X) :
     relativeRadius x (admissibleHull C) = relativeRadius x C :=
   le_antisymm
     (relativeRadius_le_iff.mpr fun _ hz ↦ edist_le_relativeRadius_of_mem_admissibleHull hz)
     (relativeRadius_mono x (subset_admissibleHull C))
+
 /-- The admissible hull has the same extended diameter as the original set. -/
 @[simp, grind =] theorem ediam_admissibleHull (C : Set X) :
     Metric.ediam (admissibleHull C) = Metric.ediam C := by
@@ -322,20 +369,24 @@ theorem dist_le_relRadius_of_mem_admissibleHull {C : Set X} (hCb : Bornology.IsB
   rw [edist_comm]
   exact (edist_le_relativeRadius_of_mem_admissibleHull hy).trans
     (relativeRadius_le_iff.mpr fun _ hu ↦ Metric.edist_le_ediam_of_mem hw hu)
+
 /-- The admissible hull has the same real diameter as the original set. -/
 @[simp, grind =] theorem diam_admissibleHull (C : Set X) :
     Metric.diam (admissibleHull C) = Metric.diam C := by
   simp only [Metric.diam, ediam_admissibleHull]
+
 /-- A set is bounded if and only if its admissible hull is bounded. -/
 @[simp, grind =] theorem isBounded_admissibleHull_iff (C : Set X) :
     Bornology.IsBounded (admissibleHull C) ↔ Bornology.IsBounded C := by
   simp only [Metric.isBounded_iff_ediam_ne_top, ediam_admissibleHull]
+
 /-- Taking the admissible hull does not increase the extended Chebyshev radius. -/
 theorem chebyshevRadius_admissibleHull_le (C : Set X) :
     chebyshevRadius (admissibleHull C) ≤ chebyshevRadius C := by
   refine le_chebyshevRadius_iff.mpr fun x hx ↦ ?_
   rw [← relativeRadius_admissibleHull x C]
   exact chebyshevRadius_le_of_mem (subset_admissibleHull C hx)
+
 /-- In a metric space, the admissible hull of a singleton `{x}` is `{x}`. -/
 @[simp, grind =] theorem admissibleHull_singleton {Y : Type*} [MetricSpace Y] (x : Y) :
     admissibleHull ({x} : Set Y) = {x} := by
@@ -363,9 +414,11 @@ theorem metricNormalCoeff_def (X : Type*) [MetricSpace X] :
 
 /-- A metric space `X` has *uniform metric normal structure* if `metricNormalCoeff X < 1`. -/
 def IsMetricUniformNormal (X : Type*) [MetricSpace X] : Prop := metricNormalCoeff X < 1
+
 /-- Definitional unfolding of `Metric.IsMetricUniformNormal`. -/
 theorem isMetricUniformNormal_def (X : Type*) [MetricSpace X] :
     IsMetricUniformNormal X = (metricNormalCoeff X < 1) := rfl
+
 /-- Characterization of `Metric.IsMetricUniformNormal`. -/
 @[simp, grind =] theorem isMetricUniformNormal_iff (X : Type*) [MetricSpace X] :
     IsMetricUniformNormal X ↔ metricNormalCoeff X < 1 := Iff.rfl
@@ -375,6 +428,7 @@ private theorem metricNormalCoeff_set_bddAbove (X : Type*) [MetricSpace X] :
       r = chebRadius A / Metric.diam A} := by
   refine ⟨1, ?_⟩; rintro r ⟨A, hA, hdiam, rfl⟩
   exact (div_le_one hdiam).mpr (chebRadius_le_diam hA.nonempty (isBounded_of_isAdmissible hA))
+
 /-- On any subsingleton metric space, `metricNormalCoeff X = 0`. -/
 theorem metricNormalCoeff_eq_zero_of_subsingleton (X : Type*) [MetricSpace X] [Subsingleton X] :
     metricNormalCoeff X = 0 := by
@@ -384,10 +438,12 @@ theorem metricNormalCoeff_eq_zero_of_subsingleton (X : Type*) [MetricSpace X] [S
     intro A _ hdiam _
     rw [Metric.diam_subsingleton Set.subsingleton_of_subsingleton] at hdiam; exact lt_irrefl 0 hdiam
   rw [metricNormalCoeff, hempty, Real.sSup_empty]
+
 /-- Every subsingleton metric space has uniform metric normal structure. -/
 theorem isMetricUniformNormal_of_subsingleton (X : Type*) [MetricSpace X] [Subsingleton X] :
     IsMetricUniformNormal X := by
   rw [isMetricUniformNormal_iff, metricNormalCoeff_eq_zero_of_subsingleton]; exact zero_lt_one
+
 /-- On any nontrivial metric space `X`, `1 / 2 ≤ metricNormalCoeff X`. -/
 theorem half_le_metricNormalCoeff (X : Type*) [MetricSpace X] [Nontrivial X] :
     (1 / 2 : ℝ) ≤ metricNormalCoeff X := by
@@ -402,15 +458,18 @@ theorem half_le_metricNormalCoeff (X : Type*) [MetricSpace X] [Nontrivial X] :
     rw [le_div_iff₀ hdiam]
     linarith [diam_le_two_mul_chebRadius hAdm.nonempty (isBounded_of_isAdmissible hAdm)]
   exact hhalf.trans (le_csSup (metricNormalCoeff_set_bddAbove X) ⟨A, hAdm, hdiam, rfl⟩)
+
 /-- For every metric space `X`, `metricNormalCoeff X ≤ 1`. -/
 theorem metricNormalCoeff_le_one (X : Type*) [MetricSpace X] : metricNormalCoeff X ≤ 1 := by
   refine Real.sSup_le ?_ zero_le_one; rintro r ⟨A, hA, hdiam, rfl⟩
   exact (div_le_one hdiam).mpr (chebRadius_le_diam hA.nonempty (isBounded_of_isAdmissible hA))
+
 /-- For every metric space `X`, `0 ≤ metricNormalCoeff X`. -/
 theorem metricNormalCoeff_nonneg (X : Type*) [MetricSpace X] : 0 ≤ metricNormalCoeff X := by
   rcases subsingleton_or_nontrivial X with _ | _
   · rw [metricNormalCoeff_eq_zero_of_subsingleton]
   · exact le_trans (by norm_num) (half_le_metricNormalCoeff X)
+
 /-- Every admissible set `A : Set X` satisfies `chebRadius A ≤ metricNormalCoeff X * Metric.diam A`.
 -/
 theorem chebRadius_le_metricNormalCoeff_mul_diam {X : Type*} [MetricSpace X] {A : Set X}
@@ -429,16 +488,19 @@ positive diameter. -/
 noncomputable def banachNormalCoeff (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : ℝ :=
   sSup {r : ℝ | ∃ C : Set E, C.Nonempty ∧ IsClosed C ∧ Convex ℝ C ∧
     Bornology.IsBounded C ∧ 0 < Metric.diam C ∧ r = chebRadius C / Metric.diam C}
+
 /-- Definitional unfolding of `Metric.banachNormalCoeff`. -/
 theorem banachNormalCoeff_def (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     banachNormalCoeff E = sSup {r : ℝ | ∃ C : Set E, C.Nonempty ∧ IsClosed C ∧ Convex ℝ C ∧
       Bornology.IsBounded C ∧ 0 < Metric.diam C ∧ r = chebRadius C / Metric.diam C} := rfl
+
 private theorem banachNormalCoeff_set_bddAbove (E : Type*) [NormedAddCommGroup E]
     [NormedSpace ℝ E] :
     BddAbove {r : ℝ | ∃ C : Set E, C.Nonempty ∧ IsClosed C ∧ Convex ℝ C ∧
       Bornology.IsBounded C ∧ 0 < Metric.diam C ∧ r = chebRadius C / Metric.diam C} := by
   refine ⟨1, ?_⟩; rintro r ⟨C, hne, _, _, hbd, hdiam, rfl⟩
   exact (div_le_one hdiam).mpr (chebRadius_le_diam hne hbd)
+
 /-- On any nontrivial real normed space `E`, `1 / 2 ≤ banachNormalCoeff E`. -/
 theorem half_le_banachNormalCoeff (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [Nontrivial E] : (1 / 2 : ℝ) ≤ banachNormalCoeff E := by
@@ -455,11 +517,13 @@ theorem half_le_banachNormalCoeff (E : Type*) [NormedAddCommGroup E] [NormedSpac
     rw [le_div_iff₀ hdiam]; linarith [diam_le_two_mul_chebRadius hCne hCbd]
   exact hhalf.trans (le_csSup (banachNormalCoeff_set_bddAbove E)
     ⟨C, hCne, Metric.isClosed_closedBall, convex_closedBall 0 1, hCbd, hdiam, rfl⟩)
+
 /-- For every real normed space `E`, `banachNormalCoeff E ≤ 1`. -/
 theorem banachNormalCoeff_le_one (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     banachNormalCoeff E ≤ 1 := by
   refine Real.sSup_le ?_ zero_le_one; rintro r ⟨C, hne, _, _, hbd, hdiam, rfl⟩
   exact (div_le_one hdiam).mpr (chebRadius_le_diam hne hbd)
+
 /-- For every real normed space `E`, `0 ≤ banachNormalCoeff E`. -/
 theorem banachNormalCoeff_nonneg (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     0 ≤ banachNormalCoeff E := by
@@ -473,6 +537,7 @@ theorem banachNormalCoeff_nonneg (E : Type*) [NormedAddCommGroup E] [NormedSpace
       exact lt_irrefl 0 hdiam
     rw [banachNormalCoeff, hempty, Real.sSup_empty]
   · exact le_trans (by norm_num) (half_le_banachNormalCoeff E)
+
 /-- Every nonempty closed bounded convex subset `C : Set E` satisfies
 `chebRadius C ≤ banachNormalCoeff E * Metric.diam C`. -/
 theorem chebRadius_le_banachNormalCoeff_mul_diam {E : Type*} [NormedAddCommGroup E]
@@ -483,6 +548,7 @@ theorem chebRadius_le_banachNormalCoeff_mul_diam {E : Type*} [NormedAddCommGroup
     rw [le_antisymm hle chebRadius_nonneg, ← hzero, mul_zero]
   · exact (div_le_iff₀ hpos).mp (le_csSup (banachNormalCoeff_set_bddAbove E)
       ⟨C, hCne, hCcl, hCcvx, hCbd, hpos, rfl⟩)
+
 /-- For any closed convex subset `C : Set E` (in particular, any nonempty closed convex subset), the
 metric normal coefficient of the subtype `C` is at most `banachNormalCoeff E`. -/
 theorem metricNormalCoeff_subtype_le_banachNormalCoeff {E : Type*} [NormedAddCommGroup E]
@@ -699,6 +765,7 @@ theorem isHyperconvex_def (X : Type*) [MetricSpace X] :
     IsHyperconvex X = (∀ S : Set (X × ℝ), (∀ p ∈ S, 0 ≤ p.2) →
       (∀ p ∈ S, ∀ q ∈ S, dist p.1 q.1 ≤ p.2 + q.2) →
       (⋂ p ∈ S, Metric.closedBall p.1 p.2).Nonempty) := rfl
+
 /-- Indexed-family characterization of hyperconvexity across any index type in the same universe.
 -/
 theorem isHyperconvex_iff_forall_type {X : Type u} [MetricSpace X] :
@@ -712,6 +779,7 @@ theorem isHyperconvex_iff_forall_type {X : Type u} [MetricSpace X] :
   · obtain ⟨z, hz⟩ := h S (fun p ↦ p.1.1) (fun p ↦ p.1.2)
       (fun p ↦ hr p.1 p.2) (fun p q ↦ hdist p.1 p.2 q.1 q.2)
     exact ⟨z, Set.mem_iInter₂.mpr fun p hp ↦ Set.mem_iInter.mp hz ⟨p, hp⟩⟩
+
 /-- Every hyperconvex space satisfies the closed-ball intersection property for indexed families in
 any universe. -/
 theorem IsHyperconvex.nonempty_iInter_closedBall {X : Type u} [MetricSpace X]
@@ -721,9 +789,11 @@ theorem IsHyperconvex.nonempty_iInter_closedBall {X : Type u} [MetricSpace X]
   obtain ⟨z, hz⟩ := hX (Set.range fun i ↦ (c i, r i)) (by rintro _ ⟨i, rfl⟩; exact hr i)
     (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩; exact hdist i j)
   exact ⟨z, Set.mem_iInter.mpr fun i ↦ Set.mem_iInter₂.mp hz (c i, r i) ⟨i, rfl⟩⟩
+
 /-- Every hyperconvex metric space is nonempty (by taking the empty family of closed balls). -/
 theorem IsHyperconvex.nonempty {X : Type*} [MetricSpace X] (hX : IsHyperconvex X) : Nonempty X :=
   let ⟨z, _⟩ := hX ∅ (fun _ h ↦ False.elim h) (fun _ h ↦ False.elim h); ⟨z⟩
+
 /-- In a hyperconvex metric space, every admissible set `A` has `chebRadius A ≤ diam A / 2`. -/
 theorem IsHyperconvex.chebRadius_le_half_diam {X : Type*} [MetricSpace X] (hX : IsHyperconvex X)
     {A : Set X} (hA : IsAdmissible A) : chebRadius A ≤ (1 / 2 : ℝ) * Metric.diam A := by
@@ -762,12 +832,14 @@ theorem IsHyperconvex.chebRadius_le_half_diam {X : Type*} [MetricSpace X] (hX : 
       fun a ha ↦ Metric.mem_closedBall.mp
         (Set.mem_iInter₂.mp hz (a, d / 2) (Set.mem_union_right _ ⟨a, ha, rfl⟩))
   exact (chebRadius_le_of_mem hAbd hzA).trans (hz_rel.trans_eq (by ring))
+
 /-- Every nontrivial hyperconvex metric space has metric normal coefficient equal to `1 / 2`. -/
 theorem IsHyperconvex.metricNormalCoeff_eq_half {X : Type*} [MetricSpace X] [Nontrivial X]
     (hX : IsHyperconvex X) : metricNormalCoeff X = 1 / 2 := by
   refine le_antisymm (Real.sSup_le ?_ (by norm_num)) (half_le_metricNormalCoeff X)
   rintro r ⟨A, hA, hdiam, rfl⟩
   exact (div_le_iff₀ hdiam).mpr (by linarith [hX.chebRadius_le_half_diam hA])
+
 /-- Every hyperconvex metric space has uniform metric normal structure. -/
 theorem IsHyperconvex.isMetricUniformNormal {X : Type*} [MetricSpace X] (hX : IsHyperconvex X) :
     IsMetricUniformNormal X := by
@@ -793,12 +865,15 @@ private theorem real_iInter_closedBall_nonempty_of_pair {S : Set (ℝ × ℝ)}
     rw [Real.closedBall_eq_Icc]
     exact ⟨le_csSup ⟨p₀.1 + p₀.2, by rintro _ ⟨p, hp, rfl⟩; exact hle p hp p₀ hp₀⟩ ⟨q, hq, rfl⟩,
       csSup_le ⟨p₀.1 - p₀.2, p₀, hp₀, rfl⟩ (by rintro _ ⟨p, hp, rfl⟩; exact hle p hp q hq)⟩
+
 /-- Positive witness: the real line `ℝ` is hyperconvex. -/
 theorem isHyperconvex_real : IsHyperconvex ℝ := fun _ _ hS ↦
   real_iInter_closedBall_nonempty_of_pair hS
+
 /-- Positive witness: `metricNormalCoeff ℝ = 1 / 2`. -/
 theorem metricNormalCoeff_real_eq_half : metricNormalCoeff ℝ = 1 / 2 :=
   isHyperconvex_real.metricNormalCoeff_eq_half
+
 /-- Positive witness: every finite `ℓ^∞` space `PiLp ⊤ (fun _ : Fin n ↦ ℝ)` is hyperconvex. -/
 theorem isHyperconvex_piLp_top (n : ℕ) : IsHyperconvex (PiLp ⊤ (fun _ : Fin n ↦ ℝ)) := by
   intro S hSpos hSdist
@@ -817,12 +892,14 @@ theorem isHyperconvex_piLp_top (n : ℕ) : IsHyperconvex (PiLp ⊤ (fun _ : Fin 
   · simpa [ciSup_of_empty] using hSpos p hp
   · have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
     exact ciSup_le fun i ↦ by simpa only [PiLp.toLp_apply] using hz i p hp
+
 /-- Positive witness: for `n ≥ 1`, `metricNormalCoeff (PiLp ⊤ (fun _ : Fin n ↦ ℝ)) = 1 / 2`. -/
 theorem metricNormalCoeff_piLp_top_eq_half {n : ℕ} (hn : 0 < n) :
     metricNormalCoeff (PiLp ⊤ (fun _ : Fin n ↦ ℝ)) = 1 / 2 := by
   have : Nontrivial (PiLp ⊤ (fun _ : Fin n ↦ ℝ)) := ⟨⟨WithLp.toLp ⊤ 0, WithLp.toLp ⊤ 1, fun h ↦
     by have h0 := congrArg (fun x : PiLp ⊤ (fun _ : Fin n ↦ ℝ) ↦ x ⟨0, hn⟩) h; simp at h0⟩⟩
   exact (isHyperconvex_piLp_top n).metricNormalCoeff_eq_half
+
 /-- Positive witness: the sequence space `ℓ^∞(ℕ, ℝ)` (`lp (fun _ : ℕ ↦ ℝ) ⊤`) is hyperconvex. -/
 theorem isHyperconvex_lp_top : IsHyperconvex (lp (fun _ : ℕ ↦ ℝ) ⊤) := by
   intro S hSpos hSdist
@@ -852,11 +929,13 @@ theorem isHyperconvex_lp_top : IsHyperconvex (lp (fun _ : ℕ ↦ ℝ) ⊤) := b
     rw [Metric.mem_closedBall', dist_eq_norm]
     refine lp.norm_le_of_forall_le (hSpos p hp) fun i ↦ ?_
     rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, ← Real.dist_eq]; exact hz i p hp
+
 /-- Positive witness: `metricNormalCoeff (lp (fun _ : ℕ ↦ ℝ) ⊤) = 1 / 2`. -/
 theorem metricNormalCoeff_lp_top_eq_half : metricNormalCoeff (lp (fun _ : ℕ ↦ ℝ) ⊤) = 1 / 2 := by
   have : Nontrivial (lp (fun _ : ℕ ↦ ℝ) ⊤) := ⟨⟨0, lp.single ⊤ 0 1, fun h ↦ by
     have h0 := congrArg (fun x : lp (fun _ : ℕ ↦ ℝ) ⊤ ↦ x 0) h; simp at h0⟩⟩
   exact isHyperconvex_lp_top.metricNormalCoeff_eq_half
+
 /-- Strict separation between metric and Banach normal coefficients on `ℓ^∞(ℕ, ℝ)`:
 `banachNormalCoeff (lp (fun _ : ℕ ↦ ℝ) ⊤) = 1` whereas `metricNormalCoeff` equals `1 / 2`. -/
 theorem banachNormalCoeff_lp_top_eq_one : banachNormalCoeff (lp (fun _ : ℕ ↦ ℝ) ⊤) = 1 := by
@@ -924,6 +1003,7 @@ theorem banachNormalCoeff_lp_top_eq_one : banachNormalCoeff (lp (fun _ : ℕ ↦
       (le_chebyshevRadius_iff.mpr hrel_ge)
   exact le_csSup (banachNormalCoeff_set_bddAbove _) ⟨C, hCne, isClosed_closure,
     (convex_convexHull ℝ _).closure, hCbd, hCdiam ▸ zero_lt_one, by rw [hcheb, hCdiam, div_one]⟩
+
 /-- The canonical discrete `{0, 1}`-valued metric space structure on `Bool`, compatible with the
 discrete topology on `Bool`. -/
 @[instance_reducible]
@@ -935,8 +1015,10 @@ noncomputable def discreteBoolMetric : MetricSpace Bool :=
       have hxy : x = y := by by_contra hne; simp [hne] at hy; linarith
       exact hxy ▸ hx⟩, fun _ ↦ isOpen_discrete _⟩)
     (fun a b h ↦ by cases a <;> cases b <;> simp_all)
+
 @[simp, grind =] theorem discreteBoolMetric_dist (a b : Bool) :
     @dist Bool discreteBoolMetric.toDist a b = if a = b then 0 else 1 := rfl
+
 /-- Under any `MetricSpace Bool`, the metric normal coefficient equals `1`. -/
 theorem metricNormalCoeff_eq_one_of_bool (m : MetricSpace Bool) :
     @metricNormalCoeff Bool m = 1 := by
@@ -964,15 +1046,18 @@ theorem metricNormalCoeff_eq_one_of_bool (m : MetricSpace Bool) :
     simp only [chebRadius_def, hcheb_eq, ENNReal.toReal_ofReal hd.le]
   exact le_csSup (metricNormalCoeff_set_bddAbove Bool)
     ⟨Set.univ, hAdm, hdiam ▸ hd, by rw [hcheb, hdiam, div_self hd.ne']⟩
+
 /-- Negative nontrivial witness: on `Bool` with the discrete `{0, 1}` metric,
 `metricNormalCoeff` equals `1`. -/
 theorem metricNormalCoeff_bool_eq_one : @metricNormalCoeff Bool discreteBoolMetric = 1 :=
   metricNormalCoeff_eq_one_of_bool discreteBoolMetric
+
 /-- Negative nontrivial witness: `Bool` with the discrete `{0, 1}` metric does not have uniform
 metric normal structure (`¬ IsMetricUniformNormal`). -/
 theorem not_isMetricUniformNormal_bool : ¬ @IsMetricUniformNormal Bool discreteBoolMetric := by
   rw [@isMetricUniformNormal_iff Bool discreteBoolMetric, metricNormalCoeff_bool_eq_one]
   exact lt_irrefl 1
+
 /-- Negative witness: `Bool` is not hyperconvex under any `MetricSpace Bool`. -/
 theorem not_isHyperconvex_bool (m : MetricSpace Bool) : ¬ @IsHyperconvex Bool m := by
   intro hX

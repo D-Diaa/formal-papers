@@ -54,17 +54,23 @@ private lemma exists_coord_ne_zero {x : ι → ℝ} (hx : x ≠ 0) : ∃ i : ι,
 
 /-- The nonnegative orthant `{x : ι → ℝ | ∀ i, 0 ≤ x i}`. -/
 def nonnegOrthant (ι : Type*) : Set (ι → ℝ) := {x | ∀ i, 0 ≤ x i}
+
 theorem nonnegOrthant_def (ι : Type*) : nonnegOrthant ι = {x : ι → ℝ | ∀ i, 0 ≤ x i} := rfl
+
 @[simp, grind =] theorem mem_nonnegOrthant {x : ι → ℝ} :
     x ∈ nonnegOrthant ι ↔ ∀ i, 0 ≤ x i := Iff.rfl
+
 /-- The zero vector belongs to `nonnegOrthant ι`. -/
 theorem zero_mem_nonnegOrthant : (0 : ι → ℝ) ∈ nonnegOrthant ι := fun _ ↦ le_refl 0
+
 /-- Nonnegative scalar multiplication preserves `nonnegOrthant ι`. -/
 theorem smul_mem_nonnegOrthant {t : ℝ} (ht : 0 ≤ t) {x : ι → ℝ} (hx : x ∈ nonnegOrthant ι) :
     t • x ∈ nonnegOrthant ι := fun i ↦ mul_nonneg ht (hx i)
+
 /-- Addition preserves `nonnegOrthant ι`. -/
 theorem add_mem_nonnegOrthant {x y : ι → ℝ} (hx : x ∈ nonnegOrthant ι) (hy : y ∈ nonnegOrthant ι) :
     x + y ∈ nonnegOrthant ι := fun i ↦ add_nonneg (hx i) (hy i)
+
 /-- `nonnegOrthant ι` is closed in the product topology on `ι → ℝ`. -/
 theorem isClosed_nonnegOrthant : IsClosed (nonnegOrthant ι) := by
   rw [show nonnegOrthant ι = ⋂ i : ι, {x : ι → ℝ | 0 ≤ x i} by ext x; simp]
@@ -72,23 +78,31 @@ theorem isClosed_nonnegOrthant : IsClosed (nonnegOrthant ι) := by
 
 /-- The strictly positive orthant `{x : ι → ℝ | ∀ i, 0 < x i}`. -/
 def posOrthant (ι : Type*) : Set (ι → ℝ) := {x | ∀ i, 0 < x i}
+
 theorem posOrthant_def (ι : Type*) : posOrthant ι = {x : ι → ℝ | ∀ i, 0 < x i} := rfl
+
 @[simp, grind =] theorem mem_posOrthant {x : ι → ℝ} : x ∈ posOrthant ι ↔ ∀ i, 0 < x i := Iff.rfl
+
 /-- Every vector in `posOrthant ι` belongs to `nonnegOrthant ι`. -/
 theorem posOrthant_subset_nonnegOrthant : posOrthant ι ⊆ nonnegOrthant ι := fun _ hx i ↦ (hx i).le
+
 /-- Positive scalar multiplication preserves `posOrthant ι`. -/
 theorem smul_mem_posOrthant {t : ℝ} (ht : 0 < t) {x : ι → ℝ} (hx : x ∈ posOrthant ι) :
     t • x ∈ posOrthant ι := fun i ↦ mul_pos ht (hx i)
 
 /-- The solution set `{x : ι → ℝ | IsNCPSolution f x}` of `NCP(f)`. -/
 def ncpSolutionSet (f : (ι → ℝ) → (ι → ℝ)) : Set (ι → ℝ) := {x | IsNCPSolution f x}
+
 theorem ncpSolutionSet_def (f : (ι → ℝ) → (ι → ℝ)) :
     ncpSolutionSet f = {x : ι → ℝ | IsNCPSolution f x} := rfl
+
 @[simp, grind =] theorem mem_ncpSolutionSet {f : (ι → ℝ) → (ι → ℝ)} {x : ι → ℝ} :
     x ∈ ncpSolutionSet f ↔ IsNCPSolution f x := Iff.rfl
+
 /-- Every NCP solution lies in `nonnegOrthant ι`. -/
 theorem ncpSolutionSet_subset_nonnegOrthant (f : (ι → ℝ) → (ι → ℝ)) :
     ncpSolutionSet f ⊆ nonnegOrthant ι := fun _ hx ↦ hx.nonneg
+
 /-- If `f` is continuous on `nonnegOrthant ι`, then `ncpSolutionSet f` is closed. -/
 theorem isClosed_ncpSolutionSet {f : (ι → ℝ) → (ι → ℝ)}
     (hf : ContinuousOn f (nonnegOrthant ι)) : IsClosed (ncpSolutionSet f) := by
@@ -108,23 +122,31 @@ theorem isClosed_ncpSolutionSet {f : (ι → ℝ) → (ι → ℝ)}
 
 /-- The origin-shifted mapping `x ↦ f x - f 0`. -/
 def shiftedMap (f : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) : ι → ℝ := f x - f 0
+
 theorem shiftedMap_def (f : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) : shiftedMap f x = f x - f 0 := rfl
+
 @[simp, grind =] theorem shiftedMap_apply (f : (ι → ℝ) → (ι → ℝ)) (x : ι → ℝ) (i : ι) :
     shiftedMap f x i = f x i - f 0 i := rfl
+
 /-- `Complementarity.shiftedMap` vanishes at `0`. -/
 @[simp] theorem shiftedMap_zero (f : (ι → ℝ) → (ι → ℝ)) : shiftedMap f 0 = 0 := sub_self (f 0)
+
 /-- If `f` is continuous on `X`, then `shiftedMap f` is continuous on `X`. -/
 theorem continuousOn_shiftedMap {f : (ι → ℝ) → (ι → ℝ)} {X : Set (ι → ℝ)}
     (hf : ContinuousOn f X) : ContinuousOn (shiftedMap f) X := hf.sub continuousOn_const
 
 /-- Positive coordinate support `I₊(x) = {i | 0 < x i}`. -/
 def posSupport (x : ι → ℝ) : Set ι := {i | 0 < x i}
+
 theorem posSupport_def (x : ι → ℝ) : posSupport x = {i : ι | 0 < x i} := rfl
+
 @[simp, grind =] theorem mem_posSupport {x : ι → ℝ} {i : ι} : i ∈ posSupport x ↔ 0 < x i := Iff.rfl
 
 /-- Zero coordinate support `I₀(x) = {i | x i = 0}`. -/
 def zeroSupport (x : ι → ℝ) : Set ι := {i | x i = 0}
+
 theorem zeroSupport_def (x : ι → ℝ) : zeroSupport x = {i : ι | x i = 0} := rfl
+
 @[simp, grind =] theorem mem_zeroSupport {x : ι → ℝ} {i : ι} :
     i ∈ zeroSupport x ↔ x i = 0 := Iff.rfl
 end OrthantsAndShiftedMap
@@ -137,12 +159,15 @@ variable {ι : Type*} {f g : (ι → ℝ) → (ι → ℝ)} {X Y : Set (ι → �
 /-- `g` is positively homogeneous of degree `α` on `nonnegOrthant ι`. -/
 def IsPosHomogeneousOfDeg (g : (ι → ℝ) → (ι → ℝ)) (α : ℝ) : Prop :=
   ∀ (t : ℝ), 0 < t → ∀ x ∈ nonnegOrthant ι, g (t • x) = (t ^ α) • g x
+
 theorem isPosHomogeneousOfDeg_def (g : (ι → ℝ) → (ι → ℝ)) (α : ℝ) :
     IsPosHomogeneousOfDeg g α ↔
       ∀ (t : ℝ), 0 < t → ∀ x ∈ nonnegOrthant ι, g (t • x) = (t ^ α) • g x := Iff.rfl
+
 @[simp, grind =] theorem isPosHomogeneousOfDeg_iff {α : ℝ} :
     IsPosHomogeneousOfDeg g α ↔
       ∀ (t : ℝ), 0 < t → ∀ (x : ι → ℝ), (∀ i, 0 ≤ x i) → g (t • x) = (t ^ α) • g x := Iff.rfl
+
 /-- Any map positively homogeneous of nonzero degree `α ≠ 0` vanishes at `0`. -/
 theorem IsPosHomogeneousOfDeg.map_zero {α : ℝ} (hg : IsPosHomogeneousOfDeg g α) (hα : α ≠ 0) :
     g 0 = 0 := by
@@ -158,15 +183,19 @@ theorem IsPosHomogeneousOfDeg.map_zero {α : ℝ} (hg : IsPosHomogeneousOfDeg g 
 `0 < (x i - y i) * (f x i - f y i)`. -/
 def IsPMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) : Prop :=
   ∀ x ∈ X, ∀ y ∈ X, x ≠ y → ∃ i : ι, 0 < (x i - y i) * (f x i - f y i)
+
 theorem isPMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) :
     IsPMapOn f X ↔
       ∀ x ∈ X, ∀ y ∈ X, x ≠ y → ∃ i : ι, 0 < (x i - y i) * (f x i - f y i) := Iff.rfl
+
 @[simp, grind =] theorem isPMapOn_iff :
     IsPMapOn f X ↔
       ∀ x ∈ X, ∀ y ∈ X, x ≠ y → ∃ i : ι, 0 < (x i - y i) * (f x i - f y i) := Iff.rfl
+
 /-- Restriction of a P-map to a subset remains a P-map. -/
 theorem IsPMapOn.mono (hP : IsPMapOn f X) (hYX : Y ⊆ X) : IsPMapOn f Y :=
   fun x hx y hy hne ↦ hP x (hYX hx) y (hYX hy) hne
+
 /-- Uniqueness for `NCP(f)`: if `f` is a P-map on `nonnegOrthant ι`, any two NCP solutions agree. -/
 theorem IsPMapOn.eq_of_isNCPSolution (hP : IsPMapOn f (nonnegOrthant ι)) {x y : ι → ℝ}
     (hx : IsNCPSolution f x) (hy : IsNCPSolution f y) : x = y := by
@@ -175,9 +204,11 @@ theorem IsPMapOn.eq_of_isNCPSolution (hP : IsPMapOn f (nonnegOrthant ι)) {x y :
     linear_combination hx.mul_eq_zero i + hy.mul_eq_zero i
   linarith [mul_nonneg (hx.nonneg i) (hy.map_nonneg i),
     mul_nonneg (hy.nonneg i) (hx.map_nonneg i)]
+
 /-- If `f` is a P-map on `nonnegOrthant ι`, then `ncpSolutionSet f` is a subsingleton. -/
 theorem IsPMapOn.subsingleton_ncpSolutionSet (hP : IsPMapOn f (nonnegOrthant ι)) :
     (ncpSolutionSet f).Subsingleton := fun _ hx _ hy ↦ hP.eq_of_isNCPSolution hx hy
+
 /-- A P-map on `nonnegOrthant ι` with a nonempty solution set admits a unique NCP solution. -/
 theorem IsPMapOn.existsUnique_isNCPSolution_of_nonempty (hP : IsPMapOn f (nonnegOrthant ι))
     (hne : (ncpSolutionSet f).Nonempty) : ∃! x : ι → ℝ, IsNCPSolution f x :=
@@ -214,25 +245,31 @@ private lemma dotProduct_sum_sub {κ : Type*} (s : Finset κ) (x : ι → ℝ) (
 /-- `f` is copositive on `X` if `0 ≤ x ⬝ᵥ (f x - f 0)` for all `x ∈ X`. -/
 def IsCopositiveMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) : Prop :=
   ∀ x ∈ X, 0 ≤ x ⬝ᵥ (f x - f 0)
+
 theorem isCopositiveMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) :
     IsCopositiveMapOn f X ↔ ∀ x ∈ X, 0 ≤ x ⬝ᵥ (f x - f 0) := Iff.rfl
+
 @[simp, grind =] theorem isCopositiveMapOn_iff :
     IsCopositiveMapOn f X ↔ ∀ x ∈ X, 0 ≤ x ⬝ᵥ (f x - f 0) := Iff.rfl
 
 /-- `f` is strictly copositive on `X` if `0 < x ⬝ᵥ (f x - f 0)` for all nonzero `x ∈ X`. -/
 def IsStrictlyCopositiveMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) : Prop :=
   ∀ x ∈ X, x ≠ 0 → 0 < x ⬝ᵥ (f x - f 0)
+
 theorem isStrictlyCopositiveMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) :
     IsStrictlyCopositiveMapOn f X ↔ ∀ x ∈ X, x ≠ 0 → 0 < x ⬝ᵥ (f x - f 0) := Iff.rfl
+
 @[simp, grind =] theorem isStrictlyCopositiveMapOn_iff :
     IsStrictlyCopositiveMapOn f X ↔ ∀ x ∈ X, x ≠ 0 → 0 < x ⬝ᵥ (f x - f 0) := Iff.rfl
 
 /-- `f` is strongly copositive on `X` with modulus `α > 0` if `α * (x ⬝ᵥ x) ≤ x ⬝ᵥ (f x - f 0)`. -/
 def IsStronglyCopositiveWithMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) (α : ℝ) : Prop :=
   0 < α ∧ ∀ x ∈ X, α * (x ⬝ᵥ x) ≤ x ⬝ᵥ (f x - f 0)
+
 theorem isStronglyCopositiveWithMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) (α : ℝ) :
     IsStronglyCopositiveWithMapOn f X α ↔
       0 < α ∧ ∀ x ∈ X, α * (x ⬝ᵥ x) ≤ x ⬝ᵥ (f x - f 0) := Iff.rfl
+
 @[simp, grind =] theorem isStronglyCopositiveWithMapOn_iff {α : ℝ} :
     IsStronglyCopositiveWithMapOn f X α ↔
       0 < α ∧ ∀ x ∈ X, α * (x ⬝ᵥ x) ≤ x ⬝ᵥ (f x - f 0) := Iff.rfl
@@ -240,8 +277,10 @@ theorem isStronglyCopositiveWithMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X
 /-- `f` is strongly copositive on `X` if `IsStronglyCopositiveWithMapOn f X α` for some `α > 0`. -/
 def IsStronglyCopositiveMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) : Prop :=
   ∃ α : ℝ, IsStronglyCopositiveWithMapOn f X α
+
 theorem isStronglyCopositiveMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) :
     IsStronglyCopositiveMapOn f X ↔ ∃ α : ℝ, IsStronglyCopositiveWithMapOn f X α := Iff.rfl
+
 @[simp, grind =] theorem isStronglyCopositiveMapOn_iff :
     IsStronglyCopositiveMapOn f X ↔
       ∃ α : ℝ, 0 < α ∧ ∀ x ∈ X, α * (x ⬝ᵥ x) ≤ x ⬝ᵥ (f x - f 0) := Iff.rfl
@@ -249,58 +288,71 @@ theorem isStronglyCopositiveMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : S
 /-- Every `α`-strongly copositive map is strongly copositive. -/
 theorem IsStronglyCopositiveWithMapOn.isStronglyCopositiveMapOn {α : ℝ}
     (hf : IsStronglyCopositiveWithMapOn f X α) : IsStronglyCopositiveMapOn f X := ⟨α, hf⟩
+
 /-- Every `α`-strongly copositive map is strictly copositive. -/
 theorem IsStronglyCopositiveWithMapOn.isStrictlyCopositiveMapOn {α : ℝ}
     (hf : IsStronglyCopositiveWithMapOn f X α) : IsStrictlyCopositiveMapOn f X :=
   fun _ hx hne ↦ lt_of_lt_of_le (mul_pos hf.1 (dotProduct_self_pos_of_ne_zero hne)) (hf.2 _ hx)
+
 /-- Every strongly copositive map is strictly copositive. -/
 theorem IsStronglyCopositiveMapOn.isStrictlyCopositiveMapOn
     (hf : IsStronglyCopositiveMapOn f X) : IsStrictlyCopositiveMapOn f X :=
   let ⟨_, hα⟩ := hf; hα.isStrictlyCopositiveMapOn
+
 /-- Every strictly copositive map is copositive. -/
 theorem IsStrictlyCopositiveMapOn.isCopositiveMapOn (hf : IsStrictlyCopositiveMapOn f X) :
     IsCopositiveMapOn f X := fun x hx ↦
   (eq_or_ne x 0).elim (fun h ↦ by simp [h]) (fun hne ↦ (hf x hx hne).le)
+
 /-- Every strongly copositive map is copositive. -/
 theorem IsStronglyCopositiveMapOn.isCopositiveMapOn (hf : IsStronglyCopositiveMapOn f X) :
     IsCopositiveMapOn f X := hf.isStrictlyCopositiveMapOn.isCopositiveMapOn
+
 /-- Pointwise sum of two copositive maps is copositive. -/
 theorem IsCopositiveMapOn.add (hf : IsCopositiveMapOn f X) (hg : IsCopositiveMapOn g X) :
     IsCopositiveMapOn (fun x ↦ f x + g x) X := fun x hx ↦
   (dotProduct_add_sub x (f x) (g x) (f 0) (g 0)).symm ▸ add_nonneg (hf x hx) (hg x hx)
+
 /-- Adding a constant vector preserves copositivity. -/
 theorem IsCopositiveMapOn.add_const (hf : IsCopositiveMapOn f X) (q : ι → ℝ) :
     IsCopositiveMapOn (fun x ↦ f x + q) X := fun x hx ↦ by
   rw [add_sub_add_right_eq_sub]; exact hf x hx
+
 /-- Finite pointwise sum of copositive maps is copositive. -/
 theorem IsCopositiveMapOn.sum {κ : Type*} (s : Finset κ) (F : κ → (ι → ℝ) → (ι → ℝ))
     (hF : ∀ k ∈ s, IsCopositiveMapOn (F k) X) :
     IsCopositiveMapOn (fun x ↦ ∑ k ∈ s, F k x) X := fun x hx ↦
   (dotProduct_sum_sub s x _ _).symm ▸ Finset.sum_nonneg fun k hk ↦ hF k hk x hx
+
 /-- Sum of a strictly copositive map and a copositive map is strictly copositive. -/
 theorem IsStrictlyCopositiveMapOn.add_of_copositive (hf : IsStrictlyCopositiveMapOn f X)
     (hg : IsCopositiveMapOn g X) : IsStrictlyCopositiveMapOn (fun x ↦ f x + g x) X :=
   fun x hx hne ↦ (dotProduct_add_sub x (f x) (g x) (f 0) (g 0)).symm ▸
     add_pos_of_pos_of_nonneg (hf x hx hne) (hg x hx)
+
 /-- Pointwise sum of two strictly copositive maps is strictly copositive. -/
 theorem IsStrictlyCopositiveMapOn.add (hf : IsStrictlyCopositiveMapOn f X)
     (hg : IsStrictlyCopositiveMapOn g X) : IsStrictlyCopositiveMapOn (fun x ↦ f x + g x) X :=
   hf.add_of_copositive hg.isCopositiveMapOn
+
 /-- Adding a constant vector preserves strict copositivity. -/
 theorem IsStrictlyCopositiveMapOn.add_const (hf : IsStrictlyCopositiveMapOn f X) (q : ι → ℝ) :
     IsStrictlyCopositiveMapOn (fun x ↦ f x + q) X := fun x hx hne ↦ by
   rw [add_sub_add_right_eq_sub]; exact hf x hx hne
+
 /-- Nonempty finite sum of strictly copositive maps is strictly copositive. -/
 theorem IsStrictlyCopositiveMapOn.sum {κ : Type*} {s : Finset κ} (hs : s.Nonempty)
     (F : κ → (ι → ℝ) → (ι → ℝ)) (hF : ∀ k ∈ s, IsStrictlyCopositiveMapOn (F k) X) :
     IsStrictlyCopositiveMapOn (fun x ↦ ∑ k ∈ s, F k x) X := fun x hx hne ↦
   (dotProduct_sum_sub s x _ _).symm ▸ Finset.sum_pos (fun k hk ↦ hF k hk x hx hne) hs
+
 /-- Pointwise sum of `α`- and `β`-strongly copositive maps is `(α + β)`-strongly copositive. -/
 theorem IsStronglyCopositiveWithMapOn.add {α β : ℝ}
     (hf : IsStronglyCopositiveWithMapOn f X α) (hg : IsStronglyCopositiveWithMapOn g X β) :
     IsStronglyCopositiveWithMapOn (fun x ↦ f x + g x) X (α + β) :=
   ⟨add_pos hf.1 hg.1, fun x hx ↦ by
     rw [dotProduct_add_sub, add_mul]; exact add_le_add (hf.2 x hx) (hg.2 x hx)⟩
+
 /-- Pointwise sum of two strongly copositive maps is strongly copositive. -/
 theorem IsStronglyCopositiveMapOn.add (hf : IsStronglyCopositiveMapOn f X)
     (hg : IsStronglyCopositiveMapOn g X) : IsStronglyCopositiveMapOn (fun x ↦ f x + g x) X :=
@@ -309,17 +361,21 @@ theorem IsStronglyCopositiveMapOn.add (hf : IsStronglyCopositiveMapOn f X)
 /-- `f` is monotone on `X` if `0 ≤ (x - y) ⬝ᵥ (f x - f y)` for all `x, y ∈ X`. -/
 def IsMonotoneMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) : Prop :=
   ∀ x ∈ X, ∀ y ∈ X, 0 ≤ (x - y) ⬝ᵥ (f x - f y)
+
 theorem isMonotoneMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) :
     IsMonotoneMapOn f X ↔ ∀ x ∈ X, ∀ y ∈ X, 0 ≤ (x - y) ⬝ᵥ (f x - f y) := Iff.rfl
+
 @[simp, grind =] theorem isMonotoneMapOn_iff :
     IsMonotoneMapOn f X ↔ ∀ x ∈ X, ∀ y ∈ X, 0 ≤ (x - y) ⬝ᵥ (f x - f y) := Iff.rfl
 
 /-- `f` is strictly monotone on `X` if `0 < (x - y) ⬝ᵥ (f x - f y)` for distinct `x, y ∈ X`. -/
 def IsStrictlyMonotoneMapOn (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) : Prop :=
   ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 0 < (x - y) ⬝ᵥ (f x - f y)
+
 theorem isStrictlyMonotoneMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set (ι → ℝ)) :
     IsStrictlyMonotoneMapOn f X ↔
       ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 0 < (x - y) ⬝ᵥ (f x - f y) := Iff.rfl
+
 @[simp, grind =] theorem isStrictlyMonotoneMapOn_iff :
     IsStrictlyMonotoneMapOn f X ↔
       ∀ x ∈ X, ∀ y ∈ X, x ≠ y → 0 < (x - y) ⬝ᵥ (f x - f y) := Iff.rfl
@@ -328,37 +384,45 @@ theorem isStrictlyMonotoneMapOn_def (f : (ι → ℝ) → (ι → ℝ)) (X : Set
 theorem IsStrictlyMonotoneMapOn.isMonotoneMapOn (hf : IsStrictlyMonotoneMapOn f X) :
     IsMonotoneMapOn f X := fun x hx y hy ↦
   (eq_or_ne x y).elim (fun h ↦ by simp [h]) (fun hne ↦ (hf x hx y hy hne).le)
+
 /-- Every strictly monotone map on `X` is a P-map on `X`. -/
 theorem IsStrictlyMonotoneMapOn.isPMapOn (hf : IsStrictlyMonotoneMapOn f X) : IsPMapOn f X := by
   intro x hx y hy hne; by_contra hno; push Not at hno
   have hle : (x - y) ⬝ᵥ (f x - f y) ≤ 0 := Finset.sum_nonpos fun i _ ↦ hno i
   linarith [hf x hx y hy hne]
+
 /-- Every monotone map on a set containing `0` is copositive. -/
 theorem IsMonotoneMapOn.isCopositiveMapOn (hf : IsMonotoneMapOn f X) (h0 : (0 : ι → ℝ) ∈ X) :
     IsCopositiveMapOn f X := fun x hx ↦ by simpa only [sub_zero] using hf x hx 0 h0
+
 /-- Every strictly monotone map on a set containing `0` is strictly copositive. -/
 theorem IsStrictlyMonotoneMapOn.isStrictlyCopositiveMapOn (hf : IsStrictlyMonotoneMapOn f X)
     (h0 : (0 : ι → ℝ) ∈ X) : IsStrictlyCopositiveMapOn f X :=
   fun x hx hne ↦ by simpa only [sub_zero] using hf x hx 0 h0 hne
+
 /-- Pointwise sum of two monotone maps is monotone. -/
 theorem IsMonotoneMapOn.add (hf : IsMonotoneMapOn f X) (hg : IsMonotoneMapOn g X) :
     IsMonotoneMapOn (fun x ↦ f x + g x) X := fun x hx y hy ↦
   (dotProduct_add_sub (x - y) (f x) (g x) (f y) (g y)).symm ▸
     add_nonneg (hf x hx y hy) (hg x hx y hy)
+
 /-- Finite pointwise sum of monotone maps is monotone. -/
 theorem IsMonotoneMapOn.sum {κ : Type*} (s : Finset κ) (F : κ → (ι → ℝ) → (ι → ℝ))
     (hF : ∀ k ∈ s, IsMonotoneMapOn (F k) X) :
     IsMonotoneMapOn (fun x ↦ ∑ k ∈ s, F k x) X := fun x hx y hy ↦
   (dotProduct_sum_sub s (x - y) _ _).symm ▸ Finset.sum_nonneg fun k hk ↦ hF k hk x hx y hy
+
 /-- Sum of a strictly monotone map and a monotone map is strictly monotone. -/
 theorem IsStrictlyMonotoneMapOn.add_of_monotone (hf : IsStrictlyMonotoneMapOn f X)
     (hg : IsMonotoneMapOn g X) : IsStrictlyMonotoneMapOn (fun x ↦ f x + g x) X :=
   fun x hx y hy hne ↦ (dotProduct_add_sub (x - y) (f x) (g x) (f y) (g y)).symm ▸
     add_pos_of_pos_of_nonneg (hf x hx y hy hne) (hg x hx y hy)
+
 /-- Pointwise sum of two strictly monotone maps is strictly monotone. -/
 theorem IsStrictlyMonotoneMapOn.add (hf : IsStrictlyMonotoneMapOn f X)
     (hg : IsStrictlyMonotoneMapOn g X) : IsStrictlyMonotoneMapOn (fun x ↦ f x + g x) X :=
   hf.add_of_monotone hg.isMonotoneMapOn
+
 /-- Nonempty finite sum of strictly monotone maps is strictly monotone. -/
 theorem IsStrictlyMonotoneMapOn.sum {κ : Type*} {s : Finset κ} (hs : s.Nonempty)
     (F : κ → (ι → ℝ) → (ι → ℝ)) (hF : ∀ k ∈ s, IsStrictlyMonotoneMapOn (F k) X) :
@@ -376,15 +440,18 @@ variable {ι : Type*}
 def IsDRegular (g : (ι → ℝ) → (ι → ℝ)) (d : ι → ℝ) : Prop :=
   ¬ ∃ (x : ι → ℝ) (t : ℝ), x ∈ nonnegOrthant ι ∧ x ≠ 0 ∧ 0 ≤ t ∧
     (∀ i, 0 < x i → g x i + t * d i = 0) ∧ (∀ i, x i = 0 → 0 ≤ g x i + t * d i)
+
 theorem isDRegular_def (g : (ι → ℝ) → (ι → ℝ)) (d : ι → ℝ) :
     IsDRegular g d ↔
       ¬ ∃ (x : ι → ℝ) (t : ℝ), x ∈ nonnegOrthant ι ∧ x ≠ 0 ∧ 0 ≤ t ∧
         (∀ i, 0 < x i → g x i + t * d i = 0) ∧ (∀ i, x i = 0 → 0 ≤ g x i + t * d i) := Iff.rfl
+
 @[simp, grind =] theorem isDRegular_iff {g : (ι → ℝ) → (ι → ℝ)} {d : ι → ℝ} :
     IsDRegular g d ↔
       ∀ (x : ι → ℝ) (t : ℝ), ¬ ((∀ i, 0 ≤ x i) ∧ x ≠ 0 ∧ 0 ≤ t ∧
         (∀ i, 0 < x i → g x i + t * d i = 0) ∧ (∀ i, x i = 0 → 0 ≤ g x i + t * d i)) := by
   simp only [IsDRegular, mem_nonnegOrthant, not_exists]
+
 /-- Reformulation of `IsDRegular` via `IsNCPSolution` of the tilted map `y ↦ g y + t • d`. -/
 theorem isDRegular_iff_not_exists_isNCPSolution {g : (ι → ℝ) → (ι → ℝ)} {d : ι → ℝ} :
     IsDRegular g d ↔ ¬ ∃ (x : ι → ℝ) (t : ℝ), x ≠ 0 ∧ 0 ≤ t ∧
@@ -407,12 +474,15 @@ def augmentedNCPMap (g : (ι → ℝ) → (ι → ℝ)) (d : ι → ℝ) (r : �
     (ι ⊕ Unit → ℝ) → (ι ⊕ Unit → ℝ) :=
   fun z ↦ Sum.elim (fun i ↦ g (z ∘ Sum.inl) i + z (Sum.inr ()) * d i)
     (fun _ ↦ r - d ⬝ᵥ (z ∘ Sum.inl))
+
 theorem augmentedNCPMap_def (g : (ι → ℝ) → (ι → ℝ)) (d : ι → ℝ) (r : ℝ) (z : ι ⊕ Unit → ℝ) :
     augmentedNCPMap g d r z = Sum.elim (fun i ↦ g (z ∘ Sum.inl) i + z (Sum.inr ()) * d i)
       (fun _ ↦ r - d ⬝ᵥ (z ∘ Sum.inl)) := rfl
+
 @[simp, grind =] theorem augmentedNCPMap_inl (g : (ι → ℝ) → (ι → ℝ)) (d : ι → ℝ) (r : ℝ)
     (z : ι ⊕ Unit → ℝ) (i : ι) :
     augmentedNCPMap g d r z (Sum.inl i) = g (z ∘ Sum.inl) i + z (Sum.inr ()) * d i := rfl
+
 @[simp, grind =] theorem augmentedNCPMap_inr (g : (ι → ℝ) → (ι → ℝ)) (d : ι → ℝ) (r : ℝ)
     (z : ι ⊕ Unit → ℝ) (u : Unit) :
     augmentedNCPMap g d r z (Sum.inr u) = r - d ⬝ᵥ (z ∘ Sum.inl) := rfl

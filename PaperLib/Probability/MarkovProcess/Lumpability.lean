@@ -75,10 +75,13 @@ variable {S : Type*} [DecidableEq S]
 
 /-- Generalized transition rate kernel agreeing with `Q` off-diagonal and `d` on the diagonal. -/
 def posRateKernel (Q : Matrix S S ℝ) (d : S → ℝ) (s t : S) : ℝ := if s = t then d s else Q s t
+
 theorem posRateKernel_def (Q : Matrix S S ℝ) (d : S → ℝ) (s t : S) :
     posRateKernel Q d s t = if s = t then d s else Q s t := rfl
+
 @[simp, grind =] theorem posRateKernel_diag (Q : Matrix S S ℝ) (d : S → ℝ) (s : S) :
     posRateKernel Q d s s = d s := by simp [posRateKernel_def]
+
 @[simp, grind =] theorem posRateKernel_of_ne (Q : Matrix S S ℝ) (d : S → ℝ) {s t : S}
     (hst : s ≠ t) : posRateKernel Q d s t = Q s t := by simp [posRateKernel_def, hst]
 
@@ -89,16 +92,21 @@ variable {S : Type*} [Fintype S]
 
 /-- Negative total rate `- ∑ t, qPos s t` out of state `s` for a generalized rate kernel `qPos`. -/
 def negOutRate (qPos : S → S → ℝ) (s : S) : ℝ := -∑ t : S, qPos s t
+
 theorem negOutRate_def (qPos : S → S → ℝ) (s : S) : negOutRate qPos s = -∑ t : S, qPos s t := rfl
+
 @[simp, grind =] theorem negOutRate_zero (s : S) : negOutRate (0 : S → S → ℝ) s = 0 := by
   simp [negOutRate_def]
+
 /-- `negOutRate` is nonpositive whenever `qPos` is entrywise nonnegative. -/
 theorem negOutRate_nonpos {qPos : S → S → ℝ} (hq : ∀ s t, 0 ≤ qPos s t) (s : S) :
     negOutRate qPos s ≤ 0 := neg_nonpos.mpr (Finset.sum_nonneg fun t _ ↦ hq s t)
+
 /-- Additivity of `ProbabilityTheory.negOutRate`. -/
 theorem negOutRate_add (q₁ q₂ : S → S → ℝ) (s : S) :
     negOutRate (fun u t ↦ q₁ u t + q₂ u t) s = negOutRate q₁ s + negOutRate q₂ s := by
   simp only [negOutRate_def, Finset.sum_add_distrib, neg_add]
+
 /-- Scalar homogeneity of `ProbabilityTheory.negOutRate`. -/
 theorem negOutRate_smul (c : ℝ) (qPos : S → S → ℝ) (s : S) :
     negOutRate (fun u t ↦ c * qPos u t) s = c * negOutRate qPos s := by
@@ -108,44 +116,56 @@ variable [DecidableEq S]
 
 /-- Diagonal compensating rate matrix `if s = t then negOutRate qPos s else 0`. -/
 def qNeg (qPos : S → S → ℝ) (s t : S) : ℝ := if s = t then negOutRate qPos s else 0
+
 theorem qNeg_def (qPos : S → S → ℝ) (s t : S) :
     qNeg qPos s t = if s = t then negOutRate qPos s else 0 := rfl
+
 @[simp, grind =] theorem qNeg_diag (qPos : S → S → ℝ) (s : S) :
     qNeg qPos s s = negOutRate qPos s := by simp [qNeg_def]
+
 @[simp, grind =] theorem qNeg_of_ne (qPos : S → S → ℝ) {s t : S} (hst : s ≠ t) :
     qNeg qPos s t = 0 := by simp [qNeg_def, hst]
+
 /-- Each row of `qNeg qPos` sums to `negOutRate qPos s`. -/
 theorem sum_qNeg_row (qPos : S → S → ℝ) (s : S) : ∑ t : S, qNeg qPos s t = negOutRate qPos s := by
   rw [Finset.sum_eq_single s (fun _ _ hts ↦ qNeg_of_ne qPos hts.symm) (by simp), qNeg_diag]
 
 /-- Standard conservative Markov rate matrix `Q = qPos + qNeg qPos`. -/
 def stdRateMatrix (qPos : S → S → ℝ) : Matrix S S ℝ := fun s t ↦ qPos s t + qNeg qPos s t
+
 theorem stdRateMatrix_def (qPos : S → S → ℝ) :
     stdRateMatrix qPos = fun s t ↦ qPos s t + qNeg qPos s t := rfl
+
 theorem stdRateMatrix_apply (qPos : S → S → ℝ) (s t : S) :
     stdRateMatrix qPos s t = qPos s t + qNeg qPos s t := rfl
+
 @[simp, grind =] theorem stdRateMatrix_of_ne (qPos : S → S → ℝ) {s t : S} (hst : s ≠ t) :
     stdRateMatrix qPos s t = qPos s t := by simp [stdRateMatrix_apply, hst]
+
 @[simp, grind =] theorem stdRateMatrix_diag (qPos : S → S → ℝ) (s : S) :
     stdRateMatrix qPos s s = -∑ t ∈ Finset.univ.erase s, qPos s t := by
   rw [stdRateMatrix_apply, qNeg_diag, negOutRate_def,
     ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ s)]
   ring
+
 /-- Every row of `stdRateMatrix qPos` sums to `0`. -/
 theorem sum_stdRateMatrix_row (qPos : S → S → ℝ) (s : S) :
     ∑ t : S, stdRateMatrix qPos s t = 0 := by
   simp only [stdRateMatrix_apply, Finset.sum_add_distrib, sum_qNeg_row, negOutRate_def,
     add_neg_cancel]
+
 @[simp, grind =] theorem stdRateMatrix_zero : stdRateMatrix (0 : S → S → ℝ) = 0 := by
   ext s t; by_cases hst : s = t
   · subst hst; simp
   · simp [hst]
+
 /-- Additivity of `ProbabilityTheory.stdRateMatrix`. -/
 theorem stdRateMatrix_add (q₁ q₂ : S → S → ℝ) :
     stdRateMatrix (fun s t ↦ q₁ s t + q₂ s t) = stdRateMatrix q₁ + stdRateMatrix q₂ := by
   ext s t; by_cases hst : s = t
   · subst hst; simp [Finset.sum_add_distrib]; ring
   · simp [hst]
+
 /-- Scalar homogeneity of `ProbabilityTheory.stdRateMatrix`. -/
 theorem stdRateMatrix_smul (c : ℝ) (qPos : S → S → ℝ) :
     stdRateMatrix (fun s t ↦ c * qPos s t) = c • stdRateMatrix qPos := by
@@ -182,10 +202,12 @@ theorem departureRate_stdRateMatrix (qPos : S → S → ℝ) (s : S) :
     Matrix.departureRate (stdRateMatrix qPos) s = outgoingRate qPos s := by
   rw [Matrix.departureRate_eq_neg_diag_of_row_sum (sum_stdRateMatrix_row qPos s),
     stdRateMatrix_diag, neg_neg, outgoingRate_def]
+
 /-- `outgoingRate (stdRateMatrix qPos)` agrees with `outgoingRate qPos`. -/
 theorem outgoingRate_stdRateMatrix (qPos : S → S → ℝ) (s : S) :
     outgoingRate (stdRateMatrix qPos) s = outgoingRate qPos s := by
   rw [← Matrix.departureRate_eq_outgoingRate, departureRate_stdRateMatrix]
+
 /-- `stdRateMatrix qPos` coincides with `ProbabilityTheory.jumpRateMatrix qPos`. -/
 theorem stdRateMatrix_eq_jumpRateMatrix (qPos : S → S → ℝ) :
     stdRateMatrix qPos = jumpRateMatrix qPos := by
@@ -248,11 +270,13 @@ def IsStronglyLumpable [Fintype S] [DecidableEq SHat] (M : Matrix S S ℝ) (φ :
   ∀ s₁ s₂ : S, φ s₁ = φ s₂ → ∀ y : SHat,
     ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), M s₁ t =
       ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), M s₂ t
+
 theorem isStronglyLumpable_def [Fintype S] [DecidableEq SHat] (M : Matrix S S ℝ) (φ : S → SHat) :
     IsStronglyLumpable M φ ↔
       ∀ s₁ s₂ : S, φ s₁ = φ s₂ → ∀ y : SHat,
         ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), M s₁ t =
           ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), M s₂ t := Iff.rfl
+
 @[simp, grind =] theorem isStronglyLumpable_iff [Fintype S] [DecidableEq SHat]
     (M : Matrix S S ℝ) (φ : S → SHat) :
     IsStronglyLumpable M φ ↔
@@ -283,14 +307,17 @@ theorem IsStronglyLumpable.add {M₁ M₂ : Matrix S S ℝ} {φ : S → SHat}
     (h₁ : IsStronglyLumpable M₁ φ) (h₂ : IsStronglyLumpable M₂ φ) :
     IsStronglyLumpable (M₁ + M₂) φ := fun s₁ s₂ hφ y ↦ by
   simp only [Matrix.add_apply, Finset.sum_add_distrib, h₁ s₁ s₂ hφ y, h₂ s₁ s₂ hφ y]
+
 /-- Negation preserves strong lumpability. -/
 theorem IsStronglyLumpable.neg {M : Matrix S S ℝ} {φ : S → SHat} (hM : IsStronglyLumpable M φ) :
     IsStronglyLumpable (-M) φ := fun s₁ s₂ hφ y ↦ by
   simp only [Matrix.neg_apply, Finset.sum_neg_distrib, hM s₁ s₂ hφ y]
+
 /-- Difference of two strongly lumpable matrices is strongly lumpable. -/
 theorem IsStronglyLumpable.sub {M₁ M₂ : Matrix S S ℝ} {φ : S → SHat}
     (h₁ : IsStronglyLumpable M₁ φ) (h₂ : IsStronglyLumpable M₂ φ) :
     IsStronglyLumpable (M₁ - M₂) φ := by rw [sub_eq_add_neg]; exact h₁.add h₂.neg
+
 /-- Scalar multiples preserve strong lumpability. -/
 theorem IsStronglyLumpable.smul {M : Matrix S S ℝ} {φ : S → SHat} (hM : IsStronglyLumpable M φ)
     (c : ℝ) : IsStronglyLumpable (c • M) φ := fun s₁ s₂ hφ y ↦ by
@@ -352,10 +379,12 @@ representatives (`lumpedMatrix_apply_eq`). -/
 noncomputable def lumpedMatrix (M : Matrix S S ℝ) (φ : S → SHat)
     (hφ : Function.Surjective φ) : Matrix SHat SHat ℝ :=
   fun x y ↦ ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), M (hφ.hasRightInverse.choose x) t
+
 theorem lumpedMatrix_def (M : Matrix S S ℝ) (φ : S → SHat) (hφ : Function.Surjective φ) :
     lumpedMatrix M φ hφ =
       fun x y ↦ ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), M (hφ.hasRightInverse.choose x) t :=
   rfl
+
 theorem lumpedMatrix_apply (M : Matrix S S ℝ) (φ : S → SHat) (hφ : Function.Surjective φ)
     (x y : SHat) :
     lumpedMatrix M φ hφ x y =
@@ -375,6 +404,7 @@ theorem lumpedMatrix_apply_map {M : Matrix S S ℝ} {φ : S → SHat} (hL : IsSt
 
 @[simp, grind =] theorem lumpedMatrix_zero (φ : S → SHat) (hφ : Function.Surjective φ) :
     lumpedMatrix (0 : Matrix S S ℝ) φ hφ = 0 := by ext x y; simp [lumpedMatrix_apply]
+
 @[simp, grind =] theorem lumpedMatrix_one [DecidableEq S] (φ : S → SHat)
     (hφ : Function.Surjective φ) : lumpedMatrix (1 : Matrix S S ℝ) φ hφ = 1 := by
   ext x y; rw [lumpedMatrix_apply, Finset.sum_filter]
@@ -382,28 +412,34 @@ theorem lumpedMatrix_apply_map {M : Matrix S S ℝ} {φ : S → SHat} (hL : IsSt
   have hgx : φ (g x) = x := hφ.hasRightInverse.choose_spec x
   rw [Finset.sum_eq_single (g x) (fun t _ htg ↦ by simp [Matrix.one_apply_ne htg.symm]) (by simp)]
   simp [Matrix.one_apply, hgx]
+
 /-- Additivity of `ProbabilityTheory.lumpedMatrix`. -/
 theorem lumpedMatrix_add (M₁ M₂ : Matrix S S ℝ) (φ : S → SHat) (hφ : Function.Surjective φ) :
     lumpedMatrix (M₁ + M₂) φ hφ = lumpedMatrix M₁ φ hφ + lumpedMatrix M₂ φ hφ := by
   ext x y; simp only [lumpedMatrix_apply, Matrix.add_apply, Finset.sum_add_distrib]
+
 /-- Negation commutes with `ProbabilityTheory.lumpedMatrix`. -/
 theorem lumpedMatrix_neg (M : Matrix S S ℝ) (φ : S → SHat) (hφ : Function.Surjective φ) :
     lumpedMatrix (-M) φ hφ = -lumpedMatrix M φ hφ := by
   ext x y; simp only [lumpedMatrix_apply, Matrix.neg_apply, Finset.sum_neg_distrib]
+
 /-- Subtraction commutes with `ProbabilityTheory.lumpedMatrix`. -/
 theorem lumpedMatrix_sub (M₁ M₂ : Matrix S S ℝ) (φ : S → SHat) (hφ : Function.Surjective φ) :
     lumpedMatrix (M₁ - M₂) φ hφ = lumpedMatrix M₁ φ hφ - lumpedMatrix M₂ φ hφ := by
   ext x y; simp only [lumpedMatrix_apply, Matrix.sub_apply, Finset.sum_sub_distrib]
+
 /-- Scalar multiplication commutes with `ProbabilityTheory.lumpedMatrix`. -/
 theorem lumpedMatrix_smul (c : ℝ) (M : Matrix S S ℝ) (φ : S → SHat) (hφ : Function.Surjective φ) :
     lumpedMatrix (c • M) φ hφ = c • lumpedMatrix M φ hφ := by
   ext x y; simp only [lumpedMatrix_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+
 /-- Affine Euler step compatibility: `lumpedMatrix (1 + Δ • Q) φ hφ = 1 + Δ • lumpedMatrix Q φ hφ`.
 -/
 theorem lumpedMatrix_one_add_smul [DecidableEq S] (Q : Matrix S S ℝ) (φ : S → SHat)
     (hφ : Function.Surjective φ) (Δ : ℝ) :
     lumpedMatrix (1 + Δ • Q) φ hφ = 1 + Δ • lumpedMatrix Q φ hφ := by
   rw [lumpedMatrix_add, lumpedMatrix_one, lumpedMatrix_smul]
+
 /-- Uniformization commutes with lumping. -/
 theorem lumpedMatrix_uniformizedChain [DecidableEq S] (Q : Matrix S S ℝ) (φ : S → SHat)
     (hφ : Function.Surjective φ) (Λ : ℝ) :
@@ -421,14 +457,17 @@ theorem mul_detKernel_apply (M : Matrix S S ℝ) (φ : S → SHat) (s : S) (y : 
 noncomputable def lumpedPosRate (qPos : S → S → ℝ) (φ : S → SHat)
     (hφ : Function.Surjective φ) (x y : SHat) : ℝ :=
   ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), qPos (hφ.hasRightInverse.choose x) t
+
 theorem lumpedPosRate_def (qPos : S → S → ℝ) (φ : S → SHat) (hφ : Function.Surjective φ)
     (x y : SHat) :
     lumpedPosRate qPos φ hφ x y =
       ∑ t ∈ Finset.univ.filter (fun t ↦ φ t = y), qPos (hφ.hasRightInverse.choose x) t := rfl
+
 /-- `lumpedPosRate` is entrywise nonnegative whenever `qPos` is entrywise nonnegative. -/
 theorem lumpedPosRate_nonneg {qPos : S → S → ℝ} (hq : ∀ s t, 0 ≤ qPos s t) (φ : S → SHat)
     (hφ : Function.Surjective φ) (x y : SHat) : 0 ≤ lumpedPosRate qPos φ hφ x y :=
   Finset.sum_nonneg fun t _ ↦ hq _ t
+
 /-- Representative independence of `lumpedPosRate` whenever `qPos` is strongly lumpable for `φ`. -/
 theorem lumpedPosRate_apply_eq {qPos : S → S → ℝ} {φ : S → SHat}
     (hL : IsStronglyLumpable qPos φ) (hφ : Function.Surjective φ) {s : S} {x : SHat}
@@ -632,13 +671,17 @@ variable [Fintype S] [DecidableEq SHat]
 /-- Pushforward (lumped) distribution `∑_{s : φ s = y} π s` along `φ : S → SHat`. -/
 def lumpedDist (π : S → ℝ) (φ : S → SHat) (y : SHat) : ℝ :=
   ∑ s ∈ Finset.univ.filter (fun s ↦ φ s = y), π s
+
 theorem lumpedDist_def (π : S → ℝ) (φ : S → SHat) :
     lumpedDist π φ = fun y ↦ ∑ s ∈ Finset.univ.filter (fun s ↦ φ s = y), π s := rfl
+
 @[simp, grind =] theorem lumpedDist_apply (π : S → ℝ) (φ : S → SHat) (y : SHat) :
     lumpedDist π φ y = ∑ s ∈ Finset.univ.filter (fun s ↦ φ s = y), π s := rfl
+
 /-- `lumpedDist` preserves entrywise nonnegativity. -/
 theorem lumpedDist_nonneg {π : S → ℝ} (hπ : ∀ s, 0 ≤ π s) (φ : S → SHat) (y : SHat) :
     0 ≤ lumpedDist π φ y := Finset.sum_nonneg fun s _ ↦ hπ s
+
 /-- Matrix-vector form of pushforward distributions: `lumpedDist π φ = π ᵥ* detKernel φ`. -/
 theorem lumpedDist_eq_vecMul_detKernel (π : S → ℝ) (φ : S → SHat) :
     lumpedDist π φ = π ᵥ* detKernel (R := ℝ) φ := by
@@ -653,9 +696,11 @@ theorem sum_lumpedDist (π : S → ℝ) (φ : S → SHat) :
   simp only [lumpedDist_apply]
   rw [Finset.sum_fiberwise_of_maps_to (s := Finset.univ) (t := Finset.univ) (g := φ)
     (fun _ _ ↦ Finset.mem_univ _)]
+
 /-- Pushforward of a probability weight vector is a probability weight vector. -/
 theorem isProbWeight_lumpedDist {π : S → ℝ} (hπ : IsProbWeight π) (φ : S → SHat) :
     IsProbWeight (lumpedDist π φ) := ⟨lumpedDist_nonneg hπ.1 φ, by rw [sum_lumpedDist, hπ.2]⟩
+
 /-- Pushforward action intertwining:
 `lumpedDist π φ ᵥ* lumpedMatrix M φ hφ = lumpedDist (π ᵥ* M) φ`. -/
 theorem vecMul_lumpedMatrix {M : Matrix S S ℝ} {φ : S → SHat} (hL : IsStronglyLumpable M φ)
@@ -663,18 +708,21 @@ theorem vecMul_lumpedMatrix {M : Matrix S S ℝ} {φ : S → SHat} (hL : IsStron
     lumpedDist π φ ᵥ* lumpedMatrix M φ hφ = lumpedDist (π ᵥ* M) φ := by
   rw [lumpedDist_eq_vecMul_detKernel, lumpedDist_eq_vecMul_detKernel, Matrix.vecMul_vecMul,
     ← mul_detKernel_eq_detKernel_mul_lumpedMatrix hL hφ, ← Matrix.vecMul_vecMul]
+
 /-- Pushforward of a stationary measure under a strongly lumpable matrix is stationary. -/
 theorem isStationaryMeasure_lumpedDist {P : Matrix S S ℝ} {φ : S → SHat}
     (hL : IsStronglyLumpable P φ) (hφ : Function.Surjective φ) {π : S → ℝ}
     (hπ : IsStationaryMeasure P π) :
     IsStationaryMeasure (lumpedMatrix P φ hφ) (lumpedDist π φ) := by
   rw [isStationaryMeasure_iff, vecMul_lumpedMatrix hL hφ, hπ]
+
 /-- Pushforward of a DTMC stationary probability distribution under a strongly lumpable matrix. -/
 theorem isDTMCStationary_lumpedDist {P : Matrix S S ℝ} {φ : S → SHat}
     (hL : IsStronglyLumpable P φ) (hφ : Function.Surjective φ) {π : S → ℝ}
     (hπ : IsDTMCStationary P π) : IsDTMCStationary (lumpedMatrix P φ hφ) (lumpedDist π φ) := by
   refine ⟨isProbWeight_lumpedDist hπ.1 φ, fun y ↦ ?_⟩
   exact congr_fun (isStationaryMeasure_lumpedDist hL hφ (funext hπ.2)) y
+
 /-- Pushforward of a left-annihilated measure (`π ᵥ* Q = 0`) is left-annihilated by the lumped
 generator. -/
 theorem vecMul_lumpedMatrix_eq_zero {Q : Matrix S S ℝ} {φ : S → SHat}
@@ -748,23 +796,30 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, D
 /-- Coordinate lift of `M : Matrix (S i) (S i) ℝ` to `∀ j, S j`, fixing all coordinates `j ≠ i`. -/
 def liftGenerator (i : ι) (M : Matrix (S i) (S i) ℝ) : Matrix (∀ j, S j) (∀ j, S j) ℝ :=
   fun s s' ↦ if ∀ j, j ≠ i → s j = s' j then M (s i) (s' i) else 0
+
 theorem liftGenerator_def (i : ι) (M : Matrix (S i) (S i) ℝ) :
     liftGenerator i M = fun s s' ↦ if ∀ j, j ≠ i → s j = s' j then M (s i) (s' i) else 0 := rfl
+
 theorem liftGenerator_apply (i : ι) (M : Matrix (S i) (S i) ℝ) (s s' : ∀ j, S j) :
     liftGenerator i M s s' = if ∀ j, j ≠ i → s j = s' j then M (s i) (s' i) else 0 := rfl
+
 @[simp, grind =] theorem liftGenerator_apply_update (i : ι) (M : Matrix (S i) (S i) ℝ)
     (s : ∀ j, S j) (v : S i) : liftGenerator i M s (Function.update s i v) = M (s i) v := by
   rw [liftGenerator_apply, ite_eq_left fun j hj ↦ (Function.update_of_ne hj v s).symm,
     Function.update_self]
+
 @[simp, grind =] theorem liftGenerator_apply_diag (i : ι) (M : Matrix (S i) (S i) ℝ)
     (s : ∀ j, S j) : liftGenerator i M s s = M (s i) (s i) := by
   rw [liftGenerator_apply, ite_eq_left fun _ _ ↦ rfl]
+
 /-- `liftGenerator i M s s'` vanishes whenever `s` and `s'` differ at some coordinate `j ≠ i`. -/
 theorem liftGenerator_apply_of_ne (i : ι) (M : Matrix (S i) (S i) ℝ) {s s' : ∀ j, S j} {j : ι}
     (hji : j ≠ i) (hneq : s j ≠ s' j) : liftGenerator i M s s' = 0 := by
   rw [liftGenerator_apply, ite_eq_right fun h ↦ hneq (h j hji)]
+
 @[simp, grind =] theorem liftGenerator_zero (i : ι) :
     liftGenerator i (0 : Matrix (S i) (S i) ℝ) = 0 := by ext s s'; simp [liftGenerator_apply]
+
 @[simp, grind =] theorem liftGenerator_one (i : ι) :
     liftGenerator i (1 : Matrix (S i) (S i) ℝ) = 1 := by
   ext s s'
@@ -778,12 +833,14 @@ theorem liftGenerator_apply_of_ne (i : ι) (M : Matrix (S i) (S i) ℝ) {s s' : 
         · exact hother j hj, fun h ↦ congr_fun h i⟩
     simp [heq]
   · rw [ite_eq_right hother, Matrix.one_apply_ne fun h ↦ hother fun j _ ↦ congr_fun h j]
+
 /-- Additivity of `ProbabilityTheory.liftGenerator`. -/
 theorem liftGenerator_add (i : ι) (A B : Matrix (S i) (S i) ℝ) :
     liftGenerator i (A + B) = liftGenerator i A + liftGenerator i B := by
   ext s s'
   change liftGenerator i (A + B) s s' = liftGenerator i A s s' + liftGenerator i B s s'
   simp only [liftGenerator_apply, Matrix.add_apply]; split_ifs <;> simp
+
 /-- Scalar homogeneity of `ProbabilityTheory.liftGenerator`. -/
 theorem liftGenerator_smul (i : ι) (c : ℝ) (A : Matrix (S i) (S i) ℝ) :
     liftGenerator i (c • A) = c • liftGenerator i A := by
@@ -794,14 +851,18 @@ theorem liftGenerator_smul (i : ι) (c : ℝ) (A : Matrix (S i) (S i) ℝ) :
 /-- Independent product (Kronecker sum) generator `∑ i, liftGenerator i (Q i)` on `∀ j, S j`. -/
 def productGenerator (Q : ∀ i, Matrix (S i) (S i) ℝ) : Matrix (∀ j, S j) (∀ j, S j) ℝ :=
   ∑ i : ι, liftGenerator i (Q i)
+
 theorem productGenerator_def (Q : ∀ i, Matrix (S i) (S i) ℝ) :
     productGenerator Q = ∑ i : ι, liftGenerator i (Q i) := rfl
+
 theorem productGenerator_apply (Q : ∀ i, Matrix (S i) (S i) ℝ) (s s' : ∀ j, S j) :
     productGenerator Q s s' = ∑ i : ι, liftGenerator i (Q i) s s' := by
   rw [productGenerator_def, Matrix.sum_apply]
+
 @[simp, grind =] theorem productGenerator_apply_diag (Q : ∀ i, Matrix (S i) (S i) ℝ)
     (s : ∀ j, S j) : productGenerator Q s s = ∑ i : ι, Q i (s i) (s i) := by
   simp [productGenerator_apply]
+
 /-- Single-coordinate off-diagonal entry of `productGenerator Q`. -/
 theorem productGenerator_apply_update_ne (Q : ∀ i, Matrix (S i) (S i) ℝ) (s : ∀ j, S j) (i : ι)
     {v : S i} (hv : v ≠ s i) : productGenerator Q s (Function.update s i v) = Q i (s i) v := by
@@ -809,6 +870,7 @@ theorem productGenerator_apply_update_ne (Q : ∀ i, Matrix (S i) (S i) ℝ) (s 
   · exact liftGenerator_apply_update i (Q i) s v
   · intro k _ hki; exact liftGenerator_apply_of_ne k (Q k) hki.symm (by simpa using hv.symm)
   · simp
+
 /-- `productGenerator Q s s'` vanishes whenever `s` and `s'` differ in at least two coordinates. -/
 theorem productGenerator_apply_of_two_ne (Q : ∀ i, Matrix (S i) (S i) ℝ) {s s' : ∀ j, S j}
     {i₁ i₂ : ι} (h12 : i₁ ≠ i₂) (h1 : s i₁ ≠ s' i₁) (h2 : s i₂ ≠ s' i₂) :
@@ -1061,9 +1123,12 @@ variable {ι : Type*} [Fintype ι] {S : ι → Type*}
 
 /-- Product weight vector `productDist π s = ∏ i, π i (s i)` on `∀ i, S i`. -/
 def productDist (π : ∀ i, S i → ℝ) (s : ∀ i, S i) : ℝ := ∏ i : ι, π i (s i)
+
 theorem productDist_def (π : ∀ i, S i → ℝ) : productDist π = fun s ↦ ∏ i : ι, π i (s i) := rfl
+
 @[simp, grind =] theorem productDist_apply (π : ∀ i, S i → ℝ) (s : ∀ i, S i) :
     productDist π s = ∏ i : ι, π i (s i) := rfl
+
 /-- `productDist π` is nonnegative whenever every marginal `π i` is nonnegative. -/
 theorem productDist_nonneg {π : ∀ i, S i → ℝ} (hπ : ∀ i v, 0 ≤ π i v) (s : ∀ i, S i) :
     0 ≤ productDist π s := Finset.prod_nonneg fun i _ ↦ hπ i (s i)
@@ -1073,6 +1138,7 @@ variable [DecidableEq ι] [∀ i, Fintype (S i)]
 /-- Total mass of `productDist π` equals the product of the marginal total masses. -/
 theorem sum_productDist (π : ∀ i, S i → ℝ) :
     ∑ s : ∀ i, S i, productDist π s = ∏ i : ι, ∑ v : S i, π i v := (Fintype.prod_sum π).symm
+
 /-- Product of probability weights is a probability weight on the product state space. -/
 theorem isProbWeight_productDist {π : ∀ i, S i → ℝ} (hπ : ∀ i, IsProbWeight (π i)) :
     IsProbWeight (productDist π) :=

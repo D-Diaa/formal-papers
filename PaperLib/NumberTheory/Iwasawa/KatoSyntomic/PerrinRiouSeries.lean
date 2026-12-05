@@ -77,10 +77,13 @@ scoped instance instModuleFormalDSeries {K D : Type*} [Semiring K] [AddCommGroup
 
 @[scoped simp] theorem FormalDSeries.zero_coeff {D : Type*} [AddCommGroup D] (n : ℕ) :
     (0 : FormalDSeries D).coeff n = 0 := rfl
+
 @[scoped simp] theorem FormalDSeries.add_coeff {D : Type*} [AddCommGroup D]
     (F G : FormalDSeries D) (n : ℕ) : (F + G).coeff n = F.coeff n + G.coeff n := rfl
+
 @[scoped simp] theorem FormalDSeries.sub_coeff {D : Type*} [AddCommGroup D]
     (F G : FormalDSeries D) (n : ℕ) : (F - G).coeff n = F.coeff n - G.coeff n := rfl
+
 @[scoped simp] theorem FormalDSeries.smul_coeff {K D : Type*} [Semiring K] [AddCommGroup D]
     [Module K D] (c : K) (F : FormalDSeries D) (n : ℕ) : (c • F).coeff n = c • F.coeff n := rfl
 
@@ -161,8 +164,10 @@ variable {K D D' : Type*} [CommRing K] [AddCommGroup D] [Module K D]
 
 @[scoped simp] theorem coeff_zero_augmentSeries (F : FormalDSeries D) :
     (augmentSeries K D F).coeff 0 = 0 := rfl
+
 @[scoped simp] theorem coeff_pureSeries (f : K⟦X⟧) (v : D) (n : ℕ) :
     (pureSeries K D f v).coeff n = PowerSeries.coeff n f • v := rfl
+
 @[scoped simp] theorem constantTerm_pureSeries (f : K⟦X⟧) (v : D) :
     constantTerm K D (pureSeries K D f v) = PowerSeries.constantCoeff f • v := by
   change PowerSeries.coeff 0 f • v = PowerSeries.constantCoeff f • v
@@ -176,6 +181,7 @@ def mapSeries (u : D →ₗ[K] D') : FormalDSeries D →ₗ[K] FormalDSeries D' 
 
 @[scoped simp] theorem coeff_mapSeries (u : D →ₗ[K] D') (F : FormalDSeries D) (n : ℕ) :
     (mapSeries u F).coeff n = u (F.coeff n) := rfl
+
 theorem constantTerm_mapSeries (u : D →ₗ[K] D') (F : FormalDSeries D) :
     constantTerm K D' (mapSeries u F) = u (constantTerm K D F) := rfl
 
@@ -239,6 +245,7 @@ theorem scalarTateDiff_one_add_X_pow (a : ℕ) :
 
 @[scoped simp] theorem coeff_tateDiffOp (F : FormalDSeries D) (n : ℕ) :
     (tateDiffOp K D F).coeff n = ((n + 1 : K) • F.coeff (n + 1)) + ((n : K) • F.coeff n) := rfl
+
 @[scoped simp] theorem tateDiffOp_augmentSeries (F : FormalDSeries D) :
     tateDiffOp K D (augmentSeries K D F) = tateDiffOp K D F := by
   refine FormalDSeries.ext fun n ↦ ?_
@@ -272,7 +279,9 @@ theorem evalTwist_apply (j : ℕ) (F : FormalDSeries D) :
   change constantTerm K D ((tateDiffOp K D ^ j) F) = _
   rw [pow_apply_eq_iterate]
   rfl
+
 @[scoped simp] theorem evalTwist_zero (F : FormalDSeries D) : evalTwist K D 0 F = F.coeff 0 := rfl
+
 @[scoped simp] theorem evalTwist_one (F : FormalDSeries D) : evalTwist K D 1 F = F.coeff 1 := by
   rw [evalTwist_apply, Function.iterate_one, coeff_tateDiffOp]
   simp only [Nat.cast_zero, zero_add, one_smul, zero_smul, add_zero]
@@ -320,6 +329,7 @@ theorem evalTwist_binomialDSeries {R : Type*} [CommRing R] [BinomialRing R] [Alg
 theorem binomialDSeries_intCast_eq_groupLikeDSeries (a : ℕ) (v : D) :
     binomialDSeries K D (a : ℤ) v = groupLikeDSeries K D a v := by
   rw [binomialDSeries, groupLikeDSeries, PowerSeries.binomialSeries_nat]
+
 theorem tateDiffOp_groupLikeDSeries (a : ℕ) (v : D) :
     tateDiffOp K D (groupLikeDSeries K D a v) = (a : K) • groupLikeDSeries K D a v := by
   rw [groupLikeDSeries, tateDiffOp_pureSeries, scalarTateDiff_one_add_X_pow, map_smul,
@@ -336,6 +346,7 @@ end FormalDSeriesLemmas
 theorem hasSubst_omegaSeries_one (K : Type*) [CommRing K] (p : ℕ) :
     PowerSeries.HasSubst (Iwasawa.omegaSeries p K 1) :=
   PowerSeries.HasSubst.of_constantCoeff_zero' (Iwasawa.constantCoeff_omegaSeries p K 1)
+
 theorem coeff_omegaSeries_one_pow_of_lt (K : Type*) [CommRing K] (p : ℕ) {n d : ℕ} (hnd : n < d) :
     PowerSeries.coeff n (Iwasawa.omegaSeries p K 1 ^ d) = 0 := by
   obtain ⟨g, hg⟩ := pow_dvd_pow_of_dvd
@@ -426,6 +437,7 @@ variable {K D D' : Type*} [CommRing K] [AddCommGroup D] [Module K D]
   change (∑ d ∈ Finset.range 1,
     PowerSeries.coeff 0 (Iwasawa.omegaSeries p K 1 ^ d) • F.coeff d) = F.coeff 0
   rw [Finset.sum_range_one, pow_zero, PowerSeries.coeff_zero_eq_constantCoeff, map_one, one_smul]
+
 theorem mapSeries_frobeniusStretch (u : D →ₗ[K] D') (p : ℕ) (F : FormalDSeries D) :
     mapSeries u (frobeniusStretch K D p F) = frobeniusStretch K D' p (mapSeries u F) := by
   refine FormalDSeries.ext fun n ↦ ?_
@@ -455,6 +467,7 @@ theorem frobeniusStretch_pureSeries (p : ℕ) (f : K⟦X⟧) (v : D) :
     exact hd rfl
   rw [finsum_eq_sum_of_support_subset _ hsupp, Finset.sum_smul]
   exact Finset.sum_congr rfl fun d _ ↦ by rw [smul_eq_mul, mul_comm, mul_smul]
+
 theorem frobeniusStretch_pureSeries_X_pow (p d : ℕ) (v : D) :
     frobeniusStretch K D p (pureSeries K D (PowerSeries.X ^ d) v) =
       pureSeries K D (Iwasawa.omegaSeries p K 1 ^ d) v := by
@@ -463,10 +476,12 @@ theorem frobeniusStretch_pureSeries_X_pow (p d : ℕ) (v : D) :
     rw [scalarFrobeniusStretch, PowerSeries.coe_substAlgHom]
     exact PowerSeries.subst_X (R := K) (hasSubst_omegaSeries_one K p)
   rw [hX]
+
 theorem frobeniusStretch_groupLikeDSeries (p a : ℕ) (v : D) :
     frobeniusStretch K D p (groupLikeDSeries K D a v) = groupLikeDSeries K D (p * a) v := by
   rw [groupLikeDSeries, frobeniusStretch_pureSeries, scalarFrobeniusStretch_one_add_X_pow,
     groupLikeDSeries]
+
 theorem tateDiffOp_frobeniusStretch_groupLikeDSeries (p a : ℕ) (v : D) :
     tateDiffOp K D (frobeniusStretch K D p (groupLikeDSeries K D a v)) =
       ((p * a : ℕ) : K) • frobeniusStretch K D p (groupLikeDSeries K D a v) := by
@@ -532,6 +547,7 @@ theorem tateDiffOp_frobeniusStretch (p : ℕ) (F : FormalDSeries D) :
     simp only [G, map_sum, Finset.smul_sum]
     exact Finset.sum_congr rfl fun d _ ↦ hmon d (F.coeff d)
   rw [hLHS, hRHS, hG_id]
+
 theorem pow_tateDiffOp_frobeniusStretch (p j : ℕ) (F : FormalDSeries D) :
     (tateDiffOp K D ^ j) (frobeniusStretch K D p F) =
       ((p : K) ^ j) • frobeniusStretch K D p ((tateDiffOp K D ^ j) F) := by
@@ -551,36 +567,45 @@ theorem evalTwist_frobeniusStretch (p j : ℕ) (F : FormalDSeries D) :
 /-- Denominator Euler operator `1 - p^(-j) φ` on `D` at cyclotomic twist `j : ℕ`. -/
 def eulerDenomEnd (M : CrystallinePhiModule K D) (j : ℕ) : Module.End K D :=
   LinearMap.id - ((M.primeUnit⁻¹ : Kˣ).val ^ j) • M.frobenius.toLinearMap
+
 /-- Numerator Euler operator `1 - p^(j - 1) φ⁻¹` on `D` at cyclotomic twist `j : ℕ`. -/
 def eulerNumerEnd (M : CrystallinePhiModule K D) (j : ℕ) : Module.End K D :=
   LinearMap.id - ((M.primeUnit ^ ((j : ℤ) - 1) : Kˣ).val) • M.frobenius.symm.toLinearMap
+
 /-- Syntomic twist Euler regulator `(1 - p^(-j) φ)⁻¹ ∘ (1 - p^(j - 1) φ⁻¹)` on `D`. -/
 def syntomicTwistRegulator (M : CrystallinePhiModule K D) (j : ℕ) (u_j : D ≃ₗ[K] D) : D →ₗ[K] D :=
   u_j.symm.toLinearMap ∘ₗ eulerNumerEnd M j
+
 /-- Weighted Perrin-Riou--Kato critical regulator `(1 / (j - 1)!) • syntomicTwistRegulator`. -/
 noncomputable def criticalRegulator {F_K V : Type*} [Field F_K] [AddCommGroup V] [Module F_K V]
     (M : CrystallinePhiModule F_K V) (j : ℕ) (u_j : V ≃ₗ[F_K] V) : V →ₗ[F_K] V :=
   (((j - 1).factorial : F_K)⁻¹) • syntomicTwistRegulator M j u_j
+
 /-- Euler regularity of `M` at twist `j`: `1 - p^(-j) φ` is a unit in `Module.End K D`. -/
 def CrystallinePhiModule.IsEulerRegularAt (M : CrystallinePhiModule K D) (j : ℕ) : Prop :=
   IsUnit (eulerDenomEnd M j)
+
 /-- Linear equivalence `D ≃ₗ[K] D` representing `1 - p^(-j) φ` from `M.IsEulerRegularAt j`. -/
 noncomputable def CrystallinePhiModule.IsEulerRegularAt.equiv
     {M : CrystallinePhiModule K D} {j : ℕ} (h : M.IsEulerRegularAt j) : D ≃ₗ[K] D :=
   LinearEquiv.ofLinearMap (eulerDenomEnd M j) h.unit.inv
     (LinearMap.ext (Module.End.isUnit_apply_inv_apply_of_isUnit h))
     (LinearMap.ext (Module.End.isUnit_inv_apply_apply_of_isUnit h))
+
 @[scoped simp] theorem CrystallinePhiModule.IsEulerRegularAt.toLinearMap_equiv
     {M : CrystallinePhiModule K D} {j : ℕ} (h : M.IsEulerRegularAt j) :
     h.equiv.toLinearMap = eulerDenomEnd M j := rfl
+
 /-- Positive-integer slope regularity: `1 - p^(-n) φ` is invertible on `D` for every `n ≥ 1`. -/
 def CrystallinePhiModule.IsSlopeRegular (M : CrystallinePhiModule K D) : Prop :=
   ∀ n : ℕ, 1 ≤ n → M.IsEulerRegularAt n
+
 /-- Coleman `p`-stabilization operator `F - p⁻¹ • (φ⁻¹ ⊗ φ_cyc)(F)` on `FormalDSeries D`. -/
 noncomputable def colemanStabilize (M : CrystallinePhiModule K D) :
     FormalDSeries D →ₗ[K] FormalDSeries D :=
   LinearMap.id - (M.primeUnit⁻¹ : Kˣ).val •
     (mapSeries M.frobenius.symm.toLinearMap ∘ₗ frobeniusStretch K D M.primeNat)
+
 /-- Frobenius pullback difference operator `φ_cyc(L) - φ(L)` on `FormalDSeries D`. -/
 noncomputable def frobeniusPullbackDiff (M : CrystallinePhiModule K D) :
     FormalDSeries D →ₗ[K] FormalDSeries D :=
@@ -743,6 +768,7 @@ noncomputable def bigLogarithm (M : CrystallinePhiModule K D) (hM : M.IsSlopeReg
         sub_self]
     · rw [map_sub, frobPullback_solve M hM (c • F), map_smul (frobeniusPullbackDiff M),
         frobPullback_solve M hM F, map_smul, map_smul, map_smul, RingHom.id_apply, sub_self]
+
 theorem frobeniusPullbackDiff_bigLogarithm (M : CrystallinePhiModule K D) (hM : M.IsSlopeRegular)
     (F : FormalDSeries D) : frobeniusPullbackDiff M (bigLogarithm M hM F) =
       frobeniusStretch K D M.primeNat (colemanStabilize M (augmentSeries K D F)) :=
@@ -820,11 +846,13 @@ noncomputable def finiteLayerNormMap (p : ℕ) [Fact p.Prime] (K : Type*) [CommR
     {m n : ℕ} (hmn : m ≤ n) (P : K[X]) :
     finiteLayerNormMap p K hmn (Ideal.Quotient.mk (Ideal.span {Iwasawa.omegaPoly p K m}) P) =
       Ideal.Quotient.mk (Ideal.span {Iwasawa.omegaPoly p K n}) (Iwasawa.nuPoly p K m n * P) := rfl
+
 @[scoped simp] theorem finiteLayerNormMap_self (p : ℕ) [Fact p.Prime] (K : Type*) [CommRing K]
     (n : ℕ) : finiteLayerNormMap p K (le_rfl : n ≤ n) = LinearMap.id := by
   refine LinearMap.ext fun x ↦ ?_
   obtain ⟨P, rfl⟩ := Ideal.Quotient.mk_surjective x
   rw [finiteLayerNormMap_mk, Iwasawa.nuPoly_self, one_mul, LinearMap.id_apply]
+
 theorem finiteLayerNormMap_comp (p : ℕ) [Fact p.Prime] (K : Type*) [CommRing K]
     {k m n : ℕ} (hkm : k ≤ m) (hmn : m ≤ n) :
     finiteLayerNormMap p K hmn ∘ₗ finiteLayerNormMap p K hkm =
@@ -834,10 +862,12 @@ theorem finiteLayerNormMap_comp (p : ℕ) [Fact p.Prime] (K : Type*) [CommRing K
   rw [LinearMap.coe_comp, Function.comp_apply, finiteLayerNormMap_mk, finiteLayerNormMap_mk,
     finiteLayerNormMap_mk, ← mul_assoc, mul_comm (Iwasawa.nuPoly p K m n),
     Iwasawa.nuPoly_mul_nuPoly p K hkm hmn]
+
 theorem scalarFrobeniusStretch_omegaSeries (K : Type*) [CommRing K] (p n : ℕ) :
     scalarFrobeniusStretch K p (Iwasawa.omegaSeries p K n) = Iwasawa.omegaSeries p K (n + 1) := by
   rw [Iwasawa.omegaSeries_eq_one_add_X_pow_sub_one, Iwasawa.omegaSeries_eq_one_add_X_pow_sub_one,
     map_sub, map_one, scalarFrobeniusStretch_one_add_X_pow, pow_succ']
+
 theorem scalarFrobeniusStretch_nuSeries (p : ℕ) [Fact p.Prime] (K : Type*) [CommRing K]
     {m n : ℕ} (hmn : m ≤ n) : scalarFrobeniusStretch K p (Iwasawa.nuSeries p K m n) =
       Iwasawa.nuSeries p K (m + 1) (n + 1) := by
@@ -853,13 +883,16 @@ variable {K L D : Type*} [CommRing K] [CommRing L] [Algebra K L] [AddCommGroup D
 /-- Finite-layer cyclotomic-shift evaluation `P(X) ↦ P(ζ - 1)` of `P ∈ K[X]` in `L`. -/
 noncomputable def evalAtCyclotomicShift (P : K[X]) (ζ : L) : L :=
   Polynomial.aeval (ζ - 1) P
+
 @[scoped simp] theorem evalAtCyclotomicShift_one_add_X_pow (a : ℕ) (ζ : L) :
     evalAtCyclotomicShift ((1 + Polynomial.X : K[X]) ^ a) ζ = ζ ^ a := by
   simp only [evalAtCyclotomicShift, map_pow, map_add, map_one, Polynomial.aeval_X, add_sub_cancel]
+
 theorem evalAtCyclotomicShift_omegaPoly_eq_zero (p n : ℕ) {ζ : L} (hζ : ζ ^ p ^ n = 1) :
     evalAtCyclotomicShift (Iwasawa.omegaPoly p K n) ζ = 0 := by
   rw [evalAtCyclotomicShift, Iwasawa.omegaPoly_def, map_sub, map_pow, map_add, map_one,
     Polynomial.aeval_X, add_sub_cancel, hζ, sub_self]
+
 theorem evalAtCyclotomicShift_eq_of_omegaPoly_dvd_sub (p n : ℕ) {P Q : K[X]}
     (hdvd : Iwasawa.omegaPoly p K n ∣ P - Q) {ζ : L} (hζ : ζ ^ p ^ n = 1) :
     evalAtCyclotomicShift P ζ = evalAtCyclotomicShift Q ζ := by
@@ -877,6 +910,7 @@ noncomputable def finiteLayerEvalAlgHom (p n : ℕ) (ζ : L) (hζ : ζ ^ p ^ n =
       obtain ⟨Q, rfl⟩ := hP
       rw [map_mul, ← evalAtCyclotomicShift, evalAtCyclotomicShift_omegaPoly_eq_zero p n hζ,
         zero_mul])
+
 @[scoped simp] theorem finiteLayerEvalAlgHom_mk (p n : ℕ) (ζ : L) (hζ : ζ ^ p ^ n = 1) (P : K[X]) :
     finiteLayerEvalAlgHom p n ζ hζ
       (Ideal.Quotient.mk (Ideal.span {Iwasawa.omegaPoly p K n}) P) =
@@ -1146,6 +1180,7 @@ theorem ratWeightFourCMThree_quadratic_and_irreducible :
       linarith
     have hx0 : x = 0 := by rw [h2, hy0, mul_zero]
     exact hv (Prod.ext hx0 hy0)
+
 theorem isSlopeRegular_ratWeightFourCMThree : ratWeightFourCMThree.IsSlopeRegular := fun n _ ↦ by
   let r : ℚ := (3 : ℚ)⁻¹ ^ n
   let d : ℚ := 1 + 27 * r ^ 2

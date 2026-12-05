@@ -124,17 +124,20 @@ theorem hasPseudoDimLe_of_finrank_le {ℱ : Set (α → ℝ)} {k : ℕ} (Φ : α
     (hℱ : ∀ f ∈ ℱ, ∃ ℓ : W →ₗ[ℝ] ℝ, ∀ a, f a = ℓ (Φ a)) (hk : Module.finrank ℝ W ≤ k) :
     HasPseudoDimLe ℱ k :=
   hasPseudoDimLe_iff.mpr (not_pseudoShatters_of_finrank_lt Φ hℱ (Nat.lt_succ_of_le hk))
+
 /-- Exact `Module.finrank ℝ W` specialization of `hasPseudoDimLe_of_finrank_le`. -/
 theorem hasPseudoDimLe_finrank {ℱ : Set (α → ℝ)} (Φ : α → W)
     (hℱ : ∀ f ∈ ℱ, ∃ ℓ : W →ₗ[ℝ] ℝ, ∀ a, f a = ℓ (Φ a)) :
     HasPseudoDimLe ℱ (Module.finrank ℝ W) :=
   hasPseudoDimLe_of_finrank_le Φ hℱ le_rfl
+
 /-- `ℕ∞`-valued pseudo-dimension bound $\mathrm{Pdim}(\mathcal{F}) \le k$ under linear-feature
 factorization with $\dim_{\mathbb{R}} W \le k$. -/
 theorem pseudoDim_le_of_finrank_le {ℱ : Set (α → ℝ)} {k : ℕ} (Φ : α → W)
     (hℱ : ∀ f ∈ ℱ, ∃ ℓ : W →ₗ[ℝ] ℝ, ∀ a, f a = ℓ (Φ a)) (hk : Module.finrank ℝ W ≤ k) :
     pseudoDim ℱ ≤ (k : ℕ∞) :=
   pseudoDim_le_iff_hasPseudoDimLe.mpr (hasPseudoDimLe_of_finrank_le Φ hℱ hk)
+
 /-- Exact `ℕ∞`-valued pseudo-dimension bound $\mathrm{Pdim}(\mathcal{F}) \le \dim_{\mathbb{R}} W$
 under linear-feature factorization. -/
 theorem pseudoDim_le_finrank {ℱ : Set (α → ℝ)} (Φ : α → W)
@@ -182,11 +185,13 @@ theorem hasPseudoDimLe_submodule (V : Submodule ℝ (α → ℝ)) [FiniteDimensi
   refine hasPseudoDimLe_of_finrank_le Φ
     (fun f hf ↦ ⟨LinearMap.applyₗ (⟨f, hf⟩ : V), fun _ ↦ rfl⟩) ?_
   rw [Subspace.dual_finrank_eq]
+
 /-- `ℕ∞`-valued pseudo-dimension bound $\mathrm{Pdim}(V) \le \dim_{\mathbb{R}} V$ for any
 finite-dimensional subspace $V \subseteq (\alpha \to \mathbb{R})$. -/
 theorem pseudoDim_submodule_le (V : Submodule ℝ (α → ℝ)) [FiniteDimensional ℝ V] :
     pseudoDim (V : Set (α → ℝ)) ≤ (Module.finrank ℝ V : ℕ∞) :=
   pseudoDim_le_iff_hasPseudoDimLe.mpr (hasPseudoDimLe_submodule V)
+
 /-- **Dudley–Pollard vector-space VC-dimension bound**: for any finite-dimensional subspace
 $V \subseteq (\alpha \to \mathbb{R})$, $\{\{a \in \alpha \mid 0 < f(a)\} : f \in V\}$ has VC
 dimension at most $\dim_{\mathbb{R}} V$. -/
@@ -204,10 +209,12 @@ polynomials of total degree at most $D$. -/
 @[expose] def polynomialEvalClass (d D : ℕ) : Set ((Fin d → ℝ) → ℝ) :=
   {f | ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D,
     ∀ x : Fin d → ℝ, f x = MvPolynomial.eval x p}
+
 lemma polynomialEvalClass_def (d D : ℕ) :
     polynomialEvalClass d D =
       {f | ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D,
         ∀ x : Fin d → ℝ, f x = MvPolynomial.eval x p} := rfl
+
 theorem mem_polynomialEvalClass_iff {d D : ℕ} {f : (Fin d → ℝ) → ℝ} :
     f ∈ polynomialEvalClass d D ↔
       ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D,
@@ -219,9 +226,11 @@ theorem eval_mem_polynomialEvalClass {d D : ℕ} {p : MvPolynomial (Fin d) ℝ}
     (hp : p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D) :
     (fun x : Fin d → ℝ ↦ MvPolynomial.eval x p) ∈ polynomialEvalClass d D :=
   ⟨p, hp, fun _ ↦ rfl⟩
+
 /-- `polynomialEvalClass d D` is nonempty for all $d, D \in \mathbb{N}$ (containing $0$). -/
 theorem polynomialEvalClass_nonempty (d D : ℕ) : (polynomialEvalClass d D).Nonempty :=
   ⟨0, 0, Submodule.zero_mem _, fun _ ↦ by simp⟩
+
 /-- Degree monotonicity of `polynomialEvalClass` under $D_1 \le D_2$. -/
 theorem polynomialEvalClass_mono {d D₁ D₂ : ℕ} (hD : D₁ ≤ D₂) :
     polynomialEvalClass d D₁ ⊆ polynomialEvalClass d D₂ := fun _ ⟨p, hp, hf⟩ ↦
@@ -234,10 +243,12 @@ of total degree at most $D$. -/
 @[expose] def polynomialSublevelClass (d D : ℕ) : Set (Set (Fin d → ℝ)) :=
   {C | ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D,
     C = {x : Fin d → ℝ | 0 < MvPolynomial.eval x p}}
+
 lemma polynomialSublevelClass_def (d D : ℕ) :
     polynomialSublevelClass d D =
       {C | ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D,
         C = {x : Fin d → ℝ | 0 < MvPolynomial.eval x p}} := rfl
+
 theorem mem_polynomialSublevelClass_iff {d D : ℕ} {C : Set (Fin d → ℝ)} :
     C ∈ polynomialSublevelClass d D ↔
       ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D,
@@ -249,10 +260,12 @@ theorem posSet_eval_mem_polynomialSublevelClass {d D : ℕ} {p : MvPolynomial (F
     (hp : p ∈ MvPolynomial.restrictTotalDegree (Fin d) ℝ D) :
     {x : Fin d → ℝ | 0 < MvPolynomial.eval x p} ∈ polynomialSublevelClass d D :=
   ⟨p, hp, rfl⟩
+
 /-- `polynomialSublevelClass d D` is nonempty for all $d, D \in \mathbb{N}$ (containing $\emptyset$
 via the zero polynomial). -/
 theorem polynomialSublevelClass_nonempty (d D : ℕ) : (polynomialSublevelClass d D).Nonempty :=
   ⟨∅, 0, Submodule.zero_mem _, by ext x; simp⟩
+
 /-- Degree monotonicity of `polynomialSublevelClass` under $D_1 \le D_2$. -/
 theorem polynomialSublevelClass_mono {d D₁ D₂ : ℕ} (hD : D₁ ≤ D₂) :
     polynomialSublevelClass d D₁ ⊆ polynomialSublevelClass d D₂ := fun _ ⟨p, hp, hC⟩ ↦
@@ -306,11 +319,13 @@ theorem hasPseudoDimLe_polynomialEvalClass (d D : ℕ) :
   refine hasPseudoDimLe_of_finrank_le (polyEvalDual d D) (fun f ⟨p, hp, hf⟩ ↦
     ⟨LinearMap.applyₗ (⟨p, hp⟩ : MvPolynomial.restrictTotalDegree (Fin d) ℝ D), hf⟩) ?_
   rw [Subspace.dual_finrank_eq, finrank_restrictTotalDegree_fin]
+
 /-- `ℕ∞`-valued **Matoušek polynomial pseudo-dimension bound**:
 $\mathrm{Pdim}(\mathrm{polynomialEvalClass}\,d\,D) \le \binom{d + D}{d}$. -/
 theorem pseudoDim_polynomialEvalClass_le (d D : ℕ) :
     pseudoDim (polynomialEvalClass d D) ≤ ((d + D).choose d : ℕ∞) :=
   pseudoDim_le_iff_hasPseudoDimLe.mpr (hasPseudoDimLe_polynomialEvalClass d D)
+
 /-- **Matoušek's polynomial VC-dimension theorem** (Matoušek, 1999, *Geometric Discrepancy*): the
 strict positivity / sublevel set family `polynomialSublevelClass d D` of $d$-variate real
 polynomials of total degree at most $D$ has Vapnik–Chervonenkis dimension at most
@@ -319,6 +334,7 @@ theorem hasVCDimLe_polynomialSublevelClass (d D : ℕ) :
     HasVCDimLe (polynomialSublevelClass d D) ((d + D).choose d) := by
   rw [polynomialSublevelClass_eq_posSet_polynomialEvalClass]
   exact (hasPseudoDimLe_polynomialEvalClass d D).hasVCDimLe_posSet
+
 /-- Sauer–Shelah–Perles tuple-trace bound for `polynomialSublevelClass d D` over any finite sample
 index type $\kappa$. -/
 theorem card_tupleTrace_polynomialSublevelClass_le_sum_choose {κ : Type*} [Fintype κ] (d D : ℕ)
@@ -326,18 +342,21 @@ theorem card_tupleTrace_polynomialSublevelClass_le_sum_choose {κ : Type*} [Fint
     (tupleTrace (polynomialSublevelClass d D) x).card ≤
       ∑ k ∈ Finset.range ((d + D).choose d + 1), (Fintype.card κ).choose k :=
   (hasVCDimLe_polynomialSublevelClass d D).card_tupleTrace_le_sum_choose x
+
 /-- Sauer–Shelah–Perles binomial growth bound for `polynomialSublevelClass d D`:
 $\Pi_{\mathrm{polynomialSublevelClass}\,d\,D}(n) \le \sum_{k=0}^{\binom{d+D}{d}} \binom{n}{k}$. -/
 theorem growthFunction_polynomialSublevelClass_le_sum_choose (d D n : ℕ) :
     growthFunction (polynomialSublevelClass d D) n ≤
       ∑ k ∈ Finset.range ((d + D).choose d + 1), n.choose k :=
   (hasVCDimLe_polynomialSublevelClass d D).growthFunction_le_sum_choose n
+
 /-- Polynomial growth ceiling
 $\Pi_{\mathrm{polynomialSublevelClass}\,d\,D}(n) \le (n + 1)^{\binom{d+D}{d}}$ for
 `polynomialSublevelClass d D`. -/
 theorem growthFunction_polynomialSublevelClass_le_add_one_pow (d D n : ℕ) :
     growthFunction (polynomialSublevelClass d D) n ≤ (n + 1) ^ (d + D).choose d :=
   (hasVCDimLe_polynomialSublevelClass d D).growthFunction_le_add_one_pow n
+
 /-- Empirical Rademacher complexity bound for indicator functions of `polynomialSublevelClass d D`
 over any nonempty finite sample index type $\kappa$. -/
 theorem absEmpiricalRademacherComplexity_polynomialSublevelClass_le {κ : Type*} [Fintype κ]

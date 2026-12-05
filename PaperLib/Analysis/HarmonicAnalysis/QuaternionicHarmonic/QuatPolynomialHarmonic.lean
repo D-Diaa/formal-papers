@@ -178,30 +178,37 @@ def quatRealToComplexPoly (n : ℕ) :
     quatRealToComplexPoly n (MvPolynomial.X (0, i)) = MvPolynomial.C (1 / 2 : ℂ) *
       (MvPolynomial.X (Sum.inl i, 0) + MvPolynomial.X (Sum.inr i, 1)) := by
   simp [quatRealToComplexPoly, quatRealToComplexVar]
+
 @[simp] theorem quatRealToComplexPoly_X_one {n : ℕ} (i : Fin n) :
     quatRealToComplexPoly n (MvPolynomial.X (1, i)) = MvPolynomial.C (-Complex.I / 2) *
       (MvPolynomial.X (Sum.inl i, 0) - MvPolynomial.X (Sum.inr i, 1)) := by
   simp [quatRealToComplexPoly, quatRealToComplexVar]
+
 @[simp] theorem quatRealToComplexPoly_X_two {n : ℕ} (i : Fin n) :
     quatRealToComplexPoly n (MvPolynomial.X (2, i)) = MvPolynomial.C (1 / 2 : ℂ) *
       (MvPolynomial.X (Sum.inr i, 0) - MvPolynomial.X (Sum.inl i, 1)) := by
   simp [quatRealToComplexPoly, quatRealToComplexVar]
+
 @[simp] theorem quatRealToComplexPoly_X_three {n : ℕ} (i : Fin n) :
     quatRealToComplexPoly n (MvPolynomial.X (3, i)) = MvPolynomial.C (Complex.I / 2) *
       (MvPolynomial.X (Sum.inr i, 0) + MvPolynomial.X (Sum.inl i, 1)) := by
   simp [quatRealToComplexPoly, quatRealToComplexVar]
+
 @[simp] theorem quatRealToComplexPoly_symm_X_inl_zero {n : ℕ} (i : Fin n) :
     (quatRealToComplexPoly n).symm (MvPolynomial.X (Sum.inl i, 0)) =
       MvPolynomial.X (0, i) + MvPolynomial.C Complex.I * MvPolynomial.X (1, i) := by
   simp [quatRealToComplexPoly, quatComplexToRealVar]
+
 @[simp] theorem quatRealToComplexPoly_symm_X_inl_one {n : ℕ} (i : Fin n) :
     (quatRealToComplexPoly n).symm (MvPolynomial.X (Sum.inl i, 1)) =
       -MvPolynomial.X (2, i) - MvPolynomial.C Complex.I * MvPolynomial.X (3, i) := by
   simp [quatRealToComplexPoly, quatComplexToRealVar]
+
 @[simp] theorem quatRealToComplexPoly_symm_X_inr_zero {n : ℕ} (i : Fin n) :
     (quatRealToComplexPoly n).symm (MvPolynomial.X (Sum.inr i, 0)) =
       MvPolynomial.X (2, i) - MvPolynomial.C Complex.I * MvPolynomial.X (3, i) := by
   simp [quatRealToComplexPoly, quatComplexToRealVar]
+
 @[simp] theorem quatRealToComplexPoly_symm_X_inr_one {n : ℕ} (i : Fin n) :
     (quatRealToComplexPoly n).symm (MvPolynomial.X (Sum.inr i, 1)) =
       MvPolynomial.X (0, i) - MvPolynomial.C Complex.I * MvPolynomial.X (1, i) := by
@@ -252,6 +259,7 @@ theorem quatPolyEval_injective (n : ℕ) : Function.Injective (quatPolyEval (n :
 
 @[simp] theorem quatPolyEval_inj {n : ℕ} {P Q : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ} :
     quatPolyEval P = quatPolyEval Q ↔ P = Q := (quatPolyEval_injective n).eq_iff
+
 @[simp] theorem quatPolyEval_eq_zero_iff {n : ℕ}
     {P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ} : quatPolyEval P = 0 ↔ P = 0 := by
   rw [← show quatPolyEval (0 : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) = 0 from
@@ -585,6 +593,7 @@ def quatPolyLieRightDerivation {n : ℕ} (N : Matrix (Fin 2) (Fin 2) ℂ) :
 
 @[simp] theorem quatPolyLieLeft_zero_left {n : ℕ} (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieLeft (n := n) 0 P = 0 := by simp [quatPolyLieLeft_def]
+
 @[simp] theorem quatPolyLieRight_zero_left {n : ℕ} (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieRight (n := n) 0 P = 0 := by simp [quatPolyLieRight_def]
 
@@ -593,16 +602,19 @@ theorem quatPolyLieLeft_add_left {n : ℕ} (M₁ M₂ : Matrix (Fin n ⊕ Fin n)
     quatPolyLieLeft (M₁ + M₂) P = quatPolyLieLeft M₁ P + quatPolyLieLeft M₂ P :=
   quatPolyEval_injective n (funext fun _ ↦ by
     simp [← quatLieActionLeft_quatPolyEval, quatLieActionLeft_add_left])
+
 theorem quatPolyLieLeft_smul_left {n : ℕ} (c : ℂ) (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ)
     (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieLeft (c • M) P = star c • quatPolyLieLeft M P :=
   quatPolyEval_injective n (funext fun _ ↦ by
     simp [← quatLieActionLeft_quatPolyEval, quatLieActionLeft_smul_left])
+
 theorem quatPolyLieRight_add_left {n : ℕ} (N₁ N₂ : Matrix (Fin 2) (Fin 2) ℂ)
     (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieRight (N₁ + N₂) P = quatPolyLieRight N₁ P + quatPolyLieRight N₂ P :=
   quatPolyEval_injective n (funext fun _ ↦ by
     simp [← quatLieActionRight_quatPolyEval, quatLieActionRight_add_left])
+
 theorem quatPolyLieRight_smul_left {n : ℕ} (c : ℂ) (N : Matrix (Fin 2) (Fin 2) ℂ)
     (P : MvPolynomial ((Fin n ⊕ Fin n) × Fin 2) ℂ) :
     quatPolyLieRight (c • N) P = c • quatPolyLieRight N P :=

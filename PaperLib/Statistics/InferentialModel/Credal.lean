@@ -56,9 +56,12 @@ variable {Θ : Type*}
 /-- Conjugate (dual) capacity $c^\star(A) = 1 - c(A^c)$ of $c : \mathcal{P}(\Theta) \to
 \mathbb{R}$. -/
 def dualCapacity (c : Set Θ → ℝ) (A : Set Θ) : ℝ := 1 - c Aᶜ
+
 theorem dualCapacity_def (c : Set Θ → ℝ) (A : Set Θ) : dualCapacity c A = 1 - c Aᶜ := by rfl
+
 @[simp, grind =] theorem dualCapacity_apply (c : Set Θ → ℝ) (A : Set Θ) :
     dualCapacity c A = 1 - c Aᶜ := by rfl
+
 @[simp, grind =] theorem dualCapacity_dualCapacity (c : Set Θ → ℝ) :
     dualCapacity (dualCapacity c) = c := by ext A; simp
 
@@ -69,8 +72,10 @@ theorem dualCapacity_compl (c : Set Θ → ℝ) (A : Set Θ) : dualCapacity c A�
 $l(\emptyset) = 0$, $l$ is monotone, and $l(A) + l(B) \le l(A \cup B) + l(A \cap B)$. -/
 def IsTwoMonotoneCapacity (l : Set Θ → ℝ) : Prop :=
   l ∅ = 0 ∧ Monotone l ∧ ∀ A B : Set Θ, l A + l B ≤ l (A ∪ B) + l (A ∩ B)
+
 theorem isTwoMonotoneCapacity_def (l : Set Θ → ℝ) : IsTwoMonotoneCapacity l =
     (l ∅ = 0 ∧ Monotone l ∧ ∀ A B : Set Θ, l A + l B ≤ l (A ∪ B) + l (A ∩ B)) := by rfl
+
 theorem isTwoMonotoneCapacity_iff {l : Set Θ → ℝ} : IsTwoMonotoneCapacity l ↔
     l ∅ = 0 ∧ Monotone l ∧ ∀ A B : Set Θ, l A + l B ≤ l (A ∪ B) + l (A ∩ B) := by rfl
 
@@ -121,10 +126,13 @@ variable {Θ : Type*}
 
 /-- The vacuous upper probability $\Pi_{\mathrm{vac}}(A) = \sup_{\theta \in A} 1$. -/
 noncomputable def vacuousUpperProb (A : Set Θ) : ℝ := possibilityMeasure (fun _ : Θ ↦ (1 : ℝ)) A
+
 theorem vacuousUpperProb_def (A : Set Θ) :
     vacuousUpperProb A = possibilityMeasure (fun _ : Θ ↦ (1 : ℝ)) A := by rfl
+
 theorem vacuousUpperProb_apply (A : Set Θ) :
     vacuousUpperProb A = possibilityMeasure (fun _ : Θ ↦ (1 : ℝ)) A := by rfl
+
 @[simp, grind =] theorem vacuousUpperProb_empty : vacuousUpperProb (∅ : Set Θ) = 0 := by
   simp [vacuousUpperProb_def]
 
@@ -137,9 +145,11 @@ variable [MeasurableSpace Θ]
 /-- The credal set of all probability measures $Q$ dominated by $u$ on measurable sets. -/
 def measureCredalSet (u : Set Θ → ℝ) : Set (Measure Θ) :=
   {Q : Measure Θ | IsProbabilityMeasure Q ∧ ∀ A : Set Θ, MeasurableSet A → Q.real A ≤ u A}
+
 theorem measureCredalSet_def (u : Set Θ → ℝ) : measureCredalSet u =
     {Q : Measure Θ | IsProbabilityMeasure Q ∧ ∀ A : Set Θ, MeasurableSet A → Q.real A ≤ u A} := by
   rfl
+
 theorem mem_measureCredalSet_iff {u : Set Θ → ℝ} {Q : Measure Θ} :
     Q ∈ measureCredalSet u ↔
       IsProbabilityMeasure Q ∧ ∀ A : Set Θ, MeasurableSet A → Q.real A ≤ u A := by
@@ -576,9 +586,11 @@ variable {Θ Y : Type*} [MeasurableSpace Y] [MeasurableSpace Θ]
 ((Q \otimes_{\mathrm{m}} \kappa) \circ \mathrm{swap}^{-1})^{\mathrm{r}}(E)$. -/
 noncomputable def upperJointProb (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y) (E : Set (Y × Θ)) : ℝ :=
   sSup ((fun Q : Measure Θ ↦ ((Q.compProd κ).map Prod.swap).real E) '' 𝒞)
+
 theorem upperJointProb_def (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y) (E : Set (Y × Θ)) :
     upperJointProb 𝒞 κ E =
       sSup ((fun Q : Measure Θ ↦ ((Q.compProd κ).map Prod.swap).real E) '' 𝒞) := by rfl
+
 @[simp, grind =] theorem upperJointProb_apply (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y)
     (E : Set (Y × Θ)) : upperJointProb 𝒞 κ E =
       sSup ((fun Q : Measure Θ ↦ ((Q.compProd κ).map Prod.swap).real E) '' 𝒞) := by rfl
@@ -619,9 +631,11 @@ theorem upperJointProb_prod {𝒞 : Set (Measure Θ)} (hprob : ∀ Q ∈ 𝒞, I
 (\{(y', \theta') \mid S(y', \theta') \le S(y, \theta)\})$. -/
 noncomputable def credalScoreContour (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y) (S : Y → Θ → ℝ)
     (y : Y) (θ : Θ) : ℝ := upperJointProb 𝒞 κ {p : Y × Θ | S p.1 p.2 ≤ S y θ}
+
 theorem credalScoreContour_def (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y) (S : Y → Θ → ℝ) (y : Y)
     (θ : Θ) :
     credalScoreContour 𝒞 κ S y θ = upperJointProb 𝒞 κ {p : Y × Θ | S p.1 p.2 ≤ S y θ} := by rfl
+
 @[simp, grind =] theorem credalScoreContour_apply (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y)
     (S : Y → Θ → ℝ) (y : Y) (θ : Θ) :
     credalScoreContour 𝒞 κ S y θ = upperJointProb 𝒞 κ {p : Y × Θ | S p.1 p.2 ≤ S y θ} := by rfl
@@ -648,8 +662,10 @@ theorem upperJointProb_credalScoreContour_le {𝒞 : Set (Measure Θ)}
 \alpha < \overline{\pi}_y(\theta)\}$. -/
 def credalConfidenceSet (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y) (S : Y → Θ → ℝ) (α : ℝ)
     (y : Y) : Set Θ := {θ : Θ | α < credalScoreContour 𝒞 κ S y θ}
+
 theorem credalConfidenceSet_def (𝒞 : Set (Measure Θ)) (κ : Kernel Θ Y) (S : Y → Θ → ℝ) (α : ℝ)
     (y : Y) : credalConfidenceSet 𝒞 κ S α y = {θ : Θ | α < credalScoreContour 𝒞 κ S y θ} := by rfl
+
 @[simp, grind =] theorem mem_credalConfidenceSet_iff {𝒞 : Set (Measure Θ)} {κ : Kernel Θ Y}
     {S : Y → Θ → ℝ} {α : ℝ} {y : Y} {θ : Θ} :
     θ ∈ credalConfidenceSet 𝒞 κ S α y ↔ α < credalScoreContour 𝒞 κ S y θ := by rfl

@@ -62,34 +62,45 @@ variable [CommRing k]
 /-- The Jacobian ideal $J(f) = (\partial_i f : i \in \sigma) \subseteq k[x]$. -/
 noncomputable def jacobianIdeal (f : MvPolynomial σ k) : Ideal (MvPolynomial σ k) :=
   MvPolynomial.jacobianIdeal f
+
 /-- Definitional unfolding of `jacobianIdeal`. -/
 theorem jacobianIdeal_def (f : MvPolynomial σ k) :
     jacobianIdeal f = MvPolynomial.jacobianIdeal f := by rfl
+
 /-- The Tjurina ideal $I^{\mathrm{Tj}}(f) = (f) + J(f) \subseteq k[x]$. -/
 noncomputable def tjurinaIdeal (f : MvPolynomial σ k) : Ideal (MvPolynomial σ k) :=
   MvPolynomial.tjurinaIdeal f
+
 /-- Definitional unfolding of `tjurinaIdeal`. -/
 theorem tjurinaIdeal_def (f : MvPolynomial σ k) :
     tjurinaIdeal f = MvPolynomial.tjurinaIdeal f := by rfl
+
 /-- The polynomial Milnor algebra $M(f) = k[x] / J(f)$. -/
 abbrev MilnorAlgebra (f : MvPolynomial σ k) : Type _ := MvPolynomial.MilnorAlgebra f
+
 /-- The polynomial Tjurina algebra $T(f) = k[x] / I^{\mathrm{Tj}}(f)$. -/
 abbrev TjurinaAlgebra (f : MvPolynomial σ k) : Type _ := MvPolynomial.TjurinaAlgebra f
+
 /-- The formal Jacobian ideal $J(f) \subseteq k\llbracket x \rrbracket$. -/
 noncomputable def formalJacobianIdeal (f : MvPowerSeries σ k) : Ideal (MvPowerSeries σ k) :=
   MvPowerSeries.jacobianIdeal f
+
 /-- Definitional unfolding of `formalJacobianIdeal`. -/
 theorem formalJacobianIdeal_def (f : MvPowerSeries σ k) :
     formalJacobianIdeal f = MvPowerSeries.jacobianIdeal f := by rfl
+
 /-- The formal Tjurina ideal $I^{\mathrm{Tj}}(f) \subseteq k\llbracket x \rrbracket$. -/
 noncomputable def formalTjurinaIdeal (f : MvPowerSeries σ k) : Ideal (MvPowerSeries σ k) :=
   MvPowerSeries.tjurinaIdeal f
+
 /-- Definitional unfolding of `formalTjurinaIdeal`. -/
 theorem formalTjurinaIdeal_def (f : MvPowerSeries σ k) :
     formalTjurinaIdeal f = MvPowerSeries.tjurinaIdeal f := by rfl
+
 /-- Monotonicity: the polynomial Jacobian ideal is contained in the Tjurina ideal. -/
 theorem jacobianIdeal_le_tjurinaIdeal (f : MvPolynomial σ k) :
     jacobianIdeal f ≤ tjurinaIdeal f := RingTheory.jacobianIdeal_le_tjurinaIdeal _ f
+
 /-- Monotonicity: the formal Jacobian ideal is contained in the formal Tjurina ideal. -/
 theorem formalJacobianIdeal_le_formalTjurinaIdeal (f : MvPowerSeries σ k) :
     formalJacobianIdeal f ≤ formalTjurinaIdeal f := RingTheory.jacobianIdeal_le_tjurinaIdeal _ f
@@ -99,39 +110,52 @@ section FieldAPI
 variable [Field k]
 /-- The polynomial Milnor number $\mu(f) = \mathrm{length}_k(M(f))$. -/
 noncomputable def milnorNumber (f : MvPolynomial σ k) : ℕ∞ := MvPolynomial.milnorNumber f
+
 /-- Definitional unfolding of `milnorNumber`. -/
 theorem milnorNumber_def (f : MvPolynomial σ k) :
     milnorNumber f = MvPolynomial.milnorNumber f := by rfl
+
 /-- The polynomial Tjurina number $\tau(f) = \mathrm{length}_k(T(f))$. -/
 noncomputable def tjurinaNumber (f : MvPolynomial σ k) : ℕ∞ := MvPolynomial.tjurinaNumber f
+
 /-- Definitional unfolding of `tjurinaNumber`. -/
 theorem tjurinaNumber_def (f : MvPolynomial σ k) :
     tjurinaNumber f = MvPolynomial.tjurinaNumber f := by rfl
+
 /-- Finiteness predicate $\mu(f) < \infty$ for a polynomial singularity. -/
 def HasFiniteMilnorNumber (f : MvPolynomial σ k) : Prop := MvPolynomial.HasFiniteMilnorNumber f
+
 /-- Definitional unfolding of `HasFiniteMilnorNumber`. -/
 theorem hasFiniteMilnorNumber_def (f : MvPolynomial σ k) :
     HasFiniteMilnorNumber f ↔ MvPolynomial.HasFiniteMilnorNumber f := by rfl
+
 /-- The formal Milnor number $\mu(f)$ in $k\llbracket x \rrbracket$. -/
 noncomputable def formalMilnorNumber (f : MvPowerSeries σ k) : ℕ∞ := MvPowerSeries.milnorNumber f
+
 /-- Definitional unfolding of `formalMilnorNumber`. -/
 theorem formalMilnorNumber_def (f : MvPowerSeries σ k) :
     formalMilnorNumber f = MvPowerSeries.milnorNumber f := by rfl
+
 /-- The formal Tjurina number $\tau(f)$ in $k\llbracket x \rrbracket$. -/
 noncomputable def formalTjurinaNumber (f : MvPowerSeries σ k) : ℕ∞ := MvPowerSeries.tjurinaNumber f
+
 /-- Definitional unfolding of `formalTjurinaNumber`. -/
 theorem formalTjurinaNumber_def (f : MvPowerSeries σ k) :
     formalTjurinaNumber f = MvPowerSeries.tjurinaNumber f := by rfl
+
 /-- The Tjurina number never exceeds the Milnor number: $\tau(f) \le \mu(f)$. -/
 theorem tjurinaNumber_le_milnorNumber (f : MvPolynomial σ k) :
     tjurinaNumber f ≤ milnorNumber f := RingTheory.tjurinaNumber_le_milnorNumber _ f
+
 /-- In $k\llbracket x \rrbracket$, the formal Tjurina number never exceeds the Milnor number. -/
 theorem formalTjurinaNumber_le_formalMilnorNumber (f : MvPowerSeries σ k) :
     formalTjurinaNumber f ≤ formalMilnorNumber f := RingTheory.tjurinaNumber_le_milnorNumber _ f
+
 /-- Finite Milnor number is equivalent to finite dimensionality of `MilnorAlgebra f`. -/
 theorem hasFiniteMilnorNumber_iff_finite (f : MvPolynomial σ k) :
     HasFiniteMilnorNumber f ↔ Module.Finite k (MilnorAlgebra f) :=
   RingTheory.hasFiniteMilnorNumber_iff_finite _ f
+
 /-- When `MilnorAlgebra f` is finite-dimensional, $\mu(f) = \dim_k M(f)$. -/
 theorem milnorNumber_eq_finrank_of_finite (f : MvPolynomial σ k)
     [Module.Finite k (MilnorAlgebra f)] :
@@ -144,14 +168,17 @@ private noncomputable def milnorAlgebraEquivQuot {k A σ : Type*} [CommRing k] [
     (A ⧸ RingTheory.jacobianIdeal D f) ≃ₐ[k] RingTheory.MilnorAlgebra D f :=
   (Ideal.quotientEquivAlgOfEq k (RingTheory.ker_mkMilnor D f).symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (RingTheory.mkMilnor_surjective D f))
+
 private lemma milnorAlgebraEquivQuot_mk {k A σ : Type*} [CommRing k] [CommRing A]
     [Algebra k A] (D : σ → Derivation k A A) (f x : A) :
     milnorAlgebraEquivQuot D f (Ideal.Quotient.mk _ x) = RingTheory.mkMilnor D f x := rfl
+
 private noncomputable def tjurinaAlgebraEquivQuot {k A σ : Type*} [CommRing k] [CommRing A]
     [Algebra k A] (D : σ → Derivation k A A) (f : A) :
     (A ⧸ RingTheory.tjurinaIdeal D f) ≃ₐ[k] RingTheory.TjurinaAlgebra D f :=
   (Ideal.quotientEquivAlgOfEq k (RingTheory.ker_mkTjurina D f).symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (RingTheory.mkTjurina_surjective D f))
+
 private lemma tjurinaAlgebraEquivQuot_mk {k A σ : Type*} [CommRing k] [CommRing A]
     [Algebra k A] (D : σ → Derivation k A A) (f x : A) :
     tjurinaAlgebraEquivQuot D f (Ideal.Quotient.mk _ x) = RingTheory.mkTjurina D f x := rfl
@@ -369,15 +396,18 @@ theorem tjurinaNumber_eq_milnorNumber_of_isWeightedHomogeneous {σ k : Type*} [F
 noncomputable def hilbertPoincareSeries (k : Type*) [Field k]
     (M : ℕ → Type*) [∀ m, AddCommGroup (M m)] [∀ m, Module k (M m)] : PowerSeries ℤ :=
   PowerSeries.mk fun m ↦ (Module.finrank k (M m) : ℤ)
+
 /-- Definitional unfolding of `hilbertPoincareSeries`. -/
 theorem hilbertPoincareSeries_def (k : Type*) [Field k]
     (M : ℕ → Type*) [∀ m, AddCommGroup (M m)] [∀ m, Module k (M m)] :
     hilbertPoincareSeries k M = PowerSeries.mk fun m ↦ (Module.finrank k (M m) : ℤ) := by rfl
+
 /-- Coefficient extraction for `hilbertPoincareSeries`. -/
 @[simp] theorem coeff_hilbertPoincareSeries (k : Type*) [Field k]
     (M : ℕ → Type*) [∀ m, AddCommGroup (M m)] [∀ m, Module k (M m)] (m : ℕ) :
     PowerSeries.coeff m (hilbertPoincareSeries k M) = (Module.finrank k (M m) : ℤ) := by
   simp [hilbertPoincareSeries_def]
+
 /-- Congruence of Hilbert--Poincaré series under degreewise $k$-linear equivalences. -/
 theorem hilbertPoincareSeries_congr {k : Type*} [Field k]
     {M N : ℕ → Type*} [∀ m, AddCommGroup (M m)] [∀ m, Module k (M m)]
@@ -389,6 +419,7 @@ of its elements. -/
 def IsWeightedHomogeneousIdeal {σ k : Type*} [CommSemiring k]
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) : Prop :=
   ∀ p ∈ I, ∀ m : ℕ, weightedHomogeneousComponent w m p ∈ I
+
 /-- Definitional unfolding of `IsWeightedHomogeneousIdeal`. -/
 theorem isWeightedHomogeneousIdeal_def {σ k : Type*} [CommSemiring k]
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) :
@@ -400,6 +431,7 @@ noncomputable def weightedQuotientPiece {σ k : Type*} [CommRing k]
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) (m : ℕ) :
     Submodule k (MvPolynomial σ k ⧸ I) :=
   Submodule.map (Ideal.Quotient.mkₐ k I).toLinearMap (weightedHomogeneousSubmodule k w m)
+
 /-- Definitional unfolding of `weightedQuotientPiece`. -/
 theorem weightedQuotientPiece_def {σ k : Type*} [CommRing k]
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) (m : ℕ) :
@@ -1013,50 +1045,69 @@ section ADEDefs
 variable {k : Type*} [CommRing k]
 /-- Plane curve singularity $A_n$: $x^{n+1} + y^2$. -/
 noncomputable def adePolyA (n : ℕ) : MvPolynomial (Fin 2) k := X 0 ^ (n + 1) + X 1 ^ 2
+
 /-- Definitional unfolding of `adePolyA`. -/
 theorem adePolyA_def (n : ℕ) :
     (adePolyA n : MvPolynomial (Fin 2) k) = X 0 ^ (n + 1) + X 1 ^ 2 := by rfl
+
 /-- Plane curve singularity $D_n$ ($n \ge 4$): $x^2 y + y^{n-1}$. -/
 noncomputable def adePolyD (n : ℕ) : MvPolynomial (Fin 2) k := X 0 ^ 2 * X 1 + X 1 ^ (n - 1)
+
 /-- Definitional unfolding of `adePolyD`. -/
 theorem adePolyD_def (n : ℕ) :
     (adePolyD n : MvPolynomial (Fin 2) k) = X 0 ^ 2 * X 1 + X 1 ^ (n - 1) := by rfl
+
 /-- Plane curve singularity $E_6$: $x^3 + y^4$. -/
 noncomputable def adePolyE6 : MvPolynomial (Fin 2) k := X 0 ^ 3 + X 1 ^ 4
+
 /-- Definitional unfolding of `adePolyE6`. -/
 theorem adePolyE6_def : (adePolyE6 : MvPolynomial (Fin 2) k) = X 0 ^ 3 + X 1 ^ 4 := by rfl
+
 /-- Plane curve singularity $E_7$: $x^3 + x y^3$. -/
 noncomputable def adePolyE7 : MvPolynomial (Fin 2) k := X 0 ^ 3 + X 0 * X 1 ^ 3
+
 /-- Definitional unfolding of `adePolyE7`. -/
 theorem adePolyE7_def :
     (adePolyE7 : MvPolynomial (Fin 2) k) = X 0 ^ 3 + X 0 * X 1 ^ 3 := by rfl
+
 /-- Plane curve singularity $E_8$: $x^3 + y^5$. -/
 noncomputable def adePolyE8 : MvPolynomial (Fin 2) k := X 0 ^ 3 + X 1 ^ 5
+
 /-- Definitional unfolding of `adePolyE8`. -/
 theorem adePolyE8_def : (adePolyE8 : MvPolynomial (Fin 2) k) = X 0 ^ 3 + X 1 ^ 5 := by rfl
+
 /-- Three-variable surface singularity $A_n$: $x^{n+1} + y^2 + z^2$. -/
 noncomputable def adeSurfaceA (n : ℕ) : MvPolynomial (Fin 3) k := X 0 ^ (n + 1) + X 1 ^ 2 + X 2 ^ 2
+
 /-- Definitional unfolding of `adeSurfaceA`. -/
 theorem adeSurfaceA_def (n : ℕ) :
     (adeSurfaceA n : MvPolynomial (Fin 3) k) = X 0 ^ (n + 1) + X 1 ^ 2 + X 2 ^ 2 := by rfl
+
 /-- Three-variable surface singularity $D_n$ ($n \ge 4$): $x^2 y + y^{n-1} + z^2$. -/
 noncomputable def adeSurfaceD (n : ℕ) : MvPolynomial (Fin 3) k :=
   X 0 ^ 2 * X 1 + X 1 ^ (n - 1) + X 2 ^ 2
+
 /-- Definitional unfolding of `adeSurfaceD`. -/
 theorem adeSurfaceD_def (n : ℕ) :
     (adeSurfaceD n : MvPolynomial (Fin 3) k) = X 0 ^ 2 * X 1 + X 1 ^ (n - 1) + X 2 ^ 2 := by rfl
+
 /-- Three-variable surface singularity $E_6$: $x^3 + y^4 + z^2$. -/
 noncomputable def adeSurfaceE6 : MvPolynomial (Fin 3) k := X 0 ^ 3 + X 1 ^ 4 + X 2 ^ 2
+
 /-- Definitional unfolding of `adeSurfaceE6`. -/
 theorem adeSurfaceE6_def :
     (adeSurfaceE6 : MvPolynomial (Fin 3) k) = X 0 ^ 3 + X 1 ^ 4 + X 2 ^ 2 := by rfl
+
 /-- Three-variable surface singularity $E_7$: $x^3 + x y^3 + z^2$. -/
 noncomputable def adeSurfaceE7 : MvPolynomial (Fin 3) k := X 0 ^ 3 + X 0 * X 1 ^ 3 + X 2 ^ 2
+
 /-- Definitional unfolding of `adeSurfaceE7`. -/
 theorem adeSurfaceE7_def :
     (adeSurfaceE7 : MvPolynomial (Fin 3) k) = X 0 ^ 3 + X 0 * X 1 ^ 3 + X 2 ^ 2 := by rfl
+
 /-- Three-variable surface singularity $E_8$: $x^3 + y^5 + z^2$. -/
 noncomputable def adeSurfaceE8 : MvPolynomial (Fin 3) k := X 0 ^ 3 + X 1 ^ 5 + X 2 ^ 2
+
 /-- Definitional unfolding of `adeSurfaceE8`. -/
 theorem adeSurfaceE8_def :
     (adeSurfaceE8 : MvPolynomial (Fin 3) k) = X 0 ^ 3 + X 1 ^ 5 + X 2 ^ 2 := by rfl

@@ -66,12 +66,14 @@ def browkinSetK (p : ℕ) : Set ℚ :=
 
 lemma balancedDigitSet_def (p : ℕ) :
     balancedDigitSet p = {c : ℤ | -(p : ℚ) / 2 < (c : ℚ) ∧ (c : ℚ) < (p : ℚ) / 2} := by rfl
+
 lemma mem_balancedDigitSet_iff {p : ℕ} {c : ℤ} :
     c ∈ balancedDigitSet p ↔ -(p : ℚ) / 2 < (c : ℚ) ∧ (c : ℚ) < (p : ℚ) / 2 := by rfl
 
 lemma browkinSetJ_def (p : ℕ) :
     browkinSetJ p = {q : ℚ | (∃ (m : ℤ) (k : ℕ), q = (m : ℚ) / (p : ℚ) ^ k) ∧
       -(p : ℚ) / 2 < q ∧ q < (p : ℚ) / 2} := by rfl
+
 lemma mem_browkinSetJ_iff {p : ℕ} {q : ℚ} :
     q ∈ browkinSetJ p ↔ (∃ (m : ℤ) (k : ℕ), q = (m : ℚ) / (p : ℚ) ^ k) ∧
       -(p : ℚ) / 2 < q ∧ q < (p : ℚ) / 2 := by rfl
@@ -79,6 +81,7 @@ lemma mem_browkinSetJ_iff {p : ℕ} {q : ℚ} :
 lemma browkinSetK_def (p : ℕ) :
     browkinSetK p = {q : ℚ | (∃ (m : ℤ) (k : ℕ), q = (m : ℚ) / (p : ℚ) ^ k) ∧
       -(1 : ℚ) / 2 < q ∧ q < (1 : ℚ) / 2} := by rfl
+
 lemma mem_browkinSetK_iff {p : ℕ} {q : ℚ} :
     q ∈ browkinSetK p ↔ (∃ (m : ℤ) (k : ℕ), q = (m : ℚ) / (p : ℚ) ^ k) ∧
       -(1 : ℚ) / 2 < q ∧ q < (1 : ℚ) / 2 := by rfl
@@ -495,14 +498,18 @@ variable {p : ℕ} [hp : Fact p.Prime]
 lemma browkinS_def (x : ℚ_[p]) :
     browkinS p x = (PadicInt.balancedAppr p (shiftedInt p x) (poleOrder p x + 1) : ℚ) /
       (p : ℚ) ^ (poleOrder p x) := by rfl
+
 lemma browkinT_def (x : ℚ_[p]) :
     browkinT p x = (PadicInt.balancedAppr p (shiftedInt p x) (poleOrder p x) : ℚ) /
       (p : ℚ) ^ (poleOrder p x) := by rfl
+
 lemma browkinTMod_def (x : ℚ_[p]) :
     browkinTMod p x = browkinT p x - (SignType.sign (browkinT p x) : ℚ) := by rfl
 
 @[simp] lemma browkinS_zero : browkinS p (0 : ℚ_[p]) = 0 := by simp [browkinS_def]
+
 @[simp] lemma browkinT_zero : browkinT p (0 : ℚ_[p]) = 0 := by simp [browkinT_def]
+
 @[simp] lemma browkinTMod_zero : browkinTMod p (0 : ℚ_[p]) = 0 := by simp [browkinTMod_def]
 
 /-- If $\|x\|_p < 1$, then $s(x) = 0$. -/

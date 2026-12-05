@@ -44,163 +44,209 @@ variable {k A σ : Type*} [CommRing k] [CommRing A] [Algebra k A]
 /-- The Jacobian ideal $J_D(f) = (D_i f : i \in \sigma) \subseteq A$ of $f \in A$. -/
 def jacobianIdeal (D : σ → Derivation k A A) (f : A) : Ideal A :=
   Ideal.span (Set.range fun i ↦ D i f)
+
 /-- Definitional unfolding of `jacobianIdeal`. -/
 theorem jacobianIdeal_def (D : σ → Derivation k A A) (f : A) :
     jacobianIdeal D f = Ideal.span (Set.range fun i ↦ D i f) := by rfl
+
 /-- Every partial derivative $D_i f$ lies in the Jacobian ideal $J_D(f)$. -/
 @[simp] theorem derivation_mem_jacobianIdeal (D : σ → Derivation k A A) (f : A) (i : σ) :
     D i f ∈ jacobianIdeal D f := Ideal.subset_span ⟨i, rfl⟩
+
 /-- Containment of $J_D(f)$ in an ideal $I$ holds iff every $D_i f \in I$. -/
 @[grind =] theorem jacobianIdeal_le_iff {D : σ → Derivation k A A} {f : A} {I : Ideal A} :
     jacobianIdeal D f ≤ I ↔ ∀ i, D i f ∈ I := by
   rw [jacobianIdeal, Ideal.span_le, Set.range_subset_iff]; rfl
+
 /-- The Jacobian ideal of $0$ is the zero ideal. -/
 @[simp] theorem jacobianIdeal_zero (D : σ → Derivation k A A) : jacobianIdeal D (0 : A) = ⊥ :=
   le_bot_iff.mp (jacobianIdeal_le_iff.mpr fun i ↦ by simp)
+
 /-- The Jacobian ideal of any scalar from $k$ is the zero ideal. -/
 @[simp] theorem jacobianIdeal_algebraMap (D : σ → Derivation k A A) (c : k) :
     jacobianIdeal D (algebraMap k A c) = ⊥ :=
   le_bot_iff.mp (jacobianIdeal_le_iff.mpr fun i ↦ by simp)
+
 /-- If $f \in I^2$ for an ideal $I \subseteq A$, then $J_D(f) \subseteq I$. -/
 theorem jacobianIdeal_le_of_mem_sq (D : σ → Derivation k A A) {I : Ideal A} {f : A}
     (hf : f ∈ I ^ 2) : jacobianIdeal D f ≤ I :=
   jacobianIdeal_le_iff.mpr fun i ↦ (D i).apply_mem_of_mem_sq hf
+
 /-- The Milnor algebra $M_D(f) = A / J_D(f)$ of $f \in A$ with respect to $D$. -/
 def MilnorAlgebra (D : σ → Derivation k A A) (f : A) : Type _ := A ⧸ jacobianIdeal D f
+
 /-- Commutative ring structure on `MilnorAlgebra D f`. -/
 instance instCommRingMilnorAlgebra (D : σ → Derivation k A A) (f : A) :
     CommRing (MilnorAlgebra D f) := inferInstanceAs (CommRing (A ⧸ jacobianIdeal D f))
+
 /-- Base $k$-algebra structure on `MilnorAlgebra D f`. -/
 instance instAlgebraMilnorAlgebra (D : σ → Derivation k A A) (f : A) :
     Algebra k (MilnorAlgebra D f) := inferInstanceAs (Algebra k (A ⧸ jacobianIdeal D f))
+
 /-- Ambient $A$-algebra structure on `MilnorAlgebra D f`. -/
 instance instAlgebraSelfMilnorAlgebra (D : σ → Derivation k A A) (f : A) :
     Algebra A (MilnorAlgebra D f) := inferInstanceAs (Algebra A (A ⧸ jacobianIdeal D f))
+
 /-- Scalar tower `k → A → MilnorAlgebra D f`. -/
 instance instIsScalarTowerMilnorAlgebra (D : σ → Derivation k A A) (f : A) :
     IsScalarTower k A (MilnorAlgebra D f) :=
   inferInstanceAs (IsScalarTower k A (A ⧸ jacobianIdeal D f))
+
 /-- The canonical $k$-algebra quotient map $A \twoheadrightarrow M_D(f)$. -/
 def mkMilnor (D : σ → Derivation k A A) (f : A) : A →ₐ[k] MilnorAlgebra D f :=
   Ideal.Quotient.mkₐ k (jacobianIdeal D f)
+
 /-- Surjectivity of the quotient map `mkMilnor D f`. -/
 theorem mkMilnor_surjective (D : σ → Derivation k A A) (f : A) :
     Function.Surjective (mkMilnor D f) := Ideal.Quotient.mk_surjective
+
 /-- Vanishing of `mkMilnor D f a` is equivalent to membership in $J_D(f)$. -/
 @[simp, grind =] theorem mkMilnor_eq_zero_iff {D : σ → Derivation k A A} {f a : A} :
     mkMilnor D f a = 0 ↔ a ∈ jacobianIdeal D f := Ideal.Quotient.eq_zero_iff_mem
+
 /-- Equality in $M_D(f)$ is equivalent to difference membership in $J_D(f)$. -/
 theorem mkMilnor_eq_iff {D : σ → Derivation k A A} {f a b : A} :
     mkMilnor D f a = mkMilnor D f b ↔ a - b ∈ jacobianIdeal D f := Ideal.Quotient.eq
+
 /-- The ring-homomorphism kernel of `mkMilnor D f` is $J_D(f)$. -/
 @[simp] theorem ker_mkMilnor (D : σ → Derivation k A A) (f : A) :
     RingHom.ker (mkMilnor D f : A →+* MilnorAlgebra D f) = jacobianIdeal D f := by
   ext; exact mkMilnor_eq_zero_iff
+
 /-- Every partial derivative $D_i f$ vanishes in the Milnor algebra $M_D(f)$. -/
 @[simp] theorem mkMilnor_derivation (D : σ → Derivation k A A) (f : A) (i : σ) :
     mkMilnor D f (D i f) = 0 := mkMilnor_eq_zero_iff.mpr (derivation_mem_jacobianIdeal D f i)
+
 /-- Extensionality for $k$-algebra homomorphisms out of `MilnorAlgebra D f`. -/
 @[ext] theorem milnorAlgebra_algHom_ext {B : Type*} [Semiring B] [Algebra k B]
     {D : σ → Derivation k A A} {f : A} {φ ψ : MilnorAlgebra D f →ₐ[k] B}
     (h : φ.comp (mkMilnor D f) = ψ.comp (mkMilnor D f)) : φ = ψ :=
   AlgHom.ext fun x ↦ by obtain ⟨a, rfl⟩ := mkMilnor_surjective D f x; exact AlgHom.congr_fun h a
+
 /-- Extensionality for $k$-linear maps out of `MilnorAlgebra D f`. -/
 theorem milnorAlgebra_linearMap_ext {M : Type*} [AddCommMonoid M] [Module k M]
     {D : σ → Derivation k A A} {f : A} {φ ψ : MilnorAlgebra D f →ₗ[k] M}
     (h : φ.comp (mkMilnor D f).toLinearMap = ψ.comp (mkMilnor D f).toLinearMap) : φ = ψ :=
   LinearMap.ext fun x ↦ by
     obtain ⟨a, rfl⟩ := mkMilnor_surjective D f x; exact LinearMap.congr_fun h a
+
 /-- Universal property lifting a $k$-algebra map $A \to B$ killing every $D_i f$ to $M_D(f)$. -/
 def liftMilnor {B : Type*} [CommRing B] [Algebra k B] (D : σ → Derivation k A A) (f : A)
     (φ : A →ₐ[k] B) (hφ : ∀ i, φ (D i f) = 0) : MilnorAlgebra D f →ₐ[k] B :=
   Ideal.Quotient.liftₐ (jacobianIdeal D f) φ fun _ ha ↦
     (jacobianIdeal_le_iff (I := RingHom.ker φ.toRingHom)).mpr hφ ha
+
 /-- Evaluation of `liftMilnor` on quotient classes `mkMilnor D f a`. -/
 @[simp, grind =] theorem liftMilnor_mkMilnor {B : Type*} [CommRing B] [Algebra k B]
     (D : σ → Derivation k A A) (f : A) (φ : A →ₐ[k] B) (hφ : ∀ i, φ (D i f) = 0) (a : A) :
     liftMilnor D f φ hφ (mkMilnor D f a) = φ a := by rfl
+
 /-- Universal property lifting a $k$-linear map $A \to M$ vanishing on $J_D(f)$ to $M_D(f)$. -/
 def liftMilnorLinear {M : Type*} [AddCommGroup M] [Module k M] (D : σ → Derivation k A A) (f : A)
     (φ : A →ₗ[k] M) (hφ : ∀ a ∈ jacobianIdeal D f, φ a = 0) : MilnorAlgebra D f →ₗ[k] M :=
   Submodule.liftQ ((jacobianIdeal D f).restrictScalars k) φ hφ
+
 /-- Evaluation of `liftMilnorLinear` on quotient classes `mkMilnor D f a`. -/
 @[simp, grind =] theorem liftMilnorLinear_mkMilnor {M : Type*} [AddCommGroup M] [Module k M]
     (D : σ → Derivation k A A) (f : A) (φ : A →ₗ[k] M)
     (hφ : ∀ a ∈ jacobianIdeal D f, φ a = 0) (a : A) :
     liftMilnorLinear D f φ hφ (mkMilnor D f a) = φ a := by rfl
+
 /-- The Tjurina ideal $I^{\mathrm{Tj}}_D(f) = (f) + J_D(f) \subseteq A$ of $f \in A$. -/
 def tjurinaIdeal (D : σ → Derivation k A A) (f : A) : Ideal A :=
   Ideal.span {f} ⊔ jacobianIdeal D f
+
 /-- Definitional unfolding of `tjurinaIdeal`. -/
 theorem tjurinaIdeal_def (D : σ → Derivation k A A) (f : A) :
     tjurinaIdeal D f = Ideal.span {f} ⊔ jacobianIdeal D f := by rfl
+
 /-- The Jacobian ideal is contained in the Tjurina ideal. -/
 theorem jacobianIdeal_le_tjurinaIdeal (D : σ → Derivation k A A) (f : A) :
     jacobianIdeal D f ≤ tjurinaIdeal D f := le_sup_right
+
 /-- The element $f$ belongs to its Tjurina ideal $I^{\mathrm{Tj}}_D(f)$. -/
 @[simp] theorem self_mem_tjurinaIdeal (D : σ → Derivation k A A) (f : A) :
     f ∈ tjurinaIdeal D f := Ideal.mem_sup_left (Ideal.subset_span rfl)
+
 /-- Every partial derivative $D_i f$ belongs to the Tjurina ideal $I^{\mathrm{Tj}}_D(f)$. -/
 @[simp] theorem derivation_mem_tjurinaIdeal (D : σ → Derivation k A A) (f : A) (i : σ) :
     D i f ∈ tjurinaIdeal D f := Ideal.mem_sup_right (derivation_mem_jacobianIdeal D f i)
+
 /-- Containment of $I^{\mathrm{Tj}}_D(f)$ in an ideal $I$ holds iff $f \in I$ and $D_i f \in I$. -/
 @[grind =] theorem tjurinaIdeal_le_iff {D : σ → Derivation k A A} {f : A} {I : Ideal A} :
     tjurinaIdeal D f ≤ I ↔ f ∈ I ∧ ∀ i, D i f ∈ I := by
   rw [tjurinaIdeal, sup_le_iff, Ideal.span_singleton_le_iff_mem, jacobianIdeal_le_iff]
+
 /-- The Tjurina and Jacobian ideals coincide iff $f \in J_D(f)$. -/
 theorem tjurinaIdeal_eq_jacobianIdeal_iff {D : σ → Derivation k A A} {f : A} :
     tjurinaIdeal D f = jacobianIdeal D f ↔ f ∈ jacobianIdeal D f := by
   rw [tjurinaIdeal, sup_eq_right, Ideal.span_singleton_le_iff_mem]
+
 /-- The Tjurina algebra $T_D(f) = A / ((f) + J_D(f))$ of $f \in A$. -/
 def TjurinaAlgebra (D : σ → Derivation k A A) (f : A) : Type _ := A ⧸ tjurinaIdeal D f
+
 /-- Commutative ring structure on `TjurinaAlgebra D f`. -/
 instance instCommRingTjurinaAlgebra (D : σ → Derivation k A A) (f : A) :
     CommRing (TjurinaAlgebra D f) := inferInstanceAs (CommRing (A ⧸ tjurinaIdeal D f))
+
 /-- Base $k$-algebra structure on `TjurinaAlgebra D f`. -/
 instance instAlgebraTjurinaAlgebra (D : σ → Derivation k A A) (f : A) :
     Algebra k (TjurinaAlgebra D f) := inferInstanceAs (Algebra k (A ⧸ tjurinaIdeal D f))
+
 /-- Ambient $A$-algebra structure on `TjurinaAlgebra D f`. -/
 instance instAlgebraSelfTjurinaAlgebra (D : σ → Derivation k A A) (f : A) :
     Algebra A (TjurinaAlgebra D f) := inferInstanceAs (Algebra A (A ⧸ tjurinaIdeal D f))
+
 /-- Scalar tower `k → A → TjurinaAlgebra D f`. -/
 instance instIsScalarTowerTjurinaAlgebra (D : σ → Derivation k A A) (f : A) :
     IsScalarTower k A (TjurinaAlgebra D f) :=
   inferInstanceAs (IsScalarTower k A (A ⧸ tjurinaIdeal D f))
+
 /-- The canonical $k$-algebra quotient map $A \twoheadrightarrow T_D(f)$. -/
 def mkTjurina (D : σ → Derivation k A A) (f : A) : A →ₐ[k] TjurinaAlgebra D f :=
   Ideal.Quotient.mkₐ k (tjurinaIdeal D f)
+
 /-- Surjectivity of the quotient map `mkTjurina D f`. -/
 theorem mkTjurina_surjective (D : σ → Derivation k A A) (f : A) :
     Function.Surjective (mkTjurina D f) := Ideal.Quotient.mk_surjective
+
 /-- Vanishing of `mkTjurina D f a` is equivalent to membership in $I^{\mathrm{Tj}}_D(f)$. -/
 @[simp, grind =] theorem mkTjurina_eq_zero_iff {D : σ → Derivation k A A} {f a : A} :
     mkTjurina D f a = 0 ↔ a ∈ tjurinaIdeal D f := Ideal.Quotient.eq_zero_iff_mem
+
 /-- The ring-homomorphism kernel of `mkTjurina D f` is $I^{\mathrm{Tj}}_D(f)$. -/
 @[simp] theorem ker_mkTjurina (D : σ → Derivation k A A) (f : A) :
     RingHom.ker (mkTjurina D f : A →+* TjurinaAlgebra D f) = tjurinaIdeal D f := by
   ext; exact mkTjurina_eq_zero_iff
+
 /-- The element $f$ vanishes in its Tjurina algebra $T_D(f)$. -/
 @[simp, grind =] theorem mkTjurina_self (D : σ → Derivation k A A) (f : A) :
     mkTjurina D f f = 0 := mkTjurina_eq_zero_iff.mpr (self_mem_tjurinaIdeal D f)
+
 /-- Every partial derivative $D_i f$ vanishes in the Tjurina algebra $T_D(f)$. -/
 @[simp] theorem mkTjurina_derivation (D : σ → Derivation k A A) (f : A) (i : σ) :
     mkTjurina D f (D i f) = 0 := mkTjurina_eq_zero_iff.mpr (derivation_mem_tjurinaIdeal D f i)
+
 /-- Extensionality for $k$-algebra homomorphisms out of `TjurinaAlgebra D f`. -/
 @[ext] theorem tjurinaAlgebra_algHom_ext {B : Type*} [Semiring B] [Algebra k B]
     {D : σ → Derivation k A A} {f : A} {φ ψ : TjurinaAlgebra D f →ₐ[k] B}
     (h : φ.comp (mkTjurina D f) = ψ.comp (mkTjurina D f)) : φ = ψ :=
   AlgHom.ext fun x ↦ by obtain ⟨a, rfl⟩ := mkTjurina_surjective D f x; exact AlgHom.congr_fun h a
+
 /-- The canonical surjective $k$-algebra projection $M_D(f) \twoheadrightarrow T_D(f)$. -/
 def milnorToTjurina (D : σ → Derivation k A A) (f : A) :
     MilnorAlgebra D f →ₐ[k] TjurinaAlgebra D f :=
   liftMilnor D f (mkTjurina D f) (mkTjurina_derivation D f)
+
 /-- Action of `milnorToTjurina` on quotient classes `mkMilnor D f a`. -/
 @[simp, grind =] theorem milnorToTjurina_mkMilnor (D : σ → Derivation k A A) (f a : A) :
     milnorToTjurina D f (mkMilnor D f a) = mkTjurina D f a := by rfl
+
 /-- Surjectivity of the canonical projection `milnorToTjurina D f`. -/
 theorem milnorToTjurina_surjective (D : σ → Derivation k A A) (f : A) :
     Function.Surjective (milnorToTjurina D f) := fun y ↦ by
   obtain ⟨a, rfl⟩ := mkTjurina_surjective D f y; exact ⟨mkMilnor D f a, by rfl⟩
+
 /-- Under a generalized Euler relation $\sum_{i \in s} c_i D_i f = u f$ with $u \in A^\times$, the
 element $f$ lies in its Jacobian ideal $J_D(f)$. -/
 theorem mem_jacobianIdeal_of_euler {D : σ → Derivation k A A} {f u : A} {s : Finset σ}
@@ -214,11 +260,13 @@ theorem mem_jacobianIdeal_of_euler {D : σ → Derivation k A A} {f u : A} {s : 
       _ = ↑u₀⁻¹ * ∑ i ∈ s, c i * D i f := by rw [heuler]
       _ = ∑ i ∈ s, (↑u₀⁻¹ * c i) * D i f := by simp [Finset.mul_sum, mul_assoc]
   exact Set.mem_of_eq_of_mem hf hmem
+
 /-- Under a generalized Euler relation, the Tjurina and Jacobian ideals coincide. -/
 theorem tjurinaIdeal_eq_jacobianIdeal_of_euler {D : σ → Derivation k A A} {f u : A} {s : Finset σ}
     {c : σ → A} (hu : IsUnit u) (heuler : ∑ i ∈ s, c i * D i f = u * f) :
     tjurinaIdeal D f = jacobianIdeal D f :=
   tjurinaIdeal_eq_jacobianIdeal_iff.mpr (mem_jacobianIdeal_of_euler hu heuler)
+
 /-- Under a generalized Euler relation, `milnorToTjurina D f` is bijective. -/
 theorem bijective_milnorToTjurina_of_euler {D : σ → Derivation k A A} {f u : A} {s : Finset σ}
     {c : σ → A} (hu : IsUnit u) (heuler : ∑ i ∈ s, c i * D i f = u * f) :
@@ -228,17 +276,20 @@ theorem bijective_milnorToTjurina_of_euler {D : σ → Derivation k A A} {f u : 
   change milnorToTjurina D f (mkMilnor D f a) = 0 ↔ mkMilnor D f a = 0
   rw [milnorToTjurina_mkMilnor, mkTjurina_eq_zero_iff, mkMilnor_eq_zero_iff,
     tjurinaIdeal_eq_jacobianIdeal_of_euler hu heuler]
+
 /-- The canonical $k$-algebra isomorphism $M_D(f) \simeq_k T_D(f)$ induced by a generalized Euler
 relation $\sum_{i \in s} c_i D_i f = u f$ with $u \in A^\times$. -/
 noncomputable def milnorEquivTjurinaOfEuler {D : σ → Derivation k A A} {f u : A} {s : Finset σ}
     {c : σ → A} (hu : IsUnit u) (heuler : ∑ i ∈ s, c i * D i f = u * f) :
     MilnorAlgebra D f ≃ₐ[k] TjurinaAlgebra D f :=
   AlgEquiv.ofBijective (milnorToTjurina D f) (bijective_milnorToTjurina_of_euler hu heuler)
+
 /-- Forward action of `milnorEquivTjurinaOfEuler` equals `milnorToTjurina`. -/
 @[simp] theorem milnorEquivTjurinaOfEuler_apply {D : σ → Derivation k A A} {f u : A}
     {s : Finset σ} {c : σ → A} (hu : IsUnit u) (heuler : ∑ i ∈ s, c i * D i f = u * f)
     (x : MilnorAlgebra D f) :
     milnorEquivTjurinaOfEuler hu heuler x = milnorToTjurina D f x := by rfl
+
 /-- Inverse action of `milnorEquivTjurinaOfEuler` on Tjurina quotient classes. -/
 @[simp] theorem milnorEquivTjurinaOfEuler_symm_mkTjurina {D : σ → Derivation k A A} {f u : A}
     {s : Finset σ} {c : σ → A} (hu : IsUnit u) (heuler : ∑ i ∈ s, c i * D i f = u * f) (a : A) :
@@ -251,20 +302,26 @@ variable {k A σ : Type*} [Field k] [CommRing A] [Algebra k A]
 /-- The Milnor number $\mu_D(f) = \mathrm{length}_k\, M_D(f) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable def milnorNumber (D : σ → Derivation k A A) (f : A) : ℕ∞ :=
   Module.length k (MilnorAlgebra D f)
+
 /-- Definitional unfolding of `milnorNumber` as $k$-module length. -/
 theorem milnorNumber_def (D : σ → Derivation k A A) (f : A) :
     milnorNumber D f = Module.length k (MilnorAlgebra D f) := by rfl
+
 /-- The Tjurina number $\tau_D(f) = \mathrm{length}_k\, T_D(f) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable def tjurinaNumber (D : σ → Derivation k A A) (f : A) : ℕ∞ :=
   Module.length k (TjurinaAlgebra D f)
+
 /-- Definitional unfolding of `tjurinaNumber` as $k$-module length. -/
 theorem tjurinaNumber_def (D : σ → Derivation k A A) (f : A) :
     tjurinaNumber D f = Module.length k (TjurinaAlgebra D f) := by rfl
+
 /-- Predicate asserting that $f \in A$ has finite Milnor number $\mu_D(f) < \infty$. -/
 def HasFiniteMilnorNumber (D : σ → Derivation k A A) (f : A) : Prop := milnorNumber D f < ⊤
+
 /-- Definitional unfolding of `HasFiniteMilnorNumber`. -/
 theorem hasFiniteMilnorNumber_def (D : σ → Derivation k A A) (f : A) :
     HasFiniteMilnorNumber D f ↔ milnorNumber D f < ⊤ := by rfl
+
 /-- Over a field $k$, $\mu_D(f) < \infty$ iff $M_D(f)$ is finite-dimensional over $k$. -/
 theorem milnorNumber_lt_top_iff (D : σ → Derivation k A A) (f : A) :
     milnorNumber D f < ⊤ ↔ Module.Finite k (MilnorAlgebra D f) := by
@@ -272,14 +329,17 @@ theorem milnorNumber_lt_top_iff (D : σ → Derivation k A A) (f : A) :
     isFiniteLength_iff_isNoetherian_isArtinian]
   refine ⟨fun h ↦ ?_, fun _ ↦ ⟨inferInstance, inferInstance⟩⟩
   have := h.1; infer_instance
+
 /-- Over a field $k$, `HasFiniteMilnorNumber D f` iff $M_D(f)$ is finite-dimensional over $k$. -/
 @[grind =] theorem hasFiniteMilnorNumber_iff_finite (D : σ → Derivation k A A) (f : A) :
     HasFiniteMilnorNumber D f ↔ Module.Finite k (MilnorAlgebra D f) :=
   milnorNumber_lt_top_iff D f
+
 /-- The Tjurina number never exceeds the Milnor number in $\mathbb{N} \cup \{\infty\}$. -/
 theorem tjurinaNumber_le_milnorNumber (D : σ → Derivation k A A) (f : A) :
     tjurinaNumber D f ≤ milnorNumber D f :=
   Module.length_le_of_surjective (milnorToTjurina D f).toLinearMap (milnorToTjurina_surjective D f)
+
 /-- Under a generalized Euler relation, $\tau_D(f) = \mu_D(f)$ in $\mathbb{N} \cup \{\infty\}$. -/
 theorem tjurinaNumber_eq_milnorNumber_of_euler {D : σ → Derivation k A A} {f u : A} {s : Finset σ}
     {c : σ → A} (hu : IsUnit u) (heuler : ∑ i ∈ s, c i * D i f = u * f) :
@@ -343,6 +403,7 @@ theorem milnorNumber_lt_top_iff_exists_maximalIdeal_pow_le (D : σ → Derivatio
   have hx0 : (jacobianIdeal D f).mkQ x = 0 := by
     rw [← Submodule.mem_bot (R := A), ← hbot]; exact ⟨x, hx, rfl⟩
   exact (Submodule.ker_mkQ (jacobianIdeal D f)) ▸ LinearMap.mem_ker.mpr hx0
+
 /-- **Nakayama finiteness criterion (radical containment form)**: over a Noetherian local
 $k$-algebra $(A, \mathfrak{m})$ over a field $k$ with $\dim_k(A/\mathfrak{m}) < \infty$,
 $\mu_D(f) < \infty$ if and only if $\mathfrak{m} \subseteq \sqrt{J_D(f)}$. -/
@@ -352,6 +413,7 @@ theorem milnorNumber_lt_top_iff_maximalIdeal_le_radical (D : σ → Derivation k
   refine ⟨fun ⟨N, _, hN⟩ x hx ↦ ⟨N, hN (Ideal.pow_mem_pow hx N)⟩, fun hrad ↦ ?_⟩
   obtain ⟨m, hm⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad (IsNoetherian.noetherian _)
   exact ⟨max m 1, le_max_right m 1, (Ideal.pow_le_pow_right (le_max_left m 1)).trans hm⟩
+
 /-- Over a Noetherian local $k$-algebra $(A, \mathfrak{m})$ over a field $k$ with
 $\dim_k(A/\mathfrak{m}) < \infty$, when $J_D(f) \subseteq \mathfrak{m}$ we have
 $\mu_D(f) < \infty$ iff $\sqrt{J_D(f)} = \mathfrak{m}$. -/
@@ -361,6 +423,7 @@ theorem milnorNumber_lt_top_iff_radical_eq_maximalIdeal {D : σ → Derivation k
   rw [milnorNumber_lt_top_iff_maximalIdeal_le_radical]
   refine ⟨fun h ↦ le_antisymm ?_ h, fun h ↦ h.ge⟩
   exact (Ideal.radical_mono hJ).trans (IsLocalRing.maximalIdeal.isMaximal A).isPrime.radical.le
+
 /-- Over a Noetherian local $k$-algebra $(A, \mathfrak{m})$ over a field $k$ with
 $\dim_k(A/\mathfrak{m}) < \infty$, when $f \in \mathfrak{m}^2$ we have $\mu_D(f) < \infty$ iff
 $\sqrt{J_D(f)} = \mathfrak{m}$. -/
@@ -374,11 +437,14 @@ end RingTheory
 section SharedHelpers
 private noncomputable def boxExp {σ : Type*} [Finite σ] {b : σ → ℕ}
     (m : ∀ i : σ, Fin (b i)) : σ →₀ ℕ := Finsupp.equivFunOnFinite.symm fun i ↦ (m i : ℕ)
+
 private lemma boxExp_apply {σ : Type*} [Finite σ] {b : σ → ℕ}
     (m : ∀ i : σ, Fin (b i)) (i : σ) : boxExp m i = m i := by simp [boxExp]
+
 private lemma boxExp_injective {σ : Type*} [Finite σ] {b : σ → ℕ} :
     Function.Injective (boxExp (σ := σ) (b := b)) :=
   fun m₁ m₂ h ↦ funext fun i ↦ Fin.ext (by simpa [boxExp_apply] using DFunLike.congr_fun h i)
+
 private lemma euler_sum_pow {k A σ : Type*} [Fintype σ] [Field k] [CommRing A] [Algebra k A]
     (x : σ → A) (a : σ → ℕ) (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0)
     (D : σ → Derivation k A A) (hD : ∀ i, D i (∑ j : σ, x j ^ a j) =
@@ -390,6 +456,7 @@ private lemma euler_sum_pow {k A σ : Type*} [Fintype σ] [Field k] [CommRing A]
   rw [hD i, mul_assoc, ← mul_assoc (x i), mul_comm (x i) (algebraMap k A (a i : k)),
     mul_assoc (algebraMap k A (a i : k)), ← mul_assoc, ← map_mul, inv_mul_cancel₀ (ha₀ i),
     map_one, one_mul, ← pow_succ', Nat.sub_add_cancel (ha₁ i)]
+
 private lemma span_algebraMap_mul_eq_span {k A σ : Type*} [Field k] [CommRing A] [Algebra k A]
     (c : σ → k) (hc : ∀ i, c i ≠ 0) (x : σ → A) :
     Ideal.span (Set.range fun i ↦ algebraMap k A (c i) * x i) = Ideal.span (Set.range x) := by
@@ -401,6 +468,7 @@ private lemma span_algebraMap_mul_eq_span {k A σ : Type*} [Field k] [CommRing A
       Ideal.subset_span (Set.mem_range_self i)
     have hmul := Ideal.mul_mem_left _ (algebraMap k A (c i)⁻¹) hmem
     rwa [← mul_assoc, ← map_mul, inv_mul_cancel₀ (hc i), map_one, one_mul] at hmul
+
 private noncomputable def basisMilnorOfSection {k A σ ι : Type*} [CommRing k] [CommRing A]
     [Algebra k A] [Fintype ι] (D : σ → Derivation k A A) (f : A) (c : A → ι → k) (v : ι → A)
     (hc_add : ∀ x y m, c (x + y) m = c x m + c y m)
@@ -442,6 +510,7 @@ private noncomputable def basisMilnorOfSection {k A σ ι : Type*} [CommRing k] 
       simp [inv, Finsupp.lsum, Finsupp.sum_fintype, map_sum, map_smul, proj,
         Finsupp.equivFunOnFinite]
     rw [hsub, eq_comm, RingTheory.mkMilnor_eq_iff]; exact hspan x
+
 private lemma basisMilnorOfSection_apply {k A σ ι : Type*} [CommRing k] [CommRing A]
     [Algebra k A] [Fintype ι] {D : σ → Derivation k A A} {f : A} {c : A → ι → k} {v : ι → A}
     {hc_add : ∀ x y m, c (x + y) m = c x m + c y m}
@@ -452,6 +521,7 @@ private lemma basisMilnorOfSection_apply {k A σ ι : Type*} [CommRing k] [CommR
     basisMilnorOfSection D f c v hc_add hc_smul hc_ker hcv_same hcv_ne hspan m =
       RingTheory.mkMilnor D f (v m) := by
   classical simp [basisMilnorOfSection]
+
 private lemma length_eq_prod_of_basis {k M σ : Type*} [Field k] [AddCommGroup M] [Module k M]
     [Fintype σ] {d : σ → ℕ} (b : Module.Basis (∀ i : σ, Fin (d i)) k M) :
     Module.length k M = ∏ i : σ, ((d i : ℕ) : ℕ∞) := by
@@ -466,25 +536,32 @@ variable {k σ : Type*} [CommRing k]
 /-- Coordinate Jacobian ideal $J_f$ in $k[z_i]$. -/
 noncomputable abbrev jacobianIdeal (f : MvPolynomial σ k) : Ideal (MvPolynomial σ k) :=
   RingTheory.jacobianIdeal (MvPolynomial.pderiv (R := k)) f
+
 /-- Polynomial Milnor algebra $M_{\mathrm{poly}}(f) = k[z_i] / J_f$. -/
 abbrev MilnorAlgebra (f : MvPolynomial σ k) : Type _ :=
   RingTheory.MilnorAlgebra (MvPolynomial.pderiv (R := k)) f
+
 /-- Canonical quotient map $k[z_i] \twoheadrightarrow M_{\mathrm{poly}}(f)$. -/
 noncomputable abbrev mkMilnor (f : MvPolynomial σ k) : MvPolynomial σ k →ₐ[k] MilnorAlgebra f :=
   RingTheory.mkMilnor (MvPolynomial.pderiv (R := k)) f
+
 /-- Coordinate Tjurina ideal $(f) + J_f$ in $k[z_i]$. -/
 noncomputable abbrev tjurinaIdeal (f : MvPolynomial σ k) : Ideal (MvPolynomial σ k) :=
   RingTheory.tjurinaIdeal (MvPolynomial.pderiv (R := k)) f
+
 /-- Polynomial Tjurina algebra $T_{\mathrm{poly}}(f) = k[z_i] / ((f) + J_f)$. -/
 abbrev TjurinaAlgebra (f : MvPolynomial σ k) : Type _ :=
   RingTheory.TjurinaAlgebra (MvPolynomial.pderiv (R := k)) f
+
 /-- Canonical quotient map $k[z_i] \twoheadrightarrow T_{\mathrm{poly}}(f)$. -/
 noncomputable abbrev mkTjurina (f : MvPolynomial σ k) : MvPolynomial σ k →ₐ[k] TjurinaAlgebra f :=
   RingTheory.mkTjurina (MvPolynomial.pderiv (R := k)) f
+
 /-- Canonical surjection $M_{\mathrm{poly}}(f) \twoheadrightarrow T_{\mathrm{poly}}(f)$. -/
 noncomputable abbrev milnorToTjurina (f : MvPolynomial σ k) :
     MilnorAlgebra f →ₐ[k] TjurinaAlgebra f :=
   RingTheory.milnorToTjurina (MvPolynomial.pderiv (R := k)) f
+
 /-- If $f \in k[z_i]$ is weighted homogeneous of weight $d \in k^\times$, then $f \in J_f$. -/
 theorem mem_jacobianIdeal_of_isWeightedHomogeneous [Finite σ] {w : σ → ℕ} {d : ℕ}
     {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d) (hd : IsUnit (d : k)) :
@@ -494,6 +571,7 @@ theorem mem_jacobianIdeal_of_isWeightedHomogeneous [Finite σ] {w : σ → ℕ} 
       ((w i : MvPolynomial σ k) * X i) * pderiv i f = C (d : k) * f := by
     simpa [nsmul_eq_mul, mul_assoc] using hf.sum_weight_X_mul_pderiv
   exact RingTheory.mem_jacobianIdeal_of_euler (hd.map C) heuler
+
 /-- Weighted-homogeneous polynomials of degree $d \in k^\times$ have canonically isomorphic Milnor
 and Tjurina algebras. -/
 noncomputable def milnorEquivTjurinaOfWeightedHomogeneous [Finite σ] {w : σ → ℕ} {d : ℕ}
@@ -503,6 +581,7 @@ noncomputable def milnorEquivTjurinaOfWeightedHomogeneous [Finite σ] {w : σ �
   exact RingTheory.milnorEquivTjurinaOfEuler (s := Finset.univ)
     (c := fun i ↦ (w i : MvPolynomial σ k) * X i) (hd.map C)
     (by simpa [nsmul_eq_mul, mul_assoc] using hf.sum_weight_X_mul_pderiv)
+
 /-- Forward action of `milnorEquivTjurinaOfWeightedHomogeneous` equals `milnorToTjurina`. -/
 @[simp] theorem milnorEquivTjurinaOfWeightedHomogeneous_apply [Finite σ] {w : σ → ℕ} {d : ℕ}
     {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d) (hd : IsUnit (d : k))
@@ -515,21 +594,27 @@ variable {k σ : Type*} [Field k]
 /-- The polynomial Milnor number $\mu_{\mathrm{poly}}(f) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable abbrev milnorNumber (f : MvPolynomial σ k) : ℕ∞ :=
   RingTheory.milnorNumber (MvPolynomial.pderiv (R := k)) f
+
 /-- Definitional unfolding of `MvPolynomial.milnorNumber` as $k$-module length. -/
 theorem milnorNumber_def (f : MvPolynomial σ k) :
     milnorNumber f = Module.length k (MilnorAlgebra f) := by rfl
+
 /-- The polynomial Tjurina number $\tau_{\mathrm{poly}}(f) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable abbrev tjurinaNumber (f : MvPolynomial σ k) : ℕ∞ :=
   RingTheory.tjurinaNumber (MvPolynomial.pderiv (R := k)) f
+
 /-- Definitional unfolding of `MvPolynomial.tjurinaNumber` as $k$-module length. -/
 theorem tjurinaNumber_def (f : MvPolynomial σ k) :
     tjurinaNumber f = Module.length k (TjurinaAlgebra f) := by rfl
+
 /-- Predicate asserting $\mu_{\mathrm{poly}}(f) < \infty$. -/
 abbrev HasFiniteMilnorNumber (f : MvPolynomial σ k) : Prop :=
   RingTheory.HasFiniteMilnorNumber (MvPolynomial.pderiv (R := k)) f
+
 /-- Definitional unfolding of `MvPolynomial.HasFiniteMilnorNumber`. -/
 theorem hasFiniteMilnorNumber_def (f : MvPolynomial σ k) :
     HasFiniteMilnorNumber f ↔ milnorNumber f < ⊤ := by rfl
+
 /-- If $(X_i : i \in \sigma)^N \subseteq J_P$ ($N \ge 1$) in $k[X_i]$, then $0$ is the unique
 common zero of $(\partial_{X_i} P)_{i \in \sigma}$ in $k^\sigma$. -/
 theorem eq_zero_of_pow_span_X_le_jacobianIdeal {P : MvPolynomial σ k} {N : ℕ} (hN : 1 ≤ N)
@@ -542,6 +627,7 @@ theorem eq_zero_of_pow_span_X_le_jacobianIdeal {P : MvPolynomial σ k} {N : ℕ}
   have hvN : v i ^ N = 0 := by
     simpa [map_pow, eval_X] using hker (hpow (Ideal.pow_mem_pow hXi_mem N))
   exact (pow_eq_zero_iff (by omega : N ≠ 0)).mp hvN
+
 /-- For weighted-homogeneous $f$ of degree $d$ with $(d : k) \ne 0$,
 $\tau_{\mathrm{poly}}(f) = \mu_{\mathrm{poly}}(f)$. -/
 theorem tjurinaNumber_eq_milnorNumber_of_isWeightedHomogeneous [Finite σ] {w : σ → ℕ} {d : ℕ}
@@ -555,9 +641,11 @@ section BrieskornPham
 /-- The Brieskorn--Pham polynomial $\sum_{i \in \sigma} X_i^{a_i} \in k[X_i : i \in \sigma]$. -/
 noncomputable def brieskornPham {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ → ℕ) :
     MvPolynomial σ k := ∑ i : σ, X i ^ a i
+
 /-- Definitional unfolding of `MvPolynomial.brieskornPham`. -/
 theorem brieskornPham_def {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ → ℕ) :
     brieskornPham a = ∑ i : σ, (X i : MvPolynomial σ k) ^ a i := by rfl
+
 /-- Partial derivative of a Brieskorn--Pham polynomial. -/
 @[simp] theorem pderiv_brieskornPham {σ k : Type*} [Fintype σ] [CommSemiring k]
     (a : σ → ℕ) (i : σ) :
@@ -567,6 +655,7 @@ theorem brieskornPham_def {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ �
   · rw [pderiv_pow, pderiv_X_self, mul_one, C_eq_natCast]
   · intro j _ hji; rw [pderiv_pow, pderiv_X_of_ne hji, mul_zero]
   · exact fun hi ↦ absurd (Finset.mem_univ i) hi
+
 /-- For $f = \sum_{i \in \sigma} X_i^{a_i} \in k[X_i]$ with $(a_i : k) \ne 0$, the Jacobian ideal
 $J_f$ equals $(X_i^{a_i - 1} : i \in \sigma)$. -/
 theorem jacobianIdeal_brieskornPham {σ k : Type*} [Fintype σ] [Field k] {a : σ → ℕ}
@@ -578,18 +667,21 @@ theorem jacobianIdeal_brieskornPham {σ k : Type*} [Fintype σ] [Field k] {a : �
       fun i : σ ↦ algebraMap k (MvPolynomial σ k) (a i : k) * X i ^ (a i - 1) := by
     funext i; rw [pderiv_brieskornPham, algebraMap_eq]
   rw [hrng]; exact span_algebraMap_mul_eq_span (fun i ↦ (a i : k)) ha₀ _
+
 private lemma brieskornPham_euler {σ k : Type*} [Fintype σ] [Field k] {a : σ → ℕ}
     (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0) :
     ∑ i : σ, (algebraMap k (MvPolynomial σ k) (a i : k)⁻¹ * X i) *
       pderiv i (brieskornPham a : MvPolynomial σ k) = 1 * brieskornPham a :=
   euler_sum_pow X a ha₁ ha₀ _ fun i ↦ by
     rw [← brieskornPham_def, pderiv_brieskornPham, algebraMap_eq]
+
 private lemma prod_X_pow_eq_monomial_boxExp {σ k : Type*} [Fintype σ] [CommSemiring k]
     {b : σ → ℕ} (m : ∀ i : σ, Fin (b i)) :
     (∏ i : σ, (X i : MvPolynomial σ k) ^ (m i : ℕ)) = monomial (boxExp m) 1 := by
   classical
   rw [monomial_eq, map_one, one_mul, Finsupp.prod_fintype _ _ (fun i ↦ pow_zero (X i))]
   exact Finset.prod_congr rfl fun i _ ↦ by rw [boxExp_apply]
+
 private lemma mem_span_X_pow_iff {σ k : Type*} [CommRing k] {b : σ → ℕ} {P : MvPolynomial σ k} :
     P ∈ Ideal.span (Set.range fun i : σ ↦ (X i : MvPolynomial σ k) ^ b i) ↔
       ∀ d : σ →₀ ℕ, (∀ i, d i < b i) → P.coeff d = 0 := by
@@ -620,6 +712,7 @@ private lemma mem_span_X_pow_iff {σ k : Type*} [CommRing k] {b : σ → ℕ} {P
     rw [show monomial d (P.coeff d) = monomial (d - Finsupp.single i (b i)) (P.coeff d) * X i ^ b i
       by rw [X_pow_eq_monomial, monomial_mul_monomial, mul_one, tsub_add_cancel_of_le hle]]
     exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
+
 /-- The canonical monomial box $k$-basis of $M_{\mathrm{poly}}(\sum_i X_i^{a_i})$. -/
 noncomputable def brieskornPhamMilnorBasis {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₀ : ∀ i, (a i : k) ≠ 0) :
@@ -653,6 +746,7 @@ noncomputable def brieskornPhamMilnorBasis {σ k : Type*} [Fintype σ] [Field k]
         ite_eq_right_iff.mpr fun h ↦ absurd (boxExp_injective (h.trans hm₀.symm)) hne
       rw [hite, mul_zero]
     · exact fun hm ↦ absurd (Finset.mem_univ m₀) hm
+
 /-- Evaluation of `MvPolynomial.brieskornPhamMilnorBasis` on a box multi-index. -/
 @[simp] theorem brieskornPhamMilnorBasis_apply {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₀ : ∀ i, (a i : k) ≠ 0) (m : ∀ i : σ, Fin (a i - 1)) :
@@ -661,6 +755,7 @@ noncomputable def brieskornPhamMilnorBasis {σ k : Type*} [Fintype σ] [Field k]
   classical
   dsimp only [brieskornPhamMilnorBasis]
   exact basisMilnorOfSection_apply m
+
 /-- The canonical monomial box $k$-basis of $T_{\mathrm{poly}}(\sum_i X_i^{a_i})$. -/
 noncomputable def brieskornPhamTjurinaBasis {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0) :
@@ -668,18 +763,21 @@ noncomputable def brieskornPhamTjurinaBasis {σ k : Type*} [Fintype σ] [Field k
       (TjurinaAlgebra (brieskornPham a : MvPolynomial σ k)) :=
   (brieskornPhamMilnorBasis a ha₀).map
     (RingTheory.milnorEquivTjurinaOfEuler isUnit_one (brieskornPham_euler ha₁ ha₀)).toLinearEquiv
+
 /-- Evaluation of `MvPolynomial.brieskornPhamTjurinaBasis` on a box multi-index. -/
 @[simp] theorem brieskornPhamTjurinaBasis_apply {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0) (m : ∀ i : σ, Fin (a i - 1)) :
     brieskornPhamTjurinaBasis a ha₁ ha₀ m =
       mkTjurina (brieskornPham a : MvPolynomial σ k) (∏ i : σ, X i ^ (m i : ℕ)) := by
   simp [brieskornPhamTjurinaBasis]
+
 /-- **Brieskorn--Pham Milnor number formula (polynomials)**:
 $\mu_{\mathrm{poly}}(\sum_i X_i^{a_i}) = \prod_{i \in \sigma} (a_i - 1)$. -/
 theorem milnorNumber_brieskornPham {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₀ : ∀ i, (a i : k) ≠ 0) :
     milnorNumber (brieskornPham a : MvPolynomial σ k) = ∏ i : σ, ((a i - 1 : ℕ) : ℕ∞) :=
   length_eq_prod_of_basis (brieskornPhamMilnorBasis a ha₀)
+
 /-- **Brieskorn--Pham Tjurina number formula (polynomials)**:
 $\tau_{\mathrm{poly}}(\sum_i X_i^{a_i}) = \prod_{i \in \sigma} (a_i - 1)$. -/
 theorem tjurinaNumber_brieskornPham {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
@@ -695,21 +793,27 @@ variable {k σ : Type*} [CommRing k]
 /-- Coordinate Jacobian ideal $J_f$ in $k\llbracket z_i \rrbracket$. -/
 noncomputable abbrev jacobianIdeal (f : MvPowerSeries σ k) : Ideal (MvPowerSeries σ k) :=
   RingTheory.jacobianIdeal (MvPowerSeries.pderiv (R := k)) f
+
 /-- Formal power series Milnor algebra $M(f) = k\llbracket z_i \rrbracket / J_f$. -/
 abbrev MilnorAlgebra (f : MvPowerSeries σ k) : Type _ :=
   RingTheory.MilnorAlgebra (MvPowerSeries.pderiv (R := k)) f
+
 /-- Canonical quotient map $k\llbracket z_i \rrbracket \twoheadrightarrow M(f)$. -/
 noncomputable abbrev mkMilnor (f : MvPowerSeries σ k) : MvPowerSeries σ k →ₐ[k] MilnorAlgebra f :=
   RingTheory.mkMilnor (MvPowerSeries.pderiv (R := k)) f
+
 /-- Coordinate Tjurina ideal $(f) + J_f$ in $k\llbracket z_i \rrbracket$. -/
 noncomputable abbrev tjurinaIdeal (f : MvPowerSeries σ k) : Ideal (MvPowerSeries σ k) :=
   RingTheory.tjurinaIdeal (MvPowerSeries.pderiv (R := k)) f
+
 /-- Formal power series Tjurina algebra $T(f) = k\llbracket z_i \rrbracket / ((f) + J_f)$. -/
 abbrev TjurinaAlgebra (f : MvPowerSeries σ k) : Type _ :=
   RingTheory.TjurinaAlgebra (MvPowerSeries.pderiv (R := k)) f
+
 /-- Canonical quotient map $k\llbracket z_i \rrbracket \twoheadrightarrow T(f)$. -/
 noncomputable abbrev mkTjurina (f : MvPowerSeries σ k) : MvPowerSeries σ k →ₐ[k] TjurinaAlgebra f :=
   RingTheory.mkTjurina (MvPowerSeries.pderiv (R := k)) f
+
 /-- Canonical surjection $M(f) \twoheadrightarrow T(f)$. -/
 noncomputable abbrev milnorToTjurina (f : MvPowerSeries σ k) :
     MilnorAlgebra f →ₐ[k] TjurinaAlgebra f :=
@@ -721,27 +825,34 @@ variable {k σ : Type*} [Field k]
 /-- The formal power series Milnor number $\mu(f) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable abbrev milnorNumber (f : MvPowerSeries σ k) : ℕ∞ :=
   RingTheory.milnorNumber (MvPowerSeries.pderiv (R := k)) f
+
 /-- Definitional unfolding of `MvPowerSeries.milnorNumber` as $k$-module length. -/
 theorem milnorNumber_def (f : MvPowerSeries σ k) :
     milnorNumber f = Module.length k (MilnorAlgebra f) := by rfl
+
 /-- The formal power series Tjurina number $\tau(f) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable abbrev tjurinaNumber (f : MvPowerSeries σ k) : ℕ∞ :=
   RingTheory.tjurinaNumber (MvPowerSeries.pderiv (R := k)) f
+
 /-- Definitional unfolding of `MvPowerSeries.tjurinaNumber` as $k$-module length. -/
 theorem tjurinaNumber_def (f : MvPowerSeries σ k) :
     tjurinaNumber f = Module.length k (TjurinaAlgebra f) := by rfl
+
 /-- Predicate asserting $\mu(f) < \infty$ in $k\llbracket z_i \rrbracket$. -/
 abbrev HasFiniteMilnorNumber (f : MvPowerSeries σ k) : Prop :=
   RingTheory.HasFiniteMilnorNumber (MvPowerSeries.pderiv (R := k)) f
+
 /-- Definitional unfolding of `MvPowerSeries.HasFiniteMilnorNumber`. -/
 theorem hasFiniteMilnorNumber_def (f : MvPowerSeries σ k) :
     HasFiniteMilnorNumber f ↔ milnorNumber f < ⊤ := by rfl
+
 /-- Over a field $k$, the maximal ideal of $k\llbracket z_i \rrbracket$ is the kernel of
 `constantCoeff`. -/
 theorem maximalIdeal_eq_ker_constantCoeff :
     IsLocalRing.maximalIdeal (MvPowerSeries σ k) =
       RingHom.ker (constantCoeff (σ := σ) (R := k)) := by
   ext φ; simp [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_constantCoeff]
+
 /-- Over a field $k$, the residue field of $k\llbracket z_i : i \in \sigma \rrbracket$ is spanned
 by $1$ over $k$, hence automatically finite-dimensional over $k$. -/
 scoped instance instModuleFiniteResidueField :
@@ -765,6 +876,7 @@ scoped instance instModuleFiniteResidueField :
     rw [hC, map_smul rAlg]; rfl
   rw [hsub, hsmul]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Finset.mem_singleton_self 1))
+
 /-- If $f \in \mathfrak{m}^2$ in $k\llbracket z_i \rrbracket$, then $J_f \subseteq \mathfrak{m}$. -/
 theorem jacobianIdeal_le_maximalIdeal_of_mem_sq {f : MvPowerSeries σ k}
     (hf : f ∈ IsLocalRing.maximalIdeal (MvPowerSeries σ k) ^ 2) :
@@ -776,9 +888,11 @@ section BrieskornPham
 /-- The Brieskorn--Pham series $\sum_{i \in \sigma} X_i^{a_i} \in k\llbracket X_i \rrbracket$. -/
 noncomputable def brieskornPham {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ → ℕ) :
     MvPowerSeries σ k := ∑ i : σ, X i ^ a i
+
 /-- Definitional unfolding of `MvPowerSeries.brieskornPham`. -/
 theorem brieskornPham_def {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ → ℕ) :
     brieskornPham a = ∑ i : σ, (X i : MvPowerSeries σ k) ^ a i := by rfl
+
 /-- Coercion from polynomials to formal power series preserves Brieskorn--Pham elements. -/
 @[simp, norm_cast] theorem coe_brieskornPham {σ k : Type*} [Fintype σ] [CommSemiring k]
     (a : σ → ℕ) :
@@ -786,6 +900,7 @@ theorem brieskornPham_def {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ �
   change MvPolynomial.coeToMvPowerSeries.ringHom (MvPolynomial.brieskornPham a) = brieskornPham a
   rw [MvPolynomial.brieskornPham_def, brieskornPham_def, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp
+
 /-- Partial derivative of a Brieskorn--Pham formal power series. -/
 @[simp] theorem pderiv_brieskornPham {σ k : Type*} [Fintype σ] [CommSemiring k]
     (a : σ → ℕ) (i : σ) :
@@ -795,6 +910,7 @@ theorem brieskornPham_def {σ k : Type*} [Fintype σ] [CommSemiring k] (a : σ �
   · rw [pderiv_pow, pderiv_X_self, mul_one, map_natCast]
   · intro j _ hji; rw [pderiv_pow, pderiv_X_of_ne hji, mul_zero]
   · exact fun hi ↦ absurd (Finset.mem_univ i) hi
+
 /-- For $f = \sum_{i \in \sigma} X_i^{a_i} \in k\llbracket X_i \rrbracket$ with $(a_i : k) \ne 0$,
 the Jacobian ideal $J_f$ equals $(X_i^{a_i - 1} : i \in \sigma)$. -/
 theorem jacobianIdeal_brieskornPham {σ k : Type*} [Fintype σ] [Field k] {a : σ → ℕ}
@@ -806,17 +922,20 @@ theorem jacobianIdeal_brieskornPham {σ k : Type*} [Fintype σ] [Field k] {a : �
       fun i : σ ↦ algebraMap k (MvPowerSeries σ k) (a i : k) * X i ^ (a i - 1) := by
     funext i; rw [pderiv_brieskornPham, algebraMap_apply]; simp
   rw [hrng]; exact span_algebraMap_mul_eq_span (fun i ↦ (a i : k)) ha₀ _
+
 private lemma brieskornPham_euler {σ k : Type*} [Fintype σ] [Field k] {a : σ → ℕ}
     (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0) :
     ∑ i : σ, (algebraMap k (MvPowerSeries σ k) (a i : k)⁻¹ * X i) *
       pderiv i (brieskornPham a : MvPowerSeries σ k) = 1 * brieskornPham a :=
   euler_sum_pow X a ha₁ ha₀ _ fun i ↦ by
     rw [← brieskornPham_def, pderiv_brieskornPham, algebraMap_apply]; simp
+
 private lemma ps_prod_X_pow_eq_monomial {σ k : Type*} [Fintype σ] [CommSemiring k]
     {b : σ → ℕ} (m : ∀ i : σ, Fin (b i)) :
     (∏ i : σ, (X i : MvPowerSeries σ k) ^ (m i : ℕ)) = monomial (boxExp m) 1 := by
   simpa using congrArg (MvPolynomial.coeToMvPowerSeries.ringHom (σ := σ) (R := k))
     (MvPolynomial.prod_X_pow_eq_monomial_boxExp (k := k) m)
+
 private lemma mem_span_X_pow_iff {σ k : Type*} [Finite σ] [Field k] {b : σ → ℕ}
     {φ : MvPowerSeries σ k} :
     φ ∈ Ideal.span (Set.range fun i : σ ↦ (X i : MvPowerSeries σ k) ^ b i) ↔
@@ -879,6 +998,7 @@ private lemma mem_span_X_pow_iff {σ k : Type*} [Finite σ] [Field k] {b : σ �
       X_pow_dvd_iff.mpr fun d hd ↦ by
         change (if b i ≤ d i ∧ _ then coeff d φ else 0) = 0; simp [not_le.mpr hd]
     rw [hq, mul_comm]; exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
+
 /-- Decomposition of any formal power series modulo $(X_i^{b_i} : i \in \sigma)$ into its box
 component $\sum_{\forall i,\, m_i < b_i} \varphi_m \prod_i X_i^{m_i}$. -/
 theorem sub_sum_box_mem_span_X_pow {σ k : Type*} [Fintype σ] [DecidableEq σ]
@@ -901,6 +1021,7 @@ theorem sub_sum_box_mem_span_X_pow {σ k : Type*} [Fintype σ] [DecidableEq σ]
       ite_eq_right_iff.mpr fun h ↦ absurd (boxExp_injective (h.symm.trans hm₀.symm)) hne
     rw [hite, mul_zero]
   · exact fun hm ↦ absurd (Finset.mem_univ m₀) hm
+
 /-- Monomial box $k$-basis of $M(\sum_i X_i^{a_i})$ in $k\llbracket X_i \rrbracket$. -/
 noncomputable def brieskornPhamMilnorBasis {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₀ : ∀ i, (a i : k) ≠ 0) :
@@ -923,6 +1044,7 @@ noncomputable def brieskornPhamMilnorBasis {σ k : Type*} [Fintype σ] [Field k]
     exact hφ (boxExp m) fun i ↦ by simp [boxExp_apply]
   · change _ ∈ jacobianIdeal (brieskornPham a)
     rw [hJ]; exact sub_sum_box_mem_span_X_pow (fun i ↦ a i - 1) φ
+
 /-- Evaluation of `MvPowerSeries.brieskornPhamMilnorBasis` on a box multi-index. -/
 @[simp] theorem brieskornPhamMilnorBasis_apply {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₀ : ∀ i, (a i : k) ≠ 0) (m : ∀ i : σ, Fin (a i - 1)) :
@@ -931,6 +1053,7 @@ noncomputable def brieskornPhamMilnorBasis {σ k : Type*} [Fintype σ] [Field k]
   classical
   dsimp only [brieskornPhamMilnorBasis]
   exact basisMilnorOfSection_apply m
+
 /-- Monomial box $k$-basis of $T(\sum_i X_i^{a_i})$ in $k\llbracket X_i \rrbracket$. -/
 noncomputable def brieskornPhamTjurinaBasis {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0) :
@@ -938,18 +1061,21 @@ noncomputable def brieskornPhamTjurinaBasis {σ k : Type*} [Fintype σ] [Field k
       (TjurinaAlgebra (brieskornPham a : MvPowerSeries σ k)) :=
   (brieskornPhamMilnorBasis a ha₀).map
     (RingTheory.milnorEquivTjurinaOfEuler isUnit_one (brieskornPham_euler ha₁ ha₀)).toLinearEquiv
+
 /-- Evaluation of `MvPowerSeries.brieskornPhamTjurinaBasis` on a box multi-index. -/
 @[simp] theorem brieskornPhamTjurinaBasis_apply {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₁ : ∀ i, 1 ≤ a i) (ha₀ : ∀ i, (a i : k) ≠ 0) (m : ∀ i : σ, Fin (a i - 1)) :
     brieskornPhamTjurinaBasis a ha₁ ha₀ m =
       mkTjurina (brieskornPham a : MvPowerSeries σ k) (∏ i : σ, X i ^ (m i : ℕ)) := by
   simp [brieskornPhamTjurinaBasis]
+
 /-- **Brieskorn--Pham Milnor number formula (formal power series)**:
 $\mu(\sum_i X_i^{a_i}) = \prod_{i \in \sigma} (a_i - 1)$. -/
 theorem milnorNumber_brieskornPham {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
     (ha₀ : ∀ i, (a i : k) ≠ 0) :
     milnorNumber (brieskornPham a : MvPowerSeries σ k) = ∏ i : σ, ((a i - 1 : ℕ) : ℕ∞) :=
   length_eq_prod_of_basis (brieskornPhamMilnorBasis a ha₀)
+
 /-- **Brieskorn--Pham Tjurina number formula (formal power series)**:
 $\tau(\sum_i X_i^{a_i}) = \prod_{i \in \sigma} (a_i - 1)$. -/
 theorem tjurinaNumber_brieskornPham {σ k : Type*} [Fintype σ] [Field k] (a : σ → ℕ)
@@ -986,6 +1112,7 @@ theorem exists_nontrivial_milnorAlgebra_witness :
   · rw [MvPolynomial.tjurinaNumber_brieskornPham ![3, 4] ha₁ ha₀, Fin.prod_univ_two]; norm_num
   · rw [MvPowerSeries.coe_brieskornPham, MvPowerSeries.milnorNumber_brieskornPham ![3, 4] ha₀,
       Fin.prod_univ_two]; norm_num
+
 /-- Concrete smooth and infinite-Milnor-number witnesses over $\mathbb{Q}$: $f(x) = x$ has
 $\mu(f) = 0$, whereas $g(x, y) = 0$ satisfies $\neg \mathrm{HasFiniteMilnorNumber}(g)$. -/
 theorem exists_smooth_and_infinite_milnorNumber_witnesses :

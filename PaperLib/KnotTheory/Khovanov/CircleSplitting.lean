@@ -90,6 +90,7 @@ theorem adjoinCircleCastIndex_def (i : Fin D.crossinglessComponentCount) :
 /-- Underlying natural number value of `adjoinCircleLastIndex`. -/
 @[simp] theorem val_adjoinCircleLastIndex :
     (D.adjoinCircleLastIndex : ℕ) = D.crossinglessComponentCount := by simp [adjoinCircleLastIndex]
+
 /-- Underlying natural number value of `adjoinCircleCastIndex i`. -/
 @[simp] theorem val_adjoinCircleCastIndex (i : Fin D.crossinglessComponentCount) :
     (D.adjoinCircleCastIndex i : ℕ) = i := by simp [adjoinCircleCastIndex]
@@ -104,24 +105,29 @@ def adjoinCircleResolvedCircleEquiv (s : Fin n → Bool) :
 /-- Action of `adjoinCircleResolvedCircleEquiv` on a crossing circle `⟦x⟧`. -/
 @[simp] theorem adjoinCircleResolvedCircleEquiv_inl_mk (s : Fin n → Bool) (x : Fin (4 * n)) :
     D.adjoinCircleResolvedCircleEquiv s (.inl ⟦x⟧) = .inl (.inl ⟦x⟧) := (rfl)
+
 /-- Action of `adjoinCircleResolvedCircleEquiv` on a cast crossing-free circle index. -/
 @[simp] theorem adjoinCircleResolvedCircleEquiv_inr_castIndex (s : Fin n → Bool)
     (i : Fin D.crossinglessComponentCount) :
     D.adjoinCircleResolvedCircleEquiv s (.inr (D.adjoinCircleCastIndex i)) = .inl (.inr i) := by
   simp [adjoinCircleResolvedCircleEquiv, adjoinCircleCastIndex]
+
 /-- Action of `adjoinCircleResolvedCircleEquiv` on the newly adjoined circle index. -/
 @[simp] theorem adjoinCircleResolvedCircleEquiv_inr_lastIndex (s : Fin n → Bool) :
     D.adjoinCircleResolvedCircleEquiv s (.inr D.adjoinCircleLastIndex) = .inr () := by
   simp [adjoinCircleResolvedCircleEquiv, adjoinCircleLastIndex]
+
 /-- Inverse action of `adjoinCircleResolvedCircleEquiv` on a crossing circle `⟦x⟧`. -/
 @[simp] theorem adjoinCircleResolvedCircleEquiv_symm_inl_inl_mk (s : Fin n → Bool)
     (x : Fin (4 * n)) : (D.adjoinCircleResolvedCircleEquiv s).symm (.inl (.inl ⟦x⟧)) = .inl ⟦x⟧ :=
   (D.adjoinCircleResolvedCircleEquiv s).symm_apply_eq.mpr rfl
+
 /-- Inverse action of `adjoinCircleResolvedCircleEquiv` on an old crossing-free circle index. -/
 @[simp] theorem adjoinCircleResolvedCircleEquiv_symm_inl_inr (s : Fin n → Bool)
     (i : Fin D.crossinglessComponentCount) :
     (D.adjoinCircleResolvedCircleEquiv s).symm (.inl (.inr i)) = .inr (D.adjoinCircleCastIndex i) :=
   (D.adjoinCircleResolvedCircleEquiv s).symm_apply_eq.mpr (by simp)
+
 /-- Inverse action of `adjoinCircleResolvedCircleEquiv` on the newly adjoined circle `Unit`. -/
 @[simp] theorem adjoinCircleResolvedCircleEquiv_symm_inr (s : Fin n → Bool) (u : Unit) :
     (D.adjoinCircleResolvedCircleEquiv s).symm (.inr u) = .inr D.adjoinCircleLastIndex :=
@@ -145,9 +151,11 @@ theorem adjoinCircleResolvedCircleEquiv_saddleResolvedCircleMap {s t : Fin n →
 
 /-- Combinatorial mark on the newly adjoined crossing-free circle of `D.adjoinCircle`. -/
 def adjoinCircleMark : D.adjoinCircle.Mark := Mark.onCircle D.adjoinCircle D.adjoinCircleLastIndex
+
 /-- Defining formula for `PDCode.adjoinCircleMark`. -/
 theorem adjoinCircleMark_def :
     D.adjoinCircleMark = Mark.onCircle D.adjoinCircle D.adjoinCircleLastIndex := (rfl)
+
 /-- In every smoothing state `s`, `D.adjoinCircleMark` selects the newly adjoined circle. -/
 @[simp] theorem resolvedCircle_adjoinCircleMark (s : Fin n → Bool) :
     D.adjoinCircleMark.resolvedCircle s = .inr D.adjoinCircleLastIndex := by simp [adjoinCircleMark]
@@ -162,17 +170,20 @@ variable {n m : ℕ}
 @[simp] theorem stateCochainDegree_adjoinCircle (D : OrientedPDCode n) (o : Bool)
     (s : Fin n → Bool) : (D.adjoinCircle o).stateCochainDegree s = D.stateCochainDegree s := by
   simp [stateCochainDegree_def, PaperLib.KnotTheory.Khovanov.negativeCrossingCount_adjoinCircle]
+
 /-- Adjoining an oriented crossing-free circle preserves `stateQuantumShift`. -/
 @[simp] theorem stateQuantumShift_adjoinCircle (D : OrientedPDCode n) (o : Bool)
     (s : Fin n → Bool) : (D.adjoinCircle o).stateQuantumShift s = D.stateQuantumShift s := by
   simp [stateQuantumShift_def, PaperLib.KnotTheory.Khovanov.positiveCrossingCount_adjoinCircle,
     PaperLib.KnotTheory.Khovanov.negativeCrossingCount_adjoinCircle]
+
 /-- Positive crossing count is additive under `OrientedPDCode.disjointUnion`. -/
 @[simp] theorem positiveCrossingCount_disjointUnion (D : OrientedPDCode n) (E : OrientedPDCode m) :
     (D.disjointUnion E).positiveCrossingCount =
       D.positiveCrossingCount + E.positiveCrossingCount := by
   simp only [positiveCrossingCount_def, Finset.card_filter, Fin.sum_univ_add,
     crossingSign_disjointUnion_castAdd, crossingSign_disjointUnion_natAdd]
+
 /-- Negative crossing count is additive under `OrientedPDCode.disjointUnion`. -/
 @[simp] theorem negativeCrossingCount_disjointUnion (D : OrientedPDCode n) (E : OrientedPDCode m) :
     (D.disjointUnion E).negativeCrossingCount =
@@ -229,13 +240,16 @@ variable (R : Type*) [CommSemiring R] {σ τ : Type*} [Fintype σ] [Fintype τ] 
 /-- `R`-linear inclusion `ι₁` extending labellings on `σ` by `1` (degree `+1`). -/
 def sumUnitInlOne : CircleTensor R σ →ₗ[R] CircleTensor R τ :=
   (circleBasis R σ).constr R fun l ↦ circleBasis R τ (Sum.elim l (fun _ ↦ false) ∘ e)
+
 /-- `R`-linear inclusion `ι_X` extending labellings on `σ` by `X` (degree `-1`). -/
 def sumUnitInrX : CircleTensor R σ →ₗ[R] CircleTensor R τ :=
   (circleBasis R σ).constr R fun l ↦ circleBasis R τ (Sum.elim l (fun _ ↦ true) ∘ e)
+
 /-- `R`-linear coordinate projection `π₁` reading the `1`-labelled slice at `e.symm (.inr ())`. -/
 def sumUnitFstOne : CircleTensor R τ →ₗ[R] CircleTensor R σ :=
   (circleBasis R τ).constr R fun l ↦
     if l (e.symm (.inr ())) then 0 else circleBasis R σ (fun c ↦ l (e.symm (.inl c)))
+
 /-- `R`-linear coordinate projection `π_X` reading the `X`-labelled slice at `e.symm (.inr ())`. -/
 def sumUnitSndX : CircleTensor R τ →ₗ[R] CircleTensor R σ :=
   (circleBasis R τ).constr R fun l ↦
@@ -246,12 +260,15 @@ variable {R}
 /-- Defining formula for `sumUnitInlOne`. -/
 theorem sumUnitInlOne_def : sumUnitInlOne R e =
     (circleBasis R σ).constr R fun l ↦ circleBasis R τ (Sum.elim l (fun _ ↦ false) ∘ e) := (rfl)
+
 /-- Defining formula for `sumUnitInrX`. -/
 theorem sumUnitInrX_def : sumUnitInrX R e =
     (circleBasis R σ).constr R fun l ↦ circleBasis R τ (Sum.elim l (fun _ ↦ true) ∘ e) := (rfl)
+
 /-- Defining formula for `sumUnitFstOne`. -/
 theorem sumUnitFstOne_def : sumUnitFstOne R e = (circleBasis R τ).constr R fun l ↦
     if l (e.symm (.inr ())) then 0 else circleBasis R σ (fun c ↦ l (e.symm (.inl c))) := (rfl)
+
 /-- Defining formula for `sumUnitSndX`. -/
 theorem sumUnitSndX_def : sumUnitSndX R e = (circleBasis R τ).constr R fun l ↦
     if l (e.symm (.inr ())) then circleBasis R σ (fun c ↦ l (e.symm (.inl c))) else 0 := (rfl)
@@ -260,15 +277,18 @@ theorem sumUnitSndX_def : sumUnitSndX R e = (circleBasis R τ).constr R fun l �
 @[simp↓] theorem sumUnitInlOne_circleBasis (l : σ → Bool) :
     sumUnitInlOne R e (circleBasis R σ l) = circleBasis R τ (Sum.elim l (fun _ ↦ false) ∘ e) :=
   (circleBasis R σ).constr_basis R _ l
+
 /-- Action of `sumUnitInrX` on a circle basis vector `circleBasis R σ l`. -/
 @[simp↓] theorem sumUnitInrX_circleBasis (l : σ → Bool) :
     sumUnitInrX R e (circleBasis R σ l) = circleBasis R τ (Sum.elim l (fun _ ↦ true) ∘ e) :=
   (circleBasis R σ).constr_basis R _ l
+
 /-- Action of `sumUnitFstOne` on a circle basis vector `circleBasis R τ l`. -/
 @[simp↓] theorem sumUnitFstOne_circleBasis (l : τ → Bool) :
     sumUnitFstOne R e (circleBasis R τ l) =
       if l (e.symm (.inr ())) then 0 else circleBasis R σ (fun c ↦ l (e.symm (.inl c))) :=
   (circleBasis R τ).constr_basis R _ l
+
 /-- Action of `sumUnitSndX` on a circle basis vector `circleBasis R τ l`. -/
 @[simp↓] theorem sumUnitSndX_circleBasis (l : τ → Bool) :
     sumUnitSndX R e (circleBasis R τ l) =
@@ -279,18 +299,22 @@ theorem sumUnitSndX_def : sumUnitSndX R e = (circleBasis R τ).constr R fun l �
 @[simp] theorem sumUnitFstOne_comp_sumUnitInlOne :
     (sumUnitFstOne R e).comp (sumUnitInlOne R e) = LinearMap.id :=
   (circleBasis R σ).ext fun l ↦ by simp [-circleBasis_apply]
+
 /-- Section-retraction identity `π_X ∘ ι_X = id` as linear maps. -/
 @[simp] theorem sumUnitSndX_comp_sumUnitInrX :
     (sumUnitSndX R e).comp (sumUnitInrX R e) = LinearMap.id :=
   (circleBasis R σ).ext fun l ↦ by simp [-circleBasis_apply]
+
 /-- Orthogonality identity `π₁ ∘ ι_X = 0` as linear maps. -/
 @[simp] theorem sumUnitFstOne_comp_sumUnitInrX :
     (sumUnitFstOne R e).comp (sumUnitInrX R e) = 0 :=
   (circleBasis R σ).ext fun l ↦ by simp [-circleBasis_apply]
+
 /-- Orthogonality identity `π_X ∘ ι₁ = 0` as linear maps. -/
 @[simp] theorem sumUnitSndX_comp_sumUnitInlOne :
     (sumUnitSndX R e).comp (sumUnitInlOne R e) = 0 :=
   (circleBasis R σ).ext fun l ↦ by simp [-circleBasis_apply]
+
 /-- Completeness identity `ι₁ ∘ π₁ + ι_X ∘ π_X = id` as linear maps. -/
 @[simp] theorem sumUnitInlOne_comp_sumUnitFstOne_add_sumUnitInrX_comp_sumUnitSndX :
     (sumUnitInlOne R e).comp (sumUnitFstOne R e) +
@@ -307,18 +331,22 @@ theorem sumUnitSndX_def : sumUnitSndX R e = (circleBasis R τ).constr R fun l �
 @[simp] theorem sumUnitFstOne_sumUnitInlOne (z : CircleTensor R σ) :
     sumUnitFstOne R e (sumUnitInlOne R e z) = z :=
   DFunLike.congr_fun (sumUnitFstOne_comp_sumUnitInlOne e) z
+
 /-- Elementwise section-retraction identity `π_X (ι_X z) = z`. -/
 @[simp] theorem sumUnitSndX_sumUnitInrX (z : CircleTensor R σ) :
     sumUnitSndX R e (sumUnitInrX R e z) = z :=
   DFunLike.congr_fun (sumUnitSndX_comp_sumUnitInrX e) z
+
 /-- Elementwise orthogonality identity `π₁ (ι_X z) = 0`. -/
 @[simp] theorem sumUnitFstOne_sumUnitInrX (z : CircleTensor R σ) :
     sumUnitFstOne R e (sumUnitInrX R e z) = 0 :=
   DFunLike.congr_fun (sumUnitFstOne_comp_sumUnitInrX e) z
+
 /-- Elementwise orthogonality identity `π_X (ι₁ z) = 0`. -/
 @[simp] theorem sumUnitSndX_sumUnitInlOne (z : CircleTensor R σ) :
     sumUnitSndX R e (sumUnitInlOne R e z) = 0 :=
   DFunLike.congr_fun (sumUnitSndX_comp_sumUnitInlOne e) z
+
 /-- Elementwise completeness identity `ι₁ (π₁ w) + ι_X (π_X w) = w`. -/
 @[simp] theorem sumUnitInlOne_sumUnitFstOne_add_sumUnitInrX_sumUnitSndX (w : CircleTensor R τ) :
     sumUnitInlOne R e (sumUnitFstOne R e w) + sumUnitInrX R e (sumUnitSndX R e w) = w :=
@@ -334,6 +362,7 @@ def sumUnitTensorEquivProd : CircleTensor R τ ≃ₗ[R] CircleTensor R σ × Ci
 /-- Forward evaluation of `sumUnitTensorEquivProd`. -/
 @[simp] theorem sumUnitTensorEquivProd_apply (w : CircleTensor R τ) :
     sumUnitTensorEquivProd R e w = (sumUnitFstOne R e w, sumUnitSndX R e w) := (rfl)
+
 /-- Inverse evaluation of `sumUnitTensorEquivProd`. -/
 @[simp] theorem sumUnitTensorEquivProd_symm_apply (p : CircleTensor R σ × CircleTensor R σ) :
     (sumUnitTensorEquivProd R e).symm p = sumUnitInlOne R e p.1 + sumUnitInrX R e p.2 := (rfl)
@@ -364,6 +393,7 @@ private theorem circleDuality_sumUnit_aux (b : Bool)
     circleDuality R σ (sumUnitSndX R e x) y = circleDuality R τ x (sumUnitInlOne R e y) :=
   circleDuality_sumUnit_aux e true _ _ (by simp [-circleBasis_apply])
     (sumUnitInlOne_circleBasis e) x y
+
 /-- Frobenius pairing adjunction between `sumUnitFstOne` and `sumUnitInrX`. -/
 @[simp] theorem circleDuality_sumUnitFstOne (x : CircleTensor R τ) (y : CircleTensor R σ) :
     circleDuality R σ (sumUnitFstOne R e x) y = circleDuality R τ x (sumUnitInrX R e y) :=
@@ -383,10 +413,12 @@ private theorem circleDuality_sumUnit_aux (b : Bool)
   · subst hi; simp
   · rw [Function.update_of_ne hi]; obtain ⟨c | ⟨⟩, rfl⟩ := e.symm.surjective i <;>
       [simp; exact False.elim (hi rfl)]
+
 /-- Multiplying by `X` on the isolated circle annihilates `sumUnitInrX`. -/
 @[simp] theorem circleX_inr_sumUnitInrX [DecidableEq τ] (z : CircleTensor R σ) :
     circleX R (e.symm (.inr ())) (sumUnitInrX R e z) = 0 := by
   rw [← circleX_inr_sumUnitInlOne, circleX_circleX]
+
 /-- Projecting onto the `1`-labelled slice annihilates the image of `circleX` on the isolated
 circle. -/
 @[simp] theorem sumUnitFstOne_circleX_inr [DecidableEq τ] (w : CircleTensor R τ) :
@@ -394,6 +426,7 @@ circle. -/
   conv_lhs => rw [← sumUnitInlOne_sumUnitFstOne_add_sumUnitInrX_sumUnitSndX e w]
   rw [map_add, circleX_inr_sumUnitInlOne, circleX_inr_sumUnitInrX, add_zero,
     sumUnitFstOne_sumUnitInrX]
+
 /-- Projecting onto the `X`-labelled slice after `circleX` on the isolated circle recovers
 `sumUnitFstOne`. -/
 @[simp] theorem sumUnitSndX_circleX_inr [DecidableEq τ] (w : CircleTensor R τ) :
@@ -481,18 +514,22 @@ variable (s : Fin n → Bool) (R : Type u) [CommSemiring R]
 def adjoinCircleInlOne : Khovanov.CircleTensor R (D.ResolvedCircle s) →ₗ[R]
     Khovanov.CircleTensor R (D.adjoinCircle.ResolvedCircle s) :=
   Khovanov.sumUnitInlOne R (D.adjoinCircleResolvedCircleEquiv s)
+
 /-- `R`-linear inclusion `ι_X` extending labellings of `D.ResolvedCircle s` by `X` (degree `-1`). -/
 def adjoinCircleInrX : Khovanov.CircleTensor R (D.ResolvedCircle s) →ₗ[R]
     Khovanov.CircleTensor R (D.adjoinCircle.ResolvedCircle s) :=
   Khovanov.sumUnitInrX R (D.adjoinCircleResolvedCircleEquiv s)
+
 /-- `R`-linear coordinate projection `π₁` reading the `1`-labelled slice at the adjoined circle. -/
 def adjoinCircleFstOne : Khovanov.CircleTensor R (D.adjoinCircle.ResolvedCircle s) →ₗ[R]
     Khovanov.CircleTensor R (D.ResolvedCircle s) :=
   Khovanov.sumUnitFstOne R (D.adjoinCircleResolvedCircleEquiv s)
+
 /-- `R`-linear coordinate projection `π_X` reading the `X`-labelled slice at the adjoined circle. -/
 def adjoinCircleSndX : Khovanov.CircleTensor R (D.adjoinCircle.ResolvedCircle s) →ₗ[R]
     Khovanov.CircleTensor R (D.ResolvedCircle s) :=
   Khovanov.sumUnitSndX R (D.adjoinCircleResolvedCircleEquiv s)
+
 /-- Bundled `R`-linear equivalence splitting `CircleTensor R (D.adjoinCircle.ResolvedCircle s)`. -/
 def adjoinCircleTensorEquivProd : Khovanov.CircleTensor R (D.adjoinCircle.ResolvedCircle s) ≃ₗ[R]
     Khovanov.CircleTensor R (D.ResolvedCircle s) × Khovanov.CircleTensor R (D.ResolvedCircle s) :=
@@ -502,16 +539,20 @@ def adjoinCircleTensorEquivProd : Khovanov.CircleTensor R (D.adjoinCircle.Resolv
 theorem adjoinCircleInlOne_def :
     D.adjoinCircleInlOne s R = Khovanov.sumUnitInlOne R (D.adjoinCircleResolvedCircleEquiv s) :=
   (rfl)
+
 /-- Defining formula for `adjoinCircleInrX`. -/
 theorem adjoinCircleInrX_def :
     D.adjoinCircleInrX s R = Khovanov.sumUnitInrX R (D.adjoinCircleResolvedCircleEquiv s) := (rfl)
+
 /-- Defining formula for `adjoinCircleFstOne`. -/
 theorem adjoinCircleFstOne_def :
     D.adjoinCircleFstOne s R = Khovanov.sumUnitFstOne R (D.adjoinCircleResolvedCircleEquiv s) :=
   (rfl)
+
 /-- Defining formula for `adjoinCircleSndX`. -/
 theorem adjoinCircleSndX_def :
     D.adjoinCircleSndX s R = Khovanov.sumUnitSndX R (D.adjoinCircleResolvedCircleEquiv s) := (rfl)
+
 /-- Defining formula for `adjoinCircleTensorEquivProd`. -/
 theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
     Khovanov.sumUnitTensorEquivProd R (D.adjoinCircleResolvedCircleEquiv s) := (rfl)
@@ -520,6 +561,7 @@ theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
 @[simp] theorem adjoinCircleTensorEquivProd_apply (w) :
     D.adjoinCircleTensorEquivProd s R w =
       (D.adjoinCircleFstOne s R w, D.adjoinCircleSndX s R w) := (rfl)
+
 /-- Inverse evaluation of `adjoinCircleTensorEquivProd`. -/
 @[simp] theorem adjoinCircleTensorEquivProd_symm_apply (p) :
     (D.adjoinCircleTensorEquivProd s R).symm p =
@@ -530,11 +572,13 @@ theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
     D.adjoinCircleInlOne s R (Khovanov.circleBasis R _ l) =
       Khovanov.circleBasis R _ (Sum.elim l (fun _ ↦ false) ∘ D.adjoinCircleResolvedCircleEquiv s) :=
   Khovanov.sumUnitInlOne_circleBasis _ l
+
 /-- Action of `adjoinCircleInrX` on a circle basis vector `circleBasis R _ l`. -/
 @[simp↓] theorem adjoinCircleInrX_circleBasis (l : D.ResolvedCircle s → Bool) :
     D.adjoinCircleInrX s R (Khovanov.circleBasis R _ l) =
       Khovanov.circleBasis R _ (Sum.elim l (fun _ ↦ true) ∘ D.adjoinCircleResolvedCircleEquiv s) :=
   Khovanov.sumUnitInrX_circleBasis _ l
+
 /-- Action of `adjoinCircleFstOne` on a circle basis vector `circleBasis R _ l`. -/
 @[simp↓] theorem adjoinCircleFstOne_circleBasis (l : D.adjoinCircle.ResolvedCircle s → Bool) :
     D.adjoinCircleFstOne s R (Khovanov.circleBasis R _ l) =
@@ -542,6 +586,7 @@ theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
         (fun c ↦ l ((D.adjoinCircleResolvedCircleEquiv s).symm (.inl c))) := by
   rw [adjoinCircleFstOne_def, Khovanov.sumUnitFstOne_circleBasis,
     adjoinCircleResolvedCircleEquiv_symm_inr]
+
 /-- Action of `adjoinCircleSndX` on a circle basis vector `circleBasis R _ l`. -/
 @[simp↓] theorem adjoinCircleSndX_circleBasis (l : D.adjoinCircle.ResolvedCircle s → Bool) :
     D.adjoinCircleSndX s R (Khovanov.circleBasis R _ l) =
@@ -554,18 +599,22 @@ theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
 @[simp] theorem adjoinCircleFstOne_comp_adjoinCircleInlOne :
     (D.adjoinCircleFstOne s R).comp (D.adjoinCircleInlOne s R) = LinearMap.id :=
   Khovanov.sumUnitFstOne_comp_sumUnitInlOne _
+
 /-- Section-retraction identity `π_X ∘ ι_X = id` for `D.adjoinCircle` as linear maps. -/
 @[simp] theorem adjoinCircleSndX_comp_adjoinCircleInrX :
     (D.adjoinCircleSndX s R).comp (D.adjoinCircleInrX s R) = LinearMap.id :=
   Khovanov.sumUnitSndX_comp_sumUnitInrX _
+
 /-- Orthogonality identity `π₁ ∘ ι_X = 0` for `D.adjoinCircle` as linear maps. -/
 @[simp] theorem adjoinCircleFstOne_comp_adjoinCircleInrX :
     (D.adjoinCircleFstOne s R).comp (D.adjoinCircleInrX s R) = 0 :=
   Khovanov.sumUnitFstOne_comp_sumUnitInrX _
+
 /-- Orthogonality identity `π_X ∘ ι₁ = 0` for `D.adjoinCircle` as linear maps. -/
 @[simp] theorem adjoinCircleSndX_comp_adjoinCircleInlOne :
     (D.adjoinCircleSndX s R).comp (D.adjoinCircleInlOne s R) = 0 :=
   Khovanov.sumUnitSndX_comp_sumUnitInlOne _
+
 /-- Completeness identity `ι₁ ∘ π₁ + ι_X ∘ π_X = id` for `D.adjoinCircle` as linear maps. -/
 @[simp] theorem adjoinCircleInlOne_comp_fstOne_add_inrX_comp_sndX :
     (D.adjoinCircleInlOne s R).comp (D.adjoinCircleFstOne s R) +
@@ -576,18 +625,22 @@ theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
 @[simp] theorem adjoinCircleFstOne_adjoinCircleInlOne (z) :
     D.adjoinCircleFstOne s R (D.adjoinCircleInlOne s R z) = z :=
   Khovanov.sumUnitFstOne_sumUnitInlOne _ z
+
 /-- Elementwise section-retraction identity `π_X (ι_X z) = z` for `D.adjoinCircle`. -/
 @[simp] theorem adjoinCircleSndX_adjoinCircleInrX (z) :
     D.adjoinCircleSndX s R (D.adjoinCircleInrX s R z) = z :=
   Khovanov.sumUnitSndX_sumUnitInrX _ z
+
 /-- Elementwise orthogonality identity `π₁ (ι_X z) = 0` for `D.adjoinCircle`. -/
 @[simp] theorem adjoinCircleFstOne_adjoinCircleInrX (z) :
     D.adjoinCircleFstOne s R (D.adjoinCircleInrX s R z) = 0 :=
   Khovanov.sumUnitFstOne_sumUnitInrX _ z
+
 /-- Elementwise orthogonality identity `π_X (ι₁ z) = 0` for `D.adjoinCircle`. -/
 @[simp] theorem adjoinCircleSndX_adjoinCircleInlOne (z) :
     D.adjoinCircleSndX s R (D.adjoinCircleInlOne s R z) = 0 :=
   Khovanov.sumUnitSndX_sumUnitInlOne _ z
+
 /-- Elementwise completeness identity `ι₁ (π₁ w) + ι_X (π_X w) = w` for `D.adjoinCircle`. -/
 @[simp] theorem adjoinCircleInlOne_fstOne_add_inrX_sndX (w) :
     D.adjoinCircleInlOne s R (D.adjoinCircleFstOne s R w) +
@@ -600,6 +653,7 @@ theorem adjoinCircleTensorEquivProd_def : D.adjoinCircleTensorEquivProd s R =
       D.adjoinCircleInrX s R z := by
   simpa [adjoinCircleInlOne_def, adjoinCircleInrX_def] using
     Khovanov.circleX_inr_sumUnitInlOne (R := R) (D.adjoinCircleResolvedCircleEquiv s) z
+
 /-- Multiplying by `X` on the adjoined circle annihilates `adjoinCircleInrX`. -/
 @[simp] theorem circleX_lastIndex_adjoinCircleInrX (z) :
     Khovanov.circleX R (.inr D.adjoinCircleLastIndex) (D.adjoinCircleInrX s R z) = 0 := by

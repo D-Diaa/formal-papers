@@ -64,6 +64,7 @@ whose entries and inverse entries belong to $\mathcal{O}$. -/
       rw [Matrix.mul_apply]
       exact 𝒪.sum_mem fun k _ => 𝒪.mul_mem (hb.2 i k) (ha.2 k j)⟩
   inv_mem' {a} ha := ⟨ha.2, fun i j => (inv_inv a).symm ▸ ha.1 i j⟩
+
 theorem mem_integralGL_iff {n : ℕ} {𝒪 : Subring F} {g : GL (Fin n) F} :
     g ∈ integralGL n 𝒪 ↔ (∀ i j, g.1 i j ∈ 𝒪) ∧ (∀ i j, (g⁻¹).1 i j ∈ 𝒪) := Iff.rfl
 
@@ -130,8 +131,10 @@ theorem mem_integralGL_iff_entries_and_isUnit_det {n : ℕ} {𝒪 : Subring F} {
     have h1 : (fun i => (((d i)⁻¹).1.1 : F) * (d i).1.1) = fun _ => (1 : F) :=
       funext fun i => congrArg Subtype.val (congrArg Units.val (inv_mul_cancel (d i)))
     rw [h1, Matrix.diagonal_one]
+
 @[simp] theorem diagUnitsGL_val {n : ℕ} {𝒪 : Subring F} (d : Fin n → 𝒪ˣ) :
     (diagUnitsGL d).1 = Matrix.diagonal fun i => (d i).1.1 := rfl
+
 theorem diagUnitsGL_mem_integralGL {n : ℕ} {𝒪 : Subring F} (d : Fin n → 𝒪ˣ) :
     diagUnitsGL d ∈ integralGL n 𝒪 := by
   have hdiag : ∀ (f : Fin n → 𝒪) (i j : Fin n),
@@ -150,9 +153,11 @@ section UpperUnipotent
 @[expose] def IsUpperUnipotentMatrix {n : ℕ} {R : Type*} [Semiring R]
     (M : Matrix (Fin n) (Fin n) R) : Prop :=
   (∀ i : Fin n, M i i = 1) ∧ (∀ i j : Fin n, j < i → M i j = 0)
+
 theorem isUpperUnipotentMatrix_one {n : ℕ} {R : Type*} [Semiring R] :
     IsUpperUnipotentMatrix (1 : Matrix (Fin n) (Fin n) R) :=
   ⟨fun i => Matrix.one_apply_eq i, fun _ _ hij => Matrix.one_apply_ne (ne_of_gt hij)⟩
+
 theorem isUpperUnipotentMatrix_one_add_single {n : ℕ} {R : Type*} [Semiring R]
     {i j : Fin n} (hij : i < j) (x : R) :
     IsUpperUnipotentMatrix (1 + Matrix.single i j x) := by
@@ -165,9 +170,11 @@ theorem isUpperUnipotentMatrix_one_add_single {n : ℕ} {R : Type*} [Semiring R]
     · exact add_zero 0
     · rintro ⟨rfl, rfl⟩
       exact lt_asymm hij hpq
+
 theorem IsUpperUnipotentMatrix.isUpperTriangular {n : ℕ} {R : Type*} [Semiring R]
     {M : Matrix (Fin n) (Fin n) R} (hM : IsUpperUnipotentMatrix M) : M.IsUpperTriangular :=
   fun i j hij => hM.2 i j hij
+
 theorem IsUpperUnipotentMatrix.mul {n : ℕ} {R : Type*} [Semiring R]
     {M N : Matrix (Fin n) (Fin n) R}
     (hM : IsUpperUnipotentMatrix M) (hN : IsUpperUnipotentMatrix N) :
@@ -180,6 +187,7 @@ theorem IsUpperUnipotentMatrix.mul {n : ℕ} {R : Type*} [Semiring R]
     · rw [hM.2 i k hlt, zero_mul]
     · rw [hN.2 k i hgt, mul_zero]
   · exact fun hi => False.elim (hi (Finset.mem_univ i))
+
 theorem IsUpperUnipotentMatrix.det_eq_one {n : ℕ} {R : Type*} [CommRing R]
     {M : Matrix (Fin n) (Fin n) R} (hM : IsUpperUnipotentMatrix M) : M.det = 1 := by
   rw [Matrix.det_of_isUpperTriangular hM.isUpperTriangular]
@@ -228,10 +236,13 @@ variable {n : ℕ} {F : Type*} [Field F]
 theorem mem_upperUnipotent_iff {g : GL (Fin n) F} :
     g ∈ upperUnipotent n F ↔ (∀ i : Fin n, g.1 i i = 1) ∧ (∀ i j : Fin n, j < i → g.1 i j = 0) :=
   Iff.rfl
+
 @[simp] theorem upperUnipotent_diag_eq_one (u : upperUnipotent n F) (i : Fin n) : u.1.1 i i = 1 :=
   u.2.1 i
+
 theorem upperUnipotent_apply_of_lt (u : upperUnipotent n F) {i j : Fin n} (hij : j < i) :
     u.1.1 i j = 0 := u.2.2 i j hij
+
 @[simp] theorem det_of_mem_upperUnipotent {g : GL (Fin n) F} (hg : g ∈ upperUnipotent n F) :
     g.1.det = 1 := IsUpperUnipotentMatrix.det_eq_one hg
 
@@ -240,16 +251,20 @@ theorem upperUnipotent_apply_of_lt (u : upperUnipotent n F) {i j : Fin n} (hij :
     (hdiag : ∀ i : Fin n, M i i = 1) (hsub : ∀ i j : Fin n, j < i → M i j = 0) : GL (Fin n) F :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero M
     (IsUpperUnipotentMatrix.det_eq_one ⟨hdiag, hsub⟩ ▸ one_ne_zero)
+
 @[simp] theorem mkUpperUnipotent_val (M : Matrix (Fin n) (Fin n) F)
     (hdiag : ∀ i : Fin n, M i i = 1) (hsub : ∀ i j : Fin n, j < i → M i j = 0) :
     (mkUpperUnipotent M hdiag hsub).1 = M := rfl
+
 theorem mkUpperUnipotent_mem_upperUnipotent (M : Matrix (Fin n) (Fin n) F)
     (hdiag : ∀ i : Fin n, M i i = 1) (hsub : ∀ i j : Fin n, j < i → M i j = 0) :
     mkUpperUnipotent M hdiag hsub ∈ upperUnipotent n F := ⟨hdiag, hsub⟩
+
 theorem upperUnipotent_mem_integralGL_iff {𝒪 : Subring F} (u : upperUnipotent n F) :
     u.1 ∈ integralGL n 𝒪 ↔ ∀ i j : Fin n, u.1.1 i j ∈ 𝒪 := by
   rw [mem_integralGL_iff_entries_and_isUnit_det]
   exact ⟨fun h => h.1, fun hent => ⟨hent, 1, (det_of_mem_upperUnipotent u.2).symm⟩⟩
+
 theorem one_add_single_mul_one_add_single {R : Type*} [Semiring R]
     {i j : Fin n} (hij : i ≠ j) (x y : R) :
     (1 + Matrix.single i j x) * (1 + Matrix.single i j y) = 1 + Matrix.single i j (x + y) := by
@@ -273,10 +288,13 @@ def elementaryUnipotent {i j : Fin n} (hij : i < j) : Multiplicative F →* GL (
       ((1 + Matrix.single i j (Multiplicative.toAdd a)) *
         (1 + Matrix.single i j (Multiplicative.toAdd b))) p q
     rw [one_add_single_mul_one_add_single hij.ne]
+
 @[simp] theorem elementaryUnipotent_ofAdd_val {i j : Fin n} (hij : i < j) (x : F) :
     (elementaryUnipotent hij (Multiplicative.ofAdd x)).1 = 1 + Matrix.single i j x := rfl
+
 @[simp] theorem elementaryUnipotent_ofAdd_inv_val {i j : Fin n} (hij : i < j) (x : F) :
     ((elementaryUnipotent hij (Multiplicative.ofAdd x))⁻¹).1 = 1 + Matrix.single i j (-x) := rfl
+
 theorem elementaryUnipotent_mem_upperUnipotent {i j : Fin n} (hij : i < j)
     (a : Multiplicative F) : elementaryUnipotent hij a ∈ upperUnipotent n F :=
   isUpperUnipotentMatrix_one_add_single hij (Multiplicative.toAdd a)
@@ -286,6 +304,7 @@ theorem elementaryUnipotent_mem_upperUnipotent {i j : Fin n} (hij : i < j)
     Multiplicative F →* upperUnipotent n F :=
   (elementaryUnipotent hij).codRestrict (upperUnipotent n F)
     (elementaryUnipotent_mem_upperUnipotent hij)
+
 @[simp] theorem elementaryUpperUnipotent_coe {i j : Fin n} (hij : i < j) (a : Multiplicative F) :
     (elementaryUpperUnipotent hij a : GL (Fin n) F) = elementaryUnipotent hij a := rfl
 
@@ -331,13 +350,17 @@ variable {n : ℕ} {F : Type*} [Field F]
     have h1 : (fun i : Fin n => ϖ ^ (-lam i) * ϖ ^ lam i) = fun _ => (1 : F) :=
       funext fun i => by rw [← zpow_add₀ hϖ, neg_add_cancel, zpow_zero]
     rw [h1, Matrix.diagonal_one]
+
 @[simp] theorem diagCoweight_val (ϖ : F) (hϖ : ϖ ≠ 0) (lam : Fin n → ℤ) :
     (diagCoweight ϖ hϖ lam).1 = Matrix.diagonal fun i => ϖ ^ lam i := rfl
+
 @[simp] theorem diagCoweight_inv (ϖ : F) (hϖ : ϖ ≠ 0) (lam : Fin n → ℤ) :
     (diagCoweight ϖ hϖ lam)⁻¹ = diagCoweight ϖ hϖ (-lam) :=
   Matrix.GeneralLinearGroup.ext fun _ _ => rfl
+
 @[simp] theorem diagCoweight_zero (ϖ : F) (hϖ : ϖ ≠ 0) : diagCoweight (n := n) ϖ hϖ 0 = 1 :=
   Matrix.GeneralLinearGroup.ext fun _ _ => by simp [Matrix.diagonal_one]
+
 theorem diagCoweight_add (ϖ : F) (hϖ : ϖ ≠ 0) (lam mu : Fin n → ℤ) :
     diagCoweight ϖ hϖ (lam + mu) = diagCoweight ϖ hϖ lam * diagCoweight ϖ hϖ mu := by
   apply Matrix.GeneralLinearGroup.ext
@@ -347,6 +370,7 @@ theorem diagCoweight_add (ϖ : F) (hϖ : ϖ ≠ 0) (lam mu : Fin n → ℤ) :
   rw [Matrix.diagonal_mul_diagonal]
   rw [show (fun m : Fin n => ϖ ^ (lam m + mu m)) = fun m => ϖ ^ lam m * ϖ ^ mu m from
     funext fun m => zpow_add₀ hϖ (lam m) (mu m)]
+
 theorem det_diagCoweight (ϖ : F) (hϖ : ϖ ≠ 0) (lam : Fin n → ℤ) :
     (diagCoweight ϖ hϖ lam).1.det = ϖ ^ (∑ i : Fin n, lam i) := by
   rw [diagCoweight_val, Matrix.det_diagonal]
@@ -360,10 +384,13 @@ def diagCoweightHom (ϖ : F) (hϖ : ϖ ≠ 0) : Multiplicative (Fin n → ℤ) �
   toFun a := diagCoweight ϖ hϖ (Multiplicative.toAdd a)
   map_one' := diagCoweight_zero ϖ hϖ
   map_mul' a b := diagCoweight_add ϖ hϖ (Multiplicative.toAdd a) (Multiplicative.toAdd b)
+
 @[simp] theorem diagCoweightHom_ofAdd (ϖ : F) (hϖ : ϖ ≠ 0) (lam : Fin n → ℤ) :
     diagCoweightHom ϖ hϖ (Multiplicative.ofAdd lam) = diagCoweight ϖ hϖ lam := rfl
+
 @[simp] theorem diagCoweightHom_one (ϖ : F) (hϖ : ϖ ≠ 0) :
     diagCoweightHom (n := n) ϖ hϖ 1 = 1 := map_one _
+
 theorem diagonal_mul_single_mul_diagonal {R : Type*} [CommSemiring R]
     (d₁ d₂ : Fin n → R) (i j : Fin n) (x : R) :
     Matrix.diagonal d₁ * Matrix.single i j x * Matrix.diagonal d₂ =
@@ -469,6 +496,7 @@ $u \mapsto \sum_{k=0}^{n-2} u_{k, k+1}$. -/
     congr 1
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => upperUnipotent_mul_superdiag_apply u v k
+
 @[simp] theorem toAdd_superdiagSum (u : upperUnipotent n F) :
     Multiplicative.toAdd (superdiagSum u) =
       ∑ k : Fin (n - 1), u.1.1 ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩ := rfl
@@ -510,8 +538,10 @@ theorem superdiagSum_elementaryUpperUnipotent_of_lt_succ
 /-- Generic Whittaker character $\psi_U = \psi \circ \sigma : U_n(F) \to C^\times$. -/
 @[expose]
 def whittakerChar (ψ : Multiplicative F →* Cˣ) : upperUnipotent n F →* Cˣ := ψ.comp superdiagSum
+
 @[simp] theorem whittakerChar_apply (ψ : Multiplicative F →* Cˣ) (u : upperUnipotent n F) :
     whittakerChar ψ u = ψ (superdiagSum u) := rfl
+
 theorem whittakerChar_elementaryUpperUnipotent_simple
     (ψ : Multiplicative F →* Cˣ) (k : Fin (n - 1)) (x : F) :
     whittakerChar ψ (elementaryUpperUnipotent
@@ -519,6 +549,7 @@ theorem whittakerChar_elementaryUpperUnipotent_simple
           exact Nat.lt_succ_self k.1)
         (Multiplicative.ofAdd x)) = ψ (Multiplicative.ofAdd x) := by
   rw [whittakerChar_apply, superdiagSum_elementaryUpperUnipotent_simple]
+
 theorem whittakerChar_elementaryUpperUnipotent_of_lt_succ (ψ : Multiplicative F →* Cˣ)
     {i j : Fin n} (hij : i < j) (hns : i.1 + 1 < j.1) (x : F) :
     whittakerChar ψ (elementaryUpperUnipotent hij (Multiplicative.ofAdd x)) = 1 := by
@@ -565,20 +596,25 @@ $g \in \mathrm{GL}_n(F)$, and $k \in \mathrm{GL}_n(\mathcal{O})$. -/
     (W : GL (Fin n) F → C) : Prop :=
   ∀ (u : upperUnipotent n F) (g : GL (Fin n) F) (k : integralGL n 𝒪),
     W (u.1 * g * k.1) = ((whittakerChar ψ u).1 : C) * W g
+
 theorem IsSphericalWhittaker.mul_left {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     {W : GL (Fin n) F → C} (hW : IsSphericalWhittaker 𝒪 ψ W)
     (u : upperUnipotent n F) (g : GL (Fin n) F) :
     W (u.1 * g) = ((whittakerChar ψ u).1 : C) * W g := by simpa using hW u g 1
+
 theorem IsSphericalWhittaker.mul_right {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     {W : GL (Fin n) F → C} (hW : IsSphericalWhittaker 𝒪 ψ W)
     (g : GL (Fin n) F) (k : integralGL n 𝒪) : W (g * k.1) = W g := by simpa using hW 1 g k
+
 theorem isSphericalWhittaker_zero (𝒪 : Subring F) (ψ : Multiplicative F →* Cˣ) :
     IsSphericalWhittaker 𝒪 ψ (0 : GL (Fin n) F → C) := fun _ _ _ => by simp
+
 theorem IsSphericalWhittaker.add {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     {W₁ W₂ : GL (Fin n) F → C}
     (hW₁ : IsSphericalWhittaker 𝒪 ψ W₁) (hW₂ : IsSphericalWhittaker 𝒪 ψ W₂) :
     IsSphericalWhittaker 𝒪 ψ (W₁ + W₂) :=
   fun u g k => by simp only [Pi.add_apply, hW₁ u g k, hW₂ u g k, mul_add]
+
 theorem IsSphericalWhittaker.smul {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     {W : GL (Fin n) F → C} (c : C) (hW : IsSphericalWhittaker 𝒪 ψ W) :
     IsSphericalWhittaker 𝒪 ψ (c • W) := fun u g k => by
@@ -592,9 +628,11 @@ theorem IsSphericalWhittaker.smul {𝒪 : Subring F} {ψ : Multiplicative F →*
   zero_mem' := isSphericalWhittaker_zero 𝒪 ψ
   add_mem' := IsSphericalWhittaker.add
   smul_mem' c _ hW := IsSphericalWhittaker.smul c hW
+
 @[simp] theorem mem_sphericalWhittakerSubmodule_iff {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     {W : GL (Fin n) F → C} :
     W ∈ sphericalWhittakerSubmodule n 𝒪 ψ ↔ IsSphericalWhittaker 𝒪 ψ W := Iff.rfl
+
 theorem zero_mem_sphericalWhittakerSubmodule (𝒪 : Subring F) (ψ : Multiplicative F →* Cˣ) :
     (0 : GL (Fin n) F → C) ∈ sphericalWhittakerSubmodule n 𝒪 ψ := isSphericalWhittaker_zero 𝒪 ψ
 
@@ -710,6 +748,7 @@ $U_n(F) \cdot g_0 \cdot \mathrm{GL}_n(\mathcal{O})$, evaluating to $\psi_U(u)$ o
   exact if h : ∃ (u : upperUnipotent n F) (k : integralGL n 𝒪), g = u.1 * g₀ * k.1
     then ((whittakerChar ψ h.choose).1 : C)
     else 0
+
 theorem doubleCosetWhittaker_mul_eq {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     {g₀ : GL (Fin n) F}
     (hcompat : ∀ v : upperUnipotent n F,
@@ -732,6 +771,7 @@ theorem doubleCosetWhittaker_mul_eq {𝒪 : Subring F} {ψ : Multiplicative F �
   have htriv : whittakerChar ψ (u⁻¹ * u₀) = 1 := hcompat (u⁻¹ * u₀) (hconj ▸ (k * k₀⁻¹).2)
   rw [map_mul, map_inv, inv_mul_eq_one] at htriv
   rw [htriv.symm]
+
 theorem doubleCosetWhittaker_self {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ} {g₀ : GL (Fin n) F}
     (hcompat : ∀ v : upperUnipotent n F,
       g₀⁻¹ * v.1 * g₀ ∈ integralGL n 𝒪 → whittakerChar ψ v = 1) :
@@ -771,16 +811,19 @@ theorem isSphericalWhittaker_doubleCosetWhittaker {𝒪 : Subring F} {ψ : Multi
 /-- Canonical spherical Whittaker function on $U_n(F) \cdot \mathrm{GL}_n(\mathcal{O})$. -/
 @[expose] noncomputable def unitCosetWhittaker (𝒪 : Subring F) (ψ : Multiplicative F →* Cˣ) :
     GL (Fin n) F → C := doubleCosetWhittaker 𝒪 ψ 1
+
 @[simp] theorem unitCosetWhittaker_one {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     (hψ_int : ∀ x ∈ 𝒪, ψ (Multiplicative.ofAdd x) = 1) :
     unitCosetWhittaker (n := n) 𝒪 ψ 1 = 1 :=
   doubleCosetWhittaker_self fun _ hv =>
     whittakerChar_eq_one_of_mem_integralGL hψ_int (by simpa using hv)
+
 theorem isSphericalWhittaker_unitCosetWhittaker {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     (hψ_int : ∀ x ∈ 𝒪, ψ (Multiplicative.ofAdd x) = 1) :
     IsSphericalWhittaker (n := n) 𝒪 ψ (unitCosetWhittaker 𝒪 ψ) :=
   isSphericalWhittaker_doubleCosetWhittaker fun _ hv =>
     whittakerChar_eq_one_of_mem_integralGL hψ_int (by simpa using hv)
+
 theorem unitCosetWhittaker_mem_sphericalWhittakerSubmodule
     {𝒪 : Subring F} {ψ : Multiplicative F →* Cˣ}
     (hψ_int : ∀ x ∈ 𝒪, ψ (Multiplicative.ofAdd x) = 1) :
@@ -798,13 +841,17 @@ variable {n : ℕ} {F C : Type*} [Field F] [CommRing C]
 @[expose] def iwasawaSubset (𝒪 : Subring F) (ϖ : F) (hϖ : ϖ ≠ 0) : Set (GL (Fin n) F) :=
   {g : GL (Fin n) F | ∃ (u : upperUnipotent n F) (lam : Fin n → ℤ) (k : integralGL n 𝒪),
     g = u.1 * diagCoweight ϖ hϖ lam * k.1}
+
 @[simp] theorem one_mem_iwasawaSubset (𝒪 : Subring F) (ϖ : F) (hϖ : ϖ ≠ 0) :
     (1 : GL (Fin n) F) ∈ iwasawaSubset 𝒪 ϖ hϖ := ⟨1, 0, 1, by simp⟩
+
 @[simp] theorem diagCoweight_mem_iwasawaSubset (𝒪 : Subring F) (ϖ : F) (hϖ : ϖ ≠ 0)
     (lam : Fin n → ℤ) : diagCoweight ϖ hϖ lam ∈ iwasawaSubset 𝒪 ϖ hϖ := ⟨1, lam, 1, by simp⟩
+
 theorem subringUnit_inv_coe {𝒪 : Subring F} (w : 𝒪ˣ) : ((w⁻¹).1 : F) = (w.1 : F)⁻¹ :=
   (inv_eq_of_mul_eq_one_right
     (congrArg Subtype.val (congrArg Units.val (mul_inv_cancel w)))).symm
+
 theorem div_mem_subring_of_uniformizer_pow {𝒪 : Subring F} {ϖ : F}
     (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0) {x y : F} {ux uy : 𝒪ˣ} {mx my : ℤ}
     (hx : x = (ux.1 : F) * ϖ ^ mx) (hy : y = (uy.1 : F) * ϖ ^ my) (hle : my ≤ mx) :
@@ -919,11 +966,13 @@ with `a * d - b * c = 1`. -/
   · fin_cases j
     · exact hc
     · exact hd
+
 @[simp] theorem det_mkIntegralSL2 {𝒪 : Subring F}
     (a b c d : F) (ha : a ∈ 𝒪) (hb : b ∈ 𝒪) (hc : c ∈ 𝒪) (hd : d ∈ 𝒪)
     (hdet : a * d - b * c = 1) :
     (mkIntegralSL2 a b c d ha hb hc hd hdet).1.1.det = 1 := by
   simpa [mkIntegralSL2, Matrix.det_fin_two_of] using hdet
+
 theorem mul_mkIntegralSL2_apply_one_zero {𝒪 : Subring F}
     (g : GL (Fin 2) F) (a b c d : F) (ha : a ∈ 𝒪) (hb : b ∈ 𝒪) (hc : c ∈ 𝒪) (hd : d ∈ 𝒪)
     (hdet : a * d - b * c = 1) :
@@ -1010,7 +1059,9 @@ end Iwasawa
 section ConcreteWitnessesAndSharpness
 /-- The subring $\mathbb{Z} \subseteq \mathbb{Q}$ realized as `(Int.castRingHom ℚ).range`. -/
 @[expose] def intSubringRat : Subring ℚ := (Int.castRingHom ℚ).range
+
 theorem mem_intSubringRat_iff {x : ℚ} : x ∈ intSubringRat ↔ ∃ m : ℤ, (m : ℚ) = x := Iff.rfl
+
 theorem natCast_mem_intSubringRat (k : ℕ) : (k : ℚ) ∈ intSubringRat := ⟨k, by norm_cast⟩
 
 /-- Complex exponential additive character $x \mapsto e^{2 \pi i x} \in \mathbb{C}^\times$ on
@@ -1029,15 +1080,18 @@ $\mathbb{Q}$. -/
         Complex.exp (((Multiplicative.toAdd b : ℚ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I))
     push_cast
     rw [add_mul, Complex.exp_add]
+
 @[simp] theorem ratAddCharComplex_ofAdd_val (x : ℚ) :
     ((ratAddCharComplex (Multiplicative.ofAdd x)).1 : ℂ) =
       Complex.exp ((x : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) := rfl
+
 theorem ratAddCharComplex_eq_one_of_mem_intSubringRat {x : ℚ} (hx : x ∈ intSubringRat) :
     ratAddCharComplex (Multiplicative.ofAdd x) = 1 := by
   obtain ⟨m, rfl⟩ := hx
   apply Units.ext
   rw [ratAddCharComplex_ofAdd_val, Units.val_one, eq_intCast, Rat.cast_intCast]
   exact Complex.exp_int_mul_two_pi_mul_I m
+
 theorem ratAddCharComplex_inv_nat_ne_one {p : ℕ} (hp : 2 ≤ p) :
     ratAddCharComplex (Multiplicative.ofAdd ((p : ℚ)⁻¹)) ≠ 1 := by
   intro heq
@@ -1069,6 +1123,7 @@ private theorem witness_isConductorZeroChar_intSubringRat_three :
   ⟨fun _ hx => ratAddCharComplex_eq_one_of_mem_intSubringRat hx, (3 : ℚ)⁻¹,
     (show (3 : ℚ) * (3 : ℚ)⁻¹ = 1 by norm_num) ▸ intSubringRat.one_mem,
     ratAddCharComplex_inv_nat_ne_one (by omega : 2 ≤ 3)⟩
+
 theorem not_antitone_zero_one : ¬ Antitone (![0, 1] : Fin 2 → ℤ) :=
   not_antitone_iff_exists_adjacent_lt.mpr ⟨⟨0, by omega⟩, by simp⟩
 
@@ -1101,13 +1156,16 @@ $\mathbb{Z}_{(p)} = \{q \in \mathbb{Q} \mid p \nmid \mathrm{den}(q)\}$ for a pri
   neg_mem' {a} ha := by
     change ¬ p ∣ (-a).den
     rwa [Rat.neg_den]
+
 @[simp] theorem mem_pAdicLocalSubring_iff {p : ℕ} {hp : Nat.Prime p} {q : ℚ} :
     q ∈ pAdicLocalSubring p hp ↔ ¬ p ∣ q.den := Iff.rfl
 
 /-- Concrete dyadic valuation subring $\mathbb{Z}_{(2)} \subseteq \mathbb{Q}$. -/
 @[expose] def dyadicLocalSubring : Subring ℚ := pAdicLocalSubring 2 Nat.prime_two
+
 /-- Concrete triadic valuation subring $\mathbb{Z}_{(3)} \subseteq \mathbb{Q}$. -/
 @[expose] def triadicLocalSubring : Subring ℚ := pAdicLocalSubring 3 Nat.prime_three
+
 theorem mem_pAdicLocalSubring_of_padicValRat_nonneg {p : ℕ} (hp : Nat.Prime p)
     {q : ℚ} (hnonneg : 0 ≤ padicValRat p q) : q ∈ pAdicLocalSubring p hp := by
   rw [mem_pAdicLocalSubring_iff]
@@ -1158,14 +1216,17 @@ theorem isUniformizerValuedField_pAdicLocalSubring (p : ℕ) (hp : Nat.Prime p) 
 private theorem witness_isUniformizerValuedField_dyadic :
     IsUniformizerValuedField dyadicLocalSubring (2 : ℚ) :=
   isUniformizerValuedField_pAdicLocalSubring 2 Nat.prime_two
+
 /-- **Second Concrete `IsUniformizerValuedField` Witness**: $(\mathbb{Q}, \mathbb{Z}_{(3)}, 3)$. -/
 private theorem witness_isUniformizerValuedField_triadic :
     IsUniformizerValuedField triadicLocalSubring (3 : ℚ) :=
   isUniformizerValuedField_pAdicLocalSubring 3 Nat.prime_three
+
 /-- **First Concrete $\mathrm{GL}_2$ `IsIwasawaField` Witness**: $(\mathbb{Z}_{(2)}, 2)$. -/
 private theorem witness_isIwasawaField_two_dyadic :
     IsIwasawaField 2 dyadicLocalSubring (2 : ℚ) two_ne_zero :=
   isIwasawaField_two witness_isUniformizerValuedField_dyadic
+
 /-- **Second Concrete $\mathrm{GL}_2$ `IsIwasawaField` Witness**: $(\mathbb{Z}_{(3)}, 3)$. -/
 private theorem witness_isIwasawaField_two_triadic :
     IsIwasawaField 2 triadicLocalSubring (3 : ℚ) (by norm_num) :=
@@ -1199,6 +1260,7 @@ $\psi_{\mathrm{ram}}$. -/
 @[expose] noncomputable def ramifiedCosetWhittaker : GL (Fin 2) ℚ → ℂ :=
   doubleCosetWhittaker intSubringRat ramifiedDoubleAddCharComplex
     (diagCoweight (2 : ℚ) two_ne_zero ![0, 1])
+
 theorem ramifiedCosetWhittaker_compat (v : upperUnipotent 2 ℚ)
     (hv : (diagCoweight (2 : ℚ) two_ne_zero ![0, 1])⁻¹ * v.1 *
         diagCoweight (2 : ℚ) two_ne_zero ![0, 1] ∈ integralGL 2 intSubringRat) :
@@ -1216,6 +1278,7 @@ theorem ramifiedCosetWhittaker_compat (v : upperUnipotent 2 ℚ)
     rfl
   rw [whittakerChar_apply, hsum]
   exact ratAddCharComplex_eq_one_of_mem_intSubringRat (hmat ▸ hv.1 0 1)
+
 theorem ramifiedCosetWhittaker_diag_eq_one :
     ramifiedCosetWhittaker (diagCoweight (2 : ℚ) two_ne_zero ![0, 1]) = 1 :=
   doubleCosetWhittaker_self ramifiedCosetWhittaker_compat
@@ -1243,6 +1306,7 @@ theorem exists_sphericalWhittaker_ne_zero_non_dominant_of_ramifiedChar :
   exact if h : ∃ u : upperUnipotent n F, g = u.1 * g₀
     then ((whittakerChar ψ h.choose).1 : C)
     else 0
+
 theorem leftOrbitWhittaker_mul_eq {n : ℕ} {F C : Type*} [Field F] [CommRing C]
     (ψ : Multiplicative F →* Cˣ) (g₀ : GL (Fin n) F) (u : upperUnipotent n F) :
     leftOrbitWhittaker ψ g₀ (u.1 * g₀) = ((whittakerChar ψ u).1 : C) := by
@@ -1251,6 +1315,7 @@ theorem leftOrbitWhittaker_mul_eq {n : ℕ} {F C : Type*} [Field F] [CommRing C]
   unfold leftOrbitWhittaker
   have hu_eq : hex.choose = u := Subtype.ext (mul_right_cancel hex.choose_spec.symm)
   rw [dite_eq_left hex, hu_eq]
+
 theorem leftOrbitWhittaker_self {n : ℕ} {F C : Type*} [Field F] [CommRing C]
     (ψ : Multiplicative F →* Cˣ) (g₀ : GL (Fin n) F) : leftOrbitWhittaker ψ g₀ g₀ = 1 := by
   simpa using leftOrbitWhittaker_mul_eq ψ g₀ 1

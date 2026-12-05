@@ -104,36 +104,46 @@ theorem nonzeroDiagSet_nonempty_iff_ne_zero {A : Matrix (Fin n) (Fin n) R} :
 theorem nonzeroDiagSet_eq_empty_iff {A : Matrix (Fin n) (Fin n) R} :
     A.nonzeroDiagSet = ∅ ↔ A = 0 := by
   rw [← Finset.not_nonempty_iff_eq_empty, nonzeroDiagSet_nonempty_iff_ne_zero, not_not]
+
 theorem le_upperBandwidth_of_mem_nonzeroDiagSet {A : Matrix (Fin n) (Fin n) R} {k : ℤ}
     (hk : k ∈ A.nonzeroDiagSet) : k ≤ A.upperBandwidth := by
   have h : A.nonzeroDiagSet.Nonempty := ⟨k, hk⟩
   simp only [upperBandwidth_def, h, ↓reduceDIte]; exact Finset.le_max' _ k hk
+
 theorem sub_le_upperBandwidth_of_ne_zero {A : Matrix (Fin n) (Fin n) R} {i j : Fin n}
     (hij : A i j ≠ 0) : (j : ℤ) - (i : ℤ) ≤ A.upperBandwidth :=
   le_upperBandwidth_of_mem_nonzeroDiagSet (sub_mem_nonzeroDiagSet_of_ne_zero hij)
+
 theorem upperBandwidth_mem_nonzeroDiagSet_of_ne_zero {A : Matrix (Fin n) (Fin n) R}
     (hA : A ≠ 0) : A.upperBandwidth ∈ A.nonzeroDiagSet := by
   have h := nonzeroDiagSet_nonempty_iff_ne_zero.mpr hA
   simp only [upperBandwidth_def, h, ↓reduceDIte]; exact Finset.max'_mem _ h
+
 theorem lowerBandwidth_eq_upperBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     A.lowerBandwidth = Aᵀ.upperBandwidth := by
   simp only [lowerBandwidth_def, upperBandwidth_def, nonzeroDiagSet_transpose]
+
 @[simp] theorem upperBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     Aᵀ.upperBandwidth = A.lowerBandwidth := (lowerBandwidth_eq_upperBandwidth_transpose A).symm
+
 @[simp] theorem lowerBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     Aᵀ.lowerBandwidth = A.upperBandwidth := by
   rw [lowerBandwidth_eq_upperBandwidth_transpose, transpose_transpose]
+
 theorem neg_le_lowerBandwidth_of_mem_nonzeroDiagSet {A : Matrix (Fin n) (Fin n) R} {k : ℤ}
     (hk : k ∈ A.nonzeroDiagSet) : -k ≤ A.lowerBandwidth := by
   rw [lowerBandwidth_eq_upperBandwidth_transpose]
   exact le_upperBandwidth_of_mem_nonzeroDiagSet
     (by rw [nonzeroDiagSet_transpose, Finset.mem_neg]; exact ⟨k, hk, rfl⟩)
+
 theorem neg_lowerBandwidth_le_of_mem_nonzeroDiagSet {A : Matrix (Fin n) (Fin n) R} {k : ℤ}
     (hk : k ∈ A.nonzeroDiagSet) : -A.lowerBandwidth ≤ k := by
   have := neg_le_lowerBandwidth_of_mem_nonzeroDiagSet hk; omega
+
 theorem sub_le_lowerBandwidth_of_ne_zero {A : Matrix (Fin n) (Fin n) R} {i j : Fin n}
     (hij : A i j ≠ 0) : (i : ℤ) - (j : ℤ) ≤ A.lowerBandwidth := by
   have := neg_le_lowerBandwidth_of_mem_nonzeroDiagSet (sub_mem_nonzeroDiagSet_of_ne_zero hij); omega
+
 theorem neg_lowerBandwidth_mem_nonzeroDiagSet_of_ne_zero {A : Matrix (Fin n) (Fin n) R}
     (hA : A ≠ 0) : -A.lowerBandwidth ∈ A.nonzeroDiagSet := by
   have hAt : Aᵀ ≠ 0 := fun h ↦ hA (by simpa using congrArg Matrix.transpose h)
@@ -149,36 +159,48 @@ theorem zero_le_upperBandwidth_add_lowerBandwidth (A : Matrix (Fin n) (Fin n) R)
   · obtain ⟨k, hk⟩ := nonzeroDiagSet_nonempty_iff_ne_zero.mpr hA
     have hu := le_upperBandwidth_of_mem_nonzeroDiagSet hk
     have hl := neg_le_lowerBandwidth_of_mem_nonzeroDiagSet hk; omega
+
 @[simp] theorem coe_totalBandwidth (A : Matrix (Fin n) (Fin n) R) :
     (A.totalBandwidth : ℤ) = A.upperBandwidth + A.lowerBandwidth :=
   Int.toNat_of_nonneg (zero_le_upperBandwidth_add_lowerBandwidth A)
+
 theorem totalBandwidth_le_clampedBandwidth (A : Matrix (Fin n) (Fin n) R) :
     A.totalBandwidth ≤ A.clampedBandwidth := by
   zify; rw [coe_totalBandwidth, clampedBandwidth_def]; push_cast; omega
+
 theorem totalBandwidth_eq_clampedBandwidth_of_nonneg {A : Matrix (Fin n) (Fin n) R}
     (hu : 0 ≤ A.upperBandwidth) (hl : 0 ≤ A.lowerBandwidth) :
     A.totalBandwidth = A.clampedBandwidth := by
   zify; rw [coe_totalBandwidth, clampedBandwidth_def]; push_cast; omega
+
 theorem upperBandwidth_nonneg_of_diag_ne_zero {A : Matrix (Fin n) (Fin n) R}
     (h : ∃ i : Fin n, A i i ≠ 0) : 0 ≤ A.upperBandwidth := by
   rcases h with ⟨i, hi⟩; simpa using sub_le_upperBandwidth_of_ne_zero hi
+
 theorem lowerBandwidth_nonneg_of_diag_ne_zero {A : Matrix (Fin n) (Fin n) R}
     (h : ∃ i : Fin n, A i i ≠ 0) : 0 ≤ A.lowerBandwidth := by
   rcases h with ⟨i, hi⟩; simpa using sub_le_lowerBandwidth_of_ne_zero hi
+
 theorem totalBandwidth_eq_clampedBandwidth_of_diag_ne_zero {A : Matrix (Fin n) (Fin n) R}
     (h : ∃ i : Fin n, A i i ≠ 0) : A.totalBandwidth = A.clampedBandwidth :=
   totalBandwidth_eq_clampedBandwidth_of_nonneg
     (upperBandwidth_nonneg_of_diag_ne_zero h) (lowerBandwidth_nonneg_of_diag_ne_zero h)
+
 @[simp] theorem upperBandwidth_zero : (0 : Matrix (Fin n) (Fin n) R).upperBandwidth = 0 := by
   simp [upperBandwidth_def]
+
 @[simp] theorem lowerBandwidth_zero : (0 : Matrix (Fin n) (Fin n) R).lowerBandwidth = 0 := by
   simp [lowerBandwidth_def]
+
 @[simp] theorem totalBandwidth_zero : (0 : Matrix (Fin n) (Fin n) R).totalBandwidth = 0 := by
   simp [totalBandwidth_def]
+
 @[simp] theorem clampedBandwidth_zero : (0 : Matrix (Fin n) (Fin n) R).clampedBandwidth = 0 := by
   simp [clampedBandwidth_def]
+
 @[simp] theorem totalBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     Aᵀ.totalBandwidth = A.totalBandwidth := by simp [totalBandwidth_def, add_comm]
+
 @[simp] theorem clampedBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     Aᵀ.clampedBandwidth = A.clampedBandwidth := by simp [clampedBandwidth_def, add_comm]
 
@@ -206,22 +228,29 @@ private lemma nonzeroDiagSet_diagonal_subset (d : Fin n → R) :
 @[simp] theorem upperBandwidth_diagonal (d : Fin n → R) :
     (Matrix.diagonal d).upperBandwidth = 0 :=
   upperBandwidth_eq_zero_of_subset_singleton_zero (nonzeroDiagSet_diagonal_subset d)
+
 @[simp] theorem lowerBandwidth_diagonal (d : Fin n → R) :
     (Matrix.diagonal d).lowerBandwidth = 0 :=
   lowerBandwidth_eq_zero_of_subset_singleton_zero (nonzeroDiagSet_diagonal_subset d)
+
 @[simp] theorem totalBandwidth_diagonal (d : Fin n → R) :
     (Matrix.diagonal d).totalBandwidth = 0 := by
   simp [totalBandwidth_def]
+
 @[simp] theorem clampedBandwidth_diagonal (d : Fin n → R) :
     (Matrix.diagonal d).clampedBandwidth = 0 := by simp [clampedBandwidth_def]
+
 @[simp] theorem upperBandwidth_one [One R] : (1 : Matrix (Fin n) (Fin n) R).upperBandwidth = 0 :=
   upperBandwidth_eq_zero_of_subset_singleton_zero
     ((nonzeroDiagSet_one_subset (R := R) n).trans Finset.inter_subset_left)
+
 @[simp] theorem lowerBandwidth_one [One R] : (1 : Matrix (Fin n) (Fin n) R).lowerBandwidth = 0 :=
   lowerBandwidth_eq_zero_of_subset_singleton_zero
     ((nonzeroDiagSet_one_subset (R := R) n).trans Finset.inter_subset_left)
+
 @[simp] theorem totalBandwidth_one [One R] : (1 : Matrix (Fin n) (Fin n) R).totalBandwidth = 0 := by
   simp [totalBandwidth_def]
+
 @[simp] theorem clampedBandwidth_one [One R] :
     (1 : Matrix (Fin n) (Fin n) R).clampedBandwidth = 0 := by simp [clampedBandwidth_def]
 
@@ -252,14 +281,17 @@ theorem upperBandwidth_smul_of_ne_zero {S : Type*} [Zero S] [SMulZeroClass S R]
     [NoZeroSMulDivisors S R] {c : S} (hc : c ≠ 0) (A : Matrix (Fin n) (Fin n) R) :
     (c • A).upperBandwidth = A.upperBandwidth := by
   simp only [upperBandwidth_def, nonzeroDiagSet_smul hc A]
+
 theorem lowerBandwidth_smul_of_ne_zero {S : Type*} [Zero S] [SMulZeroClass S R]
     [NoZeroSMulDivisors S R] {c : S} (hc : c ≠ 0) (A : Matrix (Fin n) (Fin n) R) :
     (c • A).lowerBandwidth = A.lowerBandwidth := by
   simp only [lowerBandwidth_def, nonzeroDiagSet_smul hc A]
+
 theorem totalBandwidth_smul_of_ne_zero {S : Type*} [Zero S] [SMulZeroClass S R]
     [NoZeroSMulDivisors S R] {c : S} (hc : c ≠ 0) (A : Matrix (Fin n) (Fin n) R) :
     (c • A).totalBandwidth = A.totalBandwidth := by
   simp [totalBandwidth_def, upperBandwidth_smul_of_ne_zero hc, lowerBandwidth_smul_of_ne_zero hc]
+
 theorem clampedBandwidth_smul_of_ne_zero {S : Type*} [Zero S] [SMulZeroClass S R]
     [NoZeroSMulDivisors S R] {c : S} (hc : c ≠ 0) (A : Matrix (Fin n) (Fin n) R) :
     (c • A).clampedBandwidth = A.clampedBandwidth := by
@@ -271,11 +303,14 @@ variable [AddMonoid R] [StarAddMonoid R]
 @[simp] theorem upperBandwidth_conjTranspose (A : Matrix (Fin n) (Fin n) R) :
     Aᴴ.upperBandwidth = A.lowerBandwidth := by
   simp only [upperBandwidth_def, lowerBandwidth_def, nonzeroDiagSet_conjTranspose]
+
 @[simp] theorem lowerBandwidth_conjTranspose (A : Matrix (Fin n) (Fin n) R) :
     Aᴴ.lowerBandwidth = A.upperBandwidth := by
   simp only [lowerBandwidth_def, upperBandwidth_def, nonzeroDiagSet_conjTranspose, neg_neg]
+
 @[simp] theorem totalBandwidth_conjTranspose (A : Matrix (Fin n) (Fin n) R) :
     Aᴴ.totalBandwidth = A.totalBandwidth := by simp [totalBandwidth_def, add_comm]
+
 @[simp] theorem clampedBandwidth_conjTranspose (A : Matrix (Fin n) (Fin n) R) :
     Aᴴ.clampedBandwidth = A.clampedBandwidth := by simp [clampedBandwidth_def, add_comm]
 end ConjTransposeBandwidth
@@ -301,6 +336,7 @@ theorem lowerBandwidth_nonneg_of_isUnit_det {A : Matrix (Fin n) (Fin n) R}
     (hdet : IsUnit A.det) : 0 ≤ A.lowerBandwidth := by
   rw [lowerBandwidth_eq_upperBandwidth_transpose]
   exact upperBandwidth_nonneg_of_isUnit_det (by simpa using hdet)
+
 theorem totalBandwidth_eq_clampedBandwidth_of_isUnit_det {A : Matrix (Fin n) (Fin n) R}
     (hdet : IsUnit A.det) : A.totalBandwidth = A.clampedBandwidth :=
   totalBandwidth_eq_clampedBandwidth_of_nonneg
@@ -320,6 +356,7 @@ theorem permMatrix_mul_mul_transpose_permMatrix [NonAssocSemiring R]
   rw [PEquiv.toMatrix_toPEquiv_mul, transpose_permMatrix]
   change (A.submatrix P id) * P⁻¹.toPEquiv.toMatrix = A.submatrix P P
   rw [PEquiv.mul_toMatrix_toPEquiv]; rfl
+
 theorem transpose_permMatrix_mul_mul_permMatrix [NonAssocSemiring R]
     (P : Equiv.Perm (Fin n)) (A : Matrix (Fin n) (Fin n) R) :
     (P.permMatrix R)ᵀ * A * P.permMatrix R = A.submatrix P.symm P.symm := by
@@ -330,12 +367,14 @@ theorem transpose_permMatrix_mul_mul_permMatrix [NonAssocSemiring R]
 -/
 noncomputable def realBandwidth [Zero R] (A : Matrix (Fin n) (Fin n) R) : ℕ :=
   sInf { l : ℕ | ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).totalBandwidth = l }
+
 theorem realBandwidth_def [Zero R] (A : Matrix (Fin n) (Fin n) R) : A.realBandwidth =
     sInf { l : ℕ | ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).totalBandwidth = l } := rfl
 
 /-- Real clamped bandwidth of `A`: minimum clamped bandwidth under `A.submatrix P P`. -/
 noncomputable def realClampedBandwidth [Zero R] (A : Matrix (Fin n) (Fin n) R) : ℕ :=
   sInf { l : ℕ | ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).clampedBandwidth = l }
+
 theorem realClampedBandwidth_def [Zero R] (A : Matrix (Fin n) (Fin n) R) : A.realClampedBandwidth =
     sInf { l : ℕ | ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).clampedBandwidth = l } := rfl
 
@@ -343,39 +382,52 @@ section RealBandwidthAPI
 variable [Zero R]
 theorem realBandwidth_le_of_perm (A : Matrix (Fin n) (Fin n) R) (P : Equiv.Perm (Fin n)) :
     A.realBandwidth ≤ (A.submatrix P P).totalBandwidth := Nat.sInf_le ⟨P, rfl⟩
+
 theorem realClampedBandwidth_le_of_perm (A : Matrix (Fin n) (Fin n) R) (P : Equiv.Perm (Fin n)) :
     A.realClampedBandwidth ≤ (A.submatrix P P).clampedBandwidth := Nat.sInf_le ⟨P, rfl⟩
+
 theorem realBandwidth_le_totalBandwidth (A : Matrix (Fin n) (Fin n) R) :
     A.realBandwidth ≤ A.totalBandwidth := realBandwidth_le_of_perm A 1
+
 theorem realClampedBandwidth_le_clampedBandwidth (A : Matrix (Fin n) (Fin n) R) :
     A.realClampedBandwidth ≤ A.clampedBandwidth := realClampedBandwidth_le_of_perm A 1
+
 theorem exists_perm_totalBandwidth_eq_realBandwidth (A : Matrix (Fin n) (Fin n) R) :
     ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).totalBandwidth = A.realBandwidth :=
   Nat.sInf_mem (⟨A.totalBandwidth, 1, rfl⟩ :
     { l : ℕ | ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).totalBandwidth = l }.Nonempty)
+
 theorem exists_perm_clampedBandwidth_eq_realClampedBandwidth (A : Matrix (Fin n) (Fin n) R) :
     ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).clampedBandwidth = A.realClampedBandwidth :=
   Nat.sInf_mem (⟨A.clampedBandwidth, 1, rfl⟩ :
     { l : ℕ | ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).clampedBandwidth = l }.Nonempty)
+
 theorem realBandwidth_le_realClampedBandwidth (A : Matrix (Fin n) (Fin n) R) :
     A.realBandwidth ≤ A.realClampedBandwidth := by
   obtain ⟨P, hP⟩ := exists_perm_clampedBandwidth_eq_realClampedBandwidth A
   exact (realBandwidth_le_of_perm A P).trans ((totalBandwidth_le_clampedBandwidth _).trans_eq hP)
+
 @[simp] theorem realBandwidth_zero : (0 : Matrix (Fin n) (Fin n) R).realBandwidth = 0 :=
   Nat.eq_zero_of_le_zero ((realBandwidth_le_totalBandwidth _).trans_eq totalBandwidth_zero)
+
 @[simp] theorem realClampedBandwidth_zero :
     (0 : Matrix (Fin n) (Fin n) R).realClampedBandwidth = 0 := Nat.eq_zero_of_le_zero
   ((realClampedBandwidth_le_clampedBandwidth _).trans_eq clampedBandwidth_zero)
+
 @[simp] theorem realBandwidth_one [One R] : (1 : Matrix (Fin n) (Fin n) R).realBandwidth = 0 :=
   Nat.eq_zero_of_le_zero ((realBandwidth_le_totalBandwidth _).trans_eq totalBandwidth_one)
+
 @[simp] theorem realClampedBandwidth_one [One R] :
     (1 : Matrix (Fin n) (Fin n) R).realClampedBandwidth = 0 := Nat.eq_zero_of_le_zero
   ((realClampedBandwidth_le_clampedBandwidth _).trans_eq clampedBandwidth_one)
+
 @[simp] theorem realBandwidth_diagonal (d : Fin n → R) : (Matrix.diagonal d).realBandwidth = 0 :=
   Nat.eq_zero_of_le_zero ((realBandwidth_le_totalBandwidth _).trans_eq (totalBandwidth_diagonal d))
+
 @[simp] theorem realClampedBandwidth_diagonal (d : Fin n → R) :
     (Matrix.diagonal d).realClampedBandwidth = 0 := Nat.eq_zero_of_le_zero
   ((realClampedBandwidth_le_clampedBandwidth _).trans_eq (clampedBandwidth_diagonal d))
+
 @[simp] theorem realBandwidth_submatrix_perm (A : Matrix (Fin n) (Fin n) R)
     (P : Equiv.Perm (Fin n)) : (A.submatrix P P).realBandwidth = A.realBandwidth := by
   refine le_antisymm ?_ ?_
@@ -384,6 +436,7 @@ theorem realBandwidth_le_realClampedBandwidth (A : Matrix (Fin n) (Fin n) R) :
       (P.symm * Q) = Q from funext fun x ↦ by simp]⟩
   · obtain ⟨Q, hQ⟩ := exists_perm_totalBandwidth_eq_realBandwidth (A.submatrix P P); rw [← hQ]
     exact Nat.sInf_le ⟨P * Q, by rw [Matrix.submatrix_submatrix]; rfl⟩
+
 @[simp] theorem realClampedBandwidth_submatrix_perm (A : Matrix (Fin n) (Fin n) R)
     (P : Equiv.Perm (Fin n)) :
     (A.submatrix P P).realClampedBandwidth = A.realClampedBandwidth := by
@@ -393,30 +446,37 @@ theorem realBandwidth_le_realClampedBandwidth (A : Matrix (Fin n) (Fin n) R) :
       (P.symm * Q) = Q from funext fun x ↦ by simp]⟩
   · obtain ⟨Q, hQ⟩ := exists_perm_clampedBandwidth_eq_realClampedBandwidth (A.submatrix P P)
     rw [← hQ]; exact Nat.sInf_le ⟨P * Q, by rw [Matrix.submatrix_submatrix]; rfl⟩
+
 @[simp] theorem realBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     Aᵀ.realBandwidth = A.realBandwidth := by
   simp only [realBandwidth_def, ← Matrix.transpose_submatrix, totalBandwidth_transpose]
+
 @[simp] theorem realClampedBandwidth_transpose (A : Matrix (Fin n) (Fin n) R) :
     Aᵀ.realClampedBandwidth = A.realClampedBandwidth := by
   simp only [realClampedBandwidth_def, ← Matrix.transpose_submatrix, clampedBandwidth_transpose]
+
 theorem realBandwidth_smul_le {S : Type*} [SMulZeroClass S R] (c : S)
     (A : Matrix (Fin n) (Fin n) R) : (c • A).realBandwidth ≤ A.realBandwidth := by
   obtain ⟨P, hP⟩ := exists_perm_totalBandwidth_eq_realBandwidth A; rw [← hP]
   exact (realBandwidth_le_of_perm _ P).trans <| by
     simpa [Matrix.submatrix_smul] using totalBandwidth_smul_le c (A.submatrix P P)
+
 theorem realClampedBandwidth_smul_le {S : Type*} [SMulZeroClass S R] (c : S)
     (A : Matrix (Fin n) (Fin n) R) : (c • A).realClampedBandwidth ≤ A.realClampedBandwidth := by
   obtain ⟨P, hP⟩ := exists_perm_clampedBandwidth_eq_realClampedBandwidth A; rw [← hP]
   exact (realClampedBandwidth_le_of_perm _ P).trans <| by
     simpa [Matrix.submatrix_smul] using clampedBandwidth_smul_le c (A.submatrix P P)
+
 theorem realBandwidth_smul_of_ne_zero {S : Type*} [Zero S] [SMulZeroClass S R]
     [NoZeroSMulDivisors S R] {c : S} (hc : c ≠ 0) (A : Matrix (Fin n) (Fin n) R) :
     (c • A).realBandwidth = A.realBandwidth := by
   simp [realBandwidth_def, Matrix.submatrix_smul, totalBandwidth_smul_of_ne_zero hc]
+
 theorem realClampedBandwidth_smul_of_ne_zero {S : Type*} [Zero S] [SMulZeroClass S R]
     [NoZeroSMulDivisors S R] {c : S} (hc : c ≠ 0) (A : Matrix (Fin n) (Fin n) R) :
     (c • A).realClampedBandwidth = A.realClampedBandwidth := by
   simp [realClampedBandwidth_def, Matrix.submatrix_smul, clampedBandwidth_smul_of_ne_zero hc]
+
 theorem realBandwidth_eq_realClampedBandwidth_of_diag_ne_zero {A : Matrix (Fin n) (Fin n) R}
     (h : ∃ i : Fin n, A i i ≠ 0) : A.realBandwidth = A.realClampedBandwidth := by
   refine le_antisymm (realBandwidth_le_realClampedBandwidth A) ?_
@@ -452,6 +512,7 @@ variable [AddMonoid R] [StarAddMonoid R]
 @[simp] theorem realBandwidth_conjTranspose (A : Matrix (Fin n) (Fin n) R) :
     Aᴴ.realBandwidth = A.realBandwidth := by
   simp only [realBandwidth_def, ← Matrix.conjTranspose_submatrix, totalBandwidth_conjTranspose]
+
 @[simp] theorem realClampedBandwidth_conjTranspose (A : Matrix (Fin n) (Fin n) R) :
     Aᴴ.realClampedBandwidth = A.realClampedBandwidth := by
   simp only [realClampedBandwidth_def, ← Matrix.conjTranspose_submatrix,
@@ -464,6 +525,7 @@ variable [AddCommGroup R] [inst : NormedAddCommGroup (Matrix (Fin n) (Fin n) R)]
 /-- The $\varepsilon$-bandwidth of `A`: minimum `realBandwidth (A - B)` over `‖B‖ ≤ ε * ‖A‖`. -/
 noncomputable def epsBandwidth (ε : ℝ) (A : Matrix (Fin n) (Fin n) R) : ℕ :=
   sInf { l : ℕ | ∃ B : Matrix (Fin n) (Fin n) R, ‖B‖ ≤ ε * ‖A‖ ∧ (A - B).realBandwidth = l }
+
 theorem epsBandwidth_def (ε : ℝ) (A : Matrix (Fin n) (Fin n) R) : A.epsBandwidth ε = sInf
     { l : ℕ | ∃ B : Matrix (Fin n) (Fin n) R, ‖B‖ ≤ ε * ‖A‖ ∧ (A - B).realBandwidth = l } := rfl
 
@@ -472,6 +534,7 @@ theorem epsBandwidth_def (ε : ℝ) (A : Matrix (Fin n) (Fin n) R) : A.epsBandwi
 noncomputable def epsClampedBandwidth (ε : ℝ) (A : Matrix (Fin n) (Fin n) R) : ℕ :=
   sInf { l : ℕ |
     ∃ B : Matrix (Fin n) (Fin n) R, ‖B‖ ≤ ε * ‖A‖ ∧ (A - B).realClampedBandwidth = l }
+
 theorem epsClampedBandwidth_def (ε : ℝ) (A : Matrix (Fin n) (Fin n) R) :
     A.epsClampedBandwidth ε = sInf { l : ℕ |
       ∃ B : Matrix (Fin n) (Fin n) R, ‖B‖ ≤ ε * ‖A‖ ∧ (A - B).realClampedBandwidth = l } := rfl
@@ -583,13 +646,16 @@ theorem isBanded_iff_toNat_lowerBandwidth_le_and_toNat_upperBandwidth_le
     {A : Matrix (Fin n) (Fin n) R} {l u : ℕ} :
     A.IsBanded l u ↔ A.lowerBandwidth.toNat ≤ l ∧ A.upperBandwidth.toNat ≤ u := by
   rw [isBanded_iff_lowerBandwidth_le_and_upperBandwidth_le, Int.toNat_le, Int.toNat_le]
+
 theorem isBanded_toNat_lowerBandwidth_toNat_upperBandwidth (A : Matrix (Fin n) (Fin n) R) :
     A.IsBanded A.lowerBandwidth.toNat A.upperBandwidth.toNat :=
   isBanded_iff_toNat_lowerBandwidth_le_and_toNat_upperBandwidth_le.mpr ⟨le_rfl, le_rfl⟩
+
 theorem clampedBandwidth_le_of_isBanded {A : Matrix (Fin n) (Fin n) R} {l u : ℕ}
     (h : A.IsBanded l u) : A.clampedBandwidth ≤ l + u := by
   obtain ⟨hl, hu⟩ := isBanded_iff_toNat_lowerBandwidth_le_and_toNat_upperBandwidth_le.mp h
   rw [clampedBandwidth_def, add_comm l u]; exact Nat.add_le_add hu hl
+
 theorem totalBandwidth_le_of_isBanded {A : Matrix (Fin n) (Fin n) R} {l u : ℕ}
     (h : A.IsBanded l u) : A.totalBandwidth ≤ l + u :=
   (totalBandwidth_le_clampedBandwidth A).trans (clampedBandwidth_le_of_isBanded h)
@@ -603,17 +669,21 @@ theorem upperBandwidth_add_le [AddZeroClass R] {A B : Matrix (Fin n) (Fin n) R} 
     hA | hB
   · exact le_max_of_le_left (le_upperBandwidth_of_mem_nonzeroDiagSet hA)
   · exact le_max_of_le_right (le_upperBandwidth_of_mem_nonzeroDiagSet hB)
+
 theorem lowerBandwidth_add_le [AddZeroClass R] {A B : Matrix (Fin n) (Fin n) R} (h : A + B ≠ 0) :
     (A + B).lowerBandwidth ≤ max A.lowerBandwidth B.lowerBandwidth := by
   simp only [lowerBandwidth_eq_upperBandwidth_transpose, transpose_add]
   exact upperBandwidth_add_le fun ht ↦ h (by
     simpa [transpose_add] using congrArg Matrix.transpose ht)
+
 theorem upperBandwidth_add_le_max_zero [AddZeroClass R] (A B : Matrix (Fin n) (Fin n) R) :
     (A + B).upperBandwidth ≤ max (max A.upperBandwidth B.upperBandwidth) 0 := by
   by_cases h : A + B = 0 <;> [simp [h]; exact (upperBandwidth_add_le h).trans (le_max_left _ 0)]
+
 theorem lowerBandwidth_add_le_max_zero [AddZeroClass R] (A B : Matrix (Fin n) (Fin n) R) :
     (A + B).lowerBandwidth ≤ max (max A.lowerBandwidth B.lowerBandwidth) 0 := by
   by_cases h : A + B = 0 <;> [simp [h]; exact (lowerBandwidth_add_le h).trans (le_max_left _ 0)]
+
 theorem clampedBandwidth_add_le [AddZeroClass R] (A B : Matrix (Fin n) (Fin n) R) :
     (A + B).clampedBandwidth ≤ max A.upperBandwidth.toNat B.upperBandwidth.toNat +
       max A.lowerBandwidth.toNat B.lowerBandwidth.toNat := by
@@ -622,6 +692,7 @@ theorem clampedBandwidth_add_le [AddZeroClass R] (A B : Matrix (Fin n) (Fin n) R
   have hB := (isBanded_toNat_lowerBandwidth_toNat_upperBandwidth B).mono
     (le_max_right A.lowerBandwidth.toNat _) (le_max_right A.upperBandwidth.toNat _)
   exact (clampedBandwidth_le_of_isBanded (hA.add hB)).trans_eq (Nat.add_comm _ _)
+
 theorem upperBandwidth_mul_le [Semiring R] {A B : Matrix (Fin n) (Fin n) R} (h : A * B ≠ 0) :
     (A * B).upperBandwidth ≤ A.upperBandwidth + B.upperBandwidth := by
   have hmem := (Finset.mem_inter.mp
@@ -629,6 +700,7 @@ theorem upperBandwidth_mul_le [Semiring R] {A B : Matrix (Fin n) (Fin n) R} (h :
   rcases Finset.mem_add.mp hmem with ⟨a, ha, b, hb, hab⟩; rw [← hab]
   exact add_le_add (le_upperBandwidth_of_mem_nonzeroDiagSet ha)
     (le_upperBandwidth_of_mem_nonzeroDiagSet hb)
+
 theorem lowerBandwidth_mul_le [Semiring R] {A B : Matrix (Fin n) (Fin n) R} (h : A * B ≠ 0) :
     (A * B).lowerBandwidth ≤ A.lowerBandwidth + B.lowerBandwidth := by
   have hmem := (Finset.mem_inter.mp
@@ -636,17 +708,21 @@ theorem lowerBandwidth_mul_le [Semiring R] {A B : Matrix (Fin n) (Fin n) R} (h :
   rcases Finset.mem_add.mp hmem with ⟨a, ha, b, hb, hab⟩
   have ha' := neg_le_lowerBandwidth_of_mem_nonzeroDiagSet ha
   have hb' := neg_le_lowerBandwidth_of_mem_nonzeroDiagSet hb; omega
+
 theorem upperBandwidth_mul_le_max_zero [Semiring R] (A B : Matrix (Fin n) (Fin n) R) :
     (A * B).upperBandwidth ≤ max (A.upperBandwidth + B.upperBandwidth) 0 := by
   by_cases h : A * B = 0 <;> [simp [h]; exact (upperBandwidth_mul_le h).trans (le_max_left _ 0)]
+
 theorem lowerBandwidth_mul_le_max_zero [Semiring R] (A B : Matrix (Fin n) (Fin n) R) :
     (A * B).lowerBandwidth ≤ max (A.lowerBandwidth + B.lowerBandwidth) 0 := by
   by_cases h : A * B = 0 <;> [simp [h]; exact (lowerBandwidth_mul_le h).trans (le_max_left _ 0)]
+
 theorem totalBandwidth_mul_le [Semiring R] (A B : Matrix (Fin n) (Fin n) R) :
     (A * B).totalBandwidth ≤ A.totalBandwidth + B.totalBandwidth := by
   by_cases h : A * B = 0 <;> [simp [h];
     (have hu := upperBandwidth_mul_le h; have hl := lowerBandwidth_mul_le h;
      zify; rw [coe_totalBandwidth, coe_totalBandwidth, coe_totalBandwidth]; omega)]
+
 theorem clampedBandwidth_mul_le [Semiring R] (A B : Matrix (Fin n) (Fin n) R) :
     (A * B).clampedBandwidth ≤ A.clampedBandwidth + B.clampedBandwidth := by
   have h := clampedBandwidth_le_of_isBanded
@@ -661,9 +737,11 @@ theorem submatrix_perm_mul [NonUnitalNonAssocSemiring R] (P : Equiv.Perm (Fin n)
     (A * B).submatrix P P = A.submatrix P P * B.submatrix P P := by
   ext i j; simp only [submatrix_apply, Matrix.mul_apply]
   exact (Equiv.sum_comp P fun r ↦ A (P i) r * B r (P j)).symm
+
 theorem submatrix_perm_one [Zero R] [One R] (P : Equiv.Perm (Fin n)) :
     (1 : Matrix (Fin n) (Fin n) R).submatrix P P = 1 := by
   ext i j; simp [Matrix.one_apply, P.injective.eq_iff]
+
 theorem submatrix_perm_pow [Semiring R] (P : Equiv.Perm (Fin n))
     (A : Matrix (Fin n) (Fin n) R) (k : ℕ) : (A ^ k).submatrix P P = (A.submatrix P P) ^ k := by
   induction k with | zero => simp | succ k ih => rw [pow_succ, pow_succ, submatrix_perm_mul, ih]
@@ -684,6 +762,7 @@ theorem submatrix_perm_aeval [CommSemiring R] (P : Equiv.Perm (Fin n))
     (A : Matrix (Fin n) (Fin n) R) (p : Polynomial R) :
     (Polynomial.aeval A p).submatrix P P = Polynomial.aeval (A.submatrix P P) p :=
   (Polynomial.aeval_algHom_apply (submatrixPermAlgHom P) A p).symm
+
 theorem totalBandwidth_pow_le [Semiring R] (A : Matrix (Fin n) (Fin n) R) (k : ℕ) :
     (A ^ k).totalBandwidth ≤ k * A.totalBandwidth := by
   induction k with
@@ -691,22 +770,26 @@ theorem totalBandwidth_pow_le [Semiring R] (A : Matrix (Fin n) (Fin n) R) (k : �
   | succ k ih =>
     rw [pow_succ, Nat.succ_mul]
     exact (totalBandwidth_mul_le (A ^ k) A).trans (Nat.add_le_add_right ih _)
+
 theorem clampedBandwidth_pow_le [Semiring R] (A : Matrix (Fin n) (Fin n) R) (k : ℕ) :
     (A ^ k).clampedBandwidth ≤ k * A.clampedBandwidth := by
   have h := clampedBandwidth_le_of_isBanded
     ((isBanded_toNat_lowerBandwidth_toNat_upperBandwidth A).pow k)
   calc (A ^ k).clampedBandwidth ≤ k * A.lowerBandwidth.toNat + k * A.upperBandwidth.toNat := h
     _ = k * A.clampedBandwidth := by rw [clampedBandwidth_def, Nat.mul_add, Nat.add_comm]
+
 theorem realBandwidth_pow_le [Semiring R] (A : Matrix (Fin n) (Fin n) R) (k : ℕ) :
     (A ^ k).realBandwidth ≤ k * A.realBandwidth := by
   obtain ⟨P, hP⟩ := exists_perm_totalBandwidth_eq_realBandwidth A; rw [← hP]
   refine (realBandwidth_le_of_perm _ P).trans ?_; rw [submatrix_perm_pow]
   exact totalBandwidth_pow_le _ k
+
 theorem realClampedBandwidth_pow_le [Semiring R] (A : Matrix (Fin n) (Fin n) R) (k : ℕ) :
     (A ^ k).realClampedBandwidth ≤ k * A.realClampedBandwidth := by
   obtain ⟨P, hP⟩ := exists_perm_clampedBandwidth_eq_realClampedBandwidth A; rw [← hP]
   refine (realClampedBandwidth_le_of_perm _ P).trans ?_
   rw [submatrix_perm_pow]; exact clampedBandwidth_pow_le _ k
+
 theorem clampedBandwidth_aeval_le [CommSemiring R] (A : Matrix (Fin n) (Fin n) R)
     (p : Polynomial R) :
     (Polynomial.aeval A p).clampedBandwidth ≤ p.natDegree * A.clampedBandwidth := by
@@ -715,12 +798,14 @@ theorem clampedBandwidth_aeval_le [CommSemiring R] (A : Matrix (Fin n) (Fin n) R
   calc (Polynomial.aeval A p).clampedBandwidth
       ≤ p.natDegree * A.lowerBandwidth.toNat + p.natDegree * A.upperBandwidth.toNat := h
     _ = p.natDegree * A.clampedBandwidth := by rw [clampedBandwidth_def, Nat.mul_add, Nat.add_comm]
+
 theorem realClampedBandwidth_aeval_le [CommSemiring R] (A : Matrix (Fin n) (Fin n) R)
     (p : Polynomial R) :
     (Polynomial.aeval A p).realClampedBandwidth ≤ p.natDegree * A.realClampedBandwidth := by
   obtain ⟨P, hP⟩ := exists_perm_clampedBandwidth_eq_realClampedBandwidth A; rw [← hP]
   refine (realClampedBandwidth_le_of_perm _ P).trans ?_
   rw [submatrix_perm_aeval]; exact clampedBandwidth_aeval_le _ p
+
 theorem realBandwidth_aeval_le_of_exists_clampedBandwidth_eq [CommSemiring R]
     {A : Matrix (Fin n) (Fin n) R}
     (h : ∃ P : Equiv.Perm (Fin n), (A.submatrix P P).clampedBandwidth = A.realBandwidth)
@@ -731,11 +816,13 @@ theorem realBandwidth_aeval_le_of_exists_clampedBandwidth_eq [CommSemiring R]
       (realBandwidth_le_realClampedBandwidth A)
   exact (realBandwidth_le_realClampedBandwidth _).trans
     ((realClampedBandwidth_aeval_le A p).trans_eq (by rw [hcb]))
+
 theorem realBandwidth_aeval_le_of_diag_ne_zero [CommSemiring R]
     {A : Matrix (Fin n) (Fin n) R} (h : ∃ i : Fin n, A i i ≠ 0) (p : Polynomial R) :
     (Polynomial.aeval A p).realBandwidth ≤ p.natDegree * A.realBandwidth := by
   rw [realBandwidth_eq_realClampedBandwidth_of_diag_ne_zero h]
   exact (realBandwidth_le_realClampedBandwidth _).trans (realClampedBandwidth_aeval_le A p)
+
 theorem realBandwidth_aeval_le_of_isUnit [CommRing R] {A : Matrix (Fin n) (Fin n) R}
     (hdet : IsUnit A.det) (p : Polynomial R) :
     (Polynomial.aeval A p).realBandwidth ≤ p.natDegree * A.realBandwidth := by
@@ -762,6 +849,7 @@ theorem epsClampedBandwidth_aeval_le [CommRing R]
       p.natDegree * (A - B).realClampedBandwidth :=
   (epsClampedBandwidth_le_of_norm_sub_le _ _ (norm_sub_le_inv_norm_mul hAdd hne)).trans
     (realClampedBandwidth_aeval_le (A - B) p)
+
 theorem epsBandwidth_aeval_le_of_diag_ne_zero [CommRing R]
     [inst : NormedAddCommGroup (Matrix (Fin n) (Fin n) R)]
     (A B : Matrix (Fin n) (Fin n) R) (p : Polynomial R)
@@ -772,6 +860,7 @@ theorem epsBandwidth_aeval_le_of_diag_ne_zero [CommRing R]
       p.natDegree * (A - B).realBandwidth :=
   (epsBandwidth_le_of_norm_sub_le _ _ (norm_sub_le_inv_norm_mul hAdd hne)).trans
     (realBandwidth_aeval_le_of_diag_ne_zero hdiag p)
+
 theorem epsBandwidth_aeval_le_of_isUnit [CommRing R]
     [inst : NormedAddCommGroup (Matrix (Fin n) (Fin n) R)]
     (A B : Matrix (Fin n) (Fin n) R) (p : Polynomial R)

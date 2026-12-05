@@ -284,6 +284,7 @@ noncomputable def pieceLinearEquiv {e : W₁ ≃ₗ[ℂ] W₂}
 @[simp, grind =] theorem coe_pieceLinearEquiv_apply {e : W₁ ≃ₗ[ℂ] W₂}
     (h : IsTypedMorphism r hs₁ hs₂ e.toLinearMap) (p : ℤ) (x : hs₁.piece p) :
     (h.pieceLinearEquiv p x : W₂) = e x := (rfl)
+
 @[simp, grind =] theorem coe_pieceLinearEquiv_symm_apply {e : W₁ ≃ₗ[ℂ] W₂}
     (h : IsTypedMorphism r hs₁ hs₂ e.toLinearMap) (p : ℤ) (y : hs₂.piece (p + r)) :
     ((h.pieceLinearEquiv p).symm y : W₁) = e.symm y := (rfl)
@@ -420,6 +421,7 @@ noncomputable def ofMapMemF (φ : V₁ →ₗ[ℤ] V₂) (hn : n₂ = n₁ + 2 *
 /-- The complex-linear map induced by a bundled integral typed morphism. -/
 noncomputable def toLinearMap (f : TypedHom r hs₁ hs₂) : W₁ →ₗ[ℂ] W₂ :=
   integralMapToComplex h₁ ι₂ f.toIntLinearMap
+
 theorem toLinearMap_def (f : TypedHom r hs₁ hs₂) :
     f.toLinearMap = integralMapToComplex h₁ ι₂ f.toIntLinearMap := (rfl)
 
@@ -438,13 +440,16 @@ noncomputable instance instCoeFun : CoeFun (TypedHom r hs₁ hs₂) fun _ ↦ W�
 @[simp] theorem commutes_conj (f : TypedHom r hs₁ hs₂) (x : W₁) :
     f (latticeConj h₁ x) = latticeConj h₂ (f x) :=
   integralMapToComplex_commutes_conj h₁ h₂ f.toIntLinearMap x
+
 @[simp] theorem commutes_weilOperator (f : TypedHom r hs₁ hs₂) (x : W₁) :
     f (hs₁.weilOperator x) = hs₂.weilOperator (f x) := f.isTypedMorphism.commutes_weilOperator x
 
 /-- The identity bundled integral typed morphism of bidegree `(0, 0)`. -/
 noncomputable def id (hs : HodgeStructure h₁ n₁) : TypedHom 0 hs hs :=
   ⟨LinearMap.id, by ring, by rw [integralMapToComplex_id]; exact .id hs⟩
+
 @[simp, grind =] theorem id_toIntLinearMap : (id hs₁).toIntLinearMap = LinearMap.id := (rfl)
+
 @[simp, grind =] theorem id_apply (x : W₁) : id hs₁ x = x := by
   change integralMapToComplex h₁ ι₁ LinearMap.id x = x; simp
 
@@ -453,9 +458,11 @@ noncomputable def comp {r₁ r₂ : ℤ} (g : TypedHom r₂ hs₂ hs₃) (f : Ty
     TypedHom (r₁ + r₂) hs₁ hs₃ :=
   ⟨g.toIntLinearMap ∘ₗ f.toIntLinearMap, (g.isTypedMorphism.comp f.isTypedMorphism).weight_eq,
     by rw [integralMapToComplex_comp h₁ h₂ ι₃]; exact g.isTypedMorphism.comp f.isTypedMorphism⟩
+
 @[simp, grind =] theorem comp_toIntLinearMap {r₁ r₂ : ℤ} (g : TypedHom r₂ hs₂ hs₃)
     (f : TypedHom r₁ hs₁ hs₂) : (g.comp f).toIntLinearMap = g.toIntLinearMap ∘ₗ f.toIntLinearMap :=
   (rfl)
+
 @[simp, grind =] theorem comp_apply {r₁ r₂ : ℤ} (g : TypedHom r₂ hs₂ hs₃)
     (f : TypedHom r₁ hs₁ hs₂) (x : W₁) : g.comp f x = g (f x) := by
   change integralMapToComplex h₁ ι₃ (g.toIntLinearMap ∘ₗ f.toIntLinearMap) x = _
@@ -464,8 +471,10 @@ noncomputable def comp {r₁ r₂ : ℤ} (g : TypedHom r₂ hs₂ hs₃) (f : Ty
 /-- Zero bundled integral typed morphism when `n₂ = n₁ + 2 * r`. -/
 noncomputable def zeroOfWeightEq (hn : n₂ = n₁ + 2 * r) : TypedHom r hs₁ hs₂ :=
   ⟨0, hn, by rw [integralMapToComplex_zero]; exact .zero hn⟩
+
 @[simp, grind =] theorem zeroOfWeightEq_toIntLinearMap (hn : n₂ = n₁ + 2 * r) :
     (zeroOfWeightEq (hs₁ := hs₁) (hs₂ := hs₂) hn).toIntLinearMap = 0 := (rfl)
+
 @[simp, grind =] theorem zeroOfWeightEq_apply (hn : n₂ = n₁ + 2 * r) (x : W₁) :
     zeroOfWeightEq (hs₁ := hs₁) (hs₂ := hs₂) hn x = 0 := by
   change integralMapToComplex h₁ ι₂ 0 x = 0; simp
@@ -474,19 +483,23 @@ noncomputable def zeroOfWeightEq (hn : n₂ = n₁ + 2 * r) : TypedHom r hs₁ h
 noncomputable instance instAdd : Add (TypedHom r hs₁ hs₂) :=
   ⟨fun f g ↦ ⟨f.toIntLinearMap + g.toIntLinearMap, f.weight_eq,
     by rw [integralMapToComplex_add]; exact f.isTypedMorphism.add g.isTypedMorphism⟩⟩
+
 /-- Pointwise negation of bundled integral typed morphisms. -/
 noncomputable instance instNeg : Neg (TypedHom r hs₁ hs₂) :=
   ⟨fun f ↦ ⟨-f.toIntLinearMap, f.weight_eq,
     by rw [integralMapToComplex_neg]; exact f.isTypedMorphism.neg⟩⟩
+
 /-- Pointwise subtraction of bundled integral typed morphisms. -/
 noncomputable instance instSub : Sub (TypedHom r hs₁ hs₂) :=
   ⟨fun f g ↦ ⟨f.toIntLinearMap - g.toIntLinearMap, f.weight_eq,
     by rw [integralMapToComplex_sub]; exact f.isTypedMorphism.sub g.isTypedMorphism⟩⟩
+
 /-- Natural-number scalar multiplication on bundled integral typed morphisms. -/
 noncomputable instance instSMulNat : SMul ℕ (TypedHom r hs₁ hs₂) :=
   ⟨fun k f ↦ ⟨k • f.toIntLinearMap, f.weight_eq, by
     rw [integralMapToComplex_nsmul, ← Nat.cast_smul_eq_nsmul ℝ]
     exact f.isTypedMorphism.smul_real k⟩⟩
+
 /-- Integer scalar multiplication on bundled integral typed morphisms. -/
 noncomputable instance instSMulInt : SMul ℤ (TypedHom r hs₁ hs₂) :=
   ⟨fun k f ↦ ⟨k • f.toIntLinearMap, f.weight_eq, by
@@ -495,16 +508,21 @@ noncomputable instance instSMulInt : SMul ℤ (TypedHom r hs₁ hs₂) :=
 
 @[simp, grind =] theorem add_toIntLinearMap (f g : TypedHom r hs₁ hs₂) :
     (f + g).toIntLinearMap = f.toIntLinearMap + g.toIntLinearMap := (rfl)
+
 @[simp, grind =] theorem neg_toIntLinearMap (f : TypedHom r hs₁ hs₂) :
     (-f).toIntLinearMap = -f.toIntLinearMap := (rfl)
+
 @[simp, grind =] theorem sub_toIntLinearMap (f g : TypedHom r hs₁ hs₂) :
     (f - g).toIntLinearMap = f.toIntLinearMap - g.toIntLinearMap := (rfl)
+
 @[simp, grind =] theorem add_apply (f g : TypedHom r hs₁ hs₂) (x : W₁) : (f + g) x = f x + g x := by
   change integralMapToComplex h₁ ι₂ (f.toIntLinearMap + g.toIntLinearMap) x = _
   rw [integralMapToComplex_add, LinearMap.add_apply]; rfl
+
 @[simp, grind =] theorem neg_apply (f : TypedHom r hs₁ hs₂) (x : W₁) : (-f) x = -f x := by
   change integralMapToComplex h₁ ι₂ (-f.toIntLinearMap) x = _
   rw [integralMapToComplex_neg, LinearMap.neg_apply]; rfl
+
 @[simp, grind =] theorem sub_apply (f g : TypedHom r hs₁ hs₂) (x : W₁) : (f - g) x = f x - g x := by
   change integralMapToComplex h₁ ι₂ (f.toIntLinearMap - g.toIntLinearMap) x = _
   rw [integralMapToComplex_sub, LinearMap.sub_apply]; rfl
@@ -520,12 +538,15 @@ noncomputable instance instSMulInt : SMul ℤ (TypedHom r hs₁ hs₂) :=
 /-- Zero instance on `TypedHom r hs₁ hs₂'` when the target weight is `n₁ + 2 * r`. -/
 noncomputable instance instZero {hs₂' : HodgeStructure h₂ (n₁ + 2 * r)} :
     Zero (TypedHom r hs₁ hs₂') := ⟨zeroOfWeightEq rfl⟩
+
 /-- Canonical `AddCommGroup` instance on `TypedHom r hs₁ hs₂'` when target weight is
 `n₁ + 2 * r`. -/
 noncomputable instance instAddCommGroup {hs₂' : HodgeStructure h₂ (n₁ + 2 * r)} :
     AddCommGroup (TypedHom r hs₁ hs₂') := addCommGroupOfWeightEq rfl
+
 @[simp, grind =] theorem zero_toIntLinearMap {hs₂' : HodgeStructure h₂ (n₁ + 2 * r)} :
     (0 : TypedHom r hs₁ hs₂').toIntLinearMap = 0 := (rfl)
+
 @[simp, grind =] theorem zero_apply {hs₂' : HodgeStructure h₂ (n₁ + 2 * r)} (x : W₁) :
     (0 : TypedHom r hs₁ hs₂') x = 0 := zeroOfWeightEq_apply rfl x
 
@@ -546,9 +567,11 @@ variable {ω : Conjugation W} {ω₂ : Conjugation W₂} {n n₂ : ℤ}
 /-- **Real `(p, p)`-Hodge classes**: conjugation-invariant vectors in `hs.piece p`. -/
 noncomputable def realHodgeClasses (hs : HodgeStructureOn W ω n) (p : ℤ) : Submodule ℝ W :=
   realPoints ω.toEquiv.toLinearMap ⊓ (hs.piece p).restrictScalars ℝ
+
 theorem realHodgeClasses_def (hs : HodgeStructureOn W ω n) (p : ℤ) :
     hs.realHodgeClasses p = realPoints ω.toEquiv.toLinearMap ⊓ (hs.piece p).restrictScalars ℝ :=
   (rfl)
+
 @[simp, grind =] theorem mem_realHodgeClasses_iff (hs : HodgeStructureOn W ω n) (p : ℤ) (x : W) :
     x ∈ hs.realHodgeClasses p ↔ ω.toEquiv x = x ∧ x ∈ hs.piece p := by
   rw [realHodgeClasses_def, Submodule.mem_inf, mem_realPoints, LinearEquiv.coe_coe,
@@ -597,9 +620,11 @@ variable {ιℂ : V →ₗ[ℤ] Vℂ} {ι₂ℂ : V₂ →ₗ[ℤ] V₂ℂ}
 /-- **Integral `(p, p)`-Hodge classes**: lattice elements mapping into `hs.piece p`. -/
 noncomputable def integralHodgeClasses (hℂ : IsBaseChange ℂ ιℂ) {n : ℤ}
     (hs : HodgeStructure hℂ n) (p : ℤ) : Submodule ℤ V := (hs.piece p).restrictScalars ℤ |>.comap ιℂ
+
 theorem integralHodgeClasses_def (hℂ : IsBaseChange ℂ ιℂ) {n : ℤ}
     (hs : HodgeStructure hℂ n) (p : ℤ) :
     integralHodgeClasses hℂ hs p = ((hs.piece p).restrictScalars ℤ).comap ιℂ := (rfl)
+
 @[simp, grind =] theorem mem_integralHodgeClasses_iff (hℂ : IsBaseChange ℂ ιℂ) {n : ℤ}
     (hs : HodgeStructure hℂ n) (p : ℤ) (v : V) :
     v ∈ integralHodgeClasses hℂ hs p ↔ ιℂ v ∈ hs.piece p := (Iff.rfl)
@@ -645,11 +670,13 @@ noncomputable def typedHomTateZeroEquivIntegralHodgeClasses (hℂ : IsBaseChange
     (hℂ : IsBaseChange ℂ ιℂ) {n p : ℤ} (hs : HodgeStructure hℂ n) (hn : n = 2 * p)
     (f : HodgeStructure.TypedHom p (tate 0) hs) :
     (typedHomTateZeroEquivIntegralHodgeClasses hℂ hs hn f : V) = f.toIntLinearMap 1 := (rfl)
+
 @[simp, grind =] theorem typedHomTateZeroEquivIntegralHodgeClasses_symm_toIntLinearMap
     (hℂ : IsBaseChange ℂ ιℂ) {n p : ℤ} (hs : HodgeStructure hℂ n) (hn : n = 2 * p)
     (v : integralHodgeClasses hℂ hs p) (k : ℤ) :
     ((typedHomTateZeroEquivIntegralHodgeClasses hℂ hs hn).symm v).toIntLinearMap k =
       k • (v : V) := (rfl)
+
 @[simp, grind =] theorem typedHomTateZeroEquivIntegralHodgeClasses_symm_apply
     (hℂ : IsBaseChange ℂ ιℂ) {n p : ℤ} (hs : HodgeStructure hℂ n) (hn : n = 2 * p)
     (v : integralHodgeClasses hℂ hs p) (z : ℂ) :
@@ -680,10 +707,12 @@ noncomputable def homTateNegEquivIntegralHodgeClasses (hℂ : IsBaseChange ℂ �
 @[simp, grind =] theorem coe_homTateNegEquivIntegralHodgeClasses_apply (hℂ : IsBaseChange ℂ ιℂ)
     {p : ℤ} (hs : HodgeStructure hℂ (-2 * (-p))) (f : HodgeStructure.Hom (tate (-p)) hs) :
     (homTateNegEquivIntegralHodgeClasses hℂ hs f : V) = f.toIntLinearMap 1 := (rfl)
+
 @[simp, grind =] theorem homTateNegEquivIntegralHodgeClasses_symm_toIntLinearMap
     (hℂ : IsBaseChange ℂ ιℂ) {p : ℤ} (hs : HodgeStructure hℂ (-2 * (-p)))
     (v : integralHodgeClasses hℂ hs p) (k : ℤ) :
     ((homTateNegEquivIntegralHodgeClasses hℂ hs).symm v).toIntLinearMap k = k • (v : V) := (rfl)
+
 @[simp, grind =] theorem homTateNegEquivIntegralHodgeClasses_symm_apply (hℂ : IsBaseChange ℂ ιℂ)
     {p : ℤ} (hs : HodgeStructure hℂ (-2 * (-p))) (v : integralHodgeClasses hℂ hs p) (z : ℂ) :
     (homTateNegEquivIntegralHodgeClasses hℂ hs).symm v z = z • ιℂ v := by
@@ -768,6 +797,7 @@ variable {ιℚ : Vℤ →ₗ[ℤ] Vℚ} {ιℂ : Vℤ →ₗ[ℤ] Vℂ}
 noncomputable def rationalHodgeClasses (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {n : ℤ} (hs : HodgeStructure hℂ n) (p : ℤ) : Submodule ℚ Vℚ :=
   ((hs.piece p).restrictScalars ℚ).comap (rationalToComplexMap hℚ ιℂ)
+
 theorem rationalHodgeClasses_def (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     {n : ℤ} (hs : HodgeStructure hℂ n) (p : ℤ) :
     rationalHodgeClasses hℚ hℂ hs p =

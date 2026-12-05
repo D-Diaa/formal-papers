@@ -399,21 +399,25 @@ variable {ι : Type*} [Fintype ι]
 private lemma integral_toLp_mul {f : (ι → ℝ) → ℝ} (hf : MemLp f 2 γ^[ι]) (g : (ι → ℝ) → ℝ) :
     ∫ x, (hf.toLp f) x * g x ∂γ^[ι] = ∫ x, f x * g x ∂γ^[ι] :=
   integral_congr_ae <| hf.coeFn_toLp.mono fun _ hx ↦ by dsimp only; rw [hx]
+
 private lemma integral_mul_toLp (f : (ι → ℝ) → ℝ) {g : (ι → ℝ) → ℝ} (hg : MemLp g 2 γ^[ι]) :
     ∫ x, f x * (hg.toLp g) x ∂γ^[ι] = ∫ x, f x * g x ∂γ^[ι] :=
   integral_congr_ae <| hg.coeFn_toLp.mono fun _ hx ↦ by dsimp only; rw [hx]
+
 private lemma eq_zero_of_integral_mul_admissible_eq_zero {H : Lp ℝ 2 γ^[ι]}
     (hH : ∀ φ : (ι → ℝ) → ℝ, IsAdmissibleObservable φ → ∫ x, H x * φ x ∂γ^[ι] = 0) : H = 0 := by
   apply (TauCeti.gaussianHermitePiBasis ℝ ι).repr.injective
   rw [map_zero]; ext a; rw [gaussianHermitePiBasis_repr_eq_integral_hermitePiFun]
   simpa only [mul_comm, lp.coeFn_zero, Pi.zero_apply] using
     hH (hermitePiFun a) (isAdmissibleObservable_hermitePiFun a)
+
 private lemma integral_lp_add_mul (A B : Lp ℝ 2 γ^[ι]) {g : (ι → ℝ) → ℝ} (hg : MemLp g 2 γ^[ι]) :
     ∫ x, (A + B) x * g x ∂γ^[ι] = ∫ x, A x * g x ∂γ^[ι] + ∫ x, B x * g x ∂γ^[ι] := by
   have hiA : Integrable (fun x ↦ A x * g x) γ^[ι] := (Lp.memLp A).integrable_mul hg
   have hiB : Integrable (fun x ↦ B x * g x) γ^[ι] := (Lp.memLp B).integrable_mul hg
   rw [← integral_add hiA hiB]; exact integral_congr_ae ((Lp.coeFn_add A B).mono fun _ hx ↦ by
     dsimp only; rw [hx, Pi.add_apply, add_mul])
+
 private lemma integral_lp_smul_mul (c : ℝ) (A : Lp ℝ 2 γ^[ι]) (g : (ι → ℝ) → ℝ) :
     ∫ x, (c • A) x * g x ∂γ^[ι] = c * ∫ x, A x * g x ∂γ^[ι] := by
   rw [← integral_const_mul]; exact integral_congr_ae ((Lp.coeFn_smul c A).mono fun _ hx ↦ by
@@ -539,6 +543,7 @@ theorem HasMalliavinDerivative.smul (c : ℝ) {F : Lp ℝ 2 γ^[ι]} {G : ι →
 theorem HasMalliavinDerivative.neg {F : Lp ℝ 2 γ^[ι]} {G : ι → Lp ℝ 2 γ^[ι]}
     (hFG : HasMalliavinDerivative F G) : HasMalliavinDerivative (-F) (-G) := by
   simpa using hFG.smul (-1 : ℝ)
+
 /-- Linearity of `HasMalliavinDerivative` under subtraction. -/
 theorem HasMalliavinDerivative.sub {F₁ F₂ : Lp ℝ 2 γ^[ι]} {G₁ G₂ : ι → Lp ℝ 2 γ^[ι]}
     (h₁ : HasMalliavinDerivative F₁ G₁) (h₂ : HasMalliavinDerivative F₂ G₂) :
@@ -568,6 +573,7 @@ theorem HasMalliavinDerivative.unique {F : Lp ℝ 2 γ^[ι]} {G₁ G₂ : ι →
 theorem HasMalliavinDerivative.malliavinDeriv_eq {F : Lp ℝ 2 γ^[ι]} {G : ι → Lp ℝ 2 γ^[ι]}
     (hFG : HasMalliavinDerivative F G) : malliavinDeriv F = G :=
   (InMalliavinSobolev.hasMalliavinDerivative ⟨G, hFG⟩).unique hFG
+
 /-- Outside $\mathbb{D}^{1,2}(\gamma^\iota)$, `malliavinDeriv` vanishes. -/
 theorem malliavinDeriv_of_not_inMalliavinSobolev {F : Lp ℝ 2 γ^[ι]} (hF : ¬ InMalliavinSobolev F) :
     malliavinDeriv F = 0 := by
@@ -611,6 +617,7 @@ theorem HasSkorokhodDivergence.smul (c : ℝ) {u : ι → Lp ℝ 2 γ^[ι]} {K :
 theorem HasSkorokhodDivergence.neg {u : ι → Lp ℝ 2 γ^[ι]} {K : Lp ℝ 2 γ^[ι]}
     (huK : HasSkorokhodDivergence u K) : HasSkorokhodDivergence (-u) (-K) := by
   simpa using huK.smul (-1 : ℝ)
+
 /-- Linearity of `HasSkorokhodDivergence` under subtraction. -/
 theorem HasSkorokhodDivergence.sub {u₁ u₂ : ι → Lp ℝ 2 γ^[ι]} {K₁ K₂ : Lp ℝ 2 γ^[ι]}
     (h₁ : HasSkorokhodDivergence u₁ K₁) (h₂ : HasSkorokhodDivergence u₂ K₂) :

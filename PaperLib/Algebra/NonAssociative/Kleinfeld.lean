@@ -88,6 +88,7 @@ private def Word2.len : Word2 → ℕ
   | .mul u v => u.len + v.len
 
 @[simp] private lemma Word2.len_var (b : Bool) : (Word2.var b).len = 1 := rfl
+
 @[simp] private lemma Word2.len_mul (u v : Word2) : (Word2.mul u v).len = u.len + v.len := rfl
 
 private lemma Word2.len_pos : ∀ w : Word2, 1 ≤ w.len
@@ -684,22 +685,28 @@ theorem kleinfeld_add_4 (w x y z₁ z₂ : A) :
 
 @[simp, grind =] theorem kleinfeld_zero_1 (x y z : A) : kleinfeld 0 x y z = 0 := by
   simp [kleinfeld_def]
+
 @[simp, grind =] theorem kleinfeld_zero_2 (w y z : A) : kleinfeld w 0 y z = 0 := by
   simp [kleinfeld_def]
+
 @[simp, grind =] theorem kleinfeld_zero_3 (w x z : A) : kleinfeld w x 0 z = 0 := by
   simp [kleinfeld_def]
+
 @[simp, grind =] theorem kleinfeld_zero_4 (w x y : A) : kleinfeld w x y 0 = 0 := by
   simp [kleinfeld_def]
 
 @[simp, grind =]
 theorem kleinfeld_neg_1 (w x y z : A) : kleinfeld (-w) x y z = -kleinfeld w x y z := by
   simp only [kleinfeld_def, neg_mul, mul_neg, associator_neg_1]; abel
+
 @[simp, grind =]
 theorem kleinfeld_neg_2 (w x y z : A) : kleinfeld w (-x) y z = -kleinfeld w x y z := by
   simp only [kleinfeld_def, neg_mul, mul_neg, associator_neg_1]; abel
+
 @[simp, grind =]
 theorem kleinfeld_neg_3 (w x y z : A) : kleinfeld w x (-y) z = -kleinfeld w x y z := by
   simp only [kleinfeld_def, associator_neg_2, mul_neg, neg_mul]; abel
+
 @[simp, grind =]
 theorem kleinfeld_neg_4 (w x y z : A) : kleinfeld w x y (-z) = -kleinfeld w x y z := by
   simp only [kleinfeld_def, associator_neg_3, mul_neg, neg_mul]; abel
@@ -805,8 +812,10 @@ theorem kleinfeld_swap_34 (w x y z : A) : kleinfeld w x z y = -kleinfeld w x y z
 
 @[simp, grind =] theorem kleinfeld_self_13 (x y z : A) : kleinfeld x y x z = 0 := by
   rw [kleinfeld_swap_12 y x x z, kleinfeld_self_23, neg_zero]
+
 @[simp, grind =] theorem kleinfeld_self_24 (w x y : A) : kleinfeld w x y x = 0 := by
   rw [kleinfeld_swap_34 w x x y, kleinfeld_self_23, neg_zero]
+
 @[simp, grind =] theorem kleinfeld_self_14 (x y z : A) : kleinfeld x y z x = 0 := by
   rw [kleinfeld_swap_12 y x z x, kleinfeld_self_24, neg_zero]
 
@@ -1257,12 +1266,19 @@ namespace GoodaireRobinsonZMod3
 
 /-- Zero element of `GoodaireRobinsonZMod3`. -/
 instance instZero : Zero GoodaireRobinsonZMod3 := ⟨⟨0, 0, 0, 0, 0, 0, 0⟩⟩
+
 @[simp] private lemma zero_e₁ : (0 : GoodaireRobinsonZMod3).e₁ = 0 := rfl
+
 @[simp] private lemma zero_e₂ : (0 : GoodaireRobinsonZMod3).e₂ = 0 := rfl
+
 @[simp] private lemma zero_e₃ : (0 : GoodaireRobinsonZMod3).e₃ = 0 := rfl
+
 @[simp] private lemma zero_f₁ : (0 : GoodaireRobinsonZMod3).f₁ = 0 := rfl
+
 @[simp] private lemma zero_f₂ : (0 : GoodaireRobinsonZMod3).f₂ = 0 := rfl
+
 @[simp] private lemma zero_f₃ : (0 : GoodaireRobinsonZMod3).f₃ = 0 := rfl
+
 @[simp] private lemma zero_u : (0 : GoodaireRobinsonZMod3).u = 0 := rfl
 
 /-- Default inhabited witness `0` on `GoodaireRobinsonZMod3`. -/
@@ -1272,12 +1288,19 @@ instance instInhabited : Inhabited GoodaireRobinsonZMod3 := ⟨0⟩
 instance instAdd : Add GoodaireRobinsonZMod3 :=
   ⟨fun x y ↦ ⟨x.e₁ + y.e₁, x.e₂ + y.e₂, x.e₃ + y.e₃, x.f₁ + y.f₁, x.f₂ + y.f₂, x.f₃ + y.f₃,
     x.u + y.u⟩⟩
+
 @[simp] private lemma add_e₁ (x y : GoodaireRobinsonZMod3) : (x + y).e₁ = x.e₁ + y.e₁ := rfl
+
 @[simp] private lemma add_e₂ (x y : GoodaireRobinsonZMod3) : (x + y).e₂ = x.e₂ + y.e₂ := rfl
+
 @[simp] private lemma add_e₃ (x y : GoodaireRobinsonZMod3) : (x + y).e₃ = x.e₃ + y.e₃ := rfl
+
 @[simp] private lemma add_f₁ (x y : GoodaireRobinsonZMod3) : (x + y).f₁ = x.f₁ + y.f₁ := rfl
+
 @[simp] private lemma add_f₂ (x y : GoodaireRobinsonZMod3) : (x + y).f₂ = x.f₂ + y.f₂ := rfl
+
 @[simp] private lemma add_f₃ (x y : GoodaireRobinsonZMod3) : (x + y).f₃ = x.f₃ + y.f₃ := rfl
+
 @[simp] private lemma add_u (x y : GoodaireRobinsonZMod3) : (x + y).u = x.u + y.u := rfl
 
 /-- Coordinatewise negation on `GoodaireRobinsonZMod3`. -/
@@ -1292,18 +1315,25 @@ instance instSub : Sub GoodaireRobinsonZMod3 :=
 /-- Coordinatewise scalar action on `GoodaireRobinsonZMod3`. -/
 instance instSMul {S : Type*} [SMul S (ZMod 3)] : SMul S GoodaireRobinsonZMod3 :=
   ⟨fun s x ↦ ⟨s • x.e₁, s • x.e₂, s • x.e₃, s • x.f₁, s • x.f₂, s • x.f₃, s • x.u⟩⟩
+
 @[simp] private lemma smul_e₁ (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).e₁ = s * x.e₁ :=
   rfl
+
 @[simp] private lemma smul_e₂ (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).e₂ = s * x.e₂ :=
   rfl
+
 @[simp] private lemma smul_e₃ (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).e₃ = s * x.e₃ :=
   rfl
+
 @[simp] private lemma smul_f₁ (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).f₁ = s * x.f₁ :=
   rfl
+
 @[simp] private lemma smul_f₂ (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).f₂ = s * x.f₂ :=
   rfl
+
 @[simp] private lemma smul_f₃ (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).f₃ = s * x.f₃ :=
   rfl
+
 @[simp] private lemma smul_u (s : ZMod 3) (x : GoodaireRobinsonZMod3) : (s • x).u = s * x.u := rfl
 
 /-- Symmetric bilinear multiplication on `GoodaireRobinsonZMod3`. -/
@@ -1315,14 +1345,20 @@ instance instMul : Mul GoodaireRobinsonZMod3 where
     x.e₂ * y.f₂ + x.f₂ * y.e₂ - x.e₃ * y.f₃ - x.f₃ * y.e₃⟩
 
 @[simp, grind =] theorem mul_e₁ (x y : GoodaireRobinsonZMod3) : (x * y).e₁ = 0 := rfl
+
 @[simp, grind =] theorem mul_e₂ (x y : GoodaireRobinsonZMod3) : (x * y).e₂ = 0 := rfl
+
 @[simp, grind =] theorem mul_e₃ (x y : GoodaireRobinsonZMod3) : (x * y).e₃ = 0 := rfl
+
 @[simp, grind =] theorem mul_f₁ (x y : GoodaireRobinsonZMod3) :
     (x * y).f₁ = x.e₂ * y.e₃ + x.e₃ * y.e₂ := rfl
+
 @[simp, grind =] theorem mul_f₂ (x y : GoodaireRobinsonZMod3) :
     (x * y).f₂ = x.e₃ * y.e₁ + x.e₁ * y.e₃ := rfl
+
 @[simp, grind =] theorem mul_f₃ (x y : GoodaireRobinsonZMod3) :
     (x * y).f₃ = x.e₁ * y.e₂ + x.e₂ * y.e₁ := rfl
+
 @[simp, grind =] theorem mul_u (x y : GoodaireRobinsonZMod3) :
     (x * y).u = x.e₂ * y.f₂ + x.f₂ * y.e₂ - x.e₃ * y.f₃ - x.f₃ * y.e₃ := rfl
 
@@ -1385,10 +1421,13 @@ instance instIsAlternative : IsAlternative GoodaireRobinsonZMod3 where
 
 /-- Basis element `e₁` of `GoodaireRobinsonZMod3`. -/
 def basisE₁ : GoodaireRobinsonZMod3 := ⟨1, 0, 0, 0, 0, 0, 0⟩
+
 /-- Basis element `e₂` of `GoodaireRobinsonZMod3`. -/
 def basisE₂ : GoodaireRobinsonZMod3 := ⟨0, 1, 0, 0, 0, 0, 0⟩
+
 /-- Basis element `e₃` of `GoodaireRobinsonZMod3`. -/
 def basisE₃ : GoodaireRobinsonZMod3 := ⟨0, 0, 1, 0, 0, 0, 0⟩
+
 /-- Basis element `u` of `GoodaireRobinsonZMod3`. -/
 def basisU : GoodaireRobinsonZMod3 := ⟨0, 0, 0, 0, 0, 0, 1⟩
 

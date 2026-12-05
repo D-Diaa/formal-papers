@@ -250,12 +250,14 @@ def IsPolyMatrixRep (M : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ)
     (p : MvPolynomial (Fin n) ℝ) : Prop :=
   ∑ u : Fin a → Fin n, ∑ v : Fin b → Fin n,
     MvPolynomial.C (M u v) * MvPolynomial.monomial (tupleMultiIndex u + tupleMultiIndex v) 1 = p
+
 /-- Definitional expansion of `IsPolyMatrixRep`. -/
 theorem isPolyMatrixRep_def (M : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ)
     (p : MvPolynomial (Fin n) ℝ) :
     IsPolyMatrixRep M p ↔ ∑ u : Fin a → Fin n, ∑ v : Fin b → Fin n,
       MvPolynomial.C (M u v) *
         MvPolynomial.monomial (tupleMultiIndex u + tupleMultiIndex v) 1 = p := by rfl
+
 /-- Characterization of `IsPolyMatrixRep`. -/
 theorem isPolyMatrixRep_iff (M : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ)
     (p : MvPolynomial (Fin n) ℝ) :
@@ -309,6 +311,7 @@ def IsMomentMatrixRep (V : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ)
       ((Finset.univ.filter (fun q : (Fin a → Fin n) × (Fin b → Fin n) ↦
         tupleMultiIndex q.1 + tupleMultiIndex q.2 = γ)).card : ℝ) *
         L (MvPolynomial.monomial γ 1)
+
 /-- Definitional expansion of `IsMomentMatrixRep`. -/
 theorem isMomentMatrixRep_def (V : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ)
     (L : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) :
@@ -318,6 +321,7 @@ theorem isMomentMatrixRep_def (V : Matrix (Fin a → Fin n) (Fin b → Fin n) �
         ((Finset.univ.filter (fun q : (Fin a → Fin n) × (Fin b → Fin n) ↦
           tupleMultiIndex q.1 + tupleMultiIndex q.2 = γ)).card : ℝ) *
           L (MvPolynomial.monomial γ 1) := by rfl
+
 /-- Characterization of `IsMomentMatrixRep`. -/
 theorem isMomentMatrixRep_iff (V : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ)
     (L : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) :
@@ -343,10 +347,12 @@ theorem isMomentMatrixRep_of_entry_eq {V : Matrix (Fin a → Fin n) (Fin b → F
 def IsModeSymmetric (M : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ) : Prop :=
   ∀ u₁ u₂ v₁ v₂, tupleMultiIndex u₁ + tupleMultiIndex v₁ =
     tupleMultiIndex u₂ + tupleMultiIndex v₂ → M u₁ v₁ = M u₂ v₂
+
 /-- Definitional expansion of `IsModeSymmetric`. -/
 theorem isModeSymmetric_def (M : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ) :
     IsModeSymmetric M ↔ ∀ u₁ u₂ v₁ v₂, tupleMultiIndex u₁ + tupleMultiIndex v₁ =
       tupleMultiIndex u₂ + tupleMultiIndex v₂ → M u₁ v₁ = M u₂ v₂ := by rfl
+
 /-- Characterization of `IsModeSymmetric`. -/
 theorem isModeSymmetric_iff (M : Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ) :
     IsModeSymmetric M ↔ ∀ u₁ u₂ v₁ v₂, tupleMultiIndex u₁ + tupleMultiIndex v₁ =
@@ -426,11 +432,13 @@ noncomputable def canonicalCoeffMatrix {n : ℕ} (a b : ℕ) (p : MvPolynomial (
     Matrix (Fin a → Fin n) (Fin b → Fin n) ℝ :=
   Matrix.of fun u v ↦ ((Finsupp.multiFactorial (tupleMultiIndex u + tupleMultiIndex v) : ℝ) /
     ((a + b).factorial : ℝ)) * p.coeff (tupleMultiIndex u + tupleMultiIndex v)
+
 /-- Definitional expansion of `canonicalCoeffMatrix`. -/
 theorem canonicalCoeffMatrix_def {n : ℕ} (a b : ℕ) (p : MvPolynomial (Fin n) ℝ) :
     canonicalCoeffMatrix a b p = Matrix.of fun u v ↦
       ((Finsupp.multiFactorial (tupleMultiIndex u + tupleMultiIndex v) : ℝ) /
         ((a + b).factorial : ℝ)) * p.coeff (tupleMultiIndex u + tupleMultiIndex v) := by rfl
+
 /-- Entry formula for `canonicalCoeffMatrix`. -/
 @[simp] theorem canonicalCoeffMatrix_apply {n : ℕ} (a b : ℕ) (p : MvPolynomial (Fin n) ℝ)
     (u : Fin a → Fin n) (v : Fin b → Fin n) :
@@ -442,9 +450,11 @@ theorem canonicalCoeffMatrix_def {n : ℕ} (a b : ℕ) (p : MvPolynomial (Fin n)
 noncomputable def squaremostCoeffMatrix {n : ℕ} (d : ℕ) (p : MvPolynomial (Fin n) ℝ) :
     Matrix (Fin (d / 2) → Fin n) (Fin ((d + 1) / 2) → Fin n) ℝ :=
   canonicalCoeffMatrix (d / 2) ((d + 1) / 2) p
+
 /-- Definitional expansion of `squaremostCoeffMatrix`. -/
 theorem squaremostCoeffMatrix_def {n : ℕ} (d : ℕ) (p : MvPolynomial (Fin n) ℝ) :
     squaremostCoeffMatrix d p = canonicalCoeffMatrix (d / 2) ((d + 1) / 2) p := by rfl
+
 /-- Entry formula for `squaremostCoeffMatrix`. -/
 @[simp] theorem squaremostCoeffMatrix_apply {n : ℕ} (d : ℕ) (p : MvPolynomial (Fin n) ℝ)
     (u : Fin (d / 2) → Fin n) (v : Fin ((d + 1) / 2) → Fin n) :
@@ -602,6 +612,7 @@ def symSubspace (n d : ℕ) : Submodule ℝ ((Fin d → Fin n) → ℝ) where
   add_mem' ha hb σ u := by simp [ha σ u, hb σ u]
   zero_mem' _ _ := rfl
   smul_mem' c _ hv σ u := by simp [hv σ u]
+
 /-- Membership characterization for `symSubspace n d`. -/
 @[simp] theorem mem_symSubspace_iff {n d : ℕ} {v : (Fin d → Fin n) → ℝ} :
     v ∈ symSubspace n d ↔ ∀ (σ : Equiv.Perm (Fin d)) (u : Fin d → Fin n), v (u ∘ σ) = v u := by
@@ -611,11 +622,13 @@ def symSubspace (n d : ℕ) : Submodule ℝ ((Fin d → Fin n) → ℝ) where
 noncomputable def symProjectorMatrix (n d : ℕ) : Matrix (Fin d → Fin n) (Fin d → Fin n) ℝ :=
   Matrix.of fun u w ↦
     ((d.factorial : ℝ)⁻¹) * ∑ π : Equiv.Perm (Fin d), if u ∘ π = w then (1 : ℝ) else 0
+
 /-- Definitional expansion of `symProjectorMatrix`. -/
 theorem symProjectorMatrix_def (n d : ℕ) :
     symProjectorMatrix n d = Matrix.of fun u w ↦
       ((d.factorial : ℝ)⁻¹) * ∑ π : Equiv.Perm (Fin d), if u ∘ π = w then (1 : ℝ) else 0 := by
   rfl
+
 /-- Entry formula for `symProjectorMatrix`. -/
 @[simp] theorem symProjectorMatrix_apply (n d : ℕ) (u w : Fin d → Fin n) :
     symProjectorMatrix n d u w =

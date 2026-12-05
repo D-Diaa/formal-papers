@@ -158,33 +158,57 @@ theorem rankinRemainder_add_twelve (k : ℤ) :
   omega
 
 @[simp] theorem rankinRemainder_zero : rankinRemainder 0 = 0 := by decide
+
 @[simp] theorem rankinRemainder_four : rankinRemainder 4 = 4 := by decide
+
 @[simp] theorem rankinRemainder_six : rankinRemainder 6 = 6 := by decide
+
 @[simp] theorem rankinRemainder_eight : rankinRemainder 8 = 8 := by decide
+
 @[simp] theorem rankinRemainder_ten : rankinRemainder 10 = 10 := by decide
+
 @[simp] theorem rankinRemainder_twelve : rankinRemainder 12 = 0 := by decide
+
 @[simp] theorem rankinRemainder_fourteen : rankinRemainder 14 = 14 := by decide
+
 @[simp] theorem rankinRemainder_fifty : rankinRemainder 50 = 14 := by decide
+
 @[simp] theorem rankinRemainder_fifty_two : rankinRemainder 52 = 4 := by decide
 
 @[simp] theorem rankinQuotient_zero : rankinQuotient 0 = 0 := by decide
+
 @[simp] theorem rankinQuotient_four : rankinQuotient 4 = 0 := by decide
+
 @[simp] theorem rankinQuotient_six : rankinQuotient 6 = 0 := by decide
+
 @[simp] theorem rankinQuotient_eight : rankinQuotient 8 = 0 := by decide
+
 @[simp] theorem rankinQuotient_ten : rankinQuotient 10 = 0 := by decide
+
 @[simp] theorem rankinQuotient_twelve : rankinQuotient 12 = 1 := by decide
+
 @[simp] theorem rankinQuotient_fourteen : rankinQuotient 14 = 0 := by decide
+
 @[simp] theorem rankinQuotient_fifty : rankinQuotient 50 = 3 := by decide
+
 @[simp] theorem rankinQuotient_fifty_two : rankinQuotient 52 = 4 := by decide
 
 @[simp] theorem weightModFour_zero : weightModFour 0 = 0 := by decide
+
 @[simp] theorem weightModFour_four : weightModFour 4 = 0 := by decide
+
 @[simp] theorem weightModFour_six : weightModFour 6 = 2 := by decide
+
 @[simp] theorem weightModFour_eight : weightModFour 8 = 0 := by decide
+
 @[simp] theorem weightModFour_ten : weightModFour 10 = 2 := by decide
+
 @[simp] theorem weightModFour_twelve : weightModFour 12 = 0 := by decide
+
 @[simp] theorem weightModFour_fourteen : weightModFour 14 = 2 := by decide
+
 @[simp] theorem weightModFour_fifty : weightModFour 50 = 2 := by decide
+
 @[simp] theorem weightModFour_fifty_two : weightModFour 52 = 0 := by decide
 
 /-- For every integer $k$, `weightModFour k` is nonnegative. -/

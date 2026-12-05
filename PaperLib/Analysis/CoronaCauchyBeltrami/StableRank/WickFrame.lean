@@ -137,12 +137,16 @@ private lemma norm_frameZeta_gt_quarter {xc : ℝ} {p : ℝ × ℝ}
 
 /-- Southwest corner open patch covering the cut corner of `inFrame`. -/
 def patchSW (p : ℝ × ℝ) : Prop := p.1 < -1 / 2 ∧ p.2 < -1 / 2
+
 /-- Bottom open patch of `inFrame`. -/
 def patchB (p : ℝ × ℝ) : Prop := -9 / 16 < p.1 ∧ p.1 < 17 / 16 ∧ -17 / 16 < p.2 ∧ p.2 < -13 / 16
+
 /-- Right open patch of `inFrame`. -/
 def patchR (p : ℝ × ℝ) : Prop := 13 / 16 < p.1 ∧ p.1 < 17 / 16 ∧ -17 / 16 < p.2 ∧ p.2 < 17 / 16
+
 /-- Top open patch of `inFrame`. -/
 def patchT (p : ℝ × ℝ) : Prop := -17 / 16 < p.1 ∧ p.1 < 17 / 16 ∧ 13 / 16 < p.2 ∧ p.2 < 17 / 16
+
 /-- Left open patch of `inFrame`. -/
 def patchL (p : ℝ × ℝ) : Prop := -17 / 16 < p.1 ∧ p.1 < -13 / 16 ∧ -9 / 16 < p.2 ∧ p.2 < 17 / 16
 

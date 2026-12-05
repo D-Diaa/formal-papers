@@ -43,50 +43,65 @@ section BasicHelpers
 variable {D : Type u} [DGCategory R D]
 private def dgHomCast {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ} :
     DGHom R n U V ≃ₗ[R] DGHom R n U' V' := hU ▸ hV ▸ LinearEquiv.refl R _
+
 private lemma dgHomCast_rfl {U V : D} {n : ℤ} (f : DGHom R n U V) :
     dgHomCast (rfl : U = U) (rfl : V = V) f = f := rfl
+
 private lemma dgHomCast_d {U U' V V' : D} (hU : U = U') (hV : V = V') {a b : ℤ}
     (f : DGHom R a U V) : dgHomCast hU hV (((dgHomComplex R U V).d a b).hom f) =
       ((dgHomComplex R U' V').d a b).hom (dgHomCast hU hV f) := by subst hU hV; rfl
+
 private lemma dgHomCast_dgComp {U U' V V' W W' : D} (hU : U = U') (hV : V = V') (hW : W = W')
     {p q n : ℤ} (h : p + q = n) (f : DGHom R p U V) (g : DGHom R q V W) :
     dgHomCast hU hW (dgComp R f g h) =
       dgComp R (dgHomCast hU hV f) (dgHomCast hV hW g) h := by subst hU hV hW; rfl
+
 private lemma dgHomCast_trans {U₁ U₂ U₃ V₁ V₂ V₃ : D} (hU₁ : U₁ = U₂) (hU₂ : U₂ = U₃)
     (hV₁ : V₁ = V₂) (hV₂ : V₂ = V₃) {n : ℤ} (f : DGHom R n U₁ V₁) :
     dgHomCast hU₂ hV₂ (dgHomCast hU₁ hV₁ f) =
       dgHomCast (hU₁.trans hU₂) (hV₁.trans hV₂) f := by subst hU₁ hU₂ hV₁ hV₂; rfl
+
 private lemma dgHomCast_add {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ}
     (x y : DGHom R n U V) :
     dgHomCast hU hV (x + y) = dgHomCast hU hV x + dgHomCast hU hV y := map_add _ x y
+
 private lemma dgHomCast_sub {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ}
     (x y : DGHom R n U V) :
     dgHomCast hU hV (x - y) = dgHomCast hU hV x - dgHomCast hU hV y := map_sub _ x y
+
 private lemma dgHomCast_eq_of_heq {U U' V V' : D} (hU : U = U') (hV : V = V') {n : ℤ}
     {x : DGHom R n U V} {y : DGHom R n U' V'} (hxy : HEq x y) :
     dgHomCast hU hV x = y := by subst hU hV; exact eq_of_heq hxy
+
 private lemma dgHomotopyEquiv_cast_hom_eq {U U' V V' : D} (hU : U = U') (hV : V = V')
     (e : DGHomotopyEquiv R U V) : (e.cast hU hV).hom = dgHomCast hU hV e.hom := by subst hU hV; rfl
+
 private lemma dgHomComplex_d_eq_castDeg {U V : D} {a b : ℤ} (hab : a + 1 = b)
     (x : DGHom R a U V) : ((dgHomComplex R U V).d a b).hom x =
       castDeg R hab (dgDifferential R a x) := by subst hab; exact (castDeg_self R rfl _).symm
+
 private lemma castDeg_injective {U V : D} {p p' : ℤ} (hp : p = p') :
     Function.Injective (castDeg R (X := U) (Y := V) hp) := by
   subst hp; intro x y h; simpa only [castDeg_self] using h
+
 private lemma castDeg_dgComp {X Y Z : D} {p q n n' : ℤ} (f : DGHom R p X Y) (g : DGHom R q Y Z)
     (h : p + q = n) (hn : n = n') :
     castDeg R hn (dgComp R f g h) = dgComp R f g (h.trans hn) := by subst hn; simp [castDeg_self]
+
 private lemma castDeg_d {U V : D} {a b b' : ℤ} (h : b = b') (x : DGHom R a U V) :
     castDeg R h (((dgHomComplex R U V).d a b).hom x) =
       ((dgHomComplex R U V).d a b').hom x := by subst h; simp [castDeg_self]
+
 private lemma dgComp_ofEq_left {U V W : D} (h : U = V) {k : ℤ} (x : DGHom R k V W) :
     dgComp R (DGHomotopyEquiv.ofEq R h).hom x (zero_add k) = dgHomCast h.symm rfl x := by
   subst h; simp [dgId_dgComp, dgHomCast_rfl]
+
 private lemma homOf_ofEq {U V : D} (h : U = V) :
     DGHomotopyCategory.homOf R (DGHomotopyEquiv.ofEq R h).hom
       (DGHomotopyEquiv.ofEq R h).hom_mem_dgCycles =
     eqToHom (congrArg (DGHomotopyCategory.of R) h) := by
   subst h; exact DGHomotopyCategory.homOf_dgId R U
+
 private lemma dgHomotopyCat_homOf_cast {U U' V V' : D} (hU : U = U') (hV : V = V')
     (f : DGHom R 0 U V) (hf : f ∈ dgCycles R U V) :
     DGHomotopyCategory.homOf R (dgHomCast hU hV f) ((mem_dgCycles R).mpr (by
@@ -94,30 +109,37 @@ private lemma dgHomotopyCat_homOf_cast {U U' V V' : D} (hU : U = U') (hV : V = V
       eqToHom (congrArg (DGHomotopyCategory.of R) hU.symm) ≫
         DGHomotopyCategory.homOf R f hf ≫ eqToHom (congrArg (DGHomotopyCategory.of R) hV) := by
   subst hU hV; simp [dgHomCast_rfl]
+
 private lemma sub_dgComp {X Y Z : D} {p q n : ℤ} (f₁ f₂ : DGHom R p X Y) (g : DGHom R q Y Z)
     (h : p + q = n) : dgComp R (f₁ - f₂) g h = dgComp R f₁ g h - dgComp R f₂ g h := by
   rw [sub_eq_add_neg, add_dgComp, ← neg_one_smul R f₂, smul_dgComp, neg_one_smul, ← sub_eq_add_neg]
+
 private lemma dgComp_sub {X Y Z : D} {p q n : ℤ} (f : DGHom R p X Y) (g₁ g₂ : DGHom R q Y Z)
     (h : p + q = n) : dgComp R f (g₁ - g₂) h = dgComp R f g₁ h - dgComp R f g₂ h := by
   rw [sub_eq_add_neg, dgComp_add, ← neg_one_smul R g₂, dgComp_smul, neg_one_smul, ← sub_eq_add_neg]
+
 private lemma d_eq_zero_of_dgDifferential_eq_zero {U V : D} {a b : ℤ} {x : DGHom R a U V}
     (hx : dgDifferential R a x = 0) : ((dgHomComplex R U V).d a b).hom x = 0 := by
   by_cases hab : a + 1 = b
   · rw [dgHomComplex_d_eq_castDeg hab x, hx, map_zero]
   · rw [HomologicalComplex.shape _ a b (by simpa [ComplexShape.up_Rel] using hab)]; rfl
+
 private lemma dgDifferential_eq_zero_of_d_sub_one_eq {U V : D} {n : ℤ} {x : DGHom R (n - 1) U V}
     (hx : ((dgHomComplex R U V).d (n - 1) n).hom x = 0) : dgDifferential R (n - 1) x = 0 := by
   apply castDeg_injective (sub_add_cancel n 1)
   rw [map_zero, ← dgHomComplex_d_eq_castDeg (sub_add_cancel n 1), hx]
+
 private lemma d_d_apply_zero {U V : D} {a b c : ℤ} (x : DGHom R a U V) :
     ((dgHomComplex R U V).d b c).hom (((dgHomComplex R U V).d a b).hom x) = 0 :=
   LinearMap.congr_fun (congrArg ModuleCat.Hom.hom ((dgHomComplex R U V).d_comp_d a b c)) x
+
 private lemma d_dgComp_cycle_right {X Y Z : D} {p n p' n' : ℤ} (hp : p + 1 = p') (hn : n + 1 = n')
     (f : DGHom R p X Y) {g : DGHom R 0 Y Z} (hg : dgDifferential R 0 g = 0) (h : p + 0 = n) :
     ((dgHomComplex R X Z).d n n').hom (dgComp R f g h) =
       dgComp R (((dgHomComplex R X Y).d p p').hom f) g (by omega) := by
   rw [dgHomComplex_d_dgComp R hp (rfl : (0 : ℤ) + 1 = 1) hn f g h,
     d_eq_zero_of_dgDifferential_eq_zero hg, dgComp_zero, smul_zero, add_zero]
+
 private lemma d_dgComp_cycle_left {X Y Z : D} {q n q' n' : ℤ} (hq : q + 1 = q') (hn : n + 1 = n')
     {f : DGHom R 0 X Y} (hf : dgDifferential R 0 f = 0) (g : DGHom R q Y Z) (h : 0 + q = n) :
     ((dgHomComplex R X Z).d n n').hom (dgComp R f g h) =
@@ -128,6 +150,7 @@ end BasicHelpers
 private lemma dgMap_sub {C : Type u₁} {D : Type u₂} [DGCategory R C] [DGCategory R D]
     (F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C D) {X Y : C} (n : ℤ)
     (x y : DGHom R n X Y) : F.dgMap n (x - y) = F.dgMap n x - F.dgMap n y := map_sub _ x y
+
 private lemma dgCompEq_obj {C₁ C₂ D D' : Type*} [DGCategory R C₁] [DGCategory R C₂]
     [DGCategory R D] [DGCategory R D']
     {F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C₁ D}
@@ -139,6 +162,7 @@ private lemma dgCompEq_obj {C₁ C₂ D D' : Type*} [DGCategory R C₁] [DGCateg
     H.obj (F.obj X) = F'.obj (G.obj X) :=
   (EnrichedFunctor.comp_obj _ F H X).symm.trans
     ((congrArg (fun K ↦ K.obj X) h).trans (EnrichedFunctor.comp_obj _ G F' X))
+
 private lemma dgHomCast_dgCompEq_dgMap {C₁ C₂ D D' : Type*} [DGCategory R C₁] [DGCategory R C₂]
     [DGCategory R D] [DGCategory R D']
     {F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C₁ D}
@@ -153,6 +177,7 @@ private lemma dgHomCast_dgCompEq_dgMap {C₁ C₂ D D' : Type*} [DGCategory R C�
       K₁ = K₂ → HEq (K₁.dgMap k a) (K₂.dgMap k a) := by rintro K₁ _ rfl; rfl
   exact dgHomCast_eq_of_heq _ _ ((heq_of_eq (EnrichedFunctor.comp_dgMap F H a).symm).trans
     ((heq h).trans (heq_of_eq (EnrichedFunctor.comp_dgMap G F' a))))
+
 private lemma dgHomotopyEquiv_cast_map_toIso {C : Type u₁} {D : Type u₂} [DGCategory R C]
     [DGCategory R D] (F : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C D)
     {U U' V : C} (hU : U = U') (e : DGHomotopyEquiv R U V) :
@@ -170,56 +195,81 @@ variable {C₁ : Type u₁} {C₂ : Type u₂} {D : Type u₃} [DGCategory R C�
   {F₂ : EnrichedFunctor (CochainComplex (ModuleCat.{v} R) ℤ) C₂ D}
   {X Y Z : HomotopyPullbackDGObj F₁ F₂}
 private def hpFst {n : ℤ} (u : DGHom R n X Y) := u.1
+
 private def hpSnd {n : ℤ} (u : DGHom R n X Y) := u.2.1
+
 private def hpThd {n : ℤ} (u : DGHom R n X Y) := u.2.2
+
 private def hpMk {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : DGHom R n X Y := (a, b, c)
+
 private lemma hpMk_fst {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : hpFst (hpMk a b c) = a := rfl
+
 private lemma hpMk_snd {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : hpSnd (hpMk a b c) = b := rfl
+
 private lemma hpMk_thd {n : ℤ} (a : DGHom R n X.fst Y.fst) (b : DGHom R n X.snd Y.snd)
     (c : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)) : hpThd (hpMk a b c) = c := rfl
+
 private lemma hp_ext {n : ℤ} {u v : DGHom R n X Y} (h1 : hpFst u = hpFst v)
     (h2 : hpSnd u = hpSnd v) (h3 : hpThd u = hpThd v) : u = v := Prod.ext h1 (Prod.ext h2 h3)
+
 private lemma hp_zero_fst {n : ℤ} : hpFst (0 : DGHom R n X Y) = 0 := rfl
+
 private lemma hp_zero_snd {n : ℤ} : hpSnd (0 : DGHom R n X Y) = 0 := rfl
+
 private lemma hp_zero_thd {n : ℤ} : hpThd (0 : DGHom R n X Y) = 0 := rfl
+
 private lemma hp_sub_fst {n : ℤ} (u v : DGHom R n X Y) : hpFst (u - v) = hpFst u - hpFst v := rfl
+
 private lemma hp_sub_snd {n : ℤ} (u v : DGHom R n X Y) : hpSnd (u - v) = hpSnd u - hpSnd v := rfl
+
 private lemma hp_sub_thd {n : ℤ} (u v : DGHom R n X Y) : hpThd (u - v) = hpThd u - hpThd v := rfl
+
 private lemma hp_d_fst (n : ℤ) (u : DGHom R n X Y) :
     hpFst (dgDifferential R n u) = dgDifferential R n (hpFst u) :=
   by rw [hpFst, homotopyPullback_dgDifferential]; rfl
+
 private lemma hp_d_snd (n : ℤ) (u : DGHom R n X Y) :
     hpSnd (dgDifferential R n u) = dgDifferential R n (hpSnd u) :=
   by rw [hpSnd, homotopyPullback_dgDifferential]; rfl
+
 private lemma hp_d_thd (n : ℤ) (u : DGHom R n X Y) :
     hpThd (dgDifferential R n u) = dgComp R (F₁.dgMap n (hpFst u)) Y.equiv.hom (by omega) -
       dgComp R X.equiv.hom (F₂.dgMap n (hpSnd u)) (by omega) -
       ((dgHomComplex R (F₁.obj X.fst) (F₂.obj Y.snd)).d (n - 1) (n + 1 - 1)).hom (hpThd u) :=
   by rw [hpThd, homotopyPullback_dgDifferential]; rfl
+
 private lemma hp_id_fst : hpFst (dgId R X) = dgId R X.fst := by rw [hpFst, homotopyPullback_dgId]
+
 private lemma hp_id_snd : hpSnd (dgId R X) = dgId R X.snd := by rw [hpSnd, homotopyPullback_dgId]
+
 private lemma hp_id_thd : hpThd (dgId R X) = 0 := by rw [hpThd, homotopyPullback_dgId]
+
 private lemma hp_comp_fst {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     hpFst (dgComp R u v h) = dgComp R (hpFst u) (hpFst v) h :=
   by rw [hpFst, homotopyPullback_dgComp]; rfl
+
 private lemma hp_comp_snd {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     hpSnd (dgComp R u v h) = dgComp R (hpSnd u) (hpSnd v) h :=
   by rw [hpSnd, homotopyPullback_dgComp]; rfl
+
 private lemma hp_comp_thd {p q n : ℤ} (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     hpThd (dgComp R u v h) = p.negOnePow • dgComp R (F₁.dgMap p (hpFst u)) (hpThd v) (by omega) +
       dgComp R (hpThd u) (F₂.dgMap q (hpSnd v)) (by omega) :=
   by rw [hpThd, homotopyPullback_dgComp]; rfl
+
 private lemma hp_d_sub_one_fst {n : ℤ} (u : DGHom R (n - 1) X Y) :
     hpFst (((dgHomComplex R X Y).d (n - 1) n).hom u) =
       ((dgHomComplex R X.fst Y.fst).d (n - 1) n).hom (hpFst u) :=
   by rw [hpFst, homotopyPullback_d_sub_one]; rfl
+
 private lemma hp_d_sub_one_snd {n : ℤ} (u : DGHom R (n - 1) X Y) :
     hpSnd (((dgHomComplex R X Y).d (n - 1) n).hom u) =
       ((dgHomComplex R X.snd Y.snd).d (n - 1) n).hom (hpSnd u) :=
   by rw [hpSnd, homotopyPullback_d_sub_one]; rfl
+
 private lemma hp_d_sub_one_thd {n : ℤ} (u : DGHom R (n - 1) X Y) :
     hpThd (((dgHomComplex R X Y).d (n - 1) n).hom u) =
       dgComp R (F₁.dgMap (n - 1) (hpFst u)) Y.equiv.hom (by omega) -
@@ -320,31 +370,40 @@ variable
 
 private noncomputable abbrev dc₁ (Z : C₁) : H.obj (F₁.obj Z) = F₁'.obj (G₁.obj Z) :=
   dgCompEq_obj h₁ Z
+
 private noncomputable abbrev dc₂ (Z : C₂) : H.obj (F₂.obj Z) = F₂'.obj (G₂.obj Z) :=
   dgCompEq_obj h₂ Z
+
 private noncomputable def homotopyPullbackDGMapEquiv (X : HomotopyPullbackDGObj F₁ F₂) :
     DGHomotopyEquiv R (F₁'.obj (G₁.obj X.fst)) (F₂'.obj (G₂.obj X.snd)) :=
   (X.equiv.map H).cast (dc₁ h₁ X.fst) (dc₂ h₂ X.snd)
+
 private noncomputable abbrev mEq := homotopyPullbackDGMapEquiv h₁ h₂
+
 private lemma homotopyPullbackDGMapEquiv_hom (X : HomotopyPullbackDGObj F₁ F₂) :
     (mEq h₁ h₂ X).hom = dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ X.snd) (H.dgMap 0 X.equiv.hom) :=
   (dgHomotopyEquiv_cast_hom_eq _ _ (X.equiv.map H)).trans (by rw [DGHomotopyEquiv.map_hom])
+
 private lemma dgHomCast_dgComp_F₁ {X Y : HomotopyPullbackDGObj F₁ F₂} {k n : ℤ}
     (h : k + 0 = n) (a : DGHom R k X.fst Y.fst) :
     dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ Y.snd) (H.dgMap n (dgComp R (F₁.dgMap k a) Y.equiv.hom h)) =
       dgComp R (F₁'.dgMap k (G₁.dgMap k a)) (mEq h₁ h₂ Y).hom h := by
   rw [H.dgMap_dgComp, dgHomCast_dgComp (dc₁ h₁ X.fst) (dc₁ h₁ Y.fst) (dc₂ h₂ Y.snd),
     dgHomCast_dgCompEq_dgMap h₁ k a, homotopyPullbackDGMapEquiv_hom]
+
 private lemma dgHomCast_dgComp_F₂ {X Y : HomotopyPullbackDGObj F₁ F₂} {k n : ℤ}
     (h : 0 + k = n) (b : DGHom R k X.snd Y.snd) :
     dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ Y.snd) (H.dgMap n (dgComp R X.equiv.hom (F₂.dgMap k b) h)) =
       dgComp R (mEq h₁ h₂ X).hom (F₂'.dgMap k (G₂.dgMap k b)) h := by
   rw [H.dgMap_dgComp, dgHomCast_dgComp (dc₁ h₁ X.fst) (dc₂ h₂ X.snd) (dc₂ h₂ Y.snd),
     dgHomCast_dgCompEq_dgMap h₂ k b, homotopyPullbackDGMapEquiv_hom]
+
 private noncomputable abbrev homotopyPullbackDGMapObj
     (X : HomotopyPullbackDGObj F₁ F₂) : HomotopyPullbackDGObj F₁' F₂' :=
   ⟨G₁.obj X.fst, G₂.obj X.snd, mEq h₁ h₂ X⟩
+
 private noncomputable abbrev mObj := homotopyPullbackDGMapObj h₁ h₂
+
 private noncomputable def homotopyPullbackDGMapLinear {X Y : HomotopyPullbackDGObj F₁ F₂} (n : ℤ) :
     DGHom R n X Y →ₗ[R] DGHom R n (mObj h₁ h₂ X) (mObj h₁ h₂ Y) where
   toFun u := hpMk (G₁.dgMap n (hpFst u)) (G₂.dgMap n (hpSnd u))
@@ -353,16 +412,21 @@ private noncomputable def homotopyPullbackDGMapLinear {X Y : HomotopyPullbackDGO
     (by change dgHomCast _ _ (H.dgMap _ (hpThd u + hpThd v)) = _; rw [map_add, map_add]; rfl)
   map_smul' r u := hp_ext (map_smul _ r (hpFst u)) (map_smul _ r (hpSnd u))
     (by change dgHomCast _ _ (H.dgMap _ (r • hpThd u)) = _; rw [map_smul, map_smul]; rfl)
+
 private noncomputable abbrev mLin {X Y : HomotopyPullbackDGObj F₁ F₂} (n : ℤ) :=
   homotopyPullbackDGMapLinear h₁ h₂ (X := X) (Y := Y) n
+
 private lemma homotopyPullbackDGMapLinear_fst {X Y : HomotopyPullbackDGObj F₁ F₂} (n : ℤ)
     (u : DGHom R n X Y) : hpFst (mLin h₁ h₂ n u) = G₁.dgMap n (hpFst u) := rfl
+
 private lemma homotopyPullbackDGMapLinear_snd {X Y : HomotopyPullbackDGObj F₁ F₂} (n : ℤ)
     (u : DGHom R n X Y) : hpSnd (mLin h₁ h₂ n u) = G₂.dgMap n (hpSnd u) := rfl
+
 private lemma homotopyPullbackDGMapLinear_thd {X Y : HomotopyPullbackDGObj F₁ F₂} (n : ℤ)
     (u : DGHom R n X Y) :
     hpThd (mLin h₁ h₂ n u) = dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ Y.snd) (H.dgMap (n - 1) (hpThd u)) :=
   rfl
+
 private lemma homotopyPullbackDGMapLinear_d {X Y : HomotopyPullbackDGObj F₁ F₂} (n : ℤ)
     (u : DGHom R n X Y) : mLin h₁ h₂ (n + 1) (dgDifferential R n u) =
       dgDifferential R n (mLin h₁ h₂ n u) := by
@@ -376,11 +440,13 @@ private lemma homotopyPullbackDGMapLinear_d {X Y : HomotopyPullbackDGObj F₁ F�
     dsimp only [homotopyPullbackDGMapObj]
     rw [dgMap_sub, dgMap_sub, dgHomCast_sub, dgHomCast_sub, dgHomCast_dgComp_F₁ h₁ h₂ _ (hpFst u),
       dgHomCast_dgComp_F₂ h₁ h₂ _ (hpSnd u), H.dgMap_d (n - 1) (n + 1 - 1), dgHomCast_d]
+
 private lemma homotopyPullbackDGMapLinear_id (X : HomotopyPullbackDGObj F₁ F₂) :
     mLin h₁ h₂ 0 (dgId R X) = dgId R (mObj h₁ h₂ X) :=
   hp_ext (by rw [homotopyPullbackDGMapLinear_fst, hp_id_fst, hp_id_fst]; exact G₁.dgMap_dgId X.fst)
     (by rw [homotopyPullbackDGMapLinear_snd, hp_id_snd, hp_id_snd]; exact G₂.dgMap_dgId X.snd)
     (by rw [homotopyPullbackDGMapLinear_thd, hp_id_thd, hp_id_thd, map_zero, map_zero])
+
 private lemma homotopyPullbackDGMapLinear_comp {X Y Z : HomotopyPullbackDGObj F₁ F₂} {p q n : ℤ}
     (u : DGHom R p X Y) (v : DGHom R q Y Z) (h : p + q = n) :
     mLin h₁ h₂ n (dgComp R u v h) = dgComp R (mLin h₁ h₂ p u) (mLin h₁ h₂ q v) h := by
@@ -426,6 +492,7 @@ private lemma inj_lhs_step
   rw [map_sub, map_sub, d_dgComp_cycle_right (sub_add_cancel (n - 1) 1) (sub_add_cancel (n - 1) 1)
       _ (mEq h₁ h₂ Y).hom_closed _, d_dgComp_cycle_left (sub_add_cancel (n - 1) 1)
       (sub_add_cancel (n - 1) 1) (mEq h₁ h₂ X).hom_closed _ _, h1, h2]
+
 private lemma inj_lhs {f3 : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)}
     {u1 : DGHom R (n - 1) (G₁.obj X.fst) (G₁.obj Y.fst)}
     {u2 : DGHom R (n - 1) (G₂.obj X.snd) (G₂.obj Y.snd)}
@@ -450,6 +517,7 @@ private lemma inj_lhs {f3 : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd)}
         dgComp R (mEq h₁ h₂ X).hom (F₂'.dgMap (n - 1) u2) (by omega)) -
         dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ Y.snd) (H.dgMap (n - 1) f3) := by rw [← hu3]; abel
   rw [inj_lhs_step h₁ h₂ hsu1 hsu2, sub_dgComp, dgComp_sub, hdu3]; abel
+
 private lemma inj_rhs (f3 : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd))
     (a : DGHom R (n - 1) X.fst Y.fst) (b : DGHom R (n - 1) X.snd Y.snd) :
     dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ Y.snd) (H.dgMap (n - 1)
@@ -461,6 +529,7 @@ private lemma inj_rhs (f3 : DGHom R (n - 1) (F₁.obj X.fst) (F₂.obj Y.snd))
   rw [dgMap_sub, dgHomCast_sub, dgMap_sub, dgHomCast_sub,
     dgHomCast_dgComp_F₁ h₁ h₂ (by omega : (n - 1) + 0 = n - 1) a,
     dgHomCast_dgComp_F₂ h₁ h₂ (by omega : 0 + (n - 1) = n - 1) b]
+
 private lemma homotopyPullbackDGMap_inj (hG₁ : G₁.IsQuasiFullyFaithful)
     (hG₂ : G₂.IsQuasiFullyFaithful) (hH : H.IsQuasiFullyFaithful)
     (f : DGHom R n X Y) (hf : dgDifferential R n f = 0)
@@ -522,6 +591,7 @@ private lemma homotopyPullbackDGMap_inj (hG₁ : G₁.IsQuasiFullyFaithful)
   · rw [hp_d_sub_one_fst, hpMk_fst]; exact ha
   · rw [hp_d_sub_one_snd, hpMk_snd]; exact hb
   · rw [hp_d_sub_one_thd, hpMk_fst, hpMk_snd, hpMk_thd, map_neg, hc]; simp only [w]; abel
+
 private lemma surj_thd_lhs
     {g1 : DGHom R n (G₁.obj X.fst) (G₁.obj Y.fst)} {g2 : DGHom R n (G₂.obj X.snd) (G₂.obj Y.snd)}
     {g3 : DGHom R (n - 1) (F₁'.obj (G₁.obj X.fst)) (F₂'.obj (G₂.obj Y.snd))}
@@ -545,6 +615,7 @@ private lemma surj_thd_lhs
   rw [map_add, map_sub, hg3, d_dgComp_cycle_right (sub_add_cancel n 1) (sub_add_cancel n 1) _
       (mEq h₁ h₂ Y).hom_closed _, d_dgComp_cycle_left (sub_add_cancel n 1) (sub_add_cancel n 1)
       (mEq h₁ h₂ X).hom_closed _ _, h1, h2, sub_dgComp, dgComp_sub]; abel
+
 private lemma surj_thd_rhs (α : DGHom R n X.fst Y.fst) (β : DGHom R n X.snd Y.snd) :
     dgHomCast (dc₁ h₁ X.fst) (dc₂ h₂ Y.snd) (H.dgMap n (dgComp R (F₁.dgMap n α) Y.equiv.hom
         (add_zero n) - dgComp R X.equiv.hom (F₂.dgMap n β) (zero_add n))) =
@@ -552,6 +623,7 @@ private lemma surj_thd_rhs (α : DGHom R n X.fst Y.fst) (β : DGHom R n X.snd Y.
         dgComp R (mEq h₁ h₂ X).hom (F₂'.dgMap n (G₂.dgMap n β)) (zero_add n) := by
   rw [dgMap_sub, dgHomCast_sub, dgHomCast_dgComp_F₁ h₁ h₂ (add_zero n) α,
     dgHomCast_dgComp_F₂ h₁ h₂ (zero_add n) β]
+
 private lemma surj_zeta_closed
     {ξ' : DGHom R (n - 1) (F₁'.obj (G₁.obj X.fst)) (F₂'.obj (G₂.obj Y.snd))}
     {z : DGHom R n (F₁.obj X.fst) (F₂.obj Y.snd)}
@@ -569,6 +641,7 @@ private lemma surj_zeta_closed
         η₀)) := congrArg (dgHomCast _ _) (H.dgMap_d (n - 1) n η₀).symm
   rw [map_zero, map_sub, map_sub, dgHomCast_d, dgHomCast_trans, dgHomCast_rfl, hdξ', hη, hη₀,
     sub_self]
+
 private lemma surj_thd_witness
     {g3 : DGHom R (n - 1) (F₁'.obj (G₁.obj X.fst)) (F₂'.obj (G₂.obj Y.snd))}
     {u₁ : DGHom R (n - 1) (G₁.obj X.fst) (G₁.obj Y.fst)}
@@ -601,6 +674,7 @@ private lemma surj_thd_witness
   have rhs_eq := congrArg (· - g3) hR
   exact lhs_eq.trans ((by abel : (-A - -B) - ((g3 - A + B) - C₀ - C₁) = (C₀ + C₁) - g3).trans
     rhs_eq.symm)
+
 private lemma homotopyPullbackDGMap_surj (hG₁ : G₁.IsQuasiFullyFaithful)
     (hG₂ : G₂.IsQuasiFullyFaithful) (hH : H.IsQuasiFullyFaithful)
     (g : DGHom R n (mObj h₁ h₂ X) (mObj h₁ h₂ Y)) (hg : dgDifferential R n g = 0) :

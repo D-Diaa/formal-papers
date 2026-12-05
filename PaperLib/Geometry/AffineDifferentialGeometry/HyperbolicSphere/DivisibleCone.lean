@@ -45,14 +45,17 @@ noncomputable def contragredientLinearEquiv (V : Type*) [NormedAddCommGroup V] [
   invFun φ := φ.comp (LinearMap.toContinuousLinearMap (↑g : V →ₗ[ℝ] V))
   left_inv φ := by ext v; change φ (g⁻¹ • (g • v)) = φ v; simp
   right_inv φ := by ext v; change φ (g • (g⁻¹ • v)) = φ v; simp
+
 /-- Pointwise evaluation formula for `contragredientLinearEquiv V g`. -/
 @[simp, grind =] lemma contragredientLinearEquiv_apply {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (g : LinearMap.GeneralLinearGroup ℝ V)
     (φ : StrongDual ℝ V) (v : V) : contragredientLinearEquiv V g φ v = φ (g⁻¹ • v) := rfl
+
 /-- Pointwise evaluation formula for `(contragredientLinearEquiv V g).symm`. -/
 @[simp, grind =] lemma contragredientLinearEquiv_symm_apply {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (g : LinearMap.GeneralLinearGroup ℝ V)
     (φ : StrongDual ℝ V) (v : V) : (contragredientLinearEquiv V g).symm φ v = φ (g • v) := rfl
+
 /-- Definitional unfolding of `contragredientLinearEquiv V g φ`. -/
 lemma contragredientLinearEquiv_def {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] (g : LinearMap.GeneralLinearGroup ℝ V) (φ : StrongDual ℝ V) :
@@ -70,10 +73,12 @@ noncomputable def contragredientGLHom (V : Type*) [NormedAddCommGroup V] [Normed
   map_mul' g₁ g₂ :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv ℝ (StrongDual ℝ V)).injective <| by
       simp only [map_mul, MulEquiv.apply_symm_apply]; ext φ v; simp [mul_inv_rev, mul_smul]
+
 /-- Action formula for `contragredientGLHom V g` on `StrongDual ℝ V`. -/
 @[simp, grind =] lemma contragredientGLHom_smul_apply {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (g : LinearMap.GeneralLinearGroup ℝ V)
     (φ : StrongDual ℝ V) (v : V) : (contragredientGLHom V g • φ) v = φ (g⁻¹ • v) := rfl
+
 /-- Definitional unfolding of `contragredientGLHom V g`. -/
 lemma contragredientGLHom_def {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] (g : LinearMap.GeneralLinearGroup ℝ V) :
@@ -119,6 +124,7 @@ def IsProperlyConvexProjectiveQuotient (C : Set V)
     (∀ γ ∈ Γ, ∀ p ∈ projectivizeCone C, γ • p = p → γ = 1) ∧
     ∀ ⦃K₁ K₂ : Set (ℙ ℝ V)⦄, K₁ ⊆ projectivizeCone C → K₂ ⊆ projectivizeCone C →
       IsCompact K₁ → IsCompact K₂ → Set.Finite {γ : Γ | ((γ.1 • K₁) ∩ K₂).Nonempty}
+
 /-- Unfolded characterization of `IsProperlyConvexProjectiveQuotient C Γ`. -/
 @[simp, grind =] lemma isProperlyConvexProjectiveQuotient_iff (C : Set V)
     (Γ : Subgroup (LinearMap.GeneralLinearGroup ℝ V)) :
@@ -133,6 +139,7 @@ def IsDivisibleConvexCone (C : Set V) (Γ : Subgroup (LinearMap.GeneralLinearGro
   IsProperlyConvexProjectiveQuotient C Γ ∧
     ∃ K : Set (ℙ ℝ V), K ⊆ projectivizeCone C ∧ IsCompact K ∧
       ∀ p ∈ projectivizeCone C, ∃ γ : Γ, p ∈ γ.1 • K
+
 /-- Unfolded characterization of `IsDivisibleConvexCone C Γ`. -/
 @[simp, grind =] lemma isDivisibleConvexCone_iff (C : Set V)
     (Γ : Subgroup (LinearMap.GeneralLinearGroup ℝ V)) :
@@ -207,14 +214,17 @@ variable {V : Type*}
 noncomputable def unimodularScale (n : ℕ) [AddCommGroup V] [Module ℝ V]
     (g : LinearMap.GeneralLinearGroup ℝ V) : ℝ :=
   |LinearMap.det (g : V →ₗ[ℝ] V)| ^ (-(((n : ℝ) + 1)⁻¹))
+
 /-- Definitional unfolding of `unimodularScale n g`. -/
 lemma unimodularScale_def (n : ℕ) [AddCommGroup V] [Module ℝ V]
     (g : LinearMap.GeneralLinearGroup ℝ V) :
     unimodularScale n g = |LinearMap.det (g : V →ₗ[ℝ] V)| ^ (-(((n : ℝ) + 1)⁻¹)) := rfl
+
 /-- The unimodular scaling factor `unimodularScale n g` is strictly positive for all `g`. -/
 lemma unimodularScale_pos (n : ℕ) [AddCommGroup V] [Module ℝ V]
     (g : LinearMap.GeneralLinearGroup ℝ V) : 0 < unimodularScale n g :=
   Real.rpow_pos_of_pos (abs_pos.mpr (LinearMap.isUnit_det (g : V →ₗ[ℝ] V) g.isUnit).ne_zero) _
+
 /-- When `|det g| = 1`, the unimodular scaling factor `unimodularScale n g` equals `1`. -/
 lemma unimodularScale_eq_one_of_abs_det_eq_one (n : ℕ) [AddCommGroup V] [Module ℝ V]
     {g : LinearMap.GeneralLinearGroup ℝ V} (h : |LinearMap.det (g : V →ₗ[ℝ] V)| = 1) :
@@ -251,6 +261,7 @@ noncomputable def dualVolumeForm {m : ℕ} (vol : AlternatingMap ℝ V ℝ (Fin 
     (vol b)⁻¹ • (b.dualBasis.map
       (LinearMap.toContinuousLinearMap : Module.Dual ℝ V ≃ₗ[ℝ] StrongDual ℝ V)).det
   else 0
+
 /-- Definitional unfolding of `dualVolumeForm vol`. -/
 lemma dualVolumeForm_def {m : ℕ} (vol : AlternatingMap ℝ V ℝ (Fin m)) :
     dualVolumeForm vol =

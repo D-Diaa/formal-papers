@@ -88,6 +88,7 @@ namespace IsNormalIterateOn
 variable {E : Set (OnePoint ℂ)} {f : OnePoint ℂ → OnePoint ℂ} {U V : Set (OnePoint ℂ)}
 
 theorem subset_compl (hN : IsNormalIterateOn E f U) : U ⊆ Eᶜ := hN.1
+
 theorem mapsTo_iterate (hN : IsNormalIterateOn E f U) (n : ℕ) : MapsTo (f^[n]) U Eᶜ := hN.2.1 n
 
 theorem equicontinuousOn (hN : IsNormalIterateOn E f U) :

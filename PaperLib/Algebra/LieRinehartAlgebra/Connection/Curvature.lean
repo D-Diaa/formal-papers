@@ -73,26 +73,35 @@ instance instLinearMapClass : LinearMapClass (Connection R A L M) R L (Module.En
 
 @[simp, grind =] theorem coe_mk (f : L →ₗ[R] Module.End R M) (h₁ h₂) :
     ⇑(⟨f, h₁, h₂⟩ : Connection R A L M) = f := rfl
+
 @[simp, grind =] theorem toLinearMap_eq_coe (conn : Connection R A L M) :
     conn.toLinearMap = (conn : L →ₗ[R] Module.End R M) := rfl
+
 @[simp, grind =] theorem map_smul_left (conn : Connection R A L M) (a : A) (x : L) (m : M) :
     conn (a • x) m = a • conn x m := conn.map_smul_left' a x m
+
 @[simp, grind =] theorem leibniz (conn : Connection R A L M) (x : L) (a : A) (m : M) :
     conn x (a • m) = ⁅x, a⁆ • m + a • conn x m := conn.leibniz' x a m
+
 /-- An `(A, L)`-connection vanishes on `0 : L`. -/
 @[grind =] theorem apply_zero (conn : Connection R A L M) (m : M) : conn 0 m = 0 := by
   rw [map_zero, LinearMap.zero_apply]
+
 @[simp, grind =] theorem zero_apply (conn : Connection R A L M) (x : L) : conn x 0 = 0 :=
   (conn x).map_zero
+
 /-- Additivity of an `(A, L)`-connection in the `L`-slot applied to `m : M`. -/
 @[grind =] theorem add_apply (conn : Connection R A L M) (x y : L) (m : M) :
     conn (x + y) m = conn x m + conn y m := by rw [map_add, LinearMap.add_apply]
+
 /-- Subtraction compatibility of an `(A, L)`-connection in the `L`-slot applied to `m : M`. -/
 @[grind =] theorem sub_apply (conn : Connection R A L M) (x y : L) (m : M) :
     conn (x - y) m = conn x m - conn y m := by rw [map_sub, LinearMap.sub_apply]
+
 /-- Negation compatibility of an `(A, L)`-connection in the `L`-slot applied to `m : M`. -/
 @[grind =] theorem neg_apply (conn : Connection R A L M) (x : L) (m : M) :
     conn (-x) m = -conn x m := by rw [map_neg, LinearMap.neg_apply]
+
 /-- `R`-scalar compatibility of an `(A, L)`-connection in the `L`-slot applied to `m : M`. -/
 @[grind =] theorem smul_apply (conn : Connection R A L M) (r : R) (x : L) (m : M) :
     conn (r • x) m = r • conn x m := by rw [map_smul, LinearMap.smul_apply]
@@ -108,6 +117,7 @@ def toALinearMap [Algebra R A] [IsScalarTower R A M]
 /-- `conn.toALinearMap` agrees pointwise with `conn`. -/
 theorem toALinearMap_def [Algebra R A] [IsScalarTower R A M]
     (conn : Connection R A L M) (x : L) : conn.toALinearMap x = conn x := rfl
+
 @[simp, grind =] theorem toALinearMap_apply [Algebra R A] [IsScalarTower R A M]
     (conn : Connection R A L M) (x : L) (m : M) :
     conn.toALinearMap x m = conn x m := rfl
@@ -185,6 +195,7 @@ instance instVSub : VSub (L →ₗ[A] Module.End A M) (Connection R A L M) := �
 
 @[simp, grind =] theorem vsub_apply (conn₁ conn₂ : Connection R A L M) (x : L) (m : M) :
     (conn₁ -ᵥ conn₂) x m = conn₁ x m - conn₂ x m := rfl
+
 @[simp, grind =] protected theorem vsub_self (conn : Connection R A L M) :
     conn -ᵥ conn = (0 : L →ₗ[A] Module.End A M) := by ext x m; simp
 end VSub
@@ -219,13 +230,17 @@ instance instVAdd : VAdd (L →ₗ[A] Module.End A M) (Connection R A L M) := �
 
 @[simp, grind =] theorem vadd_apply (Φ : L →ₗ[A] Module.End A M) (conn : Connection R A L M)
     (x : L) (m : M) : (Φ +ᵥ conn) x m = Φ x m + conn x m := rfl
+
 @[simp, grind =] protected theorem vsub_vadd (conn₁ conn₂ : Connection R A L M) :
     (conn₁ -ᵥ conn₂) +ᵥ conn₂ = conn₁ := by ext x m; simp [sub_add_cancel]
+
 @[simp, grind =] protected theorem vadd_vsub (Φ : L →ₗ[A] Module.End A M)
     (conn : Connection R A L M) : (Φ +ᵥ conn) -ᵥ conn = Φ := by ext x m; simp
+
 /-- Translating an `(A, L)`-connection by the zero `1`-form leaves it unchanged. -/
 @[grind =] protected theorem zero_vadd (conn : Connection R A L M) :
     (0 : L →ₗ[A] Module.End A M) +ᵥ conn = conn := by ext x m; simp
+
 @[simp, grind =] protected theorem add_vadd (Φ Ψ : L →ₗ[A] Module.End A M)
     (conn : Connection R A L M) : (Φ + Ψ) +ᵥ conn = Φ +ᵥ (Ψ +ᵥ conn) := by ext x m; simp [add_assoc]
 
@@ -258,6 +273,7 @@ def curvatureEnd (conn : Connection R A L M) (x y : L) : Module.End A M where
 
 @[simp, grind =] theorem curvatureEnd_apply (conn : Connection R A L M) (x y : L) (m : M) :
     conn.curvatureEnd x y m = conn x (conn y m) - conn y (conn x m) - conn ⁅x, y⁆ m := rfl
+
 @[simp, grind =] theorem curvatureEnd_self (conn : Connection R A L M) (x : L) :
     conn.curvatureEnd x x = 0 := by ext m; simp
 
@@ -272,6 +288,7 @@ def IsFlat (conn : Connection R A L M) : Prop := ∀ x y : L, conn.curvatureEnd 
 /-- Definitional unfolding of `Connection.IsFlat` as vanishing of `curvatureEnd`. -/
 theorem isFlat_def (conn : Connection R A L M) :
     conn.IsFlat = (∀ x y : L, conn.curvatureEnd x y = 0) := rfl
+
 @[simp, grind =] theorem isFlat_iff (conn : Connection R A L M) :
     conn.IsFlat ↔ ∀ x y : L, conn.curvatureEnd x y = 0 := Iff.rfl
 
@@ -344,6 +361,7 @@ def flatEquivLieRep :
 @[simp, grind =] theorem flatEquivLieRep_apply
     (conn : {conn : Connection R A L M // conn.IsFlat}) (x : L) (m : M) :
     (flatEquivLieRep conn).1 x m = conn.1 x m := rfl
+
 @[simp, grind =] theorem flatEquivLieRep_symm_apply
     (ρ : {ρ : L →ₗ⁅R⁆ Module.End R M //
       (∀ (a : A) (x : L) (m : M), ρ (a • x) m = a • ρ x m) ∧

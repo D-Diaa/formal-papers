@@ -326,21 +326,32 @@ instance instSkewLeftBrace : SkewLeftBrace (SkewLeftBraceSemidirect B₁ B₂ α
     · exact SkewLeftBrace.mul_add _ _ _
 
 @[simp, grind =] theorem zero_fst : (0 : SkewLeftBraceSemidirect B₁ B₂ α).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : SkewLeftBraceSemidirect B₁ B₂ α).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (x y : SkewLeftBraceSemidirect B₁ B₂ α) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem add_snd (x y : SkewLeftBraceSemidirect B₁ B₂ α) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst (x : SkewLeftBraceSemidirect B₁ B₂ α) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem neg_snd (x : SkewLeftBraceSemidirect B₁ B₂ α) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem one_fst : (1 : SkewLeftBraceSemidirect B₁ B₂ α).fst = 1 := rfl
+
 @[simp, grind =] theorem one_snd : (1 : SkewLeftBraceSemidirect B₁ B₂ α).snd = 1 := rfl
+
 @[simp, grind =] theorem mul_fst (x y : SkewLeftBraceSemidirect B₁ B₂ α) :
     (x * y).fst = x.fst * α x.snd y.fst := rfl
+
 @[simp, grind =] theorem mul_snd (x y : SkewLeftBraceSemidirect B₁ B₂ α) :
     (x * y).snd = x.snd * y.snd := rfl
+
 @[simp, grind =] theorem inv_fst (x : SkewLeftBraceSemidirect B₁ B₂ α) :
     x⁻¹.fst = α x.snd⁻¹ x.fst⁻¹ := rfl
+
 @[simp, grind =] theorem inv_snd (x : SkewLeftBraceSemidirect B₁ B₂ α) : x⁻¹.snd = x.snd⁻¹ := rfl
 
 @[simp, grind =]

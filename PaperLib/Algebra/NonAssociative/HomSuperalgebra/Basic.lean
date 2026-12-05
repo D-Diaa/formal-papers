@@ -80,13 +80,16 @@ open _root_.Superalgebra PaperLib.Superalgebra
 private lemma map_units_smul {R M N : Type*} [Semiring R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) (u : ℤˣ) (x : M) : f (u • x) = u • f x := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma units_smul_linearMap_apply {R M N : Type*} [Semiring R] [AddCommMonoid M]
     [Module R M] [AddCommGroup N] [Module R N] (u : ℤˣ) (f : M →ₗ[R] N) (x : M) :
     (u • f) x = u • f x := by rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+
 private lemma koszulSign_smul_eq_zero_iff {M : Type*} [AddCommGroup M] (i j : ZMod 2) (x : M) :
     koszulSign i j • x = 0 ↔ x = 0 :=
   ⟨fun h ↦ by simpa only [smul_smul, koszulSign_mul_self, one_smul, smul_zero] using
       congrArg (koszulSign i j • ·) h, fun h ↦ by rw [h, smul_zero]⟩
+
 private lemma purelyEvenGrading_isHomogeneous_alpha {R A : Type*} [CommRing R]
     [AddCommGroup A] [Module R A] (α : A →ₗ[R] A) :
     TauCeti.LinearMap.IsHomogeneous α (purelyEvenGrading R A) (purelyEvenGrading R A) 0 :=
@@ -94,6 +97,7 @@ private lemma purelyEvenGrading_isHomogeneous_alpha {R A : Type*} [CommRing R]
     rcases eq_zero_or_eq_one i with rfl | rfl
     · exact mem_purelyEvenGrading_zero R A _
     · rw [(mem_purelyEvenGrading_one_iff R A).mp hx, map_zero]; exact zero_mem _
+
 private lemma purelyEven_one_eq_zero {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
     {x : A} (hx : x ∈ purelyEvenGrading R A 1) : x = 0 :=
   (mem_purelyEvenGrading_one_iff R A).mp hx
@@ -124,20 +128,26 @@ section LeftDot
 variable {𝒜 : ZMod 2 → Submodule R A} {mul : A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsLeftHomLeibnizSuperalgebra.toIsHomSuperalgebra
     (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α) : IsHomSuperalgebra 𝒜 mul α := h.1
+
 theorem IsLeftHomLeibnizSuperalgebra.leibniz (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α)
     {i j : ZMod 2} {x y : A} (z : A) (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) :
     mul (α x) (mul y z) = mul (mul x y) (α z) + koszulSign i j • mul (α y) (mul x z) := h.2 z hx hy
+
 theorem IsLeftHomLeibnizSuperalgebra.isHomogeneous_mul
     (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α) : IsHomogeneousBilinearMap 𝒜 0 mul :=
   h.toIsHomSuperalgebra.isHomogeneous_mul
+
 theorem IsLeftHomLeibnizSuperalgebra.isHomogeneous_alpha
     (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α) : TauCeti.LinearMap.IsHomogeneous α 𝒜 𝒜 0 :=
   h.toIsHomSuperalgebra.isHomogeneous_alpha
+
 theorem IsLeftHomLeibnizSuperalgebra.map_mul (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α)
     (x y : A) : α (mul x y) = mul (α x) (α y) := h.toIsHomSuperalgebra.map_mul x y
+
 theorem IsLeftHomLeibnizSuperalgebra.mul_mem (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α)
     {i j : ZMod 2} {x y : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) : mul x y ∈ 𝒜 (i + j) :=
   h.toIsHomSuperalgebra.mul_mem hx hy
+
 theorem IsLeftHomLeibnizSuperalgebra.alpha_mem (h : IsLeftHomLeibnizSuperalgebra 𝒜 mul α)
     {i : ZMod 2} {x : A} (hx : x ∈ 𝒜 i) : α x ∈ 𝒜 i := h.toIsHomSuperalgebra.alpha_mem hx
 end LeftDot
@@ -276,6 +286,7 @@ section RightDot
 variable {𝒜 : ZMod 2 → Submodule R A} {mul : A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsRightHomLeibnizSuperalgebra.toIsHomSuperalgebra
     (h : IsRightHomLeibnizSuperalgebra 𝒜 mul α) : IsHomSuperalgebra 𝒜 mul α := h.1
+
 theorem IsRightHomLeibnizSuperalgebra.leibniz (h : IsRightHomLeibnizSuperalgebra 𝒜 mul α)
     {j k : ZMod 2} (x : A) {y z : A} (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     mul (mul x y) (α z) = mul (α x) (mul y z) + koszulSign j k • mul (mul x z) (α y) := h.2 x hy hz
@@ -642,28 +653,34 @@ variable {tern : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {α : A →ₗ[R] A}
 theorem IsHomLieYamagutiSuperalgebra.toIsBinaryTernaryHomSuperalgebra
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) :
     IsBinaryTernaryHomSuperalgebra 𝒜 br tern α := h.1
+
 theorem IsHomLieYamagutiSuperalgebra.isSuperSkewBilin
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) : IsSuperSkewBilin 𝒜 br := h.2.1
+
 theorem IsHomLieYamagutiSuperalgebra.tern_skew
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) : IsHomTernarySkewFirstTwo 𝒜 tern := h.2.2.1
+
 theorem IsHomLieYamagutiSuperalgebra.shly5
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) {i j k : ZMod 2} {x y z : A}
     (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     koszulSign i k • (br (br x y) (α z) + tern x y z) +
       koszulSign j i • (br (br y z) (α x) + tern y z x) +
       koszulSign k j • (br (br z x) (α y) + tern z x y) = 0 := h.2.2.2.1 hx hy hz
+
 theorem IsHomLieYamagutiSuperalgebra.shly6
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) {i j k : ZMod 2} {x y z : A} (u : A)
     (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hz : z ∈ 𝒜 k) :
     koszulSign i k • tern (br x y) (α z) (α u) +
       koszulSign j i • tern (br y z) (α x) (α u) +
       koszulSign k j • tern (br z x) (α y) (α u) = 0 := h.2.2.2.2.1 u hx hy hz
+
 theorem IsHomLieYamagutiSuperalgebra.shly7
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) {i j k : ZMod 2} {x y u : A} (v : A)
     (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hu : u ∈ 𝒜 k) :
     tern (α x) (α y) (br u v) =
       br (tern x y u) (α (α v)) + koszulSign k (i + j) • br (α (α u)) (tern x y v) :=
   h.2.2.2.2.2.1 v hx hy hu
+
 theorem IsHomLieYamagutiSuperalgebra.shly8
     (h : IsHomLieYamagutiSuperalgebra 𝒜 br tern α) {i j k l : ZMod 2} {x y u v : A} (w : A)
     (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) (hu : u ∈ 𝒜 k) (hv : v ∈ 𝒜 l) :

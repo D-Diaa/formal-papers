@@ -105,12 +105,15 @@ theorem complexMeasureMass_zero : complexMeasureMass (0 : ComplexMeasure G) = 0 
 private theorem re_posPart_le_var (σ : ComplexMeasure G) :
     σ.re.toJordanDecomposition.posPart ≤ complexMeasureVar σ :=
   Measure.le_add_right (Measure.le_add_right (Measure.le_add_right le_rfl))
+
 private theorem re_negPart_le_var (σ : ComplexMeasure G) :
     σ.re.toJordanDecomposition.negPart ≤ complexMeasureVar σ :=
   Measure.le_add_right (Measure.le_add_right (Measure.le_add_left le_rfl))
+
 private theorem im_posPart_le_var (σ : ComplexMeasure G) :
     σ.im.toJordanDecomposition.posPart ≤ complexMeasureVar σ :=
   Measure.le_add_right (Measure.le_add_left le_rfl)
+
 private theorem im_negPart_le_var (σ : ComplexMeasure G) :
     σ.im.toJordanDecomposition.negPart ≤ complexMeasureVar σ :=
   Measure.le_add_left le_rfl

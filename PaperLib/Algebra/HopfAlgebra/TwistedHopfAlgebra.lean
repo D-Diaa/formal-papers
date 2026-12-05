@@ -185,29 +185,42 @@ instance instAlgebra {J : TwistCocycle R H} : Algebra R (TwistDeform J) where
   smul_def' r x := TwistDeform.ext (Algebra.smul_def r x.toHopf)
 
 @[simp, grind =] theorem ofHopf_zero (J : TwistCocycle R H) : ofHopf J 0 = 0 := rfl
+
 @[simp, grind =] theorem toHopf_zero {J : TwistCocycle R H} :
     (0 : TwistDeform J).toHopf = 0 := rfl
+
 @[simp, grind =] theorem ofHopf_one (J : TwistCocycle R H) : ofHopf J 1 = 1 := rfl
+
 @[simp, grind =] theorem toHopf_one {J : TwistCocycle R H} :
     (1 : TwistDeform J).toHopf = 1 := rfl
+
 @[simp, grind =] theorem ofHopf_add (J : TwistCocycle R H) (a b : H) :
     ofHopf J (a + b) = ofHopf J a + ofHopf J b := rfl
+
 @[simp, grind =] theorem toHopf_add {J : TwistCocycle R H} (x y : TwistDeform J) :
     (x + y).toHopf = x.toHopf + y.toHopf := rfl
+
 @[simp, grind =] theorem ofHopf_mul (J : TwistCocycle R H) (a b : H) :
     ofHopf J (a * b) = ofHopf J a * ofHopf J b := rfl
+
 @[simp, grind =] theorem toHopf_mul {J : TwistCocycle R H} (x y : TwistDeform J) :
     (x * y).toHopf = x.toHopf * y.toHopf := rfl
+
 @[simp, grind =] theorem ofHopf_pow (J : TwistCocycle R H) (a : H) (n : ℕ) :
     ofHopf J (a ^ n) = ofHopf J a ^ n := rfl
+
 @[simp, grind =] theorem toHopf_pow {J : TwistCocycle R H} (x : TwistDeform J) (n : ℕ) :
     (x ^ n).toHopf = x.toHopf ^ n := rfl
+
 @[simp, grind =] theorem ofHopf_smul {S : Type*} [SMul S H] (J : TwistCocycle R H) (s : S)
     (a : H) : ofHopf J (s • a) = s • ofHopf J a := rfl
+
 @[simp, grind =] theorem toHopf_smul {S : Type*} [SMul S H] {J : TwistCocycle R H} (s : S)
     (x : TwistDeform J) : (s • x).toHopf = s • x.toHopf := rfl
+
 @[simp, grind =] theorem ofHopf_algebraMap (J : TwistCocycle R H) (r : R) :
     ofHopf J (algebraMap R H r) = algebraMap R (TwistDeform J) r := rfl
+
 @[simp, grind =] theorem toHopf_algebraMap {J : TwistCocycle R H} (r : R) :
     (algebraMap R (TwistDeform J) r).toHopf = algebraMap R H r := rfl
 
@@ -1092,12 +1105,15 @@ namespace HopfAlgebra
 section KleinFourWitness
 
 private abbrev V4Group := Multiplicative (ZMod 2 × ZMod 2)
+
 private abbrev V4Hopf := MonoidAlgebra ℚ V4Group
 
 private noncomputable def v4GenA : V4Hopf := MonoidAlgebra.single (Multiplicative.ofAdd (1, 0)) 1
+
 private noncomputable def v4GenB : V4Hopf := MonoidAlgebra.single (Multiplicative.ofAdd (0, 1)) 1
 
 private noncomputable def v4IdempP : V4Hopf := (2⁻¹ : ℚ) • (1 - v4GenA)
+
 private noncomputable def v4IdempQ : V4Hopf := (2⁻¹ : ℚ) • (1 - v4GenB)
 
 private lemma v4GenA_sq : v4GenA * v4GenA = 1 := by

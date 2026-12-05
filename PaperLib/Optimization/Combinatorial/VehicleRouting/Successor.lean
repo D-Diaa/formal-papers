@@ -93,9 +93,12 @@ and arrival `load`. -/
 section VehicleFinSimp
 variable (m : ℕ)
 @[simp, grind =] lemma vehicleFinEquiv_none : vehicleFinEquiv m none = 0 := rfl
+
 @[simp, grind =] lemma vehicleFinEquiv_some (k : Fin m) :
     vehicleFinEquiv m (some k) = k.succ := rfl
+
 @[simp, grind =] lemma vehicleFinEquiv_symm_zero : (vehicleFinEquiv m).symm 0 = none := rfl
+
 @[simp, grind =] lemma vehicleFinEquiv_symm_succ (k : Fin m) :
     (vehicleFinEquiv m).symm k.succ = some k := rfl
 end VehicleFinSimp
@@ -120,6 +123,7 @@ propagation along active arcs, global capacity bounds, and zero initial depot lo
     (∀ r : R, x.time (.pickup r) ≤ x.time (.dropoff r)) ∧
     (∀ i : Node R K, ¬ i.isEndDepot → i ≠ x.next i → x.load i + N.demand i = x.load (x.next i)) ∧
     (∀ v : Node R K, 0 ≤ x.load v ∧ x.load v ≤ N.capacity) ∧ ∀ k : K, x.load (.startDepot k) = 0
+
 lemma isCoreModelFeasible_def [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (x : CPAssignment R K τ) : IsCoreModelFeasible N x =
     ((∀ i : Node R K, ¬ i.isEndDepot → i ≠ x.next i →
@@ -132,6 +136,7 @@ lemma isCoreModelFeasible_def [Add τ] [Sub τ] [LE τ]
       (∀ i : Node R K, ¬ i.isEndDepot → i ≠ x.next i → x.load i + N.demand i = x.load (x.next i)) ∧
       (∀ v : Node R K, 0 ≤ x.load v ∧ x.load v ≤ N.capacity) ∧
       ∀ k : K, x.load (.startDepot k) = 0) := rfl
+
 @[grind =] lemma isCoreModelFeasible_iff [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (x : CPAssignment R K τ) : IsCoreModelFeasible N x ↔
     (∀ i : Node R K, ¬ i.isEndDepot → i ≠ x.next i →
@@ -164,6 +169,7 @@ subtour acyclicity on active request nodes, and pickup-to-dropoff reachability a
       ((x.next i).isRequest ∧ x.vehicle (x.next i) = some k) ∨ x.next i = .endDepot k) ∧
     (∀ v : Node R K, v.isRequest → x.active v = true → ∀ n : ℕ, 1 ≤ n → (x.next^[n]) v ≠ v) ∧
     ∀ r : R, x.active (.pickup r) = true → ∃ n : ℕ, 1 ≤ n ∧ (x.next^[n]) (.pickup r) = .dropoff r
+
 lemma isStandardVRPRouting_def (N : VRPNetwork R K τ) (x : CPAssignment R K τ) :
     IsStandardVRPRouting N x =
       ((∀ k : K, x.next (.endDepot k) = .endDepot k ∧ x.active (.endDepot k) = false ∧
@@ -180,6 +186,7 @@ lemma isStandardVRPRouting_def (N : VRPNetwork R K τ) (x : CPAssignment R K τ)
         (∀ v : Node R K, v.isRequest → x.active v = true → ∀ n : ℕ, 1 ≤ n → (x.next^[n]) v ≠ v) ∧
         ∀ r : R, x.active (.pickup r) = true →
           ∃ n : ℕ, 1 ≤ n ∧ (x.next^[n]) (.pickup r) = .dropoff r) := rfl
+
 @[grind =] lemma isStandardVRPRouting_iff (N : VRPNetwork R K τ) (x : CPAssignment R K τ) :
     IsStandardVRPRouting N x ↔
       (∀ k : K, x.next (.endDepot k) = .endDepot k ∧ x.active (.endDepot k) = false ∧
@@ -224,8 +231,10 @@ the standard VRP routing invariants `IsStandardVRPRouting`. -/
 @[expose] def IsCPFeasible [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (x : CPAssignment R K τ) : Prop :=
   IsCoreModelFeasible N x ∧ IsStandardVRPRouting N x
+
 lemma isCPFeasible_def [Add τ] [Sub τ] [LE τ] (N : VRPNetwork R K τ) (x : CPAssignment R K τ) :
     IsCPFeasible N x = (IsCoreModelFeasible N x ∧ IsStandardVRPRouting N x) := rfl
+
 @[grind =] lemma isCPFeasible_iff [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (x : CPAssignment R K τ) :
     IsCPFeasible N x ↔ IsCoreModelFeasible N x ∧ IsStandardVRPRouting N x := Iff.rfl
@@ -273,6 +282,7 @@ a CP assignment `x`. -/
 @[expose] def cpTotalDuration (N : VRPNetwork R K τ) (x : CPAssignment R K τ) : τ :=
   ∑ i : Node R K,
     if ¬ i.isEndDepot ∧ i ≠ x.next i then N.serviceTime i + N.travelTime i (x.next i) else 0
+
 lemma cpTotalDuration_def (N : VRPNetwork R K τ) (x : CPAssignment R K τ) :
     cpTotalDuration N x = ∑ i : Node R K,
       if ¬ i.isEndDepot ∧ i ≠ x.next i then N.serviceTime i + N.travelTime i (x.next i) else 0 :=
@@ -316,8 +326,10 @@ private lemma isChain_map_range {α : Type*} (rel : α → α → Prop) (g : ℕ
     ℕ → V → List V
   | 0, u => [u]
   | fuel + 1, u => if u = target then [u] else u :: traceNextChain next target fuel (next u)
+
 @[simp, grind =] lemma traceNextChain_zero {V : Type*} [DecidableEq V]
     (next : V → V) (target u : V) : traceNextChain next target 0 u = [u] := rfl
+
 @[simp, grind =] lemma traceNextChain_succ {V : Type*} [DecidableEq V]
     (next : V → V) (target : V) (fuel : ℕ) (u : V) : traceNextChain next target (fuel + 1) u =
       if u = target then [u] else u :: traceNextChain next target fuel (next u) := rfl
@@ -347,16 +359,20 @@ private lemma traceNextChain_eq_map_range {V : Type*} [DecidableEq V] {next : V 
   routes k := traceNextChain x.next (.endDepot k) (Fintype.card (Node R K)) (.startDepot k)
   time := x.time
   load := x.load
+
 lemma toRoutePlan_def {R K τ : Type*} [Fintype R] [Fintype K] [DecidableEq R] [DecidableEq K]
     (x : CPAssignment R K τ) : toRoutePlan x =
       { routes := fun k ↦
           traceNextChain x.next (.endDepot k) (Fintype.card (Node R K)) (.startDepot k)
         time := x.time, load := x.load } := rfl
+
 @[simp, grind =] lemma toRoutePlan_routes {R K τ : Type*} [Fintype R] [Fintype K]
     [DecidableEq R] [DecidableEq K] (x : CPAssignment R K τ) (k : K) : (toRoutePlan x).routes k =
       traceNextChain x.next (.endDepot k) (Fintype.card (Node R K)) (.startDepot k) := rfl
+
 @[simp, grind =] lemma toRoutePlan_time {R K τ : Type*} [Fintype R] [Fintype K]
     [DecidableEq R] [DecidableEq K] (x : CPAssignment R K τ) : (toRoutePlan x).time = x.time := rfl
+
 @[simp, grind =] lemma toRoutePlan_load {R K τ : Type*} [Fintype R] [Fintype K]
     [DecidableEq R] [DecidableEq K] (x : CPAssignment R K τ) : (toRoutePlan x).load = x.load := rfl
 
@@ -365,10 +381,13 @@ only at the end of `P`. -/
 @[expose] def nextInRoute {V : Type*} [DecidableEq V] : List V → V → V
   | [], u | [_], u => u
   | a :: b :: rest, u => if u = a then b else nextInRoute (b :: rest) u
+
 @[simp, grind =] lemma nextInRoute_nil {V : Type*} [DecidableEq V] (u : V) :
     nextInRoute [] u = u := rfl
+
 @[simp, grind =] lemma nextInRoute_singleton {V : Type*} [DecidableEq V] (a u : V) :
     nextInRoute [a] u = u := rfl
+
 @[simp, grind =] lemma nextInRoute_cons_cons {V : Type*} [DecidableEq V]
     (a b : V) (rest : List V) (u : V) :
     nextInRoute (a :: b :: rest) u = if u = a then b else nextInRoute (b :: rest) u := rfl
@@ -461,23 +480,33 @@ section ToCPAssignmentSimp
 variable {R K τ : Type*} [DecidableEq R] [DecidableEq K]
   (N : VRPNetwork R K τ) (plan : RoutePlan R K τ)
 @[simp, grind =] lemma toCPAssignment_time : (toCPAssignment plan).time = plan.time := rfl
+
 @[simp, grind =] lemma toCPAssignment_load : (toCPAssignment plan).load = plan.load := rfl
+
 @[simp, grind =] lemma toCPAssignment_next_endDepot (k : K) :
     (toCPAssignment plan).next (.endDepot k) = .endDepot k := rfl
+
 @[simp, grind =] lemma toCPAssignment_active_endDepot (k : K) :
     (toCPAssignment plan).active (.endDepot k) = false := rfl
+
 @[simp, grind =] lemma toCPAssignment_vehicle_endDepot (k : K) :
     (toCPAssignment plan).vehicle (.endDepot k) = none := rfl
+
 @[simp, grind =] lemma toCPAssignment_next_startDepot (k : K) :
     (toCPAssignment plan).next (.startDepot k) = nextInRoute (plan.routes k) (.startDepot k) := rfl
+
 @[simp, grind =] lemma toCPAssignment_active_startDepot (k : K) :
     (toCPAssignment plan).active (.startDepot k) = true := rfl
+
 @[simp, grind =] lemma toCPAssignment_vehicle_startDepot (k : K) :
     (toCPAssignment plan).vehicle (.startDepot k) = some k := rfl
+
 @[simp, grind =] lemma toCPAssignmentCanonical_next :
     (toCPAssignmentCanonical N plan).next = (toCPAssignment plan).next := rfl
+
 @[simp, grind =] lemma toCPAssignmentCanonical_active :
     (toCPAssignmentCanonical N plan).active = (toCPAssignment plan).active := rfl
+
 @[simp, grind =] lemma toCPAssignmentCanonical_vehicle :
     (toCPAssignmentCanonical N plan).vehicle = (toCPAssignment plan).vehicle := rfl
 end ToCPAssignmentSimp

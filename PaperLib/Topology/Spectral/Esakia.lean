@@ -156,14 +156,18 @@ def ofPriestleyDual : PriestleyDual X ≃ X :=
 
 @[simp, grind =] lemma toPriestleyDual_ofPriestleyDual (x : PriestleyDual X) :
     toPriestleyDual (ofPriestleyDual x) = x := rfl
+
 @[simp, grind =] lemma ofPriestleyDual_toPriestleyDual (x : X) :
     ofPriestleyDual (toPriestleyDual x) = x := rfl
+
 @[simp] lemma toPriestleyDual_symm : (toPriestleyDual (X := X)).symm = ofPriestleyDual := rfl
+
 @[simp] lemma ofPriestleyDual_symm : (ofPriestleyDual (X := X)).symm = toPriestleyDual := rfl
 
 /-- Injectivity of `toPriestleyDual`. -/
 theorem toPriestleyDual_injective : Function.Injective (toPriestleyDual (X := X)) :=
   toPriestleyDual.injective
+
 /-- Injectivity of `ofPriestleyDual`. -/
 theorem ofPriestleyDual_injective : Function.Injective (ofPriestleyDual (X := X)) :=
   ofPriestleyDual.injective
@@ -171,6 +175,7 @@ theorem ofPriestleyDual_injective : Function.Injective (ofPriestleyDual (X := X)
 /-- Injectivity equivalence for `toPriestleyDual`. -/
 theorem toPriestleyDual_inj {a b : X} : toPriestleyDual a = toPriestleyDual b ↔ a = b :=
   toPriestleyDual_injective.eq_iff
+
 /-- Injectivity equivalence for `ofPriestleyDual`. -/
 theorem ofPriestleyDual_inj {x y : PriestleyDual X} :
     ofPriestleyDual x = ofPriestleyDual y ↔ x = y := ofPriestleyDual_injective.eq_iff
@@ -178,6 +183,7 @@ theorem ofPriestleyDual_inj {x y : PriestleyDual X} :
 /-- Preimage under `toPriestleyDual` equals image under `ofPriestleyDual`. -/
 theorem toPriestleyDual_preimage_eq_image_ofPriestleyDual (s : Set (PriestleyDual X)) :
     toPriestleyDual ⁻¹' s = ofPriestleyDual '' s := by ext a; simp
+
 /-- Preimage under `ofPriestleyDual` equals image under `toPriestleyDual`. -/
 theorem ofPriestleyDual_preimage_eq_image_toPriestleyDual (s : Set X) :
     ofPriestleyDual ⁻¹' s = toPriestleyDual '' s := by ext x; simp
@@ -190,14 +196,18 @@ instance instPartialOrder [T0Space X] : PartialOrder (PriestleyDual X) where
 /-- `PriestleyDual X` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [Nonempty X] : Nonempty (PriestleyDual X) :=
   (ofPriestleyDual (X := X)).nonempty
+
 /-- `PriestleyDual X` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (PriestleyDual X) := ⟨toPriestleyDual default⟩
+
 /-- `PriestleyDual X` is subsingleton whenever `X` is subsingleton. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (PriestleyDual X) :=
   (toPriestleyDual (X := X)).symm.subsingleton
+
 /-- `PriestleyDual X` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (PriestleyDual X) :=
   (toPriestleyDual_injective (X := X)).nontrivial
+
 /-- `PriestleyDual X` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (PriestleyDual X) := Finite.of_equiv X toPriestleyDual
 
@@ -205,8 +215,10 @@ instance instFinite [Finite X] : Finite (PriestleyDual X) := Finite.of_equiv X t
 `ofPriestleyDual y ⤳ ofPriestleyDual x` in `X`. -/
 theorem le_iff_specializes {x y : PriestleyDual X} :
     x ≤ y ↔ ofPriestleyDual y ⤳ ofPriestleyDual x := Iff.rfl
+
 @[simp, grind =] lemma toPriestleyDual_le_iff {a b : X} :
     toPriestleyDual a ≤ toPriestleyDual b ↔ b ⤳ a := Iff.rfl
+
 @[simp, grind =] lemma ofPriestleyDual_specializes_iff {x y : PriestleyDual X} :
     ofPriestleyDual x ⤳ ofPriestleyDual y ↔ y ≤ x := Iff.rfl
 
@@ -287,6 +299,7 @@ def withConstructibleTopologyHomeomorph : WithConstructibleTopology X ≃ₜ Pri
 @[simp, grind =] lemma withConstructibleTopologyHomeomorph_apply
     (x : WithConstructibleTopology X) :
     withConstructibleTopologyHomeomorph X x = toPriestleyDual (WithTopology.ofTopology x) := rfl
+
 @[simp, grind =] lemma withConstructibleTopologyHomeomorph_symm_apply (x : PriestleyDual X) :
     (withConstructibleTopologyHomeomorph X).symm x =
       WithTopology.toTopology (constructibleTopology X) (ofPriestleyDual x) := rfl
@@ -405,13 +418,16 @@ def clopenUpperSetOrderIsoCompactOpens : ClopenUpperSet (PriestleyDual X) ≃o C
     (W : ClopenUpperSet (PriestleyDual X)) :
     ((clopenUpperSetOrderIsoCompactOpens X W : CompactOpens X) : Set X) =
       ofPriestleyDual '' (W : Set (PriestleyDual X)) := rfl
+
 @[simp, grind =] lemma coe_clopenUpperSetOrderIsoCompactOpens_symm_apply (U : CompactOpens X) :
     (((clopenUpperSetOrderIsoCompactOpens X).symm U : ClopenUpperSet (PriestleyDual X)) :
         Set (PriestleyDual X)) = toPriestleyDual '' (U : Set X) := rfl
+
 @[simp, grind =] lemma mem_clopenUpperSetOrderIsoCompactOpens_iff
     {W : ClopenUpperSet (PriestleyDual X)} {x : X} :
     x ∈ clopenUpperSetOrderIsoCompactOpens X W ↔ toPriestleyDual x ∈ W := by
   change x ∈ ofPriestleyDual '' (W : Set (PriestleyDual X)) ↔ _; simp
+
 @[simp, grind =] lemma mem_clopenUpperSetOrderIsoCompactOpens_symm_iff
     {U : CompactOpens X} {x : PriestleyDual X} :
     x ∈ (clopenUpperSetOrderIsoCompactOpens X).symm U ↔ ofPriestleyDual x ∈ U := by
@@ -759,19 +775,25 @@ instance instTopologicalSpace : TopologicalSpace OptionNatFiniteOrUniv :=
 /-- Equivalence `Option ℕ ≃ OptionNatFiniteOrUniv`. -/
 def toOptionNat : Option ℕ ≃ OptionNatFiniteOrUniv :=
   (WithTopology.equiv (Option ℕ) optionNatFiniteOrUnivTopology).symm
+
 /-- Equivalence `OptionNatFiniteOrUniv ≃ Option ℕ`. -/
 def ofOptionNat : OptionNatFiniteOrUniv ≃ Option ℕ :=
   WithTopology.equiv (Option ℕ) optionNatFiniteOrUnivTopology
+
 /-- The focal point `none` in `OptionNatFiniteOrUniv`. -/
 def focal : OptionNatFiniteOrUniv := toOptionNat none
+
 /-- The isolated natural-number point `some n` in `OptionNatFiniteOrUniv`. -/
 def pt (n : ℕ) : OptionNatFiniteOrUniv := toOptionNat (some n)
 
 @[simp, grind =] lemma ofOptionNat_toOptionNat (x : Option ℕ) : ofOptionNat (toOptionNat x) = x :=
   rfl
+
 @[simp, grind =] lemma toOptionNat_ofOptionNat (x : OptionNatFiniteOrUniv) :
     toOptionNat (ofOptionNat x) = x := rfl
+
 @[simp] lemma ofOptionNat_focal : ofOptionNat focal = none := rfl
+
 @[simp] lemma ofOptionNat_pt (n : ℕ) : ofOptionNat (pt n) = some n := rfl
 
 /-- The focal point is distinct from every isolated natural-number point `pt n`. -/

@@ -49,10 +49,13 @@ section SmoothSprayCalculus
 variable {n : ℕ}
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private noncomputable abbrev basisVec (i : Fin n) : Euc n := EuclideanSpace.single i (1 : ℝ)
+
 private noncomputable def matrixOfCLM (n : ℕ) :
     (Fin n → Fin n → ℝ) →L[ℝ] Matrix (Fin n) (Fin n) ℝ :=
   (Matrix.ofLinearEquiv ℝ).toLinearMap.toContinuousLinearMap
+
 private noncomputable abbrev toLpCLM (n : ℕ) : (Fin n → ℝ) →L[ℝ] Euc n :=
   (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toLinearMap.toContinuousLinearMap
 

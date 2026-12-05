@@ -274,28 +274,38 @@ variable (V : ∀ {l : ℕ}, L.Relations l → (Fin l → D) → Set M)
 @[simp] theorem interpWith_atom {α : Type w} (ρ : α → D) {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term α) :
     P.interpWith S V ρ (.atom R ts) = V R (fun i ↦ (ts i).realize ρ) := rfl
+
 @[simp] theorem interpWith_zero {α : Type w} (ρ : α → D) :
     P.interpWith S V ρ .zero = P.bot := rfl
+
 @[simp] theorem interpWith_one {α : Type w} (ρ : α → D) :
     P.interpWith S V ρ .one = P.closure {1} := rfl
+
 @[simp] theorem interpWith_top {α : Type w} (ρ : α → D) :
     P.interpWith S V ρ .top = Set.univ := rfl
+
 @[simp] theorem interpWith_tensor {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     P.interpWith S V ρ (.tensor φ ψ) =
       P.closure (P.interpWith S V ρ φ * P.interpWith S V ρ ψ) := rfl
+
 @[simp] theorem interpWith_awith {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     P.interpWith S V ρ (.awith φ ψ) =
       P.interpWith S V ρ φ ∩ P.interpWith S V ρ ψ := rfl
+
 @[simp] theorem interpWith_oplus {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     P.interpWith S V ρ (.oplus φ ψ) =
       P.closure (P.interpWith S V ρ φ ∪ P.interpWith S V ρ ψ) := rfl
+
 @[simp] theorem interpWith_lolli {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     P.interpWith S V ρ (.lolli φ ψ) =
       setLolli (P.interpWith S V ρ φ) (P.interpWith S V ρ ψ) := rfl
+
 @[simp] theorem interpWith_bang {α : Type w} (ρ : α → D) (φ : ILLFormula L α) :
     P.interpWith S V ρ (.bang φ) = P.bang (P.interpWith S V ρ φ) := rfl
+
 @[simp] theorem interpWith_all {α : Type w} (ρ : α → D) (φ : ILLFormula L (Option α)) :
     P.interpWith S V ρ (.all φ) = ⋂ d : D, P.interpWith S V (Option.elim · d ρ) φ := rfl
+
 @[simp] theorem interpWith_ex {α : Type w} (ρ : α → D) (φ : ILLFormula L (Option α)) :
     P.interpWith S V ρ (.ex φ) =
       P.closure (⋃ d : D, P.interpWith S V (Option.elim · d ρ) φ) := rfl
@@ -756,24 +766,34 @@ variable (V : ∀ {l : ℕ}, L.Relations l → (Fin l → D) → R)
 @[simp] theorem interpWith_atom {α : Type w} (ρ : α → D) {l : ℕ} (rel : L.Relations l)
     (ts : Fin l → L.Term α) :
     interpWith (R := R) S V ρ (.atom rel ts) = V rel (fun i ↦ (ts i).realize ρ) := rfl
+
 @[simp] theorem interpWith_zero {α : Type w} (ρ : α → D) :
     interpWith (R := R) S V ρ .zero = ⊥ := rfl
+
 @[simp] theorem interpWith_one {α : Type w} (ρ : α → D) :
     interpWith (R := R) S V ρ .one = 1 := rfl
+
 @[simp] theorem interpWith_top {α : Type w} (ρ : α → D) :
     interpWith (R := R) S V ρ .top = ⊤ := rfl
+
 @[simp] theorem interpWith_tensor {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     interpWith (R := R) S V ρ (.tensor φ ψ) = interpWith S V ρ φ * interpWith S V ρ ψ := rfl
+
 @[simp] theorem interpWith_awith {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     interpWith (R := R) S V ρ (.awith φ ψ) = interpWith S V ρ φ ⊓ interpWith S V ρ ψ := rfl
+
 @[simp] theorem interpWith_oplus {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     interpWith (R := R) S V ρ (.oplus φ ψ) = interpWith S V ρ φ ⊔ interpWith S V ρ ψ := rfl
+
 @[simp] theorem interpWith_lolli {α : Type w} (ρ : α → D) (φ ψ : ILLFormula L α) :
     interpWith (R := R) S V ρ (.lolli φ ψ) = interpWith S V ρ φ ⇨ interpWith S V ρ ψ := rfl
+
 @[simp] theorem interpWith_bang {α : Type w} (ρ : α → D) (φ : ILLFormula L α) :
     interpWith (R := R) S V ρ (.bang φ) = bang (interpWith S V ρ φ) := rfl
+
 @[simp] theorem interpWith_all {α : Type w} (ρ : α → D) (φ : ILLFormula L (Option α)) :
     interpWith (R := R) S V ρ (.all φ) = ⨅ d : D, interpWith S V (Option.elim · d ρ) φ := rfl
+
 @[simp] theorem interpWith_ex {α : Type w} (ρ : α → D) (φ : ILLFormula L (Option α)) :
     interpWith (R := R) S V ρ (.ex φ) = ⨆ d : D, interpWith S V (Option.elim · d ρ) φ := rfl
 
@@ -1098,29 +1118,39 @@ def Forces (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D) : I
 @[simp] theorem forces_atom (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D) {l : ℕ}
     (R : L.Relations l) (ts : Fin l → L.Term α) :
     M.Forces w ρ (.atom R ts) ↔ (fun i ↦ (ts i).realize ρ) ∈ M.relVal w R := Iff.rfl
+
 @[simp] theorem forces_zero (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D) :
     M.Forces w ρ .zero ↔ False := Iff.rfl
+
 @[simp] theorem forces_one (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D) :
     M.Forces w ρ .one ↔ True := Iff.rfl
+
 @[simp] theorem forces_top (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D) :
     M.Forces w ρ .top ↔ True := Iff.rfl
+
 @[simp] theorem forces_tensor (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ ψ : ILLFormula L α) :
     M.Forces w ρ (.tensor φ ψ) ↔ M.Forces w ρ φ ∧ M.Forces w ρ ψ := Iff.rfl
+
 @[simp] theorem forces_awith (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ ψ : ILLFormula L α) :
     M.Forces w ρ (.awith φ ψ) ↔ M.Forces w ρ φ ∧ M.Forces w ρ ψ := Iff.rfl
+
 @[simp] theorem forces_oplus (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ ψ : ILLFormula L α) :
     M.Forces w ρ (.oplus φ ψ) ↔ M.Forces w ρ φ ∨ M.Forces w ρ ψ := Iff.rfl
+
 @[simp] theorem forces_lolli (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ ψ : ILLFormula L α) :
     M.Forces w ρ (.lolli φ ψ) ↔ ∀ w', w ≤ w' → M.Forces w' ρ φ → M.Forces w' ρ ψ := Iff.rfl
+
 @[simp] theorem forces_bang (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ : ILLFormula L α) : M.Forces w ρ (.bang φ) ↔ M.Forces w ρ φ := Iff.rfl
+
 @[simp] theorem forces_all (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ : ILLFormula L (Option α)) :
     M.Forces w ρ (.all φ) ↔ ∀ d : D, M.Forces w (Option.elim · d ρ) φ := Iff.rfl
+
 @[simp] theorem forces_ex (M : KripkeStructure L W D) (w : W) {α : Type w} (ρ : α → D)
     (φ : ILLFormula L (Option α)) :
     M.Forces w ρ (.ex φ) ↔ ∃ d : D, M.Forces w (Option.elim · d ρ) φ := Iff.rfl

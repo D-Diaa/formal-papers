@@ -1236,21 +1236,28 @@ private lemma sum_R_fin_bounds :
 
 private lemma cert_L2_fin_lo : 8975883868 ≤
     sumRange (fun n ↦ ((factorLog primeLogTable n).2.1 * 10) / n ^ 2) 8 1 151 := by decide
+
 private lemma cert_L2_fin_hi :
     sumRange (fun n ↦ ((factorLog primeLogTable n).2.2 * 10) / n ^ 2 + 1) 8 1 151 ≤
       8975885631 := by decide
+
 private lemma cert_L3_fin_lo : 1974975269 ≤
     sumRange (fun n ↦ ((factorLog primeLogTable n).2.1 * 10) / n ^ 3) 8 1 61 := by decide
+
 private lemma cert_L3_fin_hi :
     sumRange (fun n ↦ ((factorLog primeLogTable n).2.2 * 10) / n ^ 3 + 1) 8 1 61 ≤
       1974975617 := by decide
+
 private lemma cert_Z3_fin_lo :
     12019203072 ≤ sumRange (fun n ↦ 10000000000 / n ^ 3) 6 1 61 := by decide
+
 private lemma cert_Z3_fin_hi :
     sumRange (fun n ↦ 10000000000 / n ^ 3 + 1) 6 1 61 ≤ 12019203132 := by decide
+
 private lemma cert_R_fin_lo : 205829302 ≤
     sumRange (fun p ↦ if p.Prime then ((factorLog primeLogTable p).2.1 * 10) /
       (p * (p + 1) * (p ^ 3 - 1)) else 0) 7 1 101 := by decide
+
 private lemma cert_R_fin_hi :
     sumRange (fun p ↦ if p.Prime then ((factorLog primeLogTable p).2.2 * 10) /
       (p * (p + 1) * (p ^ 3 - 1)) + 1 else 0) 7 1 101 ≤ 205829358 := by decide

@@ -56,6 +56,7 @@ def IsAxis (F : FusionLaw K) (a : A) : Prop :=
   ∀ ⦃μ⦄, μ ∈ F.carrier → ∀ ⦃ν⦄, ν ∈ F.carrier →
     ∀ ⦃x⦄, x ∈ eigenspace K a μ → ∀ ⦃y⦄, y ∈ eigenspace K a ν →
       x * y ∈ eigenspaceSum K a (F.star μ ν)
+
 /-- Definitional unfolding of `AxialAlgebra.IsAxis`. -/
 theorem isAxis_def {F : FusionLaw K} {a : A} :
     IsAxis F a =
@@ -63,6 +64,7 @@ theorem isAxis_def {F : FusionLaw K} {a : A} :
       ∀ ⦃μ⦄, μ ∈ F.carrier → ∀ ⦃ν⦄, ν ∈ F.carrier →
         ∀ ⦃x⦄, x ∈ eigenspace K a μ → ∀ ⦃y⦄, y ∈ eigenspace K a ν →
           x * y ∈ eigenspaceSum K a (F.star μ ν)) := by rfl
+
 /-- Characterization of `AxialAlgebra.IsAxis` by its five defining conditions. -/
 @[simp, grind =] theorem isAxis_iff {F : FusionLaw K} {a : A} :
     IsAxis F a ↔
@@ -70,41 +72,51 @@ theorem isAxis_def {F : FusionLaw K} {a : A} :
       ∀ ⦃μ⦄, μ ∈ F.carrier → ∀ ⦃ν⦄, ν ∈ F.carrier →
         ∀ ⦃x⦄, x ∈ eigenspace K a μ → ∀ ⦃y⦄, y ∈ eigenspace K a ν →
           x * y ∈ eigenspaceSum K a (F.star μ ν) := Iff.rfl
+
 /-- For an $\mathcal{F}$-axis `a`, the eigenvalue `1` belongs to `F.carrier`. -/
 theorem IsAxis.one_mem {F : FusionLaw K} {a : A} (ha : IsAxis F a) :
     (1 : K) ∈ F.carrier := ha.1
+
 /-- Every $\mathcal{F}$-axis is nonzero. -/
 theorem IsAxis.ne_zero {F : FusionLaw K} {a : A} (ha : IsAxis F a) :
     a ≠ 0 := ha.2.1
+
 /-- Every $\mathcal{F}$-axis is idempotent: $a^2 = a$. -/
 theorem IsAxis.mul_self {F : FusionLaw K} {a : A} (ha : IsAxis F a) :
     a * a = a := ha.2.2.1
+
 /-- Every $\mathcal{F}$-axis satisfies `IsIdempotentElem a`. -/
 theorem IsAxis.isIdempotentElem {F : FusionLaw K} {a : A} (ha : IsAxis F a) :
     IsIdempotentElem a := ha.2.2.1
+
 /-- Semisimplicity of an $\mathcal{F}$-axis `a`: the eigenspaces over `F.carrier` span `A`. -/
 theorem IsAxis.eigenspaceSum_eq_top {F : FusionLaw K} {a : A} (ha : IsAxis F a) :
     eigenspaceSum K a F.carrier = ⊤ := ha.2.2.2.1
+
 /-- Fusion rule $A_\mu(a) A_\nu(a) \subseteq \bigoplus_{\omega \in \mu \star \nu} A_\omega(a)$
 for an $\mathcal{F}$-axis `a`. -/
 theorem IsAxis.mul_mem_eigenspaceSum {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     {μ ν : K} (hμ : μ ∈ F.carrier) (hν : ν ∈ F.carrier)
     {x y : A} (hx : x ∈ eigenspace K a μ) (hy : y ∈ eigenspace K a ν) :
     x * y ∈ eigenspaceSum K a (F.star μ ν) := ha.2.2.2.2 hμ hν hx hy
+
 /-- Every $\mathcal{F}$-axis `a` lies in its own $1$-eigenspace $A_1(a)$. -/
 theorem IsAxis.self_mem_eigenspace_one {F : FusionLaw K} {a : A} (ha : IsAxis F a) :
     a ∈ eigenspace K a 1 := by
   rw [mem_eigenspace_iff, ha.mul_self, one_smul]
+
 /-- Every primitive $\mathcal{F}$-axis is an $\mathcal{F}$-axis. -/
 theorem IsPrimitiveAxis.isAxis {F : FusionLaw K} {a : A} (ha : IsPrimitiveAxis F a) :
     IsAxis F a :=
   ⟨ha.one_mem, ha.ne_zero, ha.mul_self, ha.eigenspaceSum_eq_top,
     fun _ hμ _ hν _ hx _ hy ↦ ha.mul_mem_eigenspaceSum hμ hν hx hy⟩
+
 /-- An element `a : A` is a primitive $\mathcal{F}$-axis if and only if it is an $\mathcal{F}$-axis
 whose $1$-eigenspace equals $K a$. -/
 theorem isPrimitiveAxis_iff_isAxis_and_eigenspace_one {F : FusionLaw K} {a : A} :
     IsPrimitiveAxis F a ↔ IsAxis F a ∧ eigenspace K a 1 = K ∙ a := by
   rw [isPrimitiveAxis_iff, isAxis_iff]; tauto
+
 /-- Internal direct-sum complement $A = A_\mu(a) \oplus \bigoplus_{\nu \in S \setminus \{\mu\}}
 A_\nu(a)$ for an $\mathcal{F}$-axis `a` and $\mu \in S$. -/
 theorem isCompl_eigenspace_diff {F : FusionLaw K} {a : A} (ha : IsAxis F a)
@@ -123,16 +135,19 @@ noncomputable def eigenProj {F : FusionLaw K} {a : A} (ha : IsAxis F a) (μ : K)
     (eigenspace K a μ).projection (eigenspaceSum K a (F.carrier \ {μ}))
       (isCompl_eigenspace_diff ha hμ)
   else 0
+
 private lemma eigenProj_of_mem {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     {μ : K} (hμ : μ ∈ F.carrier) :
     eigenProj ha μ =
       (eigenspace K a μ).projection (eigenspaceSum K a (F.carrier \ {μ}))
         (isCompl_eigenspace_diff ha hμ) := by
   classical simp only [eigenProj, hμ, ↓reduceDIte]
+
 private lemma eigenProj_of_notMem {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     {μ : K} (hμ : μ ∉ F.carrier) :
     eigenProj ha μ = 0 := by
   classical simp only [eigenProj, hμ, ↓reduceDIte]
+
 /-- Definitional unfolding of `AxialAlgebra.eigenProj` using classical decidability on
 `F.carrier`. -/
 theorem eigenProj_def {F : FusionLaw K} {a : A} (ha : IsAxis F a) (μ : K) :
@@ -144,6 +159,7 @@ theorem eigenProj_def {F : FusionLaw K} {a : A} (ha : IsAxis F a) (μ : K) :
   by_cases hμ : μ ∈ F.carrier
   · simp only [eigenProj_of_mem ha hμ, hμ, ↓reduceDIte]
   · simp only [eigenProj_of_notMem ha hμ, hμ, ↓reduceDIte]
+
 /-- For every $\mu \in K$ and $u \in A$, the component `eigenProj ha μ u` lies in $A_\mu(a)$. -/
 theorem eigenProj_mem_eigenspace {F : FusionLaw K} {a : A} (ha : IsAxis F a) (μ : K) (u : A) :
     eigenProj ha μ u ∈ eigenspace K a μ := by
@@ -151,22 +167,26 @@ theorem eigenProj_mem_eigenspace {F : FusionLaw K} {a : A} (ha : IsAxis F a) (μ
   · rw [eigenProj_of_mem ha hμ]
     exact Submodule.projection_apply_mem (isCompl_eigenspace_diff ha hμ) u
   · rw [eigenProj_of_notMem ha hμ, LinearMap.zero_apply]; exact Submodule.zero_mem _
+
 /-- Left multiplication by the axis `a` scales `eigenProj ha μ u` by $\mu$. -/
 @[simp, grind =] theorem mul_eigenProj {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     (μ : K) (u : A) :
     a * eigenProj ha μ u = μ • eigenProj ha μ u :=
   (mem_eigenspace_iff K).mp (eigenProj_mem_eigenspace ha μ u)
+
 /-- When $\mu \notin S$, the eigenspace projection `eigenProj ha μ` vanishes at every `u : A`. -/
 @[simp, grind =] theorem eigenProj_eq_zero_of_notMem {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     {μ : K} (hμ : μ ∉ F.carrier) (u : A) :
     eigenProj ha μ u = 0 := by
   rw [eigenProj_of_notMem ha hμ, LinearMap.zero_apply]
+
 /-- On $A_\mu(a)$ with $\mu \in S$, `eigenProj ha μ` acts as the identity. -/
 theorem eigenProj_eq_self_of_mem {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     {μ : K} (hμ : μ ∈ F.carrier) {u : A} (hu : u ∈ eigenspace K a μ) :
     eigenProj ha μ u = u := by
   rw [eigenProj_of_mem ha hμ]
   exact Submodule.projection_apply_of_mem_left (isCompl_eigenspace_diff ha hμ) hu
+
 /-- On $A_\nu(a)$ with $\nu \in S$ and $\mu \ne \nu$, `eigenProj ha μ` vanishes. -/
 theorem eigenProj_eq_zero_of_mem_other {F : FusionLaw K} {a : A} (ha : IsAxis F a)
     {μ ν : K} (hν : ν ∈ F.carrier) (hμν : μ ≠ ν) {u : A} (hu : u ∈ eigenspace K a ν) :
@@ -176,6 +196,7 @@ theorem eigenProj_eq_zero_of_mem_other {F : FusionLaw K} {a : A} (ha : IsAxis F 
     exact Submodule.projection_apply_of_mem_right (isCompl_eigenspace_diff ha hμ)
       (mem_eigenspaceSum_of_mem K ⟨hν, hμν.symm⟩ hu)
   · exact eigenProj_eq_zero_of_notMem ha hμ u
+
 /-- Uniqueness of eigenspace decomposition: if $u = \sum_{\nu \in S_0} v_\nu$ with $S_0 \subseteq S$
 and $v_\nu \in A_\nu(a)$ for each $\nu \in S_0$, then `eigenProj ha μ u` recovers $v_\mu$ for
 $\mu \in S_0$ and `0` otherwise. -/
@@ -189,6 +210,7 @@ theorem eigenProj_eq_of_sum [DecidableEq K] {F : FusionLaw K} {a : A} (ha : IsAx
     · subst hνμ; exact eigenProj_eq_self_of_mem ha (hS hνS) (hv ν hνS)
     · exact eigenProj_eq_zero_of_mem_other ha (hS hνS) (Ne.symm hνμ) (hv ν hνS)
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
+
 /-- Finite-support decomposition of any element `u : A` into its eigenspace projections along an
 $\mathcal{F}$-axis `a`. -/
 theorem exists_finset_sum_eigenProj {F : FusionLaw K} {a : A} (ha : IsAxis F a) (u : A) :
@@ -219,6 +241,7 @@ theorem exists_finset_sum_eigenProj {F : FusionLaw K} {a : A} (ha : IsAxis F a) 
   rw [Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter,
     Finset.filter_mem_eq_inter, Finset.filter_mem_eq_inter,
     Finset.union_inter_cancel_left, Finset.union_inter_cancel_right]
+
 /-- For a primitive $\mathcal{F}$-axis `a`, the $1$-eigenspace projection equals scalar
 multiplication of `a` by the axis projection functional `axisProj ha`. -/
 @[grind =] theorem eigenProj_one_eq_axisProj_smul {F : FusionLaw K} {a : A}
@@ -292,6 +315,7 @@ def IsAxialAlgebra (K : Type*) {A : Type*} [Field K] [NonUnitalNonAssocCommRing 
     [Module K A] [SMulCommClass K A A] (F : FusionLaw K) (X : Set A) : Prop :=
   let _ : IsScalarTower K A A := isScalarTower_of_comm
   (∀ a ∈ X, IsAxis F a) ∧ NonUnitalAlgebra.adjoin K X = ⊤
+
 /-- A commutative `K`-algebra `A` is a primitive $\mathcal{F}$-axial algebra generated by
 `X : Set A` if every `a ∈ X` is a primitive $\mathcal{F}$-axis and `X` generates `A` as a
 non-unital `K`-algebra. -/
@@ -306,21 +330,26 @@ variable {K A : Type*} [Field K] [NonUnitalNonAssocCommRing A]
 /-- Definitional unfolding of `AxialAlgebra.IsAxialAlgebra`. -/
 theorem isAxialAlgebra_def {F : FusionLaw K} {X : Set A} :
     IsAxialAlgebra K F X = ((∀ a ∈ X, IsAxis F a) ∧ NonUnitalAlgebra.adjoin K X = ⊤) := by rfl
+
 /-- Characterization of `AxialAlgebra.IsAxialAlgebra` via axis membership and `adjoin = ⊤`. -/
 @[simp, grind =] theorem isAxialAlgebra_iff {F : FusionLaw K} {X : Set A} :
     IsAxialAlgebra K F X ↔ (∀ a ∈ X, IsAxis F a) ∧ NonUnitalAlgebra.adjoin K X = ⊤ := by rfl
+
 /-- In an $\mathcal{F}$-axial algebra generated by `X`, `NonUnitalAlgebra.adjoin K X = ⊤`. -/
 theorem IsAxialAlgebra.adjoin_eq_top {F : FusionLaw K} {X : Set A}
     (hX : IsAxialAlgebra K F X) : NonUnitalAlgebra.adjoin K X = ⊤ := hX.2
+
 /-- Definitional unfolding of `AxialAlgebra.IsPrimitiveAxialAlgebra`. -/
 theorem isPrimitiveAxialAlgebra_def {F : FusionLaw K} {X : Set A} :
     IsPrimitiveAxialAlgebra K F X =
       ((∀ a ∈ X, IsPrimitiveAxis F a) ∧ NonUnitalAlgebra.adjoin K X = ⊤) := by rfl
+
 /-- Characterization of `AxialAlgebra.IsPrimitiveAxialAlgebra` via primitive axes and
 `adjoin = ⊤`. -/
 @[simp, grind =] theorem isPrimitiveAxialAlgebra_iff {F : FusionLaw K} {X : Set A} :
     IsPrimitiveAxialAlgebra K F X ↔
       (∀ a ∈ X, IsPrimitiveAxis F a) ∧ NonUnitalAlgebra.adjoin K X = ⊤ := by rfl
+
 /-- In a primitive $\mathcal{F}$-axial algebra generated by `X`,
 `NonUnitalAlgebra.adjoin K X = ⊤`. -/
 theorem IsPrimitiveAxialAlgebra.adjoin_eq_top {F : FusionLaw K} {X : Set A}
@@ -332,6 +361,7 @@ variable {K A : Type*} [Field K] [NonUnitalNonAssocCommRing A]
 /-- Every generator `a ∈ X` of an $\mathcal{F}$-axial algebra is an $\mathcal{F}$-axis. -/
 theorem IsAxialAlgebra.isAxis {F : FusionLaw K} {X : Set A}
     (hX : IsAxialAlgebra K F X) {a : A} (ha : a ∈ X) : IsAxis F a := hX.1 a ha
+
 /-- Structural induction on elements of an $\mathcal{F}$-axial algebra generated by `X`. -/
 theorem IsAxialAlgebra.induction {F : FusionLaw K} {X : Set A}
     (hX : IsAxialAlgebra K F X) {motive : A → Prop}
@@ -344,14 +374,17 @@ theorem IsAxialAlgebra.induction {F : FusionLaw K} {X : Set A}
   exact NonUnitalAlgebra.adjoin_induction (p := fun x _ ↦ motive x)
     (fun a ha ↦ mem a ha) (fun x y _ _ hx hy ↦ add x y hx hy) zero
     (fun x y _ _ hx hy ↦ mul x y hx hy) (fun r x _ hx ↦ smul r x hx) hu
+
 /-- Every generator `a ∈ X` of a primitive $\mathcal{F}$-axial algebra is a primitive
 $\mathcal{F}$-axis. -/
 theorem IsPrimitiveAxialAlgebra.isPrimitiveAxis {F : FusionLaw K} {X : Set A}
     (hX : IsPrimitiveAxialAlgebra K F X) {a : A} (ha : a ∈ X) : IsPrimitiveAxis F a := hX.1 a ha
+
 /-- Every primitive $\mathcal{F}$-axial algebra is an $\mathcal{F}$-axial algebra. -/
 theorem IsPrimitiveAxialAlgebra.isAxialAlgebra {F : FusionLaw K} {X : Set A}
     (hX : IsPrimitiveAxialAlgebra K F X) : IsAxialAlgebra K F X :=
   ⟨fun _ ha ↦ (hX.isPrimitiveAxis ha).isAxis, hX.2⟩
+
 /-- Structural induction on elements of a primitive $\mathcal{F}$-axial algebra generated by `X`. -/
 theorem IsPrimitiveAxialAlgebra.induction {F : FusionLaw K} {X : Set A}
     (hX : IsPrimitiveAxialAlgebra K F X) {motive : A → Prop}
@@ -360,6 +393,7 @@ theorem IsPrimitiveAxialAlgebra.induction {F : FusionLaw K} {X : Set A}
     (mul : ∀ x y, motive x → motive y → motive (x * y))
     (smul : ∀ (r : K) (x : A), motive x → motive (r • x)) (u : A) : motive u :=
   hX.isAxialAlgebra.induction mem zero add mul smul u
+
 /-- Perfection of axial algebras: every $\mathcal{F}$-axial algebra `A` equals its square $A^2 =
 \mathrm{span}_K\{x y : x, y \in A\}$. -/
 theorem IsAxialAlgebra.span_mul_eq_top {F : FusionLaw K} {X : Set A}
@@ -411,6 +445,7 @@ theorem isSymm_of_mul_assoc_of_isPrimitiveAxialAlgebra {F : FusionLaw K} {X : Se
     _ = B (w * v) u := by rw [mul_comm v w]
     _ = B w (v * u) := hassoc w v u
     _ = B w (u * v) := by rw [mul_comm v u]
+
 /-- On a primitive $\mathcal{F}$-axial algebra, a `K`-bilinear form `B` is a Frobenius form if and
 only if it associates with multiplication ($B(u v, w) = B(u, v w)$ for all $u, v, w \in A$). -/
 theorem isFrobeniusForm_iff_mul_assoc_of_isPrimitiveAxialAlgebra {F : FusionLaw K} {X : Set A}
@@ -783,27 +818,32 @@ theorem existsUnique_frobeniusForm_jordanFusionLaw {η : K} {hη0 : η ≠ 0} {h
   exact ⟨B, ⟨hB, hnorm⟩, fun B' ⟨hB', hnorm'⟩ ↦
     frobeniusForm_unique_of_isPrimitiveAxialAlgebra hAX hB' hB fun a haX ↦
       (hnorm' a haX).trans (hnorm a haX).symm⟩
+
 /-- The canonical normalized Frobenius form on a primitive $\mathcal{J}(\eta)$-axial algebra
 generated by `X`, uniquely determined by $(a, a) = 1$ for all $a \in X$. -/
 noncomputable def jordanFrobeniusForm {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
     (hAX : IsPrimitiveAxialAlgebra K (jordanFusionLaw η hη0 hη1).toFusionLaw X) :
     LinearMap.BilinForm K A :=
   (existsUnique_frobeniusForm_jordanFusionLaw hAX).choose
+
 /-- Definitional unfolding of `AxialAlgebra.jordanFrobeniusForm`. -/
 theorem jordanFrobeniusForm_def {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
     (hAX : IsPrimitiveAxialAlgebra K (jordanFusionLaw η hη0 hη1).toFusionLaw X) :
     jordanFrobeniusForm hAX = (existsUnique_frobeniusForm_jordanFusionLaw hAX).choose := by rfl
+
 /-- `AxialAlgebra.jordanFrobeniusForm hAX` is a Frobenius form on `A`. -/
 theorem isFrobeniusForm_jordanFrobeniusForm {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
     (hAX : IsPrimitiveAxialAlgebra K (jordanFusionLaw η hη0 hη1).toFusionLaw X) :
     IsFrobeniusForm (jordanFrobeniusForm hAX) :=
   (existsUnique_frobeniusForm_jordanFusionLaw hAX).choose_spec.1.1
+
 /-- Every generating axis `a ∈ X` has norm `1` under `AxialAlgebra.jordanFrobeniusForm hAX`. -/
 theorem jordanFrobeniusForm_self_eq_one_of_mem {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
     (hAX : IsPrimitiveAxialAlgebra K (jordanFusionLaw η hη0 hη1).toFusionLaw X)
     {a : A} (ha : a ∈ X) :
     jordanFrobeniusForm hAX a a = 1 :=
   (existsUnique_frobeniusForm_jordanFusionLaw hAX).choose_spec.1.2 a ha
+
 /-- Uniqueness of `AxialAlgebra.jordanFrobeniusForm`: any Frobenius form normalizing every `a ∈ X`
 to `1` equals `jordanFrobeniusForm hAX`. -/
 theorem jordanFrobeniusForm_unique {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
@@ -811,6 +851,7 @@ theorem jordanFrobeniusForm_unique {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} 
     {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B) (hnorm : ∀ a ∈ X, B a a = 1) :
     B = jordanFrobeniusForm hAX :=
   (existsUnique_frobeniusForm_jordanFusionLaw hAX).choose_spec.2 B ⟨hB, hnorm⟩
+
 /-- Pairing with any primitive $\mathcal{J}(\eta)$-axis `d : A` (not necessarily in `X`) under
 `jordanFrobeniusForm hAX` coincides with the axis projection functional `axisProj hd`. -/
 theorem jordanFrobeniusForm_axis_apply {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
@@ -821,6 +862,7 @@ theorem jordanFrobeniusForm_axis_apply {η : K} {hη0 : η ≠ 0} {hη1 : η ≠
   have hBeq : B = jordanFrobeniusForm hAX := jordanFrobeniusForm_unique hAX hB fun a haX ↦ by
     rw [haxis (hAX.isPrimitiveAxis haX) a, axisProj_self]
   rw [← hBeq, haxis hd y]
+
 /-- Every primitive $\mathcal{J}(\eta)$-axis `d : A` (not necessarily in `X`) satisfies
 $(d, d) = 1$ under `jordanFrobeniusForm hAX`. -/
 theorem jordanFrobeniusForm_self_eq_one {η : K} {hη0 : η ≠ 0} {hη1 : η ≠ 1} {X : Set A}
@@ -850,6 +892,7 @@ theorem isPrimitiveAxialAlgebra (hη0 : η ≠ 0) (hη1 : η ≠ 1) :
       (SMulMemClass.smul_mem x.c0 (NonUnitalAlgebra.subset_adjoin K (by simp)))
       (SMulMemClass.smul_mem x.c1 (NonUnitalAlgebra.subset_adjoin K (by simp))))
       (SMulMemClass.smul_mem x.c2 (NonUnitalAlgebra.subset_adjoin K (by simp)))
+
 /-- On `Matsuo3C K η`, the Hall--Segev--Shpectorov canonical Frobenius form coincides with the
 explicit Norton--Sakuma bilinear form `Matsuo3C.frobeniusForm`. -/
 @[simp, grind =] theorem jordanFrobeniusForm_eq_frobeniusForm (hη0 : η ≠ 0) (hη1 : η ≠ 1) :

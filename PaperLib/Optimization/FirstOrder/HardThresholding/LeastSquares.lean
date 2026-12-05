@@ -183,9 +183,11 @@ theorem supportLeastSquares_apply_of_mem (A : Matrix m n ℝ) (y : m → ℝ) {�
 /-- On the empty active set `∅`, `Matrix.supportLeastSquares` returns `0`. -/
 @[simp, grind =] theorem supportLeastSquares_empty (A : Matrix m n ℝ) (y : m → ℝ) :
     supportLeastSquares A y ∅ = 0 := by ext j; simp
+
 /-- For a zero right-hand side, `Matrix.supportLeastSquares` returns `0`. -/
 @[simp, grind =] theorem supportLeastSquares_zero_right (A : Matrix m n ℝ) (Λ : Finset n) :
     supportLeastSquares A 0 Λ = 0 := by ext j; simp [supportLeastSquares_def]
+
 /-- For the zero matrix, `Matrix.supportLeastSquares` returns `0`. -/
 @[simp, grind =] theorem supportLeastSquares_zero_left (y : m → ℝ) (Λ : Finset n) :
     supportLeastSquares (0 : Matrix m n ℝ) y Λ = 0 := by

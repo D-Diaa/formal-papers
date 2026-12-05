@@ -201,14 +201,19 @@ theorem toHomeomorphSphere_def (g : E ≃ₗᵢ[ℝ] E) (u : sphere (0 : E) 1) :
 
 @[simp] theorem toHomeomorphSphere_apply (g : E ≃ₗᵢ[ℝ] E) (u : sphere (0 : E) 1) :
     (toHomeomorphSphere g u : E) = g u.1 := rfl
+
 @[simp] theorem toHomeomorphSphere_symm (g : E ≃ₗᵢ[ℝ] E) :
     toHomeomorphSphere g.symm = (toHomeomorphSphere g).symm := rfl
+
 @[simp] theorem toHomeomorphSphere_one :
     toHomeomorphSphere (1 : E ≃ₗᵢ[ℝ] E) = Homeomorph.refl (sphere (0 : E) 1) := by ext; rfl
+
 @[simp] theorem toHomeomorphSphere_mul (g h : E ≃ₗᵢ[ℝ] E) :
     toHomeomorphSphere (g * h) = (toHomeomorphSphere h).trans (toHomeomorphSphere g) := by ext; rfl
+
 @[simp] theorem toHomeomorphSphere_inv (g : E ≃ₗᵢ[ℝ] E) :
     toHomeomorphSphere g⁻¹ = (toHomeomorphSphere g).symm := rfl
+
 @[simp] theorem toHomeomorphSphere_neg_apply (u : sphere (0 : E) 1) :
     toHomeomorphSphere (LinearIsometryEquiv.neg ℝ : E ≃ₗᵢ[ℝ] E) u = -u := by ext; rfl
 

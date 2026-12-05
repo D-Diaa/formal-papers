@@ -927,7 +927,7 @@ private lemma exists_real_poly_approximants_riemannXiGamma (M : ℕ) :
       exact (div_eq_one_iff_eq hb_ne).mp hu0.symm
   · exact tendsto_factorial_mul_coeff_of_xiApproxPolyC hQ_map
       (tendstoLocallyUniformlyOn_xiApproxPolyC M hc0_C)
-/-! ### 2. Polya's Hyperbolicity Criterion and Unconditional Hyperbolicity for $1 \le d \le 8$ -/
+/-! ### 2. Forward Polya Criterion and Unconditional Hyperbolicity for $1 \le d \le 8$ -/
 
 /-- Critical-strip formulation of `RiemannHypothesis`: every zero of `riemannZeta` in the open
 critical strip $0 < \mathrm{Re}\,s < 1$ lies on $\mathrm{Re}\,s = 1 / 2$. -/

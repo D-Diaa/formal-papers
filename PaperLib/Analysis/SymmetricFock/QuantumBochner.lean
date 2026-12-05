@@ -49,7 +49,9 @@ open PaperLib.SymmetricFock
 universe u
 
 private abbrev ESp (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private abbrev Fock (n : ℕ) := SymFock (ESp n)
+
 private abbrev TC (K : Type*) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] :=
   ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge K K).finiteSubmodule
 
@@ -698,10 +700,13 @@ private lemma operatorTrace_comp_weylIntegralCLM (n : ℕ) {A : Fock n →L[ℂ]
   exact congrArg (φ z * ·) (tsum_congr fun p ↦ by rw [weylCLM_apply])
 
 private def rSeq (k : ℕ) : ℝ := 1 - 1 / ((k : ℝ) + 2)
+
 private lemma rSeq_nonneg (k : ℕ) : 0 ≤ rSeq k := by
   dsimp [rSeq]; rw [sub_nonneg]; exact div_le_one_of_le₀ (by linarith) (by positivity)
+
 private lemma rSeq_lt_one (k : ℕ) : rSeq k < 1 := by
   dsimp [rSeq]; linarith [show 0 < 1 / ((k : ℝ) + 2) by positivity]
+
 private lemma tendsto_rSeq : Tendsto rSeq atTop (𝓝 1) := by
   change Tendsto (fun k : ℕ ↦ 1 - 1 / ((k : ℝ) + 2)) atTop (𝓝 1)
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
@@ -711,6 +716,7 @@ private lemma tendsto_rSeq : Tendsto rSeq atTop (𝓝 1) := by
 private def gammaSeq (n k : ℕ) : Fock n →L[ℂ] Fock n :=
   secondQuantContraction ((rSeq k : ℂ) • ContinuousLinearMap.id ℂ (ESp n))
     (norm_smul_id_le_one (rSeq_nonneg k) (rSeq_lt_one k).le)
+
 private lemma gammaSeq_mem_tc (n k : ℕ) : gammaSeq n k ∈ TC (Fock n) :=
   (mem_traceClass_secondQuantContraction_smul n (rSeq_nonneg k) (rSeq_lt_one k)).2
 

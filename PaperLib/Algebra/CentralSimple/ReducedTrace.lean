@@ -83,8 +83,10 @@ theorem reducedTraceForm_def :
 theorem reducedTraceForm_comm (x y : A) :
     reducedTraceForm K A x y = reducedTraceForm K A y x := by
   rw [reducedTraceForm_apply, reducedTraceForm_apply, reducedTrace_mul_comm]
+
 /-- `reducedTraceForm K A` is a symmetric `K`-bilinear form. -/
 theorem isSymm_reducedTraceForm : (reducedTraceForm K A).IsSymm := ⟨reducedTraceForm_comm K A⟩
+
 /-- Associativity (invariance) of `reducedTraceForm`: `T(x * y, z) = T(x, y * z)`. -/
 theorem reducedTraceForm_mul_left (x y z : A) :
     reducedTraceForm K A (x * y) z = reducedTraceForm K A x (y * z) := by simp [mul_assoc]

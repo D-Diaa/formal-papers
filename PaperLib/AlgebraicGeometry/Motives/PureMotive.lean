@@ -122,9 +122,11 @@ def inclusion : DegreeZeroSlice R ι C ⥤ C where
 
 /-- Structural unfolding of `DegreeZeroSlice.inclusion`. -/
 theorem inclusion_def : inclusion R ι C = { obj := fun X ↦ X.obj, map := fun f ↦ f.1 } := rfl
+
 /-- Object action of `DegreeZeroSlice.inclusion`. -/
 @[simp, grind =]
 theorem inclusion_obj (X : DegreeZeroSlice R ι C) : (inclusion R ι C).obj X = X.obj := rfl
+
 /-- Morphism action of `DegreeZeroSlice.inclusion`. -/
 @[simp, grind =]
 theorem inclusion_map {X Y : DegreeZeroSlice R ι C} (f : X ⟶ Y) :
@@ -132,8 +134,10 @@ theorem inclusion_map {X Y : DegreeZeroSlice R ι C} (f : X ⟶ Y) :
 
 /-- `DegreeZeroSlice.inclusion` is faithful. -/
 instance instFaithfulInclusion : (inclusion R ι C).Faithful where map_injective h := Subtype.ext h
+
 /-- `DegreeZeroSlice.inclusion` is additive. -/
 instance instAdditiveInclusion : (inclusion R ι C).Additive where map_add := rfl
+
 /-- `DegreeZeroSlice.inclusion` is `R`-linear. -/
 instance instLinearInclusion : (inclusion R ι C).Linear R where map_smul _ _ := rfl
 
@@ -164,15 +168,18 @@ theorem mapGraded_def (F : C ⥤ D) [F.Additive] [F.Linear R]
           ⟨F.map f.1, PaperLib.CategoryTheory.Functor.IsGradedLinear.map_mem (F := F) f.2⟩
         map_id := fun X ↦ Subtype.ext (F.map_id X.obj)
         map_comp := fun f g ↦ Subtype.ext (F.map_comp f.1 g.1) } := rfl
+
 /-- Object action of `DegreeZeroSlice.mapGraded`. -/
 @[simp, grind =] theorem mapGraded_obj (F : C ⥤ D) [F.Additive] [F.Linear R]
     [PaperLib.CategoryTheory.Functor.IsGradedLinear F R ι] (X : DegreeZeroSlice R ι C) :
     (mapGraded R ι F).obj X = ⟨F.obj X.obj⟩ := rfl
+
 /-- Underlying morphism of `(DegreeZeroSlice.mapGraded R ι F).map f`. -/
 @[simp, grind =] theorem mapGraded_map_val (F : C ⥤ D) [F.Additive] [F.Linear R]
     [PaperLib.CategoryTheory.Functor.IsGradedLinear F R ι] {X Y : DegreeZeroSlice R ι C}
     (f : X ⟶ Y) :
     (((mapGraded R ι F).map f).1 : F.obj X.obj ⟶ F.obj Y.obj) = F.map f.1 := rfl
+
 /-- Compatibility of `DegreeZeroSlice.mapGraded` with `DegreeZeroSlice.inclusion` on morphisms. -/
 @[grind =] theorem inclusion_map_mapGraded_map (F : C ⥤ D) [F.Additive] [F.Linear R]
     [PaperLib.CategoryTheory.Functor.IsGradedLinear F R ι] {X Y : DegreeZeroSlice R ι C}
@@ -241,18 +248,23 @@ def ofObjShift (X : C) (m : ℤ) : PureMotive R C :=
 /-- Structural unfolding of `PureMotive.ofObjShift`. -/
 theorem ofObjShift_def (X : C) (m : ℤ) : ofObjShift R C X m =
     (toKaroubi (DegreeZeroSlice R ℤ (GradedShiftClosure ℤ C))).obj ⟨⟨X, m⟩⟩ := rfl
+
 /-- Underlying object of `PureMotive.ofObjShift R C X m`. -/
 @[simp, grind =] theorem ofObjShift_X (X : C) (m : ℤ) : (ofObjShift R C X m).X = ⟨⟨X, m⟩⟩ := rfl
+
 /-- Underlying idempotent of `PureMotive.ofObjShift R C X m`. -/
 @[simp, grind =] theorem ofObjShift_p (X : C) (m : ℤ) :
     (ofObjShift R C X m).p = 𝟙 (⟨⟨X, m⟩⟩ : DegreeZeroSlice R ℤ (GradedShiftClosure ℤ C)) := rfl
 
 /-- The unshifted geometric pure motive `𝔥(X) := 𝔥(X)(0)` in `PureMotive R C`. -/
 def ofObj (X : C) : PureMotive R C := ofObjShift R C X 0
+
 /-- Structural unfolding of `PureMotive.ofObj`. -/
 theorem ofObj_def (X : C) : ofObj R C X = ofObjShift R C X 0 := rfl
+
 /-- Underlying object of `PureMotive.ofObj R C X`. -/
 @[simp, grind =] theorem ofObj_X (X : C) : (ofObj R C X).X = ⟨⟨X, 0⟩⟩ := rfl
+
 /-- Underlying idempotent of `PureMotive.ofObj R C X`. -/
 @[simp, grind =] theorem ofObj_p (X : C) :
     (ofObj R C X).p = 𝟙 (⟨⟨X, 0⟩⟩ : DegreeZeroSlice R ℤ (GradedShiftClosure ℤ C)) := rfl
@@ -261,6 +273,7 @@ theorem ofObj_def (X : C) : ofObj R C X = ofObjShift R C X 0 := rfl
 theorem karoubi_idem_val {ι : Type} [DecidableEq ι] [AddMonoid ι] {D : Type u} [Category.{v} D]
     [Preadditive D] [Linear R D] [GradedLinear R ι D] (P : Karoubi (DegreeZeroSlice R ι D)) :
     (P.p.1 : P.X.obj ⟶ P.X.obj) ≫ P.p.1 = P.p.1 := congrArg Subtype.val P.idem
+
 /-- Underlying absorption `P.p.1 ≫ f.f.1 ≫ Q.p.1 = f.f.1` in `Karoubi (DegreeZeroSlice ...)`. -/
 theorem karoubi_comm_val {ι : Type} [DecidableEq ι] [AddMonoid ι] {D : Type u} [Category.{v} D]
     [Preadditive D] [Linear R D] [GradedLinear R ι D] {P Q : Karoubi (DegreeZeroSlice R ι D)}
@@ -288,18 +301,22 @@ def fromEffective : EffectiveMotive R ℤ C ⥤ PureMotive R C where
 theorem fromEffective_def (M : EffectiveMotive R ℤ C) :
     ((fromEffective R C).obj M).X = ⟨⟨M.X.obj, 0⟩⟩ ∧
       (((fromEffective R C).obj M).p.1 : M.X.obj ⟶ M.X.obj) = M.p.1 := ⟨rfl, rfl⟩
+
 /-- Underlying object of `(PureMotive.fromEffective R C).obj M`. -/
 @[simp, grind =] theorem fromEffective_obj_X (M : EffectiveMotive R ℤ C) :
     ((fromEffective R C).obj M).X = ⟨⟨M.X.obj, 0⟩⟩ := rfl
+
 /-- Underlying idempotent morphism of `(PureMotive.fromEffective R C).obj M`. -/
 @[simp, grind =] theorem fromEffective_obj_p_val (M : EffectiveMotive R ℤ C) :
     (((fromEffective R C).obj M).p.1 : M.X.obj ⟶ M.X.obj) = M.p.1 := rfl
+
 /-- Underlying morphism of `(PureMotive.fromEffective R C).map f`. -/
 @[simp, grind =] theorem fromEffective_map_f_val {M N : EffectiveMotive R ℤ C} (f : M ⟶ N) :
     (((fromEffective R C).map f).f.1 : M.X.obj ⟶ N.X.obj) = f.f.1 := rfl
 
 /-- `PureMotive.fromEffective` is additive. -/
 instance instAdditiveFromEffective : (fromEffective R C).Additive where map_add := rfl
+
 /-- `PureMotive.fromEffective` is `R`-linear. -/
 instance instLinearFromEffective : (fromEffective R C).Linear R where map_smul _ _ := rfl
 
@@ -317,6 +334,7 @@ def fullyFaithfulFromEffective : (fromEffective R C).FullyFaithful where
 
 /-- `PureMotive.fromEffective` is full. -/
 instance instFullFromEffective : (fromEffective R C).Full := (fullyFaithfulFromEffective R C).full
+
 /-- `PureMotive.fromEffective` is faithful. -/
 instance instFaithfulFromEffective : (fromEffective R C).Faithful :=
   (fullyFaithfulFromEffective R C).faithful
@@ -338,18 +356,22 @@ def tateTwist (r : ℤ) : PureMotive R C ⥤ PureMotive R C where
 theorem tateTwist_def (r : ℤ) (M : PureMotive R C) :
     ((tateTwist R C r).obj M).X = ⟨⟨M.X.obj.obj, M.X.obj.shift + r⟩⟩ ∧
       (((tateTwist R C r).obj M).p.1 : M.X.obj.obj ⟶ M.X.obj.obj) = M.p.1 := ⟨rfl, rfl⟩
+
 /-- Underlying object of `(PureMotive.tateTwist R C r).obj M`. -/
 @[simp, grind =] theorem tateTwist_obj_X (r : ℤ) (M : PureMotive R C) :
     ((tateTwist R C r).obj M).X = ⟨⟨M.X.obj.obj, M.X.obj.shift + r⟩⟩ := rfl
+
 /-- Underlying idempotent morphism of `(PureMotive.tateTwist R C r).obj M`. -/
 @[simp, grind =] theorem tateTwist_obj_p_val (r : ℤ) (M : PureMotive R C) :
     (((tateTwist R C r).obj M).p.1 : M.X.obj.obj ⟶ M.X.obj.obj) = M.p.1 := rfl
+
 /-- Underlying morphism of `(PureMotive.tateTwist R C r).map f`. -/
 @[simp, grind =] theorem tateTwist_map_f_val (r : ℤ) {M N : PureMotive R C} (f : M ⟶ N) :
     (((tateTwist R C r).map f).f.1 : M.X.obj.obj ⟶ N.X.obj.obj) = f.f.1 := rfl
 
 /-- `PureMotive.tateTwist R C r` is additive. -/
 instance instAdditiveTateTwist (r : ℤ) : (tateTwist R C r).Additive where map_add := rfl
+
 /-- `PureMotive.tateTwist R C r` is `R`-linear. -/
 instance instLinearTateTwist (r : ℤ) : (tateTwist R C r).Linear R where map_smul _ _ := rfl
 
@@ -379,6 +401,7 @@ def tateTwistZeroIso : tateTwist R C 0 ≅ 𝟭 (PureMotive R C) :=
 /-- Underlying morphism of `(tateTwistZeroIso R C).hom.app M`. -/
 @[simp, grind =] theorem tateTwistZeroIso_hom_app_f_val (M : PureMotive R C) :
     (((tateTwistZeroIso R C).hom.app M).f.1 : M.X.obj.obj ⟶ M.X.obj.obj) = M.p.1 := rfl
+
 /-- Underlying morphism of `(tateTwistZeroIso R C).inv.app M`. -/
 @[simp, grind =] theorem tateTwistZeroIso_inv_app_f_val (M : PureMotive R C) :
     (((tateTwistZeroIso R C).inv.app M).f.1 : M.X.obj.obj ⟶ M.X.obj.obj) = M.p.1 := rfl
@@ -405,6 +428,7 @@ def tateTwistCompIso (r s : ℤ) :
 /-- Underlying morphism of `(tateTwistCompIso R C r s).hom.app M`. -/
 @[simp, grind =] theorem tateTwistCompIso_hom_app_f_val (r s : ℤ) (M : PureMotive R C) :
     (((tateTwistCompIso R C r s).hom.app M).f.1 : M.X.obj.obj ⟶ M.X.obj.obj) = M.p.1 := rfl
+
 /-- Underlying morphism of `(tateTwistCompIso R C r s).inv.app M`. -/
 @[simp, grind =] theorem tateTwistCompIso_inv_app_f_val (r s : ℤ) (M : PureMotive R C) :
     (((tateTwistCompIso R C r s).inv.app M).f.1 : M.X.obj.obj ⟶ M.X.obj.obj) = M.p.1 := rfl
@@ -420,9 +444,11 @@ def tateTwistEquivalence (r : ℤ) : PureMotive R C ≌ PureMotive R C :=
 theorem tateTwistEquivalence_def (r : ℤ) :
     (tateTwistEquivalence R C r).functor = tateTwist R C r ∧
       (tateTwistEquivalence R C r).inverse = tateTwist R C (-r) := ⟨rfl, rfl⟩
+
 /-- Forward functor of `PureMotive.tateTwistEquivalence R C r`. -/
 @[simp, grind =] theorem tateTwistEquivalence_functor (r : ℤ) :
     (tateTwistEquivalence R C r).functor = tateTwist R C r := rfl
+
 /-- Inverse functor of `PureMotive.tateTwistEquivalence R C r`. -/
 @[simp, grind =] theorem tateTwistEquivalence_inverse (r : ℤ) :
     (tateTwistEquivalence R C r).inverse = tateTwist R C (-r) := rfl
@@ -453,6 +479,7 @@ def homOfObjShiftTateTwistLinearEquiv (M : PureMotive R C) (U : C) (r m : ℤ) :
 @[simp, grind =] theorem homOfObjShiftTateTwistLinearEquiv_apply
     (M : PureMotive R C) (U : C) (r m : ℤ) (f : ofObjShift R C U m ⟶ (tateTwist R C r).obj M) :
     ((homOfObjShiftTateTwistLinearEquiv R C M U r m f).f.1 : U ⟶ M.X.obj.obj) = f.f.1 := rfl
+
 /-- Underlying morphism formula for the inverse of
 `PureMotive.homOfObjShiftTateTwistLinearEquiv`. -/
 @[simp, grind =] theorem homOfObjShiftTateTwistLinearEquiv_symm_apply
@@ -505,6 +532,7 @@ def InRetractBiproductSpan (G : ObjectProperty M) : ObjectProperty M :=
 theorem inRetractBiproductSpan_def (G : ObjectProperty M) : InRetractBiproductSpan G =
     fun X ↦ ∃ (I : Type) (_ : Fintype I) (g : I → M) (_ : HasBiproduct g),
       (∀ i, G (g i)) ∧ Nonempty (Retract X (⨁ g)) := rfl
+
 /-- Membership characterization for `InRetractBiproductSpan G X`. -/
 @[grind =] theorem inRetractBiproductSpan_iff (G : ObjectProperty M) (X : M) :
     InRetractBiproductSpan G X ↔ ∃ (I : Type) (_ : Fintype I) (g : I → M) (_ : HasBiproduct g),
@@ -748,6 +776,7 @@ theorem ofObjShift_def (X : C) (m : ℤ) : ofObjShift R C X m =
 
 /-- The unshifted geometric pure motive `𝔥^⊕(X) := 𝔥^⊕(X)(0)` in `AdditivePureMotive R C`. -/
 noncomputable def ofObj (X : C) : AdditivePureMotive R C := ofObjShift R C X 0
+
 /-- Structural unfolding of `AdditivePureMotive.ofObj`. -/
 theorem ofObj_def (X : C) : ofObj R C X = ofObjShift R C X 0 := rfl
 
@@ -765,6 +794,7 @@ theorem tateTwist_def (r : ℤ) : tateTwist R C r = (functorExtension₂ _ _).ob
 noncomputable instance instLinearTateTwist (r : ℤ) : (tateTwist R C r).Linear R :=
   inferInstanceAs (((functorExtension₂ _ _).obj
     (DegreeZeroSlice.mapGraded R ℤ (GradedShiftClosure.shiftFunctor C r)).mapMat_).Linear R)
+
 /-- `AdditivePureMotive.tateTwist R C r` is additive. -/
 instance instAdditiveTateTwist (r : ℤ) : (tateTwist R C r).Additive where
   map_add := by intros; ext; rfl
@@ -791,6 +821,7 @@ noncomputable def ofObjShiftHomLinearEquiv (X Y : C) (m n : ℤ) :
 @[simp, grind =] theorem coe_ofObjShiftHomLinearEquiv_apply (X Y : C) (m n : ℤ)
     (f : ofObjShift R C X m ⟶ ofObjShift R C Y n) :
     ((ofObjShiftHomLinearEquiv R C X Y m n f).1 : X ⟶ Y) = (f.f PUnit.unit PUnit.unit).1 := rfl
+
 /-- Underlying morphism formula for the inverse of
 `AdditivePureMotive.ofObjShiftHomLinearEquiv`. -/
 @[simp, grind =] theorem ofObjShiftHomLinearEquiv_symm_apply_val (X Y : C) (m n : ℤ)
@@ -838,6 +869,7 @@ theorem dualBasisBiproductIso_def {I : Type} [Fintype I] [DecidableEq I]
     (hαβ : ∀ i j, α i ≫ β j = if h : i = j then eqToHom (by subst h; rfl) else 0)
     (hsum : ∑ i : I, β i ≫ α i = 𝟙 M) :
     (dualBasisBiproductIso M U s α β hαβ hsum).hom = biproduct.lift β := rfl
+
 /-- Inverse morphism of `AdditivePureMotive.dualBasisBiproductIso`. -/
 @[simp, grind =] theorem dualBasisBiproductIso_inv {I : Type} [Fintype I] [DecidableEq I]
     (M : AdditivePureMotive R C) (U : I → C) (s : I → ℤ)

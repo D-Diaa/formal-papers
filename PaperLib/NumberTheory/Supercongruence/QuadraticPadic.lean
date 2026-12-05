@@ -644,9 +644,11 @@ scoped instance instCompleteSpacePadicInt (p : ℕ) [Fact p.Prime] (a b : ℤ_[p
 @[scoped fun_prop] theorem continuous_re_padicInt {p : ℕ} [Fact p.Prime] {a b : ℤ_[p]} :
     Continuous (re : QuadraticAlgebra ℤ_[p] a b → ℤ_[p]) :=
   continuous_fst.comp (equivProdIsometryEquiv a b).continuous
+
 @[scoped fun_prop] theorem continuous_im_padicInt {p : ℕ} [Fact p.Prime] {a b : ℤ_[p]} :
     Continuous (im : QuadraticAlgebra ℤ_[p] a b → ℤ_[p]) :=
   continuous_snd.comp (equivProdIsometryEquiv a b).continuous
+
 @[scoped fun_prop] theorem continuous_mk_padicInt {p : ℕ} [Fact p.Prime] {a b : ℤ_[p]} :
     Continuous (fun q : ℤ_[p] × ℤ_[p] ↦ (⟨q.1, q.2⟩ : QuadraticAlgebra ℤ_[p] a b)) :=
   (equivProdIsometryEquiv a b).symm.continuous
@@ -717,40 +719,53 @@ instance instDecidableIsModIntegral (M : ℕ) (z : QuadraticAlgebra ℚ a b) :
 
 theorem isModIntegral_def (M : ℕ) (z : QuadraticAlgebra ℚ a b) :
     IsModIntegral M z = (Rat.IsModIntegral M z.re ∧ Rat.IsModIntegral M z.im) := rfl
+
 @[simp, grind =] theorem isModIntegral_iff {M : ℕ} {z : QuadraticAlgebra ℚ a b} :
     IsModIntegral M z ↔ Rat.IsModIntegral M z.re ∧ Rat.IsModIntegral M z.im := Iff.rfl
+
 theorem isModIntegral_zero (M : ℕ) : IsModIntegral M (0 : QuadraticAlgebra ℚ a b) :=
   ⟨Rat.isModIntegral_zero M, Rat.isModIntegral_zero M⟩
+
 theorem isModIntegral_one (M : ℕ) : IsModIntegral M (1 : QuadraticAlgebra ℚ a b) :=
   ⟨Rat.isModIntegral_one M, Rat.isModIntegral_zero M⟩
+
 theorem isModIntegral_intCast (M : ℕ) (n : ℤ) : IsModIntegral M (n : QuadraticAlgebra ℚ a b) :=
   ⟨Rat.isModIntegral_intCast M n, Rat.isModIntegral_zero M⟩
+
 theorem isModIntegral_natCast (M n : ℕ) : IsModIntegral M (n : QuadraticAlgebra ℚ a b) :=
   ⟨Rat.isModIntegral_natCast M n, Rat.isModIntegral_zero M⟩
+
 theorem isModIntegral_omega (M : ℕ) : IsModIntegral M (ω : QuadraticAlgebra ℚ a b) :=
   ⟨Rat.isModIntegral_zero M, Rat.isModIntegral_one M⟩
+
 theorem IsModIntegral.neg {M : ℕ} {z : QuadraticAlgebra ℚ a b} (hz : IsModIntegral M z) :
     IsModIntegral M (-z) := ⟨hz.1.neg, hz.2.neg⟩
+
 theorem IsModIntegral.add {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegral M x)
     (hy : IsModIntegral M y) : IsModIntegral M (x + y) := ⟨hx.1.add hy.1, hx.2.add hy.2⟩
+
 theorem IsModIntegral.sub {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegral M x)
     (hy : IsModIntegral M y) : IsModIntegral M (x - y) := ⟨hx.1.sub hy.1, hx.2.sub hy.2⟩
+
 theorem IsModIntegral.mul {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegral M x) (hy : IsModIntegral M y) :
     IsModIntegral M (x * y) :=
   ⟨(hx.1.mul hy.1).add ((ha.mul hx.2).mul hy.2),
    ((hx.1.mul hy.2).add (hx.2.mul hy.1)).add ((hb.mul hx.2).mul hy.2)⟩
+
 theorem IsModIntegral.pow {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     {z : QuadraticAlgebra ℚ a b} (hz : IsModIntegral M z) (n : ℕ) : IsModIntegral M (z ^ n) := by
   induction n with
   | zero => rw [pow_zero]; exact isModIntegral_one M
   | succ n ih => rw [pow_succ]; exact ih.mul ha hb hz
+
 theorem isModIntegral_sum {ι : Type*} {M : ℕ} (s : Finset ι) (f : ι → QuadraticAlgebra ℚ a b)
     (hf : ∀ i ∈ s, IsModIntegral M (f i)) : IsModIntegral M (∑ i ∈ s, f i) := by
   rw [isModIntegral_iff, show (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re from map_sum (reₗ a b) f s,
     show (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im from map_sum (imₗ a b) f s]
   exact ⟨Rat.isModIntegral_sum s _ fun i hi ↦ (hf i hi).1,
     Rat.isModIntegral_sum s _ fun i hi ↦ (hf i hi).2⟩
+
 theorem isModIntegral_prod {ι : Type*} {M : ℕ} (ha : Rat.IsModIntegral M a)
     (hb : Rat.IsModIntegral M b) (s : Finset ι) (f : ι → QuadraticAlgebra ℚ a b)
     (hf : ∀ i ∈ s, IsModIntegral M (f i)) : IsModIntegral M (∏ i ∈ s, f i) := by
@@ -761,6 +776,7 @@ theorem isModIntegral_prod {ι : Type*} {M : ℕ} (ha : Rat.IsModIntegral M a)
     rw [Finset.prod_insert hj]
     exact (hf j (Finset.mem_insert_self j s)).mul ha hb
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 theorem IsModIntegral.star {M : ℕ} (hb : Rat.IsModIntegral M b) {z : QuadraticAlgebra ℚ a b}
     (hz : IsModIntegral M z) : IsModIntegral M (star z) := ⟨hz.1.add (hb.mul hz.2), hz.2.neg⟩
 
@@ -782,44 +798,59 @@ instance instDecidableQModEq (M : ℕ) (x y : QuadraticAlgebra ℚ a b) : Decida
 
 theorem qModEq_def (M : ℕ) (x y : QuadraticAlgebra ℚ a b) :
     QModEq M x y = (Rat.QModEq M x.re y.re ∧ Rat.QModEq M x.im y.im) := rfl
+
 @[simp, grind =] theorem qModEq_iff {M : ℕ} {x y : QuadraticAlgebra ℚ a b} :
     QModEq M x y ↔ Rat.QModEq M x.re y.re ∧ Rat.QModEq M x.im y.im := Iff.rfl
+
 @[refl] theorem QModEq.refl (M : ℕ) (x : QuadraticAlgebra ℚ a b) : QModEq M x x :=
   ⟨Rat.QModEq.refl M x.re, Rat.QModEq.refl M x.im⟩
+
 @[symm] theorem QModEq.symm {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (h : QModEq M x y) :
     QModEq M y x := ⟨h.1.symm, h.2.symm⟩
+
 @[trans] theorem QModEq.trans {M : ℕ} {x y z : QuadraticAlgebra ℚ a b}
     (h₁ : QModEq M x y) (h₂ : QModEq M y z) : QModEq M x z := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
+
 theorem QModEq.congr {M : ℕ} {x₁ y₁ x₂ y₂ : QuadraticAlgebra ℚ a b}
     (h : QModEq M x₁ y₁) (hx : x₁ = x₂) (hy : y₁ = y₂) : QModEq M x₂ y₂ := hx ▸ hy ▸ h
+
 theorem QModEq.add {M : ℕ} {x₁ y₁ x₂ y₂ : QuadraticAlgebra ℚ a b}
     (h₁ : QModEq M x₁ y₁) (h₂ : QModEq M x₂ y₂) : QModEq M (x₁ + x₂) (y₁ + y₂) :=
   ⟨h₁.1.add h₂.1, h₁.2.add h₂.2⟩
+
 theorem QModEq.neg {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (h : QModEq M x y) :
     QModEq M (-x) (-y) := ⟨h.1.neg, h.2.neg⟩
+
 theorem QModEq.sub {M : ℕ} {x₁ y₁ x₂ y₂ : QuadraticAlgebra ℚ a b}
     (h₁ : QModEq M x₁ y₁) (h₂ : QModEq M x₂ y₂) : QModEq M (x₁ - x₂) (y₁ - y₂) :=
   ⟨h₁.1.sub h₂.1, h₁.2.sub h₂.2⟩
+
 theorem QModEq.of_dvd {d M : ℕ} (hd : d ∣ M) {x y : QuadraticAlgebra ℚ a b} (h : QModEq M x y) :
     QModEq d x y := ⟨h.1.of_dvd hd, h.2.of_dvd hd⟩
+
 theorem QModEq.isModIntegral_left {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (h : QModEq M x y)
     (hy : IsModIntegral M y) : IsModIntegral M x :=
   ⟨h.1.isModIntegral_left hy.1, h.2.isModIntegral_left hy.2⟩
+
 theorem QModEq.isModIntegral_right {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (h : QModEq M x y)
     (hx : IsModIntegral M x) : IsModIntegral M y :=
   ⟨h.1.isModIntegral_right hx.1, h.2.isModIntegral_right hx.2⟩
+
 theorem QModEq.mul_left {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     {c x y : QuadraticAlgebra ℚ a b} (hc : IsModIntegral M c) (h : QModEq M x y) :
     QModEq M (c * x) (c * y) :=
   ⟨(h.1.mul_left hc.1).add (h.2.mul_left (ha.mul hc.2)),
    ((h.2.mul_left hc.1).add (h.1.mul_left hc.2)).add (h.2.mul_left (hb.mul hc.2))⟩
+
 theorem QModEq.mul_right {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     {c x y : QuadraticAlgebra ℚ a b} (hc : IsModIntegral M c) (h : QModEq M x y) :
     QModEq M (x * c) (y * c) := by rw [mul_comm x c, mul_comm y c]; exact h.mul_left ha hb hc
+
 theorem QModEq.mul {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     {x₁ y₁ x₂ y₂ : QuadraticAlgebra ℚ a b} (hx₁ : IsModIntegral M x₁)
     (hy₂ : IsModIntegral M y₂) (h₁ : QModEq M x₁ y₁) (h₂ : QModEq M x₂ y₂) :
     QModEq M (x₁ * x₂) (y₁ * y₂) := (h₂.mul_left ha hb hx₁).trans (h₁.mul_right ha hb hy₂)
+
 theorem QModEq.pow {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegral M x) (h : QModEq M x y) (n : ℕ) :
     QModEq M (x ^ n) (y ^ n) := by
@@ -827,6 +858,7 @@ theorem QModEq.pow {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegra
   induction n with
   | zero => exact QModEq.refl M 1
   | succ n ih => rw [pow_succ, pow_succ]; exact ih.mul ha hb (hx.pow ha hb n) hy h
+
 theorem QModEq.sum {ι : Type*} {M : ℕ} (s : Finset ι) {f g : ι → QuadraticAlgebra ℚ a b}
     (h : ∀ i ∈ s, QModEq M (f i) (g i)) : QModEq M (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
   rw [qModEq_iff, show (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re from map_sum (reₗ a b) f s,
@@ -834,6 +866,7 @@ theorem QModEq.sum {ι : Type*} {M : ℕ} (s : Finset ι) {f g : ι → Quadrati
     show (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im from map_sum (imₗ a b) f s,
     show (∑ i ∈ s, g i).im = ∑ i ∈ s, (g i).im from map_sum (imₗ a b) g s]
   exact ⟨Rat.QModEq.sum s fun i hi ↦ (h i hi).1, Rat.QModEq.sum s fun i hi ↦ (h i hi).2⟩
+
 theorem QModEq.prod {ι : Type*} {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Rat.IsModIntegral M b)
     (s : Finset ι) {f g : ι → QuadraticAlgebra ℚ a b} (hf : ∀ i ∈ s, IsModIntegral M (f i))
     (h : ∀ i ∈ s, QModEq M (f i) (g i)) : QModEq M (∏ i ∈ s, f i) (∏ i ∈ s, g i) := by
@@ -847,6 +880,7 @@ theorem QModEq.prod {ι : Type*} {M : ℕ} (ha : Rat.IsModIntegral M a) (hb : Ra
       (h i (hSub i hi)).isModIntegral_right (hf i (hSub i hi))
     exact (h j (Finset.mem_insert_self j s)).mul ha hb (hf j (Finset.mem_insert_self j s)) hgInt
       (ih (fun i hi ↦ hf i (hSub i hi)) (fun i hi ↦ h i (hSub i hi)))
+
 theorem QModEq.mul_prime_pow_modulus {p k m : ℕ} (hm : 1 ≤ m) {x y : QuadraticAlgebra ℚ a b}
     (h : QModEq (p ^ m) x y) :
     QModEq (p ^ (k + m)) ((p : QuadraticAlgebra ℚ a b) ^ k * x)
@@ -861,6 +895,7 @@ theorem QModEq.mul_prime_pow_modulus {p k m : ℕ} (hm : 1 ≤ m) {x y : Quadrat
     simp only [hp, im_mul, algebraMap_re, algebraMap_im, mul_zero, zero_mul, add_zero]
   rw [qModEq_iff, hr, hr, hi, hi]
   exact ⟨h.1.mul_prime_pow_modulus (k := k) hm, h.2.mul_prime_pow_modulus (k := k) hm⟩
+
 /-- Cancelling a nonzero natural factor $p$ from both terms and the modulus in
 `QuadraticAlgebra.QModEq`. -/
 theorem QModEq.cancel_natCast_modulus {p M : ℕ} (hp0 : p ≠ 0) {x y : QuadraticAlgebra ℚ a b}
@@ -883,20 +918,27 @@ variable {a b : ℤ}
 
 theorem zmodOf_def (M : ℕ) (z : QuadraticAlgebra ℚ a b) :
     zmodOf M z = ⟨Rat.zmodOf M z.re, Rat.zmodOf M z.im⟩ := rfl
+
 @[simp, grind =] theorem re_zmodOf (M : ℕ) (z : QuadraticAlgebra ℚ a b) :
     (zmodOf M z).re = Rat.zmodOf M z.re := rfl
+
 @[simp, grind =] theorem im_zmodOf (M : ℕ) (z : QuadraticAlgebra ℚ a b) :
     (zmodOf M z).im = Rat.zmodOf M z.im := rfl
+
 @[simp] theorem zmodOf_zero (M : ℕ) : zmodOf M (0 : QuadraticAlgebra ℚ a b) = 0 := by
   ext <;> simp [Rat.zmodOf_def]
+
 @[simp] theorem zmodOf_one (M : ℕ) : zmodOf M (1 : QuadraticAlgebra ℚ a b) = 1 := by
   ext <;> simp [Rat.zmodOf_def]
+
 @[simp] theorem zmodOf_intCast (M : ℕ) (n : ℤ) :
     zmodOf M (n : QuadraticAlgebra ℚ a b) = (n : QuadraticAlgebra (ZMod M) a b) := by
   ext <;> simp [Rat.zmodOf_def]
+
 @[simp] theorem zmodOf_natCast (M n : ℕ) :
     zmodOf M (n : QuadraticAlgebra ℚ a b) = (n : QuadraticAlgebra (ZMod M) a b) := by
   ext <;> simp [Rat.zmodOf_def]
+
 @[simp] theorem zmodOf_omega (M : ℕ) : zmodOf M (ω : QuadraticAlgebra ℚ a b) = ω := by
   ext <;> simp [Rat.zmodOf_def]
 
@@ -928,6 +970,7 @@ private lemma rat_zmodOf_mul {M : ℕ} {x y : ℚ} (hx : Rat.IsModIntegral M x)
 theorem zmodOf_add {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegral M x)
     (hy : IsModIntegral M y) : zmodOf M (x + y) = zmodOf M x + zmodOf M y := by
   ext <;> simp [Rat.zmodOf_add hx.1 hy.1, Rat.zmodOf_add hx.2 hy.2]
+
 theorem zmodOf_mul {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegral M x)
     (hy : IsModIntegral M y) : zmodOf M (x * y) = zmodOf M x * zmodOf M y := by
   have ha := Rat.isModIntegral_intCast M a; have hb := Rat.isModIntegral_intCast M b
@@ -938,6 +981,7 @@ theorem zmodOf_mul {M : ℕ} {x y : QuadraticAlgebra ℚ a b} (hx : IsModIntegra
       Rat.zmodOf_add (hx.1.mul hy.2) (hx.2.mul hy.1), rat_zmodOf_mul hx.1 hy.2,
       rat_zmodOf_mul hx.2 hy.1, rat_zmodOf_mul (hb.mul hx.2) hy.2, rat_zmodOf_mul hb hx.2,
       Rat.zmodOf_intCast]
+
 theorem zmodOf_sum {ι : Type*} {M : ℕ} (s : Finset ι) (f : ι → QuadraticAlgebra ℚ a b)
     (hf : ∀ i ∈ s, IsModIntegral M (f i)) :
     zmodOf M (∑ i ∈ s, f i) = ∑ i ∈ s, zmodOf M (f i) := by
@@ -946,6 +990,7 @@ theorem zmodOf_sum {ι : Type*} {M : ℕ} (s : Finset ι) (f : ι → QuadraticA
     show (∑ i ∈ s, zmodOf M (f i)).re = ∑ i ∈ s, (zmodOf M (f i)).re from map_sum (reₗ _ _) _ s,
     show (∑ i ∈ s, zmodOf M (f i)).im = ∑ i ∈ s, (zmodOf M (f i)).im from map_sum (imₗ _ _) _ s,
     Rat.zmodOf_sum s _ fun i hi ↦ (hf i hi).1, Rat.zmodOf_sum s _ fun i hi ↦ (hf i hi).2]
+
 theorem zmodOf_prod {ι : Type*} {M : ℕ} (s : Finset ι) (f : ι → QuadraticAlgebra ℚ a b)
     (hf : ∀ i ∈ s, IsModIntegral M (f i)) :
     zmodOf M (∏ i ∈ s, f i) = ∏ i ∈ s, zmodOf M (f i) := by
@@ -981,8 +1026,10 @@ section PadicLiftAndGaussianBridge
 
 theorem toPadic_def (p : ℕ) [Fact p.Prime] (a b : ℤ) (z : QuadraticAlgebra ℚ a b) :
     toPadic p a b z = ⟨(z.re : ℚ_[p]), (z.im : ℚ_[p])⟩ := rfl
+
 @[simp, grind =] theorem re_toPadic (p : ℕ) [Fact p.Prime] (a b : ℤ)
     (z : QuadraticAlgebra ℚ a b) : (toPadic p a b z).re = (z.re : ℚ_[p]) := rfl
+
 @[simp, grind =] theorem im_toPadic (p : ℕ) [Fact p.Prime] (a b : ℤ)
     (z : QuadraticAlgebra ℚ a b) : (toPadic p a b z).im = (z.im : ℚ_[p]) := rfl
 
@@ -996,9 +1043,11 @@ theorem toPadic_def (p : ℕ) [Fact p.Prime] (a b : ℤ) (z : QuadraticAlgebra �
 @[simp, grind =] theorem coe_re_padicLift {p : ℕ} [Fact p.Prime] {a b : ℤ}
     (z : QuadraticAlgebra ℚ a b) (hz : IsModIntegral p z) :
     ((padicLift z hz).re : ℚ_[p]) = (z.re : ℚ_[p]) := rfl
+
 @[simp, grind =] theorem coe_im_padicLift {p : ℕ} [Fact p.Prime] {a b : ℤ}
     (z : QuadraticAlgebra ℚ a b) (hz : IsModIntegral p z) :
     ((padicLift z hz).im : ℚ_[p]) = (z.im : ℚ_[p]) := rfl
+
 theorem mapRingHom_padicLift {p : ℕ} [Fact p.Prime] {a b : ℤ}
     (z : QuadraticAlgebra ℚ a b) (hz : IsModIntegral p z) :
     mapRingHom (algebraMap ℤ_[p] ℚ_[p]) (a : ℤ_[p]) (b : ℤ_[p]) (padicLift z hz) =
@@ -1058,12 +1107,16 @@ theorem qModEq_prime_pow_iff_dvd_padicLift {p r : ℕ} [Fact p.Prime] {a b : ℤ
 
 @[simp, grind =] theorem re_gaussianIntEquiv (z : QuadraticAlgebra ℤ (-1) 0) :
     (gaussianIntEquiv z).re = z.re := rfl
+
 @[simp, grind =] theorem im_gaussianIntEquiv (z : QuadraticAlgebra ℤ (-1) 0) :
     (gaussianIntEquiv z).im = z.im := rfl
+
 @[simp, grind =] theorem re_gaussianIntEquiv_symm (z : GaussianInt) :
     (gaussianIntEquiv.symm z).re = z.re := rfl
+
 @[simp, grind =] theorem im_gaussianIntEquiv_symm (z : GaussianInt) :
     (gaussianIntEquiv.symm z).im = z.im := rfl
+
 @[simp] theorem gaussianIntEquiv_omega :
     gaussianIntEquiv (ω : QuadraticAlgebra ℤ (-1) 0) = ⟨0, 1⟩ := rfl
 
@@ -1080,10 +1133,13 @@ theorem qModEq_prime_pow_iff_dvd_padicLift {p r : ℕ} [Fact p.Prime] {a b : ℤ
 
 theorem toComplex_apply (z : QuadraticAlgebra ℚ (-1) 0) :
     toComplex z = (z.re : ℂ) + (z.im : ℂ) * Complex.I := rfl
+
 @[simp, grind =] theorem re_toComplex (z : QuadraticAlgebra ℚ (-1) 0) :
     (toComplex z).re = (z.re : ℝ) := by simp [toComplex_apply]
+
 @[simp, grind =] theorem im_toComplex (z : QuadraticAlgebra ℚ (-1) 0) :
     (toComplex z).im = (z.im : ℝ) := by simp [toComplex_apply]
+
 @[simp] theorem toComplex_omega : toComplex (ω : QuadraticAlgebra ℚ (-1) 0) = Complex.I := by
   simp [toComplex_apply]
 
@@ -1150,6 +1206,7 @@ end Finset
 namespace QuadraticAlgebra
 
 local instance instFactPrimeFiveWitness : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 local instance instFactPrimeSevenWitness : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
 
 /-- Positive inertness witness at $p = 7, a = -1, b = 0$. -/

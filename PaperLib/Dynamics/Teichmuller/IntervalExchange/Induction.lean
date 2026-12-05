@@ -35,51 +35,63 @@ variable {𝒜 : Type*} [Fintype 𝒜] [Nonempty 𝒜]
 /-- Type-0 combinatorial update `π' = (π_t, rvCycle(π_b(α_t)) ∘ π_b)` of a permutation pair. -/
 def rvZeroPerm (π : PermPair 𝒜) : PermPair 𝒜 :=
   ⟨π.top, π.bot.trans (rvCycle (π.bot (topRightLabel π)))⟩
+
 /-- Definitional formula for `Dynamics.rvZeroPerm`. -/
 lemma rvZeroPerm_def (π : PermPair 𝒜) :
     rvZeroPerm π = ⟨π.top, π.bot.trans (rvCycle (π.bot (topRightLabel π)))⟩ := rfl
+
 /-- Type-0 Rauzy–Veech induction leaves the top bijection unchanged. -/
 @[simp, grind =] lemma rvZeroPerm_top (π : PermPair 𝒜) :
     (rvZeroPerm π).top = π.top := rfl
+
 /-- Evaluation of the updated bottom bijection `(rvZeroPerm π).bot` on a label `α`. -/
 @[simp, grind =] lemma rvZeroPerm_bot_apply (π : PermPair 𝒜) (α : 𝒜) :
     (rvZeroPerm π).bot α = rvCycle (π.bot (topRightLabel π)) (π.bot α) := rfl
+
 /-- Type-0 length update `λ'_{α_t} = λ_{α_t} - λ_{α_b}`, `λ'_β = λ_β` (`β ≠ α_t`). -/
 noncomputable def rvZeroLen (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) : 𝒜 → ℝ :=
   let := Classical.typeDecidableEq 𝒜
   Function.update ℓ (topRightLabel π) (ℓ (topRightLabel π) - ℓ (botRightLabel π))
+
 /-- Definitional formula for `Dynamics.rvZeroLen`. -/
 lemma rvZeroLen_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) : rvZeroLen π ℓ =
     (let := Classical.typeDecidableEq 𝒜
      Function.update ℓ (topRightLabel π) (ℓ (topRightLabel π) - ℓ (botRightLabel π))) := rfl
+
 /-- Value of `rvZeroLen π ℓ` at the rightmost top label `topRightLabel π`. -/
 @[simp, grind =] lemma rvZeroLen_topRightLabel (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) :
     rvZeroLen π ℓ (topRightLabel π) = ℓ (topRightLabel π) - ℓ (botRightLabel π) := by
   simp [rvZeroLen]
+
 /-- Value of `rvZeroLen π ℓ` at any label other than `topRightLabel π`. -/
 lemma rvZeroLen_of_ne (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) {α : 𝒜} (hα : α ≠ topRightLabel π) :
     rvZeroLen π ℓ α = ℓ α := by simp [rvZeroLen, hα]
+
 /-- One step `ℛ(π, λ) = (π', λ')` of Rauzy–Veech induction (Type 0 or `swap`-conjugate Type 1). -/
 noncomputable def rauzyVeechStep (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) : PermPair 𝒜 × (𝒜 → ℝ) :=
   let := Classical.propDecidable
   if ℓ (botRightLabel π) < ℓ (topRightLabel π) then (rvZeroPerm π, rvZeroLen π ℓ)
   else ((rvZeroPerm π.swap).swap, rvZeroLen π.swap ℓ)
+
 /-- Definitional formula for `Dynamics.rauzyVeechStep`. -/
 lemma rauzyVeechStep_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) : rauzyVeechStep π ℓ =
     (let := Classical.propDecidable; if ℓ (botRightLabel π) < ℓ (topRightLabel π) then
        (rvZeroPerm π, rvZeroLen π ℓ) else ((rvZeroPerm π.swap).swap, rvZeroLen π.swap ℓ)) := rfl
+
 /-- Evaluation of `rauzyVeechStep π ℓ` in the Type-0 case
 `ℓ (botRightLabel π) < ℓ (topRightLabel π)`. -/
 lemma rauzyVeechStep_of_typeZero {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (h : ℓ (botRightLabel π) < ℓ (topRightLabel π)) :
     rauzyVeechStep π ℓ = (rvZeroPerm π, rvZeroLen π ℓ) := by
   rw [rauzyVeechStep_def]; dsimp only; exact ite_eq_left_iff.mpr fun hc ↦ (hc h).elim
+
 /-- Evaluation of `rauzyVeechStep π ℓ` in the Type-1 case
 `ℓ (topRightLabel π) < ℓ (botRightLabel π)`. -/
 lemma rauzyVeechStep_of_typeOne {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (h : ℓ (topRightLabel π) < ℓ (botRightLabel π)) :
     rauzyVeechStep π ℓ = ((rvZeroPerm π.swap).swap, rvZeroLen π.swap ℓ) := by
   rw [rauzyVeechStep_def]; dsimp only; exact ite_eq_right_iff.mpr fun hc ↦ (not_lt.mpr h.le hc).elim
+
 /-- Swap symmetry of `rauzyVeechStep` when `λ_{α_t} ≠ λ_{α_b}`. -/
 theorem rauzyVeechStep_swap {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
@@ -87,22 +99,26 @@ theorem rauzyVeechStep_swap {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · rw [rauzyVeechStep_of_typeZero (by simpa using hlt), rauzyVeechStep_of_typeOne hlt]; simp
   · rw [rauzyVeechStep_of_typeOne (by simpa using hgt), rauzyVeechStep_of_typeZero hgt]; simp
+
 /-- Rauzy–Veech elementary transition matrix `B(π, λ) ∈ SL(ℤ^𝒜)` (`I + E_{α_t, α_b}` or Type 1). -/
 noncomputable def rauzyVeechMatrix (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) : Matrix 𝒜 𝒜 ℤ :=
   let := Classical.propDecidable
   if ℓ (botRightLabel π) < ℓ (topRightLabel π) then elemAddMat (topRightLabel π) (botRightLabel π)
   else elemAddMat (botRightLabel π) (topRightLabel π)
+
 /-- Definitional formula for `Dynamics.rauzyVeechMatrix`. -/
 lemma rauzyVeechMatrix_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) : rauzyVeechMatrix π ℓ =
     (let := Classical.propDecidable; if ℓ (botRightLabel π) < ℓ (topRightLabel π) then
        elemAddMat (topRightLabel π) (botRightLabel π)
      else elemAddMat (botRightLabel π) (topRightLabel π)) := rfl
+
 /-- Evaluation of `rauzyVeechMatrix π ℓ` in the Type-0 case
 `ℓ (botRightLabel π) < ℓ (topRightLabel π)`. -/
 lemma rauzyVeechMatrix_of_typeZero {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (h : ℓ (botRightLabel π) < ℓ (topRightLabel π)) :
     rauzyVeechMatrix π ℓ = elemAddMat (topRightLabel π) (botRightLabel π) := by
   rw [rauzyVeechMatrix_def]; dsimp only; exact ite_eq_left_iff.mpr fun hc ↦ (hc h).elim
+
 /-- Evaluation of `rauzyVeechMatrix π ℓ` in the Type-1 case
 `ℓ (topRightLabel π) < ℓ (botRightLabel π)`. -/
 lemma rauzyVeechMatrix_of_typeOne {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
@@ -110,6 +126,7 @@ lemma rauzyVeechMatrix_of_typeOne {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     rauzyVeechMatrix π ℓ = elemAddMat (botRightLabel π) (topRightLabel π) := by
   rw [rauzyVeechMatrix_def]; dsimp only
   exact ite_eq_right_iff.mpr fun hc ↦ (not_lt.mpr h.le hc).elim
+
 /-- Swap invariance of `rauzyVeechMatrix` when `λ_{α_t} ≠ λ_{α_b}`. -/
 theorem rauzyVeechMatrix_swap {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
@@ -117,11 +134,13 @@ theorem rauzyVeechMatrix_swap {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · rw [rauzyVeechMatrix_of_typeZero (by simpa using hlt), rauzyVeechMatrix_of_typeOne hlt]; rfl
   · rw [rauzyVeechMatrix_of_typeOne (by simpa using hgt), rauzyVeechMatrix_of_typeZero hgt]; rfl
+
 /-- Every entry of the Rauzy–Veech transition matrix `rauzyVeechMatrix π ℓ` is nonnegative. -/
 lemma rauzyVeechMatrix_entry_nonneg (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (α β : 𝒜) :
     0 ≤ rauzyVeechMatrix π ℓ α β := by
   rw [rauzyVeechMatrix_def]; dsimp only
   split_ifs <;> simp only [elemAddMat_apply] <;> split_ifs <;> omega
+
 /-- Every diagonal entry of `rauzyVeechMatrix π ℓ` equals `1` for irreducible `π` with `2 ≤ |𝒜|`. -/
 lemma rauzyVeechMatrix_diag_eq_one {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) (ℓ : 𝒜 → ℝ) (α : 𝒜) : rauzyVeechMatrix π ℓ α α = 1 := by
@@ -130,6 +149,7 @@ lemma rauzyVeechMatrix_diag_eq_one {π : PermPair 𝒜} (hπ : IsIrreduciblePerm
   rw [rauzyVeechMatrix_def]; dsimp only; split_ifs <;> rw [elemAddMat_apply]
   · simp [show ¬ (α = topRightLabel π ∧ α = botRightLabel π) from fun h ↦ hne (h.1 ▸ h.2)]
   · simp [show ¬ (α = botRightLabel π ∧ α = topRightLabel π) from fun h ↦ hne (h.2 ▸ h.1)]
+
 /-- Positivity of the updated length vector `λ'` under a Rauzy–Veech step. -/
 theorem isPosLengthVec_rauzyVeechStep {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (hℓ : IsPosLengthVec ℓ) (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
@@ -142,6 +162,7 @@ theorem isPosLengthVec_rauzyVeechStep {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · rw [rauzyVeechStep_of_typeOne hlt]; exact haux π.swap (by simpa using hlt)
   · rw [rauzyVeechStep_of_typeZero hgt]; exact haux π hgt
+
 /-- Length transition identity `B(π, λ) λ' = λ`. -/
 theorem rauzyVeechMatrix_mulVec_lengths {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
@@ -158,6 +179,7 @@ theorem rauzyVeechMatrix_mulVec_lengths {π : PermPair 𝒜} (hπ : IsIrreducibl
   · have heq := haux π.swap hπ.swap (by simpa using hlt)
     rwa [rauzyVeechMatrix_swap hne, rauzyVeechStep_swap hne] at heq
   · exact haux π hπ hgt
+
 /-- Version of `det_rauzyVeechMatrix` when `[DecidableEq 𝒜]` is in scope. -/
 @[simp, grind =] theorem det_rauzyVeechMatrix_of_decidableEq [DecidableEq 𝒜] {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) (ℓ : 𝒜 → ℝ) :
@@ -166,11 +188,13 @@ theorem rauzyVeechMatrix_mulVec_lengths {π : PermPair 𝒜} (hπ : IsIrreducibl
   rw [rauzyVeechMatrix_def]; dsimp only; split_ifs
   · rw [elemAddMat_eq_transvection]; exact Matrix.det_transvection_of_ne _ _ hne 1
   · rw [elemAddMat_eq_transvection]; exact Matrix.det_transvection_of_ne _ _ hne.symm 1
+
 /-- `det B(π, λ) = 1` for an irreducible permutation pair `π` when `2 ≤ Fintype.card 𝒜`. -/
 theorem det_rauzyVeechMatrix {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) (ℓ : 𝒜 → ℝ) :
     (let := Classical.typeDecidableEq 𝒜; (rauzyVeechMatrix π ℓ).det) = 1 := by
   classical exact det_rauzyVeechMatrix_of_decidableEq hπ hm ℓ
+
 /-- Total length contraction `|λ'| = |λ| - min(λ_{α_t}, λ_{α_b})`. -/
 theorem ietTotalLength_rauzyVeechStep {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
@@ -187,6 +211,7 @@ theorem ietTotalLength_rauzyVeechStep {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · rw [rauzyVeechStep_of_typeOne hlt, haux π.swap, min_eq_left hlt.le]; rfl
   · rw [rauzyVeechStep_of_typeZero hgt, haux π, min_eq_right hgt.le]
+
 /-- Type-0 Rauzy–Veech induction preserves irreducibility of combinatorial permutation pairs. -/
 theorem isIrreduciblePermPair_rvZeroPerm {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) : IsIrreduciblePermPair (rvZeroPerm π) := by
@@ -205,6 +230,7 @@ theorem isIrreduciblePermPair_rvZeroPerm {π : PermPair 𝒜} (hπ : IsIrreducib
   · by_cases hltm : (π.bot α : ℕ) + 1 < Fintype.card 𝒜
     · rw [coe_rvCycle_of_gt_of_lt (by omega) hltm]; omega
     · rw [coe_rvCycle_last (by omega) (by have := (π.bot α).isLt; omega)]; omega
+
 /-- Irreducibility of `(rauzyVeechStep π ℓ).1`. -/
 theorem isIrreduciblePermPair_rauzyVeechStep {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ} (hne : ℓ (topRightLabel π) ≠ ℓ (botRightLabel π)) :
@@ -212,17 +238,21 @@ theorem isIrreduciblePermPair_rauzyVeechStep {π : PermPair 𝒜} (hπ : IsIrred
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · rw [rauzyVeechStep_of_typeOne hlt]; exact (isIrreduciblePermPair_rvZeroPerm hπ.swap hm).swap
   · rw [rauzyVeechStep_of_typeZero hgt]; exact isIrreduciblePermPair_rvZeroPerm hπ hm
+
 private lemma top_lt_topRight {π : PermPair 𝒜} {α : 𝒜} (h : α ≠ topRightLabel π) :
     π.top α < π.top (topRightLabel π) := by
   rw [Fin.lt_def, coe_top_topRightLabel]; exact top_lt_card_sub_one_iff.mpr h
+
 private lemma bot_lt_botRight {π : PermPair 𝒜} {α : 𝒜} (h : α ≠ botRightLabel π) :
     π.bot α < π.bot (botRightLabel π) := by
   rw [Fin.lt_def, coe_bot_botRightLabel]; exact bot_lt_card_sub_one_iff.mpr h
+
 private lemma rvZeroPerm_bot_botRightLabel {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) :
     ((rvZeroPerm π).bot (botRightLabel π) : ℕ) = (π.bot (topRightLabel π) : ℕ) + 1 := by
   have := bot_lt_card_sub_one_iff.mpr (hπ.topRightLabel_ne_botRightLabel hm)
   rw [rvZeroPerm_bot_apply]; exact coe_rvCycle_last (by omega) (coe_bot_botRightLabel π)
+
 private lemma rvZeroPerm_bot_lt_iff_of_ne {π : PermPair 𝒜} {γ δ : 𝒜}
     (hγb : γ ≠ botRightLabel π) (hδb : δ ≠ botRightLabel π) :
     (rvZeroPerm π).bot γ < (rvZeroPerm π).bot δ ↔ π.bot γ < π.bot δ := by
@@ -235,6 +265,7 @@ private lemma rvZeroPerm_bot_lt_iff_of_ne {π : PermPair 𝒜} {γ δ : 𝒜}
   · rw [coe_rvCycle_of_gt_of_lt (by omega) (by omega), coe_rvCycle_of_le h2]; omega
   · rw [coe_rvCycle_of_gt_of_lt (by omega) (by omega),
       coe_rvCycle_of_gt_of_lt (by omega) (by omega)]; omega
+
 private lemma rvZeroPerm_bot_botRightLabel_lt_iff {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {δ : 𝒜} (hδb : δ ≠ botRightLabel π) :
     (rvZeroPerm π).bot (botRightLabel π) < (rvZeroPerm π).bot δ ↔
@@ -244,6 +275,7 @@ private lemma rvZeroPerm_bot_botRightLabel_lt_iff {π : PermPair 𝒜} (hπ : Is
   by_cases h2 : (π.bot δ : ℕ) ≤ (π.bot (topRightLabel π) : ℕ)
   · rw [coe_rvCycle_of_le h2]; omega
   · rw [coe_rvCycle_of_gt_of_lt (by omega) (by omega)]; omega
+
 private lemma rvZeroPerm_bot_lt_botRightLabel_iff {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
     (hm : 2 ≤ Fintype.card 𝒜) {δ : 𝒜} (hδb : δ ≠ botRightLabel π) :
     (rvZeroPerm π).bot δ < (rvZeroPerm π).bot (botRightLabel π) ↔
@@ -253,6 +285,7 @@ private lemma rvZeroPerm_bot_lt_botRightLabel_iff {π : PermPair 𝒜} (hπ : Is
     fun h ↦ hδb ((rvZeroPerm π).bot.injective h)
   exact ⟨fun h ↦ not_lt.mp (fun hc ↦ not_lt.mpr h.le (hiff.mpr hc)),
     fun h ↦ lt_of_le_of_ne (not_lt.mp fun hc ↦ not_lt.mpr h (hiff.mp hc)) hne⟩
+
 private lemma symplectic_congruence_typeZero {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) :
     (elemAddMat (topRightLabel π) (botRightLabel π))ᵀ * ietIntersectionMatrix π *
@@ -318,6 +351,7 @@ private lemma symplectic_congruence_typeZero {π : PermPair 𝒜}
         ite_eq_right_iff.mpr fun h ↦ (hδb h).elim, add_zero, add_zero]
       simp only [ietIntersectionMatrix_apply, rvZeroPerm_top,
         rvZeroPerm_bot_lt_iff_of_ne hγb hδb, rvZeroPerm_bot_lt_iff_of_ne hδb hγb]
+
 /-- Symplectic congruence `B(π, λ)ᵀ Ω^π B(π, λ) = Ω^{π'}` under Rauzy–Veech induction. -/
 theorem transpose_rauzyVeechMatrix_mul_ietIntersectionMatrix {π : PermPair 𝒜}
     (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜) {ℓ : 𝒜 → ℝ}

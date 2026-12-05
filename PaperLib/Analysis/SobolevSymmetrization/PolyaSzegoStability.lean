@@ -237,8 +237,11 @@ private lemma ball_eccCenter_subset_ball2 : ball eccCenter 1 ⊆ ball (0 : E2) 2
   rw [sub_add_cancel, norm_eccCenter] at htri; linarith
 
 private def truncConeProfile (r : ℝ) : ℝ := min (max (3 - r) 0) 1
+
 private def unitConeProfile (r : ℝ) : ℝ := max (1 - r) 0
+
 private def symmPlateauProfile (r : ℝ) : ℝ := truncConeProfile r + unitConeProfile r
+
 private def shiftedPlateau (c x : E2) : ℝ := truncConeProfile ‖x‖ + unitConeProfile ‖x - c‖
 
 private lemma shiftedPlateau_nonneg (c x : E2) : 0 ≤ shiftedPlateau c x :=

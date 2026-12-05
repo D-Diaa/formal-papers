@@ -537,8 +537,10 @@ def pythagoreanSignU : Fin 3 → Matrix (Fin 3) (Fin 3) R
 
 /-- Evaluation of `PaperLib.Matrix.pythagoreanSignU` at $0$. -/
 theorem pythagoreanSignU_zero : pythagoreanSignU R 0 = Matrix.diagonal ![(1 : R), -1, 1] := by rfl
+
 /-- Evaluation of `PaperLib.Matrix.pythagoreanSignU` at $1$. -/
 theorem pythagoreanSignU_one : pythagoreanSignU R 1 = Matrix.diagonal ![(-1 : R), -1, 1] := by rfl
+
 /-- Evaluation of `PaperLib.Matrix.pythagoreanSignU` at $2$. -/
 theorem pythagoreanSignU_two : pythagoreanSignU R 2 = Matrix.diagonal ![(-1 : R), 1, 1] := by rfl
 

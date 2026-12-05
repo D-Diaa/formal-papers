@@ -231,8 +231,10 @@ noncomputable instance instAlgebra : Algebra k (BicharacterGroupAlgebra k G β) 
 
 @[simp] private theorem toTwisted_one :
     (1 : BicharacterGroupAlgebra k G β).toTwisted = 1 := by rfl
+
 @[simp] private theorem toTwisted_mul (x y : BicharacterGroupAlgebra k G β) :
     (x * y).toTwisted = x.toTwisted * y.toTwisted := by rfl
+
 @[simp] private theorem toTwisted_smul (r : k) (x : BicharacterGroupAlgebra k G β) :
     (r • x).toTwisted = r • x.toTwisted := by rfl
 

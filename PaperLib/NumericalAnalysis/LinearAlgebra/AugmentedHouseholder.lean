@@ -76,24 +76,30 @@ theorem strictUpperPart_def {l : ℕ} {R : Type*} [Zero R] (A : Matrix (Fin l) (
 @[simp, grind =] theorem strictUpperPart_apply {l : ℕ} {R : Type*} [Zero R]
     (A : Matrix (Fin l) (Fin l) R) (i j : Fin l) :
     strictUpperPart A i j = if (i : ℕ) < (j : ℕ) then A i j else 0 := rfl
+
 @[simp] theorem strictUpperPart_zero {l : ℕ} {R : Type*} [Zero R] :
     strictUpperPart (0 : Matrix (Fin l) (Fin l) R) = 0 := by ext i j; simp
+
 @[simp] theorem strictUpperPart_one {l : ℕ} {R : Type*} [Zero R] [One R] :
     strictUpperPart (1 : Matrix (Fin l) (Fin l) R) = 0 := by
   ext i j; by_cases h : (i : ℕ) < (j : ℕ)
   · simp [h, one_apply_ne (Fin.ne_of_lt h)]
   · simp [h]
+
 @[simp] theorem strictUpperPart_neg {l : ℕ} {R : Type*} [AddGroup R]
     (A : Matrix (Fin l) (Fin l) R) : strictUpperPart (-A) = -strictUpperPart A := by
   ext i j; by_cases h : (i : ℕ) < (j : ℕ) <;> simp [h]
+
 @[simp] theorem strictUpperPart_add {l : ℕ} {R : Type*} [AddZeroClass R]
     (A B : Matrix (Fin l) (Fin l) R) :
     strictUpperPart (A + B) = strictUpperPart A + strictUpperPart B := by
   ext i j; by_cases h : (i : ℕ) < (j : ℕ) <;> simp [h]
+
 @[simp] theorem strictUpperPart_sub {l : ℕ} {R : Type*} [AddGroup R]
     (A B : Matrix (Fin l) (Fin l) R) :
     strictUpperPart (A - B) = strictUpperPart A - strictUpperPart B := by
   ext i j; by_cases h : (i : ℕ) < (j : ℕ) <;> simp [h]
+
 @[simp] theorem strictUpperPart_smul {l : ℕ} {S R : Type*} [Zero R] [SMulZeroClass S R]
     (c : S) (A : Matrix (Fin l) (Fin l) R) : strictUpperPart (c • A) = c • strictUpperPart A := by
   ext i j; by_cases h : (i : ℕ) < (j : ℕ) <;> simp [h]
@@ -149,12 +155,15 @@ section OrthogonalityLevel
 `‖strictUpperPart (Qᵀ * Q)‖` in the Euclidean operator norm. -/
 noncomputable def orthogonalityLevel {m k : ℕ} (Q : Matrix (Fin m) (Fin k) ℝ) : ℝ :=
   ‖strictUpperPart (Qᵀ * Q)‖
+
 /-- Definitional formula for `Matrix.orthogonalityLevel`. -/
 theorem orthogonalityLevel_def {m k : ℕ} (Q : Matrix (Fin m) (Fin k) ℝ) :
     orthogonalityLevel Q = ‖strictUpperPart (Qᵀ * Q)‖ := rfl
+
 /-- The orthogonality level is always nonnegative. -/
 theorem orthogonalityLevel_nonneg {m k : ℕ} (Q : Matrix (Fin m) (Fin k) ℝ) :
     0 ≤ orthogonalityLevel Q := norm_nonneg _
+
 /-- Since `strictUpperPart 1 = 0`, `orthogonalityLevel Q = ‖strictUpperPart (1 - Qᵀ * Q)‖`. -/
 theorem orthogonalityLevel_eq_norm_strictUpperPart_one_sub {m k : ℕ}
     (Q : Matrix (Fin m) (Fin k) ℝ) :

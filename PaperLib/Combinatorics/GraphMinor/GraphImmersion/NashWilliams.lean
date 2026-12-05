@@ -149,6 +149,7 @@ theorem isImmersionClosed_def (ℱ : Set FinLooplessGraph) :
       ∀ ⦃H G : FinLooplessGraph⦄, G ∈ ℱ → G.graph.HasImmersion H.graph → H ∈ ℱ := Iff.rfl
 
 @[simp] theorem isImmersionClosed_empty : IsImmersionClosed ∅ := fun _ _ h _ ↦ h.elim
+
 @[simp] theorem isImmersionClosed_univ : IsImmersionClosed Set.univ := fun _ _ _ _ ↦ Set.mem_univ _
 
 theorem IsImmersionClosed.inter {ℱ₁ ℱ₂ : Set FinLooplessGraph}

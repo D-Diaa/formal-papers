@@ -67,22 +67,29 @@ def bipartiteFlowVertexEquiv (m n : ℕ) :
     | .inr (.inr (.inl j)) => .col j | .inr (.inr (.inr ())) => .sink
   left_inv v := by cases v <;> rfl
   right_inv x := by rcases x with ⟨⟩ | i | j | ⟨⟩ <;> rfl
+
 @[simp, grind =] lemma bipartiteFlowVertexEquiv_source (m n : ℕ) :
     bipartiteFlowVertexEquiv m n .source = .inl () := rfl
+
 @[simp, grind =] lemma bipartiteFlowVertexEquiv_row {m n : ℕ} (i : Fin m) :
     bipartiteFlowVertexEquiv m n (.row i) = .inr (.inl i) := rfl
+
 @[simp, grind =] lemma bipartiteFlowVertexEquiv_col {m n : ℕ} (j : Fin n) :
     bipartiteFlowVertexEquiv m n (.col j) = .inr (.inr (.inl j)) := rfl
+
 @[simp, grind =] lemma bipartiteFlowVertexEquiv_sink (m n : ℕ) :
     bipartiteFlowVertexEquiv m n .sink = .inr (.inr (.inr ())) := rfl
+
 /-- `BipartiteFlowVertex m n` is finite via `Matrix.bipartiteFlowVertexEquiv`. -/
 instance instFintypeBipartiteFlowVertex (m n : ℕ) : Fintype (BipartiteFlowVertex m n) :=
   Fintype.ofEquiv _ (bipartiteFlowVertexEquiv m n).symm
+
 /-- The bipartite flow network has `m + n + 2` vertices. -/
 theorem card_bipartiteFlowVertex (m n : ℕ) :
     Fintype.card (BipartiteFlowVertex m n) = m + n + 2 := by
   rw [Fintype.card_congr (bipartiteFlowVertexEquiv m n)]
   simp only [Fintype.card_sum, Fintype.card_unit, Fintype.card_fin]; omega
+
 /-- A sum over `BipartiteFlowVertex m n` splits into source, row, column, and sink terms. -/
 theorem sum_bipartiteFlowVertex {m n : ℕ} {M : Type*} [AddCommMonoid M]
     (f : BipartiteFlowVertex m n → M) : ∑ v : BipartiteFlowVertex m n, f v =
@@ -95,6 +102,7 @@ theorem sum_bipartiteFlowVertex {m n : ℕ} {M : Type*} [AddCommMonoid M]
 def BipartiteFlowArrow (m n : ℕ) : BipartiteFlowVertex m n → BipartiteFlowVertex m n → Type
   | .source, .row _ | .row _, .col _ | .col _, .sink => PUnit
   | _, _ => PEmpty
+
 /-- Every arrow type of `Matrix.BipartiteFlowArrow` is finite. -/
 instance instFintypeBipartiteFlowArrow (m n : ℕ) :
     ∀ u v : BipartiteFlowVertex m n, Fintype (BipartiteFlowArrow m n u v)
@@ -102,6 +110,7 @@ instance instFintypeBipartiteFlowArrow (m n : ℕ) :
   | .source, .source | .source, .col _ | .source, .sink | .row _, .source | .row _, .row _
   | .row _, .sink | .col _, .source | .col _, .row _ | .col _, .col _ | .sink, _ =>
     inferInstanceAs (Fintype PEmpty)
+
 /-- Every arrow type of `Matrix.BipartiteFlowArrow` has decidable equality. -/
 instance instDecidableEqBipartiteFlowArrow (m n : ℕ) :
     ∀ u v : BipartiteFlowVertex m n, DecidableEq (BipartiteFlowArrow m n u v)
@@ -115,24 +124,34 @@ variable {m n : ℕ} {M : Type*} [AddCommMonoid M]
 local notation "Arr" => BipartiteFlowArrow m n
 @[simp] private lemma sum_arrow_src_row (i : Fin m) (g : Arr .source (.row i) → M) :
     ∑ e, g e = g PUnit.unit := Fintype.sum_eq_single PUnit.unit fun ⟨⟩ h ↦ (h rfl).elim
+
 @[simp] private lemma sum_arrow_row_col (i : Fin m) (j : Fin n) (g : Arr (.row i) (.col j) → M) :
     ∑ e, g e = g PUnit.unit := Fintype.sum_eq_single PUnit.unit fun ⟨⟩ h ↦ (h rfl).elim
+
 @[simp] private lemma sum_arrow_col_sink (j : Fin n) (g : Arr (.col j) .sink → M) :
     ∑ e, g e = g PUnit.unit := Fintype.sum_eq_single PUnit.unit fun ⟨⟩ h ↦ (h rfl).elim
+
 @[simp] private lemma sum_arrow_to_src (u : BipartiteFlowVertex m n) (g : Arr u .source → M) :
     ∑ e, g e = 0 := by cases u <;> exact Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_from_sink (v : BipartiteFlowVertex m n) (g : Arr .sink v → M) :
     ∑ e, g e = 0 := by cases v <;> exact Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_src_col (j : Fin n) (g : Arr .source (.col j) → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_src_sink (g : Arr .source .sink → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_row_row (i i' : Fin m) (g : Arr (.row i) (.row i') → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_row_sink (i : Fin m) (g : Arr (.row i) .sink → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_col_row (j : Fin n) (i : Fin m) (g : Arr (.col j) (.row i) → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
+
 @[simp] private lemma sum_arrow_col_col (j j' : Fin n) (g : Arr (.col j) (.col j') → M) :
     ∑ e, g e = 0 := Fintype.sum_eq_zero g fun e ↦ nomatch e
 end ArrowSums
@@ -145,17 +164,20 @@ variable {m n : ℕ} {K : Type*} [AddCommGroup K]
 theorem excessAt_bipartiteFlow_source (f : TauCeti.Assignment (BipartiteFlowArrow m n) K) :
     TauCeti.excessAt f .source = -∑ i : Fin m, f (x := .source) (y := .row i) PUnit.unit := by
   simp [TauCeti.excessAt_def, sum_bipartiteFlowVertex]
+
 /-- The excess of an assignment at `row i` is incoming value from `source` minus row outflow. -/
 theorem excessAt_bipartiteFlow_row (f : TauCeti.Assignment (BipartiteFlowArrow m n) K)
     (i : Fin m) : TauCeti.excessAt f (.row i) = f (x := .source) (y := .row i) PUnit.unit -
       ∑ j : Fin n, f (x := .row i) (y := .col j) PUnit.unit := by
   simp [TauCeti.excessAt_def, sum_bipartiteFlowVertex]
+
 /-- The excess of an assignment at `col j` is column inflow minus outgoing value to `sink`. -/
 theorem excessAt_bipartiteFlow_col (f : TauCeti.Assignment (BipartiteFlowArrow m n) K)
     (j : Fin n) : TauCeti.excessAt f (.col j) =
       (∑ i : Fin m, f (x := .row i) (y := .col j) PUnit.unit) -
         f (x := .col j) (y := .sink) PUnit.unit := by
   simp [TauCeti.excessAt_def, sum_bipartiteFlowVertex]
+
 /-- The excess of an assignment at `sink` is the total value entering `sink`. -/
 theorem excessAt_bipartiteFlow_sink (f : TauCeti.Assignment (BipartiteFlowArrow m n) K) :
     TauCeti.excessAt f .sink = ∑ j : Fin n, f (x := .col j) (y := .sink) PUnit.unit := by
@@ -172,13 +194,17 @@ def bipartiteFlowCap (r : Fin m → ℕ) (c : Fin n → ℕ) :
     TauCeti.Assignment (BipartiteFlowArrow m n) ℤ := fun ⦃u v⦄ e ↦
   match u, v, e with
   | .source, .row i, _ => (r i : ℤ) | .row _, .col _, _ => 1 | .col j, .sink, _ => (c j : ℤ)
+
 @[simp, grind =] lemma bipartiteFlowCap_source_row (r : Fin m → ℕ) (c : Fin n → ℕ) (i : Fin m) :
     bipartiteFlowCap r c (x := .source) (y := .row i) PUnit.unit = (r i : ℤ) := rfl
+
 @[simp, grind =] lemma bipartiteFlowCap_row_col (r : Fin m → ℕ) (c : Fin n → ℕ)
     (i : Fin m) (j : Fin n) :
     bipartiteFlowCap r c (x := .row i) (y := .col j) PUnit.unit = 1 := rfl
+
 @[simp, grind =] lemma bipartiteFlowCap_col_sink (r : Fin m → ℕ) (c : Fin n → ℕ) (j : Fin n) :
     bipartiteFlowCap r c (x := .col j) (y := .sink) PUnit.unit = (c j : ℤ) := rfl
+
 /-- The bipartite capacity assignment is pointwise nonnegative. -/
 theorem bipartiteFlowCap_nonneg (r : Fin m → ℕ) (c : Fin n → ℕ) : 0 ≤ bipartiteFlowCap r c := by
   intro u v e; change 0 ≤ bipartiteFlowCap r c e; cases u <;> cases v <;> cases e <;> simp
@@ -187,18 +213,24 @@ theorem bipartiteFlowCap_nonneg (r : Fin m → ℕ) (c : Fin n → ℕ) : 0 ≤ 
 def bipartiteFlowCut (I : Finset (Fin m)) (J : Finset (Fin n)) :
     Finset (BipartiteFlowVertex m n) :=
   insert .source ((I.image BipartiteFlowVertex.row) ∪ (Jᶜ.image BipartiteFlowVertex.col))
+
 lemma bipartiteFlowCut_def (I : Finset (Fin m)) (J : Finset (Fin n)) : bipartiteFlowCut I J =
     insert .source ((I.image BipartiteFlowVertex.row) ∪ (Jᶜ.image BipartiteFlowVertex.col)) := rfl
+
 @[simp] lemma source_mem_bipartiteFlowCut (I : Finset (Fin m)) (J : Finset (Fin n)) :
     BipartiteFlowVertex.source ∈ bipartiteFlowCut I J := by simp [bipartiteFlowCut]
+
 @[simp] lemma sink_notMem_bipartiteFlowCut (I : Finset (Fin m)) (J : Finset (Fin n)) :
     BipartiteFlowVertex.sink ∉ bipartiteFlowCut I J := by simp [bipartiteFlowCut]
+
 @[simp, grind =] lemma row_mem_bipartiteFlowCut (I : Finset (Fin m)) (J : Finset (Fin n))
     (i : Fin m) : BipartiteFlowVertex.row i ∈ bipartiteFlowCut I J ↔ i ∈ I := by
   simp [bipartiteFlowCut]
+
 @[simp, grind =] lemma col_mem_bipartiteFlowCut (I : Finset (Fin m)) (J : Finset (Fin n))
     (j : Fin n) : BipartiteFlowVertex.col j ∈ bipartiteFlowCut I J ↔ j ∉ J := by
   simp [bipartiteFlowCut]
+
 /-- Every vertex set containing `source` and excluding `sink` is `bipartiteFlowCut I J` for the
 included rows `I` and excluded columns `J`. -/
 theorem eq_bipartiteFlowCut {S : Finset (BipartiteFlowVertex m n)}
@@ -212,6 +244,7 @@ private lemma sum_ite_notMem_eq_sum_compl {α : Type*} [Fintype α] [DecidableEq
   have hite (a : α) : (if a ∈ s then 0 else w a) = if a ∈ sᶜ then w a else 0 := by
     by_cases ha : a ∈ s <;> simp [ha]
   simp_rw [hite, sum_ite_mem, univ_inter]
+
 /-- The capacity leaving `bipartiteFlowCut I J` equals
 `(∑ i ∈ Iᶜ, r i) + |I| * |J| + (∑ j ∈ Jᶜ, c j)`. -/
 theorem arrowSum_bipartiteFlowCap_cut (r : Fin m → ℕ) (c : Fin n → ℕ)
@@ -224,12 +257,14 @@ theorem arrowSum_bipartiteFlowCap_cut (r : Fin m → ℕ) (c : Fin n → ℕ)
     simp_rw [hinner, sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul]
   rw [TauCeti.arrowSum_eq_sum_ite]
   simp [sum_bipartiteFlowVertex, sum_ite_notMem_eq_sum_compl, hmid]
+
 /-- Weak duality across the source cut `{source}`: every flow has value at most `∑ i, r i`. -/
 theorem bipartiteFlow_val_le_sum_rows {r : Fin m → ℕ} {c : Fin n → ℕ}
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) : f.val ≤ ∑ i : Fin m, (r i : ℤ) := by
   have hcut := f.val_le_arrowSum (S := bipartiteFlowCut (∅ : Finset (Fin m)) univ)
     (source_mem_bipartiteFlowCut _ _) (sink_notMem_bipartiteFlowCut _ _)
   rw [arrowSum_bipartiteFlowCap_cut] at hcut; simpa using hcut
+
 /-- Weak duality across the sink cut `{sink}ᶜ`: every flow has value at most `∑ j, c j`. -/
 theorem bipartiteFlow_val_le_sum_cols {r : Fin m → ℕ} {c : Fin n → ℕ}
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) : f.val ≤ ∑ j : Fin n, (c j : ℤ) := by
@@ -267,22 +302,27 @@ def matrixToBipartiteFlow (A : Matrix (Fin m) (Fin n) ℕ) (hA : A.IsZeroOneValu
       exact sub_eq_zero.mpr (by exact_mod_cast hc j)
   excessAt_sink_nonneg := by
     rw [excessAt_bipartiteFlow_sink]; exact sum_nonneg fun j _ ↦ Int.natCast_nonneg (c j)
+
 @[simp, grind =] lemma matrixToBipartiteFlow_toFun_source_row (A : Matrix (Fin m) (Fin n) ℕ)
     (hA : A.IsZeroOneValued) (hr : ∀ i, ∑ j, A i j = r i) (hc : ∀ j, ∑ i, A i j = c j) (i : Fin m) :
     (matrixToBipartiteFlow A hA hr hc).toFun (x := .source) (y := .row i) .unit = (r i : ℤ) := rfl
+
 @[simp, grind =] lemma matrixToBipartiteFlow_toFun_row_col (A : Matrix (Fin m) (Fin n) ℕ)
     (hA : A.IsZeroOneValued) (hr : ∀ i, ∑ j, A i j = r i) (hc : ∀ j, ∑ i, A i j = c j)
     (i : Fin m) (j : Fin n) :
     (matrixToBipartiteFlow A hA hr hc).toFun (x := .row i) (y := .col j) .unit = (A i j : ℤ) := rfl
+
 @[simp, grind =] lemma matrixToBipartiteFlow_toFun_col_sink (A : Matrix (Fin m) (Fin n) ℕ)
     (hA : A.IsZeroOneValued) (hr : ∀ i, ∑ j, A i j = r i) (hc : ∀ j, ∑ i, A i j = c j) (j : Fin n) :
     (matrixToBipartiteFlow A hA hr hc).toFun (x := .col j) (y := .sink) .unit = (c j : ℤ) := rfl
+
 /-- The flow induced by a realizing `{0, 1}`-matrix saturates the total row sum `∑ i, r i`. -/
 @[simp] theorem val_matrixToBipartiteFlow (A : Matrix (Fin m) (Fin n) ℕ) (hA : A.IsZeroOneValued)
     (hr : ∀ i, ∑ j, A i j = r i) (hc : ∀ j, ∑ i, A i j = c j) :
     (matrixToBipartiteFlow A hA hr hc).val = ∑ i : Fin m, (r i : ℤ) := by
   have hsrc := (matrixToBipartiteFlow A hA hr hc).excessAt_source
   rw [excessAt_bipartiteFlow_source] at hsrc; simpa using neg_inj.mp hsrc.symm
+
 /-- The flow induced by a realizing `{0, 1}`-matrix is a maximum flow. -/
 theorem isMaximum_matrixToBipartiteFlow (A : Matrix (Fin m) (Fin n) ℕ) (hA : A.IsZeroOneValued)
     (hr : ∀ i, ∑ j, A i j = r i) (hc : ∀ j, ∑ i, A i j = c j) :
@@ -294,17 +334,21 @@ theorem isMaximum_matrixToBipartiteFlow (A : Matrix (Fin m) (Fin n) ℕ) (hA : A
 def bipartiteFlowToMatrix (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) :
     Matrix (Fin m) (Fin n) ℕ :=
   Matrix.of fun i j ↦ (f.toFun (x := .row i) (y := .col j) PUnit.unit).toNat
+
 lemma bipartiteFlowToMatrix_def (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) :
     bipartiteFlowToMatrix f =
       Matrix.of fun i j ↦ (f.toFun (x := .row i) (y := .col j) PUnit.unit).toNat := rfl
+
 @[simp, grind =] lemma bipartiteFlowToMatrix_apply
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) (i : Fin m) (j : Fin n) :
     bipartiteFlowToMatrix f i j = (f.toFun (x := .row i) (y := .col j) PUnit.unit).toNat := rfl
+
 /-- Casting `bipartiteFlowToMatrix f i j` to `ℤ` recovers `f.toFun (.row i → .col j)`. -/
 theorem intCast_bipartiteFlowToMatrix
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) (i : Fin m) (j : Fin n) :
     (bipartiteFlowToMatrix f i j : ℤ) = f.toFun (x := .row i) (y := .col j) PUnit.unit :=
   Int.toNat_of_nonneg (f.nonneg (x := .row i) (y := .col j) PUnit.unit)
+
 /-- Every integral flow in the bipartite capacity network induces a `{0, 1}`-valued matrix. -/
 theorem isZeroOneValued_bipartiteFlowToMatrix
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) :
@@ -313,17 +357,20 @@ theorem isZeroOneValued_bipartiteFlowToMatrix
   have hhi : f.toFun (x := .row i) (y := .col j) PUnit.unit ≤ 1 :=
     f.le_upper (x := .row i) (y := .col j) PUnit.unit
   have hcast := intCast_bipartiteFlowToMatrix f i j; omega
+
 /-- The value of a bipartite flow equals the total flow leaving `source`. -/
 theorem bipartiteFlow_val_eq_sum_source_row
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) :
     f.val = ∑ i : Fin m, f.toFun (x := .source) (y := .row i) PUnit.unit := by
   have hsrc := f.excessAt_source; rw [excessAt_bipartiteFlow_source] at hsrc
   exact neg_inj.mp hsrc.symm
+
 /-- The value of a bipartite flow equals the total flow entering `sink`. -/
 theorem bipartiteFlow_val_eq_sum_col_sink
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) :
     f.val = ∑ j : Fin n, f.toFun (x := .col j) (y := .sink) PUnit.unit := by
   rw [TauCeti.BoundedFlow.val_def, excessAt_bipartiteFlow_sink]
+
 /-- Flow conservation at `row i`: flow from `source` equals the row sum of bipartite edge flows. -/
 theorem bipartiteFlow_toFun_source_row_eq_sum
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) (i : Fin m) :
@@ -331,6 +378,7 @@ theorem bipartiteFlow_toFun_source_row_eq_sum
       ∑ j : Fin n, f.toFun (x := .row i) (y := .col j) PUnit.unit := by
   have h := f.conserve (.row i) (by simp) (by simp)
   rw [excessAt_bipartiteFlow_row] at h; exact sub_eq_zero.mp h
+
 /-- Flow conservation at `col j`: flow to `sink` equals the column sum of bipartite edge flows. -/
 theorem bipartiteFlow_toFun_col_sink_eq_sum
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink) (j : Fin n) :
@@ -338,6 +386,7 @@ theorem bipartiteFlow_toFun_col_sink_eq_sum
       ∑ i : Fin m, f.toFun (x := .row i) (y := .col j) PUnit.unit := by
   have h := f.conserve (.col j) (by simp) (by simp)
   rw [excessAt_bipartiteFlow_col] at h; exact (sub_eq_zero.mp h).symm
+
 /-- A flow of value `∑ i, r i` saturates every `source → row i` edge. -/
 theorem bipartiteFlow_toFun_source_row_eq_of_val_eq
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink)
@@ -346,6 +395,7 @@ theorem bipartiteFlow_toFun_source_row_eq_of_val_eq
   (sum_eq_sum_iff_of_le (s := univ) fun i' _ ↦
     f.le_upper (x := .source) (y := .row i') PUnit.unit).mp
     ((bipartiteFlow_val_eq_sum_source_row f).symm.trans hval) i (mem_univ i)
+
 /-- When `∑ i, r i = ∑ j, c j`, a flow of value `∑ i, r i` saturates every `col j → sink` edge. -/
 theorem bipartiteFlow_toFun_col_sink_eq_of_val_eq
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink)
@@ -355,6 +405,7 @@ theorem bipartiteFlow_toFun_col_sink_eq_of_val_eq
   exact (sum_eq_sum_iff_of_le (s := univ) fun j' _ ↦
     f.le_upper (x := .col j') (y := .sink) PUnit.unit).mp
     ((bipartiteFlow_val_eq_sum_col_sink f).symm.trans (hval.trans hrc)) j (mem_univ j)
+
 /-- A flow of value `∑ i, r i` induces a matrix whose `i`-th row sum equals `r i`. -/
 theorem sum_bipartiteFlowToMatrix_row_of_val_eq
     (f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink)
@@ -363,6 +414,7 @@ theorem sum_bipartiteFlowToMatrix_row_of_val_eq
   apply Nat.cast_injective (R := ℤ)
   rw [Nat.cast_sum, sum_congr rfl fun j _ ↦ intCast_bipartiteFlowToMatrix f i j,
     ← bipartiteFlow_toFun_source_row_eq_sum, bipartiteFlow_toFun_source_row_eq_of_val_eq f hval]
+
 /-- When `∑ i, r i = ∑ j, c j`, a flow of value `∑ i, r i` induces a matrix whose `j`-th column
 sum equals `c j`. -/
 theorem sum_bipartiteFlowToMatrix_col_of_val_eq
@@ -372,10 +424,12 @@ theorem sum_bipartiteFlowToMatrix_col_of_val_eq
   apply Nat.cast_injective (R := ℤ)
   rw [Nat.cast_sum, sum_congr rfl fun i _ ↦ intCast_bipartiteFlowToMatrix f i j,
     ← bipartiteFlow_toFun_col_sink_eq_sum, bipartiteFlow_toFun_col_sink_eq_of_val_eq f hsum hval]
+
 /-- Round-trip identity: extracting a matrix from `matrixToBipartiteFlow` recovers the matrix. -/
 @[simp] theorem bipartiteFlowToMatrix_matrixToBipartiteFlow (A : Matrix (Fin m) (Fin n) ℕ)
     (hA : A.IsZeroOneValued) (hr : ∀ i, ∑ j, A i j = r i) (hc : ∀ j, ∑ i, A i j = c j) :
     bipartiteFlowToMatrix (matrixToBipartiteFlow A hA hr hc) = A := by ext i j; simp
+
 /-- Round-trip identity: reconstructing a flow from `bipartiteFlowToMatrix` recovers any
 saturating flow when `∑ i, r i = ∑ j, c j`. -/
 theorem matrixToBipartiteFlow_bipartiteFlowToMatrix
@@ -403,9 +457,11 @@ def bipartiteFlowEquivZeroOneMatrix (hsum : ∑ i, r i = ∑ j, c j) :
     val_matrixToBipartiteFlow A.1 A.2.1 A.2.2.1 A.2.2.2⟩
   left_inv f := Subtype.ext (matrixToBipartiteFlow_bipartiteFlowToMatrix f.1 hsum f.2)
   right_inv A := Subtype.ext (bipartiteFlowToMatrix_matrixToBipartiteFlow A.1 A.2.1 A.2.2.1 A.2.2.2)
+
 @[simp, grind =] lemma bipartiteFlowEquivZeroOneMatrix_apply_coe (hsum : ∑ i, r i = ∑ j, c j)
     (f : {f : TauCeti.Flow (bipartiteFlowCap r c) .source .sink // f.val = ∑ i, (r i : ℤ)}) :
     (bipartiteFlowEquivZeroOneMatrix hsum f).1 = bipartiteFlowToMatrix f.1 := rfl
+
 @[simp, grind =] lemma bipartiteFlowEquivZeroOneMatrix_symm_apply_coe (hsum : ∑ i, r i = ∑ j, c j)
     (A : {A : Matrix (Fin m) (Fin n) ℕ //
       A.IsZeroOneValued ∧ (∀ i, ∑ j, A i j = r i) ∧ (∀ j, ∑ i, A i j = c j)}) :
@@ -435,6 +491,7 @@ theorem exists_isZeroOneValued_iff_exists_bipartiteFlow (hsum : ∑ i, r i = ∑
       ⟨bipartiteFlowToMatrix f, isZeroOneValued_bipartiteFlowToMatrix f,
         sum_bipartiteFlowToMatrix_row_of_val_eq f hval,
         sum_bipartiteFlowToMatrix_col_of_val_eq f hsum hval⟩⟩
+
 /-- When `∑ i, r i = ∑ j, c j`, a `{0, 1}`-matrix with row sums `r` and column sums `c` exists
 iff every maximum integral flow in the bipartite capacity network has value `∑ i, r i`. -/
 theorem exists_isZeroOneValued_iff_forall_isMaximum_val_eq (hsum : ∑ i, r i = ∑ j, c j) :
@@ -446,6 +503,7 @@ theorem exists_isZeroOneValued_iff_forall_isMaximum_val_eq (hsum : ∑ i, r i = 
   refine ⟨fun ⟨g, hg⟩ f hf ↦ le_antisymm (bipartiteFlow_val_le_sum_rows f)
     (hg ▸ TauCeti.Flow.isMaximum_iff.mp hf g), fun h ↦ ?_⟩
   obtain ⟨f, hf⟩ := exists_isMaximum_bipartiteFlow r c; exact ⟨f, h f hf⟩
+
 /-- **Max-flow / min-cut Gale–Ryser cut characterization.** When `∑ i, r i = ∑ j, c j`, a
 `{0, 1}`-matrix with row sums `r` and column sums `c` exists iff for every row subset `I` and
 column subset `J`, `∑ i ∈ I, r i ≤ |I| * |J| + ∑ j ∈ Jᶜ, c j`. -/
@@ -472,6 +530,7 @@ theorem exists_isZeroOneValued_iff_forall_cut (hsum : ∑ i, r i = ∑ j, c j) :
     have hIJ : (∑ i ∈ I, (r i : ℤ)) ≤ (I.card * J.card : ℤ) + ∑ j ∈ Jᶜ, (c j : ℤ) := by
       exact_mod_cast hcut I J
     omega
+
 /-- **Gale–Ryser conjugate-sum cut characterization.** When `∑ i, r i = ∑ j, c j`, a
 `{0, 1}`-matrix with row sums `r` and column sums `c` exists iff for every row subset `I`,
 `∑ i ∈ I, r i ≤ ∑ j, min |I| (c j)`. -/

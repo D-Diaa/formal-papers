@@ -126,10 +126,13 @@ def weierstrassSemigroup (P : Place k F) : AddSubmonoid ℕ where
   carrier := {n : ℕ | P.IsPoleNumber n}
   zero_mem' := P.isPoleNumber_zero
   add_mem' ha hb := ha.add hb
+
 theorem weierstrassSemigroup_def (P : Place k F) :
     (P.weierstrassSemigroup : Set ℕ) = {n : ℕ | P.IsPoleNumber n} := by rfl
+
 @[simp, grind =] theorem mem_weierstrassSemigroup_iff {P : Place k F} {n : ℕ} :
     n ∈ P.weierstrassSemigroup ↔ P.IsPoleNumber n := Iff.rfl
+
 /-- A natural number `n` is a pole number at `P` iff some `z : Fˣ` has `(z)_∞ = n P`. -/
 theorem isPoleNumber_iff_exists_poles_eq (P : Place k F) (hF : IsFunctionField k F) (n : ℕ) :
     P.IsPoleNumber n ↔ ∃ z : Fˣ, Divisor.poles hF z = (n : ℤ) • WeilDivisor.ofPoint P := by
@@ -143,41 +146,51 @@ theorem isPoleNumber_iff_exists_poles_eq (P : Place k F) (hF : IsFunctionField k
           WeilDivisor.coeff_zsmul, WeilDivisor.coeff_ofPoint_self, mul_one] at hP; omega
       · have hQ := congrArg (·.coeff Q) hz; simp only [Divisor.coeff_poles,
           WeilDivisor.coeff_zsmul, WeilDivisor.coeff_ofPoint_of_ne hQP, mul_zero] at hQ; omega
+
 /-- Over an integrally closed constant field, `P.weierstrassSemigroup` is a numerical semigroup. -/
 theorem isNumericalSemigroup_weierstrassSemigroup (P : Place k F) (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) : P.weierstrassSemigroup.IsNumericalSemigroup :=
   (AddSubmonoid.isNumericalSemigroup_iff_exists_bound _).mpr ⟨2 * genus k F, fun n hn ↦ by
     have hngap := P.not_isGap_of_two_mul_genus_le hF hex hn
     rwa [P.isGap_iff_not_isPoleNumber, not_not, ← mem_weierstrassSemigroup_iff] at hngap⟩
+
 /-- The numerical gaps of `P.weierstrassSemigroup` are precisely `{n : ℕ | P.IsGap n}`. -/
 theorem numericalGaps_weierstrassSemigroup (P : Place k F) :
     P.weierstrassSemigroup.numericalGaps = {n : ℕ | P.IsGap n} := by ext n; simp
+
 /-- Over an integrally closed constant field, `(P.weierstrassGaps : Set ℕ)` equals
 `P.weierstrassSemigroup.numericalGaps`. -/
 theorem coe_weierstrassGaps_eq_numericalGaps (P : Place k F) (hF : IsFunctionField k F)
     (hex : IsIntegrallyClosedIn k F) :
     (P.weierstrassGaps : Set ℕ) = P.weierstrassSemigroup.numericalGaps := by
   ext n; simp [numericalGaps_weierstrassSemigroup, P.mem_weierstrassGaps_iff_isGap hF hex]
+
 /-- At a rational place `P`, `P.weierstrassSemigroup.numericalGenus = genus k F`. -/
 theorem numericalGenus_weierstrassSemigroup {P : Place k F} (hF : IsFunctionField k F)
     (hP : P.degree = 1) : P.weierstrassSemigroup.numericalGenus = genus k F := by
   rw [AddSubmonoid.numericalGenus_def,
     ← P.coe_weierstrassGaps_eq_numericalGaps hF (P.isIntegrallyClosedIn_of_degree_eq_one hP),
     Set.ncard_coe_finset, P.card_weierstrassGaps hF hP]
+
 /-- The **Weierstrass multiplicity** (least positive pole number) of a place `P`. -/
 noncomputable def weierstrassMultiplicity (P : Place k F) : ℕ :=
   P.weierstrassSemigroup.numericalMultiplicity
+
 theorem weierstrassMultiplicity_def (P : Place k F) :
     P.weierstrassMultiplicity = P.weierstrassSemigroup.numericalMultiplicity := by rfl
+
 /-- The integer-valued **Weierstrass Frobenius number** `c(H(P)) - 1` of a place `P`. -/
 noncomputable def weierstrassFrobenius (P : Place k F) : ℤ :=
   P.weierstrassSemigroup.numericalFrobenius
+
 theorem weierstrassFrobenius_def (P : Place k F) :
     P.weierstrassFrobenius = P.weierstrassSemigroup.numericalFrobenius := by rfl
+
 /-- At a rational place in positive genus `1 ≤ genus k F`, `P.weierstrassGaps` is nonempty. -/
 theorem weierstrassGaps_nonempty_of_one_le_genus {P : Place k F} (hF : IsFunctionField k F)
     (hP : P.degree = 1) (hg : 1 ≤ genus k F) : P.weierstrassGaps.Nonempty :=
   ⟨1, P.one_mem_weierstrassGaps hF (P.isIntegrallyClosedIn_of_degree_eq_one hP) hP hg⟩
+
 /-- At a rational place `P` with `hne : P.weierstrassGaps.Nonempty`, `P.weierstrassFrobenius`
 equals `((P.weierstrassGaps.max' hne : ℕ) : ℤ)`. -/
 theorem weierstrassFrobenius_eq_max' {P : Place k F} (hF : IsFunctionField k F)
@@ -192,11 +205,14 @@ theorem weierstrassFrobenius_eq_max' {P : Place k F} (hF : IsFunctionField k F)
     rw [mem_weierstrassSemigroup_iff, ← P.isGap_iff_not_isPoleNumber,
       ← P.mem_weierstrassGaps_iff_isGap hF hex] at hmnot
     exact absurd (Finset.le_max' P.weierstrassGaps m hmnot) (by omega)
+
 /-- A place `P` is **Weierstrass-symmetric** if `P.weierstrassFrobenius = 2 * genus k F - 1`. -/
 def IsSymmetricWeierstrass (P : Place k F) : Prop :=
   P.weierstrassFrobenius = 2 * (genus k F : ℤ) - 1
+
 @[simp, grind =] theorem isSymmetricWeierstrass_iff {P : Place k F} :
     P.IsSymmetricWeierstrass ↔ P.weierstrassFrobenius = 2 * (genus k F : ℤ) - 1 := Iff.rfl
+
 /-- At a rational place `P`, `P.IsSymmetricWeierstrass` holds iff `P.weierstrassSemigroup` is a
 symmetric numerical semigroup (`c(H(P)) = 2 g`). -/
 theorem isSymmetricWeierstrass_iff_isSymmetricNumerical {P : Place k F} (hF : IsFunctionField k F)
@@ -229,6 +245,7 @@ namespace FunctionField.Weierstrass
 open TauCeti
 private lemma two_le_enat_card (k : Type*) [Field k] : (2 : ℕ∞) ≤ ENat.card k :=
   Order.succ_le_of_lt ENat.one_lt_card
+
 private lemma fin_two_injective_of_ne {α : Type*} {a b : α} (h : a ≠ b) :
     Function.Injective ![a, b] := fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all [h.symm]
 
@@ -240,31 +257,39 @@ private theorem dim_lt_of_mem_notMem (hF : IsFunctionField k F) {D E : Divisor k
   rw [Divisor.dim_def, Divisor.dim_def]
   exact Submodule.finrank_lt_finrank_of_lt
     (IsConcreteLE.lt_iff_le_and_exists.mpr ⟨riemannRochSpace_mono hle, f, hfE, hfD⟩)
+
 private theorem exists_mem_notMem_of_dim_lt {D E : Divisor k F} (hle : D ≤ E)
     (hlt : D.dim < E.dim) : ∃ f ∈ riemannRochSpace E, f ∉ riemannRochSpace D :=
   IsConcreteLE.exists_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank (riemannRochSpace_mono hle)
     (by rwa [← Divisor.dim_def, ← Divisor.dim_def]))
+
 /-- The **multipoint Weierstrass divisor** `∑ i : Fin s, a_i P_i`. -/
 noncomputable def multipointWeierstrassDivisor {s : ℕ} (P : Fin s → Place k F)
     (a : Fin s → ℕ) : Divisor k F := ∑ i : Fin s, (a i : ℤ) • WeilDivisor.ofPoint (P i)
+
 theorem multipointWeierstrassDivisor_def {s : ℕ} (P : Fin s → Place k F) (a : Fin s → ℕ) :
     multipointWeierstrassDivisor P a = ∑ i : Fin s, (a i : ℤ) • WeilDivisor.ofPoint (P i) := by rfl
+
 @[simp, grind =] theorem multipointWeierstrassDivisor_zero {s : ℕ} (P : Fin s → Place k F) :
     multipointWeierstrassDivisor P 0 = 0 := by simp [multipointWeierstrassDivisor_def]
+
 /-- `multipointWeierstrassDivisor P` is additive in `a`. -/
 theorem multipointWeierstrassDivisor_add {s : ℕ} (P : Fin s → Place k F) (a b : Fin s → ℕ) :
     multipointWeierstrassDivisor P (a + b) =
       multipointWeierstrassDivisor P a + multipointWeierstrassDivisor P b := by
   simp only [multipointWeierstrassDivisor_def, Pi.add_apply, Nat.cast_add, add_smul,
     Finset.sum_add_distrib]
+
 @[simp] theorem multipointWeierstrassDivisor_nonneg {s : ℕ} (P : Fin s → Place k F)
     (a : Fin s → ℕ) : 0 ≤ multipointWeierstrassDivisor P a :=
   Finset.sum_nonneg fun i _ ↦ zsmul_nonneg (WeilDivisor.ofPoint_nonneg (P i)) (Nat.cast_nonneg _)
+
 /-- `multipointWeierstrassDivisor P` is monotone in `a : Fin s → ℕ`. -/
 theorem multipointWeierstrassDivisor_mono {s : ℕ} (P : Fin s → Place k F) {a b : Fin s → ℕ}
     (hab : a ≤ b) : multipointWeierstrassDivisor P a ≤ multipointWeierstrassDivisor P b :=
   Finset.sum_le_sum fun i _ ↦
     zsmul_le_zsmul_left (WeilDivisor.ofPoint_nonneg (P i)) (Nat.cast_le.mpr (hab i))
+
 @[simp] theorem coeff_multipointWeierstrassDivisor_apply {s : ℕ} {P : Fin s → Place k F}
     (hPinj : Function.Injective P) (a : Fin s → ℕ) (i : Fin s) :
     (multipointWeierstrassDivisor P a).coeff (P i) = a i := by
@@ -275,6 +300,7 @@ theorem multipointWeierstrassDivisor_mono {s : ℕ} (P : Fin s → Place k F) {a
   · intro j _ hji; change ((a j : ℤ) • WeilDivisor.ofPoint (P j)).coeff (P i) = 0
     rw [WeilDivisor.coeff_zsmul, WeilDivisor.coeff_ofPoint_of_ne (hPinj.ne hji.symm), mul_zero]
   · exact fun hi ↦ absurd (Finset.mem_univ i) hi
+
 /-- Outside `Set.range P`, `multipointWeierstrassDivisor P a` has coefficient `0`. -/
 theorem coeff_multipointWeierstrassDivisor_of_forall_ne {s : ℕ} {P : Fin s → Place k F}
     (a : Fin s → ℕ) {Q : Place k F} (hQ : ∀ i : Fin s, Q ≠ P i) :
@@ -283,6 +309,7 @@ theorem coeff_multipointWeierstrassDivisor_of_forall_ne {s : ℕ} {P : Fin s →
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   change ((a i : ℤ) • WeilDivisor.ofPoint (P i)).coeff Q = 0
   rw [WeilDivisor.coeff_zsmul, WeilDivisor.coeff_ofPoint_of_ne (hQ i), mul_zero]
+
 /-- For injective `P`, `multipointWeierstrassDivisor P` commutes with binary suprema `⊔`. -/
 theorem multipointWeierstrassDivisor_sup {s : ℕ} {P : Fin s → Place k F}
     (hPinj : Function.Injective P) (a b : Fin s → ℕ) :
@@ -292,6 +319,7 @@ theorem multipointWeierstrassDivisor_sup {s : ℕ} {P : Fin s → Place k F}
     by_cases hQ : ∃ i : Fin s, P i = Q
     · obtain ⟨i, rfl⟩ := hQ; simp [coeff_multipointWeierstrassDivisor_apply hPinj]
     · push Not at hQ; simp [coeff_multipointWeierstrassDivisor_of_forall_ne _ fun i h ↦ hQ i h.symm]
+
 private theorem multipointWeierstrassDivisor_le_sub_ofPoint_iff {s : ℕ} {P : Fin s → Place k F}
     (hPinj : Function.Injective P) {b a : Fin s → ℕ} {j : Fin s} :
     multipointWeierstrassDivisor P b ≤
@@ -314,41 +342,51 @@ private theorem multipointWeierstrassDivisor_le_sub_ofPoint_iff {s : ℕ} {P : F
       have hneQ : ∀ r : Fin s, Q ≠ P r := fun r h ↦ hQ r h.symm
       simp [coeff_multipointWeierstrassDivisor_of_forall_ne _ hneQ,
         WeilDivisor.coeff_ofPoint_of_ne (hneQ j)]
+
 @[simp, grind =] theorem degree_multipointWeierstrassDivisor {s : ℕ} {P : Fin s → Place k F}
     (hP : ∀ i, (P i).degree = 1) (a : Fin s → ℕ) :
     (multipointWeierstrassDivisor P a).degree = ∑ i : Fin s, (a i : ℤ) := by
   rw [multipointWeierstrassDivisor_def, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [hP i]
+
 /-- The **multipoint Weierstrass semigroup** `H(P₁, …, P_s)` of pole-order tuples `(z)_∞ = D_P(a)`.
 -/
 def multipointWeierstrassSemigroup (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) : Set (Fin s → ℕ) :=
   {a | ∃ z : Fˣ, Divisor.poles hF z = multipointWeierstrassDivisor P a}
+
 theorem multipointWeierstrassSemigroup_def (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) : multipointWeierstrassSemigroup hF P =
       {a | ∃ z : Fˣ, Divisor.poles hF z = multipointWeierstrassDivisor P a} := by rfl
+
 @[simp, grind =] theorem mem_multipointWeierstrassSemigroup_iff {hF : IsFunctionField k F} {s : ℕ}
     {P : Fin s → Place k F} {a : Fin s → ℕ} : a ∈ multipointWeierstrassSemigroup hF P ↔
       ∃ z : Fˣ, Divisor.poles hF z = multipointWeierstrassDivisor P a := Iff.rfl
+
 /-- `0` belongs to `multipointWeierstrassSemigroup hF P` (witnessed by `1 : Fˣ`). -/
 theorem zero_mem_multipointWeierstrassSemigroup (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) : 0 ∈ multipointWeierstrassSemigroup hF P :=
   ⟨1, WeilDivisor.ext fun _ ↦ by simp⟩
+
 /-- For `s = 1`, `a ∈ multipointWeierstrassSemigroup hF P ↔ (P 0).IsPoleNumber (a 0)`. -/
 theorem mem_multipointWeierstrassSemigroup_fin_one_iff (hF : IsFunctionField k F)
     (P : Fin 1 → Place k F) (a : Fin 1 → ℕ) :
     a ∈ multipointWeierstrassSemigroup hF P ↔ (P 0).IsPoleNumber (a 0) := by
   rw [mem_multipointWeierstrassSemigroup_iff, (P 0).isPoleNumber_iff_exists_poles_eq hF,
     multipointWeierstrassDivisor_def, Fin.sum_univ_one]
+
 /-- The **multipoint Weierstrass gap set** `G(P₁, …, P_s) = (H(P₁, …, P_s))ᶜ`. -/
 def multipointWeierstrassGaps (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) : Set (Fin s → ℕ) := (multipointWeierstrassSemigroup hF P)ᶜ
+
 theorem multipointWeierstrassGaps_def (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) :
     multipointWeierstrassGaps hF P = (multipointWeierstrassSemigroup hF P)ᶜ := by rfl
+
 @[simp, grind =] theorem mem_multipointWeierstrassGaps_iff {hF : IsFunctionField k F} {s : ℕ}
     {P : Fin s → Place k F} {a : Fin s → ℕ} :
     a ∈ multipointWeierstrassGaps hF P ↔ a ∉ multipointWeierstrassSemigroup hF P := Iff.rfl
+
 private theorem exists_mem_notMem_sub_ofPoint_of_mem (hF : IsFunctionField k F) {s : ℕ}
     {P : Fin s → Place k F} (hPinj : Function.Injective P) {a : Fin s → ℕ}
     (ha : a ∈ multipointWeierstrassSemigroup hF P) (j : Fin s) :
@@ -366,6 +404,7 @@ private theorem exists_mem_notMem_sub_ofPoint_of_mem (hF : IsFunctionField k F) 
     have hbound := (mem_riemannRochSpace_iff_neg_le_ord z.ne_zero).mp hsub (P j)
     rw [WeilDivisor.coeff_sub, coeff_multipointWeierstrassDivisor_apply hPinj,
       WeilDivisor.coeff_ofPoint_self] at hbound; omega
+
 private theorem poles_eq_multipointWeierstrassDivisor_of_forall_notMem
     (hF : IsFunctionField k F) {s : ℕ} (hs_pos : 1 ≤ s) {P : Fin s → Place k F}
     (hPinj : Function.Injective P) {a : Fin s → ℕ} {f : F}
@@ -384,6 +423,7 @@ private theorem poles_eq_multipointWeierstrassDivisor_of_forall_notMem
     have hA0 := coeff_multipointWeierstrassDivisor_of_forall_ne a fun j h ↦ hQ j h.symm
     have hbound := (mem_riemannRochSpace_iff_neg_le_ord hf0).mp hfA Q
     rw [hA0] at hbound ⊢; omega
+
 private theorem mem_multipointWeierstrassSemigroup_iff_forall_exists_notMem
     (hF : IsFunctionField k F) {s : ℕ} (hs : (s : ℕ∞) ≤ ENat.card k) {P : Fin s → Place k F}
     (hPinj : Function.Injective P) (a : Fin s → ℕ) :
@@ -403,11 +443,13 @@ private theorem mem_multipointWeierstrassSemigroup_iff_forall_exists_notMem
     obtain ⟨z, -, hz⟩ :=
       poles_eq_multipointWeierstrassDivisor_of_forall_notMem hF hs_pos hPinj v.2 hv
     exact ⟨z, hz⟩
+
 private theorem dim_le_dim_sub_ofPoint_add_one (hF : IsFunctionField k F) (D : Divisor k F)
     {Q : Place k F} (hQ : Q.degree = 1) : D.dim ≤ (D - WeilDivisor.ofPoint Q).dim + 1 := by
   have h := finrank_riemannRochSpace_add_ofPoint_le hF (D - WeilDivisor.ofPoint Q) Q
     (finiteDimensional_riemannRochSpace hF _)
   rwa [sub_add_cancel, hQ, ← Divisor.dim_def, ← Divisor.dim_def] at h
+
 /-- **Carvalho–Torres forward implication** (no base-field cardinality assumption): for injective
 rational places `P`, every `a ∈ multipointWeierstrassSemigroup hF P` satisfies
 `A.dim = (A - P_j).dim + 1` for all `j : Fin s`. -/
@@ -419,6 +461,7 @@ theorem dim_multipointWeierstrassDivisor_eq_add_one_of_mem (hF : IsFunctionField
   obtain ⟨f, hfA, hfnot⟩ := exists_mem_notMem_sub_ofPoint_of_mem hF hPinj ha j
   have hlt := dim_lt_of_mem_notMem hF (sub_le_self _ (WeilDivisor.ofPoint_nonneg (P j))) hfA hfnot
   have hup := dim_le_dim_sub_ofPoint_add_one hF (multipointWeierstrassDivisor P a) (hP j); omega
+
 /-- **Carvalho–Torres dimension characterization**: for injective rational places `P` with
 `(s : ℕ∞) ≤ ENat.card k`, `a ∈ multipointWeierstrassSemigroup hF P` iff
 `A.dim = (A - P_j).dim + 1` for all `j : Fin s`. -/
@@ -432,6 +475,7 @@ theorem mem_multipointWeierstrassSemigroup_iff_dim (hF : IsFunctionField k F) {s
   rw [mem_multipointWeierstrassSemigroup_iff_forall_exists_notMem hF hs hPinj]
   exact fun j ↦ exists_mem_notMem_of_dim_lt (sub_le_self _ (WeilDivisor.ofPoint_nonneg (P j)))
     (by rw [hdim j]; omega)
+
 /-- **Carvalho–Torres gap characterization**: for injective rational places `P` with
 `(s : ℕ∞) ≤ ENat.card k`, `a ∈ multipointWeierstrassGaps hF P` iff `A.dim = (A - P_j).dim` for
 some `j : Fin s`. -/
@@ -447,6 +491,7 @@ theorem mem_multipointWeierstrassGaps_iff_dim (hF : IsFunctionField k F) {s : �
   have hmono := Divisor.dim_mono hF (sub_le_self (multipointWeierstrassDivisor P a)
     (WeilDivisor.ofPoint_nonneg (P j)))
   have hup := dim_le_dim_sub_ofPoint_add_one hF (multipointWeierstrassDivisor P a) (hP j); omega
+
 /-- Additive closure of `multipointWeierstrassSemigroup hF P` when `P` is injective and
 `(s : ℕ∞) ≤ ENat.card k`. -/
 theorem add_mem_multipointWeierstrassSemigroup (hF : IsFunctionField k F) {s : ℕ}
@@ -467,6 +512,7 @@ theorem add_mem_multipointWeierstrassSemigroup (hF : IsFunctionField k F) {s : �
   have hbound := (mem_riemannRochSpace_iff_neg_le_ord (mul_ne_zero hf0 hg0)).mp hsub (P j)
   rw [WeilDivisor.coeff_sub, coeff_multipointWeierstrassDivisor_apply hPinj, Pi.add_apply,
     WeilDivisor.coeff_ofPoint_self, (P j).ord_mul hf0 hg0, hford, hgord] at hbound; omega
+
 /-- Coordinatewise `⊔`-closure of `multipointWeierstrassSemigroup hF P` when `P` is injective and
 `(s : ℕ∞) ≤ ENat.card k`. -/
 theorem sup_mem_multipointWeierstrassSemigroup (hF : IsFunctionField k F) {s : ℕ}
@@ -491,6 +537,7 @@ theorem sup_mem_multipointWeierstrassSemigroup (hF : IsFunctionField k F) {s : �
   rcases le_total (b j) (a j) with hle | hle
   · exact hstep ha hle
   · simpa only [sup_comm] using hstep hb hle
+
 /-- Nonempty finite `Finset.sup'` closure of `multipointWeierstrassSemigroup hF P`. -/
 theorem sup'_mem_multipointWeierstrassSemigroup {ι : Type*} (hF : IsFunctionField k F) {s : ℕ}
     (hs : (s : ℕ∞) ≤ ENat.card k) {P : Fin s → Place k F} (hPinj : Function.Injective P)
@@ -506,30 +553,36 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 /-- `IsMinimalInFiber S i a` means `a ∈ S` and no strictly smaller `b ∈ S` has `b i = a i`. -/
 def IsMinimalInFiber {s : ℕ} (S : Set (Fin s → ℕ)) (i : Fin s) (a : Fin s → ℕ) : Prop :=
   a ∈ S ∧ ∀ b ∈ S, b i = a i → b ≤ a → b = a
+
 @[grind =] theorem isMinimalInFiber_iff {s : ℕ} {S : Set (Fin s → ℕ)} {i : Fin s}
     {a : Fin s → ℕ} :
     IsMinimalInFiber S i a ↔ a ∈ S ∧ ∀ b ∈ S, b i = a i → b ≤ a → b = a := Iff.rfl
+
 /-- Matthews' core locus `Γ(P₁, …, P_s)`. -/
 def multipointGamma (hF : IsFunctionField k F) {s : ℕ} (P : Fin s → Place k F) :
     Set (Fin s → ℕ) :=
   if s ≤ 1 then multipointWeierstrassSemigroup hF P
   else {a | (∀ r, 0 < a r) ∧
     ∃ i : Fin s, IsMinimalInFiber (multipointWeierstrassSemigroup hF P) i a}
+
 theorem multipointGamma_def (hF : IsFunctionField k F) {s : ℕ} (P : Fin s → Place k F) :
     multipointGamma hF P = if s ≤ 1 then multipointWeierstrassSemigroup hF P else
       {a | (∀ r, 0 < a r) ∧
         ∃ i : Fin s, IsMinimalInFiber (multipointWeierstrassSemigroup hF P) i a} := by
   rw [multipointGamma]
+
 /-- For `s ≤ 1`, `multipointGamma hF P = multipointWeierstrassSemigroup hF P`. -/
 theorem multipointGamma_of_le_one (hF : IsFunctionField k F) {s : ℕ} (hs : s ≤ 1)
     (P : Fin s → Place k F) : multipointGamma hF P = multipointWeierstrassSemigroup hF P := by
   rw [multipointGamma_def, ite_eq_left hs]
+
 /-- For `2 ≤ s`, membership in `multipointGamma hF P`. -/
 theorem mem_multipointGamma_iff_of_two_le (hF : IsFunctionField k F) {s : ℕ} (hs : 2 ≤ s)
     {P : Fin s → Place k F} {a : Fin s → ℕ} :
     a ∈ multipointGamma hF P ↔ (∀ r, 0 < a r) ∧
       ∃ i : Fin s, IsMinimalInFiber (multipointWeierstrassSemigroup hF P) i a := by
   rw [multipointGamma_def, ite_eq_right (by omega : ¬ s ≤ 1)]; rfl
+
 /-- Every element of `multipointGamma hF P` belongs to `multipointWeierstrassSemigroup hF P`. -/
 theorem multipointGamma_subset (hF : IsFunctionField k F) {s : ℕ} (P : Fin s → Place k F) :
     multipointGamma hF P ⊆ multipointWeierstrassSemigroup hF P := by
@@ -537,6 +590,7 @@ theorem multipointGamma_subset (hF : IsFunctionField k F) {s : ℕ} (P : Fin s �
   · rw [multipointGamma_of_le_one hF hs]
   · intro a ha
     obtain ⟨-, _, hai, -⟩ := (mem_multipointGamma_iff_of_two_le hF (by omega)).mp ha; exact hai
+
 private theorem sub_ofPoint_sub_ofPoint_eq_inf (D : Divisor k F) {Q₁ Q₂ : Place k F}
     (hne : Q₁ ≠ Q₂) : D - WeilDivisor.ofPoint Q₁ - WeilDivisor.ofPoint Q₂ =
       (D - WeilDivisor.ofPoint Q₁) ⊓ (D - WeilDivisor.ofPoint Q₂) :=
@@ -544,6 +598,7 @@ private theorem sub_ofPoint_sub_ofPoint_eq_inf (D : Divisor k F) {Q₁ Q₂ : Pl
     rcases eq_or_ne R Q₁ with rfl | hR1
     · simp [WeilDivisor.coeff_ofPoint_of_ne hne]
     · rcases eq_or_ne R Q₂ with rfl | hR2 <;> simp [WeilDivisor.coeff_ofPoint_of_ne, *]
+
 private theorem riemannRochSpace_sub_ofPoint_eq_of_dim_eq (hF : IsFunctionField k F)
     (D : Divisor k F) {Q₁ Q₂ : Place k F} (hne : Q₁ ≠ Q₂)
     (h12 : (D - WeilDivisor.ofPoint Q₂).dim = (D - WeilDivisor.ofPoint Q₁).dim)
@@ -561,6 +616,7 @@ private theorem riemannRochSpace_sub_ofPoint_eq_of_dim_eq (hF : IsFunctionField 
       rw [← riemannRochSpace_inf, ← sub_ofPoint_sub_ofPoint_eq_inf D hne, ← Divisor.dim_def,
         ← Divisor.dim_def, hinf.symm]
   exact Submodule.eq_of_le_of_finrank_eq hle (by rwa [← Divisor.dim_def, ← Divisor.dim_def])
+
 private theorem isMinimalInFiber_multipointWeierstrassSemigroup_iff_dim
     (hF : IsFunctionField k F) {s : ℕ} {P : Fin s → Place k F} (hPinj : Function.Injective P)
     {a : Fin s → ℕ} (hpos : ∀ r, 0 < a r) (i : Fin s) :
@@ -630,6 +686,7 @@ private theorem isMinimalInFiber_multipointWeierstrassSemigroup_iff_dim
         A - WeilDivisor.ofPoint (P j) := by
       rw [sub_right_comm]; exact sub_le_self _ (WeilDivisor.ofPoint_nonneg (P i))
     exact (dim_lt_of_mem_notMem hF hle_div hzPj hznot).ne (hdim j hji).symm
+
 private theorem isMinimalInFiber_iff_forall_riemannRochSpace_eq (hF : IsFunctionField k F) {s : ℕ}
     {P : Fin s → Place k F} (hPinj : Function.Injective P) (hP : ∀ r, (P r).degree = 1)
     {a : Fin s → ℕ} (ha : a ∈ multipointWeierstrassSemigroup hF P) (hpos : ∀ r, 0 < a r)
@@ -646,6 +703,7 @@ private theorem isMinimalInFiber_iff_forall_riemannRochSpace_eq (hF : IsFunction
         (by have hi := hdim_all i; have hj := hdim_all j; omega) (hdim j hji)
   · rw [sub_ofPoint_sub_ofPoint_eq_inf _ (hPinj.ne hji.symm), Divisor.dim_def, Divisor.dim_def,
       riemannRochSpace_inf, heq j, inf_idem]
+
 /-- **Matthews' fiber-minimality equivalence**: for `1 ≤ s` and injective rational places `P`,
 a strictly positive tuple `a : Fin s → ℕ` is minimal in the `i`-th fiber of `H(P)` for *some* `i`
 iff it is minimal in the `i`-th fiber for *every* `i`. -/
@@ -658,6 +716,7 @@ theorem exists_isMinimalInFiber_iff_forall (hF : IsFunctionField k F) {s : ℕ} 
   have heq₀ := (isMinimalInFiber_iff_forall_riemannRochSpace_eq hF hPinj hP hi₀.1 hpos i₀).mp hi₀
   exact fun i ↦ (isMinimalInFiber_iff_forall_riemannRochSpace_eq hF hPinj hP hi₀.1 hpos i).mpr
     fun j ↦ (heq₀ j).trans (heq₀ i).symm
+
 /-- **Castellanos–Tizziotti dimension characterization of `multipointGamma`** (unconditional on
 `|k|`): for `2 ≤ s` and injective rational places `P`, `a ∈ multipointGamma hF P` iff
 `∀ r, 0 < a r` and for all `i ≠ j`, `A.dim = (A - P_i).dim + 1 ∧ A.dim = (A - P_i - P_j).dim + 1`.
@@ -696,6 +755,7 @@ theorem mem_multipointGamma_iff_dim (hF : IsFunctionField k F) {s : ℕ} (hs : 2
       hfA fun j hj ↦ hfnot₀ (heq_sub j ▸ hj)
     exact ⟨i₀, (isMinimalInFiber_iff_forall_riemannRochSpace_eq hF hPinj hP ⟨z, hz⟩ hpos i₀).mpr
       heq_sub⟩
+
 /-- Dimension characterization of `multipointGamma` for `a ∈ multipointWeierstrassSemigroup hF P`.
 -/
 theorem mem_multipointGamma_iff_dim_of_mem (hF : IsFunctionField k F) {s : ℕ} (hs : 2 ≤ s)
@@ -708,6 +768,7 @@ theorem mem_multipointGamma_iff_dim_of_mem (hF : IsFunctionField k F) {s : ℕ} 
   rw [mem_multipointGamma_iff_dim hF hs hPinj hP]
   refine and_congr_right fun _ ↦ forall₂_congr fun i j ↦ imp_congr_right fun _ ↦ ?_
   have h1 := dim_multipointWeierstrassDivisor_eq_add_one_of_mem hF hPinj hP ha i; omega
+
 /-- **Matthews' gap-coordinate lemma**: for `2 ≤ s` and injective rational places `P`, every
 coordinate `a r` of `a ∈ multipointGamma hF P` is a Weierstrass gap at `P r`. -/
 theorem isGap_of_mem_multipointGamma (hF : IsFunctionField k F) {s : ℕ} (hs : 2 ≤ s)
@@ -730,6 +791,7 @@ theorem isGap_of_mem_multipointGamma (hF : IsFunctionField k F) {s : ℕ} (hs : 
     · exact ⟨⟨1, by omega⟩, fun h ↦ by have hv := congrArg Fin.val h; dsimp at hv; omega⟩
     · exact ⟨⟨0, by omega⟩, fun h ↦ hr0 (congrArg Fin.val h).symm⟩
   exact (hpos j).ne' (by simpa [b, Pi.single_eq_of_ne hjr] using (congrFun hbeq j).symm)
+
 private theorem exists_mem_multipointWeierstrassSemigroup_pair_of_isGap
     (hF : IsFunctionField k F) {P₁ P₂ : Place k F} (hP₁₂ : P₁ ≠ P₂)
     (hP₁ : P₁.degree = 1) (hP₂ : P₂.degree = 1) {x : ℕ} (hx : P₁.IsGap x) :
@@ -749,6 +811,7 @@ private theorem exists_mem_multipointWeierstrassSemigroup_pair_of_isGap
   have hdimSub := Divisor.dim_eq_degree_add_one_sub_genus_of_two_mul_genus_sub_one_le_degree hF hex
     (D := A - WeilDivisor.ofPoint (![P₁, P₂] j)) (by omega)
   omega
+
 /-- **Homma's gap bijection (first coordinate)**: for distinct rational places `P₁ ≠ P₂`,
 projection `a ↦ a 0` maps `multipointGamma hF ![P₁, P₂]` bijectively onto `{x : ℕ | P₁.IsGap x}`.
 -/
@@ -785,6 +848,7 @@ theorem bijOn_eval_zero_multipointGamma_pair (hF : IsFunctionField k F) {P₁ P�
       have hb_eta : b = ![x, b 1] := by ext i; fin_cases i <;> simp [hb0]
       have hyle : y ≤ b 1 := Nat.find_min' hex_y (hb_eta ▸ hb)
       have hb1_le : b 1 ≤ y := hble 1; ext i; fin_cases i <;> [exact hb0; (dsimp; omega)]
+
 /-- **Homma's gap bijection (second coordinate)**: for distinct rational places `P₁ ≠ P₂`,
 projection `a ↦ a 1` maps `multipointGamma hF ![P₁, P₂]` bijectively onto `{y : ℕ | P₂.IsGap y}`.
 -/
@@ -811,6 +875,7 @@ theorem bijOn_eval_one_multipointGamma_pair (hF : IsFunctionField k F) {P₁ P�
        fin_cases i <;> fin_cases j <;> simp_all)
   have hbij0 := bijOn_eval_zero_multipointGamma_pair hF hP₁₂.symm hP₂ hP₁
   rw [← hGamma] at hbij0; exact hbij0.comp (σ.bijOn_image (s := multipointGamma hF ![P₁, P₂]))
+
 /-- **Homma's bijection criterion**: if `P₁ ≠ P₂` are rational places and `Γ : Set (Fin 2 → ℕ)`
 satisfies `Γ ⊆ {a ∈ H(P₁, P₂) | P₁.IsGap (a 0) ∧ P₂.IsGap (a 1)}`, projects bijectively onto
 `{x | P₁.IsGap x}` in coordinate `0`, and is injective in coordinate `1`, then
@@ -878,6 +943,7 @@ theorem eq_multipointGamma_pair_of_bijOn (hF : IsFunctionField k F) {P₁ P₂ :
   · let x₀ : P₁.weierstrassGaps := ⟨a 0, hbijG₀.1 ha⟩
     have ha_eq : (eG.symm x₀).1 = a := congrArg Subtype.val (eG.symm_apply_apply ⟨a, ha⟩)
     rw [← ha_eq, hall_eq x₀]; exact (eΓ.symm x₀).2
+
 /-- **Homma's permutation-indexed criterion**: if `α, β : Fin g → ℕ` injectively list the gaps of
 distinct rational places `P₁ ≠ P₂` (`g = genus k F`) and `τ : Equiv.Perm (Fin g)` satisfies
 `∀ i, ![α i, β (τ i)] ∈ multipointWeierstrassSemigroup hF ![P₁, P₂]`, then
@@ -904,27 +970,36 @@ theorem eq_multipointGamma_pair_of_perm (hF : IsFunctionField k F) {P₁ P₂ : 
   refine ⟨by rintro _ ⟨i, rfl⟩; exact hα_gap i,
     by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ hij; rw [hα_inj (hij : α i = α j)], ?_⟩
   rw [← hg₁_eq]; rintro _ ⟨i, rfl⟩; exact ⟨![α i, β (τ i)], ⟨i, rfl⟩, rfl⟩
+
 /-- Extend `a : Fin t → ℕ` along `e : Fin t ↪o Fin s` by `0` outside `Set.range e`. -/
 noncomputable def tupleExtend {t s : ℕ} (e : Fin t ↪o Fin s) (a : Fin t → ℕ) (j : Fin s) : ℕ :=
   if h : ∃ k : Fin t, e k = j then a h.choose else 0
+
 theorem tupleExtend_def {t s : ℕ} (e : Fin t ↪o Fin s) (a : Fin t → ℕ) (j : Fin s) :
     tupleExtend e a j = if h : ∃ k : Fin t, e k = j then a h.choose else 0 := by rw [tupleExtend]
+
 @[simp, grind =] theorem tupleExtend_apply_embedding {t s : ℕ} (e : Fin t ↪o Fin s)
     (a : Fin t → ℕ) (k : Fin t) : tupleExtend e a (e k) = a k := by
   have hex : ∃ k' : Fin t, e k' = e k := ⟨k, rfl⟩
   rw [tupleExtend_def, dite_eq_left hex]; exact congrArg a (e.injective hex.choose_spec)
+
 /-- Outside `Set.range e`, `tupleExtend e a` evaluates to `0`. -/
 theorem tupleExtend_apply_of_forall_ne {t s : ℕ} (e : Fin t ↪o Fin s) (a : Fin t → ℕ) {j : Fin s}
     (hj : ∀ k : Fin t, j ≠ e k) : tupleExtend e a j = 0 := by
   rw [tupleExtend_def, dite_eq_right (fun ⟨k, hk⟩ ↦ hj k hk.symm)]
+
 /-- Restrict `a : Fin s → ℕ` along `e : Fin t ↪o Fin s` via `a ∘ e`. -/
 def tupleRestrict {t s : ℕ} (e : Fin t ↪o Fin s) (a : Fin s → ℕ) : Fin t → ℕ := a ∘ e
+
 theorem tupleRestrict_def {t s : ℕ} (e : Fin t ↪o Fin s) (a : Fin s → ℕ) :
     tupleRestrict e a = a ∘ e := by rw [tupleRestrict]
+
 @[simp, grind =] theorem tupleRestrict_apply {t s : ℕ} (e : Fin t ↪o Fin s) (a : Fin s → ℕ)
     (k : Fin t) : tupleRestrict e a k = a (e k) := by rw [tupleRestrict]; rfl
+
 @[simp, grind =] theorem tupleRestrict_tupleExtend {t s : ℕ} (e : Fin t ↪o Fin s)
     (a : Fin t → ℕ) : tupleRestrict e (tupleExtend e a) = a := by ext k; simp
+
 private theorem tupleExtend_mem_multipointWeierstrassSemigroup_iff (hF : IsFunctionField k F)
     {t s : ℕ} (P : Fin s → Place k F) (e : Fin t ↪o Fin s) (v : Fin t → ℕ) :
     tupleExtend e v ∈ multipointWeierstrassSemigroup hF P ↔
@@ -939,21 +1014,25 @@ private theorem tupleExtend_mem_multipointWeierstrassSemigroup_iff (hF : IsFunct
         hjnot (Finset.mem_map.mpr ⟨r, Finset.mem_univ r, hr.symm⟩)
       rw [tupleExtend_apply_of_forall_ne e v hj, Nat.cast_zero, zero_smul]
   simp [hdiv]
+
 /-- Matthews' **multipoint minimal generating set** `\tilde{Γ}(P₁, …, P_s)`. -/
 def multipointMinimalGeneratingSet (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) : Set (Fin s → ℕ) :=
   {u | ∃ t : ℕ, 1 ≤ t ∧ ∃ (e : Fin t ↪o Fin s) (v : Fin t → ℕ),
     v ∈ multipointGamma hF (P ∘ e) ∧ tupleExtend e v = u}
+
 theorem multipointMinimalGeneratingSet_def (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) : multipointMinimalGeneratingSet hF P =
       {u | ∃ t : ℕ, 1 ≤ t ∧ ∃ (e : Fin t ↪o Fin s) (v : Fin t → ℕ),
         v ∈ multipointGamma hF (P ∘ e) ∧ tupleExtend e v = u} := by
   rw [multipointMinimalGeneratingSet]
+
 @[simp, grind =] theorem mem_multipointMinimalGeneratingSet_iff {hF : IsFunctionField k F} {s : ℕ}
     {P : Fin s → Place k F} {u : Fin s → ℕ} : u ∈ multipointMinimalGeneratingSet hF P ↔
       ∃ t : ℕ, 1 ≤ t ∧ ∃ (e : Fin t ↪o Fin s) (v : Fin t → ℕ),
         v ∈ multipointGamma hF (P ∘ e) ∧ tupleExtend e v = u := by
   rw [multipointMinimalGeneratingSet]; rfl
+
 /-- `multipointMinimalGeneratingSet hF P ⊆ multipointWeierstrassSemigroup hF P`. -/
 theorem multipointMinimalGeneratingSet_subset (hF : IsFunctionField k F) {s : ℕ}
     (P : Fin s → Place k F) :
@@ -961,6 +1040,7 @@ theorem multipointMinimalGeneratingSet_subset (hF : IsFunctionField k F) {s : �
   rintro _ ⟨t, -, e, v, hv, rfl⟩
   exact (tupleExtend_mem_multipointWeierstrassSemigroup_iff hF P e v).mpr
     (multipointGamma_subset hF (P ∘ e) hv)
+
 /-- For `1 ≤ s`, `0 ∈ multipointMinimalGeneratingSet hF P`. -/
 theorem zero_mem_multipointMinimalGeneratingSet (hF : IsFunctionField k F) {s : ℕ} (hs : 1 ≤ s)
     (P : Fin s → Place k F) : 0 ∈ multipointMinimalGeneratingSet hF P := by
@@ -971,6 +1051,7 @@ theorem zero_mem_multipointMinimalGeneratingSet (hF : IsFunctionField k F) {s : 
   · ext j; by_cases hj : j = e 0
     · subst hj; simp
     · exact tupleExtend_apply_of_forall_ne e 0 fun r ↦ by rwa [Subsingleton.elim r 0]
+
 /-- Unconditionally on `|k|`, for `1 ≤ s`, every `a ∈ multipointWeierstrassSemigroup hF P` and
 every coordinate `i : Fin s` admit `u ∈ multipointMinimalGeneratingSet hF P` with `u ≤ a` and
 `u i = a i`. -/
@@ -1024,6 +1105,7 @@ theorem exists_mem_multipointMinimalGeneratingSet_le (hF : IsFunctionField k F)
         simpa [v] using congrArg (tupleRestrict e)
           (hmin_u.2 (tupleExtend e w) hw'_mem hw'_i hw'_le)
     exact ⟨u, ⟨t, ht_pos, e, v, hv_gamma, hext_v⟩, hua, hui⟩
+
 /-- **Matthews' supremum generation theorem**: for `2 ≤ s`, injective places `P`, and
 `(s : ℕ∞) ≤ ENat.card k`, `multipointWeierstrassSemigroup hF P` equals the set of coordinatewise
 suprema `Finset.univ.sup' hne u` of `s`-tuples `u` in `multipointMinimalGeneratingSet hF P`. -/
@@ -1058,6 +1140,7 @@ theorem isSymmetricWeierstrass_infty_ratFunc_zmod_two :
         genus_ratFunc]
   rw [Place.isSymmetricWeierstrass_iff, Place.weierstrassFrobenius_def, htop,
     AddSubmonoid.numericalFrobenius_top, genus_ratFunc]; rfl
+
 /-- Positive witness for `multipointWeierstrassSemigroup` on `𝔽₂(X)`: `(1, 1)` belongs to the
 two-point Weierstrass semigroup at `(X = 0)` and `P_∞`. -/
 theorem mem_multipointWeierstrassSemigroup_one_one_ratFunc_zmod_two :
@@ -1075,6 +1158,7 @@ theorem mem_multipointWeierstrassSemigroup_one_one_ratFunc_zmod_two :
   rw [Divisor.dim_ratFunc, Divisor.dim_ratFunc, Divisor.degree_sub,
     degree_multipointWeierstrassDivisor hPdeg, Divisor.degree_ofPoint, hPdeg j, Fin.sum_univ_two]
   simp
+
 /-- Negative witness for `multipointGamma` on `𝔽₂(X)`: `(1, 1)` does *not* belong to
 `multipointGamma` at `(X = 0)` and `P_∞` because `𝔽₂(X)` has genus `0` and no Weierstrass gaps. -/
 theorem notMem_multipointGamma_one_one_ratFunc_zmod_two :
@@ -1104,6 +1188,7 @@ private noncomputable def restrictSubfieldCoeff (D : Divisor k' F') (hF : IsFunc
   ((Place.finite_setOf_restrict_eq (k' := k') (F' := F') k F P).toFinset.image
     fun Q ↦ ⌊(D.coeff Q : ℚ) / (Place.ramificationIdx F Q : ℚ)⌋).min'
       ((P.nonempty_toFinset_restrict_eq hF hF').image _)
+
 private theorem finite_support_restrictSubfieldCoeff (D : Divisor k' F') (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') :
     (Function.support (restrictSubfieldCoeff D hF hF')).Finite := by
@@ -1117,6 +1202,7 @@ private theorem finite_support_restrictSubfieldCoeff (D : Divisor k' F') (hF : I
   refine le_antisymm (Finset.min'_le _ 0 (Finset.mem_image.mpr ⟨Q₀, hQ₀, hall0 Q₀ hQ₀⟩))
     (Finset.le_min' _ _ _ fun m hm ↦ ?_)
   obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hm; rw [hall0 Q hQ]
+
 /-- **Maharaj's subfield divisor restriction** `Res_{F'/F}(D) : Divisor k F` along a finite
 extension of function fields, with coefficient `min_{Q | P} ⌊D(Q) / e(Q | P)⌋` at `P : Place k F`.
 -/
@@ -1124,6 +1210,7 @@ noncomputable def restrictSubfield (D : Divisor k' F') (hF : IsFunctionField k F
     (hF' : IsFunctionField k' F') : Divisor k F :=
   Finsupp.ofSupportFinite (restrictSubfieldCoeff D hF hF')
     (finite_support_restrictSubfieldCoeff D hF hF')
+
 /-- Defining coefficient formula for `TauCeti.Divisor.restrictSubfield`. -/
 theorem coeff_restrictSubfield (D : Divisor k' F') (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') (P : Place k F) :
@@ -1132,6 +1219,7 @@ theorem coeff_restrictSubfield (D : Divisor k' F') (hF : IsFunctionField k F)
         fun Q ↦ ⌊(D.coeff Q : ℚ) / (Place.ramificationIdx F Q : ℚ)⌋).min'
           ((P.nonempty_toFinset_restrict_eq hF hF').image _) := by
   rw [restrictSubfield, WeilDivisor.coeff, Finsupp.ofSupportFinite_coe, restrictSubfieldCoeff]
+
 theorem restrictSubfield_def (D : Divisor k' F') (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') (P : Place k F) :
     (D.restrictSubfield hF hF').coeff P =
@@ -1139,6 +1227,7 @@ theorem restrictSubfield_def (D : Divisor k' F') (hF : IsFunctionField k F)
         fun Q ↦ ⌊(D.coeff Q : ℚ) / (Place.ramificationIdx F Q : ℚ)⌋).min'
           ((P.nonempty_toFinset_restrict_eq hF hF').image _) :=
   D.coeff_restrictSubfield hF hF' P
+
 /-- Lower-bound universal property of `Divisor.restrictSubfield`. -/
 @[simp, grind =] theorem le_coeff_restrictSubfield_iff (D : Divisor k' F')
     (hF : IsFunctionField k F) (hF' : IsFunctionField k' F') (P : Place k F) (m : ℤ) :
@@ -1148,6 +1237,7 @@ theorem restrictSubfield_def (D : Divisor k' F') (hF : IsFunctionField k F)
   refine ⟨fun hm Q hQP ↦ hm _ (Finset.mem_image.mpr ⟨Q, (Set.Finite.mem_toFinset _).mpr hQP, rfl⟩),
     fun hm n hn ↦ ?_⟩
   obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hn; exact hm Q ((Set.Finite.mem_toFinset _).mp hQ)
+
 /-- Restricting the zero divisor returns `0`. -/
 @[simp] theorem restrictSubfield_zero (hF : IsFunctionField k F) (hF' : IsFunctionField k' F') :
     (0 : Divisor k' F').restrictSubfield hF hF' = 0 := by
@@ -1156,6 +1246,7 @@ theorem restrictSubfield_def (D : Divisor k' F') (hF : IsFunctionField k F)
     rw [coeff_restrictSubfield, WeilDivisor.coeff_zero]
     exact Finset.min'_le _ 0 (Finset.mem_image.mpr ⟨Q, (Set.Finite.mem_toFinset _).mpr hQ, by simp⟩)
   · rw [WeilDivisor.coeff_zero, le_coeff_restrictSubfield_iff]; intro Q _; simp
+
 /-- `Divisor.restrictSubfield` is monotone with respect to the coefficientwise divisor order. -/
 theorem restrictSubfield_mono {D₁ D₂ : Divisor k' F'} (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') (hD : D₁ ≤ D₂) :
@@ -1164,6 +1255,7 @@ theorem restrictSubfield_mono {D₁ D₂ : Divisor k' F'} (hF : IsFunctionField 
     ((D₁.le_coeff_restrictSubfield_iff hF hF' P _).mp le_rfl Q hQP).trans <| Int.floor_mono <|
       div_le_div_of_nonneg_right (Int.cast_le.mpr (WeilDivisor.coeff_le_coeff hD Q))
         (Nat.cast_nonneg _)
+
 /-- When `Q` is the unique place of `F' / k'` above `P` with ramification index `e`,
 `(D.restrictSubfield hF hF').coeff P = ⌊D(Q) / e⌋`. -/
 theorem coeff_restrictSubfield_of_unique_restrict (D : Divisor k' F') (hF : IsFunctionField k F)
@@ -1175,6 +1267,7 @@ theorem coeff_restrictSubfield_of_unique_restrict (D : Divisor k' F') (hF : IsFu
     rw [huniq R hRP, he])
   rw [coeff_restrictSubfield, ← he]
   exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨Q, (Set.Finite.mem_toFinset _).mpr hQP, rfl⟩)
+
 /-- When `Q` is totally ramified over `F` above `P` with ramification index `e`,
 `(D.restrictSubfield hF hF').coeff P = ⌊D(Q) / e⌋`. -/
 theorem coeff_restrictSubfield_of_isTotallyRamified (D : Divisor k' F') (hF : IsFunctionField k F)
@@ -1183,6 +1276,7 @@ theorem coeff_restrictSubfield_of_isTotallyRamified (D : Divisor k' F') (hF : Is
     (D.restrictSubfield hF hF').coeff P = ⌊(D.coeff Q : ℚ) / (e : ℚ)⌋ :=
   D.coeff_restrictSubfield_of_unique_restrict hF hF' hQP
     (fun _ hRP ↦ Place.eq_of_isTotallyRamified k F hQ (hRP.trans hQP.symm)) he
+
 omit [Field k] [Algebra k k'] [Algebra k F] [Algebra k F'] [IsScalarTower k k' F']
   [IsScalarTower k F F'] in
 private lemma neg_ord_le_floor_div_iff (Q : Place k' F') {d m : ℤ} :
@@ -1196,6 +1290,7 @@ private lemma neg_ord_le_floor_div_iff (Q : Place k' F') {d m : ℤ} :
   · have hq : -(m : ℚ) * (Place.ramificationIdx F Q : ℚ) ≤ (d : ℚ) := by simpa using h
     exact Int.cast_le.mp (show ((-d : ℤ) : ℚ) ≤ (((Place.ramificationIdx F Q : ℤ) * m : ℤ) : ℚ) by
       push_cast; linarith)
+
 /-- **Maharaj's Riemann–Roch restriction identity**: for any `z : F`, `algebraMap F F' z ∈ L(D)`
 iff `z ∈ L(D.restrictSubfield hF hF')`. -/
 theorem algebraMap_mem_riemannRochSpace_iff (D : Divisor k' F') (hF : IsFunctionField k F)
@@ -1212,6 +1307,7 @@ theorem algebraMap_mem_riemannRochSpace_iff (D : Divisor k' F') (hF : IsFunction
   · rw [Place.ord_algebraMap_restrict k F Q z, neg_ord_le_floor_div_iff (F := F) Q]
     exact (D.le_coeff_restrictSubfield_iff hF hF' (Q.restrict k F) _).mp
       (neg_le.mp (h (Q.restrict k F))) Q rfl
+
 /-- Submodule preimage form of Maharaj's Riemann–Roch restriction identity across `k ⊆ k'`. -/
 theorem comap_restrictScalars_riemannRochSpace_eq (D : Divisor k' F') (hF : IsFunctionField k F)
     (hF' : IsFunctionField k' F') :

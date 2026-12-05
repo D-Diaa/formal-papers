@@ -61,6 +61,7 @@ private lemma abs_integral_mul_le_sqrt_mul_sqrt' {f g : Ω → ℝ}
   have hn2 : ‖hg.toLp g‖ = Real.sqrt (∫ ω, g ω ^ 2 ∂P) :=
     (Real.sqrt_sq (norm_nonneg _)).symm.trans (congrArg Real.sqrt (hnorm_sq g hg))
   rwa [hrew, hn1, hn2] at hcs
+
 omit [IsProbabilityMeasure P] [SigmaFinite ν] in
 private lemma tendsto_timeChangeProdMeasure_Ioc_zero'
     (hfin : IsFiniteMeasure (timeChangeProdMeasure P T lamB lamH ν))
@@ -94,6 +95,7 @@ private lemma tendsto_timeChangeProdMeasure_Ioc_zero'
     ⟨0, (measure_lt_top (timeChangeProdMeasure P T lamB lamH ν) _).ne⟩
   rw [hinter, measure_empty] at htend_enn
   exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp htend_enn
+
 private lemma setIntegral_sq_eq_of_sup (hμ : IsTimeChangedLevyMeasure P T lamB lamH ν μ)
     (hlamB : Measurable (Function.uncurry lamB)) (hlamH : Measurable (Function.uncurry lamH))
     (hfin : IsFiniteMeasure (timeChangeProdMeasure P T lamB lamH ν)) {r t : ℝ} (hrt : r < t)
@@ -1177,6 +1179,7 @@ private lemma denseRange_elemSpanIncl :
     (Isometry.isUniformInducing
       (f := (predictableL2Submodule P ℱ T lamB lamH ν).subtypeL) fun _ _ ↦ rfl).isInducing
   rw [hind.closure_eq_preimage_closure_image]; exact hcl
+
 /-- Isometric stochastic integral `I_μ : ℐ^ℱ →ₗᵢ[ℝ] L²(P)` with respect to the time-changed Lévy
 martingale random measure `μ`, constructed by Bounded Linear Transformation (BLT) extension from
 elementary `ℱ`-predictable space-time rectangles. -/
@@ -1200,6 +1203,7 @@ public noncomputable def timeChangedLevyIntegral
       LinearIsometry.norm_map, ← Submodule.norm_coe y₀, ← Submodule.norm_coe (incl y₀)]; rfl
   have hmem : x ∈ closure (Set.range incl) := by rw [h_dense.closure_range]; trivial
   exact hclosed.closure_subset_iff.mpr hsub hmem
+
 /-- Action of `timeChangedLevyIntegral` on the `L²(P ⊗ Λ)` indicator of an elementary
 `ℱ`-predictable rectangle `F ×ˢ ((a, b] ×ˢ A)` as `F.indicator (μ ((a, b] ×ˢ A))`. -/
 public theorem timeChangedLevyIntegral_indicator_rect
@@ -1232,6 +1236,7 @@ public theorem timeChangedLevyIntegral_indicator_rect
     rw [ContinuousLinearMap.extend_eq _ h_dense h_unif y₀, LinearIsometry.coe_toContinuousLinearMap]
     exact elemSpanIsometry_apply_indLp hμ hlamB hlamH hfin hℱ R
   rw [happ]; exact R.intLp_ae hμ hlamB hlamH
+
 private lemma indicator_Ioc_sub_Ioc_Ioc {a b s t u : ℝ} (hs0 : 0 ≤ s) (hst : s ≤ t) :
     ((if u ∈ Ioc 0 t then (1 : ℝ) else 0) - (if u ∈ Ioc 0 s then (1 : ℝ) else 0)) *
         (if u ∈ Ioc a b then (1 : ℝ) else 0) =
@@ -1241,6 +1246,7 @@ private lemma indicator_Ioc_sub_Ioc_Ioc {a b s t u : ℝ} (hs0 : 0 ≤ s) (hst :
     by_cases hau : a < u <;> by_cases hub : u ≤ b <;> by_cases hsu : s < u <;>
     simp only [hu0, hut, hus, hau, hub, hsu, and_true, and_false,
       ↓reduceIte, sub_self, zero_sub, zero_mul, one_mul, sub_zero] <;> linarith
+
 /-- `timeChangedLevyIntegral` is an `ℱ`-martingale stochastic integral on `[0, T]`. -/
 public theorem isMartingaleIntegralOn_timeChangedLevyIntegral
     (hμ : IsTimeChangedLevyMeasure P T lamB lamH ν μ)
@@ -1386,12 +1392,14 @@ continuous linear Hilbert-space adjoint of `timeChangedLevyIntegral`. -/
 public noncomputable def nonAnticipatingDerivative :
     Lp ℝ 2 P →L[ℝ] predictableL2Submodule P ℱ T lamB lamH ν :=
   (timeChangedLevyIntegral hμ hlamB hlamH hfin hℱ).toContinuousLinearMap.adjoint
+
 /-- Hilbert-space duality `⟪𝒟 ξ, β⟫_{L²(P ⊗ Λ)} = ⟪ξ, I_μ(β)⟫_{L²(P)}`. -/
 public theorem inner_nonAnticipatingDerivative_eq
     (ξ : Lp ℝ 2 P) (β : predictableL2Submodule P ℱ T lamB lamH ν) :
     ⟪nonAnticipatingDerivative hμ hlamB hlamH hfin hℱ ξ, β⟫_ℝ =
       ⟪ξ, timeChangedLevyIntegral hμ hlamB hlamH hfin hℱ β⟫_ℝ :=
   ContinuousLinearMap.adjoint_inner_left _ β ξ
+
 /-- Integral duality `∫ (𝒟 ξ)(ω, t, z) · β(ω, t, z) d(P ⊗ Λ) = ∫ ξ(ω) · (I_μ β)(ω) dP`. -/
 public theorem integral_nonAnticipatingDerivative_mul
     (ξ : Lp ℝ 2 P) (β : predictableL2Submodule P ℱ T lamB lamH ν) :
@@ -1406,12 +1414,14 @@ public theorem integral_nonAnticipatingDerivative_mul
       (β : Lp ℝ 2 (timeChangeProdMeasure P T lamB lamH ν))⟫_ℝ = _ at h1
   rw [L2.inner_def, L2.inner_def] at h1
   simpa only [RCLike.inner_apply, conj_trivial, mul_comm] using h1
+
 /-- Left-inverse property `𝒟(I_μ(β)) = β` for every `β ∈ ℐ^ℱ`. -/
 public theorem nonAnticipatingDerivative_integral (β : predictableL2Submodule P ℱ T lamB lamH ν) :
     nonAnticipatingDerivative hμ hlamB hlamH hfin hℱ
       (timeChangedLevyIntegral hμ hlamB hlamH hfin hℱ β) = β := by
   refine ext_inner_right ℝ fun γ ↦ ?_
   rw [inner_nonAnticipatingDerivative_eq, LinearIsometry.inner_map_map]
+
 /-- Contraction bound `‖𝒟 ξ‖_{ℐ^ℱ} ≤ ‖ξ‖_{L²(P)}` for every `ξ ∈ L²(P)`. -/
 public theorem norm_nonAnticipatingDerivative_le (ξ : Lp ℝ 2 P) :
     ‖nonAnticipatingDerivative hμ hlamB hlamH hfin hℱ ξ‖ ≤ ‖ξ‖ := by
@@ -1425,6 +1435,7 @@ public theorem norm_nonAnticipatingDerivative_le (ξ : Lp ℝ 2 P) :
         _ ≤ ‖ξ‖ * ‖I_μ Dξ‖ := real_inner_le_norm ξ (I_μ Dξ)
         _ = ‖ξ‖ * ‖Dξ‖ := by rw [LinearIsometry.norm_map]
     nlinarith
+
 /-- Orthogonal decomposition `ξ = (ξ - I_μ(𝒟 ξ)) + I_μ(𝒟 ξ)` with `ξ - I_μ(𝒟 ξ) ⊥ ran(I_μ)`. -/
 public theorem orthogonal_decomposition_integral (ξ : Lp ℝ 2 P) :
     ξ = (ξ - timeChangedLevyIntegral hμ hlamB hlamH hfin hℱ
@@ -1437,6 +1448,7 @@ public theorem orthogonal_decomposition_integral (ξ : Lp ℝ 2 P) :
           timeChangedLevyIntegral hμ hlamB hlamH hfin hℱ β⟫_ℝ = 0 :=
   ⟨(sub_add_cancel _ _).symm, fun β ↦ by
     rw [inner_sub_left, LinearIsometry.inner_map_map, inner_nonAnticipatingDerivative_eq, sub_self]⟩
+
 /-- **Clark–Ocone stochastic integral representation**: whenever `ξ - c₀ ∈ ran(I_μ)` (`T ≥ 0`),
 the representing predictable integrand is uniquely `𝒟 ξ` and `ξ = c₀ + I_μ(𝒟 ξ)`. -/
 public theorem clark_ocone_representation (hT : 0 ≤ T)

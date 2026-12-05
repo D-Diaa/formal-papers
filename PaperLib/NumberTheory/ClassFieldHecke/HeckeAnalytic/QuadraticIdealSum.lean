@@ -102,7 +102,9 @@ private theorem card_int_abs_add_le (S : Finset ℤ) (α L : ℝ) (hL : 0 ≤ L)
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]; linarith
 
 private def normSq2 (x : ℝ × ℝ) : ℝ := x.1 ^ 2 + x.2 ^ 2
+
 private def det2 (u v : ℝ × ℝ) : ℝ := u.1 * v.2 - u.2 * v.1
+
 private def linComb2 (u₁ u₂ : ℝ × ℝ) (a b : ℤ) : ℝ × ℝ :=
   ((a : ℝ) * u₁.1 + (b : ℝ) * u₂.1, (a : ℝ) * u₁.2 + (b : ℝ) * u₂.2)
 

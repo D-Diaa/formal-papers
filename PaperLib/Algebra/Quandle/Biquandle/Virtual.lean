@@ -729,6 +729,7 @@ variable {X : Type*} [VirtualBiquandle X]
 
 /-- Extracting `val` after `ofVal` returns the original element of `X`. -/
 @[simp] theorem val_ofVal (x : X) : (ofVal x : Twisted X).val = x := rfl
+
 /-- Wrapping `val` in `ofVal` recovers the element of `Twisted X`. -/
 @[simp] theorem ofVal_val (x : Twisted X) : ofVal x.val = x := rfl
 
@@ -738,20 +739,26 @@ variable (X) in
 
 /-- Evaluation of `Twisted.equiv`. -/
 @[simp, grind =] theorem equiv_apply (x : Twisted X) : equiv X x = x.val := rfl
+
 /-- Evaluation of `(Twisted.equiv).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv X).symm x = ofVal x := rfl
 
 /-- `Twisted X` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (Twisted X) := h.map ofVal
+
 /-- `Twisted X` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (Twisted X) := ⟨ofVal default⟩
+
 /-- `Twisted X` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (Twisted X) :=
   (equiv X).symm.injective.nontrivial
+
 /-- `Twisted X` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (Twisted X) := Finite.of_equiv X (equiv X).symm
+
 /-- `Fintype` instance on `Twisted X` inherited from `X`. -/
 instance instFintype [Fintype X] : Fintype (Twisted X) := Fintype.ofEquiv X (equiv X).symm
+
 /-- `DecidableEq` instance on `Twisted X` inherited from `X`. -/
 instance instDecidableEq [DecidableEq X] : DecidableEq (Twisted X) := (equiv X).decidableEq
 

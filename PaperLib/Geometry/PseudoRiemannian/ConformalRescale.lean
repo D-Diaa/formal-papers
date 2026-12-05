@@ -63,24 +63,29 @@ theorem rescaleSq_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (Ω :
     (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ₀ : ∀ x, Ω x ≠ 0) :
     (g.rescaleSq Ω hΩ hΩ₀ : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ) =
       fun x ↦ (Ω x ^ 2) • g x := by rfl
+
 @[simp, grind =] theorem rescaleSq_apply (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Ω : M → ℝ) (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ₀ : ∀ x, Ω x ≠ 0) (x : M) (u v : TangentSpace I x) :
     g.rescaleSq Ω hΩ hΩ₀ x u v = Ω x ^ 2 * g x u v := by rfl
+
 /-- Rescaling a nondegenerate metric by `1` leaves it unchanged. -/
 @[simp] theorem rescaleSq_one (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     g.rescaleSq (fun _ ↦ 1) contMDiff_const (fun _ ↦ one_ne_zero) = g := by ext x u v; simp
+
 /-- Iterated conformal rescaling multiplies the conformal factors. -/
 theorem rescaleSq_mul (g : ContMDiffNondegenerateMetric (I := I) (M := M)) {Ω₁ Ω₂ : M → ℝ}
     (hΩ₁ : ContMDiff I 𝓘(ℝ) ∞ Ω₁) (hΩ₁₀ : ∀ x, Ω₁ x ≠ 0) (hΩ₂ : ContMDiff I 𝓘(ℝ) ∞ Ω₂)
     (hΩ₂₀ : ∀ x, Ω₂ x ≠ 0) : (g.rescaleSq Ω₁ hΩ₁ hΩ₁₀).rescaleSq Ω₂ hΩ₂ hΩ₂₀ =
       g.rescaleSq (Ω₁ * Ω₂) (hΩ₁.mul hΩ₂) (fun x ↦ mul_ne_zero (hΩ₁₀ x) (hΩ₂₀ x)) := by
   ext x u v; simp [Pi.mul_apply]; ring
+
 /-- Rescaling by `Ω` and then by `Ω⁻¹` recovers the original metric `g`. -/
 @[simp] theorem rescaleSq_inv (g : ContMDiffNondegenerateMetric (I := I) (M := M)) {Ω : M → ℝ}
     (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ₀ : ∀ x, Ω x ≠ 0) :
     (g.rescaleSq Ω hΩ hΩ₀).rescaleSq (fun x ↦ (Ω x)⁻¹) (hΩ.inv₀ hΩ₀)
       (fun x ↦ inv_ne_zero (hΩ₀ x)) = g := by
   ext x u v; simp only [rescaleSq_apply]; have hne : Ω x ≠ 0 := hΩ₀ x; field_simp
+
 /-- Conformal rescaling by `Ω² > 0` preserves the pointwise inertia signature `(p, q)`. -/
 @[simp] theorem signature_rescaleSq (g : ContMDiffNondegenerateMetric (I := I) (M := M)) {Ω : M → ℝ}
     (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ₀ : ∀ x, Ω x ≠ 0) (x : M) :
@@ -91,11 +96,13 @@ theorem rescaleSq_mul (g : ContMDiffNondegenerateMetric (I := I) (M := M)) {Ω�
       QuadraticForm.sigPos_smul_of_pos _ (sq_pos_of_ne_zero (hΩ₀ x))])
     (by rw [signature_snd, signature_snd, hQ,
       QuadraticForm.sigNeg_smul_of_pos _ (sq_pos_of_ne_zero (hΩ₀ x))])
+
 /-- Conformal rescaling by `Ω²` preserves the Lorentzian signature `(k, 1)`. -/
 theorem isLorentzianMetric_rescaleSq (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (k : ℕ) {Ω : M → ℝ} (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ₀ : ∀ x, Ω x ≠ 0) :
     IsLorentzianMetric k (g.rescaleSq Ω hΩ hΩ₀) ↔ IsLorentzianMetric k g := by
   simp only [isLorentzianMetric_iff, signature_rescaleSq]
+
 /-- Under `g ↦ Ω² g`, the metric gradient scales by `(Ω x ^ 2)⁻¹`. -/
 theorem lorentzGrad_rescaleSq [FiniteDimensional ℝ E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) {Ω : M → ℝ} (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω)
@@ -117,11 +124,13 @@ private theorem mvfderiv_comp_hasDerivAt {F : ℝ → ℝ} {f' : ℝ} {ψ : M �
     (hF : HasDerivAt F f' (ψ x)) (hψ : MDiffAt ψ x) (v : TangentSpace I x) :
     mvfderiv I (F ∘ ψ) x v = f' * mvfderiv I ψ x v := by
   rw [TauCeti.mvfderiv_scalar_comp hψ hF.differentiableAt, hF.deriv, smul_apply, smul_eq_mul]
+
 private theorem lorentzGrad_comp_hasDerivAt (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {F : ℝ → ℝ} {f' : ℝ} {ψ : M → ℝ} {x : M} (hF : HasDerivAt F f' (ψ x)) (hψ : MDiffAt ψ x) :
     TauCeti.Manifold.lorentzGrad g (F ∘ ψ) x = f' • TauCeti.Manifold.lorentzGrad g ψ x := by
   refine ((eq_lorentzGrad_iff g (F ∘ ψ) x _).2 fun v ↦ ?_).symm
   rw [map_smul, smul_apply, smul_eq_mul, apply_lorentzGrad_apply, mvfderiv_comp_hasDerivAt hF hψ]
+
 private theorem divVec_smul_apply (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
     {f : M → ℝ} {X : Π x : M, TangentSpace I x} {x : M} (hf : MDiffAt f x) (hX : MDiffAt (T% X) x) :
     TauCeti.Manifold.divVec cov (f • X) x =
@@ -141,6 +150,7 @@ def conformalConnectionTensor (g : ContMDiffNondegenerateMetric (I := I) (M := M
   (fun _ _ _ ↦ by simp only [map_smul, smul_apply, smul_eq_mul]; module)
   (fun _ _ _ ↦ by simp only [map_add, add_smul, smul_add]; module)
   (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; module)).toContinuousBilinearMap
+
 theorem conformalConnectionTensor_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Ω : M → ℝ) (x : M) : g.conformalConnectionTensor Ω x = (LinearMap.mk₂ ℝ
       (fun v w ↦ (Ω x)⁻¹ • (mvfderiv I Ω x w • v + mvfderiv I Ω x v • w -
@@ -149,18 +159,21 @@ theorem conformalConnectionTensor_def (g : ContMDiffNondegenerateMetric (I := I)
       (fun _ _ _ ↦ by simp only [map_smul, smul_apply, smul_eq_mul]; module)
       (fun _ _ _ ↦ by simp only [map_add, add_smul, smul_add]; module)
       (fun _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; module)).toContinuousBilinearMap := by rfl
+
 @[simp, grind =] theorem conformalConnectionTensor_apply
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (Ω : M → ℝ) (x : M)
     (v w : TangentSpace I x) : g.conformalConnectionTensor Ω x v w =
       (Ω x)⁻¹ • (mvfderiv I Ω x w • v + mvfderiv I Ω x v • w -
         g x v w • TauCeti.Manifold.lorentzGrad g Ω x) := by
   rw [conformalConnectionTensor_def, LinearMap.toContinuousBilinearMap_apply, LinearMap.mk₂_apply]
+
 /-- Symmetry of the conformal connection tensor in its two tangent arguments. -/
 theorem conformalConnectionTensor_comm (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Ω : M → ℝ) (x : M) (v w : TangentSpace I x) :
     g.conformalConnectionTensor Ω x v w = g.conformalConnectionTensor Ω x w v := by
   rw [conformalConnectionTensor_apply, conformalConnectionTensor_apply, g.apply_comm x v w,
     add_comm (mvfderiv I Ω x w • v)]
+
 /-- Pairing the conformal connection tensor against `z` under `g_x`. -/
 theorem apply_conformalConnectionTensor (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (Ω : M → ℝ) (x : M) (v w z : TangentSpace I x) : g x (g.conformalConnectionTensor Ω x v w) z =
@@ -236,6 +249,7 @@ theorem dalembertian_rescaleSq (g : ContMDiffNondegenerateMetric (I := I) (M := 
     ContinuousLinearMap.coe_coe, g.apply_comm x (TauCeti.Manifold.lorentzGrad g ψ x),
     ← apply_lorentzGrad_apply g Ω x, smul_eq_mul, TauCeti.finrank_tangentSpace]
   have hne : Ω x ≠ 0 := hΩ₀ x; field_simp; ring
+
 /-- Directional-derivative form of `dalembertian_rescaleSq`. -/
 theorem dalembertian_rescaleSq_mvfderiv (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {Ω : M → ℝ} (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ₀ : ∀ x, Ω x ≠ 0) {ψ : M → ℝ}
@@ -481,6 +495,7 @@ theorem scalarCurvature_rescaleSq (g : ContMDiffNondegenerateMetric (I := I) (M 
       g x (TauCeti.Manifold.lorentzGrad g Ω x) (TauCeti.Manifold.lorentzGrad g Ω x)) *
       (Module.finrank ℝ E : ℝ)) = _
   have hne : Ω x ≠ 0 := hΩ₀ x; field_simp; ring
+
 /-- Scalar curvature of `Ω² g` when the background metric `g` is scalar-flat. -/
 theorem scalarCurvature_rescaleSq_of_isScalarFlat
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -493,6 +508,7 @@ theorem scalarCurvature_rescaleSq_of_isScalarFlat
           g x (TauCeti.Manifold.lorentzGrad g Ω x) (TauCeti.Manifold.lorentzGrad g Ω x) /
           Ω x ^ 4 := by
   rw [g.scalarCurvature_rescaleSq hΩ hΩ_pos x, (g.isScalarFlat_iff _).1 hflat x]; ring
+
 /-- In dimension four (`finrank ℝ E = 4`), `Scal(Ω² g) = Scal(g) / Ω² - 6 □_g Ω / Ω³`. -/
 theorem scalarCurvature_rescaleSq_of_finrank_eq_four
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (hE : Module.finrank ℝ E = 4) {Ω : M → ℝ}
@@ -506,19 +522,23 @@ theorem scalarCurvature_rescaleSq_of_finrank_eq_four
 def yamabeOperator (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (ψ : M → ℝ) (x : M) : ℝ :=
   g.dalembertian ψ x - (((Module.finrank ℝ E : ℝ) - 2) / (4 * ((Module.finrank ℝ E : ℝ) - 1))) *
     g.scalarCurvature g.leviCivitaConnection x * ψ x
+
 theorem yamabeOperator_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (ψ : M → ℝ) :
     g.yamabeOperator ψ = fun x ↦ g.dalembertian ψ x -
       (((Module.finrank ℝ E : ℝ) - 2) / (4 * ((Module.finrank ℝ E : ℝ) - 1))) *
         g.scalarCurvature g.leviCivitaConnection x * ψ x := by rfl
+
 @[simp, grind =] theorem yamabeOperator_apply
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (ψ : M → ℝ) (x : M) :
     g.yamabeOperator ψ x = g.dalembertian ψ x -
       (((Module.finrank ℝ E : ℝ) - 2) / (4 * ((Module.finrank ℝ E : ℝ) - 1))) *
         g.scalarCurvature g.leviCivitaConnection x * ψ x := by rfl
+
 /-- Vanishing of `yamabeOperator` on the identically zero function. -/
 theorem yamabeOperator_zero (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     g.yamabeOperator (0 : M → ℝ) x = 0 := by
   change g.yamabeOperator (fun _ ↦ 0) x = 0; simp [yamabeOperator_apply]
+
 /-- Additivity of `yamabeOperator` on smooth functions. -/
 theorem yamabeOperator_add (g : ContMDiffNondegenerateMetric (I := I) (M := M)) {ψ₁ ψ₂ : M → ℝ}
     (h₁ : ContMDiff I 𝓘(ℝ) ∞ ψ₁) (h₂ : ContMDiff I 𝓘(ℝ) ∞ ψ₂) (x : M) :
@@ -535,6 +555,7 @@ theorem yamabeOperator_add (g : ContMDiffNondegenerateMetric (I := I) (M := M)) 
       (((contMDiff_lorentzGrad g h₂) x).mdifferentiableAt (by simp)),
     ContinuousLinearMap.toLinearMap_add, map_add, ← divVec_def, ← divVec_def,
     ← g.dalembertian_def, ← g.dalembertian_def, Pi.add_apply]; ring
+
 /-- Scalar homogeneity of `yamabeOperator` on smooth functions. -/
 theorem yamabeOperator_smul (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (c : ℝ)
     {ψ : M → ℝ} (hψ : ContMDiff I 𝓘(ℝ) ∞ ψ) (x : M) :
@@ -606,6 +627,7 @@ theorem yamabeOperator_rescaleSq_inv (g : ContMDiffNondegenerateMetric (I := I) 
       rw [show p - 2 = p + -(2 : ℝ) by ring, Real.rpow_add hΩx, Real.rpow_neg hΩx.le,
         Real.rpow_two]]
   simp only [map_smul, smul_apply, smul_eq_mul, p]; field_simp; ring
+
 /-- **Conformal covariance of `yamabeOperator`** for `n ≥ 2` and `Ω > 0`. -/
 theorem yamabeOperator_rescaleSq (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (hn : 2 ≤ Module.finrank ℝ E) {Ω : M → ℝ} (hΩ : ContMDiff I 𝓘(ℝ) ∞ Ω) (hΩ_pos : ∀ x, 0 < Ω x)
@@ -622,6 +644,7 @@ theorem yamabeOperator_rescaleSq (g : ContMDiffNondegenerateMetric (I := I) (M :
       rw [Pi.mul_apply, ← mul_assoc, ← Real.rpow_add (hΩ_pos y), add_neg_cancel, Real.rpow_zero,
         one_mul],
     ← mul_assoc, ← Real.rpow_add (hΩ_pos x), add_neg_cancel, Real.rpow_zero, one_mul]
+
 /-- Four-dimensional conformal covariance of `yamabeOperator`. -/
 theorem yamabeOperator_rescaleSq_of_finrank_eq_four
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (hE : Module.finrank ℝ E = 4) {Ω : M → ℝ}
@@ -634,6 +657,7 @@ theorem yamabeOperator_rescaleSq_of_finrank_eq_four
     Real.rpow_natCast (Ω x) 3] at h
   rwa [show (fun y ↦ Ω y ^ (-1 : ℝ) * φ y) = fun y ↦ (Ω y)⁻¹ * φ y from
     funext fun y ↦ by rw [Real.rpow_neg_one]] at h
+
 /-- Four-dimensional scalar-flat specialization of `yamabeOperator`. -/
 theorem yamabeOperator_rescaleSq_of_finrank_eq_four_of_isScalarFlat
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (hE : Module.finrank ℝ E = 4)
@@ -710,6 +734,7 @@ theorem scalarCurvature_minkowskiMetric4_rescaleSq_exp_neg_time (x : EuclideanSp
   calc -(6 * -Real.exp (-x 0) / (Real.exp (-x 0) * Real.exp (-2 * x 0)))
       = 6 * (Real.exp (-2 * x 0))⁻¹ := by field_simp
     _ = 6 * Real.exp (2 * x 0) := by rw [← Real.exp_neg]; congr 2; ring
+
 /-- Consequently, `minkowskiMetric4` rescaled by `Ω(x) = exp (-x₀)` is Lorentzian of signature
 `(3, 1)` and **not** scalar-flat. -/
 theorem not_isScalarFlat_minkowskiMetric4_rescaleSq_exp_neg_time :

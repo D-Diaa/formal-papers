@@ -376,6 +376,7 @@ instance instCategoryStruct : CategoryStruct (StrictTwoFunctorCat B C) where
 
 @[simp] lemma id_app (F : StrictTwoFunctorCat B C) (a : B) :
     (𝟙 F : F ⟶ F).app a = 𝟙 (F.as.obj a) := rfl
+
 @[simp] lemma comp_app {F G H : StrictTwoFunctorCat B C} (α : F ⟶ G) (β : G ⟶ H) (a : B) :
     (α ≫ β).app a = α.app a ≫ β.app a := rfl
 
@@ -403,9 +404,11 @@ lemma mod_ext {F G : StrictTwoFunctorCat B C} {α β : F ⟶ G} {Γ Δ : α ⟶ 
 
 @[simp] lemma mod_id_app {F G : StrictTwoFunctorCat B C} (α : F ⟶ G) (a : B) :
     (𝟙 α : α ⟶ α).app a = 𝟙 (α.app a) := rfl
+
 @[simp] lemma mod_comp_app {F G : StrictTwoFunctorCat B C} {α β γ : F ⟶ G}
     (Γ : α ⟶ β) (Δ : β ⟶ γ) (a : B) :
     (Γ ≫ Δ).app a = Γ.app a ≫ Δ.app a := rfl
+
 @[simp] lemma mod_eqToHom_app {F G : StrictTwoFunctorCat B C} {α β : F ⟶ G}
     (h : α = β) (a : B) :
     (eqToHom h : α ⟶ β).app a = eqToHom (congrArg (fun t : F ⟶ G ↦ t.app a) h) := by

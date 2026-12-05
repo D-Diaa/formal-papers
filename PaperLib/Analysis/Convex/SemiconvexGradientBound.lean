@@ -605,6 +605,7 @@ theorem semiconvexCutoff_of_one_le {t : ℝ} (ht : 1 ≤ t) : semiconvexCutoff t
   rw [semiconvexCutoff_def, max_eq_left (sub_nonpos.2 ht), zero_pow (by norm_num)]
 
 private def semiconvexCutoffDeriv1 (t : ℝ) : ℝ := -3 * (max 0 (1 - t)) ^ 2
+
 private def semiconvexCutoffDeriv2 (t : ℝ) : ℝ := 6 * max 0 (1 - t)
 
 private lemma hasDerivAt_one_sub_cube (t : ℝ) :

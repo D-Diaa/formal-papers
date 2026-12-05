@@ -660,10 +660,15 @@ instance instSMulCStar : SMul A (DirectSum A K) where
       exact ((y.summable_inner.hasSum.mul_left a).mul_right (star a)).summable⟩
 
 @[simp, grind =] lemma zero_apply (i : ι) : (0 : DirectSum A K) i = 0 := rfl
+
 @[simp, grind =] lemma neg_apply (y : DirectSum A K) (i : ι) : (-y) i = -y i := rfl
+
 @[simp, grind =] lemma nsmul_apply (n : ℕ) (y : DirectSum A K) (i : ι) : (n • y) i = n • y i := rfl
+
 @[simp, grind =] lemma zsmul_apply (n : ℤ) (y : DirectSum A K) (i : ι) : (n • y) i = n • y i := rfl
+
 @[simp, grind =] lemma smul_apply (c : ℂ) (y : DirectSum A K) (i : ι) : (c • y) i = c • y i := rfl
+
 @[simp, grind =] lemma op_smul_apply (a : A) (y : DirectSum A K) (i : ι) :
     (a • y) i = a • y i := rfl
 
@@ -798,6 +803,7 @@ instance instSub : Sub (DirectSum A K) where
         ((summable_inner_pair z y).sub z.summable_inner)⟩
 
 @[simp, grind =] lemma add_apply (y z : DirectSum A K) (i : ι) : (y + z) i = y i + z i := rfl
+
 @[simp, grind =] lemma sub_apply (y z : DirectSum A K) (i : ι) : (y - z) i = y i - z i := rfl
 
 /-- Additive commutative group structure on `DirectSum A K`. -/
@@ -1030,6 +1036,7 @@ mapping `x : K i` to the vector supported at `i`, with adjoint `proj i`. -/
   inner_map_left' x y := inner_ofSingle_left i x y
 
 lemma proj_def (i : ι) : ⇑(proj (A := A) (K := K) i) = fun y ↦ y i := rfl
+
 @[simp, grind =] lemma proj_apply (i : ι) (y : DirectSum A K) :
     proj (A := A) (K := K) i y = y i := rfl
 

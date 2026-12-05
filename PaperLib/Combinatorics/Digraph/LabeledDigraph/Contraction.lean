@@ -67,13 +67,17 @@ section AmbientContraction
 /-- Ambient vertex-contraction map collapsing every `u ∈ X` to `x₀` and fixing `u ∉ X`. -/
 @[expose] noncomputable def contractMap {α : Type*} (X : Set α) (x₀ : α) (u : α) : α :=
   @ite _ (u ∈ X) (Classical.propDecidable _) x₀ u
+
 /-- Unfolding identity for `contractMap`. -/
 theorem contractMap_def {α : Type*} (X : Set α) (x₀ : α) (u : α) :
     contractMap X x₀ u = @ite _ (u ∈ X) (Classical.propDecidable _) x₀ u := rfl
+
 @[simp, grind =] theorem contractMap_of_mem {α : Type*} {X : Set α} {x₀ u : α} (hu : u ∈ X) :
     contractMap X x₀ u = x₀ := ite_eq_left hu
+
 @[simp, grind =] theorem contractMap_of_notMem {α : Type*} {X : Set α} {x₀ u : α} (hu : u ∉ X) :
     contractMap X x₀ u = u := ite_eq_right hu
+
 private lemma comp_contractMap_of_injective {α β : Type*} {f : α → β} (hf : Injective f)
     (X : Set α) (x₀ u : α) :
     contractMap (f '' X) (f x₀) (f u) = f (contractMap X x₀ u) := by
@@ -99,37 +103,44 @@ endpoints in `X` of remaining arcs to `x₀`. -/
     by_cases hX : v ∈ X
     · rw [contractMap_of_mem hX]; exact Or.inr (mem_singleton x₀)
     · rw [contractMap_of_notMem hX]; exact Or.inl ⟨G.head_mem_of_hasArc ha, hX⟩
+
 /-- Structural characterization of `G.contractInto X x₀` via vertex set and `HasArc`. -/
 theorem contractInto_def (G : LabeledDigraph α L) (X : Set α) (x₀ : α) :
     (G.contractInto X x₀).vertexSet = (G.vertexSet \ X) ∪ {x₀} ∧
       ∀ x y l, (G.contractInto X x₀).HasArc x y l ↔
         ∃ u v, G.HasArc u v l ∧ ¬(u ∈ X ∧ v ∈ X) ∧
           contractMap X x₀ u = x ∧ contractMap X x₀ v = y := ⟨rfl, fun _ _ _ ↦ Iff.rfl⟩
+
 @[simp, grind =] theorem vertexSet_contractInto (G : LabeledDigraph α L) (X : Set α) (x₀ : α) :
     (G.contractInto X x₀).vertexSet = (G.vertexSet \ X) ∪ {x₀} := rfl
+
 @[simp, grind =] theorem hasArc_contractInto (G : LabeledDigraph α L) (X : Set α) (x₀ x y : α)
     (l : L) :
     (G.contractInto X x₀).HasArc x y l ↔
       ∃ u v, G.HasArc u v l ∧ ¬(u ∈ X ∧ v ∈ X) ∧
         contractMap X x₀ u = x ∧ contractMap X x₀ v = y := Iff.rfl
+
 /-- An outgoing boundary arc `(u, v, l)` with `u ∈ X` and `v ∉ X` becomes `(x₀, v, l)` in
 `G.contractInto X x₀`. -/
 theorem hasArc_contractInto_of_mem_of_notMem {G : LabeledDigraph α L} {X : Set α} {x₀ u v : α}
     {l : L} (ha : G.HasArc u v l) (hu : u ∈ X) (hv : v ∉ X) :
     (G.contractInto X x₀).HasArc x₀ v l :=
   ⟨u, v, ha, fun h ↦ hv h.2, contractMap_of_mem hu, contractMap_of_notMem hv⟩
+
 /-- An incoming boundary arc `(u, v, l)` with `u ∉ X` and `v ∈ X` becomes `(u, x₀, l)` in
 `G.contractInto X x₀`. -/
 theorem hasArc_contractInto_of_notMem_of_mem {G : LabeledDigraph α L} {X : Set α} {x₀ u v : α}
     {l : L} (ha : G.HasArc u v l) (hu : u ∉ X) (hv : v ∈ X) :
     (G.contractInto X x₀).HasArc u x₀ l :=
   ⟨u, v, ha, fun h ↦ hu h.1, contractMap_of_notMem hu, contractMap_of_mem hv⟩
+
 /-- An external arc `(u, v, l)` with `u ∉ X` and `v ∉ X` is preserved unchanged in
 `G.contractInto X x₀`. -/
 theorem hasArc_contractInto_of_notMem_of_notMem {G : LabeledDigraph α L} {X : Set α} {x₀ u v : α}
     {l : L} (ha : G.HasArc u v l) (hu : u ∉ X) (hv : v ∉ X) :
     (G.contractInto X x₀).HasArc u v l :=
   ⟨u, v, ha, fun h ↦ hu h.1, contractMap_of_notMem hu, contractMap_of_notMem hv⟩
+
 /-- Three-way decomposition of arcs in `G.contractInto X x₀` into outgoing boundary arcs, incoming
 boundary arcs, and surviving external arcs. -/
 theorem hasArc_contractInto_iff (G : LabeledDigraph α L) (X : Set α) (x₀ x y : α) (l : L) :
@@ -150,6 +161,7 @@ theorem hasArc_contractInto_iff (G : LabeledDigraph α L) (X : Set α) (x₀ x y
     · exact hasArc_contractInto_of_mem_of_notMem ha hu hy
     · exact hasArc_contractInto_of_notMem_of_mem ha hx hv
     · exact hasArc_contractInto_of_notMem_of_notMem ha hx hy
+
 /-- Between vertices distinct from `x₀`, `G.contractInto X x₀` has an arc iff `G` has the external
 arc with both endpoints outside `X`. -/
 theorem hasArc_contractInto_of_ne_iff {G : LabeledDigraph α L} {X : Set α} {x₀ x y : α}
@@ -158,6 +170,7 @@ theorem hasArc_contractInto_of_ne_iff {G : LabeledDigraph α L} {X : Set α} {x�
   rw [hasArc_contractInto_iff]
   exact ⟨fun h ↦ h.elim (fun h₁ ↦ absurd h₁.1 hx)
     (fun h₂ ↦ h₂.elim (fun h₂' ↦ absurd h₂'.2.1 hy) id), fun h ↦ Or.inr (Or.inr h)⟩
+
 /-- When `x₀ ∉ G.vertexSet \ X`, arcs leaving `x₀` toward `v ≠ x₀` in `G.contractInto X x₀`
 correspond precisely to boundary arcs of `G` from `X` to `v ∉ X`. -/
 theorem hasArc_contractInto_left_iff {G : LabeledDigraph α L} {X : Set α} {x₀ v : α}
@@ -169,6 +182,7 @@ theorem hasArc_contractInto_left_iff {G : LabeledDigraph α L} {X : Set α} {x�
   · exact ⟨hvX, u, hu, ha⟩
   · exact absurd hv₀ hv
   · exact absurd ⟨G.tail_mem_of_hasArc ha, hxX⟩ hx₀
+
 /-- When `x₀ ∉ G.vertexSet \ X`, arcs entering `x₀` from `u ≠ x₀` in `G.contractInto X x₀`
 correspond precisely to boundary arcs of `G` from `u ∉ X` into `X`. -/
 theorem hasArc_contractInto_right_iff {G : LabeledDigraph α L} {X : Set α} {x₀ u : α}
@@ -180,6 +194,7 @@ theorem hasArc_contractInto_right_iff {G : LabeledDigraph α L} {X : Set α} {x�
   · exact absurd hu₀ hu
   · exact ⟨huX, v, hv, ha⟩
   · exact absurd ⟨G.head_mem_of_hasArc ha, hxX⟩ hx₀
+
 /-- When `x₀ ∉ G.vertexSet \ X`, the contracted vertex `x₀` carries no self-loop in
 `G.contractInto X x₀`. -/
 theorem not_hasArc_contractInto_self {G : LabeledDigraph α L} {X : Set α} {x₀ : α}
@@ -190,6 +205,7 @@ theorem not_hasArc_contractInto_self {G : LabeledDigraph α L} {X : Set α} {x�
   · exact hx₀ ⟨G.head_mem_of_hasArc ha, hxX⟩
   · exact hx₀ ⟨G.tail_mem_of_hasArc ha, hxX⟩
   · exact hx₀ ⟨G.tail_mem_of_hasArc ha, hxX⟩
+
 /-- Pushing an ambient contraction forward along an injective map `f` commutes with `contractInto`.
 -/
 theorem mapVertices_contractInto_of_injective {f : α → β} (hf : Injective f)
@@ -210,14 +226,17 @@ theorem mapVertices_contractInto_of_injective {f : α → β} (hf : Injective f)
       exact ⟨contractMap X x₀ u, contractMap X x₀ v,
         ⟨u, v, ha, fun ⟨hu, hv⟩ ↦ hnot ⟨mem_image_of_mem f hu, mem_image_of_mem f hv⟩, rfl, rfl⟩,
         hx, hy⟩
+
 /-- Active labels of `G.contractInto X x₀` form a subset of `G.labelSet`. -/
 theorem labelSet_contractInto_subset (G : LabeledDigraph α L) (X : Set α) (x₀ : α) :
     (G.contractInto X x₀).labelSet ⊆ G.labelSet :=
   fun _ ⟨_, _, u, v, ha, _, _, _⟩ ↦ ⟨u, v, ha⟩
+
 private lemma arcSet_contractInto_subset_image (G : LabeledDigraph α L) (X : Set α) (x₀ : α) :
     (G.contractInto X x₀).arcSet ⊆
       (fun e : α × α × L ↦ (contractMap X x₀ e.1, contractMap X x₀ e.2.1, e.2.2)) '' G.arcSet := by
   rintro ⟨_, _, _⟩ ⟨u, v, ha, _, rfl, rfl⟩; exact ⟨(u, v, _), ha, rfl⟩
+
 /-- Ambient contraction does not increase arc cardinality on a digraph with finite arc set. -/
 theorem ncard_arcSet_contractInto_le {G : LabeledDigraph α L} (hfin : G.arcSet.Finite)
     (X : Set α) (x₀ : α) :
@@ -225,12 +244,14 @@ theorem ncard_arcSet_contractInto_le {G : LabeledDigraph α L} (hfin : G.arcSet.
   let φ : α × α × L → α × α × L := fun e ↦ (contractMap X x₀ e.1, contractMap X x₀ e.2.1, e.2.2)
   exact (ncard_le_ncard (arcSet_contractInto_subset_image G X x₀) (hfin.image φ)).trans
     (ncard_image_le hfin)
+
 /-- Pushing a finite labelled digraph forward along any vertex map preserves finiteness. -/
 theorem IsFinite.mapVertices {G : LabeledDigraph α L} (hG : G.IsFinite) (f : α → β) :
     (G.mapVertices f).IsFinite := by
   rw [isFinite_def] at hG ⊢
   refine ⟨hG.1.image f, (hG.2.image fun e : α × α × L ↦ (f e.1, f e.2.1, e.2.2)).subset ?_⟩
   rintro ⟨_, _, _⟩ ⟨u, v, ha, rfl, rfl⟩; exact ⟨(u, v, _), ha, rfl⟩
+
 /-- Ambient contraction preserves finiteness of an edge-labelled directed multigraph. -/
 theorem IsFinite.contractInto {G : LabeledDigraph α L} (hG : G.IsFinite) (X : Set α) (x₀ : α) :
     (G.contractInto X x₀).IsFinite := by
@@ -248,22 +269,27 @@ private lemma inr_notMem_mapVertices_inl_diff (G : LabeledDigraph α L) (X : Set
     (b : β) :
     (Sum.inr b : α ⊕ β) ∉ (G.mapVertices Sum.inl).vertexSet \ (Sum.inl '' X) :=
   fun ⟨⟨_, _, hu⟩, _⟩ ↦ Sum.inl_ne_inr hu
+
 /-- Canonical single-subset vertex contraction `G / X` on `α ⊕ Unit`, adjoining `Sum.inr ()` as a
 fresh contracted vertex without choosing a target inside `α`. -/
 @[expose] def contract (G : LabeledDigraph α L) (X : Set α) : LabeledDigraph (α ⊕ Unit) L :=
   (G.mapVertices Sum.inl).contractInto (Sum.inl '' X) (Sum.inr ())
+
 /-- Unfolding identity for `contract`. -/
 theorem contract_def (G : LabeledDigraph α L) (X : Set α) :
     G.contract X = (G.mapVertices Sum.inl).contractInto (Sum.inl '' X) (Sum.inr ()) := rfl
+
 @[simp, grind =] theorem vertexSet_contract (G : LabeledDigraph α L) (X : Set α) :
     (G.contract X).vertexSet = Sum.inl '' (G.vertexSet \ X) ∪ {Sum.inr ()} := by
   rw [contract_def, vertexSet_contractInto, vertexSet_mapVertices, image_sdiff Sum.inl_injective]
+
 @[simp, grind =] theorem hasArc_contract_inl_inl (G : LabeledDigraph α L) (X : Set α) (u v : α)
     (l : L) :
     (G.contract X).HasArc (Sum.inl u) (Sum.inl v) l ↔ G.HasArc u v l ∧ u ∉ X ∧ v ∉ X := by
   rw [contract_def, hasArc_contractInto_of_ne_iff Sum.inl_ne_inr Sum.inl_ne_inr,
     hasArc_mapVertices_of_injective Sum.inl_injective, Sum.inl_injective.mem_set_image,
     Sum.inl_injective.mem_set_image]
+
 @[simp, grind =] theorem hasArc_contract_inr_inl (G : LabeledDigraph α L) (X : Set α) (v : α)
     (l : L) :
     (G.contract X).HasArc (Sum.inr ()) (Sum.inl v) l ↔ v ∉ X ∧ ∃ u ∈ X, G.HasArc u v l := by
@@ -274,6 +300,7 @@ theorem contract_def (G : LabeledDigraph α L) (X : Set α) :
     ⟨u, hu, (hasArc_mapVertices_of_injective Sum.inl_injective G u v l).mp ha⟩,
     fun ⟨u, hu, ha⟩ ↦ ⟨Sum.inl u, mem_image_of_mem Sum.inl hu,
       (hasArc_mapVertices_of_injective Sum.inl_injective G u v l).mpr ha⟩⟩
+
 @[simp, grind =] theorem hasArc_contract_inl_inr (G : LabeledDigraph α L) (X : Set α) (u : α)
     (l : L) :
     (G.contract X).HasArc (Sum.inl u) (Sum.inr ()) l ↔ u ∉ X ∧ ∃ v ∈ X, G.HasArc u v l := by
@@ -284,9 +311,11 @@ theorem contract_def (G : LabeledDigraph α L) (X : Set α) :
     ⟨v, hv, (hasArc_mapVertices_of_injective Sum.inl_injective G u v l).mp ha⟩,
     fun ⟨v, hv, ha⟩ ↦ ⟨Sum.inl v, mem_image_of_mem Sum.inl hv,
       (hasArc_mapVertices_of_injective Sum.inl_injective G u v l).mpr ha⟩⟩
+
 @[simp] theorem not_hasArc_contract_inr_inr (G : LabeledDigraph α L) (X : Set α) (l : L) :
     ¬ (G.contract X).HasArc (Sum.inr ()) (Sum.inr ()) l :=
   not_hasArc_contractInto_self (inr_notMem_mapVertices_inl_diff G X ()) l
+
 /-- Canonical isomorphism `(G.contract X).Iso (G.contractInto X x₀)` identifying `Sum.inr ()` with
 an ambient target vertex `x₀ ∉ G.vertexSet \ X`. -/
 @[expose] noncomputable def contractIsoContractInto {G : LabeledDigraph α L} {X : Set α} {x₀ : α}
@@ -340,26 +369,31 @@ an ambient target vertex `x₀ ∉ G.vertexSet \ X`. -/
     · exact (hasArc_contract_inr_inl G X v l).trans
         (hasArc_contractInto_left_iff hx₀ (hmem hz₂) l).symm
     · exact iff_of_false (not_hasArc_contract_inr_inr G X l) (not_hasArc_contractInto_self hx₀ l)
+
 /-- `contractIsoContractInto` sends an uncontracted vertex `Sum.inl u` to `u`. -/
 @[grind =] theorem val_vertexEquiv_contractIsoContractInto_inl {G : LabeledDigraph α L}
     {X : Set α} {x₀ : α} (hx₀ : x₀ ∉ G.vertexSet \ X) {u : α}
     (hu : Sum.inl u ∈ (G.contract X).vertexSet) :
     ((G.contractIsoContractInto hx₀).vertexEquiv ⟨Sum.inl u, hu⟩ : α) = u := rfl
+
 /-- `contractIsoContractInto` sends the fresh contracted vertex `Sum.inr ()` to `x₀`. -/
 @[grind =] theorem val_vertexEquiv_contractIsoContractInto_inr {G : LabeledDigraph α L}
     {X : Set α} {x₀ : α} (hx₀ : x₀ ∉ G.vertexSet \ X)
     (hr : Sum.inr () ∈ (G.contract X).vertexSet) :
     ((G.contractIsoContractInto hx₀).vertexEquiv ⟨Sum.inr (), hr⟩ : α) = x₀ := rfl
+
 /-- Active labels of `G.contract X` form a subset of `G.labelSet`. -/
 theorem labelSet_contract_subset (G : LabeledDigraph α L) (X : Set α) :
     (G.contract X).labelSet ⊆ G.labelSet :=
   (labelSet_contractInto_subset _ _ _).trans (by rw [labelSet_mapVertices])
+
 /-- Whenever `x₀ ∉ G.vertexSet \ X`, ambient contraction into `x₀` and canonical contraction `G / X`
 carry the exact same active label set. -/
 theorem labelSet_contractInto_eq_labelSet_contract {G : LabeledDigraph α L} {X : Set α} {x₀ : α}
     (hx₀ : x₀ ∉ G.vertexSet \ X) :
     (G.contractInto X x₀).labelSet = (G.contract X).labelSet :=
   (G.contractIsoContractInto hx₀).symm.labelSet_eq
+
 /-- Contracting `X = {0, 1}` in the single-arc digraph `singleArc (0 : Fin 2) 1 l` deletes the
 internal arc, witnessing strict label-set inclusion `(G.contract X).labelSet = ∅ ⊂ G.labelSet`. -/
 private theorem strict_labelSet_contract_witness (l : L) :
@@ -379,10 +413,12 @@ private theorem strict_labelSet_contract_witness (l : L) :
     · exact not_hasArc_contract_inr_inr _ _ _ ha
   have h₂ : (singleArc (0 : Fin 2) 1 l).labelSet = {l} := labelSet_singleArc 0 1 l
   exact ⟨h₁, h₂, h₁ ▸ h₂ ▸ empty_ssubset.mpr (singleton_nonempty l)⟩
+
 /-- Canonical single-subset contraction preserves finiteness of an edge-labelled digraph. -/
 theorem IsFinite.contract {G : LabeledDigraph α L} (hG : G.IsFinite) (X : Set α) :
     (G.contract X).IsFinite :=
   (hG.mapVertices Sum.inl).contractInto (Sum.inl '' X) (Sum.inr ())
+
 /-- Vertex cardinality of `G.contract X` for a digraph with finite vertex set. -/
 theorem ncard_vertexSet_contract {G : LabeledDigraph α L} (hfin : G.vertexSet.Finite)
     (X : Set α) :
@@ -392,12 +428,14 @@ theorem ncard_vertexSet_contract {G : LabeledDigraph α L} (hfin : G.vertexSet.F
   rw [vertexSet_contract, union_singleton,
     ncard_insert_of_notMem hnotMem (hfin.sdiff.image Sum.inl),
     ncard_image_of_injective _ Sum.inl_injective]
+
 /-- Vertex cardinality `|V(G / X)| = |V(G)| - |X| + 1` when `X ⊆ G.vertexSet` and `G.vertexSet` is
 finite. -/
 theorem ncard_vertexSet_contract_of_subset {G : LabeledDigraph α L} {X : Set α}
     (hfin : G.vertexSet.Finite) (hX : X ⊆ G.vertexSet) :
     (G.contract X).vertexSet.ncard = G.vertexSet.ncard - X.ncard + 1 := by
   rw [ncard_vertexSet_contract hfin X, ncard_sdiff hX (hfin.subset hX)]
+
 /-- Canonical single-subset contraction does not increase arc cardinality when `G.arcSet` is
 finite. -/
 theorem ncard_arcSet_contract_le {G : LabeledDigraph α L} (hfin : G.arcSet.Finite) (X : Set α) :
@@ -420,6 +458,7 @@ private lemma contractMap_mem_iff_of_disjoint {X₁ X₂ : Set α} {x₁ : α}
   by_cases hw : w ∈ X₁
   · rw [contractMap_of_mem hw]; exact iff_of_false hx₁ (hDisj.notMem_of_mem_left hw)
   · rw [contractMap_of_notMem hw]
+
 private lemma contractMap_comm {X₁ X₂ : Set α} {x₁ x₂ : α} (hDisj : Disjoint X₁ X₂)
     (hx₁ : x₁ ∉ X₂) (hx₂ : x₂ ∉ X₁) (w : α) :
     contractMap X₂ x₂ (contractMap X₁ x₁ w) = contractMap X₁ x₁ (contractMap X₂ x₂ w) := by
@@ -430,6 +469,7 @@ private lemma contractMap_comm {X₁ X₂ : Set α} {x₁ x₂ : α} (hDisj : Di
     by_cases hw₂ : w ∈ X₂
     · rw [contractMap_of_mem hw₂, contractMap_of_notMem hx₂]
     · rw [contractMap_of_notMem hw₂, contractMap_of_notMem hw₁]
+
 /-- Ambient vertex contractions along disjoint subsets `X₁` and `X₂` commute whenever `x₁ ∉ X₂`
 and `x₂ ∉ X₁`. -/
 theorem contractInto_comm {G : LabeledDigraph α L} {X₁ X₂ : Set α} {x₁ x₂ : α}
@@ -462,6 +502,7 @@ theorem contractInto_comm {G : LabeledDigraph α L} {X₁ X₂ : Set α} {x₁ x
       refine ⟨contractMap X₁ x₁ u, contractMap X₁ x₁ v, ⟨u, v, ha, h₁, rfl, rfl⟩, ?_, hx, hy⟩
       rwa [contractMap_mem_iff_of_disjoint hDisj hx₁,
         contractMap_mem_iff_of_disjoint hDisj hx₁]
+
 /-- Canonical isomorphism `((G.contract X₁).contract (Sum.inl '' X₂)).Iso ((G.contract X₂).contract
 (Sum.inl '' X₁))` witnessing commutativity of canonical contractions on disjoint subsets. -/
 noncomputable def contractCommIso {G : LabeledDigraph α L} {X₁ X₂ : Set α}
@@ -513,34 +554,42 @@ at each step `j + 1`. -/
   | k + 1, hk =>
     (contractSeqAux G X k (Nat.le_of_succ_le hk)).contractInto
       (Sum.inl '' X ⟨k, hk⟩) (Sum.inr ⟨k, hk⟩)
+
 @[simp, grind =] theorem contractSeqAux_zero (G : LabeledDigraph α L) {m : ℕ}
     (X : Fin m → Set α) (h₀ : 0 ≤ m) :
     contractSeqAux G X 0 h₀ = G.mapVertices Sum.inl := rfl
+
 @[simp, grind =] theorem contractSeqAux_succ (G : LabeledDigraph α L) {m : ℕ}
     (X : Fin m → Set α) (k : ℕ) (hk : k + 1 ≤ m) :
     contractSeqAux G X (k + 1) hk =
       (contractSeqAux G X k (Nat.le_of_succ_le hk)).contractInto
         (Sum.inl '' X ⟨k, hk⟩) (Sum.inr ⟨k, hk⟩) := rfl
+
 /-- Iterated step-by-step vertex contraction `G / X₀ / ⋯ / X_{m-1}` inside `α ⊕ Fin m` along an
 `m`-tuple of vertex subsets `X : Fin m → Set α`. -/
 @[expose] def contractSeq (G : LabeledDigraph α L) {m : ℕ} (X : Fin m → Set α) :
     LabeledDigraph (α ⊕ Fin m) L := contractSeqAux G X m le_rfl
+
 /-- Unfolding identity for `contractSeq`. -/
 theorem contractSeq_def (G : LabeledDigraph α L) {m : ℕ} (X : Fin m → Set α) :
     G.contractSeq X = contractSeqAux G X m le_rfl := rfl
+
 /-- Canonical quotient map `α → α ⊕ Fin m` associated to `X : Fin m → Set α`, sending `u` to
 `Sum.inr k` when `u ∈ X k` for some `k` and to `Sum.inl u` outside `⋃ k, X k`. -/
 @[expose] noncomputable def contractSeqProj {m : ℕ} (X : Fin m → Set α) (u : α) : α ⊕ Fin m :=
   @dite _ (∃ k, u ∈ X k) (Classical.propDecidable _)
     (fun h ↦ Sum.inr (Classical.choose h)) (fun _ ↦ Sum.inl u)
+
 /-- Unfolding identity for `contractSeqProj`. -/
 theorem contractSeqProj_def {m : ℕ} (X : Fin m → Set α) (u : α) :
     contractSeqProj X u = @dite _ (∃ k, u ∈ X k) (Classical.propDecidable _)
       (fun h ↦ Sum.inr (Classical.choose h)) (fun _ ↦ Sum.inl u) := rfl
+
 private lemma eq_of_mem_of_pairwise_disjoint {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) {j k : Fin m} {u : α}
     (hj : u ∈ X j) (hk : u ∈ X k) : j = k := by
   by_contra hne; exact (hDisj hne).notMem_of_mem_left hj hk
+
 /-- On pairwise disjoint blocks, `contractSeqProj X` maps every `u ∈ X k` to `Sum.inr k`. -/
 theorem contractSeqProj_of_mem {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) {k : Fin m} {u : α} (hu : u ∈ X k) :
@@ -548,9 +597,11 @@ theorem contractSeqProj_of_mem {m : ℕ} {X : Fin m → Set α}
   have hex : ∃ j, u ∈ X j := ⟨k, hu⟩
   exact (dite_eq_left hex).trans (congrArg Sum.inr
     (eq_of_mem_of_pairwise_disjoint hDisj (Classical.choose_spec hex) hu))
+
 @[simp, grind =] theorem contractSeqProj_of_notMem_iUnion {m : ℕ} {X : Fin m → Set α} {u : α}
     (hu : u ∉ ⋃ k, X k) : contractSeqProj X u = Sum.inl u :=
   dite_eq_right fun hex ↦ hu (mem_iUnion.mpr hex)
+
 @[simp, grind =] theorem contractSeqProj_eq_inr_iff {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) {u : α} {k : Fin m} :
     contractSeqProj X u = Sum.inr k ↔ u ∈ X k := by
@@ -559,6 +610,7 @@ theorem contractSeqProj_of_mem {m : ℕ} {X : Fin m → Set α}
   · rcases hex with ⟨j, hj⟩; rw [contractSeqProj_of_mem hDisj hj] at h; exact Sum.inr.inj h ▸ hj
   · rw [contractSeqProj_of_notMem_iUnion fun hu ↦ hex (mem_iUnion.mp hu)] at h
     exact absurd h Sum.inl_ne_inr
+
 @[simp, grind =] theorem contractSeqProj_eq_inl_iff {m : ℕ} {X : Fin m → Set α} {u v : α} :
     contractSeqProj X u = Sum.inl v ↔ u = v ∧ u ∉ ⋃ k, X k := by
   by_cases hex : ∃ k, u ∈ X k
@@ -567,6 +619,7 @@ theorem contractSeqProj_of_mem {m : ℕ} {X : Fin m → Set α}
   · have hnot : u ∉ ⋃ k, X k := fun hu ↦ hex (mem_iUnion.mp hu)
     rw [contractSeqProj_of_notMem_iUnion hnot, Sum.inl.injEq]
     exact ⟨fun h ↦ ⟨h, hnot⟩, fun h ↦ h.1⟩
+
 private lemma vertexSet_contractSeqAux (G : LabeledDigraph α L) {m : ℕ} (X : Fin m → Set α)
     (k : ℕ) (hk : k ≤ m) :
     (contractSeqAux G X k hk).vertexSet =
@@ -594,6 +647,7 @@ private lemma vertexSet_contractSeqAux (G : LabeledDigraph α L) {m : ℕ} (X : 
         (fun hjk ↦ ⟨⟨k, hk⟩, Nat.lt_succ_self k, hjk⟩), fun ⟨i, hi, hij⟩ ↦ ?_⟩
       rw [hij]
       exact (Nat.lt_succ_iff_lt_or_eq.mp hi).imp (fun hik ↦ ⟨i, hik, rfl⟩) Fin.ext
+
 /-- Closed-form vertex set of the iterated step-by-step contraction `G.contractSeq X`. -/
 @[simp, grind =] theorem vertexSet_contractSeq (G : LabeledDigraph α L) {m : ℕ}
     (X : Fin m → Set α) :
@@ -603,35 +657,42 @@ private lemma vertexSet_contractSeqAux (G : LabeledDigraph α L) {m : ℕ} (X : 
     exact ⟨fun ⟨j, _, hj⟩ ↦ ⟨j, hj⟩, fun ⟨j, hj⟩ ↦ ⟨j, j.2, hj⟩⟩
   · ext z; simp only [mem_ofPred_eq, mem_range]
     exact ⟨fun ⟨j, _, hz⟩ ↦ ⟨j, hz.symm⟩, fun ⟨j, hz⟩ ↦ ⟨j, j.2, hz.symm⟩⟩
+
 /-- When `G.vertexSet ⊆ ⋃ k, X k`, the vertex set of `G.contractSeq X` equals `range Sum.inr`. -/
 theorem vertexSet_contractSeq_of_subset_iUnion {G : LabeledDigraph α L} {m : ℕ}
     {X : Fin m → Set α} (hCov : G.vertexSet ⊆ ⋃ k, X k) :
     (G.contractSeq X).vertexSet = range Sum.inr := by
   rw [vertexSet_contractSeq, sdiff_eq_empty.mpr hCov, image_empty, empty_union]
+
 /-- When `(⋃ k, X k) = G.vertexSet`, the vertex set of `G.contractSeq X` equals `range Sum.inr`. -/
 theorem vertexSet_contractSeq_of_iUnion_eq {G : LabeledDigraph α L} {m : ℕ}
     {X : Fin m → Set α} (hCov : (⋃ k, X k) = G.vertexSet) :
     (G.contractSeq X).vertexSet = range Sum.inr :=
   vertexSet_contractSeq_of_subset_iUnion hCov.symm.subset
+
 /-- When `G.vertexSet ⊆ ⋃ k, X k`, `G.contractSeq X` has finite vertex cardinality `m`. -/
 theorem ncard_vertexSet_contractSeq_of_subset_iUnion {G : LabeledDigraph α L} {m : ℕ}
     {X : Fin m → Set α} (hCov : G.vertexSet ⊆ ⋃ k, X k) :
     (G.contractSeq X).vertexSet.ncard = m := by
   rw [vertexSet_contractSeq_of_subset_iUnion hCov, ncard_range_of_injective Sum.inr_injective,
     Nat.card_eq_fintype_card, Fintype.card_fin]
+
 private noncomputable def contractSeqProjAux {m : ℕ} (X : Fin m → Set α) (k : ℕ) (u : α) :
     α ⊕ Fin m :=
   @dite _ (∃ j : Fin m, j.1 < k ∧ u ∈ X j) (Classical.propDecidable _)
     (fun h ↦ Sum.inr (Classical.choose h)) (fun _ ↦ Sum.inl u)
+
 private lemma contractSeqProjAux_zero {m : ℕ} (X : Fin m → Set α) (u : α) :
     contractSeqProjAux X 0 u = Sum.inl u :=
   dite_eq_right fun ⟨_, hj, _⟩ ↦ Nat.not_lt_zero _ hj
+
 private lemma contractSeqProjAux_of_mem {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) {k : ℕ} {j : Fin m} (hj : j.1 < k)
     {u : α} (hu : u ∈ X j) : contractSeqProjAux X k u = Sum.inr j := by
   have hex : ∃ i : Fin m, i.1 < k ∧ u ∈ X i := ⟨j, hj, hu⟩
   exact (dite_eq_left hex).trans (congrArg Sum.inr
     (eq_of_mem_of_pairwise_disjoint hDisj (Classical.choose_spec hex).2 hu))
+
 private lemma contractSeqProjAux_self {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) (u : α) :
     contractSeqProjAux X m u = contractSeqProj X u := by
@@ -640,6 +701,7 @@ private lemma contractSeqProjAux_self {m : ℕ} {X : Fin m → Set α}
     rw [contractSeqProjAux_of_mem hDisj j.2 hj, contractSeqProj_of_mem hDisj hj]
   · rw [contractSeqProjAux, dite_eq_right fun ⟨j, _, hj⟩ ↦ hex ⟨j, hj⟩,
       contractSeqProj_of_notMem_iUnion fun hu ↦ hex (mem_iUnion.mp hu)]
+
 private lemma contractSeqProjAux_mem_image_inl_iff {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) {k : ℕ} (hk : k + 1 ≤ m) (u : α) :
     contractSeqProjAux X k u ∈ Sum.inl '' X ⟨k, hk⟩ ↔ u ∈ X ⟨k, hk⟩ := by
@@ -649,6 +711,7 @@ private lemma contractSeqProjAux_mem_image_inl_iff {m : ℕ} {X : Fin m → Set 
     have hne : j ≠ ⟨k, hk⟩ := fun h ↦ Nat.ne_of_lt hjk (congrArg Fin.val h)
     exact iff_of_false (fun ⟨_, _, h⟩ ↦ Sum.inl_ne_inr h) ((hDisj hne).notMem_of_mem_left huj)
   · rw [contractSeqProjAux, dite_eq_right hex, Sum.inl_injective.mem_set_image]
+
 private lemma contractMap_contractSeqProjAux {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) {k : ℕ} (hk : k + 1 ≤ m) (u : α) :
     contractMap (Sum.inl '' X ⟨k, hk⟩) (Sum.inr ⟨k, hk⟩) (contractSeqProjAux X k u) =
@@ -667,6 +730,7 @@ private lemma contractMap_contractSeqProjAux {m : ℕ} {X : Fin m → Set α}
         · exact hex ⟨j, hlt, huj⟩
         · have hjeq : j = ⟨k, hk⟩ := Fin.ext heq; exact huk (hjeq ▸ huj)
       rw [contractSeqProjAux, dite_eq_right hex, contractSeqProjAux, dite_eq_right hex']
+
 private lemma hasArc_contractSeqAux {G : LabeledDigraph α L} {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) (k : ℕ) (hk : k ≤ m)
     (x y : α ⊕ Fin m) (l : L) :
@@ -700,6 +764,7 @@ private lemma hasArc_contractSeqAux {G : LabeledDigraph α L} {m : ℕ} {X : Fin
       rw [contractSeqProjAux_mem_image_inl_iff hDisj hk,
         contractSeqProjAux_mem_image_inl_iff hDisj hk]
       exact hall ⟨k, hk⟩ (Nat.lt_succ_self k)
+
 /-- Closed-form arc characterization of `G.contractSeq X` for pairwise disjoint vertex subsets `X`:
 arcs of `G.contractSeq X` are precisely the `contractSeqProj X`-images of arcs of `G` with no two
 endpoints in a common block `X k`. -/
@@ -712,6 +777,7 @@ theorem hasArc_contractSeq {G : LabeledDigraph α L} {m : ℕ} {X : Fin m → Se
   refine exists_congr fun u ↦ exists_congr fun v ↦ ?_
   rw [contractSeqProjAux_self hDisj u, contractSeqProjAux_self hDisj v]
   exact and_congr_right fun _ ↦ and_congr_left fun _ ↦ ⟨fun h k ↦ h k k.2, fun h k _ ↦ h k⟩
+
 /-- Between contracted vertices `Sum.inr j₁` and `Sum.inr j₂`, `G.contractSeq X` has an `l`-labelled
 arc iff `j₁ ≠ j₂` and `G` has an `l`-labelled arc from `X j₁` to `X j₂`. -/
 theorem hasArc_contractSeq_inr_iff {G : LabeledDigraph α L} {m : ℕ} {X : Fin m → Set α}
@@ -729,6 +795,7 @@ theorem hasArc_contractSeq_inr_iff {G : LabeledDigraph α L} {m : ℕ} {X : Fin 
       contractSeqProj_of_mem hDisj hu, contractSeqProj_of_mem hDisj hv⟩
     exact (eq_of_mem_of_pairwise_disjoint hDisj hu huk).trans
       (eq_of_mem_of_pairwise_disjoint hDisj hv hvk).symm
+
 private lemma sumMap_contractSeqProj_comp {m : ℕ} {X : Fin m → Set α}
     (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k)) (σ : Equiv.Perm (Fin m)) (u : α) :
     Sum.map id σ (contractSeqProj (X ∘ σ) u) = contractSeqProj X u := by
@@ -743,6 +810,7 @@ private lemma sumMap_contractSeqProj_comp {m : ℕ} {X : Fin m → Set α}
       exact hex ⟨σ.symm j, by simpa only [comp_apply, σ.apply_symm_apply] using hj⟩
     rw [contractSeqProj_of_notMem_iUnion hnotσ, Sum.map_inl, id_eq,
       contractSeqProj_of_notMem_iUnion hnot]
+
 /-- Canonical isomorphism `(G.contractSeq (X ∘ σ)).Iso (G.contractSeq X)` expressing permutation
 invariance of iterated contractions along pairwise disjoint vertex subsets. -/
 @[expose] def contractSeqPermIso {G : LabeledDigraph α L} {m : ℕ} {X : Fin m → Set α}
@@ -782,32 +850,39 @@ invariance of iterated contractions along pairwise disjoint vertex subsets. -/
     exact and_congr_left fun _ ↦
       ⟨fun h k ↦ by simpa only [comp_apply, σ.apply_symm_apply] using h (σ.symm k),
         fun h k ↦ h (σ k)⟩
+
 @[simp, grind =] theorem val_vertexEquiv_contractSeqPermIso_inl {G : LabeledDigraph α L} {m : ℕ}
     {X : Fin m → Set α} (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k))
     (σ : Equiv.Perm (Fin m)) {u : α} (hu : Sum.inl u ∈ (G.contractSeq (X ∘ σ)).vertexSet) :
     ((G.contractSeqPermIso hDisj σ).vertexEquiv ⟨Sum.inl u, hu⟩ : α ⊕ Fin m) = Sum.inl u := rfl
+
 @[simp, grind =] theorem val_vertexEquiv_contractSeqPermIso_inr {G : LabeledDigraph α L} {m : ℕ}
     {X : Fin m → Set α} (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k))
     (σ : Equiv.Perm (Fin m)) {k : Fin m} (hk : Sum.inr k ∈ (G.contractSeq (X ∘ σ)).vertexSet) :
     ((G.contractSeqPermIso hDisj σ).vertexEquiv ⟨Sum.inr k, hk⟩ : α ⊕ Fin m) = Sum.inr (σ k) := rfl
+
 private lemma labelSet_contractSeqAux_subset (G : LabeledDigraph α L) {m : ℕ}
     (X : Fin m → Set α) (k : ℕ) (hk : k ≤ m) :
     (contractSeqAux G X k hk).labelSet ⊆ G.labelSet := by
   induction k with
   | zero => rw [contractSeqAux_zero, labelSet_mapVertices]
   | succ k ih => exact (labelSet_contractInto_subset _ _ _).trans (ih (Nat.le_of_succ_le hk))
+
 /-- Active labels of the iterated contraction `G.contractSeq X` form a subset of `G.labelSet`. -/
 theorem labelSet_contractSeq_subset (G : LabeledDigraph α L) {m : ℕ} (X : Fin m → Set α) :
     (G.contractSeq X).labelSet ⊆ G.labelSet := labelSet_contractSeqAux_subset G X m le_rfl
+
 private lemma isFinite_contractSeqAux {G : LabeledDigraph α L} (hG : G.IsFinite) {m : ℕ}
     (X : Fin m → Set α) (k : ℕ) (hk : k ≤ m) :
     (contractSeqAux G X k hk).IsFinite := by
   induction k with
   | zero => exact hG.mapVertices Sum.inl
   | succ k ih => exact (ih (Nat.le_of_succ_le hk)).contractInto _ _
+
 /-- Iterated step-by-step contraction unconditionally preserves finiteness of `G`. -/
 theorem IsFinite.contractSeq {G : LabeledDigraph α L} (hG : G.IsFinite) {m : ℕ}
     (X : Fin m → Set α) : (G.contractSeq X).IsFinite := isFinite_contractSeqAux hG X m le_rfl
+
 /-- Every iterated contraction along pairwise disjoint subsets covering `G.vertexSet` is
 unconditionally loopless, even if `G` itself contains self-loops or directed cycles. -/
 theorem isLoopless_contractSeq_of_subset_iUnion {G : LabeledDigraph α L} {m : ℕ}
@@ -820,6 +895,7 @@ theorem isLoopless_contractSeq_of_subset_iUnion {G : LabeledDigraph α L} {m : �
   rcases mem_iUnion.mp (hCov (G.head_mem_of_hasArc haG)) with ⟨j₂, hv⟩
   rw [contractSeqProj_of_mem hDisj hu] at hpu; rw [contractSeqProj_of_mem hDisj hv] at hpv
   exact hno j₁ ⟨hu, Sum.inr.inj (hpu.trans hpv.symm) ▸ hv⟩
+
 /-- Corollary of `isLoopless_contractSeq_of_subset_iUnion` when `(⋃ k, X k) = G.vertexSet`. -/
 theorem isLoopless_contractSeq_of_iUnion_eq {G : LabeledDigraph α L} {m : ℕ}
     {X : Fin m → Set α} (hDisj : Pairwise fun j k ↦ Disjoint (X j) (X k))
@@ -850,6 +926,7 @@ theorem contractSeq_not_isLoopless_without_cover :
       fun k ⟨h, _⟩ ↦ h0not (mem_iUnion.mpr ⟨k, h⟩),
       contractSeqProj_of_notMem_iUnion h0not, contractSeqProj_of_notMem_iUnion h0not⟩
   exact (isLoopless_def _).mp hloop (Sum.inl 0) () ha
+
 /-- Even when `G` is finite and acyclic and `X` is a pairwise-disjoint cover of `G.vertexSet`,
 `G.contractSeq X` is loopless yet need not remain acyclic: contracting `X 0 = {0, 2}` and
 `X 1 = {1}` on the directed path `0 → 1 → 2` on `Fin 3` forms a directed `2`-cycle. -/

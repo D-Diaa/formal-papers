@@ -76,22 +76,30 @@ noncomputable def padeCotDen : ℕ → ℝ[X]
   | m + 2 => C (2 * (m : ℝ) + 5) * padeCotDen (m + 1) - X * padeCotDen m
 
 theorem padeCotNum_zero_def : padeCotNum 0 = 1 := by rfl
+
 theorem padeCotNum_one_def : padeCotNum 1 = 3 - X := by rfl
+
 theorem padeCotNum_add_two_def (m : ℕ) :
     padeCotNum (m + 2) = C (2 * (m : ℝ) + 5) * padeCotNum (m + 1) - X * padeCotNum m := by rfl
 
 @[simp, grind =] theorem padeCotNum_zero : padeCotNum 0 = 1 := by rfl
+
 @[simp, grind =] theorem padeCotNum_one : padeCotNum 1 = 3 - X := by rfl
+
 @[simp, grind =] theorem padeCotNum_add_two (m : ℕ) :
     padeCotNum (m + 2) = C (2 * (m : ℝ) + 5) * padeCotNum (m + 1) - X * padeCotNum m := by rfl
 
 theorem padeCotDen_zero_def : padeCotDen 0 = 1 := by rfl
+
 theorem padeCotDen_one_def : padeCotDen 1 = 3 := by rfl
+
 theorem padeCotDen_add_two_def (m : ℕ) :
     padeCotDen (m + 2) = C (2 * (m : ℝ) + 5) * padeCotDen (m + 1) - X * padeCotDen m := by rfl
 
 @[simp, grind =] theorem padeCotDen_zero : padeCotDen 0 = 1 := by rfl
+
 @[simp, grind =] theorem padeCotDen_one : padeCotDen 1 = 3 := by rfl
+
 @[simp, grind =] theorem padeCotDen_add_two (m : ℕ) :
     padeCotDen (m + 2) = C (2 * (m : ℝ) + 5) * padeCotDen (m + 1) - X * padeCotDen m := by rfl
 
@@ -472,12 +480,16 @@ theorem padeCotConstTerm_def (N : ℕ) :
 
 @[simp, grind =] theorem padeCotConstTerm_zero : padeCotConstTerm 0 = 1 := by
   norm_num [padeCotConstTerm]
+
 @[simp, grind =] theorem padeCotConstTerm_one : padeCotConstTerm 1 = 6 := by
   norm_num [padeCotConstTerm]
+
 @[simp, grind =] theorem padeCotConstTerm_two : padeCotConstTerm 2 = 15 := by
   norm_num [padeCotConstTerm]
+
 @[simp, grind =] theorem padeCotConstTerm_three : padeCotConstTerm 3 = 28 := by
   norm_num [padeCotConstTerm]
+
 @[simp, grind =] theorem padeCotConstTerm_four : padeCotConstTerm 4 = 45 := by
   norm_num [padeCotConstTerm]
 

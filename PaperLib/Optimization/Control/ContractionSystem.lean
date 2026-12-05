@@ -70,53 +70,64 @@ def stateSeq (sys : NonlinearStateSpace n_x n_u n_y) (x₀ : EuclideanSpace ℝ 
 theorem stateSeq_def (sys : NonlinearStateSpace n_x n_u n_y) (x₀ : EuclideanSpace ℝ (Fin n_x))
     (u : ℕ → EuclideanSpace ℝ (Fin n_u)) :
     sys.stateSeq x₀ u = PaperLib.Dynamics.stateRollout (fun _ ↦ sys.step) x₀ u := rfl
+
 /-- At time `0`, `sys.stateSeq x₀ u 0` equals the initial state `x₀`. -/
 @[simp, grind =] lemma stateSeq_zero (sys : NonlinearStateSpace n_x n_u n_y)
     (x₀ : EuclideanSpace ℝ (Fin n_x)) (u : ℕ → EuclideanSpace ℝ (Fin n_u)) :
     sys.stateSeq x₀ u 0 = x₀ := rfl
+
 /-- One-step recurrence `sys.stateSeq x₀ u (t + 1) = sys.step (sys.stateSeq x₀ u t) (u t)`. -/
 @[simp, grind =] lemma stateSeq_succ (sys : NonlinearStateSpace n_x n_u n_y)
     (x₀ : EuclideanSpace ℝ (Fin n_x)) (u : ℕ → EuclideanSpace ℝ (Fin n_u)) (t : ℕ) :
     sys.stateSeq x₀ u (t + 1) = sys.step (sys.stateSeq x₀ u t) (u t) := rfl
+
 /-- Output trajectory `t ↦ sys.outputSeq x₀ u t` obtained by evaluating `sys.readout` along
 `sys.stateSeq x₀ u`. -/
 def outputSeq (sys : NonlinearStateSpace n_x n_u n_y) (x₀ : EuclideanSpace ℝ (Fin n_x))
     (u : ℕ → EuclideanSpace ℝ (Fin n_u)) : ℕ → EuclideanSpace ℝ (Fin n_y) :=
   PaperLib.Dynamics.rolledOutOutput (fun _ ↦ sys.readout) (fun _ ↦ sys.step) x₀ u
+
 /-- Definitional unfolding of `NonlinearStateSpace.outputSeq`. -/
 theorem outputSeq_def (sys : NonlinearStateSpace n_x n_u n_y) (x₀ : EuclideanSpace ℝ (Fin n_x))
     (u : ℕ → EuclideanSpace ℝ (Fin n_u)) : sys.outputSeq x₀ u =
       PaperLib.Dynamics.rolledOutOutput (fun _ ↦ sys.readout) (fun _ ↦ sys.step) x₀ u := rfl
+
 /-- Pointwise evaluation `sys.outputSeq x₀ u t = sys.readout (sys.stateSeq x₀ u t) (u t)`. -/
 @[simp, grind =] lemma outputSeq_apply (sys : NonlinearStateSpace n_x n_u n_y)
     (x₀ : EuclideanSpace ℝ (Fin n_x)) (u : ℕ → EuclideanSpace ℝ (Fin n_u)) (t : ℕ) :
     sys.outputSeq x₀ u t = sys.readout (sys.stateSeq x₀ u t) (u t) := rfl
+
 /-- **Strict causality** of `stateSeq`: `sys.stateSeq x₀ u k` depends only on `u t` for `t < k`. -/
 theorem stateSeq_congr (sys : NonlinearStateSpace n_x n_u n_y)
     {x₀ : EuclideanSpace ℝ (Fin n_x)} {u₁ u₂ : ℕ → EuclideanSpace ℝ (Fin n_u)} {k : ℕ}
     (hu : ∀ t < k, u₁ t = u₂ t) : sys.stateSeq x₀ u₁ k = sys.stateSeq x₀ u₂ k :=
   PaperLib.Dynamics.stateRollout_congr_control hu
+
 /-- **Causal congruence** of `outputSeq`: `sys.outputSeq x₀ u k` depends only on `u t` for
 `t ≤ k`. -/
 theorem outputSeq_congr (sys : NonlinearStateSpace n_x n_u n_y)
     {x₀ : EuclideanSpace ℝ (Fin n_x)} {u₁ u₂ : ℕ → EuclideanSpace ℝ (Fin n_u)} {k : ℕ}
     (hu : ∀ t ≤ k, u₁ t = u₂ t) : sys.outputSeq x₀ u₁ k = sys.outputSeq x₀ u₂ k :=
   PaperLib.Dynamics.rolledOutOutput_congr_control hu
+
 /-- **Time-shift semigroup property** for `stateSeq`. -/
 theorem stateSeq_add (sys : NonlinearStateSpace n_x n_u n_y) (x₀ : EuclideanSpace ℝ (Fin n_x))
     (u : ℕ → EuclideanSpace ℝ (Fin n_u)) (m n : ℕ) :
     sys.stateSeq x₀ u (m + n) = sys.stateSeq (sys.stateSeq x₀ u m) (fun k ↦ u (m + k)) n :=
   PaperLib.Dynamics.stateRollout_add (fun _ ↦ sys.step) x₀ u m n
+
 /-- **Time-shift property** for `outputSeq` along `m + n`. -/
 theorem outputSeq_add (sys : NonlinearStateSpace n_x n_u n_y) (x₀ : EuclideanSpace ℝ (Fin n_x))
     (u : ℕ → EuclideanSpace ℝ (Fin n_u)) (m n : ℕ) :
     sys.outputSeq x₀ u (m + n) = sys.outputSeq (sys.stateSeq x₀ u m) (fun k ↦ u (m + k)) n :=
   PaperLib.Dynamics.rolledOutOutput_add (fun _ ↦ sys.readout) (fun _ ↦ sys.step) x₀ u m n
+
 /-- Constant input at an equilibrium `sys.step x₀ u₀ = x₀` keeps the state trajectory constant. -/
 theorem stateSeq_eq_self_of_step_eq (sys : NonlinearStateSpace n_x n_u n_y)
     {x₀ : EuclideanSpace ℝ (Fin n_x)} {u₀ : EuclideanSpace ℝ (Fin n_u)}
     (hx : sys.step x₀ u₀ = x₀) (t : ℕ) : sys.stateSeq x₀ (fun _ ↦ u₀) t = x₀ := by
   induction t with | zero => rfl | succ t ih => rw [stateSeq_succ, ih, hx]
+
 /-- Constant input at an equilibrium `sys.step x₀ u₀ = x₀` yields constant output. -/
 theorem outputSeq_eq_self_of_step_eq (sys : NonlinearStateSpace n_x n_u n_y)
     {x₀ : EuclideanSpace ℝ (Fin n_x)} {u₀ : EuclideanSpace ℝ (Fin n_u)}
@@ -704,8 +715,10 @@ namespace ltiStateSpace
 
 private noncomputable def frobBound {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) : ℝ :=
   √(∑ i : Fin p, ∑ j : Fin q, (M i j) ^ 2)
+
 private lemma frobBound_nonneg {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) :
     0 ≤ frobBound M := Real.sqrt_nonneg _
+
 private lemma norm_toLp_mulVec_le {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) (v : Fin q → ℝ) :
     ‖WithLp.toLp 2 (M *ᵥ v)‖ ≤ frobBound M * ‖WithLp.toLp 2 v‖ := by
   have hrow : ∀ i : Fin p,
@@ -975,29 +988,37 @@ section ProductStateHelpers
 `EuclideanSpace ℝ (Fin n₁)`. -/
 def fstState {n₁ n₂ : ℕ} (x : EuclideanSpace ℝ (Fin (n₁ + n₂))) : EuclideanSpace ℝ (Fin n₁) :=
   WithLp.toLp 2 (fun i ↦ x (Fin.castAdd n₂ i))
+
 /-- Second block projection from `EuclideanSpace ℝ (Fin (n₁ + n₂))` to
 `EuclideanSpace ℝ (Fin n₂)`. -/
 def sndState {n₁ n₂ : ℕ} (x : EuclideanSpace ℝ (Fin (n₁ + n₂))) : EuclideanSpace ℝ (Fin n₂) :=
   WithLp.toLp 2 (fun j ↦ x (Fin.natAdd n₁ j))
+
 /-- Block concatenation from `EuclideanSpace ℝ (Fin n₁)` and `EuclideanSpace ℝ (Fin n₂)` to
 `EuclideanSpace ℝ (Fin (n₁ + n₂))`. -/
 def joinState {n₁ n₂ : ℕ} (x₁ : EuclideanSpace ℝ (Fin n₁)) (x₂ : EuclideanSpace ℝ (Fin n₂)) :
     EuclideanSpace ℝ (Fin (n₁ + n₂)) := WithLp.toLp 2 (Fin.append x₁.ofLp x₂.ofLp)
+
 @[simp] private lemma fstState_joinState {n₁ n₂ : ℕ} (x₁ : EuclideanSpace ℝ (Fin n₁))
     (x₂ : EuclideanSpace ℝ (Fin n₂)) : fstState (joinState x₁ x₂) = x₁ := by
   ext i; simp [fstState, joinState, Fin.append_left]
+
 @[simp] private lemma sndState_joinState {n₁ n₂ : ℕ} (x₁ : EuclideanSpace ℝ (Fin n₁))
     (x₂ : EuclideanSpace ℝ (Fin n₂)) : sndState (joinState x₁ x₂) = x₂ := by
   ext j; simp [sndState, joinState, Fin.append_right]
+
 @[simp] private lemma joinState_fstState_sndState {n₁ n₂ : ℕ}
     (x : EuclideanSpace ℝ (Fin (n₁ + n₂))) : joinState (fstState x) (sndState x) = x := by
   ext k; cases k using Fin.addCases with
   | left i => simp [fstState, joinState, Fin.append_left]
   | right j => simp [sndState, joinState, Fin.append_right]
+
 private lemma fstState_sub {n₁ n₂ : ℕ} (x y : EuclideanSpace ℝ (Fin (n₁ + n₂))) :
     fstState (x - y) = fstState x - fstState y := by ext i; rfl
+
 private lemma sndState_sub {n₁ n₂ : ℕ} (x y : EuclideanSpace ℝ (Fin (n₁ + n₂))) :
     sndState (x - y) = sndState x - sndState y := by ext j; rfl
+
 private lemma norm_sq_eq_norm_fstState_sq_add_norm_sndState_sq {n₁ n₂ : ℕ}
     (x : EuclideanSpace ℝ (Fin (n₁ + n₂))) : ‖x‖ ^ 2 = ‖fstState x‖ ^ 2 + ‖sndState x‖ ^ 2 := by
   have hx : ‖x‖ ^ 2 = ∑ k : Fin (n₁ + n₂), (x k) ^ 2 := by
@@ -1007,10 +1028,12 @@ private lemma norm_sq_eq_norm_fstState_sq_add_norm_sndState_sq {n₁ n₂ : ℕ}
   have h2 : ‖sndState x‖ ^ 2 = ∑ j : Fin n₂, (x (Fin.natAdd n₁ j)) ^ 2 := by
     simpa [sndState, sq] using EuclideanSpace.real_norm_sq_eq (sndState x)
   rw [hx, h1, h2, Fin.sum_univ_add]
+
 private lemma norm_fstState_le {n₁ n₂ : ℕ} (x : EuclideanSpace ℝ (Fin (n₁ + n₂))) :
     ‖fstState x‖ ≤ ‖x‖ := le_of_sq_le_sq (by
   rw [norm_sq_eq_norm_fstState_sq_add_norm_sndState_sq]; linarith [sq_nonneg ‖sndState x‖])
   (norm_nonneg x)
+
 private lemma norm_sndState_le {n₁ n₂ : ℕ} (x : EuclideanSpace ℝ (Fin (n₁ + n₂))) :
     ‖sndState x‖ ≤ ‖x‖ := le_of_sq_le_sq (by
   rw [norm_sq_eq_norm_fstState_sq_add_norm_sndState_sq]; linarith [sq_nonneg ‖fstState x‖])

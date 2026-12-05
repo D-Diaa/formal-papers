@@ -56,6 +56,7 @@ theorem fermiCoord_def (t u : ℝ) :
     fermiCoord t u = ⟨⟨Real.exp t * Real.tanh u, Real.exp t / Real.cosh u⟩, by positivity⟩ := rfl
 
 @[simp] theorem fermiCoord_re (t u : ℝ) : (fermiCoord t u).re = Real.exp t * Real.tanh u := rfl
+
 @[simp] theorem fermiCoord_im (t u : ℝ) : (fermiCoord t u).im = Real.exp t / Real.cosh u := rfl
 
 @[simp]

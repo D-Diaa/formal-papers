@@ -63,8 +63,11 @@ open scoped InnerProductSpace
 namespace Geometry.Polyspherical
 
 private lemma two_mul_div_two (n : ℕ) : (2 * n) / 2 = n := by omega
+
 private lemma two_mul_mod_two (n : ℕ) : (2 * n) % 2 = 0 := by omega
+
 @[simp] private lemma two_mul_add_one_div_two (n : ℕ) : (2 * n + 1) / 2 = n := by omega
+
 @[simp] private lemma two_mul_add_one_mod_two (n : ℕ) : (2 * n + 1) % 2 = 1 := by omega
 
 private lemma pair_cos_sin_sq (a b φ : ℝ) :

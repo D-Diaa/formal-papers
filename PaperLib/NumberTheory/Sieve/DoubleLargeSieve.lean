@@ -41,32 +41,39 @@ namespace LargeSieve
 theorem continuous_fejerWeight1D : Continuous fejerWeight1D := by
   rw [funext fejerWeight1D_eq_euclideanBartlettWeight]
   exact PaperLib.Real.continuous_euclideanBartlettWeight 1
+
 /-- `LargeSieve.fejerWeight1D` vanishes when $1 \le |t|$. -/
 theorem fejerWeight1D_eq_zero_of_le_abs {t : ℝ} (ht : 1 ≤ |t|) : fejerWeight1D t = 0 := by
   rw [fejerWeight1D_eq_euclideanBartlettWeight, PaperLib.Real.euclideanBartlettWeight_of_le_abs ht]
+
 /-- For $\delta > 0$, `LargeSieve.fejerWeight1D (u / δ)` vanishes when $\delta \le |u|$. -/
 theorem fejerWeight1D_div_eq_zero_of_le_abs {δ u : ℝ} (hδ : 0 < δ) (hu : δ ≤ |u|) :
     fejerWeight1D (u / δ) = 0 := by
   rw [fejerWeight1D_div_eq_euclideanBartlettWeight hδ,
     PaperLib.Real.euclideanBartlettWeight_of_le_abs hu]
+
 /-- Nonnegativity $0 \le w_{\mathrm{Fej}}(t)$ on $\mathbb{R}$. -/
 theorem fejerWeight1D_nonneg (t : ℝ) : 0 ≤ fejerWeight1D t :=
   (fejerWeight1D_eq_euclideanBartlettWeight t).symm ▸
     PaperLib.Real.euclideanBartlettWeight_nonneg 1 t
+
 /-- Upper bound $w_{\mathrm{Fej}}(t) \le 1$ on $\mathbb{R}$. -/
 theorem fejerWeight1D_le_one (t : ℝ) : fejerWeight1D t ≤ 1 :=
   (fejerWeight1D_eq_euclideanBartlettWeight t).symm ▸
     PaperLib.Real.euclideanBartlettWeight_le_one 1 t
+
 /-- Evenness $K_R(-u) = K_R(u)$ of `LargeSieve.fejerKernelRescaled1D` for $R > 0$. -/
 theorem fejerKernelRescaled1D_neg {R : ℝ} (hR : 0 < R) (u : ℝ) :
     fejerKernelRescaled1D R (-u) = fejerKernelRescaled1D R u := by
   rw [fejerKernelRescaled1D_eq_euclideanFejerKernel hR,
     fejerKernelRescaled1D_eq_euclideanFejerKernel hR, PaperLib.Real.euclideanFejerKernel_neg]
+
 /-- Integrability of $\alpha \mapsto w_{\mathrm{Fej}}((\alpha - x)/\delta)$ for $\delta > 0$. -/
 theorem integrable_fejerWeight1D_shift {δ : ℝ} (hδ : 0 < δ) (x : ℝ) :
     Integrable (fun α : ℝ ↦ fejerWeight1D ((α - x) / δ)) volume := by
   simp_rw [fejerWeight1D_div_eq_euclideanBartlettWeight hδ]
   exact (PaperLib.Real.integrable_euclideanBartlettWeight δ).comp_sub_right x
+
 /-- Integrability of $\alpha \mapsto w_{\mathrm{Fej}}((\alpha - x)/\delta)\,e(y\alpha)$ for
 $\delta > 0$. -/
 theorem integrable_fejerWeight1D_shift_stdExp {δ : ℝ} (hδ : 0 < δ) (x y : ℝ) :
@@ -74,6 +81,7 @@ theorem integrable_fejerWeight1D_shift_stdExp {δ : ℝ} (hδ : 0 < δ) (x y : �
   refine (integrable_fejerWeight1D_shift hδ x).mono'
     (by fun_prop : Continuous _).aestronglyMeasurable (Eventually.of_forall fun α ↦ ?_)
   rw [norm_mul, Complex.norm_of_nonneg (fejerWeight1D_nonneg _), norm_stdExp, mul_one]
+
 /-- Full-line Fourier transform $\int_{\mathbb{R}} w_{\mathrm{Fej}}((\alpha - x)/\delta)\,e(y\alpha)
 \,d\alpha = e(x y)\,K_\delta(y)$ for $\delta > 0$. -/
 theorem integral_fejerWeight1D_shift_stdExp {δ : ℝ} (hδ : 0 < δ) (x y : ℝ) :
@@ -96,6 +104,7 @@ theorem integral_fejerWeight1D_shift_stdExp {δ : ℝ} (hδ : 0 < δ) (x y : ℝ
     rw [h_arg]; ring
   rw [h_shift, h_pull, PaperLib.Real.integral_euclideanBartlettWeight_mul_cexp hδ y,
     fejerKernelRescaled1D_eq_euclideanFejerKernel hδ]
+
 /-- Integrability of the product of two shifted Fejér tent weights for $\delta > 0$. -/
 theorem integrable_fejerWeight1D_shift_mul {δ : ℝ} (hδ : 0 < δ) (x x' : ℝ) : Integrable (fun α : ℝ ↦
       fejerWeight1D ((α - x) / δ) * fejerWeight1D ((α - x') / δ)) volume := by
@@ -103,6 +112,7 @@ theorem integrable_fejerWeight1D_shift_mul {δ : ℝ} (hδ : 0 < δ) (x x' : ℝ
     (by fun_prop : Continuous _).aestronglyMeasurable (Eventually.of_forall fun α ↦ ?_)
   rw [Real.norm_of_nonneg (mul_nonneg (fejerWeight1D_nonneg _) (fejerWeight1D_nonneg _))]
   exact mul_le_of_le_one_right (fejerWeight1D_nonneg _) (fejerWeight1D_le_one _)
+
 /-- Disjointness of shifted Fejér tent weights when $2\delta \le |x - x'|$. -/
 theorem fejerWeight1D_shift_mul_eq_zero_of_lt_dist {δ x x' : ℝ}
     (hδ : 0 < δ) (h_far : 2 * δ ≤ |x - x'|) (α : ℝ) :
@@ -115,6 +125,7 @@ theorem fejerWeight1D_shift_mul_eq_zero_of_lt_dist {δ x x' : ℝ}
         rw [show x - x' = (α - x') - (α - x) by ring]; exact (abs_sub _ _).trans (by rw [add_comm])
       linarith
     rw [fejerWeight1D_div_eq_zero_of_le_abs hδ h2, mul_zero]
+
 /-- Overlap integral bound $\int_{\mathbb{R}} w_{\mathrm{Fej}}((\alpha - x)/\delta)
 w_{\mathrm{Fej}}((\alpha - x')/\delta)\,d\alpha \le 2\delta$ for $\delta > 0$. -/
 theorem integral_fejerWeight1D_shift_mul_le {δ : ℝ} (hδ : 0 < δ) (x x' : ℝ) :
@@ -131,6 +142,7 @@ theorem integral_fejerWeight1D_shift_mul_le {δ : ℝ} (hδ : 0 < δ) (x x' : �
       PaperLib.Real.euclideanFejerKernel_zero_right hδ] at h0
     exact h0
   linarith
+
 private lemma norm_fourierIntegral_div_le_of_nonneg {w : ℝ → ℝ} (hw : ∀ t, 0 ≤ w t)
     {T : ℝ} (hT : 0 < T) (u : ℝ) :
     ‖∫ α : ℝ, (w (α / T) : ℂ) * stdExp (u * α)‖ ≤ T * ∫ t : ℝ, w t := by
@@ -142,6 +154,7 @@ private lemma norm_fourierIntegral_div_le_of_nonneg {w : ℝ → ℝ} (hw : ∀ 
   have h3 := Measure.integral_comp_div w T
   rw [abs_of_pos hT, smul_eq_mul] at h3
   exact h1.trans_eq (h2.trans h3)
+
 private lemma integrable_div_stdExp_of_nonneg {w : ℝ → ℝ} (hw_nn : ∀ t, 0 ≤ w t)
     (hw_cont : Continuous w) (hw_int : Integrable w volume) {T : ℝ} (hT : 0 < T) (u : ℝ) :
     Integrable (fun α : ℝ ↦ (w (α / T) : ℂ) * stdExp (u * α)) volume := by
@@ -150,12 +163,14 @@ private lemma integrable_div_stdExp_of_nonneg {w : ℝ → ℝ} (hw_nn : ∀ t, 
       (continuous_stdExp.comp (continuous_const.mul continuous_id))).aestronglyMeasurable
     (Eventually.of_forall fun α ↦ ?_)
   rw [norm_mul, Complex.norm_of_nonneg (hw_nn _), norm_stdExp, mul_one]
+
 private lemma fourierIntegral_bandlimitedWeight1D_stdExp_eq_zero {u : ℝ} (hu : 1 ≤ |u|) :
     (∫ v : ℝ, (bandlimitedWeight1D v : ℂ) * stdExp (u * v)) = 0 := by
   have hneg : 1 ≤ |-u| := by rwa [abs_neg]
   refine (integral_congr_ae (Eventually.of_forall fun v ↦ ?_)).trans
     (fourierIntegral_bandlimitedWeight1D_eq_zero hneg)
   rw [stdExp_def]; congr 2; push_cast; ring
+
 /-- For $T > 0$ and $T^{-1} \le |u|$, $\int_{\mathbb{R}} w_1(\alpha / T)\,e(u\alpha)\,d\alpha = 0$
 for `LaplaceTransform.bandlimitedWeight1D`. -/
 theorem fourierIntegral_bandlimitedWeight1D_div_eq_zero {T u : ℝ} (hT : 0 < T) (hu : T⁻¹ ≤ |u|) :
@@ -171,16 +186,19 @@ theorem fourierIntegral_bandlimitedWeight1D_div_eq_zero {T u : ℝ} (hT : 0 < T)
     _ ≤ T * |u| := mul_le_mul_of_nonneg_left hu hT.le
     _ = |T * u| := by rw [abs_mul, abs_of_pos hT]
   rw [h_congr, h_sub, fourierIntegral_bandlimitedWeight1D_stdExp_eq_zero hTu, smul_zero]
+
 /-- Norm bound on the rescaled Fourier integral of `LaplaceTransform.bandlimitedWeight1D`. -/
 theorem norm_fourierIntegral_bandlimitedWeight1D_div_le {T : ℝ} (hT : 0 < T) (u : ℝ) :
     ‖∫ α : ℝ, (bandlimitedWeight1D (α / T) : ℂ) * stdExp (u * α)‖ ≤
       T * ∫ t : ℝ, bandlimitedWeight1D t :=
   norm_fourierIntegral_div_le_of_nonneg bandlimitedWeight1D_nonneg hT u
+
 /-- Integrability of $\alpha \mapsto w_1(\alpha / T)\,e(u\alpha)$ for $T > 0$. -/
 theorem integrable_bandlimitedWeight1D_div_stdExp {T : ℝ} (hT : 0 < T) (u : ℝ) :
     Integrable (fun α : ℝ ↦ (bandlimitedWeight1D (α / T) : ℂ) * stdExp (u * α)) volume :=
   integrable_div_stdExp_of_nonneg bandlimitedWeight1D_nonneg continuous_bandlimitedWeight1D
     integrable_bandlimitedWeight1D hT u
+
 /-- Four-dimensional inner-product factorization $e(u \cdot v) = \prod_{i=0}^3 e(u_i v_i)$. -/
 theorem stdExp_dotProduct_four (u v : Fin 4 → ℝ) :
     stdExp (u ⬝ᵥ v) = ∏ i : Fin 4, stdExp (u i * v i) := by
@@ -193,11 +211,14 @@ private lemma exists_pos_bandlimitedWeight1D : ∃ x₀ : ℝ, 0 < bandlimitedWe
   have h_zero : ∀ t : ℝ, bandlimitedWeight1D t = 0 := fun t ↦
     le_antisymm (h_le t) (bandlimitedWeight1D_nonneg t)
   exact integral_bandlimitedWeight1D_pos.ne' (by simp [h_zero])
+
 /-- Point $x_0 \in \mathbb{R}$ where `LaplaceTransform.bandlimitedWeight1D` is strictly positive. -/
 noncomputable def bwCenter : ℝ := Classical.choose exists_pos_bandlimitedWeight1D
+
 /-- Strict positivity of `LaplaceTransform.bandlimitedWeight1D` at `LargeSieve.bwCenter`. -/
 theorem bwCenter_pos : 0 < bandlimitedWeight1D bwCenter :=
   Classical.choose_spec exists_pos_bandlimitedWeight1D
+
 private lemma exists_radius_bandlimitedWeight1D : ∃ η : ℝ, 0 < η ∧ ∀ y : ℝ, |y - bwCenter| < η →
       bandlimitedWeight1D bwCenter / 2 ≤ bandlimitedWeight1D y := by
   obtain ⟨η, hη_pos, hη⟩ := Metric.continuousAt_iff.mp continuous_bandlimitedWeight1D.continuousAt
@@ -205,43 +226,55 @@ private lemma exists_radius_bandlimitedWeight1D : ∃ η : ℝ, 0 < η ∧ ∀ y
   refine ⟨η, hη_pos, fun y hy ↦ ?_⟩
   have hd := hη (by simpa [Real.dist_eq] using hy)
   linarith [(abs_lt.mp (by simpa [Real.dist_eq] using hd)).1]
+
 /-- Continuity radius $\eta > 0$ around `LargeSieve.bwCenter` where $w_1(y) \ge w_1(x_0)/2$. -/
 noncomputable def bwRadius : ℝ := Classical.choose exists_radius_bandlimitedWeight1D
+
 /-- Specification of `LargeSieve.bwRadius`: strict positivity and half-maximum lower bound on the
 ball around `LargeSieve.bwCenter`. -/
 theorem bwRadius_spec : 0 < bwRadius ∧ ∀ y : ℝ, |y - bwCenter| < bwRadius →
     bandlimitedWeight1D bwCenter / 2 ≤ bandlimitedWeight1D y :=
   Classical.choose_spec exists_radius_bandlimitedWeight1D
+
 /-- Net subdivision count $M = \lceil 2 / \eta \rceil_+ + 1$ for `unitBandlimitedWeight1D`. -/
 noncomputable def bwGridCount : ℕ := ⌈2 / bwRadius⌉₊ + 1
+
 /-- Definitional unfolding of `LargeSieve.bwGridCount`. -/
 theorem bwGridCount_def : bwGridCount = ⌈2 / bwRadius⌉₊ + 1 := by rfl
+
 /-- Grid node $t_j = -1 + 2 j / M$ for `LargeSieve.unitBandlimitedWeight1D`. -/
 noncomputable def bwGridPt (j : ℕ) : ℝ := -1 + 2 * (j : ℝ) / (bwGridCount : ℝ)
+
 /-- Definitional unfolding of `LargeSieve.bwGridPt`. -/
 theorem bwGridPt_def (j : ℕ) : bwGridPt j = -1 + 2 * (j : ℝ) / (bwGridCount : ℝ) := by rfl
+
 /-- Nonnegative bandlimited Schwartz weight $w_{\mathrm{BL}}$ normalized from translates of
 `LaplaceTransform.bandlimitedWeight1D` so that $w_{\mathrm{BL}}(v) \ge 1$ on $[-1, 1]$. -/
 noncomputable def unitBandlimitedWeight1D (v : ℝ) : ℝ :=
   (2 / bandlimitedWeight1D bwCenter) *
     ∑ j ∈ Finset.Icc 0 bwGridCount, bandlimitedWeight1D (v - bwGridPt j + bwCenter)
+
 /-- Definitional unfolding of `LargeSieve.unitBandlimitedWeight1D`. -/
 theorem unitBandlimitedWeight1D_def (v : ℝ) : unitBandlimitedWeight1D v =
     (2 / bandlimitedWeight1D bwCenter) *
       ∑ j ∈ Finset.Icc 0 bwGridCount, bandlimitedWeight1D (v - bwGridPt j + bwCenter) := by rfl
+
 /-- Nonnegativity of `LargeSieve.unitBandlimitedWeight1D` on $\mathbb{R}$. -/
 theorem unitBandlimitedWeight1D_nonneg (v : ℝ) : 0 ≤ unitBandlimitedWeight1D v :=
   mul_nonneg (div_nonneg zero_le_two bwCenter_pos.le)
     (Finset.sum_nonneg fun _ _ ↦ bandlimitedWeight1D_nonneg _)
+
 /-- Continuity of `LargeSieve.unitBandlimitedWeight1D` on $\mathbb{R}$. -/
 @[fun_prop]
 theorem continuous_unitBandlimitedWeight1D : Continuous unitBandlimitedWeight1D := by
   rw [funext unitBandlimitedWeight1D_def]; fun_prop
+
 /-- Integrability of `LargeSieve.unitBandlimitedWeight1D` on $\mathbb{R}$. -/
 theorem integrable_unitBandlimitedWeight1D : Integrable unitBandlimitedWeight1D volume := by
   rw [funext unitBandlimitedWeight1D_def]
   refine (MeasureTheory.integrable_finsetSum _ fun j _ ↦ ?_).const_mul _
   exact (integrable_bandlimitedWeight1D.comp_add_right bwCenter).comp_sub_right (bwGridPt j)
+
 /-- Lower bound $1 \le w_{\mathrm{sieve}}(v)$ on $[-1, 1]$. -/
 theorem one_le_unitBandlimitedWeight1D {v : ℝ} (hv : |v| ≤ 1) : 1 ≤ unitBandlimitedWeight1D v := by
   obtain ⟨hv1, hv2⟩ := abs_le.mp hv
@@ -282,6 +315,7 @@ theorem one_le_unitBandlimitedWeight1D {v : ℝ} (hv : |v| ≤ 1) : 1 ≤ unitBa
   calc (1 : ℝ) = (2 / bandlimitedWeight1D bwCenter) * (bandlimitedWeight1D bwCenter / 2) := by
         field_simp [bwCenter_pos.ne']
     _ ≤ _ := mul_le_mul_of_nonneg_left h_sum (div_nonneg zero_le_two bwCenter_pos.le)
+
 /-- Total mass lower bound $2 \le \int_{\mathbb{R}} w_{\mathrm{sieve}}(t)\,dt$. -/
 theorem two_le_integral_unitBandlimitedWeight1D : 2 ≤ ∫ t : ℝ, unitBandlimitedWeight1D t := by
   have h1 : (2 : ℝ) = ∫ _ in Icc (-1 : ℝ) 1, (1 : ℝ) := by
@@ -296,9 +330,11 @@ theorem two_le_integral_unitBandlimitedWeight1D : 2 ≤ ∫ t : ℝ, unitBandlim
     MeasureTheory.setIntegral_le_integral integrable_unitBandlimitedWeight1D
       (Eventually.of_forall unitBandlimitedWeight1D_nonneg)
   exact h1.trans_le (h2.trans h3)
+
 /-- Strict positivity of $\int_{\mathbb{R}} w_{\mathrm{sieve}}(t)\,dt$. -/
 theorem integral_unitBandlimitedWeight1D_pos : 0 < ∫ t : ℝ, unitBandlimitedWeight1D t :=
   lt_of_lt_of_le zero_lt_two two_le_integral_unitBandlimitedWeight1D
+
 /-- For $T > 0$ and $T^{-1} \le |u|$, the rescaled Fourier integral of
 `LargeSieve.unitBandlimitedWeight1D` vanishes. -/
 theorem fourierIntegral_unitBandlimitedWeight1D_div_eq_zero {T u : ℝ}
@@ -334,12 +370,14 @@ theorem fourierIntegral_unitBandlimitedWeight1D_div_eq_zero {T u : ℝ}
     refine h_int.mono' (by fun_prop : Continuous _).aestronglyMeasurable
       (Eventually.of_forall fun α ↦ ?_)
     rw [norm_mul, Complex.norm_of_nonneg (bandlimitedWeight1D_nonneg _), norm_stdExp, mul_one]
+
 /-- Norm bound on the rescaled Fourier integral of `LargeSieve.unitBandlimitedWeight1D` ($T > 0$).
 -/
 theorem norm_fourierIntegral_unitBandlimitedWeight1D_div_le {T : ℝ} (hT : 0 < T) (u : ℝ) :
     ‖∫ α : ℝ, (unitBandlimitedWeight1D (α / T) : ℂ) * stdExp (u * α)‖ ≤
       T * ∫ t : ℝ, unitBandlimitedWeight1D t :=
   norm_fourierIntegral_div_le_of_nonneg unitBandlimitedWeight1D_nonneg hT u
+
 /-- Integrability of $\alpha \mapsto w_{\mathrm{sieve}}(\alpha / T)\,e(u\alpha)$ for $T > 0$. -/
 theorem integrable_unitBandlimitedWeight1D_div_stdExp {T : ℝ} (hT : 0 < T) (u : ℝ) :
     Integrable (fun α : ℝ ↦ (unitBandlimitedWeight1D (α / T) : ℂ) * stdExp (u * α)) volume :=
@@ -352,6 +390,7 @@ $\sum_{h \in \mathcal{H}} \sum_{k \in \mathcal{I}} \Omega(h)\,\omega(k)\,e(x(k) 
 noncomputable def doubleExpSum {ι₁ ι₂ : Type*} (ℋ : Finset ι₁) (ℐ : Finset ι₂)
     (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ) (y : ι₁ → Fin 4 → ℝ) (x : ι₂ → Fin 4 → ℝ) : ℂ :=
   ∑ h ∈ ℋ, ∑ k ∈ ℐ, Ω h * ω k * stdExp (x k ⬝ᵥ y h)
+
 /-- Definitional unfolding of `LargeSieve.doubleExpSum`. -/
 theorem doubleExpSum_def {ι₁ ι₂ : Type*} (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ)
     (y : ι₁ → Fin 4 → ℝ) (x : ι₂ → Fin 4 → ℝ) :
@@ -362,12 +401,15 @@ variable {ι₁ ι₂ : Type*} (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : �
 /-- Vanishing of `LargeSieve.doubleExpSum` on an empty first index set. -/
 @[simp, grind =] theorem doubleExpSum_empty_left : doubleExpSum ∅ ℐ Ω ω y x = 0 := by
   simp [doubleExpSum_def]
+
 /-- Vanishing of `LargeSieve.doubleExpSum` on an empty second index set. -/
 @[simp, grind =] theorem doubleExpSum_empty_right : doubleExpSum ℋ ∅ Ω ω y x = 0 := by
   simp [doubleExpSum_def]
+
 /-- Vanishing of `LargeSieve.doubleExpSum` when the first weight is identically zero. -/
 @[simp, grind =] theorem doubleExpSum_zero_left : doubleExpSum ℋ ℐ 0 ω y x = 0 := by
   simp [doubleExpSum_def]
+
 /-- Vanishing of `LargeSieve.doubleExpSum` when the second weight is identically zero. -/
 @[simp, grind =] theorem doubleExpSum_zero_right : doubleExpSum ℋ ℐ Ω 0 y x = 0 := by
   simp [doubleExpSum_def]
@@ -376,25 +418,30 @@ end DoubleExpSimp
 noncomputable def doubleLargeSieveSpacingSum {ι : Type*}
     (S : Finset ι) (w : ι → ℂ) (v : ι → Fin 4 → ℝ) (B : Fin 4 → ℝ) : ℝ :=
   ∑ p ∈ generalFirstSpacingPairs S v B, ‖w p.1‖ * ‖w p.2‖
+
 /-- Definitional unfolding of `LargeSieve.doubleLargeSieveSpacingSum`. -/
 theorem doubleLargeSieveSpacingSum_def {ι : Type*}
     (S : Finset ι) (w : ι → ℂ) (v : ι → Fin 4 → ℝ) (B : Fin 4 → ℝ) :
     doubleLargeSieveSpacingSum S w v B =
       ∑ p ∈ generalFirstSpacingPairs S v B, ‖w p.1‖ * ‖w p.2‖ := by rfl
+
 /-- Vanishing of `LargeSieve.doubleLargeSieveSpacingSum` on an empty index set. -/
 @[simp, grind =] theorem doubleLargeSieveSpacingSum_empty {ι : Type*}
     (w : ι → ℂ) (v : ι → Fin 4 → ℝ) (B : Fin 4 → ℝ) :
     doubleLargeSieveSpacingSum ∅ w v B = 0 := by simp [doubleLargeSieveSpacingSum_def]
+
 /-- Vanishing of `LargeSieve.doubleLargeSieveSpacingSum` for zero weights. -/
 @[simp, grind =] theorem doubleLargeSieveSpacingSum_zero {ι : Type*}
     (S : Finset ι) (v : ι → Fin 4 → ℝ) (B : Fin 4 → ℝ) :
     doubleLargeSieveSpacingSum S 0 v B = 0 := by simp [doubleLargeSieveSpacingSum_def]
+
 /-- Nonnegativity of `LargeSieve.doubleLargeSieveSpacingSum`. -/
 theorem doubleLargeSieveSpacingSum_nonneg {ι : Type*}
     (S : Finset ι) (w : ι → ℂ) (v : ι → Fin 4 → ℝ) (B : Fin 4 → ℝ) :
     0 ≤ doubleLargeSieveSpacingSum S w v B := by
   rw [doubleLargeSieveSpacingSum_def]
   exact Finset.sum_nonneg fun _ _ ↦ mul_nonneg (norm_nonneg _) (norm_nonneg _)
+
 /-- Unit-weight cardinality bound $\Sigma(S, w, v, B) \le A(S, v, B)$ when $\|w(s)\| \le 1$. -/
 theorem doubleLargeSieveSpacingSum_le_card_of_norm_le_one {ι : Type*}
     (S : Finset ι) (w : ι → ℂ) (v : ι → Fin 4 → ℝ) (B : Fin 4 → ℝ)
@@ -408,52 +455,64 @@ theorem doubleLargeSieveSpacingSum_le_card_of_norm_le_one {ι : Type*}
   refine Finset.sum_le_sum fun p hp ↦ ?_
   have hp' := (mem_generalFirstSpacingPairs.mp hp).1
   exact (mul_le_of_le_one_right (norm_nonneg _) (hw p.2 hp'.2)).trans (hw p.1 hp'.1)
+
 /-- Absolute positive constant $C_{\mathrm{DLS}} = (\pi^4 \int_{\mathbb{R}} w_{\mathrm{sieve}}(t)
 \,dt)^4$ in the 4D Bombieri–Iwaniec Double Large Sieve. -/
 noncomputable def doubleLargeSieveConst : ℝ :=
   (Real.pi ^ 4 * ∫ t : ℝ, unitBandlimitedWeight1D t) ^ 4
+
 /-- Definitional unfolding of `LargeSieve.doubleLargeSieveConst`. -/
 theorem doubleLargeSieveConst_def :
     doubleLargeSieveConst = (Real.pi ^ 4 * ∫ t : ℝ, unitBandlimitedWeight1D t) ^ 4 := by rfl
+
 /-- Strict positivity of `LargeSieve.doubleLargeSieveConst`. -/
 theorem doubleLargeSieveConst_pos : 0 < doubleLargeSieveConst := by
   rw [doubleLargeSieveConst_def]; have := integral_unitBandlimitedWeight1D_pos; positivity
+
 /-- Auxiliary 4D sum of shifted Fejér tent weights weighted by $\omega(k)$. -/
 noncomputable def fejerTentSum {ι₂ : Type*} (ℐ : Finset ι₂) (ω : ι₂ → ℂ)
     (x : ι₂ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) : ℂ :=
   ∑ k ∈ ℐ, ω k * ∏ i : Fin 4, (fejerWeight1D ((α i - x k i) / δ i) : ℂ)
+
 /-- Definitional unfolding of `LargeSieve.fejerTentSum`. -/
 theorem fejerTentSum_def {ι₂ : Type*} (ℐ : Finset ι₂) (ω : ι₂ → ℂ)
     (x : ι₂ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) :
     fejerTentSum ℐ ω x δ α =
       ∑ k ∈ ℐ, ω k * ∏ i : Fin 4, (fejerWeight1D ((α i - x k i) / δ i) : ℂ) := by rfl
+
 /-- Vanishing of `LargeSieve.fejerTentSum` on an empty index set. -/
 @[simp, grind =] theorem fejerTentSum_empty {ι₂ : Type*} (ω : ι₂ → ℂ)
     (x : ι₂ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) :
     fejerTentSum ∅ ω x δ α = 0 := by simp [fejerTentSum_def]
+
 /-- Vanishing of `LargeSieve.fejerTentSum` for zero weights. -/
 @[simp, grind =] theorem fejerTentSum_zero {ι₂ : Type*} (ℐ : Finset ι₂)
     (x : ι₂ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) :
     fejerTentSum ℐ 0 x δ α = 0 := by simp [fejerTentSum_def]
+
 /-- Auxiliary 4D Fejér-divided exponential sum weighted by $\Omega(h)$. -/
 noncomputable def fejerDivSum {ι₁ : Type*} (ℋ : Finset ι₁) (Ω : ι₁ → ℂ)
     (y : ι₁ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) : ℂ :=
   ∑ h ∈ ℋ, (Ω h * (((∏ i : Fin 4, fejerKernelRescaled1D (δ i) (y h i))⁻¹ : ℝ) : ℂ)) *
     stdExp (y h ⬝ᵥ α)
+
 /-- Definitional unfolding of `LargeSieve.fejerDivSum`. -/
 theorem fejerDivSum_def {ι₁ : Type*} (ℋ : Finset ι₁) (Ω : ι₁ → ℂ)
     (y : ι₁ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) :
     fejerDivSum ℋ Ω y δ α =
       ∑ h ∈ ℋ, (Ω h * (((∏ i : Fin 4, fejerKernelRescaled1D (δ i) (y h i))⁻¹ : ℝ) : ℂ)) *
         stdExp (y h ⬝ᵥ α) := by rfl
+
 /-- Vanishing of `LargeSieve.fejerDivSum` on an empty index set. -/
 @[simp, grind =] theorem fejerDivSum_empty {ι₁ : Type*} (Ω : ι₁ → ℂ)
     (y : ι₁ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) :
     fejerDivSum ∅ Ω y δ α = 0 := by simp [fejerDivSum_def]
+
 /-- Vanishing of `LargeSieve.fejerDivSum` for zero weights. -/
 @[simp, grind =] theorem fejerDivSum_zero {ι₁ : Type*} (ℋ : Finset ι₁)
     (y : ι₁ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (α : Fin 4 → ℝ) :
     fejerDivSum ℋ 0 y δ α = 0 := by simp [fejerDivSum_def]
+
 /-- Evaluation of `LargeSieve.fejerDivSum` at $\alpha = 0$. -/
 @[simp, grind =] theorem fejerDivSum_zero_right {ι₁ : Type*} (ℋ : Finset ι₁) (Ω : ι₁ → ℂ)
     (y : ι₁ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) :
@@ -508,9 +567,11 @@ theorem integral_fejerTentSum_mul_fejerDivSum {ι₁ ι₂ : Type*}
             ((∏ i : Fin 4, fejerKernelRescaled1D (δ i) (y h i) : ℝ) : ℂ)) := by ring
     _ = Ω h * ω k * stdExp (x k ⬝ᵥ y h) := by
         rw [Complex.ofReal_inv, inv_mul_cancel₀ hK_ne, mul_one]
+
 private noncomputable def fejerTentPairOverlap {ι₂ : Type*}
     (x : ι₂ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (p : ι₂ × ι₂) (α : Fin 4 → ℝ) : ℝ :=
   ∏ i : Fin 4, (fejerWeight1D ((α i - x p.1 i) / δ i) * fejerWeight1D ((α i - x p.2 i) / δ i))
+
 private theorem norm_fejerTentSum_sq_le_sum {ι₂ : Type*} (ℐ : Finset ι₂) (ω : ι₂ → ℂ)
     (x : ι₂ → Fin 4 → ℝ) (δ α : Fin 4 → ℝ) :
     ‖fejerTentSum ℐ ω x δ α‖ ^ 2 ≤
@@ -525,10 +586,12 @@ private theorem norm_fejerTentSum_sq_le_sum {ι₂ : Type*} (ℐ : Finset ι₂)
   rw [sq, Finset.sum_mul]; simp_rw [Finset.mul_sum]; rw [← Finset.sum_product']
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   dsimp only [fejerTentPairOverlap]; rw [Finset.prod_mul_distrib]; ring
+
 private theorem integrable_fejerTentPairOverlap {ι₂ : Type*}
     (x : ι₂ → Fin 4 → ℝ) {δ : Fin 4 → ℝ} (hδ : ∀ i, 0 < δ i) (p : ι₂ × ι₂) :
     Integrable (fejerTentPairOverlap x δ p) volume :=
   Integrable.fintype_prod fun i ↦ integrable_fejerWeight1D_shift_mul (hδ i) (x p.1 i) (x p.2 i)
+
 /-- Integrability of $\|F_{\mathrm{tent}}(\alpha)\|^2$ on $\mathbb{R}^4$ for $\delta_i > 0$. -/
 theorem integrable_norm_fejerTentSum_sq {ι₂ : Type*} (ℐ : Finset ι₂) (ω : ι₂ → ℂ)
     (x : ι₂ → Fin 4 → ℝ) {δ : Fin 4 → ℝ} (hδ : ∀ i, 0 < δ i) :
@@ -539,6 +602,7 @@ theorem integrable_norm_fejerTentSum_sq {ι₂ : Type*} (ℐ : Finset ι₂) (ω
     (Eventually.of_forall fun α ↦ ?_)
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   exact norm_fejerTentSum_sq_le_sum ℐ ω x δ α
+
 /-- $L^2(\mathbb{R}^4)$ bound $\int_{\mathbb{R}^4} \|F_{\mathrm{tent}}(\alpha)\|^2\,d\alpha \le
 (\prod_i 2\delta_i)\,\Sigma(\mathcal{I}, \omega, x, Y)$ when $2\delta_i = (2 Y_i)^{-1}$. -/
 theorem integral_norm_fejerTentSum_sq_le {ι₂ : Type*}
@@ -575,12 +639,15 @@ theorem integral_norm_fejerTentSum_sq_le {ι₂ : Type*}
       exact integral_zero ℝ ℝ
     have h_prod_zero : I_prod = 0 := Finset.prod_eq_zero (Finset.mem_univ i₀) h_zero_i₀
     rw [h_prod_zero, mul_zero]
+
 private noncomputable def fejerDivCoeff {ι₁ : Type*}
     (Ω : ι₁ → ℂ) (y : ι₁ → Fin 4 → ℝ) (δ : Fin 4 → ℝ) (h : ι₁) : ℂ :=
   Ω h * (((∏ i : Fin 4, fejerKernelRescaled1D (δ i) (y h i))⁻¹ : ℝ) : ℂ)
+
 private noncomputable def bandlimitedPairProd {ι₁ : Type*}
     (y : ι₁ → Fin 4 → ℝ) (T : Fin 4 → ℝ) (p : ι₁ × ι₁) (α : Fin 4 → ℝ) : ℂ :=
   ∏ i : Fin 4, ((unitBandlimitedWeight1D (α i / T i) : ℂ) * stdExp ((y p.1 i - y p.2 i) * α i))
+
 private theorem ofReal_bandlimited_mul_norm_fejerDivSum_sq {ι₁ : Type*}
     (ℋ : Finset ι₁) (Ω : ι₁ → ℂ) (y : ι₁ → Fin 4 → ℝ) (δ T α : Fin 4 → ℝ) :
     (((∏ i : Fin 4, unitBandlimitedWeight1D (α i / T i)) *
@@ -596,11 +663,13 @@ private theorem ofReal_bandlimited_mul_norm_fejerDivSum_sq {ι₁ : Type*}
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   congr 1; dsimp only [bandlimitedPairProd]
   exact Finset.prod_congr rfl fun i _ ↦ by congr 2; simp only [Pi.neg_apply]; ring
+
 private theorem integrable_bandlimitedPairProd {ι₁ : Type*}
     (y : ι₁ → Fin 4 → ℝ) {T : Fin 4 → ℝ} (hT : ∀ i, 0 < T i) (p : ι₁ × ι₁) :
     Integrable (bandlimitedPairProd y T p) volume :=
   Integrable.fintype_prod fun i ↦
     integrable_unitBandlimitedWeight1D_div_stdExp (hT i) (y p.1 i - y p.2 i)
+
 /-- Integrability of $(\prod_i w_{\mathrm{sieve}}(\alpha_i / T_i)) \|F_{\mathrm{div}}(\alpha)\|^2$
 on $\mathbb{R}^4$ for $T_i > 0$. -/
 theorem integrable_bandlimited_norm_fejerDivSum_sq {ι₁ : Type*}
@@ -615,6 +684,7 @@ theorem integrable_bandlimited_norm_fejerDivSum_sq {ι₁ : Type*}
     exact MeasureTheory.integrable_finsetSum _ fun p _ ↦
       (integrable_bandlimitedPairProd y hT p).const_mul _
   exact h_int_c.re.congr (Eventually.of_forall fun _ ↦ Complex.ofReal_re _)
+
 /-- Bandlimited weighted $L^2(\mathbb{R}^4)$ bound on `LargeSieve.fejerDivSum` in terms of
 `LargeSieve.doubleLargeSieveSpacingSum`. -/
 theorem integral_bandlimited_norm_fejerDivSum_sq_le {ι₁ : Type*}
@@ -708,6 +778,7 @@ theorem two_mul_le_add_of_zero_or_one_le {a b w lam : ℝ}
     have h_wb : lam⁻¹ * b ^ 2 ≤ lam⁻¹ * (w * b ^ 2) :=
       mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (sq_nonneg b) hw1) (inv_nonneg.mpr hlam.le)
     linarith
+
 /-- Optimization over $\lambda > 0$: if $2 S \le \lambda A + \lambda^{-1} B$ for all $\lambda > 0$
 with $S, A, B \ge 0$, then $S^2 \le A B$. -/
 theorem sq_le_mul_of_forall_pos_le {S A B : ℝ} (hS : 0 ≤ S) (hA : 0 ≤ A) (hB : 0 ≤ B)
@@ -737,6 +808,7 @@ theorem sq_le_mul_of_forall_pos_le {S A B : ℝ} (hS : 0 ≤ S) (hA : 0 ≤ A) (
         calc S ^ 2 * B = S ^ 2 * (B / A) * A := by rw [mul_assoc, div_mul_cancel₀ B hA_pos.ne']
           _ ≤ B ^ 2 * A := mul_le_mul_of_nonneg_right h_sq_le hA_pos.le
           _ = A * B * B := by ring
+
 /-- Bandlimited support dichotomy for `LargeSieve.fejerTentSum`: at every $\alpha \in \mathbb{R}^4$,
 either $\|F_{\mathrm{tent}}(\alpha)\| = 0$ or $\prod_i w_{\mathrm{sieve}}(\alpha_i / T_i) \ge 1$. -/
 theorem norm_fejerTentSum_eq_zero_or_one_le_bandlimited {ι₂ : Type*}
@@ -755,6 +827,7 @@ theorem norm_fejerTentSum_eq_zero_or_one_le_bandlimited {ι₂ : Type*}
     have h_z : (fejerWeight1D ((α i₀ - x k i₀) / δ i₀) : ℂ) = 0 := by
       rw [fejerWeight1D_div_eq_zero_of_le_abs (hδ i₀) h_far, Complex.ofReal_zero]
     rw [Finset.prod_eq_zero (Finset.mem_univ i₀) h_z, mul_zero]
+
 /-- **Four-dimensional Bombieri–Iwaniec Double Large Sieve (weighted form)**. -/
 theorem norm_doubleExpSum_sq_le_doubleLargeSieve {ι₁ ι₂ : Type*}
     (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ)
@@ -847,6 +920,7 @@ theorem norm_doubleExpSum_sq_le_doubleLargeSieve {ι₁ ι₂ : Type*}
   exact (mul_le_mul_of_nonneg_right h_factor_le
     (mul_nonneg (doubleLargeSieveSpacingSum_nonneg ℋ Ω y X)
       (doubleLargeSieveSpacingSum_nonneg ℐ ω x Y))).trans_eq (by ring)
+
 /-- **Four-dimensional Bombieri–Iwaniec Double Large Sieve (unit-weight cardinality form)**. -/
 theorem norm_doubleExpSum_sq_le_doubleLargeSieve_card {ι₁ ι₂ : Type*}
     (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ)
@@ -874,6 +948,7 @@ theorem norm_doubleExpSum_sq_le_doubleLargeSieve_card {ι₁ ι₂ : Type*}
           ((generalFirstSpacingCount ℋ y X : ℝ) * (secondSpacingCount ℐ x Y 1 : ℝ)) :=
         mul_le_mul_of_nonneg_left h_mul h_fac_nn
     _ = _ := by ring
+
 /-- **Huxley's $V$-rescaled 4D Double Large Sieve (all-coordinate weighted form)** for $V \ge 1$. -/
 theorem norm_doubleExpSum_sq_le_doubleLargeSieve_rescaled {ι₁ ι₂ : Type*}
     (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ)
@@ -910,6 +985,7 @@ theorem norm_doubleExpSum_sq_le_doubleLargeSieve_rescaled {ι₁ ι₂ : Type*}
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_left h_prod_V doubleLargeSieveConst_pos.le) h_nn
     _ = _ := by ring
+
 /-- **Huxley's $V$-rescaled 4D Double Large Sieve (`secondSpacingScale` factor form)**. -/
 theorem norm_doubleExpSum_sq_le_doubleLargeSieve_secondSpacingScale {ι₁ ι₂ : Type*}
     (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ)
@@ -942,6 +1018,7 @@ theorem norm_doubleExpSum_sq_le_doubleLargeSieve_secondSpacingScale {ι₁ ι₂
     simp only [Fin.prod_univ_four, secondSpacingScale_apply_zero, secondSpacingScale_apply_one,
       secondSpacingScale_apply_two, secondSpacingScale_apply_three]; ring
   rwa [h_prod_eq] at h_card
+
 /-- **Huxley's $V$-rescaled 4D Double Large Sieve (outer $V$-linear form)**. -/
 theorem norm_doubleExpSum_sq_le_doubleLargeSieve_secondSpacingCount {ι₁ ι₂ : Type*}
     (ℋ : Finset ι₁) (ℐ : Finset ι₂) (Ω : ι₁ → ℂ) (ω : ι₂ → ℂ)

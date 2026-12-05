@@ -638,7 +638,9 @@ private lemma six_rpow_neg_two_fifths_le : (6 : ℝ) ^ (-(2 / 5 : ℝ)) ≤ 489 
   rpow_neg_div_five_le_rat (p := 2) (by norm_num) (by norm_num) (by norm_num)
 
 private noncomputable def stitchedSliceC : ℝ := (2 : ℝ) ^ (1 / 4 : ℝ)
+
 private noncomputable def stitchedSliceK : ℝ := stitchedSliceC + stitchedSliceC⁻¹
+
 private noncomputable def stitchedSliceEExact : ℝ :=
   2 * (17 / 10 : ℝ) ^ 2 / stitchedSliceK ^ 2
 

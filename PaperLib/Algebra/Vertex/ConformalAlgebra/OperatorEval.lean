@@ -57,25 +57,38 @@ section BasicSpace
 variable {R σ A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 instance instZero : Zero (ConformalSpace R σ A) := ⟨⟨0⟩⟩
+
 instance instInhabited : Inhabited (ConformalSpace R σ A) := ⟨0⟩
+
 instance instAdd : Add (ConformalSpace R σ A) := ⟨fun u v ↦ ⟨u.coeff + v.coeff⟩⟩
+
 instance instNeg : Neg (ConformalSpace R σ A) := ⟨fun u ↦ ⟨-u.coeff⟩⟩
+
 instance instSub : Sub (ConformalSpace R σ A) := ⟨fun u v ↦ ⟨u.coeff - v.coeff⟩⟩
+
 instance instSMulNat : SMul ℕ (ConformalSpace R σ A) := ⟨fun n u ↦ ⟨n • u.coeff⟩⟩
+
 instance instSMulInt : SMul ℤ (ConformalSpace R σ A) := ⟨fun z u ↦ ⟨z • u.coeff⟩⟩
+
 instance instSMulR : SMul R (ConformalSpace R σ A) := ⟨fun r u ↦ ⟨r • u.coeff⟩⟩
 
 @[simp, grind =] theorem coeff_zero : (0 : ConformalSpace R σ A).coeff = 0 := by rfl
+
 @[simp, grind =]
 theorem coeff_add (u v : ConformalSpace R σ A) : (u + v).coeff = u.coeff + v.coeff := by rfl
+
 @[simp, grind =]
 theorem coeff_neg (u : ConformalSpace R σ A) : (-u).coeff = -u.coeff := by rfl
+
 @[simp, grind =]
 theorem coeff_sub (u v : ConformalSpace R σ A) : (u - v).coeff = u.coeff - v.coeff := by rfl
+
 @[simp, grind =]
 theorem coeff_nsmul (n : ℕ) (u : ConformalSpace R σ A) : (n • u).coeff = n • u.coeff := by rfl
+
 @[simp, grind =]
 theorem coeff_zsmul (z : ℤ) (u : ConformalSpace R σ A) : (z • u).coeff = z • u.coeff := by rfl
+
 @[simp, grind =]
 theorem coeff_smul_base (r : R) (u : ConformalSpace R σ A) : (r • u).coeff = r • u.coeff := by rfl
 

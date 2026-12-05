@@ -162,12 +162,16 @@ instance instSMulIntWeightedLInfty {w : X → ℝ} : SMul ℤ (WeightedLInfty �
   ⟨fun z α ↦ ⟨z • α.val, (weightedLInftySubmodule 𝕜 w).toAddSubgroup.zsmul_mem α.memℓp z⟩⟩
 
 @[simp] theorem WeightedLInfty.val_zero {w : X → ℝ} : (0 : WeightedLInfty 𝕜 w).val = 0 := rfl
+
 @[simp] theorem WeightedLInfty.val_add {w : X → ℝ} (α β : WeightedLInfty 𝕜 w) :
     (α + β).val = α.val + β.val := rfl
+
 @[simp] theorem WeightedLInfty.val_neg {w : X → ℝ} (α : WeightedLInfty 𝕜 w) :
     (-α).val = -α.val := rfl
+
 @[simp] theorem WeightedLInfty.val_sub {w : X → ℝ} (α β : WeightedLInfty 𝕜 w) :
     (α - β).val = α.val - β.val := rfl
+
 @[simp] theorem WeightedLInfty.val_smul {w : X → ℝ} (c : 𝕜) (α : WeightedLInfty 𝕜 w) :
     (c • α).val = c • α.val := rfl
 
@@ -427,18 +431,29 @@ namespace WeakSigma
 variable (B : 𝒯 →ₗ[𝕜] V →ₗ⋆[𝕜] 𝕜)
 
 instance instZero : Zero (WeakSigma B) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (WeakSigma B) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg : Neg (WeakSigma B) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub : Sub (WeakSigma B) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instSMulScalar : SMul 𝕜 (WeakSigma B) := ⟨fun c x ↦ ⟨c • x.val⟩⟩
+
 instance instSMulReal : SMul ℝ (WeakSigma B) := ⟨fun r x ↦ ⟨(r : 𝕜) • x.val⟩⟩
+
 instance instSMulNat : SMul ℕ (WeakSigma B) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instSMulInt : SMul ℤ (WeakSigma B) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 @[simp] theorem val_zero : (0 : WeakSigma B).val = 0 := rfl
+
 @[simp] theorem val_add (x y : WeakSigma B) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : WeakSigma B) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : WeakSigma B) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul (c : 𝕜) (x : WeakSigma B) : (c • x).val = c • x.val := rfl
 
 instance instAddCommGroup : AddCommGroup (WeakSigma B) where

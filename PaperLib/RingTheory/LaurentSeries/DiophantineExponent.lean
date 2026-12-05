@@ -62,20 +62,28 @@ lemma evalAtInf_def (P : Polynomial (Polynomial K)) (ξ : LaurentSeries K) :
 
 @[simp, grind =] theorem evalAtInf_zero (ξ : LaurentSeries K) :
     evalAtInf (0 : Polynomial (Polynomial K)) ξ = 0 := Polynomial.eval₂_zero _ _
+
 @[simp, grind =] theorem evalAtInf_one (ξ : LaurentSeries K) :
     evalAtInf (1 : Polynomial (Polynomial K)) ξ = 1 := Polynomial.eval₂_one _ _
+
 @[simp, grind =] theorem evalAtInf_C (b : Polynomial K) (ξ : LaurentSeries K) :
     evalAtInf (Polynomial.C b) ξ = polyAtInf b := Polynomial.eval₂_C _ _
+
 @[simp, grind =] theorem evalAtInf_X (ξ : LaurentSeries K) :
     evalAtInf (Polynomial.X : Polynomial (Polynomial K)) ξ = ξ := Polynomial.eval₂_X _ _
+
 @[simp, grind =] theorem evalAtInf_add (P Q : Polynomial (Polynomial K)) (ξ : LaurentSeries K) :
     evalAtInf (P + Q) ξ = evalAtInf P ξ + evalAtInf Q ξ := Polynomial.eval₂_add _ _
+
 @[simp, grind =] theorem evalAtInf_sub (P Q : Polynomial (Polynomial K)) (ξ : LaurentSeries K) :
     evalAtInf (P - Q) ξ = evalAtInf P ξ - evalAtInf Q ξ := Polynomial.eval₂_sub _
+
 @[simp, grind =] theorem evalAtInf_neg (P : Polynomial (Polynomial K)) (ξ : LaurentSeries K) :
     evalAtInf (-P) ξ = -evalAtInf P ξ := Polynomial.eval₂_neg _
+
 @[simp, grind =] theorem evalAtInf_mul (P Q : Polynomial (Polynomial K)) (ξ : LaurentSeries K) :
     evalAtInf (P * Q) ξ = evalAtInf P ξ * evalAtInf Q ξ := Polynomial.eval₂_mul _ _
+
 @[simp, grind =] theorem evalAtInf_pow (P : Polynomial (Polynomial K)) (n : ℕ)
     (ξ : LaurentSeries K) : evalAtInf (P ^ n) ξ = evalAtInf P ξ ^ n := Polynomial.eval₂_pow _ _ _
 
@@ -104,11 +112,13 @@ lemma polyLogHeight_def (P : Polynomial (Polynomial K)) :
 
 @[simp, grind =] theorem polyLogHeight_zero :
     polyLogHeight (0 : Polynomial (Polynomial K)) = 0 := by simp [polyLogHeight_def]
+
 @[simp, grind =] theorem polyLogHeight_C (b : Polynomial K) :
     polyLogHeight (Polynomial.C b) = b.natDegree := by
   by_cases hb : b = 0
   · subst hb; simp
   · rw [polyLogHeight_def, Polynomial.support_C hb, Finset.sup_singleton, Polynomial.coeff_C_zero]
+
 @[simp, grind =] theorem polyLogHeight_X :
     polyLogHeight (Polynomial.X : Polynomial (Polynomial K)) = 0 := by
   rw [polyLogHeight_def, Polynomial.support_X, Finset.sup_singleton, Polynomial.coeff_X_one,

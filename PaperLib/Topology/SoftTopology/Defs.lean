@@ -71,6 +71,7 @@ def equivProd : SoftPoint Z E ≃ Z × E where
 
 @[simp, grind =] theorem equivProd_apply (p : SoftPoint Z E) :
     equivProd p = (p.point, p.param) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (q : Z × E) :
     (equivProd : SoftPoint Z E ≃ Z × E).symm q = ⟨q.1, q.2⟩ := rfl
 
@@ -83,6 +84,7 @@ def equivProdSwap : SoftPoint Z E ≃ E × Z where
 
 @[simp, grind =] theorem equivProdSwap_apply (p : SoftPoint Z E) :
     equivProdSwap p = (p.param, p.point) := rfl
+
 @[simp, grind =] theorem equivProdSwap_symm_apply (q : E × Z) :
     (equivProdSwap : SoftPoint Z E ≃ E × Z).symm q = ⟨q.2, q.1⟩ := rfl
 
@@ -111,6 +113,7 @@ instance instMembershipSoftPoint : Membership (SoftPoint Z E) (SoftSet Z E) wher
 
 theorem mem_softPoint_iff {p : SoftPoint Z E} {A : SoftSet Z E} :
     p ∈ A ↔ p.point ∈ A p.param := Iff.rfl
+
 @[simp, grind =] theorem mem_mk {p : SoftPoint Z E} {f : E → Set Z} :
     p ∈ (⟨f⟩ : SoftSet Z E) ↔ p.point ∈ f p.param := Iff.rfl
 
@@ -148,34 +151,52 @@ instance instCompleteBooleanAlgebra : CompleteBooleanAlgebra (SoftSet Z E) := by
 instance instInhabited : Inhabited (SoftSet Z E) := ⟨⊥⟩
 
 @[simp, grind =] theorem bot_apply (e : E) : (⊥ : SoftSet Z E) e = ∅ := rfl
+
 @[simp, grind =] theorem top_apply (e : E) : (⊤ : SoftSet Z E) e = Set.univ := rfl
+
 @[simp, grind =] theorem inf_apply (A B : SoftSet Z E) (e : E) : (A ⊓ B) e = A e ∩ B e := rfl
+
 @[simp, grind =] theorem sup_apply (A B : SoftSet Z E) (e : E) : (A ⊔ B) e = A e ∪ B e := rfl
+
 @[simp, grind =] theorem sdiff_apply (A B : SoftSet Z E) (e : E) : (A \ B) e = A e \ B e := rfl
+
 @[simp, grind =] theorem sSup_apply (S : Set (SoftSet Z E)) (e : E) :
     (sSup S) e = ⋃ A ∈ S, A e := rfl
+
 @[simp, grind =] theorem sInf_apply (S : Set (SoftSet Z E)) (e : E) :
     (sInf S) e = ⋂ A ∈ S, A e := rfl
+
 @[simp, grind =] theorem iSup_apply {ι : Sort*} (f : ι → SoftSet Z E) (e : E) :
     (⨆ i, f i) e = ⋃ i, f i e := by simp [iSup]
+
 @[simp, grind =] theorem iInf_apply {ι : Sort*} (f : ι → SoftSet Z E) (e : E) :
     (⨅ i, f i) e = ⋂ i, f i e := by simp [iInf]
+
 @[simp, grind =] theorem mem_bot {p : SoftPoint Z E} : p ∈ (⊥ : SoftSet Z E) ↔ False := Iff.rfl
+
 @[simp] theorem mem_top (p : SoftPoint Z E) : p ∈ (⊤ : SoftSet Z E) := trivial
+
 @[simp, grind =] theorem mem_inf {p : SoftPoint Z E} {A B : SoftSet Z E} :
     p ∈ A ⊓ B ↔ p ∈ A ∧ p ∈ B := Iff.rfl
+
 @[simp, grind =] theorem mem_sup {p : SoftPoint Z E} {A B : SoftSet Z E} :
     p ∈ A ⊔ B ↔ p ∈ A ∨ p ∈ B := Iff.rfl
+
 @[simp, grind =] theorem mem_compl {p : SoftPoint Z E} {A : SoftSet Z E} :
     p ∈ Aᶜ ↔ p ∉ A := Iff.rfl
+
 @[simp, grind =] theorem mem_sdiff {p : SoftPoint Z E} {A B : SoftSet Z E} :
     p ∈ A \ B ↔ p ∈ A ∧ p ∉ B := Iff.rfl
+
 @[simp, grind =] theorem mem_sSup {p : SoftPoint Z E} {S : Set (SoftSet Z E)} :
     p ∈ sSup S ↔ ∃ A ∈ S, p ∈ A := by simp [mem_softPoint_iff]
+
 @[simp, grind =] theorem mem_sInf {p : SoftPoint Z E} {S : Set (SoftSet Z E)} :
     p ∈ sInf S ↔ ∀ A ∈ S, p ∈ A := by simp [mem_softPoint_iff]
+
 @[simp, grind =] theorem mem_iSup {ι : Sort*} {p : SoftPoint Z E} {f : ι → SoftSet Z E} :
     p ∈ ⨆ i, f i ↔ ∃ i, p ∈ f i := by simp [mem_softPoint_iff]
+
 @[simp, grind =] theorem mem_iInf {ι : Sort*} {p : SoftPoint Z E} {f : ι → SoftSet Z E} :
     p ∈ ⨅ i, f i ↔ ∀ i, p ∈ f i := by simp [mem_softPoint_iff]
 
@@ -187,13 +208,17 @@ instance instNontrivial [Nonempty Z] [Nonempty E] : Nontrivial (SoftSet Z E) := 
   exact hz
 
 @[grind =] protected theorem le_iff {A B : SoftSet Z E} : A ≤ B ↔ ∀ e, A e ⊆ B e := Iff.rfl
+
 theorem le_iff_mem {A B : SoftSet Z E} : A ≤ B ↔ ∀ p : SoftPoint Z E, p ∈ A → p ∈ B :=
   ⟨fun h p hp ↦ h p.param hp, fun h e z hz ↦ h ⟨z, e⟩ hz⟩
+
 @[grind =] protected theorem disjoint_iff {A B : SoftSet Z E} :
     Disjoint A B ↔ ∀ e, Disjoint (A e) (B e) := by
   rw [_root_.disjoint_iff, ext_iff_apply]; simp [Set.disjoint_iff_inter_eq_empty]
+
 theorem disjoint_iff_inf_eq_bot {A B : SoftSet Z E} : Disjoint A B ↔ A ⊓ B = ⊥ :=
   _root_.disjoint_iff
+
 theorem ne_bot_iff_exists_mem {A : SoftSet Z E} : A ≠ ⊥ ↔ ∃ p : SoftPoint Z E, p ∈ A := by
   rw [ne_eq, ext_iff_mem]; simp
 
@@ -211,21 +236,27 @@ def singlePoint (z : Z) (e : E) : SoftSet Z E where
 /-- Definitional unfolding of `SoftSet.singlePoint`. -/
 theorem singlePoint_def (z : Z) (e : E) :
     singlePoint z e = ⟨fun e' ↦ {w | e' = e ∧ w = z}⟩ := rfl
+
 @[simp, grind =] theorem mem_singlePoint_iff {p : SoftPoint Z E} {z : Z} {e : E} :
     p ∈ singlePoint z e ↔ p = ⟨z, e⟩ := by
   rcases p with ⟨w, e'⟩; simp [singlePoint, SoftPoint.ext_iff, and_comm]
+
 @[simp] theorem singlePoint_apply_self (z : Z) (e : E) : singlePoint z e e = {z} := by
   ext _; simp [singlePoint]
+
 @[simp] theorem singlePoint_apply_ne (z : Z) {e e' : E} (h : e' ≠ e) :
     singlePoint z e e' = ∅ := by
   ext _; simp [singlePoint, h]
+
 @[simp] theorem singlePoint_ne_bot (z : Z) (e : E) : singlePoint z e ≠ ⊥ :=
   ne_bot_iff_exists_mem.mpr ⟨⟨z, e⟩, mem_singlePoint_iff.mpr rfl⟩
+
 @[simp] theorem singlePoint_le_iff {z : Z} {e : E} {A : SoftSet Z E} :
     singlePoint z e ≤ A ↔ ⟨z, e⟩ ∈ A := by simp [le_iff_mem]
 
 /-- Definitional unfolding of `SoftSet.const`. -/
 theorem const_def (Y : Set Z) : (const Y : SoftSet Z E) = ⟨fun _ ↦ Y⟩ := rfl
+
 @[simp, grind =] theorem softPoint_mem_const_iff {p : SoftPoint Z E} {Y : Set Z} :
     p ∈ (const Y : SoftSet Z E) ↔ p.point ∈ Y := Iff.rfl
 
@@ -235,11 +266,14 @@ def IsStable (A : SoftSet Z E) : Prop := ∃ Y : Set Z, ∀ e, A e = Y
 
 /-- Definitional unfolding of `SoftSet.IsStable`. -/
 theorem isStable_def (A : SoftSet Z E) : IsStable A = ∃ Y : Set Z, ∀ e, A e = Y := rfl
+
 /-- Equivalence characterization of `SoftSet.IsStable`. -/
 @[grind =] theorem isStable_iff {A : SoftSet Z E} :
     IsStable A ↔ ∃ Y : Set Z, ∀ e, A e = Y := Iff.rfl
+
 /-- Every constant soft set is stable. -/
 @[simp] theorem isStable_const (Y : Set Z) : IsStable (const Y : SoftSet Z E) := ⟨Y, fun _ ↦ rfl⟩
+
 theorem isStable_iff_exists_const {A : SoftSet Z E} : IsStable A ↔ ∃ Y : Set Z, A = const Y := by
   simp only [isStable_iff, ext_iff_apply, const_apply]
 end PointAndConst
@@ -257,17 +291,23 @@ def ofPointSet (S : Set (SoftPoint Z E)) : SoftSet Z E := ⟨fun e ↦ {z | ⟨z
 
 /-- Definitional unfolding of `SoftSet.toPointSet`. -/
 theorem toPointSet_def (A : SoftSet Z E) : A.toPointSet = {p | p ∈ A} := rfl
+
 /-- Definitional unfolding of `SoftSet.ofPointSet`. -/
 theorem ofPointSet_def (S : Set (SoftPoint Z E)) :
     ofPointSet S = ⟨fun e ↦ {z | ⟨z, e⟩ ∈ S}⟩ := rfl
+
 @[simp, grind =] theorem mem_toPointSet_iff {p : SoftPoint Z E} {A : SoftSet Z E} :
     p ∈ A.toPointSet ↔ p ∈ A := Iff.rfl
+
 @[simp, grind =] theorem ofPointSet_apply (S : Set (SoftPoint Z E)) (e : E) :
     ofPointSet S e = {z | ⟨z, e⟩ ∈ S} := rfl
+
 @[simp, grind =] theorem mem_ofPointSet_iff {p : SoftPoint Z E} {S : Set (SoftPoint Z E)} :
     p ∈ ofPointSet S ↔ p ∈ S := by cases p; rfl
+
 @[simp] theorem ofPointSet_toPointSet (A : SoftSet Z E) : ofPointSet A.toPointSet = A :=
   ext_iff_apply.mpr fun _ ↦ rfl
+
 @[simp] theorem toPointSet_ofPointSet (S : Set (SoftPoint Z E)) :
     (ofPointSet S).toPointSet = S := by ext _; simp
 
@@ -289,29 +329,40 @@ def orderIsoSet : SoftSet Z E ≃o Set (SoftPoint Z E) where
 
 @[simp, grind =] theorem orderIsoSet_apply (A : SoftSet Z E) :
     orderIsoSet A = A.toPointSet := rfl
+
 @[simp, grind =] theorem orderIsoSet_symm_apply (S : Set (SoftPoint Z E)) :
     (orderIsoSet : SoftSet Z E ≃o Set (SoftPoint Z E)).symm S = ofPointSet S := rfl
 
 @[simp] theorem toPointSet_bot : (⊥ : SoftSet Z E).toPointSet = ∅ := by ext _; simp
+
 @[simp] theorem toPointSet_top : (⊤ : SoftSet Z E).toPointSet = Set.univ := by ext _; simp
+
 @[simp] theorem toPointSet_inf (A B : SoftSet Z E) :
     (A ⊓ B).toPointSet = A.toPointSet ∩ B.toPointSet := by ext _; simp
+
 @[simp] theorem toPointSet_sup (A B : SoftSet Z E) :
     (A ⊔ B).toPointSet = A.toPointSet ∪ B.toPointSet := by ext _; simp
+
 @[simp] theorem toPointSet_compl (A : SoftSet Z E) : Aᶜ.toPointSet = A.toPointSetᶜ := by
   ext _; simp
+
 @[simp] theorem toPointSet_sSup (S : Set (SoftSet Z E)) :
     (sSup S).toPointSet = ⋃ A ∈ S, A.toPointSet := by ext _; simp
+
 @[simp] theorem toPointSet_sInf (S : Set (SoftSet Z E)) :
     (sInf S).toPointSet = ⋂ A ∈ S, A.toPointSet := by ext _; simp
+
 @[simp] theorem toPointSet_singlePoint (z : Z) (e : E) :
     (singlePoint z e).toPointSet = {⟨z, e⟩} := by
   ext _; simp
+
 @[simp] theorem ofPointSet_univ : ofPointSet (Set.univ : Set (SoftPoint Z E)) = ⊤ :=
   ext_iff_apply.mpr fun _ ↦ by ext _; simp
+
 @[simp] theorem ofPointSet_inter (S T : Set (SoftPoint Z E)) :
     ofPointSet (S ∩ T) = ofPointSet S ⊓ ofPointSet T :=
   ext_iff_apply.mpr fun _ ↦ by ext _; simp
+
 @[simp] theorem ofPointSet_compl (S : Set (SoftPoint Z E)) :
     ofPointSet Sᶜ = (ofPointSet S)ᶜ := ext_iff_apply.mpr fun _ ↦ by ext _; simp
 
@@ -432,11 +483,15 @@ theorem IsOpen.mono {τ₁ τ₂ : SoftTopology Z E} {U : SoftSet Z E}
 
 @[simp] theorem bot_isOpen_iff {U : SoftSet Z E} :
     (⊥ : SoftTopology Z E).IsOpen U ↔ U = ⊥ ∨ U = ⊤ := Iff.rfl
+
 @[simp] theorem top_isOpen (U : SoftSet Z E) : (⊤ : SoftTopology Z E).IsOpen U := trivial
+
 @[simp] theorem sInf_isOpen_iff {S : Set (SoftTopology Z E)} {U : SoftSet Z E} :
     (sInf S).IsOpen U ↔ ∀ τ ∈ S, τ.IsOpen U := Iff.rfl
+
 @[simp] theorem inf_isOpen_iff {τ₁ τ₂ : SoftTopology Z E} {U : SoftSet Z E} :
     (τ₁ ⊓ τ₂).IsOpen U ↔ τ₁.IsOpen U ∧ τ₂.IsOpen U := Iff.rfl
+
 @[simp] theorem iInf_isOpen_iff {ι : Sort*} {f : ι → SoftTopology Z E} {U : SoftSet Z E} :
     (⨅ i, f i).IsOpen U ↔ ∀ i, (f i).IsOpen U := by simp [iInf]
 
@@ -454,14 +509,20 @@ instance instNontrivial (Z : Type u) (E : Type v) [Nontrivial (SoftPoint Z E)] :
 
 /-- The **indiscrete soft topology** (`⊥`), whose open soft sets are precisely `⊥` and `⊤`. -/
 def indiscrete : SoftTopology Z E := ⊥
+
 /-- Definitional unfolding of `SoftTopology.indiscrete`. -/
 theorem indiscrete_def : (indiscrete : SoftTopology Z E) = ⊥ := rfl
+
 @[simp] theorem indiscrete_eq_bot : (indiscrete : SoftTopology Z E) = ⊥ := rfl
+
 /-- The **discrete soft topology** (`⊤`), in which every soft set is open. -/
 def discrete : SoftTopology Z E := ⊤
+
 /-- Definitional unfolding of `SoftTopology.discrete`. -/
 theorem discrete_def : (discrete : SoftTopology Z E) = ⊤ := rfl
+
 @[simp] theorem discrete_eq_top : (discrete : SoftTopology Z E) = ⊤ := rfl
+
 /-- The smallest soft topology containing a given collection `C : Set (SoftSet Z E)` of soft
 sets. -/
 def generateFrom (C : Set (SoftSet Z E)) : SoftTopology Z E := sInf {τ | ∀ U ∈ C, τ.IsOpen U}
@@ -548,15 +609,19 @@ def ofTopologicalSpace (t : TopologicalSpace (SoftPoint Z E)) : SoftTopology Z E
 
 theorem isOpen_toTopologicalSpace_iff (τ : SoftTopology Z E) {S : Set (SoftPoint Z E)} :
     IsOpen[τ.toTopologicalSpace] S ↔ τ.IsOpen (SoftSet.ofPointSet S) := Iff.rfl
+
 theorem isOpen_toTopologicalSpace_toPointSet_iff (τ : SoftTopology Z E) {U : SoftSet Z E} :
     IsOpen[τ.toTopologicalSpace] U.toPointSet ↔ τ.IsOpen U := by
   rw [isOpen_toTopologicalSpace_iff, SoftSet.ofPointSet_toPointSet]
+
 @[simp, grind =] theorem isOpen_ofTopologicalSpace_iff (t : TopologicalSpace (SoftPoint Z E))
     {U : SoftSet Z E} : (ofTopologicalSpace t).IsOpen U ↔ IsOpen[t] U.toPointSet := Iff.rfl
+
 @[simp] theorem ofTopologicalSpace_toTopologicalSpace (τ : SoftTopology Z E) :
     ofTopologicalSpace τ.toTopologicalSpace = τ :=
   ext_iff_isOpen.mpr fun _ ↦
     (isOpen_ofTopologicalSpace_iff _).trans (isOpen_toTopologicalSpace_toPointSet_iff _)
+
 @[simp] theorem toTopologicalSpace_ofTopologicalSpace (t : TopologicalSpace (SoftPoint Z E)) :
     (ofTopologicalSpace t).toTopologicalSpace = t := by
   ext S; rw [isOpen_toTopologicalSpace_iff, isOpen_ofTopologicalSpace_iff,
@@ -578,13 +643,16 @@ def orderIsoTopologicalSpaceDual : SoftTopology Z E ≃o (TopologicalSpace (Soft
 
 @[simp, grind =] theorem orderIsoTopologicalSpaceDual_apply (τ : SoftTopology Z E) :
     orderIsoTopologicalSpaceDual τ = OrderDual.toDual τ.toTopologicalSpace := rfl
+
 @[simp, grind =] theorem orderIsoTopologicalSpaceDual_symm_apply
     (t : (TopologicalSpace (SoftPoint Z E))ᵒᵈ) :
     (orderIsoTopologicalSpaceDual :
       SoftTopology Z E ≃o (TopologicalSpace (SoftPoint Z E))ᵒᵈ).symm t =
         ofTopologicalSpace (OrderDual.ofDual t) := rfl
+
 @[simp] theorem toTopologicalSpace_bot : (⊥ : SoftTopology Z E).toTopologicalSpace = ⊤ :=
   congrArg OrderDual.ofDual (orderIsoTopologicalSpaceDual (Z := Z) (E := E)).map_bot
+
 @[simp] theorem toTopologicalSpace_top : (⊤ : SoftTopology Z E).toTopologicalSpace = ⊥ :=
   congrArg OrderDual.ofDual (orderIsoTopologicalSpaceDual (Z := Z) (E := E)).map_top
 
@@ -612,29 +680,38 @@ variable {Z : Type u} {E : Type v}
 
 /-- A soft set `F` is **soft closed** in `τ` if its complement `Fᶜ` is `τ`-open. -/
 def IsClosed (τ : SoftTopology Z E) (F : SoftSet Z E) : Prop := τ.IsOpen Fᶜ
+
 /-- Definitional unfolding of `SoftTopology.IsClosed`. -/
 theorem isClosed_def (τ : SoftTopology Z E) (F : SoftSet Z E) :
     τ.IsClosed F = τ.IsOpen Fᶜ := rfl
+
 @[simp, grind =] theorem isClosed_compl_iff (τ : SoftTopology Z E) {U : SoftSet Z E} :
     τ.IsClosed Uᶜ ↔ τ.IsOpen U := by simp [IsClosed]
+
 theorem isOpen_compl_iff (τ : SoftTopology Z E) {F : SoftSet Z E} :
     τ.IsOpen Fᶜ ↔ τ.IsClosed F := Iff.rfl
+
 @[simp] theorem isClosed_bot (τ : SoftTopology Z E) : τ.IsClosed ⊥ := by
   simpa [IsClosed] using τ.isOpen_top
+
 @[simp] theorem isClosed_top (τ : SoftTopology Z E) : τ.IsClosed ⊤ := by
   simpa [IsClosed] using τ.isOpen_bot
+
 /-- Soft closed sets are closed under finite joins. -/
 theorem isClosed_sup (τ : SoftTopology Z E) {F₁ F₂ : SoftSet Z E}
     (h₁ : τ.IsClosed F₁) (h₂ : τ.IsClosed F₂) : τ.IsClosed (F₁ ⊔ F₂) := by
   simpa [IsClosed, compl_sup] using τ.isOpen_inter h₁ h₂
+
 /-- Soft closed sets are closed under arbitrary infima. -/
 theorem isClosed_sInf (τ : SoftTopology Z E) {S : Set (SoftSet Z E)}
     (hS : ∀ F ∈ S, τ.IsClosed F) : τ.IsClosed (sInf S) := by
   rw [IsClosed, compl_sInf']; exact τ.isOpen_sSup (Set.forall_mem_image.mpr hS)
+
 theorem isClosed_toTopologicalSpace_iff (τ : SoftTopology Z E) {S : Set (SoftPoint Z E)} :
     IsClosed[τ.toTopologicalSpace] S ↔ τ.IsClosed (SoftSet.ofPointSet S) := by
   rw [← @_root_.isOpen_compl_iff _ _ τ.toTopologicalSpace, isOpen_toTopologicalSpace_iff,
     SoftSet.ofPointSet_compl, SoftTopology.isOpen_compl_iff]
+
 @[simp] theorem isClosed_ofTopologicalSpace_iff (t : TopologicalSpace (SoftPoint Z E))
     {F : SoftSet Z E} : (ofTopologicalSpace t).IsClosed F ↔ IsClosed[t] F.toPointSet := by
   rw [← @_root_.isOpen_compl_iff _ _ t, SoftTopology.isClosed_def, isOpen_ofTopologicalSpace_iff,
@@ -653,45 +730,60 @@ def closure (τ : SoftTopology Z E) (A : SoftSet Z E) : SoftSet Z E :=
 /-- Definitional unfolding of `SoftTopology.interior`. -/
 theorem interior_def (τ : SoftTopology Z E) (A : SoftSet Z E) :
     τ.interior A = sSup {U | τ.IsOpen U ∧ U ≤ A} := rfl
+
 /-- Definitional unfolding of `SoftTopology.closure`. -/
 theorem closure_def (τ : SoftTopology Z E) (A : SoftSet Z E) :
     τ.closure A = sInf {F | τ.IsClosed F ∧ A ≤ F} := rfl
+
 /-- The soft interior of `A` is contained in `A`. -/
 theorem interior_le (τ : SoftTopology Z E) (A : SoftSet Z E) : τ.interior A ≤ A :=
   sSup_le fun _ h ↦ h.2
+
 /-- Every soft set `A` is contained in its soft closure. -/
 theorem le_closure (τ : SoftTopology Z E) (A : SoftSet Z E) : A ≤ τ.closure A :=
   le_sInf fun _ h ↦ h.2
+
 @[simp] theorem isOpen_interior (τ : SoftTopology Z E) (A : SoftSet Z E) :
     τ.IsOpen (τ.interior A) := τ.isOpen_sSup fun _ h ↦ h.1
+
 @[simp] theorem isClosed_closure (τ : SoftTopology Z E) (A : SoftSet Z E) :
     τ.IsClosed (τ.closure A) := τ.isClosed_sInf fun _ h ↦ h.1
+
 /-- Maximality of soft interior: any `τ`-open soft set `U ≤ A` satisfies `U ≤ τ.interior A`. -/
 theorem interior_maximal {τ : SoftTopology Z E} {U A : SoftSet Z E}
     (hUA : U ≤ A) (hU : τ.IsOpen U) : U ≤ τ.interior A := le_sSup ⟨hU, hUA⟩
+
 /-- Minimality of soft closure: any `τ`-closed soft set `F ≥ A` satisfies `τ.closure A ≤ F`. -/
 theorem closure_minimal {τ : SoftTopology Z E} {A F : SoftSet Z E}
     (hAF : A ≤ F) (hF : τ.IsClosed F) : τ.closure A ≤ F := sInf_le ⟨hF, hAF⟩
+
 theorem interior_eq_iff_isOpen {τ : SoftTopology Z E} {U : SoftSet Z E} :
     τ.interior U = U ↔ τ.IsOpen U :=
   ⟨fun h ↦ h ▸ τ.isOpen_interior U,
     fun h ↦ le_antisymm (τ.interior_le U) (interior_maximal le_rfl h)⟩
+
 theorem closure_eq_iff_isClosed {τ : SoftTopology Z E} {F : SoftSet Z E} :
     τ.closure F = F ↔ τ.IsClosed F :=
   ⟨fun h ↦ h ▸ τ.isClosed_closure F,
     fun h ↦ le_antisymm (closure_minimal le_rfl h) (τ.le_closure F)⟩
+
 @[mono, gcongr] theorem interior_mono {τ : SoftTopology Z E} {A B : SoftSet Z E} (h : A ≤ B) :
     τ.interior A ≤ τ.interior B :=
   interior_maximal ((τ.interior_le A).trans h) (τ.isOpen_interior A)
+
 @[mono, gcongr] theorem closure_mono {τ : SoftTopology Z E} {A B : SoftSet Z E} (h : A ≤ B) :
     τ.closure A ≤ τ.closure B :=
   closure_minimal (h.trans (τ.le_closure B)) (τ.isClosed_closure B)
+
 @[simp] theorem interior_bot (τ : SoftTopology Z E) : τ.interior ⊥ = ⊥ :=
   interior_eq_iff_isOpen.mpr τ.isOpen_bot
+
 @[simp] theorem interior_top (τ : SoftTopology Z E) : τ.interior ⊤ = ⊤ :=
   interior_eq_iff_isOpen.mpr τ.isOpen_top
+
 @[simp] theorem closure_bot (τ : SoftTopology Z E) : τ.closure ⊥ = ⊥ :=
   closure_eq_iff_isClosed.mpr τ.isClosed_bot
+
 @[simp] theorem closure_top (τ : SoftTopology Z E) : τ.closure ⊤ = ⊤ :=
   closure_eq_iff_isClosed.mpr τ.isClosed_top
 
@@ -748,9 +840,11 @@ variable {Z : Type u} {E : Type v}
 
 /-- A soft set `D` is **soft dense** in `τ` if its soft closure equals `⊤`. -/
 def IsDense (τ : SoftTopology Z E) (D : SoftSet Z E) : Prop := τ.closure D = ⊤
+
 /-- Definitional unfolding of `SoftTopology.IsDense`. -/
 theorem isDense_def (τ : SoftTopology Z E) (D : SoftSet Z E) :
     τ.IsDense D = (τ.closure D = ⊤) := rfl
+
 theorem isDense_iff_closure_eq_top (τ : SoftTopology Z E) {D : SoftSet Z E} :
     τ.IsDense D ↔ τ.closure D = ⊤ := Iff.rfl
 
@@ -783,9 +877,11 @@ theorem isDense_iff_dense_toPointSet (τ : SoftTopology Z E) {D : SoftSet Z E} :
 and every `τ`-open soft set is a supremum of a subcollection of `B`. -/
 def IsBase (τ : SoftTopology Z E) (B : Set (SoftSet Z E)) : Prop :=
   (∀ U ∈ B, τ.IsOpen U) ∧ ∀ U, τ.IsOpen U → ∃ S ⊆ B, U = sSup S
+
 /-- Definitional unfolding of `SoftTopology.IsBase`. -/
 theorem isBase_def (τ : SoftTopology Z E) (B : Set (SoftSet Z E)) :
     τ.IsBase B = ((∀ U ∈ B, τ.IsOpen U) ∧ ∀ U, τ.IsOpen U → ∃ S ⊆ B, U = sSup S) := rfl
+
 theorem isBase_iff (τ : SoftTopology Z E) {B : Set (SoftSet Z E)} :
     τ.IsBase B ↔ (∀ U ∈ B, τ.IsOpen U) ∧ ∀ U, τ.IsOpen U → ∃ S ⊆ B, U = sSup S := Iff.rfl
 
@@ -858,14 +954,18 @@ variable {Z : Type u} {E : Type v}
 defined as the soft topology generated by `τ` together with `Y`. -/
 def simpleExtension (τ : SoftTopology Z E) (Y : SoftSet Z E) : SoftTopology Z E :=
   generateFrom (insert Y {U | τ.IsOpen U})
+
 /-- Definitional unfolding of `SoftTopology.simpleExtension`. -/
 theorem simpleExtension_def (τ : SoftTopology Z E) (Y : SoftSet Z E) :
     τ.simpleExtension Y = generateFrom (insert Y {U | τ.IsOpen U}) := rfl
+
 /-- Every `τ`-open soft set is open in `τ.simpleExtension Y`. -/
 theorem le_simpleExtension (τ : SoftTopology Z E) (Y : SoftSet Z E) : τ ≤ τ.simpleExtension Y :=
   SoftTopology.le_iff.mpr fun _ hU ↦ isOpen_generateFrom_of_mem (Set.mem_insert_of_mem Y hU)
+
 @[simp] theorem isOpen_simpleExtension_self (τ : SoftTopology Z E) (Y : SoftSet Z E) :
     (τ.simpleExtension Y).IsOpen Y := isOpen_generateFrom_of_mem (Set.mem_insert Y _)
+
 /-- Universal property of `SoftTopology.simpleExtension`. -/
 theorem simpleExtension_le_iff (τ : SoftTopology Z E) (Y : SoftSet Z E)
     {σ : SoftTopology Z E} : τ.simpleExtension Y ≤ σ ↔ τ ≤ σ ∧ σ.IsOpen Y := by

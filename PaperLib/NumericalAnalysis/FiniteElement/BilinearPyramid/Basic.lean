@@ -48,9 +48,13 @@ section Weights
 @[expose] def tentWeight1D (t : ℝ) : ℝ := 1 - |t|
 
 lemma tentWeight1D_def (t : ℝ) : tentWeight1D t = 1 - |t| := rfl
+
 @[simp, grind =] lemma tentWeight1D_zero : tentWeight1D 0 = 1 := by simp [tentWeight1D_def]
+
 @[simp, grind =] lemma tentWeight1D_one : tentWeight1D 1 = 0 := by simp [tentWeight1D_def]
+
 @[grind =] lemma tentWeight1D_neg_one : tentWeight1D (-1) = 0 := by simp [tentWeight1D_def]
+
 @[simp, grind =] lemma tentWeight1D_neg (t : ℝ) : tentWeight1D (-t) = tentWeight1D t := by
   simp [tentWeight1D_def]
 
@@ -143,12 +147,16 @@ lemma hasDerivAt_elemTent1D_right {x₀ h : ℝ} (hh : 0 < h) {x : ℝ} (hx : x�
 
 lemma pyramidWeight2D_def (p : ℝ × ℝ) :
     pyramidWeight2D p = tentWeight1D p.1 * tentWeight1D p.2 := rfl
+
 @[simp, grind =] lemma pyramidWeight2D_zero : pyramidWeight2D (0, 0) = 1 := by
   simp [pyramidWeight2D_def]
+
 @[simp, grind =] lemma pyramidWeight2D_neg_fst (x y : ℝ) :
     pyramidWeight2D (-x, y) = pyramidWeight2D (x, y) := by simp [pyramidWeight2D_def]
+
 @[simp, grind =] lemma pyramidWeight2D_neg_snd (x y : ℝ) :
     pyramidWeight2D (x, -y) = pyramidWeight2D (x, y) := by simp [pyramidWeight2D_def]
+
 lemma pyramidWeight2D_swap (x y : ℝ) :
     pyramidWeight2D (y, x) = pyramidWeight2D (x, y) := by simp [pyramidWeight2D_def, mul_comm]
 
@@ -177,14 +185,19 @@ lemma elemPyramid2D_eq_pyramidWeight2D {x₀ y₀ h : ℝ} (hh : 0 < h) (p : ℝ
 
 @[simp, grind =] lemma elemPyramid2D_center (x₀ y₀ h : ℝ) :
     elemPyramid2D x₀ y₀ h (x₀, y₀) = 1 := by simp [elemPyramid2D_def]
+
 @[simp, grind =] lemma elemPyramid2D_zero_zero_one (p : ℝ × ℝ) :
     elemPyramid2D 0 0 1 p = pyramidWeight2D p := by simp [elemPyramid2D_def, pyramidWeight2D_def]
+
 lemma elemPyramid2D_fst_sub {x₀ y₀ h : ℝ} (hh : 0 < h) (y : ℝ) :
     elemPyramid2D x₀ y₀ h (x₀ - h, y) = 0 := by rw [elemPyramid2D_def, elemTent1D_sub hh, zero_mul]
+
 lemma elemPyramid2D_fst_add {x₀ y₀ h : ℝ} (hh : 0 < h) (y : ℝ) :
     elemPyramid2D x₀ y₀ h (x₀ + h, y) = 0 := by rw [elemPyramid2D_def, elemTent1D_add hh, zero_mul]
+
 lemma elemPyramid2D_snd_sub {x₀ y₀ h : ℝ} (hh : 0 < h) (x : ℝ) :
     elemPyramid2D x₀ y₀ h (x, y₀ - h) = 0 := by rw [elemPyramid2D_def, elemTent1D_sub hh, mul_zero]
+
 lemma elemPyramid2D_snd_add {x₀ y₀ h : ℝ} (hh : 0 < h) (x : ℝ) :
     elemPyramid2D x₀ y₀ h (x, y₀ + h) = 0 := by rw [elemPyramid2D_def, elemTent1D_add hh, mul_zero]
 

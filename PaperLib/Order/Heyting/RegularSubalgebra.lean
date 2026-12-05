@@ -134,13 +134,16 @@ instance instPartialOrder : PartialOrder (HeytingSubalgebra A) := .ofSetLike (He
 
 /-- Two Heyting subalgebras are equal if and only if their carrier sets coincide. -/
 lemma coe_inj {S T : HeytingSubalgebra A} : (S : Set A) = T ↔ S = T := SetLike.coe_set_eq
+
 @[simp, norm_cast] lemma coe_ofSet (s : Set A) (hs : IsHeytingSubalgebra s) :
     (ofSet s hs : Set A) = s := rfl
+
 @[simp] lemma mem_ofSet {s : Set A} (hs : IsHeytingSubalgebra s) {a : A} :
     a ∈ ofSet s hs ↔ a ∈ s := Iff.rfl
 
 @[simp] lemma coe_toSublattice (S : HeytingSubalgebra A) :
     (S.toSublattice : Set A) = S := rfl
+
 @[simp] lemma mem_toSublattice {S : HeytingSubalgebra A} {a : A} :
     a ∈ S.toSublattice ↔ a ∈ S := Iff.rfl
 
@@ -159,8 +162,10 @@ def copy (S : HeytingSubalgebra A) (s : Set A) (hs : s = S) : HeytingSubalgebra 
 /-- Unfolding equation for `HeytingSubalgebra.copy`. -/
 lemma copy_def (S : HeytingSubalgebra A) (s : Set A) (hs : s = S) :
     S.copy s hs = ⟨S.toSublattice.copy s hs, hs.symm ▸ S.bot_mem', hs.symm ▸ S.himp_mem'⟩ := rfl
+
 @[simp, norm_cast] lemma coe_copy (S : HeytingSubalgebra A) (s : Set A) (hs : s = S) :
     (S.copy s hs : Set A) = s := rfl
+
 @[simp] lemma mem_copy {S : HeytingSubalgebra A} {s : Set A} {hs : s = S} {a : A} :
     a ∈ S.copy s hs ↔ a ∈ s := Iff.rfl
 
@@ -173,6 +178,7 @@ theorem copy_eq (S : HeytingSubalgebra A) (s : Set A) (hs : s = S) : S.copy s hs
 /-- Every bundled Heyting subalgebra is closed under Heyting implication `⇨`. -/
 lemma himp_mem {S : HeytingSubalgebra A} {a b : A} (ha : a ∈ S) (hb : b ∈ S) : a ⇨ b ∈ S :=
   S.himp_mem' ha hb
+
 @[simp] lemma top_mem (S : HeytingSubalgebra A) : (⊤ : A) ∈ S :=
   himp_self (a := (⊥ : A)) ▸ S.himp_mem S.bot_mem S.bot_mem
 
@@ -195,29 +201,39 @@ lemma isHeytingSubalgebra (S : HeytingSubalgebra A) : IsHeytingSubalgebra (S : S
 
 /-- Top element of a Heyting subalgebra. -/
 instance instTopCoe (S : HeytingSubalgebra A) : Top S where top := ⟨⊤, S.top_mem⟩
+
 /-- Bottom element of a Heyting subalgebra. -/
 instance instBotCoe (S : HeytingSubalgebra A) : Bot S where bot := ⟨⊥, S.bot_mem⟩
+
 /-- Binary join on a Heyting subalgebra. -/
 instance instSupCoe (S : HeytingSubalgebra A) : Max S where
   max a b := ⟨a ⊔ b, S.sup_mem a.2 b.2⟩
+
 /-- Binary meet on a Heyting subalgebra. -/
 instance instInfCoe (S : HeytingSubalgebra A) : Min S where
   min a b := ⟨a ⊓ b, S.inf_mem a.2 b.2⟩
+
 /-- Heyting implication on a Heyting subalgebra. -/
 instance instHImpCoe (S : HeytingSubalgebra A) : HImp S where
   himp a b := ⟨a ⇨ b, S.himp_mem a.2 b.2⟩
+
 /-- Pseudocomplement on a Heyting subalgebra. -/
 instance instComplCoe (S : HeytingSubalgebra A) : Compl S where
   compl a := ⟨aᶜ, S.compl_mem a.2⟩
 
 @[simp, norm_cast] lemma val_top (S : HeytingSubalgebra A) : ((⊤ : S) : A) = ⊤ := rfl
+
 @[simp, norm_cast] lemma val_bot (S : HeytingSubalgebra A) : ((⊥ : S) : A) = ⊥ := rfl
+
 @[simp, norm_cast] lemma val_sup {S : HeytingSubalgebra A} (a b : S) :
     ((a ⊔ b : S) : A) = (a : A) ⊔ b := rfl
+
 @[simp, norm_cast] lemma val_inf {S : HeytingSubalgebra A} (a b : S) :
     ((a ⊓ b : S) : A) = (a : A) ⊓ b := rfl
+
 @[simp, norm_cast] lemma val_himp {S : HeytingSubalgebra A} (a b : S) :
     ((a ⇨ b : S) : A) = (a : A) ⇨ b := rfl
+
 @[simp, norm_cast] lemma val_compl {S : HeytingSubalgebra A} (a : S) :
     ((aᶜ : S) : A) = (a : A)ᶜ := rfl
 
@@ -257,6 +273,7 @@ def inclusion {S T : HeytingSubalgebra A} (h : S ≤ T) : HeytingHom S T where
 /-- Unfolding equation for `HeytingSubalgebra.inclusion`. -/
 lemma inclusion_def {S T : HeytingSubalgebra A} (h : S ≤ T) :
     ⇑(inclusion h) = Set.inclusion h := rfl
+
 @[simp, norm_cast] lemma coe_inclusion {S T : HeytingSubalgebra A} (h : S ≤ T) (a : S) :
     (inclusion h a : A) = a := rfl
 
@@ -266,6 +283,7 @@ theorem inclusion_injective {S T : HeytingSubalgebra A} (h : S ≤ T) :
 
 @[simp] lemma inclusion_rfl (S : HeytingSubalgebra A) :
     inclusion (le_refl S) = HeytingHom.id S := rfl
+
 @[simp] lemma subtype_comp_inclusion {S T : HeytingSubalgebra A} (h : S ≤ T) :
     T.subtype.comp (inclusion h) = S.subtype := rfl
 
@@ -301,15 +319,22 @@ instance instInfSet : InfSet (HeytingSubalgebra A) where
 instance instInhabited : Inhabited (HeytingSubalgebra A) := ⟨⊥⟩
 
 @[simp, norm_cast] lemma coe_top : ((⊤ : HeytingSubalgebra A) : Set A) = Set.univ := rfl
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : HeytingSubalgebra A) : Set A) = {⊥, ⊤} := rfl
+
 @[simp, norm_cast] lemma coe_inf (S T : HeytingSubalgebra A) :
     ((S ⊓ T : HeytingSubalgebra A) : Set A) = (S : Set A) ∩ T := rfl
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set (HeytingSubalgebra A)) :
     ((sInf 𝒮 : HeytingSubalgebra A) : Set A) = ⋂ S ∈ 𝒮, (S : Set A) := rfl
+
 @[simp] lemma mem_top (a : A) : a ∈ (⊤ : HeytingSubalgebra A) := trivial
+
 @[simp] lemma mem_bot {a : A} : a ∈ (⊥ : HeytingSubalgebra A) ↔ a = ⊥ ∨ a = ⊤ := Iff.rfl
+
 @[simp] lemma mem_inf {S T : HeytingSubalgebra A} {a : A} :
     a ∈ S ⊓ T ↔ a ∈ S ∧ a ∈ T := Iff.rfl
+
 @[simp] lemma mem_sInf {𝒮 : Set (HeytingSubalgebra A)} {a : A} :
     a ∈ sInf 𝒮 ↔ ∀ S ∈ 𝒮, a ∈ S := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl
@@ -332,12 +357,15 @@ instance instCompleteLattice : CompleteLattice (HeytingSubalgebra A) where
 
 /-- The least Heyting subalgebra of `A` containing a subset `s : Set A`. -/
 def closure (s : Set A) : HeytingSubalgebra A := sInf {S : HeytingSubalgebra A | s ⊆ S}
+
 /-- Unfolding equation for `HeytingSubalgebra.closure`. -/
 theorem closure_def (s : Set A) : closure s = sInf {S : HeytingSubalgebra A | s ⊆ S} := rfl
+
 /-- An element belongs to `HeytingSubalgebra.closure s` if and only if it belongs to every
 Heyting subalgebra containing `s`. -/
 lemma mem_closure {s : Set A} {x : A} :
     x ∈ closure s ↔ ∀ ⦃S : HeytingSubalgebra A⦄, s ⊆ S → x ∈ S := mem_sInf
+
 @[simp] lemma subset_closure (s : Set A) : s ⊆ closure s :=
   fun _ hx ↦ mem_closure.mpr fun _ hS ↦ hS hx
 
@@ -390,6 +418,7 @@ def comap (f : HeytingHom A B) (T : HeytingSubalgebra B) : HeytingSubalgebra A w
 
 @[simp, norm_cast] lemma coe_comap (f : HeytingHom A B) (T : HeytingSubalgebra B) :
     (T.comap f : Set A) = f ⁻¹' T := rfl
+
 @[simp] lemma mem_comap {f : HeytingHom A B} {T : HeytingSubalgebra B} {a : A} :
     a ∈ T.comap f ↔ f a ∈ T := Iff.rfl
 
@@ -413,6 +442,7 @@ def map (f : HeytingHom A B) (S : HeytingSubalgebra A) : HeytingSubalgebra B whe
 
 @[simp, norm_cast] lemma coe_map (f : HeytingHom A B) (S : HeytingSubalgebra A) :
     (S.map f : Set B) = f '' S := rfl
+
 @[simp] lemma mem_map {f : HeytingHom A B} {S : HeytingSubalgebra A} {b : B} :
     b ∈ S.map f ↔ ∃ a ∈ S, f a = b := Iff.rfl
 
@@ -448,12 +478,15 @@ end HeytingSubalgebra
 
 /-- Range of a `HeytingHom A B` as a `HeytingSubalgebra B`. -/
 def HeytingHom.range (f : HeytingHom A B) : HeytingSubalgebra B := (⊤ : HeytingSubalgebra A).map f
+
 /-- Unfolding equation for `HeytingHom.range`. -/
 theorem HeytingHom.range_def (f : HeytingHom A B) : f.range = (⊤ : HeytingSubalgebra A).map f :=
   rfl
+
 @[simp, norm_cast] lemma HeytingHom.coe_range (f : HeytingHom A B) :
     (f.range : Set B) = Set.range f := by
   rw [HeytingHom.range_def, HeytingSubalgebra.coe_map, HeytingSubalgebra.coe_top, Set.image_univ]
+
 @[simp] lemma HeytingHom.mem_range {f : HeytingHom A B} {b : B} :
     b ∈ f.range ↔ ∃ a : A, f a = b := by
   rw [← SetLike.mem_coe, HeytingHom.coe_range, Set.mem_range]
@@ -553,6 +586,7 @@ def map (f : HeytingHom A B) : BoundedLatticeHom (Regular A) (Regular B) where
 
 /-- Evaluation equation for `Heyting.Regular.map`. -/
 theorem map_def (f : HeytingHom A B) (a : Regular A) : Regular.map f a = toRegular (f a) := rfl
+
 @[simp, norm_cast] lemma coe_map_apply (f : HeytingHom A B) (a : Regular A) :
     (Regular.map f a : B) = f a := coe_toRegular_map f a
 

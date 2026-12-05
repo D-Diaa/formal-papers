@@ -53,33 +53,43 @@ variable {X : Type*} [MeasurableSpace X]
 /-- Primal feasibility for the volume LP: `μ Kᶜ = 0` and `μ ≤ vol.restrict B`. -/
 def IsPrimalVolumeFeasible (vol : Measure X) (K B : Set X) (μ : Measure X) : Prop :=
   μ Kᶜ = 0 ∧ μ ≤ vol.restrict B
+
 theorem isPrimalVolumeFeasible_def (vol : Measure X) (K B : Set X) (μ : Measure X) :
     IsPrimalVolumeFeasible vol K B μ = (μ Kᶜ = 0 ∧ μ ≤ vol.restrict B) := rfl
+
 @[simp, grind =] theorem isPrimalVolumeFeasible_iff {vol : Measure X} {K B : Set X}
     {μ : Measure X} : IsPrimalVolumeFeasible vol K B μ ↔ μ Kᶜ = 0 ∧ μ ≤ vol.restrict B := Iff.rfl
+
 theorem isPrimalVolumeFeasible_zero (vol : Measure X) (K B : Set X) :
     IsPrimalVolumeFeasible vol K B 0 := ⟨by simp, Measure.zero_le _⟩
+
 theorem isPrimalVolumeFeasible_restrict (vol : Measure X) {K B : Set X}
     (hK : MeasurableSet K) (hKB : K ⊆ B) : IsPrimalVolumeFeasible vol K B (vol.restrict K) :=
   ⟨by rw [Measure.restrict_apply hK.compl, compl_inter_self, measure_empty],
     Measure.restrict_mono hKB le_rfl⟩
+
 /-- Objective value set `{μ.real K | IsPrimalVolumeFeasible vol K B μ}`. -/
 def primalVolumeValueSet (vol : Measure X) (K B : Set X) : Set ℝ :=
   {r : ℝ | ∃ μ : Measure X, IsPrimalVolumeFeasible vol K B μ ∧ r = μ.real K}
+
 @[simp, grind =] theorem mem_primalVolumeValueSet_iff {vol : Measure X} {K B : Set X} {r : ℝ} :
     r ∈ primalVolumeValueSet vol K B ↔
       ∃ μ : Measure X, IsPrimalVolumeFeasible vol K B μ ∧ r = μ.real K := Iff.rfl
+
 /-- Optimal value `sSup (primalVolumeValueSet vol K B)` of the primal volume LP. -/
 noncomputable def primalVolumeOptValue (vol : Measure X) (K B : Set X) : ℝ :=
   sSup (primalVolumeValueSet vol K B)
+
 theorem primalVolumeOptValue_def (vol : Measure X) (K B : Set X) :
     primalVolumeOptValue vol K B = sSup (primalVolumeValueSet vol K B) := rfl
+
 /-- Every primal-feasible `μ` satisfies `μ.real K ≤ vol.real K` when `vol K ≠ ⊤`. -/
 theorem measureReal_le_of_isPrimalVolumeFeasible {vol : Measure X} {K B : Set X} {μ : Measure X}
     (hμ : IsPrimalVolumeFeasible vol K B μ) (hK : MeasurableSet K) (hKB : K ⊆ B)
     (hK_fin : vol K ≠ ⊤) : μ.real K ≤ vol.real K :=
   ENNReal.toReal_mono hK_fin ((hμ.2 K).trans <| by rw [Measure.restrict_apply hK,
     inter_eq_left.mpr hKB])
+
 /-- `vol.real K` is the greatest primal volume-LP value, attained at `vol.restrict K`. -/
 theorem isGreatest_primalVolumeValueSet {vol : Measure X} {K B : Set X}
     (hK : MeasurableSet K) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) :
@@ -88,11 +98,13 @@ theorem isGreatest_primalVolumeValueSet {vol : Measure X} {K B : Set X}
       by simp [Measure.real, Measure.restrict_apply_self]⟩,
     fun _ ⟨_, hμ, hr⟩ ↦ hr ▸ measureReal_le_of_isPrimalVolumeFeasible hμ hK hKB
       (ne_top_of_le_ne_top hB_fin (measure_mono hKB))⟩
+
 /-- Optimal value of the primal volume LP equals `vol.real K`. -/
 theorem primalVolumeOptValue_eq {vol : Measure X} {K B : Set X}
     (hK : MeasurableSet K) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) :
     primalVolumeOptValue vol K B = vol.real K :=
   (isGreatest_primalVolumeValueSet hK hKB hB_fin).csSup_eq
+
 /-- Uniqueness of the primal optimizer `vol.restrict K`. -/
 theorem eq_restrict_of_isPrimalVolumeFeasible_of_measureReal_eq {vol : Measure X} {K B : Set X}
     {μ : Measure X} (hμ : IsPrimalVolumeFeasible vol K B μ) (hK : MeasurableSet K) (hKB : K ⊆ B)
@@ -123,6 +135,7 @@ theorem eq_restrict_of_isPrimalVolumeFeasible_of_measureReal_eq {vol : Measure X
     (lt_of_le_of_ne hle1 hne) hle2
   rw [← measure_union hdisj (hK.diff hs), ← measure_union hdisj (hK.diff hs), hunion,
     hμK_eq] at hlt; exact lt_irrefl _ hlt
+
 /-- Redundant constraint invariance for the primal volume LP. -/
 theorem primalVolumeOptValue_with_constraint_eq {vol : Measure X} {K B : Set X}
     (P : Measure X → Prop) (hK : MeasurableSet K) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤)
@@ -136,18 +149,23 @@ theorem primalVolumeOptValue_with_constraint_eq {vol : Measure X} {K B : Set X}
     fun _ ⟨_, hμ, _, hr⟩ ↦ hr ▸ measureReal_le_of_isPrimalVolumeFeasible hμ hK hKB
       (ne_top_of_le_ne_top hB_fin (measure_mono hKB))⟩,
     fun _ hμ _ heq ↦ eq_restrict_of_isPrimalVolumeFeasible_of_measureReal_eq hμ hK hKB hB_fin heq⟩
+
 /-- Slack-measure feasibility: `μ Kᶜ = 0`, `μ_hat Bᶜ = 0`, and `μ + μ_hat = vol.restrict B`. -/
 def IsSlackPrimalVolumePair (vol : Measure X) (K B : Set X) (μ μ_hat : Measure X) : Prop :=
   μ Kᶜ = 0 ∧ μ_hat Bᶜ = 0 ∧ μ + μ_hat = vol.restrict B
+
 theorem isSlackPrimalVolumePair_def (vol : Measure X) (K B : Set X) (μ μ_hat : Measure X) :
     IsSlackPrimalVolumePair vol K B μ μ_hat =
       (μ Kᶜ = 0 ∧ μ_hat Bᶜ = 0 ∧ μ + μ_hat = vol.restrict B) := rfl
+
 @[simp, grind =] theorem isSlackPrimalVolumePair_iff {vol : Measure X} {K B : Set X}
     {μ μ_hat : Measure X} : IsSlackPrimalVolumePair vol K B μ μ_hat ↔
       μ Kᶜ = 0 ∧ μ_hat Bᶜ = 0 ∧ μ + μ_hat = vol.restrict B := Iff.rfl
+
 theorem IsSlackPrimalVolumePair.isPrimalVolumeFeasible {vol : Measure X} {K B : Set X}
     {μ μ_hat : Measure X} (h : IsSlackPrimalVolumePair vol K B μ μ_hat) :
     IsPrimalVolumeFeasible vol K B μ := ⟨h.1, h.2.2 ▸ Measure.le_add_right le_rfl⟩
+
 theorem isSlackPrimalVolumePair_restrict (vol : Measure X) {K B : Set X}
     (hK : MeasurableSet K) (hB : MeasurableSet B) (hKB : K ⊆ B) :
     IsSlackPrimalVolumePair vol K B (vol.restrict K) (vol.restrict (B \ K)) :=
@@ -156,6 +174,7 @@ theorem isSlackPrimalVolumePair_restrict (vol : Measure X) {K B : Set X}
       measure_empty],
     by simpa [inter_eq_self_of_subset_right hKB] using
       Measure.restrict_inter_add_sdiff (μ := vol) B hK⟩
+
 /-- Equivalence between existence of a slack measure `μ_hat` and `IsPrimalVolumeFeasible`. -/
 theorem exists_isSlackPrimalVolumePair_iff {vol : Measure X} {K B : Set X} {μ : Measure X}
     (hB : MeasurableSet B) (hB_fin : vol B ≠ ⊤) :
@@ -175,6 +194,7 @@ theorem exists_isSlackPrimalVolumePair_iff {vol : Measure X} {K B : Set X} {μ :
       compl_inter_self, measure_empty, zero_tsub], ?_⟩
   ext s hs; rw [FunLike.coe_add, Pi.add_apply, Measure.ofMeasurable_apply s hs, add_comm]
   exact tsub_add_cancel_of_le (hμ.2 s)
+
 /-- Optimal value of the slack-measure primal LP equals `vol.real K`. -/
 theorem slackPrimalVolumeOptValue_eq {vol : Measure X} {K B : Set X}
     (hK : MeasurableSet K) (hB : MeasurableSet B) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) :
@@ -187,6 +207,7 @@ theorem slackPrimalVolumeOptValue_eq {vol : Measure X} {K B : Set X}
       fun ⟨μ, hμ, hr⟩ ↦ let ⟨μ_hat, h⟩ := (exists_isSlackPrimalVolumePair_iff hB hB_fin).mpr hμ
         ⟨μ, μ_hat, h, hr⟩⟩
   rw [heq, ← primalVolumeOptValue_def, primalVolumeOptValue_eq hK hKB hB_fin]
+
 /-- Uniqueness of the optimal slack pair `(vol.restrict K, vol.restrict (B \ K))`. -/
 theorem eq_restrict_pair_of_isSlackPrimalVolumePair_of_measureReal_eq {vol : Measure X}
     {K B : Set X} {μ μ_hat : Measure X} (h : IsSlackPrimalVolumePair vol K B μ μ_hat)
@@ -203,6 +224,7 @@ theorem eq_restrict_pair_of_isSlackPrimalVolumePair_of_measureReal_eq {vol : Mea
   exact (ENNReal.add_right_inj (ne_top_of_le_ne_top (ne_top_of_le_ne_top hB_fin (measure_mono hKB))
     ((measure_mono (subset_univ s)).trans_eq (Measure.restrict_apply_univ K)))).mp <| by
     simpa only [FunLike.coe_add, Pi.add_apply] using congrArg (fun ν : Measure X ↦ ν s) hadd
+
 /-- Non-vacuity and non-tautology witnesses for primal and slack volume feasibility. -/
 theorem exists_nontrivial_and_not_primal_and_slack_volume_feasible :
     (∃ (_ : Nontrivial ℝ) (μ μ_hat : Measure ℝ), μ ≠ 0 ∧ μ_hat ≠ 0 ∧
@@ -237,19 +259,24 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Continuous dual feasibility: `w` is continuous and nonnegative on `B`, and `≥ 1` on `K`. -/
 def IsDualVolumeFeasible (K B : Set X) (w : X → ℝ) : Prop :=
   ContinuousOn w B ∧ (∀ x ∈ B, 0 ≤ w x) ∧ (∀ x ∈ K, 1 ≤ w x)
+
 theorem isDualVolumeFeasible_def (K B : Set X) (w : X → ℝ) :
     IsDualVolumeFeasible K B w =
       (ContinuousOn w B ∧ (∀ x ∈ B, 0 ≤ w x) ∧ (∀ x ∈ K, 1 ≤ w x)) := rfl
+
 @[simp, grind =] theorem isDualVolumeFeasible_iff {K B : Set X} {w : X → ℝ} :
     IsDualVolumeFeasible K B w ↔
       ContinuousOn w B ∧ (∀ x ∈ B, 0 ≤ w x) ∧ (∀ x ∈ K, 1 ≤ w x) := Iff.rfl
+
 theorem isDualVolumeFeasible_one (K B : Set X) : IsDualVolumeFeasible K B (fun _ ↦ 1) :=
   ⟨continuousOn_const, fun _ _ ↦ zero_le_one, fun _ _ ↦ le_rfl⟩
+
 theorem IsDualVolumeFeasible.indicator_le {K B : Set X} {w : X → ℝ}
     (hw : IsDualVolumeFeasible K B w) {x : X} (hx : x ∈ B) : K.indicator (1 : X → ℝ) x ≤ w x := by
   by_cases hxK : x ∈ K
   · simpa [Set.indicator_of_mem hxK] using hw.2.2 x hxK
   · simpa [Set.indicator_of_notMem hxK] using hw.2.1 x hx
+
 /-- Non-vacuity and non-tautology witnesses for `MeasureTheory.IsDualVolumeFeasible`. -/
 theorem exists_nontrivial_and_not_isDualVolumeFeasible :
     (∃ (_ : Nontrivial ℝ) (w : ℝ → ℝ), IsDualVolumeFeasible (Icc (0 : ℝ) 1) (Icc (-1 : ℝ) 1) w) ∧
@@ -264,14 +291,18 @@ variable [MeasurableSpace X]
 def dualVolumeValueSet (vol : Measure X) (K B : Set X) : Set ℝ :=
   {r : ℝ | ∃ w : X → ℝ,
     IsDualVolumeFeasible K B w ∧ IntegrableOn w B vol ∧ r = ∫ x in B, w x ∂vol}
+
 @[simp, grind =] theorem mem_dualVolumeValueSet_iff {vol : Measure X} {K B : Set X} {r : ℝ} :
     r ∈ dualVolumeValueSet vol K B ↔ ∃ w : X → ℝ,
       IsDualVolumeFeasible K B w ∧ IntegrableOn w B vol ∧ r = ∫ x in B, w x ∂vol := Iff.rfl
+
 /-- Optimal value `sInf (dualVolumeValueSet vol K B)` of the continuous dual volume LP. -/
 noncomputable def dualVolumeOptValue (vol : Measure X) (K B : Set X) : ℝ :=
   sInf (dualVolumeValueSet vol K B)
+
 theorem dualVolumeOptValue_def (vol : Measure X) (K B : Set X) :
     dualVolumeOptValue vol K B = sInf (dualVolumeValueSet vol K B) := rfl
+
 /-- Weak duality: every integrable dual-feasible `w` satisfies `vol.real K ≤ ∫ x in B, w x ∂vol`. -/
 theorem measureReal_le_setIntegral_of_isDualVolumeFeasible {vol : Measure X} {K B : Set X}
     {w : X → ℝ} (hK : MeasurableSet K) (hB : MeasurableSet B) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤)
@@ -280,6 +311,7 @@ theorem measureReal_le_setIntegral_of_isDualVolumeFeasible {vol : Measure X} {K 
   rw [← setIntegral_indicator_one_eq_measureReal vol hK hKB]
   exact setIntegral_mono_on ((integrableOn_const (hs := hB_fin)).indicator hK) hw_int hB
     fun _ hx ↦ hw.indicator_le hx
+
 /-- Exact $L^1$ identity for integrable dual-feasible functions. -/
 theorem setIntegral_abs_sub_indicator_eq {vol : Measure X} {K B : Set X} {w : X → ℝ}
     (hK : MeasurableSet K) (hB : MeasurableSet B) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤)
@@ -289,6 +321,7 @@ theorem setIntegral_abs_sub_indicator_eq {vol : Measure X} {K B : Set X} {w : X 
     (integrableOn_const (C := (1 : ℝ)) (hs := hB_fin)).indicator hK
   rw [setIntegral_congr_fun hB (fun _ hx ↦ abs_of_nonneg (sub_nonneg.mpr (hw.indicator_le hx))),
     integral_sub hw_int hind, setIntegral_indicator_one_eq_measureReal vol hK hKB]
+
 /-- Gibbs non-attainment: every integrable dual-feasible `w` strictly overshoots `vol.real K`. -/
 theorem measureReal_lt_setIntegral_of_isDualVolumeFeasible [OpensMeasurableSpace X]
     {vol : Measure X} [Measure.IsOpenPosMeasure vol] {K B : Set X} {w : X → ℝ}
@@ -321,6 +354,7 @@ theorem measureReal_lt_setIntegral_of_isDualVolumeFeasible [OpensMeasurableSpace
       hV_B.eventuallySubset
   rw [integral_sub hw_int hind, setIntegral_indicator_one_eq_measureReal vol hK hKB] at hVB
   linarith [mul_pos (by norm_num : (0 : ℝ) < 1 / 2) hV_pos]
+
 /-- Under the boundary Gibbs obstruction, the continuous dual infimum is not attained. -/
 theorem not_exists_isDualVolumeFeasible_setIntegral_eq [OpensMeasurableSpace X]
     {vol : Measure X} [Measure.IsOpenPosMeasure vol] {K B : Set X}
@@ -336,21 +370,29 @@ variable {X : Type*} [PseudoMetricSpace X]
 /-- The `m`-th Lipschitz bump upper approximation `x ↦ max 0 (1 - (m + 1) * Metric.infDist x K)`. -/
 noncomputable def lipBumpApprox (K : Set X) (m : ℕ) (x : X) : ℝ :=
   max 0 (1 - ((m : ℝ) + 1) * Metric.infDist x K)
+
 theorem lipBumpApprox_def (K : Set X) (m : ℕ) :
     lipBumpApprox K m = fun x ↦ max 0 (1 - ((m : ℝ) + 1) * Metric.infDist x K) := rfl
+
 @[simp, grind =] theorem lipBumpApprox_apply (K : Set X) (m : ℕ) (x : X) :
     lipBumpApprox K m x = max 0 (1 - ((m : ℝ) + 1) * Metric.infDist x K) := rfl
+
 theorem continuous_lipBumpApprox (K : Set X) (m : ℕ) : Continuous (lipBumpApprox K m) := by
   rw [lipBumpApprox_def]; fun_prop
+
 theorem lipBumpApprox_nonneg (K : Set X) (m : ℕ) (x : X) : 0 ≤ lipBumpApprox K m x := le_max_left ..
+
 theorem lipBumpApprox_le_one (K : Set X) (m : ℕ) (x : X) : lipBumpApprox K m x ≤ 1 :=
   max_le zero_le_one <| sub_le_self 1 (mul_nonneg (by positivity) Metric.infDist_nonneg)
+
 theorem lipBumpApprox_eq_one_of_mem {K : Set X} (m : ℕ) {x : X} (hx : x ∈ K) :
     lipBumpApprox K m x = 1 := by simp [lipBumpApprox_apply, Metric.infDist_zero_of_mem hx]
+
 theorem isDualVolumeFeasible_lipBumpApprox (K B : Set X) (m : ℕ) :
     IsDualVolumeFeasible K B (lipBumpApprox K m) :=
   ⟨(continuous_lipBumpApprox K m).continuousOn, fun x _ ↦ lipBumpApprox_nonneg K m x,
     fun _ hx ↦ (lipBumpApprox_eq_one_of_mem m hx).ge⟩
+
 /-- Pointwise convergence `lipBumpApprox K m x → K.indicator 1 x` for closed nonempty `K`. -/
 theorem tendsto_lipBumpApprox_indicator {K : Set X} (hK : IsClosed K) (hKne : K.Nonempty) (x : X) :
     Tendsto (fun m : ℕ ↦ lipBumpApprox K m x) atTop (nhds (K.indicator (1 : X → ℝ) x)) := by
@@ -364,6 +406,7 @@ theorem tendsto_lipBumpApprox_indicator {K : Set X} (hK : IsClosed K) (hKne : K.
     refine tendsto_atTop_of_eventually_const (i₀ := N) fun m hm ↦ max_eq_left ?_
     have hNm : (N : ℝ) ≤ m := Nat.cast_le.mpr hm
     linarith [((div_lt_iff₀ hd_pos).mp (by linarith : 1 / Metric.infDist x K < (m : ℝ) + 1)).le]
+
 /-- Dominated convergence: `∫ x in B, lipBumpApprox K m x ∂vol → vol.real K`. -/
 theorem tendsto_setIntegral_lipBumpApprox [MeasurableSpace X] [BorelSpace X] {vol : Measure X}
     {K B : Set X} (hK : IsClosed K) (hKne : K.Nonempty) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) :
@@ -375,6 +418,7 @@ theorem tendsto_setIntegral_lipBumpApprox [MeasurableSpace X] [BorelSpace X] {vo
     (fun m ↦ ae_of_all _ fun x ↦ by
       rw [Real.norm_of_nonneg (lipBumpApprox_nonneg K m x)]; exact lipBumpApprox_le_one K m x)
     (ae_of_all _ fun x ↦ tendsto_lipBumpApprox_indicator hK hKne x)
+
 /-- Zero duality gap: `dualVolumeOptValue vol K B = vol.real K` for closed `K ⊆ B`. -/
 theorem dualVolumeOptValue_eq_measureReal [MeasurableSpace X] [BorelSpace X] {vol : Measure X}
     {K B : Set X} (hK : IsClosed K) (hB : MeasurableSet B) (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) :
@@ -394,6 +438,7 @@ theorem dualVolumeOptValue_eq_measureReal [MeasurableSpace X] [BorelSpace X] {vo
           (continuous_lipBumpApprox K m).aestronglyMeasurable (ae_of_all _ fun x ↦ by
             rw [Real.norm_of_nonneg (lipBumpApprox_nonneg K m x)]
             exact lipBumpApprox_le_one K m x), rfl⟩)
+
 /-- Strong duality: `dualVolumeOptValue vol K B = primalVolumeOptValue vol K B`. -/
 theorem dualVolumeOptValue_eq_primalVolumeOptValue [MeasurableSpace X] [BorelSpace X]
     {vol : Measure X} {K B : Set X} (hK : IsClosed K) (hB : MeasurableSet B) (hKB : K ⊆ B)
@@ -461,18 +506,22 @@ private lemma exists_strict_poly_dual_approx_pi {vol : Measure (Fin n → ℝ)}
         simp only [w, map_add, MvPolynomial.eval_C]; linarith [(abs_lt.mp (hq x hx)).2]
   rw [integral_add hf_int (integrableOn_const (hs := hB_fin)),
     setIntegral_const, smul_eq_mul] at hle; linarith
+
 /-- Degree-`k` polynomial feasibility on `EuclideanSpace ℝ (Fin n)`. -/
 def IsPolyDualVolumeFeasible (k : ℕ) (K B : Set (EuclideanSpace ℝ (Fin n)))
     (p : MvPolynomial (Fin n) ℝ) : Prop :=
   p.totalDegree ≤ k ∧ (∀ x ∈ B, 0 ≤ MvPolynomial.eval (WithLp.ofLp x) p) ∧
     (∀ x ∈ K, 1 ≤ MvPolynomial.eval (WithLp.ofLp x) p)
+
 @[simp, grind =] theorem isPolyDualVolumeFeasible_iff {k : ℕ}
     {K B : Set (EuclideanSpace ℝ (Fin n))} {p : MvPolynomial (Fin n) ℝ} :
     IsPolyDualVolumeFeasible k K B p ↔ p.totalDegree ≤ k ∧
       (∀ x ∈ B, 0 ≤ MvPolynomial.eval (WithLp.ofLp x) p) ∧
       (∀ x ∈ K, 1 ≤ MvPolynomial.eval (WithLp.ofLp x) p) := Iff.rfl
+
 theorem isPolyDualVolumeFeasible_one (k : ℕ) (K B : Set (EuclideanSpace ℝ (Fin n))) :
     IsPolyDualVolumeFeasible k K B 1 := ⟨by simp, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- Non-vacuity and non-tautology witnesses for `MeasureTheory.IsPolyDualVolumeFeasible`. -/
 theorem exists_nontrivial_and_not_isPolyDualVolumeFeasible :
     (∃ (_ : Nontrivial (EuclideanSpace ℝ (Fin 1))) (p : MvPolynomial (Fin 1) ℝ),
@@ -481,23 +530,28 @@ theorem exists_nontrivial_and_not_isPolyDualVolumeFeasible :
       ¬ IsPolyDualVolumeFeasible 1 univ univ p) :=
   ⟨⟨inferInstance, 1, isPolyDualVolumeFeasible_one 1 _ _⟩,
     ⟨inferInstance, 0, fun h ↦ by have h1 := h.2.2 0 trivial; simp at h1; linarith⟩⟩
+
 /-- Degree-`k` polynomial dual value set on `EuclideanSpace ℝ (Fin n)`. -/
 def polyDualVolumeValueSet (vol : Measure (EuclideanSpace ℝ (Fin n))) (k : ℕ)
     (K B : Set (EuclideanSpace ℝ (Fin n))) : Set ℝ :=
   {r : ℝ | ∃ p : MvPolynomial (Fin n) ℝ,
     IsPolyDualVolumeFeasible k K B p ∧ r = ∫ x in B, MvPolynomial.eval (WithLp.ofLp x) p ∂vol}
+
 @[simp, grind =] theorem mem_polyDualVolumeValueSet_iff
     {vol : Measure (EuclideanSpace ℝ (Fin n))} {k : ℕ}
     {K B : Set (EuclideanSpace ℝ (Fin n))} {r : ℝ} :
     r ∈ polyDualVolumeValueSet vol k K B ↔ ∃ p : MvPolynomial (Fin n) ℝ,
       IsPolyDualVolumeFeasible k K B p ∧
       r = ∫ x in B, MvPolynomial.eval (WithLp.ofLp x) p ∂vol := Iff.rfl
+
 /-- Degree-`k` polynomial dual infimum `τ_k` on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def polyDualVolumeOptValue (vol : Measure (EuclideanSpace ℝ (Fin n))) (k : ℕ)
     (K B : Set (EuclideanSpace ℝ (Fin n))) : ℝ := sInf (polyDualVolumeValueSet vol k K B)
+
 theorem polyDualVolumeOptValue_def (vol : Measure (EuclideanSpace ℝ (Fin n))) (k : ℕ)
     (K B : Set (EuclideanSpace ℝ (Fin n))) :
     polyDualVolumeOptValue vol k K B = sInf (polyDualVolumeValueSet vol k K B) := rfl
+
 /-- Antitonicity of `polyDualVolumeOptValue vol k K B` in `k`. -/
 theorem polyDualVolumeOptValue_anti (vol : Measure (EuclideanSpace ℝ (Fin n)))
     (K : Set (EuclideanSpace ℝ (Fin n))) {B : Set (EuclideanSpace ℝ (Fin n))}
@@ -505,6 +559,7 @@ theorem polyDualVolumeOptValue_anti (vol : Measure (EuclideanSpace ℝ (Fin n)))
   fun k₁ k₂ hk ↦ csInf_le_csInf ⟨0, fun _ ⟨_, hp, hr⟩ ↦ hr ▸ setIntegral_nonneg hB hp.2.1⟩
     ⟨∫ _ in B, (1 : ℝ) ∂vol, 1, isPolyDualVolumeFeasible_one k₁ K B, by simp⟩
     fun _ ⟨p, hp, hr⟩ ↦ ⟨p, ⟨hp.1.trans hk, hp.2.1, hp.2.2⟩, hr⟩
+
 private lemma measureReal_le_setIntegral_mvPolynomial {vol : Measure (EuclideanSpace ℝ (Fin n))}
     {K B : Set (EuclideanSpace ℝ (Fin n))} (hK : MeasurableSet K) (hB : IsCompact B)
     (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) {p : MvPolynomial (Fin n) ℝ}
@@ -517,12 +572,14 @@ private lemma measureReal_le_setIntegral_mvPolynomial {vol : Measure (EuclideanS
     ⟨hc.continuousOn, hpB, hpK⟩
     (hc.continuousOn.integrableOn_of_subset_isCompact hB hB.isClosed.measurableSet
       Subset.rfl hB_fin)
+
 /-- Every degree-`k` polynomial dual optimal value bounds `vol.real K` from above. -/
 theorem measureReal_le_polyDualVolumeOptValue {vol : Measure (EuclideanSpace ℝ (Fin n))}
     (k : ℕ) {K B : Set (EuclideanSpace ℝ (Fin n))} (hK : MeasurableSet K) (hB : IsCompact B)
     (hKB : K ⊆ B) (hB_fin : vol B ≠ ⊤) : vol.real K ≤ polyDualVolumeOptValue vol k K B :=
   le_csInf ⟨∫ _ in B, (1 : ℝ) ∂vol, 1, isPolyDualVolumeFeasible_one k K B, by simp⟩
     fun _ ⟨_, hp, hr⟩ ↦ hr ▸ measureReal_le_setIntegral_mvPolynomial hK hB hKB hB_fin hp.2.1 hp.2.2
+
 /-- Convergence of the polynomial dual hierarchy on compact `B` with closed `K ⊆ B`. -/
 theorem tendsto_polyDualVolumeOptValue {vol : Measure (EuclideanSpace ℝ (Fin n))}
     {K B : Set (EuclideanSpace ℝ (Fin n))} (hK : IsClosed K) (hB : IsCompact B)
@@ -554,6 +611,7 @@ theorem tendsto_polyDualVolumeOptValue {vol : Measure (EuclideanSpace ℝ (Fin n
       ⟨w, ⟨hk, fun x hx ↦ (hwB (e x) (mem_image_of_mem e hx)).le,
         fun x hx ↦ (hwK (e x) (mem_image_of_mem e hx)).le⟩, rfl⟩
   rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hlow)]; linarith
+
 /-- Unrestricted polynomial dual infimum equals `vol.real K` on compact `B` with closed `K ⊆ B`. -/
 theorem polyDualVolumeInf_eq_measureReal {vol : Measure (EuclideanSpace ℝ (Fin n))}
     {K B : Set (EuclideanSpace ℝ (Fin n))} (hK : IsClosed K) (hB : IsCompact B)
@@ -600,10 +658,13 @@ noncomputable def rieszFunctional (y : (σ →₀ ℕ) → ℝ) : MvPolynomial �
     simp only [RingHom.id_apply, smul_eq_mul, Finset.mul_sum]
     rw [Finset.sum_subset support_smul fun α _ hα ↦ by rw [notMem_support_iff.mp hα, zero_mul]]
     exact Finset.sum_congr rfl fun α _ ↦ by rw [coeff_smul, smul_eq_mul, mul_assoc]
+
 @[simp, grind =] theorem rieszFunctional_apply (y : (σ →₀ ℕ) → ℝ) (p : MvPolynomial σ ℝ) :
     rieszFunctional y p = ∑ α ∈ p.support, p.coeff α * y α := rfl
+
 theorem rieszFunctional_def (y : (σ →₀ ℕ) → ℝ) (p : MvPolynomial σ ℝ) :
     rieszFunctional y p = ∑ α ∈ p.support, p.coeff α * y α := rfl
+
 @[grind =] theorem rieszFunctional_monomial (y : (σ →₀ ℕ) → ℝ) (α : σ →₀ ℕ) (c : ℝ) :
     rieszFunctional y (monomial α c) = c * y α := by
   classical
@@ -611,14 +672,18 @@ theorem rieszFunctional_def (y : (σ →₀ ℕ) → ℝ) (p : MvPolynomial σ �
   · simp [hc]
   · rw [rieszFunctional_apply, support_monomial, ite_eq_right_iff.mpr (fun h ↦ (hc h).elim),
       Finset.sum_singleton, coeff_monomial, ite_eq_left_iff.mpr (fun h ↦ (h rfl).elim)]
+
 @[grind =] theorem rieszFunctional_X (y : (σ →₀ ℕ) → ℝ) (i : σ) :
     rieszFunctional y (X i) = y (Finsupp.single i 1) := by rw [X, rieszFunctional_monomial, one_mul]
+
 /-- The moment sequence `α ↦ ∫ x in S, α.prod (fun i k ↦ x i ^ k) ∂μ` of `μ` on `S ⊆ σ → ℝ`. -/
 noncomputable def momentSeq [MeasurableSpace (σ → ℝ)] (μ : MeasureTheory.Measure (σ → ℝ))
     (S : Set (σ → ℝ)) (α : σ →₀ ℕ) : ℝ := ∫ x in S, α.prod (fun i k ↦ x i ^ k) ∂μ
+
 @[simp, grind =] theorem momentSeq_apply [MeasurableSpace (σ → ℝ)]
     (μ : MeasureTheory.Measure (σ → ℝ)) (S : Set (σ → ℝ)) (α : σ →₀ ℕ) :
     momentSeq μ S α = ∫ x in S, α.prod (fun i k ↦ x i ^ k) ∂μ := rfl
+
 /-- The Riesz functional `p ↦ ∫ x in S, eval x p ∂μ` on compact `S ⊆ σ → ℝ` with `μ S ≠ ⊤`. -/
 noncomputable def setIntegralRieszFunctional [MeasurableSpace (σ → ℝ)] [BorelSpace (σ → ℝ)]
     (μ : MeasureTheory.Measure (σ → ℝ)) {S : Set (σ → ℝ)} (hS : IsCompact S)
@@ -634,10 +699,12 @@ noncomputable def setIntegralRieszFunctional [MeasurableSpace (σ → ℝ)] [Bor
   map_smul' c p := by
     simp_rw [smul_eq_C_mul, map_mul, eval_C, RingHom.id_apply]
     exact MeasureTheory.integral_const_mul c _
+
 @[simp, grind =] theorem setIntegralRieszFunctional_apply [MeasurableSpace (σ → ℝ)]
     [BorelSpace (σ → ℝ)] (μ : MeasureTheory.Measure (σ → ℝ)) {S : Set (σ → ℝ)}
     (hS : IsCompact S) (hS_fin : μ S ≠ ⊤) (p : MvPolynomial σ ℝ) :
     setIntegralRieszFunctional μ hS hS_fin p = ∫ x in S, eval x p ∂μ := rfl
+
 /-- `rieszFunctional (momentSeq μ S) p = ∫ x in S, eval x p ∂μ` on compact `S`. -/
 theorem rieszFunctional_momentSeq_eq_setIntegral [MeasurableSpace (σ → ℝ)] [BorelSpace (σ → ℝ)]
     (μ : MeasureTheory.Measure (σ → ℝ)) {S : Set (σ → ℝ)} (hS : IsCompact S) (hS_fin : μ S ≠ ⊤)
@@ -657,17 +724,22 @@ variable {σ J : Type*}
 /-- Sum of squares of degree at most `d`: `p = ∑ i : Fin m, (q i) ^ 2` with `2 * deg(q i) ≤ d`. -/
 def IsSumOfSquaresOfDegree (d : ℕ) (p : MvPolynomial σ ℝ) : Prop :=
   ∃ (m : ℕ) (q : Fin m → MvPolynomial σ ℝ), (∀ i, 2 * (q i).totalDegree ≤ d) ∧ p = ∑ i, q i ^ 2
+
 theorem isSumOfSquaresOfDegree_def (d : ℕ) (p : MvPolynomial σ ℝ) :
     IsSumOfSquaresOfDegree d p =
       (∃ (m : ℕ) (q : Fin m → MvPolynomial σ ℝ),
         (∀ i, 2 * (q i).totalDegree ≤ d) ∧ p = ∑ i, q i ^ 2) := rfl
+
 @[simp, grind =] theorem isSumOfSquaresOfDegree_iff {d : ℕ} {p : MvPolynomial σ ℝ} :
     IsSumOfSquaresOfDegree d p ↔ ∃ (m : ℕ) (q : Fin m → MvPolynomial σ ℝ),
       (∀ i, 2 * (q i).totalDegree ≤ d) ∧ p = ∑ i, q i ^ 2 := Iff.rfl
+
 theorem isSumOfSquaresOfDegree_zero (d : ℕ) : IsSumOfSquaresOfDegree d (0 : MvPolynomial σ ℝ) :=
   ⟨0, Fin.elim0, fun i ↦ i.elim0, by simp⟩
+
 theorem isSumOfSquaresOfDegree_sq {d : ℕ} {q : MvPolynomial σ ℝ} (hq : 2 * q.totalDegree ≤ d) :
     IsSumOfSquaresOfDegree d (q ^ 2) := ⟨1, fun _ ↦ q, fun _ ↦ hq, by simp⟩
+
 theorem IsSumOfSquaresOfDegree.add {d : ℕ} {p₁ p₂ : MvPolynomial σ ℝ}
     (h₁ : IsSumOfSquaresOfDegree d p₁) (h₂ : IsSumOfSquaresOfDegree d p₂) :
     IsSumOfSquaresOfDegree d (p₁ + p₂) := by
@@ -676,6 +748,7 @@ theorem IsSumOfSquaresOfDegree.add {d : ℕ} {p₁ p₂ : MvPolynomial σ ℝ}
     (fun j ↦ by simpa [Fin.append_left] using hq₁ j)
     (fun j ↦ by simpa [Fin.append_right] using hq₂ j), ?_⟩
   rw [Fin.sum_univ_add]; simp [Fin.append_left, Fin.append_right]
+
 theorem IsSumOfSquaresOfDegree.C_mul {d : ℕ} {c : ℝ} (hc : 0 ≤ c) {p : MvPolynomial σ ℝ}
     (hp : IsSumOfSquaresOfDegree d p) : IsSumOfSquaresOfDegree d (C c * p) := by
   obtain ⟨m, q, hq, rfl⟩ := hp
@@ -683,19 +756,24 @@ theorem IsSumOfSquaresOfDegree.C_mul {d : ℕ} {c : ℝ} (hc : 0 ≤ c) {p : MvP
     (Nat.mul_le_mul_left 2 ((totalDegree_mul _ _).trans (by simp))).trans (hq i), ?_⟩
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_pow, ← map_pow, Real.sq_sqrt hc]
+
 theorem IsSumOfSquaresOfDegree.mono {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂) {p : MvPolynomial σ ℝ}
     (hp : IsSumOfSquaresOfDegree d₁ p) : IsSumOfSquaresOfDegree d₂ p :=
   let ⟨m, q, hq, h⟩ := hp; ⟨m, q, fun i ↦ (hq i).trans hd, h⟩
+
 theorem IsSumOfSquaresOfDegree.totalDegree_le {d : ℕ} {p : MvPolynomial σ ℝ}
     (hp : IsSumOfSquaresOfDegree d p) : p.totalDegree ≤ d :=
   let ⟨_, _, hq, h⟩ := hp
   h ▸ (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ ↦ (totalDegree_pow _ 2).trans (hq i))
+
 theorem IsSumOfSquaresOfDegree.mem_sumSq {d : ℕ} {p : MvPolynomial σ ℝ}
     (hp : IsSumOfSquaresOfDegree d p) : p ∈ AddSubmonoid.sumSq (MvPolynomial σ ℝ) :=
   let ⟨_, q, _, h⟩ := hp; h ▸ AddSubmonoid.mem_sumSq.mpr (IsSumSq.sum_sq Finset.univ q)
+
 theorem IsSumOfSquaresOfDegree.eval_nonneg {d : ℕ} {p : MvPolynomial σ ℝ}
     (hp : IsSumOfSquaresOfDegree d p) (x : σ → ℝ) : 0 ≤ eval x p :=
   isSumSq_eval_nonneg (AddSubmonoid.mem_sumSq.mp hp.mem_sumSq) x
+
 /-- Membership in the degree-`d` truncated quadratic module generated by `g`. -/
 def MemTruncatedQuadraticModule [Fintype J] (d : ℕ) (g : J → MvPolynomial σ ℝ)
     (p : MvPolynomial σ ℝ) : Prop :=
@@ -703,12 +781,14 @@ def MemTruncatedQuadraticModule [Fintype J] (d : ℕ) (g : J → MvPolynomial σ
     (∀ j, ∃ (m : ℕ) (q : Fin m → MvPolynomial σ ℝ),
       (∀ i, 2 * (q i).totalDegree + (g j).totalDegree ≤ d) ∧ s j = ∑ i, q i ^ 2) ∧
     p = s₀ + ∑ j, s j * g j
+
 theorem memTruncatedQuadraticModule_def [Fintype J] (d : ℕ) (g : J → MvPolynomial σ ℝ)
     (p : MvPolynomial σ ℝ) : MemTruncatedQuadraticModule d g p =
       (∃ (s₀ : MvPolynomial σ ℝ) (s : J → MvPolynomial σ ℝ), IsSumOfSquaresOfDegree d s₀ ∧
         (∀ j, ∃ (m : ℕ) (q : Fin m → MvPolynomial σ ℝ),
           (∀ i, 2 * (q i).totalDegree + (g j).totalDegree ≤ d) ∧ s j = ∑ i, q i ^ 2) ∧
         p = s₀ + ∑ j, s j * g j) := rfl
+
 @[simp, grind =] theorem memTruncatedQuadraticModule_iff [Fintype J] {d : ℕ}
     {g : J → MvPolynomial σ ℝ} {p : MvPolynomial σ ℝ} :
     MemTruncatedQuadraticModule d g p ↔
@@ -716,20 +796,24 @@ theorem memTruncatedQuadraticModule_def [Fintype J] (d : ℕ) (g : J → MvPolyn
         (∀ j, ∃ (m : ℕ) (q : Fin m → MvPolynomial σ ℝ),
           (∀ i, 2 * (q i).totalDegree + (g j).totalDegree ≤ d) ∧ s j = ∑ i, q i ^ 2) ∧
         p = s₀ + ∑ j, s j * g j := Iff.rfl
+
 theorem memTruncatedQuadraticModule_zero [Fintype J] (d : ℕ) (g : J → MvPolynomial σ ℝ) :
     MemTruncatedQuadraticModule d g 0 :=
   ⟨0, fun _ ↦ 0, isSumOfSquaresOfDegree_zero d,
     fun _ ↦ ⟨0, Fin.elim0, fun i ↦ i.elim0, by simp⟩, by simp⟩
+
 theorem memTruncatedQuadraticModule_one [Fintype J] (d : ℕ) (g : J → MvPolynomial σ ℝ) :
     MemTruncatedQuadraticModule d g 1 :=
   ⟨1, fun _ ↦ 0, ⟨1, fun _ ↦ 1, fun _ ↦ by simp, by simp⟩,
     fun _ ↦ ⟨0, Fin.elim0, fun i ↦ i.elim0, by simp⟩, by simp⟩
+
 theorem MemTruncatedQuadraticModule.mono [Fintype J] {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
     {g : J → MvPolynomial σ ℝ} {p : MvPolynomial σ ℝ}
     (hp : MemTruncatedQuadraticModule d₁ g p) : MemTruncatedQuadraticModule d₂ g p :=
   let ⟨s₀, s, hs₀, hs, h⟩ := hp
   ⟨s₀, s, hs₀.mono hd, fun j ↦ let ⟨m, q, hq, hsj⟩ := hs j; ⟨m, q, fun i ↦ (hq i).trans hd, hsj⟩,
     h⟩
+
 /-- Every element of `MemTruncatedQuadraticModule d g` lies in `quadraticModuleClosure`. -/
 theorem MemTruncatedQuadraticModule.mem_quadraticModuleClosure [Fintype J] {d : ℕ}
     {g : J → MvPolynomial σ ℝ} {p : MvPolynomial σ ℝ}
@@ -741,12 +825,14 @@ theorem MemTruncatedQuadraticModule.mem_quadraticModuleClosure [Fintype J] {d : 
   obtain ⟨_, q, _, hsj⟩ := hs j; rw [hsj]
   exact hqm.isSumSq_mul_mem (IsSumSq.sum_sq Finset.univ q)
     (AddSubmonoid.subset_quadraticModuleClosure _ ⟨j, rfl⟩)
+
 /-- Every element of `MemTruncatedQuadraticModule d g` is nonnegative on `basicClosedSet`. -/
 theorem MemTruncatedQuadraticModule.eval_nonneg_of_mem_basicClosedSet [Fintype J] {d : ℕ}
     {g : J → MvPolynomial σ ℝ} {p : MvPolynomial σ ℝ}
     (hp : MemTruncatedQuadraticModule d g p) {x : σ → ℝ}
     (hx : x ∈ basicClosedSet (Set.range g)) : 0 ≤ eval x p :=
   ((basicClosedSet_quadraticModuleClosure (Set.range g)).symm ▸ hx) p hp.mem_quadraticModuleClosure
+
 /-- Non-vacuity and non-tautology witnesses for SOS and truncated quadratic modules. -/
 theorem exists_nontrivial_and_not_sos_and_truncated_qm :
     (∃ (_ : Nontrivial (MvPolynomial (Fin 1) ℝ)) (p : MvPolynomial (Fin 1) ℝ),
@@ -762,6 +848,7 @@ theorem exists_nontrivial_and_not_sos_and_truncated_qm :
       fun h ↦ by have h0 := h.eval_nonneg 0; simp at h0; linarith,
       fun h ↦ by
         have h0 := h.eval_nonneg_of_mem_basicClosedSet (x := 0) (by simp); simp at h0; linarith⟩⟩
+
 /-- Putinar truncation bridge from Archimedean positivity to `MemTruncatedQuadraticModule`. -/
 theorem exists_memTruncatedQuadraticModule_of_forall_eval_pos [Finite σ] [Fintype J]
     {g : J → MvPolynomial σ ℝ}
@@ -803,21 +890,27 @@ variable {σ J : Type*}
 /-- Degree-`2k` moment PSD condition: `0 ≤ L (q ^ 2)` for all `q` with `q.totalDegree ≤ k`. -/
 def IsMomentPSD (k : ℕ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : Prop :=
   ∀ q : MvPolynomial σ ℝ, q.totalDegree ≤ k → 0 ≤ L (q ^ 2)
+
 theorem isMomentPSD_def (k : ℕ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     IsMomentPSD k L = (∀ q : MvPolynomial σ ℝ, q.totalDegree ≤ k → 0 ≤ L (q ^ 2)) := rfl
+
 @[simp, grind =] theorem isMomentPSD_iff {k : ℕ} {L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} :
     IsMomentPSD k L ↔ ∀ q : MvPolynomial σ ℝ, q.totalDegree ≤ k → 0 ≤ L (q ^ 2) := Iff.rfl
+
 /-- Degree-`2k` localizing PSD condition: `0 ≤ L (q ^ 2 * g)` for `2 * deg q + deg g ≤ 2 * k`. -/
 def IsLocalizingPSD (k : ℕ) (g : MvPolynomial σ ℝ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : Prop :=
   ∀ q : MvPolynomial σ ℝ, 2 * q.totalDegree + g.totalDegree ≤ 2 * k → 0 ≤ L (q ^ 2 * g)
+
 theorem isLocalizingPSD_def (k : ℕ) (g : MvPolynomial σ ℝ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     IsLocalizingPSD k g L =
       (∀ q : MvPolynomial σ ℝ, 2 * q.totalDegree + g.totalDegree ≤ 2 * k → 0 ≤ L (q ^ 2 * g)) :=
   rfl
+
 @[simp, grind =] theorem isLocalizingPSD_iff {k : ℕ} {g : MvPolynomial σ ℝ}
     {L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} : IsLocalizingPSD k g L ↔
       ∀ q : MvPolynomial σ ℝ, 2 * q.totalDegree + g.totalDegree ≤ 2 * k → 0 ≤ L (q ^ 2 * g) :=
   Iff.rfl
+
 /-- Positivity pairing between moment/localizing PSD functionals and truncated quadratic modules. -/
 theorem nonneg_of_memTruncatedQuadraticModule [Fintype J] {k : ℕ} {g : J → MvPolynomial σ ℝ}
     {L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} (hM : IsMomentPSD k L)
@@ -829,43 +922,51 @@ theorem nonneg_of_memTruncatedQuadraticModule [Fintype J] {k : ℕ} {g : J → M
     (Finset.sum_nonneg fun j _ ↦ ?_)
   obtain ⟨_, q, hq, hsj⟩ := hs j
   rw [hsj, Finset.sum_mul, map_sum]; exact Finset.sum_nonneg fun i _ ↦ hLoc j (q i) (hq i)
+
 /-- Degree-`2k` Putinar SOS dual feasibility for `w` with respect to generators `g` and `gB`. -/
 def IsDegree2kSOSDualFeasible [Fintype J] {I : Type*} [Fintype I] (k : ℕ)
     (g : J → MvPolynomial σ ℝ) (gB : I → MvPolynomial σ ℝ) (w : MvPolynomial σ ℝ) : Prop :=
   w.totalDegree ≤ 2 * k ∧
     MemTruncatedQuadraticModule (2 * k) g (w - 1) ∧ MemTruncatedQuadraticModule (2 * k) gB w
+
 theorem isDegree2kSOSDualFeasible_def [Fintype J] {I : Type*} [Fintype I] (k : ℕ)
     (g : J → MvPolynomial σ ℝ) (gB : I → MvPolynomial σ ℝ) (w : MvPolynomial σ ℝ) :
     IsDegree2kSOSDualFeasible k g gB w = (w.totalDegree ≤ 2 * k ∧
       MemTruncatedQuadraticModule (2 * k) g (w - 1) ∧ MemTruncatedQuadraticModule (2 * k) gB w) :=
   rfl
+
 @[simp, grind =] theorem isDegree2kSOSDualFeasible_iff [Fintype J] {I : Type*} [Fintype I]
     {k : ℕ} {g : J → MvPolynomial σ ℝ} {gB : I → MvPolynomial σ ℝ} {w : MvPolynomial σ ℝ} :
     IsDegree2kSOSDualFeasible k g gB w ↔ w.totalDegree ≤ 2 * k ∧
       MemTruncatedQuadraticModule (2 * k) g (w - 1) ∧ MemTruncatedQuadraticModule (2 * k) gB w :=
   Iff.rfl
+
 theorem isDegree2kSOSDualFeasible_one [Fintype J] {I : Type*} [Fintype I] (k : ℕ)
     (g : J → MvPolynomial σ ℝ) (gB : I → MvPolynomial σ ℝ) :
     IsDegree2kSOSDualFeasible k g gB 1 :=
   ⟨by simp, by simpa using memTruncatedQuadraticModule_zero (2 * k) g,
     memTruncatedQuadraticModule_one (2 * k) gB⟩
+
 theorem IsDegree2kSOSDualFeasible.mono [Fintype J] {I : Type*} [Fintype I] {k₁ k₂ : ℕ}
     (hk : k₁ ≤ k₂) {g : J → MvPolynomial σ ℝ} {gB : I → MvPolynomial σ ℝ}
     {w : MvPolynomial σ ℝ} (hw : IsDegree2kSOSDualFeasible k₁ g gB w) :
     IsDegree2kSOSDualFeasible k₂ g gB w :=
   ⟨hw.1.trans (by omega), hw.2.1.mono (by omega), hw.2.2.mono (by omega)⟩
+
 /-- Degree-`2k` Moment SDP primal feasibility for `(Lμ, Lμ_hat)` with respect to `LB`. -/
 def IsDegree2kMomentPrimalFeasible {I : Type*} (k : ℕ) (g : J → MvPolynomial σ ℝ)
     (gB : I → MvPolynomial σ ℝ) (LB Lμ Lμ_hat : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : Prop :=
   IsMomentPSD k Lμ ∧ (∀ j, IsLocalizingPSD k (g j) Lμ) ∧
     IsMomentPSD k Lμ_hat ∧ (∀ i, IsLocalizingPSD k (gB i) Lμ_hat) ∧
     (∀ p : MvPolynomial σ ℝ, p.totalDegree ≤ 2 * k → Lμ p + Lμ_hat p = LB p)
+
 theorem isDegree2kMomentPrimalFeasible_def {I : Type*} (k : ℕ) (g : J → MvPolynomial σ ℝ)
     (gB : I → MvPolynomial σ ℝ) (LB Lμ Lμ_hat : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     IsDegree2kMomentPrimalFeasible k g gB LB Lμ Lμ_hat =
       (IsMomentPSD k Lμ ∧ (∀ j, IsLocalizingPSD k (g j) Lμ) ∧
         IsMomentPSD k Lμ_hat ∧ (∀ i, IsLocalizingPSD k (gB i) Lμ_hat) ∧
         (∀ p : MvPolynomial σ ℝ, p.totalDegree ≤ 2 * k → Lμ p + Lμ_hat p = LB p)) := rfl
+
 @[simp, grind =] theorem isDegree2kMomentPrimalFeasible_iff {I : Type*} {k : ℕ}
     {g : J → MvPolynomial σ ℝ} {gB : I → MvPolynomial σ ℝ}
     {LB Lμ Lμ_hat : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} :
@@ -873,6 +974,7 @@ theorem isDegree2kMomentPrimalFeasible_def {I : Type*} (k : ℕ) (g : J → MvPo
       IsMomentPSD k Lμ ∧ (∀ j, IsLocalizingPSD k (g j) Lμ) ∧
         IsMomentPSD k Lμ_hat ∧ (∀ i, IsLocalizingPSD k (gB i) Lμ_hat) ∧
         (∀ p : MvPolynomial σ ℝ, p.totalDegree ≤ 2 * k → Lμ p + Lμ_hat p = LB p) := Iff.rfl
+
 /-- Non-vacuity and non-tautology witnesses for Moment–SOS feasibility predicates. -/
 theorem exists_nontrivial_and_not_moment_sos_feasible :
     (∃ (_ : Nontrivial (MvPolynomial (Fin 1) ℝ)) (w : MvPolynomial (Fin 1) ℝ),
@@ -896,6 +998,7 @@ theorem exists_nontrivial_and_not_moment_sos_feasible :
       fun _ _ ↦ by simp, fun _ _ _ ↦ by simp, fun _ _ ↦ by simp⟩,
     ⟨inferInstance, ev0, fun h ↦ by have h1 := h 1 (by simp); simp [ev0] at h1; linarith,
       fun h ↦ by have h1 := h 1 (by simp); simp [ev0] at h1; linarith⟩⟩
+
 /-- Weak Moment–SOS inequality for feasible pairs: `Lμ 1 ≤ LB w`. -/
 theorem momentPrimal_le_sosDual [Fintype J] {I : Type*} [Fintype I] {k : ℕ}
     {g : J → MvPolynomial σ ℝ} {gB : I → MvPolynomial σ ℝ}
@@ -906,24 +1009,29 @@ theorem momentPrimal_le_sosDual [Fintype J] {I : Type*} [Fintype I] {k : ℕ}
   rw [map_sub] at h1
   have h2 : 0 ≤ Lμ_hat w := nonneg_of_memTruncatedQuadraticModule hMom.2.2.1 hMom.2.2.2.1 hSOS.2.2
   linarith [hMom.2.2.2.2 w hSOS.1]
+
 /-- Optimal value `d_k^\star` of the degree-`2k` Putinar SOS dual relaxation. -/
 noncomputable def sosDualVolumeOptValue [Fintype J] {I : Type*} [Fintype I] (k : ℕ)
     (g : J → MvPolynomial σ ℝ) (gB : I → MvPolynomial σ ℝ) (LB : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : ℝ :=
   sInf {r : ℝ | ∃ w : MvPolynomial σ ℝ, IsDegree2kSOSDualFeasible k g gB w ∧ r = LB w}
+
 theorem sosDualVolumeOptValue_def [Fintype J] {I : Type*} [Fintype I] (k : ℕ)
     (g : J → MvPolynomial σ ℝ) (gB : I → MvPolynomial σ ℝ) (LB : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     sosDualVolumeOptValue k g gB LB =
       sInf {r : ℝ | ∃ w : MvPolynomial σ ℝ, IsDegree2kSOSDualFeasible k g gB w ∧ r = LB w} := rfl
+
 /-- Optimal value `p_k^\star` of the degree-`2k` Moment SDP primal relaxation. -/
 noncomputable def momentPrimalVolumeOptValue {I : Type*} (k : ℕ) (g : J → MvPolynomial σ ℝ)
     (gB : I → MvPolynomial σ ℝ) (LB : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) : ℝ :=
   sSup {r : ℝ | ∃ Lμ Lμ_hat : MvPolynomial σ ℝ →ₗ[ℝ] ℝ,
     IsDegree2kMomentPrimalFeasible k g gB LB Lμ Lμ_hat ∧ r = Lμ 1}
+
 theorem momentPrimalVolumeOptValue_def {I : Type*} (k : ℕ) (g : J → MvPolynomial σ ℝ)
     (gB : I → MvPolynomial σ ℝ) (LB : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     momentPrimalVolumeOptValue k g gB LB =
       sSup {r : ℝ | ∃ Lμ Lμ_hat : MvPolynomial σ ℝ →ₗ[ℝ] ℝ,
         IsDegree2kMomentPrimalFeasible k g gB LB Lμ Lμ_hat ∧ r = Lμ 1} := rfl
+
 /-- Degree monotonicity of the SOS dual hierarchy: `d_{k₂}^\star ≤ d_{k₁}^\star` for `k₁ ≤ k₂`. -/
 theorem sosDualVolumeOptValue_anti [Fintype J] {I : Type*} [Fintype I] {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
     {g : J → MvPolynomial σ ℝ} {gB : I → MvPolynomial σ ℝ} {LB : MvPolynomial σ ℝ →ₗ[ℝ] ℝ}
@@ -931,6 +1039,7 @@ theorem sosDualVolumeOptValue_anti [Fintype J] {I : Type*} [Fintype I] {k₁ k�
     sosDualVolumeOptValue k₂ g gB LB ≤ sosDualVolumeOptValue k₁ g gB LB :=
   csInf_le_csInf hbdd ⟨LB 1, 1, isDegree2kSOSDualFeasible_one k₁ g gB, rfl⟩
     fun _ ⟨w, hw, hr⟩ ↦ ⟨w, hw.mono hk, hr⟩
+
 /-- Weak Moment–SOS duality: `p_k^\star ≤ d_k^\star` when primal feasible. -/
 theorem momentPrimalVolumeOptValue_le_sosDualVolumeOptValue [Fintype J] {I : Type*} [Fintype I]
     {k : ℕ} {g : J → MvPolynomial σ ℝ} {gB : I → MvPolynomial σ ℝ}
@@ -941,6 +1050,7 @@ theorem momentPrimalVolumeOptValue_le_sosDualVolumeOptValue [Fintype J] {I : Typ
   csSup_le ⟨Lμ₀ 1, Lμ₀, Lμ_hat₀, h₀, rfl⟩ fun _ ⟨_, _, hMom, hr⟩ ↦
     hr ▸ le_csInf ⟨LB 1, 1, isDegree2kSOSDualFeasible_one k g gB, rfl⟩
       fun _ ⟨_, hSOS, hs⟩ ↦ hs ▸ momentPrimal_le_sosDual hMom hSOS
+
 /-- Convergence of the Putinar SOS dual volume hierarchy under Archimedean quadratic modules. -/
 theorem tendsto_sosDualVolumeOptValue [Fintype J] {I : Type*} [Fintype I] {n : ℕ}
     {vol : MeasureTheory.Measure (Fin n → ℝ)} {g : J → MvPolynomial (Fin n) ℝ}

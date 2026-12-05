@@ -74,6 +74,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Angular-frequency Fourier transform `f̂(k) = ∫ x, exp(-i ⟪k, x⟫_ℝ) f(x) dx`. -/
 @[expose] def angularFourier (f : EuclideanSpace ℝ ι → ℂ) (k : EuclideanSpace ℝ ι) : ℂ :=
   ∫ x : EuclideanSpace ℝ ι, Complex.exp (-Complex.I * (⟪k, x⟫_ℝ : ℂ)) * f x
+
 theorem angularFourier_def (f : EuclideanSpace ℝ ι → ℂ) (k : EuclideanSpace ℝ ι) :
     angularFourier f k =
       ∫ x : EuclideanSpace ℝ ι, Complex.exp (-Complex.I * (⟪k, x⟫_ℝ : ℂ)) * f x := rfl
@@ -93,6 +94,7 @@ theorem angularFourier_eq_fourier (f : EuclideanSpace ℝ ι → ℂ) (k : Eucli
 
 @[simp, grind =] theorem angularFourier_zero_freq (f : EuclideanSpace ℝ ι → ℂ) :
     angularFourier f 0 = ∫ x : EuclideanSpace ℝ ι, f x := by simp [angularFourier_def]
+
 @[simp, grind =] theorem angularFourier_zero (k : EuclideanSpace ℝ ι) :
     angularFourier (0 : EuclideanSpace ℝ ι → ℂ) k = 0 := by simp [angularFourier_def]
 
@@ -137,15 +139,21 @@ variable {ι : Type*}
 
 /-- Canonical embedding of `m : ι → ℤ` into `EuclideanSpace ℝ ι`. -/
 @[expose] def intLatticeVec (m : ι → ℤ) : EuclideanSpace ℝ ι := WithLp.toLp 2 (fun i ↦ (m i : ℝ))
+
 theorem intLatticeVec_def (m : ι → ℤ) : intLatticeVec m = WithLp.toLp 2 (fun i ↦ (m i : ℝ)) := rfl
+
 @[simp, grind =] theorem intLatticeVec_ofLp_apply (m : ι → ℤ) (i : ι) :
     (intLatticeVec m).ofLp i = (m i : ℝ) := rfl
+
 @[simp, grind =] theorem intLatticeVec_zero : intLatticeVec (0 : ι → ℤ) = 0 := by
   ext i; simp [intLatticeVec_def]
+
 @[simp, grind =] theorem intLatticeVec_neg (m : ι → ℤ) : intLatticeVec (-m) = -intLatticeVec m := by
   ext i; simp [intLatticeVec_def]
+
 @[simp, grind =] theorem intLatticeVec_add (m n : ι → ℤ) :
     intLatticeVec (m + n) = intLatticeVec m + intLatticeVec n := by ext i; simp [intLatticeVec_def]
+
 @[simp, grind =] theorem intLatticeVec_sub (m n : ι → ℤ) :
     intLatticeVec (m - n) = intLatticeVec m - intLatticeVec n := by ext i; simp [intLatticeVec_def]
 
@@ -155,24 +163,32 @@ theorem intLatticeVec_injective : Function.Injective (intLatticeVec (ι := ι)) 
 
 /-- Canonical embedding of `m : ι → ℤ` onto `2π ℤ^ι` inside `EuclideanSpace ℝ ι`. -/
 @[expose] def twoPiLatticeVec (m : ι → ℤ) : EuclideanSpace ℝ ι := (2 * Real.pi) • intLatticeVec m
+
 theorem twoPiLatticeVec_def (m : ι → ℤ) : twoPiLatticeVec m = (2 * Real.pi) • intLatticeVec m := rfl
+
 @[simp, grind =] theorem twoPiLatticeVec_ofLp_apply (m : ι → ℤ) (i : ι) :
     (twoPiLatticeVec m).ofLp i = 2 * Real.pi * (m i : ℝ) := rfl
+
 @[simp, grind =] theorem twoPiLatticeVec_zero : twoPiLatticeVec (0 : ι → ℤ) = 0 := by
   simp [twoPiLatticeVec_def]
+
 @[simp, grind =] theorem twoPiLatticeVec_neg (m : ι → ℤ) :
     twoPiLatticeVec (-m) = -twoPiLatticeVec m := by simp [twoPiLatticeVec_def]
+
 @[simp, grind =] theorem twoPiLatticeVec_add (m n : ι → ℤ) :
     twoPiLatticeVec (m + n) = twoPiLatticeVec m + twoPiLatticeVec n := by
   simp [twoPiLatticeVec_def, smul_add]
+
 @[simp, grind =] theorem twoPiLatticeVec_sub (m n : ι → ℤ) :
     twoPiLatticeVec (m - n) = twoPiLatticeVec m - twoPiLatticeVec n := by
   simp [twoPiLatticeVec_def, smul_sub]
 
 private def euclidToTorus (y : EuclideanSpace ℝ ι) : UnitAddTorus ι :=
   fun i ↦ (y.ofLp i : UnitAddCircle)
+
 private theorem euclidToTorus_def (y : EuclideanSpace ℝ ι) :
     euclidToTorus y = fun i ↦ (y.ofLp i : UnitAddCircle) := rfl
+
 private theorem isQuotientMap_euclidToTorus : Topology.IsQuotientMap (euclidToTorus (ι := ι)) :=
   TauCeti.UnitAddTorus.isOpenQuotientMap_coe.isQuotientMap.comp
     (EuclideanSpace.equiv ι ℝ).toHomeomorph.isQuotientMap
@@ -194,15 +210,19 @@ variable [Fintype ι]
 @[simp, grind =] theorem inner_intLatticeVec_left (m : ι → ℤ) (y : EuclideanSpace ℝ ι) :
     ⟪intLatticeVec m, y⟫_ℝ = ∑ i, (m i : ℝ) * y.ofLp i := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, mul_comm]
+
 @[simp, grind =] theorem inner_intLatticeVec_right (x : EuclideanSpace ℝ ι) (m : ι → ℤ) :
     ⟪x, intLatticeVec m⟫_ℝ = ∑ i, x.ofLp i * (m i : ℝ) := by
   rw [real_inner_comm, inner_intLatticeVec_left]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 @[simp, grind =] theorem inner_twoPiLatticeVec_left (m : ι → ℤ) (y : EuclideanSpace ℝ ι) :
     ⟪twoPiLatticeVec m, y⟫_ℝ = 2 * Real.pi * ∑ i, (m i : ℝ) * y.ofLp i := by
   rw [twoPiLatticeVec_def, real_inner_smul_left, inner_intLatticeVec_left]
+
 @[simp, grind =] theorem inner_twoPiLatticeVec_right (x : EuclideanSpace ℝ ι) (m : ι → ℤ) :
     ⟪x, twoPiLatticeVec m⟫_ℝ = 2 * Real.pi * ∑ i, x.ofLp i * (m i : ℝ) := by
   rw [twoPiLatticeVec_def, real_inner_smul_right, inner_intLatticeVec_right]
+
 @[simp, grind =] theorem angularFourier_twoPiLatticeVec (f : EuclideanSpace ℝ ι → ℂ) (m : ι → ℤ) :
     angularFourier f (twoPiLatticeVec m) = 𝓕 f (intLatticeVec m) := by
   have h2pi : (2 * Real.pi : ℝ) ≠ 0 := by positivity
@@ -433,32 +453,41 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Matrix quadratic form `xᵀ A x = dotProduct x (A.mulVec x)` on `ι → ℝ`. -/
 @[expose] def quadForm (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ := dotProduct x (A.mulVec x)
+
 theorem quadForm_def (A : Matrix ι ι ℝ) (x : ι → ℝ) : quadForm A x = dotProduct x (A.mulVec x) :=
   rfl
 
 /-- Multivariate quadratic Gaussian `g_A(x) = exp(-xᵀ A x)` on `EuclideanSpace ℝ ι`. -/
 @[expose] def quadGaussian (A : Matrix ι ι ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   Real.exp (-quadForm A x.ofLp)
+
 theorem quadGaussian_def (A : Matrix ι ι ℝ) (x : EuclideanSpace ℝ ι) :
     quadGaussian A x = Real.exp (-quadForm A x.ofLp) := rfl
 
 @[simp, grind =] theorem quadForm_zero (A : Matrix ι ι ℝ) : quadForm A 0 = 0 := by
   simp [quadForm_def]
+
 @[simp, grind =] theorem quadForm_zero_matrix (x : ι → ℝ) :
     quadForm (0 : Matrix ι ι ℝ) x = 0 := by simp [quadForm_def]
+
 @[simp, grind =] theorem quadForm_one [DecidableEq ι] (x : ι → ℝ) :
     quadForm (1 : Matrix ι ι ℝ) x = x ⬝ᵥ x := by simp [quadForm_def]
+
 @[simp, grind =] theorem quadForm_neg (A : Matrix ι ι ℝ) (x : ι → ℝ) :
     quadForm A (-x) = quadForm A x := by
   simp [quadForm_def, mulVec_neg, neg_dotProduct, dotProduct_neg]
+
 @[simp, grind =] theorem quadForm_smul (A : Matrix ι ι ℝ) (c : ℝ) (x : ι → ℝ) :
     quadForm A (c • x) = c ^ 2 * quadForm A x := by
   rw [quadForm_def, quadForm_def, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul,
     smul_eq_mul]; ring
+
 @[simp, grind =] theorem quadForm_smul_matrix (c : ℝ) (A : Matrix ι ι ℝ) (x : ι → ℝ) :
     quadForm (c • A) x = c * quadForm A x := by simp [quadForm_def, smul_mulVec, dotProduct_smul]
+
 @[simp, grind =] theorem quadForm_neg_matrix (A : Matrix ι ι ℝ) (x : ι → ℝ) :
     quadForm (-A) x = -quadForm A x := by simp [quadForm_def, neg_mulVec, dotProduct_neg]
+
 @[simp, grind =] theorem quadForm_transpose (A : Matrix ι ι ℝ) (x : ι → ℝ) :
     quadForm Aᵀ x = quadForm A x := by
   rw [quadForm_def, quadForm_def, dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
@@ -497,6 +526,7 @@ private lemma posDef_smul_real [Finite ι] {A : Matrix ι ι ℝ} (hA : A.PosDef
 
 @[simp, grind =] theorem quadGaussian_zero (A : Matrix ι ι ℝ) : quadGaussian A 0 = 1 := by
   simp [quadGaussian_def]
+
 @[simp, grind =] theorem quadGaussian_neg (A : Matrix ι ι ℝ) (x : EuclideanSpace ℝ ι) :
     quadGaussian A (-x) = quadGaussian A x := by simp [quadGaussian_def]
 
@@ -1132,6 +1162,7 @@ section ExamplesAndSharpness
 /-- Non-diagonal symmetric `2 × 2` Cartan matrix of root system `A₂`. -/
 @[expose] def cartanA2Matrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else -1
+
 theorem cartanA2Matrix_def :
     cartanA2Matrix = Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else -1 := rfl
 

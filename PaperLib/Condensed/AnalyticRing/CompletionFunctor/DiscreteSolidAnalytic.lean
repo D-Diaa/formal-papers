@@ -449,6 +449,7 @@ private lemma isSolid_finFree (R : Type (u + 1)) [Ring R] (F : FintypeCat.{u}) :
     ((_root_.Condensed.SolidStability.finFreeIsoDiscrete.{u} R).app F).symm
 
 private abbrev ptFin : FintypeCat.{u} := FintypeCat.of PUnit.{u + 1}
+
 private abbrev ptProf : Profinite.{u} := FintypeCat.toProfinite.obj ptFin.{u}
 
 private noncomputable def ptHomProfinite {X : Profinite.{u}} (x : X) : ptProf.{u} ⟶ X :=

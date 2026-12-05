@@ -352,6 +352,7 @@ def IsC8SubformStabilizer :
 @[simp, grind =] theorem isC8SubformStabilizer_unitary (n : ℕ)
     (S₈ : Subgroup (ProjectiveGammaLinearGroup n (GaloisField p (2 * f)))) :
     IsC8SubformStabilizer (.unitary n) p f S₈ ↔ False := Iff.rfl
+
 /-- Characterization of `Aschbacher.IsC8SubformStabilizer` for the orthogonal families. -/
 @[simp, grind =] theorem isC8SubformStabilizer_orthogonal (ε : OrthogonalSign) (n : ℕ)
     (S₈ : Subgroup (ProjectiveGammaLinearGroup n (GaloisField p f))) :
@@ -519,24 +520,31 @@ variable (spec : ClassicalSpaceSpec) (p f : ℕ) [Fact p.Prime]
 /-- Simplification of `IsInClass .c1Reducible` to `IsInAschbacherC1`. -/
 @[simp, grind =] theorem isInClass_c1Reducible_iff :
     IsInClass .c1Reducible spec p f G H ↔ IsInAschbacherC1 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c2Imprimitive` to `IsInAschbacherC2`. -/
 @[simp, grind =] theorem isInClass_c2Imprimitive_iff :
     IsInClass .c2Imprimitive spec p f G H ↔ IsInAschbacherC2 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c3FieldExtension` to `IsInAschbacherC3`. -/
 @[simp, grind =] theorem isInClass_c3FieldExtension_iff :
     IsInClass .c3FieldExtension spec p f G H ↔ IsInAschbacherC3 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c4TensorProduct` to `IsInAschbacherC4`. -/
 @[simp, grind =] theorem isInClass_c4TensorProduct_iff :
     IsInClass .c4TensorProduct spec p f G H ↔ IsInAschbacherC4 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c5Subfield` to `IsInAschbacherC5`. -/
 @[simp, grind =] theorem isInClass_c5Subfield_iff :
     IsInClass .c5Subfield spec p f G H ↔ IsInAschbacherC5 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c6SymplecticType` to `IsInAschbacherC6`. -/
 @[simp, grind =] theorem isInClass_c6SymplecticType_iff :
     IsInClass .c6SymplecticType spec p f G H ↔ IsInAschbacherC6 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c7TensorInduced` to `IsInAschbacherC7`. -/
 @[simp, grind =] theorem isInClass_c7TensorInduced_iff :
     IsInClass .c7TensorInduced spec p f G H ↔ IsInAschbacherC7 spec p f G H := Iff.rfl
+
 /-- Simplification of `IsInClass .c8ClassicalSubform` to `IsInAschbacherC8`. -/
 @[simp, grind =] theorem isInClass_c8ClassicalSubform_iff :
     IsInClass .c8ClassicalSubform spec p f G H ↔ IsInAschbacherC8 spec p f G H := Iff.rfl

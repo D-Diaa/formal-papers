@@ -476,9 +476,13 @@ private def sdRes (a : ℕ) :
 /-! ### 4. Tensor Resolution of `KleinTwo` and Explicit Degree-`≤ 3` Chain Map -/
 
 private abbrev T2Alg := MonoidAlgebra (ZMod 2) KleinTwo
+
 private def t2S : KleinTwo := (Multiplicative.ofAdd (1 : ZMod 2), 1)
+
 private def t2Z : KleinTwo := (1, Multiplicative.ofAdd (1 : ZMod 2))
+
 private def t2Ds : T2Alg := 1 + maSingle t2S
+
 private def t2Dz : T2Alg := 1 + maSingle t2Z
 
 private lemma t2S_sq : t2S * t2S = 1 := by

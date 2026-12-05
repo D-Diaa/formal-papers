@@ -77,11 +77,14 @@ theorem mk (nonempty : (I ⟨k, Nat.lt_succ_self k⟩).Nonempty)
 
 /-- The top level `I k` of a partial-isomorphism system is nonempty. -/
 theorem nonempty (hI : IsPartialIsoSystem k I) : (I ⟨k, Nat.lt_succ_self k⟩).Nonempty := hI.1
+
 /-- Levels of a partial-isomorphism system are downward inclusive. -/
 theorem antitone (hI : IsPartialIsoSystem k I) : ∀ ⦃i j : Fin (k + 1)⦄, i ≤ j → I j ⊆ I i := hI.2.1
+
 /-- Forth extension property of a partial-isomorphism system. -/
 theorem forth (hI : IsPartialIsoSystem k I) :
     ∀ (i : Fin k), ∀ f ∈ I i.succ, ∀ x : M, ∃ g ∈ I i.castSucc, f ≤ g ∧ x ∈ g.dom := hI.2.2.1
+
 /-- Back extension property of a partial-isomorphism system. -/
 theorem back (hI : IsPartialIsoSystem k I) :
     ∀ (i : Fin k), ∀ f ∈ I i.succ, ∀ y : N, ∃ g ∈ I i.castSucc, f ≤ g ∧ y ∈ g.cod := hI.2.2.2
@@ -417,14 +420,17 @@ theorem of_equiv {L : Language.{u, v}} {M : Type w} {N : Type w'}
 /-- Reflexivity of `EFDuplicatorWins`. -/
 @[refl] theorem refl (L : Language.{u, v}) (k : ℕ) (M : Type w) [L.Structure M] :
     EFDuplicatorWins L k M M := of_equiv (Language.Equiv.refl L M) k
+
 /-- Symmetry of `EFDuplicatorWins`. -/
 @[symm] theorem symm {L : Language.{u, v}} {k : ℕ} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (h : EFDuplicatorWins L k M N) :
     EFDuplicatorWins L k N M := let ⟨_, hI⟩ := h; ⟨_, hI.symm⟩
+
 /-- Downward monotonicity of `EFDuplicatorWins` in the number of rounds. -/
 theorem mono {L : Language.{u, v}} {k₁ k₂ : ℕ} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (h : EFDuplicatorWins L k₂ M N) (hk : k₁ ≤ k₂) :
     EFDuplicatorWins L k₁ M N := let ⟨_, hI⟩ := h; ⟨_, hI.mono hk⟩
+
 /-- Transport `EFDuplicatorWins` along `L`-isomorphisms on both structures. -/
 theorem congr {L : Language.{u, v}} {k : ℕ}
     {M₁ : Type w} {M₂ : Type w''} {N₁ : Type w'} {N₂ : Type w₃}
@@ -467,21 +473,26 @@ namespace RankKElemEquiv
 
 @[refl] theorem refl (L : Language.{u, v}) (k : ℕ) (M : Type w) [L.Structure M] :
     RankKElemEquiv L k M M := fun _ _ ↦ Iff.rfl
+
 @[symm] theorem symm {L : Language.{u, v}} {k : ℕ} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (h : RankKElemEquiv L k M N) :
     RankKElemEquiv L k N M := fun φ hφ ↦ (h φ hφ).symm
+
 @[trans] theorem trans {L : Language.{u, v}} {k : ℕ} {M : Type w} {P : Type w''} {N : Type w'}
     [L.Structure M] [L.Structure P] [L.Structure N]
     (h₁ : RankKElemEquiv L k M P) (h₂ : RankKElemEquiv L k P N) :
     RankKElemEquiv L k M N := fun φ hφ ↦ (h₁ φ hφ).trans (h₂ φ hφ)
+
 theorem mono {L : Language.{u, v}} {k₁ k₂ : ℕ} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (h : RankKElemEquiv L k₂ M N) (hk : k₁ ≤ k₂) :
     RankKElemEquiv L k₁ M N := fun φ hφ ↦ h φ (hφ.trans hk)
+
 theorem of_equiv {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) (k : ℕ) : RankKElemEquiv L k M N :=
   rankKElemEquiv_iff_boundedRankEquiv.mpr (by
     simpa only [Subsingleton.elim (e ∘ (Fin.elim0 : Fin 0 → M)) Fin.elim0] using
       Equiv.boundedRankEquiv e k Fin.elim0)
+
 theorem congr {L : Language.{u, v}} {k : ℕ}
     {M₁ : Type w} {M₂ : Type w''} {N₁ : Type w'} {N₂ : Type w₃}
     [L.Structure M₁] [L.Structure M₂] [L.Structure N₁] [L.Structure N₂]
@@ -597,18 +608,25 @@ namespace DisjointSum
 
 @[simp] theorem equivSum_inl {M₁ : Type w} {M₂ : Type w'} (x : M₁) :
     equivSum M₁ M₂ (.inl x) = .inl x := rfl
+
 @[simp] theorem equivSum_inr {M₁ : Type w} {M₂ : Type w'} (y : M₂) :
     equivSum M₁ M₂ (.inr y) = .inr y := rfl
+
 @[simp] theorem equivSum_symm_inl {M₁ : Type w} {M₂ : Type w'} (x : M₁) :
     (equivSum M₁ M₂).symm (.inl x) = .inl x := rfl
+
 @[simp] theorem equivSum_symm_inr {M₁ : Type w} {M₂ : Type w'} (y : M₂) :
     (equivSum M₁ M₂).symm (.inr y) = .inr y := rfl
+
 theorem inl_injective {M₁ : Type w} {M₂ : Type w'} :
     Function.Injective (@DisjointSum.inl M₁ M₂) := fun _ _ h ↦ by cases h; rfl
+
 theorem inr_injective {M₁ : Type w} {M₂ : Type w'} :
     Function.Injective (@DisjointSum.inr M₁ M₂) := fun _ _ h ↦ by cases h; rfl
+
 @[simp] theorem inl_ne_inr {M₁ : Type w} {M₂ : Type w'} (x : M₁) (y : M₂) :
     DisjointSum.inl x ≠ DisjointSum.inr y := fun h ↦ by cases h
+
 @[simp] theorem inr_ne_inl {M₁ : Type w} {M₂ : Type w'} (y : M₂) (x : M₁) :
     DisjointSum.inr y ≠ DisjointSum.inl x := fun h ↦ by cases h
 

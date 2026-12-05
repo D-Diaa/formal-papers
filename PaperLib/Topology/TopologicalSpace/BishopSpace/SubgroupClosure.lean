@@ -80,14 +80,18 @@ variable {G : Type u} [Group G]
 /-- Uncurried group commutator map `p ↦ p.1 * p.2 * p.1⁻¹ * p.2⁻¹` on `G × G`. -/
 @[expose]
 def commutatorMap (p : G × G) : G := p.1 * p.2 * p.1⁻¹ * p.2⁻¹
+
 theorem commutatorMap_def (p : G × G) : commutatorMap p = p.1 * p.2 * p.1⁻¹ * p.2⁻¹ := rfl
+
 @[simp, grind =] theorem commutatorMap_apply (p : G × G) :
     commutatorMap p = p.1 * p.2 * p.1⁻¹ * p.2⁻¹ := rfl
 
 /-- Curried group commutator `commutatorLeft x y = x * y * x⁻¹ * y⁻¹`. -/
 @[expose]
 def commutatorLeft (x y : G) : G := commutatorMap (x, y)
+
 theorem commutatorLeft_def (x y : G) : commutatorLeft x y = commutatorMap (x, y) := rfl
+
 @[simp, grind =] theorem commutatorLeft_apply (x y : G) :
     commutatorLeft x y = x * y * x⁻¹ * y⁻¹ := rfl
 
@@ -108,13 +112,17 @@ theorem commutatorLeft_eq_one_comm {x y : G} :
 /-- Inner conjugation map `conjBy x y = x * y * x⁻¹` by a fixed element `x : G`. -/
 @[expose]
 def conjBy (x y : G) : G := x * y * x⁻¹
+
 theorem conjBy_def (x y : G) : conjBy x y = x * y * x⁻¹ := rfl
+
 @[simp, grind =] theorem conjBy_apply (x y : G) : conjBy x y = x * y * x⁻¹ := rfl
 
 /-- Conjugation orbit map `conjAt x y = y * x * y⁻¹` at a fixed basepoint `x : G`. -/
 @[expose]
 def conjAt (x y : G) : G := y * x * y⁻¹
+
 theorem conjAt_def (x y : G) : conjAt x y = y * x * y⁻¹ := rfl
+
 @[simp, grind =] theorem conjAt_apply (x y : G) : conjAt x y = y * x * y⁻¹ := rfl
 
 /-- `conjBy` and `conjAt` are transposes of each other: `conjBy x y = conjAt y x`. -/
@@ -355,8 +363,10 @@ variable {G : Type u} [Group G]
 /-- Conjugation transporter `{x : G | ∀ v ∈ H, v * x * v⁻¹ ∈ H}` of a subset `H ⊆ G`. -/
 @[expose]
 def conjTransporter (H : Set G) : Set G := {x : G | ∀ v ∈ H, v * x * v⁻¹ ∈ H}
+
 theorem conjTransporter_def (H : Set G) :
     conjTransporter H = {x : G | ∀ v ∈ H, v * x * v⁻¹ ∈ H} := rfl
+
 @[grind =] theorem mem_conjTransporter_iff {H : Set G} {x : G} :
     x ∈ conjTransporter H ↔ ∀ v ∈ H, v * x * v⁻¹ ∈ H := Iff.rfl
 

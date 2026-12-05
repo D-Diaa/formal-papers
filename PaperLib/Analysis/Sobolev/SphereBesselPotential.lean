@@ -50,19 +50,25 @@ section
 /-- Bessel spectral weight `(1 + λ_{m, ℓ})^{1/2}` on `TauCeti.Mostow.SphereHarmonicIdx m`. -/
 def sphereBesselWeight (m : ℕ) (idx : SphereHarmonicIdx m) : ℝ :=
   Real.sqrt (1 + sphereEigenvalue m idx.1)
+
 theorem sphereBesselWeight_def (m : ℕ) (idx : SphereHarmonicIdx m) :
     sphereBesselWeight m idx = Real.sqrt (1 + sphereEigenvalue m idx.1) := (rfl)
+
 theorem one_le_sphereBesselWeight (m : ℕ) (idx : SphereHarmonicIdx m) :
     1 ≤ sphereBesselWeight m idx :=
   Real.one_le_sqrt.mpr (by linarith [TauCeti.Mostow.sphereEigenvalue_nonneg m idx.1])
+
 theorem sphereBesselWeight_pos (m : ℕ) (idx : SphereHarmonicIdx m) :
     0 < sphereBesselWeight m idx := zero_lt_one.trans_le (one_le_sphereBesselWeight m idx)
+
 @[simp, grind =] theorem sphereBesselWeight_sq (m : ℕ) (idx : SphereHarmonicIdx m) :
     sphereBesselWeight m idx ^ 2 = 1 + sphereEigenvalue m idx.1 :=
   Real.sq_sqrt (by linarith [TauCeti.Mostow.sphereEigenvalue_nonneg m idx.1])
+
 theorem sphereBesselWeight_zero_deg {m : ℕ} {idx : SphereHarmonicIdx m} (hdeg : idx.1 = 0) :
     sphereBesselWeight m idx = 1 := by
   rw [sphereBesselWeight_def, hdeg, TauCeti.Mostow.sphereEigenvalue_zero, add_zero, Real.sqrt_one]
+
 @[simp, grind =] theorem sphereBesselWeight_rpow_two_mul (m : ℕ) (idx : SphereHarmonicIdx m)
     (p : ℝ) : sphereBesselWeight m idx ^ (2 * p) = (1 + sphereEigenvalue m idx.1) ^ p := by
   rw [Real.rpow_mul (sphereBesselWeight_pos m idx).le, Real.rpow_two, sphereBesselWeight_sq]
@@ -73,116 +79,148 @@ section
 /-- Intrinsic Bessel-potential fractional Sobolev space $H^s(S^m)$ (`s : ℝ`). -/
 abbrev SphereSobolevSpace (m : ℕ) (s : ℝ) : Type :=
   WeightedHilbertScale (sphereBesselWeight m) (sphereBesselWeight_pos m) s
+
 /-- Canonical orthonormal Hilbert basis of `SphereSobolevSpace m s`. -/
 def sphereSobolevBasis (m : ℕ) (s : ℝ) :
     HilbertBasis (SphereHarmonicIdx m) ℝ (SphereSobolevSpace m s) := WeightedHilbertScale.basis
+
 theorem sphereSobolevBasis_def (m : ℕ) (s : ℝ) :
     sphereSobolevBasis m s = WeightedHilbertScale.basis := (rfl)
+
 @[simp, grind =] theorem repr_sphereSobolevBasis_apply (m : ℕ) (s : ℝ)
     (u : SphereSobolevSpace m s) (idx : SphereHarmonicIdx m) :
     (sphereSobolevBasis m s).repr u idx = sphereBesselWeight m idx ^ s * u.coeff idx :=
   WeightedHilbertScale.repr_basis_apply u idx
+
 /-- Continuous linear Sobolev scale inclusion `H^t(S^m) →L[ℝ] H^s(S^m)` for `s ≤ t`. -/
 def sphereSobolevInclusion {m : ℕ} {s t : ℝ} (hst : s ≤ t) :
     SphereSobolevSpace m t →L[ℝ] SphereSobolevSpace m s :=
   WeightedHilbertScale.inclusionCLM (c := 1) zero_lt_one (one_le_sphereBesselWeight m) hst
+
 theorem sphereSobolevInclusion_def {m : ℕ} {s t : ℝ} (hst : s ≤ t) :
     sphereSobolevInclusion (m := m) hst = WeightedHilbertScale.inclusionCLM (c := 1)
       zero_lt_one (one_le_sphereBesselWeight m) hst := (rfl)
+
 @[simp, grind =] theorem coeff_sphereSobolevInclusion {m : ℕ} {s t : ℝ} (hst : s ≤ t)
     (u : SphereSobolevSpace m t) (idx : SphereHarmonicIdx m) :
     (sphereSobolevInclusion hst u).coeff idx = u.coeff idx :=
   WeightedHilbertScale.coeff_inclusionCLM zero_lt_one (one_le_sphereBesselWeight m) hst u idx
+
 theorem sphereSobolevInclusion_norm_le {m : ℕ} {s t : ℝ} (hst : s ≤ t) :
     ‖sphereSobolevInclusion (m := m) hst‖ ≤ 1 := by
   simpa [sphereSobolevInclusion_def] using
     WeightedHilbertScale.norm_inclusionCLM_le zero_lt_one (one_le_sphereBesselWeight m) hst
+
 theorem sphereSobolevInclusion_injective {m : ℕ} {s t : ℝ} (hst : s ≤ t) :
     Function.Injective (sphereSobolevInclusion (m := m) hst) :=
   WeightedHilbertScale.inclusionCLM_injective zero_lt_one (one_le_sphereBesselWeight m) hst
+
 theorem denseRange_sphereSobolevInclusion {m : ℕ} {s t : ℝ} (hst : s ≤ t) :
     DenseRange (sphereSobolevInclusion (m := m) hst) :=
   WeightedHilbertScale.denseRange_inclusionCLM zero_lt_one (one_le_sphereBesselWeight m) hst
+
 /-- Continuous linear embedding `H^s(S^m) →L[ℝ] L²(S^m)` for `0 ≤ s`. -/
 def sphereSobolevToL2 {m : ℕ} {s : ℝ} (hs : 0 ≤ s) : SphereSobolevSpace m s →L[ℝ]
     Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (m + 1)))).toSphere :=
   WeightedHilbertScale.toAmbientCLM (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1)))
     zero_lt_one (one_le_sphereBesselWeight m) hs
+
 theorem sphereSobolevToL2_def {m : ℕ} {s : ℝ} (hs : 0 ≤ s) : sphereSobolevToL2 (m := m) hs =
     WeightedHilbertScale.toAmbientCLM (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1)))
       zero_lt_one (one_le_sphereBesselWeight m) hs := (rfl)
+
 @[simp, grind =] theorem repr_sphereSobolevToL2 {m : ℕ} {s : ℝ} (hs : 0 ≤ s)
     (u : SphereSobolevSpace m s) (idx : SphereHarmonicIdx m) :
     (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1))).repr
       (sphereSobolevToL2 hs u) idx = u.coeff idx :=
   WeightedHilbertScale.repr_toAmbientCLM _ zero_lt_one (one_le_sphereBesselWeight m) hs u idx
+
 theorem sphereSobolevToL2_injective {m : ℕ} {s : ℝ} (hs : 0 ≤ s) :
     Function.Injective (sphereSobolevToL2 (m := m) hs) :=
   WeightedHilbertScale.toAmbientCLM_injective _ zero_lt_one (one_le_sphereBesselWeight m) hs
+
 theorem denseRange_sphereSobolevToL2 {m : ℕ} {s : ℝ} (hs : 0 ≤ s) :
     DenseRange (sphereSobolevToL2 (m := m) hs) :=
   WeightedHilbertScale.denseRange_toAmbientCLM _ zero_lt_one (one_le_sphereBesselWeight m) hs
+
 theorem norm_sphereSobolevToL2_le {m : ℕ} {s : ℝ} (hs : 0 ≤ s) :
     ‖sphereSobolevToL2 (m := m) hs‖ ≤ 1 := by
   simpa [sphereSobolevToL2_def] using WeightedHilbertScale.norm_toAmbientCLM_le
     (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1))) zero_lt_one
     (one_le_sphereBesselWeight m) hs
+
 /-- Canonical linear isometric equivalence `H^0(S^m) ≃ₗᵢ[ℝ] L²(S^m)` at smoothness order `0`. -/
 def sphereSobolevToL2ZeroEquiv (m : ℕ) : SphereSobolevSpace m 0 ≃ₗᵢ[ℝ]
     Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (m + 1)))).toSphere :=
   WeightedHilbertScale.zeroEquiv (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1)))
+
 theorem sphereSobolevToL2ZeroEquiv_def (m : ℕ) : sphereSobolevToL2ZeroEquiv m =
     WeightedHilbertScale.zeroEquiv (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1))) :=
   (rfl)
+
 @[simp, grind =] theorem repr_sphereSobolevToL2ZeroEquiv (m : ℕ) (u : SphereSobolevSpace m 0)
     (idx : SphereHarmonicIdx m) :
     (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1))).repr
       (sphereSobolevToL2ZeroEquiv m u) idx = u.coeff idx :=
   WeightedHilbertScale.repr_zeroEquiv _ u idx
+
 @[simp, grind =] theorem coeff_sphereSobolevToL2ZeroEquiv_symm (m : ℕ)
     (f : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (m + 1)))).toSphere)
     (idx : SphereHarmonicIdx m) :
     ((sphereSobolevToL2ZeroEquiv m).symm f).coeff idx =
       (sphericalHarmonicToSphereHilbertBasis (σ := Fin (m + 1))).repr f idx :=
   WeightedHilbertScale.zeroEquiv_symm_coeff _ f idx
+
 /-- Finite set of spherical harmonic indices on `S^m` of degree `idx.1 ≤ κ`. -/
 def sphereHarmonicCutoffFinset (m κ : ℕ) : Finset (SphereHarmonicIdx m) :=
   (Finset.range (κ + 1)).sigma fun _ ↦ Finset.univ
+
 theorem sphereHarmonicCutoffFinset_def (m κ : ℕ) : sphereHarmonicCutoffFinset m κ =
     (Finset.range (κ + 1)).sigma fun _ ↦ Finset.univ := (rfl)
+
 @[simp, grind =] theorem mem_sphereHarmonicCutoffFinset_iff {m κ : ℕ}
     {idx : SphereHarmonicIdx m} :
     idx ∈ sphereHarmonicCutoffFinset m κ ↔ idx.1 ≤ κ := by simp [sphereHarmonicCutoffFinset]
+
 /-- Spectral degree-cutoff projection onto degrees `≤ κ` in `SphereSobolevSpace m s`. -/
 def sphereSobolevCutoff (m : ℕ) (s : ℝ) (κ : ℕ) :
     SphereSobolevSpace m s →L[ℝ] SphereSobolevSpace m s :=
   WeightedHilbertScale.projFinset (sphereHarmonicCutoffFinset m κ)
+
 theorem sphereSobolevCutoff_def (m : ℕ) (s : ℝ) (κ : ℕ) : sphereSobolevCutoff m s κ =
     WeightedHilbertScale.projFinset (sphereHarmonicCutoffFinset m κ) := (rfl)
+
 @[simp, grind =] theorem coeff_sphereSobolevCutoff (m : ℕ) (s : ℝ) (κ : ℕ)
     (u : SphereSobolevSpace m s) (idx : SphereHarmonicIdx m) :
     (sphereSobolevCutoff m s κ u).coeff idx = if idx.1 ≤ κ then u.coeff idx else 0 := by
   classical
   simp [sphereSobolevCutoff_def, WeightedHilbertScale.coeff_projFinset]
+
 theorem norm_sphereSobolevCutoff_le (m : ℕ) (s : ℝ) (κ : ℕ) : ‖sphereSobolevCutoff m s κ‖ ≤ 1 :=
   WeightedHilbertScale.norm_projFinset_le (sphereHarmonicCutoffFinset m κ)
+
 theorem norm_sub_sphereSobolevCutoff_sq (m : ℕ) (s : ℝ) (κ : ℕ) (u : SphereSobolevSpace m s) :
     ‖u - sphereSobolevCutoff m s κ u‖ ^ 2 = ‖u‖ ^ 2 - ∑ idx ∈ sphereHarmonicCutoffFinset m κ,
       (1 + sphereEigenvalue m idx.1) ^ s * (u.coeff idx) ^ 2 := by
   rw [sphereSobolevCutoff_def, WeightedHilbertScale.norm_sub_projFinset_sq]
   simp_rw [sphereBesselWeight_rpow_two_mul]
+
 /-- Canonical linear isometric Riesz duality `StrongDual ℝ (H^s(S^m)) ≃ₗᵢ[ℝ] H^{-s}(S^m)`. -/
 def sphereSobolevDuality (m : ℕ) (s : ℝ) :
     StrongDual ℝ (SphereSobolevSpace m s) ≃ₗᵢ[ℝ] SphereSobolevSpace m (-s) :=
   WeightedHilbertScale.dualityEquiv s
+
 theorem sphereSobolevDuality_def (m : ℕ) (s : ℝ) :
     sphereSobolevDuality m s = WeightedHilbertScale.dualityEquiv s := (rfl)
+
 /-- Canonical bilinear duality pairing between `H^s(S^m)` and `H^{-s}(S^m)`. -/
 def sphereSobolevPairing (m : ℕ) (s : ℝ) (u : SphereSobolevSpace m s)
     (v : SphereSobolevSpace m (-s)) : ℝ := WeightedHilbertScale.dualityPairing s u v
+
 theorem sphereSobolevPairing_def (m : ℕ) (s : ℝ) (u : SphereSobolevSpace m s)
     (v : SphereSobolevSpace m (-s)) :
     sphereSobolevPairing m s u v = WeightedHilbertScale.dualityPairing s u v := (rfl)
+
 theorem sphereSobolevPairing_eq_tsum (m : ℕ) (s : ℝ) (u : SphereSobolevSpace m s)
     (v : SphereSobolevSpace m (-s)) :
     sphereSobolevPairing m s u v = ∑' idx, u.coeff idx * v.coeff idx := by
@@ -192,10 +230,12 @@ theorem sphereSobolevPairing_eq_tsum (m : ℕ) (s : ℝ) (u : SphereSobolevSpace
   rw [WeightedHilbertScale.toLpEquiv_apply, WeightedHilbertScale.toLpEquiv_apply,
     RCLike.inner_apply, conj_trivial, mul_mul_mul_comm, ← Real.rpow_add
       (sphereBesselWeight_pos m idx), neg_add_cancel, Real.rpow_zero, one_mul, mul_comm]
+
 @[simp, grind =] theorem sphereSobolevDuality_symm_apply_apply (m : ℕ) (s : ℝ)
     (v : SphereSobolevSpace m (-s)) (u : SphereSobolevSpace m s) :
     (sphereSobolevDuality m s).symm v u = sphereSobolevPairing m s u v :=
   WeightedHilbertScale.dualityEquiv_symm_apply_apply s v u
+
 theorem abs_sphereSobolevPairing_le (m : ℕ) (s : ℝ) (u : SphereSobolevSpace m s)
     (v : SphereSobolevSpace m (-s)) :
     |sphereSobolevPairing m s u v| ≤ ‖u‖ * ‖v‖ := WeightedHilbertScale.abs_dualityPairing_le s u v
@@ -207,31 +247,39 @@ theorem abs_exp_neg_sphereEigenvalue_mul_max_le (m : ℕ) (t : ℝ) (idx : Spher
     |Real.exp (-sphereEigenvalue m idx.1 * max t 0)| ≤ 1 := by
   rw [abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]
   nlinarith [TauCeti.Mostow.sphereEigenvalue_nonneg m idx.1, le_max_right t 0]
+
 /-- Spherical heat semigroup `e^{t Δ_{S^m}}` on `SphereSobolevSpace m s`. -/
 def sphereHeatSemigroup (m : ℕ) (s t : ℝ) : SphereSobolevSpace m s →L[ℝ] SphereSobolevSpace m s :=
   WeightedHilbertScale.diagCLM (fun idx ↦ Real.exp (-sphereEigenvalue m idx.1 * max t 0))
     zero_le_one (abs_exp_neg_sphereEigenvalue_mul_max_le m t)
+
 theorem sphereHeatSemigroup_def (m : ℕ) (s t : ℝ) : sphereHeatSemigroup m s t =
     WeightedHilbertScale.diagCLM (fun idx ↦ Real.exp (-sphereEigenvalue m idx.1 * max t 0))
       zero_le_one (abs_exp_neg_sphereEigenvalue_mul_max_le m t) := (rfl)
+
 @[simp, grind =] theorem coeff_sphereHeatSemigroup (m : ℕ) (s t : ℝ) (u : SphereSobolevSpace m s)
     (idx : SphereHarmonicIdx m) : (sphereHeatSemigroup m s t u).coeff idx =
       Real.exp (-sphereEigenvalue m idx.1 * max t 0) * u.coeff idx :=
   WeightedHilbertScale.coeff_diagCLM _ zero_le_one _ u idx
+
 theorem sphereHeatSemigroup_of_nonpos (m : ℕ) (s : ℝ) {t : ℝ} (ht : t ≤ 0) :
     sphereHeatSemigroup m s t = ContinuousLinearMap.id ℝ (SphereSobolevSpace m s) := by
   ext u idx; simp [max_eq_right ht]
+
 @[simp, grind =] theorem sphereHeatSemigroup_zero (m : ℕ) (s : ℝ) :
     sphereHeatSemigroup m s 0 = ContinuousLinearMap.id ℝ (SphereSobolevSpace m s) :=
   sphereHeatSemigroup_of_nonpos m s le_rfl
+
 theorem sphereHeatSemigroup_add (m : ℕ) (s : ℝ) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (ht₂ : 0 ≤ t₂) :
     (sphereHeatSemigroup m s t₁).comp (sphereHeatSemigroup m s t₂) =
       sphereHeatSemigroup m s (t₁ + t₂) := by
   ext u idx; simp only [ContinuousLinearMap.comp_apply, coeff_sphereHeatSemigroup,
     max_eq_left ht₁, max_eq_left ht₂, max_eq_left (add_nonneg ht₁ ht₂), ← mul_assoc,
     ← Real.exp_add]; congr 2; ring
+
 theorem norm_sphereHeatSemigroup_le (m : ℕ) (s t : ℝ) : ‖sphereHeatSemigroup m s t‖ ≤ 1 :=
   WeightedHilbertScale.norm_diagCLM_le _ zero_le_one _
+
 private lemma rpow_mul_exp_neg_le {y α : ℝ} (hy : 0 ≤ y) (hα : 0 ≤ α) :
     y ^ α * Real.exp (-y) ≤ (α * Real.exp (-1)) ^ α := by
   rcases eq_or_lt_of_le hα with rfl | hα0
@@ -246,6 +294,7 @@ private lemma rpow_mul_exp_neg_le {y α : ℝ} (hy : 0 ≤ y) (hα : 0 ≤ α) :
         Real.exp_mul, ← mul_assoc, ← Real.mul_rpow hα0.le (Real.exp_nonneg _)] at hr
       exact (mul_le_mul_of_nonneg_right hr (Real.exp_nonneg _)).trans_eq
         (by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one])
+
 private lemma one_sub_exp_neg_rpow_le {x μ : ℝ} (hx : 0 ≤ x) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) :
     1 - Real.exp (-x) ≤ x ^ μ := by
   rcases le_or_gt x 1 with hx1 | hx1
@@ -255,6 +304,7 @@ private lemma one_sub_exp_neg_rpow_le {x μ : ℝ} (hx : 0 ≤ x) (hμ0 : 0 ≤ 
         (by simpa using Real.rpow_le_rpow_of_exponent_ge hx0 hx1 hμ1)
   · exact (by linarith [Real.exp_pos (-x)] : 1 - Real.exp (-x) ≤ 1).trans
       (Real.one_le_rpow hx1.le hμ0)
+
 theorem sphereHeatSemigroup_smoothing_bound {m ℓ : ℕ} (hm : 1 ≤ m) (hℓ : 1 ≤ ℓ)
     {γ ρ t : ℝ} (hγρ : γ ≤ ρ) (ht : 0 < t) :
     (1 + sphereEigenvalue m ℓ) ^ (ρ - γ) * Real.exp (-2 * sphereEigenvalue m ℓ * t) ≤
@@ -271,6 +321,7 @@ theorem sphereHeatSemigroup_smoothing_bound {m ℓ : ℕ} (hm : 1 ≤ m) (hℓ :
       (Real.exp_nonneg _)
   exact h1.trans (mul_le_mul_of_nonneg_right (rpow_mul_exp_neg_le (by positivity) hα)
     (Real.rpow_nonneg ht.le _))
+
 theorem sphereHeatSemigroup_eigenvalue_smoothing_bound {m ℓ : ℕ} (hm : 1 ≤ m) (hℓ : 1 ≤ ℓ)
     {γ ρ t : ℝ} (hγρ : γ ≤ ρ) (ht : 0 < t) :
     (1 + sphereEigenvalue m ℓ) ^ ρ * Real.exp (-2 * sphereEigenvalue m ℓ * t) ≤
@@ -281,6 +332,7 @@ theorem sphereHeatSemigroup_eigenvalue_smoothing_bound {m ℓ : ℕ} (hm : 1 ≤
     (1 + sphereEigenvalue m ℓ) ^ γ by rw [← Real.rpow_add hpos, sub_add_cancel], mul_right_comm]
   exact mul_le_mul_of_nonneg_right (sphereHeatSemigroup_smoothing_bound hm hℓ hγρ ht)
     (Real.rpow_nonneg hpos.le _)
+
 private lemma heat_smoothing_multiplier_le {m : ℕ} (hm : 1 ≤ m) (γ ρ : ℝ) {t : ℝ} (ht : 0 < t)
     (idx : SphereHarmonicIdx m) :
     |Real.exp (-sphereEigenvalue m idx.1 * max t 0)| * sphereBesselWeight m idx ^ (ρ - γ) ≤
@@ -310,6 +362,7 @@ private lemma heat_smoothing_multiplier_le {m : ℕ} (hm : 1 ≤ m) (γ ρ : ℝ
     exact (mul_le_mul_of_nonneg_left hw (Real.exp_nonneg _)).trans <| hroot.trans <|
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg ht.le _)).trans
         (mul_le_mul_of_nonneg_left (by linarith) (zero_le_one.trans (le_max_left _ _)))
+
 /-- Parabolic smoothing `e^{t Δ_{S^m}} : H^γ(S^m) →L[ℝ] H^ρ(S^m)` for `t > 0`, `m ≥ 1`. -/
 def sphereHeatSmoothingCLM {m : ℕ} (hm : 1 ≤ m) (γ ρ : ℝ) {t : ℝ} (ht : 0 < t) :
     SphereSobolevSpace m γ →L[ℝ] SphereSobolevSpace m ρ :=
@@ -317,16 +370,19 @@ def sphereHeatSmoothingCLM {m : ℕ} (hm : 1 ≤ m) (γ ρ : ℝ) {t : ℝ} (ht 
     (mul_nonneg (zero_le_one.trans (le_max_left _ _))
       (by linarith [Real.rpow_nonneg ht.le (-max (ρ - γ) 0 / 2)]))
     (heat_smoothing_multiplier_le hm γ ρ ht)
+
 @[simp, grind =] theorem coeff_sphereHeatSmoothingCLM {m : ℕ} (hm : 1 ≤ m) (γ ρ : ℝ)
     {t : ℝ} (ht : 0 < t) (u : SphereSobolevSpace m γ) (idx : SphereHarmonicIdx m) :
     (sphereHeatSmoothingCLM hm γ ρ ht u).coeff idx =
       Real.exp (-sphereEigenvalue m idx.1 * t) * u.coeff idx := by
   rw [sphereHeatSmoothingCLM, WeightedHilbertScale.coeff_diagMap, max_eq_left ht.le]
+
 theorem norm_sphereHeatSmoothingCLM_le {m : ℕ} (hm : 1 ≤ m) (γ ρ : ℝ) {t : ℝ} (ht : 0 < t) :
     ‖sphereHeatSmoothingCLM hm γ ρ ht‖ ≤
       max 1 (((max (ρ - γ) 0) * Real.exp (-1)) ^ (max (ρ - γ) 0 / 2)) *
         (1 + t ^ (-max (ρ - γ) 0 / 2)) :=
   WeightedHilbertScale.norm_diagMap_le _ _ _
+
 theorem norm_sphereHeatSemigroup_sub_le {m : ℕ} {γ ρ t : ℝ} (hγρ : γ ≤ ρ) (hρ2 : ρ ≤ γ + 2)
     (ht : 0 ≤ t) (u : SphereSobolevSpace m ρ) :
     ‖sphereSobolevInclusion hγρ (sphereHeatSemigroup m ρ t u - u)‖ ≤ t ^ ((ρ - γ) / 2) * ‖u‖ := by
@@ -360,6 +416,7 @@ section
 @[simp, grind =] theorem sphereEigenvalue_two (ℓ : ℕ) :
     sphereEigenvalue 2 ℓ = (ℓ : ℝ) * ((ℓ : ℝ) + 1) := by
   rw [TauCeti.Mostow.sphereEigenvalue_def]; push_cast; ring
+
 theorem card_sphereHarmonicIdx_deg_two (ℓ : ℕ) :
     Module.finrank ℝ (sphericalHarmonicToSphereLpSubmodule (Fin 3) ℓ) = 2 * ℓ + 1 := by
   rcases lt_or_ge ℓ 2 with hℓ | hℓ
@@ -374,11 +431,13 @@ theorem card_sphereHarmonicIdx_deg_two (ℓ : ℕ) :
       show e + 4 = (e + 3) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
       show e + 3 = (e + 2) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
       show (e + 2).choose (Nat.succ 1) = (e + 2).choose 2 by rfl]; omega
+
 private lemma tsum_sphereHarmonicIdx_two_const (ℓ : ℕ) (c : ℝ) :
     (∑' _ : Fin (Module.finrank ℝ (sphericalHarmonicToSphereLpSubmodule (Fin (2 + 1)) ℓ)), c) =
       ((2 * ℓ + 1 : ℕ) : ℝ) * c := by
   rw [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     card_sphereHarmonicIdx_deg_two ℓ, nsmul_eq_mul]
+
 theorem sphereEigenvalue_two_tail_rpow_le {κ ℓ : ℕ} (hℓ : κ + 1 ≤ ℓ) {s r : ℝ} (hsr : s ≤ r) :
     (1 + sphereEigenvalue 2 ℓ) ^ s ≤
       (((κ : ℝ) + 1) * ((κ : ℝ) + 2)) ^ (s - r) * (1 + sphereEigenvalue 2 ℓ) ^ r := by
@@ -391,12 +450,14 @@ theorem sphereEigenvalue_two_tail_rpow_le {κ ℓ : ℕ} (hℓ : κ + 1 ≤ ℓ)
     (1 + sphereEigenvalue 2 ℓ) ^ r by rw [← Real.rpow_add hpos, sub_add_cancel] ]
   exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_nonpos hκ_pos hlow (sub_nonpos.mpr hsr))
     (Real.rpow_nonneg hpos.le _)
+
 theorem sphereEigenvalue_two_inv_rpow_le {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
     (1 + sphereEigenvalue 2 ℓ) ^ (-1 : ℝ) ≤ (ℓ : ℝ) ^ (-2 : ℝ) := by
   have hℓ0 : (0 : ℝ) < (ℓ : ℝ) := by exact_mod_cast hℓ
   exact (Real.rpow_le_rpow_of_nonpos (sq_pos_of_pos hℓ0)
     (by rw [sphereEigenvalue_two]; nlinarith) (by norm_num)).trans_eq
     (by rw [← Real.rpow_two (ℓ : ℝ), ← Real.rpow_mul hℓ0.le]; norm_num)
+
 theorem summable_sphereHarmonicIdx_two_rpow {q : ℝ} (hq : 1 < q) :
     Summable (fun idx : SphereHarmonicIdx 2 ↦ ((idx.1 : ℝ) + 1) ^ (-q - 1)) := by
   rw [summable_sigma_of_nonneg (fun _ ↦ by positivity)]
@@ -410,6 +471,7 @@ theorem summable_sphereHarmonicIdx_two_rpow {q : ℝ} (hq : 1 < q) :
     ((2 * ℓ + 1 : ℕ) : ℝ) ≤ 2 * ((ℓ : ℝ) + 1)) (by positivity)).trans_eq <| by
       push_cast; rw [mul_assoc, ← Real.rpow_one_add' (by positivity : 0 ≤ (ℓ : ℝ) + 1)
         (by linarith), show 1 + (-q - 1) = -q by ring, mul_comm]
+
 private lemma nat_tail_rpow_step_le {q : ℝ} (hq : 1 < q) {a : ℝ} (ha : 1 ≤ a) :
     (a + 1) ^ (-q) ≤ (a ^ (1 - q) - (a + 1) ^ (1 - q)) / (q - 1) := by
   have ha0 : 0 < a := zero_lt_one.trans_le ha
@@ -422,6 +484,7 @@ private lemma nat_tail_rpow_step_le {q : ℝ} (hq : 1 < q) {a : ℝ} (ha : 1 ≤
     have h := hslope.symm; rw [add_sub_cancel_left, div_one] at h; linarith,
     mul_div_cancel_left₀ _ (by linarith)]
   exact Real.rpow_le_rpow_of_nonpos (ha0.trans hc.1) hc.2.le (by linarith)
+
 theorem tsum_tail_sphereHarmonicIdx_two_rpow_le {q : ℝ} (hq : 1 < q) {κ : ℕ} (hκ : 1 ≤ κ) :
     (∑' idx : {idx : SphereHarmonicIdx 2 // κ + 1 ≤ idx.1}, (idx.1.1 : ℝ) ^ (-q - 1)) ≤
       (3 / (q - 1)) * (κ : ℝ) ^ (1 - q) := by
@@ -480,6 +543,7 @@ theorem tsum_tail_sphereHarmonicIdx_two_rpow_le {q : ℝ} (hq : 1 < q) {κ : ℕ
       exact mul_le_mul_of_nonneg_left
         (by linarith [show 0 ≤ (((κ + N : ℕ) : ℝ)) ^ (1 - q) by positivity])
         (div_nonneg (by norm_num) (by linarith))
+
 theorem tsum_tail_sphereHarmonicIdx_two_rpow_neg_add_two_le {α : ℝ} (hα : 0 < α)
     {κ : ℕ} (hκ : 1 ≤ κ) :
     (∑' idx : {idx : SphereHarmonicIdx 2 // κ + 1 ≤ idx.1}, (idx.1.1 : ℝ) ^ (-α - 2)) ≤
@@ -494,43 +558,61 @@ section
 /-- Rational single-step multiplier `1 - λ h` (`fwd = true`) or `(1 + λ h)⁻¹` (`fwd = false`). -/
 def eulerRationalStep (fwd : Bool) (lam h : ℝ) : ℝ :=
   if fwd then 1 - lam * h else (1 + lam * h)⁻¹
+
 theorem eulerRationalStep_def (fwd : Bool) (lam h : ℝ) :
     eulerRationalStep fwd lam h = if fwd then 1 - lam * h else (1 + lam * h)⁻¹ := (rfl)
+
 @[simp, grind =] theorem eulerRationalStep_true (lam h : ℝ) :
     eulerRationalStep true lam h = 1 - lam * h := (rfl)
+
 @[simp, grind =] theorem eulerRationalStep_false (lam h : ℝ) :
     eulerRationalStep false lam h = (1 + lam * h)⁻¹ := (rfl)
+
 /-- Exponential decay rate factor `1` (`fwd = true`) or `(1 + max Cc 0)⁻¹` (`fwd = false`). -/
 def eulerDecayRate (fwd : Bool) (Cc : ℝ) : ℝ := if fwd then 1 else (1 + max Cc 0)⁻¹
+
 theorem eulerDecayRate_def (fwd : Bool) (Cc : ℝ) :
     eulerDecayRate fwd Cc = if fwd then 1 else (1 + max Cc 0)⁻¹ := (rfl)
+
 @[simp, grind =] theorem eulerDecayRate_true (Cc : ℝ) : eulerDecayRate true Cc = 1 := (rfl)
+
 @[simp, grind =] theorem eulerDecayRate_false (Cc : ℝ) :
     eulerDecayRate false Cc = (1 + max Cc 0)⁻¹ := (rfl)
+
 theorem eulerDecayRate_pos (fwd : Bool) (Cc : ℝ) : 0 < eulerDecayRate fwd Cc := by
   cases fwd <;> [exact inv_pos.mpr (by linarith [le_max_right Cc 0]); exact zero_lt_one]
+
 theorem eulerDecayRate_le_one (fwd : Bool) (Cc : ℝ) : eulerDecayRate fwd Cc ≤ 1 := by
   cases fwd <;> [exact inv_le_one_of_one_le₀ (by linarith [le_max_right Cc 0]); exact le_rfl]
+
 /-- Index shift `0` (`fwd = true`) or `1` (`fwd = false`) in discrete Duhamel convolutions. -/
 def eulerConvShift (fwd : Bool) : ℕ := if fwd then 0 else 1
+
 theorem eulerConvShift_def (fwd : Bool) : eulerConvShift fwd = if fwd then 0 else 1 := (rfl)
+
 @[simp, grind =] theorem eulerConvShift_true : eulerConvShift true = 0 := (rfl)
+
 @[simp, grind =] theorem eulerConvShift_false : eulerConvShift false = 1 := (rfl)
+
 theorem eulerRationalStep_nonneg {fwd : Bool} {lam h : ℝ} (hlam : 0 ≤ lam) (hh : 0 ≤ h)
     (hfwd : fwd = true → lam * h ≤ 1) : 0 ≤ eulerRationalStep fwd lam h := by
   cases fwd <;> [exact inv_nonneg.mpr (by nlinarith); exact sub_nonneg.mpr (hfwd rfl)]
+
 theorem eulerRationalStep_le_one {fwd : Bool} {lam h : ℝ} (hlam : 0 ≤ lam) (hh : 0 ≤ h) :
     eulerRationalStep fwd lam h ≤ 1 := by
   cases fwd <;> [exact inv_le_one_of_one_le₀ (by nlinarith);
     (simp only [eulerRationalStep_true]; nlinarith)]
+
 theorem eulerRationalStep_true_le_exp (lam h : ℝ) :
     eulerRationalStep true lam h ≤ Real.exp (-lam * h) := by
   simp only [eulerRationalStep_true]; linarith [Real.add_one_le_exp (-lam * h)]
+
 theorem eulerRationalStep_le_exp_mul_exp {fwd : Bool} {lam h Cc : ℝ} (hlam : 0 ≤ lam)
     (hh : 0 ≤ h) (hCc : lam * h ≤ Cc) :
     eulerRationalStep fwd lam h ≤ Real.exp Cc * Real.exp (-lam * h) := by
   rw [← Real.exp_add]
   exact (eulerRationalStep_le_one hlam hh).trans (Real.one_le_exp (by linarith))
+
 theorem eulerRationalStep_le_exp_decay {fwd : Bool} {lam h Cc : ℝ} (hlam : 0 ≤ lam) (hh : 0 ≤ h)
     (hCc : lam * h ≤ Cc) :
     eulerRationalStep fwd lam h ≤ Real.exp (-eulerDecayRate fwd Cc * lam * h) := by
@@ -545,6 +627,7 @@ theorem eulerRationalStep_le_exp_decay {fwd : Bool} {lam h Cc : ℝ} (hlam : 0 �
       div_le_div_of_nonneg_left hx (by linarith) (by linarith [hCc.trans (le_max_left Cc 0)])
     exact h1.trans (Real.exp_le_exp.mpr ((neg_le_neg h2).trans_eq (by dsimp [x]; ring)))
   · simp only [eulerDecayRate_true, neg_one_mul]; exact eulerRationalStep_true_le_exp lam h
+
 private lemma euler_one_step_abs_le {fwd : Bool} {x μ : ℝ} (hx : 0 ≤ x)
     (hfwd : fwd = true → x ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) :
     |Real.exp (-x) - eulerRationalStep fwd x 1| ≤ x ^ (1 + μ) := by
@@ -568,6 +651,7 @@ private lemma euler_one_step_abs_le {fwd : Bool} {x μ : ℝ} (hx : 0 ≤ x)
       exact (by linarith [Real.exp_pos (-x), inv_le_one_of_one_le₀ (by linarith : 1 ≤ 1 + x)] :
         (1 + x)⁻¹ - Real.exp (-x) ≤ 1).trans (Real.one_le_rpow hx1.le (by linarith))
     · exfalso; linarith [hfwd rfl]
+
 private lemma pow_sub_pow_abs_le {a b M : ℝ} (ha0 : 0 ≤ a) (hb0 : 0 ≤ b) (ha : a ≤ M)
     (hb : b ≤ M) : ∀ k : ℕ, |a ^ k - b ^ k| ≤ (k : ℝ) * M ^ (k - 1) * |a - b|
   | 0 => by simp
@@ -582,6 +666,7 @@ private lemma pow_sub_pow_abs_le {a b M : ℝ} (ha0 : 0 ≤ a) (hb0 : 0 ≤ b) (
         rw [abs_mul, abs_mul, abs_of_nonneg (pow_nonneg ha0 _), abs_of_nonneg hb0])
     exact htri.trans <| (add_le_add (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha0 ha _)
       (abs_nonneg _)) (mul_le_mul ih hb hb0 (by positivity))).trans_eq (by push_cast; ring)
+
 theorem eulerRationalStep_pow_sub_exp_abs_le {fwd : Bool} {lam h Cc μ : ℝ} (hlam : 0 ≤ lam)
     (hh : 0 ≤ h) (hCc : lam * h ≤ Cc) (hfwd : fwd = true → Cc ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1)
     (k : ℕ) :
@@ -603,6 +688,7 @@ theorem eulerRationalStep_pow_sub_exp_abs_le {fwd : Bool} {lam h Cc μ : ℝ} (h
     (mul_le_mul_of_nonneg_left h1 (by positivity))).trans_eq ?_
   rw [← Real.exp_nat_mul, show ((k - 1 : ℕ) : ℝ) * (-eulerDecayRate fwd Cc * lam * h) =
     -eulerDecayRate fwd Cc * lam * (((k - 1 : ℕ) : ℝ) * h) by ring]; ring
+
 theorem eulerRationalStep_true_pow_sub_exp_abs_le {lam h μ : ℝ} (hlam : 0 ≤ lam) (hh : 0 ≤ h)
     (hCc : lam * h ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) (k : ℕ) :
     |Real.exp (-lam * ((k : ℝ) * h)) - eulerRationalStep true lam h ^ k| ≤
@@ -610,11 +696,13 @@ theorem eulerRationalStep_true_pow_sub_exp_abs_le {lam h μ : ℝ} (hlam : 0 ≤
   simpa only [eulerDecayRate_true, neg_one_mul] using
     eulerRationalStep_pow_sub_exp_abs_le (fwd := true) (Cc := 1) hlam hh hCc (fun _ ↦ le_rfl)
       hμ0 hμ1 k
+
 /-- Explicit constant in `eulerRationalStep_weighted_init_error_le`. -/
 def eulerWeightedInitConst (fwd : Bool) (Cc μ γ ρ : ℝ) (a : ℕ) : ℝ :=
   let c := eulerDecayRate fwd Cc; let κ := (a : ℝ) * c / 2
   let β := ((a : ℝ) - min (a : ℝ) (γ + ρ)) + (a : ℝ) * μ
   Real.exp (κ * max Cc 0) * κ ^ (-β) * (β * Real.exp (-1)) ^ β
+
 theorem eulerRationalStep_weighted_init_error_le {fwd : Bool} {lam h Cc μ γ ρ : ℝ} {a k : ℕ}
     (hlam : 1 ≤ lam) (hh : 0 < h) (hCc : lam * h ≤ Cc) (hfwd : fwd = true → Cc ≤ 1)
     (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) (hρ : 0 ≤ ρ) (ha : 1 ≤ a) (hk : 1 ≤ k) :
@@ -682,6 +770,7 @@ theorem eulerRationalStep_weighted_init_error_le {fwd : Bool} {lam h Cc μ γ ρ
     (Real.exp_nonneg (κ * max Cc 0))) (by positivity :
     0 ≤ h ^ ((a : ℝ) * μ) * tk ^ (m1 - (a : ℝ) * μ) * lam ^ (min ((a : ℝ) - ρ) γ))
   dsimp only [eulerWeightedInitConst, c, κ, β, m1] at h1 h2 ⊢; linarith
+
 private lemma exp_geom_bounds {y M : ℝ} (hy : 0 < y) (hM : y ≤ M) (k : ℕ) :
     let r := Real.exp (-y)
     (∑ m ∈ Finset.range k, r ^ m) ≤ (1 + M) / y ∧
@@ -727,6 +816,7 @@ private lemma exp_geom_bounds {y M : ℝ} (hy : 0 < y) (hM : y ≤ M) (k : ℕ) 
     exact hdom.trans (((le_div_iff₀' hpos).mpr hle2).trans_eq (by rw [div_eq_mul_inv]; ring))
   refine ⟨(h0 k).trans hinv, (h1 k).trans (pow_le_pow_left₀ (by positivity) hinv 2),
     h2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hinv 3) (by norm_num))⟩
+
 private lemma euler_conv_pointwise_abs_le {fwd : Bool} {lam h Cc μ s : ℝ} {k j : ℕ}
     (hlam : 0 < lam) (hh : 0 < h) (hCc : lam * h ≤ Cc) (hfwd : fwd = true → Cc ≤ 1)
     (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) (hj1 : 1 ≤ j) (hjk : j ≤ k)
@@ -798,6 +888,7 @@ private lemma euler_conv_pointwise_abs_le {fwd : Bool} {lam h Cc μ s : ℝ} {k 
     show Real.exp (-a) - eulerRationalStep fwd lam h ^ n =
       (Real.exp (-a) - Real.exp (-b)) + (Real.exp (-b) - eulerRationalStep fwd lam h ^ n) by ring]
   exact (abs_add_le _ _).trans (add_le_add hI1 hI2)
+
 private lemma conv_sum_bound {k : ℕ} {f g₂ : ℕ → ℝ} {a₁ a₂ r₁ r₂ C₁ C₂ h : ℝ}
     (hh : 0 < h) (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hg₁ : (∑ m ∈ Finset.range k, r₁ ^ m) ≤ C₁)
     (hg₂ : (∑ m ∈ Finset.range k, g₂ m * r₂ ^ m) ≤ C₂)
@@ -820,6 +911,7 @@ private lemma conv_sum_bound {k : ℕ} {f g₂ : ℕ → ℝ} {a₁ a₂ r₁ r�
         by rw [Finset.mem_range] at hm; omega⟩, by rw [Finset.mem_range] at hm; omega⟩)
       (fun _ _ ↦ rfl)
   rw [hbij, Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+
 private lemma integral_Icc_sub_le {h B : ℝ} {j : ℕ} (hh : 0 < h) (hj : 1 ≤ j)
     {φ : ℝ → ℝ} (hcont : Continuous φ)
     (hpt : ∀ s ∈ Icc (((j - 1 : ℕ) : ℝ) * h) ((j : ℝ) * h), φ s ≤ B) :
@@ -829,10 +921,12 @@ private lemma integral_Icc_sub_le {h B : ℝ} {j : ℕ} (hh : 0 < h) (hj : 1 ≤
   have hint := intervalIntegral.integral_mono_on (by linarith) (hcont.intervalIntegrable _ _)
     (intervalIntegrable_const (μ := volume)) hpt
   rwa [intervalIntegral.integral_const, smul_eq_mul, hab_eq] at hint
+
 /-- Explicit constant in `eulerRationalStep_conv_l2_error_le`. -/
 def eulerConvL2Const (fwd : Bool) (Cc : ℝ) : ℝ :=
   let c := eulerDecayRate fwd Cc; let M := max Cc 0
   (1 + 2 * M) + 4 * Real.exp (2 * c * M) * ((1 + 2 * c * M) / (2 * c)) ^ 3
+
 theorem eulerRationalStep_conv_l2_error_le {fwd : Bool} {lam h Cc μ : ℝ} (hlam : 0 < lam)
     (hh : 0 < h) (hCc : lam * h ≤ Cc) (hfwd : fwd = true → Cc ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1)
     (k : ℕ) :
@@ -885,10 +979,12 @@ theorem eulerRationalStep_conv_l2_error_le {fwd : Bool} {lam h Cc μ : ℝ} (hla
     show h ^ (2 + 2 * μ) = h ^ (2 * μ) * h ^ (2 : ℝ) by
       rw [← Real.rpow_add hh]; congr 1; ring, Real.rpow_ofNat, Real.rpow_two]
   dsimp [eulerConvL2Const, c, M]; field_simp [hc0.ne', hlam.ne', hh.ne']; ring
+
 /-- Explicit constant in `eulerRationalStep_conv_l1_error_le`. -/
 def eulerConvL1Const (fwd : Bool) (Cc : ℝ) (a : ℕ) : ℝ :=
   let c := eulerDecayRate fwd Cc; let M := max Cc 0
   (a : ℝ) * ((1 + M) + Real.exp (c * M) * ((1 + c * M) / c) ^ 2)
+
 theorem eulerRationalStep_conv_l1_error_le {fwd : Bool} {lam h Cc μ : ℝ} (hlam : 0 < lam)
     (hh : 0 < h) (hCc : lam * h ≤ Cc) (hfwd : fwd = true → Cc ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1)
     (a k : ℕ) :
@@ -957,6 +1053,7 @@ theorem nontrivial_sphereSobolevSpace_two (s : ℝ) : Nontrivial (SphereSobolevS
       (hpos := sphereBesselWeight_pos 2) (p := s) idx0‖ = 1 := by
     rw [WeightedHilbertScale.norm_mode, sphereBesselWeight_zero_deg rfl, Real.one_rpow]
   rw [← h, norm_zero] at hnorm; norm_num at hnorm
+
 @[simp, grind =] theorem sphereBesselWeight_two_deg_one_zero :
     sphereBesselWeight 2 ⟨1, ⟨0, by simp⟩⟩ = Real.sqrt 3 := by
   rw [sphereBesselWeight_def, TauCeti.Mostow.sphereEigenvalue_one]; norm_num

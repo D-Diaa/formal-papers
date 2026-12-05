@@ -41,49 +41,64 @@ section TraceDistanceAndFidelity
 variable {𝕜 m : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
 /-- Quantum trace distance `T(ρ, σ) = (1 / 2) ‖ρ - σ‖₁`. -/
 def quantumTraceDist (ρ σ : Matrix m m 𝕜) : ℝ := (1 / 2 : ℝ) * Matrix.schattenNorm 1 (ρ - σ)
+
 /-- Definitional equality for `quantumTraceDist`. -/
 theorem quantumTraceDist_def : (quantumTraceDist (𝕜 := 𝕜) (m := m)) =
     fun ρ σ ↦ (1 / 2 : ℝ) * Matrix.schattenNorm 1 (ρ - σ) := by rfl
+
 /-- Applied formula for `quantumTraceDist`. -/
 @[simp, grind =] theorem quantumTraceDist_apply (ρ σ : Matrix m m 𝕜) :
     quantumTraceDist ρ σ = (1 / 2 : ℝ) * Matrix.schattenNorm 1 (ρ - σ) := by rfl
+
 /-- Nonnegativity of `quantumTraceDist`. -/
 theorem quantumTraceDist_nonneg (ρ σ : Matrix m m 𝕜) : 0 ≤ quantumTraceDist ρ σ :=
   mul_nonneg (by norm_num) (Matrix.schattenNorm_nonneg 1 (ρ - σ))
+
 /-- Uhlmann–Jozsa root fidelity `√F(ρ, σ) = ‖√ρ √σ‖₁ = Tr √(√ρ σ √ρ)`. -/
 def uhlmannRootFidelity (ρ σ : Matrix m m 𝕜) : ℝ := Matrix.schattenNorm 1 (CFC.sqrt ρ * CFC.sqrt σ)
+
 /-- Definitional equality for `uhlmannRootFidelity`. -/
 theorem uhlmannRootFidelity_def : (uhlmannRootFidelity (𝕜 := 𝕜) (m := m)) =
     fun ρ σ ↦ Matrix.schattenNorm 1 (CFC.sqrt ρ * CFC.sqrt σ) := by rfl
+
 /-- Applied formula for `uhlmannRootFidelity`. -/
 @[simp, grind =] theorem uhlmannRootFidelity_apply (ρ σ : Matrix m m 𝕜) :
     uhlmannRootFidelity ρ σ = Matrix.schattenNorm 1 (CFC.sqrt ρ * CFC.sqrt σ) := by rfl
+
 /-- Nonnegativity of `uhlmannRootFidelity`. -/
 theorem uhlmannRootFidelity_nonneg (ρ σ : Matrix m m 𝕜) : 0 ≤ uhlmannRootFidelity ρ σ :=
   Matrix.schattenNorm_nonneg 1 (CFC.sqrt ρ * CFC.sqrt σ)
+
 /-- Squared Uhlmann–Jozsa quantum fidelity `F(ρ, σ) = (√F(ρ, σ))²`. -/
 def uhlmannFidelity (ρ σ : Matrix m m 𝕜) : ℝ := uhlmannRootFidelity ρ σ ^ 2
+
 /-- Definitional equality for `uhlmannFidelity`. -/
 theorem uhlmannFidelity_def :
     (uhlmannFidelity (𝕜 := 𝕜) (m := m)) = fun ρ σ ↦ uhlmannRootFidelity ρ σ ^ 2 := by rfl
+
 /-- Applied formula for `uhlmannFidelity`. -/
 @[simp, grind =] theorem uhlmannFidelity_apply (ρ σ : Matrix m m 𝕜) :
     uhlmannFidelity ρ σ = uhlmannRootFidelity ρ σ ^ 2 := by rfl
+
 /-- Nonnegativity of `uhlmannFidelity`. -/
 theorem uhlmannFidelity_nonneg (ρ σ : Matrix m m 𝕜) : 0 ≤ uhlmannFidelity ρ σ := sq_nonneg _
+
 /-- Square root of `uhlmannFidelity` recovers `uhlmannRootFidelity`. -/
 theorem sqrt_uhlmannFidelity (ρ σ : Matrix m m 𝕜) :
     Real.sqrt (uhlmannFidelity ρ σ) = uhlmannRootFidelity ρ σ :=
   Real.sqrt_sq (uhlmannRootFidelity_nonneg ρ σ)
+
 private lemma schattenNorm_one_eq_traceNorm (A : Matrix m m 𝕜) :
     Matrix.schattenNorm 1 A = A.traceNorm := by
   rw [Matrix.schattenNorm_one, Matrix.traceNorm_eq_sum_singularValues]
+
 private lemma exists_unitary_re_trace_mul_eq_schattenNorm_one (A : Matrix m m 𝕜) :
     ∃ W : Matrix.unitaryGroup m 𝕜,
       RCLike.re (A * (W : Matrix m m 𝕜)).trace = Matrix.schattenNorm 1 A := by
   obtain ⟨P, hP, hPA⟩ := Matrix.exists_unitary_mul_posSemidef A
   exact ⟨⟨P, hP⟩, by rw [Matrix.trace_mul_comm, ← hPA.traceNorm_eq_re_trace,
     Matrix.traceNorm_unitary_mul ⟨P, hP⟩ A, schattenNorm_one_eq_traceNorm]⟩
+
 private lemma cfc_diagonal_ofReal (f : ℝ → ℝ) (d : m → ℝ) :
     cfc f (Matrix.diagonal fun i : m ↦ (d i : 𝕜)) = Matrix.diagonal fun i : m ↦ (f (d i) : 𝕜) := by
   set D : Matrix m m 𝕜 := Matrix.diagonal fun i : m ↦ (d i : 𝕜)
@@ -94,6 +109,7 @@ private lemma cfc_diagonal_ofReal (f : ℝ → ℝ) (d : m → ℝ) :
     ext k; by_cases h : k = j <;> simp [e, Matrix.mulVec_diagonal, h, RCLike.real_smul_eq_coe_mul]
   apply Matrix.toEuclideanLin.injective; apply e.ext; intro j
   rw [hD.toEuclideanLin_cfc_apply_of_apply_eq_smul f (hdiag d j), hdiag (fun i ↦ f (d i)) j]
+
 private lemma cfc_sqrt_diagonal_ofReal {d : m → ℝ} (hd : ∀ i, 0 ≤ d i) :
     CFC.sqrt (Matrix.diagonal fun i : m ↦ (d i : 𝕜)) =
       Matrix.diagonal fun i : m ↦ (Real.sqrt (d i) : 𝕜) := by
@@ -103,6 +119,7 @@ private lemma cfc_sqrt_diagonal_ofReal {d : m → ℝ} (hd : ∀ i, 0 ≤ d i) :
   ext i j; by_cases hij : i = j
   · subst hij; simp [← RCLike.ofReal_mul, Real.mul_self_sqrt (hd i)]
   · simp [hij]
+
 private lemma schattenNorm_one_mul_conjTranspose_le (X Y : Matrix m m 𝕜) :
     Matrix.schattenNorm 1 (X * Yᴴ) ≤ Matrix.schattenNorm 2 X * Matrix.schattenNorm 2 Y := by
   obtain ⟨W, hW⟩ := exists_unitary_re_trace_mul_eq_schattenNorm_one (X * Yᴴ)
@@ -125,6 +142,7 @@ private lemma schattenNorm_one_mul_conjTranspose_le (X Y : Matrix m m 𝕜) :
         Real.sum_mul_le_sqrt_mul_sqrt Finset.univ _ _
     _ = Matrix.schattenNorm 2 X * Matrix.schattenNorm 2 Y := by
         rw [h2 B, h2 X, Matrix.schattenNorm_unitary_mul 2 W⁻¹ Y, mul_comm]
+
 /-- For density matrices `ρ` and `σ`, `T(ρ, σ) ≤ 1`. -/
 theorem quantumTraceDist_le_one {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : quantumTraceDist ρ σ ≤ 1 := by
@@ -133,6 +151,7 @@ theorem quantumTraceDist_le_one {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMat
     simpa [sub_eq_add_neg, Matrix.traceNorm_neg] using Matrix.traceNorm_add_le ρ (-σ)
   rw [hρ.posSemidef.traceNorm_eq_re_trace, hσ.posSemidef.traceNorm_eq_re_trace,
     hρ.re_trace, hσ.re_trace] at htri; linarith
+
 /-- For density matrices `ρ` and `σ`, `√F(ρ, σ) ≤ 1`. -/
 theorem uhlmannRootFidelity_le_one {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : uhlmannRootFidelity ρ σ ≤ 1 := by
@@ -147,6 +166,7 @@ theorem uhlmannRootFidelity_le_one {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensity
   rw [uhlmannRootFidelity_apply]
   rwa [(Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg σ)).isHermitian.eq,
     h2 hρ, h2 hσ, mul_one] at hcs
+
 /-- For density matrices `ρ` and `σ`, `F(ρ, σ) ≤ 1`. -/
 theorem uhlmannFidelity_le_one {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : uhlmannFidelity ρ σ ≤ 1 := by
@@ -177,6 +197,7 @@ private lemma convexOn_bregman_nonneg {s : Set ℝ} {f f' : ℝ → ℝ} (hf : C
       rw [show (1 - t) • y + t • x = y + t * (x - y) by simp; ring] at hc
       simp only [smul_eq_mul] at hc; rw [div_le_iff₀ ht.1]; linarith
     linarith [le_of_tendsto htend hev]
+
 private lemma strictConvexOn_bregman_pos {s : Set ℝ} {f f' : ℝ → ℝ} (hf : StrictConvexOn ℝ s f)
     (hderiv : ∀ x ∈ s, HasDerivAt f (f' x) x) {x y : ℝ} (hx : x ∈ s) (hy : y ∈ s) (hxy : x ≠ y) :
     0 < f x - f y - (x - y) * f' y := by
@@ -188,6 +209,7 @@ private lemma strictConvexOn_bregman_pos {s : Set ℝ} {f f' : ℝ → ℝ} (hf 
   have hconv := convexOn_bregman_nonneg hf.convexOn hderiv hmid hy
   rw [show (mid - y) * f' y = (1 / 2 : ℝ) * ((x - y) * f' y) by
     simp only [mid, smul_eq_mul]; ring] at hconv; linarith
+
 /-- Spectral doubly-stochastic representation of the Klein Bregman trace functional. -/
 theorem klein_trace_eq_sum {A B : Matrix m m 𝕜} (hA : A.IsHermitian) (hB : B.IsHermitian)
     (f f' : ℝ → ℝ) : RCLike.re (cfc f A - cfc f B - (A - B) * cfc f' B).trace =
@@ -222,6 +244,7 @@ theorem klein_trace_eq_sum {A B : Matrix m m 𝕜} (hA : A.IsHermitian) (hB : B.
     hcol (fun j ↦ f (hB.eigenvalues j)), hcol (fun j ↦ hB.eigenvalues j * f' (hB.eigenvalues j))]
   simp only [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+
 /-- **Klein's trace inequality**: `0 ≤ Re Tr(f(A) - f(B) - (A - B) f'(B))`. -/
 theorem klein_trace_inequality {A B : Matrix m m 𝕜} (hA : A.IsHermitian) (hB : B.IsHermitian)
     {s : Set ℝ} {f f' : ℝ → ℝ} (hf : ConvexOn ℝ s f) (hderiv : ∀ x ∈ s, HasDerivAt f (f' x) x)
@@ -230,6 +253,7 @@ theorem klein_trace_inequality {A B : Matrix m m 𝕜} (hA : A.IsHermitian) (hB 
   rw [klein_trace_eq_sum hA hB f f']
   exact Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
     mul_nonneg (sq_nonneg _) (convexOn_bregman_nonneg hf hderiv (hAs i) (hBs j))
+
 /-- **Equality characterization in Klein's trace inequality** for strictly convex `f`. -/
 theorem klein_trace_inequality_eq_zero_iff {A B : Matrix m m 𝕜} (hA : A.IsHermitian)
     (hB : B.IsHermitian) {s : Set ℝ} {f f' : ℝ → ℝ} (hf : StrictConvexOn ℝ s f)
@@ -262,6 +286,7 @@ theorem klein_trace_inequality_eq_zero_iff {A B : Matrix m m 𝕜} (hA : A.IsHer
     · simp [hinner]
     · rw [heig i j hinner, sub_self]
   exact sub_eq_zero.mp (Matrix.toEuclideanLin.injective (by simpa using hlin))
+
 private lemma klein_mul_log_trace_eq_re_relativeEntropy {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) (hσ_pd : σ.PosDef) :
     RCLike.re (cfc (fun x : ℝ ↦ x * Real.log x) ρ - cfc (fun x : ℝ ↦ x * Real.log x) σ -
@@ -278,11 +303,13 @@ private lemma klein_mul_log_trace_eq_re_relativeEntropy {ρ σ : Matrix m m 𝕜
       ρ * (cfc Real.log ρ - cfc Real.log σ) - (ρ - σ) by
         simp only [mul_add, sub_mul, mul_sub, mul_one]; abel,
     Matrix.trace_sub, Matrix.trace_sub, hρ.trace, hσ.trace, sub_self, sub_zero]
+
 private lemma hasDerivAt_mul_log_of_pos {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ ↦ t * Real.log t) (Real.log x + 1) x := by
   convert (hasDerivAt_id x).mul (Real.hasDerivAt_log hx.ne') using 1
   · rfl
   · simp [mul_inv_cancel₀ hx.ne']
+
 /-- **Gibbs' inequality for positive-definite density matrices** via Klein's trace inequality. -/
 theorem gibbs_inequality_of_posDef {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) (hρ_pd : ρ.PosDef) (hσ_pd : σ.PosDef) :
@@ -293,6 +320,7 @@ theorem gibbs_inequality_of_posDef {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensity
     (Real.strictConvexOn_mul_log.convexOn.subset Set.Ioi_subset_Ici_self (convex_Ioi 0))
     (fun _ hx ↦ hasDerivAt_mul_log_of_pos hx) (fun i ↦ hρ_pd.eigenvalues_pos i)
     (fun j ↦ hσ_pd.eigenvalues_pos j)
+
 /-- **Equality in Gibbs' inequality for positive-definite density matrices**. -/
 theorem gibbs_inequality_eq_zero_iff_of_posDef {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) (hρ_pd : ρ.PosDef) (hσ_pd : σ.PosDef) :
@@ -303,9 +331,11 @@ theorem gibbs_inequality_eq_zero_iff_of_posDef {ρ σ : Matrix m m 𝕜} (hρ : 
     (Real.strictConvexOn_mul_log.subset Set.Ioi_subset_Ici_self (convex_Ioi 0))
     (fun _ hx ↦ hasDerivAt_mul_log_of_pos hx) (fun i ↦ hρ_pd.eigenvalues_pos i)
     (fun j ↦ hσ_pd.eigenvalues_pos j)
+
 /-- **Gibbs' inequality**: quantum relative entropy between density matrices is nonnegative. -/
 theorem gibbs_inequality {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) :
     0 ≤ Matrix.relativeEntropy ρ σ := hρ.relativeEntropy_nonneg hσ
+
 /-- **Equality in Gibbs' inequality**: `D(ρ ‖ σ) = 0 ↔ ρ = σ` for density matrices. -/
 theorem gibbs_inequality_eq_zero_iff {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : Matrix.relativeEntropy ρ σ = 0 ↔ ρ = σ :=
@@ -319,9 +349,11 @@ private lemma isHermitian_spectral_eq [Fintype m] [DecidableEq m] {A : Matrix m 
       (hA.eigenvectorUnitary : Matrix m m 𝕜)ᴴ := by
   simpa [Matrix.star_eq_conjTranspose, Unitary.conjStarAlgAut_apply, Function.comp_def] using
     hA.spectral_theorem
+
 private lemma unitary_mul_conjTranspose [Fintype m] [DecidableEq m] (U : Matrix.unitaryGroup m 𝕜) :
     (U : Matrix m m 𝕜) * (U : Matrix m m 𝕜)ᴴ = 1 := by
   simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp U.2
+
 private lemma isQuantumChannel_krausSum {n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [Fintype ι] {K : ι → Matrix n m ℂ} (hK : ∑ i : ι, (K i)ᴴ * K i = 1) :
     QuantumInformation.IsQuantumChannel (∑ i : ι, QuantumInformation.krausConjLinearMap (K i)) :=
@@ -333,22 +365,29 @@ private lemma isQuantumChannel_krausSum {n : Type*} [Fintype m] [DecidableEq m] 
       rw [Finset.sum_congr rfl fun i _ ↦ (by rw [Matrix.trace_mul_cycle, Matrix.mul_assoc] :
         (K i * X * (K i)ᴴ).trace = ((K i)ᴴ * K i * X).trace),
         ← Matrix.trace_sum, ← Finset.sum_mul, hK, Matrix.one_mul]⟩
+
 private def rclikeToComplex : 𝕜 →+* ℂ :=
   ⟨⟨⟨fun x ↦ ⟨RCLike.re x, RCLike.im x⟩, Complex.ext (by simp) (by simp)⟩,
     fun _ _ ↦ Complex.ext (by simp [RCLike.mul_re]) (by simp [RCLike.mul_im])⟩,
     Complex.ext (by simp) (by simp), fun _ _ ↦ Complex.ext (by simp) (by simp)⟩
+
 private def matToComplex (A : Matrix m m 𝕜) : Matrix m m ℂ := A.map rclikeToComplex
+
 private lemma matToComplex_mul [Fintype m] (A B : Matrix m m 𝕜) :
     matToComplex (A * B) = matToComplex A * matToComplex B := by
   ext i j; simp [matToComplex, Matrix.mul_apply, map_sum, map_mul]
+
 private lemma matToComplex_conjTranspose (A : Matrix m m 𝕜) :
     matToComplex Aᴴ = (matToComplex A)ᴴ := by
   ext i j; exact Complex.ext (by simp [matToComplex, rclikeToComplex, RCLike.star_def])
     (by simp [matToComplex, rclikeToComplex, RCLike.star_def])
+
 private lemma matToComplex_one [DecidableEq m] : matToComplex (1 : Matrix m m 𝕜) = 1 := by
   ext i j; by_cases hij : i = j <;> simp [matToComplex, Matrix.one_apply, hij]
+
 private lemma rclikeToComplex_ofReal (r : ℝ) : rclikeToComplex (r : 𝕜) = algebraMap ℝ ℂ r :=
   Complex.ext (by simp [rclikeToComplex]) (by simp [rclikeToComplex])
+
 private lemma matToComplex_posSemidef [Finite m] {A : Matrix m m 𝕜} (hA : A.PosSemidef) :
     (matToComplex A).PosSemidef := by
   have := Fintype.ofFinite m; classical
@@ -357,11 +396,13 @@ private lemma matToComplex_posSemidef [Finite m] {A : Matrix m m 𝕜} (hA : A.P
       CFC.sqrt_mul_sqrt_self A (Matrix.nonneg_iff_posSemidef.mpr hA)]),
     matToComplex_mul, matToComplex_conjTranspose]
   exact Matrix.posSemidef_conjTranspose_mul_self (matToComplex (CFC.sqrt A))
+
 private lemma isDensityMatrix_matToComplex [Fintype m] {τ : Matrix m m 𝕜}
     (hτ : τ.IsDensityMatrix) : (matToComplex τ).IsDensityMatrix :=
   Matrix.isDensityMatrix_iff.mpr ⟨matToComplex_posSemidef hτ.posSemidef, by
     simpa [matToComplex, Matrix.trace, Matrix.diag_apply, map_sum] using
       congrArg rclikeToComplex hτ.trace⟩
+
 private lemma matToComplex_cfc_of_map_zero [Fintype m] [DecidableEq m] {A : Matrix m m 𝕜}
     (hA : A.IsHermitian) {f : ℝ → ℝ} (hf0 : f 0 = 0) :
     matToComplex (cfc f A) = cfc f (matToComplex A) := by
@@ -380,6 +421,7 @@ private lemma matToComplex_cfc_of_map_zero [Fintype m] [DecidableEq m] {A : Matr
   rw [Matrix.cfc_conj_of_conjTranspose_mul_self hU hf0, cfc_diagonal_ofReal,
     matToComplex_mul, matToComplex_mul, matToComplex_conjTranspose]
   congr 2; ext i j; by_cases hij : i = j <;> simp [matToComplex, hij, rclikeToComplex_ofReal]
+
 private lemma ker_matToComplex_le_iff [Fintype m] (ρ σ : Matrix m m 𝕜) :
     LinearMap.ker (matToComplex σ).mulVecLin ≤ LinearMap.ker (matToComplex ρ).mulVecLin ↔
       LinearMap.ker σ.mulVecLin ≤ LinearMap.ker ρ.mulVecLin := by
@@ -424,6 +466,7 @@ private lemma ker_matToComplex_le_iff [Fintype m] (ρ σ : Matrix m m 𝕜) :
       rw [show ρ *ᵥ v = 0 from h (by
         rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]; ext i
         exact hinj (by simpa using congrFun hw i))]; ext i; simp
+
 private lemma relativeEntropy_matToComplex [Fintype m] [DecidableEq m]
     {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
     Matrix.relativeEntropy (matToComplex ρ) (matToComplex σ) = Matrix.relativeEntropy ρ σ := by
@@ -438,6 +481,7 @@ private lemma relativeEntropy_matToComplex [Fintype m] [DecidableEq m]
     simp only [Matrix.trace, Matrix.diag_apply, map_sum]; exact Finset.sum_congr rfl fun _ _ ↦ rfl
   · rw [Matrix.relativeEntropy_of_not_ker_le (by rwa [ker_matToComplex_le_iff]),
       Matrix.relativeEntropy_of_not_ker_le hker]
+
 private lemma vonNeumannEntropy_matToComplex [Fintype m] [DecidableEq m] {ρ : Matrix m m 𝕜}
     (hρ : ρ.IsHermitian) : (matToComplex ρ).vonNeumannEntropy = ρ.vonNeumannEntropy := by
   rw [Matrix.vonNeumannEntropy_def, Matrix.vonNeumannEntropy_def,
@@ -448,14 +492,17 @@ variable [Fintype m]
 def IsProjectiveMeasurement [DecidableEq m] [Fintype ι] (P : ι → Matrix m m 𝕜) : Prop :=
   (∀ i, (P i).IsHermitian) ∧ (∀ i, P i * P i = P i) ∧
     (∀ i j, i ≠ j → P i * P j = 0) ∧ ∑ i : ι, P i = 1
+
 /-- Definitional unfolding of `IsProjectiveMeasurement`. -/
 theorem isProjectiveMeasurement_def [DecidableEq m] [Fintype ι] (P : ι → Matrix m m 𝕜) :
     IsProjectiveMeasurement P = ((∀ i, (P i).IsHermitian) ∧ (∀ i, P i * P i = P i) ∧
       (∀ i j, i ≠ j → P i * P j = 0) ∧ ∑ i : ι, P i = 1) := by rfl
+
 /-- Characterization of `IsProjectiveMeasurement`. -/
 @[simp, grind =] theorem isProjectiveMeasurement_iff [DecidableEq m] [Fintype ι]
     {P : ι → Matrix m m 𝕜} : IsProjectiveMeasurement P ↔ (∀ i, (P i).IsHermitian) ∧
       (∀ i, P i * P i = P i) ∧ (∀ i j, i ≠ j → P i * P j = 0) ∧ ∑ i : ι, P i = 1 := by rfl
+
 /-- Bidirectional equivalence between `IsProjectiveMeasurement` over `ℂ` and
 `Matrix.IsProjectiveMeasurement`. -/
 theorem isProjectiveMeasurement_iff_matrix [DecidableEq m] [Fintype ι] [DecidableEq ι]
@@ -465,34 +512,43 @@ theorem isProjectiveMeasurement_iff_matrix [DecidableEq m] [Fintype ι] [Decidab
   refine ⟨fun ⟨hH, hI, hO, hS⟩ ↦ ⟨hH, fun a b ↦ by split_ifs with h; exacts [h ▸ hI a, hO a b h],
     hS⟩, fun ⟨hH, hM, hS⟩ ↦ ⟨hH, fun a ↦ by simpa using hM a a,
       fun a b h ↦ by simpa [h] using hM a b, hS⟩⟩
+
 /-- Projective pinching channel `ρ ↦ ∑ i, P i * ρ * P i`. -/
 def pinchingMap [Fintype ι] (P : ι → Matrix m m 𝕜) (ρ : Matrix m m 𝕜) : Matrix m m 𝕜 :=
   Matrix.pinching P ρ
+
 /-- Definitional equality for `pinchingMap`. -/
 theorem pinchingMap_def [Fintype ι] (P : ι → Matrix m m 𝕜) :
     pinchingMap P = fun ρ ↦ ∑ i : ι, P i * ρ * P i := funext fun ρ ↦ Matrix.pinching_def P ρ
+
 /-- Definitional agreement between `pinchingMap` and `Matrix.pinching`. -/
 theorem pinchingMap_eq_pinching [Fintype ι] (P : ι → Matrix m m 𝕜) (ρ : Matrix m m 𝕜) :
     pinchingMap P ρ = Matrix.pinching P ρ := by rfl
+
 /-- Applied formula for `pinchingMap`. -/
 @[simp, grind =] theorem pinchingMap_apply [Fintype ι] (P : ι → Matrix m m 𝕜) (ρ : Matrix m m 𝕜) :
     pinchingMap P ρ = ∑ i : ι, P i * ρ * P i := Matrix.pinching_def P ρ
+
 /-- Additivity of `pinchingMap`. -/
 theorem pinchingMap_add [Fintype ι] (P : ι → Matrix m m 𝕜) (A B : Matrix m m 𝕜) :
     pinchingMap P (A + B) = pinchingMap P A + pinchingMap P B := Matrix.pinching_add P A B
+
 /-- Real scalar homogeneity of `pinchingMap`. -/
 theorem pinchingMap_smul [Fintype ι] (P : ι → Matrix m m 𝕜) (c : ℝ) (A : Matrix m m 𝕜) :
     pinchingMap P (c • A) = c • pinchingMap P A := by
   simp only [pinchingMap_apply, Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]
+
 /-- Finite-sum linearity of `pinchingMap`. -/
 theorem pinchingMap_sum [Fintype ι] {α : Type*} (P : ι → Matrix m m 𝕜) (s : Finset α)
     (f : α → Matrix m m 𝕜) : pinchingMap P (∑ a ∈ s, f a) = ∑ a ∈ s, pinchingMap P (f a) :=
   Matrix.pinching_sum P s f
+
 /-- Pinching preserves Hermiticity. -/
 theorem pinchingMap_isHermitian [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.IsHermitian) :
     (pinchingMap P ρ).IsHermitian :=
   hρ.pinching fun i ↦ ⟨hP.2.1 i, hP.1 i⟩
+
 /-- Pinching preserves positive semidefiniteness. -/
 theorem pinchingMap_posSemidef [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.PosSemidef) :
@@ -500,17 +556,20 @@ theorem pinchingMap_posSemidef [DecidableEq m] [Fintype ι] {P : ι → Matrix m
   rw [pinchingMap_apply]; refine Finset.sum_induction _ (fun X : Matrix m m 𝕜 ↦ X.PosSemidef)
     (fun _ _ h1 h2 ↦ h1.add h2) Matrix.PosSemidef.zero fun i _ ↦ ?_
   have h := hρ.mul_mul_conjTranspose_same (P i); rwa [(hP.1 i).eq] at h
+
 /-- Pinching is trace-preserving. -/
 theorem pinchingMap_trace [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) (ρ : Matrix m m 𝕜) : (pinchingMap P ρ).trace = ρ.trace := by
   rw [pinchingMap_apply, Matrix.trace_sum, Finset.sum_congr rfl fun i _ ↦ (by
       rw [Matrix.trace_mul_cycle, hP.2.1 i] : (P i * ρ * P i).trace = (P i * ρ).trace),
     ← Matrix.trace_sum, ← Finset.sum_mul, hP.2.2.2, Matrix.one_mul]
+
 /-- Pinching preserves density matrices. -/
 theorem pinchingMap_isDensityMatrix [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     (pinchingMap P ρ).IsDensityMatrix := Matrix.isDensityMatrix_iff.mpr
     ⟨pinchingMap_posSemidef hP hρ.posSemidef, (pinchingMap_trace hP ρ).trans hρ.trace⟩
+
 /-- Pinching is idempotent: `P(P(ρ)) = P(ρ)`. -/
 theorem pinchingMap_idempotent [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) (ρ : Matrix m m 𝕜) :
@@ -519,6 +578,7 @@ theorem pinchingMap_idempotent [DecidableEq m] [Fintype ι] {P : ι → Matrix m
   conv_rhs => rw [Matrix.pinching_def]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Matrix.mul_pinching_of_pairwise hP.2.1 hP.2.2.1 i ρ, Matrix.mul_assoc (P i * ρ), hP.2.1 i]
+
 /-- **Data-processing inequality for projective pinching**: `D(P(ρ) ‖ P(σ)) ≤ D(ρ ‖ σ)`. -/
 theorem relativeEntropy_pinchingMap_le [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ σ : Matrix m m 𝕜} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
@@ -544,6 +604,7 @@ theorem relativeEntropy_pinchingMap_le [DecidableEq m] [Fintype ι] {P : ι → 
   rwa [hΛ_eq ρ, hΛ_eq σ, relativeEntropy_matToComplex (pinchingMap_isHermitian hP hρ.isHermitian)
       (pinchingMap_isHermitian hP hσ.isHermitian),
     relativeEntropy_matToComplex hρ.isHermitian hσ.isHermitian] at hdpi
+
 private lemma mulVec_eq_zero_of_dotProduct_mulVec_eq_zero {ρ : Matrix m m 𝕜} (hρ : ρ.PosSemidef)
     {v : m → 𝕜} (hdot : star v ⬝ᵥ ρ *ᵥ v = 0) : ρ *ᵥ v = 0 := by
   classical
@@ -561,6 +622,7 @@ private lemma mulVec_eq_zero_of_dotProduct_mulVec_eq_zero {ρ : Matrix m m 𝕜}
     ext i; exact norm_eq_zero.mp (sq_eq_zero_iff.mp
       ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hnorm0 i (Finset.mem_univ i)))
   rw [← hS_sq, ← Matrix.mulVec_mulVec, hSv0, Matrix.mulVec_zero]
+
 private lemma ker_pinchingMap_le [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.PosSemidef) :
     LinearMap.ker (pinchingMap P ρ).mulVecLin ≤ LinearMap.ker ρ.mulVecLin := by
@@ -581,11 +643,13 @@ private lemma ker_pinchingMap_le [DecidableEq m] [Fintype ι] {P : ι → Matrix
       (by rw [map_zero]; exact (RCLike.nonneg_iff.mp (hρ.dotProduct_mulVec_nonneg ((P i) *ᵥ v))).2))
   rw [← Matrix.one_mulVec v, ← hP.2.2.2, Matrix.sum_mulVec, Matrix.mulVec_sum]
   exact Finset.sum_eq_zero fun i _ ↦ hPiv i
+
 private lemma pinchingMap_comm_proj [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) (ρ : Matrix m m 𝕜) (i : ι) :
     pinchingMap P ρ * P i = P i * pinchingMap P ρ := by
   rw [pinchingMap_eq_pinching, Matrix.pinching_mul_of_pairwise hP.2.1 hP.2.2.1 i ρ,
     Matrix.mul_pinching_of_pairwise hP.2.1 hP.2.2.1 i ρ]
+
 /-- **Pinching Pythagorean identity**: `D(ρ ‖ P(ρ)) = S(P(ρ)) - S(ρ)`. -/
 theorem relativeEntropy_pinchingMap_eq_sub [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
@@ -608,6 +672,7 @@ theorem relativeEntropy_pinchingMap_eq_sub [DecidableEq m] [Fintype ι] {P : ι 
       _ = (ρ * cfc Real.log σ).trace := by
             rw [← Matrix.trace_sum, ← Finset.mul_sum, ← Finset.sum_mul, hP.2.2.2, Matrix.one_mul]
   rw [← htr, hσ_herm.vonNeumannEntropy_eq_neg_re_trace_mul_cfc_log]; congr 1; ring
+
 /-- **Schur concavity of von Neumann entropy under projective pinching**: `S(ρ) ≤ S(P(ρ))`. -/
 theorem vonNeumannEntropy_le_pinchingMap [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
@@ -615,6 +680,7 @@ theorem vonNeumannEntropy_le_pinchingMap [DecidableEq m] [Fintype ι] {P : ι �
   have h := gibbs_inequality hρ (pinchingMap_isDensityMatrix hP hρ)
   rw [relativeEntropy_pinchingMap_eq_sub hP hρ, ← EReal.coe_zero, EReal.coe_le_coe_iff] at h
   linarith
+
 /-- Equality in Schur concavity holds if and only if `ρ = P(ρ)`. -/
 theorem vonNeumannEntropy_eq_pinchingMap_iff [DecidableEq m] [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
@@ -622,6 +688,7 @@ theorem vonNeumannEntropy_eq_pinchingMap_iff [DecidableEq m] [Fintype ι] {P : �
   have hiff := gibbs_inequality_eq_zero_iff hρ (pinchingMap_isDensityMatrix hP hρ)
   rwa [relativeEntropy_pinchingMap_eq_sub hP hρ, ← EReal.coe_zero, EReal.coe_eq_coe_iff,
     sub_eq_zero, eq_comm] at hiff
+
 private lemma isProjectiveMeasurement_single [DecidableEq m] :
     IsProjectiveMeasurement (fun i : m ↦ Matrix.single i i (1 : 𝕜)) := by
   refine ⟨fun i ↦ by
@@ -640,6 +707,7 @@ private lemma isProjectiveMeasurement_single [DecidableEq m] :
       · subst hab; rw [Finset.sum_eq_single a] <;> simp_all
       · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hab]
         exact Finset.sum_eq_zero fun k _ ↦ by by_cases hka : k = a <;> simp [hka, hab]⟩
+
 private lemma pinchingMap_single_eq_diagonal [DecidableEq m] (ρ : Matrix m m 𝕜) :
     pinchingMap (fun i : m ↦ Matrix.single i i (1 : 𝕜)) ρ = Matrix.diagonal (Matrix.diag ρ) := by
   ext a b; simp only [pinchingMap_apply, Matrix.sum_apply, Matrix.mul_apply, Matrix.single_apply,
@@ -651,11 +719,13 @@ private lemma pinchingMap_single_eq_diagonal [DecidableEq m] (ρ : Matrix m m �
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hab]
     exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
       by_cases hib : i = b <;> simp [hib, Ne.symm hab]
+
 /-- **Diagonal pinching inequality**: `S(ρ) ≤ S(diag(ρ))`. -/
 theorem vonNeumannEntropy_le_diagonal [DecidableEq m] {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     ρ.vonNeumannEntropy ≤ (Matrix.diagonal (Matrix.diag ρ)).vonNeumannEntropy := by
   rw [← pinchingMap_single_eq_diagonal ρ]
   exact vonNeumannEntropy_le_pinchingMap (isProjectiveMeasurement_single (𝕜 := 𝕜) (m := m)) hρ
+
 /-- **Hadamard–Schur diagonal entropy bound**: `S(ρ) ≤ ∑ i, -Re(ρ i i) log Re(ρ i i)`. -/
 theorem vonNeumannEntropy_le_sum_negMulLog_diag [DecidableEq m] {ρ : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) :
@@ -688,6 +758,7 @@ variable {𝕜 m : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
 /-- Relation between the Schatten-1 distance and the quantum trace distance. -/
 theorem schattenNorm_one_sub_eq_two_mul_traceDist (ρ σ : Matrix m m 𝕜) :
     Matrix.schattenNorm 1 (ρ - σ) = 2 * quantumTraceDist ρ σ := by rw [quantumTraceDist_apply]; ring
+
 /-- **Quantum Pinsker inequality**: `(1 / 2) ‖ρ - σ‖₁² ≤ D(ρ ‖ σ)`. -/
 theorem quantumRelEntropy_kleinPinsker {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) :
@@ -828,6 +899,7 @@ theorem quantumRelEntropy_kleinPinsker {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDen
                 simp [Dq, hq1', Matrix.mulVec_diagonal])) 1
         linarith [Complex.ofReal_eq_zero.mp (show ((1 - p : ℝ) : ℂ) = 0 by simpa using h1)]
     rw [Matrix.relativeEntropy_of_not_ker_le hnotker, top_le_iff] at hdpi; rw [hdpi]; exact le_top
+
 /-- **Quantum Pinsker inequality** in trace-distance form: `2 T(ρ, σ)² ≤ D(ρ ‖ σ)`. -/
 theorem two_mul_sq_traceDist_le_relativeEntropy {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) :
@@ -835,6 +907,7 @@ theorem two_mul_sq_traceDist_le_relativeEntropy {ρ σ : Matrix m m 𝕜} (hρ :
   have h := quantumRelEntropy_kleinPinsker hρ hσ
   rwa [show 1 / 2 * Matrix.schattenNorm 1 (ρ - σ) ^ 2 = 2 * quantumTraceDist ρ σ ^ 2 by
     rw [schattenNorm_one_sub_eq_two_mul_traceDist]; ring] at h
+
 /-- Real-valued finite-support form of quantum Pinsker: `2 T(ρ, σ)² ≤ D(ρ ‖ σ).toReal`. -/
 theorem two_mul_sq_traceDist_le_toReal_relativeEntropy {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) (hfin : Matrix.relativeEntropy ρ σ ≠ ⊤) :
@@ -843,6 +916,7 @@ theorem two_mul_sq_traceDist_le_toReal_relativeEntropy {ρ σ : Matrix m m 𝕜}
   have hbot : Matrix.relativeEntropy ρ σ ≠ ⊥ := fun hb ↦
     not_le_of_gt (EReal.bot_lt_coe (0 : ℝ)) (hb ▸ gibbs_inequality hρ hσ)
   rwa [← EReal.coe_toReal hfin hbot, EReal.coe_le_coe_iff] at h
+
 /-- Square-root Schatten-1 form of quantum Pinsker when `D(ρ ‖ σ) ≠ ⊤`. -/
 theorem schattenNorm_one_sub_le_sqrt_two_mul_relativeEntropy {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) (hfin : Matrix.relativeEntropy ρ σ ≠ ⊤) :
@@ -884,12 +958,14 @@ theorem vonNeumannEntropy_kronecker [Fintype n] [DecidableEq n]
     ← vonNeumannEntropy_matToComplex hσ.isHermitian, hkr]
   exact QuantumInformation.vonNeumannEntropy_kronecker_of_isDensityMatrix
     (isDensityMatrix_matToComplex hρ) (isDensityMatrix_matToComplex hσ)
+
 /-- **Bipartite subadditivity of von Neumann entropy**: `S(ρ_AB) ≤ S(ρ_A) + S(ρ_B)`. -/
 theorem vonNeumannEntropy_subadditivity [Fintype n] [DecidableEq n]
     {ρ : Matrix (m × n) (m × n) 𝕜} (hρ : ρ.IsDensityMatrix) :
     ρ.vonNeumannEntropy ≤
       ρ.partialTraceRight.vonNeumannEntropy + ρ.partialTraceLeft.vonNeumannEntropy := by
   have hmi := hρ.quantumMutualInfo_nonneg; rw [Matrix.quantumMutualInfo_def] at hmi; linarith
+
 private lemma arakiLieb_one_side [Fintype n] [DecidableEq n] {ρ : Matrix (m × n) (m × n) 𝕜}
     (hρ : ρ.IsDensityMatrix) : ρ.partialTraceRight.vonNeumannEntropy ≤
       ρ.vonNeumannEntropy + ρ.partialTraceLeft.vonNeumannEntropy := by
@@ -945,6 +1021,7 @@ private lemma arakiLieb_one_side [Fintype n] [DecidableEq n] {ρ : Matrix (m × 
   have hsub := vonNeumannEntropy_subadditivity hσ_dm.partialTraceLeft
   rw [← Matrix.vonNeumannEntropy_partialTraceRight_pureVecDensity φ, hσ_R, hBE_R, hBE_L,
     ← Matrix.vonNeumannEntropy_partialTraceRight_pureVecDensity ψ, hABE_R] at hsub; linarith
+
 /-- **Araki–Lieb triangle inequality**: `|S(ρ_A) - S(ρ_B)| ≤ S(ρ_AB)`. -/
 theorem arakiLieb_triangle [Fintype n] [DecidableEq n] {ρ : Matrix (m × n) (m × n) 𝕜}
     (hρ : ρ.IsDensityMatrix) :
@@ -958,22 +1035,27 @@ theorem arakiLieb_triangle [Fintype n] [DecidableEq n] {ρ : Matrix (m × n) (m 
     ext i₁ i₂; simp [e, Matrix.partialTraceRight_apply, Matrix.partialTraceLeft_apply]
   rw [Matrix.vonNeumannEntropy_submatrix_equiv e ρ, hR', hL'] at h2
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 /-- **Holevo quantity** `χ({p_i, ρ_i}) = S(∑ i ∈ s, p_i ρ_i) - ∑ i ∈ s, p_i S(ρ_i)`. -/
 def holevoQuantity (s : Finset ι) (p : ι → ℝ) (ρ : ι → Matrix m m 𝕜) : ℝ :=
   (∑ i ∈ s, p i • ρ i).vonNeumannEntropy - ∑ i ∈ s, p i * (ρ i).vonNeumannEntropy
+
 /-- Definitional equality for `holevoQuantity`. -/
 theorem holevoQuantity_def (s : Finset ι) (p : ι → ℝ) :
     holevoQuantity (m := m) (𝕜 := 𝕜) s p = fun ρ ↦
       (∑ i ∈ s, p i • ρ i).vonNeumannEntropy - ∑ i ∈ s, p i * (ρ i).vonNeumannEntropy := by rfl
+
 /-- Applied formula for `holevoQuantity`. -/
 @[simp, grind =] theorem holevoQuantity_apply (s : Finset ι) (p : ι → ℝ) (ρ : ι → Matrix m m 𝕜) :
     holevoQuantity s p ρ =
       (∑ i ∈ s, p i • ρ i).vonNeumannEntropy - ∑ i ∈ s, p i * (ρ i).vonNeumannEntropy := by rfl
+
 /-- Agreement between `holevoQuantity Finset.univ` over `ℂ` and `QuantumInformation.holevoQuantity`.
 -/
 theorem holevoQuantity_univ_eq_quantumInformation [Fintype ι] (p : ι → ℝ) (ρ : ι → Matrix m m ℂ) :
     holevoQuantity Finset.univ p ρ = QuantumInformation.holevoQuantity p ρ := by
   rw [holevoQuantity_apply, QuantumInformation.holevoQuantity_def]
+
 /-- **Donald's identity** for the Holevo quantity. -/
 theorem holevoQuantity_eq_sum_toReal_relativeEntropy {s : Finset ι} {p : ι → ℝ}
     {ρ : ι → Matrix m m 𝕜} (hp : ∀ i ∈ s, 0 ≤ p i) (hρ : ∀ i ∈ s, (ρ i).IsDensityMatrix) :
@@ -995,10 +1077,12 @@ theorem holevoQuantity_eq_sum_toReal_relativeEntropy {s : Finset ι} {p : ι →
     simp [ρbar, Finset.sum_mul, Matrix.trace_sum, Matrix.trace_smul, RCLike.smul_re]
   simp only [mul_sub, mul_neg, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
   rw [htr, holevoQuantity_apply, hρbar_herm.vonNeumannEntropy_eq_neg_re_trace_mul_cfc_log]; ring
+
 /-- **Nonnegativity of the Holevo quantity** (concavity of von Neumann entropy). -/
 theorem holevoQuantity_nonneg {s : Finset ι} {p : ι → ℝ} {ρ : ι → Matrix m m 𝕜}
     (hp : ∀ i ∈ s, 0 ≤ p i) (hp1 : ∑ i ∈ s, p i = 1) (hρ : ∀ i ∈ s, (ρ i).PosSemidef) :
     0 ≤ holevoQuantity s p ρ := sub_nonneg.mpr (Matrix.sum_mul_vonNeumannEntropy_le s hp hp1 hρ)
+
 /-- **Shannon entropy upper bound on the Holevo quantity**: `χ({p_i, ρ_i}) ≤ H(p)`. -/
 theorem holevoQuantity_le_shannonEntropy {s : Finset ι} {p : ι → ℝ} {ρ : ι → Matrix m m 𝕜}
     (hp : ∀ i ∈ s, 0 ≤ p i) (hρ : ∀ i ∈ s, (ρ i).IsDensityMatrix) :
@@ -1008,6 +1092,7 @@ theorem holevoQuantity_le_shannonEntropy {s : Finset ι} {p : ι → ℝ} {ρ : 
     ∑ i ∈ s, Real.negMulLog (p i) from
       Finset.sum_congr rfl fun i hi ↦ by rw [(hρ i hi).re_trace, mul_one]] at hle
   rw [holevoQuantity_apply]; linarith
+
 /-- **Data processing of the Holevo quantity under right partial trace**. -/
 theorem holevoQuantity_partialTraceRight_le [Fintype n] [DecidableEq n]
     {s : Finset ι} {p : ι → ℝ} {ρ : ι → Matrix (m × n) (m × n) ℂ}
@@ -1031,6 +1116,7 @@ theorem holevoQuantity_partialTraceRight_le [Fintype n] [DecidableEq n]
     Finset.sum_coe_sort s (fun i ↦ p i * (ρ i).partialTraceRight.vonNeumannEntropy),
     Finset.sum_coe_sort s (fun i ↦ p i • ρ i),
     Finset.sum_coe_sort s (fun i ↦ p i * (ρ i).vonNeumannEntropy)] at h
+
 /-- **Data processing of the Holevo quantity under left partial trace**. -/
 theorem holevoQuantity_partialTraceLeft_le [Fintype n] [DecidableEq n]
     {s : Finset ι} {p : ι → ℝ} {ρ : ι → Matrix (m × n) (m × n) ℂ}
@@ -1044,6 +1130,7 @@ theorem holevoQuantity_partialTraceLeft_le [Fintype n] [DecidableEq n]
   have hsum : ∑ i ∈ s, p i • (ρ i).submatrix e e = (∑ i ∈ s, p i • ρ i).submatrix e e := by
     ext a b; simp [Matrix.sum_apply, Matrix.submatrix_apply]
   simpa only [holevoQuantity_apply, hR, hsum, Matrix.vonNeumannEntropy_submatrix_equiv] using h
+
 /-- **Data processing of the Holevo quantity under projective pinching**. -/
 theorem holevoQuantity_pinchingMap_le {κ : Type*} [Fintype κ] {P : κ → Matrix m m 𝕜}
     (hP : IsProjectiveMeasurement P) {s : Finset ι} {p : ι → ℝ} {ρ : ι → Matrix m m 𝕜}
@@ -1144,6 +1231,7 @@ private lemma powers_stormer {P Q : Matrix m m 𝕜} (hP : P.PosSemidef) (hQ : Q
     _ ≤ Matrix.schattenNorm 1 ((S : Matrix m m 𝕜) * (P' * P' - Q' * Q')) := by
         rw [schattenNorm_one_eq_traceNorm]; exact Matrix.re_trace_le_traceNorm _
     _ = Matrix.schattenNorm 1 (P * P - Q * Q) := by rw [Matrix.schattenNorm_unitary_mul 1 S, hsn1]
+
 /-- **Fuchs–van de Graaf two-sided inequalities**:
 `1 - √F(ρ, σ) ≤ (1 / 2) ‖ρ - σ‖₁ ≤ √(1 - √F(ρ, σ)²)`. -/
 theorem uhlmannFidelity_fuchsVanDeGraaf {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
@@ -1213,16 +1301,19 @@ theorem uhlmannFidelity_fuchsVanDeGraaf {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDe
           2 ^ 2 * (1 - uhlmannRootFidelity ρ σ ^ 2) by rw [mul_pow, hnorm_sub, hnorm_add]; ring,
         Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
     linarith
+
 /-- **Fuchs–van de Graaf inequalities** in trace-distance and root-fidelity form. -/
 theorem traceDist_fuchsVanDeGraaf {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : 1 - uhlmannRootFidelity ρ σ ≤ quantumTraceDist ρ σ ∧
       quantumTraceDist ρ σ ≤ Real.sqrt (1 - uhlmannRootFidelity ρ σ ^ 2) := by
   simpa [quantumTraceDist_apply] using uhlmannFidelity_fuchsVanDeGraaf hρ hσ
+
 /-- **Fuchs–van de Graaf inequalities**: `1 - √F(ρ, σ) ≤ T(ρ, σ) ≤ √(1 - F(ρ, σ))`. -/
 theorem quantumFidelity_fuchsVanDeGraaf {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : 1 - Real.sqrt (uhlmannFidelity ρ σ) ≤ quantumTraceDist ρ σ ∧
       quantumTraceDist ρ σ ≤ Real.sqrt (1 - uhlmannFidelity ρ σ) := by
   rw [sqrt_uhlmannFidelity, uhlmannFidelity_apply]; exact traceDist_fuchsVanDeGraaf hρ hσ
+
 /-- Equivalent squared-fidelity sandwich `(1 - T(ρ, σ))² ≤ F(ρ, σ) ≤ 1 - T(ρ, σ)²`. -/
 theorem quantumFidelity_bounds_of_traceDist {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : (1 - quantumTraceDist ρ σ) ^ 2 ≤ uhlmannFidelity ρ σ ∧
@@ -1241,6 +1332,7 @@ private lemma diagDM2 {p q : ℝ} (h0 : 0 ≤ p) (h1 : 0 ≤ q) (hsum : p + q = 
   Matrix.isDensityMatrix_iff.mpr ⟨Matrix.posSemidef_diagonal_iff.mpr fun i ↦
     RCLike.ofReal_nonneg.mpr (by fin_cases i <;> simpa), by
     simp [Matrix.trace_diagonal, Fin.sum_univ_two, ← Complex.ofReal_add, hsum]⟩
+
 private lemma plusState_isDensityMatrix_and_entropy :
     let ρ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun _ _ ↦ (2⁻¹ : ℂ)
     ρ.IsDensityMatrix ∧ ρ.vonNeumannEntropy = 0 := by
@@ -1257,6 +1349,7 @@ private lemma plusState_isDensityMatrix_and_entropy :
       ).conj_of_conjTranspose_mul_self hW,
     by rw [hρ_eq, Matrix.vonNeumannEntropy_conj_of_conjTranspose_mul_self hW,
       Matrix.vonNeumannEntropy_one]⟩
+
 /-- Concrete non-commuting `Fin 2` witness with strictly positive Klein Bregman trace. -/
 theorem exists_strict_noncomm_klein_trace_witness_fin_two :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℂ, A.IsHermitian ∧ B.IsHermitian ∧ A * B ≠ B * A ∧
@@ -1275,6 +1368,7 @@ theorem exists_strict_noncomm_klein_trace_witness_fin_two :
   have : RCLike.re (A ^ 2 - B ^ 2 - (A - B) * ((2 : ℝ) • B)).trace = 3 := by
     simp [sq, A, B, Matrix.trace, Fin.sum_univ_two]; norm_num
   linarith
+
 /-- Concrete non-commuting `Fin 2` witness exhibiting strict quantum Pinsker separation. -/
 theorem exists_strict_quantumPinsker_witness_fin_two :
     ∃ ρ σ : Matrix (Fin 2) (Fin 2) ℂ, ρ.IsDensityMatrix ∧ σ.IsDensityMatrix ∧ ρ * σ ≠ σ * ρ ∧
@@ -1333,6 +1427,7 @@ theorem exists_strict_quantumPinsker_witness_fin_two :
     rw [show (2 : ℝ) * Real.log 2 = Real.log (2 ^ 2) by rw [Real.log_pow]; norm_num]
     exact Real.log_lt_log (by norm_num) (by norm_num)
   linarith [Real.log_two_gt_d9]
+
 /-- Concrete `Fin 2` witness exhibiting strict pinching entropy increase on `|+⟩⟨+|`. -/
 theorem exists_strict_pinching_entropy_increase_fin_two :
     ∃ (ρ : Matrix (Fin 2) (Fin 2) ℂ) (P : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ),
@@ -1350,6 +1445,7 @@ theorem exists_strict_pinching_entropy_increase_fin_two :
       Matrix.vonNeumannEntropy_inv_card_smul_one]; norm_num
   exact ⟨ρ, P, hρ_dm, hP, hS_ρ, hS_Pρ, by rw [hS_ρ, hS_Pρ]; exact Real.log_pos one_lt_two,
     by rw [relativeEntropy_pinchingMap_eq_sub hP hρ_dm, hS_Pρ, hS_ρ, sub_zero]⟩
+
 /-- Concrete mixed-state `Fin 2` witness exhibiting strict Fuchs–van de Graaf bounds. -/
 theorem exists_strict_fuchsVanDeGraaf_witness_fin_two :
     ∃ ρ σ : Matrix (Fin 2) (Fin 2) ℂ, ρ.IsDensityMatrix ∧ σ.IsDensityMatrix ∧
@@ -1382,6 +1478,7 @@ theorem exists_strict_fuchsVanDeGraaf_witness_fin_two :
     by rw [← quantumTraceDist_apply, htd, ← uhlmannFidelity_apply, hqf]
        exact (Real.sqrt_sq (by norm_num)).symm.trans_lt
          (Real.sqrt_lt_sqrt (by norm_num) (by norm_num))⟩
+
 /-- Concrete two-qubit Bell-state witness saturating the Araki–Lieb triangle inequality. -/
 theorem exists_bell_arakiLieb_eq_witness_fin_two :
     ∃ ρ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ, ρ.IsDensityMatrix ∧ ρ.vonNeumannEntropy = 0 ∧

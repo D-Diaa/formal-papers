@@ -90,12 +90,16 @@ variable {σ : D ≃ₐ[R] D} {a : D} {A B : Type*} [Ring A] [Algebra R A] [Ring
 
 /-- First cross-relation $v u = f(a)$ of `(f, u, v)`. -/
 theorem v_mul_u (h : IsGWATriple σ a f u v) : v * u = f a := h.1
+
 /-- Second cross-relation $u v = f(\sigma(a))$ of `(f, u, v)`. -/
 theorem u_mul_v (h : IsGWATriple σ a f u v) : u * v = f (σ a) := h.2.1
+
 /-- Positive twist relation $u f(d) = f(\sigma(d)) u$ of `(f, u, v)`. -/
 theorem u_mul_apply (h : IsGWATriple σ a f u v) (d : D) : u * f d = f (σ d) * u := h.2.2.1 d
+
 /-- Negative twist relation $v f(d) = f(\sigma^{-1}(d)) v$ of `(f, u, v)`. -/
 theorem v_mul_apply (h : IsGWATriple σ a f u v) (d : D) : v * f d = f (σ.symm d) * v := h.2.2.2 d
+
 /-- Swapping `(u, v)` turns a GWA triple for `(σ, a)` into one for `(σ.symm, σ a)`. -/
 theorem symm (h : IsGWATriple σ a f u v) : IsGWATriple σ.symm (σ a) f v u :=
   ⟨h.u_mul_v, by rw [AlgEquiv.symm_apply_apply]; exact h.v_mul_u, h.v_mul_apply, h.u_mul_apply⟩
@@ -282,12 +286,15 @@ variable {σ : D ≃ₐ[R] D} {a : D}
 @[simp, grind =] theorem y_mul_x : y σ a * x σ a = ι σ a a := by
   have h := RingQuot.mkAlgHom_rel R (Rel.y_mul_x (R := R) (σ := σ) (a := a))
   rw [map_mul] at h; exact h
+
 @[simp, grind =] theorem x_mul_y : x σ a * y σ a = ι σ a (σ a) := by
   have h := RingQuot.mkAlgHom_rel R (Rel.x_mul_y (R := R) (σ := σ) (a := a))
   rw [map_mul] at h; exact h
+
 @[simp, grind =] theorem x_mul_ι (d : D) : x σ a * ι σ a d = ι σ a (σ d) * x σ a := by
   have h := RingQuot.mkAlgHom_rel R (Rel.x_mul_ι (R := R) (σ := σ) (a := a) d)
   rw [map_mul, map_mul] at h; exact h
+
 @[simp, grind =] theorem y_mul_ι (d : D) : y σ a * ι σ a d = ι σ a (σ.symm d) * y σ a := by
   have h := RingQuot.mkAlgHom_rel R (Rel.y_mul_ι (R := R) (σ := σ) (a := a) d)
   rw [map_mul, map_mul] at h; exact h
@@ -295,15 +302,19 @@ variable {σ : D ≃ₐ[R] D} {a : D}
 /-- Right-to-left positive twist relation $\iota_D(d) x = x \iota_D(\sigma^{-1}(d))$. -/
 theorem ι_mul_x (d : D) : ι σ a d * x σ a = x σ a * ι σ a (σ.symm d) := by
   have h := (x_mul_ι (σ := σ) (a := a) (σ.symm d)).symm; rwa [AlgEquiv.apply_symm_apply] at h
+
 /-- Right-to-left negative twist relation $\iota_D(d) y = y \iota_D(\sigma(d))$. -/
 theorem ι_mul_y (d : D) : ι σ a d * y σ a = y σ a * ι σ a (σ d) := by
   have h := (y_mul_ι (σ := σ) (a := a) (σ d)).symm; rwa [AlgEquiv.symm_apply_apply] at h
+
 /-- The canonical generators `(ι σ a, x σ a, y σ a)` form a GWA triple in `D(σ, a)`. -/
 theorem isGWATriple_ι_x_y : IsGWATriple σ a (ι σ a) (x σ a) (y σ a) :=
   ⟨y_mul_x, x_mul_y, x_mul_ι, y_mul_ι⟩
+
 /-- Positive power commutation $x^n \iota_D(d) = \iota_D(\sigma^n(d)) x^n$ ($n \in \mathbb{N}$). -/
 theorem x_pow_mul_ι (n : ℕ) (d : D) : x σ a ^ n * ι σ a d = ι σ a ((σ ^ n) d) * x σ a ^ n :=
   isGWATriple_ι_x_y.u_pow_mul_apply n d
+
 /-- Negative power commutation $y^n \iota_D(d) = \iota_D(\sigma^{-n}(d)) y^n$
 ($n \in \mathbb{N}$). -/
 theorem y_pow_mul_ι (n : ℕ) (d : D) :
@@ -331,12 +342,15 @@ def lift (h : IsGWATriple σ a f u v) : GeneralizedWeylAlgebra R σ a →ₐ[R] 
   (RingQuot.liftAlgHom_mkAlgHom_apply (S := R) (s := Rel R σ a)
     (FreeAlgebra.lift R (Sum.elim f (fun b ↦ cond b v u)))
     (fun _ _ hrel ↦ lift_freeAlgebra_rel h hrel) (FreeAlgebra.ι R (Sum.inl d))).trans (by simp)
+
 @[simp, grind =] theorem lift_comp_ι (h : IsGWATriple σ a f u v) : (lift h).comp (ι σ a) = f :=
   AlgHom.ext (lift_ι h)
+
 @[simp, grind =] theorem lift_x (h : IsGWATriple σ a f u v) : lift h (x σ a) = u :=
   (RingQuot.liftAlgHom_mkAlgHom_apply (S := R) (s := Rel R σ a)
     (FreeAlgebra.lift R (Sum.elim f (fun b ↦ cond b v u)))
     (fun _ _ hrel ↦ lift_freeAlgebra_rel h hrel) (FreeAlgebra.ι R (Sum.inr false))).trans (by simp)
+
 @[simp, grind =] theorem lift_y (h : IsGWATriple σ a f u v) : lift h (y σ a) = v :=
   (RingQuot.liftAlgHom_mkAlgHom_apply (S := R) (s := Rel R σ a)
     (FreeAlgebra.lift R (Sum.elim f (fun b ↦ cond b v u)))
@@ -373,6 +387,7 @@ homomorphisms `GeneralizedWeylAlgebra R σ a →ₐ[R] A`. -/
 @[simp, grind =]
 theorem liftEquiv_apply (t : {t : (D →ₐ[R] A) × A × A // IsGWATriple σ a t.1 t.2.1 t.2.2}) :
     liftEquiv σ a t = lift t.2 := rfl
+
 @[simp, grind =]
 theorem liftEquiv_symm_apply (Φ : GeneralizedWeylAlgebra R σ a →ₐ[R] A) :
     ((liftEquiv σ a).symm Φ : (D →ₐ[R] A) × A × A) = (Φ.comp (ι σ a), Φ (x σ a), Φ (y σ a)) := rfl
@@ -435,15 +450,20 @@ def mapAlgEquiv (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d)) (ha
 
 @[simp, grind =] theorem mapAlgEquiv_ι (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d))
     (ha : e a = a') (d : D) : mapAlgEquiv e hσ ha (ι σ a d) = ι σ' a' (e d) := lift_ι _ d
+
 @[simp, grind =] theorem mapAlgEquiv_x (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d))
     (ha : e a = a') : mapAlgEquiv e hσ ha (x σ a) = x σ' a' := lift_x _
+
 @[simp, grind =] theorem mapAlgEquiv_y (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d))
     (ha : e a = a') : mapAlgEquiv e hσ ha (y σ a) = y σ' a' := lift_y _
+
 @[simp, grind =] theorem mapAlgEquiv_symm_ι (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d))
     (ha : e a = a') (d' : D') : (mapAlgEquiv e hσ ha).symm (ι σ' a' d') = ι σ a (e.symm d') :=
   lift_ι _ d'
+
 @[simp, grind =] theorem mapAlgEquiv_symm_x (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d))
     (ha : e a = a') : (mapAlgEquiv e hσ ha).symm (x σ' a') = x σ a := lift_x _
+
 @[simp, grind =] theorem mapAlgEquiv_symm_y (e : D ≃ₐ[R] D') (hσ : ∀ d : D, e (σ d) = σ' (e d))
     (ha : e a = a') : (mapAlgEquiv e hσ ha).symm (y σ' a') = y σ a := lift_y _
 end Functoriality
@@ -465,8 +485,11 @@ section GenPowLemmas
 variable {σ : D ≃ₐ[R] D} {a : D}
 
 @[simp, grind =] theorem genPow_zero : genPow σ a 0 = 1 := by simp [genPow]
+
 @[simp, grind =] theorem genPow_one : genPow σ a 1 = x σ a := by simp [genPow]
+
 @[simp, grind =] theorem genPow_neg_one : genPow σ a (-1) = y σ a := by simp [genPow]
+
 @[simp, grind =] theorem genPow_natCast (n : ℕ) : genPow σ a (n : ℤ) = x σ a ^ n := by simp [genPow]
 
 @[simp, grind =] theorem genPow_neg_natCast (n : ℕ) : genPow σ a (-(n : ℤ)) = y σ a ^ n := by
@@ -510,9 +533,11 @@ private noncomputable def repYOp (σ : D ≃ₐ[R] D) (a : D) : Module.End R (�
 private lemma repBaseHom_single (σ : D ≃ₐ[R] D) (d r : D) (n : ℤ) :
     repBaseHom σ d (Finsupp.single n r) = Finsupp.single n (((σ ^ (-n)) d) * r) := by
   simp [repBaseHom]
+
 private lemma repXOp_single (σ : D ≃ₐ[R] D) (a r : D) (n : ℤ) :
     repXOp σ a (Finsupp.single n r) =
       Finsupp.single (n + 1) ((if 0 ≤ n then 1 else (σ ^ (-n)) a) * r) := by simp [repXOp]
+
 private lemma repYOp_single (σ : D ≃ₐ[R] D) (a r : D) (n : ℤ) :
     repYOp σ a (Finsupp.single n r) =
       Finsupp.single (n - 1) ((if 0 < n then (σ ^ (-(n - 1))) a else 1) * r) := by simp [repYOp]
@@ -562,10 +587,12 @@ variable {σ : D ≃ₐ[R] D} {a : D}
 @[simp, grind =] theorem faithfulRep_ι_single (d r : D) (n : ℤ) :
     faithfulRep σ a (ι σ a d) (Finsupp.single n r) = Finsupp.single n (((σ ^ (-n)) d) * r) := by
   simp [faithfulRep, repBaseHom_single]
+
 @[simp, grind =] theorem faithfulRep_x_single (r : D) (n : ℤ) :
     faithfulRep σ a (x σ a) (Finsupp.single n r) =
       Finsupp.single (n + 1) ((if 0 ≤ n then 1 else (σ ^ (-n)) a) * r) := by
   simp [faithfulRep, repXOp_single]
+
 @[simp, grind =] theorem faithfulRep_y_single (r : D) (n : ℤ) :
     faithfulRep σ a (y σ a) (Finsupp.single n r) =
       Finsupp.single (n - 1) ((if 0 < n then (σ ^ (-(n - 1))) a else 1) * r) := by
@@ -623,10 +650,14 @@ variable {σ : D ≃ₐ[R] D} {a : D}
 
 @[simp, grind =] theorem mulFactor_zero_left (n : ℤ) : mulFactor σ a 0 n = 1 := by
   by_cases hn : n < 0 <;> simp [mulFactor, hn]
+
 @[simp, grind =] theorem mulFactor_zero_right (m : ℤ) : mulFactor σ a m 0 = 1 := by
   by_cases hm : m < 0 <;> simp [mulFactor, hm]
+
 @[simp, grind =] theorem mulFactor_one_neg_one : mulFactor σ a 1 (-1) = σ a := by simp [mulFactor]
+
 @[simp, grind =] theorem mulFactor_neg_one_one : mulFactor σ a (-1) 1 = a := by simp [mulFactor]
+
 @[simp, grind =] theorem mulFactor_one_a (m n : ℤ) : mulFactor σ 1 m n = 1 := by simp [mulFactor]
 
 /-- Whenever $m n \ge 0$, the homogeneous multiplication factor $\kappa_{m, n}$ equals $1$. -/
@@ -795,6 +826,7 @@ private noncomputable def twistFinsuppEquiv (σ : D ≃ₐ[R] D) : (ℤ →₀ D
 private lemma twistFinsuppEquiv_single (σ : D ≃ₐ[R] D) (n : ℤ) (d : D) :
     twistFinsuppEquiv σ (Finsupp.single n d) = Finsupp.single n ((σ ^ (-n)) d) := by
   simp [twistFinsuppEquiv]
+
 private lemma twistFinsuppEquiv_symm_single (σ : D ≃ₐ[R] D) (n : ℤ) (d : D) :
     (twistFinsuppEquiv σ).symm (Finsupp.single n d) = Finsupp.single n ((σ ^ n) d) := by
   simp [twistFinsuppEquiv]
@@ -846,13 +878,16 @@ variable {σ : D ≃ₐ[R] D} {a : D}
 @[simp, grind =] theorem leftBasis_apply (n : ℤ) : leftBasis σ a n = genPow σ a n := by
   have h : leftBasis σ a n = Finsupp.linearCombination D (genPow σ a) (Finsupp.single n 1) := rfl
   rw [h, Finsupp.linearCombination_single, one_smul]
+
 @[simp, grind =] theorem leftBasis_repr_ι_mul_genPow (d : D) (n : ℤ) :
     (leftBasis σ a).repr (ι σ a d * genPow σ a n) = Finsupp.single n d := by
   rw [← smul_def, ← leftBasis_apply, map_smul, Module.Basis.repr_self, Finsupp.smul_single,
     smul_eq_mul, mul_one]
+
 @[simp, grind =] theorem leftBasis_repr_ι (d : D) :
     (leftBasis σ a).repr (ι σ a d) = Finsupp.single 0 d := by
   simpa using leftBasis_repr_ι_mul_genPow (σ := σ) (a := a) d 0
+
 @[simp, grind =] theorem leftBasis_repr_genPow (n : ℤ) :
     (leftBasis σ a).repr (genPow σ a n) = Finsupp.single n 1 := by
   simpa using leftBasis_repr_ι_mul_genPow (σ := σ) (a := a) 1 n
@@ -877,6 +912,7 @@ theorem ι_injective : Function.Injective (ι σ a) := fun _ _ h ↦ by
 
 @[simp, grind =] theorem ι_eq_zero_iff {d : D} : ι σ a d = 0 ↔ d = 0 :=
   map_eq_zero_iff (ι σ a) ι_injective
+
 @[simp, grind =] theorem ι_inj {d₁ d₂ : D} : ι σ a d₁ = ι σ a d₂ ↔ d₁ = d₂ := ι_injective.eq_iff
 end BasisAndGrading
 
@@ -895,11 +931,14 @@ variable {σ : D ≃ₐ[R] D} {a : D}
     rw [← AlgEquiv.mul_apply, ← zpow_add, neg_add_cancel, zpow_zero, AlgEquiv.one_apply]
   rw [genPow_mul_ι, rightRepr, LinearEquiv.trans_apply, LinearEquiv.restrictScalars_apply,
     leftBasis_repr_ι_mul_genPow, twistFinsuppEquiv_single, hcancel]
+
 @[simp, grind =] theorem rightRepr_ι (d : D) : rightRepr σ a (ι σ a d) = Finsupp.single 0 d := by
   simpa using rightRepr_genPow_mul_ι (σ := σ) (a := a) 0 d
+
 @[simp, grind =] theorem rightRepr_genPow (n : ℤ) :
     rightRepr σ a (genPow σ a n) = Finsupp.single n 1 := by
   simpa using rightRepr_genPow_mul_ι (σ := σ) (a := a) n 1
+
 @[simp, grind =] theorem rightRepr_symm_single (n : ℤ) (d : D) :
     (rightRepr σ a).symm (Finsupp.single n d) = genPow σ a n * ι σ a d :=
   (rightRepr σ a).injective (by rw [LinearEquiv.apply_symm_apply, rightRepr_genPow_mul_ι])
@@ -938,8 +977,10 @@ variable {σ : D ≃ₐ[R] D} {a : D}
 
 @[grind =] theorem mem_gradedPiece_iff {n : ℤ} {z : GeneralizedWeylAlgebra R σ a} :
     z ∈ gradedPiece σ a n ↔ ∃ d : D, ι σ a d * genPow σ a n = z := Iff.rfl
+
 @[simp] theorem ι_mul_genPow_mem_gradedPiece (d : D) (n : ℤ) :
     ι σ a d * genPow σ a n ∈ gradedPiece σ a n := ⟨d, rfl⟩
+
 @[simp] theorem genPow_mul_ι_mem_gradedPiece (n : ℤ) (d : D) :
     genPow σ a n * ι σ a d ∈ gradedPiece σ a n := ⟨(σ ^ n) d, (genPow_mul_ι n d).symm⟩
 
@@ -951,10 +992,13 @@ theorem mem_gradedPiece_iff_right {n : ℤ} {z : GeneralizedWeylAlgebra R σ a} 
 
 @[simp] theorem genPow_mem_gradedPiece (n : ℤ) : genPow σ a n ∈ gradedPiece σ a n :=
   ⟨1, by rw [gradedPieceMap_apply, map_one, one_mul]⟩
+
 @[simp] theorem ι_mem_gradedPiece_zero (d : D) : ι σ a d ∈ gradedPiece σ a 0 :=
   ⟨d, by rw [gradedPieceMap_apply, genPow_zero, mul_one]⟩
+
 @[simp] theorem x_mem_gradedPiece_one : x σ a ∈ gradedPiece σ a 1 :=
   ⟨1, by rw [gradedPieceMap_apply, map_one, one_mul, genPow_one]⟩
+
 @[simp] theorem y_mem_gradedPiece_neg_one : y σ a ∈ gradedPiece σ a (-1) :=
   ⟨1, by rw [gradedPieceMap_apply, map_one, one_mul, genPow_neg_one]⟩
 end GradedPieceLemmas
@@ -1027,15 +1071,20 @@ variable {R D : Type*} [CommRing R] [CommRing D] [Algebra R D] {σ : D ≃ₐ[R]
 /-- Over `[Nontrivial D]`, `GeneralizedWeylAlgebra R σ a` is nontrivial (`1 ≠ 0`). -/
 instance nontrivial [Nontrivial D] : Nontrivial (GeneralizedWeylAlgebra R σ a) :=
   ι_injective.nontrivial
+
 /-- Over `[Nontrivial D]`, every generator power `genPow σ a n` is nonzero. -/
 theorem genPow_ne_zero [Nontrivial D] (n : ℤ) : genPow σ a n ≠ 0 := fun h ↦ by
   have hrepr := congrArg (fun z ↦ (leftBasis σ a).repr z n) h; simp at hrepr
+
 /-- Over `[Nontrivial D]`, `x σ a ≠ 0` in `GeneralizedWeylAlgebra R σ a` (even at `a = 0`). -/
 theorem x_ne_zero [Nontrivial D] : x σ a ≠ 0 := by rw [← genPow_one]; exact genPow_ne_zero 1
+
 /-- Over `[Nontrivial D]`, `y σ a ≠ 0` in `GeneralizedWeylAlgebra R σ a` (even at `a = 0`). -/
 theorem y_ne_zero [Nontrivial D] : y σ a ≠ 0 := by rw [← genPow_neg_one]; exact genPow_ne_zero (-1)
+
 /-- At `a = 0`, the generators satisfy $y x = 0$ in `GeneralizedWeylAlgebra R σ 0`. -/
 theorem y_mul_x_eq_zero : y σ (0 : D) * x σ (0 : D) = 0 := by simp
+
 /-- At `a = 0`, the generators satisfy $x y = 0$ in `GeneralizedWeylAlgebra R σ 0`. -/
 theorem x_mul_y_eq_zero : x σ (0 : D) * y σ (0 : D) = 0 := by simp
 
@@ -1118,9 +1167,11 @@ variable (R) in
 
 @[simp, grind =] theorem polynomialShiftSubOne_X :
     polynomialShiftSubOne R Polynomial.X = Polynomial.X - 1 := by simp [polynomialShiftSubOne]
+
 @[simp, grind =] theorem polynomialShiftSubOne_symm_X :
     (polynomialShiftSubOne R).symm Polynomial.X = Polynomial.X + 1 := by
   simp [polynomialShiftSubOne]
+
 @[simp, grind =] theorem polynomialShiftSubOne_C (r : R) :
     polynomialShiftSubOne R (Polynomial.C r) = Polynomial.C r := by simp [polynomialShiftSubOne]
 

@@ -3,22 +3,23 @@ module
 public import PaperLib.Analysis.PrimitiveEquations.HorizGradient
 
 /-!
-# Cao–Titi Stages 4 and 5: Global `H²` and `H³` Regularity for Spectral PE Solutions
+# Cao–Titi Stage 4: Convective `H¹` Estimates for the 3D Periodic Primitive Equations
 
-This module completes the uniform-in-`T` Cao–Titi a priori regularity hierarchy for spectral local
-strong solutions `IsSpectralPELocalSol` of the 3D viscous periodic primitive equations:
+This module establishes the bilinear and Fourier-analytic estimates needed for the Stage 4 (`H²`)
+energy step of the 3D viscous periodic primitive equations:
 
-1. **Stage 4 (`peLocalSol_h2_bound`)**: uniform-in-`T` bounds on `sup_{t ∈ [0, T]} ‖Δ v(t)‖₂²` and
-   `∫₀ᵀ ‖∇ Δ v‖₂²` using the Fourier product rule on `∇(v · ∇ v + w ∂_z v)`, the 3D Loomis–Whitney
-   `L⁶` + `L² × L⁶ → L⁴` interpolation, the Sobolev `H² ↪ L^∞` bound, and the odd-vertical-slice
-   bilinear estimate.
-2. **Stage 5 (`peLocalSol_h3_bound`)**: uniform-in-`T` bounds on `sup_{t ∈ [0, T]} ‖∇ Δ v(t)‖₂²`
-   and `∫₀ᵀ ‖Δ² v‖₂²` using the `H²` algebra property of `convect3DCoeff` with zero-frequency
-   cancellation.
-3. **Master global a priori theorem (`peLocalSol_global_aPriori`)**: uniform-in-`T` constants `M₃`
-   and `C_glob` bounding `sup_{t ∈ [0, T]} ‖a t‖_{H³}²`, `∫₀ᵀ ‖∇ a‖_{H³}²`, and the zero-mean
-   `∫₀ᵀ ‖∂_t a‖_{H²}²` forcing required both for global PE chaining and for the Li–Titi hydrostatic
-   velocity difference estimate.
+1. **Bilinear and Fourier product-rule helpers**:
+   - `integral_periodicBox_oddSq_mul_sq_le`: odd-vertical-slice `L²` bilinear bound for functions
+     vanishing on `z = 0`.
+   - `integral_periodicBox_sq_mul_sq_of_h1`: `L⁴ × L⁴` product bound via Loomis–Whitney `H¹ ↪ L⁶`
+     and `L² × L⁶ → L⁴` interpolation.
+   - `fourierDerivCoeff_fourierConv` and `fourierDerivCoeff_convect3DCoeff_props`: Fourier product
+     rule for discrete convolution and physical expansion of `∇(v · ∇ v + w ∂_z v)`.
+2. **Stage 4 convective `H¹` estimate (`peStage4_conv_h1_of_supp`)**: for finitely supported,
+   Hermitian, vertically even, barotropically divergence-free spectral modes `a`, bounds
+   `(2 / νmin) ‖∇(v · ∇ v + w ∂_z v)‖₂²` by `(νmin / 2) ‖∇ Δ v‖₂²` plus lower-order terms in
+   `‖∇ v‖₂²` and `‖Δ v‖₂²`, combining the `L⁴ × L⁴`, Sobolev `H² ↪ L^∞`, and odd-vertical-slice
+   bilinear bounds.
 -/
 
 @[expose] public section

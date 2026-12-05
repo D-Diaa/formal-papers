@@ -620,6 +620,7 @@ def cartierUnitThreeSpecInt : (Spec (.of ℤ)).functionFieldˣ := specIntNatUnit
 /-- The principal Cartier divisor $D_2 = \mathrm{div}(2)$ on $\mathrm{Spec}\,\mathbb{Z}$. -/
 def cartierDivTwoSpecInt : CartierDivisor (Spec (.of ℤ)) :=
   principalCartierDivisor (Spec (.of ℤ)) cartierUnitTwoSpecInt
+
 /-- Definitional unfolding of `cartierDivTwoSpecInt`. -/
 theorem cartierDivTwoSpecInt_def :
     cartierDivTwoSpecInt = principalCartierDivisor (Spec (.of ℤ)) cartierUnitTwoSpecInt := by rfl
@@ -627,6 +628,7 @@ theorem cartierDivTwoSpecInt_def :
 /-- The principal Cartier divisor $D_3 = \mathrm{div}(3)$ on $\mathrm{Spec}\,\mathbb{Z}$. -/
 def cartierDivThreeSpecInt : CartierDivisor (Spec (.of ℤ)) :=
   principalCartierDivisor (Spec (.of ℤ)) cartierUnitThreeSpecInt
+
 /-- Definitional unfolding of `cartierDivThreeSpecInt`. -/
 theorem cartierDivThreeSpecInt_def :
     cartierDivThreeSpecInt =

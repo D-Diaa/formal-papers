@@ -925,54 +925,69 @@ variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma plift [Finite αΓ] {γ γΓ : Type} {ec : γ → List γΓ} {f : α → γ}
     (hf : ComputableInPolyTime ea ec f) :
     ComputableInPolyTime (encodeProdList ea unaryUnit) ec (fun p ↦ f p.1) := pfst.comp hf
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma piteNat {c : α → Bool} {f g : α → ℕ} (hc : ComputableInPolyTime ea encodeBool c)
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ if c x then f x else g x) := hc.ite hf hg
+
 private lemma piteBool {c f g : α → Bool} (hc : ComputableInPolyTime ea encodeBool c)
     (hf : ComputableInPolyTime ea encodeBool f) (hg : ComputableInPolyTime ea encodeBool g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ if c x then f x else g x) := hc.ite hf hg
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pencNat {f : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ encodeUnaryNat (f x)) :=
   hf.comp computableInPolyTime_encodeUnaryNat
+
 private lemma ptable [Finite αΓ] (tbl : List ℕ) {idx : α → ℕ}
     (hidx : ComputableInPolyTime ea unaryUnit idx) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ tbl.getD (idx x) 0) :=

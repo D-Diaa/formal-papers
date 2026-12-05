@@ -48,9 +48,11 @@ namespace Gabor
 def zibulskiZeeviMatrix (g : ℝ → ℂ) (p q : ℕ) (t x : ℝ) : Matrix (Fin q) (Fin p) ℂ :=
   Matrix.of fun (s : Fin q) (r : Fin p) ↦
     zakTransform g (t - ((p : ℝ) / q) * s) (x + (r : ℝ) / p)
+
 theorem zibulskiZeeviMatrix_def (g : ℝ → ℂ) (p q : ℕ) (t x : ℝ) :
     zibulskiZeeviMatrix g p q t x = Matrix.of fun (s : Fin q) (r : Fin p) ↦
       zakTransform g (t - ((p : ℝ) / q) * s) (x + (r : ℝ) / p) := by rfl
+
 @[simp, grind =] theorem zibulskiZeeviMatrix_apply (g : ℝ → ℂ) (p q : ℕ) (t x : ℝ)
     (s : Fin q) (r : Fin p) :
     zibulskiZeeviMatrix g p q t x s r =
@@ -181,25 +183,32 @@ private lemma MemWienerShiftSpace.translate {g : ℝ → ℂ} (hg : MemWienerShi
 
 private def stripMeasure (p : ℕ) : Measure (ℝ × ℝ) :=
   (volume.restrict (Set.Ico (0 : ℝ) 1)).prod (volume.restrict (Set.Ico (0 : ℝ) (1 / (p : ℝ))))
+
 private lemma stripMeasure_eq_restrict (p : ℕ) :
     stripMeasure p =
       (volume : Measure (ℝ × ℝ)).restrict (Set.Ico (0 : ℝ) 1 ×ˢ Set.Ico (0 : ℝ) (1 / (p : ℝ))) := by
   rw [stripMeasure, Measure.prod_restrict]; rfl
+
 private lemma isFiniteMeasure_Ico_one : IsFiniteMeasure (volume.restrict (Set.Ico (0 : ℝ) 1)) :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ico]; exact ENNReal.ofReal_lt_top⟩
+
 private lemma isFiniteMeasure_Ico_inv (p : ℕ) :
     IsFiniteMeasure (volume.restrict (Set.Ico (0 : ℝ) (1 / (p : ℝ)))) :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ico]; exact ENNReal.ofReal_lt_top⟩
+
 private lemma isFiniteMeasure_stripMeasure (p : ℕ) : IsFiniteMeasure (stripMeasure p) := by
   have := isFiniteMeasure_Ico_one; have := isFiniteMeasure_Ico_inv p; rw [stripMeasure]
   infer_instance
+
 private lemma isFiniteMeasure_unitSquareMeasure' : IsFiniteMeasure unitSquareMeasure := by
   have := isFiniteMeasure_Ico_one; rw [unitSquareMeasure_def]; infer_instance
+
 private lemma norm_exp_two_pi_I_mul_real (a b : ℝ) :
     ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (a : ℂ) * (b : ℂ))‖ = 1 := by
   rw [show 2 * (Real.pi : ℂ) * Complex.I * (a : ℂ) * (b : ℂ) =
     ((2 * Real.pi * a * b : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I]
+
 private lemma norm_exp_neg_phase (m n : ℤ) (p : ℕ) (t x : ℝ) :
     ‖Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I *
       ((m : ℂ) * (t : ℂ) - (p : ℂ) * (n : ℂ) * (x : ℂ))))‖ = 1 := by

@@ -67,6 +67,7 @@ open Filter MeasureTheory Metric Set TopologicalSpace TauCeti
 open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace NNReal Topology
 
 private abbrev Euc (n : ℕ) : Type := EuclideanSpace ℝ (Fin n)
+
 private abbrev ProdEuc (n : ℕ) : Type := WithLp 2 (ℝ × Euc (n - 1))
 
 private lemma fact_one_le_ofReal {r : ℝ} (hr : 1 ≤ r) : Fact (1 ≤ ENNReal.ofReal r) :=

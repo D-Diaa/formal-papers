@@ -240,12 +240,15 @@ theorem coe_diagTwo [Ring A] [StarRing A] (u v : unitary A) :
 /-- Upper-left $(0, 0)$ entry of `Unitary.diagTwo u v`. -/
 lemma diagTwo_apply_zero_zero [Ring A] [StarRing A] (u v : unitary A) :
     (diagTwo u v : CStarMatrix (Fin 2) (Fin 2) A) 0 0 = (u : A) := rfl
+
 /-- Upper-right $(0, 1)$ entry of `Unitary.diagTwo u v`. -/
 lemma diagTwo_apply_zero_one [Ring A] [StarRing A] (u v : unitary A) :
     (diagTwo u v : CStarMatrix (Fin 2) (Fin 2) A) 0 1 = 0 := rfl
+
 /-- Lower-left $(1, 0)$ entry of `Unitary.diagTwo u v`. -/
 lemma diagTwo_apply_one_zero [Ring A] [StarRing A] (u v : unitary A) :
     (diagTwo u v : CStarMatrix (Fin 2) (Fin 2) A) 1 0 = 0 := rfl
+
 /-- Lower-right $(1, 1)$ entry of `Unitary.diagTwo u v`. -/
 lemma diagTwo_apply_one_one [Ring A] [StarRing A] (u v : unitary A) :
     (diagTwo u v : CStarMatrix (Fin 2) (Fin 2) A) 1 1 = (v : A) := rfl
@@ -341,16 +344,19 @@ lemma whiteheadRotation_def (t : ℝ) :
 lemma whiteheadRotation_apply_zero_zero (t : ℝ) :
     (whiteheadRotation A t : CStarMatrix (Fin 2) (Fin 2) A) 0 0 =
       Real.cos (Real.pi * t / 2) • (1 : A) := rfl
+
 /-- Upper-right $(0, 1)$ entry of `Unitary.whiteheadRotation A t`. -/
 @[simp, grind =]
 lemma whiteheadRotation_apply_zero_one (t : ℝ) :
     (whiteheadRotation A t : CStarMatrix (Fin 2) (Fin 2) A) 0 1 =
       -(Real.sin (Real.pi * t / 2) • (1 : A)) := rfl
+
 /-- Lower-left $(1, 0)$ entry of `Unitary.whiteheadRotation A t`. -/
 @[simp, grind =]
 lemma whiteheadRotation_apply_one_zero (t : ℝ) :
     (whiteheadRotation A t : CStarMatrix (Fin 2) (Fin 2) A) 1 0 =
       Real.sin (Real.pi * t / 2) • (1 : A) := rfl
+
 /-- Lower-right $(1, 1)$ entry of `Unitary.whiteheadRotation A t`. -/
 @[simp, grind =]
 lemma whiteheadRotation_apply_one_one (t : ℝ) :

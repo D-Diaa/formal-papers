@@ -118,6 +118,7 @@ theorem mem_ltsDerivSubalgebra_bracket_ltsLeftMul {tri : T →ₗ[R] T →ₗ[R]
 
 theorem ltsTensorMap_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) :
     ltsTensorMap tri = TensorProduct.lift (ltsLeftMul tri) := rfl
+
 @[simp, grind =] theorem ltsTensorMap_tmul (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v : T) :
     ltsTensorMap tri (u ⊗ₜ[R] v) = ltsLeftMul tri u v := rfl
 
@@ -195,12 +196,19 @@ namespace LTSDerivEnvelopingLie
 variable {tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T} {hT : IsLieTripleSystem tri}
 
 instance : Zero (LTSDerivEnvelopingLie tri hT) := ⟨⟨0, 0⟩⟩
+
 instance : Inhabited (LTSDerivEnvelopingLie tri hT) := ⟨0⟩
+
 instance : Add (LTSDerivEnvelopingLie tri hT) := ⟨fun a b ↦ ⟨a.vec + b.vec, a.deriv + b.deriv⟩⟩
+
 instance : Neg (LTSDerivEnvelopingLie tri hT) := ⟨fun a ↦ ⟨-a.vec, -a.deriv⟩⟩
+
 instance : Sub (LTSDerivEnvelopingLie tri hT) := ⟨fun a b ↦ ⟨a.vec - b.vec, a.deriv - b.deriv⟩⟩
+
 instance : SMul ℕ (LTSDerivEnvelopingLie tri hT) := ⟨fun n a ↦ ⟨n • a.vec, n • a.deriv⟩⟩
+
 instance : SMul ℤ (LTSDerivEnvelopingLie tri hT) := ⟨fun n a ↦ ⟨n • a.vec, n • a.deriv⟩⟩
+
 instance : SMul R (LTSDerivEnvelopingLie tri hT) := ⟨fun r a ↦ ⟨r • a.vec, r • a.deriv⟩⟩
 
 instance instAddCommGroup : AddCommGroup (LTSDerivEnvelopingLie tri hT) :=
@@ -208,6 +216,7 @@ instance instAddCommGroup : AddCommGroup (LTSDerivEnvelopingLie tri hT) :=
     (fun a : LTSDerivEnvelopingLie tri hT ↦ (a.vec, a.deriv))
     (fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by cases h; rfl)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule : Module R (LTSDerivEnvelopingLie tri hT) :=
   Function.Injective.module R
     ⟨⟨fun a : LTSDerivEnvelopingLie tri hT ↦ (a.vec, a.deriv), rfl⟩, fun _ _ ↦ rfl⟩
@@ -221,24 +230,35 @@ instance instBracket : Bracket (LTSDerivEnvelopingLie tri hT) (LTSDerivEnvelopin
        ⟨ltsLeftMul tri a.vec b.vec, ltsLeftMul_mem_ltsDerivSubalgebra tri hT _ _⟩⟩
 
 @[simp, grind =] theorem zero_vec : (0 : LTSDerivEnvelopingLie tri hT).vec = 0 := rfl
+
 @[simp, grind =] theorem zero_deriv : (0 : LTSDerivEnvelopingLie tri hT).deriv = 0 := rfl
+
 @[simp, grind =] theorem add_vec (a b : LTSDerivEnvelopingLie tri hT) :
     (a + b).vec = a.vec + b.vec := rfl
+
 @[simp, grind =] theorem add_deriv (a b : LTSDerivEnvelopingLie tri hT) :
     (a + b).deriv = a.deriv + b.deriv := rfl
+
 @[simp, grind =] theorem neg_vec (a : LTSDerivEnvelopingLie tri hT) : (-a).vec = -a.vec := rfl
+
 @[simp, grind =] theorem neg_deriv (a : LTSDerivEnvelopingLie tri hT) :
     (-a).deriv = -a.deriv := rfl
+
 @[simp, grind =] theorem sub_vec (a b : LTSDerivEnvelopingLie tri hT) :
     (a - b).vec = a.vec - b.vec := rfl
+
 @[simp, grind =] theorem sub_deriv (a b : LTSDerivEnvelopingLie tri hT) :
     (a - b).deriv = a.deriv - b.deriv := rfl
+
 @[simp, grind =] theorem smul_vec (r : R) (a : LTSDerivEnvelopingLie tri hT) :
     (r • a).vec = r • a.vec := rfl
+
 @[simp, grind =] theorem smul_deriv (r : R) (a : LTSDerivEnvelopingLie tri hT) :
     (r • a).deriv = r • a.deriv := rfl
+
 @[simp, grind =] theorem lie_vec (a b : LTSDerivEnvelopingLie tri hT) :
     ⁅a, b⁆.vec = a.deriv.1 b.vec - b.deriv.1 a.vec := rfl
+
 @[simp, grind =] theorem lie_deriv (a b : LTSDerivEnvelopingLie tri hT) :
     (⁅a, b⁆.deriv : Module.End R T) = ⁅a.deriv.1, b.deriv.1⁆ + ltsLeftMul tri a.vec b.vec := rfl
 
@@ -320,12 +340,19 @@ namespace LTSEnvelopingLie
 variable {tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T} {hT : IsLieTripleSystem tri}
 
 instance : Zero (LTSEnvelopingLie tri hT) := ⟨⟨0, 0⟩⟩
+
 instance : Inhabited (LTSEnvelopingLie tri hT) := ⟨0⟩
+
 instance : Add (LTSEnvelopingLie tri hT) := ⟨fun a b ↦ ⟨a.vec + b.vec, a.inner + b.inner⟩⟩
+
 instance : Neg (LTSEnvelopingLie tri hT) := ⟨fun a ↦ ⟨-a.vec, -a.inner⟩⟩
+
 instance : Sub (LTSEnvelopingLie tri hT) := ⟨fun a b ↦ ⟨a.vec - b.vec, a.inner - b.inner⟩⟩
+
 instance : SMul ℕ (LTSEnvelopingLie tri hT) := ⟨fun n a ↦ ⟨n • a.vec, n • a.inner⟩⟩
+
 instance : SMul ℤ (LTSEnvelopingLie tri hT) := ⟨fun n a ↦ ⟨n • a.vec, n • a.inner⟩⟩
+
 instance : SMul R (LTSEnvelopingLie tri hT) := ⟨fun r a ↦ ⟨r • a.vec, r • a.inner⟩⟩
 
 instance instAddCommGroup : AddCommGroup (LTSEnvelopingLie tri hT) :=
@@ -333,6 +360,7 @@ instance instAddCommGroup : AddCommGroup (LTSEnvelopingLie tri hT) :=
     (fun a : LTSEnvelopingLie tri hT ↦ (a.vec, a.inner))
     (fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by cases h; rfl)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule : Module R (LTSEnvelopingLie tri hT) :=
   Function.Injective.module R
     ⟨⟨fun a : LTSEnvelopingLie tri hT ↦ (a.vec, a.inner), rfl⟩, fun _ _ ↦ rfl⟩
@@ -346,24 +374,35 @@ instance instBracket : Bracket (LTSEnvelopingLie tri hT) (LTSEnvelopingLie tri h
        ⟨ltsLeftMul tri a.vec b.vec, ltsLeftMul_mem_ltsInnerSubalgebra tri hT _ _⟩⟩
 
 @[simp, grind =] theorem zero_vec : (0 : LTSEnvelopingLie tri hT).vec = 0 := rfl
+
 @[simp, grind =] theorem zero_inner : (0 : LTSEnvelopingLie tri hT).inner = 0 := rfl
+
 @[simp, grind =] theorem add_vec (a b : LTSEnvelopingLie tri hT) :
     (a + b).vec = a.vec + b.vec := rfl
+
 @[simp, grind =] theorem add_inner (a b : LTSEnvelopingLie tri hT) :
     (a + b).inner = a.inner + b.inner := rfl
+
 @[simp, grind =] theorem neg_vec (a : LTSEnvelopingLie tri hT) : (-a).vec = -a.vec := rfl
+
 @[simp, grind =] theorem neg_inner (a : LTSEnvelopingLie tri hT) :
     (-a).inner = -a.inner := rfl
+
 @[simp, grind =] theorem sub_vec (a b : LTSEnvelopingLie tri hT) :
     (a - b).vec = a.vec - b.vec := rfl
+
 @[simp, grind =] theorem sub_inner (a b : LTSEnvelopingLie tri hT) :
     (a - b).inner = a.inner - b.inner := rfl
+
 @[simp, grind =] theorem smul_vec (r : R) (a : LTSEnvelopingLie tri hT) :
     (r • a).vec = r • a.vec := rfl
+
 @[simp, grind =] theorem smul_inner (r : R) (a : LTSEnvelopingLie tri hT) :
     (r • a).inner = r • a.inner := rfl
+
 @[simp, grind =] theorem lie_vec (a b : LTSEnvelopingLie tri hT) :
     ⁅a, b⁆.vec = a.inner.1 b.vec - b.inner.1 a.vec := rfl
+
 @[simp, grind =] theorem lie_inner (a b : LTSEnvelopingLie tri hT) :
     (⁅a, b⁆.inner : Module.End R T) = ⁅a.inner.1, b.inner.1⁆ + ltsLeftMul tri a.vec b.vec := rfl
 
@@ -419,6 +458,7 @@ instance instLieAlgebra : LieAlgebra R (LTSEnvelopingLie tri hT) where
 
 @[simp, grind =] theorem toLTSDerivEnvelopingLie_vec (a : LTSEnvelopingLie tri hT) :
     (toLTSDerivEnvelopingLie a).vec = a.vec := rfl
+
 @[simp, grind =] theorem toLTSDerivEnvelopingLie_deriv (a : LTSEnvelopingLie tri hT) :
     ((toLTSDerivEnvelopingLie a).deriv : Module.End R T) = a.inner.1 := rfl
 
@@ -772,16 +812,20 @@ variable {R T : Type*} [CommRing R] [AddCommGroup T] [Module R T]
 /-- An endomorphism `f : End_R(T)` is *`b`-symmetric* if `b (f x) y = b x (f y)` for all `x, y`. -/
 @[expose] def IsEndSymm (b : BilinForm R T) (f : Module.End R T) : Prop :=
   ∀ x y : T, b (f x) y = b x (f y)
+
 theorem isEndSymm_def (b : BilinForm R T) (f : Module.End R T) :
     IsEndSymm b f ↔ ∀ x y : T, b (f x) y = b x (f y) := Iff.rfl
+
 @[grind =] theorem isEndSymm_iff (b : BilinForm R T) (f : Module.End R T) :
     IsEndSymm b f ↔ ∀ x y : T, b (f x) y = b x (f y) := Iff.rfl
 
 /-- An endomorphism `f : End_R(T)` is *`b`-skew* if `b (f x) y + b x (f y) = 0` for all `x, y`. -/
 @[expose] def IsEndSkew (b : BilinForm R T) (f : Module.End R T) : Prop :=
   ∀ x y : T, b (f x) y + b x (f y) = 0
+
 theorem isEndSkew_def (b : BilinForm R T) (f : Module.End R T) :
     IsEndSkew b f ↔ ∀ x y : T, b (f x) y + b x (f y) = 0 := Iff.rfl
+
 @[grind =] theorem isEndSkew_iff (b : BilinForm R T) (f : Module.End R T) :
     IsEndSkew b f ↔ ∀ x y : T, b (f x) y + b x (f y) = 0 := Iff.rfl
 
@@ -794,6 +838,7 @@ theorem isEndSkew_def (b : BilinForm R T) (f : Module.End R T) :
 
 theorem phiBilinForm_def (b : BilinForm R T) (f : Module.End R T) :
     phiBilinForm b f = b.compLeft f + b.compRight f := rfl
+
 @[simp, grind =] theorem phiBilinForm_apply (b : BilinForm R T) (f : Module.End R T) (x y : T) :
     phiBilinForm b f x y = b (f x) y + b x (f y) := rfl
 
@@ -834,6 +879,7 @@ theorem phiBilinForm_isRightInvariant_of_ltsDeriv {tri : T →ₗ[R] T →ₗ[R]
 theorem phiLtsDerivMap_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (hT : IsLieTripleSystem tri)
     (b : BilinForm R T) (D : ltsDerivSubalgebra tri hT) :
     phiLtsDerivMap tri hT b D = phiBilinForm b D.1 := rfl
+
 @[simp, grind =] theorem phiLtsDerivMap_apply (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T)
     (hT : IsLieTripleSystem tri) (b : BilinForm R T) (D : ltsDerivSubalgebra tri hT) :
     phiLtsDerivMap tri hT b D = phiBilinForm b D.1 := rfl

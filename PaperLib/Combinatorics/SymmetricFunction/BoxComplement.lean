@@ -792,6 +792,7 @@ theorem diagramSchurPoly_rectangle (m n : ℕ) (R : Type*) [CommSemiring R] :
 section Witnesses
 
 private def diagTwoOne : YoungDiagram := YoungDiagram.ofRowLens [2, 1] (by decide)
+
 private def diagOne : YoungDiagram := YoungDiagram.ofRowLens [1] (by decide)
 
 private theorem colLen_diagTwoOne : diagTwoOne.colLen 0 = 2 := by

@@ -57,22 +57,28 @@ section Definitions
 geodesic cuts `TauCeti.Hyperboloid.hyperboloidGeodesic n` orthogonal to unit spacelike normals. -/
 def hyperboloidPlaneLines : Set (Set (TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2)))) :=
   {l | ∃ n, IsSpacelikeUnit n ∧ l = hyperboloidGeodesic n}
+
 /-- Definitional unfolding of `BirkhoffGeometry.hyperboloidPlaneLines`. -/
 lemma hyperboloidPlaneLines_def : hyperboloidPlaneLines =
     {l | ∃ n, IsSpacelikeUnit n ∧ l = hyperboloidGeodesic n} := rfl
+
 /-- Membership criterion for `BirkhoffGeometry.hyperboloidPlaneLines`. -/
 @[simp, grind =] theorem mem_hyperboloidPlaneLines_iff {l : Set H₂} :
     l ∈ hyperboloidPlaneLines ↔ ∃ n, IsSpacelikeUnit n ∧ l = hyperboloidGeodesic n := Iff.rfl
+
 /-- Intrinsic unoriented hyperbolic angle `∠bac ∈ [0, π]` at middle vertex `a` on
 `TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))`. -/
 noncomputable def hyperboloidPlaneAngle
     (b a c : TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))) : ℝ := hyperboloidAngle a b c
+
 /-- Definitional unfolding of `BirkhoffGeometry.hyperboloidPlaneAngle`. -/
 lemma hyperboloidPlaneAngle_def :
     hyperboloidPlaneAngle = fun b a c ↦ hyperboloidAngle a b c := rfl
+
 /-- Evaluation of `BirkhoffGeometry.hyperboloidPlaneAngle` as `hyperboloidAngle a b c`. -/
 @[simp, grind =] theorem hyperboloidPlaneAngle_apply (b a c : H₂) :
     hyperboloidPlaneAngle b a c = hyperboloidAngle a b c := rfl
+
 /-- The gnomonic radial equivalence between `PaperLib.Geometry.Hyperbolic.KleinBall
   (EuclideanSpace ℝ (Fin 2))` and
 `TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))`. -/
@@ -80,29 +86,36 @@ noncomputable def kleinToHyperboloidEquiv :
     PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ (Fin 2)) ≃
       TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2)) :=
   hyperboloidToKlein.symm.toEquiv.trans HyperboloidSpace.toHyperboloid
+
 /-- Definitional unfolding of `BirkhoffGeometry.kleinToHyperboloidEquiv`. -/
 lemma kleinToHyperboloidEquiv_def : kleinToHyperboloidEquiv =
     hyperboloidToKlein.symm.toEquiv.trans HyperboloidSpace.toHyperboloid := rfl
+
 /-- Forward evaluation of `BirkhoffGeometry.kleinToHyperboloidEquiv`. -/
 @[simp, grind =] theorem kleinToHyperboloidEquiv_apply (u : KleinBall E₂) :
     kleinToHyperboloidEquiv u = (hyperboloidToKlein.symm u).toHyperboloid := rfl
+
 /-- Inverse evaluation of `BirkhoffGeometry.kleinToHyperboloidEquiv`. -/
 @[simp, grind =] theorem kleinToHyperboloidEquiv_symm_apply (p : H₂) :
     kleinToHyperboloidEquiv.symm p = hyperboloidToKlein (HyperboloidSpace.ofHyperboloid p) := rfl
+
 /-- The line family on `PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ (Fin 2))`, pulled
   back from
 `hyperboloidPlaneLines` along `kleinToHyperboloidEquiv`. -/
 noncomputable def kleinPlaneLines : Set (Set (PaperLib.Geometry.Hyperbolic.KleinBall
   (EuclideanSpace ℝ (Fin 2)))) :=
   comapLines kleinToHyperboloidEquiv hyperboloidPlaneLines
+
 /-- Definitional unfolding of `BirkhoffGeometry.kleinPlaneLines`. -/
 lemma kleinPlaneLines_def :
     kleinPlaneLines = comapLines kleinToHyperboloidEquiv hyperboloidPlaneLines := rfl
+
 /-- Membership criterion for `BirkhoffGeometry.kleinPlaneLines` via preimage under
 `kleinToHyperboloidEquiv.symm`. -/
 @[simp, grind =] theorem mem_kleinPlaneLines_iff {l : Set (KleinBall E₂)} :
     l ∈ kleinPlaneLines ↔ kleinToHyperboloidEquiv.symm ⁻¹' l ∈ hyperboloidPlaneLines :=
   mem_comapLines_iff
+
 /-- Intrinsic Cayley–Klein distance on `PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ
   (Fin 2))`, pulled back
 from `TauCeti.Hyperboloid.hyperboloidDist` along `kleinToHyperboloidEquiv`. -/
@@ -110,15 +123,18 @@ noncomputable def kleinPlaneDist :
     PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ (Fin 2)) →
       PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ (Fin 2)) → ℝ :=
   comapDist kleinToHyperboloidEquiv hyperboloidDist
+
 /-- Definitional unfolding of `BirkhoffGeometry.kleinPlaneDist`. -/
 lemma kleinPlaneDist_def :
     kleinPlaneDist = comapDist kleinToHyperboloidEquiv hyperboloidDist := rfl
+
 /-- `kleinPlaneDist` coincides with the `MetricSpace` Cayley–Klein distance `dist`. -/
 @[simp, grind =] theorem kleinPlaneDist_eq_dist (u v : KleinBall E₂) :
     kleinPlaneDist u v = dist u v := by
   rw [kleinPlaneDist_def, comapDist_apply, kleinToHyperboloidEquiv_apply,
     kleinToHyperboloidEquiv_apply, ← HyperboloidSpace.dist_eq]
   exact hyperboloidToKlein.symm.isometry.dist_eq u v
+
 /-- Intrinsic hyperbolic vertex angle on `PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ
   (Fin 2))`, pulled
 back from `hyperboloidPlaneAngle` along `kleinToHyperboloidEquiv`. -/
@@ -127,9 +143,11 @@ noncomputable def kleinPlaneAngle :
       PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ (Fin 2)) →
       PaperLib.Geometry.Hyperbolic.KleinBall (EuclideanSpace ℝ (Fin 2)) → ℝ :=
   comapAngle kleinToHyperboloidEquiv hyperboloidPlaneAngle
+
 /-- Definitional unfolding of `BirkhoffGeometry.kleinPlaneAngle`. -/
 lemma kleinPlaneAngle_def :
     kleinPlaneAngle = comapAngle kleinToHyperboloidEquiv hyperboloidPlaneAngle := rfl
+
 /-- Evaluation of `BirkhoffGeometry.kleinPlaneAngle` by pulling back `hyperboloidPlaneAngle`. -/
 @[simp, grind =] theorem kleinPlaneAngle_apply (b a c : KleinBall E₂) :
     kleinPlaneAngle b a c = hyperboloidPlaneAngle (kleinToHyperboloidEquiv b)
@@ -146,6 +164,7 @@ $\langle x, y \rangle_L = x_1 y_1 + x_2 y_2 - x_0 y_0$. -/
 lemma lorentzForm_plane (x y : ℝ × E₂) :
     lorentzForm x y = x.2 0 * y.2 0 + x.2 1 * y.2 1 - x.1 * y.1 := by
   rw [lorentzForm_apply, PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 /-- Lorentzian vector triple product identity:
 $(x \times_L y) \times_L z = \langle y, z \rangle_L\, x - \langle x, z \rangle_L\, y$. -/
 lemma lorentzCross_double (x y z : ℝ × E₂) :
@@ -156,6 +175,7 @@ lemma lorentzCross_double (x y z : ℝ × E₂) :
     (simp only [lorentzForm_plane, lorentzCross_fst, lorentzCross_snd_zero, lorentzCross_snd_one,
       Prod.snd_sub, Prod.smul_snd, PiLp.sub_apply, PiLp.smul_apply, Fin.zero_eta, Fin.mk_one,
       smul_eq_mul]; ring)
+
 private lemma lorentzForm_lorentzCross_sq_eq_amplitude (a b c : H₂) :
     lorentzForm (lorentzCross (a : ℝ × E₂) b) c ^ 2 = hyperboloidAmplitude a b c := by
   have hdet (x y z : ℝ × E₂) : lorentzForm (lorentzCross x y) z ^ 2 =
@@ -168,6 +188,7 @@ private lemma lorentzForm_lorentzCross_sq_eq_amplitude (a b c : H₂) :
   rw [hdet, lorentzForm_self_eq_neg_one a, lorentzForm_self_eq_neg_one b,
     lorentzForm_self_eq_neg_one c, hyperboloidAmplitude_def, cosh_hyperboloidDist,
     cosh_hyperboloidDist, cosh_hyperboloidDist]; ring
+
 /-- Orthonormal Lorentz-frame expansion of any vector $z \in \mathbb{R} \times \mathbb{R}^2$ in
 the basis $(p, u, p \times_L u)$ with $\langle p, p \rangle_L = -1$, $\langle u, u \rangle_L = 1$,
 and $\langle p, u \rangle_L = 0$. -/
@@ -189,17 +210,21 @@ lemma decompose_lorentz_frame {p u : ℝ × E₂} (hpp : lorentzForm p p = -1)
   rw [hww, one_smul, h1, lorentzCross_add_left, lorentzCross_smul_left, lorentzCross_smul_left,
     hpw, huw, smul_neg, smul_neg] at h2
   nth_rw 1 [eq_sub_of_add_eq' (sub_eq_iff_eq_add.mp h2.symm).symm]; abel
+
 private lemma sinh_dist_pos {a b : H₂} (hab : a ≠ b) : 0 < Real.sinh (hyperboloidDist a b) :=
   Real.sinh_pos_iff.mpr ((hyperboloidDist_pos_iff a b).mpr hab)
+
 /-- The normalized Lorentzian cross product $(\sinh d_{\mathcal{H}}(p, q))^{-1}(p \times_L q)$
 associated to $p, q \in \mathcal{H}^2$. -/
 noncomputable def hyperboloidJoinNormal (p q : H₂) : ℝ × E₂ :=
   (Real.sinh (hyperboloidDist p q))⁻¹ • lorentzCross (p : ℝ × E₂) q
+
 /-- Evaluation of `BirkhoffGeometry.hyperboloidJoinNormal` as the normalized Lorentzian cross
 product. -/
 @[simp, grind =] theorem hyperboloidJoinNormal_apply (p q : H₂) :
     hyperboloidJoinNormal p q =
       (Real.sinh (hyperboloidDist p q))⁻¹ • lorentzCross (p : ℝ × E₂) q := rfl
+
 /-- For distinct points $p \neq q$ in $\mathcal{H}^2$, `hyperboloidJoinNormal p q` is a unit
 spacelike normal. -/
 theorem isSpacelikeUnit_hyperboloidJoinNormal {p q : H₂} (hpq : p ≠ q) :
@@ -208,15 +233,18 @@ theorem isSpacelikeUnit_hyperboloidJoinNormal {p q : H₂} (hpq : p ≠ q) :
   simp only [map_smul, smul_apply, smul_eq_mul]
   rw [lorentzForm_lorentzCross_self, lorentzForm_self_eq_neg_one p, lorentzForm_self_eq_neg_one q]
   field_simp [(sinh_dist_pos hpq).ne']; linarith [sinh_sq_hyperboloidDist p q]
+
 private lemma lorentzForm_left_joinNormal (a b : H₂) :
     lorentzForm (a : ℝ × E₂) (hyperboloidJoinNormal a b) = 0 := by
   rw [hyperboloidJoinNormal_apply, map_smul, smul_eq_mul, lorentzForm_left_lorentzCross, mul_zero]
+
 private lemma mem_hyperboloidGeodesic_joinNormal_iff {p q : H₂} (hpq : p ≠ q) (r : H₂) :
     r ∈ hyperboloidGeodesic (hyperboloidJoinNormal p q) ↔
       lorentzForm (lorentzCross (p : ℝ × E₂) q) r = 0 := by
   rw [mem_hyperboloidGeodesic, hyperboloidJoinNormal_apply, lorentzForm_comm]
   simp only [map_smul, smul_apply, smul_eq_mul, mul_eq_zero, inv_eq_zero, (sinh_dist_pos hpq).ne',
     false_or]
+
 private lemma eq_hyperboloidGeodesic_joinNormal {p q : H₂} (hpq : p ≠ q) {n : ℝ × E₂}
     (hn : IsSpacelikeUnit n) (hp : p ∈ hyperboloidGeodesic n) (hq : q ∈ hyperboloidGeodesic n) :
     hyperboloidGeodesic n = hyperboloidGeodesic (hyperboloidJoinNormal p q) := by
@@ -238,6 +266,7 @@ private lemma eq_hyperboloidGeodesic_joinNormal {p q : H₂} (hpq : p ≠ q) {n 
     rw [h0, zero_pow two_ne_zero] at hsq; norm_num at hsq
   ext r; rw [mem_hyperboloidGeodesic, mem_hyperboloidGeodesic]
   nth_rw 1 [hprop]; simp only [map_smul, smul_eq_mul, mul_eq_zero, hc_ne, false_or]
+
 private lemma not_areCollinear_of_isNoncollinearTriple {a b c : H₂}
     (hnc : IsNoncollinearTriple a b c) : ¬ AreCollinear hyperboloidPlaneLines a b c := by
   rintro ⟨l, ⟨n, hn, rfl⟩, ha, hb, hc⟩
@@ -247,6 +276,7 @@ private lemma not_areCollinear_of_isNoncollinearTriple {a b c : H₂}
   have hamp := lorentzForm_lorentzCross_sq_eq_amplitude a b c
   rw [hc, zero_pow two_ne_zero] at hamp
   linarith [hyperboloidAmplitude_pos_of_isNoncollinearTriple hnc]
+
 /-- The geodesic family `hyperboloidPlaneLines` forms an axiomatic incidence geometry on
 `TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))`. -/
 theorem isIncidenceGeometry_hyperboloidPlaneLines :
@@ -263,6 +293,7 @@ theorem isIncidenceGeometry_hyperboloidPlaneLines :
   obtain ⟨a, b, c, hnc⟩ := exists_isNoncollinearTriple
   exact ⟨a, b, c, ne_of_isNoncollinearTriple_pq hnc, ne_of_isNoncollinearTriple_qr hnc,
     ne_of_isNoncollinearTriple_pr hnc, not_areCollinear_of_isNoncollinearTriple hnc⟩
+
 /-- For distinct points $p \neq q$ in $\mathcal{H}^2$, the unique line in `hyperboloidPlaneLines`
 containing $p$ and $q$ is the geodesic cut orthogonal to `hyperboloidJoinNormal p q`. -/
 theorem lineThrough_hyperboloidPlane_eq {p q : H₂} (hpq : p ≠ q) :
@@ -271,12 +302,14 @@ theorem lineThrough_hyperboloidPlane_eq {p q : H₂} (hpq : p ≠ q) :
     ⟨hyperboloidJoinNormal p q, isSpacelikeUnit_hyperboloidJoinNormal hpq, rfl⟩
     ((mem_hyperboloidGeodesic_joinNormal_iff hpq p).mpr (lorentzForm_lorentzCross_left p q))
     ((mem_hyperboloidGeodesic_joinNormal_iff hpq q).mpr (lorentzForm_lorentzCross_right p q))).symm
+
 /-- Intrinsic hyperboloid distance is a symmetric positive-definite distance function on
 `TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))`. -/
 theorem isDistanceFunction_hyperboloidDist :
     IsDistanceFunction (TauCeti.Hyperboloid.hyperboloidDist (E := EuclideanSpace ℝ (Fin 2))) :=
   isDistanceFunction_iff.mpr
     ⟨hyperboloidDist_nonneg, hyperboloidDist_eq_zero_iff, hyperboloidDist_comm⟩
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist)` satisfies Birkhoff's Ruler Postulate. -/
 theorem hasRulerPostulate_hyperboloidPlaneLines :
     HasRulerPostulate hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist := by
@@ -320,11 +353,13 @@ theorem hasRulerPostulate_hyperboloidPlaneLines :
         ⟨v, hv_tan⟩ hvv s).toHyperboloid = perpGeodesicPoint p ⟨v, hv_tan⟩ hvv s :=
       Subtype.ext (by rw [HyperboloidSpace.val_geodesicLine, coe_perpGeodesicPoint]; rfl)
     rw [heq (f x), heq (f y)] at hdist; exact hdist.symm
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist)` is a metric geometry in the sense of Birkhoff. -/
 theorem isMetricGeometry_hyperboloidPlane :
     IsMetricGeometry hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist :=
   isMetricGeometry_iff.mpr ⟨isIncidenceGeometry_hyperboloidPlaneLines,
     isDistanceFunction_hyperboloidDist, hasRulerPostulate_hyperboloidPlaneLines⟩
+
 /-- Incidence collinearity on `hyperboloidPlaneLines` is equivalent to the negation of strict
 metric triangle noncollinearity `TauCeti.Hyperboloid.IsNoncollinearTriple`. -/
 theorem areCollinear_hyperboloidPlaneLines_iff {a b c : H₂} :
@@ -350,9 +385,11 @@ theorem areCollinear_hyperboloidPlaneLines_iff {a b c : H₂} :
         rw [← h0, Real.sin_zero] at hsin_pos; exact lt_irrefl 0 hsin_pos,
       lt_of_le_of_ne (hyperboloidAngle_le_pi a b c) fun hpi ↦ by
         rw [hpi, Real.sin_pi] at hsin_pos; exact lt_irrefl 0 hsin_pos⟩)
+
 private lemma not_areCollinear_hyperboloidPlaneLines_iff {a b c : H₂} :
     ¬ AreCollinear hyperboloidPlaneLines a b c ↔ IsNoncollinearTriple a b c := by
   rw [areCollinear_hyperboloidPlaneLines_iff, not_not]
+
 private lemma metricBetween_hyperboloidPlane_iff {a b c : H₂} :
     MetricBetween hyperboloidPlaneLines hyperboloidDist a b c ↔
       a ≠ b ∧ b ≠ c ∧ hyperboloidDist a b + hyperboloidDist b c = hyperboloidDist a c := by
@@ -364,6 +401,7 @@ private lemma metricBetween_hyperboloidPlane_iff {a b c : H₂} :
       isDistanceFunction_hyperboloidDist.pos_of_ne hbc]
   exact ⟨hab, hbc, hac, areCollinear_hyperboloidPlaneLines_iff.mpr
     (fun hnc ↦ by linarith [(isNoncollinearTriple_iff.mp hnc).2.1]), hsum⟩
+
 private lemma exists_cone_comb_of_dist_add {a b p : H₂} (hab : a ≠ b) (hap : a ≠ p) (hpb : p ≠ b)
     (hsum : hyperboloidDist a p + hyperboloidDist p b = hyperboloidDist a b) :
     ∃ r s : ℝ, 0 < r ∧ 0 < s ∧ (p : ℝ × E₂) = r • (a : ℝ × E₂) + s • (b : ℝ × E₂) := by
@@ -398,6 +436,7 @@ private lemma exists_cone_comb_of_dist_add {a b p : H₂} (hab : a ≠ b) (hap :
     simp only [w, map_add, map_smul, smul_eq_mul, hpa, hpb_f]
     dsimp only [r, s]; field_simp [hsh_ab.ne']; rw [← hsum, Real.sinh_add]; ring
   exact congrArg Subtype.val ((lorentzForm_eq_neg_one_iff p ⟨w, hmem⟩).mp hpw)
+
 private lemma cone_comb_dist_add {a b p : H₂} (hab : a ≠ b) {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
     (hp : (p : ℝ × E₂) = r • (a : ℝ × E₂) + s • (b : ℝ × E₂)) :
     a ≠ p ∧ p ≠ b ∧ hyperboloidDist a p + hyperboloidDist p b = hyperboloidDist a b := by
@@ -444,6 +483,7 @@ private lemma cone_comb_dist_add {a b p : H₂} (hab : a ≠ b) {r s : ℝ} (hr 
   rw [hsh_ap, hsh_pb]
   linear_combination r * s * (by rw [sinh_sq_hyperboloidDist, hab_f]; ring :
     Real.sinh (hyperboloidDist a b) ^ 2 = C ^ 2 - 1) + C * hnorm
+
 /-- For any ambient normal `n`, the two strict Lorentzian sign half-spaces
 `{p | 0 < lorentzForm p n}` and `{p | lorentzForm p n < 0}` form a half-plane pair for
 `TauCeti.Hyperboloid.hyperboloidGeodesic n`. -/
@@ -495,16 +535,19 @@ theorem isHalfPlanePairFor_hyperboloidGeodesic (n : ℝ × E₂) :
       (metricBetween_hyperboloidPlane_iff.mpr ⟨hap, hpb, hsum⟩))), ?_⟩
     rw [mem_hyperboloidGeodesic, hp_comb]
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul]; dsimp only [α, β]; ring
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist)` satisfies the Plane Separation Axiom. -/
 theorem satisfiesPlaneSeparation_hyperboloidPlane :
     SatisfiesPlaneSeparation hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist :=
   satisfiesPlaneSeparation_iff.mpr fun _ ⟨n, _, hln⟩ ↦
     hln ▸ ⟨_, _, isHalfPlanePairFor_hyperboloidGeodesic n⟩
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist)` is a Pasch geometry. -/
 theorem isPaschGeometry_hyperboloidPlane :
     IsPaschGeometry hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist :=
   isPaschGeometry_iff.mpr
     ⟨isMetricGeometry_hyperboloidPlane, satisfiesPlaneSeparation_hyperboloidPlane⟩
+
 private lemma sameSide_hyperboloidGeodesic_iff (n : ℝ × E₂) {p q : H₂} :
     SameSide hyperboloidPlaneLines hyperboloidDist (hyperboloidGeodesic n) p q ↔
       0 < lorentzForm (p : ℝ × E₂) n * lorentzForm (q : ℝ × E₂) n := by
@@ -521,27 +564,35 @@ section ProtractorSASAndParallels
 
 private noncomputable def rayUnit (a b : H₂) : ℝ × E₂ :=
   (Real.sinh (hyperboloidDist a b))⁻¹ • (tangentProjection a b : ℝ × E₂)
+
 private lemma lorentzCross_rayUnit {a b : H₂} :
     lorentzCross (a : ℝ × E₂) (rayUnit a b) = hyperboloidJoinNormal a b := by
   rw [rayUnit, lorentzCross_smul_right, coe_tangentProjection, lorentzCross_add_right,
     lorentzCross_smul_right, lorentzCross_self, smul_zero, add_zero, hyperboloidJoinNormal_apply]
+
 private lemma lorentzForm_rayUnit_self {a b : H₂} (hab : a ≠ b) :
     lorentzForm (rayUnit a b) (rayUnit a b) = 1 := by
   rw [rayUnit, map_smul, map_smul, smul_apply, smul_eq_mul, smul_eq_mul,
     lorentzForm_tangentProjection_self_eq_sinh_sq]; field_simp [(sinh_dist_pos hab).ne']
+
 private lemma rayUnit_mem_tangent {a b : H₂} : rayUnit a b ∈ tangent a :=
   Submodule.smul_mem _ _ (tangentProjection a b).2
+
 private lemma lorentzForm_self_rayUnit (a b : H₂) : lorentzForm (a : ℝ × E₂) (rayUnit a b) = 0 :=
   lorentzForm_eq_zero_of_mem_tangent a rayUnit_mem_tangent
+
 private lemma lorentzForm_rayUnit_joinNormal (a b : H₂) :
     lorentzForm (rayUnit a b) (hyperboloidJoinNormal a b) = 0 := by
   rw [← lorentzCross_rayUnit, lorentzForm_right_lorentzCross]
+
 private lemma lorentzForm_joinNormal_rayUnit (a b : H₂) :
     lorentzForm (hyperboloidJoinNormal a b) (rayUnit a b) = 0 := by
   rw [lorentzForm_comm, lorentzForm_rayUnit_joinNormal]
+
 private lemma tangentProjection_eq_sinh_smul_rayUnit {a b : H₂} (hab : a ≠ b) :
     (tangentProjection a b : ℝ × E₂) = Real.sinh (hyperboloidDist a b) • rayUnit a b := by
   rw [rayUnit, smul_smul, mul_inv_cancel₀ (sinh_dist_pos hab).ne', one_smul]
+
 private lemma tangentProjection_eq_ray_frame {a b c : H₂} (hab : a ≠ b) :
     (tangentProjection a c : ℝ × E₂) =
       (Real.sinh (hyperboloidDist a c) * Real.cos (hyperboloidPlaneAngle b a c)) • rayUnit a b +
@@ -564,6 +615,7 @@ private lemma tangentProjection_eq_ray_frame {a b c : H₂} (hab : a ≠ b) :
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
       lorentzForm_left_joinNormal, mul_zero, add_zero]
   rw [hd, htp_a, neg_zero, zero_smul, zero_add, htp_u, htp_n, lorentzCross_rayUnit]
+
 private lemma abs_lorentzForm_joinNormal {a b c : H₂} (hab : a ≠ b) (hac : a ≠ c) :
     |lorentzForm (c : ℝ × E₂) (hyperboloidJoinNormal a b)| =
       Real.sinh (hyperboloidDist a c) * Real.sin (hyperboloidPlaneAngle b a c) := by
@@ -576,6 +628,7 @@ private lemma abs_lorentzForm_joinNormal {a b c : H₂} (hab : a ≠ b) (hac : a
     lorentzForm_rayUnit_joinNormal, lorentzForm_joinNormal_rayUnit] at hnorm
   apply (sq_eq_sq₀ (abs_nonneg _) (mul_nonneg (sinh_dist_pos hac).le hsin_nn)).mp
   rw [sq_abs, mul_pow, Real.sin_sq]; linarith
+
 private lemma mem_open_metricRay_iff_angle_zero {a b x : H₂} (hab : a ≠ b) :
     x ∈ metricRay hyperboloidPlaneLines hyperboloidDist a b \ {a} ↔
       a ≠ x ∧ hyperboloidAngle a b x = 0 := by
@@ -606,6 +659,7 @@ private lemma mem_open_metricRay_iff_angle_zero {a b x : H₂} (hab : a ≠ b) :
       · rw [abs_of_nonpos (sub_nonpos.mpr hle)] at habs
         exact Or.inr (Or.inr (Or.inr
           (metricBetween_hyperboloidPlane_iff.mpr ⟨hab, hxb.symm, by linarith⟩)))
+
 private lemma rayUnit_eq_of_mem_open_metricRay {a b b' : H₂} (hab : a ≠ b)
     (hb' : b' ∈ metricRay hyperboloidPlaneLines hyperboloidDist a b \ {a}) :
     rayUnit a b' = rayUnit a b := by
@@ -616,6 +670,7 @@ private lemma rayUnit_eq_of_mem_open_metricRay {a b b' : H₂} (hab : a ≠ b)
     rw [hyperboloidPlaneAngle_apply, h0, Real.sin_zero, mul_zero] at hs; exact abs_eq_zero.mp hs
   rw [hyperboloidPlaneAngle_apply, h0, Real.cos_zero, mul_one, hn0, zero_smul, add_zero] at htp
   rw [rayUnit, htp, smul_smul, inv_mul_cancel₀ (sinh_dist_pos hab').ne', one_smul]
+
 private lemma hyperboloidAngle_eq_zero_of_rayUnit_eq {a x y : H₂} (hax : a ≠ x) (hay : a ≠ y)
     (hu : rayUnit a x = rayUnit a y) : hyperboloidAngle a x y = 0 := by
   have htpx := tangentProjection_eq_sinh_smul_rayUnit hax
@@ -623,6 +678,7 @@ private lemma hyperboloidAngle_eq_zero_of_rayUnit_eq {a x y : H₂} (hax : a ≠
   rw [hyperboloidAngle_def, Real.arccos_eq_zero, hyperboloidCosAngle_def, htpx, htpy, map_smul,
     map_smul, smul_apply, smul_eq_mul, smul_eq_mul, lorentzForm_rayUnit_self hax, mul_one]
   exact le_of_eq (by field_simp [(sinh_dist_pos hax).ne', (sinh_dist_pos hay).ne'])
+
 private lemma exists_ray_of_sign {a b : H₂} (hab : a ≠ b) (s : ℝ) (hs : s ^ 2 = 1) {r : ℝ}
     (hr : r ∈ Set.Ioo 0 Real.pi) :
     ∃ c : H₂, 0 < s * lorentzForm (c : ℝ × E₂) (hyperboloidJoinNormal a b) ∧
@@ -660,6 +716,7 @@ private lemma exists_ray_of_sign {a b : H₂} (hab : a ≠ b) (s : ℝ) (hs : s 
     simp only [v, map_add, map_smul, smul_apply, smul_eq_mul, lorentzForm_rayUnit_self hab,
       lorentzForm_rayUnit_joinNormal]
     field_simp [(sinh_dist_pos hab).ne', hsh1.ne']; ring
+
 private lemma metricRay_eq_of_angle_eq_of_sign {a b c₁ c₂ : H₂} (hab : a ≠ b) (s : ℝ)
     (hs : s ^ 2 = 1) (hc₁ : 0 < s * lorentzForm (c₁ : ℝ × E₂) (hyperboloidJoinNormal a b))
     (hc₂ : 0 < s * lorentzForm (c₂ : ℝ × E₂) (hyperboloidJoinNormal a b))
@@ -696,6 +753,7 @@ private lemma metricRay_eq_of_angle_eq_of_sign {a b c₁ c₂ : H₂} (hab : a �
       fun ⟨hax, h0⟩ ↦ ⟨hax, hyperboloidAngle_eq_zero_of_rayUnit_eq hac₁ hax
         (hu_eq.trans (rayUnit_eq_of_mem_open_metricRay hac₂
           ((mem_open_metricRay_iff_angle_zero hac₂).mpr ⟨hax, h0⟩)).symm)⟩⟩
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist, hyperboloidPlaneAngle)` satisfies Birkhoff's
 protractor ray postulates. -/
 theorem hasProtractorRayLaws_hyperboloidPlane :
@@ -744,6 +802,7 @@ theorem hasProtractorRayLaws_hyperboloidPlane :
       · simp only [Set.mem_ofPred_eq] at hc₁ hc₂
         exact metricRay_eq_of_angle_eq_of_sign hab (-1) (by norm_num)
           (by linarith) (by linarith) hang
+
 private lemma cos_hyperboloidPlaneAngle_in_ray_frame {a o x y : H₂}
     (hao : a ≠ o) (hax : a ≠ x) (hay : a ≠ y) :
     Real.cos (hyperboloidPlaneAngle x a y) =
@@ -758,6 +817,7 @@ private lemma cos_hyperboloidPlaneAngle_in_ray_frame {a o x y : H₂}
     lorentzForm_rayUnit_joinNormal, lorentzForm_joinNormal_rayUnit, mul_one, mul_zero, add_zero,
     zero_add]
   field_simp [(sinh_dist_pos hax).ne', (sinh_dist_pos hay).ne']
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist, hyperboloidPlaneAngle)` satisfies Birkhoff's
 interior and supplementary angle-addition postulates. -/
 theorem hasProtractorAdditionLaws_hyperboloidPlane :
@@ -871,12 +931,14 @@ theorem hasProtractorAdditionLaws_hyperboloidPlane :
          by rw [hyperboloidPlaneAngle_apply]; linarith [hbap_mem.1]⟩
         (by rw [Real.cos_pi_sub, hcos_neg])
     linarith
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist, hyperboloidPlaneAngle)` is a protractor geometry. -/
 theorem isProtractorGeometry_hyperboloidPlane :
     IsProtractorGeometry hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist
       hyperboloidPlaneAngle :=
   isProtractorGeometry_iff.mpr ⟨isPaschGeometry_hyperboloidPlane,
     hasProtractorRayLaws_hyperboloidPlane, hasProtractorAdditionLaws_hyperboloidPlane⟩
+
 /-- `(hyperboloidPlaneLines, hyperboloidDist, hyperboloidPlaneAngle)` satisfies the Side-Angle-Side
 (SAS) triangle congruence postulate. -/
 theorem satisfiesSAS_hyperboloidPlane :
@@ -894,12 +956,14 @@ theorem satisfiesSAS_hyperboloidPlane :
   · rw [hyperboloidDist_comm b a, hyperboloidDist_comm b' a', hdab, hdbc, hdac]
   · rw [hyperboloidDist_comm c a, hyperboloidDist_comm c' a', hyperboloidDist_comm c b,
       hyperboloidDist_comm c' b', hdac, hdbc, hdab]
+
 /-- The Lorentzian hyperboloid plane
 `(hyperboloidPlaneLines, hyperboloidDist, hyperboloidPlaneAngle)` is a neutral geometry. -/
 theorem isNeutralGeometry_hyperboloidPlane :
     IsNeutralGeometry hyperboloidPlaneLines TauCeti.Hyperboloid.hyperboloidDist
       hyperboloidPlaneAngle :=
   isNeutralGeometry_iff.mpr ⟨isProtractorGeometry_hyperboloidPlane, satisfiesSAS_hyperboloidPlane⟩
+
 /-- The Beltrami–Klein disk `(kleinPlaneLines, kleinPlaneDist, kleinPlaneAngle)` is a neutral
 geometry. -/
 theorem isNeutralGeometry_kleinPlane :
@@ -907,6 +971,7 @@ theorem isNeutralGeometry_kleinPlane :
   rw [kleinPlaneLines_def, kleinPlaneDist_def, kleinPlaneAngle_def]
   exact (isNeutralGeometry_comapLines kleinToHyperboloidEquiv hyperboloidPlaneLines
     hyperboloidDist hyperboloidPlaneAngle).mpr isNeutralGeometry_hyperboloidPlane
+
 /-- **Strict angle-sum inequality** in `hyperboloidPlaneLines`: for every noncollinear triangle
 `a, b, c`, the sum of the three interior vertex angles is strictly less than `π`. -/
 theorem hyperboloidPlaneAngle_sum_lt_pi {a b c : H₂}
@@ -916,12 +981,14 @@ theorem hyperboloidPlaneAngle_sum_lt_pi {a b c : H₂}
   rw [hyperboloidPlaneAngle_apply, hyperboloidPlaneAngle_apply, hyperboloidPlaneAngle_apply,
     hyperboloidAngle_comm b a c]
   exact hyperboloidAngle_sum_lt_pi (not_areCollinear_hyperboloidPlaneLines_iff.mp hnc)
+
 /-- **Strict angular-defect positivity** in `hyperboloidPlaneLines`: every noncollinear triangle
 has strictly positive angular defect `hyperboloidTriangleDefect a b c > 0`. -/
 theorem angularDefect_hyperboloidPlane_pos {a b c : H₂}
     (hnc : ¬ AreCollinear hyperboloidPlaneLines a b c) :
     0 < hyperboloidTriangleDefect a b c :=
   hyperboloidTriangleDefect_pos (not_areCollinear_hyperboloidPlaneLines_iff.mp hnc)
+
 /-- **Multiple parallels in the Lorentzian hyperboloid plane**: there exist a line
 `l ∈ hyperboloidPlaneLines`, a point `p ∉ l`, and two distinct lines `m₁ ≠ m₂` through `p` both
 disjointly parallel to `l`. -/
@@ -967,6 +1034,7 @@ theorem exists_two_disjointParallels_hyperboloidPlane :
   exact ⟨l, hl, p, hpl, m₁, m₂, hm₁₂, hpm₁, hpm₂,
     areDisjointParallel_iff.mpr ⟨hl, hm₁, fun heq ↦ hpl (heq ▸ hpm₁), hdisj₁⟩,
     areDisjointParallel_iff.mpr ⟨hl, hm₂, fun heq ↦ hpl (heq ▸ hpm₂), hdisj₂⟩⟩
+
 /-- **Multiple parallels in the Beltrami–Klein disk**: there exist a chord `l ∈ kleinPlaneLines`,
 a point `p ∉ l`, and two distinct chords `m₁ ≠ m₂` through `p` both disjointly parallel to `l`. -/
 theorem exists_two_disjointParallels_kleinPlane :
@@ -988,15 +1056,19 @@ theorem exists_two_disjointParallels_kleinPlane :
     e ⁻¹' m₁, e ⁻¹' m₂,
     fun heq ↦ hm₁₂ (Set.ext fun x ↦ by simpa [e] using congrArg (fun t ↦ e.symm x ∈ t) heq),
     by simpa [e] using hpm₁, by simpa [e] using hpm₂, hpar hpar₁, hpar hpar₂⟩
+
 /-- Positive non-vacuity witness for `hyperboloidPlaneLines`. -/
 theorem exists_mem_hyperboloidPlaneLines : ∃ l, l ∈ hyperboloidPlaneLines :=
   let ⟨l, hl, _⟩ := exists_two_disjointParallels_hyperboloidPlane; ⟨l, hl⟩
+
 /-- Negative non-tautology witness for `hyperboloidPlaneLines`. -/
 theorem exists_notMem_hyperboloidPlaneLines : ∃ l, l ∉ hyperboloidPlaneLines :=
   ⟨∅, fun h ↦ Set.not_nonempty_empty (isIncidenceGeometry_hyperboloidPlaneLines.nonempty_of_mem h)⟩
+
 /-- Positive non-vacuity witness for `kleinPlaneLines`. -/
 theorem exists_mem_kleinPlaneLines : ∃ l, l ∈ kleinPlaneLines :=
   let ⟨l, hl, _⟩ := exists_two_disjointParallels_kleinPlane; ⟨l, hl⟩
+
 /-- Negative non-tautology witness for `kleinPlaneLines`. -/
 theorem exists_notMem_kleinPlaneLines : ∃ l, l ∉ kleinPlaneLines :=
   ⟨∅, fun h ↦ Set.not_nonempty_empty

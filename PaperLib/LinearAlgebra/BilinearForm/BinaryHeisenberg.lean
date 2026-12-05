@@ -388,14 +388,22 @@ instance instInv : Inv (HeisenbergZModTwo k) :=
   ⟨fun a ↦ ⟨a.p, a.q, a.eps + a.q ⬝ᵥ a.p⟩⟩
 
 @[simp] theorem mul_p (a b : HeisenbergZModTwo k) : (a * b).p = a.p + b.p := rfl
+
 @[simp] theorem mul_q (a b : HeisenbergZModTwo k) : (a * b).q = a.q + b.q := rfl
+
 @[simp] theorem mul_eps (a b : HeisenbergZModTwo k) :
     (a * b).eps = a.eps + b.eps + a.q ⬝ᵥ b.p := rfl
+
 @[simp] theorem one_p : (1 : HeisenbergZModTwo k).p = 0 := rfl
+
 @[simp] theorem one_q : (1 : HeisenbergZModTwo k).q = 0 := rfl
+
 @[simp] theorem one_eps : (1 : HeisenbergZModTwo k).eps = 0 := rfl
+
 @[simp] theorem inv_p (a : HeisenbergZModTwo k) : a⁻¹.p = a.p := rfl
+
 @[simp] theorem inv_q (a : HeisenbergZModTwo k) : a⁻¹.q = a.q := rfl
+
 @[simp] theorem inv_eps (a : HeisenbergZModTwo k) : a⁻¹.eps = a.eps + a.q ⬝ᵥ a.p := rfl
 
 /-- Group structure on `HeisenbergZModTwo k`. -/

@@ -78,9 +78,11 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 theorem gDeltaClosedSpace_iff :
     GDeltaClosedSpace X ↔ ∀ ⦃s : Set X⦄, IsClosed s → IsGδ s :=
   ⟨fun h ↦ h.isGδ_of_isClosed, fun h ↦ ⟨h⟩⟩
+
 /-- In a $G_\delta$-closed space, every closed subset is a $G_\delta$-set. -/
 theorem IsClosed.isGδ_of_gDeltaClosedSpace [GDeltaClosedSpace X] {s : Set X} (hs : IsClosed s) :
     IsGδ s := GDeltaClosedSpace.isGδ_of_isClosed hs
+
 /-- $X$ is $G_\delta$-closed iff every open subset of $X$ belongs to $\boldsymbol{\Sigma}^0_2$. -/
 theorem gDeltaClosedSpace_iff_forall_isOpen_fsigma :
     GDeltaClosedSpace X ↔ ∀ ⦃u : Set X⦄, IsOpen u → PaperLib.Descriptive.IsBoldfaceSigma0 2 u := by
@@ -90,22 +92,27 @@ theorem gDeltaClosedSpace_iff_forall_isOpen_fsigma :
     exact h hu.isClosed_compl
   · rw [← PaperLib.Descriptive.isBoldfacePi0_two_iff_isGδ, PaperLib.Descriptive.isBoldfacePi0_iff]
     exact h hs.isOpen_compl
+
 /-- Every perfectly normal space is $G_\delta$-closed. -/
 instance (priority := 100) PerfectlyNormalSpace.toGDeltaClosedSpace [PerfectlyNormalSpace X] :
     GDeltaClosedSpace X where isGδ_of_isClosed _ hs := hs.isGδ
+
 /-- $X$ is perfectly normal if and only if $X$ is both normal and $G_\delta$-closed. -/
 theorem perfectlyNormalSpace_iff_normalSpace_and_gDeltaClosedSpace :
     PerfectlyNormalSpace X ↔ NormalSpace X ∧ GDeltaClosedSpace X :=
   ⟨fun _ ↦ ⟨inferInstance, inferInstance⟩,
     fun ⟨hN, hG⟩ ↦ @PerfectlyNormalSpace.mk X _ hN hG.isGδ_of_isClosed⟩
+
 /-- The $G_\delta$-closed property pulls back along topological inducing maps. -/
 theorem Topology.IsInducing.gDeltaClosedSpace [GDeltaClosedSpace Y] {e : X → Y}
     (he : Topology.IsInducing e) : GDeltaClosedSpace X where
   isGδ_of_isClosed _ hs := let ⟨_, ht, hpre⟩ := he.isClosed_iff.mp hs
     hpre ▸ (GDeltaClosedSpace.isGδ_of_isClosed ht).preimage he.continuous
+
 /-- Every subspace of a $G_\delta$-closed space is $G_\delta$-closed. -/
 instance Subtype.instGDeltaClosedSpace [GDeltaClosedSpace X] {p : X → Prop} :
     GDeltaClosedSpace {x // p x} := Topology.IsEmbedding.subtypeVal.isInducing.gDeltaClosedSpace
+
 /-- Homeomorphism invariance of `GDeltaClosedSpace`. -/
 theorem Homeomorph.gDeltaClosedSpace_iff (e : X ≃ₜ Y) : GDeltaClosedSpace X ↔ GDeltaClosedSpace Y :=
   ⟨fun _ ↦ e.symm.isInducing.gDeltaClosedSpace, fun _ ↦ e.isInducing.gDeltaClosedSpace⟩
@@ -120,12 +127,14 @@ class CollectionwiseNormalSpace (X : Type u) [TopologicalSpace X] : Prop where
   exists_pairwiseDisjoint_isOpen_of_isDiscreteFamily :
     ∀ {ι : Type u} {F : ι → Set X}, (∀ i, IsClosed (F i)) → IsDiscreteFamily F →
       ∃ U : ι → Set X, (∀ i, IsOpen (U i)) ∧ (∀ i, F i ⊆ U i) ∧ Pairwise (Disjoint on U)
+
 /-- Equivalence characterization of `CollectionwiseNormalSpace`. -/
 theorem collectionwiseNormalSpace_iff {X : Type u} [TopologicalSpace X] :
     CollectionwiseNormalSpace X ↔
       ∀ {ι : Type u} {F : ι → Set X}, (∀ i, IsClosed (F i)) → IsDiscreteFamily F →
         ∃ U : ι → Set X, (∀ i, IsOpen (U i)) ∧ (∀ i, F i ⊆ U i) ∧ Pairwise (Disjoint on U) :=
   ⟨fun h ↦ h.exists_pairwiseDisjoint_isOpen_of_isDiscreteFamily, fun h ↦ ⟨h⟩⟩
+
 /-- Universe-polymorphic discrete closed separation in a `CollectionwiseNormalSpace`. -/
 theorem CollectionwiseNormalSpace.exists_pairwiseDisjoint_isOpen {X : Type u} {ι : Type v}
     [TopologicalSpace X] [CollectionwiseNormalSpace X] {F : ι → Set X}
@@ -155,6 +164,7 @@ theorem CollectionwiseNormalSpace.exists_pairwiseDisjoint_isOpen {X : Type u} {�
     · exact disjoint_bot_right
     · exact disjoint_bot_left
     · exact disjoint_bot_left
+
 /-- Every collectionwise normal space is normal. -/
 instance (priority := 100) CollectionwiseNormalSpace.toNormalSpace {X : Type u}
     [TopologicalSpace X] [CollectionwiseNormalSpace X] : NormalSpace X where
@@ -173,6 +183,7 @@ instance (priority := 100) CollectionwiseNormalSpace.toNormalSpace {X : Type u}
       CollectionwiseNormalSpace.exists_pairwiseDisjoint_isOpen_of_isDiscreteFamily hFc hFd
     exact ⟨U ⟨true⟩, U ⟨false⟩, hUo ⟨true⟩, hUo ⟨false⟩, hFU ⟨true⟩, hFU ⟨false⟩,
       hUdisj (by decide)⟩
+
 /-- Collectionwise normality pulls back along closed embeddings. -/
 theorem Topology.IsClosedEmbedding.collectionwiseNormalSpace {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] [CollectionwiseNormalSpace Y] {e : X → Y}
@@ -191,6 +202,7 @@ theorem Topology.IsClosedEmbedding.collectionwiseNormalSpace {X : Type u} {Y : T
       CollectionwiseNormalSpace.exists_pairwiseDisjoint_isOpen hImgC hImgD
     exact ⟨fun i ↦ e ⁻¹' U i, fun i ↦ (hUo i).preimage he.continuous,
       fun i x hx ↦ hFU i (mem_image_of_mem e hx), fun i j hij ↦ (hUdisj hij).preimage e⟩
+
 /-- Homeomorphism invariance of `CollectionwiseNormalSpace`. -/
 theorem Homeomorph.collectionwiseNormalSpace_iff {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) :
@@ -203,21 +215,25 @@ collectionwise normal. -/
 class HereditarilyCollectionwiseNormalSpace (X : Type u) [TopologicalSpace X] : Prop where
   /-- Every subspace `s : Set X` is collectionwise normal. -/
   collectionwiseNormalSpace_subtype : ∀ s : Set X, CollectionwiseNormalSpace s
+
 /-- Equivalence characterization of `HereditarilyCollectionwiseNormalSpace`. -/
 theorem hereditarilyCollectionwiseNormalSpace_iff {X : Type u} [TopologicalSpace X] :
     HereditarilyCollectionwiseNormalSpace X ↔ ∀ s : Set X, CollectionwiseNormalSpace s :=
   ⟨fun h ↦ h.collectionwiseNormalSpace_subtype, fun h ↦ ⟨h⟩⟩
+
 /-- Every subtype of a hereditarily collectionwise normal space is collectionwise normal. -/
 instance Subtype.instCollectionwiseNormalSpace {X : Type u} [TopologicalSpace X]
     [HereditarilyCollectionwiseNormalSpace X] {p : X → Prop} :
     CollectionwiseNormalSpace {x // p x} :=
   HereditarilyCollectionwiseNormalSpace.collectionwiseNormalSpace_subtype {x | p x}
+
 /-- Topological embeddings into hereditarily collectionwise normal spaces pull back
 `CollectionwiseNormalSpace`. -/
 theorem Topology.IsEmbedding.collectionwiseNormalSpace {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] [HereditarilyCollectionwiseNormalSpace Y]
     {e : X → Y} (he : Topology.IsEmbedding e) : CollectionwiseNormalSpace X :=
   he.toHomeomorph.collectionwiseNormalSpace_iff.mpr inferInstance
+
 /-- Topological embeddings into hereditarily collectionwise normal spaces pull back
 `HereditarilyCollectionwiseNormalSpace`. -/
 theorem Topology.IsEmbedding.hereditarilyCollectionwiseNormalSpace {X : Type u} {Y : Type v}
@@ -225,22 +241,26 @@ theorem Topology.IsEmbedding.hereditarilyCollectionwiseNormalSpace {X : Type u} 
     {e : X → Y} (he : Topology.IsEmbedding e) : HereditarilyCollectionwiseNormalSpace X where
   collectionwiseNormalSpace_subtype _ :=
     (he.comp Topology.IsEmbedding.subtypeVal).collectionwiseNormalSpace
+
 /-- Every subtype of a hereditarily collectionwise normal space is hereditarily collectionwise
 normal. -/
 instance Subtype.instHereditarilyCollectionwiseNormalSpace {X : Type u} [TopologicalSpace X]
     [HereditarilyCollectionwiseNormalSpace X] {p : X → Prop} :
     HereditarilyCollectionwiseNormalSpace {x // p x} :=
   Topology.IsEmbedding.subtypeVal.hereditarilyCollectionwiseNormalSpace
+
 /-- Every hereditarily collectionwise normal space is collectionwise normal. -/
 instance (priority := 100) HereditarilyCollectionwiseNormalSpace.toCollectionwiseNormalSpace
     {X : Type u} [TopologicalSpace X] [HereditarilyCollectionwiseNormalSpace X] :
     CollectionwiseNormalSpace X :=
   (Homeomorph.Set.univ X).collectionwiseNormalSpace_iff.mp inferInstance
+
 /-- Every hereditarily collectionwise normal space is completely normal (hereditarily normal). -/
 instance (priority := 100) HereditarilyCollectionwiseNormalSpace.toCompletelyNormalSpace
     {X : Type u} [TopologicalSpace X] [HereditarilyCollectionwiseNormalSpace X] :
     CompletelyNormalSpace X :=
   CompletelyNormalSpace.of_forall_isOpen_normalSpace fun _ _ ↦ inferInstance
+
 /-- Homeomorphism invariance of `HereditarilyCollectionwiseNormalSpace`. -/
 theorem Homeomorph.hereditarilyCollectionwiseNormalSpace_iff {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) :
@@ -270,15 +290,18 @@ def TopologicalSpace.bingHannerTopology {X : Type u} [t : TopologicalSpace X]
     exact ⟨fun ⟨W, hWS, hxW⟩ ↦ (hW W hWS ▸ hxW).imp (⟨W, hWS, ·⟩) (⟨W, hWS, ·⟩),
       fun h ↦ h.elim (fun ⟨W, hWS, hxV⟩ ↦ ⟨W, hWS, hW W hWS ▸ Or.inl hxV⟩)
         (fun ⟨W, hWS, hxD⟩ ↦ ⟨W, hWS, hW W hWS ▸ Or.inr hxD⟩)⟩
+
 /-- Definitional unfolding of openness in `TopologicalSpace.bingHannerTopology A`. -/
 lemma TopologicalSpace.bingHannerTopology_def {X : Type u} [t : TopologicalSpace X]
     (A W : Set X) :
     (TopologicalSpace.bingHannerTopology A).IsOpen W =
       (∃ V : Set X, t.IsOpen V ∧ ∃ D ⊆ Aᶜ, W = V ∪ D) := rfl
+
 /-- Openness characterization in `TopologicalSpace.bingHannerTopology A`. -/
 theorem isOpen_bingHannerTopology_iff {X : Type u} [t : TopologicalSpace X] {A W : Set X} :
     (TopologicalSpace.bingHannerTopology A).IsOpen W ↔
       ∃ V : Set X, t.IsOpen V ∧ ∃ D ⊆ Aᶜ, W = V ∪ D := Iff.rfl
+
 /-- Pointwise neighborhood characterization of openness in `TopologicalSpace.bingHannerTopology A`:
 $W$ is $\tau_A$-open if and only if $W \in \mathcal{N}_\tau(x)$ for every $x \in W \cap A$. -/
 theorem isOpen_bingHannerTopology_iff_nhds {X : Type u} [t : TopologicalSpace X] {A W : Set X} :
@@ -290,6 +313,7 @@ theorem isOpen_bingHannerTopology_iff_nhds {X : Type u} [t : TopologicalSpace X]
   rintro ⟨V, hVo, D, hDA, rfl⟩ x ⟨hxVD, hxA⟩
   exact mem_of_superset ((show IsOpen V from hVo).mem_nhds
     (hxVD.resolve_right fun hxD ↦ hDA hxD hxA)) subset_union_left
+
 /-- The Bing–Hanner topology $\tau_A$ is finer than the original topology $\tau$. -/
 theorem bingHannerTopology_le {X : Type u} [t : TopologicalSpace X] (A : Set X) :
     TopologicalSpace.bingHannerTopology A ≤ t :=
@@ -308,41 +332,57 @@ namespace BingHanner
 variable {X : Type u} {A : Set X}
 /-- Rewrapping the underlying point of `x : BingHanner X A` recovers `x`. -/
 @[simp, grind =] theorem of_val (x : BingHanner X A) : of x.val = x := rfl
+
 /-- Extracting `val` after `BingHanner.of` is the identity on `X`. -/
 @[simp] theorem val_of (x : X) : (of x : BingHanner X A).val = x := rfl
+
 /-- Canonical underlying bijection `BingHanner X A ≃ X`. -/
 def equiv (X : Type u) (A : Set X) : BingHanner X A ≃ X where
   toFun := val; invFun := of; left_inv _ := rfl; right_inv _ := rfl
+
 /-- Forward evaluation of `BingHanner.equiv`. -/
 @[simp, grind =] theorem equiv_apply (x : BingHanner X A) : equiv X A x = x.val := rfl
+
 /-- Inverse evaluation of `BingHanner.equiv`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv X A).symm x = of x := rfl
+
 /-- `BingHanner.val` is injective. -/
 theorem val_injective : Injective (val : BingHanner X A → X) := (equiv X A).injective
+
 /-- `BingHanner.val` is surjective. -/
 theorem val_surjective : Surjective (val : BingHanner X A → X) := (equiv X A).surjective
+
 /-- `BingHanner.val` is bijective. -/
 theorem val_bijective : Bijective (val : BingHanner X A → X) := (equiv X A).bijective
+
 /-- `BingHanner.of` is injective. -/
 theorem of_injective : Injective (of : X → BingHanner X A) := (equiv X A).symm.injective
+
 /-- `BingHanner.of` is surjective. -/
 theorem of_surjective : Surjective (of : X → BingHanner X A) := (equiv X A).symm.surjective
+
 /-- Preimage under `BingHanner.val` cancels image under `BingHanner.val`. -/
 @[simp] theorem preimage_val_image (S : Set (BingHanner X A)) : val ⁻¹' (val '' S) = S :=
   preimage_image_eq S val_injective
+
 /-- Image under `BingHanner.val` cancels preimage under `BingHanner.val`. -/
 @[simp] theorem image_val_preimage (T : Set X) : (val : BingHanner X A → X) '' (val ⁻¹' T) = T :=
   val_surjective.image_preimage T
+
 /-- Nonemptiness transfers from `X` to `BingHanner X A`. -/
 instance instNonempty [h : Nonempty X] : Nonempty (BingHanner X A) := h.map of
+
 /-- Emptiness transfers from `X` to `BingHanner X A`. -/
 instance instIsEmpty [IsEmpty X] : IsEmpty (BingHanner X A) := (equiv X A).isEmpty
+
 /-- Subsingleton transfers from `X` to `BingHanner X A`. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (BingHanner X A) :=
   (equiv X A).subsingleton
+
 /-- Nontriviality transfers from `X` to `BingHanner X A`. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (BingHanner X A) :=
   let ⟨x, y, h⟩ := exists_pair_ne X; ⟨⟨of x, of y, of_injective.ne h⟩⟩
+
 /-- Inhabitedness transfers from `X` to `BingHanner X A`. -/
 instance instInhabited [Inhabited X] : Inhabited (BingHanner X A) := ⟨of default⟩
 end BingHanner
@@ -360,43 +400,53 @@ theorem isOpen_bingHanner_iff {W : Set (BingHanner X A)} :
     IsOpen W ↔ ∃ V : Set X, IsOpen V ∧ ∃ D ⊆ Aᶜ, W = BingHanner.val ⁻¹' (V ∪ D) :=
   ⟨fun ⟨_, ⟨V, hVo, D, hDA, hU⟩, hpre⟩ ↦ ⟨V, hVo, D, hDA, (hU ▸ hpre).symm⟩,
     fun ⟨V, hVo, D, hDA, hW⟩ ↦ ⟨V ∪ D, ⟨V, hVo, D, hDA, rfl⟩, hW.symm⟩⟩
+
 /-- Every singleton `{x}` with `x.val ∉ A` is open in `BingHanner X A`. -/
 theorem isOpen_singleton_bingHanner {x : BingHanner X A} (hx : x.val ∉ A) :
     IsOpen ({x} : Set (BingHanner X A)) := by
   refine isOpen_bingHanner_iff.mpr ⟨∅, isOpen_empty, {x.val}, singleton_subset_iff.mpr hx, ?_⟩
   ext y; simp [BingHanner.ext_iff]
+
 /-- Every subset contained in `BingHanner.val ⁻¹' Aᶜ` is open in `BingHanner X A`. -/
 theorem isOpen_of_subset_compl_bingHanner {D : Set (BingHanner X A)}
     (hD : D ⊆ BingHanner.val ⁻¹' Aᶜ) : IsOpen D :=
   isOpen_bingHanner_iff.mpr ⟨∅, isOpen_empty, BingHanner.val '' D,
     by rintro _ ⟨z, hz, rfl⟩; exact hD hz, by rw [empty_union, BingHanner.preimage_val_image]⟩
+
 /-- The canonical projection `BingHanner.val : BingHanner X A → X` is continuous. -/
 theorem continuous_val_bingHanner : Continuous (BingHanner.val : BingHanner X A → X) :=
   continuous_def.mpr fun V hV ↦
     isOpen_bingHanner_iff.mpr ⟨V, hV, ∅, empty_subset _, by rw [union_empty]⟩
+
 /-- The complement `BingHanner.val ⁻¹' Aᶜ` is open in `BingHanner X A`. -/
 theorem isOpen_compl_bingHanner : IsOpen (BingHanner.val ⁻¹' Aᶜ : Set (BingHanner X A)) :=
   isOpen_of_subset_compl_bingHanner Subset.rfl
+
 /-- The core `BingHanner.val ⁻¹' A` is closed in `BingHanner X A`. -/
 theorem isClosed_preimage_bingHanner : IsClosed (BingHanner.val ⁻¹' A : Set (BingHanner X A)) :=
   isOpen_compl_iff.mp isOpen_compl_bingHanner
+
 /-- The complement `BingHanner.val ⁻¹' Aᶜ` is discrete in `BingHanner X A`. -/
 theorem isDiscrete_compl_bingHanner : IsDiscrete (BingHanner.val ⁻¹' Aᶜ : Set (BingHanner X A)) :=
   isDiscrete_iff_forall_mem_exists_isOpen.mpr fun y hy ↦
     ⟨{y}, isOpen_singleton_bingHanner hy,
       inter_eq_self_of_subset_left (singleton_subset_iff.mpr hy)⟩
+
 /-- `T0Space` transfers from `X` to `BingHanner X A`. -/
 instance instT0SpaceBingHanner [T0Space X] : T0Space (BingHanner X A) :=
   t0Space_of_injective_of_continuous BingHanner.val_injective continuous_val_bingHanner
+
 /-- `T1Space` transfers from `X` to `BingHanner X A`. -/
 instance instT1SpaceBingHanner [T1Space X] : T1Space (BingHanner X A) :=
   t1Space_of_injective_of_continuous BingHanner.val_injective continuous_val_bingHanner
+
 /-- `T2Space` transfers from `X` to `BingHanner X A`. -/
 instance instT2SpaceBingHanner [T2Space X] : T2Space (BingHanner X A) :=
   (t2Space_iff (BingHanner X A)).mpr fun x y hxy ↦ by
     obtain ⟨u, v, hu, hv, hxu, hyv, huv⟩ := t2_separation (BingHanner.val_injective.ne hxy)
     exact ⟨BingHanner.val ⁻¹' u, BingHanner.val ⁻¹' v, hu.preimage continuous_val_bingHanner,
       hv.preimage continuous_val_bingHanner, hxu, hyv, huv.preimage BingHanner.val⟩
+
 /-- Over an `R1Space X`, `BingHanner X A` is $R_1$ if and only if $A$ is saturated under
 topological inseparability in $X$. -/
 theorem r1Space_bingHanner_iff [R1Space X] :
@@ -431,6 +481,7 @@ theorem r1Space_bingHanner_iff [R1Space X] :
       exact Or.inr (disjoint_of_disjoint_of_mem (huv.preimage BingHanner.val)
         ((hu.preimage continuous_val_bingHanner).mem_nhds hxu)
         ((hv.preimage continuous_val_bingHanner).mem_nhds hyv))
+
 /-- `T3Space` transfers from `X` to `BingHanner X A`. -/
 instance instT3SpaceBingHanner [T3Space X] : T3Space (BingHanner X A) := by
   refine @T3Space.mk _ _ inferInstance
@@ -445,6 +496,7 @@ instance instT3SpaceBingHanner [T3Space X] : T3Space (BingHanner X A) := by
       (preimage_mono (hCV.trans subset_union_left)).trans hWs⟩
   · exact ⟨{x}, (isOpen_singleton_bingHanner hxA).mem_nhds rfl, isClosed_singleton,
       singleton_subset_iff.mpr (hWs hxW)⟩
+
 /-- `T35Space` (Tychonoff) transfers from `X` to `BingHanner X A`. -/
 instance instT35SpaceBingHanner [T35Space X] : T35Space (BingHanner X A) := by
   classical
@@ -479,10 +531,12 @@ def bingHannerCoreHomeomorph (A : Set X) :
     convert hVo.preimage (continuous_subtype_val : Continuous (Subtype.val : A → X)) using 1
     ext y; simp only [mem_preimage, mem_union]
     exact ⟨fun h ↦ h.resolve_right fun hyD ↦ hDA hyD y.2, Or.inl⟩
+
 /-- Forward evaluation of `bingHannerCoreHomeomorph`. -/
 @[simp, grind =]
 theorem bingHannerCoreHomeomorph_apply (x : (BingHanner.val ⁻¹' A : Set (BingHanner X A))) :
     bingHannerCoreHomeomorph A x = ⟨x.1.val, x.2⟩ := rfl
+
 /-- Inverse evaluation of `bingHannerCoreHomeomorph`. -/
 @[simp, grind =]
 theorem bingHannerCoreHomeomorph_symm_apply (y : A) :
@@ -513,10 +567,12 @@ def bingHannerSubspaceHomeomorph (S : Set (BingHanner X A)) :
     exact isOpen_bingHanner_iff.mpr
       ⟨(Subtype.val : BingHanner.val '' S → X) ⁻¹' V, hVo.preimage continuous_subtype_val,
         (Subtype.val : BingHanner.val '' S → X) ⁻¹' D, preimage_mono hDA, rfl⟩
+
 /-- Forward evaluation of `bingHannerSubspaceHomeomorph`. -/
 @[simp, grind =]
 theorem bingHannerSubspaceHomeomorph_apply (S : Set (BingHanner X A)) (z : S) :
     bingHannerSubspaceHomeomorph S z = BingHanner.of ⟨z.1.val, z.1, z.2, rfl⟩ := rfl
+
 /-- Inverse evaluation of `bingHannerSubspaceHomeomorph`. -/
 @[simp, grind =]
 theorem bingHannerSubspaceHomeomorph_symm_apply (S : Set (BingHanner X A))
@@ -580,11 +636,13 @@ instance instCollectionwiseNormalSpaceBingHanner :
           (Metric.ball_subset_ball (by linarith [hr_pos j y]) hzy) hziF
       · rw [BingHanner.val_injective hzi_eq] at hziF; rw [BingHanner.val_injective hzj_eq] at hzjF
         exact Set.disjoint_left.mp (hdisj hij) hziF hzjF
+
 /-- Over any pseudometric space `X`, `BingHanner X A` is hereditarily collectionwise normal. -/
 instance instHereditarilyCollectionwiseNormalSpaceBingHanner :
     HereditarilyCollectionwiseNormalSpace (BingHanner X A) where
   collectionwiseNormalSpace_subtype S :=
     (bingHannerSubspaceHomeomorph S).collectionwiseNormalSpace_iff.mpr inferInstance
+
 /-- Over any pseudometric space `X`, `BingHanner X A` is paracompact. -/
 instance instParacompactSpaceBingHanner : ParacompactSpace (BingHanner X A) where
   locallyFinite_refinement α W hWo hWcov := by
@@ -700,6 +758,7 @@ instance instTotallyNormalSpaceBingHanner : TotallyNormalSpace (BingHanner X A) 
         change w.1 = BingHanner.of d₀.1 at hwd₀
         exact mem_singleton_iff.mpr
           (congrArg some (Subtype.ext (BingHanner.of_injective (hwd.symm.trans hwd₀))))
+
 /-- Over any metric space `X`, $\dim(X_A) = \max(\dim A, \dim(X \setminus A))$. -/
 theorem coveringDim_bingHanner (A : Set X) :
     coveringDim (BingHanner X A) =
@@ -707,6 +766,7 @@ theorem coveringDim_bingHanner (A : Set X) :
   rw [coveringDim_eq_max_of_isClosed (isClosed_preimage_bingHanner (A := A)),
     (bingHannerCoreHomeomorph A).coveringDim_congr]
   rfl
+
 /-- Over any nonempty metric space `X`, $\dim(X_A) = \max(0, \dim A)$. -/
 theorem coveringDim_bingHanner_eq_max_zero [Nonempty X] (A : Set X) :
     coveringDim (BingHanner X A) = max 0 (coveringDim A) := by
@@ -718,6 +778,7 @@ theorem coveringDim_bingHanner_eq_max_zero [Nonempty X] (A : Set X) :
     have : Nonempty A := ⟨⟨x₀, hx₀A⟩⟩
     rw [coveringDim_of_isEmpty C, max_bot_right, max_eq_right (coveringDim_nonneg_of_nonempty A)]
   · rw [coveringDim_eq_zero_of_discreteTopology C, max_comm]
+
 /-- Over any metric space `X`, if $A$ is nonempty then $\dim(X_A) = \dim A$. -/
 theorem coveringDim_bingHanner_of_nonempty {A : Set X} (hA : A.Nonempty) :
     coveringDim (BingHanner X A) = coveringDim A := by
@@ -732,6 +793,7 @@ private lemma isDiscrete_of_subset_compl_bingHanner {X : Type u} [TopologicalSpa
   isDiscrete_iff_forall_mem_exists_isOpen.mpr fun y hy ↦
     ⟨{y}, isOpen_singleton_bingHanner (hS hy),
       inter_eq_self_of_subset_left (singleton_subset_iff.mpr hy)⟩
+
 private lemma isCompact_preimage_bingHanner_of_subset {X : Type u} [TopologicalSpace X]
     {A K : Set X} (hK : IsCompact K) (hKA : K ⊆ A) :
     IsCompact (BingHanner.val ⁻¹' K : Set (BingHanner X A)) := by
@@ -743,6 +805,7 @@ private lemma isCompact_preimage_bingHanner_of_subset {X : Type u} [TopologicalS
   obtain ⟨s, hs⟩ := hK.elim_finite_subcover V hVo hKV
   exact ⟨s, fun z hzK ↦ let ⟨i, hi, hzV⟩ := mem_iUnion₂.mp (hs hzK)
     mem_iUnion₂.mpr ⟨i, hi, by rw [hW i]; exact Or.inl hzV⟩⟩
+
 private lemma not_countable_range_of_cantor_injective {X : Type u} {f : (ℕ → Bool) → X}
     (hfinj : Injective f) (hcnt : (range f).Countable) : False := by
   classical
@@ -788,6 +851,7 @@ theorem gDeltaClosedSpace_bingHanner_iff {X : Type u} [TopologicalSpace X]
         let x : X := z.val; have hxA : x ∉ A := hDA hzD
         rw [hAO, mem_iInter, not_forall] at hxA; obtain ⟨n, hxn⟩ := hxA; exact ⟨n, hzD, hxn⟩
     exact hVF.union hDF
+
 /-- On a hereditarily Lindelöf space `X`, `BingHanner X A` is Lindelöf if and only if every closed
 subset $F \subseteq X \setminus A$ of $X$ is countable. -/
 theorem lindelofSpace_bingHanner_iff {X : Type u} [TopologicalSpace X]
@@ -814,6 +878,7 @@ theorem lindelofSpace_bingHanner_iff {X : Type u} [TopologicalSpace X]
     · obtain ⟨i, hit₁, hzVi⟩ := mem_iUnion₂.mp hz
       exact mem_iUnion₂.mpr ⟨i, Or.inl hit₁, by rw [hW i]; exact Or.inl hzVi⟩
     · exact mem_iUnion₂.mpr ⟨g z.val, Or.inr (mem_image_of_mem g hz), by simpa using hg z.val⟩
+
 /-- On a locally compact Polish space `X`, `BingHanner X A` is $\sigma$-compact if and only if
 $A \in \boldsymbol{\Sigma}^0_2$ in `X` and $X \setminus A$ is countable. -/
 theorem sigmaCompactSpace_bingHanner_iff {X : Type u} [TopologicalSpace X] [PolishSpace X]
@@ -874,14 +939,17 @@ theorem sigmaCompactSpace_bingHanner_iff {X : Type u} [TopologicalSpace X] [Poli
 hereditarily collectionwise normal. -/
 theorem hereditarilyCollectionwiseNormalSpace_michaelLine :
     HereditarilyCollectionwiseNormalSpace (BingHanner ℝ (Set.range ((↑) : ℚ → ℝ))) := inferInstance
+
 /-- The Michael line $\mathbb{R}_{\mathbb{Q}} := \mathrm{BingHanner}\,\mathbb{R}\,\mathbb{Q}$ is
 paracompact. -/
 theorem paracompactSpace_michaelLine :
     ParacompactSpace (BingHanner ℝ (Set.range ((↑) : ℚ → ℝ))) := inferInstance
+
 /-- The Michael line $\mathbb{R}_{\mathbb{Q}} := \mathrm{BingHanner}\,\mathbb{R}\,\mathbb{Q}$ is
 totally normal. -/
 theorem totallyNormalSpace_michaelLine :
     TotallyNormalSpace (BingHanner ℝ (Set.range ((↑) : ℚ → ℝ))) := inferInstance
+
 /-- The Michael line $\mathbb{R}_{\mathbb{Q}}$ is not $G_\delta$-closed. -/
 theorem not_gDeltaClosedSpace_michaelLine :
     ¬ GDeltaClosedSpace (BingHanner ℝ (Set.range ((↑) : ℚ → ℝ))) := by
@@ -896,6 +964,7 @@ theorem not_gDeltaClosedSpace_michaelLine :
   obtain ⟨q, rfl⟩ : x ∈ Set.range ((↑) : ℚ → ℝ) :=
     hUQ ▸ mem_iInter.mpr fun n ↦ mem_iInter.mp hx (Sum.inl n)
   exact mem_iInter.mp hx (Sum.inr q) rfl
+
 /-- The Michael line $\mathbb{R}_{\mathbb{Q}}$ is not $\sigma$-compact. -/
 theorem not_sigmaCompactSpace_michaelLine :
     ¬ SigmaCompactSpace (BingHanner ℝ (Set.range ((↑) : ℚ → ℝ))) := by
@@ -903,6 +972,7 @@ theorem not_sigmaCompactSpace_michaelLine :
   have huniv : (univ : Set ℝ) = Set.range ((↑) : ℚ → ℝ) ∪ (Set.range ((↑) : ℚ → ℝ))ᶜ :=
     (union_compl_self _).symm
   exact not_countable_univ (huniv ▸ (countable_range ((↑) : ℚ → ℝ)).union hAc)
+
 /-- The Michael line $\mathbb{R}_{\mathbb{Q}}$ is not Lindelöf. -/
 theorem not_lindelofSpace_michaelLine :
     ¬ LindelofSpace (BingHanner ℝ (Set.range ((↑) : ℚ → ℝ))) := by

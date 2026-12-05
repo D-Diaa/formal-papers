@@ -60,9 +60,11 @@ $F \in R[X_\alpha : \alpha \in \sigma]$ over a field $L$ over $R$: points $x$ wi
 $\mathrm{ev}_v(F) = 0$ for every nonzero $v$ satisfying $[v] = x$. -/
 @[expose] def projectiveZeroSet (F : MvPolynomial σ R) : Set (Projectivization L (σ → L)) :=
   {x | ∀ (v : σ → L) (hv : v ≠ 0), Projectivization.mk L v hv = x → aeval v F = 0}
+
 /-- Unfolding formula for `MvPolynomial.projectiveZeroSet`. -/
 theorem projectiveZeroSet_def (F : MvPolynomial σ R) : F.projectiveZeroSet L =
     {x | ∀ (v : σ → L) (hv : v ≠ 0), Projectivization.mk L v hv = x → aeval v F = 0} := rfl
+
 @[simp, grind =] theorem mem_projectiveZeroSet_iff {F : MvPolynomial σ R}
     {x : Projectivization L (σ → L)} : x ∈ F.projectiveZeroSet L ↔
       ∀ (v : σ → L) (hv : v ≠ 0), Projectivization.mk L v hv = x → aeval v F = 0 := Iff.rfl
@@ -71,15 +73,19 @@ theorem projectiveZeroSet_def (F : MvPolynomial σ R) : F.projectiveZeroSet L =
 subset $S \subseteq R[X_\alpha : \alpha \in \sigma]$ over $L$. -/
 @[expose] def projectiveZeroLocus (S : Set (MvPolynomial σ R)) : Set (Projectivization L (σ → L)) :=
   ⋂ F ∈ S, F.projectiveZeroSet L
+
 /-- Unfolding formula for `MvPolynomial.projectiveZeroLocus`. -/
 theorem projectiveZeroLocus_def (S : Set (MvPolynomial σ R)) :
     projectiveZeroLocus L S = ⋂ F ∈ S, F.projectiveZeroSet L := rfl
+
 @[simp, grind =] theorem mem_projectiveZeroLocus_iff {S : Set (MvPolynomial σ R)}
     {x : Projectivization L (σ → L)} :
     x ∈ projectiveZeroLocus L S ↔ ∀ F ∈ S, x ∈ F.projectiveZeroSet L := Set.mem_iInter₂
+
 @[simp, grind =] theorem projectiveZeroLocus_singleton (F : MvPolynomial σ R) :
     projectiveZeroLocus L ({F} : Set (MvPolynomial σ R)) = F.projectiveZeroSet L :=
   Set.biInter_singleton F (fun G ↦ G.projectiveZeroSet L)
+
 @[simp, grind =] theorem projectiveZeroLocus_empty :
     projectiveZeroLocus L (∅ : Set (MvPolynomial σ R)) = Set.univ := Set.biInter_empty _
 
@@ -257,12 +263,15 @@ variable {n : ℕ} {R : Type*} [CommSemiring R]
 coordinates in order-preserving bijection to `Y_0, …, Y_{n-1}`, dual to `TauCeti.dehomogenize i`. -/
 @[expose] noncomputable def restrictCoordZero (i : Fin (n + 1)) :
     MvPolynomial (Fin (n + 1)) R →ₐ[R] MvPolynomial (Fin n) R := aeval (i.insertNth 0 X)
+
 /-- Unfolding formula for `TauCeti.restrictCoordZero`. -/
 theorem restrictCoordZero_def (i : Fin (n + 1)) :
     restrictCoordZero (R := R) i = aeval (i.insertNth 0 X) := rfl
+
 @[simp, grind =] theorem restrictCoordZero_X (i j : Fin (n + 1)) :
     restrictCoordZero (R := R) i (X j) =
       Fin.insertNth (α := fun _ ↦ MvPolynomial (Fin n) R) i 0 X j := aeval_X _ j
+
 @[simp] theorem restrictCoordZero_rename_succAbove (i : Fin (n + 1)) (p : MvPolynomial (Fin n) R) :
     restrictCoordZero i (rename i.succAbove p) = p := by
   rw [restrictCoordZero_def, aeval_rename, Fin.insertNth_comp_succAbove, aeval_X_left_apply]

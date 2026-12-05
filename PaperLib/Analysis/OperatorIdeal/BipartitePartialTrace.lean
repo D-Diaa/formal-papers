@@ -55,11 +55,13 @@ private theorem exists_unit_vector {E : Type*} [NormedAddCommGroup E] [InnerProd
     [Nontrivial E] : ∃ u : E, ‖u‖ = 1 := by
   obtain ⟨x, hx⟩ := exists_ne (0 : E)
   exact ⟨((‖x‖⁻¹ : ℝ) : ℂ) • x, by simp [norm_smul, norm_ne_zero_iff.2 hx]⟩
+
 private def toTraceClassCLM (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] : CompletedProjectiveTensor ℂ (StrongDual ℂ E) E →L[ℂ] TraceClassEnd E :=
   (NuclearOperator.traceClassEquiv ℂ E E).toLinearIsometry.toContinuousLinearMap.comp
     ((NuclearOperator.quotKerEquiv ℂ E E).toLinearIsometry.toContinuousLinearMap.comp
       (CompletedProjectiveTensor.toContinuousLinearMap ℂ E E).ker.mkQL)
+
 private theorem toTraceClassCLM_coe_tmul {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (f : StrongDual ℂ E) (Ψ : E) :
     toTraceClassCLM E ((⟨f ⊗ₜ Ψ⟩ : ProjectiveTensor ℂ (StrongDual ℂ E) E) :
@@ -67,11 +69,13 @@ private theorem toTraceClassCLM_coe_tmul {E : Type*} [NormedAddCommGroup E]
       traceClassRankOne Ψ ((toDual ℂ E).symm f) := by
   apply OperatorGauge.Carrier.ext; ext ξ
   simp [toTraceClassCLM, CompletedProjectiveTensor.toContinuousLinearMap_coe_tmul, rankOne_apply]
+
 private theorem toTraceClassCLM_surjective (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] : Function.Surjective (toTraceClassCLM E) :=
   (NuclearOperator.traceClassEquiv ℂ E E).surjective.comp
     ((NuclearOperator.quotKerEquiv ℂ E E).surjective.comp fun q ↦ by
       induction q using Submodule.Quotient.induction_on with | H u => exact ⟨u, rfl⟩)
+
 private theorem traceClassEnd_hom_ext {E M : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] [AddCommGroup M] [Module ℂ M] [TopologicalSpace M] [T2Space M]
     {F G : TraceClassEnd E →L[ℂ] M}
@@ -80,6 +84,7 @@ private theorem traceClassEnd_hom_ext {E M : Type*} [NormedAddCommGroup E] [Inne
     CompletedProjectiveTensor.continuousLinearMap_ext fun f Ψ ↦ by
       simp only [ContinuousLinearMap.comp_apply, toTraceClassCLM_coe_tmul]; exact h Ψ _
   ext ρ; obtain ⟨u, rfl⟩ := toTraceClassCLM_surjective E ρ; exact DFunLike.congr_fun hcomp u
+
 private def traceClassRankOneLeftCLM {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] (Φ : E) : E →L[ℂ] TraceClassEnd E :=
   LinearMap.mkContinuous
@@ -92,6 +97,7 @@ private def traceClassRankOneLeftCLM {E : Type*} [NormedAddCommGroup E] [InnerPr
           smul_apply, rankOne_apply, rankOne_apply, smul_comm]; rfl }
     ‖Φ‖ fun Ψ ↦ by
       change ‖traceClassRankOne Ψ Φ‖ ≤ ‖Φ‖ * ‖Ψ‖; rw [norm_traceClassRankOne, mul_comm]
+
 private def traceClassRankOneRightSLM {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] (Ψ : E) : E →SL[starRingEnd ℂ] TraceClassEnd E :=
   LinearMap.mkContinuous
@@ -101,6 +107,7 @@ private def traceClassRankOneRightSLM {E : Type*} [NormedAddCommGroup E] [InnerP
       map_smul' _ _ := OperatorGauge.Carrier.ext <| by
         ext x; simp [OperatorGauge.Carrier.toContinuousLinearMap_smul, rankOne_apply] }
     ‖Ψ‖ fun Φ ↦ by change ‖traceClassRankOne Ψ Φ‖ ≤ ‖Ψ‖ * ‖Φ‖; rw [norm_traceClassRankOne]
+
 private theorem traceClassEnd_bipartite_hom_ext {H₁ : Type u} {H₂ : Type v} {M : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂]
@@ -115,11 +122,13 @@ private theorem traceClassEnd_bipartite_hom_ext {H₁ : Type u} {H₂ : Type v} 
         G.comp (traceClassRankOneLeftCLM (tmul ℂ x₂ y₂))) Ψ
     exact DFunLike.congr_fun (hom_ext fun x₂ y₂ ↦ hΨ x₂ y₂ :
       F.comp (traceClassRankOneRightSLM Ψ) = G.comp (traceClassRankOneRightSLM Ψ)) Φ
+
 private theorem sandwichCLM_traceClassRankOne {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (A B : E →L[ℂ] E) (Ψ Φ : E) :
     sandwichCLM A B (traceClassRankOne Ψ Φ) = traceClassRankOne (A Ψ) (B.adjoint Φ) := by
   apply OperatorGauge.Carrier.ext; ext ξ
   simp [rankOne_apply, ContinuousLinearMap.adjoint_inner_left]
+
 private theorem traceClassAdjointLIE_traceClassRankOne {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (Ψ Φ : E) :
     traceClassAdjointLIE (traceClassRankOne Ψ Φ) = traceClassRankOne Φ Ψ := by
@@ -127,12 +136,15 @@ private theorem traceClassAdjointLIE_traceClassRankOne {E : Type*} [NormedAddCom
   rw [toContinuousLinearMap_traceClassAdjointLIE, ContinuousLinearMap.adjoint_inner_right,
     toContinuousLinearMap_traceClassRankOne, toContinuousLinearMap_traceClassRankOne, rankOne_apply,
     rankOne_apply, inner_smul_right, inner_smul_left, inner_conj_symm, mul_comm]
+
 private theorem mulLeftCLM_id {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] : mulLeftCLM (.id ℂ E) = ContinuousLinearMap.id ℂ (TraceClassEnd E) := by
   ext; simp
+
 private theorem mulRightCLM_id {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] : mulRightCLM (.id ℂ E) = ContinuousLinearMap.id ℂ (TraceClassEnd E) := by
   ext; simp
+
 private theorem mapL_id_right_eq_rTensor_completion {H₁ : Type u} {H₂ : Type v}
     [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] (A : H₁ →L[ℂ] H₁) :
@@ -140,6 +152,7 @@ private theorem mapL_id_right_eq_rTensor_completion {H₁ : Type u} {H₂ : Type
   hom_ext fun x y ↦ by
     rw [mapL_tmul, ContinuousLinearMap.id_apply, tmul_def, tmul_def,
       ContinuousLinearMap.completion_apply_coe, ContinuousLinearMap.rTensor_tmul]
+
 private theorem commIsometry_eq_completionCommIsometry {H₁ : Type u} {H₂ : Type v}
     [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] :
@@ -166,6 +179,7 @@ private theorem nuclearGauge_conj_commIsometry_le {E₁ E₂ : Type*}
   have hV : ‖V‖ₑ ≤ 1 := ENNReal.coe_le_one_iff.2 (LinearIsometry.norm_toContinuousLinearMap_le _)
   exact (nuclearGauge_comp_comp_le U T V).trans ((by gcongr :
     ‖U‖ₑ * nuclearGauge ℂ _ _ T * ‖V‖ₑ ≤ 1 * nuclearGauge ℂ _ _ T * 1).trans_eq (by simp))
+
 private theorem nuclearGauge_conj_commIsometry
     (T : HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂) :
     nuclearGauge ℂ (HilbertTensor ℂ H₂ H₁) (HilbertTensor ℂ H₂ H₁)
@@ -180,6 +194,7 @@ private theorem nuclearGauge_conj_commIsometry
   simpa only [hrev] using nuclearGauge_conj_commIsometry_le
     ((commIsometry ℂ H₁ H₂).toLinearIsometry.toContinuousLinearMap ∘L T ∘L
       (commIsometry ℂ H₂ H₁).toLinearIsometry.toContinuousLinearMap)
+
 private theorem conj_commIsometry_mem_traceClass
     {T : HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂}
     (hT : T ∈ ((OperatorIdealFamily.traceClass ℂ).operatorGauge
@@ -220,13 +235,16 @@ def commTraceClassLIE :
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) : (commTraceClassLIE ρ).toContinuousLinearMap =
       (commIsometry ℂ H₁ H₂).toLinearIsometry.toContinuousLinearMap ∘L ρ.toContinuousLinearMap ∘L
         (commIsometry ℂ H₂ H₁).toLinearIsometry.toContinuousLinearMap := (rfl)
+
 /-- The inverse of `commTraceClassLIE` is `commTraceClassLIE` with swapped factors. -/
 @[simp] theorem commTraceClassLIE_symm :
     (commTraceClassLIE (H₁ := H₁) (H₂ := H₂)).symm = commTraceClassLIE := (rfl)
+
 /-- Pointwise involutivity of `commTraceClassLIE`. -/
 @[simp] theorem commTraceClassLIE_commTraceClassLIE (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
     commTraceClassLIE (commTraceClassLIE ρ) = ρ :=
   (commTraceClassLIE (H₁ := H₁) (H₂ := H₂)).symm_apply_apply ρ
+
 /-- On equal tensor factors, `commTraceClassLIE` agrees with
 `PaperLib.OperatorIdeal.unitaryConjCLM`. -/
 theorem commTraceClassLIE_eq_unitaryConjCLM {H : Type u} [NormedAddCommGroup H]
@@ -236,6 +254,7 @@ theorem commTraceClassLIE_eq_unitaryConjCLM {H : Type u} [NormedAddCommGroup H]
   have hadj : (commIsometry ℂ H H).toLinearIsometry.toContinuousLinearMap.adjoint =
       (commIsometry ℂ H H).toLinearIsometry.toContinuousLinearMap := adjoint_commIsometry
   rw [toContinuousLinearMap_commTraceClassLIE, toContinuousLinearMap_unitaryConjCLM, hadj]
+
 /-- Action of `commTraceClassLIE` on rank-one trace-class operators. -/
 @[simp] theorem commTraceClassLIE_traceClassRankOne (Ψ Φ : HilbertTensor ℂ H₁ H₂) :
     commTraceClassLIE (traceClassRankOne Ψ Φ) =
@@ -248,6 +267,7 @@ theorem commTraceClassLIE_eq_unitaryConjCLM {H : Type u} [NormedAddCommGroup H]
     ⟪commIsometry ℂ H₁ H₂ Φ, ξ⟫_ℂ • commIsometry ℂ H₁ H₂ Ψ
   rw [map_smul, ← (commIsometry ℂ H₂ H₁).inner_map_map (commIsometry ℂ H₁ H₂ Φ) ξ,
     commIsometry_commIsometry]
+
 /-- The bipartite trace-class flip preserves the operator trace. -/
 @[grind =] theorem traceClassTraceCLM_commTraceClassLIE
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -260,6 +280,7 @@ theorem commTraceClassLIE_eq_unitaryConjCLM {H : Type u} [NormedAddCommGroup H]
     (traceClassTraceCLM ℂ (HilbertTensor ℂ H₂ H₁)).comp
       commTraceClassLIE.toLinearIsometry.toContinuousLinearMap =
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂)) ρ
+
 private theorem commTraceClassLIE_sandwichCLM_mapL (A₁ B₁ : H₁ →L[ℂ] H₁) (A₂ B₂ : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
     commTraceClassLIE (sandwichCLM (mapL A₁ A₂) (mapL B₁ B₂) ρ) =
@@ -275,6 +296,7 @@ private theorem commTraceClassLIE_sandwichCLM_mapL (A₁ B₁ : H₁ →L[ℂ] H
           simp only [ContinuousLinearMap.comp_assoc]
     _ = mapL A₂ A₁ ∘L (U ∘L ρ.toContinuousLinearMap ∘L V) ∘L mapL B₂ B₁ := by
           rw [h₁, h₂]; simp only [ContinuousLinearMap.comp_assoc]
+
 /-- The bipartite trace-class flip preserves positivity. -/
 theorem isTraceClassPositive_commTraceClassLIE {ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)}
     (hρ : IsTraceClassPositive ρ) : IsTraceClassPositive (commTraceClassLIE ρ) := by
@@ -283,6 +305,7 @@ theorem isTraceClassPositive_commTraceClassLIE {ρ : TraceClassEnd (HilbertTenso
       ⟪ρ.toContinuousLinearMap (commIsometry ℂ H₂ H₁ ξ), commIsometry ℂ H₂ H₁ ξ⟫_ℂ :=
     (((commIsometry ℂ H₂ H₁).inner_map_map _ ξ).symm).trans (by simp)
   rw [heq]; exact hρ (commIsometry ℂ H₂ H₁ ξ)
+
 /-- The bipartite trace-class flip preserves density states. -/
 theorem isDensityState_commTraceClassLIE {ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)}
     (hρ : IsDensityState ρ) : IsDensityState (commTraceClassLIE ρ) := by
@@ -306,10 +329,12 @@ private def partialTraceRightInnerLM (f : StrongDual ℂ (HilbertTensor ℂ H₁
   map_smul' c Ψ := OperatorGauge.Carrier.ext <| by
     rw [OperatorGauge.Carrier.toContinuousLinearMap_smul, RingHom.id_apply]
     exact ContinuousLinearMap.partialTraceSnd_smul_left c Ψ _
+
 private theorem partialTraceRightInnerLM_toCLM
     (f : StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) (Ψ : HilbertTensor ℂ H₁ H₂) :
     (partialTraceRightInnerLM f Ψ).toContinuousLinearMap =
       ContinuousLinearMap.partialTraceSnd Ψ ((toDual ℂ (HilbertTensor ℂ H₁ H₂)).symm f) := (rfl)
+
 private def partialTraceRightInnerCLM (f : StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) :
     HilbertTensor ℂ H₁ H₂ →L[ℂ] TraceClassEnd H₁ :=
   LinearMap.mkContinuous (partialTraceRightInnerLM f) ‖f‖ fun Ψ ↦ by
@@ -322,13 +347,16 @@ private def partialTraceRightInnerCLM (f : StrongDual ℂ (HilbertTensor ℂ H�
     have h0 : 0 ≤ ‖Ψ‖ * ‖(toDual ℂ (HilbertTensor ℂ H₁ H₂)).symm f‖ := by positivity
     exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
       (by rw [ENNReal.toReal_ofReal h0, LinearIsometryEquiv.norm_map, mul_comm])
+
 private theorem partialTraceRightInnerCLM_toCLM
     (f : StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) (Ψ : HilbertTensor ℂ H₁ H₂) :
     (partialTraceRightInnerCLM f Ψ).toContinuousLinearMap =
       ContinuousLinearMap.partialTraceSnd Ψ ((toDual ℂ (HilbertTensor ℂ H₁ H₂)).symm f) := (rfl)
+
 private theorem norm_partialTraceRightInnerCLM_le (f : StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) :
     ‖partialTraceRightInnerCLM f‖ ≤ ‖f‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg f) _
+
 private def partialTraceRightBilinLM :
     StrongDual ℂ (HilbertTensor ℂ H₁ H₂) →ₗ[ℂ] HilbertTensor ℂ H₁ H₂ →L[ℂ] TraceClassEnd H₁ where
   toFun := partialTraceRightInnerCLM
@@ -341,6 +369,7 @@ private def partialTraceRightBilinLM :
       OperatorGauge.Carrier.toContinuousLinearMap_smul, partialTraceRightInnerCLM_toCLM,
       partialTraceRightInnerCLM_toCLM, map_smulₛₗ,
       ContinuousLinearMap.partialTraceSnd_smul_right, starRingEnd_self_apply]
+
 private def partialTraceRightBilin :
     StrongDual ℂ (HilbertTensor ℂ H₁ H₂) →L[ℂ] HilbertTensor ℂ H₁ H₂ →L[ℂ] TraceClassEnd H₁ :=
   let _inst1 : SeminormedAddCommGroup (HilbertTensor ℂ H₁ H₂ →L[ℂ] TraceClassEnd H₁) :=
@@ -352,10 +381,12 @@ private def partialTraceRightBilin :
     partialTraceRightBilinLM 1 fun f ↦ by
       rw [one_mul]
       exact norm_partialTraceRightInnerCLM_le (H₁ := H₁) (H₂ := H₂) f
+
 private theorem partialTraceRightBilin_toCLM
     (f : StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) (Ψ : HilbertTensor ℂ H₁ H₂) :
     (partialTraceRightBilin f Ψ).toContinuousLinearMap =
       ContinuousLinearMap.partialTraceSnd Ψ ((toDual ℂ (HilbertTensor ℂ H₁ H₂)).symm f) := (rfl)
+
 private def partialTraceRightLift :
     CompletedProjectiveTensor ℂ (StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) (HilbertTensor ℂ H₁ H₂) →L[ℂ]
       TraceClassEnd H₁ :=
@@ -363,6 +394,7 @@ private def partialTraceRightLift :
     inferInstance
   let _inst2 : NormedSpace ℂ (HilbertTensor ℂ H₁ H₂ →L[ℂ] TraceClassEnd H₁) := inferInstance
   CompletedProjectiveTensor.liftIsometry ℂ _ _ _ (partialTraceRightBilin (H₁ := H₁) (H₂ := H₂))
+
 private theorem partialTraceRightLift_coe_tmul
     (f : StrongDual ℂ (HilbertTensor ℂ H₁ H₂)) (Ψ : HilbertTensor ℂ H₁ H₂) :
     partialTraceRightLift (H₁ := H₁) (H₂ := H₂)
@@ -370,6 +402,7 @@ private theorem partialTraceRightLift_coe_tmul
       partialTraceRightBilin f Ψ :=
   (CompletedProjectiveTensor.liftIsometry_symm_apply_apply
     (partialTraceRightLift (H₁ := H₁) (H₂ := H₂)) f Ψ).symm.trans (by simp [partialTraceRightLift])
+
 private theorem norm_partialTraceRightLift_le :
     ‖partialTraceRightLift (H₁ := H₁) (H₂ := H₂)‖ ≤ 1 := by
   let _inst1 : SeminormedAddCommGroup (HilbertTensor ℂ H₁ H₂ →L[ℂ] TraceClassEnd H₁) :=
@@ -379,6 +412,7 @@ private theorem norm_partialTraceRightLift_le :
     (LinearMap.mkContinuous_norm_le _ zero_le_one fun f ↦ by
       rw [one_mul]
       exact norm_partialTraceRightInnerCLM_le (H₁ := H₁) (H₂ := H₂) f)
+
 private theorem trace_mulLeft_partialTraceRightLift_eq (A : H₁ →L[ℂ] H₁)
     (u : CompletedProjectiveTensor ℂ (StrongDual ℂ (HilbertTensor ℂ H₁ H₂))
       (HilbertTensor ℂ H₁ H₂)) :
@@ -400,6 +434,7 @@ private theorem trace_mulLeft_partialTraceRightLift_eq (A : H₁ →L[ℂ] H₁)
         ← mapL_id_right_eq_rTensor_completion, toContinuousLinearMap_traceClassRankOne, hrk,
         ContinuousLinearMap.operatorTrace_rankOne]
   exact DFunLike.congr_fun hext u
+
 private theorem ker_toContinuousLinearMap_le_ker_partialTraceRightLift :
     (CompletedProjectiveTensor.toContinuousLinearMap ℂ
       (HilbertTensor ℂ H₁ H₂) (HilbertTensor ℂ H₁ H₂)).ker ≤
@@ -428,6 +463,7 @@ def partialTraceRightCLM : TraceClassEnd (HilbertTensor ℂ H₁ H₂) →L[ℂ]
       (HilbertTensor ℂ H₁ H₂)).symm.toLinearIsometry.toContinuousLinearMap).comp
     (NuclearOperator.traceClassEquiv ℂ (HilbertTensor ℂ H₁ H₂)
       (HilbertTensor ℂ H₁ H₂)).symm.toLinearIsometry.toContinuousLinearMap
+
 private theorem partialTraceRightCLM_toTraceClassCLM
     (u : CompletedProjectiveTensor ℂ (StrongDual ℂ (HilbertTensor ℂ H₁ H₂))
       (HilbertTensor ℂ H₁ H₂)) :
@@ -438,18 +474,22 @@ private theorem partialTraceRightCLM_toTraceClassCLM
 endomorphism on `HilbertTensor ℂ H₁ H₂` to its reduced trace-class endomorphism on `H₂`. -/
 def partialTraceLeftCLM : TraceClassEnd (HilbertTensor ℂ H₁ H₂) →L[ℂ] TraceClassEnd H₂ :=
   partialTraceRightCLM.comp commTraceClassLIE.toLinearIsometry.toContinuousLinearMap
+
 /-- Definitional factorization of `partialTraceLeftCLM` through `commTraceClassLIE`. -/
 theorem partialTraceLeftCLM_def : partialTraceLeftCLM (H₁ := H₁) (H₂ := H₂) =
     partialTraceRightCLM.comp commTraceClassLIE.toLinearIsometry.toContinuousLinearMap := (rfl)
+
 /-- Swap compatibility `Tr_{H₁}(ρ) = Tr_{H₂}(Σ ρ Σ*)`. -/
 theorem partialTraceLeftCLM_eq_partialTraceRightCLM_comm
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
     partialTraceLeftCLM ρ = partialTraceRightCLM (commTraceClassLIE ρ) := (rfl)
+
 /-- Symmetric swap compatibility `Tr_{H₂}(ρ) = Tr_{H₁}(Σ ρ Σ*)`. -/
 theorem partialTraceRightCLM_eq_partialTraceLeftCLM_comm
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
     partialTraceRightCLM ρ = partialTraceLeftCLM (commTraceClassLIE ρ) := by
   rw [partialTraceLeftCLM_eq_partialTraceRightCLM_comm, commTraceClassLIE_commTraceClassLIE]
+
 /-- Evaluation of `partialTraceRightCLM` on an arbitrary bipartite rank-one operator `|Ψ⟩⟨Φ|`. -/
 theorem partialTraceRightCLM_traceClassRankOne (Ψ Φ : HilbertTensor ℂ H₁ H₂) :
     partialTraceRightCLM (traceClassRankOne Ψ Φ) = ⟨ContinuousLinearMap.partialTraceSnd Ψ Φ,
@@ -466,10 +506,12 @@ theorem partialTraceRightCLM_traceClassRankOne (Ψ Φ : HilbertTensor ℂ H₁ H
           rw [partialTraceRightCLM_toTraceClassCLM, partialTraceRightLift_coe_tmul]
     _ = ⟨ContinuousLinearMap.partialTraceSnd Ψ Φ, _⟩ := by
           apply OperatorGauge.Carrier.ext; rw [partialTraceRightBilin_toCLM, hf]
+
 @[simp] theorem toContinuousLinearMap_partialTraceRightCLM_traceClassRankOne
     (Ψ Φ : HilbertTensor ℂ H₁ H₂) :
     (partialTraceRightCLM (traceClassRankOne Ψ Φ)).toContinuousLinearMap =
       ContinuousLinearMap.partialTraceSnd Ψ Φ := by rw [partialTraceRightCLM_traceClassRankOne]
+
 /-- Evaluation of `partialTraceLeftCLM` on an arbitrary bipartite rank-one operator `|Ψ⟩⟨Φ|`. -/
 theorem partialTraceLeftCLM_traceClassRankOne (Ψ Φ : HilbertTensor ℂ H₁ H₂) :
     partialTraceLeftCLM (traceClassRankOne Ψ Φ) = ⟨ContinuousLinearMap.partialTraceFst Ψ Φ,
@@ -479,10 +521,12 @@ theorem partialTraceLeftCLM_traceClassRankOne (Ψ Φ : HilbertTensor ℂ H₁ H�
   change ContinuousLinearMap.partialTraceSnd (commIsometry ℂ H₁ H₂ Ψ) (commIsometry ℂ H₁ H₂ Φ) =
     ContinuousLinearMap.partialTraceFst Ψ Φ
   rw [ContinuousLinearMap.partialTraceFst_def, ← commIsometry_eq_completionCommIsometry]
+
 @[simp] theorem toContinuousLinearMap_partialTraceLeftCLM_traceClassRankOne
     (Ψ Φ : HilbertTensor ℂ H₁ H₂) :
     (partialTraceLeftCLM (traceClassRankOne Ψ Φ)).toContinuousLinearMap =
       ContinuousLinearMap.partialTraceFst Ψ Φ := by rw [partialTraceLeftCLM_traceClassRankOne]
+
 /-- Pure-tensor rank-one formula `Tr_{H₂}(|x₁ ⊗ y₁⟩⟨x₂ ⊗ y₂|) = ⟪y₂, y₁⟫_ℂ • |x₁⟩⟨x₂|`. -/
 @[simp, grind =] theorem partialTraceRightCLM_traceClassRankOne_tmul (x₁ x₂ : H₁) (y₁ y₂ : H₂) :
     partialTraceRightCLM (traceClassRankOne (tmul ℂ x₁ y₁) (tmul ℂ x₂ y₂)) =
@@ -491,12 +535,14 @@ theorem partialTraceLeftCLM_traceClassRankOne (Ψ Φ : HilbertTensor ℂ H₁ H�
   rw [toContinuousLinearMap_partialTraceRightCLM_traceClassRankOne, tmul_def, tmul_def,
     ContinuousLinearMap.partialTraceSnd_coe_tmul, OperatorGauge.Carrier.toContinuousLinearMap_smul,
     toContinuousLinearMap_traceClassRankOne]
+
 /-- Pure-tensor rank-one formula `Tr_{H₁}(|x₁ ⊗ y₁⟩⟨x₂ ⊗ y₂|) = ⟪x₂, x₁⟫_ℂ • |y₁⟩⟨y₂|`. -/
 @[simp, grind =] theorem partialTraceLeftCLM_traceClassRankOne_tmul (x₁ x₂ : H₁) (y₁ y₂ : H₂) :
     partialTraceLeftCLM (traceClassRankOne (tmul ℂ x₁ y₁) (tmul ℂ x₂ y₂)) =
       ⟪x₂, x₁⟫_ℂ • traceClassRankOne y₁ y₂ := by
   rw [partialTraceLeftCLM_eq_partialTraceRightCLM_comm, commTraceClassLIE_traceClassRankOne,
     commIsometry_tmul, commIsometry_tmul, partialTraceRightCLM_traceClassRankOne_tmul]
+
 /-- Operator-norm bound `‖partialTraceRightCLM‖ ≤ 1`. -/
 theorem norm_partialTraceRightCLM_le : ‖partialTraceRightCLM (H₁ := H₁) (H₂ := H₂)‖ ≤ 1 := by
   let H := HilbertTensor ℂ H₁ H₂
@@ -511,10 +557,12 @@ theorem norm_partialTraceRightCLM_le : ‖partialTraceRightCLM (H₁ := H₁) (H
   exact ((ContinuousLinearMap.opNorm_comp_le (qlift.comp e₁) e₂).trans
     (mul_le_mul_of_nonneg_right (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _))).trans
     ((by gcongr : (‖qlift‖ * ‖e₁‖) * ‖e₂‖ ≤ (1 * 1) * 1).trans_eq (by norm_num))
+
 /-- Pointwise trace-norm contraction `‖Tr_{H₂}(ρ)‖₁ ≤ ‖ρ‖₁`. -/
 theorem norm_partialTraceRightCLM_apply_le (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
     ‖partialTraceRightCLM ρ‖ ≤ ‖ρ‖ := (partialTraceRightCLM.le_opNorm ρ).trans
   (mul_le_of_le_one_left (norm_nonneg ρ) norm_partialTraceRightCLM_le)
+
 /-- Exact operator norm `‖partialTraceRightCLM‖ = 1` on nontrivial factors. -/
 @[simp] theorem norm_partialTraceRightCLM [Nontrivial H₁] [Nontrivial H₂] :
     ‖partialTraceRightCLM (H₁ := H₁) (H₂ := H₂)‖ = 1 := by
@@ -522,15 +570,18 @@ theorem norm_partialTraceRightCLM_apply_le (ρ : TraceClassEnd (HilbertTensor �
   obtain ⟨u, hu⟩ := exists_unit_vector (E := H₁); obtain ⟨v, hv⟩ := exists_unit_vector (E := H₂)
   simpa [norm_tmul, hu, hv, inner_self_eq_norm_sq_to_K] using
     partialTraceRightCLM.le_opNorm (traceClassRankOne (tmul ℂ u v) (tmul ℂ u v))
+
 /-- Operator-norm bound `‖partialTraceLeftCLM‖ ≤ 1`. -/
 theorem norm_partialTraceLeftCLM_le : ‖partialTraceLeftCLM (H₁ := H₁) (H₂ := H₂)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ρ ↦ by
     rw [one_mul, partialTraceLeftCLM_eq_partialTraceRightCLM_comm]
     exact (norm_partialTraceRightCLM_apply_le _).trans_eq (commTraceClassLIE.norm_map ρ)
+
 /-- Pointwise trace-norm contraction `‖Tr_{H₁}(ρ)‖₁ ≤ ‖ρ‖₁`. -/
 theorem norm_partialTraceLeftCLM_apply_le (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
     ‖partialTraceLeftCLM ρ‖ ≤ ‖ρ‖ := (partialTraceLeftCLM.le_opNorm ρ).trans
   (mul_le_of_le_one_left (norm_nonneg ρ) norm_partialTraceLeftCLM_le)
+
 /-- Exact operator norm `‖partialTraceLeftCLM‖ = 1` on nontrivial factors. -/
 @[simp] theorem norm_partialTraceLeftCLM [Nontrivial H₁] [Nontrivial H₂] :
     ‖partialTraceLeftCLM (H₁ := H₁) (H₂ := H₂)‖ = 1 := by
@@ -538,6 +589,7 @@ theorem norm_partialTraceLeftCLM_apply_le (ρ : TraceClassEnd (HilbertTensor ℂ
   obtain ⟨u, hu⟩ := exists_unit_vector (E := H₁); obtain ⟨v, hv⟩ := exists_unit_vector (E := H₂)
   simpa [norm_tmul, hu, hv, inner_self_eq_norm_sq_to_K] using
     partialTraceLeftCLM.le_opNorm (traceClassRankOne (tmul ℂ u v) (tmul ℂ u v))
+
 /-- Left-multiplication expectation duality `tr(A ∘ Tr_{H₂}(ρ)) = tr((A ⊗ 1) ∘ ρ)`. -/
 theorem traceClassTraceCLM_mulLeftCLM_partialTraceRightCLM (A : H₁ →L[ℂ] H₁)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -545,6 +597,7 @@ theorem traceClassTraceCLM_mulLeftCLM_partialTraceRightCLM (A : H₁ →L[ℂ] H
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) (mulLeftCLM (mapL A (.id ℂ H₂)) ρ) := by
   obtain ⟨u, rfl⟩ := toTraceClassCLM_surjective (HilbertTensor ℂ H₁ H₂) ρ
   rw [partialTraceRightCLM_toTraceClassCLM]; exact trace_mulLeft_partialTraceRightLift_eq A u
+
 /-- Right-multiplication expectation duality `tr(Tr_{H₂}(ρ) ∘ A) = tr(ρ ∘ (A ⊗ 1))`. -/
 theorem traceClassTraceCLM_mulRightCLM_partialTraceRightCLM (A : H₁ →L[ℂ] H₁)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -552,6 +605,7 @@ theorem traceClassTraceCLM_mulRightCLM_partialTraceRightCLM (A : H₁ →L[ℂ] 
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) (mulRightCLM (mapL A (.id ℂ H₂)) ρ) := by
   rw [← traceClassTraceCLM_mulLeft_eq_mulRight, ← traceClassTraceCLM_mulLeft_eq_mulRight,
     traceClassTraceCLM_mulLeftCLM_partialTraceRightCLM]
+
 /-- Left-multiplication expectation duality `tr(B ∘ Tr_{H₁}(ρ)) = tr((1 ⊗ B) ∘ ρ)`. -/
 theorem traceClassTraceCLM_mulLeftCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -564,6 +618,7 @@ theorem traceClassTraceCLM_mulLeftCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H�
     simpa [sandwichCLM_def, mapL_id_id, mulRightCLM_id] using
       (commTraceClassLIE_sandwichCLM_mapL (.id ℂ H₁) (.id ℂ H₁) B (.id ℂ H₂) ρ).symm
   rw [hmul, traceClassTraceCLM_commTraceClassLIE]
+
 /-- Right-multiplication expectation duality `tr(Tr_{H₁}(ρ) ∘ B) = tr(ρ ∘ (1 ⊗ B))`. -/
 theorem traceClassTraceCLM_mulRightCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -571,6 +626,7 @@ theorem traceClassTraceCLM_mulRightCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) (mulRightCLM (mapL (.id ℂ H₁) B) ρ) := by
   rw [← traceClassTraceCLM_mulLeft_eq_mulRight, ← traceClassTraceCLM_mulLeft_eq_mulRight,
     traceClassTraceCLM_mulLeftCLM_partialTraceLeftCLM]
+
 /-- Trace preservation of `partialTraceRightCLM`: `tr(Tr_{H₂}(ρ)) = tr(ρ)`. -/
 @[grind =] theorem traceClassTraceCLM_partialTraceRightCLM
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -578,6 +634,7 @@ theorem traceClassTraceCLM_mulRightCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) ρ := by
   simpa [mapL_id_id, mulLeftCLM_id] using
     traceClassTraceCLM_mulLeftCLM_partialTraceRightCLM (.id ℂ H₁) ρ
+
 /-- Trace preservation of `partialTraceLeftCLM`: `tr(Tr_{H₁}(ρ)) = tr(ρ)`. -/
 @[grind =] theorem traceClassTraceCLM_partialTraceLeftCLM
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -585,14 +642,17 @@ theorem traceClassTraceCLM_mulRightCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) ρ := by
   rw [partialTraceLeftCLM_eq_partialTraceRightCLM_comm, traceClassTraceCLM_partialTraceRightCLM,
     traceClassTraceCLM_commTraceClassLIE]
+
 @[simp] theorem traceClassTraceCLM_comp_partialTraceRightCLM :
     (traceClassTraceCLM ℂ H₁).comp (partialTraceRightCLM (H₁ := H₁) (H₂ := H₂)) =
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) :=
   ContinuousLinearMap.ext traceClassTraceCLM_partialTraceRightCLM
+
 @[simp] theorem traceClassTraceCLM_comp_partialTraceLeftCLM :
     (traceClassTraceCLM ℂ H₂).comp (partialTraceLeftCLM (H₁ := H₁) (H₂ := H₂)) =
       traceClassTraceCLM ℂ (HilbertTensor ℂ H₁ H₂) :=
   ContinuousLinearMap.ext traceClassTraceCLM_partialTraceLeftCLM
+
 /-- `partialTraceRightCLM` commutes with the trace-class adjoint involution. -/
 @[simp] theorem traceClassAdjointLIE_partialTraceRightCLM
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -606,6 +666,7 @@ theorem traceClassTraceCLM_mulRightCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H
       simp [J₁, J, traceClassAdjointLIE_traceClassRankOne, map_smulₛₗ, inner_conj_symm]
   simpa [J₁, J, traceClassAdjointLIE_apply_apply] using
     congrArg (traceClassAdjointLIE (H := H₁)) (DFunLike.congr_fun hcomp ρ)
+
 /-- `partialTraceLeftCLM` commutes with the trace-class adjoint involution. -/
 @[simp] theorem traceClassAdjointLIE_partialTraceLeftCLM
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -621,6 +682,7 @@ theorem traceClassTraceCLM_mulRightCLM_partialTraceLeftCLM (B : H₂ →L[ℂ] H
     toContinuousLinearMap_commTraceClassLIE, toContinuousLinearMap_traceClassAdjointLIE,
     ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_comp, hadj₂, hadj₁,
     ContinuousLinearMap.comp_assoc]
+
 /-- Local Kraus-sandwich pull-through `Tr_{H₂}((A₁ ⊗ 1) ρ (A₂ ⊗ 1)) = A₁ Tr_{H₂}(ρ) A₂`. -/
 theorem partialTraceRightCLM_sandwichCLM_mapL_id (A₁ A₂ : H₁ →L[ℂ] H₁)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -630,6 +692,7 @@ theorem partialTraceRightCLM_sandwichCLM_mapL_id (A₁ A₂ : H₁ →L[ℂ] H�
     simp [sandwichCLM_traceClassRankOne, ContinuousLinearMap.adjoint_id] :
     partialTraceRightCLM.comp (sandwichCLM (mapL A₁ (.id ℂ H₂)) (mapL A₂ (.id ℂ H₂))) =
       (sandwichCLM A₁ A₂).comp partialTraceRightCLM) ρ
+
 /-- Local Kraus-sandwich pull-through `Tr_{H₁}((1 ⊗ B₁) ρ (1 ⊗ B₂)) = B₁ Tr_{H₁}(ρ) B₂`. -/
 theorem partialTraceLeftCLM_sandwichCLM_id_mapL (B₁ B₂ : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -637,6 +700,7 @@ theorem partialTraceLeftCLM_sandwichCLM_id_mapL (B₁ B₂ : H₂ →L[ℂ] H₂
       sandwichCLM B₁ B₂ (partialTraceLeftCLM ρ) := by
   rw [partialTraceLeftCLM_eq_partialTraceRightCLM_comm, commTraceClassLIE_sandwichCLM_mapL,
     partialTraceRightCLM_sandwichCLM_mapL_id, ← partialTraceLeftCLM_eq_partialTraceRightCLM_comm]
+
 /-- Left-module pull-through `Tr_{H₂}((A ⊗ 1) ∘ ρ) = A ∘ Tr_{H₂}(ρ)`. -/
 theorem partialTraceRightCLM_mulLeftCLM_mapL_id (A : H₁ →L[ℂ] H₁)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -644,6 +708,7 @@ theorem partialTraceRightCLM_mulLeftCLM_mapL_id (A : H₁ →L[ℂ] H₁)
       mulLeftCLM A (partialTraceRightCLM ρ) := by
   simpa [sandwichCLM_def, mapL_id_id, mulRightCLM_id] using
     partialTraceRightCLM_sandwichCLM_mapL_id A (.id ℂ H₁) ρ
+
 /-- Right-module pull-through `Tr_{H₂}(ρ ∘ (A ⊗ 1)) = Tr_{H₂}(ρ) ∘ A`. -/
 theorem partialTraceRightCLM_mulRightCLM_mapL_id (A : H₁ →L[ℂ] H₁)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -651,6 +716,7 @@ theorem partialTraceRightCLM_mulRightCLM_mapL_id (A : H₁ →L[ℂ] H₁)
       mulRightCLM A (partialTraceRightCLM ρ) := by
   simpa [sandwichCLM_def, mapL_id_id, mulLeftCLM_id] using
     partialTraceRightCLM_sandwichCLM_mapL_id (.id ℂ H₁) A ρ
+
 /-- Local Kraus conjugation pull-through `Tr_{H₂}((K ⊗ 1) ρ (K ⊗ 1)†) = K Tr_{H₂}(ρ) K†`. -/
 theorem partialTraceRightCLM_unitaryConjCLM_mapL_id (K : H₁ →L[ℂ] H₁)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -658,6 +724,7 @@ theorem partialTraceRightCLM_unitaryConjCLM_mapL_id (K : H₁ →L[ℂ] H₁)
       unitaryConjCLM K (partialTraceRightCLM ρ) := by
   rw [unitaryConjCLM_def, unitaryConjCLM_def, adjoint_mapL_id_right]
   exact partialTraceRightCLM_sandwichCLM_mapL_id K K.adjoint ρ
+
 /-- Left-module pull-through `Tr_{H₁}((1 ⊗ B) ∘ ρ) = B ∘ Tr_{H₁}(ρ)`. -/
 theorem partialTraceLeftCLM_mulLeftCLM_id_mapL (B : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -665,6 +732,7 @@ theorem partialTraceLeftCLM_mulLeftCLM_id_mapL (B : H₂ →L[ℂ] H₂)
       mulLeftCLM B (partialTraceLeftCLM ρ) := by
   simpa [sandwichCLM_def, mapL_id_id, mulRightCLM_id] using
     partialTraceLeftCLM_sandwichCLM_id_mapL B (.id ℂ H₂) ρ
+
 /-- Right-module pull-through `Tr_{H₁}(ρ ∘ (1 ⊗ B)) = Tr_{H₁}(ρ) ∘ B`. -/
 theorem partialTraceLeftCLM_mulRightCLM_id_mapL (B : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -672,6 +740,7 @@ theorem partialTraceLeftCLM_mulRightCLM_id_mapL (B : H₂ →L[ℂ] H₂)
       mulRightCLM B (partialTraceLeftCLM ρ) := by
   simpa [sandwichCLM_def, mapL_id_id, mulLeftCLM_id] using
     partialTraceLeftCLM_sandwichCLM_id_mapL (.id ℂ H₂) B ρ
+
 /-- Local Kraus conjugation pull-through `Tr_{H₁}((1 ⊗ K) ρ (1 ⊗ K)†) = K Tr_{H₁}(ρ) K†`. -/
 theorem partialTraceLeftCLM_unitaryConjCLM_id_mapL (K : H₂ →L[ℂ] H₂)
     (ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)) :
@@ -679,6 +748,7 @@ theorem partialTraceLeftCLM_unitaryConjCLM_id_mapL (K : H₂ →L[ℂ] H₂)
       unitaryConjCLM K (partialTraceLeftCLM ρ) := by
   rw [unitaryConjCLM_def, unitaryConjCLM_def, adjoint_mapL_id_left]
   exact partialTraceLeftCLM_sandwichCLM_id_mapL K K.adjoint ρ
+
 /-- Unitary invariance of `partialTraceRightCLM` under unitary evolution on `H₂`. -/
 theorem partialTraceRightCLM_unitaryConjCLM_id_mapL_of_mem_unitary
     {U : H₂ →L[ℂ] H₂} (hU : U ∈ unitary (H₂ →L[ℂ] H₂))
@@ -690,6 +760,7 @@ theorem partialTraceRightCLM_unitaryConjCLM_id_mapL_of_mem_unitary
       rw [← ContinuousLinearMap.adjoint_inner_left, ← ContinuousLinearMap.comp_apply, hUU]; simp
     simp [unitaryConjCLM_def, sandwichCLM_traceClassRankOne, ContinuousLinearMap.adjoint_id, hin] :
     partialTraceRightCLM.comp (unitaryConjCLM (mapL (.id ℂ H₁) U)) = partialTraceRightCLM) ρ
+
 /-- Unitary invariance of `partialTraceLeftCLM` under unitary evolution on `H₁`. -/
 theorem partialTraceLeftCLM_unitaryConjCLM_mapL_id_of_mem_unitary
     {U : H₁ →L[ℂ] H₁} (hU : U ∈ unitary (H₁ →L[ℂ] H₁))
@@ -699,6 +770,7 @@ theorem partialTraceLeftCLM_unitaryConjCLM_mapL_id_of_mem_unitary
     commTraceClassLIE_sandwichCLM_mapL, ← adjoint_mapL_id_left, ← unitaryConjCLM_def,
     partialTraceRightCLM_unitaryConjCLM_id_mapL_of_mem_unitary hU,
     ← partialTraceLeftCLM_eq_partialTraceRightCLM_comm]
+
 /-- Positivity preservation of `partialTraceRightCLM`: if `ρ ≥ 0`, then `Tr_{H₂}(ρ) ≥ 0`. -/
 theorem isTraceClassPositive_partialTraceRightCLM {ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)}
     (hρ : IsTraceClassPositive ρ) : IsTraceClassPositive (partialTraceRightCLM ρ) := by
@@ -728,16 +800,19 @@ theorem isTraceClassPositive_partialTraceRightCLM {ρ : TraceClassEnd (HilbertTe
       ⟪x, (partialTraceRightCLM ρ).toContinuousLinearMap x⟫_ℂ := by
     rw [← inner_conj_symm, ← hreal, Complex.conj_ofReal]
   rw [hself]; exact ⟨hreal, hre⟩
+
 /-- Positivity preservation of `partialTraceLeftCLM`: if `ρ ≥ 0`, then `Tr_{H₁}(ρ) ≥ 0`. -/
 theorem isTraceClassPositive_partialTraceLeftCLM {ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)}
     (hρ : IsTraceClassPositive ρ) : IsTraceClassPositive (partialTraceLeftCLM ρ) :=
   isTraceClassPositive_partialTraceRightCLM (isTraceClassPositive_commTraceClassLIE hρ)
+
 /-- Density-state preservation of `partialTraceRightCLM`. -/
 theorem isDensityState_partialTraceRightCLM {ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)}
     (hρ : IsDensityState ρ) : IsDensityState (partialTraceRightCLM ρ) := by
   obtain ⟨hpos, htr⟩ := isDensityState_iff.1 hρ
   exact isDensityState_iff.2 ⟨isTraceClassPositive_partialTraceRightCLM hpos,
     (traceClassTraceCLM_partialTraceRightCLM ρ).trans htr⟩
+
 /-- Density-state preservation of `partialTraceLeftCLM`. -/
 theorem isDensityState_partialTraceLeftCLM {ρ : TraceClassEnd (HilbertTensor ℂ H₁ H₂)}
     (hρ : IsDensityState ρ) : IsDensityState (partialTraceLeftCLM ρ) := by

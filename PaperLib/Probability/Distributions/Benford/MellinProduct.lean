@@ -35,25 +35,31 @@ open _root_.CircleMethod (stdExp)
 
 private noncomputable abbrev ioiDens (f : ℝ → ℝ) : Measure ℝ :=
   volume.withDensity fun t ↦ ENNReal.ofReal ((Ioi 0).indicator f t)
+
 private lemma measurable_stdExp_logb (b c : ℝ) :
     Measurable fun x ↦ stdExp (c * Real.logb b x) :=
   CircleMethod.continuous_stdExp.measurable.comp
     (measurable_const.mul (Real.measurable_log.div_const _))
+
 private lemma aemeasurable_logb {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (b : ℝ)
     {Z : Ω → ℝ} (hZ : AEMeasurable Z P) : AEMeasurable (fun ω ↦ Real.logb b (Z ω)) P :=
   (Real.measurable_log.div_const _).comp_aemeasurable hZ
+
 private lemma aemeasurable_scale_prod {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : ι → Ω → ℝ} (hX : ∀ i, AEMeasurable (X i) P) (s : Finset ι) (V : ℝ) :
     AEMeasurable (fun ω ↦ V * ∏ i ∈ s, X i ω) P :=
   aemeasurable_const.mul (Finset.aemeasurable_fun_prod s fun i _ ↦ hX i)
+
 private lemma summable_int_iff_ne_zero {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     (f : ℤ → E) : Summable f ↔ Summable (fun ℓ : {ℓ : ℤ // ℓ ≠ 0} ↦ f ℓ.1) :=
   (summable_subtype_and_compl (f := f) (s := ({0} : Set ℤ))).symm.trans
     (and_iff_right ((finite_singleton 0).summable f))
+
 private lemma ae_nonneg_indicator_Ioi {f : ℝ → ℝ} (hf_nn : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) :
     0 ≤ᵐ[volume] (Ioi 0).indicator f :=
   ((ae_restrict_iff' measurableSet_Ioi).mp hf_nn).mono fun t ht ↦
     if hm : t ∈ Ioi 0 then by simpa [hm] using ht hm else by simp [hm]
+
 private lemma integrableOn_Ioi_of_integral_eq_one {f : ℝ → ℝ} (hf : ∫ t in Ioi 0, f t = 1) :
     IntegrableOn f (Ioi 0) volume := by by_contra h; linarith [integral_undef h]
 
@@ -63,19 +69,23 @@ section MellinBridge
 /-- Mellin-logarithmic characteristic coefficient `mellin (f · : ℂ) (1 - 2πiℓ / log b)`. -/
 noncomputable def mellinLogCharCoeff (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) : ℂ :=
   mellin (fun t : ℝ ↦ (f t : ℂ)) (1 - 2 * Real.pi * Complex.I * (ℓ : ℂ) / Real.log b)
+
 /-- Unapplied definitional equality for `mellinLogCharCoeff`. -/
 theorem mellinLogCharCoeff_def : mellinLogCharCoeff = fun (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) ↦
     mellin (fun t : ℝ ↦ (f t : ℂ)) (1 - 2 * Real.pi * Complex.I * (ℓ : ℂ) / Real.log b) := by
   ext f b ℓ; rw [mellinLogCharCoeff]
+
 /-- Pointwise evaluation equation for `mellinLogCharCoeff`. -/
 @[simp, grind =] theorem mellinLogCharCoeff_apply (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) :
     mellinLogCharCoeff f b ℓ = mellin (fun t : ℝ ↦ (f t : ℂ))
       (1 - 2 * Real.pi * Complex.I * (ℓ : ℂ) / Real.log b) := by rw [mellinLogCharCoeff]
+
 /-- At `ℓ = 0`, `mellinLogCharCoeff f b 0 = (∫ t in Ioi 0, f t : ℂ)`. -/
 theorem mellinLogCharCoeff_zero (f : ℝ → ℝ) (b : ℝ) :
     mellinLogCharCoeff f b 0 = ((∫ t in Ioi 0, f t : ℝ) : ℂ) := by
   simp only [mellinLogCharCoeff_apply, Int.cast_zero, mul_zero, zero_div, sub_zero, mellin,
     sub_self, Complex.cpow_zero, one_smul]; exact integral_ofReal
+
 /-- Conjugation symmetry: `mellinLogCharCoeff f b (-ℓ) = star (mellinLogCharCoeff f b ℓ)`. -/
 theorem mellinLogCharCoeff_neg (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) :
     mellinLogCharCoeff f b (-ℓ) = star (mellinLogCharCoeff f b ℓ) := by
@@ -85,10 +95,12 @@ theorem mellinLogCharCoeff_neg (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) :
     (Complex.ofReal_ne_zero.mpr ht.ne'), ← Complex.ofReal_log ht.le, ← Complex.exp_conj]
   congr 2; simp only [map_mul, map_sub, map_one, map_div₀, Complex.conj_ofReal, Complex.conj_I,
     map_intCast, map_ofNat, Int.cast_neg]; ring
+
 /-- Negating the frequency preserves the norm of `mellinLogCharCoeff`. -/
 theorem norm_mellinLogCharCoeff_neg (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) :
     ‖mellinLogCharCoeff f b (-ℓ)‖ = ‖mellinLogCharCoeff f b ℓ‖ := by
   rw [mellinLogCharCoeff_neg, norm_star]
+
 /-- Unconditional $L^1((0, \infty))$ norm bound `‖mellinLogCharCoeff f b ℓ‖ ≤ ∫_{Ioi 0} |f|`. -/
 theorem norm_mellinLogCharCoeff_le (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) :
     ‖mellinLogCharCoeff f b ℓ‖ ≤ ∫ t in Ioi 0, |f t| := by
@@ -101,6 +113,7 @@ theorem norm_mellinLogCharCoeff_le (f : ℝ → ℝ) (b : ℝ) (ℓ : ℤ) :
         Complex.norm_real, Real.norm_eq_abs])
   · rw [integral_undef hint, norm_zero]
     exact setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ abs_nonneg _
+
 /-- For `b > 1`, `mellinLogCharCoeff f b ℓ = ∫ t in Ioi 0, (f t : ℂ) * stdExp (-ℓ log_b t)`. -/
 theorem mellinLogCharCoeff_eq_integral_stdExp {b : ℝ} (hb : 1 < b) (f : ℝ → ℝ) (ℓ : ℤ) :
     mellinLogCharCoeff f b ℓ = ∫ t in Ioi 0, (f t : ℂ) * stdExp (-(ℓ : ℝ) * Real.logb b t) := by
@@ -127,6 +140,7 @@ theorem integral_stdExp_neg_logb_eq_mellin (ℓ : ℤ) :
     mellinLogCharCoeff_eq_integral_stdExp hb f ℓ, ← integral_indicator measurableSet_Ioi]
   exact integral_congr_ae <| ae_of_all _ fun t ↦ by
     by_cases ht : t ∈ Ioi 0 <;> simp [ht, Complex.real_smul]
+
 /-- Conjugate form: `𝔼[e(ℓ log_b X)] = star (mellinLogCharCoeff f b ℓ)`. -/
 theorem integral_stdExp_logb_eq_star_mellin (ℓ : ℤ) :
     ∫ ω, stdExp ((ℓ : ℝ) * Real.logb b (X ω)) ∂P = star (mellinLogCharCoeff f b ℓ) := by
@@ -148,6 +162,7 @@ theorem map_eq_withDensity_indicator_pdf_of_ae_pos {P : Measure Ω} {X : Ω → 
   filter_upwards [(ae_restrict_iff' measurableSet_Ioi.compl).mp hz, (pdf.ofReal_toReal_ae_eq :
     (fun x ↦ ENNReal.ofReal (pdf X P volume x).toReal) =ᵐ[volume] pdf X P volume)] with t h0 h1
   exact if hm : t ∈ Ioi (0 : ℝ) then by simp [hm, h1] else by simp [hm, h0 hm]
+
 /-- `HasPDF` variant of `integral_stdExp_neg_logb_eq_mellin`. -/
 theorem integral_stdExp_neg_logb_eq_mellin_of_hasPDF {P : Measure Ω} {X : Ω → ℝ} {b : ℝ}
     (hb : 1 < b) (hX_pos : ∀ᵐ ω ∂P, 0 < X ω) [IsFiniteMeasure P] [HasPDF X P volume] (ℓ : ℤ) :
@@ -176,6 +191,7 @@ theorem integral_stdExp_scale_finsetProd_of_iIndepFun (hX : ∀ i, AEMeasurable 
   simpa only [← Finset.prod_coe_sort s] using (hIndep.precomp (g := ((↑) : s → ι))
     Subtype.val_injective).integral_fun_prod_comp (f := fun _ x ↦ stdExp (c * Real.logb b x))
     (fun i ↦ hX i.1) (fun _ ↦ (measurable_stdExp_logb b c).aestronglyMeasurable)
+
 /-- Mellin factorization of `𝔼[e(-ℓ log_b (V * ∏ i ∈ s, X_i))]` for densities `f i`. -/
 theorem integral_stdExp_neg_logb_scale_finsetProd_eq_mellin (hX : ∀ i, AEMeasurable (X i) P)
     (hX_pos : ∀ i, ∀ᵐ ω ∂P, 0 < X i ω) (s : Finset ι) {b V : ℝ} (hb : 1 < b) (hV : 0 < V)
@@ -187,6 +203,7 @@ theorem integral_stdExp_neg_logb_scale_finsetProd_eq_mellin (hX : ∀ i, AEMeasu
   rw [integral_stdExp_scale_finsetProd_of_iIndepFun hIndep hX hX_pos s hV]
   exact congrArg _ (Finset.prod_congr rfl fun i hi ↦
     integral_stdExp_neg_logb_eq_mellin hb (hX i) (hf_meas i hi) (hf_nn i hi) (hmap i hi) ℓ)
+
 /-- `HasPDF` variant of `integral_stdExp_neg_logb_scale_finsetProd_eq_mellin`. -/
 theorem integral_stdExp_neg_logb_scale_finsetProd_eq_mellin_of_hasPDF [IsProbabilityMeasure P]
     [∀ i, HasPDF (X i) P volume] (hX_pos : ∀ i, ∀ᵐ ω ∂P, 0 < X i ω) (s : Finset ι)
@@ -230,23 +247,28 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Reconstructed continuous Fourier-series density on `UnitAddCircle` for `Y : Ω → ℝ`. -/
 noncomputable def fourierCircleDensity (P : Measure Ω) (Y : Ω → ℝ) (t : UnitAddCircle) : ℝ :=
   (∑' ℓ : ℤ, (∫ ω, stdExp (-(ℓ : ℝ) * Y ω) ∂P) * fourier (T := (1 : ℝ)) ℓ t).re
+
 /-- Unapplied definitional equality for `fourierCircleDensity`. -/
 theorem fourierCircleDensity_def (P : Measure Ω) (Y : Ω → ℝ) : fourierCircleDensity P Y =
     fun t : UnitAddCircle ↦
       (∑' ℓ : ℤ, (∫ ω, stdExp (-(ℓ : ℝ) * Y ω) ∂P) * fourier (T := (1 : ℝ)) ℓ t).re := by
   ext t; rw [fourierCircleDensity]
+
 /-- Pointwise evaluation equation for `fourierCircleDensity`. -/
 @[simp, grind =] theorem fourierCircleDensity_apply (P : Measure Ω) (Y : Ω → ℝ)
     (t : UnitAddCircle) : fourierCircleDensity P Y t =
       (∑' ℓ : ℤ, (∫ ω, stdExp (-(ℓ : ℝ) * Y ω) ∂P) * fourier (T := (1 : ℝ)) ℓ t).re := by
   rw [fourierCircleDensity]
+
 private lemma norm_fourier_unit (ℓ : ℤ) (t : UnitAddCircle) :
     ‖fourier (T := (1 : ℝ)) ℓ t‖ = 1 := by
   induction t using QuotientAddGroup.induction_on with
   | H x => rw [← CircleMethod.stdExp_int_mul_eq_fourier, CircleMethod.norm_stdExp]
+
 private lemma integrable_circle {ν : Measure UnitAddCircle} [IsFiniteMeasure ν] {E : Type*}
     [NormedAddCommGroup E] {f : UnitAddCircle → E} (hf : Continuous f) :
     Integrable f ν := hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
 private lemma fourierCoeff_circle_series {P : Measure Ω} {Y : Ω → ℝ}
     (hsumm : Summable (fun ℓ : {ℓ : ℤ // ℓ ≠ 0} ↦ ‖∫ ω, stdExp (-(ℓ.1 : ℝ) * Y ω) ∂P‖)) :
     let c : ℤ → ℂ := fun ℓ ↦ ∫ ω, stdExp (-(ℓ : ℝ) * Y ω) ∂P
@@ -267,11 +289,13 @@ private lemma fourierCoeff_circle_series {P : Measure Ω} {Y : Ω → ℝ}
       (Complex.conjCLE.map_tsum (f := fun ℓ : ℤ ↦ c ℓ * fourier (T := (1 : ℝ)) ℓ t)).symm
   have h := congrArg Complex.im hGr
   simp only [Complex.star_def, Complex.conj_im, Complex.ofReal_im] at h ⊢; linarith
+
 /-- Continuity of `fourierCircleDensity P Y` under summability of the nonzero Fourier moments. -/
 theorem continuous_fourierCircleDensity {P : Measure Ω} {Y : Ω → ℝ}
     (hsumm : Summable (fun ℓ : {ℓ : ℤ // ℓ ≠ 0} ↦ ‖∫ ω, stdExp (-(ℓ.1 : ℝ) * Y ω) ∂P‖)) :
     Continuous (fourierCircleDensity P Y) :=
   Complex.continuous_re.comp (fourierCoeff_circle_series hsumm).2.1
+
 private lemma map_equivIco_haarAddCircle : (AddCircle.haarAddCircle : Measure UnitAddCircle).map
     (fun t ↦ (AddCircle.equivIco (1 : ℝ) 0 t : ℝ)) = volume.restrict (Ico (0 : ℝ) 1) := by
   let ψ : UnitAddCircle → ℝ := fun t ↦ (AddCircle.equivIco (1 : ℝ) 0 t : ℝ)
@@ -357,6 +381,7 @@ private lemma integral_mul_fourierCircleDensity_eq_complex (φ : C(UnitAddCircle
   have heq : L φ = 0 := LinearMap.mem_ker.mp (htop Submodule.mem_top)
   simpa only [L, LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk, hGf,
     sub_eq_zero] using heq
+
 /-- Nonnegativity of `fourierCircleDensity P Y` everywhere on `UnitAddCircle`. -/
 theorem fourierCircleDensity_nonneg (t : UnitAddCircle) : 0 ≤ fourierCircleDensity P Y t := by
   by_contra hneg; push Not at hneg
@@ -381,6 +406,7 @@ theorem fourierCircleDensity_nonneg (t : UnitAddCircle) : 0 ≤ fourierCircleDen
       hneg_nn (show -(φ t * g t) ≠ 0 by
         rw [show φ t = -g t from max_eq_left (by linarith)]; nlinarith)
   rw [integral_neg] at hpos_int; linarith
+
 /-- Exact pushforward density identity on `UnitAddCircle`. -/
 theorem map_coe_unitAddCircle_eq_withDensity :
     P.map (fun ω ↦ (Y ω : UnitAddCircle)) = AddCircle.haarAddCircle.withDensity
@@ -402,6 +428,7 @@ theorem map_coe_unitAddCircle_eq_withDensity :
     hg.measurable.aemeasurable (Eventually.of_forall hnn), Complex.real_smul]
   simpa only [g, mul_comm (fourierCircleDensity P Y _ : ℂ)] using
     (integral_mul_fourierCircleDensity_eq_complex hY hsumm (fourier (T := (1 : ℝ)) k)).symm
+
 /-- Existential density formulation on `UnitAddCircle`. -/
 theorem exists_continuous_density_map_unitAddCircle :
     ∃ g : UnitAddCircle → ℝ, Continuous g ∧ (∀ t, 0 ≤ g t) ∧ (∀ t, |g t - 1| ≤
@@ -411,6 +438,7 @@ theorem exists_continuous_density_map_unitAddCircle :
   ⟨fourierCircleDensity P Y, continuous_fourierCircleDensity hsumm,
     fourierCircleDensity_nonneg hY hsumm, abs_fourierCircleDensity_sub_one_le hsumm,
     map_coe_unitAddCircle_eq_withDensity hY hsumm⟩
+
 /-- General quantitative discrepancy bound for `Int.fract (Y ω)` on any measurable set `S ⊆ ℝ`. -/
 theorem abs_map_fract_sub_volume_le {S : Set ℝ} (hS : MeasurableSet S) :
     |(P.map (fun ω ↦ Int.fract (Y ω))).real S - volume.real (S ∩ Ico 0 1)| ≤
@@ -441,6 +469,7 @@ theorem abs_map_fract_sub_volume_le {S : Set ℝ} (hS : MeasurableSet S) :
     (integrableOn_const (by simp))).abs (integrableOn_const (by simp))
     (Eventually.of_forall (abs_fourierCircleDensity_sub_one_le hsumm))).trans_eq ?_)
   rw [setIntegral_const, smul_eq_mul, hvol]
+
 /-- Quantitative discrepancy bound on closed subintervals `Icc c d` ($0 \le c \le d \le 1$). -/
 theorem abs_map_fract_Icc_sub_le {c d : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hd : d ≤ 1) :
     |(P.map (fun ω ↦ Int.fract (Y ω))).real (Icc c d) - (d - c)| ≤
@@ -452,6 +481,7 @@ theorem abs_map_fract_Icc_sub_le {c d : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hd 
   have hv : volume.real (Icc c d ∩ Ico 0 1) = d - c := by
     rw [measureReal_def, le_antisymm hge hle, ENNReal.toReal_ofReal (sub_nonneg.mpr hcd)]
   simpa only [hv] using abs_map_fract_sub_volume_le hY hsumm (measurableSet_Icc (a := c) (b := d))
+
 /-- Quantitative discrepancy bound on half-open intervals `Ico c d` ($0 \le c \le d \le 1$). -/
 theorem abs_map_fract_Ico_sub_le {c d : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hd : d ≤ 1) :
     |(P.map (fun ω ↦ Int.fract (Y ω))).real (Ico c d) - (d - c)| ≤
@@ -474,6 +504,7 @@ private lemma tsum_norm_scale_finsetProd_eq {ι : Type*} {P : Measure Ω} {X : �
     (fun ℓ : {ℓ : ℤ // ℓ ≠ 0} ↦ ‖∏ i ∈ s, mellinLogCharCoeff (f i) b ℓ.1‖) := by
   ext ℓ; rw [integral_stdExp_neg_logb_scale_finsetProd_eq_mellin hIndep hX hX_pos s hb hV f
     hf_meas hf_nn hmap ℓ.1, norm_mul, CircleMethod.norm_stdExp, one_mul]
+
 private lemma map_mantissa_Iic_eq_map_fract_logb_Icc {P : Measure Ω} {Z : Ω → ℝ}
     (hZ : AEMeasurable Z P) {b a : ℝ} (hb : 1 < b) (ha1 : 1 ≤ a) :
     P.map (fun ω ↦ PaperLib.Real.mantissa b (Z ω)) (Iic a) =
@@ -484,6 +515,7 @@ private lemma map_mantissa_Iic_eq_map_fract_logb_Icc {P : Measure Ω} {Z : Ω �
       (measurable_fract.comp_aemeasurable (aemeasurable_logb b hZ)) measurableSet_Icc]
   congr 1; ext ω; simp only [mem_preimage, mem_Iic, mem_Icc, Int.fract_nonneg, true_and,
     PaperLib.Real.mantissa_def]; exact (Real.le_logb_iff_rpow_le hb (zero_lt_one.trans_le ha1)).symm
+
 private lemma logb_le_one {b a : ℝ} (hb : 1 < b) (ha1 : 1 ≤ a) (hab : a ≤ b) :
     Real.logb b a ≤ 1 :=
   (Real.logb_le_logb_of_le hb (zero_lt_one.trans_le ha1) hab).trans_eq (Real.logb_self_eq_one hb)
@@ -506,6 +538,7 @@ theorem abs_map_fract_logb_scale_finsetProd_sub_le {c d : ℝ} (hc : 0 ≤ c) (h
   have heq := tsum_norm_scale_finsetProd_eq hIndep hX hX_pos s hb hV f hf_meas hf_nn hmap
   have h := abs_map_fract_Icc_sub_le (aemeasurable_logb b (aemeasurable_scale_prod hX s V))
     (heq ▸ hsumm) hc hcd hd; rwa [heq] at h
+
 /-- Quantitative mantissa cumulative discrepancy bound on `Iic a` ($1 \le a \le b$). -/
 theorem abs_map_mantissa_Iic_scale_finsetProd_sub_le {a : ℝ} (ha1 : 1 ≤ a) (hab : a ≤ b) :
     |(P.map (fun ω ↦ PaperLib.Real.mantissa b (V * ∏ i ∈ s, X i ω))).real (Iic a) - Real.logb b a| ≤
@@ -530,6 +563,7 @@ private lemma tendsto_ennreal_ofReal_tsum_of_real {α : Type*} {F : ℕ → α �
     Tendsto (fun n ↦ ∑' i, ENNReal.ofReal (F n i)) atTop (𝓝 0) :=
   (Tendsto.congr' (hs.mono fun n hn ↦ ENNReal.ofReal_tsum_of_nonneg (hF n) hn)) <| by
     simpa [Function.comp_def] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp hl
+
 private lemma eventually_summable_and_tendsto_real_of_ennreal {α : Type*} {F : ℕ → α → ℝ}
     (hF : ∀ n i, 0 ≤ F n i) (hl : Tendsto (fun n ↦ ∑' i, ENNReal.ofReal (F n i)) atTop (𝓝 0)) :
     (∀ᶠ n in atTop, Summable (F n)) ∧ Tendsto (fun n ↦ ∑' i, F n i) atTop (𝓝 0) := by
@@ -558,6 +592,7 @@ theorem tendsToBenford_of_tendsto_tsum_ennreal_norm_fourier {b : ℝ} (hb : 1 < 
   exact tendsto_zero_iff_norm_tendsto_zero.mpr <| by
     simpa only [Function.comp_def, ENNReal.toReal_zero, ENNReal.toReal_ofReal (norm_nonneg _)]
       using (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp h0
+
 /-- Fourier-series Benford convergence (real `tsum` + eventual summability hypothesis). -/
 theorem tendsToBenford_of_tendsto_tsum_norm_fourier {b : ℝ} (hb : 1 < b)
     {Z : ℕ → Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] (hZ : ∀ n, AEMeasurable (Z n) P)
@@ -568,6 +603,7 @@ theorem tendsToBenford_of_tendsto_tsum_norm_fourier {b : ℝ} (hb : 1 < b)
     TendsToBenford b Z P :=
   tendsToBenford_of_tendsto_tsum_ennreal_norm_fourier hb hZ
     (tendsto_ennreal_ofReal_tsum_of_real (fun _ _ ↦ norm_nonneg _) hsumm hlim)
+
 /-- Convergence of `Int.fract (log_b (Z_n))` on `[c, d] ⊆ [0, 1]` (`ENNReal` tail limit). -/
 theorem tendsto_map_fract_Icc_of_tendsto_tsum_ennreal_norm_fourier {b : ℝ}
     {Z : ℕ → Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] (hZ : ∀ n, AEMeasurable (Z n) P)
@@ -582,6 +618,7 @@ theorem tendsto_map_fract_Icc_of_tendsto_tsum_ennreal_norm_fourier {b : ℝ}
     (Eventually.of_forall fun _ ↦ norm_nonneg _) (hsumm.mono fun n hn ↦ by
       simpa only [Real.norm_eq_abs] using abs_map_fract_Icc_sub_le (aemeasurable_logb b (hZ n))
         hn hc hcd hd) (by simpa only [mul_zero] using hreal.const_mul (d - c)))
+
 /-- Real-`tsum` variant of `tendsto_map_fract_Icc_of_tendsto_tsum_ennreal_norm_fourier`. -/
 theorem tendsto_map_fract_Icc_of_tendsto_tsum_norm_fourier {b : ℝ}
     {Z : ℕ → Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] (hZ : ∀ n, AEMeasurable (Z n) P)
@@ -614,6 +651,7 @@ private lemma tendsto_ennreal_fourier_of_mellin {V : ℕ → ℝ} (hV : ∀ n, 0
   hlim.congr fun n ↦ tsum_congr fun ℓ ↦ congrArg ENNReal.ofReal (congrFun
     (tsum_norm_scale_finsetProd_eq (hIndep n) (hX n) (hX_pos n) (s n) hb (hV n) (f n)
       (hf_meas n) (hf_nn n) (hmap n)) ℓ).symm
+
 /-- General Mellin product Benford theorem for `Z n ω = V n * ∏ k ∈ s n, X n k ω`. -/
 theorem tendsToBenford_scale_finsetProd_of_mellin {V : ℕ → ℝ} (hV : ∀ n, 0 < V n)
     (hlim : Tendsto (fun n ↦ ∑' ℓ : {ℓ : ℤ // ℓ ≠ 0},
@@ -622,6 +660,7 @@ theorem tendsToBenford_scale_finsetProd_of_mellin {V : ℕ → ℝ} (hV : ∀ n,
   tendsToBenford_of_tendsto_tsum_ennreal_norm_fourier hb
     (fun n ↦ aemeasurable_scale_prod (hX n) (s n) (V n))
     (tendsto_ennreal_fourier_of_mellin hb hIndep hX hX_pos f hf_meas hf_nn hmap hV hlim)
+
 /-- Unscaled (`V = 1`) Mellin product Benford theorem for `∏ k ∈ s n, X n k ω`. -/
 theorem tendsToBenford_finsetProd_of_mellin
     (hlim : Tendsto (fun n ↦ ∑' ℓ : {ℓ : ℤ // ℓ ≠ 0},
@@ -629,6 +668,7 @@ theorem tendsToBenford_finsetProd_of_mellin
     TendsToBenford b (fun n ω ↦ ∏ k ∈ s n, X n k ω) P := by
   simpa only [one_mul] using tendsToBenford_scale_finsetProd_of_mellin hb hIndep hX hX_pos f
     hf_meas hf_nn hmap (V := fun _ ↦ 1) (fun _ ↦ zero_lt_one) hlim
+
 /-- Real-`tsum` Mellin product Benford theorem for `∏ k ∈ s n, X n k ω`. -/
 theorem tendsToBenford_finsetProd_of_mellin_real
     (hsumm : ∀ᶠ n in atTop, Summable (fun ℓ : {ℓ : ℤ // ℓ ≠ 0} ↦
@@ -638,6 +678,7 @@ theorem tendsToBenford_finsetProd_of_mellin_real
     TendsToBenford b (fun n ω ↦ ∏ k ∈ s n, X n k ω) P :=
   tendsToBenford_finsetProd_of_mellin hb hIndep hX hX_pos f hf_meas hf_nn hmap
     (tendsto_ennreal_ofReal_tsum_of_real (fun _ _ ↦ norm_nonneg _) hsumm hlim)
+
 /-- Convergence of `Int.fract (log_b (V_n * ∏ k ∈ s_n, X_{n,k}))` on `[c, d] ⊆ [0, 1]`. -/
 theorem tendsto_map_fract_logb_Icc_finsetProd_of_mellin {V : ℕ → ℝ} (hV : ∀ n, 0 < V n)
     (hlim : Tendsto (fun n ↦ ∑' ℓ : {ℓ : ℤ // ℓ ≠ 0},
@@ -648,6 +689,7 @@ theorem tendsto_map_fract_logb_Icc_finsetProd_of_mellin {V : ℕ → ℝ} (hV : 
   tendsto_map_fract_Icc_of_tendsto_tsum_ennreal_norm_fourier
     (fun n ↦ aemeasurable_scale_prod (hX n) (s n) (V n))
     (tendsto_ennreal_fourier_of_mellin hb hIndep hX hX_pos f hf_meas hf_nn hmap hV hlim) hc hcd hd
+
 /-- Convergence of `P(mantissa b (V_n * ∏ k ∈ s_n, X_{n,k}) ≤ a) → log_b a` ($1 \le a \le b$). -/
 theorem tendsto_map_mantissa_Iic_finsetProd_of_mellin {V : ℕ → ℝ} (hV : ∀ n, 0 < V n)
     (hlim : Tendsto (fun n ↦ ∑' ℓ : {ℓ : ℤ // ℓ ≠ 0},
@@ -683,17 +725,20 @@ private lemma mellinConvergent_ofReal_at_one {f : ℝ → ℝ} (hf : IntegrableO
     MellinConvergent (fun t : ℝ ↦ (f t : ℂ)) 1 := by
   rw [MellinConvergent, IntegrableOn]; simpa only [Function.comp_def, Complex.ofRealCLM_apply,
     sub_self, Complex.cpow_zero, one_smul] using Complex.ofRealCLM.integrable_comp hf
+
 private lemma integral_ofReal_mellinMulConv (f g : ℝ → ℝ) (x : ℝ) :
     mellinMulConv (fun t : ℝ ↦ (f t : ℂ)) (fun t : ℝ ↦ (g t : ℂ)) x =
       ((∫ t in Ioi 0, t⁻¹ * (f (x / t) * g t) : ℝ) : ℂ) := by
   rw [mellinMulConv_eq_integral, show (fun t : ℝ ↦ t⁻¹ • ((f (x / t) : ℂ) * (g t : ℂ))) =
     fun t : ℝ ↦ ((t⁻¹ * (f (x / t) * g t) : ℝ) : ℂ) from by ext t; simp [Complex.real_smul]]
   exact integral_ofReal
+
 /-- Real-valuedness of `mellinMulConv (fun t ↦ (f t : ℂ)) (fun t ↦ (g t : ℂ))`. -/
 theorem ofReal_re_mellinMulConv (f g : ℝ → ℝ) (x : ℝ) :
     ((mellinMulConv (fun t : ℝ ↦ (f t : ℂ)) (fun t : ℝ ↦ (g t : ℂ)) x).re : ℂ) =
       mellinMulConv (fun t : ℝ ↦ (f t : ℂ)) (fun t : ℝ ↦ (g t : ℂ)) x := by
   rw [integral_ofReal_mellinMulConv, Complex.ofReal_re]
+
 /-- Integrability on $(0, \infty)$ of `(mellinMulConv f g).re` for $f, g \in L^1((0, \infty))$. -/
 theorem integrableOn_re_mellinMulConv {f g : ℝ → ℝ}
     (hf : IntegrableOn f (Ioi 0) volume) (hg : IntegrableOn g (Ioi 0) volume) :
@@ -702,6 +747,7 @@ theorem integrableOn_re_mellinMulConv {f g : ℝ → ℝ}
   rw [IntegrableOn]; exact Complex.reCLM.integrable_comp <| by
     simpa only [MellinConvergent, IntegrableOn, sub_self, Complex.cpow_zero, one_smul] using
       (mellinConvergent_ofReal_at_one hf).mellinMulConv (mellinConvergent_ofReal_at_one hg)
+
 private lemma eq_re_mellinMulConv_of_ae_eq {f₁ f₂ g₁ g₂ : ℝ → ℝ}
     (hf_ae : f₁ =ᵐ[volume.restrict (Ioi 0)] f₂) (hg_ae : g₁ =ᵐ[volume.restrict (Ioi 0)] g₂)
     {x : ℝ} (hx : 0 < x) :
@@ -718,6 +764,7 @@ private lemma eq_re_mellinMulConv_of_ae_eq {f₁ f₂ g₁ g₂ : ℝ → ℝ}
   rw [mellinMulConv_eq_integral, mellinMulConv_eq_integral]
   exact congrArg Complex.re <| integral_congr_ae <| by
     filter_upwards [hf_div, hg_ae] with t hft hgt; rw [hft, hgt]
+
 /-- Nonnegativity on $(0, \infty)$ of `(mellinMulConv f g x).re` for nonnegative densities. -/
 theorem nonneg_re_mellinMulConv_of_Ioi {f g : ℝ → ℝ} (hf_nn : 0 ≤ᵐ[volume.restrict (Ioi 0)] f)
     (hg_nn : 0 ≤ᵐ[volume.restrict (Ioi 0)] g) {x : ℝ} (hx : 0 < x) :
@@ -727,6 +774,7 @@ theorem nonneg_re_mellinMulConv_of_Ioi {f g : ℝ → ℝ} (hf_nn : 0 ≤ᵐ[vol
     Complex.ofReal_re]
   exact setIntegral_nonneg measurableSet_Ioi fun t ht ↦
     mul_nonneg (inv_nonneg.mpr ht.le) (mul_nonneg (le_max_right _ _) (le_max_right _ _))
+
 /-- Multiplicativity of `mellinLogCharCoeff` under `MeasureTheory.mellinMulConv`. -/
 theorem mellinLogCharCoeff_re_mellinMulConv {f g : ℝ → ℝ}
     (hf : IntegrableOn f (Ioi 0) volume) (hg : IntegrableOn g (Ioi 0) volume) (b : ℝ) (ℓ : ℤ) :
@@ -740,15 +788,18 @@ theorem mellinLogCharCoeff_re_mellinMulConv {f g : ℝ → ℝ}
   rw [mellinLogCharCoeff_apply, mellinLogCharCoeff_apply, mellinLogCharCoeff_apply,
     ← mellin_mellinMulConv hc1 hc2]
   exact congrArg (mellin · s) (funext fun x ↦ ofReal_re_mellinMulConv f g x)
+
 private lemma exists_measurable_nonneg_ae_eq {f : ℝ → ℝ}
     (hf : AEMeasurable f (volume.restrict (Ioi 0))) (hnn : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) :
     ∃ f' : ℝ → ℝ, Measurable f' ∧ (∀ t, 0 ≤ f' t) ∧ f' =ᵐ[volume.restrict (Ioi 0)] f :=
   ⟨fun t ↦ max (hf.mk f t) 0, hf.measurable_mk.max measurable_const, fun _ ↦ le_max_right _ _, by
     filter_upwards [hf.ae_eq_mk, hnn] with t h1 h2; simp [← h1, show 0 ≤ f t from h2]⟩
+
 private lemma ioiDens_congr_ae {h m : ℝ → ℝ} (hae : h =ᵐ[volume.restrict (Ioi 0)] m) :
     ioiDens m = ioiDens h :=
   withDensity_congr_ae (((ae_restrict_iff' measurableSet_Ioi).mp hae).mono fun t ht ↦ by
     by_cases hm : t ∈ Ioi 0 <;> simp [hm, ht])
+
 private lemma withDensity_Ioi_prod_mul_eq {f g : ℝ → ℝ} (hf_meas : Measurable f)
     (hg_meas : Measurable g) (hf_nn : ∀ t, 0 ≤ f t) {S : Set ℝ} (hS : MeasurableSet S) :
     ((ioiDens f).prod (ioiDens g)) {p : ℝ × ℝ | p.1 * p.2 ∈ S} =
@@ -797,6 +848,7 @@ private lemma withDensity_Ioi_prod_mul_eq {f g : ℝ → ℝ} (hf_meas : Measura
       (ENNReal.continuous_ofReal.measurable.comp ((measurable_inv.comp measurable_fst).mul
         ((hf_meas.comp (measurable_snd.div measurable_fst)).mul
           (hg_meas.comp measurable_fst))))).aemeasurable
+
 /-- Law of `X * Y` for independent densities `f, g` on `(0, ∞)` via `mellinMulConv`. -/
 theorem map_mul_eq_withDensity_mellinMulConv {P : Measure Ω} [IsFiniteMeasure P]
     {X Y : Ω → ℝ} (hXY : IndepFun X Y P) (hX : AEMeasurable X P) (hY : AEMeasurable Y P)
@@ -853,14 +905,17 @@ theorem map_mul_eq_withDensity_mellinMulConv {P : Measure Ω} [IsFiniteMeasure P
 /-- Logarithmic-coordinate periodized density of `g` (`mantissaLogDensity ∘ periodized`). -/
 noncomputable def logbPeriodizedDensity (b : ℝ) (g : ℝ → ℝ) (u : ℝ) : ℝ :=
   mantissaLogDensity b (mantissaPeriodizedDensity b g) u
+
 /-- Unapplied definitional equality for `logbPeriodizedDensity`. -/
 theorem logbPeriodizedDensity_def (b : ℝ) (g : ℝ → ℝ) :
     logbPeriodizedDensity b g = mantissaLogDensity b (mantissaPeriodizedDensity b g) := by
   ext u; rw [logbPeriodizedDensity]
+
 /-- Pointwise evaluation equation for `logbPeriodizedDensity`. -/
 @[simp, grind =] theorem logbPeriodizedDensity_apply (b : ℝ) (g : ℝ → ℝ) (u : ℝ) :
     logbPeriodizedDensity b g u = b ^ u * Real.log b * ∑' m : ℤ, b ^ m * g (b ^ m * b ^ u) := by
   rw [logbPeriodizedDensity_def, mantissaLogDensity_def, mantissaPeriodizedDensity_def]
+
 /-- Fourier coefficients on `[0, 1)` of `logbPeriodizedDensity b g` equal `mellinLogCharCoeff`. -/
 theorem fourierCoeffOn_logbPeriodizedDensity {b : ℝ} (hb : 1 < b) {g : ℝ → ℝ}
     (hg : IntegrableOn g (Ioi 0) volume) (ℓ : ℤ) :
@@ -877,6 +932,7 @@ theorem fourierCoeffOn_logbPeriodizedDensity {b : ℝ} (hb : 1 < b) {g : ℝ →
   have h2 := integral_stdExp_logb_eq_integral_mantissaPeriodizedDensity hb hg (-ℓ)
   rw [Int.cast_neg] at h1 h2
   exact h1.symm.trans (h2.symm.trans (mellinLogCharCoeff_eq_integral_stdExp hb g ℓ).symm)
+
 /-- Finite-index $L^2((0, 1])$ sufficiency criterion for Mellin product Benford convergence. -/
 theorem tendsto_tsum_norm_prod_of_finite_memLp_two {I : Type*} [Finite I] {b : ℝ} (hb : 1 < b)
     {g : I → ℝ → ℝ} (hg_nn : ∀ i, 0 ≤ᵐ[volume.restrict (Ioi 0)] g i)
@@ -935,6 +991,7 @@ theorem tendsto_tsum_norm_prod_of_finite_memLp_two {I : Type*} [Finite I] {b : �
         (hsumm_n n hn) (hW.mul_right _)).trans_eq tsum_mul_right) ?_)⟩
   simpa only [Function.comp_def, mul_zero] using ((tendsto_pow_atTop_nhds_zero_of_lt_one
     ρ₀.coe_nonneg hρ1).comp (tendsto_sub_atTop_nat 2)).const_mul (∑' ℓ : {ℓ : ℤ // ℓ ≠ 0}, W ℓ.1)
+
 /-- `TendsToBenford` consequence of `tendsto_tsum_norm_prod_of_finite_memLp_two`. -/
 theorem tendsToBenford_range_prod_of_finite_memLp_two {I : Type*} [Finite I] {b : ℝ} (hb : 1 < b)
     {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} (hIndep : iIndepFun X P)
@@ -948,6 +1005,7 @@ theorem tendsToBenford_range_prod_of_finite_memLp_two {I : Type*} [Finite I] {b 
   tendsToBenford_range_prod_of_mellin hb hIndep hX hX_pos (fun k ↦ g (p k))
     (fun k ↦ hg_meas (p k)) (fun k ↦ hg_nn (p k)) hmap
     (tendsto_tsum_norm_prod_of_finite_memLp_two hb hg_nn hg_unit hg_L2 p).2
+
 /-- `L²((0, 1])` membership of `logbPeriodizedDensity` for vanishing continuous `g`. -/
 theorem memLp_two_logbPeriodizedDensity_of_continuousOn_vanishing {b : ℝ} (hb : 1 < b)
     {g : ℝ → ℝ} (hg_cont : ContinuousOn g (Ici 0)) {R : ℝ} (hg_van : ∀ t ≥ R, g t = 0) :
@@ -998,6 +1056,7 @@ theorem memLp_two_logbPeriodizedDensity_of_continuousOn_vanishing {b : ℝ} (hb 
   exact memLp_of_bounded (a := -B) (b := B) ((ae_restrict_mem measurableSet_Ioc).mono fun u hu ↦
     abs_le.mp (by simpa only [Real.norm_eq_abs] using hB u (Ioc_subset_Icc_self hu)))
     ((hcont_per.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc) 2
+
 /-- Compactly supported continuous densities on `[0, ∞)` lie in `L²((0, 1])` after periodizing. -/
 theorem memLp_two_logbPeriodizedDensity_of_continuousOn_compactSupport {b : ℝ} (hb : 1 < b)
     {g : ℝ → ℝ} (hg_cont : ContinuousOn g (Ici 0)) (hg_supp : HasCompactSupport g) :
@@ -1005,6 +1064,7 @@ theorem memLp_two_logbPeriodizedDensity_of_continuousOn_compactSupport {b : ℝ}
   obtain ⟨R, hR⟩ := hg_supp.isCompact.bddAbove
   exact memLp_two_logbPeriodizedDensity_of_continuousOn_vanishing hb hg_cont (R := R + 1)
     fun t ht ↦ by by_contra hne; linarith [hR (subset_tsupport g (Function.mem_support.mpr hne))]
+
 /-- Benford product theorem for a finite family of compactly supported continuous densities. -/
 theorem tendsToBenford_range_prod_of_finite_continuousOn_compactSupport {I : Type*} [Finite I]
     {b : ℝ} (hb : 1 < b) {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ}

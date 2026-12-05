@@ -64,18 +64,25 @@ variable {F} {S : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 F))}
 
 /-- Zero element of `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : Zero (FinPlaceBruhatTensor F S) := ⟨⟨0⟩⟩
+
 /-- Addition on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : Add (FinPlaceBruhatTensor F S) := ⟨fun x y ↦ ⟨x.toPiTensor + y.toPiTensor⟩⟩
+
 /-- Negation on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : Neg (FinPlaceBruhatTensor F S) := ⟨fun x ↦ ⟨-x.toPiTensor⟩⟩
+
 /-- Subtraction on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : Sub (FinPlaceBruhatTensor F S) := ⟨fun x y ↦ ⟨x.toPiTensor - y.toPiTensor⟩⟩
+
 /-- Natural-number scalar multiplication on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : SMul ℕ (FinPlaceBruhatTensor F S) := ⟨fun n x ↦ ⟨n • x.toPiTensor⟩⟩
+
 /-- Integer scalar multiplication on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : SMul ℤ (FinPlaceBruhatTensor F S) := ⟨fun n x ↦ ⟨n • x.toPiTensor⟩⟩
+
 /-- Complex scalar multiplication on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : SMul ℂ (FinPlaceBruhatTensor F S) := ⟨fun c x ↦ ⟨c • x.toPiTensor⟩⟩
+
 /-- Real scalar multiplication on `FinPlaceBruhatTensor F S`. -/
 noncomputable instance : SMul ℝ (FinPlaceBruhatTensor F S) := ⟨fun r x ↦ ⟨(r : ℂ) • x.toPiTensor⟩⟩
 

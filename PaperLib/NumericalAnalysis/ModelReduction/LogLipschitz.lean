@@ -65,6 +65,7 @@ variable {n : Type*} [Fintype n]
 $\|F(u) - F(v)\|_Q \le L \|u - v\|_Q$ for all $u, v$. -/
 def IsQLipschitzWith (Q : Matrix n n ℝ) (L : ℝ) (F : (n → ℝ) → (n → ℝ)) : Prop :=
   0 ≤ L ∧ ∀ u v : n → ℝ, qNorm Q (F u - F v) ≤ L * qNorm Q (u - v)
+
 @[simp, grind =] theorem isQLipschitzWith_iff {Q : Matrix n n ℝ} {L : ℝ} {F : (n → ℝ) → (n → ℝ)} :
     IsQLipschitzWith Q L F ↔
       0 ≤ L ∧ ∀ u v : n → ℝ, qNorm Q (F u - F v) ≤ L * qNorm Q (u - v) := Iff.rfl
@@ -72,8 +73,10 @@ def IsQLipschitzWith (Q : Matrix n n ℝ) (L : ℝ) (F : (n → ℝ) → (n → 
 /-- A map `F : (n → ℝ) → (n → ℝ)` is $Q$-Lipschitz if it admits some constant `L ≥ 0`. -/
 def IsQLipschitz (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) : Prop :=
   ∃ L : ℝ, IsQLipschitzWith Q L F
+
 @[simp, grind =] theorem isQLipschitz_iff {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)} :
     IsQLipschitz Q F ↔ ∃ L : ℝ, IsQLipschitzWith Q L F := Iff.rfl
+
 /-- Any witness `IsQLipschitzWith Q L F` implies `IsQLipschitz Q F`. -/
 theorem IsQLipschitzWith.isQLipschitz {Q : Matrix n n ℝ} {L : ℝ} {F : (n → ℝ) → (n → ℝ)}
     (h : IsQLipschitzWith Q L F) : IsQLipschitz Q F := ⟨L, h⟩
@@ -82,6 +85,7 @@ theorem IsQLipschitzWith.isQLipschitz {Q : Matrix n n ℝ} {L : ℝ} {F : (n →
 $L_Q(F) = \sup (\{0\} \cup \{ \|F(u) - F(v)\|_Q / \|u - v\|_Q : u \ne v \})$. -/
 noncomputable def qLipschitzConst (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) : ℝ :=
   sSup {c : ℝ | c = 0 ∨ ∃ u v : n → ℝ, u ≠ v ∧ c = qNorm Q (F u - F v) / qNorm Q (u - v)}
+
 /-- Unfolded definition of `Matrix.qLipschitzConst`. -/
 theorem qLipschitzConst_def (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) :
     qLipschitzConst Q F =
@@ -103,16 +107,19 @@ theorem qLipschitzConst_nonneg (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → 
     0 ≤ qLipschitzConst Q F :=
   Real.sSup_nonneg fun _ hc ↦ hc.elim (fun h ↦ h ▸ le_rfl) fun ⟨_, _, _, h⟩ ↦
     h ▸ div_nonneg (qNorm_nonneg Q _) (qNorm_nonneg Q _)
+
 /-- Upper bound criterion: any `IsQLipschitzWith Q L F` implies `qLipschitzConst Q F ≤ L`. -/
 theorem qLipschitzConst_le_of_isQLipschitzWith {Q : Matrix n n ℝ} {L : ℝ}
     {F : (n → ℝ) → (n → ℝ)} (hFL : IsQLipschitzWith Q L F) : qLipschitzConst Q F ≤ L :=
   csSup_le ⟨0, Or.inl rfl⟩ fun _ hc ↦ qLipschitzSet_le hFL hc
+
 /-- Boundedness above of the difference-quotient set defining `qLipschitzConst`. -/
 theorem IsQLipschitz.bddAbove_qLipschitzSet {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)}
     (hF : IsQLipschitz Q F) :
     BddAbove
       {c : ℝ | c = 0 ∨ ∃ u v : n → ℝ, u ≠ v ∧ c = qNorm Q (F u - F v) / qNorm Q (u - v)} :=
   let ⟨L, hFL⟩ := hF; ⟨L, fun _ hc ↦ qLipschitzSet_le hFL hc⟩
+
 /-- Pointwise Lipschitz bound $\|F(u) - F(v)\|_Q \le L_Q(F) \|u - v\|_Q$ for `Q.PosDef`. -/
 theorem IsQLipschitz.qNorm_sub_le_qLipschitzConst {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)}
     (hQ : Q.PosDef) (hF : IsQLipschitz Q F) (u v : n → ℝ) :
@@ -121,10 +128,12 @@ theorem IsQLipschitz.qNorm_sub_le_qLipschitzConst {Q : Matrix n n ℝ} {F : (n �
   · simp [huv]
   · exact (div_le_iff₀ (qNorm_pos hQ (sub_ne_zero.mpr huv))).mp
       (le_csSup hF.bddAbove_qLipschitzSet (Or.inr ⟨u, v, huv, rfl⟩))
+
 /-- `qLipschitzConst Q F` is itself a valid $Q$-Lipschitz constant when `Q.PosDef`. -/
 theorem IsQLipschitz.isQLipschitzWith_qLipschitzConst {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)}
     (hQ : Q.PosDef) (hF : IsQLipschitz Q F) : IsQLipschitzWith Q (qLipschitzConst Q F) F :=
   ⟨qLipschitzConst_nonneg Q F, hF.qNorm_sub_le_qLipschitzConst hQ⟩
+
 /-- Characterization of upper bounds on `qLipschitzConst Q F` for `Q.PosDef` and `0 ≤ L`. -/
 theorem IsQLipschitz.qLipschitzConst_le_iff {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)}
     (hQ : Q.PosDef) (hF : IsQLipschitz Q F) {L : ℝ} (hL : 0 ≤ L) :
@@ -132,6 +141,7 @@ theorem IsQLipschitz.qLipschitzConst_le_iff {Q : Matrix n n ℝ} {F : (n → ℝ
   ⟨fun h u v ↦ (hF.qNorm_sub_le_qLipschitzConst hQ u v).trans
       (mul_le_mul_of_nonneg_right h (qNorm_nonneg Q _)),
     fun h ↦ qLipschitzConst_le_of_isQLipschitzWith ⟨hL, h⟩⟩
+
 /-- Negating a map preserves its $Q$-Lipschitz constant. -/
 theorem qLipschitzConst_neg (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) :
     qLipschitzConst Q (fun x ↦ -F x) = qLipschitzConst Q F := by
@@ -144,11 +154,13 @@ theorem isQLipschitz_mulVec {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n
     IsQLipschitz Q A.mulVec :=
   ⟨qOpNorm Q A, qOpNorm_nonneg Q A, fun u v ↦ by
     rw [← mulVec_sub]; exact qNorm_mulVec_le_qOpNorm hQ A (u - v)⟩
+
 /-- For any matrix `A` and `Q.PosDef`, `qLipschitzConst Q A.mulVec ≤ qOpNorm Q A`. -/
 theorem qLipschitzConst_mulVec_le {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n ℝ) :
     qLipschitzConst Q A.mulVec ≤ qOpNorm Q A :=
   qLipschitzConst_le_of_isQLipschitzWith
     ⟨qOpNorm_nonneg Q A, fun u v ↦ by rw [← mulVec_sub]; exact qNorm_mulVec_le_qOpNorm hQ A (u - v)⟩
+
 /-- For any matrix `A` and `Q.PosDef`, `qLipschitzConst Q A.mulVec = qOpNorm Q A`. -/
 theorem qLipschitzConst_mulVec_eq {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n ℝ) :
     qLipschitzConst Q A.mulVec = qOpNorm Q A :=
@@ -168,6 +180,7 @@ private lemma isQLipschitzWith_comp {Q : Matrix n n ℝ} {LF LG : ℝ} {F G : (n
 theorem IsQLipschitz.comp {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)}
     (hG : IsQLipschitz Q G) (hF : IsQLipschitz Q F) : IsQLipschitz Q (G ∘ F) :=
   let ⟨_, hLG⟩ := hG; let ⟨_, hLF⟩ := hF; (isQLipschitzWith_comp hLG hLF).isQLipschitz
+
 /-- Submultiplicativity under composition: $L_Q(G \circ F) \le L_Q(G)\, L_Q(F)$. -/
 theorem IsQLipschitz.qLipschitzConst_comp_le {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)}
     (hQ : Q.PosDef) (hG : IsQLipschitz Q G) (hF : IsQLipschitz Q F) :
@@ -175,10 +188,12 @@ theorem IsQLipschitz.qLipschitzConst_comp_le {Q : Matrix n n ℝ} {F G : (n → 
   qLipschitzConst_le_of_isQLipschitzWith
     (isQLipschitzWith_comp (hG.isQLipschitzWith_qLipschitzConst hQ)
       (hF.isQLipschitzWith_qLipschitzConst hQ))
+
 /-- Post-composition of a $Q$-Lipschitz map with `A.mulVec` is $Q$-Lipschitz. -/
 theorem IsQLipschitz.mulVec_comp {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n ℝ)
     {F : (n → ℝ) → (n → ℝ)} (hF : IsQLipschitz Q F) : IsQLipschitz Q (A.mulVec ∘ F) :=
   (isQLipschitz_mulVec hQ A).comp hF
+
 /-- Lipschitz constant bound $L_Q(A \circ F) \le \|A\|_Q\, L_Q(F)$ for `Q.PosDef`. -/
 theorem IsQLipschitz.qLipschitzConst_mulVec_comp_le {Q : Matrix n n ℝ} (hQ : Q.PosDef)
     (A : Matrix n n ℝ) {F : (n → ℝ) → (n → ℝ)} (hF : IsQLipschitz Q F) :
@@ -198,6 +213,7 @@ private lemma isQLipschitzWith_add {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) {LF 
 theorem IsQLipschitz.add {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)} (hQ : Q.PosSemidef)
     (hF : IsQLipschitz Q F) (hG : IsQLipschitz Q G) : IsQLipschitz Q (F + G) :=
   let ⟨_, hLF⟩ := hF; let ⟨_, hLG⟩ := hG; (isQLipschitzWith_add hQ hLF hLG).isQLipschitz
+
 /-- Subadditivity of $Q$-Lipschitz constants: $L_Q(F + G) \le L_Q(F) + L_Q(G)$. -/
 theorem IsQLipschitz.qLipschitzConst_add_le {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)}
     (hQ : Q.PosDef) (hF : IsQLipschitz Q F) (hG : IsQLipschitz Q G) :
@@ -205,6 +221,7 @@ theorem IsQLipschitz.qLipschitzConst_add_le {Q : Matrix n n ℝ} {F G : (n → �
   qLipschitzConst_le_of_isQLipschitzWith
     (isQLipschitzWith_add hQ.posSemidef (hF.isQLipschitzWith_qLipschitzConst hQ)
       (hG.isQLipschitzWith_qLipschitzConst hQ))
+
 /-- Difference of two $Q$-Lipschitz maps is $Q$-Lipschitz when `Q.PosSemidef`. -/
 theorem IsQLipschitz.sub {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)} (hQ : Q.PosSemidef)
     (hF : IsQLipschitz Q F) (hG : IsQLipschitz Q G) : IsQLipschitz Q (F - G) := by
@@ -213,6 +230,7 @@ theorem IsQLipschitz.sub {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)
     rw [show (F - G) u - (F - G) v = (F u - F v) - (G u - G v) by simp only [Pi.sub_apply]; abel,
       add_mul]
     exact (qNorm_sub_le hQ _ _).trans (add_le_add (hLF.2 u v) (hLG.2 u v))⟩
+
 /-- Scalar multiple of a $Q$-Lipschitz map is $Q$-Lipschitz. -/
 theorem IsQLipschitz.smul {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)} (c : ℝ)
     (hF : IsQLipschitz Q F) : IsQLipschitz Q (fun x ↦ c • F x) := by
@@ -237,6 +255,7 @@ variable {n : Type*} [Fintype n]
 $M_Q[F] = \sup_{u \ne v} \langle u - v, F(u) - F(v) \rangle_Q / \|u - v\|_Q^2$. -/
 noncomputable def qLogLipschitzConst (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) : ℝ :=
   sSup {c : ℝ | ∃ u v : n → ℝ, u ≠ v ∧ c = qInner Q (u - v) (F u - F v) / qNormSq Q (u - v)}
+
 /-- Unfolded definition of `Matrix.qLogLipschitzConst`. -/
 theorem qLogLipschitzConst_def (Q : Matrix n n ℝ) (F : (n → ℝ) → (n → ℝ)) :
     qLogLipschitzConst Q F =
@@ -265,6 +284,7 @@ theorem IsQLipschitz.bddAbove_qLogLipschitzSet {Q : Matrix n n ℝ} {F : (n → 
   ⟨qLipschitzConst Q F, fun _ ⟨u, v, huv, hc⟩ ↦ hc ▸
     (div_le_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr huv))).mpr
       ((le_abs_self _).trans (abs_qInner_sub_le_qLipschitzConst_mul_qNormSq hQ hF u v))⟩
+
 /-- One-sided Lipschitz inequality:
 $\langle u - v, F(u) - F(v) \rangle_Q \le M_Q[F]\, \|u - v\|_Q^2$ for `Q.PosDef`. -/
 theorem IsQLipschitz.qInner_sub_le_qLogLipschitzConst {Q : Matrix n n ℝ} {F : (n → ℝ) → (n → ℝ)}
@@ -274,6 +294,7 @@ theorem IsQLipschitz.qInner_sub_le_qLogLipschitzConst {Q : Matrix n n ℝ} {F : 
   · simp [huv]
   · exact (div_le_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr huv))).mp
       (le_csSup (hF.bddAbove_qLogLipschitzSet hQ) ⟨u, v, huv, rfl⟩)
+
 /-- Upper-bound characterization on a nonempty index set:
 $M_Q[F] \le \mu \iff \forall u, v,\; \langle u - v, F(u) - F(v) \rangle_Q \le \mu \|u - v\|_Q^2$. -/
 theorem IsQLipschitz.qLogLipschitzConst_le_iff [Nonempty n] {Q : Matrix n n ℝ}
@@ -284,6 +305,7 @@ theorem IsQLipschitz.qLogLipschitzConst_le_iff [Nonempty n] {Q : Matrix n n ℝ}
       (mul_le_mul_of_nonneg_right h (qNormSq_nonneg hQ.posSemidef _)),
     fun h ↦ csSup_le (qLogLipschitzSet_nonempty Q F) fun _ ⟨u, v, huv, hc⟩ ↦
       hc ▸ (div_le_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr huv))).mpr (h u v)⟩
+
 /-- Lower sandwich bound $-L_Q(F) \le M_Q[F]$ for `Q.PosDef` and `[Nonempty n]`. -/
 theorem IsQLipschitz.neg_qLipschitzConst_le_qLogLipschitzConst [Nonempty n] {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} (hQ : Q.PosDef) (hF : IsQLipschitz Q F) :
@@ -293,6 +315,7 @@ theorem IsQLipschitz.neg_qLipschitzConst_le_qLogLipschitzConst [Nonempty n] {Q :
   exact ((le_div_iff₀ (qNormSq_pos hQ (sub_ne_zero.mpr huv))).mpr <| by
     linarith [(abs_le.mp (abs_qInner_sub_le_qLipschitzConst_mul_qNormSq hQ hF u 0)).1]).trans
     (le_csSup (hF.bddAbove_qLogLipschitzSet hQ) ⟨u, 0, huv, rfl⟩)
+
 /-- Upper sandwich bound $M_Q[F] \le L_Q(F)$ for `Q.PosDef` and `IsQLipschitz Q F`. -/
 theorem IsQLipschitz.qLogLipschitzConst_le_qLipschitzConst {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} (hQ : Q.PosDef) (hF : IsQLipschitz Q F) :
@@ -304,6 +327,7 @@ theorem IsQLipschitz.qLogLipschitzConst_le_qLipschitzConst {Q : Matrix n n ℝ}
         ((le_abs_self _).trans (abs_qInner_sub_le_qLipschitzConst_mul_qNormSq hQ hF u v))
   · rw [qLogLipschitzConst_def, Set.not_nonempty_iff_eq_empty.mp hne, Real.sSup_empty]
     exact qLipschitzConst_nonneg Q F
+
 /-- Combined two-sided Lipschitz bound $|M_Q[F]| \le L_Q(F)$ for `Q.PosDef` and `[Nonempty n]`. -/
 theorem IsQLipschitz.abs_qLogLipschitzConst_le [Nonempty n] {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} (hQ : Q.PosDef) (hF : IsQLipschitz Q F) :
@@ -320,6 +344,7 @@ theorem qLogLipschitzConst_add_le [Nonempty n] {Q : Matrix n n ℝ} {F G : (n �
       qInner_add_right, add_mul]
     exact add_le_add (hF.qInner_sub_le_qLogLipschitzConst hQ u v)
       (hG.qInner_sub_le_qLogLipschitzConst hQ u v)
+
 /-- Positive homogeneity: $M_Q[\alpha F] = \alpha\, M_Q[F]$ for $\alpha \ge 0$ and `Q.PosDef`. -/
 theorem qLogLipschitzConst_smul_of_nonneg [Nonempty n] {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} (hQ : Q.PosDef) (hF : IsQLipschitz Q F) {α : ℝ} (hα : 0 ≤ α) :
@@ -341,6 +366,7 @@ theorem qLogLipschitzConst_smul_of_nonneg [Nonempty n] {Q : Matrix n n ℝ}
         rw [← smul_sub, qInner_smul_right] at h
         have h' := mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hα_pos.le)
         rwa [inv_mul_cancel_left₀ hα_pos.ne', ← mul_assoc, inv_mul_eq_div] at h')
+
 /-- Affine-shift identity: $M_Q[F + c\,\mathrm{id} + b] = M_Q[F] + c$ for `Q.PosDef`. -/
 theorem qLogLipschitzConst_add_smul_id_add_const [Nonempty n] {Q : Matrix n n ℝ}
     {F : (n → ℝ) → (n → ℝ)} (hQ : Q.PosDef) (hF : IsQLipschitz Q F) (c : ℝ) (b : n → ℝ) :
@@ -361,6 +387,7 @@ theorem qLogLipschitzConst_add_smul_id_add_const [Nonempty n] {Q : Matrix n n �
       have h := hshift.qInner_sub_le_qLogLipschitzConst hQ u v
       rw [hsplit u v, qInner_add_right, qInner_smul_right, ← qNormSq_def] at h
       rw [sub_mul]; linarith)
+
 /-- Lipschitz continuity in the $Q$-Lipschitz seminorm: $|M_Q[F] - M_Q[G]| \le L_Q(F - G)$. -/
 theorem abs_qLogLipschitzConst_sub_le [Nonempty n] {Q : Matrix n n ℝ} {F G : (n → ℝ) → (n → ℝ)}
     (hQ : Q.PosDef) (hF : IsQLipschitz Q F) (hG : IsQLipschitz Q G) :
@@ -377,6 +404,7 @@ theorem abs_qLogLipschitzConst_sub_le [Nonempty n] {Q : Matrix n n ℝ} {F G : (
         qLipschitzConst_neg Q (F - G)
     linarith [(hG.sub hQ.posSemidef hF).qLogLipschitzConst_le_qLipschitzConst hQ]
   exact abs_le.mpr ⟨by linarith, h1⟩
+
 /-- Galerkin projection monotonicity: if `IsQOrthonormal Q V`, then the reduced vector field
 $F_r(z) = V^{\mathsf{T}} Q F(V z)$ satisfies $M_{I_r}[F_r] \le M_Q[F]$. -/
 theorem IsQOrthonormal.qLogLipschitzConst_galerkin_le {r : Type*} [Fintype r] [DecidableEq r]
@@ -403,13 +431,17 @@ section GronwallFactors
 
 /-- Integrated exponential Gronwall factor $\Phi_\alpha(t) = \int_0^t e^{\alpha \tau}\,d\tau$. -/
 noncomputable def gronwallExpInt (α t : ℝ) : ℝ := ∫ τ in (0 : ℝ)..t, Real.exp (α * τ)
+
 /-- Unfolded definition of `Matrix.gronwallExpInt`. -/
 theorem gronwallExpInt_def (α t : ℝ) :
     gronwallExpInt α t = ∫ τ in (0 : ℝ)..t, Real.exp (α * τ) := by rfl
+
 @[simp, grind =] theorem gronwallExpInt_zero_left (t : ℝ) : gronwallExpInt 0 t = t := by
   simp [gronwallExpInt_def]
+
 @[simp, grind =] theorem gronwallExpInt_zero_right (α : ℝ) : gronwallExpInt α 0 = 0 := by
   simp [gronwallExpInt_def]
+
 /-- Closed form for `α ≠ 0`: $\Phi_\alpha(t) = (e^{\alpha t} - 1)/\alpha$. -/
 theorem gronwallExpInt_eq_of_ne_zero {α : ℝ} (hα : α ≠ 0) (t : ℝ) :
     gronwallExpInt α t = (Real.exp (α * t) - 1) / α := by
@@ -422,19 +454,23 @@ theorem gronwallExpInt_eq_of_ne_zero {α : ℝ} (hα : α ≠ 0) (t : ℝ) :
   rw [integral_eq_sub_of_hasDerivAt hderiv
     ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 t),
     mul_zero, Real.exp_zero, sub_div]
+
 /-- Piecewise closed form of `gronwallExpInt α t` for all `α, t ∈ ℝ`. -/
 theorem gronwallExpInt_eq_ite (α t : ℝ) :
     gronwallExpInt α t = if α = 0 then t else (Real.exp (α * t) - 1) / α := by
   by_cases hα : α = 0 <;> simp [hα, gronwallExpInt_eq_of_ne_zero]
+
 /-- Nonnegativity of `gronwallExpInt α t` for `0 ≤ t`. -/
 theorem gronwallExpInt_nonneg (α : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ gronwallExpInt α t :=
   integral_nonneg ht fun _ _ ↦ (Real.exp_pos _).le
+
 /-- Convolution-form identity $\Phi_\alpha(t) = \int_0^t e^{\alpha (t - \tau)}\,d\tau$. -/
 theorem gronwallExpInt_eq_integral_sub (α t : ℝ) :
     gronwallExpInt α t = ∫ τ in (0 : ℝ)..t, Real.exp (α * (t - τ)) := by
   rw [gronwallExpInt_def]
   simpa only [sub_zero, sub_self] using
     (integral_comp_sub_left (fun s ↦ Real.exp (α * s)) t (a := (0 : ℝ)) (b := t)).symm
+
 /-- Continuity of `t ↦ gronwallExpInt α t` on `ℝ`. -/
 theorem continuous_gronwallExpInt (α : ℝ) : Continuous (gronwallExpInt α) := by
   by_cases hα : α = 0
@@ -445,6 +481,7 @@ theorem continuous_gronwallExpInt (α : ℝ) : Continuous (gronwallExpInt α) :=
     exact ((Real.continuous_exp.comp
       (continuous_const.mul (continuous_id : Continuous (id : ℝ → ℝ)))).sub
         continuous_const).div_const α
+
 /-- Derivative identity $\frac{d}{dt}\Phi_\alpha(t) = e^{\alpha t}$. -/
 theorem hasDerivAt_gronwallExpInt (α t : ℝ) :
     HasDerivAt (gronwallExpInt α) (Real.exp (α * t)) t := by
@@ -454,6 +491,7 @@ theorem hasDerivAt_gronwallExpInt (α t : ℝ) :
     funext (gronwallExpInt_def α)]
   exact integral_hasDerivAt_right (hcont.intervalIntegrable 0 t)
     (hcont.stronglyMeasurableAtFilter volume (nhds t)) hcont.continuousAt
+
 /-- Uniform bound $\Phi_\alpha(t) \le -\alpha^{-1}$ for dissipative rate $\alpha < 0$. -/
 theorem gronwallExpInt_le_neg_inv_of_neg {α : ℝ} (hα : α < 0) (t : ℝ) :
     gronwallExpInt α t ≤ -α⁻¹ := by
@@ -467,26 +505,34 @@ theorem gronwallExpInt_le_neg_inv_of_neg {α : ℝ} (hα : α < 0) (t : ℝ) :
 
 /-- Squared-exponential Gronwall factor $c_\alpha(t) = \int_0^t e^{2\alpha \tau}\,d\tau$. -/
 noncomputable def gronwallCAlpha (α t : ℝ) : ℝ := ∫ τ in (0 : ℝ)..t, Real.exp (2 * α * τ)
+
 /-- Unfolded definition of `Matrix.gronwallCAlpha`. -/
 theorem gronwallCAlpha_def (α t : ℝ) :
     gronwallCAlpha α t = ∫ τ in (0 : ℝ)..t, Real.exp (2 * α * τ) := by rfl
+
 /-- Identification `gronwallCAlpha α t = gronwallExpInt (2 * α) t`. -/
 theorem gronwallCAlpha_eq_gronwallExpInt (α t : ℝ) :
     gronwallCAlpha α t = gronwallExpInt (2 * α) t := by rfl
+
 @[simp, grind =] theorem gronwallCAlpha_zero_left (t : ℝ) : gronwallCAlpha 0 t = t := by
   rw [gronwallCAlpha_eq_gronwallExpInt, mul_zero, gronwallExpInt_zero_left]
+
 @[simp, grind =] theorem gronwallCAlpha_zero_right (α : ℝ) : gronwallCAlpha α 0 = 0 := by
   rw [gronwallCAlpha_eq_gronwallExpInt, gronwallExpInt_zero_right]
+
 /-- Closed form for `α ≠ 0`: $c_\alpha(t) = (e^{2\alpha t} - 1)/(2\alpha)$. -/
 theorem gronwallCAlpha_eq_of_ne_zero {α : ℝ} (hα : α ≠ 0) (t : ℝ) :
     gronwallCAlpha α t = (Real.exp (2 * α * t) - 1) / (2 * α) :=
   gronwallExpInt_eq_of_ne_zero (mul_ne_zero two_ne_zero hα) t
+
 /-- Nonnegativity of `gronwallCAlpha α t` for `0 ≤ t`. -/
 theorem gronwallCAlpha_nonneg (α : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ gronwallCAlpha α t :=
   gronwallExpInt_nonneg (2 * α) ht
+
 /-- Continuity of `t ↦ gronwallCAlpha α t` on `ℝ`. -/
 theorem continuous_gronwallCAlpha (α : ℝ) : Continuous (gronwallCAlpha α) :=
   continuous_gronwallExpInt (2 * α)
+
 /-- Convolution-squared form $c_\alpha(t) = \int_0^t (e^{\alpha (t - \tau)})^2\,d\tau$. -/
 theorem gronwallCAlpha_eq_integral_sq (α t : ℝ) :
     gronwallCAlpha α t = ∫ τ in (0 : ℝ)..t, Real.exp (α * (t - τ)) ^ 2 := by
@@ -495,14 +541,18 @@ theorem gronwallCAlpha_eq_integral_sq (α t : ℝ) :
 
 /-- Integrated $L^2$ Gronwall factor $C_\alpha(t) = \int_0^t c_\alpha(\tau)\,d\tau$. -/
 noncomputable def gronwallCapCAlpha (α t : ℝ) : ℝ := ∫ τ in (0 : ℝ)..t, gronwallCAlpha α τ
+
 /-- Unfolded definition of `Matrix.gronwallCapCAlpha`. -/
 theorem gronwallCapCAlpha_def (α t : ℝ) :
     gronwallCapCAlpha α t = ∫ τ in (0 : ℝ)..t, gronwallCAlpha α τ := by rfl
+
 @[simp, grind =] theorem gronwallCapCAlpha_zero_right (α : ℝ) : gronwallCapCAlpha α 0 = 0 := by
   simp [gronwallCapCAlpha_def]
+
 /-- Nonnegativity of `gronwallCapCAlpha α t` for `0 ≤ t`. -/
 theorem gronwallCapCAlpha_nonneg (α : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ gronwallCapCAlpha α t :=
   integral_nonneg ht fun _ hτ ↦ gronwallCAlpha_nonneg α hτ.1
+
 /-- Evaluation at $\alpha = 0$: $C_0(t) = t^2 / 2$. -/
 @[simp, grind =] theorem gronwallCapCAlpha_zero_left (t : ℝ) :
     gronwallCapCAlpha 0 t = t ^ 2 / 2 := by

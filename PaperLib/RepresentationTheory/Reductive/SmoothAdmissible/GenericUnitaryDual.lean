@@ -44,6 +44,7 @@ section ZelevinskySegments
 /-- Rank grading assigning a `GL_d`-rank `deg` to supercuspidal classes `C`. -/
 structure CuspidalGrading (C : Type u) where
   /-- Rank of a supercuspidal class. -/ deg : C → ℕ
+
 /-- A Zelevinsky segment `[ν^a ρ, ν^{a + k} ρ]` with base `cusp`, start `a`, and length `k + 1`. -/
 @[ext] structure Segment (C : Type u) where
   /-- Base supercuspidal class. -/ cusp : C
@@ -52,31 +53,44 @@ structure CuspidalGrading (C : Type u) where
 namespace Segment
 variable {C : Type u}
 /-- Segment length `k + 1`. -/ @[expose] def len (Δ : Segment C) : ℕ := Δ.lenPred + 1
+
 /-- Right endpoint `a + k`. -/ @[expose] def stop (Δ : Segment C) : ℝ := Δ.start + Δ.lenPred
+
 /-- Central exponent `a + k/2`. -/
 @[expose] noncomputable def exponent (Δ : Segment C) : ℝ := Δ.start + (Δ.lenPred : ℝ) / 2
+
 /-- Total `GL_n`-rank of `Δ`. -/
 @[expose] def degree (D : CuspidalGrading C) (Δ : Segment C) : ℕ := Δ.len * D.deg Δ.cusp
+
 /-- Twist shift of `Δ` by `α`. -/
 @[expose] def shift (α : ℝ) (Δ : Segment C) : Segment C := ⟨Δ.cusp, Δ.start + α, Δ.lenPred⟩
+
 /-- Hermitian dual segment of `Δ`. -/
 @[expose] def hermitianDual (Δ : Segment C) : Segment C := ⟨Δ.cusp, -Δ.stop, Δ.lenPred⟩
+
 /-- Zero central exponent condition. -/
 @[expose] def IsUnitaryDiscrete (Δ : Segment C) : Prop := Δ.exponent = 0
+
 /-- Unitarily centered shift of `Δ`. -/
 @[expose] noncomputable def center (Δ : Segment C) : Segment C := Δ.shift (-Δ.exponent)
+
 @[simp] theorem shift_exponent (α : ℝ) (Δ : Segment C) :
     (Δ.shift α).exponent = Δ.exponent + α := by simp only [exponent, shift]; ring
+
 @[simp] theorem shift_shift (α β : ℝ) (Δ : Segment C) :
     (Δ.shift α).shift β = Δ.shift (α + β) := by ext <;> simp [shift, add_assoc]
+
 @[simp] theorem hermitianDual_exponent (Δ : Segment C) :
     Δ.hermitianDual.exponent = -Δ.exponent := by simp only [hermitianDual, exponent, stop]; ring
+
 @[simp] theorem hermitianDual_shift (α : ℝ) (Δ : Segment C) :
     (Δ.shift α).hermitianDual = Δ.hermitianDual.shift (-α) := by
   ext <;> try rfl
   simp only [hermitianDual, shift, stop]; ring
+
 @[simp] theorem shift_exponent_center (Δ : Segment C) : Δ.center.shift Δ.exponent = Δ := by
   ext <;> simp [center, shift]
+
 theorem hermitianDual_eq_self_iff (Δ : Segment C) :
     Δ.hermitianDual = Δ ↔ Δ.IsUnitaryDiscrete := by
   refine ⟨fun h ↦ by
@@ -85,12 +99,15 @@ theorem hermitianDual_eq_self_iff (Δ : Segment C) :
     fun h ↦ by
       unfold IsUnitaryDiscrete exponent at h; ext <;> try rfl
       simp only [hermitianDual, stop]; linarith⟩
+
 /-- Precedence relation `Δ₁ ≺ Δ₂` on segments. -/
 @[expose] def Precedes (Δ₁ Δ₂ : Segment C) : Prop :=
   Δ₁.cusp = Δ₂.cusp ∧ (∃ m : ℤ, Δ₂.start = Δ₁.start + m) ∧
     Δ₁.start < Δ₂.start ∧ Δ₂.start ≤ Δ₁.stop + 1 ∧ Δ₁.stop < Δ₂.stop
+
 /-- Two segments are linked if one precedes the other. -/
 @[expose] def Linked (Δ₁ Δ₂ : Segment C) : Prop := Δ₁.Precedes Δ₂ ∨ Δ₂.Precedes Δ₁
+
 theorem linked_shift_iff (α : ℝ) (Δ₁ Δ₂ : Segment C) :
     (Δ₁.shift α).Linked (Δ₂.shift α) ↔ Δ₁.Linked Δ₂ := by
   have hp : ∀ A B : Segment C, (A.shift α).Precedes (B.shift α) ↔ A.Precedes B := fun A B ↦ by
@@ -99,6 +116,7 @@ theorem linked_shift_iff (α : ℝ) (Δ₁ Δ₂ : Segment C) :
       by linarith⟩, fun ⟨c, ⟨m, hm⟩, h1, h2, h3⟩ ↦ ⟨c, ⟨m, by linarith⟩, by linarith, by linarith,
       by linarith⟩⟩
   simp only [Linked, hp]
+
 private theorem precedes_shift_self_iff (Δ : Segment C) (α β : ℝ) :
     (Δ.shift α).Precedes (Δ.shift β) ↔ ∃ n : ℕ, 1 ≤ n ∧ n ≤ Δ.len ∧ β - α = n := by
   refine ⟨fun ⟨_, ⟨m, hm⟩, h1, h2, _⟩ ↦ by
@@ -114,6 +132,7 @@ private theorem precedes_shift_self_iff (Δ : Segment C) (α β : ℝ) :
       have hn_le : (n : ℝ) ≤ (Δ.lenPred : ℝ) + 1 := by
         simpa [len] using (show (n : ℝ) ≤ (Δ.len : ℝ) by exact_mod_cast hnle)
       refine ⟨rfl, ⟨(n : ℤ), ?_⟩, ?_, ?_, ?_⟩ <;> simp only [shift, stop] <;> (push_cast; linarith)⟩
+
 /-- Two shifts of `Δ` are linked iff `|β - α|` is a positive integer at most `Δ.len`. -/
 theorem linked_shift_self_iff (Δ : Segment C) (α β : ℝ) :
     (Δ.shift α).Linked (Δ.shift β) ↔ ∃ n : ℕ, 1 ≤ n ∧ n ≤ Δ.len ∧ |β - α| = n := by
@@ -125,6 +144,7 @@ theorem linked_shift_self_iff (Δ : Segment C) (α β : ℝ) :
       (fun h ↦ Or.inl ⟨n, h1, h2, by rwa [abs_of_nonneg (sub_nonneg.mpr h)] at habs⟩)
       (fun h ↦ Or.inr ⟨n, h1, h2, by
         rwa [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (le_of_lt h))] at habs⟩)⟩
+
 /-- `{ν^α Δ, ν^{-α} Δ}` is linked iff `|2α| ∈ {1, ..., Δ.len}`; `|α| = 1/2` is the first point. -/
 theorem linked_complementary_pair_iff (Δ : Segment C) (α : ℝ) :
     (Δ.shift α).Linked (Δ.shift (-α)) ↔ ∃ n : ℕ, 1 ≤ n ∧ n ≤ Δ.len ∧ |2 * α| = n := by
@@ -136,24 +156,32 @@ abbrev Multisegment (C : Type u) := Multiset (Segment C)
 namespace Multisegment
 variable {C : Type u}
 /-- Sum of lengths. -/ @[expose] def totalLen (m : Multisegment C) : ℕ := (m.map Segment.len).sum
+
 /-- Sum of squared segment lengths. -/
 @[expose] def sumLenSq (m : Multisegment C) : ℕ := (m.map fun Δ ↦ Δ.len ^ 2).sum
+
 /-- Total rank. -/ @[expose] def degree (D : CuspidalGrading C) (m : Multisegment C) : ℕ :=
   (m.map (Segment.degree D)).sum
+
 /-- Segmentwise Hermitian dual. -/
 @[expose] def hermitianDual (m : Multisegment C) : Multisegment C := m.map Segment.hermitianDual
+
 /-- Self-Hermitian condition. -/
 @[expose] def IsHermitian (m : Multisegment C) : Prop := hermitianDual m = m
+
 /-- Pairwise unlinkedness condition on a multisegment. -/
 @[expose] def PairwiseUnlinked (m : Multisegment C) : Prop :=
   ∀ Δ₁ Δ₂ rest, m = Δ₁ ::ₘ Δ₂ ::ₘ rest → ¬ Δ₁.Linked Δ₂
+
 private theorem isHermitian_add {m₁ m₂ : Multisegment C}
     (h₁ : IsHermitian m₁) (h₂ : IsHermitian m₂) : IsHermitian (m₁ + m₂) := by
   unfold IsHermitian hermitianDual at h₁ h₂ ⊢; rw [Multiset.map_add, h₁, h₂]
+
 private theorem pairwiseUnlinked_of_le {m₁ m₂ : Multisegment C} (hle : m₁ ≤ m₂)
     (h₂ : PairwiseUnlinked m₂) : PairwiseUnlinked m₁ := fun Δ₁ Δ₂ rest heq ↦ by
   obtain ⟨t, rfl⟩ := Multiset.le_iff_exists_add.mp hle; rw [heq] at h₂
   exact h₂ Δ₁ Δ₂ (rest + t) (by rw [Multiset.cons_add, Multiset.cons_add])
+
 private theorem sumLenSq_le_totalLen_sq (m : Multisegment C) : sumLenSq m ≤ (totalLen m) ^ 2 := by
   induction m using Multiset.induction_on with
   | empty => simp [sumLenSq, totalLen] | cons Δ s ih =>
@@ -161,6 +189,7 @@ private theorem sumLenSq_le_totalLen_sq (m : Multisegment C) : sumLenSq m ≤ (t
     have : (Δ.len + (s.map Segment.len).sum) ^ 2 =
         Δ.len ^ 2 + 2 * Δ.len * (s.map Segment.len).sum + (s.map Segment.len).sum ^ 2 := by ring
     omega
+
 private theorem shiftNat_spec {Δ₁ Δ₂ : Segment C} (h : Δ₁.Precedes Δ₂) :
     Δ₂.start = Δ₁.start + ((h.2.1.choose).toNat : ℝ) ∧
       1 ≤ (h.2.1.choose).toNat ∧ (h.2.1.choose).toNat ≤ Δ₁.len := by
@@ -174,21 +203,26 @@ private theorem shiftNat_spec {Δ₁ Δ₂ : Segment C} (h : Δ₁.Precedes Δ�
     exact_mod_cast (show (((h.2.1.choose).toNat : ℕ) : ℝ) ≤ (Δ₁.len : ℝ) by
       unfold Segment.len; push_cast; linarith)
   exact ⟨by linarith, by omega, hlen⟩
+
 /-- Elementary replacement of `Δ₁ ≺ Δ₂` by `{Δ₁ ∪ Δ₂}` or `{Δ₁ ∪ Δ₂, Δ₁ ∩ Δ₂}`. -/
 @[expose] noncomputable def elemReplace (Δ₁ Δ₂ : Segment C) (h : Δ₁.Precedes Δ₂) : Multisegment C :=
   let s := (h.2.1.choose).toNat; let u : Segment C := ⟨Δ₁.cusp, Δ₁.start, s + Δ₂.lenPred⟩
   if s ≤ Δ₁.lenPred then u ::ₘ {⟨Δ₁.cusp, Δ₂.start, Δ₁.lenPred - s⟩} else {u}
+
 /-- One elementary segment-replacement operation `m' <₁ m`. -/
 @[expose] def ElemOp (m' m : Multisegment C) : Prop :=
   ∃ (Δ₁ Δ₂ : Segment C) (rest : Multisegment C) (h : Δ₁.Precedes Δ₂),
     m = Δ₁ ::ₘ Δ₂ ::ₘ rest ∧ m' = elemReplace Δ₁ Δ₂ h + rest
+
 theorem elemOp_of_precedes {Δ₁ Δ₂ : Segment C} (h : Δ₁.Precedes Δ₂) (rest : Multisegment C) :
     ElemOp (elemReplace Δ₁ Δ₂ h + rest) (Δ₁ ::ₘ Δ₂ ::ₘ rest) := ⟨Δ₁, Δ₂, rest, h, rfl, rfl⟩
+
 theorem totalLen_eq_of_elemOp {m' m : Multisegment C} (h : ElemOp m' m) :
     totalLen m' = totalLen m := by
   rcases h with ⟨Δ₁, Δ₂, rest, hp, rfl, rfl⟩; obtain ⟨_, _, hsle⟩ := shiftNat_spec hp
   simp only [totalLen, Multiset.map_add, Multiset.sum_add, Multiset.map_cons, Multiset.sum_cons,
     elemReplace]; split_ifs <;> simp [Segment.len] <;> unfold Segment.len at hsle <;> omega
+
 theorem degree_eq_of_elemOp (D : CuspidalGrading C) {m' m : Multisegment C} (h : ElemOp m' m) :
     degree D m' = degree D m := by
   rcases h with ⟨Δ₁, Δ₂, rest, hp, rfl, rfl⟩; obtain ⟨_, _, hsle⟩ := shiftNat_spec hp
@@ -201,6 +235,7 @@ theorem degree_eq_of_elemOp (D : CuspidalGrading C) {m' m : Multisegment C} (h :
         Δ₁.lenPred + 1 + (Δ₂.lenPred + 1) by omega]
   · rw [← add_assoc, ← add_mul,
       show (hp.2.1.choose).toNat + Δ₂.lenPred + 1 = Δ₁.lenPred + 1 + (Δ₂.lenPred + 1) by omega]
+
 /-- Every elementary Zelevinsky operation strictly increases `sumLenSq`. -/
 theorem sumLenSq_lt_of_elemOp {m' m : Multisegment C} (h : ElemOp m' m) :
     sumLenSq m < sumLenSq m' := by
@@ -220,19 +255,26 @@ theorem sumLenSq_lt_of_elemOp {m' m : Multisegment C} (h : ElemOp m' m) :
   · simp only [Multiset.map_singleton, Multiset.sum_singleton, Segment.len]
     unfold Segment.len at hsle; set s := (hp.2.1.choose).toNat
     set a := Δ₁.lenPred; set b := Δ₂.lenPred; rw [show s = a + 1 by omega]; nlinarith
+
 /-- Reflexive-transitive segment-operation order. -/
 @[expose] def ZelLe (m' m : Multisegment C) : Prop := Relation.ReflTransGen ElemOp m' m
+
 /-- Strict transitive segment-operation order. -/
 @[expose] def ZelLt (m' m : Multisegment C) : Prop := Relation.TransGen ElemOp m' m
+
 theorem zelLe_refl (m : Multisegment C) : ZelLe m m := Relation.ReflTransGen.refl
+
 theorem zelLe_of_zelLt {m' m : Multisegment C} (h : ZelLt m' m) : ZelLe m' m :=
   Relation.TransGen.to_reflTransGen h
+
 theorem sumLenSq_lt_of_zelLt {m' m : Multisegment C} (h : ZelLt m' m) : sumLenSq m < sumLenSq m' :=
   h.trans_induction_on sumLenSq_lt_of_elemOp fun _ _ h1 h2 ↦ lt_trans h2 h1
+
 theorem zelLe_antisymm {m₁ m₂ : Multisegment C} (h₁ : ZelLe m₁ m₂) (h₂ : ZelLe m₂ m₁) : m₁ = m₂ :=
   by_contra fun hne ↦ lt_irrefl (sumLenSq m₁) (sumLenSq_lt_of_zelLt (Relation.TransGen.trans
     ((Relation.reflTransGen_iff_eq_or_transGen.mp h₁).resolve_left (Ne.symm hne))
     ((Relation.reflTransGen_iff_eq_or_transGen.mp h₂).resolve_left hne)))
+
 /-- The strict Zelevinsky order is well-founded via `totalLen ^ 2 - sumLenSq`. -/
 theorem zelLt_wf : WellFounded (ZelLt (C := C)) :=
   Subrelation.wf (r := InvImage (· < ·) (fun m : Multisegment C ↦ (totalLen m) ^ 2 - sumLenSq m))
@@ -243,6 +285,7 @@ theorem zelLt_wf : WellFounded (ZelLt (C := C)) :=
       have hsq := sumLenSq_lt_of_zelLt h; have hbd := sumLenSq_le_totalLen_sq m'
       rw [hlen] at hbd ⊢; omega)
     (measure (fun m : Multisegment C ↦ (totalLen m) ^ 2 - sumLenSq m)).wf
+
 /-- Minimal elements of the Zelevinsky order are precisely pairwise-unlinked multisegments. -/
 theorem no_zelLt_iff_pairwiseUnlinked (m : Multisegment C) :
     (∀ m', ¬ ZelLt m' m) ↔ PairwiseUnlinked m := by
@@ -255,14 +298,18 @@ theorem no_zelLt_iff_pairwiseUnlinked (m : Multisegment C) :
 end Multisegment
 /-- The Zelevinsky polynomial ring `ℤ[X_Δ]_{Δ ∈ Segment C}` of `GL_n(F)`. -/
 abbrev ZelevinskyRing (C : Type u) := MvPolynomial (Segment C) ℤ
+
 /-- Standard-module monomial `∏_{Δ ∈ m} X_Δ` in `ZelevinskyRing C`. -/
 @[expose] noncomputable def stdMonomial {C : Type u} (m : Multisegment C) : ZelevinskyRing C := by
   classical exact MvPolynomial.monomial m.toFinsupp 1
+
 @[simp] theorem stdMonomial_zero {C : Type u} : stdMonomial (0 : Multisegment C) = 1 := by
   classical simp [stdMonomial, MvPolynomial.monomial_zero']
+
 theorem stdMonomial_add {C : Type u} (m₁ m₂ : Multisegment C) :
     stdMonomial (m₁ + m₂) = stdMonomial m₁ * stdMonomial m₂ := by
   classical simp [stdMonomial, MvPolynomial.monomial_mul_monomial]
+
 @[simp] theorem stdMonomial_singleton {C : Type u} (Δ : Segment C) :
     stdMonomial ({Δ} : Multisegment C) = MvPolynomial.X Δ := by
   classical simp [stdMonomial, MvPolynomial.X, Multiset.toFinsupp_singleton]
@@ -338,9 +385,11 @@ variable {C : Type u} {R : Type v} [CommRing R] (irr std : Multisegment C → R)
       | add _ _ _ _ hx hy => exact φ.range.add_mem hx hy
       | smul k _ _ hx => exact hx.elim fun p hp ↦ ⟨(k : ZelevinskyRing C) * p, by
           rw [map_mul, map_intCast, hp, zsmul_eq_mul]⟩)
+
 @[simp] theorem zelevinskyGrothendieckRingEquiv_X (Δ : Segment C) :
     zelevinskyGrothendieckRingEquiv irr std hirr_ind hirr_span hstd_zero hstd_add htri
       (MvPolynomial.X Δ) = std {Δ} := by simp [zelevinskyGrothendieckRingEquiv]
+
 @[simp] theorem zelevinskyGrothendieckRingEquiv_stdMonomial (m : Multisegment C) :
     zelevinskyGrothendieckRingEquiv irr std hirr_ind hirr_span hstd_zero hstd_add htri
       (stdMonomial m) = std m := by
@@ -371,6 +420,7 @@ variable {k G V W : Type*} [CommRing k] [Group G]
 /-- Quotient projection as an intertwining map. -/
 @[expose] def quotientMkIntertwining (ρ : Representation k G V) (M : Subrepresentation ρ) :
     IntertwiningMap ρ M.quotient := ⟨M.toSubmodule.mkQ, fun _ ↦ LinearMap.ext fun _ ↦ rfl⟩
+
 private noncomputable def equivQuotientKerOfSurjective {ρ : Representation k G V}
     {σ : Representation k G W} (f : IntertwiningMap ρ σ) (hf : Function.Surjective f) :
     f.ker.quotient.Equiv σ :=
@@ -382,6 +432,7 @@ private noncomputable def equivQuotientKerOfSurjective {ρ : Representation k G 
       rw [Submodule.Quotient.eq, IntertwiningMap.ker_toSubmodule, LinearMap.mem_ker, map_sub,
         sub_eq_zero]; exact h,
      fun w ↦ let ⟨v, hv⟩ := hf w; ⟨Submodule.Quotient.mk v, hv⟩⟩
+
 theorem isIrreducible_quotient_iff_isCoatom {k' : Type*} [Field k'] [Module k' V]
     (ρ : Representation k' G V) (M : Subrepresentation ρ) :
     M.quotient.IsIrreducible ↔ IsCoatom M := by
@@ -392,9 +443,11 @@ theorem isIrreducible_quotient_iff_isCoatom {k' : Type*} [Field k'] [Module k' V
   rw [Representation.irreducible_iff_isSimpleModule_asModule, ← e.isSimpleModule_iff,
     isSimpleModule_iff_isCoatom]
   exact (Subrepresentation.subrepresentationSubmoduleOrderIso (ρ := ρ)).isCoatom_iff M
+
 theorem isSmooth_quotient [TopologicalSpace G] {ρ : Representation k G V}
     (hρ : ρ.IsSmooth) (M : Subrepresentation ρ) : M.quotient.IsSmooth :=
   hρ.of_surjective (quotientMkIntertwining ρ M) (Submodule.mkQ_surjective M.toSubmodule)
+
 theorem isAdmissible_quotient {k' : Type*} [Field k'] [CharZero k'] [Module k' V]
     [TopologicalSpace G] [IsTopologicalGroup G] {ρ : Representation k' G V}
     (hρ : ρ.IsAdmissible) (M : Subrepresentation ρ) : M.quotient.IsAdmissible :=
@@ -404,6 +457,7 @@ theorem isAdmissible_quotient {k' : Type*} [Field k'] [CharZero k'] [Module k' V
       rw [Set.mem_range]; simp only [Subrepresentation.coe_subtype]
       exact (Submodule.Quotient.mk_eq_zero M.toSubmodule).trans
         ⟨fun hv ↦ ⟨⟨v, hv⟩, rfl⟩, fun ⟨x, hx⟩ ↦ hx ▸ x.2⟩).mp hρ).2
+
 theorem prod_quotientMk_surjective_of_isCoatom_ne (ρ : Representation k G V)
     {M₁ M₂ : Subrepresentation ρ} (hM₁ : IsCoatom M₁) (hM₂ : IsCoatom M₂) (hne : M₁ ≠ M₂) :
     Function.Surjective
@@ -427,6 +481,7 @@ variable {R M M₁ M₂ M₃ T : Type*} [Ring R] [AddCommGroup M] [Module R M]
   [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
   [AddCommGroup M₃] [Module R M₃] [AddCommGroup T] [Module R T]
 private abbrev modFactor (A B : Submodule R M) := B ⧸ Submodule.comap B.subtype A
+
 private theorem nonempty_linearEquiv_of_jhIso {p q : Submodule R M × Submodule R M}
     (h : JordanHolderLattice.Iso p q) : Nonempty (modFactor p.1 p.2 ≃ₗ[R] modFactor q.1 q.2) := by
   induction h with
@@ -439,9 +494,11 @@ private theorem nonempty_linearEquiv_of_jhIso {p q : Submodule R M × Submodule 
   | refl _ => exact ⟨LinearEquiv.refl R _⟩
   | symm _ _ _ ih => exact ih.map LinearEquiv.symm
   | trans _ _ _ _ _ ih1 ih2 => exact ⟨ih1.some.trans ih2.some⟩
+
 private noncomputable def seriesCount (s : CompositionSeries (Submodule R M)) : ℕ := by
   classical exact ∑ i : Fin s.length,
     if Nonempty (modFactor (s i.castSucc) (s i.succ) ≃ₗ[R] T) then 1 else 0
+
 private theorem seriesCount_eq_of_head_last (s₁ s₂ : CompositionSeries (Submodule R M))
     (hb : s₁.head = s₂.head) (ht : s₁.last = s₂.last) :
     seriesCount (T := T) s₁ = seriesCount (T := T) s₂ := by
@@ -450,9 +507,11 @@ private theorem seriesCount_eq_of_head_last (s₁ s₂ : CompositionSeries (Subm
   exact Fintype.sum_equiv e _ _ fun i ↦ if_congr
     ⟨fun ⟨iso⟩ ↦ ⟨(nonempty_linearEquiv_of_jhIso (he i)).some.symm.trans iso⟩,
      fun ⟨iso⟩ ↦ ⟨(nonempty_linearEquiv_of_jhIso (he i)).some.trans iso⟩⟩ rfl rfl
+
 private noncomputable def modJhMult : ℕ := by
   classical exact if h : IsFiniteLength R M then
     seriesCount (T := T) (isFiniteLength_iff_exists_compositionSeries.mp h).choose else 0
+
 private theorem modJhMult_eq_seriesCount (s : CompositionSeries (Submodule R M))
     (hb : s.head = ⊥) (ht : s.last = ⊤) :
     modJhMult (R := R) (M := M) (T := T) = seriesCount (T := T) s := by
@@ -460,6 +519,7 @@ private theorem modJhMult_eq_seriesCount (s : CompositionSeries (Submodule R M))
   have hspec := (isFiniteLength_iff_exists_compositionSeries.mp hfl).choose_spec
   unfold modJhMult; split_ifs
   exact seriesCount_eq_of_head_last _ s (hspec.1.trans hb.symm) (hspec.2.trans ht.symm)
+
 private theorem covBy_map_of_injective {f : M₁ →ₗ[R] M₂} (hf : Function.Injective f)
     {A B : Submodule R M₁} (h : A ⋖ B) : A.map f ⋖ B.map f := by
   refine ⟨Submodule.map_strictMono_of_injective hf h.lt, fun C hAC hCB ↦ ?_⟩
@@ -468,6 +528,7 @@ private theorem covBy_map_of_injective {f : M₁ →ₗ[R] M₂} (hf : Function.
       fun hEq ↦ hAC.ne (by rw [hEq, Submodule.map_comap_eq_of_le hle]))
     (lt_of_le_of_ne (fun x hx ↦ by obtain ⟨y, hy, hyx⟩ := hCB.le hx; exact hf hyx ▸ hy)
       fun hEq ↦ hCB.ne (by rw [← hEq, Submodule.map_comap_eq_of_le hle]))
+
 private theorem covBy_comap_of_surjective {g : M₂ →ₗ[R] M₃} (hg : Function.Surjective g)
     {A B : Submodule R M₃} (h : A ⋖ B) : A.comap g ⋖ B.comap g := by
   have htop : LinearMap.range g = ⊤ := LinearMap.range_eq_top.mpr hg
@@ -480,6 +541,7 @@ private theorem covBy_comap_of_surjective {g : M₂ →ₗ[R] M₃} (hg : Functi
         fun hEq ↦ hAC.ne (by rw [hEq, Submodule.comap_map_eq_self hker]))
       (lt_of_le_of_ne (Submodule.map_le_iff_le_comap.mpr hCB.le)
         fun hEq ↦ hCB.ne (by rw [← hEq, Submodule.comap_map_eq_self hker]))
+
 private noncomputable def modFactorEquivMap {f : M₁ →ₗ[R] M₂} (hf : Function.Injective f)
     (A B : Submodule R M₁) : modFactor A B ≃ₗ[R] modFactor (A.map f) (B.map f) := by
   let eB : B ≃ₗ[R] B.map f :=
@@ -491,6 +553,7 @@ private noncomputable def modFactorEquivMap {f : M₁ →ₗ[R] M₂} (hf : Func
   exact ⟨fun ⟨⟨x, _⟩, hxA, hxy⟩ ↦ ⟨x, hxA, congrArg Subtype.val hxy⟩, fun ⟨x, hxA, hxy⟩ ↦ by
     obtain ⟨_, hx'B, hx'eq⟩ := hy
     exact ⟨⟨x, hf (hx'eq.trans hxy.symm) ▸ hx'B⟩, hxA, Subtype.ext hxy⟩⟩
+
 private noncomputable def modFactorEquivComap {g : M₂ →ₗ[R] M₃} (hg : Function.Surjective g)
     (A B : Submodule R M₃) : modFactor (A.comap g) (B.comap g) ≃ₗ[R] modFactor A B :=
   LinearEquiv.ofBijective (Submodule.liftQ _ ((Submodule.comap B.subtype A).mkQ.comp
@@ -501,6 +564,7 @@ private noncomputable def modFactorEquivComap {g : M₂ →ₗ[R] M₃} (hg : Fu
      fun v ↦ Submodule.Quotient.induction_on _ v fun y ↦ let ⟨x, hx⟩ := hg y.1
       ⟨Submodule.Quotient.mk ⟨x, show g x ∈ B by rw [hx]; exact y.2⟩,
         congrArg Submodule.Quotient.mk (Subtype.ext hx)⟩⟩
+
 private theorem modJhMult_shortExact {f : M₁ →ₗ[R] M₂} {g : M₂ →ₗ[R] M₃}
     (hf : Function.Injective f) (hg : Function.Surjective g) (hfg : Function.Exact f g)
     (h₁ : IsFiniteLength R M₁) (h₃ : IsFiniteLength R M₃) :
@@ -535,6 +599,7 @@ private theorem modJhMult_shortExact {f : M₁ →ₗ[R] M₂} {g : M₂ →ₗ[
   · rw [RelSeries.smash_natAdd hconn j, RelSeries.smash_succ_natAdd hconn j]
     exact if_congr ⟨fun ⟨iso⟩ ↦ ⟨(modFactorEquivComap hg _ _).symm.trans iso⟩,
       fun ⟨iso⟩ ↦ ⟨(modFactorEquivComap hg _ _).trans iso⟩⟩ rfl rfl
+
 private theorem modJhMult_congr (eM : M₁ ≃ₗ[R] M₂) (eT : M₃ ≃ₗ[R] T) :
     modJhMult (R := R) (M := M₁) (T := M₃) = modJhMult (R := R) (M := M₂) (T := T) := by
   classical
@@ -553,6 +618,7 @@ private theorem modJhMult_congr (eM : M₁ ≃ₗ[R] M₂) (eT : M₃ ≃ₗ[R] 
   · have h₂ : ¬ IsFiniteLength R M₂ :=
       fun h ↦ h₁ (h.of_surjective (f := eM.symm.toLinearMap) eM.symm.surjective)
     simp [modJhMult, h₁, h₂]
+
 private theorem modJhMult_of_isSimple [IsSimpleModule R M] :
     (Nonempty (M ≃ₗ[R] T) → modJhMult (R := R) (M := M) (T := T) = 1) ∧
       (IsEmpty (M ≃ₗ[R] T) → modJhMult (R := R) (M := M) (T := T) = 0) := by
@@ -578,11 +644,13 @@ variable {k G V₁ V₂ V₃ V W : Type*} [CommRing k] [Monoid G]
 /-- Jordan–Hölder multiplicity of `τ` inside a finite-length representation `ρ`. -/
 noncomputable def jhMult (ρ : Representation k G V) (τ : Representation k G W) : ℕ :=
   modJhMult (R := k[G]) (M := ρ.asModule) (T := τ.asModule)
+
 theorem jhMult_congr {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂}
     {τ₁ : Representation k G V} {τ₂ : Representation k G W}
     (eρ : ρ₁.Equiv ρ₂) (eτ : τ₁.Equiv τ₂) : jhMult ρ₁ τ₁ = jhMult ρ₂ τ₂ :=
   modJhMult_congr (TauCeti.Representation.asModuleLinearEquivOfEquiv eρ)
     (TauCeti.Representation.asModuleLinearEquivOfEquiv eτ)
+
 theorem jhMult_of_subsingleton [Subsingleton V] (ρ : Representation k G V)
     (τ : Representation k G W) : jhMult ρ τ = 0 := by
   have hsub : Subsingleton ρ.asModule := ρ.asModuleEquiv.injective.subsingleton
@@ -590,6 +658,7 @@ theorem jhMult_of_subsingleton [Subsingleton V] (ρ : Representation k G V)
   have hbt : (⊥ : Submodule k[G] ρ.asModule) = ⊤ :=
     Submodule.eq_top_iff'.mpr fun x ↦ Subsingleton.elim x 0 ▸ Submodule.zero_mem _
   rw [jhMult, modJhMult_eq_seriesCount s rfl hbt]; unfold seriesCount; simp
+
 theorem jhMult_shortExact {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂}
     {ρ₃ : Representation k G V₃} (f : IntertwiningMap ρ₁ ρ₂) (g : IntertwiningMap ρ₂ ρ₃)
     (hf : Function.Injective f) (hg : Function.Surjective g) (hfg : Function.Exact f g)
@@ -599,6 +668,7 @@ theorem jhMult_shortExact {ρ₁ : Representation k G V₁} {ρ₂ : Representat
   modJhMult_shortExact (R := k[G]) (T := τ.asModule)
     (f := IntertwiningMap.equivLinearMapAsModule ρ₁ ρ₂ f)
     (g := IntertwiningMap.equivLinearMapAsModule ρ₂ ρ₃ g) hf hg hfg h₁ h₃
+
 theorem jhMult_le_of_surjective {ρ₁ : Representation k G V₁} {ρ₂ : Representation k G V₂}
     (g : IntertwiningMap ρ₁ ρ₂) (hg : Function.Surjective g)
     (h₁ : IsFiniteLength k[G] ρ₁.asModule) (τ : Representation k G W) :
@@ -610,6 +680,7 @@ theorem jhMult_le_of_surjective {ρ₁ : Representation k G V₁} {ρ₂ : Repre
     (fun x ↦ ⟨fun hx ↦ ⟨⟨x, hx⟩, rfl⟩, fun ⟨y, hy⟩ ↦ hy ▸ y.2⟩)
     (h₁.of_injective (f := (LinearMap.ker gM).subtype) Subtype.coe_injective) h₂
   refine ⟨h₂, ?_⟩; unfold jhMult; omega
+
 theorem jhMult_prod (ρ₁ : Representation k G V₁) (ρ₂ : Representation k G V₂)
     (h₁ : IsFiniteLength k[G] ρ₁.asModule) (h₂ : IsFiniteLength k[G] ρ₂.asModule)
     (τ : Representation k G W) :
@@ -621,11 +692,13 @@ theorem jhMult_prod (ρ₁ : Representation k G V₁) (ρ₂ : Representation k 
     (fun _ _ h ↦ congrArg Prod.fst h) (fun y ↦ ⟨(0, y), rfl⟩)
     (fun ⟨x, _⟩ ↦ ⟨fun hy ↦ ⟨x, Prod.ext rfl hy.symm⟩, fun ⟨_, h⟩ ↦ (congrArg Prod.snd h).symm⟩)
     h₁ h₂ τ
+
 theorem jhMult_self_of_isIrreducible {k' : Type*} [Field k'] [Module k' W]
     (τ : Representation k' G W) [τ.IsIrreducible] : jhMult τ τ = 1 :=
   have : IsSimpleModule k'[G] τ.asModule :=
     (Representation.irreducible_iff_isSimpleModule_asModule τ).mp inferInstance
   (modJhMult_of_isSimple (R := k'[G]) (M := τ.asModule) (T := τ.asModule)).1 ⟨LinearEquiv.refl _ _⟩
+
 theorem jhMult_eq_zero_of_not_equiv {k' : Type*} [Field k'] [Module k' V] [Module k' W]
     {ρ : Representation k' G V} {τ : Representation k' G W} [ρ.IsIrreducible]
     (hne : IsEmpty (ρ.Equiv τ)) : jhMult ρ τ = 0 :=
@@ -633,6 +706,7 @@ theorem jhMult_eq_zero_of_not_equiv {k' : Type*} [Field k'] [Module k' V] [Modul
     (Representation.irreducible_iff_isSimpleModule_asModule ρ).mp inferInstance
   (modJhMult_of_isSimple (R := k'[G]) (M := ρ.asModule) (T := τ.asModule)).2
     ⟨fun e ↦ hne.false (TauCeti.Representation.equivOfAsModuleLinearEquiv e)⟩
+
 theorem one_le_jhMult_of_nonzero_to_isIrreducible {k' : Type*} [Field k'] [Module k' V]
     [Module k' W] {ρ : Representation k' G V} {τ : Representation k' G W} [τ.IsIrreducible]
     (hfl : IsFiniteLength k'[G] ρ.asModule) (f : IntertwiningMap ρ τ) (hf : f ≠ 0) :
@@ -649,6 +723,7 @@ directed family. -/
   (∀ n : N, ∃ K : OpenSubgroup N, IsCompact (K : Set N) ∧ n ∈ K) ∧
     (∀ K₁ K₂ : OpenSubgroup N, IsCompact (K₁ : Set N) → IsCompact (K₂ : Set N) →
       ∃ K₃ : OpenSubgroup N, IsCompact (K₃ : Set N) ∧ K₁ ≤ K₃ ∧ K₂ ≤ K₃)
+
 theorem isIndCompactOpen_of_isCompact {G : Type*} [Group G] [TopologicalSpace G]
     (N : Subgroup G) (hN : IsCompact (N : Set G)) : IsIndCompactOpen N := by
   have htop : IsCompact ((⊤ : OpenSubgroup N) : Set N) := by
@@ -675,10 +750,12 @@ variable {k G V W : Type*} [CommRing k] [Group G]
     simp only [LinearMap.comp_apply, LinearMap.smul_apply, Coinvariants.lift_mk,
       Subgroup.coe_mul, map_mul, mul_inv, Units.val_mul, mul_apply_eq_comp, map_smul, mul_smul]
     rw [smul_comm]
+
 @[simp] theorem jacquetCoinvRep_apply_mk (ρ : Representation k G V) (m : M) (v : V) :
     jacquetCoinvRep M N hMN δ ρ m (Coinvariants.mk (ρ.comp N.subtype) v) =
       (((δ m)⁻¹ : kˣ) : k) • Coinvariants.mk (ρ.comp N.subtype) (ρ m.1 v) := by
   simp [jacquetCoinvRep]
+
 /-- Functorial action of `jacquetCoinvRep` on intertwining maps. -/
 @[expose] noncomputable def jacquetCoinvMap {ρ₁ : Representation k G V} {ρ₂ : Representation k G W}
     (f : IntertwiningMap ρ₁ ρ₂) :
@@ -688,14 +765,17 @@ variable {k G V W : Type*} [CommRing k] [Group G]
     simp only [jacquetCoinvRep, MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.comp_apply,
       LinearMap.smul_apply, Coinvariants.lift_mk, Coinvariants.map_mk, map_smul,
       IntertwiningMap.coe_res, IntertwiningMap.isIntertwining]
+
 @[simp] theorem jacquetCoinvMap_apply_mk {ρ₁ : Representation k G V} {ρ₂ : Representation k G W}
     (f : IntertwiningMap ρ₁ ρ₂) (v : V) :
     jacquetCoinvMap M N hMN δ f (Coinvariants.mk (ρ₁.comp N.subtype) v) =
       Coinvariants.mk (ρ₂.comp N.subtype) (f v) := by simp [jacquetCoinvMap]
+
 theorem jacquetCoinvMap_surjective {ρ₁ : Representation k G V} {ρ₂ : Representation k G W}
     (f : IntertwiningMap ρ₁ ρ₂) (hf : Function.Surjective f) :
     Function.Surjective (jacquetCoinvMap M N hMN δ f) := fun q ↦
   q.induction_on fun w ↦ let ⟨v, hv⟩ := hf w; ⟨Coinvariants.mk _ v, by simp [hv]⟩
+
 /-- Normalized Jacquet coinvariants commute canonically with binary products. -/
 @[expose] noncomputable def jacquetCoinvProdEquiv (ρ₁ : Representation k G V)
     (ρ₂ : Representation k G W) :
@@ -724,6 +804,7 @@ theorem jacquetCoinvMap_surjective {ρ₁ : Representation k G V} {ρ₂ : Repre
           jacquetCoinvMap M N hMN δ i₂ (jacquetCoinvMap M N hMN δ p₂ (Coinvariants.mk _ x)) = _
       simp only [jacquetCoinvMap_apply_mk, ← map_add]
       exact congrArg _ (Prod.ext (add_zero x.1) (zero_add x.2)))) fwd.isIntertwining'
+
 @[simp] theorem jacquetCoinvProdEquiv_apply_mk (ρ₁ : Representation k G V)
     (ρ₂ : Representation k G W) (x : V × W) :
     jacquetCoinvProdEquiv M N hMN δ ρ₁ ρ₂ (Coinvariants.mk ((ρ₁.prod ρ₂).comp N.subtype) x) =
@@ -777,6 +858,7 @@ theorem jacquetCoinv_exact (hN : IsIndCompactOpen N)
   fun ⟨q₁, hq₁⟩ ↦ q₁.induction_on (fun u hu ↦ by
     rw [← hu, jacquetCoinvMap_apply_mk, jacquetCoinvMap_apply_mk, (hfg (f u)).mpr ⟨u, rfl⟩,
       map_zero]) hq₁⟩
+
 /-- **Left-exactness of normalized Jacquet coinvariants** via `jacquetCoinv_exact`. -/
 theorem jacquetCoinvMap_injective (hN : IsIndCompactOpen N)
     {ρ₁ : Representation k G V} {ρ₂ : Representation k G W}
@@ -865,12 +947,15 @@ variable {C : Type u}
 /-- The Speh multisegment `{ν^{(m-1)/2 - j} Δ₀ | 0 ≤ j < m}` representing `u(D(Δ₀), m)`. -/
 @[expose] noncomputable def spehMultisegment (Δ₀ : Segment C) (m : ℕ) : Multisegment C :=
   Multiset.ofList ((List.finRange m).map fun j : Fin m ↦ Δ₀.shift (((m : ℝ) - 1) / 2 - (j : ℝ)))
+
 theorem mem_spehMultisegment_iff (Δ₀ : Segment C) (m : ℕ) (Δ : Segment C) :
     Δ ∈ spehMultisegment Δ₀ m ↔ ∃ j : Fin m, Δ₀.shift (((m : ℝ) - 1) / 2 - (j : ℝ)) = Δ := by
   simp [spehMultisegment]
+
 theorem spehMultisegment_one (Δ₀ : Segment C) : spehMultisegment Δ₀ 1 = {Δ₀} := by
   simpa [spehMultisegment] using congrArg Multiset.ofList (show ((List.finRange 1).map fun j : Fin 1
     ↦ Δ₀.shift (((1 : ℝ) - 1) / 2 - (j : ℝ))) = [Δ₀] by simp [List.finRange_succ, Segment.shift])
+
 /-- Every Speh multisegment attached to a unitary discrete-series segment is Hermitian. -/
 theorem isHermitian_spehMultisegment {Δ₀ : Segment C} (hΔ₀ : Δ₀.IsUnitaryDiscrete) (m : ℕ) :
     Multisegment.IsHermitian (spehMultisegment Δ₀ m) := by
@@ -888,6 +973,7 @@ theorem isHermitian_spehMultisegment {Δ₀ : Segment C} (hΔ₀ : Δ₀.IsUnita
       exact_mod_cast (show m - 1 - i + i + 1 = m by omega)
     push_cast at h'; linarith
   exact Multiset.coe_eq_coe.mpr (hrev ▸ List.reverse_perm _)
+
 /-- A Speh multisegment `u(D(Δ₀), m)` (`m ≥ 1`) is pairwise unlinked (generic) iff `m = 1`. -/
 theorem pairwiseUnlinked_spehMultisegment_iff (Δ₀ : Segment C) {m : ℕ} (hm : 0 < m) :
     Multisegment.PairwiseUnlinked (spehMultisegment Δ₀ m) ↔ m = 1 := by
@@ -902,11 +988,13 @@ theorem pairwiseUnlinked_spehMultisegment_iff (Δ₀ : Segment C) {m : ℕ} (hm 
     (Multiset.ofList ((List.finRange k).map fun i ↦ f ⟨i.1 + 2, by omega⟩))
     (by unfold spehMultisegment; rw [hrange]; simp [f, List.map_map, Function.comp_def])
     ((Segment.linked_shift_self_iff Δ₀ _ _).mpr ⟨1, le_rfl, Nat.succ_pos _, by norm_num⟩)
+
 /-- Continuous irreducibility along `t ↦ ν^t u(Δ₀, m) × ν^{-t} u(Δ₀, m)` (no numeric bound). -/
 @[expose] def IsComplementaryDeformable (Δ₀ : Segment C) (m : ℕ) (α : ℝ) : Prop :=
   ∀ t : ℝ, 0 < |t| → |t| ≤ |α| →
     ∀ Δ₁ ∈ spehMultisegment Δ₀ m, ∀ Δ₂ ∈ spehMultisegment Δ₀ m,
       ¬ (Δ₁.shift t).Linked (Δ₂.shift (-t))
+
 /-- **First Reducibility Point Theorem** (Tadić 1986, §§2–3): `IsComplementaryDeformable Δ₀ m α`
 holds iff `|α| < 1/2`. -/
 theorem isComplementaryDeformable_iff_abs_lt_half (Δ₀ : Segment C) {m : ℕ} (hm : 0 < m) (α : ℝ) :
@@ -931,6 +1019,7 @@ theorem isComplementaryDeformable_iff_abs_lt_half (Δ₀ : Segment C) {m : ℕ} 
     have hk0 : k = 0 := Int.abs_lt_one_iff.mp <| by
       exact_mod_cast (show ((|k| : ℤ) : ℝ) < 1 by rw [Int.cast_abs, ← hk]; exact h2t.2)
     rw [hk0, Int.cast_zero] at hk; rw [hk, abs_zero] at h2t; exact lt_irrefl 0 h2t.1
+
 /-- Pure-data Tadić unitary building blocks. -/
 inductive TadicBlock (C : Type u) where
   | speh (base : Segment C) (m : ℕ) : TadicBlock C
@@ -938,17 +1027,20 @@ inductive TadicBlock (C : Type u) where
 namespace TadicBlock
 /-- Speh length `m`. -/ @[expose] def spehLen : TadicBlock C → ℕ
   | speh _ m => m | complementary _ m _ => m
+
 /-- Underlying multisegment of a Tadić block. -/
 @[expose] noncomputable def toMultisegment : TadicBlock C → Multisegment C
   | speh Δ₀ m => spehMultisegment Δ₀ m
   | complementary Δ₀ m α =>
       (spehMultisegment Δ₀ m).map (Segment.shift α) +
         (spehMultisegment Δ₀ m).map (Segment.shift (-α))
+
 /-- Unitary block condition. -/
 @[expose] def IsTadicUnitary : TadicBlock C → Prop
   | speh Δ₀ m => Δ₀.IsUnitaryDiscrete ∧ 0 < m
   | complementary Δ₀ m α =>
       Δ₀.IsUnitaryDiscrete ∧ 0 < m ∧ 0 < α ∧ IsComplementaryDeformable Δ₀ m α
+
 theorem isHermitian_toMultisegment {b : TadicBlock C} (hb : b.IsTadicUnitary) :
     Multisegment.IsHermitian b.toMultisegment := by
   cases b with
@@ -961,6 +1053,7 @@ theorem isHermitian_toMultisegment {b : TadicBlock C} (hb : b.IsTadicUnitary) :
       exact congrArg (Multiset.map (Segment.shift (-β))) (isHermitian_spehMultisegment hb.1 m)
     unfold toMultisegment Multisegment.IsHermitian Multisegment.hermitianDual
     rw [Multiset.map_add, Multiset.map_map, Multiset.map_map, hsh α, hsh (-α), neg_neg, add_comm]
+
 theorem spehLen_eq_one_of_pairwiseUnlinked {b : TadicBlock C} (hb : b.IsTadicUnitary)
     (hgen : Multisegment.PairwiseUnlinked b.toMultisegment) : b.spehLen = 1 := by
   cases b with
@@ -973,12 +1066,15 @@ theorem spehLen_eq_one_of_pairwiseUnlinked {b : TadicBlock C} (hb : b.IsTadicUni
 end TadicBlock
 /-- A Tadić unitary parameter is a finite multiset of Tadić building blocks. -/
 abbrev TadicUnitaryParam (C : Type u) := Multiset (TadicBlock C)
+
 /-- All-blocks unitary condition on a block multiset. -/
 @[expose] def TadicUnitaryParam.IsTadicUnitary (u : TadicUnitaryParam C) : Prop :=
   ∀ b ∈ u, b.IsTadicUnitary
+
 /-- Summed multisegment of a Tadić unitary parameter. -/
 @[expose] noncomputable def TadicUnitaryParam.toMultisegment (u : TadicUnitaryParam C) :
     Multisegment C := (u.map TadicBlock.toMultisegment).sum
+
 theorem isHermitian_tadicUnitaryParam {u : TadicUnitaryParam C}
     (hu : TadicUnitaryParam.IsTadicUnitary u) :
     Multisegment.IsHermitian (TadicUnitaryParam.toMultisegment u) := by
@@ -987,12 +1083,14 @@ theorem isHermitian_tadicUnitaryParam {u : TadicUnitaryParam C}
     simpa [TadicUnitaryParam.toMultisegment] using Multisegment.isHermitian_add
       (TadicBlock.isHermitian_toMultisegment (hu b (Multiset.mem_cons_self b s)))
       (ih fun x hx ↦ hu x (Multiset.mem_cons_of_mem hx))
+
 private theorem mem_toMultisegment_iff {u : TadicUnitaryParam C} {Δ : Segment C} :
     Δ ∈ TadicUnitaryParam.toMultisegment u ↔ ∃ b ∈ u, Δ ∈ b.toMultisegment := by
   induction u using Multiset.induction_on with
   | empty => simp [TadicUnitaryParam.toMultisegment] | cons b s ih =>
     simp only [TadicUnitaryParam.toMultisegment, Multiset.map_cons, Multiset.sum_cons,
       Multiset.mem_add, Multiset.mem_cons, exists_eq_or_imp] at ih ⊢; exact or_congr_right ih
+
 /-- **Tadić Generic Unitary Dual Classification** (Tadić 1986, Theorem D & §7). -/
 theorem tadic_genericUnitaryDual_classification {u : TadicUnitaryParam C}
     (hu : TadicUnitaryParam.IsTadicUnitary u)
@@ -1016,6 +1114,7 @@ theorem tadic_genericUnitaryDual_classification {u : TadicUnitaryParam C}
       Multiset.mem_singleton] at hΔms
     have h0 : Δ₀.exponent = 0 := hbv.1
     rcases hΔms with rfl | rfl <;> simpa [Segment.shift_exponent, h0, abs_neg] using hαlt
+
 /-- **Tadić Generic Unitary Dual Strict Exponent Bound** (Tadić 1986, Theorem D & §7):
 Every segment `Δ` in a valid generic unitary representation `u` satisfies `|Δ.exponent| < 1/2`. -/
 theorem tadic_genericUnitaryDual_exponent_lt_half {u : TadicUnitaryParam C}
@@ -1023,6 +1122,7 @@ theorem tadic_genericUnitaryDual_exponent_lt_half {u : TadicUnitaryParam C}
     (hgen : Multisegment.PairwiseUnlinked (TadicUnitaryParam.toMultisegment u))
     {Δ : Segment C} (hΔ : Δ ∈ TadicUnitaryParam.toMultisegment u) :
     |Δ.exponent| < 1 / 2 := (tadic_genericUnitaryDual_classification hu hgen).2 Δ hΔ
+
 /-- **Exact Characterization of the Generic Unitary Dual of `GL_n(F)`**. -/
 theorem exists_generic_tadicUnitaryParam_iff (m : Multisegment C) :
     (∃ u : TadicUnitaryParam C, TadicUnitaryParam.IsTadicUnitary u ∧
@@ -1077,10 +1177,13 @@ theorem exists_generic_tadicUnitaryParam_iff (m : Multisegment C) :
       (Multiset.mem_filter.mp hΔ).2,
       (isComplementaryDeformable_iff_abs_lt_half Δ.center Nat.zero_lt_one Δ.exponent).mpr
         (hbd Δ (Multiset.mem_filter.mp hΔ).1)⟩), htot, htot.symm ▸ hunl⟩
+
 /-! #### Analytic Unitary-Representation Spherical Hecke Matrix-Coefficient Bound -/
+
 /-- Normalized spherical Hecke eigenvalue `(q^{1/2 + α} + q^{1/2 - α}) / (q + 1)` on `GL_2(F)`. -/
 @[expose] noncomputable def sphericalHeckeEigenvalue (q α : ℝ) : ℝ :=
   (q ^ ((1 : ℝ) / 2 + α) + q ^ ((1 : ℝ) / 2 - α)) / (q + 1)
+
 private theorem sphericalHecke_sub_one_eq {q : ℝ} (hq : 0 < q) (α : ℝ) :
     q ^ ((1 : ℝ) / 2 + α) + q ^ ((1 : ℝ) / 2 - α) - (q + 1) =
       q ^ ((1 : ℝ) / 2 - α) * ((q ^ α - q ^ ((1 : ℝ) / 2)) * (q ^ α - q ^ (-(1 : ℝ) / 2))) := by
@@ -1090,6 +1193,7 @@ private theorem sphericalHecke_sub_one_eq {q : ℝ} (hq : 0 < q) (α : ℝ) :
   have h4 : q ^ ((1 : ℝ) / 2) * q ^ α = q ^ ((1 : ℝ) / 2 + α) := by rw [← Real.rpow_add hq]
   linear_combination -h4 + h2 + h3 - (q ^ α - q ^ ((1 : ℝ) / 2) - q ^ (-(1 : ℝ) / 2)) * h1
     - q ^ ((1 : ℝ) / 2 - α) * h3
+
 theorem sphericalHeckeEigenvalue_le_one_iff {q : ℝ} (hq : 1 < q) (α : ℝ) :
     sphericalHeckeEigenvalue q α ≤ 1 ↔ |α| ≤ 1 / 2 := by
   have hqpos : 0 < q := lt_trans zero_lt_one hq; have hm := Real.strictMono_rpow_of_base_gt_one hq
@@ -1102,6 +1206,7 @@ theorem sphericalHeckeEigenvalue_le_one_iff {q : ℝ} (hq : 1 < q) (α : ℝ) :
     fun h ↦ mul_nonpos_of_nonneg_of_nonpos (le_of_lt hpre) (by
       have := hm.monotone (show -(1 : ℝ) / 2 ≤ α by linarith [h.1]); have := hm.monotone h.2
       nlinarith)⟩
+
 theorem sphericalHeckeEigenvalue_lt_one_iff {q : ℝ} (hq : 1 < q) (α : ℝ) :
     sphericalHeckeEigenvalue q α < 1 ↔ |α| < 1 / 2 := by
   have hqpos : 0 < q := lt_trans zero_lt_one hq; have hm := Real.strictMono_rpow_of_base_gt_one hq
@@ -1142,6 +1247,7 @@ theorem unitary_sphericalHecke_exponent_le_half (ρ : Representation ℂ G V)
       exact (norm_inner_le_norm _ _).trans (by rw [hgi, hv₀, mul_one])).trans (by simp)
   exact (mul_le_mul_of_nonneg_left hsum_le (inv_nonneg.mpr (le_of_lt hq1_pos))).trans_eq
     (inv_mul_cancel₀ (ne_of_gt hq1_pos))
+
 /-- **Generic Sharpening of the Analytic Unitary Bound**: `|α| < 1/2`. -/
 theorem unitary_generic_sphericalHecke_exponent_lt_half (ρ : Representation ℂ G V)
     (hunit : ∀ g v w, ⟪ρ g v, ρ g w⟫_ℂ = ⟪v, w⟫_ℂ) {v₀ : V} (hv₀ : ‖v₀‖ = 1) {q : ℕ}
@@ -1159,6 +1265,7 @@ end TadicGenericUnitaryDual
 section ConcreteEvaluationsAndSharpness
 /-- Trivial unit-rank supercuspidal grading on `Unit`. -/
 @[expose] def unitCuspidalGrading : CuspidalGrading Unit := ⟨fun _ ↦ 1⟩
+
 private theorem pairwiseUnlinked_pair_of_not_linked {C : Type u} {A B : Segment C}
     (h : ¬ A.Linked B) : Multisegment.PairwiseUnlinked (A ::ₘ ({B} : Multisegment C)) := by
   intro Δ₁ Δ₂ rest heq hlink
@@ -1171,6 +1278,7 @@ private theorem pairwiseUnlinked_pair_of_not_linked {C : Type u} {A B : Segment 
   · exact h hlink
   · exact h hlink.symm
   · exact hlink.elim (fun p ↦ lt_irrefl _ p.2.2.1) (fun p ↦ lt_irrefl _ p.2.2.1)
+
 /-- Ground evaluation on `GL_2(F)` Steinberg. -/
 theorem gl2_steinberg_elemOp_and_order :
     let Δ₁ : Segment Unit := ⟨(), -(1 / 2), 0⟩; let Δ₂ : Segment Unit := ⟨(), 1 / 2, 0⟩
@@ -1190,6 +1298,7 @@ theorem gl2_steinberg_elemOp_and_order :
       unfold Multisegment.elemReplace; rw [hshift]; simp [Δ₁, Δ₂]⟩,
     by simp [Multisegment.degree, Segment.degree, Segment.len, unitCuspidalGrading],
     by simp [Multisegment.sumLenSq, Segment.len], by simp [Multisegment.sumLenSq, Segment.len]⟩
+
 /-- Ground evaluation on `GL_2(F)` complementary series at `α = 1/4`. -/
 theorem gl2_complementarySeries_quarter_genericUnitary :
     let Δ₀ : Segment Unit := ⟨(), 0, 0⟩
@@ -1220,12 +1329,14 @@ theorem gl2_complementarySeries_quarter_genericUnitary :
       · simp [Segment.shift, Segment.exponent, Δ₀]
       · simp [Multiset.mem_singleton.mp hΔ', Segment.shift, Segment.exponent, Δ₀],
     (sphericalHeckeEigenvalue_lt_one_iff (by norm_num) (1 / 4)).mpr (by norm_num)⟩
+
 /-- Non-semisimple 2-dimensional unipotent shear representation `(x, y) ↦ (x + n y, y)`. -/
 @[expose] def unipotentShearRep : Representation ℚ (Multiplicative ℤ) (ℚ × ℚ) where
   toFun g := ⟨⟨fun p ↦ (p.1 + ((Multiplicative.toAdd g : ℤ) : ℚ) * p.2, p.2),
       fun _ _ ↦ Prod.ext (by simp; ring) rfl⟩, fun _ _ ↦ Prod.ext (by simp; ring) rfl⟩
   map_one' := LinearMap.ext fun _ ↦ Prod.ext (by simp) rfl
   map_mul' _ _ := LinearMap.ext fun _ ↦ Prod.ext (by simp; ring) rfl
+
 private theorem isCoatom_of_ker_surj {G : Type*} [Group G] {ρ : Representation ℚ G (ℚ × ℚ)}
     (K : Subrepresentation ρ) (f : ℚ × ℚ →ₗ[ℚ] ℚ)
     (hker : K.toSubmodule = LinearMap.ker f) (hsurj : Function.Surjective f) : IsCoatom K := by
@@ -1240,6 +1351,7 @@ private theorem isCoatom_of_ker_surj {G : Type*} [Group G] {ρ : Representation 
     simp [mul_assoc, inv_mul_cancel₀ hfw]
   rw [show v = (v - (f v * (f w)⁻¹) • w) + (f v * (f w)⁻¹) • w by abel]
   exact M.toSubmodule.add_mem (hKM.le hsub) (M.toSubmodule.smul_mem _ hwM)
+
 /-- Ground evaluation on `unipotentShearRep`: unique coatom `ker(snd) = ℚ × {0}`. -/
 theorem gl2_unipotentShear_uniqueCosocle :
     let K₀ : Subrepresentation unipotentShearRep :=
@@ -1271,6 +1383,7 @@ theorem gl2_unipotentShear_uniqueCosocle :
         rw [show (a, b) = a • ((1 : ℚ), (0 : ℚ)) + b • ((0 : ℚ), (1 : ℚ)) by ext <;> simp]
         exact K.toSubmodule.add_mem (K.toSubmodule.smul_mem a h10)
           (K.toSubmodule.smul_mem b h01)⟩))).resolve_right fun hlt ↦ hK₀_co.1 (hK.2 K₀ hlt)⟩
+
 /-- **Drop-One Sharpness #1**: Dropping `jhMult ≤ 1` breaks unique cosocle (`ℚ × {0} ≠ {0} × ℚ`). -/
 theorem not_uniqueCosocle_trivial_plane :
     let ρ := Representation.trivial ℚ (Multiplicative ℤ) (ℚ × ℚ)
@@ -1283,6 +1396,7 @@ theorem not_uniqueCosocle_trivial_plane :
     isCoatom_of_ker_surj K₁ (LinearMap.snd ℚ ℚ ℚ) rfl (fun y ↦ ⟨(0, y), rfl⟩),
     isCoatom_of_ker_surj K₂ (LinearMap.fst ℚ ℚ ℚ) rfl (fun x ↦ ⟨(x, 0), rfl⟩),
     fun h ↦ one_ne_zero (show ((1 : ℚ), (0 : ℚ)) ∈ K₂ by rw [← h]; rfl)⟩
+
 /-- **Drop-One Sharpness #2**: Dropping `PairwiseUnlinked` breaks `|α| < 1/2` (rank-2 Speh). -/
 theorem speh_rank2_unitary_attains_half :
     let Δ₀ : Segment Unit := ⟨(), 0, 0⟩; let u : TadicUnitaryParam Unit := {TadicBlock.speh Δ₀ 2}
@@ -1300,6 +1414,7 @@ theorem speh_rank2_unitary_attains_half :
     by rw [hu, pairwiseUnlinked_spehMultisegment_iff Δ₀ (by norm_num)]; omega,
     by rw [hu, mem_spehMultisegment_iff]; exact ⟨⟨0, by norm_num⟩, by congr 1; norm_num⟩,
     by simp [Segment.shift, Segment.exponent, Δ₀]⟩
+
 /-- **Drop-One Sharpness #3**: Dropping unitarity breaks `|α| < 1/2` (`α = 3/4`, `q = 16`). -/
 theorem hermitian_generic_threeQuarters_not_unitary :
     let Δ₀ : Segment Unit := ⟨(), 0, 0⟩
@@ -1324,6 +1439,7 @@ theorem hermitian_generic_threeQuarters_not_unitary :
       rw [show |(2 : ℝ) * (3 / 4)| = 3 / 2 by norm_num] at habs; linarith),
     by rw [isComplementaryDeformable_iff_abs_lt_half Δ₀ Nat.zero_lt_one (3 / 4)]; norm_num,
     hval, by rw [hval]; norm_num⟩
+
 /-- **Drop-One Sharpness #4**: Dropping only Zelevinsky unitriangularity breaks ring injectivity
 even when `irr` is a `ℤ`-basis of `R = ZelevinskyRing Unit` and `std` is multiplicative. -/
 theorem not_injective_without_unitriangularity :

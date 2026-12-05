@@ -366,6 +366,7 @@ variable (S A) in
 /-- The additive subgroup $B^2_{\mathrm{R}}(S, A) \le (S \times S \to A)$ of $2$-coboundaries on
 $S$ with coefficients in $A$, defined as the range of `Shelf.twoCoboundaryAddHom S A`. -/
 def twoCoboundarySubgroup : AddSubgroup (S × S → A) := (twoCoboundaryAddHom S A).range
+
 /-- Definitional equality for `Shelf.twoCoboundarySubgroup`. -/
 lemma twoCoboundarySubgroup_def : twoCoboundarySubgroup S A = (twoCoboundaryAddHom S A).range := rfl
 
@@ -403,6 +404,7 @@ def rackCoboundarySubgroup : AddSubgroup (Shelf.rackTwoCocycleSubgroup S A) :=
 /-- The **second rack cohomology group** $H^2_{\mathrm{R}}(S, A) =
 Z^2_{\mathrm{R}}(S, A) / B^2_{\mathrm{R}}(S, A)$ of a shelf $S$ with coefficients in $A$. -/
 def RackH2 : Type _ := Shelf.rackTwoCocycleSubgroup S A ⧸ rackCoboundarySubgroup S A
+
 /-- Definitional equality for `Rack.RackH2`. -/
 lemma rackH2_def : RackH2 S A = (Shelf.rackTwoCocycleSubgroup S A ⧸ rackCoboundarySubgroup S A) :=
   rfl
@@ -415,6 +417,7 @@ instance instAddCommGroupRackH2 : AddCommGroup (RackH2 S A) :=
 $Z^2_{\mathrm{R}}(S, A) \to+ H^2_{\mathrm{R}}(S, A)$. -/
 def rackH2Class : Shelf.rackTwoCocycleSubgroup S A →+ RackH2 S A :=
   QuotientAddGroup.mk' (rackCoboundarySubgroup S A)
+
 /-- Definitional equality for `Rack.rackH2Class`. -/
 lemma rackH2Class_def : rackH2Class S A = QuotientAddGroup.mk' (rackCoboundarySubgroup S A) := rfl
 
@@ -472,6 +475,7 @@ variable (Q A) in
 /-- The **second quandle cohomology group** $H^2_{\mathrm{Q}}(Q, A) =
 Z^2_{\mathrm{Q}}(Q, A) / B^2_{\mathrm{R}}(Q, A)$ of a quandle $Q$ with coefficients in $A$. -/
 def QuandleH2 : Type _ := Shelf.quandleTwoCocycleSubgroup Q A ⧸ quandleCoboundarySubgroup Q A
+
 variable (Q A) in
 /-- Definitional equality for `Quandle.QuandleH2`. -/
 lemma quandleH2_def :
@@ -486,6 +490,7 @@ variable (Q A) in
 $Z^2_{\mathrm{Q}}(Q, A) \to+ H^2_{\mathrm{Q}}(Q, A)$. -/
 def quandleH2Class : Shelf.quandleTwoCocycleSubgroup Q A →+ QuandleH2 Q A :=
   QuotientAddGroup.mk' (quandleCoboundarySubgroup Q A)
+
 variable (Q A) in
 /-- Definitional equality for `Quandle.quandleH2Class`. -/
 lemma quandleH2Class_def :

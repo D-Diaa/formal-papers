@@ -64,23 +64,29 @@ namespace NumericalAnalysis
 section StateJump
 /-- Two-state interface jump `⟦a⟧ = aR - aL` from left state `aL` to right state `aR`. -/
 def stateJump {α : Type*} [Sub α] (aL aR : α) : α := aR - aL
+
 theorem stateJump_def {α : Type*} [Sub α] (aL aR : α) : stateJump aL aR = aR - aL := rfl
+
 @[simp, grind =]
 theorem stateJump_apply {α : Type*} [Sub α] (aL aR : α) : stateJump aL aR = aR - aL := rfl
 section Group
 variable {α : Type*} [AddCommGroup α]
 /-- On equal states, `stateJump a a = 0`. -/
 theorem stateJump_self (a : α) : stateJump a a = 0 := sub_self a
+
 /-- Swapping left and right states negates `stateJump`. -/
 theorem stateJump_swap (aL aR : α) : stateJump aR aL = -stateJump aL aR := (neg_sub aR aL).symm
+
 /-- Additivity of `stateJump`. -/
 theorem stateJump_add (aL aR bL bR : α) :
     stateJump (aL + bL) (aR + bR) = stateJump aL aR + stateJump bL bR := by
   simp only [stateJump_apply]; abel
+
 /-- Subtraction linearity of `stateJump`. -/
 theorem stateJump_sub (aL aR bL bR : α) :
     stateJump (aL - bL) (aR - bR) = stateJump aL aR - stateJump bL bR := by
   simp only [stateJump_apply]; abel
+
 /-- Negation linearity of `stateJump`. -/
 theorem stateJump_neg (aL aR : α) : stateJump (-aL) (-aR) = -stateJump aL aR := by
   simp only [stateJump_apply]; abel
@@ -89,6 +95,7 @@ end Group
 theorem stateJump_smul {R α : Type*} [Semiring R] [AddCommGroup α] [Module R α]
     (c : R) (aL aR : α) : stateJump (c • aL) (c • aR) = c • stateJump aL aR := by
   rw [stateJump_apply, stateJump_apply, smul_sub]
+
 /-- Constant-factor linearity of `stateJump` in a ring. -/
 theorem stateJump_const_mul {R : Type*} [Ring R] (c aL aR : R) :
     stateJump (c * aL) (c * aR) = c * stateJump aL aR := by
@@ -97,40 +104,52 @@ end StateJump
 section StateAvgAndCalculus
 /-- Two-state arithmetic mean `ā = (aL + aR) / 2` of real scalars `aL, aR`. -/
 noncomputable def stateAvg (aL aR : ℝ) : ℝ := (aL + aR) / 2
+
 theorem stateAvg_def (aL aR : ℝ) : stateAvg aL aR = (aL + aR) / 2 := rfl
+
 @[simp, grind =]
 theorem stateAvg_apply (aL aR : ℝ) : stateAvg aL aR = (aL + aR) / 2 := rfl
+
 /-- On equal states, `stateAvg a a = a`. -/
 theorem stateAvg_self (a : ℝ) : stateAvg a a = a := by rw [stateAvg_apply]; ring
+
 /-- Symmetry of the two-state arithmetic mean: `stateAvg aL aR = stateAvg aR aL`. -/
 theorem stateAvg_comm (aL aR : ℝ) : stateAvg aL aR = stateAvg aR aL := by
   rw [stateAvg_apply, stateAvg_apply, add_comm]
+
 /-- Additivity of `stateAvg`. -/
 theorem stateAvg_add (aL aR bL bR : ℝ) :
     stateAvg (aL + bL) (aR + bR) = stateAvg aL aR + stateAvg bL bR := by
   simp only [stateAvg_apply]; ring
+
 /-- Subtraction linearity of `stateAvg`. -/
 theorem stateAvg_sub (aL aR bL bR : ℝ) :
     stateAvg (aL - bL) (aR - bR) = stateAvg aL aR - stateAvg bL bR := by
   simp only [stateAvg_apply]; ring
+
 /-- Negation linearity of `stateAvg`. -/
 theorem stateAvg_neg (aL aR : ℝ) : stateAvg (-aL) (-aR) = -stateAvg aL aR := by
   simp only [stateAvg_apply]; ring
+
 /-- Constant-factor linearity of `stateAvg`. -/
 theorem stateAvg_const_mul (c aL aR : ℝ) :
     stateAvg (c * aL) (c * aR) = c * stateAvg aL aR := by
   simp only [stateAvg_apply]; ring
+
 /-- Strict positivity of `stateAvg aL aR` when `0 < aL` and `0 < aR`. -/
 theorem stateAvg_pos {aL aR : ℝ} (haL : 0 < aL) (haR : 0 < aR) : 0 < stateAvg aL aR := by
   rw [stateAvg_apply]; linarith
+
 /-- Strict negativity of `stateAvg aL aR` when `aL < 0` and `aR < 0`. -/
 theorem stateAvg_neg_of_neg {aL aR : ℝ} (haL : aL < 0) (haR : aR < 0) : stateAvg aL aR < 0 := by
   rw [stateAvg_apply]; linarith
+
 /-- Discrete Leibniz product rule: `⟦a * b⟧ = ā * ⟦b⟧ + b̄ * ⟦a⟧`. -/
 theorem stateJump_mul (aL aR bL bR : ℝ) :
     stateJump (aL * bL) (aR * bR) =
       stateAvg aL aR * stateJump bL bR + stateAvg bL bR * stateJump aL aR := by
   simp only [stateJump_apply, stateAvg_apply]; ring
+
 /-- Discrete square jump rule: `⟦a²⟧ = 2 * ā * ⟦a⟧`. -/
 theorem stateJump_sq (aL aR : ℝ) :
     stateJump (aL ^ 2) (aR ^ 2) = 2 * stateAvg aL aR * stateJump aL aR := by

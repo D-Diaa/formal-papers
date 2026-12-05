@@ -38,17 +38,21 @@ variable {α : Type*}
 `u` of which `w` is a prefix (for `w ≠ []`, bijective with decompositions `u = p ++ w ++ s`). -/
 noncomputable def subwordCount (w u : List (α × Bool)) : ℕ := by
   classical exact ((u.tails).filter (w <+: ·)).length
+
 /-- Definitional unfolding of `subwordCount`. -/
 theorem subwordCount_def (w u : List (α × Bool)) :
     subwordCount w u = by classical exact ((u.tails).filter (w <+: ·)).length := rfl
+
 private lemma subwordCount_eq_countP [DecidableEq α] (w u : List (α × Bool)) :
     subwordCount w u = u.tails.countP (fun s ↦ decide (w <+: s)) := by
   rw [subwordCount, List.countP_eq_length_filter]
   congr 2; ext s; exact Bool.eq_iff_iff.mpr (by simp)
+
 private lemma subwordCount_cons [DecidableEq α] (w : List (α × Bool)) (a : α × Bool)
     (l : List (α × Bool)) :
     subwordCount w (a :: l) = (if w <+: a :: l then 1 else 0) + subwordCount w l := by
   simp only [subwordCount_eq_countP, List.tails_cons, List.countP_cons, decide_eq_true_eq]; omega
+
 private lemma subwordCount_eq_card_filter [DecidableEq α] (w u : List (α × Bool)) :
     subwordCount w u = ((Finset.range (u.length + 1)).filter fun i ↦ w <+: u.drop i).card := by
   induction u with
@@ -69,6 +73,7 @@ private lemma subwordCount_eq_card_filter [DecidableEq α] (w u : List (α × Bo
 /-- A nonempty signed word `w` has `0` contiguous occurrences in the empty word `[]`. -/
 theorem subwordCount_nil_right {w : List (α × Bool)} (hw : w ≠ []) : subwordCount w [] = 0 := by
   classical simp [subwordCount_eq_countP, hw]
+
 private lemma subwordCount_le_invRev (w u : List (α × Bool)) :
     subwordCount w u ≤ subwordCount (invRev w) (invRev u) := by
   classical rw [subwordCount_eq_card_filter, subwordCount_eq_card_filter]
@@ -88,6 +93,7 @@ private lemma subwordCount_le_invRev (w u : List (α × Bool)) :
   · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hj₁ hj₂; dsimp only at heq
     have h1 := hj₁.2.length_le; have h2 := hj₂.2.length_le
     simp only [List.length_drop] at h1 h2; omega
+
 /-- Formal word inversion preserves contiguous subword counts:
 `subwordCount (invRev w) (invRev u) = subwordCount w u`. -/
 @[simp] theorem subwordCount_invRev (w u : List (α × Bool)) :
@@ -129,6 +135,7 @@ theorem brooksQuasimorphism_def (w : List (α × Bool)) (g : FreeGroup α) :
     brooksQuasimorphism w g =
       by classical exact (subwordCount w g.toWord : ℝ) - (subwordCount (invRev w) g.toWord : ℝ) :=
   rfl
+
 private lemma brooksWordDiff_eq [DecidableEq α] (w : List (α × Bool)) (g : FreeGroup α) :
     brooksQuasimorphism w g =
       (subwordCount w g.toWord : ℝ) - (subwordCount (invRev w) g.toWord : ℝ) := by
@@ -150,6 +157,7 @@ private lemma brooksWordDiff_eq [DecidableEq α] (w : List (α × Bool)) (g : Fr
   have h1 : subwordCount w (invRev g.toWord) = subwordCount (invRev w) g.toWord := by
     conv_lhs => rw [← invRev_invRev (L₁ := w), subwordCount_invRev]
   rw [h1, subwordCount_invRev]; ring
+
 private lemma exists_reduced_decomp_words {u v : List (α × Bool)}
     (hu : IsReduced u) (hv : IsReduced v) :
     ∃ x y t : List (α × Bool), u = x ++ t ∧ v = invRev t ++ y ∧ IsReduced (x ++ y) := by
@@ -171,6 +179,7 @@ private lemma exists_reduced_decomp_words {u v : List (α × Bool)}
           List.getLast?_singleton, List.head?_cons, Option.mem_def, Option.some.injEq] at hc hd
         subst hc hd; obtain ⟨a₁, a₂⟩ := a; obtain ⟨b₁, b₂⟩ := b
         dsimp only at heq ⊢; subst heq; cases a₂ <;> cases b₂ <;> simp_all
+
 private lemma exists_reduced_mul_decomp [DecidableEq α] (g h : FreeGroup α) :
     ∃ x y t : List (α × Bool),
       g.toWord = x ++ t ∧ h.toWord = invRev t ++ y ∧ (g * h).toWord = x ++ y ∧
@@ -183,14 +192,17 @@ private lemma exists_reduced_mul_decomp [DecidableEq α] (g h : FreeGroup α) :
       _ = mk (x ++ y) := by rw [← mul_mk]; group
   exact ⟨x, y, t, hg, hh, by rw [hmk, toWord_mk, hxy.reduce_eq],
     hg ▸ isReduced_toWord, hh ▸ isReduced_toWord, hxy⟩
+
 private noncomputable def signedSubwordCount (w u : List (α × Bool)) : ℝ :=
   (subwordCount w u : ℝ) - (subwordCount (invRev w) u : ℝ)
+
 private lemma signedSubwordCount_invRev (w u : List (α × Bool)) :
     signedSubwordCount w (invRev u) = -signedSubwordCount w u := by
   dsimp only [signedSubwordCount]
   have h1 : subwordCount w (invRev u) = subwordCount (invRev w) u := by
     conv_lhs => rw [← invRev_invRev (L₁ := w), subwordCount_invRev]
   rw [h1, subwordCount_invRev]; ring
+
 private lemma abs_signedSubwordCount_append_sub_le {w : List (α × Bool)} (hw : w ≠ [])
     (p q : List (α × Bool)) :
     |signedSubwordCount w (p ++ q) - signedSubwordCount w p - signedSubwordCount w q| ≤
@@ -237,6 +249,7 @@ theorem isQuasimorphismWith_brooksQuasimorphism {w : List (α × Bool)} (hw : w 
         signedSubwordCount w y),
     abs_sub (signedSubwordCount w (x ++ y) - signedSubwordCount w x - signedSubwordCount w y)
       (signedSubwordCount w (x ++ t) - signedSubwordCount w x - signedSubwordCount w t)]
+
 /-- Every nonempty signed word `w` defines a quasimorphism `brooksQuasimorphism w` on
 `FreeGroup α`. -/
 theorem isQuasimorphism_brooksQuasimorphism {w : List (α × Bool)} (hw : w ≠ []) :
@@ -275,6 +288,7 @@ theorem brooksCyclic_def (a b : α) :
       brooksQuasimorphism [(a, true), (b, true)] + brooksQuasimorphism [(b, true), (a, false)] +
         brooksQuasimorphism [(a, false), (b, false)] +
         brooksQuasimorphism [(b, false), (a, true)] := rfl
+
 /-- `brooksPair a b` is a quasimorphism on `FreeGroup α`. -/
 theorem isQuasimorphism_brooksPair (a b : α) : Group.IsQuasimorphism (brooksPair a b) :=
   isQuasimorphism_brooksQuasimorphism (by simp)
@@ -285,6 +299,7 @@ theorem isQuasimorphism_brooksCyclic (a b : α) : Group.IsQuasimorphism (brooksC
     (isQuasimorphism_brooksQuasimorphism (by simp))).add
     (isQuasimorphism_brooksQuasimorphism (by simp))).add
     (isQuasimorphism_brooksQuasimorphism (by simp))
+
 private lemma subwordCount_append_pair [DecidableEq α] (x y : α × Bool) (p q : List (α × Bool)) :
     subwordCount [x, y] (p ++ q) = subwordCount [x, y] p + subwordCount [x, y] q +
         if p.getLast? = some x ∧ q.head? = some y then 1 else 0 := by
@@ -307,13 +322,16 @@ private lemma subwordCount_append_pair [DecidableEq α] (x y : α × Bool) (p q 
     | cons b p' =>
       simp only [List.cons_append, List.cons_prefix_cons, List.nil_prefix, and_true,
         List.getLast?_cons_cons]; omega
+
 private def twoRedJoin (u v : Option (Option Bool × Bool)) : Bool :=
   match u, v with
   | some (some i, s), some (some j, t) => !(i == j && s == !t)
   | _, _ => true
+
 private def twoDeltaPair (u v : Option (Option Bool × Bool)) : ℤ :=
   (if u = some (some false, true) ∧ v = some (some true, true) then 1 else 0) -
   (if u = some (some true, false) ∧ v = some (some false, false) then 1 else 0)
+
 private def twoDeltaCyc (u v : Option (Option Bool × Bool)) : ℤ :=
   twoDeltaPair u v +
   ((if u = some (some true, true) ∧ v = some (some false, false) then 1 else 0) -
@@ -322,9 +340,11 @@ private def twoDeltaCyc (u v : Option (Option Bool × Bool)) : ℤ :=
    (if u = some (some true, true) ∧ v = some (some false, true) then 1 else 0)) +
   ((if u = some (some true, false) ∧ v = some (some false, true) then 1 else 0) -
    (if u = some (some false, false) ∧ v = some (some true, true) then 1 else 0))
+
 private lemma two_pair_junction_le :
     ∀ u v : Option (Option Bool × Bool), twoRedJoin u v = true → |twoDeltaPair u v| ≤ 1 := by
   decide
+
 private lemma two_pair_triple_le :
     ∀ (u v : Option (Option Bool × Bool)) (t1 : Option Bool × Bool),
       twoRedJoin u (some t1) = true → twoRedJoin (some (t1.1, !t1.2)) v = true →
@@ -332,9 +352,11 @@ private lemma two_pair_triple_le :
       |twoDeltaPair u v - twoDeltaPair u (some t1) -
         twoDeltaPair (some (t1.1, !t1.2)) v| ≤ 1 := by
   rintro (_ | ⟨_ | (_ | _), _ | _⟩) <;> decide
+
 private lemma two_cyc_junction_le :
     ∀ u v : Option (Option Bool × Bool), twoRedJoin u v = true → |twoDeltaCyc u v| ≤ 2 := by
   decide
+
 private lemma two_cyc_triple_le :
     ∀ (u v : Option (Option Bool × Bool)) (t1 : Option Bool × Bool),
       twoRedJoin u (some t1) = true → twoRedJoin (some (t1.1, !t1.2)) v = true →
@@ -342,8 +364,10 @@ private lemma two_cyc_triple_le :
       |twoDeltaCyc u v - twoDeltaCyc u (some t1) -
         twoDeltaCyc (some (t1.1, !t1.2)) v| ≤ 2 := by
   rintro (_ | ⟨_ | (_ | _), _ | _⟩) <;> decide
+
 private def encodeTwoGen [DecidableEq α] (a b : α) : α × Bool → Option Bool × Bool
   | (c, s) => (if c = a then some false else if c = b then some true else none, s)
+
 private lemma encodeTwoGen_some_iff [DecidableEq α] {a b : α} (hab : a ≠ b)
     (u : Option (α × Bool)) (s : Bool) :
     (u.map (encodeTwoGen a b) = some (some false, s) ↔ u = some (a, s)) ∧
@@ -361,6 +385,7 @@ private lemma encodeTwoGen_some_iff [DecidableEq α] {a b : α} (hab : a ≠ b)
       · by_cases hcb : c = b
         · subst hcb; simp [hab.symm]
         · simp [hca, hcb]
+
 private lemma twoRedJoin_encode [DecidableEq α] {a b : α} (hab : a ≠ b) {p q : List (α × Bool)}
     (hpq : IsReduced (p ++ q)) :
     twoRedJoin (p.getLast?.map (encodeTwoGen a b)) (q.head?.map (encodeTwoGen a b)) = true := by
@@ -386,6 +411,7 @@ private lemma twoRedJoin_encode [DecidableEq α] {a b : α} (hab : a ≠ b) {p q
               cases s₁ <;> cases s₂ <;> simp_all [twoRedJoin]
             · simp [twoRedJoin, hc1b, hc2a, hc2b, hab.symm]
         · simp [twoRedJoin, hc1a, hc1b]
+
 private lemma signedSubwordCount_pair_append [DecidableEq α] (x₁ y₁ : α × Bool)
     (p q : List (α × Bool)) :
     signedSubwordCount [x₁, y₁] (p ++ q) - signedSubwordCount [x₁, y₁] p -
@@ -398,6 +424,7 @@ private lemma signedSubwordCount_pair_append [DecidableEq α] (x₁ y₁ : α ×
   rw [hinv, subwordCount_append_pair x₁ y₁ p q,
     subwordCount_append_pair (y₁.1, !y₁.2) (x₁.1, !x₁.2) p q]
   push_cast; split_ifs <;> ring
+
 private lemma reduce_junction_bound [DecidableEq α] {a b : α} (hab : a ≠ b)
     (F : List (α × Bool) → ℝ) (Δ : Option (Option Bool × Bool) → Option (Option Bool × Bool) → ℤ)
     (B : ℤ)
@@ -430,6 +457,7 @@ private lemma reduce_junction_bound [DecidableEq α] {a b : α} (hab : a ≠ b)
     have hj1 := twoRedJoin_encode hab hxt; rw [List.head?_cons, Option.map_some] at hj1
     have hj2 := twoRedJoin_encode hab hty; rw [hinv_last, henc_inv] at hj2
     exact_mod_cast htriple _ _ (encodeTwoGen a b d) hj1 hj2 (twoRedJoin_encode hab hxy)
+
 private lemma isQuasimorphismWith_one_brooksPair {a b : α} (hab : a ≠ b) :
     Group.IsQuasimorphismWith 1 (brooksPair a b) := by
   classical
@@ -469,6 +497,7 @@ theorem quasimorphismDefect_homogenize_brooksPair_le {a b : α} (hab : a ≠ b) 
     Group.quasimorphismDefect (Group.homogenizeQuasimorphism (brooksPair a b)) ≤ 2 := by
   have hle := Group.quasimorphismDefect_homogenizeQuasimorphism_le (brooksPair a b)
   rw [quasimorphismDefect_brooksPair hab] at hle; linarith
+
 private lemma isQuasimorphismWith_two_brooksCyclic {a b : α} (hab : a ≠ b) :
     Group.IsQuasimorphismWith 2 (brooksCyclic a b) := by
   classical
@@ -537,6 +566,7 @@ theorem quasimorphismDefect_brooksCyclic {a b : α} (hab : a ≠ b) :
     simp [brooksCyclic_def, brooksWordDiff_eq, hh_word, invRev, subwordCount_cons,
       subwordCount_nil_right, hab, hab.symm]; norm_num
   rw [eval_gh, eval_g, eval_h] at hlow; norm_num at hlow; exact hlow
+
 private lemma isReduced_replicate_flatten {L : List (α × Bool)} (n : ℕ) (hL : IsReduced L)
     (hjoin : ∀ x ∈ L.getLast?, ∀ y ∈ L.head?, x.1 = y.1 → x.2 = y.2) :
     IsReduced (List.replicate n L).flatten := by
@@ -552,6 +582,7 @@ private lemma isReduced_replicate_flatten {L : List (α × Bool)} (n : ℕ) (hL 
       cases L with
       | nil => simp at hx
       | cons _ _ => simpa using hy
+
 private lemma subwordCount_replicate_pair [DecidableEq α] (x₁ y₁ : α × Bool)
     {L : List (α × Bool)} (hL : L ≠ []) (n : ℕ) :
     subwordCount [x₁, y₁] (List.replicate n L).flatten = n * subwordCount [x₁, y₁] L +
@@ -568,6 +599,7 @@ private lemma subwordCount_replicate_pair [DecidableEq α] (x₁ y₁ : α × Bo
         | nil => contradiction
         | cons _ _ => simp [List.replicate_succ]
       rw [hhead, Nat.add_one_mul (m + 1)]; split_ifs <;> omega
+
 private lemma subwordCount_replicate_single (x y c : α × Bool)
     (hxy : x ≠ y) (n : ℕ) : subwordCount [x, y] (List.replicate n c) = 0 := by
   classical
@@ -578,6 +610,7 @@ private lemma subwordCount_replicate_single (x y c : α × Bool)
   simp only [List.getLast?_singleton, List.head?_cons, Option.some.injEq, hc0, mul_zero,
     zero_add, ite_eq_right_iff]
   rintro ⟨rfl, rfl⟩; exact (hxy rfl).elim
+
 private lemma homogenize_brooksPair_of_gen {a b c : α} (hab : a ≠ b) :
     Group.homogenizeQuasimorphism (brooksPair a b) (of c) = 0 := by
   classical
@@ -618,6 +651,7 @@ theorem homogenize_brooksPair_mul {a b : α} (hab : a ≠ b) :
   refine tendsto_nhds_unique ((isQuasimorphism_brooksPair a b).tendsto_homogenizeQuasimorphism _)
     ((tendsto_const_nhds (x := (1 : ℝ))).congr' ((eventually_ne_atTop 0).mono fun n hn ↦ ?_))
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn; simp [heval n, div_self hn0]
+
 private lemma toWord_commutator_pow [DecidableEq α] {a b : α} (hab : a ≠ b) (n : ℕ) :
     ((⁅of a, of b⁆ : FreeGroup α) ^ n).toWord =
       (List.replicate n [(a, true), (b, true), (a, false), (b, false)]).flatten := by

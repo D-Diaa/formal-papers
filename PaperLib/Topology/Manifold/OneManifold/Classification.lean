@@ -72,6 +72,7 @@ namespace PaperLib.ModelWithCorners
 section WithBoundaryClassification
 
 private def nhdsZeroIoo : Filter (Set.Ioo (0 : ℝ) 1) := Filter.comap Subtype.val (𝓝[>] (0 : ℝ))
+
 private def nhdsOneIoo : Filter (Set.Ioo (0 : ℝ) 1) := Filter.comap Subtype.val (𝓝[<] (1 : ℝ))
 
 private lemma neBot_nhdsZeroIoo : nhdsZeroIoo.NeBot :=

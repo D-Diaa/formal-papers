@@ -58,17 +58,29 @@ theorem nCut_def (q : ℕ) :
   rfl
 
 @[simp] theorem nCut_two : nCut 2 = 41 := by rfl
+
 @[simp] theorem nCut_three : nCut 3 = 26 := by rfl
+
 @[simp] theorem nCut_four : nCut 4 = 21 := by rfl
+
 @[simp] theorem nCut_five : nCut 5 = 17 := by rfl
+
 @[simp] theorem nCut_seven : nCut 7 = 14 := by rfl
+
 @[simp] theorem nCut_eight : nCut 8 = 13 := by rfl
+
 @[simp] theorem nCut_nine : nCut 9 = 13 := by rfl
+
 @[simp] theorem nCut_eleven : nCut 11 = 12 := by rfl
+
 @[simp] theorem nCut_thirteen : nCut 13 = 11 := by rfl
+
 @[simp] theorem nCut_sixteen : nCut 16 = 10 := by rfl
+
 @[simp] theorem nCut_seventeen : nCut 17 = 10 := by rfl
+
 @[simp] theorem nCut_nineteen : nCut 19 = 9 := by rfl
+
 @[simp] theorem nCut_twentyThree : nCut 23 = 8 := by rfl
 
 end Cutoff
@@ -115,7 +127,9 @@ private lemma primes18_gap_not_prime (j : Fin 17) (m : ℕ)
   omega
 
 private def primes3To16 : List ℕ := (primes18.drop 3).take 14
+
 private lemma primes3To16_length : primes3To16.length = 14 := by decide
+
 private lemma primes3To16_pos : ∀ x ∈ primes3To16, 0 < x := by decide
 
 private lemma primes3To16_getElem (k : ℕ) (hk : k < 14) :

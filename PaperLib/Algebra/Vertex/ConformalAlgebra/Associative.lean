@@ -42,17 +42,22 @@ namespace ConformalAlgebra
 
 /-- First spectral indeterminate `λ` in `2`-parameter conformal space `Fin 2`. -/
 def lam₂ (R : Type*) [CommRing R] : (MvPolynomial (Fin 2) R)[X] := C (MvPolynomial.X 0)
+
 /-- Second spectral indeterminate `μ` in `2`-parameter conformal space `Fin 2`. -/
 def mu₂ (R : Type*) [CommRing R] : (MvPolynomial (Fin 2) R)[X] := C (MvPolynomial.X 1)
+
 /-- Translation indeterminate `∂` in `2`-parameter conformal space `Fin 2`. -/
 def partial₂ (R : Type*) [CommRing R] : (MvPolynomial (Fin 2) R)[X] := Polynomial.X
 
 /-- First spectral indeterminate `λ` in `3`-parameter conformal space `Fin 3`. -/
 def lam₃ (R : Type*) [CommRing R] : (MvPolynomial (Fin 3) R)[X] := C (MvPolynomial.X 0)
+
 /-- Second spectral indeterminate `μ` in `3`-parameter conformal space `Fin 3`. -/
 def mu₃ (R : Type*) [CommRing R] : (MvPolynomial (Fin 3) R)[X] := C (MvPolynomial.X 1)
+
 /-- Third spectral indeterminate `γ` in `3`-parameter conformal space `Fin 3`. -/
 def gam₃ (R : Type*) [CommRing R] : (MvPolynomial (Fin 3) R)[X] := C (MvPolynomial.X 2)
+
 /-- Translation indeterminate `∂` in `3`-parameter conformal space `Fin 3`. -/
 def partial₃ (R : Type*) [CommRing R] : (MvPolynomial (Fin 3) R)[X] := Polynomial.X
 
@@ -61,11 +66,17 @@ section StandardOperators
 variable {R τ : Type*} [CommRing R]
 
 theorem lam₂_def : lam₂ R = C (MvPolynomial.X 0) := by rfl
+
 theorem mu₂_def : mu₂ R = C (MvPolynomial.X 1) := by rfl
+
 theorem partial₂_def : partial₂ R = Polynomial.X := by rfl
+
 theorem lam₃_def : lam₃ R = C (MvPolynomial.X 0) := by rfl
+
 theorem mu₃_def : mu₃ R = C (MvPolynomial.X 1) := by rfl
+
 theorem gam₃_def : gam₃ R = C (MvPolynomial.X 2) := by rfl
+
 theorem partial₃_def : partial₃ R = Polynomial.X := by rfl
 
 @[simp]

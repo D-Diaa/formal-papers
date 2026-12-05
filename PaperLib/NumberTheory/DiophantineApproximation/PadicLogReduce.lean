@@ -32,6 +32,7 @@ namespace NumberTheory.DiophantineApproximation.PadicLogReduce
 
 /-- Effective cyclic order divisor $g_0 = \gcd(g, 2)$ at $p = 2$ and $\gcd(g, p - 1)$ otherwise. -/
 def effOrder (p g : ℕ) : ℕ := if p = 2 then Nat.gcd g 2 else Nat.gcd g (p - 1)
+
 /-- Positivity, upper bound, and divisibility of `effOrder p g` for prime $p$ and $g \ge 1$. -/
 theorem effOrder_bounds {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) :
     1 ≤ effOrder p g ∧ effOrder p g ≤ g ∧ effOrder p g ∣ g := by
@@ -41,6 +42,7 @@ theorem effOrder_bounds {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) :
       Nat.le_of_dvd hg (Nat.gcd_dvd_left g 2), Nat.gcd_dvd_left g 2⟩
   · exact ⟨Nat.pos_of_ne_zero (Nat.gcd_ne_zero_right (Nat.sub_ne_zero_of_lt hp.one_lt)),
       Nat.le_of_dvd hg (Nat.gcd_dvd_left g (p - 1)), Nat.gcd_dvd_left g (p - 1)⟩
+
 /-- For odd primes $p \ge 3$ and $g \ge 1$, `effOrder p g` is coprime to $p$ and at most $p - 1$. -/
 theorem effOrder_odd_prime {p g : ℕ} (hp : p.Prime) (_hg : 1 ≤ g) (hp3 : 3 ≤ p) :
     Nat.Coprime p (effOrder p g) ∧ effOrder p g ≤ p - 1 := by
@@ -48,13 +50,16 @@ theorem effOrder_odd_prime {p g : ℕ} (hp : p.Prime) (_hg : 1 ≤ g) (hp3 : 3 �
   have hle : Nat.gcd g (p - 1) ≤ p - 1 := Nat.le_of_dvd (by omega) (Nat.gcd_dvd_right g (p - 1))
   have hpos : 0 < Nat.gcd g (p - 1) := Nat.pos_of_ne_zero (Nat.gcd_ne_zero_right (by omega))
   exact ⟨hp.coprime_iff_not_dvd.mpr fun hdvd ↦ absurd (Nat.le_of_dvd hpos hdvd) (by omega), hle⟩
+
 /-- At $p = 2$ and $g \ge 1$, `effOrder 2 g` is either $1$ or $2$. -/
 theorem effOrder_two {g : ℕ} (_hg : 1 ≤ g) : effOrder 2 g = 1 ∨ effOrder 2 g = 2 :=
   (show effOrder 2 g = Nat.gcd g 2 by simp [effOrder]) ▸
     (Nat.dvd_prime Nat.prime_two).mp (Nat.gcd_dvd_right g 2)
+
 /-- Closed ground evaluations of `effOrder` at $(2, 3)$ and $(7, 6)$. -/
 theorem effOrder_two_three_and_seven_six : effOrder 2 3 = 1 ∧ effOrder 7 6 = 6 :=
   ⟨by simp [effOrder, show Nat.gcd 3 2 = 1 by norm_num], by simp [effOrder]⟩
+
 private theorem le_padicValRat_finset_sum {ι : Type*} {p : ℕ} (hp : p.Prime) (c : ℤ) (s : Finset ι)
     (f : ι → ℚ) (hf : ∀ i ∈ s, f i ≠ 0 → c ≤ padicValRat p (f i)) (hsum : ∑ i ∈ s, f i ≠ 0) :
     c ≤ padicValRat p (∑ i ∈ s, f i) := by
@@ -73,6 +78,7 @@ private theorem le_padicValRat_finset_sum {ι : Type*} {p : ℕ} (hp : p.Prime) 
       exact (le_min (hf a (Finset.mem_insert_self a s) ha0)
         (ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)) hs0)).trans
         (padicValRat.min_le_padicValRat_add hsum)
+
 private theorem rat_unit_of_sub_one_pos {p : ℕ} (hp : p.Prime) {q : ℚ}
     (h : q = 1 ∨ 1 ≤ padicValRat p (q - 1)) : q ≠ 0 ∧ padicValRat p q = 0 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -82,6 +88,7 @@ private theorem rat_unit_of_sub_one_pos {p : ℕ} (hp : p.Prime) {q : ℚ}
     omega
   · rw [show 1 - q = -(q - 1) by ring, padicValRat.neg]
     omega
+
 private theorem exists_zmod_unit {p m : ℕ} (hp : p.Prime) {q : ℚ} (hq : q ≠ 0)
     (hv : padicValRat p q = 0) : IsUnit (q.den : ZMod (p ^ m)) ∧ ∃ u : (ZMod (p ^ m))ˣ,
       (u : ZMod (p ^ m)) * (q.den : ZMod (p ^ m)) = (q.num : ZMod (p ^ m)) := by
@@ -100,6 +107,7 @@ private theorem exists_zmod_unit {p m : ℕ} (hp : p.Prime) {q : ℚ} (hq : q �
         exact hu_abs.neg
   refine ⟨hud ▸ ud.isUnit, un * ud⁻¹, ?_⟩
   rw [Units.val_mul, hun, ← hud, mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one]
+
 private theorem zmod_unit_eq_one_iff {p m : ℕ} (hp : p.Prime) {q : ℚ} (hq : q ≠ 0)
     (hv : padicValRat p q = 0) {u : (ZMod (p ^ m))ˣ}
     (hu : (u : ZMod (p ^ m)) * (q.den : ZMod (p ^ m)) = (q.num : ZMod (p ^ m))) :
@@ -125,6 +133,7 @@ private theorem zmod_unit_eq_one_iff {p m : ℕ} (hp : p.Prime) {q : ℚ} (hq : 
       padicValRat.of_nat, multiplicity_eq_zero_of_not_dvd hndvd_den, Nat.cast_zero, sub_zero,
       padicValInt, Int.ofNat_dvd_left, multiplicity_dvd_iff_le (Int.natAbs_ne_zero.mpr hnumZ_ne)]
     exact_mod_cast Iff.rfl
+
 private theorem zmod_unit_mul {p m : ℕ} (hp : p.Prime) {x y : ℚ} (hx : x ≠ 0)
     (hvx : padicValRat p x = 0) (hy : y ≠ 0) (hvy : padicValRat p y = 0) {ux uy : (ZMod (p ^ m))ˣ}
     (hux : (ux : ZMod (p ^ m)) * (x.den : ZMod (p ^ m)) = (x.num : ZMod (p ^ m)))
@@ -147,6 +156,7 @@ private theorem zmod_unit_mul {p m : ℕ} (hp : p.Prime) {x y : ℚ} (hx : x ≠
   rw [Units.val_mul]
   exact ((exists_zmod_unit (m := m) hp hx hvx).1.mul
     (exists_zmod_unit (m := m) hp hy hvy).1).mul_right_cancel (by linear_combination -hcrossM)
+
 private theorem zmod_unit_pow {p m : ℕ} (hp : p.Prime) {x : ℚ} (hx : x ≠ 0)
     (hvx : padicValRat p x = 0) {ux : (ZMod (p ^ m))ˣ}
     (hux : (ux : ZMod (p ^ m)) * (x.den : ZMod (p ^ m)) = (x.num : ZMod (p ^ m))) (n : ℕ) :
@@ -157,6 +167,7 @@ private theorem zmod_unit_pow {p m : ℕ} (hp : p.Prime) {x : ℚ} (hx : x ≠ 0
   | zero => simp
   | succ n ih => exact pow_succ ux n ▸ pow_succ x n ▸
       zmod_unit_mul hp (pow_ne_zero n hx) (by rw [padicValRat.pow, hvx, mul_zero]) hx hvx ih hux
+
 private theorem zmod_unit_zpow {p m : ℕ} (hp : p.Prime) {x : ℚ} (hx : x ≠ 0)
     (hvx : padicValRat p x = 0) {ux : (ZMod (p ^ m))ˣ}
     (hux : (ux : ZMod (p ^ m)) * (x.den : ZMod (p ^ m)) = (x.num : ZMod (p ^ m))) (k : ℤ) :
@@ -174,6 +185,7 @@ private theorem zmod_unit_zpow {p m : ℕ} (hp : p.Prime) {x : ℚ} (hx : x ≠ 
     rw [← zpow_add₀ hx, add_neg_cancel, zpow_zero] at hprod
     rwa [← show uy = ux ^ (-(n : ℤ)) by
       rw [zpow_neg, ← eq_inv_of_mul_eq_one_right (Units.ext (by simpa using hprod))]]
+
 private theorem zmod_units_pow_ord {p m : ℕ} (hp : p.Prime) (hm : m = if p = 2 then 2 else 1)
     (u : (ZMod (p ^ m))ˣ) : u ^ (if p = 2 then 2 else p - 1) = 1 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -188,6 +200,7 @@ private theorem zmod_units_pow_ord {p m : ℕ} (hp : p.Prime) (hm : m = if p = 2
   · obtain rfl : m = 1 := by simp [hm, hp2]
     rw [Nat.totient_prime_pow_succ hp 0, pow_zero, one_mul] at hpow
     simpa [hp2] using hpow
+
 private theorem ord_pow_effOrder_raw {p g : ℕ} (hp : p.Prime) (_hg : 1 ≤ g) {α : ℚ} (hα : α ≠ 0)
     (hv : padicValRat p α = 0)
     (hord : α ^ g = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (α ^ g - 1)) :
@@ -206,6 +219,7 @@ private theorem ord_pow_effOrder_raw {p g : ℕ} (hp : p.Prime) (_hg : 1 ≤ g) 
     (zmod_unit_pow hp hα hv hu (effOrder p g))).mp (heff_eq ▸ orderOf_dvd_iff_pow_eq_one.mp
       (Nat.dvd_gcd (orderOf_dvd_iff_pow_eq_one.mpr hug)
         (orderOf_dvd_iff_pow_eq_one.mpr (zmod_units_pow_ord hp rfl u))))
+
 /-- Order reduction at odd primes $p \ge 3$: preserves $\alpha^{g_0} \ne 1$ and $v_p \ge 1$. -/
 theorem padicValRat_pow_effOrder_odd {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) (hp3 : 3 ≤ p) {α : ℚ}
     (hα : α ≠ 0) (hv : padicValRat p α = 0) (hg_ne : α ^ g - 1 ≠ 0)
@@ -217,6 +231,7 @@ theorem padicValRat_pow_effOrder_odd {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) (
   have hp2 : p ≠ 2 := by omega
   exact ⟨hg0_ne, by simpa [hp2] using (ord_pow_effOrder_raw hp hg hα hv
     (Or.inr (by simpa [hp2] using hord))).resolve_left fun h1 ↦ hg0_ne (sub_eq_zero.mpr h1)⟩
+
 /-- Order reduction at $p = 2$: preserves $\alpha^{g_0} \ne 1$ and $v_2 \ge 2$. -/
 theorem padicValRat_pow_effOrder_two {g : ℕ} (hg : 1 ≤ g) {α : ℚ} (hα : α ≠ 0)
     (hv : padicValRat 2 α = 0) (hg_ne : α ^ g - 1 ≠ 0) (hord : 2 ≤ padicValRat 2 (α ^ g - 1)) :
@@ -226,6 +241,7 @@ theorem padicValRat_pow_effOrder_two {g : ℕ} (hg : 1 ≤ g) {α : ℚ} (hα : 
     hg_ne (by rw [hq, pow_mul, sub_eq_zero.mp h0, one_pow, sub_self])
   exact ⟨hg0_ne, by simpa using (ord_pow_effOrder_raw Nat.prime_two hg hα hv
     (Or.inr (by simpa using hord))).resolve_left fun h1 ↦ hg0_ne (sub_eq_zero.mpr h1)⟩
+
 /-- Paired Bugeaud--Laurent order reduction from $g$ to `effOrder p g` for $p$-adic units. -/
 theorem effOrder_pair_preserve {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) {α₁ α₂ : ℚ}
     (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0) (hv₁ : padicValRat p α₁ = 0) (hv₂ : padicValRat p α₂ = 0)
@@ -241,8 +257,10 @@ theorem effOrder_pair_preserve {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) {α₁ 
   subst hp2
   exact ⟨(padicValRat_pow_effOrder_two hg hα₁ hv₁ hne₁ (heven rfl).1).2,
     (padicValRat_pow_effOrder_two hg hα₂ hv₂ hne₂ (heven rfl).2).2⟩
+
 private theorem one_le_ordBound (p : ℕ) : (1 : ℤ) ≤ if p = 2 then 2 else 1 :=
   if h : p = 2 then by simp [h] else by simp [h]
+
 private theorem ordPred_mul {p : ℕ} (hp : p.Prime) {x y : ℚ}
     (hx : x = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (x - 1))
     (hy : y = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (y - 1)) :
@@ -261,6 +279,7 @@ private theorem ordPred_mul {p : ℕ} (hp : p.Prime) {x y : ℚ}
     rw [hxy_sub]
     exact (le_min (by rwa [padicValRat.mul hx1_ne hy_u.1, hy_u.2, add_zero]) hyv).trans
       (padicValRat.min_le_padicValRat_add (hxy_sub ▸ sub_ne_zero.mpr hxy1))
+
 private theorem ordPred_inv {p : ℕ} (hp : p.Prime) {x : ℚ}
     (hx : x = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (x - 1)) :
     x⁻¹ = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (x⁻¹ - 1) := by
@@ -274,11 +293,13 @@ private theorem ordPred_inv {p : ℕ} (hp : p.Prime) {x : ℚ}
       ring,
     padicValRat.mul (neg_ne_zero.mpr hx_ne1) (inv_ne_zero hx_u.1), padicValRat.neg, padicValRat.inv,
     hx_u.2, neg_zero, add_zero]
+
 private theorem ordPred_pow {p : ℕ} (hp : p.Prime) {x : ℚ}
     (hx : x = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (x - 1)) :
     ∀ n : ℕ, x ^ n = 1 ∨ (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (x ^ n - 1)
   | 0 => Or.inl (pow_zero x)
   | n + 1 => pow_succ x n ▸ ordPred_mul hp (ordPred_pow hp hx n) hx
+
 /-- Dividing positive exponents $b_1, b_2 \ge 1$ by $\gcd(b_1, b_2)$ yields coprime quotients. -/
 theorem coprime_exp_bounds {b₁ b₂ : ℕ} (hb₁ : 1 ≤ b₁) (hb₂ : 1 ≤ b₂) :
     1 ≤ b₁ / Nat.gcd b₁ b₂ ∧ 1 ≤ b₂ / Nat.gcd b₁ b₂ ∧
@@ -287,6 +308,7 @@ theorem coprime_exp_bounds {b₁ b₂ : ℕ} (hb₁ : 1 ≤ b₁) (hb₂ : 1 ≤
   ⟨Nat.div_pos (Nat.le_of_dvd hb₁ (Nat.gcd_dvd_left b₁ b₂)) hd_pos,
     Nat.div_pos (Nat.le_of_dvd hb₂ (Nat.gcd_dvd_right b₁ b₂)) hd_pos,
     Nat.coprime_div_gcd_div_gcd hd_pos⟩
+
 /-- Exact $p$-primary and coprime factorization $b_i = p^k d_0 c_i$ with $p \nmid d_0$. -/
 theorem coprime_exp_decomp {p b₁ b₂ : ℕ} (hp : p.Prime) (hb₁ : 1 ≤ b₁) (_hb₂ : 1 ≤ b₂) :
     ¬ p ∣ (Nat.gcd b₁ b₂ / p ^ padicValNat p (Nat.gcd b₁ b₂)) ∧
@@ -303,6 +325,7 @@ theorem coprime_exp_decomp {p b₁ b₂ : ℕ} (hp : p.Prime) (hb₁ : 1 ≤ b�
     ⟨m, by rw [← Nat.padicValNat_def, pow_succ, mul_assoc, ← hm, hd0_mul]⟩,
     hd0_mul.symm ▸ (Nat.mul_div_cancel' (Nat.gcd_dvd_left b₁ b₂)).symm,
     hd0_mul.symm ▸ (Nat.mul_div_cancel' (Nat.gcd_dvd_right b₁ b₂)).symm⟩
+
 private theorem padicValRat_pow_dvd_le {p e n : ℕ} (hp : p.Prime) {u : ℚ} (_hu : u ≠ 0)
     (hv : padicValRat p u = 0) (hdvd : e ∣ n) (hne : u ^ n - 1 ≠ 0) :
     padicValRat p (u ^ e - 1) ≤ padicValRat p (u ^ n - 1) := by
@@ -314,6 +337,7 @@ private theorem padicValRat_pow_dvd_le {p e n : ℕ} (hp : p.Prime) {u : ℚ} (_
   rw [padicValRat.mul hsum_ne hue_ne]
   linarith [le_padicValRat_finset_sum hp 0 (Finset.range q) (fun i ↦ (u ^ e) ^ i)
     (fun i _ _ ↦ by rw [padicValRat.pow, padicValRat.pow, hv, mul_zero, mul_zero]) hsum_ne]
+
 private theorem padicValRat_pow_coprime_eq {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
     (hndvd : ¬ p ∣ n) {u : ℚ} (hu : u ≠ 0) (hv : padicValRat p u = 0) (hu1 : u ≠ 1)
     (hord : 1 ≤ padicValRat p (u - 1)) :
@@ -338,6 +362,7 @@ private theorem padicValRat_pow_coprime_eq {p n : ℕ} (hp : p.Prime) (hn : 1 �
   have hfac : u ^ n - 1 = S * (u - 1) := (geom_sum_mul u n).symm
   refine ⟨fun h1 ↦ mul_ne_zero hS_ne_val.1 (sub_ne_zero.mpr hu1) (hfac ▸ sub_eq_zero.mpr h1), ?_⟩
   rw [hfac, padicValRat.mul hS_ne_val.1 (sub_ne_zero.mpr hu1), hS_ne_val.2, zero_add]
+
 private theorem padicValRat_pow_prime_eq {p : ℕ} (hp : p.Prime) {u : ℚ} (hu1 : u ≠ 1)
     (hord : (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (u - 1)) :
     u ^ p ≠ 1 ∧ padicValRat p (u ^ p - 1) = padicValRat p (u - 1) + 1 := by
@@ -390,6 +415,7 @@ private theorem padicValRat_pow_prime_eq {p : ℕ} (hp : p.Prime) {u : ℚ} (hu1
     have hv_sum := padicValRat.add_eq_of_lt hsum_ne hpt_ne hR0 hlt
     rw [← hbinom] at hsum_ne hv_sum
     exact ⟨fun h1 ↦ hsum_ne (sub_eq_zero.mpr h1), hv_sum.trans hpt_val⟩
+
 /-- Rational $p$-adic Lifting the Exponent (LTE) for a principal unit $u \in \mathbb{Q}^\times$. -/
 theorem padicValRat_pow_prime_pow_sub_one {p k d₀ : ℕ} (hp : p.Prime) (hd₀ : 1 ≤ d₀)
     (hndvd : ¬ p ∣ d₀) {u : ℚ} (hu : u ≠ 0) (hv : padicValRat p u = 0) (hu1 : u ≠ 1)
@@ -411,6 +437,7 @@ theorem padicValRat_pow_prime_pow_sub_one {p k d₀ : ℕ} (hp : p.Prime) (hd₀
         hud0_val ▸ hord])
     rw [pow_succ, pow_mul]
     exact ⟨hstep_ne, by rw [hstep_val, ih.2, Nat.cast_succ, add_assoc]⟩
+
 private theorem zmod_unit_pow_prime_pow_odd {p : ℕ} (hp : p.Prime) (k : ℕ)
     (z : (ZMod (p ^ 1))ˣ) : z ^ (p ^ k) = z := by
   have : Fact p.Prime := ⟨hp⟩
@@ -425,6 +452,7 @@ private theorem zmod_unit_pow_prime_pow_odd {p : ℕ} (hp : p.Prime) (k : ℕ)
     rw [hcard] at hpow
     rw [← show z ^ (p - 1) * z = z ^ p from
       pow_succ z (p - 1) ▸ congrArg (z ^ ·) (Nat.sub_add_cancel hp.pos), hpow, one_mul]
+
 private theorem lte_ratio_odd {p k d₀ N : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hd₀ : 1 ≤ d₀)
     (hndvd : ¬ p ∣ d₀) (hN : 1 ≤ N) {W : ℚ} (hW : W ≠ 0) (hvW : padicValRat p W = 0)
     (hW_ne1 : ∀ m : ℕ, 1 ≤ m → W ^ m ≠ 1) (hWN : 1 ≤ padicValRat p (W ^ N - 1))
@@ -454,6 +482,7 @@ private theorem lte_ratio_odd {p k d₀ N : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) 
     Nat.mul_div_cancel' (Nat.gcd_dvd_left d₀ N)] at hlte
   linarith [padicValRat_pow_dvd_le hp hW hvW (Nat.gcd_dvd_right d₀ N)
     (sub_ne_zero.mpr (hW_ne1 N hN))]
+
 private theorem lte_ratio_two_odd_exp {d₀ : ℕ} (hd₀ : 1 ≤ d₀) (hndvd : ¬ 2 ∣ d₀) {W : ℚ}
     (hW : W ≠ 0) (hvW : padicValRat 2 W = 0) (hW_ne1 : W ≠ 1)
     (hWd0 : 2 ≤ padicValRat 2 (W ^ d₀ - 1)) :
@@ -470,6 +499,7 @@ private theorem lte_ratio_two_odd_exp {d₀ : ℕ} (hd₀ : 1 ≤ d₀) (hndvd :
   have hW_ord : 2 ≤ padicValRat 2 (W - 1) := by
     simpa using ((zmod_unit_eq_one_iff Nat.prime_two hW hvW huW).mp huW1).resolve_left hW_ne1
   exact ⟨hW_ord, (padicValRat_pow_coprime_eq Nat.prime_two hd₀ hndvd hW hvW hW_ne1 (by omega)).2⟩
+
 private theorem lte_two_from_sq {k d₀ : ℕ} (hd₀ : 1 ≤ d₀) (hndvd : ¬ 2 ∣ d₀) {W : ℚ}
     (hW : W ≠ 0) (hvW : padicValRat 2 W = 0) (hW_ne1 : ∀ m : ℕ, 1 ≤ m → W ^ m ≠ 1) :
     2 ≤ padicValRat 2 (W ^ 2 - 1) ∧ (1 ≤ k →
@@ -484,6 +514,7 @@ private theorem lte_two_from_sq {k d₀ : ℕ} (hd₀ : 1 ≤ d₀) (hndvd : ¬ 
     (pow_ne_zero 2 hW) (by rw [padicValRat.pow, hvW, mul_zero])
     (hW_ne1 2 (by norm_num)) (by simpa using hW2_ord)).2
   rwa [← pow_mul, ← mul_assoc, ← pow_succ', Nat.sub_add_cancel hk_pos] at hlte2
+
 private theorem mulIndep_coprime_ratio {p b₁ b₂ : ℕ} (hp : p.Prime) (hb₁ : 1 ≤ b₁) (hb₂ : 1 ≤ b₂)
     {α₁ α₂ : ℚ} (hv₁ : padicValRat p α₁ = 0) (hv₂ : padicValRat p α₂ = 0)
     (hindep : α₁ ≠ 0 ∧ α₂ ≠ 0 ∧ ∀ k₁ k₂ : ℤ, α₁ ^ k₁ * α₂ ^ k₂ = 1 → k₁ = 0 ∧ k₂ = 0) :
@@ -524,6 +555,7 @@ private theorem mulIndep_coprime_ratio {p b₁ b₂ : ℕ} (hp : p.Prime) (hb₁
       padicValRat.pow, padicValRat.pow, hv₂, mul_zero, mul_zero, add_zero]
   exact ⟨hd₀_pos, hW, hvW, hW_ne1, hval_m, congrArg₂ (fun x y : ℕ ↦ α₁ ^ x - α₂ ^ y) hb₁_eq hb₂_eq ▸
     hval_m (p ^ k * d₀) (Nat.mul_pos (Nat.pos_of_ne_zero (pow_ne_zero k hp.ne_zero)) hd₀_pos)⟩
+
 /-- Exact rational $p$-adic LTE inequality for odd primes $p \ge 3$ and multiplicatively
 independent $p$-adic units $\alpha_1, \alpha_2$. -/
 theorem padicValRat_lte_odd {p g b₁ b₂ : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hg : 1 ≤ g)
@@ -560,6 +592,7 @@ theorem padicValRat_lte_odd {p g b₁ b₂ : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     rw [hb_eq] at hle0 ⊢
     rw [hval_m g₀ hg₀_pos]
     exact lte_ratio_odd hp hp3 hd₀_pos hndvd_d₀ hg₀_pos hW hvW hW_ne1 hWg0_ord (by omega)
+
 /-- Exact rational $2$-adic LTE inequality for multiplicatively independent $2$-adic units. -/
 theorem padicValRat_lte_two {g b₁ b₂ : ℕ} (hg : 1 ≤ g) (hb₁ : 1 ≤ b₁) (hb₂ : 1 ≤ b₂) {α₁ α₂ : ℚ}
     (hv₁ : padicValRat 2 α₁ = 0) (hv₂ : padicValRat 2 α₂ = 0)
@@ -603,10 +636,12 @@ theorem padicValRat_lte_two {g b₁ b₂ : ℕ} (hg : 1 ≤ g) (hb₁ : 1 ≤ b�
           (sub_ne_zero.mpr (hW_ne1 2 (by norm_num)))
       · linarith [(lte_two_from_sq hd₀_pos hndvd_d₀ hW hvW hW_ne1).2 hk_pos,
           show ((k - 1 : ℕ) : ℤ) ≤ (k : ℤ) by omega]
+
 /-- The $p$-adic principal-unit exponent kernel `ordKernel p α₁ α₂` inside `ℤ × ℤ`. -/
 noncomputable def ordKernel (p : ℕ) (α₁ α₂ : ℚ) : AddSubgroup (ℤ × ℤ) :=
   if p.Prime then AddSubgroup.closure {v : ℤ × ℤ | α₁ ^ v.1 * α₂ ^ v.2 = 1 ∨
     (if p = 2 then (2 : ℤ) else 1) ≤ padicValRat p (α₁ ^ v.1 * α₂ ^ v.2 - 1)} else ⊤
+
 /-- Membership characterization of `ordKernel p α₁ α₂` for any prime $p$. -/
 @[scoped simp]
 theorem mem_ordKernel_iff {p : ℕ} (hp : p.Prime) {α₁ α₂ : ℚ} {v : ℤ × ℤ} :
@@ -636,6 +671,7 @@ theorem mem_ordKernel_iff {p : ℕ} (hp : p.Prime) {α₁ α₂ : ℚ} {v : ℤ 
         exact ordPred_inv hp hu }
   simp only [ordKernel, hp, ↓reduceIte]
   exact SetLike.ext_iff.mp (AddSubgroup.closure_eq H) v
+
 /-- Scaled coordinate axes `(effOrder p g, 0)` and `(0, effOrder p g)` lie in `ordKernel`. -/
 theorem ordKernel_mem_axes {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) {α₁ α₂ : ℚ}
     (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0) (hv₁ : padicValRat p α₁ = 0) (hv₂ : padicValRat p α₂ = 0)
@@ -653,6 +689,7 @@ theorem ordKernel_mem_axes {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) {α₁ α�
     · simpa [hp2] using hodd (Nat.succ_le_of_lt (lt_of_le_of_ne hp.two_le (Ne.symm hp2)))
   exact ⟨ord_pow_effOrder_raw hp hg hα₁ hv₁ (Or.inr h12.1),
     ord_pow_effOrder_raw hp hg hα₂ hv₂ (Or.inr h12.2)⟩
+
 /-- The quotient `(ℤ × ℤ) ⧸ ordKernel p α₁ α₂` is cyclic of cardinality dividing `effOrder p g`. -/
 theorem ordKernel_quotient_cyclic {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) {α₁ α₂ : ℚ}
     (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0) (hv₁ : padicValRat p α₁ = 0) (hv₂ : padicValRat p α₂ = 0)
@@ -719,6 +756,7 @@ theorem ordKernel_quotient_cyclic {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g) {α�
       exact Nat.card_congr AddSubgroup.topEquiv.toEquiv) ▸
       addOrderOf_dvd_iff_nsmul_eq_zero.mpr hq0_ann
   exact ⟨hcyc_quot, Nat.card_pos, hdvd_g0, Nat.le_of_dvd (effOrder_bounds hp hg).1 hdvd_g0⟩
+
 private theorem card_quotient_tri (L : AddSubgroup (ℤ × ℤ)) {g₁ g₂ : ℕ} (hg₁ : 1 ≤ g₁)
     (hg₂ : 1 ≤ g₂) (c : ℤ)
     (hmem : ∀ x y : ℤ, (x, y) ∈ L ↔ (g₂ : ℤ) ∣ y ∧ (g₁ : ℤ) ∣ (x - (y / (g₂ : ℤ)) * c)) :
@@ -769,6 +807,7 @@ private theorem card_quotient_tri (L : AddSubgroup (ℤ × ℤ)) {g₁ g₂ : �
         rw [Int.emod_eq_of_lt (Int.natCast_nonneg i₂) (by exact_mod_cast hi₂),
           Int.toNat_natCast]))⟩⟩
   rw [Nat.card_congr (Equiv.ofBijective desc hbij), Nat.card_prod, Nat.card_fin, Nat.card_fin]
+
 private theorem exists_tri_basis (L : AddSubgroup (ℤ × ℤ)) {d : ℕ} (hd : 1 ≤ d)
     (hcard : Nat.card ((ℤ × ℤ) ⧸ L) = d) :
     ∃ (g₁ g₂ : ℕ) (c : ℤ), 1 ≤ g₁ ∧ 1 ≤ g₂ ∧ g₁ * g₂ = d ∧
@@ -817,6 +856,7 @@ private theorem exists_tri_basis (L : AddSubgroup (ℤ × ℤ)) {d : ℕ} (hd : 
         (by simpa [smul_eq_mul] using by linarith) (by simpa [smul_eq_mul] using by linarith)⟩
   exact ⟨g₁, g₂, c, hg₁_pos, hg₂_pos, hcard ▸ (card_quotient_tri L hg₁_pos hg₂_pos c hmem).symm,
     hg₁_mem, hg₂_mem, hmem⟩
+
 private theorem l1_gauss_quadrant_bound {x₁ y₁ x₂ y₂ : ℝ} (hy₁_nn : 0 ≤ y₁) (hyx₁ : y₁ ≤ x₁)
     (hlam₁_pos : 0 < x₁ + y₁) (hlam₁₂ : x₁ + y₁ ≤ |x₂| + |y₂|) (hD_pos : 0 < x₁ * y₂ - x₂ * y₁)
     (hplus : |x₂| + |y₂| ≤ |x₂ + x₁| + |y₂ + y₁|)
@@ -851,6 +891,7 @@ private theorem l1_gauss_quadrant_bound {x₁ y₁ x₂ y₂ : ℝ} (hy₁_nn : 
       · rcases le_or_gt 0 (y₂ + y₁) with hsy | hsy
         · nlinarith [abs_of_neg hsx, abs_of_nonneg hsy]
         · linarith [abs_of_neg hsx, abs_of_neg hsy]
+
 private theorem l1_gauss_nonneg_step {a₁ b₁ a₂ b₂ : ℝ} (ha₁ : 0 ≤ a₁) (hb₁ : 0 ≤ b₁)
     (hpos : 0 < a₁ + b₁) (hle : a₁ + b₁ ≤ |a₂| + |b₂|) (hdet : 0 < a₁ * b₂ - a₂ * b₁)
     (hpm : ∀ ε : ℝ, (ε = 1 ∨ ε = -1) → |a₂| + |b₂| ≤ |a₂ + ε * a₁| + |b₂ + ε * b₁|) :
@@ -870,6 +911,7 @@ private theorem l1_gauss_nonneg_step {a₁ b₁ a₂ b₂ : ℝ} (ha₁ : 0 ≤ 
             add_comm |b₂|, add_comm |b₂ + _|])
     rw [abs_neg, abs_neg] at h
     linarith
+
 private theorem l1_gauss_u1_nonneg {u₁ v₁ u₂ v₂ : ℝ} (hu₁ : 0 ≤ u₁) (hpos : 0 < |u₁| + |v₁|)
     (hle : |u₁| + |v₁| ≤ |u₂| + |v₂|) (hdet : 0 < u₁ * v₂ - u₂ * v₁)
     (hpm : ∀ ε : ℝ, (ε = 1 ∨ ε = -1) → |u₂| + |v₂| ≤ |u₂ + ε * u₁| + |v₂ + ε * v₁|) :
@@ -885,6 +927,7 @@ private theorem l1_gauss_u1_nonneg {u₁ v₁ u₂ v₂ : ℝ} (hu₁ : 0 ≤ u�
         rwa [abs_neg, show |-u₂ + ε * u₁| = |-(u₂ + (-ε) * u₁)| by ring_nf, abs_neg,
           show |v₂ + ε * (-v₁)| = |v₂ + (-ε) * v₁| by ring_nf]
     simpa [abs_neg] using h
+
 private theorem l1_gauss_symm_bound {x₁ y₁ x₂ y₂ : ℝ} (hlam₁_pos : 0 < |x₁| + |y₁|)
     (hlam₁₂ : |x₁| + |y₁| ≤ |x₂| + |y₂|) (hD_pos : 0 < x₁ * y₂ - x₂ * y₁)
     (hpm : ∀ ε : ℝ, (ε = 1 ∨ ε = -1) → |x₂| + |y₂| ≤ |x₂ + ε * x₁| + |y₂ + ε * y₁|) :
@@ -897,6 +940,7 @@ private theorem l1_gauss_symm_bound {x₁ y₁ x₂ y₂ : ℝ} (hlam₁_pos : 0
         rwa [abs_neg, show |x₂ + ε * (-x₁)| = |x₂ + (-ε) * x₁| by ring_nf,
           show |-y₂ + ε * y₁| = |-(y₂ + (-ε) * y₁)| by ring_nf, abs_neg]
     simpa only [abs_neg, mul_neg, neg_mul, neg_neg] using h
+
 /-- **2D $\ell_1$-Minkowski / Gauss Lattice Basis Reduction** on finite-index sublattices of
 $\mathbb{Z} \times \mathbb{Z}$. -/
 theorem exists_lattice_basis_l1_bound (L : AddSubgroup (ℤ × ℤ)) {d : ℕ} (hd : 1 ≤ d)
@@ -976,14 +1020,17 @@ theorem exists_lattice_basis_l1_bound (L : AddSubgroup (ℤ × ℤ)) {d : ℕ} (
     (by simpa only [habs ha₁, habs ha₂] using hlam₁₂) hdetR_pos
     fun ε hε ↦ hε.elim (fun h1 ↦ by simpa [h1] using hstep 1)
       fun h2 ↦ by simpa [h2] using hstep (-1)]
+
 /-- First gcd-normalized Cramer exponent $m_1$. -/
 def redExpOne (r₁ s₁ r₂ s₂ : ℤ) (c₁ c₂ : ℕ) : ℤ :=
   (s₂ * (c₁ : ℤ) + r₂ * (c₂ : ℤ)) /
     (Nat.gcd (s₂ * (c₁ : ℤ) + r₂ * (c₂ : ℤ)).natAbs (s₁ * (c₁ : ℤ) + r₁ * (c₂ : ℤ)).natAbs : ℤ)
+
 /-- Second gcd-normalized Cramer exponent $m_2$. -/
 def redExpTwo (r₁ s₁ r₂ s₂ : ℤ) (c₁ c₂ : ℕ) : ℤ :=
   -(s₁ * (c₁ : ℤ) + r₁ * (c₂ : ℤ)) /
     (Nat.gcd (s₂ * (c₁ : ℤ) + r₂ * (c₂ : ℤ)).natAbs (s₁ * (c₁ : ℤ) + r₁ * (c₂ : ℤ)).natAbs : ℤ)
+
 /-- The reduced bases $\gamma_i = \alpha_1^{r_i} \alpha_2^{s_i}$ are nonzero $p$-adic units. -/
 theorem reduced_bases_units {p : ℕ} (hp : p.Prime) {α₁ α₂ : ℚ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
     (hv₁ : padicValRat p α₁ = 0) (hv₂ : padicValRat p α₂ = 0) (r₁ s₁ r₂ s₂ : ℤ) :
@@ -996,12 +1043,14 @@ theorem reduced_bases_units {p : ℕ} (hp : p.Prime) {α₁ α₂ : ℚ} (hα₁
       padicValRat.zpow, padicValRat.zpow, hv₁, hv₂, mul_zero, mul_zero, add_zero]
   · rw [padicValRat.mul (zpow_ne_zero r₂ hα₁) (zpow_ne_zero s₂ hα₂),
       padicValRat.zpow, padicValRat.zpow, hv₁, hv₂, mul_zero, mul_zero, add_zero]
+
 private theorem zpow_pair_mul_eq {α₁ α₂ : ℚ} (hα₁ : α₁ ≠ 0) (hα₂ : α₂ ≠ 0)
     (r₁ s₁ r₂ s₂ k₁ k₂ : ℤ) :
     (α₁ ^ r₁ * α₂ ^ s₁) ^ k₁ * (α₁ ^ r₂ * α₂ ^ s₂) ^ k₂ =
       α₁ ^ (r₁ * k₁ + r₂ * k₂) * α₂ ^ (s₁ * k₁ + s₂ * k₂) := by
   rw [mul_zpow, mul_zpow, ← zpow_mul, ← zpow_mul, ← zpow_mul, ← zpow_mul,
     mul_mul_mul_comm, ← zpow_add₀ hα₁, ← zpow_add₀ hα₂]
+
 /-- Nonsingular exponent transformations preserve multiplicative independence over $\mathbb{Q}$. -/
 theorem reduced_bases_mulIndep {α₁ α₂ : ℚ}
     (hindep : α₁ ≠ 0 ∧ α₂ ≠ 0 ∧ ∀ k₁ k₂ : ℤ, α₁ ^ k₁ * α₂ ^ k₂ = 1 → k₁ = 0 ∧ k₂ = 0)
@@ -1014,6 +1063,7 @@ theorem reduced_bases_mulIndep {α₁ α₂ : ℚ}
       (r₁ * s₂ - r₂ * s₁) * k₁ = 0)).resolve_left hdet,
     (mul_eq_zero.mp (by linear_combination r₁ * heq2 - s₁ * heq1 :
       (r₁ * s₂ - r₂ * s₁) * k₂ = 0)).resolve_left hdet⟩
+
 /-- Both reduced bases satisfy the normalized $g = 1$ Bugeaud--Laurent order condition. -/
 theorem reduced_bases_order_g_one {p : ℕ} (hp : p.Prime) {α₁ α₂ : ℚ}
     (hindep : α₁ ≠ 0 ∧ α₂ ≠ 0 ∧ ∀ k₁ k₂ : ℤ, α₁ ^ k₁ * α₂ ^ k₂ = 1 → k₁ = 0 ∧ k₂ = 0)
@@ -1025,6 +1075,7 @@ theorem reduced_bases_order_g_one {p : ℕ} (hp : p.Prime) {α₁ α₂ : ℚ}
   exact ⟨hmem₁.resolve_left fun h1 ↦
       hdet (by simp [(hindep.2.2 r₁ s₁ h1).1, (hindep.2.2 r₁ s₁ h1).2]),
     hmem₂.resolve_left fun h2 ↦ hdet (by simp [(hindep.2.2 r₂ s₂ h2).1, (hindep.2.2 r₂ s₂ h2).2])⟩
+
 /-- Logarithmic Weil height bounds and product bound $a'_1 a'_2 \le 2 g_0 a_1 a_2$. -/
 theorem reduced_bases_heights {p g d : ℕ} (hp : p.Prime) (_hd : 1 ≤ d) (hd_le : d ≤ effOrder p g)
     {α₁ α₂ : ℚ} {a₁ a₂ : ℝ} (ha₁ : max (Height.logHeight₁ α₁) (Real.log p) ≤ a₁)
@@ -1064,6 +1115,7 @@ theorem reduced_bases_heights {p g d : ℕ} (hp : p.Prime) (_hd : 1 ≤ d) (hd_l
       r₁ * s₂ - r₂ * s₁ = 0) (by omega),
     hprod.trans (by
       nlinarith [hmul_pos, show (d : ℝ) ≤ (effOrder p g : ℝ) by exact_mod_cast hd_le])⟩
+
 /-- Raw Cramer identity for $\alpha_1^{g_0 c_1} \alpha_2^{-g_0 c_2}$ in $(\gamma_1, \gamma_2)$. -/
 theorem cramer_raw_zpow_eq {g₀ d c₁ c₂ : ℕ} (hdvd : d ∣ g₀) {α₁ α₂ : ℚ} (hα₁ : α₁ ≠ 0)
     (hα₂ : α₂ ≠ 0) {r₁ s₁ r₂ s₂ : ℤ} (hdet : r₁ * s₂ - r₂ * s₁ = (d : ℤ)) :
@@ -1081,6 +1133,7 @@ theorem cramer_raw_zpow_eq {g₀ d c₁ c₂ : ℕ} (hdvd : d ∣ g₀) {α₁ �
       push_cast
       linear_combination -(c₂ : ℤ) * ((g₀ / d : ℕ) : ℤ) * hdet - (c₂ : ℤ) * hZ,
     zpow_natCast, zpow_neg, zpow_natCast]
+
 private theorem cramer_gcd_pos_and_dvd {d c₁ : ℕ} (c₂ : ℕ) (hd : 1 ≤ d) (hc₁ : 1 ≤ c₁)
     {r₁ s₁ r₂ s₂ : ℤ} (hdet : r₁ * s₂ - r₂ * s₁ = (d : ℤ)) :
     let u₁ : ℤ := s₂ * (c₁ : ℤ) + r₂ * (c₂ : ℤ)
@@ -1108,6 +1161,7 @@ private theorem cramer_gcd_pos_and_dvd {d c₁ : ℕ} (c₂ : ℕ) (hd : 1 ≤ d
     (Int.natCast_dvd_natCast.mp (dvd_neg.mp
       (hcram2 ▸ dvd_add (dvd_mul_of_dvd_right ht_u1 s₁) (dvd_mul_of_dvd_right ht_v2 s₂))))
   rwa [Nat.gcd_mul_left, hcop.gcd_eq_one, mul_one] at hdvd_gcd
+
 /-- Coprimality, $p$-indivisibility, and scaled height bound for `(redExpOne, redExpTwo)`. -/
 theorem redExp_coprime_and_bound {p d c₁ : ℕ} (c₂ : ℕ) (hp : p.Prime) (hd : 1 ≤ d) (hc₁ : 1 ≤ c₁)
     {a₁ a₂ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) {r₁ s₁ r₂ s₂ : ℤ}
@@ -1168,6 +1222,7 @@ theorem redExp_coprime_and_bound {p d c₁ : ℕ} (c₂ : ℕ) (hp : p.Prime) (h
     (div_le_div_of_nonneg_right
       (habs_le _ s₁ r₁ (hm₂_nat ▸ Nat.div_le_self v₂.natAbs t)) ha'₁_pos.le).trans
       (hfrac |(r₁ : ℝ)| |(s₁ : ℝ)| ha'₁_pos (abs_nonneg _) (abs_nonneg _))]
+
 /-- **Master Normalized $g = 1$ Valuation Reduction Theorem** on `ordKernel p α₁ α₂`. -/
 theorem padicValRat_le_reduced_g_one {p g b₁ b₂ : ℕ} (hp : p.Prime) (hg : 1 ≤ g)
     (hb₁ : 1 ≤ b₁) (hb₂ : 1 ≤ b₂) {α₁ α₂ : ℚ} (hv₁ : padicValRat p α₁ = 0)
@@ -1294,6 +1349,7 @@ theorem padicValRat_le_reduced_g_one {p g b₁ b₂ : ℕ} (hp : p.Prime) (hg : 
       change padicValRat p (α₁ ^ b₁ - α₂ ^ b₂) ≤
         padicValRat p (α₁ ^ (g₀ * c₁) - α₂ ^ (g₀ * c₂)) + (k : ℤ) at hlte
       rwa [hval_m g₀ hg₀_pos, hWg0_val] at hlte
+
 /-- Single-logarithm Liouville bound when one of the coprime exponents $(m_1, m_2)$ vanishes. -/
 theorem padicValRat_single_log_le {p : ℕ} (_hp : p.Prime) {γ₁ γ₂ : ℚ}
     (_hγ₁ : γ₁ ≠ 0) (_hγ₂ : γ₂ ≠ 0) {m₁ m₂ : ℤ} (hcop : Nat.Coprime m₁.natAbs m₂.natAbs)
@@ -1317,6 +1373,7 @@ theorem padicValRat_single_log_le {p : ℕ} (_hp : p.Prime) {γ₁ γ₂ : ℚ}
   · rw [zpow_zero, mul_one]
     linarith [h1 γ₁ m₁ (by simpa using hcop),
       le_max_left (Height.logHeight₁ γ₁) (Height.logHeight₁ γ₂)]
+
 /-- Sign-normalization bridge to $\delta_1^{|m_1|} - \delta_2^{|m_2|}$ preserving valuations. -/
 theorem padicValRat_signed_zpow_eq_pow_sub_pow {p : ℕ} (hp : p.Prime) {γ₁ γ₂ : ℚ} (_hγ₁ : γ₁ ≠ 0)
     (hγ₂ : γ₂ ≠ 0) (_hv₁ : padicValRat p γ₁ = 0) (hv₂ : padicValRat p γ₂ = 0) {m₁ m₂ : ℤ}
@@ -1347,6 +1404,7 @@ theorem padicValRat_signed_zpow_eq_pow_sub_pow {p : ℕ} (hp : p.Prime) {γ₁ �
   rw [show δ₁ ^ m₁.natAbs - δ₂ ^ m₂.natAbs =
       (δ₁ ^ m₁.natAbs * (δ₂ ^ m₂.natAbs)⁻¹ - 1) * δ₂ ^ m₂.natAbs by field_simp [hpow₂_ne],
     padicValRat.mul hne hpow₂_ne, padicValRat.pow, h₂.2.2.1, mul_zero, add_zero]
+
 /-- Closed ground producer for `ordKernel 2 3 11`. -/
 theorem ordKernel_two_three_eleven_ground :
     ((1 : ℤ), (1 : ℤ)) ∈ ordKernel 2 3 11 ∧ ((-1 : ℤ), (1 : ℤ)) ∈ ordKernel 2 3 11 ∧
@@ -1369,10 +1427,12 @@ theorem ordKernel_two_three_eleven_ground :
     refine h.elim (by norm_num) fun hv ↦ ?_
     rw [show (3 : ℚ) - 1 = (2 : ℚ) by norm_num, hv2] at hv
     omega
+
 /-- Closed ground evaluations of `redExpOne` and `redExpTwo` on $(1, 1), (-1, 1)$ at $(1, 2)$. -/
 theorem redExp_ground_eval :
     redExpOne 1 1 (-1) 1 1 2 = -1 ∧ redExpTwo 1 1 (-1) 1 1 2 = -3 := by
   simp [redExpOne, redExpTwo, show Nat.gcd 1 3 = 1 by norm_num]
+
 /-- **Sharpness of the factor $2$ in 2D $\ell_1$-Minkowski Reduction** on `ordKernel 2 3 11`. -/
 theorem lattice_l1_bound_sharp_ordKernel :
     Nat.card ((ℤ × ℤ) ⧸ ordKernel 2 3 11) = 2 ∧ ∀ r₁ s₁ r₂ s₂ : ℤ,
@@ -1405,6 +1465,7 @@ theorem lattice_l1_bound_sharp_ordKernel :
     exact_mod_cast (by omega : 2 ≤ r.natAbs + s.natAbs)
   nlinarith [hnorm_ge2 r₁ s₁ h1 fun h0 ↦ hdet (by simp [(Prod.mk.inj h0).1, (Prod.mk.inj h0).2]),
     hnorm_ge2 r₂ s₂ h2 fun h0 ↦ hdet (by simp [(Prod.mk.inj h0).1, (Prod.mk.inj h0).2])]
+
 /-- **Sharpness of the $2$-adic LTE threshold $v_2(u - 1) \ge 2$** at $u = 3/5 \equiv 3 \pmod 4$. -/
 theorem lte_two_threshold_sharp :
     padicValRat 2 ((3 : ℚ) / 5 - 1) = 1 ∧ padicValRat 2 (((3 : ℚ) / 5) ^ 2 - 1) = 4 := by

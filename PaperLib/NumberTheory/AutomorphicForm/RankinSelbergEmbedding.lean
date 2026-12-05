@@ -59,6 +59,7 @@ private lemma blockUpper_one (R : Type*) [CommRing R] (n : ℕ) :
           (fun j' ↦ (1 : Matrix (Fin n) (Fin n) R) i' j') j) i) = 1 := by
   ext i j; induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.one_apply, Fin.castSucc_ne_last, Ne.symm (Fin.castSucc_ne_last _)]
+
 private lemma blockUpper_mul {R : Type*} [CommRing R] {n : ℕ} (A₁ A₂ : Matrix (Fin n) (Fin n) R)
     (b₁ b₂ : Fin n → R) (d₁ d₂ : R) :
     (Matrix.of fun i j : Fin (n + 1) ↦
@@ -74,6 +75,7 @@ private lemma blockUpper_mul {R : Type*} [CommRing R] {n : ℕ} (A₁ A₂ : Mat
   ext i j; rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.mulVec, dotProduct, mul_comm, Matrix.mul_apply]
+
 private lemma perm_invol_mul_self {R : Type*} [CommRing R] {n : ℕ} (σ : Equiv.Perm (Fin n))
     (hσ : ∀ i, σ (σ i) = i) :
     (Matrix.of fun i j : Fin n ↦ if j = σ i then (1 : R) else 0) *
@@ -81,6 +83,7 @@ private lemma perm_invol_mul_self {R : Type*} [CommRing R] {n : ℕ} (σ : Equiv
   ext i j; rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [Matrix.of_apply, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_ite_eq' Finset.univ (σ i)]; simp [hσ, eq_comm]
+
 private lemma perm_invol_conj_apply {R : Type*} [CommRing R] {n : ℕ} (σ : Equiv.Perm (Fin n))
     (hσ : ∀ i, σ (σ i) = i) (M : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     ((Matrix.of fun a b : Fin n ↦ if b = σ a then (1 : R) else 0) * M *
@@ -119,23 +122,29 @@ def mirabolicEmbed (R : Type*) [CommRing R] (n : ℕ) : GL (Fin n) R →* GL (Fi
   map_mul' a b := Units.ext <| by
     have hm := blockUpper_mul a.val b.val 0 0 1 1
     simp only [Pi.zero_apply, Matrix.mulVec_zero, smul_zero, add_zero, mul_one] at hm; exact hm.symm
+
 /-- Underlying matrix formula for `AutomorphicForm.mirabolicEmbed`. -/
 lemma mirabolicEmbed_def {R : Type*} [CommRing R] {n : ℕ} (h : GL (Fin n) R) :
     (mirabolicEmbed R n h).val = Matrix.of fun i j ↦
       Fin.lastCases (motive := fun _ ↦ R) (Fin.lastCases (motive := fun _ ↦ R) 1 (fun _ ↦ 0) j)
         (fun i' ↦ Fin.lastCases (motive := fun _ ↦ R) 0 (fun j' ↦ h.val i' j') j) i := rfl
+
 @[simp, grind =] lemma mirabolicEmbed_val_castSucc_castSucc {R : Type*} [CommRing R] {n : ℕ}
     (h : GL (Fin n) R) (i j : Fin n) :
     (mirabolicEmbed R n h).val i.castSucc j.castSucc = h.val i j := by simp [mirabolicEmbed_def]
+
 @[simp, grind =] lemma mirabolicEmbed_val_castSucc_last {R : Type*} [CommRing R] {n : ℕ}
     (h : GL (Fin n) R) (i : Fin n) :
     (mirabolicEmbed R n h).val i.castSucc (Fin.last n) = 0 := by simp [mirabolicEmbed_def]
+
 @[simp, grind =] lemma mirabolicEmbed_val_last_castSucc {R : Type*} [CommRing R] {n : ℕ}
     (h : GL (Fin n) R) (j : Fin n) :
     (mirabolicEmbed R n h).val (Fin.last n) j.castSucc = 0 := by simp [mirabolicEmbed_def]
+
 @[simp, grind =] lemma mirabolicEmbed_val_last_last {R : Type*} [CommRing R] {n : ℕ}
     (h : GL (Fin n) R) :
     (mirabolicEmbed R n h).val (Fin.last n) (Fin.last n) = 1 := by simp [mirabolicEmbed_def]
+
 /-- The mirabolic block embedding preserves the determinant. -/
 @[simp, grind =] theorem det_mirabolicEmbed {R : Type*} [CommRing R] {n : ℕ} (h : GL (Fin n) R) :
     Matrix.GeneralLinearGroup.det (mirabolicEmbed R n h) = Matrix.GeneralLinearGroup.det h := by
@@ -144,16 +153,19 @@ lemma mirabolicEmbed_def {R : Type*} [CommRing R] {n : ℕ} (h : GL (Fin n) R) :
     Finset.sum_eq_zero fun j _ ↦ by simp, zero_add, mirabolicEmbed_val_last_last, Fin.val_last,
     ← two_mul, pow_mul, neg_one_sq, one_pow, one_mul, one_mul]
   congr 1; ext i j; simp [Matrix.submatrix_apply, Fin.succAbove_last]
+
 /-- The mirabolic block embedding $\mathrm{GL}_n(R) \to \mathrm{GL}_{n+1}(R)$ is injective. -/
 theorem mirabolicEmbed_injective (R : Type*) [CommRing R] (n : ℕ) :
     Function.Injective (mirabolicEmbed R n) := fun _ _ hab ↦ Units.ext <| Matrix.ext fun i j ↦ by
   simpa using congrArg (fun g : GL (Fin (n + 1)) R ↦ g.val i.castSucc j.castSucc) hab
+
 /-- The mirabolic block embedding commutes with ring-homomorphism base change on $\mathrm{GL}$. -/
 theorem map_mirabolicEmbed {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (n : ℕ)
     (h : GL (Fin n) R) : Matrix.GeneralLinearGroup.map f (mirabolicEmbed R n h) =
       mirabolicEmbed S n (Matrix.GeneralLinearGroup.map f h) := by
   apply Units.ext; ext i j; change f ((mirabolicEmbed R n h).val i j) = _
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;> simp
+
 /-- Diagonal last-coordinate embedding $u \mapsto \mathrm{diag}(1, \dots, 1, u)$ from $R^\times$
 into $\mathrm{GL}_{n+1}(R)$. -/
 def diagLastUnit (R : Type*) [CommRing R] (n : ℕ) : Rˣ →* GL (Fin (n + 1)) R where
@@ -172,18 +184,22 @@ def diagLastUnit (R : Type*) [CommRing R] (n : ℕ) : Rˣ →* GL (Fin (n + 1)) 
   map_mul' u v := Units.ext <| by
     change Matrix.diagonal _ = Matrix.diagonal _ * Matrix.diagonal _
     rw [Matrix.diagonal_mul_diagonal]; congr 1; ext i; split_ifs <;> simp
+
 /-- Underlying diagonal matrix formula for `AutomorphicForm.diagLastUnit`. -/
 lemma diagLastUnit_def {R : Type*} [CommRing R] {n : ℕ} (u : Rˣ) : (diagLastUnit R n u).val =
     Matrix.diagonal fun i : Fin (n + 1) ↦ if i = Fin.last n then (u : R) else 1 := rfl
+
 @[simp, grind =] lemma diagLastUnit_val_apply {R : Type*} [CommRing R] {n : ℕ} (u : Rˣ)
     (i j : Fin (n + 1)) : (diagLastUnit R n u).val i j =
       if i = j then (if i = Fin.last n then (u : R) else 1) else 0 := by
   rw [diagLastUnit_def, Matrix.diagonal_apply]
+
 /-- The determinant of `AutomorphicForm.diagLastUnit` equals the input unit. -/
 @[simp, grind =] theorem det_diagLastUnit {R : Type*} [CommRing R] {n : ℕ} (u : Rˣ) :
     Matrix.GeneralLinearGroup.det (diagLastUnit R n u) = u := by
   apply Units.ext; change (diagLastUnit R n u).val.det = (u : R)
   rw [diagLastUnit_def, Matrix.det_diagonal, Fin.prod_univ_castSucc]; simp [Fin.castSucc_ne_last]
+
 /-- `AutomorphicForm.diagLastUnit` commutes with ring-homomorphism base change. -/
 theorem map_diagLastUnit {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (n : ℕ) (u : Rˣ) :
     Matrix.GeneralLinearGroup.map f (diagLastUnit R n u) = diagLastUnit S n (Units.map f u) := by
@@ -199,24 +215,30 @@ def longestWeylGL (R : Type*) [CommRing R] (n : ℕ) : GL (Fin n) R where
   inv := Matrix.of fun i j : Fin n ↦ if j = Fin.rev i then 1 else 0
   val_inv := by exact perm_invol_mul_self Fin.revPerm Fin.rev_rev
   inv_val := by exact perm_invol_mul_self Fin.revPerm Fin.rev_rev
+
 /-- Underlying matrix formula for `AutomorphicForm.longestWeylGL`. -/
 lemma longestWeylGL_def (R : Type*) [CommRing R] (n : ℕ) :
     (longestWeylGL R n).val = Matrix.of fun i j : Fin n ↦ if j = Fin.rev i then 1 else 0 := rfl
+
 @[simp, grind =] lemma longestWeylGL_val_apply (R : Type*) [CommRing R] (n : ℕ) (i j : Fin n) :
     (longestWeylGL R n).val i j = if j = Fin.rev i then 1 else 0 := rfl
+
 /-- The longest Weyl element satisfies $w_0^2 = 1$. -/
 @[simp, grind =] theorem longestWeylGL_mul_self (R : Type*) [CommRing R] (n : ℕ) :
     longestWeylGL R n * longestWeylGL R n = 1 :=
   Units.ext (perm_invol_mul_self Fin.revPerm Fin.rev_rev)
+
 /-- The longest Weyl element is self-inverse: $w_0^{-1} = w_0$. -/
 @[simp, grind =] theorem longestWeylGL_inv (R : Type*) [CommRing R] (n : ℕ) :
     (longestWeylGL R n)⁻¹ = longestWeylGL R n :=
   inv_eq_of_mul_eq_one_right (longestWeylGL_mul_self R n)
+
 /-- `AutomorphicForm.longestWeylGL` is preserved under ring-homomorphism base change. -/
 theorem map_longestWeylGL {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (n : ℕ) :
     Matrix.GeneralLinearGroup.map f (longestWeylGL R n) = longestWeylGL S n := by
   apply Units.ext; ext i j; change f ((longestWeylGL R n).val i j) = _
   rw [longestWeylGL_val_apply, longestWeylGL_val_apply]; split_ifs <;> simp
+
 /-- Outer Cartan involution $\iota(g) = (g^{-1})^{\mathsf{T}}$ on $\mathrm{GL}_n(R)$. -/
 def glOuterInvolution (R : Type*) [CommRing R] (n : ℕ) : GL (Fin n) R →* GL (Fin n) R where
   toFun g :=
@@ -227,22 +249,27 @@ def glOuterInvolution (R : Type*) [CommRing R] (n : ℕ) : GL (Fin n) R →* GL 
   map_mul' a b := Units.ext <| by
     change ((a * b)⁻¹).valᵀ = (a⁻¹).valᵀ * (b⁻¹).valᵀ
     rw [mul_inv_rev, Units.val_mul, Matrix.transpose_mul]
+
 /-- Underlying matrix formula for `AutomorphicForm.glOuterInvolution`. -/
 lemma glOuterInvolution_def {R : Type*} [CommRing R] {n : ℕ} (g : GL (Fin n) R) :
     (glOuterInvolution R n g).val = (g⁻¹).valᵀ := rfl
+
 @[simp, grind =] lemma glOuterInvolution_val_apply {R : Type*} [CommRing R] {n : ℕ}
     (g : GL (Fin n) R) (i j : Fin n) : (glOuterInvolution R n g).val i j = (g⁻¹).val j i := rfl
+
 /-- The outer Cartan involution $\iota(g) = (g^{-1})^{\mathsf{T}}$ is an involution. -/
 @[simp, grind =] theorem glOuterInvolution_involutive {R : Type*} [CommRing R] {n : ℕ}
     (g : GL (Fin n) R) : glOuterInvolution R n (glOuterInvolution R n g) = g := by
   apply Units.ext; change ((glOuterInvolution R n g)⁻¹).valᵀ = g.val
   have hinv : ((glOuterInvolution R n g)⁻¹).val = g.valᵀ := rfl
   rw [hinv, Matrix.transpose_transpose]
+
 /-- The outer Cartan involution inverts the determinant. -/
 @[simp, grind =] theorem det_glOuterInvolution {R : Type*} [CommRing R] {n : ℕ}
     (g : GL (Fin n) R) : Matrix.GeneralLinearGroup.det (glOuterInvolution R n g) =
       (Matrix.GeneralLinearGroup.det g)⁻¹ := by
   apply Units.ext; change (g⁻¹).valᵀ.det = (g⁻¹).val.det; rw [Matrix.det_transpose]
+
 /-- `AutomorphicForm.glOuterInvolution` commutes with ring-homomorphism base change. -/
 theorem map_glOuterInvolution {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (n : ℕ)
     (g : GL (Fin n) R) : Matrix.GeneralLinearGroup.map f (glOuterInvolution R n g) =
@@ -250,6 +277,7 @@ theorem map_glOuterInvolution {R S : Type*} [CommRing R] [CommRing S] (f : R →
   apply Units.ext; ext i j; change f ((glOuterInvolution R n g).val i j) = _
   rw [glOuterInvolution_val_apply, glOuterInvolution_val_apply, ← Matrix.GeneralLinearGroup.map_inv]
   rfl
+
 /-- The longest Weyl element is fixed by `AutomorphicForm.glOuterInvolution`. -/
 @[simp, grind =] theorem glOuterInvolution_longestWeylGL (R : Type*) [CommRing R] (n : ℕ) :
     glOuterInvolution R n (longestWeylGL R n) = longestWeylGL R n := by
@@ -257,6 +285,7 @@ theorem map_glOuterInvolution {R S : Type*} [CommRing R] [CommRing S] (f : R →
     longestWeylGL_val_apply, longestWeylGL_val_apply]
   simp [show i = Fin.rev j ↔ j = Fin.rev i from
     ⟨fun h ↦ by rw [h, Fin.rev_rev], fun h ↦ by rw [h, Fin.rev_rev]⟩]
+
 /-- Contragredient Whittaker operator $\widetilde{W}(g) = W(w_0 (g^{-1})^{\mathsf{T}})$ on
 functions $W \colon \mathrm{GL}_n(R) \to \alpha$. -/
 def contragredientWhittaker {R α : Type*} [CommRing R] {n : ℕ} (W : GL (Fin n) R → α)
@@ -268,23 +297,28 @@ variable {R : Type*} [CommRing R]
 private lemma longestWeylGL_conj_val_apply {n : ℕ} (g : GL (Fin n) R) (i j : Fin n) :
     (longestWeylGL R n * g * longestWeylGL R n).val i j = g.val (Fin.rev i) (Fin.rev j) :=
   perm_invol_conj_apply Fin.revPerm Fin.rev_rev g.val i j
+
 /-- Definitional formula for `AutomorphicForm.contragredientWhittaker`. -/
 lemma contragredientWhittaker_def {α : Type*} {n : ℕ} (W : GL (Fin n) R → α) :
     contragredientWhittaker W = fun g ↦ W (longestWeylGL R n * glOuterInvolution R n g) := rfl
+
 @[simp, grind =] lemma contragredientWhittaker_apply {α : Type*} {n : ℕ} (W : GL (Fin n) R → α)
     (g : GL (Fin n) R) :
     contragredientWhittaker W g = W (longestWeylGL R n * glOuterInvolution R n g) := rfl
+
 /-- The contragredient Whittaker operator is an involution. -/
 @[simp] theorem contragredientWhittaker_involutive {α : Type*} {n : ℕ} (W : GL (Fin n) R → α) :
     contragredientWhittaker (contragredientWhittaker W) = W := by
   funext g; simp only [contragredientWhittaker_apply, map_mul, glOuterInvolution_longestWeylGL,
     glOuterInvolution_involutive, ← mul_assoc, longestWeylGL_mul_self, one_mul]
+
 /-- Inversion negates `AutomorphicForm.superdiagSum` on the maximal unipotent subgroup $U_n(R)$. -/
 theorem superdiagSum_inv {n : ℕ} (u : maxUnipotentSubgroup R n) :
     superdiagSum (u⁻¹).1.val = -superdiagSum u.1.val := by
   have h := superdiagSum_mul u u⁻¹
   rw [mul_inv_cancel, Subgroup.coe_one, Units.val_one, superdiagSum_one] at h
   exact eq_neg_of_add_eq_zero_right h.symm
+
 /-- Conjugating the outer involution of a maximal unipotent matrix by $w_0$ preserves $U_n(R)$. -/
 theorem longestWeylGL_mul_glOuterInvolution_mem_maxUnipotent {n : ℕ}
     (u : maxUnipotentSubgroup R n) :
@@ -307,6 +341,7 @@ theorem longestWeylGL_mul_glOuterInvolution_mem_maxUnipotent {n : ℕ}
       hd (Fin.rev i) (Fin.rev i) rfl, Matrix.one_apply_eq, Matrix.one_apply_eq]
   · rw [hinv, longestWeylGL_conj_val_apply, glOuterInvolution_val_apply, inv_inv]
     exact hl (Fin.rev j) (Fin.rev i) (Fin.rev_lt_rev.mpr hij)
+
 private lemma superdiagSum_rev_transpose {A : Type*} [AddCommMonoid A] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) A) :
     superdiagSum (Matrix.of fun i j : Fin n ↦ M (Fin.rev j) (Fin.rev i)) = superdiagSum M := by
@@ -321,6 +356,7 @@ private lemma superdiagSum_rev_transpose {A : Type*} [AddCommMonoid A] {n : ℕ}
     fun ⟨_, _⟩ ↦ by simp [Fin.rev_rev]⟩ _ _ fun ⟨i, j⟩ ↦ ?_
   simp only [Equiv.coe_fn_mk, Matrix.of_apply,
     show j.1 = i.1 + 1 ↔ (Fin.rev i).1 = (Fin.rev j).1 + 1 by simp only [Fin.val_rev]; omega]
+
 /-- The superdiagonal sum of $w_0 (u^{-1})^{\mathsf{T}} w_0$ equals $-\sigma_{\mathrm{sup}}(u)$
 for every $u \in U_n(R)$. -/
 theorem superdiagSum_longestWeylGL_mul_glOuterInvolution {n : ℕ} (u : maxUnipotentSubgroup R n) :
@@ -330,6 +366,7 @@ theorem superdiagSum_longestWeylGL_mul_glOuterInvolution {n : ℕ} (u : maxUnipo
       Matrix.of fun i j : Fin n ↦ (u⁻¹).1.val (Fin.rev j) (Fin.rev i) by
     ext i j; rw [longestWeylGL_conj_val_apply, glOuterInvolution_val_apply, Matrix.of_apply]; rfl,
     superdiagSum_rev_transpose, superdiagSum_inv]
+
 /-- Left unipotent equivariance of `AutomorphicForm.contragredientWhittaker`: if $W(u g) =
 \psi_U(u) \cdot W(g)$, then $\widetilde{W}(u g) = \psi_U(u)^{-1} \cdot \widetilde{W}(g)$. -/
 theorem contragredientWhittaker_unipotent_mul {C α : Type*} [CommGroup C] [SMul C α] {n : ℕ}
@@ -348,6 +385,7 @@ theorem contragredientWhittaker_unipotent_mul {C α : Type*} [CommGroup C] [SMul
       longestWeylGL_mul_self, one_mul],
     hW u', contragredientWhittaker_apply, genericUnipotentChar_apply, genericUnipotentChar_apply,
     superdiagSum_longestWeylGL_mul_glOuterInvolution u, AddChar.map_neg_eq_inv]
+
 /-- Multiplicative-homomorphism form of `AutomorphicForm.contragredientWhittaker_unipotent_mul`,
 specializing to complex-valued Whittaker functions via `ι : C →* ℂ`. -/
 theorem contragredientWhittaker_unipotent_mul_coe {C M : Type*} [CommGroup C] [Monoid M]
@@ -364,10 +402,12 @@ end ContragredientAPI
 
 private abbrev lastTwoPerm (m : ℕ) : Equiv.Perm (Fin (m + 2)) :=
   Equiv.swap (Fin.castSucc (Fin.last m)) (Fin.last (m + 1))
+
 private lemma lastTwoPerm_castSucc_castSucc {m : ℕ} (i : Fin m) :
     lastTwoPerm m i.castSucc.castSucc = i.castSucc.castSucc :=
   Equiv.swap_apply_of_ne_of_ne (fun h ↦ by have hv := congrArg Fin.val h; simp at hv; omega)
     (fun h ↦ by have hv := congrArg Fin.val h; simp at hv; omega)
+
 /-- Weyl transposition matrix $w_{12} \in \mathrm{GL}_{m+2}(R)$ swapping the last two coordinates
 `Fin.castSucc (Fin.last m)` and `Fin.last (m + 1)` while fixing all $i < m$. -/
 def lastTwoSwapWeyl (R : Type*) [CommRing R] (m : ℕ) : GL (Fin (m + 2)) R where
@@ -377,26 +417,32 @@ def lastTwoSwapWeyl (R : Type*) [CommRing R] (m : ℕ) : GL (Fin (m + 2)) R wher
     if j = Equiv.swap (Fin.castSucc (Fin.last m)) (Fin.last (m + 1)) i then 1 else 0
   val_inv := by exact perm_invol_mul_self (lastTwoPerm m) (Equiv.swap_apply_self _ _)
   inv_val := by exact perm_invol_mul_self (lastTwoPerm m) (Equiv.swap_apply_self _ _)
+
 /-- Underlying matrix formula for `AutomorphicForm.lastTwoSwapWeyl`. -/
 lemma lastTwoSwapWeyl_def (R : Type*) [CommRing R] (m : ℕ) :
     (lastTwoSwapWeyl R m).val = Matrix.of fun i j : Fin (m + 2) ↦
       if j = Equiv.swap (Fin.castSucc (Fin.last m)) (Fin.last (m + 1)) i then 1 else 0 := rfl
+
 @[simp, grind =] lemma lastTwoSwapWeyl_val_apply (R : Type*) [CommRing R] (m : ℕ)
     (i j : Fin (m + 2)) : (lastTwoSwapWeyl R m).val i j =
       if j = Equiv.swap (Fin.castSucc (Fin.last m)) (Fin.last (m + 1)) i then 1 else 0 := rfl
+
 /-- The last-two Weyl swap satisfies $w_{12}^2 = 1$. -/
 @[simp, grind =] theorem lastTwoSwapWeyl_mul_self (R : Type*) [CommRing R] (m : ℕ) :
     lastTwoSwapWeyl R m * lastTwoSwapWeyl R m = 1 :=
   Units.ext (perm_invol_mul_self (lastTwoPerm m) (Equiv.swap_apply_self _ _))
+
 /-- The last-two Weyl swap is self-inverse: $w_{12}^{-1} = w_{12}$. -/
 @[simp, grind =] theorem lastTwoSwapWeyl_inv (R : Type*) [CommRing R] (m : ℕ) :
     (lastTwoSwapWeyl R m)⁻¹ = lastTwoSwapWeyl R m :=
   inv_eq_of_mul_eq_one_right (lastTwoSwapWeyl_mul_self R m)
+
 /-- `AutomorphicForm.lastTwoSwapWeyl` is preserved under ring-homomorphism base change. -/
 theorem map_lastTwoSwapWeyl {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (m : ℕ) :
     Matrix.GeneralLinearGroup.map f (lastTwoSwapWeyl R m) = lastTwoSwapWeyl S m := by
   apply Units.ext; ext i j; change f ((lastTwoSwapWeyl R m).val i j) = _
   rw [lastTwoSwapWeyl_val_apply, lastTwoSwapWeyl_val_apply]; split_ifs <;> simp
+
 /-- The determinant of `AutomorphicForm.lastTwoSwapWeyl` equals $-1$. -/
 @[simp, grind =] theorem det_lastTwoSwapWeyl (R : Type*) [CommRing R] (m : ℕ) :
     Matrix.GeneralLinearGroup.det (lastTwoSwapWeyl R m) = -1 := by
@@ -406,11 +452,13 @@ theorem map_lastTwoSwapWeyl {R S : Type*} [CommRing R] [CommRing S] (f : R →+*
     ext i j; simp [lastTwoSwapWeyl_val_apply, Matrix.one_apply, eq_comm]
   rw [hsub, Matrix.det_permute, Matrix.det_one, mul_one,
     Equiv.Perm.sign_swap (Fin.castSucc_ne_last (Fin.last m))]; simp
+
 private lemma lastTwoSwapWeyl_conj_val_apply {R : Type*} [CommRing R] {m : ℕ}
     (g : GL (Fin (m + 2)) R) (i j : Fin (m + 2)) :
     (lastTwoSwapWeyl R m * g * lastTwoSwapWeyl R m).val i j =
       g.val (lastTwoPerm m i) (lastTwoPerm m j) :=
   perm_invol_conj_apply (lastTwoPerm m) (Equiv.swap_apply_self _ _) g.val i j
+
 /-- Core Rankin–Selberg reciprocity matrix identity relating central scaling on $\mathrm{GL}_{m+1}$
 to last-coordinate inverse scaling conjugated by `AutomorphicForm.lastTwoSwapWeyl` on
 $\mathrm{GL}_{m+2}$. -/
@@ -452,6 +500,7 @@ theorem mirabolicEmbed_scalar_mul_mirabolicEmbed_eq {R : Type*} [CommRing R] {m 
         mirabolicEmbed_val_castSucc_castSucc, mirabolicEmbed_val_last_last,
         mirabolicEmbed_val_last_castSucc, mirabolicEmbed_val_castSucc_last, hl, hi,
         Fin.castSucc_ne_last, ↓reduceIte, mul_one, mul_zero]
+
 /-- Every matrix in the maximal unipotent subgroup $U_n(R)$ has determinant $1$. -/
 theorem det_eq_one_of_mem_maxUnipotentSubgroup {R : Type*} [CommRing R] {n : ℕ} {u : GL (Fin n) R}
     (hu : u ∈ maxUnipotentSubgroup R n) : Matrix.GeneralLinearGroup.det u = 1 := by
@@ -459,6 +508,7 @@ theorem det_eq_one_of_mem_maxUnipotentSubgroup {R : Type*} [CommRing R] {n : ℕ
   apply Units.ext; change u.val.det = 1
   rw [Matrix.det_of_isUpperTriangular (fun i j hij ↦ hu.2.1 i j hij)]
   exact Finset.prod_eq_one fun i _ ↦ by rw [hu.1 i i rfl, Matrix.one_apply_eq]
+
 private lemma mirabolicColMat_mul {R : Type*} [CommRing R] {m : ℕ} (β γ : Fin m → R) :
     (Matrix.of fun i j : Fin (m + 1) ↦ (1 : Matrix (Fin (m + 1)) (Fin (m + 1)) R) i j +
       if j = Fin.last m then Fin.lastCases (motive := fun _ ↦ R) 0 β i else 0) *
@@ -469,6 +519,7 @@ private lemma mirabolicColMat_mul {R : Type*} [CommRing R] {m : ℕ} (β γ : Fi
   ext i j; rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.one_apply, Fin.castSucc_ne_last, Ne.symm (Fin.castSucc_ne_last _), add_comm]
+
 /-- Mirabolic column-unipotent matrix $\begin{pmatrix} I_m & \beta \\ 0 & 1 \end{pmatrix} \in
 \mathrm{GL}_{m+1}(R)$. -/
 def mirabolicColUnipotent (R : Type*) [CommRing R] {m : ℕ} (β : Fin m → R) :
@@ -481,10 +532,12 @@ def mirabolicColUnipotent (R : Type*) [CommRing R] {m : ℕ} (β : Fin m → R) 
     rw [mirabolicColMat_mul, add_neg_cancel]; ext i j; induction i using Fin.lastCases <;> simp
   inv_val := by
     rw [mirabolicColMat_mul, neg_add_cancel]; ext i j; induction i using Fin.lastCases <;> simp
+
 /-- Penultimate-column unipotent shift matrix in $\mathrm{GL}_{m+2}(R)$ placing $\beta \in R^m$
 in column $m$ and rows $i < m$. -/
 def penultimateColUnipotent (R : Type*) [CommRing R] {m : ℕ} (β : Fin m → R) :
     GL (Fin (m + 2)) R := mirabolicEmbed R (m + 1) (mirabolicColUnipotent R β)
+
 /-- Last-column unipotent shift matrix in $\mathrm{GL}_{m+2}(R)$ placing $\beta \in R^m$ in column
 $m + 1$ and rows $i < m$. -/
 def lastColUnipotent (R : Type*) [CommRing R] {m : ℕ} (β : Fin m → R) : GL (Fin (m + 2)) R :=
@@ -498,20 +551,25 @@ lemma mirabolicColUnipotent_def {m : ℕ} (β : Fin m → R) :
     (mirabolicColUnipotent R β).val = Matrix.of fun i j : Fin (m + 1) ↦
       (1 : Matrix (Fin (m + 1)) (Fin (m + 1)) R) i j +
         if j = Fin.last m then Fin.lastCases (motive := fun _ ↦ R) 0 β i else 0 := rfl
+
 @[simp, grind =] lemma mirabolicColUnipotent_val_apply {m : ℕ} (β : Fin m → R)
     (i j : Fin (m + 1)) : (mirabolicColUnipotent R β).val i j =
       (1 : Matrix (Fin (m + 1)) (Fin (m + 1)) R) i j +
         if j = Fin.last m then Fin.lastCases (motive := fun _ ↦ R) 0 β i else 0 := rfl
+
 @[simp, grind =] lemma mirabolicColUnipotent_zero (m : ℕ) :
     mirabolicColUnipotent R (0 : Fin m → R) = 1 := by
   apply Units.ext; ext i j; induction i using Fin.lastCases <;> simp
+
 @[simp, grind =] lemma mirabolicColUnipotent_mul {m : ℕ} (β γ : Fin m → R) :
     mirabolicColUnipotent R β * mirabolicColUnipotent R γ = mirabolicColUnipotent R (β + γ) :=
   Units.ext (mirabolicColMat_mul β γ)
+
 @[simp, grind =] lemma mirabolicColUnipotent_inv {m : ℕ} (β : Fin m → R) :
     (mirabolicColUnipotent R β)⁻¹ = mirabolicColUnipotent R (-β) :=
   inv_eq_of_mul_eq_one_right (by rw [mirabolicColUnipotent_mul, add_neg_cancel,
     mirabolicColUnipotent_zero])
+
 /-- Every `AutomorphicForm.mirabolicColUnipotent` matrix lies in $U_{m+1}(R)$. -/
 theorem mem_maxUnipotentSubgroup_mirabolicColUnipotent {m : ℕ} (β : Fin m → R) :
     mirabolicColUnipotent R β ∈ maxUnipotentSubgroup R (m + 1) := by
@@ -526,14 +584,18 @@ theorem mem_maxUnipotentSubgroup_mirabolicColUnipotent {m : ℕ} (β : Fin m →
       split_ifs with h; · subst h; exact absurd (Fin.le_last i) (not_le_of_gt hij)
       · rfl⟩
   exact ⟨(hchk β).1, (hchk β).2, (hchk (-β)).1, (hchk (-β)).2⟩
+
 @[simp, grind =] lemma det_mirabolicColUnipotent {m : ℕ} (β : Fin m → R) :
     Matrix.GeneralLinearGroup.det (mirabolicColUnipotent R β) = 1 :=
   det_eq_one_of_mem_maxUnipotentSubgroup (mem_maxUnipotentSubgroup_mirabolicColUnipotent β)
+
 /-- Definitional formula for `AutomorphicForm.penultimateColUnipotent`. -/
 lemma penultimateColUnipotent_def {m : ℕ} (β : Fin m → R) :
     penultimateColUnipotent R β = mirabolicEmbed R (m + 1) (mirabolicColUnipotent R β) := rfl
+
 @[simp, grind =] lemma mirabolicEmbed_mirabolicColUnipotent {m : ℕ} (β : Fin m → R) :
     mirabolicEmbed R (m + 1) (mirabolicColUnipotent R β) = penultimateColUnipotent R β := rfl
+
 @[simp, grind =] lemma penultimateColUnipotent_val_apply {m : ℕ} (β : Fin m → R)
     (i j : Fin (m + 2)) : (penultimateColUnipotent R β).val i j =
       (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) R) i j +
@@ -551,18 +613,22 @@ lemma penultimateColUnipotent_def {m : ℕ} (β : Fin m → R) :
   · rename_i i₁ j₁; rw [mirabolicEmbed_val_castSucc_castSucc, mirabolicColUnipotent_val_apply]
     induction i₁ using Fin.lastCases <;> induction j₁ using Fin.lastCases <;>
       simp [Matrix.one_apply, Fin.castSucc_ne_last, Ne.symm (Fin.castSucc_ne_last _)]
+
 @[simp, grind =] lemma penultimateColUnipotent_zero (m : ℕ) :
     penultimateColUnipotent R (0 : Fin m → R) = 1 := by
   rw [penultimateColUnipotent_def, mirabolicColUnipotent_zero, map_one]
+
 @[simp, grind =] lemma penultimateColUnipotent_mul {m : ℕ} (β γ : Fin m → R) :
     penultimateColUnipotent R β * penultimateColUnipotent R γ =
       penultimateColUnipotent R (β + γ) := by
   rw [penultimateColUnipotent_def, penultimateColUnipotent_def, ← map_mul,
     mirabolicColUnipotent_mul, penultimateColUnipotent_def]
+
 @[simp, grind =] lemma penultimateColUnipotent_inv {m : ℕ} (β : Fin m → R) :
     (penultimateColUnipotent R β)⁻¹ = penultimateColUnipotent R (-β) := by
   rw [penultimateColUnipotent_def, ← map_inv, mirabolicColUnipotent_inv,
     penultimateColUnipotent_def]
+
 /-- Every `AutomorphicForm.penultimateColUnipotent` matrix lies in $U_{m+2}(R)$. -/
 theorem mem_maxUnipotentSubgroup_penultimateColUnipotent {m : ℕ} (β : Fin m → R) :
     penultimateColUnipotent R β ∈ maxUnipotentSubgroup R (m + 2) := by
@@ -582,34 +648,43 @@ theorem mem_maxUnipotentSubgroup_penultimateColUnipotent {m : ℕ} (β : Fin m �
   rw [penultimateColUnipotent_def, ← map_inv]
   exact ⟨(hm _ hu.1 hu.2.1).1, (hm _ hu.1 hu.2.1).2,
     (hm _ hu.2.2.1 hu.2.2.2).1, (hm _ hu.2.2.1 hu.2.2.2).2⟩
+
 @[simp, grind =] lemma det_penultimateColUnipotent {m : ℕ} (β : Fin m → R) :
     Matrix.GeneralLinearGroup.det (penultimateColUnipotent R β) = 1 := by
   rw [penultimateColUnipotent_def, det_mirabolicEmbed, det_mirabolicColUnipotent]
+
 /-- Definitional formula for `AutomorphicForm.lastColUnipotent`. -/
 lemma lastColUnipotent_def {m : ℕ} (β : Fin m → R) :
     lastColUnipotent R β = mirabolicColUnipotent R (Fin.lastCases (motive := fun _ ↦ R) 0 β) := rfl
+
 @[simp, grind =] lemma lastColUnipotent_val_apply {m : ℕ} (β : Fin m → R) (i j : Fin (m + 2)) :
     (lastColUnipotent R β).val i j = (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) R) i j +
       if j = Fin.last (m + 1) then
         Fin.lastCases (motive := fun _ ↦ R) 0 (Fin.lastCases (motive := fun _ ↦ R) 0 β) i else 0 :=
   rfl
+
 @[simp, grind =] lemma lastColUnipotent_zero (m : ℕ) :
     lastColUnipotent R (0 : Fin m → R) = 1 := by
   rw [lastColUnipotent_def, show (Fin.lastCases (motive := fun _ ↦ R) 0 (0 : Fin m → R)) = 0 by
     ext i; induction i using Fin.lastCases <;> simp, mirabolicColUnipotent_zero]
+
 @[simp, grind =] lemma lastColUnipotent_mul {m : ℕ} (β γ : Fin m → R) :
     lastColUnipotent R β * lastColUnipotent R γ = lastColUnipotent R (β + γ) := by
   rw [lastColUnipotent_def, lastColUnipotent_def, mirabolicColUnipotent_mul, lastColUnipotent_def]
   congr 1; ext i; induction i using Fin.lastCases <;> simp
+
 @[simp, grind =] lemma lastColUnipotent_inv {m : ℕ} (β : Fin m → R) :
     (lastColUnipotent R β)⁻¹ = lastColUnipotent R (-β) :=
   inv_eq_of_mul_eq_one_right (by rw [lastColUnipotent_mul, add_neg_cancel, lastColUnipotent_zero])
+
 /-- Every `AutomorphicForm.lastColUnipotent` matrix lies in $U_{m+2}(R)$. -/
 theorem mem_maxUnipotentSubgroup_lastColUnipotent {m : ℕ} (β : Fin m → R) :
     lastColUnipotent R β ∈ maxUnipotentSubgroup R (m + 2) :=
   mem_maxUnipotentSubgroup_mirabolicColUnipotent _
+
 @[simp, grind =] lemma det_lastColUnipotent {m : ℕ} (β : Fin m → R) :
     Matrix.GeneralLinearGroup.det (lastColUnipotent R β) = 1 := det_mirabolicColUnipotent _
+
 /-- Conjugating `AutomorphicForm.penultimateColUnipotent` by $w_{12}$ gives
 `AutomorphicForm.lastColUnipotent`. -/
 @[simp, grind =] theorem lastTwoSwapWeyl_conj_penultimateColUnipotent {m : ℕ} (β : Fin m → R) :
@@ -631,6 +706,7 @@ theorem mem_maxUnipotentSubgroup_lastColUnipotent {m : ℕ} (β : Fin m → R) :
     | cast i₁ => induction i₁ using Fin.lastCases <;>
         simp [lastTwoPerm, Equiv.swap_apply_left, lastTwoPerm_castSucc_castSucc]
   simp only [Matrix.one_apply, EmbeddingLike.apply_eq_iff_eq, hcol, hrow]
+
 /-- Conjugating `AutomorphicForm.lastColUnipotent` by $w_{12}$ gives
 `AutomorphicForm.penultimateColUnipotent`. -/
 @[simp, grind =] theorem lastTwoSwapWeyl_conj_lastColUnipotent {m : ℕ} (β : Fin m → R) :
@@ -638,6 +714,7 @@ theorem mem_maxUnipotentSubgroup_lastColUnipotent {m : ℕ} (β : Fin m → R) :
       penultimateColUnipotent R β := by
   rw [← lastTwoSwapWeyl_conj_penultimateColUnipotent, mul_assoc, mul_assoc,
     lastTwoSwapWeyl_mul_self, mul_one, ← mul_assoc, lastTwoSwapWeyl_mul_self, one_mul]
+
 /-- Commutation law $\mathrm{diag}(h, 1)\, u_{\mathrm{col}}(\beta) =
 u_{\mathrm{col}}(h \beta)\, \mathrm{diag}(h, 1)$ in $\mathrm{GL}_{n+1}(R)$. -/
 theorem mirabolicEmbed_mul_mirabolicColUnipotent {n : ℕ} (h : GL (Fin n) R) (β : Fin n → R) :
@@ -648,6 +725,7 @@ theorem mirabolicEmbed_mul_mirabolicColUnipotent {n : ℕ} (h : GL (Fin n) R) (�
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.one_apply, Fin.castSucc_ne_last, Ne.symm (Fin.castSucc_ne_last _),
       Matrix.mulVec, dotProduct]
+
 /-- Superdiagonal sum of `AutomorphicForm.mirabolicColUnipotent` in $\mathrm{GL}_{m+2}(R)$ equals
 its last coordinate $\beta_m$. -/
 @[simp, grind =] theorem superdiagSum_mirabolicColUnipotent {m : ℕ} (β : Fin (m + 1) → R) :
@@ -679,6 +757,7 @@ its last coordinate $\beta_m$. -/
           ite_eq_right_iff.mpr (fun h ↦ by have hv := congrArg Fin.val h; simp at hv; omega),
           add_zero]
   simp_rw [hterm]; simp
+
 /-- Left-unipotent commutation and superdiagonal sum for `AutomorphicForm.mirabolicColUnipotent`
 on $\mathrm{GL}_{m+2}(R)$. -/
 theorem exists_unipotent_mul_mirabolicEmbed_eq_mul_mirabolicColUnipotent {m : ℕ}
@@ -689,6 +768,7 @@ theorem exists_unipotent_mul_mirabolicEmbed_eq_mul_mirabolicColUnipotent {m : �
   ⟨⟨mirabolicColUnipotent R (h.val *ᵥ β), mem_maxUnipotentSubgroup_mirabolicColUnipotent _⟩,
     mirabolicEmbed_mul_mirabolicColUnipotent h β, by
       rw [superdiagSum_mirabolicColUnipotent, Matrix.mulVec, dotProduct]⟩
+
 /-- Left-unipotent commutation and superdiagonal sum for `AutomorphicForm.lastColUnipotent` on
 $\mathrm{GL}_{m+2}(R)$. -/
 theorem exists_unipotent_mul_mirabolicEmbed_eq_mul_lastColUnipotent {m : ℕ}
@@ -733,24 +813,30 @@ def mirabolicCongruenceSubgroup {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ)
       (1 - x * y) * (k⁻¹).val (Fin.last n) i.castSucc + y * (x * (k⁻¹).val (Fin.last n) i.castSucc)
       by ring]
     exact I.add_mem (I.mul_mem_right _ h1) (I.mul_mem_left _ h2)
+
 /-- Carrier formula for `AutomorphicForm.mirabolicCongruenceSubgroup`. -/
 lemma mirabolicCongruenceSubgroup_def {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     (mirabolicCongruenceSubgroup I n : Set (GL (Fin (n + 1)) R)) =
       {k | ∀ i : Fin n, k.val (Fin.last n) i.castSucc ∈ I} := rfl
+
 @[simp, grind =] lemma mem_mirabolicCongruenceSubgroup_iff {R : Type*} [CommRing R] {I : Ideal R}
     {n : ℕ} {k : GL (Fin (n + 1)) R} :
     k ∈ mirabolicCongruenceSubgroup I n ↔ ∀ i : Fin n, k.val (Fin.last n) i.castSucc ∈ I := Iff.rfl
+
 /-- For the unit ideal $I = \top$, $K_0(\top) = \mathrm{GL}_{n+1}(R)$. -/
 @[simp, grind =] theorem mirabolicCongruenceSubgroup_top (R : Type*) [CommRing R] (n : ℕ) :
     mirabolicCongruenceSubgroup (⊤ : Ideal R) n = ⊤ := eq_top_iff.mpr fun _ _ _ ↦ trivial
+
 /-- `AutomorphicForm.mirabolicCongruenceSubgroup` is monotone in the ideal $I$. -/
 theorem mirabolicCongruenceSubgroup_mono (R : Type*) [CommRing R] (n : ℕ) :
     Monotone (fun I : Ideal R ↦ mirabolicCongruenceSubgroup I n) := fun _ _ hIJ _ hk i ↦ hIJ (hk i)
+
 /-- For a fixed ideal $I$, the congruence tower $m \mapsto K_0(I^m)$ is antitone in the exponent
 $m \in \mathbb{N}$. -/
 theorem mirabolicCongruenceSubgroup_antitone {R : Type*} [CommRing R] (I : Ideal R) (n : ℕ) :
     Antitone (fun m : ℕ ↦ mirabolicCongruenceSubgroup (I ^ m) n) :=
   fun _ _ hmn ↦ mirabolicCongruenceSubgroup_mono R n (Ideal.pow_le_pow_right hmn)
+
 /-- For any proper ideal $I \ne \top$ and rank $m + 2 \ge 2$, the last-two Weyl swap $w_{12}$
 does not lie in $K_0(I)$. -/
 theorem lastTwoSwapWeyl_not_mem_mirabolicCongruenceSubgroup {R : Type*} [CommRing R] {I : Ideal R}
@@ -759,6 +845,7 @@ theorem lastTwoSwapWeyl_not_mem_mirabolicCongruenceSubgroup {R : Type*} [CommRin
   rw [lastTwoSwapWeyl_val_apply, Equiv.swap_apply_right, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)]
     at h1
   exact hI (Ideal.eq_top_of_isUnit_mem I h1 isUnit_one)
+
 /-- Explicit block-coordinate bijection $K_0(\bot) \simeq \mathrm{GL}_n(R) \times R^n \times
 R^\times$ for the mirabolic parabolic subgroup over any commutative ring $R$. -/
 def mirabolicCongruenceBotEquiv (R : Type*) [CommRing R] (n : ℕ) :
@@ -809,6 +896,7 @@ def mirabolicCongruenceBotEquiv (R : Type*) [CommRing R] (n : ℕ) :
       simp [Ideal.mem_bot.mp (k.2 _)]
   right_inv := fun ⟨A, b, d⟩ ↦ Prod.ext (Units.ext <| Matrix.ext fun _ _ ↦ by simp)
     (Prod.ext (funext fun _ ↦ by simp) (Units.ext <| by simp))
+
 private lemma geom_sum_mul_sub_one_nat (q n : ℕ) (hq : 1 ≤ q) :
     (∑ i : Fin (n + 1), q ^ i.1) * (q - 1) = q ^ (n + 1) - 1 := by
   induction n with
@@ -818,6 +906,7 @@ private lemma geom_sum_mul_sub_one_nat (q n : ℕ) (hq : 1 ≤ q) :
     have hq1 : 1 ≤ q ^ (n + 1) := Nat.one_le_pow _ _ hq
     have hq2 : q ^ (n + 1) ≤ q ^ (n + 1 + 1) := by rw [pow_succ]; exact Nat.le_mul_of_pos_right _ hq
     rw [Nat.mul_sub_left_distrib, mul_one, ← pow_succ]; omega
+
 /-- Exact index $[\mathrm{GL}_{n+1}(K) : K_0(\bot)] = \sum_{i=0}^{n} |K|^i = |\mathbb{P}^n(K)|$
 over any finite field $K$. -/
 theorem mirabolicCongruenceSubgroup_bot_index (K : Type*) [Field K] [Fintype K] (n : ℕ) :
@@ -837,10 +926,12 @@ theorem mirabolicCongruenceSubgroup_bot_index (K : Type*) [Field K] [Fintype K] 
         Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     rw [hprod, ← geom_sum_mul_sub_one_nat q n Fintype.card_pos]; ring
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (H.index_mul_card.trans hcardG)
+
 /-- Over any finite field $K$, the index of $K_0(\bot)$ in $\mathrm{GL}_2(K)$ equals $|K| + 1$. -/
 theorem mirabolicCongruenceSubgroup_bot_index_fin_two (K : Type*) [Field K] [Fintype K] :
     (mirabolicCongruenceSubgroup (⊥ : Ideal K) 1).index = Fintype.card K + 1 := by
   rw [mirabolicCongruenceSubgroup_bot_index, Fin.sum_univ_two]; simp [add_comm]
+
 /-- Concrete witness over $\mathbb{F}_2 = \mathrm{ZMod}\,2$: $[\mathrm{GL}_2(\mathbb{F}_2) :
 K_0(\bot)] = 3$. -/
 theorem mirabolicCongruenceSubgroup_bot_index_zmod_two :
@@ -856,6 +947,7 @@ private lemma bottomRow_mul {n : ℕ} {M N : Matrix (Fin (n + 1)) (Fin (n + 1)) 
     (M * N) (Fin.last n) j = M (Fin.last n) (Fin.last n) * N (Fin.last n) j := by
   rw [Matrix.mul_apply, Fin.sum_univ_castSucc,
     Finset.sum_eq_zero fun i _ ↦ by rw [hM i, zero_mul], zero_add]
+
 /-- Iwasawa bottom-row factorization lemma: for central scalar $z$, unipotent $u \in U_{n+1}(R)$,
 diagonal $a$ with $a_{n, n} = 1$, and any $k \in \mathrm{GL}_{n+1}(R)$, the bottom row of
 $z u a k$ equals $z$ times the bottom row of $k$. -/
@@ -877,6 +969,7 @@ theorem iwasawa_bottomRow_apply {n : ℕ} (z : Rˣ) (u : maxUnipotentSubgroup R 
     bottomRow_mul (fun i ↦ ha_diag (Ne.symm (Fin.castSucc_ne_last i))),
     Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
     hu.1 (Fin.last n) (Fin.last n) rfl, Matrix.one_apply_eq, ha_last, one_mul, one_mul]
+
 /-- Valuation evaluation on the bottom row of an Iwasawa product $z u a k$. -/
 theorem valuation_iwasawa_bottomRow_apply {Γ₀ : Type*} [LinearOrderedCommMonoidWithZero Γ₀]
     (v : Valuation R Γ₀) {n : ℕ} (z : Rˣ) (u : maxUnipotentSubgroup R (n + 1))
@@ -885,6 +978,7 @@ theorem valuation_iwasawa_bottomRow_apply {Γ₀ : Type*} [LinearOrderedCommMono
     v ((Matrix.GeneralLinearGroup.scalar (Fin (n + 1)) z * u.1 * a * k).val (Fin.last n) j) =
       v (z : R) * v (k.val (Fin.last n) j) := by
   rw [iwasawa_bottomRow_apply z u ha_diag ha_last k j, map_mul]
+
 /-- Valuation threshold equivalence on the bottom row of $z u a k$: since $z \in R^\times$, the
 scalar factor $v(z)$ cancels strictly from valuation inequalities. -/
 theorem valuation_iwasawa_bottomRow_le_iff {Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
@@ -899,6 +993,7 @@ theorem valuation_iwasawa_bottomRow_le_iff {Γ₀ : Type*} [LinearOrderedCommGro
     have h1 : v ((z : R) * ((z⁻¹ : Rˣ) : R)) = 1 := by rw [Units.mul_inv, map_one]
     rw [map_mul, h0, zero_mul] at h1; exact zero_ne_one h1
   exact mul_le_mul_iff_right₀ (zero_lt_iff.mpr hzne)
+
 /-- Sufficient valuation bound from the split $a_1 = \min(m, \nu)$ and $a_2 = m - a_1$: if
 $v(z) \le \gamma^\nu$ and $v(k_{n, j}) \le \gamma^{a_2}$ with $\gamma \le 1$, then
 $v((z u a k)_{n, j}) \le \gamma^m$. -/
@@ -914,6 +1009,7 @@ theorem valuation_iwasawa_bottomRow_le_pow_of_split {Γ₀ : Type*}
   have hpow : γ ^ ν ≤ γ ^ min m ν := pow_le_pow_of_le_one (zero_le (α := Γ₀)) hγ (min_le_right m ν)
   exact (mul_le_mul' (hz.trans hpow) hk).trans_eq
     (by rw [← pow_add, Nat.add_sub_cancel' (min_le_left m ν)])
+
 /-- Sharp valuation criterion for the split $a_1 = \min(m, \nu)$, $a_2 = m - a_1$: for any
 $0 < \gamma \le 1$, any unit $z \in R^\times$ with $v(z) = \gamma^\nu$, and any integral bottom-row
 entry $v(k_{n, j}) \le 1$ (including $k_{n, j} = 0$), we have

@@ -223,20 +223,28 @@ theorem val_injective : Function.Injective (IdempotentFactor.val (e := e) (X := 
   fun _ _ h ↦ IdempotentFactor.ext h
 
 instance : Zero (IdempotentFactor e X) := ⟨⟨0, smul_zero e⟩⟩
+
 instance : Add (IdempotentFactor e X) :=
   ⟨fun x y ↦ ⟨x.val + y.val, by rw [smul_add, x.smul_eq, y.smul_eq]⟩⟩
+
 instance : Neg (IdempotentFactor e X) :=
   ⟨fun x ↦ ⟨-x.val, by rw [smul_neg, x.smul_eq]⟩⟩
+
 instance : Sub (IdempotentFactor e X) :=
   ⟨fun x y ↦ ⟨x.val - y.val, by rw [smul_sub, x.smul_eq, y.smul_eq]⟩⟩
+
 instance : SMul ℕ (IdempotentFactor e X) :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [smul_comm, x.smul_eq]⟩⟩
+
 instance : SMul ℤ (IdempotentFactor e X) :=
   ⟨fun n x ↦ ⟨n • x.val, by rw [smul_comm, x.smul_eq]⟩⟩
 
 @[simp] lemma val_zero : (0 : IdempotentFactor e X).val = 0 := by rfl
+
 @[simp] lemma val_add (x y : IdempotentFactor e X) : (x + y).val = x.val + y.val := by rfl
+
 @[simp] lemma val_neg (x : IdempotentFactor e X) : (-x).val = -x.val := by rfl
+
 @[simp] lemma val_sub (x y : IdempotentFactor e X) : (x - y).val = x.val - y.val := by rfl
 
 instance : AddCommGroup (IdempotentFactor e X) :=
@@ -270,10 +278,15 @@ instance : Module ℂ (IdempotentFactor e X) where
     by rw [← mul_smul, Bicomplex.isIdempotentElem_eMinus.eq]⟩
 
 @[simp] lemma proj₁_val (x : X) : (proj₁ x).val = (Bicomplex.ePlus : Bicomplex ℝ) • x := by rfl
+
 @[simp] lemma proj₂_val (x : X) : (proj₂ x).val = (Bicomplex.eMinus : Bicomplex ℝ) • x := by rfl
+
 @[simp] lemma proj₁_zero : proj₁ (0 : X) = 0 := by ext; simp
+
 @[simp] lemma proj₂_zero : proj₂ (0 : X) = 0 := by ext; simp
+
 @[simp] lemma proj₁_add (x y : X) : proj₁ (x + y) = proj₁ x + proj₁ y := by ext; simp [smul_add]
+
 @[simp] lemma proj₂_add (x y : X) : proj₂ (x + y) = proj₂ x + proj₂ y := by ext; simp [smul_add]
 
 @[simp]
@@ -463,29 +476,41 @@ variable {E₁ E₂ : Type*}
     (toProdEquiv E₁ E₂).symm p = ⟨p.1, p.2⟩ := by rfl
 
 instance [Zero E₁] [Zero E₂] : Zero (TwistedDirectSum E₁ E₂) := ⟨⟨0, 0⟩⟩
+
 instance [Add E₁] [Add E₂] : Add (TwistedDirectSum E₁ E₂) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 instance [Neg E₁] [Neg E₂] : Neg (TwistedDirectSum E₁ E₂) :=
   ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 instance [Sub E₁] [Sub E₂] : Sub (TwistedDirectSum E₁ E₂) :=
   ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 instance [SMul ℕ E₁] [SMul ℕ E₂] : SMul ℕ (TwistedDirectSum E₁ E₂) :=
   ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 instance [SMul ℤ E₁] [SMul ℤ E₂] : SMul ℤ (TwistedDirectSum E₁ E₂) :=
   ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
 
 @[simp] lemma fst_zero [Zero E₁] [Zero E₂] : (0 : TwistedDirectSum E₁ E₂).fst = 0 := by rfl
+
 @[simp] lemma snd_zero [Zero E₁] [Zero E₂] : (0 : TwistedDirectSum E₁ E₂).snd = 0 := by rfl
+
 @[simp] lemma fst_add [Add E₁] [Add E₂] (x y : TwistedDirectSum E₁ E₂) :
     (x + y).fst = x.fst + y.fst := by rfl
+
 @[simp] lemma snd_add [Add E₁] [Add E₂] (x y : TwistedDirectSum E₁ E₂) :
     (x + y).snd = x.snd + y.snd := by rfl
+
 @[simp] lemma fst_neg [Neg E₁] [Neg E₂] (x : TwistedDirectSum E₁ E₂) :
     (-x).fst = -x.fst := by rfl
+
 @[simp] lemma snd_neg [Neg E₁] [Neg E₂] (x : TwistedDirectSum E₁ E₂) :
     (-x).snd = -x.snd := by rfl
+
 @[simp] lemma fst_sub [Sub E₁] [Sub E₂] (x y : TwistedDirectSum E₁ E₂) :
     (x - y).fst = x.fst - y.fst := by rfl
+
 @[simp] lemma snd_sub [Sub E₁] [Sub E₂] (x y : TwistedDirectSum E₁ E₂) :
     (x - y).snd = x.snd - y.snd := by rfl
 
@@ -954,12 +979,16 @@ instance : SMul (Bicomplex ℝ) (BoundedBicomplexLinearMap X Y) :=
     exact mul_le_mul_of_nonneg_left (hb x) (Bicomplex.hmod_nonneg μ)))⟩
 
 @[simp] lemma zero_apply (x : X) : (0 : BoundedBicomplexLinearMap X Y) x = 0 := by rfl
+
 @[simp] lemma add_apply (T S : BoundedBicomplexLinearMap X Y) (x : X) :
     (T + S) x = T x + S x := by rfl
+
 @[simp] lemma neg_apply (T : BoundedBicomplexLinearMap X Y) (x : X) :
     (-T) x = -T x := by rfl
+
 @[simp] lemma sub_apply (T S : BoundedBicomplexLinearMap X Y) (x : X) :
     (T - S) x = T x - S x := by rfl
+
 @[simp] lemma smul_apply (μ : Bicomplex ℝ) (T : BoundedBicomplexLinearMap X Y) (x : X) :
     (μ • T) x = μ • T x := by rfl
 

@@ -75,12 +75,16 @@ variable {ι κ : Type*} [Fintype ι]
 /-- Quadratic objective $q(p) = g^\top p + \tfrac{1}{2} p^\top H p$ of a quadratic program. -/
 noncomputable def qpObj (H : Matrix ι ι ℝ) (g p : ι → ℝ) : ℝ :=
   g ⬝ᵥ p + (1 / 2 : ℝ) * (p ⬝ᵥ (H *ᵥ p))
+
 lemma qpObj_def (H : Matrix ι ι ℝ) (g p : ι → ℝ) :
     qpObj H g p = g ⬝ᵥ p + (1 / 2 : ℝ) * (p ⬝ᵥ (H *ᵥ p)) := rfl
+
 @[simp, grind =] lemma qpObj_zero (H : Matrix ι ι ℝ) (g : ι → ℝ) : qpObj H g 0 = 0 := by
   simp [qpObj_def]
+
 @[simp, grind =] lemma qpObj_zero_hessian (g p : ι → ℝ) : qpObj (0 : Matrix ι ι ℝ) g p = g ⬝ᵥ p :=
   by simp [qpObj_def]
+
 @[simp, grind =] lemma qpObj_zero_grad (H : Matrix ι ι ℝ) (p : ι → ℝ) :
     qpObj H 0 p = (1 / 2 : ℝ) * (p ⬝ᵥ (H *ᵥ p)) := by simp [qpObj_def]
 
@@ -89,6 +93,7 @@ theorem qpObj_smul (H : Matrix ι ι ℝ) (g p : ι → ℝ) (t : ℝ) :
     qpObj H g (t • p) = t * (g ⬝ᵥ p) + (1 / 2 : ℝ) * t ^ 2 * (p ⬝ᵥ (H *ᵥ p)) := by
   rw [qpObj_def, dotProduct_smul, mulVec_smul, smul_dotProduct, dotProduct_smul]
   simp only [smul_eq_mul]; ring
+
 /-- Negation identity for `Optimization.qpObj`. -/
 theorem qpObj_neg (H : Matrix ι ι ℝ) (g p : ι → ℝ) :
     qpObj H g (-p) = -(g ⬝ᵥ p) + (1 / 2 : ℝ) * (p ⬝ᵥ (H *ᵥ p)) := by
@@ -96,22 +101,30 @@ theorem qpObj_neg (H : Matrix ι ι ℝ) (g p : ι → ℝ) :
 
 /-- Primal feasibility predicate for a linear inequality system $A p \le b$. -/
 def IsQPFeasible (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) : Prop := ∀ i, (A *ᵥ p) i ≤ b i
+
 lemma isQPFeasible_def (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) :
     IsQPFeasible A b p = (∀ i, (A *ᵥ p) i ≤ b i) := rfl
+
 @[simp, grind =] lemma isQPFeasible_iff {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} :
     IsQPFeasible A b p ↔ ∀ i, (A *ᵥ p) i ≤ b i := Iff.rfl
+
 /-- The primal feasible polyhedron $\{p \in \mathbb{R}^\iota \mid A p \le b\}$. -/
 def qpFeasibleSet (A : Matrix κ ι ℝ) (b : κ → ℝ) : Set (ι → ℝ) := {p | IsQPFeasible A b p}
+
 lemma qpFeasibleSet_def (A : Matrix κ ι ℝ) (b : κ → ℝ) :
     qpFeasibleSet A b = {p | IsQPFeasible A b p} := rfl
+
 @[simp, grind =] lemma mem_qpFeasibleSet_iff {A : Matrix κ ι ℝ} {b : κ → ℝ} {p : ι → ℝ} :
     p ∈ qpFeasibleSet A b ↔ IsQPFeasible A b p := Iff.rfl
+
 /-- With an empty constraint index type, every point is feasible. -/
 theorem isQPFeasible_of_isEmpty [IsEmpty κ] (A : Matrix κ ι ℝ) (b : κ → ℝ) (p : ι → ℝ) :
     IsQPFeasible A b p := fun i ↦ isEmptyElim i
+
 /-- With an empty constraint index type, the feasible set is `Set.univ`. -/
 theorem qpFeasibleSet_eq_univ_of_isEmpty [IsEmpty κ] (A : Matrix κ ι ℝ) (b : κ → ℝ) :
     qpFeasibleSet A b = Set.univ := by ext p; simp
+
 /-- Sign-conversion equivalence for `IsQPFeasible` under $c + J p \ge 0$ (`A = -J`, `b = c`). -/
 theorem isQPFeasible_neg_iff (J : Matrix κ ι ℝ) (c : κ → ℝ) (p : ι → ℝ) :
     IsQPFeasible (-J) c p ↔ ∀ i, 0 ≤ c i + (J *ᵥ p) i := by
@@ -122,6 +135,7 @@ theorem isQPFeasible_neg_iff (J : Matrix κ ι ℝ) (c : κ → ℝ) (p : ι →
 def IsQPPrimalOpt (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) : Prop :=
   IsQPFeasible A b p ∧ ∀ q, IsQPFeasible A b q → qpObj H g p ≤ qpObj H g q
+
 lemma isQPPrimalOpt_def (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) : IsQPPrimalOpt H g A b p =
       (IsQPFeasible A b p ∧ ∀ q, IsQPFeasible A b q → qpObj H g p ≤ qpObj H g q) := rfl
@@ -130,11 +144,14 @@ variable {H : Matrix ι ι ℝ} {g : ι → ℝ} {A : Matrix κ ι ℝ} {b : κ 
 @[simp, grind =] lemma isQPPrimalOpt_iff :
     IsQPPrimalOpt H g A b p ↔
       IsQPFeasible A b p ∧ ∀ q, IsQPFeasible A b q → qpObj H g p ≤ qpObj H g q := Iff.rfl
+
 /-- Primal feasibility projection from `Optimization.IsQPPrimalOpt`. -/
 theorem IsQPPrimalOpt.feasible (h : IsQPPrimalOpt H g A b p) : IsQPFeasible A b p := h.1
+
 /-- Optimality inequality projection from `Optimization.IsQPPrimalOpt`. -/
 theorem IsQPPrimalOpt.le_of_feasible (h : IsQPPrimalOpt H g A b p) (hq : IsQPFeasible A b q) :
     qpObj H g p ≤ qpObj H g q := h.2 q hq
+
 /-- Characterization of `Optimization.IsQPPrimalOpt` in terms of `IsMinOn`. -/
 theorem isQPPrimalOpt_iff_isMinOn :
     IsQPPrimalOpt H g A b p ↔
@@ -147,14 +164,17 @@ end PrimalOptAPI
 def IsQPDualFeasible [Fintype κ] (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) : Prop :=
   (∀ i, 0 ≤ lam i) ∧ g + H *ᵥ p + Aᵀ *ᵥ lam = 0
+
 lemma isQPDualFeasible_def [Fintype κ] (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) :
     IsQPDualFeasible H g A p lam = ((∀ i, 0 ≤ lam i) ∧ g + H *ᵥ p + Aᵀ *ᵥ lam = 0) := rfl
+
 /-- First-order Karush–Kuhn–Tucker optimality conditions for a quadratic program. -/
 def IsQPKKT [Fintype κ] (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) : Prop :=
   IsQPFeasible A b p ∧ (∀ i, 0 ≤ lam i) ∧ (∀ i, lam i * ((A *ᵥ p) i - b i) = 0) ∧
     g + H *ᵥ p + Aᵀ *ᵥ lam = 0
+
 lemma isQPKKT_def [Fintype κ] (H : Matrix ι ι ℝ) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
     (p : ι → ℝ) (lam : κ → ℝ) : IsQPKKT H g A b p lam =
       (IsQPFeasible A b p ∧ (∀ i, 0 ≤ lam i) ∧
@@ -164,26 +184,35 @@ variable [Fintype κ] {H : Matrix ι ι ℝ} {g : ι → ℝ} {A : Matrix κ ι 
   {p : ι → ℝ} {lam : κ → ℝ}
 @[simp, grind =] lemma isQPDualFeasible_iff :
     IsQPDualFeasible H g A p lam ↔ (∀ i, 0 ≤ lam i) ∧ g + H *ᵥ p + Aᵀ *ᵥ lam = 0 := Iff.rfl
+
 /-- Nonnegativity of multipliers from `Optimization.IsQPDualFeasible`. -/
 theorem IsQPDualFeasible.lam_nonneg (h : IsQPDualFeasible H g A p lam) (i : κ) : 0 ≤ lam i := h.1 i
+
 /-- Stationarity equation from `Optimization.IsQPDualFeasible`. -/
 theorem IsQPDualFeasible.stationarity (h : IsQPDualFeasible H g A p lam) :
     g + H *ᵥ p + Aᵀ *ᵥ lam = 0 := h.2
+
 @[simp, grind =] lemma isQPKKT_iff :
     IsQPKKT H g A b p lam ↔ IsQPFeasible A b p ∧ (∀ i, 0 ≤ lam i) ∧
       (∀ i, lam i * ((A *ᵥ p) i - b i) = 0) ∧ g + H *ᵥ p + Aᵀ *ᵥ lam = 0 := Iff.rfl
+
 /-- Primal feasibility projection from `Optimization.IsQPKKT`. -/
 theorem IsQPKKT.feasible (h : IsQPKKT H g A b p lam) : IsQPFeasible A b p := h.1
+
 /-- Nonnegativity of multipliers from `Optimization.IsQPKKT`. -/
 theorem IsQPKKT.lam_nonneg (h : IsQPKKT H g A b p lam) (i : κ) : 0 ≤ lam i := h.2.1 i
+
 /-- Complementary slackness projection from `Optimization.IsQPKKT`. -/
 theorem IsQPKKT.comp_slack (h : IsQPKKT H g A b p lam) (i : κ) :
     lam i * ((A *ᵥ p) i - b i) = 0 := h.2.2.1 i
+
 /-- Stationarity equation projection from `Optimization.IsQPKKT`. -/
 theorem IsQPKKT.stationarity (h : IsQPKKT H g A b p lam) : g + H *ᵥ p + Aᵀ *ᵥ lam = 0 := h.2.2.2
+
 /-- Every KKT pair `(p, lam)` is dual feasible. -/
 theorem IsQPKKT.dualFeasible (h : IsQPKKT H g A b p lam) : IsQPDualFeasible H g A p lam :=
   ⟨h.2.1, h.2.2.2⟩
+
 /-- Decomposition of `IsQPKKT` into dual feasibility, primal feasibility, and complementarity. -/
 theorem isQPKKT_iff_dualFeasible :
     IsQPKKT H g A b p lam ↔ IsQPDualFeasible H g A p lam ∧ IsQPFeasible A b p ∧
@@ -194,6 +223,7 @@ theorem isQPDualFeasible_neg_iff [Fintype κ] (H : Matrix ι ι ℝ) (g : ι →
     (p : ι → ℝ) (lam : κ → ℝ) :
     IsQPDualFeasible H g (-J) p lam ↔ (∀ i, 0 ≤ lam i) ∧ g + H *ᵥ p - Jᵀ *ᵥ lam = 0 := by
   rw [isQPDualFeasible_iff, transpose_neg, neg_mulVec, ← sub_eq_add_neg]
+
 /-- Sign-conversion equivalence for `IsQPKKT` under $c + J p \ge 0$ (`A = -J`, `b = c`). -/
 theorem isQPKKT_neg_iff [Fintype κ] (H : Matrix ι ι ℝ) (g : ι → ℝ) (J : Matrix κ ι ℝ)
     (c : κ → ℝ) (p : ι → ℝ) (lam : κ → ℝ) :
@@ -212,10 +242,13 @@ theorem isQPKKT_neg_iff [Fintype κ] (H : Matrix ι ι ℝ) (g : ι → ℝ) (J 
 /-- Unconstrained minimizer candidate $p_u = -H^{-1} g$ for a quadratic objective. -/
 noncomputable def qpUnconstrainedMin [DecidableEq ι] (H : Matrix ι ι ℝ) (g : ι → ℝ) : ι → ℝ :=
   -(H⁻¹ *ᵥ g)
+
 lemma qpUnconstrainedMin_def [DecidableEq ι] (H : Matrix ι ι ℝ) (g : ι → ℝ) :
     qpUnconstrainedMin H g = -(H⁻¹ *ᵥ g) := rfl
+
 @[simp, grind =] lemma qpUnconstrainedMin_zero [DecidableEq ι] (H : Matrix ι ι ℝ) :
     qpUnconstrainedMin H 0 = 0 := by simp [qpUnconstrainedMin_def]
+
 @[simp, grind =] lemma qpUnconstrainedMin_apply [DecidableEq ι] (H : Matrix ι ι ℝ) (g : ι → ℝ)
     (i : ι) : qpUnconstrainedMin H g i = -(H⁻¹ *ᵥ g) i := rfl
 
@@ -245,11 +278,13 @@ theorem qpObj_add {H : Matrix ι ι ℝ} (hH : H.IsSymm) (g p d : ι → ℝ) :
   rw [qpObj_def, qpObj_def, dotProduct_add, mulVec_add, dotProduct_add, add_dotProduct,
     add_dotProduct, add_dotProduct, dotProduct_mulVec_comm_of_isSymm hH d p,
     dotProduct_comm (H *ᵥ p) d, dotProduct_mulVec_comm_of_isSymm hH d p]; ring
+
 /-- Exact second-order difference identity for `Optimization.qpObj` with symmetric `H`. -/
 theorem qpObj_sub_eq {H : Matrix ι ι ℝ} (hH : H.IsSymm) (g p q : ι → ℝ) :
     qpObj H g q - qpObj H g p =
       (g + H *ᵥ p) ⬝ᵥ (q - p) + (1 / 2 : ℝ) * ((q - p) ⬝ᵥ (H *ᵥ (q - p))) := by
   have hq := qpObj_add hH g p (q - p); rw [add_sub_cancel] at hq; linarith
+
 /-- Exact affine-combination curvature identity for `Optimization.qpObj` with symmetric `H`. -/
 theorem qpObj_combo_eq {H : Matrix ι ι ℝ} (hH : H.IsSymm) (g p q : ι → ℝ) {a b : ℝ}
     (hab : a + b = 1) :
@@ -268,16 +303,19 @@ theorem qpObj_combo_eq {H : Matrix ι ι ℝ} (hH : H.IsSymm) (g p q : ι → �
 private lemma continuous_mulVec_apply (A : Matrix κ ι ℝ) (i : κ) :
     Continuous fun p : ι → ℝ ↦ (A *ᵥ p) i :=
   continuous_finsetSum _ fun j _ ↦ continuous_const.mul (continuous_apply j)
+
 /-- `Optimization.qpObj H g` is continuous on `ι → ℝ`. -/
 theorem continuous_qpObj (H : Matrix ι ι ℝ) (g : ι → ℝ) : Continuous (qpObj H g) :=
   (continuous_finsetSum _ fun i _ ↦ continuous_const.mul (continuous_apply i)).add
     (continuous_const.mul
       (continuous_finsetSum _ fun i _ ↦ (continuous_apply i).mul (continuous_mulVec_apply H i)))
+
 /-- The QP feasible set `Optimization.qpFeasibleSet A b` is closed. -/
 theorem isClosed_qpFeasibleSet (A : Matrix κ ι ℝ) (b : κ → ℝ) :
     IsClosed (qpFeasibleSet A b) := by
   have heq : qpFeasibleSet A b = ⋂ i : κ, {p : ι → ℝ | (A *ᵥ p) i ≤ b i} := by ext p; simp
   rw [heq]; exact isClosed_iInter fun i ↦ isClosed_le (continuous_mulVec_apply A i) continuous_const
+
 /-- The QP feasible set `Optimization.qpFeasibleSet A b` is convex. -/
 theorem convex_qpFeasibleSet (A : Matrix κ ι ℝ) (b : κ → ℝ) : Convex ℝ (qpFeasibleSet A b) := by
   intro p hp q hq a b' ha hb' hab i
@@ -286,6 +324,7 @@ theorem convex_qpFeasibleSet (A : Matrix κ ι ℝ) (b : κ → ℝ) : Convex �
     _ ≤ a * b i + b' * b i := add_le_add (mul_le_mul_of_nonneg_left (hp i) ha)
         (mul_le_mul_of_nonneg_left (hq i) hb')
     _ = b i := by rw [← add_mul, hab, one_mul]
+
 /-- A quadratic objective with positive semidefinite Hessian is convex on `Set.univ`. -/
 theorem convexOn_qpObj_of_posSemidef {H : Matrix ι ι ℝ} (hH : H.PosSemidef) (g : ι → ℝ) :
     ConvexOn ℝ Set.univ (qpObj H g) := by
@@ -294,6 +333,7 @@ theorem convexOn_qpObj_of_posSemidef {H : Matrix ι ι ℝ} (hH : H.PosSemidef) 
   have hq : 0 ≤ (p - q) ⬝ᵥ (H *ᵥ (p - q)) := by simpa using hH.dotProduct_mulVec_nonneg (p - q)
   have hterm : 0 ≤ (1 / 2 : ℝ) * a * b * ((p - q) ⬝ᵥ (H *ᵥ (p - q))) := by positivity
   simp only [smul_eq_mul]; linarith
+
 /-- A quadratic objective with positive definite Hessian is strictly convex on `Set.univ`. -/
 theorem strictConvexOn_qpObj_of_posDef {H : Matrix ι ι ℝ} (hH : H.PosDef) (g : ι → ℝ) :
     StrictConvexOn ℝ Set.univ (qpObj H g) := by
@@ -354,6 +394,7 @@ theorem exists_pos_le_dotProduct_mulVec_of_posDef {H : Matrix ι ι ℝ} (hH : H
       rwa [← mul_assoc, mul_inv_cancel₀ hx_pos.ne', one_mul, mul_comm] at hmul
   · refine ⟨1, one_pos, fun x ↦ ?_⟩
     have : IsEmpty ι := not_nonempty_iff.mp hne; simp [dotProduct]
+
 /-- Quadratic coercivity lower bound for `Optimization.qpObj` when `H` is positive definite. -/
 theorem exists_quadratic_lower_bound_qpObj_of_posDef {H : Matrix ι ι ℝ} (hH : H.PosDef)
     (g : ι → ℝ) :
@@ -368,6 +409,7 @@ theorem exists_quadratic_lower_bound_qpObj_of_posDef {H : Matrix ι ι ℝ} (hH 
   have hrhs : ∑ i : ι, (g i * x i + (μ / 4) * (x i * x i)) =
       g ⬝ᵥ x + (μ / 4) * (x ⬝ᵥ x) := by simp [dotProduct, Finset.sum_add_distrib, Finset.mul_sum]
   rw [qpObj_def]; linarith [hray x]
+
 /-- Every sublevel set `{p | qpObj H g p ≤ α}` is compact when `H` is positive definite. -/
 theorem isCompact_qpSublevel_of_posDef {H : Matrix ι ι ℝ} (hH : H.PosDef) (g : ι → ℝ) (α : ℝ) :
     IsCompact {p : ι → ℝ | qpObj H g p ≤ α} := by
@@ -387,6 +429,7 @@ theorem isCompact_qpSublevel_of_posDef {H : Matrix ι ι ℝ} (hH : H.PosDef) (g
     exact hmul.trans (le_max_right _ _)
   intro i; rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt ((sq_le_dotProduct_self p i).trans hdot)
+
 /-- The intersection of `qpFeasibleSet A b` with any sublevel set of `qpObj H g` is compact when
 `H` is positive definite. -/
 theorem isCompact_inter_qpSublevel_of_posDef {H : Matrix ι ι ℝ} (hH : H.PosDef) (g : ι → ℝ)
@@ -410,15 +453,18 @@ theorem mulVec_qpUnconstrainedMin (hH : H.PosDef) (g : ι → ℝ) :
     H *ᵥ qpUnconstrainedMin H g = -g := by
   rw [qpUnconstrainedMin_def, mulVec_neg, mulVec_mulVec,
     Matrix.mul_nonsing_inv H (H.isUnit_iff_isUnit_det.mp hH.isUnit), one_mulVec]
+
 /-- Stationarity at the unconstrained minimizer: `g + H *ᵥ qpUnconstrainedMin H g = 0`. -/
 theorem add_mulVec_qpUnconstrainedMin (hH : H.PosDef) (g : ι → ℝ) :
     g + H *ᵥ qpUnconstrainedMin H g = 0 := by rw [mulVec_qpUnconstrainedMin hH g, add_neg_cancel]
+
 /-- Exact excess quadratic cost above the unconstrained minimizer. -/
 theorem qpObj_sub_qpUnconstrainedMin (hH : H.PosDef) (g p : ι → ℝ) :
     qpObj H g p - qpObj H g (qpUnconstrainedMin H g) =
       (1 / 2 : ℝ) * ((p - qpUnconstrainedMin H g) ⬝ᵥ (H *ᵥ (p - qpUnconstrainedMin H g))) := by
   rw [qpObj_sub_eq (isSymm_of_posSemidef hH.posSemidef) g (qpUnconstrainedMin H g) p,
     add_mulVec_qpUnconstrainedMin hH g, zero_dotProduct, zero_add]
+
 /-- Closed-form minimum value of `qpObj H g` at `qpUnconstrainedMin H g`. -/
 theorem qpObj_qpUnconstrainedMin (hH : H.PosDef) (g : ι → ℝ) :
     qpObj H g (qpUnconstrainedMin H g) = -(1 / 2 : ℝ) * (g ⬝ᵥ (H⁻¹ *ᵥ g)) := by
@@ -432,10 +478,12 @@ theorem isMin_qpUnconstrainedMin (hH : H.PosDef) (g : ι → ℝ) :
   have hnn : 0 ≤ (p - qpUnconstrainedMin H g) ⬝ᵥ (H *ᵥ (p - qpUnconstrainedMin H g)) := by
     simpa using hH.posSemidef.dotProduct_mulVec_nonneg (p - qpUnconstrainedMin H g)
   linarith [qpObj_sub_qpUnconstrainedMin hH g p]
+
 /-- Pointwise optimality inequality at `qpUnconstrainedMin H g`. -/
 theorem qpObj_qpUnconstrainedMin_le (hH : H.PosDef) (g p : ι → ℝ) :
     qpObj H g (qpUnconstrainedMin H g) ≤ qpObj H g p :=
   isMin_qpUnconstrainedMin hH g (Set.mem_univ p)
+
 /-- Uniqueness of the unconstrained global minimizer for positive definite `H`. -/
 theorem eq_qpUnconstrainedMin_of_isMin (hH : H.PosDef) {g p : ι → ℝ}
     (hp : IsMinOn (qpObj H g) Set.univ p) : p = qpUnconstrainedMin H g := by
@@ -450,6 +498,7 @@ for positive definite `H`. -/
 theorem isQPDualFeasible_qpUnconstrainedMin [Fintype κ] (hH : H.PosDef) (g : ι → ℝ)
     (A : Matrix κ ι ℝ) : IsQPDualFeasible H g A (qpUnconstrainedMin H g) 0 :=
   ⟨fun _ ↦ le_rfl, by rw [add_mulVec_qpUnconstrainedMin hH g, mulVec_zero, add_zero]⟩
+
 /-- For positive definite `H`, dual feasibility uniquely expresses `p` from `lam` as
 `p = -(H⁻¹ *ᵥ (g + Aᵀ *ᵥ lam))`. -/
 theorem isQPDualFeasible_iff_eq_primal_of_posDef [Fintype κ] (hH : H.PosDef) (g : ι → ℝ)
@@ -497,11 +546,13 @@ theorem eq_of_isQPPrimalOpt_of_posDef (hH : H.PosDef) (hp : IsQPPrimalOpt H g A 
   have hpq : qpObj H g p = qpObj H g q :=
     le_antisymm (hp.le_of_feasible hq.feasible) (hq.le_of_feasible hp.feasible)
   linarith [hp.le_of_feasible hm_feas]
+
 /-- Strict objective increase away from the unique primal minimizer of a strictly convex QP. -/
 theorem qpObj_lt_of_isQPPrimalOpt_of_posDef (hH : H.PosDef) (hp : IsQPPrimalOpt H g A b p)
     (hq : IsQPFeasible A b q) (hne : p ≠ q) : qpObj H g p < qpObj H g q :=
   lt_of_le_of_ne (hp.le_of_feasible hq) fun heq ↦ hne <|
     eq_of_isQPPrimalOpt_of_posDef hH hp ⟨hq, fun _ hr ↦ heq ▸ hp.le_of_feasible hr⟩
+
 /-- Existence of a global primal minimizer for a strictly convex QP (`H.PosDef`) with a nonempty
 feasible set. -/
 theorem exists_isQPPrimalOpt_of_posDef (hH : H.PosDef) (g : ι → ℝ) (A : Matrix κ ι ℝ)
@@ -518,6 +569,7 @@ theorem exists_isQPPrimalOpt_of_posDef (hH : H.PosDef) (g : ι → ℝ) (A : Mat
   · exact hmin ⟨hq, hle⟩
   · push Not at hle
     exact (show qpObj H g pStar ≤ qpObj H g p₀ from hpStarS.2).trans hle.le
+
 /-- Existence and uniqueness of the primal minimizer for a strictly convex QP (`H.PosDef`) with a
 nonempty feasible set. -/
 theorem existsUnique_isQPPrimalOpt_of_posDef (hH : H.PosDef) (g : ι → ℝ) (A : Matrix κ ι ℝ)
@@ -652,11 +704,13 @@ theorem exists_isQPKKT_of_isLocalMinOn (hH : H.IsSymm) (hp : IsQPFeasible A b p)
   have hv_apply : v.ofLp j = (g + H *ᵥ p) j + (Aᵀ *ᵥ lam) j := by
     change (g + H *ᵥ p) j + (∑ i : κ, lam i • cf i).ofLp j = _; rw [hsum_j]
   simpa [hv_apply] using hvj
+
 /-- First-order KKT necessity for any global primal minimizer of a quadratic program with symmetric
 Hessian `H`. -/
 theorem exists_isQPKKT_of_isQPPrimalOpt (hH : H.IsSymm) (hp : IsQPPrimalOpt H g A b p) :
     ∃ lam : κ → ℝ, IsQPKKT H g A b p lam :=
   exists_isQPKKT_of_isLocalMinOn hH hp.feasible (isQPPrimalOpt_iff_isMinOn.mp hp).2.isLocalMinOn
+
 /-- Exact KKT characterization of global primal optimality for convex quadratic programs
 (`H.PosSemidef`). -/
 theorem isQPPrimalOpt_iff_exists_isQPKKT (hH : H.PosSemidef) (g : ι → ℝ) (A : Matrix κ ι ℝ)
@@ -664,6 +718,7 @@ theorem isQPPrimalOpt_iff_exists_isQPKKT (hH : H.PosSemidef) (g : ι → ℝ) (A
     IsQPPrimalOpt H g A b p ↔ ∃ lam : κ → ℝ, IsQPKKT H g A b p lam :=
   ⟨exists_isQPKKT_of_isQPPrimalOpt (isSymm_of_posSemidef hH),
     fun ⟨_, hkkt⟩ ↦ isQPPrimalOpt_of_isQPKKT hH hkkt⟩
+
 /-- For a strictly convex QP (`H.PosDef`) with nonempty feasible set, there exists a primal-dual
 pair `(p, lam)` satisfying both `IsQPKKT` and `IsQPPrimalOpt`. -/
 theorem exists_isQPKKT_of_posDef (hH : H.PosDef) (g : ι → ℝ) (A : Matrix κ ι ℝ) (b : κ → ℝ)
@@ -676,6 +731,7 @@ theorem exists_isQPKKT_of_posDef (hH : H.PosDef) (g : ι → ℝ) (A : Matrix κ
 /-- Summed complementary slackness identity `lam ⬝ᵥ (A *ᵥ p - b) = 0` at a KKT point. -/
 theorem dotProduct_lam_sub_eq_zero_of_isQPKKT (hkkt : IsQPKKT H g A b p lam) :
     lam ⬝ᵥ (A *ᵥ p - b) = 0 := Finset.sum_eq_zero fun i _ ↦ hkkt.comp_slack i
+
 /-- Directional derivative identity `g ⬝ᵥ p = -(p ⬝ᵥ (H *ᵥ p)) - lam ⬝ᵥ b` at a KKT point. -/
 theorem dotProduct_grad_eq_of_isQPKKT (hkkt : IsQPKKT H g A b p lam) :
     g ⬝ᵥ p = -(p ⬝ᵥ (H *ᵥ p)) - lam ⬝ᵥ b := by
@@ -684,6 +740,7 @@ theorem dotProduct_grad_eq_of_isQPKKT (hkkt : IsQPKKT H g A b p lam) :
   rw [add_dotProduct, neg_dotProduct, dotProduct_comm (H *ᵥ p) p,
     transpose_mulVec_dotProduct] at hstat
   rw [dotProduct_sub] at hcomp; linarith
+
 /-- SQP-sign directional derivative identity: if `IsQPKKT H g (-J) c p lam`, then
 `g ⬝ᵥ p = -(p ⬝ᵥ (H *ᵥ p)) + lam ⬝ᵥ (J *ᵥ p)`. -/
 theorem dotProduct_grad_eq_of_isQPKKT_neg (hkkt : IsQPKKT H g (-J) c p lam) :
@@ -691,14 +748,17 @@ theorem dotProduct_grad_eq_of_isQPKKT_neg (hkkt : IsQPKKT H g (-J) c p lam) :
   have hstat := congrArg (· ⬝ᵥ p) (eq_neg_of_add_eq_zero_left hkkt.stationarity)
   rw [add_dotProduct, neg_dotProduct, dotProduct_comm (H *ᵥ p) p, transpose_neg, neg_mulVec,
     neg_dotProduct, neg_neg, transpose_mulVec_dotProduct] at hstat; linarith
+
 /-- Summed complementary slackness identity `lam ⬝ᵥ (c + J *ᵥ p) = 0` under `A = -J`, `b = c`. -/
 theorem dotProduct_lam_add_mulVec_eq_zero_of_isQPKKT_neg (hkkt : IsQPKKT H g (-J) c p lam) :
     lam ⬝ᵥ (c + J *ᵥ p) = 0 :=
   Finset.sum_eq_zero fun i _ ↦ ((isQPKKT_neg_iff H g J c p lam).mp hkkt).2.2.1 i
+
 /-- SQP merit directional derivative identity: if `IsQPKKT H g (-J) c p lam`, then
 `g ⬝ᵥ p = -(p ⬝ᵥ (H *ᵥ p)) - lam ⬝ᵥ c`. -/
 theorem dotProduct_grad_eq_neg_quad_sub_lam_of_isQPKKT_neg (hkkt : IsQPKKT H g (-J) c p lam) :
     g ⬝ᵥ p = -(p ⬝ᵥ (H *ᵥ p)) - lam ⬝ᵥ c := dotProduct_grad_eq_of_isQPKKT hkkt
+
 /-- Exact $\ell^1$-merit descent bound at an SQP KKT step: if `IsQPKKT H g (-J) c p lam` and
 `∀ i, lam i ≤ ρ`, then `g ⬝ᵥ p ≤ -(p ⬝ᵥ (H *ᵥ p)) + ρ * ∑ i, max 0 (-c i)`. -/
 theorem dotProduct_grad_le_of_isQPKKT_neg {ρ : ℝ} (hkkt : IsQPKKT H g (-J) c p lam)

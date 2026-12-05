@@ -90,21 +90,27 @@ variable {c₁ c₂ c₃}
 /-- Primal quaternion component of `QuaternionAlgebra.dualNumberEquiv c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem fst_dualNumberEquiv (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualNumberEquiv c₁ c₂ c₃ q).fst = ⟨q.re.fst, q.imI.fst, q.imJ.fst, q.imK.fst⟩ := by rfl
+
 /-- Dual quaternion component of `QuaternionAlgebra.dualNumberEquiv c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem snd_dualNumberEquiv (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualNumberEquiv c₁ c₂ c₃ q).snd = ⟨q.re.snd, q.imI.snd, q.imJ.snd, q.imK.snd⟩ := by rfl
+
 /-- Scalar (`re`) dual-number coordinate of `(dualNumberEquiv c₁ c₂ c₃).symm d`. -/
 @[simp, grind =] theorem re_dualNumberEquiv_symm (d : ℍ[R,c₁,c₂,c₃][ε]) :
     ((dualNumberEquiv c₁ c₂ c₃).symm d).re = (d.fst.re, d.snd.re) := by rfl
+
 /-- First imaginary (`imI`) dual-number coordinate of `(dualNumberEquiv c₁ c₂ c₃).symm d`. -/
 @[simp, grind =] theorem imI_dualNumberEquiv_symm (d : ℍ[R,c₁,c₂,c₃][ε]) :
     ((dualNumberEquiv c₁ c₂ c₃).symm d).imI = (d.fst.imI, d.snd.imI) := by rfl
+
 /-- Second imaginary (`imJ`) dual-number coordinate of `(dualNumberEquiv c₁ c₂ c₃).symm d`. -/
 @[simp, grind =] theorem imJ_dualNumberEquiv_symm (d : ℍ[R,c₁,c₂,c₃][ε]) :
     ((dualNumberEquiv c₁ c₂ c₃).symm d).imJ = (d.fst.imJ, d.snd.imJ) := by rfl
+
 /-- Third imaginary (`imK`) dual-number coordinate of `(dualNumberEquiv c₁ c₂ c₃).symm d`. -/
 @[simp, grind =] theorem imK_dualNumberEquiv_symm (d : ℍ[R,c₁,c₂,c₃][ε]) :
     ((dualNumberEquiv c₁ c₂ c₃).symm d).imK = (d.fst.imK, d.snd.imK) := by rfl
+
 /-- Action of `QuaternionAlgebra.dualNumberEquiv` on a coerced dual-number scalar `z : R[ε]`. -/
 @[simp, grind =] theorem dualNumberEquiv_coe (z : R[ε]) :
     dualNumberEquiv c₁ c₂ c₃ (z : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) =
@@ -135,21 +141,27 @@ theorem dualNumberEquivTwoParams_symm_def (a b : R) (d : ℍ[R,a,b][ε]) :
 /-- Primal quaternion component of `QuaternionAlgebra.dualNumberEquivTwoParams a b q`. -/
 @[simp, grind =] theorem fst_dualNumberEquivTwoParams {a b : R} (q : ℍ[R[ε],inl a,0,inl b]) :
     (dualNumberEquivTwoParams a b q).fst = ⟨q.re.fst, q.imI.fst, q.imJ.fst, q.imK.fst⟩ := by rfl
+
 /-- Dual quaternion component of `QuaternionAlgebra.dualNumberEquivTwoParams a b q`. -/
 @[simp, grind =] theorem snd_dualNumberEquivTwoParams {a b : R} (q : ℍ[R[ε],inl a,0,inl b]) :
     (dualNumberEquivTwoParams a b q).snd = ⟨q.re.snd, q.imI.snd, q.imJ.snd, q.imK.snd⟩ := by rfl
+
 /-- Scalar (`re`) dual-number coordinate of `(dualNumberEquivTwoParams a b).symm d`. -/
 @[simp, grind =] theorem re_dualNumberEquivTwoParams_symm {a b : R} (d : ℍ[R,a,b][ε]) :
     ((dualNumberEquivTwoParams a b).symm d).re = (d.fst.re, d.snd.re) := by rfl
+
 /-- First imaginary (`imI`) dual-number coordinate of `(dualNumberEquivTwoParams a b).symm d`. -/
 @[simp, grind =] theorem imI_dualNumberEquivTwoParams_symm {a b : R} (d : ℍ[R,a,b][ε]) :
     ((dualNumberEquivTwoParams a b).symm d).imI = (d.fst.imI, d.snd.imI) := by rfl
+
 /-- Second imaginary (`imJ`) dual-number coordinate of `(dualNumberEquivTwoParams a b).symm d`. -/
 @[simp, grind =] theorem imJ_dualNumberEquivTwoParams_symm {a b : R} (d : ℍ[R,a,b][ε]) :
     ((dualNumberEquivTwoParams a b).symm d).imJ = (d.fst.imJ, d.snd.imJ) := by rfl
+
 /-- Third imaginary (`imK`) dual-number coordinate of `(dualNumberEquivTwoParams a b).symm d`. -/
 @[simp, grind =] theorem imK_dualNumberEquivTwoParams_symm {a b : R} (d : ℍ[R,a,b][ε]) :
     ((dualNumberEquivTwoParams a b).symm d).imK = (d.fst.imK, d.snd.imK) := by rfl
+
 /-- Action of `QuaternionAlgebra.dualNumberEquivTwoParams` on a coerced dual-number scalar. -/
 @[simp, grind =] theorem dualNumberEquivTwoParams_coe {a b : R} (z : R[ε]) :
     dualNumberEquivTwoParams a b (z : ℍ[R[ε],inl a,0,inl b]) =
@@ -228,23 +240,29 @@ variable {c₁ c₂ c₃}
 @[simp, grind =] theorem dualNumberEquiv_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     dualNumberEquiv c₁ c₂ c₃ (dualConj c₁ c₂ c₃ q) =
       DualNumber.conj (dualNumberEquiv c₁ c₂ c₃ q) := (dualNumberEquiv c₁ c₂ c₃).apply_symm_apply _
+
 /-- Primal quaternion component of `QuaternionAlgebra.dualConj c₁ c₂ c₃ q`. -/
 @[grind =] theorem fst_dualNumberEquiv_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualNumberEquiv c₁ c₂ c₃ (dualConj c₁ c₂ c₃ q)).fst =
       (dualNumberEquiv c₁ c₂ c₃ q).fst := by simp
+
 /-- Dual quaternion component of `QuaternionAlgebra.dualConj c₁ c₂ c₃ q` is negated. -/
 @[grind =] theorem snd_dualNumberEquiv_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualNumberEquiv c₁ c₂ c₃ (dualConj c₁ c₂ c₃ q)).snd =
       -(dualNumberEquiv c₁ c₂ c₃ q).snd := by simp
+
 /-- Scalar (`re`) dual-number coordinate of `QuaternionAlgebra.dualConj c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem re_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualConj c₁ c₂ c₃ q).re = DualNumber.conj q.re := by rfl
+
 /-- First imaginary (`imI`) dual-number coordinate of `QuaternionAlgebra.dualConj c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem imI_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualConj c₁ c₂ c₃ q).imI = DualNumber.conj q.imI := by rfl
+
 /-- Second imaginary (`imJ`) dual-number coordinate of `QuaternionAlgebra.dualConj c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem imJ_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualConj c₁ c₂ c₃ q).imJ = DualNumber.conj q.imJ := by rfl
+
 /-- Third imaginary (`imK`) dual-number coordinate of `QuaternionAlgebra.dualConj c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem imK_dualConj (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualConj c₁ c₂ c₃ q).imK = DualNumber.conj q.imK := by rfl
@@ -279,6 +297,7 @@ variable {c₁ c₂ c₃}
 /-- Forward formula `screwConj c₁ c₂ c₃ q = op (screwStar c₁ c₂ c₃ q)`. -/
 @[simp, grind =] theorem screwConj_apply (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     screwConj c₁ c₂ c₃ q = op (screwStar c₁ c₂ c₃ q) := by rfl
+
 /-- Inverse formula `(screwConj c₁ c₂ c₃).symm q = screwStar c₁ c₂ c₃ q.unop`. -/
 @[simp, grind =] theorem screwConj_symm_apply (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]ᵐᵒᵖ) :
     (screwConj c₁ c₂ c₃).symm q = screwStar c₁ c₂ c₃ q.unop := by
@@ -297,6 +316,7 @@ theorem screwStar_eq_dualConj_star (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
 @[grind =] theorem fst_dualNumberEquiv_screwStar (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualNumberEquiv c₁ c₂ c₃ (screwStar c₁ c₂ c₃ q)).fst =
       star (dualNumberEquiv c₁ c₂ c₃ q).fst := by simp [screwStar_eq_star_dualConj]
+
 /-- Dual quaternion component of `QuaternionAlgebra.screwStar c₁ c₂ c₃ q` is `-star d`. -/
 @[grind =] theorem snd_dualNumberEquiv_screwStar (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     (dualNumberEquiv c₁ c₂ c₃ (screwStar c₁ c₂ c₃ q)).snd =
@@ -344,28 +364,35 @@ def screwStarLinearEquiv : ℍ[R[ε],inl c₁,inl c₂,inl c₃] ≃ₗ[R] ℍ[R
 /-- Evaluation formula `screwStarLinearEquiv c₁ c₂ c₃ q = screwStar c₁ c₂ c₃ q`. -/
 @[simp, grind =] theorem screwStarLinearEquiv_apply (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     screwStarLinearEquiv c₁ c₂ c₃ q = screwStar c₁ c₂ c₃ q := by rfl
+
 /-- `QuaternionAlgebra.screwStarLinearEquiv` is its own inverse. -/
 @[simp, grind =] theorem screwStarLinearEquiv_symm (c₁ c₂ c₃ : R) :
     (screwStarLinearEquiv c₁ c₂ c₃).symm = screwStarLinearEquiv c₁ c₂ c₃ := by rfl
+
 /-- `QuaternionAlgebra.screwStar` fixes `1`. -/
 @[simp, grind =] theorem screwStar_one :
     screwStar c₁ c₂ c₃ (1 : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) = 1 := by
   rw [screwStar_eq_star_dualConj, map_one, star_one]
+
 /-- `QuaternionAlgebra.screwStar` fixes `0`. -/
 @[simp, grind =] theorem screwStar_zero :
     screwStar c₁ c₂ c₃ (0 : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) = 0 :=
   (screwStarLinearEquiv c₁ c₂ c₃).map_zero
+
 /-- `QuaternionAlgebra.screwStar` distributes over addition. -/
 @[simp, grind =] theorem screwStar_add (q₁ q₂ : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     screwStar c₁ c₂ c₃ (q₁ + q₂) = screwStar c₁ c₂ c₃ q₁ + screwStar c₁ c₂ c₃ q₂ :=
   (screwStarLinearEquiv c₁ c₂ c₃).map_add q₁ q₂
+
 /-- `QuaternionAlgebra.screwStar` commutes with negation. -/
 @[simp, grind =] theorem screwStar_neg (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     screwStar c₁ c₂ c₃ (-q) = -screwStar c₁ c₂ c₃ q := (screwStarLinearEquiv c₁ c₂ c₃).map_neg q
+
 /-- `QuaternionAlgebra.screwStar` distributes over subtraction. -/
 @[simp, grind =] theorem screwStar_sub (q₁ q₂ : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     screwStar c₁ c₂ c₃ (q₁ - q₂) = screwStar c₁ c₂ c₃ q₁ - screwStar c₁ c₂ c₃ q₂ :=
   (screwStarLinearEquiv c₁ c₂ c₃).map_sub q₁ q₂
+
 /-- `QuaternionAlgebra.screwStar` commutes with `R`-scalar multiplication. -/
 @[simp, grind =] theorem screwStar_smul (r : R) (q : ℍ[R[ε],inl c₁,inl c₂,inl c₃]) :
     screwStar c₁ c₂ c₃ (r • q) = r • screwStar c₁ c₂ c₃ q :=
@@ -493,15 +520,18 @@ theorem kleinFourHom_def (c₁ c₂ c₃ : R) (g : Multiplicative (ZMod 2 × ZMo
 /-- Image of `(0, 0)` under `QuaternionAlgebra.kleinFourHom` is the identity equivalence. -/
 @[simp, grind =] theorem kleinFourHom_ofAdd_zero_zero (c₁ c₂ c₃ : R) :
     kleinFourHom c₁ c₂ c₃ (ofAdd (0, 0)) = LinearEquiv.refl R _ := by ext1 q; simp [kleinFourHom]
+
 /-- Image of `(1, 0)` under `QuaternionAlgebra.kleinFourHom` is quaternion conjugation `star`. -/
 @[simp, grind =] theorem kleinFourHom_ofAdd_one_zero (c₁ c₂ c₃ : R) :
     kleinFourHom c₁ c₂ c₃ (ofAdd (1, 0)) =
       (starLinearEquiv (inl c₁ : R[ε]) (inl c₂) (inl c₃)).restrictScalars R := by
   ext1 q; simp [kleinFourHom]
+
 /-- Image of `(0, 1)` under `QuaternionAlgebra.kleinFourHom` is dual conjugation `dualConj`. -/
 @[simp, grind =] theorem kleinFourHom_ofAdd_zero_one (c₁ c₂ c₃ : R) :
     kleinFourHom c₁ c₂ c₃ (ofAdd (0, 1)) = (dualConj c₁ c₂ c₃).toLinearEquiv := by
   ext1 q; simp [kleinFourHom]
+
 /-- Image of `(1, 1)` under `QuaternionAlgebra.kleinFourHom` is screw conjugation `screwStar`. -/
 @[simp, grind =] theorem kleinFourHom_ofAdd_one_one (c₁ c₂ c₃ : R) :
     kleinFourHom c₁ c₂ c₃ (ofAdd (1, 1)) = screwStarLinearEquiv c₁ c₂ c₃ := by

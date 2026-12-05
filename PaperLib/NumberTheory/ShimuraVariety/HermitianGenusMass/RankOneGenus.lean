@@ -25,7 +25,7 @@ import TauCeti.RingTheory.FractionalIdeal.Operations
 import TauCeti.RingTheory.Norm.Quadratic
 
 /-!
-# Ambiguous Fractional Ideals and Rank-`1` CM Hermitian Genus Cardinality
+# Ambiguous Fractional Ideals and Rank-`1` CM Hermitian Genus
 
 Let $E / F$ be a CM quadratic extension ($[E : F] = 2$, $\sigma \ne 1$, $F$ totally real, $E$
 totally complex) and let $(V, H)$ be a Hermitian space of dimension $1$ over $(E / F, \sigma)$
@@ -33,22 +33,32 @@ totally complex) and let $(V, H)$ be a Hermitian space of dimension $1$ over $(E
 invertible fractional ideals of $E$ and analyzing ambiguous fractional ideals via Hilbert's
 Theorem 90 and coprime local representatives, following H. Braun (*Ann. of Math.* (2) **42**
 (1941), 831–868) and G. Shimura (*Euler Products and Eisenstein Series*, CBMS **93**, AMS, 1997,
-§17), this module proves under standard Lean axioms (`0` megatheorems):
+§17), this module proves:
 
-1. **Universal rank-`1` lattice automorphism order**:
+1. **Ambiguous fractional ideal subgroup indices**: `relIndex_principal_extUnitsHom` and
+   `relIndex_extUnitsHom_ambFracSubgroup` compute the relative indices of extended principal
+   $F$-ideals in extended fractional $F$-ideals (`classNumber F`) and of extended fractional
+   $F$-ideals in `ambFracSubgroup` (`2 ^ (ramifiedSupport F E).card`).
+2. **Universal rank-`1` lattice automorphism order**:
    `natCard_cmLatticeAut_eq_torsionOrder_of_rank_one` proves
    `Nat.card (CMLatticeAut H M) = Units.torsionOrder E` for *every* full $\mathcal{O}_E$-lattice
    $M \subseteq V$.
-2. **Exact rank-`1` CM Hermitian genus cardinality formula**:
-   `natCard_cmHermitianGenusClass_rank_one_mul_eq` establishes
-   `Nat.card (CMHermitianGenusClass H L) * indexRealUnits E * classNumber F *
-   2 ^ (ramifiedSupport F E).card = 2 * classNumber E` for *every* full $\mathcal{O}_E$-lattice
-   $L \subseteq V$.
+3. **Global isometry and local-global genus criteria**: `isCMLatticeIsometric_latOfFracIdeal_iff`
+   characterizes global Hermitian isometry via principal coboundaries, while
+   `inSameCMHermitianGenus_of_mul_conjFracUnits_eq` and
+   `mul_conjFracUnits_eq_of_inSameCMHermitianGenus` show that two rank-`1` fractional-ideal
+   lattices lie in the same adic CM Hermitian genus if and only if their ideals have equal
+   conjugation norms.
 
 ## Main declarations
 
+* `exists_coboundary_of_mul_conjFracUnits_eq_one`
+* `relIndex_principal_extUnitsHom`
+* `relIndex_extUnitsHom_ambFracSubgroup`
 * `natCard_cmLatticeAut_eq_torsionOrder_of_rank_one`
-* `natCard_cmHermitianGenusClass_rank_one_mul_eq`
+* `isCMLatticeIsometric_latOfFracIdeal_iff`
+* `inSameCMHermitianGenus_of_mul_conjFracUnits_eq`
+* `mul_conjFracUnits_eq_of_inSameCMHermitianGenus`
 
 -/
 

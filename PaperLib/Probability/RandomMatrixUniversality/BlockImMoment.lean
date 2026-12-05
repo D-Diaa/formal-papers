@@ -18,19 +18,18 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# Uniform Block Resolvent Moment Bounds via Localized Complex Loop Equation
+# Localized Stieltjes Transform and Complex Loop Identity for Block Resolvents
 
-Proves a uniform `N`-independent `(k + 1)`-th moment bound for `imResBlk ρ₀ N K (x r) η E' u`
-under `goeCondBlockMeasure ha hN y` for any exterior rigid configuration
-`y ∈ extRigidEvent N a K τ` and near-center energy `E'`, and combines it with `BlockResMoment`
-to obtain uniform truncation-cap
-comparison:
+Constructs the `C¹` localized block Stieltjes transform and establishes the exact localized
+complex loop identity and pointwise remainder bounds used for block resolvent moment estimates:
 1. `locBump`, `locM`, `locX`: `C¹` localized Stieltjes transform around `E_z` at scale
    `δ = (1 / 16) * N ^ (-(3 / 4 : ℝ))` and pointwise upper bound `imResBlk_le_locX`.
-2. `goeCondBlockMeasure_imResBlk_pow_le`: uniform `N`-independent `m`-th moment bound on
-   `imResBlk` via `BlockExtStieltjes.setIntegral_mul_neg_blockDivRig_complex`,
-   `BlockExtStieltjes.norm_extStieltjes_le`, and `OUMomentBound.cutoffPow`.
-3. `abs_integral_blockResProd_sub_cap_le_of_extRigid`: uniform `C_cap / M₀` truncation bound.
+2. `invDiff`, `locPhi`, `locB0`, `locMTail`, `locB`: smooth commutator helpers, effective linear
+   coefficient, imaginary-part lower bound `norm_locB_add_locM_ge`, and coordinate derivatives
+   `hasDerivAt_locM_update`, `hasDerivAt_locB_update`.
+3. `locMExt`, `locCRem`, `neg_two_div_sq_mul_blockDiv0Complex_eq`, `norm_locCRem_le`: exterior
+   Stieltjes transform, exact localized complex loop identity for `blockDiv0Complex`, and
+   pointwise norm bound on the remainder `locCRem`.
 -/
 
 public section

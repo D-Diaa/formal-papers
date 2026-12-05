@@ -68,22 +68,28 @@ noncomputable def IsTree.treeNabla (f : V → ℂ) (u : V) : ℂ :=
 /-- Definitional unfolding of `IsTree.treeNabla` as a function on vertices. -/
 theorem IsTree.treeNabla_def (f : V → ℂ) :
     hG.treeNabla o f = fun u ↦ f u - ∑ v ∈ hG.childrenFinset o u, f v := rfl
+
 /-- Pointwise evaluation of `IsTree.treeNabla` at a vertex `u`. -/
 @[simp, grind =] theorem IsTree.treeNabla_apply (f : V → ℂ) (u : V) :
     hG.treeNabla o f u = f u - ∑ v ∈ hG.childrenFinset o u, f v := rfl
+
 /-- The backward difference operator vanishes on the zero function. -/
 theorem IsTree.treeNabla_zero : hG.treeNabla o 0 = 0 := by funext u; simp
+
 /-- The backward difference operator is additive. -/
 theorem IsTree.treeNabla_add (f g : V → ℂ) :
     hG.treeNabla o (f + g) = hG.treeNabla o f + hG.treeNabla o g := by
   funext u; simp only [treeNabla_apply, Pi.add_apply, Finset.sum_add_distrib]; ring
+
 /-- The backward difference operator preserves subtraction. -/
 theorem IsTree.treeNabla_sub (f g : V → ℂ) :
     hG.treeNabla o (f - g) = hG.treeNabla o f - hG.treeNabla o g := by
   funext u; simp only [treeNabla_apply, Pi.sub_apply, Finset.sum_sub_distrib]; ring
+
 /-- The backward difference operator preserves negation. -/
 theorem IsTree.treeNabla_neg (f : V → ℂ) : hG.treeNabla o (-f) = -hG.treeNabla o f := by
   funext u; simp only [treeNabla_apply, Pi.neg_apply, Finset.sum_neg_distrib]; ring
+
 /-- The backward difference operator is homogeneous with respect to complex scalar
 multiplication. -/
 theorem IsTree.treeNabla_smul (c : ℂ) (f : V → ℂ) :
@@ -102,19 +108,24 @@ noncomputable def IsTree.treeDelta (f : V → ℂ) (u : V) : ℂ := ∑' v : hG.
 /-- Definitional unfolding of `IsTree.treeDelta` as a function on vertices. -/
 theorem IsTree.treeDelta_def (f : V → ℂ) :
     hG.treeDelta o f = fun u ↦ ∑' v : hG.sector o u, f v.1 := rfl
+
 /-- Pointwise evaluation of `IsTree.treeDelta` as the `tsum` over `hG.sector o u`. -/
 @[simp, grind =] theorem IsTree.treeDelta_apply (f : V → ℂ) (u : V) :
     hG.treeDelta o f u = ∑' v : hG.sector o u, f v.1 := rfl
+
 /-- The sector-sum operator vanishes on the zero function. -/
 theorem IsTree.treeDelta_zero : hG.treeDelta o 0 = 0 := by funext u; simp
+
 /-- The sector-sum operator is homogeneous with respect to complex scalar multiplication. -/
 theorem IsTree.treeDelta_smul (c : ℂ) (f : V → ℂ) :
     hG.treeDelta o (c • f) = c • hG.treeDelta o f := by
   funext u; simp only [treeDelta_apply, Pi.smul_apply, smul_eq_mul, tsum_mul_left]
+
 /-- The sector-sum operator is additive on summable functions. -/
 theorem IsTree.treeDelta_add {f g : V → ℂ} (hf : Summable f) (hg : Summable g) :
     hG.treeDelta o (f + g) = hG.treeDelta o f + hG.treeDelta o g := funext fun _ ↦
   (hf.comp_injective Subtype.val_injective).tsum_add (hg.comp_injective Subtype.val_injective)
+
 /-- The sector-sum operator preserves subtraction on summable functions. -/
 theorem IsTree.treeDelta_sub {f g : V → ℂ} (hf : Summable f) (hg : Summable g) :
     hG.treeDelta o (f - g) = hG.treeDelta o f - hG.treeDelta o g := funext fun _ ↦
@@ -128,27 +139,34 @@ noncomputable def IsTree.parentShift (f : V → ℂ) (v : V) : ℂ := by
 theorem IsTree.parentShift_def (f : V → ℂ) :
     hG.parentShift o f = fun v ↦ by classical exact if v = o then 0 else f (hG.treeParent o v) :=
   rfl
+
 /-- The parent shift vanishes at the root `o`. -/
 @[simp, grind =] theorem IsTree.parentShift_root (f : V → ℂ) :
     hG.parentShift o f o = 0 := by classical simp [IsTree.parentShift]
+
 /-- At any non-root vertex `v ≠ o`, the parent shift evaluates `f` at `hG.treeParent o v`. -/
 theorem IsTree.parentShift_of_ne (f : V → ℂ) {v : V} (hv : v ≠ o) :
     hG.parentShift o f v = f (hG.treeParent o v) := by classical simp [IsTree.parentShift, hv]
+
 /-- At a child `c` of `v`, the parent shift evaluates `f` at `v`. -/
 theorem IsTree.parentShift_of_isChild {o v c : V} (h : hG.IsChild o v c) (f : V → ℂ) :
     hG.parentShift o f c = f v := by
   rw [hG.parentShift_of_ne o f h.ne_root, hG.isAncestor_treeParent_of_isChild h]
+
 /-- The parent shift vanishes on the zero function. -/
 theorem IsTree.parentShift_zero : hG.parentShift o 0 = 0 := by
   funext v; by_cases hv : v = o <;> simp [hv, hG.parentShift_of_ne]
+
 /-- The parent shift is additive. -/
 theorem IsTree.parentShift_add (f g : V → ℂ) :
     hG.parentShift o (f + g) = hG.parentShift o f + hG.parentShift o g := by
   funext v; by_cases hv : v = o <;> simp [hv, hG.parentShift_of_ne]
+
 /-- The parent shift preserves subtraction. -/
 theorem IsTree.parentShift_sub (f g : V → ℂ) :
     hG.parentShift o (f - g) = hG.parentShift o f - hG.parentShift o g := by
   funext v; by_cases hv : v = o <;> simp [hv, hG.parentShift_of_ne]
+
 /-- The parent shift is homogeneous with respect to complex scalar multiplication. -/
 theorem IsTree.parentShift_smul (c : ℂ) (f : V → ℂ) :
     hG.parentShift o (c • f) = c • hG.parentShift o f := by
@@ -160,28 +178,36 @@ noncomputable def IsTree.treeDeriv (f : V → ℂ) (v : V) : ℂ := f v - hG.par
 /-- Definitional unfolding of `IsTree.treeDeriv` as a function on vertices. -/
 theorem IsTree.treeDeriv_def (f : V → ℂ) :
     hG.treeDeriv o f = fun v ↦ f v - hG.parentShift o f v := rfl
+
 /-- Pointwise evaluation `f'(v) = f(v) - f₋(v)` of `IsTree.treeDeriv`. -/
 @[simp, grind =] theorem IsTree.treeDeriv_apply (f : V → ℂ) (v : V) :
     hG.treeDeriv o f v = f v - hG.parentShift o f v := rfl
+
 /-- At the root `o`, the tree derivative agrees with `f o`. -/
 theorem IsTree.treeDeriv_root (f : V → ℂ) : hG.treeDeriv o f o = f o := by simp
+
 /-- At any non-root vertex `v ≠ o`, `f'(v) = f(v) - f(treeParent o v)`. -/
 theorem IsTree.treeDeriv_of_ne (f : V → ℂ) {v : V} (hv : v ≠ o) :
     hG.treeDeriv o f v = f v - f (hG.treeParent o v) := by
   rw [treeDeriv_apply, hG.parentShift_of_ne o f hv]
+
 /-- Decomposition of `f v` as the sum of its parent shift and tree derivative. -/
 theorem IsTree.parentShift_add_treeDeriv (f : V → ℂ) (v : V) :
     hG.parentShift o f v + hG.treeDeriv o f v = f v := by simp
+
 /-- The tree derivative vanishes on the zero function. -/
 theorem IsTree.treeDeriv_zero : hG.treeDeriv o 0 = 0 := by funext v; simp [hG.parentShift_zero o]
+
 /-- The tree derivative is additive. -/
 theorem IsTree.treeDeriv_add (f g : V → ℂ) :
     hG.treeDeriv o (f + g) = hG.treeDeriv o f + hG.treeDeriv o g := by
   funext v; simp only [treeDeriv_apply, Pi.add_apply, hG.parentShift_add o]; ring
+
 /-- The tree derivative preserves subtraction. -/
 theorem IsTree.treeDeriv_sub (f g : V → ℂ) :
     hG.treeDeriv o (f - g) = hG.treeDeriv o f - hG.treeDeriv o g := by
   funext v; simp only [treeDeriv_apply, Pi.sub_apply, hG.parentShift_sub o]; ring
+
 /-- The tree derivative is homogeneous with respect to complex scalar multiplication. -/
 theorem IsTree.treeDeriv_smul (c : ℂ) (f : V → ℂ) :
     hG.treeDeriv o (c • f) = c • hG.treeDeriv o f := by
@@ -195,9 +221,11 @@ noncomputable def IsTree.weightedTreeDeriv (f : V → ℂ) (v : V) : ℂ :=
 theorem IsTree.weightedTreeDeriv_def (f : V → ℂ) :
     hG.weightedTreeDeriv o f = fun v ↦ ((G.vertexLength o v + 1 : ℕ) : ℂ) * hG.treeDeriv o f v :=
   rfl
+
 /-- Pointwise evaluation of `IsTree.weightedTreeDeriv` at a vertex `v`. -/
 @[simp, grind =] theorem IsTree.weightedTreeDeriv_apply (f : V → ℂ) (v : V) :
     hG.weightedTreeDeriv o f v = ((G.vertexLength o v + 1 : ℕ) : ℂ) * hG.treeDeriv o f v := rfl
+
 /-- The pointwise norm of `treeDeriv` is bounded by that of `weightedTreeDeriv`. -/
 theorem IsTree.norm_treeDeriv_le_norm_weightedTreeDeriv (f : V → ℂ) (v : V) :
     ‖hG.treeDeriv o f v‖ ≤ ‖hG.weightedTreeDeriv o f v‖ := by
@@ -205,6 +233,7 @@ theorem IsTree.norm_treeDeriv_le_norm_weightedTreeDeriv (f : V → ℂ) (v : V) 
   have h1 : (1 : ℝ) ≤ (G.vertexLength o v + 1 : ℕ) := by
     exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)
   simpa using mul_le_mul_of_nonneg_right h1 (norm_nonneg (hG.treeDeriv o f v))
+
 /-- Membership of `weightedTreeDeriv` in `ℓ^q` implies membership of `treeDeriv` in `ℓ^q`. -/
 theorem IsTree.memℓp_treeDeriv_of_weightedTreeDeriv {f : V → ℂ} {q : ℝ≥0∞}
     (hf : Memℓp (hG.weightedTreeDeriv o f) q) : Memℓp (hG.treeDeriv o f) q :=
@@ -222,15 +251,19 @@ noncomputable def treePairing (f g : V → ℂ) : ℂ := ∑' v : V, f v * starR
 /-- Definitional unfolding of `treePairing` as a `tsum` over `V`. -/
 theorem treePairing_def (f g : V → ℂ) :
     treePairing f g = ∑' v : V, f v * starRingEnd ℂ (g v) := rfl
+
 /-- The sesquilinear pairing vanishes when its first argument is zero. -/
 @[simp] theorem treePairing_zero_left (g : V → ℂ) :
     treePairing (0 : V → ℂ) g = 0 := by simp [treePairing]
+
 /-- The sesquilinear pairing vanishes when its second argument is zero. -/
 @[simp] theorem treePairing_zero_right (f : V → ℂ) :
     treePairing f (0 : V → ℂ) = 0 := by simp [treePairing]
+
 /-- The sesquilinear pairing is complex-linear in its first argument. -/
 theorem treePairing_smul_left (c : ℂ) (f g : V → ℂ) :
     treePairing (c • f) g = c * treePairing f g := by simp [treePairing, mul_assoc, tsum_mul_left]
+
 /-- On `lp (fun _ : V ↦ ℂ) 2`, `treePairing f g` coincides with Mathlib's `inner ℂ g f`. -/
 theorem treePairing_eq_inner (f g : lp (fun _ : V ↦ ℂ) 2) : treePairing f g = inner ℂ g f := by
   rw [treePairing_def, lp.inner_eq_tsum]; congr 1
@@ -244,18 +277,23 @@ noncomputable def IsTree.toeplitzFun (φ f : V → ℂ) : V → ℂ :=
 /-- Definitional unfolding of `IsTree.toeplitzFun` in terms of `treeDelta` and `treeNabla`. -/
 theorem IsTree.toeplitzFun_def (φ f : V → ℂ) :
     hG.toeplitzFun o φ f = hG.treeDelta o (fun v ↦ φ v * hG.treeNabla o f v) := rfl
+
 /-- Pointwise evaluation of `IsTree.toeplitzFun` as the sector `tsum` of `φ · ∇f`. -/
 @[simp, grind =] theorem IsTree.toeplitzFun_apply (φ f : V → ℂ) (u : V) :
     hG.toeplitzFun o φ f u = ∑' v : hG.sector o u, φ v.1 * hG.treeNabla o f v.1 := rfl
+
 /-- The tree Toeplitz operator with zero symbol vanishes identically. -/
 theorem IsTree.toeplitzFun_zero_symbol (f : V → ℂ) : hG.toeplitzFun o 0 f = 0 := by funext u; simp
+
 /-- Every tree Toeplitz operator vanishes on the zero function. -/
 theorem IsTree.toeplitzFun_zero_fun (φ : V → ℂ) : hG.toeplitzFun o φ 0 = 0 := by funext u; simp
+
 /-- A tree Toeplitz operator is homogeneous with respect to complex scalar multiplication. -/
 theorem IsTree.toeplitzFun_smul_fun (φ : V → ℂ) (c : ℂ) (f : V → ℂ) :
     hG.toeplitzFun o φ (c • f) = c • hG.toeplitzFun o φ f := by
   funext u; simp only [toeplitzFun_apply, hG.treeNabla_smul o, Pi.smul_apply, smul_eq_mul,
     mul_left_comm, tsum_mul_left]
+
 /-- A tree Toeplitz operator is additive whenever `φ · ∇f₁` and `φ · ∇f₂` are summable. -/
 theorem IsTree.toeplitzFun_add_fun {φ f₁ f₂ : V → ℂ}
     (h₁ : Summable (fun v ↦ φ v * hG.treeNabla o f₁ v))
@@ -358,11 +396,13 @@ private noncomputable def IsTree.ancestorSubtypeEquivFinset [DecidableEq V] (o u
     {v : V // hG.IsAncestor o v u} ≃ hG.ancestorFinset o u :=
   ⟨fun v ↦ ⟨v.1, hG.mem_ancestorFinset_iff.mpr v.2⟩,
     fun v ↦ ⟨v.1, hG.mem_ancestorFinset_iff.mp v.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private theorem IsTree.tsum_const_ancestor (o u : V) (c : ℝ) :
     (∑' _ : {v : V // hG.IsAncestor o v u}, c) = ((G.vertexLength o u + 1 : ℕ) : ℝ) * c := by
   classical
   rw [(hG.ancestorSubtypeEquivFinset o u).tsum_eq (fun _ ↦ c), tsum_fintype,
     Finset.sum_const, Finset.card_univ, Fintype.card_coe, hG.card_ancestorFinset o u, nsmul_eq_mul]
+
 private theorem IsTree.finite_ancestorSubtype (o u : V) : Finite {v : V // hG.IsAncestor o v u} :=
   by classical exact Finite.of_equiv _ (hG.ancestorSubtypeEquivFinset o u).symm
 
@@ -449,6 +489,7 @@ noncomputable def IsTree.sigmaChildrenEquivNeRoot (o : V) :
 /-- Forward evaluation of `IsTree.sigmaChildrenEquivNeRoot` on the underlying vertex. -/
 @[simp] theorem IsTree.sigmaChildrenEquivNeRoot_apply_val (o : V)
     (p : Σ v : V, hG.children o v) : (hG.sigmaChildrenEquivNeRoot o p).1 = p.2.1 := rfl
+
 /-- Inverse evaluation of `IsTree.sigmaChildrenEquivNeRoot` on the child vertex. -/
 @[simp] theorem IsTree.sigmaChildrenEquivNeRoot_symm_snd_val (o : V)
     (w : {w : V // w ≠ o}) : ((hG.sigmaChildrenEquivNeRoot o).symm w).2.1 = w.1 := rfl
@@ -478,6 +519,7 @@ noncomputable def IsTree.sigmaSectorChildrenEquiv (o u : V) :
 @[simp] theorem IsTree.sigmaSectorChildrenEquiv_apply_val (o u : V)
     (p : Σ v : hG.sector o u, hG.children o v.1) : (hG.sigmaSectorChildrenEquiv o u p).1 = p.2.1 :=
   rfl
+
 /-- Inverse evaluation of `IsTree.sigmaSectorChildrenEquiv` on the child vertex. -/
 @[simp] theorem IsTree.sigmaSectorChildrenEquiv_symm_snd_val (o u : V)
     (w : {w : V // w ∈ hG.sector o u ∧ w ≠ u}) :

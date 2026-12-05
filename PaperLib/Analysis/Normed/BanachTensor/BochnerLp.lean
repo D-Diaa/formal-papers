@@ -83,9 +83,11 @@ variable {𝕜 α : Type*} [RCLike 𝕜] [MeasurableSpace α] {p : ℝ≥0∞} {
 /-- Send `(f, x) : Lp 𝕜 p μ × X` to the Bochner `Lp` element `s ↦ f s • x`. -/
 noncomputable def smulConst (f : Lp 𝕜 p μ) (x : X) : Lp X p μ :=
   (MemLp.smul_const (_root_.MeasureTheory.Lp.memLp f) x).toLp (fun s ↦ f s • x)
+
 theorem smulConst_def (f : Lp 𝕜 p μ) (x : X) :
     smulConst f x =
       (MemLp.smul_const (_root_.MeasureTheory.Lp.memLp f) x).toLp (fun s ↦ f s • x) := by rfl
+
 theorem coeFn_smulConst (f : Lp 𝕜 p μ) (x : X) :
     ⇑(smulConst f x) =ᵐ[μ] fun s ↦ f s • x := MemLp.coeFn_toLp _
 
@@ -134,8 +136,10 @@ noncomputable def smulConstBil : Lp 𝕜 p μ →ₗ[𝕜] X →ₗ[𝕜] Lp X p
 
 @[simp] theorem smulConstBil_apply (f : Lp 𝕜 p μ) (x : X) :
     smulConstBil 𝕜 p μ X f x = smulConst f x := by rfl
+
 @[simp] theorem smulConst_zero_left (x : X) : smulConst (0 : Lp 𝕜 p μ) x = 0 :=
   DFunLike.congr_fun (smulConstBil 𝕜 p μ X).map_zero x
+
 @[simp] theorem smulConst_zero_right (f : Lp 𝕜 p μ) : smulConst f (0 : X) = 0 :=
   (smulConstBil 𝕜 p μ X f).map_zero
 
@@ -146,6 +150,7 @@ noncomputable def bochnerTensorMap : Lp 𝕜 p μ ⊗[𝕜] X →ₗ[𝕜] Lp X 
 
 theorem bochnerTensorMap_def :
     bochnerTensorMap 𝕜 p μ X = TensorProduct.lift (smulConstBil 𝕜 p μ X) := by rfl
+
 @[simp, grind =] theorem bochnerTensorMap_tmul (f : Lp 𝕜 p μ) (x : X) :
     bochnerTensorMap 𝕜 p μ X (f ⊗ₜ[𝕜] x) = smulConst f x := by rfl
 
@@ -193,10 +198,13 @@ variable {𝕜 p μ X}
 theorem deltaPSeminorm_def :
     deltaPSeminorm 𝕜 p μ X = (normSeminorm 𝕜 (Lp X p μ)).comp (bochnerTensorMap 𝕜 p μ X) := by
   rfl
+
 theorem deltaPSeminorm_apply (u : Lp 𝕜 p μ ⊗[𝕜] X) :
     deltaPSeminorm 𝕜 p μ X u = ‖bochnerTensorMap 𝕜 p μ X u‖ := by rfl
+
 @[simp, grind =] theorem deltaPSeminorm_tmul (f : Lp 𝕜 p μ) (x : X) :
     deltaPSeminorm 𝕜 p μ X (f ⊗ₜ[𝕜] x) = ‖f‖ * ‖x‖ := by simp [deltaPSeminorm_apply]
+
 @[simp, grind =] theorem deltaPSeminorm_eq_zero_iff {u : Lp 𝕜 p μ ⊗[𝕜] X} :
     deltaPSeminorm 𝕜 p μ X u = 0 ↔ u = 0 := by
   rw [deltaPSeminorm_apply, norm_eq_zero,
@@ -214,37 +222,53 @@ namespace DeltaPTensor
 /-- Forget the `Δ_p` norm wrapper. -/
 @[expose] def equiv : DeltaPTensor 𝕜 p μ X ≃ Lp 𝕜 p μ ⊗[𝕜] X where
   toFun := toTensorProduct; invFun := mk; left_inv _ := rfl; right_inv _ := rfl
+
 instance instAddCommGroup : AddCommGroup (DeltaPTensor 𝕜 p μ X) :=
   (equiv 𝕜 p μ X).addCommGroup
+
 /-- Forget the `Δ_p` norm wrapper and retain the additive structure. -/
 @[expose] def addEquiv : DeltaPTensor 𝕜 p μ X ≃+ Lp 𝕜 p μ ⊗[𝕜] X where
   toEquiv := equiv 𝕜 p μ X; map_add' _ _ := rfl
+
 instance instModule : Module 𝕜 (DeltaPTensor 𝕜 p μ X) := (addEquiv 𝕜 p μ X).module 𝕜
+
 /-- Linear equivalence between `DeltaPTensor 𝕜 p μ X` and `Lp 𝕜 p μ ⊗[𝕜] X`. -/
 @[expose] def linearEquiv : DeltaPTensor 𝕜 p μ X ≃ₗ[𝕜] Lp 𝕜 p μ ⊗[𝕜] X where
   toAddEquiv := addEquiv 𝕜 p μ X; map_smul' _ _ := rfl
 variable {𝕜 p μ X}
 @[simp] theorem equiv_apply (u : DeltaPTensor 𝕜 p μ X) :
     equiv 𝕜 p μ X u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (u : Lp 𝕜 p μ ⊗[𝕜] X) : (equiv 𝕜 p μ X).symm u = mk u := rfl
+
 @[simp] theorem addEquiv_apply (u : DeltaPTensor 𝕜 p μ X) :
     addEquiv 𝕜 p μ X u = u.toTensorProduct := rfl
+
 @[simp] theorem addEquiv_symm_apply (u : Lp 𝕜 p μ ⊗[𝕜] X) :
     (addEquiv 𝕜 p μ X).symm u = mk u := rfl
+
 @[simp] theorem linearEquiv_apply (u : DeltaPTensor 𝕜 p μ X) :
     linearEquiv 𝕜 p μ X u = u.toTensorProduct := rfl
+
 @[simp] theorem linearEquiv_symm_apply (u : Lp 𝕜 p μ ⊗[𝕜] X) :
     (linearEquiv 𝕜 p μ X).symm u = ⟨u⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : DeltaPTensor 𝕜 p μ X).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : DeltaPTensor 𝕜 p μ X) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (a : 𝕜) (u : DeltaPTensor 𝕜 p μ X) :
     (a • u).toTensorProduct = a • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : DeltaPTensor 𝕜 p μ X) = 0 := rfl
+
 @[simp] theorem mk_add (u v : Lp 𝕜 p μ ⊗[𝕜] X) :
     (mk (u + v) : DeltaPTensor 𝕜 p μ X) = mk u + mk v := rfl
+
 @[simp] theorem mk_smul (a : 𝕜) (u : Lp 𝕜 p μ ⊗[𝕜] X) :
     (mk (a • u) : DeltaPTensor 𝕜 p μ X) = a • mk u := rfl
+
 /-- Two elements of `DeltaPTensor 𝕜 p μ X` are equal iff their underlying tensors are equal. -/
 @[ext] theorem ext {u v : DeltaPTensor 𝕜 p μ X}
     (h : u.toTensorProduct = v.toTensorProduct) : u = v := (equiv 𝕜 p μ X).injective h
@@ -258,14 +282,18 @@ noncomputable instance instNormedAddCommGroup :
       add_le' := fun _ _ ↦ map_add_le_add _ _ _
       neg' := fun _ ↦ map_neg_eq_map _ _
       eq_zero_of_map_eq_zero' := fun _ hu ↦ ext (deltaPSeminorm_eq_zero_iff.1 hu) }
+
 theorem norm_def (u : DeltaPTensor 𝕜 p μ X) :
     ‖u‖ = deltaPSeminorm 𝕜 p μ X u.toTensorProduct := by rfl
+
 noncomputable instance instNormedSpace : NormedSpace 𝕜 (DeltaPTensor 𝕜 p μ X) where
   norm_smul_le a u := by
     simp only [norm_def]; exact (map_smul_eq_mul _ a u.toTensorProduct).le
+
 @[simp] theorem norm_mk_tmul (f : Lp 𝕜 p μ) (x : X) :
     ‖(⟨f ⊗ₜ[𝕜] x⟩ : DeltaPTensor 𝕜 p μ X)‖ = ‖f‖ * ‖x‖ :=
   (norm_def _).trans (deltaPSeminorm_tmul f x)
+
 /-- Two bounded operators out of `DeltaPTensor` agree when they agree on pure tensors. -/
 @[ext] theorem continuousLinearMap_ext {M : Type*} [AddCommGroup M] [Module 𝕜 M]
     [TopologicalSpace M] {l l' : DeltaPTensor 𝕜 p μ X →L[𝕜] M}
@@ -273,13 +301,16 @@ noncomputable instance instNormedSpace : NormedSpace 𝕜 (DeltaPTensor 𝕜 p �
   ext ⟨u⟩; induction u with
   | tmul f x => exact h f x
   | add u v hu hv => simp only [mk_add, map_add, hu, hv]
+
 variable (𝕜 p μ X) in
 /-- The canonical linear isometric embedding `DeltaPTensor 𝕜 p μ X →ₗᵢ[𝕜] Lp X p μ`. -/
 noncomputable def toLp : DeltaPTensor 𝕜 p μ X →ₗᵢ[𝕜] Lp X p μ where
   __ := bochnerTensorMap 𝕜 p μ X ∘ₗ (linearEquiv 𝕜 p μ X).toLinearMap
   norm_map' _ := rfl
+
 theorem toLp_apply (u : DeltaPTensor 𝕜 p μ X) :
     toLp 𝕜 p μ X u = bochnerTensorMap 𝕜 p μ X u.toTensorProduct := by rfl
+
 @[simp] theorem toLp_mk_tmul (f : Lp 𝕜 p μ) (x : X) :
     toLp 𝕜 p μ X ⟨f ⊗ₜ[𝕜] x⟩ = smulConst f x := by rfl
 end Normed
@@ -305,13 +336,16 @@ on pure tensors. -/
     DeltaPTensor.continuousLinearMap_ext fun f x ↦ by simpa using h f x
   exact DFunLike.coe_injective <|
     Completion.ext l.continuous l'.continuous fun u ↦ by simpa using congr($h' u)
+
 variable (𝕜 p μ X) in
 /-- The canonical linear isometric embedding `CompletedDeltaPTensor 𝕜 p μ X →ₗᵢ[𝕜] Lp X p μ`. -/
 noncomputable def toLp [CompleteSpace X] : CompletedDeltaPTensor 𝕜 p μ X →ₗᵢ[𝕜] Lp X p μ :=
   (DeltaPTensor.toLp 𝕜 p μ X).fromCompletion
+
 @[simp] theorem toLp_coe [CompleteSpace X] (u : DeltaPTensor 𝕜 p μ X) :
     toLp 𝕜 p μ X u = DeltaPTensor.toLp 𝕜 p μ X u :=
   LinearIsometry.fromCompletion_apply_coe _ u
+
 theorem toLp_coe_tmul [CompleteSpace X] (f : Lp 𝕜 p μ) (x : X) :
     toLp 𝕜 p μ X (⟨f ⊗ₜ[𝕜] x⟩ : DeltaPTensor 𝕜 p μ X) = smulConst f x := by simp
 end CompletedDeltaPTensor
@@ -406,14 +440,17 @@ noncomputable def prodMulBil (hp_top : p ≠ ∞) :
 theorem prodMulBil_apply (hp_top : p ≠ ∞) (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     prodMulBil 𝕜 p μ ν hp_top f g = (memLp_prod_mul hp_top f g).toLp (fun q ↦ f q.1 * g q.2) := by
   rfl
+
 theorem coeFn_prodMulBil (hp_top : p ≠ ∞) (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     ⇑(prodMulBil 𝕜 p μ ν hp_top f g) =ᵐ[μ.prod ν] fun q ↦ f q.1 * g q.2 :=
   MemLp.coeFn_toLp (memLp_prod_mul hp_top f g)
+
 @[simp] theorem norm_prodMulBil (hp_top : p ≠ ∞) (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     ‖prodMulBil 𝕜 p μ ν hp_top f g‖ = ‖f‖ * ‖g‖ := by
   rw [_root_.MeasureTheory.Lp.norm_def, eLpNorm_congr_ae (coeFn_prodMulBil hp_top f g),
     eLpNorm_prod_mul hp_top f g, ENNReal.toReal_mul, _root_.MeasureTheory.Lp.norm_def,
     _root_.MeasureTheory.Lp.norm_def]
+
 private lemma prodMulBil_indicatorConstLp_one (hp_top : p ≠ ∞) {s : Set α} {t : Set β}
     (hs : MeasurableSet s) (ht : MeasurableSet t) (hμs : μ s ≠ ∞) (hνt : ν t ≠ ∞) :
     prodMulBil 𝕜 p μ ν hp_top (indicatorConstLp p hs hμs (1 : 𝕜))
@@ -428,13 +465,16 @@ private lemma prodMulBil_indicatorConstLp_one (hp_top : p ≠ ∞) {s : Set α} 
     with q hq1 hq2
   dsimp only [Function.comp_apply] at hq1 hq2; rw [hq1, hq2]
   by_cases h1 : q.1 ∈ s <;> by_cases h2 : q.2 ∈ t <;> simp [Set.mem_prod, h1, h2]
+
 variable (𝕜 p μ ν) in
 /-- Canonical `𝕜`-linear lift `Lp 𝕜 p μ ⊗[𝕜] Lp 𝕜 p ν →ₗ[𝕜] Lp 𝕜 p (μ.prod ν)`. -/
 noncomputable def prodTensorMap (hp_top : p ≠ ∞) :
     Lp 𝕜 p μ ⊗[𝕜] Lp 𝕜 p ν →ₗ[𝕜] Lp 𝕜 p (μ.prod ν) :=
   TensorProduct.lift (prodMulBil 𝕜 p μ ν hp_top)
+
 theorem prodTensorMap_def (hp_top : p ≠ ∞) :
     prodTensorMap 𝕜 p μ ν hp_top = TensorProduct.lift (prodMulBil 𝕜 p μ ν hp_top) := by rfl
+
 @[simp, grind =] theorem prodTensorMap_tmul (hp_top : p ≠ ∞) (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     prodTensorMap 𝕜 p μ ν hp_top (f ⊗ₜ[𝕜] g) = prodMulBil 𝕜 p μ ν hp_top f g := by rfl
 
@@ -483,14 +523,17 @@ theorem norm_prodTensorMap (hp_top : p ≠ ∞) (u : Lp 𝕜 p μ ⊗[𝕜] Lp �
       ← ENNReal.rpow_one ‖bochnerTensorMap 𝕜 p μ (Lp 𝕜 p ν) _‖ₑ,
       ← mul_one_div_cancel hp_pos.ne', ENNReal.rpow_mul, ENNReal.rpow_mul, h_lhs, h_rhs]
   simpa [deltaPSeminorm_apply, ← toReal_eNorm] using congrArg ENNReal.toReal h_enorm
+
 variable (𝕜 p μ ν) in
 /-- Linear isometric embedding `DeltaPTensor 𝕜 p μ (Lp 𝕜 p ν) →ₗᵢ[𝕜] Lp 𝕜 p (μ.prod ν)`. -/
 noncomputable def DeltaPTensor.prodLp (hp_top : p ≠ ∞) :
     DeltaPTensor 𝕜 p μ (Lp 𝕜 p ν) →ₗᵢ[𝕜] Lp 𝕜 p (μ.prod ν) where
   __ := prodTensorMap 𝕜 p μ ν hp_top ∘ₗ (DeltaPTensor.linearEquiv 𝕜 p μ (Lp 𝕜 p ν)).toLinearMap
   norm_map' u := norm_prodTensorMap hp_top u.toTensorProduct
+
 theorem DeltaPTensor.prodLp_apply (hp_top : p ≠ ∞) (u : DeltaPTensor 𝕜 p μ (Lp 𝕜 p ν)) :
     DeltaPTensor.prodLp 𝕜 p μ ν hp_top u = prodTensorMap 𝕜 p μ ν hp_top u.toTensorProduct := by rfl
+
 @[simp] theorem DeltaPTensor.prodLp_mk_tmul (hp_top : p ≠ ∞) (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     DeltaPTensor.prodLp 𝕜 p μ ν hp_top ⟨f ⊗ₜ[𝕜] g⟩ = prodMulBil 𝕜 p μ ν hp_top f g := by rfl
 end ProductBilinear
@@ -533,6 +576,7 @@ private lemma prod_inter_rect_ne_top (N : ℕ) (r : Set (α × β)) :
     rw [Measure.prod_prod]
     exact ENNReal.mul_lt_top (measure_spanningSets_lt_top μ N) (measure_spanningSets_lt_top ν N)
   exact ((measure_mono Set.inter_subset_right).trans_lt hfin).ne
+
 private lemma indicatorConstLp_inter_rect_mem (hp_top : p ≠ ∞) (N : ℕ) {t : Set (α × β)}
     (ht : MeasurableSet t) :
     indicatorConstLp p (ht.inter ((measurableSet_spanningSets μ N).prod
@@ -609,6 +653,7 @@ private lemma indicatorConstLp_inter_rect_mem (hp_top : p ≠ ∞) (N : ℕ) {t 
           indicatorConstLp p ((hf_meas n).inter hR) (prod_inter_rect_ne_top μ ν N (f n)) 1 by
         rw [← h_add]; congr 1; exact hunion_n.symm]
       exact S.add_mem ihn (ih n)
+
 /-- The Bochner tensor map `prodTensorMap 𝕜 p μ ν hp_top` has dense range in `Lp 𝕜 p (μ.prod ν)`
 for `1 ≤ p < ∞` and `σ`-finite measures `μ` and `ν`. -/
 theorem denseRange_prodTensorMap (hp_top : p ≠ ∞) : DenseRange (prodTensorMap 𝕜 p μ ν hp_top) := by
@@ -639,6 +684,7 @@ theorem denseRange_prodTensorMap (hp_top : p ≠ ∞) : DenseRange (prodTensorMa
     · intro f g _ _ _ hf hg; exact S.add_mem hf hg
   rw [DenseRange, dense_iff_closure_eq, ← LinearMap.coe_range, ← Submodule.topologicalClosure_coe]
   exact Set.eq_univ_iff_forall.2 h_mem
+
 theorem DeltaPTensor.denseRange_prodLp (hp_top : p ≠ ∞) :
     DenseRange (DeltaPTensor.prodLp 𝕜 p μ ν hp_top) := by
   have hrange : Set.range (DeltaPTensor.prodLp 𝕜 p μ ν hp_top) =
@@ -646,6 +692,7 @@ theorem DeltaPTensor.denseRange_prodLp (hp_top : p ≠ ∞) :
     ext y; simp only [Set.mem_range, DeltaPTensor.prodLp_apply]
     exact ⟨fun ⟨u, hu⟩ ↦ ⟨u.toTensorProduct, hu⟩, fun ⟨u, hu⟩ ↦ ⟨⟨u⟩, hu⟩⟩
   rw [DenseRange, hrange]; exact denseRange_prodTensorMap 𝕜 p μ ν hp_top
+
 /-- **Defant–Floret §7.2**: for `1 ≤ p < ∞` and `σ`-finite measures `μ`, `ν`, the completed Bochner
 tensor product `L^p(μ) ⊗^{Δ_p} L^p(ν)` is linearly isometrically equivalent to `L^p(μ × ν)`. -/
 noncomputable def CompletedDeltaPTensor.prodLpEquiv (hp_top : p ≠ ∞) :
@@ -659,14 +706,17 @@ noncomputable def CompletedDeltaPTensor.prodLpEquiv (hp_top : p ≠ ∞) :
     rw [← Set.range_eq_univ, ← g.isometry.isUniformInducing.isComplete_range.isClosed.closure_eq,
       hg_dense.closure_eq]
   LinearIsometryEquiv.ofSurjective g hg_surj
+
 @[simp] theorem CompletedDeltaPTensor.prodLpEquiv_coe (hp_top : p ≠ ∞)
     (u : DeltaPTensor 𝕜 p μ (Lp 𝕜 p ν)) :
     CompletedDeltaPTensor.prodLpEquiv 𝕜 p μ ν hp_top u = DeltaPTensor.prodLp 𝕜 p μ ν hp_top u :=
   LinearIsometry.fromCompletion_apply_coe _ u
+
 theorem CompletedDeltaPTensor.prodLpEquiv_coe_tmul (hp_top : p ≠ ∞)
     (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     CompletedDeltaPTensor.prodLpEquiv 𝕜 p μ ν hp_top
         (⟨f ⊗ₜ[𝕜] g⟩ : DeltaPTensor 𝕜 p μ (Lp 𝕜 p ν)) = prodMulBil 𝕜 p μ ν hp_top f g := by simp
+
 @[simp] theorem CompletedDeltaPTensor.prodLpEquiv_symm_prodMulBil (hp_top : p ≠ ∞)
     (f : Lp 𝕜 p μ) (g : Lp 𝕜 p ν) :
     (CompletedDeltaPTensor.prodLpEquiv 𝕜 p μ ν hp_top).symm (prodMulBil 𝕜 p μ ν hp_top f g) =

@@ -256,12 +256,19 @@ namespace RotaStrangVec
 variable {ι n : Type*} {A : ι → Matrix n n ℂ} {r : ℝ≥0}
 
 instance : Zero (RotaStrangVec A r) := ⟨⟨0⟩⟩
+
 instance : Nonempty (RotaStrangVec A r) := ⟨0⟩
+
 instance : Add (RotaStrangVec A r) := ⟨fun x y ↦ ⟨x.toPi + y.toPi⟩⟩
+
 instance : Neg (RotaStrangVec A r) := ⟨fun x ↦ ⟨-x.toPi⟩⟩
+
 instance : Sub (RotaStrangVec A r) := ⟨fun x y ↦ ⟨x.toPi - y.toPi⟩⟩
+
 instance : SMul ℕ (RotaStrangVec A r) := ⟨fun k x ↦ ⟨k • x.toPi⟩⟩
+
 instance : SMul ℤ (RotaStrangVec A r) := ⟨fun z x ↦ ⟨z • x.toPi⟩⟩
+
 instance : SMul ℂ (RotaStrangVec A r) := ⟨fun c x ↦ ⟨c • x.toPi⟩⟩
 
 /-- The underlying vector of `0 : RotaStrangVec A r` is `0`. -/
@@ -299,6 +306,7 @@ variable [Fintype n] [DecidableEq n] (A : ι → Matrix n n ℂ) (r : ℝ≥0)
   [hr : Fact (IsRotaStrangRadius A r)]
 omit hr in
 instance instNorm : Norm (RotaStrangVec A r) := ⟨fun x ↦ rotaStrangNorm A r x.toPi⟩
+
 omit hr in
 /-- Definitional formula for the norm on `Matrix.RotaStrangVec A r`. -/
 theorem norm_def (x : RotaStrangVec A r) : ‖x‖ = rotaStrangNorm A r x.toPi := rfl

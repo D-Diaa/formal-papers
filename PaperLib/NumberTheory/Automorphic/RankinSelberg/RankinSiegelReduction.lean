@@ -62,10 +62,12 @@ section GlobalIwasawa
 @[simp, grind =] theorem diagonalGL_one {n : ℕ} {R : Type*} [CommRing R] :
     diagonalGL (fun _ : Fin n ↦ (1 : Rˣ)) = 1 :=
   Units.ext (by simp [coe_diagonalGL, Matrix.diagonal_one])
+
 /-- `AutomorphicForm.diagonalGL` converts pointwise multiplication into group multiplication. -/
 theorem diagonalGL_mul {n : ℕ} {R : Type*} [CommRing R] (a b : Fin n → Rˣ) :
     diagonalGL (fun i ↦ a i * b i) = diagonalGL a * diagonalGL b :=
   Units.ext (by simp [coe_diagonalGL, Matrix.diagonal_mul_diagonal])
+
 /-- `AutomorphicForm.diagonalGL` commutes with pointwise inversion. -/
 theorem diagonalGL_inv {n : ℕ} {R : Type*} [CommRing R] (d : Fin n → Rˣ) :
     (diagonalGL d)⁻¹ = diagonalGL (fun i ↦ (d i)⁻¹) := by
@@ -73,11 +75,13 @@ theorem diagonalGL_inv {n : ℕ} {R : Type*} [CommRing R] (d : Fin n → Rˣ) :
   apply eq_inv_of_mul_eq_one_right
   rw [← diagonalGL_mul]
   simp [diagonalGL_one]
+
 private lemma inv_mul_iwasawa_eq {G : Type*} [Group G] {g γ k d u : G}
     (h : g⁻¹ * γ = k * d * u) : (u⁻¹ * d⁻¹)⁻¹ * (γ⁻¹ * g) = k⁻¹ := by
   calc (u⁻¹ * d⁻¹)⁻¹ * (γ⁻¹ * g) = (u⁻¹ * d⁻¹)⁻¹ * (g⁻¹ * γ)⁻¹ := by group
     _ = (u⁻¹ * d⁻¹)⁻¹ * (k * d * u)⁻¹ := by rw [h]
     _ = k⁻¹ := by group
+
 /-- Continuity of `AutomorphicForm.diagonalGL` over any topological commutative ring. -/
 theorem continuous_diagonalGL {R : Type*} [CommRing R] [TopologicalSpace R]
     [IsTopologicalRing R] (n : ℕ) : Continuous (diagonalGL : (Fin n → Rˣ) → GL (Fin n) R) := by
@@ -98,6 +102,7 @@ theorem continuous_diagonalGL {R : Type*} [CommRing R] [TopologicalSpace R]
       (hmat.comp (continuous_pi fun i ↦ continuous_inv.comp (continuous_apply i))).congr fun d ↦ by
         change Matrix.diagonal (fun i ↦ ((d i)⁻¹ : Rˣ).val) = ((diagonalGL d)⁻¹).val
         rw [diagonalGL_inv, coe_diagonalGL]⟩
+
 /-- Identification of `TauCeti.upperUnitriangularGroup` with `AutomorphicForm.maxUnipotentSubgroup`
 over any commutative ring. -/
 theorem upperUnitriangularGroup_eq_maxUnipotentSubgroup (R : Type*) [CommRing R] (n : ℕ) :
@@ -114,21 +119,25 @@ theorem upperUnitriangularGroup_eq_maxUnipotentSubgroup (R : Type*) [CommRing R]
       exact (hi_t.apply_diag i).trans (Matrix.one_apply_eq i).symm
   · rw [TauCeti.UpperUnitriangularGroup.mem_iff, Matrix.isUpperUnitriangular_def]
     exact ⟨fun i j hij ↦ hu2 i j hij, fun i ↦ (hu1 i i rfl).trans (Matrix.one_apply_eq i)⟩
+
 /-- Projection $\mathrm{GL}_n(\mathbb{A}_F) \to \mathrm{GL}_n(F_w)$ at an archimedean place $w$. -/
 @[expose]
 def adelicArchProj (F : Type*) [Field F] [NumberField F] (n : ℕ) (w : InfinitePlace F) :
     GL (Fin n) (AdeleRing (𝓞 F) F) →* GL (Fin n) w.Completion :=
   Matrix.GeneralLinearGroup.map ((Pi.evalRingHom (fun w' : InfinitePlace F ↦ w'.Completion) w).comp
     (RingHom.fst (InfiniteAdeleRing F) (FiniteAdeleRing (𝓞 F) F)))
+
 /-- Defining formula for `adelicArchProj`. -/
 lemma adelicArchProj_def (F : Type*) [Field F] [NumberField F] (n : ℕ) (w : InfinitePlace F) :
     adelicArchProj F n w = Matrix.GeneralLinearGroup.map
       ((Pi.evalRingHom (fun w' : InfinitePlace F ↦ w'.Completion) w).comp
         (RingHom.fst (InfiniteAdeleRing F) (FiniteAdeleRing (𝓞 F) F))) := rfl
+
 /-- Entrywise evaluation of `adelicArchProj`. -/
 @[simp, grind =] lemma adelicArchProj_val_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (w : InfinitePlace F) (g : GL (Fin n) (AdeleRing (𝓞 F) F)) (i j : Fin n) :
     (adelicArchProj F n w g).val i j = (g.val i j).1 w := rfl
+
 /-- Projection $\mathrm{GL}_n(\mathbb{A}_F) \to \mathrm{GL}_n(F_v)$ at a finite place $v$. -/
 @[expose]
 def adelicFinProj (F : Type*) [Field F] [NumberField F] (n : ℕ) (v : HeightOneSpectrum (𝓞 F)) :
@@ -136,16 +145,19 @@ def adelicFinProj (F : Type*) [Field F] [NumberField F] (n : ℕ) (v : HeightOne
   Matrix.GeneralLinearGroup.map
     { toFun := fun a : AdeleRing (𝓞 F) F ↦ a.2 v
       map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
+
 /-- Defining formula for `adelicFinProj`. -/
 lemma adelicFinProj_def (F : Type*) [Field F] [NumberField F] (n : ℕ)
     (v : HeightOneSpectrum (𝓞 F)) : adelicFinProj F n v = Matrix.GeneralLinearGroup.map
       { toFun := fun a : AdeleRing (𝓞 F) F ↦ a.2 v
         map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } :=
   rfl
+
 /-- Entrywise evaluation of `adelicFinProj`. -/
 @[simp, grind =] lemma adelicFinProj_val_apply {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (v : HeightOneSpectrum (𝓞 F)) (g : GL (Fin n) (AdeleRing (𝓞 F) F)) (i j : Fin n) :
     (adelicFinProj F n v g).val i j = (g.val i j).2 v := rfl
+
 /-- Standard maximal compact subgroup $K = \prod_{w \mid \infty} K_w \times \prod_{v < \infty}
 \mathrm{GL}_n(\mathcal{O}_{F_v}) \le \mathrm{GL}_n(\mathbb{A}_F)$. -/
 @[expose]
@@ -153,12 +165,14 @@ def AdelicMaximalCompact (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Subgroup (GL (Fin n) (AdeleRing (𝓞 F) F)) :=
   (⨅ w : InfinitePlace F, (Dynamics.archUnitarySubgroup w n).comap (adelicArchProj F n w)) ⊓
     (⨅ v : HeightOneSpectrum (𝓞 F), (localHyperspecialSubgroup F n v).comap (adelicFinProj F n v))
+
 /-- Defining formula for `AdelicMaximalCompact`. -/
 lemma adelicMaximalCompact_def (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     AdelicMaximalCompact F n =
       (⨅ w : InfinitePlace F, (Dynamics.archUnitarySubgroup w n).comap (adelicArchProj F n w)) ⊓
         (⨅ v : HeightOneSpectrum (𝓞 F),
           (localHyperspecialSubgroup F n v).comap (adelicFinProj F n v)) := rfl
+
 /-- Placewise membership characterization for `AdelicMaximalCompact`. -/
 @[grind =]
 lemma mem_adelicMaximalCompact_iff {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -166,6 +180,7 @@ lemma mem_adelicMaximalCompact_iff {F : Type*} [Field F] [NumberField F] {n : �
       (∀ w : InfinitePlace F, adelicArchProj F n w k ∈ Dynamics.archUnitarySubgroup w n) ∧
         (∀ v : HeightOneSpectrum (𝓞 F),
           adelicFinProj F n v k ∈ localHyperspecialSubgroup F n v) := by simp [AdelicMaximalCompact]
+
 private lemma isCompact_archUnitarySubgroup {F : Type*} [Field F] (w : InfinitePlace F) (n : ℕ) :
     IsCompact (Dynamics.archUnitarySubgroup w n : Set (GL (Fin n) w.Completion)) := by
   have haux {𝕜 : Type} [RCLike 𝕜] (e : w.Completion ≃+* 𝕜) (hes : Continuous e.symm)
@@ -188,6 +203,7 @@ private lemma isCompact_archUnitarySubgroup {F : Type*} [Field F] (w : InfiniteP
   · exact haux (InfinitePlace.Completion.ringEquivComplexOfIsComplex hw)
       (InfinitePlace.Completion.isometryEquivComplexOfIsComplex hw).symm.continuous
       fun _ ↦ Dynamics.mem_archUnitarySubgroup_of_isComplex hw
+
 /-- The standard maximal compact subgroup `AdelicMaximalCompact F n` is compact in
 $\mathrm{GL}_n(\mathbb{A}_F)$. -/
 theorem isCompact_adelicMaximalCompact (F : Type*) [Field F] [NumberField F] (n : ℕ) :
@@ -249,6 +265,7 @@ theorem isCompact_adelicMaximalCompact (F : Type*) [Field F] [NumberField F] (n 
       FiniteAdeleRing.mem_integralAdeles.mpr fun v ↦ by
         simpa only [← map_inv, adelicFinProj_val_apply] using
           (SphericalShintani.mem_localHyperspecialSubgroup_iff_entries.mp (hk.2 v)).2 i j⟩⟩
+
 private lemma eventually_adelicFinProj_mem_hyperspecial {F : Type*} [Field F] [NumberField F]
     {n : ℕ} (g : GL (Fin n) (AdeleRing (𝓞 F) F)) :
     ∀ᶠ v : HeightOneSpectrum (𝓞 F) in Filter.cofinite,
@@ -261,6 +278,7 @@ private lemma eventually_adelicFinProj_mem_hyperspecial {F : Type*} [Field F] [N
   exact ⟨fun i j ↦ SetLike.mem_coe.mp (hv1 i j), fun i j ↦ by
     rw [← map_inv, adelicFinProj_val_apply]
     exact SetLike.mem_coe.mp (hv2 i j)⟩
+
 private lemma exists_glued_unipotent_diag {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (S_fin : Finset (HeightOneSpectrum (𝓞 F)))
     (u_inf : ∀ w : InfinitePlace F, GL (Fin n) w.Completion)
@@ -332,6 +350,7 @@ private lemma exists_glued_unipotent_diag {F : Type*} [Field F] [NumberField F] 
     split_ifs with hij
     · exact hij ▸ ha_v v i
     · rfl
+
 /-- **Global Adelic Iwasawa Decomposition**: every $g \in \mathrm{GL}_n(\mathbb{A}_F)$ factors as
 $g = u \cdot \mathrm{diag}(a) \cdot k$ with $u \in U_n(\mathbb{A}_F)$,
 $a \in (\mathbb{A}_F^\times)^n$, and $k \in K$. -/
@@ -424,6 +443,7 @@ private lemma exists_normOne_compact_idele_reps (F : Type*) [Field F] [NumberFie
     have h1 := congrArg TauCeti.GlobalNumberFields.ideleNorm ha_eq
     rwa [ha, map_mul, TauCeti.GlobalNumberFields.ideleNorm_unitEmbedding, one_mul, eq_comm] at h1
   exact ⟨δ, c₁, ⟨Set.mem_biUnion hxt (interior_subset hc₁_int), hc₁_norm⟩, ha_eq⟩
+
 private lemma realToInfiniteAdele_apply_eq_realScale (F : Type*) [Field F]
     (w : InfinitePlace F) (t : ℝ) : realToInfiniteAdele F t w = Dynamics.realScale w t := by
   have hm : InfiniteAdeleRing.ringEquiv_mixedSpace F (realToInfiniteAdele F t) =
@@ -437,6 +457,7 @@ private lemma realToInfiniteAdele_apply_eq_realScale (F : Type*) [Field F]
     apply (InfinitePlace.Completion.ringEquivComplexOfIsComplex hw).injective
     rw [RingEquiv.apply_symm_apply]
     exact congrFun (congrArg Prod.snd hm) ⟨w, hw⟩
+
 private lemma ideleNorm_realUnitsToIdele (F : Type*) [Field F] [NumberField F]
     {t : ℝ} (ht : 0 < t) : ((TauCeti.GlobalNumberFields.ideleNorm
       (realUnitsToIdele (𝓞 F) F (Units.mk0 t ht.ne')) : ℝ≥0) : ℝ) = t ^ Module.finrank ℚ F := by
@@ -465,6 +486,7 @@ private lemma ideleNorm_realUnitsToIdele (F : Type*) [Field F] [NumberField F]
       Dynamics.norm_realScale, abs_of_pos ht]
   simp_rw [hterm]
   rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
+
 private lemma exists_idele_ray_normOne_split {F : Type*} [Field F] [NumberField F]
     {Ω₁ : Set (IdeleGroup (𝓞 F) F)}
     (hΩ₁ : ∀ a : IdeleGroup (𝓞 F) F, TauCeti.GlobalNumberFields.ideleNorm a = 1 →
@@ -491,6 +513,7 @@ private lemma exists_idele_ray_normOne_split {F : Type*} [Field F] [NumberField 
   calc a = a * r_id⁻¹ * r_id := (inv_mul_cancel_right a r_id).symm
     _ = IdeleGroup.unitEmbedding (𝓞 F) F δ * r_id * c₁ := by
           rw [hfac, mul_assoc, mul_comm c₁ r_id, ← mul_assoc]
+
 private lemma elemTransvectionGL_mul_apply {R : Type*} [CommRing R] {n : ℕ}
     {a b : Fin n} (hab : a < b) (r : R) (M : Matrix (Fin n) (Fin n) R) (i j : Fin n) :
     ((Dynamics.elemTransvectionGL hab r).val * M) i j =
@@ -506,6 +529,7 @@ private lemma elemTransvectionGL_mul_apply {R : Type*} [CommRing R] {n : ℕ}
     simp
   · simp only [hia, ↓reduceIte]
     exact Finset.sum_eq_zero fun k _ ↦ by simp [Ne.symm hia]
+
 private lemma elemTransvectionGL_mem_upper {R : Type*} [CommRing R] {n : ℕ}
     {a b : Fin n} (hab : a < b) (r : R) :
     Dynamics.elemTransvectionGL hab r ∈ TauCeti.upperUnitriangularGroup (Fin n) R := by
@@ -516,6 +540,7 @@ private lemma elemTransvectionGL_mem_upper {R : Type*} [CommRing R] {n : ℕ}
   dsimp only [id_eq] at hij
   simp [Matrix.one_apply_ne hij.ne',
     show ¬ (a = i ∧ b = j) from fun ⟨ha, hb⟩ ↦ absurd hij (not_lt.mpr (ha ▸ hb ▸ hab.le))]
+
 private lemma exists_rational_unipotent_sweep_aux {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {P_set : Set (AdeleRing (𝓞 F) F)}
     (happrox : ∀ x : AdeleRing (𝓞 F) F, ∃ q : F, x - algebraMap F (AdeleRing (𝓞 F) F) q ∈ P_set)
@@ -574,6 +599,7 @@ private lemma exists_rational_unipotent_sweep_aux {F : Type*} [Field F] [NumberF
           exact hprev i j hij (by omega)
       · exact ⟨γ₀, u₀, hγ₀, hu₀, fun i j hij hlt ↦ hprev i j hij
           (Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hlt) fun h ↦ hpair ⟨(i, j), hij, h⟩), hfac₀⟩
+
 private lemma exists_rational_unipotent_sweep {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {P_set : Set (AdeleRing (𝓞 F) F)}
     (happrox : ∀ x : AdeleRing (𝓞 F) F, ∃ q : F, x - algebraMap F (AdeleRing (𝓞 F) F) q ∈ P_set)
@@ -588,6 +614,7 @@ private lemma exists_rational_unipotent_sweep {F : Type*} [Field F] [NumberField
   exact ⟨γ, u', hγ, hu', fun i j hij ↦ hmem i j hij
     ((Nat.add_lt_add_left j.2 (i.1 * n)).trans_le
       ((Nat.succ_mul i.1 n).symm ▸ Nat.mul_le_mul_right n i.2)), hfac⟩
+
 private lemma continuous_sum_range {X A : Type*} [TopologicalSpace X] [AddCommMonoid A]
     [TopologicalSpace A] [ContinuousAdd A] {f : ℕ → X → A} (hf : ∀ k, Continuous (f k)) :
     ∀ m : ℕ, Continuous (fun x ↦ ∑ k ∈ Finset.range m, f k x)
@@ -595,6 +622,7 @@ private lemma continuous_sum_range {X A : Type*} [TopologicalSpace X] [AddCommMo
   | m + 1 => by
       simp only [Finset.sum_range_succ]
       exact (continuous_sum_range hf m).add (hf m)
+
 private lemma isCompact_upperUnitriangular_box {R : Type*} [CommRing R] [TopologicalSpace R]
     [IsTopologicalRing R] (n : ℕ) {D : Set R} (hD : IsCompact D) :
     IsCompact {u : GL (Fin n) R | u ∈ TauCeti.upperUnitriangularGroup (Fin n) R ∧
@@ -651,6 +679,7 @@ private lemma isCompact_upperUnitriangular_box {R : Type*} [CommRing R] [Topolog
           · simp [φ, matOf, hij, hlt,
               hu_tri.isUpperTriangular (lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm hij))]
   exact himg ▸ hK_comp.image hcont_φ
+
 /-- Existence of a compact fundamental subset $\Omega_U \subseteq U_n(\mathbb{A}_F)$ for left
 translation by $U_n(F)$. -/
 theorem exists_compact_maxUnipotent_reps (F : Type*) [Field F] [NumberField F] (n : ℕ) :
@@ -667,6 +696,7 @@ theorem exists_compact_maxUnipotent_reps (F : Type*) [Field F] [NumberField F] (
     isCompact_upperUnitriangular_box n hD_comp, fun _ hu ↦ hu.1, fun u hu ↦ ?_⟩
   obtain ⟨γ, u', hγ, hu', hD, hfac⟩ := exists_rational_unipotent_sweep hD_approx hu
   exact ⟨γ, hγ, hfac.symm ▸ ⟨hu', hD⟩⟩
+
 private lemma conj_diagonalGL_upperUnitriangular {R : Type*} [CommRing R] {n : ℕ}
     (d : Fin n → Rˣ) {u : GL (Fin n) R} (hu : u ∈ TauCeti.upperUnitriangularGroup (Fin n) R) :
     (diagonalGL d)⁻¹ * u * diagonalGL d ∈ TauCeti.upperUnitriangularGroup (Fin n) R := by
@@ -682,6 +712,7 @@ private lemma conj_diagonalGL_upperUnitriangular {R : Type*} [CommRing R] {n : �
     rw [hentry, hu_tri.isUpperTriangular hij, mul_zero, zero_mul]
   · rw [hentry, hu_tri.apply_diag i, mul_one]
     exact Units.inv_mul (d i)
+
 private lemma mem_localHyperspecialSubgroup_of_upper_int {F : Type*} [Field F] [NumberField F]
     {n : ℕ} {v : HeightOneSpectrum (𝓞 F)} {u : GL (Fin n) (v.adicCompletion F)}
     (hu : u ∈ TauCeti.upperUnitriangularGroup (Fin n) (v.adicCompletion F))
@@ -707,6 +738,7 @@ private lemma mem_localHyperspecialSubgroup_of_upper_int {F : Type*} [Field F] [
   exact ⟨fun i j ↦ (hM.toGL.val i j).2, fun i j ↦ by
     rw [← map_inv]
     exact (((hM.toGL)⁻¹ : GL (Fin n) (v.adicCompletionIntegers F)).val i j).2⟩
+
 private lemma exists_finset_sIntegral_of_isCompact {F : Type*} [Field F] [NumberField F]
     {C : Set (FiniteAdeleRing (𝓞 F) F)} (hC : IsCompact C) :
     ∃ S : Finset (HeightOneSpectrum (𝓞 F)),
@@ -721,6 +753,7 @@ private lemma exists_finset_sIntegral_of_isCompact {F : Type*} [Field F] [Number
   obtain ⟨S, hSt, haS⟩ := Set.mem_iUnion₂.mp (ht ha)
   exact FiniteAdeleRing.mem_sIntegralAdeles.mp haS v
     (fun hmem ↦ hv (Finset.mem_biUnion.mpr ⟨S, hSt, hmem⟩))
+
 private lemma exists_diag_unipotent_reduction {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {Ω₁ : Set (IdeleGroup (𝓞 F) F)}
     (hΩ₁ : ∀ a : IdeleGroup (𝓞 F) F, TauCeti.GlobalNumberFields.ideleNorm a = 1 →
@@ -767,6 +800,7 @@ private lemma exists_diag_unipotent_reduction {F : Type*} [Field F] [NumberField
           dsimp only [u₁]
           group
     _ = u' * diagonalGL a' * k := by rw [hsw]
+
 private lemma exists_s_reduction_step {F : Type*} [Field F] [NumberField F] (m : ℕ)
     {T_fin : Finset (HeightOneSpectrum (𝓞 F))}
     {S_place : Finset (Dynamics.NumberFieldPlace F)}
@@ -962,6 +996,7 @@ private lemma exists_s_reduction_step {F : Type*} [Field F] [NumberField F] (m :
       _ ≤ (C_hm * D₁) * (D₀⁻¹ * D₁⁻¹) :=
             mul_le_mul_of_nonneg_right (hratio_S i hi) (by positivity)
       _ = C_hm * D₀⁻¹ := by field_simp [hD₁_pos.ne']
+
 /-- **Godement--Minkowski Adelic Siegel Reduction**: for every number field $F$ and rank $n \ge 1$,
 there exist a reduction constant $c_F > 0$, a compact subset $\Omega_U \subseteq U_n(\mathbb{A}_F)$,
 and a compact subset $\Omega_1 \subseteq \mathbb{A}_F^1$ such that every
@@ -1152,35 +1187,41 @@ def adelicGLProdEquiv (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     (MulEquiv.prodUnits.trans
       ((Units.mapEquiv (InfiniteAdeleRing.ringEquiv_mixedSpace F).mapMatrix.toMulEquiv).prodCongr
         (MulEquiv.refl _)))
+
 /-- Archimedean factor embedding $\mathrm{GL}_n(F_\infty) \to^\ast \mathrm{GL}_n(\mathbb{A}_F)$
 with trivial finite-adele component. -/
 @[expose]
 def embedMixedGL (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     GL (Fin n) (NumberField.mixedEmbedding.mixedSpace F) →* GL (Fin n) (AdeleRing (𝓞 F) F) :=
   (adelicGLProdEquiv F n).symm.toMonoidHom.comp (MonoidHom.inl _ _)
+
 /-- `adelicGLProdEquiv` maps `embedMixedGL F n m` to `(m, 1)`. -/
 @[simp, grind =] theorem adelicGLProdEquiv_embedMixedGL {F : Type*} [Field F] [NumberField F]
     {n : ℕ} (m : GL (Fin n) (NumberField.mixedEmbedding.mixedSpace F)) :
     adelicGLProdEquiv F n (embedMixedGL F n m) = (m, 1) := by
   simp [embedMixedGL]
+
 /-- Finite-adele factor embedding $\mathrm{GL}_n(\mathbb{A}_{F,\mathrm{fin}}) \to^\ast
 \mathrm{GL}_n(\mathbb{A}_F)$ with trivial archimedean component. -/
 @[expose]
 def embedFinGL (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     GL (Fin n) (FiniteAdeleRing (𝓞 F) F) →* GL (Fin n) (AdeleRing (𝓞 F) F) :=
   (adelicGLProdEquiv F n).symm.toMonoidHom.comp (MonoidHom.inr _ _)
+
 /-- Archimedean and finite-adele factor embeddings commute in $\mathrm{GL}_n(\mathbb{A}_F)$. -/
 theorem embedMixedGL_comm_embedFinGL {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (m : GL (Fin n) (NumberField.mixedEmbedding.mixedSpace F))
     (k : GL (Fin n) (FiniteAdeleRing (𝓞 F) F)) :
     embedMixedGL F n m * embedFinGL F n k = embedFinGL F n k * embedMixedGL F n m := by
   simp [embedMixedGL, embedFinGL, ← map_mul]
+
 /-- Product of archimedean and finite-adele embeddings equals `(adelicGLProdEquiv F n).symm`. -/
 theorem embedMixedGL_mul_embedFinGL {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (m : GL (Fin n) (NumberField.mixedEmbedding.mixedSpace F))
     (k : GL (Fin n) (FiniteAdeleRing (𝓞 F) F)) :
     embedMixedGL F n m * embedFinGL F n k = (adelicGLProdEquiv F n).symm (m, k) := by
   simp [embedMixedGL, embedFinGL, ← map_mul]
+
 /-- Decomposition of any $g \in \mathrm{GL}_n(\mathbb{A}_F)$ into its archimedean and finite-adele
 factors. -/
 theorem eq_embedMixedGL_mul_embedFinGL {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -1188,6 +1229,7 @@ theorem eq_embedMixedGL_mul_embedFinGL {F : Type*} [Field F] [NumberField F] {n 
     g = embedMixedGL F n (adelicGLProdEquiv F n g).1 *
       embedFinGL F n (adelicGLProdEquiv F n g).2 := by
   rw [embedMixedGL_mul_embedFinGL, Prod.mk.eta, MulEquiv.symm_apply_apply]
+
 /-- Moving a finite-adele factor past $g_0 \in \mathrm{GL}_n(\mathbb{A}_F)$ conjugates by the
 finite-adele projection of $g_0$. -/
 theorem embedFinGL_mul_conj {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -1197,6 +1239,7 @@ theorem embedFinGL_mul_conj {F : Type*} [Field F] [NumberField F] {n : ℕ}
   (adelicGLProdEquiv F n).injective (Prod.ext
     (by simp [embedFinGL, map_mul])
     (by simp [embedFinGL, map_mul, mul_assoc]))
+
 /-- Continuity of `adelicGLProdEquiv F n`. -/
 theorem continuous_adelicGLProdEquiv (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Continuous (adelicGLProdEquiv F n) := by
@@ -1212,6 +1255,7 @@ theorem continuous_adelicGLProdEquiv (F : Type*) [Field F] [NumberField F] (n : 
         (RingHom.snd (InfiniteAdeleRing F) (FiniteAdeleRing (𝓞 F) F)) from
       funext fun _ ↦ Units.ext (Matrix.ext fun _ _ ↦ rfl)) ▸ continuous_snd.generalLinearGroup_map
   exact hm.prodMk hf
+
 private lemma continuous_adelicGLProdEquiv_symm (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Continuous (adelicGLProdEquiv F n).symm := by
   let combine : Matrix (Fin n) (Fin n) (NumberField.mixedEmbedding.mixedSpace F) ×
@@ -1233,17 +1277,21 @@ private lemma continuous_adelicGLProdEquiv_symm (F : Type*) [Field F] [NumberFie
   exact ⟨hcomb.comp (Units.continuous_val.prodMap Units.continuous_val),
     hcomb.comp ((Units.continuous_val.comp continuous_inv).prodMap
       (Units.continuous_val.comp continuous_inv))⟩
+
 /-- Continuity of `embedMixedGL F n`. -/
 theorem continuous_embedMixedGL (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Continuous (embedMixedGL F n) :=
   (continuous_adelicGLProdEquiv_symm F n).comp (continuous_id.prodMk continuous_const)
+
 /-- Continuity of `embedFinGL F n`. -/
 theorem continuous_embedFinGL (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Continuous (embedFinGL F n) :=
   (continuous_adelicGLProdEquiv_symm F n).comp (continuous_const.prodMk continuous_id)
+
 private lemma isLeftSubgroupInvariant_bot {G M : Type*} [Group G] (ψ : G → M) :
     IsLeftSubgroupInvariant (⊥ : Subgroup G) ψ :=
   fun h hh x ↦ by rw [Subgroup.mem_bot.mp hh, one_mul]
+
 /-- Given a discrete subgroup $H \le G$ of a second-countable locally compact Hausdorff group $G$
 and a finite open-positive right-invariant Borel measure $\mu$ on $H \backslash G$, there exists a
 right-invariant Borel measure $\nu$ on $G$ whose inversion $\nu^{-1}$ is a left Haar measure and

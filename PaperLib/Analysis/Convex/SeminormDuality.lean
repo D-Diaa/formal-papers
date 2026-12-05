@@ -90,8 +90,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- A real seminorm `N` on `E` is positive-definite (`IsNorm`) if `N x = 0` implies `x = 0`. -/
 def IsNorm (N : Seminorm ℝ E) : Prop := ∀ x, N x = 0 → x = 0
+
 /-- Definitional expansion of `Seminorm.IsNorm`. -/
 theorem isNorm_def (N : Seminorm ℝ E) : N.IsNorm = ∀ x, N x = 0 → x = 0 := by rfl
+
 @[simp, grind =]
 theorem isNorm_iff {N : Seminorm ℝ E} : N.IsNorm ↔ ∀ x, N x = 0 → x = 0 := by rfl
 

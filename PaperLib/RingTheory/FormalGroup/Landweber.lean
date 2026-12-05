@@ -252,11 +252,14 @@ private lemma killCompl_remaining_X (p n : ℕ) (s : LandweberRemainingVar p n) 
       (MvPolynomial.X s.val) = MvPolynomial.X s := by
   simpa using MvPolynomial.killCompl_rename_app (R := ZMod p)
     (f := (Subtype.val : LandweberRemainingVar p n → ℕ+)) Subtype.val_injective (MvPolynomial.X s)
+
 private noncomputable def polyModPRingHom (p : ℕ) :
     LazardRing →+* MvPolynomial ℕ+ (ZMod p) :=
   (MvPolynomial.map (Int.castRingHom (ZMod p))).comp mvPolynomialEquiv.symm.toRingEquiv.toRingHom
+
 private lemma polyModPRingHom_generator (p : ℕ) (k : ℕ+) :
     polyModPRingHom p (generator k) = MvPolynomial.X k := by simp [polyModPRingHom]
+
 private lemma mvPolynomialEquiv_symm_mem_idealOfVars {x : LazardRing}
     (hx : x ∈ augmentationIdeal) :
     mvPolynomialEquiv.symm x ∈ MvPolynomial.idealOfVars ℕ+ ℤ := by
@@ -318,8 +321,10 @@ private lemma vars_lt_of_isWeightedHomogeneous_of_mem_sq_idealOfVars {R : Type*}
       _ = (1 + (d i - 1)) * (i : ℕ) := by ring
       _ = d i * (i : ℕ) := by rw [Nat.add_sub_of_le hdi]
   change (i : ℕ) < (m : ℕ); omega
+
 private noncomputable def landweberUnit (p n : ℕ) (k : ℕ+) : (ZMod p)ˣ := by
   classical exact if ∀ j : ℕ, 1 ≤ j → j < n → (k : ℕ) + 1 ≠ p ^ j then 1 else -1
+
 private noncomputable def landweberRem (p n : ℕ) (k : ℕ+) : MvPolynomial ℕ+ (ZMod p) := by
   classical
   exact if ∀ j : ℕ, 1 ≤ j → j < n → (k : ℕ) + 1 ≠ p ^ j then 0
@@ -375,6 +380,7 @@ private lemma landweberTriangularEquiv_X_of_pow {p : ℕ} (hp : p.Prime) {n j : 
   rw [landweberTriangularEquiv, MvPolynomial.triangularAlgEquiv_X, landweberUnit, landweberRem,
     ite_eq_right hnot, ite_eq_right hnot, hkj]
   simp
+
 private noncomputable def toRemainingPolyRingHom {p : ℕ} (hp : p.Prime) (n : ℕ) :
     LazardRing →+* MvPolynomial (LandweberRemainingVar p n) (ZMod p) :=
   (MvPolynomial.killCompl (R := ZMod p)
@@ -416,6 +422,7 @@ private noncomputable def zmodToQuotientHeightIdeal {p : ℕ} (hp : p.Prime) {n 
       Ideal.Quotient.eq_zero_iff_mem.mpr
         (FormalGroup.coeff_nsmulSeries_mem_heightIdeal (Nat.one_lt_pow (by omega) hp.one_lt)),
       zero_mul]).comp (Int.quotientSpanNatEquivZMod p).symm.toRingHom
+
 private noncomputable def fromRemainingPolyRingHom {p : ℕ} (hp : p.Prime) {n : ℕ} (hn : 1 ≤ n) :
     MvPolynomial (LandweberRemainingVar p n) (ZMod p) →+*
       LazardRing ⧸ formalGroup.heightIdeal p n :=

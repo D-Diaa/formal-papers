@@ -934,11 +934,11 @@ theorem kerPowDim_eq_of_jordanBlockCount_eq {E V₁ V₂ : Type*} [Field E]
     rw [Nat.succ_eq_add_one] at h1 h2
     omega
 
-/-- **Middle Convolution Step Invariants**: given an irreducible tuple
-`A : Fin (n + 1) → GL (Fin r) E`
-with product `1`, `2 ≤ r`, and a twist `(δ, μ)` with `μ ≠ 1` and positive quotient rank `r' ≥ 1`,
-any linear equivalence `Φ : ((Fin n → E^r) ⧸ mcReducedSubspace g μ) ≃ₗ[E] E^{r'}` produces a
-reduced tuple `A' : Fin (n + 1) → GL (Fin r') E` satisfying:
+/-- **Middle Convolution Step Construction**: given an irreducible tuple
+`A : Fin (n + 1) → GL (Fin r) E` with product `1`, `2 ≤ r`, and a twist `(δ, μ)` with `μ ≠ 1` and
+positive quotient rank `r' ≥ 1`, let `g k := δ k • A k.castSucc`. Any linear equivalence
+`Φ : ((Fin n → Fin r → E) ⧸ mcReducedSubspace g μ) ≃ₗ[E] (Fin r' → E)` produces a reduced tuple
+`A' : Fin (n + 1) → GL (Fin r') E` satisfying:
 1. `(List.ofFn A').prod = 1`;
 2. `IsIrreducibleGLTuple A'`;
 3. `rigIndexGL A' = rigIndexGL A`;

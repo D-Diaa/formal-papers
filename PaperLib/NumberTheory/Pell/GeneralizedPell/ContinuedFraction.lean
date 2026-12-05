@@ -189,14 +189,19 @@ lemma pqaStep_def (D a₀ : ℤ) (st : PqaState) :
 
 @[simp, grind =] lemma pqaStep_P (D a₀ : ℤ) (st : PqaState) :
     (pqaStep D a₀ st).P = pqaDigitInt a₀ st.P st.Q * st.Q - st.P := rfl
+
 @[simp, grind =] lemma pqaStep_Q (D a₀ : ℤ) (st : PqaState) :
     (pqaStep D a₀ st).Q = (D - (pqaDigitInt a₀ st.P st.Q * st.Q - st.P) ^ 2) / st.Q := rfl
+
 @[simp, grind =] lemma pqaStep_G (D a₀ : ℤ) (st : PqaState) :
     (pqaStep D a₀ st).G = pqaDigitInt a₀ st.P st.Q * st.G + st.Gprev := rfl
+
 @[simp, grind =] lemma pqaStep_B (D a₀ : ℤ) (st : PqaState) :
     (pqaStep D a₀ st).B = pqaDigitInt a₀ st.P st.Q * st.B + st.Bprev := rfl
+
 @[simp, grind =] lemma pqaStep_Gprev (D a₀ : ℤ) (st : PqaState) :
     (pqaStep D a₀ st).Gprev = st.G := rfl
+
 @[simp, grind =] lemma pqaStep_Bprev (D a₀ : ℤ) (st : PqaState) :
     (pqaStep D a₀ st).Bprev = st.B := rfl
 
@@ -214,6 +219,7 @@ lemma pqaSeqWith_def (D a₀ P₀ Q₀ : ℤ) (n : ℕ) :
 
 @[simp, grind =] lemma pqaSeqWith_zero (D a₀ P₀ Q₀ : ℤ) :
     pqaSeqWith D a₀ P₀ Q₀ 0 = ⟨P₀, Q₀, Q₀, 0, -P₀, 1⟩ := rfl
+
 @[simp, grind =] lemma pqaSeqWith_succ (D a₀ P₀ Q₀ : ℤ) (n : ℕ) :
     pqaSeqWith D a₀ P₀ Q₀ (n + 1) = pqaStep D a₀ (pqaSeqWith D a₀ P₀ Q₀ n) := rfl
 
@@ -254,6 +260,7 @@ lemma pqaSeq_def (D P₀ Q₀ : ℤ) (n : ℕ) :
 
 @[simp, grind =] lemma pqaSeq_zero (D P₀ Q₀ : ℤ) :
     pqaSeq D P₀ Q₀ 0 = ⟨P₀, Q₀, Q₀, 0, -P₀, 1⟩ := rfl
+
 @[simp, grind =] lemma pqaSeq_succ (D P₀ Q₀ : ℤ) (n : ℕ) :
     pqaSeq D P₀ Q₀ (n + 1) = pqaStep D (Nat.sqrt D.toNat) (pqaSeq D P₀ Q₀ n) := rfl
 
@@ -265,47 +272,64 @@ theorem pqaSeqWith_eq_pqaSeq {D a₀ : ℤ} (ha₀ : a₀ ^ 2 < D ∧ D < (a₀ 
 
 /-- The $n$-th PQa numerator integer $P_n$. -/
 @[expose] def pqaP (D P₀ Q₀ : ℤ) (n : ℕ) : ℤ := (pqaSeq D P₀ Q₀ n).P
+
 /-- The $n$-th PQa denominator integer $Q_n$. -/
 @[expose] def pqaQ (D P₀ Q₀ : ℤ) (n : ℕ) : ℤ := (pqaSeq D P₀ Q₀ n).Q
+
 /-- The $n$-th PQa partial quotient $a_n$. -/
 @[expose] def pqaDigit (D P₀ Q₀ : ℤ) (n : ℕ) : ℤ :=
   pqaDigitInt (Nat.sqrt D.toNat) (pqaP D P₀ Q₀ n) (pqaQ D P₀ Q₀ n)
+
 /-- The $n$-th PQa convergent numerator $G_n = (pqaSeq\, D\, P_0\, Q_0\, (n + 1)).G$. -/
 @[expose] def pqaG (D P₀ Q₀ : ℤ) (n : ℕ) : ℤ := (pqaSeq D P₀ Q₀ (n + 1)).G
+
 /-- The $n$-th PQa convergent denominator $B_n = (pqaSeq\, D\, P_0\, Q_0\, (n + 1)).B$. -/
 @[expose] def pqaB (D P₀ Q₀ : ℤ) (n : ℕ) : ℤ := (pqaSeq D P₀ Q₀ (n + 1)).B
 
 /-- Definitional equality unfolding `PaperLib.NumberTheory.Pell.pqaP`. -/
 lemma pqaP_def (D P₀ Q₀ : ℤ) (n : ℕ) : pqaP D P₀ Q₀ n = (pqaSeq D P₀ Q₀ n).P := rfl
+
 /-- Definitional equality unfolding `PaperLib.NumberTheory.Pell.pqaQ`. -/
 lemma pqaQ_def (D P₀ Q₀ : ℤ) (n : ℕ) : pqaQ D P₀ Q₀ n = (pqaSeq D P₀ Q₀ n).Q := rfl
+
 /-- Definitional equality unfolding `PaperLib.NumberTheory.Pell.pqaDigit`. -/
 lemma pqaDigit_def (D P₀ Q₀ : ℤ) (n : ℕ) :
     pqaDigit D P₀ Q₀ n = pqaDigitInt (Nat.sqrt D.toNat) (pqaP D P₀ Q₀ n) (pqaQ D P₀ Q₀ n) := rfl
+
 /-- Definitional equality unfolding `PaperLib.NumberTheory.Pell.pqaG`. -/
 lemma pqaG_def (D P₀ Q₀ : ℤ) (n : ℕ) : pqaG D P₀ Q₀ n = (pqaSeq D P₀ Q₀ (n + 1)).G := rfl
+
 /-- Definitional equality unfolding `PaperLib.NumberTheory.Pell.pqaB`. -/
 lemma pqaB_def (D P₀ Q₀ : ℤ) (n : ℕ) : pqaB D P₀ Q₀ n = (pqaSeq D P₀ Q₀ (n + 1)).B := rfl
 
 @[simp, grind =] lemma pqaP_zero (D P₀ Q₀ : ℤ) : pqaP D P₀ Q₀ 0 = P₀ := rfl
+
 @[simp, grind =] lemma pqaQ_zero (D P₀ Q₀ : ℤ) : pqaQ D P₀ Q₀ 0 = Q₀ := rfl
+
 @[simp, grind =] lemma pqaP_succ (D P₀ Q₀ : ℤ) (n : ℕ) :
     pqaP D P₀ Q₀ (n + 1) = pqaDigit D P₀ Q₀ n * pqaQ D P₀ Q₀ n - pqaP D P₀ Q₀ n := rfl
+
 @[simp, grind =] lemma pqaQ_succ (D P₀ Q₀ : ℤ) (n : ℕ) :
     pqaQ D P₀ Q₀ (n + 1) = (D - pqaP D P₀ Q₀ (n + 1) ^ 2) / pqaQ D P₀ Q₀ n := rfl
+
 @[simp, grind =] lemma pqaG_zero (D P₀ Q₀ : ℤ) :
     pqaG D P₀ Q₀ 0 = pqaDigit D P₀ Q₀ 0 * Q₀ - P₀ := by
   simp [pqaG_def, pqaDigit_def, pqaP_def, pqaQ_def]; ring
+
 @[simp, grind =] lemma pqaB_zero (D P₀ Q₀ : ℤ) : pqaB D P₀ Q₀ 0 = 1 := by simp [pqaB_def]
+
 @[simp, grind =] lemma pqaG_one (D P₀ Q₀ : ℤ) :
     pqaG D P₀ Q₀ 1 = pqaDigit D P₀ Q₀ 1 * pqaG D P₀ Q₀ 0 + Q₀ := by
   simp [pqaG_def, pqaDigit_def, pqaP_def, pqaQ_def]
+
 @[simp, grind =] lemma pqaB_one (D P₀ Q₀ : ℤ) :
     pqaB D P₀ Q₀ 1 = pqaDigit D P₀ Q₀ 1 := by
   simp [pqaB_def, pqaDigit_def, pqaP_def, pqaQ_def]
+
 @[simp, grind =] lemma pqaG_add_two (D P₀ Q₀ : ℤ) (n : ℕ) :
     pqaG D P₀ Q₀ (n + 2) = pqaDigit D P₀ Q₀ (n + 2) * pqaG D P₀ Q₀ (n + 1) + pqaG D P₀ Q₀ n :=
   rfl
+
 @[simp, grind =] lemma pqaB_add_two (D P₀ Q₀ : ℤ) (n : ℕ) :
     pqaB D P₀ Q₀ (n + 2) = pqaDigit D P₀ Q₀ (n + 2) * pqaB D P₀ Q₀ (n + 1) + pqaB D P₀ Q₀ n :=
   rfl

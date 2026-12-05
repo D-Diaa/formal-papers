@@ -62,8 +62,10 @@ noncomputable instance instAddCommGroup : AddCommGroup (Virasoro K) where
   neg_add_cancel _ := Virasoro.ext (neg_add_cancel _) (neg_add_cancel _)
   add_comm _ _ := Virasoro.ext (add_comm _ _) (add_comm _ _)
   sub_eq_add_neg _ _ := Virasoro.ext (sub_eq_add_neg _ _) (sub_eq_add_neg _ _)
+
 /-- Inhabited instance on `LieAlgebra.Virasoro K`, given by `0`. -/
 noncomputable instance instInhabited : Inhabited (Virasoro K) := ⟨0⟩
+
 /-- Componentwise `K`-module structure on `LieAlgebra.Virasoro K`. -/
 noncomputable instance instModule : Module K (Virasoro K) where
   smul r x := ⟨r • x.mode, r • x.central⟩
@@ -75,22 +77,35 @@ noncomputable instance instModule : Module K (Virasoro K) where
   zero_smul _ := Virasoro.ext (zero_smul _ _) (zero_smul _ _)
 
 @[simp, grind =] theorem zero_mode : (0 : Virasoro K).mode = 0 := by rfl
+
 @[simp, grind =] theorem zero_central : (0 : Virasoro K).central = 0 := by rfl
+
 @[simp, grind =] theorem add_mode (x y : Virasoro K) : (x + y).mode = x.mode + y.mode := by rfl
+
 @[simp, grind =] theorem add_central (x y : Virasoro K) :
     (x + y).central = x.central + y.central := by rfl
+
 @[simp, grind =] theorem neg_mode (x : Virasoro K) : (-x).mode = -x.mode := by rfl
+
 @[simp, grind =] theorem neg_central (x : Virasoro K) : (-x).central = -x.central := by rfl
+
 @[simp, grind =] theorem sub_mode (x y : Virasoro K) : (x - y).mode = x.mode - y.mode := by rfl
+
 @[simp, grind =] theorem sub_central (x y : Virasoro K) :
     (x - y).central = x.central - y.central := by rfl
+
 @[simp, grind =] theorem smul_mode (r : K) (x : Virasoro K) : (r • x).mode = r • x.mode := by rfl
+
 @[simp, grind =] theorem smul_central (r : K) (x : Virasoro K) :
     (r • x).central = r • x.central := by rfl
+
 @[simp, grind =] theorem nsmul_mode (n : ℕ) (x : Virasoro K) : (n • x).mode = n • x.mode := by rfl
+
 @[simp, grind =] theorem nsmul_central (n : ℕ) (x : Virasoro K) :
     (n • x).central = n • x.central := by rfl
+
 @[simp, grind =] theorem zsmul_mode (z : ℤ) (x : Virasoro K) : (z • x).mode = z • x.mode := by rfl
+
 @[simp, grind =] theorem zsmul_central (z : ℤ) (x : Virasoro K) :
     (z • x).central = z • x.central := by rfl
 
@@ -98,33 +113,45 @@ variable (K)
 
 /-- The `n`-th Witt mode generator `d_n` (`n ∈ ℤ`) of `LieAlgebra.Virasoro K`. -/
 noncomputable def d (n : ℤ) : Virasoro K := ⟨Finsupp.single n 1, 0⟩
+
 /-- Definitional formula for `LieAlgebra.Virasoro.d`. -/
 theorem d_def (n : ℤ) : d K n = ⟨Finsupp.single n 1, 0⟩ := by rfl
+
 @[simp, grind =] theorem d_mode (n : ℤ) : (d K n).mode = Finsupp.single n 1 := by rfl
+
 @[simp, grind =] theorem d_central (n : ℤ) : (d K n).central = 0 := by rfl
 
 /-- The canonical central element `C` of `LieAlgebra.Virasoro K`. -/
 def c : Virasoro K := ⟨0, 1⟩
+
 /-- Definitional formula for `LieAlgebra.Virasoro.c`. -/
 theorem c_def : c K = ⟨0, 1⟩ := by rfl
+
 @[simp, grind =] theorem c_mode : (c K).mode = 0 := by rfl
+
 @[simp, grind =] theorem c_central : (c K).central = 1 := by rfl
 
 /-- The physics-convention Virasoro generator `L_n = -d_n` (`n ∈ ℤ`). -/
 noncomputable def L (n : ℤ) : Virasoro K := -d K n
+
 /-- Definitional formula `L K n = -d K n`. -/
 theorem L_def (n : ℤ) : L K n = -d K n := by rfl
+
 @[simp, grind =] theorem L_mode (n : ℤ) : (L K n).mode = -Finsupp.single n 1 := by rfl
+
 @[simp, grind =] theorem L_central (n : ℤ) : (L K n).central = 0 := by
   rw [L_def, neg_central, d_central, neg_zero]
+
 @[simp, grind =] theorem neg_L (n : ℤ) : -L K n = d K n := by rw [L_def, neg_neg]
 
 /-- Canonical `K`-linear equivalence `((ℤ →₀ K) × K) ≃ₗ[K] Virasoro K`. -/
 def ofFinsuppLinearEquiv : ((ℤ →₀ K) × K) ≃ₗ[K] Virasoro K where
   toFun p := ⟨p.1, p.2⟩; invFun x := (x.mode, x.central)
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem ofFinsuppLinearEquiv_apply (p : (ℤ →₀ K) × K) :
     ofFinsuppLinearEquiv K p = ⟨p.1, p.2⟩ := by rfl
+
 @[simp, grind =] theorem ofFinsuppLinearEquiv_symm_apply (x : Virasoro K) :
     (ofFinsuppLinearEquiv K).symm x = (x.mode, x.central) := by rfl
 
@@ -136,17 +163,22 @@ private noncomputable def prodOptionBasis (α : Type*) : Module.Basis (Option α
 and `none ↦ c K`. -/
 noncomputable def basis : Module.Basis (Option ℤ) K (Virasoro K) :=
   (prodOptionBasis K ℤ).map (ofFinsuppLinearEquiv K)
+
 @[simp, grind =] theorem basis_some (n : ℤ) : basis K (some n) = d K n := by
   simp [basis, prodOptionBasis, d_def]
+
 @[simp, grind =] theorem basis_none : basis K none = c K := by
   simp [basis, prodOptionBasis, c_def]
+
 @[simp, grind =] theorem basis_repr_some (x : Virasoro K) (n : ℤ) :
     (basis K).repr x (some n) = x.mode n := by simp [basis, prodOptionBasis]
+
 @[simp, grind =] theorem basis_repr_none (x : Virasoro K) :
     (basis K).repr x none = x.central := by simp [basis, prodOptionBasis]
 
 /-- `LieAlgebra.Virasoro K` is a free `K`-module. -/
 instance instModuleFree : Module.Free K (Virasoro K) := Module.Free.of_basis (basis K)
+
 /-- `LieAlgebra.Virasoro K` is nontrivial whenever `K` is nontrivial. -/
 instance instNontrivial [Nontrivial K] : Nontrivial (Virasoro K) :=
   ⟨⟨c K, 0, fun h ↦ one_ne_zero (congrArg Virasoro.central h)⟩⟩
@@ -197,21 +229,29 @@ section CentralCoeff
 
 /-- The rational Virasoro central-extension 2-cocycle scalar `(m^3 - m) / 12`. -/
 def centralCoeff (m : ℤ) : ℚ := ((m : ℚ) ^ 3 - m) / 12
+
 /-- Definitional formula for `LieAlgebra.Virasoro.centralCoeff`. -/
 theorem centralCoeff_def (m : ℤ) : centralCoeff m = ((m : ℚ) ^ 3 - m) / 12 := by rfl
+
 @[simp, grind =] theorem centralCoeff_zero : centralCoeff 0 = 0 := by
   rw [centralCoeff_def]; norm_num
+
 @[simp, grind =] theorem centralCoeff_one : centralCoeff 1 = 0 := by
   rw [centralCoeff_def]; norm_num
+
 @[simp, grind =] theorem centralCoeff_neg_one : centralCoeff (-1) = 0 := by
   rw [centralCoeff_def]; norm_num
+
 @[simp, grind =] theorem centralCoeff_two : centralCoeff 2 = 1 / 2 := by
   rw [centralCoeff_def]; norm_num
+
 @[simp, grind =] theorem centralCoeff_neg_two : centralCoeff (-2) = -(1 / 2) := by
   rw [centralCoeff_def]; norm_num
+
 /-- Antisymmetry of the Virasoro 2-cocycle scalar: `centralCoeff (-m) = -centralCoeff m`. -/
 theorem centralCoeff_neg (m : ℤ) : centralCoeff (-m) = -centralCoeff m := by
   rw [centralCoeff_def, centralCoeff_def]; push_cast; ring
+
 /-- Cyclic 2-cocycle (Jacobi) identity for `centralCoeff`: whenever `m + n + k = 0`,
 `(n - k) * centralCoeff m + (k - m) * centralCoeff n + (m - n) * centralCoeff k = 0`. -/
 theorem centralCoeff_jacobi {m n k : ℤ} (h : m + n + k = 0) :
@@ -237,11 +277,13 @@ noncomputable instance instBracket : Bracket (Virasoro K) (Virasoro K) where
     ⟨x.mode.sum fun m a ↦
         y.mode.sum fun n b ↦ ((n - m : ℤ) • (a * b)) • Finsupp.single (m + n) 1,
       x.mode.sum fun m a ↦ (a * y.mode (-m)) * algebraMap ℚ K (centralCoeff m)⟩
+
 /-- Mode component of the Virasoro Lie bracket `⁅x, y⁆`. -/
 theorem lie_mode (x y : Virasoro K) :
     (⁅x, y⁆).mode =
       x.mode.sum fun m a ↦
         y.mode.sum fun n b ↦ ((n - m : ℤ) • (a * b)) • Finsupp.single (m + n) 1 := by rfl
+
 /-- Central component of the Virasoro Lie bracket `⁅x, y⁆`. -/
 theorem lie_central (x y : Virasoro K) :
     (⁅x, y⁆).central =
@@ -402,11 +444,13 @@ noncomputable instance instLieRing : LieRing (Virasoro K) where
   lie_add x y z := by exact bracket_add_right x y z
   lie_self x := by exact bracket_self x
   leibniz_lie x y z := by exact bracket_leibniz x y z
+
 /-- `LieAlgebra K` structure on `LieAlgebra.Virasoro K` over any `ℚ`-algebra `K`. -/
 noncomputable instance instLieAlgebra : LieAlgebra K (Virasoro K) where
   lie_smul r x y := by exact bracket_smul_right r x y
 
 @[simp, grind =] theorem lie_c_left (x : Virasoro K) : ⁅c K, x⁆ = 0 := bracket_c_left x
+
 @[simp, grind =] theorem lie_c_right (x : Virasoro K) : ⁅x, c K⁆ = 0 := bracket_c_right x
 
 variable (K)
@@ -415,20 +459,26 @@ variable (K)
 @[simp, grind =] theorem lie_d (m n : ℤ) :
     ⁅d K m, d K n⁆ = (n - m) • d K (m + n) +
       if m + n = 0 then algebraMap ℚ K (centralCoeff m) • c K else 0 := bracket_d_d m n
+
 /-- Commutation relation of Witt generators `d_m` and `d_n` when `m + n ≠ 0`. -/
 theorem lie_d_of_add_ne_zero {m n : ℤ} (h : m + n ≠ 0) :
     ⁅d K m, d K n⁆ = (n - m) • d K (m + n) := by simp [lie_d, h]
+
 /-- Commutation relation of opposite Witt generators `d_m` and `d_{-m}`. -/
 @[grind =] theorem lie_d_neg (m : ℤ) :
     ⁅d K m, d K (-m)⁆ = (-2 * m) • d K 0 + algebraMap ℚ K (centralCoeff m) • c K := by
   rw [lie_d]; simp only [add_neg_cancel, ↓reduceIte]; congr 2; ring
+
 /-- `d_0` acts on `d_n` with eigenvalue `n`. -/
 @[grind =] theorem lie_d_zero_d (n : ℤ) : ⁅d K 0, d K n⁆ = n • d K n := by
   rw [lie_d, sub_zero, zero_add, centralCoeff_zero, map_zero, zero_smul, ite_self, add_zero]
+
 /-- Every Witt generator `d_n` commutes on the left with the central element `C`. -/
 @[grind =] theorem lie_d_c (n : ℤ) : ⁅d K n, c K⁆ = 0 := lie_c_right (d K n)
+
 /-- Every Witt generator `d_n` commutes on the right with the central element `C`. -/
 @[grind =] theorem lie_c_d (n : ℤ) : ⁅c K, d K n⁆ = 0 := lie_c_left (d K n)
+
 /-- Physics-convention Virasoro commutation relation for `L_m = -d_m` and `L_n = -d_n`. -/
 @[simp, grind =] theorem lie_L (m n : ℤ) :
     ⁅L K m, L K n⁆ = (m - n) • L K (m + n) +
@@ -594,10 +644,13 @@ variable {K}
 
 @[grind =] theorem mem_negSubalgebra {x : Virasoro K} :
     x ∈ negSubalgebra K ↔ (∀ n : ℤ, 0 ≤ n → x.mode n = 0) ∧ x.central = 0 := by rfl
+
 @[grind =] theorem mem_zeroSubalgebra {x : Virasoro K} :
     x ∈ zeroSubalgebra K ↔ ∀ n : ℤ, n ≠ 0 → x.mode n = 0 := by rfl
+
 @[grind =] theorem mem_posSubalgebra {x : Virasoro K} :
     x ∈ posSubalgebra K ↔ (∀ n : ℤ, n ≤ 0 → x.mode n = 0) ∧ x.central = 0 := by rfl
+
 @[grind =] theorem mem_borelSubalgebra {x : Virasoro K} :
     x ∈ borelSubalgebra K ↔ ∀ n : ℤ, n < 0 → x.mode n = 0 := by rfl
 
@@ -606,32 +659,42 @@ variable (K)
 /-- `d K n` lies in `negSubalgebra K` whenever `n < 0`. -/
 theorem d_mem_negSubalgebra {n : ℤ} (hn : n < 0) : d K n ∈ negSubalgebra K :=
   ⟨fun _ _ ↦ by rw [d_mode, Finsupp.single_eq_of_ne (by omega)], d_central K n⟩
+
 @[simp, grind =] theorem d_mem_negSubalgebra_iff [Nontrivial K] (n : ℤ) :
     d K n ∈ negSubalgebra K ↔ n < 0 :=
   ⟨fun h ↦ by_contra fun hn ↦
     (one_ne_zero : (1 : K) ≠ 0) (by simpa [d_mode] using h.1 n (by omega)), d_mem_negSubalgebra K⟩
+
 /-- `d K n` lies in `posSubalgebra K` whenever `0 < n`. -/
 theorem d_mem_posSubalgebra {n : ℤ} (hn : 0 < n) : d K n ∈ posSubalgebra K :=
   ⟨fun _ _ ↦ by rw [d_mode, Finsupp.single_eq_of_ne (by omega)], d_central K n⟩
+
 @[simp, grind =] theorem d_mem_posSubalgebra_iff [Nontrivial K] (n : ℤ) :
     d K n ∈ posSubalgebra K ↔ 0 < n :=
   ⟨fun h ↦ by_contra fun hn ↦
     (one_ne_zero : (1 : K) ≠ 0) (by simpa [d_mode] using h.1 n (by omega)), d_mem_posSubalgebra K⟩
+
 /-- `d K n` lies in `borelSubalgebra K` whenever `0 ≤ n`. -/
 theorem d_mem_borelSubalgebra {n : ℤ} (hn : 0 ≤ n) : d K n ∈ borelSubalgebra K :=
   fun _ _ ↦ by rw [d_mode, Finsupp.single_eq_of_ne (by omega)]
+
 @[simp, grind =] theorem d_mem_borelSubalgebra_iff [Nontrivial K] (n : ℤ) :
     d K n ∈ borelSubalgebra K ↔ 0 ≤ n :=
   ⟨fun h ↦ by_contra fun hn ↦
     (one_ne_zero : (1 : K) ≠ 0) (by simpa [d_mode] using h n (by omega)), d_mem_borelSubalgebra K⟩
+
 @[simp] theorem d_zero_mem_zeroSubalgebra : d K 0 ∈ zeroSubalgebra K :=
   fun _ hm ↦ by rw [d_mode, Finsupp.single_eq_of_ne hm]
+
 @[simp] theorem c_mem_zeroSubalgebra : c K ∈ zeroSubalgebra K :=
   fun _ _ ↦ by rw [c_mode, Finsupp.zero_apply]
+
 @[simp] theorem c_mem_borelSubalgebra : c K ∈ borelSubalgebra K :=
   fun _ _ ↦ by rw [c_mode, Finsupp.zero_apply]
+
 @[simp] theorem zeroSubalgebra_le_borelSubalgebra : zeroSubalgebra K ≤ borelSubalgebra K :=
   fun _ hx n hn ↦ hx n (ne_of_lt hn)
+
 @[simp] theorem posSubalgebra_le_borelSubalgebra : posSubalgebra K ≤ borelSubalgebra K :=
   fun _ hx n hn ↦ hx.1 n (le_of_lt hn)
 
@@ -707,18 +770,23 @@ private noncomputable def zeroSubalgebraEquiv : zeroSubalgebra K ≃ₗ[K] (Fin 
 /-- Explicit `Fin 2`-indexed `K`-basis of `zeroSubalgebra K`, sending `0 ↦ d_0` and `1 ↦ C`. -/
 noncomputable def zeroSubalgebraBasis : Module.Basis (Fin 2) K (zeroSubalgebra K) :=
   Module.Basis.ofEquivFun (zeroSubalgebraEquiv K)
+
 @[simp, grind =] theorem zeroSubalgebraBasis_zero :
     (zeroSubalgebraBasis K 0 : Virasoro K) = d K 0 := by
   simp [zeroSubalgebraBasis, zeroSubalgebraEquiv]
+
 @[simp, grind =] theorem zeroSubalgebraBasis_one :
     (zeroSubalgebraBasis K 1 : Virasoro K) = c K := by
   simp [zeroSubalgebraBasis, zeroSubalgebraEquiv]
+
 @[simp, grind =] theorem zeroSubalgebraBasis_repr_zero (x : zeroSubalgebra K) :
     (zeroSubalgebraBasis K).repr x 0 = x.1.mode 0 := by
   simp [zeroSubalgebraBasis, zeroSubalgebraEquiv]
+
 @[simp, grind =] theorem zeroSubalgebraBasis_repr_one (x : zeroSubalgebra K) :
     (zeroSubalgebraBasis K).repr x 1 = x.1.central := by
   simp [zeroSubalgebraBasis, zeroSubalgebraEquiv]
+
 /-- `zeroSubalgebra K` is a free `K`-module. -/
 instance instModuleFreeZeroSubalgebra : Module.Free K (zeroSubalgebra K) :=
   Module.Free.of_basis (zeroSubalgebraBasis K)
@@ -752,11 +820,14 @@ private lemma modeSubtypeBasis_apply (p : ℤ → Prop) [DecidablePred p]
 noncomputable def negSubalgebraBasis : Module.Basis {n : ℤ // n < 0} K (negSubalgebra K) :=
   Module.Basis.ofRepr (modeSubtypeRepr K (· < 0) (negSubalgebra K)
     (fun _ ↦ by simp [mem_negSubalgebra]))
+
 @[simp, grind =] theorem negSubalgebraBasis_apply (i : {n : ℤ // n < 0}) :
     (negSubalgebraBasis K i : Virasoro K) = d K i.1 :=
   modeSubtypeBasis_apply K (· < 0) (negSubalgebra K) _ i
+
 @[simp, grind =] theorem negSubalgebraBasis_repr_apply (x : negSubalgebra K)
     (i : {n : ℤ // n < 0}) : (negSubalgebraBasis K).repr x i = x.1.mode i.1 := by rfl
+
 /-- `negSubalgebra K` is a free `K`-module. -/
 instance instModuleFreeNegSubalgebra : Module.Free K (negSubalgebra K) :=
   Module.Free.of_basis (negSubalgebraBasis K)
@@ -765,11 +836,14 @@ instance instModuleFreeNegSubalgebra : Module.Free K (negSubalgebra K) :=
 noncomputable def posSubalgebraBasis : Module.Basis {n : ℤ // 0 < n} K (posSubalgebra K) :=
   Module.Basis.ofRepr (modeSubtypeRepr K (0 < ·) (posSubalgebra K)
     (fun _ ↦ by simp [mem_posSubalgebra]))
+
 @[simp, grind =] theorem posSubalgebraBasis_apply (i : {n : ℤ // 0 < n}) :
     (posSubalgebraBasis K i : Virasoro K) = d K i.1 :=
   modeSubtypeBasis_apply K (0 < ·) (posSubalgebra K) _ i
+
 @[simp, grind =] theorem posSubalgebraBasis_repr_apply (x : posSubalgebra K)
     (i : {n : ℤ // 0 < n}) : (posSubalgebraBasis K).repr x i = x.1.mode i.1 := by rfl
+
 /-- `posSubalgebra K` is a free `K`-module. -/
 instance instModuleFreePosSubalgebra : Module.Free K (posSubalgebra K) :=
   Module.Free.of_basis (posSubalgebraBasis K)
@@ -798,19 +872,24 @@ private noncomputable def borelSubalgebraEquiv : borelSubalgebra K ≃ₗ[K] ((�
 `none ↦ C`. -/
 noncomputable def borelSubalgebraBasis : Module.Basis (Option ℕ) K (borelSubalgebra K) :=
   (prodOptionBasis K ℕ).map (borelSubalgebraEquiv K).symm
+
 @[simp, grind =] theorem borelSubalgebraBasis_some (n : ℕ) :
     (borelSubalgebraBasis K (some n) : Virasoro K) = d K n := by
   simp [borelSubalgebraBasis, prodOptionBasis, borelSubalgebraEquiv, d_def,
     Finsupp.embDomain_single, natCastEmb]
+
 @[simp, grind =] theorem borelSubalgebraBasis_none :
     (borelSubalgebraBasis K none : Virasoro K) = c K := by
   simp [borelSubalgebraBasis, prodOptionBasis, borelSubalgebraEquiv, c_def]
+
 @[simp, grind =] theorem borelSubalgebraBasis_repr_some (x : borelSubalgebra K) (n : ℕ) :
     (borelSubalgebraBasis K).repr x (some n) = x.1.mode n := by
   simp [borelSubalgebraBasis, prodOptionBasis, borelSubalgebraEquiv]
+
 @[simp, grind =] theorem borelSubalgebraBasis_repr_none (x : borelSubalgebra K) :
     (borelSubalgebraBasis K).repr x none = x.1.central := by
   simp [borelSubalgebraBasis, prodOptionBasis, borelSubalgebraEquiv]
+
 /-- `borelSubalgebra K` is a free `K`-module. -/
 instance instModuleFreeBorelSubalgebra : Module.Free K (borelSubalgebra K) :=
   Module.Free.of_basis (borelSubalgebraBasis K)

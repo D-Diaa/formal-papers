@@ -108,6 +108,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 theorem isKernelCokernelPair_nonempty_normalMono {S : ShortComplex C}
     (hS : IsKernelCokernelPair S) : Nonempty (NormalMono S.f) :=
   ⟨{ Z := S.X₃, g := S.g, w := S.zero, isLimit := hS.fIsKernel }⟩
+
 /-- The second map of a kernel--cokernel pair is a normal epimorphism. -/
 theorem isKernelCokernelPair_nonempty_normalEpi {S : ShortComplex C}
     (hS : IsKernelCokernelPair S) : Nonempty (NormalEpi S.g) :=
@@ -122,6 +123,7 @@ theorem isInflation_nonempty_normalMono (E : ExactStructure C) {X Y : C} {i : X 
     (hi : E.IsInflation i) : Nonempty (NormalMono i) := by
   obtain ⟨_, _, _, hS⟩ := (ConflationClass.isInflation_iff E.toConflationClass i).mp hi
   exact isKernelCokernelPair_nonempty_normalMono (E.isKernelCokernelPair _ hS)
+
 /-- Every `E`-deflation is a normal epimorphism. -/
 theorem isDeflation_nonempty_normalEpi (E : ExactStructure C) {Y Z : C} {p : Y ⟶ Z}
     (hp : E.IsDeflation p) : Nonempty (NormalEpi p) := by
@@ -137,6 +139,7 @@ theorem isKernelCokernelPair_isPreabelianExact {S : ShortComplex C}
     (hS : IsKernelCokernelPair S) : Preabelian.IsPreabelianExact S.f S.g :=
   Preabelian.isPreabelianExact_of_epi_comp_kernel (𝟙 S.X₁) S.f S.zero hS.fIsKernel
     (Category.id_comp S.f)
+
 /-- Every kernel--cokernel pair in a preabelian category is preabelian-coexact. -/
 theorem isKernelCokernelPair_isPreabelianCoexact {S : ShortComplex C}
     (hS : IsKernelCokernelPair S) : Preabelian.IsPreabelianCoexact S.f S.g :=
@@ -147,13 +150,16 @@ theorem isKernelCokernelPair_isPreabelianCoexact {S : ShortComplex C}
 theorem conflation_isPreabelianExact (E : ExactStructure C) {S : ShortComplex C}
     (hS : E.Conflation S) : Preabelian.IsPreabelianExact S.f S.g :=
   isKernelCokernelPair_isPreabelianExact (E.isKernelCokernelPair S hS)
+
 /-- In a preabelian category, every `E`-conflation satisfies `IsPreabelianCoexact S.f S.g`. -/
 theorem conflation_isPreabelianCoexact (E : ExactStructure C) {S : ShortComplex C}
     (hS : E.Conflation S) : Preabelian.IsPreabelianCoexact S.f S.g :=
   isKernelCokernelPair_isPreabelianCoexact (E.isKernelCokernelPair S hS)
+
 /-- Every `E`-extension in a preabelian category is preabelian-exact. -/
 theorem extension_isPreabelianExact {E : ExactStructure C} {Z X : C} (e : E.Extension Z X) :
     Preabelian.IsPreabelianExact e.f e.g := conflation_isPreabelianExact E e.conflation
+
 /-- Opposite duality: an `E`-conflation `S` yields preabelian exactness of `(S.g.op, S.f.op)`. -/
 theorem conflation_isPreabelianExact_op (E : ExactStructure C) {S : ShortComplex C}
     (hS : E.Conflation S) : Preabelian.IsPreabelianExact S.g.op S.f.op :=
@@ -199,6 +205,7 @@ theorem isPreabelianExact_of_iso {S₁ S₂ : ShortComplex C} (e : S₁ ≅ S₂
   refine (Preabelian.isPreabelianExact_iff_exists_iso S₂.f S₂.g).mpr ⟨eIm.symm ≪≫ iso ≪≫ eK, ?_⟩
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
   rw [heK, reassoc_of% hiso, ← heIm, Iso.inv_hom_id_assoc]
+
 /-- Preabelian exactness is invariant under isomorphism of short complexes (bidirectional). -/
 theorem isPreabelianExact_iff_of_iso {S₁ S₂ : ShortComplex C} (e : S₁ ≅ S₂) :
     Preabelian.IsPreabelianExact S₁.f S₁.g ↔ Preabelian.IsPreabelianExact S₂.f S₂.g :=
@@ -213,6 +220,7 @@ theorem isKernelCokernelPair_iff_isPreabelianExact_of_normal (S : ShortComplex C
   obtain ⟨_, ⟨hc⟩⟩ := (Preabelian.isPreabelianCoexact_iff_isColimit_of_normalEpi S.f hg).mp
     ((Preabelian.isPreabelianExact_iff_isPreabelianCoexact S.f S.g).mp hex)
   exact ⟨⟨hl⟩, ⟨hc⟩⟩
+
 /-- When `S.f` is an inflation and `S.g` is a normal epi, `E.Conflation S ↔ IsPreabelianExact`. -/
 theorem conflation_iff_isPreabelianExact_of_isInflation_normalEpi (E : ExactStructure C)
     (S : ShortComplex C) (hf : E.IsInflation S.f) (hg : Nonempty (NormalEpi S.g)) :
@@ -220,6 +228,7 @@ theorem conflation_iff_isPreabelianExact_of_isInflation_normalEpi (E : ExactStru
   ⟨conflation_isPreabelianExact E, fun hex ↦ E.conflation_of_isKernelCokernelPair_of_isInflation
     ((isKernelCokernelPair_iff_isPreabelianExact_of_normal S
       (isInflation_nonempty_normalMono E hf) hg).mpr hex) hf⟩
+
 /-- When `S.g` is a deflation and `S.f` is a normal mono, `E.Conflation S ↔ IsPreabelianExact`. -/
 theorem conflation_iff_isPreabelianExact_of_isDeflation_normalMono (E : ExactStructure C)
     (S : ShortComplex C) (hg : E.IsDeflation S.g) (hf : Nonempty (NormalMono S.f)) :
@@ -234,33 +243,39 @@ theorem baseChange_isPreabelianExact (E : ExactStructure C) {S : ShortComplex C}
     (sq : IsPullback v w S.g u) :
     Preabelian.IsPreabelianExact (baseChange S sq).f (baseChange S sq).g :=
   conflation_isPreabelianExact E (E.conflation_baseChange hS sq)
+
 /-- The pullback of an `E`-extension along any morphism is preabelian-exact. -/
 theorem pullbackExtension_isPreabelianExact {E : ExactStructure C} {Z Z' X : C}
     (e : E.Extension Z X) (u : Z' ⟶ Z) :
     Preabelian.IsPreabelianExact (e.pullback u).f (e.pullback u).g :=
   extension_isPreabelianExact (e.pullback u)
+
 /-- The cobase change of an `E`-conflation along a pushout square is preabelian-exact. -/
 theorem cobaseChange_isPreabelianExact (E : ExactStructure C) {S : ShortComplex C}
     (hS : E.Conflation S) {X' Q : C} {u : S.X₁ ⟶ X'} {v : S.X₂ ⟶ Q} {w : X' ⟶ Q}
     (sq : IsPushout S.f u v w) :
     Preabelian.IsPreabelianExact (cobaseChange S sq).f (cobaseChange S sq).g :=
   conflation_isPreabelianExact E (E.conflation_cobaseChange hS sq)
+
 /-- The pushout of an `E`-extension along any morphism is preabelian-exact. -/
 theorem pushoutExtension_isPreabelianExact {E : ExactStructure C} {Z X X' : C}
     (e : E.Extension Z X) (v : X ⟶ X') :
     Preabelian.IsPreabelianExact (e.pushout v).f (e.pushout v).g :=
   extension_isPreabelianExact (e.pushout v)
+
 /-- The binary biproduct of two `E`-conflations is preabelian-exact. -/
 theorem biprod_isPreabelianExact (E : ExactStructure C) {S₁ S₂ : ShortComplex C}
     (hS₁ : E.Conflation S₁) (hS₂ : E.Conflation S₂) :
     Preabelian.IsPreabelianExact (S₁.biprod S₂).f (S₁.biprod S₂).g :=
   conflation_isPreabelianExact E (E.conflation_biprod hS₁ hS₂)
+
 /-- An additive conflation-exact functor maps `E`-conflations to preabelian-exact pairs. -/
 theorem conflationExact_map_isPreabelianExact {D : Type u'} [Category.{v'} D] [Preadditive D]
     [Preabelian.IsPreabelian D] {E : ExactStructure C} {E' : ExactStructure D} {F : C ⥤ D}
     [F.Additive] (hF : E.IsConflationExact E' F) {S : ShortComplex C} (hS : E.Conflation S) :
     Preabelian.IsPreabelianExact (F.map S.f) (F.map S.g) :=
   conflation_isPreabelianExact E' (hF.map_conflation hS)
+
 /-- An additive conflation-exact functor maps `E`-conflations to preabelian-coexact pairs. -/
 theorem conflationExact_map_isPreabelianCoexact {D : Type u'} [Category.{v'} D] [Preadditive D]
     [Preabelian.IsPreabelian D] {E : ExactStructure C} {E' : ExactStructure D} {F : C ⥤ D}
@@ -280,11 +295,13 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [Preabelian.IsPreabelian 
 def conflationKernelIso (E : ExactStructure C) {S : ShortComplex C} (hS : E.Conflation S) :
     S.X₁ ≅ kernel S.g :=
   IsLimit.conePointUniqueUpToIso (E.isKernelCokernelPair S hS).fIsKernel (limit.isLimit _)
+
 @[reassoc (attr := simp)] theorem conflationKernelIso_hom_comp_ι (E : ExactStructure C)
     {S : ShortComplex C} (hS : E.Conflation S) :
     (conflationKernelIso E hS).hom ≫ kernel.ι S.g = S.f :=
   IsLimit.conePointUniqueUpToIso_hom_comp (E.isKernelCokernelPair S hS).fIsKernel
     (limit.isLimit _) WalkingParallelPair.zero
+
 @[reassoc (attr := simp)] theorem conflationKernelIso_inv_comp_f (E : ExactStructure C)
     {S : ShortComplex C} (hS : E.Conflation S) :
     (conflationKernelIso E hS).inv ≫ S.f = kernel.ι S.g := by
@@ -293,9 +310,11 @@ def conflationKernelIso (E : ExactStructure C) {S : ShortComplex C} (hS : E.Conf
 /-- Canonical isomorphism `X ≅ kernel e.g` for an extension `e : E.Extension Z X`. -/
 def extensionKernelIso {E : ExactStructure C} {Z X : C} (e : E.Extension Z X) : X ≅ kernel e.g :=
   conflationKernelIso E e.conflation
+
 @[reassoc (attr := simp)] theorem extensionKernelIso_hom_comp_ι {E : ExactStructure C} {Z X : C}
     (e : E.Extension Z X) : (extensionKernelIso e).hom ≫ kernel.ι e.g = e.f :=
   conflationKernelIso_hom_comp_ι E e.conflation
+
 @[reassoc (attr := simp)] theorem extensionKernelIso_inv_comp_f {E : ExactStructure C} {Z X : C}
     (e : E.Extension Z X) : (extensionKernelIso e).inv ≫ e.f = kernel.ι e.g :=
   conflationKernelIso_inv_comp_f E e.conflation
@@ -305,6 +324,7 @@ theorem conflationHom_kernelMap_iso_of_isIso₁ (E : ExactStructure C) {S T : Sh
     (φ : S ⟶ T) (hS : E.Conflation S) (hT : E.Conflation T) [IsIso φ.τ₁] :
     IsIso (Preabelian.kernelMapOfCommSq φ.comm₂₃.symm) :=
   Preabelian.isIso_kernelMapOfCommSq_of_isPullback (E.isPullback_of_conflation_of_isIso₁ φ hS hT)
+
 @[reassoc] theorem conflationHom_kernelMap_comp_iso (E : ExactStructure C) {S T : ShortComplex C}
     (φ : S ⟶ T) (hS : E.Conflation S) (hT : E.Conflation T) :
     (conflationKernelIso E hS).hom ≫ Preabelian.kernelMapOfCommSq φ.comm₂₃.symm =
@@ -322,24 +342,29 @@ def pullbackExtensionKernelIso {E : ExactStructure C} {Z Z' X : C} (e : E.Extens
     (u : Z' ⟶ Z) : kernel (e.pullback u).g ≅ kernel e.g :=
   have := pullbackExtension_kernelMap_iso e u
   asIso (Preabelian.kernelMapOfCommSq (e.pullbackFst_g u).symm)
+
 theorem pullbackExtensionKernelIso_hom {E : ExactStructure C} {Z Z' X : C}
     (e : E.Extension Z X) (u : Z' ⟶ Z) :
     (pullbackExtensionKernelIso e u).hom = Preabelian.kernelMapOfCommSq (e.pullbackFst_g u).symm :=
   by dsimp [pullbackExtensionKernelIso]
+
 @[reassoc (attr := simp)] theorem pullbackExtensionKernelIso_hom_comp_ι {E : ExactStructure C}
     {Z Z' X : C} (e : E.Extension Z X) (u : Z' ⟶ Z) :
     (pullbackExtensionKernelIso e u).hom ≫ kernel.ι e.g =
       kernel.ι (e.pullback u).g ≫ e.pullbackFst u :=
   Preabelian.kernelMapOfCommSq_comp_ι (e.pullbackFst_g u).symm
+
 @[reassoc (attr := simp)] theorem pullbackExtensionKernelIso_inv_comp_ι {E : ExactStructure C}
     {Z Z' X : C} (e : E.Extension Z X) (u : Z' ⟶ Z) :
     (pullbackExtensionKernelIso e u).inv ≫ kernel.ι (e.pullback u).g ≫ e.pullbackFst u =
       kernel.ι e.g := by
   rw [← pullbackExtensionKernelIso_hom_comp_ι, Iso.inv_hom_id_assoc]
+
 @[reassoc] theorem extensionKernelIso_pullback_comp_pullbackExtensionKernelIso
     {E : ExactStructure C} {Z Z' X : C} (e : E.Extension Z X) (u : Z' ⟶ Z) :
     (extensionKernelIso (e.pullback u)).hom ≫ (pullbackExtensionKernelIso e u).hom =
       (extensionKernelIso e).hom := by rw [← cancel_mono (kernel.ι e.g), Category.assoc]; simp
+
 theorem pullbackExtensionKernelIso_hom_eq {E : ExactStructure C} {Z Z' X : C}
     (e : E.Extension Z X) (u : Z' ⟶ Z) :
     (pullbackExtensionKernelIso e u).hom =
@@ -352,6 +377,7 @@ theorem pullbackExtension_pullbackFst_id_isIso {E : ExactStructure C} {Z X : C}
   ⟨(e.isPullback (𝟙 Z)).lift (𝟙 e.obj) e.g (by simp),
     (e.isPullback (𝟙 Z)).hom_ext (by simp) (by simp [ExactStructure.Extension.pullbackFst_g]),
     by simp⟩
+
 /-- Functoriality on `𝟙 Z` for `Preabelian.kernelMapOfCommSq` of a pullback extension. -/
 theorem pullbackExtension_kernelMap_id {E : ExactStructure C} {Z X : C} (e : E.Extension Z X) :
     let ψ : e.obj ⟶ (e.pullback (𝟙 Z)).obj := (e.isPullback (𝟙 Z)).lift (𝟙 e.obj) e.g (by simp)
@@ -371,6 +397,7 @@ private def pullbackCompObjIso {E : ExactStructure C} {Z Z' Z'' X : C} (e : E.Ex
   have h₁ : ((e.pullback u).pullback u').f ≫ φ = (e.pullback (u' ≫ u)).f := by
     apply (e.isPullback (u' ≫ u)).hom_ext <;> simp [φ]
   have := ExactStructure.Extension.isIso_of_f_comp_eq_of_comp_g_eq φ h₁ (by simp [φ]); asIso φ
+
 /-- Canonical kernel iso `kernel ((e.pullback u).pullback u').g ≅ kernel (e.pullback (u' ≫ u)).g`.
 -/
 def pullbackExtensionPullbackCompIso {E : ExactStructure C} {Z Z' Z'' X : C}
@@ -379,6 +406,7 @@ def pullbackExtensionPullbackCompIso {E : ExactStructure C} {Z Z' Z'' X : C}
   have hsq : ((e.pullback u).pullback u').g ≫ 𝟙 Z'' =
       (pullbackCompObjIso e u u').hom ≫ (e.pullback (u' ≫ u)).g := by simp [pullbackCompObjIso]
   have := isIso_kernelMap_of_isIso hsq; asIso (Preabelian.kernelMapOfCommSq hsq)
+
 /-- Functoriality on `u' ≫ u` for `Preabelian.kernelMapOfCommSq`. -/
 theorem pullbackExtension_kernelMap_comp {E : ExactStructure C} {Z Z' Z'' X : C}
     (e : E.Extension Z X) (u : Z' ⟶ Z) (u' : Z'' ⟶ Z') :
@@ -389,6 +417,7 @@ theorem pullbackExtension_kernelMap_comp {E : ExactStructure C} {Z Z' Z'' X : C}
         rw [Category.assoc]; symm; rw [ExactStructure.Extension.pullbackFst_g,
           ExactStructure.Extension.pullbackFst_g_assoc]) :=
   Preabelian.kernelMapOfCommSq_comp _ _ _
+
 /-- Functoriality on `u' ≫ u` for `pullbackExtensionKernelIso`. -/
 theorem pullbackExtensionKernelIso_comp {E : ExactStructure C} {Z Z' Z'' X : C}
     (e : E.Extension Z X) (u : Z' ⟶ Z) (u' : Z'' ⟶ Z') :
@@ -426,11 +455,13 @@ def conflationCokernelIso (E : ExactStructure C) {S : ShortComplex C} (hS : E.Co
     cokernel S.f ≅ S.X₃ :=
   IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
     (E.isKernelCokernelPair S hS).gIsCokernel
+
 @[reassoc (attr := simp)] theorem π_comp_conflationCokernelIso_hom (E : ExactStructure C)
     {S : ShortComplex C} (hS : E.Conflation S) :
     cokernel.π S.f ≫ (conflationCokernelIso E hS).hom = S.g :=
   IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit _)
     (E.isKernelCokernelPair S hS).gIsCokernel WalkingParallelPair.one
+
 @[reassoc (attr := simp)] theorem g_comp_conflationCokernelIso_inv (E : ExactStructure C)
     {S : ShortComplex C} (hS : E.Conflation S) :
     S.g ≫ (conflationCokernelIso E hS).inv = cokernel.π S.f := by
@@ -439,9 +470,11 @@ def conflationCokernelIso (E : ExactStructure C) {S : ShortComplex C} (hS : E.Co
 /-- Canonical isomorphism `cokernel e.f ≅ Z` for an extension `e : E.Extension Z X`. -/
 def extensionCokernelIso {E : ExactStructure C} {Z X : C} (e : E.Extension Z X) :
     cokernel e.f ≅ Z := conflationCokernelIso E e.conflation
+
 @[reassoc (attr := simp)] theorem π_comp_extensionCokernelIso_hom {E : ExactStructure C} {Z X : C}
     (e : E.Extension Z X) : cokernel.π e.f ≫ (extensionCokernelIso e).hom = e.g :=
   π_comp_conflationCokernelIso_hom E e.conflation
+
 @[reassoc (attr := simp)] theorem g_comp_extensionCokernelIso_inv {E : ExactStructure C} {Z X : C}
     (e : E.Extension Z X) : e.g ≫ (extensionCokernelIso e).inv = cokernel.π e.f :=
   g_comp_conflationCokernelIso_inv E e.conflation
@@ -451,6 +484,7 @@ theorem conflationHom_cokernelMap_iso_of_isIso₃ (E : ExactStructure C) {S T : 
     (φ : S ⟶ T) (hS : E.Conflation S) (hT : E.Conflation T) [IsIso φ.τ₃] :
     IsIso (Preabelian.cokernelMapOfCommSq φ.comm₁₂.symm) :=
   Preabelian.isIso_cokernelMapOfCommSq_of_isPushout (E.isPushout_of_conflation_of_isIso₃ φ hS hT)
+
 @[reassoc] theorem conflationHom_cokernelMap_comp_iso (E : ExactStructure C) {S T : ShortComplex C}
     (φ : S ⟶ T) (hS : E.Conflation S) (hT : E.Conflation T) :
     Preabelian.cokernelMapOfCommSq φ.comm₁₂.symm ≫ (conflationCokernelIso E hT).hom =
@@ -469,24 +503,29 @@ def pushoutExtensionCokernelIso {E : ExactStructure C} {Z X X' : C} (e : E.Exten
     (v : X ⟶ X') : cokernel e.f ≅ cokernel (e.pushout v).f :=
   have := pushoutExtension_cokernelMap_iso e v
   asIso (Preabelian.cokernelMapOfCommSq (e.f_pushoutInl v))
+
 theorem pushoutExtensionCokernelIso_hom {E : ExactStructure C} {Z X X' : C}
     (e : E.Extension Z X) (v : X ⟶ X') :
     (pushoutExtensionCokernelIso e v).hom = Preabelian.cokernelMapOfCommSq (e.f_pushoutInl v) := by
   dsimp [pushoutExtensionCokernelIso]
+
 @[reassoc (attr := simp)] theorem π_comp_pushoutExtensionCokernelIso_hom {E : ExactStructure C}
     {Z X X' : C} (e : E.Extension Z X) (v : X ⟶ X') :
     cokernel.π e.f ≫ (pushoutExtensionCokernelIso e v).hom =
       e.pushoutInl v ≫ cokernel.π (e.pushout v).f :=
   Preabelian.π_comp_cokernelMapOfCommSq (e.f_pushoutInl v)
+
 @[reassoc (attr := simp)] theorem π_comp_pushoutExtensionCokernelIso_inv {E : ExactStructure C}
     {Z X X' : C} (e : E.Extension Z X) (v : X ⟶ X') :
     e.pushoutInl v ≫ cokernel.π (e.pushout v).f ≫ (pushoutExtensionCokernelIso e v).inv =
       cokernel.π e.f := by
   rw [← π_comp_pushoutExtensionCokernelIso_hom_assoc, Iso.hom_inv_id, Category.comp_id]
+
 @[reassoc] theorem pushoutExtensionCokernelIso_comp_extensionCokernelIso {E : ExactStructure C}
     {Z X X' : C} (e : E.Extension Z X) (v : X ⟶ X') :
     (pushoutExtensionCokernelIso e v).hom ≫ (extensionCokernelIso (e.pushout v)).hom =
       (extensionCokernelIso e).hom := by rw [← cancel_epi (cokernel.π e.f)]; simp
+
 theorem pushoutExtensionCokernelIso_hom_eq {E : ExactStructure C} {Z X X' : C}
     (e : E.Extension Z X) (v : X ⟶ X') :
     (pushoutExtensionCokernelIso e v).hom =
@@ -536,6 +575,7 @@ private def pushoutCompObjIso {E : ExactStructure C} {Z X X' X'' : C} (e : E.Ext
   have h₂ : φ ≫ ((e.pushout v).pushout v').g = (e.pushout (v ≫ v')).g := by
     apply (e.isPushout (v ≫ v')).hom_ext <;> simp [φ]
   have := ExactStructure.Extension.isIso_of_f_comp_eq_of_comp_g_eq φ (by simp [φ]) h₂; asIso φ
+
 /-- Canonical cokernel iso `cokernel (e.pushout (v ≫ v')).f ≅ cokernel ((e.pushout v).pushout
 v').f`. -/
 def pushoutExtensionPushoutCompIso {E : ExactStructure C} {Z X X' X'' : C}
@@ -544,6 +584,7 @@ def pushoutExtensionPushoutCompIso {E : ExactStructure C} {Z X X' X'' : C}
   have hsq : (e.pushout (v ≫ v')).f ≫ (pushoutCompObjIso e v v').hom =
       𝟙 X'' ≫ ((e.pushout v).pushout v').f := by simp [pushoutCompObjIso]
   have := isIso_cokernelMap_of_isIso hsq; asIso (Preabelian.cokernelMapOfCommSq hsq)
+
 /-- Functoriality on `v ≫ v'` for `Preabelian.cokernelMapOfCommSq`. -/
 theorem pushoutExtension_cokernelMap_comp {E : ExactStructure C} {Z X X' X'' : C}
     (e : E.Extension Z X) (v : X ⟶ X') (v' : X' ⟶ X'') :
@@ -554,6 +595,7 @@ theorem pushoutExtension_cokernelMap_comp {E : ExactStructure C} {Z X X' X'' : C
         rw [← Category.assoc, ExactStructure.Extension.f_pushoutInl, Category.assoc,
           ExactStructure.Extension.f_pushoutInl, Category.assoc]) :=
   Preabelian.cokernelMapOfCommSq_comp _ _ _
+
 /-- Functoriality on `v ≫ v'` for `pushoutExtensionCokernelIso`. -/
 theorem pushoutExtensionCokernelIso_comp {E : ExactStructure C} {Z X X' X'' : C}
     (e : E.Extension Z X) (v : X ⟶ X') (v' : X' ⟶ X'') :
@@ -575,6 +617,7 @@ theorem pushoutExtension_cokernelMap_op {E : ExactStructure C} {Z X X' : C}
       (Preabelian.kernelOpIso (e.pushout v).f).hom ≫
         (pushoutExtensionCokernelIso e v).hom.op ≫ (Preabelian.kernelOpIso e.f).inv :=
   Preabelian.kernelMapOfCommSq_op (e.f_pushoutInl v)
+
 /-- Opposite duality between `pullbackExtensionKernelIso` and `Preabelian.cokernelMapOfCommSq`. -/
 theorem pullbackExtension_kernelMap_op {E : ExactStructure C} {Z Z' X : C}
     (e : E.Extension Z X) (u : Z' ⟶ Z) :
@@ -636,6 +679,7 @@ theorem bimorphism_isInflation_iff_isIso (E : ExactStructure C) {X Y : C} {f : X
   have ⟨_, _⟩ := (Preabelian.bimorphisms_iff f).mp hf
   exact ⟨fun hi ↦ isIso_of_regularMono_of_epi f hi.isRegularMono.getStruct,
     fun _ ↦ E.inflations.of_isIso f⟩
+
 /-- A bimorphism is an `E`-deflation if and only if it is an isomorphism. -/
 theorem bimorphism_isDeflation_iff_isIso (E : ExactStructure C) {Y Z : C} {f : Y ⟶ Z}
     (hf : Preabelian.bimorphisms C f) : E.IsDeflation f ↔ IsIso f := by
@@ -655,6 +699,7 @@ theorem bimorphism_f_iff_isZero_right {E : ExactStructure C} {Z X : C} (e : E.Ex
   · have : IsIso e.f :=
       KernelFork.IsLimit.isIso_ι _ e.isKernelCokernelPair.fIsKernel (hZ.eq_of_tgt e.g 0)
     exact ⟨inferInstance, inferInstance⟩
+
 /-- For `e : E.Extension Z X`, `e.g` is a bimorphism if and only if `X` is a zero object. -/
 theorem bimorphism_g_iff_isZero_left {E : ExactStructure C} {Z X : C} (e : E.Extension Z X) :
     Preabelian.bimorphisms C e.g ↔ IsZero X := by
@@ -675,6 +720,7 @@ theorem subsingleton_ext1_of_isZero_left (E : ExactStructure C) {Z : C} (hZ : Is
     have hz (ξ : E.Ext1 Z W) : ξ = 0 := by rw [← ExactStructure.Ext1.pullback_id ξ,
       (IsZero.iff_id_eq_zero Z).mp hZ, ExactStructure.Ext1.pullback_zero]
     rw [hz ξ₁, hz ξ₂]⟩
+
 /-- `E.Ext1 W X` is a subsingleton whenever `X` is a zero object. -/
 theorem subsingleton_ext1_of_isZero_right (E : ExactStructure C) {X : C} (hX : IsZero X) (W : C) :
     Subsingleton (E.Ext1 W X) :=
@@ -703,6 +749,7 @@ theorem ext1_pushout_bijective_of_isIso (E : ExactStructure C) {Z X X' : C} (v :
       using congrArg (fun θ : E.Ext1 Z X' ↦ θ.pushout (inv v)) h,
     fun η ↦ ⟨η.pushout (inv v), by simp [ExactStructure.Ext1.pushout_pushout,
       ExactStructure.Ext1.pushout_id]⟩⟩
+
 /-- Pullback along an isomorphism induces a bijection on `E.Ext1`. -/
 theorem ext1_pullback_bijective_of_isIso (E : ExactStructure C) {Z' Z X : C} (u : Z' ⟶ Z)
     [IsIso u] : Function.Bijective (fun ξ : E.Ext1 Z X ↦ ξ.pullback u) :=
@@ -717,6 +764,7 @@ theorem bimorphism_ext1_pushout_bijective_of_isInflation (E : ExactStructure C) 
     Function.Bijective (fun ξ : E.Ext1 Z X ↦ ξ.pushout v) :=
   have : IsIso v := (bimorphism_isInflation_iff_isIso E hb).mp hv
   ext1_pushout_bijective_of_isIso E v
+
 /-- Base change along a bimorphic `E`-deflation is bijective on `Ext¹`. -/
 theorem bimorphism_ext1_pullback_bijective_of_isDeflation (E : ExactStructure C) {Z' Z X : C}
     {u : Z' ⟶ Z} (hb : Preabelian.bimorphisms C u) (hu : E.IsDeflation u) :
@@ -745,6 +793,7 @@ theorem threeByThree_row₃_isPreabelianExact (E : ExactStructure C)
     Preabelian.IsPreabelianExact G.X₃.f G.X₃.g :=
   conflation_isPreabelianExact E
     (_root_.CategoryTheory.Exact.nine_lemma_row₃ E hC₁ hC₂ hC₃ hR₁ hR₂)
+
 /-- Top row of a `3 × 3` diagram of conflations (except row 1) is preabelian-exact. -/
 theorem threeByThree_row₁_isPreabelianExact (E : ExactStructure C)
     {G : ShortComplex (ShortComplex C)} (hC₁ : E.Conflation (G.map ShortComplex.π₁))
@@ -753,6 +802,7 @@ theorem threeByThree_row₁_isPreabelianExact (E : ExactStructure C)
     Preabelian.IsPreabelianExact G.X₁.f G.X₁.g :=
   conflation_isPreabelianExact E
     (_root_.CategoryTheory.Exact.nine_lemma_row₁ E hC₁ hC₂ hC₃ hR₂ hR₃)
+
 /-- Middle row of a `3 × 3` diagram of conflations (except row 2) is preabelian-exact. -/
 theorem threeByThree_row₂_isPreabelianExact (E : ExactStructure C)
     {G : ShortComplex (ShortComplex C)} (hC₁ : E.Conflation (G.map ShortComplex.π₁))
@@ -761,6 +811,7 @@ theorem threeByThree_row₂_isPreabelianExact (E : ExactStructure C)
     Preabelian.IsPreabelianExact G.X₂.f G.X₂.g :=
   conflation_isPreabelianExact E
     (_root_.CategoryTheory.Exact.nine_lemma_row₂ E hC₁ hC₂ hC₃ hR₁ hR₃)
+
 /-- Rightmost column of a `3 × 3` diagram of conflations (except col 3) is preabelian-exact. -/
 theorem threeByThree_col₃_isPreabelianExact (E : ExactStructure C)
     {G : ShortComplex (ShortComplex C)} (hR₁ : E.Conflation G.X₁) (hR₂ : E.Conflation G.X₂)
@@ -769,6 +820,7 @@ theorem threeByThree_col₃_isPreabelianExact (E : ExactStructure C)
     Preabelian.IsPreabelianExact G.f.τ₃ G.g.τ₃ :=
   conflation_isPreabelianExact E
     (_root_.CategoryTheory.Exact.nine_lemma_col₃ E hR₁ hR₂ hR₃ hC₁ hC₂)
+
 /-- Leftmost column of a `3 × 3` diagram of conflations (except col 1) is preabelian-exact. -/
 theorem threeByThree_col₁_isPreabelianExact (E : ExactStructure C)
     {G : ShortComplex (ShortComplex C)} (hR₁ : E.Conflation G.X₁) (hR₂ : E.Conflation G.X₂)
@@ -777,6 +829,7 @@ theorem threeByThree_col₁_isPreabelianExact (E : ExactStructure C)
     Preabelian.IsPreabelianExact G.f.τ₁ G.g.τ₁ :=
   conflation_isPreabelianExact E
     (_root_.CategoryTheory.Exact.nine_lemma_col₁ E hR₁ hR₂ hR₃ hC₂ hC₃)
+
 /-- Middle column of a `3 × 3` diagram of conflations (except col 2) is preabelian-exact. -/
 theorem threeByThree_col₂_isPreabelianExact (E : ExactStructure C)
     {G : ShortComplex (ShortComplex C)} (hR₁ : E.Conflation G.X₁) (hR₂ : E.Conflation G.X₂)
@@ -790,6 +843,7 @@ theorem threeByThree_col₂_isPreabelianExact (E : ExactStructure C)
 @[reassoc] theorem threeByThree_kernelMap_comp_zero (G : ShortComplex (ShortComplex C)) :
     Preabelian.kernelMapOfCommSq G.g.comm₁₂ ≫ Preabelian.kernelMapOfCommSq G.g.comm₂₃ = 0 := by
   rw [← cancel_mono (kernel.ι G.g.τ₃)]; simp [Category.assoc]
+
 /-- Induced cokernel maps across `3 × 3` vertical first legs compose to zero. -/
 @[reassoc] theorem threeByThree_cokernelMap_comp_zero (G : ShortComplex (ShortComplex C)) :
     Preabelian.cokernelMapOfCommSq G.f.comm₁₂ ≫ Preabelian.cokernelMapOfCommSq G.f.comm₂₃ = 0 := by

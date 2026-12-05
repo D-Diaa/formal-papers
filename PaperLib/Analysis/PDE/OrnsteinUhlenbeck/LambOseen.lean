@@ -97,6 +97,7 @@ open Filter InnerProductSpace Laplacian MeasureTheory Metric Real Set Topology
 open scoped ContDiff ENNReal Gradient NNReal RealInnerProductSpace
 
 private abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
 
 /-! ### Part 1: Lamb–Oseen Vortex Profiles (`G`, `U₀`, `Ψ₀`, `A`) -/

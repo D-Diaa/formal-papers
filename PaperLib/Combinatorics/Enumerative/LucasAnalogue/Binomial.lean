@@ -203,12 +203,15 @@ section LucasnomialPoly
 /-- Universal bivariate Lucasnomial polynomial in `ℕ[s, t]`. -/
 noncomputable def lucasnomialPoly (n k : ℕ) : MvPolynomial (Fin 2) ℕ :=
   lucasnomial (MvPolynomial.X 0) (MvPolynomial.X 1) n k
+
 /-- Universal bivariate Lucasnomial polynomial in `ℤ[s, t]`. -/
 noncomputable def lucasnomialPolyInt (n k : ℕ) : MvPolynomial (Fin 2) ℤ :=
   lucasnomial (MvPolynomial.X 0) (MvPolynomial.X 1) n k
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasnomialPoly`. -/
 theorem lucasnomialPoly_def (n k : ℕ) :
     lucasnomialPoly n k = lucasnomial (MvPolynomial.X 0) (MvPolynomial.X 1) n k := by rfl
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasnomialPolyInt`. -/
 theorem lucasnomialPolyInt_def (n k : ℕ) :
     lucasnomialPolyInt n k = lucasnomial (MvPolynomial.X 0) (MvPolynomial.X 1) n k := by rfl
@@ -516,12 +519,15 @@ section LucasCatalanPoly
 /-- Universal bivariate Lucas--Catalan polynomial in `ℕ[s, t]`. -/
 noncomputable def lucasCatalanPoly (k : ℕ) : MvPolynomial (Fin 2) ℕ :=
   lucasCatalan (MvPolynomial.X 0) (MvPolynomial.X 1) k
+
 /-- Universal bivariate Lucas--Catalan polynomial in `ℤ[s, t]`. -/
 noncomputable def lucasCatalanPolyInt (k : ℕ) : MvPolynomial (Fin 2) ℤ :=
   lucasCatalan (MvPolynomial.X 0) (MvPolynomial.X 1) k
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasCatalanPoly`. -/
 theorem lucasCatalanPoly_def (k : ℕ) :
     lucasCatalanPoly k = lucasCatalan (MvPolynomial.X 0) (MvPolynomial.X 1) k := by rfl
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasCatalanPolyInt`. -/
 theorem lucasCatalanPolyInt_def (k : ℕ) :
     lucasCatalanPolyInt k = lucasCatalan (MvPolynomial.X 0) (MvPolynomial.X 1) k := by rfl
@@ -729,12 +735,15 @@ section LucasNarayanaPoly
 /-- Universal bivariate Lucas--Narayana polynomial in `ℕ[s, t]`. -/
 noncomputable def lucasNarayanaPoly (n k : ℕ) : MvPolynomial (Fin 2) ℕ :=
   lucasNarayana (MvPolynomial.X 0) (MvPolynomial.X 1) n k
+
 /-- Universal bivariate Lucas--Narayana polynomial in `ℤ[s, t]`. -/
 noncomputable def lucasNarayanaPolyInt (n k : ℕ) : MvPolynomial (Fin 2) ℤ :=
   lucasNarayana (MvPolynomial.X 0) (MvPolynomial.X 1) n k
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasNarayanaPoly`. -/
 theorem lucasNarayanaPoly_def (n k : ℕ) :
     lucasNarayanaPoly n k = lucasNarayana (MvPolynomial.X 0) (MvPolynomial.X 1) n k := by rfl
+
 /-- Definitional unfolding of `PaperLib.Combinatorics.lucasNarayanaPolyInt`. -/
 theorem lucasNarayanaPolyInt_def (n k : ℕ) :
     lucasNarayanaPolyInt n k = lucasNarayana (MvPolynomial.X 0) (MvPolynomial.X 1) n k := by rfl

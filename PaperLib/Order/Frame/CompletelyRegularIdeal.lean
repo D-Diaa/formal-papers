@@ -383,8 +383,11 @@ instance instSetLike : SetLike (CompletelyRegularIdeal L) L where
   SetLike.ext h
 
 lemma lower (I : CompletelyRegularIdeal L) : IsLowerSet (I : Set L) := I.lower'
+
 lemma nonempty (I : CompletelyRegularIdeal L) : (I : Set L).Nonempty := I.nonempty'
+
 lemma directed (I : CompletelyRegularIdeal L) : DirectedOn (· ≤ ·) (I : Set L) := I.directed'
+
 lemma exists_completelyBelow (I : CompletelyRegularIdeal L) {x : L} (hx : x ∈ I) :
     ∃ y ∈ I, CompletelyBelow x y := I.completelyBelow' hx
 
@@ -504,12 +507,17 @@ instance instCompleteLattice : CompleteLattice (CompletelyRegularIdeal L) :=
 instance instInhabited : Inhabited (CompletelyRegularIdeal L) := ⟨⊥⟩
 
 lemma le_def {I J : CompletelyRegularIdeal L} : I ≤ J ↔ ∀ ⦃x⦄, x ∈ I → x ∈ J := Iff.rfl
+
 @[simp] lemma mem_bot {x : L} : x ∈ (⊥ : CompletelyRegularIdeal L) ↔ x = ⊥ := Set.mem_singleton_iff
+
 @[simp] lemma mem_top (x : L) : x ∈ (⊤ : CompletelyRegularIdeal L) := trivial
+
 @[simp] lemma mem_inf {I J : CompletelyRegularIdeal L} {x : L} : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J :=
   Iff.rfl
+
 @[simp] lemma mem_sup {I J : CompletelyRegularIdeal L} {x : L} :
     x ∈ I ⊔ J ↔ ∃ a ∈ I, ∃ b ∈ J, x ≤ a ⊔ b := Iff.rfl
+
 lemma mem_sSup_iff {𝒮 : Set (CompletelyRegularIdeal L)} {x : L} :
     x ∈ sSup 𝒮 ↔ ∃ s : Finset L, (∀ a ∈ s, ∃ I ∈ 𝒮, a ∈ I) ∧ x ≤ s.sup id := Iff.rfl
 

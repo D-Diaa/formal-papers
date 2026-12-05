@@ -33,28 +33,36 @@ private def cubePatchEquiv (m : ℕ) : (Fin 6 × Fin m × Fin m × Fin 2) ≃ Fi
   ((Equiv.prodCongr (Equiv.refl (Fin 6))
     ((Equiv.prodCongr (Equiv.refl (Fin m)) finProdFinEquiv).trans finProdFinEquiv)).trans
     finProdFinEquiv).trans (finCongr (by ring))
+
 private noncomputable def cubeFaceEmbed :
     Fin 6 → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) :=
   ![fun u ↦ WithLp.toLp 2 ![0, u 0, u 1], fun u ↦ WithLp.toLp 2 ![1, u 0, u 1],
     fun u ↦ WithLp.toLp 2 ![u 0, 0, u 1], fun u ↦ WithLp.toLp 2 ![u 0, 1, u 1],
     fun u ↦ WithLp.toLp 2 ![u 0, u 1, 0], fun u ↦ WithLp.toLp 2 ![u 0, u 1, 1]]
+
 private def cubeFaceAxis : Fin 6 → Fin 3 := ![0, 0, 1, 1, 2, 2]
+
 private def cubeFaceTan0 : Fin 6 → Fin 3 := ![1, 1, 0, 0, 0, 0]
+
 private def cubeFaceTan1 : Fin 6 → Fin 3 := ![2, 2, 2, 2, 1, 1]
+
 private lemma continuous_cubeFaceEmbed (f : Fin 6) : Continuous (cubeFaceEmbed f) := by
   have hc0 : Continuous fun u : EuclideanSpace ℝ (Fin 2) ↦ u 0 := PiLp.continuous_apply 2 _ 0
   have hc1 : Continuous fun u : EuclideanSpace ℝ (Fin 2) ↦ u 1 := PiLp.continuous_apply 2 _ 1
   fin_cases f <;> dsimp only [cubeFaceEmbed, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
     refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun c ↦ ?_) <;>
     fin_cases c <;> simp [hc0, hc1, continuous_const]
+
 private lemma norm_cubeFaceEmbed_sub (f : Fin 6) (u v : EuclideanSpace ℝ (Fin 2)) :
     ‖cubeFaceEmbed f u - cubeFaceEmbed f v‖ = ‖u - v‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three, Fin.sum_univ_two]
   fin_cases f <;> simp [cubeFaceEmbed, sq_abs]
+
 private lemma cubeFaceEmbed_tan (f : Fin 6) (u : EuclideanSpace ℝ (Fin 2)) :
     cubeFaceEmbed f u (cubeFaceTan0 f) = u 0 ∧ cubeFaceEmbed f u (cubeFaceTan1 f) = u 1 := by
   fin_cases f <;> simp [cubeFaceEmbed, cubeFaceTan0, cubeFaceTan1]
+
 private lemma cubeFaceEmbed_apply_axis_of_ne {f f' : Fin 6} (hne : f ≠ f')
     (u v : EuclideanSpace ℝ (Fin 2)) :
     (cubeFaceEmbed f u (cubeFaceAxis f') = 0 ∧ cubeFaceEmbed f' v (cubeFaceAxis f') = 1) ∨
@@ -63,6 +71,7 @@ private lemma cubeFaceEmbed_apply_axis_of_ne {f f' : Fin 6} (hne : f ≠ f')
         (cubeFaceEmbed f' v (cubeFaceAxis f') = 0 ∨
           cubeFaceEmbed f' v (cubeFaceAxis f') = 1)) := by
   fin_cases f <;> fin_cases f' <;> simp_all [cubeFaceEmbed, cubeFaceAxis]
+
 private lemma dist_cubeFaceEmbed_ge_of_ne {f f' : Fin 6} (hne : f ≠ f') {δ : ℝ} (hδ_le : δ ≤ 1 / 2)
     {u v : EuclideanSpace ℝ (Fin 2)} (hu0 : u 0 ∈ Icc δ (1 - δ)) (hu1 : u 1 ∈ Icc δ (1 - δ)) :
     δ ≤ ‖cubeFaceEmbed f u - cubeFaceEmbed f' v‖ := by
@@ -81,22 +90,29 @@ private noncomputable def squareTriBase (m : ℕ) (i j : Fin m) (b : Fin 2) :
     EuclideanSpace ℝ (Fin 2) :=
   if b = 0 then WithLp.toLp 2 ![(i.val : ℝ) * (1 / (m : ℝ)), (j.val : ℝ) * (1 / (m : ℝ))]
   else WithLp.toLp 2 ![((i.val : ℝ) + 1) * (1 / (m : ℝ)), ((j.val : ℝ) + 1) * (1 / (m : ℝ))]
+
 private def squareTriSign (b : Fin 2) : ℝ := if b = 0 then 1 else -1
+
 private noncomputable def squareTriMap (m : ℕ) (i j : Fin m) (b : Fin 2)
     (ξ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   squareTriBase m i j b + (squareTriSign b * (1 / (m : ℝ))) • ξ
+
 private noncomputable def squareTriInv (m : ℕ) (i j : Fin m) (b : Fin 2)
     (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (squareTriSign b * (m : ℝ)) • (u - squareTriBase m i j b)
+
 private lemma abs_squareTriSign (b : Fin 2) : |squareTriSign b| = 1 := by
   fin_cases b <;> simp [squareTriSign]
+
 private lemma squareTriSign_mul_self (b : Fin 2) : squareTriSign b * squareTriSign b = 1 := by
   fin_cases b <;> simp [squareTriSign]
+
 private lemma fin_succ_mul_inv_le_one {m : ℕ} (hm : 1 ≤ m) (i : Fin m) :
     ((i.val : ℝ) + 1) * (1 / (m : ℝ)) ≤ 1 := by
   have hm_pos : (0 : ℝ) < m := by exact_mod_cast hm
   have hi1 : (i.val : ℝ) + 1 ≤ m := by exact_mod_cast Nat.succ_le_of_lt i.isLt
   exact (mul_le_mul_of_nonneg_right hi1 (by positivity)).trans_eq (mul_one_div_cancel hm_pos.ne')
+
 private lemma squareTriMap_leftInv {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     (ξ : EuclideanSpace ℝ (Fin 2)) : squareTriInv m i j b (squareTriMap m i j b ξ) = ξ := by
   have hm_pos : (0 : ℝ) < m := by exact_mod_cast hm
@@ -104,6 +120,7 @@ private lemma squareTriMap_leftInv {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : F
   rw [show squareTriSign b * (m : ℝ) * (squareTriSign b * (1 / (m : ℝ))) =
     (squareTriSign b * squareTriSign b) * ((m : ℝ) * (1 / (m : ℝ))) by ring,
     squareTriSign_mul_self, mul_one_div_cancel hm_pos.ne', one_mul, one_smul]
+
 private lemma squareTriMap_rightInv {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     (u : EuclideanSpace ℝ (Fin 2)) : squareTriMap m i j b (squareTriInv m i j b u) = u := by
   have hm_pos : (0 : ℝ) < m := by exact_mod_cast hm
@@ -111,6 +128,7 @@ private lemma squareTriMap_rightInv {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : 
   rw [show squareTriSign b * (1 / (m : ℝ)) * (squareTriSign b * (m : ℝ)) =
     (squareTriSign b * squareTriSign b) * ((1 / (m : ℝ)) * (m : ℝ)) by ring,
     squareTriSign_mul_self, one_div_mul_cancel hm_pos.ne', one_mul, one_smul, add_sub_cancel]
+
 private lemma norm_squareTriMap_sub {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     (ξ η : EuclideanSpace ℝ (Fin 2)) :
     ‖squareTriMap m i j b ξ - squareTriMap m i j b η‖ = (1 / (m : ℝ)) * ‖ξ - η‖ := by
@@ -120,14 +138,17 @@ private lemma norm_squareTriMap_sub {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : 
       simp only [squareTriMap, add_sub_add_left_eq_sub, smul_sub],
     norm_smul, Real.norm_eq_abs, abs_mul, abs_squareTriSign, one_mul,
     abs_of_pos (one_div_pos.mpr hm_pos)]
+
 private lemma squareTriMap_zero_coords (m : ℕ) (i j : Fin m) (ξ : EuclideanSpace ℝ (Fin 2)) :
     squareTriMap m i j 0 ξ 0 = (i.val : ℝ) * (1 / (m : ℝ)) + (1 / (m : ℝ)) * ξ 0 ∧
       squareTriMap m i j 0 ξ 1 = (j.val : ℝ) * (1 / (m : ℝ)) + (1 / (m : ℝ)) * ξ 1 := by
   simp [squareTriMap, squareTriBase, squareTriSign]
+
 private lemma squareTriMap_one_coords (m : ℕ) (i j : Fin m) (ξ : EuclideanSpace ℝ (Fin 2)) :
     squareTriMap m i j 1 ξ 0 = ((i.val : ℝ) + 1) * (1 / (m : ℝ)) - (1 / (m : ℝ)) * ξ 0 ∧
       squareTriMap m i j 1 ξ 1 = ((j.val : ℝ) + 1) * (1 / (m : ℝ)) - (1 / (m : ℝ)) * ξ 1 := by
   simp [squareTriMap, squareTriBase, squareTriSign, sub_eq_add_neg]
+
 private lemma squareTriMap_cell_bounds {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     {ξ : EuclideanSpace ℝ (Fin 2)} (hξ : ξ ∈ refTriangle) :
     (i.val : ℝ) * (1 / (m : ℝ)) ≤ squareTriMap m i j b ξ 0 ∧
@@ -142,6 +163,7 @@ private lemma squareTriMap_cell_bounds {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b
   · obtain ⟨c0, c1⟩ := squareTriMap_one_coords m i j ξ; rw [c0, c1]
     exact ⟨by nlinarith [hξ.2.1, hξ.2.2], by nlinarith [hξ.1],
       by nlinarith [hξ.1, hξ.2.2], by nlinarith [hξ.2.1]⟩
+
 private lemma squareTriMap_strict_bounds {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     {ξ : EuclideanSpace ℝ (Fin 2)} (hξ : ξ ∈ interior refTriangle) :
     (i.val : ℝ) * (1 / (m : ℝ)) < squareTriMap m i j b ξ 0 ∧
@@ -157,12 +179,14 @@ private lemma squareTriMap_strict_bounds {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) 
   · obtain ⟨c0, c1⟩ := squareTriMap_one_coords m i j ξ; rw [c0, c1]
     exact ⟨by nlinarith [hξ.2.1, hξ.2.2], by nlinarith [hξ.1],
       by nlinarith [hξ.1, hξ.2.2], by nlinarith [hξ.2.1]⟩
+
 private lemma fin_eq_of_strict_cell_bounds {m : ℕ} {h : ℝ} (hh : 0 ≤ h) {a a' : Fin m} {t : ℝ}
     (ha_l : (a.val : ℝ) * h < t) (ha_u : t < ((a.val : ℝ) + 1) * h)
     (ha'_l : (a'.val : ℝ) * h ≤ t) (ha'_u : t ≤ ((a'.val : ℝ) + 1) * h) : a = a' := by
   have h1 : a.val < a'.val + 1 := by exact_mod_cast lt_of_mul_lt_mul_right (ha_l.trans_le ha'_u) hh
   have h2 : a'.val < a.val + 1 := by exact_mod_cast lt_of_mul_lt_mul_right (ha'_l.trans_lt ha_u) hh
   exact Fin.ext (by omega)
+
 private lemma squareTriMap_interior_disjoint {m : ℕ} (hm : 1 ≤ m)
     {p p' : Fin m × Fin m × Fin 2} (hne : p ≠ p') :
     Disjoint (squareTriMap m p.1 p.2.1 p.2.2 '' interior refTriangle)
@@ -189,6 +213,7 @@ private lemma squareTriMap_interior_disjoint {m : ℕ} (hm : 1 ≤ m)
     obtain ⟨d0, d1⟩ := squareTriMap_zero_coords m i j η
     rw [c0, c1, d0, d1] at hsum_eq; nlinarith [hξ_int.2.2, hη.2.2]
   · exact absurd rfl hb_ne
+
 private lemma squareTriMap_collar_unitBounds {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     {ξ : EuclideanSpace ℝ (Fin 2)} (hξ : ξ ∈ refInnerSquare) :
     squareTriMap m i j b ξ 0 ∈ Icc ((1 / 6) * (1 / (m : ℝ))) (1 - (1 / 6) * (1 / (m : ℝ))) ∧
@@ -204,6 +229,7 @@ private lemma squareTriMap_collar_unitBounds {m : ℕ} (hm : 1 ≤ m) (i j : Fin
   · obtain ⟨c0, c1⟩ := squareTriMap_one_coords m i j ξ; rw [c0, c1]
     exact ⟨⟨by nlinarith [hξ.1.2, hi0], by nlinarith [hξ.1.1, him]⟩,
       ⟨by nlinarith [hξ.2.2, hj0], by nlinarith [hξ.2.1, hjm]⟩⟩
+
 private lemma volume_image_squareTriMap {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (b : Fin 2)
     (A : Set (EuclideanSpace ℝ (Fin 2))) :
     volume (squareTriMap m i j b '' A) = ENNReal.ofReal ((1 / (m : ℝ)) ^ 2) * volume A := by
@@ -216,8 +242,10 @@ private lemma volume_image_squareTriMap {m : ℕ} (hm : 1 ≤ m) (i j : Fin m) (
     dsimp [s]; rw [abs_mul, abs_squareTriSign, one_mul, abs_of_pos (one_div_pos.mpr hm_pos)]
   rw [himg, image_add_left, measure_preimage_add, Measure.addHaar_smul,
     finrank_euclideanSpace, Fintype.card_fin, abs_pow, hs_abs]
+
 private lemma continuous_squareTriMap (m : ℕ) (i j : Fin m) (b : Fin 2) :
     Continuous (squareTriMap m i j b) := by unfold squareTriMap; fun_prop
+
 private lemma continuous_squareTriInv (m : ℕ) (i j : Fin m) (b : Fin 2) :
     Continuous (squareTriInv m i j b) := by unfold squareTriInv; fun_prop
 
@@ -417,20 +445,27 @@ private lemma chart_unitCubeSurfaceTriangulation_eq (m : ℕ) (hm : 1 ≤ m)
 @[simp, grind =] theorem meshWidth_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).meshWidth = 1 / (m : ℝ) := by
   simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem jacobian_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m)
     (k : Fin (12 * m ^ 2)) (ξ : EuclideanSpace ℝ (Fin 2)) :
     (unitCubeSurfaceTriangulation m hm).jacobian k ξ = (1 / (m : ℝ)) ^ 2 := by
   simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem lipLower_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).lipLower = 1 := by simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem lipUpper_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).lipUpper = 1 := by simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem jacLower_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).jacLower = 1 := by simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem jacUpper_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).jacUpper = 1 := by simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem collarSep_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).collarSep = 1 / 6 := by simp [unitCubeSurfaceTriangulation]
+
 @[simp, grind =] theorem ahlforsUpper_unitCubeSurfaceTriangulation (m : ℕ) (hm : 1 ≤ m) :
     (unitCubeSurfaceTriangulation m hm).ahlforsUpper = 24 := by simp [unitCubeSurfaceTriangulation]
 
@@ -455,6 +490,7 @@ private lemma cubeFaceEmbed_mem_Icc (f : Fin 6) {u : EuclideanSpace ℝ (Fin 2)}
     (hu0 : u 0 ∈ Icc (0 : ℝ) 1) (hu1 : u 1 ∈ Icc (0 : ℝ) 1) (c : Fin 3) :
     cubeFaceEmbed f u c ∈ Icc (0 : ℝ) 1 := by
   fin_cases f <;> fin_cases c <;> simp_all [cubeFaceEmbed]
+
 private lemma exists_cubeFaceEmbed_eq {x : EuclideanSpace ℝ (Fin 3)}
     (hIcc : ∀ c : Fin 3, x c ∈ Icc (0 : ℝ) 1) (hex : ∃ c : Fin 3, x c = 0 ∨ x c = 1) :
     ∃ (f : Fin 6) (u : EuclideanSpace ℝ (Fin 2)),

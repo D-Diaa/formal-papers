@@ -556,7 +556,9 @@ instance instFintype : Fintype IOMNotPreW where
   complete x := by cases x <;> simp
 
 instance instNontrivial : Nontrivial IOMNotPreW := ⟨⟨.zero, .one, by decide⟩⟩
+
 instance instZero : Zero IOMNotPreW := ⟨.zero⟩
+
 instance instOne : One IOMNotPreW := ⟨.one⟩
 
 /-- Implication table of `IOMNotPreW`. -/
@@ -592,6 +594,7 @@ instance instInvolutiveBEAlgebra : InvolutiveBEAlgebra IOMNotPreW where
     cases x <;> rfl
 
 @[simp] lemma imp_eq (x y : IOMNotPreW) : imp x y = impTable x y := rfl
+
 @[simp] lemma bCompl_eq (x : IOMNotPreW) : bCompl x = impTable x .zero := by rw [bCompl_def]; rfl
 
 instance instImplicativeOrthomodularAlgebra : ImplicativeOrthomodularAlgebra IOMNotPreW where
@@ -630,7 +633,9 @@ instance instFintype : Fintype MetaWNotPreW where
   complete x := by cases x <;> simp
 
 instance instNontrivial : Nontrivial MetaWNotPreW := ⟨⟨.zero, .one, by decide⟩⟩
+
 instance instZero : Zero MetaWNotPreW := ⟨.zero⟩
+
 instance instOne : One MetaWNotPreW := ⟨.one⟩
 
 /-- Implication table of `MetaWNotPreW`. -/
@@ -672,6 +677,7 @@ instance instInvolutiveBEAlgebra : InvolutiveBEAlgebra MetaWNotPreW where
     cases x <;> rfl
 
 @[simp] lemma imp_eq (x y : MetaWNotPreW) : imp x y = impTable x y := rfl
+
 @[simp] lemma bCompl_eq (x : MetaWNotPreW) : bCompl x = impTable x .zero := by rw [bCompl_def]; rfl
 
 instance instMetaWajsbergAlgebra : MetaWajsbergAlgebra MetaWNotPreW where

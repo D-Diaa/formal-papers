@@ -511,6 +511,7 @@ theorem exists_parametricHadamard {n m : ℕ} {f : (Fin n → ℝ) × (Fin m →
     dsimp only [g]; simp_rw [hL_apply]
 
 private noncomputable abbrev GermBase (n : ℕ) := TauCeti.analyticGerms ℝ (0 : Fin n → ℝ)
+
 private noncomputable abbrev GermProd (n m : ℕ) :=
   TauCeti.analyticGerms ℝ ((0 : Fin n → ℝ), (0 : Fin m → ℝ))
 

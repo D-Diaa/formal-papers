@@ -188,6 +188,7 @@ def cellularCoboundary (n : ℕ) : (cell C n → M) →ₗ[k] (cell C (n + 1) �
   map_smul' c φ := by
     ext j; simp only [Pi.smul_apply, RingHom.id_apply, Finset.smul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ smul_comm (cellularIncidence C R n i j) c (φ i)
+
 /-- Definitional unfolding of `TauCeti.cellularCoboundary`. -/
 lemma cellularCoboundary_def (n : ℕ) (φ : cell C n → M) : cellularCoboundary C R k M n φ =
     fun j ↦ ∑ i ∈ (cellularBoundaryColumn C R n j).support, cellularIncidence C R n i j • φ i :=
@@ -287,6 +288,7 @@ private def cellularCochainTermCoordEquiv (n : ℕ) :
     ((cellularCochainComplex C (ModuleCat.of k k) k M).X n) ≃ₗ[k] (cell C n → M) :=
   Linear.homCongr k (eqToIso (cellularChainComplex_X C (ModuleCat.of k k) n)) (Iso.refl M) ≪≫ₗ
     ModuleCat.homLinearEquiv ≪≫ₗ ((cellularChainBasis C k n).constr k).symm
+
 private lemma cellularCochainTermCoordEquiv_comm_d (n : ℕ)
     (f : (cellularCochainComplex C (ModuleCat.of k k) k M).X n) :
     cellularCochainTermCoordEquiv C k M (n + 1)
@@ -378,6 +380,7 @@ variable {X : Type w} [TopologicalSpace X] [T2Space X] {D : Set X} (C : Set X) [
 def cellularKronecker (n : ℕ) :
     cellularCohomology C R k M n →ₗ[k] ((cellularChainComplex C R).homology n ⟶ M) :=
   TauCeti.ChainComplex.kronecker k (cellularChainComplex C R) M n
+
 /-- Definitional unfolding of `TauCeti.cellularKronecker`. -/
 lemma cellularKronecker_def (n : ℕ) :
     cellularKronecker C R k M n = TauCeti.ChainComplex.kronecker k (cellularChainComplex C R) M n :=
@@ -555,6 +558,7 @@ private def cellularSingularEquivAux {k : Type w} [CommRing k] (R M : ModuleCat.
   LinearEquiv.ofBijective (cellularKronecker C R k M n) hC ≪≫ₗ
     Linear.homCongr k (cellularSingularHomologyIso C R n) (Iso.refl M) ≪≫ₗ
     (LinearEquiv.ofBijective ((complexBasePair C).singularKronecker k n) hS).symm
+
 private lemma singularKronecker_cellularSingularEquivAux {k : Type w} [CommRing k]
     (R M : ModuleCat.{w} k) (n : ℕ) (hC : Function.Bijective (cellularKronecker C R k M n))
     (hS : Function.Bijective ((complexBasePair C).singularKronecker (R := R) (M := M) k n))
@@ -567,6 +571,7 @@ private lemma singularKronecker_cellularSingularEquivAux {k : Type w} [CommRing 
     ((Linear.homCongr k (cellularSingularHomologyIso C R n) (Iso.refl M))
       (LinearEquiv.ofBijective (cellularKronecker C R k M n) hC α))
   exact hsymm.trans (by rw [Linear.homCongr_apply, Iso.refl_hom, Category.comp_id]; rfl)
+
 private lemma cellularSingularEquivAux_naturality {Y : Type w} [TopologicalSpace Y] [T2Space Y]
     {E : Set Y} (C' : Set Y) [RelCWComplex C' E] {f : TopCat.of C ⟶ TopCat.of C'}
     (hf : IsCellular C C' f) {k : Type w} [CommRing k] (R M : ModuleCat.{w} k) (n : ℕ)
@@ -672,10 +677,12 @@ theorem cellularSingularCohomologyEquivOfProjectiveLT_naturality {Y : Type w} [T
       TopPair.singularCohomologyMap (complexBasePairMap C C' hf) n
         (cellularSingularCohomologyEquivOfProjectiveLT C' R M n h' α) :=
   cellularSingularEquivAux_naturality C C' hf R M n _ _ _ _ α
+
 private lemma moduleProjective_of_field {k : Type w} [Field k] (V : ModuleCat.{w} k) :
     Module.Projective k V :=
   have : Module.Free k V := Module.Free.of_divisionRing k V
   Module.Projective.of_free
+
 private lemma projective_of_field {k : Type w} [Field k] (V : ModuleCat.{w} k) : Projective V :=
   have := moduleProjective_of_field V
   ModuleCat.projective_of_categoryTheory_projective V
@@ -710,6 +717,7 @@ theorem cellularSingularCohomologyFieldEquiv_naturality {Y : Type w} [Topologica
   cellularSingularCohomologyEquivOfProjectiveLT_naturality C C' hf R M n
     (fun j _ ↦ projective_of_field ((complexBasePair C).singularHomology R j))
     (fun j _ ↦ projective_of_field ((complexBasePair C').singularHomology R j)) α
+
 private def pairSingularUniversalCoefficientEquiv {k : Type w} [CommRing k]
     [∀ V : ModuleCat.{w} k, HasProjectiveDimensionLE V 1] (P : TopPair.{w})
     (R M : ModuleCat.{w} k) [Module.Projective k R] (m : ℕ) :
@@ -772,8 +780,10 @@ namespace TauCeti.RealProjectiveSpace
 
 attribute [local instance] cwComplex
 private abbrev univSet (N : ℕ) : Set (RealProjectiveSpace N) := Set.univ
+
 private abbrev coordComplex (N : ℕ) (R : Type) [CommRing R] : CochainComplex (ModuleCat R) ℕ :=
   cellularCoordCochainComplex (univSet N) R R R
+
 private abbrev singCohomology (N : ℕ) (R : Type) [CommRing R] (k : ℕ) : ModuleCat R :=
   (TopCat.of (RealProjectiveSpace N)).singularCohomology (ModuleCat.of R R) R (ModuleCat.of R R) k
 
@@ -784,15 +794,18 @@ private def theCell {k : ℕ} (hk : k ≤ N) : cell (univSet N) k :=
 
 @[instance_reducible] private def uniqueCell {k : ℕ} (hk : k ≤ N) : Unique (cell (univSet N) k) :=
   { default := theCell hk, uniq _ := Subsingleton.elim _ _ }
+
 private def coordTermEquiv (R : Type) [CommRing R] {k : ℕ} (hk : k ≤ N) :
     (coordComplex N R).X k ≃ₗ[R] R :=
   let _ : Unique (cell (univSet N) k) := uniqueCell hk
   (eqToIso (cellularCoordCochainComplex_X (univSet N) R R R k)).toLinearEquiv ≪≫ₗ
     LinearEquiv.funUnique (cell (univSet N) k) R R
+
 private lemma coordTermEquiv_apply (R : Type) [CommRing R] {k : ℕ} (hk : k ≤ N)
     (φ : (coordComplex N R).X k) :
     coordTermEquiv R hk φ =
       eqToHom (cellularCoordCochainComplex_X (univSet N) R R R k) φ (theCell hk) := (rfl)
+
 private lemma coordTermEquiv_d (R : Type) [CommRing R] {k : ℕ} (hk : k + 1 ≤ N)
     (φ : (coordComplex N R).X k) :
     coordTermEquiv R hk ((coordComplex N R).d k (k + 1) φ) =
@@ -806,6 +819,7 @@ private lemma coordTermEquiv_d (R : Type) [CommRing R] {k : ℕ} (hk : k + 1 ≤
   have h0 : cellularIncidence (univSet N) R k (theCell (Nat.le_of_succ_le hk)) (theCell hk) = 0 :=
     by rw [← cellularBoundaryColumn_apply]; exact Finsupp.notMem_support_iff.mp h
   rw [h0, zero_smul]
+
 private def coordCohomologyEquivOfZero (R : Type) [CommRing R] {k : ℕ} (hk : k ≤ N)
     (hin : (coordComplex N R).d (k - 1) k = 0) (hout : (coordComplex N R).d k (k + 1) = 0) :
     (coordComplex N R).homology k ≃ₗ[R] R :=
@@ -815,6 +829,7 @@ private def coordCohomologyEquivOfZero (R : Type) [CommRing R] {k : ℕ} (hk : k
     ((coordComplex N R).sc' (k - 1) k (k + 1)).moduleCatOpcyclesIso).toLinearEquiv ≪≫ₗ
     Submodule.quotEquivOfEqBot _ (LinearMap.range_eq_bot.2 (congrArg ModuleCat.Hom.hom hin)) ≪≫ₗ
     coordTermEquiv R hk
+
 private lemma coord_d_eq_zero_of_even (R : Type) [CommRing R] {k : ℕ} (hk : Even k) :
     (coordComplex N R).d k (k + 1) = 0 := by
   rw [cellularCoordCochainComplex_d, (cellularCoboundary_self_eq_zero_iff (univSet N) R R k).2
@@ -836,6 +851,7 @@ theorem cellularCochainComplex_d_eq_zero_of_two_eq_zero (h2 : (2 : R) = 0) (i j 
       (ModuleCat.of R R) i (i + 1) φ).trans (by rw [hd, zero_comp]; rfl)
   · exact (cellularCochainComplex (univSet N) (ModuleCat.of R R) R (ModuleCat.of R R)).shape i j
       (by simp [ComplexShape.up_Rel, Ne.symm hij])
+
 private lemma projective_complexBasePair_singularHomology_of_two_eq_zero
     (h2 : (2 : R) = 0) (j : ℕ) :
     Projective ((complexBasePair (univSet N)).singularHomology (ModuleCat.of R R) j) := by
@@ -859,6 +875,7 @@ private lemma projective_complexBasePair_singularHomology_of_two_eq_zero
     · exact (isZero_singularHomology_of_lt R (Nat.lt_of_not_le hjN)).projective
   exact Projective.of_iso ((cellularSingularHomologyIso (univSet N) (ModuleCat.of R R) j).symm ≪≫
     cellularSingularHomologyIsoUniv (X := RealProjectiveSpace N) (ModuleCat.of R R) j).symm hAbs
+
 private lemma coord_d_eq_zero_of_two_eq_zero (h2 : (2 : R) = 0) (i j : ℕ) :
     (coordComplex N R).d i j = 0 := by
   by_cases hij : j = i + 1

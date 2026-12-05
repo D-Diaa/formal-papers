@@ -195,8 +195,10 @@ theorem mem_oneSidedWordFactors_of_isInfix {w : ℕ → α} {u v : List α}
 one-sided infinite word `w : ℕ → α`. -/
 def rightExtensions (w : ℕ → α) (u : List α) : Set α :=
   {a : α | u ++ [a] ∈ oneSidedWordFactors w}
+
 theorem rightExtensions_def (w : ℕ → α) (u : List α) :
     rightExtensions w u = {a : α | u ++ [a] ∈ oneSidedWordFactors w} := rfl
+
 @[simp, grind =] theorem mem_rightExtensions_iff {w : ℕ → α} {u : List α} {a : α} :
     a ∈ rightExtensions w u ↔ u ++ [a] ∈ oneSidedWordFactors w := Iff.rfl
 
@@ -242,8 +244,10 @@ theorem rightExtensions_subset_of_isSuffix (w : ℕ → α) {u v : List α} (hsu
 `a ≠ b` such that both `u ++ [a]` and `u ++ [b]` occur as factors of `w`. -/
 def IsRightSpecial (w : ℕ → α) (u : List α) : Prop :=
   ∃ a b : α, a ≠ b ∧ u ++ [a] ∈ oneSidedWordFactors w ∧ u ++ [b] ∈ oneSidedWordFactors w
+
 theorem isRightSpecial_def (w : ℕ → α) (u : List α) : IsRightSpecial w u =
     ∃ a b : α, a ≠ b ∧ u ++ [a] ∈ oneSidedWordFactors w ∧ u ++ [b] ∈ oneSidedWordFactors w := rfl
+
 @[simp, grind =] theorem isRightSpecial_iff {w : ℕ → α} {u : List α} : IsRightSpecial w u ↔
     ∃ a b : α, a ≠ b ∧ u ++ [a] ∈ oneSidedWordFactors w ∧ u ++ [b] ∈ oneSidedWordFactors w :=
   Iff.rfl
@@ -275,8 +279,10 @@ theorem IsRightSpecial.of_isSuffix {w : ℕ → α} {u v : List α} (hsuf : v <:
 /-- The set of length-`n` right-special factors of `w : ℕ → α`. -/
 def rightSpecialFactorsOfLength (w : ℕ → α) (n : ℕ) : Set (List α) :=
   {u ∈ oneSidedLanguageOfLength w n | IsRightSpecial w u}
+
 theorem rightSpecialFactorsOfLength_def (w : ℕ → α) (n : ℕ) :
     rightSpecialFactorsOfLength w n = {u ∈ oneSidedLanguageOfLength w n | IsRightSpecial w u} := rfl
+
 @[simp, grind =] theorem mem_rightSpecialFactorsOfLength_iff {w : ℕ → α} {n : ℕ} {u : List α} :
     u ∈ rightSpecialFactorsOfLength w n ↔ u ∈ oneSidedLanguageOfLength w n ∧ IsRightSpecial w u :=
   Iff.rfl
@@ -302,6 +308,7 @@ theorem rightSpecialFactorsOfLength_finite [Finite α] (w : ℕ → α) (n : ℕ
 /-- Number `s_w(n)` of right-special factors of length `n` in `w : ℕ → α`. -/
 noncomputable def rightSpecialCount (w : ℕ → α) (n : ℕ) : ℕ :=
   (rightSpecialFactorsOfLength w n).ncard
+
 theorem rightSpecialCount_def (w : ℕ → α) (n : ℕ) :
     rightSpecialCount w n = (rightSpecialFactorsOfLength w n).ncard := rfl
 
@@ -471,8 +478,10 @@ theorem mem_biLanguage_of_isInfix {w : ℤ → α} {u v : List α}
 /-- Right extensions `{a : α | u ++ [a] ∈ biLanguage w}` of a finite word `u` in a bi-infinite
 word `w : ℤ → α`. -/
 def biRightExtensions (w : ℤ → α) (u : List α) : Set α := {a : α | u ++ [a] ∈ biLanguage w}
+
 theorem biRightExtensions_def (w : ℤ → α) (u : List α) :
     biRightExtensions w u = {a : α | u ++ [a] ∈ biLanguage w} := rfl
+
 @[simp, grind =] theorem mem_biRightExtensions_iff {w : ℤ → α} {u : List α} {a : α} :
     a ∈ biRightExtensions w u ↔ u ++ [a] ∈ biLanguage w := Iff.rfl
 
@@ -515,8 +524,10 @@ theorem biRightExtensions_subset_of_isSuffix (w : ℤ → α) {u v : List α} (h
 `biLanguage w` for two distinct letters `a ≠ b`. -/
 def IsBiRightSpecial (w : ℤ → α) (u : List α) : Prop :=
   ∃ a b : α, a ≠ b ∧ u ++ [a] ∈ biLanguage w ∧ u ++ [b] ∈ biLanguage w
+
 theorem isBiRightSpecial_def (w : ℤ → α) (u : List α) : IsBiRightSpecial w u =
     ∃ a b : α, a ≠ b ∧ u ++ [a] ∈ biLanguage w ∧ u ++ [b] ∈ biLanguage w := rfl
+
 @[simp, grind =] theorem isBiRightSpecial_iff {w : ℤ → α} {u : List α} : IsBiRightSpecial w u ↔
     ∃ a b : α, a ≠ b ∧ u ++ [a] ∈ biLanguage w ∧ u ++ [b] ∈ biLanguage w := Iff.rfl
 
@@ -547,8 +558,10 @@ theorem IsBiRightSpecial.of_isSuffix {w : ℤ → α} {u v : List α} (hsuf : v 
 /-- The set of length-`n` right-special factors of `w : ℤ → α`. -/
 def biRightSpecialFactorsOfLength (w : ℤ → α) (n : ℕ) : Set (List α) :=
   {u ∈ biLanguageOfLength w n | IsBiRightSpecial w u}
+
 theorem biRightSpecialFactorsOfLength_def (w : ℤ → α) (n : ℕ) :
     biRightSpecialFactorsOfLength w n = {u ∈ biLanguageOfLength w n | IsBiRightSpecial w u} := rfl
+
 @[simp, grind =] theorem mem_biRightSpecialFactorsOfLength_iff {w : ℤ → α} {n : ℕ} {u : List α} :
     u ∈ biRightSpecialFactorsOfLength w n ↔ u ∈ biLanguageOfLength w n ∧ IsBiRightSpecial w u :=
   Iff.rfl
@@ -566,6 +579,7 @@ theorem biRightSpecialFactorsOfLength_finite [Finite α] (w : ℤ → α) (n : �
 /-- Number of length-`n` right-special factors in a bi-infinite word `w : ℤ → α`. -/
 noncomputable def biRightSpecialCount (w : ℤ → α) (n : ℕ) : ℕ :=
   (biRightSpecialFactorsOfLength w n).ncard
+
 theorem biRightSpecialCount_def (w : ℤ → α) (n : ℕ) :
     biRightSpecialCount w n = (biRightSpecialFactorsOfLength w n).ncard := rfl
 
@@ -840,8 +854,10 @@ theorem higherBlockDecode_def {N : ℕ} (hN : 1 ≤ N) (U : List (Fin N → α))
       match U with
       | [] => []
       | b :: bs => List.ofFn b ++ bs.map fun c ↦ c ⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩ := rfl
+
 @[simp, grind =] theorem higherBlockDecode_nil {N : ℕ} (hN : 1 ≤ N) :
     higherBlockDecode (α := α) hN [] = [] := rfl
+
 @[simp, grind =] theorem higherBlockDecode_cons {N : ℕ} (hN : 1 ≤ N) (b : Fin N → α)
     (bs : List (Fin N → α)) :
     higherBlockDecode hN (b :: bs) =
@@ -1196,7 +1212,9 @@ section Witnesses
 
 /-- Impulse Boolean word `true, false, false, ...` (`k ↦ decide (k = 0)`). -/
 def impulseBool (k : ℕ) : Bool := decide (k = 0)
+
 theorem impulseBool_def (k : ℕ) : impulseBool k = decide (k = 0) := rfl
+
 @[simp, grind =] theorem impulseBool_apply (k : ℕ) : impulseBool k = decide (k = 0) := rfl
 
 private lemma oneSidedComplexity_impulseBool_one : oneSidedComplexity impulseBool 1 = 2 := by
@@ -1238,7 +1256,9 @@ theorem oneSidedComplexity_higherBlockMap_blockZero_ne :
 /-- Binary word `false, true, false, false, ...` (`k ↦ decide (k = 1)`), providing a concrete
 nonempty right-special factor `[false]` of length `1`. -/
 def binaryBranchWord (k : ℕ) : Bool := decide (k = 1)
+
 theorem binaryBranchWord_def (k : ℕ) : binaryBranchWord k = decide (k = 1) := rfl
+
 @[simp, grind =] theorem binaryBranchWord_apply (k : ℕ) :
     binaryBranchWord k = decide (k = 1) := rfl
 
@@ -1259,8 +1279,10 @@ theorem isRightSpecial_binaryBranchWord_false : IsRightSpecial binaryBranchWord 
 /-- Ternary word `0, 1, 0, 2, 0, 0, ...` on `Fin 3`, whose factor `[0]` has `3` right extensions
 (`0, 1, 2`), witnessing strict inequality in the lower bound and equality in the upper bound. -/
 def ternaryBranchWord (k : ℕ) : Fin 3 := if k = 1 then 1 else if k = 3 then 2 else 0
+
 theorem ternaryBranchWord_def (k : ℕ) :
     ternaryBranchWord k = if k = 1 then 1 else if k = 3 then 2 else 0 := rfl
+
 @[simp, grind =] theorem ternaryBranchWord_apply (k : ℕ) :
     ternaryBranchWord k = if k = 1 then 1 else if k = 3 then 2 else 0 := rfl
 

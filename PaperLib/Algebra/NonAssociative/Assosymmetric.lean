@@ -614,7 +614,9 @@ variable {R S : Type*} [SMul S R]
 instance instSMul : SMul S (CubicAssosymmetric R) := ⟨fun s x ↦ ⟨s • x.c₁, s • x.c₂, s • x.c₃⟩⟩
 
 @[simp, grind =] theorem smul_c₁ (s : S) (x : CubicAssosymmetric R) : (s • x).c₁ = s • x.c₁ := rfl
+
 @[simp, grind =] theorem smul_c₂ (s : S) (x : CubicAssosymmetric R) : (s • x).c₂ = s • x.c₂ := rfl
+
 @[simp, grind =] theorem smul_c₃ (s : S) (x : CubicAssosymmetric R) : (s • x).c₃ = s • x.c₃ := rfl
 end SMul
 
@@ -623,32 +625,51 @@ variable {R : Type*} [CommRing R]
 
 /-- Zero element of `CubicAssosymmetric R`. -/
 instance instZero : Zero (CubicAssosymmetric R) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Inhabited instance on `CubicAssosymmetric R` given by zero. -/
 instance instInhabited : Inhabited (CubicAssosymmetric R) := ⟨0⟩
+
 /-- Coordinatewise addition on `CubicAssosymmetric R`. -/
 instance instAdd : Add (CubicAssosymmetric R) := ⟨fun x y ↦ ⟨x.c₁ + y.c₁, x.c₂ + y.c₂, x.c₃ + y.c₃⟩⟩
+
 /-- Coordinatewise negation on `CubicAssosymmetric R`. -/
 instance instNeg : Neg (CubicAssosymmetric R) := ⟨fun x ↦ ⟨-x.c₁, -x.c₂, -x.c₃⟩⟩
+
 /-- Coordinatewise subtraction on `CubicAssosymmetric R`. -/
 instance instSub : Sub (CubicAssosymmetric R) := ⟨fun x y ↦ ⟨x.c₁ - y.c₁, x.c₂ - y.c₂, x.c₃ - y.c₃⟩⟩
+
 /-- Multiplication `(a₁, a₂, a₃) * (b₁, b₂, b₃) = (0, a₁ * b₁, a₂ * b₁)` on
 `CubicAssosymmetric R`. -/
 instance instMul : Mul (CubicAssosymmetric R) := ⟨fun x y ↦ ⟨0, x.c₁ * y.c₁, x.c₂ * y.c₁⟩⟩
 
 @[simp, grind =] theorem zero_c₁ : (0 : CubicAssosymmetric R).c₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_c₂ : (0 : CubicAssosymmetric R).c₂ = 0 := rfl
+
 @[simp, grind =] theorem zero_c₃ : (0 : CubicAssosymmetric R).c₃ = 0 := rfl
+
 @[simp, grind =] theorem add_c₁ (x y : CubicAssosymmetric R) : (x + y).c₁ = x.c₁ + y.c₁ := rfl
+
 @[simp, grind =] theorem add_c₂ (x y : CubicAssosymmetric R) : (x + y).c₂ = x.c₂ + y.c₂ := rfl
+
 @[simp, grind =] theorem add_c₃ (x y : CubicAssosymmetric R) : (x + y).c₃ = x.c₃ + y.c₃ := rfl
+
 @[simp, grind =] theorem neg_c₁ (x : CubicAssosymmetric R) : (-x).c₁ = -x.c₁ := rfl
+
 @[simp, grind =] theorem neg_c₂ (x : CubicAssosymmetric R) : (-x).c₂ = -x.c₂ := rfl
+
 @[simp, grind =] theorem neg_c₃ (x : CubicAssosymmetric R) : (-x).c₃ = -x.c₃ := rfl
+
 @[simp, grind =] theorem sub_c₁ (x y : CubicAssosymmetric R) : (x - y).c₁ = x.c₁ - y.c₁ := rfl
+
 @[simp, grind =] theorem sub_c₂ (x y : CubicAssosymmetric R) : (x - y).c₂ = x.c₂ - y.c₂ := rfl
+
 @[simp, grind =] theorem sub_c₃ (x y : CubicAssosymmetric R) : (x - y).c₃ = x.c₃ - y.c₃ := rfl
+
 @[simp, grind =] theorem mul_c₁ (x y : CubicAssosymmetric R) : (x * y).c₁ = 0 := rfl
+
 @[simp, grind =] theorem mul_c₂ (x y : CubicAssosymmetric R) : (x * y).c₂ = x.c₁ * y.c₁ := rfl
+
 @[simp, grind =] theorem mul_c₃ (x y : CubicAssosymmetric R) : (x * y).c₃ = x.c₂ * y.c₁ := rfl
 
 /-- Additive commutative group structure on `CubicAssosymmetric R`. -/
@@ -746,6 +767,7 @@ instance instSMul : SMul S (IdempotentAssosymmetric R) := ⟨fun s x ↦ ⟨s �
 
 @[simp, grind =] theorem smul_c₁ (s : S) (x : IdempotentAssosymmetric R) :
     (s • x).c₁ = s • x.c₁ := rfl
+
 @[simp, grind =] theorem smul_c₂ (s : S) (x : IdempotentAssosymmetric R) :
     (s • x).c₂ = s • x.c₂ := rfl
 end SMul
@@ -755,29 +777,43 @@ variable {R : Type*} [CommRing R]
 
 /-- Zero element of `IdempotentAssosymmetric R`. -/
 instance instZero : Zero (IdempotentAssosymmetric R) := ⟨⟨0, 0⟩⟩
+
 /-- Inhabited instance on `IdempotentAssosymmetric R` given by zero. -/
 instance instInhabited : Inhabited (IdempotentAssosymmetric R) := ⟨0⟩
+
 /-- Coordinatewise addition on `IdempotentAssosymmetric R`. -/
 instance instAdd : Add (IdempotentAssosymmetric R) := ⟨fun x y ↦ ⟨x.c₁ + y.c₁, x.c₂ + y.c₂⟩⟩
+
 /-- Coordinatewise negation on `IdempotentAssosymmetric R`. -/
 instance instNeg : Neg (IdempotentAssosymmetric R) := ⟨fun x ↦ ⟨-x.c₁, -x.c₂⟩⟩
+
 /-- Coordinatewise subtraction on `IdempotentAssosymmetric R`. -/
 instance instSub : Sub (IdempotentAssosymmetric R) := ⟨fun x y ↦ ⟨x.c₁ - y.c₁, x.c₂ - y.c₂⟩⟩
+
 /-- Multiplication `(a₁, a₂) * (b₁, b₂) = (a₁ * b₁, a₁ * b₁ + a₁ * b₂)` on
 `IdempotentAssosymmetric R`. -/
 instance instMul : Mul (IdempotentAssosymmetric R) :=
   ⟨fun x y ↦ ⟨x.c₁ * y.c₁, x.c₁ * y.c₁ + x.c₁ * y.c₂⟩⟩
 
 @[simp, grind =] theorem zero_c₁ : (0 : IdempotentAssosymmetric R).c₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_c₂ : (0 : IdempotentAssosymmetric R).c₂ = 0 := rfl
+
 @[simp, grind =] theorem add_c₁ (x y : IdempotentAssosymmetric R) : (x + y).c₁ = x.c₁ + y.c₁ := rfl
+
 @[simp, grind =] theorem add_c₂ (x y : IdempotentAssosymmetric R) : (x + y).c₂ = x.c₂ + y.c₂ := rfl
+
 @[simp, grind =] theorem neg_c₁ (x : IdempotentAssosymmetric R) : (-x).c₁ = -x.c₁ := rfl
+
 @[simp, grind =] theorem neg_c₂ (x : IdempotentAssosymmetric R) : (-x).c₂ = -x.c₂ := rfl
+
 @[simp, grind =] theorem sub_c₁ (x y : IdempotentAssosymmetric R) : (x - y).c₁ = x.c₁ - y.c₁ := rfl
+
 @[simp, grind =] theorem sub_c₂ (x y : IdempotentAssosymmetric R) : (x - y).c₂ = x.c₂ - y.c₂ := rfl
+
 @[simp, grind =] theorem mul_c₁ (x y : IdempotentAssosymmetric R) :
     (x * y).c₁ = x.c₁ * y.c₁ := rfl
+
 @[simp, grind =] theorem mul_c₂ (x y : IdempotentAssosymmetric R) :
     (x * y).c₂ = x.c₁ * y.c₁ + x.c₁ * y.c₂ := rfl
 
@@ -883,20 +919,26 @@ namespace CharTwoAssosymmetric
 
 /-- Zero element of `CharTwoAssosymmetric`. -/
 instance instZero : Zero CharTwoAssosymmetric := ⟨⟨0, 0, 0, 0, 0, 0⟩⟩
+
 /-- Inhabited instance on `CharTwoAssosymmetric` given by zero. -/
 instance instInhabited : Inhabited CharTwoAssosymmetric := ⟨0⟩
+
 /-- Coordinatewise addition on `CharTwoAssosymmetric`. -/
 instance instAdd : Add CharTwoAssosymmetric :=
   ⟨fun x y ↦ ⟨x.a₀ + y.a₀, x.a₁ + y.a₁, x.a₂ + y.a₂, x.a₃ + y.a₃, x.a₄ + y.a₄, x.a₅ + y.a₅⟩⟩
+
 /-- Coordinatewise negation on `CharTwoAssosymmetric`. -/
 instance instNeg : Neg CharTwoAssosymmetric :=
   ⟨fun x ↦ ⟨-x.a₀, -x.a₁, -x.a₂, -x.a₃, -x.a₄, -x.a₅⟩⟩
+
 /-- Coordinatewise subtraction on `CharTwoAssosymmetric`. -/
 instance instSub : Sub CharTwoAssosymmetric :=
   ⟨fun x y ↦ ⟨x.a₀ - y.a₀, x.a₁ - y.a₁, x.a₂ - y.a₂, x.a₃ - y.a₃, x.a₄ - y.a₄, x.a₅ - y.a₅⟩⟩
+
 /-- Coordinatewise scalar action on `CharTwoAssosymmetric`. -/
 instance instSMul {S : Type*} [SMul S (ZMod 2)] : SMul S CharTwoAssosymmetric :=
   ⟨fun s x ↦ ⟨s • x.a₀, s • x.a₁, s • x.a₂, s • x.a₃, s • x.a₄, s • x.a₅⟩⟩
+
 /-- Graded nilpotent multiplication on `CharTwoAssosymmetric` over `ZMod 2`. -/
 instance instMul : Mul CharTwoAssosymmetric :=
   ⟨fun x y ↦
@@ -905,47 +947,82 @@ instance instMul : Mul CharTwoAssosymmetric :=
       x.a₁ * y.a₄ + x.a₂ * y.a₃⟩⟩
 
 @[simp, grind =] theorem zero_a₀ : (0 : CharTwoAssosymmetric).a₀ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₁ : (0 : CharTwoAssosymmetric).a₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₂ : (0 : CharTwoAssosymmetric).a₂ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₃ : (0 : CharTwoAssosymmetric).a₃ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₄ : (0 : CharTwoAssosymmetric).a₄ = 0 := rfl
+
 @[simp, grind =] theorem zero_a₅ : (0 : CharTwoAssosymmetric).a₅ = 0 := rfl
+
 @[simp, grind =] theorem add_a₀ (x y : CharTwoAssosymmetric) : (x + y).a₀ = x.a₀ + y.a₀ := rfl
+
 @[simp, grind =] theorem add_a₁ (x y : CharTwoAssosymmetric) : (x + y).a₁ = x.a₁ + y.a₁ := rfl
+
 @[simp, grind =] theorem add_a₂ (x y : CharTwoAssosymmetric) : (x + y).a₂ = x.a₂ + y.a₂ := rfl
+
 @[simp, grind =] theorem add_a₃ (x y : CharTwoAssosymmetric) : (x + y).a₃ = x.a₃ + y.a₃ := rfl
+
 @[simp, grind =] theorem add_a₄ (x y : CharTwoAssosymmetric) : (x + y).a₄ = x.a₄ + y.a₄ := rfl
+
 @[simp, grind =] theorem add_a₅ (x y : CharTwoAssosymmetric) : (x + y).a₅ = x.a₅ + y.a₅ := rfl
+
 @[simp, grind =] theorem neg_a₀ (x : CharTwoAssosymmetric) : (-x).a₀ = -x.a₀ := rfl
+
 @[simp, grind =] theorem neg_a₁ (x : CharTwoAssosymmetric) : (-x).a₁ = -x.a₁ := rfl
+
 @[simp, grind =] theorem neg_a₂ (x : CharTwoAssosymmetric) : (-x).a₂ = -x.a₂ := rfl
+
 @[simp, grind =] theorem neg_a₃ (x : CharTwoAssosymmetric) : (-x).a₃ = -x.a₃ := rfl
+
 @[simp, grind =] theorem neg_a₄ (x : CharTwoAssosymmetric) : (-x).a₄ = -x.a₄ := rfl
+
 @[simp, grind =] theorem neg_a₅ (x : CharTwoAssosymmetric) : (-x).a₅ = -x.a₅ := rfl
+
 @[simp, grind =] theorem sub_a₀ (x y : CharTwoAssosymmetric) : (x - y).a₀ = x.a₀ - y.a₀ := rfl
+
 @[simp, grind =] theorem sub_a₁ (x y : CharTwoAssosymmetric) : (x - y).a₁ = x.a₁ - y.a₁ := rfl
+
 @[simp, grind =] theorem sub_a₂ (x y : CharTwoAssosymmetric) : (x - y).a₂ = x.a₂ - y.a₂ := rfl
+
 @[simp, grind =] theorem sub_a₃ (x y : CharTwoAssosymmetric) : (x - y).a₃ = x.a₃ - y.a₃ := rfl
+
 @[simp, grind =] theorem sub_a₄ (x y : CharTwoAssosymmetric) : (x - y).a₄ = x.a₄ - y.a₄ := rfl
+
 @[simp, grind =] theorem sub_a₅ (x y : CharTwoAssosymmetric) : (x - y).a₅ = x.a₅ - y.a₅ := rfl
+
 @[simp, grind =] theorem smul_a₀ {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoAssosymmetric) :
     (s • x).a₀ = s • x.a₀ := rfl
+
 @[simp, grind =] theorem smul_a₁ {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoAssosymmetric) :
     (s • x).a₁ = s • x.a₁ := rfl
+
 @[simp, grind =] theorem smul_a₂ {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoAssosymmetric) :
     (s • x).a₂ = s • x.a₂ := rfl
+
 @[simp, grind =] theorem smul_a₃ {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoAssosymmetric) :
     (s • x).a₃ = s • x.a₃ := rfl
+
 @[simp, grind =] theorem smul_a₄ {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoAssosymmetric) :
     (s • x).a₄ = s • x.a₄ := rfl
+
 @[simp, grind =] theorem smul_a₅ {S : Type*} [SMul S (ZMod 2)] (s : S) (x : CharTwoAssosymmetric) :
     (s • x).a₅ = s • x.a₅ := rfl
+
 @[simp, grind =] theorem mul_a₀ (x y : CharTwoAssosymmetric) : (x * y).a₀ = 0 := rfl
+
 @[simp, grind =] theorem mul_a₁ (x y : CharTwoAssosymmetric) : (x * y).a₁ = 0 := rfl
+
 @[simp, grind =] theorem mul_a₂ (x y : CharTwoAssosymmetric) : (x * y).a₂ = x.a₁ * y.a₀ := rfl
+
 @[simp, grind =] theorem mul_a₃ (x y : CharTwoAssosymmetric) : (x * y).a₃ = x.a₁ * y.a₁ := rfl
+
 @[simp, grind =] theorem mul_a₄ (x y : CharTwoAssosymmetric) :
     (x * y).a₄ = x.a₀ * y.a₃ + x.a₁ * y.a₂ + x.a₂ * y.a₁ := rfl
+
 @[simp, grind =] theorem mul_a₅ (x y : CharTwoAssosymmetric) :
     (x * y).a₅ = x.a₁ * y.a₄ + x.a₂ * y.a₃ := rfl
 

@@ -28,14 +28,19 @@ variable {α : Type*}
 def validBranchPath : BinaryTreeShape α → List Bool → Bool
   | .leaf _, _ => false | .branch _ _, [] => true
   | .branch l _, false :: p => l.validBranchPath p | .branch _ r, true :: p => r.validBranchPath p
+
 @[simp, grind =] theorem validBranchPath_leaf (a : α) (p : List Bool) :
     validBranchPath (.leaf a) p = false := by rfl
+
 @[simp, grind =] theorem validBranchPath_branch_nil (l r : BinaryTreeShape α) :
     validBranchPath (.branch l r) [] = true := by rfl
+
 @[simp, grind =] theorem validBranchPath_branch_cons_false (l r : BinaryTreeShape α) (p) :
     validBranchPath (.branch l r) (false :: p) = l.validBranchPath p := by rfl
+
 @[simp, grind =] theorem validBranchPath_branch_cons_true (l r : BinaryTreeShape α) (p) :
     validBranchPath (.branch l r) (true :: p) = r.validBranchPath p := by rfl
+
 theorem validBranchPath_branch_cons (l r : BinaryTreeShape α) (b : Bool) (p : List Bool) :
     validBranchPath (.branch l r) (b :: p) =
       if b then r.validBranchPath p else l.validBranchPath p := by cases b <;> simp
@@ -44,16 +49,21 @@ theorem validBranchPath_branch_cons (l r : BinaryTreeShape α) (b : Bool) (p : L
 def allBranchPaths : BinaryTreeShape α → List (List Bool)
   | .leaf _ => []
   | .branch l r => [] :: (l.allBranchPaths.map (false :: ·) ++ r.allBranchPaths.map (true :: ·))
+
 @[simp, grind =] theorem allBranchPaths_leaf (a : α) : allBranchPaths (.leaf a) = [] := by rfl
+
 @[simp, grind =] theorem allBranchPaths_branch (l r : BinaryTreeShape α) :
     allBranchPaths (.branch l r) =
       [] :: (l.allBranchPaths.map (false :: ·) ++ r.allBranchPaths.map (true :: ·)) := by rfl
+
 @[simp, grind =] theorem length_allBranchPaths (t : BinaryTreeShape α) :
     t.allBranchPaths.length = t.numBranches := by induction t <;> simp_all
+
 @[simp, grind =] theorem mem_allBranchPaths_iff (t : BinaryTreeShape α) (p : List Bool) :
     p ∈ t.allBranchPaths ↔ t.validBranchPath p = true := by
   induction t generalizing p with | leaf _ => simp | branch _ _ ihl ihr =>
   cases p with | nil => simp | cons b _ => cases b <;> simp [ihl, ihr]
+
 theorem nodup_allBranchPaths (t : BinaryTreeShape α) : t.allBranchPaths.Nodup := by
   induction t with | leaf _ => simp | branch _ _ ihl ihr =>
   refine List.nodup_cons.mpr ⟨by simp, List.nodup_append.mpr
@@ -70,79 +80,109 @@ namespace BranchNode
 variable {t : BinaryTreeShape α}
 /-- Extensionality for `BranchNode`: equality of underlying path lists. -/
 @[ext] theorem ext {u v : t.BranchNode} (h : u.1 = v.1) : u = v := Subtype.ext h
+
 /-- Decidable equality on `BranchNode`. -/
 instance instDecidableEq (t : BinaryTreeShape α) : DecidableEq t.BranchNode :=
   inferInstanceAs (DecidableEq { p : List Bool // t.validBranchPath p = true })
+
 /-- Constructive `Fintype` instance on `t.BranchNode` via `t.allBranchPaths`. -/
 instance instFintype (t : BinaryTreeShape α) : Fintype t.BranchNode :=
   Fintype.subtype t.allBranchPaths.toFinset fun _ ↦ by simp
+
 private def subtreeAux : BinaryTreeShape α → List Bool → BinaryTreeShape α
   | .leaf a, _ => .leaf a | t, [] => t
   | .branch l _, false :: p => subtreeAux l p | .branch _ r, true :: p => subtreeAux r p
+
 private theorem subtreeAux_append {t : BinaryTreeShape α} {p q : List Bool}
     (hp : t.validBranchPath p = true) :
     subtreeAux t (p ++ q) = subtreeAux (subtreeAux t p) q := by
   induction t generalizing p with | leaf _ => simp at hp | branch _ _ ihl ihr =>
   cases p with | nil => rfl | cons b _ => cases b <;> [exact ihl hp; exact ihr hp]
+
 private theorem subtreeAux_leafLabels_subset (t : BinaryTreeShape α) (p : List Bool) :
     (subtreeAux t p).leafLabels ⊆ t.leafLabels := by
   induction t generalizing p with | leaf _ => exact List.Subset.refl _ | branch _ _ ihl ihr =>
   cases p with | nil => exact List.Subset.refl _ | cons b _ =>
   cases b <;> [exact List.Subset.trans (ihl _) (List.subset_append_left _ _);
     exact List.Subset.trans (ihr _) (List.subset_append_right _ _)]
+
 private theorem numBranches_subtreeAux_pos {t : BinaryTreeShape α} {p : List Bool}
     (hp : t.validBranchPath p = true) : 0 < (subtreeAux t p).numBranches := by
   induction t generalizing p with | leaf _ => simp at hp | branch _ _ ihl ihr =>
   cases p with | nil => simp [subtreeAux] | cons b _ => cases b <;> [exact ihl hp; exact ihr hp]
+
 /-- The subtree rooted at an internal branch vertex `v : t.BranchNode`. -/
 def subtree (v : t.BranchNode) : BinaryTreeShape α := subtreeAux t v.1
+
 @[simp, grind =] theorem subtree_nil {l r : BinaryTreeShape α}
     (v : (.branch l r : BinaryTreeShape α).BranchNode) (hv : v.1 = []) :
     v.subtree = .branch l r := by rcases v with ⟨p, _⟩; cases hv; rfl
+
 theorem numBranches_subtree_pos (v : t.BranchNode) : 0 < v.subtree.numBranches :=
   numBranches_subtreeAux_pos v.2
+
 /-- Left-to-right leaf labels lying in the subtree below an internal branch vertex `v`. -/
 def leafLabels (v : t.BranchNode) : List α := v.subtree.leafLabels
+
 theorem leafLabels_def (v : t.BranchNode) : v.leafLabels = v.subtree.leafLabels := by rfl
+
 @[simp] theorem leafLabels_ne_nil (v : t.BranchNode) : v.leafLabels ≠ [] := by
   rw [leafLabels_def]; exact BinaryTreeShape.leafLabels_ne_nil v.subtree
+
 theorem leafLabels_subset (v : t.BranchNode) : v.leafLabels ⊆ t.leafLabels :=
   subtreeAux_leafLabels_subset t v.1
+
 /-- The root internal branch vertex of a non-leaf tree `t`. -/
 def root (ht : 0 < t.numBranches) : t.BranchNode :=
   ⟨[], by cases t with | leaf _ => simp at ht | branch _ _ => simp⟩
+
 @[simp, grind =] theorem root_val (ht : 0 < t.numBranches) : (root ht).1 = [] := by rfl
+
 @[simp, grind =] theorem subtree_root (ht : 0 < t.numBranches) : (root ht).subtree = t := by
   cases t with | leaf _ => simp at ht | branch _ _ => rfl
+
 @[simp, grind =] theorem leafLabels_root (ht : 0 < t.numBranches) :
     (root ht).leafLabels = t.leafLabels := by rw [leafLabels_def, subtree_root]
+
 /-- Ancestry relation: `u` is an ancestor of `v` when `u.1` is a prefix of `v.1`. -/
 def IsAncestor (u v : t.BranchNode) : Prop := u.1 <+: v.1
+
 theorem isAncestor_def (u v : t.BranchNode) : u.IsAncestor v ↔ u.1 <+: v.1 := Iff.rfl
+
 @[simp, grind =] theorem isAncestor_iff (u v : t.BranchNode) :
     u.IsAncestor v ↔ u.1 <+: v.1 := Iff.rfl
+
 /-- Decidability of ancestry on `BranchNode`. -/
 instance instDecidableIsAncestor (u v : t.BranchNode) : Decidable (u.IsAncestor v) :=
   decidable_of_iff (u.1.isPrefixOf v.1 = true)
     (List.isPrefixOf_iff_prefix.trans (isAncestor_iff u v).symm)
+
 /-- Proper ancestry relation: `u` is a strict ancestor of `v`. -/
 def IsProperAncestor (u v : t.BranchNode) : Prop := u.IsAncestor v ∧ u ≠ v
+
 theorem isProperAncestor_def (u v : t.BranchNode) :
     u.IsProperAncestor v ↔ u.IsAncestor v ∧ u ≠ v := Iff.rfl
+
 @[simp, grind =] theorem isProperAncestor_iff (u v : t.BranchNode) :
     u.IsProperAncestor v ↔ u.1 <+: v.1 ∧ u ≠ v := Iff.rfl
+
 theorem isAncestor_refl (v : t.BranchNode) : v.IsAncestor v := List.prefix_refl v.1
+
 theorem isAncestor_trans {u v w : t.BranchNode} (h₁ : u.IsAncestor v) (h₂ : v.IsAncestor w) :
     u.IsAncestor w := h₁.trans h₂
+
 theorem isAncestor_antisymm {u v : t.BranchNode} (h₁ : u.IsAncestor v) (h₂ : v.IsAncestor u) :
     u = v := ext (h₁.eq_of_length (le_antisymm h₁.length_le h₂.length_le))
+
 theorem root_isAncestor (ht : 0 < t.numBranches) (v : t.BranchNode) :
     (root ht).IsAncestor v := by rw [isAncestor_iff, root_val]; exact List.nil_prefix
+
 theorem leafLabels_subset_of_isAncestor {u v : t.BranchNode} (h : u.IsAncestor v) :
     v.leafLabels ⊆ u.leafLabels := by
   rcases (isAncestor_iff u v).mp h with ⟨q, hq⟩
   rw [leafLabels_def, leafLabels_def, subtree, subtree, ← hq, subtreeAux_append u.2]
   exact subtreeAux_leafLabels_subset _ _
+
 private theorem mem_subtreeAux_leafLabels_disjoint {t : BinaryTreeShape α}
     (hd : t.leafLabels.Nodup) {p₁ p₂ : List Bool} (hp₁ : t.validBranchPath p₁ = true)
     (hp₂ : t.validBranchPath p₂ = true) (h12 : ¬ p₁ <+: p₂) (h21 : ¬ p₂ <+: p₁) :
@@ -158,36 +198,49 @@ private theorem mem_subtreeAux_leafLabels_disjoint {t : BinaryTreeShape α}
   · exact fun a ha hb ↦ hdisj a (subtreeAux_leafLabels_subset l _ hb) a
       (subtreeAux_leafLabels_subset r _ ha) rfl
   · exact ihr hdr hp₁ hp₂ (by simpa using h12) (by simpa using h21)
+
 /-- In a duplicate-free tree, two internal vertices sharing a leaf are ancestrally comparable. -/
 theorem isAncestor_or_isAncestor_of_mem_leafLabels (hd : t.leafLabels.Nodup)
     {u v : t.BranchNode} {a : α} (hu : a ∈ u.leafLabels) (hv : a ∈ v.leafLabels) :
     u.IsAncestor v ∨ v.IsAncestor u := by
   by_contra hnot; rw [not_or, isAncestor_iff, isAncestor_iff] at hnot
   exact mem_subtreeAux_leafLabels_disjoint hd u.2 v.2 hnot.1 hnot.2 a hu hv
+
 /-- Embed an internal branch vertex of `l` into `.branch l r`. -/
 def liftLeft {l : BinaryTreeShape α} (r : BinaryTreeShape α) (v : l.BranchNode) :
     (.branch l r : BinaryTreeShape α).BranchNode := ⟨false :: v.1, by simpa using v.2⟩
+
 /-- Embed an internal branch vertex of `r` into `.branch l r`. -/
 def liftRight (l : BinaryTreeShape α) {r : BinaryTreeShape α} (v : r.BranchNode) :
     (.branch l r : BinaryTreeShape α).BranchNode := ⟨true :: v.1, by simpa using v.2⟩
+
 @[simp, grind =] theorem liftLeft_val {l : BinaryTreeShape α} (r : BinaryTreeShape α)
     (v : l.BranchNode) : (liftLeft r v).1 = false :: v.1 := by rfl
+
 @[simp, grind =] theorem liftRight_val (l : BinaryTreeShape α) {r : BinaryTreeShape α}
     (v : r.BranchNode) : (liftRight l v).1 = true :: v.1 := by rfl
+
 @[simp, grind =] theorem subtree_liftLeft {l : BinaryTreeShape α} (r : BinaryTreeShape α)
     (v : l.BranchNode) : (liftLeft r v).subtree = v.subtree := by rfl
+
 @[simp, grind =] theorem subtree_liftRight (l : BinaryTreeShape α) {r : BinaryTreeShape α}
     (v : r.BranchNode) : (liftRight l v).subtree = v.subtree := by rfl
+
 @[simp, grind =] theorem leafLabels_liftLeft {l : BinaryTreeShape α} (r : BinaryTreeShape α)
     (v : l.BranchNode) : (liftLeft r v).leafLabels = v.leafLabels := by rfl
+
 @[simp, grind =] theorem leafLabels_liftRight (l : BinaryTreeShape α) {r : BinaryTreeShape α}
     (v : r.BranchNode) : (liftRight l v).leafLabels = v.leafLabels := by rfl
+
 theorem isAncestor_liftLeft_iff {l : BinaryTreeShape α} (r : BinaryTreeShape α)
     (u v : l.BranchNode) : (liftLeft r u).IsAncestor (liftLeft r v) ↔ u.IsAncestor v := by simp
+
 theorem isAncestor_liftRight_iff (l : BinaryTreeShape α) {r : BinaryTreeShape α}
     (u v : r.BranchNode) : (liftRight l u).IsAncestor (liftRight l v) ↔ u.IsAncestor v := by simp
+
 theorem not_isAncestor_liftLeft_liftRight {l r : BinaryTreeShape α} (u : l.BranchNode)
     (v : r.BranchNode) : ¬ (liftLeft r u).IsAncestor (liftRight l v) := by simp
+
 theorem not_isAncestor_liftRight_liftLeft {l r : BinaryTreeShape α} (u : r.BranchNode)
     (v : l.BranchNode) : ¬ (liftRight l u).IsAncestor (liftLeft r v) := by simp
 end BranchNode
@@ -203,14 +256,18 @@ def branchNodeEquivUnitSum (l r : BinaryTreeShape α) :
     | .inr (.inl v) => BranchNode.liftLeft r v | .inr (.inr v) => BranchNode.liftRight l v
   left_inv v := by rcases v with ⟨p, _⟩; cases p with | nil => rfl | cons b _ => cases b <;> rfl
   right_inv x := by rcases x with ⟨⟨⟩⟩ | v | v <;> rfl
+
 @[simp, grind =] theorem branchNodeEquivUnitSum_symm_inl (l r : BinaryTreeShape α) :
     (branchNodeEquivUnitSum l r).symm (Sum.inl ()) = BranchNode.root (by simp) := by rfl
+
 @[simp, grind =] theorem branchNodeEquivUnitSum_symm_inr_inl (l r : BinaryTreeShape α)
     (v : l.BranchNode) :
     (branchNodeEquivUnitSum l r).symm (Sum.inr (Sum.inl v)) = BranchNode.liftLeft r v := by rfl
+
 @[simp, grind =] theorem branchNodeEquivUnitSum_symm_inr_inr (l r : BinaryTreeShape α)
     (v : r.BranchNode) :
     (branchNodeEquivUnitSum l r).symm (Sum.inr (Sum.inr v)) = BranchNode.liftRight l v := by rfl
+
 /-- The number of internal branch vertices of `t` equals `t.numBranches`. -/
 @[simp] theorem card_branchNode (t : BinaryTreeShape α) :
     Fintype.card t.BranchNode = t.numBranches := by
@@ -220,9 +277,11 @@ def branchNodeEquivUnitSum (l r : BinaryTreeShape α) :
      fun _ ↦ rfl, fun _ ↦ rfl⟩
   rw [Fintype.card_congr e, Fintype.card_coe,
     List.toFinset_card_of_nodup t.nodup_allBranchPaths, length_allBranchPaths]
+
 private def sumAnc {l r : BinaryTreeShape α} :
     l.BranchNode ⊕ r.BranchNode → l.BranchNode ⊕ r.BranchNode → Prop
   | .inl u, .inl v => u.IsAncestor v | .inr u, .inr v => u.IsAncestor v | _, _ => False
+
 private noncomputable def branchStep {l₁ r₁ l₂ r₂ : BinaryTreeShape α}
     (f : l₁.BranchNode ⊕ r₁.BranchNode ≃ l₂.BranchNode ⊕ r₂.BranchNode)
     (hA : ∀ a b, sumAnc (f a) (f b) ↔ sumAnc a b)
@@ -255,6 +314,7 @@ private noncomputable def branchStep {l₁ r₁ l₂ r₂ : BinaryTreeShape α}
     · have h := hL a
       simp only [e, Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.sumCongr_apply, Sum.map_inr]
       cases ha : f a <;> cases a <;> simpa [ha] using h⟩
+
 private noncomputable def branchNodeIso :
     {t₁ t₂ : BinaryTreeShape α} → SameNonplanarTree t₁ t₂ →
       { e : t₁.BranchNode ≃ t₂.BranchNode //
@@ -278,14 +338,17 @@ private noncomputable def branchNodeIso :
           Equiv.sumCongr_apply, Sum.swap_inl, Sum.swap_inr, Sum.map_inl, Sum.map_inr, sumAnc] <;>
           first | exact i1.2.1 _ _ | exact i2.2.1 _ _)
         (by rintro (a | a) <;> simp [i1.2.2, i2.2.2]) h.symm.leafLabels_perm
+
 /-- Nonplanar equivalence induces an explicit bijection on internal branch vertices. -/
 noncomputable def SameNonplanarTree.branchNodeEquiv {t₁ t₂ : BinaryTreeShape α}
     (h : SameNonplanarTree t₁ t₂) : t₁.BranchNode ≃ t₂.BranchNode := (branchNodeIso h).1
+
 /-- `SameNonplanarTree.branchNodeEquiv` preserves and reflects ancestry. -/
 theorem SameNonplanarTree.branchNodeEquiv_isAncestor_iff {t₁ t₂ : BinaryTreeShape α}
     (h : SameNonplanarTree t₁ t₂) (u v : t₁.BranchNode) :
     (h.branchNodeEquiv u).IsAncestor (h.branchNodeEquiv v) ↔ u.IsAncestor v :=
   (branchNodeIso h).2.1 u v
+
 /-- `SameNonplanarTree.branchNodeEquiv` preserves the leaf label multiset of each subtree. -/
 theorem SameNonplanarTree.branchNodeEquiv_leafLabels_perm {t₁ t₂ : BinaryTreeShape α}
     (h : SameNonplanarTree t₁ t₂) (v : t₁.BranchNode) :
@@ -308,18 +371,23 @@ variable {α : Type*} [DecidableEq α] {G S : BinaryTreeShape α}
 /-- `FunLike` instance viewing a partial coalescent history as a function on vertices. -/
 instance instFunLike : FunLike (PartialCoalescentHistory G S) G.BranchNode S.BranchNode where
   coe := PartialCoalescentHistory.toFun; coe_injective _ _ h := PartialCoalescentHistory.ext h
+
 @[simp] theorem toFun_eq_coe (φ : PartialCoalescentHistory G S) :
     φ.toFun = (φ : G.BranchNode → S.BranchNode) := rfl
+
 @[simp, grind =] theorem coe_mk (f : G.BranchNode → S.BranchNode)
     (hl : ∀ v : G.BranchNode, ∀ a ∈ v.leafLabels, a ∈ (f v).leafLabels)
     (ha : ∀ ⦃v₁ v₂ : G.BranchNode⦄, v₁.IsAncestor v₂ → (f v₁).IsAncestor (f v₂)) :
     ⇑(PartialCoalescentHistory.mk f hl ha) = f := rfl
+
 theorem ext_iff_apply {φ₁ φ₂ : PartialCoalescentHistory G S} :
     φ₁ = φ₂ ↔ ∀ v : G.BranchNode, φ₁ v = φ₂ v :=
   ⟨fun h _ ↦ h ▸ rfl, fun h ↦ PartialCoalescentHistory.ext (funext h)⟩
+
 /-- Decidable equality on `PartialCoalescentHistory`. -/
 instance instDecidableEq : DecidableEq (PartialCoalescentHistory G S) := fun φ₁ φ₂ ↦
   decidable_of_iff (φ₁.toFun = φ₂.toFun) ⟨fun h ↦ PartialCoalescentHistory.ext h, fun h ↦ h ▸ rfl⟩
+
 /-- Constructive `Fintype` instance on `PartialCoalescentHistory`. -/
 instance instFintype : Fintype (PartialCoalescentHistory G S) :=
   Fintype.ofEquiv { f : G.BranchNode → S.BranchNode //
@@ -339,6 +407,7 @@ private noncomputable def mapPartial {α : Type*} [DecidableEq α]
   ⟨fun v ↦ eS (φ (eG v)),
    fun v a ha ↦ (hSl _).symm.subset (φ.leaves_subset _ a ((hGl v).subset ha)),
    fun _ _ hv ↦ (hSa _ _).mpr (φ.anc_mono ((hGa _ _).mpr hv))⟩
+
 /-- Nonplanar equivalence of trees induces a bijection on partial coalescent histories. -/
 noncomputable def SameNonplanarTree.partialCoalescentHistoryEquiv {α : Type*} [DecidableEq α]
     {G₁ G₂ S₁ S₂ : BinaryTreeShape α} (hG : SameNonplanarTree G₁ G₂)
@@ -356,6 +425,7 @@ noncomputable def SameNonplanarTree.partialCoalescentHistoryEquiv {α : Type*} [
     (fun v ↦ by simpa using (hS.branchNodeEquiv_leafLabels_perm (hS.branchNodeEquiv.symm v)).symm)
   left_inv φ := by ext v; simp [mapPartial]
   right_inv ψ := by ext v; simp [mapPartial]
+
 /-- Partial coalescent history counts are invariant under nonplanar equivalence. -/
 theorem SameNonplanarTree.card_partialCoalescentHistory_eq {α : Type*} [DecidableEq α]
     {G₁ G₂ S₁ S₂ : BinaryTreeShape α} (hG : SameNonplanarTree G₁ G₂)
@@ -375,25 +445,33 @@ variable {α : Type*} {S : BinaryTreeShape α} {r : ℕ}
 /-- Decidable equality on `ExtendedEdge`. -/
 instance instDecidableEq : DecidableEq (ExtendedEdge S r) :=
   inferInstanceAs (DecidableEq ({ e : S.BranchNode // e.1 ≠ [] } ⊕ Fin r))
+
 /-- Constructive `Fintype` instance on `ExtendedEdge`. -/
 instance instFintype : Fintype (ExtendedEdge S r) :=
   inferInstanceAs (Fintype ({ e : S.BranchNode // e.1 ≠ [] } ⊕ Fin r))
+
 /-- Ancestry relation on `ExtendedEdge S r`. -/
 def IsAncestor : ExtendedEdge S r → ExtendedEdge S r → Prop
   | .inl e₁, .inl e₂ => e₁.1.IsAncestor e₂.1 | .inl _, .inr _ => False
   | .inr _, .inl _ => True | .inr j₁, .inr j₂ => j₂ ≤ j₁
+
 theorem isAncestor_def (x y : ExtendedEdge S r) :
     x.IsAncestor y = match x, y with
       | .inl e₁, .inl e₂ => e₁.1.IsAncestor e₂.1 | .inl _, .inr _ => False
       | .inr _, .inl _ => True | .inr j₁, .inr j₂ => j₂ ≤ j₁ := by cases x <;> cases y <;> rfl
+
 @[simp, grind =] theorem isAncestor_inl_inl (e₁ e₂ : { e : S.BranchNode // e.1 ≠ [] }) :
     IsAncestor (S := S) (r := r) (.inl e₁) (.inl e₂) ↔ e₁.1.1 <+: e₂.1.1 := Iff.rfl
+
 @[simp, grind =] theorem isAncestor_inl_inr (e : { e : S.BranchNode // e.1 ≠ [] }) (j : Fin r) :
     IsAncestor (S := S) (r := r) (.inl e) (.inr j) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isAncestor_inr_inl (j : Fin r) (e : { e : S.BranchNode // e.1 ≠ [] }) :
     IsAncestor (S := S) (r := r) (.inr j) (.inl e) ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isAncestor_inr_inr (j₁ j₂ : Fin r) :
     IsAncestor (S := S) (r := r) (.inr j₁) (.inr j₂) ↔ j₂ ≤ j₁ := Iff.rfl
+
 /-- Decidability of ancestry on `ExtendedEdge`. -/
 instance instDecidableIsAncestor (x y : ExtendedEdge S r) : Decidable (x.IsAncestor y) :=
   match x, y with
@@ -401,28 +479,36 @@ instance instDecidableIsAncestor (x y : ExtendedEdge S r) : Decidable (x.IsAnces
   | .inl e, .inr j => decidable_of_iff False (isAncestor_inl_inr e j).symm
   | .inr j, .inl e => decidable_of_iff True (isAncestor_inr_inl j e).symm
   | .inr j₁, .inr j₂ => decidable_of_iff (j₂ ≤ j₁) (isAncestor_inr_inr j₁ j₂).symm
+
 theorem isAncestor_refl (x : ExtendedEdge S r) : x.IsAncestor x := by cases x <;> simp
+
 theorem isAncestor_trans {x y z : ExtendedEdge S r}
     (h₁ : x.IsAncestor y) (h₂ : y.IsAncestor z) : x.IsAncestor z := by
   cases x <;> cases y <;> cases z <;> first
     | exact False.elim h₁ | exact False.elim h₂ | exact trivial
     | exact BranchNode.isAncestor_trans h₁ h₂ | exact le_trans h₂ h₁
+
 theorem isAncestor_antisymm {x y : ExtendedEdge S r}
     (h₁ : x.IsAncestor y) (h₂ : y.IsAncestor x) : x = y := by
   cases x <;> cases y <;> first
     | exact False.elim h₁ | exact False.elim h₂
     | exact congrArg Sum.inl (Subtype.ext (BranchNode.isAncestor_antisymm h₁ h₂))
     | exact congrArg Sum.inr (le_antisymm h₂ h₁)
+
 /-- Descendant leaf labels beneath an edge in `ExtendedEdge S r`. -/
 def leafLabels : ExtendedEdge S r → List α
   | .inl e => e.1.leafLabels | .inr _ => S.leafLabels
+
 theorem leafLabels_def (x : ExtendedEdge S r) :
     x.leafLabels = match x with | .inl e => e.1.leafLabels | .inr _ => S.leafLabels := by
   cases x <;> rfl
+
 @[simp, grind =] theorem leafLabels_inl (e : { e : S.BranchNode // e.1 ≠ [] }) :
     leafLabels (S := S) (r := r) (.inl e) = e.1.leafLabels := by rfl
+
 @[simp, grind =] theorem leafLabels_inr (j : Fin r) :
     leafLabels (S := S) (r := r) (.inr j) = S.leafLabels := by rfl
+
 theorem leafLabels_subset_of_isAncestor {x y : ExtendedEdge S r} (h : x.IsAncestor y) :
     y.leafLabels ⊆ x.leafLabels := by
   cases x <;> cases y <;> first
@@ -445,19 +531,24 @@ variable {α : Type*} [DecidableEq α] {G S : BinaryTreeShape α} {r : ℕ}
 instance instFunLike :
     FunLike (ExtendedCoalescentHistory G S r) G.BranchNode (ExtendedEdge S r) where
   coe := ExtendedCoalescentHistory.toFun; coe_injective _ _ h := ExtendedCoalescentHistory.ext h
+
 @[simp] theorem toFun_eq_coe (φ : ExtendedCoalescentHistory G S r) :
     φ.toFun = (φ : G.BranchNode → ExtendedEdge S r) := rfl
+
 @[simp, grind =] theorem coe_mk (f : G.BranchNode → ExtendedEdge S r)
     (hl : ∀ v : G.BranchNode, ∀ a ∈ v.leafLabels, a ∈ (f v).leafLabels)
     (ha : ∀ ⦃v₁ v₂ : G.BranchNode⦄, v₁.IsAncestor v₂ → (f v₁).IsAncestor (f v₂)) :
     ⇑(ExtendedCoalescentHistory.mk f hl ha) = f := rfl
+
 theorem ext_iff_apply {φ₁ φ₂ : ExtendedCoalescentHistory G S r} :
     φ₁ = φ₂ ↔ ∀ v : G.BranchNode, φ₁ v = φ₂ v :=
   ⟨fun h _ ↦ h ▸ rfl, fun h ↦ ExtendedCoalescentHistory.ext (funext h)⟩
+
 /-- Decidable equality on `ExtendedCoalescentHistory`. -/
 instance instDecidableEq : DecidableEq (ExtendedCoalescentHistory G S r) := fun φ₁ φ₂ ↦
   decidable_of_iff (φ₁.toFun = φ₂.toFun)
     ⟨fun h ↦ ExtendedCoalescentHistory.ext h, fun h ↦ h ▸ rfl⟩
+
 /-- Constructive `Fintype` instance on `ExtendedCoalescentHistory`. -/
 instance instFintype : Fintype (ExtendedCoalescentHistory G S r) :=
   Fintype.ofEquiv { f : G.BranchNode → ExtendedEdge S r //
@@ -543,16 +634,20 @@ instance instFunLike :
     FunLike (RootedCoalescentHistory G S r m) G.BranchNode (ExtendedEdge S r) where
   coe φ := ⇑φ.toHistory
   coe_injective _ _ h := RootedCoalescentHistory.ext (DFunLike.coe_injective h)
+
 @[simp] theorem toHistory_coe (φ : RootedCoalescentHistory G S r m) :
     (φ.toHistory : G.BranchNode → ExtendedEdge S r) = φ := by rfl
+
 @[simp, grind =] theorem coe_mk (h : ExtendedCoalescentHistory G S r) (hb : 1 ≤ m ∧ m ≤ r)
     (hr : ∀ hG : 0 < G.numBranches, h (BranchNode.root hG) =
       Sum.inr ⟨m - 1, Nat.lt_of_lt_of_le (Nat.sub_lt hb.1 Nat.zero_lt_one) hb.2⟩) :
     ⇑(RootedCoalescentHistory.mk h hb hr) = h := by rfl
+
 /-- Decidable equality on `RootedCoalescentHistory`. -/
 instance instDecidableEq : DecidableEq (RootedCoalescentHistory G S r m) := fun φ₁ φ₂ ↦
   decidable_of_iff (φ₁.toHistory = φ₂.toHistory)
     ⟨fun h ↦ RootedCoalescentHistory.ext h, fun h ↦ h ▸ rfl⟩
+
 /-- Constructive `Fintype` instance on `RootedCoalescentHistory`. -/
 instance instFintype : Fintype (RootedCoalescentHistory G S r m) := by
   by_cases hm : 1 ≤ m ∧ m ≤ r
@@ -574,22 +669,29 @@ section
 variable {α : Type*} {G S : BinaryTreeShape α} {a b : ℕ}
 private def castEdge (hab : a ≤ b) : ExtendedEdge S a → ExtendedEdge S b
   | .inl e => .inl e | .inr j => .inr ⟨j.1, lt_of_lt_of_le j.2 hab⟩
+
 private def restrictEdge : (x : ExtendedEdge S b) →
     (∀ j : Fin b, x = .inr j → j.1 < a) → ExtendedEdge S a
   | .inl e, _ => .inl e | .inr j, h => .inr ⟨j.1, h j rfl⟩
+
 private theorem restrictEdge_leaves (x : ExtendedEdge S b) (hx : ∀ j, x = .inr j → j.1 < a) :
     (restrictEdge x hx).leafLabels = x.leafLabels := by cases x <;> rfl
+
 private theorem restrictEdge_anc (x y : ExtendedEdge S b)
     (hx : ∀ j, x = .inr j → j.1 < a) (hy : ∀ j, y = .inr j → j.1 < a) :
     (restrictEdge x hx).IsAncestor (restrictEdge y hy) ↔ x.IsAncestor y := by
   cases x <;> cases y <;> exact Iff.rfl
+
 private theorem restrictEdge_castEdge (hab : a ≤ b) (x : ExtendedEdge S a) (hx) :
     restrictEdge (castEdge hab x) hx = x := by cases x <;> rfl
+
 private theorem castEdge_restrictEdge (hab : a ≤ b) (x : ExtendedEdge S b) (hx) :
     castEdge hab (restrictEdge x hx) = x := by cases x <;> rfl
+
 private theorem restrictEdge_eq_inr {x : ExtendedEdge S b} (hx : ∀ j, x = .inr j → j.1 < a)
     {j : Fin b} (heq : x = .inr j) (hj : j.1 < a) :
     restrictEdge x hx = .inr ⟨j.1, hj⟩ := by subst heq; rfl
+
 private def liftExtHistory [DecidableEq α] (hab : a ≤ b) (φ : ExtendedCoalescentHistory G S a) :
     ExtendedCoalescentHistory G S b where
   toFun v := castEdge hab (φ v)
@@ -597,11 +699,13 @@ private def liftExtHistory [DecidableEq α] (hab : a ≤ b) (φ : ExtendedCoales
     have hs := φ.leaves_subset v _ ha; cases hv : φ v <;> simpa [castEdge, hv] using hs
   anc_mono v₁ v₂ hv := by
     have hanc := φ.anc_mono hv; cases h₁ : φ v₁ <;> cases h₂ : φ v₂ <;> simp_all [castEdge]
+
 private def restrictExtHistory [DecidableEq α] (φ : ExtendedCoalescentHistory G S b)
     (hbd : ∀ v j, φ v = .inr j → j.1 < a) : ExtendedCoalescentHistory G S a where
   toFun v := restrictEdge (φ v) (hbd v)
   leaves_subset v _ hx := by rw [restrictEdge_leaves]; exact φ.leaves_subset v _ hx
   anc_mono _ _ hv := (restrictEdge_anc _ _ _ _).mpr (φ.anc_mono hv)
+
 private theorem ext_root_bound [DecidableEq α] {r : ℕ} (hG : 0 < G.numBranches)
     (φ : ExtendedCoalescentHistory G S r) {j₀ : Fin r} (hr : φ (BranchNode.root hG) = .inr j₀)
     {v : G.BranchNode} {j : Fin r} (hv : φ v = .inr j) : j.1 ≤ j₀.1 := by
@@ -650,6 +754,7 @@ theorem card_rootedCoalescentHistory_add_card_extended {α : Type*} [DecidableEq
         Fintype.card (ExtendedCoalescentHistory G S (m - 1)) =
       Fintype.card (ExtendedCoalescentHistory G S m) := by
   rw [← Fintype.card_sum, Fintype.card_congr (extendedCoalescentHistoryEquivSum hG hm1 hmr)]
+
 /-- Rosenberg difference formula: `|RCH(G, S, r, m)| = |ECH(G, S, m)| - |ECH(G, S, m - 1)|`. -/
 theorem card_rootedCoalescentHistory_eq_sub {α : Type*} [DecidableEq α]
     {G S : BinaryTreeShape α} (hG : 0 < G.numBranches) {r m : ℕ} (hm1 : 1 ≤ m) (hmr : m ≤ r) :
@@ -657,6 +762,7 @@ theorem card_rootedCoalescentHistory_eq_sub {α : Type*} [DecidableEq α]
       Fintype.card (ExtendedCoalescentHistory G S m) -
         Fintype.card (ExtendedCoalescentHistory G S (m - 1)) := by
   have := card_rootedCoalescentHistory_add_card_extended (S := S) hG hm1 hmr; omega
+
 /-- Base case `m = 1` of the Rosenberg formula. -/
 theorem card_rootedCoalescentHistory_one {α : Type*} [DecidableEq α]
     {G S : BinaryTreeShape α} (hG : 0 < G.numBranches) (hS : 0 < S.numBranches)
@@ -677,14 +783,18 @@ theorem card_rootedCoalescentHistory_one {α : Type*} [DecidableEq α]
 single deepest internal branch vertex `c`. -/
 def IsCaterpillar {α : Type*} (t : BinaryTreeShape α) : Prop :=
   ∃ c : t.BranchNode, ∀ u : t.BranchNode, u.IsAncestor c
+
 theorem isCaterpillar_def {α : Type*} (t : BinaryTreeShape α) :
     t.IsCaterpillar ↔ ∃ c : t.BranchNode, ∀ u : t.BranchNode, u.IsAncestor c := Iff.rfl
+
 @[simp, grind =] theorem isCaterpillar_iff {α : Type*} (t : BinaryTreeShape α) :
     t.IsCaterpillar ↔ ∃ c : t.BranchNode, ∀ u : t.BranchNode, u.1 <+: c.1 := Iff.rfl
+
 /-- Every caterpillar tree has at least one internal branch vertex. -/
 theorem IsCaterpillar.numBranches_pos {α : Type*} {t : BinaryTreeShape α} (h : t.IsCaterpillar) :
     0 < t.numBranches := by
   rcases h with ⟨c, _⟩; cases t with | leaf _ => exact absurd c.2 (by simp) | branch _ _ => simp
+
 /-- Nonplanar equivalence preserves the caterpillar property. -/
 theorem SameNonplanarTree.isCaterpillar_iff {α : Type*} {t₁ t₂ : BinaryTreeShape α}
     (h : SameNonplanarTree t₁ t₂) : t₁.IsCaterpillar ↔ t₂.IsCaterpillar := by
@@ -695,6 +805,7 @@ theorem SameNonplanarTree.isCaterpillar_iff {α : Type*} {t₁ t₂ : BinaryTree
   · exact ⟨h.branchNodeEquiv.symm c, fun u ↦ by
       have := hc (h.branchNodeEquiv u)
       rwa [← h.branchNodeEquiv_isAncestor_iff, Equiv.apply_symm_apply]⟩
+
 private theorem cherries_nonempty_of_pos {α : Type*} [DecidableEq α]
     {t : BinaryTreeShape α} (ht : 0 < t.numBranches) : t.cherries.Nonempty := by
   induction t with | leaf _ => simp at ht | branch l r ihl ihr =>
@@ -704,6 +815,7 @@ private theorem cherries_nonempty_of_pos {α : Type*} [DecidableEq α]
     exact (ihr (by simp)).mono Finset.subset_union_right
   all_goals rw [cherries_branch_of_not_leaves (by rintro ⟨_, _, ⟨⟩, _⟩)]
   all_goals exact (ihl (by simp)).mono Finset.subset_union_left
+
 private theorem nonempty_of_mem_cherries {α : Type*} [DecidableEq α]
     {t : BinaryTreeShape α} {c : Finset α} (hc : c ∈ t.cherries) : c.Nonempty := by
   induction t with | leaf _ => simp at hc | branch l r ihl ihr =>
@@ -711,6 +823,7 @@ private theorem nonempty_of_mem_cherries {α : Type*} [DecidableEq α]
   · rcases hch with ⟨a, b, rfl, rfl⟩; simp only [cherries_cherry, Finset.mem_singleton] at hc
     subst hc; exact ⟨a, by simp⟩
   · rw [cherries_branch_of_not_leaves hch, Finset.mem_union] at hc; exact hc.elim ihl ihr
+
 private theorem isCaterpillar_branch_leaf_right {α : Type*} {ll lr : BinaryTreeShape α} (b : α) :
     (.branch (.branch ll lr) (.leaf b) : BinaryTreeShape α).IsCaterpillar ↔
       (.branch ll lr : BinaryTreeShape α).IsCaterpillar := by
@@ -727,11 +840,13 @@ private theorem isCaterpillar_branch_leaf_right {α : Type*} {ll lr : BinaryTree
     · exact BranchNode.root_isAncestor (by simp) _
     · exact (BranchNode.isAncestor_liftLeft_iff (.leaf b) u' c).mpr (hc u')
     · exact False.elim (by simpa using u₁.2)
+
 private theorem isCaterpillar_branch_leaf_left {α : Type*} (a : α) {rl rr : BinaryTreeShape α} :
     (.branch (.leaf a) (.branch rl rr) : BinaryTreeShape α).IsCaterpillar ↔
       (.branch rl rr : BinaryTreeShape α).IsCaterpillar :=
   (SameNonplanarTree.branch_swap_self (.leaf a) (.branch rl rr)).isCaterpillar_iff.trans
     (isCaterpillar_branch_leaf_right a)
+
 private theorem not_isCaterpillar_branch_branch {α : Type*} (l₁ l₂ r₁ r₂ : BinaryTreeShape α) :
     ¬ (.branch (.branch l₁ l₂) (.branch r₁ r₂) : BinaryTreeShape α).IsCaterpillar := by
   rintro ⟨c, hc⟩
@@ -741,6 +856,7 @@ private theorem not_isCaterpillar_branch_branch {α : Type*} (l₁ l₂ r₁ r�
   rcases hcp : c.1 with _ | ⟨b, _⟩
   · simp [hcp] at h1
   · cases b <;> simp_all
+
 /-- For a duplicate-free binary tree with at least one branch, being a caterpillar is equivalent
 to having exactly one cherry. -/
 theorem isCaterpillar_iff_card_cherries_eq_one {α : Type*} [DecidableEq α]
@@ -778,21 +894,27 @@ theorem isCaterpillar_iff_card_cherries_eq_one {α : Type*} [DecidableEq α]
 /-- Polymorphic left-branching caterpillar tree shape on leaf labels `a :: xs`. -/
 def caterpillarOf {α : Type*} (a : α) (xs : List α) : BinaryTreeShape α :=
   xs.foldl (fun t b ↦ .branch t (.leaf b)) (.leaf a)
+
 theorem caterpillarOf_def {α : Type*} (a : α) (xs : List α) :
     caterpillarOf a xs = xs.foldl (fun t b ↦ .branch t (.leaf b)) (.leaf a) := by rfl
+
 @[simp, grind =] theorem caterpillarOf_nil {α : Type*} (a : α) :
     caterpillarOf a [] = .leaf a := by rfl
+
 @[simp, grind =] theorem caterpillarOf_concat {α : Type*} (a : α) (xs : List α) (b : α) :
     caterpillarOf a (xs ++ [b]) = .branch (caterpillarOf a xs) (.leaf b) := by
   simp [caterpillarOf]
+
 @[simp, grind =] theorem leafLabels_caterpillarOf {α : Type*} (a : α) (xs : List α) :
     (caterpillarOf a xs).leafLabels = a :: xs := by
   induction xs using List.reverseRecOn with
   | nil => simp | append_singleton _ _ ih => rw [caterpillarOf_concat]; simp [ih]
+
 @[simp, grind =] theorem numBranches_caterpillarOf {α : Type*} (a : α) (xs : List α) :
     (caterpillarOf a xs).numBranches = xs.length := by
   induction xs using List.reverseRecOn with
   | nil => simp | append_singleton _ _ ih => rw [caterpillarOf_concat]; simp [ih]
+
 private theorem validBranchPath_caterpillarOf_iff {α : Type*} (a : α) (xs : List α) (p) :
     (caterpillarOf a xs).validBranchPath p = true ↔
       ∃ d < xs.length, p = List.replicate d false := by
@@ -809,9 +931,11 @@ private theorem validBranchPath_caterpillarOf_iff {α : Type*} (a : α) (xs : Li
             exact ⟨d', by simp at hd; omega, (List.cons.inj h).2⟩⟩
       | true => exact ⟨fun h ↦ by simp at h,
         fun ⟨d, _, h⟩ ↦ by cases d <;> simp [List.replicate_succ] at h⟩
+
 private theorem replicate_prefix_replicate_of_le {x : Bool} {m n : ℕ} (h : m ≤ n) :
     List.replicate m x <+: List.replicate n x :=
   ⟨List.replicate (n - m) x, by rw [← List.replicate_add, Nat.add_sub_cancel' h]⟩
+
 private theorem subtreeAux_caterpillarOf_replicate {α : Type*} (a : α) (xs : List α) (d : ℕ)
     (hd : d < xs.length) :
     BranchNode.subtreeAux (caterpillarOf a xs) (List.replicate d false) =
@@ -826,6 +950,7 @@ private theorem subtreeAux_caterpillarOf_replicate {α : Type*} (a : α) (xs : L
       rw [ih d' hd', List.length_append, List.length_singleton,
         show ys.length + 1 - (d' + 1) = ys.length - d' by omega,
         List.take_append_of_le_length (Nat.sub_le _ _)]
+
 /-- Every polymorphic caterpillar `caterpillarOf a xs` with `xs ≠ []` satisfies
 `IsCaterpillar`. -/
 theorem isCaterpillar_caterpillarOf {α : Type*} {a : α} {xs : List α} (hxs : xs ≠ []) :
@@ -836,6 +961,7 @@ theorem isCaterpillar_caterpillarOf {α : Type*} {a : α} {xs : List α} (hxs : 
   rcases (validBranchPath_caterpillarOf_iff a xs u.1).mp u.2 with ⟨d, _, hrep⟩
   change u.1 <+: List.replicate (xs.length - 1) false
   rw [hrep]; exact replicate_prefix_replicate_of_le (by omega)
+
 /-- Equivalence between internal branch vertices of `caterpillarOf a xs` and `Fin xs.length`. -/
 def caterpillarOfBranchEquivFin {α : Type*} (a : α) (xs : List α) :
     (caterpillarOf a xs).BranchNode ≃ Fin xs.length where
@@ -849,10 +975,12 @@ def caterpillarOfBranchEquivFin {α : Type*} (a : α) (xs : List α) :
     rcases (validBranchPath_caterpillarOf_iff a xs v.1).mp v.2 with ⟨_, _, h⟩
     dsimp only; rw [h, List.length_replicate]; congr 1; omega
   right_inv j := by apply Fin.ext; dsimp only; rw [List.length_replicate]; omega
+
 private theorem caterpillarOfBranchEquivFin_symm_val {α : Type*} (a : α) (xs : List α)
     (j : Fin xs.length) :
     ((caterpillarOfBranchEquivFin a xs).symm j).1 = List.replicate (xs.length - 1 - j.1) false :=
   rfl
+
 @[simp, grind =] theorem leafLabels_caterpillarOfBranchEquivFin_symm {α : Type*} (a : α)
     (xs : List α) (j : Fin xs.length) :
     ((caterpillarOfBranchEquivFin a xs).symm j).leafLabels = a :: xs.take (j.1 + 1) := by
@@ -860,6 +988,7 @@ private theorem caterpillarOfBranchEquivFin_symm_val {α : Type*} (a : α) (xs :
     (subtreeAux_caterpillarOf_replicate a xs (xs.length - 1 - j.1) (by omega))
   rw [BranchNode.leafLabels_def, BranchNode.subtree, caterpillarOfBranchEquivFin_symm_val, heq,
     leafLabels_caterpillarOf, show xs.length - (xs.length - 1 - j.1) = j.1 + 1 by omega]
+
 theorem isAncestor_caterpillarOfBranchEquivFin_symm_iff {α : Type*} (a : α) (xs : List α)
     (j₁ j₂ : Fin xs.length) :
     ((caterpillarOfBranchEquivFin a xs).symm j₁).IsAncestor
@@ -873,12 +1002,17 @@ theorem isAncestor_caterpillarOfBranchEquivFin_symm_iff {α : Type*} (a : α) (x
 
 /-- Standard `n`-leaf caterpillar tree on `{1, ..., n}`. -/
 def caterpillarNat (n : ℕ) : BinaryTreeShape ℕ := caterpillarOf 1 (List.range' 2 (n - 1))
+
 theorem caterpillarNat_def (n : ℕ) :
     caterpillarNat n = caterpillarOf 1 (List.range' 2 (n - 1)) := by rfl
+
 @[simp, grind =] theorem caterpillarNat_zero : caterpillarNat 0 = .leaf 1 := by rfl
+
 @[simp, grind =] theorem caterpillarNat_one : caterpillarNat 1 = .leaf 1 := by rfl
+
 @[simp, grind =] theorem caterpillarNat_two :
     caterpillarNat 2 = .branch (.leaf 1) (.leaf 2) := by rfl
+
 theorem caterpillarNat_succ_of_one_le {k : ℕ} (hk : 1 ≤ k) :
     caterpillarNat (k + 1) = .branch (caterpillarNat k) (.leaf (k + 1)) := by
   rw [caterpillarNat_def, caterpillarNat_def, Nat.add_sub_cancel]
@@ -886,26 +1020,32 @@ theorem caterpillarNat_succ_of_one_le {k : ℕ} (hk : 1 ≤ k) :
     have h := List.range'_concat (s := 2) (n := k - 1) (step := 1)
     rwa [show k - 1 + 1 = k by omega, show 2 + 1 * (k - 1) = k + 1 by omega] at h
   rw [hr, caterpillarOf_concat]
+
 @[simp, grind =] theorem numBranches_caterpillarNat (n : ℕ) :
     (caterpillarNat n).numBranches = n - 1 := by
   rw [caterpillarNat_def, numBranches_caterpillarOf, List.length_range']
+
 @[simp, grind =] theorem leafLabels_caterpillarNat {n : ℕ} (hn : 1 ≤ n) :
     (caterpillarNat n).leafLabels = List.range' 1 n := by
   rw [caterpillarNat_def, leafLabels_caterpillarOf]
   have h := List.range'_succ (s := 1) (n := n - 1) (step := 1)
   rw [show 1 + 1 = 2 by omega, show n - 1 + 1 = n by omega] at h; exact h.symm
+
 theorem isCaterpillar_caterpillarNat {n : ℕ} (hn : 2 ≤ n) : (caterpillarNat n).IsCaterpillar := by
   rw [caterpillarNat_def]; apply isCaterpillar_caterpillarOf
   intro hnil; have hlen := congrArg List.length hnil
   rw [List.length_range', List.length_nil] at hlen; omega
+
 /-- Equivalence between internal branch vertices of `caterpillarNat n` and `Fin (n - 1)`. -/
 def caterpillarNatBranchEquivFin (n : ℕ) : (caterpillarNat n).BranchNode ≃ Fin (n - 1) :=
   (caterpillarOfBranchEquivFin 1 (List.range' 2 (n - 1))).trans (finCongr List.length_range')
+
 private theorem take_range' (s n k : ℕ) : (List.range' s n).take k = List.range' s (min k n) := by
   induction n generalizing s k with | zero => simp | succ n ih => cases k with
   | zero => simp
   | succ k' => rw [List.range'_succ, List.take_succ_cons, ih,
       show min (k' + 1) (n + 1) = min k' n + 1 by omega, List.range'_succ]
+
 @[simp, grind =] theorem leafLabels_caterpillarNatBranchEquivFin_symm (n : ℕ) (j : Fin (n - 1)) :
     ((caterpillarNatBranchEquivFin n).symm j).leafLabels = List.range' 1 (j.1 + 2) := by
   have hj : j.1 < (List.range' 2 (n - 1)).length := by rw [List.length_range']; exact j.2
@@ -913,14 +1053,17 @@ private theorem take_range' (s n k : ℕ) : (List.range' s n).take k = List.rang
   rw [leafLabels_caterpillarOfBranchEquivFin_symm, take_range']; dsimp only
   have := j.2; rw [Nat.min_eq_left (by omega)]
   exact (List.range'_succ (s := 1) (n := j.1 + 1) (step := 1)).symm
+
 theorem leafLabels_caterpillarNatBranchEquivFin_symm_perm (n : ℕ) (j : Fin (n - 1)) :
     ((caterpillarNatBranchEquivFin n).symm j).leafLabels.Perm (List.range' 1 (j.1 + 2)) := by
   rw [leafLabels_caterpillarNatBranchEquivFin_symm]
+
 theorem isAncestor_caterpillarNatBranchEquivFin_symm_iff (n : ℕ) (j₁ j₂ : Fin (n - 1)) :
     ((caterpillarNatBranchEquivFin n).symm j₁).IsAncestor
         ((caterpillarNatBranchEquivFin n).symm j₂) ↔ j₂ ≤ j₁ :=
   isAncestor_caterpillarOfBranchEquivFin_symm_iff 1 (List.range' 2 (n - 1))
     ((finCongr List.length_range').symm j₁) ((finCongr List.length_range').symm j₂)
+
 theorem caterpillarNatBranchEquivFin_isAncestor_iff (n : ℕ)
     (u v : (caterpillarNat n).BranchNode) :
     u.IsAncestor v ↔ caterpillarNatBranchEquivFin n v ≤ caterpillarNatBranchEquivFin n u := by
@@ -933,6 +1076,7 @@ private theorem yMax_eq_eastHeight {k : ℕ}
   have := t.2; rw [P.yMax_def]; split_ifs
   · exact congrArg P.eastHeight (Fin.ext (by dsimp; omega))
   all_goals exact False.elim (by dsimp at *; omega)
+
 private theorem isSlopeSubdiagonal_one_iff_eastHeight {k : ℕ}
     (P : PaperLib.CylindricPartition.LatticePath (0, 0) ((k : ℤ), (k : ℤ))) :
     PaperLib.Combinatorics.IsSlopeSubdiagonal 1 P ↔
@@ -949,6 +1093,7 @@ private theorem isSlopeSubdiagonal_one_iff_eastHeight {k : ℕ}
       have := h ⟨p.1.toNat, ht⟩; dsimp only at this; omega
     · have heq : p.1 = (k : ℤ) := by omega
       rw [heq, P.yMax_end] at hy; rw [heq]; simpa using hy
+
 private def caterpillarHistoryEquivSlope (m : ℕ) :
     PartialCoalescentHistory (caterpillarNat (m + 1)) (caterpillarNat (m + 1)) ≃
       { P : PaperLib.CylindricPartition.LatticePath (0, 0) ((m : ℤ), (m : ℤ)) //
@@ -1009,6 +1154,7 @@ private def caterpillarHistoryEquivSlope (m : ℕ) :
       have := (isSlopeSubdiagonal_one_iff_eastHeight P.1).mp P.2 t
       rw [show idx (e.symm ⟨m - 1 - t.1, by omega⟩) = t from
         Fin.ext (by dsimp [idx]; simp; omega)]; omega }
+
 /-- **Degnan (2005) caterpillar theorem.** For `n ≥ 1`, the number of partial coalescent histories
 for a matching `n`-leaf caterpillar gene tree and species tree equals `catalan (n - 1)`. -/
 theorem card_partialCoalescentHistory_caterpillarNat (n : ℕ) (hn : 1 ≤ n) :
@@ -1024,16 +1170,19 @@ theorem card_partialCoalescentHistory_caterpillarNat (n : ℕ) (hn : 1 ≤ n) :
 /-- Witness: the 3-leaf caterpillar `caterpillarNat 3` satisfies `IsCaterpillar`. -/
 theorem isCaterpillar_caterpillarNat_three : (caterpillarNat 3).IsCaterpillar :=
   isCaterpillar_caterpillarNat (by omega)
+
 /-- Witness: the balanced 4-leaf tree `((1, 2), (3, 4))` is not a caterpillar. -/
 theorem not_isCaterpillar_four_pseudocaterpillar :
     ¬ (.branch (.branch (.leaf 1) (.leaf 2)) (.branch (.leaf 3) (.leaf 4)) :
       BinaryTreeShape ℕ).IsCaterpillar :=
   not_isCaterpillar_branch_branch (.leaf 1) (.leaf 2) (.leaf 3) (.leaf 4)
+
 /-- Witness: the 4-leaf matching caterpillar admits `catalan 3 = 5` partial coalescent
 histories. -/
 theorem card_partialCoalescentHistory_caterpillarNat_four :
     Fintype.card (PartialCoalescentHistory (caterpillarNat 4) (caterpillarNat 4)) = 5 := by
   rw [card_partialCoalescentHistory_caterpillarNat 4 (by omega)]; exact catalan_three
+
 /-- Non-vacuity witness: `RootedCoalescentHistory (caterpillarNat 3) (caterpillarNat 3) 2 2` is
 inhabited. -/
 theorem exists_rootedCoalescentHistory_caterpillarNat_three :

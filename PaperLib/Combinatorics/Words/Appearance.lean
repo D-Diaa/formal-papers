@@ -675,6 +675,7 @@ end MainResults
 section Witnesses
 
 private def altBoolWord (i : ℕ) : Bool := decide (i % 2 = 0)
+
 private def modThreeBoolWord (i : ℕ) : Bool := decide (i % 3 = 0)
 
 private lemma infSlice_altBoolWord_mod (i n : ℕ) :

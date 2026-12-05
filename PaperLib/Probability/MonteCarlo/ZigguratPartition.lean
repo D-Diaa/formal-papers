@@ -246,11 +246,16 @@ private noncomputable def zigguratUV : ℕ → ℝ → ℝ × ℝ
     (Real.sqrt (-2 * Real.log v'), v')
 
 private noncomputable def zigguratU (j : ℕ) (r : ℝ) : ℝ := (zigguratUV j r).1
+
 private noncomputable def zigguratV (j : ℕ) (r : ℝ) : ℝ := (zigguratUV j r).2
+
 private lemma zigguratU_zero (r : ℝ) : zigguratU 0 r = r := rfl
+
 private lemma zigguratV_zero (r : ℝ) : zigguratV 0 r = Real.exp (-r ^ 2 / 2) := rfl
+
 private lemma zigguratV_succ (j : ℕ) (r : ℝ) :
     zigguratV (j + 1) r = zigguratV j r + zigguratTailArea r / zigguratU j r := rfl
+
 private lemma zigguratU_succ (j : ℕ) (r : ℝ) :
     zigguratU (j + 1) r = Real.sqrt (-2 * Real.log (zigguratV (j + 1) r)) := rfl
 

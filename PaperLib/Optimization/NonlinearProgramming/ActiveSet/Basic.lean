@@ -114,15 +114,20 @@ right-hand side `b : F → ℝ`, representing `{x | ∀ i, (A *ᵥ x) i ≤ b i}
 def ofMatrix {F : Type*} {n : ℕ} (A : Matrix F (Fin n) ℝ) (b : F → ℝ) : GeomHPolytope F n where
   normal i j := A i j
   bound := b
+
 lemma ofMatrix_def {F : Type*} {n : ℕ} (A : Matrix F (Fin n) ℝ) (b : F → ℝ) :
     ofMatrix A b = ⟨fun i j ↦ A i j, b⟩ := by rfl
+
 @[simp, grind =] lemma ofMatrix_normal {F : Type*} {n : ℕ} (A : Matrix F (Fin n) ℝ)
     (b : F → ℝ) (i : F) : (ofMatrix A b).normal i = A i := by rfl
+
 @[simp, grind =] lemma ofMatrix_bound {F : Type*} {n : ℕ} (A : Matrix F (Fin n) ℝ)
     (b : F → ℝ) (i : F) : (ofMatrix A b).bound i = b i := by rfl
+
 lemma mem_ofMatrix_carrier_iff {F : Type*} {n : ℕ} {A : Matrix F (Fin n) ℝ}
     {b : F → ℝ} {x : Fin n → ℝ} : x ∈ (ofMatrix A b).carrier ↔ ∀ i, (A *ᵥ x) i ≤ b i := by
   simp [mem_carrier_iff, Matrix.mulVec]
+
 lemma mem_ofMatrix_activeFacets_iff {F : Type*} [Fintype F] {n : ℕ}
     {A : Matrix F (Fin n) ℝ} {b : F → ℝ} {x : Fin n → ℝ} {i : F} :
     i ∈ (ofMatrix A b).activeFacets x ↔ (A *ᵥ x) i = b i := by
@@ -133,21 +138,29 @@ lemma mem_ofMatrix_activeFacets_iff {F : Type*} [Fintype F] {n : ℕ}
 def unitCube (n : ℕ) : GeomHPolytope (Fin n × Bool) n where
   normal | (i, false) => Pi.single i 1 | (i, true) => Pi.single i (-1)
   bound | (_, false) => 1 | (_, true) => 0
+
 lemma unitCube_def (n : ℕ) :
     unitCube n = ⟨fun | (i, false) => Pi.single i 1 | (i, true) => Pi.single i (-1),
       fun | (_, false) => 1 | (_, true) => 0⟩ := by rfl
+
 @[simp, grind =] lemma unitCube_normal_false (n : ℕ) (i : Fin n) :
     (unitCube n).normal (i, false) = Pi.single i 1 := by rfl
+
 @[simp, grind =] lemma unitCube_normal_true (n : ℕ) (i : Fin n) :
     (unitCube n).normal (i, true) = Pi.single i (-1) := by rfl
+
 @[simp, grind =] lemma unitCube_bound_false (n : ℕ) (i : Fin n) :
     (unitCube n).bound (i, false) = 1 := by rfl
+
 @[simp, grind =] lemma unitCube_bound_true (n : ℕ) (i : Fin n) :
     (unitCube n).bound (i, true) = 0 := by rfl
+
 private lemma unitCube_dot_false (n : ℕ) (i : Fin n) (x : Fin n → ℝ) :
     (unitCube n).normal (i, false) ⬝ᵥ x = x i := by simp [dotProduct, Pi.single_apply]
+
 private lemma unitCube_dot_true (n : ℕ) (i : Fin n) (x : Fin n → ℝ) :
     (unitCube n).normal (i, true) ⬝ᵥ x = -x i := by simp [dotProduct, Pi.single_apply]
+
 lemma mem_unitCube_carrier_iff {n : ℕ} {x : Fin n → ℝ} :
     x ∈ (unitCube n).carrier ↔ ∀ i, 0 ≤ x i ∧ x i ≤ 1 := by
   rw [mem_carrier_iff]; refine ⟨fun hx i ↦ ?_, fun hx ⟨i, b⟩ ↦ ?_⟩
@@ -156,11 +169,13 @@ lemma mem_unitCube_carrier_iff {n : ℕ} {x : Fin n → ℝ} :
     rw [unitCube_dot_true, unitCube_bound_true] at h2; exact ⟨by linarith, h1⟩
   · cases b <;> [rw [unitCube_dot_false, unitCube_bound_false];
       rw [unitCube_dot_true, unitCube_bound_true]] <;> [exact (hx i).2; linarith [(hx i).1]]
+
 lemma mem_unitCube_activeFacets_iff {n : ℕ} {x : Fin n → ℝ} {f : Fin n × Bool} :
     f ∈ (unitCube n).activeFacets x ↔ (f.2 = false ∧ x f.1 = 1) ∨ (f.2 = true ∧ x f.1 = 0) := by
   rcases f with ⟨i, b⟩; rw [mem_activeFacets_iff]
   cases b <;> [rw [unitCube_dot_false, unitCube_bound_false];
     rw [unitCube_dot_true, unitCube_bound_true]] <;> simp [neg_eq_zero]
+
 private lemma unitCube_no_opp {n : ℕ} {x : Fin n → ℝ} {i : Fin n}
     (h1 : (i, false) ∈ (unitCube n).activeFacets x)
     (h2 : (i, true) ∈ (unitCube n).activeFacets x) : False := by
@@ -244,14 +259,17 @@ section Gradients
 /-- The `i`-th coordinate partial derivative of `f : (Fin n → ℝ) → ℝ` at `x`. -/
 noncomputable def coordPartial {n : ℕ} (f : (Fin n → ℝ) → ℝ) (i : Fin n) (x : Fin n → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single i 1)
+
 lemma coordPartial_def {n : ℕ} (f : (Fin n → ℝ) → ℝ) (i : Fin n) (x : Fin n → ℝ) :
     coordPartial f i x = fderiv ℝ f x (Pi.single i 1) := by rfl
 
 /-- The coordinate gradient vector `(∂₁ f(x), ..., ∂ₙ f(x)) : Fin n → ℝ`. -/
 noncomputable def gradVec {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ coordPartial f i x
+
 lemma gradVec_def {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     gradVec f x = fun i ↦ coordPartial f i x := by rfl
+
 lemma gradVec_apply {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) (i : Fin n) :
     gradVec f x i = coordPartial f i x := by rfl
 
@@ -311,6 +329,7 @@ theorem hasFDerivAt_mvPolynomial_eval {n : ℕ} (p : MvPolynomial (Fin n) ℝ) (
 theorem differentiable_mvPolynomial_eval {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
     Differentiable ℝ (fun x ↦ MvPolynomial.eval x p) :=
   fun x ↦ (hasFDerivAt_mvPolynomial_eval p x).differentiableAt
+
 /-- The coordinate gradient of `MvPolynomial.eval` is the vector of formal partial derivatives. -/
 theorem gradVec_mvPolynomial_eval {n : ℕ} (p : MvPolynomial (Fin n) ℝ)
     (x : Fin n → ℝ) (i : Fin n) :
@@ -318,6 +337,7 @@ theorem gradVec_mvPolynomial_eval {n : ℕ} (p : MvPolynomial (Fin n) ℝ)
       MvPolynomial.eval x (MvPolynomial.pderiv i p) := by
   rw [gradVec_apply, coordPartial_def, (hasFDerivAt_mvPolynomial_eval p x).fderiv]
   simp [Pi.single_apply]
+
 /-- The coordinate gradient of a multivariate polynomial is continuous on `Fin n → ℝ`. -/
 theorem continuous_gradVec_mvPolynomial_eval {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
     Continuous (gradVec (fun x ↦ MvPolynomial.eval x p)) := continuous_pi fun i ↦ by
@@ -338,8 +358,10 @@ having non-positive inner product with every facet normal active at `x`. -/
 noncomputable def feasibleDirs {F : Type*} [Fintype F] {n : ℕ}
     (P : GeomHPolytope F n) (x : Fin n → ℝ) : Set (Fin n → ℝ) :=
   {d | ∀ i ∈ P.activeFacets x, P.normal i ⬝ᵥ d ≤ 0}
+
 lemma feasibleDirs_def {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F n) (x : Fin n → ℝ) :
     feasibleDirs P x = {d | ∀ i ∈ P.activeFacets x, P.normal i ⬝ᵥ d ≤ 0} := by rfl
+
 lemma mem_feasibleDirs_iff {F : Type*} [Fintype F] {n : ℕ}
     {P : GeomHPolytope F n} {x d : Fin n → ℝ} :
     d ∈ feasibleDirs P x ↔ ∀ i ∈ P.activeFacets x, P.normal i ⬝ᵥ d ≤ 0 := Iff.rfl
@@ -348,13 +370,16 @@ lemma mem_feasibleDirs_iff {F : Type*} [Fintype F] {n : ℕ}
 noncomputable def improvingDirs {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Set (Fin n → ℝ) :=
   {d ∈ feasibleDirs P x | 0 < Optimization.gradVec f x ⬝ᵥ d}
+
 lemma improvingDirs_def {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     improvingDirs P f x = {d ∈ feasibleDirs P x | 0 < Optimization.gradVec f x ⬝ᵥ d} := by rfl
+
 lemma mem_improvingDirs_iff {F : Type*} [Fintype F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {x d : Fin n → ℝ} :
     d ∈ improvingDirs P f x ↔ d ∈ feasibleDirs P x ∧ 0 < Optimization.gradVec f x ⬝ᵥ d :=
   Iff.rfl
+
 lemma ne_zero_of_mem_improvingDirs {F : Type*} [Fintype F] {n : ℕ} {P : GeomHPolytope F n}
     {f : (Fin n → ℝ) → ℝ} {x d : Fin n → ℝ} (hd : d ∈ improvingDirs P f x) :
     d ≠ 0 := by rintro rfl; simp [mem_improvingDirs_iff] at hd
@@ -363,12 +388,15 @@ lemma ne_zero_of_mem_improvingDirs {F : Type*} [Fintype F] {n : ℕ} {P : GeomHP
 there are no feasible improving directions at `x`. -/
 def IsCriticalPoint {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Prop := x ∈ P.carrier ∧ improvingDirs P f x = ∅
+
 lemma isCriticalPoint_def {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     IsCriticalPoint P f x = (x ∈ P.carrier ∧ improvingDirs P f x = ∅) := by rfl
+
 lemma isCriticalPoint_iff {F : Type*} [Fintype F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} :
     IsCriticalPoint P f x ↔ x ∈ P.carrier ∧ improvingDirs P f x = ∅ := Iff.rfl
+
 theorem isCriticalPoint_iff_forall_dotProduct_nonpos {F : Type*} [Fintype F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} :
     IsCriticalPoint P f x ↔
@@ -377,6 +405,7 @@ theorem isCriticalPoint_iff_forall_dotProduct_nonpos {F : Type*} [Fintype F] {n 
 
 private lemma dotProduct_add_smul {n : ℕ} (v x d : Fin n → ℝ) (t : ℝ) :
     v ⬝ᵥ (x + t • d) = v ⬝ᵥ x + t * (v ⬝ᵥ d) := by rw [dotProduct_add, dotProduct_smul, smul_eq_mul]
+
 private lemma exists_pos_forall_le_add_smul_mem_carrier {F : Type*} [Fintype F] {n : ℕ}
     {P : GeomHPolytope F n} {x d : Fin n → ℝ} (hx : x ∈ P.carrier) (hd : d ∈ feasibleDirs P x) :
     ∃ δ > 0, ∀ t : ℝ, 0 ≤ t → t ≤ δ → x + t • d ∈ P.carrier := by
@@ -403,6 +432,7 @@ private lemma exists_pos_forall_le_add_smul_mem_carrier {F : Type*} [Fintype F] 
       Finset.notMem_empty i (hpos ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hlt⟩)
     rw [dotProduct_add_smul]
     exact add_le_of_le_of_nonpos (hx i) (mul_nonpos_of_nonneg_of_nonpos ht0 hle0)
+
 private lemma hasDerivAt_comp_add_smul {n : ℕ} {f : (Fin n → ℝ) → ℝ} {x d : Fin n → ℝ}
     {t : ℝ} (hf : DifferentiableAt ℝ f (x + t • d)) :
     HasDerivAt (fun s : ℝ ↦ f (x + s • d)) (Optimization.gradVec f (x + t • d) ⬝ᵥ d) t := by
@@ -434,6 +464,7 @@ theorem isCriticalPoint_of_isMaxOn {F : Type*} [Fintype F] {n : ℕ} {P : GeomHP
 noncomputable def zeroActiveCount {F : Type*} {n : ℕ} (P : GeomHPolytope F n)
     (A : Finset F) (d : Fin n → ℝ) : ℕ :=
   (@Finset.filter F (fun i ↦ P.normal i ⬝ᵥ d = 0) (Classical.decPred _) A).card
+
 lemma zeroActiveCount_def {F : Type*} {n : ℕ} (P : GeomHPolytope F n) (A : Finset F)
     (d : Fin n → ℝ) : zeroActiveCount P A d =
     (@Finset.filter F (fun i ↦ P.normal i ⬝ᵥ d = 0) (Classical.decPred _) A).card := by rfl
@@ -444,10 +475,12 @@ def IsMaxZeroImprovingDir {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) (A : Finset F) (d : Fin n → ℝ) : Prop :=
   d ∈ improvingDirs P f x ∧
     ∀ d' ∈ improvingDirs P f x, zeroActiveCount P A d' ≤ zeroActiveCount P A d
+
 lemma isMaxZeroImprovingDir_def {F : Type*} [Fintype F] {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) (A : Finset F) (d : Fin n → ℝ) :
     IsMaxZeroImprovingDir P f x A d = (d ∈ improvingDirs P f x ∧
       ∀ d' ∈ improvingDirs P f x, zeroActiveCount P A d' ≤ zeroActiveCount P A d) := by rfl
+
 lemma isMaxZeroImprovingDir_iff {F : Type*} [Fintype F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} {A : Finset F}
     {d : Fin n → ℝ} : IsMaxZeroImprovingDir P f x A d ↔ d ∈ improvingDirs P f x ∧
@@ -472,12 +505,15 @@ theorem exists_isMaxZeroImprovingDir {F : Type*} [Fintype F] {n : ℕ} (P : Geom
 noncomputable def activeSetStepLen {F : Type*} {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x d : Fin n → ℝ) : ℝ :=
   sInf {μ : ℝ | 0 ≤ μ ∧ (x + μ • d ∉ P.carrier ∨ Optimization.gradVec f (x + μ • d) ⬝ᵥ d ≤ 0)}
+
 lemma activeSetStepLen_def {F : Type*} {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x d : Fin n → ℝ) : activeSetStepLen P f x d = sInf {μ : ℝ | 0 ≤ μ ∧
       (x + μ • d ∉ P.carrier ∨ Optimization.gradVec f (x + μ • d) ⬝ᵥ d ≤ 0)} := by rfl
+
 private lemma stepSet_bddBelow {F : Type*} {n : ℕ} (P : GeomHPolytope F n)
     (f : (Fin n → ℝ) → ℝ) (x d : Fin n → ℝ) : BddBelow {μ : ℝ | 0 ≤ μ ∧
       (x + μ • d ∉ P.carrier ∨ Optimization.gradVec f (x + μ • d) ⬝ᵥ d ≤ 0)} := ⟨0, fun _ h ↦ h.1⟩
+
 private lemma stepSet_nonempty {F : Type*} [Fintype F] {n : ℕ} {P : GeomHPolytope F n}
     {f : (Fin n → ℝ) → ℝ} {x d : Fin n → ℝ} (hbdd : Bornology.IsBounded P.carrier)
     (hd : d ∈ improvingDirs P f x) : {μ : ℝ | 0 ≤ μ ∧
@@ -491,6 +527,7 @@ private lemma stepSet_nonempty {F : Type*} [Fintype F] {n : ℕ} {P : GeomHPolyt
   have hnorm : ‖μ • d‖ = μ * ‖d‖ := by rw [norm_smul, Real.norm_of_nonneg (le_max_left _ _)]
   have hlow : R + ‖x‖ + 1 ≤ μ * ‖d‖ := (div_le_iff₀ hd_pos).mp (le_max_right _ _)
   linarith
+
 private lemma exists_pos_forall_le_dotProduct_gradVec_pos {n : ℕ} {f : (Fin n → ℝ) → ℝ}
     (hcont : Continuous (Optimization.gradVec f)) {x d : Fin n → ℝ}
     (hpos : 0 < Optimization.gradVec f x ⬝ᵥ d) :
@@ -630,6 +667,7 @@ noncomputable def IsActiveSetStep {F : Type*} [Fintype F] [DecidableEq F] {n : �
       else let y := s.1 + activeSetStepLen P f s.1 d • d
         if 0 < Optimization.gradVec f y ⬝ᵥ d
           then ∃ j ∈ P.activeFacets y \ A_mid, s' = (y, insert j A_mid) else s' = (y, A_mid)
+
 lemma isActiveSetStep_def {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     (P : GeomHPolytope F n) (f : (Fin n → ℝ) → ℝ) (s s' : (Fin n → ℝ) × Finset F) :
     IsActiveSetStep P f s s' = (by
@@ -641,6 +679,7 @@ lemma isActiveSetStep_def {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
         else let y := s.1 + activeSetStepLen P f s.1 d • d
           if 0 < Optimization.gradVec f y ⬝ᵥ d then ∃ j ∈ P.activeFacets y \ A_mid,
             s' = (y, insert j A_mid) else s' = (y, A_mid)) := by rfl
+
 theorem isActiveSetStep_iff {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {s s' : (Fin n → ℝ) × Finset F} :
     IsActiveSetStep P f s s' ↔
@@ -770,16 +809,20 @@ inductive IsActiveSetTrace {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
   | cons {s s' : (Fin n → ℝ) × Finset F} {L : List ((Fin n → ℝ) × Finset F)}
       (hstep : IsActiveSetStep P f s s') (htail : IsActiveSetTrace P f (s' :: L)) :
       IsActiveSetTrace P f (s :: s' :: L)
+
 @[simp] lemma isActiveSetTrace_nil_iff {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     (P : GeomHPolytope F n) (f : (Fin n → ℝ) → ℝ) : ¬ IsActiveSetTrace P f [] := by rintro ⟨_⟩
+
 @[simp] lemma isActiveSetTrace_singleton {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     (P : GeomHPolytope F n) (f : (Fin n → ℝ) → ℝ) (s : (Fin n → ℝ) × Finset F) :
     IsActiveSetTrace P f [s] := IsActiveSetTrace.singleton s
+
 lemma isActiveSetTrace_cons_cons_iff {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {s s' : (Fin n → ℝ) × Finset F}
     {L : List ((Fin n → ℝ) × Finset F)} : IsActiveSetTrace P f (s :: s' :: L) ↔
     IsActiveSetStep P f s s' ∧ IsActiveSetTrace P f (s' :: L) :=
   ⟨by rintro (_ | ⟨h1, h2⟩); exact ⟨h1, h2⟩, fun ⟨h1, h2⟩ ↦ IsActiveSetTrace.cons h1 h2⟩
+
 lemma IsActiveSetTrace.step_getElem {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {L : List ((Fin n → ℝ) × Finset F)}
     (hL : IsActiveSetTrace P f L) :
@@ -793,10 +836,12 @@ lemma IsActiveSetTrace.step_getElem {F : Type*} [Fintype F] [DecidableEq F] {n :
 def IsMaximalActiveSetTrace {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     (P : GeomHPolytope F n) (f : (Fin n → ℝ) → ℝ) (L : List ((Fin n → ℝ) × Finset F)) : Prop :=
   IsActiveSetTrace P f L ∧ ∃ s, L.getLast? = some s ∧ IsCriticalPoint P f s.1
+
 lemma isMaximalActiveSetTrace_def {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     (P : GeomHPolytope F n) (f : (Fin n → ℝ) → ℝ) (L : List ((Fin n → ℝ) × Finset F)) :
     IsMaximalActiveSetTrace P f L =
       (IsActiveSetTrace P f L ∧ ∃ s, L.getLast? = some s ∧ IsCriticalPoint P f s.1) := by rfl
+
 lemma isMaximalActiveSetTrace_iff {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} {L : List ((Fin n → ℝ) × Finset F)} :
     IsMaximalActiveSetTrace P f L ↔
@@ -976,18 +1021,22 @@ noncomputable def activeSetRun {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
   | 0, s => [s]
   | k + 1, s =>
     match activeSetNext rule s with | none => [s] | some s' => s :: activeSetRun rule k s'
+
 @[simp] lemma activeSetRun_zero {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : _root_.GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} (rule : ActiveSetPivotRule P f)
     (s : (Fin n → ℝ) × Finset F) : activeSetRun rule 0 s = [s] := by rfl
+
 lemma activeSetRun_succ {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : _root_.GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} (rule : ActiveSetPivotRule P f)
     (k : ℕ) (s : (Fin n → ℝ) × Finset F) : activeSetRun rule (k + 1) s =
     match activeSetNext rule s with | none => [s] | some s' => s :: activeSetRun rule k s' := by
   rfl
+
 @[simp] lemma head?_activeSetRun {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : _root_.GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} (rule : ActiveSetPivotRule P f)
     (k : ℕ) (s : (Fin n → ℝ) × Finset F) : (activeSetRun rule k s).head? = some s := by
   cases k <;> [rfl; (rw [activeSetRun_succ]; cases activeSetNext rule s <;> rfl)]
+
 @[simp] lemma activeSetRun_ne_nil {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : _root_.GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} (rule : ActiveSetPivotRule P f)
     (k : ℕ) (s : (Fin n → ℝ) × Finset F) : activeSetRun rule k s ≠ [] := by
@@ -1020,8 +1069,10 @@ theorem isActiveSetTrace_of_pivotRule {F : Type*} [Fintype F] [DecidableEq F] {n
 
 private def StateLt {F : Type*} {n : ℕ} (f : (Fin n → ℝ) → ℝ) (s s' : (Fin n → ℝ) × Finset F) :
     Prop := f s.1 < f s'.1 ∨ (s'.1 = s.1 ∧ s'.2.card < s.2.card)
+
 private lemma stateLt_irrefl {F : Type*} {n : ℕ} (f : (Fin n → ℝ) → ℝ)
     (s : (Fin n → ℝ) × Finset F) : ¬ StateLt f s s := by simp [StateLt]
+
 private lemma stateLt_trans {F : Type*} {n : ℕ} (f : (Fin n → ℝ) → ℝ)
     {s₁ s₂ s₃ : (Fin n → ℝ) × Finset F} (h₁₂ : StateLt f s₁ s₂) (h₂₃ : StateLt f s₂ s₃) :
     StateLt f s₁ s₃ := by
@@ -1030,6 +1081,7 @@ private lemma stateLt_trans {F : Type*} {n : ℕ} (f : (Fin n → ℝ) → ℝ)
   · rw [← heq₂] at hlt₁; exact Or.inl hlt₁
   · rw [heq₁] at hlt₂; exact Or.inl hlt₂
   · exact Or.inr ⟨heq₂.trans heq₁, hcard₂.trans hcard₁⟩
+
 private lemma isActiveSetTrace_mem_and_pairwise {F : Type*} [Fintype F] [DecidableEq F]
     {n : ℕ} {P : _root_.GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ}
     (hbdd : Bornology.IsBounded P.carrier) (hf : Differentiable ℝ f)
@@ -1052,6 +1104,7 @@ private lemma isActiveSetTrace_mem_and_pairwise {F : Type*} [Fintype F] [Decidab
     · rcases List.mem_cons.mp hu with rfl | hu'
       · exact hss'
       · exact stateLt_trans f hss' ((List.pairwise_cons.mp hpair_tail).1 u hu')
+
 private lemma activeSetRun_eq_of_next {F : Type*} [Fintype F] [DecidableEq F] {n : ℕ}
     {P : _root_.GeomHPolytope F n} {f : (Fin n → ℝ) → ℝ} (rule : ActiveSetPivotRule P f) :
     ∀ (L : List ((Fin n → ℝ) × Finset F)) (s₀ : (Fin n → ℝ) × Finset F), L.head? = some s₀ →
@@ -1220,9 +1273,11 @@ section Benchmarks
 private lemma unitCube_two_activeFacets_zero :
     (GeomHPolytope.unitCube 2).activeFacets 0 = {(0, true), (1, true)} := by
   ext ⟨i, b⟩; rcases i with ⟨_ | _ | _, hi⟩ <;> cases b <;> simp; omega
+
 private lemma unitCube_two_activeFacets_e0 :
     (GeomHPolytope.unitCube 2).activeFacets ![1, 0] = {(0, false), (1, true)} := by
   ext ⟨i, b⟩; rcases i with ⟨_ | _ | _, hi⟩ <;> cases b <;> simp; omega
+
 private lemma unitCube_two_activeFacets_one :
     (GeomHPolytope.unitCube 2).activeFacets (fun _ : Fin 2 ↦ 1) = {(0, false), (1, false)} := by
   ext ⟨i, b⟩; rcases i with ⟨_ | _ | _, hi⟩ <;> cases b <;> simp; omega

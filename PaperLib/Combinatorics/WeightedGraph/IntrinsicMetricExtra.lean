@@ -74,8 +74,11 @@ lemma isPseudoMetric_iff (ρ : V → V → ℝ) :
 section Projections
 variable {ρ : V → V → ℝ}
 lemma IsPseudoMetric.self (hρ : IsPseudoMetric ρ) (x : V) : ρ x x = 0 := hρ.1 x
+
 lemma IsPseudoMetric.nonneg (hρ : IsPseudoMetric ρ) (x y : V) : 0 ≤ ρ x y := hρ.2.1 x y
+
 lemma IsPseudoMetric.symm (hρ : IsPseudoMetric ρ) (x y : V) : ρ x y = ρ y x := hρ.2.2.1 x y
+
 lemma IsPseudoMetric.triangle (hρ : IsPseudoMetric ρ) (x y z : V) :
     ρ x z ≤ ρ x y + ρ y z := hρ.2.2.2 x y z
 

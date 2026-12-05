@@ -47,23 +47,27 @@ variable {X : Type v}
 /-- Exel's monoid `ExelMonoid G` is an `InverseMonoid`. -/
 noncomputable instance instInverseMonoidExelMonoid {G : Type u} [Group G] :
     InverseMonoid (ExelMonoid G) := {}
+
 /-- Domain in `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ`. -/
 @[grind =] theorem partialPermOp_dom (f : (PartialPerm X)ᵐᵒᵖ) :
     (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).dom f =
       MulOpposite.op (PartialPerm.partialId f.unop.dom) := by
   rw [ofInverseSemigroup_dom]
   simpa only [MulOpposite.op_unop] using PartialPerm.star_op_mul_self f.unop
+
 /-- Range in `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ`. -/
 @[grind =] theorem partialPermOp_ran (f : (PartialPerm X)ᵐᵒᵖ) :
     (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).ran f =
       MulOpposite.op (PartialPerm.partialId f.unop.ran) := by
   rw [ofInverseSemigroup_ran]
   simpa only [MulOpposite.op_unop] using PartialPerm.op_mul_star_self f.unop
+
 /-- Composability in `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ`: `dom f = ran g`. -/
 theorem partialPermOp_comp_iff {f g : (PartialPerm X)ᵐᵒᵖ} :
     (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).Comp f g ↔ f.unop.dom = g.unop.ran := by
   rw [comp_iff_dom_eq_ran, partialPermOp_dom, partialPermOp_ran, MulOpposite.op_inj,
     PartialPerm.partialId_inj]
+
 /-- Identities in `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ` are the partial identities. -/
 theorem partialPermOp_isIdentity_iff {f : (PartialPerm X)ᵐᵒᵖ} :
     (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).IsIdentity f ↔
@@ -73,18 +77,21 @@ theorem partialPermOp_isIdentity_iff {f : (PartialPerm X)ᵐᵒᵖ} :
   refine ⟨fun h ↦ ⟨f.unop.dom, MulOpposite.unop_injective (by simpa only [MulOpposite.unop_op])⟩,
     ?_⟩
   rintro ⟨A, rfl⟩; simp only [MulOpposite.unop_op, PartialPerm.dom_partialId]
+
 /-- Pointwise identity characterization in `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ`. -/
 theorem partialPermOp_isIdentity_iff_eq {f : (PartialPerm X)ᵐᵒᵖ} :
     (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).IsIdentity f ↔
       ∀ x y : X, y ∈ f.unop.toPEquiv x → y = x := by
   rw [ofInverseSemigroup_isIdentity_iff, ← mem_idempotents_unop_iff,
     PartialPerm.mem_idempotents_iff_eq]
+
 /-- Underlying `PEquiv` of a composable product in `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ`. -/
 theorem partialPermOp_mul_toPEquiv {f g : (PartialPerm X)ᵐᵒᵖ}
     (h : (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).Comp f g) :
     ((ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).mul f g h).unop.toPEquiv =
       g.unop.toPEquiv.trans f.unop.toPEquiv := by
   rw [ofInverseSemigroup_mul]; exact PartialPerm.unop_mul_toPEquiv f g
+
 private lemma partialPerm_one_eq_partialId_univ :
     (1 : PartialPerm X) = PartialPerm.partialId Set.univ := by
   refine PartialPerm.ext_mem_iff fun x y ↦ ?_
@@ -94,13 +101,16 @@ private lemma partialPerm_one_eq_partialId_univ :
   exact ⟨fun ⟨e, he, hy⟩ ↦ ⟨trivial, (PartialPerm.mem_idempotents_iff_eq.mp he x y hy).symm⟩,
     fun ⟨_, hxy⟩ ↦ ⟨PartialPerm.partialId Set.univ, PartialPerm.partialId_mem_idempotents _,
       PartialPerm.mem_toPEquiv_partialId_iff.mpr ⟨trivial, hxy⟩⟩⟩
+
 /-- The unit `1 : (PartialPerm X)ᵐᵒᵖ` equals `MulOpposite.op (partialId Set.univ)`. -/
 theorem partialPermOp_one_eq :
     (1 : (PartialPerm X)ᵐᵒᵖ) = MulOpposite.op (PartialPerm.partialId Set.univ) :=
   MulOpposite.unop_injective (by rw [MulOpposite.unop_op]; exact partialPerm_one_eq_partialId_univ)
+
 /-- Domain of `(1 : (PartialPerm X)ᵐᵒᵖ).unop` is `Set.univ`. -/
 @[grind =] theorem partialPermOp_one_dom : (1 : (PartialPerm X)ᵐᵒᵖ).unop.dom = Set.univ := by
   rw [partialPermOp_one_eq, MulOpposite.unop_op, PartialPerm.dom_partialId]
+
 /-- An identity of `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ` equals `1` iff its domain is `univ`. -/
 theorem partialPermOp_eq_one_iff_dom_univ {e : (PartialPerm X)ᵐᵒᵖ}
     (he : (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ).IsIdentity e) :
@@ -108,20 +118,24 @@ theorem partialPermOp_eq_one_iff_dom_univ {e : (PartialPerm X)ᵐᵒᵖ}
   obtain ⟨A, rfl⟩ := partialPermOp_isIdentity_iff.mp he
   rw [partialPermOp_one_eq, MulOpposite.op_inj, PartialPerm.partialId_inj, MulOpposite.unop_op,
     PartialPerm.dom_partialId]
+
 /-- A partial groupoid homomorphism `φ : G → (PartialPerm X)ᵐᵒᵖ` is *covering* if the domains of
 the identity images cover `X`. -/
 def IsCoveringHom {G : Type u} (𝒢 : PartialGroupoid G) (φ : G → (PartialPerm X)ᵐᵒᵖ) : Prop :=
   𝒢.IsHom (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ) φ ∧
     ∀ x : X, ∃ e : G, 𝒢.IsIdentity e ∧ x ∈ (φ e).unop.dom
+
 /-- Definitional unfolding of `IsCoveringHom`. -/
 lemma isCoveringHom_def {G : Type u} (𝒢 : PartialGroupoid G) (φ : G → (PartialPerm X)ᵐᵒᵖ) :
     𝒢.IsCoveringHom φ = (𝒢.IsHom (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ) φ ∧
       ∀ x : X, ∃ e : G, 𝒢.IsIdentity e ∧ x ∈ (φ e).unop.dom) := rfl
+
 /-- Simp characterization of `IsCoveringHom`. -/
 @[simp, grind =] theorem isCoveringHom_iff {G : Type u} {𝒢 : PartialGroupoid G}
     {φ : G → (PartialPerm X)ᵐᵒᵖ} :
     𝒢.IsCoveringHom φ ↔ 𝒢.IsHom (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ) φ ∧
       ∀ x : X, ∃ e : G, 𝒢.IsIdentity e ∧ x ∈ (φ e).unop.dom := Iff.rfl
+
 /-- For a monotone homomorphism from an `InverseMonoid S` into `(PartialPerm X)ᵐᵒᵖ`, being
 covering is equivalent to preserving the unit `φ 1 = 1`. -/
 theorem isCoveringHom_iff_map_one {S : Type u} [InverseMonoid S] {φ : S → (PartialPerm X)ᵐᵒᵖ}
@@ -172,34 +186,44 @@ def ofActComp (act : G → (X ≃. X))
       simpa only [𝒢.mul_left_of_isIdentity he] using act_comp (𝒢.comp_of_isIdentity_self he)
     exact PartialPerm.mem_idempotents_iff_eq.mp
       (PartialPerm.ext htrans : (⟨act e⟩ : PartialPerm X) * ⟨act e⟩ = ⟨act e⟩) x y hy
+
 /-- Domain set `dom (act g)` of an arrow action. -/
 def domSet (β : GlobalGroupoidAction 𝒢 X) (g : G) : Set X := {x : X | (β.act g x).isSome}
+
 /-- Definitional unfolding of `domSet`. -/
 lemma domSet_def (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     β.domSet g = {x : X | (β.act g x).isSome} := rfl
+
 /-- Membership characterization for `domSet`. -/
 @[simp, grind =] theorem mem_domSet_iff {β : GlobalGroupoidAction 𝒢 X} {g : G} {x : X} :
     x ∈ β.domSet g ↔ ∃ y : X, y ∈ β.act g x := by
   rw [domSet_def, Set.mem_ofPred_eq, Option.isSome_iff_exists]; rfl
+
 /-- Range set `ran (act g)` of an arrow action. -/
 def ranSet (β : GlobalGroupoidAction 𝒢 X) (g : G) : Set X := {y : X | (β.act g).symm y |>.isSome}
+
 /-- Membership characterization for `ranSet`. -/
 @[simp, grind =] theorem mem_ranSet_iff {β : GlobalGroupoidAction 𝒢 X} {g : G} {y : X} :
     y ∈ β.ranSet g ↔ ∃ x : X, y ∈ β.act g x := by
   rw [ranSet, Set.mem_ofPred_eq, Option.isSome_iff_exists]
   exact exists_congr fun _ ↦ PEquiv.mem_iff_mem (β.act g)
+
 /-- Associated map `G → (PartialPerm X)ᵐᵒᵖ` sending `g ↦ MulOpposite.op ⟨β.act g⟩`. -/
 def toPartialPermOp (β : GlobalGroupoidAction 𝒢 X) (g : G) : (PartialPerm X)ᵐᵒᵖ :=
   MulOpposite.op ⟨β.act g⟩
+
 /-- Definitional unfolding of `toPartialPermOp`. -/
 lemma toPartialPermOp_def (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     β.toPartialPermOp g = MulOpposite.op ⟨β.act g⟩ := rfl
+
 /-- Domain of `(β.toPartialPermOp g).unop` equals `β.domSet g`. -/
 @[simp, grind =] lemma dom_unop_toPartialPermOp (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     (β.toPartialPermOp g).unop.dom = β.domSet g := rfl
+
 /-- Range of `(β.toPartialPermOp g).unop` equals `β.ranSet g`. -/
 @[simp, grind =] lemma ran_unop_toPartialPermOp (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     (β.toPartialPermOp g).unop.ran = β.ranSet g := rfl
+
 private lemma mem_act_inv_of_mem_act (β : GlobalGroupoidAction 𝒢 X) (g : G) {x y : X}
     (hy : y ∈ β.act g x) : x ∈ β.act (𝒢.inv g) y := by
   have hran : (β.act g).trans (β.act (𝒢.ran g)) = β.act g := by
@@ -210,6 +234,7 @@ private lemma mem_act_inv_of_mem_act (β : GlobalGroupoidAction 𝒢 X) (g : G) 
   obtain rfl : z = y := Option.some.inj (hzg.symm.trans hy)
   obtain ⟨x', hx', hy'⟩ := (PEquiv.mem_trans _ _ _ _).mp (by rw [hgg']; exact hzy)
   exact ((β.act g).inj hy' hy) ▸ hx'
+
 /-- Automatic inversion law: `act (g⁻¹) = (act g).symm`. -/
 @[simp, grind =] theorem act_inv (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     β.act (𝒢.inv g) = (β.act g).symm := by
@@ -217,6 +242,7 @@ private lemma mem_act_inv_of_mem_act (β : GlobalGroupoidAction 𝒢 X) (g : G) 
   change x ∈ β.act (𝒢.inv g) y ↔ x ∈ (β.act g).symm y; rw [PEquiv.mem_iff_mem]
   exact ⟨fun hx ↦ by simpa only [𝒢.inv_inv] using β.mem_act_inv_of_mem_act (𝒢.inv g) hx,
     β.mem_act_inv_of_mem_act g⟩
+
 /-- The domain of `act g` equals the domain of `act (d(g))`. -/
 theorem domSet_eq_domSet_dom (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     β.domSet g = β.domSet (𝒢.dom g) := by
@@ -232,12 +258,14 @@ theorem domSet_eq_domSet_dom (β : GlobalGroupoidAction 𝒢 X) (g : G) :
       simpa only [𝒢.mul_inv_self] using β.act_comp (𝒢.comp_inv_self g)
     obtain ⟨y, hy, _⟩ := (PEquiv.mem_trans _ _ _ _).mp (by rw [hcomp]; exact hz)
     exact ⟨y, hy⟩
+
 /-- The range of `act g` equals the domain of `act (r(g))`. -/
 theorem ranSet_eq_domSet_ran (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     β.ranSet g = β.domSet (𝒢.ran g) := by
   have h1 : β.ranSet g = β.domSet (𝒢.inv g) := by
     ext y; simp only [mem_ranSet_iff, mem_domSet_iff, β.act_inv, PEquiv.mem_iff_mem]
   rw [h1, β.domSet_eq_domSet_dom (𝒢.inv g), 𝒢.dom_inv]
+
 /-- Every global groupoid action yields a covering partial groupoid homomorphism. -/
 theorem isCoveringHom_toPartialPermOp (β : GlobalGroupoidAction 𝒢 X) :
     𝒢.IsCoveringHom β.toPartialPermOp := by
@@ -248,6 +276,7 @@ theorem isCoveringHom_toPartialPermOp (β : GlobalGroupoidAction 𝒢 X) :
       β.domSet_eq_domSet_dom g, β.ranSet_eq_domSet_ran h, 𝒢.comp_iff_dom_eq_ran.mp hgh]
   refine ⟨hcomp, MulOpposite.unop_injective (PartialPerm.ext ?_)⟩
   rw [PartialGroupoid.partialPermOp_mul_toPEquiv hcomp]; exact β.act_comp hgh
+
 /-- **Nystedt's correspondence**: global groupoid actions of `𝒢` on `X` are equivalent to covering
 partial groupoid homomorphisms `𝒢 → (PartialPerm X)ᵐᵒᵖ`. -/
 def equivCoveringHom (𝒢 : PartialGroupoid G) (X : Type v) :
@@ -263,25 +292,30 @@ def equivCoveringHom (𝒢 : PartialGroupoid G) (X : Type v) :
         exact congrArg (fun p : (PartialPerm X)ᵐᵒᵖ ↦ p.unop.toPEquiv) hm }
   left_inv _ := GlobalGroupoidAction.ext (funext fun _ ↦ rfl)
   right_inv _ := Subtype.ext (funext fun _ ↦ rfl)
+
 /-- Forward evaluation of `equivCoveringHom`. -/
 @[simp, grind =] lemma equivCoveringHom_apply (β : GlobalGroupoidAction 𝒢 X) (g : G) :
     (equivCoveringHom 𝒢 X β).1 g = MulOpposite.op ⟨β.act g⟩ := rfl
+
 /-- Inverse evaluation of `equivCoveringHom`. -/
 @[simp, grind =] lemma equivCoveringHom_symm_act
     (φ : {φ : G → (PartialPerm X)ᵐᵒᵖ // 𝒢.IsCoveringHom φ}) (g : G) :
     ((equivCoveringHom 𝒢 X).symm φ).act g = (φ.1 g).unop.toPEquiv := rfl
+
 /-- A global groupoid action is *inductive* if `β.toPartialPermOp` is an inductive homomorphism. -/
 def IsInductive [PartialOrder G] (hI : 𝒢.IsInductiveGroupoid)
     (β : GlobalGroupoidAction 𝒢 X) : Prop :=
   𝒢.IsInductiveHom (PartialGroupoid.ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ) hI
     (PartialGroupoid.ofInverseSemigroup_isInductiveGroupoid_of_pseudogroup (PartialPerm X)ᵐᵒᵖ)
     β.toPartialPermOp
+
 /-- Definitional unfolding of `GlobalGroupoidAction.IsInductive`. -/
 lemma isInductive_def [PartialOrder G] (hI : 𝒢.IsInductiveGroupoid)
     (β : GlobalGroupoidAction 𝒢 X) :
     β.IsInductive hI = 𝒢.IsInductiveHom (PartialGroupoid.ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ) hI
       (PartialGroupoid.ofInverseSemigroup_isInductiveGroupoid_of_pseudogroup (PartialPerm X)ᵐᵒᵖ)
       β.toPartialPermOp := rfl
+
 /-- Characterization of inductive global actions: monotonicity of `act` plus preservation of binary
 identity meets as intersections of identity domains. -/
 theorem isInductive_iff [PartialOrder G] (hI : 𝒢.IsInductiveGroupoid)
@@ -340,6 +374,7 @@ noncomputable def monoidHomPartialPermOpEquivUnitalInductiveHom [PartialOrder S]
       (fun a b ↦ (Pseudogroup.le_iff_eq_mul_star_self a b).trans naturalLE_iff.symm)).mpr φ.2.1⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Unital inductive homomorphisms into `(PartialPerm X)ᵐᵒᵖ` are equivalent to covering inductive
 homomorphisms on any `InverseMonoid S`. -/
 noncomputable def unitalInductiveHomEquivCoveringInductiveHom [PartialOrder S]
@@ -361,6 +396,7 @@ noncomputable def unitalInductiveHomEquivCoveringInductiveHom [PartialOrder S]
       φ.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Covering inductive homomorphisms into `(PartialPerm X)ᵐᵒᵖ` are equivalent to inductive global
 groupoid actions of `ofInverseSemigroup S` on `X`. -/
 noncomputable def coveringInductiveHomEquivInductiveGlobalAction [PartialOrder S]
@@ -377,6 +413,7 @@ noncomputable def coveringInductiveHomEquivInductiveGlobalAction [PartialOrder S
   invFun β := ⟨β.1.toPartialPermOp, β.2, β.1.isCoveringHom_toPartialPermOp⟩
   left_inv _ := rfl
   right_inv _ := Subtype.ext (GlobalGroupoidAction.ext (funext fun _ ↦ rfl))
+
 /-- **Four-way equivalence on inverse monoids**: `S →* (PartialPerm X)ᵐᵒᵖ` is equivalent to
 inductive global groupoid actions of `ofInverseSemigroup S` on `X`. -/
 noncomputable def monoidHomEquivInductiveGlobalActionOfLe [PartialOrder S]
@@ -396,10 +433,12 @@ noncomputable def monoidHomEquivInductiveGlobalAction (S : Type u) [InverseMonoi
         @GlobalGroupoidAction.IsInductive S (ofInverseSemigroup S) X (naturalPartialOrder S)
           (ofInverseSemigroup_isInductiveGroupoid S) β} :=
   @monoidHomEquivInductiveGlobalActionOfLe S _ X (naturalPartialOrder S) (fun _ _ ↦ Iff.rfl)
+
 /-- Forward evaluation of `monoidHomEquivInductiveGlobalAction`. -/
 @[simp, grind =] lemma monoidHomEquivInductiveGlobalAction_apply {S : Type u} [InverseMonoid S]
     {X : Type v} (f : S →* (PartialPerm X)ᵐᵒᵖ) (s : S) :
     (monoidHomEquivInductiveGlobalAction S X f).1.act s = (f s).unop.toPEquiv := rfl
+
 /-- Inverse evaluation of `monoidHomEquivInductiveGlobalAction`. -/
 @[simp, grind =] lemma monoidHomEquivInductiveGlobalAction_symm_apply {S : Type u}
     [InverseMonoid S] {X : Type v}
@@ -417,6 +456,7 @@ theorem exelMonoid_int_isInductiveGroupoid :
       (ofInverseSemigroup (ExelMonoid (Multiplicative ℤ)))
       (naturalPartialOrder (ExelMonoid (Multiplicative ℤ))) :=
   ofInverseSemigroup_isInductiveGroupoid (ExelMonoid (Multiplicative ℤ))
+
 /-- Negative `[Nontrivial]` witness for `IsOrderedGroupoid`: `ofGroup (Multiplicative ℤ)` with the
 standard order on `ℤ` violates `(OG1)`. -/
 theorem not_isOrderedGroupoid_multiplicative_int_stdOrder :
@@ -429,6 +469,7 @@ theorem not_isOrderedGroupoid_multiplicative_int_stdOrder :
   have hinv := @IsOrderedGroupoid.inv_mono _ _ inst hOG _ _ hle
   rw [ofGroup_inv, ofGroup_inv] at hinv
   change (0 : ℤ) ≤ (-1 : ℤ) at hinv; omega
+
 /-- Discrete partial groupoid on `Bool` (`mul? a b = some a` iff `a = b`). -/
 def discreteBoolGroupoid : PartialGroupoid Bool where
   mul? a b := if a = b then some a else none
@@ -441,6 +482,7 @@ def discreteBoolGroupoid : PartialGroupoid Bool where
       fun b hb ↦ by cases a <;> cases b <;> simp_all⟩, by simp⟩,
     ⟨a, ⟨fun b hb ↦ by cases a <;> cases b <;> simp_all,
       fun b hb ↦ by cases a <;> cases b <;> simp_all⟩, by simp⟩⟩
+
 /-- Separation witness on `[Nontrivial]` `Bool`: under equality order, `discreteBoolGroupoid` is
 ordered yet not inductive (`false` and `true` have no common lower bound). -/
 theorem discreteBoolGroupoid_isOrdered_not_isInductive :
@@ -463,6 +505,7 @@ theorem discreteBoolGroupoid_isOrdered_not_isInductive :
     (discreteBoolGroupoid.isIdentity_iff_eq_dom.mpr (hdom false).symm)
     (discreteBoolGroupoid.isIdentity_iff_eq_dom.mpr (hdom true).symm)
   exact Bool.noConfusion (hmf.symm.trans hmt)
+
 /-- Negative witness for `IsCoveringHom`: on any nonempty `X`, the constant empty map
 `g ↦ MulOpposite.op ⟨⊥⟩` is an inductive groupoid homomorphism yet not covering. -/
 theorem constBot_isInductiveHom_not_isCoveringHom {G : Type u} (𝒢 : PartialGroupoid G)
@@ -491,6 +534,7 @@ theorem constBot_isInductiveHom_not_isCoveringHom {G : Type u} (𝒢 : PartialGr
       (fun a b ↦ (Pseudogroup.le_iff_eq_mul_star_self a b).trans naturalLE_iff.symm), hbot_mul]
   · obtain ⟨x⟩ := ‹Nonempty X›; obtain ⟨_, _, hx⟩ := hcov.2 x
     rw [MulOpposite.unop_op, hbot_dom] at hx; exact hx
+
 /-- Canonical inductive global action of `ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ` on `X`. -/
 noncomputable def selfGlobalAction (X : Type v) :
     GlobalGroupoidAction (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ) X :=
@@ -498,21 +542,26 @@ noncomputable def selfGlobalAction (X : Type v) :
     (fun x ↦ ⟨1, ofInverseSemigroup_isIdentity_iff.mpr (by rw [mem_idempotents_iff, mul_one]),
       by change x ∈ (1 : (PartialPerm X)ᵐᵒᵖ).unop.dom; rw [partialPermOp_one_dom]; trivial⟩)
     (fun {_ _} hfg ↦ (partialPermOp_mul_toPEquiv hfg).symm)
+
 /-- `selfGlobalAction X` is an inductive global groupoid action for every `X`. -/
 theorem selfGlobalAction_isInductive (X : Type v) :
     (selfGlobalAction X).IsInductive
       (ofInverseSemigroup_isInductiveGroupoid_of_pseudogroup (PartialPerm X)ᵐᵒᵖ) :=
   isInductiveHom_id (ofInverseSemigroup (PartialPerm X)ᵐᵒᵖ)
     (ofInverseSemigroup_isInductiveGroupoid_of_pseudogroup (PartialPerm X)ᵐᵒᵖ)
+
 /-- Auxiliary partial action on `Bool` mapping `⊥` to `⊥` and every nonempty bijection to `id`. -/
 noncomputable def nonInductiveAct (f : (PartialPerm Bool)ᵐᵒᵖ) : Bool ≃. Bool := by
   classical exact if f = MulOpposite.op ⟨⊥⟩ then ⊥ else PEquiv.refl Bool
+
 private lemma nonInductiveAct_of_eq {f : (PartialPerm Bool)ᵐᵒᵖ}
     (hf : f = MulOpposite.op ⟨⊥⟩) : nonInductiveAct f = ⊥ := by
   classical simp [nonInductiveAct, hf]
+
 private lemma nonInductiveAct_of_ne {f : (PartialPerm Bool)ᵐᵒᵖ}
     (hf : f ≠ MulOpposite.op ⟨⊥⟩) : nonInductiveAct f = PEquiv.refl Bool := by
   classical simp [nonInductiveAct, hf]
+
 /-- Sharpness witness on `[Nontrivial]` `Bool`: sending `⊥ ↦ ⊥` and every nonempty bijection to
 `PEquiv.refl Bool` is a covering, monotone, unital `GlobalGroupoidAction` failing `IsInductive`. -/
 noncomputable def nonInductiveActionBool :
@@ -554,6 +603,7 @@ noncomputable def nonInductiveActionBool :
           nonInductiveAct_of_eq (hmul_eq.mpr hg), PEquiv.bot_trans]
       · rw [nonInductiveAct_of_ne hg, nonInductiveAct_of_ne (fun h ↦ hg (hfg_eq.mp h)),
           nonInductiveAct_of_ne (fun h ↦ hg (hmul_eq.mp h)), PEquiv.refl_trans])
+
 /-- `nonInductiveActionBool` is monotone (`IsOrderedHom`) yet NOT `IsInductive`: it fails to
 preserve the binary meet `partialId {false} ∧ partialId {true} = ⊥`. -/
 theorem nonInductiveActionBool_monotone_and_not_isInductive :

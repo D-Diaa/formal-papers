@@ -102,6 +102,7 @@ theorem isPLocalAddGroup_iff_of_addEquiv {p : ℕ} {A B : Type*} [AddCommGroup A
 theorem isPLocalAddGroup_of_subsingleton (p : ℕ) (A : Type*) [AddCommGroup A] [Subsingleton A] :
     IsPLocalAddGroup p A :=
   fun _ _ _ ↦ ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun a ↦ ⟨a, Subsingleton.elim _ _⟩⟩
+
 /-- The localized ring $\mathbb{Z}_{(p)}$ (`BrownPeterson.IntLocalAtPrime p`) is $p$-local. -/
 theorem isPLocalAddGroup_intLocalAtPrime (p : ℕ) [Fact p.Prime] :
     IsPLocalAddGroup p (BrownPeterson.IntLocalAtPrime p) := fun q hq hqp ↦ by
@@ -112,15 +113,18 @@ theorem isPLocalAddGroup_intLocalAtPrime (p : ℕ) [Fact p.Prime] :
     simpa only [← mul_assoc, Units.inv_mul, one_mul] using
       congrArg (fun x : BrownPeterson.IntLocalAtPrime p ↦ ↑u⁻¹ * x) hmul
   · dsimp only; rw [nsmul_eq_mul, ← hu, ← mul_assoc, Units.mul_inv, one_mul]
+
 /-- The rational numbers `ℚ` form a rational (uniquely divisible) additive abelian group. -/
 theorem isRationalAddGroup_rat : IsRationalAddGroup ℚ := fun n hn ↦ by
   have hn0 : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   refine ⟨fun a b hab ↦ mul_left_cancel₀ hn0 (by simpa only [nsmul_eq_mul] using hab),
     fun b ↦ ⟨(n : ℚ)⁻¹ * b, ?_⟩⟩
   dsimp only; rw [nsmul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hn0, one_mul]
+
 /-- The rational numbers `ℚ` are $p$-local for every `p : ℕ`. -/
 theorem isPLocalAddGroup_rat (p : ℕ) : IsPLocalAddGroup p ℚ :=
   fun q hq _ ↦ isRationalAddGroup_rat q hq.pos
+
 /-- Concrete `[Nontrivial]` negative witness: `ℤ` is not $p$-local for any `p : ℕ`. -/
 theorem not_isPLocalAddGroup_int (p : ℕ) : ¬ IsPLocalAddGroup p ℤ := fun h ↦ by
   by_cases hp2 : p = 2
@@ -130,19 +134,23 @@ theorem not_isPLocalAddGroup_int (p : ℕ) : ¬ IsPLocalAddGroup p ℤ := fun h 
   · obtain ⟨a, ha⟩ := (h 2 Nat.prime_two (by omega)).2 1
     have : (2 : ℤ) * a = 1 := by simpa only [nsmul_eq_mul, Nat.cast_ofNat] using ha
     omega
+
 /-- Concrete `[Nontrivial]` negative witness: `ℤ` is not a rational additive group. -/
 theorem not_isRationalAddGroup_int : ¬ IsRationalAddGroup ℤ := fun h ↦ by
   obtain ⟨a, ha⟩ := (h 2 (by omega)).2 1
   have : (2 : ℤ) * a = 1 := by simpa only [nsmul_eq_mul, Nat.cast_ofNat] using ha
   omega
+
 /-- Concrete `[Nontrivial]` positive witness: `ZMod p` is a torsion group for `p ≠ 0`. -/
 theorem isTorsionAddGroup_zmod (p : ℕ) [NeZero p] : IsTorsionAddGroup (ZMod p) := fun a ↦
   ⟨p, NeZero.pos p, by rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]⟩
+
 /-- Concrete `[Nontrivial]` negative witness: `ℤ` is not a torsion group. -/
 theorem not_isTorsionAddGroup_int : ¬ IsTorsionAddGroup ℤ := fun h ↦ by
   obtain ⟨n, hn, h0⟩ := h 1
   have : (n : ℤ) = 0 := by simpa only [nsmul_eq_mul, mul_one] using h0
   omega
+
 /-- **Disjoint-prime rationality**: an abelian group that is both $p$-local and $q$-local for
 distinct `p ≠ q` is rational (uniquely divisible by every `n > 0`). -/
 theorem isRationalAddGroup_of_isPLocalAddGroup_of_ne {p q : ℕ} (hpq : p ≠ q)
@@ -160,12 +168,14 @@ theorem isRationalAddGroup_of_isPLocalAddGroup_of_ne {p q : ℕ} (hpq : p ≠ q)
       have heq : (fun a : A ↦ (r * k) • a) =
           (fun a : A ↦ r • a) ∘ (fun a : A ↦ k • a) := funext (mul_smul r k)
       rw [heq]; exact hr_bij.comp (ih k (lt_mul_of_one_lt_left hk_pos hr.one_lt) hk_pos)
+
 /-- A uniquely divisible torsion abelian group is `Subsingleton`. -/
 theorem subsingleton_of_isRationalAddGroup_of_isTorsionAddGroup {A : Type*} [AddCommGroup A]
     (hrat : IsRationalAddGroup A) (htors : IsTorsionAddGroup A) : Subsingleton A := by
   have hzero : ∀ a : A, a = 0 := fun a ↦ by
     obtain ⟨n, hn, hna⟩ := htors a; exact (hrat n hn).1 (hna.trans (smul_zero n).symm)
   exact ⟨fun a b ↦ (hzero a).trans (hzero b).symm⟩
+
 /-- A torsion abelian group that is both $p$-local and $q$-local for `p ≠ q` is `Subsingleton`. -/
 theorem subsingleton_of_isPLocalAddGroup_of_ne_of_isTorsionAddGroup {p q : ℕ} (hpq : p ≠ q)
     {A : Type*} [AddCommGroup A] (hp : IsPLocalAddGroup p A) (hq : IsPLocalAddGroup q A)
@@ -195,6 +205,7 @@ theorem isIso_nsmul_id_of_isZLocalizedAtPrime_of_ne {C : Type*} [Category* C] [P
       have hcomp : (r * k) • 𝟙 X = (r • 𝟙 X) ≫ (k • 𝟙 X) := by
         rw [Preadditive.nsmul_comp, Preadditive.comp_nsmul, id_comp, ← mul_smul]
       rw [hcomp]; infer_instance
+
 /-- In any preadditive category `C`, a torsion object (`∃ m > 0, m • 𝟙 X = 0`) that is both
 $\mathbb{Z}_{(p)}$-local and $\mathbb{Z}_{(q)}$-local for `p ≠ q` is a zero object. -/
 theorem isZero_of_isZLocalizedAtPrime_of_ne_of_torsion {C : Type*} [Category* C] [Preadditive C]
@@ -220,6 +231,7 @@ private lemma enat_coe_succ_le_of_lt {a : ℕ} {b : ℕ∞} (h : (a : ℕ∞) < 
   match b, h with
   | ⊤, _ => le_top
   | (c : ℕ), h => Nat.cast_le.2 (Nat.succ_le_of_lt (Nat.cast_lt.1 h))
+
 private lemma enat_two_le_of_one_le_of_ne_one {x : ℕ∞} (h1 : 1 ≤ x) (hne : x ≠ 1) :
     ((2 : ℕ) : ℕ∞) ≤ x :=
   match x, h1, hne with
@@ -645,6 +657,7 @@ spectra. -/
     (hPmod : chromaticTowerENat p ⊤ ≤ P) : pLocalPrincipalThick p X ≤ P ↔ P X := by
   rw [pLocalPrincipalThick_def, pLocalThickClosure_le_iff p hP hPmod]
   exact ⟨fun h ↦ h X rfl, fun h _ hY ↦ hY ▸ h⟩
+
 /-- Any spectrum in `chromaticTowerENat p n \ chromaticTowerENat p (n + 1)` generates
 `chromaticTowerENat p n` as a $p$-local thick subcategory. -/
 @[megatheorem_corollary] theorem pLocalPrincipalThick_eq_chromaticTowerENat_of_mem_diff {n : ℕ}
@@ -663,12 +676,14 @@ spectra. -/
     have hsucc := enat_coe_succ_le_of_lt (lt_of_le_of_ne hnk (Ne.symm hne))
     exact hnot (chromaticTowerENat_antitone p hsucc X (hk ▸ pLocalPrincipalThick_self p X))
   exact hk.trans (congrArg (chromaticTowerENat p) heq)
+
 /-- Every `H(ℤ/p)`-acyclic finite spectrum generates `chromaticTowerENat p ⊤` $p$-locally. -/
 @[megatheorem_corollary] theorem pLocalPrincipalThick_eq_top_of_mem_top {X : SymmetricSpectrum}
     (hmem : chromaticTowerENat p ⊤ X) : pLocalPrincipalThick p X = chromaticTowerENat p ⊤ :=
   le_antisymm
     ((pLocalPrincipalThick_le_iff p (isStableThick_chromaticTowerENat p ⊤) le_rfl).2 hmem)
     (chromaticTowerENat_top_le_pLocalPrincipalThick p X)
+
 /-- Every $p$-local chromatic stage `chromaticTowerENat p n` is $p$-locally principal. -/
 @[megatheorem_corollary] theorem exists_pLocalPrincipalThick_eq_chromaticTowerENat (n : ℕ∞) :
     ∃ X : SymmetricSpectrum, IsFiniteSpectrum X ∧
@@ -691,24 +706,29 @@ section MaximalTorsionAndSeparations
     IsStableThick maximalTorsionIdeal :=
   (@chromaticTowerENat_one 2 ⟨Nat.prime_two⟩) ▸
     @isStableThick_chromaticTowerENat 2 ⟨Nat.prime_two⟩ 1
+
 /-- `maximalTorsionIdeal` is a prime thick smash ideal of finite symmetric spectra. -/
 @[megatheorem_corollary] theorem isPrimeThickSmashIdeal_maximalTorsionIdeal :
     IsPrimeThickSmashIdeal maximalTorsionIdeal :=
   (@chromaticTowerENat_one 2 ⟨Nat.prime_two⟩) ▸
     @isPrimeThickSmashIdeal_chromaticTowerENat 2 ⟨Nat.prime_two⟩ 1 le_rfl
+
 /-- Genuine prime counterexample: `chromaticTowerENat 2 2` is a prime thick smash ideal. -/
 @[megatheorem_corollary] theorem isPrimeThickSmashIdeal_chromaticTowerENat_two_two :
     IsPrimeThickSmashIdeal (@chromaticTowerENat 2 ⟨Nat.prime_two⟩ 2) :=
   @isPrimeThickSmashIdeal_chromaticTowerENat 2 ⟨Nat.prime_two⟩ 2 (by decide)
+
 /-- Genuine strict inclusion `chromaticTowerENat 2 2 < maximalTorsionIdeal`. -/
 @[megatheorem_corollary] theorem chromaticTowerENat_two_two_lt_maximalTorsionIdeal :
     @chromaticTowerENat 2 ⟨Nat.prime_two⟩ 2 < maximalTorsionIdeal := by
   rw [← @chromaticTowerENat_one 2 ⟨Nat.prime_two⟩]
   exact (@chromaticTowerENat_lt_iff 2 ⟨Nat.prime_two⟩).2 (by decide)
+
 /-- Genuine prime separation: `chromaticTowerENat 2 2 ≠ maximalTorsionIdeal`. -/
 @[megatheorem_corollary] theorem chromaticTowerENat_two_two_ne_maximalTorsionIdeal :
     @chromaticTowerENat 2 ⟨Nat.prime_two⟩ 2 ≠ maximalTorsionIdeal :=
   chromaticTowerENat_two_two_lt_maximalTorsionIdeal.ne
+
 /-- Genuine prime separation: `chromaticTowerENat 2 ⊤ ≠ maximalTorsionIdeal`. -/
 @[megatheorem_corollary] theorem chromaticTowerENat_two_top_ne_maximalTorsionIdeal :
     @chromaticTowerENat 2 ⟨Nat.prime_two⟩ ⊤ ≠ maximalTorsionIdeal := by
@@ -904,6 +924,7 @@ include h
     P = IsFiniteSpectrum ∨
       ∃ n : Nat.Primes → ℕ∞, (∀ p, 1 ≤ n p) ∧ P = cheboluIdeal n := by
   simpa only [cheboluIdeal_def] using h.1 P hP hPfin
+
 /-- Under `HasCheboluGlobalClassification`, containment of Chebolu ideals with positive height
 profiles reverses the pointwise order on `Nat.Primes → ℕ∞`. -/
 @[megatheorem_corollary] theorem cheboluIdeal_le_iff {n m : Nat.Primes → ℕ∞}
@@ -923,12 +944,14 @@ profiles reverses the pointwise order on `Nat.Primes → ℕ∞`. -/
       · exact @chromaticTowerENat_antitone q.1 ⟨q.2⟩ _ _ le_top X (hXout q hqp)
     exact hXnot (@chromaticTowerENat_antitone p.1 ⟨p.2⟩ _ _ hkm X
       ((mem_cheboluIdeal_iff m X).1 (hle X hXn) p))
+
 /-- Under `HasCheboluGlobalClassification`, `cheboluIdeal` is injective on positive profiles. -/
 @[megatheorem_corollary] theorem cheboluIdeal_eq_iff {n m : Nat.Primes → ℕ∞}
     (hn : ∀ p, 1 ≤ n p) (hm : ∀ p, 1 ≤ m p) : cheboluIdeal n = cheboluIdeal m ↔ n = m :=
   ⟨fun heq ↦ funext fun p ↦
       le_antisymm ((h.cheboluIdeal_le_iff hm).1 heq.ge p) ((h.cheboluIdeal_le_iff hn).1 heq.le p),
     fun heq ↦ heq ▸ rfl⟩
+
 /-- **Disjoint-prime contractibility** on `TauCeti.SymmetricSpectrum`: any spectrum in
 `globalTorsionSubcat p i ⊓ globalTorsionSubcat q j` for `p ≠ q` is stably contractible. -/
 @[megatheorem_corollary] theorem isStablyContractible_of_globalTorsion {p q : Nat.Primes}
@@ -938,6 +961,7 @@ profiles reverses the pointwise order on `Nat.Primes → ℕ∞`. -/
     rw [← globalTorsionSubcat_inf_eq_bot_of_ne hpq i j]; exact ⟨hXp, hXq⟩
   exact h.2.2.2.1 X (cheboluIdeal_le_isFiniteSpectrum _ X hbot)
     ((mem_cheboluIdeal_iff _ X).1 hbot)
+
 /-- **Global Balmer Prime Classification on `TauCeti.SymmetricSpectrum`**: the prime thick smash
 ideals of finite symmetric spectra are precisely `chromaticTowerENat p k` (`1 ≤ k ≤ ⊤`). -/
 @[megatheorem_corollary] theorem isPrimeThickSmashIdeal_iff (P : ObjectProperty SymmetricSpectrum) :

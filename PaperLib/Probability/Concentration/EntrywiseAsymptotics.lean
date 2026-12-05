@@ -63,73 +63,93 @@ abbrev RandomTensorSeq (Ω : Type u) (V : Type*) (s : ℕ) : Type _ :=
 
 /-- Lift a sequence of random scalars `c : ℕ → Ω → V` to an order-`0` random tensor sequence. -/
 def scalarSeqOf (c : ℕ → Ω → V) : RandomTensorSeq Ω V 0 := fun n ω _ ↦ c n ω
+
 theorem scalarSeqOf_def (c : ℕ → Ω → V) : scalarSeqOf c = fun n ω _ ↦ c n ω := by rfl
+
 @[simp] theorem scalarSeqOf_apply (c : ℕ → Ω → V) (n : ℕ) (ω : Ω) (α : Fin 0 → Fin n) :
     scalarSeqOf c n ω α = c n ω := by rfl
 
 /-- Project an order-`0` random tensor sequence to its underlying scalar sequence. -/
 def toScalarSeq (x : RandomTensorSeq Ω V 0) (n : ℕ) (ω : Ω) : V := x n ω Fin.elim0
+
 theorem toScalarSeq_def (x : RandomTensorSeq Ω V 0) :
     toScalarSeq x = fun n ω ↦ x n ω Fin.elim0 := by rfl
+
 @[simp] theorem toScalarSeq_apply (x : RandomTensorSeq Ω V 0) (n : ℕ) (ω : Ω) :
     toScalarSeq x n ω = x n ω Fin.elim0 := by rfl
+
 theorem toScalarSeq_scalarSeqOf (c : ℕ → Ω → V) (n : ℕ) (ω : Ω) :
     toScalarSeq (scalarSeqOf c) n ω = c n ω := by rfl
+
 @[simp] theorem scalarSeqOf_toScalarSeq (x : RandomTensorSeq Ω V 0) :
     scalarSeqOf (toScalarSeq x) = x := by
   funext n ω α; rw [scalarSeqOf_apply, toScalarSeq_apply, Subsingleton.elim α Fin.elim0]
 
 /-- Constant deterministic order-`0` random tensor sequence equal to `v : V`. -/
 def constTensorSeq (v : V) : RandomTensorSeq Ω V 0 := fun _ _ _ ↦ v
+
 theorem constTensorSeq_def (v : V) :
     (constTensorSeq v : RandomTensorSeq Ω V 0) = fun _ _ _ ↦ v := by rfl
+
 @[simp] theorem constTensorSeq_apply (v : V) (n : ℕ) (ω : Ω) (α : Fin 0 → Fin n) :
     (constTensorSeq v : RandomTensorSeq Ω V 0) n ω α = v := by rfl
 
 /-- Lift a sequence of random `n`-vectors to an order-`1` random tensor sequence. -/
 def vecSeqOf (v : ∀ n : ℕ, Ω → Fin n → V) : RandomTensorSeq Ω V 1 := fun n ω α ↦ v n ω (α 0)
+
 theorem vecSeqOf_def (v : ∀ n : ℕ, Ω → Fin n → V) :
     vecSeqOf v = fun n ω α ↦ v n ω (α 0) := by rfl
+
 @[simp] theorem vecSeqOf_apply (v : ∀ n : ℕ, Ω → Fin n → V) (n : ℕ) (ω : Ω)
     (α : Fin 1 → Fin n) : vecSeqOf v n ω α = v n ω (α 0) := by rfl
 
 /-- Lift a sequence of random `n × n` matrices to an order-`2` random tensor sequence. -/
 def matSeqOf (A : ∀ n : ℕ, Ω → Fin n → Fin n → V) : RandomTensorSeq Ω V 2 :=
   fun n ω α ↦ A n ω (α 0) (α 1)
+
 theorem matSeqOf_def (A : ∀ n : ℕ, Ω → Fin n → Fin n → V) :
     matSeqOf A = fun n ω α ↦ A n ω (α 0) (α 1) := by rfl
+
 @[simp] theorem matSeqOf_apply (A : ∀ n : ℕ, Ω → Fin n → Fin n → V) (n : ℕ) (ω : Ω)
     (α : Fin 2 → Fin n) : matSeqOf A n ω α = A n ω (α 0) (α 1) := by rfl
 
 /-- Entrywise sum of two random tensor sequences of order `s`. -/
 def addTensorSeq [Add V] {s : ℕ} (x y : RandomTensorSeq Ω V s) : RandomTensorSeq Ω V s :=
   fun n ω α ↦ x n ω α + y n ω α
+
 theorem addTensorSeq_def [Add V] {s : ℕ} (x y : RandomTensorSeq Ω V s) :
     addTensorSeq x y = fun n ω α ↦ x n ω α + y n ω α := by rfl
+
 @[simp] theorem addTensorSeq_apply [Add V] {s : ℕ} (x y : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω)
     (α : Fin s → Fin n) : addTensorSeq x y n ω α = x n ω α + y n ω α := by rfl
 
 /-- Entrywise difference of two random tensor sequences of order `s`. -/
 def subTensorSeq [Sub V] {s : ℕ} (x y : RandomTensorSeq Ω V s) : RandomTensorSeq Ω V s :=
   fun n ω α ↦ x n ω α - y n ω α
+
 theorem subTensorSeq_def [Sub V] {s : ℕ} (x y : RandomTensorSeq Ω V s) :
     subTensorSeq x y = fun n ω α ↦ x n ω α - y n ω α := by rfl
+
 @[simp] theorem subTensorSeq_apply [Sub V] {s : ℕ} (x y : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω)
     (α : Fin s → Fin n) : subTensorSeq x y n ω α = x n ω α - y n ω α := by rfl
 
 /-- Entrywise negation of a random tensor sequence of order `s`. -/
 def negTensorSeq [Neg V] {s : ℕ} (x : RandomTensorSeq Ω V s) : RandomTensorSeq Ω V s :=
   fun n ω α ↦ -x n ω α
+
 theorem negTensorSeq_def [Neg V] {s : ℕ} (x : RandomTensorSeq Ω V s) :
     negTensorSeq x = fun n ω α ↦ -x n ω α := by rfl
+
 @[simp] theorem negTensorSeq_apply [Neg V] {s : ℕ} (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω)
     (α : Fin s → Fin n) : negTensorSeq x n ω α = -x n ω α := by rfl
 
 /-- Entrywise scalar multiplication of a random tensor sequence of order `s`. -/
 def smulTensorSeq {𝕜 : Type*} [SMul 𝕜 V] {s : ℕ} (c : 𝕜) (x : RandomTensorSeq Ω V s) :
     RandomTensorSeq Ω V s := fun n ω α ↦ c • x n ω α
+
 theorem smulTensorSeq_def {𝕜 : Type*} [SMul 𝕜 V] {s : ℕ} (c : 𝕜) (x : RandomTensorSeq Ω V s) :
     smulTensorSeq c x = fun n ω α ↦ c • x n ω α := by rfl
+
 @[simp] theorem smulTensorSeq_apply {𝕜 : Type*} [SMul 𝕜 V] {s : ℕ} (c : 𝕜)
     (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω) (α : Fin s → Fin n) :
     smulTensorSeq c x n ω α = c • x n ω α := by rfl
@@ -137,8 +157,10 @@ theorem smulTensorSeq_def {𝕜 : Type*} [SMul 𝕜 V] {s : ℕ} (c : 𝕜) (x :
 /-- Entrywise pairing of two random tensor sequences of the same order `s`. -/
 def prodTensorSeq {s : ℕ} (x : RandomTensorSeq Ω V₁ s) (y : RandomTensorSeq Ω V₂ s) :
     RandomTensorSeq Ω (V₁ × V₂) s := fun n ω α ↦ (x n ω α, y n ω α)
+
 theorem prodTensorSeq_def {s : ℕ} (x : RandomTensorSeq Ω V₁ s) (y : RandomTensorSeq Ω V₂ s) :
     prodTensorSeq x y = fun n ω α ↦ (x n ω α, y n ω α) := by rfl
+
 @[simp] theorem prodTensorSeq_apply {s : ℕ} (x : RandomTensorSeq Ω V₁ s)
     (y : RandomTensorSeq Ω V₂ s) (n : ℕ) (ω : Ω) (α : Fin s → Fin n) :
     prodTensorSeq x y n ω α = (x n ω α, y n ω α) := by rfl
@@ -146,8 +168,10 @@ theorem prodTensorSeq_def {s : ℕ} (x : RandomTensorSeq Ω V₁ s) (y : RandomT
 /-- Entrywise application of a map `φ : V → V'` across a random tensor sequence. -/
 def broadcastTensorSeq (φ : V → V') {s : ℕ} (x : RandomTensorSeq Ω V s) :
     RandomTensorSeq Ω V' s := fun n ω α ↦ φ (x n ω α)
+
 theorem broadcastTensorSeq_def (φ : V → V') {s : ℕ} (x : RandomTensorSeq Ω V s) :
     broadcastTensorSeq φ x = fun n ω α ↦ φ (x n ω α) := by rfl
+
 @[simp] theorem broadcastTensorSeq_apply (φ : V → V') {s : ℕ} (x : RandomTensorSeq Ω V s)
     (n : ℕ) (ω : Ω) (α : Fin s → Fin n) : broadcastTensorSeq φ x n ω α = φ (x n ω α) := by rfl
 
@@ -156,12 +180,15 @@ along `Fin.castAdd s₂` and `Fin.natAdd s₁`. -/
 def semicolonProd {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁) (y : RandomTensorSeq Ω V₂ s₂) :
     RandomTensorSeq Ω (V₁ × V₂) (s₁ + s₂) :=
   fun n ω α ↦ (x n ω (α ∘ Fin.castAdd s₂), y n ω (α ∘ Fin.natAdd s₁))
+
 theorem semicolonProd_def {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) : semicolonProd x y = fun n ω α ↦
       (x n ω (α ∘ Fin.castAdd s₂), y n ω (α ∘ Fin.natAdd s₁)) := by rfl
+
 @[simp] theorem semicolonProd_apply {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) (n : ℕ) (ω : Ω) (α : Fin (s₁ + s₂) → Fin n) :
     semicolonProd x y n ω α = (x n ω (α ∘ Fin.castAdd s₂), y n ω (α ∘ Fin.natAdd s₁)) := by rfl
+
 theorem semicolonProd_append {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) (n : ℕ) (ω : Ω) (α : Fin s₁ → Fin n) (β : Fin s₂ → Fin n) :
     semicolonProd x y n ω (Fin.append α β) = (x n ω α, y n ω β) := by
@@ -171,12 +198,15 @@ theorem semicolonProd_append {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁
 def outerProd (ψ : V₁ → V₂ → V') {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) : RandomTensorSeq Ω V' (s₁ + s₂) :=
   fun n ω α ↦ ψ (x n ω (α ∘ Fin.castAdd s₂)) (y n ω (α ∘ Fin.natAdd s₁))
+
 theorem outerProd_def (ψ : V₁ → V₂ → V') {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) : outerProd ψ x y = fun n ω α ↦
       ψ (x n ω (α ∘ Fin.castAdd s₂)) (y n ω (α ∘ Fin.natAdd s₁)) := by rfl
+
 @[simp] theorem outerProd_apply (ψ : V₁ → V₂ → V') {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) (n : ℕ) (ω : Ω) (α : Fin (s₁ + s₂) → Fin n) :
     outerProd ψ x y n ω α = ψ (x n ω (α ∘ Fin.castAdd s₂)) (y n ω (α ∘ Fin.natAdd s₁)) := by rfl
+
 theorem outerProd_append (ψ : V₁ → V₂ → V') {s₁ s₂ : ℕ} (x : RandomTensorSeq Ω V₁ s₁)
     (y : RandomTensorSeq Ω V₂ s₂) (n : ℕ) (ω : Ω) (α : Fin s₁ → Fin n) (β : Fin s₂ → Fin n) :
     outerProd ψ x y n ω (Fin.append α β) = ψ (x n ω α) (y n ω β) := by
@@ -186,9 +216,11 @@ theorem outerProd_append (ψ : V₁ → V₂ → V') {s₁ s₂ : ℕ} (x : Rand
 noncomputable def avgLast [AddCommMonoid V] [Module ℝ V] {s r : ℕ}
     (x : RandomTensorSeq Ω V (s + r)) : RandomTensorSeq Ω V s :=
   fun (n : ℕ) ω α ↦ ((1 : ℝ) / (n : ℝ) ^ r) • ∑ β : Fin r → Fin n, x n ω (Fin.append α β)
+
 theorem avgLast_def [AddCommMonoid V] [Module ℝ V] {s r : ℕ} (x : RandomTensorSeq Ω V (s + r)) :
     avgLast x = fun (n : ℕ) ω α ↦
       ((1 : ℝ) / (n : ℝ) ^ r) • ∑ β : Fin r → Fin n, x n ω (Fin.append α β) := by rfl
+
 @[simp] theorem avgLast_apply [AddCommMonoid V] [Module ℝ V] {s r : ℕ}
     (x : RandomTensorSeq Ω V (s + r)) (n : ℕ) (ω : Ω) (α : Fin s → Fin n) : avgLast x n ω α =
       ((1 : ℝ) / (n : ℝ) ^ r) • ∑ β : Fin r → Fin n, x n ω (Fin.append α β) := by rfl
@@ -197,12 +229,15 @@ theorem avgLast_def [AddCommMonoid V] [Module ℝ V] {s r : ℕ} (x : RandomTens
 noncomputable def entryPowAvg [SeminormedAddCommGroup V] (p : ℕ) {s : ℕ}
     (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ) ^ s) * ∑ α : Fin s → Fin n, ‖x n ω α‖ ^ p
+
 theorem entryPowAvg_def [SeminormedAddCommGroup V] (p : ℕ) {s : ℕ} (x : RandomTensorSeq Ω V s) :
     entryPowAvg p x =
       fun (n : ℕ) ω ↦ (1 / (n : ℝ) ^ s) * ∑ α : Fin s → Fin n, ‖x n ω α‖ ^ p := by rfl
+
 theorem entryPowAvg_apply [SeminormedAddCommGroup V] (p : ℕ) {s : ℕ}
     (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω) :
     entryPowAvg p x n ω = (1 / (n : ℝ) ^ s) * ∑ α : Fin s → Fin n, ‖x n ω α‖ ^ p := by rfl
+
 theorem entryPowAvg_nonneg [SeminormedAddCommGroup V] (p : ℕ) {s : ℕ}
     (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω) : 0 ≤ entryPowAvg p x n ω :=
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ pow_nonneg (norm_nonneg _) p)
@@ -211,24 +246,32 @@ theorem entryPowAvg_nonneg [SeminormedAddCommGroup V] (p : ℕ) {s : ℕ}
 noncomputable def entrySqAvg [SeminormedAddCommGroup V] {s : ℕ}
     (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ) ^ s) * ∑ α : Fin s → Fin n, ‖x n ω α‖ ^ 2
+
 theorem entrySqAvg_def [SeminormedAddCommGroup V] {s : ℕ} (x : RandomTensorSeq Ω V s) :
     entrySqAvg x =
       fun (n : ℕ) ω ↦ (1 / (n : ℝ) ^ s) * ∑ α : Fin s → Fin n, ‖x n ω α‖ ^ 2 := by rfl
+
 theorem entrySqAvg_apply [SeminormedAddCommGroup V] {s : ℕ} (x : RandomTensorSeq Ω V s)
     (n : ℕ) (ω : Ω) :
     entrySqAvg x n ω = (1 / (n : ℝ) ^ s) * ∑ α : Fin s → Fin n, ‖x n ω α‖ ^ 2 := by rfl
+
 @[simp] theorem entryPowAvg_two [SeminormedAddCommGroup V] {s : ℕ} (x : RandomTensorSeq Ω V s) :
     entryPowAvg 2 x = entrySqAvg x := by rfl
+
 theorem entrySqAvg_nonneg [SeminormedAddCommGroup V] {s : ℕ} (x : RandomTensorSeq Ω V s)
     (n : ℕ) (ω : Ω) : 0 ≤ entrySqAvg x n ω := entryPowAvg_nonneg 2 x n ω
+
 @[simp] theorem entrySqAvg_zero [SeminormedAddCommGroup V] {s : ℕ} (n : ℕ) (ω : Ω) :
     entrySqAvg (0 : RandomTensorSeq Ω V s) n ω = 0 := by simp [entrySqAvg_apply]
+
 @[simp] theorem entryPowAvg_zero [SeminormedAddCommGroup V] {p s : ℕ} (hp : 1 ≤ p)
     (n : ℕ) (ω : Ω) : entryPowAvg p (0 : RandomTensorSeq Ω V s) n ω = 0 := by
   simp [entryPowAvg_apply, Nat.ne_of_gt hp]
+
 @[simp] theorem entrySqAvg_neg [SeminormedAddCommGroup V] {s : ℕ} (x : RandomTensorSeq Ω V s)
     (n : ℕ) (ω : Ω) : entrySqAvg (negTensorSeq x) n ω = entrySqAvg x n ω := by
   simp [entrySqAvg_apply]
+
 @[simp] theorem entryPowAvg_neg [SeminormedAddCommGroup V] (p : ℕ) {s : ℕ}
     (x : RandomTensorSeq Ω V s) (n : ℕ) (ω : Ω) :
     entryPowAvg p (negTensorSeq x) n ω = entryPowAvg p x n ω := by simp [entryPowAvg_apply]
@@ -244,6 +287,7 @@ eventually bounded for `μ`-a.e. `ω`. -/
 def IsEntrywiseBigO [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω) (a : ℝ)
     {s : ℕ} (x : RandomTensorSeq Ω V s) : Prop :=
   ∀ᵐ ω ∂μ, ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ (2 * a) * entrySqAvg x n ω ≤ C
+
 theorem isEntrywiseBigO_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     (a : ℝ) {s : ℕ} (x : RandomTensorSeq Ω V s) :
     IsEntrywiseBigO μ a x ↔ ∀ᵐ ω ∂μ, ∃ C : ℝ, 0 < C ∧
@@ -254,6 +298,7 @@ eventually bounded away from zero for `μ`-a.e. `ω`. -/
 def IsEntrywiseOmega [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω) (a : ℝ)
     {s : ℕ} (x : RandomTensorSeq Ω V s) : Prop :=
   ∀ᵐ ω ∂μ, ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c ≤ (n : ℝ) ^ (2 * a) * entrySqAvg x n ω
+
 theorem isEntrywiseOmega_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     (a : ℝ) {s : ℕ} (x : RandomTensorSeq Ω V s) :
     IsEntrywiseOmega μ a x ↔ ∀ᵐ ω ∂μ, ∃ c : ℝ, 0 < c ∧
@@ -263,9 +308,11 @@ theorem isEntrywiseOmega_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ
 def IsEntrywiseTheta [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω) (a : ℝ)
     {s : ℕ} (x : RandomTensorSeq Ω V s) : Prop :=
   IsEntrywiseBigO μ a x ∧ IsEntrywiseOmega μ a x
+
 theorem isEntrywiseTheta_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     (a : ℝ) {s : ℕ} (x : RandomTensorSeq Ω V s) :
     IsEntrywiseTheta μ a x ↔ IsEntrywiseBigO μ a x ∧ IsEntrywiseOmega μ a x := Iff.rfl
+
 theorem isEntrywiseTheta_iff_exists [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     (a : ℝ) {s : ℕ} (x : RandomTensorSeq Ω V s) :
     IsEntrywiseTheta μ a x ↔
@@ -278,9 +325,11 @@ theorem isEntrywiseTheta_iff_exists [MeasurableSpace Ω] [SeminormedAddCommGroup
   · filter_upwards [h] with ω ⟨_, C, _, hω⟩
     exact ⟨max C 1, by positivity, hω.mono fun _ hn ↦ hn.2.trans (le_max_left C 1)⟩
   · filter_upwards [h] with ω ⟨c, _, hc, hω⟩; exact ⟨c, hc, hω.mono fun _ hn ↦ hn.1⟩
+
 theorem IsEntrywiseTheta.bigO [MeasurableSpace Ω] [SeminormedAddCommGroup V] {μ : Measure Ω}
     {a : ℝ} {s : ℕ} {x : RandomTensorSeq Ω V s} (h : IsEntrywiseTheta μ a x) :
     IsEntrywiseBigO μ a x := h.1
+
 theorem IsEntrywiseTheta.omega [MeasurableSpace Ω] [SeminormedAddCommGroup V] {μ : Measure Ω}
     {a : ℝ} {s : ℕ} {x : RandomTensorSeq Ω V s} (h : IsEntrywiseTheta μ a x) :
     IsEntrywiseOmega μ a x := h.2
@@ -289,6 +338,7 @@ theorem IsEntrywiseTheta.omega [MeasurableSpace Ω] [SeminormedAddCommGroup V] {
 def IsRandomScalarLittleOTilde [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     (k : ℝ) (c : ℕ → Ω → V) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-k - ε) * ‖c n ω‖) atTop (nhds 0)
+
 theorem isRandomScalarLittleOTilde_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V]
     (μ : Measure Ω) (k : ℝ) (c : ℕ → Ω → V) :
     IsRandomScalarLittleOTilde μ k c ↔ ∀ ε : ℝ, 0 < ε →
@@ -298,6 +348,7 @@ theorem isRandomScalarLittleOTilde_iff [MeasurableSpace Ω] [SeminormedAddCommGr
 def HasEntrywiseBoundedMoments [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     {s : ℕ} (x : RandomTensorSeq Ω V s) : Prop :=
   ∀ p : ℕ, 1 ≤ p → IsRandomScalarLittleOTilde μ 0 (fun n ω ↦ entryPowAvg p x n ω)
+
 theorem hasEntrywiseBoundedMoments_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V]
     (μ : Measure Ω) {s : ℕ} (x : RandomTensorSeq Ω V s) :
     HasEntrywiseBoundedMoments μ x ↔
@@ -307,6 +358,7 @@ theorem hasEntrywiseBoundedMoments_iff [MeasurableSpace Ω] [SeminormedAddCommGr
 def IsEntrywiseVanishing [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     {s : ℕ} (x : RandomTensorSeq Ω V s) : Prop :=
   IsRandomScalarLittleOTilde μ (-1) (fun n ω ↦ entrySqAvg x n ω)
+
 theorem isEntrywiseVanishing_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     {s : ℕ} (x : RandomTensorSeq Ω V s) :
     IsEntrywiseVanishing μ x ↔
@@ -316,6 +368,7 @@ theorem isEntrywiseVanishing_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V]
 def TensorEquiv [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω)
     {s : ℕ} (x y : RandomTensorSeq Ω V s) : Prop :=
   IsEntrywiseVanishing μ (subTensorSeq x y)
+
 theorem tensorEquiv_iff [MeasurableSpace Ω] [SeminormedAddCommGroup V] (μ : Measure Ω) {s : ℕ}
     (x y : RandomTensorSeq Ω V s) :
     TensorEquiv μ x y ↔ IsEntrywiseVanishing μ (subTensorSeq x y) := Iff.rfl
@@ -328,6 +381,7 @@ def TensorDistEquiv [MeasurableSpace Ω₁] [MeasurableSpace Ω₂] [SeminormedA
   ∃ (x' : RandomTensorSeq Ω₁ V s) (y' : RandomTensorSeq Ω₂ V s), TensorEquiv μ₁ x' x ∧
     TensorEquiv μ₂ y' y ∧ Measurable (fun ω n ↦ x' n ω) ∧ Measurable (fun ω n ↦ y' n ω) ∧
     Measure.map (fun ω n ↦ x' n ω) μ₁ = Measure.map (fun ω n ↦ y' n ω) μ₂
+
 theorem tensorDistEquiv_iff [MeasurableSpace Ω₁] [MeasurableSpace Ω₂] [SeminormedAddCommGroup V]
     [MeasurableSpace V] (μ₁ : Measure Ω₁) (μ₂ : Measure Ω₂) {s : ℕ}
     (x : RandomTensorSeq Ω₁ V s) (y : RandomTensorSeq Ω₂ V s) :
@@ -344,6 +398,7 @@ def TensorCondDistEquiv [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
     (z : RandomTensorSeq Ω₁ V₁ s₁) (z' : RandomTensorSeq Ω₂ V₁ s₁)
     (x : RandomTensorSeq Ω₁ V₂ s₂) (y : RandomTensorSeq Ω₂ V₂ s₂) : Prop :=
   TensorDistEquiv μ₁ μ₂ (semicolonProd z x) (semicolonProd z' y)
+
 theorem tensorCondDistEquiv_iff [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
     [SeminormedAddCommGroup V₁] [MeasurableSpace V₁] [SeminormedAddCommGroup V₂]
     [MeasurableSpace V₂] (μ₁ : Measure Ω₁) (μ₂ : Measure Ω₂) {s₁ s₂ : ℕ}

@@ -72,6 +72,7 @@ noncomputable def complexCoordConj : (σ → ℂ) →ₛₗ[starRingEnd ℂ] (σ
   toFun v i := starRingEnd ℂ (v i)
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
+
 /-- Definitional unfolding of `Projectivization.complexCoordConj`. -/
 theorem complexCoordConj_def (v : σ → ℂ) : complexCoordConj v = fun i ↦ starRingEnd ℂ (v i) := rfl
 
@@ -274,6 +275,7 @@ $f \in S_d$ to $f(v) \in A$. -/
 noncomputable def homogeneousPointEval {σ R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (d : ℕ) (v : σ → A) : homogeneousSubmodule σ R d →ₗ[R] A :=
   (aeval v).toLinearMap.comp (homogeneousSubmodule σ R d).subtype
+
 /-- Definitional unfolding of `MvPolynomial.homogeneousPointEval`. -/
 theorem homogeneousPointEval_def {σ R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (d : ℕ) (v : σ → A) :

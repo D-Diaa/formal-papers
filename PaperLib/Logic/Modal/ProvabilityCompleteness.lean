@@ -76,6 +76,7 @@ theorem DerivesGL.mono {Γ Δ : Set (UnimodalFormula P)} (hsub : Γ ⊆ Δ)
   | axLoeb α => exact .axLoeb α
   | axBoxLoeb α => exact .axBoxLoeb α
   | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
+
 /-- Every `DerivesK4` derivation embeds into `DerivesGL`. -/
 theorem DerivesGL.of_derivesK4 {Γ : Set (UnimodalFormula P)} {φ : UnimodalFormula P}
     (h : DerivesK4 Γ φ) : DerivesGL Γ φ := by
@@ -85,10 +86,12 @@ theorem DerivesGL.of_derivesK4 {Γ : Set (UnimodalFormula P)} {φ : UnimodalForm
   | ax4 α => exact .ofK4 (.ax4 α)
   | axBox4 α => exact .ofK4 (.axBox4 α)
   | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
+
 /-- Every classical propositional `DerivesCL` derivation embeds into `DerivesGL`. -/
 theorem DerivesGL.of_derivesCL {Γ : Set (UnimodalFormula P)} {φ : UnimodalFormula P}
     (h : DerivesCL Γ φ) : DerivesGL Γ φ :=
   .of_derivesK4 (.of_derivesK (.of_derivesCL h))
+
 /-- Forward local deduction theorem for `DerivesGL`. -/
 theorem DerivesGL.deduction {Γ : Set (UnimodalFormula P)} {φ ψ : UnimodalFormula P}
     (h : DerivesGL (insert φ Γ) ψ) : DerivesGL Γ (φ.imp ψ) := by
@@ -101,10 +104,12 @@ theorem DerivesGL.deduction {Γ : Set (UnimodalFormula P)} {φ ψ : UnimodalForm
   | axLoeb α => exact .mp (.of_derivesCL (.axK _ φ)) (.axLoeb α)
   | axBoxLoeb α => exact .mp (.of_derivesCL (.axK _ φ)) (.axBoxLoeb α)
   | mp _ _ ih₁ ih₂ => exact .mp (.mp (.of_derivesCL (.axS φ _ _)) ih₁) ih₂
+
 /-- Converse local deduction theorem for `DerivesGL`. -/
 theorem DerivesGL.undeduction {Γ : Set (UnimodalFormula P)} {φ ψ : UnimodalFormula P}
     (h : DerivesGL Γ (φ.imp ψ)) : DerivesGL (insert φ Γ) ψ :=
   .mp (h.mono (Set.subset_insert φ Γ)) (.hyp (Set.mem_insert φ Γ))
+
 /-- Bidirectional local deduction theorem for `DerivesGL`. -/
 theorem derivesGL_imp_iff {Γ : Set (UnimodalFormula P)} {φ ψ : UnimodalFormula P} :
     DerivesGL Γ (φ.imp ψ) ↔ DerivesGL (insert φ Γ) ψ :=
@@ -192,9 +197,11 @@ theorem DerivesGL.nec {φ : UnimodalFormula P} (h : DerivesGL ∅ φ) : DerivesG
   | axLoeb α => exact .axBoxLoeb α
   | axBoxLoeb α => exact .mp (.ofK4 (.ax4 ((box ((box α).imp α)).imp (box α)))) (.axBoxLoeb α)
   | mp _ _ ih₁ ih₂ => exact .mp (.mp (.ofK4 (.ofK (.axK 0 _ _))) ih₁) ih₂
+
 /-- Admissibility of Löb's rule in `DerivesGL`: from `∅ ⊢ □φ → φ` infer `∅ ⊢ φ`. -/
 theorem DerivesGL.loeb_rule {φ : UnimodalFormula P} (h : DerivesGL ∅ ((box φ).imp φ)) :
     DerivesGL ∅ φ := .mp h (.mp (.axLoeb φ) h.nec)
+
 /-- Uniform substitution preserves `DerivesGL` derivability. -/
 theorem DerivesGL.subst {Γ : Set (UnimodalFormula P)} {φ : UnimodalFormula P}
     (σ : P → UnimodalFormula P) (h : DerivesGL Γ φ) :
@@ -205,16 +212,20 @@ theorem DerivesGL.subst {Γ : Set (UnimodalFormula P)} {φ : UnimodalFormula P}
   | axLoeb α => exact .axLoeb (UnimodalFormula.subst σ α)
   | axBoxLoeb α => exact .axBoxLoeb (UnimodalFormula.subst σ α)
   | mp _ _ ih₁ ih₂ => exact .mp ih₁ ih₂
+
 /-- Monotonicity of necessity in `DerivesGL`: from `∅ ⊢ φ → ψ` infer `∅ ⊢ □φ → □ψ`. -/
 theorem DerivesGL.box_mono {φ ψ : UnimodalFormula P} (h : DerivesGL ∅ (φ.imp ψ)) :
     DerivesGL ∅ ((box φ).imp (box ψ)) := .mp (.ofK4 (.ofK (.axK 0 φ ψ))) h.nec
+
 /-- Distribution of necessity over binary conjunction in `DerivesGL`. -/
 theorem DerivesGL.box_and_intro (φ ψ : UnimodalFormula P) :
     DerivesGL ∅ (((box φ).and (box ψ)).imp (box (φ.and ψ))) := .ofK4 (.ofK (.box_and_intro φ ψ))
+
 /-- Distribution of necessity over finite list conjunctions in `DerivesGL`. -/
 theorem DerivesGL.conjList_map_box_imp_box_conjList (l : List (UnimodalFormula P)) :
     DerivesGL ∅ ((conjList (l.map box)).imp (box (conjList l))) :=
   .ofK4 (.ofK (.conjList_map_box_imp_box_conjList l))
+
 /-- Modal congruence on empty-context biconditionals in `DerivesGL`. -/
 theorem DerivesGL.box_congr {φ ψ : UnimodalFormula P} (h : DerivesGL ∅ (φ.iff ψ)) :
     DerivesGL ∅ ((box φ).iff (box ψ)) := by
@@ -231,6 +242,7 @@ theorem DerivesGL.box_congr {φ ψ : UnimodalFormula P} (h : DerivesGL ∅ (φ.i
     isTautology_iff_forall_propEval.mpr fun _ b ↦ by
       simp only [propEval_imp, propEval_iff, propEval_box]; cases b φ <;> cases b ψ <;> rfl
   exact .mp (.mp (.of_derivesCL hcomb) h₁) h₂
+
 /-- The empty-context theorem set of `DerivesGL` is a normal modal logic. -/
 theorem isNormalLogic_derivesGL : IsNormalLogic {φ : UnimodalFormula P | DerivesGL ∅ φ} :=
   ⟨fun _ h ↦ .ofK4 (.ofK h), fun _ _ h₁ h₂ ↦ .mp h₁ h₂, fun _ h ↦ h.nec⟩
@@ -291,12 +303,15 @@ def glSetoid [DecidableEq P] (φ : UnimodalFormula P) :
   r w₁ w₂ := ∀ ψ ∈ subformulas φ, ψ ∈ w₁.1 ↔ ψ ∈ w₂.1
   iseqv := ⟨fun _ _ _ ↦ Iff.rfl, fun h ψ hψ ↦ (h ψ hψ).symm,
     fun h₁ h₂ ψ hψ ↦ (h₁ ψ hψ).trans (h₂ ψ hψ)⟩
+
 /-- Quotient type of Segerberg worlds modulo agreement on `subformulas φ`. -/
 def GLWorld [DecidableEq P] (φ : UnimodalFormula P) : Type u := Quotient (glSetoid φ)
+
 /-- Canonical projection from canonical $\mathbf{GL}$-worlds to `GLWorld φ`. -/
 def toGLWorld [DecidableEq P] (φ : UnimodalFormula P)
     (w : CanonicalWorld {ψ : UnimodalFormula P | DerivesGL ∅ ψ}) : GLWorld φ :=
   Quotient.mk (glSetoid φ) w
+
 @[simp, grind =] lemma toGLWorld_eq_iff [DecidableEq P] {φ : UnimodalFormula P}
     {w₁ w₂ : CanonicalWorld {ψ : UnimodalFormula P | DerivesGL ∅ ψ}} :
     toGLWorld φ w₁ = toGLWorld φ w₂ ↔ ∀ ψ ∈ subformulas φ, ψ ∈ w₁.1 ↔ ψ ∈ w₂.1 :=
@@ -307,11 +322,13 @@ private noncomputable def glWorldProfile [DecidableEq P] (φ : UnimodalFormula P
   Quotient.lift (s := glSetoid φ)
     (fun w (ψ : {ψ // ψ ∈ subformulas φ}) ↦ by classical exact decide (ψ.1 ∈ w.1))
     (fun _ _ h ↦ by funext ψ; classical exact decide_eq_decide.mpr (h ψ.1 ψ.2))
+
 private lemma glWorldProfile_injective [DecidableEq P] (φ : UnimodalFormula P) :
     Function.Injective (glWorldProfile φ) := by
   refine Quotient.ind₂ fun _ _ hEq ↦ toGLWorld_eq_iff.mpr fun ψ hψ ↦ ?_
   have hψEq := congrFun hEq ⟨ψ, hψ⟩
   classical simpa [glWorldProfile, decide_eq_decide] using hψEq
+
 /-- The Segerberg quotient `GLWorld φ` is finite for every formula `φ`. -/
 instance instFiniteGLWorld [DecidableEq P] (φ : UnimodalFormula P) : Finite (GLWorld φ) :=
   Finite.of_injective (glWorldProfile φ) (glWorldProfile_injective φ)
@@ -335,16 +352,19 @@ def segerbergRel [DecidableEq P] (φ : UnimodalFormula P) : GLWorld φ → GLWor
         exact ⟨(hw₂ _ (hS.mem_of_box hψS)).mp ha, (hw₂ _ hψS).mp hb⟩
       · obtain ⟨ha, hb⟩ := h₁ ψ hψS ((hw₁ _ hψS).mp hb₁)
         exact ⟨(hw₂ _ (hS.mem_of_box hψS)).mpr ha, (hw₂ _ hψS).mpr hb⟩)
+
 @[simp, grind =] lemma segerbergRel_mk_iff [DecidableEq P] {φ : UnimodalFormula P}
     {w₁ w₂ : CanonicalWorld {ψ : UnimodalFormula P | DerivesGL ∅ ψ}} :
     segerbergRel φ (toGLWorld φ w₁) (toGLWorld φ w₂) ↔
       (∀ ψ : UnimodalFormula P, box ψ ∈ subformulas φ → box ψ ∈ w₁.1 →
         ψ ∈ w₂.1 ∧ box ψ ∈ w₂.1) ∧
       (∃ χ : UnimodalFormula P, box χ ∈ subformulas φ ∧ box χ ∉ w₁.1 ∧ box χ ∈ w₂.1) := Iff.rfl
+
 /-- `segerbergRel φ` is irreflexive on `GLWorld φ`. -/
 theorem segerbergRel_irrefl [DecidableEq P] (φ : UnimodalFormula P) (x : GLWorld φ) :
     ¬ segerbergRel φ x x :=
   Quotient.inductionOn x fun _ ⟨_, _, _, hnot, hin⟩ ↦ hnot hin
+
 /-- `segerbergRel φ` is transitive on `GLWorld φ`. -/
 theorem segerbergRel_trans [DecidableEq P] (φ : UnimodalFormula P) (x y z : GLWorld φ) :
     segerbergRel φ x y → segerbergRel φ y z → segerbergRel φ x z :=
@@ -356,11 +376,13 @@ def segerbergVal [DecidableEq P] (φ : UnimodalFormula P) (p : P) : Set (GLWorld
   {x | Quotient.lift (s := glSetoid φ) (fun w ↦ var p ∈ subformulas φ ∧ var p ∈ w.1)
     (fun _ _ h ↦ propext ⟨fun ⟨hp, hw⟩ ↦ ⟨hp, (h (var p) hp).mp hw⟩,
       fun ⟨hp, hu⟩ ↦ ⟨hp, (h (var p) hp).mpr hu⟩⟩) x}
+
 lemma segerbergVal_def [DecidableEq P] (φ : UnimodalFormula P) (p : P) :
     segerbergVal φ p =
       {x | Quotient.lift (s := glSetoid φ) (fun w ↦ var p ∈ subformulas φ ∧ var p ∈ w.1)
         (fun _ _ h ↦ propext ⟨fun ⟨hp, hw⟩ ↦ ⟨hp, (h (var p) hp).mp hw⟩,
           fun ⟨hp, hu⟩ ↦ ⟨hp, (h (var p) hp).mpr hu⟩⟩) x} := rfl
+
 @[simp, grind =] lemma mem_segerbergVal_iff [DecidableEq P] {φ : UnimodalFormula P} {p : P}
     {w : CanonicalWorld {ψ : UnimodalFormula P | DerivesGL ∅ ψ}} :
     toGLWorld φ w ∈ segerbergVal φ p ↔ var p ∈ subformulas φ ∧ var p ∈ w.1 := Iff.rfl
@@ -464,6 +486,7 @@ theorem complete_GL_finite_trans_irrefl {φ : UnimodalFormula P}
   exact hnsat ((satisfies_equiv_iff e R V w φ).mp (h (ULift.{v} (Fin (n + 1)))
     (fun x y ↦ R (e.symm x) (e.symm y)) (fun _ _ _ hxy hyz ↦ hTrans _ _ _ hxy hyz)
     (fun x ↦ hIrrefl (e.symm x)) (fun p ↦ e.symm ⁻¹' V p) (e w)))
+
 /-- Soundness and finite irreflexive transitive Kripke completeness equivalence for
 $\mathbf{GL}$. -/
 theorem derivesGL_empty_iff_forall_finite_trans_irrefl {φ : UnimodalFormula P} :
@@ -486,29 +509,36 @@ variable {W : Type*}
 /-- Nonempty finite `R`-chains in `W` starting at a root world `w₀`. -/
 def RootedChain (R : W → W → Prop) (w₀ : W) : Type _ :=
   {t : List W // ∃ h : t ≠ [], t.head h = w₀ ∧ t.IsChain R}
+
 /-- Singleton root chain `[w₀]` in `RootedChain R w₀`. -/
 def RootedChain.root (R : W → W → Prop) (w₀ : W) : RootedChain R w₀ :=
   ⟨[w₀], List.cons_ne_nil w₀ [], rfl, List.isChain_singleton w₀⟩
+
 /-- Final world of a nonempty rooted `R`-chain. -/
 def RootedChain.last {R : W → W → Prop} {w₀ : W} (t : RootedChain R w₀) : W :=
   t.1.getLast t.2.choose
+
 @[simp, grind =] lemma RootedChain.last_root (R : W → W → Prop) (w₀ : W) :
     (RootedChain.root R w₀).last = w₀ := rfl
 
 /-- Strict-prefix tree accessibility relation on `RootedChain R w₀`. -/
 def rootedChainRel {R : W → W → Prop} {w₀ : W} (t₁ t₂ : RootedChain R w₀) : Prop :=
   ∃ s : List W, s ≠ [] ∧ t₂.1 = t₁.1 ++ s
+
 lemma rootedChainRel_def {R : W → W → Prop} {w₀ : W} (t₁ t₂ : RootedChain R w₀) :
     rootedChainRel t₁ t₂ = ∃ s : List W, s ≠ [] ∧ t₂.1 = t₁.1 ++ s := rfl
+
 @[simp, grind =] lemma rootedChainRel_iff {R : W → W → Prop} {w₀ : W}
     {t₁ t₂ : RootedChain R w₀} :
     rootedChainRel t₁ t₂ ↔ ∃ s : List W, s ≠ [] ∧ t₂.1 = t₁.1 ++ s := Iff.rfl
+
 /-- Strict prefix `rootedChainRel` is irreflexive. -/
 theorem rootedChainRel_irrefl {R : W → W → Prop} {w₀ : W} (t : RootedChain R w₀) :
     ¬ rootedChainRel t t := by
   rintro ⟨s, hs, heq⟩
   have hlen := congrArg List.length heq; rw [List.length_append] at hlen
   exact hs (List.eq_nil_of_length_eq_zero (by omega))
+
 /-- Strict prefix `rootedChainRel` is transitive. -/
 theorem rootedChainRel_trans {R : W → W → Prop} {w₀ : W} (t₁ t₂ t₃ : RootedChain R w₀) :
     rootedChainRel t₁ t₂ → rootedChainRel t₂ t₃ → rootedChainRel t₁ t₃ := by
@@ -542,6 +572,7 @@ theorem rootedChainRel_tree {R : W → W → Prop} {w₀ : W} (u v z : RootedCha
   · exact Or.inl (Subtype.ext heq)
   · exact Or.inr (Or.inl hlt)
   · exact Or.inr (Or.inr hgt)
+
 /-- Every chain in `RootedChain R w₀` equals `root R w₀` or is reachable from `root R w₀`. -/
 theorem eq_root_or_rootedChainRel {R : W → W → Prop} {w₀ : W} (t : RootedChain R w₀) :
     t = RootedChain.root R w₀ ∨ rootedChainRel (RootedChain.root R w₀) t := by
@@ -565,6 +596,7 @@ theorem isChain_nodup {R : W → W → Prop} (hTrans : ∀ x y z : W, R x y → 
     cases l with
     | nil => exact List.nodup_nil
     | cons b l' => exact ih (List.isChain_cons_cons.mp hl).2
+
 /-- On a finite transitive irreflexive frame, `RootedChain R w₀` is finite. -/
 theorem finite_rootedChain [Finite W] {R : W → W → Prop}
     (hTrans : ∀ x y z : W, R x y → R y z → R x z) (hIrrefl : ∀ x : W, ¬ R x x) (w₀ : W) :
@@ -711,6 +743,7 @@ theorem complete_GL_finite_trans_irrefl_tree {φ : UnimodalFormula P}
   · exact Or.inl (e.symm.injective heq)
   · exact Or.inr (Or.inl huv)
   · exact Or.inr (Or.inr hvu)
+
 /-- Soundness and finite irreflexive transitive tree Kripke completeness equivalence for
 $\mathbf{GL}$. -/
 theorem derivesGL_empty_iff_forall_finite_trans_irrefl_tree {φ : UnimodalFormula P} :
@@ -755,6 +788,7 @@ theorem satisfies_boxIter_card_bot {W : Type*} [Fintype W] (R : W → W → Prop
   obtain ⟨l, _, _, hlen, hchain⟩ := exists_isChain_of_relIter hrel
   have hle := (KripkeFrame.isChain_nodup hTrans hIrrefl hchain).length_le_card
   omega
+
 /-- Iterated-falsum characterization of $\mathbf{GL}$-theoremhood: `∅ ⊢ φ` iff
 `∅ ⊢ boxIter k bot → φ` for every `k : ℕ`. -/
 theorem derivesGL_empty_iff_forall_boxIter_bot_imp {φ : UnimodalFormula P} :
@@ -769,8 +803,10 @@ theorem derivesGL_empty_iff_forall_boxIter_bot_imp {φ : UnimodalFormula P} :
 
 private lemma DerivesGL.of_taut {Γ : Set (UnimodalFormula P)} {φ : UnimodalFormula P}
     (h : IsTautology φ) : DerivesGL Γ φ := .ofK4 (.ofK (.taut 0 h))
+
 private def minterm {ι : Type*} (l : List ι) (g : ι → UnimodalFormula P) (a : ι → Bool) :
     UnimodalFormula P := conjList (l.map fun i ↦ if a i then g i else (g i).neg)
+
 private lemma propEval_minterm_eq_true_iff {ι : Type*} [Fintype ι] (g : ι → UnimodalFormula P)
     (a : ι → Bool) (vVar : P → Bool) (vBox : UnimodalFormula P → Bool) :
     propEval vVar vBox (minterm (Finset.univ : Finset ι).toList g a) = true ↔
@@ -778,10 +814,12 @@ private lemma propEval_minterm_eq_true_iff {ι : Type*} [Fintype ι] (g : ι →
   simp only [minterm, propEval_conjList, List.all_map, List.all_eq_true, Finset.mem_toList,
     Finset.mem_univ, forall_true_left, Function.comp_apply, funext_iff]
   refine forall_congr' fun i ↦ ?_; cases a i <;> simp
+
 private noncomputable def dnfFormula {ι : Type*} [Fintype ι] [DecidableEq ι]
     (g : ι → UnimodalFormula P) (f : (ι → Bool) → Bool) : UnimodalFormula P :=
   disjList (((Finset.univ : Finset (ι → Bool)).toList.filter f).map
     (minterm (Finset.univ : Finset ι).toList g))
+
 private lemma propEval_dnfFormula {ι : Type*} [Fintype ι] [DecidableEq ι]
     (g : ι → UnimodalFormula P) (f : (ι → Bool) → Bool) (vVar : P → Bool)
     (vBox : UnimodalFormula P → Bool) :
@@ -796,6 +834,7 @@ private lemma derivesGL_iff_trans {Γ : Set (UnimodalFormula P)} {φ ψ χ : Uni
   refine .mp (.mp (.of_taut (isTautology_iff_forall_propEval.mpr fun v b ↦ ?_)) h₁) h₂
   simp only [propEval_imp, propEval_iff]
   cases propEval v b φ <;> cases propEval v b ψ <;> cases propEval v b χ <;> rfl
+
 private lemma derivesGL_imp_congr {Γ : Set (UnimodalFormula P)} {α₁ α₂ β₁ β₂ : UnimodalFormula P}
     (hα : DerivesGL Γ (α₁.iff α₂)) (hβ : DerivesGL Γ (β₁.iff β₂)) :
     DerivesGL Γ ((α₁.imp β₁).iff (α₂.imp β₂)) := by
@@ -803,12 +842,14 @@ private lemma derivesGL_imp_congr {Γ : Set (UnimodalFormula P)} {α₁ α₂ β
   simp only [propEval_imp, propEval_iff]
   cases propEval v b α₁ <;> cases propEval v b α₂ <;>
     cases propEval v b β₁ <;> cases propEval v b β₂ <;> rfl
+
 private lemma derivesGL_box_imp_of_imp_iff {θ α β : UnimodalFormula P}
     (h : DerivesGL ∅ (θ.imp (α.imp β))) : DerivesGL ∅ ((box θ).imp ((box α).imp (box β))) := by
   refine .mp (.mp (.of_taut (isTautology_iff_forall_propEval.mpr fun _ b ↦ ?_)) h.box_mono)
     (.ofK4 (.ofK (.axK 0 α β)))
   simp only [boxIter_zero, propEval_imp, propEval_box]
   cases b θ <;> cases b (α.imp β) <;> cases b α <;> cases b β <;> rfl
+
 private lemma derivesGL_box_congr_singleton {θ φ ψ : UnimodalFormula P}
     (h : DerivesGL {θ} (φ.iff ψ)) : DerivesGL {box θ} ((box φ).iff (box ψ)) := by
   have h0 : DerivesGL ∅ (θ.imp (φ.iff ψ)) := by simpa using derivesGL_imp_iff.mpr (by simpa using h)
@@ -879,6 +920,7 @@ theorem not_derivesK4_loeb (p : P) : ¬ DerivesK4 ∅ (loebFormula p) := by
   rw [loebFormula_def] at hsat
   simp only [satisfies_imp, satisfies_box, satisfies_var] at hsat
   exact hsat (fun _ _ hbox ↦ hbox () trivial) () trivial
+
 /-- Axiom `T` (`□p → p`) is not derivable in $\mathbf{GL}$. -/
 theorem not_derivesGL_axiomT (p : P) : ¬ DerivesGL ∅ ((box (var p)).imp (var p)) := by
   intro h
@@ -886,6 +928,7 @@ theorem not_derivesGL_axiomT (p : P) : ¬ DerivesGL ∅ ((box (var p)).imp (var 
     (fun _ _ _ hxy _ ↦ hxy.elim) (fun _ hxx ↦ hxx) (fun _ ↦ ∅) ()
   simp only [satisfies_imp, satisfies_box, satisfies_var] at hsat
   exact hsat (fun _ hrel ↦ hrel.elim)
+
 /-- Consistency of $\mathbf{GL}$: falsum `bot` is not derivable in `DerivesGL ∅`. -/
 theorem not_derivesGL_bot : ¬ DerivesGL (∅ : Set (UnimodalFormula P)) bot :=
   fun h ↦ h.frameValid_of_finite_trans_irrefl (fun _ _ : Unit ↦ False)

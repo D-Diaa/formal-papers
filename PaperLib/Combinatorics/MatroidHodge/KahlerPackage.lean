@@ -112,6 +112,7 @@ noncomputable def kahlerPrimitive (ℓ : A) (k : ℕ) : Submodule K (𝒜 k) :=
 lemma kahlerPrimitive_def (ℓ : A) (k : ℕ) :
     kahlerPrimitive 𝒜 d ℓ k =
       LinearMap.ker ((LinearMap.mulLeft K (ℓ ^ (d - 2 * k + 1))).comp (𝒜 k).subtype) := rfl
+
 /-- Membership in `kahlerPrimitive 𝒜 d ℓ k` is annihilation by $\ell^{d - 2 k + 1}$. -/
 @[simp, grind =] lemma mem_kahlerPrimitive_iff {ℓ : A} {k : ℕ} {x : 𝒜 k} :
     x ∈ kahlerPrimitive 𝒜 d ℓ k ↔ ℓ ^ (d - 2 * k + 1) * x.1 = 0 := Iff.rfl
@@ -124,15 +125,18 @@ variable (𝒜 : ℕ → Submodule K A) [SetLike.GradedMonoid 𝒜] (d : ℕ)
 /-- Power of `ℓ ∈ 𝒜 1` belongs to `𝒜 n`. -/
 lemma pow_mem_of_mem_one {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) (n : ℕ) : ℓ ^ n ∈ 𝒜 n := by
   have h := SetLike.pow_mem_graded n hℓ; rwa [smul_eq_mul, mul_one] at h
+
 /-- Homogeneous product membership `x * y ∈ 𝒜 d` when `x ∈ 𝒜 k`, `y ∈ 𝒜 (d - k)`, and `k ≤ d`. -/
 lemma mul_mem_top_of_le {k : ℕ} (hk : k ≤ d) {x y : A} (hx : x ∈ 𝒜 k) (hy : y ∈ 𝒜 (d - k)) :
     x * y ∈ 𝒜 d := by
   have h := SetLike.GradedMul.mul_mem hx hy; rwa [Nat.add_sub_of_le hk] at h
+
 /-- Homogeneous power-product membership `ℓ ^ (d - 2 * k) * x ∈ 𝒜 (d - k)` for `2 * k ≤ d`. -/
 lemma pow_sub_two_mul_mem {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) {k : ℕ} (hk : 2 * k ≤ d) {x : A}
     (hx : x ∈ 𝒜 k) : ℓ ^ (d - 2 * k) * x ∈ 𝒜 (d - k) := by
   have h := SetLike.GradedMul.mul_mem (pow_mem_of_mem_one 𝒜 hℓ (d - 2 * k)) hx
   rwa [show d - 2 * k + k = d - k by omega] at h
+
 /-- Homogeneous triple product membership `ℓ ^ (d - 2 * k) * (x * y) ∈ 𝒜 d` for `2 * k ≤ d`. -/
 lemma pow_sub_two_mul_mul_mem_top {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) {k : ℕ} (hk : 2 * k ≤ d) {x y : A}
     (hx : x ∈ 𝒜 k) (hy : y ∈ 𝒜 k) : ℓ ^ (d - 2 * k) * (x * y) ∈ 𝒜 d := by
@@ -153,61 +157,75 @@ noncomputable def poincarePairing (deg : 𝒜 d →ₗ[K] K) (k : ℕ) (hk : k �
 @[simp, grind =]
 lemma poincarePairing_apply (deg : 𝒜 d →ₗ[K] K) (k : ℕ) (hk : k ≤ d) (x : 𝒜 k) (y : 𝒜 (d - k)) :
     poincarePairing 𝒜 d deg k hk x y = deg ⟨x.1 * y.1, mul_mem_top_of_le 𝒜 d hk x.2 y.2⟩ := rfl
+
 /-- `(A, d, deg)` satisfies **Poincaré duality** if `poincarePairing` is bijective for `k ≤ d`. -/
 def SatisfiesPoincareDuality (deg : 𝒜 d →ₗ[K] K) : Prop :=
   ∀ (k : ℕ) (hk : k ≤ d), Function.Bijective (poincarePairing 𝒜 d deg k hk)
+
 /-- Definitional equation for `GradedAlgebra.SatisfiesPoincareDuality`. -/
 lemma satisfiesPoincareDuality_def (deg : 𝒜 d →ₗ[K] K) :
     SatisfiesPoincareDuality 𝒜 d deg =
       ∀ (k : ℕ) (hk : k ≤ d), Function.Bijective (poincarePairing 𝒜 d deg k hk) := rfl
+
 /-- Characterization of `GradedAlgebra.SatisfiesPoincareDuality` by bijectivity of
 `poincarePairing` in every degree `k ≤ d`. -/
 @[simp, grind =] lemma satisfiesPoincareDuality_iff {deg : 𝒜 d →ₗ[K] K} :
     SatisfiesPoincareDuality 𝒜 d deg ↔
       ∀ (k : ℕ) (hk : k ≤ d), Function.Bijective (poincarePairing 𝒜 d deg k hk) := Iff.rfl
+
 /-- Under Poincaré duality, `poincarePairing` induces `𝒜 k ≃ₗ[K] Module.Dual K (𝒜 (d - k))`. -/
 noncomputable def poincareDualEquiv {deg : 𝒜 d →ₗ[K] K}
     (hPD : SatisfiesPoincareDuality 𝒜 d deg) (k : ℕ) (hk : k ≤ d) :
     𝒜 k ≃ₗ[K] Module.Dual K (𝒜 (d - k)) :=
   LinearEquiv.ofBijective (poincarePairing 𝒜 d deg k hk) (hPD k hk)
+
 /-- Evaluation equation for `GradedAlgebra.poincareDualEquiv`. -/
 @[simp] lemma poincareDualEquiv_apply {deg : 𝒜 d →ₗ[K] K}
     (hPD : SatisfiesPoincareDuality 𝒜 d deg) (k : ℕ) (hk : k ≤ d) (x : 𝒜 k) (y : 𝒜 (d - k)) :
     poincareDualEquiv 𝒜 d hPD k hk x y = deg ⟨x.1 * y.1, mul_mem_top_of_le 𝒜 d hk x.2 y.2⟩ := rfl
+
 /-- Single-step multiplication map `x ↦ ℓ * x` from `𝒜 k` to `𝒜 (k + 1)` for `ℓ ∈ 𝒜 1`. -/
 noncomputable def lefschetzStepMap {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) (k : ℕ) : 𝒜 k →ₗ[K] 𝒜 (k + 1) where
   toFun x := ⟨ℓ * x.1, Nat.add_comm 1 k ▸ SetLike.GradedMul.mul_mem hℓ x.2⟩
   map_add' x₁ x₂ := by ext; exact mul_add ℓ x₁.1 x₂.1
   map_smul' c x := by ext; exact mul_smul_comm c ℓ x.1
+
 /-- Coercion evaluation equation for `GradedAlgebra.lefschetzStepMap`. -/
 @[simp, grind =] lemma coe_lefschetzStepMap_apply {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) (k : ℕ) (x : 𝒜 k) :
     (lefschetzStepMap 𝒜 hℓ k x : A) = ℓ * x.1 := rfl
+
 /-- Lefschetz reflection map $L_\ell^{(k)} : A^k \to A^{d - k}$, $x \mapsto \ell^{d - 2 k} x$. -/
 noncomputable def lefschetzMap {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) (k : ℕ) (hk : 2 * k ≤ d) :
     𝒜 k →ₗ[K] 𝒜 (d - k) where
   toFun x := ⟨ℓ ^ (d - 2 * k) * x.1, pow_sub_two_mul_mem 𝒜 d hℓ hk x.2⟩
   map_add' x₁ x₂ := by ext; exact mul_add _ x₁.1 x₂.1
   map_smul' c x := by ext; exact mul_smul_comm c _ x.1
+
 /-- Coercion evaluation equation for `GradedAlgebra.lefschetzMap`. -/
 @[simp, grind =]
 lemma coe_lefschetzMap_apply {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) (k : ℕ) (hk : 2 * k ≤ d) (x : 𝒜 k) :
     (lefschetzMap 𝒜 d hℓ k hk x : A) = ℓ ^ (d - 2 * k) * x.1 := rfl
+
 /-- `ℓ ∈ 𝒜 1` satisfies **Hard Lefschetz** if `lefschetzMap` is bijective for all `2 * k ≤ d`. -/
 def SatisfiesHardLefschetz {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) : Prop :=
   ∀ (k : ℕ) (hk : 2 * k ≤ d), Function.Bijective (lefschetzMap 𝒜 d hℓ k hk)
+
 /-- Definitional equation for `GradedAlgebra.SatisfiesHardLefschetz`. -/
 lemma satisfiesHardLefschetz_def {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) :
     SatisfiesHardLefschetz 𝒜 d hℓ =
       ∀ (k : ℕ) (hk : 2 * k ≤ d), Function.Bijective (lefschetzMap 𝒜 d hℓ k hk) := rfl
+
 /-- Characterization of `GradedAlgebra.SatisfiesHardLefschetz` by bijectivity of
 `lefschetzMap` for all `2 * k ≤ d`. -/
 @[simp, grind =] lemma satisfiesHardLefschetz_iff {ℓ : A} {hℓ : ℓ ∈ 𝒜 1} :
     SatisfiesHardLefschetz 𝒜 d hℓ ↔
       ∀ (k : ℕ) (hk : 2 * k ≤ d), Function.Bijective (lefschetzMap 𝒜 d hℓ k hk) := Iff.rfl
+
 /-- Under Hard Lefschetz, `lefschetzMap` upgrades to `𝒜 k ≃ₗ[K] 𝒜 (d - k)` for `2 * k ≤ d`. -/
 noncomputable def hardLefschetzEquiv {ℓ : A} {hℓ : ℓ ∈ 𝒜 1}
     (hHL : SatisfiesHardLefschetz 𝒜 d hℓ) (k : ℕ) (hk : 2 * k ≤ d) : 𝒜 k ≃ₗ[K] 𝒜 (d - k) :=
   LinearEquiv.ofBijective (lefschetzMap 𝒜 d hℓ k hk) (hHL k hk)
+
 /-- Coercion evaluation equation for `GradedAlgebra.hardLefschetzEquiv`. -/
 @[simp] lemma coe_hardLefschetzEquiv_apply {ℓ : A} {hℓ : ℓ ∈ 𝒜 1}
     (hHL : SatisfiesHardLefschetz 𝒜 d hℓ) (k : ℕ) (hk : 2 * k ≤ d) (x : 𝒜 k) :
@@ -274,6 +292,7 @@ noncomputable def mixedWeightBilin (deg : 𝒜 d →ₗ[K] K) {α β : A} (hα :
       change α ^ (d - 2 - k) * β ^ k * (u.1 * (c • v.1)) =
         c • (α ^ (d - 2 - k) * β ^ k * (u.1 * v.1))
       rw [mul_smul_comm, mul_smul_comm])
+
 /-- Evaluation equation for `GradedAlgebra.mixedWeightBilin`. -/
 @[simp, grind =] lemma mixedWeightBilin_apply (deg : 𝒜 d →ₗ[K] K) {α β : A} (hα : α ∈ 𝒜 1)
     (hβ : β ∈ 𝒜 1) (k : ℕ) (hk : k + 2 ≤ d) (u v : 𝒜 1) :
@@ -290,6 +309,7 @@ lemma mixed_pow_mul_mem_top {α β : A} (hα : α ∈ 𝒜 1) (hβ : β ∈ 𝒜
 noncomputable def mixedIntersection (deg : 𝒜 d →ₗ[K] K) {α β : A} (hα : α ∈ 𝒜 1) (hβ : β ∈ 𝒜 1)
     (k : ℕ) (hk : k ≤ d) : K :=
   deg ⟨α ^ (d - k) * β ^ k, mixed_pow_mul_mem_top 𝒜 d hα hβ hk⟩
+
 /-- Evaluation equation for `GradedAlgebra.mixedIntersection`. -/
 @[simp, grind =] lemma mixedIntersection_apply (deg : 𝒜 d →ₗ[K] K) {α β : A} (hα : α ∈ 𝒜 1)
     (hβ : β ∈ 𝒜 1) (k : ℕ) (hk : k ≤ d) :
@@ -315,27 +335,32 @@ and nonzero `x ∈ kahlerPrimitive 𝒜 d ℓ k`, `0 < (-1) ^ k * lefschetzBilin
 def SatisfiesHodgeRiemann (deg : 𝒜 d →ₗ[K] K) {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) : Prop :=
   ∀ (k : ℕ) (hk : 2 * k ≤ d) (x : 𝒜 k), x ∈ kahlerPrimitive 𝒜 d ℓ k → x ≠ 0 →
     0 < (-1 : K) ^ k * lefschetzBilin 𝒜 d deg hℓ k hk x x
+
 /-- Definitional equation for `GradedAlgebra.SatisfiesHodgeRiemann`. -/
 lemma satisfiesHodgeRiemann_def (deg : 𝒜 d →ₗ[K] K) {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) :
     SatisfiesHodgeRiemann 𝒜 d deg hℓ =
       ∀ (k : ℕ) (hk : 2 * k ≤ d) (x : 𝒜 k), x ∈ kahlerPrimitive 𝒜 d ℓ k → x ≠ 0 →
         0 < (-1 : K) ^ k * lefschetzBilin 𝒜 d deg hℓ k hk x x := rfl
+
 /-- Characterization of `GradedAlgebra.SatisfiesHodgeRiemann` by alternating sign positivity of
 `lefschetzBilin` on nonzero primitive classes. -/
 @[simp, grind =] lemma satisfiesHodgeRiemann_iff {deg : 𝒜 d →ₗ[K] K} {ℓ : A} {hℓ : ℓ ∈ 𝒜 1} :
     SatisfiesHodgeRiemann 𝒜 d deg hℓ ↔
       ∀ (k : ℕ) (hk : 2 * k ≤ d) (x : 𝒜 k), x ∈ kahlerPrimitive 𝒜 d ℓ k → x ≠ 0 →
         0 < (-1 : K) ^ k * lefschetzBilin 𝒜 d deg hℓ k hk x x := Iff.rfl
+
 /-- `(A, d, deg, ℓ)` satisfies the **Kähler package** if it satisfies Poincaré duality, Hard
 Lefschetz, and the Hodge–Riemann bilinear relations. -/
 def SatisfiesKahlerPackage (deg : 𝒜 d →ₗ[K] K) {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) : Prop :=
   SatisfiesPoincareDuality 𝒜 d deg ∧ SatisfiesHardLefschetz 𝒜 d hℓ ∧
     SatisfiesHodgeRiemann 𝒜 d deg hℓ
+
 /-- Definitional equation for `GradedAlgebra.SatisfiesKahlerPackage`. -/
 lemma satisfiesKahlerPackage_def (deg : 𝒜 d →ₗ[K] K) {ℓ : A} (hℓ : ℓ ∈ 𝒜 1) :
     SatisfiesKahlerPackage 𝒜 d deg hℓ =
       (SatisfiesPoincareDuality 𝒜 d deg ∧ SatisfiesHardLefschetz 𝒜 d hℓ ∧
         SatisfiesHodgeRiemann 𝒜 d deg hℓ) := rfl
+
 /-- Characterization of `GradedAlgebra.SatisfiesKahlerPackage` as Poincaré duality, Hard
 Lefschetz, and Hodge–Riemann. -/
 @[simp, grind =] lemma satisfiesKahlerPackage_iff {deg : 𝒜 d →ₗ[K] K} {ℓ : A} {hℓ : ℓ ∈ 𝒜 1} :
@@ -364,6 +389,7 @@ theorem rank_eq_rank_sub_of_satisfiesPoincareDuality {deg : 𝒜 d →ₗ[K] K}
     [FiniteDimensional K (𝒜 (d - k))] :
     Module.rank K (𝒜 k) = Module.rank K (𝒜 (d - k)) :=
   (poincareEquiv 𝒜 d hPD k hk).rank_eq
+
 /-- **Poincaré Dimension Symmetry (`finrank`)**: `Module.finrank K (𝒜 k) =
 Module.finrank K (𝒜 (d - k))` for `k ≤ d` when `𝒜 (d - k)` is finite-dimensional. -/
 theorem finrank_eq_finrank_sub_of_satisfiesPoincareDuality {deg : 𝒜 d →ₗ[K] K}
@@ -371,6 +397,7 @@ theorem finrank_eq_finrank_sub_of_satisfiesPoincareDuality {deg : 𝒜 d →ₗ[
     [FiniteDimensional K (𝒜 (d - k))] :
     Module.finrank K (𝒜 k) = Module.finrank K (𝒜 (d - k)) :=
   (poincareEquiv 𝒜 d hPD k hk).finrank_eq
+
 /-- Under Hard Lefschetz, `Module.rank K (𝒜 k) = Module.rank K (𝒜 (d - k))` for all `k ≤ d`. -/
 theorem rank_eq_rank_sub_of_satisfiesHardLefschetz {ℓ : A} {hℓ : ℓ ∈ 𝒜 1}
     (hHL : SatisfiesHardLefschetz 𝒜 d hℓ) (k : ℕ) (hk : k ≤ d) :
@@ -379,6 +406,7 @@ theorem rank_eq_rank_sub_of_satisfiesHardLefschetz {ℓ : A} {hℓ : ℓ ∈ �
   · exact (hardLefschetzEquiv 𝒜 d hHL k hk2).rank_eq
   · have heq := (hardLefschetzEquiv 𝒜 d hHL (d - k) (by omega)).rank_eq
     rwa [Nat.sub_sub_self hk, eq_comm] at heq
+
 /-- Under Hard Lefschetz, `Module.finrank K (𝒜 k) = Module.finrank K (𝒜 (d - k))` for `k ≤ d`. -/
 theorem finrank_eq_finrank_sub_of_satisfiesHardLefschetz {ℓ : A} {hℓ : ℓ ∈ 𝒜 1}
     (hHL : SatisfiesHardLefschetz 𝒜 d hℓ) (k : ℕ) (hk : k ≤ d) :
@@ -387,6 +415,7 @@ theorem finrank_eq_finrank_sub_of_satisfiesHardLefschetz {ℓ : A} {hℓ : ℓ �
   · exact (hardLefschetzEquiv 𝒜 d hHL k hk2).finrank_eq
   · have heq := (hardLefschetzEquiv 𝒜 d hHL (d - k) (by omega)).finrank_eq
     rwa [Nat.sub_sub_self hk, eq_comm] at heq
+
 /-- Under Hard Lefschetz, `lefschetzStepMap 𝒜 hℓ k` is injective whenever `2 * k < d`. -/
 theorem injective_lefschetzStepMap {ℓ : A} {hℓ : ℓ ∈ 𝒜 1}
     (hHL : SatisfiesHardLefschetz 𝒜 d hℓ) {k : ℕ} (hk : 2 * k < d) :
@@ -426,6 +455,7 @@ theorem isUnimodalFin_rank_of_satisfiesHardLefschetz {ℓ : A} {hℓ : ℓ ∈ �
     IsUnimodalFin (fun i : Fin (d + 1) ↦ Module.rank K (𝒜 i)) :=
   ⟨⟨d / 2, Nat.lt_succ_of_le (Nat.div_le_self d 2)⟩,
     isModeOfFin_half_rank_of_satisfiesHardLefschetz 𝒜 d hHL⟩
+
 /-- **Centered-Mode Betti Unimodality (`finrank`)**: when every graded piece is
 finite-dimensional, `k ↦ Module.finrank K (𝒜 k)` on `Fin (d + 1)` has mode `⌊d / 2⌋`. -/
 theorem isModeOfFin_half_finrank_of_satisfiesHardLefschetz [∀ k, FiniteDimensional K (𝒜 k)]
@@ -439,6 +469,7 @@ theorem isModeOfFin_half_finrank_of_satisfiesHardLefschetz [∀ k, FiniteDimensi
     rwa [← Module.finrank_eq_rank, ← Module.finrank_eq_rank, Nat.cast_le] at h
   · have h := hmode.2 i j hki hij
     rwa [← Module.finrank_eq_rank, ← Module.finrank_eq_rank, Nat.cast_le] at h
+
 /-- **Symmetric Betti Unimodality (`finrank`)**: when every graded piece is finite-dimensional,
 `k ↦ Module.finrank K (𝒜 k)` on `Fin (d + 1)` is unimodal. -/
 theorem isUnimodalFin_finrank_of_satisfiesHardLefschetz [∀ k, FiniteDimensional K (𝒜 k)]
@@ -686,12 +717,14 @@ variable (K : Type*) [Field K]
 /-- Monomial degree-`k` submodule `K · X^k` of the univariate polynomial algebra `K[X]`. -/
 noncomputable def polyMonomialPiece (k : ℕ) : Submodule K K[X] :=
   LinearMap.range (Polynomial.monomial k : K →ₗ[K] K[X])
+
 /-- Multiplicative grading compatibility for `polyMonomialPiece K`. -/
 instance instGradedMonoidPolyMonomialPiece : SetLike.GradedMonoid (polyMonomialPiece K) where
   one_mem := ⟨1, by simp⟩
   mul_mem i j _ _ := by
     rintro ⟨a, rfl⟩ ⟨b, rfl⟩
     exact ⟨a * b, (Polynomial.monomial_mul_monomial (n := i) (m := j) a b).symm⟩
+
 /-- `polyMonomialPiece K` forms an internal direct-sum decomposition of `K[X]`. -/
 theorem isInternal_polyMonomialPiece : DirectSum.IsInternal (polyMonomialPiece K) := by
   refine (DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top _).mpr ⟨fun i ↦ ?_, ?_⟩
@@ -703,6 +736,7 @@ theorem isInternal_polyMonomialPiece : DirectSum.IsInternal (polyMonomialPiece K
   · refine eq_top_iff.mpr fun p _ ↦ ?_
     rw [p.as_sum_support]
     exact Submodule.sum_mem _ fun k _ ↦ Submodule.mem_iSup_of_mem k ⟨p.coeff k, rfl⟩
+
 /-- Standard `ℕ`-graded algebra structure on `K[X]`. -/
 @[instance_reducible]
 noncomputable def polyGradedAlgebra : GradedAlgebra (polyMonomialPiece K) :=
@@ -711,6 +745,7 @@ attribute [local instance] polyGradedAlgebra
 /-- Ideal `(X ^ (d + 1))` of `K[X]` defining the truncated polynomial model of top degree `d`. -/
 noncomputable def truncPolyIdeal (d : ℕ) : Ideal K[X] :=
   Ideal.span {(Polynomial.X : K[X]) ^ (d + 1)}
+
 /-- Homogeneity of `truncPolyIdeal K d` with respect to `polyMonomialPiece K`. -/
 lemma isHomogeneous_truncPolyIdeal (d : ℕ) :
     (truncPolyIdeal K d).IsHomogeneous (polyMonomialPiece K) := by
@@ -718,25 +753,32 @@ lemma isHomogeneous_truncPolyIdeal (d : ℕ) :
   rw [truncPolyIdeal]; refine Ideal.homogeneous_span _ _ ?_
   rintro p hp; rw [Set.mem_singleton_iff.mp hp]
   exact ⟨d + 1, ⟨1, Polynomial.monomial_one_right_eq_X_pow (d + 1)⟩⟩
+
 /-- Truncated univariate polynomial algebra $K[X] / (X^{d + 1})$. -/
 abbrev TruncPoly (d : ℕ) : Type _ := K[X] ⧸ truncPolyIdeal K d
+
 /-- Induced `ℕ`-grading on `TruncPoly K d = K[X] ⧸ (X ^ (d + 1))`. -/
 noncomputable def truncPolyPiece (d k : ℕ) : Submodule K (TruncPoly K d) :=
   TauCeti.GradedAlgebra.quotientPiece (polyMonomialPiece K) (truncPolyIdeal K d) k
+
 /-- Internal `ℕ`-graded `K`-algebra structure on `TruncPoly K d`. -/
 @[instance_reducible]
 noncomputable def truncPolyGradedAlgebra (d : ℕ) : GradedAlgebra (truncPolyPiece K d) :=
   TauCeti.GradedAlgebra.gradedAlgebraQuotientPiece (polyMonomialPiece K) (truncPolyIdeal K d)
     (isHomogeneous_truncPolyIdeal K d)
+
 /-- `truncPolyPiece K d` forms an internal direct-sum decomposition of `TruncPoly K d`. -/
 theorem isInternal_truncPolyPiece (d : ℕ) : DirectSum.IsInternal (truncPolyPiece K d) :=
   (truncPolyGradedAlgebra K d).isInternal
+
 /-- Multiplicative grading compatibility on `TruncPoly K d`. -/
 instance instGradedMonoidTruncPolyPiece (d : ℕ) : SetLike.GradedMonoid (truncPolyPiece K d) :=
   (truncPolyGradedAlgebra K d).toGradedMonoid
+
 /-- Canonical hyperplane generator $\bar{X} \in (K[X] / (X^{d + 1}))^1$. -/
 noncomputable def truncPolyClass (d : ℕ) : TruncPoly K d :=
   Ideal.Quotient.mk (truncPolyIdeal K d) Polynomial.X
+
 /-- `truncPolyClass K d` belongs to `truncPolyPiece K d 1`. -/
 lemma truncPolyClass_mem_one (d : ℕ) : truncPolyClass K d ∈ truncPolyPiece K d 1 :=
   TauCeti.GradedAlgebra.mk_mem_quotientPiece (polyMonomialPiece K) (truncPolyIdeal K d)
@@ -753,6 +795,7 @@ noncomputable def truncPolyCoeff (d k : ℕ) (hk : k ≤ d) : TruncPoly K d →�
     obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective y; exact Polynomial.coeff_add p q k
   map_smul' r x := by
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x; exact AddMonoidAlgebra.coeff_smul_apply r p k
+
 /-- Evaluation of `truncPolyCoeff K d k hk` on a quotient class `mk p`. -/
 @[simp] lemma truncPolyCoeff_mk (d k : ℕ) (hk : k ≤ d) (p : K[X]) :
     truncPolyCoeff K d k hk (Ideal.Quotient.mk (truncPolyIdeal K d) p) = p.coeff k := rfl
@@ -772,6 +815,7 @@ noncomputable def truncPolyPieceEquiv (d k : ℕ) (hk : k ≤ d) :
   right_inv := by
     rintro ⟨x, hx⟩
     obtain ⟨_, ⟨c, rfl⟩, rfl⟩ := (TauCeti.GradedAlgebra.mem_quotientPiece_iff _ _).mp hx; ext; simp
+
 /-- Coercion evaluation equation for `GradedAlgebra.truncPolyPieceEquiv`. -/
 @[simp] lemma coe_truncPolyPieceEquiv_apply (d k : ℕ) (hk : k ≤ d) (c : K) :
     (truncPolyPieceEquiv K d k hk c : TruncPoly K d) =

@@ -110,6 +110,7 @@ def IsMaxwellInterfaceGeometry (G : MaxwellInterfaceGeometry) : Prop :=
   G.outerSubdomain = G.cavity \ closure G.innerSubdomain ∧
   (∃ r₀ M : ℝ, HasCkHolderBoundary 2 0 r₀ M G.innerSubdomain) ∧
   IsGaussGreenBoundaryDomain G.innerSubdomain G.innerGaussDomain
+
 /-- Unfolding characterization of `IsMaxwellInterfaceGeometry`. -/
 @[simp, grind =] lemma isMaxwellInterfaceGeometry_iff {G : MaxwellInterfaceGeometry} :
     IsMaxwellInterfaceGeometry G ↔
@@ -120,6 +121,7 @@ def IsMaxwellInterfaceGeometry (G : MaxwellInterfaceGeometry) : Prop :=
       G.outerSubdomain = G.cavity \ closure G.innerSubdomain ∧
       (∃ r₀ M : ℝ, HasCkHolderBoundary 2 0 r₀ M G.innerSubdomain) ∧
       IsGaussGreenBoundaryDomain G.innerSubdomain G.innerGaussDomain := Iff.rfl
+
 /-- Partition identity $\Omega_1 \cup \Gamma \cup \Omega_2 = \Omega$. -/
 theorem IsMaxwellInterfaceGeometry.union_eq_cavity {G : MaxwellInterfaceGeometry}
     (hG : IsMaxwellInterfaceGeometry G) :
@@ -128,15 +130,18 @@ theorem IsMaxwellInterfaceGeometry.union_eq_cavity {G : MaxwellInterfaceGeometry
   have hcl_eq : G.innerSubdomain ∪ G.interfaceSet = closure G.innerSubdomain := by
     rw [hint, hC2.isOpen.frontier_eq]; exact union_sdiff_cancel subset_closure
   rw [hcl_eq, hout]; exact union_sdiff_cancel hcl
+
 /-- Disjointness of $\Omega_1$ and $\Gamma$ in a Maxwell interface geometry. -/
 theorem IsMaxwellInterfaceGeometry.disjoint_inner_interface {G : MaxwellInterfaceGeometry}
     (hG : IsMaxwellInterfaceGeometry G) : Disjoint G.innerSubdomain G.interfaceSet := by
   rcases hG with ⟨_, _, _, _, _, _, hint, _, ⟨_, _, hC2⟩, _⟩
   rw [hint, hC2.isOpen.frontier_eq]; exact disjoint_sdiff_self_right
+
 /-- Disjointness of $\Omega_1$ and $\Omega_2$ in a Maxwell interface geometry. -/
 theorem IsMaxwellInterfaceGeometry.disjoint_inner_outer {G : MaxwellInterfaceGeometry}
     (hG : IsMaxwellInterfaceGeometry G) : Disjoint G.innerSubdomain G.outerSubdomain := by
   rw [hG.2.2.2.2.2.2.2.1]; exact disjoint_sdiff_right.mono_left subset_closure
+
 /-- Disjointness of $\Gamma$ and $\Omega_2$ in a Maxwell interface geometry. -/
 theorem IsMaxwellInterfaceGeometry.disjoint_interface_outer {G : MaxwellInterfaceGeometry}
     (hG : IsMaxwellInterfaceGeometry G) : Disjoint G.interfaceSet G.outerSubdomain := by
@@ -161,69 +166,84 @@ theorem IsMaxwellInterfaceGeometry.disjoint_interface_outer {G : MaxwellInterfac
 \varepsilon_2, k > 0$. -/
 def IsAdmissibleMaterialParams (P : PiecewiseMaterialParams) : Prop :=
   0 < P.mu1 ∧ 0 < P.mu2 ∧ 0 < P.eps1 ∧ 0 < P.eps2 ∧ 0 < P.wavenumber
+
 /-- Unfolding characterization of `IsAdmissibleMaterialParams`. -/
 @[simp, grind =] lemma isAdmissibleMaterialParams_iff {P : PiecewiseMaterialParams} :
     IsAdmissibleMaterialParams P ↔
       0 < P.mu1 ∧ 0 < P.mu2 ∧ 0 < P.eps1 ∧ 0 < P.eps2 ∧ 0 < P.wavenumber := Iff.rfl
+
 /-- Piecewise permeability profile $\mu_{P, G}(x) = \mu_1 \mathbf{1}_{\Omega_1}(x) +
 \mu_2 \mathbf{1}_{\Omega_1^{\mathrm{c}}}(x)$ on $\mathbb{R}^3$. -/
 noncomputable def PiecewiseMaterialParams.muProfile (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) : ℝ := by
   classical exact if x ∈ G.innerSubdomain then P.mu1 else P.mu2
+
 /-- Piecewise reciprocal permeability profile $\mu_{P, G}(x)^{-1}$ on $\mathbb{R}^3$. -/
 noncomputable def PiecewiseMaterialParams.invMuProfile (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) : ℝ := (P.muProfile G x)⁻¹
+
 /-- Piecewise permittivity profile $\varepsilon_{P, G}(x) = \varepsilon_1 \mathbf{1}_{\Omega_1}(x)
 + \varepsilon_2 \mathbf{1}_{\Omega_1^{\mathrm{c}}}(x)$ on $\mathbb{R}^3$. -/
 noncomputable def PiecewiseMaterialParams.epsProfile (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) : ℝ := by
   classical exact if x ∈ G.innerSubdomain then P.eps1 else P.eps2
+
 /-- Explicit branch formula for `PiecewiseMaterialParams.muProfile`. -/
 lemma PiecewiseMaterialParams.muProfile_def (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) [Decidable (x ∈ G.innerSubdomain)] :
     P.muProfile G x = if x ∈ G.innerSubdomain then P.mu1 else P.mu2 := by
   by_cases hx : x ∈ G.innerSubdomain <;> simp [PiecewiseMaterialParams.muProfile, hx]
+
 /-- Explicit reciprocal formula for `PiecewiseMaterialParams.invMuProfile`. -/
 lemma PiecewiseMaterialParams.invMuProfile_def (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) : P.invMuProfile G x = (P.muProfile G x)⁻¹ := rfl
+
 /-- Explicit branch formula for `PiecewiseMaterialParams.epsProfile`. -/
 lemma PiecewiseMaterialParams.epsProfile_def (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) [Decidable (x ∈ G.innerSubdomain)] :
     P.epsProfile G x = if x ∈ G.innerSubdomain then P.eps1 else P.eps2 := by
   by_cases hx : x ∈ G.innerSubdomain <;> simp [PiecewiseMaterialParams.epsProfile, hx]
+
 /-- Evaluation of `PiecewiseMaterialParams.invMuProfile`. -/
 @[simp, grind =] lemma PiecewiseMaterialParams.invMuProfile_apply (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) (x : Euclid3) : P.invMuProfile G x = (P.muProfile G x)⁻¹ := rfl
+
 /-- Inner-subdomain evaluation of `PiecewiseMaterialParams.muProfile`. -/
 @[simp, grind =] lemma PiecewiseMaterialParams.muProfile_of_mem_inner (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) {x : Euclid3} (hx : x ∈ G.innerSubdomain) :
     P.muProfile G x = P.mu1 := by classical simp [PiecewiseMaterialParams.muProfile, hx]
+
 /-- Exterior evaluation of `PiecewiseMaterialParams.muProfile`. -/
 @[simp, grind =] lemma PiecewiseMaterialParams.muProfile_of_notMem_inner
     (P : PiecewiseMaterialParams) (G : MaxwellInterfaceGeometry) {x : Euclid3}
     (hx : x ∉ G.innerSubdomain) : P.muProfile G x = P.mu2 := by
   classical simp [PiecewiseMaterialParams.muProfile, hx]
+
 /-- Inner-subdomain evaluation of `PiecewiseMaterialParams.epsProfile`. -/
 @[simp, grind =] lemma PiecewiseMaterialParams.epsProfile_of_mem_inner (P : PiecewiseMaterialParams)
     (G : MaxwellInterfaceGeometry) {x : Euclid3} (hx : x ∈ G.innerSubdomain) :
     P.epsProfile G x = P.eps1 := by classical simp [PiecewiseMaterialParams.epsProfile, hx]
+
 /-- Exterior evaluation of `PiecewiseMaterialParams.epsProfile`. -/
 @[simp, grind =] lemma PiecewiseMaterialParams.epsProfile_of_notMem_inner
     (P : PiecewiseMaterialParams) (G : MaxwellInterfaceGeometry) {x : Euclid3}
     (hx : x ∉ G.innerSubdomain) : P.epsProfile G x = P.eps2 := by
   classical simp [PiecewiseMaterialParams.epsProfile, hx]
+
 /-- Lower bound $\min(\mu_1, \mu_2) \le \mu_{P, G}(x)$ on $\mathbb{R}^3$. -/
 theorem min_le_muProfile (P : PiecewiseMaterialParams) (G : MaxwellInterfaceGeometry)
     (x : Euclid3) : min P.mu1 P.mu2 ≤ P.muProfile G x := by
   by_cases hx : x ∈ G.innerSubdomain
   · rw [P.muProfile_of_mem_inner G hx]; exact min_le_left _ _
   · rw [P.muProfile_of_notMem_inner G hx]; exact min_le_right _ _
+
 /-- Upper bound $\mu_{P, G}(x) \le \max(\mu_1, \mu_2)$ on $\mathbb{R}^3$. -/
 theorem muProfile_le_max (P : PiecewiseMaterialParams) (G : MaxwellInterfaceGeometry)
     (x : Euclid3) : P.muProfile G x ≤ max P.mu1 P.mu2 := by
   by_cases hx : x ∈ G.innerSubdomain
   · rw [P.muProfile_of_mem_inner G hx]; exact le_max_left _ _
   · rw [P.muProfile_of_notMem_inner G hx]; exact le_max_right _ _
+
 /-- Lower bound $\max(\mu_1, \mu_2)^{-1} \le \mu_{P, G}(x)^{-1}$ for admissible parameters. -/
 theorem IsAdmissibleMaterialParams.inv_max_le_invMuProfile {P : PiecewiseMaterialParams}
     (hP : IsAdmissibleMaterialParams P) (G : MaxwellInterfaceGeometry) (x : Euclid3) :
@@ -232,26 +252,31 @@ theorem IsAdmissibleMaterialParams.inv_max_le_invMuProfile {P : PiecewiseMateria
   by_cases hx : x ∈ G.innerSubdomain
   · rw [P.muProfile_of_mem_inner G hx]; exact inv_anti₀ hP.1 (le_max_left _ _)
   · rw [P.muProfile_of_notMem_inner G hx]; exact inv_anti₀ hP.2.1 (le_max_right _ _)
+
 /-- Upper bound $\mu_{P, G}(x)^{-1} \le \min(\mu_1, \mu_2)^{-1}$ for admissible parameters. -/
 theorem IsAdmissibleMaterialParams.invMuProfile_le_inv_min {P : PiecewiseMaterialParams}
     (hP : IsAdmissibleMaterialParams P) (G : MaxwellInterfaceGeometry) (x : Euclid3) :
     P.invMuProfile G x ≤ (min P.mu1 P.mu2)⁻¹ := by
   rw [P.invMuProfile_apply]; exact inv_anti₀ (lt_min hP.1 hP.2.1) (min_le_muProfile P G x)
+
 /-- Lower bound $\min(\varepsilon_1, \varepsilon_2) \le \varepsilon_{P, G}(x)$ on $\mathbb{R}^3$. -/
 theorem min_le_epsProfile (P : PiecewiseMaterialParams) (G : MaxwellInterfaceGeometry)
     (x : Euclid3) : min P.eps1 P.eps2 ≤ P.epsProfile G x := by
   by_cases hx : x ∈ G.innerSubdomain
   · rw [P.epsProfile_of_mem_inner G hx]; exact min_le_left _ _
   · rw [P.epsProfile_of_notMem_inner G hx]; exact min_le_right _ _
+
 /-- Upper bound $\varepsilon_{P, G}(x) \le \max(\varepsilon_1, \varepsilon_2)$ on $\mathbb{R}^3$. -/
 theorem epsProfile_le_max (P : PiecewiseMaterialParams) (G : MaxwellInterfaceGeometry)
     (x : Euclid3) : P.epsProfile G x ≤ max P.eps1 P.eps2 := by
   by_cases hx : x ∈ G.innerSubdomain
   · rw [P.epsProfile_of_mem_inner G hx]; exact le_max_left _ _
   · rw [P.epsProfile_of_notMem_inner G hx]; exact le_max_right _ _
+
 /-- Positive witness for `IsAdmissibleMaterialParams`. -/
 theorem exists_isAdmissibleMaterialParams :
     ∃ P : PiecewiseMaterialParams, IsAdmissibleMaterialParams P := ⟨⟨1, 2, 1, 2, 1⟩, by simp⟩
+
 /-- Negative witness for `IsAdmissibleMaterialParams` when $\mu_1 = 0$. -/
 theorem not_isAdmissibleMaterialParams_zero_mu1 :
     ¬ IsAdmissibleMaterialParams ⟨0, 1, 1, 1, 1⟩ := by simp
@@ -264,29 +289,37 @@ noncomputable def concentricBallInterfaceGeometry (r₁ r₂ : ℝ) : MaxwellInt
   interfaceSet := frontier (ball 0 r₁)
   outerBoundary := frontier (ball 0 r₂)
   innerGaussDomain := ballGaussGreenBundle3 0 r₁
+
 /-- Explicit constructor formula for `concentricBallInterfaceGeometry`. -/
 lemma concentricBallInterfaceGeometry_def (r₁ r₂ : ℝ) :
     concentricBallInterfaceGeometry r₁ r₂ =
       ⟨ball 0 r₂, ball 0 r₁, ball 0 r₂ \ closure (ball 0 r₁), frontier (ball 0 r₁),
         frontier (ball 0 r₂), ballGaussGreenBundle3 0 r₁⟩ := rfl
+
 /-- Ambient cavity of `concentricBallInterfaceGeometry`. -/
 @[simp, grind =] lemma concentricBallInterfaceGeometry_cavity (r₁ r₂ : ℝ) :
     (concentricBallInterfaceGeometry r₁ r₂).cavity = ball 0 r₂ := rfl
+
 /-- Inner subdomain of `concentricBallInterfaceGeometry`. -/
 @[simp, grind =] lemma concentricBallInterfaceGeometry_innerSubdomain (r₁ r₂ : ℝ) :
     (concentricBallInterfaceGeometry r₁ r₂).innerSubdomain = ball 0 r₁ := rfl
+
 /-- Outer subdomain of `concentricBallInterfaceGeometry`. -/
 @[simp, grind =] lemma concentricBallInterfaceGeometry_outerSubdomain (r₁ r₂ : ℝ) :
     (concentricBallInterfaceGeometry r₁ r₂).outerSubdomain = ball 0 r₂ \ closure (ball 0 r₁) := rfl
+
 /-- Interface set of `concentricBallInterfaceGeometry`. -/
 @[simp, grind =] lemma concentricBallInterfaceGeometry_interfaceSet (r₁ r₂ : ℝ) :
     (concentricBallInterfaceGeometry r₁ r₂).interfaceSet = frontier (ball 0 r₁) := rfl
+
 /-- Outer boundary of `concentricBallInterfaceGeometry`. -/
 @[simp, grind =] lemma concentricBallInterfaceGeometry_outerBoundary (r₁ r₂ : ℝ) :
     (concentricBallInterfaceGeometry r₁ r₂).outerBoundary = frontier (ball 0 r₂) := rfl
+
 /-- Inner Gauss--Green bundle of `concentricBallInterfaceGeometry`. -/
 @[simp, grind =] lemma concentricBallInterfaceGeometry_innerGaussDomain (r₁ r₂ : ℝ) :
     (concentricBallInterfaceGeometry r₁ r₂).innerGaussDomain = ballGaussGreenBundle3 0 r₁ := rfl
+
 /-- Positive witness: `concentricBallInterfaceGeometry r₁ r₂` satisfies
 `IsMaxwellInterfaceGeometry` whenever $0 < r_1 < r_2$. -/
 theorem isMaxwellInterfaceGeometry_concentricBalls {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₁₂ : r₁ < r₂) :
@@ -304,6 +337,7 @@ theorem isMaxwellInterfaceGeometry_concentricBalls {r₁ r₂ : ℝ} (hr₁ : 0 
     isGaussGreenBoundaryDomain_ball3 0 hr₁⟩
   simp only [concentricBallInterfaceGeometry_innerSubdomain, concentricBallInterfaceGeometry_cavity]
   rw [closure_ball (0 : Euclid3) hr₁.ne']; exact closedBall_subset_ball hr₁₂
+
 /-- Negative witness: `concentricBallInterfaceGeometry r₁ r₂` fails `IsMaxwellInterfaceGeometry`
 whenever $r_2 \le r_1$. -/
 theorem not_isMaxwellInterfaceGeometry_concentricBalls_of_le {r₁ r₂ : ℝ} (hle : r₂ ≤ r₁) :
@@ -326,6 +360,7 @@ def IsWeakEpsTransmissionSolution (G : MaxwellInterfaceGeometry) (P : PiecewiseM
     ∫ x in G.cavity, ⟪(P.epsProfile G x : ℂ) • Dφ x, classicalGradScalar3C ψ x⟫_ℂ =
       (∫ x in G.cavity, star (f x) * ψ x) +
         ∫ x in G.interfaceSet, star (η_Γ x) * ψ x ∂G.innerGaussDomain.boundaryMeasure
+
 /-- Unfolding characterization of `IsWeakEpsTransmissionSolution`. -/
 @[simp, grind =] lemma isWeakEpsTransmissionSolution_iff {G : MaxwellInterfaceGeometry}
     {P : PiecewiseMaterialParams} {f η_Γ φ : Euclid3 → ℂ} {Dφ : Euclid3 → Vec3C} :
@@ -487,6 +522,7 @@ theorem exists_not_ae_zero_isWeakEpsTransmissionSolution (G : MaxwellInterfaceGe
     integral_finsetSum Finset.univ (fun k _ ↦ hint_rhs k)]
   congr 1; refine Finset.sum_congr rfl fun k _ ↦ by
     rw [integral_neg, setIntegral_partialDerivReal_mul_partialDerivComplex hχ.2.1 hψ k]
+
 /-- Negative witness for `IsWeakEpsTransmissionSolution`: $(0, 0)$ fails for $f \equiv 1$ and
 $\eta_\Gamma = 0$ on nonempty open `G.cavity`. -/
 theorem not_isWeakEpsTransmissionSolution_zero_const_one (G : MaxwellInterfaceGeometry)
@@ -540,6 +576,7 @@ def IsLocalInterfacePartition (P_loc : LocalInterfacePartition) : Prop :=
   IsFiniteMeasure P_loc.interfaceMeasure ∧ P_loc.interfaceMeasure P_loc.interfaceSurfaceᶜ = 0 ∧
   Integrable (fun y : Euclid3 ↦ (1 + ‖y‖) ^ (-3 : ℝ))
     (frontierSurfaceMeasure P_loc.referenceSide)
+
 /-- Unfolding characterization of `IsLocalInterfacePartition`. -/
 @[simp, grind =] lemma isLocalInterfacePartition_iff {P_loc : LocalInterfacePartition} :
     IsLocalInterfacePartition P_loc ↔
@@ -566,32 +603,40 @@ noncomputable def MaxwellInterfaceGeometry.toLocalInterfacePartition
   interfaceSurface := G.interfaceSet
   referenceSide := G.innerSubdomain
   interfaceMeasure := μH[(2 : ℕ)].restrict G.interfaceSet
+
 /-- Explicit constructor formula for `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_def (G : MaxwellInterfaceGeometry) :
     G.toLocalInterfacePartition =
       ⟨G.cavity, G.innerSubdomain, G.outerSubdomain, G.interfaceSet, G.innerSubdomain,
         μH[(2 : ℕ)].restrict G.interfaceSet⟩ := rfl
+
 /-- Ambient domain of `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 @[simp, grind =] lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_ambientDomain
     (G : MaxwellInterfaceGeometry) : G.toLocalInterfacePartition.ambientDomain = G.cavity := rfl
+
 /-- First subdomain of `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 @[simp, grind =] lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_sub1
     (G : MaxwellInterfaceGeometry) : G.toLocalInterfacePartition.sub1 = G.innerSubdomain := rfl
+
 /-- Second subdomain of `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 @[simp, grind =] lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_sub2
     (G : MaxwellInterfaceGeometry) : G.toLocalInterfacePartition.sub2 = G.outerSubdomain := rfl
+
 /-- Interface surface of `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 @[simp, grind =] lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_interfaceSurface
     (G : MaxwellInterfaceGeometry) :
     G.toLocalInterfacePartition.interfaceSurface = G.interfaceSet := rfl
+
 /-- Reference side of `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 @[simp, grind =] lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_referenceSide
     (G : MaxwellInterfaceGeometry) :
     G.toLocalInterfacePartition.referenceSide = G.innerSubdomain := rfl
+
 /-- Interface surface measure of `MaxwellInterfaceGeometry.toLocalInterfacePartition`. -/
 @[simp, grind =] lemma MaxwellInterfaceGeometry.toLocalInterfacePartition_interfaceMeasure
     (G : MaxwellInterfaceGeometry) :
     G.toLocalInterfacePartition.interfaceMeasure = μH[(2 : ℕ)].restrict G.interfaceSet := rfl
+
 /-- Every `IsMaxwellInterfaceGeometry` canonically induces an `IsLocalInterfacePartition`. -/
 theorem IsMaxwellInterfaceGeometry.isLocalInterfacePartition {G : MaxwellInterfaceGeometry}
     (hG : IsMaxwellInterfaceGeometry G) :
@@ -630,6 +675,7 @@ noncomputable def unitBallEquatorialPartition : LocalInterfacePartition where
   interfaceSurface := ball 0 1 ∩ frontier (euclideanUpperHalfSpace 3)
   referenceSide := euclideanUpperHalfSpace 3
   interfaceMeasure := μH[(2 : ℕ)].restrict (ball 0 1 ∩ frontier (euclideanUpperHalfSpace 3))
+
 /-- Explicit constructor formula for `unitBallEquatorialPartition`. -/
 lemma unitBallEquatorialPartition_def :
     unitBallEquatorialPartition =
@@ -637,22 +683,28 @@ lemma unitBallEquatorialPartition_def :
         ball 0 1 \ closure (euclideanUpperHalfSpace 3),
         ball 0 1 ∩ frontier (euclideanUpperHalfSpace 3), euclideanUpperHalfSpace 3,
         μH[(2 : ℕ)].restrict (ball 0 1 ∩ frontier (euclideanUpperHalfSpace 3))⟩ := rfl
+
 /-- Ambient domain of `unitBallEquatorialPartition`. -/
 @[simp, grind =] lemma unitBallEquatorialPartition_ambientDomain :
     unitBallEquatorialPartition.ambientDomain = ball 0 1 := rfl
+
 /-- Upper half-ball subdomain of `unitBallEquatorialPartition`. -/
 @[simp, grind =] lemma unitBallEquatorialPartition_sub1 :
     unitBallEquatorialPartition.sub1 = ball 0 1 ∩ euclideanUpperHalfSpace 3 := rfl
+
 /-- Lower half-ball subdomain of `unitBallEquatorialPartition`. -/
 @[simp, grind =] lemma unitBallEquatorialPartition_sub2 :
     unitBallEquatorialPartition.sub2 = ball 0 1 \ closure (euclideanUpperHalfSpace 3) := rfl
+
 /-- Equatorial disc interface of `unitBallEquatorialPartition`. -/
 @[simp, grind =] lemma unitBallEquatorialPartition_interfaceSurface :
     unitBallEquatorialPartition.interfaceSurface =
       ball 0 1 ∩ frontier (euclideanUpperHalfSpace 3) := rfl
+
 /-- Reference upper half-space of `unitBallEquatorialPartition`. -/
 @[simp, grind =] lemma unitBallEquatorialPartition_referenceSide :
     unitBallEquatorialPartition.referenceSide = euclideanUpperHalfSpace 3 := rfl
+
 /-- Interface surface measure of `unitBallEquatorialPartition`. -/
 @[simp, grind =] lemma unitBallEquatorialPartition_interfaceMeasure :
     unitBallEquatorialPartition.interfaceMeasure =
@@ -732,6 +784,7 @@ theorem pos_interfaceMeasure_unitBallEquatorialPartition :
   rw [← Measure.euclideanHausdorffMeasure_eq_zero_iff,
     EuclideanSpace.euclideanHausdorffMeasure_eq_volume 2] at h0
   exact (measure_ball_pos volume (0 : EuclideanSpace ℝ (Fin 2)) zero_lt_one).ne' h0
+
 /-- Positive witness: `unitBallEquatorialPartition` satisfies `IsLocalInterfacePartition`. -/
 theorem isLocalInterfacePartition_unitBallEquatorialPartition :
     IsLocalInterfacePartition unitBallEquatorialPartition := by
@@ -766,10 +819,12 @@ theorem isLocalInterfacePartition_unitBallEquatorialPartition :
     rfl, rfl, rfl, ⟨1, 1, Or.inl (hasCkHolderBoundary_euclideanUpperHalfSpace (by omega) le_rfl
       zero_le_one le_rfl zero_lt_one zero_lt_one)⟩, rfl, hfin, hcompl,
     integrable_farField_frontier_upperHalfSpace3⟩
+
 /-- Negative witness: `IsLocalInterfacePartition` fails when `sub1` is empty. -/
 theorem not_isLocalInterfacePartition_empty_sub1 (D D₂ Γ U₁ : Set Euclid3) (σ : Measure Euclid3) :
     ¬ IsLocalInterfacePartition ⟨D, ∅, D₂, Γ, U₁, σ⟩ := by
   rintro ⟨_, _, hne1, -⟩; exact Set.not_nonempty_empty hne1
+
 /-- Negative witness: replacing the interface surface measure of `unitBallEquatorialPartition` by
 `0` refutes `IsLocalInterfacePartition`. -/
 theorem not_isLocalInterfacePartition_zero_measure :
@@ -788,6 +843,7 @@ def IsBoundedPiecewiseLipschitzMatrix (P_loc : LocalInterfacePartition) (M₀ L 
   ∀ i j : Fin 3, (∀ x ∈ P_loc.sub1, |B x i j| ≤ M₀) ∧ (∀ x ∈ P_loc.sub2, |B x i j| ≤ M₀) ∧
     (∀ x ∈ P_loc.sub1, ∀ y ∈ P_loc.sub1, |B x i j - B y i j| ≤ L * ‖x - y‖) ∧
     (∀ x ∈ P_loc.sub2, ∀ y ∈ P_loc.sub2, |B x i j - B y i j| ≤ L * ‖x - y‖)
+
 /-- Unfolding characterization of `IsBoundedPiecewiseLipschitzMatrix`. -/
 @[simp, grind =] lemma isBoundedPiecewiseLipschitzMatrix_iff {P_loc : LocalInterfacePartition}
     {M₀ L : ℝ} {B : Euclid3 → Matrix (Fin 3) (Fin 3) ℝ} :
@@ -809,6 +865,7 @@ def IsPiecewiseLipschitzEllipticMatrix (P_loc : LocalInterfacePartition)
     (∀ i j : Fin 3,
       (∀ x ∈ P_loc.sub1, ∀ y ∈ P_loc.sub1, |B x i j - B y i j| ≤ L * ‖x - y‖) ∧
       (∀ x ∈ P_loc.sub2, ∀ y ∈ P_loc.sub2, |B x i j - B y i j| ≤ L * ‖x - y‖))
+
 /-- Unfolding characterization of `IsPiecewiseLipschitzEllipticMatrix`. -/
 @[simp, grind =] lemma isPiecewiseLipschitzEllipticMatrix_iff {P_loc : LocalInterfacePartition}
     {B : Euclid3 → Matrix (Fin 3) (Fin 3) ℝ} :
@@ -822,6 +879,7 @@ def IsPiecewiseLipschitzEllipticMatrix (P_loc : LocalInterfacePartition)
         (∀ i j : Fin 3,
           (∀ x ∈ P_loc.sub1, ∀ y ∈ P_loc.sub1, |B x i j - B y i j| ≤ L * ‖x - y‖) ∧
           (∀ x ∈ P_loc.sub2, ∀ y ∈ P_loc.sub2, |B x i j - B y i j| ≤ L * ‖x - y‖)) := Iff.rfl
+
 /-- Positive witness: $\kappa I_3$ ($\kappa > 0$) satisfies `IsPiecewiseLipschitzEllipticMatrix`. -/
 theorem isPiecewiseLipschitzEllipticMatrix_const_scalar (P_loc : LocalInterfacePartition)
     {κ : ℝ} (hκ : 0 < κ) :
@@ -835,6 +893,7 @@ theorem isPiecewiseLipschitzEllipticMatrix_const_scalar (P_loc : LocalInterfaceP
       simp only [Fin.sum_univ_three, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
         Fin.isValue, ↓reduceIte, Fin.reduceEq, Real.norm_eq_abs, sq_abs]; ring
     rw [hsum]; exact ⟨le_rfl, le_rfl⟩
+
 /-- Negative witness: the zero matrix fails `IsPiecewiseLipschitzEllipticMatrix` on any nonempty
 ambient domain. -/
 theorem not_isPiecewiseLipschitzEllipticMatrix_zero {P_loc : LocalInterfacePartition}
@@ -862,6 +921,7 @@ def IsLocalMatrixTransmissionSolution (P_loc : LocalInterfacePartition)
       ⟪realMatrixActVec3C (B x) (Dψ x), classicalGradScalar3C φ x⟫_ℂ) +
       (∫ x in P_loc.ambientDomain, star (f x) * φ x) =
       ∫ x in P_loc.interfaceSurface, star (g x) * φ x ∂P_loc.interfaceMeasure
+
 /-- Unfolding characterization of `IsLocalMatrixTransmissionSolution`. -/
 @[simp, grind =] lemma isLocalMatrixTransmissionSolution_iff {P_loc : LocalInterfacePartition}
     {B : Euclid3 → Matrix (Fin 3) (Fin 3) ℝ} {f g ψ : Euclid3 → ℂ}
@@ -876,6 +936,7 @@ def IsLocalMatrixTransmissionSolution (P_loc : LocalInterfacePartition)
           ⟪realMatrixActVec3C (B x) (Dψ x), classicalGradScalar3C φ x⟫_ℂ) +
           (∫ x in P_loc.ambientDomain, star (f x) * φ x) =
           ∫ x in P_loc.interfaceSurface, star (g x) * φ x ∂P_loc.interfaceMeasure := Iff.rfl
+
 /-- Positive non-degenerate witness for `IsLocalMatrixTransmissionSolution` on any bundle with open
 nonempty ambient domain for $\mathbb{B} \equiv \kappa I_3$ ($\kappa > 0$). -/
 theorem exists_not_ae_zero_isLocalMatrixTransmissionSolution (P_loc : LocalInterfacePartition)
@@ -936,6 +997,7 @@ theorem exists_not_ae_zero_isLocalMatrixTransmissionSolution (P_loc : LocalInter
     · exact fun hi ↦ (hi (Finset.mem_univ i)).elim
   have hr_neg : (fun x ↦ star ((-f₀) x) * ψ x) = fun x ↦ -(star (f₀ x) * ψ x) := by ext x; simp
   simp_rw [hact, hr_neg]; rw [integral_neg]; exact add_neg_eq_zero.mpr hid
+
 /-- Negative witness for `IsLocalMatrixTransmissionSolution`: $(0, 0, 0)$ fails for $f \equiv 1$
 and $g = 0$ on open nonempty ambient domain. -/
 theorem not_isLocalMatrixTransmissionSolution_zero_const_one (P_loc : LocalInterfacePartition)
@@ -964,6 +1026,7 @@ def HasLocalFluxDivJump (P_loc : LocalInterfacePartition) (q : Euclid3 → Vec3C
     (∫ x in P_loc.ambientDomain, ⟪q x, classicalGradScalar3C φ x⟫_ℂ) +
       (∫ x in P_loc.ambientDomain, star (f x) * φ x) =
       ∫ x in P_loc.interfaceSurface, star (g x) * φ x ∂P_loc.interfaceMeasure
+
 /-- Unfolding characterization of `HasLocalFluxDivJump`. -/
 @[simp, grind =] lemma hasLocalFluxDivJump_iff {P_loc : LocalInterfacePartition}
     {q : Euclid3 → Vec3C} {f g : Euclid3 → ℂ} :
@@ -983,26 +1046,32 @@ section RightHexahedraAndFractionalJets
 /-- Open axis-aligned box $\mathcal{R}(a, b) = \prod_{i=0}^2 (a_i, b_i) \subset \mathbb{R}^3$. -/
 def rightHexahedronBox3 (a b : Fin 3 → ℝ) : Set Euclid3 :=
   {x : Euclid3 | ∀ i : Fin 3, a i < x i ∧ x i < b i}
+
 /-- Set-level unfolding of `rightHexahedronBox3`. -/
 lemma rightHexahedronBox3_def (a b : Fin 3 → ℝ) :
     rightHexahedronBox3 a b = {x : Euclid3 | ∀ i : Fin 3, a i < x i ∧ x i < b i} := rfl
+
 /-- Membership characterization for `rightHexahedronBox3`. -/
 @[simp, grind =] lemma mem_rightHexahedronBox3 {a b : Fin 3 → ℝ} {x : Euclid3} :
     x ∈ rightHexahedronBox3 a b ↔ ∀ i : Fin 3, a i < x i ∧ x i < b i := Iff.rfl
+
 /-- Right hexahedron predicate in $\mathbb{R}^3$: $\Omega = z_0 + Q(\mathcal{R}(a, b))$ for an
 open box $\mathcal{R}(a, b)$ ($a_i < b_i$), shift $z_0$, and $Q \in \mathrm{O}(3)$. -/
 def IsRightHexahedron3 (Ω : Set Euclid3) : Prop :=
   ∃ (a b : Fin 3 → ℝ) (z₀ : Euclid3) (Q : Euclid3 ≃ₗᵢ[ℝ] Euclid3),
     (∀ i : Fin 3, a i < b i) ∧ Ω = (fun x ↦ z₀ + Q x) '' rightHexahedronBox3 a b
+
 /-- Unfolding characterization of `IsRightHexahedron3`. -/
 @[simp, grind =] lemma isRightHexahedron3_iff {Ω : Set Euclid3} :
     IsRightHexahedron3 Ω ↔
       ∃ (a b : Fin 3 → ℝ) (z₀ : Euclid3) (Q : Euclid3 ≃ₗᵢ[ℝ] Euclid3),
         (∀ i : Fin 3, a i < b i) ∧ Ω = (fun x ↦ z₀ + Q x) '' rightHexahedronBox3 a b := Iff.rfl
+
 /-- Positive witness: every non-degenerate axis-aligned box is a right hexahedron. -/
 theorem isRightHexahedron3_rightHexahedronBox3 {a b : Fin 3 → ℝ} (hab : ∀ i : Fin 3, a i < b i) :
     IsRightHexahedron3 (rightHexahedronBox3 a b) :=
   ⟨a, b, 0, LinearIsometryEquiv.refl ℝ Euclid3, hab, by simp⟩
+
 /-- Every right hexahedron in $\mathbb{R}^3$ is open. -/
 theorem IsRightHexahedron3.isOpen {Ω : Set Euclid3} (hΩ : IsRightHexahedron3 Ω) : IsOpen Ω := by
   rcases hΩ with ⟨a, b, z₀, Q, _, rfl⟩
@@ -1015,12 +1084,14 @@ theorem IsRightHexahedron3.isOpen {Ω : Set Euclid3} (hΩ : IsRightHexahedron3 �
       (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ i)).inter
         (isOpen_lt (PiLp.continuous_apply 2 _ i) continuous_const)
   exact (Q.toHomeomorph.trans (Homeomorph.addLeft z₀)).isOpenMap _ hbox_open
+
 /-- Every right hexahedron in $\mathbb{R}^3$ is nonempty. -/
 theorem IsRightHexahedron3.nonempty {Ω : Set Euclid3} (hΩ : IsRightHexahedron3 Ω) :
     Ω.Nonempty := by
   rcases hΩ with ⟨a, b, z₀, Q, hab, rfl⟩
   refine Set.Nonempty.image _ ⟨WithLp.toLp 2 fun i ↦ (a i + b i) / 2, fun i ↦ ?_⟩
   have hi := hab i; change a i < (a i + b i) / 2 ∧ (a i + b i) / 2 < b i; constructor <;> linarith
+
 /-- Every right hexahedron in $\mathbb{R}^3$ is convex over $\mathbb{R}$. -/
 theorem IsRightHexahedron3.convex {Ω : Set Euclid3} (hΩ : IsRightHexahedron3 Ω) : Convex ℝ Ω := by
   rcases hΩ with ⟨a, b, z₀, Q, _, rfl⟩
@@ -1047,6 +1118,7 @@ theorem IsRightHexahedron3.convex {Ω : Set Euclid3} (hΩ : IsRightHexahedron3 �
   calc z₀ + (s • Q x + t • Q y)
     _ = (s • z₀ + t • z₀) + (s • Q x + t • Q y) := by rw [hz]
     _ = (s • z₀ + s • Q x) + (t • z₀ + t • Q y) := by abel
+
 /-- Every right hexahedron in $\mathbb{R}^3$ is bounded. -/
 theorem IsRightHexahedron3.isBounded {Ω : Set Euclid3} (hΩ : IsRightHexahedron3 Ω) :
     Bornology.IsBounded Ω := by
@@ -1068,6 +1140,7 @@ theorem IsRightHexahedron3.isBounded {Ω : Set Euclid3} (hΩ : IsRightHexahedron
       _ ≤ (∑ i : Fin 3, max |a i| |b i|) ^ 2 :=
           Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ by positivity
   exact (norm_add_le z₀ (Q x)).trans (by rw [Q.norm_map]; linarith)
+
 /-- Negative witness: $\mathbb{R}^3_+$ is not a right hexahedron. -/
 theorem not_isRightHexahedron3_upperHalfSpace :
     ¬ IsRightHexahedron3 (euclideanUpperHalfSpace 3) :=
@@ -1085,6 +1158,7 @@ noncomputable def complexFractionalJetSeminormSqOn (Ω : Set Euclid3) (m : ℕ) 
      (gagliardoSeminorm 3 σ 2 Ω volume
         (fun x ↦ (U ⟨α.1, mem_multiIndicesLe.mpr (mem_multiIndicesEq.mp α.2).le⟩ x).im)
         ).toReal ^ 2)
+
 /-- Explicit branch formula for `complexFractionalJetSeminormSqOn`. -/
 lemma complexFractionalJetSeminormSqOn_def (Ω : Set Euclid3) (m : ℕ) (σ : ℝ)
     (U : multiIndicesLe 3 m → Euclid3 → ℂ) :
@@ -1097,10 +1171,12 @@ lemma complexFractionalJetSeminormSqOn_def (Ω : Set Euclid3) (m : ℕ) (σ : �
          (gagliardoSeminorm 3 σ 2 Ω volume
             (fun x ↦ (U ⟨α.1, mem_multiIndicesLe.mpr (mem_multiIndicesEq.mp α.2).le⟩ x).im)
             ).toReal ^ 2) := rfl
+
 /-- Vanishing of `complexFractionalJetSeminormSqOn` at $\sigma = 0$. -/
 @[simp, grind =] lemma complexFractionalJetSeminormSqOn_zero_sigma (Ω : Set Euclid3) (m : ℕ)
     (U : multiIndicesLe 3 m → Euclid3 → ℂ) : complexFractionalJetSeminormSqOn Ω m 0 U = 0 := by
   simp [complexFractionalJetSeminormSqOn]
+
 /-- Nonzero-$\sigma$ sum evaluation of `complexFractionalJetSeminormSqOn`. -/
 @[simp, grind =] lemma complexFractionalJetSeminormSqOn_of_ne_zero (Ω : Set Euclid3) (m : ℕ)
     {σ : ℝ} (hσ : σ ≠ 0) (U : multiIndicesLe 3 m → Euclid3 → ℂ) :
@@ -1112,26 +1188,31 @@ lemma complexFractionalJetSeminormSqOn_def (Ω : Set Euclid3) (m : ℕ) (σ : �
          (gagliardoSeminorm 3 σ 2 Ω volume
             (fun x ↦ (U ⟨α.1, mem_multiIndicesLe.mpr (mem_multiIndicesEq.mp α.2).le⟩ x).im)
             ).toReal ^ 2) := by simp [complexFractionalJetSeminormSqOn, hσ]
+
 /-- Combined fractional Sobolev--Slobodeckij norm $\|U\|_{H^s(\Omega)}$ for $s \in \mathbb{R}$. -/
 noncomputable def complexFractionalSobolevNormOn (Ω : Set Euclid3) (s : ℝ)
     (U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ) : ℝ :=
   Real.sqrt (sobolevHmNormSqOn Ω ⌊s⌋₊ U + complexFractionalJetSeminormSqOn Ω ⌊s⌋₊ (s - ⌊s⌋₊) U)
+
 /-- Explicit square-root formula for `complexFractionalSobolevNormOn`. -/
 lemma complexFractionalSobolevNormOn_def (Ω : Set Euclid3) (s : ℝ)
     (U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ) :
     complexFractionalSobolevNormOn Ω s U =
       Real.sqrt (sobolevHmNormSqOn Ω ⌊s⌋₊ U +
         complexFractionalJetSeminormSqOn Ω ⌊s⌋₊ (s - ⌊s⌋₊) U) := rfl
+
 /-- Evaluation of `complexFractionalSobolevNormOn`. -/
 @[simp, grind =] lemma complexFractionalSobolevNormOn_apply (Ω : Set Euclid3) (s : ℝ)
     (U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ) :
     complexFractionalSobolevNormOn Ω s U =
       Real.sqrt (sobolevHmNormSqOn Ω ⌊s⌋₊ U +
         complexFractionalJetSeminormSqOn Ω ⌊s⌋₊ (s - ⌊s⌋₊) U) := rfl
+
 /-- Nonnegativity of `complexFractionalSobolevNormOn`. -/
 lemma complexFractionalSobolevNormOn_nonneg (Ω : Set Euclid3) (s : ℝ)
     (U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ) : 0 ≤ complexFractionalSobolevNormOn Ω s U :=
   Real.sqrt_nonneg _
+
 /-- Complex fractional Sobolev--Slobodeckij jet membership on $\Omega \subseteq \mathbb{R}^3$ at
 real order $s \in \mathbb{R}$. -/
 def HasComplexFractionalSobolevJetOn (Ω : Set Euclid3) (s : ℝ) (u : Euclid3 → ℂ)
@@ -1142,6 +1223,7 @@ def HasComplexFractionalSobolevJetOn (Ω : Set Euclid3) (s : ℝ) (u : Euclid3 �
       (fun x ↦ (U ⟨α.1, mem_multiIndicesLe.mpr (mem_multiIndicesEq.mp α.2).le⟩ x).re) ∧
     MemSlobodeckij 3 (s - ⌊s⌋₊) 2 Ω volume
       (fun x ↦ (U ⟨α.1, mem_multiIndicesLe.mpr (mem_multiIndicesEq.mp α.2).le⟩ x).im))
+
 /-- Unfolding characterization of `HasComplexFractionalSobolevJetOn`. -/
 @[simp, grind =] lemma hasComplexFractionalSobolevJetOn_iff {Ω : Set Euclid3} {s : ℝ}
     {u : Euclid3 → ℂ} {U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ} :
@@ -1153,6 +1235,7 @@ def HasComplexFractionalSobolevJetOn (Ω : Set Euclid3) (s : ℝ) (u : Euclid3 �
         MemSlobodeckij 3 (s - ⌊s⌋₊) 2 Ω volume
           (fun x ↦ (U ⟨α.1, mem_multiIndicesLe.mpr (mem_multiIndicesEq.mp α.2).le⟩ x).im)) :=
   Iff.rfl
+
 /-- Positive non-degenerate witness for `HasComplexFractionalSobolevJetOn` on $B(0, 1)$. -/
 theorem exists_not_ae_zero_hasComplexFractionalSobolevJetOn_ball (s : ℝ) :
     ∃ (u : Euclid3 → ℂ) (U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ),
@@ -1185,6 +1268,7 @@ theorem exists_not_ae_zero_hasComplexFractionalSobolevJetOn_ball (s : ℝ) :
   by_cases hα : α.1 = 0
   · exact ⟨by simpa [U, hα] using hconst_slob 1, by simp [U, hα]⟩
   · exact ⟨by simp [U, hα], by simp [U, hα]⟩
+
 /-- Negative witness: constant $1$ admits no fractional Sobolev jet on $\mathbb{R}^3$. -/
 theorem not_hasComplexFractionalSobolevJetOn_const_one_univ (s : ℝ)
     (U : multiIndicesLe 3 ⌊s⌋₊ → Euclid3 → ℂ) :

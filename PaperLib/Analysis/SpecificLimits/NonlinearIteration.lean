@@ -74,9 +74,11 @@ theorem multiStampacchiaShift_def (M α β : ι → ℝ) (P : ℝ) :
       (fun i ↦ M i * ((Fintype.card ι : ℝ) * P ^ (β i - 1) / (2 : ℝ) ^
         (-(Finset.univ.sup' Finset.univ_nonempty α /
           Finset.univ.inf' Finset.univ_nonempty (fun j ↦ β j - 1)))) ^ (1 / α i)) := by rfl
+
 /-- At `P = 0`, `SpecificLimits.multiStampacchiaShift` vanishes. -/
 @[simp, grind =] theorem multiStampacchiaShift_zero (M α β : ι → ℝ) :
     multiStampacchiaShift M α β 0 = 0 := by simp [multiStampacchiaShift]
+
 /-- Unfolding formula for `SpecificLimits.multiStampacchiaShift` away from `P = 0`. -/
 theorem multiStampacchiaShift_of_ne_zero (M α β : ι → ℝ) {P : ℝ} (hP : P ≠ 0) :
     multiStampacchiaShift M α β P = 2 * Finset.univ.sup' Finset.univ_nonempty (fun i ↦
@@ -288,6 +290,7 @@ theorem le_geom_of_le_mul_pow_mul_sum_rpow {Y : ι → ℕ → ℝ} {C : ι → 
     Y i n ≤ q ^ n * ∑ j, Y j 0 :=
   (Finset.single_le_sum (fun j _ ↦ hY j n) (Finset.mem_univ i)).trans
     (sum_le_geom_of_le_mul_pow_mul_sum_rpow hY hb hq hα hbq h0 hrec n)
+
 /-- **Coupled De Giorgi total-mass geometric bound at the classical threshold.** For nonnegative
 `Y : ι → ℕ → ℝ` with `Y i (n + 1) ≤ C i * b ^ n * (∑ j, Y j n) ^ (1 + α)`, `0 < ∑ i, C i`,
 `0 < b`, `0 < α`, and `∑ j, Y j 0 ≤ (∑ i, C i) ^ (-α⁻¹) * b ^ (-(α ^ 2)⁻¹)`, one has
@@ -311,6 +314,7 @@ theorem le_rpow_neg_inv_pow_mul_of_le_mul_pow_mul_sum_rpow {Y : ι → ℕ → �
     Y i n ≤ (b ^ (-α⁻¹)) ^ n * ∑ j, Y j 0 :=
   (Finset.single_le_sum (fun j _ ↦ hY j n) (Finset.mem_univ i)).trans
     (sum_le_rpow_neg_inv_pow_mul_of_le_mul_pow_mul_sum_rpow hY hC hb hα h0 hrec n)
+
 /-- **Coupled De Giorgi total-mass convergence to zero.** For nonnegative `Y : ι → ℕ → ℝ` with
 `Y i (n + 1) ≤ C i * b ^ n * (∑ j, Y j n) ^ (1 + α)`, `0 < ∑ i, C i`, `1 < b`, `0 < α`, and
 `∑ j, Y j 0 ≤ (∑ i, C i) ^ (-α⁻¹) * b ^ (-(α ^ 2)⁻¹)`, one has `∑ j, Y j n → 0`. -/
@@ -348,12 +352,15 @@ noncomputable def absorptionRatio (θ β : ℝ) : ℝ :=
 /-- Explicit formula for `SpecificLimits.absorptionRatio`. -/
 theorem absorptionRatio_def (θ β : ℝ) :
     absorptionRatio θ β = if θ = 0 ∨ β = 0 then 1 / 2 else θ ^ (1 / (2 * β)) := by rfl
+
 /-- At `θ = 0`, `SpecificLimits.absorptionRatio` equals `1 / 2`. -/
 @[simp, grind =] theorem absorptionRatio_zero_left (β : ℝ) : absorptionRatio 0 β = 1 / 2 := by
   simp [absorptionRatio]
+
 /-- At `β = 0`, `SpecificLimits.absorptionRatio` equals `1 / 2`. -/
 @[simp, grind =] theorem absorptionRatio_zero_right (θ : ℝ) : absorptionRatio θ 0 = 1 / 2 := by
   simp [absorptionRatio]
+
 /-- Away from `θ = 0` and `β = 0`, `SpecificLimits.absorptionRatio θ β` equals
 `θ ^ (1 / (2 * β))`. -/
 theorem absorptionRatio_of_ne_zero {θ β : ℝ} (hθ : θ ≠ 0) (hβ : β ≠ 0) :
@@ -376,10 +383,12 @@ theorem absorptionRatio_lt_one {θ β : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (
     · norm_num [absorptionRatio_zero_right]
     · rw [absorptionRatio_of_ne_zero hθpos.ne' hβpos.ne']
       exact Real.rpow_lt_one hθpos.le hθ1 (by positivity)
+
 /-- For `0 ≤ θ < 1` and `0 ≤ β`, `absorptionRatio θ β ∈ (0, 1)`. -/
 theorem absorptionRatio_mem_Ioo {θ β : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hβ : 0 ≤ β) :
     0 < absorptionRatio θ β ∧ absorptionRatio θ β < 1 :=
   ⟨absorptionRatio_pos hθ0 β, absorptionRatio_lt_one hθ0 hθ1 hβ⟩
+
 /-- For `0 ≤ θ` and any `β : ℝ`, `0 ≤ θ * (absorptionRatio θ β) ^ (-β)`. -/
 theorem mul_absorptionRatio_rpow_neg_nonneg {θ : ℝ} (hθ0 : 0 ≤ θ) (β : ℝ) :
     0 ≤ θ * (absorptionRatio θ β) ^ (-β) :=
@@ -397,6 +406,7 @@ theorem mul_absorptionRatio_rpow_neg_lt_one {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 :
       have hmul : θ * θ ^ (-(1 / 2 : ℝ)) = θ ^ (1 / 2 : ℝ) := by
         nth_rw 1 [← Real.rpow_one θ]; rw [← Real.rpow_add hθpos]; norm_num
       rw [hmul]; exact Real.rpow_lt_one hθpos.le hθ1 (by norm_num)
+
 /-- For `0 ≤ θ < 1` and any `β : ℝ`, `θ * (absorptionRatio θ β) ^ (-β) ∈ [0, 1)`. -/
 theorem mul_absorptionRatio_rpow_neg_mem_Ico {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (β : ℝ) :
     0 ≤ θ * (absorptionRatio θ β) ^ (-β) ∧ θ * (absorptionRatio θ β) ^ (-β) < 1 :=
@@ -411,15 +421,18 @@ noncomputable def absorptionConst (θ β : ℝ) : ℝ :=
 theorem absorptionConst_def (θ β : ℝ) : absorptionConst θ β =
     max ((1 - absorptionRatio θ β) ^ (-β) / (1 - θ * (absorptionRatio θ β) ^ (-β))) (1 - θ)⁻¹ := by
   rfl
+
 /-- At `θ = 0`, `SpecificLimits.absorptionConst 0 β` equals `max (2 ^ β) 1`. -/
 @[simp, grind =] theorem absorptionConst_zero_left (β : ℝ) :
     absorptionConst 0 β = max ((2 : ℝ) ^ β) 1 := by
   rw [absorptionConst_def, absorptionRatio_zero_left, show (1 : ℝ) - 1 / 2 = (2 : ℝ)⁻¹ by norm_num,
     Real.inv_rpow zero_le_two, ← Real.rpow_neg zero_le_two, neg_neg, zero_mul, sub_zero, div_one,
     inv_one]
+
 /-- At `β = 0`, `SpecificLimits.absorptionConst θ 0` equals `(1 - θ)⁻¹`. -/
 @[simp, grind =] theorem absorptionConst_zero_right (θ : ℝ) : absorptionConst θ 0 = (1 - θ)⁻¹ := by
   simp [absorptionConst_def, one_div]
+
 /-- Whenever `θ < 1`, `0 < absorptionConst θ β`. -/
 theorem absorptionConst_pos {θ : ℝ} (hθ1 : θ < 1) (β : ℝ) : 0 < absorptionConst θ β :=
   lt_max_of_lt_right (inv_pos.2 (sub_pos.2 hθ1))

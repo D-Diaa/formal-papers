@@ -70,7 +70,9 @@ section StrideEquiv
 variable (n : Fin d → ℕ)
 /-- Row-major (lexicographic) stride `∏ t > s, n t` for mode `s : Fin d` of shape `n`. -/
 def lexStride (s : Fin d) : ℕ := ∏ t ∈ Finset.univ.filter (s < ·), n t
+
 theorem lexStride_def (s : Fin d) : lexStride n s = ∏ t ∈ Finset.univ.filter (s < ·), n t := by rfl
+
 private lemma prod_castLE_rev_eq_lexStride (s : Fin d) :
     (∏ j : Fin s.rev, n (Fin.castLE s.rev.is_lt.le j).rev) = lexStride n s := by
   rw [lexStride_def, ← Finset.prod_coe_sort (Finset.univ.filter (s < ·)) n]
@@ -86,19 +88,23 @@ private lemma prod_castLE_rev_eq_lexStride (s : Fin d) :
         have := (Finset.mem_filter.mp t.2).2; rw [Fin.lt_def] at *; ext
         simp only [Fin.val_rev, Fin.val_castLE]; omega }
   exact Fintype.prod_equiv e _ (fun t ↦ n t.1) fun _ ↦ rfl
+
 /-- Row-major (lexicographic) bijection `((s : Fin d) → Fin (n s)) ≃ Fin (∏ s, n s)`, mode `0`
 slowest and mode `d - 1` fastest, defined by reversing `Matrix.colMajorEquiv`. -/
 def lexMultiIndexEquiv : ((s : Fin d) → Fin (n s)) ≃ Fin (∏ s, n s) :=
   ((Equiv.piCongrLeft (fun s : Fin d ↦ Fin (n s)) Fin.revPerm).symm.trans
     (colMajorEquiv (fun k ↦ n k.rev))).trans
     (finCongr (Fintype.prod_equiv Fin.revPerm (fun k ↦ n k.rev) n fun _ ↦ rfl))
+
 theorem lexMultiIndexEquiv_def : lexMultiIndexEquiv n =
     ((Equiv.piCongrLeft (fun s : Fin d ↦ Fin (n s)) Fin.revPerm).symm.trans
       (colMajorEquiv (fun k ↦ n k.rev))).trans
       (finCongr (Fintype.prod_equiv Fin.revPerm (fun k ↦ n k.rev) n fun _ ↦ rfl)) := by rfl
+
 /-- Direct bridge contrasting `Matrix.lexMultiIndexEquiv` with `Matrix.colMajorEquiv`. -/
 theorem lexMultiIndexEquiv_eq_colMajorEquiv_rev (i : (s : Fin d) → Fin (n s)) :
     (lexMultiIndexEquiv n i).val = (colMajorEquiv (fun k ↦ n k.rev) (fun k ↦ i k.rev)).val := by rfl
+
 /-- Mixed-radix `ℕ`-value expansion of `Matrix.lexMultiIndexEquiv n i`. -/
 theorem lexMultiIndexEquiv_val (i : (s : Fin d) → Fin (n s)) :
     (lexMultiIndexEquiv n i).val = ∑ s : Fin d, (i s).val * lexStride n s := by
@@ -107,11 +113,14 @@ theorem lexMultiIndexEquiv_val (i : (s : Fin d) → Fin (n s)) :
   change (i k.rev).val * (∏ j : Fin k, n (Fin.castLE k.is_lt.le j).rev) =
     (i k.rev).val * lexStride n k.rev
   rw [← prod_castLE_rev_eq_lexStride n k.rev, Fin.rev_rev]
+
 /-- Recursive mixed-radix quotient sequence `k₀ = k`, `k_{t+1} = ⌊k_t / n_{d-1-t}⌋`. -/
 def lexDecodeQuot (k : ℕ) : ℕ → ℕ
   | 0 => k
   | t + 1 => if h : t < d then lexDecodeQuot k t / n (Fin.rev ⟨t, h⟩) else 0
+
 @[simp, grind =] theorem lexDecodeQuot_zero (k : ℕ) : lexDecodeQuot n k 0 = k := by rfl
+
 theorem lexDecodeQuot_succ_of_lt (k : ℕ) {t : ℕ} (ht : t < d) :
     lexDecodeQuot n k (t + 1) = lexDecodeQuot n k t / n (Fin.rev ⟨t, ht⟩) := by
   simp [lexDecodeQuot, ht]
@@ -120,23 +129,28 @@ section SuccStride
 variable (n : Fin (d + 1) → ℕ)
 @[simp, grind =] theorem lexStride_last : lexStride n (Fin.last d) = 1 := by
   rw [lexStride_def, Finset.prod_filter]; simp [Fin.not_lt.mpr (Fin.le_last _)]
+
 /-- Stride of `s.castSucc` equals the truncated stride multiplied by `n (Fin.last d)`. -/
 theorem lexStride_castSucc (s : Fin d) :
     lexStride n s.castSucc = lexStride (fun t ↦ n t.castSucc) s * n (Fin.last d) := by
   rw [lexStride_def, lexStride_def, Finset.prod_filter, Finset.prod_filter, Fin.prod_univ_castSucc]
   simp [Fin.castSucc_lt_last, Fin.castSucc_lt_castSucc_iff]
+
 @[simp, grind =] theorem lexStride_succ (s : Fin d) :
     lexStride n s.succ = lexStride (fun t ↦ n t.succ) s := by
   rw [lexStride_def, lexStride_def, Finset.prod_filter, Finset.prod_filter, Fin.prod_univ_succ]
   simp [Fin.succ_lt_succ_iff]
+
 @[simp, grind =] theorem lexStride_zero : lexStride n 0 = ∏ t : Fin d, n t.succ := by
   rw [lexStride_def, Finset.prod_filter, Fin.prod_univ_succ]; simp [Fin.succ_pos]
+
 /-- Head-splitting step equation for `Matrix.lexMultiIndexEquiv` on `Fin (d + 1)`. -/
 theorem lexMultiIndexEquiv_succ (i : (s : Fin (d + 1)) → Fin (n s)) :
     lexMultiIndexEquiv n i = finCongr (Fin.prod_univ_succ n).symm
       (finProdFinEquiv (i 0, lexMultiIndexEquiv (fun s ↦ n s.succ) (fun s ↦ i s.succ))) := by
   ext; simp only [lexMultiIndexEquiv_val, Fin.sum_univ_succ, lexStride_zero, lexStride_succ,
     finCongr_apply, Fin.val_cast, finProdFinEquiv_apply_val]; ring
+
 /-- Tail-splitting step equation for `Matrix.lexMultiIndexEquiv` on `Fin (d + 1)`. -/
 theorem lexMultiIndexEquiv_castSucc (i : (s : Fin (d + 1)) → Fin (n s)) :
     lexMultiIndexEquiv n i = finCongr (Fin.prod_univ_castSucc n).symm (finProdFinEquiv
@@ -149,15 +163,18 @@ theorem lexMultiIndexEquiv_castSucc (i : (s : Fin (d + 1)) → Fin (n s)) :
 end SuccStride
 @[simp, grind =] theorem lexMultiIndexEquiv_zero (n : Fin 0 → ℕ) (i : (s : Fin 0) → Fin (n s)) :
     (lexMultiIndexEquiv n i).val = 0 := by rw [lexMultiIndexEquiv_val]; simp
+
 /-- Two-mode specialization of `Matrix.lexMultiIndexEquiv`, matching `finProdFinEquiv`. -/
 theorem lexMultiIndexEquiv_fin_two (n : Fin 2 → ℕ) (i : (s : Fin 2) → Fin (n s)) :
     lexMultiIndexEquiv n i = finCongr (Fin.prod_univ_two n).symm (finProdFinEquiv (i 0, i 1)) := by
   ext; simp only [lexMultiIndexEquiv_val, Fin.sum_univ_two, lexStride_zero, Fin.prod_univ_one,
     Fin.succ_zero_eq_one, finCongr_apply, Fin.val_cast, finProdFinEquiv_apply_val]
   rw [show lexStride n 1 = 1 from lexStride_last n]; ring
+
 private lemma finCongr_lexMultiIndexEquiv_fin_two (n : Fin 2 → ℕ) (i : (s : Fin 2) → Fin (n s)) :
     finCongr (Fin.prod_univ_two n) (lexMultiIndexEquiv n i) = finProdFinEquiv (i 0, i 1) := by
   rw [lexMultiIndexEquiv_fin_two]; ext; simp
+
 /-- Closed form of `Matrix.lexDecodeQuot`: `lexDecodeQuot n k t = k / lexStride n t.rev`. -/
 theorem lexDecodeQuot_eq_div_lexStride (n : Fin d → ℕ) (k : ℕ) (t : Fin d) :
     lexDecodeQuot n k t.val = k / lexStride n t.rev := by
@@ -176,6 +193,7 @@ theorem lexDecodeQuot_eq_div_lexStride (n : Fin d → ℕ) (k : ℕ) (t : Fin d)
       rw [lexStride_def, lexStride_def, hf, Finset.prod_insert (by simp), mul_comm]
     rw [lexDecodeQuot_succ_of_lt n k (Nat.lt_of_succ_lt ht), ih (Nat.lt_of_succ_lt ht),
       Nat.div_div_eq_div_mul, ← hstep]
+
 /-- Mixed-radix remainder recovery: `((lexMultiIndexEquiv n).symm k t.rev).val` equals
 `lexDecodeQuot n k.val t.val % n t.rev`. -/
 theorem val_lexMultiIndexEquiv_symm_rev (n : Fin d → ℕ) (k : Fin (∏ s, n s)) (t : Fin d) :
@@ -199,17 +217,20 @@ theorem val_lexMultiIndexEquiv_symm_rev (n : Fin d → ℕ) (k : Fin (∏ s, n s
       lexStride_castSucc, mul_comm, ← Nat.div_div_eq_div_mul, hdiv,
       ← lexDecodeQuot_eq_div_lexStride]
     simpa using ih (fun s ↦ n s.castSucc) (lexMultiIndexEquiv _ (fun s ↦ i s.castSucc)) u
+
 /-- Mixed-radix subtraction decoding formula `k_t - k_{t+1} * n_{t.rev}` for every `t : Fin d`. -/
 theorem val_lexMultiIndexEquiv_symm_rev_eq_sub (n : Fin d → ℕ) (k : Fin (∏ s, n s)) (t : Fin d) :
     ((lexMultiIndexEquiv n).symm k t.rev).val =
       lexDecodeQuot n k.val t.val - lexDecodeQuot n k.val (t.val + 1) * n t.rev := by
   rw [val_lexMultiIndexEquiv_symm_rev, lexDecodeQuot_succ_of_lt n k.val t.isLt]
   exact (Nat.sub_eq_of_eq_add (by rw [add_comm, mul_comm]; exact (Nat.div_add_mod _ _).symm)).symm
+
 /-- Recovering `(i t.rev).val` directly from `(lexMultiIndexEquiv n i).val`. -/
 theorem lexDecodeQuot_lexMultiIndexEquiv_sub (n : Fin d → ℕ) (i : (s : Fin d) → Fin (n s))
     (t : Fin d) : (i t.rev).val = lexDecodeQuot n (lexMultiIndexEquiv n i).val t.val -
       lexDecodeQuot n (lexMultiIndexEquiv n i).val (t.val + 1) * n t.rev := by
   have h := val_lexMultiIndexEquiv_symm_rev_eq_sub n (lexMultiIndexEquiv n i) t; simpa using h
+
 /-- Terminal quotient recovery at the leading mode `0` of `d + 1` modes. -/
 theorem val_lexMultiIndexEquiv_symm_zero (n : Fin (d + 1) → ℕ) (k : Fin (∏ s, n s)) :
     ((lexMultiIndexEquiv n).symm k 0).val = lexDecodeQuot n k.val d := by
@@ -219,15 +240,18 @@ theorem val_lexMultiIndexEquiv_symm_zero (n : Fin (d + 1) → ℕ) (k : Fin (∏
   rw [Fin.val_last, hl, lexStride_zero] at hq; rw [hq, Nat.div_lt_iff_lt_mul
     (Nat.pos_of_mul_pos_left (by simpa [Fin.prod_univ_succ] using Nat.zero_lt_of_lt k.isLt))]
   simpa only [Fin.prod_univ_succ, mul_comm] using k.isLt
+
 /-- Direct leading-mode recovery from `(lexMultiIndexEquiv n i).val`. -/
 theorem lexDecodeQuot_lexMultiIndexEquiv_zero (n : Fin (d + 1) → ℕ)
     (i : (s : Fin (d + 1)) → Fin (n s)) :
     (i 0).val = lexDecodeQuot n (lexMultiIndexEquiv n i).val d := by
   have h := val_lexMultiIndexEquiv_symm_zero n (lexMultiIndexEquiv n i); simpa using h
+
 /-- Canonical 1-based double-index encoding `k₁ = (i₁ - 1) * n + j₁`. -/
 theorem one_based_double_index_encode {m n : ℕ} (i : Fin m) (j : Fin n) :
     (finProdFinEquiv (i, j)).val + 1 = ((i.val + 1) - 1) * n + (j.val + 1) := by
   simp only [finProdFinEquiv_apply_val, Nat.add_sub_cancel]; ring
+
 /-- Canonical 1-based double-index decoding (sharp form `j₁ = k₁ - (i₁ - 1) * n`). -/
 theorem one_based_double_index_decode {m n : ℕ} (i : Fin m) (j : Fin n) :
     i.val + 1 = (((finProdFinEquiv (i, j)).val + 1) - 1) / n + 1 ∧
@@ -251,8 +275,10 @@ def doubleIndexOrderIso (m n : ℕ) : Fin m ×ₗ Fin n ≃o Fin (m * n) where
             le_trans (Nat.mul_le_mul_left n hi) (Nat.le_add_left _ _))
       · rw [heq]; exact Nat.add_lt_add_right hj _
     exact fun {a b} ↦ hsm.le_iff_le
+
 @[simp, grind =] theorem doubleIndexOrderIso_apply (m n : ℕ) (x : Fin m ×ₗ Fin n) :
     doubleIndexOrderIso m n x = finProdFinEquiv (ofLex x) := by rfl
+
 @[simp, grind =] theorem doubleIndexOrderIso_symm_apply (m n : ℕ) (k : Fin (m * n)) :
     (doubleIndexOrderIso m n).symm k = toLex (finProdFinEquiv.symm k) := by rfl
 section ProdLex
@@ -264,8 +290,10 @@ def prodLexOrderIso (e₁ : α₁ ≃o α₂) (e₂ : β₁ ≃o β₂) : α₁ 
     change toLex (e₁ (ofLex x).1, e₂ (ofLex x).2) ≤ toLex (e₁ (ofLex y).1, e₂ (ofLex y).2) ↔ x ≤ y
     simp only [Prod.Lex.le_iff, ofLex_toLex, OrderIso.lt_iff_lt, EmbeddingLike.apply_eq_iff_eq,
       OrderIso.le_iff_le]
+
 @[simp, grind =] theorem prodLexOrderIso_apply (e₁ : α₁ ≃o α₂) (e₂ : β₁ ≃o β₂) (x : α₁ ×ₗ β₁) :
     prodLexOrderIso e₁ e₂ x = toLex (e₁ (ofLex x).1, e₂ (ofLex x).2) := by rfl
+
 @[simp, grind =] theorem prodLexOrderIso_symm_apply (e₁ : α₁ ≃o α₂) (e₂ : β₁ ≃o β₂)
     (y : α₂ ×ₗ β₂) : (prodLexOrderIso e₁ e₂).symm y =
       toLex (e₁.symm (ofLex y).1, e₂.symm (ofLex y).2) := by rfl
@@ -282,22 +310,28 @@ def indexAssocOrderIso (m n p : ℕ) : (Fin m ×ₗ Fin n) ×ₗ Fin p ≃o Fin 
     rw [show ((ofLex x).1 = (ofLex y).1) ↔ (ofLex (ofLex x).1).1 = (ofLex (ofLex y).1).1 ∧
       (ofLex (ofLex x).1).2 = (ofLex (ofLex y).1).2 by
         rw [← ofLex.apply_eq_iff_eq, Prod.ext_iff]]; tauto
+
 @[simp, grind =] theorem indexAssocOrderIso_apply (m n p : ℕ) (x : (Fin m ×ₗ Fin n) ×ₗ Fin p) :
     indexAssocOrderIso m n p x =
       toLex ((ofLex (ofLex x).1).1, toLex ((ofLex (ofLex x).1).2, (ofLex x).2)) := by rfl
+
 @[simp, grind =] theorem indexAssocOrderIso_symm_apply (m n p : ℕ) (y : Fin m ×ₗ (Fin n ×ₗ Fin p)) :
     (indexAssocOrderIso m n p).symm y =
       toLex (toLex ((ofLex y).1, (ofLex (ofLex y).2).1), (ofLex (ofLex y).2).2) := by rfl
+
 /-- Left dummy-index order isomorphism `Fin 1 ×ₗ Fin n ≃o Fin n`. -/
 def dummyIndexLeftOrderIso (n : ℕ) : Fin 1 ×ₗ Fin n ≃o Fin n where
   toFun x := (ofLex x).2; invFun i := toLex (0, i); right_inv _ := rfl
   left_inv x := ofLex.injective (Prod.ext (Subsingleton.elim 0 (ofLex x).1) rfl)
   map_rel_iff' {x y} := by change (ofLex x).2 ≤ (ofLex y).2 ↔ x ≤ y
                            rw [Prod.Lex.le_iff, Subsingleton.elim (ofLex x).1 (ofLex y).1]; simp
+
 @[simp, grind =] theorem dummyIndexLeftOrderIso_apply (n : ℕ) (x : Fin 1 ×ₗ Fin n) :
     dummyIndexLeftOrderIso n x = (ofLex x).2 := by rfl
+
 @[simp, grind =] theorem dummyIndexLeftOrderIso_symm_apply (n : ℕ) (i : Fin n) :
     (dummyIndexLeftOrderIso n).symm i = toLex (0, i) := by rfl
+
 /-- Right dummy-index order isomorphism `Fin n ×ₗ Fin 1 ≃o Fin n`. -/
 def dummyIndexRightOrderIso (n : ℕ) : Fin n ×ₗ Fin 1 ≃o Fin n where
   toFun x := (ofLex x).1; invFun i := toLex (i, 0); right_inv _ := rfl
@@ -305,20 +339,26 @@ def dummyIndexRightOrderIso (n : ℕ) : Fin n ×ₗ Fin 1 ≃o Fin n where
   map_rel_iff' {x y} := by
     change (ofLex x).1 ≤ (ofLex y).1 ↔ x ≤ y
     rw [Prod.Lex.le_iff, Subsingleton.elim (ofLex x).2 (ofLex y).2]; simp [le_iff_lt_or_eq]
+
 @[simp, grind =] theorem dummyIndexRightOrderIso_apply (n : ℕ) (x : Fin n ×ₗ Fin 1) :
     dummyIndexRightOrderIso n x = (ofLex x).1 := by rfl
+
 @[simp, grind =] theorem dummyIndexRightOrderIso_symm_apply (n : ℕ) (i : Fin n) :
     (dummyIndexRightOrderIso n).symm i = toLex (i, 0) := by rfl
+
 /-- Two finite linear orders `Fin m` and `Fin n` are order-isomorphic iff `m = n`. -/
 theorem nonempty_orderIso_fin_iff (m n : ℕ) : Nonempty (Fin m ≃o Fin n) ↔ m = n :=
   ⟨fun ⟨e⟩ ↦ by simpa only [Fintype.card_fin] using Fintype.card_congr e.toEquiv,
     fun h ↦ h ▸ ⟨OrderIso.refl (Fin m)⟩⟩
+
 /-- Setoid on `ℕ` identifying `m` and `n` when `Fin m` and `Fin n` are order-isomorphic. -/
 @[expose] def finOrderIsoSetoid : Setoid ℕ where
   r m n := Nonempty (Fin m ≃o Fin n)
   iseqv := ⟨fun m ↦ ⟨OrderIso.refl (Fin m)⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
+
 /-- Quotient of finite linear orders `Fin m` modulo `OrderIso` (monoid of finite order types). -/
 @[expose] def FinOrderType : Type := Quotient finOrderIsoSetoid
+
 /-- Canonical monoid structure on `Matrix.FinOrderType` induced by `Matrix.doubleIndexOrderIso`. -/
 instance instMonoidFinOrderType : Monoid FinOrderType where
   one := Quotient.mk finOrderIsoSetoid 1
@@ -334,10 +374,12 @@ instance instMonoidFinOrderType : Monoid FinOrderType where
     ⟨(doubleIndexOrderIso 1 n).symm.trans (dummyIndexLeftOrderIso n)⟩
   mul_one a := Quotient.inductionOn a fun n ↦ Quotient.sound
     ⟨(doubleIndexOrderIso n 1).symm.trans (dummyIndexRightOrderIso n)⟩
+
 /-- Nontriviality witness for `Matrix.FinOrderType`. -/
 instance instNontrivialFinOrderType : Nontrivial FinOrderType :=
   ⟨Quotient.mk finOrderIsoSetoid 1, Quotient.mk finOrderIsoSetoid 2, fun h ↦ by
     have := (nonempty_orderIso_fin_iff 1 2).mp (Quotient.exact h); omega⟩
+
 /-- Canonical monoid isomorphism `(ℕ, *, 1) ≃* Matrix.FinOrderType` sending `m` to the order-type
 class of `Fin m`. -/
 def finOrderTypeMulEquiv : ℕ ≃* FinOrderType where
@@ -346,8 +388,10 @@ def finOrderTypeMulEquiv : ℕ ≃* FinOrderType where
   left_inv _ := rfl
   right_inv q := Quotient.inductionOn q fun _ ↦ rfl
   map_mul' _ _ := rfl
+
 @[simp, grind =] theorem finOrderTypeMulEquiv_apply (m : ℕ) :
     finOrderTypeMulEquiv m = Quotient.mk finOrderIsoSetoid m := by rfl
+
 @[simp, grind =] theorem finOrderTypeMulEquiv_symm_mk (m : ℕ) :
     finOrderTypeMulEquiv.symm (Quotient.mk finOrderIsoSetoid m) = m := by rfl
 
@@ -360,14 +404,17 @@ variable (n : Fin d → ℕ)
 def lexVecEquiv (R : Type*) [Semiring R] :
     (((s : Fin d) → Fin (n s)) → R) ≃ₗ[R] (Fin (∏ s, n s) → R) :=
   LinearEquiv.funCongrLeft R R (lexMultiIndexEquiv n).symm
+
 theorem lexVecEquiv_def (R : Type*) [Semiring R] :
     lexVecEquiv n R = LinearEquiv.funCongrLeft R R (lexMultiIndexEquiv n).symm := by rfl
+
 private def lexMatricizeIdx {a b : ℕ} (e : Fin a ⊕ Fin b ≃ Fin d) :
     ((s : Fin d) → Fin (n s)) ≃
       Fin (∏ i : Fin a, n (e (.inl i))) × Fin (∏ j : Fin b, n (e (.inr j))) :=
   ((Equiv.piCongrLeft (fun s : Fin d ↦ Fin (n s)) e).symm.trans
     (Equiv.sumPiEquivProdPi fun ab ↦ Fin (n (e ab)))).trans
     (Equiv.prodCongr (lexMultiIndexEquiv _) (lexMultiIndexEquiv _))
+
 /-- General bipartition matricization splitting modes along `e : Fin a ⊕ Fin b ≃ Fin d`. -/
 def lexMatricizeEquiv {a b : ℕ} (e : Fin a ⊕ Fin b ≃ Fin d) (R : Type*) [Semiring R] :
     (((s : Fin d) → Fin (n s)) → R) ≃ₗ[R]
@@ -377,6 +424,7 @@ def lexMatricizeEquiv {a b : ℕ} (e : Fin a ⊕ Fin b ≃ Fin d) (R : Type*) [S
   map_add' _ _ := rfl; map_smul' _ _ := rfl
   left_inv A := by funext idx; dsimp only [of_apply]; simp
   right_inv M := by ext r c; dsimp only [of_apply]; simp
+
 /-- Row-vector matricization `Vᵀ(\mathcal{A})` placing all modes into `1 × ∏ s, n s`. -/
 def lexRowStackEquiv (R : Type*) [Semiring R] :
     (((s : Fin d) → Fin (n s)) → R) ≃ₗ[R] Matrix (Fin 1) (Fin (∏ s, n s)) R where
@@ -384,6 +432,7 @@ def lexRowStackEquiv (R : Type*) [Semiring R] :
   invFun M := (lexVecEquiv n R).symm (fun c ↦ M 0 c)
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv A := by funext idx; simp
   right_inv M := by ext r c; rw [Subsingleton.elim r 0]; simp
+
 /-- Inserting a dummy mode of dimension `1` at position `p` yields an `R`-linear equivalence. -/
 def dummyModeInsertEquiv (p : Fin (d + 1)) (R : Type*) [Semiring R] :
     (((j : Fin d) → Fin (n j)) → R) ≃ₗ[R]
@@ -408,13 +457,16 @@ def lexRowMatrixEquiv (m n : ℕ) (R : Type*) [Semiring R] :
   invFun v := Matrix.of fun i j ↦ v (finProdFinEquiv (i, j))
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv A := by ext i j; simp
   right_inv v := by ext k; exact congrArg v (finProdFinEquiv.apply_symm_apply k)
+
 /-- Column-stacking `R`-linear equivalence `V_c(A)` via `Matrix.vecLinearEquiv`. -/
 def lexColMatrixEquiv (m n : ℕ) (R : Type*) [Semiring R] :
     Matrix (Fin m) (Fin n) R ≃ₗ[R] (Fin (n * m) → R) :=
   (vecLinearEquiv R (Fin m) (Fin n)).trans (LinearEquiv.funCongrLeft R R finProdFinEquiv.symm)
+
 theorem lexColMatrixEquiv_def (m n : ℕ) (R : Type*) [Semiring R] : lexColMatrixEquiv m n R =
     (vecLinearEquiv R (Fin m) (Fin n)).trans
       (LinearEquiv.funCongrLeft R R finProdFinEquiv.symm) := by rfl
+
 /-- Mode-0 single-index unfolding `M_r(\mathcal{A})` (`n 0 × ∏ s, n s.succ`). -/
 def lexRowSingleEquiv (n : Fin (d + 1) → ℕ) (R : Type*) [Semiring R] :
     (((s : Fin (d + 1)) → Fin (n s)) → R) ≃ₗ[R]
@@ -424,6 +476,7 @@ def lexRowSingleEquiv (n : Fin (d + 1) → ℕ) (R : Type*) [Semiring R] :
   map_add' _ _ := rfl; map_smul' _ _ := rfl; right_inv M := by ext r c; simp
   left_inv A := by funext idx; dsimp only [of_apply]; rw [Equiv.symm_apply_apply]; congr 1
                    exact funext fun s ↦ Fin.cases (by simp) (fun _ ↦ by simp) s
+
 /-- Last-mode single-index unfolding `M_c(\mathcal{A})` (`(∏ s, n s.castSucc) × n (Fin.last d)`). -/
 def lexColSingleEquiv (n : Fin (d + 1) → ℕ) (R : Type*) [Semiring R] :
     (((s : Fin (d + 1)) → Fin (n s)) → R) ≃ₗ[R]
@@ -439,31 +492,39 @@ section VecLemmas
 variable (n : Fin d → ℕ)
 @[simp, grind =] theorem lexVecEquiv_apply (A : ((s : Fin d) → Fin (n s)) → R)
     (k : Fin (∏ s, n s)) : lexVecEquiv n R A k = A ((lexMultiIndexEquiv n).symm k) := by rfl
+
 @[simp, grind =] theorem lexVecEquiv_symm_apply (v : Fin (∏ s, n s) → R)
     (i : (s : Fin d) → Fin (n s)) :
     (lexVecEquiv n R).symm v i = v (lexMultiIndexEquiv n i) := by rfl
+
 @[grind =] theorem lexVecEquiv_lexMultiIndexEquiv (A : ((s : Fin d) → Fin (n s)) → R)
     (i : (s : Fin d) → Fin (n s)) : lexVecEquiv n R A (lexMultiIndexEquiv n i) = A i := by simp
+
 /-- Over any semiring, `Matrix.lexVecEquiv` preserves `dotProduct`. -/
 theorem dotProduct_lexVecEquiv (A B : ((s : Fin d) → Fin (n s)) → R) :
     lexVecEquiv n R A ⬝ᵥ lexVecEquiv n R B = A ⬝ᵥ B :=
   (lexMultiIndexEquiv n).symm.sum_comp fun i ↦ A i * B i
+
 @[simp, grind =] theorem lexMatricizeEquiv_symm_apply {a b : ℕ} (e : Fin a ⊕ Fin b ≃ Fin d)
     (M : Matrix (Fin (∏ i : Fin a, n (e (.inl i)))) (Fin (∏ j : Fin b, n (e (.inr j)))) R)
     (idx : (s : Fin d) → Fin (n s)) : (lexMatricizeEquiv n e R).symm M idx =
       M (lexMultiIndexEquiv _ (fun i ↦ idx (e (.inl i))))
         (lexMultiIndexEquiv _ (fun j ↦ idx (e (.inr j)))) := by rfl
+
 /-- Evaluating `Matrix.lexMatricizeEquiv n e R A` at the split indices of `idx` gives `A idx`. -/
 theorem lexMatricizeEquiv_apply_split {a b : ℕ} (e : Fin a ⊕ Fin b ≃ Fin d)
     (A : ((s : Fin d) → Fin (n s)) → R) (idx : (s : Fin d) → Fin (n s)) :
     lexMatricizeEquiv n e R A (lexMultiIndexEquiv _ (fun i ↦ idx (e (.inl i))))
       (lexMultiIndexEquiv _ (fun j ↦ idx (e (.inr j)))) = A idx :=
   congrFun ((lexMatricizeEquiv n e R).left_inv A) idx
+
 @[simp, grind =] theorem lexRowStackEquiv_apply (A : ((s : Fin d) → Fin (n s)) → R) (r : Fin 1)
     (c : Fin (∏ s, n s)) : lexRowStackEquiv n R A r c = lexVecEquiv n R A c := by rfl
+
 @[simp, grind =] theorem lexRowStackEquiv_symm_apply (M : Matrix (Fin 1) (Fin (∏ s, n s)) R)
     (idx : (s : Fin d) → Fin (n s)) :
     (lexRowStackEquiv n R).symm M idx = M 0 (lexMultiIndexEquiv n idx) := by rfl
+
 @[simp, grind =] theorem dummyModeInsertEquiv_apply (p : Fin (d + 1))
     (A : ((j : Fin d) → Fin (n j)) → R)
     (idx : (s : Fin (d + 1)) → Fin (p.insertNth (α := fun _ ↦ ℕ) 1 n s)) :
@@ -474,20 +535,26 @@ section Mat2DLemmas
 variable (m n : ℕ)
 @[simp, grind =] theorem lexRowMatrixEquiv_apply (A : Matrix (Fin m) (Fin n) R) (k : Fin (m * n)) :
     lexRowMatrixEquiv m n R A k = A (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by rfl
+
 @[simp, grind =] theorem lexRowMatrixEquiv_symm_apply (v : Fin (m * n) → R) (i : Fin m)
     (j : Fin n) : (lexRowMatrixEquiv m n R).symm v i j = v (finProdFinEquiv (i, j)) := by rfl
+
 @[grind =] theorem lexRowMatrixEquiv_finProdFinEquiv (A : Matrix (Fin m) (Fin n) R) (i : Fin m)
     (j : Fin n) : lexRowMatrixEquiv m n R A (finProdFinEquiv (i, j)) = A i j := by simp
+
 @[simp, grind =] theorem lexColMatrixEquiv_apply (A : Matrix (Fin m) (Fin n) R) (k : Fin (n * m)) :
     lexColMatrixEquiv m n R A k = A (finProdFinEquiv.symm k).2 (finProdFinEquiv.symm k).1 := by
   simp [lexColMatrixEquiv_def]
+
 @[simp, grind =] theorem lexColMatrixEquiv_symm_apply (v : Fin (n * m) → R) (i : Fin m)
     (j : Fin n) : (lexColMatrixEquiv m n R).symm v i j = v (finProdFinEquiv (j, i)) := by
   simp [lexColMatrixEquiv_def]
+
 /-- Evaluation of `Matrix.lexColMatrixEquiv` matches `Matrix.vecLinearEquiv` on `(j, i)`. -/
 theorem lexColMatrixEquiv_finProdFinEquiv (A : Matrix (Fin m) (Fin n) R) (j : Fin n) (i : Fin m) :
     lexColMatrixEquiv m n R A (finProdFinEquiv (j, i)) =
       vecLinearEquiv R (Fin m) (Fin n) A (j, i) := by simp
+
 /-- Column-major vectorization equals row-major vectorization of the transpose `Aᵀ`. -/
 theorem lexColMatrixEquiv_eq_lexRowMatrixEquiv_transpose (A : Matrix (Fin m) (Fin n) R) :
     lexColMatrixEquiv m n R A = lexRowMatrixEquiv n m R Aᵀ := by ext k; simp
@@ -497,13 +564,16 @@ variable (n : Fin (d + 1) → ℕ)
 @[simp, grind =] theorem lexRowSingleEquiv_apply (A : ((s : Fin (d + 1)) → Fin (n s)) → R)
     (r : Fin (n 0)) (c : Fin (∏ s : Fin d, n s.succ)) :
     lexRowSingleEquiv n R A r c = A (Fin.cons r ((lexMultiIndexEquiv _).symm c)) := by rfl
+
 @[simp, grind =] theorem lexRowSingleEquiv_symm_apply (M : Matrix (Fin (n 0))
     (Fin (∏ s : Fin d, n s.succ)) R) (idx : (s : Fin (d + 1)) → Fin (n s)) :
     (lexRowSingleEquiv n R).symm M idx =
       M (idx 0) (lexMultiIndexEquiv _ (fun s ↦ idx s.succ)) := by rfl
+
 @[simp, grind =] theorem lexColSingleEquiv_apply (A : ((s : Fin (d + 1)) → Fin (n s)) → R)
     (r : Fin (∏ s : Fin d, n s.castSucc)) (c : Fin (n (Fin.last d))) :
     lexColSingleEquiv n R A r c = A (Fin.snoc ((lexMultiIndexEquiv _).symm r) c) := by rfl
+
 @[simp, grind =] theorem lexColSingleEquiv_symm_apply (M : Matrix (Fin (∏ s : Fin d, n s.castSucc))
     (Fin (n (Fin.last d))) R) (idx : (s : Fin (d + 1)) → Fin (n s)) :
     (lexColSingleEquiv n R).symm M idx =
@@ -517,6 +587,7 @@ theorem prod_insertNth_one :
     (∏ s : Fin (d + 1), p.insertNth (α := fun _ ↦ ℕ) 1 n s) = ∏ j : Fin d, n j := by
   rw [Fin.prod_univ_succAbove _ p, Fin.insertNth_apply_same, one_mul]
   exact Finset.prod_congr rfl fun j _ ↦ by simp
+
 /-- Inserting a dummy mode of length `1` leaves `Matrix.lexMultiIndexEquiv` values unchanged. -/
 theorem lexMultiIndexEquiv_insertNth_one_val
     (idx : (s : Fin (d + 1)) → Fin (p.insertNth (α := fun _ ↦ ℕ) 1 n s)) :
@@ -530,6 +601,7 @@ theorem lexMultiIndexEquiv_insertNth_one_val
   simp only [finCongr_apply, Fin.val_cast]; congr 1
   rw [lexStride_def, lexStride_def, Finset.prod_filter, Finset.prod_filter,
     Fin.prod_univ_succAbove _ p, Fin.insertNth_apply_same]; simp [Fin.succAbove_lt_succAbove_iff]
+
 /-- Inserting a dummy mode preserves `Matrix.lexVecEquiv` up to `finCongr (prod_insertNth_one)`. -/
 theorem lexVecEquiv_dummyModeInsertEquiv {R : Type*} [Semiring R]
     (A : ((j : Fin d) → Fin (n j)) → R) :
@@ -551,29 +623,37 @@ section Vec
 variable {d : ℕ} {n : Fin d → ℕ} (x : (s : Fin d) → Fin (n s) → R)
 /-- Iterated row-major Kronecker vector product `x₀ ⊗ ⋯ ⊗ x_{d-1}` via `Matrix.outerProd`. -/
 def iteratedSemiTensorVec : Fin (∏ s, n s) → R := lexVecEquiv n R (outerProd x)
+
 theorem iteratedSemiTensorVec_def :
     iteratedSemiTensorVec x = lexVecEquiv n R (outerProd x) := by rfl
+
 @[simp, grind =] theorem iteratedSemiTensorVec_apply (k : Fin (∏ s, n s)) :
     iteratedSemiTensorVec x k = ∏ s : Fin d, x s ((lexMultiIndexEquiv n).symm k s) := by
   rw [iteratedSemiTensorVec_def, lexVecEquiv_apply, outerProd_apply]
+
 @[grind =] theorem iteratedSemiTensorVec_lexMultiIndexEquiv (i : (s : Fin d) → Fin (n s)) :
     iteratedSemiTensorVec x (lexMultiIndexEquiv n i) = ∏ s : Fin d, x s (i s) := by simp
+
 @[simp, grind =] theorem lexVecEquiv_symm_iteratedSemiTensorVec :
     (lexVecEquiv n R).symm (iteratedSemiTensorVec x) = outerProd x :=
   (lexVecEquiv n R).symm_apply_apply (outerProd x)
+
 @[simp, grind =] theorem iteratedSemiTensorVec_update_zero (k : Fin d) :
     iteratedSemiTensorVec (Function.update x k 0) = 0 := by
   rw [iteratedSemiTensorVec_def, outerProd_update_zero, map_zero]
+
 /-- Modewise additivity of `Matrix.iteratedSemiTensorVec`. -/
 theorem iteratedSemiTensorVec_update_add (k : Fin d) (u v : Fin (n k) → R) :
     iteratedSemiTensorVec (Function.update x k (u + v)) = iteratedSemiTensorVec
       (Function.update x k u) + iteratedSemiTensorVec (Function.update x k v) := by
   rw [iteratedSemiTensorVec_def, outerProd_update_add, map_add]; rfl
+
 /-- Modewise scalar homogeneity of `Matrix.iteratedSemiTensorVec`. -/
 theorem iteratedSemiTensorVec_update_smul (k : Fin d) (c : R) (u : Fin (n k) → R) :
     iteratedSemiTensorVec (Function.update x k (c • u)) =
       c • iteratedSemiTensorVec (Function.update x k u) := by
   rw [iteratedSemiTensorVec_def, outerProd_update_smul, map_smul]; rfl
+
 /-- Dot product of two `Matrix.iteratedSemiTensorVec` vectors factors across modes. -/
 theorem dotProduct_iteratedSemiTensorVec (y : (s : Fin d) → Fin (n s) → R) :
     iteratedSemiTensorVec x ⬝ᵥ iteratedSemiTensorVec y = ∏ s : Fin d, (x s ⬝ᵥ y s) := by
@@ -584,6 +664,7 @@ end Vec
 /-- At order `d = 0`, `Matrix.iteratedSemiTensorVec` is the constant vector `1`. -/
 theorem iteratedSemiTensorVec_zero_dim {n : Fin 0 → ℕ} (x : (s : Fin 0) → Fin (n s) → R) :
     iteratedSemiTensorVec x = fun _ ↦ 1 := by ext k; simp
+
 /-- Two-mode specialization of `Matrix.iteratedSemiTensorVec`, matching `Matrix.vecKronecker`. -/
 theorem iteratedSemiTensorVec_fin_two {n : Fin 2 → ℕ} (x : (s : Fin 2) → Fin (n s) → R)
     (k : Fin (∏ s, n s)) :
@@ -596,17 +677,22 @@ variable {d : ℕ} {m n : Fin d → ℕ} (A : (s : Fin d) → Matrix (Fin (m s))
 /-- Iterated row-major Kronecker product `A₀ ⊗ ⋯ ⊗ A_{d-1}` indexed via `lexMultiIndexEquiv`. -/
 def iteratedLexKronecker : Matrix (Fin (∏ s, m s)) (Fin (∏ s, n s)) R := Matrix.of fun r c ↦
   ∏ s : Fin d, A s ((lexMultiIndexEquiv m).symm r s) ((lexMultiIndexEquiv n).symm c s)
+
 theorem iteratedLexKronecker_def : iteratedLexKronecker A = Matrix.of fun r c ↦
     ∏ s : Fin d, A s ((lexMultiIndexEquiv m).symm r s) ((lexMultiIndexEquiv n).symm c s) := by rfl
+
 @[simp, grind =] theorem iteratedLexKronecker_apply (r : Fin (∏ s, m s)) (c : Fin (∏ s, n s)) :
     iteratedLexKronecker A r c =
       ∏ s : Fin d, A s ((lexMultiIndexEquiv m).symm r s) ((lexMultiIndexEquiv n).symm c s) := by rfl
+
 @[grind =] theorem iteratedLexKronecker_apply_lex (i : (s : Fin d) → Fin (m s))
     (j : (s : Fin d) → Fin (n s)) :
     iteratedLexKronecker A (lexMultiIndexEquiv m i) (lexMultiIndexEquiv n j) =
       ∏ s : Fin d, A s (i s) (j s) := by simp
+
 @[simp, grind =] theorem transpose_iteratedLexKronecker :
     (iteratedLexKronecker A)ᵀ = iteratedLexKronecker (fun s ↦ (A s)ᵀ) := by ext c r; rfl
+
 /-- Action of `Matrix.iteratedLexKronecker A` on `Matrix.iteratedSemiTensorVec x`. -/
 theorem iteratedLexKronecker_mulVec_iteratedSemiTensorVec (x : (s : Fin d) → Fin (n s) → R) :
     iteratedLexKronecker A *ᵥ iteratedSemiTensorVec x =
@@ -615,6 +701,7 @@ theorem iteratedLexKronecker_mulVec_iteratedSemiTensorVec (x : (s : Fin d) → F
   simp only [iteratedLexKronecker_apply, iteratedSemiTensorVec_apply, Equiv.symm_apply_apply,
     ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum fun s j ↦ A s ((lexMultiIndexEquiv m).symm r s) j * x s j).symm
+
 private lemma iteratedLexKronecker_update_apply (k : Fin d) (M : Matrix (Fin (m k)) (Fin (n k)) R)
     (r : Fin (∏ s, m s)) (c : Fin (∏ s, n s)) :
     iteratedLexKronecker (Function.update A k M) r c =
@@ -626,14 +713,17 @@ private lemma iteratedLexKronecker_update_apply (k : Fin d) (M : Matrix (Fin (m 
       ((lexMultiIndexEquiv n).symm c s)) (Finset.mem_univ k), Function.update_self]
   exact congrArg (_ * ·) (Finset.prod_congr rfl fun s hs ↦ by
     rw [Function.update_of_ne (Finset.ne_of_mem_erase hs)])
+
 @[simp, grind =] theorem iteratedLexKronecker_update_zero (k : Fin d) :
     iteratedLexKronecker (Function.update A k 0) = 0 := by
   ext r c; exact Finset.prod_eq_zero (Finset.mem_univ k) (by simp)
+
 /-- Modewise additivity of `Matrix.iteratedLexKronecker`. -/
 theorem iteratedLexKronecker_update_add (k : Fin d) (B C : Matrix (Fin (m k)) (Fin (n k)) R) :
     iteratedLexKronecker (Function.update A k (B + C)) = iteratedLexKronecker
       (Function.update A k B) + iteratedLexKronecker (Function.update A k C) := by
   ext r c; simp only [Matrix.add_apply, iteratedLexKronecker_update_apply, add_mul]
+
 /-- Modewise scalar homogeneity of `Matrix.iteratedLexKronecker`. -/
 theorem iteratedLexKronecker_update_smul (k : Fin d) (c : R)
     (B : Matrix (Fin (m k)) (Fin (n k)) R) : iteratedLexKronecker (Function.update A k (c • B)) =
@@ -650,6 +740,7 @@ end Mat
   · rw [ite_eq_right_iff.mpr fun h ↦ False.elim (hij ((lexMultiIndexEquiv m).injective h))]
     obtain ⟨s, hs⟩ := Function.ne_iff.mp hij
     exact Finset.prod_eq_zero (Finset.mem_univ s) (by simp [hs])
+
 /-- Mixed-product property for `Matrix.iteratedLexKronecker`. -/
 theorem iteratedLexKronecker_mul {d : ℕ} {m k n : Fin d → ℕ}
     (A : (s : Fin d) → Matrix (Fin (m s)) (Fin (k s)) R)
@@ -659,6 +750,7 @@ theorem iteratedLexKronecker_mul {d : ℕ} {m k n : Fin d → ℕ}
   simp only [iteratedLexKronecker_apply, Equiv.symm_apply_apply, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum fun s j ↦
     A s ((lexMultiIndexEquiv m).symm r s) j * B s j ((lexMultiIndexEquiv n).symm c s)).symm
+
 /-- Two-mode specialization of `Matrix.iteratedLexKronecker`, matching `A 0 ⊗ₖ A 1`. -/
 theorem iteratedLexKronecker_fin_two {m n : Fin 2 → ℕ}
     (A : (s : Fin 2) → Matrix (Fin (m s)) (Fin (n s)) R) (r : Fin (∏ s, m s)) (c : Fin (∏ s, n s)) :
@@ -670,6 +762,7 @@ theorem iteratedLexKronecker_fin_two {m n : Fin 2 → ℕ}
   rw [iteratedLexKronecker_apply_lex, Fin.prod_univ_two, finCongr_lexMultiIndexEquiv_fin_two,
     finCongr_lexMultiIndexEquiv_fin_two, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
     kronecker_apply]
+
 /-- At order `d = 0`, every entry of `Matrix.iteratedLexKronecker` equals `1`. -/
 theorem iteratedLexKronecker_zero_dim {m n : Fin 0 → ℕ}
     (A : (s : Fin 0) → Matrix (Fin (m s)) (Fin (n s)) R) (r : Fin (∏ s, m s)) (c : Fin (∏ s, n s)) :
@@ -681,6 +774,7 @@ variable {d : ℕ} (n : Fin d → ℕ)
 theorem frobeniusInner_lexVecEquiv_symm (u v : Fin (∏ s, n s) → ℝ) :
     frobeniusInner ((lexVecEquiv n ℝ).symm u) ((lexVecEquiv n ℝ).symm v) = u ⬝ᵥ v := by
   rw [frobeniusInner_eq_dotProduct, ← dotProduct_lexVecEquiv n]; simp
+
 /-- Over `ℝ`, `(Matrix.lexVecEquiv n ℝ).symm` identifies `frobeniusNorm` with `√(u ⬝ᵥ u)`. -/
 theorem frobeniusNorm_lexVecEquiv_symm (u : Fin (∏ s, n s) → ℝ) :
     frobeniusNorm ((lexVecEquiv n ℝ).symm u) = Real.sqrt (u ⬝ᵥ u) := by
@@ -692,6 +786,7 @@ section KroneckerPermMatrix
 variable {d : ℕ}
 private lemma fin_val_congr {n : Fin d → ℕ} (i : (s : Fin d) → Fin (n s)) {a b : Fin d}
     (h : a = b) : (i a).val = (i b).val := by subst h; rfl
+
 private lemma lexMultiIndexEquiv_eq_of_val {n₁ n₂ : Fin d → ℕ} (hn : ∀ s, n₁ s = n₂ s)
     (i₁ : (s : Fin d) → Fin (n₁ s)) (i₂ : (s : Fin d) → Fin (n₂ s))
     (hi : ∀ s, (i₁ s).val = (i₂ s).val) :
@@ -705,8 +800,10 @@ variable (n : Fin d → ℕ) (σ : Equiv.Perm (Fin d))
 def lexPermEquiv : Fin (∏ s, n (σ s)) ≃ Fin (∏ s, n s) :=
   ((lexMultiIndexEquiv (fun s ↦ n (σ s))).symm.trans
     (Equiv.piCongrLeft (fun s : Fin d ↦ Fin (n s)) σ)).trans (lexMultiIndexEquiv n)
+
 theorem lexPermEquiv_def : lexPermEquiv n σ = ((lexMultiIndexEquiv (fun s ↦ n (σ s))).symm.trans
     (Equiv.piCongrLeft (fun s : Fin d ↦ Fin (n s)) σ)).trans (lexMultiIndexEquiv n) := by rfl
+
 theorem lexPermEquiv_symm_lexMultiIndexEquiv (i : (s : Fin d) → Fin (n s)) :
     (lexPermEquiv n σ).symm (lexMultiIndexEquiv n i) =
       lexMultiIndexEquiv (fun s ↦ n (σ s)) (fun s ↦ i (σ s)) := by
@@ -717,12 +814,15 @@ variable (R : Type*) [Semiring R]
 `W *ᵥ iteratedSemiTensorVec x = iteratedSemiTensorVec (fun s ↦ x (σ s))`. -/
 def kroneckerPermMatrix : Matrix (Fin (∏ s, n (σ s))) (Fin (∏ s, n s)) R :=
   Matrix.of fun r c ↦ if lexPermEquiv n σ r = c then 1 else 0
+
 theorem kroneckerPermMatrix_def : kroneckerPermMatrix n σ R =
     Matrix.of fun r c ↦ if lexPermEquiv n σ r = c then 1 else 0 := by rfl
+
 /-- Square cast of `Matrix.kroneckerPermMatrix n σ R` via `Fintype.prod_equiv σ`. -/
 def kroneckerPermMatrixSq : Matrix (Fin (∏ s, n s)) (Fin (∏ s, n s)) R :=
   (kroneckerPermMatrix n σ R).submatrix
     (finCongr (Fintype.prod_equiv σ (fun s ↦ n (σ s)) n fun _ ↦ rfl).symm) id
+
 theorem kroneckerPermMatrixSq_def :
     kroneckerPermMatrixSq n σ R = (kroneckerPermMatrix n σ R).submatrix
       (finCongr (Fintype.prod_equiv σ (fun s ↦ n (σ s)) n fun _ ↦ rfl).symm) id := by rfl
@@ -731,9 +831,11 @@ section ImplicitR
 variable {R : Type*} [Semiring R]
 @[simp, grind =] theorem kroneckerPermMatrix_apply (r : Fin (∏ s, n (σ s))) (c : Fin (∏ s, n s)) :
     kroneckerPermMatrix n σ R r c = if lexPermEquiv n σ r = c then 1 else 0 := by rfl
+
 /-- Coordinate pullback action of `Matrix.kroneckerPermMatrix` on an arbitrary vector `v`. -/
 theorem kroneckerPermMatrix_mulVec_apply (v : Fin (∏ s, n s) → R) (r : Fin (∏ s, n (σ s))) :
     (kroneckerPermMatrix n σ R *ᵥ v) r = v (lexPermEquiv n σ r) := by simp [mulVec, dotProduct]
+
 /-- Bridge to `Matrix.permuteModes`: `W^σ *ᵥ lexVecEquiv A = lexVecEquiv (permuteModes σ A)`. -/
 theorem kroneckerPermMatrix_mulVec (A : ((s : Fin d) → Fin (n s)) → R) :
     kroneckerPermMatrix n σ R *ᵥ lexVecEquiv n R A =
@@ -757,27 +859,32 @@ theorem transpose_kroneckerPermMatrix : (kroneckerPermMatrix n σ R)ᵀ =
       Equiv.apply_symm_apply])) i (fun s ↦ i (σ (σ⁻¹ s)))
       (fun s ↦ fin_val_congr i (Equiv.apply_symm_apply σ s).symm),
     EmbeddingLike.apply_eq_iff_eq, eq_comm]
+
 @[simp, grind =] theorem kroneckerPermMatrix_mul_transpose :
     kroneckerPermMatrix n σ R * (kroneckerPermMatrix n σ R)ᵀ = 1 := by
   ext r₁ r₂; simp only [Matrix.mul_apply, transpose_apply, kroneckerPermMatrix_apply,
     Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
     EmbeddingLike.apply_eq_iff_eq]; by_cases h : r₁ = r₂ <;> simp [h, eq_comm]
+
 @[simp, grind =] theorem transpose_mul_kroneckerPermMatrix :
     (kroneckerPermMatrix n σ R)ᵀ * kroneckerPermMatrix n σ R = 1 := by
   ext c₁ c₂; rw [Matrix.mul_apply, ← (lexPermEquiv n σ).symm.sum_comp]
   simp only [transpose_apply, kroneckerPermMatrix_apply, Equiv.apply_symm_apply, Matrix.one_apply,
     ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 @[simp, grind =] theorem kroneckerPermMatrixSq_mul_transpose :
     kroneckerPermMatrixSq n σ R * (kroneckerPermMatrixSq n σ R)ᵀ = 1 := by
   let e := finCongr (Fintype.prod_equiv σ (fun s ↦ n (σ s)) n fun _ ↦ rfl).symm
   ext r₁ r₂; have h := congrFun (congrFun (kroneckerPermMatrix_mul_transpose n σ R) (e r₁)) (e r₂)
   simp only [kroneckerPermMatrixSq, Matrix.mul_apply, transpose_apply, submatrix_apply, id_eq,
     Matrix.one_apply] at h ⊢; simpa only [EmbeddingLike.apply_eq_iff_eq] using h
+
 @[simp, grind =] theorem transpose_mul_kroneckerPermMatrixSq :
     (kroneckerPermMatrixSq n σ R)ᵀ * kroneckerPermMatrixSq n σ R = 1 := by
   let e := finCongr (Fintype.prod_equiv σ (fun s ↦ n (σ s)) n fun _ ↦ rfl).symm
   ext c₁ c₂; have h := congrFun (congrFun (transpose_mul_kroneckerPermMatrix n σ R) c₁) c₂
   rw [Matrix.mul_apply] at h ⊢; rw [← e.sum_comp] at h; simpa [kroneckerPermMatrixSq, e] using h
+
 /-- Over any semiring `R`, `Matrix.kroneckerPermMatrixSq n σ R` is a unit with transpose inverse. -/
 theorem isUnit_kroneckerPermMatrixSq : IsUnit (kroneckerPermMatrixSq n σ R) :=
   ⟨⟨kroneckerPermMatrixSq n σ R, (kroneckerPermMatrixSq n σ R)ᵀ,
@@ -790,6 +897,7 @@ theorem kroneckerPermMatrix_mulVec_iteratedSemiTensorVec {n : Fin d → ℕ} (σ
     kroneckerPermMatrix n σ R *ᵥ iteratedSemiTensorVec x =
       iteratedSemiTensorVec (fun s ↦ x (σ s)) := by
   rw [iteratedSemiTensorVec_def, kroneckerPermMatrix_mulVec, permuteModes_outerProd]; rfl
+
 /-- Existence and uniqueness of `Matrix.kroneckerPermMatrix n σ R` over any commutative semiring. -/
 theorem existsUnique_kroneckerPermMatrix (n : Fin d → ℕ) (σ : Equiv.Perm (Fin d)) (R : Type*)
     [CommSemiring R] : ∃! W : Matrix (Fin (∏ s, n (σ s))) (Fin (∏ s, n s)) R,
@@ -805,6 +913,7 @@ theorem existsUnique_kroneckerPermMatrix (n : Fin d → ℕ) (σ : Equiv.Perm (F
   have h1 := congrFun (hW x) r
   rw [← kroneckerPermMatrix_mulVec_iteratedSemiTensorVec σ x, hx] at h1
   simpa [mulVec, dotProduct, Pi.single_apply] using h1
+
 /-- Identity permutation yields `1` after casting row indices via `1 s = s`. -/
 theorem kroneckerPermMatrix_one (n : Fin d → ℕ) (R : Type*) [Semiring R] :
     (kroneckerPermMatrix n 1 R).submatrix (finCongr (Finset.prod_congr rfl fun s _ ↦
@@ -816,6 +925,7 @@ theorem kroneckerPermMatrix_one (n : Fin d → ℕ) (R : Type*) [Semiring R] :
     ← lexMultiIndexEquiv_eq_of_val (fun s ↦ congrArg n (Equiv.Perm.one_apply s).symm) i
       (fun s ↦ i ((1 : Equiv.Perm (Fin d)) s))
       (fun s ↦ fin_val_congr i (Equiv.Perm.one_apply s).symm), EmbeddingLike.apply_eq_iff_eq]
+
 /-- Composition law: `W^τ_{[n ∘ σ]} * W^σ_{[n]} = W^{σ * τ}_{[n]}` up to row-index cast. -/
 theorem kroneckerPermMatrix_mul_kroneckerPermMatrix (n : Fin d → ℕ) (σ τ : Equiv.Perm (Fin d))
     (R : Type*) [Semiring R] : kroneckerPermMatrix (fun s ↦ n (σ s)) τ R *
@@ -830,6 +940,7 @@ theorem kroneckerPermMatrix_mul_kroneckerPermMatrix (n : Fin d → ℕ) (σ τ :
     ← lexMultiIndexEquiv_eq_of_val (fun s ↦ congrArg n (Equiv.Perm.mul_apply σ τ s).symm)
       (fun s ↦ i (σ (τ s))) (fun s ↦ i ((σ * τ) s))
       (fun s ↦ fin_val_congr i (Equiv.Perm.mul_apply σ τ s).symm), EmbeddingLike.apply_eq_iff_eq]
+
 /-- Over any commutative ring `R`, the inverse of `kroneckerPermMatrixSq` is its transpose. -/
 theorem kroneckerPermMatrixSq_inv (n : Fin d → ℕ) (σ : Equiv.Perm (Fin d)) (R : Type*)
     [CommRing R] : (kroneckerPermMatrixSq n σ R)⁻¹ = (kroneckerPermMatrixSq n σ R)ᵀ :=
@@ -849,6 +960,7 @@ theorem exists_lex_ne_colMajor_fin_three : ∃ (n : Fin 3 → ℕ) (i : (s : Fin
   have hc : (colMajorEquiv n i).val = 1 := by
     rw [val_colMajorEquiv, Fin.sum_univ_three]; simp [i, n]
   exact ⟨n, i, hl, hc, by omega⟩
+
 /-- Concrete `Fin 2` witness verifying `iteratedSemiTensorVec` dot-product factorization. -/
 theorem exists_iteratedSemiTensorVec_fin_two :
     ∃ x : (s : Fin 2) → Fin ((![2, 3] : Fin 2 → ℕ) s) → ℤ,
@@ -857,6 +969,7 @@ theorem exists_iteratedSemiTensorVec_fin_two :
   have hd : iteratedSemiTensorVec x ⬝ᵥ iteratedSemiTensorVec x = 225 := by
     rw [dotProduct_iteratedSemiTensorVec, Fin.prod_univ_two]; decide
   exact ⟨x, fun h ↦ by simp [h] at hd, hd⟩
+
 /-- Concrete `Fin 2` witness verifying nontriviality and `mulVec` of `iteratedLexKronecker`. -/
 theorem exists_iteratedLexKronecker_fin_two :
     ∃ (A : (s : Fin 2) → Matrix (Fin 2) (Fin 2) ℤ) (x : (s : Fin 2) → Fin 2 → ℤ),
@@ -866,6 +979,7 @@ theorem exists_iteratedLexKronecker_fin_two :
           iteratedSemiTensorVec (n := fun _ ↦ 2) (fun s ↦ A s *ᵥ x s) := by
   refine ⟨fun _ ↦ 1, fun _ _ ↦ 1, fun h ↦ ?_, iteratedLexKronecker_mulVec_iteratedSemiTensorVec _ _⟩
   have h00 := congrFun (congrFun h ⟨0, by decide⟩) ⟨0, by decide⟩; simp at h00
+
 /-- Concrete `Fin 3` witness verifying `kroneckerPermMatrix` swaps modes on `(2, 2, 2)`. -/
 theorem exists_kroneckerPermMatrix_fin_three :
     ∃ (σ : Equiv.Perm (Fin 3)) (x : (s : Fin 3) → Fin 2 → ℤ),

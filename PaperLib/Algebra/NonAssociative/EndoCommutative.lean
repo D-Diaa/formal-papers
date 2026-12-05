@@ -83,8 +83,10 @@ section SquareProperties
 
 /-- The square map `x ↦ x * x` of a multiplicative magma `A`. -/
 @[expose] def mulSelfMap (A : Type*) [Mul A] (x : A) : A := x * x
+
 /-- Definitional expansion of `PaperLib.NonAssocAlgebra.mulSelfMap`. -/
 theorem mulSelfMap_def (A : Type*) [Mul A] : mulSelfMap A = fun x ↦ x * x := rfl
+
 @[simp, grind =] theorem mulSelfMap_apply (A : Type*) [Mul A] (x : A) : mulSelfMap A x = x * x :=
   rfl
 
@@ -92,6 +94,7 @@ theorem mulSelfMap_def (A : Type*) [Mul A] : mulSelfMap A = fun x ↦ x * x := r
 class IsEndoCommutative (A : Type*) [Mul A] : Prop where
   /-- Squares commute with multiplication: `(x * x) * (y * y) = (x * y) * (x * y)`. -/
   mulSelf_mul_mulSelf : ∀ x y : A, (x * x) * (y * y) = (x * y) * (x * y)
+
 @[grind =] theorem isEndoCommutative_iff (A : Type*) [Mul A] :
     IsEndoCommutative A ↔ ∀ x y : A, (x * x) * (y * y) = (x * y) * (x * y) :=
   ⟨fun h ↦ h.mulSelf_mul_mulSelf, fun h ↦ ⟨h⟩⟩
@@ -101,6 +104,7 @@ class IsEndoCommutative (A : Type*) [Mul A] : Prop where
 class IsMedial (A : Type*) [Mul A] : Prop where
   /-- The medial law `(x * y) * (u * v) = (x * u) * (y * v)`. -/
   mul_mul_mul_comm' : ∀ x y u v : A, (x * y) * (u * v) = (x * u) * (y * v)
+
 @[grind =] theorem isMedial_iff (A : Type*) [Mul A] :
     IsMedial A ↔ ∀ x y u v : A, (x * y) * (u * v) = (x * u) * (y * v) :=
   ⟨fun h ↦ h.mul_mul_mul_comm', fun h ↦ ⟨h⟩⟩
@@ -109,8 +113,10 @@ class IsMedial (A : Type*) [Mul A] : Prop where
 class IsSquareRootable (A : Type*) [Mul A] : Prop where
   /-- Every element of `A` admits a multiplicative square root `x * x = a`. -/
   exists_mul_self : ∀ a : A, ∃ x : A, x * x = a
+
 @[grind =] theorem isSquareRootable_iff (A : Type*) [Mul A] :
     IsSquareRootable A ↔ ∀ a : A, ∃ x : A, x * x = a := ⟨fun h ↦ h.exists_mul_self, fun h ↦ ⟨h⟩⟩
+
 /-- `A` is square-rootable if and only if `mulSelfMap A` is surjective. -/
 theorem isSquareRootable_iff_surjective (A : Type*) [Mul A] :
     IsSquareRootable A ↔ Function.Surjective (mulSelfMap A) := isSquareRootable_iff A
@@ -120,6 +126,7 @@ theorem isSquareRootable_iff_surjective (A : Type*) [Mul A] :
 class IsSquareAdditive (A : Type*) [Add A] [Mul A] : Prop where
   /-- Additivity of the square map: `(x + y) * (x + y) = x * x + y * y`. -/
   add_mul_self : ∀ x y : A, (x + y) * (x + y) = x * x + y * y
+
 @[grind =] theorem isSquareAdditive_iff (A : Type*) [Add A] [Mul A] :
     IsSquareAdditive A ↔ ∀ x y : A, (x + y) * (x + y) = x * x + y * y :=
   ⟨fun h ↦ h.add_mul_self, fun h ↦ ⟨h⟩⟩
@@ -128,6 +135,7 @@ class IsSquareAdditive (A : Type*) [Add A] [Mul A] : Prop where
 class IsZeropotent (A : Type*) [Mul A] [Zero A] : Prop where
   /-- Vanishing of all squares: `x * x = 0`. -/
   mul_self_eq_zero : ∀ x : A, x * x = 0
+
 @[grind =] theorem isZeropotent_iff (A : Type*) [Mul A] [Zero A] :
     IsZeropotent A ↔ ∀ x : A, x * x = 0 := ⟨fun h ↦ h.mul_self_eq_zero, fun h ↦ ⟨h⟩⟩
 
@@ -135,6 +143,7 @@ class IsZeropotent (A : Type*) [Mul A] [Zero A] : Prop where
 class IsZeroMul (A : Type*) [Mul A] [Zero A] : Prop where
   /-- Identical vanishing of multiplication: `x * y = 0`. -/
   mul_eq_zero : ∀ x y : A, x * y = 0
+
 @[grind =] theorem isZeroMul_iff (A : Type*) [Mul A] [Zero A] :
     IsZeroMul A ↔ ∀ x y : A, x * y = 0 := ⟨fun h ↦ h.mul_eq_zero, fun h ↦ ⟨h⟩⟩
 
@@ -142,9 +151,11 @@ class IsZeroMul (A : Type*) [Mul A] [Zero A] : Prop where
 all `x : A`. -/
 @[expose]
 def IsTwoSidedIdentity {A : Type*} [Mul A] (u : A) : Prop := ∀ x : A, u * x = x ∧ x * u = x
+
 /-- Definitional expansion of `PaperLib.NonAssocAlgebra.IsTwoSidedIdentity`. -/
 theorem isTwoSidedIdentity_def {A : Type*} [Mul A] (u : A) :
     IsTwoSidedIdentity u = (∀ x : A, u * x = x ∧ x * u = x) := rfl
+
 @[grind =] theorem isTwoSidedIdentity_iff {A : Type*} [Mul A] (u : A) :
     IsTwoSidedIdentity u ↔ ∀ x : A, u * x = x ∧ x * u = x := Iff.rfl
 
@@ -152,9 +163,11 @@ theorem isTwoSidedIdentity_def {A : Type*} [Mul A] (u : A) :
 class IsUnitalMul (A : Type*) [Mul A] : Prop where
   /-- Existence of a two-sided multiplicative identity in `A`. -/
   exists_isTwoSidedIdentity : ∃ u : A, IsTwoSidedIdentity u
+
 @[grind =] theorem isUnitalMul_iff (A : Type*) [Mul A] :
     IsUnitalMul A ↔ ∃ u : A, IsTwoSidedIdentity u :=
   ⟨fun h ↦ h.exists_isTwoSidedIdentity, fun h ↦ ⟨h⟩⟩
+
 /-- Any `MulOneClass` is unital via `1`. -/
 theorem IsUnitalMul.of_mulOneClass {A : Type*} [MulOneClass A] : IsUnitalMul A :=
   ⟨1, fun x ↦ ⟨one_mul x, mul_one x⟩⟩
@@ -163,8 +176,10 @@ theorem IsUnitalMul.of_mulOneClass {A : Type*} [MulOneClass A] : IsUnitalMul A :
 class IsCommutativeMul (A : Type*) [Mul A] : Prop where
   /-- Commutativity of multiplication: `x * y = y * x`. -/
   mul_comm' : ∀ x y : A, x * y = y * x
+
 @[grind =] theorem isCommutativeMul_iff (A : Type*) [Mul A] :
     IsCommutativeMul A ↔ ∀ x y : A, x * y = y * x := ⟨fun h ↦ h.mul_comm', fun h ↦ ⟨h⟩⟩
+
 /-- Any `CommMagma` satisfies `IsCommutativeMul`. -/
 theorem IsCommutativeMul.of_commMagma {A : Type*} [CommMagma A] : IsCommutativeMul A := ⟨mul_comm⟩
 
@@ -172,9 +187,11 @@ theorem IsCommutativeMul.of_commMagma {A : Type*} [CommMagma A] : IsCommutativeM
 class IsAssociativeMul (A : Type*) [Mul A] : Prop where
   /-- Associativity of multiplication: `(x * y) * z = x * (y * z)`. -/
   mul_assoc' : ∀ x y z : A, (x * y) * z = x * (y * z)
+
 @[grind =] theorem isAssociativeMul_iff (A : Type*) [Mul A] :
     IsAssociativeMul A ↔ ∀ x y z : A, (x * y) * z = x * (y * z) :=
   ⟨fun h ↦ h.mul_assoc', fun h ↦ ⟨h⟩⟩
+
 /-- Any `Semigroup` satisfies `IsAssociativeMul`. -/
 theorem IsAssociativeMul.of_semigroup {A : Type*} [Semigroup A] : IsAssociativeMul A := ⟨mul_assoc⟩
 
@@ -183,16 +200,20 @@ such that `x * x = c • x`. -/
 class IsCurled (R A : Type*) [SMul R A] [Mul A] : Prop where
   /-- Every square `x * x` is an `R`-scalar multiple `c • x` of `x`. -/
   exists_smul_eq_mul_self : ∀ x : A, ∃ c : R, x * x = c • x
+
 @[grind =] theorem isCurled_iff (R A : Type*) [SMul R A] [Mul A] :
     IsCurled R A ↔ ∀ x : A, ∃ c : R, x * x = c • x :=
   ⟨fun h ↦ h.exists_smul_eq_mul_self, fun h ↦ ⟨h⟩⟩
 
 /-- A magma `A` with an `R`-action is straight over `R` if it is not curled over `R`. -/
 @[expose] def IsStraight (R A : Type*) [SMul R A] [Mul A] : Prop := ¬ IsCurled R A
+
 /-- Definitional expansion of `PaperLib.NonAssocAlgebra.IsStraight`. -/
 theorem isStraight_def (R A : Type*) [SMul R A] [Mul A] : IsStraight R A = (¬ IsCurled R A) := rfl
+
 @[simp, grind =] theorem isStraight_iff (R A : Type*) [SMul R A] [Mul A] :
     IsStraight R A ↔ ¬ IsCurled R A := Iff.rfl
+
 /-- `A` is straight over `R` iff there exists `x : A` with `x * x ≠ c • x` for all `c : R`. -/
 theorem isStraight_iff_exists (R A : Type*) [SMul R A] [Mul A] :
     IsStraight R A ↔ ∃ x : A, ∀ c : R, x * x ≠ c • x := by
@@ -206,6 +227,7 @@ section DerivedSquareSubmodule
 products in `A`. -/
 @[expose] def derivedSquareSubmodule (R A : Type*) [CommSemiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] : Submodule R A := Submodule.span R {z : A | ∃ x y : A, x * y = z}
+
 /-- Definitional expansion of `PaperLib.NonAssocAlgebra.derivedSquareSubmodule`. -/
 theorem derivedSquareSubmodule_def (R A : Type*) [CommSemiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] :
@@ -226,6 +248,7 @@ theorem derivedSquareSubmodule_le_iff {R A : Type*} [CommSemiring R]
 /-- The product rank `finrank_R (A²)` of a nonassociative `R`-algebra `A`. -/
 @[expose] noncomputable def productRank (R A : Type*) [CommSemiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] : ℕ := Module.finrank R (derivedSquareSubmodule R A)
+
 /-- Definitional expansion of `PaperLib.NonAssocAlgebra.productRank`. -/
 theorem productRank_def (R A : Type*) [CommSemiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] : productRank R A = Module.finrank R (derivedSquareSubmodule R A) := rfl
@@ -244,6 +267,7 @@ section Polarization
 
 /-- The square map sends `0` to `0` in any magma with zero multiplication. -/
 theorem mulSelfMap_zero {A : Type*} [MulZeroClass A] : mulSelfMap A 0 = 0 := zero_mul (0 : A)
+
 /-- The square map is even: `(-x)² = x²`. -/
 theorem mulSelfMap_neg {A : Type*} [NonUnitalNonAssocRing A] (x : A) :
     mulSelfMap A (-x) = mulSelfMap A x := neg_mul_neg x x
@@ -267,6 +291,7 @@ theorem add_mul_self_sub {A : Type*} [NonUnitalNonAssocRing A] (x y : A) :
   toFun := mulSelfMap A
   map_zero' := mulSelfMap_zero
   map_add' := IsSquareAdditive.add_mul_self
+
 @[simp, grind =] theorem mulSelfAddMonoidHom_apply (A : Type*) [NonUnitalNonAssocSemiring A]
     [IsSquareAdditive A] (x : A) : mulSelfAddMonoidHom A x = x * x := rfl
 
@@ -280,6 +305,7 @@ theorem isSquareAdditive_iff_exists_addMonoidHom (A : Type*) [NonUnitalNonAssocS
 @[expose] def mulSelfMulHom (A : Type*) [Mul A] [IsEndoCommutative A] : A →ₙ* A where
   toFun := mulSelfMap A
   map_mul' x y := (IsEndoCommutative.mulSelf_mul_mulSelf x y).symm
+
 @[simp, grind =] theorem mulSelfMulHom_apply (A : Type*) [Mul A] [IsEndoCommutative A] (x : A) :
     mulSelfMulHom A x = x * x := rfl
 
@@ -292,6 +318,7 @@ theorem isEndoCommutative_iff_exists_mulHom (A : Type*) [Mul A] :
 /-- Every element `c` of a `BooleanRing` satisfies `c * c = c`. -/
 theorem mul_self_of_booleanRing {R : Type*} [BooleanRing R] (c : R) : c * c = c :=
   BooleanRing.mul_self c
+
 /-- Every element `c` of `ZMod 2` satisfies `c * c = c`. -/
 theorem mul_self_zmod_two (c : ZMod 2) : c * c = c := by decide +revert
 
@@ -394,22 +421,28 @@ theorem IsEndoCommutative.of_commSemigroup {A : Type*} [CommSemigroup A] : IsEnd
 /-- Zero multiplication implies zeropotency. -/
 theorem IsZeroMul.isZeropotent {A : Type*} [Mul A] [Zero A] (h : IsZeroMul A) : IsZeropotent A :=
   ⟨fun x ↦ h.mul_eq_zero x x⟩
+
 /-- Zero multiplication implies mediality. -/
 theorem IsZeroMul.isMedial {A : Type*} [Mul A] [Zero A] (h : IsZeroMul A) : IsMedial A :=
   ⟨fun x y u v ↦ by rw [h.mul_eq_zero (x * y), h.mul_eq_zero (x * u)]⟩
+
 /-- Zero multiplication implies endo-commutativity. -/
 theorem IsZeroMul.isEndoCommutative {A : Type*} [Mul A] [Zero A] (h : IsZeroMul A) :
     IsEndoCommutative A := h.isMedial.isEndoCommutative
+
 /-- Zero multiplication implies square-additivity. -/
 theorem IsZeroMul.isSquareAdditive {A : Type*} [AddZeroClass A] [Mul A] (h : IsZeroMul A) :
     IsSquareAdditive A :=
   ⟨fun x y ↦ by rw [h.mul_eq_zero, h.mul_eq_zero, h.mul_eq_zero, add_zero]⟩
+
 /-- Zero multiplication implies commutativity. -/
 theorem IsZeroMul.isCommutativeMul {A : Type*} [Mul A] [Zero A] (h : IsZeroMul A) :
     IsCommutativeMul A := ⟨fun x y ↦ by rw [h.mul_eq_zero, h.mul_eq_zero]⟩
+
 /-- Zero multiplication implies associativity. -/
 theorem IsZeroMul.isAssociativeMul {A : Type*} [Mul A] [Zero A] (h : IsZeroMul A) :
     IsAssociativeMul A := ⟨fun x y z ↦ by rw [h.mul_eq_zero, h.mul_eq_zero]⟩
+
 /-- Zero multiplication implies curledness over any scalar type with `0 • x = 0`. -/
 theorem IsZeroMul.isCurled (R : Type*) {A : Type*} [Zero R] [AddZeroClass A] [Mul A]
     [SMulWithZero R A] (h : IsZeroMul A) : IsCurled R A :=
@@ -420,10 +453,12 @@ theorem IsZeropotent.isEndoCommutative {A : Type*} [MulZeroClass A] (h : IsZerop
     IsEndoCommutative A :=
   ⟨fun x y ↦ by
     rw [h.mul_self_eq_zero x, h.mul_self_eq_zero y, h.mul_self_eq_zero (x * y), zero_mul]⟩
+
 /-- Every zeropotent additive magma with `0 + 0 = 0` is square-additive. -/
 theorem IsZeropotent.isSquareAdditive {A : Type*} [AddZeroClass A] [Mul A]
     (h : IsZeropotent A) : IsSquareAdditive A :=
   ⟨fun x y ↦ by rw [h.mul_self_eq_zero, h.mul_self_eq_zero, h.mul_self_eq_zero, add_zero]⟩
+
 /-- Every zeropotent algebra is curled (via the scalar `0`). -/
 theorem IsZeropotent.isCurled (R : Type*) {A : Type*} [Zero R] [AddZeroClass A] [Mul A]
     [SMulWithZero R A] (h : IsZeropotent A) : IsCurled R A :=
@@ -550,29 +585,36 @@ variable {ι : Type*} {P : ι → Type*}
 instance instIsEndoCommutativePi [∀ i, Mul (P i)] [∀ i, IsEndoCommutative (P i)] :
     IsEndoCommutative (∀ i, P i) :=
   ⟨fun f g ↦ funext fun i ↦ IsEndoCommutative.mulSelf_mul_mulSelf (f i) (g i)⟩
+
 /-- Indexed product inheritance for `IsMedial`. -/
 instance instIsMedialPi [∀ i, Mul (P i)] [∀ i, IsMedial (P i)] : IsMedial (∀ i, P i) :=
   ⟨fun f g u v ↦ funext fun i ↦ IsMedial.mul_mul_mul_comm' (f i) (g i) (u i) (v i)⟩
+
 /-- Indexed product inheritance for `IsSquareRootable`. -/
 instance instIsSquareRootablePi [∀ i, Mul (P i)] [∀ i, IsSquareRootable (P i)] :
     IsSquareRootable (∀ i, P i) :=
   ⟨fun a ↦ ⟨fun i ↦ (IsSquareRootable.exists_mul_self (a i)).choose,
     funext fun i ↦ (IsSquareRootable.exists_mul_self (a i)).choose_spec⟩⟩
+
 /-- Indexed product inheritance for `IsSquareAdditive`. -/
 instance instIsSquareAdditivePi [∀ i, Add (P i)] [∀ i, Mul (P i)] [∀ i, IsSquareAdditive (P i)] :
     IsSquareAdditive (∀ i, P i) :=
   ⟨fun f g ↦ funext fun i ↦ IsSquareAdditive.add_mul_self (f i) (g i)⟩
+
 /-- Indexed product inheritance for `IsZeropotent`. -/
 instance instIsZeropotentPi [∀ i, Mul (P i)] [∀ i, Zero (P i)] [∀ i, IsZeropotent (P i)] :
     IsZeropotent (∀ i, P i) := ⟨fun f ↦ funext fun i ↦ IsZeropotent.mul_self_eq_zero (f i)⟩
+
 /-- Indexed product inheritance for `IsUnitalMul`. -/
 instance instIsUnitalMulPi [∀ i, Mul (P i)] [∀ i, IsUnitalMul (P i)] : IsUnitalMul (∀ i, P i) :=
   ⟨⟨fun i ↦ (IsUnitalMul.exists_isTwoSidedIdentity (A := P i)).choose, fun x ↦
     ⟨funext fun i ↦ ((IsUnitalMul.exists_isTwoSidedIdentity (A := P i)).choose_spec (x i)).1,
      funext fun i ↦ ((IsUnitalMul.exists_isTwoSidedIdentity (A := P i)).choose_spec (x i)).2⟩⟩⟩
+
 /-- Indexed product inheritance for `IsCommutativeMul`. -/
 instance instIsCommutativeMulPi [∀ i, Mul (P i)] [∀ i, IsCommutativeMul (P i)] :
     IsCommutativeMul (∀ i, P i) := ⟨fun f g ↦ funext fun i ↦ IsCommutativeMul.mul_comm' (f i) (g i)⟩
+
 /-- Indexed product inheritance for `IsAssociativeMul`. -/
 instance instIsAssociativeMulPi [∀ i, Mul (P i)] [∀ i, IsAssociativeMul (P i)] :
     IsAssociativeMul (∀ i, P i) :=
@@ -585,34 +627,41 @@ instance instIsEndoCommutativeProd [Mul A] [Mul B] [IsEndoCommutative A] [IsEndo
     IsEndoCommutative (A × B) :=
   ⟨fun x y ↦ Prod.ext (IsEndoCommutative.mulSelf_mul_mulSelf x.1 y.1)
     (IsEndoCommutative.mulSelf_mul_mulSelf x.2 y.2)⟩
+
 /-- Binary product inheritance for `IsMedial`. -/
 instance instIsMedialProd [Mul A] [Mul B] [IsMedial A] [IsMedial B] : IsMedial (A × B) :=
   ⟨fun x y u v ↦ Prod.ext (IsMedial.mul_mul_mul_comm' x.1 y.1 u.1 v.1)
     (IsMedial.mul_mul_mul_comm' x.2 y.2 u.2 v.2)⟩
+
 /-- Binary product inheritance for `IsSquareRootable`. -/
 instance instIsSquareRootableProd [Mul A] [Mul B] [IsSquareRootable A] [IsSquareRootable B] :
     IsSquareRootable (A × B) :=
   ⟨fun a ↦ let ⟨x₁, hx₁⟩ := IsSquareRootable.exists_mul_self a.1
     let ⟨x₂, hx₂⟩ := IsSquareRootable.exists_mul_self a.2; ⟨(x₁, x₂), Prod.ext hx₁ hx₂⟩⟩
+
 /-- Binary product inheritance for `IsSquareAdditive`. -/
 instance instIsSquareAdditiveProd [Add A] [Mul A] [Add B] [Mul B]
     [IsSquareAdditive A] [IsSquareAdditive B] : IsSquareAdditive (A × B) :=
   ⟨fun x y ↦ Prod.ext (IsSquareAdditive.add_mul_self x.1 y.1)
     (IsSquareAdditive.add_mul_self x.2 y.2)⟩
+
 /-- Binary product inheritance for `IsZeropotent`. -/
 instance instIsZeropotentProd [Mul A] [Zero A] [Mul B] [Zero B]
     [IsZeropotent A] [IsZeropotent B] : IsZeropotent (A × B) :=
   ⟨fun x ↦ Prod.ext (IsZeropotent.mul_self_eq_zero x.1) (IsZeropotent.mul_self_eq_zero x.2)⟩
+
 /-- Binary product inheritance for `IsUnitalMul`. -/
 instance instIsUnitalMulProd [Mul A] [Mul B] [IsUnitalMul A] [IsUnitalMul B] :
     IsUnitalMul (A × B) :=
   ⟨let ⟨u₁, hu₁⟩ := IsUnitalMul.exists_isTwoSidedIdentity (A := A)
     let ⟨u₂, hu₂⟩ := IsUnitalMul.exists_isTwoSidedIdentity (A := B)
     ⟨(u₁, u₂), fun x ↦ ⟨Prod.ext (hu₁ x.1).1 (hu₂ x.2).1, Prod.ext (hu₁ x.1).2 (hu₂ x.2).2⟩⟩⟩
+
 /-- Binary product inheritance for `IsCommutativeMul`. -/
 instance instIsCommutativeMulProd [Mul A] [Mul B] [IsCommutativeMul A] [IsCommutativeMul B] :
     IsCommutativeMul (A × B) :=
   ⟨fun x y ↦ Prod.ext (IsCommutativeMul.mul_comm' x.1 y.1) (IsCommutativeMul.mul_comm' x.2 y.2)⟩
+
 /-- Binary product inheritance for `IsAssociativeMul`. -/
 instance instIsAssociativeMulProd [Mul A] [Mul B] [IsAssociativeMul A] [IsAssociativeMul B] :
     IsAssociativeMul (A × B) :=
@@ -629,24 +678,30 @@ variable {R A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A] [Module R 
 instance instIsEndoCommutativeNonUnitalSubalgebra [IsEndoCommutative A]
     (S : NonUnitalSubalgebra R A) : IsEndoCommutative S :=
   ⟨fun x y ↦ Subtype.ext <| IsEndoCommutative.mulSelf_mul_mulSelf x.1 y.1⟩
+
 /-- Non-unital subalgebra inheritance for `IsMedial`. -/
 instance instIsMedialNonUnitalSubalgebra [IsMedial A] (S : NonUnitalSubalgebra R A) : IsMedial S :=
   ⟨fun x y u v ↦ Subtype.ext <| IsMedial.mul_mul_mul_comm' x.1 y.1 u.1 v.1⟩
+
 /-- Non-unital subalgebra inheritance for `IsSquareAdditive`. -/
 instance instIsSquareAdditiveNonUnitalSubalgebra [IsSquareAdditive A]
     (S : NonUnitalSubalgebra R A) : IsSquareAdditive S :=
   ⟨fun x y ↦ Subtype.ext <| IsSquareAdditive.add_mul_self x.1 y.1⟩
+
 /-- Non-unital subalgebra inheritance for `IsZeropotent`. -/
 instance instIsZeropotentNonUnitalSubalgebra [IsZeropotent A] (S : NonUnitalSubalgebra R A) :
     IsZeropotent S := ⟨fun x ↦ Subtype.ext <| IsZeropotent.mul_self_eq_zero x.1⟩
+
 /-- Non-unital subalgebra inheritance for `IsCommutativeMul`. -/
 instance instIsCommutativeMulNonUnitalSubalgebra [IsCommutativeMul A]
     (S : NonUnitalSubalgebra R A) : IsCommutativeMul S :=
   ⟨fun x y ↦ Subtype.ext <| IsCommutativeMul.mul_comm' x.1 y.1⟩
+
 /-- Non-unital subalgebra inheritance for `IsAssociativeMul`. -/
 instance instIsAssociativeMulNonUnitalSubalgebra [IsAssociativeMul A]
     (S : NonUnitalSubalgebra R A) : IsAssociativeMul S :=
   ⟨fun x y z ↦ Subtype.ext <| IsAssociativeMul.mul_assoc' x.1 y.1 z.1⟩
+
 /-- Non-unital subalgebra inheritance for `IsCurled`. -/
 instance instIsCurledNonUnitalSubalgebra [IsCurled R A] (S : NonUnitalSubalgebra R A) :
     IsCurled R S :=
@@ -675,6 +730,7 @@ theorem smulCommClass_zmod_two (A : Type*) [NonUnitalNonAssocSemiring A] [Module
     [AddCommMonoid N] [Module (ZMod 2) N] (f : M →+ N) : M →ₗ[ZMod 2] N where
   toFun := f; map_add' := map_add f
   map_smul' c x := by rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
+
 @[simp, grind =] theorem linearMapOfAddMonoidHomZMod2_apply {M N : Type*} [AddCommMonoid M]
     [Module (ZMod 2) M] [AddCommMonoid N] [Module (ZMod 2) N] (f : M →+ N) (x : M) :
     linearMapOfAddMonoidHomZMod2 f x = f x := rfl
@@ -686,6 +742,7 @@ automatically a non-unital `ZMod 2`-algebra homomorphism. -/
     A →ₙₐ[ZMod 2] B where
   toFun := f; map_zero' := map_zero f; map_add' := map_add f; map_mul' := map_mul f
   map_smul' c x := by rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
+
 @[simp, grind =] theorem nonUnitalAlgHomOfNonUnitalRingHomZMod2_apply {A B : Type*}
     [NonUnitalNonAssocSemiring A] [Module (ZMod 2) A] [NonUnitalNonAssocSemiring B]
     [Module (ZMod 2) B] (f : A →ₙ+* B) (x : A) :
@@ -699,10 +756,12 @@ bi-additive multiplication upgrades to a non-unital `ZMod 2`-algebra equivalence
     A ≃ₙₐ[ZMod 2] B where
   toRingEquiv := e
   map_smul' c x := by rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
+
 @[simp, grind =] theorem nonUnitalAlgEquivOfRingEquivZMod2_apply {A B : Type*}
     [NonUnitalNonAssocSemiring A] [Module (ZMod 2) A] [NonUnitalNonAssocSemiring B]
     [Module (ZMod 2) B] (e : A ≃+* B) (x : A) :
     nonUnitalAlgEquivOfRingEquivZMod2 e x = e x := rfl
+
 @[simp, grind =] theorem nonUnitalAlgEquivOfRingEquivZMod2_symm_apply {A B : Type*}
     [NonUnitalNonAssocSemiring A] [Module (ZMod 2) A] [NonUnitalNonAssocSemiring B]
     [Module (ZMod 2) B] (e : A ≃+* B) (y : B) :
@@ -721,9 +780,11 @@ def nonUnitalAlgEquivLinearEquiv {R A B : Type*} [Semiring R] [NonUnitalNonAssoc
   toFun := e; invFun := e.symm
   left_inv := e.symm_apply_apply; right_inv := e.apply_symm_apply
   map_add' := map_add e; map_smul' := map_smul e
+
 @[simp, grind =] theorem nonUnitalAlgEquivLinearEquiv_apply {R A B : Type*} [Semiring R]
     [NonUnitalNonAssocSemiring A] [NonUnitalNonAssocSemiring B] [Module R A] [Module R B]
     (e : A ≃ₙₐ[R] B) (a : A) : nonUnitalAlgEquivLinearEquiv e a = e a := rfl
+
 @[simp, grind =] theorem nonUnitalAlgEquivLinearEquiv_symm_apply {R A B : Type*} [Semiring R]
     [NonUnitalNonAssocSemiring A] [NonUnitalNonAssocSemiring B] [Module R A] [Module R B]
     (e : A ≃ₙₐ[R] B) (b : B) : (nonUnitalAlgEquivLinearEquiv e).symm b = e.symm b := rfl
@@ -765,8 +826,10 @@ induced by `e : A ≃ₙₐ[R] B`. -/
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_add' x₁ x₂ := Subtype.ext (map_add e x₁.1 x₂.1)
   map_smul' c x := Subtype.ext (map_smul e c x.1)
+
 @[simp, grind =] theorem derivedSquareSubmoduleEquiv_apply (e : A ≃ₙₐ[R] B)
     (x : derivedSquareSubmodule R A) : (derivedSquareSubmoduleEquiv e x : B) = e x.1 := rfl
+
 @[simp, grind =] theorem derivedSquareSubmoduleEquiv_symm_apply (e : A ≃ₙₐ[R] B)
     (y : derivedSquareSubmodule R B) :
     ((derivedSquareSubmoduleEquiv e).symm y : A) = e.symm y.1 := rfl
@@ -785,6 +848,7 @@ private theorem isEndoCommutative_of_equiv (e : A ≃ₙₐ[R] B) (h : IsEndoCom
   ⟨fun x y ↦ by
     rw [← e.apply_symm_apply x, ← e.apply_symm_apply y]; simp only [← map_mul e]
     exact congrArg e (h.mulSelf_mul_mulSelf _ _)⟩
+
 /-- Endo-commutativity is invariant under non-unital algebra equivalence. -/
 theorem isEndoCommutative_congr (e : A ≃ₙₐ[R] B) : IsEndoCommutative A ↔ IsEndoCommutative B :=
   ⟨isEndoCommutative_of_equiv e, isEndoCommutative_of_equiv e.symm⟩
@@ -794,6 +858,7 @@ private theorem isMedial_of_equiv (e : A ≃ₙₐ[R] B) (h : IsMedial A) : IsMe
     rw [← e.apply_symm_apply x, ← e.apply_symm_apply y,
       ← e.apply_symm_apply u, ← e.apply_symm_apply v]
     simp only [← map_mul e]; exact congrArg e (h.mul_mul_mul_comm' _ _ _ _)⟩
+
 /-- Mediality is invariant under non-unital algebra equivalence. -/
 theorem isMedial_congr (e : A ≃ₙₐ[R] B) : IsMedial A ↔ IsMedial B :=
   ⟨isMedial_of_equiv e, isMedial_of_equiv e.symm⟩
@@ -802,6 +867,7 @@ private theorem isSquareRootable_of_equiv (e : A ≃ₙₐ[R] B) (h : IsSquareRo
     IsSquareRootable B :=
   ⟨fun b ↦ let ⟨x, hx⟩ := h.exists_mul_self (e.symm b)
     ⟨e x, by rw [← map_mul e, hx, e.apply_symm_apply]⟩⟩
+
 /-- Square-rootability is invariant under non-unital algebra equivalence. -/
 theorem isSquareRootable_congr (e : A ≃ₙₐ[R] B) : IsSquareRootable A ↔ IsSquareRootable B :=
   ⟨isSquareRootable_of_equiv e, isSquareRootable_of_equiv e.symm⟩
@@ -811,6 +877,7 @@ private theorem isSquareAdditive_of_equiv (e : A ≃ₙₐ[R] B) (h : IsSquareAd
   ⟨fun x y ↦ by
     rw [← e.apply_symm_apply x, ← e.apply_symm_apply y]; simp only [← map_add e, ← map_mul e]
     exact congrArg e (h.add_mul_self _ _)⟩
+
 /-- Square-additivity is invariant under non-unital algebra equivalence. -/
 theorem isSquareAdditive_congr (e : A ≃ₙₐ[R] B) : IsSquareAdditive A ↔ IsSquareAdditive B :=
   ⟨isSquareAdditive_of_equiv e, isSquareAdditive_of_equiv e.symm⟩
@@ -819,6 +886,7 @@ private theorem isUnitalMul_of_equiv (e : A ≃ₙₐ[R] B) (h : IsUnitalMul A) 
   let ⟨u, hu⟩ := h.exists_isTwoSidedIdentity
   ⟨e u, fun y ↦ ⟨by rw [← e.apply_symm_apply y, ← map_mul e, (hu (e.symm y)).1],
     by rw [← e.apply_symm_apply y, ← map_mul e, (hu (e.symm y)).2]⟩⟩
+
 /-- Existence of a two-sided identity is invariant under non-unital algebra equivalence. -/
 theorem isUnitalMul_congr (e : A ≃ₙₐ[R] B) : IsUnitalMul A ↔ IsUnitalMul B :=
   ⟨isUnitalMul_of_equiv e, isUnitalMul_of_equiv e.symm⟩
@@ -828,6 +896,7 @@ private theorem isCommutativeMul_of_equiv (e : A ≃ₙₐ[R] B) (h : IsCommutat
   ⟨fun x y ↦ by
     rw [← e.apply_symm_apply x, ← e.apply_symm_apply y]; simp only [← map_mul e]
     exact congrArg e (h.mul_comm' _ _)⟩
+
 /-- Commutativity of multiplication is invariant under non-unital algebra equivalence. -/
 theorem isCommutativeMul_congr (e : A ≃ₙₐ[R] B) : IsCommutativeMul A ↔ IsCommutativeMul B :=
   ⟨isCommutativeMul_of_equiv e, isCommutativeMul_of_equiv e.symm⟩
@@ -837,6 +906,7 @@ private theorem isAssociativeMul_of_equiv (e : A ≃ₙₐ[R] B) (h : IsAssociat
   ⟨fun x y z ↦ by
     rw [← e.apply_symm_apply x, ← e.apply_symm_apply y, ← e.apply_symm_apply z]
     simp only [← map_mul e]; exact congrArg e (h.mul_assoc' _ _ _)⟩
+
 /-- Associativity of multiplication is invariant under non-unital algebra equivalence. -/
 theorem isAssociativeMul_congr (e : A ≃ₙₐ[R] B) : IsAssociativeMul A ↔ IsAssociativeMul B :=
   ⟨isAssociativeMul_of_equiv e, isAssociativeMul_of_equiv e.symm⟩
@@ -844,6 +914,7 @@ theorem isAssociativeMul_congr (e : A ≃ₙₐ[R] B) : IsAssociativeMul A ↔ I
 private theorem isCurled_of_equiv (e : A ≃ₙₐ[R] B) (h : IsCurled R A) : IsCurled R B :=
   ⟨fun y ↦ let ⟨c, hc⟩ := h.exists_smul_eq_mul_self (e.symm y)
     ⟨c, by rw [← e.apply_symm_apply y, ← map_mul e, hc, map_smul]⟩⟩
+
 /-- Curledness over `R` is invariant under non-unital `R`-algebra equivalence. -/
 theorem isCurled_congr (e : A ≃ₙₐ[R] B) : IsCurled R A ↔ IsCurled R B :=
   ⟨isCurled_of_equiv e, isCurled_of_equiv e.symm⟩
@@ -860,6 +931,7 @@ variable {R A B : Type*} [NonUnitalNonAssocSemiring A] [NonUnitalNonAssocSemirin
 
 private theorem isZeropotent_of_equiv (e : A ≃ₙₐ[R] B) (h : IsZeropotent A) : IsZeropotent B :=
   ⟨fun y ↦ by rw [← e.apply_symm_apply y, ← map_mul e, h.mul_self_eq_zero, map_zero]⟩
+
 /-- Zeropotency is invariant under non-unital algebra equivalence. -/
 theorem isZeropotent_congr (e : A ≃ₙₐ[R] B) : IsZeropotent A ↔ IsZeropotent B :=
   ⟨isZeropotent_of_equiv e, isZeropotent_of_equiv e.symm⟩
@@ -867,6 +939,7 @@ theorem isZeropotent_congr (e : A ≃ₙₐ[R] B) : IsZeropotent A ↔ IsZeropot
 private theorem isZeroMul_of_equiv (e : A ≃ₙₐ[R] B) (h : IsZeroMul A) : IsZeroMul B :=
   ⟨fun x y ↦ by
     rw [← e.apply_symm_apply x, ← e.apply_symm_apply y, ← map_mul e, h.mul_eq_zero, map_zero]⟩
+
 /-- Zero multiplication is invariant under non-unital algebra equivalence. -/
 theorem isZeroMul_congr (e : A ≃ₙₐ[R] B) : IsZeroMul A ↔ IsZeroMul B :=
   ⟨isZeroMul_of_equiv e, isZeroMul_of_equiv e.symm⟩
@@ -890,23 +963,31 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] (B : M �
 
 /-- Zero element of `OfBilin B`. -/
 instance instZeroOfBilin : Zero (OfBilin B) := ⟨⟨0⟩⟩
+
 /-- Addition on `OfBilin B`. -/
 instance instAddOfBilin : Add (OfBilin B) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- `ℕ`-scalar multiplication on `OfBilin B`. -/
 instance instSMulNatOfBilin : SMul ℕ (OfBilin B) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- `R`-scalar multiplication on `OfBilin B`. -/
 instance instSMulOfBilin : SMul R (OfBilin B) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 /-- Bilinear multiplication on `OfBilin B`. -/
 instance instMulOfBilin : Mul (OfBilin B) := ⟨fun x y ↦ ⟨B x.val y.val⟩⟩
 
 variable {B} in
 @[simp, grind =] theorem OfBilin.zero_val : (0 : OfBilin B).val = 0 := rfl
+
 variable {B} in
 @[simp, grind =] theorem OfBilin.add_val (x y : OfBilin B) : (x + y).val = x.val + y.val := rfl
+
 variable {B} in
 @[simp] theorem OfBilin.nsmul_val (n : ℕ) (x : OfBilin B) : (n • x).val = n • x.val := rfl
+
 variable {B} in
 @[simp, grind =] theorem OfBilin.smul_val (r : R) (x : OfBilin B) : (r • x).val = r • x.val := rfl
+
 variable {B} in
 @[simp, grind =] theorem OfBilin.mul_val (x y : OfBilin B) : (x * y).val = B x.val y.val := rfl
 
@@ -937,6 +1018,7 @@ instance instModuleOfBilin : Module R (OfBilin B) where
 /-- Left scalar associativity `(c • x) * y = c • (x * y)` on `OfBilin B`. -/
 instance instIsScalarTowerOfBilin : IsScalarTower R (OfBilin B) (OfBilin B) where
   smul_assoc c x y := OfBilin.ext (by simp)
+
 /-- Right scalar commutativity `c • (x * y) = x * (c • y)` on `OfBilin B`. -/
 instance instSMulCommClassOfBilin : SMulCommClass R (OfBilin B) (OfBilin B) where
   smul_comm c x y := OfBilin.ext (by simp)
@@ -945,14 +1027,17 @@ instance instSMulCommClassOfBilin : SMulCommClass R (OfBilin B) (OfBilin B) wher
 @[expose] def ofBilinLinearEquiv : OfBilin B ≃ₗ[R] M where
   toFun := OfBilin.val; invFun := OfBilin.mk
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem ofBilinLinearEquiv_apply (x : OfBilin B) :
     ofBilinLinearEquiv B x = x.val := rfl
+
 @[simp, grind =] theorem ofBilinLinearEquiv_symm_apply (m : M) :
     (ofBilinLinearEquiv B).symm m = ⟨m⟩ := rfl
 
 /-- `OfBilin B` inherits `Module.Finite` from `M`. -/
 instance instModuleFiniteOfBilin [Module.Finite R M] : Module.Finite R (OfBilin B) :=
   Module.Finite.equiv (ofBilinLinearEquiv B).symm
+
 /-- `OfBilin B` has the same `R`-module `finrank` as `M`. -/
 theorem finrank_ofBilin : Module.finrank R (OfBilin B) = Module.finrank R M :=
   (ofBilinLinearEquiv B).finrank_eq
@@ -964,15 +1049,19 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] (B : M →ₗ[
 
 /-- Negation on `OfBilin B`. -/
 instance instNegOfBilin : Neg (OfBilin B) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `OfBilin B`. -/
 instance instSubOfBilin : Sub (OfBilin B) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- `ℤ`-scalar multiplication on `OfBilin B`. -/
 instance instSMulIntOfBilin : SMul ℤ (OfBilin B) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 variable {B} in
 @[simp, grind =] theorem OfBilin.neg_val (x : OfBilin B) : (-x).val = -x.val := rfl
+
 variable {B} in
 @[simp, grind =] theorem OfBilin.sub_val (x y : OfBilin B) : (x - y).val = x.val - y.val := rfl
+
 variable {B} in
 @[simp] theorem OfBilin.zsmul_val (z : ℤ) (x : OfBilin B) : (z • x).val = z • x.val := rfl
 
@@ -997,12 +1086,14 @@ section MatrixSeparation
 
 private def matE01 : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0
+
 private def matE10 : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then 1 else 0
 
 /-- The `2 × 2` rational matrix algebra `Matrix (Fin 2) (Fin 2) ℚ` is unital. -/
 theorem isUnitalMul_matrix_fin2_rat : IsUnitalMul (Matrix (Fin 2) (Fin 2) ℚ) :=
   IsUnitalMul.of_mulOneClass
+
 /-- The `2 × 2` rational matrix algebra `Matrix (Fin 2) (Fin 2) ℚ` is associative. -/
 theorem isAssociativeMul_matrix_fin2_rat : IsAssociativeMul (Matrix (Fin 2) (Fin 2) ℚ) :=
   IsAssociativeMul.of_semigroup
@@ -1035,13 +1126,16 @@ basis multiplication `e₁² = e₂`, `e₂² = 0`, `e₁ e₂ = e₂ e₁ = e�
       map_smul' := fun c y ↦ by ext <;> simp <;> ring }
   map_add' x₁ x₂ := by apply LinearMap.ext; intro y; ext <;> simp <;> ring
   map_smul' c x := by apply LinearMap.ext; intro y; ext <;> simp <;> ring
+
 @[simp, grind =] theorem commStraightBilin_apply {R : Type*} [CommRing R] (x y : R × R) :
     commStraightBilin R x y = (x.1 * y.2 + x.2 * y.1, x.1 * y.1) := rfl
 
 /-- Two-dimensional algebra `A₁ = R e₁ ⊕ R e₂` with `e₁² = e₂`, `e₂² = 0`, `e₁ e₂ = e₂ e₁ = e₁`. -/
 abbrev CommStraightAlg (R : Type*) [CommRing R] := OfBilin (commStraightBilin R)
+
 /-- First standard basis vector `e₁ = (1, 0)` of `CommStraightAlg R`. -/
 def CommStraightAlg.e₁ (R : Type*) [CommRing R] : CommStraightAlg R := ⟨(1, 0)⟩
+
 /-- Second standard basis vector `e₂ = (0, 1)` of `CommStraightAlg R`. -/
 def CommStraightAlg.e₂ (R : Type*) [CommRing R] : CommStraightAlg R := ⟨(0, 1)⟩
 
@@ -1053,22 +1147,27 @@ theorem CommStraightAlg.basis_mul (R : Type*) [CommRing R] :
 /-- `CommStraightAlg ℚ` has `ℚ`-dimension `2`. -/
 theorem finrank_commStraightAlg_rat : Module.finrank ℚ (CommStraightAlg ℚ) = 2 := by
   rw [finrank_ofBilin, Module.finrank_prod, Module.finrank_self]
+
 /-- `CommStraightAlg ℚ` is commutative. -/
 theorem isCommutativeMul_commStraightAlg_rat : IsCommutativeMul (CommStraightAlg ℚ) :=
   ⟨fun x y ↦ by ext <;> simp <;> ring⟩
+
 /-- `CommStraightAlg ℚ` is straight over `ℚ`. -/
 theorem isStraight_commStraightAlg_rat : IsStraight ℚ (CommStraightAlg ℚ) := by
   rw [isStraight_iff_exists]; refine ⟨CommStraightAlg.e₁ ℚ, fun c hc ↦ ?_⟩
   have h2 := congrArg (Prod.snd ∘ OfBilin.val) hc; simp [CommStraightAlg.e₁] at h2
+
 /-- `CommStraightAlg ℚ` is not endo-commutative. -/
 theorem not_isEndoCommutative_commStraightAlg_rat : ¬ IsEndoCommutative (CommStraightAlg ℚ) := by
   intro h
   have heq := congrArg (Prod.snd ∘ OfBilin.val)
     (h.mulSelf_mul_mulSelf (CommStraightAlg.e₁ ℚ) (CommStraightAlg.e₂ ℚ))
   simp [CommStraightAlg.e₁, CommStraightAlg.e₂] at heq
+
 /-- `CommStraightAlg ℚ` is not medial. -/
 theorem not_isMedial_commStraightAlg_rat : ¬ IsMedial (CommStraightAlg ℚ) :=
   fun h ↦ not_isEndoCommutative_commStraightAlg_rat h.isEndoCommutative
+
 /-- `CommStraightAlg ℚ` is not associative. -/
 theorem not_isAssociativeMul_commStraightAlg_rat : ¬ IsAssociativeMul (CommStraightAlg ℚ) :=
   fun h ↦ not_isEndoCommutative_commStraightAlg_rat
@@ -1084,14 +1183,17 @@ multiplication `e₁² = e₁`, `e₂² = 0`, `e₁ e₂ = e₂`, `e₂ e₁ = 0
       map_smul' := fun c y ↦ by ext <;> simp [mul_left_comm] }
   map_add' x₁ x₂ := by apply LinearMap.ext; intro y; ext <;> simp [add_mul]
   map_smul' c x := by apply LinearMap.ext; intro y; ext <;> simp [mul_assoc]
+
 @[simp, grind =] theorem leftProjBilin_apply {R : Type*} [CommRing R] (x y : R × R) :
     leftProjBilin R x y = (x.1 * y.1, x.1 * y.2) := rfl
 
 /-- Two-dimensional algebra `A₂ = R e₁ ⊕ R e₂` with `e₁² = e₁`, `e₂² = 0`, `e₁ e₂ = e₂`, and
 `e₂ e₁ = 0`. -/
 abbrev LeftProjAlg (R : Type*) [CommRing R] := OfBilin (leftProjBilin R)
+
 /-- First standard basis vector `e₁ = (1, 0)` of `LeftProjAlg R`. -/
 def LeftProjAlg.e₁ (R : Type*) [CommRing R] : LeftProjAlg R := ⟨(1, 0)⟩
+
 /-- Second standard basis vector `e₂ = (0, 1)` of `LeftProjAlg R`. -/
 def LeftProjAlg.e₂ (R : Type*) [CommRing R] : LeftProjAlg R := ⟨(0, 1)⟩
 
@@ -1103,28 +1205,35 @@ theorem LeftProjAlg.basis_mul (R : Type*) [CommRing R] :
 /-- `LeftProjAlg ℚ` has `ℚ`-dimension `2`. -/
 theorem finrank_leftProjAlg_rat : Module.finrank ℚ (LeftProjAlg ℚ) = 2 := by
   rw [finrank_ofBilin, Module.finrank_prod, Module.finrank_self]
+
 /-- `LeftProjAlg ℚ` is associative. -/
 theorem isAssociativeMul_leftProjAlg_rat : IsAssociativeMul (LeftProjAlg ℚ) :=
   ⟨fun x y z ↦ by ext <;> simp <;> ring⟩
+
 /-- `LeftProjAlg ℚ` is medial. -/
 theorem isMedial_leftProjAlg_rat : IsMedial (LeftProjAlg ℚ) :=
   ⟨fun x y u v ↦ by ext <;> simp <;> ring⟩
+
 /-- `LeftProjAlg ℚ` is endo-commutative. -/
 theorem isEndoCommutative_leftProjAlg_rat : IsEndoCommutative (LeftProjAlg ℚ) :=
   isMedial_leftProjAlg_rat.isEndoCommutative
+
 /-- `LeftProjAlg ℚ` is curled over `ℚ` (with `x * x = x.1 • x`). -/
 theorem isCurled_leftProjAlg_rat : IsCurled ℚ (LeftProjAlg ℚ) :=
   ⟨fun x ↦ ⟨x.val.1, by ext <;> simp⟩⟩
+
 /-- `LeftProjAlg ℚ` is not commutative. -/
 theorem not_isCommutativeMul_leftProjAlg_rat : ¬ IsCommutativeMul (LeftProjAlg ℚ) := by
   intro h
   have heq := congrArg (Prod.snd ∘ OfBilin.val)
     (h.mul_comm' (LeftProjAlg.e₁ ℚ) (LeftProjAlg.e₂ ℚ))
   simp [LeftProjAlg.e₁, LeftProjAlg.e₂] at heq
+
 /-- `LeftProjAlg ℚ` is not zeropotent. -/
 theorem not_isZeropotent_leftProjAlg_rat : ¬ IsZeropotent (LeftProjAlg ℚ) := by
   intro h; have heq := congrArg (Prod.fst ∘ OfBilin.val) (h.mul_self_eq_zero (LeftProjAlg.e₁ ℚ))
   simp [LeftProjAlg.e₁] at heq
+
 /-- `LeftProjAlg ℚ` is not unital. -/
 theorem not_isUnitalMul_leftProjAlg_rat : ¬ IsUnitalMul (LeftProjAlg ℚ) := by
   rintro ⟨u, hu⟩; have heq := congrArg (Prod.snd ∘ OfBilin.val) ((hu (LeftProjAlg.e₂ ℚ)).2)
@@ -1139,14 +1248,17 @@ multiplication `e₁² = 0`, `e₂² = 0`, `e₁ e₂ = e₂`, `e₂ e₁ = e₁
       map_smul' := fun c y ↦ by ext <;> simp [mul_left_comm] }
   map_add' x₁ x₂ := by apply LinearMap.ext; intro y; ext <;> simp [add_mul]
   map_smul' c x := by apply LinearMap.ext; intro y; ext <;> simp [mul_assoc]
+
 @[simp, grind =] theorem swapProdBilin_apply {R : Type*} [CommRing R] (x y : R × R) :
     swapProdBilin R x y = (x.2 * y.1, x.1 * y.2) := rfl
 
 /-- Two-dimensional algebra `A₃ = R e₁ ⊕ R e₂` with `e₁² = 0`, `e₂² = 0`, `e₁ e₂ = e₂`, and
 `e₂ e₁ = e₁`. -/
 abbrev SwapProdAlg (R : Type*) [CommRing R] := OfBilin (swapProdBilin R)
+
 /-- First standard basis vector `e₁ = (1, 0)` of `SwapProdAlg R`. -/
 def SwapProdAlg.e₁ (R : Type*) [CommRing R] : SwapProdAlg R := ⟨(1, 0)⟩
+
 /-- Second standard basis vector `e₂ = (0, 1)` of `SwapProdAlg R`. -/
 def SwapProdAlg.e₂ (R : Type*) [CommRing R] : SwapProdAlg R := ⟨(0, 1)⟩
 
@@ -1158,12 +1270,15 @@ theorem SwapProdAlg.basis_mul (R : Type*) [CommRing R] :
 /-- `SwapProdAlg (ZMod 2)` has `ZMod 2`-dimension `2`. -/
 theorem finrank_swapProdAlg_zmod2 : Module.finrank (ZMod 2) (SwapProdAlg (ZMod 2)) = 2 := by
   rw [finrank_ofBilin, Module.finrank_prod, Module.finrank_self]
+
 /-- `SwapProdAlg (ZMod 2)` is medial. -/
 theorem isMedial_swapProdAlg_zmod2 : IsMedial (SwapProdAlg (ZMod 2)) :=
   ⟨fun x y u v ↦ by ext <;> simp <;> ring⟩
+
 /-- `SwapProdAlg (ZMod 2)` is endo-commutative. -/
 theorem isEndoCommutative_swapProdAlg_zmod2 : IsEndoCommutative (SwapProdAlg (ZMod 2)) :=
   isMedial_swapProdAlg_zmod2.isEndoCommutative
+
 /-- `SwapProdAlg (ZMod 2)` is curled over `ZMod 2` (with `x * x = (x.1 * x.2) • x`). -/
 theorem isCurled_swapProdAlg_zmod2 : IsCurled (ZMod 2) (SwapProdAlg (ZMod 2)) := by
   refine ⟨fun x ↦ ⟨x.val.1 * x.val.2, ?_⟩⟩; ext
@@ -1182,16 +1297,19 @@ theorem not_isZeropotent_swapProdAlg_zmod2 : ¬ IsZeropotent (SwapProdAlg (ZMod 
   have heq := congrArg (Prod.fst ∘ OfBilin.val)
     (h.mul_self_eq_zero (SwapProdAlg.e₁ (ZMod 2) + SwapProdAlg.e₂ (ZMod 2)))
   simp [SwapProdAlg.e₁, SwapProdAlg.e₂] at heq
+
 /-- `SwapProdAlg (ZMod 2)` is not unital. -/
 theorem not_isUnitalMul_swapProdAlg_zmod2 : ¬ IsUnitalMul (SwapProdAlg (ZMod 2)) := by
   rintro ⟨u, hu⟩; have heq := congrArg (Prod.fst ∘ OfBilin.val) ((hu (SwapProdAlg.e₁ (ZMod 2))).2)
   simp [SwapProdAlg.e₁] at heq
+
 /-- `SwapProdAlg (ZMod 2)` is not commutative. -/
 theorem not_isCommutativeMul_swapProdAlg_zmod2 : ¬ IsCommutativeMul (SwapProdAlg (ZMod 2)) := by
   intro h
   have heq := congrArg (Prod.fst ∘ OfBilin.val)
     (h.mul_comm' (SwapProdAlg.e₁ (ZMod 2)) (SwapProdAlg.e₂ (ZMod 2)))
   simp [SwapProdAlg.e₁, SwapProdAlg.e₂] at heq
+
 /-- `SwapProdAlg (ZMod 2)` is not associative. -/
 theorem not_isAssociativeMul_swapProdAlg_zmod2 : ¬ IsAssociativeMul (SwapProdAlg (ZMod 2)) := by
   intro h
@@ -1216,6 +1334,7 @@ section CrossProductSeparation
       map_smul' := fun c y ↦ by ext i; fin_cases i <;> simp <;> ring }
   map_add' x₁ x₂ := by ext y i; fin_cases i <;> simp <;> ring
   map_smul' c x := by ext y i; fin_cases i <;> simp <;> ring
+
 @[simp, grind =] theorem crossProductBilin_apply {R : Type*} [CommRing R]
     (x y : Fin 3 → R) (i : Fin 3) :
     crossProductBilin R x y i = match i with
@@ -1226,12 +1345,15 @@ section CrossProductSeparation
 /-- Three-dimensional cross-product algebra `R e₁ ⊕ R e₂ ⊕ R e₃` over a commutative ring `R`
 (realizing `A₄` for `R = ℚ` and its characteristic-`2` counterpart `A'₄` for `R = ZMod 2`). -/
 abbrev CrossProductAlg (R : Type*) [CommRing R] := OfBilin (crossProductBilin R)
+
 /-- Standard basis vector `e₁` of `CrossProductAlg R`. -/
 def CrossProductAlg.e₁ (R : Type*) [CommRing R] : CrossProductAlg R :=
   ⟨fun i ↦ if i = 0 then 1 else 0⟩
+
 /-- Standard basis vector `e₂` of `CrossProductAlg R`. -/
 def CrossProductAlg.e₂ (R : Type*) [CommRing R] : CrossProductAlg R :=
   ⟨fun i ↦ if i = 1 then 1 else 0⟩
+
 /-- Standard basis vector `e₃` of `CrossProductAlg R`. -/
 def CrossProductAlg.e₃ (R : Type*) [CommRing R] : CrossProductAlg R :=
   ⟨fun i ↦ if i = 2 then 1 else 0⟩
@@ -1264,12 +1386,15 @@ theorem finrank_crossProductAlg (F : Type*) [Field F] :
 /-- `CrossProductAlg R` is zeropotent over every commutative ring `R`. -/
 theorem isZeropotent_crossProductAlg (R : Type*) [CommRing R] :
     IsZeropotent (CrossProductAlg R) := ⟨fun x ↦ by ext i; fin_cases i <;> simp <;> ring⟩
+
 /-- `CrossProductAlg R` is square-additive over every commutative ring `R`. -/
 theorem isSquareAdditive_crossProductAlg (R : Type*) [CommRing R] :
     IsSquareAdditive (CrossProductAlg R) := (isZeropotent_crossProductAlg R).isSquareAdditive
+
 /-- `CrossProductAlg R` is curled over `R` for every commutative ring `R`. -/
 theorem isCurled_crossProductAlg (R : Type*) [CommRing R] : IsCurled R (CrossProductAlg R) :=
   (isZeropotent_crossProductAlg R).isCurled R
+
 /-- `CrossProductAlg R` is endo-commutative over every commutative ring `R`. -/
 theorem isEndoCommutative_crossProductAlg (R : Type*) [CommRing R] :
     IsEndoCommutative (CrossProductAlg R) := (isZeropotent_crossProductAlg R).isEndoCommutative

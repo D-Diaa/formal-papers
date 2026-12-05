@@ -756,6 +756,7 @@ theorem unitIntervalComplStrata_def (i : Fin 2) :
 
 @[simp, grind =] theorem unitIntervalComplStrata_zero : unitIntervalComplStrata 0 = Ioo 0 1 := by
   rfl
+
 @[simp, grind =] theorem unitIntervalComplStrata_one : unitIntervalComplStrata 1 = (Ioo 0 1)ᶜ := by
   rfl
 
@@ -766,6 +767,7 @@ theorem unitIntervalComplDim_def (i : Fin 2) :
     unitIntervalComplDim i = match i with | 0 => 1 | 1 => 0 := by rfl
 
 @[simp, grind =] theorem unitIntervalComplDim_zero : unitIntervalComplDim 0 = 1 := by rfl
+
 @[simp, grind =] theorem unitIntervalComplDim_one : unitIntervalComplDim 1 = 0 := by rfl
 
 /-- `unitIntervalComplStrata` with `unitIntervalComplDim` and `d = 1` is an
@@ -818,6 +820,7 @@ theorem puncturedPlaneStrata_def (i : Fin 2) :
     puncturedPlaneStrata i = match i with | 0 => {(0, 0)}ᶜ | 1 => {(0, 0)} := by rfl
 
 @[simp, grind =] theorem puncturedPlaneStrata_zero : puncturedPlaneStrata 0 = {(0, 0)}ᶜ := by rfl
+
 @[simp, grind =] theorem puncturedPlaneStrata_one : puncturedPlaneStrata 1 = {(0, 0)} := by rfl
 
 /-- Dimension map `0 ↦ 2`, `1 ↦ 0` for `puncturedPlaneStrata`. -/
@@ -827,6 +830,7 @@ theorem puncturedPlaneDim_def (i : Fin 2) :
     puncturedPlaneDim i = match i with | 0 => 2 | 1 => 0 := by rfl
 
 @[simp, grind =] theorem puncturedPlaneDim_zero : puncturedPlaneDim 0 = 2 := by rfl
+
 @[simp, grind =] theorem puncturedPlaneDim_one : puncturedPlaneDim 1 = 0 := by rfl
 
 /-- Swapped dimension map `0 ↦ 0`, `1 ↦ 2` breaking `IsIndexOrderedStratification`. -/
@@ -836,6 +840,7 @@ theorem puncturedPlaneSwappedDim_def (i : Fin 2) :
     puncturedPlaneSwappedDim i = match i with | 0 => 0 | 1 => 2 := by rfl
 
 @[simp, grind =] theorem puncturedPlaneSwappedDim_zero : puncturedPlaneSwappedDim 0 = 0 := by rfl
+
 @[simp, grind =] theorem puncturedPlaneSwappedDim_one : puncturedPlaneSwappedDim 1 = 2 := by rfl
 
 private lemma origin_mem_closure_puncturedPlaneStrata_zero :

@@ -58,24 +58,30 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 neighbors (equivalently, degree at least `3` when locally finite). -/
 def IsBranchVertex (G : SimpleGraph V) (v : V) : Prop :=
   ∃ u₁ u₂ u₃ : V, G.Adj v u₁ ∧ G.Adj v u₂ ∧ G.Adj v u₃ ∧ u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃
+
 lemma isBranchVertex_def (G : SimpleGraph V) (v : V) :
     G.IsBranchVertex v = (∃ u₁ u₂ u₃ : V, G.Adj v u₁ ∧ G.Adj v u₂ ∧ G.Adj v u₃ ∧
       u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃) := rfl
+
 @[simp, grind =] lemma isBranchVertex_iff {v : V} :
     G.IsBranchVertex v ↔ ∃ u₁ u₂ u₃ : V, G.Adj v u₁ ∧ G.Adj v u₂ ∧ G.Adj v u₃ ∧
       u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃ := Iff.rfl
+
 /-- Every branch vertex is a non-leaf vertex. -/
 lemma IsBranchVertex.isNonLeaf {v : V} (hv : G.IsBranchVertex v) : G.IsNonLeaf v :=
   let ⟨u₁, u₂, _, h1, h2, _, h12, _, _⟩ := hv; ⟨u₁, h1, u₂, h2, h12⟩
+
 /-- A branch vertex is never a leaf. -/
 lemma IsBranchVertex.not_isLeaf {v : V} (hv : G.IsBranchVertex v) : ¬ G.IsLeaf v :=
   hv.isNonLeaf.not_isLeaf
+
 /-- On a locally finite vertex, `G.IsBranchVertex v` holds iff `3 ≤ G.degree v`. -/
 theorem isBranchVertex_iff_three_le_degree {v : V} [Fintype (G.neighborSet v)] :
     G.IsBranchVertex v ↔ 3 ≤ G.degree v := by
   rw [← card_neighborFinset_eq_degree, show (3 ≤ (G.neighborFinset v).card) ↔
     2 < (G.neighborFinset v).card by omega, Finset.two_lt_card_iff]
   simp only [mem_neighborFinset, isBranchVertex_iff]
+
 /-- Graph isomorphisms preserve branch vertices. -/
 theorem Iso.isBranchVertex_iff (e : G ≃g H) (v : V) :
     G.IsBranchVertex v ↔ H.IsBranchVertex (e v) := by
@@ -89,35 +95,45 @@ theorem Iso.isBranchVertex_iff (e : G ≃g H) (v : V) :
 
 /-- The set of all branch vertices (vertices with at least three distinct neighbors) of `G`. -/
 def branchVertexSet (G : SimpleGraph V) : Set V := {v | G.IsBranchVertex v}
+
 lemma branchVertexSet_def (G : SimpleGraph V) : G.branchVertexSet = {v | G.IsBranchVertex v} := rfl
+
 @[simp, grind =] lemma mem_branchVertexSet_iff {v : V} :
     v ∈ G.branchVertexSet ↔ G.IsBranchVertex v := Iff.rfl
+
 /-- Graph isomorphisms map `branchVertexSet` onto `branchVertexSet`. -/
 theorem Iso.image_branchVertexSet (e : G ≃g H) :
     e '' G.branchVertexSet = H.branchVertexSet := Set.ext fun w ↦
   ⟨by rintro ⟨v, hv, rfl⟩; exact (e.isBranchVertex_iff v).mp hv, fun hw ↦
     ⟨e.symm w, (e.isBranchVertex_iff (e.symm w)).mpr (by simpa using hw), e.apply_symm_apply w⟩⟩
+
 /-- On a finite vertex type, the `Finset` of all branch vertices of `G` (requiring no
 `[DecidableRel]`). -/
 noncomputable def branchVertexFinset [Fintype V] (G : SimpleGraph V) : Finset V := by
   classical exact G.branchVertexSet.toFinset
+
 @[simp] lemma coe_branchVertexFinset [Fintype V] (G : SimpleGraph V) :
     (G.branchVertexFinset : Set V) = G.branchVertexSet := by classical simp [branchVertexFinset]
+
 @[simp, grind =] lemma mem_branchVertexFinset [Fintype V] {v : V} :
     v ∈ G.branchVertexFinset ↔ G.IsBranchVertex v := by classical simp [branchVertexFinset]
+
 /-- The cardinality of `G.branchVertexFinset` equals `G.branchVertexSet.ncard`. -/
 theorem card_branchVertexFinset_eq_ncard_branchVertexSet [Fintype V] (G : SimpleGraph V) :
     G.branchVertexFinset.card = G.branchVertexSet.ncard := by
   classical simp [branchVertexFinset, Set.ncard_eq_toFinset_card']
+
 /-- The sets of leaves and branch vertices of a finite graph are disjoint. -/
 lemma disjoint_leafFinset_branchVertexFinset [Fintype V] (G : SimpleGraph V) :
     Disjoint G.leafFinset G.branchVertexFinset :=
   Finset.disjoint_left.mpr fun _ hl hb ↦
     (mem_branchVertexFinset.mp hb).not_isLeaf (mem_leafFinset.mp hl)
+
 /-- Positive witness for `IsBranchVertex` on the nontrivial carrier `Fin 4`. -/
 theorem exists_isBranchVertex_nontrivial : ∃ v : Fin 4, (starGraph (0 : Fin 4)).IsBranchVertex v :=
   ⟨0, 1, 2, 3, by simp [starGraph_adj], by simp [starGraph_adj], by simp [starGraph_adj],
     by decide, by decide, by decide⟩
+
 /-- Negative witness for `IsBranchVertex` on the nontrivial carrier `Fin 4`. -/
 theorem exists_not_isBranchVertex_nontrivial :
     ∃ v : Fin 4, ¬ (starGraph (0 : Fin 4)).IsBranchVertex v :=
@@ -128,22 +144,29 @@ theorem exists_not_isBranchVertex_nontrivial :
 /-- A simple graph `G` is **starlike** if it is a tree containing at most one branch vertex
 (vertex of degree at least `3`). -/
 def IsStarlike (G : SimpleGraph V) : Prop := G.IsTree ∧ G.branchVertexSet.Subsingleton
+
 lemma isStarlike_def (G : SimpleGraph V) :
     G.IsStarlike = (G.IsTree ∧ G.branchVertexSet.Subsingleton) := rfl
+
 @[simp, grind =] lemma isStarlike_iff :
     G.IsStarlike ↔ G.IsTree ∧ G.branchVertexSet.Subsingleton := Iff.rfl
+
 lemma IsStarlike.isTree (h : G.IsStarlike) : G.IsTree := h.1
+
 lemma IsStarlike.subsingleton_branchVertexSet (h : G.IsStarlike) :
     G.branchVertexSet.Subsingleton := h.2
+
 /-- Graph isomorphisms preserve the starlike property. -/
 theorem Iso.isStarlike_iff (e : G ≃g H) : G.IsStarlike ↔ H.IsStarlike := by
   refine and_congr e.isTree_iff ?_; rw [← e.image_branchVertexSet]
   exact ⟨fun h ↦ h.image e, fun h x hx y hy ↦ e.injective (h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩)⟩
+
 /-- On a finite vertex type, `G` is starlike iff it is a tree with at most one branch vertex. -/
 theorem isStarlike_iff_card_branchVertexFinset_le_one [Fintype V] (G : SimpleGraph V) :
     G.IsStarlike ↔ G.IsTree ∧ G.branchVertexFinset.card ≤ 1 := by
   simp only [isStarlike_iff, Finset.card_le_one, mem_branchVertexFinset, Set.Subsingleton,
     mem_branchVertexSet_iff]
+
 /-- A tree fails to be starlike iff it has two distinct branch vertices. -/
 theorem IsTree.not_isStarlike_iff_exists_ne_branchVertex (hT : G.IsTree) :
     ¬ G.IsStarlike ↔ ∃ u v : V, u ≠ v ∧ G.IsBranchVertex u ∧ G.IsBranchVertex v := by
@@ -151,10 +174,12 @@ theorem IsTree.not_isStarlike_iff_exists_ne_branchVertex (hT : G.IsTree) :
   simp only [hT, not_true_eq_false, false_or, Set.not_subsingleton_iff]
   exact ⟨fun ⟨u, hu, v, hv, huv⟩ ↦ ⟨u, v, huv, hu, hv⟩,
     fun ⟨u, v, huv, hu, hv⟩ ↦ ⟨u, hu, v, hv, huv⟩⟩
+
 /-- A finite tree fails to be starlike iff it has at least two branch vertices. -/
 theorem IsTree.not_isStarlike_iff_two_le_card_branchVertexFinset [Fintype V] (hT : G.IsTree) :
     ¬ G.IsStarlike ↔ 2 ≤ G.branchVertexFinset.card := by
   rw [isStarlike_iff_card_branchVertexFinset_le_one]; simp only [hT, true_and, not_le]; omega
+
 /-- Every nonempty path graph `pathGraph n` (`n ≠ 0`) is starlike. -/
 theorem isStarlike_pathGraph {n : ℕ} (hn : n ≠ 0) : (pathGraph n).IsStarlike := by
   refine ⟨isTree_pathGraph.mpr hn, fun v hv _ _ ↦ ?_⟩
@@ -163,6 +188,7 @@ theorem isStarlike_pathGraph {n : ℕ} (hn : n ≠ 0) : (pathGraph n).IsStarlike
   have : u₁.1 ≠ u₂.1 := fun h ↦ h12 (Fin.ext h)
   have : u₁.1 ≠ u₃.1 := fun h ↦ h13 (Fin.ext h)
   have : u₂.1 ≠ u₃.1 := fun h ↦ h23 (Fin.ext h); omega
+
 /-- Every star graph `starGraph r` is starlike. -/
 theorem isStarlike_starGraph (r : V) : (starGraph r).IsStarlike := by
   have eq_r : ∀ {v : V}, (starGraph r).IsBranchVertex v → v = r := fun hv ↦ by
@@ -170,6 +196,7 @@ theorem isStarlike_starGraph (r : V) : (starGraph r).IsStarlike := by
     rw [mem_neighborSet, starGraph_adj] at ha hb
     exact ha.2.elim id fun h ↦ hb.2.elim id fun h' ↦ absurd (h.trans h'.symm) hab
   exact ⟨isTree_starGraph r, fun u hu v hv ↦ (eq_r hu).trans (eq_r hv).symm⟩
+
 /-- For `2 ≤ a` and `2 ≤ b`, the double star `doubleStar a b` is not starlike (both centers
 have degree at least `3`). -/
 theorem not_isStarlike_doubleStar {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
@@ -178,9 +205,11 @@ theorem not_isStarlike_doubleStar {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
   refine ⟨.inl none, .inr none, by simp, ?_, ?_⟩
   · rw [isBranchVertex_iff_three_le_degree, degree_doubleStar_inl_none]; omega
   · rw [isBranchVertex_iff_three_le_degree, degree_doubleStar_inr_none]; omega
+
 /-- Positive witness for `IsStarlike` on the nontrivial carrier `Fin 4`. -/
 theorem exists_isStarlike_nontrivial : ∃ G : SimpleGraph (Fin 4), G.IsStarlike :=
   ⟨starGraph (0 : Fin 4), isStarlike_starGraph 0⟩
+
 /-- Negative witness for `IsStarlike` on the nontrivial double star `doubleStar 2 2`. -/
 theorem exists_not_isStarlike_nontrivial :
     ∃ G : SimpleGraph (Option (Fin 2) ⊕ Option (Fin 2)), G.IsTree ∧ ¬ G.IsStarlike :=
@@ -226,6 +255,7 @@ theorem IsTree.card_branchVertexFinset_add_two_le_card_leafFinset [Fintype V] [N
   have hdeg : (∑ v : V, G.degree v) + 2 = 2 * Fintype.card V := by
     rw [G.sum_degrees_eq_twice_card_edges]; have he := hT.card_edgeFinset; omega
   omega
+
 /-- Every finite non-starlike tree has at least `4` leaves. -/
 theorem IsTree.four_le_card_leafFinset_of_not_isStarlike [Fintype V]
     (hT : G.IsTree) (hns : ¬ G.IsStarlike) : 4 ≤ G.leafFinset.card := by
@@ -233,6 +263,7 @@ theorem IsTree.four_le_card_leafFinset_of_not_isStarlike [Fintype V]
   have : Nontrivial V := ⟨⟨u, v, huv⟩⟩
   have h2 := hT.not_isStarlike_iff_two_le_card_branchVertexFinset.mp hns
   have hL := hT.card_branchVertexFinset_add_two_le_card_leafFinset; omega
+
 /-- Every finite non-starlike tree has at least `6` vertices. -/
 theorem IsTree.six_le_card_of_not_isStarlike [Fintype V]
     (hT : G.IsTree) (hns : ¬ G.IsStarlike) : 6 ≤ Fintype.card V := by
@@ -265,10 +296,12 @@ private def spiderToCenterWalk (arms : ι → ℕ) (i : ι) :
   | 0, hk => .cons (show (spiderGraph arms).Adj (some ⟨i, ⟨0, hk⟩⟩) none from rfl) .nil
   | k + 1, hk => .cons (show (spiderGraph arms).Adj (some ⟨i, ⟨k + 1, hk⟩⟩)
       (some ⟨i, ⟨k, by omega⟩⟩) from ⟨rfl, Or.inr rfl⟩) (spiderToCenterWalk arms i k (by omega))
+
 private lemma length_spiderToCenterWalk (arms : ι → ℕ) (i : ι) :
     ∀ (k : ℕ) (hk : k < arms i), (spiderToCenterWalk arms i k hk).length = k + 1
   | 0, _ => rfl
   | k + 1, hk => by simp [spiderToCenterWalk, length_spiderToCenterWalk arms i k (by omega)]
+
 private lemma mem_support_spiderToCenterWalk (arms : ι → ℕ) (i : ι) :
     ∀ (k : ℕ) (hk : k < arms i) {x : Option (Σ j : ι, Fin (arms j))},
       x ∈ (spiderToCenterWalk arms i k hk).support →
@@ -284,6 +317,7 @@ private lemma mem_support_spiderToCenterWalk (arms : ι → ℕ) (i : ι) :
     · rcases mem_support_spiderToCenterWalk arms i k (by omega) hx with rfl | ⟨m, rfl, hm⟩
       · exact Or.inl rfl
       · exact Or.inr ⟨m, rfl, by omega⟩
+
 private lemma isPath_spiderToCenterWalk (arms : ι → ℕ) (i : ι) :
     ∀ (k : ℕ) (hk : k < arms i), (spiderToCenterWalk arms i k hk).IsPath
   | 0, _ => Walk.IsPath.cons Walk.IsPath.nil (by simp)
@@ -301,11 +335,13 @@ private def spiderArmSegWalk (arms : ι → ℕ) (i : ι) :
   | k, d + 1, hkd => .cons (show (spiderGraph arms).Adj (some ⟨i, ⟨k, by omega⟩⟩)
       (some ⟨i, ⟨k + 1, by omega⟩⟩) from ⟨rfl, Or.inl rfl⟩)
       ((spiderArmSegWalk arms i (k + 1) d (by omega)).copy rfl (by congr 2; ext; dsimp; omega))
+
 private lemma length_spiderArmSegWalk (arms : ι → ℕ) (i : ι) :
     ∀ (k d : ℕ) (hkd : k + d < arms i), (spiderArmSegWalk arms i k d hkd).length = d
   | _, 0, _ => rfl
   | k, d + 1, hkd => by
     simp [spiderArmSegWalk, length_spiderArmSegWalk arms i (k + 1) d (by omega)]
+
 private lemma mem_support_spiderArmSegWalk (arms : ι → ℕ) (i : ι) :
     ∀ (k d : ℕ) (hkd : k + d < arms i) {x : Option (Σ j : ι, Fin (arms j))},
       x ∈ (spiderArmSegWalk arms i k d hkd).support →
@@ -320,6 +356,7 @@ private lemma mem_support_spiderArmSegWalk (arms : ι → ℕ) (i : ι) :
     · rw [Walk.support_copy] at hx
       obtain ⟨m, rfl, h1, h2⟩ := mem_support_spiderArmSegWalk arms i (k + 1) d (by omega) hx
       exact ⟨m, rfl, by omega, by omega⟩
+
 private lemma isPath_spiderArmSegWalk (arms : ι → ℕ) (i : ι) :
     ∀ (k d : ℕ) (hkd : k + d < arms i), (spiderArmSegWalk arms i k d hkd).IsPath
   | _, 0, _ => Walk.IsPath.nil
@@ -339,10 +376,12 @@ theorem dist_spiderGraph_some_none (arms : ι → ℕ) (i : ι) (k : Fin (arms i
     (spiderGraph arms).dist (some ⟨i, k⟩) none = k.val + 1 := by
   simpa [length_spiderToCenterWalk] using (isTree_spiderGraph arms).dist_eq_length_of_isPath
     (isPath_spiderToCenterWalk arms i k.1 k.2)
+
 /-- In `spiderGraph arms`, the distance from the center `none` to `some ⟨i, k⟩` is `k.val + 1`. -/
 theorem dist_spiderGraph_none_some (arms : ι → ℕ) (i : ι) (k : Fin (arms i)) :
     (spiderGraph arms).dist none (some ⟨i, k⟩) = k.val + 1 := by
   rw [dist_comm, dist_spiderGraph_some_none]
+
 /-- In `spiderGraph arms`, the distance between two vertices `k ≤ l` on the same arm `i` is
 `l.val - k.val`. -/
 theorem dist_spiderGraph_some_same_of_le (arms : ι → ℕ) (i : ι) {k l : Fin (arms i)}
@@ -355,6 +394,7 @@ theorem dist_spiderGraph_some_same_of_le (arms : ι → ℕ) (i : ι) {k l : Fin
     rw [Walk.isPath_def, Walk.support_copy]
     exact (isPath_spiderArmSegWalk arms i k.1 (l.1 - k.1) hkd).support_nodup
   simpa [p, length_spiderArmSegWalk] using (isTree_spiderGraph arms).dist_eq_length_of_isPath hp
+
 /-- In `spiderGraph arms`, the distance between two vertices on the same arm `i` is
 `((k.val : ℤ) - l.val).natAbs`. -/
 theorem dist_spiderGraph_some_same (arms : ι → ℕ) (i : ι) (k l : Fin (arms i)) :
@@ -362,6 +402,7 @@ theorem dist_spiderGraph_some_same (arms : ι → ℕ) (i : ι) (k l : Fin (arms
   rcases le_total k l with hkl | hlk
   · rw [dist_spiderGraph_some_same_of_le arms i hkl]; omega
   · rw [dist_comm, dist_spiderGraph_some_same_of_le arms i hlk]; omega
+
 /-- In `spiderGraph arms`, the distance between vertices on distinct arms `i ≠ j` is
 `k.val + l.val + 2`. -/
 theorem dist_spiderGraph_some_ne (arms : ι → ℕ) {i j : ι} (hij : i ≠ j)
@@ -399,6 +440,7 @@ theorem card_edgeFinset_spiderGraph [Fintype ι] [DecidableEq ι] (arms : ι →
     (spiderGraph arms).edgeFinset.card = ∑ i : ι, arms i := by
   have he := (isTree_spiderGraph arms).card_edgeFinset
   simp only [Fintype.card_option, Fintype.card_sigma, Fintype.card_fin] at he; omega
+
 /-- The degree of the center `none` in `spiderGraph arms` is the number of positive arms. -/
 theorem degree_spiderGraph_none_eq_card_filter [Fintype ι] [DecidableEq ι] (arms : ι → ℕ) :
     (spiderGraph arms).degree none = (Finset.univ.filter fun i : ι ↦ 0 < arms i).card := by
@@ -413,6 +455,7 @@ theorem degree_spiderGraph_none_eq_card_filter [Fintype ι] [DecidableEq ι] (ar
     · simp [mem_neighborFinset] at hx
     · simp only [mem_neighborFinset, spiderGraph_adj_none_some] at hx
       subst hx; exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hk⟩, rfl⟩
+
 /-- When all arms are positive, the center `none` of `spiderGraph arms` has degree
 `Fintype.card ι`. -/
 theorem degree_spiderGraph_none [Fintype ι] [DecidableEq ι] {arms : ι → ℕ}
@@ -451,12 +494,14 @@ theorem isLeaf_spiderGraph_some_iff (arms : ι → ℕ) (i : ι) (k : Fin (arms 
         rcases hw with ⟨rfl, h | h⟩
         · omega
         · congr 2; ext; dsimp; omega
+
 /-- An arm vertex `some ⟨i, k⟩` of `spiderGraph arms` is a non-leaf iff `k.val + 1 < arms i`. -/
 theorem isNonLeaf_spiderGraph_some_iff (arms : ι → ℕ) (i : ι) (k : Fin (arms i)) :
     (spiderGraph arms).IsNonLeaf (some ⟨i, k⟩) ↔ k.val + 1 < arms i := by
   have : Nontrivial (Option (Σ j : ι, Fin (arms j))) := ⟨⟨none, some ⟨i, k⟩, by simp⟩⟩
   rw [isNonLeaf_iff_not_isLeaf (isTree_spiderGraph arms).connected,
     isLeaf_spiderGraph_some_iff]; omega
+
 /-- No arm vertex `some p` of `spiderGraph arms` is a branch vertex. -/
 theorem not_isBranchVertex_spiderGraph_some (arms : ι → ℕ) (p : Σ i : ι, Fin (arms i)) :
     ¬ (spiderGraph arms).IsBranchVertex (some p) := by
@@ -475,6 +520,7 @@ theorem not_isBranchVertex_spiderGraph_some (arms : ι → ℕ) (p : Σ i : ι, 
           simp only [a, show k ≠ 0 by omega, ↓reduceDIte]; congr 2; ext; dsimp; omega)
   rcases hmem h1 with rfl | rfl <;> rcases hmem h2 with h2' | h2' <;>
     rcases hmem h3 with h3' | h3' <;> simp_all
+
 /-- In a finite spider graph, an arm vertex `some ⟨i, k⟩` has degree `1` at the tip and `2`
 otherwise. -/
 theorem degree_spiderGraph_some [Fintype ι] [DecidableEq ι] (arms : ι → ℕ)
@@ -487,6 +533,7 @@ theorem degree_spiderGraph_some [Fintype ι] [DecidableEq ι] (arms : ι → ℕ
     have hlt3 : ¬ 3 ≤ (spiderGraph arms).degree (some ⟨i, k⟩) := fun h3 ↦
       not_isBranchVertex_spiderGraph_some arms ⟨i, k⟩ (isBranchVertex_iff_three_le_degree.mpr h3)
     omega
+
 /-- Every spider graph `spiderGraph arms` is starlike (only the center `none` can be a branch
 vertex). -/
 theorem isStarlike_spiderGraph (arms : ι → ℕ) : (spiderGraph arms).IsStarlike := by
@@ -496,6 +543,7 @@ theorem isStarlike_spiderGraph (arms : ι → ℕ) : (spiderGraph arms).IsStarli
     · rfl
     · exact (not_isBranchVertex_spiderGraph_some arms q hy).elim
   · exact (not_isBranchVertex_spiderGraph_some arms p hx).elim
+
 /-- A finite spider graph `spiderGraph arms` is a caterpillar iff at most two arms have length
 at least `2`. -/
 theorem isCaterpillar_spiderGraph_iff [Fintype ι] (arms : ι → ℕ) :
@@ -538,6 +586,7 @@ theorem isCaterpillar_spiderGraph_iff [Fintype ι] (arms : ι → ℕ) :
           hne_i hk₁ hk₂ h12, hne_i hk₁ hk₃ h13, hne_i hk₂ hk₃ h23⟩
       omega
     · exact not_isBranchVertex_spiderGraph_some arms p ⟨u₁, u₂, u₃, h1, h2, h3, h12, h13, h23⟩
+
 /-- A finite spider graph fails to be a caterpillar iff at least three arms have length at
 least `2`. -/
 theorem not_isCaterpillar_spiderGraph_iff [Fintype ι] (arms : ι → ℕ) :
@@ -560,9 +609,11 @@ def spiderGraphIsoOfEquiv (e : ι ≃ κ) (arms : κ → ℕ) :
 
 @[simp] lemma spiderGraphIsoOfEquiv_apply_none (e : ι ≃ κ) (arms : κ → ℕ) :
     spiderGraphIsoOfEquiv e arms none = none := rfl
+
 @[simp] lemma spiderGraphIsoOfEquiv_apply_some (e : ι ≃ κ) (arms : κ → ℕ)
     (i : ι) (k : Fin (arms (e i))) :
     spiderGraphIsoOfEquiv e arms (some ⟨i, k⟩) = some ⟨e i, k⟩ := rfl
+
 @[simp] lemma spiderGraphIsoOfEquiv_symm_apply_none (e : ι ≃ κ) (arms : κ → ℕ) :
     (spiderGraphIsoOfEquiv e arms).symm none = none := rfl
 
@@ -806,10 +857,12 @@ theorem IsTree.not_isCaterpillar_iff_exists_three_nonLeaf_neighbors (hT : G.IsTr
       ⟨c, u₁, u₂, u₃, h1, h2, h3, hn1, hn2, hn3, h12, h13, h23⟩,
     fun ⟨c, u₁, u₂, u₃, h1, h2, h3, hn1, hn2, hn3, h12, h13, h23⟩ ↦
       ⟨c, u₁, u₂, u₃, h1, h2, h3, hn1, hn2, hn3, h12, h13, h23⟩⟩
+
 /-- Every connected component of `G.induce ({c}ᶜ)` in a tree `G` is itself a tree. -/
 theorem IsTree.isTree_connectedComponent_induce_compl_singleton (hT : G.IsTree) (c : V)
     (C : (G.induce ({c}ᶜ : Set V)).ConnectedComponent) : C.toSimpleGraph.IsTree :=
   (hT.isAcyclic.induce ({c}ᶜ : Set V)).isTree_connectedComponent C
+
 /-- For any vertex `c` of a finite tree `G`, the sizes of the connected components of
 `G.induce ({c}ᶜ)` (indexed by the neighbors of `c`) plus `1` equal `Fintype.card V`. -/
 theorem IsTree.sum_card_connectedComponent_compl_singleton_add_one [Fintype V]
@@ -836,6 +889,7 @@ theorem IsTree.sum_card_connectedComponent_compl_singleton_add_one [Fintype V]
   have huniq : Fintype.card {x : V // x = c} = 1 := Fintype.card_unique
   rw [Fintype.card_congr equivSigma, hcompl, Fintype.card_subtype_compl, huniq]
   have hpos : 1 ≤ Fintype.card V := Fintype.card_pos_iff.mpr ⟨c⟩; omega
+
 /-- For any vertex `c` of a finite tree `G`, the sizes of the connected components of
 `G.induce ({c}ᶜ)` indexed by `G.neighborSet c` sum to `Fintype.card V - 1`. -/
 theorem IsTree.sum_card_connectedComponent_compl_singleton [Fintype V]
@@ -844,6 +898,7 @@ theorem IsTree.sum_card_connectedComponent_compl_singleton [Fintype V]
       Nat.card ↥(ConnectedComponent.supp
         (TauCeti.IsTree.neighborSetEquivConnectedComponentCompl hT c u)) = Fintype.card V - 1 := by
   have h := hT.sum_card_connectedComponent_compl_singleton_add_one c; omega
+
 /-- In a finite tree `G`, the component of `G.induce ({c}ᶜ)` corresponding to a neighbor `u` of `c`
 has at least `2` vertices iff `u` is a non-leaf vertex of `G`. -/
 theorem IsTree.two_le_card_connectedComponent_compl_singleton_iff [Finite V] (hT : G.IsTree)
@@ -876,6 +931,7 @@ theorem IsTree.two_le_card_connectedComponent_compl_singleton_iff [Finite V] (hT
       (ConnectedComponent.sound (Adj.reachable (show H.Adj u' v' from huv)).symm).trans hu'
     exact ⟨⟨⟨u', hu'⟩, ⟨v', hv'⟩, fun heq ↦ G.ne_of_adj huv
       (congrArg (fun z : ↥(ConnectedComponent.supp C) ↦ z.1.1) heq)⟩⟩
+
 /-- Every finite non-caterpillar tree has a vertex `c` whose deletion leaves at least `3`
 connected components of cardinality at least `2`. -/
 theorem IsTree.exists_vertex_three_ge_two_components_of_not_isCaterpillar [Finite V]
@@ -902,6 +958,7 @@ theorem IsTree.exists_vertex_three_ge_two_components_of_not_isCaterpillar [Finit
       e.injective.ne (fun h ↦ h13 (congrArg Subtype.val h)),
       e.injective.ne (fun h ↦ h23 (congrArg Subtype.val h))⟩
   omega
+
 /-- Every finite non-caterpillar tree has at least `7` vertices. -/
 theorem IsTree.seven_le_card_of_not_isCaterpillar [Fintype V]
     (hT : G.IsTree) (hnc : ¬ G.IsCaterpillar) : 7 ≤ Fintype.card V := by

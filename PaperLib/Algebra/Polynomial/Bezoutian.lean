@@ -76,75 +76,93 @@ def bezoutianCoeff (f g : R[X]) (i j : ℕ) : R :=
 theorem bezoutianCoeff_def (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff f g i j = ∑ r ∈ Finset.range (min i j + 1),
       (f.coeff (i + j + 1 - r) * g.coeff r - g.coeff (i + j + 1 - r) * f.coeff r) := by rfl
+
 /-- Symmetry of `Polynomial.bezoutianCoeff` in the indices `i` and `j`. -/
 theorem bezoutianCoeff_comm (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff f g i j = bezoutianCoeff f g j i := by
   simp only [bezoutianCoeff, Nat.min_comm i j, Nat.add_comm i j]
+
 /-- Swapping `f` and `g` negates `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_swap (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff g f i j = -bezoutianCoeff f g i j := by
   simp only [bezoutianCoeff, ← Finset.sum_neg_distrib, neg_sub]
+
 /-- Diagonal vanishing of `Polynomial.bezoutianCoeff` when both polynomials coincide. -/
 @[simp] theorem bezoutianCoeff_self (f : R[X]) (i j : ℕ) : bezoutianCoeff f f i j = 0 := by
   simp [bezoutianCoeff]
+
 /-- Left zero-vanishing of `Polynomial.bezoutianCoeff`. -/
 @[simp] theorem bezoutianCoeff_zero_left (g : R[X]) (i j : ℕ) : bezoutianCoeff 0 g i j = 0 := by
   simp [bezoutianCoeff]
+
 /-- Right zero-vanishing of `Polynomial.bezoutianCoeff`. -/
 @[simp] theorem bezoutianCoeff_zero_right (f : R[X]) (i j : ℕ) : bezoutianCoeff f 0 i j = 0 := by
   simp [bezoutianCoeff]
+
 /-- Left additivity of `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_add_left (f₁ f₂ g : R[X]) (i j : ℕ) :
     bezoutianCoeff (f₁ + f₂) g i j = bezoutianCoeff f₁ g i j + bezoutianCoeff f₂ g i j := by
   simp only [bezoutianCoeff, coeff_add, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Right additivity of `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_add_right (f g₁ g₂ : R[X]) (i j : ℕ) :
     bezoutianCoeff f (g₁ + g₂) i j = bezoutianCoeff f g₁ i j + bezoutianCoeff f g₂ i j := by
   simp only [bezoutianCoeff, coeff_add, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Left negation linearity of `Polynomial.bezoutianCoeff`. -/
 @[simp] theorem bezoutianCoeff_neg_left (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff (-f) g i j = -bezoutianCoeff f g i j := by
   simp only [bezoutianCoeff, coeff_neg, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Right negation linearity of `Polynomial.bezoutianCoeff`. -/
 @[simp] theorem bezoutianCoeff_neg_right (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff f (-g) i j = -bezoutianCoeff f g i j := by
   rw [bezoutianCoeff_swap, bezoutianCoeff_neg_left, bezoutianCoeff_swap, neg_neg]
+
 /-- Left subtraction linearity of `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_sub_left (f₁ f₂ g : R[X]) (i j : ℕ) :
     bezoutianCoeff (f₁ - f₂) g i j = bezoutianCoeff f₁ g i j - bezoutianCoeff f₂ g i j := by
   rw [sub_eq_add_neg, bezoutianCoeff_add_left, bezoutianCoeff_neg_left, sub_eq_add_neg]
+
 /-- Right subtraction linearity of `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_sub_right (f g₁ g₂ : R[X]) (i j : ℕ) :
     bezoutianCoeff f (g₁ - g₂) i j = bezoutianCoeff f g₁ i j - bezoutianCoeff f g₂ i j := by
   rw [sub_eq_add_neg, bezoutianCoeff_add_right, bezoutianCoeff_neg_right, sub_eq_add_neg]
+
 /-- Left `C`-multiplication linearity of `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_C_mul_left (c : R) (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff (C c * f) g i j = c * bezoutianCoeff f g i j := by
   simp only [bezoutianCoeff, coeff_C_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Right `C`-multiplication linearity of `Polynomial.bezoutianCoeff`. -/
 theorem bezoutianCoeff_C_mul_right (c : R) (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff f (C c * g) i j = c * bezoutianCoeff f g i j := by
   rw [bezoutianCoeff_swap, bezoutianCoeff_C_mul_left, bezoutianCoeff_swap, mul_neg, neg_neg]
+
 /-- Left scalar-multiplication linearity of `Polynomial.bezoutianCoeff`. -/
 @[simp] theorem bezoutianCoeff_smul_left (c : R) (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff (c • f) g i j = c * bezoutianCoeff f g i j := by
   rw [← C_mul', bezoutianCoeff_C_mul_left]
+
 /-- Right scalar-multiplication linearity of `Polynomial.bezoutianCoeff`. -/
 @[simp] theorem bezoutianCoeff_smul_right (c : R) (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff f (c • g) i j = c * bezoutianCoeff f g i j := by
   rw [← C_mul', bezoutianCoeff_C_mul_right]
+
 /-- Compatibility of `Polynomial.bezoutianCoeff` with ring homomorphisms. -/
 theorem bezoutianCoeff_map (φ : R →+* S) (f g : R[X]) (i j : ℕ) :
     bezoutianCoeff (f.map φ) (g.map φ) i j = φ (bezoutianCoeff f g i j) := by
   simp [bezoutianCoeff]
+
 /-- Evaluation of `Polynomial.bezoutianCoeff` along the top boundary `i = 0`. -/
 theorem bezoutianCoeff_zero_index_left (f g : R[X]) (j : ℕ) :
     bezoutianCoeff f g 0 j = f.coeff (j + 1) * g.coeff 0 - g.coeff (j + 1) * f.coeff 0 := by
   simp [bezoutianCoeff]
+
 /-- Evaluation of `Polynomial.bezoutianCoeff` along the left boundary `j = 0`. -/
 theorem bezoutianCoeff_zero_index_right (f g : R[X]) (i : ℕ) :
     bezoutianCoeff f g i 0 = f.coeff (i + 1) * g.coeff 0 - g.coeff (i + 1) * f.coeff 0 := by
@@ -182,76 +200,97 @@ def bezoutianMatrix (n : ℕ) (f g : R[X]) : Matrix (Fin n) (Fin n) R :=
 /-- Definitional unfolding of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_def (n : ℕ) (f g : R[X]) :
     bezoutianMatrix n f g = Matrix.of fun i j : Fin n ↦ bezoutianCoeff f g i j := by rfl
+
 /-- Entrywise evaluation of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_apply (n : ℕ) (f g : R[X]) (i j : Fin n) :
     bezoutianMatrix n f g i j = bezoutianCoeff f g i j := by rfl
+
 /-- Symmetry of `Polynomial.bezoutianMatrix` under matrix transposition. -/
 @[simp] theorem bezoutianMatrix_transpose (n : ℕ) (f g : R[X]) :
     (bezoutianMatrix n f g)ᵀ = bezoutianMatrix n f g := by ext; simp [bezoutianCoeff_comm]
+
 /-- Every Bézoutian matrix is symmetric (`Matrix.IsSymm`). -/
 theorem isSymm_bezoutianMatrix (n : ℕ) (f g : R[X]) : (bezoutianMatrix n f g).IsSymm :=
   bezoutianMatrix_transpose n f g
+
 /-- Swapping `f` and `g` negates `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_swap (n : ℕ) (f g : R[X]) :
     bezoutianMatrix n g f = -bezoutianMatrix n f g :=
   Matrix.ext fun i j ↦ bezoutianCoeff_swap f g i j
+
 /-- Diagonal vanishing of `Polynomial.bezoutianMatrix` when both polynomials coincide. -/
 @[simp] theorem bezoutianMatrix_self (n : ℕ) (f : R[X]) : bezoutianMatrix n f f = 0 :=
   Matrix.ext fun i j ↦ bezoutianCoeff_self f i j
+
 /-- Left zero-vanishing of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_zero_left (n : ℕ) (g : R[X]) : bezoutianMatrix n 0 g = 0 :=
   Matrix.ext fun i j ↦ bezoutianCoeff_zero_left g i j
+
 /-- Right zero-vanishing of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_zero_right (n : ℕ) (f : R[X]) : bezoutianMatrix n f 0 = 0 :=
   Matrix.ext fun i j ↦ bezoutianCoeff_zero_right f i j
+
 /-- Left additivity of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_add_left (n : ℕ) (f₁ f₂ g : R[X]) :
     bezoutianMatrix n (f₁ + f₂) g = bezoutianMatrix n f₁ g + bezoutianMatrix n f₂ g :=
   Matrix.ext fun i j ↦ bezoutianCoeff_add_left f₁ f₂ g i j
+
 /-- Right additivity of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_add_right (n : ℕ) (f g₁ g₂ : R[X]) :
     bezoutianMatrix n f (g₁ + g₂) = bezoutianMatrix n f g₁ + bezoutianMatrix n f g₂ :=
   Matrix.ext fun i j ↦ bezoutianCoeff_add_right f g₁ g₂ i j
+
 /-- Left negation linearity of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_neg_left (n : ℕ) (f g : R[X]) :
     bezoutianMatrix n (-f) g = -bezoutianMatrix n f g := by ext; simp
+
 /-- Right negation linearity of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_neg_right (n : ℕ) (f g : R[X]) :
     bezoutianMatrix n f (-g) = -bezoutianMatrix n f g := by ext; simp
+
 /-- Left subtraction linearity of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_sub_left (n : ℕ) (f₁ f₂ g : R[X]) :
     bezoutianMatrix n (f₁ - f₂) g = bezoutianMatrix n f₁ g - bezoutianMatrix n f₂ g :=
   Matrix.ext fun i j ↦ bezoutianCoeff_sub_left f₁ f₂ g i j
+
 /-- Right subtraction linearity of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_sub_right (n : ℕ) (f g₁ g₂ : R[X]) :
     bezoutianMatrix n f (g₁ - g₂) = bezoutianMatrix n f g₁ - bezoutianMatrix n f g₂ :=
   Matrix.ext fun i j ↦ bezoutianCoeff_sub_right f g₁ g₂ i j
+
 /-- Left `C`-multiplication linearity of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_C_mul_left (n : ℕ) (c : R) (f g : R[X]) :
     bezoutianMatrix n (C c * f) g = c • bezoutianMatrix n f g :=
   Matrix.ext fun i j ↦ bezoutianCoeff_C_mul_left c f g i j
+
 /-- Right `C`-multiplication linearity of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_C_mul_right (n : ℕ) (c : R) (f g : R[X]) :
     bezoutianMatrix n f (C c * g) = c • bezoutianMatrix n f g :=
   Matrix.ext fun i j ↦ bezoutianCoeff_C_mul_right c f g i j
+
 /-- Left scalar-multiplication linearity of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_smul_left (n : ℕ) (c : R) (f g : R[X]) :
     bezoutianMatrix n (c • f) g = c • bezoutianMatrix n f g := by ext; simp
+
 /-- Right scalar-multiplication linearity of `Polynomial.bezoutianMatrix`. -/
 @[simp] theorem bezoutianMatrix_smul_right (n : ℕ) (c : R) (f g : R[X]) :
     bezoutianMatrix n f (c • g) = c • bezoutianMatrix n f g := by ext; simp
+
 /-- Adding a constant-polynomial multiple of `f` to `g` leaves `bezoutianMatrix` unchanged. -/
 @[simp] theorem bezoutianMatrix_add_C_mul_self_right (n : ℕ) (c : R) (f g : R[X]) :
     bezoutianMatrix n f (g + C c * f) = bezoutianMatrix n f g := by
   simp [bezoutianMatrix_add_right, bezoutianMatrix_C_mul_right]
+
 /-- Adding a constant-polynomial multiple of `g` to `f` leaves `bezoutianMatrix` unchanged. -/
 @[simp] theorem bezoutianMatrix_add_C_mul_self_left (n : ℕ) (c : R) (f g : R[X]) :
     bezoutianMatrix n (f + C c * g) g = bezoutianMatrix n f g := by
   simp [bezoutianMatrix_add_left, bezoutianMatrix_C_mul_left]
+
 /-- Ring-homomorphism functoriality of `Polynomial.bezoutianMatrix`. -/
 theorem bezoutianMatrix_map (φ : R →+* S) (n : ℕ) (f g : R[X]) :
     (bezoutianMatrix n f g).map φ = bezoutianMatrix n (f.map φ) (g.map φ) :=
   Matrix.ext fun i j ↦ (bezoutianCoeff_map φ f g i j).symm
+
 /-- Ring-homomorphism functoriality for the determinant of `Polynomial.bezoutianMatrix`. -/
 theorem det_bezoutianMatrix_map (φ : R →+* S) (n : ℕ) (f g : R[X]) :
     φ (bezoutianMatrix n f g).det = (bezoutianMatrix n (f.map φ) (g.map φ)).det := by
@@ -465,6 +504,7 @@ private theorem bezoutian_adjoinRoot_mul_eq {K : Type*} [Field K] {f g : K[X]}
     simp [φ, ← Polynomial.map_map, eval_map, eval₂_C_X],
     heval f, heval g, AdjoinRoot.mk_self, C_0, mul_zero, sub_zero] at hid
   exact hid
+
 private theorem bezoutian_adjoinRoot_col_eq {K : Type*} [Field K] {f g : K[X]}
     (hg : g.natDegree ≤ f.natDegree) (i : Fin f.natDegree) :
     (∑ b : Fin f.natDegree,
@@ -480,6 +520,7 @@ private theorem bezoutian_adjoinRoot_col_eq {K : Type*} [Field K] {f g : K[X]}
     ((monic_X_sub_C (AdjoinRoot.root f)).isRegular.left hg_eq)
   simpa only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
     ← Fin.ext_iff, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using hcoeff
+
 private theorem rank_bezoutianMatrix_monic {K : Type*} [Field K] [DecidableEq K] {f g : K[X]}
     (hf : f.Monic) (hg : g.natDegree ≤ f.natDegree) :
     (bezoutianMatrix f.natDegree f g).rank =
@@ -565,10 +606,12 @@ private theorem rank_bezoutianMatrix_monic {K : Type*} [Field K] [DecidableEq K]
     ← (LinearEquiv.ofBijective κ hκ_bij).finrank_eq,
     Module.finrank_eq_card_basis (degreeLT.basis K d.natDegree), Fintype.card_fin] at hrn
   rw [hrank]; omega
+
 private lemma natDegree_eq_of_dvd_of_dvd {K : Type*} [Field K] {a b : K[X]}
     (ha : a ≠ 0) (hab : a ∣ b) (hba : b ∣ a) : a.natDegree = b.natDegree :=
   le_antisymm (natDegree_le_of_dvd hab (ne_zero_of_dvd_ne_zero ha hba))
     (natDegree_le_of_dvd hba ha)
+
 private theorem rank_bezoutianMatrix_of_ne_zero {K : Type*} [Field K] [DecidableEq K]
     {f g : K[X]} (hf0 : f ≠ 0) (hg : g.natDegree ≤ f.natDegree) :
     (bezoutianMatrix f.natDegree f g).rank =
@@ -648,12 +691,14 @@ theorem rank_bezoutianMatrix_mul_left_of_isCoprime {K : Type*} [Field K] {n : �
       rw [mul_zero, natDegree_zero, natDegree_mul hd hf0, natDegree_eq_zero_of_isUnit hf_unit]
       omega
     · rw [natDegree_mul hd hf0, natDegree_mul hd hg0]; omega
+
 /-- Rank of `bezoutianMatrix n f g` when `f` and `g` are coprime of degree at most `n`. -/
 theorem rank_bezoutianMatrix_of_isCoprime {K : Type*} [Field K] {n : ℕ} {f g : K[X]}
     (hfg : IsCoprime f g) (hf : f.natDegree ≤ n) (hg : g.natDegree ≤ n) :
     (bezoutianMatrix n f g).rank = max f.natDegree g.natDegree := by
   simpa using rank_bezoutianMatrix_mul_left_of_isCoprime (one_ne_zero (α := K[X])) hfg
     (by simpa using hf) (by simpa using hg)
+
 /-- Full-rank specialization of `rank_bezoutianMatrix_of_isCoprime` when
 `max f.natDegree g.natDegree = n`. -/
 theorem rank_bezoutianMatrix_eq_of_isCoprime {K : Type*} [Field K] {n : ℕ} {f g : K[X]}
@@ -699,6 +744,7 @@ theorem isUnit_bezoutianMatrix_iff_isCoprime {K : Type*} [Field K] {n : ℕ} {f 
       LinearMap.injective_iff_surjective.mpr (Matrix.mulVec_surjective_iff_rank_eq_card.mpr
         (by rw [Fintype.card_fin]; exact rank_bezoutianMatrix_eq_of_isCoprime hfg hdeg))
     exact hv0 (hinj (by simpa using hmv))
+
 /-- Positive-dimension coprime invertibility criterion: for `0 < n` and
 `max f.natDegree g.natDegree = n`, `bezoutianMatrix n f g` is a unit iff `IsCoprime f g`. -/
 theorem isUnit_bezoutianMatrix_iff_isCoprime_of_pos {K : Type*} [Field K] {n : ℕ} {f g : K[X]}
@@ -708,6 +754,7 @@ theorem isUnit_bezoutianMatrix_iff_isCoprime_of_pos {K : Type*} [Field K] {n : �
   rcases eq_or_ne f 0 with rfl | hf0
   · exact Or.inr fun hg0 ↦ by subst hg0; simp at hdeg; omega
   · exact Or.inl hf0
+
 /-- Determinant nonvanishing criterion for the Bézoutian matrix over a field. -/
 theorem det_bezoutianMatrix_ne_zero_iff_isCoprime {K : Type*} [Field K] {n : ℕ} {f g : K[X]}
     (hne : f ≠ 0 ∨ g ≠ 0) (hdeg : max f.natDegree g.natDegree = n) :
@@ -738,12 +785,14 @@ theorem natDegree_gcd_zmod_two_cubic_witness :
       (dvd_mul_of_dvd_right (EuclideanDomain.gcd_dvd_right f g) _)
   exact (natDegree_eq_of_dvd_of_dvd (monic_X_add_C (1 : ZMod 2)).ne_zero hpg hgp).symm.trans
     (natDegree_X_add_C (1 : ZMod 2))
+
 /-- Explicit `3 × 3` Bézoutian matrix of `X ^ 3 + 1` and `X ^ 3 + X ^ 2` over `ZMod 2`. -/
 theorem bezoutianMatrix_zmod_two_cubic_witness :
     bezoutianMatrix 3 ((X : (ZMod 2)[X]) ^ 3 + 1) (X ^ 3 + X ^ 2) =
       Matrix.of ![![0, 1, 1], ![1, 1, 0], ![1, 0, 1]] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [bezoutianMatrix, bezoutianCoeff, Finset.sum_range_succ, coeff_one]
+
 /-- Concrete rank-`2` Bézoutian witness for `X ^ 3 + 1` and `X ^ 3 + X ^ 2` over `ZMod 2`. -/
 theorem rank_bezoutianMatrix_zmod_two_cubic_witness :
     (bezoutianMatrix 3 ((X : (ZMod 2)[X]) ^ 3 + 1) (X ^ 3 + X ^ 2)).rank = 2 := by
@@ -752,6 +801,7 @@ theorem rank_bezoutianMatrix_zmod_two_cubic_witness :
   have hg : ((X : (ZMod 2)[X]) ^ 3 + X ^ 2).natDegree = 3 := by
     rw [natDegree_add_eq_left_of_natDegree_lt] <;> simp
   rw [rank_bezoutianMatrix hf.le hg.le, hf, hg, natDegree_gcd_zmod_two_cubic_witness]; omega
+
 /-- Concrete invertible `2 × 2` Bézoutian matrix for the coprime quadratics `X ^ 2 + 1` and
 `X ^ 2 + X + 1` over `ℚ`. -/
 theorem isUnit_bezoutianMatrix_rat_quad_witness :
@@ -763,10 +813,12 @@ theorem isUnit_bezoutianMatrix_rat_quad_witness :
       (by simp))]; simp
   exact (isUnit_bezoutianMatrix_iff_isCoprime_of_pos (by omega)
     (by rw [hf, hg, max_self])).mpr ⟨X + 1, -X, by ring⟩
+
 /-- Concrete full-rank (`2`) Bézoutian witness for `X ^ 2 + 1` and `X ^ 2 + X + 1` over `ℚ`. -/
 theorem rank_bezoutianMatrix_rat_quad_witness :
     (bezoutianMatrix 2 ((X : ℚ[X]) ^ 2 + 1) (X ^ 2 + X + 1)).rank = 2 := by
   simpa using Matrix.rank_of_isUnit _ isUnit_bezoutianMatrix_rat_quad_witness
+
 /-- Sharpness of the degree hypothesis in `rank_bezoutianMatrix`: truncating `X ^ 2` and `1` at
 size `n = 1 < max 2 0` breaks the rank formula. -/
 theorem rank_bezoutianMatrix_degree_bound_sharpness :
@@ -777,6 +829,7 @@ theorem rank_bezoutianMatrix_degree_bound_sharpness :
   have hgcd : (EuclideanDomain.gcd ((X : ℚ[X]) ^ 2) 1).natDegree = 0 :=
     natDegree_eq_zero_of_isUnit (isUnit_of_dvd_one (EuclideanDomain.gcd_dvd_right _ _))
   rw [natDegree_X_pow, natDegree_one, hgcd]; omega
+
 /-- Sharpness of `f ≠ 0 ∨ g ≠ 0` in `isUnit_bezoutianMatrix_iff_isCoprime` at dimension `n = 0`:
 `bezoutianMatrix 0 0 0` is a unit in `Matrix (Fin 0) (Fin 0) ℚ`, whereas `0` and `0` are not
 coprime in `ℚ[X]`. -/

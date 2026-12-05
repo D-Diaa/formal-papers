@@ -67,42 +67,53 @@ $R$-vector space $E$. -/
 @[expose]
 def cubicTrajectory {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (x₀ v₀ a₀ j₀ : E) (t : R) : E := x₀ + t • v₀ + (t ^ 2 / 2) • a₀ + (t ^ 3 / 6) • j₀
+
 /-- Function-level unfolding of `cubicTrajectory`. -/
 lemma cubicTrajectory_def {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (x₀ v₀ a₀ j₀ : E) :
     cubicTrajectory (R := R) x₀ v₀ a₀ j₀ = fun t ↦
       x₀ + t • v₀ + (t ^ 2 / 2) • a₀ + (t ^ 3 / 6) • j₀ := rfl
+
 /-- Pointwise evaluation of `cubicTrajectory`. -/
 @[grind =] lemma cubicTrajectory_apply {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (x₀ v₀ a₀ j₀ : E) (t : R) : cubicTrajectory x₀ v₀ a₀ j₀ t =
       x₀ + t • v₀ + (t ^ 2 / 2) • a₀ + (t ^ 3 / 6) • j₀ := rfl
+
 /-- At $t = 0$, the cubic test trajectory evaluates to the initial displacement $x_0$. -/
 @[simp, grind =] lemma cubicTrajectory_zero {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (x₀ v₀ a₀ j₀ : E) : cubicTrajectory x₀ v₀ a₀ j₀ (0 : R) = x₀ := by simp [cubicTrajectory_apply]
+
 /-- Velocity $\dot{x}(t) = v_0 + t a_0 + \frac{t^2}{2} j_0$ of the cubic test trajectory. -/
 @[expose]
 def cubicVelocity {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (v₀ a₀ j₀ : E) (t : R) : E := v₀ + t • a₀ + (t ^ 2 / 2) • j₀
+
 /-- Function-level unfolding of `cubicVelocity`. -/
 lemma cubicVelocity_def {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (v₀ a₀ j₀ : E) :
     cubicVelocity (R := R) v₀ a₀ j₀ = fun t ↦ v₀ + t • a₀ + (t ^ 2 / 2) • j₀ := rfl
+
 /-- Pointwise evaluation of `cubicVelocity`. -/
 @[grind =] lemma cubicVelocity_apply {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (v₀ a₀ j₀ : E) (t : R) : cubicVelocity v₀ a₀ j₀ t = v₀ + t • a₀ + (t ^ 2 / 2) • j₀ := rfl
+
 /-- At $t = 0$, the velocity of the cubic test trajectory evaluates to $v_0$. -/
 @[simp, grind =] lemma cubicVelocity_zero {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (v₀ a₀ j₀ : E) : cubicVelocity v₀ a₀ j₀ (0 : R) = v₀ := by simp [cubicVelocity_apply]
+
 /-- Acceleration $\ddot{x}(t) = a_0 + t j_0$ of the cubic test trajectory. -/
 @[expose]
 def cubicAcceleration {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (a₀ j₀ : E) (t : R) : E := a₀ + t • j₀
+
 /-- Function-level unfolding of `cubicAcceleration`. -/
 lemma cubicAcceleration_def {R E : Type*} [Ring R] [AddCommGroup E] [Module R E] (a₀ j₀ : E) :
     cubicAcceleration (R := R) a₀ j₀ = fun t ↦ a₀ + t • j₀ := rfl
+
 /-- Pointwise evaluation of `cubicAcceleration`. -/
 @[grind =] lemma cubicAcceleration_apply {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (a₀ j₀ : E) (t : R) : cubicAcceleration a₀ j₀ t = a₀ + t • j₀ := rfl
+
 /-- At $t = 0$, the acceleration of the cubic test trajectory evaluates to $a_0$. -/
 @[simp, grind =] lemma cubicAcceleration_zero {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (a₀ j₀ : E) : cubicAcceleration a₀ j₀ (0 : R) = a₀ := by simp [cubicAcceleration_apply]
@@ -264,10 +275,12 @@ stiffness matrix $\mathbf{K}$. -/
 def discreteMechanicalEnergy {ι R : Type*} [Fintype ι] [Field R] (M K : Matrix ι ι R)
     (u v : ι → R) : R :=
   (1 / 2) * (v ⬝ᵥ (M *ᵥ v)) + (1 / 2) * (u ⬝ᵥ (K *ᵥ u))
+
 /-- Function-level unfolding of `discreteMechanicalEnergy`. -/
 lemma discreteMechanicalEnergy_def {ι R : Type*} [Fintype ι] [Field R] (M K : Matrix ι ι R) :
     discreteMechanicalEnergy M K = fun u v ↦
       (1 / 2) * (v ⬝ᵥ (M *ᵥ v)) + (1 / 2) * (u ⬝ᵥ (K *ᵥ u)) := rfl
+
 /-- Pointwise evaluation of `discreteMechanicalEnergy`. -/
 @[simp, grind =] lemma discreteMechanicalEnergy_apply {ι R : Type*} [Fintype ι] [Field R]
     (M K : Matrix ι ι R) (u v : ι → R) :
@@ -382,9 +395,11 @@ section BackwardAdjointNewmark
 /-- Discrete time-reversed displacement sequence $\tilde{P}_k = P_{N-k}$. -/
 @[expose]
 def timeRevDispl {E : Type*} (N : ℕ) (P : ℕ → E) (k : ℕ) : E := P (N - k)
+
 /-- Function-level unfolding of `timeRevDispl`. -/
 lemma timeRevDispl_def {E : Type*} (N : ℕ) (P : ℕ → E) :
     timeRevDispl N P = fun k ↦ P (N - k) := rfl
+
 /-- Pointwise evaluation of `timeRevDispl`. -/
 @[simp, grind =] lemma timeRevDispl_apply {E : Type*} (N : ℕ) (P : ℕ → E) (k : ℕ) :
     timeRevDispl N P k = P (N - k) := rfl
@@ -392,9 +407,11 @@ lemma timeRevDispl_def {E : Type*} (N : ℕ) (P : ℕ → E) :
 /-- Discrete time-reversed velocity sequence $\tilde{V}_k = -V_{N-k}$. -/
 @[expose]
 def timeRevVel {E : Type*} [Neg E] (N : ℕ) (V : ℕ → E) (k : ℕ) : E := -V (N - k)
+
 /-- Function-level unfolding of `timeRevVel`. -/
 lemma timeRevVel_def {E : Type*} [Neg E] (N : ℕ) (V : ℕ → E) :
     timeRevVel N V = fun k ↦ -V (N - k) := rfl
+
 /-- Pointwise evaluation of `timeRevVel`. -/
 @[simp, grind =] lemma timeRevVel_apply {E : Type*} [Neg E] (N : ℕ) (V : ℕ → E) (k : ℕ) :
     timeRevVel N V k = -V (N - k) := rfl
@@ -402,9 +419,11 @@ lemma timeRevVel_def {E : Type*} [Neg E] (N : ℕ) (V : ℕ → E) :
 /-- Discrete time-reversed acceleration sequence $\tilde{A}_k = A_{N-k}$. -/
 @[expose]
 def timeRevAccel {E : Type*} (N : ℕ) (A : ℕ → E) (k : ℕ) : E := A (N - k)
+
 /-- Function-level unfolding of `timeRevAccel`. -/
 lemma timeRevAccel_def {E : Type*} (N : ℕ) (A : ℕ → E) :
     timeRevAccel N A = fun k ↦ A (N - k) := rfl
+
 /-- Pointwise evaluation of `timeRevAccel`. -/
 @[simp, grind =] lemma timeRevAccel_apply {E : Type*} (N : ℕ) (A : ℕ → E) (k : ℕ) :
     timeRevAccel N A k = A (N - k) := rfl
@@ -415,21 +434,27 @@ namespace GeneralizedAlphaScheme
 @[expose]
 def backward {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) : GeneralizedAlphaScheme R :=
   { p with dt := -p.dt }
+
 /-- Definitional unfolding of `GeneralizedAlphaScheme.backward`. -/
 lemma backward_def {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) :
     p.backward = { p with dt := -p.dt } := rfl
+
 /-- The displacement quadrature weight $\beta$ of `GeneralizedAlphaScheme.backward`. -/
 @[simp, grind =] lemma backward_beta {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) :
     p.backward.beta = p.beta := rfl
+
 /-- The velocity quadrature weight $\gamma$ of `GeneralizedAlphaScheme.backward`. -/
 @[simp, grind =] lemma backward_gamma {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) :
     p.backward.gamma = p.gamma := rfl
+
 /-- The inertial averaging weight $\alpha_m$ of `GeneralizedAlphaScheme.backward`. -/
 @[simp, grind =] lemma backward_alphaM {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) :
     p.backward.alphaM = p.alphaM := rfl
+
 /-- The force/state averaging weight $\alpha_f$ of `GeneralizedAlphaScheme.backward`. -/
 @[simp, grind =] lemma backward_alphaF {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) :
     p.backward.alphaF = p.alphaF := rfl
+
 /-- The negated time step size $-\Delta t$ of `GeneralizedAlphaScheme.backward`. -/
 @[simp, grind =] lemma backward_dt {R : Type*} [Neg R] (p : GeneralizedAlphaScheme R) :
     p.backward.dt = -p.dt := rfl
@@ -445,10 +470,12 @@ $P_{\mathrm{pred}} = P_n + (-\Delta t)\dot{P}_n + \frac{\Delta t^2}{2}(1 - 2\bet
 def backwardDisplPred {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n : E) : E :=
   p.backward.displPred p_n dp_n ddp_n
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardDisplPred`. -/
 lemma backwardDisplPred_def {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) :
     p.backwardDisplPred (E := E) = p.backward.displPred := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardDisplPred`. -/
 @[simp, grind =] lemma backwardDisplPred_apply {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n : E) :
@@ -462,10 +489,12 @@ $\dot{P}_{\mathrm{pred}} = \dot{P}_n + (-\Delta t)(1 - \gamma)\ddot{P}_n$. -/
 def backwardVelPred {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (dp_n ddp_n : E) : E :=
   p.backward.velPred dp_n ddp_n
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardVelPred`. -/
 lemma backwardVelPred_def {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) :
     p.backwardVelPred (E := E) = p.backward.velPred := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardVelPred`. -/
 @[simp, grind =] lemma backwardVelPred_apply {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (dp_n ddp_n : E) :
@@ -477,10 +506,12 @@ $P_{n-1} = P_{\mathrm{pred}} + \beta \Delta t^2 \ddot{P}_{n-1}$. -/
 def backwardDisplCorr {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (p_pred ddp_prev : E) : E :=
   p.backward.displCorr p_pred ddp_prev
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardDisplCorr`. -/
 lemma backwardDisplCorr_def {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) :
     p.backwardDisplCorr (E := E) = p.backward.displCorr := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardDisplCorr`. -/
 @[simp, grind =] lemma backwardDisplCorr_apply {R E : Type*} [Ring R] [AddCommGroup E]
     [Module R E] (p : GeneralizedAlphaScheme R) (p_pred ddp_prev : E) :
@@ -493,10 +524,12 @@ $\dot{P}_{n-1} = \dot{P}_{\mathrm{pred}} + \gamma(-\Delta t)\ddot{P}_{n-1}$. -/
 def backwardVelCorr {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (dp_pred ddp_prev : E) : E :=
   p.backward.velCorr dp_pred ddp_prev
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardVelCorr`. -/
 lemma backwardVelCorr_def {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) :
     p.backwardVelCorr (E := E) = p.backward.velCorr := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardVelCorr`. -/
 @[simp, grind =] lemma backwardVelCorr_apply {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (dp_pred ddp_prev : E) :
@@ -507,10 +540,12 @@ lemma backwardVelCorr_def {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
 def backwardDisplUpdate {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n ddp_prev : E) : E :=
   p.backward.displUpdate p_n dp_n ddp_n ddp_prev
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardDisplUpdate`. -/
 lemma backwardDisplUpdate_def {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) :
     p.backwardDisplUpdate (E := E) = p.backward.displUpdate := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardDisplUpdate`. -/
 @[simp, grind =] lemma backwardDisplUpdate_apply {R E : Type*} [Field R] [AddCommGroup E]
     [Module R E] (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n ddp_prev : E) :
@@ -524,10 +559,12 @@ lemma backwardDisplUpdate_def {R E : Type*} [Field R] [AddCommGroup E] [Module R
 def backwardVelUpdate {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (dp_n ddp_n ddp_prev : E) : E :=
   p.backward.velUpdate dp_n ddp_n ddp_prev
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardVelUpdate`. -/
 lemma backwardVelUpdate_def {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) :
     p.backwardVelUpdate (E := E) = p.backward.velUpdate := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardVelUpdate`. -/
 @[simp, grind =] lemma backwardVelUpdate_apply {R E : Type*} [Ring R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (dp_n ddp_n ddp_prev : E) :
@@ -584,11 +621,13 @@ $(U_{n+1}, V_{n+1}, A_{n+1})$. -/
 def IsForwardNewmarkStep {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (u_n v_n a_n u_n1 v_n1 a_n1 : E) : Prop :=
   u_n1 = p.displUpdate u_n v_n a_n a_n1 ∧ v_n1 = p.velUpdate v_n a_n a_n1
+
 /-- Definitional unfolding of `GeneralizedAlphaScheme.IsForwardNewmarkStep`. -/
 lemma isForwardNewmarkStep_def {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (u_n v_n a_n u_n1 v_n1 a_n1 : E) :
     p.IsForwardNewmarkStep u_n v_n a_n u_n1 v_n1 a_n1 =
       (u_n1 = p.displUpdate u_n v_n a_n a_n1 ∧ v_n1 = p.velUpdate v_n a_n a_n1) := rfl
+
 /-- Unfolding characterization of `GeneralizedAlphaScheme.IsForwardNewmarkStep`. -/
 @[grind =] lemma isForwardNewmarkStep_iff {R E : Type*} [Field R] [AddCommGroup E]
     [Module R E] (p : GeneralizedAlphaScheme R) (u_n v_n a_n u_n1 v_n1 a_n1 : E) :
@@ -602,12 +641,14 @@ def IsBackwardNewmarkStep {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n p_prev dp_prev ddp_prev : E) : Prop :=
   p_prev = p.backwardDisplUpdate p_n dp_n ddp_n ddp_prev ∧
     dp_prev = p.backwardVelUpdate dp_n ddp_n ddp_prev
+
 /-- Definitional unfolding of `GeneralizedAlphaScheme.IsBackwardNewmarkStep`. -/
 lemma isBackwardNewmarkStep_def {R E : Type*} [Field R] [AddCommGroup E] [Module R E]
     (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n p_prev dp_prev ddp_prev : E) :
     p.IsBackwardNewmarkStep p_n dp_n ddp_n p_prev dp_prev ddp_prev =
       (p_prev = p.backwardDisplUpdate p_n dp_n ddp_n ddp_prev ∧
         dp_prev = p.backwardVelUpdate dp_n ddp_n ddp_prev) := rfl
+
 /-- Unfolding characterization of `GeneralizedAlphaScheme.IsBackwardNewmarkStep`. -/
 @[grind =] lemma isBackwardNewmarkStep_iff {R E : Type*} [Field R] [AddCommGroup E]
     [Module R E] (p : GeneralizedAlphaScheme R) (p_n dp_n ddp_n p_prev dp_prev ddp_prev : E) :
@@ -651,10 +692,12 @@ $\mathbf{M}\ddot{P}_{n-1} - \mathbf{C}\dot{P}_{n-1} + \mathbf{K} P_{n-1} = \math
 def adjointEffectiveMatrix {ι R : Type*} [CommRing R] (p : GeneralizedAlphaScheme R)
     (M C K : Matrix ι ι R) : Matrix ι ι R :=
   M + (p.gamma * p.dt) • C + (p.beta * p.dt ^ 2) • K
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.adjointEffectiveMatrix`. -/
 lemma adjointEffectiveMatrix_def {ι R : Type*} [CommRing R] (p : GeneralizedAlphaScheme R) :
     p.adjointEffectiveMatrix (ι := ι) = fun M C K ↦
       M + (p.gamma * p.dt) • C + (p.beta * p.dt ^ 2) • K := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.adjointEffectiveMatrix`. -/
 @[simp, grind =] lemma adjointEffectiveMatrix_apply {ι R : Type*} [CommRing R]
     (p : GeneralizedAlphaScheme R) (M C K : Matrix ι ι R) :
@@ -668,10 +711,12 @@ Newmark effective operator. -/
 def backwardEffectiveMatrix {ι R : Type*} [CommRing R] (p : GeneralizedAlphaScheme R)
     (M C K : Matrix ι ι R) : Matrix ι ι R :=
   M + (p.gamma * (-p.dt)) • C + (p.beta * p.dt ^ 2) • K
+
 /-- Function-level unfolding of `GeneralizedAlphaScheme.backwardEffectiveMatrix`. -/
 lemma backwardEffectiveMatrix_def {ι R : Type*} [CommRing R] (p : GeneralizedAlphaScheme R) :
     p.backwardEffectiveMatrix (ι := ι) = fun M C K ↦
       M + (p.gamma * (-p.dt)) • C + (p.beta * p.dt ^ 2) • K := rfl
+
 /-- Pointwise evaluation of `GeneralizedAlphaScheme.backwardEffectiveMatrix`. -/
 @[simp, grind =] lemma backwardEffectiveMatrix_apply {ι R : Type*} [CommRing R]
     (p : GeneralizedAlphaScheme R) (M C K : Matrix ι ι R) :
@@ -773,15 +818,20 @@ end GeneralizedAlphaScheme
 @[expose]
 def coupledMassMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun | 0, 0 => 2 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 1
+
 /-- Definitional unfolding of `coupledMassMatrix`. -/
 lemma coupledMassMatrix_def :
     coupledMassMatrix = Matrix.of fun | 0, 0 => 2 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 1 := rfl
+
 /-- The $(0, 0)$-entry of `coupledMassMatrix` equals $2$. -/
 @[simp, grind =] lemma coupledMassMatrix_zero_zero : coupledMassMatrix 0 0 = 2 := rfl
+
 /-- The $(0, 1)$-entry of `coupledMassMatrix` equals $0$. -/
 @[simp, grind =] lemma coupledMassMatrix_zero_one : coupledMassMatrix 0 1 = 0 := rfl
+
 /-- The $(1, 0)$-entry of `coupledMassMatrix` equals $0$. -/
 @[simp, grind =] lemma coupledMassMatrix_one_zero : coupledMassMatrix 1 0 = 0 := rfl
+
 /-- The $(1, 1)$-entry of `coupledMassMatrix` equals $1$. -/
 @[simp, grind =] lemma coupledMassMatrix_one_one : coupledMassMatrix 1 1 = 1 := rfl
 
@@ -789,15 +839,20 @@ lemma coupledMassMatrix_def :
 @[expose]
 def coupledDampingMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 1
+
 /-- Definitional unfolding of `coupledDampingMatrix`. -/
 lemma coupledDampingMatrix_def :
     coupledDampingMatrix = Matrix.of fun | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 1 := rfl
+
 /-- The $(0, 0)$-entry of `coupledDampingMatrix` equals $1$. -/
 @[simp, grind =] lemma coupledDampingMatrix_zero_zero : coupledDampingMatrix 0 0 = 1 := rfl
+
 /-- The $(0, 1)$-entry of `coupledDampingMatrix` equals $0$. -/
 @[simp, grind =] lemma coupledDampingMatrix_zero_one : coupledDampingMatrix 0 1 = 0 := rfl
+
 /-- The $(1, 0)$-entry of `coupledDampingMatrix` equals $0$. -/
 @[simp, grind =] lemma coupledDampingMatrix_one_zero : coupledDampingMatrix 1 0 = 0 := rfl
+
 /-- The $(1, 1)$-entry of `coupledDampingMatrix` equals $1$. -/
 @[simp, grind =] lemma coupledDampingMatrix_one_one : coupledDampingMatrix 1 1 = 1 := rfl
 
@@ -806,15 +861,20 @@ $\mathbf{K}_0 = \begin{psmallmatrix} 2 & -1 \\ -1 & 2 \end{psmallmatrix}$. -/
 @[expose]
 def coupledStiffnessMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun | 0, 0 => 2 | 0, 1 => -1 | 1, 0 => -1 | 1, 1 => 2
+
 /-- Definitional unfolding of `coupledStiffnessMatrix`. -/
 lemma coupledStiffnessMatrix_def :
     coupledStiffnessMatrix = Matrix.of fun | 0, 0 => 2 | 0, 1 => -1 | 1, 0 => -1 | 1, 1 => 2 := rfl
+
 /-- The $(0, 0)$-entry of `coupledStiffnessMatrix` equals $2$. -/
 @[simp, grind =] lemma coupledStiffnessMatrix_zero_zero : coupledStiffnessMatrix 0 0 = 2 := rfl
+
 /-- The $(0, 1)$-entry of `coupledStiffnessMatrix` equals $-1$. -/
 @[simp, grind =] lemma coupledStiffnessMatrix_zero_one : coupledStiffnessMatrix 0 1 = -1 := rfl
+
 /-- The $(1, 0)$-entry of `coupledStiffnessMatrix` equals $-1$. -/
 @[simp, grind =] lemma coupledStiffnessMatrix_one_zero : coupledStiffnessMatrix 1 0 = -1 := rfl
+
 /-- The $(1, 1)$-entry of `coupledStiffnessMatrix` equals $2$. -/
 @[simp, grind =] lemma coupledStiffnessMatrix_one_one : coupledStiffnessMatrix 1 1 = 2 := rfl
 

@@ -250,16 +250,19 @@ noncomputable scoped instance instFintypeFixedFlats [M.Finite] (w : W) :
       · exact iff_of_false (fun h1 ↦ he (F₁.1.subset_ground h1))
           (fun h2 ↦ he (F₂.1.subset_ground h2))
   exact Fintype.ofFinite _
+
 /-- Locally finite order instance on `FixedFlats W M w` for finite matroids `M`. -/
 noncomputable scoped instance instLocallyFiniteOrderFixedFlats [M.Finite] (w : W) :
     LocallyFiniteOrder (FixedFlats W M w) :=
   .ofFiniteIcc fun _ _ ↦ Set.toFinite _
+
 /-- Bounded order instance on `FixedFlats W M w`. -/
 scoped instance instBoundedOrderFixedFlats (w : W) : BoundedOrder (FixedFlats W M w) where
   top := ⟨⊤, Flat.smul_top w⟩; le_top F := le_top (a := F.1)
   bot := ⟨⊥, Flat.smul_bot w⟩; bot_le F := bot_le (a := F.1)
 
 @[simp] lemma FixedFlats.coe_bot (w : W) : ((⊥ : FixedFlats W M w).1 : M.Flat) = ⊥ := rfl
+
 @[simp] lemma FixedFlats.coe_top (w : W) : ((⊤ : FixedFlats W M w).1 : M.Flat) = ⊤ := rfl
 
 /-- Matroid rank function on `FixedFlats W M w`. -/

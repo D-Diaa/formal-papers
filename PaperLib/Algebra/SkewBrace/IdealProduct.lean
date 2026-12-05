@@ -759,22 +759,31 @@ theorem coe_mk (f : Π₀ i, A i) (i : ι) : (⟨f⟩ : DirectSum ι A) i = f i 
 
 /-- Zero element of `DirectSum ι A`. -/
 instance instZero : Zero (DirectSum ι A) := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition on `DirectSum ι A`. -/
 instance instAdd : Add (DirectSum ι A) := ⟨fun x y ↦ ⟨x.toDFinsupp + y.toDFinsupp⟩⟩
+
 /-- Coordinatewise additive negation on `DirectSum ι A`. -/
 instance instNeg : Neg (DirectSum ι A) := ⟨fun x ↦ ⟨-x.toDFinsupp⟩⟩
+
 /-- Coordinatewise subtraction on `DirectSum ι A`. -/
 instance instSub : Sub (DirectSum ι A) := ⟨fun x y ↦ ⟨x.toDFinsupp - y.toDFinsupp⟩⟩
+
 /-- Coordinatewise `ℕ`-scalar multiplication on `DirectSum ι A`. -/
 instance instSMulNat : SMul ℕ (DirectSum ι A) := ⟨fun n x ↦ ⟨n • x.toDFinsupp⟩⟩
+
 /-- Coordinatewise `ℤ`-scalar multiplication on `DirectSum ι A`. -/
 instance instSMulInt : SMul ℤ (DirectSum ι A) := ⟨fun z x ↦ ⟨z • x.toDFinsupp⟩⟩
+
 /-- Default inhabited element `0` of `DirectSum ι A`. -/
 instance instInhabited : Inhabited (DirectSum ι A) := ⟨0⟩
 
 @[simp, grind =] theorem zero_apply (i : ι) : (0 : DirectSum ι A) i = 0 := rfl
+
 @[simp, grind =] theorem add_apply (x y : DirectSum ι A) (i : ι) : (x + y) i = x i + y i := rfl
+
 @[simp, grind =] theorem neg_apply (x : DirectSum ι A) (i : ι) : (-x) i = -x i := rfl
+
 @[simp, grind =] theorem sub_apply (x y : DirectSum ι A) (i : ι) : (x - y) i = x i - y i := rfl
 
 /-- Additive group structure on `DirectSum ι A` with coordinatewise operations. -/
@@ -811,6 +820,7 @@ instance instInv : Inv (DirectSum ι A) :=
   SkewLeftBrace.one_eq_zero.symm
 
 @[simp, grind =] theorem mul_apply (x y : DirectSum ι A) (i : ι) : (x * y) i = x i * y i := rfl
+
 @[simp, grind =] theorem inv_apply (x : DirectSum ι A) (i : ι) : x⁻¹ i = (x i)⁻¹ := rfl
 
 /-- Multiplicative group structure on `DirectSum ι A` with coordinatewise operations. -/
@@ -963,6 +973,7 @@ def equiv (R : Type*) : RadicalRingBrace R ≃ R :=
 theorem equiv_def (R : Type*) : equiv R = ⟨toRing, ofRing, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
 
 @[simp, grind =] theorem equiv_apply (x : RadicalRingBrace R) : equiv R x = x.toRing := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (r : R) : (equiv R).symm r = ofRing r := rfl
 
 /-- Nontriviality inherited by `RadicalRingBrace R` from `Nontrivial R`. -/

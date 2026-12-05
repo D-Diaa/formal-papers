@@ -390,6 +390,7 @@ private theorem exists_pow_le_map_frobenius {A : Type*} [CommRing A] (p : ℕ) [
     exact Ideal.mem_map_of_mem _ (Ideal.mem_sup_left (Ideal.mem_span_singleton_self a))
 
 private structure FrobTarget (A : Type*) where val : A
+
 private def frobTargetEquiv (A : Type*) : FrobTarget A ≃ A :=
   ⟨FrobTarget.val, FrobTarget.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 

@@ -55,14 +55,17 @@ def sigmaE : R[X] →ₐ[R] R[X] := Polynomial.aeval (Polynomial.X - Polynomial.
 
 @[simp, grind =] theorem sigmaE_X :
     sigmaE R u Polynomial.X = Polynomial.X - Polynomial.C (2 * u) := Polynomial.aeval_X _
+
 @[simp, grind =] theorem sigmaE_C (a : R) :
     sigmaE R u (Polynomial.C a) = Polynomial.C a := Polynomial.aeval_C _ a
 
 private def sigmaEInv : R[X] →ₐ[R] R[X] :=
   Polynomial.aeval (Polynomial.X + Polynomial.C (2 * u))
+
 @[simp] private theorem sigmaEInv_sigmaE (p : R[X]) : sigmaEInv R u (sigmaE R u p) = p :=
   DFunLike.congr_fun (Polynomial.algHom_ext <| by simp [sigmaEInv] :
     (sigmaEInv R u).comp (sigmaE R u) = AlgHom.id R _) p
+
 @[simp] private theorem sigmaE_sigmaEInv (p : R[X]) : sigmaE R u (sigmaEInv R u p) = p :=
   DFunLike.congr_fun (Polynomial.algHom_ext <| by simp [sigmaEInv] :
     (sigmaE R u).comp (sigmaEInv R u) = AlgHom.id R _) p
@@ -70,6 +73,7 @@ private def sigmaEInv : R[X] →ₐ[R] R[X] :=
 /-- `sigmaE` is injective. -/
 theorem sigmaE_injective : Function.Injective (sigmaE R u) :=
   Function.LeftInverse.injective (sigmaEInv_sigmaE R u)
+
 /-- `sigmaE` is bijective. -/
 theorem sigmaE_bijective : Function.Bijective (sigmaE R u) :=
   Function.bijective_iff_has_inverse.mpr
@@ -88,19 +92,23 @@ def sigmaF : LowerBorel R u →ₐ[R] LowerBorel R u :=
     sigmaF R u (OreExtension.C p) =
       OreExtension.C (Polynomial.aeval (Polynomial.X + Polynomial.C (2 * u)) p) := by
   rw [sigmaF, OreExtension.liftAlgHom_C, AlgHom.comp_apply, OreExtension.CAlgHom_eq_C]; rfl
+
 @[simp, grind =] theorem sigmaF_X :
     sigmaF R u OreExtension.X = OreExtension.X := OreExtension.liftAlgHom_X _ _ _
 
 private theorem sigmaF_C_inv (p : R[X]) :
     sigmaF R u (OreExtension.C p) = OreExtension.C (sigmaEInv R u p) := sigmaF_C R u p
+
 private def sigmaFInv : LowerBorel R u →ₐ[R] LowerBorel R u :=
   OreExtension.liftAlgHom (OreExtension.CAlgHom.comp (sigmaE R u)) OreExtension.X fun _ ↦ by
     simp [OreExtension.X_mul_C]
+
 private theorem sigmaFInv_sigmaF (b : LowerBorel R u) : sigmaFInv R u (sigmaF R u b) = b :=
   DFunLike.congr_fun (OreExtension.algHom_ext
     (fun _ ↦ by simp only [AlgHom.comp_apply, AlgHom.id_apply, sigmaF_C_inv, sigmaFInv,
       OreExtension.liftAlgHom_C, OreExtension.CAlgHom_eq_C, sigmaE_sigmaEInv])
     (by simp [sigmaFInv]) : (sigmaFInv R u).comp (sigmaF R u) = AlgHom.id R _) b
+
 private theorem sigmaF_sigmaFInv (b : LowerBorel R u) : sigmaF R u (sigmaFInv R u b) = b :=
   DFunLike.congr_fun (OreExtension.algHom_ext
     (fun _ ↦ by simp only [AlgHom.comp_apply, AlgHom.id_apply, sigmaFInv,
@@ -110,6 +118,7 @@ private theorem sigmaF_sigmaFInv (b : LowerBorel R u) : sigmaF R u (sigmaFInv R 
 /-- `sigmaF` is injective. -/
 theorem sigmaF_injective : Function.Injective (sigmaF R u) :=
   Function.LeftInverse.injective (sigmaFInv_sigmaF R u)
+
 /-- `sigmaF` is bijective. -/
 theorem sigmaF_bijective : Function.Bijective (sigmaF R u) :=
   Function.bijective_iff_has_inverse.mpr
@@ -117,6 +126,7 @@ theorem sigmaF_bijective : Function.Bijective (sigmaF R u) :=
 
 private def mat2 {α : Type*} (a b c d : α) : Matrix (Fin 2) (Fin 2) α :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then a else b) else (if j = 0 then c else d)
+
 private def diagMatrixHom : LowerBorel R u →ₐ[R] Matrix (Fin 2) (Fin 2) (LowerBorel R u) where
   toFun r := mat2 (sigmaF R u r) 0 0 r
   map_one' := by ext i j; fin_cases i <;> fin_cases j <;> simp [mat2]
@@ -126,6 +136,7 @@ private def diagMatrixHom : LowerBorel R u →ₐ[R] Matrix (Fin 2) (Fin 2) (Low
   map_add' _ _ := by ext i j; fin_cases i <;> fin_cases j <;> simp [mat2]
   commutes' _ := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [mat2, Matrix.algebraMap_matrix_apply]
+
 private def triangularHom : LowerBorel R u →ₐ[R] Matrix (Fin 2) (Fin 2) (LowerBorel R u) :=
   OreExtension.liftAlgHom ((diagMatrixHom R u).comp OreExtension.CAlgHom)
     (mat2 OreExtension.X (OreExtension.C (-u • Polynomial.X)) 0 OreExtension.X)
@@ -140,6 +151,7 @@ private def triangularHom : LowerBorel R u →ₐ[R] Matrix (Fin 2) (Fin 2) (Low
           sigmaE_sigmaEInv, sigmaEInv_sigmaE]
       · rw [sigmaEInv_sigmaE, ← OreExtension.C_mul, ← OreExtension.C_mul, mul_comm p]
       · rw [OreExtension.X_mul_C, SigmaDerivation.coe_zero, Pi.zero_apply, map_zero, add_zero]
+
 private theorem triangularHom_shape (r : LowerBorel R u) :
     triangularHom R u r 0 0 = sigmaF R u r ∧ triangularHom R u r 1 0 = 0 ∧
       triangularHom R u r 1 1 = r := by
@@ -158,6 +170,7 @@ def deltaF : SigmaDerivation (sigmaF R u) :=
 
 @[simp, grind =] theorem deltaF_C (p : R[X]) : deltaF R u (OreExtension.C p) = 0 := by
   simp [deltaF, triangularHom, diagMatrixHom, mat2]
+
 @[simp, grind =] theorem deltaF_X :
     deltaF R u OreExtension.X = OreExtension.C (-u • Polynomial.X) := by
   simp [deltaF, triangularHom, mat2]
@@ -178,14 +191,19 @@ namespace DeformedSl2
 
 /-- The raising generator `e` of `DeformedSl2 R u`. -/
 def e : DeformedSl2 R u := OreExtension.C OreExtension.X
+
 /-- The lowering generator `f` of `DeformedSl2 R u`. -/
 def f : DeformedSl2 R u := OreExtension.X
+
 /-- The Cartan generator `h` of `DeformedSl2 R u`. -/
 def h : DeformedSl2 R u := OreExtension.C (OreExtension.C Polynomial.X)
+
 /-- Unfolding lemma for the raising generator `e`. -/
 theorem e_def : e R u = OreExtension.C OreExtension.X := (rfl)
+
 /-- Unfolding lemma for the lowering generator `f`. -/
 theorem f_def : f R u = OreExtension.X := (rfl)
+
 /-- Unfolding lemma for the Cartan generator `h`. -/
 theorem h_def : h R u = OreExtension.C (OreExtension.C Polynomial.X) := (rfl)
 
@@ -195,12 +213,15 @@ theorem e_mul_f_sub_f_mul_e : e R u * f R u - f R u * e R u = u • h R u := by
     rw [f_def, e_def, OreExtension.X_mul_C, sigmaF_X, deltaF_X]
     simp only [neg_smul, map_neg, map_smul, ← h_def, ← sub_eq_add_neg]
   rw [hfe, sub_sub_cancel]
+
 /-- The lowering relation `f * e = e * f - u • h`. -/
 theorem f_mul_e : f R u * e R u = e R u * f R u - u • h R u := by
   rw [← e_mul_f_sub_f_mul_e R u]; abel
+
 /-- The raising relation `e * f = f * e + u • h`. -/
 theorem e_mul_f : e R u * f R u = f R u * e R u + u • h R u := by
   rw [← e_mul_f_sub_f_mul_e R u]; abel
+
 /-- The Cartan-raising commutator `[h, e] = (2 * u) • e`. -/
 theorem h_mul_e_sub_e_mul_h : h R u * e R u - e R u * h R u = (2 * u) • e R u := by
   have hlb : (OreExtension.X : LowerBorel R u) * OreExtension.C Polynomial.X =
@@ -211,11 +232,14 @@ theorem h_mul_e_sub_e_mul_h : h R u * e R u - e R u * h R u = (2 * u) • e R u 
   have hC := congrArg (OreExtension.CAlgHom (σ := sigmaF R u) (δ := deltaF R u)) hlb
   simp only [map_mul, map_sub, map_smul, OreExtension.CAlgHom_eq_C, ← e_def, ← h_def] at hC
   rw [hC, sub_sub_cancel]
+
 /-- The Cartan-raising product formula `h * e = e * h + (2 * u) • e`. -/
 theorem h_mul_e : h R u * e R u = e R u * h R u + (2 * u) • e R u := by
   rw [← h_mul_e_sub_e_mul_h R u]; abel
+
 /-- The Cartan-raising skew commutation `e * h = h * e - (2 * u) • e`. -/
 theorem e_mul_h : e R u * h R u = h R u * e R u - (2 * u) • e R u := by rw [h_mul_e]; abel
+
 /-- The Cartan-lowering commutator `[h, f] = -(2 * u) • f`. -/
 theorem h_mul_f_sub_f_mul_h : h R u * f R u - f R u * h R u = -(2 * u) • f R u := by
   have hc : (OreExtension.C (OreExtension.C (Polynomial.C (2 * u)) : LowerBorel R u) :
@@ -224,10 +248,12 @@ theorem h_mul_f_sub_f_mul_h : h R u * f R u - f R u * h R u = -(2 * u) • f R u
     rw [f_def, h_def, OreExtension.X_mul_C, sigmaF_C, Polynomial.aeval_X, deltaF_C, map_zero,
       add_zero, map_add, map_add, ← h_def, hc, add_mul, Algebra.smul_def]
   rw [hfh, neg_smul]; abel
+
 /-- The Cartan-lowering product formula `h * f = f * h - (2 * u) • f`. -/
 theorem h_mul_f : h R u * f R u = f R u * h R u - (2 * u) • f R u := by
   calc h R u * f R u = (h R u * f R u - f R u * h R u) + f R u * h R u := by abel
     _ = f R u * h R u - (2 * u) • f R u := by rw [h_mul_f_sub_f_mul_h, neg_smul]; abel
+
 /-- The Cartan-lowering skew commutation `f * h = h * f + (2 * u) • f`. -/
 theorem f_mul_h : f R u * h R u = h R u * f R u + (2 * u) • f R u := by rw [h_mul_f]; abel
 
@@ -306,17 +332,20 @@ private def fiberwiseFinsuppEquiv {ι M : Type*} [AddCommMonoid M] [Module R M]
     | @single_add i a g _ _ ih =>
       simp only [map_add, Finsupp.lsum_single, LinearMap.comp_apply, LinearEquiv.coe_coe,
         Finsupp.lsingle_apply] at ih ⊢; rw [LinearEquiv.apply_symm_apply, ih]
+
 private lemma fiberwiseFinsuppEquiv_single {ι M : Type*} [AddCommMonoid M] [Module R M]
     (eqv : ι → (M ≃ₗ[R] M)) (k : ι) (m : M) :
     fiberwiseFinsuppEquiv R eqv (Finsupp.single k m) = Finsupp.single k (eqv k m) := by
   change (Finsupp.lsum R fun k ↦ (Finsupp.lsingle k).comp (eqv k).toLinearMap)
     (Finsupp.single k m) = _; simp
+
 private def oreShiftEquiv {A : Type*} [Ring A] [Algebra R A] {σ : A →ₐ[R] A}
     {δ : SigmaDerivation σ} (eqv : ℕ → (A ≃ₗ[R] A)) :
     OreExtension σ δ ≃ₗ[R] OreExtension σ δ :=
   (OreExtension.leftCoeffLinearEquiv.restrictScalars R).trans <|
     (fiberwiseFinsuppEquiv R eqv).trans
       (OreExtension.leftCoeffLinearEquiv.restrictScalars R).symm
+
 private lemma oreShiftEquiv_monomial {A : Type*} [Ring A] [Algebra R A] {σ : A →ₐ[R] A}
     {δ : SigmaDerivation σ} (eqv : ℕ → (A ≃ₗ[R] A)) (n : ℕ) (a : A) :
     oreShiftEquiv R (σ := σ) (δ := δ) eqv (OreExtension.monomial n a) =
@@ -326,12 +355,14 @@ private lemma oreShiftEquiv_monomial {A : Type*} [Ring A] [Algebra R A] {σ : A 
     OreExtension.toFinsupp_monomial, fiberwiseFinsuppEquiv_single]
   rw [LinearEquiv.restrictScalars_symm_apply, LinearEquiv.symm_apply_eq,
     OreExtension.leftCoeffLinearEquiv_apply, OreExtension.toFinsupp_monomial]
+
 private def shiftLinearEquiv (i j : ℕ) : R[X] ≃ₗ[R] R[X] :=
   let toE (g h : R[X] →ₐ[R] R[X]) (hl : ∀ p, h (g p) = p)
       (hr : ∀ p, g (h p) = p) (n : ℕ) : R[X] ≃ₗ[R] R[X] :=
     (AlgEquiv.ofAlgHom g h (AlgHom.ext hr) (AlgHom.ext hl)).toLinearEquiv ^ n
   (toE (sigmaEInv R u) (sigmaE R u) (sigmaE_sigmaEInv R u) (sigmaEInv_sigmaE R u) j).trans
     (toE (sigmaE R u) (sigmaEInv R u) (sigmaEInv_sigmaE R u) (sigmaE_sigmaEInv R u) i)
+
 private def pbwShiftEquiv : DeformedSl2 R u ≃ₗ[R] DeformedSl2 R u :=
   oreShiftEquiv R fun j ↦ oreShiftEquiv R fun i ↦ shiftLinearEquiv R u i j
 
@@ -384,6 +415,7 @@ def pbwBasis : Module.Basis (ℕ × ℕ × ℕ) R (DeformedSl2 R u) :=
 /-- Over an integral domain `R`, `LowerBorel R u` is a domain. -/
 instance instIsDomainLowerBorel [IsDomain R] : IsDomain (LowerBorel R u) :=
   OreExtension.isDomain (sigmaE_injective R u)
+
 /-- Over an integral domain `R`, `DeformedSl2 R u` is a domain. -/
 instance instIsDomain [IsDomain R] : IsDomain (DeformedSl2 R u) :=
   OreExtension.isDomain (sigmaF_injective R u)
@@ -405,6 +437,7 @@ private lemma mul_aeval_eq_aeval_mul {x h' : S} (t : R)
       AlgHom.map_algebraMap]
     rw [← mul_assoc x, ← Algebra.commutes r x, mul_assoc, (SemiconjBy.pow_right hx n).eq,
       mul_assoc]
+
 private def liftLowerBorel (e' h' : S) (hhe : h' * e' - e' * h' = (2 * u) • e') :
     LowerBorel R u →ₐ[R] S :=
   OreExtension.liftAlgHom (Polynomial.aeval h') e' fun p ↦ by
@@ -439,10 +472,12 @@ def liftAlgHom (e' f' h' : S) (hef : e' * f' - f' * e' = u • h')
     (hhe : h' * e' - e' * h' = (2 * u) • e') (hhf : h' * f' - f' * h' = -(2 * u) • f') :
     liftAlgHom R u e' f' h' hef hhe hhf (e R u) = e' := by
   rw [e_def, liftAlgHom, OreExtension.liftAlgHom_C, liftLowerBorel, OreExtension.liftAlgHom_X]
+
 @[simp, grind =] theorem liftAlgHom_f (e' f' h' : S) (hef : e' * f' - f' * e' = u • h')
     (hhe : h' * e' - e' * h' = (2 * u) • e') (hhf : h' * f' - f' * h' = -(2 * u) • f') :
     liftAlgHom R u e' f' h' hef hhe hhf (f R u) = f' := by
   rw [f_def, liftAlgHom, OreExtension.liftAlgHom_X]
+
 @[simp, grind =] theorem liftAlgHom_h (e' f' h' : S) (hef : e' * f' - f' * e' = u • h')
     (hhe : h' * e' - e' * h' = (2 * u) • e') (hhf : h' * f' - f' * h' = -(2 * u) • f') :
     liftAlgHom R u e' f' h' hef hhe hhf (h R u) = h' := by
@@ -490,6 +525,7 @@ private lemma mapRingHom_shift (φ : R →+* S) {a : R} {b : S} (hab : φ a = b)
     (Polynomial.mapRingHom φ).comp (Polynomial.aeval (Polynomial.X + Polynomial.C a)).toRingHom =
       (Polynomial.aeval (Polynomial.X + Polynomial.C b)).toRingHom.comp
         (Polynomial.mapRingHom φ)) p
+
 private def mapLowerBorelRingHom (φ : R →+* S) {u : R} {v : S} (huv : φ u = v) :
     LowerBorel R u →+* LowerBorel S v :=
   OreExtension.mapRingHom (Polynomial.mapRingHom φ)
@@ -497,6 +533,7 @@ private def mapLowerBorelRingHom (φ : R →+* S) {u : R} {v : S} (huv : φ u = 
       simpa only [sigmaE, sub_eq_add_neg, Polynomial.C_neg] using
         mapRingHom_shift φ (show φ (-(2 * u)) = -(2 * v) by simp [map_ofNat, huv]) p)
     (fun _ ↦ by simp)
+
 private lemma mapLowerBorelRingHom_sigmaF (φ : R →+* S) {u : R} {v : S} (huv : φ u = v)
     (b : LowerBorel R u) :
     mapLowerBorelRingHom φ huv (sigmaF R u b) = sigmaF S v (mapLowerBorelRingHom φ huv b) := by
@@ -508,6 +545,7 @@ private lemma mapLowerBorelRingHom_sigmaF (φ : R →+* S) {u : R} {v : S} (huv 
   | X => simp [mapLowerBorelRingHom]
   | add _ _ hb₁ hb₂ => simp only [map_add, hb₁, hb₂]
   | mul _ _ hb₁ hb₂ => simp only [map_mul, hb₁, hb₂]
+
 private lemma mapLowerBorelRingHom_deltaF (φ : R →+* S) {u : R} {v : S} (huv : φ u = v)
     (b : LowerBorel R u) :
     mapLowerBorelRingHom φ huv (deltaF R u b) = deltaF S v (mapLowerBorelRingHom φ huv b) := by
@@ -522,10 +560,12 @@ private lemma mapLowerBorelRingHom_deltaF (φ : R →+* S) {u : R} {v : S} (huv 
   | mul _ _ hb₁ hb₂ =>
     simp only [SigmaDerivation.leibniz, map_add, map_mul, mapLowerBorelRingHom_sigmaF φ huv,
       hb₁, hb₂]
+
 private def mapRingHomOfEq (φ : R →+* S) {u : R} {v : S} (huv : φ u = v) :
     DeformedSl2 R u →+* DeformedSl2 S v :=
   OreExtension.mapRingHom (mapLowerBorelRingHom φ huv) (mapLowerBorelRingHom_sigmaF φ huv)
     (mapLowerBorelRingHom_deltaF φ huv)
+
 private theorem mapRingHomOfEq_gens (φ : R →+* S) {u : R} {v : S} (huv : φ u = v) :
     mapRingHomOfEq φ huv (e R u) = e S v ∧ mapRingHomOfEq φ huv (f R u) = f S v ∧
       mapRingHomOfEq φ huv (h R u) = h S v ∧
@@ -533,6 +573,7 @@ private theorem mapRingHomOfEq_gens (φ : R →+* S) {u : R} {v : S} (huv : φ u
   ⟨by simp [e_def, mapRingHomOfEq, mapLowerBorelRingHom], by simp [f_def, mapRingHomOfEq],
    by simp [h_def, mapRingHomOfEq, mapLowerBorelRingHom],
    fun _ ↦ by simp [OreExtension.algebraMap_apply, mapRingHomOfEq, mapLowerBorelRingHom]⟩
+
 private theorem pbwBasis_repr_mapRingHomOfEq (φ : R →+* S) {u : R} {v : S} (huv : φ u = v)
     (z : DeformedSl2 R u) (idx : ℕ × ℕ × ℕ) :
     (pbwBasis S v).repr (mapRingHomOfEq φ huv z) idx = φ ((pbwBasis R u).repr z idx) := by
@@ -562,17 +603,22 @@ def mapRingHom (φ : R →+* S) (u : R) : DeformedSl2 R u →+* DeformedSl2 S (�
 
 @[simp, grind =] theorem mapRingHom_e (φ : R →+* S) (u : R) :
     mapRingHom φ u (e R u) = e S (φ u) := (mapRingHomOfEq_gens φ rfl).1
+
 @[simp, grind =] theorem mapRingHom_f (φ : R →+* S) (u : R) :
     mapRingHom φ u (f R u) = f S (φ u) := (mapRingHomOfEq_gens φ rfl).2.1
+
 @[simp, grind =] theorem mapRingHom_h (φ : R →+* S) (u : R) :
     mapRingHom φ u (h R u) = h S (φ u) := (mapRingHomOfEq_gens φ rfl).2.2.1
+
 /-- `mapRingHom φ u` is compatible with the structure maps `algebraMap R _` and `algebraMap S _`. -/
 theorem mapRingHom_algebraMap (φ : R →+* S) (u : R) (r : R) :
     mapRingHom φ u (algebraMap R _ r) = algebraMap S _ (φ r) :=
   (mapRingHomOfEq_gens φ rfl).2.2.2 r
+
 @[simp] theorem mapRingHom_smul (φ : R →+* S) (u : R) (r : R) (z : DeformedSl2 R u) :
     mapRingHom φ u (r • z) = φ r • mapRingHom φ u z := by
   rw [Algebra.smul_def, Algebra.smul_def, map_mul, mapRingHom_algebraMap]
+
 @[simp] theorem pbwBasis_repr_mapRingHom (φ : R →+* S) (u : R) (z : DeformedSl2 R u)
     (idx : ℕ × ℕ × ℕ) :
     (pbwBasis S (φ u)).repr (mapRingHom φ u z) idx = φ ((pbwBasis R u).repr z idx) :=
@@ -625,12 +671,15 @@ def evalParamHom (R : Type*) [CommRing R] (μ : Rˣ) :
 @[simp, grind =] theorem evalParamHom_e (R : Type*) [CommRing R] (μ : Rˣ) :
     evalParamHom R μ (e R[T;T⁻¹] (LaurentPolynomial.T 1 - 1)) = e R ((μ : R) - 1) :=
   (mapRingHomOfEq_gens _ _).1
+
 @[simp, grind =] theorem evalParamHom_f (R : Type*) [CommRing R] (μ : Rˣ) :
     evalParamHom R μ (f R[T;T⁻¹] (LaurentPolynomial.T 1 - 1)) = f R ((μ : R) - 1) :=
   (mapRingHomOfEq_gens _ _).2.1
+
 @[simp, grind =] theorem evalParamHom_h (R : Type*) [CommRing R] (μ : Rˣ) :
     evalParamHom R μ (h R[T;T⁻¹] (LaurentPolynomial.T 1 - 1)) = h R ((μ : R) - 1) :=
   (mapRingHomOfEq_gens _ _).2.2.1
+
 @[simp] theorem pbwBasis_repr_evalParamHom (R : Type*) [CommRing R] (μ : Rˣ)
     (z : DeformedSl2 R[T;T⁻¹] (LaurentPolynomial.T 1 - 1)) (idx : ℕ × ℕ × ℕ) :
     (pbwBasis R ((μ : R) - 1)).repr (evalParamHom R μ z) idx =
@@ -722,6 +771,7 @@ private def mvPolyToZero : MvPolynomial (Fin 3) R →ₐ[R] DeformedSl2 R 0 :=
         simp only [pow_add]
         rw [h4 (e R 0 ^ s.toAdd 0) (e R 0 ^ t.toAdd 0),
           h4 (e R 0 ^ s.toAdd 0 * f R 0 ^ s.toAdd 1) (e R 0 ^ t.toAdd 0 * f R 0 ^ t.toAdd 1)] }
+
 @[simp] private theorem mvPolyToZero_X (i : Fin 3) :
     mvPolyToZero R (MvPolynomial.X i) = ![e R 0, f R 0, h R 0] i := by
   rw [mvPolyToZero, MvPolynomial.X, MvPolynomial.monomial, AddMonoidAlgebra.lsingle_apply,
@@ -738,8 +788,10 @@ def zeroEquivMvPolynomial : DeformedSl2 R 0 ≃ₐ[R] MvPolynomial (Fin 3) R :=
 
 @[simp, grind =] theorem zeroEquivMvPolynomial_e :
     zeroEquivMvPolynomial R (e R 0) = MvPolynomial.X 0 := liftAlgHom_e R 0 _ _ _ _ _ _
+
 @[simp, grind =] theorem zeroEquivMvPolynomial_f :
     zeroEquivMvPolynomial R (f R 0) = MvPolynomial.X 1 := liftAlgHom_f R 0 _ _ _ _ _ _
+
 @[simp, grind =] theorem zeroEquivMvPolynomial_h :
     zeroEquivMvPolynomial R (h R 0) = MvPolynomial.X 2 := liftAlgHom_h R 0 _ _ _ _ _ _
 
@@ -774,14 +826,19 @@ def rescaleEquiv (u : R) (hu : IsUnit u) : DeformedSl2 R 1 ≃ₐ[R] DeformedSl2
 
 @[simp, grind =] theorem rescaleEquiv_e (u : R) (hu : IsUnit u) :
     rescaleEquiv R u hu (e R 1) = ((hu.unit⁻¹ : Rˣ) : R) • e R u := liftAlgHom_e ..
+
 @[simp, grind =] theorem rescaleEquiv_f (u : R) (hu : IsUnit u) :
     rescaleEquiv R u hu (f R 1) = ((hu.unit⁻¹ : Rˣ) : R) • f R u := liftAlgHom_f ..
+
 @[simp, grind =] theorem rescaleEquiv_h (u : R) (hu : IsUnit u) :
     rescaleEquiv R u hu (h R 1) = ((hu.unit⁻¹ : Rˣ) : R) • h R u := liftAlgHom_h ..
+
 @[simp] theorem rescaleEquiv_symm_e (u : R) (hu : IsUnit u) :
     (rescaleEquiv R u hu).symm (e R u) = u • e R 1 := liftAlgHom_e ..
+
 @[simp] theorem rescaleEquiv_symm_f (u : R) (hu : IsUnit u) :
     (rescaleEquiv R u hu).symm (f R u) = u • f R 1 := liftAlgHom_f ..
+
 @[simp] theorem rescaleEquiv_symm_h (u : R) (hu : IsUnit u) :
     (rescaleEquiv R u hu).symm (h R u) = u • h R 1 := liftAlgHom_h ..
 
@@ -796,6 +853,7 @@ private def ueaToDeformedOne :
     (by rw [LieRing.of_associative_ring_bracket, e_mul_f_sub_f_mul_e, one_smul])
     (by rw [LieRing.of_associative_ring_bracket, h_mul_e_sub_e_mul_h, mul_one])
     (by rw [LieRing.of_associative_ring_bracket, h_mul_f_sub_f_mul_h, mul_one, neg_smul])
+
 private def deformedOneToUea :
     DeformedSl2 R 1 →ₐ[R] UniversalEnvelopingAlgebra R (SpecialLinear.sl (Fin 2) R) :=
   let ι := UniversalEnvelopingAlgebra.ι R (L := SpecialLinear.sl (Fin 2) R)
@@ -806,6 +864,7 @@ private def deformedOneToUea :
       lie_slFinTwoBasis_two_zero, mul_one, map_smul])
     (by rw [← LieRing.of_associative_ring_bracket, ← LieHom.map_lie,
       lie_slFinTwoBasis_two_one, mul_one, neg_smul, map_neg, map_smul])
+
 private theorem ueaToDeformedOne_ι (k : Fin 3) :
     ueaToDeformedOne R (UniversalEnvelopingAlgebra.ι R (slFinTwoBasis R k)) =
       ![e R 1, f R 1, h R 1] k := by
@@ -844,11 +903,13 @@ theorem sl2UeaEquiv_ι_zero (u : R) (hu : IsUnit u) :
     sl2UeaEquiv R u hu (UniversalEnvelopingAlgebra.ι R (slFinTwoBasis R 0)) =
       ((hu.unit⁻¹ : Rˣ) : R) • e R u := by
   rw [sl2UeaEquiv, AlgEquiv.trans_apply, sl2UeaEquivOne_ι]; exact rescaleEquiv_e R u hu
+
 /-- Image of the lowering basis element of `sl (Fin 2) R` under `sl2UeaEquiv R u hu`. -/
 theorem sl2UeaEquiv_ι_one (u : R) (hu : IsUnit u) :
     sl2UeaEquiv R u hu (UniversalEnvelopingAlgebra.ι R (slFinTwoBasis R 1)) =
       ((hu.unit⁻¹ : Rˣ) : R) • f R u := by
   rw [sl2UeaEquiv, AlgEquiv.trans_apply, sl2UeaEquivOne_ι]; exact rescaleEquiv_f R u hu
+
 /-- Image of the Cartan basis element of `sl (Fin 2) R` under `sl2UeaEquiv R u hu`. -/
 theorem sl2UeaEquiv_ι_two (u : R) (hu : IsUnit u) :
     sl2UeaEquiv R u hu (UniversalEnvelopingAlgebra.ι R (slFinTwoBasis R 2)) =
@@ -865,12 +926,14 @@ variable (R : Type*) [CommRing R] (u : R)
 /-- The scaled Casimir element `4 * e * f + h ^ 2 - (2 * u) • h` of `DeformedSl2 R u`. -/
 def casimir : DeformedSl2 R u :=
   (4 : DeformedSl2 R u) * e R u * f R u + h R u ^ 2 - (2 * u) • h R u
+
 /-- Unfolding lemma for the scaled Casimir element `casimir R u`. -/
 theorem casimir_def :
     casimir R u = (4 : DeformedSl2 R u) * e R u * f R u + h R u ^ 2 - (2 * u) • h R u := (rfl)
 
 private lemma four_mul_eq_smul (x : DeformedSl2 R u) :
     (4 : DeformedSl2 R u) * x = (4 : R) • x := by rw [Algebra.smul_def, map_ofNat]
+
 private lemma h_sq_mul {x : DeformedSl2 R u} {c : R}
     (hx : h R u * x = x * h R u + c • x) :
     h R u ^ 2 * x = x * h R u ^ 2 + (2 * c) • (x * h R u) + (c * c) • x := by
@@ -940,6 +1003,7 @@ theorem casimir_mem_center : casimir R u ∈ Subalgebra.center R (DeformedSl2 R 
     mapRingHom φ u (casimir R u) = casimir S (φ u) := by
   simp only [casimir_def, map_sub, map_add, map_mul, map_ofNat, map_pow, mapRingHom_e,
     mapRingHom_f, mapRingHom_h, mapRingHom_smul]
+
 @[simp] theorem evalParamHom_casimir (μ : Rˣ) :
     evalParamHom R μ (casimir R[T;T⁻¹] (LaurentPolynomial.T 1 - 1)) =
       casimir R ((μ : R) - 1) := by

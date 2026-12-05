@@ -946,7 +946,9 @@ end RectangularityCharacterization
 section WitnessesAndSharpness
 
 private def compatFailPId : Fin 2 → Fin 2 → Fin 2 → ℝ := fun s _ s' ↦ if s' = s then 1 else 0
+
 private def compatFailPFlip : Fin 2 → Fin 2 → Fin 2 → ℝ := fun s _ s' ↦ if s' ≠ s then 1 else 0
+
 private def compatFailSet : Set (Fin 2 → Fin 2 → Fin 2 → ℝ) := {compatFailPId, compatFailPFlip}
 
 private lemma isMDPTransitionKernel_compatFailPId : IsMDPTransitionKernel compatFailPId :=

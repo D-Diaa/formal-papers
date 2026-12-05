@@ -67,48 +67,63 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W)
 
 /-- The **Weyl** (or **vectorial**) **chamber distance** `δ(v, w) = v⁻¹ * w` on `W`. -/
 def weylDist (_ : CoxeterSystem M W) (v w : W) : W := v⁻¹ * w
+
 theorem weylDist_def (v w : W) : cs.weylDist v w = v⁻¹ * w := (rfl)
+
 @[simp, grind =] theorem weylDist_apply (v w : W) : cs.weylDist v w = v⁻¹ * w := (rfl)
 
 /-- The Weyl distance from any element `v` to itself is `1`. -/
 theorem weylDist_self (v : W) : cs.weylDist v v = 1 := inv_mul_cancel v
+
 /-- The Weyl distance `cs.weylDist v w` equals `1` if and only if `v = w`. -/
 theorem weylDist_eq_one_iff {v w : W} : cs.weylDist v w = 1 ↔ v = w := inv_mul_eq_one
+
 /-- Inverting `cs.weylDist v w` reverses the arguments to `cs.weylDist w v`. -/
 theorem weylDist_inv (v w : W) : (cs.weylDist v w)⁻¹ = cs.weylDist w v := by simp
+
 /-- Reversing the arguments of `cs.weylDist` inverts the Weyl distance. -/
 theorem weylDist_symm (v w : W) : cs.weylDist w v = (cs.weylDist v w)⁻¹ := by simp
+
 /-- Diagonal left multiplication preserves `cs.weylDist`. -/
 theorem weylDist_mul_left (r v w : W) : cs.weylDist (r * v) (r * w) = cs.weylDist v w := by
   simp [mul_assoc]
+
 /-- Multiplicative Chasles identity `δ(u, v) * δ(v, w) = δ(u, w)` for `cs.weylDist`. -/
 theorem weylDist_mul_weylDist (u v w : W) :
     cs.weylDist u v * cs.weylDist v w = cs.weylDist u w := by simp [mul_assoc]
 
 /-- The **numerical chamber** (or **gallery**) **distance** `d(v, w) = ℓ(v⁻¹ * w)` on `W`. -/
 noncomputable def natDist (v w : W) : ℕ := cs.length (v⁻¹ * w)
+
 theorem natDist_def (v w : W) : cs.natDist v w = cs.length (v⁻¹ * w) := (rfl)
+
 @[simp, grind =] theorem natDist_apply (v w : W) : cs.natDist v w = cs.length (v⁻¹ * w) := (rfl)
+
 /-- The numerical gallery distance is the Coxeter length of `cs.weylDist v w`. -/
 theorem natDist_eq_length_weylDist (v w : W) :
     cs.natDist v w = cs.length (cs.weylDist v w) := (rfl)
 
 /-- The gallery distance from any element `v` to itself is `0`. -/
 theorem natDist_self (v : W) : cs.natDist v v = 0 := by simp
+
 /-- Symmetry of the numerical gallery distance `cs.natDist`. -/
 theorem natDist_comm (v w : W) : cs.natDist v w = cs.natDist w v := by
   rw [natDist_apply, natDist_apply, ← cs.length_inv, mul_inv_rev, inv_inv]
+
 /-- Diagonal left multiplication is an isometry for `cs.natDist`. -/
 theorem natDist_mul_left (r v w : W) : cs.natDist (r * v) (r * w) = cs.natDist v w := by
   simp [mul_assoc]
+
 /-- Non-degeneracy of `cs.natDist`: `cs.natDist v w = 0` if and only if `v = w`. -/
 theorem natDist_eq_zero_iff {v w : W} : cs.natDist v w = 0 ↔ v = w := by
   rw [natDist_apply, cs.length_eq_zero_iff, inv_mul_eq_one]
+
 /-- Triangle inequality for the gallery distance `cs.natDist`. -/
 theorem natDist_triangle (u v w : W) : cs.natDist u w ≤ cs.natDist u v + cs.natDist v w := by
   rw [natDist_apply, natDist_apply, natDist_apply,
     show u⁻¹ * w = (u⁻¹ * v) * (v⁻¹ * w) by group]
   exact cs.length_mul_le (u⁻¹ * v) (v⁻¹ * w)
+
 /-- Reverse triangle inequality `(d(v, w) : ℤ) - (d(u, w) : ℤ) ≤ d(u, v)` in `ℤ`. -/
 theorem sub_natDist_le (u v w : W) :
     (cs.natDist v w : ℤ) - (cs.natDist u w : ℤ) ≤ cs.natDist u v := by
@@ -119,12 +134,14 @@ theorem inv_mul_eq_mul_minimalRightCosetRep (J : Set B) (v w z : W) :
     (v * z)⁻¹ * w =
       (z⁻¹ * cs.leftParabolicPart J (v⁻¹ * w)) * cs.minimalRightCosetRep J (v⁻¹ * w) := by
   rw [mul_assoc, cs.leftParabolicPart_mul_minimalRightCosetRep, mul_inv_rev, mul_assoc]
+
 /-- For `z ∈ cs.parabolic J`, `((v * z)⁻¹ * w)_J = z⁻¹ * (v⁻¹ * w)_J`. -/
 theorem leftParabolicPart_inv_mul_of_mem {J : Set B} (v w : W) {z : W}
     (hz : z ∈ cs.parabolic J) :
     cs.leftParabolicPart J ((v * z)⁻¹ * w) = z⁻¹ * cs.leftParabolicPart J (v⁻¹ * w) := by
   rw [show (v * z)⁻¹ * w = z⁻¹ * (v⁻¹ * w) by group]
   exact cs.leftParabolicPart_mul_left_of_mem (inv_mem hz)
+
 /-- For `z ∈ cs.parabolic J`, `ʲ((v * z)⁻¹ * w) = ʲ(v⁻¹ * w)`. -/
 theorem minimalRightCosetRep_inv_mul_of_mem {J : Set B} (v w : W) {z : W}
     (hz : z ∈ cs.parabolic J) :
@@ -271,6 +288,7 @@ via geometric root inversions `Φ(g)` by `|Φ(w) \ Φ(v)| - |Φ(w) ∩ Φ(v)|`. 
 noncomputable def relativeLength (v w : W) : ℤ :=
   ((cs.rootInversions w \ cs.rootInversions v).ncard : ℤ) -
     ((cs.rootInversions w ∩ cs.rootInversions v).ncard : ℤ)
+
 theorem relativeLength_def (v w : W) :
     cs.relativeLength v w =
       ((cs.rootInversions w \ cs.rootInversions v).ncard : ℤ) -
@@ -278,8 +296,10 @@ theorem relativeLength_def (v w : W) :
 
 @[simp] theorem relativeLength_one_left (w : W) : cs.relativeLength 1 w = cs.length w := by
   simp [relativeLength_def]
+
 @[simp] theorem relativeLength_one_right (v : W) : cs.relativeLength v 1 = 0 := by
   simp [relativeLength_def]
+
 @[simp] theorem relativeLength_self (v : W) : cs.relativeLength v v = -(cs.length v : ℤ) := by
   simp [relativeLength_def]
 
@@ -431,10 +451,12 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W)
 of `cs` with `cs.relativeLength v w₁ < cs.relativeLength v w₂`. -/
 def RelativeBruhatStep (v w₁ w₂ : W) : Prop :=
   (∃ r : W, cs.IsReflection r ∧ w₂ = w₁ * r) ∧ cs.relativeLength v w₁ < cs.relativeLength v w₂
+
 theorem relativeBruhatStep_def (v w₁ w₂ : W) :
     cs.RelativeBruhatStep v w₁ w₂ =
       ((∃ r : W, cs.IsReflection r ∧ w₂ = w₁ * r) ∧
         cs.relativeLength v w₁ < cs.relativeLength v w₂) := (rfl)
+
 @[grind =] theorem relativeBruhatStep_iff {v w₁ w₂ : W} :
     cs.RelativeBruhatStep v w₁ w₂ ↔
       (∃ r : W, cs.IsReflection r ∧ w₂ = w₁ * r) ∧
@@ -442,11 +464,13 @@ theorem relativeBruhatStep_def (v w₁ w₂ : W) :
 
 /-- The **`v`-relative Bruhat order** `w₁ ≤_v w₂` on `W` (`ReflTransGen (RelativeBruhatStep v)`). -/
 def RelativeBruhatLE (v : W) : W → W → Prop := Relation.ReflTransGen (cs.RelativeBruhatStep v)
+
 theorem relativeBruhatLE_def (v w₁ w₂ : W) :
     cs.RelativeBruhatLE v w₁ w₂ = Relation.ReflTransGen (cs.RelativeBruhatStep v) w₁ w₂ := (rfl)
 
 /-- The **strict `v`-relative Bruhat order** `w₁ <_v w₂` on `W` (`TransGen`). -/
 def RelativeBruhatLT (v : W) : W → W → Prop := Relation.TransGen (cs.RelativeBruhatStep v)
+
 theorem relativeBruhatLT_def (v w₁ w₂ : W) :
     cs.RelativeBruhatLT v w₁ w₂ = Relation.TransGen (cs.RelativeBruhatStep v) w₁ w₂ := (rfl)
 
@@ -506,8 +530,10 @@ theorem relativeBruhatLT_iff_le_and_ne {v w₁ w₂ : W} :
 
 @[simp] theorem relativeBruhatLE_one_iff {w₁ w₂ : W} :
     cs.RelativeBruhatLE 1 w₁ w₂ ↔ cs.BruhatLE w₁ w₂ := by simp [cs.relativeBruhatLE_iff_bruhatLE]
+
 @[simp] theorem relativeBruhatLT_one_iff {w₁ w₂ : W} :
     cs.RelativeBruhatLT 1 w₁ w₂ ↔ cs.BruhatLT w₁ w₂ := by simp [cs.relativeBruhatLT_iff_bruhatLT]
+
 @[refl] theorem relativeBruhatLE_refl (v w : W) : cs.RelativeBruhatLE v w w :=
   Relation.ReflTransGen.refl
 
@@ -519,30 +545,36 @@ variable {cs}
 @[trans] theorem RelativeBruhatLE.trans {v w₁ w₂ w₃ : W}
     (h₁ : cs.RelativeBruhatLE v w₁ w₂) (h₂ : cs.RelativeBruhatLE v w₂ w₃) :
     cs.RelativeBruhatLE v w₁ w₃ := Relation.ReflTransGen.trans h₁ h₂
+
 /-- Antisymmetry of `cs.RelativeBruhatLE v`. -/
 theorem RelativeBruhatLE.antisymm {v w₁ w₂ : W}
     (h₁ : cs.RelativeBruhatLE v w₁ w₂) (h₂ : cs.RelativeBruhatLE v w₂ w₁) : w₁ = w₂ :=
   mul_left_cancel ((cs.relativeBruhatLE_iff_bruhatLE.mp h₁).antisymm
     (cs.relativeBruhatLE_iff_bruhatLE.mp h₂))
+
 /-- Monotonicity of `cs.relativeLength v` along `cs.RelativeBruhatLE v`. -/
 theorem RelativeBruhatLE.relativeLength_le {v w₁ w₂ : W}
     (h : cs.RelativeBruhatLE v w₁ w₂) : cs.relativeLength v w₁ ≤ cs.relativeLength v w₂ := by
   have hlen := (cs.relativeBruhatLE_iff_bruhatLE.mp h).length_le
   rw [cs.relativeLength_eq, cs.relativeLength_eq]; omega
+
 /-- Strict monotonicity of `cs.relativeLength v` along `cs.RelativeBruhatLT v`. -/
 theorem RelativeBruhatLT.relativeLength_lt {v w₁ w₂ : W}
     (h : cs.RelativeBruhatLT v w₁ w₂) : cs.relativeLength v w₁ < cs.relativeLength v w₂ := by
   have hlen := (cs.relativeBruhatLT_iff_bruhatLT.mp h).length_lt
   rw [cs.relativeLength_eq, cs.relativeLength_eq]; omega
+
 /-- Strict monotonicity of `cs.relativeLength v` for distinct comparable elements. -/
 theorem RelativeBruhatLE.relativeLength_lt_of_ne {v w₁ w₂ : W}
     (h : cs.RelativeBruhatLE v w₁ w₂) (hne : w₁ ≠ w₂) :
     cs.relativeLength v w₁ < cs.relativeLength v w₂ :=
   (cs.relativeBruhatLT_iff_le_and_ne.mpr ⟨h, hne⟩).relativeLength_lt
+
 /-- `cs.RelativeBruhatLT v` implies `cs.RelativeBruhatLE v`. -/
 theorem RelativeBruhatLT.relativeBruhatLE {v w₁ w₂ : W}
     (h : cs.RelativeBruhatLT v w₁ w₂) : cs.RelativeBruhatLE v w₁ w₂ :=
   (cs.relativeBruhatLT_iff_le_and_ne.mp h).1
+
 /-- `cs.RelativeBruhatLT v` implies inequality. -/
 theorem RelativeBruhatLT.ne {v w₁ w₂ : W}
     (h : cs.RelativeBruhatLT v w₁ w₂) : w₁ ≠ w₂ := (cs.relativeBruhatLT_iff_le_and_ne.mp h).2
@@ -551,11 +583,14 @@ end DotLemmas
 
 @[simp] theorem not_relativeBruhatLT_self (v w : W) : ¬ cs.RelativeBruhatLT v w w :=
   fun h ↦ h.ne rfl
+
 /-- The base element `v` is the least element of `(W, cs.RelativeBruhatLE v)`. -/
 theorem self_relativeBruhatLE (v w : W) : cs.RelativeBruhatLE v v w := by
   rw [cs.relativeBruhatLE_iff_bruhatLE, inv_mul_cancel]; exact cs.one_bruhatLE (v⁻¹ * w)
+
 @[simp] theorem relativeBruhatLE_self_iff {v w : W} : cs.RelativeBruhatLE v w v ↔ w = v :=
   ⟨fun h ↦ h.antisymm (cs.self_relativeBruhatLE v w), fun h ↦ h ▸ cs.relativeBruhatLE_refl v v⟩
+
 @[simp] theorem not_relativeBruhatLT_self_right (v w : W) : ¬ cs.RelativeBruhatLT v w v :=
   fun h ↦ h.ne (cs.relativeBruhatLE_self_iff.mp h.relativeBruhatLE)
 
@@ -574,6 +609,7 @@ def relativeBruhatPartialOrder (v : W) : PartialOrder W where
 
 @[simp] theorem relativeBruhatPartialOrder_le (v : W) :
     (cs.relativeBruhatPartialOrder v).le = cs.RelativeBruhatLE v := (rfl)
+
 @[simp] theorem relativeBruhatPartialOrder_lt (v : W) :
     (cs.relativeBruhatPartialOrder v).lt = cs.RelativeBruhatLT v := (rfl)
 
@@ -590,6 +626,7 @@ def relativeBruhatOrderIso (v : W) :
 
 @[simp] theorem relativeBruhatOrderIso_apply (v w : W) :
     cs.relativeBruhatOrderIso v w = v⁻¹ * w := (rfl)
+
 @[simp] theorem relativeBruhatOrderIso_symm_apply (v u : W) :
     RelIso.symm (cs.relativeBruhatOrderIso v) u = v * u := (rfl)
 
@@ -717,9 +754,11 @@ theorem reflectionOfPosRoot_mul_relativeBruhatLT_iff (v w : W) (β : cs.posGeome
 /-- The closed `v`-relative Bruhat interval `[w₁, w₂]_v = {z : W | w₁ ≤_v z ∧ z ≤_v w₂}`. -/
 def relativeBruhatInterval (v w₁ w₂ : W) : Set W :=
   {z : W | cs.RelativeBruhatLE v w₁ z ∧ cs.RelativeBruhatLE v z w₂}
+
 theorem relativeBruhatInterval_def (v w₁ w₂ : W) :
     cs.relativeBruhatInterval v w₁ w₂ =
       {z : W | cs.RelativeBruhatLE v w₁ z ∧ cs.RelativeBruhatLE v z w₂} := (rfl)
+
 @[simp, grind =] theorem mem_relativeBruhatInterval {v w₁ w₂ z : W} :
     z ∈ cs.relativeBruhatInterval v w₁ w₂ ↔
       cs.RelativeBruhatLE v w₁ z ∧ cs.RelativeBruhatLE v z w₂ := Iff.rfl

@@ -105,12 +105,15 @@ variable [Fintype l]
 @[simp] theorem det_stdSymplecticJ : (stdSymplecticJ l R).det = 1 := by
   rw [stdSymplecticJ_eq_neg_J, det_neg, Fintype.card_sum, det_J, mul_one]
   exact Even.neg_one_pow (Even.add_self _)
+
 theorem isUnit_stdSymplecticJ : IsUnit (stdSymplecticJ l R) :=
   ⟨⟨stdSymplecticJ l R, -stdSymplecticJ l R,
     by rw [mul_neg, stdSymplecticJ_mul_stdSymplecticJ, neg_neg],
     by rw [neg_mul, stdSymplecticJ_mul_stdSymplecticJ, neg_neg]⟩, rfl⟩
+
 theorem stdSymplecticJ_inv : (stdSymplecticJ l R)⁻¹ = -stdSymplecticJ l R :=
   inv_eq_right_inv (by rw [mul_neg, stdSymplecticJ_mul_stdSymplecticJ, neg_neg])
+
 theorem stdSymplecticJ_mem_unitaryGroup [StarRing R] :
     stdSymplecticJ l R ∈ unitaryGroup (l ⊕ l) R := by
   rw [mem_unitaryGroup_iff', star_stdSymplecticJ, neg_mul, stdSymplecticJ_mul_stdSymplecticJ,
@@ -119,6 +122,7 @@ variable {l R}
 theorem mem_symplecticGroup_iff_stdSymplecticJ {A : Matrix (l ⊕ l) (l ⊕ l) R} :
     A ∈ symplecticGroup l R ↔ A * stdSymplecticJ l R * Aᵀ = stdSymplecticJ l R := by
   rw [SymplecticGroup.mem_iff, stdSymplecticJ_eq_neg_J, mul_neg, neg_mul, neg_inj]
+
 theorem mem_symplecticGroup_iff_stdSymplecticJ' {A : Matrix (l ⊕ l) (l ⊕ l) R} :
     A ∈ symplecticGroup l R ↔ Aᵀ * stdSymplecticJ l R * A = stdSymplecticJ l R := by
   rw [SymplecticGroup.mem_iff', stdSymplecticJ_eq_neg_J, mul_neg, neg_mul, neg_inj]
@@ -138,18 +142,23 @@ theorem stdSymplecticJ_fin_real_eq_symplecticJ (n : ℕ) :
 /-- Canonical equivalence `Fin (2 * n) ≃ Fin n ⊕ Fin n` splitting `(0..n-1)` and `(n..2n-1)`. -/
 def finTwoMulEquivSum (n : ℕ) : Fin (2 * n) ≃ Fin n ⊕ Fin n :=
   (finCongr (two_mul n)).trans finSumFinEquiv.symm
+
 theorem finTwoMulEquivSum_def (n : ℕ) :
     finTwoMulEquivSum n = (finCongr (two_mul n)).trans finSumFinEquiv.symm := by
   rw [finTwoMulEquivSum]
+
 @[simp, grind =] theorem finTwoMulEquivSum_symm_inl (n : ℕ) (i : Fin n) :
     (finTwoMulEquivSum n).symm (Sum.inl i) = Fin.cast (two_mul n).symm (Fin.castAdd n i) := by
   rw [finTwoMulEquivSum]; rfl
+
 @[simp, grind =] theorem finTwoMulEquivSum_symm_inr (n : ℕ) (i : Fin n) :
     (finTwoMulEquivSum n).symm (Sum.inr i) = Fin.cast (two_mul n).symm (Fin.natAdd n i) := by
   rw [finTwoMulEquivSum]; rfl
+
 @[simp, grind =] theorem finTwoMulEquivSum_apply_castAdd (n : ℕ) (i : Fin n) :
     finTwoMulEquivSum n (Fin.cast (two_mul n).symm (Fin.castAdd n i)) = Sum.inl i :=
   (finTwoMulEquivSum n).apply_symm_apply (Sum.inl i)
+
 @[simp, grind =] theorem finTwoMulEquivSum_apply_addNat (n : ℕ) (i : Fin n) :
     finTwoMulEquivSum n (Fin.cast (two_mul n).symm (i.addNat n)) = Sum.inr i := by
   rw [← Fin.natAdd_eq_addNat]; exact (finTwoMulEquivSum n).apply_symm_apply (Sum.inr i)
@@ -160,39 +169,51 @@ variable (n : ℕ) (R : Type*) [CommRing R]
 /-- The canonical `2n × 2n` Poisson matrix on `Fin (2 * n)`. -/
 def sympJFin : Matrix (Fin (2 * n)) (Fin (2 * n)) R :=
   (stdSymplecticJ (Fin n) R).reindex (finTwoMulEquivSum n).symm (finTwoMulEquivSum n).symm
+
 theorem sympJFin_def : sympJFin n R =
     (stdSymplecticJ (Fin n) R).reindex (finTwoMulEquivSum n).symm (finTwoMulEquivSum n).symm := by
   rw [sympJFin]
+
 theorem sympJFin_reindex :
     (sympJFin n R).reindex (finTwoMulEquivSum n) (finTwoMulEquivSum n) =
       stdSymplecticJ (Fin n) R := by
   simp [sympJFin_def]
+
 @[simp, grind =] theorem sympJFin_submatrix :
     (sympJFin n R).submatrix (finTwoMulEquivSum n).symm (finTwoMulEquivSum n).symm =
       stdSymplecticJ (Fin n) R := by
   simpa [reindex_apply] using sympJFin_reindex n R
+
 @[simp, grind =] theorem sympJFin_transpose : (sympJFin n R)ᵀ = -sympJFin n R := by
   rw [sympJFin_def, transpose_reindex, transpose_stdSymplecticJ, reindex_apply, submatrix_neg]; rfl
+
 @[simp] theorem sympJFin_squared : sympJFin n R * sympJFin n R = -1 := by
   rw [sympJFin_def]
   change reindexRingEquiv R (finTwoMulEquivSum n).symm (stdSymplecticJ (Fin n) R) *
     reindexRingEquiv R (finTwoMulEquivSum n).symm (stdSymplecticJ (Fin n) R) = -1
   rw [← map_mul, stdSymplecticJ_mul_stdSymplecticJ, map_neg, map_one]
+
 theorem sympJFin_mul_transpose : sympJFin n R * (sympJFin n R)ᵀ = 1 := by
   rw [sympJFin_transpose, mul_neg, sympJFin_squared, neg_neg]
+
 theorem transpose_mul_sympJFin : (sympJFin n R)ᵀ * sympJFin n R = 1 := by
   rw [sympJFin_transpose, neg_mul, sympJFin_squared, neg_neg]
+
 @[simp] theorem det_sympJFin : (sympJFin n R).det = 1 := by
   rw [sympJFin_def, reindex_apply, det_submatrix_equiv_self, det_stdSymplecticJ]
+
 theorem isUnit_sympJFin : IsUnit (sympJFin n R) :=
   ⟨⟨sympJFin n R, -sympJFin n R, by rw [mul_neg, sympJFin_squared, neg_neg],
     by rw [neg_mul, sympJFin_squared, neg_neg]⟩, rfl⟩
+
 theorem sympJFin_inv : (sympJFin n R)⁻¹ = -sympJFin n R :=
   inv_eq_right_inv (by rw [mul_neg, sympJFin_squared, neg_neg])
+
 @[simp] theorem star_sympJFin [StarRing R] : star (sympJFin n R) = -sympJFin n R := by
   ext i j; rw [star_apply, Matrix.neg_apply, sympJFin_def, reindex_apply, submatrix_apply]
   simpa [star_apply, Equiv.symm_symm] using congrFun
     (congrFun (star_stdSymplecticJ (Fin n) R) (finTwoMulEquivSum n i)) (finTwoMulEquivSum n j)
+
 theorem sympJFin_mem_unitaryGroup [StarRing R] :
     sympJFin n R ∈ unitaryGroup (Fin (2 * n)) R := by
   rw [mem_unitaryGroup_iff', star_sympJFin, neg_mul, sympJFin_squared, neg_neg]
@@ -209,17 +230,22 @@ variable {l m p : Type*} [DecidableEq l] [DecidableEq m] [DecidableEq p]
 @[simp, grind =] theorem symplecticLeftInv_zero :
     symplecticLeftInv (0 : Matrix (l ⊕ l) (m ⊕ m) R) = 0 := by
   simp [symplecticLeftInv_def]
+
 @[simp, grind =] theorem symplecticLeftInv_one :
     symplecticLeftInv (1 : Matrix (l ⊕ l) (l ⊕ l) R) = 1 := by
   simp [symplecticLeftInv_def]
+
 @[simp] theorem symplecticLeftInv_add (X Y : Matrix (l ⊕ l) (m ⊕ m) R) :
     symplecticLeftInv (X + Y) = symplecticLeftInv X + symplecticLeftInv Y := by
   simp [symplecticLeftInv_def, transpose_add, Matrix.mul_add, Matrix.add_mul]
+
 @[simp] theorem symplecticLeftInv_neg (X : Matrix (l ⊕ l) (m ⊕ m) R) :
     symplecticLeftInv (-X) = -symplecticLeftInv X := by
   simp [symplecticLeftInv_def]
+
 @[simp] theorem symplecticLeftInv_smul (c : R) (X : Matrix (l ⊕ l) (m ⊕ m) R) :
     symplecticLeftInv (c • X) = c • symplecticLeftInv X := by simp [symplecticLeftInv_def]
+
 theorem symplecticLeftInv_mul (X : Matrix (l ⊕ l) (m ⊕ m) R) (Y : Matrix (m ⊕ m) (p ⊕ p) R) :
     symplecticLeftInv (X * Y) = symplecticLeftInv Y * symplecticLeftInv X := by
   rw [symplecticLeftInv_def, symplecticLeftInv_def, symplecticLeftInv_def, transpose_mul]
@@ -230,6 +256,7 @@ theorem symplecticLeftInv_mul (X : Matrix (l ⊕ l) (m ⊕ m) R) (Y : Matrix (m 
     _ = ((stdSymplecticJ p R)ᵀ * Yᵀ * stdSymplecticJ m R) *
           ((stdSymplecticJ m R)ᵀ * Xᵀ * stdSymplecticJ l R) := by
         simp only [Matrix.mul_assoc]
+
 @[simp, grind =] theorem symplecticLeftInv_symplecticLeftInv (X : Matrix (l ⊕ l) (m ⊕ m) R) :
     symplecticLeftInv (symplecticLeftInv X) = X := by
   rw [symplecticLeftInv_def, symplecticLeftInv_def, transpose_mul, transpose_mul,
@@ -238,10 +265,12 @@ theorem symplecticLeftInv_mul (X : Matrix (l ⊕ l) (m ⊕ m) R) (Y : Matrix (m 
   rw [← Matrix.mul_assoc (stdSymplecticJ l R), stdSymplecticJ_mul_stdSymplecticJ,
     Matrix.neg_mul, Matrix.one_mul, stdSymplecticJ_mul_stdSymplecticJ, Matrix.mul_neg,
     Matrix.mul_one, neg_neg]
+
 theorem symplecticLeftInv_transpose (X : Matrix (l ⊕ l) (m ⊕ m) R) :
     symplecticLeftInv Xᵀ = (symplecticLeftInv X)ᵀ := by
   rw [symplecticLeftInv_def, symplecticLeftInv_def, transpose_mul, transpose_mul,
     transpose_transpose, transpose_transpose, Matrix.mul_assoc]
+
 @[simp] theorem symplecticLeftInv_stdSymplecticJ :
     symplecticLeftInv (stdSymplecticJ l R) = -stdSymplecticJ l R := by
   rw [symplecticLeftInv_def, transpose_stdSymplecticJ]
@@ -249,6 +278,7 @@ theorem symplecticLeftInv_transpose (X : Matrix (l ⊕ l) (m ⊕ m) R) :
       = (stdSymplecticJ l R * stdSymplecticJ l R) * stdSymplecticJ l R := by simp
     _ = -stdSymplecticJ l R := by
         rw [stdSymplecticJ_mul_stdSymplecticJ, Matrix.neg_mul, Matrix.one_mul]
+
 theorem symplecticLeftInv_eq_inv_of_mem_symplecticGroup {S : Matrix (l ⊕ l) (l ⊕ l) R}
     (hS : S ∈ symplecticGroup l R) : symplecticLeftInv S = S⁻¹ := by
   rw [symplecticLeftInv_def, transpose_stdSymplecticJ, stdSymplecticJ_eq_neg_J,
@@ -260,6 +290,7 @@ end SymplecticLeftInvProps
 /-- The `Fin`-indexed symplectic inverse `(sympJFin k R)ᵀ * Xᵀ * sympJFin n R`. -/
 def sympInvFin {n k : ℕ} {R : Type*} [CommRing R] (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R) :
     Matrix (Fin (2 * k)) (Fin (2 * n)) R := (sympJFin k R)ᵀ * Xᵀ * sympJFin n R
+
 theorem sympInvFin_def {n k : ℕ} {R : Type*} [CommRing R]
     (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R) :
     sympInvFin X = (sympJFin k R)ᵀ * Xᵀ * sympJFin n R := by rw [sympInvFin]
@@ -274,17 +305,23 @@ theorem sympInvFin_reindex (X : Matrix (Fin n ⊕ Fin n) (Fin k ⊕ Fin k) R) :
   rw [sympInvFin_def, symplecticLeftInv_def, sympJFin_def, sympJFin_def, transpose_reindex,
     transpose_reindex, reindex_apply, reindex_apply, reindex_apply, reindex_apply,
     submatrix_mul_equiv, submatrix_mul_equiv]
+
 @[simp, grind =] theorem sympInvFin_zero :
     sympInvFin (0 : Matrix (Fin (2 * n)) (Fin (2 * k)) R) = 0 := by simp [sympInvFin_def]
+
 @[simp, grind =] theorem sympInvFin_one :
     sympInvFin (1 : Matrix (Fin (2 * n)) (Fin (2 * n)) R) = 1 := by simp [sympInvFin_def]
+
 @[simp] theorem sympInvFin_add (X Y : Matrix (Fin (2 * n)) (Fin (2 * k)) R) :
     sympInvFin (X + Y) = sympInvFin X + sympInvFin Y := by
   simp [sympInvFin_def, transpose_add, Matrix.mul_add, Matrix.add_mul]
+
 @[simp] theorem sympInvFin_neg (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R) :
     sympInvFin (-X) = -sympInvFin X := by simp [sympInvFin_def]
+
 @[simp] theorem sympInvFin_smul (c : R) (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R) :
     sympInvFin (c • X) = c • sympInvFin X := by simp [sympInvFin_def]
+
 theorem sympInvFin_mul (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R)
     (Y : Matrix (Fin (2 * k)) (Fin (2 * r)) R) :
     sympInvFin (X * Y) = sympInvFin Y * sympInvFin X := by
@@ -294,6 +331,7 @@ theorem sympInvFin_mul (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R)
         rw [sympJFin_mul_transpose, Matrix.one_mul]; simp only [Matrix.mul_assoc]
     _ = ((sympJFin r R)ᵀ * Yᵀ * sympJFin k R) * ((sympJFin k R)ᵀ * Xᵀ * sympJFin n R) := by
         simp only [Matrix.mul_assoc]
+
 @[simp, grind =] theorem sympInvFin_sympInvFin (X : Matrix (Fin (2 * n)) (Fin (2 * k)) R) :
     sympInvFin (sympInvFin X) = X := by
   let X₀ := X.reindex (finTwoMulEquivSum n) (finTwoMulEquivSum k)
@@ -316,6 +354,7 @@ theorem spStiefelFinSet_def (n k : ℕ) :
     spStiefelFinSet n k =
       {X : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ | Xᵀ * sympJFin n ℝ * X = sympJFin k ℝ} := by
   rw [spStiefelFinSet]
+
 @[simp, grind =] theorem mem_spStiefelFinSet_iff {n k : ℕ}
     {X : Matrix (Fin (2 * n)) (Fin (2 * k)) ℝ} :
     X ∈ spStiefelFinSet n k ↔ Xᵀ * sympJFin n ℝ * X = sympJFin k ℝ := by
@@ -558,10 +597,12 @@ def spTangentSubspace {l m : Type*} [DecidableEq l] [Fintype l]
     change (c • A)ᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * (c • A) = 0
     rw [transpose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, ← smul_add,
       show Aᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * A = 0 from hA, smul_zero]
+
 theorem spTangentSubspace_def {l m : Type*} [DecidableEq l] [Fintype l]
     (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) : (spTangentSubspace X : Set (Matrix (l ⊕ l) (m ⊕ m) ℝ)) =
       {Z | Zᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * Z = 0} := by
   rw [spTangentSubspace]; rfl
+
 @[simp, grind =] theorem mem_spTangentSubspace_iff {l m : Type*} [DecidableEq l] [Fintype l]
     {X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ} :
     Z ∈ spTangentSubspace X ↔ Zᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * Z = 0 := by
@@ -726,12 +767,15 @@ def skewMatrixSubmodule (p R : Type*) [CommRing R] : Submodule R (Matrix p p R) 
   zero_mem' := by change (0 : Matrix p p R)ᵀ = -0; simp
   smul_mem' c {_} hA := by
     change (c • _)ᵀ = -(c • _); rw [transpose_smul, show _ᵀ = -_ from hA, smul_neg]
+
 theorem skewMatrixSubmodule_def (p R : Type*) [CommRing R] :
     (skewMatrixSubmodule p R : Set (Matrix p p R)) = {A | Aᵀ = -A} := by
   rw [skewMatrixSubmodule]; rfl
+
 @[simp, grind =] theorem mem_skewMatrixSubmodule_iff {p R : Type*} [CommRing R]
     {A : Matrix p p R} : A ∈ skewMatrixSubmodule p R ↔ Aᵀ = -A := by
   rw [skewMatrixSubmodule]; rfl
+
 theorem mem_skewMatrixSubmodule_iff_isSkewSymm {p R : Type*} [CommRing R] {A : Matrix p p R} :
     A ∈ skewMatrixSubmodule p R ↔ A.IsSkewSymm := by
   rw [mem_skewMatrixSubmodule_iff, isSkewSymm_iff]
@@ -798,14 +842,17 @@ def spTangentConstraintLin {l m : Type*} [DecidableEq l] [Fintype l]
     change (c • Z)ᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * (c • Z) =
       c • (Zᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * Z)
     rw [transpose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_add]
+
 theorem spTangentConstraintLin_def {l m : Type*} [DecidableEq l] [Fintype l]
     (X Z : Matrix (l ⊕ l) (m ⊕ m) ℝ) : (spTangentConstraintLin X Z : Matrix (m ⊕ m) (m ⊕ m) ℝ) =
       Zᵀ * stdSymplecticJ l ℝ * X + Xᵀ * stdSymplecticJ l ℝ * Z := by
   rw [spTangentConstraintLin]; rfl
+
 theorem ker_spTangentConstraintLin {l m : Type*} [DecidableEq l] [Fintype l]
     (X : Matrix (l ⊕ l) (m ⊕ m) ℝ) :
     LinearMap.ker (spTangentConstraintLin X) = spTangentSubspace X := by
   ext Z; simp [LinearMap.mem_ker, Subtype.ext_iff, spTangentConstraintLin_def]
+
 theorem spTangentConstraintLin_rightInverse {l m : Type*} [DecidableEq l] [DecidableEq m]
     [Fintype l] [Fintype m] {X : Matrix (l ⊕ l) (m ⊕ m) ℝ} (hX : X ∈ symplecticStiefel m l ℝ)
     (A : skewMatrixSubmodule (m ⊕ m) ℝ) :
@@ -830,6 +877,7 @@ theorem spTangentConstraintLin_rightInverse {l m : Type*} [DecidableEq l] [Decid
     Matrix.mul_smul, ← smul_add, h1, h2, ← two_smul ℝ (-A.1), smul_neg, neg_smul, smul_neg,
     neg_neg, smul_smul]
   norm_num
+
 theorem surjective_spTangentConstraintLin {l m : Type*} [DecidableEq l] [DecidableEq m]
     [Fintype l] [Finite m] {X : Matrix (l ⊕ l) (m ⊕ m) ℝ}
     (hX : X ∈ symplecticStiefel m l ℝ) :

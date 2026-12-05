@@ -61,6 +61,7 @@ variable {C : Type*} [Category* C] {R X : C} {p₁ p₂ : R ⟶ X}
 /-- In any symmetric relation `p₁, p₂ : R ⟶ X`, `s : R ⟶ R` is an involution (`s ≫ s = 𝟙 R`). -/
 @[reassoc (attr := simp)] theorem SymmetricRelation.s_comp_s (e : SymmetricRelation p₁ p₂) :
     e.s ≫ e.s = 𝟙 R := e.right_cancellation _ _ (by simp) (by simp)
+
 /-- The symmetry involution of an internal symmetric relation packaged as an automorphism. -/
 @[expose, simps] def SymmetricRelation.symmIso
     (e : _root_.CategoryTheory.SymmetricRelation p₁ p₂) : R ≅ R :=
@@ -252,25 +253,32 @@ private lemma prop_iff_of_stable (P : MorphismProperty Scheme.{u}) [P.IsStableUn
 /-- `p₁` is finite iff `p₂` is finite. -/
 theorem isFinite_iff_of_isEquivalenceRelation : IsFinite p₁ ↔ IsFinite p₂ :=
   prop_iff_of_stable p₁ p₂ @IsFinite
+
 /-- `p₁` is flat iff `p₂` is flat. -/
 theorem flat_iff_of_isEquivalenceRelation : Flat p₁ ↔ Flat p₂ := prop_iff_of_stable p₁ p₂ @Flat
+
 /-- `p₁` is locally of finite presentation iff `p₂` is locally of finite presentation. -/
 theorem locallyOfFinitePresentation_iff_of_isEquivalenceRelation :
     LocallyOfFinitePresentation p₁ ↔ LocallyOfFinitePresentation p₂ :=
   prop_iff_of_stable p₁ p₂ @LocallyOfFinitePresentation
+
 /-- `p₁` is étale iff `p₂` is étale. -/
 theorem etale_iff_of_isEquivalenceRelation : Etale p₁ ↔ Etale p₂ := prop_iff_of_stable p₁ p₂ @Etale
+
 /-- `p₁` is smooth iff `p₂` is smooth. -/
 theorem smooth_iff_of_isEquivalenceRelation : Smooth p₁ ↔ Smooth p₂ :=
   prop_iff_of_stable p₁ p₂ @Smooth
+
 /-- `p₁` is unramified iff `p₂` is unramified. -/
 theorem unramified_iff_of_isEquivalenceRelation :
     TauCeti.AlgebraicGeometry.Unramified p₁ ↔ TauCeti.AlgebraicGeometry.Unramified p₂ :=
   prop_iff_of_stable p₁ p₂ @TauCeti.AlgebraicGeometry.Unramified
+
 /-- `p₁` is formally unramified iff `p₂` is formally unramified. -/
 theorem formallyUnramified_iff_of_isEquivalenceRelation :
     FormallyUnramified p₁ ↔ FormallyUnramified p₂ :=
   prop_iff_of_stable p₁ p₂ @FormallyUnramified
+
 /-- `p₁` is surjective iff `p₂` is surjective. -/
 theorem surjective_iff_of_isEquivalenceRelation : Surjective p₁ ↔ Surjective p₂ :=
   PaperLib.CategoryTheory.IsEquivalenceRelation.morphismProperty_iff
@@ -311,6 +319,7 @@ theorem universally_effectiveEpi_affineCoequalizerπ :
 /-- Quotient object of `universallyEffectiveEquivalenceRelation` is `affineCoequalizer`. -/
 @[simp] theorem universallyEffectiveEquivalenceRelation_B :
     (universallyEffectiveEquivalenceRelation p₁ p₂).B = p₁.affineCoequalizer p₂ := rfl
+
 /-- Quotient projection of `universallyEffectiveEquivalenceRelation` is `affineCoequalizerπ`. -/
 @[simp] theorem universallyEffectiveEquivalenceRelation_π :
     (universallyEffectiveEquivalenceRelation p₁ p₂).π = p₁.affineCoequalizerπ p₂ := rfl
@@ -318,6 +327,7 @@ theorem universally_effectiveEpi_affineCoequalizerπ :
 /-- Any finite locally free equivalence relation on an affine scheme is effective. -/
 theorem isEffectiveEquivalenceRelation_of_isAffine : IsEffectiveEquivalenceRelation p₁ p₂ :=
   ⟨⟨effectiveEquivalenceRelation p₁ p₂⟩⟩
+
 /-- Any finite locally free equivalence relation on an affine scheme is universally effective. -/
 theorem isUniversallyEffectiveEquivalenceRelation_of_isAffine :
     IsUniversallyEffectiveEquivalenceRelation p₁ p₂ :=
@@ -327,6 +337,7 @@ theorem isUniversallyEffectiveEquivalenceRelation_of_isAffine :
 noncomputable def affineCoequalizerDesc {Z : Scheme.{u}} (f : X ⟶ Z) (hf : p₁ ≫ f = p₂ ≫ f) :
     p₁.affineCoequalizer p₂ ⟶ Z :=
   (p₁.isColimitAffineCoequalizerCofork p₂).desc (Cofork.ofπ f hf)
+
 /-- Universal factorization property of `affineCoequalizerDesc` through `affineCoequalizerπ`. -/
 @[reassoc (attr := simp)] theorem affineCoequalizerπ_desc {Z : Scheme.{u}} (f : X ⟶ Z)
     (hf : p₁ ≫ f = p₂ ≫ f) :
@@ -352,11 +363,13 @@ noncomputable def affineCoequalizerHomEquiv (Z : Scheme.{u}) :
   invFun f := affineCoequalizerDesc p₁ p₂ f.1 f.2
   left_inv _ := affineCoequalizer_hom_ext p₁ p₂ (affineCoequalizerπ_desc p₁ p₂ _ _)
   right_inv f := Subtype.ext (affineCoequalizerπ_desc p₁ p₂ f.1 f.2)
+
 /-- Underlying morphism of `affineCoequalizerHomEquiv p₁ p₂ Z g` is precomposition with `π`. -/
 @[simp, grind =] theorem affineCoequalizerHomEquiv_apply_coe {Z : Scheme.{u}}
     (g : p₁.affineCoequalizer p₂ ⟶ Z) :
     ((affineCoequalizerHomEquiv p₁ p₂ Z g : {f : X ⟶ Z // p₁ ≫ f = p₂ ≫ f}) : X ⟶ Z) =
       p₁.affineCoequalizerπ p₂ ≫ g := by rfl
+
 /-- Inverse of `affineCoequalizerHomEquiv` is given by `affineCoequalizerDesc`. -/
 @[simp, grind =] theorem affineCoequalizerHomEquiv_symm_apply {Z : Scheme.{u}}
     (f : {f : X ⟶ Z // p₁ ≫ f = p₂ ≫ f}) :
@@ -391,6 +404,7 @@ noncomputable def affineCoequalizerFppfHomEquiv
     ((p₁.isColimitFppfYonedaAffineCoequalizerCofork p₂).fac _ WalkingParallelPair.one)
   right_inv _ := Subtype.ext
     ((p₁.isColimitFppfYonedaAffineCoequalizerCofork p₂).fac _ WalkingParallelPair.one)
+
 /-- Underlying sheaf morphism of `affineCoequalizerFppfHomEquiv p₁ p₂ g`. -/
 @[simp, grind =] theorem affineCoequalizerFppfHomEquiv_apply_coe
     {F : Sheaf _root_.AlgebraicGeometry.Scheme.fppfTopology (Type u)}
@@ -453,14 +467,17 @@ private lemma prop_affineCoequalizerπ_iff (P : MorphismProperty Scheme.{u})
 /-- Faithfully flat descent for étaleness of `p₁.affineCoequalizerπ p₂`. -/
 @[grind =] theorem etale_affineCoequalizerπ_iff :
     Etale (p₁.affineCoequalizerπ p₂) ↔ Etale p₁ := prop_affineCoequalizerπ_iff p₁ p₂ @Etale
+
 /-- Faithfully flat descent for smoothness of `p₁.affineCoequalizerπ p₂`. -/
 @[grind =] theorem smooth_affineCoequalizerπ_iff :
     Smooth (p₁.affineCoequalizerπ p₂) ↔ Smooth p₁ := prop_affineCoequalizerπ_iff p₁ p₂ @Smooth
+
 /-- Faithfully flat descent for unramifiedness of `p₁.affineCoequalizerπ p₂`. -/
 @[grind =] theorem unramified_affineCoequalizerπ_iff :
     TauCeti.AlgebraicGeometry.Unramified (p₁.affineCoequalizerπ p₂) ↔
       TauCeti.AlgebraicGeometry.Unramified p₁ :=
   prop_affineCoequalizerπ_iff p₁ p₂ @TauCeti.AlgebraicGeometry.Unramified
+
 /-- Faithfully flat descent for formal unramifiedness of `p₁.affineCoequalizerπ p₂`. -/
 @[grind =] theorem formallyUnramified_affineCoequalizerπ_iff :
     FormallyUnramified (p₁.affineCoequalizerπ p₂) ↔ FormallyUnramified p₁ :=
@@ -488,6 +505,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 theorem finite_baseChange [Module.Finite A B] :
     Module.Finite (C' ⊗[(algebraMap A B).eqLocus t] A)
       ((C' ⊗[(algebraMap A B).eqLocus t] A) ⊗[A] B) := inferInstance
+
 /-- Projectivity of `B` over `A` is preserved on `B' = A' ⊗[A] B` over `A' = C' ⊗[C] A`. -/
 theorem projective_baseChange [Module.Projective A B] :
     Module.Projective (C' ⊗[(algebraMap A B).eqLocus t] A)
@@ -525,16 +543,19 @@ noncomputable def baseChangeTarget :
       simp only [_root_.RingHom.comp_apply, hc]
       rw [← IsScalarTower.algebraMap_apply _ C' A', IsScalarTower.algebraMap_apply _ A A',
         ← IsScalarTower.algebraMap_apply A A' B', IsScalarTower.algebraMap_apply A B B'])
+
 /-- Action of `baseChangeTarget t C'` on a pure tensor `c' ⊗ₜ a`. -/
 @[simp, grind =] theorem baseChangeTarget_tmul (c' : C') (a : A) :
     baseChangeTarget t C' (c' ⊗ₜ a) = (c' ⊗ₜ 1) ⊗ₜ t a := by
   simp [baseChangeTarget, Algebra.TensorProduct.algebraMap_apply,
     Algebra.TensorProduct.right_algebraMap_apply, Algebra.TensorProduct.tmul_mul_tmul]
+
 /-- Compatibility of `baseChangeTarget t C'` with the right `A`-algebra map. -/
 @[simp] theorem baseChangeTarget_comp_algebraMap_right :
     (baseChangeTarget t C').comp (algebraMap A (C' ⊗[(algebraMap A B).eqLocus t] A)) =
       (algebraMap B ((C' ⊗[(algebraMap A B).eqLocus t] A) ⊗[A] B)).comp t := by
   ext a; simp [Algebra.TensorProduct.right_algebraMap_apply, ← Algebra.TensorProduct.one_def]
+
 /-- Compatibility of `baseChangeTarget t C'` with the left `C'`-algebra map. -/
 @[simp] theorem baseChangeTarget_comp_algebraMap_left :
     (baseChangeTarget t C').comp (algebraMap C' (C' ⊗[(algebraMap A B).eqLocus t] A)) =
@@ -559,6 +580,7 @@ noncomputable def eqLocusBaseChangeEquiv [Module.Flat ((algebraMap A B).eqLocus 
   (RingEquiv.ofBijective (algebraMap C' A').rangeRestrict ⟨fun _ _ hxy ↦
     hinj (congrArg Subtype.val hxy), (algebraMap C' A').rangeRestrict_surjective⟩).trans
     (RingEquiv.subringCongr hR'.symm)
+
 /-- Underlying tensor of `eqLocusBaseChangeEquiv t C' c'` is `c' ⊗ₜ 1`. -/
 @[simp, grind =] theorem coe_eqLocusBaseChangeEquiv_apply
     [Module.Flat ((algebraMap A B).eqLocus t) C'] (c' : C') :
@@ -567,6 +589,7 @@ noncomputable def eqLocusBaseChangeEquiv [Module.Flat ((algebraMap A B).eqLocus 
           ((C' ⊗[(algebraMap A B).eqLocus t] A) ⊗[A] B)).eqLocus (baseChangeTarget t C')) :
       C' ⊗[(algebraMap A B).eqLocus t] A) =
       algebraMap C' (C' ⊗[(algebraMap A B).eqLocus t] A) c' := by rfl
+
 /-- Applying `algebraMap C' _` to `(eqLocusBaseChangeEquiv t C').symm x` recovers `x`. -/
 theorem algebraMap_eqLocusBaseChangeEquiv_symm_apply
     [Module.Flat ((algebraMap A B).eqLocus t) C']
@@ -575,6 +598,7 @@ theorem algebraMap_eqLocusBaseChangeEquiv_symm_apply
     algebraMap C' (C' ⊗[(algebraMap A B).eqLocus t] A)
       ((eqLocusBaseChangeEquiv t C').symm x) = (x : C' ⊗[(algebraMap A B).eqLocus t] A) := by
   rw [← coe_eqLocusBaseChangeEquiv_apply t C', RingEquiv.apply_symm_apply]
+
 /-- Pure tensor form of `(eqLocusBaseChangeEquiv t C').symm x ⊗ₜ 1 = x`. -/
 @[simp, grind =] theorem eqLocusBaseChangeEquiv_symm_tmul_one
     [Module.Flat ((algebraMap A B).eqLocus t) C']
@@ -650,20 +674,25 @@ private lemma specMap_tensor_props (C A : Type u) [CommRing C] [CommRing A] [Alg
 
 /-- Base ring `C = F_2[U]` of the purely inseparable degree-`2` cover `U ↦ T^2` over `ZMod 2`. -/
 def FrobSquareBase : Type := Polynomial (ZMod 2)
+
 /-- Commutative ring structure on `FrobSquareBase`. -/
 noncomputable instance instCommRingFrobSquareBase : CommRing FrobSquareBase :=
   inferInstanceAs (CommRing (Polynomial (ZMod 2)))
+
 /-- Nontriviality of `FrobSquareBase`. -/
 instance instNontrivialFrobSquareBase : Nontrivial FrobSquareBase :=
   inferInstanceAs (Nontrivial (Polynomial (ZMod 2)))
+
 /-- Canonical ring equivalence identifying `FrobSquareBase` with `Polynomial (ZMod 2)`. -/
 noncomputable def frobSquareBaseEquiv : FrobSquareBase ≃+* Polynomial (ZMod 2) :=
   RingEquiv.refl (Polynomial (ZMod 2))
+
 /-- Purely inseparable degree-`2` `FrobSquareBase`-algebra on `Polynomial (ZMod 2)` (`U ↦ T^2`). -/
 noncomputable instance instAlgebraFrobSquareBase :
     Algebra FrobSquareBase (Polynomial (ZMod 2)) :=
   ((Polynomial.aeval (Polynomial.X ^ 2 : Polynomial (ZMod 2))).toRingHom.comp
     frobSquareBaseEquiv.toRingHom).toAlgebra
+
 /-- Evaluation of `algebraMap FrobSquareBase (Polynomial (ZMod 2))` via $X \mapsto X^2$. -/
 theorem algebraMap_frobSquareBase_apply (p : FrobSquareBase) :
     algebraMap FrobSquareBase (Polynomial (ZMod 2)) p =
@@ -723,20 +752,26 @@ noncomputable def frobSquareBasis :
               aeval_monomial, algebraMap_eq, ← pow_mul, mul_assoc, ← pow_succ,
               C_mul_X_pow_eq_monomial]]
           exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
+
 /-- The `0`-th basis element of `frobSquareBasis` is `1`. -/
 @[simp] theorem frobSquareBasis_zero : frobSquareBasis 0 = 1 := by simp [frobSquareBasis]
+
 /-- The `1`-st basis element of `frobSquareBasis` is `Polynomial.X`. -/
 @[simp] theorem frobSquareBasis_one : frobSquareBasis 1 = Polynomial.X := by simp [frobSquareBasis]
+
 /-- `Polynomial (ZMod 2)` is free over `FrobSquareBase`. -/
 instance instModuleFreeFrobSquare : Module.Free FrobSquareBase (Polynomial (ZMod 2)) :=
   Module.Free.of_basis frobSquareBasis
+
 /-- `Polynomial (ZMod 2)` is module-finite over `FrobSquareBase`. -/
 instance instModuleFiniteFrobSquare : Module.Finite FrobSquareBase (Polynomial (ZMod 2)) :=
   Module.Finite.of_basis frobSquareBasis
+
 /-- `Polynomial (ZMod 2)` is projective over `FrobSquareBase`. -/
 instance instModuleProjectiveFrobSquare :
     Module.Projective FrobSquareBase (Polynomial (ZMod 2)) :=
   Module.Projective.of_basis frobSquareBasis
+
 /-- `Polynomial (ZMod 2)` is faithfully flat over `FrobSquareBase`. -/
 instance instModuleFaithfullyFlatFrobSquare :
     Module.FaithfullyFlat FrobSquareBase (Polynomial (ZMod 2)) := inferInstance
@@ -747,6 +782,7 @@ noncomputable def frobSquareFst :
       Spec (.of (Polynomial (ZMod 2))) :=
   Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
     Polynomial (ZMod 2) →+* Polynomial (ZMod 2) ⊗[FrobSquareBase] Polynomial (ZMod 2)))
+
 /-- Second projection `Spec (A ⊗[C] A) ⟶ Spec A` of the inseparable witness over `ZMod 2`. -/
 noncomputable def frobSquareSnd :
     Spec (.of (Polynomial (ZMod 2) ⊗[FrobSquareBase] Polynomial (ZMod 2))) ⟶
@@ -754,30 +790,37 @@ noncomputable def frobSquareSnd :
   Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeRight :
     Polynomial (ZMod 2) →ₐ[FrobSquareBase]
       Polynomial (ZMod 2) ⊗[FrobSquareBase] Polynomial (ZMod 2)).toRingHom)
+
 /-- Unfolding lemma for `frobSquareFst`. -/
 theorem frobSquareFst_def :
     frobSquareFst = Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
       Polynomial (ZMod 2) →+* Polynomial (ZMod 2) ⊗[FrobSquareBase] Polynomial (ZMod 2))) := by rfl
+
 /-- Unfolding lemma for `frobSquareSnd`. -/
 theorem frobSquareSnd_def :
     frobSquareSnd = Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeRight :
       Polynomial (ZMod 2) →ₐ[FrobSquareBase]
         Polynomial (ZMod 2) ⊗[FrobSquareBase] Polynomial (ZMod 2)).toRingHom) := by rfl
+
 /-- `(frobSquareFst, frobSquareSnd)` forms an internal equivalence relation in `Scheme`. -/
 instance isEquivalenceRelation_frobSquare :
     IsEquivalenceRelation frobSquareFst frobSquareSnd :=
   isEquivalenceRelation_specMap_iff.mpr
     (RingHom.isSpecEquivRel_tensorProduct FrobSquareBase (Polynomial (ZMod 2)))
+
 /-- `frobSquareFst` is finite. -/
 instance isFinite_frobSquare_fst : IsFinite frobSquareFst :=
   (specMap_tensor_props FrobSquareBase (Polynomial (ZMod 2))).1
+
 /-- `frobSquareFst` is flat. -/
 instance flat_frobSquare_fst : Flat frobSquareFst :=
   (specMap_tensor_props FrobSquareBase (Polynomial (ZMod 2))).2.1
+
 /-- `frobSquareFst` is locally of finite presentation. -/
 instance locallyOfFinitePresentation_frobSquare_fst :
     LocallyOfFinitePresentation frobSquareFst :=
   (specMap_tensor_props FrobSquareBase (Polynomial (ZMod 2))).2.2
+
 /-- `(frobSquareFst, frobSquareSnd)` over `ZMod 2` is universally effective. -/
 theorem isUniversallyEffectiveEquivalenceRelation_frobSquare :
     IsUniversallyEffectiveEquivalenceRelation frobSquareFst frobSquareSnd :=
@@ -808,6 +851,7 @@ noncomputable def frobSquareAffineCoequalizerIso :
     frobSquareFst.affineCoequalizer frobSquareSnd ≅ Spec (.of FrobSquareBase) :=
   (frobSquareFst.isColimitAffineCoequalizerCofork frobSquareSnd).coconePointUniqueUpToIso
     isColimitSpecFrobSquare
+
 /-- Compatibility of `frobSquareAffineCoequalizerIso` with the Frobenius-square quotient map. -/
 @[reassoc (attr := simp)] theorem frobSquare_affineCoequalizerπ_comp_iso_hom :
     frobSquareFst.affineCoequalizerπ frobSquareSnd ≫ frobSquareAffineCoequalizerIso.hom =
@@ -902,6 +946,7 @@ theorem X_notMem_range_algebraMap_frobSquareBase :
     (Polynomial.X : Polynomial (ZMod 2)) ∉
       Set.range (algebraMap FrobSquareBase (Polynomial (ZMod 2))) := by
   rintro ⟨p, hp⟩; have h1 := (coeff_frobSquare p 0).2; rw [hp] at h1; simp at h1
+
 /-- `(algebraMap FrobSquareBase (Polynomial (ZMod 2))).range` is a proper subring of
 `Polynomial (ZMod 2)`, ruling out any group-quotient realization over `FrobSquareBase`. -/
 theorem range_algebraMap_frobSquareBase_ne_top :
@@ -915,33 +960,42 @@ noncomputable def ratProdFst :
     Spec (.of ((ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ))) ⟶ Spec (.of (ℚ × ℚ)) :=
   Spec.map (CommRingCat.ofHom
     (Algebra.TensorProduct.includeLeftRingHom : (ℚ × ℚ) →+* (ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ)))
+
 /-- Second projection `Spec ((ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ)) ⟶ Spec (ℚ × ℚ)` of the split étale witness. -/
 noncomputable def ratProdSnd :
     Spec (.of ((ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ))) ⟶ Spec (.of (ℚ × ℚ)) :=
   Spec.map (CommRingCat.ofHom
     (Algebra.TensorProduct.includeRight : (ℚ × ℚ) →ₐ[ℚ] (ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ)).toRingHom)
+
 /-- Unfolding lemma for `ratProdFst`. -/
 theorem ratProdFst_def :
     ratProdFst = Spec.map (CommRingCat.ofHom
       (Algebra.TensorProduct.includeLeftRingHom : (ℚ × ℚ) →+* (ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ))) := by rfl
+
 /-- Unfolding lemma for `ratProdSnd`. -/
 theorem ratProdSnd_def :
     ratProdSnd = Spec.map (CommRingCat.ofHom
       (Algebra.TensorProduct.includeRight : (ℚ × ℚ) →ₐ[ℚ] (ℚ × ℚ) ⊗[ℚ] (ℚ × ℚ)).toRingHom) := by rfl
+
 /-- `(ratProdFst, ratProdSnd)` forms an internal equivalence relation in `Scheme`. -/
 instance isEquivalenceRelation_ratProd : IsEquivalenceRelation ratProdFst ratProdSnd :=
   isEquivalenceRelation_specMap_iff.mpr (RingHom.isSpecEquivRel_tensorProduct ℚ (ℚ × ℚ))
+
 /-- `ratProdFst` is finite. -/
 instance isFinite_ratProd_fst : IsFinite ratProdFst := (specMap_tensor_props ℚ (ℚ × ℚ)).1
+
 /-- `ratProdFst` is flat. -/
 instance flat_ratProd_fst : Flat ratProdFst := (specMap_tensor_props ℚ (ℚ × ℚ)).2.1
+
 /-- `ratProdFst` is locally of finite presentation. -/
 instance locallyOfFinitePresentation_ratProd_fst : LocallyOfFinitePresentation ratProdFst :=
   (specMap_tensor_props ℚ (ℚ × ℚ)).2.2
+
 /-- Positive witness: `(ratProdFst, ratProdSnd)` on `Spec (ℚ × ℚ)` is universally effective. -/
 theorem isUniversallyEffectiveEquivalenceRelation_ratProd :
     IsUniversallyEffectiveEquivalenceRelation ratProdFst ratProdSnd :=
   Scheme.Hom.isUniversallyEffectiveEquivalenceRelation_of_isAffine ratProdFst ratProdSnd
+
 /-- Positive witness: the quotient projection of `(ratProdFst, ratProdSnd)` is étale. -/
 theorem etale_ratProd_affineCoequalizerπ :
     Etale (ratProdFst.affineCoequalizerπ ratProdSnd) := by

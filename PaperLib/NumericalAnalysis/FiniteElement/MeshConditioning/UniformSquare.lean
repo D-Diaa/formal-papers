@@ -53,9 +53,11 @@ section SquareDomainAndMesh
 /-- Open axis-aligned planar square `(a 0, a 0 + L) × (a 1, a 1 + L)` in `TaylorHood.Vec2`. -/
 def squareOpen (a : TaylorHood.Vec2) (L : ℝ) : Set TaylorHood.Vec2 :=
   {x | x 0 ∈ Set.Ioo (a 0) (a 0 + L) ∧ x 1 ∈ Set.Ioo (a 1) (a 1 + L)}
+
 theorem squareOpen_def (a : TaylorHood.Vec2) (L : ℝ) :
     squareOpen a L = {x | x 0 ∈ Set.Ioo (a 0) (a 0 + L) ∧ x 1 ∈ Set.Ioo (a 1) (a 1 + L)} := by
   rfl
+
 @[simp, grind =] theorem mem_squareOpen_iff (a : TaylorHood.Vec2) (L : ℝ) (x : TaylorHood.Vec2) :
     x ∈ squareOpen a L ↔ x 0 ∈ Set.Ioo (a 0) (a 0 + L) ∧ x 1 ∈ Set.Ioo (a 1) (a 1 + L) := by
   rfl
@@ -63,9 +65,11 @@ theorem squareOpen_def (a : TaylorHood.Vec2) (L : ℝ) :
 /-- Closed axis-aligned planar square `[a 0, a 0 + L] × [a 1, a 1 + L]` in `TaylorHood.Vec2`. -/
 def squareClosed (a : TaylorHood.Vec2) (L : ℝ) : Set TaylorHood.Vec2 :=
   {x | x 0 ∈ Set.Icc (a 0) (a 0 + L) ∧ x 1 ∈ Set.Icc (a 1) (a 1 + L)}
+
 theorem squareClosed_def (a : TaylorHood.Vec2) (L : ℝ) :
     squareClosed a L = {x | x 0 ∈ Set.Icc (a 0) (a 0 + L) ∧ x 1 ∈ Set.Icc (a 1) (a 1 + L)} := by
   rfl
+
 @[simp, grind =] theorem mem_squareClosed_iff (a : TaylorHood.Vec2) (L : ℝ) (x : TaylorHood.Vec2) :
     x ∈ squareClosed a L ↔ x 0 ∈ Set.Icc (a 0) (a 0 + L) ∧ x 1 ∈ Set.Icc (a 1) (a 1 + L) := by
   rfl
@@ -73,23 +77,29 @@ theorem squareClosed_def (a : TaylorHood.Vec2) (L : ℝ) :
 /-- Specialization of `squareOpen` at `a = 0, L = 1` to `TaylorHood.unitSquareOpen`. -/
 theorem squareOpen_zero_one : squareOpen 0 1 = TaylorHood.unitSquareOpen := by
   ext x; simp [squareOpen_def]
+
 /-- Specialization of `squareClosed` at `a = 0, L = 1` to `TaylorHood.unitSquareClosed`. -/
 theorem squareClosed_zero_one : squareClosed 0 1 = TaylorHood.unitSquareClosed := by
   ext x; simp [squareClosed_def]
+
 /-- Every open axis-aligned square `squareOpen a L` is open in `TaylorHood.Vec2`. -/
 theorem isOpen_squareOpen (a : TaylorHood.Vec2) (L : ℝ) : IsOpen (squareOpen a L) :=
   (isOpen_Ioo.preimage (PiLp.continuous_apply 2 _ (0 : Fin 2))).inter
     (isOpen_Ioo.preimage (PiLp.continuous_apply 2 _ (1 : Fin 2)))
+
 /-- Every open axis-aligned square `squareOpen a L` is measurable in `TaylorHood.Vec2`. -/
 theorem measurableSet_squareOpen (a : TaylorHood.Vec2) (L : ℝ) :
     MeasurableSet (squareOpen a L) := (isOpen_squareOpen a L).measurableSet
+
 /-- Every closed axis-aligned square `squareClosed a L` is closed in `TaylorHood.Vec2`. -/
 theorem isClosed_squareClosed (a : TaylorHood.Vec2) (L : ℝ) : IsClosed (squareClosed a L) :=
   (isClosed_Icc.preimage (PiLp.continuous_apply 2 _ (0 : Fin 2))).inter
     (isClosed_Icc.preimage (PiLp.continuous_apply 2 _ (1 : Fin 2)))
+
 /-- Every closed axis-aligned square `squareClosed a L` is measurable in `TaylorHood.Vec2`. -/
 theorem measurableSet_squareClosed (a : TaylorHood.Vec2) (L : ℝ) :
     MeasurableSet (squareClosed a L) := (isClosed_squareClosed a L).measurableSet
+
 /-- Inclusion `squareOpen a L ⊆ squareClosed a L`. -/
 theorem squareOpen_subset_squareClosed (a : TaylorHood.Vec2) (L : ℝ) :
     squareOpen a L ⊆ squareClosed a L :=
@@ -101,13 +111,17 @@ noncomputable def squareScaleEquiv (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L) 
     TaylorHood.Vec2 ≃ᵃ[ℝ] TaylorHood.Vec2 :=
   AffineEquiv.mk' (fun y ↦ a + L • y)
     (Units.mk0 L hL.ne' • LinearEquiv.refl ℝ TaylorHood.Vec2) 0 (fun y ↦ by simp [add_comm])
+
 @[simp, grind =] theorem squareScaleEquiv_apply (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (y : TaylorHood.Vec2) : squareScaleEquiv a hL y = a + L • y := by rfl
+
 @[simp, grind =] theorem squareScaleEquiv_symm_apply (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (x : TaylorHood.Vec2) : (squareScaleEquiv a hL).symm x = L⁻¹ • (x - a) :=
   (squareScaleEquiv a hL).symm_apply_eq.mpr (by simp [smul_smul, mul_inv_cancel₀ hL.ne'])
+
 @[simp, grind =] theorem squareScaleEquiv_linear_apply (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (v : TaylorHood.Vec2) : (squareScaleEquiv a hL).linear v = L • v := by rfl
+
 theorem squareScaleEquiv_zero_one :
     squareScaleEquiv 0 zero_lt_one = AffineEquiv.refl ℝ TaylorHood.Vec2 := by ext y; simp
 
@@ -119,6 +133,7 @@ theorem squareScaleEquiv_image_unitSquareOpen (a : TaylorHood.Vec2) {L : ℝ} (h
   simp only [TaylorHood.mem_unitSquareOpen_iff, mem_squareOpen_iff, squareScaleEquiv_apply,
     PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, mem_Ioo, lt_add_iff_pos_right,
     mul_pos_iff_of_pos_left hL, add_lt_add_iff_left, mul_lt_iff_lt_one_right hL]
+
 /-- `squareScaleEquiv a hL` maps `TaylorHood.unitSquareClosed` onto `squareClosed a L`. -/
 theorem squareScaleEquiv_image_unitSquareClosed (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L) :
     squareScaleEquiv a hL '' TaylorHood.unitSquareClosed = squareClosed a L := by
@@ -127,6 +142,7 @@ theorem squareScaleEquiv_image_unitSquareClosed (a : TaylorHood.Vec2) {L : ℝ} 
   simp only [TaylorHood.mem_unitSquareClosed_iff, mem_squareClosed_iff, squareScaleEquiv_apply,
     PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, mem_Icc, le_add_iff_nonneg_right,
     mul_nonneg_iff_of_pos_left hL, add_le_add_iff_left, mul_le_iff_le_one_right hL]
+
 /-- For `0 < L`, the topological closure of `squareOpen a L` is `squareClosed a L`. -/
 @[simp] theorem closure_squareOpen (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L) :
     closure (squareOpen a L) = squareClosed a L := by
@@ -154,12 +170,14 @@ private lemma volume_coord_box_vec2 (s₀ s₁ : Set ℝ) (hs₀ : MeasurableSet
   rw [squareOpen_def, volume_coord_box_vec2 _ _ measurableSet_Ioo measurableSet_Ioo,
     Real.volume_Ioo, Real.volume_Ioo, add_sub_cancel_left, add_sub_cancel_left,
     ← ENNReal.ofReal_mul hL.le, sq]
+
 /-- For `0 < L`, `squareClosed a L` has planar Lebesgue measure `ENNReal.ofReal (L ^ 2)`. -/
 @[simp] theorem volume_squareClosed (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L) :
     (volume : Measure TaylorHood.Vec2) (squareClosed a L) = ENNReal.ofReal (L ^ 2) := by
   rw [squareClosed_def, volume_coord_box_vec2 _ _ measurableSet_Icc measurableSet_Icc,
     Real.volume_Icc, Real.volume_Icc, add_sub_cancel_left, add_sub_cancel_left,
     ← ENNReal.ofReal_mul hL.le, sq]
+
 /-- For `0 < L`, `squareClosed a L \ squareOpen a L` has planar Lebesgue measure zero. -/
 theorem volume_squareClosed_diff_squareOpen (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L) :
     (volume : Measure TaylorHood.Vec2) (squareClosed a L \ squareOpen a L) = 0 := by
@@ -174,16 +192,20 @@ noncomputable def squareScaleTri (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
   T.map (squareScaleEquiv a hL).toAffineMap
     (show Function.Injective (squareScaleEquiv a hL).toAffineMap from
       (squareScaleEquiv a hL).injective)
+
 @[simp, grind =] theorem squareScaleTri_points (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (T : Affine.Triangle ℝ TaylorHood.Vec2) (k : Fin 3) :
     (squareScaleTri a hL T).points k = a + L • T.points k := by rfl
+
 @[simp] theorem closedInterior_squareScaleTri (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (T : Affine.Triangle ℝ TaylorHood.Vec2) :
     (squareScaleTri a hL T).closedInterior = squareScaleEquiv a hL '' T.closedInterior :=
   Affine.Simplex.closedInterior_map _ _
+
 theorem squareScaleTri_injective (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L) :
     Function.Injective (squareScaleTri a hL) := fun _ _ h ↦
   Affine.Simplex.ext fun k ↦ (squareScaleEquiv a hL).injective (congrArg (fun T ↦ T.points k) h)
+
 theorem squareScaleTri_zero_one (T : Affine.Triangle ℝ TaylorHood.Vec2) :
     squareScaleTri 0 zero_lt_one T = T := Affine.Simplex.ext fun _ ↦ by simp
 
@@ -191,14 +213,17 @@ theorem squareScaleTri_zero_one (T : Affine.Triangle ℝ TaylorHood.Vec2) :
 noncomputable def squareLowerTri (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) (i j : Fin N) : Affine.Triangle ℝ TaylorHood.Vec2 :=
   squareScaleTri a hL (TaylorHood.lowerTri N hN i j)
+
 /-- Upper-left triangle of cell `(i, j)` in `uniformSquareMesh a hL N hN`. -/
 noncomputable def squareUpperTri (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) (i j : Fin N) : Affine.Triangle ℝ TaylorHood.Vec2 :=
   squareScaleTri a hL (TaylorHood.upperTri N hN i j)
+
 @[simp] theorem squareLowerTri_points (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) (i j : Fin N) (k : Fin 3) :
     (squareLowerTri a hL N hN i j).points k =
       a + L • (TaylorHood.lowerTri N hN i j).points k := by rfl
+
 @[simp] theorem squareUpperTri_points (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) (i j : Fin N) (k : Fin 3) :
     (squareUpperTri a hL N hN i j).points k =
@@ -209,19 +234,23 @@ transporting `TaylorHood.uniformTriMesh N hN` via `squareScaleEquiv a hL`. -/
 noncomputable def uniformSquareMesh (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) : Finset (Affine.Triangle ℝ TaylorHood.Vec2) :=
   (TaylorHood.uniformTriMesh N hN).map ⟨squareScaleTri a hL, squareScaleTri_injective a hL⟩
+
 theorem mem_uniformSquareMesh_iff (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     {N : ℕ} (hN : 0 < N) {K : Affine.Triangle ℝ TaylorHood.Vec2} :
     K ∈ uniformSquareMesh a hL N hN ↔
       ∃ T ∈ TaylorHood.uniformTriMesh N hN, squareScaleTri a hL T = K := by
   exact Finset.mem_map
+
 theorem squareLowerTri_mem_uniformSquareMesh (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     {N : ℕ} (hN : 0 < N) (i j : Fin N) :
     squareLowerTri a hL N hN i j ∈ uniformSquareMesh a hL N hN :=
   (mem_uniformSquareMesh_iff a hL hN).mpr ⟨_, TaylorHood.lowerTri_mem_uniformTriMesh hN i j, rfl⟩
+
 theorem squareUpperTri_mem_uniformSquareMesh (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     {N : ℕ} (hN : 0 < N) (i j : Fin N) :
     squareUpperTri a hL N hN i j ∈ uniformSquareMesh a hL N hN :=
   (mem_uniformSquareMesh_iff a hL hN).mpr ⟨_, TaylorHood.upperTri_mem_uniformTriMesh hN i j, rfl⟩
+
 /-- Cell-decomposition characterization of membership in `uniformSquareMesh a hL N hN`. -/
 theorem mem_uniformSquareMesh_iff_lower_or_upper (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     {N : ℕ} (hN : 0 < N) {K : Affine.Triangle ℝ TaylorHood.Vec2} :
@@ -245,6 +274,7 @@ section ConformityAndInvariants
 theorem uniformSquareMesh_nonempty (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) : (uniformSquareMesh a hL N hN).Nonempty :=
   Finset.map_nonempty.mpr (TaylorHood.uniformTriMesh_nonempty N hN)
+
 /-- Exact triangle count: `uniformSquareMesh a hL N hN` has cardinality `2 * N ^ 2`. -/
 @[simp] theorem card_uniformSquareMesh (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) : (uniformSquareMesh a hL N hN).card = 2 * N ^ 2 := by
@@ -457,6 +487,7 @@ theorem isShapeRegularMesh2D_uniformSquareMesh (a : TaylorHood.Vec2) {L : ℝ} (
     IsShapeRegularMesh2D (uniformSquareMesh a hL N hN) (Real.sqrt 2 - 1) :=
   ⟨sqrt_two_regularity_bounds.1, fun _ hK ↦
     (two_mul_simplexInradius_div_diam_of_mem_uniformSquareMesh hK).ge⟩
+
 /-- `uniformSquareMesh a hL N hN` is `((2 - √2) / 2)`-shape-regular. -/
 theorem isShapeRegularMesh2D_uniformSquareMesh_half (a : TaylorHood.Vec2) {L : ℝ} (hL : 0 < L)
     (N : ℕ) (hN : 0 < N) :
@@ -471,17 +502,20 @@ theorem uniformSquareMesh_zero_one (N : ℕ) (hN : 0 < N) :
   ext K; rw [mem_uniformSquareMesh_iff]
   exact ⟨fun ⟨T, hT, hTK⟩ ↦ by rwa [← hTK, squareScaleTri_zero_one],
     fun hK ↦ ⟨K, hK, squareScaleTri_zero_one K⟩⟩
+
 /-- `TaylorHood.uniformTriMesh N hN` on `[0, 1]²` is `1`-quasi-uniform. -/
 theorem isQuasiUniformMesh2D_uniformTriMesh (N : ℕ) (hN : 0 < N) :
     IsQuasiUniformMesh2D (TaylorHood.uniformTriMesh N hN)
       (TaylorHood.uniformTriMesh_nonempty N hN) 1 := by
   simpa [uniformSquareMesh_zero_one] using
     isQuasiUniformMesh2D_uniformSquareMesh 0 zero_lt_one N hN
+
 /-- `TaylorHood.uniformTriMesh N hN` on `[0, 1]²` is `(√2 - 1)`-shape-regular. -/
 theorem isShapeRegularMesh2D_uniformTriMesh (N : ℕ) (hN : 0 < N) :
     IsShapeRegularMesh2D (TaylorHood.uniformTriMesh N hN) (Real.sqrt 2 - 1) := by
   simpa [uniformSquareMesh_zero_one] using
     isShapeRegularMesh2D_uniformSquareMesh 0 zero_lt_one N hN
+
 /-- `TaylorHood.uniformTriMesh N hN` on `[0, 1]²` is `((2 - √2) / 2)`-shape-regular. -/
 theorem isShapeRegularMesh2D_uniformTriMesh_half (N : ℕ) (hN : 0 < N) :
     IsShapeRegularMesh2D (TaylorHood.uniformTriMesh N hN) ((2 - Real.sqrt 2) / 2) := by
@@ -490,22 +524,30 @@ theorem isShapeRegularMesh2D_uniformTriMesh_half (N : ℕ) (hN : 0 < N) :
 
 /-- Open symmetric planar square `(-1, 1)²` in `TaylorHood.Vec2`. -/
 def symSquareOpen : Set TaylorHood.Vec2 := squareOpen (TaylorHood.vec2 (-1) (-1)) 2
+
 theorem symSquareOpen_def : symSquareOpen = squareOpen (TaylorHood.vec2 (-1) (-1)) 2 := by rfl
+
 @[simp, grind =] theorem mem_symSquareOpen_iff (x : TaylorHood.Vec2) :
     x ∈ symSquareOpen ↔ x 0 ∈ Set.Ioo (-1 : ℝ) 1 ∧ x 1 ∈ Set.Ioo (-1 : ℝ) 1 := by
   simp [symSquareOpen_def, show (-1 : ℝ) + 2 = 1 by norm_num]
+
 /-- Closed symmetric planar square `[-1, 1]²` in `TaylorHood.Vec2`. -/
 def symSquareClosed : Set TaylorHood.Vec2 := squareClosed (TaylorHood.vec2 (-1) (-1)) 2
+
 theorem symSquareClosed_def : symSquareClosed = squareClosed (TaylorHood.vec2 (-1) (-1)) 2 := by
   rfl
+
 @[simp, grind =] theorem mem_symSquareClosed_iff (x : TaylorHood.Vec2) :
     x ∈ symSquareClosed ↔ x 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ x 1 ∈ Set.Icc (-1 : ℝ) 1 := by
   simp [symSquareClosed_def, show (-1 : ℝ) + 2 = 1 by norm_num]
+
 /-- `symSquareOpen` is open in `TaylorHood.Vec2`. -/
 theorem isOpen_symSquareOpen : IsOpen symSquareOpen := isOpen_squareOpen _ _
+
 /-- Topological closure of `symSquareOpen` is `symSquareClosed`. -/
 @[simp] theorem closure_symSquareOpen : closure symSquareOpen = symSquareClosed :=
   closure_squareOpen _ two_pos
+
 /-- Boundary `symSquareClosed \ symSquareOpen` of `(-1, 1)²` has planar Lebesgue measure zero. -/
 theorem volume_symSquareClosed_diff_symSquareOpen :
     (volume : Measure TaylorHood.Vec2) (symSquareClosed \ symSquareOpen) = 0 :=
@@ -515,31 +557,39 @@ theorem volume_symSquareClosed_diff_symSquareOpen :
 noncomputable def uniformSymSquareMesh (N : ℕ) (hN : 0 < N) :
     Finset (Affine.Triangle ℝ TaylorHood.Vec2) :=
   uniformSquareMesh (TaylorHood.vec2 (-1) (-1)) two_pos N hN
+
 theorem uniformSymSquareMesh_def (N : ℕ) (hN : 0 < N) :
     uniformSymSquareMesh N hN = uniformSquareMesh (TaylorHood.vec2 (-1) (-1)) two_pos N hN := by
   rfl
+
 /-- `uniformSymSquareMesh N hN` is nonempty whenever `0 < N`. -/
 theorem uniformSymSquareMesh_nonempty (N : ℕ) (hN : 0 < N) :
     (uniformSymSquareMesh N hN).Nonempty := uniformSquareMesh_nonempty _ two_pos N hN
+
 /-- `uniformSymSquareMesh N hN` contains `2 * N ^ 2` triangles. -/
 @[simp] theorem card_uniformSymSquareMesh (N : ℕ) (hN : 0 < N) :
     (uniformSymSquareMesh N hN).card = 2 * N ^ 2 := card_uniformSquareMesh _ two_pos N hN
+
 /-- `uniformSymSquareMesh N hN` is a conforming triangulation of `symSquareOpen`. -/
 theorem isConformingTriangulation2D_uniformSymSquareMesh (N : ℕ) (hN : 0 < N) :
     TaylorHood.IsConformingTriangulation2D symSquareOpen (uniformSymSquareMesh N hN) :=
   isConformingTriangulation2D_uniformSquareMesh _ two_pos N hN
+
 /-- Exact mesh diameter `2 * √2 / N` of `uniformSymSquareMesh N hN` on `[-1, 1]²`. -/
 @[simp] theorem simplexMeshDiam_uniformSymSquareMesh (N : ℕ) (hN : 0 < N) :
     simplexMeshDiam (uniformSymSquareMesh N hN) = 2 * Real.sqrt 2 / N := by
   rw [uniformSymSquareMesh_def, simplexMeshDiam_uniformSquareMesh]; ring
+
 /-- `uniformSymSquareMesh N hN` on `[-1, 1]²` is `1`-quasi-uniform. -/
 theorem isQuasiUniformMesh2D_uniformSymSquareMesh (N : ℕ) (hN : 0 < N) :
     IsQuasiUniformMesh2D (uniformSymSquareMesh N hN) (uniformSymSquareMesh_nonempty N hN) 1 :=
   isQuasiUniformMesh2D_uniformSquareMesh _ two_pos N hN
+
 /-- `uniformSymSquareMesh N hN` on `[-1, 1]²` is `(√2 - 1)`-shape-regular. -/
 theorem isShapeRegularMesh2D_uniformSymSquareMesh (N : ℕ) (hN : 0 < N) :
     IsShapeRegularMesh2D (uniformSymSquareMesh N hN) (Real.sqrt 2 - 1) :=
   isShapeRegularMesh2D_uniformSquareMesh _ two_pos N hN
+
 /-- `uniformSymSquareMesh N hN` on `[-1, 1]²` is `((2 - √2) / 2)`-shape-regular. -/
 theorem isShapeRegularMesh2D_uniformSymSquareMesh_half (N : ℕ) (hN : 0 < N) :
     IsShapeRegularMesh2D (uniformSymSquareMesh N hN) ((2 - Real.sqrt 2) / 2) :=

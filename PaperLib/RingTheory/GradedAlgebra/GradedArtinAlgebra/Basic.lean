@@ -77,11 +77,14 @@ variable {R : Type u} [CommRing R] {Λ : Type u} [Ring Λ] [Algebra R Λ] {𝒜 
 
 scoped instance instHasFiniteBiproducts : HasFiniteBiproducts (GradedModuleCat.{u} 𝒜) :=
   HasFiniteBiproducts.of_hasFiniteProducts
+
 scoped instance instHasBinaryBiproducts : HasBinaryBiproducts (GradedModuleCat.{u} 𝒜) :=
   hasBinaryBiproducts_of_finite_biproducts _
+
 scoped instance instPreservesBinaryBiproductsToModuleCat :
     PreservesBinaryBiproducts (toModuleCat.{u} (𝒜 := 𝒜)) :=
   preservesBinaryBiproducts_of_preservesBinaryProducts _
+
 scoped instance instPreservesBiproductsToModuleCat (J : Type) [Finite J] :
     PreservesBiproductsOfShape J (toModuleCat.{u} (𝒜 := 𝒜)) :=
   preservesBiproductsOfShape_of_preservesProductsOfShape _

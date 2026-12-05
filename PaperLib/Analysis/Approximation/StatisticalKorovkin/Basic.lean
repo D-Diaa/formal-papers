@@ -175,18 +175,26 @@ instance instInf : Min (BoundedFun Y) where
     · rw [inf_eq_right.mpr h]; exact (hCg y).trans (le_max_right _ _)⟩
 
 @[simp, grind =] theorem coe_zero (y : Y) : ((0 : BoundedFun Y) : Y → ℝ) y = 0 := rfl
+
 @[simp, grind =] theorem coe_one (y : Y) : ((1 : BoundedFun Y) : Y → ℝ) y = 1 := rfl
+
 @[simp, grind =] theorem coe_neg (f : BoundedFun Y) (y : Y) : (-f : BoundedFun Y) y = -f y := rfl
+
 @[simp, grind =] theorem coe_add (f g : BoundedFun Y) (y : Y) :
     (f + g : BoundedFun Y) y = f y + g y := rfl
+
 @[simp, grind =] theorem coe_sub (f g : BoundedFun Y) (y : Y) :
     (f - g : BoundedFun Y) y = f y - g y := rfl
+
 @[simp, grind =] theorem coe_smul (c : ℝ) (f : BoundedFun Y) (y : Y) :
     (c • f : BoundedFun Y) y = c * f y := rfl
+
 @[simp, grind =] theorem coe_mul (f g : BoundedFun Y) (y : Y) :
     (f * g : BoundedFun Y) y = f y * g y := rfl
+
 @[simp, grind =] theorem coe_sup (f g : BoundedFun Y) (y : Y) :
     (f ⊔ g : BoundedFun Y) y = f y ⊔ g y := rfl
+
 @[simp, grind =] theorem coe_inf (f g : BoundedFun Y) (y : Y) :
     (f ⊓ g : BoundedFun Y) y = f y ⊓ g y := rfl
 

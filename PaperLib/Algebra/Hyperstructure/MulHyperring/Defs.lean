@@ -63,58 +63,77 @@ variable {G : Type*} [HyperMul G]
 
 /-- Left element-to-set hypermultiplication `x ∘ B = ⋃ b ∈ B, hmul x b`. -/
 @[expose] def hmulLeft (x : G) (B : Set G) : Set G := Hyperop.hopLeft HyperMul.hmul x B
+
 lemma hmulLeft_def (x : G) (B : Set G) : hmulLeft x B = Hyperop.hopLeft HyperMul.hmul x B := rfl
 
 /-- Right set-to-element hypermultiplication `A ∘ y = ⋃ a ∈ A, hmul a y`. -/
 @[expose] def hmulRight (A : Set G) (y : G) : Set G := Hyperop.hopRight HyperMul.hmul A y
+
 lemma hmulRight_def (A : Set G) (y : G) : hmulRight A y = Hyperop.hopRight HyperMul.hmul A y := rfl
 
 /-- Setwise hypermultiplication `A ∘ B = ⋃ a ∈ A, ⋃ b ∈ B, hmul a b`. -/
 @[expose] def hmulSet (A B : Set G) : Set G := Hyperop.hopSet HyperMul.hmul A B
+
 lemma hmulSet_def (A B : Set G) : hmulSet A B = Hyperop.hopSet HyperMul.hmul A B := rfl
 
 @[grind =] lemma mem_hmulLeft_iff {x z : G} {B : Set G} :
     z ∈ hmulLeft x B ↔ ∃ b ∈ B, z ∈ HyperMul.hmul x b := Hyperop.mem_hopLeft_iff
+
 @[grind =] lemma mem_hmulRight_iff {A : Set G} {y z : G} :
     z ∈ hmulRight A y ↔ ∃ a ∈ A, z ∈ HyperMul.hmul a y := Hyperop.mem_hopRight_iff
+
 @[grind =] lemma mem_hmulSet_iff {A B : Set G} {z : G} :
     z ∈ hmulSet A B ↔ ∃ a ∈ A, ∃ b ∈ B, z ∈ HyperMul.hmul a b := Hyperop.mem_hopSet_iff
 
 @[simp] lemma hmulLeft_empty (x : G) : hmulLeft x ∅ = ∅ := Hyperop.hopLeft_empty HyperMul.hmul x
+
 @[simp] lemma hmulRight_empty (y : G) : hmulRight ∅ y = ∅ := Hyperop.hopRight_empty HyperMul.hmul y
+
 @[simp] lemma hmulSet_empty_left (B : Set G) : hmulSet ∅ B = ∅ :=
   Hyperop.hopSet_empty_left HyperMul.hmul B
+
 @[simp] lemma hmulSet_empty_right (A : Set G) : hmulSet A ∅ = ∅ :=
   Hyperop.hopSet_empty_right HyperMul.hmul A
+
 @[simp, grind =] lemma hmulSet_singleton_left (x : G) (B : Set G) :
     hmulSet {x} B = hmulLeft x B := Hyperop.hopSet_singleton_left HyperMul.hmul x B
+
 @[simp, grind =] lemma hmulSet_singleton_right (A : Set G) (y : G) :
     hmulSet A {y} = hmulRight A y := Hyperop.hopSet_singleton_right HyperMul.hmul A y
+
 @[simp, grind =] lemma hmulLeft_singleton (x b : G) : hmulLeft x {b} = HyperMul.hmul x b :=
   Hyperop.hopLeft_singleton HyperMul.hmul x b
+
 @[simp, grind =] lemma hmulRight_singleton (a y : G) : hmulRight {a} y = HyperMul.hmul a y :=
   Hyperop.hopRight_singleton HyperMul.hmul a y
+
 lemma hmulSet_singleton_singleton (x y : G) : hmulSet {x} {y} = HyperMul.hmul x y :=
   Hyperop.hopSet_singleton_singleton HyperMul.hmul x y
 
 lemma hmulLeft_mono {x : G} {B₁ B₂ : Set G} (hB : B₁ ⊆ B₂) : hmulLeft x B₁ ⊆ hmulLeft x B₂ :=
   Hyperop.hopLeft_mono hB
+
 lemma hmulRight_mono {A₁ A₂ : Set G} {y : G} (hA : A₁ ⊆ A₂) : hmulRight A₁ y ⊆ hmulRight A₂ y :=
   Hyperop.hopRight_mono hA
+
 lemma hmulSet_mono {A₁ A₂ B₁ B₂ : Set G} (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) :
     hmulSet A₁ B₁ ⊆ hmulSet A₂ B₂ := Hyperop.hopSet_mono hA hB
+
 lemma hmul_subset_hmulSet {a b : G} {A B : Set G} (ha : a ∈ A) (hb : b ∈ B) :
     HyperMul.hmul a b ⊆ hmulSet A B := fun _ hz ↦ mem_hmulSet_iff.mpr ⟨a, ha, b, hb, hz⟩
 
 lemma hmulLeft_union (x : G) (B₁ B₂ : Set G) :
     hmulLeft x (B₁ ∪ B₂) = hmulLeft x B₁ ∪ hmulLeft x B₂ :=
   Hyperop.hopLeft_union HyperMul.hmul x B₁ B₂
+
 lemma hmulRight_union (A₁ A₂ : Set G) (y : G) :
     hmulRight (A₁ ∪ A₂) y = hmulRight A₁ y ∪ hmulRight A₂ y :=
   Hyperop.hopRight_union HyperMul.hmul A₁ A₂ y
+
 lemma hmulSet_union_left (A₁ A₂ B : Set G) :
     hmulSet (A₁ ∪ A₂) B = hmulSet A₁ B ∪ hmulSet A₂ B :=
   Hyperop.hopSet_union_left HyperMul.hmul A₁ A₂ B
+
 lemma hmulSet_union_right (A B₁ B₂ : Set G) :
     hmulSet A (B₁ ∪ B₂) = hmulSet A B₁ ∪ hmulSet A B₂ :=
   Hyperop.hopSet_union_right HyperMul.hmul A B₁ B₂
@@ -146,8 +165,10 @@ a multiplicative identity. -/
   | b :: l => hmulLeft a (hmulList1 b l)
 
 @[simp, grind =] lemma hmulList1_nil (a : G) : hmulList1 a [] = {a} := rfl
+
 @[simp, grind =] lemma hmulList1_cons (a b : G) (l : List G) :
     hmulList1 a (b :: l) = hmulLeft a (hmulList1 b l) := rfl
+
 lemma hmulList1_singleton (a b : G) : hmulList1 a [b] = HyperMul.hmul a b := by simp
 
 end HyperMulLiftings
@@ -164,9 +185,12 @@ when `1 ∘ x ≠ {x}`. -/
   | n + 2 => hmulLeft x (hpow x (n + 1))
 
 @[simp, grind =] lemma hpow_zero (x : G) : hpow x 0 = {1} := rfl
+
 @[simp, grind =] lemma hpow_one (x : G) : hpow x 1 = {x} := rfl
+
 @[simp, grind =] lemma hpow_succ_succ (x : G) (n : ℕ) :
     hpow x (n + 2) = hmulLeft x (hpow x (n + 1)) := rfl
+
 lemma hpow_two (x : G) : hpow x 2 = HyperMul.hmul x x := by simp
 
 /-- Positive-exponent recursion `hpow x (n + 1) = hmulLeft x (hpow x n)` for `0 < n`. -/
@@ -189,9 +213,12 @@ theorem hpow_succ_pos {x : G} {n : ℕ} (hn : 0 < n) : hpow x (n + 1) = hmulLeft
   | n + 2 => hmulSet A (hpowSet A (n + 1))
 
 @[simp, grind =] lemma hpowSet_zero (A : Set G) : hpowSet A 0 = {1} := rfl
+
 @[simp, grind =] lemma hpowSet_one (A : Set G) : hpowSet A 1 = A := rfl
+
 @[simp, grind =] lemma hpowSet_succ_succ (A : Set G) (n : ℕ) :
     hpowSet A (n + 2) = hmulSet A (hpowSet A (n + 1)) := rfl
+
 lemma hpowSet_two (A : Set G) : hpowSet A 2 = hmulSet A A := by simp
 
 /-- Positive-exponent recursion `hpowSet A (n + 1) = hmulSet A (hpowSet A n)` for `0 < n`. -/
@@ -585,10 +612,13 @@ variable [IsZeroAbsorbing G]
 
 /-- Left zero absorption `0 ∘ x = {0}` under `[IsZeroAbsorbing G]`. -/
 @[simp] theorem zero_hmul (x : G) : HyperMul.hmul (0 : G) x = {0} := IsZeroAbsorbing.zero_hmul x
+
 /-- Right zero absorption `x ∘ 0 = {0}` under `[IsZeroAbsorbing G]`. -/
 @[simp] theorem hmul_zero (x : G) : HyperMul.hmul x (0 : G) = {0} := IsZeroAbsorbing.hmul_zero x
+
 /-- Membership `0 ∈ 0 ∘ x` under `[IsZeroAbsorbing G]`. -/
 theorem zero_mem_zero_hmul (x : G) : (0 : G) ∈ HyperMul.hmul 0 x := by simp
+
 /-- Membership `0 ∈ x ∘ 0` under `[IsZeroAbsorbing G]`. -/
 theorem zero_mem_hmul_zero (x : G) : (0 : G) ∈ HyperMul.hmul x 0 := by simp
 
@@ -619,6 +649,7 @@ theorem one_mem_units : (1 : G) ∈ units G := isUnit_one
 
 /-- In any unital multiplicative hyperring, `0 ∈ 1 ∘ 0`. -/
 theorem zero_mem_one_hmul : (0 : G) ∈ HyperMul.hmul 1 0 := mem_one_hmul 0
+
 /-- In any unital multiplicative hyperring, `0 ∈ 0 ∘ 1`. -/
 theorem zero_mem_hmul_one : (0 : G) ∈ HyperMul.hmul 0 1 := mem_hmul_one 0
 
@@ -785,12 +816,17 @@ instance instOneHomClass : OneHomClass (MulHyperringInclHom G₁ G₂) G₁ G₂
   map_one f := f.map_one'
 
 @[simp] theorem coe_toAddMonoidHom (f : MulHyperringInclHom G₁ G₂) : ⇑f.toAddMonoidHom = f := rfl
+
 theorem map_zero (f : MulHyperringInclHom G₁ G₂) : f 0 = 0 := _root_.map_zero f
+
 theorem map_add (f : MulHyperringInclHom G₁ G₂) (x y : G₁) : f (x + y) = f x + f y :=
   _root_.map_add f x y
+
 theorem map_neg (f : MulHyperringInclHom G₁ G₂) (x : G₁) : f (-x) = -f x := _root_.map_neg f x
+
 theorem map_sub (f : MulHyperringInclHom G₁ G₂) (x y : G₁) : f (x - y) = f x - f y :=
   _root_.map_sub f x y
+
 theorem map_one (f : MulHyperringInclHom G₁ G₂) : f 1 = 1 := _root_.map_one f
 
 /-- Inclusion compatibility `f '' (x ∘ y) ⊆ f x ∘ f y` of `MulHyperringInclHom`. -/
@@ -865,13 +901,19 @@ instance instOneHomClass : OneHomClass (MulHyperringHom G₁ G₂) G₁ G₂ whe
   map_one' := f.map_one'
 
 @[simp] theorem coe_toAddMonoidHom (f : MulHyperringHom G₁ G₂) : ⇑f.toAddMonoidHom = f := rfl
+
 @[simp] theorem coe_toInclHom (f : MulHyperringHom G₁ G₂) : ⇑f.toInclHom = f := rfl
+
 theorem map_zero (f : MulHyperringHom G₁ G₂) : f 0 = 0 := _root_.map_zero f
+
 theorem map_add (f : MulHyperringHom G₁ G₂) (x y : G₁) : f (x + y) = f x + f y :=
   _root_.map_add f x y
+
 theorem map_neg (f : MulHyperringHom G₁ G₂) (x : G₁) : f (-x) = -f x := _root_.map_neg f x
+
 theorem map_sub (f : MulHyperringHom G₁ G₂) (x y : G₁) : f (x - y) = f x - f y :=
   _root_.map_sub f x y
+
 theorem map_one (f : MulHyperringHom G₁ G₂) : f 1 = 1 := _root_.map_one f
 
 /-- Exact image preservation `f '' (x ∘ y) = f x ∘ f y` for `MulHyperringHom`. -/
@@ -979,26 +1021,37 @@ instance instOneHomClass : OneHomClass (MulHyperringEquiv G₁ G₂) G₁ G₂ w
   map_one' := e.map_one'
 
 @[simp] theorem coe_toAddEquiv (e : MulHyperringEquiv G₁ G₂) : ⇑e.toAddEquiv = e := rfl
+
 @[simp] theorem coe_toMulHyperringHom (e : MulHyperringEquiv G₁ G₂) :
     ⇑e.toMulHyperringHom = e := rfl
+
 theorem map_zero (e : MulHyperringEquiv G₁ G₂) : e 0 = 0 := _root_.map_zero e
+
 theorem map_add (e : MulHyperringEquiv G₁ G₂) (x y : G₁) : e (x + y) = e x + e y :=
   _root_.map_add e x y
+
 theorem map_neg (e : MulHyperringEquiv G₁ G₂) (x : G₁) : e (-x) = -e x := _root_.map_neg e x
+
 theorem map_sub (e : MulHyperringEquiv G₁ G₂) (x y : G₁) : e (x - y) = e x - e y :=
   _root_.map_sub e x y
+
 theorem map_one (e : MulHyperringEquiv G₁ G₂) : e 1 = 1 := _root_.map_one e
 
 @[simp, grind =] theorem image_hmul (e : MulHyperringEquiv G₁ G₂) (x y : G₁) :
     e '' HyperMul.hmul x y = HyperMul.hmul (e x) (e y) := e.map_hmul' x y
+
 @[simp] theorem image_hmulSet (e : MulHyperringEquiv G₁ G₂) (A B : Set G₁) :
     e '' hmulSet A B = hmulSet (e '' A) (e '' B) := e.toMulHyperringHom.image_hmulSet A B
+
 @[simp] theorem image_hmulLeft (e : MulHyperringEquiv G₁ G₂) (x : G₁) (B : Set G₁) :
     e '' hmulLeft x B = hmulLeft (e x) (e '' B) := e.toMulHyperringHom.image_hmulLeft x B
+
 @[simp] theorem image_hmulList1 (e : MulHyperringEquiv G₁ G₂) (a : G₁) (l : List G₁) :
     e '' hmulList1 a l = hmulList1 (e a) (l.map e) := e.toMulHyperringHom.image_hmulList1 a l
+
 @[simp] theorem image_hpow (e : MulHyperringEquiv G₁ G₂) (x : G₁) (n : ℕ) :
     e '' hpow x n = hpow (e x) n := e.toMulHyperringHom.image_hpow x n
+
 @[simp] theorem image_hpowSet (e : MulHyperringEquiv G₁ G₂) (A : Set G₁) (n : ℕ) :
     e '' hpowSet A n = hpowSet (e '' A) n := e.toMulHyperringHom.image_hpowSet A n
 
@@ -1027,6 +1080,7 @@ theorem map_one (e : MulHyperringEquiv G₁ G₂) : e 1 = 1 := _root_.map_one e
 
 @[simp, grind =] theorem symm_apply_apply (e : MulHyperringEquiv G₁ G₂) (x : G₁) :
     e.symm (e x) = x := e.toAddEquiv.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : MulHyperringEquiv G₁ G₂) (y : G₂) :
     e (e.symm y) = y := e.toAddEquiv.apply_symm_apply y
 

@@ -26,6 +26,7 @@ open Set Metric Topology Filter Complex
 open scoped Real
 
 private lemma sqrt3_pos_hj : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq_hj : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-! ### Section 2: Hexagonal Jordan domains and single boundary cycle -/

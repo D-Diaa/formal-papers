@@ -58,6 +58,7 @@ $Q_\mu^h(x, a) = r(x, a) - \mu\,c(x, a) + (K_a h)(x)$ at shadow price $\mu \in \
 def averageQValue (r c : X → A → ℝ) (K : A → (X → ℝ) →ₗ[ℝ] (X → ℝ)) (μ : ℝ) (h : X → ℝ) (x : X)
     (a : A) : ℝ :=
   netReward r c μ x a + K a h x
+
 /-- Definitional formula for `averageQValue r c K μ h`. -/
 lemma averageQValue_def (r c : X → A → ℝ) (K : A → (X → ℝ) →ₗ[ℝ] (X → ℝ)) (μ : ℝ) (h : X → ℝ) :
     averageQValue r c K μ h = fun x a ↦ netReward r c μ x a + K a h x := rfl

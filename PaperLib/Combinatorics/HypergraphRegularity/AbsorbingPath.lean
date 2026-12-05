@@ -12,11 +12,13 @@ theorem head?_ofFn_eq {α : Type*} {n : ℕ} (hn : 0 < n) (f : Fin n → α) :
   (List.ofFn f).head? = some (f ⟨0, hn⟩) := by
  have h1 : List.ofFn f ≠ [] := by intro h; have := congrArg List.length h; simp at this; omega
  rw [List.head?_eq_some_head h1, List.head_eq_getElem_zero, List.getElem_ofFn]
+
 theorem getLast?_ofFn_eq {α : Type*} {n : ℕ} (hn : 0 < n) (f : Fin n → α) :
   (List.ofFn f).getLast? = some (f ⟨n - 1, by omega⟩) := by
  have h1 : List.ofFn f ≠ [] := by intro h; have := congrArg List.length h; simp at this; omega
  rw [List.getLast?_eq_some_getLast h1, List.getLast_eq_getElem, List.getElem_ofFn]
  congr 2; exact Fin.ext (by dsimp; rw [List.length_ofFn])
+
 theorem nodup_ofFn_of_inj {α : Type*} {n : ℕ} {f : Fin n → α} (hf : Function.Injective f) :
   (List.ofFn f).Nodup := by
  rw [List.Nodup, List.pairwise_iff_getElem]
@@ -25,6 +27,7 @@ theorem nodup_ofFn_of_inj {α : Type*} {n : ℕ} {f : Fin n → α} (hf : Functi
  intro heq
  have := Fin.mk.inj (hf heq)
  omega
+
 theorem isChain_ofFn {α : Type*} {R : α → α → Prop} {n : ℕ} (f : Fin n → α)
   (h : ∀ (i : ℕ) (hi : i + 1 < n), R (f ⟨i, by omega⟩) (f ⟨i + 1, hi⟩)) :
   (List.ofFn f).IsChain R := by
@@ -33,6 +36,7 @@ theorem isChain_ofFn {α : Type*} {R : α → α → Prop} {n : ℕ} (f : Fin n 
  rw [List.length_ofFn] at hi
  rw [List.getElem_ofFn, List.getElem_ofFn]
  exact h i hi
+
 theorem pairwise_ofFn_of_ne {α : Type*} {R : α → α → Prop} {n : ℕ} (f : Fin n → α)
   (h : ∀ i j : Fin n, i ≠ j → R (f i) (f j)) :
   (List.ofFn f).Pairwise R := by
@@ -41,6 +45,7 @@ theorem pairwise_ofFn_of_ne {α : Type*} {R : α → α → Prop} {n : ℕ} (f :
  rw [List.length_ofFn] at hi hj
  rw [List.getElem_ofFn, List.getElem_ofFn]
  exact h ⟨i, hi⟩ ⟨j, hj⟩ (fun heq ↦ by have := congrArg Fin.val heq; dsimp at this; omega)
+
 private lemma l1 {α : Type*} {c : List α} (h2 : 2 ≤ c.length) {a b : α}
   (hh : c.head? = some a) (hl : c.getLast? = some b) :
   c = a :: (c.tail.dropLast ++ [b]) := by
@@ -57,6 +62,7 @@ private lemma l1 {α : Type*} {c : List α} (h2 : 2 ≤ c.length) {a b : α}
    exact h1
   simp only [List.tail_cons]
   rw [← h4, List.dropLast_append_getLast h3]
+
 private lemma l2 {α : Type*} {c : List α} (h5 : c.Nodup)
   (h2 : 2 ≤ c.length) {a b : α} (hh : c.head? = some a) (hl : c.getLast? = some b) :
   c.tail.dropLast.Nodup ∧ c.tail.dropLast.length = c.length - 2 ∧
@@ -72,6 +78,7 @@ private lemma l2 {α : Type*} {c : List α} (h5 : c.Nodup)
   ·rw [h3]; exact List.mem_cons_of_mem _ (List.mem_append_left _ hw)
   ·intro hwa; exact h1.1 (hwa ▸ List.mem_append_left _ hw)
   ·intro hwb; exact h1.2.2.2 w hw b (List.mem_singleton_self b) hwb
+
 private lemma l3 {V : Type*} (D : Digraph V) {p c q : List V}
   (hp : p ≠ []) (hq : q ≠ []) (h2 : 2 ≤ c.length)
   (ha : p.IsChain D.Adj) (hd : c.IsChain D.Adj) (hc : q.IsChain D.Adj)
@@ -118,6 +125,7 @@ private lemma l3 {V : Type*} (D : Digraph V) {p c q : List V}
   rw [List.getLast?_append_of_ne_nil _ (List.cons_ne_nil m ms)] at hx
   rw [List.head?_eq_some_head hq, Option.mem_def, Option.some.injEq] at hy
   exact hy ▸ h3.2.2 x hx b (by simp)
+
 theorem chain_flatten_of_links {V : Type*} (D : Digraph V) (L : List (List V))
   (hL_ne : L ≠ [])
   (hL_ok : ∀ p ∈ L, p ≠ [] ∧ p.Nodup ∧ p.IsChain D.Adj)
@@ -151,6 +159,7 @@ theorem chain_flatten_of_links {V : Type*} (D : Digraph V) (L : List (List V))
     exact h1.1 a ha b hb
    ·rw [List.head?_append_of_ne_nil _ hp_ne]; rfl
    ·rw [List.getLast?_append_of_ne_nil _ h7, h6]; simp
+
 theorem exists_greedy_inj_assign {α β : Type*}
   (b₀ : β) (U : Finset α) (avail : α → Finset β) (hcard : ∀ x ∈ U, #U ≤ #(avail x)) :
   ∃ f : α → β, (∀ x ∈ U, f x ∈ avail x) ∧ Set.InjOn f U := by
@@ -189,6 +198,7 @@ theorem exists_greedy_inj_assign {α β : Type*}
     have ha : y₂ ≠ x := fun h ↦ hxU' (h ▸ hy₂')
     rw [Function.update_of_ne h9, Function.update_of_ne ha] at heq
     exact h7 hy₁' hy₂' heq
+
 theorem hamilton_equiv_of_cycle_list {V : Type*} [Fintype V] (D : Digraph V)
   (L : List V) (hpos : 0 < Fintype.card V) (hnod : L.Nodup) (hlen : L.length = Fintype.card V)
   (hch : L.IsChain D.Adj) (hclose : ∀ a ∈ L.getLast?, ∀ b ∈ L.head?, D.Adj a b) :
@@ -229,6 +239,7 @@ theorem hamilton_equiv_of_cycle_list {V : Type*} [Fintype V] (D : Digraph V)
   have hadj := hclose _ h6 _ h5
   simp only [h9]
   exact hadj
+
 private lemma l4 {V : Type*} (D : Digraph V) {m : ℕ} (hm : 1 ≤ m)
   (g : Fin (2 * (2 * m + 1)) → V) (hO : Function.Injective g)
   (hV : ∀ i : Fin (2 * m + 1), D.Adj (g ⟨2 * i.val, by omega⟩) (g ⟨2 * i.val + 1, by omega⟩))
@@ -438,6 +449,7 @@ private lemma l4 {V : Type*} (D : Digraph V) {m : ℕ} (hm : 1 ≤ m)
      ↓reduceDIte]
     exact (Fin.ext (by dsimp only; omega) :
      j = ⟨2 * (j.val / 2 + m + 2 - m - 2), by omega⟩) ▸ hj
+
 private lemma l5 {V : Type*} [Fintype V]
   (D : Digraph V) [DecidableRel D.Adj] {η₀ τ ν : ℝ}
   (hA : 0 < ν) (hB : ν ≤ τ) (hC : 64 * τ ≤ η₀) (hz : η₀ ≤ 1 / 2)
@@ -514,6 +526,7 @@ private lemma l5 {V : Type*} [Fintype V]
      have hi' : i' < rest.length := by simpa using hi
      have hj' : j' < rest.length := by simpa using hj
      exact hn i' j' hi' hj' (by omega) w hwi hwj
+
 private lemma l6 {V : Type*} (D : Digraph V) {s : ℕ} (hs : 1 ≤ s)
   (blk : Fin s → List V) (C : Fin (s - 1) → List V)
   (he : ∀ i : Fin s, blk i ≠ [] ∧ (blk i).Nodup ∧ (blk i).IsChain D.Adj)
@@ -598,6 +611,7 @@ private lemma l6 {V : Type*} (D : Digraph V) {s : ℕ} (hs : 1 ≤ s)
  ·rintro (⟨i, hw⟩ | ⟨j, hw⟩)
   ·exact Or.inl ⟨i, by omega, hw⟩
   ·exact Or.inr ⟨j, by omega, hw⟩
+
 theorem exists_absorbing_path {η₀ τ ν : ℝ}
   (hν0 : 0 < ν) (hντ : ν ≤ τ) (hτη : 64 * τ ≤ η₀) (hη1 : η₀ ≤ 1 / 2) :
   ∃ (β : ℝ) (N_abs : ℕ), 0 < β ∧ β ≤ 1 ∧

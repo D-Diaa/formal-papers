@@ -43,9 +43,11 @@ $\overline{\mathbb{C}_+}$. -/
 def IsHerglotzNevanlinna (V : ℂ → ℂ) : Prop :=
   AnalyticOnNhd ℂ V {z : ℂ | z.im ≠ 0} ∧ (∀ z : ℂ, z.im ≠ 0 → V (conj z) = conj (V z)) ∧
     (∀ z : ℂ, 0 < z.im → 0 ≤ (V z).im)
+
 theorem isHerglotzNevanlinna_def (V : ℂ → ℂ) : IsHerglotzNevanlinna V =
     (AnalyticOnNhd ℂ V {z : ℂ | z.im ≠ 0} ∧ (∀ z : ℂ, z.im ≠ 0 → V (conj z) = conj (V z)) ∧
       (∀ z : ℂ, 0 < z.im → 0 ≤ (V z).im)) := by rfl
+
 @[simp, grind =] theorem isHerglotzNevanlinna_iff {V : ℂ → ℂ} : IsHerglotzNevanlinna V ↔
     AnalyticOnNhd ℂ V {z : ℂ | z.im ≠ 0} ∧ (∀ z : ℂ, z.im ≠ 0 → V (conj z) = conj (V z)) ∧
       (∀ z : ℂ, 0 < z.im → 0 ≤ (V z).im) := Iff.rfl
@@ -54,12 +56,16 @@ namespace IsHerglotzNevanlinna
 variable {V W : ℂ → ℂ}
 
 lemma analyticOnNhd (hV : IsHerglotzNevanlinna V) : AnalyticOnNhd ℂ V {z : ℂ | z.im ≠ 0} := hV.1
+
 lemma map_conj (hV : IsHerglotzNevanlinna V) {z : ℂ} (hz : z.im ≠ 0) :
     V (conj z) = conj (V z) := hV.2.1 z hz
+
 lemma im_nonneg (hV : IsHerglotzNevanlinna V) {z : ℂ} (hz : 0 < z.im) : 0 ≤ (V z).im := hV.2.2 z hz
+
 lemma im_nonpos (hV : IsHerglotzNevanlinna V) {z : ℂ} (hz : z.im < 0) : (V z).im ≤ 0 := by
   have h2 := hV.im_nonneg (show 0 < (conj z).im by simp [hz])
   rw [hV.map_conj hz.ne, conj_im] at h2; linarith
+
 lemma im_mul_im_nonneg (hV : IsHerglotzNevanlinna V) {z : ℂ} (hz : z.im ≠ 0) :
     0 ≤ z.im * (V z).im :=
   (lt_or_gt_of_ne hz).elim (fun h ↦ mul_nonneg_of_nonpos_of_nonpos h.le (hV.im_nonpos h))
@@ -70,6 +76,7 @@ theorem add (hV : IsHerglotzNevanlinna V) (hW : IsHerglotzNevanlinna W) :
     IsHerglotzNevanlinna (V + W) :=
   ⟨hV.analyticOnNhd.add hW.analyticOnNhd, fun z hz ↦ by simp [hV.map_conj hz, hW.map_conj hz],
     fun z hz ↦ by simp [add_nonneg (hV.im_nonneg hz) (hW.im_nonneg hz)]⟩
+
 /-- Herglotz–Nevanlinna functions are closed under nonnegative real scaling. -/
 theorem smul (hV : IsHerglotzNevanlinna V) {c : ℝ} (hc : 0 ≤ c) :
     IsHerglotzNevanlinna (fun z ↦ (c : ℂ) * V z) :=
@@ -100,6 +107,7 @@ theorem forall_im_pos_or_exists_const (hV : IsHerglotzNevanlinna V) :
           (integrable_nevanlinnaKernel hz ρ).im (le_antisymm hle (integral_nonneg fun _ ↦
             (hpk _).le))⟩
     · linarith [mul_pos (hb.lt_of_ne' hb0) hz, integral_nonneg (μ := ρ) fun x ↦ (hpk x).le]
+
 /-- Negative reciprocal `z ↦ -(V z)⁻¹` of a non-vanishing Herglotz–Nevanlinna function. -/
 theorem neg_inv (hV : IsHerglotzNevanlinna V) (hne : ∀ z : ℂ, 0 < z.im → V z ≠ 0) :
     IsHerglotzNevanlinna (fun z ↦ -(V z)⁻¹) :=
@@ -131,9 +139,11 @@ end IsHerglotzNevanlinna
 /-- Real constants are Herglotz–Nevanlinna functions. -/
 theorem isHerglotzNevanlinna_const (c : ℝ) : IsHerglotzNevanlinna (fun _ : ℂ ↦ (c : ℂ)) :=
   ⟨analyticOnNhd_const, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- The identity `z ↦ z` is a Herglotz–Nevanlinna function. -/
 theorem isHerglotzNevanlinna_id : IsHerglotzNevanlinna (fun z : ℂ ↦ z) :=
   ⟨analyticOnNhd_id, fun _ _ ↦ rfl, fun _ hz ↦ hz.le⟩
+
 /-- Witness that `z ↦ -z` is not Herglotz–Nevanlinna. -/
 theorem not_isHerglotzNevanlinna_neg : ¬ IsHerglotzNevanlinna (fun z : ℂ ↦ -z) := fun h ↦ by
   linarith [show (-I).im = -1 by simp, h.im_nonneg (z := I) (by simp)]
@@ -142,19 +152,26 @@ theorem not_isHerglotzNevanlinna_neg : ¬ IsHerglotzNevanlinna (fun z : ℂ ↦ 
 
 /-- The cut complex plane $\mathbb{C} \setminus [0, \infty)$. -/
 def extNonnegReals : Set ℂ := {z : ℂ | -z ∈ slitPlane}
+
 theorem extNonnegReals_def : extNonnegReals = {z : ℂ | -z ∈ slitPlane} := by rfl
+
 @[simp, grind =] theorem mem_extNonnegReals_iff {z : ℂ} :
     z ∈ extNonnegReals ↔ z.re < 0 ∨ z.im ≠ 0 := by
   simp [extNonnegReals, mem_slitPlane_iff]
+
 /-- `extNonnegReals` is the complement of the closed nonnegative real half-axis. -/
 theorem mem_extNonnegReals_iff_not_nonneg_real {z : ℂ} :
     z ∈ extNonnegReals ↔ ¬ (0 ≤ z.re ∧ z.im = 0) := by
   rw [mem_extNonnegReals_iff, not_and_or, not_le]
+
 theorem isOpen_extNonnegReals : IsOpen extNonnegReals := isOpen_slitPlane.preimage continuous_neg
+
 theorem ofReal_mem_extNonnegReals_of_neg {x : ℝ} (hx : x < 0) : (x : ℂ) ∈ extNonnegReals :=
   mem_extNonnegReals_iff.mpr (Or.inl (by simpa using hx))
+
 theorem mem_extNonnegReals_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : z ∈ extNonnegReals :=
   mem_extNonnegReals_iff.mpr (Or.inr hz)
+
 theorem ofReal_sub_ne_zero_of_mem_extNonnegReals {z : ℂ} (hz : z ∈ extNonnegReals) (t : ℝ≥0) :
     ((t : ℝ) : ℂ) - z ≠ 0 := by
   simpa [sub_eq_add_neg] using slitPlane_ne_zero (ofReal_add_mem_slitPlane hz t.coe_nonneg)
@@ -165,35 +182,43 @@ $\mathrm{Im}(z V(z)) / \mathrm{Im}(z) \ge 0$ on $\mathbb{C} \setminus \mathbb{R}
 def IsKacKreinStieltjes (V : ℂ → ℂ) : Prop :=
   IsHerglotzNevanlinna V ∧ AnalyticOnNhd ℂ V extNonnegReals ∧
     ∀ z : ℂ, z.im ≠ 0 → 0 ≤ (z * V z).im / z.im
+
 theorem isKacKreinStieltjes_def (V : ℂ → ℂ) : IsKacKreinStieltjes V =
     (IsHerglotzNevanlinna V ∧ AnalyticOnNhd ℂ V extNonnegReals ∧
       ∀ z : ℂ, z.im ≠ 0 → 0 ≤ (z * V z).im / z.im) := by rfl
+
 @[simp, grind =] theorem isKacKreinStieltjes_iff {V : ℂ → ℂ} : IsKacKreinStieltjes V ↔
     IsHerglotzNevanlinna V ∧ AnalyticOnNhd ℂ V extNonnegReals ∧
       ∀ z : ℂ, z.im ≠ 0 → 0 ≤ (z * V z).im / z.im := Iff.rfl
+
 /-- A nonnegative constant `γ` and Borel measure `ν` on `ℝ≥0` represent `V` on
 $\mathbb{C} \setminus [0, \infty)$ if `stieltjesWeight` is `ν`-integrable and
 $V(z) = \gamma + \int_{[0, \infty)} (t - z)^{-1} \, \mathrm{d}\nu(t)$. -/
 def RepresentsKacKreinStieltjes (γ : ℝ) (ν : Measure ℝ≥0) (V : ℂ → ℂ) : Prop :=
   0 ≤ γ ∧ Integrable stieltjesWeight ν ∧
     ∀ z : ℂ, z ∈ extNonnegReals → V z = (γ : ℂ) + ∫ t : ℝ≥0, (((t : ℝ) : ℂ) - z)⁻¹ ∂ν
+
 theorem representsKacKreinStieltjes_def (γ : ℝ) (ν : Measure ℝ≥0) (V : ℂ → ℂ) :
     RepresentsKacKreinStieltjes γ ν V = (0 ≤ γ ∧ Integrable stieltjesWeight ν ∧
       ∀ z : ℂ, z ∈ extNonnegReals →
         V z = (γ : ℂ) + ∫ t : ℝ≥0, (((t : ℝ) : ℂ) - z)⁻¹ ∂ν) := by rfl
+
 @[simp, grind =] theorem representsKacKreinStieltjes_iff {γ : ℝ} {ν : Measure ℝ≥0} {V : ℂ → ℂ} :
     RepresentsKacKreinStieltjes γ ν V ↔ 0 ≤ γ ∧ Integrable stieltjesWeight ν ∧
       ∀ z : ℂ, z ∈ extNonnegReals →
         V z = (γ : ℂ) + ∫ t : ℝ≥0, (((t : ℝ) : ℂ) - z)⁻¹ ∂ν := Iff.rfl
+
 /-- For `ν` with integrable Stieltjes weight and `z ∈ extNonnegReals`, `t ↦ (t - z)⁻¹` is
 `ν`-integrable. -/
 theorem integrable_sub_inv_of_mem_extNonnegReals {ν : Measure ℝ≥0}
     (hν : Integrable stieltjesWeight ν) {z : ℂ} (hz : z ∈ extNonnegReals) :
     Integrable (fun t : ℝ≥0 ↦ (((t : ℝ) : ℂ) - z)⁻¹) ν :=
   (integrable_inv_add_of_mem_slitPlane hν hz).congr (.of_forall fun _ ↦ by ring_nf)
+
 private lemma integrable_sub_inv_of_neg {ν : Measure ℝ≥0} (hν : Integrable stieltjesWeight ν)
     {x : ℝ} (hx : x < 0) : Integrable (fun t : ℝ≥0 ↦ ((t : ℝ) - x)⁻¹) ν := by
   simpa [sub_eq_add_neg, add_comm] using integrable_inv_add hν (neg_pos.mpr hx)
+
 private lemma stieltjesExtension_eq_formula {μ : Measure ℝ≥0} (hμ0 : μ {0} = 0)
     (hμ : Integrable stieltjesWeight μ) (a b : ℝ≥0) {w : ℂ} (hw : w ∈ slitPlane) :
     stieltjesExtension μ a b w =
@@ -211,10 +236,13 @@ private lemma stieltjesExtension_eq_formula {μ : Measure ℝ≥0} (hμ0 : μ {0
 namespace RepresentsKacKreinStieltjes
 variable {γ γ₁ γ₂ : ℝ} {ν ν₁ ν₂ : Measure ℝ≥0} {V : ℂ → ℂ}
 lemma nonneg_const (h : RepresentsKacKreinStieltjes γ ν V) : 0 ≤ γ := h.1
+
 lemma integrable_weight (h : RepresentsKacKreinStieltjes γ ν V) :
     Integrable stieltjesWeight ν := h.2.1
+
 lemma eq_add_integral (h : RepresentsKacKreinStieltjes γ ν V) {z : ℂ} (hz : z ∈ extNonnegReals) :
     V z = (γ : ℂ) + ∫ t : ℝ≥0, (((t : ℝ) : ℂ) - z)⁻¹ ∂ν := h.2.2 z hz
+
 /-- Bridge between a Kac–Krein representation and `TauCeti.stieltjesExtension` at `-z`. -/
 theorem eq_stieltjesExtension (h : RepresentsKacKreinStieltjes γ ν V) {z : ℂ}
     (hz : z ∈ extNonnegReals) :
@@ -254,6 +282,7 @@ theorem isKacKreinStieltjes (h : RepresentsKacKreinStieltjes γ ν V) : IsKacKre
     exact (lt_or_gt_of_ne hz).elim
       (fun hlt ↦ div_nonneg_of_nonpos (nonpos_of_mul_nonneg_right h1 hlt) hlt.le)
       fun hgt ↦ div_nonneg (nonneg_of_mul_nonneg_right h1 hgt) hgt.le
+
 /-- Exact imaginary part formula: `Im (V z) = Im z * ∫ (‖t - z‖²)⁻¹ ∂ν`. -/
 theorem im_eq (h : RepresentsKacKreinStieltjes γ ν V) {z : ℂ} (hz : z ∈ extNonnegReals) :
     (V z).im = z.im * ∫ t : ℝ≥0, (normSq (((t : ℝ) : ℂ) - z))⁻¹ ∂ν := by
@@ -261,9 +290,11 @@ theorem im_eq (h : RepresentsKacKreinStieltjes γ ν V) {z : ℂ} (hz : z ∈ ex
     ← integral_im (integrable_sub_inv_of_mem_extNonnegReals h.integrable_weight hz),
     ← integral_const_mul]
   exact integral_congr_ae (.of_forall fun _ ↦ by simp [div_eq_mul_inv])
+
 /-- A represented Kac–Krein function is real-valued on `(-∞, 0)`. -/
 theorem im_ofReal_eq_zero (h : RepresentsKacKreinStieltjes γ ν V) {x : ℝ} (hx : x < 0) :
     (V (x : ℂ)).im = 0 := by rw [h.im_eq (ofReal_mem_extNonnegReals_of_neg hx)]; simp
+
 /-- Real part formula on `(-∞, 0)`. -/
 theorem re_ofReal_eq (h : RepresentsKacKreinStieltjes γ ν V) {x : ℝ} (hx : x < 0) :
     (V (x : ℂ)).re = γ + ∫ t : ℝ≥0, ((t : ℝ) - x)⁻¹ ∂ν := by
@@ -273,6 +304,7 @@ theorem re_ofReal_eq (h : RepresentsKacKreinStieltjes γ ν V) {x : ℝ} (hx : x
   congr 1; exact integral_congr_ae (.of_forall fun t ↦ by
     dsimp only; rw [show ((t : ℝ) : ℂ) - (x : ℂ) = (((t : ℝ) - x : ℝ) : ℂ) by push_cast; rfl,
       ← ofReal_inv, RCLike.re_to_complex, ofReal_re])
+
 /-- `x ↦ (V x).re` is nondecreasing on `(-∞, 0)`. -/
 theorem monotoneOn_re_Iio_zero (h : RepresentsKacKreinStieltjes γ ν V) :
     MonotoneOn (fun x : ℝ ↦ (V (x : ℂ)).re) (Iio 0) := fun x hx y hy hxy ↦ by
@@ -280,6 +312,7 @@ theorem monotoneOn_re_Iio_zero (h : RepresentsKacKreinStieltjes γ ν V) :
   linarith [integral_mono (integrable_sub_inv_of_neg h.integrable_weight hx)
     (integrable_sub_inv_of_neg h.integrable_weight hy) fun t ↦
       inv_anti₀ (by linarith [t.coe_nonneg, mem_Iio.mp hy]) (by linarith)]
+
 /-- `x ↦ (V x).re` is strictly increasing on `(-∞, 0)` whenever `ν ≠ 0`. -/
 theorem strictMonoOn_re_Iio_zero (h : RepresentsKacKreinStieltjes γ ν V) (hν : ν ≠ 0) :
     StrictMonoOn (fun x : ℝ ↦ (V (x : ℂ)).re) (Iio 0) := fun x hx y hy hxy ↦ by
@@ -292,6 +325,7 @@ theorem strictMonoOn_re_Iio_zero (h : RepresentsKacKreinStieltjes γ ν V) (hν 
     hν (MeasureTheory.measure_eq_zero_of_integral_eq_zero_of_ae_pos (.of_forall hd) (hy'.sub hx')
       (le_antisymm hle (integral_nonneg fun t ↦ (hd t).le)))
   rw [integral_sub hy' hx'] at hgt; linarith
+
 /-- As `x → -∞`, `(V x).re → γ`. -/
 theorem tendsto_re_atBot (h : RepresentsKacKreinStieltjes γ ν V) :
     Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) atBot (𝓝 γ) := by
@@ -302,6 +336,7 @@ theorem tendsto_re_atBot (h : RepresentsKacKreinStieltjes γ ν V) :
   filter_upwards [eventually_lt_atBot (0 : ℝ)] with x hx
   simp only [Function.comp_apply, h.re_ofReal_eq hx]
   congr 1; exact integral_congr_ae (.of_forall fun _ ↦ by ring_nf)
+
 /-- **Uniqueness of the Kac–Krein representation.** -/
 protected theorem unique (h₁ : RepresentsKacKreinStieltjes γ₁ ν₁ V)
     (h₂ : RepresentsKacKreinStieltjes γ₂ ν₂ V) : γ₁ = γ₂ ∧ ν₁ = ν₂ := by
@@ -380,8 +415,10 @@ theorem isKacKreinStieltjes_iff_exists_representsKacKreinStieltjes {V : ℂ → 
 whose representing measure has infinite total mass $\nu([0, \infty)) = \infty$. -/
 def IsUnboundedStieltjes (V : ℂ → ℂ) : Prop :=
   ∃ (γ : ℝ) (ν : Measure ℝ≥0), RepresentsKacKreinStieltjes γ ν V ∧ ν univ = ⊤
+
 theorem isUnboundedStieltjes_def (V : ℂ → ℂ) : IsUnboundedStieltjes V =
     ∃ (γ : ℝ) (ν : Measure ℝ≥0), RepresentsKacKreinStieltjes γ ν V ∧ ν univ = ⊤ := by rfl
+
 @[simp, grind =] theorem isUnboundedStieltjes_iff {V : ℂ → ℂ} : IsUnboundedStieltjes V ↔
     ∃ (γ : ℝ) (ν : Measure ℝ≥0), RepresentsKacKreinStieltjes γ ν V ∧ ν univ = ⊤ := Iff.rfl
 namespace IsUnboundedStieltjes
@@ -389,6 +426,7 @@ variable {V : ℂ → ℂ}
 /-- Every function in `S₀(R)` belongs to the Kac–Krein class `S`. -/
 theorem isKacKreinStieltjes (hV : IsUnboundedStieltjes V) : IsKacKreinStieltjes V :=
   let ⟨_, _, hrep, _⟩ := hV; hrep.isKacKreinStieltjes
+
 /-- Every function in `S₀(R)` has strictly positive imaginary part on `ℂ_+`. -/
 theorem im_pos (hV : IsUnboundedStieltjes V) {z : ℂ} (hz : 0 < z.im) : 0 < (V z).im := by
   obtain ⟨γ, ν, hrep, htop⟩ := hV; have hze := mem_extNonnegReals_of_im_ne_zero hz.ne'
@@ -413,6 +451,7 @@ theorem RepresentsKacKreinStieltjes.mul_im_I_mul_eq {γ : ℝ} {ν : Measure ℝ
   exact integral_congr_ae (.of_forall fun t ↦ by
     dsimp only; rw [show normSq (((t : ℝ) : ℂ) - I * (y : ℂ)) = (t : ℝ) ^ 2 + y ^ 2 by
       simp [normSq_apply]; ring]; ring)
+
 /-- **Measure-free asymptotic characterization of `S₀(R)`.** `V ∈ S₀(R)` iff
 `y * Im V(i y) → +∞` as `y → +∞`. -/
 theorem isUnboundedStieltjes_iff_tendsto_mul_im_atTop {V : ℂ → ℂ} (hV : IsKacKreinStieltjes V) :
@@ -474,11 +513,14 @@ theorem isUnboundedStieltjes_iff_tendsto_mul_im_atTop {V : ℂ → ℂ} (hV : Is
 /-- The sectorial Pick kernel of angle `β` associated to `V : ℂ → ℂ`. -/
 def sectorialPickKernel (β : ℝ) (V : ℂ → ℂ) (z w : ℂ) : ℂ :=
   (z * V z - conj w * V (conj w)) / (z - conj w) - (Real.cot β : ℂ) * V (conj w) * V z
+
 theorem sectorialPickKernel_def (β : ℝ) (V : ℂ → ℂ) (z w : ℂ) : sectorialPickKernel β V z w =
     (z * V z - conj w * V (conj w)) / (z - conj w) - (Real.cot β : ℂ) * V (conj w) * V z := by rfl
+
 @[simp, grind =] theorem sectorialPickKernel_apply (β : ℝ) (V : ℂ → ℂ) (z w : ℂ) :
     sectorialPickKernel β V z w = (z * V z - conj w * V (conj w)) / (z - conj w) -
       (Real.cot β : ℂ) * V (conj w) * V z := by rfl
+
 /-- A Kac–Krein Stieltjes function belongs to $\mathcal{S}^\beta$ ($\beta \in (0, \pi/2)$) if its
 sectorial Pick kernel is positive semidefinite on $\mathbb{C}_+$. -/
 def IsSectorialStieltjes (β : ℝ) (V : ℂ → ℂ) : Prop :=
@@ -486,25 +528,30 @@ def IsSectorialStieltjes (β : ℝ) (V : ℂ → ℂ) : Prop :=
     ∀ (n : ℕ) (z : Fin n → ℂ), (∀ k, 0 < (z k).im) → ∀ (h : Fin n → ℂ),
       0 ≤ (∑ k : Fin n, ∑ l : Fin n,
         sectorialPickKernel β V (z k) (z l) * h k * conj (h l)).re
+
 theorem isSectorialStieltjes_def (β : ℝ) (V : ℂ → ℂ) : IsSectorialStieltjes β V =
     (β ∈ Ioo 0 (Real.pi / 2) ∧ IsKacKreinStieltjes V ∧
       ∀ (n : ℕ) (z : Fin n → ℂ), (∀ k, 0 < (z k).im) → ∀ (h : Fin n → ℂ),
         0 ≤ (∑ k : Fin n, ∑ l : Fin n,
           sectorialPickKernel β V (z k) (z l) * h k * conj (h l)).re) := by rfl
+
 @[simp, grind =] theorem isSectorialStieltjes_iff {β : ℝ} {V : ℂ → ℂ} : IsSectorialStieltjes β V ↔
     β ∈ Ioo 0 (Real.pi / 2) ∧ IsKacKreinStieltjes V ∧
       ∀ (n : ℕ) (z : Fin n → ℂ), (∀ k, 0 < (z k).im) → ∀ (h : Fin n → ℂ),
         0 ≤ (∑ k : Fin n, ∑ l : Fin n,
           sectorialPickKernel β V (z k) (z l) * h k * conj (h l)).re := Iff.rfl
+
 private lemma double_sum_mul_conj {n : ℕ} (c : ℂ) (a : Fin n → ℂ) :
     (∑ k : Fin n, ∑ l : Fin n, c * a k * conj (a l)) =
       c * ((∑ k : Fin n, a k) * conj (∑ l : Fin n, a l)) := by
   rw [map_sum, Finset.sum_mul, Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Finset.mul_sum, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sub_conj_ne_zero {z₁ z₂ : ℂ} (hz₁ : 0 < z₁.im) (hz₂ : 0 < z₂.im) :
     z₁ - conj z₂ ≠ 0 := fun h0 ↦ by
   have := congrArg Complex.im h0; simp only [sub_im, conj_im, sub_neg_eq_add, zero_im] at this
   linarith
+
 /-- Angle monotonicity $\mathcal{S}^{\beta_1} \subseteq \mathcal{S}^{\beta_2}$ for
 $0 < \beta_1 \le \beta_2 < \pi/2$. -/
 theorem IsSectorialStieltjes.mono {β₁ β₂ : ℝ} {V : ℂ → ℂ}
@@ -529,6 +576,7 @@ theorem IsSectorialStieltjes.mono {β₁ β₂ : ℝ} {V : ℂ → ℂ}
       simp only [sectorialPickKernel_apply, hKK.1.map_conj (hz l).ne', map_mul, ofReal_sub]; ring)
   rw [sub_re, re_ofReal_mul, mul_conj, ofReal_re] at hre
   linarith [hpos n z hz h, mul_nonneg (sub_nonneg.mpr hcot) (normSq_nonneg (∑ k, V (z k) * h k))]
+
 private lemma integrable_kacKrein_pair {ν : Measure ℝ≥0} (hν : Integrable stieltjesWeight ν)
     {z₁ z₂ : ℂ} (hz₁ : 0 < z₁.im) (hz₂ : 0 < z₂.im) (c₁ c₂ : ℂ) :
     Integrable (fun t : ℝ≥0 ↦
@@ -540,6 +588,7 @@ private lemma integrable_kacKrein_pair {ν : Measure ℝ≥0} (hν : Integrable 
     (z₁ - conj z₂)).mul_const c₁ |>.mul_const c₂).congr (.of_forall fun t ↦ by
       dsimp only [Pi.sub_apply]; field_simp [ofReal_sub_ne_zero_of_mem_extNonnegReals hze₁ t,
         ofReal_sub_ne_zero_of_mem_extNonnegReals hzc₂ t, sub_conj_ne_zero hz₁ hz₂]; ring)
+
 private lemma double_sum_kacKrein_eq {n : ℕ} (z h : Fin n → ℂ) (t : ℝ≥0) :
     (∑ k : Fin n, ∑ l : Fin n,
       (((t : ℝ) : ℂ) / ((((t : ℝ) : ℂ) - z k) * (((t : ℝ) : ℂ) - conj (z l)))) *
@@ -548,6 +597,7 @@ private lemma double_sum_kacKrein_eq {n : ℕ} (z h : Fin n → ℂ) (t : ℝ≥
   rw [ofReal_mul, ← mul_conj, ← double_sum_mul_conj]
   exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ by
     simp only [div_eq_mul_inv, mul_inv, map_mul, map_inv₀, map_sub, conj_ofReal]; ring
+
 /-- Exact integral identity for the sectorial Pick quadratic form of a Kac–Krein transform. -/
 theorem RepresentsKacKreinStieltjes.sectorialPick_quadratic_eq {γ : ℝ} {ν : Measure ℝ≥0}
     {V : ℂ → ℂ} (hrep : RepresentsKacKreinStieltjes γ ν V) (β : ℝ)
@@ -599,6 +649,7 @@ theorem RepresentsKacKreinStieltjes.sectorialPick_quadratic_eq {γ : ℝ} {ν : 
       simp only [sub_mul, add_mul, map_mul, ← integral_mul_const]; ring
   rw [hsum_eq, sub_re, add_re, mul_conj, mul_conj, ← ofReal_mul, ← ofReal_mul, ofReal_re,
     ofReal_re, integral_complex_ofReal, ofReal_re]
+
 /-- The boundary sectorial subclass $\mathcal{S}^{\beta_1, \beta_2}$ of Kac–Krein Stieltjes
 functions with $\lim_{x \to -\infty} \mathrm{Re}\,V(x) = \tan \beta_1$ and
 $\lim_{x \to 0^-} \mathrm{Re}\,V(x) = \tan \beta_2$ (or $+\infty$ when $\beta_2 = \pi / 2$). -/
@@ -607,18 +658,21 @@ def IsBoundarySectorialStieltjes (β₁ β₂ : ℝ) (V : ℂ → ℂ) : Prop :=
     Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) atBot (𝓝 (Real.tan β₁)) ∧
     if β₂ < Real.pi / 2 then Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) (𝓝[<] 0) (𝓝 (Real.tan β₂))
     else Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) (𝓝[<] 0) atTop
+
 theorem isBoundarySectorialStieltjes_def (β₁ β₂ : ℝ) (V : ℂ → ℂ) :
     IsBoundarySectorialStieltjes β₁ β₂ V =
       (0 ≤ β₁ ∧ β₁ < Real.pi / 2 ∧ 0 < β₂ ∧ β₂ ≤ Real.pi / 2 ∧ β₁ ≤ β₂ ∧
         IsKacKreinStieltjes V ∧ Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) atBot (𝓝 (Real.tan β₁)) ∧
         if β₂ < Real.pi / 2 then Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) (𝓝[<] 0) (𝓝 (Real.tan β₂))
         else Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) (𝓝[<] 0) atTop) := by rfl
+
 @[simp, grind =] theorem isBoundarySectorialStieltjes_iff {β₁ β₂ : ℝ} {V : ℂ → ℂ} :
     IsBoundarySectorialStieltjes β₁ β₂ V ↔
       0 ≤ β₁ ∧ β₁ < Real.pi / 2 ∧ 0 < β₂ ∧ β₂ ≤ Real.pi / 2 ∧ β₁ ≤ β₂ ∧
         IsKacKreinStieltjes V ∧ Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) atBot (𝓝 (Real.tan β₁)) ∧
         if β₂ < Real.pi / 2 then Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) (𝓝[<] 0) (𝓝 (Real.tan β₂))
         else Tendsto (fun x : ℝ ↦ (V (x : ℂ)).re) (𝓝[<] 0) atTop := Iff.rfl
+
 private lemma tendsto_integral_sub_inv_nhdsLT_zero {ν : Measure ℝ≥0}
     (hν0 : ν {0} = 0) (hint : Integrable (fun t : ℝ≥0 ↦ ((t : ℝ))⁻¹) ν) :
     Tendsto (fun x : ℝ ↦ ∫ t : ℝ≥0, ((t : ℝ) - x)⁻¹ ∂ν) (𝓝[<] 0)
@@ -635,6 +689,7 @@ private lemma tendsto_integral_sub_inv_nhdsLT_zero {ν : Measure ℝ≥0}
   · filter_upwards [hae] with t ht
     exact (((continuous_const.sub continuous_id).tendsto' 0 (t : ℝ) (sub_zero _)).mono_left
       nhdsWithin_le_nhds).inv₀ (NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht)).ne'
+
 /-- **Measure characterization of `S^{β₁, β₂}` (`β₂ < π / 2`).** -/
 theorem RepresentsKacKreinStieltjes.isBoundarySectorialStieltjes_iff {γ : ℝ} {ν : Measure ℝ≥0}
     {V : ℂ → ℂ} (hrep : RepresentsKacKreinStieltjes γ ν V) {β₁ β₂ : ℝ}
@@ -670,8 +725,10 @@ theorem RepresentsKacKreinStieltjes.isBoundarySectorialStieltjes_iff {γ : ℝ} 
     exact ⟨hβ₁0, lt_of_le_of_lt h12 hβ₂pi, hβ₂0, hβ₂pi.le, h12, hrep.isKacKreinStieltjes,
       by simpa [hγ] using hrep.tendsto_re_atBot,
       by rw [ite_eq_left hβ₂pi, htan2]; exact hlim hν0 hint⟩
+
 private lemma cot_eq_inv_tan (θ : ℝ) : Real.cot θ = (Real.tan θ)⁻¹ := by
   rw [Real.cot_eq_cos_div_sin, Real.tan_eq_sin_div_cos, inv_div]
+
 /-- **Sharp Cauchy–Schwarz sectorial inclusion (`S^{β₁, β₂} ⊆ S^{β₂}` for `β₂ < π / 2`).** -/
 theorem IsBoundarySectorialStieltjes.isSectorialStieltjes {β₁ β₂ : ℝ} {V : ℂ → ℂ}
     (hB : IsBoundarySectorialStieltjes β₁ β₂ V) (hβ₂pi : β₂ < Real.pi / 2) :
@@ -735,6 +792,7 @@ theorem IsBoundarySectorialStieltjes.isSectorialStieltjes {β₁ β₂ : ℝ} {V
     normSq_eq_norm_sq, normSq_eq_norm_sq, htan2]
   exact (pow_le_pow_left₀ (norm_nonneg _) hnormV 2).trans
     (by nlinarith [hrep.nonneg_const, hCS_int, hquad ‖S‖])
+
 /-- **Minimal-angle sharpness converse.** If `V ∈ S^{β₁, β₂}` (`0 < β₂ ≤ π/2`) and
 `V ∈ S^β` (`β ∈ (0, π/2)`), then `β₂ ≤ β`. -/
 theorem IsBoundarySectorialStieltjes.le_of_isSectorialStieltjes {β₁ β₂ β : ℝ} {V : ℂ → ℂ}
@@ -781,6 +839,7 @@ theorem IsBoundarySectorialStieltjes.le_of_isSectorialStieltjes {β₁ β₂ β 
   · have hmem : ∀ᶠ x : ℝ in 𝓝[<] 0, x < 0 := self_mem_nhdsWithin
     obtain ⟨x, hx, hxgt⟩ := (hmem.and (hzero.eventually (eventually_gt_atTop (Real.tan β)))).exists
     linarith [hle_tan x hx]
+
 /-- **Shifted-angle arctan corollary.** If `V ∈ S^{β₁, β₂}` with `β₂ < π / 2`, then for
 `β = arctan (tan β₂ + 2 √(tan β₁ (tan β₂ - tan β₁)))` we have `β₂ ≤ β`, `β ∈ (0, π / 2)`, and
 `V ∈ S^β`. -/
@@ -801,20 +860,24 @@ theorem IsBoundarySectorialStieltjes.isSectorialStieltjes_arctan_add {β₁ β�
 theorem representsKacKreinStieltjes_inv_one_sub :
     RepresentsKacKreinStieltjes 0 (Measure.dirac (1 : ℝ≥0)) (fun z : ℂ ↦ (1 - z)⁻¹) :=
   ⟨le_rfl, integrable_dirac (by simp), fun _ _ ↦ by simp⟩
+
 /-- The point-mass transform `z ↦ (1 - z)⁻¹` belongs to `S^{0, π / 4}`. -/
 theorem isBoundarySectorialStieltjes_inv_one_sub :
     IsBoundarySectorialStieltjes 0 (Real.pi / 4) (fun z : ℂ ↦ (1 - z)⁻¹) := by
   rw [representsKacKreinStieltjes_inv_one_sub.isBoundarySectorialStieltjes_iff le_rfl
     (by positivity) (by linarith [Real.pi_pos]) (by positivity)]
   exact ⟨by simp, by simp, integrable_dirac (by simp), by simp [Real.tan_pi_div_four]⟩
+
 /-- The point-mass transform `z ↦ (1 - z)⁻¹` belongs to `S^{π / 4}`. -/
 theorem isSectorialStieltjes_inv_one_sub :
     IsSectorialStieltjes (Real.pi / 4) (fun z : ℂ ↦ (1 - z)⁻¹) :=
   isBoundarySectorialStieltjes_inv_one_sub.isSectorialStieltjes (by linarith [Real.pi_pos])
+
 /-- The point-mass transform `z ↦ (1 - z)⁻¹` does not belong to `S₀(R)`. -/
 theorem not_isUnboundedStieltjes_inv_one_sub : ¬ IsUnboundedStieltjes (fun z : ℂ ↦ (1 - z)⁻¹) := by
   rintro ⟨_, _, hrep, htop⟩
   obtain ⟨-, rfl⟩ := representsKacKreinStieltjes_inv_one_sub.unique hrep; simp at htop
+
 /-- Non-vacuity witness for `S₀(R) ∩ S^{0, arctan 4} ∩ S^{arctan 4}` via `t ↦ t^(-1/4)` on
 `[1, ∞)`. -/
 theorem exists_isUnboundedStieltjes_and_isBoundarySectorialStieltjes :

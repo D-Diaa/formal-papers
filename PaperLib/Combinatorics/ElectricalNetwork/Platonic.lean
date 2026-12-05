@@ -138,9 +138,11 @@ theorem isRegularOfDegree_octahedronGraph : octahedronGraph.IsRegularOfDegree 4 
   show ∀ v : Fin 6, octahedronGraph.degree v = 4 by decide
 
 private def octFlip (a b x : Fin 6) : Fin 6 := if x = a then b else if x = b then a else x
+
 private def octLoFun (a x : Fin 6) : Fin 6 :=
   if a = 5 then octFlip 0 5 x else if a = 4 then octFlip 1 4 x
   else if a = 3 then octFlip 2 3 x else x
+
 private def octCycleFun : Fin 6 → Fin 6
   | 0 => 1 | 1 => 2 | 2 => 0 | 5 => 4 | 4 => 3 | 3 => 5
 

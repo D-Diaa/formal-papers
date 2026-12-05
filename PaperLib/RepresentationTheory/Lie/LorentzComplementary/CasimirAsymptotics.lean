@@ -967,19 +967,29 @@ namespace WeightedL2Space
 variable {ι : Type*} {w : ι → ℝ}
 
 instance : Zero (WeightedL2Space ι w) := ⟨⟨0⟩⟩
+
 instance : Add (WeightedL2Space ι w) := ⟨fun f g ↦ ⟨f.toLp + g.toLp⟩⟩
+
 instance : Neg (WeightedL2Space ι w) := ⟨fun f ↦ ⟨-f.toLp⟩⟩
+
 instance : Sub (WeightedL2Space ι w) := ⟨fun f g ↦ ⟨f.toLp - g.toLp⟩⟩
+
 instance : SMul ℕ (WeightedL2Space ι w) := ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 instance : SMul ℤ (WeightedL2Space ι w) := ⟨fun n f ↦ ⟨n • f.toLp⟩⟩
+
 instance : SMul ℝ (WeightedL2Space ι w) := ⟨fun r f ↦ ⟨r • f.toLp⟩⟩
 
 @[simp, grind =] theorem toLp_zero : (0 : WeightedL2Space ι w).toLp = 0 := rfl
+
 @[simp, grind =] theorem toLp_add (f g : WeightedL2Space ι w) :
     (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp, grind =] theorem toLp_neg (f : WeightedL2Space ι w) : (-f).toLp = -f.toLp := rfl
+
 @[simp, grind =] theorem toLp_sub (f g : WeightedL2Space ι w) :
     (f - g).toLp = f.toLp - g.toLp := rfl
+
 @[simp, grind =] theorem toLp_smul (r : ℝ) (f : WeightedL2Space ι w) :
     (r • f).toLp = r • f.toLp := rfl
 
@@ -1008,6 +1018,7 @@ instance : InnerProductSpace ℝ (WeightedL2Space ι w) where
   smul_left f g r := InnerProductSpace.smul_left (𝕜 := ℝ) f.toLp g.toLp r
 
 @[simp, grind =] theorem norm_toLp (f : WeightedL2Space ι w) : ‖f.toLp‖ = ‖f‖ := rfl
+
 @[simp, grind =] theorem inner_toLp (f g : WeightedL2Space ι w) :
     ⟪f.toLp, g.toLp⟫_ℝ = ⟪f, g⟫_ℝ := rfl
 
@@ -1033,12 +1044,16 @@ theorem coeff_def (f : WeightedL2Space ι w) (i : ι) :
 
 @[simp, grind =] theorem coeff_zero (i : ι) : (0 : WeightedL2Space ι w).coeff i = 0 := by
   simp [coeff_def]
+
 @[simp, grind =] theorem coeff_add (f g : WeightedL2Space ι w) (i : ι) :
     (f + g).coeff i = f.coeff i + g.coeff i := by simp [coeff_def, mul_add]
+
 @[simp, grind =] theorem coeff_neg (f : WeightedL2Space ι w) (i : ι) :
     (-f).coeff i = -f.coeff i := by simp [coeff_def]
+
 @[simp, grind =] theorem coeff_sub (f g : WeightedL2Space ι w) (i : ι) :
     (f - g).coeff i = f.coeff i - g.coeff i := by simp [coeff_def, mul_sub]
+
 @[simp, grind =] theorem coeff_smul (r : ℝ) (f : WeightedL2Space ι w) (i : ι) :
     (r • f).coeff i = r * f.coeff i := by simp [coeff_def]; ring
 

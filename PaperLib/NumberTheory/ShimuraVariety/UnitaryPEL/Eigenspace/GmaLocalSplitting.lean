@@ -16,25 +16,21 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 
 /-!
-# GMA Local Splitting, Henselian Factorization, and Unramified Split-Place Decomposition
+# GMA Local Splitting, Henselian Factorization, and Lagrange Idempotents
 
-This module develops local algebraic and arithmetic splitting mechanisms for generalized matrix
-algebras (GMAs) and unramified $\ell$-adic Galois representations at places $v \nmid \ell$, proved
-unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This module develops algebraic splitting mechanisms for generalized matrix algebras (GMAs) and
+Henselian/Lagrange spectral idempotents over commutative rings:
 
 1. **GMA local restriction, reducibility ideals, and off-diagonal `Ext¹` splitting**
    (Bellaïche--Chenevier 2009, Ch. 1 §§1.3--1.5): Peirce idempotents in a `GenMatrixAlgebra`,
-   functorial restriction of `GmaRepHom` to decomposition subgroups `D_v ≤ G`, diagonal character
+   functorial restriction of `GmaRepHom` along group homomorphisms `H →* G`, diagonal character
    extraction when `totalReducibilityIdeal = ⊥`, canonical off-diagonal 1-cocycles and extension
    classes in `TwistedH1`, explicit coboundary splitting from a commuting separated element or a
    central element with residually distinct characters, and Peirce block-diagonal module splitting.
-2. **Henselian and CRT idempotent lifting at split places `v ∤ ℓ`**: complete linear
-   factorization lifting over any commutative Henselian pair `(R, I)` for polynomials with
-   unit-separated roots modulo `I`, universal CRT complete orthogonal idempotents for pairwise
-   coprime polynomial factorizations on any `R`-algebra endomorphism, `D`-equivariant direct-sum
-   eigenspace splitting on `R`-modules, automatic commutativity of `decompGroup Gal(Ω/E) A` with
-   Frobenius on unramified `PadicRep`s, and unramified split-place eigenspace decomposition under
-   `IsGoodAt` and `PolyKillsAt`.
+2. **Henselian factorization and Lagrange spectral idempotents**: unique linear factorization
+   lifting over any commutative Henselian pair `(R, I)` for monic polynomials with pairwise
+   unit-separated roots modulo `I`, and complete orthogonal Lagrange idempotents for an
+   `R`-algebra element annihilated by a split polynomial with pairwise unit-separated roots.
 
 ## Main definitions
 
@@ -55,26 +51,13 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
   `PaperLib.GmaLocalSplitting.peirce_directSum_invariant_of_commute`: functorial local restriction
   and splitting criteria for GMA off-diagonal extension classes and Peirce-adapted modules.
 * `PaperLib.GmaLocalSplitting.exists_roots_and_prod_eq_of_henselianRing`,
-  `PaperLib.GmaLocalSplitting.completeOrthogonalIdempotents_lagrangeIdem`,
-  `PaperLib.GmaLocalSplitting.exists_generalized_eigenspace_splitting_of_coprime_prod`,
-  `PaperLib.GmaLocalSplitting.exists_equivariant_directSum_splitting_of_distinct_roots_mod`:
-  Henselian factorization lifting and `D`-equivariant CRT/Lagrange eigenspace decompositions.
-* `PaperLib.GmaLocalSplitting.commutator_mem_inertiaGroup_of_isFrob`,
-  `PaperLib.GmaLocalSplitting.commute_of_isGoodAt_and_isFrob`,
-  `PaperLib.GmaLocalSplitting.exists_decompGroup_eigenspace_splitting_of_isGoodAt_and_polyKillsAt`,
-  `PaperLib.GmaLocalSplitting.exists_decompGroup_splitting_of_henselian_distinct_mod`:
-  unramified split-place Frobenius commutativity and canonical `decompGroup` direct-sum splitting.
+  `PaperLib.GmaLocalSplitting.completeOrthogonalIdempotents_lagrangeIdem`:
+  Henselian multi-root linear factorization lifting and complete orthogonal Lagrange idempotents.
 
 ## References
 
 * J. Bellaïche and G. Chenevier, *Families of Galois representations and Selmer groups*,
   Astérisque **324** (2009), Chapter 1, DOI 10.24033/ast.782.
-* C. Skinner and E. Urban, *The Iwasawa Main Conjectures for $\mathrm{GL}_2$*,
-  Invent. Math. **195** (2014), no. 1, 1–277, DOI 10.1007/s00222-013-0448-1.
-* M. Harris and R. Taylor, *The Geometry and Cohomology of Some Simple Shimura Varieties*,
-  Ann. of Math. Stud. **151**, Princeton Univ. Press, 2001, DOI 10.1515/9781400837205.
-* A. Caraiani, *Local-global compatibility and the action of monodromy on nearby cycles*,
-  Duke Math. J. **161** (2012), no. 12, 2311–2413, DOI 10.1215/00127094-1723706.
 -/
 
 noncomputable section
@@ -588,7 +571,7 @@ theorem peirce_directSum_invariant_of_commute {A V G : Type*} [Ring A] [Algebra 
 
 end GmaLocalRestriction
 
-/-! ## Section 2: Henselian & CRT Idempotent Lifting and Unramified Split-Place Splitting -/
+/-! ## Section 2: Henselian Factorization and Lagrange Spectral Idempotents -/
 
 section HenselCrtSplitting
 

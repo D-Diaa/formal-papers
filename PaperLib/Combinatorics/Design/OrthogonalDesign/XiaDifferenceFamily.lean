@@ -102,10 +102,13 @@ lemma xxswFamily_def (ξ : Eˣ) :
 
 /-- Block `0` of `PaperLib.Finset.xxswFamily` is `PaperLib.Finset.xxswBlock0`. -/
 @[simp] lemma xxswFamily_zero (ξ : Eˣ) : xxswFamily F E ξ 0 = xxswBlock0 F E ξ := by rfl
+
 /-- Block `1` of `PaperLib.Finset.xxswFamily` is `PaperLib.Finset.xxswBlock1`. -/
 @[simp] lemma xxswFamily_one (ξ : Eˣ) : xxswFamily F E ξ 1 = xxswBlock1 F E ξ := by rfl
+
 /-- Block `2` of `PaperLib.Finset.xxswFamily` is `PaperLib.Finset.xxswBlock1`. -/
 @[simp] lemma xxswFamily_two (ξ : Eˣ) : xxswFamily F E ξ 2 = xxswBlock1 F E ξ := by rfl
+
 /-- Block `3` of `PaperLib.Finset.xxswFamily` is `PaperLib.Finset.xxswBlock3`. -/
 @[simp] lemma xxswFamily_three (ξ : Eˣ) : xxswFamily F E ξ 3 = xxswBlock3 F E ξ := by rfl
 
@@ -140,7 +143,9 @@ section
 
 private abbrev qZ (F : Type*) {E : Type*} [Fintype F] [Field E] (ξ : Eˣ) : Eˣ :=
   ξ ^ (Fintype.card F - 1)
+
 private abbrev qZeta (F : Type*) {E : Type*} [Fintype F] [Field E] (ξ : Eˣ) : Eˣ := (qZ F ξ) ^ 4
+
 private abbrev qU (F : Type*) {E : Type*} [Fintype F] [Field E] (ξ : Eˣ) : Eˣ :=
   (qZ F ξ) ^ ((Fintype.card F + 1) / 4)
 

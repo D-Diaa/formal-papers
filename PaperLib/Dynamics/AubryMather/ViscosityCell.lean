@@ -59,9 +59,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- Convert `H : E × E → ℝ` to dual covector coordinates `E → StrongDual ℝ E → ℝ`. -/
 noncomputable def hamToDual (H : E × E → ℝ) (x : E) (p : StrongDual ℝ E) : ℝ :=
   H (x, (toDual ℝ E).symm p)
+
 lemma hamToDual_def (H : E × E → ℝ) : hamToDual H = fun x p ↦ H (x, (toDual ℝ E).symm p) := rfl
+
 @[simp, grind =] lemma hamToDual_apply (H : E × E → ℝ) (x : E) (p : StrongDual ℝ E) :
     hamToDual H x p = H (x, (toDual ℝ E).symm p) := rfl
+
 lemma hamToDual_toDual (H : E × E → ℝ) (x p : E) :
     hamToDual H x (toDual ℝ E p) = H (x, p) := by simp [hamToDual_apply]
 
@@ -81,9 +84,11 @@ theorem isHJViscositySupersolution_hamToDual_iff {H : E × E → ℝ} {Ω : Set 
 def IsDiscountedHJSubsolution (H : E × E → ℝ) (δ : ℝ) (f u : E → ℝ) : Prop :=
   ∀ x₀ : E, ∀ φ : E → ℝ, DifferentiableAt ℝ φ x₀ → IsLocalMax (fun x ↦ u x - φ x) x₀ →
     δ * u x₀ + H (x₀, gradient φ x₀) ≤ f x₀
+
 lemma isDiscountedHJSubsolution_def (H : E × E → ℝ) (δ : ℝ) (f u : E → ℝ) :
     IsDiscountedHJSubsolution H δ f u = (∀ x₀ : E, ∀ φ : E → ℝ, DifferentiableAt ℝ φ x₀ →
       IsLocalMax (fun x ↦ u x - φ x) x₀ → δ * u x₀ + H (x₀, gradient φ x₀) ≤ f x₀) := rfl
+
 @[simp, grind =] lemma isDiscountedHJSubsolution_iff {H : E × E → ℝ} {δ : ℝ} {f u : E → ℝ} :
     IsDiscountedHJSubsolution H δ f u ↔ ∀ x₀ : E, ∀ φ : E → ℝ, DifferentiableAt ℝ φ x₀ →
       IsLocalMax (fun x ↦ u x - φ x) x₀ → δ * u x₀ + H (x₀, gradient φ x₀) ≤ f x₀ := Iff.rfl
@@ -92,9 +97,11 @@ lemma isDiscountedHJSubsolution_def (H : E × E → ℝ) (δ : ℝ) (f u : E →
 def IsDiscountedHJSupersolution (H : E × E → ℝ) (δ : ℝ) (f u : E → ℝ) : Prop :=
   ∀ x₀ : E, ∀ ψ : E → ℝ, DifferentiableAt ℝ ψ x₀ → IsLocalMin (fun x ↦ u x - ψ x) x₀ →
     f x₀ ≤ δ * u x₀ + H (x₀, gradient ψ x₀)
+
 lemma isDiscountedHJSupersolution_def (H : E × E → ℝ) (δ : ℝ) (f u : E → ℝ) :
     IsDiscountedHJSupersolution H δ f u = (∀ x₀ : E, ∀ ψ : E → ℝ, DifferentiableAt ℝ ψ x₀ →
       IsLocalMin (fun x ↦ u x - ψ x) x₀ → f x₀ ≤ δ * u x₀ + H (x₀, gradient ψ x₀)) := rfl
+
 @[simp, grind =] lemma isDiscountedHJSupersolution_iff {H : E × E → ℝ} {δ : ℝ} {f u : E → ℝ} :
     IsDiscountedHJSupersolution H δ f u ↔ ∀ x₀ : E, ∀ ψ : E → ℝ, DifferentiableAt ℝ ψ x₀ →
       IsLocalMin (fun x ↦ u x - ψ x) x₀ → f x₀ ≤ δ * u x₀ + H (x₀, gradient ψ x₀) := Iff.rfl
@@ -107,10 +114,12 @@ variable {d : ℕ}
 def IsPeriodicViscosityCellSolution (H : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ) : Prop :=
   Continuous u ∧ IsLatticePeriodic u ∧ IsHJViscositySolution (hamToDual H) Set.univ u c
+
 lemma isPeriodicViscosityCellSolution_def
     (H : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ) : IsPeriodicViscosityCellSolution H u c =
       (Continuous u ∧ IsLatticePeriodic u ∧ IsHJViscositySolution (hamToDual H) Set.univ u c) := rfl
+
 @[simp, grind =] lemma isPeriodicViscosityCellSolution_iff
     {H : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ}
     {u : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} : IsPeriodicViscosityCellSolution H u c ↔
@@ -123,11 +132,13 @@ def IsPeriodicDiscountedViscositySolution
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   Continuous u ∧ IsLatticePeriodic u ∧
     IsDiscountedHJSubsolution H δ 0 u ∧ IsDiscountedHJSupersolution H δ 0 u
+
 lemma isPeriodicDiscountedViscositySolution_def
     (H : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ) (δ : ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ) : IsPeriodicDiscountedViscositySolution H δ u =
       (Continuous u ∧ IsLatticePeriodic u ∧
         IsDiscountedHJSubsolution H δ 0 u ∧ IsDiscountedHJSupersolution H δ 0 u) := rfl
+
 @[simp, grind =] lemma isPeriodicDiscountedViscositySolution_iff
     {H : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ} {δ : ℝ}
     {u : EuclideanSpace ℝ (Fin d) → ℝ} : IsPeriodicDiscountedViscositySolution H δ u ↔

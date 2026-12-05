@@ -84,10 +84,13 @@ variable {dom : Language.set.BoundedFormula Empty 1} {mem : Language.set.Bounded
 
 private noncomputable abbrev cPair (hR : IsRiegerClass V dom mem) (a b : classDom V dom) :=
   @kuratowskiPair _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) a b
+
 private abbrev cDir (hR : IsRiegerClass V dom mem) (x : classDom V dom) : Prop :=
   @IsDirectedGraph _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) x
+
 private noncomputable abbrev cDesc (hR : IsRiegerClass V dom mem) (x a : classDom V dom) :=
   @descSubgraph _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) x a
+
 private abbrev cAPG (hR : IsRiegerClass V dom mem) (x : classDom V dom) : Prop :=
   @IsAPG _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) x
 
@@ -899,8 +902,10 @@ private noncomputable abbrev descUnionM (hR : IsRiegerClass V dom mem) (x y : cl
   @unionSet _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV)
     (@descSubgraphSet _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) x)
     (@descSubgraphSet _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) y)
+
 private noncomputable abbrev descUnionV (hR : IsRiegerClass V dom mem) (x y : classDom V dom) :=
   unionSet hV (descSubgraphSet hV (extGraph hV hR x)) (descSubgraphSet hV (extGraph hV hR y))
+
 private lemma foDefOn_extQuad (hR : IsRiegerClass V dom mem) {Q : (Fin 6 → V) → Prop}
     (hQ : FODefOn V Q) : FODefOn V fun xs : Fin 2 → V ↦ ∃ u w u' w' : V,
       (∃ hu : dom.Realize Empty.elim ![u], u' = extGraph hV hR ⟨u, hu⟩) ∧
@@ -931,6 +936,7 @@ private lemma mem_descUnion_iff (hR : IsRiegerClass V dom mem) {x y : classDom V
     ⟨a.1, (val_setMem_graphVert_extGraph_iff hV hR hx).mpr ha, extGraph_descSubgraph hV hR hx ha⟩)⟩,
     ⟨isDirectedGraph_descSubgraph hM hy ha, Or.inr ((setMem_descSubgraphSet_iff hV).mpr
     ⟨a.1, (val_setMem_graphVert_extGraph_iff hV hR hy).mpr ha, extGraph_descSubgraph hV hR hy ha⟩)⟩]
+
 private lemma mem_extDescUnion_iff (hR : IsRiegerClass V dom mem) {x y : classDom V dom}
     (hx : cDir hV hR x) (hy : cDir hV hR y) {w : V} (hw : w ∈ₛ descUnionV hV hR x y) :
     ∃ u : classDom V dom, @setMem _ (classSetStructure V dom mem) u (descUnionM hV hR x y) ∧
@@ -1109,6 +1115,7 @@ private lemma descSubgraph_mem_descUnion (hR : IsRiegerClass V dom mem) {x y u a
   · rw [descSubgraph_descSubgraph hM hy hc hau]
     exact Or.inr ((setMem_descSubgraphSet_iff hM).mpr
       ⟨a, ((setMem_graphVert_descSubgraph_iff hM).mp hau).1, rfl⟩)
+
 private lemma isBisimRelOn_transfer (hR : IsRiegerClass V dom mem) {x y B_M : classDom V dom}
     {B_V : V} (hx : cAPG hV hR x) (hy : cAPG hV hR y) (hbV : IsRelOn hV B_V (descUnionV hV hR x y))
     (hbM : @IsRelOn _ (classSetStructure V dom mem) (hR.model_zfcMinusTheory hV) B_M

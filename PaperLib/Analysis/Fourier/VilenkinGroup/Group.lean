@@ -272,7 +272,9 @@ noncomputable instance instTopologicalSpace : TopologicalSpace (VilenkinGroup p)
 /-- Discrete topology on finitely supported nonpositive-index coordinates. -/
 @[instance_reducible]
 local instance instTopologicalSpaceFinsupp : TopologicalSpace (ℕ →₀ ZMod p) := ⊥
+
 local instance instDiscreteTopologyFinsupp : DiscreteTopology (ℕ →₀ ZMod p) := ⟨rfl⟩
+
 local instance instIsTopologicalAddGroupFinsupp : IsTopologicalAddGroup (ℕ →₀ ZMod p) :=
   { continuous_add := continuous_of_discreteTopology
     continuous_neg := continuous_of_discreteTopology }

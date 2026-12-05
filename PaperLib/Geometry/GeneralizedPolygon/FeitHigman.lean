@@ -55,6 +55,7 @@ noncomputable def pointDistMatrix (P L : Type*) [Membership P L] (j : ℕ) : Mat
   Matrix.of fun x y ↦
     @ite ℝ ((leviGraph P L).edist (Sum.inl x) (Sum.inl y) = (2 * j : ℕ))
       (Classical.propDecidable _) 1 0
+
 /-- Symmetric point-collinearity adjacency matrix `A = pointDistMatrix P L 1` on `P`. -/
 noncomputable def pointCollinearityMatrix (P L : Type*) [Membership P L] : Matrix P P ℝ :=
   pointDistMatrix P L 1
@@ -65,43 +66,51 @@ lemma pointDistMatrix_def (j : ℕ) :
     pointDistMatrix P L j = Matrix.of fun x y ↦
       @ite ℝ ((leviGraph P L).edist (Sum.inl x) (Sum.inl y) = (2 * j : ℕ))
         (Classical.propDecidable _) 1 0 := rfl
+
 variable (P L) in
 /-- Definitional unfolding of `Configuration.pointCollinearityMatrix`. -/
 lemma pointCollinearityMatrix_def : pointCollinearityMatrix P L = pointDistMatrix P L 1 := rfl
+
 /-- Entrywise `if`-`then`-`else` evaluation of `Configuration.pointDistMatrix`. -/
 lemma pointDistMatrix_apply (j : ℕ) (x y : P)
     [Decidable ((leviGraph P L).edist (Sum.inl x) (Sum.inl y) = (2 * j : ℕ))] :
     pointDistMatrix P L j x y =
       if (leviGraph P L).edist (Sum.inl x) (Sum.inl y) = (2 * j : ℕ) then 1 else 0 := by
   dsimp [pointDistMatrix]; congr
+
 /-- `pointDistMatrix P L j x y = 1` when `Sum.inl x` and `Sum.inl y` have Levi distance `2 * j`. -/
 lemma pointDistMatrix_apply_of_edist_eq {j : ℕ} {x y : P}
     (h : (leviGraph P L).edist (Sum.inl x) (Sum.inl y) = (2 * j : ℕ)) :
     pointDistMatrix P L j x y = 1 := by
   classical rw [pointDistMatrix_apply]; split_ifs; rfl
+
 /-- `pointDistMatrix P L j x y = 0` when `Sum.inl x` and `Sum.inl y` do not have Levi distance
 `2 * j`. -/
 lemma pointDistMatrix_apply_of_edist_ne {j : ℕ} {x y : P}
     (h : (leviGraph P L).edist (Sum.inl x) (Sum.inl y) ≠ (2 * j : ℕ)) :
     pointDistMatrix P L j x y = 0 := by
   classical rw [pointDistMatrix_apply]; split_ifs with h' <;> [exact absurd h' h; rfl]
+
 @[simp, grind =] lemma pointDistMatrix_apply_eq_one_iff {j : ℕ} {x y : P} :
     pointDistMatrix P L j x y = 1 ↔
       (leviGraph P L).edist (Sum.inl x) (Sum.inl y) = (2 * j : ℕ) := by
   classical rw [pointDistMatrix_apply]; split_ifs with h
   · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
   · exact ⟨fun h01 ↦ absurd h01 zero_ne_one, fun h' ↦ absurd h' h⟩
+
 @[simp, grind =] lemma pointDistMatrix_apply_eq_zero_iff {j : ℕ} {x y : P} :
     pointDistMatrix P L j x y = 0 ↔
       (leviGraph P L).edist (Sum.inl x) (Sum.inl y) ≠ (2 * j : ℕ) := by
   classical rw [pointDistMatrix_apply]; split_ifs with h
   · exact ⟨fun h10 ↦ absurd h10 one_ne_zero, fun h' ↦ absurd h h'⟩
   · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
+
 variable (P L) in
 /-- At distance index `j = 0`, `Configuration.pointDistMatrix P L 0` is the identity matrix `1`. -/
 @[simp] theorem pointDistMatrix_zero [DecidableEq P] : pointDistMatrix P L 0 = 1 := by
   classical
   ext x y; rw [pointDistMatrix_apply, Matrix.one_apply]; simp [SimpleGraph.edist_eq_zero_iff]
+
 variable (P L) in
 /-- Every point distance matrix `Configuration.pointDistMatrix P L j` equals its transpose. -/
 @[simp] theorem transpose_pointDistMatrix (j : ℕ) :
@@ -109,15 +118,18 @@ variable (P L) in
   classical ext x y
   rw [Matrix.transpose_apply, pointDistMatrix_apply, pointDistMatrix_apply,
     (leviGraph P L).edist_comm]
+
 variable (P L) in
 /-- Every point distance matrix `Configuration.pointDistMatrix P L j` is symmetric. -/
 @[simp] theorem isSymm_pointDistMatrix (j : ℕ) : (pointDistMatrix P L j).IsSymm :=
   transpose_pointDistMatrix P L j
+
 /-- For `1 ≤ j`, every diagonal entry of `Configuration.pointDistMatrix P L j` is `0`. -/
 @[simp] theorem pointDistMatrix_apply_self_of_pos {j : ℕ} (hj : 1 ≤ j) (x : P) :
     pointDistMatrix P L j x x = 0 :=
   pointDistMatrix_apply_of_edist_ne <| by
     rw [SimpleGraph.edist_self]; exact fun h ↦ by have := Nat.cast_injective h; omega
+
 /-- For `1 ≤ j`, `Configuration.pointDistMatrix P L j` has trace `0`. -/
 theorem trace_pointDistMatrix_of_pos [Fintype P] {j : ℕ} (hj : 1 ≤ j) :
     Matrix.trace (pointDistMatrix P L j) = 0 := by
@@ -153,20 +165,25 @@ line contains both `x` and `y`. -/
     pointCollinearityMatrix P L x y = 1 ↔ x ≠ y ∧ ∃ l : L, x ∈ l ∧ y ∈ l := by
   rw [pointCollinearityMatrix_def, pointDistMatrix_apply_eq_one_iff, Nat.mul_one,
     edist_leviGraph_inl_inl_eq_two_iff]
+
 variable (P L) in
 /-- `Configuration.pointCollinearityMatrix P L` equals its transpose. -/
 @[simp] theorem transpose_pointCollinearityMatrix :
     (pointCollinearityMatrix P L)ᵀ = pointCollinearityMatrix P L := transpose_pointDistMatrix P L 1
+
 variable (P L) in
 /-- `Configuration.pointCollinearityMatrix P L` is symmetric. -/
 @[simp] theorem isSymm_pointCollinearityMatrix : (pointCollinearityMatrix P L).IsSymm :=
   isSymm_pointDistMatrix P L 1
+
 /-- Every diagonal entry of `Configuration.pointCollinearityMatrix P L` is `0`. -/
 @[simp] theorem pointCollinearityMatrix_apply_self (x : P) : pointCollinearityMatrix P L x x = 0 :=
   pointDistMatrix_apply_self_of_pos le_rfl x
+
 /-- `Configuration.pointCollinearityMatrix P L` has trace `0`. -/
 @[simp] theorem trace_pointCollinearityMatrix [Fintype P] :
     Matrix.trace (pointCollinearityMatrix P L) = 0 := trace_pointDistMatrix_of_pos le_rfl
+
 /-- In a thick generalized `(2 * m)`-gon, the point distance matrices `A^{(0)}, ..., A^{(m)}`
 sum to the all-ones matrix. -/
 theorem sum_pointDistMatrix_eq_of {m : ℕ} [IsGeneralizedPolygon P L (2 * m)] :
@@ -1131,6 +1148,7 @@ theorem not_exists_isGeneralizedPolygon_six_two_three :
   rintro ⟨P, L, _, hG, hO⟩
   obtain ⟨r, hr⟩ := @IsGeneralizedPolygon.isSquare_mul_of_six P L _ 2 3 hG hO
   by_cases hle : r ≤ 2 <;> nlinarith
+
 /-- Hypothesis-sharpness nonexistence witness: no thick generalized octagon (`n = 8`) has polygon
 order `(3, 9)` since `q = 3` is an odd prime rather than an odd power of `2`. -/
 theorem not_exists_isGeneralizedPolygon_eight_three_nine :
@@ -1140,6 +1158,7 @@ theorem not_exists_isGeneralizedPolygon_eight_three_nine :
   obtain ⟨e, he⟩ := @exists_odd_two_pow_of_isGeneralizedPolygon_eight
     P L _ 3 Nat.prime_three.isPrimePow hG hO
   have hmod := congrArg (· % 2) he; rw [Nat.pow_succ] at hmod; omega
+
 /-- Hypothesis-sharpness nonexistence witness: no thick generalized octagon (`n = 8`) has polygon
 order `(4, 16)` since `q = 4 = 2 ^ 2` has even exponent. -/
 theorem not_exists_isGeneralizedPolygon_eight_four_sixteen :

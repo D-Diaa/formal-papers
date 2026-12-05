@@ -779,6 +779,7 @@ section SharpnessCounterexamples
 namespace Real
 
 private lemma sim_exp_one_gt_two : (2 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+
 private lemma sim_exp_one_lt_three : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
 
 private lemma sim_half_le_log_two : (1 / 2 : ℝ) ≤ Real.log 2 := by

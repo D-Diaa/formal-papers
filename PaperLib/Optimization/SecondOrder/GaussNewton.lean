@@ -198,21 +198,27 @@ variable {D : Set P} {N : P → Y} {C_N : ℝ}
 
 /-- Convexity of `D` under `HasMysovskiiConditionOn`. -/
 theorem HasMysovskiiConditionOn.convex (hM : HasMysovskiiConditionOn D N C_N) : Convex ℝ D := hM.1
+
 /-- Strict positivity `0 < C_N` under `HasMysovskiiConditionOn`. -/
 theorem HasMysovskiiConditionOn.const_pos (hM : HasMysovskiiConditionOn D N C_N) : 0 < C_N := hM.2.1
+
 /-- Ambient Fréchet differentiability of `N` on `D`. -/
 theorem HasMysovskiiConditionOn.differentiableAt (hM : HasMysovskiiConditionOn D N C_N)
     {p : P} (hp : p ∈ D) : DifferentiableAt ℝ N p := hM.2.2.1 p hp
+
 /-- `HasFDerivAt` form of differentiability on `D`. -/
 theorem HasMysovskiiConditionOn.hasFDerivAt (hM : HasMysovskiiConditionOn D N C_N)
     {p : P} (hp : p ∈ D) : HasFDerivAt N (fderiv ℝ N p) p :=
   (hM.differentiableAt hp).hasFDerivAt
+
 /-- Continuity of `fderiv ℝ N` on `D`. -/
 theorem HasMysovskiiConditionOn.continuousOn_fderiv (hM : HasMysovskiiConditionOn D N C_N) :
     ContinuousOn (fderiv ℝ N) D := hM.2.2.2.1
+
 /-- Invertibility of `fderiv ℝ N p` at every `p ∈ D`. -/
 theorem HasMysovskiiConditionOn.isInvertible_fderiv (hM : HasMysovskiiConditionOn D N C_N)
     {p : P} (hp : p ∈ D) : (fderiv ℝ N p).IsInvertible := hM.2.2.2.2.1 p hp
+
 /-- Affine-invariant Mysovskii bound on `D`. -/
 theorem HasMysovskiiConditionOn.mysovskii_bound (hM : HasMysovskiiConditionOn D N C_N)
     {p q : P} (hp : p ∈ D) (hq : q ∈ D) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :

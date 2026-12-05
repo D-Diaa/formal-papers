@@ -67,12 +67,14 @@ def IsThreePoint {X : Type*} (d : X → X → ℝ) : Prop :=
     (d a b = max (d a b) (max (d a c) (d b c)) ∧ d a c = max (d a b) (max (d a c) (d b c))) ∨
     (d a b = max (d a b) (max (d a c) (d b c)) ∧ d b c = max (d a b) (max (d a c) (d b c))) ∨
     (d a c = max (d a b) (max (d a c) (d b c)) ∧ d b c = max (d a b) (max (d a c) (d b c)))
+
 theorem isThreePoint_def {X : Type*} (d : X → X → ℝ) : IsThreePoint d =
     ((∀ a b, d a b = d b a) ∧ (∀ a, d a a = 0) ∧ ∀ a b c : X, a ≠ b → a ≠ c → b ≠ c →
       (d a b = max (d a b) (max (d a c) (d b c)) ∧ d a c = max (d a b) (max (d a c) (d b c))) ∨
       (d a b = max (d a b) (max (d a c) (d b c)) ∧ d b c = max (d a b) (max (d a c) (d b c))) ∨
       (d a c = max (d a b) (max (d a c) (d b c)) ∧ d b c = max (d a b) (max (d a c) (d b c)))) :=
   rfl
+
 @[simp, grind =] theorem isThreePoint_iff {X : Type*} (d : X → X → ℝ) : IsThreePoint d ↔
     (∀ a b, d a b = d b a) ∧ (∀ a, d a a = 0) ∧ ∀ a b c : X, a ≠ b → a ≠ c → b ≠ c →
       (d a b = max (d a b) (max (d a c) (d b c)) ∧ d a c = max (d a b) (max (d a c) (d b c))) ∨
@@ -83,7 +85,9 @@ theorem isThreePoint_def {X : Type*} (d : X → X → ℝ) : IsThreePoint d =
 namespace IsThreePoint
 variable {X : Type*} {d : X → X → ℝ}
 theorem symm (hd : IsThreePoint d) (a b : X) : d a b = d b a := hd.1 a b
+
 theorem diag (hd : IsThreePoint d) (a : X) : d a a = 0 := hd.2.1 a
+
 /-- Strong triangle inequality on pairwise distinct triples from `IsThreePoint d`. -/
 theorem max_le_of_ne (hd : IsThreePoint d) {a b c : X}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : d a c ≤ max (d a b) (d b c) := by
@@ -127,17 +131,23 @@ theorem isThreePoint_iff_max_le {X : Type*} (d : X → X → ℝ) :
 /-- Shift all off-diagonal values of `d` by `c : ℝ`, preserving `0` on the diagonal. -/
 def shiftDist {X : Type*} [DecidableEq X] (d : X → X → ℝ) (c : ℝ) (a b : X) : ℝ :=
   if a = b then 0 else d a b + c
+
 theorem shiftDist_def {X : Type*} [DecidableEq X] (d : X → X → ℝ) (c : ℝ) (a b : X) :
     shiftDist d c a b = if a = b then 0 else d a b + c := rfl
+
 @[simp, grind =] theorem shiftDist_self {X : Type*} [DecidableEq X] (d : X → X → ℝ) (c : ℝ)
     (a : X) : shiftDist d c a a = 0 := by simp [shiftDist]
+
 @[simp, grind =] theorem shiftDist_of_ne {X : Type*} [DecidableEq X] (d : X → X → ℝ) (c : ℝ)
     {a b : X} (hab : a ≠ b) : shiftDist d c a b = d a b + c := by simp [shiftDist, hab]
+
 theorem shiftDist_zero {X : Type*} [DecidableEq X] {d : X → X → ℝ} (hdiag : ∀ a, d a a = 0) :
     shiftDist d 0 = d := by ext a b; by_cases hab : a = b <;> simp [hab, hdiag]
+
 theorem shiftDist_shiftDist {X : Type*} [DecidableEq X] (d : X → X → ℝ) (c₁ c₂ : ℝ) :
     shiftDist (shiftDist d c₁) c₂ = shiftDist d (c₁ + c₂) := by
   ext a b; by_cases hab : a = b <;> simp [hab, add_assoc]
+
 /-- `IsThreePoint` is invariant under shifting all off-diagonal distances by `c : ℝ`. -/
 theorem IsThreePoint.shiftDist {X : Type*} [DecidableEq X] {d : X → X → ℝ}
     (hd : IsThreePoint d) (c : ℝ) : IsThreePoint (PhylogeneticTree.shiftDist d c) := by
@@ -146,16 +156,19 @@ theorem IsThreePoint.shiftDist {X : Type*} [DecidableEq X] {d : X → X → ℝ}
   · by_cases hab : a = b <;> simp [hab, Ne.symm, hd.symm a b]
   · simp only [shiftDist_of_ne _ _ hab, shiftDist_of_ne _ _ hac, shiftDist_of_ne _ _ hbc,
       max_add_add_right]; have hle := hd.max_le_of_ne hab hac hbc; gcongr
+
 theorem isThreePoint_shiftDist_iff {X : Type*} [DecidableEq X] (d : X → X → ℝ) (c : ℝ)
     (hdiag : ∀ a, d a a = 0) : IsThreePoint (shiftDist d c) ↔ IsThreePoint d :=
   ⟨fun h ↦ by have h0 := h.shiftDist (-c); rwa [shiftDist_shiftDist, add_neg_cancel,
     shiftDist_zero hdiag] at h0, fun hd ↦ hd.shiftDist c⟩
+
 theorem IsThreePoint.triangle_max_of_nonneg {X : Type*} {d : X → X → ℝ} (hd : IsThreePoint d)
     (hnn : ∀ a b, 0 ≤ d a b) (a b c : X) : d a c ≤ max (d a b) (d b c) := by
   by_cases hab : a = b; · subst hab; simp
   by_cases hac : a = c; · subst hac; rw [hd.diag]; exact le_max_of_le_left (hnn a b)
   by_cases hbc : b = c; · subst hbc; simp
   exact hd.max_le_of_ne hab hac hbc
+
 /-- For nonnegative symmetric functions vanishing on the diagonal, `IsThreePoint` is equivalent
 to the unrestricted ultrametric inequality. -/
 theorem isThreePoint_iff_ultrametric_of_nonneg {X : Type*} {d : X → X → ℝ}
@@ -163,35 +176,43 @@ theorem isThreePoint_iff_ultrametric_of_nonneg {X : Type*} {d : X → X → ℝ}
     IsThreePoint d ↔ ∀ a b c : X, d a c ≤ max (d a b) (d b c) :=
   ⟨fun hd ↦ hd.triangle_max_of_nonneg hnn,
     fun htri ↦ (isThreePoint_iff_max_le d).mpr ⟨hsym, hdiag, fun a b c _ _ _ ↦ htri a b c⟩⟩
+
 theorem isThreePoint_and_nonneg_iff {X : Type*} (d : X → X → ℝ) :
     (IsThreePoint d ∧ ∀ a b, 0 ≤ d a b) ↔
       (∀ a b, d a b = d b a) ∧ (∀ a, d a a = 0) ∧ (∀ a b c : X, d a c ≤ max (d a b) (d b c)) := by
   refine ⟨fun ⟨hd, hnn⟩ ↦ ⟨hd.symm, hd.diag, hd.triangle_max_of_nonneg hnn⟩, fun ⟨hs, hd, ht⟩ ↦ ?_⟩
   have hnn : ∀ a b, 0 ≤ d a b := fun a b ↦ by have h := ht a b a; rwa [hd, hs b a, max_self] at h
   exact ⟨(isThreePoint_iff_ultrametric_of_nonneg hs hd hnn).mpr ht, hnn⟩
+
 /-- Nonnegative three-point functions induce a `PseudoMetricSpace` on `X`. -/
 @[instance_reducible] noncomputable def IsThreePoint.toPseudoMetricSpace {X : Type*}
     {d : X → X → ℝ} (hd : IsThreePoint d) (hnn : ∀ a b, 0 ≤ d a b) : PseudoMetricSpace X where
   dist := d; dist_self := hd.diag; dist_comm := hd.symm
   dist_triangle x y z := (hd.triangle_max_of_nonneg hnn x y z).trans
     (max_le (le_add_of_nonneg_right (hnn y z)) (le_add_of_nonneg_left (hnn x y)))
+
 @[simp] theorem IsThreePoint.toPseudoMetricSpace_dist {X : Type*} {d : X → X → ℝ}
     (hd : IsThreePoint d) (hnn : ∀ a b, 0 ≤ d a b) (a b : X) :
     @dist X (hd.toPseudoMetricSpace hnn).toDist a b = d a b := rfl
+
 theorem IsThreePoint.toIsUltrametricDist {X : Type*} {d : X → X → ℝ} (hd : IsThreePoint d)
     (hnn : ∀ a b, 0 ≤ d a b) : @IsUltrametricDist X (hd.toPseudoMetricSpace hnn).toDist :=
   @IsUltrametricDist.mk X (hd.toPseudoMetricSpace hnn).toDist (hd.triangle_max_of_nonneg hnn)
+
 /-- Nonnegative positive-definite three-point functions induce a `MetricSpace` on `X`. -/
 @[instance_reducible] noncomputable def IsThreePoint.toMetricSpace {X : Type*} {d : X → X → ℝ}
     (hd : IsThreePoint d) (hnn : ∀ a b, 0 ≤ d a b) (hpos : ∀ a b, d a b = 0 → a = b) :
     MetricSpace X := { hd.toPseudoMetricSpace hnn with eq_of_dist_eq_zero := @hpos }
+
 @[simp] theorem IsThreePoint.toMetricSpace_dist {X : Type*} {d : X → X → ℝ} (hd : IsThreePoint d)
     (hnn : ∀ a b, 0 ≤ d a b) (hpos : ∀ a b, d a b = 0 → a = b) (a b : X) :
     @dist X (hd.toMetricSpace hnn hpos).toDist a b = d a b := rfl
+
 theorem IsThreePoint.toIsUltrametricDist_of_posDef {X : Type*} {d : X → X → ℝ}
     (hd : IsThreePoint d) (hnn : ∀ a b, 0 ≤ d a b) (hpos : ∀ a b, d a b = 0 → a = b) :
     @IsUltrametricDist X (hd.toMetricSpace hnn hpos).toDist :=
   @IsUltrametricDist.mk X (hd.toMetricSpace hnn hpos).toDist (hd.triangle_max_of_nonneg hnn)
+
 /-- The distance function of any ultrametric `PseudoMetricSpace` satisfies `IsThreePoint`. -/
 theorem isThreePoint_dist {X : Type*} [PseudoMetricSpace X] [IsUltrametricDist X] :
     IsThreePoint (dist : X → X → ℝ) := ((isThreePoint_and_nonneg_iff (dist : X → X → ℝ)).mpr
@@ -235,6 +256,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 theorem nonempty_taxon (t : CladeEquidistantTree X) : Nonempty X :=
   let ⟨x, _⟩ := t.nonempty_of_mem _ t.univ_mem; ⟨x⟩
+
 theorem innerDepth_nonneg (t : CladeEquidistantTree X) (C : Finset X) : 0 ≤ t.innerDepth C := by
   by_cases hmem : C ∈ t.clades
   · by_cases hcard : 1 < C.card
@@ -244,15 +266,18 @@ theorem innerDepth_nonneg (t : CladeEquidistantTree X) (C : Finset X) : 0 ≤ t.
       rw [t.depth_univ] at hlt; exact hlt.le
     · rw [t.depth_default C (Or.inr (Nat.le_of_not_lt hcard))]
   · rw [t.depth_default C (Or.inl hmem)]
+
 theorem innerDepth_pos_of_mem (t : CladeEquidistantTree X) {C : Finset X} (hC : C ∈ t.clades)
     (hcard : 1 < C.card) (hne : C ≠ Finset.univ) : 0 < t.innerDepth C := by
   have hlt := t.depth_strict_mono C hC Finset.univ t.univ_mem hcard
     (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ C, hne⟩); rwa [t.depth_univ] at hlt
+
 theorem innerDepth_le_of_subset (t : CladeEquidistantTree X) {C₁ C₂ : Finset X} (h₁ : C₁ ∈ t.clades)
     (h₂ : C₂ ∈ t.clades) (hcard : 1 < C₁.card) (hsub : C₁ ⊆ C₂) :
     t.innerDepth C₂ ≤ t.innerDepth C₁ := by
   by_cases heq : C₁ = C₂; · rw [heq]
   exact (t.depth_strict_mono C₁ h₁ C₂ h₂ hcard (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, heq⟩)).le
+
 omit [Fintype X] in
 private lemma mem_inf'_of_chain {S : Finset (Finset X)} (hS : S.Nonempty)
     (hchain : ∀ C₁ ∈ S, ∀ C₂ ∈ S, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁) : S.inf' hS id ∈ S := by
@@ -264,13 +289,16 @@ private lemma mem_inf'_of_chain {S : Finset (Finset X)} (hS : S.Nonempty)
     rcases hchain C (Finset.mem_cons_self _ _) (s.inf' hs id) (Finset.mem_cons_of_mem hm) with h | h
     · exact Finset.mem_cons.mpr (Or.inl (Finset.inter_eq_left.mpr h))
     · exact Finset.mem_cons.mpr (Or.inr (by rwa [id_eq, Finset.inter_eq_right.mpr h]))
+
 /-- Lowest common ancestor clade of two taxa `a, b : X`. -/
 def lca (t : CladeEquidistantTree X) (a b : X) : Finset X :=
     (t.clades.filter fun C ↦ a ∈ C ∧ b ∈ C).inf'
   ⟨Finset.univ, Finset.mem_filter.mpr ⟨t.univ_mem, Finset.mem_univ a, Finset.mem_univ b⟩⟩ id
+
 theorem lca_def (t : CladeEquidistantTree X) (a b : X) : t.lca a b =
     (t.clades.filter fun C ↦ a ∈ C ∧ b ∈ C).inf' ⟨Finset.univ, Finset.mem_filter.mpr
       ⟨t.univ_mem, Finset.mem_univ a, Finset.mem_univ b⟩⟩ id := rfl
+
 private theorem lca_mem_filter (t : CladeEquidistantTree X) (a b : X) :
     t.lca a b ∈ t.clades.filter fun C ↦ a ∈ C ∧ b ∈ C := by
   refine mem_inf'_of_chain _ fun C₁ h₁ C₂ h₂ ↦ ?_; simp only [Finset.mem_filter] at h₁ h₂
@@ -278,25 +306,33 @@ private theorem lca_mem_filter (t : CladeEquidistantTree X) (a b : X) :
   · exact Or.inl h12
   · exact Or.inr h21
   · exact False.elim (Finset.disjoint_left.mp hdisj h₁.2.1 h₂.2.1)
+
 theorem lca_mem_clades (t : CladeEquidistantTree X) (a b : X) : t.lca a b ∈ t.clades :=
   (Finset.mem_filter.mp (t.lca_mem_filter a b)).1
+
 @[simp] theorem left_mem_lca (t : CladeEquidistantTree X) (a b : X) : a ∈ t.lca a b :=
   (Finset.mem_filter.mp (t.lca_mem_filter a b)).2.1
+
 @[simp] theorem right_mem_lca (t : CladeEquidistantTree X) (a b : X) : b ∈ t.lca a b :=
   (Finset.mem_filter.mp (t.lca_mem_filter a b)).2.2
+
 theorem lca_subset_of_mem (t : CladeEquidistantTree X) {a b : X} {C : Finset X} (hC : C ∈ t.clades)
     (ha : a ∈ C) (hb : b ∈ C) : t.lca a b ⊆ C :=
   Finset.inf'_le id (Finset.mem_filter.mpr ⟨hC, ha, hb⟩)
+
 theorem lca_comm (t : CladeEquidistantTree X) (a b : X) : t.lca a b = t.lca b a :=
   Finset.Subset.antisymm
     (t.lca_subset_of_mem (t.lca_mem_clades b a) (t.right_mem_lca b a) (t.left_mem_lca b a))
     (t.lca_subset_of_mem (t.lca_mem_clades a b) (t.right_mem_lca a b) (t.left_mem_lca a b))
+
 @[simp, grind =] theorem lca_self (t : CladeEquidistantTree X) (a : X) : t.lca a a = {a} :=
   Finset.Subset.antisymm (t.lca_subset_of_mem (t.singleton_mem a) (Finset.mem_singleton_self a)
     (Finset.mem_singleton_self a)) (Finset.singleton_subset_iff.mpr (t.left_mem_lca a a))
+
 theorem one_lt_card_lca_of_ne (t : CladeEquidistantTree X) {a b : X} (hab : a ≠ b) :
     1 < (t.lca a b).card :=
   Finset.one_lt_card.mpr ⟨a, t.left_mem_lca a b, b, t.right_mem_lca a b, hab⟩
+
 theorem lca_subset_or_subset (t : CladeEquidistantTree X) (a b c : X) :
     t.lca a c ⊆ t.lca a b ∨ t.lca a c ⊆ t.lca b c := by
   rcases t.laminar (t.lca a b) (t.lca_mem_clades a b)
@@ -306,21 +342,28 @@ theorem lca_subset_or_subset (t : CladeEquidistantTree X) (a b c : X) :
   · exact Or.inl (t.lca_subset_of_mem (t.lca_mem_clades a b)
       (t.left_mem_lca a b) (h (t.right_mem_lca b c)))
   · exact False.elim (Finset.disjoint_left.mp d (t.right_mem_lca a b) (t.left_mem_lca b c))
+
 /-- Tree distance between taxa `a` and `b` in an equidistant tree `t`. -/
 noncomputable def treeDist (t : CladeEquidistantTree X) (a b : X) : ℝ :=
   if a = b then 0 else 2 * (t.height - t.innerDepth (t.lca a b))
+
 theorem treeDist_def (t : CladeEquidistantTree X) (a b : X) :
     t.treeDist a b = if a = b then 0 else 2 * (t.height - t.innerDepth (t.lca a b)) := rfl
+
 @[simp, grind =] theorem treeDist_self (t : CladeEquidistantTree X) (a : X) : t.treeDist a a =
   0 := by
   simp [treeDist]
+
 @[simp, grind =] theorem treeDist_of_ne (t : CladeEquidistantTree X) {a b : X} (hab : a ≠ b) :
     t.treeDist a b = 2 * (t.height - t.innerDepth (t.lca a b)) := by simp [treeDist, hab]
+
 theorem treeDist_comm (t : CladeEquidistantTree X) (a b : X) : t.treeDist a b = t.treeDist b a := by
   by_cases hab : a = b <;> simp [hab, Ne.symm, t.lca_comm a b]
+
 theorem treeDist_le_two_mul_height (t : CladeEquidistantTree X) {a b : X} (hab : a ≠ b) :
     t.treeDist a b ≤ 2 * t.height := by
   rw [t.treeDist_of_ne hab]; linarith [t.innerDepth_nonneg (t.lca a b)]
+
 /-- The tree distance induced by any equidistant phylogenetic tree satisfies `IsThreePoint`. -/
 theorem treeDist_isThreePoint (t : CladeEquidistantTree X) : IsThreePoint t.treeDist := by
   rw [isThreePoint_iff_max_le]
@@ -331,15 +374,19 @@ theorem treeDist_isThreePoint (t : CladeEquidistantTree X) : IsThreePoint t.tree
       (t.one_lt_card_lca_of_ne hac) hsub; exact le_max_of_le_left (by linarith)
   · have hle := t.innerDepth_le_of_subset (t.lca_mem_clades a c) (t.lca_mem_clades b c)
       (t.one_lt_card_lca_of_ne hac) hsub; exact le_max_of_le_right (by linarith)
+
 /-- Maximal proper subclades of a clade `C` in `t.clades`. -/
 def maxProperSubclades (t : CladeEquidistantTree X) (C : Finset X) : Finset (Finset X) :=
   t.clades.filter fun D ↦ D ⊂ C ∧ ∀ E ∈ t.clades, E ⊂ C → D ⊆ E → E = D
+
 theorem maxProperSubclades_def (t : CladeEquidistantTree X) (C : Finset X)
     : t.maxProperSubclades C =
     t.clades.filter fun D ↦ D ⊂ C ∧ ∀ E ∈ t.clades, E ⊂ C → D ⊆ E → E = D := rfl
+
 @[simp, grind =] theorem mem_maxProperSubclades {t : CladeEquidistantTree X} {C D : Finset X} :
     D ∈ t.maxProperSubclades C ↔
       D ∈ t.clades ∧ D ⊂ C ∧ ∀ E ∈ t.clades, E ⊂ C → D ⊆ E → E = D := by simp [maxProperSubclades]
+
 theorem exists_mem_maxProperSubclades_of_ssubset (t : CladeEquidistantTree X) {C D : Finset X}
     (hD : D ∈ t.clades) (hDC : D ⊂ C) : ∃ M ∈ t.maxProperSubclades C, D ⊆ M := by
   let S := t.clades.filter fun E ↦ E ⊂ C ∧ D ⊆ E
@@ -349,12 +396,14 @@ theorem exists_mem_maxProperSubclades_of_ssubset (t : CladeEquidistantTree X) {C
   refine ⟨M, mem_maxProperSubclades.mpr ⟨hMS.1, hMS.2.1, fun E hE hEC hME ↦ ?_⟩, hMS.2.2⟩
   exact (Finset.eq_of_subset_of_card_le hME (hmax ▸ Finset.le_sup' Finset.card
     (Finset.mem_filter.mpr ⟨hE, hEC, hMS.2.2.trans hME⟩))).symm
+
 theorem exists_mem_maxProperSubclades_of_mem (t : CladeEquidistantTree X) {C : Finset X}
     (hcard : 1 < C.card) {x : X} (hx : x ∈ C) : ∃ M ∈ t.maxProperSubclades C, x ∈ M := by
   obtain ⟨M, hM, hxM⟩ := t.exists_mem_maxProperSubclades_of_ssubset (t.singleton_mem x)
     (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.singleton_subset_iff.mpr hx,
       fun h ↦ by rw [← h, Finset.card_singleton] at hcard; omega⟩)
   exact ⟨M, hM, Finset.singleton_subset_iff.mp hxM⟩
+
 theorem pairwiseDisjoint_maxProperSubclades (t : CladeEquidistantTree X) (C : Finset X) :
     (t.maxProperSubclades C : Set (Finset X)).PairwiseDisjoint id := by
   intro M₁ h₁ M₂ h₂ hne; simp only [Finset.mem_coe, mem_maxProperSubclades] at h₁ h₂
@@ -362,6 +411,7 @@ theorem pairwiseDisjoint_maxProperSubclades (t : CladeEquidistantTree X) (C : Fi
   · exact absurd (h₁.2.2 M₂ h₂.1 h₂.2.1 hsub).symm hne
   · exact absurd (h₂.2.2 M₁ h₁.1 h₁.2.1 hsub) hne
   · exact hdisj
+
 /-- The maximal proper subclades of an internal clade `C` form a `Finpartition C`. -/
 def maxProperSubcladesPartition (t : CladeEquidistantTree X) {C : Finset X} (hcard : 1 < C.card) :
     Finpartition C where
@@ -371,6 +421,7 @@ def maxProperSubcladesPartition (t : CladeEquidistantTree X) {C : Finset X} (hca
     let ⟨M, hM, hxM⟩ := t.exists_mem_maxProperSubclades_of_mem hcard hx
     Finset.mem_sup.mpr ⟨M, hM, hxM⟩
   bot_notMem h := Finset.not_nonempty_empty (t.nonempty_of_mem ∅ (mem_maxProperSubclades.mp h).1)
+
 theorem two_le_card_maxProperSubclades (t : CladeEquidistantTree X) {C : Finset X}
     (hcard : 1 < C.card) : 2 ≤ (t.maxProperSubclades C).card := by
   obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < C.card)
@@ -378,6 +429,7 @@ theorem two_le_card_maxProperSubclades (t : CladeEquidistantTree X) {C : Finset 
   obtain ⟨y, hyC, hyM₁⟩ := Finset.exists_of_ssubset (mem_maxProperSubclades.mp hM₁).2.1
   obtain ⟨M₂, hM₂, hyM₂⟩ := t.exists_mem_maxProperSubclades_of_mem hcard hyC
   exact Finset.one_lt_card.mpr ⟨M₁, hM₁, M₂, hM₂, fun heq ↦ hyM₁ (heq ▸ hyM₂)⟩
+
 theorem exists_lca_eq_of_mem_clades (t : CladeEquidistantTree X) {C : Finset X} (hC : C ∈ t.clades)
     (hcard : 1 < C.card) : ∃ a ∈ C, ∃ b ∈ C, a ≠ b ∧ t.lca a b = C := by
   obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < C.card)
@@ -392,39 +444,52 @@ theorem exists_lca_eq_of_mem_clades (t : CladeEquidistantTree X) {C : Finset X} 
     exact Finset.disjoint_left.mp (t.pairwiseDisjoint_maxProperSubclades C hM hM' hne)
       hxM (hsub' (t.left_mem_lca x y))
   exact hyM (hMM' ▸ hsub' (t.right_mem_lca x y))
+
 /-- An equidistant tree is *binary* if every internal clade has two maximal proper subclades. -/
 def IsBinary (t : CladeEquidistantTree X) : Prop :=
   ∀ C ∈ t.clades, 1 < C.card → (t.maxProperSubclades C).card = 2
+
 theorem isBinary_def (t : CladeEquidistantTree X) :
     t.IsBinary = (∀ C ∈ t.clades, 1 < C.card → (t.maxProperSubclades C).card = 2) := rfl
+
 @[simp, grind =] theorem isBinary_iff (t : CladeEquidistantTree X) :
     t.IsBinary ↔ ∀ C ∈ t.clades, 1 < C.card → (t.maxProperSubclades C).card = 2 := Iff.rfl
+
 /-- Shift leaf height by `lam / 2` (adding `lam` off-diagonal), preserving clades and depths. -/
 noncomputable def shiftHeight (t : CladeEquidistantTree X) (lam : ℝ) : CladeEquidistantTree X where
   height := t.height + lam / 2; clades := t.clades; innerDepth := t.innerDepth
   univ_mem := t.univ_mem; singleton_mem := t.singleton_mem; nonempty_of_mem := t.nonempty_of_mem
   laminar := t.laminar; non_unary := t.non_unary; depth_univ := t.depth_univ
   depth_strict_mono := t.depth_strict_mono; depth_default := t.depth_default
+
 @[simp, grind =] theorem shiftHeight_height (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).height = t.height + lam / 2 := rfl
+
 @[simp, grind =] theorem shiftHeight_clades (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).clades = t.clades := rfl
+
 @[simp, grind =] theorem shiftHeight_innerDepth (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).innerDepth = t.innerDepth := rfl
+
 @[simp, grind =] theorem shiftHeight_lca (t : CladeEquidistantTree X) (lam : ℝ) (a b : X) :
     (t.shiftHeight lam).lca a b = t.lca a b := rfl
+
 @[simp, grind =] theorem shiftHeight_maxProperSubclades (t : CladeEquidistantTree X) (lam : ℝ)
     (C : Finset X) : (t.shiftHeight lam).maxProperSubclades C = t.maxProperSubclades C := rfl
+
 @[simp] theorem shiftHeight_zero (t : CladeEquidistantTree X) : t.shiftHeight 0 = t := by
   ext <;> simp
+
 theorem shiftHeight_shiftHeight (t : CladeEquidistantTree X) (lam₁ lam₂ : ℝ) :
     (t.shiftHeight lam₁).shiftHeight lam₂ = t.shiftHeight (lam₁ + lam₂) := by
   ext <;> simp [add_assoc, add_div]
+
 @[simp] theorem shiftHeight_treeDist (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).treeDist = shiftDist t.treeDist lam := by
   ext a b; by_cases hab : a = b; · subst hab; simp
   simp only [treeDist_of_ne _ hab, shiftHeight_height, shiftHeight_innerDepth, shiftHeight_lca,
     shiftDist_of_ne _ _ hab]; ring
+
 theorem isBinary_shiftHeight_iff (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).IsBinary ↔ t.IsBinary := by simp [isBinary_iff]
 end Basic
@@ -437,6 +502,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-- Closed dissimilarity ball centered at `a` of radius `r`, always containing `a`. -/
 noncomputable def threePointBall (d : X → X → ℝ) (a : X) (r : ℝ) : Finset X :=
   Finset.univ.filter fun x ↦ x = a ∨ d a x ≤ r
+
 @[simp] theorem mem_threePointBall {d : X → X → ℝ} {a x : X} {r : ℝ} :
     x ∈ threePointBall d a r ↔ x = a ∨ d a x ≤ r := by simp [threePointBall]
 
@@ -444,6 +510,7 @@ private lemma ball_mono {d : X → X → ℝ} (a : X) {r₁ r₂ : ℝ} (hr : r�
     threePointBall d a r₁ ⊆ threePointBall d a r₂ := fun _ hx ↦
   (mem_threePointBall.mp hx).elim (fun h ↦ h ▸ mem_threePointBall.mpr (Or.inl rfl))
     fun hle ↦ mem_threePointBall.mpr (Or.inr (hle.trans hr))
+
 private lemma ball_eq_of_mem {d : X → X → ℝ} (hd : IsThreePoint d) {a x : X} {r : ℝ}
     (hx : x ∈ threePointBall d a r) : threePointBall d a r = threePointBall d x r := by
   rcases mem_threePointBall.mp hx with rfl | hax; · rfl
@@ -456,6 +523,7 @@ private lemma ball_eq_of_mem {d : X → X → ℝ} (hd : IsThreePoint d) {a x : 
     exact (hd.max_le_of_ne hxa (Ne.symm hzx) (Ne.symm hza)).trans (max_le (hd.symm x a ▸ hax) haz)
   · rcases h with hzx' | hxz; · exact absurd hzx' hzx
     exact (hd.max_le_of_ne (Ne.symm hxa) (Ne.symm hza) (Ne.symm hzx)).trans (max_le hax hxz)
+
 private lemma ball_laminar {d : X → X → ℝ} (hd : IsThreePoint d) (a₁ a₂ : X) (r₁ r₂ : ℝ) :
     threePointBall d a₁ r₁ ⊆ threePointBall d a₂ r₂ ∨
       threePointBall d a₂ r₂ ⊆ threePointBall d a₁ r₁ ∨
@@ -470,21 +538,25 @@ private lemma ball_laminar {d : X → X → ℝ} (hd : IsThreePoint d) (a₁ a�
   obtain ⟨y, hy₁, hy₂⟩ := Finset.not_disjoint_iff.mp hdisj; have hsub1 := ball_mono (d := d) a₁ hrs
   exact Or.inl
     (hsub1.trans ((ball_eq_of_mem hd (hsub1 hy₁)).trans (ball_eq_of_mem hd hy₂).symm).subset)
+
 omit [Fintype X] [DecidableEq X] in
 /-- Maximum off-diagonal dissimilarity over a finset `C` (`0` if `C.card ≤ 1`). -/
 noncomputable def pairDiam (d : X → X → ℝ) (C : Finset X) : ℝ :=
   if h : C.offDiag.Nonempty then C.offDiag.sup' h fun p ↦ d p.1 p.2 else 0
+
 omit [Fintype X] [DecidableEq X] in
 private lemma pairDiam_le_of_forall (d : X → X → ℝ) {C : Finset X} {r : ℝ} (h : C.offDiag.Nonempty)
     (hle : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d x y ≤ r) : pairDiam d C ≤ r := by
   simp only [pairDiam, h, ↓reduceDIte]; exact Finset.sup'_le h _ fun p hp ↦
     let ⟨hx, hy, hxy⟩ := Finset.mem_offDiag.mp hp; hle p.1 hx p.2 hy hxy
+
 omit [Fintype X] [DecidableEq X] in
 private lemma le_pairDiam (d : X → X → ℝ) {C : Finset X} {x y : X}
     (hx : x ∈ C) (hy : y ∈ C) (hxy : x ≠ y) : d x y ≤ pairDiam d C := by
   have hmem : (x, y) ∈ C.offDiag := Finset.mem_offDiag.mpr ⟨hx, hy, hxy⟩
   have hne : C.offDiag.Nonempty := ⟨(x, y), hmem⟩
   simp only [pairDiam, hne, ↓reduceDIte]; exact Finset.le_sup' (fun p : X × X ↦ d p.1 p.2) hmem
+
 private lemma pairDiam_ball_eq {d : X → X → ℝ} (hd : IsThreePoint d) {a b : X} (hab : a ≠ b) :
     pairDiam d (threePointBall d a (d a b)) = d a b := by
   have ha : a ∈ threePointBall d a (d a b) := mem_threePointBall.mpr (Or.inl rfl)
@@ -498,14 +570,17 @@ private lemma pairDiam_ball_eq {d : X → X → ℝ} (hd : IsThreePoint d) {a b 
   by_cases hxa : x = a; · rw [hxa]; exact hay
   by_cases hya : y = a; · rw [hya, hd.symm x a]; exact hax
   exact (hd.max_le_of_ne hxa hxy (Ne.symm hya)).trans (max_le (hd.symm x a ▸ hax) hay)
+
 /-- Canonical clade family generated by singletons and pairwise closed balls of `d`. -/
 noncomputable def threePointClades (d : X → X → ℝ) : Finset (Finset X) :=
   (Finset.univ.image fun a : X ↦ ({a} : Finset X)) ∪
     Finset.univ.offDiag.image fun p : X × X ↦ threePointBall d p.1 (d p.1 p.2)
+
 omit [Fintype X] [DecidableEq X] in
 private lemma singleton_ssubset_of_mem {C : Finset X} {x : X} (hx : x ∈ C) (hc : 1 < C.card) :
     ({x} : Finset X) ⊂ C := Finset.ssubset_iff_subset_ne.mpr
   ⟨Finset.singleton_subset_iff.mpr hx, fun h ↦ by rw [← h, Finset.card_singleton] at hc; omega⟩
+
 /-- Reconstruct a `CladeEquidistantTree X` from a three-point dissimilarity function
 `d : X → X → ℝ`. -/
 noncomputable def ofThreePoint [Nonempty X] (d : X → X → ℝ) (hd : IsThreePoint d) :
@@ -572,10 +647,13 @@ noncomputable def ofThreePoint [Nonempty X] (d : X → X → ℝ) (hd : IsThreeP
   depth_default C hC := by
     rcases hC with hmem | hle; · simp [hmem]
     have hnc : ¬ 1 < C.card := Nat.not_lt.mpr hle; simp [hnc]
+
 @[simp] theorem ofThreePoint_height [Nonempty X] (d : X → X → ℝ) (hd : IsThreePoint d) :
     (ofThreePoint d hd).height = pairDiam d Finset.univ / 2 := rfl
+
 @[simp] theorem ofThreePoint_clades [Nonempty X] (d : X → X → ℝ) (hd : IsThreePoint d) :
     (ofThreePoint d hd).clades = threePointClades d := rfl
+
 private lemma lca_ofThreePoint [Nonempty X] {d : X → X → ℝ} (hd : IsThreePoint d)
     {a b : X} (hab : a ≠ b) : (ofThreePoint d hd).lca a b = threePointBall d a (d a b) := by
   have hp : (a, b) ∈ (Finset.univ : Finset X).offDiag :=
@@ -592,6 +670,7 @@ private lemma lca_ofThreePoint [Nonempty X] {d : X → X → ℝ} (hd : IsThreeP
     have hb_in : b ∈ threePointBall d p.1 (d p.1 p.2) := heq ▸ (ofThreePoint d hd).right_mem_lca a b
     rw [← heq, ball_eq_of_mem hd ha_in]; rw [ball_eq_of_mem hd ha_in] at hb_in
     exact (mem_threePointBall.mp hb_in).elim (fun hba ↦ absurd hba.symm hab) (ball_mono a)
+
 /-- The tree distance of `ofThreePoint d hd` recovers `d` exactly. -/
 @[simp] theorem ofThreePoint_treeDist [Nonempty X] (d : X → X → ℝ) (hd : IsThreePoint d) :
     (ofThreePoint d hd).treeDist = d := by
@@ -605,6 +684,7 @@ private lemma lca_ofThreePoint [Nonempty X] {d : X → X → ℝ} (hd : IsThreeP
     (pairDiam d Finset.univ - pairDiam d ((ofThreePoint d hd).lca a b)) / 2 else 0)) = d a b
   rw [lca_ofThreePoint hd hab]; simp only [hmem, hcard, and_self, ↓reduceIte,
     pairDiam_ball_eq hd hab]; ring
+
 private lemma ball_treeDist_eq_lca (t : CladeEquidistantTree X) {a b : X} (hab : a ≠ b) :
     threePointBall t.treeDist a (t.treeDist a b) = t.lca a b := by
   ext x; simp only [mem_threePointBall]
@@ -624,6 +704,7 @@ private lemma ball_treeDist_eq_lca (t : CladeEquidistantTree X) {a b : X} (hab :
     linarith [t.innerDepth_le_of_subset (t.lca_mem_clades a x) (t.lca_mem_clades a b)
       (t.one_lt_card_lca_of_ne (Ne.symm hxa))
       (t.lca_subset_of_mem (t.lca_mem_clades a b) (t.left_mem_lca a b) hx)]
+
 private lemma pairDiam_treeDist_eq (t : CladeEquidistantTree X) {C : Finset X} (hC : C ∈ t.clades)
     (hcard : 1 < C.card) : pairDiam t.treeDist C = 2 * (t.height - t.innerDepth C) := by
   obtain ⟨a, ha, b, hb, hab, hlca⟩ := t.exists_lca_eq_of_mem_clades hC hcard; apply le_antisymm
@@ -632,6 +713,7 @@ private lemma pairDiam_treeDist_eq (t : CladeEquidistantTree X) {C : Finset X} (
     rw [t.treeDist_of_ne hxy]; linarith [t.innerDepth_le_of_subset (t.lca_mem_clades x y) hC
       (t.one_lt_card_lca_of_ne hxy) (t.lca_subset_of_mem hC hx hy)]
   · have hle := le_pairDiam t.treeDist ha hb hab; rwa [t.treeDist_of_ne hab, hlca] at hle
+
 /-- Every equidistant tree `t` is reconstructed up to a leaf-height shift by `ofThreePoint`. -/
 theorem ofThreePoint_treeDist_eq_shiftHeight [Nonempty X] (t : CladeEquidistantTree X) :
     ofThreePoint t.treeDist t.treeDist_isThreePoint = t.shiftHeight
@@ -666,6 +748,7 @@ theorem ofThreePoint_treeDist_eq_shiftHeight [Nonempty X] (t : CladeEquidistantT
         rw [t.depth_default C (Or.inr (Nat.le_of_not_lt hcard))]
     · have hmem' : C ∉ threePointClades t.treeDist := fun hm ↦ hmem (hclades ▸ hm)
       simp only [hmem', false_and, ↓reduceIte]; rw [t.depth_default C (Or.inl hmem)]
+
 /-- Semple–Steel reconstruction: for `2 ≤ Fintype.card X`, `t` is uniquely determined by
 `t.treeDist`. -/
 @[simp] theorem ofThreePoint_treeDist_eq [Nonempty X] (t : CladeEquidistantTree X)
@@ -675,6 +758,7 @@ theorem ofThreePoint_treeDist_eq_shiftHeight [Nonempty X] (t : CladeEquidistantT
     rw [ofThreePoint_height, pairDiam_treeDist_eq t t.univ_mem huniv, t.depth_univ, sub_zero]; ring
   have hshift := ofThreePoint_treeDist_eq_shiftHeight t
   rwa [hht, sub_self, mul_zero, shiftHeight_zero] at hshift
+
 /-- Semple–Steel correspondence: when `2 ≤ Fintype.card X`, equidistant trees on `X` are in
 bijection with three-point dissimilarity maps on `X`. -/
 noncomputable def equivThreePoint (hcard : 2 ≤ Fintype.card X) :
@@ -684,8 +768,10 @@ noncomputable def equivThreePoint (hcard : 2 ≤ Fintype.card X) :
   left_inv t := @ofThreePoint_treeDist_eq X _ _ (Fintype.card_pos_iff.mp (by omega)) t hcard
   right_inv d := Subtype.ext (@ofThreePoint_treeDist X _ _
     (Fintype.card_pos_iff.mp (by omega)) d.1 d.2)
+
 @[simp] theorem equivThreePoint_apply (hcard : 2 ≤ Fintype.card X) (t : CladeEquidistantTree X) :
     (equivThreePoint hcard t).1 = t.treeDist := rfl
+
 @[simp] theorem equivThreePoint_symm_apply [Nonempty X] (hcard : 2 ≤ Fintype.card X)
     (d : {d : X → X → ℝ // IsThreePoint d}) :
     (equivThreePoint hcard).symm d = ofThreePoint d.1 d.2 := rfl
@@ -699,6 +785,7 @@ noncomputable def shiftSetoid (X : Type*) [Fintype X] [DecidableEq X] :
     rw [← h, CladeEquidistantTree.shiftHeight_shiftHeight, add_neg_cancel,
       CladeEquidistantTree.shiftHeight_zero]⟩, fun ⟨lam₁, h₁⟩ ⟨lam₂, h₂⟩ ↦ ⟨lam₁ + lam₂, by
     rw [← h₂, ← h₁, CladeEquidistantTree.shiftHeight_shiftHeight]⟩⟩
+
 /-- Setoid on three-point functions identifying maps differing by an off-diagonal constant. -/
 def distShiftSetoid (X : Type*) [DecidableEq X] :
     Setoid {d : X → X → ℝ // IsThreePoint d} where
@@ -706,6 +793,7 @@ def distShiftSetoid (X : Type*) [DecidableEq X] :
   iseqv := ⟨fun d ↦ ⟨0, (shiftDist_zero d.2.diag).symm⟩, fun {d₁ _} ⟨lam, h⟩ ↦ ⟨-lam, by
     rw [h, shiftDist_shiftDist, add_neg_cancel, shiftDist_zero d₁.2.diag]⟩,
     fun ⟨lam₁, h₁⟩ ⟨lam₂, h₂⟩ ↦ ⟨lam₁ + lam₂, by rw [h₂, h₁, shiftDist_shiftDist]⟩⟩
+
 /-- Quotient Semple–Steel correspondence modulo constant leaf-height shifts. -/
 noncomputable def shiftQuotEquiv (X : Type*) [Fintype X] [DecidableEq X] [Nonempty X] :
     Quotient (shiftSetoid X) ≃ Quotient (distShiftSetoid X) where
@@ -740,21 +828,28 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-- Non-root internal clades of an equidistant tree (`1 < C.card` and `C ≠ Finset.univ`). -/
 def nonRootInnerClades (t : CladeEquidistantTree X) : Finset (Finset X) :=
   t.clades.filter fun C ↦ 1 < C.card ∧ C ≠ Finset.univ
+
 theorem nonRootInnerClades_def (t : CladeEquidistantTree X) :
     t.nonRootInnerClades = t.clades.filter fun C ↦ 1 < C.card ∧ C ≠ Finset.univ := rfl
+
 @[simp, grind =] theorem mem_nonRootInnerClades {t : CladeEquidistantTree X} {C : Finset X} :
     C ∈ t.nonRootInnerClades ↔ C ∈ t.clades ∧ 1 < C.card ∧ C ≠ Finset.univ := by
   simp [nonRootInnerClades]
+
 /-- All internal clades of an equidistant tree (`1 < C.card`). -/
 def innerClades (t : CladeEquidistantTree X) : Finset (Finset X) :=
     t.clades.filter fun C ↦ 1 < C.card
+
 theorem innerClades_def (t : CladeEquidistantTree X) :
     t.innerClades = t.clades.filter fun C ↦ 1 < C.card := rfl
+
 @[simp, grind =] theorem mem_innerClades {t : CladeEquidistantTree X} {C : Finset X} :
     C ∈ t.innerClades ↔ C ∈ t.clades ∧ 1 < C.card := by simp [innerClades]
+
 theorem nonRootInnerClades_subset_innerClades (t : CladeEquidistantTree X) :
     t.nonRootInnerClades ⊆ t.innerClades := fun _ hC ↦
   mem_innerClades.mpr ⟨(mem_nonRootInnerClades.mp hC).1, (mem_nonRootInnerClades.mp hC).2.1⟩
+
 theorem three_le_card_of_nonRootInnerClades_nonempty {t : CladeEquidistantTree X}
     (h : t.nonRootInnerClades.Nonempty) : 3 ≤ Fintype.card X := by
   obtain ⟨C, hC⟩ := h; rw [mem_nonRootInnerClades] at hC
@@ -764,76 +859,100 @@ theorem three_le_card_of_nonRootInnerClades_nonempty {t : CladeEquidistantTree X
 /-- Minimum depth $\nu(t)$ among non-root internal clades (`0` when there are none). -/
 noncomputable def minInnerDepth (t : CladeEquidistantTree X) : ℝ :=
   if h : t.nonRootInnerClades.Nonempty then t.nonRootInnerClades.inf' h t.innerDepth else 0
+
 theorem minInnerDepth_def (t : CladeEquidistantTree X) : t.minInnerDepth =
     if h : t.nonRootInnerClades.Nonempty then t.nonRootInnerClades.inf' h t.innerDepth else 0 := rfl
+
 theorem minInnerDepth_pos (t : CladeEquidistantTree X) (h : t.nonRootInnerClades.Nonempty) :
     0 < t.minInnerDepth := by
   simp only [minInnerDepth, h, ↓reduceDIte, Finset.lt_inf'_iff]
   intro C hC; rcases mem_nonRootInnerClades.mp hC with ⟨hm, hc, hn⟩
   exact t.innerDepth_pos_of_mem hm hc hn
+
 theorem minInnerDepth_le (t : CladeEquidistantTree X) {C : Finset X} (hC : C ∈ t.nonRootInnerClades)
     :
     t.minInnerDepth ≤ t.innerDepth C := by
   have hne : t.nonRootInnerClades.Nonempty := ⟨C, hC⟩
   simp only [minInnerDepth, hne, ↓reduceDIte]; exact Finset.inf'_le t.innerDepth hC
+
 /-- Maximum depth $\eta(t)$ among all internal clades (`0` when there are none). -/
 noncomputable def maxInnerDepth (t : CladeEquidistantTree X) : ℝ :=
   if h : t.innerClades.Nonempty then t.innerClades.sup' h t.innerDepth else 0
+
 theorem maxInnerDepth_def (t : CladeEquidistantTree X) : t.maxInnerDepth =
     if h : t.innerClades.Nonempty then t.innerClades.sup' h t.innerDepth else 0 := rfl
+
 theorem maxInnerDepth_nonneg (t : CladeEquidistantTree X) : 0 ≤ t.maxInnerDepth := by
   by_cases h : t.innerClades.Nonempty
   · simp only [maxInnerDepth, h, ↓reduceDIte]
     obtain ⟨C, hC⟩ := h; exact (t.innerDepth_nonneg C).trans (Finset.le_sup' t.innerDepth hC)
   · simp [maxInnerDepth, h]
+
 theorem le_maxInnerDepth (t : CladeEquidistantTree X) {C : Finset X} (hC : C ∈ t.innerClades) :
     t.innerDepth C ≤ t.maxInnerDepth := by
   have hne : t.innerClades.Nonempty := ⟨C, hC⟩
   simp only [maxInnerDepth, hne, ↓reduceDIte]; exact Finset.le_sup' t.innerDepth hC
+
 theorem minInnerDepth_le_maxInnerDepth (t : CladeEquidistantTree X)
     (h : t.nonRootInnerClades.Nonempty) : t.minInnerDepth ≤ t.maxInnerDepth :=
   let ⟨_, hC⟩ := h; (t.minInnerDepth_le hC).trans
     (t.le_maxInnerDepth (t.nonRootInnerClades_subset_innerClades hC))
+
 theorem maxInnerDepth_pos (t : CladeEquidistantTree X) (h : t.nonRootInnerClades.Nonempty) :
     0 < t.maxInnerDepth := (t.minInnerDepth_pos h).trans_le (t.minInnerDepth_le_maxInnerDepth h)
+
 @[simp] theorem shiftHeight_nonRootInnerClades (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).nonRootInnerClades = t.nonRootInnerClades := rfl
+
 @[simp] theorem shiftHeight_innerClades (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).innerClades = t.innerClades := rfl
+
 @[simp, grind =] theorem shiftHeight_minInnerDepth (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).minInnerDepth = t.minInnerDepth := rfl
+
 @[simp, grind =] theorem shiftHeight_maxInnerDepth (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).maxInnerDepth = t.maxInnerDepth := rfl
+
 /-- The *coarse type* of an equidistant tree `t`: maximal proper subclades of `Finset.univ`. -/
 def coarseType (t : CladeEquidistantTree X) : Finset (Finset X) := t.maxProperSubclades Finset.univ
+
 theorem coarseType_def (t : CladeEquidistantTree X) : t.coarseType =
     t.maxProperSubclades Finset.univ :=
   rfl
+
 @[simp, grind =] theorem mem_coarseType {t : CladeEquidistantTree X} {P : Finset X} :
     P ∈ t.coarseType ↔
       P ∈ t.clades ∧ P ⊂ Finset.univ ∧ ∀ E ∈ t.clades, E ⊂ Finset.univ → P ⊆ E → E = P :=
   mem_maxProperSubclades
+
 theorem mem_coarseType_nonempty (t : CladeEquidistantTree X) {P : Finset X} (hP : P ∈ t.coarseType)
     :
     P.Nonempty := t.nonempty_of_mem P (mem_coarseType.mp hP).1
+
 theorem pairwiseDisjoint_coarseType (t : CladeEquidistantTree X) :
     (t.coarseType : Set (Finset X)).PairwiseDisjoint id :=
   t.pairwiseDisjoint_maxProperSubclades Finset.univ
+
 theorem biUnion_coarseType (t : CladeEquidistantTree X) (hcard : 2 ≤ Fintype.card X) :
     t.coarseType.biUnion id = Finset.univ :=
   (t.maxProperSubcladesPartition (by rw [Finset.card_univ]; omega)).biUnion_parts
+
 /-- The coarse type of an equidistant tree with at least two taxa as a `Finpartition`. -/
 def coarseTypePartition (t : CladeEquidistantTree X) (hcard : 2 ≤ Fintype.card X) :
     Finpartition (Finset.univ : Finset X) :=
   t.maxProperSubcladesPartition (by rw [Finset.card_univ]; omega)
+
 @[simp] theorem parts_coarseTypePartition (t : CladeEquidistantTree X) (hcard : 2 ≤
   Fintype.card X) :
     (t.coarseTypePartition hcard).parts = t.coarseType := rfl
+
 @[simp, grind =] theorem shiftHeight_coarseType (t : CladeEquidistantTree X) (lam : ℝ) :
     (t.shiftHeight lam).coarseType = t.coarseType := rfl
+
 theorem card_coarseType_of_isBinary (t : CladeEquidistantTree X) (hb : t.IsBinary)
     (hcard : 2 ≤ Fintype.card X) : t.coarseType.card = 2 :=
   hb Finset.univ t.univ_mem (by rw [Finset.card_univ]; omega)
+
 theorem mem_coarseType_singleton_or_depth_ge (t : CladeEquidistantTree X) {P : Finset X}
     (hP : P ∈ t.coarseType) :
     P.card = 1 ∨ ∃ C ∈ t.clades, P ⊆ C ∧ t.minInnerDepth ≤ t.innerDepth C := by
@@ -842,6 +961,7 @@ theorem mem_coarseType_singleton_or_depth_ge (t : CladeEquidistantTree X) {P : F
   by_cases h1 : P.card = 1; · exact Or.inl h1
   exact Or.inr ⟨P, hmem, Finset.Subset.rfl,
     t.minInnerDepth_le (mem_nonRootInnerClades.mpr ⟨hmem, by omega, hss.ne⟩)⟩
+
 /-- Coarsest-partition property of `coarseType`. -/
 theorem le_coarseTypePartition (t : CladeEquidistantTree X) (h : t.nonRootInnerClades.Nonempty)
     (Q : Finpartition (Finset.univ : Finset X))
@@ -858,10 +978,12 @@ theorem le_coarseTypePartition (t : CladeEquidistantTree X) (h : t.nonRootInnerC
       rw [huniv, t.depth_univ] at hdepth; exact (t.minInnerDepth_pos h).not_ge hdepth
     obtain ⟨M, hM, hCM⟩ := t.exists_mem_maxProperSubclades_of_ssubset hC
       (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ C, hCne⟩); exact ⟨M, hM, hPC.trans hCM⟩
+
 private lemma eq_of_mem_coarseType (t : CladeEquidistantTree X) {P Q : Finset X}
     (hP : P ∈ t.coarseType) (hQ : Q ∈ t.coarseType) {a : X} (haP : a ∈ P) (haQ : a ∈ Q) :
     P = Q := by
   by_contra hne; exact Finset.disjoint_left.mp (t.pairwiseDisjoint_coarseType hP hQ hne) haP haQ
+
 theorem lca_eq_univ_of_mem_coarseType_ne (t : CladeEquidistantTree X) {P Q : Finset X}
     (hP : P ∈ t.coarseType) (hQ : Q ∈ t.coarseType) (hPQ : P ≠ Q)
     {a b : X} (ha : a ∈ P) (hb : b ∈ Q) : t.lca a b = Finset.univ := by
@@ -870,6 +992,7 @@ theorem lca_eq_univ_of_mem_coarseType_ne (t : CladeEquidistantTree X) {P Q : Fin
     (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _, hne⟩)
   exact hPQ ((t.eq_of_mem_coarseType hP hR ha (hsub (t.left_mem_lca a b))).trans
     (t.eq_of_mem_coarseType hQ hR hb (hsub (t.right_mem_lca a b))).symm)
+
 theorem treeDist_lt_of_mem_coarseType (t : CladeEquidistantTree X) (ht : 0 < t.height)
     {P : Finset X} (hP : P ∈ t.coarseType) {a b : X} (ha : a ∈ P) (hb : b ∈ P) :
     t.treeDist a b < 2 * t.height := by
@@ -879,6 +1002,7 @@ theorem treeDist_lt_of_mem_coarseType (t : CladeEquidistantTree X) (ht : 0 < t.h
   have hle := t.innerDepth_le_of_subset (t.lca_mem_clades a b) hmemP
     (t.one_lt_card_lca_of_ne hab) (t.lca_subset_of_mem hmemP ha hb)
   rw [t.treeDist_of_ne hab]; linarith
+
 theorem treeDist_eq_of_mem_coarseType_ne (t : CladeEquidistantTree X) {P Q : Finset X}
     (hP : P ∈ t.coarseType) (hQ : Q ∈ t.coarseType) (hPQ : P ≠ Q)
     {a b : X} (ha : a ∈ P) (hb : b ∈ Q) : t.treeDist a b = 2 * t.height := by
@@ -886,6 +1010,7 @@ theorem treeDist_eq_of_mem_coarseType_ne (t : CladeEquidistantTree X) {P Q : Fin
     Finset.disjoint_left.mp (t.pairwiseDisjoint_coarseType hP hQ hPQ) ha (heq ▸ hb)
   rw [t.treeDist_of_ne hab, t.lca_eq_univ_of_mem_coarseType_ne hP hQ hPQ ha hb, t.depth_univ,
     sub_zero]
+
 /-- Normalized height-$\eta(t)$ within-part strict bound. -/
 theorem treeDist_shifted_lt_of_mem_coarseType (t : CladeEquidistantTree X)
     (h : t.nonRootInnerClades.Nonempty) {P : Finset X} (hP : P ∈ t.coarseType)
@@ -895,6 +1020,7 @@ theorem treeDist_shifted_lt_of_mem_coarseType (t : CladeEquidistantTree X)
     simp only [shiftHeight_height]; linarith [t.maxInnerDepth_pos h]
   have hlt := (t.shiftHeight (2 * (t.maxInnerDepth - t.height))).treeDist_lt_of_mem_coarseType
     hht (by rw [shiftHeight_coarseType]; exact hP) ha hb; rw [shiftHeight_height] at hlt; linarith
+
 /-- Normalized height-$\eta(t)$ cross-part equality. -/
 theorem treeDist_shifted_eq_of_mem_coarseType_ne (t : CladeEquidistantTree X) {P Q : Finset X}
     (hP : P ∈ t.coarseType) (hQ : Q ∈ t.coarseType) (hPQ : P ≠ Q)
@@ -903,6 +1029,7 @@ theorem treeDist_shifted_eq_of_mem_coarseType_ne (t : CladeEquidistantTree X) {P
   have heq := (t.shiftHeight (2 * (t.maxInnerDepth - t.height))).treeDist_eq_of_mem_coarseType_ne
     (by rw [shiftHeight_coarseType]; exact hP) (by rw [shiftHeight_coarseType]; exact hQ) hPQ ha hb
   rw [shiftHeight_height] at heq; linarith
+
 private lemma coarse_block_subset_of_cross (t : CladeEquidistantTree X)
     (π : Finpartition (Finset.univ : Finset X))
     (hcross : ∀ P ∈ π.parts, ∀ Q ∈ π.parts, P ≠ Q → ∀ a ∈ P, ∀ b ∈ Q,
@@ -918,6 +1045,7 @@ private lemma coarse_block_subset_of_cross (t : CladeEquidistantTree X)
     (t.one_lt_card_lca_of_ne hab) (t.lca_subset_of_mem hmemM haM hbM)
   have hcross_eq := hcross P hP Q hQ hPQ a haP b hbQ; rw [t.treeDist_of_ne hab] at hcross_eq
   linarith
+
 /-- Converse of the coarse-type split characterization. -/
 theorem eq_coarseType_of_treeDist_split (t : CladeEquidistantTree X) (hcard : 2 ≤ Fintype.card X)
     (π : Finpartition (Finset.univ : Finset X)) (hπ : 2 ≤ π.parts.card) (h : ℝ)
@@ -961,6 +1089,7 @@ theorem eq_coarseType_of_treeDist_split (t : CladeEquidistantTree X) (hcard : 2 
     obtain rfl : M = M' := t.eq_of_mem_coarseType hM hM' haM (hPM' haP)
     exact (Finset.Subset.antisymm hPM'
       (t.coarse_block_subset_of_cross π hcross' hM hP haP haM)) ▸ hP
+
 /-- Normalized height-$\eta(t)$ converse of the coarse-type split characterization. -/
 theorem eq_coarseType_of_shifted_treeDist_split (t : CladeEquidistantTree X)
     (hcard : 2 ≤ Fintype.card X) (π : Finpartition (Finset.univ : Finset X))
@@ -973,6 +1102,7 @@ theorem eq_coarseType_of_shifted_treeDist_split (t : CladeEquidistantTree X)
   have res := (t.shiftHeight (2 * (t.maxInnerDepth - t.height))).eq_coarseType_of_treeDist_split
     hcard π hπ h hwithin hcross
   rw [shiftHeight_coarseType, shiftHeight_height] at res; exact ⟨res.1, by linarith [res.2]⟩
+
 /-- Full characterization of `π.parts = t.coarseType` via the height-split condition. -/
 theorem parts_eq_coarseType_iff (t : CladeEquidistantTree X) (hcard : 2 ≤ Fintype.card X)
     (ht : 0 < t.height) (π : Finpartition (Finset.univ : Finset X)) (hπ : 2 ≤ π.parts.card) :
@@ -992,6 +1122,7 @@ section Witnesses
 /-- Pairwise distance matrix `(2, 4, 6, 4, 6, 6)` on `Fin 4` over `ℕ`. -/
 def caterpillarFourNatDist (a b : Fin 4) : ℕ :=
   if a = b then 0 else if a.val < 2 ∧ b.val < 2 then 2 else if a.val < 3 ∧ b.val < 3 then 4 else 6
+
 /-- Three-point property for the `(2, 4, 6, 4, 6, 6)` distance matrix on `Fin 4`. -/
 theorem caterpillarFourDist_isThreePoint :
     IsThreePoint (fun a b : Fin 4 ↦ (caterpillarFourNatDist a b : ℝ)) := by
@@ -1011,10 +1142,12 @@ theorem caterpillarFourDist_isThreePoint :
           (split_ifs <;> omega)
       all_goals (split_ifs <;> omega)
     exact_mod_cast h
+
 /-- Concrete 4-taxon binary caterpillar tree of height `3` with distances `(2, 4, 6, 4, 6, 6)`. -/
 noncomputable def caterpillarFourTree : CladeEquidistantTree (Fin 4) :=
   ofThreePoint (fun a b : Fin 4 ↦ (caterpillarFourNatDist a b : ℝ))
     caterpillarFourDist_isThreePoint
+
 /-- The leaf height of `caterpillarFourTree` is `3`. -/
 theorem caterpillarFourTree_height : caterpillarFourTree.height = 3 := by
   change pairDiam (fun a b : Fin 4 ↦ (caterpillarFourNatDist a b : ℝ)) Finset.univ / 2 = 3
@@ -1030,6 +1163,7 @@ theorem caterpillarFourTree_height : caterpillarFourTree.height = 3 := by
         (le_pairDiam (fun a b : Fin 4 ↦ (caterpillarFourNatDist a b : ℝ))
           (Finset.mem_univ (0 : Fin 4)) (Finset.mem_univ (3 : Fin 4)) (by decide))
   rw [hdiam]; norm_num
+
 /-- Exact pairwise distance vector `(2, 4, 6, 4, 6, 6)` for `caterpillarFourTree`. -/
 theorem caterpillarFourTree_treeDist :
     caterpillarFourTree.treeDist 0 1 = 2 ∧ caterpillarFourTree.treeDist 0 2 = 4 ∧
@@ -1039,6 +1173,7 @@ theorem caterpillarFourTree_treeDist :
     caterpillarFourDist_isThreePoint
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · rw [show caterpillarFourTree.treeDist = _ from h]; norm_num [caterpillarFourNatDist]
+
 /-- Shifting `caterpillarFourTree` by `-5` produces negative off-diagonal distances while preserving
 `IsThreePoint`. -/
 theorem caterpillarFourTree_shifted_negative :
@@ -1054,6 +1189,7 @@ private lemma laminar_singleton_left {X : Type*} (x : X) (C : Finset X) :
   by_cases hx : x ∈ C
   · exact Or.inl (Finset.singleton_subset_iff.mpr hx)
   · exact Or.inr (Or.inr (Finset.disjoint_singleton_left.mpr hx))
+
 private lemma fin3_singleton_ssubset_univ (x : Fin 3) : ({x} : Finset (Fin 3)) ⊂ Finset.univ := by
   fin_cases x <;> exact Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _, fun h ↦ by
     first
@@ -1092,6 +1228,7 @@ def starTreeThree : CladeEquidistantTree (Fin 3) where
         (not_le_of_gt (Finset.card_lt_card hss))
     all_goals simp at hcard
   depth_default _ _ := rfl
+
 private lemma starTreeThree_singleton_coarse (x : Fin 3) :
     ({x} : Finset (Fin 3)) ∈ starTreeThree.coarseType := by
   rw [coarseType_def, mem_maxProperSubclades]
@@ -1101,6 +1238,7 @@ private lemma starTreeThree_singleton_coarse (x : Fin 3) :
   all_goals fin_cases x <;> first | rfl |
     (exfalso; simp only [Finset.singleton_subset_iff, Finset.mem_singleton] at hsub; revert hsub
      decide)
+
 /-- `starTreeThree` is not binary, has empty `nonRootInnerClades`, zero depth extrema, and
 coarse type `{{0}, {1}, {2}}` of cardinality `3`. -/
 theorem starTreeThree_invariants :
@@ -1135,12 +1273,14 @@ theorem starTreeThree_invariants :
     exact le_antisymm (Finset.sup'_le hne _ fun _ _ ↦ rfl.le)
       (Finset.le_sup' starTreeThree.innerDepth huniv)
   exact ⟨hnotbin, hnonroot, hmin, hmax, hcoarse, by rw [hcoarse]; decide⟩
+
 /-- Negative witness: the path metric on `Fin 3` (`0 - 1 - 2` with `d 0 2 = 2`) fails
 `IsThreePoint`. -/
 theorem not_isThreePoint_pathThree :
     ¬ IsThreePoint (fun a b : Fin 3 ↦ |(a : ℝ) - (b : ℝ)|) := by
   intro h; have hle := h.max_le_of_ne (by decide : (0 : Fin 3) ≠ 1) (by decide : (0 : Fin 3) ≠ 2)
     (by decide : (1 : Fin 3) ≠ 2); norm_num at hle
+
 /-- Sharpness witness: nonnegativity is essential for the unrestricted ultrametric inequality. -/
 theorem exists_isThreePoint_neg_offDiag :
     ∃ d : Fin 2 → Fin 2 → ℝ,

@@ -59,47 +59,68 @@ namespace SuperDiffCoeff
 section Basic
 
 instance instZero {F₀ : Type*} [Zero F₀] : Zero (SuperDiffCoeff F₀) := ⟨⟨0, 0⟩⟩
+
 instance instOne {F₀ : Type*} [One F₀] [Zero F₀] : One (SuperDiffCoeff F₀) := ⟨⟨1, 0⟩⟩
+
 instance instAdd {F₀ : Type*} [Add F₀] : Add (SuperDiffCoeff F₀) :=
   ⟨fun u v ↦ ⟨u.even + v.even, u.odd + v.odd⟩⟩
+
 instance instNeg {F₀ : Type*} [Neg F₀] : Neg (SuperDiffCoeff F₀) := ⟨fun u ↦ ⟨-u.even, -u.odd⟩⟩
+
 instance instSub {F₀ : Type*} [Sub F₀] : Sub (SuperDiffCoeff F₀) :=
   ⟨fun u v ↦ ⟨u.even - v.even, u.odd - v.odd⟩⟩
+
 instance instSMul {S F₀ : Type*} [SMul S F₀] : SMul S (SuperDiffCoeff F₀) :=
   ⟨fun r u ↦ ⟨r • u.even, r • u.odd⟩⟩
+
 instance instMul {F₀ : Type*} [Mul F₀] [Add F₀] : Mul (SuperDiffCoeff F₀) :=
   ⟨fun u v ↦ ⟨u.even * v.even, u.even * v.odd + u.odd * v.even⟩⟩
 
 @[simp, grind =] theorem zero_even {F₀ : Type*} [Zero F₀] : (0 : SuperDiffCoeff F₀).even = 0 := rfl
+
 @[simp, grind =] theorem zero_odd {F₀ : Type*} [Zero F₀] : (0 : SuperDiffCoeff F₀).odd = 0 := rfl
+
 @[simp, grind =] theorem one_even {F₀ : Type*} [One F₀] [Zero F₀] :
     (1 : SuperDiffCoeff F₀).even = 1 := rfl
+
 @[simp, grind =] theorem one_odd {F₀ : Type*} [One F₀] [Zero F₀] :
     (1 : SuperDiffCoeff F₀).odd = 0 := rfl
+
 @[simp, grind =] theorem add_even {F₀ : Type*} [Add F₀] (u v : SuperDiffCoeff F₀) :
     (u + v).even = u.even + v.even := rfl
+
 @[simp, grind =] theorem add_odd {F₀ : Type*} [Add F₀] (u v : SuperDiffCoeff F₀) :
     (u + v).odd = u.odd + v.odd := rfl
+
 @[simp, grind =] theorem neg_even {F₀ : Type*} [Neg F₀] (u : SuperDiffCoeff F₀) :
     (-u).even = -u.even := rfl
+
 @[simp, grind =] theorem neg_odd {F₀ : Type*} [Neg F₀] (u : SuperDiffCoeff F₀) :
     (-u).odd = -u.odd := rfl
+
 @[simp, grind =] theorem sub_even {F₀ : Type*} [Sub F₀] (u v : SuperDiffCoeff F₀) :
     (u - v).even = u.even - v.even := rfl
+
 @[simp, grind =] theorem sub_odd {F₀ : Type*} [Sub F₀] (u v : SuperDiffCoeff F₀) :
     (u - v).odd = u.odd - v.odd := rfl
+
 @[simp, grind =] theorem smul_even {S F₀ : Type*} [SMul S F₀] (r : S) (u : SuperDiffCoeff F₀) :
     (r • u).even = r • u.even := rfl
+
 @[simp, grind =] theorem smul_odd {S F₀ : Type*} [SMul S F₀] (r : S) (u : SuperDiffCoeff F₀) :
     (r • u).odd = r • u.odd := rfl
+
 @[simp, grind =] theorem mul_even {F₀ : Type*} [Mul F₀] [Add F₀] (u v : SuperDiffCoeff F₀) :
     (u * v).even = u.even * v.even := rfl
+
 @[simp, grind =] theorem mul_odd {F₀ : Type*} [Mul F₀] [Add F₀] (u v : SuperDiffCoeff F₀) :
     (u * v).odd = u.even * v.odd + u.odd * v.even := rfl
 
 /-- Odd Grassmann generator `ξ = ⟨0, 1⟩` in `SuperDiffCoeff F₀`. -/
 @[expose] def xi (F₀ : Type*) [Zero F₀] [One F₀] : SuperDiffCoeff F₀ := ⟨0, 1⟩
+
 @[simp, grind =] theorem xi_even {F₀ : Type*} [Zero F₀] [One F₀] : (xi F₀).even = 0 := rfl
+
 @[simp, grind =] theorem xi_odd {F₀ : Type*} [Zero F₀] [One F₀] : (xi F₀).odd = 1 := rfl
 
 end Basic
@@ -165,6 +186,7 @@ instance instAlgebra : Algebra R (SuperDiffCoeff F₀) where
 
 @[simp] theorem equivProd_apply (u : SuperDiffCoeff F₀) :
     equivProd R F₀ u = (u.even, u.odd) := rfl
+
 @[simp] theorem equivProd_symm_apply (p : F₀ × F₀) :
     (equivProd R F₀).symm p = ⟨p.1, p.2⟩ := rfl
 
@@ -250,24 +272,36 @@ section AlgebraAndGrading
 variable {R F₀ : Type*} [CommRing R] [CommRing F₀] [Algebra R F₀] {δ₀ : Derivation R F₀ F₀}
 
 instance instZero : Zero (SuperPseudoDiffOp δ₀) := ⟨⟨0⟩⟩
+
 instance instOne : One (SuperPseudoDiffOp δ₀) := ⟨⟨1⟩⟩
+
 instance instAdd : Add (SuperPseudoDiffOp δ₀) := ⟨fun P Q ↦ ⟨P.toMatrix + Q.toMatrix⟩⟩
+
 instance instNeg : Neg (SuperPseudoDiffOp δ₀) := ⟨fun P ↦ ⟨-P.toMatrix⟩⟩
+
 instance instSub : Sub (SuperPseudoDiffOp δ₀) := ⟨fun P Q ↦ ⟨P.toMatrix - Q.toMatrix⟩⟩
+
 instance instMul : Mul (SuperPseudoDiffOp δ₀) := ⟨fun P Q ↦ ⟨P.toMatrix * Q.toMatrix⟩⟩
+
 instance instSMul {S : Type*} [SMul S (PseudoDiffOp δ₀)] : SMul S (SuperPseudoDiffOp δ₀) :=
   ⟨fun r P ↦ ⟨r • P.toMatrix⟩⟩
 
 @[simp, grind =] theorem toMatrix_zero : (0 : SuperPseudoDiffOp δ₀).toMatrix = 0 := rfl
+
 @[simp, grind =] theorem toMatrix_one : (1 : SuperPseudoDiffOp δ₀).toMatrix = 1 := rfl
+
 @[simp, grind =] theorem toMatrix_add (P Q : SuperPseudoDiffOp δ₀) :
     (P + Q).toMatrix = P.toMatrix + Q.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_neg (P : SuperPseudoDiffOp δ₀) :
     (-P).toMatrix = -P.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_sub (P Q : SuperPseudoDiffOp δ₀) :
     (P - Q).toMatrix = P.toMatrix - Q.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_mul (P Q : SuperPseudoDiffOp δ₀) :
     (P * Q).toMatrix = P.toMatrix * Q.toMatrix := rfl
+
 @[simp, grind =] theorem toMatrix_smul {S : Type*} [SMul S (PseudoDiffOp δ₀)] (r : S)
     (P : SuperPseudoDiffOp δ₀) : (r • P).toMatrix = r • P.toMatrix := rfl
 
@@ -335,6 +369,7 @@ super-pseudo-differential operators with `2 × 2` matrices over `PseudoDiffOp δ
 
 /-- Even block index `Sum.inl 0` in `Fin 1 ⊕ Fin 1`. -/
 @[expose] def idx0 : Fin 1 ⊕ Fin 1 := Sum.inl 0
+
 /-- Odd block index `Sum.inr 0` in `Fin 1 ⊕ Fin 1`. -/
 @[expose] def idx1 : Fin 1 ⊕ Fin 1 := Sum.inr 0
 
@@ -610,6 +645,7 @@ instance instGradedAlgebraGrading : GradedAlgebra (grading R F₀ δ₀) :=
           hP00, hP11, hQ00, hQ11] }
 
 theorem D_mem_grading_one : D δ₀ ∈ grading R F₀ δ₀ 1 := mem_grading_one_iff.mpr ⟨rfl, rfl⟩
+
 theorem DInv_mem_grading_one : DInv δ₀ ∈ grading R F₀ δ₀ 1 := mem_grading_one_iff.mpr ⟨rfl, rfl⟩
 
 /-- Manin--Radul even superresidue on `Ψ₁ = F₀[ξ]((D⁻¹))`: `(P.coeff (-1)).odd`, equal to the

@@ -97,10 +97,15 @@ instance instSetLike : SetLike (CantorPowerset X) X where
   coe_injective := toSet.injective
 
 @[simp] theorem toSet_eq_coe (A : CantorPowerset X) : toSet A = (A : Set X) := rfl
+
 @[simp] theorem ofSet_symm : (ofSet (X := X)).symm = toSet := rfl
+
 @[simp] theorem toSet_symm : (toSet (X := X)).symm = ofSet := rfl
+
 @[simp, grind =] theorem coe_ofSet (s : Set X) : ((ofSet s : CantorPowerset X) : Set X) = s := rfl
+
 @[simp, grind =] theorem ofSet_coe (A : CantorPowerset X) : ofSet (A : Set X) = A := rfl
+
 @[simp, grind =] theorem mem_ofSet {s : Set X} {x : X} : x ∈ ofSet s ↔ x ∈ s := Iff.rfl
 
 /-- Extensionality for elements of `CantorPowerset X`. -/
@@ -126,6 +131,7 @@ def ofSetOrderIso : Set X ≃o CantorPowerset X where
     ofSetOrderIso.symm A = (A : Set X) := rfl
 
 @[simp, grind =] theorem coe_bot : SetLike.coe (⊥ : CantorPowerset X) = (∅ : Set X) := rfl
+
 @[simp, grind =] theorem coe_top : SetLike.coe (⊤ : CantorPowerset X) = (univ : Set X) := rfl
 
 @[simp, grind =] theorem coe_sup (A B : CantorPowerset X) :
@@ -159,6 +165,7 @@ def ofSetOrderIso : Set X ≃o CantorPowerset X where
     SetLike.coe (⨅ i, f i) = ⋂ i, SetLike.coe (f i) := rfl
 
 @[simp, grind =] theorem mem_bot {x : X} : x ∈ (⊥ : CantorPowerset X) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem mem_top {x : X} : x ∈ (⊤ : CantorPowerset X) ↔ True := Iff.rfl
 
 @[simp, grind =] theorem mem_sup {A B : CantorPowerset X} {x : X} :
@@ -305,6 +312,7 @@ theorem negEval_def (x : X) : negEval x = {A : CantorPowerset X | x ∉ A} := rf
   Iff.rfl
 
 @[simp, grind =] theorem compl_posEval (x : X) : (posEval x)ᶜ = negEval x := rfl
+
 @[simp, grind =] theorem compl_negEval (x : X) : (negEval x)ᶜ = posEval x := by ext A; simp
 
 /-- Every positive evaluation set `posEval x` is clopen in `CantorPowerset X`. -/
@@ -699,6 +707,7 @@ theorem continuous_preimageMap (g : W → X) : Continuous (preimageMap g) :=
   continuous_iff_forall_isClopen.mpr fun w ↦ isClopen_posEval (g w)
 
 @[simp, grind =] theorem preimageMap_bot (g : W → X) : preimageMap g ⊥ = ⊥ := rfl
+
 @[simp, grind =] theorem preimageMap_top (g : W → X) : preimageMap g ⊤ = ⊤ := rfl
 
 @[simp, grind =] theorem preimageMap_sup (g : W → X) (A B : CantorPowerset X) :

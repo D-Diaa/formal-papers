@@ -651,11 +651,15 @@ noncomputable instance instSub : Sub (HardyCondSpace p ℱ μ) :=
       ⟨f.eMartingaleHardysNorm_lt_top', g.eMartingaleHardysNorm_lt_top'⟩)⟩⟩
 
 theorem coeFn_zero (k : ℕ) : (0 : HardyCondSpace p ℱ μ) k =ᵐ[μ] 0 := AEEqFun.coeFn_zero
+
 theorem coeFn_neg (f : HardyCondSpace p ℱ μ) (k : ℕ) : (-f) k =ᵐ[μ] -(f k) := AEEqFun.coeFn_neg _
+
 theorem coeFn_add (f g : HardyCondSpace p ℱ μ) (k : ℕ) :
     (f + g) k =ᵐ[μ] f k + g k := AEEqFun.coeFn_add _ _
+
 theorem coeFn_sub (f g : HardyCondSpace p ℱ μ) (k : ℕ) :
     (f - g) k =ᵐ[μ] f k - g k := AEEqFun.coeFn_sub _ _
+
 theorem coeFn_smul (c : ℝ) (f : HardyCondSpace p ℱ μ) (k : ℕ) :
     (c • f) k =ᵐ[μ] c • f k := AEEqFun.coeFn_smul c (f.toFun k)
 

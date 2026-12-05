@@ -73,16 +73,24 @@ namespace PaperLib.Optimization
 /-! ### Fixed-precision dyadic ellipsoid solver -/
 
 private abbrev EllParTuple := ℕ × (ℕ × (ℤ × (ℤ × (ℤ × List (List ℤ × ℤ)))))
+
 private abbrev EllState := Option (List ℤ) × (List ℤ × List (List ℤ))
 
 private def ellDim (L : ℕ) : ℕ := L + 2
+
 private def ellEQ (L : ℕ) : ℕ := (L + 2) * (6 * L + 8)
+
 private def ellE1 (L : ℕ) : ℕ := (3 * L + 6) * (6 * L + 8)
+
 private def ellRho (L : ℕ) : ℕ := ellE1 L + L + 3
+
 private def ellTau (L : ℕ) : ℕ := ellEQ L + 2 * L + 4
+
 private def ellIter (L : ℕ) : ℕ :=
   12 * (ellDim L) ^ 2 * (2 * ellDim L * (ellRho L + ellTau L) + 1)
+
 private def ellPrec (L : ℕ) : ℕ := 3 * ellIter L + 8 * ellDim L + 16
+
 private def ellKSqrt (L : ℕ) : ℕ :=
   2 * ellPrec L + ellIter L + ellRho L + ellEQ L + L + ellDim L + 4
 

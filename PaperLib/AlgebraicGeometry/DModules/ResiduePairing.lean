@@ -65,23 +65,30 @@ noncomputable def zSignInvolution : R[X] ≃ₐ[R] R[X] :=
 /-- Definitional formula for `zSignInvolution R`. -/
 lemma zSignInvolution_def (p : R[X]) :
     zSignInvolution R p = Polynomial.aeval (-Polynomial.X : R[X]) p := rfl
+
 /-- Evaluation of `(zSignInvolution R).toRingHom`. -/
 lemma zSignInvolution_toRingHom_apply (p : R[X]) :
     (zSignInvolution R).toRingHom p = zSignInvolution R p := rfl
+
 /-- Evaluation of `(zSignInvolution R).toRingEquiv`. -/
 lemma zSignInvolution_toRingEquiv_apply (p : R[X]) :
     (zSignInvolution R).toRingEquiv p = zSignInvolution R p := rfl
+
 /-- `zSignInvolution R` sends `Polynomial.X` to `-Polynomial.X`. -/
 @[simp, grind =] lemma zSignInvolution_X :
     zSignInvolution R Polynomial.X = -Polynomial.X := by simp [zSignInvolution_def]
+
 /-- `zSignInvolution R` fixes constant polynomials. -/
 @[simp, grind =] lemma zSignInvolution_C (r : R) :
     zSignInvolution R (Polynomial.C r) = Polynomial.C r := by simp [zSignInvolution_def]
+
 /-- `zSignInvolution R` is an involution (`ι (ι p) = p`). -/
 @[simp, grind =] lemma zSignInvolution_apply_apply (p : R[X]) :
     zSignInvolution R (zSignInvolution R p) = p := AlgEquiv.symm_apply_apply (zSignInvolution R) p
+
 /-- The inverse of `zSignInvolution R` is itself. -/
 @[simp] lemma zSignInvolution_symm : (zSignInvolution R).symm = zSignInvolution R := rfl
+
 /-- `zSignInvolution R` sends `Polynomial.X ^ m` to `(-1) ^ m * Polynomial.X ^ m`. -/
 lemma zSignInvolution_X_pow (m : ℕ) :
     zSignInvolution R (Polynomial.X ^ m) = (-1 : R[X]) ^ m * Polynomial.X ^ m := by
@@ -135,16 +142,20 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- Weight-`w` signed symmetry `P x y = (-1) ^ w * σ (P y x)` for a `σ`-sesquilinear pairing. -/
 def IsSignedSymm {σ : R ≃+* R} (w : ℕ) (P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R) : Prop :=
   ∀ x y : M, P x y = (-1 : R) ^ w * σ (P y x)
+
 /-- Definitional equation for `IsSignedSymm`. -/
 lemma isSignedSymm_def {σ : R ≃+* R} (w : ℕ) (P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R) :
     IsSignedSymm w P = ∀ x y : M, P x y = (-1 : R) ^ w * σ (P y x) := rfl
+
 /-- Pointwise characterization of `IsSignedSymm`. -/
 @[simp, grind =] lemma isSignedSymm_iff {σ : R ≃+* R} {w : ℕ}
     {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R} :
     IsSignedSymm w P ↔ ∀ x y : M, P x y = (-1 : R) ^ w * σ (P y x) := Iff.rfl
+
 /-- Evaluation law for a weight-`w` signed-symmetric `σ`-sesquilinear pairing. -/
 lemma IsSignedSymm.symm_eq {σ : R ≃+* R} {w : ℕ} {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R}
     (hP : IsSignedSymm w P) (x y : M) : P x y = (-1 : R) ^ w * σ (P y x) := hP x y
+
 /-- For a signed-symmetric `σ`-sesquilinear pairing, `P x y = 0 ↔ P y x = 0`. -/
 lemma IsSignedSymm.eq_zero_iff_symm {σ : R ≃+* R} {w : ℕ} {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R}
     (hP : IsSignedSymm w P) (x y : M) : P x y = 0 ↔ P y x = 0 := by
@@ -156,27 +167,33 @@ lemma IsSignedSymm.eq_zero_iff_symm {σ : R ≃+* R} {w : ℕ} {P : M →ₗ[R] 
 /-- Non-degeneracy of a `σ`-sesquilinear pairing `P`: bijectivity of `M → (M →ₛₗ[σ] R)`. -/
 def IsNonDegeneratePairing {σ : R ≃+* R} (P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R) : Prop :=
   Function.Bijective P
+
 /-- Definitional equation for `IsNonDegeneratePairing`. -/
 lemma isNonDegeneratePairing_def {σ : R ≃+* R} (P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R) :
     IsNonDegeneratePairing P = Function.Bijective P := rfl
+
 /-- Characterization of `IsNonDegeneratePairing` by bijectivity. -/
 @[simp, grind =] lemma isNonDegeneratePairing_iff {σ : R ≃+* R}
     {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R} :
     IsNonDegeneratePairing P ↔ Function.Bijective P := Iff.rfl
+
 /-- Left non-degeneracy: `∀ y, P x y = 0` implies `x = 0`. -/
 lemma IsNonDegeneratePairing.eq_zero_of_forall_right {σ : R ≃+* R}
     {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R} (hP : IsNonDegeneratePairing P) {x : M}
     (hx : ∀ y : M, P x y = 0) : x = 0 :=
   hP.1 <| LinearMap.ext fun y ↦ by rw [hx y, map_zero, LinearMap.zero_apply]
+
 /-- Right non-degeneracy for a signed-symmetric non-degenerate pairing. -/
 lemma IsNonDegeneratePairing.eq_zero_of_forall_left {σ : R ≃+* R} {w : ℕ}
     {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R} (hP : IsNonDegeneratePairing P) (hSym : IsSignedSymm w P)
     {y : M} (hy : ∀ x : M, P x y = 0) : y = 0 :=
   hP.eq_zero_of_forall_right fun x ↦ (hSym.eq_zero_iff_symm y x).mpr (hy x)
+
 /-- Upgrade a non-degenerate `σ`-sesquilinear pairing to `M ≃ₗ[R] (M →ₛₗ[σ.toRingHom] R)`. -/
 noncomputable def IsNonDegeneratePairing.toLinearEquiv {σ : R ≃+* R}
     {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R} (hP : IsNonDegeneratePairing P) :
     M ≃ₗ[R] (M →ₛₗ[σ.toRingHom] R) := LinearEquiv.ofBijective P hP
+
 /-- Evaluation of `IsNonDegeneratePairing.toLinearEquiv`. -/
 lemma IsNonDegeneratePairing.toLinearEquiv_apply {σ : R ≃+* R}
     {P : M →ₗ[R] M →ₛₗ[σ.toRingHom] R} (hP : IsNonDegeneratePairing P) (x y : M) :
@@ -192,9 +209,11 @@ def pullbackPairing {σ : R ≃+* R} (e : M ≃ₗ[R] N) (P : N →ₗ[R] N →�
   map_smul' r x := LinearMap.ext fun y ↦ by
     change P (e (r • x)) (e y) = r * P (e x) (e y)
     rw [map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul]
+
 /-- Definitional formula for `pullbackPairing`. -/
 lemma pullbackPairing_def {σ : R ≃+* R} (e : M ≃ₗ[R] N) (P : N →ₗ[R] N →ₛₗ[σ.toRingHom] R)
     (x : M) : pullbackPairing e P x = (P (e x)).comp e.toLinearMap := rfl
+
 /-- Pointwise evaluation of `pullbackPairing`. -/
 @[grind =] lemma pullbackPairing_apply {σ : R ≃+* R} (e : M ≃ₗ[R] N)
     (P : N →ₗ[R] N →ₛₗ[σ.toRingHom] R) (x y : M) :
@@ -306,6 +325,7 @@ noncomputable def residuePairing
 lemma residuePairing_def
     (P : M →ₗ[K[X]] M →ₛₗ[(zSignInvolution K).toRingHom] K[X]) (n : ℕ) (x y : M) :
     residuePairing P n x y = (P x y).coeff n := rfl
+
 /-- Pointwise evaluation of `residuePairing`. -/
 @[simp, grind =] lemma residuePairing_apply
     (P : M →ₗ[K[X]] M →ₛₗ[(zSignInvolution K).toRingHom] K[X]) (n : ℕ) (x y : M) :

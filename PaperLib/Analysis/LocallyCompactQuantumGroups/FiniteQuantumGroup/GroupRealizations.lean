@@ -714,6 +714,7 @@ theorem ext {φ ψ : Dual A} (h : ∀ a : A, φ a = ψ a) : φ = ψ := DFunLike.
 def toLinearMap (φ : Dual A) : A →ₗ[ℂ] ℂ := φ.toConvDual.ofConv
 
 @[simp, grind =] theorem toLinearMap_apply (φ : Dual A) (a : A) : φ.toLinearMap a = φ a := rfl
+
 @[simp, grind =] theorem ofConvDual_apply (φ : TauCeti.ConvolutionDual ℂ A) (a : A) :
     (ofConvDual φ : Dual A) a = φ.ofConv a := rfl
 
@@ -764,10 +765,15 @@ instance instAlgebra : Algebra ℂ (Dual A) where
   smul_def' c φ := toConvDual_injective (Algebra.smul_def c φ.toConvDual)
 
 @[simp, grind =] theorem zero_apply (a : A) : (0 : Dual A) a = 0 := rfl
+
 @[simp, grind =] theorem one_apply (a : A) : (1 : Dual A) a = Coalgebra.counit (R := ℂ) a := rfl
+
 @[simp, grind =] theorem add_apply (φ ψ : Dual A) (a : A) : (φ + ψ) a = φ a + ψ a := rfl
+
 @[simp, grind =] theorem sub_apply (φ ψ : Dual A) (a : A) : (φ - ψ) a = φ a - ψ a := rfl
+
 @[simp, grind =] theorem neg_apply (φ : Dual A) (a : A) : (-φ) a = -φ a := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (φ : Dual A) (a : A) : (c • φ) a = c * φ a := rfl
 
 @[simp, grind =]
@@ -802,6 +808,7 @@ def ofLinearMapEquiv : (A →ₗ[ℂ] ℂ) ≃ₗ[ℂ] Dual A :=
 
 @[simp, grind =] theorem ofLinearMapEquiv_apply (f : A →ₗ[ℂ] ℂ) (a : A) :
     ofLinearMapEquiv A f a = f a := rfl
+
 @[simp, grind =] theorem ofLinearMapEquiv_symm_apply (φ : Dual A) :
     (ofLinearMapEquiv A).symm φ = φ.toLinearMap := rfl
 

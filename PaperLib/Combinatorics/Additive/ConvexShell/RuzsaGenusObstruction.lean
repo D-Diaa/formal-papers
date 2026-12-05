@@ -801,10 +801,13 @@ theorem shiftedRadixEval_add_eq_add_of_vec_add_eq {n : ℕ} (B : ℕ) {u₁ u₂
 
 /-- First `{0, 1}` vector `![1, 1, 0, 0]` in Ruzsa's 4-variable Euclidean sphere counterexample. -/
 def ruzsaVec0 : Fin 4 → ℕ := ![1, 1, 0, 0]
+
 /-- Second `{0, 1}` vector `![0, 0, 1, 1]` in Ruzsa's 4-variable Euclidean sphere counterexample. -/
 def ruzsaVec1 : Fin 4 → ℕ := ![0, 0, 1, 1]
+
 /-- Third `{0, 1}` vector `![1, 0, 1, 0]` in Ruzsa's 4-variable Euclidean sphere counterexample. -/
 def ruzsaVec2 : Fin 4 → ℕ := ![1, 0, 1, 0]
+
 /-- Fourth `{0, 1}` vector `![0, 1, 0, 1]` in Ruzsa's 4-variable Euclidean sphere counterexample. -/
 def ruzsaVec3 : Fin 4 → ℕ := ![0, 1, 0, 1]
 

@@ -54,25 +54,31 @@ variable (a b : PoincareDisc ≃ᵢ PoincareDisc)
 lemma orbitPointSet_def :
     orbitPointSet a b =
       range fun g : FreeGroup (Fin 2) ↦ ((schottkyHom a b g origin).toUnitDisc : ℂ) := by rfl
+
 lemma limitSet_def :
     limitSet a b = {u : Circle | (u : ℂ) ∈ closure (orbitPointSet a b)} := by rfl
+
 @[simp, grind =] lemma mem_orbitPointSet_iff {z : ℂ} :
     z ∈ orbitPointSet a b ↔
       ∃ g : FreeGroup (Fin 2), ((schottkyHom a b g origin).toUnitDisc : ℂ) = z := by rfl
+
 @[simp, grind =] lemma mem_limitSet_iff {u : Circle} :
     u ∈ limitSet a b ↔ (u : ℂ) ∈ closure (orbitPointSet a b) := by rfl
 end LimitSetDefs
 
 private lemma circle_mem_closedBall (u : Circle) : (u : ℂ) ∈ closedBall (0 : ℂ) 1 := by
   simp [Circle.norm_coe]
+
 private lemma circle_re_sq_add_im_sq (u : Circle) : (u : ℂ).re ^ 2 + (u : ℂ).im ^ 2 = 1 := by
   simpa [normSq_apply, sq] using
     (normSq_eq_norm_sq (u : ℂ)).trans (by rw [Circle.norm_coe]; norm_num)
+
 private lemma moebiusExtend_symm_apply {h : PoincareDisc ≃ᵢ PoincareDisc}
     (hh : IsHolomorphicAuto h) {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) 1) :
     moebiusExtend h.symm (moebiusExtend h z) = z := by
   have heq : h.symm * h = 1 := by ext x; simp
   rw [← moebiusExtend_mul hh.symm hh hz, heq, moebiusExtend_one]
+
 private lemma moebiusExtend_apply_symm {h : PoincareDisc ≃ᵢ PoincareDisc}
     (hh : IsHolomorphicAuto h) {z : ℂ} (hz : z ∈ closedBall (0 : ℂ) 1) :
     moebiusExtend h (moebiusExtend h.symm z) = z := by
@@ -92,15 +98,19 @@ section BoundaryMapAPI
 variable {h h₁ h₂ : PoincareDisc ≃ᵢ PoincareDisc}
 @[simp, grind =] lemma coe_boundaryMap (hh : IsHolomorphicAuto h) (u : Circle) :
     (boundaryMap h hh u : ℂ) = moebiusExtend h (u : ℂ) := by rfl
+
 @[simp, grind =] lemma boundaryMap_symm (hh : IsHolomorphicAuto h) :
     (boundaryMap h hh).symm = boundaryMap h.symm hh.symm := by rfl
+
 @[simp, grind =] lemma boundaryMap_one (u : Circle) :
     boundaryMap (1 : PoincareDisc ≃ᵢ PoincareDisc) IsHolomorphicAuto.one u = u :=
   Subtype.ext (moebiusExtend_one (u : ℂ))
+
 @[simp, grind =] lemma boundaryMap_mul (hh₁ : IsHolomorphicAuto h₁) (hh₂ : IsHolomorphicAuto h₂)
     (u : Circle) :
     boundaryMap (h₁ * h₂) (hh₁.mul hh₂) u = boundaryMap h₁ hh₁ (boundaryMap h₂ hh₂ u) :=
   Subtype.ext <| moebiusExtend_mul hh₁ hh₂ (circle_mem_closedBall u)
+
 lemma tendsto_moebiusExtend_of_tendsto {ι : Type*} {l : Filter ι} {f : ι → PoincareDisc}
     {u : Circle} (hh : IsHolomorphicAuto h)
     (hf : Tendsto (fun i ↦ ((f i).toUnitDisc : ℂ)) l (𝓝 (u : ℂ))) :
@@ -114,6 +124,7 @@ end BoundaryMapAPI
 /-- Finite prefix `[w 0, ..., w (n - 1)]` of length `n` of an infinite reduced word `w`. -/
 def prefixWord {α : Type*} (w : InfiniteReducedWord α) (n : ℕ) : List (α × Bool) :=
   (List.range n).map w
+
 /-- Group element `FreeGroup.mk (prefixWord w n)` of the length-`n` prefix of `w`. -/
 def prefixElem {α : Type*} (w : InfiniteReducedWord α) (n : ℕ) : FreeGroup α :=
   FreeGroup.mk (prefixWord w n)
@@ -121,35 +132,46 @@ def prefixElem {α : Type*} (w : InfiniteReducedWord α) (n : ℕ) : FreeGroup �
 section PrefixAPI
 variable {α : Type*} (w : InfiniteReducedWord α)
 lemma prefixWord_def (n : ℕ) : prefixWord w n = (List.range n).map w := by rfl
+
 lemma prefixElem_def (n : ℕ) : prefixElem w n = FreeGroup.mk (prefixWord w n) := by rfl
+
 @[simp, grind =] lemma prefixWord_zero : prefixWord w 0 = [] := by rfl
+
 @[simp, grind =] lemma prefixWord_succ (n : ℕ) :
     prefixWord w (n + 1) = prefixWord w n ++ [w n] := by simp [prefixWord_def, List.range_succ]
+
 @[simp, grind =] lemma length_prefixWord (n : ℕ) : (prefixWord w n).length = n := by
   simp [prefixWord_def]
+
 lemma prefixWord_ne_nil {n : ℕ} (hn : n ≠ 0) : prefixWord w n ≠ [] := fun h ↦ by
   have := congrArg List.length h; simp [hn] at this
+
 lemma head_prefixWord (n : ℕ) (hn : prefixWord w (n + 1) ≠ []) :
     (prefixWord w (n + 1)).head hn = w 0 := by
   have hget : (prefixWord w (n + 1))[0]'(List.length_pos_iff.mpr hn) = w 0 := by
     simp only [prefixWord_def, List.getElem_map, List.getElem_range]
   rw [List.head_eq_getElem, hget]
+
 lemma getLast_prefixWord (n : ℕ) (hn : prefixWord w (n + 1) ≠ []) :
     (prefixWord w (n + 1)).getLast hn = w n := by simp [prefixWord_succ]
+
 lemma prefixWord_consWord (e : α × Bool) (u : InfiniteReducedWord α)
     (h : u 0 ≠ FreeGroup.SignedGen.bar e) (n : ℕ) :
     prefixWord (consWord e u h) (n + 1) = e :: prefixWord u n := by
   rw [prefixWord_def, List.range_succ_eq_map, List.map_cons, List.map_map]; rfl
+
 private lemma ne_bar_of_isReduced_pair {x y : α × Bool} (hr : FreeGroup.IsReduced [x, y]) :
     y ≠ FreeGroup.SignedGen.bar x := fun heq ↦ by
   have h2 := (FreeGroup.isReduced_cons_cons.mp hr).1 (by rw [heq, FreeGroup.SignedGen.bar_fst])
   rw [heq, FreeGroup.SignedGen.bar_snd] at h2; cases x.2 <;> simp at h2
+
 private lemma isReduced_pair_of_ne_bar {x y : α × Bool} (hne : y ≠ FreeGroup.SignedGen.bar x) :
     FreeGroup.IsReduced [x, y] := by
   rw [FreeGroup.isReduced_cons_cons]; refine ⟨fun hfst ↦ ?_, .singleton⟩
   by_contra hsnd; refine hne (Prod.ext ?_ ?_)
   · rw [FreeGroup.SignedGen.bar_fst]; exact hfst.symm
   · rw [FreeGroup.SignedGen.bar_snd]; cases hx : x.2 <;> cases hy : y.2 <;> simp_all
+
 /-- Every finite prefix of an `InfiniteReducedWord` is reduced in the free group sense. -/
 theorem isReduced_prefixWord : ∀ n : ℕ, FreeGroup.IsReduced (prefixWord w n)
   | 0 => .nil
@@ -159,15 +181,19 @@ theorem isReduced_prefixWord : ∀ n : ℕ, FreeGroup.IsReduced (prefixWord w n)
     rw [prefixWord_succ w (n + 1), prefixWord_succ w n]; rw [prefixWord_succ w n] at ih
     exact FreeGroup.IsReduced.append_overlap ih (isReduced_pair_of_ne_bar (w.reduced n))
       (List.cons_ne_nil _ _)
+
 @[simp, grind =] lemma prefixElem_zero : prefixElem w 0 = 1 := by rfl
+
 @[simp, grind =] lemma prefixElem_succ (n : ℕ) :
     prefixElem w (n + 1) = prefixElem w n * FreeGroup.mk [w n] := by
   rw [prefixElem_def, prefixWord_succ, ← FreeGroup.mul_mk]; rfl
+
 lemma prefixElem_consWord (e : α × Bool) (u : InfiniteReducedWord α)
     (h : u 0 ≠ FreeGroup.SignedGen.bar e) (n : ℕ) :
     prefixElem (consWord e u h) (n + 1) = FreeGroup.mk [e] * prefixElem u n := by
   have hc : e :: prefixWord u n = [e] ++ prefixWord u n := rfl
   rw [prefixElem_def, prefixWord_consWord, hc, ← FreeGroup.mul_mk]; rfl
+
 lemma toWord_prefixElem [DecidableEq α] (n : ℕ) : (prefixElem w n).toWord = prefixWord w n := by
   rw [prefixElem_def, FreeGroup.toWord_mk, (isReduced_prefixWord w n).reduce_eq]
 end PrefixAPI
@@ -175,8 +201,10 @@ end PrefixAPI
 private def shiftWord {α : Type*} (w : InfiniteReducedWord α) (n : ℕ) :
     InfiniteReducedWord α :=
   ⟨fun k ↦ w (n + k), fun k ↦ by simpa [Nat.add_assoc] using w.reduced (n + k)⟩
+
 private def tailWord {α : Type*} (w : InfiniteReducedWord α) : InfiniteReducedWord α :=
   ⟨fun n ↦ w (n + 1), fun n ↦ w.reduced (n + 1)⟩
+
 private lemma consWord_tailWord {α : Type*} (w : InfiniteReducedWord α) :
     consWord (w 0) (tailWord w) (w.reduced 0) = w :=
   InfiniteReducedWord.ext fun | 0 => rfl | _ + 1 => rfl
@@ -536,11 +564,13 @@ lemma poincareGeodesic_def (u v : Circle) :
         (conj ((v : ℂ) - (u : ℂ)) *
           (2 * (z.toUnitDisc : ℂ) -
             ((1 + ‖(z.toUnitDisc : ℂ)‖ ^ 2 : ℝ) : ℂ) * (u : ℂ))).im = 0} := by rfl
+
 @[simp, grind =] lemma mem_poincareGeodesic_iff {u v : Circle} {z : PoincareDisc} :
     z ∈ poincareGeodesic u v ↔ u ≠ v ∧
       (conj ((v : ℂ) - (u : ℂ)) *
         (2 * (z.toUnitDisc : ℂ) -
           ((1 + ‖(z.toUnitDisc : ℂ)‖ ^ 2 : ℝ) : ℂ) * (u : ℂ))).im = 0 := by rfl
+
 @[simp, grind =] lemma poincareGeodesic_self (u : Circle) : poincareGeodesic u u = ∅ := by
   ext z; simp
 
@@ -557,7 +587,9 @@ theorem poincareGeodesic_symm (u v : Circle) : poincareGeodesic u v = poincareGe
     neg_eq_zero]
 
 private lemma re_ofReal_mul' (r : ℝ) (z : ℂ) : ((r : ℂ) * z).re = r * z.re := by simp
+
 private lemma im_ofReal_mul' (r : ℝ) (z : ℂ) : ((r : ℂ) * z).im = r * z.im := by simp
+
 private lemma conj_re_affine (c u v : ℂ) (t : ℝ) :
     (conj c * (((1 - t : ℝ) : ℂ) * u + (t : ℂ) * v)).re =
       (1 - t) * (conj c * u).re + t * (conj c * v).re := by
@@ -1056,12 +1088,16 @@ def tilePrefixElem {α : Type*} (W : BiInfiniteReducedWord α) : ℤ → FreeGro
 section TilePrefixAPI
 variable {α : Type*} (W : BiInfiniteReducedWord α)
 @[simp, grind =] lemma tilePrefixElem_zero : tilePrefixElem W 0 = 1 := by rfl
+
 @[simp] lemma tilePrefixElem_natCast (n : ℕ) :
     tilePrefixElem W (n : ℤ) = prefixElem (posRay W) n := by rfl
+
 @[simp] lemma tilePrefixElem_neg_natCast (n : ℕ) :
     tilePrefixElem W (-(n : ℤ)) = prefixElem (negRay W) n := by cases n <;> rfl
+
 private lemma mk_singleton_bar (e : α × Bool) :
     FreeGroup.mk [FreeGroup.SignedGen.bar e] = (FreeGroup.mk [e])⁻¹ := by rw [← mk_invWord]; rfl
+
 @[simp, grind =] lemma tilePrefixElem_add_one (n : ℤ) :
     tilePrefixElem W (n + 1) = tilePrefixElem W n * FreeGroup.mk [W n] := by
   cases n with
@@ -1078,10 +1114,12 @@ private lemma mk_singleton_bar (e : α × Bool) :
       rw [prefixElem_succ (negRay W) (k + 1), negRay_apply,
         show (-1 - ((k + 1 : ℕ) : ℤ)) = Int.negSucc (k + 1) by omega, mk_singleton_bar,
         inv_mul_cancel_right]
+
 lemma tilePrefixElem_sub_one (n : ℤ) :
     tilePrefixElem W (n - 1) = tilePrefixElem W n * (FreeGroup.mk [W (n - 1)])⁻¹ := by
   have h1 := tilePrefixElem_add_one W (n - 1); rw [sub_add_cancel] at h1
   rw [h1, mul_inv_cancel_right]
+
 lemma tilePrefixElem_add (p q : ℤ) :
     tilePrefixElem W (p + q) = tilePrefixElem W p * tilePrefixElem (shiftInt p W) q := by
   induction q using Int.induction_on with

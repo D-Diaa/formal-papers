@@ -56,30 +56,36 @@ namespace VariationalAnalysis
 private lemma add_smul_inv_smul_sub {E : Type*} [AddCommGroup E] [Module ℝ E]
     {t : ℝ} (ht : t ≠ 0) (x y : E) : x + t • (t⁻¹ • (y - x)) = y := by
   rw [smul_smul, mul_inv_cancel₀ ht, one_smul, add_sub_cancel]
+
 private lemma inv_smul_add_smul_sub {E : Type*} [AddCommGroup E] [Module ℝ E]
     {t : ℝ} (ht : t ≠ 0) (x v : E) : t⁻¹ • (x + t • v - x) = v := by
   rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ ht, one_smul]
+
 private lemma tendsto_add_smul_nhds {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E] {α : Type*} {l : Filter α}
     {y : α → E} {t : α → ℝ} {w : α → E} {x v : E}
     (hy : Tendsto y l (𝓝 x)) (ht : Tendsto t l (𝓝 (0 : ℝ))) (hw : Tendsto w l (𝓝 v)) :
     Tendsto (fun a ↦ y a + t a • w a) l (𝓝 x) := by simpa using hy.add (ht.smul hw)
+
 private lemma mem_smul_diffQuot_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
     {S : Set E} {y : E} {t : ℝ} (ht : t ≠ 0) {w : E} :
     w ∈ t⁻¹ • ((· - y) '' S) ↔ y + t • w ∈ S := by
   rw [Set.mem_smul_set]
   exact ⟨by rintro ⟨d, ⟨z, hzS, rfl⟩, rfl⟩; simpa [add_smul_inv_smul_sub ht y z] using hzS,
     fun h ↦ ⟨(fun x ↦ x - y) (y + t • w), ⟨y + t • w, h, rfl⟩, inv_smul_add_smul_sub ht y w⟩⟩
+
 private lemma nonempty_translate_smul_inter_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
     {y : E} {t : ℝ} {V S : Set E} :
     ((y + ·) '' (t • V) ∩ S).Nonempty ↔ ∃ w ∈ V, y + t • w ∈ S :=
   ⟨fun ⟨_, ⟨_, ⟨w, hwV, rfl⟩, rfl⟩, hzS⟩ ↦ ⟨w, hwV, hzS⟩,
     fun ⟨w, hwV, hmem⟩ ↦ ⟨y + t • w, ⟨t • w, ⟨w, hwV, rfl⟩, rfl⟩, hmem⟩⟩
+
 private lemma tendsto_of_antitone_basis {α : Type*} [TopologicalSpace α] {p : α}
     {U : ℕ → Set α} (hU : (𝓝 p).HasAntitoneBasis U) {a : ℕ → α} (ha : ∀ k, a k ∈ U k) :
     Tendsto a atTop (𝓝 p) :=
   (atTop_basis.tendsto_iff hU.toHasBasis).mpr
     fun m _ ↦ ⟨m, trivial, fun k hk ↦ hU.antitone hk (ha k)⟩
+
 private lemma exists_max_nat_le {N : ℕ → ℕ} (hN : StrictMono N) {k : ℕ} (hk0 : N 0 ≤ k) :
     ∃ m : ℕ, N m ≤ k ∧ ∀ j : ℕ, N j ≤ k → j ≤ m := by
   let s : Finset ℕ := (Finset.range (k + 1)).filter (fun m ↦ N m ≤ k)
@@ -87,6 +93,7 @@ private lemma exists_max_nat_le {N : ℕ → ℕ} (hN : StrictMono N) {k : ℕ} 
   obtain ⟨_, hm_le⟩ := Finset.mem_filter.mp (s.max'_mem ⟨0, h0⟩)
   exact ⟨s.max' ⟨0, h0⟩, hm_le, fun j hj ↦ Finset.le_max' s j
     (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hN.id_le j |>.trans hj)), hj⟩)⟩
+
 private lemma norm_inv_smul_sub_le {E F' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F'] [NormedSpace ℝ F'] {F : E → F'} (L : E →L[ℝ] F')
     {z : E} {t δ : ℝ} (ht : 0 < t) {u : E}

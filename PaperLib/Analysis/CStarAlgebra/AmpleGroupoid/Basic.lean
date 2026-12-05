@@ -60,6 +60,7 @@ variable {C : Type u} [Category.{v} C]
 theorem unitArrow_def (x : C) : unitArrow x = ⟨x, x, 𝟙 x⟩ := rfl
 
 @[simp, grind =] theorem unitArrow_left (x : C) : (unitArrow x).left = x := rfl
+
 @[simp, grind =] theorem unitArrow_right (x : C) : (unitArrow x).right = x := rfl
 
 /-- `unitArrow` is injective because `Quiver.Total.left` is a left inverse. -/
@@ -135,6 +136,7 @@ variable [IsGroupoid C]
 theorem invArrow_def (γ : Quiver.Total C) : invArrow γ = ⟨γ.right, γ.left, inv γ.hom⟩ := rfl
 
 @[simp, grind =] theorem invArrow_left (γ : Quiver.Total C) : (invArrow γ).left = γ.right := rfl
+
 @[simp, grind =] theorem invArrow_right (γ : Quiver.Total C) : (invArrow γ).right = γ.left := rfl
 
 @[simp, grind =]
@@ -222,6 +224,7 @@ variable {C}
 @[expose] def RangeFiber.unit (x : C) : RangeFiber C x := ⟨unitArrow x, rfl⟩
 
 @[simp, grind =] theorem SourceFiber.unit_val (x : C) : (SourceFiber.unit x).1 = unitArrow x := rfl
+
 @[simp, grind =] theorem RangeFiber.unit_val (x : C) : (RangeFiber.unit x).1 = unitArrow x := rfl
 
 variable [IsGroupoid C]
@@ -561,22 +564,29 @@ instance instSetLike : SetLike (Bisection C) (Quiver.Total C) where
 
 @[simp, grind =] theorem coe_mk (s : Set (Quiver.Total C)) (ho hl hr) :
     ((⟨s, ho, hl, hr⟩ : Bisection C) : Set (Quiver.Total C)) = s := rfl
+
 @[ext] theorem ext {U V : Bisection C} (h : ∀ γ, γ ∈ U ↔ γ ∈ V) : U = V := SetLike.ext h
+
 theorem isOpen (U : Bisection C) : IsOpen (U : Set (Quiver.Total C)) := U.isOpen'
+
 theorem injOn_source (U : Bisection C) : Set.InjOn Quiver.Total.left (U : Set (Quiver.Total C)) :=
   U.injOn_source'
+
 theorem injOn_target (U : Bisection C) : Set.InjOn Quiver.Total.right (U : Set (Quiver.Total C)) :=
   U.injOn_target'
 
 /-- Partial order on open bisections given by set inclusion. -/
 instance instPartialOrder : PartialOrder (Bisection C) :=
   PartialOrder.lift (fun U : Bisection C ↦ (U : Set (Quiver.Total C))) SetLike.coe_injective
+
 theorem le_iff {U V : Bisection C} : U ≤ V ↔ (U : Set (Quiver.Total C)) ⊆ V := Iff.rfl
 
 /-- The empty open bisection. -/
 instance instBot : Bot (Bisection C) where
   bot := ⟨∅, isOpen_empty, Set.injOn_empty _, Set.injOn_empty _⟩
+
 @[simp, grind =] theorem coe_bot : ((⊥ : Bisection C) : Set (Quiver.Total C)) = ∅ := rfl
+
 @[simp] theorem notMem_bot (γ : Quiver.Total C) : γ ∉ (⊥ : Bisection C) := Set.notMem_empty γ
 
 /-- The binary intersection of two open bisections is an open bisection. -/
@@ -585,8 +595,10 @@ def inter (U V : Bisection C) : Bisection C where
   isOpen' := U.isOpen.inter V.isOpen
   injOn_source' := U.injOn_source.mono Set.inter_subset_left
   injOn_target' := U.injOn_target.mono Set.inter_subset_left
+
 @[simp, grind =] theorem coe_inter (U V : Bisection C) :
     ((U.inter V : Bisection C) : Set (Quiver.Total C)) = (U : Set (Quiver.Total C)) ∩ V := by rfl
+
 @[simp, grind =] theorem mem_inter_iff (U V : Bisection C) (γ : Quiver.Total C) :
     γ ∈ U.inter V ↔ γ ∈ U ∧ γ ∈ V := by rfl
 
@@ -599,8 +611,10 @@ def unitBisection : Bisection C where
   isOpen' := isOpen_unitSpace
   injOn_source' := by rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ h; exact congrArg unitArrow h
   injOn_target' := by rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ h; exact congrArg unitArrow h
+
 @[simp, grind =] theorem coe_unitBisection :
     ((unitBisection C : Bisection C) : Set (Quiver.Total C)) = unitSpace C := by rfl
+
 @[simp, grind =] theorem mem_unitBisection_iff (γ : Quiver.Total C) :
     γ ∈ unitBisection C ↔ γ ∈ unitSpace C := by rfl
 
@@ -645,7 +659,9 @@ noncomputable def star (U : Bisection C) : Bisection C where
     rintro _ ⟨α, hα, rfl⟩ _ ⟨β, hβ, rfl⟩ h; exact congrArg invArrow (U.injOn_source hα hβ h)
 
 instance instMul : Mul (Bisection C) := ⟨Bisection.mul⟩
+
 noncomputable instance instStar : Star (Bisection C) := ⟨Bisection.star⟩
+
 instance instOne : One (Bisection C) := ⟨unitBisection C⟩
 
 @[simp, grind =]
@@ -804,23 +820,32 @@ instance instSetLike : SetLike (CompactOpenBisection C) (Quiver.Total C) where
 
 @[ext] theorem ext {U V : CompactOpenBisection C} (h : ∀ γ, γ ∈ U ↔ γ ∈ V) : U = V :=
   SetLike.ext h
+
 theorem isCompact (U : CompactOpenBisection C) : IsCompact (U : Set (Quiver.Total C)) :=
   U.isCompact'
+
 theorem isOpen (U : CompactOpenBisection C) : IsOpen (U : Set (Quiver.Total C)) := U.isOpen'
+
 theorem isClosed [T2Space (Quiver.Total C)] (U : CompactOpenBisection C) :
     IsClosed (U : Set (Quiver.Total C)) := U.isCompact.isClosed
+
 theorem isClopen [T2Space (Quiver.Total C)] (U : CompactOpenBisection C) :
     IsClopen (U : Set (Quiver.Total C)) := ⟨U.isClosed, U.isOpen⟩
+
 theorem injOn_source (U : CompactOpenBisection C) :
     Set.InjOn Quiver.Total.left (U : Set (Quiver.Total C)) := U.injOn_source'
+
 theorem injOn_target (U : CompactOpenBisection C) :
     Set.InjOn Quiver.Total.right (U : Set (Quiver.Total C)) := U.injOn_target'
+
 theorem toBisection_mem_compactOpenBisections (U : CompactOpenBisection C) :
     U.toBisection ∈ compactOpenBisections C := U.isCompact'
 
 instance instBot : Bot (CompactOpenBisection C) where
   bot := ⟨⊥, isCompact_empty⟩
+
 @[simp, grind =] theorem coe_bot : ((⊥ : CompactOpenBisection C) : Set (Quiver.Total C)) = ∅ := rfl
+
 @[simp] theorem notMem_bot (γ : Quiver.Total C) : γ ∉ (⊥ : CompactOpenBisection C) :=
   Set.notMem_empty γ
 
@@ -828,6 +853,7 @@ instance instBot : Bot (CompactOpenBisection C) where
 def mkOfMem {s : Set (Quiver.Total C)} (hs : s ∈ compactOpenBisectionSets C) :
     CompactOpenBisection C :=
   ⟨⟨s, hs.2.1, hs.2.2.1, hs.2.2.2⟩, hs.1⟩
+
 @[simp, grind =] theorem coe_mkOfMem {s : Set (Quiver.Total C)}
     (hs : s ∈ compactOpenBisectionSets C) :
     ((mkOfMem hs : CompactOpenBisection C) : Set (Quiver.Total C)) = s := by rfl
@@ -836,9 +862,11 @@ def mkOfMem {s : Set (Quiver.Total C)} (hs : s ∈ compactOpenBisectionSets C) :
 bisection. -/
 def inter [T2Space (Quiver.Total C)] (U V : CompactOpenBisection C) : CompactOpenBisection C :=
   ⟨U.toBisection.inter V.toBisection, U.isCompact.inter_right V.isClosed⟩
+
 @[simp, grind =] theorem coe_inter [T2Space (Quiver.Total C)] (U V : CompactOpenBisection C) :
     ((U.inter V : CompactOpenBisection C) : Set (Quiver.Total C)) =
       (U : Set (Quiver.Total C)) ∩ V := by rfl
+
 @[simp, grind =] theorem mem_inter_iff [T2Space (Quiver.Total C)] (U V : CompactOpenBisection C)
     (γ : Quiver.Total C) : γ ∈ U.inter V ↔ γ ∈ U ∧ γ ∈ V := by rfl
 
@@ -848,9 +876,11 @@ def sdiff [T2Space (Quiver.Total C)] (U V : CompactOpenBisection C) : CompactOpe
   ⟨⟨(U : Set (Quiver.Total C)) \ V, U.isOpen.sdiff V.isClosed,
       U.injOn_source.mono Set.sdiff_subset, U.injOn_target.mono Set.sdiff_subset⟩,
     U.isCompact.diff V.isOpen⟩
+
 @[simp, grind =] theorem coe_sdiff [T2Space (Quiver.Total C)] (U V : CompactOpenBisection C) :
     ((U.sdiff V : CompactOpenBisection C) : Set (Quiver.Total C)) =
       (U : Set (Quiver.Total C)) \ V := by rfl
+
 @[simp, grind =] theorem mem_sdiff_iff [T2Space (Quiver.Total C)] (U V : CompactOpenBisection C)
     (γ : Quiver.Total C) : γ ∈ U.sdiff V ↔ γ ∈ U ∧ γ ∉ V := by rfl
 
@@ -1023,7 +1053,9 @@ theorem isInvariantSet_def {S : Set C} :
     IsInvariantSet C S ↔ ∀ ⦃x y : C⦄, x ∈ S → Nonempty (x ⟶ y) → y ∈ S := Iff.rfl
 
 theorem isInvariantSet_empty : IsInvariantSet C ∅ := fun _ _ hx _ ↦ False.elim hx
+
 theorem isInvariantSet_univ : IsInvariantSet C Set.univ := fun _ _ _ _ ↦ trivial
+
 theorem isInvariantSet_orbit (x : C) : IsInvariantSet C (orbit C x) :=
   fun _ _ ⟨f⟩ ⟨g⟩ ↦ ⟨f ≫ g⟩
 

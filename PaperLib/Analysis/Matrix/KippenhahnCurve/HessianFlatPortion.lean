@@ -75,9 +75,11 @@ section Endpoints
 
 /-- The Hessian discriminant `a₁₂ ^ 2 - a₁₁ * a₂₂` of second partial derivatives. -/
 def kippenhahnHessianDiscriminant (a₁₁ a₁₂ a₂₂ : ℝ) : ℝ := a₁₂ ^ 2 - a₁₁ * a₂₂
+
 /-- Definitional expansion of `PaperLib.Matrix.kippenhahnHessianDiscriminant`. -/
 theorem kippenhahnHessianDiscriminant_def :
     kippenhahnHessianDiscriminant = fun a₁₁ a₁₂ a₂₂ : ℝ ↦ a₁₂ ^ 2 - a₁₁ * a₂₂ := (rfl)
+
 /-- Evaluation of `PaperLib.Matrix.kippenhahnHessianDiscriminant`. -/
 @[simp, grind =] theorem kippenhahnHessianDiscriminant_apply (a₁₁ a₁₂ a₂₂ : ℝ) :
     kippenhahnHessianDiscriminant a₁₁ a₁₂ a₂₂ = a₁₂ ^ 2 - a₁₁ * a₂₂ := (rfl)
@@ -86,21 +88,25 @@ theorem kippenhahnHessianDiscriminant_def :
 def kippenhahnHessianEndpoint₁ (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) : ℂ :=
   let D := Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂); let den := -a₂₂ * v₀ - (a₁₂ - D) * u₀
   ⟨(a₁₂ - D) / den, a₂₂ / den⟩
+
 /-- Definitional expansion of `PaperLib.Matrix.kippenhahnHessianEndpoint₁`. -/
 theorem kippenhahnHessianEndpoint₁_def : kippenhahnHessianEndpoint₁ = fun u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ ↦
     let D := Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂); let den := -a₂₂ * v₀ - (a₁₂ - D) * u₀
     ⟨(a₁₂ - D) / den, a₂₂ / den⟩ := (rfl)
+
 /-- Applied formula for `PaperLib.Matrix.kippenhahnHessianEndpoint₁`. -/
 theorem kippenhahnHessianEndpoint₁_apply (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) :
     kippenhahnHessianEndpoint₁ u₀ v₀ a₁₁ a₁₂ a₂₂ =
       ⟨(a₁₂ - Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) /
           (-a₂₂ * v₀ - (a₁₂ - Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) * u₀),
         a₂₂ / (-a₂₂ * v₀ - (a₁₂ - Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) * u₀)⟩ := (rfl)
+
 /-- Real part of `PaperLib.Matrix.kippenhahnHessianEndpoint₁`. -/
 @[simp, grind =] theorem kippenhahnHessianEndpoint₁_re (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) :
     (kippenhahnHessianEndpoint₁ u₀ v₀ a₁₁ a₁₂ a₂₂).re =
       (a₁₂ - Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) /
         (-a₂₂ * v₀ - (a₁₂ - Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) * u₀) := (rfl)
+
 /-- Imaginary part of `PaperLib.Matrix.kippenhahnHessianEndpoint₁`. -/
 @[simp, grind =] theorem kippenhahnHessianEndpoint₁_im (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) :
     (kippenhahnHessianEndpoint₁ u₀ v₀ a₁₁ a₁₂ a₂₂).im =
@@ -110,21 +116,25 @@ theorem kippenhahnHessianEndpoint₁_apply (u₀ v₀ a₁₁ a₁₂ a₂₂ : 
 def kippenhahnHessianEndpoint₂ (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) : ℂ :=
   let D := Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂); let den := -a₂₂ * v₀ - (a₁₂ + D) * u₀
   ⟨(a₁₂ + D) / den, a₂₂ / den⟩
+
 /-- Definitional expansion of `PaperLib.Matrix.kippenhahnHessianEndpoint₂`. -/
 theorem kippenhahnHessianEndpoint₂_def : kippenhahnHessianEndpoint₂ = fun u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ ↦
     let D := Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂); let den := -a₂₂ * v₀ - (a₁₂ + D) * u₀
     ⟨(a₁₂ + D) / den, a₂₂ / den⟩ := (rfl)
+
 /-- Applied formula for `PaperLib.Matrix.kippenhahnHessianEndpoint₂`. -/
 theorem kippenhahnHessianEndpoint₂_apply (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) :
     kippenhahnHessianEndpoint₂ u₀ v₀ a₁₁ a₁₂ a₂₂ =
       ⟨(a₁₂ + Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) /
           (-a₂₂ * v₀ - (a₁₂ + Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) * u₀),
         a₂₂ / (-a₂₂ * v₀ - (a₁₂ + Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) * u₀)⟩ := (rfl)
+
 /-- Real part of `PaperLib.Matrix.kippenhahnHessianEndpoint₂`. -/
 @[simp, grind =] theorem kippenhahnHessianEndpoint₂_re (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) :
     (kippenhahnHessianEndpoint₂ u₀ v₀ a₁₁ a₁₂ a₂₂).re =
       (a₁₂ + Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) /
         (-a₂₂ * v₀ - (a₁₂ + Real.sqrt (a₁₂ ^ 2 - a₁₁ * a₂₂)) * u₀) := (rfl)
+
 /-- Imaginary part of `PaperLib.Matrix.kippenhahnHessianEndpoint₂`. -/
 @[simp, grind =] theorem kippenhahnHessianEndpoint₂_im (u₀ v₀ a₁₁ a₁₂ a₂₂ : ℝ) :
     (kippenhahnHessianEndpoint₂ u₀ v₀ a₁₁ a₁₂ a₂₂).im =

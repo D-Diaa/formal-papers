@@ -1327,14 +1327,18 @@ theorem wintner_zeta_meanValue_witness :
 /-- Two-point Dirichlet convolution kernel `g(1) = 1`, `g(2) = c`, `g(n) = 0` for `n ∉ {1, 2}`. -/
 @[expose] def twoPointKernel (c : ℂ) : ArithmeticFunction ℂ :=
   ⟨fun n ↦ if n = 1 then 1 else if n = 2 then c else 0, by simp⟩
+
 /-- Definitional unfolding of `twoPointKernel`. -/
 theorem twoPointKernel_def (c : ℂ) :
     twoPointKernel c = ⟨fun n ↦ if n = 1 then 1 else if n = 2 then c else 0, by simp⟩ := rfl
+
 /-- Evaluation of `twoPointKernel` at `n : ℕ`. -/
 @[simp] theorem twoPointKernel_apply (c : ℂ) (n : ℕ) :
     twoPointKernel c n = if n = 1 then 1 else if n = 2 then c else 0 := rfl
+
 /-- Value of `twoPointKernel` at `1`. -/
 theorem twoPointKernel_one (c : ℂ) : twoPointKernel c 1 = 1 := by simp
+
 /-- Value of `twoPointKernel` at `2`. -/
 theorem twoPointKernel_two (c : ℂ) : twoPointKernel c 2 = c := by simp
 

@@ -929,6 +929,7 @@ end TrivialActionOldforms
 section ConcreteHeckeAndSharpness
 
 local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨by decide⟩
+
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 /-- First concrete `0`-axiom producer for `IsTrivialGroupAction` over `ZMod 9` and

@@ -217,32 +217,45 @@ instance instModule : Module 𝕜 (LuxemburgSpace ρ k) where
   zero_smul _ := by apply LuxemburgSpace.ext; exact zero_smul _ _
 
 @[simp, grind =] theorem zero_toSub : (0 : LuxemburgSpace ρ k).toSub = 0 := by rfl
+
 @[simp, grind =] theorem add_toSub (x y : LuxemburgSpace ρ k) :
     (x + y).toSub = x.toSub + y.toSub := by rfl
+
 @[simp, grind =] theorem neg_toSub (x : LuxemburgSpace ρ k) : (-x).toSub = -x.toSub := by rfl
+
 @[simp, grind =] theorem sub_toSub (x y : LuxemburgSpace ρ k) :
     (x - y).toSub = x.toSub - y.toSub := by rfl
+
 @[simp, grind =] theorem nsmul_toSub (n : ℕ) (x : LuxemburgSpace ρ k) :
     (n • x).toSub = n • x.toSub := by rfl
+
 @[simp, grind =] theorem zsmul_toSub (n : ℤ) (x : LuxemburgSpace ρ k) :
     (n • x).toSub = n • x.toSub := by rfl
+
 @[simp, grind =] theorem smul_toSub (c : 𝕜) (x : LuxemburgSpace ρ k) :
     (c • x).toSub = c • x.toSub := by rfl
 
 @[simp, grind =] theorem zero_val : (0 : LuxemburgSpace ρ k).val = 0 := by rfl
+
 @[simp, grind =] theorem add_val (x y : LuxemburgSpace ρ k) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem neg_val (x : LuxemburgSpace ρ k) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] theorem sub_val (x y : LuxemburgSpace ρ k) :
     (x - y).val = x.val - y.val := by rfl
+
 @[simp, grind =] theorem nsmul_val (n : ℕ) (x : LuxemburgSpace ρ k) :
     (n • x).val = n • x.val := by rfl
+
 @[simp, grind =] theorem zsmul_val (n : ℤ) (x : LuxemburgSpace ρ k) :
     (n • x).val = n • x.val := by rfl
+
 @[simp, grind =] theorem smul_val (c : 𝕜) (x : LuxemburgSpace ρ k) :
     (c • x).val = c • x.val := by rfl
 
 @[simp, grind =] theorem ofSub_zero : (ofSub 0 : LuxemburgSpace ρ k) = 0 := by rfl
+
 @[simp, grind =] theorem ofMem_zero (h0 : (0 : Y) ∈ ρ.space) :
     (ofMem 0 h0 : LuxemburgSpace ρ k) = 0 := by rfl
 

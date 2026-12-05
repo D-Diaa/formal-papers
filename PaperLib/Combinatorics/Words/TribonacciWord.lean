@@ -59,8 +59,10 @@ theorem tribMorphism_def :
 
 /-- Image of `0` under `List.tribMorphism`. -/
 @[simp, grind =] theorem tribMorphism_mapLetter_zero : tribMorphism.mapLetter 0 = [0, 1] := rfl
+
 /-- Image of `1` under `List.tribMorphism`. -/
 @[simp, grind =] theorem tribMorphism_mapLetter_one : tribMorphism.mapLetter 1 = [0, 2] := rfl
+
 /-- Image of `2` under `List.tribMorphism`. -/
 @[simp, grind =] theorem tribMorphism_mapLetter_two : tribMorphism.mapLetter 2 = [0] := rfl
 
@@ -113,6 +115,7 @@ theorem tribWordIter_def (k : ℕ) :
 
 /-- Base finite Tribonacci word `tribWordIter 0 = [0]`. -/
 @[simp, grind =] theorem tribWordIter_zero : tribWordIter 0 = [0] := rfl
+
 /-- Inductive step of `List.tribWordIter`. -/
 @[simp, grind =] theorem tribWordIter_succ (k : ℕ) :
     tribWordIter (k + 1) = tribMorphism.expand (tribWordIter k) := rfl
@@ -230,16 +233,22 @@ theorem tribWord_val_eq_trailingOnes (n : ℕ) : (tribWord n).val = n.tribRep.tr
 
 /-- Initial value `tribWord 0 = 0`. -/
 @[simp, grind =] theorem tribWord_zero : tribWord 0 = 0 := by decide
+
 /-- Initial value `tribWord 1 = 1`. -/
 @[grind =] theorem tribWord_one : tribWord 1 = 1 := by decide
+
 /-- Initial value `tribWord 2 = 0`. -/
 @[grind =] theorem tribWord_two : tribWord 2 = 0 := by decide
+
 /-- Initial value `tribWord 3 = 2`. -/
 @[grind =] theorem tribWord_three : tribWord 3 = 2 := by decide
+
 /-- Initial value `tribWord 4 = 0`. -/
 @[grind =] theorem tribWord_four : tribWord 4 = 0 := by decide
+
 /-- Initial value `tribWord 5 = 1`. -/
 @[grind =] theorem tribWord_five : tribWord 5 = 1 := by decide
+
 /-- Initial value `tribWord 6 = 0`. -/
 @[grind =] theorem tribWord_six : tribWord 6 = 0 := by decide
 
@@ -489,25 +498,31 @@ section PrefixCounts
 
 /-- Number `D(n)` of occurrences of `0` among the first `n` letters of `List.tribWord`. -/
 def tribZeroCount (n : ℕ) : ℕ := ((Finset.range n).filter (fun i ↦ tribWord i = 0)).card
+
 /-- Number `E(n)` of occurrences of `1` among the first `n` letters of `List.tribWord`. -/
 def tribOneCount (n : ℕ) : ℕ := ((Finset.range n).filter (fun i ↦ tribWord i = 1)).card
+
 /-- Number `F(n)` of occurrences of `2` among the first `n` letters of `List.tribWord`. -/
 def tribTwoCount (n : ℕ) : ℕ := ((Finset.range n).filter (fun i ↦ tribWord i = 2)).card
 
 /-- Definitional expansion of `List.tribZeroCount`. -/
 theorem tribZeroCount_def (n : ℕ) :
     tribZeroCount n = ((Finset.range n).filter (fun i ↦ tribWord i = 0)).card := rfl
+
 /-- Definitional expansion of `List.tribOneCount`. -/
 theorem tribOneCount_def (n : ℕ) :
     tribOneCount n = ((Finset.range n).filter (fun i ↦ tribWord i = 1)).card := rfl
+
 /-- Definitional expansion of `List.tribTwoCount`. -/
 theorem tribTwoCount_def (n : ℕ) :
     tribTwoCount n = ((Finset.range n).filter (fun i ↦ tribWord i = 2)).card := rfl
 
 /-- Base value `tribZeroCount 0 = 0`. -/
 @[simp, grind =] theorem tribZeroCount_zero : tribZeroCount 0 = 0 := rfl
+
 /-- Base value `tribOneCount 0 = 0`. -/
 @[simp, grind =] theorem tribOneCount_zero : tribOneCount 0 = 0 := rfl
+
 /-- Base value `tribTwoCount 0 = 0`. -/
 @[simp, grind =] theorem tribTwoCount_zero : tribTwoCount 0 = 0 := rfl
 
@@ -842,29 +857,37 @@ theorem tribLetterPos_def (v : Fin 3) (n : ℕ) :
 
 /-- The 1-indexed occurrence-position sequence `a(n)` of letter `0` in `List.tribWord`. -/
 noncomputable def tribZeroPos : ℕ → ℕ := tribLetterPos 0
+
 /-- The 1-indexed occurrence-position sequence `b(n)` of letter `1` in `List.tribWord`. -/
 noncomputable def tribOnePos : ℕ → ℕ := tribLetterPos 1
+
 /-- The 1-indexed occurrence-position sequence `c(n)` of letter `2` in `List.tribWord`. -/
 noncomputable def tribTwoPos : ℕ → ℕ := tribLetterPos 2
 
 /-- Definitional expansion of `List.tribZeroPos`. -/
 theorem tribZeroPos_def : tribZeroPos = tribLetterPos 0 := rfl
+
 /-- Definitional expansion of `List.tribOnePos`. -/
 theorem tribOnePos_def : tribOnePos = tribLetterPos 1 := rfl
+
 /-- Definitional expansion of `List.tribTwoPos`. -/
 theorem tribTwoPos_def : tribTwoPos = tribLetterPos 2 := rfl
 
 /-- Pointwise unfolding of `List.tribZeroPos`. -/
 @[simp, grind =] theorem tribZeroPos_apply (n : ℕ) : tribZeroPos n = tribLetterPos 0 n := rfl
+
 /-- Pointwise unfolding of `List.tribOnePos`. -/
 @[simp, grind =] theorem tribOnePos_apply (n : ℕ) : tribOnePos n = tribLetterPos 1 n := rfl
+
 /-- Pointwise unfolding of `List.tribTwoPos`. -/
 @[simp, grind =] theorem tribTwoPos_apply (n : ℕ) : tribTwoPos n = tribLetterPos 2 n := rfl
 
 /-- Base value `tribZeroPos 0 = 0`. -/
 @[grind =] theorem tribZeroPos_zero : tribZeroPos 0 = 0 := tribLetterPos_zero 0
+
 /-- Base value `tribOnePos 0 = 0`. -/
 @[grind =] theorem tribOnePos_zero : tribOnePos 0 = 0 := tribLetterPos_zero 1
+
 /-- Base value `tribTwoPos 0 = 0`. -/
 @[grind =] theorem tribTwoPos_zero : tribTwoPos 0 = 0 := tribLetterPos_zero 2
 
@@ -983,17 +1006,22 @@ theorem tribWordDFAO_def :
 
 /-- Initial state of `List.tribWordDFAO`. -/
 @[simp, grind =] theorem tribWordDFAO_start : tribWordDFAO.start = 0 := rfl
+
 /-- Transition table of `List.tribWordDFAO` on state `0`. -/
 @[simp, grind =] theorem tribWordDFAO_step_zero (b : Bool) :
     tribWordDFAO.step 0 b = if b then 1 else 0 := rfl
+
 /-- Transition table of `List.tribWordDFAO` on state `1`. -/
 @[simp, grind =] theorem tribWordDFAO_step_one (b : Bool) :
     tribWordDFAO.step 1 b = if b then 2 else 0 := rfl
+
 /-- Transition table of `List.tribWordDFAO` on state `2`. -/
 @[simp, grind =] theorem tribWordDFAO_step_two (b : Bool) :
     tribWordDFAO.step 2 b = if b then 3 else 0 := rfl
+
 /-- Transition table of `List.tribWordDFAO` on sink state `3`. -/
 @[simp, grind =] theorem tribWordDFAO_step_three (b : Bool) : tribWordDFAO.step 3 b = 3 := rfl
+
 /-- Output function of `List.tribWordDFAO`. -/
 @[simp, grind =] theorem tribWordDFAO_output (q : Fin 4) :
     tribWordDFAO.output q = if h : q.1 < 3 then ⟨q.1, h⟩ else 0 := rfl
@@ -1126,14 +1154,18 @@ theorem tribShiftDFA_def :
 
 /-- Initial state of `Nat.tribShiftDFA`. -/
 @[simp, grind =] theorem tribShiftDFA_start : tribShiftDFA.start = 0 := rfl
+
 /-- Accepting set of `Nat.tribShiftDFA`. -/
 @[simp, grind =] theorem tribShiftDFA_accept : tribShiftDFA.accept = {0} := rfl
+
 /-- Transition formula of `Nat.tribShiftDFA` on state `0`. -/
 @[simp, grind =] theorem tribShiftDFA_step_zero (ab : Bool × Bool) :
     tribShiftDFA.step 0 ab = if ab.1 = false then (if ab.2 then 1 else 0) else 2 := rfl
+
 /-- Transition formula of `Nat.tribShiftDFA` on state `1`. -/
 @[simp, grind =] theorem tribShiftDFA_step_one (ab : Bool × Bool) :
     tribShiftDFA.step 1 ab = if ab.1 = true then (if ab.2 then 1 else 0) else 2 := rfl
+
 /-- Transition formula of `Nat.tribShiftDFA` on sink state `2`. -/
 @[simp, grind =] theorem tribShiftDFA_step_two (ab : Bool × Bool) :
     tribShiftDFA.step 2 ab = 2 := rfl

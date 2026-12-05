@@ -84,20 +84,24 @@ variable {Ω : ι → ι → A}
 theorem IsInfinitesimalBraid.commute_add_right (h : IsInfinitesimalBraid Ω) {i j k : ι}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : Commute (Ω i j + Ω i k) (Ω j k) := by
   simpa [h.symm hij.symm] using h.commute_add hij.symm hjk hik
+
 /-- Left-symmetric three-term Kohno--Drinfeld relation `[Ω i k + Ω j k, Ω i j] = 0`. -/
 theorem IsInfinitesimalBraid.commute_add_left (h : IsInfinitesimalBraid Ω) {i j k : ι}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : Commute (Ω i k + Ω j k) (Ω i j) := by
   simpa [h.symm hjk.symm] using h.commute_add hik hij hjk.symm
+
 /-- Pushforward of `IsInfinitesimalBraid` along a ring homomorphism. -/
 theorem IsInfinitesimalBraid.map {B : Type*} [Ring B] (h : IsInfinitesimalBraid Ω) (f : A →+* B) :
     IsInfinitesimalBraid (fun i j ↦ f (Ω i j)) where
   symm hij := congrArg f (h.symm hij)
   commute_disjoint hij hik hil hjk hjl hkl := (h.commute_disjoint hij hik hil hjk hjl hkl).map f
   commute_add hij hik hjk := by simpa [map_add] using (h.commute_add hij hik hjk).map f
+
 /-- Pushforward of `IsInfinitesimalBraid` along an `R`-algebra homomorphism. -/
 theorem IsInfinitesimalBraid.map_algHom {R B : Type*} [CommRing R] [Ring B]
     [Algebra R A] [Algebra R B] (h : IsInfinitesimalBraid Ω) (f : A →ₐ[R] B) :
     IsInfinitesimalBraid (fun i j ↦ f (Ω i j)) := h.map f.toRingHom
+
 /-- Scalar multiplication preserves `IsInfinitesimalBraid` in any `R`-algebra. -/
 theorem IsInfinitesimalBraid.smul {R : Type*} [CommRing R] [Algebra R A]
     (h : IsInfinitesimalBraid Ω) (r : R) : IsInfinitesimalBraid (fun i j ↦ r • Ω i j) where
@@ -106,6 +110,7 @@ theorem IsInfinitesimalBraid.smul {R : Type*} [CommRing R] [Algebra R A]
     ((h.commute_disjoint hij hik hil hjk hjl hkl).smul_left r).smul_right r
   commute_add hij hik hjk := by
     rw [← smul_add]; exact ((h.commute_add hij hik hjk).smul_left r).smul_right r
+
 /-- Pulling back `IsInfinitesimalBraid` along an injective reindexing of strands. -/
 theorem IsInfinitesimalBraid.comp_injective {ι' : Type*} (h : IsInfinitesimalBraid Ω)
     {f : ι' → ι} (hf : Function.Injective f) : IsInfinitesimalBraid (fun i j ↦ Ω (f i) (f j)) where
@@ -154,6 +159,7 @@ theorem IsIrregularKZ.of_zero_irregular {Ω : ι → ι → A} (h : IsInfinitesi
 @[simp] theorem isIrregularKZ_zero_irregular_iff (Ω : ι → ι → A) :
     IsIrregularKZ (0 : ι → A) Ω ↔ IsInfinitesimalBraid Ω :=
   ⟨fun h ↦ h.toIsInfinitesimalBraid, IsIrregularKZ.of_zero_irregular⟩
+
 /-- The zero irregular KZ pair `(0, 0)` satisfies `IsIrregularKZ`. -/
 theorem isIrregularKZ_zero : IsIrregularKZ (0 : ι → A) (0 : ι → ι → A) :=
   IsIrregularKZ.of_zero_irregular isInfinitesimalBraid_zero
@@ -167,10 +173,12 @@ theorem IsIrregularKZ.map {B : Type*} [Ring B] (h : IsIrregularKZ A₀ Ω) (f : 
   commute_irregular i j := (h.commute_irregular i j).map f
   commute_irregular_disjoint hij hik hjk := (h.commute_irregular_disjoint hij hik hjk).map f
   commute_irregular_add hij := by simpa [map_add] using (h.commute_irregular_add hij).map f
+
 /-- Pushforward of `IsIrregularKZ` along an `R`-algebra homomorphism. -/
 theorem IsIrregularKZ.map_algHom {R B : Type*} [CommRing R] [Ring B]
     [Algebra R A] [Algebra R B] (h : IsIrregularKZ A₀ Ω) (f : A →ₐ[R] B) :
     IsIrregularKZ (fun i ↦ f (A₀ i)) (fun i j ↦ f (Ω i j)) := h.map f.toRingHom
+
 /-- Independent scalar multiplication of `A₀` and `Ω` preserves `IsIrregularKZ` in an
 `R`-algebra. -/
 theorem IsIrregularKZ.smul {R : Type*} [CommRing R] [Algebra R A] (h : IsIrregularKZ A₀ Ω)
@@ -181,6 +189,7 @@ theorem IsIrregularKZ.smul {R : Type*} [CommRing R] [Algebra R A] (h : IsIrregul
     ((h.commute_irregular_disjoint hij hik hjk).smul_left r).smul_right s
   commute_irregular_add hij := by
     rw [← smul_add]; exact ((h.commute_irregular_add hij).smul_left r).smul_right s
+
 /-- Pulling back `IsIrregularKZ` along an injective reindexing of strands. -/
 theorem IsIrregularKZ.comp_injective {ι' : Type*} (h : IsIrregularKZ A₀ Ω)
     {f : ι' → ι} (hf : Function.Injective f) :
@@ -218,9 +227,11 @@ def irregularKZConnection (A₀ : ι → M) (Ω : ι → ι → M) (z : ι → K
 theorem irregularKZConnection_def (A₀ : ι → M) (Ω : ι → ι → M) (z : ι → K) (i : ι) :
     irregularKZConnection A₀ Ω z i =
       A₀ i + ∑ j ∈ Finset.univ.erase i, (z i - z j)⁻¹ • Ω i j := by rfl
+
 @[simp, grind =] theorem irregularKZConnection_zero_irregular (Ω : ι → ι → M) (z : ι → K) (i : ι) :
     irregularKZConnection (0 : ι → M) Ω z i =
       ∑ j ∈ Finset.univ.erase i, (z i - z j)⁻¹ • Ω i j := by simp [irregularKZConnection_def]
+
 @[simp, grind =] theorem irregularKZConnection_zero_omega (A₀ : ι → M) (z : ι → K) (i : ι) :
     irregularKZConnection A₀ (0 : ι → ι → M) z i = A₀ i := by simp [irregularKZConnection_def]
 
@@ -232,19 +243,26 @@ theorem irregularKZConnection_map_algHom {N : Type*} [Ring N] [Algebra K N]
   simp [irregularKZConnection_def, map_add, map_sum, map_smul]
 
 private def br {R : Type*} [Ring R] (x y : R) : R := x * y - y * x
+
 private theorem br_zero_iff {R : Type*} [Ring R] {x y : R} : br x y = 0 ↔ Commute x y := by
   simp [br, sub_eq_zero, Commute, SemiconjBy]
+
 private theorem br_add_left {R : Type*} [Ring R] (x y z : R) : br (x + y) z = br x z + br y z := by
   simp only [br, add_mul, mul_add]; abel
+
 private theorem br_add_right {R : Type*} [Ring R] (x y z : R) : br x (y + z) = br x y + br x z := by
   simp only [br, add_mul, mul_add]; abel
+
 private theorem br_smul_left {R A : Type*} [CommRing R] [Ring A] [Algebra R A] (r : R) (x y : A) :
     br (r • x) y = r • br x y := by simp [br, smul_sub]
+
 private theorem br_smul_right {R A : Type*} [CommRing R] [Ring A] [Algebra R A] (r : R) (x y : A) :
     br x (r • y) = r • br x y := by simp [br, smul_sub]
+
 private theorem br_sum_left {α R : Type*} [Ring R] (s : Finset α) (f : α → R) (y : R) :
     br (∑ a ∈ s, f a) y = ∑ a ∈ s, br (f a) y := by
   simp [br, Finset.sum_mul, Finset.mul_sum, Finset.sum_sub_distrib]
+
 private theorem br_sum_right {α R : Type*} [Ring R] (x : R) (s : Finset α) (f : α → R) :
     br x (∑ a ∈ s, f a) = ∑ a ∈ s, br x (f a) := by
   simp [br, Finset.sum_mul, Finset.mul_sum, Finset.sum_sub_distrib]
@@ -411,7 +429,9 @@ theorem coulombGasDiag_def (μ : R) (i : ι) :
 @[simp, grind =]
 theorem coulombGasDiag_apply (μ : R) (i a b : ι) :
     coulombGasDiag μ i a b = if a = i ∧ b = i then μ else 0 := by rfl
+
 @[simp] theorem coulombGasDiag_zero (i : ι) : coulombGasDiag (0 : R) i = 0 := by ext a b; simp
+
 @[simp, grind =]
 theorem coulombGasDiag_mulVec [Fintype ι] (μ : R) (i : ι) (v : ι → R) (a : ι) :
     (coulombGasDiag μ i *ᵥ v) a = if a = i then μ * v i else 0 := by
@@ -441,6 +461,7 @@ theorem coulombGasOmega_apply (c : ι → R) (i j a b : ι) :
       if i = j then 0
       else if a = i ∧ b = i then c j else if a = i ∧ b = j then -c i
       else if a = j ∧ b = i then -c j else if a = j ∧ b = j then c i else 0 := by rfl
+
 @[simp, grind =]
 theorem coulombGasOmega_self (c : ι → R) (i : ι) : coulombGasOmega c i i = 0 := by ext a b; simp
 
@@ -485,8 +506,10 @@ theorem coulombGasOmega_mulVec [Fintype ι] (c : ι → R) (i j : ι) (v : ι �
 
 theorem coulombGasOmega_mulVec_left [Fintype ι] (c : ι → R) {i j : ι} (hij : i ≠ j) (v : ι → R) :
     (coulombGasOmega c i j *ᵥ v) i = c j * v i - c i * v j := by simp [hij]
+
 theorem coulombGasOmega_mulVec_right [Fintype ι] (c : ι → R) {i j : ι} (hij : i ≠ j) (v : ι → R) :
     (coulombGasOmega c i j *ᵥ v) j = c i * v j - c j * v i := by simp [hij, Ne.symm hij]
+
 theorem coulombGasOmega_mulVec_of_ne [Fintype ι] (c : ι → R) (i j : ι) (v : ι → R)
     {a : ι} (hai : a ≠ i) (haj : a ≠ j) : (coulombGasOmega c i j *ᵥ v) a = 0 := by simp [hai, haj]
 

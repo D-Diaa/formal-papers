@@ -275,6 +275,7 @@ variable {R n p : Type*} [CommRing R] [Fintype n] [DecidableEq n] [Fintype p]
 $W_o(A, C, N, \ell) = \sum_{k=0}^{N-1} (C_{\ell + k} A^k)^\top (C_{\ell + k} A^k) \in M_n(R)$. -/
 def tvObservabilityGramian (A : Matrix n n R) (C : ℕ → Matrix p n R) (N ℓ : ℕ) : Matrix n n R :=
   ∑ k ∈ Finset.range N, (C (ℓ + k) * A ^ k)ᵀ * (C (ℓ + k) * A ^ k)
+
 /-- Defining sum formula for `Matrix.tvObservabilityGramian`. -/
 theorem tvObservabilityGramian_def (A : Matrix n n R) (C : ℕ → Matrix p n R) (N ℓ : ℕ) :
     tvObservabilityGramian A C N ℓ =
@@ -360,6 +361,7 @@ $\ell \in \mathbb{N}$. -/
 def IsUniformlyCompletelyObservable (A : Matrix n n ℝ) (C : ℕ → Matrix p n ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧
     ∀ ℓ : ℕ, (tvObservabilityGramian A C (Fintype.card n) ℓ - δ • (1 : Matrix n n ℝ)).PosDef
+
 /-- Defining proposition for `Matrix.IsUniformlyCompletelyObservable`. -/
 theorem isUniformlyCompletelyObservable_def (A : Matrix n n ℝ) (C : ℕ → Matrix p n ℝ) :
     IsUniformlyCompletelyObservable A C =
@@ -722,10 +724,12 @@ the $N$-step observability window $[\ell, \ell + N)$. -/
 noncomputable def tvObservabilityGain (A : Matrix nx nx ℝ) (H : ℕ → Matrix ny nx ℝ)
     (N ℓ j : ℕ) : Matrix nx ny ℝ :=
   A ^ N * (Matrix.tvObservabilityGramian A H N ℓ)⁻¹ * (H (ℓ + j) * A ^ j)ᵀ
+
 /-- Definitional formula for `tvObservabilityGain`. -/
 lemma tvObservabilityGain_def (A : Matrix nx nx ℝ) (H : ℕ → Matrix ny nx ℝ) (N ℓ j : ℕ) :
     tvObservabilityGain A H N ℓ j =
       A ^ N * (Matrix.tvObservabilityGramian A H N ℓ)⁻¹ * (H (ℓ + j) * A ^ j)ᵀ := rfl
+
 @[simp, grind =]
 lemma tvObservabilityGain_apply (A : Matrix nx nx ℝ) (H : ℕ → Matrix ny nx ℝ) (N ℓ j : ℕ)
     (i : nx) (k : ny) :
@@ -740,6 +744,7 @@ noncomputable def tvObservabilityPropagator (A : Matrix nx nx ℝ) (H : ℕ → 
     tvObservabilityPropagator A H N ℓ (j + 1) * A - tvObservabilityGain A H N ℓ j * H (ℓ + j)
   else 1
 termination_by N - j
+
 /-- Definitional piecewise formula for `tvObservabilityPropagator`. -/
 lemma tvObservabilityPropagator_def (A : Matrix nx nx ℝ) (H : ℕ → Matrix ny nx ℝ) (N ℓ j : ℕ) :
     tvObservabilityPropagator A H N ℓ j =
@@ -1040,9 +1045,11 @@ open scoped Matrix.Norms.L2Operator
 /-- State transition matrix $A = 2 I_2$ for the unbounded-observation Kalman counterexample. -/
 def unboundedObsCounterexampleA : Matrix (Fin 2) (Fin 2) ℝ :=
   (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+
 /-- Definitional formula for `unboundedObsCounterexampleA`. -/
 lemma unboundedObsCounterexampleA_def :
     unboundedObsCounterexampleA = (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+
 @[simp, grind =]
 lemma unboundedObsCounterexampleA_apply (i j : Fin 2) :
     unboundedObsCounterexampleA i j = ((2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) i j := rfl
@@ -1053,15 +1060,18 @@ odd $t$. -/
 def unboundedObsCounterexampleH (t : ℕ) : Matrix (Fin 1) (Fin 2) ℝ :=
   if Even t then Matrix.of fun _ ↦ ![(2 : ℝ) ^ (t / 2 + 2), 0]
   else Matrix.of fun _ ↦ ![(2 : ℝ) ^ (t / 2 + 2), 2]
+
 /-- Definitional piecewise formula for `unboundedObsCounterexampleH`. -/
 lemma unboundedObsCounterexampleH_def (t : ℕ) :
     unboundedObsCounterexampleH t =
       if Even t then Matrix.of fun _ ↦ ![(2 : ℝ) ^ (t / 2 + 2), 0]
       else Matrix.of fun _ ↦ ![(2 : ℝ) ^ (t / 2 + 2), 2] := rfl
+
 /-- Evaluation of `unboundedObsCounterexampleH` at even times. -/
 lemma unboundedObsCounterexampleH_of_even {t : ℕ} (ht : Even t) :
     unboundedObsCounterexampleH t = Matrix.of fun _ ↦ ![(2 : ℝ) ^ (t / 2 + 2), 0] := by
   simp only [unboundedObsCounterexampleH_def, ht, ↓reduceIte]
+
 /-- Evaluation of `unboundedObsCounterexampleH` at odd times. -/
 lemma unboundedObsCounterexampleH_of_not_even {t : ℕ} (ht : ¬ Even t) :
     unboundedObsCounterexampleH t = Matrix.of fun _ ↦ ![(2 : ℝ) ^ (t / 2 + 2), 2] := by

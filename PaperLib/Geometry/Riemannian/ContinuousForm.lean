@@ -54,46 +54,58 @@ variable (α β : V [⋀^Fin k]→L[ℝ] ℝ)
 /-- Unfolding equation for `fiberEuclidNorm`. -/
 theorem fiberEuclidNorm_def :
     fiberEuclidNorm V α = Real.sqrt (TauCeti.alternatingFormInner V k α α) := by rfl
+
 /-- `fiberEuclidNorm V α` equals `‖(TauCeti.alternatingFormEquiv V k).symm α‖` in `⋀[ℝ]^k V`. -/
 theorem fiberEuclidNorm_eq_norm_symm :
     fiberEuclidNorm V α = ‖(TauCeti.alternatingFormEquiv V k).symm α‖ := by
   rw [fiberEuclidNorm_def, TauCeti.alternatingFormInner_apply, real_inner_self_eq_norm_sq,
     Real.sqrt_sq (norm_nonneg _)]
+
 /-- Nonnegativity of `fiberEuclidNorm`. -/
 theorem fiberEuclidNorm_nonneg : 0 ≤ fiberEuclidNorm V α := Real.sqrt_nonneg _
+
 /-- Squaring `fiberEuclidNorm` recovers `TauCeti.alternatingFormInner V k α α`. -/
 theorem fiberEuclidNorm_sq : fiberEuclidNorm V α ^ 2 = TauCeti.alternatingFormInner V k α α :=
   Real.sq_sqrt (TauCeti.alternatingFormInner_self_nonneg α)
+
 @[simp] theorem fiberEuclidNorm_zero : fiberEuclidNorm V (0 : V [⋀^Fin k]→L[ℝ] ℝ) = 0 := by
   rw [fiberEuclidNorm_eq_norm_symm, map_zero, norm_zero]
+
 /-- Homogeneity of `fiberEuclidNorm` under real scalar multiplication. -/
 theorem fiberEuclidNorm_smul (c : ℝ) : fiberEuclidNorm V (c • α) = |c| * fiberEuclidNorm V α := by
   rw [fiberEuclidNorm_eq_norm_symm, map_smul, norm_smul, Real.norm_eq_abs,
     ← fiberEuclidNorm_eq_norm_symm]
+
 @[simp] theorem fiberEuclidNorm_neg : fiberEuclidNorm V (-α) = fiberEuclidNorm V α := by
   rw [fiberEuclidNorm_eq_norm_symm, map_neg, norm_neg, ← fiberEuclidNorm_eq_norm_symm]
+
 /-- Triangle inequality for `fiberEuclidNorm`. -/
 theorem fiberEuclidNorm_add_le :
     fiberEuclidNorm V (α + β) ≤ fiberEuclidNorm V α + fiberEuclidNorm V β := by
   simpa only [fiberEuclidNorm_eq_norm_symm, map_add] using norm_add_le
     ((TauCeti.alternatingFormEquiv V k).symm α) ((TauCeti.alternatingFormEquiv V k).symm β)
+
 /-- Reverse triangle inequality for `fiberEuclidNorm`. -/
 theorem abs_fiberEuclidNorm_sub_le :
     |fiberEuclidNorm V α - fiberEuclidNorm V β| ≤ fiberEuclidNorm V (α - β) := by
   simpa only [fiberEuclidNorm_eq_norm_symm, map_sub] using abs_norm_sub_norm_le
     ((TauCeti.alternatingFormEquiv V k).symm α) ((TauCeti.alternatingFormEquiv V k).symm β)
+
 @[simp] theorem fiberEuclidNorm_eq_zero_iff {α : V [⋀^Fin k]→L[ℝ] ℝ} :
     fiberEuclidNorm V α = 0 ↔ α = 0 := by
   rw [fiberEuclidNorm_eq_norm_symm, norm_eq_zero, LinearEquiv.map_eq_zero_iff]
+
 /-- Cauchy--Schwarz inequality for `TauCeti.alternatingFormInner` and `fiberEuclidNorm`. -/
 theorem abs_alternatingFormInner_le_fiberEuclidNorm :
     |TauCeti.alternatingFormInner V k α β| ≤ fiberEuclidNorm V α * fiberEuclidNorm V β := by
   rw [TauCeti.alternatingFormInner_apply, fiberEuclidNorm_eq_norm_symm,
     fiberEuclidNorm_eq_norm_symm]; exact abs_real_inner_le_norm _ _
+
 /-- The operator (comass) norm of an alternating form is bounded by its Euclidean norm. -/
 theorem opNorm_le_fiberEuclidNorm : ‖α‖ ≤ fiberEuclidNorm V α := by
   rw [fiberEuclidNorm_eq_norm_symm]; simpa only [LinearEquiv.apply_symm_apply] using
     TauCeti.norm_alternatingFormEquiv_le ((TauCeti.alternatingFormEquiv V k).symm α)
+
 /-- Equivalence bound `fiberEuclidNorm V α ≤ √((finrank ℝ V).choose k) * ‖α‖`. -/
 theorem fiberEuclidNorm_le_sqrt_choose_mul_opNorm :
     fiberEuclidNorm V α ≤ Real.sqrt ((finrank ℝ V).choose k) * ‖α‖ := by
@@ -119,6 +131,7 @@ theorem continuous_fiberEuclidNorm_map :
   (continuous_norm.comp
     (TauCeti.alternatingFormEquiv V k).symm.toLinearMap.continuous_of_finiteDimensional).congr
     fun α ↦ (fiberEuclidNorm_eq_norm_symm α).symm
+
 /-- The algebraic Hodge star preserves `fiberEuclidNorm`. -/
 @[simp] theorem fiberEuclidNorm_formHodgeStar {m l : ℕ} [Fact (finrank ℝ V = m)]
     (o : Orientation ℝ V (Fin m)) (hkl : k + l = finrank ℝ V) (α : V [⋀^Fin k]→L[ℝ] ℝ) :
@@ -141,25 +154,33 @@ namespace ContinuousForm
 /-- Pointwise evaluation coercion of a continuous `k`-form to its rough form. -/
 instance instCoeFun : CoeFun (ContinuousForm I M k)
     (fun _ ↦ (x : M) → TangentSpace I x [⋀^Fin k]→L[ℝ] ℝ) := ⟨ContinuousForm.toRoughForm⟩
+
 /-- Over an empty manifold, `ContinuousForm I M k` is a subsingleton. -/
 instance instSubsingletonOfIsEmpty [IsEmpty M] : Subsingleton (ContinuousForm I M k) :=
   ⟨fun _ _ ↦ ContinuousForm.ext (funext fun x ↦ isEmptyElim x)⟩
+
 /-- Zero continuous `k`-form. -/
 instance instZero : Zero (ContinuousForm I M k) := ⟨⟨0, TauCeti.IsSmoothForm.zero 0⟩⟩
+
 /-- Pointwise sum of continuous `k`-forms. -/
 instance instAdd : Add (ContinuousForm I M k) :=
   ⟨fun ρ₁ ρ₂ ↦ ⟨ρ₁.toRoughForm + ρ₂.toRoughForm, ρ₁.isSmoothForm_zero.add ρ₂.isSmoothForm_zero⟩⟩
+
 /-- Pointwise negation of a continuous `k`-form. -/
 instance instNeg : Neg (ContinuousForm I M k) := ⟨fun ρ ↦ ⟨-ρ.toRoughForm, ρ.isSmoothForm_zero.neg⟩⟩
+
 /-- Pointwise difference of continuous `k`-forms. -/
 instance instSub : Sub (ContinuousForm I M k) := ⟨fun ρ₁ ρ₂ ↦ ⟨ρ₁.toRoughForm - ρ₂.toRoughForm,
   by simpa only [sub_eq_add_neg] using ρ₁.isSmoothForm_zero.add ρ₂.isSmoothForm_zero.neg⟩⟩
+
 /-- Real scalar multiplication on continuous `k`-forms. -/
 instance instSMulReal : SMul ℝ (ContinuousForm I M k) :=
   ⟨fun c ρ ↦ ⟨c • ρ.toRoughForm, ρ.isSmoothForm_zero.smul c⟩⟩
+
 /-- Natural-number scalar multiplication on continuous `k`-forms. -/
 instance instSMulNat : SMul ℕ (ContinuousForm I M k) := ⟨fun n ρ ↦ ⟨n • ρ.toRoughForm,
   Nat.cast_smul_eq_nsmul ℝ n ρ.toRoughForm ▸ ρ.isSmoothForm_zero.smul (n : ℝ)⟩⟩
+
 /-- Integer scalar multiplication on continuous `k`-forms. -/
 instance instSMulInt : SMul ℤ (ContinuousForm I M k) := ⟨fun n ρ ↦ ⟨n • ρ.toRoughForm,
   Int.cast_smul_eq_zsmul ℝ n ρ.toRoughForm ▸ ρ.isSmoothForm_zero.smul (n : ℝ)⟩⟩
@@ -168,15 +189,25 @@ section BasicSimp
 variable (ρ ρ₁ ρ₂ : ContinuousForm I M k) (x : M) (c : ℝ)
 theorem ext_apply_iff {ρ₁ ρ₂ : ContinuousForm I M k} : ρ₁ = ρ₂ ↔ ∀ y : M, ρ₁ y = ρ₂ y :=
   ⟨fun h y ↦ by rw [h], fun h ↦ ContinuousForm.ext (funext h)⟩
+
 @[simp] theorem zero_apply : (0 : ContinuousForm I M k) x = 0 := by rfl
+
 @[simp] theorem add_apply : (ρ₁ + ρ₂) x = ρ₁ x + ρ₂ x := by rfl
+
 @[simp] theorem neg_apply : (-ρ) x = -ρ x := by rfl
+
 @[simp] theorem sub_apply : (ρ₁ - ρ₂) x = ρ₁ x - ρ₂ x := by rfl
+
 @[simp] theorem smul_apply : (c • ρ) x = c • ρ x := by rfl
+
 @[simp] theorem toRoughForm_zero : (0 : ContinuousForm I M k).toRoughForm = 0 := by rfl
+
 @[simp] theorem toRoughForm_add : (ρ₁ + ρ₂).toRoughForm = ρ₁.toRoughForm + ρ₂.toRoughForm := by rfl
+
 @[simp] theorem toRoughForm_neg : (-ρ).toRoughForm = -ρ.toRoughForm := by rfl
+
 @[simp] theorem toRoughForm_sub : (ρ₁ - ρ₂).toRoughForm = ρ₁.toRoughForm - ρ₂.toRoughForm := by rfl
+
 @[simp] theorem toRoughForm_smul : (c • ρ).toRoughForm = c • ρ.toRoughForm := by rfl
 end BasicSimp
 
@@ -184,34 +215,43 @@ end BasicSimp
 instance instAddCommGroup : AddCommGroup (ContinuousForm I M k) :=
   Function.Injective.addCommGroup ContinuousForm.toRoughForm (fun _ _ h ↦ ContinuousForm.ext h)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `ContinuousForm I M k`. -/
 instance instModuleReal : Module ℝ (ContinuousForm I M k) :=
   Function.Injective.module ℝ
     { toFun := ContinuousForm.toRoughForm, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ h ↦ ContinuousForm.ext h) (fun _ _ ↦ rfl)
+
 @[simp] theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → ContinuousForm I M k) (x : M) :
     (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
   classical
   induction s using Finset.induction_on with
   | empty => rfl
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Pointwise multiplication of a continuous `k`-form by a continuous real-valued function. -/
 def funSMul (f : C(M, ℝ)) (ρ : ContinuousForm I M k) : ContinuousForm I M k :=
   ⟨fun x ↦ f x • ρ x, ρ.isSmoothForm_zero.fun_smul (contMDiff_zero_iff.mpr f.continuous)⟩
+
 @[simp] theorem funSMul_apply (f : C(M, ℝ)) (ρ : ContinuousForm I M k) (x : M) :
     funSMul f ρ x = f x • ρ x := by rw [funSMul]
+
 /-- Canonical `ℝ`-linear inclusion of smooth `k`-forms into continuous `k`-forms. -/
 def ofSmoothForm : TauCeti.SmoothForm I M ℝ k →ₗ[ℝ] ContinuousForm I M k :=
   { toFun := fun α ↦ ⟨α.1, α.isSmoothForm.of_le bot_le⟩
     map_add' := fun _ _ ↦ ContinuousForm.ext rfl, map_smul' := fun _ _ ↦ ContinuousForm.ext rfl }
+
 @[simp] theorem toRoughForm_ofSmoothForm (α : TauCeti.SmoothForm I M ℝ k) :
     (ofSmoothForm α).toRoughForm = (α : TauCeti.RoughForm I M ℝ k) := by rw [ofSmoothForm]; rfl
+
 @[simp] theorem ofSmoothForm_apply (α : TauCeti.SmoothForm I M ℝ k) (x : M) :
     ofSmoothForm α x = α.1 x := congrFun (toRoughForm_ofSmoothForm α) x
+
 /-- `ofSmoothForm` is injective. -/
 theorem ofSmoothForm_injective :
     Function.Injective (ofSmoothForm : TauCeti.SmoothForm I M ℝ k → ContinuousForm I M k) :=
   fun _ _ h ↦ Subtype.ext (by simpa only [toRoughForm_ofSmoothForm] using congrArg toRoughForm h)
+
 /-- Pointwise wedge product of continuous differential forms as an `ℝ`-bilinear map. -/
 def wedge : ContinuousForm I M k →ₗ[ℝ] ContinuousForm I M l →ₗ[ℝ] ContinuousForm I M (k + l) :=
   LinearMap.mk₂ ℝ (fun ρ₁ ρ₂ ↦ ⟨ρ₁.toRoughForm.wedge ρ₂.toRoughForm,
@@ -220,12 +260,15 @@ def wedge : ContinuousForm I M k →ₗ[ℝ] ContinuousForm I M l →ₗ[ℝ] Co
     (fun _ _ _ ↦ ContinuousForm.ext <| TauCeti.RoughForm.wedge_smul_left _ _ _)
     (fun _ _ _ ↦ ContinuousForm.ext <| TauCeti.RoughForm.wedge_add_right _ _ _)
     (fun _ _ _ ↦ ContinuousForm.ext <| TauCeti.RoughForm.wedge_smul_right _ _ _)
+
 @[simp] theorem toRoughForm_wedge (ρ₁ : ContinuousForm I M k) (ρ₂ : ContinuousForm I M l) :
     (wedge ρ₁ ρ₂).toRoughForm = ρ₁.toRoughForm.wedge ρ₂.toRoughForm := by
   rw [wedge, LinearMap.mk₂_apply]
+
 @[simp] theorem wedge_apply (ρ₁ : ContinuousForm I M k) (ρ₂ : ContinuousForm I M l) (x : M) :
     wedge ρ₁ ρ₂ x = ρ₁.toRoughForm.wedge ρ₂.toRoughForm x :=
   congrFun (toRoughForm_wedge ρ₁ ρ₂) x
+
 /-- Compatibility of `ContinuousForm.wedge` with `TauCeti.SmoothForm.wedge`. -/
 theorem wedge_ofSmoothForm (α : TauCeti.SmoothForm I M ℝ k) (β : TauCeti.SmoothForm I M ℝ l) :
     wedge (ofSmoothForm α) (ofSmoothForm β) = ofSmoothForm (TauCeti.SmoothForm.wedge α β) := by
@@ -242,6 +285,7 @@ namespace ContinuousForm
 /-- Supremum norm `‖ρ‖ = sSup (Set.range fun x ↦ fiberEuclidNorm (TangentSpace I x) (ρ x))`. -/
 instance instNorm : Norm (ContinuousForm I M k) :=
   ⟨fun ρ ↦ sSup (Set.range fun x : M ↦ fiberEuclidNorm (TangentSpace I x) (ρ x))⟩
+
 /-- Unfolding equation for the supremum norm on `ContinuousForm I M k`. -/
 theorem norm_def (ρ : ContinuousForm I M k) :
     ‖ρ‖ = sSup (Set.range fun x : M ↦ fiberEuclidNorm (TangentSpace I x) (ρ x)) := by rfl
@@ -255,6 +299,7 @@ theorem continuous_alternatingFormInner (ρ₁ ρ₂ : ContinuousForm I M k) :
   let _ : IsContMDiffRiemannianBundle I 0 E (fun x : M ↦ TangentSpace I x) :=
     Bundle.IsContinuousRiemannianBundle.toIsContMDiffZero
   exact (ρ₁.isSmoothForm_zero.contMDiff_alternatingFormInner ρ₂.isSmoothForm_zero).continuous
+
 /-- Continuity of `x ↦ fiberEuclidNorm (TangentSpace I x) (ρ x)` on `M`. -/
 theorem continuous_fiberEuclidNorm (ρ : ContinuousForm I M k) :
     Continuous (fun x : M ↦ fiberEuclidNorm (TangentSpace I x) (ρ x)) :=
@@ -266,9 +311,11 @@ variable [CompactSpace M]
 theorem fiberEuclidNorm_apply_le_norm (ρ : ContinuousForm I M k) (x : M) :
     fiberEuclidNorm (TangentSpace I x) (ρ x) ≤ ‖ρ‖ :=
   le_csSup (isCompact_range (continuous_fiberEuclidNorm ρ)).bddAbove (Set.mem_range_self x)
+
 /-- Pointwise operator (comass) norm is bounded by the `C⁰` supremum norm. -/
 theorem opNorm_apply_le_norm (ρ : ContinuousForm I M k) (x : M) : ‖ρ x‖ ≤ ‖ρ‖ :=
   (opNorm_le_fiberEuclidNorm (ρ x)).trans (fiberEuclidNorm_apply_le_norm ρ x)
+
 /-- Characterization of upper bounds on `‖ρ‖` for `0 ≤ C`. -/
 theorem norm_le_iff {ρ : ContinuousForm I M k} {C : ℝ} (hC : 0 ≤ C) :
     ‖ρ‖ ≤ C ↔ ∀ x : M, fiberEuclidNorm (TangentSpace I x) (ρ x) ≤ C := by
@@ -294,12 +341,14 @@ instance instNormedAddCommGroup : NormedAddCommGroup (ContinuousForm I M k) := b
       eq_zero_of_map_eq_zero' := fun ρ h0 ↦ ContinuousForm.ext (funext fun x ↦
         fiberEuclidNorm_eq_zero_iff.mp (le_antisymm (h0 ▸ fiberEuclidNorm_apply_le_norm ρ x)
           (fiberEuclidNorm_nonneg (ρ x)))) } with }
+
 /-- Real normed space structure on `ContinuousForm I M k`. -/
 instance instNormedSpace : NormedSpace ℝ (ContinuousForm I M k) where
   norm_smul_le c ρ := by
     rw [Real.norm_eq_abs]; refine (norm_le_iff (by positivity)).mpr fun x ↦ ?_
     rw [smul_apply, fiberEuclidNorm_smul]
     exact mul_le_mul_of_nonneg_left (fiberEuclidNorm_apply_le_norm ρ x) (abs_nonneg c)
+
 /-- Completeness of `ContinuousForm I M k` under uniform Cauchy convergence. -/
 instance instCompleteSpace : CompleteSpace (ContinuousForm I M k) := by
   refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
@@ -436,6 +485,7 @@ private def cutoffTrivForm (x₀ : M) (η : C(M, ℝ))
         0).contMDiff.continuous).continuousAt).congr ?_
       filter_upwards [(isClosed_tsupport η).isOpen_compl.mem_nhds fun hmem ↦ hx (hη hmem)]
         with y hy; simp [image_eq_zero_of_notMem_tsupport hy]
+
 /-- `ContinuousForm I M k` is separable on any compact Hausdorff manifold with a continuous
 Riemannian metric. -/
 instance instSeparableSpace : SeparableSpace (ContinuousForm I M k) := by
@@ -543,6 +593,7 @@ def sphereVolumeContinuousForm : ContinuousForm (𝓡 n) (Metric.sphere (0 : E) 
         (fun x : Metric.sphere (0 : E) 1 ↦ TangentSpace (𝓡 n) x) :=
       Bundle.IsContinuousRiemannianBundle.toIsContMDiffZero
     TauCeti.isSmoothForm_riemannianVolumeForm (n := 0) o.sphereOrientation⟩
+
 /-- At every point of `Sⁿ`, `sphereVolumeContinuousForm o` has pointwise Euclidean norm `1`. -/
 @[simp] theorem fiberEuclidNorm_sphereVolumeContinuousForm (x : Metric.sphere (0 : E) 1) :
     fiberEuclidNorm (TangentSpace (𝓡 n) x) (sphereVolumeContinuousForm o x) = 1 := by
@@ -557,6 +608,7 @@ def sphereVolumeContinuousForm : ContinuousForm (𝓡 n) (Metric.sphere (0 : E) 
   have hcard : Fintype.card (powersetCard (Fin n) 0) = 1 := by
     rw [← Nat.card_eq_fintype_card, Set.powersetCard.card, Nat.choose_zero_right]
   rw [fiberEuclidNorm_def, TauCeti.alternatingFormInner_eq_sum b]; simp [hcard]
+
 /-- The Banach norm of `sphereVolumeContinuousForm o` on `Sⁿ` equals `1`. -/
 @[simp] theorem norm_sphereVolumeContinuousForm [FiniteDimensional ℝ E] :
     ‖sphereVolumeContinuousForm o‖ = 1 := by
@@ -567,6 +619,7 @@ def sphereVolumeContinuousForm : ContinuousForm (𝓡 n) (Metric.sphere (0 : E) 
   · rw [fiberEuclidNorm_sphereVolumeContinuousForm]
   · simpa only [fiberEuclidNorm_sphereVolumeContinuousForm] using
       ContinuousForm.fiberEuclidNorm_apply_le_norm (sphereVolumeContinuousForm o) ⟨x₀, hx₀⟩
+
 /-- `sphereVolumeContinuousForm o` is non-zero in `ContinuousForm (𝓡 n) (Sⁿ) n`. -/
 theorem sphereVolumeContinuousForm_ne_zero [FiniteDimensional ℝ E] :
     sphereVolumeContinuousForm o ≠ 0 := by

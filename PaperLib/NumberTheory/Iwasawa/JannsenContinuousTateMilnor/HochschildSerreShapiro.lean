@@ -1423,8 +1423,10 @@ section ZModTwoWitness
 
 /-- Discrete topology on `Multiplicative (ZMod 2)` for the Hochschild–Serre witness. -/
 local instance instTopologicalSpaceMultZModTwo : TopologicalSpace (Multiplicative (ZMod 2)) := ⊥
+
 local instance instDiscreteTopologyMultZModTwo : DiscreteTopology (Multiplicative (ZMod 2)) :=
   ⟨rfl⟩
+
 local instance instIsTopologicalGroupMultZModTwo :
     IsTopologicalGroup (Multiplicative (ZMod 2)) where
   continuous_mul := continuous_of_discreteTopology
@@ -1432,7 +1434,9 @@ local instance instIsTopologicalGroupMultZModTwo :
 
 /-- Discrete topology on `ZMod 3` for the Hochschild–Serre witness. -/
 local instance instTopologicalSpaceZModThree : TopologicalSpace (ZMod 3) := ⊥
+
 local instance instDiscreteTopologyZModThree : DiscreteTopology (ZMod 3) := ⟨rfl⟩
+
 local instance instIsTopologicalAddGroupZModThree : IsTopologicalAddGroup (ZMod 3) where
   continuous_add := continuous_of_discreteTopology
   continuous_neg := continuous_of_discreteTopology

@@ -141,18 +141,23 @@ along `ρ.endomorphism`. -/
 /-- Zero element of `ρ.RetractModule`. -/
 noncomputable instance instZeroRetractModule (ρ : GradedAlgRetract ℛ) : Zero ρ.RetractModule :=
   ⟨⟨0⟩⟩
+
 /-- Addition on `ρ.RetractModule`. -/
 noncomputable instance instAddRetractModule (ρ : GradedAlgRetract ℛ) : Add ρ.RetractModule :=
   ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `ρ.RetractModule`. -/
 noncomputable instance instNegRetractModule (ρ : GradedAlgRetract ℛ) : Neg ρ.RetractModule :=
   ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `ρ.RetractModule`. -/
 noncomputable instance instSubRetractModule (ρ : GradedAlgRetract ℛ) : Sub ρ.RetractModule :=
   ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- `ℕ`-action on `ρ.RetractModule`. -/
 noncomputable instance instSMulNatRetractModule (ρ : GradedAlgRetract ℛ) :
     SMul ℕ ρ.RetractModule := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- `ℤ`-action on `ρ.RetractModule`. -/
 noncomputable instance instSMulIntRetractModule (ρ : GradedAlgRetract ℛ) :
     SMul ℤ ρ.RetractModule := ⟨fun z x ↦ ⟨z • x.val⟩⟩
@@ -164,6 +169,7 @@ noncomputable instance instAddCommGroupRetractModule (ρ : GradedAlgRetract ℛ)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem val_zero (ρ : GradedAlgRetract ℛ) : (0 : ρ.RetractModule).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (ρ : GradedAlgRetract ℛ) (x y : ρ.RetractModule) :
     (x + y).val = x.val + y.val := rfl
 

@@ -230,26 +230,40 @@ theorem ext {φ ψ : BiCompactOperatorSpace H} (h : ∀ x : H, φ.toCLM x = ψ.t
   cases φ; cases ψ; congr 1; ext x; exact h x
 
 instance instZero : Zero (BiCompactOperatorSpace H) := ⟨⟨0⟩⟩
+
 instance instOne : One (BiCompactOperatorSpace H) := ⟨⟨1⟩⟩
+
 instance instAdd : Add (BiCompactOperatorSpace H) := ⟨fun a b ↦ ⟨a.toCLM + b.toCLM⟩⟩
+
 instance instNeg : Neg (BiCompactOperatorSpace H) := ⟨fun a ↦ ⟨-a.toCLM⟩⟩
+
 instance instSub : Sub (BiCompactOperatorSpace H) := ⟨fun a b ↦ ⟨a.toCLM - b.toCLM⟩⟩
+
 instance instMul : Mul (BiCompactOperatorSpace H) := ⟨fun a b ↦ ⟨a.toCLM * b.toCLM⟩⟩
+
 instance instSMulComplex : SMul ℂ (BiCompactOperatorSpace H) := ⟨fun c a ↦ ⟨c • a.toCLM⟩⟩
+
 noncomputable instance instSMulReal : SMul ℝ (BiCompactOperatorSpace H) :=
   ⟨fun r a ↦ ⟨r • a.toCLM⟩⟩
 
 @[simp] theorem toCLM_zero : (0 : BiCompactOperatorSpace H).toCLM = 0 := by rfl
+
 @[simp] theorem toCLM_one : (1 : BiCompactOperatorSpace H).toCLM = 1 := by rfl
+
 @[simp] theorem toCLM_add (a b : BiCompactOperatorSpace H) :
     (a + b).toCLM = a.toCLM + b.toCLM := by rfl
+
 @[simp] theorem toCLM_neg (a : BiCompactOperatorSpace H) : (-a).toCLM = -a.toCLM := by rfl
+
 @[simp] theorem toCLM_sub (a b : BiCompactOperatorSpace H) :
     (a - b).toCLM = a.toCLM - b.toCLM := by rfl
+
 @[simp] theorem toCLM_mul (a b : BiCompactOperatorSpace H) :
     (a * b).toCLM = a.toCLM * b.toCLM := by rfl
+
 @[simp] theorem toCLM_smul_complex (c : ℂ) (a : BiCompactOperatorSpace H) :
     (c • a).toCLM = c • a.toCLM := by rfl
+
 @[simp] theorem toCLM_smul_real (r : ℝ) (a : BiCompactOperatorSpace H) :
     (r • a).toCLM = r • a.toCLM := by rfl
 

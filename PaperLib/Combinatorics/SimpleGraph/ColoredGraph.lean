@@ -179,7 +179,9 @@ namespace ColoredAut
 variable {V α β : Type*} {G : ColoredGraph V α β}
 
 @[simp, grind =] theorem one_apply (v : V) : (1 : ColoredAut G) v = v := rfl
+
 @[simp, grind =] theorem mul_apply (φ ψ : ColoredAut G) (v : V) : (φ * ψ) v = φ (ψ v) := rfl
+
 @[simp, grind =] theorem inv_apply (φ : ColoredAut G) (v : V) : (φ⁻¹ : ColoredAut G) v = φ.symm v :=
   rfl
 

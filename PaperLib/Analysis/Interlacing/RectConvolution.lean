@@ -157,6 +157,7 @@ lemma rectAddGamma_def (n m i j : ℕ) :
         ((((n + m - i).factorial * (n + m - j).factorial : ℕ) : ℝ) /
           (((n + m).factorial * (n + m - i - j).factorial : ℕ) : ℝ))
       else 0 := by rfl
+
 /-- Evaluation of `rectAddGamma n m i j` when `i + j ≤ n`. -/
 lemma rectAddGamma_of_add_le {n m i j : ℕ} (h : i + j ≤ n) :
     rectAddGamma n m i j =
@@ -165,33 +166,40 @@ lemma rectAddGamma_of_add_le {n m i j : ℕ} (h : i + j ≤ n) :
       ((((n + m - i).factorial * (n + m - j).factorial : ℕ) : ℝ) /
         (((n + m).factorial * (n + m - i - j).factorial : ℕ) : ℝ)) := by
   rw [rectAddGamma_def]; simp [h]
+
 /-- `rectAddGamma n m 0 j = 1` whenever `j ≤ n`. -/
 lemma rectAddGamma_zero_left {n m j : ℕ} (hj : j ≤ n) : rectAddGamma n m 0 j = 1 := by
   rw [rectAddGamma_of_add_le (by omega)]
   simp only [Nat.sub_zero]; rw [div_self (by positivity), div_self (by positivity), one_mul]
+
 /-- `rectAddGamma n m i 0 = 1` whenever `i ≤ n`. -/
 lemma rectAddGamma_zero_right {n m i : ℕ} (hi : i ≤ n) : rectAddGamma n m i 0 = 1 := by
   rw [rectAddGamma_of_add_le (by omega)]; simp only [Nat.sub_zero, mul_comm]
   rw [div_self (by positivity), div_self (by positivity), one_mul]
+
 /-- Symmetry of `rectAddGamma n m i j` in `i` and `j`. -/
 lemma rectAddGamma_comm (n m i j : ℕ) : rectAddGamma n m i j = rectAddGamma n m j i := by
   rw [rectAddGamma_def, rectAddGamma_def]
   refine if_congr (by rw [add_comm]) ?_ rfl; simp only [Nat.sub_right_comm, mul_comm]
+
 /-- `rectAddGamma n m i j` is always nonnegative. -/
 lemma rectAddGamma_nonneg (n m i j : ℕ) : 0 ≤ rectAddGamma n m i j := by
   rw [rectAddGamma_def]; split_ifs <;> positivity
+
 /-- The `(n, m)` **rectangular additive convolution** `rectAddConv n m f g` of real polynomials
 `f` and `g`. -/
 noncomputable def rectAddConv (n m : ℕ) (f g : ℝ[X]) : ℝ[X] :=
   ∑ k ∈ Finset.range (n + 1),
     C (∑ i ∈ Finset.range (k + 1),
       rectAddGamma n m i (k - i) * f.coeff (n - i) * g.coeff (n - (k - i))) * X ^ (n - k)
+
 lemma rectAddConv_def (n m : ℕ) (f g : ℝ[X]) :
     rectAddConv n m f g =
       ∑ k ∈ Finset.range (n + 1),
         C (∑ i ∈ Finset.range (k + 1),
           rectAddGamma n m i (k - i) * f.coeff (n - i) * g.coeff (n - (k - i))) *
           X ^ (n - k) := by rfl
+
 @[simp, grind =]
 lemma coeff_rectAddConv (n m r : ℕ) (f g : ℝ[X]) :
     (rectAddConv n m f g).coeff r =
@@ -207,17 +215,20 @@ lemma coeff_rectAddConv (n m r : ℕ) (f g : ℝ[X]) :
     · intro hnot; exfalso; apply hnot; rw [Finset.mem_range]; omega
   · refine Finset.sum_eq_zero fun k hk ↦ ?_
     rw [Finset.mem_range] at hk; simp [show r ≠ n - k by omega]
+
 /-- Coefficient formula for `rectAddConv n m f g` at index `n - k` when `k ≤ n`. -/
 lemma coeff_rectAddConv_sub (n m : ℕ) {k : ℕ} (hk : k ≤ n) (f g : ℝ[X]) :
     (rectAddConv n m f g).coeff (n - k) =
       ∑ i ∈ Finset.range (k + 1),
         rectAddGamma n m i (k - i) * f.coeff (n - i) * g.coeff (n - (k - i)) := by
   rw [coeff_rectAddConv]; simp [Nat.sub_le n k, show n - (n - k) = k by omega]
+
 /-- Degree upper bound `(rectAddConv n m f g).natDegree ≤ n`. -/
 lemma natDegree_rectAddConv_le (n m : ℕ) (f g : ℝ[X]) :
     (rectAddConv n m f g).natDegree ≤ n :=
   natDegree_le_iff_coeff_eq_zero.mpr fun r hr ↦ by
     rw [coeff_rectAddConv]; simp [show ¬ r ≤ n by omega]
+
 /-- Rectangular additive convolution is commutative. -/
 theorem rectAddConv_comm (n m : ℕ) (f g : ℝ[X]) :
     rectAddConv n m f g = rectAddConv n m g f := by

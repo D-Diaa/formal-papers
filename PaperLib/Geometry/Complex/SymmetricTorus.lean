@@ -165,8 +165,10 @@ theorem mem_squareLattice_iff_re_im (z : ℂ) :
 
 lemma intCast_add_intCast_mul_I_mem_squareLattice (m n : ℤ) :
     (m : ℂ) + (n : ℂ) * Complex.I ∈ squareLattice := (mem_squareLattice_iff _).mpr ⟨m, n, rfl⟩
+
 lemma one_mem_squareLattice : (1 : ℂ) ∈ squareLattice := by
   simpa using intCast_add_intCast_mul_I_mem_squareLattice 1 0
+
 lemma I_mem_squareLattice : Complex.I ∈ squareLattice := by
   simpa using intCast_add_intCast_mul_I_mem_squareLattice 0 1
 
@@ -187,24 +189,34 @@ lemma conj_mem_squareLattice_iff (z : ℂ) :
 
 /-- The half-open fundamental square $[0, 1) + i [0, 1)$ for $\Lambda(1, i)$. -/
 def squareFundDomain : Set ℂ := {z : ℂ | 0 ≤ z.re ∧ z.re < 1 ∧ 0 ≤ z.im ∧ z.im < 1}
+
 /-- Definitional unfolding of `squareFundDomain`. -/
 theorem squareFundDomain_def :
     squareFundDomain = {z : ℂ | 0 ≤ z.re ∧ z.re < 1 ∧ 0 ≤ z.im ∧ z.im < 1} := rfl
+
 @[simp, grind =] lemma mem_squareFundDomain_iff {z : ℂ} :
     z ∈ squareFundDomain ↔ 0 ≤ z.re ∧ z.re < 1 ∧ 0 ≤ z.im ∧ z.im < 1 := Iff.rfl
 
 /-- The center $\frac{1}{2} + \frac{1}{2} i$ of the fundamental square. -/
 def squareCenter : ℂ := (1 / 2 : ℂ) + (1 / 2 : ℂ) * Complex.I
+
 /-- Definitional unfolding of `squareCenter`. -/
 theorem squareCenter_def : squareCenter = (1 / 2 : ℂ) + (1 / 2 : ℂ) * Complex.I := rfl
+
 @[simp, grind =] lemma squareCenter_re : squareCenter.re = 1 / 2 := by simp [squareCenter]
+
 @[simp, grind =] lemma squareCenter_im : squareCenter.im = 1 / 2 := by simp [squareCenter]
+
 lemma zero_mem_squareFundDomain : (0 : ℂ) ∈ squareFundDomain := by simp
+
 lemma one_notMem_squareFundDomain : (1 : ℂ) ∉ squareFundDomain := by simp
+
 lemma squareCenter_mem_squareFundDomain : squareCenter ∈ squareFundDomain := by
   simp only [mem_squareFundDomain_iff, squareCenter_re, squareCenter_im]; norm_num
+
 lemma squareCenter_ne_zero : squareCenter ≠ 0 := fun h ↦ by
   have := congrArg Complex.re h; simp at this
+
 lemma squareCenter_notMem_squareLattice : squareCenter ∉ squareLattice := by
   rw [mem_squareLattice_iff_re_im]; rintro ⟨⟨m, hm⟩, -⟩; simp only [squareCenter_re] at hm
   have : (2 : ℤ) * m = 1 := by exact_mod_cast (by linarith : (2 : ℝ) * (m : ℝ) = 1)
@@ -232,8 +244,10 @@ private lemma squareDihedralAction_eq_root (g : DihedralGroup 4) (z : ℂ) :
 
 @[simp, grind =] lemma squareDihedralAction_r (k : ZMod 4) (z : ℂ) :
     squareDihedralAction (.r k) z = Complex.I ^ k.val * z := rfl
+
 @[simp, grind =] lemma squareDihedralAction_sr (k : ZMod 4) (z : ℂ) :
     squareDihedralAction (.sr k) z = starRingEnd ℂ (Complex.I ^ k.val * z) := rfl
+
 lemma squareDihedralAction_sr_eq_pow_mul_conj (k : ZMod 4) (z : ℂ) :
     squareDihedralAction (.sr k) z = Complex.I ^ (-k).val * starRingEnd ℂ z := by
   rw [squareDihedralAction_sr, map_mul, conj_pow_zmod Complex.I_pow_four (by simp)]
@@ -250,9 +264,11 @@ theorem squareDihedralAction_mul (g h : DihedralGroup 4) (z : ℂ) :
 
 @[simp, grind =] lemma squareDihedralAction_zero (g : DihedralGroup 4) :
     squareDihedralAction g 0 = 0 := by cases g <;> simp
+
 lemma squareDihedralAction_add (g : DihedralGroup 4) (z w : ℂ) :
     squareDihedralAction g (z + w) = squareDihedralAction g z + squareDihedralAction g w := by
   cases g <;> simp [mul_add, map_add]
+
 lemma squareDihedralAction_sub (g : DihedralGroup 4) (z w : ℂ) :
     squareDihedralAction g (z - w) = squareDihedralAction g z - squareDihedralAction g w := by
   cases g <;> simp [mul_sub, map_sub]
@@ -274,8 +290,10 @@ def squareTorusAction (g : DihedralGroup 4) (q : ℂ ⧸ squareLattice) : ℂ �
 @[simp, grind =] lemma squareTorusAction_mk (g : DihedralGroup 4) (z : ℂ) :
     squareTorusAction g (z : ℂ ⧸ squareLattice) = (squareDihedralAction g z : ℂ ⧸ squareLattice) :=
   rfl
+
 @[simp, grind =] lemma squareTorusAction_one (q : ℂ ⧸ squareLattice) :
     squareTorusAction 1 q = q := Quotient.inductionOn' q fun z ↦ by simp
+
 lemma squareTorusAction_mul (g h : DihedralGroup 4) (q : ℂ ⧸ squareLattice) :
     squareTorusAction (g * h) q = squareTorusAction g (squareTorusAction h q) :=
   Quotient.inductionOn' q fun z ↦ by simp [squareDihedralAction_mul]
@@ -418,6 +436,7 @@ theorem equilateralEpsilon_eq :
 
 @[simp, grind =] lemma equilateralEpsilon_re : equilateralEpsilon.re = 1 / 2 := by
   rw [equilateralEpsilon_eq]; simp
+
 @[simp, grind =] lemma equilateralEpsilon_im : equilateralEpsilon.im = Real.sqrt 3 / 2 := by
   rw [equilateralEpsilon_eq]; simp
 
@@ -445,8 +464,10 @@ theorem conj_equilateralEpsilon : starRingEnd ℂ equilateralEpsilon = 1 - equil
 
 lemma equilateralEpsilon_sq_eq_rho : equilateralEpsilon ^ 2 = (UpperHalfPlane.ρ : ℂ) := by
   rw [equilateralEpsilon_sq, equilateralEpsilon_eq_rho_add_one]; ring
+
 lemma equilateralEpsilon_mul_conj : equilateralEpsilon * starRingEnd ℂ equilateralEpsilon = 1 := by
   rw [conj_equilateralEpsilon]; linear_combination -equilateralEpsilon_sq
+
 lemma one_sub_equilateralEpsilon_ne_zero : 1 - equilateralEpsilon ≠ 0 := fun h ↦ by
   have him := congrArg Complex.im h
   simp only [Complex.sub_im, Complex.one_im, equilateralEpsilon_im, Complex.zero_im, zero_sub,
@@ -486,8 +507,10 @@ theorem mem_equilateralLattice_iff (z : ℂ) :
 lemma intCast_add_intCast_mul_epsilon_mem_equilateralLattice (m n : ℤ) :
     (m : ℂ) + (n : ℂ) * equilateralEpsilon ∈ equilateralLattice :=
   (mem_equilateralLattice_iff _).mpr ⟨m, n, rfl⟩
+
 lemma one_mem_equilateralLattice : (1 : ℂ) ∈ equilateralLattice := by
   simpa using intCast_add_intCast_mul_epsilon_mem_equilateralLattice 1 0
+
 lemma equilateralEpsilon_mem_equilateralLattice : equilateralEpsilon ∈ equilateralLattice := by
   simpa using intCast_add_intCast_mul_epsilon_mem_equilateralLattice 0 1
 
@@ -516,49 +539,61 @@ $\Lambda(1, \epsilon)$. -/
 def equilateralFundDomain : Set ℂ :=
   {z : ℂ | ∃ a b : ℝ, 0 ≤ a ∧ a < 1 ∧ 0 ≤ b ∧ b < 1 ∧
     z = (a : ℂ) + (b : ℂ) * equilateralEpsilon}
+
 /-- Definitional unfolding of `equilateralFundDomain`. -/
 theorem equilateralFundDomain_def :
     equilateralFundDomain = {z : ℂ | ∃ a b : ℝ, 0 ≤ a ∧ a < 1 ∧ 0 ≤ b ∧ b < 1 ∧
       z = (a : ℂ) + (b : ℂ) * equilateralEpsilon} := rfl
+
 @[simp, grind =] lemma mem_equilateralFundDomain_iff {z : ℂ} :
     z ∈ equilateralFundDomain ↔ ∃ a b : ℝ, 0 ≤ a ∧ a < 1 ∧ 0 ≤ b ∧ b < 1 ∧
       z = (a : ℂ) + (b : ℂ) * equilateralEpsilon := Iff.rfl
 
 /-- First equilateral triangle center $\frac{1}{3} + \frac{1}{3} \epsilon$. -/
 def equilateralCenter1 : ℂ := (1 / 3 : ℂ) + (1 / 3 : ℂ) * equilateralEpsilon
+
 /-- Definitional unfolding of `equilateralCenter1`. -/
 theorem equilateralCenter1_def :
     equilateralCenter1 = (1 / 3 : ℂ) + (1 / 3 : ℂ) * equilateralEpsilon := rfl
 
 /-- Second equilateral triangle center $\frac{2}{3} + \frac{2}{3} \epsilon$. -/
 def equilateralCenter2 : ℂ := (2 / 3 : ℂ) + (2 / 3 : ℂ) * equilateralEpsilon
+
 /-- Definitional unfolding of `equilateralCenter2`. -/
 theorem equilateralCenter2_def :
     equilateralCenter2 = (2 / 3 : ℂ) + (2 / 3 : ℂ) * equilateralEpsilon := rfl
 
 lemma zero_mem_equilateralFundDomain : (0 : ℂ) ∈ equilateralFundDomain :=
   ⟨0, 0, le_rfl, zero_lt_one, le_rfl, zero_lt_one, by simp⟩
+
 lemma equilateralCenter1_mem_equilateralFundDomain : equilateralCenter1 ∈ equilateralFundDomain :=
   ⟨1 / 3, 1 / 3, by norm_num, by norm_num, by norm_num, by norm_num, by simp [equilateralCenter1]⟩
+
 lemma equilateralCenter2_mem_equilateralFundDomain : equilateralCenter2 ∈ equilateralFundDomain :=
   ⟨2 / 3, 2 / 3, by norm_num, by norm_num, by norm_num, by norm_num, by simp [equilateralCenter2]⟩
+
 lemma equilateralCenter1_ne_zero : equilateralCenter1 ≠ 0 := fun h ↦ by
   have ⟨h1, _⟩ := equilateral_coord_inj (a₁ := 1 / 3) (b₁ := 1 / 3) (a₂ := 0) (b₂ := 0)
     (by simpa [equilateralCenter1_def] using h); norm_num at h1
+
 lemma equilateralCenter2_ne_zero : equilateralCenter2 ≠ 0 := fun h ↦ by
   have ⟨h1, _⟩ := equilateral_coord_inj (a₁ := 2 / 3) (b₁ := 2 / 3) (a₂ := 0) (b₂ := 0)
     (by simpa [equilateralCenter2_def] using h); norm_num at h1
+
 lemma equilateralCenter1_ne_equilateralCenter2 : equilateralCenter1 ≠ equilateralCenter2 := by
   intro h; have ⟨h1, _⟩ := equilateral_coord_inj (a₁ := 1 / 3) (b₁ := 1 / 3) (a₂ := 2 / 3)
     (b₂ := 2 / 3) (by simpa [equilateralCenter1_def, equilateralCenter2_def] using h)
   norm_num at h1
+
 lemma equilateralCenter1_add_equilateralCenter2_mem :
     equilateralCenter1 + equilateralCenter2 ∈ equilateralLattice := by
   convert intCast_add_intCast_mul_epsilon_mem_equilateralLattice 1 1 using 1
   simp only [equilateralCenter1_def, equilateralCenter2_def, Int.cast_one]; ring
+
 lemma one_notMem_equilateralFundDomain : (1 : ℂ) ∉ equilateralFundDomain := by
   rintro ⟨a, b, _, ha1, _, _, h⟩
   linarith [(equilateral_coord_inj (a₁ := 1) (b₁ := 0) (a₂ := a) (b₂ := b) (by simpa using h)).1]
+
 lemma equilateralCenter1_notMem_equilateralLattice : equilateralCenter1 ∉ equilateralLattice := by
   rw [mem_equilateralLattice_iff]; rintro ⟨m, n, h⟩
   have ⟨hm, _⟩ := equilateral_coord_inj (a₁ := 1 / 3) (b₁ := 1 / 3) (a₂ := m) (b₂ := n)
@@ -591,8 +626,10 @@ private lemma equilateralDihedralAction_eq_root (g : DihedralGroup 6) (z : ℂ) 
 
 @[simp, grind =] lemma equilateralDihedralAction_r (k : ZMod 6) (z : ℂ) :
     equilateralDihedralAction (.r k) z = equilateralEpsilon ^ k.val * z := rfl
+
 @[simp, grind =] lemma equilateralDihedralAction_sr (k : ZMod 6) (z : ℂ) :
     equilateralDihedralAction (.sr k) z = starRingEnd ℂ (equilateralEpsilon ^ k.val * z) := rfl
+
 lemma equilateralDihedralAction_sr_eq_pow_mul_conj (k : ZMod 6) (z : ℂ) :
     equilateralDihedralAction (.sr k) z = equilateralEpsilon ^ (-k).val * starRingEnd ℂ z := by
   rw [equilateralDihedralAction_sr, map_mul,
@@ -612,10 +649,12 @@ theorem equilateralDihedralAction_mul (g h : DihedralGroup 6) (z : ℂ) :
 
 @[simp, grind =] lemma equilateralDihedralAction_zero (g : DihedralGroup 6) :
     equilateralDihedralAction g 0 = 0 := by cases g <;> simp
+
 lemma equilateralDihedralAction_add (g : DihedralGroup 6) (z w : ℂ) :
     equilateralDihedralAction g (z + w) =
       equilateralDihedralAction g z + equilateralDihedralAction g w := by
   cases g <;> simp [mul_add, map_add]
+
 lemma equilateralDihedralAction_sub (g : DihedralGroup 6) (z w : ℂ) :
     equilateralDihedralAction g (z - w) =
       equilateralDihedralAction g z - equilateralDihedralAction g w := by
@@ -642,11 +681,14 @@ def equilateralTorusAction (g : DihedralGroup 6) (q : ℂ ⧸ equilateralLattice
 @[simp, grind =] lemma equilateralTorusAction_mk (g : DihedralGroup 6) (z : ℂ) :
     equilateralTorusAction g (z : ℂ ⧸ equilateralLattice) =
       (equilateralDihedralAction g z : ℂ ⧸ equilateralLattice) := rfl
+
 @[simp, grind =] lemma equilateralTorusAction_one (q : ℂ ⧸ equilateralLattice) :
     equilateralTorusAction 1 q = q := Quotient.inductionOn' q fun z ↦ by simp
+
 lemma equilateralTorusAction_mul (g h : DihedralGroup 6) (q : ℂ ⧸ equilateralLattice) :
     equilateralTorusAction (g * h) q = equilateralTorusAction g (equilateralTorusAction h q) :=
   Quotient.inductionOn' q fun z ↦ by simp [equilateralDihedralAction_mul]
+
 lemma equilateralTorusAction_r_two_cube (q : ℂ ⧸ equilateralLattice) :
     equilateralTorusAction (.r 2)
       (equilateralTorusAction (.r 2) (equilateralTorusAction (.r 2) q)) = q := by

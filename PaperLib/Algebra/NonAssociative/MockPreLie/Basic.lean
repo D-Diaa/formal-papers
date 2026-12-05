@@ -546,12 +546,16 @@ instance instMul : Mul (QuadNilpAlg R) where
   mul x y := ofVec R (LinearMap.quadNilpMul R ((ofVec R).symm x) ((ofVec R).symm y))
 
 @[simp, grind =] theorem symm_zero : (ofVec R).symm 0 = 0 := by rfl
+
 @[simp, grind =] theorem symm_neg (x : QuadNilpAlg R) :
     (ofVec R).symm (-x) = -(ofVec R).symm x := by rfl
+
 @[simp, grind =] theorem symm_add (x y : QuadNilpAlg R) :
     (ofVec R).symm (x + y) = (ofVec R).symm x + (ofVec R).symm y := by rfl
+
 @[simp, grind =] theorem symm_smul (r : R) (x : QuadNilpAlg R) :
     (ofVec R).symm (r • x) = r • (ofVec R).symm x := by rfl
+
 @[simp, grind =] theorem symm_mul (x y : QuadNilpAlg R) :
     (ofVec R).symm (x * y) =
       LinearMap.quadNilpMul R ((ofVec R).symm x) ((ofVec R).symm y) := by rfl
@@ -610,12 +614,16 @@ instance instMul : Mul (FiveDimAlg R) where
   mul x y := ofVec R (LinearMap.fiveDimMul R ((ofVec R).symm x) ((ofVec R).symm y))
 
 @[simp, grind =] theorem symm_zero : (ofVec R).symm 0 = 0 := by rfl
+
 @[simp, grind =] theorem symm_neg (x : FiveDimAlg R) :
     (ofVec R).symm (-x) = -(ofVec R).symm x := by rfl
+
 @[simp, grind =] theorem symm_add (x y : FiveDimAlg R) :
     (ofVec R).symm (x + y) = (ofVec R).symm x + (ofVec R).symm y := by rfl
+
 @[simp, grind =] theorem symm_smul (r : R) (x : FiveDimAlg R) :
     (ofVec R).symm (r • x) = r • (ofVec R).symm x := by rfl
+
 @[simp, grind =] theorem symm_mul (x y : FiveDimAlg R) :
     (ofVec R).symm (x * y) =
       LinearMap.fiveDimMul R ((ofVec R).symm x) ((ofVec R).symm y) := by rfl

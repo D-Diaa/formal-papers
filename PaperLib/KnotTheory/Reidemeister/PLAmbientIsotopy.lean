@@ -799,7 +799,9 @@ private def revTime (t : I) : I :=
   ⟨1 - (t : ℝ), sub_nonneg.mpr t.2.2, sub_le_self 1 t.2.1⟩
 
 private lemma revTime_zero : revTime 0 = 1 := by ext; simp [revTime]
+
 private lemma revTime_one : revTime 1 = 0 := by ext; simp [revTime]
+
 private lemma revTime_revTime (t : I) : revTime (revTime t) = t := by ext; simp [revTime]
 
 private lemma continuous_revTime : Continuous revTime :=

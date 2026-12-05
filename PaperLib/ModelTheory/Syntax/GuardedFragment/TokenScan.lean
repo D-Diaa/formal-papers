@@ -51,24 +51,30 @@ open Computability FirstOrder FirstOrder.Language PaperLib.ModelTheory.GuardedFr
 private theorem pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private theorem psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private theorem pconst {α β αΓ βΓ : Type} [Finite αΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private theorem padd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private theorem psub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private theorem pmul {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private theorem pdiv {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
@@ -570,21 +576,28 @@ theorem computableInPolyTime_decodeVarLt :
 
 /-- 3-bit Polish tag test `[false, false, true]` for `.rel` tokens. -/
 def isRelTok (tok : List Bool) : Bool := !tok.getD 0 false && !tok.getD 1 false && tok.getD 2 false
+
 /-- Definitional unfolding of `PaperLib.GuardedFragment.isRelTok`. -/
 theorem isRelTok_def (tok : List Bool) :
     isRelTok tok = (!tok.getD 0 false && !tok.getD 1 false && tok.getD 2 false) := by rfl
+
 /-- 3-bit Polish tag test `[false, true, false]` for `.not` tokens. -/
 def isNotTok (tok : List Bool) : Bool := !tok.getD 0 false && tok.getD 1 false && !tok.getD 2 false
+
 /-- Definitional unfolding of `PaperLib.GuardedFragment.isNotTok`. -/
 theorem isNotTok_def (tok : List Bool) :
     isNotTok tok = (!tok.getD 0 false && tok.getD 1 false && !tok.getD 2 false) := by rfl
+
 /-- 3-bit Polish tag test `[false, true, true]` for `.and` tokens. -/
 def isAndTok (tok : List Bool) : Bool := !tok.getD 0 false && tok.getD 1 false && tok.getD 2 false
+
 /-- Definitional unfolding of `PaperLib.GuardedFragment.isAndTok`. -/
 theorem isAndTok_def (tok : List Bool) :
     isAndTok tok = (!tok.getD 0 false && tok.getD 1 false && tok.getD 2 false) := by rfl
+
 /-- 3-bit Polish tag test `[true, false, false]` for `.existsGuarded` tokens. -/
 def isExTok (tok : List Bool) : Bool := tok.getD 0 false && !tok.getD 1 false && !tok.getD 2 false
+
 /-- Definitional unfolding of `PaperLib.GuardedFragment.isExTok`. -/
 theorem isExTok_def (tok : List Bool) :
     isExTok tok = (tok.getD 0 false && !tok.getD 1 false && !tok.getD 2 false) := by rfl
@@ -592,12 +605,15 @@ theorem isExTok_def (tok : List Bool) :
 /-- Tag evaluation on `b₀ :: b₁ :: b₂ :: rest` for `isRelTok`. -/
 @[simp] theorem isRelTok_cons3 (b₀ b₁ b₂ : Bool) (rest : List Bool) :
     isRelTok (b₀ :: b₁ :: b₂ :: rest) = (!b₀ && !b₁ && b₂) := by rfl
+
 /-- Tag evaluation on `b₀ :: b₁ :: b₂ :: rest` for `isNotTok`. -/
 @[simp] theorem isNotTok_cons3 (b₀ b₁ b₂ : Bool) (rest : List Bool) :
     isNotTok (b₀ :: b₁ :: b₂ :: rest) = (!b₀ && b₁ && !b₂) := by rfl
+
 /-- Tag evaluation on `b₀ :: b₁ :: b₂ :: rest` for `isAndTok`. -/
 @[simp] theorem isAndTok_cons3 (b₀ b₁ b₂ : Bool) (rest : List Bool) :
     isAndTok (b₀ :: b₁ :: b₂ :: rest) = (!b₀ && b₁ && b₂) := by rfl
+
 /-- Tag evaluation on `b₀ :: b₁ :: b₂ :: rest` for `isExTok`. -/
 @[simp] theorem isExTok_cons3 (b₀ b₁ b₂ : Bool) (rest : List Bool) :
     isExTok (b₀ :: b₁ :: b₂ :: rest) = (b₀ && !b₁ && !b₂) := by rfl
@@ -606,14 +622,17 @@ private theorem pIsRel {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {f
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f) :
     ComputableInPolyTime ea encodeBool (fun x ↦ isRelTok (f x)) :=
   ((pgetD hf (pconst 0)).not.and (pgetD hf (pconst 1)).not).and (pgetD hf (pconst 2))
+
 private theorem pIsNot {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f) :
     ComputableInPolyTime ea encodeBool (fun x ↦ isNotTok (f x)) :=
   ((pgetD hf (pconst 0)).not.and (pgetD hf (pconst 1))).and (pgetD hf (pconst 2)).not
+
 private theorem pIsAnd {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f) :
     ComputableInPolyTime ea encodeBool (fun x ↦ isAndTok (f x)) :=
   ((pgetD hf (pconst 0)).not.and (pgetD hf (pconst 1))).and (pgetD hf (pconst 2))
+
 private theorem pIsEx {α αΓ : Type} [Finite αΓ] {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f) :
     ComputableInPolyTime ea encodeBool (fun x ↦ isExTok (f x)) :=

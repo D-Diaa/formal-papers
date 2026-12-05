@@ -67,10 +67,15 @@ def im (u : W12Complex mu Omega) : W1p mu Omega 2 := u.ofLp.im
 def mk (uRe uIm : W1p mu Omega 2) : W12Complex mu Omega := WithLp.toLp 2 ⟨uRe, uIm⟩
 
 theorem re_def (u : W12Complex mu Omega) : u.re = u.ofLp.re := rfl
+
 theorem im_def (u : W12Complex mu Omega) : u.im = u.ofLp.im := rfl
+
 theorem mk_def (uRe uIm : W1p mu Omega 2) : mk uRe uIm = WithLp.toLp 2 ⟨uRe, uIm⟩ := rfl
+
 @[simp, grind =] theorem re_mk (uRe uIm : W1p mu Omega 2) : (mk uRe uIm).re = uRe := rfl
+
 @[simp, grind =] theorem im_mk (uRe uIm : W1p mu Omega 2) : (mk uRe uIm).im = uIm := rfl
+
 @[simp, grind =] theorem mk_re_im (u : W12Complex mu Omega) : mk u.re u.im = u := rfl
 
 @[ext]
@@ -78,15 +83,24 @@ theorem ext {u v : W12Complex mu Omega} (hre : u.re = v.re) (him : u.im = v.im) 
   WithLp.ofLp_injective 2 (Complexification.ext hre him)
 
 @[simp] theorem re_zero : (0 : W12Complex mu Omega).re = 0 := rfl
+
 @[simp] theorem im_zero : (0 : W12Complex mu Omega).im = 0 := rfl
+
 @[simp] theorem re_add (u v : W12Complex mu Omega) : (u + v).re = u.re + v.re := rfl
+
 @[simp] theorem im_add (u v : W12Complex mu Omega) : (u + v).im = u.im + v.im := rfl
+
 @[simp] theorem re_sub (u v : W12Complex mu Omega) : (u - v).re = u.re - v.re := rfl
+
 @[simp] theorem im_sub (u v : W12Complex mu Omega) : (u - v).im = u.im - v.im := rfl
+
 @[simp] theorem re_neg (u : W12Complex mu Omega) : (-u).re = -u.re := rfl
+
 @[simp] theorem im_neg (u : W12Complex mu Omega) : (-u).im = -u.im := rfl
+
 @[simp] theorem re_smul (c : ℂ) (u : W12Complex mu Omega) :
     (c • u).re = c.re • u.re - c.im • u.im := rfl
+
 @[simp] theorem im_smul (c : ℂ) (u : W12Complex mu Omega) :
     (c • u).im = c.im • u.re + c.re • u.im := rfl
 
@@ -128,6 +142,7 @@ theorem gradIm_def (u : W12Complex mu Omega) : gradIm u = W1p.gradient u.im := b
   simp [gradIm, gradImL]
 
 @[simp, grind =] theorem gradReL_apply (u : W12Complex mu Omega) : gradReL u = gradRe u := rfl
+
 @[simp, grind =] theorem gradImL_apply (u : W12Complex mu Omega) : gradImL u = gradIm u := rfl
 
 /-- Embedding `L²(Ω; ℝ) →L[ℝ] L²(Ω; ℂ)` along the real axis. -/

@@ -286,11 +286,15 @@ end DiagonalRegime
 section OffDiagonalRegime
 
 private noncomputable abbrev vol2 : Measure (I × I) := volume.prod volume
+
 private noncomputable abbrev vol3 : Measure (I × I × I) := volume.prod vol2
+
 private noncomputable abbrev noiseMu : Measure (NoiseIndex Unit (Sym2 ℕ) → I) :=
   noiseMeasure Unit (Sym2 ℕ)
+
 private abbrev noiseTriple (p : ℕ × ℕ) (u : NoiseIndex Unit (Sym2 ℕ) → I) : I × I × I :=
   (u (.vertex () p.1), u (.vertex () p.2), u (.cell s(p.1, p.2)))
+
 private abbrev noiseEval (F : I × I × I → ℝ) (p : ℕ × ℕ)
     (u : NoiseIndex Unit (Sym2 ℕ) → I) : ℝ := F (noiseTriple p u)
 

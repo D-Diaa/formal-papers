@@ -48,6 +48,7 @@ private noncomputable def unitDir (α : ℝ) : E2 :=
   WithLp.toLp 2 ![Real.cos α, Real.sin α]
 
 private lemma unitDir_apply_zero (α : ℝ) : unitDir α 0 = Real.cos α := rfl
+
 private lemma unitDir_apply_one (α : ℝ) : unitDir α 1 = Real.sin α := rfl
 
 private lemma norm_unitDir (α : ℝ) : ‖unitDir α‖ = 1 := by

@@ -42,11 +42,14 @@ section LevelPeriodMap
 
 @[simp] private lemma admissiblePair_smul_fst {N : ℕ} (u : (ZMod N)ˣ) (v : AdmissiblePair N) :
     (u • v).1.1 = (u : ZMod N) * v.1.1 := rfl
+
 @[simp] private lemma admissiblePair_smul_snd {N : ℕ} (u : (ZMod N)ˣ) (v : AdmissiblePair N) :
     (u • v).1.2 = (u : ZMod N) * v.1.2 := rfl
+
 private lemma levelSLRep_eq {N w : ℕ} [NeZero N] {R : Type*} [CommRing R] (g : SL(2, ℤ)) :
     levelSLRep N R w g = levelMatrixRep N R w (g : Matrix (Fin 2) (Fin 2) ℤ)
       (by rw [Matrix.SpecialLinearGroup.det_coe]; simp) := rfl
+
 private lemma levelParityAction_eq {N w : ℕ} [NeZero N] (R : Type*) [CommRing R] :
     levelParityAction N R w = levelMatrixRep N R w !![-1, 0; 0, 1]
       (by rw [Matrix.det_fin_two_of]; norm_num) := rfl
@@ -1157,16 +1160,22 @@ private lemma coe_boundaryPeriodPoly_apply {N e w : ℕ} [NeZero N] (hw : Even w
 
 private def ev10Map : MvPolynomial (Fin 2) ℂ →ₗ[ℂ] ℂ :=
   (MvPolynomial.aeval ![1, (0 : ℂ)]).toLinearMap
+
 private def ev01Map : MvPolynomial (Fin 2) ℂ →ₗ[ℂ] ℂ :=
   (MvPolynomial.aeval ![0, (1 : ℂ)]).toLinearMap
+
 @[simp] private lemma ev01Map_X1_pow (w : ℕ) : ev01Map (MvPolynomial.X 1 ^ w) = 1 := by
   simp [ev01Map]
+
 @[simp] private lemma ev10Map_X1_pow {w : ℕ} (hw₀ : w ≠ 0) :
     ev10Map (MvPolynomial.X 1 ^ w) = 0 := by simp [ev10Map, zero_pow hw₀]
+
 @[simp] private lemma ev01Map_X0_pow {w : ℕ} (hw₀ : w ≠ 0) :
     ev01Map (MvPolynomial.X 0 ^ w) = 0 := by simp [ev01Map, zero_pow hw₀]
+
 @[simp] private lemma ev10Map_X0_pow (w : ℕ) : ev10Map (MvPolynomial.X 0 ^ w) = 1 := by
   simp [ev10Map]
+
 private lemma S_X1_pow_eq (w : ℕ) :
     ((binaryFormRep ℂ w (op (S : Matrix (Fin 2) (Fin 2) ℤ))
       ⟨MvPolynomial.X 1 ^ w, isHomogeneous_X_pow 1 w⟩).1) = MvPolynomial.X 0 ^ w := by
@@ -1325,6 +1334,7 @@ private def rFourExp (m b c : ℕ) : ℤ :=
   else 0
 
 private lemma divisors_four : (4 : ℕ).divisors = {1, 2, 4} := by decide
+
 private lemma divisors_eight : (8 : ℕ).divisors = {1, 2, 4, 8} := by decide
 
 theorem finrank_cuspForm_gamma0_four_ge {w : ℕ} (hw : Even w) (hw₀ : w ≠ 0) :

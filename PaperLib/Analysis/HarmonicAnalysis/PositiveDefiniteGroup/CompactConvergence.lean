@@ -77,27 +77,35 @@ variable {G 𝕜 : Type*} [Sub G] [MeasurableSpace G] [RCLike 𝕜]
 functions on a measurable space equipped with subtraction. -/
 noncomputable def addGroupConv (μ : Measure G) (f g : G → 𝕜) (x : G) : 𝕜 :=
   ∫ y, f y * g (x - y) ∂μ
+
 /-- Function-level unfolding of `PaperLib.MeasureTheory.addGroupConv`. -/
 theorem addGroupConv_def (μ : Measure G) (f g : G → 𝕜) :
     addGroupConv μ f g = fun x ↦ ∫ y, f y * g (x - y) ∂μ := by ext x; rw [addGroupConv]
+
 @[grind =] theorem addGroupConv_apply (μ : Measure G) (f g : G → 𝕜) (x : G) :
     addGroupConv μ f g x = ∫ y, f y * g (x - y) ∂μ := by rw [addGroupConv]
+
 @[simp] theorem addGroupConv_zero_left (μ : Measure G) (g : G → 𝕜) : addGroupConv μ 0 g = 0 := by
   ext x; simp [addGroupConv_apply]
+
 @[simp] theorem addGroupConv_zero_right (μ : Measure G) (f : G → 𝕜) : addGroupConv μ f 0 = 0 := by
   ext x; simp [addGroupConv_apply]
+
 /-- Left scalar linearity of `PaperLib.MeasureTheory.addGroupConv`. -/
 theorem addGroupConv_smul_left (μ : Measure G) (c : 𝕜) (f g : G → 𝕜) :
     addGroupConv μ (c • f) g = c • addGroupConv μ f g := by
   ext x; simp only [addGroupConv_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul]
+
 /-- Right scalar linearity of `PaperLib.MeasureTheory.addGroupConv`. -/
 theorem addGroupConv_smul_right (μ : Measure G) (c : 𝕜) (f g : G → 𝕜) :
     addGroupConv μ f (c • g) = c • addGroupConv μ f g := by
   ext x; simp only [addGroupConv_apply, Pi.smul_apply, smul_eq_mul, mul_left_comm _ c,
     integral_const_mul]
+
 @[simp] theorem addGroupConv_neg_left (μ : Measure G) (f g : G → 𝕜) :
     addGroupConv μ (-f) g = -addGroupConv μ f g := by
   simpa using addGroupConv_smul_left μ (-1 : 𝕜) f g
+
 @[simp] theorem addGroupConv_neg_right (μ : Measure G) (f g : G → 𝕜) :
     addGroupConv μ f (-g) = -addGroupConv μ f g := by
   simpa using addGroupConv_smul_right μ (-1 : 𝕜) f g
@@ -112,6 +120,7 @@ variable {G 𝕜 : Type*} [AddCommGroup G] [MeasurableSpace G] [MeasurableAdd G]
 theorem integrable_mul_sub_of_memLp_two {f g : G → 𝕜} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ)
     (x : G) : Integrable (fun y ↦ f y * g (x - y)) μ :=
   hf.integrable_mul (hg.comp_measurePreserving (Measure.measurePreserving_sub_left μ x))
+
 /-- Left additivity of `PaperLib.MeasureTheory.addGroupConv` on `L²(μ)`. -/
 theorem addGroupConv_add_left {f₁ f₂ g : G → 𝕜} (hf₁ : MemLp f₁ 2 μ) (hf₂ : MemLp f₂ 2 μ)
     (hg : MemLp g 2 μ) :
@@ -119,6 +128,7 @@ theorem addGroupConv_add_left {f₁ f₂ g : G → 𝕜} (hf₁ : MemLp f₁ 2 �
   ext x; simp only [addGroupConv_apply, Pi.add_apply, add_mul]
   exact integral_add (integrable_mul_sub_of_memLp_two hf₁ hg x)
     (integrable_mul_sub_of_memLp_two hf₂ hg x)
+
 /-- Right additivity of `PaperLib.MeasureTheory.addGroupConv` on `L²(μ)`. -/
 theorem addGroupConv_add_right {f g₁ g₂ : G → 𝕜} (hf : MemLp f 2 μ) (hg₁ : MemLp g₁ 2 μ)
     (hg₂ : MemLp g₂ 2 μ) :
@@ -126,22 +136,26 @@ theorem addGroupConv_add_right {f g₁ g₂ : G → 𝕜} (hf : MemLp f 2 μ) (h
   ext x; simp only [addGroupConv_apply, Pi.add_apply, mul_add]
   exact integral_add (integrable_mul_sub_of_memLp_two hf hg₁ x)
     (integrable_mul_sub_of_memLp_two hf hg₂ x)
+
 /-- Left subtractiveness of `PaperLib.MeasureTheory.addGroupConv` on `L²(μ)`. -/
 theorem addGroupConv_sub_left {f₁ f₂ g : G → 𝕜} (hf₁ : MemLp f₁ 2 μ) (hf₂ : MemLp f₂ 2 μ)
     (hg : MemLp g 2 μ) :
     addGroupConv μ (f₁ - f₂) g = addGroupConv μ f₁ g - addGroupConv μ f₂ g := by
   rw [sub_eq_add_neg, addGroupConv_add_left hf₁ hf₂.neg hg, addGroupConv_neg_left, sub_eq_add_neg]
+
 /-- Right subtractiveness of `PaperLib.MeasureTheory.addGroupConv` on `L²(μ)`. -/
 theorem addGroupConv_sub_right {f g₁ g₂ : G → 𝕜} (hf : MemLp f 2 μ) (hg₁ : MemLp g₁ 2 μ)
     (hg₂ : MemLp g₂ 2 μ) :
     addGroupConv μ f (g₁ - g₂) = addGroupConv μ f g₁ - addGroupConv μ f g₂ := by
   rw [sub_eq_add_neg, addGroupConv_add_right hf hg₁ hg₂.neg, addGroupConv_neg_right, sub_eq_add_neg]
+
 /-- Almost-everywhere congruence of `PaperLib.MeasureTheory.addGroupConv` at every point `x : G`. -/
 theorem addGroupConv_congr_ae {f₁ f₂ g₁ g₂ : G → 𝕜} (hf : f₁ =ᵐ[μ] f₂) (hg : g₁ =ᵐ[μ] g₂) (x : G) :
     addGroupConv μ f₁ g₁ x = addGroupConv μ f₂ g₂ x := by
   rw [addGroupConv_apply, addGroupConv_apply]; refine integral_congr_ae ?_
   filter_upwards [hf, (Measure.measurePreserving_sub_left μ x).quasiMeasurePreserving.ae hg]
     with _ hy₁ hy₂; exact congrArg₂ (· * ·) hy₁ hy₂
+
 /-- Commutativity of `PaperLib.MeasureTheory.addGroupConv` on an abelian group with a left- and
 negation-invariant measure. -/
 theorem addGroupConv_comm (f g : G → 𝕜) (x : G) :
@@ -149,6 +163,7 @@ theorem addGroupConv_comm (f g : G → 𝕜) (x : G) :
   rw [addGroupConv_apply, addGroupConv_apply,
     ← integral_sub_left_eq_self (fun y ↦ f y * g (x - y)) μ x]
   simp_rw [sub_sub_cancel, mul_comm]
+
 private lemma addGroupConv_eq_inner_vadd {f g : G → 𝕜} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ)
     (x : G) :
     addGroupConv μ f g x = ⟪(DomAddAct.mk (-x) +ᵥ
@@ -163,6 +178,7 @@ private lemma addGroupConv_eq_inner_vadd {f g : G → 𝕜} (hf : MemLp f 2 μ) 
   have hgn_y : (hgn.toLp fun z ↦ star (g (-z))) (-x + y) = star (g (-(-x + y))) := hgn_ae
   rw [hv, DomAddAct.mk.symm_apply_apply, vadd_eq_add, hgn_y, hf_ae, RCLike.inner_apply,
     RCLike.star_def, starRingEnd_self_apply, show -(-x + y) = x - y by abel]
+
 /-- Cauchy--Schwarz uniform bound for `PaperLib.MeasureTheory.addGroupConv` on `L²(μ)`. -/
 theorem norm_addGroupConv_le {f g : G → 𝕜} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) (x : G) :
     ‖addGroupConv μ f g x‖ ≤ (eLpNorm f 2 μ).toReal * (eLpNorm g 2 μ).toReal := by
@@ -267,6 +283,7 @@ theorem norm_sub_sq_le_two_mul_map_zero_re_mul_re_sub (hf : IsPositiveDefiniteSu
   simpa [sub_eq_add_neg] using
     hf.isPositiveDefinite.norm_sub_sq_le_two_mul_map_zero_re_mul_re_sub_of_forall_star_eq_neg
       (fun _ ↦ rfl) (WithNegStar.toNegStar x) (WithNegStar.toNegStar y)
+
 /-- Norm-form Krein continuity estimate for a positive-definite function on an additive commutative
 group: `‖f x - f y‖ ^ 2 ≤ 2 * (f 0).re * ‖f (x - y) - f 0‖`. -/
 theorem norm_sub_sq_le_two_mul_map_zero_re_mul_norm_sub (hf : IsPositiveDefiniteSub f) (x y : G) :
@@ -443,6 +460,7 @@ theorem tendsto_toWeakSpace_iff_inner {ι : Type*} {l : Filter ι} {u : ι → E
       ((topDualPairing 𝕜 E).flip (toWeakSpace 𝕜 E w)) φ = φ w := rfl
   rw [hemb.tendsto_nhds_iff, Function.comp_def, tendsto_pi_nhds]; simp_rw [happ]
   exact ⟨fun h v ↦ h (toDual 𝕜 E v), fun h φ ↦ by simpa using h ((toDual 𝕜 E).symm φ)⟩
+
 /-- Every weakly convergent sequence in a Hilbert space is uniformly bounded in norm
 (via the Banach--Steinhaus uniform boundedness principle). -/
 theorem isBounded_of_tendsto_toWeakSpace {u : ℕ → E} {u₀ : E}
@@ -457,6 +475,7 @@ theorem isBounded_of_tendsto_toWeakSpace {u : ℕ → E} {u₀ : E}
   refine ⟨max C' 0, le_max_right _ _, fun n ↦ ?_⟩
   exact (by simpa only [LinearIsometryEquiv.norm_map] using hC' n : ‖u n‖ ≤ C').trans
     (le_max_left _ _)
+
 /-- **Weak sequential compactness of closed balls in arbitrary Hilbert spaces.** Every
 norm-bounded sequence `u : ℕ → E` with `∀ n, ‖u n‖ ≤ C` in a complete inner-product space admits
 a strictly increasing subsequence `σ : ℕ → ℕ` converging weakly to some `u₀ : E` with
@@ -564,6 +583,7 @@ theorem tendstoUniformlyOn_addGroupConv_of_tendsto_weak_of_norm_le
       ⟪W x - y, hφ₀.toLp φ₀⟫_𝕜 + (⟪y, hφ₀.toLp φ₀⟫_𝕜 - ⟪y, (hφ n).toLp (φ n)⟫_𝕜) -
         ⟪W x - y, (hφ n).toLp (φ n)⟫_𝕜 by simp only [inner_sub_left]; ring]
   linarith
+
 /-- **Sasvári's weak-to-compact-uniform convolution lemma.** On an LCA group `G` with a regular
 Haar measure `μ`, if `k ∈ L²(μ)` and `φ : ℕ → G → 𝕜` converges weakly in `Lp 𝕜 2 μ` to
 `φ₀ ∈ L²(μ)`, then `addGroupConv μ k (φ n)` converges uniformly to `addGroupConv μ k φ₀` on every
@@ -576,6 +596,7 @@ theorem tendstoUniformlyOn_addGroupConv_of_tendsto_weak
     TendstoUniformlyOn (fun n ↦ addGroupConv μ k (φ n)) (addGroupConv μ k φ₀) atTop K := by
   obtain ⟨C, _, hC⟩ := PaperLib.InnerProductSpace.isBounded_of_tendsto_toWeakSpace hweak
   exact tendstoUniformlyOn_addGroupConv_of_tendsto_weak_of_norm_le hk hφ hφ₀ hC hweak hK
+
 /-- Right-kernel form of Sasvári's weak-to-compact-uniform convolution lemma: if `φ n → φ₀`
 weakly in `Lp 𝕜 2 μ` and `k ∈ L²(μ)`, then `addGroupConv μ (φ n) k` converges uniformly to
 `addGroupConv μ φ₀ k` on every compact subset `K` of `G`. -/
@@ -791,15 +812,19 @@ open TauCeti
 witnessing that weak $L^2(\mathbb{R})$ convergence of continuous positive-definite functions does
 not imply compact-uniform convergence when `f_n 0 ↛ f₀ 0`. -/
 noncomputable def modulatedTent (n : ℕ) (x : ℝ) : ℝ := max (1 - |x|) 0 * Real.cos ((n : ℝ) * x)
+
 /-- Function-level unfolding of `PaperLib.PositiveDefiniteGroup.modulatedTent`. -/
 theorem modulatedTent_def (n : ℕ) :
     modulatedTent n = fun x ↦ max (1 - |x|) 0 * Real.cos ((n : ℝ) * x) := by
   ext x; rw [modulatedTent]
+
 @[grind =] theorem modulatedTent_apply (n : ℕ) (x : ℝ) :
     modulatedTent n x = max (1 - |x|) 0 * Real.cos ((n : ℝ) * x) := by rw [modulatedTent]
+
 /-- At the origin, every `modulatedTent n` takes the value `1`. -/
 @[grind =] theorem modulatedTent_apply_zero (n : ℕ) : modulatedTent n 0 = 1 := by
   simp [modulatedTent_apply]
+
 /-- Every `modulatedTent n` is continuous on `ℝ`. -/
 theorem continuous_modulatedTent (n : ℕ) : Continuous (modulatedTent n) := by
   rw [modulatedTent_def]; fun_prop
@@ -830,19 +855,24 @@ theorem isPositiveDefiniteSub_modulatedTent (n : ℕ) :
     funext fun x ↦ by
       rw [modulatedTent_apply, unnormalizedTent_apply, max_comm, Complex.ofReal_mul]]
   exact (isPositiveDefiniteSub_unnormalizedTent 1).mul (isPositiveDefiniteSub_cos_mul n)
+
 private lemma tent_one_eq_zero_of_notMem_Icc {x : ℝ} (hx : x ∉ Set.Icc (-1 : ℝ) 1) :
     max (1 - |x|) 0 = 0 := by rw [Set.mem_Icc, ← abs_le] at hx; exact max_eq_right (by linarith)
+
 private lemma hasCompactSupport_tent_one : HasCompactSupport (fun x : ℝ ↦ max (1 - |x|) 0) :=
   HasCompactSupport.intro (isCompact_Icc (a := (-1 : ℝ)) (b := 1)) fun _ hx ↦
     tent_one_eq_zero_of_notMem_Icc hx
+
 /-- Every `modulatedTent n` belongs to $L^2(\mathbb{R})$. -/
 theorem memLp_modulatedTent (n : ℕ) : MemLp (modulatedTent n) 2 volume := by
   refine (continuous_modulatedTent n).memLp_of_hasCompactSupport ?_
   refine HasCompactSupport.intro (isCompact_Icc (a := (-1 : ℝ)) (b := 1)) fun x hx ↦ ?_
   rw [modulatedTent_apply, tent_one_eq_zero_of_notMem_Icc hx, zero_mul]
+
 /-- Every complex lift `x ↦ (modulatedTent n x : ℂ)` belongs to $L^2(\mathbb{R}, \mathbb{C})$. -/
 theorem memLp_modulatedTent_complex (n : ℕ) :
     MemLp (fun x : ℝ ↦ (modulatedTent n x : ℂ)) 2 volume := (memLp_modulatedTent n).ofReal
+
 /-- **Weak $L^2(\mathbb{R})$ convergence to `0` of `modulatedTent` (real form).** By the
 Riemann--Lebesgue lemma, `(memLp_modulatedTent n).toLp (modulatedTent n)` converges weakly in
 `Lp ℝ 2 volume` to `0` as `n → ∞`. -/
@@ -881,6 +911,7 @@ theorem tendsto_toWeakSpace_modulatedTent :
   rw [harg, Complex.reCLM_apply, mul_comm _ (g x : ℂ), Complex.mul_re,
     Complex.exp_ofReal_mul_I_re, Real.cos_neg]
   simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, g]; ring
+
 /-- **Weak $L^2(\mathbb{R}, \mathbb{C})$ convergence to `0` of `modulatedTent` (complex form).** -/
 theorem tendsto_toWeakSpace_modulatedTent_complex :
     Tendsto (fun n ↦ toWeakSpace ℂ (Lp ℂ 2 volume)
@@ -898,14 +929,17 @@ theorem tendsto_toWeakSpace_modulatedTent_complex :
   have h2 := ((Complex.continuous_ofReal.tendsto 0).comp
     (by simpa using hreal ((Complex.imCLM.comp_memLp' (Lp.memLp v)).toLp fun x ↦ (v x).im)))
   simpa using h1.sub (h2.const_mul Complex.I)
+
 /-- The values `modulatedTent n 0 = 1` at the origin do not converge to `0`. -/
 theorem not_tendsto_modulatedTent_zero : ¬ Tendsto (fun n ↦ modulatedTent n 0) atTop (𝓝 0) := by
   simp only [modulatedTent_apply_zero]
   exact fun h ↦ one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h)
+
 /-- `modulatedTent` fails to converge uniformly to `0` on the compact singleton `{0}`. -/
 theorem not_tendstoUniformlyOn_modulatedTent_singleton_zero :
     ¬ TendstoUniformlyOn modulatedTent 0 atTop ({0} : Set ℝ) :=
   fun h ↦ not_tendsto_modulatedTent_zero (h.tendsto_at (Set.mem_singleton 0))
+
 /-- **Sharpness of the origin-convergence hypothesis in the Raikov--Sasvári theorem.** There
 exists a sequence `f : ℕ → ℝ → ℂ` of continuous positive-definite functions in $L^2(\mathbb{R})$
 converging weakly to `0` in $L^2(\mathbb{R})$ such that `f n 0 = 1` for all `n` and `f` fails to

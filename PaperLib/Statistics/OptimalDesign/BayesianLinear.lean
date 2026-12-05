@@ -67,29 +67,36 @@ private lemma toEuclideanLin_mul_apply {l m n : Type*} [Fintype m] [DecidableEq 
     [Fintype n] [DecidableEq n] (A : Matrix l m ℝ) (B : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
     (A * B).toEuclideanLin x = A.toEuclideanLin (B.toEuclideanLin x) := by
   ext i; simp [Matrix.mulVec_mulVec]
+
 private lemma toEuclideanLin_add_apply {m n : Type*} [Fintype n] [DecidableEq n]
     (A B : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
     (A + B).toEuclideanLin x = A.toEuclideanLin x + B.toEuclideanLin x := by ext i; simp
+
 private lemma toEuclideanLin_sub_apply {m n : Type*} [Fintype n] [DecidableEq n]
     (A B : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
     (A - B).toEuclideanLin x = A.toEuclideanLin x - B.toEuclideanLin x := by ext i; simp
+
 private lemma toEuclideanLin_one_apply {n : Type*} [Fintype n] [DecidableEq n]
     (x : EuclideanSpace ℝ n) : (1 : Matrix n n ℝ).toEuclideanLin x = x := by ext i; simp
+
 private lemma inner_toEuclideanLin_right {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (A : Matrix m n ℝ) (y : EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     ⟪y, A.toEuclideanLin x⟫ = ⟪Aᵀ.toEuclideanLin y, x⟫ := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial A,
     Matrix.toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]
+
 private lemma inner_toEuclideanLin_comp {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (A : Matrix m n ℝ) (B : Matrix m m ℝ) (x : EuclideanSpace ℝ n) :
     ⟪A.toEuclideanLin x, B.toEuclideanLin (A.toEuclideanLin x)⟫ =
       ⟪x, (Aᵀ * B * A).toEuclideanLin x⟫ := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial A]
   exact Matrix.inner_toEuclideanLin_toEuclideanLin A B x
+
 private lemma inner_toEuclideanLin_symm {m : Type*} [Fintype m] [DecidableEq m]
     {B : Matrix m m ℝ} (hB : B.IsSymm) (x y : EuclideanSpace ℝ m) :
     ⟪x, B.toEuclideanLin y⟫ = ⟪y, B.toEuclideanLin x⟫ := by
   rw [inner_toEuclideanLin_right, hB.eq, real_inner_comm]
+
 private lemma inner_sub_symm_toEuclideanLin {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (A : Matrix m n ℝ) {B : Matrix m m ℝ} (hB : B.IsSymm)
     (x : EuclideanSpace ℝ m) (y : EuclideanSpace ℝ n) :
@@ -102,6 +109,7 @@ private lemma inner_sub_symm_toEuclideanLin {m n : Type*} [Fintype m] [Decidable
     rw [inner_toEuclideanLin_symm hB, hc2]
   rw [map_sub B.toEuclideanLin, inner_sub_left, inner_sub_right, inner_sub_right, hc1, hc2,
     inner_toEuclideanLin_comp A B y]; ring
+
 private lemma map_prod_affine_add_multivariateGaussian {nw nx ny : Type*} [Fintype nw]
     [DecidableEq nw] [Fintype nx] [DecidableEq nx] [Fintype ny] [DecidableEq ny]
     (m₀ : EuclideanSpace ℝ nx) {Γ₀ : Matrix nx nx ℝ} {Γₙ : Matrix ny ny ℝ}
@@ -141,13 +149,16 @@ variable {nx ny : Type*} [Fintype nx] [Fintype ny] [DecidableEq ny]
 $\Gamma_0 - \Gamma_0 K^\top (K \Gamma_0 K^\top + \Gamma_{\mathrm{n}})^{-1} K \Gamma_0$. -/
 noncomputable def bayesLinearPostCov (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ)
     (Γₙ : Matrix ny ny ℝ) : Matrix nx nx ℝ := Γ₀ - Γ₀ * Kᵀ * (K * Γ₀ * Kᵀ + Γₙ)⁻¹ * K * Γ₀
+
 /-- Definitional unfolding of `bayesLinearPostCov Γ₀ K Γₙ`. -/
 lemma bayesLinearPostCov_def (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ) (Γₙ : Matrix ny ny ℝ) :
     bayesLinearPostCov Γ₀ K Γₙ = Γ₀ - Γ₀ * Kᵀ * (K * Γ₀ * Kᵀ + Γₙ)⁻¹ * K * Γ₀ := rfl
+
 /-- Entry `(i, j)` of `bayesLinearPostCov Γ₀ K Γₙ`. -/
 @[simp, grind =] lemma bayesLinearPostCov_apply (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ)
     (Γₙ : Matrix ny ny ℝ) (i j : nx) :
     bayesLinearPostCov Γ₀ K Γₙ i j = (Γ₀ - Γ₀ * Kᵀ * (K * Γ₀ * Kᵀ + Γₙ)⁻¹ * K * Γ₀) i j := rfl
+
 /-- At zero observation operator `K = 0`, `bayesLinearPostCov Γ₀ 0 Γₙ = Γ₀`. -/
 @[simp] lemma bayesLinearPostCov_zero_obs (Γ₀ : Matrix nx nx ℝ) (Γₙ : Matrix ny ny ℝ) :
     bayesLinearPostCov Γ₀ (0 : Matrix ny nx ℝ) Γₙ = Γ₀ := by simp [bayesLinearPostCov_def]
@@ -171,15 +182,18 @@ $m_0 + \Gamma_0 K^\top (K \Gamma_0 K^\top + \Gamma_{\mathrm{n}})^{-1} (y - K m_0
 noncomputable def bayesLinearPostMean (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ)
     (Γₙ : Matrix ny ny ℝ) (y : ny → ℝ) : nx → ℝ :=
   m₀ + (Γ₀ * Kᵀ * (K * Γ₀ * Kᵀ + Γₙ)⁻¹) *ᵥ (y - K *ᵥ m₀)
+
 /-- Definitional unfolding of `bayesLinearPostMean m₀ Γ₀ K Γₙ y`. -/
 lemma bayesLinearPostMean_def (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ)
     (Γₙ : Matrix ny ny ℝ) (y : ny → ℝ) : bayesLinearPostMean m₀ Γ₀ K Γₙ y =
       m₀ + (Γ₀ * Kᵀ * (K * Γ₀ * Kᵀ + Γₙ)⁻¹) *ᵥ (y - K *ᵥ m₀) := rfl
+
 /-- Coordinate `i` of `bayesLinearPostMean m₀ Γ₀ K Γₙ y`. -/
 @[simp, grind =] lemma bayesLinearPostMean_apply (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ)
     (K : Matrix ny nx ℝ) (Γₙ : Matrix ny ny ℝ) (y : ny → ℝ) (i : nx) :
     bayesLinearPostMean m₀ Γ₀ K Γₙ y i =
       m₀ i + ((Γ₀ * Kᵀ * (K * Γ₀ * Kᵀ + Γₙ)⁻¹) *ᵥ (y - K *ᵥ m₀)) i := rfl
+
 /-- At `y = K *ᵥ m₀`, `bayesLinearPostMean m₀ Γ₀ K Γₙ (K *ᵥ m₀) = m₀`. -/
 @[simp] lemma bayesLinearPostMean_self (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ)
     (Γₙ : Matrix ny ny ℝ) : bayesLinearPostMean m₀ Γ₀ K Γₙ (K *ᵥ m₀) = m₀ := by
@@ -189,11 +203,13 @@ lemma bayesLinearPostMean_def (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ) (K 
 noncomputable def bayesLinearPostMeanEuclid (m₀ : EuclideanSpace ℝ nx) (Γ₀ : Matrix nx nx ℝ)
     (K : Matrix ny nx ℝ) (Γₙ : Matrix ny ny ℝ) (y : EuclideanSpace ℝ ny) : EuclideanSpace ℝ nx :=
   WithLp.toLp 2 (bayesLinearPostMean m₀.ofLp Γ₀ K Γₙ y.ofLp)
+
 /-- Definitional unfolding of `bayesLinearPostMeanEuclid m₀ Γ₀ K Γₙ y`. -/
 lemma bayesLinearPostMeanEuclid_def (m₀ : EuclideanSpace ℝ nx) (Γ₀ : Matrix nx nx ℝ)
     (K : Matrix ny nx ℝ) (Γₙ : Matrix ny ny ℝ) (y : EuclideanSpace ℝ ny) :
     bayesLinearPostMeanEuclid m₀ Γ₀ K Γₙ y =
       WithLp.toLp 2 (bayesLinearPostMean m₀.ofLp Γ₀ K Γₙ y.ofLp) := rfl
+
 /-- Coordinate `i` of `bayesLinearPostMeanEuclid m₀ Γ₀ K Γₙ y`. -/
 @[simp, grind =] lemma bayesLinearPostMeanEuclid_apply (m₀ : EuclideanSpace ℝ nx)
     (Γ₀ : Matrix nx nx ℝ) (K : Matrix ny nx ℝ) (Γₙ : Matrix ny ny ℝ)
@@ -329,9 +345,11 @@ variable {nx ny : Type*}
 /-- Multi-stage stacked observation matrix `stackedObsMatrix K : Matrix (Fin k × ny) nx ℝ`. -/
 def stackedObsMatrix {k : ℕ} (K : Fin k → Matrix ny nx ℝ) : Matrix (Fin k × ny) nx ℝ :=
   Matrix.of fun p l ↦ K p.1 p.2 l
+
 /-- Definitional unfolding of `stackedObsMatrix K`. -/
 lemma stackedObsMatrix_def {k : ℕ} (K : Fin k → Matrix ny nx ℝ) :
     stackedObsMatrix K = Matrix.of fun p l ↦ K p.1 p.2 l := rfl
+
 /-- Entry `(p, l)` of `stackedObsMatrix K`. -/
 @[simp, grind =] lemma stackedObsMatrix_apply {k : ℕ} (K : Fin k → Matrix ny nx ℝ)
     (p : Fin k × ny) (l : nx) : stackedObsMatrix K p l = K p.1 p.2 l := rfl
@@ -340,10 +358,12 @@ lemma stackedObsMatrix_def {k : ℕ} (K : Fin k → Matrix ny nx ℝ) :
 def blockDiagNoiseCov {k : ℕ} (Γₙ : Fin k → Matrix ny ny ℝ) :
     Matrix (Fin k × ny) (Fin k × ny) ℝ :=
   Matrix.of fun p₁ p₂ ↦ if p₁.1 = p₂.1 then Γₙ p₁.1 p₁.2 p₂.2 else 0
+
 /-- Definitional unfolding of `blockDiagNoiseCov Γₙ`. -/
 lemma blockDiagNoiseCov_def {k : ℕ} (Γₙ : Fin k → Matrix ny ny ℝ) :
     blockDiagNoiseCov Γₙ = Matrix.of fun p₁ p₂ ↦ if p₁.1 = p₂.1 then Γₙ p₁.1 p₁.2 p₂.2 else 0 :=
   rfl
+
 /-- Entry `(p₁, p₂)` of `blockDiagNoiseCov Γₙ`. -/
 @[simp, grind =] lemma blockDiagNoiseCov_apply {k : ℕ} (Γₙ : Fin k → Matrix ny ny ℝ)
     (p₁ p₂ : Fin k × ny) :
@@ -351,8 +371,10 @@ lemma blockDiagNoiseCov_def {k : ℕ} (Γₙ : Fin k → Matrix ny ny ℝ) :
 
 /-- Multi-stage stacked observation vector `stackedObsVec y : Fin k × ny → ℝ`. -/
 def stackedObsVec {k : ℕ} (y : Fin k → ny → ℝ) : Fin k × ny → ℝ := fun p ↦ y p.1 p.2
+
 /-- Definitional unfolding of `stackedObsVec y`. -/
 lemma stackedObsVec_def {k : ℕ} (y : Fin k → ny → ℝ) : stackedObsVec y = fun p ↦ y p.1 p.2 := rfl
+
 /-- Entry `p` of `stackedObsVec y`. -/
 @[simp, grind =] lemma stackedObsVec_apply {k : ℕ} (y : Fin k → ny → ℝ) (p : Fin k × ny) :
     stackedObsVec y p = y p.1 p.2 := rfl
@@ -373,6 +395,7 @@ private lemma blockDiagNoiseCov_mulVec {k : ℕ} (M : Fin k → Matrix ny ny ℝ
   · simp
   · intro j' _ hj'; exact Finset.sum_eq_zero fun i₂ _ ↦ by simp [Ne.symm hj']
   · intro hj; exact absurd (Finset.mem_univ p.1) hj
+
 private lemma blockDiagNoiseCov_mul {k : ℕ} (A B : Fin k → Matrix ny ny ℝ) :
     blockDiagNoiseCov A * blockDiagNoiseCov B = blockDiagNoiseCov (fun j ↦ A j * B j) := by
   ext p₁ p₂; rw [Matrix.mul_apply, Fintype.sum_prod_type]
@@ -386,6 +409,7 @@ private lemma blockDiagNoiseCov_mul {k : ℕ} (A B : Fin k → Matrix ny ny ℝ)
     by_cases hj : p₁.1 = j
     · subst hj; simp [h]
     · simp [hj]
+
 private lemma blockDiagNoiseCov_mul_stackedObsMatrix {k : ℕ} (M : Fin k → Matrix ny ny ℝ)
     (K : Fin k → Matrix ny nx ℝ) :
     blockDiagNoiseCov M * stackedObsMatrix K = stackedObsMatrix (fun j ↦ M j * K j) := by
@@ -393,6 +417,7 @@ private lemma blockDiagNoiseCov_mul_stackedObsMatrix {k : ℕ} (M : Fin k → Ma
   · simp [Matrix.mul_apply]
   · intro j' _ hj'; exact Finset.sum_eq_zero fun m _ ↦ by simp [Ne.symm hj']
   · intro hj; exact absurd (Finset.mem_univ j) hj
+
 private lemma transpose_stackedObsMatrix_mul_stackedObsMatrix {k : ℕ}
     (A B : Fin k → Matrix ny nx ℝ) :
     (stackedObsMatrix A)ᵀ * stackedObsMatrix B = ∑ j : Fin k, (A j)ᵀ * B j := by
@@ -467,10 +492,12 @@ noncomputable def seqBayesLinearPostCov (Γ₀ : Matrix nx nx ℝ) :
   | k + 1, K, Γₙ => bayesLinearPostCov
       (seqBayesLinearPostCov Γ₀ (fun j : Fin k ↦ K j.castSucc) (fun j : Fin k ↦ Γₙ j.castSucc))
       (K (Fin.last k)) (Γₙ (Fin.last k))
+
 /-- At stage `0`, `seqBayesLinearPostCov Γ₀ K Γₙ = Γ₀`. -/
 @[simp, grind =] lemma seqBayesLinearPostCov_zero (Γ₀ : Matrix nx nx ℝ)
     (K : Fin 0 → Matrix ny nx ℝ) (Γₙ : Fin 0 → Matrix ny ny ℝ) :
     seqBayesLinearPostCov Γ₀ K Γₙ = Γ₀ := rfl
+
 /-- One-step recursion for `seqBayesLinearPostCov` at `k + 1`. -/
 @[simp, grind =] lemma seqBayesLinearPostCov_succ (Γ₀ : Matrix nx nx ℝ) {k : ℕ}
     (K : Fin (k + 1) → Matrix ny nx ℝ) (Γₙ : Fin (k + 1) → Matrix ny ny ℝ) :
@@ -487,10 +514,12 @@ noncomputable def seqBayesLinearPostMean (m₀ : nx → ℝ) (Γ₀ : Matrix nx 
         (fun j : Fin k ↦ Γₙ j.castSucc) (fun j : Fin k ↦ y j.castSucc))
       (seqBayesLinearPostCov Γ₀ (fun j : Fin k ↦ K j.castSucc) (fun j : Fin k ↦ Γₙ j.castSucc))
       (K (Fin.last k)) (Γₙ (Fin.last k)) (y (Fin.last k))
+
 /-- At stage `0`, `seqBayesLinearPostMean m₀ Γ₀ K Γₙ y = m₀`. -/
 @[simp, grind =] lemma seqBayesLinearPostMean_zero (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ)
     (K : Fin 0 → Matrix ny nx ℝ) (Γₙ : Fin 0 → Matrix ny ny ℝ) (y : Fin 0 → ny → ℝ) :
     seqBayesLinearPostMean m₀ Γ₀ K Γₙ y = m₀ := rfl
+
 /-- One-step recursion for `seqBayesLinearPostMean` at `k + 1`. -/
 @[simp, grind =] lemma seqBayesLinearPostMean_succ (m₀ : nx → ℝ) (Γ₀ : Matrix nx nx ℝ) {k : ℕ}
     (K : Fin (k + 1) → Matrix ny nx ℝ) (Γₙ : Fin (k + 1) → Matrix ny ny ℝ)
@@ -757,15 +786,19 @@ variable {nw nx ny : Type*} [Fintype nw] [Fintype nx]
 
 /-- Bayesian $A$-optimality criterion $\Psi_A(A, P) = \mathrm{tr}(A P A^\top)$. -/
 def bayesAOptCriterion (A : Matrix nw nx ℝ) (P : Matrix nx nx ℝ) : ℝ := (A * P * Aᵀ).trace
+
 /-- Definitional unfolding of `bayesAOptCriterion A P`. -/
 lemma bayesAOptCriterion_def (A : Matrix nw nx ℝ) (P : Matrix nx nx ℝ) :
     bayesAOptCriterion A P = (A * P * Aᵀ).trace := rfl
+
 /-- `bayesAOptCriterion 0 P = 0`. -/
 @[simp, grind =] lemma bayesAOptCriterion_zero_left (P : Matrix nx nx ℝ) :
     bayesAOptCriterion (0 : Matrix nw nx ℝ) P = 0 := by simp [bayesAOptCriterion_def]
+
 /-- `bayesAOptCriterion A 0 = 0`. -/
 @[simp, grind =] lemma bayesAOptCriterion_zero_right (A : Matrix nw nx ℝ) :
     bayesAOptCriterion A (0 : Matrix nx nx ℝ) = 0 := by simp [bayesAOptCriterion_def]
+
 /-- At `A = 1`, `bayesAOptCriterion 1 P = P.trace`. -/
 @[simp, grind =] lemma bayesAOptCriterion_one_left [DecidableEq nx] (P : Matrix nx nx ℝ) :
     bayesAOptCriterion (1 : Matrix nx nx ℝ) P = P.trace := by simp [bayesAOptCriterion_def]
@@ -857,8 +890,10 @@ variable {nx ny : Type*} [Fintype nx] [DecidableEq nx]
 
 /-- Bayesian $D$-optimality log-determinant functional $\Psi_D(P) = \log \det P$. -/
 noncomputable def bayesDOptCriterion (P : Matrix nx nx ℝ) : ℝ := Real.log P.det
+
 /-- Definitional unfolding of `bayesDOptCriterion P`. -/
 lemma bayesDOptCriterion_def (P : Matrix nx nx ℝ) : bayesDOptCriterion P = Real.log P.det := rfl
+
 /-- At `P = 1`, `bayesDOptCriterion 1 = 0`. -/
 @[simp, grind =] lemma bayesDOptCriterion_one : bayesDOptCriterion (1 : Matrix nx nx ℝ) = 0 := by
   simp [bayesDOptCriterion_def]
@@ -866,9 +901,11 @@ lemma bayesDOptCriterion_def (P : Matrix nx nx ℝ) : bayesDOptCriterion P = Rea
 /-- Bayesian expected information gain $\frac{1}{2}(\log \det \Gamma_0 - \Psi_D(P))$. -/
 noncomputable def bayesExpectedInfoGain (Γ₀ P : Matrix nx nx ℝ) : ℝ :=
   2⁻¹ * (Real.log Γ₀.det - bayesDOptCriterion P)
+
 /-- Definitional unfolding of `bayesExpectedInfoGain Γ₀ P`. -/
 lemma bayesExpectedInfoGain_def (Γ₀ P : Matrix nx nx ℝ) :
     bayesExpectedInfoGain Γ₀ P = 2⁻¹ * (Real.log Γ₀.det - bayesDOptCriterion P) := rfl
+
 /-- When `P = Γ₀`, `bayesExpectedInfoGain Γ₀ Γ₀ = 0`. -/
 @[simp, grind =] lemma bayesExpectedInfoGain_self (Γ₀ : Matrix nx nx ℝ) :
     bayesExpectedInfoGain Γ₀ Γ₀ = 0 := by simp [bayesExpectedInfoGain_def, bayesDOptCriterion_def]
@@ -1028,9 +1065,11 @@ variable {E nw nx ny : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private lemma contDiff_matrix_entry {l m : Type*} [Fintype l] [Fintype m]
     {f : E → Matrix l m ℝ} (hf : ContDiff ℝ n f) (i : l) (j : m) :
     ContDiff ℝ n (fun ξ ↦ f ξ i j) := (contDiff_pi.mp ((contDiff_pi.mp hf) i)) j
+
 private lemma contDiff_matrix_transpose {l m : Type*} [Fintype l] [Fintype m]
     {f : E → Matrix l m ℝ} (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun ξ ↦ (f ξ)ᵀ) :=
   contDiff_pi.mpr fun i ↦ contDiff_pi.mpr fun j ↦ contDiff_matrix_entry hf j i
+
 private lemma contDiff_matrix_det {m : Type*} [Fintype m] [DecidableEq m]
     {f : E → Matrix m m ℝ} (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun ξ ↦ (f ξ).det) := by
   have heq : (fun ξ ↦ (f ξ).det) = fun ξ ↦
@@ -1038,6 +1077,7 @@ private lemma contDiff_matrix_det {m : Type*} [Fintype m] [DecidableEq m]
     funext ξ; simp [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
   rw [heq]; exact ContDiff.sum fun σ _ ↦
     contDiff_const.mul (contDiff_prod fun i _ ↦ contDiff_matrix_entry hf (σ i) i)
+
 private lemma contDiff_matrix_inv_of_det_ne_zero {m : Type*} [Fintype m] [DecidableEq m]
     {f : E → Matrix m m ℝ} (hf : ContDiff ℝ n f) (hdet : ∀ ξ, (f ξ).det ≠ 0) :
     ContDiff ℝ n (fun ξ ↦ (f ξ)⁻¹) := by
@@ -1174,8 +1214,10 @@ end SmoothnessAndInvariances
 section FinTwoWitnesses
 private def coupledPriorFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else 1
+
 private def coupledNoiseFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else -1
+
 private lemma posDef_coupled_helper {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M.IsHermitian)
     (hq : ∀ x : Fin 2 → ℝ, 0 < x 0 ^ 2 + x 1 ^ 2 → 0 < star x ⬝ᵥ (M *ᵥ x)) : M.PosDef := by
   refine Matrix.PosDef.of_dotProduct_mulVec_pos hM fun x hx ↦ hq x ?_
@@ -1183,6 +1225,7 @@ private lemma posDef_coupled_helper {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M.IsH
   · have h1 : x 1 ≠ 0 := fun h1 ↦ hx (by ext i; fin_cases i <;> simp [h0, h1])
     have : 0 < x 1 ^ 2 := sq_pos_of_ne_zero h1; positivity
   · have : 0 < x 0 ^ 2 := sq_pos_of_ne_zero h0; positivity
+
 private lemma posDef_coupledPriorFinTwo : coupledPriorFinTwo.PosDef := by
   refine posDef_coupled_helper
     (by ext i j; fin_cases i <;> fin_cases j <;> simp [coupledPriorFinTwo]) fun x hx ↦ ?_
@@ -1190,6 +1233,7 @@ private lemma posDef_coupledPriorFinTwo : coupledPriorFinTwo.PosDef := by
     simp only [star_trivial, dotProduct, Matrix.mulVec, Fin.sum_univ_two, coupledPriorFinTwo,
       Matrix.of_apply]; norm_num; ring
   rw [hq]; linarith [sq_nonneg (x 0 + x 1)]
+
 private lemma posDef_coupledNoiseFinTwo : coupledNoiseFinTwo.PosDef := by
   refine posDef_coupled_helper
     (by ext i j; fin_cases i <;> fin_cases j <;> simp [coupledNoiseFinTwo]) fun x hx ↦ ?_
@@ -1197,6 +1241,7 @@ private lemma posDef_coupledNoiseFinTwo : coupledNoiseFinTwo.PosDef := by
     simp only [star_trivial, dotProduct, Matrix.mulVec, Fin.sum_univ_two, coupledNoiseFinTwo,
       Matrix.of_apply]; norm_num; ring
   rw [hq]; linarith [sq_nonneg (x 0 - x 1)]
+
 private lemma inv_smul_one_fin_two {c : ℝ} (hc : c ≠ 0) :
     (c • (1 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹ = c⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   refine Matrix.inv_eq_right_inv ?_

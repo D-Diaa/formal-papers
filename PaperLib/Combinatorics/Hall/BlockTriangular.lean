@@ -103,17 +103,22 @@ variable {A B : Type*}
 /-- A bijection `μ : A ≃ B` is a perfect matching for the bipartite incidence relation
 `R : A → B → Prop` if `(a, μ a)` belongs to `R` for every `a : A`. -/
 def IsPerfectMatchingFor (R : A → B → Prop) (μ : A ≃ B) : Prop := ∀ a : A, R a (μ a)
+
 lemma isPerfectMatchingFor_def (R : A → B → Prop) (μ : A ≃ B) :
     IsPerfectMatchingFor R μ = ∀ a : A, R a (μ a) := rfl
+
 @[simp, grind =] theorem isPerfectMatchingFor_iff {R : A → B → Prop} {μ : A ≃ B} :
     IsPerfectMatchingFor R μ ↔ ∀ a : A, R a (μ a) := .rfl
+
 /-- Every vertex `a : A` is incident under `R` to its matched partner `μ a`. -/
 theorem IsPerfectMatchingFor.apply {R : A → B → Prop} {μ : A ≃ B}
     (hμ : IsPerfectMatchingFor R μ) (a : A) : R a (μ a) := hμ a
+
 /-- A perfect matching for `R` is preserved under enlarging the incidence relation. -/
 theorem IsPerfectMatchingFor.mono {R₁ R₂ : A → B → Prop} {μ : A ≃ B}
     (hR : ∀ a b, R₁ a b → R₂ a b) (hμ : IsPerfectMatchingFor R₁ μ) :
     IsPerfectMatchingFor R₂ μ := fun a ↦ hR a (μ a) (hμ a)
+
 /-- Inverting a perfect matching `μ : A ≃ B` for `R` yields a perfect matching `μ.symm : B ≃ A` for
 `flip R`. -/
 theorem IsPerfectMatchingFor.symm {R : A → B → Prop} {μ : A ≃ B}
@@ -123,21 +128,27 @@ theorem IsPerfectMatchingFor.symm {R : A → B → Prop} {μ : A ≃ B}
 /-- The Duff–Reid projection digraph on `A` induced by an incidence relation `R : A → B → Prop` and
 a bijection `μ : A ≃ B`, with directed arc `a₁ → a₂` precisely when `R a₁ (μ a₂)`. -/
 def bipartiteProject (R : A → B → Prop) (μ : A ≃ B) : Digraph A where Adj a₁ a₂ := R a₁ (μ a₂)
+
 lemma bipartiteProject_def (R : A → B → Prop) (μ : A ≃ B) :
     bipartiteProject R μ = ⟨fun a₁ a₂ ↦ R a₁ (μ a₂)⟩ := rfl
+
 @[simp, grind =] theorem bipartiteProject_adj (R : A → B → Prop) (μ : A ≃ B) (a₁ a₂ : A) :
     (bipartiteProject R μ).Adj a₁ a₂ ↔ R a₁ (μ a₂) := .rfl
+
 /-- The Duff–Reid projection digraph `bipartiteProject R μ` is reflexive if and only if `μ` is a
 perfect matching for `R`. -/
 theorem isReflexive_bipartiteProject_iff {R : A → B → Prop} {μ : A ≃ B} :
     (bipartiteProject R μ).IsReflexive ↔ IsPerfectMatchingFor R μ := isReflexive_iff
+
 /-- Every perfect matching `μ` for `R` makes `bipartiteProject R μ` a reflexive digraph. -/
 theorem IsPerfectMatchingFor.isReflexive_bipartiteProject {R : A → B → Prop} {μ : A ≃ B}
     (hμ : IsPerfectMatchingFor R μ) : (bipartiteProject R μ).IsReflexive :=
   isReflexive_bipartiteProject_iff.mpr hμ
+
 /-- Monotonicity of `bipartiteProject` in the incidence relation `R`. -/
 theorem bipartiteProject_mono {R₁ R₂ : A → B → Prop} (hR : ∀ a b, R₁ a b → R₂ a b) (μ : A ≃ B) :
     bipartiteProject R₁ μ ≤ bipartiteProject R₂ μ := fun a₁ a₂ hadj ↦ hR a₁ (μ a₂) hadj
+
 /-- Row–column duality of `bipartiteProject`: projecting `flip R` along `μ.symm` coincides with
 pushing the converse `(bipartiteProject R μ).reverse` forward along `μ`. -/
 theorem bipartiteProject_flip_symm (R : A → B → Prop) (μ : A ≃ B) :
@@ -147,23 +158,29 @@ theorem bipartiteProject_flip_symm (R : A → B → Prop) (μ : A ≃ B) :
 /-- Restriction of a binary incidence relation `R : A → B → Prop` to subtypes `S : Set A` and
 `W : Set B`. -/
 def restrictRel (R : A → B → Prop) (S : Set A) (W : Set B) (a : S) (b : W) : Prop := R a.1 b.1
+
 lemma restrictRel_def (R : A → B → Prop) (S : Set A) (W : Set B) :
     restrictRel R S W = fun a b ↦ R a.1 b.1 := rfl
+
 @[simp, grind =] theorem restrictRel_apply (R : A → B → Prop) (S : Set A) (W : Set B)
     (a : S) (b : W) : restrictRel R S W a b ↔ R a.1 b.1 := .rfl
 
 /-- Restriction of a bijection `μ : A ≃ B` to a subset `S : Set A` onto its image `μ '' S`. -/
 noncomputable def restrictMatching (μ : A ≃ B) (S : Set A) : S ≃ (μ '' S) :=
   Equiv.Set.image μ S μ.injective
+
 lemma restrictMatching_def (μ : A ≃ B) (S : Set A) :
     restrictMatching μ S = Equiv.Set.image μ S μ.injective := rfl
+
 @[simp] theorem coe_restrictMatching_apply (μ : A ≃ B) (S : Set A) (x : S) :
     ((restrictMatching μ S x : μ '' S) : B) = μ x.1 := rfl
+
 /-- Restricting a perfect matching `μ` for `R` to `S` and `μ '' S` yields a perfect matching for
 `restrictRel R S (μ '' S)`. -/
 theorem IsPerfectMatchingFor.restrict {R : A → B → Prop} {μ : A ≃ B}
     (hμ : IsPerfectMatchingFor R μ) (S : Set A) :
     IsPerfectMatchingFor (restrictRel R S (μ '' S)) (restrictMatching μ S) := fun x ↦ hμ x.1
+
 /-- Projecting the restricted pair `(restrictRel R S (μ '' S), restrictMatching μ S)` coincides
 identically with the induced subdigraph `(bipartiteProject R μ).induce S`. -/
 @[simp] theorem bipartiteProject_restrictRel_eq_induce (R : A → B → Prop) (μ : A ≃ B) (S : Set A) :
@@ -178,14 +195,17 @@ def finsetRestrictMatching [DecidableEq B] (μ : A ≃ B) (S : Finset A) : S ≃
     rw [← hay, μ.symm_apply_apply]; exact ha⟩
   left_inv x := Subtype.ext (μ.symm_apply_apply x.1)
   right_inv y := Subtype.ext (μ.apply_symm_apply y.1)
+
 @[simp] theorem coe_finsetRestrictMatching_apply [DecidableEq B] (μ : A ≃ B) (S : Finset A)
     (x : S) : ((finsetRestrictMatching μ S x : S.image μ) : B) = μ x.1 := rfl
+
 /-- Restricting a perfect matching `μ` for `R` to `S : Finset A` and `S.image μ` yields a perfect
 matching. -/
 theorem IsPerfectMatchingFor.finsetRestrict [DecidableEq B] {R : A → B → Prop} {μ : A ≃ B}
     (hμ : IsPerfectMatchingFor R μ) (S : Finset A) :
     IsPerfectMatchingFor (restrictRel R S (S.image μ)) (finsetRestrictMatching μ S) :=
   fun x ↦ by simp [hμ x.1]
+
 /-- Projecting `(restrictRel R S (S.image μ), finsetRestrictMatching μ S)` coincides with the
 induced subdigraph `(bipartiteProject R μ).induce S`. -/
 @[simp] theorem bipartiteProject_finsetRestrictMatching_eq_induce [DecidableEq B]
@@ -271,14 +291,17 @@ def bipartiteProjectSCCOrderIso [Finite A] {R : A → B → Prop} {μ₁ μ₂ :
     obtain ⟨a₁, rfl⟩ := (bipartiteProject R μ₁).toSCC_surjective C₁
     obtain ⟨a₂, rfl⟩ := (bipartiteProject R μ₁).toSCC_surjective C₂
     exact (toSCC_bipartiteProject_le_iff h₁ h₂).symm
+
 @[simp] theorem bipartiteProjectSCCOrderIso_toSCC [Finite A] {R : A → B → Prop} {μ₁ μ₂ : A ≃ B}
     (h₁ : IsPerfectMatchingFor R μ₁) (h₂ : IsPerfectMatchingFor R μ₂) (a : A) :
     bipartiteProjectSCCOrderIso h₁ h₂ ((bipartiteProject R μ₁).toSCC a) =
       (bipartiteProject R μ₂).toSCC a := rfl
+
 @[simp] theorem bipartiteProjectSCCOrderIso_symm_toSCC [Finite A] {R : A → B → Prop}
     {μ₁ μ₂ : A ≃ B} (h₁ : IsPerfectMatchingFor R μ₁) (h₂ : IsPerfectMatchingFor R μ₂) (a : A) :
     (bipartiteProjectSCCOrderIso h₁ h₂).symm ((bipartiteProject R μ₂).toSCC a) =
       (bipartiteProject R μ₁).toSCC a := rfl
+
 /-- `bipartiteProjectSCCOrderIso` preserves strongly connected component vertex carriers
 identically. -/
 theorem carrier_bipartiteProjectSCCOrderIso [Finite A] {R : A → B → Prop} {μ₁ μ₂ : A ≃ B}
@@ -319,6 +342,7 @@ noncomputable def sccTopOrder (R : A → B → Prop) (μ : A ≃ B) :
     Fin (Fintype.card (bipartiteProject R μ).SCC) ≃ (bipartiteProject R μ).SCC :=
   (Classical.choose
     (isAcyclic_iff_exists_equiv_fin.mp (isAcyclic_condensation (bipartiteProject R μ)))).symm
+
 lemma sccTopOrder_def (R : A → B → Prop) (μ : A ≃ B) :
     sccTopOrder R μ =
       (Classical.choose
@@ -367,18 +391,23 @@ theorem sccTopOrder_symm_toSCC_le_of_rel {R : A → B → Prop} {μ : A ≃ B} {
 noncomputable def sccIdx (R : A → B → Prop) (μ : A ≃ B) (a : A) :
     Fin (Fintype.card (bipartiteProject R μ).SCC) :=
   (sccTopOrder R μ).symm ((bipartiteProject R μ).toSCC a)
+
 lemma sccIdx_def (R : A → B → Prop) (μ : A ≃ B) (a : A) :
     sccIdx R μ a = (sccTopOrder R μ).symm ((bipartiteProject R μ).toSCC a) := rfl
+
 @[simp] theorem sccTopOrder_sccIdx (R : A → B → Prop) (μ : A ≃ B) (a : A) :
     sccTopOrder R μ (sccIdx R μ a) = (bipartiteProject R μ).toSCC a :=
   (sccTopOrder R μ).apply_symm_apply _
+
 theorem sccIdx_eq_iff {R : A → B → Prop} {μ : A ≃ B} {a₁ a₂ : A} :
     sccIdx R μ a₁ = sccIdx R μ a₂ ↔
       (bipartiteProject R μ).toSCC a₁ = (bipartiteProject R μ).toSCC a₂ :=
   (sccTopOrder R μ).symm.injective.eq_iff
+
 /-- Every incidence `R a₁ (μ a₂)` satisfies `sccIdx R μ a₁ ≤ sccIdx R μ a₂`. -/
 theorem sccIdx_le_of_rel {R : A → B → Prop} {μ : A ≃ B} {a₁ a₂ : A} (hR : R a₁ (μ a₂)) :
     sccIdx R μ a₁ ≤ sccIdx R μ a₂ := sccTopOrder_symm_toSCC_le_of_rel hR
+
 /-- **Block lower-triangular zero condition**: if `sccIdx R μ a₁ < sccIdx R μ a₂`, then column `a₂`
 cannot appear in row `μ a₁` (`¬ R a₂ (μ a₁)`). -/
 theorem not_rel_of_sccIdx_lt {R : A → B → Prop} {μ : A ≃ B} {a₁ a₂ : A}
@@ -396,6 +425,7 @@ topological order `sccTopOrder R μ` its matched edge set `C.finset.image (fun a
 noncomputable def blockTriangularize (R : A → B → Prop) (μ : A ≃ B) : List (Finset (A × B)) :=
   (List.finRange (Fintype.card (bipartiteProject R μ).SCC)).map fun i ↦
     (sccTopOrder R μ i).finset.image fun a ↦ (a, μ a)
+
 lemma blockTriangularize_def (R : A → B → Prop) (μ : A ≃ B) :
     blockTriangularize R μ =
       (List.finRange (Fintype.card (bipartiteProject R μ).SCC)).map fun i ↦
@@ -406,9 +436,11 @@ connected components of `bipartiteProject R μ`. -/
 @[simp] theorem length_blockTriangularize (R : A → B → Prop) (μ : A ≃ B) :
     (blockTriangularize R μ).length = Fintype.card (bipartiteProject R μ).SCC := by
   simp [blockTriangularize_def]
+
 theorem length_blockTriangularize_eq_natCard (R : A → B → Prop) (μ : A ≃ B) :
     (blockTriangularize R μ).length = Nat.card (bipartiteProject R μ).SCC := by
   rw [length_blockTriangularize, Nat.card_eq_fintype_card]
+
 /-- The number of blocks in `blockTriangularize R μ` is invariant across all perfect matchings `μ`
 for `R`. -/
 theorem length_blockTriangularize_eq_of_isPerfectMatchingFor {R : A → B → Prop} {μ₁ μ₂ : A ≃ B}
@@ -462,6 +494,7 @@ theorem nonempty_of_mem_blockTriangularize {R : A → B → Prop} {μ : A ≃ B}
     (hT : T ∈ blockTriangularize R μ) : T.Nonempty := by
   obtain ⟨C, rfl⟩ := mem_blockTriangularize_iff.mp hT
   exact C.finset_nonempty.image _
+
 /-- Every block `T ∈ blockTriangularize R μ` has positive cardinality. -/
 theorem card_pos_of_mem_blockTriangularize {R : A → B → Prop} {μ : A ≃ B} {T : Finset (A × B)}
     (hT : T ∈ blockTriangularize R μ) : 0 < T.card :=
@@ -569,9 +602,11 @@ variable {A B : Type*}
 `S ⊂ A` strictly expands (`S.ncard < {b : B | ∃ a ∈ S, R a b}.ncard`). -/
 def HasStrongHallProperty (R : A → B → Prop) : Prop :=
   ∀ S : Set A, S.Nonempty → S ≠ Set.univ → S.ncard < {b : B | ∃ a ∈ S, R a b}.ncard
+
 lemma hasStrongHallProperty_def (R : A → B → Prop) :
     HasStrongHallProperty R =
       ∀ S : Set A, S.Nonempty → S ≠ Set.univ → S.ncard < {b : B | ∃ a ∈ S, R a b}.ncard := rfl
+
 @[grind =] theorem hasStrongHallProperty_iff {R : A → B → Prop} :
     HasStrongHallProperty R ↔
       ∀ S : Set A, S.Nonempty → S ≠ Set.univ → S.ncard < {b : B | ∃ a ∈ S, R a b}.ncard := .rfl
@@ -724,15 +759,19 @@ theorem length_blockTriangularize_finsetRestrict_scc [Fintype A] [DecidableEq A]
 
 /-- Column vertex set `{a | ∃ b, (a, b) ∈ T}` of an edge block `T : Finset (A × B)`. -/
 def edgeBlockCols [DecidableEq A] (T : Finset (A × B)) : Finset A := T.image Prod.fst
+
 lemma edgeBlockCols_def [DecidableEq A] (T : Finset (A × B)) :
     edgeBlockCols T = T.image Prod.fst := rfl
+
 @[simp, grind =] theorem mem_edgeBlockCols_iff [DecidableEq A] {T : Finset (A × B)} {a : A} :
     a ∈ edgeBlockCols T ↔ ∃ p ∈ T, p.1 = a := Finset.mem_image
 
 /-- Row vertex set `{b | ∃ a, (a, b) ∈ T}` of an edge block `T : Finset (A × B)`. -/
 def edgeBlockRows [DecidableEq B] (T : Finset (A × B)) : Finset B := T.image Prod.snd
+
 lemma edgeBlockRows_def [DecidableEq B] (T : Finset (A × B)) :
     edgeBlockRows T = T.image Prod.snd := rfl
+
 @[simp, grind =] theorem mem_edgeBlockRows_iff [DecidableEq B] {T : Finset (A × B)} {b : B} :
     b ∈ edgeBlockRows T ↔ ∃ p ∈ T, p.2 = b := Finset.mem_image
 
@@ -751,10 +790,12 @@ def edgeBlockMatching [Fintype A] [DecidableEq A] [DecidableEq B] {R : A → B �
     rw [← hpy, snd_eq_of_mem_blockTriangularize hT hp, μ.symm_apply_apply]⟩
   left_inv x := Subtype.ext (μ.symm_apply_apply x.1)
   right_inv y := Subtype.ext (μ.apply_symm_apply y.1)
+
 @[simp] theorem coe_edgeBlockMatching_apply [Fintype A] [DecidableEq A] [DecidableEq B]
     {R : A → B → Prop} {μ : A ≃ B} {T : Finset (A × B)} (hT : T ∈ blockTriangularize R μ)
     (x : edgeBlockCols T) :
     ((edgeBlockMatching hT x : edgeBlockRows T) : B) = μ x.1 := rfl
+
 /-- When `μ` is a perfect matching for `R`, `edgeBlockMatching hT` is a perfect matching for the
 induced block relation `restrictRel R (edgeBlockCols T) (edgeBlockRows T)`. -/
 theorem IsPerfectMatchingFor.edgeBlock [Fintype A] [DecidableEq A] [DecidableEq B]
@@ -979,10 +1020,13 @@ section Benchmarks
 
 /-- Concrete `3 × 3` lower-triangular incidence relation `a ≤ b` on `Fin 3`. -/
 def lowerTriangularRelFinThree (a b : Fin 3) : Prop := a ≤ b
+
 lemma lowerTriangularRelFinThree_def (a b : Fin 3) :
     lowerTriangularRelFinThree a b = (a ≤ b) := rfl
+
 @[simp, grind =] theorem lowerTriangularRelFinThree_iff {a b : Fin 3} :
     lowerTriangularRelFinThree a b ↔ a ≤ b := .rfl
+
 /-- The identity bijection on `Fin 3` is a perfect matching for `lowerTriangularRelFinThree`. -/
 theorem isPerfectMatchingFor_lowerTriangularRelFinThree :
     IsPerfectMatchingFor lowerTriangularRelFinThree (Equiv.refl (Fin 3)) := fun _ ↦ le_rfl
@@ -1069,13 +1113,17 @@ theorem not_hasStrongHallProperty_lowerTriangularRelFinThree :
 
 /-- Concrete `3 × 3` cyclic irreducible incidence relation `b = a ∨ b = a + 1` on `Fin 3`. -/
 def cyclicRelFinThree (a b : Fin 3) : Prop := b = a ∨ b = a + 1
+
 lemma cyclicRelFinThree_def (a b : Fin 3) :
     cyclicRelFinThree a b = (b = a ∨ b = a + 1) := rfl
+
 @[simp, grind =] theorem cyclicRelFinThree_iff {a b : Fin 3} :
     cyclicRelFinThree a b ↔ b = a ∨ b = a + 1 := .rfl
+
 /-- The identity bijection on `Fin 3` is a perfect matching for `cyclicRelFinThree`. -/
 theorem isPerfectMatchingFor_cyclicRelFinThree :
     IsPerfectMatchingFor cyclicRelFinThree (Equiv.refl (Fin 3)) := fun _ ↦ .inl rfl
+
 /-- The cyclic shift `a ↦ a + 1` on `Fin 3` is a second, distinct perfect matching for
 `cyclicRelFinThree`. -/
 theorem isPerfectMatchingFor_cyclicRelFinThree_shift :

@@ -53,39 +53,51 @@ variable {R B₁ B₂ : Type*} [CommSemiring R] [Semiring B₁] [Bialgebra R B�
 /-- Extensionality for `BicrossedCoproduct r` via `toTensor`. -/
 @[ext] theorem ext {x y : BicrossedCoproduct r} (h : x.toTensor = y.toTensor) : x = y := by
   cases x; cases y; congr
+
 /-- Wrapping an unwrapped element of `BicrossedCoproduct r` recovers `x`. -/
 @[simp] theorem ofTensor_toTensor (x : BicrossedCoproduct r) : ofTensor x.toTensor = x := rfl
+
 /-- Unwrapping a wrapped element of `BicrossedCoproduct r` recovers `z`. -/
 @[simp] theorem toTensor_ofTensor (z : B₁ ⊗[R] B₂) :
     (ofTensor z : BicrossedCoproduct r).toTensor = z := rfl
+
 /-- Canonical type equivalence `BicrossedCoproduct r ≃ B₁ ⊗[R] B₂`. -/
 def tensorEquiv : BicrossedCoproduct r ≃ B₁ ⊗[R] B₂ :=
   ⟨toTensor, ofTensor, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `BicrossedCoproduct.tensorEquiv`. -/
 @[simp, grind =] theorem tensorEquiv_apply (x : BicrossedCoproduct r) :
     tensorEquiv x = x.toTensor := by rfl
+
 /-- Inverse evaluation of `BicrossedCoproduct.tensorEquiv`. -/
 @[simp, grind =] theorem tensorEquiv_symm_apply (z : B₁ ⊗[R] B₂) :
     (tensorEquiv (r := r)).symm z = ofTensor z := by rfl
+
 /-- Two elements of `BicrossedCoproduct r` are equal iff their unwrapped tensors coincide. -/
 @[simp, grind =] theorem toTensor_inj {x y : BicrossedCoproduct r} :
     x.toTensor = y.toTensor ↔ x = y := (tensorEquiv (r := r)).injective.eq_iff
+
 /-- Two wrapped tensors coincide iff their underlying tensors in `B₁ ⊗[R] B₂` coincide. -/
 theorem ofTensor_inj {u v : B₁ ⊗[R] B₂} :
     (ofTensor u : BicrossedCoproduct r) = ofTensor v ↔ u = v :=
   (tensorEquiv (r := r)).symm.injective.eq_iff
+
 /-- `BicrossedCoproduct r` inherits nontriviality from `B₁ ⊗[R] B₂`. -/
 instance instNontrivial [Nontrivial (B₁ ⊗[R] B₂)] : Nontrivial (BicrossedCoproduct r) :=
   (tensorEquiv (r := r)).nontrivial
+
 /-- `BicrossedCoproduct r` inherits subsingleton structure from `B₁ ⊗[R] B₂`. -/
 instance instSubsingleton [Subsingleton (B₁ ⊗[R] B₂)] : Subsingleton (BicrossedCoproduct r) :=
   (tensorEquiv (r := r)).subsingleton
+
 /-- `BicrossedCoproduct r` inherits uniqueness from `B₁ ⊗[R] B₂`. -/
 instance instUnique [Unique (B₁ ⊗[R] B₂)] : Unique (BicrossedCoproduct r) :=
   (tensorEquiv (r := r)).unique
+
 /-- `BicrossedCoproduct r` inherits decidable equality from `B₁ ⊗[R] B₂`. -/
 instance instDecidableEq [DecidableEq (B₁ ⊗[R] B₂)] : DecidableEq (BicrossedCoproduct r) :=
   (tensorEquiv (r := r)).decidableEq
+
 /-- Additive commutative monoid structure on `BicrossedCoproduct r`. -/
 instance instAddCommMonoid : AddCommMonoid (BicrossedCoproduct r) where
   zero := ofTensor 0; add x y := ofTensor (x.toTensor + y.toTensor)
@@ -93,6 +105,7 @@ instance instAddCommMonoid : AddCommMonoid (BicrossedCoproduct r) where
   zero_add _ := ext (zero_add _); add_zero _ := ext (add_zero _)
   nsmul_zero _ := ext (zero_smul ℕ _); nsmul_succ n _ := ext (succ_nsmul _ n)
   add_comm _ _ := ext (add_comm _ _)
+
 /-- Associative unital semiring structure on `BicrossedCoproduct r`. -/
 instance instSemiring : Semiring (BicrossedCoproduct r) where
   __ := instAddCommMonoid
@@ -103,15 +116,18 @@ instance instSemiring : Semiring (BicrossedCoproduct r) where
   mul_one _ := ext (mul_one _); zero_mul _ := ext (zero_mul _); mul_zero _ := ext (mul_zero _)
   left_distrib _ _ _ := ext (mul_add _ _ _); right_distrib _ _ _ := ext (add_mul _ _ _)
   npow_zero _ := ext (pow_zero _); npow_succ n _ := ext (pow_succ _ n)
+
 /-- `BicrossedCoproduct r` inherits characteristic zero from `B₁ ⊗[R] B₂`. -/
 instance instCharZero [CharZero (B₁ ⊗[R] B₂)] : CharZero (BicrossedCoproduct r) where
   cast_injective _ _ h := Nat.cast_injective (congrArg toTensor h)
+
 /-- `R`-module structure on `BicrossedCoproduct r`. -/
 instance instModule : Module R (BicrossedCoproduct r) where
   smul s x := ofTensor (s • x.toTensor); one_smul _ := ext (one_smul R _)
   mul_smul s t _ := ext (mul_smul s t _); smul_zero s := ext (smul_zero s)
   smul_add s _ _ := ext (smul_add s _ _); add_smul s t _ := ext (add_smul s t _)
   zero_smul _ := ext (zero_smul R _)
+
 /-- `R`-algebra structure on `BicrossedCoproduct r` induced by `B₁ ⊗[R] B₂`. -/
 instance instAlgebra : Algebra R (BicrossedCoproduct r) where
   algebraMap :=
@@ -119,53 +135,71 @@ instance instAlgebra : Algebra R (BicrossedCoproduct r) where
       map_one' := ext (map_one _), map_mul' _ _ := ext (map_mul _ _ _)
       map_zero' := ext (map_zero _), map_add' _ _ := ext (map_add _ _ _) }
   commutes' s _ := ext (Algebra.commutes s _); smul_def' s _ := ext (Algebra.smul_def s _)
+
 /-- Unwrapping `0 : BicrossedCoproduct r` yields `0 : B₁ ⊗[R] B₂`. -/
 @[simp, grind =] theorem toTensor_zero : (0 : BicrossedCoproduct r).toTensor = 0 := by rfl
+
 /-- Unwrapping `1 : BicrossedCoproduct r` yields `1 : B₁ ⊗[R] B₂`. -/
 @[simp, grind =] theorem toTensor_one : (1 : BicrossedCoproduct r).toTensor = 1 := by rfl
+
 /-- Unwrapping commutes with addition in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem toTensor_add (x y : BicrossedCoproduct r) :
     (x + y).toTensor = x.toTensor + y.toTensor := by rfl
+
 /-- Unwrapping commutes with multiplication in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem toTensor_mul (x y : BicrossedCoproduct r) :
     (x * y).toTensor = x.toTensor * y.toTensor := by rfl
+
 /-- Unwrapping commutes with scalar multiplication in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem toTensor_smul (s : R) (x : BicrossedCoproduct r) :
     (s • x).toTensor = s • x.toTensor := by rfl
+
 /-- Wrapping `0 : B₁ ⊗[R] B₂` yields `0 : BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_zero : (ofTensor 0 : BicrossedCoproduct r) = 0 := by rfl
+
 /-- Wrapping `1 : B₁ ⊗[R] B₂` yields `1 : BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_one : (ofTensor 1 : BicrossedCoproduct r) = 1 := by rfl
+
 /-- Wrapping commutes with addition in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_add (u v : B₁ ⊗[R] B₂) :
     (ofTensor (u + v) : BicrossedCoproduct r) = ofTensor u + ofTensor v := by rfl
+
 /-- Wrapping commutes with multiplication in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_mul (u v : B₁ ⊗[R] B₂) :
     (ofTensor (u * v) : BicrossedCoproduct r) = ofTensor u * ofTensor v := by rfl
+
 /-- Wrapping commutes with scalar multiplication in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_smul (s : R) (u : B₁ ⊗[R] B₂) :
     (ofTensor (s • u) : BicrossedCoproduct r) = s • ofTensor u := by rfl
+
 /-- Canonical `R`-algebra isomorphism `BicrossedCoproduct r ≃ₐ[R] B₁ ⊗[R] B₂`. -/
 def toTensorAlgEquiv : BicrossedCoproduct r ≃ₐ[R] B₁ ⊗[R] B₂ where
   toFun := toTensor; invFun := ofTensor; left_inv _ := rfl; right_inv _ := rfl
   map_mul' _ _ := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 /-- Forward evaluation of `BicrossedCoproduct.toTensorAlgEquiv`. -/
 @[simp, grind =] theorem toTensorAlgEquiv_apply (x : BicrossedCoproduct r) :
     toTensorAlgEquiv x = x.toTensor := by rfl
+
 /-- Inverse evaluation of `BicrossedCoproduct.toTensorAlgEquiv`. -/
 @[simp, grind =] theorem toTensorAlgEquiv_symm_apply (z : B₁ ⊗[R] B₂) :
     (toTensorAlgEquiv (r := r)).symm z = ofTensor z := by rfl
+
 /-- Unwrapping commutes with finite sums in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem toTensor_sum {ι : Type*} (s : Finset ι) (f : ι → BicrossedCoproduct r) :
     (∑ i ∈ s, f i).toTensor = ∑ i ∈ s, (f i).toTensor := map_sum (toTensorAlgEquiv (r := r)) f s
+
 /-- Pure tensor wrapper `pure b₁ b₂ = ofTensor (b₁ ⊗ₜ[R] b₂)` in `BicrossedCoproduct r`. -/
 def pure (b₁ : B₁) (b₂ : B₂) : BicrossedCoproduct r := ofTensor (b₁ ⊗ₜ[R] b₂)
+
 /-- Equational definition of `BicrossedCoproduct.pure`. -/
 theorem pure_def (b₁ : B₁) (b₂ : B₂) :
     (pure b₁ b₂ : BicrossedCoproduct r) = ofTensor (b₁ ⊗ₜ[R] b₂) := by rfl
+
 /-- Unwrapping `BicrossedCoproduct.pure b₁ b₂` yields `b₁ ⊗ₜ[R] b₂`. -/
 @[simp, grind =] theorem toTensor_pure (b₁ : B₁) (b₂ : B₂) :
     (pure b₁ b₂ : BicrossedCoproduct r).toTensor = b₁ ⊗ₜ[R] b₂ := by rfl
+
 /-- Induction principle on `BicrossedCoproduct r` via pure tensors and addition. -/
 @[elab_as_elim]
 theorem induction_on {motive : BicrossedCoproduct r → Prop} (x : BicrossedCoproduct r)
@@ -190,15 +224,19 @@ instance instRing : Ring (BicrossedCoproduct r) where
   zsmul_neg' n _ := ext (SubNegMonoid.zsmul_neg' n _)
   neg_add_cancel _ := ext (neg_add_cancel _); intCast_ofNat n := ext (Int.cast_natCast n)
   intCast_negSucc n := ext (Int.cast_negSucc n)
+
 /-- Unwrapping commutes with negation in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem toTensor_neg (x : BicrossedCoproduct r) :
     (-x).toTensor = -x.toTensor := by rfl
+
 /-- Unwrapping commutes with subtraction in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem toTensor_sub (x y : BicrossedCoproduct r) :
     (x - y).toTensor = x.toTensor - y.toTensor := by rfl
+
 /-- Wrapping commutes with negation in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_neg (u : B₁ ⊗[R] B₂) :
     (ofTensor (-u) : BicrossedCoproduct r) = -ofTensor u := by rfl
+
 /-- Wrapping commutes with subtraction in `BicrossedCoproduct r`. -/
 @[simp, grind =] theorem ofTensor_sub (u v : B₁ ⊗[R] B₂) :
     (ofTensor (u - v) : BicrossedCoproduct r) = ofTensor u - ofTensor v := by rfl
@@ -214,6 +252,7 @@ open PaperLib.Algebra.TensorProduct
 section Helpers
 private abbrev T4 (R B₁ B₂ : Type*) [CommSemiring R] [Semiring B₁] [Algebra R B₁] [Semiring B₂]
     [Algebra R B₂] := (B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂)
+
 private abbrev T6 (R B₁ B₂ : Type*) [CommSemiring R] [Semiring B₁] [Algebra R B₁] [Semiring B₂]
     [Algebra R B₂] := (B₁ ⊗[R] B₂) ⊗[R] T4 R B₁ B₂
 
@@ -241,19 +280,25 @@ private lemma comm_leg3 {A : Type*} [Semiring A] [Algebra R A] {i j : Fin 3} (h 
     ; exact (commute_includeSecond_includeThird _ _).symm; exact absurd rfl h ]
 
 private def jE (i : Fin 3) : B₁ →ₐ[R] T6 R B₁ B₂ := (leg3 (R := R) i).comp includeLeft
+
 private def jO (i : Fin 3) : B₂ →ₐ[R] T6 R B₁ B₂ := (leg3 (R := R) i).comp includeRight
+
 private lemma cmLR (a : B₁) (b : B₂) :
     Commute ((includeLeft : B₁ →ₐ[R] B₁ ⊗[R] B₂) a) (includeRight b) := by
   simp [Commute, SemiconjBy, tmul_mul_tmul]
+
 private lemma cmEE {i j : Fin 3} (h : i ≠ j) (a b : B₁) :
     Commute (jE (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jE j b) := comm_leg3 h _ _
+
 private lemma cmOO {i j : Fin 3} (h : i ≠ j) (a b : B₂) :
     Commute (jO (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jO j b) := comm_leg3 h _ _
+
 private lemma cmEO (i j : Fin 3) (a : B₁) (b : B₂) :
     Commute (jE (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jO j b) := by
   rcases eq_or_ne i j with rfl | h
   · exact (cmLR a b).map (leg3 (R := R) i)
   · exact comm_leg3 h _ _
+
 private lemma cmOE (i j : Fin 3) (a : B₂) (b : B₁) :
     Commute (jO (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jE j b) := (cmEO j i b a).symm
 
@@ -286,6 +331,7 @@ private lemma comm_kEO_kEO {i₁ j₁ i₂ j₂ : Fin 3} (hi : i₁ ≠ i₂ := 
 private noncomputable def LEEO (i₀ i₁ j₀ : Fin 3) (h : i₀ ≠ i₁ := by decide) :
     B₁ ⊗[R] (B₁ ⊗[R] B₂) →ₐ[R] T6 R B₁ B₂ :=
   liftThree (jE i₀) (jE i₁) (jO j₀) (cmEE h) (cmEO i₀ j₀) (cmEO i₁ j₀)
+
 private noncomputable def LEOO (i₀ j₀ j₁ : Fin 3) (h : j₀ ≠ j₁ := by decide) :
     B₁ ⊗[R] (B₂ ⊗[R] B₂) →ₐ[R] T6 R B₁ B₂ :=
   liftThree (jE i₀) (jO j₀) (jO j₁) (cmEO i₀ j₀) (cmEO i₀ j₁) (cmOO h)
@@ -293,12 +339,15 @@ private noncomputable def LEOO (i₀ j₀ j₁ : Fin 3) (h : j₀ ≠ j₁ := by
 private lemma LEEO_13 {i₀ i₁ j₀ : Fin 3} {h : i₀ ≠ i₁} (w : B₁ ⊗[R] B₂) :
     LEEO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ i₁ j₀ h (include13 B₁ w) = kEO i₀ j₀ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEEO, kEO]) w
+
 private lemma LEEO_23 {i₀ i₁ j₀ : Fin 3} {h : i₀ ≠ i₁} (w : B₁ ⊗[R] B₂) :
     LEEO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ i₁ j₀ h (include23 B₁ w) = kEO i₁ j₀ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEEO, kEO]) w
+
 private lemma LEOO_12 {i₀ j₀ j₁ : Fin 3} {h : j₀ ≠ j₁} (w : B₁ ⊗[R] B₂) :
     LEOO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ j₀ j₁ h (include12 B₂ w) = kEO i₀ j₀ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEOO, kEO]) w
+
 private lemma LEOO_13 {i₀ j₀ j₁ : Fin 3} {h : j₀ ≠ j₁} (w : B₁ ⊗[R] B₂) :
     LEOO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ j₀ j₁ h (include13 B₂ w) = kEO i₀ j₁ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEOO, kEO]) w
@@ -310,6 +359,7 @@ private def conjAlgHom {A : Type*} [Semiring A] [Algebra R A] (u : Aˣ) : A →�
   map_mul' x y := by simp only [mul_assoc, Units.inv_mul_cancel_left]
   map_add' _ _ := by simp [mul_add, add_mul]
   commutes' _ := by rw [← Algebra.commutes, mul_assoc, Units.mul_inv, mul_one]
+
 private lemma conjAlgHom_apply {A : Type*} [Semiring A] [Algebra R A] (u : Aˣ) (x : A) :
     conjAlgHom (R := R) u x = u.val * x * (u⁻¹).val := rfl
 
@@ -335,6 +385,7 @@ def swapMidAlgHom : B₁ ⊗[R] B₂ →ₐ[R] (B₁ ⊗[R] B₂) ⊗[R] (B₁ �
     fun x y ↦ show Commute ((includeRight.comp includeLeft) x)
         ((includeLeft.comp includeRight) y) from
       (Commute.one_left ((1 : B₁) ⊗ₜ[R] y)).tmul (Commute.one_right (x ⊗ₜ[R] (1 : B₂)))
+
 /-- Equational definition of `BicrossedCoproduct.swapMidAlgHom`. -/
 theorem swapMidAlgHom_def :
     swapMidAlgHom (R := R) (B₁ := B₁) (B₂ := B₂) =
@@ -343,22 +394,27 @@ theorem swapMidAlgHom_def :
             ((includeLeft.comp includeRight) y) from
           (Commute.one_left ((1 : B₁) ⊗ₜ[R] y)).tmul (Commute.one_right (x ⊗ₜ[R] (1 : B₂))) := by
   rfl
+
 /-- Evaluation of `swapMidAlgHom` on a pure tensor `b₁ ⊗ₜ[R] b₂`. -/
 @[simp, grind =] theorem swapMidAlgHom_tmul (b₁ : B₁) (b₂ : B₂) :
     swapMidAlgHom (R := R) (b₁ ⊗ₜ[R] b₂) = (1 ⊗ₜ[R] b₂) ⊗ₜ[R] (b₁ ⊗ₜ[R] 1) := by
   rw [swapMidAlgHom_def, Algebra.TensorProduct.lift_tmul]; simp [tmul_mul_tmul]
+
 /-- Invertible middle-swapped weak $R$-matrix `swapMidAlgHom r.rUnit` in
 `((B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂))ˣ`. -/
 def swapMidUnit (r : WeakRMatrix R B₁ B₂) : ((B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂))ˣ :=
   Units.map (swapMidAlgHom (R := R) (B₁ := B₁) (B₂ := B₂)).toMonoidHom r.rUnit
+
 /-- Equational definition of `BicrossedCoproduct.swapMidUnit`. -/
 theorem swapMidUnit_def (r : WeakRMatrix R B₁ B₂) :
     swapMidUnit r = Units.map (swapMidAlgHom (R := R) (B₁ := B₁) (B₂ := B₂)).toMonoidHom
       r.rUnit := by rfl
+
 /-- Coercion of `swapMidUnit r` to `(B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂)` is `swapMidAlgHom r.rElem`. -/
 @[simp, grind =] theorem coe_swapMidUnit (r : WeakRMatrix R B₁ B₂) :
     (swapMidUnit r : (B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂)) = swapMidAlgHom r.rElem := by
   rw [swapMidUnit_def, r.rElem_def]; rfl
+
 /-- Coercion of `(swapMidUnit r)⁻¹` is `swapMidAlgHom r.invElem`. -/
 @[simp, grind =] theorem coe_inv_swapMidUnit (r : WeakRMatrix R B₁ B₂) :
     (((swapMidUnit r)⁻¹ : ((B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂))ˣ) :
@@ -367,6 +423,7 @@ theorem swapMidUnit_def (r : WeakRMatrix R B₁ B₂) :
 
 private noncomputable def l02 : B₁ ⊗[R] B₁ →ₐ[R] T4 R B₁ B₂ :=
   Algebra.TensorProduct.map includeLeft includeLeft
+
 private noncomputable def l13 : B₂ ⊗[R] B₂ →ₐ[R] T4 R B₁ B₂ :=
   Algebra.TensorProduct.map includeRight includeRight
 
@@ -378,6 +435,7 @@ private lemma comul_tmul_one (b₁ : B₁) :
   rw [map_one]
   exact eq_comp_tmul (f := (tensorTensorTensorComm R R R R B₁ B₁ B₂ B₂).toAlgHom)
     (g := includeLeft) (fun _ _ ↦ rfl) _
+
 private lemma comul_one_tmul (b₂ : B₂) :
     Coalgebra.comul (R := R) ((1 : B₁) ⊗ₜ[R] b₂) = l13 (Coalgebra.comul b₂) := by
   rw [Bialgebra.TensorProduct.comul_eq_algHom_toLinearMap]
@@ -393,21 +451,26 @@ private lemma projectLeft_eq_rid {A C : Type*} [Semiring A] [Bialgebra R A] [Sem
       _root_.TensorProduct.rid R A (Coalgebra.counit.lTensor A z) :=
   _root_.TensorProduct.inductionOn z (fun _ _ ↦ by simp)
     (fun _ _ h₁ h₂ ↦ by simp only [map_add, h₁, h₂])
+
 private lemma projectRight_eq_lid {A C : Type*} [Semiring A] [Bialgebra R A] [Semiring C]
     [Bialgebra R C] (z : A ⊗[R] C) :
     TauCeti.Bialgebra.TensorProduct.projectRight (R := R) z =
       _root_.TensorProduct.lid R C (Coalgebra.counit.rTensor C z) :=
   _root_.TensorProduct.inductionOn z (fun _ _ ↦ by simp)
     (fun _ _ h₁ h₂ ↦ by simp only [map_add, h₁, h₂])
+
 private lemma projectLeft_rElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectLeft (R := R) r.rElem = 1 :=
   (projectLeft_eq_rid r.rElem).trans r.rid_lTensor_counit_rElem
+
 private lemma projectRight_rElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectRight (R := R) r.rElem = 1 :=
   (projectRight_eq_lid r.rElem).trans r.lid_rTensor_counit_rElem
+
 private lemma projectLeft_invElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectLeft (R := R) r.invElem = 1 :=
   (projectLeft_eq_rid r.invElem).trans r.rid_lTensor_counit_invElem
+
 private lemma projectRight_invElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectRight (R := R) r.invElem = 1 :=
   (projectRight_eq_lid r.invElem).trans r.lid_rTensor_counit_invElem
@@ -744,6 +807,7 @@ theorem comul_ofTensor_eq {r : WeakRMatrix R B₁ B₂} (z : B₁ ⊗[R] B₂) :
 @[simp, grind =] theorem counit_ofTensor {r : WeakRMatrix R B₁ B₂} (z : B₁ ⊗[R] B₂) :
     Coalgebra.counit (R := R) (ofTensor z : BicrossedCoproduct r) = Coalgebra.counit z := by
   change counitAlgHom (ofTensor z) = _; rw [counitAlgHom]; rfl
+
 /-- Evaluation of the counit on a pure tensor `pure b₁ b₂ : BicrossedCoproduct r`. -/
 @[simp, grind =] theorem counit_pure {r : WeakRMatrix R B₁ B₂} (b₁ : B₁) (b₂ : B₂) :
     Coalgebra.counit (R := R) (pure b₁ b₂ : BicrossedCoproduct r) =
@@ -840,15 +904,18 @@ noncomputable def projLeft {r : WeakRMatrix R B₁ B₂} : BicrossedCoproduct r 
   mkProjBialgHom r TauCeti.Bialgebra.TensorProduct.projectLeft
     (pL2_swapMid_eq r.rElem (projectLeft_rElem r))
     (pL2_swapMid_eq r.invElem (projectLeft_invElem r))
+
 /-- Evaluation of `projLeft` on `ofTensor (b₁ ⊗ₜ[R] b₂)`. -/
 @[simp, grind =] theorem projLeft_ofTensor {r : WeakRMatrix R B₁ B₂} (b₁ : B₁) (b₂ : B₂) :
     projLeft (ofTensor (b₁ ⊗ₜ[R] b₂) : BicrossedCoproduct r) =
       Coalgebra.counit (R := R) b₂ • b₁ := by
   change TauCeti.Bialgebra.TensorProduct.projectLeft (R := R) (b₁ ⊗ₜ[R] b₂) = _; simp
+
 /-- Evaluation of `projLeft` on `pure b₁ b₂`. -/
 @[simp, grind =] theorem projLeft_pure {r : WeakRMatrix R B₁ B₂} (b₁ : B₁) (b₂ : B₂) :
     projLeft (pure b₁ b₂ : BicrossedCoproduct r) = Coalgebra.counit (R := R) b₂ • b₁ :=
   projLeft_ofTensor b₁ b₂
+
 /-- `projLeft : BicrossedCoproduct r →ₐc[R] B₁` is surjective. -/
 theorem projLeft_surjective (r : WeakRMatrix R B₁ B₂) :
     Function.Surjective (projLeft (r := r)) := fun b₁ ↦ ⟨ofTensor (b₁ ⊗ₜ[R] 1), by simp⟩
@@ -859,15 +926,18 @@ noncomputable def projRight {r : WeakRMatrix R B₁ B₂} : BicrossedCoproduct r
   mkProjBialgHom r TauCeti.Bialgebra.TensorProduct.projectRight
     (pR2_swapMid_eq r.rElem (projectRight_rElem r))
     (pR2_swapMid_eq r.invElem (projectRight_invElem r))
+
 /-- Evaluation of `projRight` on `ofTensor (b₁ ⊗ₜ[R] b₂)`. -/
 @[simp, grind =] theorem projRight_ofTensor {r : WeakRMatrix R B₁ B₂} (b₁ : B₁) (b₂ : B₂) :
     projRight (ofTensor (b₁ ⊗ₜ[R] b₂) : BicrossedCoproduct r) =
       Coalgebra.counit (R := R) b₁ • b₂ := by
   change TauCeti.Bialgebra.TensorProduct.projectRight (R := R) (b₁ ⊗ₜ[R] b₂) = _; simp
+
 /-- Evaluation of `projRight` on `pure b₁ b₂`. -/
 @[simp, grind =] theorem projRight_pure {r : WeakRMatrix R B₁ B₂} (b₁ : B₁) (b₂ : B₂) :
     projRight (pure b₁ b₂ : BicrossedCoproduct r) = Coalgebra.counit (R := R) b₁ • b₂ :=
   projRight_ofTensor b₁ b₂
+
 /-- `projRight : BicrossedCoproduct r →ₐc[R] B₂` is surjective. -/
 theorem projRight_surjective (r : WeakRMatrix R B₁ B₂) :
     Function.Surjective (projRight (r := r)) := fun b₂ ↦ ⟨ofTensor (1 ⊗ₜ[R] b₂), by simp⟩

@@ -249,6 +249,7 @@ private def dominatedRetractionSimplicialMap {K : AbstractSimplicialComplex ι} 
     · refine (K.isRelLowerSet_faces hσ).2 (fun y hy ↦ ?_) hne
       obtain ⟨_, hu, rfl⟩ := Finset.mem_image.mp hy; obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hu
       simpa [show x ≠ a from fun h' ↦ ha (h' ▸ hx)] using hx
+
 private lemma dominatedRetraction_comp_restrictInclusion {K : AbstractSimplicialComplex ι}
     {a b : ι} (h : K.IsDominatedBy a b) :
     (dominatedRetractionSimplicialMap h).comp (K.restrictInclusion ({a}ᶜ : Set ι)) =
@@ -258,6 +259,7 @@ private lemma dominatedRetraction_comp_restrictInclusion {K : AbstractSimplicial
   rw [PreAbstractSimplicialComplex.SimplicialMap.comp_apply,
     PreAbstractSimplicialComplex.SimplicialMap.id_apply, coe_restrictInclusion]
   exact dite_eq_right (Set.mem_compl_singleton_iff.mp y.2)
+
 private lemma areContiguous_restrictInclusion_comp_dominatedRetraction
     {K : AbstractSimplicialComplex ι} {a b : ι} (h : K.IsDominatedBy a b) :
     PreAbstractSimplicialComplex.AreContiguous
@@ -631,6 +633,7 @@ private def linkToClosedStar [DecidableEq ι] (K : AbstractSimplicialComplex ι)
   (⟨fun z : {x : K.Realization // x.1.support ∈ lk} ↦
       ⟨z.1, K.mem_closedStarRealization.mpr (PreAbstractSimplicialComplex.link_le_closedStar z.2)⟩,
     continuous_subtype_val.subtype_mk _⟩ : C(_, _)).comp ⟨e_lk, e_lk.continuous⟩
+
 private lemma linkToClosedStar_val [DecidableEq ι] (K : AbstractSimplicialComplex ι) (v : ι)
     (y : (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization) :
     (linkToClosedStar K v y).1 = ((PreAbstractSimplicialComplex.link
@@ -873,6 +876,7 @@ private lemma continuous_closedStarConeOnVCFun [DecidableEq ι]
   simp only [g, e_vc, subcomplexPolyhedronHomeomorph_apply_val,
     PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
     PreAbstractSimplicialComplex.coe_vertexComplexInclusion, faceInclusion_val]
+
 private def closedStarConeMap [DecidableEq ι] (K : AbstractSimplicialComplex ι) (v : ι) :
     C(unitInterval ×
       (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization,
@@ -884,6 +888,7 @@ private def closedStarConeMap [DecidableEq ι] (K : AbstractSimplicialComplex ι
   (⟨closedStarConeOnVCFun K v, continuous_closedStarConeOnVCFun K v⟩ : C(_, _)).comp
     ((ContinuousMap.id unitInterval).prodMap
       ((⟨e_vc.symm, e_vc.symm.continuous⟩ : C(_, _)).comp ⟨e_lk, e_lk.continuous⟩))
+
 private lemma closedStarConeMap_val [DecidableEq ι] (K : AbstractSimplicialComplex ι) (v : ι)
     (t : unitInterval)
     (y : (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization) :
@@ -905,10 +910,12 @@ private lemma closedStarConeMap_zero [DecidableEq ι] (K : AbstractSimplicialCom
     (y : (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization) :
     closedStarConeMap K v (0, y) = linkToClosedStar K v y := by
   apply Subtype.ext; apply Subtype.ext; rw [closedStarConeMap_val, linkToClosedStar_val]; simp
+
 private lemma closedStarConeMap_one [DecidableEq ι] (K : AbstractSimplicialComplex ι) (v : ι)
     (y : (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization) :
     closedStarConeMap K v (1, y) = K.starApex v := by
   apply Subtype.ext; apply Subtype.ext; rw [closedStarConeMap_val, starApex_val, vertex_val]; simp
+
 private def closedStarToSuspensionFun [DecidableEq ι] (K : AbstractSimplicialComplex ι) (v : ι)
     (x : K.closedStarRealization {v}) : TauCeti.UnreducedSuspension
       (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization :=
@@ -919,6 +926,7 @@ private def closedStarToSuspensionFun [DecidableEq ι] (K : AbstractSimplicialCo
     TauCeti.UnreducedSuspension.mk (⟨x.1.1 v, Realization.nonneg K x.1 v, hx.le⟩,
       e_lk.symm ⟨y_geom.1, (K.mem_geometricLink_iff v _).mp y_geom.2⟩)
   else TauCeti.UnreducedSuspension.south
+
 private lemma closedStarToSuspensionFun_coneMap [DecidableEq ι] (K : AbstractSimplicialComplex ι)
     (v : ι) (t : unitInterval)
     (y : (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}).Realization) :
@@ -1326,6 +1334,7 @@ private lemma map_restrict_neighborSet_eq_link [DecidableEq ι]
       Finset.coe_inj.mp (by rw [@Finset.coe_image _ _ (Classical.decEq ι), hτ_set])
     refine ⟨τ, ?_, hτ_img⟩
     rw [mem_toPreAbstractSimplicialComplex, mem_restrict_iff, hτ_img_cl]; exact hσ
+
 /-- **Flag Link Homeomorphism**: when `K` is a flag complex, `(link K {v}).Realization` is
 canonically homeomorphic to `(K.restrict (K.oneSkeleton.neighborSet v)).Realization`. -/
 def IsFlag.linkRealizationHomeomorphRestrictNeighborSet [DecidableEq ι]
@@ -1338,6 +1347,7 @@ def IsFlag.linkRealizationHomeomorphRestrictNeighborSet [DecidableEq ι]
     (P.realizationRelabelingHomeomorph
       (Function.Embedding.subtype (· ∈ K.oneSkeleton.neighborSet v))
       (map_restrict_neighborSet_eq_link hflag v) rfl PreAbstractSimplicialComplex.link_le).symm
+
 /-- **Flag Contractible-Neighborhood Vertex Removal**: if `K` is a flag complex and
 `(K.restrict (K.oneSkeleton.neighborSet v)).Realization` is contractible, then `K.Realization` is
 homotopy equivalent to `(K.restrict ({v}ᶜ)).Realization` (with no `[DecidableEq ι]` needed). -/
@@ -1348,6 +1358,7 @@ theorem IsFlag.nonempty_homotopyEquiv_restrict_compl_of_contractible
   classical
   exact nonempty_homotopyEquiv_restrict_compl_of_contractible_link
     (hflag.linkRealizationHomeomorphRestrictNeighborSet v).contractibleSpace
+
 /-- **Flag Contractible-Neighborhood Vertex Removal on Restrictions**: if `K` is a flag complex,
 `v ∈ S`, and `(K.restrict {z ∈ S | K.oneSkeleton.Adj v z}).Realization` is contractible, then
 `(K.restrict S).Realization` is homotopy equivalent to `(K.restrict (S \ {v})).Realization`. -/

@@ -34,12 +34,15 @@ variable {n : ℕ}
 
 private local instance instNormedGradUR (m : ℕ) :
     NormedAddCommGroup (EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradUR (m : ℕ) :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedHessUR (m : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance instNormedSpaceHessUR (m : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) :=
@@ -314,12 +317,15 @@ variable {n : ℕ}
 
 private local instance instNormedGradUR2 (m : ℕ) :
     NormedAddCommGroup (EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedSpaceGradUR2 (m : ℕ) :
     NormedSpace ℝ (EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) := inferInstance
+
 private local instance instNormedHessUR2 (m : ℕ) :
     NormedAddCommGroup
       (EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) :=
   inferInstance
+
 private local instance instNormedSpaceHessUR2 (m : ℕ) :
     NormedSpace ℝ
       (EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) :=

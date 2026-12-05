@@ -123,23 +123,34 @@ private instance instCommRingDual {R : Type*} [CommRing R] : CommRing (Dual R) w
   intCast_negSucc n := Dual.ext (Int.cast_negSucc n) (show (0 : R) = -(0 : R) by ring)
 
 @[local simp] private lemma dual_fst_zero {R : Type*} [CommRing R] : (0 : Dual R).fst = 0 := rfl
+
 @[local simp] private lemma dual_snd_zero {R : Type*} [CommRing R] : (0 : Dual R).snd = 0 := rfl
+
 @[local simp] private lemma dual_fst_one {R : Type*} [CommRing R] : (1 : Dual R).fst = 1 := rfl
+
 @[local simp] private lemma dual_snd_one {R : Type*} [CommRing R] : (1 : Dual R).snd = 0 := rfl
+
 @[local simp] private lemma dual_fst_add {R : Type*} [CommRing R] (x y : Dual R) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[local simp] private lemma dual_snd_add {R : Type*} [CommRing R] (x y : Dual R) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[local simp] private lemma dual_fst_neg {R : Type*} [CommRing R] (x : Dual R) :
     (-x).fst = -x.fst := rfl
+
 @[local simp] private lemma dual_snd_neg {R : Type*} [CommRing R] (x : Dual R) :
     (-x).snd = -x.snd := rfl
+
 @[local simp] private lemma dual_fst_mul {R : Type*} [CommRing R] (x y : Dual R) :
     (x * y).fst = x.fst * y.fst := rfl
+
 @[local simp] private lemma dual_snd_mul {R : Type*} [CommRing R] (x y : Dual R) :
     (x * y).snd = x.fst * y.snd + x.snd * y.fst := rfl
+
 @[local simp] private lemma dual_fst_ite {R : Type*} (P : Prop) [Decidable P] (a b : Dual R) :
     (if P then a else b).fst = if P then a.fst else b.fst := apply_ite Dual.fst P a b
+
 @[local simp] private lemma dual_snd_ite {R : Type*} (P : Prop) [Decidable P] (a b : Dual R) :
     (if P then a else b).snd = if P then a.snd else b.snd := apply_ite Dual.snd P a b
 

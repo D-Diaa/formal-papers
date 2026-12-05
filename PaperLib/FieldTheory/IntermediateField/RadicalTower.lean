@@ -54,10 +54,12 @@ namespace Algebra
 class IsRadicalExtension (F E : Type*) [Field F] [Field E] [Algebra F E] : Prop where
   /-- `⊤` is a radical tower over `⊥` inside `IntermediateField F E`. -/
   isRadicalTower_bot_top : IntermediateField.IsRadicalTower (⊥ : IntermediateField F E) ⊤
+
 /-- Propositional unfolding equation for `Algebra.IsRadicalExtension`. -/
 lemma isRadicalExtension_def (F E : Type*) [Field F] [Field E] [Algebra F E] :
     IsRadicalExtension F E = IntermediateField.IsRadicalTower (⊥ : IntermediateField F E) ⊤ :=
   propext ⟨fun ⟨h⟩ ↦ h, fun h ↦ ⟨h⟩⟩
+
 /-- Unfolding equivalence for `Algebra.IsRadicalExtension`. -/
 @[simp, grind =] lemma isRadicalExtension_iff {F E : Type*} [Field F] [Field E] [Algebra F E] :
     IsRadicalExtension F E ↔ IntermediateField.IsRadicalTower (⊥ : IntermediateField F E) ⊤ :=
@@ -67,11 +69,13 @@ lemma isRadicalExtension_def (F E : Type*) [Field F] [Field E] [Algebra F E] :
 class IsQuadraticTowerExtension (F E : Type*) [Field F] [Field E] [Algebra F E] : Prop where
   /-- `⊤` is a quadratic tower over `⊥` inside `IntermediateField F E`. -/
   isQuadraticTower_bot_top : IntermediateField.IsQuadraticTower (⊥ : IntermediateField F E) ⊤
+
 /-- Propositional unfolding equation for `Algebra.IsQuadraticTowerExtension`. -/
 lemma isQuadraticTowerExtension_def (F E : Type*) [Field F] [Field E] [Algebra F E] :
     IsQuadraticTowerExtension F E =
       IntermediateField.IsQuadraticTower (⊥ : IntermediateField F E) ⊤ :=
   propext ⟨fun ⟨h⟩ ↦ h, fun h ↦ ⟨h⟩⟩
+
 /-- Unfolding equivalence for `Algebra.IsQuadraticTowerExtension`. -/
 @[simp, grind =] lemma isQuadraticTowerExtension_iff {F E : Type*} [Field F] [Field E]
     [Algebra F E] : IsQuadraticTowerExtension F E ↔
@@ -97,9 +101,11 @@ variable {F E : Type*} [Field F] [Field E] [Algebra F E]
 /-- `IsRadicalStep K L x n` states that `0 < n`, `x ^ n ∈ K`, and `L = K ⊔ F⟮x⟯`. -/
 def IsRadicalStep (K L : IntermediateField F E) (x : E) (n : ℕ) : Prop :=
   0 < n ∧ x ^ n ∈ K ∧ L = K ⊔ F⟮x⟯
+
 /-- Propositional unfolding equation for `IntermediateField.IsRadicalStep`. -/
 lemma isRadicalStep_def (K L : IntermediateField F E) (x : E) (n : ℕ) :
     IsRadicalStep K L x n = (0 < n ∧ x ^ n ∈ K ∧ L = K ⊔ F⟮x⟯) := rfl
+
 /-- Unfolding equivalence for `IntermediateField.IsRadicalStep`. -/
 @[simp, grind =] lemma isRadicalStep_iff {K L : IntermediateField F E} {x : E} {n : ℕ} :
     IsRadicalStep K L x n ↔ 0 < n ∧ x ^ n ∈ K ∧ L = K ⊔ F⟮x⟯ := Iff.rfl
@@ -107,9 +113,11 @@ lemma isRadicalStep_def (K L : IntermediateField F E) (x : E) (n : ℕ) :
 /-- `IsQuadraticStep K L x` states that `x ^ 2 ∈ K` and `L = K ⊔ F⟮x⟯`. -/
 def IsQuadraticStep (K L : IntermediateField F E) (x : E) : Prop :=
   x ^ 2 ∈ K ∧ L = K ⊔ F⟮x⟯
+
 /-- Propositional unfolding equation for `IntermediateField.IsQuadraticStep`. -/
 lemma isQuadraticStep_def (K L : IntermediateField F E) (x : E) :
     IsQuadraticStep K L x = (x ^ 2 ∈ K ∧ L = K ⊔ F⟮x⟯) := rfl
+
 /-- Unfolding equivalence for `IntermediateField.IsQuadraticStep`. -/
 @[simp, grind =] lemma isQuadraticStep_iff {K L : IntermediateField F E} {x : E} :
     IsQuadraticStep K L x ↔ x ^ 2 ∈ K ∧ L = K ⊔ F⟮x⟯ := Iff.rfl
@@ -130,11 +138,13 @@ def IsRadicalTowerChain {t : ℕ} (K L : IntermediateField F E)
     (M : Fin (t + 1) → IntermediateField F E) : Prop :=
   M 0 = K ∧ M (Fin.last t) = L ∧
     ∀ i : Fin t, ∃ x : E, ∃ n : ℕ, IsRadicalStep (M i.castSucc) (M i.succ) x n
+
 /-- Propositional unfolding equation for `IntermediateField.IsRadicalTowerChain`. -/
 lemma isRadicalTowerChain_def {t : ℕ} (K L : IntermediateField F E)
     (M : Fin (t + 1) → IntermediateField F E) :
     IsRadicalTowerChain K L M = (M 0 = K ∧ M (Fin.last t) = L ∧
       ∀ i : Fin t, ∃ x : E, ∃ n : ℕ, IsRadicalStep (M i.castSucc) (M i.succ) x n) := rfl
+
 /-- Unfolding equivalence for `IntermediateField.IsRadicalTowerChain`. -/
 @[simp, grind =] lemma isRadicalTowerChain_iff {t : ℕ} {K L : IntermediateField F E}
     {M : Fin (t + 1) → IntermediateField F E} :
@@ -147,11 +157,13 @@ def IsQuadraticTowerChain {t : ℕ} (K L : IntermediateField F E)
     (M : Fin (t + 1) → IntermediateField F E) : Prop :=
   M 0 = K ∧ M (Fin.last t) = L ∧
     ∀ i : Fin t, ∃ x : E, IsQuadraticStep (M i.castSucc) (M i.succ) x
+
 /-- Propositional unfolding equation for `IntermediateField.IsQuadraticTowerChain`. -/
 lemma isQuadraticTowerChain_def {t : ℕ} (K L : IntermediateField F E)
     (M : Fin (t + 1) → IntermediateField F E) :
     IsQuadraticTowerChain K L M = (M 0 = K ∧ M (Fin.last t) = L ∧
       ∀ i : Fin t, ∃ x : E, IsQuadraticStep (M i.castSucc) (M i.succ) x) := rfl
+
 /-- Unfolding equivalence for `IntermediateField.IsQuadraticTowerChain`. -/
 @[simp, grind =] lemma isQuadraticTowerChain_iff {t : ℕ} {K L : IntermediateField F E}
     {M : Fin (t + 1) → IntermediateField F E} :
@@ -163,6 +175,7 @@ theorem IsQuadraticTowerChain.isRadicalTowerChain {t : ℕ} {K L : IntermediateF
     {M : Fin (t + 1) → IntermediateField F E} (h : IsQuadraticTowerChain K L M) :
     IsRadicalTowerChain K L M :=
   ⟨h.1, h.2.1, fun i ↦ let ⟨x, hx⟩ := h.2.2 i; ⟨x, 2, hx.isRadicalStep⟩⟩
+
 private lemma exists_snoc_chain (P : IntermediateField F E → IntermediateField F E → Prop)
     {K N L : IntermediateField F E} {t : ℕ} {M : Fin (t + 1) → IntermediateField F E}
     (h0 : M 0 = K) (hlast : M (Fin.last t) = N)
@@ -176,6 +189,7 @@ private lemma exists_snoc_chain (P : IntermediateField F E → IntermediateField
   rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
   · simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using hstep j
   · simpa only [Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc, hlast] using hNL
+
 private lemma tower_of_chain (T P : IntermediateField F E → IntermediateField F E → Prop)
     (hrefl : ∀ K, T K K) (hstepT : ∀ {K N L}, T K N → P N L → T K L) :
     ∀ {t : ℕ} {K L : IntermediateField F E} (M : Fin (t + 1) → IntermediateField F E),
@@ -400,9 +414,11 @@ theorem comap_val_sup_adjoin_singleton {P M : IntermediateField F E} {x : E}
   rw [map_val_comap_val_eq_of_le hle, IntermediateField.map_sup, map_val_comap_val_eq_of_le hPM,
     IntermediateField.adjoin_map, Set.image_singleton]
   rfl
+
 private lemma comap_val_self_eq_top (M : IntermediateField F E) :
     M.comap M.val = (⊤ : IntermediateField F M) := by
   ext y; exact ⟨fun _ ↦ trivial, fun _ ↦ y.2⟩
+
 private lemma comap_val_bot_eq_bot (M : IntermediateField F E) :
     (⊥ : IntermediateField F E).comap M.val = ⊥ :=
   map_injective M.val (by rw [map_val_comap_val_eq_of_le bot_le, IntermediateField.map_bot])
@@ -494,6 +510,7 @@ theorem IsQuadraticTower.restrictScalars {K : IntermediateField F E}
   induction h with
   | refl => exact .refl
   | step x hx _ ih => rw [restrictScalars_sup_adjoin]; exact .step x hx ih
+
 private lemma extendScalars_sup_adjoin_simple {K N : IntermediateField F E} (hKN : K ≤ N) (x : E) :
     IntermediateField.extendScalars (hKN.trans (le_sup_left (b := F⟮x⟯))) =
       IntermediateField.extendScalars hKN ⊔ K⟮x⟯ :=
@@ -701,6 +718,7 @@ theorem exists_algHom_extend_of_finiteDimensional [IsAlgClosed E']
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : IsScalarTower F L₁ E' := IsScalarTower.of_algebraMap_eq fun x ↦ (f.commutes x).symm
   exact ⟨ψ_L₁.restrictScalars F, fun x ↦ ψ_L₁.commutes x⟩
+
 private lemma exists_algHom_map_comap_and_le [IsAlgClosed E']
     {K₁ L₁ M : IntermediateField F E} {K₂ L₂ : IntermediateField F E'}
     (hKL₁ : K₁ ≤ L₁) (f : L₁ →ₐ[F] E')

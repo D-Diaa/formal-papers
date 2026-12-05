@@ -26,42 +26,51 @@ namespace InformationTheory
 section PrivateHelpers
 private lemma pmf_toReal_eq_zero {α : Type*} (p : PMF α) (a : α) :
     (p a).toReal = 0 ↔ p a = 0 := by simp [ENNReal.toReal_eq_zero_iff, p.apply_ne_top a]
+
 private lemma pYH_eq_zero_fst {Y H : Type*} {pYH : PMF (Y × H)} {y : Y}
     (hy : pYH.map Prod.fst y = 0) (h : H) : pYH (y, h) = 0 := by
   classical
   rw [PMF.map_apply, tsum_eq_zero_iff] at hy; simpa using hy (y, h)
+
 private lemma pYH_eq_zero_snd {Y H : Type*} {pYH : PMF (Y × H)} {h : H}
     (hh : pYH.map Prod.snd h = 0) (y : Y) : pYH (y, h) = 0 := by
   classical
   rw [PMF.map_apply, tsum_eq_zero_iff] at hh; simpa using hh (y, h)
+
 private lemma pYH_toReal_eq_zero_prod {Y H : Type*} (pYH : PMF (Y × H)) {y : Y} {h : H}
     (h0 : (pYH.map Prod.fst y).toReal * (pYH.map Prod.snd h).toReal = 0) :
     (pYH (y, h)).toReal = 0 := by
   rcases mul_eq_zero.1 h0 with hy | hh
   · simp [pYH_eq_zero_fst ((pmf_toReal_eq_zero _ _).1 hy) h]
   · simp [pYH_eq_zero_snd ((pmf_toReal_eq_zero _ _).1 hh) y]
+
 private lemma pYH_pos_parts {Y H : Type*} (pYH : PMF (Y × H)) {y : Y} {h : H}
     (hyh : pYH (y, h) ≠ 0) : 0 < (pYH (y, h)).toReal ∧
       0 < (pYH.map Prod.fst y).toReal ∧ 0 < (pYH.map Prod.snd h).toReal :=
   ⟨ENNReal.toReal_pos hyh (pYH.apply_ne_top _),
     ENNReal.toReal_pos (fun h0 ↦ hyh (pYH_eq_zero_fst h0 h)) ((pYH.map Prod.fst).apply_ne_top _),
     ENNReal.toReal_pos (fun h0 ↦ hyh (pYH_eq_zero_snd h0 y)) ((pYH.map Prod.snd).apply_ne_top _)⟩
+
 private lemma channelOutputPMF_supp_of_supp {X H : Type*} {pX : PMF X} {q : DiscreteChannel X H}
     {r : PMF H} (hsupp : ∀ x h, pX x ≠ 0 → q x h ≠ 0 → r h ≠ 0) (h : H)
     (hm : channelOutputPMF pX q h ≠ 0) : r h ≠ 0 := by
   rw [channelOutputPMF_def, PMF.bind_apply, ne_eq, tsum_eq_zero_iff] at hm; push Not at hm
   obtain ⟨x, hx⟩ := hm; exact hsupp x h (left_ne_zero_of_mul hx) (right_ne_zero_of_mul hx)
+
 private lemma channelOutputPMF_toReal_eq_zero {X H : Type*} {pX : PMF X}
     {q : DiscreteChannel X H} {r : PMF H} (hsupp : ∀ x h, pX x ≠ 0 → q x h ≠ 0 → r h ≠ 0)
     {h : H} (hr0 : (r h).toReal = 0) : (channelOutputPMF pX q h).toReal = 0 :=
   (pmf_toReal_eq_zero _ h).2 <| by_contra fun hm ↦
     channelOutputPMF_supp_of_supp hsupp h hm ((pmf_toReal_eq_zero r h).1 hr0)
+
 private lemma sum_prod_weight_eq_one {α : Type*} [Fintype α] (n : ℕ) {w : α → ℝ}
     (hw : ∑ a : α, w a = 1) : ∑ y : Fin n → α, ∏ j : Fin n, w (y j) = 1 := by
   rw [← Fintype.prod_sum fun _ a ↦ w a]; simp [hw]
+
 private lemma infoNCE_den_pos {Y H : Type*} (f : Y → H → ℝ) (hf : ∀ y h, 0 < f y h) {n : ℕ}
     (y₀ : Y) (yneg : Fin n → Y) (h : H) : 0 < f y₀ h + ∑ j : Fin n, f (yneg j) h :=
   add_pos_of_pos_of_nonneg (hf y₀ h) (Finset.sum_nonneg fun j _ ↦ (hf (yneg j) h).le)
+
 private lemma infoNCE_Z_pos {Y H : Type*} [Fintype Y] (pYH : PMF (Y × H)) (f : Y → H → ℝ)
     (hf : ∀ y h, 0 < f y h) {n : ℕ} (h : H) (yneg : Fin n → Y) : 0 < ∑ y₀ : Y,
       (pYH.map Prod.fst y₀).toReal * (f y₀ h / (f y₀ h + ∑ j : Fin n, f (yneg j) h)) := by
@@ -70,6 +79,7 @@ private lemma infoNCE_Z_pos {Y H : Type*} [Fintype Y] (pYH : PMF (Y × H)) (f : 
     (div_pos (hf y h) (infoNCE_den_pos f hf y yneg h)).le) ⟨y₀, Finset.mem_univ _,
     mul_pos (ENNReal.toReal_pos hy₀ ((pYH.map Prod.fst).apply_ne_top _))
       (div_pos (hf y₀ h) (infoNCE_den_pos f hf y₀ yneg h))⟩
+
 private lemma sum_prod_channel_eq_one {A B : Type*} [Fintype A] [Fintype B] (p : PMF A)
     (W : A → PMF B) : ∑ z : A × B, (p z.1).toReal * (W z.1 z.2).toReal = 1 := by
   rw [Fintype.sum_prod_type]; simp_rw [← Finset.mul_sum, (W _).sum_toReal_eq_one, mul_one]
@@ -83,15 +93,18 @@ variable {X H : Type*}
 @[expose] def vibCompressionBound [Fintype X] [Fintype H]
     (pX : PMF X) (q : DiscreteChannel X H) (r : PMF H) : ℝ :=
   ∑ x : X, (pX x).toReal * discreteKLDiv (fun h ↦ (q x h).toReal) (fun h ↦ (r h).toReal)
+
 /-- Definitional unfolding of `vibCompressionBound`. -/
 lemma vibCompressionBound_def [Fintype X] [Fintype H] (pX : PMF X) (q : DiscreteChannel X H)
     (r : PMF H) : vibCompressionBound pX q r = ∑ x : X, (pX x).toReal *
       discreteKLDiv (fun h ↦ (q x h).toReal) (fun h ↦ (r h).toReal) := rfl
+
 /-- Evaluating `vibCompressionBound` at `channelOutputPMF pX q` gives `channelMutualInfoNat`. -/
 @[simp] theorem vibCompressionBound_channelOutputPMF [Fintype X] [Fintype H]
     (pX : PMF X) (q : DiscreteChannel X H) :
     vibCompressionBound pX q (channelOutputPMF pX q) = channelMutualInfoNat pX q :=
   (channelMutualInfoNat_eq_sum_discreteKLDiv pX q).symm
+
 /-- Excess KL identity: `vibCompressionBound pX q r - I(pX, q) = D_KL(pX q ‖ r)`. -/
 theorem vibCompressionBound_sub_channelMutualInfoNat_eq [Fintype X] [Fintype H]
     (pX : PMF X) (q : DiscreteChannel X H) (r : PMF H)
@@ -103,6 +116,7 @@ theorem vibCompressionBound_sub_channelMutualInfoNat_eq [Fintype X] [Fintype H]
     ← rdLagrangian_zero_beta pX (fun _ _ ↦ 0) q]
   exact baObjective_sub_rdLagrangian_eq_discreteKLDiv pX _ 0 q r
     (channelOutputPMF_supp_of_supp hsupp)
+
 /-- Variational IB compression upper bound: `channelMutualInfoNat pX q ≤ vibCompressionBound`. -/
 theorem channelMutualInfoNat_le_vibCompressionBound [Fintype X] [Fintype H]
     (pX : PMF X) (q : DiscreteChannel X H) (r : PMF H)
@@ -112,6 +126,7 @@ theorem channelMutualInfoNat_le_vibCompressionBound [Fintype X] [Fintype H]
     (fun _ ↦ ENNReal.toReal_nonneg) (fun _ ↦ ENNReal.toReal_nonneg)
     (channelOutputPMF pX q).sum_toReal_eq_one r.sum_toReal_eq_one
     (fun _ ↦ channelOutputPMF_toReal_eq_zero hsupp)]
+
 /-- Equality in `channelMutualInfoNat_le_vibCompressionBound` holds iff `r = channelOutputPMF`. -/
 theorem vibCompressionBound_eq_channelMutualInfoNat_iff [Fintype X] [Fintype H]
     (pX : PMF X) (q : DiscreteChannel X H) (r : PMF H)
@@ -132,16 +147,19 @@ variable {Y H : Type*}
 @[expose] def ibJointMutualInfo [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) : ℝ :=
   ∑ y : Y, ∑ h : H, (pYH (y, h)).toReal *
     Real.log ((pYH (y, h)).toReal / ((pYH.map Prod.fst y).toReal * (pYH.map Prod.snd h).toReal))
+
 /-- Definitional unfolding of `ibJointMutualInfo`. -/
 lemma ibJointMutualInfo_def [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) :
     ibJointMutualInfo pYH = ∑ y : Y, ∑ h : H, (pYH (y, h)).toReal *
       Real.log ((pYH (y, h)).toReal /
         ((pYH.map Prod.fst y).toReal * (pYH.map Prod.snd h).toReal)) := rfl
+
 /-- `ibJointMutualInfo pYH` equals the discrete KL divergence from the product of marginals. -/
 theorem ibJointMutualInfo_eq_discreteKLDiv [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) :
     ibJointMutualInfo pYH = discreteKLDiv (fun z : Y × H ↦ (pYH z).toReal)
       (fun z : Y × H ↦ (pYH.map Prod.fst z.1).toReal * (pYH.map Prod.snd z.2).toReal) := by
   rw [ibJointMutualInfo_def, discreteKLDiv_eq_sum, Fintype.sum_prod_type]
+
 /-- Nonnegativity of `ibJointMutualInfo pYH`. -/
 theorem ibJointMutualInfo_nonneg [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) :
     0 ≤ ibJointMutualInfo pYH :=
@@ -149,6 +167,7 @@ theorem ibJointMutualInfo_nonneg [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) :
     (fun _ ↦ mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) pYH.sum_toReal_eq_one
     (sum_prod_channel_eq_one (pYH.map Prod.fst) (fun _ ↦ pYH.map Prod.snd))
     (fun _ hz ↦ pYH_toReal_eq_zero_prod pYH hz)
+
 /-- Bridge between measure-theoretic `mutualInfo pYH.toMeasure` and `ibJointMutualInfo pYH`. -/
 theorem toReal_mutualInfo_eq_ibJointMutualInfo [Fintype Y] [Fintype H] [MeasurableSpace Y]
     [MeasurableSingletonClass Y] [MeasurableSpace H] [MeasurableSingletonClass H]
@@ -173,6 +192,7 @@ theorem toReal_mutualInfo_eq_ibJointMutualInfo [Fintype Y] [Fintype H] [Measurab
     rw [Real.log_div hP.ne' (mt (hPK y h) hP.ne')]; ring
   simp only [Measure.real, measure_univ, ENNReal.toReal_one] at hkl
   rw [hkl, add_sub_cancel_right, hrel, ENNReal.toReal_ofReal (ibJointMutualInfo_nonneg pYH)]
+
 /-- Swapping coordinates preserves `ibJointMutualInfo`. -/
 @[simp] theorem ibJointMutualInfo_map_swap [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) :
     ibJointMutualInfo (pYH.map Prod.swap) = ibJointMutualInfo pYH := by
@@ -187,6 +207,7 @@ theorem toReal_mutualInfo_eq_ibJointMutualInfo [Fintype Y] [Fintype H] [Measurab
   rw [hswap, show (pYH.map Prod.swap).map Prod.fst = pYH.map Prod.snd by rw [PMF.map_comp]; rfl,
     show (pYH.map Prod.swap).map Prod.snd = pYH.map Prod.fst by rw [PMF.map_comp]; rfl,
     mul_comm (pYH.map Prod.snd h).toReal]
+
 /-- Specialization of `ibJointMutualInfo` to `ibDecoderJoint pXY q` gives
 `ibRelevanceMutualInfo`. -/
 @[simp] theorem ibJointMutualInfo_ibDecoderJoint {X : Type*} [Fintype Y] [Fintype H]
@@ -194,31 +215,38 @@ theorem toReal_mutualInfo_eq_ibJointMutualInfo [Fintype Y] [Fintype H] [Measurab
     ibJointMutualInfo (ibDecoderJoint pXY q) = ibRelevanceMutualInfo pXY q := by
   rw [ibJointMutualInfo_def, ibRelevanceMutualInfo_def, map_fst_ibDecoderJoint,
     map_snd_ibDecoderJoint]
+
 /-- InfoNCE cross-entropy loss with one positive `(y₀, h) ~ pYH` and `n` negatives from `pY`. -/
 @[expose] def infoNCELoss [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ) (n : ℕ) :
     ℝ := ∑ h : H, ∑ y₀ : Y, (pYH (y₀, h)).toReal * ∑ yneg : Fin n → Y,
   (∏ j : Fin n, (pYH.map Prod.fst (yneg j)).toReal) *
     (-Real.log (f y₀ h / (f y₀ h + ∑ j : Fin n, f (yneg j) h)))
+
 /-- Definitional unfolding of `infoNCELoss`. -/
 lemma infoNCELoss_def [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ) (n : ℕ) :
     infoNCELoss pYH f n = ∑ h : H, ∑ y₀ : Y, (pYH (y₀, h)).toReal * ∑ yneg : Fin n → Y,
       (∏ j : Fin n, (pYH.map Prod.fst (yneg j)).toReal) *
         (-Real.log (f y₀ h / (f y₀ h + ∑ j : Fin n, f (yneg j) h))) := rfl
+
 /-- Multi-sample InfoNCE lower bound `log(n + 1) - infoNCELoss pYH f n` at batch size `n + 1`. -/
 @[expose] def infoNCE [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ) (n : ℕ) : ℝ :=
   Real.log (n + 1 : ℝ) - infoNCELoss pYH f n
+
 /-- Definitional unfolding of `infoNCE`. -/
 lemma infoNCE_def [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ) (n : ℕ) :
     infoNCE pYH f n = Real.log (n + 1 : ℝ) - infoNCELoss pYH f n := rfl
+
 /-- At batch size `B = 1` (`n = 0`), `infoNCELoss pYH f 0 = 0`. -/
 @[simp] theorem infoNCELoss_zero_eq_zero [Fintype Y] [Fintype H] (pYH : PMF (Y × H))
     (f : Y → H → ℝ) : infoNCELoss pYH f 0 = 0 := by
   rw [infoNCELoss_def]; exact Finset.sum_eq_zero fun h _ ↦ Finset.sum_eq_zero fun y₀ _ ↦
     mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ mul_eq_zero_of_right _
       (by by_cases hf0 : f y₀ h = 0 <;> simp [hf0]))
+
 /-- At batch size `B = 1` (`n = 0`), `infoNCE pYH f 0 = 0`. -/
 @[simp] theorem infoNCE_zero_eq_zero [Fintype Y] [Fintype H] (pYH : PMF (Y × H))
     (f : Y → H → ℝ) : infoNCE pYH f 0 = 0 := by simp [infoNCE_def]
+
 /-- For a positive critic `f`, `infoNCELoss pYH f n` is nonnegative. -/
 theorem infoNCELoss_nonneg [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ)
     (hf : ∀ y h, 0 < f y h) (n : ℕ) : 0 ≤ infoNCELoss pYH f n :=
@@ -227,10 +255,12 @@ theorem infoNCELoss_nonneg [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y �
       (neg_nonneg.2 (Real.log_nonpos (div_pos (hf _ _) (infoNCE_den_pos f hf y₀ yneg h)).le
         ((div_le_one (infoNCE_den_pos f hf y₀ yneg h)).2
           (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ (hf _ _).le)))))
+
 /-- `infoNCE pYH f n` is bounded above by `Real.log (n + 1 : ℝ)`. -/
 theorem infoNCE_le_log_succ [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ)
     (hf : ∀ y h, 0 < f y h) (n : ℕ) : infoNCE pYH f n ≤ Real.log (n + 1 : ℝ) := by
   rw [infoNCE_def]; linarith [infoNCELoss_nonneg pYH f hf n]
+
 /-- Batch-mean log-ratio form of `infoNCE` for a positive critic `f`. -/
 theorem infoNCE_eq_sum_log_div_mean [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) (f : Y → H → ℝ)
     (hf : ∀ y h, 0 < f y h) (n : ℕ) : infoNCE pYH f n = ∑ h : H, ∑ y₀ : Y, (pYH (y₀, h)).toReal *
@@ -556,14 +586,17 @@ theorem tendsto_infoNCE [Fintype Y] [Fintype H] (pYH : PMF (Y × H)) {f : Y → 
 /-- Optimal density-ratio critic $f^\star(y, h) = p_{YH}(y, h) / (p_Y(y)\, p_H(h))$. -/
 @[expose] def fStar (pYH : PMF (Y × H)) (y : Y) (h : H) : ℝ :=
   (pYH (y, h)).toReal / ((pYH.map Prod.fst y).toReal * (pYH.map Prod.snd h).toReal)
+
 /-- Definitional unfolding of `fStar`. -/
 lemma fStar_def (pYH : PMF (Y × H)) (y : Y) (h : H) : fStar pYH y h =
     (pYH (y, h)).toReal / ((pYH.map Prod.fst y).toReal * (pYH.map Prod.snd h).toReal) := rfl
+
 /-- Strict positivity of `fStar pYH` whenever `pYH` has full support. -/
 theorem fStar_pos {pYH : PMF (Y × H)} (hpos : ∀ z : Y × H, 0 < (pYH z).toReal) (y : Y) (h : H) :
     0 < fStar pYH y h := by
   obtain ⟨h0, hy, hh⟩ := pYH_pos_parts pYH ((pmf_toReal_eq_zero pYH (y, h)).not.1 (hpos _).ne')
   exact div_pos h0 (mul_pos hy hh)
+
 /-- Marginal normalization `∑ y, (pYH.map Prod.fst y).toReal * fStar pYH y h = 1`. -/
 theorem sum_toReal_mul_fStar [Fintype Y] {pYH : PMF (Y × H)}
     (hpos : ∀ z : Y × H, 0 < (pYH z).toReal) (h : H) :
@@ -577,6 +610,7 @@ theorem sum_toReal_mul_fStar [Fintype Y] {pYH : PMF (Y × H)}
   rw [show ∑ y : Y, (pYH (y, h)).toReal = (pYH.map Prod.snd h).toReal by
     rw [pYH.map_snd_apply_fintype, ENNReal.toReal_sum fun y _ ↦ pYH.apply_ne_top (y, h)],
     div_self hh_p.ne']
+
 /-- Asymptotic tightness of InfoNCE at `fStar`:
 `infoNCE pYH (fStar pYH) n → ibJointMutualInfo pYH`. -/
 theorem tendsto_infoNCE_fStar [Fintype Y] [Fintype H]
@@ -594,16 +628,19 @@ variable {X Y H : Type*}
 @[expose] def vibLagrangian [Fintype X] [Fintype Y] [Fintype H] (pXY : PMF (X × Y))
     (q : DiscreteChannel X H) (r : PMF H) (f : H → Y → ℝ) (n : ℕ) (β : ℝ) : ℝ :=
   vibCompressionBound (ibSourcePMF pXY) q r - β * infoNCE (ibDecoderJoint pXY q) f n
+
 /-- Definitional unfolding of `vibLagrangian`. -/
 lemma vibLagrangian_def [Fintype X] [Fintype Y] [Fintype H] (pXY : PMF (X × Y))
     (q : DiscreteChannel X H) (r : PMF H) (f : H → Y → ℝ) (n : ℕ) (β : ℝ) :
     vibLagrangian pXY q r f n β =
       vibCompressionBound (ibSourcePMF pXY) q r - β * infoNCE (ibDecoderJoint pXY q) f n := rfl
+
 /-- At batch size `B = 1` (`n = 0`), `vibLagrangian` reduces to `vibCompressionBound`. -/
 @[simp] theorem vibLagrangian_zero [Fintype X] [Fintype Y] [Fintype H] (pXY : PMF (X × Y))
     (q : DiscreteChannel X H) (r : PMF H) (f : H → Y → ℝ) (β : ℝ) :
     vibLagrangian pXY q r f 0 β = vibCompressionBound (ibSourcePMF pXY) q r := by
   simp [vibLagrangian_def]
+
 /-- Combined VIB Lagrangian upper bound for `β ≥ 0` and supporting prior `r`. -/
 theorem ibLagrangian_le_vibLagrangian [Fintype X] [Fintype Y] [Fintype H] (pXY : PMF (X × Y))
     (q : DiscreteChannel X H) (r : PMF H) (f : H → Y → ℝ) (n : ℕ) (β : ℝ)
@@ -614,6 +651,7 @@ theorem ibLagrangian_le_vibLagrangian [Fintype X] [Fintype Y] [Fintype H] (pXY :
   linarith [channelMutualInfoNat_le_vibCompressionBound (ibSourcePMF pXY) q r hsupp,
     mul_le_mul_of_nonneg_left ((ibJointMutualInfo_ibDecoderJoint pXY q).symm ▸
       infoNCE_le_ibJointMutualInfo (ibDecoderJoint pXY q) f hf n) hβ]
+
 /-- Asymptotic limit of `vibLagrangian` at the optimal critic `fStar (ibDecoderJoint pXY q)`. -/
 theorem tendsto_vibLagrangian_fStar [Fintype X] [Fintype Y] [Fintype H] (pXY : PMF (X × Y))
     (q : DiscreteChannel X H) (r : PMF H) (β : ℝ)
@@ -622,16 +660,19 @@ theorem tendsto_vibLagrangian_fStar [Fintype X] [Fintype Y] [Fintype H] (pXY : P
       (𝓝 (vibCompressionBound (ibSourcePMF pXY) q r - β * ibRelevanceMutualInfo pXY q)) := by
   have hnce := tendsto_infoNCE_fStar hpos; rw [ibJointMutualInfo_ibDecoderJoint] at hnce
   simpa [vibLagrangian_def] using tendsto_const_nhds.sub (tendsto_const_nhds.mul hnce)
+
 /-- Textbook $\beta$-VAE objective (negative $\beta$-ELBO averaged over `pX`). -/
 @[expose] def betaVaeObjective [Fintype X] [Fintype H] (pX : PMF X) (q : DiscreteChannel X H)
     (r : PMF H) (s : DiscreteChannel H X) (β : ℝ) : ℝ :=
   (∑ x : X, ∑ h : H, (pX x).toReal * (q x h).toReal * (-Real.log (s h x).toReal)) +
     β * vibCompressionBound pX q r
+
 /-- Definitional unfolding of `betaVaeObjective`. -/
 lemma betaVaeObjective_def [Fintype X] [Fintype H] (pX : PMF X) (q : DiscreteChannel X H)
     (r : PMF H) (s : DiscreteChannel H X) (β : ℝ) : betaVaeObjective pX q r s β =
       (∑ x : X, ∑ h : H, (pX x).toReal * (q x h).toReal * (-Real.log (s h x).toReal)) +
         β * vibCompressionBound pX q r := rfl
+
 /-- Exact ELBO KL-gap identity at `β = 1` under support dominance on `r` and `s`. -/
 theorem betaVaeObjective_one_sub_entropy_eq [Fintype X] [Fintype H] (pX : PMF X)
     (q : DiscreteChannel X H) (r : PMF H) (s : DiscreteChannel H X)
@@ -657,6 +698,7 @@ theorem betaVaeObjective_one_sub_entropy_eq [Fintype X] [Fintype H] (pX : PMF X)
   rw [Real.log_div hqh_p.ne' hrh_p.ne', Real.log_div (mul_pos hpx_p hqh_p).ne'
     (mul_pos hrh_p hsh_p).ne', Real.log_mul hpx_p.ne' hqh_p.ne',
     Real.log_mul hrh_p.ne' hsh_p.ne']; ring
+
 /-- Exact ELBO entropy lower bound at `β = 1`: `H(pX) ≤ betaVaeObjective pX q r s 1`. -/
 theorem pmfShannonEntropyReal_le_betaVaeObjective_one [Fintype X] [Fintype H] (pX : PMF X)
     (q : DiscreteChannel X H) (r : PMF H) (s : DiscreteChannel H X)
@@ -672,6 +714,7 @@ theorem pmfShannonEntropyReal_le_betaVaeObjective_one [Fintype X] [Fintype H] (p
         (left_ne_zero_of_mul hnz)) ((pmf_toReal_eq_zero _ _).not.1 (right_ne_zero_of_mul hnz))))
       ((pmf_toReal_eq_zero (s h) x).not.2 (hsuppS x h ((pmf_toReal_eq_zero _ _).not.1
         (left_ne_zero_of_mul hnz)) ((pmf_toReal_eq_zero _ _).not.1 (right_ne_zero_of_mul hnz))))]
+
 /-- Comparison between autoencoding IB Lagrangian and $\beta$-VAE objective for `0 < β`. -/
 theorem ibLagrangian_self_le_betaVaeObjective [Fintype X] [Fintype H] (pX : PMF X)
     (q : DiscreteChannel X H) (r : PMF H) (s : DiscreteChannel H X) {β : ℝ} (hβ : 0 < β)
@@ -719,11 +762,13 @@ section VIBWitness
   PMF.ofFintype (fun h : Fin 2 ↦ ENNReal.ofReal (if h = 0 then 2 / 3 else 1 / 3)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by split_ifs <;> norm_num), Fin.sum_univ_two]
     norm_num)
+
 /-- Definitional unfolding of `vibWitnessPrior`. -/
 lemma vibWitnessPrior_def : vibWitnessPrior = PMF.ofFintype
     (fun h : Fin 2 ↦ ENNReal.ofReal (if h = 0 then 2 / 3 else 1 / 3)) (by
       rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by split_ifs <;> norm_num), Fin.sum_univ_two]
       norm_num) := rfl
+
 /-- Non-degenerate `Fin 2 × Fin 2` VIB witness verifying strict compression, InfoNCE, Lagrangian,
 and ELBO inequalities at `B = 1` and `B = 2`. -/
 theorem vibWitness_strict_bounds :

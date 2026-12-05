@@ -231,12 +231,16 @@ variable (C : Type u) [Category.{v} C] [MonoidalCategory C] [BraidedCategory C]
 
 /-- Definitional agreement of `centerEmbedPos C` with `Center.ofBraided C`. -/
 theorem centerEmbedPos_def : centerEmbedPos C = Center.ofBraided C := by rfl
+
 variable {C} in @[simp] theorem centerEmbedPos_obj_fst (X : C) : ((centerEmbedPos C).obj X).1 = X :=
   by rfl
+
 variable {C} in @[simp] theorem centerEmbedPos_obj_β_hom (X U : C) :
     (((centerEmbedPos C).obj X).2.β U).hom = (β_ X U).hom := by rfl
+
 variable {C} in @[simp] theorem centerEmbedPos_obj_β_inv (X U : C) :
     (((centerEmbedPos C).obj X).2.β U).inv = (β_ X U).inv := by rfl
+
 variable {C} in @[simp] theorem centerEmbedPos_map_f {X Y : C} (f : X ⟶ Y) :
     ((centerEmbedPos C).map f).f = f := by rfl
 
@@ -258,10 +262,13 @@ instance instMonoidalCenterEmbedPos : (centerEmbedPos C).Monoidal :=
 
 @[simp] theorem centerEmbedPos_ε_f : (Functor.LaxMonoidal.ε (centerEmbedPos C)).f = 𝟙 (𝟙_ C) :=
   Center.ofBraided_ε_f C
+
 @[simp] theorem centerEmbedPos_η_f : (Functor.OplaxMonoidal.η (centerEmbedPos C)).f = 𝟙 (𝟙_ C) :=
   Center.ofBraided_η_f C
+
 variable {C} in @[simp] theorem centerEmbedPos_μ_f (X Y : C) :
     (Functor.LaxMonoidal.μ (centerEmbedPos C) X Y).f = 𝟙 (X ⊗ Y) := Center.ofBraided_μ_f X Y
+
 variable {C} in @[simp] theorem centerEmbedPos_δ_f (X Y : C) :
     (Functor.OplaxMonoidal.δ (centerEmbedPos C) X Y).f = 𝟙 (X ⊗ Y) := Center.ofBraided_δ_f X Y
 
@@ -281,12 +288,16 @@ instance instBraidedCenterEmbedPos : (centerEmbedPos C).Braided where
 /-- Definitional factorization of `centerEmbedRev C` through `Center.ofReverseBraided C`. -/
 theorem centerEmbedRev_def :
     centerEmbedRev C = BraidedRev.unrevFunctor C ⋙ Center.ofReverseBraided C := by rfl
+
 variable {C} in @[simp] theorem centerEmbedRev_obj_fst (Y : BraidedRev C) :
     ((centerEmbedRev C).obj Y).1 = Y.unrev := by rfl
+
 variable {C} in @[simp] theorem centerEmbedRev_obj_β_hom (Y : BraidedRev C) (U : C) :
     (((centerEmbedRev C).obj Y).2.β U).hom = (β_ U Y.unrev).inv := by rfl
+
 variable {C} in @[simp] theorem centerEmbedRev_obj_β_inv (Y : BraidedRev C) (U : C) :
     (((centerEmbedRev C).obj Y).2.β U).inv = (β_ U Y.unrev).hom := by rfl
+
 variable {C} in @[simp] theorem centerEmbedRev_map_f {Y₁ Y₂ : BraidedRev C} (f : Y₁ ⟶ Y₂) :
     ((centerEmbedRev C).map f).f = f := by rfl
 
@@ -308,11 +319,14 @@ instance instMonoidalCenterEmbedRev : (centerEmbedRev C).Monoidal :=
 
 @[simp] theorem centerEmbedRev_ε_f : (Functor.LaxMonoidal.ε (centerEmbedRev C)).f = 𝟙 (𝟙_ C) :=
   Category.id_comp (𝟙 (𝟙_ C))
+
 @[simp] theorem centerEmbedRev_η_f : (Functor.OplaxMonoidal.η (centerEmbedRev C)).f = 𝟙 (𝟙_ C) :=
   Category.id_comp (𝟙 (𝟙_ C))
+
 variable {C} in @[simp] theorem centerEmbedRev_μ_f (X Y : BraidedRev C) :
     (Functor.LaxMonoidal.μ (centerEmbedRev C) X Y).f = 𝟙 (X.unrev ⊗ Y.unrev) :=
   Category.id_comp (𝟙 (X.unrev ⊗ Y.unrev))
+
 variable {C} in @[simp] theorem centerEmbedRev_δ_f (X Y : BraidedRev C) :
     (Functor.OplaxMonoidal.δ (centerEmbedRev C) X Y).f = 𝟙 (X.unrev ⊗ Y.unrev) :=
   Category.id_comp (𝟙 (X.unrev ⊗ Y.unrev))

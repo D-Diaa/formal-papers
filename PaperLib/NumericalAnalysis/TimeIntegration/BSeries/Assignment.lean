@@ -212,6 +212,7 @@ private lemma natCast_multinomial_eq {n : ℕ} (k : Fin n → ℕ) :
 private def graftBranchSlice {ι : Type*} {V : ι → Type*} [∀ i, Fintype (V i)]
     (W : Finset (Unit ⊕ Σ i : ι, V i)) (i : ι) : Finset (V i) := by
   classical exact Finset.univ.filter fun v ↦ Sum.inr ⟨i, v⟩ ∈ W
+
 private lemma mem_graftBranchSlice {ι : Type*} {V : ι → Type*} [∀ i, Fintype (V i)]
     {W : Finset (Unit ⊕ Σ i : ι, V i)} {i : ι} {v : V i} :
     v ∈ graftBranchSlice W i ↔ Sum.inr ⟨i, v⟩ ∈ W := by classical simp [graftBranchSlice]
@@ -869,14 +870,17 @@ theorem nonempty_treeAssignments_iff_le {n' n : ℕ} (t' : Fin n' → RootedTree
 def butcherMul (a b : BSeriesMap) : BSeriesMap
   | none => b none
   | some t => b none * a (some t) + ∑ t' ∈ subtreesOf t, b (some t') * forestEval a (pruning t t')
+
 /-- Definitional unfolding of `butcherMul`. -/
 theorem butcherMul_def (a b : BSeriesMap) :
     butcherMul a b = fun
       | none => b none
       | some t => b none * a (some t) +
           ∑ t' ∈ subtreesOf t, b (some t') * forestEval a (pruning t t') := by rfl
+
 @[simp, grind =] theorem butcherMul_none (a b : BSeriesMap) : butcherMul a b none = b none := by
   rfl
+
 @[simp, grind =] theorem butcherMul_some (a b : BSeriesMap) (t : RootedTree) :
     butcherMul a b (some t) =
       b none * a (some t) + ∑ t' ∈ subtreesOf t, b (some t') * forestEval a (pruning t t') := by
@@ -884,10 +888,14 @@ theorem butcherMul_def (a b : BSeriesMap) :
 
 /-- The identity character `butcherId : BSeriesMap`, mapping `none ↦ 1` and `some _ ↦ 0`. -/
 def butcherId : BSeriesMap | none => 1 | some _ => 0
+
 /-- Definitional unfolding of `butcherId`. -/
 theorem butcherId_def : butcherId = fun | none => 1 | some _ => 0 := by rfl
+
 @[simp, grind =] theorem butcherId_none : butcherId none = 1 := by rfl
+
 @[simp, grind =] theorem butcherId_some (t : RootedTree) : butcherId (some t) = 0 := by rfl
+
 /-- `butcherId` belongs to `butcherSpace`. -/
 theorem butcherId_mem_butcherSpace : butcherId ∈ butcherSpace := by
   rw [mem_butcherSpace, butcherId_none]
@@ -905,7 +913,9 @@ def butcherInv (a : BSeriesMap) : BSeriesMap
               (mem_subtreesOf.mp (Finset.mem_erase.mp t'.2).2)
               (Finset.mem_erase.mp t'.2).1)) * forestEval a (pruning u t'.1))
       t
+
 @[simp, grind =] theorem butcherInv_none (a : BSeriesMap) : butcherInv a none = 1 := by rfl
+
 /-- Recursive defining equation for `butcherInv a (some t)`. -/
 theorem butcherInv_some (a : BSeriesMap) (t : RootedTree) :
     butcherInv a (some t) =
@@ -921,6 +931,7 @@ theorem butcherInv_some (a : BSeriesMap) (t : RootedTree) :
 theorem butcherMul_mem_butcherSpace (a : BSeriesMap) {b : BSeriesMap} (hb : b ∈ butcherSpace) :
     butcherMul a b ∈ butcherSpace := by
   rw [mem_butcherSpace, butcherMul_none]; exact mem_butcherSpace.mp hb
+
 /-- The right-inverse character `butcherInv a` always belongs to `butcherSpace`. -/
 theorem butcherInv_mem_butcherSpace (a : BSeriesMap) : butcherInv a ∈ butcherSpace := by
   rw [mem_butcherSpace, butcherInv_none]

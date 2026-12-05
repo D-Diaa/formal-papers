@@ -71,15 +71,20 @@ variable {U : Type*}
 
 /-- Error-free disjunctive pool test outcome on `S : Finset U` and state `x : U → Bool`. -/
 def poolTest (S : Finset U) (x : U → Bool) : Bool := decide (∃ u ∈ S, x u = true)
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.poolTest`. -/
 theorem poolTest_def (S : Finset U) (x : U → Bool) :
     poolTest S x = decide (∃ u ∈ S, x u = true) := by rfl
+
 @[grind =] theorem poolTest_eq_true_iff {S : Finset U} {x : U → Bool} :
     poolTest S x = true ↔ ∃ u ∈ S, x u = true := by exact decide_eq_true_iff
+
 @[grind =] theorem poolTest_eq_false_iff {S : Finset U} {x : U → Bool} :
     poolTest S x = false ↔ ∀ u ∈ S, x u = false := by simp [poolTest]
+
 @[simp] theorem poolTest_empty (x : U → Bool) :
     poolTest (∅ : Finset U) x = false := by simp [poolTest]
+
 @[simp] theorem poolTest_singleton (u : U) (x : U → Bool) :
     poolTest ({u} : Finset U) x = x u := by cases hx : x u <;> simp [poolTest, hx]
 
@@ -90,19 +95,23 @@ theorem poolTest_mono {S₁ S₂ : Finset U} (h : S₁ ⊆ S₂) (x : U → Bool
   · exact Bool.false_le _
   · obtain ⟨u, hu, hxu⟩ := poolTest_eq_true_iff.mp h₁
     rw [poolTest_eq_true_iff.mpr ⟨u, h hu, hxu⟩]
+
 /-- Positive pool outcome persists on any superset pool. -/
 theorem poolTest_eq_true_of_subset {S₁ S₂ : Finset U} (h : S₁ ⊆ S₂) {x : U → Bool}
     (hx : poolTest S₁ x = true) : poolTest S₂ x = true := by
   obtain ⟨u, hu, hxu⟩ := poolTest_eq_true_iff.mp hx; exact poolTest_eq_true_iff.mpr ⟨u, h hu, hxu⟩
+
 /-- Negative pool outcome restricts to any subset pool. -/
 theorem poolTest_eq_false_of_subset {S₁ S₂ : Finset U} (h : S₁ ⊆ S₂) {x : U → Bool}
     (hx : poolTest S₂ x = false) : poolTest S₁ x = false :=
   poolTest_eq_false_iff.mpr fun u hu ↦ (poolTest_eq_false_iff.mp hx) u (h hu)
+
 /-- Disjunctive pool test on `insert u S` splits as `x u || poolTest S x`. -/
 theorem poolTest_insert [DecidableEq U] (u : U) (S : Finset U) (x : U → Bool) :
     poolTest (insert u S) x = (x u || poolTest S x) := by
   cases hx : x u <;> cases hp : poolTest S x <;>
     simp_all [poolTest_eq_true_iff, poolTest_eq_false_iff]
+
 /-- Disjunctive pool test converts finite set union into Boolean disjunction. -/
 theorem poolTest_union [DecidableEq U] (S₁ S₂ : Finset U) (x : U → Bool) :
     poolTest (S₁ ∪ S₂) x = (poolTest S₁ x || poolTest S₂ x) := by
@@ -114,6 +123,7 @@ theorem poolTest_union [DecidableEq U] (S₁ S₂ : Finset U) (x : U → Bool) :
     rcases h with h₁ | h₂
     · exact poolTest_eq_true_of_subset Finset.subset_union_left h₁
     · exact poolTest_eq_true_of_subset Finset.subset_union_right h₂
+
 /-- `poolTest S x` depends on `x` only through its restriction to `S`. -/
 theorem poolTest_congr {S : Finset U} {x y : U → Bool}
     (h : ∀ u ∈ S, x u = y u) : poolTest S x = poolTest S y := by
@@ -122,6 +132,7 @@ theorem poolTest_congr {S : Finset U} {x y : U → Bool}
       (h u hu).symm.trans (poolTest_eq_false_iff.mp hx u hu)).symm
   · obtain ⟨u, hu, hxu⟩ := poolTest_eq_true_iff.mp hx
     exact (poolTest_eq_true_iff.mpr ⟨u, hu, (h u hu).symm.trans hxu⟩).symm
+
 /-- Pushing a pool forward along an embedding `e : U ↪ U'` pulls the state back along `e`. -/
 theorem poolTest_map {U' : Type*} (e : U ↪ U') (S : Finset U) (x' : U' → Bool) :
     poolTest (S.map e) x' = poolTest S (x' ∘ e) := by
@@ -148,14 +159,17 @@ variable {U : Type*}
 def declaredState : GroupTestingTree U → (U → Bool) → (U → Bool)
   | .leaf declared, _ => declared
   | .pool S pos neg, x => if poolTest S x then pos.declaredState x else neg.declaredState x
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.declaredState`. -/
 theorem declaredState_def (T : GroupTestingTree U) (x : U → Bool) :
     T.declaredState x = match T with
       | .leaf declared => declared
       | .pool S pos neg => if poolTest S x then pos.declaredState x else neg.declaredState x := by
   cases T <;> rfl
+
 @[simp, grind =] theorem declaredState_leaf (declared x : U → Bool) :
     (leaf declared).declaredState x = declared := by rfl
+
 @[simp, grind =] theorem declaredState_pool (S : Finset U) (pos neg : GroupTestingTree U)
     (x : U → Bool) : (pool S pos neg).declaredState x =
       if poolTest S x then pos.declaredState x else neg.declaredState x := by rfl
@@ -164,14 +178,17 @@ theorem declaredState_def (T : GroupTestingTree U) (x : U → Bool) :
 def numTests : GroupTestingTree U → (U → Bool) → ℕ
   | .leaf _, _ => 0
   | .pool S pos neg, x => 1 + if poolTest S x then pos.numTests x else neg.numTests x
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.numTests`. -/
 theorem numTests_def (T : GroupTestingTree U) (x : U → Bool) :
     T.numTests x = match T with
       | .leaf _ => 0
       | .pool S pos neg => 1 + if poolTest S x then pos.numTests x else neg.numTests x := by
   cases T <;> rfl
+
 @[simp, grind =] theorem numTests_leaf (declared x : U → Bool) :
     (leaf declared).numTests x = 0 := by rfl
+
 @[simp, grind =] theorem numTests_pool (S : Finset U) (pos neg : GroupTestingTree U)
     (x : U → Bool) : (pool S pos neg).numTests x =
       1 + if poolTest S x then pos.numTests x else neg.numTests x := by rfl
@@ -180,15 +197,19 @@ theorem numTests_def (T : GroupTestingTree U) (x : U → Bool) :
 def numLeaves : GroupTestingTree U → ℕ
   | .leaf _ => 1
   | .pool _ pos neg => pos.numLeaves + neg.numLeaves
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.numLeaves`. -/
 theorem numLeaves_def (T : GroupTestingTree U) :
     T.numLeaves = match T with
       | .leaf _ => 1
       | .pool _ pos neg => pos.numLeaves + neg.numLeaves := by cases T <;> rfl
+
 @[simp, grind =] theorem numLeaves_leaf (declared : U → Bool) :
     (leaf declared).numLeaves = 1 := by rfl
+
 @[simp, grind =] theorem numLeaves_pool (S : Finset U) (pos neg : GroupTestingTree U) :
     (pool S pos neg).numLeaves = pos.numLeaves + neg.numLeaves := by rfl
+
 /-- Every adaptive group testing tree has at least one leaf. -/
 theorem numLeaves_pos (T : GroupTestingTree U) : 0 < T.numLeaves := by
   induction T with | leaf _ => simp | pool _ _ _ ih₁ _ => simp; omega
@@ -197,15 +218,19 @@ theorem numLeaves_pos (T : GroupTestingTree U) : 0 < T.numLeaves := by
 def numPools : GroupTestingTree U → ℕ
   | .leaf _ => 0
   | .pool _ pos neg => 1 + pos.numPools + neg.numPools
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.numPools`. -/
 theorem numPools_def (T : GroupTestingTree U) :
     T.numPools = match T with
       | .leaf _ => 0
       | .pool _ pos neg => 1 + pos.numPools + neg.numPools := by cases T <;> rfl
+
 @[simp, grind =] theorem numPools_leaf (declared : U → Bool) :
     (leaf declared).numPools = 0 := by rfl
+
 @[simp, grind =] theorem numPools_pool (S : Finset U) (pos neg : GroupTestingTree U) :
     (pool S pos neg).numPools = 1 + pos.numPools + neg.numPools := by rfl
+
 /-- Every rooted binary decision tree has `numLeaves = numPools + 1`. -/
 theorem numLeaves_eq_numPools_add_one (T : GroupTestingTree U) :
     T.numLeaves = T.numPools + 1 := by
@@ -213,9 +238,11 @@ theorem numLeaves_eq_numPools_add_one (T : GroupTestingTree U) :
 
 /-- A decision tree `T` identifies all states if it declares `x` on every input `x : U → Bool`. -/
 def IdentifiesAllStates (T : GroupTestingTree U) : Prop := ∀ x : U → Bool, T.declaredState x = x
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.IdentifiesAllStates`. -/
 theorem identifiesAllStates_def (T : GroupTestingTree U) :
     T.IdentifiesAllStates = ∀ x : U → Bool, T.declaredState x = x := by rfl
+
 @[grind =] theorem identifiesAllStates_iff {T : GroupTestingTree U} :
     T.IdentifiesAllStates ↔ ∀ x : U → Bool, T.declaredState x = x := by exact Iff.rfl
 
@@ -224,6 +251,7 @@ def reachedPath : GroupTestingTree U → (U → Bool) → List Bool
   | .leaf _, _ => []
   | .pool S pos neg, x =>
     if poolTest S x then true :: pos.reachedPath x else false :: neg.reachedPath x
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.reachedPath`. -/
 theorem reachedPath_def (T : GroupTestingTree U) (x : U → Bool) :
     T.reachedPath x = match T with
@@ -231,8 +259,10 @@ theorem reachedPath_def (T : GroupTestingTree U) (x : U → Bool) :
       | .pool S pos neg =>
         if poolTest S x then true :: pos.reachedPath x else false :: neg.reachedPath x := by
   cases T <;> rfl
+
 @[simp, grind =] theorem reachedPath_leaf (declared x : U → Bool) :
     (leaf declared).reachedPath x = [] := by rfl
+
 @[simp, grind =] theorem reachedPath_pool (S : Finset U) (pos neg : GroupTestingTree U)
     (x : U → Bool) : (pool S pos neg).reachedPath x =
       if poolTest S x then true :: pos.reachedPath x else false :: neg.reachedPath x := by rfl
@@ -241,20 +271,25 @@ theorem reachedPath_def (T : GroupTestingTree U) (x : U → Bool) :
 def leafPaths : GroupTestingTree U → List (List Bool)
   | .leaf _ => [[]]
   | .pool _ pos neg => pos.leafPaths.map (true :: ·) ++ neg.leafPaths.map (false :: ·)
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.leafPaths`. -/
 theorem leafPaths_def (T : GroupTestingTree U) :
     T.leafPaths = match T with
       | .leaf _ => [[]]
       | .pool _ pos neg => pos.leafPaths.map (true :: ·) ++ neg.leafPaths.map (false :: ·) := by
   cases T <;> rfl
+
 @[simp, grind =] theorem leafPaths_leaf (declared : U → Bool) :
     (leaf declared).leafPaths = [[]] := by rfl
+
 @[simp, grind =] theorem leafPaths_pool (S : Finset U) (pos neg : GroupTestingTree U) :
     (pool S pos neg).leafPaths =
       pos.leafPaths.map (true :: ·) ++ neg.leafPaths.map (false :: ·) := by rfl
+
 /-- `leafPaths` enumerates one path per leaf of `T`. -/
 theorem length_leafPaths (T : GroupTestingTree U) : T.leafPaths.length = T.numLeaves := by
   induction T with | leaf _ => rfl | pool _ _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 /-- Root-to-leaf outcome paths in `T.leafPaths` are pairwise distinct. -/
 theorem nodup_leafPaths (T : GroupTestingTree U) : T.leafPaths.Nodup := by
   induction T with
@@ -264,6 +299,7 @@ theorem nodup_leafPaths (T : GroupTestingTree U) : T.leafPaths.Nodup := by
     refine ⟨ih₁.map (fun _ _ h ↦ (List.cons.inj h).2),
       ih₂.map (fun _ _ h ↦ (List.cons.inj h).2), fun p₁ hp₁ p₂ hp₂ heq ↦ ?_⟩
     obtain ⟨_, _, rfl⟩ := List.mem_map.mp hp₁; obtain ⟨_, _, rfl⟩ := List.mem_map.mp hp₂; cases heq
+
 /-- For every state `x`, `T.reachedPath x` belongs to `T.leafPaths`. -/
 theorem mem_leafPaths_reachedPath (T : GroupTestingTree U) (x : U → Bool) :
     T.reachedPath x ∈ T.leafPaths := by
@@ -276,12 +312,14 @@ theorem mem_leafPaths_reachedPath (T : GroupTestingTree U) (x : U → Bool) :
       exact Or.inr ⟨neg.reachedPath x, ih₂, rfl⟩
     · simp only [↓reduceIte, List.mem_append, List.mem_map]
       exact Or.inl ⟨pos.reachedPath x, ih₁, rfl⟩
+
 /-- Length of `T.reachedPath x` equals the number of pool tests performed on `x`. -/
 theorem length_reachedPath (T : GroupTestingTree U) (x : U → Bool) :
     (T.reachedPath x).length = T.numTests x := by
   induction T with
   | leaf _ => rfl
   | pool S pos neg ih₁ ih₂ => cases hp : poolTest S x <;> simp [hp, ih₁, ih₂, Nat.add_comm]
+
 /-- Two states following the same root-to-leaf path receive the same declared state. -/
 theorem declaredState_eq_of_reachedPath_eq {T : GroupTestingTree U} {x y : U → Bool}
     (h : T.reachedPath x = T.reachedPath y) : T.declaredState x = T.declaredState y := by
@@ -294,6 +332,7 @@ theorem declaredState_eq_of_reachedPath_eq {T : GroupTestingTree U} {x y : U →
     · cases h
     · cases h
     · exact by simp [hx, hy, ih₁ (List.cons.inj h).2]
+
 /-- If `T` identifies all states, `T.reachedPath` is injective on `U → Bool`. -/
 theorem IdentifiesAllStates.reachedPath_injective {T : GroupTestingTree U}
     (hId : T.IdentifiesAllStates) : Function.Injective T.reachedPath :=
@@ -309,18 +348,24 @@ variable {U : Type*}
 
 /-- Set of units whose defect status is already constant across all states in `K`. -/
 def classifiedUnits (K : Set (U → Bool)) : Set U := {u : U | ∀ x ∈ K, ∀ y ∈ K, x u = y u}
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.classifiedUnits`. -/
 theorem classifiedUnits_def (K : Set (U → Bool)) :
     classifiedUnits K = {u : U | ∀ x ∈ K, ∀ y ∈ K, x u = y u} := by rfl
+
 @[grind =] theorem mem_classifiedUnits_iff {K : Set (U → Bool)} {u : U} :
     u ∈ classifiedUnits K ↔ ∀ x ∈ K, ∀ y ∈ K, x u = y u := by exact Iff.rfl
+
 /-- Shrinking the consistent state set can only enlarge the set of classified units. -/
 theorem classifiedUnits_anti {K₁ K₂ : Set (U → Bool)} (h : K₁ ⊆ K₂) :
     classifiedUnits K₂ ⊆ classifiedUnits K₁ := fun _ hu x hx y hy ↦ hu x (h hx) y (h hy)
+
 @[simp] theorem classifiedUnits_empty :
     classifiedUnits (∅ : Set (U → Bool)) = Set.univ := by ext; simp [mem_classifiedUnits_iff]
+
 @[simp] theorem classifiedUnits_singleton (x : U → Bool) :
     classifiedUnits ({x} : Set (U → Bool)) = Set.univ := by ext; simp [mem_classifiedUnits_iff]
+
 @[simp] theorem classifiedUnits_univ :
     classifiedUnits (Set.univ : Set (U → Bool)) = ∅ := by
   ext u; simp only [mem_classifiedUnits_iff, Set.mem_univ, forall_const, Set.mem_empty_iff_false,
@@ -336,6 +381,7 @@ def IsReasonableOn : Set (U → Bool) → GroupTestingTree U → Prop
       (∃ x ∈ K, poolTest S x = true) ∧ (∃ x ∈ K, poolTest S x = false)) ∧
     pos.IsReasonableOn {x ∈ K | poolTest S x = true} ∧
     neg.IsReasonableOn {x ∈ K | poolTest S x = false}
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.IsReasonableOn`. -/
 theorem isReasonableOn_def (K : Set (U → Bool)) (T : GroupTestingTree U) :
     T.IsReasonableOn K = match T with
@@ -345,8 +391,10 @@ theorem isReasonableOn_def (K : Set (U → Bool)) (T : GroupTestingTree U) :
           (∃ x ∈ K, poolTest S x = true) ∧ (∃ x ∈ K, poolTest S x = false)) ∧
         pos.IsReasonableOn {x ∈ K | poolTest S x = true} ∧
         neg.IsReasonableOn {x ∈ K | poolTest S x = false} := by cases T <;> rfl
+
 @[simp, grind =] theorem isReasonableOn_leaf (K : Set (U → Bool)) (declared : U → Bool) :
     (leaf declared).IsReasonableOn K ↔ True := by exact Iff.rfl
+
 @[simp, grind =] theorem isReasonableOn_pool (K : Set (U → Bool)) (S : Finset U)
     (pos neg : GroupTestingTree U) : (pool S pos neg).IsReasonableOn K ↔
       (K.Nonempty → Disjoint (↑S : Set U) (classifiedUnits K) ∧
@@ -356,11 +404,14 @@ theorem isReasonableOn_def (K : Set (U → Bool)) (T : GroupTestingTree U) :
 
 /-- Unconditional Sobel–Groll–Ungar reasonableness of `T` starting from `K = Set.univ`. -/
 def IsReasonable (T : GroupTestingTree U) : Prop := T.IsReasonableOn Set.univ
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.GroupTestingTree.IsReasonable`. -/
 theorem isReasonable_def (T : GroupTestingTree U) :
     T.IsReasonable = T.IsReasonableOn Set.univ := by rfl
+
 @[simp, grind =] theorem isReasonable_iff {T : GroupTestingTree U} :
     T.IsReasonable ↔ T.IsReasonableOn Set.univ := by exact Iff.rfl
+
 /-- Every terminal declaration leaf is vacuously reasonable. -/
 theorem isReasonable_leaf (declared : U → Bool) : (leaf declared).IsReasonable := by trivial
 
@@ -381,6 +432,7 @@ theorem IsReasonableOn.exists_reachedPath_eq {K : Set (U → Bool)} {T : GroupTe
       exact ⟨x, hxK, by simp [hxS, hreach]⟩
     · obtain ⟨x, ⟨hxK, hxS⟩, hreach⟩ := ih₂ hneg ⟨x₀, hx₀, hp₀⟩ hq
       exact ⟨x, hxK, by simp [hxS, hreach]⟩
+
 /-- Every leaf path of a reasonable tree is reached by some defect configuration `x : U → Bool`. -/
 theorem IsReasonable.exists_reachedPath_eq {T : GroupTestingTree U}
     (hReas : T.IsReasonable) {path : List Bool} (hpath : path ∈ T.leafPaths) :
@@ -399,24 +451,32 @@ variable {U : Type*}
 
 /-- Joint probability `∏ u ∈ S, (1 - p u)` that every unit in `S` is pure under priors `p`. -/
 def pureProb (p : U → ℝ) (S : Finset U) : ℝ := ∏ u ∈ S, (1 - p u)
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.pureProb`. -/
 theorem pureProb_def (p : U → ℝ) (S : Finset U) : pureProb p S = ∏ u ∈ S, (1 - p u) := by rfl
+
 @[simp] theorem pureProb_empty (p : U → ℝ) : pureProb p (∅ : Finset U) = 1 := by simp [pureProb]
+
 @[simp] theorem pureProb_singleton (p : U → ℝ) (u : U) :
     pureProb p {u} = 1 - p u := by simp [pureProb]
+
 /-- `pureProb` factors multiplicatively across disjoint pools. -/
 theorem pureProb_union_disjoint [DecidableEq U] (p : U → ℝ) {S₁ S₂ : Finset U}
     (h : Disjoint S₁ S₂) : pureProb p (S₁ ∪ S₂) = pureProb p S₁ * pureProb p S₂ := by
   simp [pureProb, Finset.prod_union h]
+
 /-- `pureProb` pulls back along any unit embedding `e : U ↪ U'`. -/
 theorem pureProb_map {U' : Type*} (e : U ↪ U') (p' : U' → ℝ) (S : Finset U) :
     pureProb p' (S.map e) = pureProb (p' ∘ e) S := by simp [pureProb]
+
 /-- Nonnegativity of `pureProb p S` when `p u ≤ 1` on `S`. -/
 theorem pureProb_nonneg {p : U → ℝ} {S : Finset U} (hp : ∀ u ∈ S, p u ≤ 1) :
     0 ≤ pureProb p S := Finset.prod_nonneg fun u hu ↦ sub_nonneg.mpr (hp u hu)
+
 /-- Strict positivity of `pureProb p S` when `p u < 1` on `S`. -/
 theorem pureProb_pos {p : U → ℝ} {S : Finset U} (hp : ∀ u ∈ S, p u < 1) :
     0 < pureProb p S := Finset.prod_pos fun u hu ↦ sub_pos.mpr (hp u hu)
+
 /-- Upper bound `pureProb p S ≤ 1` when `p u ∈ [0, 1]` on `S`. -/
 theorem pureProb_le_one {p : U → ℝ} {S : Finset U}
     (hp : ∀ u ∈ S, p u ∈ Set.Icc 0 1) : pureProb p S ≤ 1 := by
@@ -434,24 +494,29 @@ theorem pureProb_le_one {p : U → ℝ} {S : Finset U}
 /-- Independent Bernoulli product probability `∏ u : U, if x u then p u else 1 - p u` on `U`. -/
 def bernoulliStateProb [Fintype U] (p : U → ℝ) (x : U → Bool) : ℝ :=
   ∏ u : U, if x u then p u else 1 - p u
+
 /-- Definitional unfolding of `PaperLib.InformationTheory.bernoulliStateProb`. -/
 theorem bernoulliStateProb_def [Fintype U] (p : U → ℝ) (x : U → Bool) :
     bernoulliStateProb p x = ∏ u : U, if x u then p u else 1 - p u := by rfl
+
 /-- Nonnegativity of `bernoulliStateProb p x` for `p u ∈ [0, 1]`. -/
 theorem bernoulliStateProb_nonneg [Fintype U] {p : U → ℝ}
     (hp : ∀ u : U, p u ∈ Set.Icc 0 1) (x : U → Bool) : 0 ≤ bernoulliStateProb p x := by
   refine Finset.prod_nonneg fun u _ ↦ ?_
   rcases hp u with ⟨h0, h1⟩; cases x u <;> simp <;> linarith
+
 /-- Strict positivity of `bernoulliStateProb p x` for interior priors `p u ∈ (0, 1)`. -/
 theorem bernoulliStateProb_pos [Fintype U] {p : U → ℝ}
     (hp : ∀ u : U, p u ∈ Set.Ioo 0 1) (x : U → Bool) : 0 < bernoulliStateProb p x := by
   refine Finset.prod_pos fun u _ ↦ ?_
   rcases hp u with ⟨h0, h1⟩; cases x u <;> simp <;> linarith
+
 /-- Bijection invariance of `bernoulliStateProb` under any relabelling `e : U ≃ U'`. -/
 theorem bernoulliStateProb_equiv {U' : Type*} [Fintype U] [Fintype U'] (e : U ≃ U')
     (p' : U' → ℝ) (x' : U' → Bool) :
     bernoulliStateProb p' x' = bernoulliStateProb (p' ∘ e) (x' ∘ e) :=
   (Equiv.prod_comp e fun u' ↦ if x' u' then p' u' else 1 - p' u').symm
+
 @[simp] theorem sum_bernoulliStateProb [Fintype U] [DecidableEq U] (p : U → ℝ) :
     ∑ x : U → Bool, bernoulliStateProb p x = 1 := by
   simp_rw [bernoulliStateProb_def]
@@ -526,6 +591,7 @@ theorem sum_bernoulliStateProb_filter_poolTest_eq_false [Fintype U] [DecidableEq
   have hsum_u : ∀ u : U, (∑ b : Bool, factor u b) = if u ∈ S then 1 - p u else 1 :=
     fun u ↦ by by_cases hu : u ∈ S <;> simp [factor, hu]
   simp_rw [hsum_u]; rw [Finset.prod_ite_mem, Finset.univ_inter, pureProb_def]
+
 /-- Marginal probability of a positive pool outcome `poolTest S x = true` is `1 - pureProb p S`. -/
 theorem sum_bernoulliStateProb_filter_poolTest_eq_true [Fintype U] [DecidableEq U]
     (p : U → ℝ) (S : Finset U) :
@@ -535,6 +601,7 @@ theorem sum_bernoulliStateProb_filter_poolTest_eq_true [Fintype U] [DecidableEq 
     (fun x : U → Bool ↦ poolTest S x = true) (bernoulliStateProb p)
   simp only [Bool.not_eq_true] at hpart
   rw [sum_bernoulliStateProb_filter_poolTest_eq_false, sum_bernoulliStateProb] at hpart; linarith
+
 /-- Marginal probability that unit `u` is pure (`x u = false`) equals `1 - p u`. -/
 theorem sum_bernoulliStateProb_filter_coord_eq_false [Fintype U] [DecidableEq U]
     (p : U → ℝ) (u : U) :
@@ -542,6 +609,7 @@ theorem sum_bernoulliStateProb_filter_coord_eq_false [Fintype U] [DecidableEq U]
       bernoulliStateProb p x) = 1 - p u := by
   simpa [poolTest_singleton, pureProb_singleton] using
     sum_bernoulliStateProb_filter_poolTest_eq_false p {u}
+
 /-- Marginal probability that unit `u` is defective (`x u = true`) equals `p u`. -/
 theorem sum_bernoulliStateProb_filter_coord_eq_true [Fintype U] [DecidableEq U]
     (p : U → ℝ) (u : U) :
@@ -555,6 +623,7 @@ namespace GroupTestingTree
 /-- Expected number of pool tests performed by `T` under `bernoulliStateProb p`. -/
 noncomputable def expectedTests [Fintype U] (p : U → ℝ) (T : GroupTestingTree U) : ℝ :=
   by classical exact ∑ x : U → Bool, bernoulliStateProb p x * (T.numTests x : ℝ)
+
 /-- Unfolding of `PaperLib.InformationTheory.GroupTestingTree.expectedTests` as a sum over
 `U → Bool`. -/
 theorem expectedTests_def [Fintype U] [DecidableEq U] (p : U → ℝ) (T : GroupTestingTree U) :
@@ -564,8 +633,10 @@ theorem expectedTests_def [Fintype U] [DecidableEq U] (p : U → ℝ) (T : Group
     (fun inst : Fintype (U → Bool) ↦
       @Finset.sum _ _ _ (@Finset.univ _ inst) fun x ↦ bernoulliStateProb p x * (T.numTests x : ℝ))
     (Subsingleton.elim _ _)
+
 @[simp] theorem expectedTests_leaf [Fintype U] (p : U → ℝ) (declared : U → Bool) :
     (leaf declared).expectedTests p = 0 := by classical simp [expectedTests_def]
+
 /-- Nonnegativity of `T.expectedTests p` when `p u ∈ [0, 1]` for all `u : U`. -/
 theorem expectedTests_nonneg [Fintype U] {p : U → ℝ}
     (hp : ∀ u : U, p u ∈ Set.Icc 0 1) (T : GroupTestingTree U) : 0 ≤ T.expectedTests p := by
@@ -736,17 +807,21 @@ noncomputable def leafPathEquiv {T : GroupTestingTree U}
   Equiv.ofBijective (fun x ↦ ⟨T.reachedPath x, T.mem_leafPaths_reachedPath x⟩)
     ⟨fun _ _ h ↦ hId.reachedPath_injective (Subtype.ext_iff.mp h),
       fun p ↦ let ⟨x, hx⟩ := hReas.exists_reachedPath_eq p.2; ⟨x, Subtype.ext hx⟩⟩
+
 @[simp, grind =] theorem leafPathEquiv_apply {T : GroupTestingTree U}
     (hId : T.IdentifiesAllStates) (hReas : T.IsReasonable) (x : U → Bool) :
     leafPathEquiv hId hReas x = ⟨T.reachedPath x, T.mem_leafPaths_reachedPath x⟩ := by rfl
+
 /-- Underlying `List Bool` of `leafPathEquiv hId hReas x` is `T.reachedPath x`. -/
 theorem val_leafPathEquiv_apply {T : GroupTestingTree U}
     (hId : T.IdentifiesAllStates) (hReas : T.IsReasonable) (x : U → Bool) :
     (leafPathEquiv hId hReas x).1 = T.reachedPath x := by rfl
+
 @[simp] theorem leafPathEquiv_symm_reachedPath {T : GroupTestingTree U}
     (hId : T.IdentifiesAllStates) (hReas : T.IsReasonable) (x : U → Bool) :
     (leafPathEquiv hId hReas).symm ⟨T.reachedPath x, T.mem_leafPaths_reachedPath x⟩ = x :=
   (leafPathEquiv hId hReas).symm_apply_apply x
+
 @[simp] theorem reachedPath_leafPathEquiv_symm {T : GroupTestingTree U}
     (hId : T.IdentifiesAllStates) (hReas : T.IsReasonable)
     (path : {path : List Bool // path ∈ T.leafPaths}) :
@@ -765,6 +840,7 @@ theorem numLeaves_eq_two_pow_card [Fintype U] {T : GroupTestingTree U}
   rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_coe,
     List.toFinset_card_of_nodup T.nodup_leafPaths, T.length_leafPaths] at hcard
   exact hcard.symm
+
 /-- Every reasonable decision tree identifying all states on `U` has `2 ^ Fintype.card U - 1`
 internal pool-query nodes. -/
 theorem numPools_eq_two_pow_card_sub_one [Fintype U] {T : GroupTestingTree U}
@@ -772,6 +848,7 @@ theorem numPools_eq_two_pow_card_sub_one [Fintype U] {T : GroupTestingTree U}
     T.numPools = 2 ^ Fintype.card U - 1 := by
   have hleaves := numLeaves_eq_two_pow_card hId hReas; have hrel := T.numLeaves_eq_numPools_add_one
   omega
+
 /-- **Exact dyadic Kraft identity for reasonable state-identifying decision trees**: if `T`
 identifies all states on `U` and is reasonable, then
 `∑ x : U → Bool, (1 / 2 : ℝ) ^ T.numTests x = 1`. -/
@@ -822,8 +899,10 @@ theorem identifiesAllStates_classicalDorfmanTwo : classicalDorfmanTwo.Identifies
   fin_cases i <;> rcases Bool.eq_false_or_eq_true (x 0) with h0 | h0 <;>
     rcases Bool.eq_false_or_eq_true (x 1) with h1 | h1 <;>
     simp [classicalDorfmanTwo, poolTest_insert, h0, h1]
+
 /-- Classical two-unit Dorfman pooling has `5 > 2 ^ 2` leaves. -/
 theorem numLeaves_classicalDorfmanTwo : classicalDorfmanTwo.numLeaves = 5 := by rfl
+
 /-- Classical two-unit Dorfman pooling is NOT reasonable: after `{0, 1}` tests positive and `{0}`
 tests negative, unit `1` is already classified as defective, violating reasonableness. -/
 theorem not_isReasonable_classicalDorfmanTwo : ¬ classicalDorfmanTwo.IsReasonable := by
@@ -842,8 +921,10 @@ theorem identifiesAllStates_modifiedDorfmanTwo : modifiedDorfmanTwo.IdentifiesAl
   fin_cases i <;> rcases Bool.eq_false_or_eq_true (x 0) with h0 | h0 <;>
     rcases Bool.eq_false_or_eq_true (x 1) with h1 | h1 <;>
     simp [modifiedDorfmanTwo, poolTest_insert, h0, h1]
+
 /-- Modified two-unit Dorfman pooling has `4 = 2 ^ 2` leaves. -/
 theorem numLeaves_modifiedDorfmanTwo : modifiedDorfmanTwo.numLeaves = 4 := by rfl
+
 /-- Modified two-unit Dorfman pooling satisfies Sobel–Groll–Ungar reasonableness. -/
 theorem isReasonable_modifiedDorfmanTwo : modifiedDorfmanTwo.IsReasonable := by
   let x00 : Fin 2 → Bool := fun _ ↦ false

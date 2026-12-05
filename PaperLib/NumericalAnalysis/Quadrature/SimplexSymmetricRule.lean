@@ -83,9 +83,13 @@ namespace Quadrature
 /-! ### Private integration, polynomial, and radical helpers -/
 
 private lemma vec2_zero (x y : ℝ) : ![x, y] 0 = x := rfl
+
 private lemma vec2_one (x y : ℝ) : ![x, y] 1 = y := rfl
+
 private lemma vec3_zero (x y z : ℝ) : ![x, y, z] 0 = x := rfl
+
 private lemma vec3_one (x y z : ℝ) : ![x, y, z] 1 = y := rfl
+
 private lemma vec3_two (x y z : ℝ) : ![x, y, z] 2 = z := rfl
 
 private lemma integral_pow_zero_right (r : ℝ) (n : ℕ) :
@@ -241,11 +245,16 @@ private lemma tetraIntegral_monomial_eq_factorial (a b c : ℕ) :
 /-! ### Hammer–Marlowe–Stroud / Dunavant 6-Point Degree-4 Rule on the Unit Triangle -/
 
 private noncomputable def sixPointU : ℝ := Real.sqrt 10
+
 private noncomputable def sixPointD : ℝ := Real.sqrt (950 - 220 * sixPointU)
+
 private noncomputable def sixPointA1 : ℝ := (8 - sixPointU) / 18 - sixPointD / 90
+
 private noncomputable def sixPointA2 : ℝ := (8 - sixPointU) / 18 + sixPointD / 90
+
 private noncomputable def sixPointW1 : ℝ :=
   1 / 12 + sixPointD * (1 / 7440 - 3 * sixPointU / 4960)
+
 private noncomputable def sixPointW2 : ℝ :=
   1 / 12 - sixPointD * (1 / 7440 - 3 * sixPointU / 4960)
 
@@ -759,7 +768,9 @@ theorem triangleIntegral_mvPolynomial_eq_conicalQuad {m₁ m₂ : ℕ} {P : MvPo
 /-! ### Keast (1986) 11-Point Degree-4 Rule on the Unit Tetrahedron -/
 
 private noncomputable def keastV : ℝ := Real.sqrt 70
+
 private noncomputable def keastB : ℝ := (14 - keastV) / 56
+
 private noncomputable def keastC : ℝ := 1 / 2 - keastB
 
 /-- The `p`-th Keast (1986) 11-point degree-4 quadrature node on the unit reference tetrahedron

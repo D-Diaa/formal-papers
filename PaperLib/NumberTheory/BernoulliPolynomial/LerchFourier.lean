@@ -154,6 +154,7 @@ theorem lerchFourierMajorant_def (σ c : ℝ) (n : ℤ) :
 @[simp, grind =] theorem lerchFourierMajorant_of_add_eq_zero (σ : ℝ) {c : ℝ} {n : ℤ}
     (h : (n : ℝ) + c = 0) : lerchFourierMajorant σ c n = 0 := by
   rw [lerchFourierMajorant, ite_eq_left h]
+
 private lemma lerchFourierMajorant_nonneg (σ c : ℝ) (n : ℤ) : 0 ≤ lerchFourierMajorant σ c n := by
   rw [lerchFourierMajorant_def]; split_ifs <;> positivity
 
@@ -240,11 +241,13 @@ theorem norm_lerchFourierTerm_le_stripMajorant {σ₀ σ₁ B : ℝ} {s : ℂ} (
       (Real.rpow_le_rpow_of_exponent_le hge1 hσ₀)) (le_max_left _ _)
   · exact le_trans (one_div_le_one_div_of_le (Real.rpow_pos_of_pos hpos σ₁)
       (Real.rpow_le_rpow_of_exponent_ge hpos hlt1.le hσ₁)) (le_max_right _ _)
+
 private lemma isOpen_lerchStripSet (σ₀ σ₁ B : ℝ) :
     IsOpen {s : ℂ | σ₀ < s.re ∧ s.re < σ₁ ∧ |s.im| < B} :=
   (isOpen_lt continuous_const Complex.continuous_re).inter
     ((isOpen_lt Complex.continuous_re continuous_const).inter
       (isOpen_lt (continuous_abs.comp Complex.continuous_im) continuous_const))
+
 private lemma continuous_lerchFourierTerm (c : ℝ) (n : ℤ) :
     Continuous (fun p : ℂ × ℝ ↦ lerchFourierTerm p.1 p.2 c n) := by
   by_cases h : (n : ℝ) + c = 0
@@ -255,6 +258,7 @@ private lemma continuous_lerchFourierTerm (c : ℝ) (n : ℤ) :
       (continuous_const.mul (continuous_ofReal.comp (continuous_const.mul continuous_snd)))).div
       (Complex.continuous_exp.comp (continuous_const.mul continuous_fst))
       (fun _ ↦ Complex.exp_ne_zero _)
+
 private lemma differentiable_lerchFourierTerm_left (x c : ℝ) (n : ℤ) :
     Differentiable ℂ (fun s : ℂ ↦ lerchFourierTerm s x c n) := by
   by_cases h : (n : ℝ) + c = 0
@@ -292,6 +296,7 @@ theorem differentiableOn_lerchFourierSeries (x c : ℝ) :
       (fun n ↦ (differentiable_lerchFourierTerm_left x c n).differentiableOn) hV_open
       (fun n s hs ↦ norm_lerchFourierTerm_le_stripMajorant hs.1.le hs.2.1.le hs.2.2.le x c n)
   exact (hdiffV.differentiableAt (hV_open.mem_nhds hs₀V)).differentiableWithinAt
+
 private lemma differentiableOn_lerchPrefactor :
     DifferentiableOn ℂ (fun s : ℂ ↦ -Complex.Gamma (s + 1) / (2 * (π : ℂ) * I) ^ s)
       {s : ℂ | 1 < s.re} := by
@@ -406,6 +411,7 @@ private lemma integral_exp_two_pi_I_int_mul (k : ℤ) :
     integral_exp_mul_complex (mul_ne_zero two_pi_I_ne_zero (Int.cast_ne_zero.mpr hk))]
   simp only [ofReal_one, mul_one, mul_comm (2 * (π : ℂ) * I) (k : ℂ),
     Complex.exp_int_mul_two_pi_mul_I, ofReal_zero, mul_zero, Complex.exp_zero, sub_self, zero_div]
+
 private lemma integral_lerchFourierSeries_mul_exp {s : ℂ} (hs : 1 < s.re) (c : ℝ) (m : ℤ) :
     (∫ x in (0 : ℝ)..1, lerchFourierSeries s x c *
         Complex.exp (-2 * (π : ℂ) * I * ((((m : ℝ) + c) * x : ℝ) : ℂ))) =
@@ -533,6 +539,7 @@ theorem integral_aeval_bernoulli_mul_exp {k : ℕ} (hk : k ≠ 0) (n : ℤ) :
     congr 2; push_cast; simp only [sub_zero, div_one]; ring
   rw [hint]; split_ifs with hn; · subst hn; simp [zero_pow hk]
   · rfl
+
 private lemma integral_aeval_bernoulli_eq_zero {k : ℕ} (hk : k ≠ 0) :
     (∫ x in (0 : ℝ)..1, Polynomial.aeval (x : ℂ) (Polynomial.bernoulli k)) = 0 := by
   simpa using integral_aeval_bernoulli_mul_exp hk 0
@@ -815,6 +822,7 @@ theorem lerchFourierSymmSum_eq_sin_sum (M : ℕ) (x : ℝ) :
 theorem lerchFourierSymmSum_of_fract_eq_zero (M : ℕ) {x : ℝ} (hx : Int.fract x = 0) :
     lerchFourierSymmSum M x = 0 := by
   rw [show x = (⌊x⌋ : ℝ) by linarith [Int.fract_add_floor x], lerchFourierSymmSum_intCast]
+
 private lemma sin_mul_sum_two_cos (M : ℕ) (t : ℝ) :
     Real.sin (π * t) * (∑ m ∈ Finset.Icc 1 M, 2 * Real.cos (2 * π * (m : ℝ) * t)) =
       Real.sin ((2 * (M : ℝ) + 1) * π * t) - Real.sin (π * t) := by
@@ -827,6 +835,7 @@ private lemma sin_mul_sum_two_cos (M : ℕ) (t : ℝ) :
       show (2 * (M : ℝ) + 1) * π * t = 2 * π * ((M + 1 : ℕ) : ℝ) * t - π * t by
         push_cast; ring,
       Real.sin_add, Real.sin_sub]; ring
+
 private lemma tendsto_lerchFourierSymmSum_of_mem_Ioo {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
     Filter.Tendsto (fun M : ℕ ↦ lerchFourierSymmSum M y) Filter.atTop
       (nhds (bernoulliFun 1 y : ℂ)) := by

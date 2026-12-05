@@ -57,15 +57,19 @@ namespace Quaternion
 /-- The imaginary unit `i` in `unitary ℍ[ℝ]`. -/
 def unitI : unitary ℍ[ℝ] :=
   ⟨⟨0, 1, 0, 0⟩, (mem_unitary_iff_normSq_eq_one _).mpr (by simp [normSq_def'])⟩
+
 /-- The imaginary unit `j` in `unitary ℍ[ℝ]`. -/
 def unitJ : unitary ℍ[ℝ] :=
   ⟨⟨0, 0, 1, 0⟩, (mem_unitary_iff_normSq_eq_one _).mpr (by simp [normSq_def'])⟩
+
 /-- The imaginary unit `k` in `unitary ℍ[ℝ]`. -/
 def unitK : unitary ℍ[ℝ] :=
   ⟨⟨0, 0, 0, 1⟩, (mem_unitary_iff_normSq_eq_one _).mpr (by simp [normSq_def'])⟩
 
 @[simp] theorem coe_unitI : (unitI : ℍ[ℝ]) = ⟨0, 1, 0, 0⟩ := (rfl)
+
 @[simp] theorem coe_unitJ : (unitJ : ℍ[ℝ]) = ⟨0, 0, 1, 0⟩ := (rfl)
+
 @[simp] theorem coe_unitK : (unitK : ℍ[ℝ]) = ⟨0, 0, 0, 1⟩ := (rfl)
 
 /-- Exact value `cos (2π / 5) = (√5 - 1) / 4`. -/
@@ -476,6 +480,7 @@ theorem natCard_binaryTetrahedralSubgroup : Nat.card binaryTetrahedralSubgroup =
 private lemma unitI_mem_binaryTetrahedralSubgroup : unitI ∈ binaryTetrahedralSubgroup :=
   mem_hurwitzUnitsFinset_iff.mpr
     ⟨2, by ext <;> simp [hurwitzUnitOfFin, hurwitzCodes, hurwitzCodeArr, codeToQuat]⟩
+
 private lemma unitJ_mem_binaryTetrahedralSubgroup : unitJ ∈ binaryTetrahedralSubgroup :=
   mem_hurwitzUnitsFinset_iff.mpr
     ⟨4, by ext <;> simp [hurwitzUnitOfFin, hurwitzCodes, hurwitzCodeArr, codeToQuat]⟩
@@ -734,6 +739,7 @@ noncomputable def binaryOctahedralEquiv :
 
 @[simp] theorem coe_binaryOctahedralEquiv_zero (t : binaryTetrahedralSubgroup) :
     (binaryOctahedralEquiv (t, 0) : unitary ℍ[ℝ]) = t.1 := (rfl)
+
 @[simp] theorem coe_binaryOctahedralEquiv_one (t : binaryTetrahedralSubgroup) :
     (binaryOctahedralEquiv (t, 1) : unitary ℍ[ℝ]) = t.1 * octahedralGen := (rfl)
 
@@ -976,7 +982,9 @@ theorem icosahedralGen_notMem_binaryTetrahedralSubgroup :
   simpa using icosahedralGen_pow_notMem_binaryTetrahedral (k := 1) (by decide)
 
 private def z5Add (u v : ℤ × ℤ) : ℤ × ℤ := (u.1 + v.1, u.2 + v.2)
+
 private def z5Sub (u v : ℤ × ℤ) : ℤ × ℤ := (u.1 - v.1, u.2 - v.2)
+
 private def z5Scale (s : ℤ) (u : ℤ × ℤ) : ℤ × ℤ := (s * u.1, s * u.2)
 
 private def mulCodeQuad5 (t : ℤ × ℤ × ℤ × ℤ) (c : Quad5) : Quad5 :=

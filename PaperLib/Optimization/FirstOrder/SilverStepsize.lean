@@ -72,8 +72,10 @@ section SilverSchedule
 
 /-- The silver ratio `ρ := 1 + √2`, the unique positive root of `ρ ^ 2 = 2 * ρ + 1`. -/
 noncomputable def silverRatio : ℝ := 1 + Real.sqrt 2
+
 /-- Defining formula for `Optimization.silverRatio`. -/
 theorem silverRatio_def : silverRatio = 1 + Real.sqrt 2 := rfl
+
 /-- Strict positivity of `Optimization.silverRatio`. -/
 theorem silverRatio_pos : 0 < silverRatio := by rw [silverRatio_def]; positivity
 

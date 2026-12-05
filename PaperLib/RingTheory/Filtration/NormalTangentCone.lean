@@ -708,6 +708,7 @@ noncomputable def normalFiltration (I : Ideal R) : ℕ → Ideal R :=
 
 lemma normalFiltration_def (I : Ideal R) :
     I.normalFiltration = fun n ↦ (I ^ n).integralClosureIdeal := (rfl)
+
 @[grind =] lemma normalFiltration_apply (I : Ideal R) (n : ℕ) :
     I.normalFiltration n = (I ^ n).integralClosureIdeal := (rfl)
 
@@ -842,6 +843,7 @@ def HasPosReduction (Q I : Ideal R) : Prop := ∃ r ≥ 1, I ^ (r + 1) = Q * I ^
 
 lemma hasPosReduction_def (Q I : Ideal R) :
     Q.HasPosReduction I = (∃ r ≥ 1, I ^ (r + 1) = Q * I ^ r) := (rfl)
+
 @[grind =] lemma hasPosReduction_iff (Q I : Ideal R) :
     Q.HasPosReduction I ↔ ∃ r ≥ 1, I ^ (r + 1) = Q * I ^ r := Iff.rfl
 
@@ -969,6 +971,7 @@ def HasRelNormalReduction (Q I : Ideal R) : Prop :=
 lemma hasRelNormalReduction_def (Q I : Ideal R) :
     Q.HasRelNormalReduction I =
       (∃ r ≥ 1, I.normalFiltration (r + 1) = Q * I.normalFiltration r) := (rfl)
+
 @[grind =] lemma hasRelNormalReduction_iff (Q I : Ideal R) :
     Q.HasRelNormalReduction I ↔
       ∃ r ≥ 1, I.normalFiltration (r + 1) = Q * I.normalFiltration r := Iff.rfl
@@ -1025,6 +1028,7 @@ def HasNormalReduction (Q I : Ideal R) : Prop :=
 lemma hasNormalReduction_def (Q I : Ideal R) :
     Q.HasNormalReduction I =
       (∃ r ≥ 1, ∀ n ≥ r, I.normalFiltration (n + 1) = Q * I.normalFiltration n) := (rfl)
+
 @[grind =] lemma hasNormalReduction_iff (Q I : Ideal R) :
     Q.HasNormalReduction I ↔
       ∃ r ≥ 1, ∀ n ≥ r, I.normalFiltration (n + 1) = Q * I.normalFiltration n := Iff.rfl
@@ -1163,21 +1167,27 @@ def IsGoodIdealWith (Q I : Ideal R) : Prop := I ^ 2 = Q * I ∧ Q.colon I = I
 
 lemma isGoodIdealWith_def (Q I : Ideal R) :
     IsGoodIdealWith Q I = (I ^ 2 = Q * I ∧ Q.colon I = I) := (rfl)
+
 @[grind =] lemma isGoodIdealWith_iff (Q I : Ideal R) :
     IsGoodIdealWith Q I ↔ I ^ 2 = Q * I ∧ Q.colon I = I := Iff.rfl
 
 lemma IsGoodIdealWith.sq_eq_mul {Q I : Ideal R} (h : IsGoodIdealWith Q I) : I ^ 2 = Q * I := h.1
+
 lemma IsGoodIdealWith.colon_eq {Q I : Ideal R} (h : IsGoodIdealWith Q I) : Q.colon I = I := h.2
+
 /-- If `Q.IsGoodIdealWith I`, then `Q ≤ I`. -/
 theorem IsGoodIdealWith.le {Q I : Ideal R} (h : IsGoodIdealWith Q I) : Q ≤ I :=
   h.colon_eq ▸ Ideal.le_colon
+
 /-- If `Q.IsGoodIdealWith I`, then `I ^ 2 ≤ Q`. -/
 theorem IsGoodIdealWith.sq_le {Q I : Ideal R} (h : IsGoodIdealWith Q I) : I ^ 2 ≤ Q :=
   h.sq_eq_mul.le.trans Ideal.mul_le_left
+
 /-- Every `Q` with `Q.IsGoodIdealWith I` is a reduction of `I`. -/
 theorem IsGoodIdealWith.isReductionOn {Q I : Ideal R} (h : IsGoodIdealWith Q I) :
     Q.IsReductionOn I R :=
   (isReductionOn_ring_iff Q I).mpr ⟨h.le, 1, by simpa [pow_one] using h.sq_eq_mul.symm⟩
+
 /-- Every `Q` with `Q.IsGoodIdealWith I` has `Q.posReductionNumber I = 1`. -/
 theorem IsGoodIdealWith.posReductionNumber_eq_one {Q I : Ideal R} (h : IsGoodIdealWith Q I) :
     Q.posReductionNumber I = 1 := (posReductionNumber_eq_one_iff Q I).mpr h.sq_eq_mul
@@ -1188,6 +1198,7 @@ def IsGoodIdeal (I : Ideal R) : Prop :=
 
 lemma isGoodIdeal_def (I : Ideal R) :
     I.IsGoodIdeal = (∃ Q : Ideal R, Q.IsMinimalReduction I ∧ IsGoodIdealWith Q I) := (rfl)
+
 @[grind =] lemma isGoodIdeal_iff (I : Ideal R) :
     I.IsGoodIdeal ↔ ∃ Q : Ideal R, Q.IsMinimalReduction I ∧ IsGoodIdealWith Q I := Iff.rfl
 
@@ -1290,6 +1301,7 @@ private noncomputable def zmodFourQuotBotEquiv : ZMod 4 ⧸ (⊥ : Ideal (ZMod 4
 
 private instance instIsLocalRingZModFourQuotBot :
     IsLocalRing (ZMod 4 ⧸ (⊥ : Ideal (ZMod 4))) := zmodFourQuotBotEquiv.symm.isLocalRing
+
 private instance instFiniteZModFourQuotBot : Finite (ZMod 4 ⧸ (⊥ : Ideal (ZMod 4))) :=
   Quotient.finite _
 
@@ -1309,8 +1321,10 @@ def zmodFourSharpFiltration : ℕ → Ideal (ZMod 4)
   | _ + 2 => ⊥
 
 @[simp] lemma zmodFourSharpFiltration_zero : zmodFourSharpFiltration 0 = ⊤ := (rfl)
+
 @[simp] lemma zmodFourSharpFiltration_one :
     zmodFourSharpFiltration 1 = Ideal.span {(2 : ZMod 4)} := (rfl)
+
 @[simp] lemma zmodFourSharpFiltration_add_two (n : ℕ) :
     zmodFourSharpFiltration (n + 2) = ⊥ := (rfl)
 

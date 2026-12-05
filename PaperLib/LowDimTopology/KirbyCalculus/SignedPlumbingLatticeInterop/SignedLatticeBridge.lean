@@ -84,24 +84,29 @@ variable {V : Type u}
 def signedLatticeMapRange {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     (PlumbingCube V →₀ R[X]) →ₛₗ[Polynomial.mapRingHom f] (PlumbingCube V →₀ S[X]) :=
   Finsupp.mapRange.linearMap (Polynomial.mapRingHom f).toSemilinearMap
+
 /-- Unapplied definitional unfolding of `signedLatticeMapRange`. -/
 theorem signedLatticeMapRange_def {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     signedLatticeMapRange (V := V) f =
       Finsupp.mapRange.linearMap (Polynomial.mapRingHom f).toSemilinearMap := by
   rw [signedLatticeMapRange]
+
 /-- Applied form of `signedLatticeMapRange`. -/
 theorem signedLatticeMapRange_apply {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (c : PlumbingCube V →₀ R[X]) : signedLatticeMapRange f c =
       Finsupp.mapRange (Polynomial.map f) (Polynomial.map_zero f) c := by
   rw [signedLatticeMapRange]; rfl
+
 /-- `signedLatticeMapRange` on a single cube generator. -/
 @[simp] theorem signedLatticeMapRange_single {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (C : PlumbingCube V) (a : R[X]) : signedLatticeMapRange f
       (Finsupp.single C a) = Finsupp.single C (a.map f) := by
   rw [signedLatticeMapRange_apply, Finsupp.mapRange_single]
+
 /-- `signedLatticeMapRange` along `RingHom.id R` acts as the identity. -/
 @[simp] theorem signedLatticeMapRange_id {R : Type*} [CommRing R] (c : PlumbingCube V →₀ R[X]) :
     signedLatticeMapRange (RingHom.id R) c = c := by ext C; simp [signedLatticeMapRange_apply]
+
 /-- Composition of `signedLatticeMapRange` agrees with `g.comp f`. -/
 @[simp] theorem signedLatticeMapRange_comp {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
     (g : S →+* T) (f : R →+* S) (c : PlumbingCube V →₀ R[X]) :
@@ -118,18 +123,21 @@ theorem signedLatticeDifferentialOnGenerator_mapRange {R S : Type*} [CommRing R]
     signedLatticeMapRange f (P.signedLatticeDifferentialOnGenerator R k C) =
       P.signedLatticeDifferentialOnGenerator S k C :=
   P.mapRange_signedLatticeDifferentialOnGenerator f k C
+
 /-- Chain-level base-change naturality of `signedLatticeDifferential`. -/
 theorem signedLatticeDifferential_signedLatticeMapRange {R S : Type*} [CommRing R] [CommRing S]
     (P : PlumbingGraph V) (k : P.characteristicVectors) (f : R →+* S)
     (c : PlumbingCube V →₀ R[X]) : P.signedLatticeDifferential S k (signedLatticeMapRange f c) =
       signedLatticeMapRange f (P.signedLatticeDifferential R k c) :=
   P.signedLatticeDifferential_mapRange f k c
+
 /-- Base change preserves signed lattice cycles. -/
 theorem signedLatticeMapRange_mem_ker {R S : Type*} [CommRing R] [CommRing S] (P : PlumbingGraph V)
     (k : P.characteristicVectors) (f : R →+* S) {c : PlumbingCube V →₀ R[X]}
     (hc : c ∈ LinearMap.ker (P.signedLatticeDifferential R k)) :
     signedLatticeMapRange f c ∈ LinearMap.ker (P.signedLatticeDifferential S k) := by
   rw [LinearMap.mem_ker] at hc ⊢; rw [signedLatticeDifferential_signedLatticeMapRange, hc, map_zero]
+
 /-- Base change preserves signed lattice boundaries. -/
 theorem signedLatticeMapRange_mem_range {R S : Type*} [CommRing R] [CommRing S]
     (P : PlumbingGraph V) (k : P.characteristicVectors) (f : R →+* S) {c : PlumbingCube V →₀ R[X]}
@@ -142,6 +150,7 @@ private theorem shortComplex_eq_of_eq {C : Type*} [Category C] [HasZeroMorphisms
     {S₁ S₂ : ShortComplex C} (h₁ : S₁.X₁ = S₂.X₁) (h₂ : S₁.X₂ = S₂.X₂) (h₃ : S₁.X₃ = S₂.X₃)
     (hf : HEq S₁.f S₂.f) (hg : HEq S₁.g S₂.g) : S₁ = S₂ := by
   cases S₁; cases S₂; dsimp at h₁ h₂ h₃ hf hg; subst h₁ h₂ h₃; cases hf; cases hg; rfl
+
 private theorem signedLatticeShortComplex_eq_moduleCatMk {R : Type*} [CommRing R]
     (P : PlumbingGraph V) (k : P.characteristicVectors) :
     P.signedLatticeShortComplex R k = ShortComplex.moduleCatMk (P.signedLatticeDifferential R k)
@@ -149,11 +158,13 @@ private theorem signedLatticeShortComplex_eq_moduleCatMk {R : Type*} [CommRing R
   shortComplex_eq_of_eq (P.signedLatticeShortComplex_X₁ R k) (P.signedLatticeShortComplex_X₂ R k)
     (P.signedLatticeShortComplex_X₃ R k) (P.signedLatticeShortComplex_f R k)
     (P.signedLatticeShortComplex_g R k)
+
 private def signedBoundaries (P : PlumbingGraph V) (R : Type*) [CommRing R]
     (k : P.characteristicVectors) :
     Submodule R[X] (LinearMap.ker (P.signedLatticeDifferential R k)) :=
   LinearMap.range ((P.signedLatticeDifferential R k).codRestrict _ fun x ↦
     LinearMap.mem_ker.mpr <| LinearMap.congr_fun (P.signedLatticeDifferential_comp_self R k) x)
+
 private def signedLatticeHomologyQuotientEquiv {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) : P.signedLatticeHomology R k ≃ₗ[R[X]]
       (LinearMap.ker (P.signedLatticeDifferential R k) ⧸ signedBoundaries P R k) :=
@@ -168,6 +179,7 @@ def signedLatticeHomologyClass (P : PlumbingGraph V) (R : Type*) [CommRing R]
     (hc : P.signedLatticeDifferential R k c = 0) : P.signedLatticeHomology R k :=
   (signedLatticeHomologyQuotientEquiv (R := R) P k).symm (Submodule.Quotient.mk ⟨c,
     LinearMap.mem_ker.mpr hc⟩)
+
 /-- A signed cycle represents `0` in `signedLatticeHomology` iff it is a signed boundary. -/
 @[simp] theorem signedLatticeHomologyClass_eq_zero_iff {R : Type*} [CommRing R]
     (P : PlumbingGraph V) (k : P.characteristicVectors) (c : PlumbingCube V →₀ R[X])
@@ -175,12 +187,14 @@ def signedLatticeHomologyClass (P : PlumbingGraph V) (R : Type*) [CommRing R]
       c ∈ LinearMap.range (P.signedLatticeDifferential R k) := by
   rw [signedLatticeHomologyClass, LinearEquiv.map_eq_zero_iff, Submodule.Quotient.mk_eq_zero]
   exact ⟨fun ⟨b, hb⟩ ↦ ⟨b, congrArg Subtype.val hb⟩, fun ⟨b, hb⟩ ↦ ⟨b, Subtype.ext hb⟩⟩
+
 /-- Scalar multiplication of a signed homology class matches the class of the scaled cycle. -/
 @[simp] theorem signedLatticeHomologyClass_smul {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) (a : R[X]) (c : PlumbingCube V →₀ R[X])
     (hc : P.signedLatticeDifferential R k c = 0) : a • signedLatticeHomologyClass P R k c hc =
       signedLatticeHomologyClass P R k (a • c) (by rw [map_smul, hc, smul_zero]) := by
   rw [signedLatticeHomologyClass, signedLatticeHomologyClass, ← map_smul]; rfl
+
 /-- Two signed cycles represent the same homology class iff their difference is a boundary. -/
 theorem signedLatticeHomologyClass_eq_iff {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) (c₁ c₂ : PlumbingCube V →₀ R[X])
@@ -207,6 +221,7 @@ def signedLatticeHomologyBaseChange {R S : Type*} [CommRing R] [CommRing S]
       Subtype.ext (signedLatticeDifferential_signedLatticeMapRange P k f b)⟩
   ((signedLatticeHomologyQuotientEquiv P k).symm.toLinearMap.comp
     (Submodule.mapQ _ _ kerMap hB)).comp (signedLatticeHomologyQuotientEquiv P k).toLinearMap
+
 /-- `signedLatticeHomologyBaseChange` acts on homology classes via `signedLatticeMapRange`. -/
 @[simp] theorem signedLatticeHomologyBaseChange_class {R S : Type*} [CommRing R] [CommRing S]
     (P : PlumbingGraph V) (k : P.characteristicVectors) (f : R →+* S)
@@ -215,18 +230,21 @@ def signedLatticeHomologyBaseChange {R S : Type*} [CommRing R] [CommRing S]
       signedLatticeHomologyClass P S k (signedLatticeMapRange f c)
         (by rw [signedLatticeDifferential_signedLatticeMapRange, hc, map_zero]) := by
   simp [signedLatticeHomologyBaseChange, signedLatticeHomologyClass]
+
 private theorem signedLatticeHomology_induction {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) {motive : P.signedLatticeHomology R k → Prop}
     (h : ∀ c hc, motive (signedLatticeHomologyClass P R k c hc)) (y) : motive y := by
   obtain ⟨q, rfl⟩ := (signedLatticeHomologyQuotientEquiv P k).symm.surjective y
   induction q using Submodule.Quotient.induction_on with
   | _ z => exact h z.1 (LinearMap.mem_ker.mp z.2)
+
 /-- Base change on signed lattice homology along `RingHom.id R` acts as the identity. -/
 theorem signedLatticeHomologyBaseChange_id {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) (y : P.signedLatticeHomology R k) :
     signedLatticeHomologyBaseChange P k (RingHom.id R) y = y := by
   induction y using signedLatticeHomology_induction P k with
   | h c hc => rw [signedLatticeHomologyBaseChange_class]; congr 1; exact signedLatticeMapRange_id c
+
 /-- Base change on signed lattice homology is functorial in ring homomorphisms. -/
 theorem signedLatticeHomologyBaseChange_comp {R S T : Type*} [CommRing R] [CommRing S]
     [CommRing T] (P : PlumbingGraph V) (k : P.characteristicVectors) (g : S →+* T) (f : R →+* S)
@@ -246,16 +264,19 @@ theorem signedLatticeShortComplex_zmod_two (P : PlumbingGraph V) (k : P.characte
     rw [P.signedLatticeDifferential_zmod_two k]; exact (P.latticeShortComplex_f k).symm)
   ((P.signedLatticeShortComplex_g (ZMod 2) k).trans <| by
     rw [P.signedLatticeDifferential_zmod_two k]; exact (P.latticeShortComplex_g k).symm)
+
 /-- Canonical isomorphism `P.signedLatticeHomology (ZMod 2) k ≅ P.latticeHomology k`. -/
 def signedLatticeHomologyZModTwoIso (P : PlumbingGraph V) (k : P.characteristicVectors) :
     P.signedLatticeHomology (ZMod 2) k ≅ P.latticeHomology k := eqToIso <| by
   rw [P.signedLatticeHomology_def (ZMod 2) k, P.latticeHomology_def k,
     signedLatticeShortComplex_zmod_two]
+
 /-- Semilinear reduction map `P.signedLatticeHomology R k →ₛₗ[...] P.latticeHomology k`. -/
 def signedLatticeHomologyModTwoReduction {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) (f : R →+* ZMod 2) :
     P.signedLatticeHomology R k →ₛₗ[Polynomial.mapRingHom f] P.latticeHomology k :=
   (signedLatticeHomologyZModTwoIso P k).hom.hom.comp (signedLatticeHomologyBaseChange P k f)
+
 /-- Modulo-`2` differential compatibility for any ring homomorphism `f : R →+* ZMod 2`. -/
 theorem latticeDifferential_signedLatticeMapRange {R : Type*} [CommRing R] (P : PlumbingGraph V)
     (k : P.characteristicVectors) (f : R →+* ZMod 2) (c : PlumbingCube V →₀ R[X]) :
@@ -326,17 +347,20 @@ def disjointSumLinearOrder (V₁ V₂ : Type*) [LinearOrder V₁] [LinearOrder V
 def signedCubicalParitySign {V : Type*} (R : Type*) [CommRing R] :
     (PlumbingCube V →₀ R[X]) →ₗ[R[X]] (PlumbingCube V →₀ R[X]) :=
   Finsupp.lsum R[X] fun C ↦ (-1 : R[X]) ^ C.dimension • Finsupp.lsingle C
+
 /-- Action of `signedCubicalParitySign` on a single cube generator. -/
 @[simp] theorem signedCubicalParitySign_single {V : Type*} (R : Type*) [CommRing R]
     (C : PlumbingCube V) (a : R[X]) : signedCubicalParitySign R (Finsupp.single C a) =
       (-1 : R[X]) ^ C.dimension • Finsupp.single C a := by
   simp [signedCubicalParitySign, Finsupp.lsum_single]
+
 /-- `signedCubicalParitySign` squares to the identity linear map. -/
 @[simp] theorem signedCubicalParitySign_comp_self {V : Type*} (R : Type*) [CommRing R] :
     (signedCubicalParitySign (V := V) R).comp (signedCubicalParitySign R) = LinearMap.id := by
   refine Finsupp.lhom_ext' fun C ↦ LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, signedCubicalParitySign_single,
     map_smul, smul_smul, ← mul_pow, neg_mul_neg, one_mul, one_pow, one_smul, LinearMap.id_apply]
+
 /-- Over `ZMod 2`, `signedCubicalParitySign` is the identity map. -/
 @[simp] theorem signedCubicalParitySign_zmod_two {V : Type*} :
     signedCubicalParitySign (V := V) (ZMod 2) = LinearMap.id := by
@@ -356,6 +380,7 @@ theorem directionIndex_prod_inl {V₁ V₂ : Type*} [LinearOrder V₁] [LinearOr
   have hR : ∀ y ∈ C₂.directions, (if (disjointSumLinearOrder V₁ V₂).le (.inr y) (.inl u) then
     1 else 0) = 0 := fun y _ ↦ ite_eq_right_iff.mpr (by rintro ⟨⟩)
   rw [Finset.sum_congr rfl hL, Finset.sum_eq_zero hR, add_zero]
+
 /-- Right direction index in a product cube under `disjointSumLinearOrder` shifts by
 `C₁.dimension`. -/
 theorem directionIndex_prod_inr {V₁ V₂ : Type*} [LinearOrder V₁] [LinearOrder V₂]
@@ -381,6 +406,7 @@ def signedExternalProduct {V₁ V₂ : Type*} (R : Type*) [CommRing R] :
     (Finsupp.lmapDomain R[X] R[X] fun C₂ ↦
       ({ base := Sum.elim C₁.base C₂.base,
          directions := C₁.directions.disjSum C₂.directions } : PlumbingCube (V₁ ⊕ V₂)))
+
 /-- Evaluation of `signedExternalProduct` on single-cube basis elements. -/
 @[simp] theorem signedExternalProduct_single_single {V₁ V₂ : Type*} (R : Type*) [CommRing R]
     (C₁ : PlumbingCube V₁) (a₁ : R[X]) (C₂ : PlumbingCube V₂) (a₂ : R[X]) :
@@ -396,18 +422,22 @@ private lemma erase_disjSum_inl {V₁ V₂ : Type*} [DecidableEq V₁] [Decidabl
     (S₁ : Finset V₁) (S₂ : Finset V₂) (v₁ : V₁) :
     (S₁.disjSum S₂).erase (.inl v₁) = (S₁.erase v₁).disjSum S₂ := by
   ext z; cases z <;> simp [Finset.mem_erase]
+
 private lemma erase_disjSum_inr {V₁ V₂ : Type*} [DecidableEq V₁] [DecidableEq V₂]
     (S₁ : Finset V₁) (S₂ : Finset V₂) (v₂ : V₂) :
     (S₁.disjSum S₂).erase (.inr v₂) = S₁.disjSum (S₂.erase v₂) := by
   ext z; cases z <;> simp [Finset.mem_erase]
+
 private lemma sumElim_add_single_inl {V₁ V₂ : Type*} [DecidableEq V₁] [DecidableEq V₂]
     (x₁ : V₁ → ℤ) (x₂ : V₂ → ℤ) (v₁ : V₁) :
     Sum.elim x₁ x₂ + Pi.single (.inl v₁) (1 : ℤ) = Sum.elim (x₁ + Pi.single v₁ 1) x₂ := by
   funext z; cases z <;> simp [Pi.single_apply]
+
 private lemma sumElim_add_single_inr {V₁ V₂ : Type*} [DecidableEq V₁] [DecidableEq V₂]
     (x₁ : V₁ → ℤ) (x₂ : V₂ → ℤ) (v₂ : V₂) :
     Sum.elim x₁ x₂ + Pi.single (.inr v₂) (1 : ℤ) = Sum.elim x₁ (x₂ + Pi.single v₂ 1) := by
   funext z; cases z <;> simp [Pi.single_apply]
+
 private lemma intersectionForm_disjointSum_sumElim {V₁ V₂ : Type*} [DecidableEq V₁]
     [DecidableEq V₂] [Fintype V₁] [Fintype V₂] {P₁ : PlumbingGraph V₁} {P₂ : PlumbingGraph V₂}
     {P : PlumbingGraph (V₁ ⊕ V₂)} (hG : P.toSimpleGraph = P₁.toSimpleGraph.sum P₂.toSimpleGraph)
@@ -428,6 +458,7 @@ private lemma intersectionForm_disjointSum_sumElim {V₁ V₂ : Type*} [Decidabl
       = 0 := ite_eq_right_iff.mpr fun h ↦ absurd (hG ▸ h).symm (SimpleGraph.not_adj_sum_inl_inr _ _)
   simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, h₁₁, h₂₂, h₁₂, h₂₁,
     Finset.sum_const_zero, add_zero, zero_add]; ring
+
 private lemma characteristicWeight_disjointSum_sumElim {V₁ V₂ : Type*} [DecidableEq V₁]
     [DecidableEq V₂] [Fintype V₁] [Fintype V₂] {P₁ : PlumbingGraph V₁} {P₂ : PlumbingGraph V₂}
     {P : PlumbingGraph (V₁ ⊕ V₂)} (hG : P.toSimpleGraph = P₁.toSimpleGraph.sum P₂.toSimpleGraph)
@@ -442,6 +473,7 @@ private lemma characteristicWeight_disjointSum_sumElim {V₁ V₂ : Type*} [Deci
     P₁.characteristicWeightNumerator_def, P₂.characteristicWeightNumerator_def, hk,
     Fintype.sum_sum_type, intersectionForm_disjointSum_sumElim hG hw]
   simp only [Sum.elim_inl, Sum.elim_inr]; ring
+
 private lemma characteristicCubeWeight_disjointSum_sumElim {V₁ V₂ : Type*} [DecidableEq V₁]
     [DecidableEq V₂] [Fintype V₁] [Fintype V₂] {P₁ : PlumbingGraph V₁} {P₂ : PlumbingGraph V₂}
     {P : PlumbingGraph (V₁ ⊕ V₂)} (hG : P.toSimpleGraph = P₁.toSimpleGraph.sum P₂.toSimpleGraph)
@@ -469,6 +501,7 @@ private lemma characteristicCubeWeight_disjointSum_sumElim {V₁ V₂ : Type*} [
     rw [← hwy₁, ← hwy₂, ← characteristicWeight_disjointSum_sumElim hG hw hk, ← hcv]
     exact P.characteristicWeight_cubeVertex_le_characteristicCubeWeight k
       (Finset.disjSum_mono hT₁ hT₂) (Sum.elim x₁ x₂)
+
 private lemma charExp_disjSum_inl {V₁ V₂ : Type*} [DecidableEq V₁] [DecidableEq V₂]
     [Fintype V₁] [Fintype V₂] {P₁ : PlumbingGraph V₁} {P₂ : PlumbingGraph V₂}
     {P : PlumbingGraph (V₁ ⊕ V₂)} (hG : P.toSimpleGraph = P₁.toSimpleGraph.sum P₂.toSimpleGraph)
@@ -490,6 +523,7 @@ private lemma charExp_disjSum_inl {V₁ V₂ : Type*} [DecidableEq V₁] [Decida
       PlumbingCube.eraseDirection_base, PlumbingCube.eraseDirection_directions,
       PlumbingCube.upperFace_base, PlumbingCube.upperFace_directions, erase_disjSum_inl,
       sumElim_add_single_inl, characteristicCubeWeight_disjointSum_sumElim hG hw hk] <;> omega
+
 private lemma charExp_disjSum_inr {V₁ V₂ : Type*} [DecidableEq V₁] [DecidableEq V₂]
     [Fintype V₁] [Fintype V₂] {P₁ : PlumbingGraph V₁} {P₂ : PlumbingGraph V₂}
     {P : PlumbingGraph (V₁ ⊕ V₂)} (hG : P.toSimpleGraph = P₁.toSimpleGraph.sum P₂.toSimpleGraph)
@@ -511,6 +545,7 @@ private lemma charExp_disjSum_inr {V₁ V₂ : Type*} [DecidableEq V₁] [Decida
       PlumbingCube.eraseDirection_base, PlumbingCube.eraseDirection_directions,
       PlumbingCube.upperFace_base, PlumbingCube.upperFace_directions, erase_disjSum_inr,
       sumElim_add_single_inr, characteristicCubeWeight_disjointSum_sumElim hG hw hk] <;> omega
+
 private lemma signed_sum_attach_prod_directions {V₁ V₂ M : Type*} [AddCommMonoid M]
     (C₁ : PlumbingCube V₁) (C₂ : PlumbingCube V₂)
     (g : {z // z ∈ (C₁.directions.disjSum C₂.directions)} → M) :
@@ -561,6 +596,7 @@ theorem signedLatticeDifferentialOnGenerator_prod {V₁ V₂ : Type*} [LinearOrd
     have hexp := charExp_disjSum_inr hG hw hk C₁ C₂ v.1
     rw [directionIndex_prod_inr, hexp.1, hexp.2 v.2, pow_add]
     simp [erase_disjSum_inr, sumElim_add_single_inr, smul_smul]
+
 /-- **Signed Koszul Leibniz rule** for the oriented lattice differential over any commutative ring
 `R` under `disjointSumLinearOrder`: `∂(c₁ ⊠ c₂) = (∂ c₁) ⊠ c₂ + ((-1)^deg c₁) ⊠ (∂ c₂)`. -/
 theorem signedLatticeDifferential_disjointSum_split {V₁ V₂ : Type*} [LinearOrder V₁]
@@ -589,6 +625,7 @@ theorem signedLatticeDifferential_disjointSum_split {V₁ V₂ : Type*} [LinearO
       simp only [signedExternalProduct_single_single, mul_one,
         PlumbingGraph.signedLatticeDifferential_single, one_smul]
       exact signedLatticeDifferentialOnGenerator_prod P hG hw R k hk C₁ C₂
+
 /-- Over `R = ZMod 2`, `signedLatticeDifferential_disjointSum_split` recovers the unsigned
 Leibniz formula for `P.latticeDifferential k`. -/
 theorem signedLatticeDifferential_disjointSum_split_zmod_two {V₁ V₂ : Type*}
@@ -609,6 +646,7 @@ theorem signedLatticeDifferential_disjointSum_split_zmod_two {V₁ V₂ : Type*}
   refine ⟨h1, h1.symm.trans ?_⟩
   rw [signedLatticeDifferential_disjointSum_split P hG hw (ZMod 2) k hk c₁ c₂]
   simp [PlumbingGraph.signedLatticeDifferential_zmod_two]
+
 /-- Non-vacuity witness for the disjoint-sum hypotheses on `oneVertexPlumbing (-2)` and
 `oneVertexPlumbing (-3)`. -/
 theorem exists_disjointSum_plumbing_witness :
@@ -659,18 +697,22 @@ section CubicalGradingAndEulerChar
 /-- The submodule of signed plumbing chains supported on cubes of cubical dimension `q`. -/
 def signedDegreePart (V R : Type*) [CommRing R] (q : ℕ) : Submodule R[X] (PlumbingCube V →₀ R[X])
     := Finsupp.supported R[X] R[X] {C : PlumbingCube V | C.dimension = q}
+
 /-- A signed chain lies in cubical degree `q` iff every cube in its support has dimension `q`. -/
 @[simp] theorem mem_signedDegreePart (V R : Type*) [CommRing R] (q : ℕ)
     (c : PlumbingCube V →₀ R[X]) : c ∈ signedDegreePart V R q ↔ ∀ C ∈ c.support, C.dimension = q :=
   by rw [signedDegreePart, Finsupp.mem_supported]; rfl
+
 /-- A single cube of dimension `q` gives a chain in `signedDegreePart V R q`. -/
 theorem single_mem_signedDegreePart (V R : Type*) [CommRing R] {q : ℕ} (C : PlumbingCube V)
     (a : R[X]) (hC : C.dimension = q) : Finsupp.single C a ∈ signedDegreePart V R q :=
   Finsupp.single_mem_supported R[X] a hC
+
 /-- Over `ZMod 2`, `signedDegreePart V (ZMod 2) q` equals `PlumbingChain.degreePart V q`. -/
 theorem signedDegreePart_zmod_two (V : Type*) (q : ℕ) :
     signedDegreePart V (ZMod 2) q = PlumbingChain.degreePart V q := by
   ext c; rw [mem_signedDegreePart, PlumbingChain.mem_degreePart]
+
 /-- On a chain homogeneous of cubical degree `q`, `signedCubicalParitySign` acts as `(-1) ^ q`. -/
 theorem signedCubicalParitySign_eq_pow_smul_of_mem_signedDegreePart {V R : Type*} [CommRing R]
     {q : ℕ} {c : PlumbingCube V →₀ R[X]} (hc : c ∈ signedDegreePart V R q) :
@@ -679,6 +721,7 @@ theorem signedCubicalParitySign_eq_pow_smul_of_mem_signedDegreePart {V R : Type*
   conv_lhs => rw [← c.sum_single, Finsupp.sum, map_sum]
   conv_rhs => rw [← c.sum_single, Finsupp.sum, Finset.smul_sum]
   exact Finset.sum_congr rfl fun C hC ↦ by rw [signedCubicalParitySign_single, hc C hC]
+
 /-- `signedExternalProduct` maps cubical degrees `(q₁, q₂)` into cubical degree `q₁ + q₂`. -/
 theorem signedExternalProduct_mem_signedDegreePart {V₁ V₂ R : Type*} [CommRing R] {q₁ q₂ : ℕ}
     {c₁ : PlumbingCube V₁ →₀ R[X]} {c₂ : PlumbingCube V₂ →₀ R[X]}
@@ -692,6 +735,7 @@ theorem signedExternalProduct_mem_signedDegreePart {V₁ V₂ R : Type*} [CommRi
   rw [PlumbingCube.dimension_mk, Finset.card_disjSum]
   exact congrArg₂ (· + ·) ((mem_signedDegreePart V₁ R q₁ c₁).mp hc₁ C₁ hC₁)
     ((mem_signedDegreePart V₂ R q₂ c₂).mp hc₂ C₂ hC₂)
+
 /-- For homogeneous `c₁` of degree `q₁`,
 `∂(c₁ ⊠ c₂) = (∂ c₁) ⊠ c₂ + (-1) ^ q₁ • (c₁ ⊠ ∂ c₂)`. -/
 theorem signedLatticeDifferential_disjointSum_split_of_mem_signedDegreePart {V₁ V₂ : Type*}
@@ -708,6 +752,7 @@ theorem signedLatticeDifferential_disjointSum_split_of_mem_signedDegreePart {V�
         (-1 : R[X]) ^ q₁ • signedExternalProduct R c₁ (P₂.signedLatticeDifferential R k₂ c₂) := by
   rw [signedLatticeDifferential_disjointSum_split P hG hw R k hk,
     signedCubicalParitySign_eq_pow_smul_of_mem_signedDegreePart hc₁, map_smul, LinearMap.smul_apply]
+
 /-- Above `Fintype.card V`, `signedDegreePart V R q` vanishes over every commutative ring `R`. -/
 theorem signedDegreePart_eq_bot_of_card_lt (V R : Type*) [CommRing R] [Fintype V] {q : ℕ}
     (hq : Fintype.card V < q) : signedDegreePart V R q = ⊥ := by
@@ -733,6 +778,7 @@ theorem signedLatticeDifferentialOnGenerator_mem_signedDegreePart
   · split at hDv
     · subst D; rw [C.dimension_upperFace_of_mem v.property, hC, Nat.add_sub_cancel]
     · simp at hDv
+
 /-- The oriented lattice differential maps cubical degree `q + 1` into cubical degree `q`. -/
 theorem signedLatticeDifferential_mem_signedDegreePart (k : P.characteristicVectors) {q : ℕ}
     {c : PlumbingCube V →₀ R[X]} (hc : c ∈ signedDegreePart V R (q + 1)) :
@@ -750,6 +796,7 @@ def signedLatticeDifferentialDegree (k : P.characteristicVectors) (q : ℕ) :
     signedDegreePart V R (q + 1) →ₗ[R[X]] signedDegreePart V R q :=
   ((P.signedLatticeDifferential R k).domRestrict (signedDegreePart V R (q + 1))).codRestrict
     (signedDegreePart V R q) fun c ↦ signedLatticeDifferential_mem_signedDegreePart P R k c.property
+
 @[simp] theorem signedLatticeDifferentialDegree_apply (k : P.characteristicVectors) (q : ℕ)
     (c : signedDegreePart V R (q + 1)) : (signedLatticeDifferentialDegree P R k q c :
       PlumbingCube V →₀ R[X]) = P.signedLatticeDifferential R k c := by
@@ -768,9 +815,11 @@ def signedLatticeChainComplex (k : P.characteristicVectors) : ChainComplex (Modu
   ChainComplex.of (fun q ↦ ModuleCat.of R[X] (signedDegreePart V R q))
     (fun q ↦ ModuleCat.ofHom (R := R[X]) (signedLatticeDifferentialDegree P R k q)) fun q ↦ by
       rw [← ModuleCat.ofHom_comp, signedLatticeDifferentialDegree_comp, ModuleCat.ofHom_zero]
+
 @[simp] theorem signedLatticeChainComplex_X (k : P.characteristicVectors) (q : ℕ) :
     (signedLatticeChainComplex P R k).X q = ModuleCat.of R[X] (signedDegreePart V R q) := by
   unfold signedLatticeChainComplex; exact congrFun (ChainComplex.of_X _ _ _) q
+
 /-- Above `Fintype.card V`, the cubically graded signed chain complex vanishes. -/
 theorem isZero_signedLatticeChainComplex_X_of_card_lt (k : P.characteristicVectors) {q : ℕ}
     (hq : Fintype.card V < q) : IsZero ((signedLatticeChainComplex P R k).X q) := by
@@ -788,19 +837,23 @@ def signedLatticeAugmentationCoefficient (R : Type*) [CommRing R] (k : P.charact
     (C : PlumbingCube V) : R[X] := if C.directions = ∅ then
   (@Polynomial.X R _) ^ (P.characteristicWeight k C.base - P.sInfCharacteristicWeight k).toNat
   else (0 : R[X])
+
 @[simp] theorem signedLatticeAugmentationCoefficient_of_directions_eq_empty (R : Type*)
     [CommRing R] (k : P.characteristicVectors) {C : PlumbingCube V} (hC : C.directions = ∅) :
     signedLatticeAugmentationCoefficient P R k C =
       Polynomial.X ^ (P.characteristicWeight k C.base - P.sInfCharacteristicWeight k).toNat := by
   simp [signedLatticeAugmentationCoefficient, hC]
+
 @[simp] theorem signedLatticeAugmentationCoefficient_of_directions_ne_empty (R : Type*)
     [CommRing R] (k : P.characteristicVectors) {C : PlumbingCube V} (hC : C.directions ≠ ∅) :
     signedLatticeAugmentationCoefficient P R k C = 0 := by
   simp [signedLatticeAugmentationCoefficient, hC]
+
 /-- The universal `R[U]`-linear **signed augmentation** on plumbing chains. -/
 def signedLatticeAugmentation (R : Type*) [CommRing R] (k : P.characteristicVectors) :
     (PlumbingCube V →₀ R[X]) →ₗ[R[X]] R[X] :=
   Finsupp.linearCombination R[X] (signedLatticeAugmentationCoefficient P R k)
+
 @[simp] theorem signedLatticeAugmentation_single (R : Type*) [CommRing R]
     (k : P.characteristicVectors) (C : PlumbingCube V) (a : R[X]) :
     signedLatticeAugmentation P R k (Finsupp.single C a) =
@@ -824,6 +877,7 @@ private theorem signedCharacteristicFaceExponent_add_toNat_eq (h : P.IsNegativeD
   have hue := PlumbingCube.characteristicUpperFaceExponent_natCast P k C v.property
   have hlm := P.sInfCharacteristicWeight_le h k (C.lowerFace v.val v.property).base
   have hum := P.sInfCharacteristicWeight_le h k (C.upperFace v.val v.property).base; omega
+
 /-- Over ANY `R`, `signedLatticeAugmentation` vanishes on `∂(C)` for negative-definite `P`. -/
 theorem signedLatticeAugmentation_signedLatticeDifferentialOnGenerator (R : Type*) [CommRing R]
     (h : P.IsNegativeDefinite) (k : P.characteristicVectors) (C : PlumbingCube V) :
@@ -839,6 +893,7 @@ theorem signedLatticeAugmentation_signedLatticeDifferentialOnGenerator (R : Type
       signedLatticeAugmentationCoefficient_of_directions_eq_empty P R k hu, ← pow_add, ← pow_add,
       signedCharacteristicFaceExponent_add_toNat_eq P h k C v hl hu, sub_self, smul_zero]
   · simp [herase]
+
 /-- Over ANY commutative ring `R`, the signed augmentation kills `signedLatticeDifferential`. -/
 theorem signedLatticeAugmentation_comp_signedLatticeDifferential (R : Type*) [CommRing R]
     (h : P.IsNegativeDefinite) (k : P.characteristicVectors) :
@@ -847,6 +902,7 @@ theorem signedLatticeAugmentation_comp_signedLatticeDifferential (R : Type*) [Co
   refine Finsupp.lhom_ext' fun C ↦ LinearMap.ext_ring ?_
   simp [PlumbingGraph.signedLatticeDifferential_single,
     signedLatticeAugmentation_signedLatticeDifferentialOnGenerator P R h k C]
+
 /-- The signed augmentation vanishes on every signed boundary of a negative-definite plumbing. -/
 theorem signedLatticeAugmentation_eq_zero_of_mem_range (R : Type*) [CommRing R]
     (h : P.IsNegativeDefinite) (k : P.characteristicVectors) {c : PlumbingCube V →₀ R[X]}
@@ -854,6 +910,7 @@ theorem signedLatticeAugmentation_eq_zero_of_mem_range (R : Type*) [CommRing R]
     signedLatticeAugmentation P R k c = 0 := by
   obtain ⟨b, rfl⟩ := hc
   exact LinearMap.congr_fun (signedLatticeAugmentation_comp_signedLatticeDifferential P R h k) b
+
 /-- Base change intertwines `signedLatticeAugmentation` via `Polynomial.map f`. -/
 theorem signedLatticeAugmentation_mapRange {R S : Type*} [CommRing R] [CommRing S]
     (k : P.characteristicVectors) (f : R →+* S) (c : PlumbingCube V →₀ R[X]) :
@@ -864,6 +921,7 @@ theorem signedLatticeAugmentation_mapRange {R S : Type*} [CommRing R] [CommRing 
   | add x y hx hy => simp [hx, hy, Polynomial.map_add]
   | single C a =>
     by_cases hC : C.directions = ∅ <;> simp [hC, Polynomial.map_mul, Polynomial.map_pow]
+
 /-- A zero-dimensional cube at `sInfCharacteristicWeight` gives an augmentation-`1` cycle. -/
 theorem exists_cycle_signedLatticeAugmentation_eq_one (R : Type*) [CommRing R]
     (k : P.characteristicVectors) : ∃ c : PlumbingCube V →₀ R[X],
@@ -879,11 +937,13 @@ def signedLatticeHomologyCycleMap (R : Type*) [CommRing R] (k : P.characteristic
     R[X] →ₗ[R[X]] P.signedLatticeHomology R k :=
   LinearMap.toSpanSingleton R[X] (P.signedLatticeHomology R k)
     (signedLatticeHomologyClass P R k c hc)
+
 @[simp] theorem signedLatticeHomologyCycleMap_apply (R : Type*) [CommRing R]
     (k : P.characteristicVectors) (c : PlumbingCube V →₀ R[X])
     (hc : P.signedLatticeDifferential R k c = 0) (a : R[X]) :
     signedLatticeHomologyCycleMap P R k c hc a = a • signedLatticeHomologyClass P R k c hc := by
   rw [signedLatticeHomologyCycleMap]; rfl
+
 theorem signedLatticeHomologyCycleMap_apply_eq_zero_iff (R : Type*) [CommRing R]
     (k : P.characteristicVectors) (c : PlumbingCube V →₀ R[X])
     (hc : P.signedLatticeDifferential R k c = 0) (a : R[X]) :
@@ -891,6 +951,7 @@ theorem signedLatticeHomologyCycleMap_apply_eq_zero_iff (R : Type*) [CommRing R]
       a • c ∈ LinearMap.range (P.signedLatticeDifferential R k) := by
   rw [signedLatticeHomologyCycleMap_apply, signedLatticeHomologyClass_smul,
     signedLatticeHomologyClass_eq_zero_iff]
+
 /-- Surjectivity criterion for `signedLatticeHomologyCycleMap`. -/
 theorem signedLatticeHomologyCycleMap_surjective (R : Type*) [CommRing R]
     (k : P.characteristicVectors) (c : PlumbingCube V →₀ R[X])
@@ -903,6 +964,7 @@ theorem signedLatticeHomologyCycleMap_surjective (R : Type*) [CommRing R]
     obtain ⟨a, ha⟩ := hgen w hw; refine ⟨a, ?_⟩
     rw [signedLatticeHomologyCycleMap_apply, signedLatticeHomologyClass_smul,
       signedLatticeHomologyClass_eq_iff, ← neg_sub w (a • c)]; exact Submodule.neg_mem _ ha
+
 /-- **Signed `U`-tower injectivity** over any commutative ring `R`. -/
 theorem signedLatticeHomologyCycleMap_injective (R : Type*) [CommRing R] (h : P.IsNegativeDefinite)
     (k : P.characteristicVectors) (c : PlumbingCube V →₀ R[X])
@@ -912,6 +974,7 @@ theorem signedLatticeHomologyCycleMap_injective (R : Type*) [CommRing R] (h : P.
   rw [signedLatticeHomologyCycleMap_apply_eq_zero_iff] at ha
   have hzero := signedLatticeAugmentation_eq_zero_of_mem_range P R h k ha
   rwa [map_smul, hone, smul_eq_mul, mul_one] at hzero
+
 /-- For nontrivial `R` and negative-definite `P`, `P.signedLatticeShortComplex R k` is non-exact. -/
 theorem not_exact_signedLatticeShortComplex (R : Type*) [CommRing R] [Nontrivial R]
     (h : P.IsNegativeDefinite) (k : P.characteristicVectors) :
@@ -921,6 +984,7 @@ theorem not_exact_signedLatticeShortComplex (R : Type*) [CommRing R] [Nontrivial
   have hzero := signedLatticeAugmentation_eq_zero_of_mem_range P R h k
     (hexact ▸ LinearMap.mem_ker.mpr hcycle)
   rw [hone] at hzero; exact one_ne_zero hzero
+
 /-- For nontrivial `R` and negative-definite `P`, `P.signedLatticeHomology R k` is nonzero. -/
 theorem not_isZero_signedLatticeHomology (R : Type*) [CommRing R] [Nontrivial R]
     (h : P.IsNegativeDefinite) (k : P.characteristicVectors) :
@@ -940,10 +1004,12 @@ section EmptyAndEulerChar
     PlumbingGraph.signedLatticeDifferential_single, one_smul,
     PlumbingGraph.signedLatticeDifferentialOnGenerator_def, LinearMap.zero_apply]
   exact Finset.sum_eq_zero fun v _ ↦ False.elim (isEmptyElim v.1)
+
 private def emptyCubeEquiv {V : Type u} [IsEmpty V] (R : Type v) [CommRing R] :
     (PlumbingCube V →₀ R[X]) ≃ₗ[R[X]] R[X] := @Finsupp.uniqueLinearEquiv R[X] (PlumbingCube V) R[X]
   _ _ _ ⟨fun A B ↦ PlumbingCube.ext (Subsingleton.elim A.base B.base)
     (Subsingleton.elim A.directions B.directions)⟩ ⟨isEmptyElim, ∅⟩
+
 /-- For an empty vertex set, `P.signedLatticeHomology R k` is isomorphic to `ULift.{u} R[X]`. -/
 def signedLatticeHomologyIsoCoefficientOfIsEmpty {V : Type u} [IsEmpty V] [LinearOrder V]
     [Fintype V] (P : PlumbingGraph V) (R : Type v) [CommRing R] (k : P.characteristicVectors) :
@@ -956,6 +1022,7 @@ def signedLatticeHomologyIsoCoefficientOfIsEmpty {V : Type u} [IsEmpty V] [Linea
   eqToIso (by rw [P.signedLatticeHomology_def R k, signedLatticeShortComplex_eq_moduleCatMk P k]) ≪≫
     (S.asIsoHomologyπ hf).symm ≪≫ S.cyclesIsoX₂ hf ≪≫
       ((emptyCubeEquiv R).trans ULift.moduleEquiv.symm).toModuleIso
+
 private theorem finrank_signedLatticeChainComplex_zero_of_isEmpty {V : Type u} [IsEmpty V]
     [LinearOrder V] [Fintype V] (P : PlumbingGraph V) (R : Type v) [CommRing R]
     (k : P.characteristicVectors) :
@@ -966,11 +1033,13 @@ private theorem finrank_signedLatticeChainComplex_zero_of_isEmpty {V : Type u} [
   rw [signedLatticeChainComplex_X]
   exact ((LinearEquiv.ofEq _ _ htop).trans ((Submodule.topEquiv (R := R[X])).trans
     (emptyCubeEquiv R))).finrank_eq.trans (CommSemiring.finrank_self R[X])
+
 private lemma finrankSupport_subset_zero_of_isZero {R : Type v} [CommRing R] [Nontrivial R]
     {M : ℕ → ModuleCat R[X]} (h : ∀ {q : ℕ}, 0 < q → IsZero (M q)) :
     GradedObject.finrankSupport M ⊆ ({0} : Finset ℕ) := fun q hq ↦ by
   rw [Finset.mem_coe, Finset.mem_singleton]; by_contra hq0
   exact hq (ModuleCat.finrank_eq_zero_of_isZero (h (Nat.pos_of_ne_zero hq0)))
+
 /-- For empty `V` and nontrivial `R`, `eulerChar` of `signedLatticeChainComplex` is `1`. -/
 theorem eulerChar_signedLatticeChainComplex_of_isEmpty {V : Type u} [IsEmpty V] [LinearOrder V]
     [Fintype V] (P : PlumbingGraph V) (R : Type v) [CommRing R] [Nontrivial R]
@@ -981,6 +1050,7 @@ theorem eulerChar_signedLatticeChainComplex_of_isEmpty {V : Type u} [IsEmpty V] 
       P R k (by rwa [Fintype.card_eq_zero])), Finset.sum_singleton]
   have h0 : Module.finrank R[X] (K.X 0) = 1 := finrank_signedLatticeChainComplex_zero_of_isEmpty ..
   simp [h0]
+
 /-- For an empty vertex set and nontrivial `R`, `homologyEulerChar` is `1`. -/
 theorem homologyEulerChar_signedLatticeChainComplex_of_isEmpty {V : Type u} [IsEmpty V]
     [LinearOrder V] [Fintype V] (P : PlumbingGraph V) (R : Type v) [CommRing R] [Nontrivial R]
@@ -998,6 +1068,7 @@ theorem homologyEulerChar_signedLatticeChainComplex_of_isEmpty {V : Type u} [IsE
     (K.sc 0).cyclesIsoX₂ hg).toLinearEquiv.finrank_eq.trans
       (finrank_signedLatticeChainComplex_zero_of_isEmpty P R k)
   simp [h0]
+
 /-- **Exactness, Euler characteristic, and cubical alternating rank sum** for the oriented
 lattice complex. -/
 theorem signedLatticeHomology_eulerChar_exact {V : Type u} [LinearOrder V] [Fintype V]
@@ -1043,12 +1114,14 @@ private theorem signedLatticeDifferentialOnGenerator_apply {V : Type u} [LinearO
             X ^ PlumbingCube.characteristicUpperFaceExponent P k C v.2 else 0) := by
   rw [PlumbingGraph.signedLatticeDifferentialOnGenerator_def, Finsupp.finsetSum_apply]
   exact Finset.sum_congr rfl fun v _ ↦ by simp [smul_eq_mul, Finsupp.single_apply]
+
 private theorem signed_lowerFace_ne_upperFace {V : Type u} [DecidableEq V]
     {C C₀ : PlumbingCube V} {w v : V} (hw : w ∈ C.directions) (hvC₀ : v ∈ C₀.directions)
     (hle : C.base v ≤ C₀.base v) : C.lowerFace w hw ≠ C₀.upperFace v hvC₀ := fun hface ↦ by
   have hval := congrFun (by simpa using congrArg PlumbingCube.base hface :
     C.base = C₀.base + Pi.single v (1 : ℤ)) v
   simp only [Pi.add_apply, Pi.single_eq_same] at hval; omega
+
 private theorem signed_eq_of_upperFace_eq {V : Type u} [DecidableEq V] {T : Finset V} {v w : V}
     {C C₀ : PlumbingCube V} (hCdir : C.directions = T) (hC₀dir : C₀.directions = T) (hv : v ∈ T)
     (hw : w ∈ C.directions) (hvC₀ : v ∈ C₀.directions)
@@ -1091,6 +1164,7 @@ theorem signedLatticeDifferential_ne_zero_of_directions_eq {V : Type u} [LinearO
     smul_eq_mul, mul_neg, neg_eq_zero, mul_left_comm] at hval
   rw [(isUnit_one.neg.pow _).mul_right_eq_zero] at hval
   exact Finsupp.mem_support_iff.mp hC₀mem (Polynomial.mul_X_pow_eq_zero hval)
+
 /-- On a rank-one plumbing over ANY `R`, every signed cycle is supported in cubical degree `0`. -/
 theorem directions_eq_empty_of_signedLatticeDifferential_eq_zero_of_unique {V : Type u} [Unique V]
     [LinearOrder V] [Fintype V] (P : PlumbingGraph V) (R : Type*) [CommRing R]
@@ -1146,6 +1220,7 @@ theorem signedLatticeDifferential_single_mk_singleton (x : V → ℤ) (v : V) :
       PlumbingCube.characteristicUpperFaceExponent_mk,
     PlumbingCube.characteristicLowerFaceExponent_mk_singleton,
     PlumbingCube.characteristicUpperFaceExponent_mk_singleton, neg_sub]
+
 /-- Crossing a 1-cube toward a heavier lattice point gives a signed boundary relation. -/
 theorem signed_single_add_sub_smul_single_mem_range (x : V → ℤ) (v : V)
     (h : P.characteristicWeight k x ≤ P.characteristicWeight k (x + Pi.single v 1)) :
@@ -1155,6 +1230,7 @@ theorem signed_single_add_sub_smul_single_mem_range (x : V → ℤ) (v : V)
       LinearMap.range (P.signedLatticeDifferential R k) := ⟨Finsupp.single ⟨x, {v}⟩ 1, by
   rw [signedLatticeDifferential_single_mk_singleton, max_eq_right h, sub_self, Int.toNat_zero,
     pow_zero, Finsupp.smul_single, smul_eq_mul, mul_one]⟩
+
 /-- Crossing a 1-cube away from a heavier lattice point gives a signed boundary relation. -/
 theorem signed_single_sub_smul_single_add_mem_range (x : V → ℤ) (v : V)
     (h : P.characteristicWeight k (x + Pi.single v 1) ≤ P.characteristicWeight k x) :
@@ -1164,6 +1240,7 @@ theorem signed_single_sub_smul_single_add_mem_range (x : V → ℤ) (v : V)
       LinearMap.range (P.signedLatticeDifferential R k) := ⟨Finsupp.single ⟨x, {v}⟩ (-1), by
   rw [Finsupp.single_neg, map_neg, signedLatticeDifferential_single_mk_singleton, max_eq_left h,
     sub_self, Int.toNat_zero, pow_zero, neg_sub, Finsupp.smul_single, smul_eq_mul, mul_one]⟩
+
 private theorem signed_characteristicWeight_add_single_sub_le (hw : P.weight default < 0)
     (x y : V → ℤ) (hxy : x default ≤ y default) : P.characteristicWeight k
       (x + Pi.single default 1) - P.characteristicWeight k x ≤
@@ -1174,6 +1251,7 @@ private theorem signed_characteristicWeight_add_single_sub_le (hw : P.weight def
     rw [P.characteristicWeight_add_single, Finset.univ_unique, Finset.sum_singleton,
       P.intersectionMatrix_diag]; ring
   rw [hf x, hf y]; nlinarith
+
 omit [Unique V] [LinearOrder V] [Fintype V] in
 private theorem signed_sub_smul_mem_range_trans {P : PlumbingGraph V} [LinearOrder V] [Fintype V]
     {k : P.characteristicVectors} {r s : R[X]} {a b c : PlumbingCube V →₀ R[X]}
@@ -1182,6 +1260,7 @@ private theorem signed_sub_smul_mem_range_trans {P : PlumbingGraph V} [LinearOrd
     a - (r * s) • c ∈ LinearMap.range (P.signedLatticeDifferential R k) := by
   rw [show a - (r * s) • c = (a - r • b) + r • (b - s • c) by rw [smul_sub, smul_smul]; abel]
   exact Submodule.add_mem _ h₁ (Submodule.smul_mem _ r h₂)
+
 private theorem signed_single_sub_smul_single_mem_range_aux {x₀ : V → ℤ}
     (hmin : ∀ y : V → ℤ, P.characteristicWeight k x₀ ≤ P.characteristicWeight k y)
     (hw : P.weight default < 0) : ∀ n : ℤ, ∀ y : V → ℤ, y default = n →
@@ -1220,6 +1299,7 @@ private theorem signed_single_sub_smul_single_mem_range_aux {x₀ : V → ℤ}
       have hsum := signed_sub_smul_mem_range_trans (R := R)
         (signed_single_sub_smul_single_add_mem_range P R k y default hle') (ih _ hyd)
       rwa [← pow_add, hexp _ _ _ (hmin _) hle'] at hsum
+
 /-- Every lattice point of a rank-one negative-definite plumbing reduces to minimal weight. -/
 theorem signed_single_sub_smul_single_mem_range_of_unique (h : P.IsNegativeDefinite)
     {x₀ : V → ℤ} (hx₀ : P.characteristicWeight k x₀ = P.sInfCharacteristicWeight k) (x : V → ℤ) :
@@ -1231,6 +1311,7 @@ theorem signed_single_sub_smul_single_mem_range_of_unique (h : P.IsNegativeDefin
     (fun y ↦ hx₀ ▸ P.sInfCharacteristicWeight_le h k y)
     (PlumbingGraph.IsNegativeDefinite.weight_neg P h default) (x default) x rfl
   rwa [hx₀] at hbase
+
 /-- Modulo boundaries, every cycle on a rank-one negative-definite plumbing is a multiple of
 a minimal zero-cube with coefficient `signedLatticeAugmentation`. -/
 theorem sub_signedAugmentation_smul_single_mem_range_of_unique (h : P.IsNegativeDefinite)
@@ -1248,6 +1329,7 @@ theorem sub_signedAugmentation_smul_single_mem_range_of_unique (h : P.IsNegative
   rw [signedLatticeAugmentation_single, one_mul,
     signedLatticeAugmentationCoefficient_of_directions_eq_empty P R k hdir]
   rwa [← (PlumbingCube.ext rfl hdir : C = ⟨C.base, ∅⟩)] at hbase
+
 /-- On a rank-one negative-definite plumbing, an augmentation-`1` cycle gives a bijective map. -/
 theorem signedLatticeHomologyCycleMap_bijective_of_unique (h : P.IsNegativeDefinite)
     (c : PlumbingCube V →₀ R[X]) (hc : P.signedLatticeDifferential R k c = 0)
@@ -1264,6 +1346,7 @@ theorem signedLatticeHomologyCycleMap_bijective_of_unique (h : P.IsNegativeDefin
       Finsupp.single (⟨x₀, ∅⟩ : PlumbingCube V) 1) - signedLatticeAugmentation P R k z •
         (c - Finsupp.single (⟨x₀, ∅⟩ : PlumbingCube V) 1) by rw [smul_sub]; abel]
   exact Submodule.sub_mem _ hz₀ (Submodule.smul_mem _ _ hc₀)
+
 /-- `R[U]`-linear equivalence identifying `R[X]` with the signed homology of a rank-one
 negative-definite plumbing. -/
 def coefficientEquivSignedLatticeHomologyOfUnique (h : P.IsNegativeDefinite)
@@ -1271,6 +1354,7 @@ def coefficientEquivSignedLatticeHomologyOfUnique (h : P.IsNegativeDefinite)
     (hone : signedLatticeAugmentation P R k c = 1) : R[X] ≃ₗ[R[X]] P.signedLatticeHomology R k :=
   LinearEquiv.ofBijective (signedLatticeHomologyCycleMap P R k c hc)
     (signedLatticeHomologyCycleMap_bijective_of_unique P R k h c hc hone)
+
 @[simp] theorem coefficientEquivSignedLatticeHomologyOfUnique_apply (h : P.IsNegativeDefinite)
     (c : PlumbingCube V →₀ R[X]) (hc : P.signedLatticeDifferential R k c = 0)
     (hone : signedLatticeAugmentation P R k c = 1) (a : R[X]) :
@@ -1292,6 +1376,7 @@ def coefficientEquivOneVertexPlumbingSignedLatticeHomology (R : Type*) [CommRing
   let e := exists_cycle_signedLatticeAugmentation_eq_one (oneVertexPlumbing (-(p : ℤ))) R k
   coefficientEquivSignedLatticeHomologyOfUnique (oneVertexPlumbing (-(p : ℤ))) R k h
     e.choose e.choose_spec.1 e.choose_spec.2
+
 private theorem linearEquiv_zmod_two_poly_eq_self
     (φ : (ZMod 2)[X] ≃ₗ[(ZMod 2)[X]] (ZMod 2)[X]) (a : (ZMod 2)[X]) : φ a = a := by
   have hmul : φ 1 * φ.symm 1 = 1 :=
@@ -1302,6 +1387,7 @@ private theorem linearEquiv_zmod_two_poly_eq_self
   have hr1 : r = 1 := (by decide : ∀ x : ZMod 2, IsUnit x → x = 1) r hr
   calc φ a = a • φ 1 := by rw [← φ.map_smul, smul_eq_mul, mul_one]
     _ = a := by rw [← hCr, hr1, Polynomial.C_1, smul_eq_mul, mul_one]
+
 private theorem zmod_two_poly_linearEquiv_unique {H : Type*} [AddCommGroup H]
     [Module (ZMod 2)[X] H] (e₁ e₂ : (ZMod 2)[X] ≃ₗ[(ZMod 2)[X]] H) (a : (ZMod 2)[X]) :
     e₁ a = e₂ a := by

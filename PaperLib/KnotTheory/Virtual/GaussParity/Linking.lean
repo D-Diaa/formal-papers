@@ -452,16 +452,23 @@ theorem isWellFormed_classicalHopfDiagram : classicalHopfDiagram.IsWellFormed :=
       first | exact absurd rfl hab | simp [GaussArrow.disjointEndpoints_iff]
 
 @[simp, grind =] lemma lk12_twoComponentUnlink : twoComponentUnlink.lk12 = 0 := rfl
+
 @[simp, grind =] lemma lk21_twoComponentUnlink : twoComponentUnlink.lk21 = 0 := rfl
+
 @[simp, grind =]
 lemma interComponentWrithe_twoComponentUnlink : twoComponentUnlink.interComponentWrithe = 0 := rfl
+
 @[simp, grind =]
 lemma linkingNumber_twoComponentUnlink : twoComponentUnlink.linkingNumber = 0 := rfl
+
 @[simp, grind =] lemma lk12_virtualHopfDiagram : virtualHopfDiagram.lk12 = 1 := by decide
+
 @[simp, grind =] lemma lk21_virtualHopfDiagram : virtualHopfDiagram.lk21 = 0 := by decide
+
 @[simp, grind =]
 lemma interComponentWrithe_virtualHopfDiagram :
     virtualHopfDiagram.interComponentWrithe = 1 := by decide
+
 @[simp, grind =]
 lemma linkingNumber_virtualHopfDiagram : virtualHopfDiagram.linkingNumber = 0 := by decide
 

@@ -58,20 +58,26 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 intersects in affine dimension at least $1$: $\dim_{\mathrm{aff}}(F_i \cap F_{i+1}) \ge 1$. -/
 def IsStrongFaceChain (L : List (Set E)) : Prop :=
   L.IsChain fun F G ↦ 1 ≤ affineDim (F ∩ G)
+
 theorem isStrongFaceChain_def (L : List (Set E)) :
     IsStrongFaceChain L = L.IsChain (fun F G ↦ 1 ≤ affineDim (F ∩ G)) := by rfl
+
 @[simp, grind =] theorem isStrongFaceChain_iff {L : List (Set E)} :
     IsStrongFaceChain L ↔ L.IsChain (fun F G ↦ 1 ≤ affineDim (F ∩ G)) := by rfl
 
 theorem IsStrongFaceChain.nil : IsStrongFaceChain ([] : List (Set E)) := List.IsChain.nil
+
 theorem IsStrongFaceChain.singleton (F : Set E) : IsStrongFaceChain [F] :=
   List.isChain_singleton F
+
 theorem isStrongFaceChain_cons_cons {F G : Set E} {L : List (Set E)} :
     IsStrongFaceChain (F :: G :: L) ↔ 1 ≤ affineDim (F ∩ G) ∧ IsStrongFaceChain (G :: L) :=
   List.isChain_cons_cons
+
 theorem IsStrongFaceChain.append_overlap {L₁ L₂ L₃ : List (Set E)}
     (h₁ : IsStrongFaceChain (L₁ ++ L₂)) (h₂ : IsStrongFaceChain (L₂ ++ L₃)) (hn : L₂ ≠ []) :
     IsStrongFaceChain (L₁ ++ L₂ ++ L₃) := List.IsChain.append_overlap h₁ h₂ hn
+
 theorem IsStrongFaceChain.reverse {L : List (Set E)} (hL : IsStrongFaceChain L) :
     IsStrongFaceChain L.reverse := by
   rw [isStrongFaceChain_iff, List.isChain_reverse]
@@ -88,11 +94,13 @@ def IsStronglyConnectedFaceFamily (P : Set E) (ℱ : Set (Set E)) : Prop :=
     ∀ F ∈ ℱ, ∀ G ∈ ℱ, ∃ L : List (Set E),
       L ≠ [] ∧ (∀ H ∈ L, H ∈ ℱ) ∧ IsStrongFaceChain L ∧
         L.head? = some F ∧ L.getLast? = some G
+
 theorem isStronglyConnectedFaceFamily_def (P : Set E) (ℱ : Set (Set E)) :
     IsStronglyConnectedFaceFamily P ℱ = ((∀ F ∈ ℱ, IsFace P F ∧ F.Nonempty) ∧
       ∀ F ∈ ℱ, ∀ G ∈ ℱ, ∃ L : List (Set E),
         L ≠ [] ∧ (∀ H ∈ L, H ∈ ℱ) ∧ IsStrongFaceChain L ∧
           L.head? = some F ∧ L.getLast? = some G) := by rfl
+
 @[simp, grind =] theorem isStronglyConnectedFaceFamily_iff {P : Set E} {ℱ : Set (Set E)} :
     IsStronglyConnectedFaceFamily P ℱ ↔ (∀ F ∈ ℱ, IsFace P F ∧ F.Nonempty) ∧
       ∀ F ∈ ℱ, ∀ G ∈ ℱ, ∃ L : List (Set E),
@@ -104,10 +112,13 @@ end Topological
 nonempty. -/
 def FaceFamilyTouches {E : Type*} (ℱ : Set (Set E)) (H : Set E) : Prop :=
   ((⋃ F ∈ ℱ, F) ∩ H).Nonempty
+
 theorem faceFamilyTouches_def {E : Type*} (ℱ : Set (Set E)) (H : Set E) :
     FaceFamilyTouches ℱ H = ((⋃ F ∈ ℱ, F) ∩ H).Nonempty := by rfl
+
 @[simp, grind =] theorem faceFamilyTouches_iff {E : Type*} {ℱ : Set (Set E)} {H : Set E} :
     FaceFamilyTouches ℱ H ↔ ((⋃ F ∈ ℱ, F) ∩ H).Nonempty := by rfl
+
 theorem faceFamilyTouches_iff_exists {E : Type*} {ℱ : Set (Set E)} {H : Set E} :
     FaceFamilyTouches ℱ H ↔ ∃ F ∈ ℱ, (F ∩ H).Nonempty := by
   simp only [faceFamilyTouches_iff, Set.Nonempty, mem_inter_iff, mem_iUnion]
@@ -123,15 +134,19 @@ private lemma singleton_add_eq_vadd {F : Type*} [AddCommGroup F] (v : F) (S : Se
   simp only [Set.mem_add, mem_vadd_set, vadd_eq_add]
   exact ⟨fun ⟨u, hu, y, hy, h⟩ ↦ ⟨y, hy, mem_singleton_iff.mp hu ▸ h⟩,
     fun ⟨y, hy, h⟩ ↦ ⟨v, mem_singleton v, y, hy, h⟩⟩
+
 private lemma vadd_add_vadd {F : Type*} [AddCommGroup F] (u v : F) (A B : Set F) :
     (u +ᵥ A) + (v +ᵥ B) = (u + v) +ᵥ (A + B) := by
   rw [← singleton_add_eq_vadd, ← singleton_add_eq_vadd, ← singleton_add_eq_vadd,
     add_add_add_comm, Set.singleton_add_singleton]
+
 private lemma zero_set_eq_singleton {F : Type*} [Zero F] : (0 : Set F) = {0} := by
   ext x; simp [Set.mem_zero]
+
 private lemma isPolytope_vadd {E : Type*} [AddCommGroup E] [Module ℝ E] (v : E) {P : Set E}
     (hP : IsPolytope P) : IsPolytope (v +ᵥ P) :=
   singleton_add_eq_vadd v P ▸ (isPolytope_singleton v).add hP
+
 private lemma nonempty_of_one_le_affineDim {E : Type*} [AddCommGroup E] [Module ℝ E] {S : Set E}
     (h : 1 ≤ affineDim S) : S.Nonempty := by
   by_contra h0; rw [not_nonempty_iff_eq_empty] at h0; rw [h0, affineDim_empty] at h; omega
@@ -903,6 +918,7 @@ variable {E₁ E₂ : Type*} [AddCommGroup E₁] [Module ℝ E₁] [AddCommGroup
 defined as $\mathrm{conv}((P_1 \times \{0\}) \cup (\{0\} \times P_2))$. -/
 def polytopeFreeSum (P₁ : Set E₁) (P₂ : Set E₂) : Set (E₁ × E₂) :=
   convexHull ℝ ((fun x ↦ (x, (0 : E₂))) '' P₁ ∪ (fun y ↦ ((0 : E₁), y)) '' P₂)
+
 theorem polytopeFreeSum_def (P₁ : Set E₁) (P₂ : Set E₂) :
     polytopeFreeSum P₁ P₂ =
       convexHull ℝ ((fun x ↦ (x, (0 : E₂))) '' P₁ ∪ (fun y ↦ ((0 : E₁), y)) '' P₂) := by rfl

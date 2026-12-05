@@ -43,12 +43,14 @@ private lemma card_filter_div_le_one {ι : Type*} (P : Finset ι) (p : ι → Pr
   · simp [hP]
   · rw [div_le_one (by exact_mod_cast Nat.pos_of_ne_zero hP)]
     exact_mod_cast Finset.card_filter_le P p
+
 private lemma card_filter_div_le {ι : Type*} (P : Finset ι) {p q : ι → Prop}
     [DecidablePred p] [DecidablePred q] (h : ∀ x ∈ P, p x → q x) :
     ((P.filter p).card : ℝ) / (P.card : ℝ) ≤ ((P.filter q).card : ℝ) / (P.card : ℝ) :=
   div_le_div_of_nonneg_right (by exact_mod_cast Finset.card_le_card fun x hx ↦
     let ⟨hxP, hxp⟩ := Finset.mem_filter.1 hx; Finset.mem_filter.2 ⟨hxP, h x hxP hxp⟩)
     (Nat.cast_nonneg _)
+
 private lemma card_filter_div_eq {ι : Type*} (P : Finset ι) {p q : ι → Prop}
     [DecidablePred p] [DecidablePred q] (h : ∀ x ∈ P, p x ↔ q x) :
     ((P.filter p).card : ℝ) / (P.card : ℝ) = ((P.filter q).card : ℝ) / (P.card : ℝ) := by
@@ -67,6 +69,7 @@ noncomputable def maxSolvedPerfRatio : ℝ := by
     ((S ×ˢ P).filter (fun sp ↦ solves sp.1 sp.2)).sup' h
       (fun sp ↦ cost sp.1 sp.2 / minSolverCost S solves cost sp.2)
   else 0
+
 theorem maxSolvedPerfRatio_def [DecidablePred (fun sp : σ × ι ↦ solves sp.1 sp.2)]
     (h : ((S ×ˢ P).filter (fun sp ↦ solves sp.1 sp.2)).Nonempty) :
     maxSolvedPerfRatio S P solves cost = ((S ×ˢ P).filter (fun sp ↦ solves sp.1 sp.2)).sup' h
@@ -83,9 +86,11 @@ theorem maxSolvedPerfRatio_eq_zero_of_not_exists (hnone : ¬ ∃ s ∈ S, ∃ p 
   · obtain ⟨⟨s, p⟩, hm⟩ := h; rw [Finset.mem_filter, Finset.mem_product] at hm
     exact absurd ⟨s, hm.1.1, p, hm.1.2, hm.2⟩ hnone
   · rfl
+
 @[simp] theorem maxSolvedPerfRatio_empty_left :
     maxSolvedPerfRatio (∅ : Finset σ) P solves cost = 0 :=
   maxSolvedPerfRatio_eq_zero_of_not_exists _ _ _ _ (by simp)
+
 @[simp] theorem maxSolvedPerfRatio_empty_right :
     maxSolvedPerfRatio S (∅ : Finset ι) solves cost = 0 :=
   maxSolvedPerfRatio_eq_zero_of_not_exists _ _ _ _ (by simp)
@@ -157,13 +162,16 @@ else `β * maxSolvedPerfRatio`. -/
 noncomputable def cappedPerfRatio (β : ℝ) (s : σ) (p : ι) : ℝ := by
   classical exact if solves s p then cost s p / minSolverCost S solves cost p
     else β * maxSolvedPerfRatio S P solves cost
+
 theorem cappedPerfRatio_def (β : ℝ) (s : σ) (p : ι) [Decidable (solves s p)] :
     cappedPerfRatio S P solves cost β s p = if solves s p then
       cost s p / minSolverCost S solves cost p else β * maxSolvedPerfRatio S P solves cost := by
   unfold cappedPerfRatio; split_ifs <;> rfl
+
 @[simp] theorem cappedPerfRatio_of_solves {β : ℝ} {s : σ} {p : ι} (hsol : solves s p) :
     cappedPerfRatio S P solves cost β s p = cost s p / minSolverCost S solves cost p := by
   classical simp [cappedPerfRatio, hsol]
+
 @[simp] theorem cappedPerfRatio_of_not_solves {β : ℝ} {s : σ} {p : ι} (hnot : ¬ solves s p) :
     cappedPerfRatio S P solves cost β s p = β * maxSolvedPerfRatio S P solves cost := by
   classical simp [cappedPerfRatio, hnot]
@@ -240,20 +248,25 @@ end PositiveCost
 noncomputable def logPerfProfile (β : ℝ) (s : σ) (τ : ℝ) : ℝ := by
   classical exact ((P.filter
     (fun p ↦ Real.logb 2 (cappedPerfRatio S P solves cost β s p) ≤ τ)).card : ℝ) / (P.card : ℝ)
+
 theorem logPerfProfile_def (β : ℝ) (s : σ) (τ : ℝ)
     [DecidablePred (fun p ↦ Real.logb 2 (cappedPerfRatio S P solves cost β s p) ≤ τ)] :
     logPerfProfile S P solves cost β s τ = ((P.filter
       (fun p ↦ Real.logb 2 (cappedPerfRatio S P solves cost β s p) ≤ τ)).card : ℝ) / (P.card : ℝ) :=
   by unfold logPerfProfile; congr 3; ext p; simp
+
 @[simp] theorem logPerfProfile_empty (β : ℝ) (s : σ) (τ : ℝ) :
     logPerfProfile S (∅ : Finset ι) solves cost β s τ = 0 := by classical simp [logPerfProfile_def]
+
 /-- Nonnegativity of `logPerfProfile`. -/
 theorem logPerfProfile_nonneg (β : ℝ) (s : σ) (τ : ℝ) :
     0 ≤ logPerfProfile S P solves cost β s τ := by classical rw [logPerfProfile_def]; positivity
+
 /-- Upper bound `logPerfProfile ≤ 1`. -/
 theorem logPerfProfile_le_one (β : ℝ) (s : σ) (τ : ℝ) :
     logPerfProfile S P solves cost β s τ ≤ 1 := by
   classical rw [logPerfProfile_def]; exact card_filter_div_le_one P _
+
 /-- Monotonicity of `logPerfProfile` in `τ`. -/
 theorem logPerfProfile_mono (β : ℝ) (s : σ) : Monotone (logPerfProfile S P solves cost β s) := by
   classical intro τ₁ τ₂ hτ; rw [logPerfProfile_def, logPerfProfile_def]
@@ -318,12 +331,15 @@ variable {σ ι : Type*} (solves : σ → ι → Prop) (evals : σ → ι → �
 /-- Moré–Wild normalized evaluation count in `WithTop ℝ`: `evals s p / (dim p + 1)` or `⊤`. -/
 noncomputable def dataRatio (s : σ) (p : ι) : WithTop ℝ := by
   classical exact if solves s p then ((evals s p / ((dim p : ℝ) + 1) : ℝ) : WithTop ℝ) else ⊤
+
 theorem dataRatio_def (s : σ) (p : ι) [Decidable (solves s p)] : dataRatio solves evals dim s p =
     if solves s p then ((evals s p / ((dim p : ℝ) + 1) : ℝ) : WithTop ℝ) else ⊤ := by
   unfold dataRatio; split_ifs <;> rfl
+
 @[simp] theorem dataRatio_of_solves {s : σ} {p : ι} (hsol : solves s p) :
     dataRatio solves evals dim s p = ((evals s p / ((dim p : ℝ) + 1) : ℝ) : WithTop ℝ) := by
   classical simp [dataRatio, hsol]
+
 @[simp] theorem dataRatio_eq_top_of_not_solves {s : σ} {p : ι} (hnot : ¬ solves s p) :
     dataRatio solves evals dim s p = ⊤ := by classical simp [dataRatio, hnot]
 
@@ -351,23 +367,29 @@ variable {σ ι : Type*} (P : Finset ι) (solves : σ → ι → Prop) (evals : 
 noncomputable def dataProfile (s : σ) (κ : ℝ) : ℝ := by
   classical exact ((P.filter
     (fun p ↦ dataRatio solves evals dim s p ≤ (κ : WithTop ℝ))).card : ℝ) / (P.card : ℝ)
+
 theorem dataProfile_def (s : σ) (κ : ℝ)
     [DecidablePred (fun p ↦ dataRatio solves evals dim s p ≤ (κ : WithTop ℝ))] :
     dataProfile P solves evals dim s κ = ((P.filter
       (fun p ↦ dataRatio solves evals dim s p ≤ (κ : WithTop ℝ))).card : ℝ) / (P.card : ℝ) := by
   unfold dataProfile; congr 3; ext p; simp
+
 @[simp] theorem dataProfile_empty (s : σ) (κ : ℝ) :
     dataProfile (∅ : Finset ι) solves evals dim s κ = 0 := by classical simp [dataProfile_def]
+
 /-- Nonnegativity of `dataProfile`. -/
 theorem dataProfile_nonneg (s : σ) (κ : ℝ) : 0 ≤ dataProfile P solves evals dim s κ := by
   classical rw [dataProfile_def]; positivity
+
 /-- Upper bound `dataProfile ≤ 1`. -/
 theorem dataProfile_le_one (s : σ) (κ : ℝ) : dataProfile P solves evals dim s κ ≤ 1 := by
   classical rw [dataProfile_def]; exact card_filter_div_le_one P _
+
 /-- Monotonicity of `dataProfile` in `κ`. -/
 theorem dataProfile_mono (s : σ) : Monotone (dataProfile P solves evals dim s) := by
   classical intro κ₁ κ₂ hκ; rw [dataProfile_def, dataProfile_def]
   exact card_filter_div_le P fun _ _ hle ↦ le_trans hle (WithTop.coe_le_coe.2 hκ)
+
 /-- Upper bound `dataProfile ≤ successRate` for every budget `κ`. -/
 theorem dataProfile_le_successRate (s : σ) (κ : ℝ) [DecidablePred (solves s)] :
     dataProfile P solves evals dim s κ ≤ ((P.filter (solves s)).card : ℝ) / (P.card : ℝ) := by
@@ -394,8 +416,10 @@ theorem dataProfile_eq_successRate_of_sup'_le {s : σ} {κ : ℝ} [DecidablePred
 /-- Base-2 logarithmic Moré–Wild data profile at log-budget `τ` (`2 ^ τ` simplex gradients). -/
 noncomputable def logDataProfile (s : σ) (τ : ℝ) : ℝ :=
   dataProfile P solves evals dim s ((2 : ℝ) ^ τ)
+
 theorem logDataProfile_def (s : σ) (τ : ℝ) :
     logDataProfile P solves evals dim s τ = dataProfile P solves evals dim s ((2 : ℝ) ^ τ) := rfl
+
 @[simp] theorem logDataProfile_empty (s : σ) (τ : ℝ) :
     logDataProfile (∅ : Finset ι) solves evals dim s τ = 0 := by
   rw [logDataProfile_def, dataProfile_empty]
@@ -416,12 +440,15 @@ theorem logDataProfile_eq_card_filter_logb {s : σ} {τ : ℝ}
 /-- Monotonicity of `logDataProfile` in `τ`. -/
 theorem logDataProfile_mono (s : σ) : Monotone (logDataProfile P solves evals dim s) :=
   fun _ _ hτ ↦ dataProfile_mono _ _ _ _ s (Real.rpow_le_rpow_of_exponent_le one_le_two hτ)
+
 /-- Nonnegativity of `logDataProfile`. -/
 theorem logDataProfile_nonneg (s : σ) (τ : ℝ) : 0 ≤ logDataProfile P solves evals dim s τ :=
   dataProfile_nonneg P solves evals dim s _
+
 /-- Upper bound `logDataProfile ≤ 1`. -/
 theorem logDataProfile_le_one (s : σ) (τ : ℝ) : logDataProfile P solves evals dim s τ ≤ 1 :=
   dataProfile_le_one P solves evals dim s _
+
 /-- Upper bound `logDataProfile ≤ successRate`. -/
 theorem logDataProfile_le_successRate (s : σ) (τ : ℝ) [DecidablePred (solves s)] :
     logDataProfile P solves evals dim s τ ≤ ((P.filter (solves s)).card : ℝ) / (P.card : ℝ) :=
@@ -444,10 +471,13 @@ section BenchmarkWitness
 
 /-- Two-solver, two-problem solve relation: solver `0` solves both; solver `1` solves only `0`. -/
 def benchmarkSolves (s p : Fin 2) : Prop := s = 0 ∨ p = 0
+
 /-- Decidability of `benchmarkSolves`. -/
 instance : DecidableRel benchmarkSolves := fun s p ↦ inferInstanceAs (Decidable (s = 0 ∨ p = 0))
+
 /-- Positive cost table on `Fin 2 × Fin 2`: costs `4, 2` on problem `0`, and `5` on problem `1`. -/
 def benchmarkCost (s p : Fin 2) : ℝ := if p = 0 then (if s = 0 then 4 else 2) else 5
+
 /-- Dimension table on `Fin 2`: `dim 0 = 1` (`dim + 1 = 2`) and `dim 1 = 4` (`dim + 1 = 5`). -/
 def benchmarkDim (p : Fin 2) : ℕ := if p = 0 then 1 else 4
 
@@ -458,15 +488,18 @@ theorem benchmarkCost_pos (s p : Fin 2) : 0 < benchmarkCost s p := by
 private lemma benchmark_hex : ∃ s ∈ (Finset.univ : Finset (Fin 2)),
     ∃ p ∈ (Finset.univ : Finset (Fin 2)), benchmarkSolves s p :=
   ⟨0, Finset.mem_univ _, 0, Finset.mem_univ _, Or.inl rfl⟩
+
 private lemma benchmark_filter_one :
     (Finset.univ : Finset (Fin 2)).filter (benchmarkSolves 1) = {0} := by
   ext p; fin_cases p <;> simp [benchmarkSolves]
+
 private lemma minSolverCost_benchmark_zero :
     minSolverCost (Finset.univ : Finset (Fin 2)) benchmarkSolves benchmarkCost 0 = 2 := by
   refine le_antisymm ?_ (MonotoneEquation.le_minSolverCost _ _ _
     ⟨1, Finset.mem_univ _, Or.inr rfl⟩ fun s _ _ ↦ by fin_cases s <;> norm_num [benchmarkCost])
   simpa [benchmarkCost] using MonotoneEquation.minSolverCost_le Finset.univ benchmarkSolves
     benchmarkCost (Finset.mem_univ (1 : Fin 2)) (show benchmarkSolves 1 0 from Or.inr rfl)
+
 private lemma minSolverCost_benchmark_one :
     minSolverCost (Finset.univ : Finset (Fin 2)) benchmarkSolves benchmarkCost 1 = 5 := by
   refine le_antisymm ?_ (MonotoneEquation.le_minSolverCost _ _ _

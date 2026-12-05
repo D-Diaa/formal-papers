@@ -61,14 +61,19 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpa
 /-- Inhomogeneous first-order Sobolev predicate `W^{1,(q,r)}(μ)` for `C¹` maps `u : E → F`. -/
 @[expose] def MemSobolevW1 (u : E → F) (q r : ℝ≥0∞) (μ : Measure E) : Prop :=
   ContDiff ℝ 1 u ∧ MemLp u q μ ∧ MemLp (fderiv ℝ u) r μ
+
 theorem memSobolevW1_def (u : E → F) (q r : ℝ≥0∞) (μ : Measure E) :
     MemSobolevW1 u q r μ = (ContDiff ℝ 1 u ∧ MemLp u q μ ∧ MemLp (fderiv ℝ u) r μ) := rfl
+
 @[simp, grind =] theorem memSobolevW1_iff {u : E → F} {q r : ℝ≥0∞} {μ : Measure E} :
     MemSobolevW1 u q r μ ↔ ContDiff ℝ 1 u ∧ MemLp u q μ ∧ MemLp (fderiv ℝ u) r μ := Iff.rfl
+
 theorem MemSobolevW1.contDiff {u : E → F} {q r : ℝ≥0∞} {μ : Measure E}
     (hu : MemSobolevW1 u q r μ) : ContDiff ℝ 1 u := hu.1
+
 theorem MemSobolevW1.memLp {u : E → F} {q r : ℝ≥0∞} {μ : Measure E}
     (hu : MemSobolevW1 u q r μ) : MemLp u q μ := hu.2.1
+
 theorem MemSobolevW1.memLp_fderiv {u : E → F} {q r : ℝ≥0∞} {μ : Measure E}
     (hu : MemSobolevW1 u q r μ) : MemLp (fderiv ℝ u) r μ := hu.2.2
 
@@ -145,21 +150,27 @@ section ExponentsAndScaling
 /-- Critical Sobolev conjugate exponent `r* = n * r / (n - r)`, guarded by `0` at `r = n`. -/
 @[expose] def sobolevCriticalExponent (n : ℕ) (r : ℝ) : ℝ :=
   if (n : ℝ) - r = 0 then 0 else (n : ℝ) * r / ((n : ℝ) - r)
+
 theorem sobolevCriticalExponent_def (n : ℕ) (r : ℝ) :
     sobolevCriticalExponent n r = if (n : ℝ) - r = 0 then 0 else (n : ℝ) * r / ((n : ℝ) - r) := rfl
+
 theorem sobolevCriticalExponent_of_ne {n : ℕ} {r : ℝ} (hr : r ≠ n) :
     sobolevCriticalExponent n r = (n : ℝ) * r / ((n : ℝ) - r) := by
   simp [sobolevCriticalExponent, sub_ne_zero.mpr hr.symm]
+
 @[simp] theorem sobolevCriticalExponent_self (n : ℕ) : sobolevCriticalExponent n n = 0 := by
   simp [sobolevCriticalExponent]
+
 @[simp] theorem sobolevCriticalExponent_two {n : ℕ} (hn : n ≠ 2) :
     sobolevCriticalExponent n 2 = 2 * (n : ℝ) / ((n : ℝ) - 2) := by
   rw [sobolevCriticalExponent_of_ne (by exact_mod_cast hn.symm), mul_comm]
+
 /-- Positivity of `sobolevCriticalExponent n r` for `0 < r < n`. -/
 theorem sobolevCriticalExponent_pos {n : ℕ} {r : ℝ} (hr0 : 0 < r) (hrn : r < n) :
     0 < sobolevCriticalExponent n r := by
   rw [sobolevCriticalExponent_of_ne hrn.ne]
   exact div_pos (mul_pos (hr0.trans hrn) hr0) (sub_pos.mpr hrn)
+
 /-- Strict comparison `2 < sobolevCriticalExponent n 2` for `2 < n`. -/
 theorem two_lt_sobolevCriticalExponent {n : ℕ} (hn : 2 < n) : 2 < sobolevCriticalExponent n 2 := by
   have h : (2 : ℝ) < n := by exact_mod_cast hn
@@ -170,17 +181,21 @@ theorem two_lt_sobolevCriticalExponent {n : ℕ} (hn : 2 < n) : 2 < sobolevCriti
 @[expose] def gagliardoNirenbergExponent (n : ℕ) (p q r : ℝ) : ℝ :=
   if p = 0 ∨ r = 0 ∨ (n : ℝ) * r - q * ((n : ℝ) - r) = 0 then 0
   else (n : ℝ) * r * (1 - q / p) / ((n : ℝ) * r - q * ((n : ℝ) - r))
+
 theorem gagliardoNirenbergExponent_def (n : ℕ) (p q r : ℝ) :
     gagliardoNirenbergExponent n p q r =
       if p = 0 ∨ r = 0 ∨ (n : ℝ) * r - q * ((n : ℝ) - r) = 0 then 0
       else (n : ℝ) * r * (1 - q / p) / ((n : ℝ) * r - q * ((n : ℝ) - r)) := rfl
+
 theorem gagliardoNirenbergExponent_of_ne {n : ℕ} {p q r : ℝ} (hp : p ≠ 0) (hr : r ≠ 0)
     (hden : (n : ℝ) * r - q * ((n : ℝ) - r) ≠ 0) : gagliardoNirenbergExponent n p q r =
       (n : ℝ) * r * (1 - q / p) / ((n : ℝ) * r - q * ((n : ℝ) - r)) := by
   simp [gagliardoNirenbergExponent, hp, hr, hden]
+
 @[simp] theorem gagliardoNirenbergExponent_self (n : ℕ) (q r : ℝ) :
     gagliardoNirenbergExponent n q q r = 0 := by
   by_cases hq : q = 0 <;> simp [gagliardoNirenbergExponent, hq]
+
 @[simp] theorem gagliardoNirenbergExponent_zero_dim (p q r : ℝ) :
     gagliardoNirenbergExponent 0 p q r = 0 := by simp [gagliardoNirenbergExponent]
 
@@ -566,10 +581,13 @@ section DelPinoDolbeault
 
 /-- Del Pino--Dolbeault parameter `q = 1 / (2p - 1)`, guarded by `0` at `2p - 1 = 0`. -/
 @[expose] def delPinoDolbeaultQ (p : ℝ) : ℝ := if 2 * p - 1 = 0 then 0 else 1 / (2 * p - 1)
+
 theorem delPinoDolbeaultQ_def (p : ℝ) :
     delPinoDolbeaultQ p = if 2 * p - 1 = 0 then 0 else 1 / (2 * p - 1) := rfl
+
 theorem delPinoDolbeaultQ_of_ne {p : ℝ} (hp : 2 * p - 1 ≠ 0) :
     delPinoDolbeaultQ p = 1 / (2 * p - 1) := by simp [delPinoDolbeaultQ, hp]
+
 @[simp] theorem delPinoDolbeaultQ_one : delPinoDolbeaultQ 1 = 1 := by norm_num [delPinoDolbeaultQ]
 
 /-- Positivity `0 < delPinoDolbeaultQ p` when `1 / 2 < p`. -/
@@ -586,13 +604,16 @@ theorem add_one_div_two_mul_delPinoDolbeaultQ {p : ℝ} (hp : 2 * p - 1 ≠ 0) :
 @[expose] def delPinoDolbeaultThetaSub (n : ℕ) (q : ℝ) : ℝ :=
   if q = 0 ∨ (n : ℝ) + 2 - q * ((n : ℝ) - 2) = 0 then 0
   else (n : ℝ) / q * (q - 1) / ((n : ℝ) + 2 - q * ((n : ℝ) - 2))
+
 theorem delPinoDolbeaultThetaSub_def (n : ℕ) (q : ℝ) :
     delPinoDolbeaultThetaSub n q = if q = 0 ∨ (n : ℝ) + 2 - q * ((n : ℝ) - 2) = 0 then 0
       else (n : ℝ) / q * (q - 1) / ((n : ℝ) + 2 - q * ((n : ℝ) - 2)) := rfl
+
 theorem delPinoDolbeaultThetaSub_of_ne {n : ℕ} {q : ℝ} (hq : q ≠ 0)
     (hden : (n : ℝ) + 2 - q * ((n : ℝ) - 2) ≠ 0) :
     delPinoDolbeaultThetaSub n q = (n : ℝ) / q * (q - 1) / ((n : ℝ) + 2 - q * ((n : ℝ) - 2)) := by
   simp [delPinoDolbeaultThetaSub, hq, hden]
+
 @[simp] theorem delPinoDolbeaultThetaSub_one (n : ℕ) : delPinoDolbeaultThetaSub n 1 = 0 := by
   simp [delPinoDolbeaultThetaSub]
 
@@ -629,13 +650,16 @@ theorem delPinoDolbeaultThetaSub_threshold {n : ℕ} (hn : 2 < n) :
 @[expose] def delPinoDolbeaultThetaSuper (n : ℕ) (q : ℝ) : ℝ :=
   if q + 1 = 0 ∨ (n : ℝ) - q * ((n : ℝ) - 2) = 0 then 0
   else (n : ℝ) * (1 - q) / ((q + 1) * ((n : ℝ) - q * ((n : ℝ) - 2)))
+
 theorem delPinoDolbeaultThetaSuper_def (n : ℕ) (q : ℝ) :
     delPinoDolbeaultThetaSuper n q = if q + 1 = 0 ∨ (n : ℝ) - q * ((n : ℝ) - 2) = 0 then 0
       else (n : ℝ) * (1 - q) / ((q + 1) * ((n : ℝ) - q * ((n : ℝ) - 2))) := rfl
+
 theorem delPinoDolbeaultThetaSuper_of_ne {n : ℕ} {q : ℝ} (hq : q + 1 ≠ 0)
     (hden : (n : ℝ) - q * ((n : ℝ) - 2) ≠ 0) : delPinoDolbeaultThetaSuper n q =
       (n : ℝ) * (1 - q) / ((q + 1) * ((n : ℝ) - q * ((n : ℝ) - 2))) := by
   simp [delPinoDolbeaultThetaSuper, hq, hden]
+
 @[simp] theorem delPinoDolbeaultThetaSuper_one (n : ℕ) : delPinoDolbeaultThetaSuper n 1 = 0 := by
   simp [delPinoDolbeaultThetaSuper]
 

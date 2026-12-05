@@ -67,10 +67,12 @@ private lemma continuous_of_isOpen_eq_one {G : Type*} [AddCommGroup G] [Topologi
     filter_upwards [(hU.vadd x).mem_nhds ⟨0, h0, by simp⟩] with y hy
     rcases hy with ⟨u, hu, rfl⟩; dsimp only; rw [vadd_eq_add, ψ.map_add_eq_mul, hψ u hu, mul_one]
   exact continuousAt_const.congr heq.symm
+
 private noncomputable def fourierCharComplex : AddChar ℝ ℂ where
   toFun r := (Real.fourierChar r : ℂ)
   map_zero_eq_one' := by simp
   map_add_eq_mul' x y := by rw [Real.fourierChar.map_add_eq_mul, Circle.coe_mul]
+
 private lemma fourierChar_coe_eq_one_iff (r : ℝ) :
     (Real.fourierChar r : ℂ) = 1 ↔ ∃ n : ℤ, (n : ℝ) = r := by
   rw [Real.fourierChar_apply, Complex.exp_eq_one_iff]
@@ -79,8 +81,10 @@ private lemma fourierChar_coe_eq_one_iff (r : ℝ) :
   have hmul : (r : ℂ) * (2 * Real.pi * Complex.I) = (n : ℂ) * (2 * Real.pi * Complex.I) := by
     push_cast at hn; linear_combination hn
   exact_mod_cast (mul_right_cancel₀ h2pi hmul).symm
+
 private lemma fourierChar_intCast_coe (n : ℤ) : (Real.fourierChar (n : ℝ) : ℂ) = 1 :=
   (fourierChar_coe_eq_one_iff (n : ℝ)).mpr ⟨n, rfl⟩
+
 private lemma fourierChar_half_ne_one : (Real.fourierChar (2⁻¹ : ℝ) : ℂ) ≠ 1 := by
   rw [Real.fourierChar_apply, show (↑(2 * Real.pi * (2⁻¹ : ℝ)) * Complex.I : ℂ) =
     Real.pi * Complex.I by push_cast; ring, Complex.exp_pi_mul_I]; norm_num
@@ -93,9 +97,11 @@ private lemma algebraMap_rat_eq_adic (p : HeightOneSpectrum (𝓞 ℚ)) (q : ℚ
     algebraMap ℚ (p.adicCompletion ℚ) q = @algebraMap ℚ (p.adicCompletion ℚ) _ _
       (HeightOneSpectrum.instAlgebraAdicCompletion (𝓞 ℚ) ℚ p) q :=
   congrArg (fun f : ℚ →+* p.adicCompletion ℚ ↦ f q) (Subsingleton.elim _ _)
+
 private lemma valued_algebraMap_rat (p : HeightOneSpectrum (𝓞 ℚ)) (q : ℚ) :
     Valued.v (algebraMap ℚ (p.adicCompletion ℚ) q) = p.valuation ℚ q := by
   rw [algebraMap_rat_eq_adic]; exact p.valuedAdicCompletion_eq_valuation' q
+
 private lemma rat_exists_approx (p : HeightOneSpectrum (𝓞 ℚ)) (x : p.adicCompletion ℚ) :
     ∃ q : ℚ, x - algebraMap ℚ (p.adicCompletion ℚ) q ∈ p.adicCompletionIntegers ℚ ∧
       ∀ p' ≠ p, algebraMap ℚ (p'.adicCompletion ℚ) q ∈ p'.adicCompletionIntegers ℚ := by
@@ -111,6 +117,7 @@ private lemma rat_exists_approx (p : HeightOneSpectrum (𝓞 ℚ)) (x : p.adicCo
   · have hp := hq p'; rw [← algebraMap_rat_eq_adic] at hp
     change (if h : p' = p then h ▸ x else 0) - _ ∈ _ at hp
     rw [dite_eq_right fun h ↦ absurd h hp', zero_sub] at hp; simpa using neg_mem hp
+
 private lemma rat_exists_intCast_of_forall_mem_integers {q : ℚ}
     (hq : ∀ p : HeightOneSpectrum (𝓞 ℚ),
       algebraMap ℚ (p.adicCompletion ℚ) q ∈ p.adicCompletionIntegers ℚ) :
@@ -120,10 +127,12 @@ private lemma rat_exists_intCast_of_forall_mem_integers {q : ℚ}
     have hp := hq p; rwa [HeightOneSpectrum.mem_adicCompletionIntegers, valued_algebraMap_rat] at hp
   refine ⟨Rat.ringOfIntegersEquiv z, ?_⟩
   rw [← Rat.ringOfIntegersEquiv_symm_apply_coe, Rat.ringOfIntegersEquiv.symm_apply_apply]; exact hz
+
 private lemma rat_algebraMap_intCast_mem_integers (p : HeightOneSpectrum (𝓞 ℚ)) (n : ℤ) :
     algebraMap ℚ (p.adicCompletion ℚ) (n : ℚ) ∈ p.adicCompletionIntegers ℚ := by
   rw [← Rat.ringOfIntegersEquiv_symm_apply_coe n, algebraMap_rat_eq_adic]
   exact p.coe_mem_adicCompletionIntegers (K := ℚ) (Rat.ringOfIntegersEquiv.symm n)
+
 private lemma rat_fourierChar_eq_of_approx (p : HeightOneSpectrum (𝓞 ℚ)) {x : p.adicCompletion ℚ}
     {q₁ q₂ : ℚ}
     (h1p : x - algebraMap ℚ (p.adicCompletion ℚ) q₁ ∈ p.adicCompletionIntegers ℚ)
@@ -184,6 +193,7 @@ theorem ratLocalStdAddChar_eq_one_iff (x : p.adicCompletion ℚ) :
 theorem ratLocalStdAddChar_eq_one_of_mem_integers {x : p.adicCompletion ℚ}
     (hx : x ∈ p.adicCompletionIntegers ℚ) : ratLocalStdAddChar p x = 1 :=
   (ratLocalStdAddChar_eq_one_iff p x).mpr hx
+
 @[simp] theorem norm_ratLocalStdAddChar (x : p.adicCompletion ℚ) :
     ‖ratLocalStdAddChar p x‖ = 1 := Circle.norm_coe _
 
@@ -311,6 +321,7 @@ theorem localInfiniteStdAddChar_eq_of_ringEquiv_complex {w : InfinitePlace F}
     Continuous (localInfiniteStdAddChar w) :=
   continuous_subtype_val.comp <| Real.continuous_fourierChar.comp <| continuous_const.mul <|
     Complex.continuous_re.comp (isometry_extensionEmbedding w).continuous
+
 @[simp] theorem norm_localInfiniteStdAddChar (w : InfinitePlace F) (x : w.Completion) :
     ‖localInfiniteStdAddChar w x‖ = 1 := Circle.norm_coe _
 
@@ -359,6 +370,7 @@ variable (v : HeightOneSpectrum (𝓞 F))
 theorem localFiniteStdAddChar_apply (x : v.adicCompletion F) :
     localFiniteStdAddChar v x = ratLocalStdAddChar (v.under (𝓞 ℚ))
       (Algebra.trace ((v.under (𝓞 ℚ)).adicCompletion ℚ) (v.adicCompletion F) x) := rfl
+
 @[simp] theorem norm_localFiniteStdAddChar (x : v.adicCompletion F) :
     ‖localFiniteStdAddChar v x‖ = 1 := norm_ratLocalStdAddChar (v.under (𝓞 ℚ)) _
 
@@ -376,11 +388,13 @@ private lemma differentExponent_completion_eq :
   rw [HeightOneSpectrum.differentExponent_adicCompletion_eq_multiplicity_differentIdeal p v,
     HeightOneSpectrum.multiplicity_differentIdeal_adicCompletionIntegers (K := ℚ) (L := F) p v,
     differentIdeal_ringOfIntegers_rat_eq_int]
+
 private lemma normalizedValuationWithZero_eq_exp {K : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] {x : K} (hx : x ≠ 0) :
     normalizedValuationWithZero K x =
       WithZero.exp (normalizedValuation K (Units.mk0 x hx)).toAdd := by
   simpa [WithZero.exp_eq_coe_ofAdd] using normalizedValuationWithZero_coe (Units.mk0 x hx)
+
 private lemma mem_valuationBall_mul_units_iff {K : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (u : Kˣ) (n : ℤ) (x : K) :
     (u : K) * x ∈ valuationBall K ((normalizedValuation K u).toAdd + n) ↔
@@ -391,6 +405,7 @@ private lemma mem_valuationBall_mul_units_iff {K : Type*} [Field K] [ValuativeRe
     rw [map_mul, normalizedValuationWithZero_eq_exp u.ne_zero,
       normalizedValuationWithZero_eq_exp hx, ← WithZero.exp_add, WithZero.exp_le_exp,
       WithZero.exp_le_exp]; simp
+
 private lemma valuationBall_pow_algebraMap_mul_iff {π : ((v.under (𝓞 ℚ)).adicCompletion ℚ)ˣ}
     (hπ : IsUniformizer ((v.under (𝓞 ℚ)).adicCompletion ℚ) π) (k : ℕ) (n : ℤ)
     (x : v.adicCompletion F) :
@@ -639,8 +654,10 @@ variable {F : Type*} [Field F] [NumberField F]
 @[expose] noncomputable def localStdAddChar : (v : Place F) → AddChar v.Completion ℂ
   | .inl v => localFiniteStdAddChar v
   | .inr w => localInfiniteStdAddChar w
+
 @[simp] theorem localStdAddChar_inl (v : HeightOneSpectrum (𝓞 F)) :
     localStdAddChar (Sum.inl v : Place F) = localFiniteStdAddChar v := rfl
+
 @[simp] theorem localStdAddChar_inr (w : InfinitePlace F) :
     localStdAddChar (Sum.inr w : Place F) = localInfiniteStdAddChar w := rfl
 

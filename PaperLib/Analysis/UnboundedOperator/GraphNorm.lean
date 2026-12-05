@@ -113,17 +113,27 @@ theorem toProdLp_injective : Function.Injective (toProdLp (T := T)) := by
   exact GraphDomain.ext (Subtype.ext h1)
 
 instance instZero : Zero T.GraphDomain := ⟨⟨0⟩⟩
+
 instance instAdd : Add T.GraphDomain := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg : Neg T.GraphDomain := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub : Sub T.GraphDomain := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instSMulNat : SMul ℕ T.GraphDomain := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instSMulInt : SMul ℤ T.GraphDomain := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instSMul : SMul 𝕜 T.GraphDomain := ⟨fun c x ↦ ⟨c • x.val⟩⟩
 
 @[simp] theorem val_zero : (0 : T.GraphDomain).val = 0 := (rfl)
+
 @[simp] theorem val_add (x y : T.GraphDomain) : (x + y).val = x.val + y.val := (rfl)
+
 @[simp] theorem val_neg (x : T.GraphDomain) : (-x).val = -x.val := (rfl)
+
 @[simp] theorem val_sub (x y : T.GraphDomain) : (x - y).val = x.val - y.val := (rfl)
+
 @[simp] theorem val_smul (c : 𝕜) (x : T.GraphDomain) : (c • x).val = c • x.val := (rfl)
 
 @[simp]

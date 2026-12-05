@@ -330,8 +330,11 @@ instance instSub : Sub (FundamentalRing R) where
   sub x y := x + -y
 
 @[simp, grind =] lemma mk_zero : mk (0 : R) = (0 : FundamentalRing R) := rfl
+
 @[simp, grind =] lemma mk_add (a b : R) : mk (a + b) = mk a + mk b := rfl
+
 @[simp, grind =] lemma mk_neg (a : R) : mk (-a) = -mk a := rfl
+
 @[simp, grind =] lemma mk_sub (a b : R) : mk (a - b) = mk a - mk b := by
   rw [sub_eq_add_neg, mk_add, mk_neg]
   rfl

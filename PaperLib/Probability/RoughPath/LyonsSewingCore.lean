@@ -111,6 +111,7 @@ private lemma ePVarOn_pRoughPathExt_ne_top {d : ℕ} {p a b : ℝ} {hp : 1 ≤ p
   have heq : (fun u v : Set.Icc a b ↦ pRoughPathExt X k.1 u.1 v.1) =
       fun u v ↦ X.toFun u v k := by funext u v; exact pRoughPathExt_mem X k.2 u.2 v.2
   rw [heq]; exact (X.hasFinitePVar.2 k hk).ne
+
 theorem isControlOn_roughControl {d : ℕ} {p a b : ℝ} {hp : 1 ≤ p}
     (X : PRoughPath d hp a b) : RoughPath.IsControlOn (roughControl X) (Set.Icc a b) := by
   refine ⟨fun t ht ↦ ?_, fun s u t hs hu ht hsu hut ↦ ?_⟩
@@ -130,6 +131,7 @@ theorem isControlOn_roughControl {d : ℕ} {p a b : ℝ} {hp : 1 ≤ p}
     have hfin : ePVarOn (p / (k.1 : ℝ)) (pRoughPathExt X k.1) s t ≠ ⊤ :=
       ne_top_of_le_ne_top (ePVarOn_pRoughPathExt_ne_top X hk1) (ePVarOn_mono_Icc hq _ hs.1 ht.2)
     exact pVarOn_rpow_add_le hq hfin hsu hut
+
 theorem pVarOn_sub_le_dist_pRoughPath {d : ℕ} {p a b : ℝ} (hp : 1 ≤ p)
     (X Y : PRoughPath d hp a b) {k : Fin (⌊p⌋₊ + 1)} (hk : 1 ≤ k.1)
     {s t : ℝ} (has : a ≤ s) (htb : t ≤ b) :
@@ -149,6 +151,7 @@ theorem pVarOn_sub_le_dist_pRoughPath {d : ℕ} {p a b : ℝ} (hp : 1 ≤ p)
       (fun _ _ ↦ bot_le) (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hk⟩)
   rw [pVarOn_def, dist_pRoughPath_eq]
   exact ENNReal.toReal_mono (ePVarDist_lt_top hp X.hasFinitePVar Y.hasFinitePVar).ne (h1.trans h2)
+
 theorem norm_pRoughPath_le_roughControl {d : ℕ} {p a b : ℝ} {hp : 1 ≤ p}
     (X : PRoughPath d hp a b) {k : Fin (⌊p⌋₊ + 1)} (hk : 1 ≤ k.1)
     {s t : ℝ} (has : a ≤ s) (hst : s ≤ t) (htb : t ≤ b) :

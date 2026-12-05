@@ -27,8 +27,6 @@ logarithmic factor `Real.sqrt (Real.log (2 * d))` in `L^∞` sample-mean bounds:
 
 ## Main results
 
-- `PaperLib.ProbabilityTheory.exists_rademacher_lpSampleMean_top_exp_dim_ge_of_pow_le`:
-  high-dimensional `L^∞` lower bound `1 - Real.exp (-2)` for `d ≥ 2 ^ m`.
 - `PaperLib.ProbabilityTheory.exists_rademacher_lpSampleMean_top_exp_dim_ge`: high-dimensional
   `L^∞` lower bound `1 - Real.exp (-2)` at `d = 2 ^ m`.
 - `PaperLib.ProbabilityTheory.exists_rademacher_lpSampleMean_top_log_lower`: high-dimensional

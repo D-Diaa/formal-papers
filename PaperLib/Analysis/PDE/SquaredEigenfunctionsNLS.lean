@@ -58,18 +58,21 @@ lemma isZSLaxEigenfunction_def (u : ℝ → ℝ → ℂ) (lam : ℂ) (ψ : ℝ �
       HasDerivAt (fun y ↦ ψ t y i) ((zsLaxX (u t x) lam).mulVec (ψ t x) i) x ∧
         HasDerivAt (fun s ↦ ψ s x i)
           ((zsLaxT (u t x) (deriv (u t) x) lam).mulVec (ψ t x) i) t) := by rfl
+
 /-- Equivalence characterization of `PDE.IsZSLaxEigenfunction`. -/
 @[grind =] lemma isZSLaxEigenfunction_iff {u : ℝ → ℝ → ℂ} {lam : ℂ} {ψ : ℝ → ℝ → Fin 2 → ℂ} :
     IsZSLaxEigenfunction u lam ψ ↔ ∀ t x : ℝ, ∀ i : Fin 2,
       HasDerivAt (fun y ↦ ψ t y i) ((zsLaxX (u t x) lam).mulVec (ψ t x) i) x ∧
         HasDerivAt (fun s ↦ ψ s x i)
           ((zsLaxT (u t x) (deriv (u t) x) lam).mulVec (ψ t x) i) t := by rfl
+
 /-- Definitional unfolding of `PDE.IsShiftedZSLaxEigenfunction`. -/
 lemma isShiftedZSLaxEigenfunction_def (u : ℝ → ℝ → ℂ) (lam : ℂ) (ψ : ℝ → ℝ → Fin 2 → ℂ) :
     IsShiftedZSLaxEigenfunction u lam ψ = (∀ t x : ℝ, ∀ i : Fin 2,
       HasDerivAt (fun y ↦ ψ t y i) ((zsLaxX (u t x) lam).mulVec (ψ t x) i) x ∧
         HasDerivAt (fun s ↦ ψ s x i)
           ((zsShiftedLaxT (u t x) (deriv (u t) x) lam).mulVec (ψ t x) i) t) := by rfl
+
 /-- Equivalence characterization of `PDE.IsShiftedZSLaxEigenfunction`. -/
 @[grind =] lemma isShiftedZSLaxEigenfunction_iff {u : ℝ → ℝ → ℂ} {lam : ℂ}
     {ψ : ℝ → ℝ → Fin 2 → ℂ} :
@@ -81,12 +84,14 @@ lemma isShiftedZSLaxEigenfunction_def (u : ℝ → ℝ → ℂ) (lam : ℂ) (ψ 
 private lemma nlsPhaseGauge_self_neg (ω : ℝ) (u : ℝ → ℝ → ℂ) :
     nlsPhaseGauge ω (nlsPhaseGauge (-ω) u) = u := by
   rw [nlsPhaseGauge_comp, add_neg_cancel, nlsPhaseGauge_zero]
+
 private lemma hasDerivAt_cexp_I_freq (ω t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (s : ℂ)))
       (Complex.I * (ω : ℂ) * Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))) t :=
   ((Complex.hasDerivAt_exp _).comp t (by
     simpa only [id_eq, Complex.ofReal_one, mul_one] using
       (hasDerivAt_id t).ofReal_comp.const_mul (Complex.I * (ω : ℂ)))).congr_deriv (mul_comm _ _)
+
 private lemma deriv_nlsPhaseGauge_space (ω : ℝ) (u : ℝ → ℝ → ℂ) (t x : ℝ) :
     deriv (nlsPhaseGauge ω u t) x =
       Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ)) * deriv (u t) x := by
@@ -101,37 +106,47 @@ private lemma deriv_nlsPhaseGauge_space (ω : ℝ) (u : ℝ → ℝ → ℂ) (t 
         dsimp only; rw [nlsPhaseGauge_apply]; exact (inv_mul_cancel_left₀ hc (u t y)).symm))
     rw [deriv_zero_of_not_differentiableAt hndiff, deriv_zero_of_not_differentiableAt hdiff,
       mul_zero]
+
 private lemma conj_cexp_I_mul_mul (ω t : ℝ) :
     starRingEnd ℂ (Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))) =
       Complex.exp (-Complex.I * (ω : ℂ) * (t : ℂ)) := by rw [← Complex.exp_conj]; simp
+
 private lemma hasDerivAt_conj_comp {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (hf : HasDerivAt f f' x) :
     HasDerivAt (fun s ↦ starRingEnd ℂ (f s)) (starRingEnd ℂ f') x :=
   Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x hf
+
 private lemma coe_norm_sq_eq_mul_conj (z : ℂ) : (‖z‖ : ℂ) ^ 2 = z * starRingEnd ℂ z := by
   exact_mod_cast (show ((‖z‖ ^ 2 : ℝ) : ℂ) = z * starRingEnd ℂ z by
     rw [Complex.mul_conj, Complex.normSq_eq_norm_sq])
+
 private def zsLaxTAux (α : ℝ) (u ux lam : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   zsLaxT u ux lam + ((α : ℂ) * Complex.I) • zsPauli3
+
 private def IsZSLaxAux (α : ℝ) (u : ℝ → ℝ → ℂ) (lam : ℂ) (ψ : ℝ → ℝ → Fin 2 → ℂ) : Prop :=
   ∀ t x : ℝ, ∀ i : Fin 2,
     HasDerivAt (fun y ↦ ψ t y i) ((zsLaxX (u t x) lam).mulVec (ψ t x) i) x ∧
       HasDerivAt (fun s ↦ ψ s x i) ((zsLaxTAux α (u t x) (deriv (u t) x) lam).mulVec (ψ t x) i) t
+
 private lemma isZSLaxEigenfunction_iff_aux {u : ℝ → ℝ → ℂ} {lam : ℂ} {ψ : ℝ → ℝ → Fin 2 → ℂ} :
     IsZSLaxEigenfunction u lam ψ ↔ IsZSLaxAux 0 u lam ψ := by
   simp only [IsZSLaxEigenfunction, IsZSLaxAux, zsLaxTAux, Complex.ofReal_zero, zero_mul,
     zero_smul, add_zero]
+
 private lemma isShiftedZSLaxEigenfunction_iff_aux {u : ℝ → ℝ → ℂ} {lam : ℂ}
     {ψ : ℝ → ℝ → Fin 2 → ℂ} :
     IsShiftedZSLaxEigenfunction u lam ψ ↔ IsZSLaxAux (-1) u lam ψ := by
   simp only [IsShiftedZSLaxEigenfunction, IsZSLaxAux, zsLaxTAux, zsShiftedLaxT_def,
     Complex.ofReal_neg, Complex.ofReal_one, neg_one_mul, neg_smul, sub_eq_add_neg]
+
 private lemma IsZSLaxAux.add {α : ℝ} {u : ℝ → ℝ → ℂ} {lam : ℂ} {ψ φ : ℝ → ℝ → Fin 2 → ℂ}
     (hψ : IsZSLaxAux α u lam ψ) (hφ : IsZSLaxAux α u lam φ) : IsZSLaxAux α u lam (ψ + φ) :=
   fun t x i ↦ by simpa only [Pi.add_apply, Matrix.mulVec_add] using
     ⟨(hψ t x i).1.add (hφ t x i).1, (hψ t x i).2.add (hφ t x i).2⟩
+
 private lemma IsZSLaxAux.neg {α : ℝ} {u : ℝ → ℝ → ℂ} {lam : ℂ} {ψ : ℝ → ℝ → Fin 2 → ℂ}
     (hψ : IsZSLaxAux α u lam ψ) : IsZSLaxAux α u lam (-ψ) := fun t x i ↦ by
   simpa only [Pi.neg_apply, Matrix.mulVec_neg] using ⟨(hψ t x i).1.neg, (hψ t x i).2.neg⟩
+
 private lemma IsZSLaxAux.smul {α : ℝ} {u : ℝ → ℝ → ℂ} {lam : ℂ} {ψ : ℝ → ℝ → Fin 2 → ℂ}
     (hψ : IsZSLaxAux α u lam ψ) (c : ℂ) : IsZSLaxAux α u lam (c • ψ) := fun t x i ↦ by
   simpa only [Pi.smul_apply, Matrix.mulVec_smul, smul_eq_mul] using
@@ -145,40 +160,49 @@ variable {u : ℝ → ℝ → ℂ} {lam : ℂ} {ψ φ : ℝ → ℝ → Fin 2 �
   fun _ _ _ ↦ by
     simpa only [Pi.zero_apply, Matrix.mulVec_zero] using
       ⟨hasDerivAt_const _ 0, hasDerivAt_const _ 0⟩
+
 /-- The identically zero spinor solves `PDE.IsShiftedZSLaxEigenfunction u lam`. -/
 @[simp] lemma isShiftedZSLaxEigenfunction_zero (u : ℝ → ℝ → ℂ) (lam : ℂ) :
     IsShiftedZSLaxEigenfunction u lam 0 := fun _ _ _ ↦ by
   simpa only [Pi.zero_apply, Matrix.mulVec_zero] using ⟨hasDerivAt_const _ 0, hasDerivAt_const _ 0⟩
+
 /-- Sum of two solutions of `PDE.IsZSLaxEigenfunction u lam`. -/
 theorem IsZSLaxEigenfunction.add (hψ : IsZSLaxEigenfunction u lam ψ)
     (hφ : IsZSLaxEigenfunction u lam φ) : IsZSLaxEigenfunction u lam (ψ + φ) :=
   isZSLaxEigenfunction_iff_aux.mpr
     ((isZSLaxEigenfunction_iff_aux.mp hψ).add (isZSLaxEigenfunction_iff_aux.mp hφ))
+
 /-- Negation of a solution of `PDE.IsZSLaxEigenfunction u lam`. -/
 theorem IsZSLaxEigenfunction.neg (hψ : IsZSLaxEigenfunction u lam ψ) :
     IsZSLaxEigenfunction u lam (-ψ) :=
   isZSLaxEigenfunction_iff_aux.mpr (isZSLaxEigenfunction_iff_aux.mp hψ).neg
+
 /-- Difference of two solutions of `PDE.IsZSLaxEigenfunction u lam`. -/
 theorem IsZSLaxEigenfunction.sub (hψ : IsZSLaxEigenfunction u lam ψ)
     (hφ : IsZSLaxEigenfunction u lam φ) : IsZSLaxEigenfunction u lam (ψ - φ) := by
   simpa only [sub_eq_add_neg] using hψ.add hφ.neg
+
 /-- Complex scalar multiple of a solution of `PDE.IsZSLaxEigenfunction u lam`. -/
 theorem IsZSLaxEigenfunction.smul (hψ : IsZSLaxEigenfunction u lam ψ) (c : ℂ) :
     IsZSLaxEigenfunction u lam (c • ψ) :=
   isZSLaxEigenfunction_iff_aux.mpr ((isZSLaxEigenfunction_iff_aux.mp hψ).smul c)
+
 /-- Sum of two solutions of `PDE.IsShiftedZSLaxEigenfunction u lam`. -/
 theorem IsShiftedZSLaxEigenfunction.add (hψ : IsShiftedZSLaxEigenfunction u lam ψ)
     (hφ : IsShiftedZSLaxEigenfunction u lam φ) : IsShiftedZSLaxEigenfunction u lam (ψ + φ) :=
   isShiftedZSLaxEigenfunction_iff_aux.mpr
     ((isShiftedZSLaxEigenfunction_iff_aux.mp hψ).add (isShiftedZSLaxEigenfunction_iff_aux.mp hφ))
+
 /-- Negation of a solution of `PDE.IsShiftedZSLaxEigenfunction u lam`. -/
 theorem IsShiftedZSLaxEigenfunction.neg (hψ : IsShiftedZSLaxEigenfunction u lam ψ) :
     IsShiftedZSLaxEigenfunction u lam (-ψ) :=
   isShiftedZSLaxEigenfunction_iff_aux.mpr (isShiftedZSLaxEigenfunction_iff_aux.mp hψ).neg
+
 /-- Difference of two solutions of `PDE.IsShiftedZSLaxEigenfunction u lam`. -/
 theorem IsShiftedZSLaxEigenfunction.sub (hψ : IsShiftedZSLaxEigenfunction u lam ψ)
     (hφ : IsShiftedZSLaxEigenfunction u lam φ) : IsShiftedZSLaxEigenfunction u lam (ψ - φ) := by
   simpa only [sub_eq_add_neg] using hψ.add hφ.neg
+
 /-- Complex scalar multiple of a solution of `PDE.IsShiftedZSLaxEigenfunction u lam`. -/
 theorem IsShiftedZSLaxEigenfunction.smul (hψ : IsShiftedZSLaxEigenfunction u lam ψ) (c : ℂ) :
     IsShiftedZSLaxEigenfunction u lam (c • ψ) :=
@@ -189,18 +213,23 @@ end LaxEigenAPI
 /-- Spinor phase gauge $\mathrm{diag}(e^{i t}, e^{-i t}) v$. -/
 def zsSpinorPhaseGauge (t : ℝ) (v : Fin 2 → ℂ) : Fin 2 → ℂ :=
   ![Complex.exp (Complex.I * t) * v 0, Complex.exp (-Complex.I * t) * v 1]
+
 /-- Definitional unfolding of `PDE.zsSpinorPhaseGauge`. -/
 lemma zsSpinorPhaseGauge_def (t : ℝ) (v : Fin 2 → ℂ) : zsSpinorPhaseGauge t v =
     ![Complex.exp (Complex.I * t) * v 0, Complex.exp (-Complex.I * t) * v 1] := by rfl
+
 /-- Component `0` of `PDE.zsSpinorPhaseGauge`. -/
 @[simp, grind =] lemma zsSpinorPhaseGauge_apply_zero (t : ℝ) (v : Fin 2 → ℂ) :
     zsSpinorPhaseGauge t v 0 = Complex.exp (Complex.I * t) * v 0 := by rfl
+
 /-- Component `1` of `PDE.zsSpinorPhaseGauge`. -/
 @[simp, grind =] lemma zsSpinorPhaseGauge_apply_one (t : ℝ) (v : Fin 2 → ℂ) :
     zsSpinorPhaseGauge t v 1 = Complex.exp (-Complex.I * t) * v 1 := by rfl
+
 /-- `PDE.zsSpinorPhaseGauge` at $t = 0$ is the identity on $\mathbb{C}^2$. -/
 @[simp, grind =] lemma zsSpinorPhaseGauge_zero_time (v : Fin 2 → ℂ) : zsSpinorPhaseGauge 0 v = v :=
   by ext i; fin_cases i <;> simp
+
 /-- Composition law for `PDE.zsSpinorPhaseGauge`. -/
 lemma zsSpinorPhaseGauge_comp (t₁ t₂ : ℝ) (v : Fin 2 → ℂ) :
     zsSpinorPhaseGauge t₁ (zsSpinorPhaseGauge t₂ v) = zsSpinorPhaseGauge (t₁ + t₂) v := by
@@ -208,6 +237,7 @@ lemma zsSpinorPhaseGauge_comp (t₁ t₂ : ℝ) (v : Fin 2 → ℂ) :
     simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, zsSpinorPhaseGauge_apply_zero,
       zsSpinorPhaseGauge_apply_one, Complex.ofReal_add, ← mul_assoc, ← Complex.exp_add] <;>
     congr 2 <;> ring
+
 /-- Inverse cancellation for `PDE.zsSpinorPhaseGauge`. -/
 @[simp, grind =] lemma zsSpinorPhaseGauge_neg_self (t : ℝ) (v : Fin 2 → ℂ) :
     zsSpinorPhaseGauge (-t) (zsSpinorPhaseGauge t v) = v := by
@@ -216,9 +246,11 @@ lemma zsSpinorPhaseGauge_comp (t₁ t₂ : ℝ) (v : Fin 2 → ℂ) :
 private lemma zsSpinorPhaseGauge_self_neg (t : ℝ) (v : Fin 2 → ℂ) :
     zsSpinorPhaseGauge t (zsSpinorPhaseGauge (-t) v) = v := by
   rw [zsSpinorPhaseGauge_comp, add_neg_cancel, zsSpinorPhaseGauge_zero_time]
+
 private lemma mulVec_fin_two_zero (M : Matrix (Fin 2) (Fin 2) ℂ) (v : Fin 2 → ℂ) :
     M.mulVec v 0 = M 0 0 * v 0 + M 0 1 * v 1 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma mulVec_fin_two_one (M : Matrix (Fin 2) (Fin 2) ℂ) (v : Fin 2 → ℂ) :
     M.mulVec v 1 = M 1 0 * v 0 + M 1 1 * v 1 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
@@ -295,15 +327,19 @@ theorem isZSLaxEigenfunction_phaseGauge_iff {u : ℝ → ℝ → ℂ} {lam : ℂ
 
 /-- Anti-linear symplectic spinor conjugate $v^\sharp = (-\overline{v_1}, \overline{v_0})^T$. -/
 def zsSpinorConj (v : Fin 2 → ℂ) : Fin 2 → ℂ := ![-starRingEnd ℂ (v 1), starRingEnd ℂ (v 0)]
+
 /-- Definitional unfolding of `PDE.zsSpinorConj`. -/
 lemma zsSpinorConj_def (v : Fin 2 → ℂ) :
     zsSpinorConj v = ![-starRingEnd ℂ (v 1), starRingEnd ℂ (v 0)] := by rfl
+
 /-- Component `0` of `PDE.zsSpinorConj`. -/
 @[simp, grind =]
 lemma zsSpinorConj_apply_zero (v : Fin 2 → ℂ) : zsSpinorConj v 0 = -starRingEnd ℂ (v 1) := by rfl
+
 /-- Component `1` of `PDE.zsSpinorConj`. -/
 @[simp, grind =]
 lemma zsSpinorConj_apply_one (v : Fin 2 → ℂ) : zsSpinorConj v 1 = starRingEnd ℂ (v 0) := by rfl
+
 /-- `PDE.zsSpinorConj` satisfies $(v^\sharp)^\sharp = -v$. -/
 @[simp, grind =]
 lemma zsSpinorConj_zsSpinorConj (v : Fin 2 → ℂ) : zsSpinorConj (zsSpinorConj v) = -v := by
@@ -331,6 +367,7 @@ theorem IsShiftedZSLaxEigenfunction.spinorConj {u : ℝ → ℝ → ℂ} {lam : 
     {ψ : ℝ → ℝ → Fin 2 → ℂ} (hψ : IsShiftedZSLaxEigenfunction u lam ψ) :
     IsShiftedZSLaxEigenfunction u (starRingEnd ℂ lam) (fun t x ↦ zsSpinorConj (ψ t x)) :=
   isShiftedZSLaxEigenfunction_iff_aux.mpr (isShiftedZSLaxEigenfunction_iff_aux.mp hψ).spinorConj
+
 /-- Symplectic spinor conjugation maps unshifted Zakharov–Shabat Lax eigenfunctions at $\lambda$ to
 unshifted Lax eigenfunctions at $\bar{\lambda}$. -/
 theorem IsZSLaxEigenfunction.spinorConj {u : ℝ → ℝ → ℂ} {lam : ℂ}
@@ -453,14 +490,18 @@ end Monodromy
 section AKNSPairings
 /-- Componentwise Hadamard product $a \circ b = (a_0 b_0, a_1 b_1)^T$ of complex spinors. -/
 def spinorHadamard (a b : Fin 2 → ℂ) : Fin 2 → ℂ := ![a 0 * b 0, a 1 * b 1]
+
 /-- Definitional unfolding of `PDE.spinorHadamard`. -/
 lemma spinorHadamard_def (a b : Fin 2 → ℂ) : spinorHadamard a b = ![a 0 * b 0, a 1 * b 1] := by rfl
+
 /-- Component `0` of `PDE.spinorHadamard`. -/
 @[simp, grind =] lemma spinorHadamard_apply_zero (a b : Fin 2 → ℂ) :
     spinorHadamard a b 0 = a 0 * b 0 := by rfl
+
 /-- Component `1` of `PDE.spinorHadamard`. -/
 @[simp, grind =] lemma spinorHadamard_apply_one (a b : Fin 2 → ℂ) :
     spinorHadamard a b 1 = a 1 * b 1 := by rfl
+
 /-- Commutativity of `PDE.spinorHadamard`. -/
 lemma spinorHadamard_comm (a b : Fin 2 → ℂ) : spinorHadamard a b = spinorHadamard b a := by
   ext i; fin_cases i <;> simp [mul_comm]
@@ -468,40 +509,52 @@ lemma spinorHadamard_comm (a b : Fin 2 → ℂ) : spinorHadamard a b = spinorHad
 /-- Positive AKNS squared-eigenfunction pairing $\langle a, b \rangle_+ = a_0 b_0 +
 \overline{a_1 b_1}$. -/
 def aknsPairPlus (a b : Fin 2 → ℂ) : ℂ := a 0 * b 0 + starRingEnd ℂ (a 1 * b 1)
+
 /-- Negative AKNS squared-eigenfunction pairing $\langle a, b \rangle_- =
 i(a_0 b_0 - \overline{a_1 b_1})$. -/
 def aknsPairMinus (a b : Fin 2 → ℂ) : ℂ := Complex.I * (a 0 * b 0 - starRingEnd ℂ (a 1 * b 1))
+
 /-- Definitional unfolding of `PDE.aknsPairPlus`. -/
 lemma aknsPairPlus_def (a b : Fin 2 → ℂ) :
     aknsPairPlus a b = a 0 * b 0 + starRingEnd ℂ (a 1 * b 1) := by rfl
+
 /-- Definitional unfolding of `PDE.aknsPairMinus`. -/
 lemma aknsPairMinus_def (a b : Fin 2 → ℂ) :
     aknsPairMinus a b = Complex.I * (a 0 * b 0 - starRingEnd ℂ (a 1 * b 1)) := by rfl
+
 /-- Left zero absorption for `PDE.aknsPairPlus`. -/
 @[simp, grind =] lemma aknsPairPlus_zero_left (b : Fin 2 → ℂ) : aknsPairPlus 0 b = 0 := by
   simp [aknsPairPlus_def]
+
 /-- Right zero absorption for `PDE.aknsPairPlus`. -/
 @[simp, grind =] lemma aknsPairPlus_zero_right (a : Fin 2 → ℂ) : aknsPairPlus a 0 = 0 := by
   simp [aknsPairPlus_def]
+
 /-- Left zero absorption for `PDE.aknsPairMinus`. -/
 @[simp, grind =] lemma aknsPairMinus_zero_left (b : Fin 2 → ℂ) : aknsPairMinus 0 b = 0 := by
   simp [aknsPairMinus_def]
+
 /-- Right zero absorption for `PDE.aknsPairMinus`. -/
 @[simp, grind =] lemma aknsPairMinus_zero_right (a : Fin 2 → ℂ) : aknsPairMinus a 0 = 0 := by
   simp [aknsPairMinus_def]
+
 /-- Symmetry $\langle a, b \rangle_+ = \langle b, a \rangle_+$ of `PDE.aknsPairPlus`. -/
 lemma aknsPairPlus_comm (a b : Fin 2 → ℂ) : aknsPairPlus a b = aknsPairPlus b a := by
   simp only [aknsPairPlus_def, mul_comm]
+
 /-- Symmetry $\langle a, b \rangle_- = \langle b, a \rangle_-$ of `PDE.aknsPairMinus`. -/
 lemma aknsPairMinus_comm (a b : Fin 2 → ℂ) : aknsPairMinus a b = aknsPairMinus b a := by
   simp only [aknsPairMinus_def, mul_comm]
+
 /-- Bridge expressing `PDE.aknsPairPlus` through `PDE.spinorHadamard`. -/
 lemma aknsPairPlus_eq_spinorHadamard (a b : Fin 2 → ℂ) :
     aknsPairPlus a b = spinorHadamard a b 0 + starRingEnd ℂ (spinorHadamard a b 1) := by rfl
+
 /-- Bridge expressing `PDE.aknsPairMinus` through `PDE.spinorHadamard`. -/
 lemma aknsPairMinus_eq_spinorHadamard (a b : Fin 2 → ℂ) :
     aknsPairMinus a b =
       Complex.I * (spinorHadamard a b 0 - starRingEnd ℂ (spinorHadamard a b 1)) := by rfl
+
 /-- Scaling the first spinor by $i$ converts `PDE.aknsPairPlus` into
 `PDE.aknsPairMinus`: $\langle i a, b \rangle_+ = \langle a, b \rangle_-$. -/
 @[simp, grind =] lemma aknsPairPlus_I_smul (a b : Fin 2 → ℂ) :

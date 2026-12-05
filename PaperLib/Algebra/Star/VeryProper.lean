@@ -289,34 +289,50 @@ structure TrivialStarWrapper (α : Type*) where
 namespace TrivialStarWrapper
 
 @[simp] theorem mk_val {α : Type*} (x : TrivialStarWrapper α) : mk x.val = x := rfl
+
 @[simp] theorem val_mk {α : Type*} (x : α) : (mk x).val = x := rfl
 
 instance instZero {α : Type*} [Zero α] : Zero (TrivialStarWrapper α) := ⟨⟨0⟩⟩
+
 instance instOne {α : Type*} [One α] : One (TrivialStarWrapper α) := ⟨⟨1⟩⟩
+
 instance instAdd {α : Type*} [Add α] : Add (TrivialStarWrapper α) :=
   ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg {α : Type*} [Neg α] : Neg (TrivialStarWrapper α) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub {α : Type*} [Sub α] : Sub (TrivialStarWrapper α) :=
   ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instMul {α : Type*} [Mul α] : Mul (TrivialStarWrapper α) :=
   ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 instance instSMul {R α : Type*} [SMul R α] : SMul R (TrivialStarWrapper α) :=
   ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance instStar {α : Type*} : Star (TrivialStarWrapper α) := ⟨id⟩
+
 @[expose] instance instTrivialStar {α : Type*} : TrivialStar (TrivialStarWrapper α) := ⟨fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem val_zero {α : Type*} [Zero α] : (0 : TrivialStarWrapper α).val = 0 := rfl
+
 @[simp, grind =] theorem val_one {α : Type*} [One α] : (1 : TrivialStarWrapper α).val = 1 := rfl
+
 @[simp, grind =] theorem val_add {α : Type*} [Add α] (x y : TrivialStarWrapper α) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg {α : Type*} [Neg α] (x : TrivialStarWrapper α) :
     (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub {α : Type*} [Sub α] (x y : TrivialStarWrapper α) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_mul {α : Type*} [Mul α] (x y : TrivialStarWrapper α) :
     (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem val_smul {R α : Type*} [SMul R α] (r : R) (x : TrivialStarWrapper α) :
     (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem star_eq {α : Type*} (x : TrivialStarWrapper α) : star x = x := rfl
 
 instance instCommRing {α : Type*} [CommRing α] : CommRing (TrivialStarWrapper α) where
@@ -931,22 +947,37 @@ structure SkewWeightedPair where
 namespace SkewWeightedPair
 
 @[simp] theorem val_mk (v : Fin 2 → ℝ) : (mk v).val = v := rfl
+
 instance instZero : Zero SkewWeightedPair := ⟨⟨0⟩⟩
+
 instance instOne : One SkewWeightedPair := ⟨⟨1⟩⟩
+
 instance instAdd : Add SkewWeightedPair := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg : Neg SkewWeightedPair := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub : Sub SkewWeightedPair := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instMul : Mul SkewWeightedPair := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 instance instSMul : SMul ℝ SkewWeightedPair := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance instStar : Star SkewWeightedPair := ⟨id⟩
 
 @[simp, grind =] theorem val_zero : (0 : SkewWeightedPair).val = 0 := rfl
+
 @[simp, grind =] theorem val_one : (1 : SkewWeightedPair).val = 1 := rfl
+
 @[simp, grind =] theorem val_add (x y : SkewWeightedPair) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : SkewWeightedPair) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : SkewWeightedPair) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_mul (x y : SkewWeightedPair) : (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] theorem val_smul (r : ℝ) (x : SkewWeightedPair) : (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem star_eq (x : SkewWeightedPair) : star x = x := rfl
 
 instance instCommRing : CommRing SkewWeightedPair where

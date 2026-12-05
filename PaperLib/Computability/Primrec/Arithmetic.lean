@@ -736,6 +736,7 @@ def boundedMinZero (b : ℕ) (f : ℕ → ℕ) : ℕ :=
 theorem boundedMinZero_def (b : ℕ) (f : ℕ → ℕ) :
     boundedMinZero b f =
       b.rec 0 fun y IH ↦ if IH < y then IH else if f y = 0 then y else y + 1 := (rfl)
+
 /-- Total bounded zero-minimization with bound `0` returns `0`. -/
 @[simp, grind =]
 theorem boundedMinZero_zero (f : ℕ → ℕ) : boundedMinZero 0 f = 0 := (rfl)

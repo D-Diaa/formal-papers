@@ -58,91 +58,121 @@ open NumberTheory.SieveMethods.VaughanDispersion.CoprimeTotientSums
 
 /-- Natural-cutoff truncated Möbius function `μ_{≤ U}`, retaining `μ(n)` for `n ≤ U`. -/
 noncomputable def truncMoebius (U : ℕ) : ArithmeticFunction ℝ := moebiusLow (U : ℝ)
+
 /-- Definitional formula for `truncMoebius`. -/
 theorem truncMoebius_def (U : ℕ) : truncMoebius U = moebiusLow (U : ℝ) := rfl
+
 @[simp] theorem truncMoebius_zero : truncMoebius 0 = 0 := by
   simpa [truncMoebius_def, moebiusLow_def] using truncLe_eq_zero_of_lt_one zero_lt_one _
+
 /-- Pointwise evaluation of `truncMoebius U`. -/
 theorem truncMoebius_apply (U n : ℕ) :
     truncMoebius U n = if n ≤ U then (moebius n : ℝ) else 0 := by
   rw [truncMoebius_def, moebiusLow_apply]
   simp only [Nat.cast_le]
+
 /-- Natural-cutoff truncated von Mangoldt function `Λ_{≤ V}`, retaining `Λ(n)` for `n ≤ V`. -/
 noncomputable def truncVonMangoldt (V : ℕ) : ArithmeticFunction ℝ := mangoldtLow (V : ℝ)
+
 /-- Definitional formula for `truncVonMangoldt`. -/
 theorem truncVonMangoldt_def (V : ℕ) : truncVonMangoldt V = mangoldtLow (V : ℝ) := rfl
+
 @[simp] theorem truncVonMangoldt_zero : truncVonMangoldt 0 = 0 := by
   simpa [truncVonMangoldt_def, mangoldtLow_def] using truncLe_eq_zero_of_lt_one zero_lt_one _
+
 /-- Pointwise evaluation of `truncVonMangoldt V`. -/
 theorem truncVonMangoldt_apply (V n : ℕ) :
     truncVonMangoldt V n = if n ≤ V then vonMangoldt n else 0 := by
   rw [truncVonMangoldt_def, mangoldtLow_apply]
   simp only [Nat.cast_le]
+
 /-- Davenport's Type I convolution weight `μ_{≤ U} * Λ_{≤ V}` (`U` on `μ`, `V` on `Λ`). -/
 noncomputable def truncMulLog (U V : ℕ) : ArithmeticFunction ℝ :=
   truncMoebius U * truncVonMangoldt V
+
 /-- Definitional formula for `truncMulLog`. -/
 theorem truncMulLog_def (U V : ℕ) : truncMulLog U V = truncMoebius U * truncVonMangoldt V := rfl
+
 @[simp] theorem truncMulLog_zero_left (V : ℕ) : truncMulLog 0 V = 0 := by simp [truncMulLog_def]
+
 /-- Signed unweighted Type I arithmetic function `-((μ_{≤ U} * Λ_{≤ V}) * ζ)`. -/
 noncomputable def vaughanTypeIRight (U V : ℕ) : ArithmeticFunction ℝ :=
   -(truncMulLog U V * (zeta : ArithmeticFunction ℝ))
+
 /-- Definitional formula for `vaughanTypeIRight`. -/
 theorem vaughanTypeIRight_def (U V : ℕ) :
     vaughanTypeIRight U V = -(truncMulLog U V * (zeta : ArithmeticFunction ℝ)) := rfl
+
 @[simp] theorem vaughanTypeIRight_zero_left (V : ℕ) : vaughanTypeIRight 0 V = 0 := by
   simp [vaughanTypeIRight_def]
+
 /-- Logarithmic Type I arithmetic function `μ_{≤ U} * log`. -/
 noncomputable def vaughanTypeILog (U : ℕ) : ArithmeticFunction ℝ :=
   truncMoebius U * ArithmeticFunction.log
+
 /-- Definitional formula for `vaughanTypeILog`. -/
 theorem vaughanTypeILog_def (U : ℕ) :
     vaughanTypeILog U = truncMoebius U * ArithmeticFunction.log := rfl
+
 @[simp] theorem vaughanTypeILog_zero : vaughanTypeILog 0 = 0 := by simp [vaughanTypeILog_def]
+
 /-- High-range Möbius divisor sum `b_U = μ_{> U} * ζ`. -/
 noncomputable def moebiusTailConv (U : ℕ) : ArithmeticFunction ℝ := typeIIKernel (U : ℝ)
+
 /-- Definitional formula for `moebiusTailConv`. -/
 theorem moebiusTailConv_def (U : ℕ) : moebiusTailConv U = typeIIKernel (U : ℝ) := rfl
+
 /-- High-range von Mangoldt tail `Λ_{> V}`. -/
 noncomputable def vonMangoldtTail (V : ℕ) : ArithmeticFunction ℝ := mangoldtHigh (V : ℝ)
+
 /-- Definitional formula for `vonMangoldtTail`. -/
 theorem vonMangoldtTail_def (V : ℕ) : vonMangoldtTail V = mangoldtHigh (V : ℝ) := rfl
+
 /-- Pointwise evaluation of `vonMangoldtTail V`. -/
 theorem vonMangoldtTail_apply (V k : ℕ) :
     vonMangoldtTail V k = if V < k then vonMangoldt k else 0 := by
   rw [vonMangoldtTail_def, mangoldtHigh_apply]
   simp only [Nat.cast_lt]
+
 /-- Vaughan's bilinear Type II arithmetic function `(μ_{> U} * ζ) * Λ_{> V}`. -/
 noncomputable def vaughanTypeII (U V : ℕ) : ArithmeticFunction ℝ :=
   moebiusTailConv U * vonMangoldtTail V
+
 /-- Definitional formula for `vaughanTypeII`. -/
 theorem vaughanTypeII_def (U V : ℕ) : vaughanTypeII U V = moebiusTailConv U * vonMangoldtTail V :=
   rfl
+
 /-- Bridge from `truncMoebius U` to `ArithmeticFunction.moebiusTrunc (U : ℝ)`. -/
 theorem truncMoebius_eq_moebiusTrunc (U : ℕ) : truncMoebius U = moebiusTrunc (U : ℝ) :=
   ArithmeticFunction.ext fun n ↦ by
     rw [truncMoebius_def, moebiusLow_apply, ArithmeticFunction.moebiusTrunc_apply]
+
 /-- Bridge from `truncVonMangoldt V` to `ArithmeticFunction.vonMangoldtTrunc (V : ℝ)`. -/
 theorem truncVonMangoldt_eq_vonMangoldtTrunc (V : ℕ) :
     truncVonMangoldt V = vonMangoldtTrunc (V : ℝ) :=
   ArithmeticFunction.ext fun n ↦ by
     rw [truncVonMangoldt_def, mangoldtLow_apply, ArithmeticFunction.vonMangoldtTrunc_apply]
+
 /-- Bridge from `truncMulLog U V` to `ArithmeticFunction.vaughanWeightA (V : ℝ) (U : ℝ)`. -/
 theorem truncMulLog_eq_vaughanWeightA (U V : ℕ) :
     truncMulLog U V = vaughanWeightA (V : ℝ) (U : ℝ) := by
   rw [truncMulLog_def, truncMoebius_eq_moebiusTrunc, truncVonMangoldt_eq_vonMangoldtTrunc,
     ArithmeticFunction.vaughanWeightA_def]
+
 /-- Bridge from `truncMulLog U V` to `TruncatedDirichletRing.typeIKernel (V : ℝ) (U : ℝ)`. -/
 theorem truncMulLog_eq_typeIKernel (U V : ℕ) : truncMulLog U V = typeIKernel (V : ℝ) (U : ℝ) := by
   rw [truncMulLog_def, truncMoebius_def, truncVonMangoldt_def, typeIKernel_def, mul_comm]
+
 /-- Bridge from `moebiusTailConv U` to `ArithmeticFunction.vaughanWeightB (U : ℝ)`. -/
 theorem moebiusTailConv_eq_vaughanWeightB (U : ℕ) : moebiusTailConv U = vaughanWeightB (U : ℝ) :=
   ArithmeticFunction.ext fun m ↦ by
     rw [moebiusTailConv_def, typeIIKernel_apply, ArithmeticFunction.vaughanWeightB_apply]
+
 /-- Bridge from `vonMangoldtTail V` to `ArithmeticFunction.vonMangoldtRem (V : ℝ)`. -/
 theorem vonMangoldtTail_eq_vonMangoldtRem (V : ℕ) : vonMangoldtTail V = vonMangoldtRem (V : ℝ) :=
   ArithmeticFunction.ext fun k ↦ by
     rw [vonMangoldtTail_def, mangoldtHigh_apply, ArithmeticFunction.vonMangoldtRem_apply]
+
 /-- **Exact Four-Term Natural-Cutoff Vaughan Identity** in `ArithmeticFunction ℝ`. -/
 theorem vonMangoldt_eq_nat_four_part (U V : ℕ) : vonMangoldt =
     truncVonMangoldt V + vaughanTypeIRight U V + vaughanTypeILog U + vaughanTypeII U V := by
@@ -151,6 +181,7 @@ theorem vonMangoldt_eq_nat_four_part (U V : ℕ) : vonMangoldt =
     ← moebiusTailConv_eq_vaughanWeightB, ← vonMangoldtTail_eq_vonMangoldtRem, ← vaughanTypeII_def,
     vaughanTypeIRight_def, vaughanTypeILog_def]
   abel
+
 /-- **Exact High-Range Three-Term Vaughan Partition** for `V < n`. -/
 theorem vonMangoldt_apply_three_part_of_gt {V : ℕ} (U : ℕ) {n : ℕ} (hn : V < n) :
     vonMangoldt n = -((truncMulLog U V * (zeta : ArithmeticFunction ℝ)) n) +
@@ -159,10 +190,12 @@ theorem vonMangoldt_apply_three_part_of_gt {V : ℕ} (U : ℕ) {n : ℕ} (hn : V
   simp only [add_apply] at h4
   rw [h4, truncVonMangoldt_apply, ite_eq_right (not_le.mpr hn), zero_add, vaughanTypeIRight_def,
     neg_apply]
+
 /-- Diagonal-cutoff (`V = U`) high-range three-term Vaughan partition for `U < n`. -/
 theorem vonMangoldt_apply_three_part_diag_of_gt {U n : ℕ} (hn : U < n) :
     vonMangoldt n = -((truncMulLog U U * (zeta : ArithmeticFunction ℝ)) n) +
       vaughanTypeILog U n + vaughanTypeII U U n := vonMangoldt_apply_three_part_of_gt U hn
+
 /-- Divisor-times-log bound `|truncMulLog U V m| ≤ divisorCount m * Real.log V` for `1 ≤ V`. -/
 theorem abs_truncMulLog_le_divisorCount_mul_log (U : ℕ) {V : ℕ} (hV : 1 ≤ V) (m : ℕ) :
     |truncMulLog U V m| ≤ (divisorCount m : ℝ) * Real.log V := by
@@ -186,6 +219,7 @@ theorem abs_truncMulLog_le_divisorCount_mul_log (U : ℕ) {V : ℕ} (hV : 1 ≤ 
           (Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hx0)) hx2)
     · simpa using hlogV_nn
   exact (mul_le_mul hμ hΛ (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
+
 /-- **Simultaneous Support and Magnitude Bounds for Vaughan's Kernels**. -/
 theorem vaughan_kernels_support_and_bounds (U : ℕ) {V : ℕ} (hV : 1 ≤ V) (m k : ℕ) :
     (U * V < m → truncMulLog U V m = 0) ∧
@@ -212,36 +246,48 @@ theorem vaughan_kernels_support_and_bounds (U : ℕ) {V : ℕ} (hV : 1 ≤ V) (m
 /-- Low-range (`n ≤ V`) Vaughan progression piece for `progressionSum Λ N q a`. -/
 noncomputable def progFourPartZero (V N q : ℕ) (a : ZMod q) : ℝ :=
   progressionSum (truncVonMangoldt V) N q a
+
 /-- Definitional formula for `progFourPartZero`. -/
 theorem progFourPartZero_def (V N q : ℕ) (a : ZMod q) :
     progFourPartZero V N q a = progressionSum (truncVonMangoldt V) N q a := rfl
+
 @[simp] theorem progFourPartZero_zero_cutoff (N q : ℕ) (a : ZMod q) :
     progFourPartZero 0 N q a = 0 := by simp [progFourPartZero_def, progressionSum_def]
+
 /-- Unweighted Type I progression piece on `1 ≤ n ≤ N`, `n ≡ a (mod q)`. -/
 noncomputable def progFourPartTypeIUnweighted (U V N q : ℕ) (a : ZMod q) : ℝ :=
   progressionSum (vaughanTypeIRight U V) N q a
+
 /-- Definitional formula for `progFourPartTypeIUnweighted`. -/
 theorem progFourPartTypeIUnweighted_def (U V N q : ℕ) (a : ZMod q) :
     progFourPartTypeIUnweighted U V N q a = progressionSum (vaughanTypeIRight U V) N q a := rfl
+
 @[simp] theorem progFourPartTypeIUnweighted_zero_left (V N q : ℕ) (a : ZMod q) :
     progFourPartTypeIUnweighted 0 V N q a = 0 := by
   simp [progFourPartTypeIUnweighted_def, progressionSum_def]
+
 /-- Logarithmic Type I progression piece `μ_{≤ U} * log` on `1 ≤ n ≤ N`, `n ≡ a (mod q)`. -/
 noncomputable def progFourPartTypeILog (U N q : ℕ) (a : ZMod q) : ℝ :=
   progressionSum (vaughanTypeILog U) N q a
+
 /-- Definitional formula for `progFourPartTypeILog`. -/
 theorem progFourPartTypeILog_def (U N q : ℕ) (a : ZMod q) :
     progFourPartTypeILog U N q a = progressionSum (vaughanTypeILog U) N q a := rfl
+
 @[simp] theorem progFourPartTypeILog_zero_cutoff (N q : ℕ) (a : ZMod q) :
     progFourPartTypeILog 0 N q a = 0 := by simp [progFourPartTypeILog_def, progressionSum_def]
+
 /-- Bilinear Type II progression piece `(μ_{> U} * ζ) * Λ_{> V}` on `1 ≤ n ≤ N`, `n ≡ a (mod q)`. -/
 noncomputable def progFourPartTypeII (U V N q : ℕ) (a : ZMod q) : ℝ :=
   progressionSum (vaughanTypeII U V) N q a
+
 /-- Definitional formula for `progFourPartTypeII`. -/
 theorem progFourPartTypeII_def (U V N q : ℕ) (a : ZMod q) :
     progFourPartTypeII U V N q a = progressionSum (vaughanTypeII U V) N q a := rfl
+
 @[simp] theorem progFourPartTypeII_zero_bound (U V q : ℕ) (a : ZMod q) :
     progFourPartTypeII U V 0 q a = 0 := by rw [progFourPartTypeII_def, progressionSum_zero_bound]
+
 /-- **Exact Four-Part Progression Decomposition of `Λ`**. -/
 theorem progressionSum_vonMangoldt_eq_four_part (U V N q : ℕ) (a : ZMod q) :
     progressionSum vonMangoldt N q a = progFourPartZero V N q a +
@@ -254,23 +300,28 @@ theorem progressionSum_vonMangoldt_eq_four_part (U V N q : ℕ) (a : ZMod q) :
   rw [progressionSum_congr (fun n _ _ ↦ hpt n), progressionSum_add, progressionSum_add,
     progressionSum_add, ← progFourPartZero_def, ← progFourPartTypeIUnweighted_def,
     ← progFourPartTypeILog_def, ← progFourPartTypeII_def]
+
 /-- Coprime-centered arithmetic-progression discrepancy `Δ(f; N, q, a)`. -/
 noncomputable def coprimeProgDiscrepancy (f : ℕ → ℝ) (N q : ℕ) [NeZero q] (a : ZMod q) : ℝ :=
   progressionSum f N q a - coprimeAvg q (progressionSum f N q)
+
 /-- Definitional formula for `coprimeProgDiscrepancy`. -/
 theorem coprimeProgDiscrepancy_def (f : ℕ → ℝ) (N q : ℕ) [NeZero q] (a : ZMod q) :
     coprimeProgDiscrepancy f N q a = progressionSum f N q a - coprimeAvg q (progressionSum f N q) :=
   rfl
+
 @[simp] theorem coprimeProgDiscrepancy_zero_func (N q : ℕ) [NeZero q] (a : ZMod q) :
     coprimeProgDiscrepancy (0 : ℕ → ℝ) N q a = 0 := by
   rw [coprimeProgDiscrepancy_def, progressionSum_zero_func,
     show progressionSum (0 : ℕ → ℝ) N q = 0 from funext (progressionSum_zero_func N q),
     coprimeAvg_zero, sub_zero]
+
 /-- Explicit Euler-totient coprime-sum representation of `coprimeProgDiscrepancy`. -/
 theorem coprimeProgDiscrepancy_eq_sub_totient_inv_sum (f : ℕ → ℝ) (N q : ℕ) [NeZero q]
     (a : ZMod q) : coprimeProgDiscrepancy f N q a = progressionSum f N q a -
       (q.totient : ℝ)⁻¹ * ∑ n ∈ (Icc 1 N).filter (·.Coprime q), f n := by
   rw [coprimeProgDiscrepancy_def, coprimeAvg_progressionSum_eq]
+
 private lemma coprimeProgDiscrepancy_add (f g : ℕ → ℝ) (N q : ℕ) [NeZero q] (a : ZMod q) :
     coprimeProgDiscrepancy (fun n ↦ f n + g n) N q a =
       coprimeProgDiscrepancy f N q a + coprimeProgDiscrepancy g N q a := by
@@ -282,6 +333,7 @@ private lemma coprimeProgDiscrepancy_add (f g : ℕ → ℝ) (N q : ℕ) [NeZero
       rw [← sum_add_distrib]
       exact sum_congr rfl fun u _ ↦ progressionSum_add f g N q (u : ZMod q)]
   ring
+
 private lemma coprimeProgDiscrepancy_neg (f : ℕ → ℝ) (N q : ℕ) [NeZero q] (a : ZMod q) :
     coprimeProgDiscrepancy (fun n ↦ -f n) N q a = -coprimeProgDiscrepancy f N q a := by
   rw [coprimeProgDiscrepancy_def, coprimeProgDiscrepancy_def, progressionSum_neg, coprimeAvg_def,
@@ -290,6 +342,7 @@ private lemma coprimeProgDiscrepancy_neg (f : ℕ → ℝ) (N q : ℕ) [NeZero q
       rw [← sum_neg_distrib]
       exact sum_congr rfl fun u _ ↦ progressionSum_neg f N q (u : ZMod q)]
   ring
+
 /-- Four-part decomposition of `coprimeProgDiscrepancy ArithmeticFunction.vonMangoldt`. -/
 theorem coprimeProgDiscrepancy_vonMangoldt_eq_four_part (U V N q : ℕ) [NeZero q] (a : ZMod q) :
     coprimeProgDiscrepancy vonMangoldt N q a = coprimeProgDiscrepancy (truncVonMangoldt V) N q a +
@@ -301,9 +354,11 @@ theorem coprimeProgDiscrepancy_vonMangoldt_eq_four_part (U V N q : ℕ) [NeZero 
     simpa [add_apply, add_assoc] using
       congr_arg (fun f : ArithmeticFunction ℝ ↦ f n) (vonMangoldt_eq_nat_four_part U V)
   rw [hfn, coprimeProgDiscrepancy_add, coprimeProgDiscrepancy_add, coprimeProgDiscrepancy_add]
+
 private lemma truncVonMangoldt_nonneg (V n : ℕ) : 0 ≤ truncVonMangoldt V n :=
   (truncVonMangoldt_apply V n).symm ▸ if h : n ≤ V then by simp [h, vonMangoldt_nonneg]
     else by simp [h]
+
 private lemma sum_Icc_truncVonMangoldt_le (V N : ℕ) :
     ∑ n ∈ Icc 1 N, truncVonMangoldt V n ≤ mangoldtEnergyL1 V := by
   rw [mangoldtEnergyL1_def, show ∑ n ∈ Icc 1 N, truncVonMangoldt V n =
@@ -312,11 +367,13 @@ private lemma sum_Icc_truncVonMangoldt_le (V N : ℕ) :
     exact sum_congr rfl fun n _ ↦ truncVonMangoldt_apply V n]
   exact sum_le_sum_of_subset_of_nonneg (fun n hn ↦ mem_Icc.mpr ⟨(mem_Icc.mp (mem_filter.mp hn).1).1,
     (mem_filter.mp hn).2⟩) (fun _ _ _ ↦ vonMangoldt_nonneg)
+
 private lemma progressionSum_truncVonMangoldt_le (V N q : ℕ) (a : ZMod q) :
     progressionSum (truncVonMangoldt V) N q a ≤ mangoldtEnergyL1 V := by
   rw [progressionSum_def]
   exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
     (fun n _ _ ↦ truncVonMangoldt_nonneg V n)).trans (sum_Icc_truncVonMangoldt_le V N)
+
 /-- Low-range discrepancy bound `|coprimeProgDiscrepancy (truncVonMangoldt V) N q a| ≤ ψ(V)`. -/
 theorem abs_coprimeProgDiscrepancy_zero_le (V N q : ℕ) [NeZero q] (a : ZMod q) :
     |coprimeProgDiscrepancy (truncVonMangoldt V) N q a| ≤ mangoldtEnergyL1 V := by
@@ -328,6 +385,7 @@ theorem abs_coprimeProgDiscrepancy_zero_le (V N q : ℕ) [NeZero q] (a : ZMod q)
     truncVonMangoldt_nonneg V n
   exact abs_le.mpr ⟨by linarith [progressionSum_truncVonMangoldt_le V N q (u : ZMod q)],
     by linarith [progressionSum_truncVonMangoldt_le V N q a]⟩
+
 private lemma sum_Icc_abs_truncMulLog_le (U V : ℕ) :
     ∑ m ∈ Icc 1 (U * V), |truncMulLog U V m| ≤ (U : ℝ) * mangoldtEnergyL1 V := by
   refine ((sum_le_sum (g := fun m ↦ ∑ d ∈ m.divisors,
@@ -353,6 +411,7 @@ private lemma sum_Icc_abs_truncMulLog_le (U V : ℕ) :
         ⟨(mem_Icc.mp (mem_filter.mp hd).1).1, (mem_filter.mp hd).2⟩)
         (fun _ _ _ ↦ mangoldtEnergyL1_nonneg V)).trans_eq ?_
       rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+
 /-- Unconditional bound on the unweighted Type I progression discrepancy for `IsUnit a`. -/
 theorem abs_coprimeProgDiscrepancy_typeIUnweighted_le (U V N q : ℕ) [NeZero q] {a : ZMod q}
     (ha : IsUnit a) :
@@ -373,6 +432,7 @@ theorem abs_coprimeProgDiscrepancy_typeIUnweighted_le (U V N q : ℕ) [NeZero q]
   rw [Nat.floor_natCast N] at ha' hu'
   rw [ha', hu']
   exact abs_typeIUnweightedProg_sub_le (truncMulLog U V) (N : ℝ) (U * V) q a (u : ZMod q) hq1
+
 /-- Unconditional modulus-uniform bound on the logarithmic Type I progression discrepancy. -/
 theorem abs_coprimeProgDiscrepancy_typeILog_le (U : ℕ) {N : ℕ} (hN : 2 ≤ N) (q : ℕ) [NeZero q]
     {a : ZMod q} (ha : IsUnit a) :
@@ -400,6 +460,7 @@ theorem abs_coprimeProgDiscrepancy_typeILog_le (U : ℕ) {N : ℕ} (hN : 2 ≤ N
     exact (mul_le_mul hμ hlog_sub (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
   · rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
     ring
+
 /-- **Master Unconditional Coprime Type I Progression Reduction Theorem**. -/
 theorem abs_coprimeProgDiscrepancy_vonMangoldt_sub_typeII_le {U V N : ℕ} (hU : 1 ≤ U)
     (hV : 1 ≤ V) (hN : 2 ≤ N) (q : ℕ) [NeZero q] {a : ZMod q} (ha : IsUnit a) :
@@ -426,6 +487,7 @@ theorem abs_coprimeProgDiscrepancy_vonMangoldt_sub_typeII_le {U V N : ℕ} (hU :
     abs_coprimeProgDiscrepancy_typeILog_le U hN q ha,
     show (U : ℝ) * ((V : ℝ) * Real.log V) * (1 + Real.log U) =
       (U : ℝ) * V * (1 + Real.log U) * Real.log V by ring]
+
 /-- **Modulus-Summed Unconditional Type I Reduction Corollary** over `1 ≤ q ≤ Q`. -/
 theorem sum_Icc_abs_progDiscrepancy_vonMangoldt_sub_typeII_le {U V N : ℕ} (hU : 1 ≤ U)
     (hV : 1 ≤ V) (hN : 2 ≤ N) (Q : ℕ) (a : (q : ℕ) → ZMod q) (ha : ∀ q ∈ Icc 1 Q, IsUnit (a q)) :
@@ -449,37 +511,48 @@ theorem sum_Icc_abs_progDiscrepancy_vonMangoldt_sub_typeII_le {U V N : ℕ} (hU 
 /-- Character-twisted von Mangoldt sum `ψ(N, χ) = ∑_{1 ≤ n ≤ N} Λ(n) χ(n)`. -/
 noncomputable def charMangoldtSum (N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑ n ∈ Icc 1 N, (vonMangoldt n : ℂ) * χ (n : ZMod q)
+
 /-- Definitional formula for `charMangoldtSum`. -/
 theorem charMangoldtSum_def (N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charMangoldtSum N χ = ∑ n ∈ Icc 1 N, (vonMangoldt n : ℂ) * χ (n : ZMod q) := rfl
+
 @[simp] theorem charMangoldtSum_zero {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charMangoldtSum 0 χ = 0 := by simp [charMangoldtSum_def]
+
 /-- Low-range (`n ≤ V`) Vaughan piece of `charMangoldtSum N χ`. -/
 noncomputable def charVaughanZero (V N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑ n ∈ Icc 1 N, (truncVonMangoldt V n : ℂ) * χ (n : ZMod q)
+
 /-- Definitional formula for `charVaughanZero`. -/
 theorem charVaughanZero_def (V N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charVaughanZero V N χ = ∑ n ∈ Icc 1 N, (truncVonMangoldt V n : ℂ) * χ (n : ZMod q) := rfl
+
 /-- Unweighted Type I piece `-∑_{n ≤ N} ((truncMulLog U V * ζ) n) χ(n)` of `charMangoldtSum`. -/
 noncomputable def charVaughanTypeIUnweighted (U V N : ℕ) {q : ℕ}
     (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑ n ∈ Icc 1 N, (vaughanTypeIRight U V n : ℂ) * χ (n : ZMod q)
+
 /-- Definitional formula for `charVaughanTypeIUnweighted`. -/
 theorem charVaughanTypeIUnweighted_def (U V N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charVaughanTypeIUnweighted U V N χ =
       ∑ n ∈ Icc 1 N, (vaughanTypeIRight U V n : ℂ) * χ (n : ZMod q) := rfl
+
 /-- Logarithmic Type I piece `∑_{n ≤ N} ((truncMoebius U * log) n) χ(n)` of `charMangoldtSum`. -/
 noncomputable def charVaughanTypeILog (U N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑ n ∈ Icc 1 N, (vaughanTypeILog U n : ℂ) * χ (n : ZMod q)
+
 /-- Definitional formula for `charVaughanTypeILog`. -/
 theorem charVaughanTypeILog_def (U N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charVaughanTypeILog U N χ = ∑ n ∈ Icc 1 N, (vaughanTypeILog U n : ℂ) * χ (n : ZMod q) := rfl
+
 /-- Bilinear Type II piece `∑_{n ≤ N} (vaughanTypeII U V n) χ(n)` of `charMangoldtSum`. -/
 noncomputable def charVaughanTypeII (U V N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑ n ∈ Icc 1 N, (vaughanTypeII U V n : ℂ) * χ (n : ZMod q)
+
 /-- Definitional formula for `charVaughanTypeII`. -/
 theorem charVaughanTypeII_def (U V N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charVaughanTypeII U V N χ = ∑ n ∈ Icc 1 N, (vaughanTypeII U V n : ℂ) * χ (n : ZMod q) := rfl
+
 /-- **Exact Four-Part Dirichlet-Character Vaughan Identity**. -/
 theorem charMangoldtSum_eq_four_part (U V N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     charMangoldtSum N χ = charVaughanZero V N χ + charVaughanTypeIUnweighted U V N χ +
@@ -493,6 +566,7 @@ theorem charMangoldtSum_eq_four_part (U V N : ℕ) {q : ℕ} (χ : DirichletChar
   rw [h4]
   push_cast
   ring
+
 /-- Sharp L¹ and `V log V` upper bounds on `‖charVaughanZero V N χ‖` for `1 ≤ V`. -/
 theorem norm_charVaughanZero_le {V : ℕ} (hV : 1 ≤ V) (N : ℕ) {q : ℕ} (χ : DirichletCharacter ℂ q) :
     ‖charVaughanZero V N χ‖ ≤ mangoldtEnergyL1 V ∧
@@ -506,6 +580,7 @@ theorem norm_charVaughanZero_le {V : ℕ} (hV : 1 ≤ V) (N : ℕ) {q : ℕ} (χ
     exact (mul_le_mul_of_nonneg_left (DirichletCharacter.norm_le_one χ (n : ZMod q)) hnn).trans_eq
       (mul_one _)
   exact ⟨h1, h1.trans (mangoldtEnergyL1_le_mul_log hV)⟩
+
 /-- **Primitive-Character Conductor Reduction** for `charMangoldtSum`. -/
 theorem norm_charMangoldtSum_sub_primitiveCharacter_le {q : ℕ} (hq : 1 ≤ q)
     (χ : DirichletCharacter ℂ q) (N : ℕ) :
@@ -521,6 +596,7 @@ theorem norm_charMangoldtSum_sub_primitiveCharacter_le {q : ℕ} (hq : 1 ≤ q)
   exact ⟨norm_sum_vonMangoldt_changeLevel_sub_le_defect hq χ.conductor_dvd_level
       χ.primitiveCharacter N,
     norm_sum_vonMangoldt_changeLevel_sub_le hq χ.conductor_dvd_level χ.primitiveCharacter N⟩
+
 /-- **Combined Primitive Three-Part Reduction** for `charMangoldtSum`. -/
 theorem norm_charMangoldtSum_sub_primitive_three_part_le {q V : ℕ} (hq : 1 ≤ q) (hV : 1 ≤ V)
     (U N : ℕ) (χ : DirichletCharacter ℂ q) :
@@ -541,29 +617,38 @@ theorem norm_charMangoldtSum_sub_primitive_three_part_le {q V : ℕ} (hq : 1 ≤
 /-- Prime exponential sum `S(α; N) = ∑_{1 ≤ n ≤ N} Λ(n) e(n α)`. -/
 noncomputable def mangoldtPhaseSum (N : ℕ) (α : ℝ) : ℂ :=
   ∑ n ∈ Icc 1 N, (vonMangoldt n : ℂ) * addPhase ((n : ℝ) * α)
+
 /-- Definitional formula for `mangoldtPhaseSum`. -/
 theorem mangoldtPhaseSum_def (N : ℕ) (α : ℝ) :
     mangoldtPhaseSum N α = ∑ n ∈ Icc 1 N, (vonMangoldt n : ℂ) * addPhase ((n : ℝ) * α) := rfl
+
 @[simp] theorem mangoldtPhaseSum_zero_left (α : ℝ) : mangoldtPhaseSum 0 α = 0 := by
   simp [mangoldtPhaseSum_def]
+
 /-- Bilinear Type II phase piece `∑_{U < m ≤ N} ∑_{V < k ≤ N / m} b_U(m) Λ(k) e(m k α)`. -/
 noncomputable def phaseVaughanTypeII (U V N : ℕ) (α : ℝ) : ℂ := ∑ m ∈ Ioc U N, ∑ k ∈ Ioc V (N / m),
   (moebiusTailConv U m : ℂ) * (vonMangoldt k : ℂ) * addPhase (((m * k : ℕ) : ℝ) * α)
+
 /-- Definitional formula for `phaseVaughanTypeII`. -/
 theorem phaseVaughanTypeII_def (U V N : ℕ) (α : ℝ) : phaseVaughanTypeII U V N α =
     ∑ m ∈ Ioc U N, ∑ k ∈ Ioc V (N / m),
       (moebiusTailConv U m : ℂ) * (vonMangoldt k : ℂ) * addPhase (((m * k : ℕ) : ℝ) * α) := rfl
+
 /-- Hyperbolic bilinear phase shell `∑_{M₀ < m ≤ M₀ + M} ∑_{K₀ < k ≤ N / m} α_m β_k e(m k θ)`. -/
 noncomputable def hypBilinearPhaseSum (α_seq β_seq : ℕ → ℂ) (M₀ M K₀ N : ℕ) (θ : ℝ) : ℂ :=
   ∑ m ∈ Ioc M₀ (M₀ + M), ∑ k ∈ Ioc K₀ (N / m), α_seq m * β_seq k * addPhase (((m * k : ℕ) : ℝ) * θ)
+
 /-- Definitional formula for `hypBilinearPhaseSum`. -/
 theorem hypBilinearPhaseSum_def (α_seq β_seq : ℕ → ℂ) (M₀ M K₀ N : ℕ) (θ : ℝ) :
     hypBilinearPhaseSum α_seq β_seq M₀ M K₀ N θ = ∑ m ∈ Ioc M₀ (M₀ + M),
       ∑ k ∈ Ioc K₀ (N / m), α_seq m * β_seq k * addPhase (((m * k : ℕ) : ℝ) * θ) := rfl
+
 @[simp] theorem hypBilinearPhaseSum_zero_width (α_seq β_seq : ℕ → ℂ) (M₀ K₀ N : ℕ) (θ : ℝ) :
     hypBilinearPhaseSum α_seq β_seq M₀ 0 K₀ N θ = 0 := by simp [hypBilinearPhaseSum_def]
+
 private lemma norm_sq_eq_re_mul_star_local (z : ℂ) : ‖z‖ ^ 2 = (z * star z).re := by
   rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re, ← Complex.normSq_eq_norm_sq]
+
 /-- **Hyperbolic Inner Mean-Square Dispersion Lemma (Vaughan 1977)**. -/
 theorem sum_Ioc_norm_hypInnerPhaseSum_sq_le (β_seq : ℕ → ℂ) {M₀ : ℕ} (hM₀ : 1 ≤ M₀)
     (M K₀ K N : ℕ) (hK : N / M₀ ≤ K₀ + K) (θ : ℝ) :
@@ -707,6 +792,7 @@ theorem sum_Ioc_norm_hypInnerPhaseSum_sq_le (β_seq : ℕ → ℂ) {M₀ : ℕ} 
     rw [sum_mul]
     exact sum_le_sum fun k₁ hk₁ ↦ mul_le_mul_of_nonneg_left (hinner_cap k₁ hk₁) (sq_nonneg _)
   linarith [hto_cap, hsymm_sum]
+
 /-- **Vaughan's Hyperbolic Cauchy–Schwarz Bound (`minorArcCap` Form)**. -/
 theorem norm_hypBilinearPhaseSum_sq_le_minorArcCap (α_seq β_seq : ℕ → ℂ) {M₀ : ℕ}
     (hM₀ : 1 ≤ M₀) (M K₀ K N : ℕ) (hK : N / M₀ ≤ K₀ + K) (θ : ℝ) :
@@ -726,6 +812,7 @@ theorem norm_hypBilinearPhaseSum_sq_le_minorArcCap (α_seq β_seq : ℕ → ℂ)
     (sum_mul_sq_le_sq_mul_sq IM (fun m ↦ ‖α_seq m‖) (fun m ↦ ‖F m‖))).trans
     (mul_le_mul_of_nonneg_left (sum_Ioc_norm_hypInnerPhaseSum_sq_le β_seq hM₀ M K₀ K N hK θ)
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
 /-- **Vaughan's (1977) Hyperbolic Minor-Arc Bilinear Inequality**. -/
 theorem norm_hypBilinearPhaseSum_sq_le_of_rat_approx (α_seq β_seq : ℕ → ℂ) {M₀ : ℕ}
     (hM₀ : 1 ≤ M₀) (M K₀ K N : ℕ) (hK : N / M₀ ≤ K₀ + K) {a q : ℕ} {θ : ℝ} (hq : 2 ≤ q)
@@ -768,6 +855,7 @@ theorem norm_hypBilinearPhaseSum_sq_le_of_rat_approx (α_seq β_seq : ℕ → �
   refine (hbase.trans (mul_le_mul_of_nonneg_left hfactor hP_nn)).trans_eq ?_
   dsimp only [P]
   ring
+
 private lemma sum_hyperbolicRegion_eq_sum_Ioc {β : Type*} [AddCommMonoid β] (U V N : ℕ)
     (F : ℕ → ℕ → β) :
     ∑ p ∈ hyperbolicRegion U V N, F p.1 p.2 = ∑ m ∈ Ioc U N, ∑ k ∈ Ioc V (N / m), F m k := by
@@ -780,6 +868,7 @@ private lemma sum_hyperbolicRegion_eq_sum_Ioc {β : Type*} [AddCommMonoid β] (U
   exact ⟨fun ⟨⟨hk1, _⟩, hmk⟩ ↦ ⟨hk1, (Nat.le_div_iff_mul_le hm_pos).mpr
       ((Nat.mul_comm k m).trans_le hmk)⟩, fun ⟨hk1, hk2⟩ ↦ ⟨⟨hk1, hk2.trans (Nat.div_le_self N m)⟩,
       (Nat.mul_comm m k).trans_le ((Nat.le_div_iff_mul_le hm_pos).mp hk2)⟩⟩
+
 /-- **Exact Four-Part Vaughan Split of `mangoldtPhaseSum N α`**. -/
 theorem mangoldtPhaseSum_eq_four_part (U V N : ℕ) (α : ℝ) :
     mangoldtPhaseSum N α = sumTypeZero (V : ℝ) N (fun n ↦ addPhase ((n : ℝ) * α)) -
@@ -802,6 +891,7 @@ theorem mangoldtPhaseSum_eq_four_part (U V N : ℕ) (α : ℝ) :
         ring
       · rfl]
   ring
+
 private lemma norm_sumTypeZero_phase_le {V : ℕ} (hV : 1 ≤ V) (N : ℕ) (α : ℝ) :
     ‖sumTypeZero (V : ℝ) N (fun n ↦ addPhase ((n : ℝ) * α))‖ ≤ (V : ℝ) * Real.log V := by
   rw [sumTypeZero_def, Nat.floor_natCast]
@@ -813,6 +903,7 @@ private lemma norm_sumTypeZero_phase_le {V : ℕ} (hV : 1 ≤ V) (N : ℕ) (α :
       (fun _ _ _ ↦ vonMangoldt_nonneg))
   rw [Complex.real_smul, norm_mul, norm_addPhase, mul_one, Complex.norm_real,
     Real.norm_of_nonneg vonMangoldt_nonneg]
+
 /-- Unweighted Type I minor-arc phase-sum bound under `|α - a / q| ≤ 1 / q^2`. -/
 theorem norm_sumTypeIConv_phase_le_of_rat_approx {U V : ℕ} (hU : 1 ≤ U) (hV : 1 ≤ V)
     (N : ℕ) {a q : ℕ} {α : ℝ} (hq : 1 ≤ q) (hcop : Nat.Coprime a q)
@@ -848,6 +939,7 @@ theorem norm_sumTypeIConv_phase_le_of_rat_approx {U V : ℕ} (hU : 1 ≤ U) (hV 
   · rw [← mul_sum]
     exact mul_le_mul_of_nonneg_left
       (sum_Icc_minorArcCap_div_le hq hUV (Nat.cast_nonneg N) hcop_int (by simpa using hα)) hlogUV_nn
+
 /-- Logarithmic Type I minor-arc phase-sum bound under `|α - a / q| ≤ 1 / q^2`. -/
 theorem norm_sumTypeILog_phase_le_of_rat_approx {U N : ℕ} (hU : 1 ≤ U) (hN : 1 ≤ N)
     {a q : ℕ} {α : ℝ} (hq : 1 ≤ q) (hcop : Nat.Coprime a q)
@@ -891,6 +983,7 @@ theorem norm_sumTypeILog_phase_le_of_rat_approx {U N : ℕ} (hU : 1 ≤ U) (hN :
   · rw [← mul_sum]
     exact mul_le_mul_of_nonneg_left
       (sum_Icc_minorArcCap_div_le hq hU (Nat.cast_nonneg N) hcop_int (by simpa using hα)) hlogN_nn
+
 /-- **Dyadic Hyperbolic Minor-Arc Bound on Vaughan's Type II Sum**. -/
 theorem norm_phaseVaughanTypeII_le_of_rat_approx {U V N : ℕ} (hU : 1 ≤ U) (hV : 1 ≤ V)
     (hN : 2 ≤ N) {a q : ℕ} {α : ℝ} (hq : 2 ≤ q) (hcop : Nat.Coprime a q)
@@ -1000,6 +1093,7 @@ theorem norm_phaseVaughanTypeII_le_of_rat_approx {U V N : ℕ} (hU : 1 ≤ U) (h
   rw [sum_const, card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
   dsimp only [R_sh, S_rad]
   ring
+
 /-- **Vaughan's (1977) Master Minor-Arc Bound for `‖mangoldtPhaseSum N α‖`**. -/
 theorem norm_mangoldtPhaseSum_le_vaughan_minor_arc {U V N : ℕ} (hU : 1 ≤ U) (hV : 1 ≤ V)
     (hN : 2 ≤ N) {a q : ℕ} {α : ℝ} (hq : 2 ≤ q) (hcop : Nat.Coprime a q)
@@ -1029,20 +1123,26 @@ theorem norm_mangoldtPhaseSum_le_vaughan_minor_arc {U V N : ℕ} (hU : 1 ≤ U) 
 /-- $j$-th logarithmic resolvent term `(1 - μ_{≤ U} * ζ)^j * μ_{≤ U} * log`. -/
 noncomputable def heathBrownLogTerm (U j : ℕ) : ArithmeticFunction ℝ :=
   resolventDefect (U : ℝ) ^ j * truncMoebius U * ArithmeticFunction.log
+
 /-- Definitional formula for `heathBrownLogTerm`. -/
 theorem heathBrownLogTerm_def (U j : ℕ) : heathBrownLogTerm U j =
     resolventDefect (U : ℝ) ^ j * truncMoebius U * ArithmeticFunction.log := rfl
+
 @[simp] theorem heathBrownLogTerm_zero_right (U : ℕ) :
     heathBrownLogTerm U 0 = vaughanTypeILog U := by
   rw [heathBrownLogTerm_def, pow_zero, one_mul, vaughanTypeILog_def]
+
 /-- $k$-fold Heath-Brown resolvent remainder `(1 - μ_{≤ U} * ζ)^k * Λ`. -/
 noncomputable def heathBrownRemTerm (U k : ℕ) : ArithmeticFunction ℝ :=
   resolventDefect (U : ℝ) ^ k * vonMangoldt
+
 /-- Definitional formula for `heathBrownRemTerm`. -/
 theorem heathBrownRemTerm_def (U k : ℕ) :
     heathBrownRemTerm U k = resolventDefect (U : ℝ) ^ k * vonMangoldt := rfl
+
 @[simp] theorem heathBrownRemTerm_zero_right (U : ℕ) : heathBrownRemTerm U 0 = vonMangoldt := by
   rw [heathBrownRemTerm_def, pow_zero, one_mul]
+
 /-- Exact vanishing of `heathBrownRemTerm U k n` for `n ≤ 2 * U ^ k` (`1 ≤ U`, `1 ≤ k`). -/
 theorem heathBrownRemTerm_apply_eq_zero_of_le_two_mul_pow {U k n : ℕ} (hU : 1 ≤ U) (hk : 1 ≤ k)
     (hn : n ≤ 2 * U ^ k) : heathBrownRemTerm U k n = 0 := by
@@ -1055,12 +1155,14 @@ theorem heathBrownRemTerm_apply_eq_zero_of_le_two_mul_pow {U k n : ℕ} (hU : 1 
     · simp [h1, vonMangoldt_apply_one]
   · rw [resolventDefect_pow_eq_zero_of_le (Nat.one_le_cast.mpr hU) hk
         (by exact_mod_cast (show x.1 ≤ U ^ k by nlinarith)), zero_mul]
+
 private lemma arithmeticFunction_sum_apply {ι : Type*} (s : Finset ι)
     (f : ι → ArithmeticFunction ℝ) (n : ℕ) : (∑ i ∈ s, f i) n = ∑ i ∈ s, f i n := by
   classical
   induction s using Finset.induction_on with
   | empty => rfl
   | insert a s ha ih => rw [sum_insert ha, add_apply, ih, sum_insert ha]
+
 /-- **$k$-Fold Heath-Brown–Vaughan Progression Identity** for `progressionSum Λ N q a`. -/
 theorem progressionSum_vonMangoldt_eq_kfold (U k N q : ℕ) (a : ZMod q) :
     progressionSum vonMangoldt N q a =
@@ -1076,6 +1178,7 @@ theorem progressionSum_vonMangoldt_eq_kfold (U k N q : ℕ) (a : ZMod q) :
   refine sum_congr rfl fun n _ ↦ ?_
   have hn := congr_arg (fun f : ArithmeticFunction ℝ ↦ f n) hring
   rwa [add_apply, arithmeticFunction_sum_apply] at hn
+
 /-- Remainder-free $k$-fold progression identity when `N ≤ 2 * U ^ k` (`1 ≤ U`, `1 ≤ k`). -/
 theorem progressionSum_vonMangoldt_eq_kfold_of_le {U k N : ℕ} (hU : 1 ≤ U) (hk : 1 ≤ k)
     (hN : N ≤ 2 * U ^ k) (q : ℕ) (a : ZMod q) : progressionSum vonMangoldt N q a =
@@ -1085,6 +1188,7 @@ theorem progressionSum_vonMangoldt_eq_kfold_of_le {U k N : ℕ} (hU : 1 ≤ U) (
       rw [progressionSum_def]
       exact sum_eq_zero fun n hn ↦ heathBrownRemTerm_apply_eq_zero_of_le_two_mul_pow hU hk
         ((mem_Icc.mp (mem_filter.mp hn).1).2.trans hN), add_zero]
+
 /-- **$k$-Fold Heath-Brown–Vaughan Exponential-Sum Identity** for `mangoldtPhaseSum N α`. -/
 theorem mangoldtPhaseSum_eq_kfold (U k N : ℕ) (α : ℝ) : mangoldtPhaseSum N α =
     (∑ j ∈ range k, ∑ n ∈ Icc 1 N, (heathBrownLogTerm U j n : ℂ) * addPhase ((n : ℝ) * α)) +
@@ -1096,6 +1200,7 @@ theorem mangoldtPhaseSum_eq_kfold (U k N : ℕ) (α : ℝ) : mangoldtPhaseSum N 
   rw [add_apply, arithmeticFunction_sum_apply] at hn
   rw [hn, ← sum_mul, Complex.ofReal_add, Complex.ofReal_sum]
   exact add_mul _ _ _
+
 /-- Remainder-free $k$-fold exponential-sum identity when `N ≤ 2 * U ^ k` (`1 ≤ U`, `1 ≤ k`). -/
 theorem mangoldtPhaseSum_eq_kfold_of_le {U k N : ℕ} (hU : 1 ≤ U) (hk : 1 ≤ k)
     (hN : N ≤ 2 * U ^ k) (α : ℝ) : mangoldtPhaseSum N α =
@@ -1105,6 +1210,7 @@ theorem mangoldtPhaseSum_eq_kfold_of_le {U k N : ℕ} (hU : 1 ≤ U) (hk : 1 ≤
       sum_eq_zero fun n hn ↦ by
         rw [heathBrownRemTerm_apply_eq_zero_of_le_two_mul_pow hU hk
           ((mem_Icc.mp hn).2.trans hN), Complex.ofReal_zero, zero_mul], add_zero]
+
 private lemma vaughanTypeII_eq_zero_of_lt_succ_mul {U V n : ℕ} (hn : n < (U + 1) * (V + 1)) :
     vaughanTypeII U V n = 0 := by
   rw [vaughanTypeII_def, ArithmeticFunction.mul_apply]
@@ -1117,6 +1223,7 @@ private lemma vaughanTypeII_eq_zero_of_lt_succ_mul {U V n : ℕ} (hn : n < (U + 
       have := Nat.mul_le_mul (by omega : U + 1 ≤ x.1) (by omega : V + 1 ≤ x.2)
       omega
     rw [vonMangoldtTail_apply, ite_eq_right (not_lt.mpr hx2), mul_zero]
+
 private lemma vaughanTypeILog_two_eval :
     vaughanTypeILog 2 1 = 0 ∧ vaughanTypeILog 2 2 = Real.log 2 ∧
       vaughanTypeILog 2 4 = Real.log 2 ∧ vaughanTypeILog 2 6 = Real.log 2 := by
@@ -1140,6 +1247,7 @@ private lemma vaughanTypeILog_two_eval :
     norm_num [moebius_apply_one, moebius_apply_prime Nat.prime_two]
     rw [show (6 : ℝ) = 2 * 3 by norm_num, Real.log_mul two_ne_zero (by norm_num)]
     ring
+
 /-- Explicit small-parameter evaluation at `(U, V, N, q, a) = (2, 2, 6, 3, 1)`. -/
 theorem progFourPart_eval_two_two_six_three_one :
     progFourPartZero 2 6 3 1 = 0 ∧ progFourPartTypeIUnweighted 2 2 6 3 1 = 0 ∧
@@ -1158,6 +1266,7 @@ theorem progFourPart_eval_two_two_six_three_one :
   have htot := progressionSum_vonMangoldt_eq_four_part 2 2 6 3 1
   rw [progressionSum_vonMangoldt_six_three_one, hz, hI2, hII] at htot
   exact ⟨hz, by linarith, hI2, hII⟩
+
 /-- Explicit small-parameter evaluation at `(U, V, N, q, a) = (2, 2, 6, 3, 2)`. -/
 theorem progFourPart_eval_two_two_six_three_two :
     progFourPartZero 2 6 3 2 = Real.log 2 ∧ progFourPartTypeIUnweighted 2 2 6 3 2 = -Real.log 2 ∧
@@ -1181,6 +1290,7 @@ theorem progFourPart_eval_two_two_six_three_two :
   have htot := progressionSum_vonMangoldt_eq_four_part 2 2 6 3 2
   rw [progressionSum_vonMangoldt_six_three_two, hz, hI2, hII] at htot
   exact ⟨hz, by linarith, hI2, hII⟩
+
 /-- Non-vanishing Type II progression evaluation `progFourPartTypeII 1 1 6 3 1 = -Real.log 2`. -/
 theorem progFourPartTypeII_eval_one_one_six_three_one :
     progFourPartTypeII 1 1 6 3 1 = -Real.log 2 ∧ progFourPartTypeII 1 1 6 3 1 ≠ 0 := by
@@ -1200,18 +1310,21 @@ theorem progFourPartTypeII_eval_one_one_six_three_one :
         norm_num]
     ring
   exact ⟨heval, heval ▸ by linarith [Real.log_pos one_lt_two]⟩
+
 /-- Major-arc evaluation at `α = 0`: `mangoldtPhaseSum N 0 = Chebyshev.psi N`. -/
 theorem mangoldtPhaseSum_zero_eq_chebyshev_psi (N : ℕ) :
     mangoldtPhaseSum N 0 = (Chebyshev.psi N : ℂ) := by
   rw [mangoldtPhaseSum_def, ← mangoldtEnergyL1_eq_chebyshev_psi, mangoldtEnergyL1_def,
     Complex.ofReal_sum]
   exact sum_congr rfl fun n _ ↦ by rw [mul_zero, addPhase_zero, mul_one]
+
 /-- Linear major-arc lower bound at `α = 0`: for `7 ≤ N`, `N * log 2 ≤ ‖mangoldtPhaseSum N 0‖`. -/
 theorem linear_lower_bound_mangoldtPhaseSum_zero {N : ℕ} (hN : 7 ≤ N) :
     (N : ℝ) * Real.log 2 ≤ ‖mangoldtPhaseSum N 0‖ := by
   rw [mangoldtPhaseSum_zero_eq_chebyshev_psi, Complex.norm_real,
     Real.norm_of_nonneg (Chebyshev.psi_nonneg N)]
   exact Chebyshev.psi_ge_of_seven_le hN
+
 /-- First unconditional non-degenerate witness family across custom definitions (`p = 2` scale). -/
 theorem nonvacuity_custom_definitions_witness_one :
     truncMoebius 2 2 ≠ 0 ∧ truncVonMangoldt 2 2 ≠ 0 ∧ truncMulLog 2 2 4 ≠ 0 ∧
@@ -1246,6 +1359,7 @@ theorem nonvacuity_custom_definitions_witness_one :
       MulChar.one_apply (by decide : IsUnit ((2 : ℕ) : ZMod 3)), vonMangoldt_apply_one,
       Complex.ofReal_zero, zero_mul, zero_add, mul_one, vonMangoldt_apply_prime Nat.prime_two]
     exact Complex.ofReal_ne_zero.mpr hl2.ne'
+
 /-- Second independent unconditional non-degenerate witness family (`p = 3` and phase/kfold). -/
 theorem nonvacuity_custom_definitions_witness_two :
     moebiusTailConv 2 3 ≠ 0 ∧ vonMangoldtTail 2 3 ≠ 0 ∧ mangoldtPhaseSum 7 0 ≠ 0 ∧
@@ -1280,6 +1394,7 @@ theorem nonvacuity_custom_definitions_witness_two :
       typeIIKernel_prime_of_gt (by norm_num) Nat.prime_two (by norm_num), vonMangoldt_apply_one,
       vonMangoldt_apply_prime Nat.prime_two]
     linarith [Real.log_pos (by norm_num : (1 : ℝ) < (2 : ℕ))]
+
 /-- **Sharpness Counterexample 1 (Major-Arc Breakdown at `α = 0`)**. -/
 theorem not_exists_sublinear_mangoldtPhaseSum_at_zero :
     ¬ ∃ C : ℝ, ∀ N : ℕ, 1 ≤ N → ‖mangoldtPhaseSum N 0‖ ≤ C * (N : ℝ) ^ (4 / 5 : ℝ) := by
@@ -1298,6 +1413,7 @@ theorem not_exists_sublinear_mangoldtPhaseSum_at_zero :
   have hK_pos : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
   have hmul_lt := mul_lt_mul_of_pos_right hC_lt (pow_pos hK_pos 4)
   linarith [show ((K : ℝ) * Real.log 2) * (K : ℝ) ^ 4 = (K : ℝ) ^ 5 * Real.log 2 by ring]
+
 /-- **Sharpness Counterexample 2 (Non-Unit Residue Class `a = 2 mod 4`)**. -/
 theorem nonunit_mod_four_typeI_reduction_counterexample :
     ¬ IsUnit (2 : ZMod 4) ∧ progFourPartTypeILog 2 6 4 2 ≠ typeILogProg (truncMoebius 2) 6 2 4 2 ∧
@@ -1347,6 +1463,7 @@ theorem nonunit_mod_four_typeI_reduction_counterexample :
       sum_eq_zero fun n hn ↦ hvan n (mem_erase.mp hn).2 (mem_erase.mp hn).1, add_zero,
       vonMangoldt_apply_prime Nat.prime_two]
     norm_num
+
 /-- **Sharpness Counterexample 3 (Trivializing Cutoff `U = V = N`)**. -/
 theorem cutoff_at_N_typeII_zero_and_typeI_quadratic (N : ℕ) :
     (∀ n : ℕ, n ≤ N ^ 2 → vaughanTypeII N N n = 0) ∧

@@ -97,10 +97,13 @@ theorem encodeWeightedGraph_def :
 
 @[simp] theorem encodeWeightedGraph_imem_zero :
     (encodeWeightedGraph n G w ε).imem 0 = (n : ℤ) := by simp [encodeWeightedGraph_def]
+
 @[simp] theorem encodeWeightedGraph_rmem_zero :
     (encodeWeightedGraph n G w ε).rmem 0 = ε := by simp [encodeWeightedGraph_def]
+
 @[simp] theorem encodeWeightedGraph_randIdx :
     (encodeWeightedGraph n G w ε).randIdx = 0 := by simp [encodeWeightedGraph_def]
+
 @[simp] theorem encodeWeightedGraph_steps :
     (encodeWeightedGraph n G w ε).steps = 0 := by simp [encodeWeightedGraph_def]
 

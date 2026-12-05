@@ -67,10 +67,13 @@ def encodeM (F G : Finset ℕ) (c₁ c₂ : Code) : ℕ :=
 
 theorem reqFCode_encodeM (F G : Finset ℕ) (c₁ c₂ : Code) :
     Finset.equivBitIndices (reqFCode (encodeM F G c₁ c₂)) = F := by simp [reqFCode, encodeM]
+
 theorem reqGCode_encodeM (F G : Finset ℕ) (c₁ c₂ : Code) :
     Finset.equivBitIndices (reqGCode (encodeM F G c₁ c₂)) = G := by simp [reqGCode, encodeM]
+
 theorem reqCode1_encodeM (F G : Finset ℕ) (c₁ c₂ : Code) :
     reqCode1 (encodeM F G c₁ c₂) = c₁ := by simp [reqCode1, encodeM]
+
 theorem reqCode2_encodeM (F G : Finset ℕ) (c₁ c₂ : Code) :
     reqCode2 (encodeM F G c₁ c₂) = c₂ := by simp [reqCode2, encodeM]
 
@@ -89,10 +92,13 @@ def encodeR (i : ℕ) (F : Finset ℕ) (c : Code) : ℕ :=
 
 theorem negIdx_encodeR (i : ℕ) (F : Finset ℕ) (c : Code) :
     negIdx (encodeR i F c) = i := by simp [negIdx, encodeR]
+
 theorem negSetCode_encodeR (i : ℕ) (F : Finset ℕ) (c : Code) :
     Finset.equivBitIndices (negSetCode (encodeR i F c)) = F := by simp [negSetCode, encodeR]
+
 theorem negCode_encodeR (i : ℕ) (F : Finset ℕ) (c : Code) :
     negCode (encodeR i F c) = c := by simp [negCode, encodeR]
+
 theorem negIdx_le (k : ℕ) : negIdx k ≤ k := Nat.unpair_left_le k
 
 /-- Local state stored at a priority tree node. -/
@@ -331,15 +337,21 @@ private theorem primrec₂_state_node : Primrec₂ State.node :=
 
 private theorem primrec_reqFCode : Primrec reqFCode :=
   fst.comp (Primrec.unpair.comp (fst.comp Primrec.unpair))
+
 private theorem primrec_reqGCode : Primrec reqGCode :=
   snd.comp (Primrec.unpair.comp (fst.comp Primrec.unpair))
+
 private theorem primrec_reqCode1 : Primrec reqCode1 :=
   (Primrec.ofNat Code).comp (fst.comp (Primrec.unpair.comp (snd.comp Primrec.unpair)))
+
 private theorem primrec_reqCode2 : Primrec reqCode2 :=
   (Primrec.ofNat Code).comp (snd.comp (Primrec.unpair.comp (snd.comp Primrec.unpair)))
+
 private theorem primrec_negIdx : Primrec negIdx := fst.comp Primrec.unpair
+
 private theorem primrec_negSetCode : Primrec negSetCode :=
   fst.comp (Primrec.unpair.comp (snd.comp Primrec.unpair))
+
 private theorem primrec_negCode : Primrec negCode :=
   (Primrec.ofNat Code).comp (snd.comp (Primrec.unpair.comp (snd.comp Primrec.unpair)))
 

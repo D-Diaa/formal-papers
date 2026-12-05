@@ -204,30 +204,37 @@ variable {m : ℕ} (tx ty : ArithTerm m)
 
 /-- Unfolding of `oracleEvalFormula` on `Code.zero`. -/
 @[simp] theorem oracleEvalFormula_zero : oracleEvalFormula .zero tx ty = .eq ty (.const 0) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.succ`. -/
 @[simp] theorem oracleEvalFormula_succ : oracleEvalFormula .succ tx ty = .eq ty (.succ tx) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.left`. -/
 @[simp] theorem oracleEvalFormula_left :
     oracleEvalFormula .left tx ty = .eq ty (.unpair1 tx) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.right`. -/
 @[simp] theorem oracleEvalFormula_right :
     oracleEvalFormula .right tx ty = .eq ty (.unpair2 tx) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.oracle`. -/
 @[simp] theorem oracleEvalFormula_oracle :
     oracleEvalFormula .oracle tx ty =
       .or (.and (.mem 0 tx) (.eq ty (.const 1)))
           (.and (.not (.mem 0 tx)) (.eq ty (.const 0))) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.pair c₁ c₂`. -/
 @[simp] theorem oracleEvalFormula_pair (c₁ c₂ : Code) :
     oracleEvalFormula (.pair c₁ c₂) tx ty =
       .ex (.ex (.and (oracleEvalFormula c₁ tx.lift.lift (.var (Fin.succ 0)))
         (.and (oracleEvalFormula c₂ tx.lift.lift (.var 0))
           (.eq ty.lift.lift (.pair (.var (Fin.succ 0)) (.var 0)))))) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.comp c₁ c₂`. -/
 @[simp] theorem oracleEvalFormula_comp (c₁ c₂ : Code) :
     oracleEvalFormula (.comp c₁ c₂) tx ty =
       .ex (.and (oracleEvalFormula c₂ tx.lift (.var 0))
         (oracleEvalFormula c₁ (.var 0) ty.lift)) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.prec c₁ c₂`. -/
 @[simp] theorem oracleEvalFormula_prec (c₁ c₂ : Code) :
     oracleEvalFormula (.prec c₁ c₂) tx ty =
@@ -239,6 +246,7 @@ variable {m : ℕ} (tx ty : ArithTerm m)
                   (.pair (.var 0) (.seqGet (.var (Fin.succ 0)) (.var 0))))
                 (.seqGet (.var (Fin.succ 0)) (.succ (.var 0)))))
             (.eq (.seqGet (.var 0) (.unpair2 tx.lift)) ty.lift)))) := rfl
+
 /-- Unfolding of `oracleEvalFormula` on `Code.rfind' c₁`. -/
 @[simp] theorem oracleEvalFormula_rfind' (c₁ : Code) :
     oracleEvalFormula (.rfind' c₁) tx ty =
@@ -291,6 +299,7 @@ output `ty.eval v`. -/
 $\{x \in \mathbb{N} \mid \Phi^{Y_0}_c(x)\downarrow\}$ of single-oracle code `c`. -/
 def oracleDomFormula (c : Code) : ArithFormula 1 1 :=
   .ex (oracleEvalFormula c (.var (Fin.succ 0)) (.var 0))
+
 /-- Definitional unfolding of `oracleDomFormula`. -/
 theorem oracleDomFormula_def (c : Code) :
     oracleDomFormula c = .ex (oracleEvalFormula c (.var (Fin.succ 0)) (.var 0)) := rfl

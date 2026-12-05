@@ -89,29 +89,38 @@ variable {ι : Type*} [Fintype ι]
 /-- Local bilinear form `⟨u, v⟩_{g(x)} = uᵀ g(x) v` induced by a matrix field `g` at `x`. -/
 def localInner (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x u v : EuclideanSpace ℝ ι) : ℝ :=
   u.ofLp ⬝ᵥ (g x *ᵥ v.ofLp)
+
 theorem localInner_def (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x u v : EuclideanSpace ℝ ι) :
     localInner g x u v = u.ofLp ⬝ᵥ (g x *ᵥ v.ofLp) := by rfl
+
 @[simp, grind =] theorem localInner_zero_left (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x v : EuclideanSpace ℝ ι) : localInner g x 0 v = 0 := by simp [localInner_def]
+
 @[simp, grind =] theorem localInner_zero_right (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x u : EuclideanSpace ℝ ι) : localInner g x u 0 = 0 := by simp [localInner_def]
+
 @[simp, grind =] theorem localInner_neg_left (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x u v : EuclideanSpace ℝ ι) : localInner g x (-u) v = -localInner g x u v := by
   simp [localInner_def]
+
 @[simp, grind =] theorem localInner_neg_right (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x u v : EuclideanSpace ℝ ι) : localInner g x u (-v) = -localInner g x u v := by
   simp [localInner_def, Matrix.mulVec_neg]
+
 @[simp, grind =] theorem localInner_smul_left (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x : EuclideanSpace ℝ ι) (c : ℝ) (u v : EuclideanSpace ℝ ι) :
     localInner g x (c • u) v = c * localInner g x u v := by simp [localInner_def, smul_dotProduct]
+
 @[simp, grind =] theorem localInner_smul_right (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x : EuclideanSpace ℝ ι) (c : ℝ) (u v : EuclideanSpace ℝ ι) :
     localInner g x u (c • v) = c * localInner g x u v := by
   simp [localInner_def, Matrix.mulVec_smul, dotProduct_smul]
+
 theorem localInner_add_left (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x u₁ u₂ v : EuclideanSpace ℝ ι) :
     localInner g x (u₁ + u₂) v = localInner g x u₁ v + localInner g x u₂ v := by
   simp [localInner_def, add_dotProduct]
+
 theorem localInner_add_right (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x u v₁ v₂ : EuclideanSpace ℝ ι) :
     localInner g x u (v₁ + v₂) = localInner g x u v₁ + localInner g x u v₂ := by
@@ -133,23 +142,30 @@ theorem localInner_self_nonneg_of_posSemidef {g : EuclideanSpace ℝ ι → Matr
 /-- Local seminorm `‖v‖_{g(x)} = √(vᵀ g(x) v)` induced by a matrix field `g` at `x`. -/
 def localNorm (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x v : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (localInner g x v v)
+
 theorem localNorm_def (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x v : EuclideanSpace ℝ ι) :
     localNorm g x v = Real.sqrt (localInner g x v v) := by rfl
+
 theorem localNorm_sq_of_posSemidef {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {x : EuclideanSpace ℝ ι} (hpsd : (g x).PosSemidef) (v : EuclideanSpace ℝ ι) :
     (localNorm g x v) ^ 2 = localInner g x v v :=
   Real.sq_sqrt (localInner_self_nonneg_of_posSemidef hpsd v)
+
 theorem localNorm_nonneg (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x v : EuclideanSpace ℝ ι) :
     0 ≤ localNorm g x v := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem localNorm_zero (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x : EuclideanSpace ℝ ι) : localNorm g x 0 = 0 := by simp [localNorm_def]
+
 @[simp, grind =] theorem localNorm_neg (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x v : EuclideanSpace ℝ ι) : localNorm g x (-v) = localNorm g x v := by simp [localNorm_def]
+
 @[simp, grind =] theorem localNorm_smul (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x : EuclideanSpace ℝ ι) (c : ℝ) (v : EuclideanSpace ℝ ι) :
     localNorm g x (c • v) = |c| * localNorm g x v := by
   rw [localNorm_def, localNorm_def, localInner_smul_left, localInner_smul_right,
     ← mul_assoc, ← sq, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
 theorem localNorm_sub_comm (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x u v : EuclideanSpace ℝ ι) : localNorm g x (u - v) = localNorm g x (v - u) := by
   rw [← neg_sub v u, localNorm_neg]
@@ -224,17 +240,22 @@ theorem localNorm_hessianMat_eq_hessianLocalNorm [DecidableEq ι]
 def dikinEllipsoid (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (r : ℝ) (x : EuclideanSpace ℝ ι) :
     Set (EuclideanSpace ℝ ι) :=
   {y | localNorm g x (y - x) ≤ r}
+
 theorem dikinEllipsoid_def (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (r : ℝ)
     (x : EuclideanSpace ℝ ι) : dikinEllipsoid g r x = {y | localNorm g x (y - x) ≤ r} := by rfl
+
 @[simp, grind =] theorem mem_dikinEllipsoid_iff {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {r : ℝ} {x y : EuclideanSpace ℝ ι} :
     y ∈ dikinEllipsoid g r x ↔ localNorm g x (y - x) ≤ r := Iff.rfl
+
 theorem self_mem_dikinEllipsoid {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {r : ℝ} (hr : 0 ≤ r)
     (x : EuclideanSpace ℝ ι) : x ∈ dikinEllipsoid g r x := by
   simpa [mem_dikinEllipsoid_iff] using hr
+
 theorem dikinEllipsoid_mono {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {r₁ r₂ : ℝ} (h : r₁ ≤ r₂)
     (x : EuclideanSpace ℝ ι) : dikinEllipsoid g r₁ x ⊆ dikinEllipsoid g r₂ x :=
   fun _ hy ↦ le_trans hy h
+
 theorem dikinEllipsoid_symm (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (r : ℝ)
     (x y : EuclideanSpace ℝ ι) :
     (2 : ℝ) • x - y ∈ dikinEllipsoid g r x ↔ y ∈ dikinEllipsoid g r x := by
@@ -272,10 +293,12 @@ theorem dikinEllipsoid_smul (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
 def dikinProposal [DecidableEq ι] (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (r : ℝ)
     (x : EuclideanSpace ℝ ι) : Measure (EuclideanSpace ℝ ι) :=
   ProbabilityTheory.multivariateGaussian x (((r ^ 2) / (Fintype.card ι : ℝ)) • (g x)⁻¹)
+
 theorem dikinProposal_def [DecidableEq ι] (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (r : ℝ)
     (x : EuclideanSpace ℝ ι) : dikinProposal g r x =
       ProbabilityTheory.multivariateGaussian x (((r ^ 2) / (Fintype.card ι : ℝ)) • (g x)⁻¹) := by
   rfl
+
 @[simp, grind =] theorem dikinProposal_apply [DecidableEq ι]
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (r : ℝ) (x : EuclideanSpace ℝ ι)
     (s : Set (EuclideanSpace ℝ ι)) : dikinProposal g r x s =
@@ -287,10 +310,12 @@ theorem dikinProposal_def [DecidableEq ι] (g : EuclideanSpace ℝ ι → Matrix
 def IsRelativelyConvexSmoothOn [DecidableEq ι] (f : EuclideanSpace ℝ ι → ℝ)
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (S : Set (EuclideanSpace ℝ ι)) (α β : ℝ) : Prop :=
   ContDiffOn ℝ 2 f S ∧ ∀ x ∈ S, α • g x ≤ hessianMat f x ∧ hessianMat f x ≤ β • g x
+
 theorem isRelativelyConvexSmoothOn_def [DecidableEq ι] (f : EuclideanSpace ℝ ι → ℝ)
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (S : Set (EuclideanSpace ℝ ι)) (α β : ℝ) :
     IsRelativelyConvexSmoothOn f g S α β = (ContDiffOn ℝ 2 f S ∧
       ∀ x ∈ S, α • g x ≤ hessianMat f x ∧ hessianMat f x ≤ β • g x) := by rfl
+
 @[simp, grind =] theorem isRelativelyConvexSmoothOn_iff [DecidableEq ι]
     {f : EuclideanSpace ℝ ι → ℝ} {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {S : Set (EuclideanSpace ℝ ι)} {α β : ℝ} : IsRelativelyConvexSmoothOn f g S α β ↔
@@ -303,8 +328,10 @@ section SymmetrizationAndLoewner
 /-- Local symmetrization `K ∩ (2x - K)` of a set `K` around `x`. -/
 def localSymmetrization {E : Type*} [AddCommGroup E] [Module ℝ E] (K : Set E) (x : E) : Set E :=
   K ∩ ((fun y ↦ (2 : ℝ) • x - y) '' K)
+
 theorem localSymmetrization_def {E : Type*} [AddCommGroup E] [Module ℝ E] (K : Set E) (x : E) :
     localSymmetrization K x = K ∩ ((fun y ↦ (2 : ℝ) • x - y) '' K) := by rfl
+
 @[simp, grind =] theorem mem_localSymmetrization_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
     {K : Set E} {x y : E} : y ∈ localSymmetrization K x ↔ y ∈ K ∧ (2 : ℝ) • x - y ∈ K := by
   rw [localSymmetrization_def, Set.mem_inter_iff, Set.mem_image]
@@ -312,15 +339,18 @@ theorem localSymmetrization_def {E : Type*} [AddCommGroup E] [Module ℝ E] (K :
   rintro ⟨z, hz, rfl⟩
   have hinv : (2 : ℝ) • x - ((2 : ℝ) • x - z) = z := by module
   rwa [hinv]
+
 theorem self_mem_localSymmetrization {E : Type*} [AddCommGroup E] [Module ℝ E]
     {K : Set E} {x : E} (hx : x ∈ K) : x ∈ localSymmetrization K x := by
   have hsub : (2 : ℝ) • x - x = x := by module
   rw [mem_localSymmetrization_iff, hsub]; exact ⟨hx, hx⟩
+
 theorem localSymmetrization_symm {E : Type*} [AddCommGroup E] [Module ℝ E]
     (K : Set E) (x y : E) :
     (2 : ℝ) • x - y ∈ localSymmetrization K x ↔ y ∈ localSymmetrization K x := by
   have hinv : (2 : ℝ) • x - ((2 : ℝ) • x - y) = y := by module
   rw [mem_localSymmetrization_iff, mem_localSymmetrization_iff, hinv, and_comm]
+
 theorem localSymmetrization_inter {E : Type*} [AddCommGroup E] [Module ℝ E]
     (K₁ K₂ : Set E) (x : E) :
     localSymmetrization (K₁ ∩ K₂) x = localSymmetrization K₁ x ∩ localSymmetrization K₂ x := by
@@ -336,9 +366,11 @@ private lemma smul_le_smul_of_nonneg_left_loewner {A B : Matrix ι ι ℝ}
 def IsLoewnerEquivOn (g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (S : Set (EuclideanSpace ℝ ι)) (c₁ c₂ : ℝ) : Prop :=
   0 < c₁ ∧ 0 < c₂ ∧ ∀ x ∈ S, c₁ • g₂ x ≤ g₁ x ∧ g₁ x ≤ c₂ • g₂ x
+
 theorem isLoewnerEquivOn_def (g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (S : Set (EuclideanSpace ℝ ι)) (c₁ c₂ : ℝ) : IsLoewnerEquivOn g₁ g₂ S c₁ c₂ =
       (0 < c₁ ∧ 0 < c₂ ∧ ∀ x ∈ S, c₁ • g₂ x ≤ g₁ x ∧ g₁ x ≤ c₂ • g₂ x) := by rfl
+
 @[simp, grind =] theorem isLoewnerEquivOn_iff {g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {S : Set (EuclideanSpace ℝ ι)} {c₁ c₂ : ℝ} : IsLoewnerEquivOn g₁ g₂ S c₁ c₂ ↔
       0 < c₁ ∧ 0 < c₂ ∧ ∀ x ∈ S, c₁ • g₂ x ≤ g₁ x ∧ g₁ x ≤ c₂ • g₂ x := Iff.rfl
@@ -371,19 +403,24 @@ theorem IsLoewnerEquivOn.trans {g₁ g₂ g₃ : EuclideanSpace ℝ ι → Matri
 def AreLoewnerEquivOn (g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (S : Set (EuclideanSpace ℝ ι)) : Prop :=
   ∃ c₁ c₂, IsLoewnerEquivOn g₁ g₂ S c₁ c₂
+
 theorem areLoewnerEquivOn_def (g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (S : Set (EuclideanSpace ℝ ι)) :
     AreLoewnerEquivOn g₁ g₂ S = ∃ c₁ c₂, IsLoewnerEquivOn g₁ g₂ S c₁ c₂ := by rfl
+
 @[simp, grind =] theorem areLoewnerEquivOn_iff {g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {S : Set (EuclideanSpace ℝ ι)} :
     AreLoewnerEquivOn g₁ g₂ S ↔ ∃ c₁ c₂, IsLoewnerEquivOn g₁ g₂ S c₁ c₂ := Iff.rfl
+
 theorem AreLoewnerEquivOn.refl (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (S : Set (EuclideanSpace ℝ ι)) : AreLoewnerEquivOn g g S :=
   ⟨1, 1, zero_lt_one, zero_lt_one, fun _ _ ↦ by simp⟩
+
 theorem AreLoewnerEquivOn.symm {g₁ g₂ : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {S : Set (EuclideanSpace ℝ ι)} (h : AreLoewnerEquivOn g₁ g₂ S) :
     AreLoewnerEquivOn g₂ g₁ S := by
   rcases h with ⟨c₁, c₂, h12⟩; exact ⟨c₂⁻¹, c₁⁻¹, h12.symm⟩
+
 theorem AreLoewnerEquivOn.trans {g₁ g₂ g₃ : EuclideanSpace ℝ ι → Matrix ι ι ℝ}
     {S : Set (EuclideanSpace ℝ ι)}
     (h₁₂ : AreLoewnerEquivOn g₁ g₂ S) (h₂₃ : AreLoewnerEquivOn g₂ g₃ S) :
@@ -402,8 +439,10 @@ variable {ι : Type*}
 /-- First directional Fréchet derivative `Dg(x)[h]` of a matrix field `g`. -/
 def matDeriv (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x h : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   fderiv ℝ g x h
+
 theorem matDeriv_def (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x h : EuclideanSpace ℝ ι) :
     matDeriv g x h = fderiv ℝ g x h := by rfl
+
 @[simp, grind =] theorem matDeriv_apply (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x h : EuclideanSpace ℝ ι) (i j : ι) : matDeriv g x h i j = (fderiv ℝ g x h) i j := by rfl
 
@@ -411,9 +450,11 @@ theorem matDeriv_def (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (x h : Euc
 def matSecondDeriv (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x h₁ h₂ : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   fderiv ℝ (fderiv ℝ g) x h₁ h₂
+
 theorem matSecondDeriv_def (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x h₁ h₂ : EuclideanSpace ℝ ι) :
     matSecondDeriv g x h₁ h₂ = fderiv ℝ (fderiv ℝ g) x h₁ h₂ := by rfl
+
 @[simp, grind =] theorem matSecondDeriv_apply (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (x h₁ h₂ : EuclideanSpace ℝ ι) (i j : ι) :
     matSecondDeriv g x h₁ h₂ i j = (fderiv ℝ (fderiv ℝ g) x h₁ h₂) i j := by rfl
@@ -426,29 +467,39 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Squared Frobenius norm `‖A‖_F² = tr(Aᵀ A)` of a square real matrix `A`. -/
 def frobeniusSq (A : Matrix ι ι ℝ) : ℝ := (Aᵀ * A).trace
+
 theorem frobeniusSq_def (A : Matrix ι ι ℝ) : frobeniusSq A = (Aᵀ * A).trace := by rfl
+
 /-- Entrywise sum-of-squares formula for `Optimization.frobeniusSq`. -/
 theorem frobeniusSq_eq_sum_sq (A : Matrix ι ι ℝ) : frobeniusSq A = ∑ i, ∑ j, (A i j) ^ 2 := by
   rw [frobeniusSq_def, Matrix.trace]
   simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, ← sq]
   exact Finset.sum_comm
+
 theorem frobeniusSq_nonneg (A : Matrix ι ι ℝ) : 0 ≤ frobeniusSq A := by
   rw [frobeniusSq_eq_sum_sq]
   exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 @[simp, grind =] theorem frobeniusSq_zero : frobeniusSq (0 : Matrix ι ι ℝ) = 0 := by
   simp [frobeniusSq_def]
+
 @[simp, grind =] theorem frobeniusSq_neg (A : Matrix ι ι ℝ) :
     frobeniusSq (-A) = frobeniusSq A := by simp [frobeniusSq_def]
 
 /-- Frobenius norm `‖A‖_F = √(tr(Aᵀ A))` of a square real matrix `A`. -/
 def frobeniusNormMat (A : Matrix ι ι ℝ) : ℝ := Real.sqrt (frobeniusSq A)
+
 theorem frobeniusNormMat_def (A : Matrix ι ι ℝ) :
     frobeniusNormMat A = Real.sqrt (frobeniusSq A) := by rfl
+
 theorem frobeniusNormMat_nonneg (A : Matrix ι ι ℝ) : 0 ≤ frobeniusNormMat A := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem frobeniusNormMat_zero : frobeniusNormMat (0 : Matrix ι ι ℝ) = 0 := by
   simp [frobeniusNormMat_def]
+
 @[simp, grind =] theorem frobeniusNormMat_neg (A : Matrix ι ι ℝ) :
     frobeniusNormMat (-A) = frobeniusNormMat A := by simp [frobeniusNormMat_def]
+
 theorem frobeniusNormMat_sq (A : Matrix ι ι ℝ) : (frobeniusNormMat A) ^ 2 = frobeniusSq A :=
   Real.sq_sqrt (frobeniusSq_nonneg A)
 
@@ -462,9 +513,11 @@ section SelfConcordanceHierarchy
 point `x₀ ∈ frontier K`. -/
 def IsBoundaryBlowUp {E : Type*} [TopologicalSpace E] (K : Set E) (φ : E → ℝ) : Prop :=
   ∀ x₀ ∈ frontier K, Filter.Tendsto φ (nhdsWithin x₀ (interior K)) Filter.atTop
+
 theorem isBoundaryBlowUp_def {E : Type*} [TopologicalSpace E] (K : Set E) (φ : E → ℝ) :
     IsBoundaryBlowUp K φ =
       ∀ x₀ ∈ frontier K, Filter.Tendsto φ (nhdsWithin x₀ (interior K)) Filter.atTop := by rfl
+
 @[simp, grind =] theorem isBoundaryBlowUp_iff {E : Type*} [TopologicalSpace E]
     {K : Set E} {φ : E → ℝ} : IsBoundaryBlowUp K φ ↔
       ∀ x₀ ∈ frontier K, Filter.Tendsto φ (nhdsWithin x₀ (interior K)) Filter.atTop := Iff.rfl
@@ -477,9 +530,11 @@ variable {ι : Type*} [Fintype ι]
 self-concordant on `interior K`, and `φ` blows up at `frontier K`. -/
 def IsSelfConcordantBarrier (K : Set (EuclideanSpace ℝ ι)) (φ : EuclideanSpace ℝ ι → ℝ) : Prop :=
   Convex ℝ K ∧ IsStandardSelfConcordantOn φ (interior K) ∧ IsBoundaryBlowUp K φ
+
 theorem isSelfConcordantBarrier_def (K : Set (EuclideanSpace ℝ ι)) (φ : EuclideanSpace ℝ ι → ℝ) :
     IsSelfConcordantBarrier K φ =
       (Convex ℝ K ∧ IsStandardSelfConcordantOn φ (interior K) ∧ IsBoundaryBlowUp K φ) := by rfl
+
 @[simp, grind =] theorem isSelfConcordantBarrier_iff {K : Set (EuclideanSpace ℝ ι)}
     {φ : EuclideanSpace ℝ ι → ℝ} : IsSelfConcordantBarrier K φ ↔
       Convex ℝ K ∧ IsStandardSelfConcordantOn φ (interior K) ∧ IsBoundaryBlowUp K φ := Iff.rfl
@@ -491,11 +546,13 @@ def IsNuBarSymmetric (K : Set (EuclideanSpace ℝ ι)) (g : EuclideanSpace ℝ �
   0 ≤ νbar ∧ Convex ℝ K ∧ (∀ x ∈ interior K, (g x).PosSemidef) ∧
     ∀ x ∈ interior K, dikinEllipsoid g 1 x ⊆ localSymmetrization K x ∧
       localSymmetrization K x ⊆ dikinEllipsoid g (Real.sqrt νbar) x
+
 theorem isNuBarSymmetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (νbar : ℝ) : IsNuBarSymmetric K g νbar =
       (0 ≤ νbar ∧ Convex ℝ K ∧ (∀ x ∈ interior K, (g x).PosSemidef) ∧
         ∀ x ∈ interior K, dikinEllipsoid g 1 x ⊆ localSymmetrization K x ∧
           localSymmetrization K x ⊆ dikinEllipsoid g (Real.sqrt νbar) x) := by rfl
+
 @[simp, grind =] theorem isNuBarSymmetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {νbar : ℝ} : IsNuBarSymmetric K g νbar ↔
       0 ≤ νbar ∧ Convex ℝ K ∧ (∀ x ∈ interior K, (g x).PosSemidef) ∧
@@ -520,10 +577,12 @@ def IsNuSelfConcordantBarrier (K : Set (EuclideanSpace ℝ ι))
     (φ : EuclideanSpace ℝ ι → ℝ) (ν : ℝ) : Prop :=
   IsSelfConcordantBarrier K φ ∧ ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
     2 * ⟪gradient φ x, h⟫_ℝ - (localNorm (hessianMat φ) x h) ^ 2 ≤ ν
+
 theorem isNuSelfConcordantBarrier_def (K : Set (EuclideanSpace ℝ ι))
     (φ : EuclideanSpace ℝ ι → ℝ) (ν : ℝ) : IsNuSelfConcordantBarrier K φ ν =
       (IsSelfConcordantBarrier K φ ∧ ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
         2 * ⟪gradient φ x, h⟫_ℝ - (localNorm (hessianMat φ) x h) ^ 2 ≤ ν) := by rfl
+
 @[simp, grind =] theorem isNuSelfConcordantBarrier_iff {K : Set (EuclideanSpace ℝ ι)}
     {φ : EuclideanSpace ℝ ι → ℝ} {ν : ℝ} : IsNuSelfConcordantBarrier K φ ν ↔
       IsSelfConcordantBarrier K φ ∧ ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
@@ -540,6 +599,7 @@ def IsSelfConcordantMetric (K : Set (EuclideanSpace ℝ ι))
         matDeriv g x h ≤ (2 * localNorm g x h) • g x) ∧
     ∃ φ : EuclideanSpace ℝ ι → ℝ,
       IsSelfConcordantBarrier K φ ∧ AreLoewnerEquivOn (hessianMat φ) g (interior K)
+
 theorem isSelfConcordantMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : IsSelfConcordantMetric K g =
       (Convex ℝ K ∧ ContDiffOn ℝ 1 g (interior K) ∧ (∀ x ∈ interior K, (g x).PosSemidef) ∧
@@ -548,6 +608,7 @@ theorem isSelfConcordantMetric_def (K : Set (EuclideanSpace ℝ ι))
             matDeriv g x h ≤ (2 * localNorm g x h) • g x) ∧
         ∃ φ : EuclideanSpace ℝ ι → ℝ,
           IsSelfConcordantBarrier K φ ∧ AreLoewnerEquivOn (hessianMat φ) g (interior K)) := by rfl
+
 @[simp, grind =] theorem isSelfConcordantMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} : IsSelfConcordantMetric K g ↔
       Convex ℝ K ∧ ContDiffOn ℝ 1 g (interior K) ∧ (∀ x ∈ interior K, (g x).PosSemidef) ∧
@@ -563,11 +624,13 @@ def IsNuSelfConcordantMetric (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (ν : ℝ) : Prop :=
   IsSelfConcordantMetric K g ∧ ∃ φ : EuclideanSpace ℝ ι → ℝ,
     IsNuSelfConcordantBarrier K φ ν ∧ AreLoewnerEquivOn (hessianMat φ) g (interior K)
+
 theorem isNuSelfConcordantMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (ν : ℝ) : IsNuSelfConcordantMetric K g ν =
       (IsSelfConcordantMetric K g ∧ ∃ φ : EuclideanSpace ℝ ι → ℝ,
         IsNuSelfConcordantBarrier K φ ν ∧ AreLoewnerEquivOn (hessianMat φ) g (interior K)) := by
   rfl
+
 @[simp, grind =] theorem isNuSelfConcordantMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {ν : ℝ} : IsNuSelfConcordantMetric K g ν ↔
       IsSelfConcordantMetric K g ∧ ∃ φ : EuclideanSpace ℝ ι → ℝ,
@@ -582,12 +645,14 @@ def IsHighlySelfConcordantBarrier (K : Set (EuclideanSpace ℝ ι))
     (∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
       |iteratedFDeriv ℝ 4 φ x ![h, h, h, h]| ≤ 6 * (localNorm (hessianMat φ) x h) ^ 4) ∧
     IsBoundaryBlowUp K φ
+
 theorem isHighlySelfConcordantBarrier_def (K : Set (EuclideanSpace ℝ ι))
     (φ : EuclideanSpace ℝ ι → ℝ) : IsHighlySelfConcordantBarrier K φ =
       (Convex ℝ K ∧ ContDiffOn ℝ 4 φ (interior K) ∧ ConvexOn ℝ (interior K) φ ∧
         (∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
           |iteratedFDeriv ℝ 4 φ x ![h, h, h, h]| ≤ 6 * (localNorm (hessianMat φ) x h) ^ 4) ∧
         IsBoundaryBlowUp K φ) := by rfl
+
 @[simp, grind =] theorem isHighlySelfConcordantBarrier_iff {K : Set (EuclideanSpace ℝ ι)}
     {φ : EuclideanSpace ℝ ι → ℝ} : IsHighlySelfConcordantBarrier K φ ↔
       Convex ℝ K ∧ ContDiffOn ℝ 4 φ (interior K) ∧ ConvexOn ℝ (interior K) φ ∧
@@ -603,12 +668,14 @@ def IsStrongSCMetric (K : Set (EuclideanSpace ℝ ι))
     ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
       frobeniusNormMat ((CFC.sqrt (g x))⁻¹ * matDeriv g x h * (CFC.sqrt (g x))⁻¹) ≤
         2 * localNorm g x h
+
 theorem isStrongSCMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : IsStrongSCMetric K g =
       (IsSelfConcordantMetric K g ∧ (∀ x ∈ interior K, (g x).PosDef) ∧
         ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
           frobeniusNormMat ((CFC.sqrt (g x))⁻¹ * matDeriv g x h * (CFC.sqrt (g x))⁻¹) ≤
             2 * localNorm g x h) := by rfl
+
 @[simp, grind =] theorem isStrongSCMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} : IsStrongSCMetric K g ↔
       IsSelfConcordantMetric K g ∧ (∀ x ∈ interior K, (g x).PosDef) ∧
@@ -623,11 +690,13 @@ def IsLowerTraceSCMetric (K : Set (EuclideanSpace ℝ ι))
   IsSelfConcordantMetric K g ∧ ContDiffOn ℝ 2 g (interior K) ∧
     (∀ x ∈ interior K, (g x).PosDef) ∧ ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
       -(localNorm g x h) ^ 2 ≤ ((g x)⁻¹ * matSecondDeriv g x h h).trace
+
 theorem isLowerTraceSCMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : IsLowerTraceSCMetric K g =
       (IsSelfConcordantMetric K g ∧ ContDiffOn ℝ 2 g (interior K) ∧
         (∀ x ∈ interior K, (g x).PosDef) ∧ ∀ x ∈ interior K, ∀ h : EuclideanSpace ℝ ι,
           -(localNorm g x h) ^ 2 ≤ ((g x)⁻¹ * matSecondDeriv g x h h).trace) := by rfl
+
 @[simp, grind =] theorem isLowerTraceSCMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} : IsLowerTraceSCMetric K g ↔
       IsSelfConcordantMetric K g ∧ ContDiffOn ℝ 2 g (interior K) ∧
@@ -643,12 +712,14 @@ def IsStrongLowerTraceSCMetric (K : Set (EuclideanSpace ℝ ι))
     ∀ gbar : EuclideanSpace ℝ ι → Matrix ι ι ℝ, (∀ x ∈ interior K, (gbar x).PosSemidef) →
       ∀ x ∈ interior K, (gbar x + g x).PosDef → ∀ h : EuclideanSpace ℝ ι,
         -(localNorm g x h) ^ 2 ≤ ((gbar x + g x)⁻¹ * matSecondDeriv g x h h).trace
+
 theorem isStrongLowerTraceSCMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : IsStrongLowerTraceSCMetric K g =
       (IsSelfConcordantMetric K g ∧ ContDiffOn ℝ 2 g (interior K) ∧
         ∀ gbar : EuclideanSpace ℝ ι → Matrix ι ι ℝ, (∀ x ∈ interior K, (gbar x).PosSemidef) →
           ∀ x ∈ interior K, (gbar x + g x).PosDef → ∀ h : EuclideanSpace ℝ ι,
             -(localNorm g x h) ^ 2 ≤ ((gbar x + g x)⁻¹ * matSecondDeriv g x h h).trace) := by rfl
+
 @[simp, grind =] theorem isStrongLowerTraceSCMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} : IsStrongLowerTraceSCMetric K g ↔
       IsSelfConcordantMetric K g ∧ ContDiffOn ℝ 2 g (interior K) ∧
@@ -665,12 +736,14 @@ def IsAverageSCMetric (K : Set (EuclideanSpace ℝ ι))
     1 - ε ≤ (dikinProposal g r x).real
       {z | (localNorm g z (z - x)) ^ 2 - (localNorm g x (z - x)) ^ 2 ≤
         2 * ε * r ^ 2 / (Fintype.card ι : ℝ)}
+
 theorem isAverageSCMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : IsAverageSCMetric K g =
       ((∀ x ∈ interior K, (g x).PosDef) ∧ ∀ ε > 0, ∃ rε > 0, ∀ r ∈ Set.Ioc 0 rε,
         ∀ x ∈ interior K, 1 - ε ≤ (dikinProposal g r x).real
           {z | (localNorm g z (z - x)) ^ 2 - (localNorm g x (z - x)) ^ 2 ≤
             2 * ε * r ^ 2 / (Fintype.card ι : ℝ)}) := by rfl
+
 @[simp, grind =] theorem isAverageSCMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} : IsAverageSCMetric K g ↔
       (∀ x ∈ interior K, (g x).PosDef) ∧ ∀ ε > 0, ∃ rε > 0, ∀ r ∈ Set.Ioc 0 rε,
@@ -690,6 +763,7 @@ def IsStrongAverageSCMetric (K : Set (EuclideanSpace ℝ ι))
         1 - ε ≤ (dikinProposal (fun y ↦ g y + gbar y) r x).real
           {z | (localNorm g z (z - x)) ^ 2 - (localNorm g x (z - x)) ^ 2 ≤
             2 * ε * r ^ 2 / (Fintype.card ι : ℝ)}
+
 theorem isStrongAverageSCMetric_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) : IsStrongAverageSCMetric K g =
       ((∀ x ∈ interior K, (g x).PosSemidef) ∧ ∀ ε > 0, ∃ rε > 0, ∀ r ∈ Set.Ioc 0 rε,
@@ -699,6 +773,7 @@ theorem isStrongAverageSCMetric_def (K : Set (EuclideanSpace ℝ ι))
             1 - ε ≤ (dikinProposal (fun y ↦ g y + gbar y) r x).real
               {z | (localNorm g z (z - x)) ^ 2 - (localNorm g x (z - x)) ^ 2 ≤
                 2 * ε * r ^ 2 / (Fintype.card ι : ℝ)}) := by rfl
+
 @[simp, grind =] theorem isStrongAverageSCMetric_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} : IsStrongAverageSCMetric K g ↔
       (∀ x ∈ interior K, (g x).PosSemidef) ∧ ∀ ε > 0, ∃ rε > 0, ∀ r ∈ Set.Ioc 0 rε,
@@ -715,9 +790,11 @@ def IsDikinAmenable (K : Set (EuclideanSpace ℝ ι)) (g : EuclideanSpace ℝ ι
     (νbar : ℝ) : Prop :=
   IsStrongSCMetric K g ∧ IsLowerTraceSCMetric K g ∧
     IsAverageSCMetric K g ∧ IsNuBarSymmetric K g νbar
+
 theorem isDikinAmenable_def (K : Set (EuclideanSpace ℝ ι)) (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (νbar : ℝ) : IsDikinAmenable K g νbar = (IsStrongSCMetric K g ∧ IsLowerTraceSCMetric K g ∧
       IsAverageSCMetric K g ∧ IsNuBarSymmetric K g νbar) := by rfl
+
 @[simp, grind =] theorem isDikinAmenable_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {νbar : ℝ} : IsDikinAmenable K g νbar ↔
       IsStrongSCMetric K g ∧ IsLowerTraceSCMetric K g ∧
@@ -728,10 +805,12 @@ theorem isDikinAmenable_def (K : Set (EuclideanSpace ℝ ι)) (g : EuclideanSpac
 def IsNuDikinAmenable (K : Set (EuclideanSpace ℝ ι)) (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ)
     (ν νbar : ℝ) : Prop :=
   IsNuSelfConcordantMetric K g ν ∧ IsDikinAmenable K g νbar
+
 theorem isNuDikinAmenable_def (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (ν νbar : ℝ) :
     IsNuDikinAmenable K g ν νbar =
       (IsNuSelfConcordantMetric K g ν ∧ IsDikinAmenable K g νbar) := by rfl
+
 @[simp, grind =] theorem isNuDikinAmenable_iff {K : Set (EuclideanSpace ℝ ι)}
     {g : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {ν νbar : ℝ} :
     IsNuDikinAmenable K g ν νbar ↔ IsNuSelfConcordantMetric K g ν ∧ IsDikinAmenable K g νbar :=

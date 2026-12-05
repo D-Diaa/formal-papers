@@ -75,18 +75,22 @@ theorem rho_conj_sub (hf : IsTransgressionLift A N c f) (g : G) (x : N) :
 theorem zero (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     IsTransgressionLift A N (0 : N → A) (0 : G → A) :=
   ⟨fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 /-- Pointwise sums of transgression lifts are transgression lifts. -/
 theorem add (hf₁ : IsTransgressionLift A N c₁ f₁) (hf₂ : IsTransgressionLift A N c₂ f₂) :
     IsTransgressionLift A N (c₁ + c₂) (f₁ + f₂) :=
   ⟨fun g x ↦ by simp only [Pi.add_apply, hf₁.apply_mul, hf₂.apply_mul, map_add]; abel,
    fun g x ↦ by simp only [Pi.add_apply, map_add, ← hf₁.rho_conj_sub, ← hf₂.rho_conj_sub]; abel⟩
+
 /-- Scalar multiples of transgression lifts are transgression lifts. -/
 theorem smul (r : k) (hf : IsTransgressionLift A N c f) : IsTransgressionLift A N (r • c) (r • f) :=
   ⟨fun g x ↦ by simp only [Pi.smul_apply, hf.apply_mul, map_smul, smul_add],
    fun g x ↦ by simp only [Pi.smul_apply, map_smul, ← hf.rho_conj_sub, smul_sub]⟩
+
 /-- Pointwise negations of transgression lifts are transgression lifts. -/
 theorem neg (hf : IsTransgressionLift A N c f) : IsTransgressionLift A N (-c) (-f) := by
   simpa using hf.smul (-1 : k)
+
 /-- Pointwise differences of transgression lifts are transgression lifts. -/
 theorem sub (hf₁ : IsTransgressionLift A N c₁ f₁) (hf₂ : IsTransgressionLift A N c₂ f₂) :
     IsTransgressionLift A N (c₁ - c₂) (f₁ - f₂) := by
@@ -140,25 +144,30 @@ theorem apply_one_mem_invariants (hf : IsTransgressionLift A N c f) :
     have h := hf.rho_conj_sub 1 x; rw [show normalConjHom N (1 : G) x = x by simp] at h
     rw [map_one, Module.End.one_eq_id, LinearMap.id_apply, sub_self, d₀₁_hom_apply] at h
     exact sub_eq_zero.1 h.symm
+
 /-- Evaluating a transgression lift `f` on `x : N` gives `f 1 + c x`. -/
 theorem apply_coe (hf : IsTransgressionLift A N c f) (x : N) : f x = f 1 + c x := by
   simpa using hf.apply_mul 1 x
+
 /-- Any `c : N → A` admitting a transgression lift is a `1`-cocycle on `N`. -/
 theorem mem_cocycles₁ (hf : IsTransgressionLift A N c f) :
     c ∈ cocycles₁ (Rep.res N.subtype A) :=
   (mem_cocycles₁_iff _).2 fun x y ↦ by
     have hxy := hf.apply_coe (x * y); rw [Subgroup.coe_mul, hf.apply_mul x y, hf.apply_coe x] at hxy
     change c (x * y) = A.ρ x (c y) + c x; linear_combination (norm := abel) -hxy
+
 /-- Subtracting `f 1` from a transgression lift `f` of `c` yields a transgression lift of `c`. -/
 theorem sub_apply_one (hf : IsTransgressionLift A N c f) :
     IsTransgressionLift A N c (fun g ↦ f g - f 1) := by
   refine ⟨fun g x ↦ by dsimp only; rw [hf.apply_mul]; abel, fun g x ↦ ?_⟩
   rw [hf.rho_conj_sub]; change A.ρ x (f g) - f g = A.ρ x (f g - f 1) - (f g - f 1)
   rw [map_sub, show A.ρ x (f 1) = f 1 from hf.apply_one_mem_invariants x]; abel
+
 /-- Normalizing `f` by subtracting `f 1` yields a transgression lift of `c` vanishing at `1`. -/
 theorem sub_apply_one_and_eq_zero (hf : IsTransgressionLift A N c f) :
     IsTransgressionLift A N c (fun g ↦ f g - f 1) ∧ (fun g ↦ f g - f 1) 1 = 0 :=
   ⟨hf.sub_apply_one, sub_self (f 1)⟩
+
 private lemma apply_mem_invariants_of_zero {f : G → A} (hf : IsTransgressionLift A N (0 : N → A) f)
     (g : G) : f g ∈ Representation.invariants (A.ρ.comp N.subtype) :=
   (Representation.mem_invariants _ _).2 fun x ↦ by
@@ -170,6 +179,7 @@ theorem d₁₂_apply_mul_right (hf : IsTransgressionLift A N c f) (g h : G) (x 
     d₁₂ A f (g, h * x) = d₁₂ A f (g, h) := by
   change A.ρ g (f (h * x)) - f (g * (h * x)) + f g = A.ρ g (f h) - f (g * h) + f g
   rw [← mul_assoc, hf.apply_mul, hf.apply_mul, map_add, ← rho_mul_apply]; abel
+
 /-- Right `N`-coset invariance of `d₁₂ A f` in its first argument. -/
 theorem d₁₂_apply_mul_left (hf : IsTransgressionLift A N c f) (g h : G) (x : N) :
     d₁₂ A f (g * x, h) = d₁₂ A f (g, h) := by
@@ -179,6 +189,7 @@ theorem d₁₂_apply_mul_left (hf : IsTransgressionLift A N c f) (g h : G) (x :
   change A.ρ (g * x) (f h) - f (g * x * h) + f (g * x) = A.ρ g (f h) - f (g * h) + f g
   rw [hmul, hf.apply_mul, hf.apply_mul, rho_mul_apply, rho_mul_apply]
   linear_combination (norm := abel) -hx
+
 private lemma d₁₂_apply_coe_left (hf : IsTransgressionLift A N c f) (x : N) (g : G) :
     d₁₂ A f (x, g) = f 1 := by
   have h := hf.d₁₂_apply_mul_left 1 g x; rw [one_mul] at h; rw [h]
@@ -242,12 +253,14 @@ theorem descendCocycle_add (hf₁ : IsTransgressionLift A N c₁ f₁)
       (hf₁.descendCocycle _ : A) + (hf₂.descendCocycle _ : A)
     rw [coe_descendCocycle_apply_mk, coe_descendCocycle_apply_mk, coe_descendCocycle_apply_mk,
       map_add, Pi.add_apply]
+
 /-- `k`-linearity of `descendCocycle` with respect to scalar multiplication of lifts. -/
 theorem descendCocycle_smul (r : k) (hf : IsTransgressionLift A N c f) :
     (hf.smul r).descendCocycle = r • hf.descendCocycle :=
   cocycles₂_quotient_ext fun g h ↦ by
     change ((hf.smul r).descendCocycle _ : A) = r • (hf.descendCocycle _ : A)
     rw [coe_descendCocycle_apply_mk, coe_descendCocycle_apply_mk, map_smul, Pi.smul_apply]
+
 private lemma descendCocycle_eq_zero (hf : IsTransgressionLift A N c f) (h0 : d₁₂ A f = 0) :
     hf.descendCocycle = 0 :=
   cocycles₂_quotient_ext fun g h ↦ by
@@ -289,6 +302,7 @@ theorem H1π_mem_conjInvariants (hf : IsTransgressionLift A N c f) :
     ⟨c, hf.mem_cocycles₁⟩).trans ((H1π_eq_iff _ _).2 ⟨f g, funext fun x ↦ ?_⟩)
   rw [Pi.sub_apply, TauCeti.groupCohomology.mapCocycles₁_apply, normalConjResHom_hom_apply]
   exact (hf.rho_conj_sub g x).symm
+
 /-- Cohomologous `1`-cocycles on `N` yield equal classes in `H²(G ⧸ N, A^N)`. -/
 theorem H2π_descendCocycle_eq
     (hf₁ : IsTransgressionLift A N c₁ f₁) (hf₂ : IsTransgressionLift A N c₂ f₂)
@@ -296,17 +310,20 @@ theorem H2π_descendCocycle_eq
     H2π (A.quotientToInvariants N) hf₁.descendCocycle =
       H2π (A.quotientToInvariants N) hf₂.descendCocycle :=
   (H2π_eq_iff _ _).2 (descendCocycle_sub_mem_coboundaries₂ hf₁ hf₂ hc)
+
 /-- Inflating `hf.descendCocycle` from `G ⧸ N` to `G` recovers the `2`-coboundary `d₁₂ A f`. -/
 theorem coe_mapCocycles₂_descendCocycle (hf : IsTransgressionLift A N c f) :
     ⇑(mapCocycles₂ (QuotientGroup.mk' N) (Rep.ofHom <| A.ρ.quotientToInvariants_lift N)
       hf.descendCocycle) = d₁₂ A f :=
   funext fun ⟨g, h⟩ ↦
     (TauCeti.groupCohomology.mapCocycles₂_apply _ _ _ _).trans (hf.coe_descendCocycle_apply_mk g h)
+
 /-- The inflation of `hf.descendCocycle` to `C²(G, A)` belongs to `coboundaries₂ A`. -/
 theorem mapCocycles₂_descendCocycle_mem_coboundaries₂ (hf : IsTransgressionLift A N c f) :
     ⇑(mapCocycles₂ (QuotientGroup.mk' N) (Rep.ofHom <| A.ρ.quotientToInvariants_lift N)
       hf.descendCocycle) ∈ coboundaries₂ A :=
   ⟨f, hf.coe_mapCocycles₂_descendCocycle.symm⟩
+
 /-- Degree-`2` inflation `(HInfRes A N 2).f` annihilates `[hf.descendCocycle]`. -/
 theorem HInfRes_f_H2π_descendCocycle (hf : IsTransgressionLift A N c f) :
     (HInfRes A N 2).f.hom (H2π (A.quotientToInvariants N) hf.descendCocycle) = 0 := by
@@ -425,9 +442,11 @@ noncomputable def transgressionLinearMap (A : Rep.{u} k G) (N : Subgroup G) [N.N
 noncomputable def transgression (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     ModuleCat.of k (conjInvariants A N 1) ⟶ groupCohomology (A.quotientToInvariants N) 2 :=
   ModuleCat.ofHom (transgressionLinearMap A N)
+
 /-- Defining expression for `transgression`. -/
 theorem transgression_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] :
     transgression A N = ModuleCat.ofHom (transgressionLinearMap A N) := (rfl)
+
 /-- Universal representative-and-lift formula for `transgression`: for any `c` representing `y.1`
 and any lift `f : G → A` of `c`, `(transgression A N).hom y = H2π _ hf.descendCocycle`. -/
 theorem transgression_eq_H2π {A : Rep.{u} k G} {N : Subgroup G} [N.Normal]
@@ -436,6 +455,7 @@ theorem transgression_eq_H2π {A : Rep.{u} k G} {N : Subgroup G} [N.Normal]
     (transgression A N).hom y = H2π (A.quotientToInvariants N) hf.descendCocycle :=
   (isTransgressionLift_chosenTransgressionLift A N y).H2π_descendCocycle_eq hf <| by
     rw [← H1π_eq_iff, h1ConjRepCocycle_spec, hc]
+
 /-- Uniqueness of the algebraic transgression morphism: any `ModuleCat k` morphism satisfying the
 representative-and-lift formula for descended `2`-cocycles equals `transgression A N`. -/
 theorem transgression_unique {A : Rep.{u} k G} {N : Subgroup G} [N.Normal]
@@ -729,6 +749,7 @@ noncomputable def transgressionIsoOfIsZero
   have : Epi (transgression A N) := (epi_transgression_iff A N).2 (h2.eq_of_tgt _ _)
   have : IsIso (transgression A N) := isIso_of_mono_of_epi (transgression A N)
   exact asIso (transgression A N)
+
 /-- Forward underlying morphism of `transgressionIsoOfIsZero`. -/
 @[simp]
 theorem transgressionIsoOfIsZero_hom
@@ -823,23 +844,29 @@ namespace CyclicFour
 
 /-- `CyclicFour` is a nontrivial group. -/
 instance instNontrivial : Nontrivial CyclicFour := ⟨Multiplicative.ofAdd 1, 1, by decide⟩
+
 /-- Surjective group homomorphism `C₄ →* C₂` reducing modulo `2`. -/
 def modTwoHom : CyclicFour →* Multiplicative (ZMod 2) where
   toFun g := Multiplicative.ofAdd (g.toAdd.val : ZMod 2)
   map_one' := rfl
   map_mul' x y := by revert x y; decide
+
 /-- Evaluation of `modTwoHom` on `g : CyclicFour`. -/
 @[simp, grind =] theorem modTwoHom_apply (g : CyclicFour) :
     modTwoHom g = Multiplicative.ofAdd (g.toAdd.val : ZMod 2) := (rfl)
+
 /-- Unique order-`2` normal subgroup `C₂ ≤ C₄`. -/
 abbrev evenSubgroup : Subgroup CyclicFour := modTwoHom.ker
+
 /-- Membership characterization of `evenSubgroup` in `CyclicFour`. Tagged `@[simp high]` so it
 fires before `MonoidHom.mem_ker` (`simpNF`). -/
 @[simp high, grind =] theorem mem_evenSubgroup_iff (g : CyclicFour) :
     g ∈ evenSubgroup ↔ (g.toAdd.val : ZMod 2) = 0 := by
   simp [MonoidHom.mem_ker, modTwoHom_apply]
+
 /-- Trivial `𝔽₂`-linear representation of `C₄` on `𝔽₂ = ZMod 2`. -/
 noncomputable abbrev f2Rep : Rep (ZMod 2) CyclicFour := Rep.trivial (ZMod 2) CyclicFour (ZMod 2)
+
 private def evenChar : Additive evenSubgroup →+ ZMod 2 where
   toFun n := if n.toMul.1.toAdd = 0 then 0 else 1
   map_zero' := rfl
@@ -849,12 +876,15 @@ private def evenChar : Additive evenSubgroup →+ ZMod 2 where
     change (if (gx * gy).toAdd = 0 then (0 : ZMod 2) else 1) =
       (if gx.toAdd = 0 then 0 else 1) + (if gy.toAdd = 0 then 0 else 1)
     revert gx gy hgx hgy; decide
+
 private noncomputable def evenCocycle : cocycles₁ (Rep.res evenSubgroup.subtype f2Rep) :=
   ⟨fun x ↦ evenChar (Additive.ofMul x), (mem_cocycles₁_iff _).2 fun x y ↦ by
     have hρ : (Rep.res evenSubgroup.subtype f2Rep).ρ x (evenChar (Additive.ofMul y)) =
         evenChar (Additive.ofMul y) := rfl
     rw [hρ, ofMul_mul, map_add, add_comm]⟩
+
 private def liftFun (g : CyclicFour) : ZMod 2 := (g.toAdd.val / 2 : ℕ)
+
 private lemma isTransgressionLift_liftFun :
     IsTransgressionLift f2Rep evenSubgroup evenCocycle liftFun := by
   refine ⟨fun g ⟨gx, hgx⟩ ↦ ?_, fun g x ↦ ?_⟩
@@ -864,6 +894,7 @@ private lemma isTransgressionLift_liftFun :
     revert g gx hgx; decide
   · rw [show normalConjHom evenSubgroup g x = x by ext; simp [mul_comm]]
     change evenCocycle x - evenCocycle x = liftFun g - liftFun g; rw [sub_self, sub_self]
+
 /-- For `(C₄, C₂, 𝔽₂)` with trivial `𝔽₂`-coefficients, `transgression f2Rep evenSubgroup ≠ 0`. -/
 theorem transgression_ne_zero : transgression f2Rep evenSubgroup ≠ 0 := fun hzero ↦ by
   let y : conjInvariants f2Rep evenSubgroup 1 :=
@@ -890,11 +921,13 @@ theorem transgression_ne_zero : transgression f2Rep evenSubgroup ≠ 0 := fun hz
   rw [mul_one, sub_self, zero_add, hd0] at hb0
   rw [hq2, hd1, hb0, sub_zero, (by decide : ∀ u : ZMod 2, u + u = 0) (b q)] at hb1
   exact zero_ne_one hb1
+
 /-- For `(C₄, C₂, 𝔽₂)`, `conjInvariants f2Rep evenSubgroup 1` is nontrivial. -/
 theorem nontrivial_conjInvariants : Nontrivial (conjInvariants f2Rep evenSubgroup 1) := by
   by_contra h; rw [not_nontrivial_iff_subsingleton] at h
   exact transgression_ne_zero <| ModuleCat.hom_ext <| LinearMap.ext fun y ↦ by
     rw [h.elim y 0, map_zero, ModuleCat.hom_zero, LinearMap.zero_apply]
+
 /-- For `(C₄, C₂, 𝔽₂)`, the restricted restriction map `H¹(C₄, 𝔽₂) ⟶ H¹(C₂, 𝔽₂)^{C₄/C₂}` is `0`. -/
 theorem resToConjInvariants_eq_zero : resToConjInvariants f2Rep evenSubgroup 1 = 0 := by
   refine ModuleCat.hom_ext <| LinearMap.ext fun x ↦ Subtype.ext ?_
@@ -913,6 +946,7 @@ theorem resToConjInvariants_eq_zero : resToConjInvariants f2Rep evenSubgroup 1 =
       rw [hg, cocycles₁_map_mul_of_isTrivial c g g]
       exact (by decide : ∀ v : ZMod 2, v + v = 0) (c g)
   rw [hc0, map_zero]
+
 /-- For `(C₄, C₂, 𝔽₂)`, `transgression f2Rep evenSubgroup` is a monomorphism. -/
 theorem mono_transgression : Mono (transgression f2Rep evenSubgroup) :=
   (mono_transgression_iff f2Rep evenSubgroup).2 resToConjInvariants_eq_zero
@@ -930,6 +964,7 @@ theorem DihedralThree.not_isZero_H1_and_mono_HInfRes_two :
     DihedralThree.conjInvariants_eq_bot,
     mono_HInfRes_two_of_subsingleton_conjInvariants
       DihedralThree.trivialRep DihedralThree.normalSubgroup⟩
+
 /-- Non-vacuity witness for `transgression`: for `G = Multiplicative (ZMod 4)`, `N` its order-`2`
 subgroup, `k = ZMod 2`, and trivial coefficients `A = ZMod 2`, `transgression A N ≠ 0`. -/
 theorem exists_transgression_ne_zero :
@@ -937,6 +972,7 @@ theorem exists_transgression_ne_zero :
       (N : Subgroup G) (_ : N.Normal) (A : Rep k G), transgression A N ≠ 0 :=
   ⟨ZMod 2, CyclicFour, inferInstance, inferInstance, inferInstance, inferInstance,
     CyclicFour.evenSubgroup, inferInstance, CyclicFour.f2Rep, CyclicFour.transgression_ne_zero⟩
+
 /-- Sharpness witness for `mono_HInfRes_two_of_subsingleton_conjInvariants` on `C₃ ⋊ C₂`. -/
 theorem exists_subsingleton_conjInvariants_of_not_isZero_H1 :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G) (N : Subgroup G) (_ : N.Normal) (A : Rep ℤ G),

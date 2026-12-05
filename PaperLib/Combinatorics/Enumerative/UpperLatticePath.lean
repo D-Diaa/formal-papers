@@ -81,6 +81,7 @@ theorem chooseInt_def (n : ℕ) (r : ℤ) :
   cases r <;> rfl
 
 @[simp, grind =] theorem chooseInt_natCast (n r : ℕ) : n.chooseInt (r : ℤ) = n.choose r := rfl
+
 @[simp, grind =] theorem chooseInt_zero_right (n : ℕ) : n.chooseInt 0 = 1 := n.choose_zero_right
 
 /-- `n.chooseInt r` vanishes whenever `r < 0`. -/
@@ -790,11 +791,16 @@ theorem toUpperBool_def (s : DyckStep) :
 theorem ofUpperBool_def (b : Bool) : ofUpperBool b = if b then U else D := by cases b <;> rfl
 
 @[simp, grind =] theorem toUpperBool_U : U.toUpperBool = true := rfl
+
 @[simp, grind =] theorem toUpperBool_D : D.toUpperBool = false := rfl
+
 @[simp, grind =] theorem ofUpperBool_true : ofUpperBool true = U := rfl
+
 @[simp, grind =] theorem ofUpperBool_false : ofUpperBool false = D := rfl
+
 @[simp, grind =] theorem ofUpperBool_toUpperBool (s : DyckStep) : ofUpperBool s.toUpperBool = s :=
   by cases s <;> rfl
+
 @[simp, grind =] theorem toUpperBool_ofUpperBool (b : Bool) : (ofUpperBool b).toUpperBool = b :=
   by cases b <;> rfl
 

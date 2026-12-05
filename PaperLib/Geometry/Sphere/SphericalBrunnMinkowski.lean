@@ -104,15 +104,18 @@ theorem measurableSet_sphericalThickening_of_isCompact [MeasurableSpace E] [Bore
 
 private def openSphericalThickening (K : Set (sphere (0 : E) 1)) (ε : ℝ) : Set (sphere (0 : E) 1) :=
   {x | ∃ y ∈ K, sphericalDist x y < ε}
+
 private lemma isOpen_openSphericalThickening (K : Set (sphere (0 : E) 1)) (ε : ℝ) :
     IsOpen (openSphericalThickening K ε) := by
   rw [show openSphericalThickening K ε = ⋃ y ∈ K, {x : sphere (0 : E) 1 | sphericalDist x y < ε} by
     ext x; simp [openSphericalThickening]]
   exact isOpen_biUnion fun _ _ ↦ isOpen_lt
     (continuous_sphericalDist.comp (continuous_id.prodMk continuous_const)) continuous_const
+
 private lemma openSphericalThickening_subset_sphericalThickening
     (K : Set (sphere (0 : E) 1)) (ε : ℝ) :
     openSphericalThickening K ε ⊆ sphericalThickening K ε := fun _ ⟨y, hy, hlt⟩ ↦ ⟨y, hy, hlt.le⟩
+
 private lemma sphericalDist_le_iff_mem_closedCap (a x : sphere (0 : E) 1)
     {δ : ℝ} (hδ0 : 0 ≤ δ) (hδpi : δ ≤ Real.pi) :
     sphericalDist x a ≤ δ ↔ x ∈ closedSphericalCap (a : E) (Real.cos δ) := by
@@ -121,6 +124,7 @@ private lemma sphericalDist_le_iff_mem_closedCap (a x : sphere (0 : E) 1)
       ⟨sphericalDist_nonneg x a, sphericalDist_le_pi x a⟩ ⟨hδ0, hδpi⟩ h
     rwa [cos_sphericalDist] at h1
   · rw [sphericalDist_def]; have := Real.arccos_le_arccos h; rwa [Real.arccos_cos hδ0 hδpi] at this
+
 private lemma sphericalDist_lt_iff_mem_openCap (a x : sphere (0 : E) 1)
     {δ : ℝ} (hδ0 : 0 ≤ δ) (hδpi : δ ≤ Real.pi) :
     sphericalDist x a < δ ↔ x ∈ openSphericalCap (a : E) (Real.cos δ) := by
@@ -131,6 +135,7 @@ private lemma sphericalDist_lt_iff_mem_openCap (a x : sphere (0 : E) 1)
   · refine lt_of_le_of_ne ((sphericalDist_le_iff_mem_closedCap a x hδ0 hδpi).2
       (mem_closedSphericalCap.mpr h.le)) fun heq ↦ ?_
     have hcos := congrArg Real.cos heq; rw [cos_sphericalDist] at hcos; linarith
+
 private lemma dist_le_sphericalDist (x y : sphere (0 : E) 1) : dist x y ≤ sphericalDist x y := by
   have hsq : dist x y ^ 2 = 2 * (1 - Real.cos (sphericalDist x y)) := by
     rw [cos_sphericalDist]; exact dist_sq_unitSphere_eq x y
@@ -151,7 +156,9 @@ end SphericalThickening
 /-! ### Part 2: Polar Coordinates, Cap Areas, and the Crescent Area Bound -/
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev S2 := sphere (0 : E3) 1
+
 private abbrev σ : Measure S2 := (volume : Measure E3).toSphere
 
 private lemma toSphere_univ_finrank_one {L : Type*} [NormedAddCommGroup L] [InnerProductSpace ℝ L]
@@ -162,10 +169,12 @@ private lemma toSphere_univ_finrank_one {L : Type*} [NormedAddCommGroup L] [Inne
   rw [show 2 * Real.pi ^ (((1 : ℕ) : ℝ) / 2) / Real.Gamma (((1 : ℕ) : ℝ) / 2) = 2 by
     rw [Nat.cast_one, Real.Gamma_one_half_eq, Real.rpow_div_two_eq_sqrt _ Real.pi_pos.le,
       Real.rpow_one, mul_div_assoc, div_self hsqrt, mul_one]]; norm_num
+
 private lemma toSphere_univ_finrank_two {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
     [FiniteDimensional ℝ W] [MeasurableSpace W] [BorelSpace W] (hW : Module.finrank ℝ W = 2) :
     (volume : Measure W).toSphere univ = ENNReal.ofReal (2 * Real.pi) := by
   rw [TauCeti.toSphere_volume_apply_univ, hW]; simp [Real.Gamma_one]
+
 private lemma lintegral_finrank_one {L : Type*} [NormedAddCommGroup L] [InnerProductSpace ℝ L]
     [FiniteDimensional ℝ L] [MeasurableSpace L] [BorelSpace L]
     (hL : Module.finrank ℝ L = 1) (u : sphere (0 : L) 1) (f : sphere (0 : L) 1 → ℝ≥0∞) :
@@ -207,6 +216,7 @@ private lemma lintegral_finrank_one {L : Type*} [NormedAddCommGroup L] [InnerPro
       show ({u} : Set _) ∪ {-u} = univ from huniv.symm, Measure.restrict_univ]
   rw [hsplit, Measure.restrict_singleton, Measure.restrict_singleton, lintegral_smul_measure,
     lintegral_smul_measure, lintegral_dirac, lintegral_dirac, hneg, hmu, one_smul, one_smul]
+
 private lemma toSphere_closedCap_sdiff_finrank_two {W : Type*} [NormedAddCommGroup W]
     [InnerProductSpace ℝ W] [FiniteDimensional ℝ W] [MeasurableSpace W] [BorelSpace W]
     (hW : Module.finrank ℝ W = 2) (x y : sphere (0 : W) 1) {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) :
@@ -520,6 +530,7 @@ theorem toSphere_volume_closedSphericalCap_sdiff_le
 
 private lemma σ_ne_top (A : Set S2) : σ A ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top
   ((measure_mono (subset_univ _)).trans_eq toSphere_volume_univ_fin3)
+
 private lemma σ_inner_eq_zero (a : S2) (t : ℝ) : σ {x : S2 | ⟪(x : E3), (a : E3)⟫ = t} = 0 := by
   set L : Set S2 := {x : S2 | ⟪(x : E3), (a : E3)⟫ = t}
   have hL_meas : MeasurableSet L :=
@@ -547,6 +558,7 @@ private lemma σ_inner_eq_zero (a : S2) (t : ℝ) : σ {x : S2 | ⟪(x : E3), (a
       simp [hnot]
     rw [lintegral_congr_ae hae, lintegral_zero]
   simp_rw [hzero_inner]; exact lintegral_zero
+
 private lemma σ_openCap_eq_closedCap (a : S2) (t : ℝ) :
     σ (openSphericalCap (a : E3) t) = σ (closedSphericalCap (a : E3) t) := by
   have hunion : closedSphericalCap (a : E3) t =
@@ -559,6 +571,7 @@ private lemma σ_openCap_eq_closedCap (a : S2) (t : ℝ) :
   rw [hunion, measure_union hdisj
     (isClosed_eq (continuous_subtype_val.inner continuous_const) continuous_const).measurableSet,
     σ_inner_eq_zero, add_zero]
+
 private lemma σ_closedCap_fin3 (a : S2) {r : ℝ} (hr0 : 0 ≤ r) (hrpi : r ≤ Real.pi) :
     σ (closedSphericalCap (a : E3) (Real.cos r)) =
       ENNReal.ofReal (2 * Real.pi * (1 - Real.cos r)) := by
@@ -611,10 +624,12 @@ private lemma σ_closedCap_fin3 (a : S2) {r : ℝ} (hr0 : 0 ≤ r) (hrpi : r ≤
   simp_rw [hinner]
   rw [lintegral_const, toSphere_univ_finrank_two hfin2,
     ← ENNReal.ofReal_mul (by linarith [Real.cos_le_one r])]; ring_nf
+
 private lemma σ_openCap_fin3 (a : S2) {r : ℝ} (hr0 : 0 ≤ r) (hrpi : r ≤ Real.pi) :
     σ (openSphericalCap (a : E3) (Real.cos r)) =
       ENNReal.ofReal (2 * Real.pi * (1 - Real.cos r)) := by
   rw [σ_openCap_eq_closedCap, σ_closedCap_fin3 a hr0 hrpi]
+
 private lemma σ_pos_of_isOpen_nonempty {U : Set S2} (hU : IsOpen U) (hne : U.Nonempty) :
     0 < σ U := by
   rcases hne with ⟨x, hx⟩; rcases isOpen_iff.mp hU x hx with ⟨ρ, hρ, hball⟩
@@ -653,39 +668,50 @@ private def reflectLin (a : S2) : E3 ≃ₗᵢ[ℝ] E3 :=
         simp only [real_inner_self_eq_norm_sq, mem_sphere_zero_iff_norm.mp a.2]; ring
       change ‖x - (2 * ⟪x, (a : E3)⟫) • (a : E3)‖ = ‖x‖
       nlinarith [norm_nonneg (x - (2 * ⟪x, (a : E3)⟫) • (a : E3)), norm_nonneg x] }
+
 private def sphereReflect (a : S2) : S2 ≃ S2 := (reflectLin a).sphereEquiv 1
+
 private lemma coe_sphereReflect (a x : S2) :
     (sphereReflect a x : E3) = (x : E3) - (2 * ⟪(x : E3), (a : E3)⟫) • (a : E3) :=
   LinearIsometryEquiv.coe_sphereEquiv_apply (reflectLin a) 1 x
+
 private lemma sphereReflect_involutive (a x : S2) : sphereReflect a (sphereReflect a x) = x := by
   ext1; rw [coe_sphereReflect, coe_sphereReflect, inner_sub_left, real_inner_smul_left,
     real_inner_self_eq_norm_sq, mem_sphere_zero_iff_norm.mp a.2, one_pow, mul_one,
     show 2 * (⟪(x : E3), (a : E3)⟫ - 2 * ⟪(x : E3), (a : E3)⟫) =
       -(2 * ⟪(x : E3), (a : E3)⟫) by ring, neg_smul, sub_neg_eq_add, sub_add_cancel]
+
 private lemma inner_sphereReflect_self (a x : S2) :
     ⟪(sphereReflect a x : E3), (a : E3)⟫ = -⟪(x : E3), (a : E3)⟫ := by
   rw [coe_sphereReflect, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
     mem_sphere_zero_iff_norm.mp a.2, one_pow, mul_one]; ring
+
 private lemma inner_sphereReflect_right (a x y : S2) :
     ⟪(x : E3), (sphereReflect a y : E3)⟫ =
       ⟪(x : E3), (y : E3)⟫ - 2 * ⟪(x : E3), (a : E3)⟫ * ⟪(y : E3), (a : E3)⟫ := by
   rw [coe_sphereReflect, inner_sub_right, real_inner_smul_right]; ring
+
 private lemma sphericalDist_sphereReflect (a x y : S2) :
     sphericalDist (sphereReflect a x) (sphereReflect a y) = sphericalDist x y := by
   dsimp only [sphereReflect]
   rw [sphericalDist_def, sphericalDist_def, LinearIsometryEquiv.coe_sphereEquiv_apply,
     LinearIsometryEquiv.coe_sphereEquiv_apply, (reflectLin a).inner_map_map]
+
 private lemma dist_sphereReflect (a x y : S2) :
     dist (sphereReflect a x) (sphereReflect a y) = dist x y :=
   (LinearIsometryEquiv.isometry_sphereEquiv (reflectLin a) 1).dist_eq x y
+
 private lemma continuous_sphereReflect (a : S2) : Continuous (sphereReflect a) :=
   (LinearIsometryEquiv.isometry_sphereEquiv (reflectLin a) 1).continuous
+
 private lemma σ_image_sphereReflect (a : S2) (A : Set S2) : σ (sphereReflect a '' A) = σ A :=
   toSphere_volume_image_sphereEquiv (reflectLin a) A
+
 private lemma sphereReflect_image_eq_preimage (a : S2) (A : Set S2) :
     sphereReflect a '' A = sphereReflect a ⁻¹' A := by
   ext x; exact ⟨fun ⟨_, hy, h⟩ ↦ h ▸ by simpa [sphereReflect_involutive] using hy,
     fun hx ↦ ⟨sphereReflect a x, hx, sphereReflect_involutive a x⟩⟩
+
 private lemma σ_split_hemispheres (a : S2) {A : Set S2} (hA : MeasurableSet A) :
     σ A = σ (A ∩ openHemisphere (a : E3)) + σ (A ∩ openHemisphere (-(a : E3))) := by
   have ha0 : (a : E3) ≠ 0 := fun h0 ↦ by
@@ -715,15 +741,18 @@ private lemma σ_split_hemispheres (a : S2) {A : Set S2} (hA : MeasurableSet A) 
   rw [measure_union hdisj2 hmeas_eq,
     measure_union hdisj1 (hA.inter (isOpen_openHemisphere _).measurableSet),
     measure_mono_null inter_subset_right (toSphere_volume_greatCircle_eq_zero ha0), add_zero]
+
 private def polarize (a : S2) (A : Set S2) : Set S2 :=
   ((A ∪ sphereReflect a '' A) ∩ closedHemisphere (a : E3)) ∪
   ((A ∩ sphereReflect a '' A) ∩ closedHemisphere (-(a : E3)))
+
 private lemma isClosed_polarize (a : S2) {A : Set S2} (hA : IsClosed A) :
     IsClosed (polarize a A) := by
   have himg : IsClosed (sphereReflect a '' A) := by
     rw [sphereReflect_image_eq_preimage]; exact hA.preimage (continuous_sphereReflect a)
   exact ((hA.union himg).inter (isClosed_closedHemisphere _)).union
     ((hA.inter himg).inter (isClosed_closedHemisphere _))
+
 private lemma polarize_nonempty (a : S2) {A : Set S2} (hA : A.Nonempty) :
     (polarize a A).Nonempty := by
   rcases hA with ⟨x, hx⟩
@@ -731,6 +760,7 @@ private lemma polarize_nonempty (a : S2) {A : Set S2} (hA : A.Nonempty) :
   · exact ⟨x, Or.inl ⟨Or.inl hx, mem_closedHemisphere.mpr h⟩⟩
   · exact ⟨sphereReflect a x, Or.inl ⟨Or.inr ⟨x, hx, rfl⟩,
       mem_closedHemisphere.mpr (by rw [inner_sphereReflect_self]; linarith)⟩⟩
+
 private lemma σ_polarize (a : S2) {A : Set S2} (hA : MeasurableSet A) : σ (polarize a A) = σ A := by
   have himg_meas : MeasurableSet (sphereReflect a '' A) := by
     rw [sphereReflect_image_eq_preimage]; exact hA.preimage (continuous_sphereReflect a).measurable
@@ -774,6 +804,7 @@ private lemma σ_polarize (a : S2) {A : Set S2} (hA : MeasurableSet A) : σ (pol
     ← σ_image_sphereReflect a ((A ∩ sphereReflect a '' A) ∩ openHemisphere (-(a : E3))),
     himg_neg, measure_union_add_inter _ (himg_meas.inter (isOpen_openHemisphere _).measurableSet),
     ← himg_Hneg, σ_image_sphereReflect]
+
 private lemma openSphericalThickening_polarize_subset (a : S2) (A : Set S2) (ε : ℝ) :
     openSphericalThickening (polarize a A) ε ⊆ polarize a (openSphericalThickening A ε) := by
   rintro x ⟨y, hy, hxy⟩
@@ -801,6 +832,7 @@ private lemma openSphericalThickening_polarize_subset (a : S2) (A : Set S2) (ε 
     · exact ⟨⟨sphereReflect a z, hyA, hxy⟩, ⟨sphereReflect a x, ⟨z, hzA, by
         rwa [← sphericalDist_sphereReflect a (sphereReflect a x) z, sphereReflect_involutive]⟩,
         sphereReflect_involutive a x⟩⟩
+
 private lemma σ_openSphericalThickening_polarize_le (a : S2) (A : Set S2) (ε : ℝ) :
     σ (openSphericalThickening (polarize a A) ε) ≤ σ (openSphericalThickening A ε) :=
   (measure_mono (openSphericalThickening_polarize_subset a A ε)).trans_eq
@@ -817,6 +849,7 @@ private lemma iInter_openSphericalThickening_eq_self {K : Set S2} (hK : IsClosed
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδ; obtain ⟨y, hyK, hlt⟩ := hx n
   exact hball (mem_ball.mpr (by
     rw [dist_comm]; exact lt_trans (lt_of_le_of_lt (dist_le_sphericalDist x y) hlt) hn)) hyK
+
 private lemma upperSemicontinuous_σ_inter (C : Set S2) (hC : IsClosed C) :
     UpperSemicontinuous (fun K : TopologicalSpace.NonemptyCompacts S2 ↦
       (σ ((K : Set S2) ∩ C)).toReal) := by
@@ -840,6 +873,7 @@ private lemma upperSemicontinuous_σ_inter (C : Set S2) (hC : IsClosed C) :
   filter_upwards [hopen.mem_nhds hmem] with K hK
   exact lt_of_le_of_lt
     (ENNReal.toReal_mono (σ_ne_top _) (measure_mono (inter_subset_inter_left C hK))) hn
+
 private lemma lowerSemicontinuous_σ_openThickening (ε : ℝ) :
     LowerSemicontinuous (fun K : TopologicalSpace.NonemptyCompacts S2 ↦
       (σ (openSphericalThickening (K : Set S2) ε)).toReal) := by
@@ -880,6 +914,7 @@ private lemma lowerSemicontinuous_σ_openThickening (ε : ℝ) :
     have h1 := sphericalDist_triangle x z₀ w; have h2 := sphericalDist_triangle z₀ z w
     rw [sphericalDist_comm z w] at h2; simp only [B, mem_ofPred_eq] at hz₀z hwz; linarith
   exact lt_of_lt_of_le hn (ENNReal.toReal_mono (σ_ne_top _) (measure_mono hW_sub))
+
 private lemma exists_mem_pos_ball_of_σ_pos {S : Set S2} (hS : 0 < σ S) :
     ∃ q ∈ S, ∀ δ > 0, 0 < σ (S ∩ ball q δ) := by
   by_contra h; push Not at h
@@ -1328,6 +1363,7 @@ private lemma sphericalThickening_sdiff_subset_frontier {K : Set S2} (hK : IsClo
   have hprod_le : (1 - t₀) * sphericalDist x y ≤ sphericalDist x y :=
     mul_le_of_le_one_left (sphericalDist_nonneg x y) (by linarith [ht₀_mem.1.1])
   rw [Real.arccos_cos hprod0 (hprod_le.trans (by linarith))]; exact hprod_le.trans hxy
+
 private lemma σ_thickening_sdiff_ge {K : Set S2} (hK : IsClosed K) {r ε : ℝ}
     (hr0 : 0 < r) (hε0 : 0 < ε) (hrε : r + ε ≤ Real.pi)
     (hA : σ K = ENNReal.ofReal (2 * Real.pi * (1 - Real.cos r))) :

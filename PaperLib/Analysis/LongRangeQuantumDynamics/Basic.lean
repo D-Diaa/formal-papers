@@ -590,7 +590,9 @@ instance instDecidableSatCornerCut (c : CornerCut) (x : ℤ) : Decidable (c.Sat 
   cases c <;> dsimp [CornerCut.Sat] <;> infer_instance
 
 @[simp] lemma CornerCut.sat_ltZero (x : ℤ) : CornerCut.ltZero.Sat x ↔ x < 0 := Iff.rfl
+
 @[simp] lemma CornerCut.sat_gtZero (x : ℤ) : CornerCut.gtZero.Sat x ↔ 0 < x := Iff.rfl
+
 @[simp] lemma CornerCut.sat_none (x : ℤ) : CornerCut.none.Sat x ↔ True := Iff.rfl
 
 private lemma card_cornerCut : Fintype.card CornerCut = 3 := by

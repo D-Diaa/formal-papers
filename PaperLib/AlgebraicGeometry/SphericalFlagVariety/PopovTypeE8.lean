@@ -51,12 +51,19 @@ section TypeE8
 /-! ### Section 1: `E_8` Shell Setup and Diagram Symmetry -/
 
 private abbrev e8I0 : Fin DynkinType.E8.rank := ⟨0, by decide⟩
+
 private abbrev e8I1 : Fin DynkinType.E8.rank := ⟨1, by decide⟩
+
 private abbrev e8I2 : Fin DynkinType.E8.rank := ⟨2, by decide⟩
+
 private abbrev e8I3 : Fin DynkinType.E8.rank := ⟨3, by decide⟩
+
 private abbrev e8I4 : Fin DynkinType.E8.rank := ⟨4, by decide⟩
+
 private abbrev e8I5 : Fin DynkinType.E8.rank := ⟨5, by decide⟩
+
 private abbrev e8I6 : Fin DynkinType.E8.rank := ⟨6, by decide⟩
+
 private abbrev e8I7 : Fin DynkinType.E8.rank := ⟨7, by decide⟩
 
 private theorem e8_hCM : DynkinType.E8.cartanMatrixᵀ = CartanMatrix.E 8 := by
@@ -216,6 +223,7 @@ private def e8Neg1a : List (List ℤ) :=
     e8r (-1) (-1) (-2) (-3) (-3) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-2) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) (-1) ]
+
 private def e8Neg1b : List (List ℤ) :=
   [ e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) (-1),
@@ -258,6 +266,7 @@ private def e8Neg1b : List (List ℤ) :=
     e8r 0 (-1) (-1) (-2) (-1) 0 0 0,
     e8r 0 (-1) (-1) (-1) (-1) (-1) (-1) (-1),
     e8r 0 (-1) (-1) (-1) (-1) (-1) (-1) 0 ]
+
 private def e8Neg1 : List (List ℤ) := e8Neg1a ++ e8Neg1b
 
 private def e8Neg2a : List (List ℤ) :=
@@ -303,6 +312,7 @@ private def e8Neg2a : List (List ℤ) :=
     e8r (-1) (-1) (-2) (-3) (-3) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-2) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) (-1) ]
+
 private def e8Neg2b : List (List ℤ) :=
   [ e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) (-1),
@@ -345,6 +355,7 @@ private def e8Neg2b : List (List ℤ) :=
     e8r 0 (-1) (-1) (-2) (-2) (-1) (-1) (-1),
     e8r 0 (-1) (-1) (-2) (-2) (-1) (-1) 0,
     e8r 0 (-1) (-1) (-2) (-2) (-1) 0 0 ]
+
 private def e8Neg2 : List (List ℤ) := e8Neg2a ++ e8Neg2b
 
 private def e8Neg3a : List (List ℤ) :=
@@ -390,6 +401,7 @@ private def e8Neg3a : List (List ℤ) :=
     e8r (-1) (-1) (-2) (-3) (-3) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-2) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) (-1) ]
+
 private def e8Neg3b : List (List ℤ) :=
   [ e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) (-1),
@@ -432,6 +444,7 @@ private def e8Neg3b : List (List ℤ) :=
     e8r 0 (-1) (-1) (-2) (-2) (-1) (-1) 0,
     e8r 0 (-1) (-1) (-2) (-2) (-1) 0 0,
     e8r 0 (-1) (-1) (-2) (-1) (-1) (-1) (-1) ]
+
 private def e8Neg3 : List (List ℤ) := e8Neg3a ++ e8Neg3b
 
 private def e8Neg4a : List (List ℤ) :=
@@ -477,6 +490,7 @@ private def e8Neg4a : List (List ℤ) :=
     e8r (-1) (-1) (-2) (-3) (-3) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-2) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) (-1) ]
+
 private def e8Neg4b : List (List ℤ) :=
   [ e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) (-1),
@@ -519,6 +533,7 @@ private def e8Neg4b : List (List ℤ) :=
     e8r 0 (-1) (-1) (-2) (-1) (-1) (-1) (-1),
     e8r 0 (-1) (-1) (-2) (-1) (-1) (-1) 0,
     e8r 0 (-1) (-1) (-2) (-1) (-1) 0 0 ]
+
 private def e8Neg4 : List (List ℤ) := e8Neg4a ++ e8Neg4b
 
 private def e8Neg5a : List (List ℤ) :=
@@ -564,6 +579,7 @@ private def e8Neg5a : List (List ℤ) :=
     e8r (-1) (-1) (-2) (-3) (-3) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-2) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) (-1) ]
+
 private def e8Neg5b : List (List ℤ) :=
   [ e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) 0,
     e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) (-1),
@@ -606,6 +622,7 @@ private def e8Neg5b : List (List ℤ) :=
     e8r 0 (-1) (-1) (-1) (-1) (-1) (-1) 0,
     e8r 0 (-1) (-1) (-1) (-1) (-1) 0 0,
     e8r 0 (-1) 0 (-1) (-1) (-1) (-1) (-1) ]
+
 private def e8Neg5 : List (List ℤ) := e8Neg5a ++ e8Neg5b
 
 private def e8Neg6a : List (List ℤ) :=
@@ -651,6 +668,7 @@ private def e8Neg6a : List (List ℤ) :=
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-2) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-2) (-1) 0 ]
+
 private def e8Neg6b : List (List ℤ) :=
   [ e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) (-1),
     e8r (-1) (-1) (-2) (-3) (-2) (-1) (-1) 0,
@@ -693,18 +711,25 @@ private def e8Neg6b : List (List ℤ) :=
     e8r 0 0 0 0 0 (-1) (-1) 0,
     e8r 0 0 0 0 0 0 (-1) (-1),
     e8r 0 0 0 0 0 0 (-1) 0 ]
+
 private def e8Neg6 : List (List ℤ) := e8Neg6a ++ e8Neg6b
 
 private theorem e8_neg1_check : checkNegRootsList 8 1 e8Neg1 = true := by decide
+
 private theorem e8_neg2_check : checkNegRootsList 8 2 e8Neg2 = true := by decide
+
 private theorem e8_neg3_check : checkNegRootsList 8 3 e8Neg3 = true := by decide
+
 private theorem e8_neg4_check : checkNegRootsList 8 4 e8Neg4 = true := by decide
+
 private theorem e8_neg5_check : checkNegRootsList 8 5 e8Neg5 = true := by decide
+
 private theorem e8_neg6_check : checkNegRootsList 8 6 e8Neg6 = true := by decide
 
 /-! ### Section 3: Node 7 (5-Grading with 1D `𝔤_2`) -/
 
 private def e8HighestRoot : List ℤ := [2, 3, 4, 6, 5, 4, 3, 2]
+
 private def e8NegHighestRoot : List ℤ := [-2, -3, -4, -6, -5, -4, -3, -2]
 
 private def e8Node7W1 : List (List ℤ) :=
@@ -895,6 +920,7 @@ private theorem e8_node0_Y2_check :
     checkTriangular (e8Node0Imgs 2 e8Node0Y2 e8Node0Y2Ord) e8Node0Y2Targets = true := by decide
 
 private theorem e8_node0_W1Ord_nodup : e8Node0W1Ord.Nodup := by decide
+
 private theorem e8_node0_Y2Ord_nodup : e8Node0Y2Ord.Nodup := by decide
 
 private theorem int_sq_le_one_cases {z : ℤ} (hz : z ^ 2 ≤ 1) : z = -1 ∨ z = 0 ∨ z = 1 := by

@@ -57,18 +57,27 @@ section UnitCutoff
 def unitCutoff (x : ℝ) : ℝ := min (max x 0) 1
 
 lemma unitCutoff_def (x : ℝ) : unitCutoff x = min (max x 0) 1 := rfl
+
 @[simp, grind =] lemma unitCutoff_zero : unitCutoff 0 = 0 := by simp [unitCutoff_def]
+
 @[simp, grind =] lemma unitCutoff_one : unitCutoff 1 = 1 := by simp [unitCutoff_def]
+
 lemma unitCutoff_nonneg (x : ℝ) : 0 ≤ unitCutoff x := by simp [unitCutoff_def]
+
 lemma unitCutoff_le_one (x : ℝ) : unitCutoff x ≤ 1 := min_le_right _ _
+
 lemma unitCutoff_mem_Icc (x : ℝ) : unitCutoff x ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨unitCutoff_nonneg x, unitCutoff_le_one x⟩
+
 lemma unitCutoff_of_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) : unitCutoff x = x := by
   rw [unitCutoff_def, max_eq_left hx.1, min_eq_left hx.2]
+
 lemma unitCutoff_of_nonpos {x : ℝ} (hx : x ≤ 0) : unitCutoff x = 0 := by
   rw [unitCutoff_def, max_eq_right hx, min_eq_left zero_le_one]
+
 lemma unitCutoff_of_one_le {x : ℝ} (hx : 1 ≤ x) : unitCutoff x = 1 := by
   rw [unitCutoff_def, max_eq_left (zero_le_one.trans hx), min_eq_right hx]
+
 @[simp, grind =] lemma unitCutoff_idem (x : ℝ) : unitCutoff (unitCutoff x) = unitCutoff x :=
   unitCutoff_of_mem_Icc (unitCutoff_mem_Icc x)
 
@@ -184,12 +193,15 @@ lemma isBeurlingDenyDirichletForm_iff {μ : Measure X}
 lemma IsBeurlingDenyDirichletForm.dense {μ : Measure X} {D : Submodule ℝ (Lp ℝ 2 μ)}
     {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ} (hE : IsBeurlingDenyDirichletForm μ D E) :
     Dense (D : Set (Lp ℝ 2 μ)) := hE.1
+
 lemma IsBeurlingDenyDirichletForm.symm {μ : Measure X} {D : Submodule ℝ (Lp ℝ 2 μ)}
     {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ} (hE : IsBeurlingDenyDirichletForm μ D E) (u v : D) :
     E u v = E v u := hE.2.1 u v
+
 lemma IsBeurlingDenyDirichletForm.nonneg {μ : Measure X} {D : Submodule ℝ (Lp ℝ 2 μ)}
     {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ} (hE : IsBeurlingDenyDirichletForm μ D E) (u : D) :
     0 ≤ E u u := hE.2.2.1 u
+
 lemma IsBeurlingDenyDirichletForm.complete {μ : Measure X} {D : Submodule ℝ (Lp ℝ 2 μ)}
     {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ} (hE : IsBeurlingDenyDirichletForm μ D E) (s : ℕ → D)
     (hs : ∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N,
@@ -197,6 +209,7 @@ lemma IsBeurlingDenyDirichletForm.complete {μ : Measure X} {D : Submodule ℝ (
     ∃ u : D, Tendsto
       (fun n ↦ ‖(s n : Lp ℝ 2 μ) - (u : Lp ℝ 2 μ)‖ ^ 2 + E (s n - u) (s n - u))
       atTop (nhds 0) := hE.2.2.2.1 s hs
+
 lemma IsBeurlingDenyDirichletForm.markov {μ : Measure X} {D : Submodule ℝ (Lp ℝ 2 μ)}
     {E : D →ₗ[ℝ] D →ₗ[ℝ] ℝ} (hE : IsBeurlingDenyDirichletForm μ D E) (u : D) :
     ∃ u_star : D, (u_star : Lp ℝ 2 μ) =ᵐ[μ] (fun x ↦ unitCutoff ((u : Lp ℝ 2 μ) x)) ∧
@@ -289,11 +302,14 @@ lemma isKigamiFiniteDirichletForm_iff {E : (V → ℝ) →ₗ[ℝ] (V → ℝ) �
 
 lemma IsKigamiFiniteDirichletForm.symm {E : (V → ℝ) →ₗ[ℝ] (V → ℝ) →ₗ[ℝ] ℝ}
     (hE : IsKigamiFiniteDirichletForm E) (u v : V → ℝ) : E u v = E v u := hE.1 u v
+
 lemma IsKigamiFiniteDirichletForm.nonneg {E : (V → ℝ) →ₗ[ℝ] (V → ℝ) →ₗ[ℝ] ℝ}
     (hE : IsKigamiFiniteDirichletForm E) (u : V → ℝ) : 0 ≤ E u u := hE.2.1 u
+
 lemma IsKigamiFiniteDirichletForm.eq_zero_iff {E : (V → ℝ) →ₗ[ℝ] (V → ℝ) →ₗ[ℝ] ℝ}
     (hE : IsKigamiFiniteDirichletForm E) (u : V → ℝ) :
     E u u = 0 ↔ ∃ c : ℝ, u = Function.const V c := hE.2.2.1 u
+
 lemma IsKigamiFiniteDirichletForm.markov {E : (V → ℝ) →ₗ[ℝ] (V → ℝ) →ₗ[ℝ] ℝ}
     (hE : IsKigamiFiniteDirichletForm E) (u : V → ℝ) :
     E (unitCutoff ∘ u) (unitCutoff ∘ u) ≤ E u u := hE.2.2.2 u
@@ -371,8 +387,10 @@ def levelZeroEnergyBilin [Fintype V] (D : Matrix V V ℝ) :
 
 lemma levelZeroEnergyBilin_def [Fintype V] (D : Matrix V V ℝ) (u v : V → ℝ) :
     levelZeroEnergyBilin D u v = -∑ p : V, ∑ q : V, D p q * u p * v q := rfl
+
 @[simp, grind =] lemma levelZeroEnergyBilin_apply [Fintype V] (D : Matrix V V ℝ) (u v : V → ℝ) :
     levelZeroEnergyBilin D u v = -∑ p : V, ∑ q : V, D p q * u p * v q := rfl
+
 lemma levelZeroEnergyBilin_self [Fintype V] (D : Matrix V V ℝ) (u : V → ℝ) :
     levelZeroEnergyBilin D u u = levelZeroEnergy D u := by
   rw [levelZeroEnergyBilin_def, levelZeroEnergy_def]
@@ -540,6 +558,7 @@ def twoPointEnergyBilin : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) →ₗ[ℝ
 
 lemma twoPointEnergyBilin_def (u v : Fin 2 → ℝ) :
     twoPointEnergyBilin u v = (u 1 - u 0) * (v 1 - v 0) := rfl
+
 @[simp, grind =] lemma twoPointEnergyBilin_apply (u v : Fin 2 → ℝ) :
     twoPointEnergyBilin u v = (u 1 - u 0) * (v 1 - v 0) := rfl
 

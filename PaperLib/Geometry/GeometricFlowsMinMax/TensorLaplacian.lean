@@ -523,8 +523,10 @@ def covTensorNorm (m : ℕ) {x : M} (T : CovTensor I M m x) : ℝ :=
 
 @[simp] theorem covTensorInner_zero {x : M} (a b : CovTensor I M 0 x) :
     covTensorInner I M 0 a b = a * b := by rw [covTensorInner]
+
 @[simp] theorem covTensorNormSq_def (m : ℕ) {x : M} (T : CovTensor I M m x) :
     covTensorNormSq I M m T = covTensorInner I M m T T := by rw [covTensorNormSq]
+
 @[simp] theorem covTensorNorm_def (m : ℕ) {x : M} (T : CovTensor I M m x) :
     covTensorNorm I M m T = Real.sqrt (covTensorNormSq I M m T) := by rw [covTensorNorm]
 

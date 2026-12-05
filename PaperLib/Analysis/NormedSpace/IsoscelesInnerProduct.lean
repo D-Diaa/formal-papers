@@ -51,12 +51,14 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 private lemma norm_add_eq_of_norm_eq_zero {x y : E} (hx : ‖x‖ = 0) : ‖x + y‖ = ‖y‖ :=
   le_antisymm ((norm_add_le x y).trans (by rw [hx, zero_add]))
     (by simpa [hx] using norm_sub_le (x + y) x)
+
 private lemma norm_sub_eq_of_norm_eq_zero {x y : E} (hx : ‖x‖ = 0) : ‖x - y‖ = ‖y‖ :=
   le_antisymm ((norm_sub_le x y).trans (by rw [hx, zero_add]))
     (by simpa [hx] using norm_sub_le x (x - y))
 variable [NormedSpace ℝ E]
 private lemma norm_inv_smul_eq_one {x : E} (hx : ‖x‖ ≠ 0) : ‖‖x‖⁻¹ • x‖ = 1 := by
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg x)), inv_mul_cancel₀ hx]
+
 private lemma norm_nonneg_comb_le {a b : E} {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     ‖α • a + β • b‖ ≤ α * ‖a‖ + β * ‖b‖ :=
   (norm_add_le _ _).trans_eq (by
@@ -84,6 +86,7 @@ theorem isLumerSemiInnerProduct_def {s : E → E → ℝ} :
       (∀ (c : ℝ) (x y : E), s (c • x) y = c * s x y) ∧
       (∀ x : E, s x x = ‖x‖ ^ 2) ∧ (∀ x y : E, |s x y| ≤ ‖x‖ * ‖y‖) ∧
       (∀ (c : ℝ) (x y : E), s x (c • y) = c * s x y) := by rfl
+
 @[simp, grind =] theorem isLumerSemiInnerProduct_iff {s : E → E → ℝ} :
     IsLumerSemiInnerProduct s ↔
       (∀ x₁ x₂ y : E, s (x₁ + x₂) y = s x₁ y + s x₂ y) ∧
@@ -95,10 +98,14 @@ namespace IsLumerSemiInnerProduct
 variable {s : E → E → ℝ}
 theorem add_left (h : IsLumerSemiInnerProduct s) (x₁ x₂ y) : s (x₁ + x₂) y = s x₁ y + s x₂ y :=
   h.1 x₁ x₂ y
+
 theorem smul_left (h : IsLumerSemiInnerProduct s) (c : ℝ) (x y) : s (c • x) y = c * s x y :=
   h.2.1 c x y
+
 theorem apply_self (h : IsLumerSemiInnerProduct s) (x) : s x x = ‖x‖ ^ 2 := h.2.2.1 x
+
 theorem abs_le (h : IsLumerSemiInnerProduct s) (x y) : |s x y| ≤ ‖x‖ * ‖y‖ := h.2.2.2.1 x y
+
 theorem smul_right (h : IsLumerSemiInnerProduct s) (c : ℝ) (x y) : s x (c • y) = c * s x y :=
   h.2.2.2.2 c x y
 
@@ -118,6 +125,7 @@ end IsLumerSemiInnerProduct
 /-- The **canonical Lumer semi-inner product** on a smooth real seminormed space `E`, defined by
 `lumerSemiInnerProduct x y = dualityMap ℝ y x`. -/
 noncomputable def lumerSemiInnerProduct [IsSmoothNorm E] (x y : E) : ℝ := dualityMap ℝ y x
+
 theorem lumerSemiInnerProduct_def [IsSmoothNorm E] (x y : E) :
     lumerSemiInnerProduct x y = dualityMap ℝ y x := by rfl
 
@@ -126,21 +134,28 @@ variable [IsSmoothNorm E]
 
 @[simp, grind =] theorem lumerSemiInnerProduct_self (x : E) :
     lumerSemiInnerProduct x x = ‖x‖ ^ 2 := by simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_zero_left (y : E) :
     lumerSemiInnerProduct (0 : E) y = 0 := by simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_zero_right (x : E) :
     lumerSemiInnerProduct x (0 : E) = 0 := by simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_add_left (x₁ x₂ y : E) :
     lumerSemiInnerProduct (x₁ + x₂) y = lumerSemiInnerProduct x₁ y + lumerSemiInnerProduct x₂ y :=
   by simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_sub_left (x₁ x₂ y : E) :
     lumerSemiInnerProduct (x₁ - x₂) y = lumerSemiInnerProduct x₁ y - lumerSemiInnerProduct x₂ y :=
   by simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_neg_left (x y : E) :
     lumerSemiInnerProduct (-x) y = -lumerSemiInnerProduct x y := by simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_smul_left (c : ℝ) (x y : E) :
     lumerSemiInnerProduct (c • x) y = c * lumerSemiInnerProduct x y := by
   simp [lumerSemiInnerProduct_def]
+
 @[simp, grind =] theorem lumerSemiInnerProduct_smul_right (c : ℝ) (x y : E) :
     lumerSemiInnerProduct x (c • y) = c * lumerSemiInnerProduct x y := by
   simp [lumerSemiInnerProduct_def]
@@ -626,11 +641,15 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The **Birkhoff Thales circle** (inflection curve) of `(K, L)` in a real seminormed space `E`,
 consisting of all `P` such that `IsBirkhoffOrthogonal ℝ (P - K) (P - L)`. -/
 def birkhoffThalesCircle (K L : E) : Set E := {P : E | IsBirkhoffOrthogonal ℝ (P - K) (P - L)}
+
 theorem birkhoffThalesCircle_def (K L : E) :
     birkhoffThalesCircle K L = {P : E | IsBirkhoffOrthogonal ℝ (P - K) (P - L)} := by rfl
+
 @[simp, grind =] theorem mem_birkhoffThalesCircle_iff {K L P : E} :
     P ∈ birkhoffThalesCircle K L ↔ IsBirkhoffOrthogonal ℝ (P - K) (P - L) := by rfl
+
 theorem left_mem_birkhoffThalesCircle (K L : E) : K ∈ birkhoffThalesCircle K L := by simp
+
 theorem right_mem_birkhoffThalesCircle (K L : E) : L ∈ birkhoffThalesCircle K L := by simp
 
 /-- Every `P ∈ birkhoffThalesCircle K L` satisfies `‖P - K‖ ≤ ‖L - K‖`. -/
@@ -643,14 +662,18 @@ theorem norm_sub_le_of_mem_birkhoffThalesCircle {K L P : E} (hP : P ∈ birkhoff
 consisting of all `P` admitting `t ≥ 1` with `K + t • (P - K) ∈ birkhoffThalesCircle K L`. -/
 def birkhoffThalesDomain (K L : E) : Set E :=
   {P : E | ∃ t : ℝ, 1 ≤ t ∧ K + t • (P - K) ∈ birkhoffThalesCircle K L}
+
 theorem birkhoffThalesDomain_def (K L : E) :
     birkhoffThalesDomain K L =
       {P : E | ∃ t : ℝ, 1 ≤ t ∧ K + t • (P - K) ∈ birkhoffThalesCircle K L} := by rfl
+
 @[simp, grind =] theorem mem_birkhoffThalesDomain_iff {K L P : E} :
     P ∈ birkhoffThalesDomain K L ↔
       ∃ t : ℝ, 1 ≤ t ∧ K + t • (P - K) ∈ birkhoffThalesCircle K L := by rfl
+
 theorem left_mem_birkhoffThalesDomain (K L : E) : K ∈ birkhoffThalesDomain K L :=
   ⟨1, le_rfl, by simp⟩
+
 theorem subset_birkhoffThalesDomain (K L : E) :
     birkhoffThalesCircle K L ⊆ birkhoffThalesDomain K L := fun _ hP ↦ ⟨1, le_rfl, by simpa using hP⟩
 

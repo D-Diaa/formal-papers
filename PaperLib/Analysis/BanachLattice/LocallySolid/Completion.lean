@@ -178,14 +178,22 @@ variable {X Y : Type*}
   {J : X →ₗ[ℝ] Y}
 
 theorem IsCompletion.completeSpace (h : IsCompletion J) : CompleteSpace Y := h.1
+
 theorem IsCompletion.t2Space (h : IsCompletion J) : T2Space Y := h.2.1
+
 theorem IsCompletion.isUniformAddGroup (h : IsCompletion J) : IsUniformAddGroup Y := h.2.2.1
+
 theorem IsCompletion.continuousSMul (h : IsCompletion J) : ContinuousSMul ℝ Y := h.2.2.2.1
+
 theorem IsCompletion.isLocallySolid (h : IsCompletion J) : IsLocallySolid Y := h.2.2.2.2.1
+
 theorem IsCompletion.isEmbedding (h : IsCompletion J) : Topology.IsEmbedding J := h.2.2.2.2.2.1
+
 theorem IsCompletion.isLatticeHom (h : IsCompletion J) : VectorLattice.IsLatticeHom J :=
   h.2.2.2.2.2.2.1
+
 theorem IsCompletion.denseRange (h : IsCompletion J) : DenseRange J := h.2.2.2.2.2.2.2.1
+
 theorem IsCompletion.closure_image_positiveCone (h : IsCompletion J) :
     closure (J '' positiveCone X) = positiveCone Y := h.2.2.2.2.2.2.2.2
 

@@ -70,6 +70,7 @@ private noncomputable def prodToE2 : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2
   (MeasurableEquiv.finTwoArrow (α := ℝ)).symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
 
 private lemma prodToE2_apply_zero (p : ℝ × ℝ) : prodToE2 p 0 = p.1 := by rfl
+
 private lemma prodToE2_apply_one (p : ℝ × ℝ) : prodToE2 p 1 = p.2 := by rfl
 
 private lemma measurePreserving_prodToE2 :

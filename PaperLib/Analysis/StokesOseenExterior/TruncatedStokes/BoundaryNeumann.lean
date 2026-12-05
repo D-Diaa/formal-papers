@@ -62,9 +62,13 @@ open scoped ENNReal NNReal ContDiff
 section BoundaryNeumann
 
 private noncomputable abbrev μ₃ : Measure Euclid3 := volume
+
 private noncomputable abbrev μHs : Measure Euclid3 := volume.restrict halfSpace3
+
 private noncomputable abbrev pQ (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private noncomputable abbrev e3 (k : Fin 3) : Euclid3 := EuclideanSpace.single k (1 : ℝ)
+
 private noncomputable abbrev e2 (α : Fin 2) : Euc2 := EuclideanSpace.single α (1 : ℝ)
 
 private noncomputable def tanCLM : Euclid3 →L[ℝ] Euc2 :=

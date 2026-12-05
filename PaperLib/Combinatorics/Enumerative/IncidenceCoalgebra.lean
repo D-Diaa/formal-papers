@@ -121,6 +121,7 @@ theorem toFinsupp_injective :
   fun _ _ h ↦ IncidenceCoalgebra.ext h
 
 instance instZero : Zero (IncidenceCoalgebra R X) := ⟨⟨0⟩⟩
+
 instance instInhabited : Inhabited (IncidenceCoalgebra R X) := ⟨0⟩
 
 @[simp]
@@ -152,6 +153,7 @@ section AddCommGroup
 variable {R X : Type*} [AddCommGroup R] [LE X]
 
 noncomputable instance instNeg : Neg (IncidenceCoalgebra R X) := ⟨fun a ↦ ⟨-a.toFinsupp⟩⟩
+
 noncomputable instance instSub : Sub (IncidenceCoalgebra R X) :=
   ⟨fun a b ↦ ⟨a.toFinsupp - b.toFinsupp⟩⟩
 

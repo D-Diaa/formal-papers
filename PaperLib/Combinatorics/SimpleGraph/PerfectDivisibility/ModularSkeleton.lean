@@ -77,6 +77,7 @@ nontrivial module (`G.IsModule H`, `H.Nontrivial`, and `H ≠ Set.univ`). -/
 /-- Definitional expansion of `PaperLib.SimpleGraph.IsHomogeneousSet`. -/
 theorem isHomogeneousSet_def (G : SimpleGraph V) (H : Set V) :
     IsHomogeneousSet G H = (G.IsModule H ∧ H.Nontrivial ∧ H ≠ Set.univ) := rfl
+
 /-- Logical characterization of `PaperLib.SimpleGraph.IsHomogeneousSet`. -/
 @[grind =] theorem isHomogeneousSet_iff {G : SimpleGraph V} {H : Set V} :
     IsHomogeneousSet G H ↔ G.IsModule H ∧ H.Nontrivial ∧ H ≠ Set.univ := Iff.rfl
@@ -163,6 +164,7 @@ strictly overlap any module `N` of `G`. -/
 theorem isStrongModule_def (G : SimpleGraph V) (M : Set V) :
     IsStrongModule G M =
       (G.IsModule M ∧ ∀ ⦃N : Set V⦄, G.IsModule N → Disjoint M N ∨ M ⊆ N ∨ N ⊆ M) := rfl
+
 /-- Logical characterization of `PaperLib.SimpleGraph.IsStrongModule`. -/
 @[grind =] theorem isStrongModule_iff {G : SimpleGraph V} {M : Set V} :
     IsStrongModule G M ↔
@@ -184,6 +186,7 @@ theorem isMaximalModule_def (G : SimpleGraph V) (M : Set V) :
     IsMaximalModule G M =
       Maximal (fun N : Set V ↦ N.Nonempty ∧ G.IsModule N ∧ (N ≠ Set.univ ∨ Subsingleton V)) M :=
   rfl
+
 /-- Logical characterization of `PaperLib.SimpleGraph.IsMaximalModule`. -/
 @[grind =] theorem isMaximalModule_iff {G : SimpleGraph V} {M : Set V} :
     IsMaximalModule G M ↔
@@ -321,6 +324,7 @@ abbrev MaximalModuleSubtype (G : SimpleGraph V) : Type _ :=
 /-- Definitional expansion of `PaperLib.SimpleGraph.maximalModulePart`. -/
 theorem maximalModulePart_def (G : SimpleGraph V) :
     maximalModulePart G = fun m : MaximalModuleSubtype G ↦ m.1 := rfl
+
 /-- Evaluation of `PaperLib.SimpleGraph.maximalModulePart`. -/
 @[simp, grind =] theorem maximalModulePart_apply (G : SimpleGraph V)
     (m : MaximalModuleSubtype G) : maximalModulePart G m = m.1 := rfl
@@ -345,6 +349,7 @@ quotient of `G` by its maximal modules `PaperLib.SimpleGraph.maximalModulePart G
 /-- Definitional expansion of `PaperLib.SimpleGraph.skeleton`. -/
 theorem skeleton_def (G : SimpleGraph V) :
     skeleton G = G.modularQuotient (maximalModulePart G) := rfl
+
 /-- Adjacency characterization in `PaperLib.SimpleGraph.skeleton`. -/
 @[simp, grind =] theorem skeleton_adj {G : SimpleGraph V} {m₁ m₂ : MaximalModuleSubtype G} :
     (skeleton G).Adj m₁ m₂ ↔ m₁ ≠ m₂ ∧ ∃ u ∈ m₁.1, ∃ v ∈ m₂.1, G.Adj u v := Iff.rfl
@@ -441,6 +446,7 @@ isomorphic to `PaperLib.SimpleGraph.cliqueBlowup G w` for some everywhere-positi
 /-- Definitional expansion of `PaperLib.SimpleGraph.IsCliqueBlowup`. -/
 theorem isCliqueBlowup_def {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) :
     IsCliqueBlowup G H = (∃ w : V → ℕ, (∀ v, 1 ≤ w v) ∧ Nonempty (cliqueBlowup G w ≃g H)) := rfl
+
 /-- Logical characterization of `PaperLib.SimpleGraph.IsCliqueBlowup`. -/
 @[grind =] theorem isCliqueBlowup_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} :
     IsCliqueBlowup G H ↔ ∃ w : V → ℕ, (∀ v, 1 ≤ w v) ∧ Nonempty (cliqueBlowup G w ≃g H) := Iff.rfl

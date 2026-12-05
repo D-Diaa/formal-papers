@@ -34,54 +34,69 @@ variable {ι : Type u} {K : AbstractSimplicialComplex ι} {V : Set K.FacePair}
 def pivotPairs (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (p : ι) : Set K.FacePair :=
   {pair | p ∉ pair.1.1 ∧ (pair.2.1 : Set ι) = (pair.1.1 : Set ι) ∪ {p} ∧
     K.IsFieldCritical V pair.1 ∧ K.IsFieldCritical V pair.2}
+
 theorem pivotPairs_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (p : ι) :
     K.pivotPairs V p = {pair | p ∉ pair.1.1 ∧ (pair.2.1 : Set ι) = (pair.1.1 : Set ι) ∪ {p} ∧
       K.IsFieldCritical V pair.1 ∧ K.IsFieldCritical V pair.2} := rfl
+
 @[simp, grind =] theorem mem_pivotPairs_iff {p : ι} {pair : K.FacePair} :
     pair ∈ K.pivotPairs V p ↔ p ∉ pair.1.1 ∧ (pair.2.1 : Set ι) = (pair.1.1 : Set ι) ∪ {p} ∧
       K.IsFieldCritical V pair.1 ∧ K.IsFieldCritical V pair.2 := Iff.rfl
+
 /-- Characterization of `K.pivotPairs V p` via `insert p` under `[DecidableEq ι]`. -/
 theorem mem_pivotPairs_insert_iff [DecidableEq ι] {p : ι} {pair : K.FacePair} :
     pair ∈ K.pivotPairs V p ↔ p ∉ pair.1.1 ∧ pair.2.1 = insert p pair.1.1 ∧
       K.IsFieldCritical V pair.1 ∧ K.IsFieldCritical V pair.2 := by
   refine and_congr_right' (and_congr_left' ?_)
   rw [← Finset.coe_inj, Finset.coe_insert, Set.insert_eq, Set.union_comm]
+
 /-- Characterization of `K.pivotPairs V p` via `pair.1.1 ∪ {p}` under `[DecidableEq ι]`. -/
 theorem mem_pivotPairs_union_iff [DecidableEq ι] {p : ι} {pair : K.FacePair} :
     pair ∈ K.pivotPairs V p ↔ p ∉ pair.1.1 ∧ pair.2.1 = pair.1.1 ∪ {p} ∧
       K.IsFieldCritical V pair.1 ∧ K.IsFieldCritical V pair.2 := by
   refine and_congr_right' (and_congr_left' ?_)
   rw [← Finset.coe_inj, Finset.coe_union, Finset.coe_singleton]
+
 theorem mem_snd_of_mem_pivotPairs {p : ι} {α β : Face K} (h : (α, β) ∈ K.pivotPairs V p) :
     p ∈ β.1 := by have hp : p ∈ (β.1 : Set ι) := by rw [h.2.1]; exact Or.inr rfl
                   exact hp
+
 theorem subset_of_mem_pivotPairs {p : ι} {α β : Face K} (h : (α, β) ∈ K.pivotPairs V p) :
     α.1 ⊆ β.1 := by rw [← Finset.coe_subset, h.2.1]; exact Set.subset_union_left
+
 theorem card_snd_of_mem_pivotPairs {p : ι} {α β : Face K} (h : (α, β) ∈ K.pivotPairs V p) :
     β.1.card = α.1.card + 1 := by
   classical
   obtain ⟨hp, hins, _, _⟩ := (mem_pivotPairs_insert_iff (pair := (α, β))).mp h
   rw [hins, Finset.card_insert_of_notMem hp]
+
 /-- Existing pairs in `V` are disjoint from newly added pivot pairs `K.pivotPairs V p`. -/
 theorem disjoint_pivotPairs (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (p : ι) :
     Disjoint V (K.pivotPairs V p) :=
   Set.disjoint_left.mpr fun _ hxV hxp ↦ hxp.2.2.1.not_mem_left hxV
+
 /-- Single-vertex pivot extension `V ∪ K.pivotPairs V p` of a face-pair set `V` along `p`. -/
 def pivotStep (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (p : ι) : Set K.FacePair :=
   V ∪ K.pivotPairs V p
+
 theorem pivotStep_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (p : ι) :
     K.pivotStep V p = V ∪ K.pivotPairs V p := rfl
+
 @[simp, grind =] theorem mem_pivotStep_iff {p : ι} {pair : K.FacePair} :
     pair ∈ K.pivotStep V p ↔ pair ∈ V ∨ pair ∈ K.pivotPairs V p := Iff.rfl
+
 theorem subset_pivotStep (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) (p : ι) :
     V ⊆ K.pivotStep V p := Set.subset_union_left
+
 theorem pivotPairs_subset_pivotStep (K : AbstractSimplicialComplex ι) (V : Set K.FacePair)
     (p : ι) : K.pivotPairs V p ⊆ K.pivotStep V p := Set.subset_union_right
+
 private theorem not_mem_incident_of_pivot {p : ι} {x y : K.FacePair} {γ : Face K}
     (hx : x ∈ V) (hxγ : x.1 = γ ∨ x.2 = γ) (hy : y ∈ K.pivotPairs V p)
     (hyγ : y.1 = γ ∨ y.2 = γ) : False := by
   have hc : K.IsFieldCritical V γ := by rcases hyγ with rfl | rfl; exacts [hy.2.2.1, hy.2.2.2]
   rcases hxγ with rfl | rfl; exacts [hc.not_mem_left hx, hc.not_mem_right hx]
+
 /-- Extending a Forman discrete vector field `V` by a single vertex pivot `p` yields a discrete
 vector field `K.pivotStep V p`. -/
 theorem IsDiscreteVectorField.pivotStep (hV : K.IsDiscreteVectorField V) (p : ι) :
@@ -105,28 +120,37 @@ theorem IsDiscreteVectorField.pivotStep (hV : K.IsDiscreteVectorField V) (p : ι
         have heq : insert p x.1.1 = insert p y.1.1 := hinsx.symm.trans (h2.symm ▸ hinsy)
         simpa [Finset.erase_insert hpx, Finset.erase_insert hpy] using
           congrArg (fun s : Finset ι ↦ s.erase p) heq
+
 /-- Iterating `K.pivotStep` along any list of pivot vertices preserves `IsDiscreteVectorField`. -/
 theorem IsDiscreteVectorField.foldl_pivotStep (hV : K.IsDiscreteVectorField V) (ps : List ι) :
     K.IsDiscreteVectorField (ps.foldl K.pivotStep V) := by
   induction ps generalizing V with | nil => exact hV | cons p ps ih => exact ih (hV.pivotStep p)
+
 /-- Sequential vertex-pivot discrete vector field obtained by folding `K.pivotStep` from `∅` along
 an ordered list of pivot vertices `ps : List ι`. -/
 def sequentialPivot (K : AbstractSimplicialComplex ι) (ps : List ι) : Set K.FacePair :=
   ps.foldl K.pivotStep ∅
+
 theorem sequentialPivot_def (K : AbstractSimplicialComplex ι) (ps : List ι) :
     K.sequentialPivot ps = ps.foldl K.pivotStep ∅ := rfl
+
 @[simp, grind =] theorem sequentialPivot_nil (K : AbstractSimplicialComplex ι) :
     K.sequentialPivot [] = ∅ := rfl
+
 @[simp, grind =] theorem sequentialPivot_cons (K : AbstractSimplicialComplex ι) (p : ι)
     (ps : List ι) : K.sequentialPivot (p :: ps) = ps.foldl K.pivotStep (K.pivotStep ∅ p) := rfl
+
 theorem sequentialPivot_singleton (K : AbstractSimplicialComplex ι) (p : ι) :
     K.sequentialPivot [p] = K.pivotStep ∅ p := rfl
+
 theorem sequentialPivot_append (K : AbstractSimplicialComplex ι) (ps₁ ps₂ : List ι) :
     K.sequentialPivot (ps₁ ++ ps₂) = ps₂.foldl K.pivotStep (K.sequentialPivot ps₁) :=
   List.foldl_append
+
 theorem sequentialPivot_append_singleton (K : AbstractSimplicialComplex ι) (ps : List ι) (p : ι) :
     K.sequentialPivot (ps ++ [p]) = K.pivotStep (K.sequentialPivot ps) p := by
   rw [sequentialPivot_append, List.foldl_cons, List.foldl_nil]
+
 theorem subset_sequentialPivot_append (K : AbstractSimplicialComplex ι) (ps₁ ps₂ : List ι) :
     K.sequentialPivot ps₁ ⊆ K.sequentialPivot (ps₁ ++ ps₂) := by
   rw [sequentialPivot_append]; generalize K.sequentialPivot ps₁ = W
@@ -161,17 +185,20 @@ private theorem mem_of_mem_stepPairs {q : ℕ} {β₀ β₁ : K.RealizationCell 
     (P : K.Trajectory V β₀ β₁) {pair : K.FacePair} (hp : pair ∈ P.stepPairs) : pair ∈ V := by
   induction P with | nil => exact False.elim (List.not_mem_nil hp) | cons _ _ _ _ hpaired _ ih =>
     rcases List.mem_cons.mp hp with rfl | hrest; exacts [hpaired, ih hrest]
+
 private theorem stepPairs_zero_rel {q : ℕ} {β₀ β₁ : K.RealizationCell q}
     (P : K.Trajectory V β₀ β₁) (hpos : 0 < P.stepPairs.length) :
     (P.stepPairs[0]).1.1 ⊆ β₀.1.1 ∧ β₀.1.1.card = (P.stepPairs[0]).1.1.card + 1 ∧
       ((P.stepPairs[0]).1, β₀.1) ∉ V := by
   cases P with
   | nil => nomatch hpos | cons _ hs hc hu _ _ => exact ⟨hs, hc, hu⟩
+
 private theorem stepPairs_last_snd {q : ℕ} {β₀ β₁ : K.RealizationCell q}
     (P : K.Trajectory V β₀ β₁) (hpos : 0 < P.stepPairs.length) :
     (P.stepPairs[P.stepPairs.length - 1]).2 = β₁.1 := by
   induction P with | nil => nomatch hpos | cons _ _ _ _ _ r ih =>
     cases r with | nil => rfl | cons _ _ _ _ _ _ => exact ih (Nat.zero_lt_succ _)
+
 private theorem stepPairs_succ_rel {q : ℕ} {β₀ β₁ : K.RealizationCell q}
     (P : K.Trajectory V β₀ β₁) {i : ℕ} (hi : i + 1 < P.stepPairs.length) :
     (P.stepPairs[i + 1]).1.1 ⊆ (P.stepPairs[i]).2.1 ∧
@@ -183,6 +210,7 @@ private theorem stepPairs_succ_rel {q : ℕ} {β₀ β₁ : K.RealizationCell q}
     | zero => cases r with
       | nil => nomatch hi | cons _ hs hc hu _ _ => exact ⟨hs, hc, hu⟩
     | succ j => exact ih (Nat.succ_lt_succ_iff.mp hi)
+
 private theorem closed_stepPairs_cyclic_rel {q : ℕ} {β₀ : K.RealizationCell q}
     (P : K.Trajectory V β₀ β₀) (hr : 0 < P.stepPairs.length) (i : Fin P.stepPairs.length) :
     let j : ℕ := (i.1 + 1) % P.stepPairs.length
@@ -195,6 +223,7 @@ private theorem closed_stepPairs_cyclic_rel {q : ℕ} {β₀ : K.RealizationCell
   · have hi_eq : i.1 = P.stepPairs.length - 1 := by omega
     simp only [hi_eq, Nat.sub_add_cancel hr, Nat.mod_self, stepPairs_last_snd P hr]
     exact stepPairs_zero_rel P hr
+
 private theorem exists_stage_of_mem_take {ps : List ι} {k : ℕ} (hk : k ≤ ps.length)
     {pair : K.FacePair} (hmem : pair ∈ K.sequentialPivot (ps.take k)) :
     ∃ s : Fin ps.length, s.1 < k ∧
@@ -396,11 +425,14 @@ variable {ι : Type u} [DecidableEq ι] (K : AbstractSimplicialComplex ι) [Fint
 /-- Computable `Finset` of `V`-critical faces of `K` for `V : Finset K.FacePair`. -/
 def criticalFacesFinset (V : Finset K.FacePair) : Finset (Face K) :=
   Finset.univ.filter fun γ ↦ ∀ q ∈ V, q.1 ≠ γ ∧ q.2 ≠ γ
+
 theorem criticalFacesFinset_def (V : Finset K.FacePair) :
     K.criticalFacesFinset V = Finset.univ.filter fun γ ↦ ∀ q ∈ V, q.1 ≠ γ ∧ q.2 ≠ γ := rfl
+
 @[simp] theorem mem_criticalFacesFinset_iff {V : Finset K.FacePair} {γ : Face K} :
     γ ∈ K.criticalFacesFinset V ↔ K.IsFieldCritical (↑V : Set K.FacePair) γ := by
   rw [criticalFacesFinset_def, Finset.mem_filter, forall_ne_iff_isCritical]; simp
+
 @[simp] theorem coe_criticalFacesFinset (V : Finset K.FacePair) :
     (↑(K.criticalFacesFinset V) : Set (Face K)) = {γ | K.IsFieldCritical (↑V : Set K.FacePair) γ} :=
   Set.ext fun _ ↦ K.mem_criticalFacesFinset_iff
@@ -409,13 +441,16 @@ theorem criticalFacesFinset_def (V : Finset K.FacePair) :
 def pivotPairsFinset (V : Finset K.FacePair) (p : ι) : Finset K.FacePair :=
   (K.criticalFacesFinset V ×ˢ K.criticalFacesFinset V).filter fun pair ↦
     p ∉ pair.1.1 ∧ pair.2.1 = insert p pair.1.1
+
 theorem pivotPairsFinset_def (V : Finset K.FacePair) (p : ι) :
     K.pivotPairsFinset V p = (K.criticalFacesFinset V ×ˢ K.criticalFacesFinset V).filter
       fun pair ↦ p ∉ pair.1.1 ∧ pair.2.1 = insert p pair.1.1 := rfl
+
 @[simp] theorem mem_pivotPairsFinset_iff {V : Finset K.FacePair} {p : ι} {pair : K.FacePair} :
     pair ∈ K.pivotPairsFinset V p ↔ pair ∈ K.pivotPairs (↑V : Set K.FacePair) p := by
   rw [pivotPairsFinset_def, Finset.mem_filter, Finset.mem_product, mem_criticalFacesFinset_iff,
     mem_criticalFacesFinset_iff, mem_pivotPairs_insert_iff]; tauto
+
 @[simp] theorem coe_pivotPairsFinset (V : Finset K.FacePair) (p : ι) :
     (↑(K.pivotPairsFinset V p) : Set K.FacePair) = K.pivotPairs (↑V : Set K.FacePair) p :=
   Set.ext fun _ ↦ K.mem_pivotPairsFinset_iff
@@ -423,22 +458,29 @@ theorem pivotPairsFinset_def (V : Finset K.FacePair) (p : ι) :
 /-- Computable single-vertex `Finset` pivot extension `V ∪ K.pivotPairsFinset V p`. -/
 def pivotStepFinset (V : Finset K.FacePair) (p : ι) : Finset K.FacePair :=
   V ∪ K.pivotPairsFinset V p
+
 theorem pivotStepFinset_def (V : Finset K.FacePair) (p : ι) :
     K.pivotStepFinset V p = V ∪ K.pivotPairsFinset V p := rfl
+
 @[simp] theorem mem_pivotStepFinset_iff {V : Finset K.FacePair} {p : ι} {pair : K.FacePair} :
     pair ∈ K.pivotStepFinset V p ↔ pair ∈ K.pivotStep (↑V : Set K.FacePair) p := by
   simp [pivotStepFinset_def, pivotStep_def]
+
 @[simp] theorem coe_pivotStepFinset (V : Finset K.FacePair) (p : ι) :
     (↑(K.pivotStepFinset V p) : Set K.FacePair) = K.pivotStep (↑V : Set K.FacePair) p := by
   rw [pivotStepFinset_def, Finset.coe_union, coe_pivotPairsFinset, pivotStep_def]
 
 /-- Computable `Finset` sequential vertex-pivot vector field on a finite simplicial complex `K`. -/
 def sequentialPivotFinset (ps : List ι) : Finset K.FacePair := ps.foldl K.pivotStepFinset ∅
+
 theorem sequentialPivotFinset_def (ps : List ι) :
     K.sequentialPivotFinset ps = ps.foldl K.pivotStepFinset ∅ := rfl
+
 @[simp] theorem sequentialPivotFinset_nil : K.sequentialPivotFinset [] = ∅ := rfl
+
 @[simp] theorem sequentialPivotFinset_cons (p : ι) (ps : List ι) :
     K.sequentialPivotFinset (p :: ps) = ps.foldl K.pivotStepFinset (K.pivotStepFinset ∅ p) := rfl
+
 theorem sequentialPivotFinset_append (ps₁ ps₂ : List ι) :
     K.sequentialPivotFinset (ps₁ ++ ps₂) =
       ps₂.foldl K.pivotStepFinset (K.sequentialPivotFinset ps₁) := List.foldl_append
@@ -452,6 +494,7 @@ theorem sequentialPivotFinset_append (ps₁ ps₂ : List ι) :
   induction ps generalizing V with
   | nil => rfl
   | cons p ps ih => simp only [List.foldl_cons, ih, coe_pivotStepFinset]
+
 @[simp] theorem mem_sequentialPivotFinset_iff {ps : List ι} {pair : K.FacePair} :
     pair ∈ K.sequentialPivotFinset ps ↔ pair ∈ K.sequentialPivot ps := by
   rw [← Finset.mem_coe, coe_sequentialPivotFinset]

@@ -193,10 +193,13 @@ variable {F : Type u} [Field F] [TopologicalSpace F]
 @[expose] def eval (χ : SmoothMulChar F) (x : Fˣ) : ℂ := (χ.toMonoidHom x : ℂ)
 
 @[simp, grind =] lemma eval_one (χ : SmoothMulChar F) : χ.eval 1 = 1 := by simp [eval]
+
 @[simp, grind =] lemma eval_mul (χ : SmoothMulChar F) (x y : Fˣ) :
     χ.eval (x * y) = χ.eval x * χ.eval y := by simp [eval]
+
 @[simp, grind =] lemma eval_inv (χ : SmoothMulChar F) (x : Fˣ) :
     χ.eval x⁻¹ = (χ.eval x)⁻¹ := by simp [eval]
+
 @[simp, grind =] lemma eval_zpow (χ : SmoothMulChar F) (x : Fˣ) (n : ℤ) :
     χ.eval (x ^ n) = (χ.eval x) ^ n := by simp [eval]
 
@@ -222,8 +225,10 @@ theorem eval_ne_zero (χ : SmoothMulChar F) (x : Fˣ) : χ.eval x ≠ 0 :=
     rw [hker]; exact χ.isOpen_ker
 
 @[simp, grind =] lemma eval_one_char (x : Fˣ) : (SmoothMulChar.one F).eval x = 1 := rfl
+
 @[simp, grind =] lemma eval_mul_char [IsTopologicalRing F] (χ₁ χ₂ : SmoothMulChar F) (x : Fˣ) :
     (χ₁.mul χ₂).eval x = χ₁.eval x * χ₂.eval x := rfl
+
 @[simp, grind =] lemma eval_inv_char (χ : SmoothMulChar F) (x : Fˣ) :
     χ.inv.eval x = (χ.eval x)⁻¹ := by simp [eval, inv]
 

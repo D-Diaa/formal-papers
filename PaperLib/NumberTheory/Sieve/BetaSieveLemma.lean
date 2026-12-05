@@ -44,6 +44,7 @@ lemma isOneSidedSieveDimension_iff {P : ℕ} {g : ℕ → ℝ} {κ K : ℝ} :
       (∀ p ∈ P.primeFactors, 0 ≤ g p ∧ g p < 1) ∧ ∀ ⦃w z : ℝ⦄, 2 ≤ w → w ≤ z →
         (∏ p ∈ P.primeFactors.filter (fun p : ℕ ↦ w ≤ (p : ℝ) ∧ (p : ℝ) < z), (1 - g p)⁻¹) ≤
           K * (Real.log z / Real.log w) ^ κ := Iff.rfl
+
 /-- Unit-indicator density satisfies `Nat.IsOneSidedSieveDimension` for $\kappa > 0, K \ge 1$. -/
 lemma isOneSidedSieveDimension_ite_eq_one (P : ℕ) {κ K : ℝ} (hκ : 0 < κ) (hK : 1 ≤ K) :
     IsOneSidedSieveDimension P (fun d ↦ if d = 1 then 1 else 0) κ K := by
@@ -53,6 +54,7 @@ lemma isOneSidedSieveDimension_ite_eq_one (P : ℕ) {κ K : ℝ} (hκ : 0 < κ) 
       simp [(Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).ne_one]]
     exact one_le_mul_of_one_le_of_one_le hK (Real.one_le_rpow
       ((one_le_div (Real.log_pos (by linarith))).mpr (Real.log_le_log (by linarith) hwz)) hκ.le)
+
 /-- Satisfiability witness for `Nat.IsOneSidedSieveDimension`. -/
 lemma exists_isOneSidedSieveDimension (P : ℕ) :
     ∃ (g : ℕ → ℝ) (κ K : ℝ), IsOneSidedSieveDimension P g κ K :=
@@ -81,10 +83,12 @@ lemma isOneSidedSieveDimension_two_half :
     split_ifs
     · rw [Finset.prod_singleton, Real.rpow_one]; simp only [g]; norm_num; linarith
     · rw [Finset.prod_empty, Real.rpow_one]; linarith
+
 /-- Zero function fails `Nat.IsOneSidedSieveDimension`. -/
 lemma not_isOneSidedSieveDimension_zero (P : ℕ) (κ K : ℝ) :
     ¬ IsOneSidedSieveDimension P (fun _ ↦ 0) κ K :=
   fun h ↦ not_isMultiplicativeOnDivisors_zero P h.2.2.1
+
 /-- Non-tautology witness for `Nat.IsOneSidedSieveDimension`. -/
 lemma exists_not_isOneSidedSieveDimension (P : ℕ) (κ K : ℝ) :
     ∃ g : ℕ → ℝ, ¬ IsOneSidedSieveDimension P g κ K :=

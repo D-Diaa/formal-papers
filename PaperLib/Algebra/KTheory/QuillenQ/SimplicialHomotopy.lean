@@ -167,26 +167,34 @@ section SimplicialHomotopy
 
 /-- Initial `0`-simplex `0` of `nerve (ULift (Fin 2))`. -/
 def intervalVertex₀ : (CategoryTheory.nerve (ULift.{w} (Fin 2))) _⦋0⦌ := nervePt (ULift.up 0)
+
 /-- Terminal `0`-simplex `1` of `nerve (ULift (Fin 2))`. -/
 def intervalVertex₁ : (CategoryTheory.nerve (ULift.{w} (Fin 2))) _⦋0⦌ := nervePt (ULift.up 1)
+
 /-- Vertex `0` inclusion `X ⟶ nerve (ULift (Fin 2)) ⨯ X` in `SSet`. -/
 def vertexInclusion₀ (X : SSet.{w}) : X ⟶ CategoryTheory.nerve (ULift.{w} (Fin 2)) ⨯ X :=
   Limits.prod.lift (SSet.const intervalVertex₀) (𝟙 X)
+
 /-- Vertex `1` inclusion `X ⟶ nerve (ULift (Fin 2)) ⨯ X` in `SSet`. -/
 def vertexInclusion₁ (X : SSet.{w}) : X ⟶ CategoryTheory.nerve (ULift.{w} (Fin 2)) ⨯ X :=
   Limits.prod.lift (SSet.const intervalVertex₁) (𝟙 X)
 
 @[simp, reassoc] theorem vertexInclusion₀_fst (X : SSet.{w}) :
     vertexInclusion₀ X ≫ Limits.prod.fst = SSet.const intervalVertex₀ := Limits.prod.lift_fst _ _
+
 @[simp, reassoc] theorem vertexInclusion₀_snd (X : SSet.{w}) :
     vertexInclusion₀ X ≫ Limits.prod.snd = 𝟙 X := Limits.prod.lift_snd _ _
+
 @[simp, reassoc] theorem vertexInclusion₁_fst (X : SSet.{w}) :
     vertexInclusion₁ X ≫ Limits.prod.fst = SSet.const intervalVertex₁ := Limits.prod.lift_fst _ _
+
 @[simp, reassoc] theorem vertexInclusion₁_snd (X : SSet.{w}) :
     vertexInclusion₁ X ≫ Limits.prod.snd = 𝟙 X := Limits.prod.lift_snd _ _
+
 @[simp, reassoc] theorem vertexInclusion₀_prodMap {X X' : SSet.{w}} (p : X' ⟶ X) :
     vertexInclusion₀ X' ≫ Limits.prod.map (𝟙 _) p = p ≫ vertexInclusion₀ X :=
   Limits.prod.hom_ext (by simp [vertexInclusion₀]) (by simp [vertexInclusion₀])
+
 @[simp, reassoc] theorem vertexInclusion₁_prodMap {X X' : SSet.{w}} (p : X' ⟶ X) :
     vertexInclusion₁ X' ≫ Limits.prod.map (𝟙 _) p = p ≫ vertexInclusion₁ X :=
   Limits.prod.hom_ext (by simp [vertexInclusion₁]) (by simp [vertexInclusion₁])
@@ -713,9 +721,11 @@ def mapQuillenQ {E : TauCeti.ExactStructure C} {E' : TauCeti.ExactStructure D}
 @[simp] theorem mapQuillenQ_obj {E : TauCeti.ExactStructure C} {E' : TauCeti.ExactStructure D}
     {F : C ⥤ D} [F.Additive] (hF : E.IsConflationExact E' F) (X : QuillenQ E) :
     (mapQuillenQ hF).obj X = QuillenQ.mkObj E' (F.obj X.obj) := by rfl
+
 @[simp] theorem mapQuillenQ_homMk {E : TauCeti.ExactStructure C} {E' : TauCeti.ExactStructure D}
     {F : C ⥤ D} [F.Additive] (hF : E.IsConflationExact E' F) {X Y : C} (R : QuillenRoof E X Y) :
     (mapQuillenQ hF).map (QuillenQ.homMk R) = QuillenQ.homMk (mapQuillenRoof hF R) := by rfl
+
 @[simp] theorem mapQuillenQ_inflationHom {E : TauCeti.ExactStructure C}
     {E' : TauCeti.ExactStructure D} {F : C ⥤ D} [F.Additive] (hF : E.IsConflationExact E' F)
     {X Y : C} (i : X ⟶ Y) (hi : E.IsInflation i) :
@@ -724,6 +734,7 @@ def mapQuillenQ {E : TauCeti.ExactStructure C} {E' : TauCeti.ExactStructure D}
   (QuillenQ.homMk_eq_homMk_iff _ _).mpr
     ⟨{ iso := Iso.refl (F.obj X), defl_comm := (Category.id_comp _).trans (F.map_id X).symm,
        infl_comm := Category.id_comp (F.map i) }⟩
+
 @[simp] theorem mapQuillenQ_deflationHom {E : TauCeti.ExactStructure C}
     {E' : TauCeti.ExactStructure D} {F : C ⥤ D} [F.Additive] (hF : E.IsConflationExact E' F)
     {X Y : C} (p : Y ⟶ X) (hp : E.IsDeflation p) :
@@ -814,9 +825,11 @@ def quillenQNerveHomotopyOfNatIso {C₁ C₂ : Type u} [Category.{v} C₁] [Cate
 structure InflationSubcat (E : TauCeti.ExactStructure C) : Type u₁ where
   /-- Underlying object of `C`. -/
   obj : C
+
 /-- Construct an object of `InflationSubcat E`. -/
 @[expose, simps]
 def mkInflationSubcatObj (E : TauCeti.ExactStructure C) (X : C) : InflationSubcat E := ⟨X⟩
+
 /-- Zero object of `InflationSubcat E`. -/
 @[expose, simps]
 def zeroInflationSubcatObj (E : TauCeti.ExactStructure C) : InflationSubcat E := ⟨0⟩
@@ -855,9 +868,11 @@ def zeroConeInflationNerveHomotopy (E : TauCeti.ExactStructure C) :
 structure DeflationOpSubcat (E : TauCeti.ExactStructure C) : Type u₁ where
   /-- Underlying object of `C`. -/
   obj : C
+
 /-- Construct an object of `DeflationOpSubcat E`. -/
 @[expose, simps] def mkDeflationOpSubcatObj (E : TauCeti.ExactStructure C) (X : C) :
     DeflationOpSubcat E := ⟨X⟩
+
 /-- Zero object of `DeflationOpSubcat E`. -/
 @[expose, simps]
 def zeroDeflationOpSubcatObj (E : TauCeti.ExactStructure C) : DeflationOpSubcat E := ⟨0⟩
@@ -973,19 +988,24 @@ inductive OneObjectZeroCat : Type u
 
 instance instSubsingletonOneObjectZeroCat : Subsingleton OneObjectZeroCat.{u} :=
   ⟨fun | .pt, .pt => rfl⟩
+
 instance instCategoryOneObjectZeroCat : Category.{u} OneObjectZeroCat.{u} where
   Hom _ _ := PUnit.{u + 1}
   id _ := PUnit.unit
   comp _ _ := PUnit.unit
+
 instance instUniqueHomOneObjectZeroCat (X Y : OneObjectZeroCat.{u}) : Unique (X ⟶ Y) :=
   inferInstanceAs (Unique PUnit.{u + 1})
+
 instance instPreadditiveOneObjectZeroCat : Preadditive OneObjectZeroCat.{u} where
   homGroup _ _ := inferInstanceAs (AddCommGroup PUnit.{u + 1})
   add_comp _ _ _ _ _ _ := by rfl
   comp_add _ _ _ _ _ _ := by rfl
+
 instance instHasZeroObjectOneObjectZeroCat : HasZeroObject OneObjectZeroCat.{u} :=
   ⟨⟨OneObjectZeroCat.pt, ⟨fun _ ↦ ⟨⟨PUnit.unit⟩, fun _ ↦ rfl⟩,
     fun _ ↦ ⟨⟨PUnit.unit⟩, fun _ ↦ rfl⟩⟩⟩⟩
+
 instance instHasBinaryBiproductsOneObjectZeroCat : HasBinaryBiproducts OneObjectZeroCat.{u} :=
   HasBinaryBiproducts.mk fun {_ _} ↦
     ⟨⟨{ bicone := { pt := OneObjectZeroCat.pt, fst := PUnit.unit, snd := PUnit.unit,
@@ -1216,6 +1236,7 @@ section FGModuleInt
 
 /-- Regular rank-one module `ℤ` in `FGModuleCat.{0} ℤ`. -/
 def fgModuleIntUnit : FGModuleCat.{0} ℤ := FGModuleCat.of ℤ ℤ
+
 local instance instNontrivialFgModuleIntUnit : Nontrivial fgModuleIntUnit :=
   inferInstanceAs (Nontrivial ℤ)
 

@@ -38,45 +38,63 @@ namespace ProbabilityTheory
 
 /-- The $d$-dimensional discrete torus $(\mathbb{Z}/n\mathbb{Z})^d$. -/
 public abbrev DiscreteTorus (d n : ℕ) : Type := Fin d → ZMod n
+
 /-- Sites of the $d$-dimensional integer lattice $\mathbb{Z}^d$. -/
 public abbrev LatticeSite (d : ℕ) : Type := Fin d → ℤ
+
 /-- Exclusion configurations on the discrete torus $\mathbb{T}_n^d$. -/
 public abbrev TorusConfig (d n : ℕ) : Type := DiscreteTorus d n → Bool
+
 /-- Exclusion configurations on the infinite lattice $\mathbb{Z}^d$. -/
 public abbrev LatticeConfig (d : ℕ) : Type := LatticeSite d → Bool
 
 /-- Real-valued occupation indicator (`true ↦ 1`, `false ↦ 0`). -/
 def occ (b : Bool) : ℝ := if b then 1 else 0
+
 theorem occ_def : occ = fun b ↦ if b then (1 : ℝ) else 0 := rfl
+
 @[simp] theorem occ_true : occ true = 1 := rfl
+
 @[simp] theorem occ_false : occ false = 0 := rfl
+
 theorem occ_nonneg (b : Bool) : 0 ≤ occ b := by cases b <;> norm_num [occ]
+
 theorem occ_le_one (b : Bool) : occ b ≤ 1 := by cases b <;> norm_num [occ]
+
 @[simp] theorem occ_sq (b : Bool) : occ b * occ b = occ b := by cases b <;> norm_num [occ]
+
 @[simp] theorem occ_mul_one_sub (b : Bool) : occ b * (1 - occ b) = 0 := by
   cases b <;> norm_num [occ]
 
 /-- Canonical $j$-th unit vector $e_j \in \mathbb{Z}^d$. -/
 def latticeUnit (d : ℕ) (j : Fin d) : LatticeSite d := Pi.single j (1 : ℤ)
+
 theorem latticeUnit_def (d : ℕ) (j : Fin d) : latticeUnit d j = Pi.single j (1 : ℤ) := rfl
+
 @[simp] theorem latticeUnit_apply (d : ℕ) (j i : Fin d) :
     latticeUnit d j i = if i = j then 1 else 0 := by simp [latticeUnit, Pi.single_apply]
 
 /-- Canonical $j$-th unit vector $e_j \in \mathbb{T}_n^d$. -/
 def torusUnit (d n : ℕ) (j : Fin d) : DiscreteTorus d n := Pi.single j (1 : ZMod n)
+
 theorem torusUnit_def (d n : ℕ) (j : Fin d) : torusUnit d n j = Pi.single j (1 : ZMod n) := rfl
+
 @[simp] theorem torusUnit_apply (d n : ℕ) (j i : Fin d) :
     torusUnit d n j i = if i = j then 1 else 0 := by simp [torusUnit, Pi.single_apply]
 
 /-- Spatial translation $\tau_x \eta(z) = \eta(x + z)$ on $\mathbb{Z}^d$. -/
 def latticeConfigShift {d : ℕ} (x : LatticeSite d) (η : LatticeConfig d) : LatticeConfig d :=
   fun z ↦ η (x + z)
+
 theorem latticeConfigShift_def {d : ℕ} (x : LatticeSite d) (η : LatticeConfig d) :
     latticeConfigShift x η = fun z ↦ η (x + z) := rfl
+
 @[simp] theorem latticeConfigShift_apply {d : ℕ} (x : LatticeSite d) (η : LatticeConfig d)
     (z : LatticeSite d) : latticeConfigShift x η z = η (x + z) := rfl
+
 @[simp] theorem latticeConfigShift_zero {d : ℕ} (η : LatticeConfig d) :
     latticeConfigShift (0 : LatticeSite d) η = η := by funext z; simp [latticeConfigShift]
+
 theorem latticeConfigShift_add {d : ℕ} (x y : LatticeSite d) (η : LatticeConfig d) :
     latticeConfigShift x (latticeConfigShift y η) = latticeConfigShift (y + x) η := by
   funext z; simp [latticeConfigShift, add_assoc]
@@ -84,15 +102,20 @@ theorem latticeConfigShift_add {d : ℕ} (x y : LatticeSite d) (η : LatticeConf
 /-- Spatial translation $\tau_x \eta(z) = \eta(x + z)$ on $\mathbb{T}_n^d$. -/
 def torusShift {d n : ℕ} (x : DiscreteTorus d n) (η : TorusConfig d n) : TorusConfig d n :=
   fun z ↦ η (x + z)
+
 theorem torusShift_def {d n : ℕ} (x : DiscreteTorus d n) (η : TorusConfig d n) :
     torusShift x η = fun z ↦ η (x + z) := rfl
+
 @[simp] theorem torusShift_apply {d n : ℕ} (x : DiscreteTorus d n) (η : TorusConfig d n)
     (z : DiscreteTorus d n) : torusShift x η z = η (x + z) := rfl
+
 @[simp] theorem torusShift_zero {d n : ℕ} (η : TorusConfig d n) :
     torusShift (0 : DiscreteTorus d n) η = η := by funext z; simp [torusShift]
+
 theorem torusShift_add {d n : ℕ} (x y : DiscreteTorus d n) (η : TorusConfig d n) :
     torusShift x (torusShift y η) = torusShift (y + x) η := by
   funext z; simp [torusShift, add_assoc]
+
 theorem torusShift_bijective {d n : ℕ} (x : DiscreteTorus d n) :
     Function.Bijective (torusShift (d := d) (n := n) x) :=
   Function.bijective_iff_has_inverse.mpr ⟨torusShift (-x),
@@ -101,21 +124,29 @@ theorem torusShift_bijective {d n : ℕ} (x : DiscreteTorus d n) :
 /-- Kawasaki exchange swapping the occupation states at sites `x` and `y`. -/
 def siteSwap {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) : α → Bool :=
   fun z ↦ if z = x then η y else if z = y then η x else η z
+
 theorem siteSwap_def {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) :
     siteSwap x y η = fun z ↦ if z = x then η y else if z = y then η x else η z := rfl
+
 theorem siteSwap_apply {α : Type*} [DecidableEq α] (x y z : α) (η : α → Bool) :
     siteSwap x y η z = if z = x then η y else if z = y then η x else η z := rfl
+
 @[simp] theorem siteSwap_apply_left {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) :
     siteSwap x y η x = η y := by simp [siteSwap]
+
 @[simp] theorem siteSwap_apply_right {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) :
     siteSwap x y η y = η x := by by_cases h : y = x <;> simp [siteSwap, h]
+
 theorem siteSwap_apply_of_ne {α : Type*} [DecidableEq α] {x y z : α} (hzx : z ≠ x)
     (hzy : z ≠ y) (η : α → Bool) : siteSwap x y η z = η z := by simp [siteSwap, hzx, hzy]
+
 @[simp] theorem siteSwap_self {α : Type*} [DecidableEq α] (x : α) (η : α → Bool) :
     siteSwap x x η = η := by funext z; by_cases h : z = x <;> simp [siteSwap, h]
+
 theorem siteSwap_comm {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) :
     siteSwap x y η = siteSwap y x η := by
   funext z; by_cases hzx : z = x <;> by_cases hzy : z = y <;> simp_all [siteSwap]
+
 @[simp] theorem siteSwap_involutive {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) :
     siteSwap x y (siteSwap x y η) = η := by
   funext z; by_cases hzx : z = x
@@ -123,9 +154,11 @@ theorem siteSwap_comm {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool
   · by_cases hzy : z = y
     · subst hzy; simp
     · simp [siteSwap, hzx, hzy]
+
 theorem siteSwap_bijective {α : Type*} [DecidableEq α] (x y : α) :
     Function.Bijective (siteSwap x y) :=
   (Function.involutive_iff_iter_2_eq_id.mpr (funext (siteSwap_involutive x y))).bijective
+
 private theorem siteSwap_eq_comp_swap {α : Type*} [DecidableEq α] (x y : α) (η : α → Bool) :
     siteSwap x y η = fun z ↦ η (Equiv.swap x y z) := by
   funext z; by_cases hzx : z = x
@@ -133,21 +166,27 @@ private theorem siteSwap_eq_comp_swap {α : Type*} [DecidableEq α] (x y : α) (
   · by_cases hzy : z = y
     · subst hzy; simp
     · simp [siteSwap, hzx, hzy, Equiv.swap_apply_of_ne_of_ne hzx hzy]
+
 theorem siteSwap_preserves_mass {α : Type*} [DecidableEq α] [Fintype α] (x y : α)
     (η : α → Bool) : ∑ z : α, occ (siteSwap x y η z) = ∑ z : α, occ (η z) := by
   rw [siteSwap_eq_comp_swap]; exact Fintype.sum_equiv (Equiv.swap x y) _ _ (fun _ ↦ rfl)
 
 /-- Periodic projection $\mathbb{Z}^d \to \mathbb{T}_n^d$ reducing each coordinate modulo $n$. -/
 def wrapTorusSite {d n : ℕ} (z : LatticeSite d) : DiscreteTorus d n := fun i ↦ (z i : ZMod n)
+
 theorem wrapTorusSite_def {d n : ℕ} (z : LatticeSite d) :
     wrapTorusSite (n := n) z = fun i ↦ (z i : ZMod n) := rfl
+
 @[simp] theorem wrapTorusSite_apply {d n : ℕ} (z : LatticeSite d) (i : Fin d) :
     wrapTorusSite (n := n) z i = (z i : ZMod n) := rfl
+
 @[simp] theorem wrapTorusSite_zero {d n : ℕ} : wrapTorusSite (d := d) (n := n) 0 = 0 := by
   funext i; simp [wrapTorusSite]
+
 theorem wrapTorusSite_add {d n : ℕ} (x y : LatticeSite d) :
     wrapTorusSite (n := n) (x + y) = wrapTorusSite x + wrapTorusSite y := by
   funext i; simp [wrapTorusSite]
+
 @[simp] theorem wrapTorusSite_latticeUnit {d n : ℕ} (j : Fin d) :
     wrapTorusSite (n := n) (latticeUnit d j) = torusUnit d n j := by
   funext i; by_cases h : i = j <;> simp [wrapTorusSite, h]
@@ -155,10 +194,13 @@ theorem wrapTorusSite_add {d n : ℕ} (x y : LatticeSite d) :
 /-- Periodic lift of a torus configuration $\eta \in \{0,1\}^{\mathbb{T}_n^d}$ to $\mathbb{Z}^d$. -/
 def liftTorusConfig {d n : ℕ} (η : TorusConfig d n) : LatticeConfig d :=
   fun z ↦ η (wrapTorusSite z)
+
 theorem liftTorusConfig_def {d n : ℕ} (η : TorusConfig d n) :
     liftTorusConfig η = fun z ↦ η (wrapTorusSite z) := rfl
+
 @[simp] theorem liftTorusConfig_apply {d n : ℕ} (η : TorusConfig d n) (z : LatticeSite d) :
     liftTorusConfig η z = η (wrapTorusSite z) := rfl
+
 theorem liftTorusConfig_torusShift {d n : ℕ} (x : LatticeSite d) (η : TorusConfig d n) :
     liftTorusConfig (torusShift (wrapTorusSite x) η) =
       latticeConfigShift x (liftTorusConfig η) := by
@@ -183,62 +225,88 @@ namespace CylinderFun
 
 instance instCoeFun {d : ℕ} : CoeFun (CylinderFun d) (fun _ ↦ LatticeConfig d → ℝ) :=
   ⟨CylinderFun.toFun⟩
+
 @[simp] theorem coe_mk {d : ℕ} (f : LatticeConfig d → ℝ) (S : Finset (LatticeSite d))
     (hS : ∀ η ξ, (∀ z ∈ S, η z = ξ z) → f η = f ξ) (η : LatticeConfig d) :
     (⟨f, S, hS⟩ : CylinderFun d) η = f η := rfl
+
 theorem eval_eq_of_eq_on_support {d : ℕ} (h : CylinderFun d) {η ξ : LatticeConfig d}
     (heq : ∀ z ∈ h.support, η z = ξ z) : h η = h ξ := h.depends_only η ξ heq
 
 /-- Constant cylinder function with empty support. -/
 def const {d : ℕ} (c : ℝ) : CylinderFun d := ⟨fun _ ↦ c, ∅, fun _ _ _ ↦ rfl⟩
+
 @[simp] theorem const_apply {d : ℕ} (c : ℝ) (η : LatticeConfig d) : const c η = c := rfl
+
 @[simp] theorem const_support {d : ℕ} (c : ℝ) : (const (d := d) c).support = ∅ := rfl
 
 /-- Single-site occupation cylinder function `η ↦ occ (η z)`. -/
 def occAt {d : ℕ} (z : LatticeSite d) : CylinderFun d :=
   ⟨fun η ↦ occ (η z), {z}, fun _ _ h ↦ by simp [h z (Finset.mem_singleton_self z)]⟩
+
 @[simp] theorem occAt_apply {d : ℕ} (z : LatticeSite d) (η : LatticeConfig d) :
     occAt z η = occ (η z) := rfl
+
 @[simp] theorem occAt_support {d : ℕ} (z : LatticeSite d) : (occAt z).support = {z} := rfl
 
 instance instZero {d : ℕ} : Zero (CylinderFun d) := ⟨const 0⟩
+
 @[simp] theorem zero_apply {d : ℕ} (η : LatticeConfig d) : (0 : CylinderFun d) η = 0 := rfl
+
 @[simp] theorem zero_support {d : ℕ} : (0 : CylinderFun d).support = ∅ := rfl
+
 instance instOne {d : ℕ} : One (CylinderFun d) := ⟨const 1⟩
+
 @[simp] theorem one_apply {d : ℕ} (η : LatticeConfig d) : (1 : CylinderFun d) η = 1 := rfl
+
 @[simp] theorem one_support {d : ℕ} : (1 : CylinderFun d).support = ∅ := rfl
+
 instance instAdd {d : ℕ} : Add (CylinderFun d) :=
   ⟨fun f g ↦ ⟨fun η ↦ f η + g η, f.support ∪ g.support, fun η ξ h ↦ by
     rw [f.depends_only η ξ (fun z hz ↦ h z (Finset.mem_union_left _ hz)),
       g.depends_only η ξ (fun z hz ↦ h z (Finset.mem_union_right _ hz))]⟩⟩
+
 @[simp] theorem add_apply {d : ℕ} (f g : CylinderFun d) (η : LatticeConfig d) :
     (f + g) η = f η + g η := rfl
+
 @[simp] theorem add_support {d : ℕ} (f g : CylinderFun d) :
     (f + g).support = f.support ∪ g.support := rfl
+
 instance instNeg {d : ℕ} : Neg (CylinderFun d) :=
   ⟨fun f ↦ ⟨fun η ↦ -f η, f.support, fun η ξ h ↦ by rw [f.depends_only η ξ h]⟩⟩
+
 @[simp] theorem neg_apply {d : ℕ} (f : CylinderFun d) (η : LatticeConfig d) : (-f) η = -f η := rfl
+
 @[simp] theorem neg_support {d : ℕ} (f : CylinderFun d) : (-f).support = f.support := rfl
+
 instance instSub {d : ℕ} : Sub (CylinderFun d) :=
   ⟨fun f g ↦ ⟨fun η ↦ f η - g η, f.support ∪ g.support, fun η ξ h ↦ by
     rw [f.depends_only η ξ (fun z hz ↦ h z (Finset.mem_union_left _ hz)),
       g.depends_only η ξ (fun z hz ↦ h z (Finset.mem_union_right _ hz))]⟩⟩
+
 @[simp] theorem sub_apply {d : ℕ} (f g : CylinderFun d) (η : LatticeConfig d) :
     (f - g) η = f η - g η := rfl
+
 @[simp] theorem sub_support {d : ℕ} (f g : CylinderFun d) :
     (f - g).support = f.support ∪ g.support := rfl
+
 instance instSMul {d : ℕ} : SMul ℝ (CylinderFun d) :=
   ⟨fun c f ↦ ⟨fun η ↦ c * f η, f.support, fun η ξ h ↦ by rw [f.depends_only η ξ h]⟩⟩
+
 @[simp] theorem smul_apply {d : ℕ} (c : ℝ) (f : CylinderFun d) (η : LatticeConfig d) :
     (c • f) η = c * f η := rfl
+
 @[simp] theorem smul_support {d : ℕ} (c : ℝ) (f : CylinderFun d) :
     (c • f).support = f.support := rfl
+
 instance instMul {d : ℕ} : Mul (CylinderFun d) :=
   ⟨fun f g ↦ ⟨fun η ↦ f η * g η, f.support ∪ g.support, fun η ξ h ↦ by
     rw [f.depends_only η ξ (fun z hz ↦ h z (Finset.mem_union_left _ hz)),
       g.depends_only η ξ (fun z hz ↦ h z (Finset.mem_union_right _ hz))]⟩⟩
+
 @[simp] theorem mul_apply {d : ℕ} (f g : CylinderFun d) (η : LatticeConfig d) :
     (f * g) η = f η * g η := rfl
+
 @[simp] theorem mul_support {d : ℕ} (f g : CylinderFun d) :
     (f * g).support = f.support ∪ g.support := rfl
 
@@ -247,13 +315,16 @@ def shift {d : ℕ} (x : LatticeSite d) (h : CylinderFun d) : CylinderFun d :=
   ⟨fun η ↦ h (latticeConfigShift x η), h.support.image (fun z ↦ x + z), fun η ξ heq ↦
     h.depends_only (latticeConfigShift x η) (latticeConfigShift x ξ) fun z hz ↦
       heq (x + z) (Finset.mem_image_of_mem _ hz)⟩
+
 @[simp] theorem shift_apply {d : ℕ} (x : LatticeSite d) (h : CylinderFun d)
     (η : LatticeConfig d) : h.shift x η = h (latticeConfigShift x η) := rfl
+
 @[simp] theorem shift_support {d : ℕ} (x : LatticeSite d) (h : CylinderFun d) :
     (h.shift x).support = h.support.image (fun z ↦ x + z) := rfl
 
 /-- Evaluation of a cylinder function on a torus configuration via periodic lift. -/
 def evalTorus {d n : ℕ} (h : CylinderFun d) (η : TorusConfig d n) : ℝ := h (liftTorusConfig η)
+
 theorem evalTorus_def {d n : ℕ} (h : CylinderFun d) (η : TorusConfig d n) :
     h.evalTorus η = h (liftTorusConfig η) := rfl
 
@@ -271,11 +342,15 @@ end CylinderFun
 
 /-- Single-site Bernoulli weight $\alpha$ (occupied) or $1 - \alpha$ (empty). -/
 def boolSiteBernoulliWeight (α : ℝ) (b : Bool) : ℝ := if b then α else 1 - α
+
 theorem boolSiteBernoulliWeight_def (α : ℝ) (b : Bool) :
     boolSiteBernoulliWeight α b = if b then α else 1 - α := rfl
+
 @[simp] theorem boolSiteBernoulliWeight_true (α : ℝ) : boolSiteBernoulliWeight α true = α := rfl
+
 @[simp] theorem boolSiteBernoulliWeight_false (α : ℝ) :
     boolSiteBernoulliWeight α false = 1 - α := rfl
+
 theorem boolSiteBernoulliWeight_nonneg {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (b : Bool) :
     0 ≤ boolSiteBernoulliWeight α b := by
   cases b <;> simp [boolSiteBernoulliWeight] <;> linarith [hα.1, hα.2]
@@ -283,11 +358,14 @@ theorem boolSiteBernoulliWeight_nonneg {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ
 /-- Product Bernoulli weight over a finite subset `S ⊆ ℤ^d`. -/
 def bernoulliBoxWeight {d : ℕ} (S : Finset (LatticeSite d)) (α : ℝ) (σ : S → Bool) : ℝ :=
   ∏ z : S, boolSiteBernoulliWeight α (σ z)
+
 theorem bernoulliBoxWeight_def {d : ℕ} (S : Finset (LatticeSite d)) (α : ℝ) (σ : S → Bool) :
     bernoulliBoxWeight S α σ = ∏ z : S, boolSiteBernoulliWeight α (σ z) := rfl
+
 theorem bernoulliBoxWeight_nonneg {d : ℕ} (S : Finset (LatticeSite d)) {α : ℝ}
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (σ : S → Bool) : 0 ≤ bernoulliBoxWeight S α σ :=
   Finset.prod_nonneg (fun z _ ↦ boolSiteBernoulliWeight_nonneg hα (σ z))
+
 theorem sum_bernoulliBoxWeight {d : ℕ} (S : Finset (LatticeSite d)) (α : ℝ) :
     ∑ σ : S → Bool, bernoulliBoxWeight S α σ = 1 := by
   simp only [bernoulliBoxWeight_def]; rw [← Fintype.prod_sum]; simp [boolSiteBernoulliWeight]
@@ -295,8 +373,10 @@ theorem sum_bernoulliBoxWeight {d : ℕ} (S : Finset (LatticeSite d)) (α : ℝ)
 /-- Extend a finite-box configuration `σ : S → Bool` by `false` outside `S`. -/
 def extendBoxConfig {d : ℕ} (S : Finset (LatticeSite d)) (σ : S → Bool) : LatticeConfig d :=
   fun z ↦ if hz : z ∈ S then σ ⟨z, hz⟩ else false
+
 theorem extendBoxConfig_def {d : ℕ} (S : Finset (LatticeSite d)) (σ : S → Bool) :
     extendBoxConfig S σ = fun z ↦ if hz : z ∈ S then σ ⟨z, hz⟩ else false := rfl
+
 @[simp] theorem extendBoxConfig_of_mem {d : ℕ} {S : Finset (LatticeSite d)} (σ : S → Bool)
     {z : LatticeSite d} (hz : z ∈ S) : extendBoxConfig S σ z = σ ⟨z, hz⟩ := by
   simp [extendBoxConfig, hz]
@@ -304,6 +384,7 @@ theorem extendBoxConfig_def {d : ℕ} (S : Finset (LatticeSite d)) (σ : S → B
 /-- Bernoulli product expectation $\mathbb{E}_{\nu_\alpha}[h]$ of a cylinder function. -/
 def bernoulliExpectation {d : ℕ} (h : CylinderFun d) (α : ℝ) : ℝ :=
   ∑ σ : h.support → Bool, bernoulliBoxWeight h.support α σ * h (extendBoxConfig h.support σ)
+
 theorem bernoulliExpectation_def {d : ℕ} (h : CylinderFun d) (α : ℝ) :
     bernoulliExpectation h α =
       ∑ σ : h.support → Bool,
@@ -520,6 +601,7 @@ def IsGeneralGradientCond {d : ℕ} (rate : Fin d → CylinderFun d)
     (h : Fin d → Fin d → CylinderFun d) : Prop :=
   ∀ j η, rate j η * (occ (η (latticeUnit d j)) - occ (η 0)) =
     ∑ k : Fin d, (h j k (latticeConfigShift (latticeUnit d k) η) - h j k η)
+
 theorem isGeneralGradientCond_def {d : ℕ} (rate : Fin d → CylinderFun d)
     (h : Fin d → Fin d → CylinderFun d) :
     IsGeneralGradientCond rate h =
@@ -536,9 +618,12 @@ theorem GradientExclusionProcess.isGeneralGradientCond {d : ℕ}
 
 /-- Static compressibility $\chi(\alpha) = \alpha(1 - \alpha)$ of Bernoulli exclusion measures. -/
 def staticCompressibility (α : ℝ) : ℝ := α * (1 - α)
+
 theorem staticCompressibility_def (α : ℝ) : staticCompressibility α = α * (1 - α) := rfl
+
 theorem staticCompressibility_pos_of_mem_Ioo {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
     0 < staticCompressibility α := mul_pos hα.1 (sub_pos.mpr hα.2)
+
 theorem staticCompressibility_le_quarter (α : ℝ) : staticCompressibility α ≤ 1 / 4 := by
   simp only [staticCompressibility_def]; nlinarith [sq_nonneg (α - 1 / 2)]
 
@@ -547,6 +632,7 @@ namespace GradientExclusionProcess
 /-- Bulk diffusion coefficient $D_j(\alpha) = \mathbb{E}_{\nu_\alpha}[c_{0, e_j}]$. -/
 def diffusionCoeff {d : ℕ} (M : GradientExclusionProcess d) (j : Fin d) (α : ℝ) : ℝ :=
   bernoulliExpectation (M.rate j) α
+
 theorem diffusionCoeff_def {d : ℕ} (M : GradientExclusionProcess d) (j : Fin d) (α : ℝ) :
     M.diffusionCoeff j α = bernoulliExpectation (M.rate j) α := rfl
 
@@ -839,9 +925,11 @@ theorem deriv_bernoulliExpectation_gradPotential {d : ℕ}
 def bondRate {d n : ℕ} (M : GradientExclusionProcess d) (j : Fin d)
     (x : DiscreteTorus d n) (η : TorusConfig d n) : ℝ :=
   M.rate j (liftTorusConfig (torusShift x η))
+
 theorem bondRate_def {d n : ℕ} (M : GradientExclusionProcess d) (j : Fin d)
     (x : DiscreteTorus d n) (η : TorusConfig d n) :
     M.bondRate j x η = M.rate j (liftTorusConfig (torusShift x η)) := rfl
+
 theorem bondRate_ge_rateLower {d n : ℕ} (M : GradientExclusionProcess d) (j : Fin d)
     (x : DiscreteTorus d n) (η : TorusConfig d n) : M.rateLower ≤ M.bondRate j x η :=
   M.rate_ge j _
@@ -851,18 +939,22 @@ def exclusionGenerator {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZ
     (f : TorusConfig d n → ℝ) (η : TorusConfig d n) : ℝ :=
   (n : ℝ) ^ 2 * ∑ x : DiscreteTorus d n, ∑ j : Fin d,
     M.bondRate j x η * (f (siteSwap x (x + torusUnit d n j) η) - f η)
+
 theorem exclusionGenerator_def {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n]
     (f : TorusConfig d n → ℝ) (η : TorusConfig d n) :
     M.exclusionGenerator n f η = (n : ℝ) ^ 2 * ∑ x : DiscreteTorus d n, ∑ j : Fin d,
       M.bondRate j x η * (f (siteSwap x (x + torusUnit d n j) η) - f η) := rfl
+
 @[simp] theorem exclusionGenerator_const_zero {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ)
     [NeZero n] (c : ℝ) : M.exclusionGenerator n (fun _ ↦ c) = 0 := by
   funext η; simp [exclusionGenerator_def]
+
 theorem exclusionGenerator_add {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n]
     (f g : TorusConfig d n → ℝ) :
     M.exclusionGenerator n (f + g) = M.exclusionGenerator n f + M.exclusionGenerator n g := by
   funext η; simp only [exclusionGenerator_def, Pi.add_apply, ← mul_add, ← Finset.sum_add_distrib]
   congr 1; exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+
 theorem exclusionGenerator_smul {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n]
     (c : ℝ) (f : TorusConfig d n → ℝ) :
     M.exclusionGenerator n (c • f) = c • M.exclusionGenerator n f := by
@@ -874,10 +966,12 @@ def exclusionJumpRate {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZe
     (η ξ : TorusConfig d n) : ℝ :=
   (n : ℝ) ^ 2 * ∑ x : DiscreteTorus d n, ∑ j : Fin d,
     if siteSwap x (x + torusUnit d n j) η = ξ then M.bondRate j x η else 0
+
 theorem exclusionJumpRate_def {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n]
     (η ξ : TorusConfig d n) :
     M.exclusionJumpRate n η ξ = (n : ℝ) ^ 2 * ∑ x : DiscreteTorus d n, ∑ j : Fin d,
       if siteSwap x (x + torusUnit d n j) η = ξ then M.bondRate j x η else 0 := rfl
+
 theorem hasNonnegOffDiag_exclusionJumpRate {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ)
     [NeZero n] : HasNonnegOffDiag (M.exclusionJumpRate n) := by
   rw [hasNonnegOffDiag_iff]; intro η ξ _; rw [exclusionJumpRate_def]
@@ -885,6 +979,7 @@ theorem hasNonnegOffDiag_exclusionJumpRate {d : ℕ} (M : GradientExclusionProce
   split_ifs
   · exact le_trans M.rateLower_pos.le (M.bondRate_ge_rateLower j x η)
   · exact le_rfl
+
 theorem jumpGenerator_exclusionJumpRate {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ)
     [NeZero n] (f : TorusConfig d n → ℝ) :
     jumpGenerator (M.exclusionJumpRate n) f = M.exclusionGenerator n f := by
@@ -898,11 +993,14 @@ theorem jumpGenerator_exclusionJumpRate {d : ℕ} (M : GradientExclusionProcess 
 /-- Finite-state Markov rate matrix $Q_n$ on `TorusConfig d n`. -/
 noncomputable def exclusionRateMatrix {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n] :
     Matrix (TorusConfig d n) (TorusConfig d n) ℝ := jumpRateMatrix (M.exclusionJumpRate n)
+
 theorem exclusionRateMatrix_def {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n] :
     M.exclusionRateMatrix n = jumpRateMatrix (M.exclusionJumpRate n) := rfl
+
 theorem exclusionRateMatrix_mulVec {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) [NeZero n]
     (f : TorusConfig d n → ℝ) : (M.exclusionRateMatrix n) *ᵥ f = M.exclusionGenerator n f := by
   rw [exclusionRateMatrix_def, jumpRateMatrix_mulVec, jumpGenerator_exclusionJumpRate]
+
 theorem isMarkovGenerator_exclusionRateMatrix {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ)
     [NeZero n] : (M.exclusionRateMatrix n).IsMarkovGenerator := by
   rw [exclusionRateMatrix_def, Matrix.isMarkovGenerator_jumpRateMatrix_iff]
@@ -913,8 +1011,10 @@ end GradientExclusionProcess
 /-- Homogeneous Bernoulli product weight $\nu_\alpha(\eta)$ on $\mathbb{T}_n^d$. -/
 def torusBernoulliWeight {d n : ℕ} [NeZero n] (α : ℝ) (η : TorusConfig d n) : ℝ :=
   ∏ x : DiscreteTorus d n, boolSiteBernoulliWeight α (η x)
+
 theorem torusBernoulliWeight_def {d n : ℕ} [NeZero n] (α : ℝ) (η : TorusConfig d n) :
     torusBernoulliWeight α η = ∏ x : DiscreteTorus d n, boolSiteBernoulliWeight α (η x) := rfl
+
 theorem torusBernoulliWeight_siteSwap {d n : ℕ} [NeZero n] (α : ℝ)
     (x y : DiscreteTorus d n) (η : TorusConfig d n) :
     torusBernoulliWeight α (siteSwap x y η) = torusBernoulliWeight α η := by
@@ -929,6 +1029,7 @@ def ValidTorusSize {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) : Prop :
   0 < n ∧ ∀ (j : Fin d), ∀ z ∈ (M.rate j).support,
     z ≠ 0 → z ≠ latticeUnit d j →
       wrapTorusSite (n := n) z ≠ 0 ∧ wrapTorusSite (n := n) z ≠ torusUnit d n j
+
 theorem validTorusSize_def {d : ℕ} (M : GradientExclusionProcess d) (n : ℕ) :
     M.ValidTorusSize n = (0 < n ∧ ∀ (j : Fin d), ∀ z ∈ (M.rate j).support,
       z ≠ 0 → z ≠ latticeUnit d j →
@@ -1071,7 +1172,9 @@ theorem ssepProcess_def (d : ℕ) :
         gradient_cond := fun j η ↦ by simp } := rfl
 
 @[simp] theorem ssepProcess_rate (d : ℕ) (j : Fin d) : (ssepProcess d).rate j = 1 := rfl
+
 @[simp] theorem ssepProcess_rateLower (d : ℕ) : (ssepProcess d).rateLower = 1 := rfl
+
 @[simp] theorem ssepProcess_gradPotential (d : ℕ) (j : Fin d) :
     (ssepProcess d).gradPotential j = CylinderFun.occAt 0 := rfl
 
@@ -1083,12 +1186,15 @@ theorem ssepProcess_validTorusSize (d n : ℕ) (hn : 0 < n) : (ssepProcess d).Va
 
 private theorem neg_unit_ne_zero {d : ℕ} (hd : 0 < d) : -(latticeUnit d ⟨0, hd⟩) ≠ 0 :=
   fun h ↦ by have := congrArg (fun f : LatticeSite d ↦ f ⟨0, hd⟩) h; simp at this
+
 private theorem neg_unit_ne_unit {d : ℕ} (hd : 0 < d) :
     -(latticeUnit d ⟨0, hd⟩) ≠ latticeUnit d ⟨0, hd⟩ :=
   fun h ↦ by have := congrArg (fun f : LatticeSite d ↦ f ⟨0, hd⟩) h; simp at this
+
 private theorem two_unit_ne_zero {d : ℕ} (hd : 0 < d) :
     latticeUnit d ⟨0, hd⟩ + latticeUnit d ⟨0, hd⟩ ≠ 0 :=
   fun h ↦ by have := congrArg (fun f : LatticeSite d ↦ f ⟨0, hd⟩) h; simp at this
+
 private theorem two_unit_ne_unit {d : ℕ} (hd : 0 < d) :
     latticeUnit d ⟨0, hd⟩ + latticeUnit d ⟨0, hd⟩ ≠ latticeUnit d ⟨0, hd⟩ :=
   fun h ↦ by have := congrArg (fun f : LatticeSite d ↦ f ⟨0, hd⟩) h; simp at this

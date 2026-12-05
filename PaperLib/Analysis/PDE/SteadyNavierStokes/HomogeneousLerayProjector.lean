@@ -55,11 +55,14 @@ open scoped ComplexInnerProductSpace Convolution ENNReal Laplacian LineDeriv NNR
 
 private abbrev toE (d : ℕ) (k : Fin d) : ℂ →L[ℂ] CVec d :=
   toSpanSingleton ℂ (EuclideanSpace.single k (1 : ℂ))
+
 private abbrev projE (d : ℕ) (k : Fin d) : CVec d →L[ℂ] ℂ := EuclideanSpace.proj k
+
 private abbrev post {d : ℕ} {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     [NormedAddCommGroup G] [NormedSpace ℂ G] (L : F →L[ℂ] G) :
     𝓢'(Euc d, F) →L[ℂ] 𝓢'(Euc d, G) :=
   PointwiseConvergenceCLM.postcomp 𝓢(Euc d, ℂ) L
+
 private abbrev fmult {d : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     (g : Euc d → ℂ) : 𝓢'(Euc d, F) →L[ℂ] 𝓢'(Euc d, F) :=
   fourierMultiplierCLM F g

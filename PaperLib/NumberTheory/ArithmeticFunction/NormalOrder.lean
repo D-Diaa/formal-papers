@@ -62,64 +62,81 @@ open scoped omega
 noncomputable def cardDistinctFactorsIn (S : Set ℕ) : ArithmeticFunction ℕ where
   toFun n := ∑ p ∈ n.primeFactors, S.indicator (1 : ℕ → ℕ) p
   map_zero' := by simp
+
 lemma cardDistinctFactorsIn_def (S : Set ℕ) : cardDistinctFactorsIn S =
     ⟨fun n ↦ ∑ p ∈ n.primeFactors, S.indicator (1 : ℕ → ℕ) p, by simp⟩ := rfl
+
 @[simp, grind =] lemma cardDistinctFactorsIn_apply (S : Set ℕ) (n : ℕ) :
     cardDistinctFactorsIn S n = ∑ p ∈ n.primeFactors, S.indicator (1 : ℕ → ℕ) p := rfl
+
 lemma cardDistinctFactorsIn_apply_zero (S : Set ℕ) : cardDistinctFactorsIn S 0 = 0 := by simp
+
 lemma cardDistinctFactorsIn_apply_one (S : Set ℕ) : cardDistinctFactorsIn S 1 = 0 := by simp
+
 /-- Express `cardDistinctFactorsIn S n` as the cardinality of `n.primeFactors.filter (· ∈ S)`. -/
 theorem cardDistinctFactorsIn_eq_card_filter (S : Set ℕ) [DecidablePred (· ∈ S)] (n : ℕ) :
     cardDistinctFactorsIn S n = (n.primeFactors.filter (· ∈ S)).card := by
   rw [cardDistinctFactorsIn_apply, card_filter]
   exact sum_congr rfl fun p _ ↦ by by_cases hp : p ∈ S <;> simp [hp]
+
 /-- Evaluation of `cardDistinctFactorsIn S` at a prime `p`. -/
 theorem cardDistinctFactorsIn_apply_prime {S : Set ℕ} {p : ℕ} (hp : p.Prime) :
     cardDistinctFactorsIn S p = S.indicator (1 : ℕ → ℕ) p := by simp [hp.primeFactors]
+
 /-- Evaluation of `cardDistinctFactorsIn S` at a positive prime power `p ^ k`. -/
 theorem cardDistinctFactorsIn_apply_prime_pow {S : Set ℕ} {p k : ℕ} (hp : p.Prime) (hk : k ≠ 0) :
     cardDistinctFactorsIn S (p ^ k) = S.indicator (1 : ℕ → ℕ) p := by
   simp [Nat.primeFactors_pow p hk, hp.primeFactors]
+
 /-- Restricting `cardDistinctFactorsIn` to `Set.univ` recovers `ω`. -/
 @[simp, grind =] theorem cardDistinctFactorsIn_univ_eq_cardDistinctFactors :
     cardDistinctFactorsIn Set.univ = ω := by ext n; simp [cardDistinctFactors_eq_card_primeFactors]
+
 /-- Restricting `cardDistinctFactorsIn` to the empty set yields `0`. -/
 @[simp, grind =] theorem cardDistinctFactorsIn_empty :
     cardDistinctFactorsIn ∅ = 0 := by ext n; simp
+
 /-- Monotonicity of `cardDistinctFactorsIn` in the prime subset `S`. -/
 theorem cardDistinctFactorsIn_mono {S T : Set ℕ} (hST : S ⊆ T) (n : ℕ) :
     cardDistinctFactorsIn S n ≤ cardDistinctFactorsIn T n := by
   rw [cardDistinctFactorsIn_apply, cardDistinctFactorsIn_apply]
   exact sum_le_sum fun p _ ↦ by by_cases hp : p ∈ S <;> simp [hp, show p ∈ S → p ∈ T from @hST p]
+
 /-- Upper bound `cardDistinctFactorsIn S n ≤ ω n`. -/
 theorem cardDistinctFactorsIn_le_cardDistinctFactors (S : Set ℕ) (n : ℕ) :
     cardDistinctFactorsIn S n ≤ ω n := by
   simpa using cardDistinctFactorsIn_mono (Set.subset_univ S) n
+
 /-- Coprime additivity of `cardDistinctFactorsIn S`. -/
 theorem cardDistinctFactorsIn_mul_of_coprime (S : Set ℕ) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0)
     (hmn : m.Coprime n) : cardDistinctFactorsIn S (m * n) =
       cardDistinctFactorsIn S m + cardDistinctFactorsIn S n :=
   (sum_congr (Nat.primeFactors_mul hm hn) fun _ _ ↦ rfl).trans
     (sum_union hmn.disjoint_primeFactors)
+
 /-- `cardDistinctFactorsIn S` is an additive arithmetic function. -/
 theorem isAdditive_cardDistinctFactorsIn (S : Set ℕ) : (cardDistinctFactorsIn S).IsAdditive :=
   isAdditive_iff.mpr ⟨cardDistinctFactorsIn_apply_one S,
     fun hm hn hmn ↦ cardDistinctFactorsIn_mul_of_coprime S hm hn hmn⟩
+
 /-- Cast of `cardDistinctFactorsIn S n` into any `AddCommMonoidWithOne`. -/
 theorem cardDistinctFactorsIn_cast_eq_sum {R : Type*} [AddCommMonoidWithOne R] (S : Set ℕ) (n : ℕ) :
     (cardDistinctFactorsIn S n : R) = ∑ p ∈ n.primeFactors, S.indicator (1 : ℕ → R) p := by
   rw [cardDistinctFactorsIn_apply, Nat.cast_sum]
   exact sum_congr rfl fun p _ ↦ by by_cases hp : p ∈ S <;> simp [hp]
+
 /-- Positive witness: `6` has exactly one odd prime factor. -/
 theorem cardDistinctFactorsIn_odd_six : cardDistinctFactorsIn {p : ℕ | Odd p} 6 = 1 := by
   rw [show (6 : ℕ) = 2 * 3 by norm_num, cardDistinctFactorsIn_mul_of_coprime _ (by decide)
     (by decide) (by decide), cardDistinctFactorsIn_apply_prime Nat.prime_two,
     cardDistinctFactorsIn_apply_prime Nat.prime_three]
   simp [show ¬ Odd (2 : ℕ) by decide, show Odd (3 : ℕ) by decide]
+
 /-- Zero witness: `4` has no odd prime factors. -/
 theorem cardDistinctFactorsIn_odd_four : cardDistinctFactorsIn {p : ℕ | Odd p} 4 = 0 := by
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num, cardDistinctFactorsIn_apply_prime_pow Nat.prime_two
     (by decide)]; simp [show ¬ Odd (2 : ℕ) by decide]
+
 /-- Whenever `S` contains a prime `p`, `cardDistinctFactorsIn S` is not completely additive. -/
 theorem not_isCompletelyAdditive_cardDistinctFactorsIn_of_mem {S : Set ℕ} {p : ℕ}
     (hp : p.Prime) (hS : p ∈ S) : ¬ (cardDistinctFactorsIn S).IsCompletelyAdditive := fun h ↦ by
@@ -135,6 +152,7 @@ section DensityOneFilter
 theorem hasAsymptoticDensity_one_iff_compl_zero {S : Set ℕ} :
     HasAsymptoticDensity S 1 ↔ HasAsymptoticDensity Sᶜ 0 :=
   ⟨fun h ↦ by simpa using h.compl, fun h ↦ by simpa using h.compl⟩
+
 /-- The filter of subsets of `ℕ` of asymptotic natural density `1`. -/
 def densityOneFilter : Filter ℕ where
   sets := {S : Set ℕ | HasAsymptoticDensity Sᶜ 0}
@@ -144,59 +162,73 @@ def densityOneFilter : Filter ℕ where
   inter_sets {x y} hx hy := by
     change HasAsymptoticDensity (x ∩ y)ᶜ 0; rw [Set.compl_inter]
     exact PaperLib.ProbabilityTheory.HasAsymptoticDensity.union_zero hx hy
+
 lemma densityOneFilter_def :
     densityOneFilter.sets = {S : Set ℕ | HasAsymptoticDensity Sᶜ 0} := rfl
+
 @[simp, grind =] lemma mem_densityOneFilter_iff {S : Set ℕ} :
     S ∈ densityOneFilter ↔ HasAsymptoticDensity Sᶜ 0 := Iff.rfl
+
 /-- Membership in `Nat.densityOneFilter` is equivalent to having asymptotic density `1`. -/
 theorem hasAsymptoticDensity_one_iff_mem_densityOneFilter {S : Set ℕ} :
     HasAsymptoticDensity S 1 ↔ S ∈ densityOneFilter := hasAsymptoticDensity_one_iff_compl_zero
+
 /-- Eventual truth along `Nat.densityOneFilter` means the failure set has density `0`. -/
 theorem eventually_densityOneFilter_iff {p : ℕ → Prop} :
     (∀ᶠ n in densityOneFilter, p n) ↔ HasAsymptoticDensity {n : ℕ | ¬ p n} 0 := Iff.rfl
+
 /-- Eventual truth along `Nat.densityOneFilter` means the truth set has density `1`. -/
 theorem eventually_densityOneFilter_iff_density_one {p : ℕ → Prop} :
     (∀ᶠ n in densityOneFilter, p n) ↔ HasAsymptoticDensity {n : ℕ | p n} 1 :=
   hasAsymptoticDensity_one_iff_compl_zero.symm
+
 /-- `Nat.densityOneFilter` is non-degenerate (`NeBot`). -/
 instance instNeBotDensityOneFilter : densityOneFilter.NeBot := neBot_iff.mpr fun hbot ↦ by
   have h0 : HasAsymptoticDensity (∅ : Set ℕ)ᶜ 0 := by rw [← mem_densityOneFilter_iff, hbot]; trivial
   rw [Set.compl_empty] at h0; have := h0.unique hasAsymptoticDensity_univ; norm_num at this
+
 /-- Every cofinite subset of `ℕ` belongs to `Nat.densityOneFilter`. -/
 theorem densityOneFilter_le_atTop : densityOneFilter ≤ atTop := fun _ hS ↦ by
   rcases mem_atTop_sets.mp hS with ⟨N, hN⟩
   exact ((Set.finite_Iio N).subset fun n hn ↦ by
     by_contra hlt; exact hn (hN n (Nat.le_of_not_lt hlt))).hasAsymptoticDensity_zero
+
 /-- Witness: the complement of positive squares belongs to `Nat.densityOneFilter`. -/
 theorem mem_densityOneFilter_not_posSq :
     {n : ℕ | ¬ ∃ x : ℕ, 1 ≤ x ∧ n = x ^ 2} ∈ densityOneFilter := by
   rw [mem_densityOneFilter_iff, show ({n : ℕ | ¬ ∃ x : ℕ, 1 ≤ x ∧ n = x ^ 2} : Set ℕ)ᶜ =
     {n : ℕ | ∃ x : ℕ, 1 ≤ x ∧ n = x ^ 2} by ext n; simp]
   exact PaperLib.ProbabilityTheory.hasAsymptoticDensity_posSq
+
 /-- Witness: the even integers do not belong to `Nat.densityOneFilter`. -/
 theorem not_mem_densityOneFilter_even : {n : ℕ | Even n} ∉ densityOneFilter := fun h ↦ by
   have := (hasAsymptoticDensity_one_iff_mem_densityOneFilter.mpr h).unique hasAsymptoticDensity_even
   norm_num at this
+
 /-- `Nat.densityOneFilter` is strictly finer than `Filter.atTop`. -/
 theorem densityOneFilter_lt_atTop : densityOneFilter < atTop :=
   lt_of_le_of_ne densityOneFilter_le_atTop fun hEq ↦ by
     rcases mem_atTop_sets.mp (hEq ▸ mem_densityOneFilter_not_posSq) with ⟨N, hN⟩
     exact hN ((N + 1) ^ 2) (by nlinarith) ⟨N + 1, by omega, rfl⟩
+
 /-- Characterization of `S ∈ densityOneFilter` via `Dynamics.prefixCardIcc`. -/
 theorem mem_densityOneFilter_iff_tendsto_prefixCardIcc {S : Set ℕ} : S ∈ densityOneFilter ↔
     Tendsto (fun N : ℕ ↦ (Dynamics.prefixCardIcc Sᶜ N : ℝ) / (N : ℝ)) atTop (𝓝 0) :=
   PaperLib.ProbabilityTheory.hasAsymptoticDensity_iff_tendsto_prefixCardIcc
+
 /-- Characterization of eventual truth along `densityOneFilter` via `Icc 1 N` failure counts. -/
 theorem eventually_densityOneFilter_iff_tendsto_card_filter_Icc_div_zero
     {p : ℕ → Prop} [DecidablePred p] : (∀ᶠ n in densityOneFilter, p n) ↔
       Tendsto (fun N : ℕ ↦ (((Icc 1 N).filter (¬ p ·)).card : ℝ) / (N : ℝ)) atTop (𝓝 0) := by
   rw [Filter.Eventually, mem_densityOneFilter_iff_tendsto_prefixCardIcc]
   exact tendsto_congr fun N ↦ by congr 2; rw [Dynamics.prefixCardIcc_eq_card_filter]; rfl
+
 /-- Forward direction of the `Icc 1 N` failure-count characterization of `densityOneFilter`. -/
 theorem tendsto_card_filter_Icc_div_zero_of_eventually {p : ℕ → Prop} [DecidablePred p]
     (h : ∀ᶠ n in densityOneFilter, p n) :
     Tendsto (fun N : ℕ ↦ (((Icc 1 N).filter (¬ p ·)).card : ℝ) / (N : ℝ)) atTop (𝓝 0) :=
   eventually_densityOneFilter_iff_tendsto_card_filter_Icc_div_zero.mp h
+
 /-- Backward direction of the `Icc 1 N` failure-count characterization of `densityOneFilter`. -/
 theorem eventually_densityOneFilter_of_tendsto_card_filter_Icc_div_zero {p : ℕ → Prop}
     [DecidablePred p] (h : Tendsto (fun N : ℕ ↦
@@ -207,25 +239,31 @@ end DensityOneFilter
 section NormalOrder
 /-- `f = o(g)` for almost all `n` (along `Nat.densityOneFilter`). -/
 def IsLittleOAlmostAll (f g : ℕ → ℝ) : Prop := Asymptotics.IsLittleO densityOneFilter f g
+
 lemma isLittleOAlmostAll_def (f g : ℕ → ℝ) :
     IsLittleOAlmostAll f g = (f =o[densityOneFilter] g) := rfl
+
 @[simp, grind =] lemma isLittleOAlmostAll_iff_isLittleO {f g : ℕ → ℝ} :
     IsLittleOAlmostAll f g ↔ f =o[densityOneFilter] g := Iff.rfl
+
 /-- Density-one characterization of `Nat.IsLittleOAlmostAll`. -/
 theorem isLittleOAlmostAll_iff {f g : ℕ → ℝ} : IsLittleOAlmostAll f g ↔
     ∀ ε > 0, HasAsymptoticDensity {n : ℕ | |f n| ≤ ε * |g n|} 1 := by
   rw [isLittleOAlmostAll_iff_isLittleO, Asymptotics.isLittleO_iff]
   exact forall_congr' fun _ ↦ imp_congr_right fun _ ↦ by
     simpa [Real.norm_eq_abs] using eventually_densityOneFilter_iff_density_one
+
 /-- Density-zero exceptional-set characterization of `Nat.IsLittleOAlmostAll`. -/
 theorem isLittleOAlmostAll_iff_zero {f g : ℕ → ℝ} : IsLittleOAlmostAll f g ↔
     ∀ ε > 0, HasAsymptoticDensity {n : ℕ | ε * |g n| < |f n|} 0 := by
   rw [isLittleOAlmostAll_iff]; refine forall_congr' fun ε ↦ imp_congr_right fun _ ↦ ?_
   rw [hasAsymptoticDensity_one_iff_compl_zero,
     show ({n : ℕ | |f n| ≤ ε * |g n|} : Set ℕ)ᶜ = {n : ℕ | ε * |g n| < |f n|} by ext n; simp]
+
 /-- Pointwise `f =o[atTop] g` implies `Nat.IsLittleOAlmostAll f g`. -/
 theorem IsLittleOAlmostAll.of_atTop {f g : ℕ → ℝ} (h : f =o[atTop] g) : IsLittleOAlmostAll f g :=
   h.mono densityOneFilter_le_atTop
+
 /-- Positive witness: `1 = o(n)` for almost all `n`. -/
 theorem isLittleOAlmostAll_one_natCast :
     IsLittleOAlmostAll (fun _ : ℕ ↦ (1 : ℝ)) (fun n : ℕ ↦ (n : ℝ)) :=
@@ -233,9 +271,11 @@ theorem isLittleOAlmostAll_one_natCast :
     (by filter_upwards [eventually_gt_atTop 0] with n hn h0
         exact absurd h0 (Nat.cast_ne_zero.mpr hn.ne'))
     (by simpa [one_div] using tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
+
 private lemma hasAsymptoticDensity_posNat : HasAsymptoticDensity {n : ℕ | 1 ≤ n} 1 := by
   rw [hasAsymptoticDensity_one_iff_compl_zero, show ({n : ℕ | 1 ≤ n} : Set ℕ)ᶜ = {0} by ext n; simp]
   exact hasAsymptoticDensity_singleton 0
+
 /-- Negative witness: `n` is not `o(n)` for almost all `n`. -/
 theorem not_isLittleOAlmostAll_natCast_self :
     ¬ IsLittleOAlmostAll (fun n : ℕ ↦ (n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) := fun h ↦ by
@@ -245,53 +285,69 @@ theorem not_isLittleOAlmostAll_natCast_self :
       change (1 / 2 : ℝ) * |(n : ℝ)| < |(n : ℝ)|; rw [abs_of_pos hp]; linarith)
       ((isLittleOAlmostAll_iff_zero.mp h) (1 / 2) (by norm_num))
   have := h0.unique hasAsymptoticDensity_posNat; norm_num at this
+
 /-- Hardy--Ramanujan normal order: `f ~ g` along `Nat.densityOneFilter`. -/
 def HasNormalOrder (f g : ℕ → ℝ) : Prop := Asymptotics.IsEquivalent densityOneFilter f g
+
 lemma hasNormalOrder_def (f g : ℕ → ℝ) : HasNormalOrder f g = (f ~[densityOneFilter] g) := rfl
+
 @[simp, grind =] lemma hasNormalOrder_iff_isEquivalent {f g : ℕ → ℝ} :
     HasNormalOrder f g ↔ f ~[densityOneFilter] g := Iff.rfl
+
 /-- `HasNormalOrder f g` is equivalent to `IsLittleOAlmostAll (f - g) g`. -/
 theorem hasNormalOrder_iff_isLittleOAlmostAll {f g : ℕ → ℝ} :
     HasNormalOrder f g ↔ IsLittleOAlmostAll (fun n ↦ f n - g n) g := Iff.rfl
+
 /-- Density-one characterization of `Nat.HasNormalOrder`. -/
 theorem hasNormalOrder_iff {f g : ℕ → ℝ} : HasNormalOrder f g ↔
     ∀ ε > 0, HasAsymptoticDensity {n : ℕ | |f n - g n| ≤ ε * |g n|} 1 := isLittleOAlmostAll_iff
+
 /-- Density-zero exceptional-set characterization of `Nat.HasNormalOrder`. -/
 theorem hasNormalOrder_iff_zero {f g : ℕ → ℝ} : HasNormalOrder f g ↔
     ∀ ε > 0, HasAsymptoticDensity {n : ℕ | ε * |g n| < |f n - g n|} 0 := isLittleOAlmostAll_iff_zero
+
 /-- Reflexivity of `Nat.HasNormalOrder`. -/
 theorem HasNormalOrder.refl (f : ℕ → ℝ) : HasNormalOrder f f := Asymptotics.IsEquivalent.refl
+
 /-- Symmetry of `Nat.HasNormalOrder`. -/
 theorem HasNormalOrder.symm {f g : ℕ → ℝ} (h : HasNormalOrder f g) : HasNormalOrder g f :=
   Asymptotics.IsEquivalent.symm h
+
 /-- Transitivity of `Nat.HasNormalOrder`. -/
 theorem HasNormalOrder.trans {f g h : ℕ → ℝ} (hfg : HasNormalOrder f g) (hgh : HasNormalOrder g h) :
     HasNormalOrder f h := Asymptotics.IsEquivalent.trans hfg hgh
+
 /-- Pointwise equivalence `f ~[atTop] g` implies `Nat.HasNormalOrder f g`. -/
 theorem HasNormalOrder.of_isEquivalent_atTop {f g : ℕ → ℝ} (h : f ~[atTop] g) :
     HasNormalOrder f g := h.mono densityOneFilter_le_atTop
+
 /-- Perturbing a normal order by an `IsLittleOAlmostAll` error preserves `Nat.HasNormalOrder`. -/
 theorem HasNormalOrder.add_isLittleO {f g e : ℕ → ℝ} (hf : HasNormalOrder f g)
     (he : IsLittleOAlmostAll e g) : HasNormalOrder (fun n ↦ f n + e n) g := by
   change ((fun n ↦ f n + e n) - g) =o[densityOneFilter] g
   rw [show (fun n ↦ f n + e n) - g = (f - g) + e by ext n; simp [add_sub_right_comm]]
   exact hf.add he
+
 /-- Congruence of `Nat.HasNormalOrder` modulo an `IsLittleOAlmostAll` difference. -/
 theorem HasNormalOrder.congr_of_isLittleO {f f' g : ℕ → ℝ} (hf : HasNormalOrder f g)
     (hdiff : IsLittleOAlmostAll (fun n ↦ f' n - f n) g) : HasNormalOrder f' g := by
   rw [show f' = fun n ↦ f n + (f' n - f n) by ext n; ring]; exact hf.add_isLittleO hdiff
+
 /-- Congruence of `Nat.HasNormalOrder` under eventual equality along `densityOneFilter`. -/
 theorem HasNormalOrder.congr_eventually {f f' g : ℕ → ℝ} (h : f =ᶠ[densityOneFilter] f')
     (hf : HasNormalOrder f g) : HasNormalOrder f' g := Asymptotics.IsEquivalent.congr_left hf h
+
 /-- Scaling both sides of `Nat.HasNormalOrder` by a real constant. -/
 theorem HasNormalOrder.const_mul (c : ℝ) {f g : ℕ → ℝ} (h : HasNormalOrder f g) :
     HasNormalOrder (fun n ↦ c * f n) (fun n ↦ c * g n) :=
   Asymptotics.IsEquivalent.mul Asymptotics.IsEquivalent.refl h
+
 /-- Difference of two functions with the same normal order `g` is `o(g)` almost everywhere. -/
 theorem HasNormalOrder.sub_isLittleOAlmostAll {f₁ f₂ g : ℕ → ℝ} (h₁ : HasNormalOrder f₁ g)
     (h₂ : HasNormalOrder f₂ g) : IsLittleOAlmostAll (fun n ↦ f₁ n - f₂ n) g := by
   rw [isLittleOAlmostAll_iff_isLittleO,
     show (fun n ↦ f₁ n - f₂ n) = (f₁ - g) - (f₂ - g) by ext n; simp]; exact h₁.sub h₂
+
 /-- Criterion for `Nat.HasNormalOrder` from vanishing exceptional-set proportions on `Icc 1 N`. -/
 theorem HasNormalOrder.of_tendsto_exceptional_div_zero {f g : ℕ → ℝ} (h : ∀ ε > 0, Tendsto
     (fun N : ℕ ↦ (((Icc 1 N).filter (fun n ↦ ε * |g n| < |f n - g n|)).card : ℝ) / (N : ℝ))
@@ -299,12 +355,14 @@ theorem HasNormalOrder.of_tendsto_exceptional_div_zero {f g : ℕ → ℝ} (h : 
   rw [hasNormalOrder_iff_zero]; intro ε hε
   rw [PaperLib.ProbabilityTheory.hasAsymptoticDensity_iff_tendsto_prefixCardIcc]
   exact (h ε hε).congr fun N ↦ by congr 2; rw [Dynamics.prefixCardIcc_eq_card_filter]; rfl
+
 private lemma card_split_le (S : Finset ℕ) (M : ℕ) :
     (S.card : ℝ) ≤ (M : ℝ) + ((S.filter (M ≤ ·)).card : ℝ) := by
   have hle := (card_le_card (show S ⊆ range M ∪ S.filter (M ≤ ·) from fun n hn ↦
     if hlt : n < M then mem_union_left _ (mem_range.mpr hlt)
     else mem_union_right _ (mem_filter.mpr ⟨hn, Nat.le_of_not_lt hlt⟩))).trans (card_union_le _ _)
   rw [card_range] at hle; exact_mod_cast hle
+
 /-- Markov-type $L^1$ transfer to `Nat.HasNormalOrder`. -/
 theorem hasNormalOrder_of_tendsto_avg_relErr {f g : ℕ → ℝ} (hg_nz : ∀ᶠ n in atTop, g n ≠ 0)
     (hsum : Tendsto (fun N : ℕ ↦
@@ -326,6 +384,7 @@ theorem hasNormalOrder_of_tendsto_avg_relErr {f g : ℕ → ℝ} (hg_nz : ∀ᶠ
   exact (div_le_div_of_nonneg_right (by linarith [card_split_le S N₀] : (S.card : ℝ) ≤
     (N₀ : ℝ) + (1 / ε) * ∑ n ∈ Icc 1 N, |f n - g n| / |g n|) (Nat.cast_nonneg N)).trans_eq
     (by rw [add_div, mul_div_assoc])
+
 /-- Chebyshev $L^2$ transfer to `Nat.HasNormalOrder` for slowly varying scales `g`. -/
 theorem hasNormalOrder_of_tendsto_sum_sq_div_sq {f g : ℕ → ℝ} (hg_nz : ∀ᶠ n in atTop, g n ≠ 0)
     (hg_scale : ∀ δ ∈ Set.Ioo (0 : ℝ) 1, ∃ c > 0, ∀ᶠ N : ℕ in atTop,
@@ -369,9 +428,11 @@ theorem hasNormalOrder_of_tendsto_sum_sq_div_sq {f g : ℕ → ℝ} (hg_nz : ∀
       (by field_simp [hNR.ne'])
   have hsp := (div_le_div_of_nonneg_right (card_split_le S M) hNR.le).trans_eq (add_div _ _ _)
   linarith [min_le_left (η / 3) (1 / 2), (by simpa [one_div] using h1N : 1 / (N : ℝ) < η / 3)]
+
 /-- Concrete witness: the identity function `n ↦ (n : ℝ)` has normal order `n`. -/
 theorem hasNormalOrder_natCast_self :
     HasNormalOrder (fun n : ℕ ↦ (n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) := HasNormalOrder.refl _
+
 /-- Concrete non-example: `n ↦ (n : ℝ)` does not have normal order `2 * n`. -/
 theorem not_hasNormalOrder_natCast_two_mul :
     ¬ HasNormalOrder (fun n : ℕ ↦ (n : ℝ)) (fun n : ℕ ↦ 2 * (n : ℝ)) := fun h ↦
@@ -385,22 +446,30 @@ end NormalOrder
 /-! ### Part 3: Turán--Kubilius inequalities for prime sets and general additive functions -/
 /-- The finite set of prime powers `q = p ^ k` (`p` prime, `k ≥ 1`) with `q ≤ N`. -/
 def primePowersLE (N : ℕ) : Finset ℕ := (Icc 2 N).filter IsPrimePow
+
 lemma primePowersLE_def (N : ℕ) : primePowersLE N = (Icc 2 N).filter IsPrimePow := rfl
+
 @[simp, grind =] lemma mem_primePowersLE {N q : ℕ} :
     q ∈ primePowersLE N ↔ q ≤ N ∧ IsPrimePow q := by
   simp only [primePowersLE_def, mem_filter, mem_Icc]
   exact ⟨fun ⟨⟨_, hqN⟩, hpp⟩ ↦ ⟨hqN, hpp⟩, fun ⟨hqN, hpp⟩ ↦ ⟨⟨hpp.two_le, hqN⟩, hpp⟩⟩
+
 private lemma primePowersLE_eq_empty {N : ℕ} (hN : N < 2) : primePowersLE N = ∅ := by
   ext q; simp only [mem_primePowersLE, notMem_empty, iff_false, not_and]
   exact fun _ hpp ↦ absurd hpp.two_le (by omega)
+
 @[simp, grind =] lemma primePowersLE_zero : primePowersLE 0 = ∅ := primePowersLE_eq_empty (by omega)
+
 @[simp, grind =] lemma primePowersLE_one : primePowersLE 1 = ∅ := primePowersLE_eq_empty (by omega)
+
 /-- Every prime up to `N` belongs to `Nat.primePowersLE N`. -/
 theorem primesLE_subset_primePowersLE (N : ℕ) : Nat.primesLE N ⊆ primePowersLE N := fun _ hp ↦
   let h := mem_primesLE.mp hp; mem_primePowersLE.mpr ⟨h.1, h.2.isPrimePow⟩
+
 /-- Non-vacuity witness: `4 = 2 ^ 2` lies in `Nat.primePowersLE 4`. -/
 theorem four_mem_primePowersLE_four : 4 ∈ primePowersLE 4 := mem_primePowersLE.mpr
   ⟨le_rfl, (isPrimePow_nat_iff 4).mpr ⟨2, 2, prime_two, by decide, by norm_num⟩⟩
+
 /-- Separation witness: `6 = 2 * 3` is not in `Nat.primePowersLE 6`. -/
 theorem six_notMem_primePowersLE_six : 6 ∉ primePowersLE 6 := fun h ↦ by
   rcases (isPrimePow_nat_iff 6).mp (mem_primePowersLE.mp h).2 with ⟨p, _, hp, _, heq⟩
@@ -414,30 +483,41 @@ namespace ArithmeticFunction
 /-- Prime-only Turán--Kubilius expectation `∑_{p ≤ ⌊x⌋₊} f(p) / p`. -/
 noncomputable def primeExpectation {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜)
     (x : ℝ) : 𝕜 := ∑ p ∈ Nat.primesLE ⌊x⌋₊, f p / (p : 𝕜)
+
 lemma primeExpectation_def {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜) (x : ℝ) :
     primeExpectation f x = ∑ p ∈ Nat.primesLE ⌊x⌋₊, f p / (p : 𝕜) := rfl
+
 /-- Standard Turán--Kubilius expectation `A_f(x) = ∑_{p^k ≤ ⌊x⌋₊} f(p^k) / p^k`. -/
 noncomputable def primePowerExpectation {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜)
     (x : ℝ) : 𝕜 := ∑ q ∈ Nat.primePowersLE ⌊x⌋₊, f q / (q : 𝕜)
+
 lemma primePowerExpectation_def {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜) (x : ℝ) :
     primePowerExpectation f x = ∑ q ∈ Nat.primePowersLE ⌊x⌋₊, f q / (q : 𝕜) := rfl
+
 /-- Turán--Kubilius variance `B_f(x) = ∑_{p^k ≤ ⌊x⌋₊} ‖f(p^k)‖^2 / p^k`. -/
 noncomputable def primePowerVariance {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜)
     (x : ℝ) : ℝ := ∑ q ∈ Nat.primePowersLE ⌊x⌋₊, ‖f q‖ ^ 2 / (q : ℝ)
+
 lemma primePowerVariance_def {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜) (x : ℝ) :
     primePowerVariance f x = ∑ q ∈ Nat.primePowersLE ⌊x⌋₊, ‖f q‖ ^ 2 / (q : ℝ) := rfl
+
 @[simp, grind =] lemma primeExpectation_zero {𝕜 : Type*} [RCLike 𝕜] (x : ℝ) :
     primeExpectation (0 : ArithmeticFunction 𝕜) x = 0 := by simp [primeExpectation_def]
+
 @[simp, grind =] lemma primePowerExpectation_zero {𝕜 : Type*} [RCLike 𝕜] (x : ℝ) :
     primePowerExpectation (0 : ArithmeticFunction 𝕜) x = 0 := by simp [primePowerExpectation_def]
+
 @[simp, grind =] lemma primePowerVariance_zero {𝕜 : Type*} [RCLike 𝕜] (x : ℝ) :
     primePowerVariance (0 : ArithmeticFunction 𝕜) x = 0 := by simp [primePowerVariance_def]
+
 lemma primePowerVariance_nonneg {𝕜 : Type*} [RCLike 𝕜] (f : ArithmeticFunction 𝕜) (x : ℝ) :
     0 ≤ primePowerVariance f x := sum_nonneg fun _ _ ↦ by positivity
+
 private lemma primePowersLE_two_eq : Nat.primePowersLE ⌊(2 : ℝ)⌋₊ = {2} := by
   rw [show ⌊(2 : ℝ)⌋₊ = 2 by norm_num]; ext q; simp only [Nat.mem_primePowersLE, mem_singleton]
   exact ⟨fun ⟨_, hpp⟩ ↦ by have := hpp.two_le; omega,
     fun hq ↦ by subst hq; exact ⟨le_rfl, Nat.prime_two.isPrimePow⟩⟩
+
 /-- Evaluation witness: `primeExpectation ω 2 = 1 / 2`. -/
 theorem primeExpectation_cardDistinctFactors_two :
     primeExpectation (cardDistinctFactors : ArithmeticFunction ℝ) 2 = 1 / 2 := by
@@ -447,19 +527,23 @@ theorem primeExpectation_cardDistinctFactors_two :
       fun hp ↦ by subst hp; exact ⟨le_rfl, Nat.prime_two⟩⟩,
     sum_singleton]
   simp [cardDistinctFactors_eq_card_primeFactors, Nat.prime_two.primeFactors]
+
 /-- Evaluation witness: `primePowerExpectation ω 2 = 1 / 2`. -/
 theorem primePowerExpectation_cardDistinctFactors_two :
     primePowerExpectation (cardDistinctFactors : ArithmeticFunction ℝ) 2 = 1 / 2 := by
   rw [primePowerExpectation_def, primePowersLE_two_eq, sum_singleton]
   simp [cardDistinctFactors_eq_card_primeFactors, Nat.prime_two.primeFactors]
+
 /-- Evaluation witness: `primePowerVariance ω 2 = 1 / 2`. -/
 theorem primePowerVariance_cardDistinctFactors_two :
     primePowerVariance (cardDistinctFactors : ArithmeticFunction ℝ) 2 = 1 / 2 := by
   rw [primePowerVariance_def, primePowersLE_two_eq, sum_singleton]
   simp [cardDistinctFactors_eq_card_primeFactors, Nat.prime_two.primeFactors]
+
 private lemma primesLE_eq_empty_of_lt_two {N : ℕ} (hN : N < 2) : Nat.primesLE N = ∅ := by
   ext p; simp only [Nat.mem_primesLE, notMem_empty, iff_false, not_and]
   exact fun _ hp ↦ absurd hp.two_le (by omega)
+
 private lemma sum_primesLE_inv_mul_sub_one_le_one (M : ℕ) :
     ∑ p ∈ Nat.primesLE M, 1 / ((p : ℝ) * ((p : ℝ) - 1)) ≤ 1 := by
   refine (sum_le_sum_of_subset_of_nonneg (fun _ hp ↦ let h := Nat.mem_primesLE.mp hp
@@ -475,6 +559,7 @@ private lemma sum_primesLE_inv_mul_sub_one_le_one (M : ℕ) :
         rw [sum_Icc_succ_top (by omega), ih]; push_cast
         field_simp [show (k : ℝ) ≠ 0 by positivity, show (k : ℝ) + 1 ≠ 0 by positivity]; ring
     linarith [show (0 : ℝ) ≤ 1 / (M : ℝ) by positivity]
+
 private lemma sum_primes_gt_sqrt_inv_le (N : ℕ) :
     ∑ p ∈ (Nat.primesLE N).filter (Nat.sqrt N < ·), (1 / (p : ℝ)) ≤ 8 := by
   rcases lt_or_ge N 2 with hN | hN
@@ -498,12 +583,14 @@ private lemma sum_primes_gt_sqrt_inv_le (N : ℕ) :
     exact (one_mul _).symm.trans_le ((mul_le_mul_of_nonneg_right
       (by rw [div_mul_eq_mul_div, one_le_div hlogN_pos]; linarith :
         1 ≤ (2 / Real.log (N : ℝ)) * Real.log (p : ℝ)) (by positivity)).trans_eq (by ring))
+
 private lemma sum_norm_sq_add_sub_le {𝕜 : Type*} [RCLike 𝕜] (a b c : 𝕜) :
     ‖a + b - c‖ ^ 2 ≤ 3 * (‖a‖ ^ 2 + ‖b‖ ^ 2 + ‖c‖ ^ 2) := by
   have htri := norm_add_le (a + b) (-c); rw [← sub_eq_add_neg, norm_neg] at htri
   have := pow_le_pow_left₀ (norm_nonneg _)
     (by linarith [norm_add_le a b] : ‖a + b - c‖ ≤ ‖a‖ + ‖b‖ + ‖c‖) 2
   nlinarith [sq_nonneg (‖a‖ - ‖b‖), sq_nonneg (‖b‖ - ‖c‖), sq_nonneg (‖c‖ - ‖a‖)]
+
 private lemma card_filter_dvd_Icc_le (N d : ℕ) (hd : 0 < d) :
     ((Icc 1 N).filter (d ∣ ·)).card ≤ N / d := by
   refine (card_le_card (show (Icc 1 N).filter (d ∣ ·) ⊆ (Icc 1 (N / d)).image (d * ·) from ?_))
@@ -511,6 +598,7 @@ private lemma card_filter_dvd_Icc_le (N d : ℕ) (hd : 0 < d) :
   rintro k hk; rcases mem_filter.mp hk with ⟨hkI, j, rfl⟩; rcases mem_Icc.mp hkI with ⟨h1, hN⟩
   exact mem_image.mpr ⟨j, mem_Icc.mpr ⟨by rcases eq_or_ne j 0 with rfl | _ <;> [simp at h1; omega],
     (Nat.le_div_iff_mul_le hd).mpr (mul_comm d j ▸ hN)⟩, rfl⟩
+
 private lemma cauchy_inv_sq_bound (S : Finset ℕ) (a : ℕ → ℝ) (B : ℝ)
     (hB : ∑ q ∈ S, 1 / (q : ℝ) ≤ B) :
     (∑ q ∈ S, a q / (q : ℝ)) ^ 2 ≤ (∑ q ∈ S, (a q) ^ 2 / (q : ℝ)) * B := by
@@ -519,12 +607,14 @@ private lemma cauchy_inv_sq_bound (S : Finset ℕ) (a : ℕ → ℝ) (B : ℝ)
   simp_rw [show ∀ q : ℕ, Real.sqrt (q : ℝ) ^ 2 = q from fun q ↦
     Real.sq_sqrt (Nat.cast_nonneg q)] at h
   exact h.trans (mul_le_mul_of_nonneg_left hB (sum_nonneg fun _ _ ↦ by positivity))
+
 private lemma norm_sum_div_sq_le {𝕜 : Type*} [RCLike 𝕜] (S : Finset ℕ) (f : ℕ → 𝕜) (B : ℝ)
     (hB : ∑ q ∈ S, 1 / (q : ℝ) ≤ B) :
     ‖∑ q ∈ S, f q / (q : 𝕜)‖ ^ 2 ≤ B * ∑ q ∈ S, ‖f q‖ ^ 2 / (q : ℝ) :=
   (pow_le_pow_left₀ (norm_nonneg _) ((norm_sum_le _ _).trans_eq
     (sum_congr rfl fun _ _ ↦ by rw [norm_div, RCLike.norm_natCast])) 2).trans
     ((cauchy_inv_sq_bound S (fun q ↦ ‖f q‖) B hB).trans_eq (mul_comm _ _))
+
 private lemma sum_coprime_subset_sq_le (N : ℕ) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 0 < q)
     (w : ℕ → ℝ) (hw : ∀ q, 0 ≤ w q) (S : ℕ → Finset ℕ) (hsub : ∀ n ∈ Icc 1 N, S n ⊆ Q)
     (hdvd : ∀ n ∈ Icc 1 N, ∀ q ∈ S n, q ∣ n)
@@ -559,16 +649,19 @@ private lemma sum_coprime_subset_sq_le (N : ℕ) (Q : Finset ℕ) (hQ : ∀ q �
       rw [← sum_filter, sum_const, nsmul_eq_mul]
       exact (mul_le_mul_of_nonneg_right (hcl (Nat.mul_pos (hQ q₁ hq₁) (hQ q₂ hq₂)))
         (mul_nonneg (hw _) (hw _))).trans_eq (by push_cast; ring)
+
 private noncomputable def rcToComplex {𝕜 : Type*} [RCLike 𝕜] : 𝕜 →+ ℂ where
   toFun x := (RCLike.re x : ℂ) + (RCLike.im x : ℂ) * Complex.I
   map_zero' := by simp
   map_add' x y := by simp only [map_add, Complex.ofReal_add]; ring
+
 private lemma norm_rcToComplex {𝕜 : Type*} [RCLike 𝕜] (x : 𝕜) : ‖rcToComplex x‖ = ‖x‖ := by
   have h1 : ‖rcToComplex x‖ ^ 2 = (RCLike.re x) ^ 2 + (RCLike.im x) ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; simp [rcToComplex, sq]
   have h2 : ‖x‖ ^ 2 = (RCLike.re x) ^ 2 + (RCLike.im x) ^ 2 := by
     rw [← RCLike.normSq_eq_def', RCLike.normSq_apply]; ring
   nlinarith [norm_nonneg (rcToComplex x), norm_nonneg x]
+
 private lemma rcToComplex_div_natCast {𝕜 : Type*} [RCLike 𝕜] (x : 𝕜) (p : ℕ) :
     rcToComplex (x / (p : 𝕜)) = rcToComplex x / (p : ℂ) :=
   if hp : p = 0 then by simp [hp] else by
@@ -576,6 +669,7 @@ private lemma rcToComplex_div_natCast {𝕜 : Type*} [RCLike 𝕜] (x : 𝕜) (p
     have hm := map_nsmul rcToComplex p (x / (p : 𝕜))
     rw [nsmul_eq_mul, nsmul_eq_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hp)] at hm
     rw [mul_comm, hm]
+
 /-- **Turán--Kubilius for Finite Prime Sets (`[RCLike 𝕜]`)**: for `P ⊆ Nat.primesLE N` and `c`,
 `∑_{n=1}^N ‖(∑_{p ∈ P, p ∣ n} c p) - ∑_{p ∈ P} c p / p‖^2 ≤ 51 * N * ∑_{p ∈ P} ‖c p‖^2 / p`. -/
 theorem sum_norm_primeSum_sub_sq_le {𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (P : Finset ℕ)
@@ -646,11 +740,13 @@ theorem sum_norm_primeSum_sub_sq_le {𝕜 : Type*} [RCLike 𝕜] (N : ℕ) (P : 
         nlinarith [Nat.cast_nonneg (α := ℝ) N]
     _ = 51 * (N : ℝ) * ∑ p ∈ P, ‖c p‖ ^ 2 / (p : ℝ) := by
         dsimp [Vs, Vl]; rw [← sum_union hdisj, hunion]
+
 /-- Real-valued Turán--Kubilius inequality for finite prime sets `P ⊆ Nat.primesLE N`. -/
 theorem sum_sq_primeSum_sub_le (N : ℕ) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime ∧ p ≤ N) (c : ℕ → ℝ) :
     ∑ n ∈ Icc 1 N, ((∑ p ∈ P with p ∣ n, c p) - ∑ p ∈ P, c p / (p : ℝ)) ^ 2 ≤
       51 * (N : ℝ) * ∑ p ∈ P, (c p) ^ 2 / (p : ℝ) := by
   simpa only [Real.norm_eq_abs, sq_abs] using sum_norm_primeSum_sub_sq_le N P hP c
+
 /-- Turán--Kubilius variance inequality specialized to `cardDistinctFactorsIn S`. -/
 theorem sum_sq_cardDistinctFactorsIn_sub_le (S : Set ℕ) (N : ℕ) :
     ∑ n ∈ Icc 1 N, ((cardDistinctFactorsIn S n : ℝ) -
@@ -670,6 +766,7 @@ theorem sum_sq_cardDistinctFactorsIn_sub_le (S : Set ℕ) (N : ℕ) :
   rcases mem_Icc.mp hn with ⟨hn1, hnN⟩
   exact ⟨fun ⟨⟨hpp, hpdvd, _⟩, hpS⟩ ↦ ⟨⟨⟨(Nat.le_of_dvd hn1 hpdvd).trans hnN, hpp⟩, hpS⟩, hpdvd⟩,
     fun ⟨⟨⟨_, hpp⟩, hpS⟩, hpdvd⟩ ↦ ⟨⟨hpp, hpdvd, by omega⟩, hpS⟩⟩
+
 private lemma geom_inv_pow_sum_le {p : ℕ} (hp : p.Prime) (K : ℕ) :
     (∑ k ∈ Icc 2 K, (1 / (p : ℝ) ^ k)) ≤ 1 / ((p : ℝ) * ((p : ℝ) - 1)) := by
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
@@ -682,6 +779,7 @@ private lemma geom_inv_pow_sum_le {p : ℕ} (hp : p.Prime) (K : ℕ) :
   refine (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (sub_le_self 1 (by positivity))
     (sub_nonneg.mpr ((div_le_one (by linarith)).mpr hp1.le))) (sq_nonneg _)).trans_eq ?_
   field_simp [show (p : ℝ) ≠ 0 by linarith, show (p : ℝ) - 1 ≠ 0 by linarith]
+
 private lemma sum_higher_primePowers_weighted_le (M : ℕ) (g : ℕ → ℝ) (hg : ∀ p, 0 ≤ g p) :
     ∑ q ∈ (Nat.primePowersLE M).filter (fun q ↦ ¬ q.Prime), g q.minFac / (q : ℝ) ≤
       ∑ p ∈ Nat.primesLE M, g p / ((p : ℝ) * ((p : ℝ) - 1)) := by
@@ -717,10 +815,12 @@ private lemma sum_higher_primePowers_weighted_le (M : ℕ) (g : ℕ → ℝ) (hg
       mul_le_mul_of_nonneg_left
         (geom_inv_pow_sum_le (Nat.mem_primesLE.mp hp).2 (Nat.log p M)) (hg p)).trans_eq
       (sum_congr rfl fun _ _ ↦ by ring)
+
 private lemma sum_higher_primePowers_inv_le (M : ℕ) :
     ∑ q ∈ (Nat.primePowersLE M).filter (fun q ↦ ¬ q.Prime), (1 / (q : ℝ)) ≤ 1 :=
   (sum_higher_primePowers_weighted_le M (fun _ ↦ 1) (fun _ ↦ zero_le_one)).trans
     (sum_primesLE_inv_mul_sub_one_le_one M)
+
 /-- **General Turán--Kubilius Inequality (`[RCLike 𝕜]`)**: for additive `f : ArithmeticFunction 𝕜`
 and any `N : ℕ`,
 `∑_{n=1}^N ‖f n - primePowerExpectation f N‖^2 ≤ 118 * N * primePowerVariance f N`. -/
@@ -877,6 +977,7 @@ theorem abs_sum_primesLE_log_div_sub_log_le_of_one_le {x : ℝ} (hx : 1 ≤ x) :
       primesLE_eq_empty_of_lt_two (by omega), sum_empty, zero_sub,
       abs_neg, abs_of_nonneg (Real.log_nonneg hx)]
     linarith [Real.log_lt_log (by linarith) (lt_of_not_ge hx2), Real.log_two_lt_d9]
+
 /-- Elementary upper bound `∑_{p ≤ ⌊x⌋₊} (log p)^2 / p ≤ (log x) * (log x + 2)` (`1 ≤ x`). -/
 theorem sum_primesLE_log_sq_div_le {x : ℝ} (hx : 1 ≤ x) :
     ∑ p ∈ Nat.primesLE ⌊x⌋₊, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) ≤ Real.log x * (Real.log x + 2) := by
@@ -890,12 +991,14 @@ theorem sum_primesLE_log_sq_div_le {x : ℝ} (hx : 1 ≤ x) :
     mul_le_mul_of_nonneg_right (Real.log_le_log (Nat.cast_pos.mpr hpp.pos)
       ((Nat.cast_le.mpr hpfl).trans (Nat.floor_le (by linarith))))
       (div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg p))
+
 /-- Convenience corollary for `exp 1 < x`: `∑_{p ≤ ⌊x⌋₊} (log p)^2 / p ≤ 3 * (log x)^2`. -/
 theorem sum_primesLE_log_sq_div_le_three_mul_sq {x : ℝ} (hx : Real.exp 1 < x) :
     ∑ p ∈ Nat.primesLE ⌊x⌋₊, (Real.log (p : ℝ)) ^ 2 / (p : ℝ) ≤ 3 * (Real.log x) ^ 2 := by
   have hlog : 1 < Real.log x := by simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos 1) hx
   exact (sum_primesLE_log_sq_div_le (by linarith [Real.one_lt_exp_iff.mpr one_pos])).trans
     (by nlinarith)
+
 /-- Summability of `∑'_{p > z} (log p) / p^2` for every real cutoff `z`. -/
 theorem summable_prime_gt_log_div_sq (z : ℝ) : Summable (fun p : ℕ ↦
     if p.Prime ∧ z < (p : ℝ) then Real.log (p : ℝ) / (p : ℝ) ^ 2 else 0) := by
@@ -911,6 +1014,7 @@ theorem summable_prime_gt_log_div_sq (z : ℝ) : Summable (fun p : ℕ ↦
       ← Real.rpow_sub hp0, show (1 / 2 : ℝ) - 2 = -(3 / 2 : ℝ) by norm_num,
       Real.rpow_neg hp0.le, inv_eq_one_div]
   · positivity
+
 /-- **Dyadic Chebyshev tail bound**: `∑'_{p > z} (log p) / p^2 ≤ 4 * log 4 / z` (`z > 0`). -/
 theorem tsum_prime_gt_log_div_sq_le {z : ℝ} (hz : 0 < z) :
     (∑' p : ℕ, if p.Prime ∧ z < (p : ℝ) then Real.log (p : ℝ) / (p : ℝ) ^ 2 else 0) ≤
@@ -966,6 +1070,7 @@ theorem tsum_prime_gt_log_div_sq_le {z : ℝ} (hz : 0 < z) :
       |>.trans <| mul_le_mul_of_nonneg_left hgeom
         (div_nonneg (mul_nonneg zero_le_two (Real.log_nonneg (by norm_num))) hz.le)).trans_eq
     (by ring)
+
 /-- **Sharp lower bound** refuting `O(1 / z^2)`: `1 / (exp 10 * z) ≤ ∑'_{p > z} (log p) / p^2`. -/
 theorem one_div_exp_ten_mul_le_tsum_prime_gt_log_div_sq {z : ℝ} (hz : 1 ≤ z) :
     1 / (Real.exp 10 * z) ≤
@@ -1003,6 +1108,7 @@ theorem one_div_exp_ten_mul_le_tsum_prime_gt_log_div_sq {z : ℝ} (hz : 1 ≤ z)
   exact ((show 1 / (Real.exp 10 * z) = (1 / w) * 1 by dsimp [w]; ring).trans_le <|
     (mul_le_mul_of_nonneg_left hsum_ge (by positivity)).trans hS_sq).trans <|
     hS_eq ▸ (summable_prime_gt_log_div_sq z).sum_le_tsum S fun _ _ ↦ by split_ifs <;> positivity
+
 /-- Sharpness of the $O(1 / z)$ prime-tail bound: no `C > 0` satisfies
 `∑'_{p > z} (log p) / p^2 ≤ C / z^2` for all `z > exp 1`. -/
 theorem not_exists_tsum_prime_gt_log_div_sq_le_div_sq :
@@ -1026,11 +1132,13 @@ theorem log_div_totient_eq_sum_primeFactors {n : ℕ} (hn : n ≠ 0) :
   rw [Nat.div_totient_eq_prod_primeFactors hn, Real.log_prod]; intro p hp
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (prime_of_mem_primeFactors hp).two_le
   exact (_root_.div_pos (by linarith : (0 : ℝ) < p) (by linarith : (0 : ℝ) < (p : ℝ) - 1)).ne'
+
 /-- Nonnegativity of `log (n / φ(n))` for every `n : ℕ`. -/
 theorem log_div_totient_nonneg (n : ℕ) : 0 ≤ Real.log ((n : ℝ) / (n.totient : ℝ)) :=
   if hn : n = 0 then by simp [hn]
   else Real.log_nonneg ((one_le_div (Nat.cast_pos.mpr (totient_pos.mpr (pos_of_ne_zero hn)))).mpr
     (by exact_mod_cast totient_le n))
+
 /-- Elementary upper bound `log (n / φ(n)) ≤ ∑_{p ∣ n} (p - 1)⁻¹` for `n ≠ 0`. -/
 theorem log_div_totient_le_sum_inv_sub_one {n : ℕ} (hn : n ≠ 0) :
     Real.log ((n : ℝ) / (n.totient : ℝ)) ≤ ∑ p ∈ n.primeFactors, ((p : ℝ) - 1)⁻¹ := by
@@ -1039,6 +1147,7 @@ theorem log_div_totient_le_sum_inv_sub_one {n : ℕ} (hn : n ≠ 0) :
   have hp1 : (0 : ℝ) < (p : ℝ) - 1 := by linarith
   exact (Real.log_le_sub_one_of_pos (_root_.div_pos (by linarith : (0 : ℝ) < p) hp1)).trans_eq
     (by field_simp [hp1.ne']; ring)
+
 private lemma log_div_totient_large_tail {n : ℕ} (hn : 2 ≤ n) :
     ∑ p ∈ n.primeFactors.filter (fun p ↦ ¬ p ≤ ⌊Real.log (n : ℝ)⌋₊), ((p : ℝ) - 1)⁻¹ ≤ 4 := by
   set B := n.primeFactors.filter (fun p ↦ ¬ p ≤ ⌊Real.log (n : ℝ)⌋₊)
@@ -1062,11 +1171,13 @@ private lemma log_div_totient_large_tail {n : ℕ} (hn : 2 ≤ n) :
       ((le_div_iff₀ (by linarith)).mpr hcard) (by positivity)).trans <|
     (show (Real.log (n : ℝ) / Real.log 2) * (2 / Real.log (n : ℝ)) = 2 / Real.log 2 by
       field_simp [hlogn.ne']).trans_le (by rw [div_le_iff₀ (by linarith)]; linarith)
+
 private lemma two_le_log_of_eight_le {n : ℕ} (hn : 8 ≤ n) : 2 ≤ Real.log (n : ℝ) := by
   have he2 : Real.exp 2 ≤ (8 : ℝ) := by
     rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
     nlinarith [Real.exp_one_lt_d9, Real.exp_pos 1]
   simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos 2) (he2.trans (by exact_mod_cast hn))
+
 /-- **Deterministic Landau-type totient log-ratio bound**: for every `n ≥ 8`,
 `log (n / φ(n)) ≤ log (log (log n)) + 11`. -/
 theorem log_div_totient_le_log_log_log {n : ℕ} (hn : 8 ≤ n) :
@@ -1089,6 +1200,7 @@ theorem log_div_totient_le_log_log_log {n : ℕ} (hn : 8 ≤ n) :
   exact ((log_div_totient_le_sum_inv_sub_one (by omega)).trans_eq <| by
     rw [← sum_union (disjoint_filter.mpr fun _ _ h1 h2 ↦ h2 h1), filter_union_filter_not_eq]).trans
     ((_root_.add_le_add hsmall (log_div_totient_large_tail (by omega))).trans_eq (by ring))
+
 /-- Deterministic totient log-ratio upper bound for `n ≥ 3`: `log (n / φ(n)) ≤ log (log n) + 11`. -/
 theorem log_div_totient_le_log_log {n : ℕ} (hn : 3 ≤ n) :
     Real.log ((n : ℝ) / (n.totient : ℝ)) ≤ Real.log (Real.log (n : ℝ)) + 11 := by
@@ -1103,6 +1215,7 @@ theorem log_div_totient_le_log_log {n : ℕ} (hn : 3 ≤ n) :
       (_root_.div_le_self (Nat.cast_nonneg n) hφ).trans (by exact_mod_cast (by omega : n ≤ 7))
     linarith [Real.log_le_sub_one_of_pos (_root_.div_pos (Nat.cast_pos.mpr (by omega : 0 < n))
       (by linarith : (0 : ℝ) < n.totient)), Real.log_nonneg hlog3]
+
 /-- Exponentiated Landau-type totient ratio bound: `n / φ(n) ≤ exp 11 * log (log n)` (`n ≥ 8`). -/
 theorem div_totient_le_const_mul_log_log {n : ℕ} (hn : 8 ≤ n) :
     (n : ℝ) / (n.totient : ℝ) ≤ Real.exp 11 * Real.log (Real.log (n : ℝ)) := by

@@ -544,21 +544,27 @@ theorem isAdmissibleBoussinesqInit_def (ε : ℝ) (u₀ : PeriodicVecField twoPi
 theorem IsAdmissibleBoussinesqInit.isRealVec {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     IsRealVec u₀ := h.1
+
 theorem IsAdmissibleBoussinesqInit.isReal_θ {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     IsReal θ₀ := h.2.1
+
 theorem IsAdmissibleBoussinesqInit.isDivFree {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     IsDivFree (inclusionVec (by norm_num : (1 : ℝ) + 1 ≤ 2) u₀) := h.2.2.1
+
 theorem IsAdmissibleBoussinesqInit.isZeroMean_u₀ {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     IsZeroMean (u₀ 0) := h.2.2.2.1
+
 theorem IsAdmissibleBoussinesqInit.isZeroMean_u₁ {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     IsZeroMean (u₀ 1) := h.2.2.2.2.1
+
 theorem IsAdmissibleBoussinesqInit.isZeroMean_θ {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     IsZeroMean θ₀ := h.2.2.2.2.2.1
+
 theorem IsAdmissibleBoussinesqInit.norm_add_le {ε : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} (h : IsAdmissibleBoussinesqInit ε u₀ θ₀) :
     ‖u₀‖ + ‖θ₀‖ ≤ ε := h.2.2.2.2.2.2
@@ -644,37 +650,45 @@ theorem IsGlobalBoussinesqSol.init_u {ν η : ℝ} {u₀ : PeriodicVecField twoP
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ) :
     u 0 = u₀ := h.1
+
 theorem IsGlobalBoussinesqSol.init_θ {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ) :
     θ 0 = θ₀ := h.2.1
+
 theorem IsGlobalBoussinesqSol.isRealVec {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ)
     {t : ℝ} (ht : 0 ≤ t) : IsRealVec (u t) := (h.2.2.1 t ht).1
+
 theorem IsGlobalBoussinesqSol.isReal_θ {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ)
     {t : ℝ} (ht : 0 ≤ t) : IsReal (θ t) := (h.2.2.1 t ht).2.1
+
 theorem IsGlobalBoussinesqSol.isDivFree {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ)
     {t : ℝ} (ht : 0 ≤ t) : IsDivFree (inclusionVec (by norm_num : (1 : ℝ) + 1 ≤ 2) (u t)) :=
   (h.2.2.1 t ht).2.2
+
 theorem IsGlobalBoussinesqSol.memLp_u {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ) :
     MemLp u ∞ (volume.restrict (Ici 0)) := h.2.2.2.1
+
 theorem IsGlobalBoussinesqSol.memLp_θ {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ) :
     MemLp θ ∞ (volume.restrict (Ici 0)) := h.2.2.2.2.1
+
 theorem IsGlobalBoussinesqSol.continuousOn_u {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ)
     {s : ℝ} (hs0 : 0 ≤ s) (hs2 : s < 2) :
     ContinuousOn (fun t ↦ inclusionVec hs2.le (u t)) (Ici 0) :=
   (h.2.2.2.2.2.1 s hs0 hs2).1
+
 theorem IsGlobalBoussinesqSol.continuousOn_θ {ν η : ℝ} {u₀ : PeriodicVecField twoPiBox 2}
     {θ₀ : PeriodicBoxSobolev twoPiBox 2} {u : ℝ → PeriodicVecField twoPiBox 2}
     {θ : ℝ → PeriodicBoxSobolev twoPiBox 2} (h : IsGlobalBoussinesqSol ν η u₀ θ₀ u θ)
@@ -741,12 +755,14 @@ theorem HasUniformBoussinesqBounds.norm_add_le {CStar Cnu ε ν η : ℝ}
     {u : ℝ → PeriodicVecField twoPiBox 2} {θ : ℝ → PeriodicBoxSobolev twoPiBox 2}
     (h : HasUniformBoussinesqBounds CStar Cnu ε ν η u θ) {t : ℝ} (ht : 0 ≤ t) :
     ‖u t‖ + ‖θ t‖ ≤ CStar * ε := h.1 t ht
+
 theorem HasUniformBoussinesqBounds.ae_hasPartialDerivIn {CStar Cnu ε ν η : ℝ}
     {u : ℝ → PeriodicVecField twoPiBox 2} {θ : ℝ → PeriodicBoxSobolev twoPiBox 2}
     (h : HasUniformBoussinesqBounds CStar Cnu ε ν η u θ) :
     ∀ᵐ t ∂volume.restrict (Ici 0),
       HasPartialDerivIn twoPiBox 0 2 (u t 0) ∧ HasPartialDerivIn twoPiBox 0 2 (u t 1) ∧
         HasPartialDerivIn twoPiBox 1 2 (θ t) := h.2.1
+
 theorem HasUniformBoussinesqBounds.integrableOn_dissip {CStar Cnu ε ν η : ℝ}
     {u : ℝ → PeriodicVecField twoPiBox 2} {θ : ℝ → PeriodicBoxSobolev twoPiBox 2}
     (h : HasUniformBoussinesqBounds CStar Cnu ε ν η u θ) :
@@ -754,6 +770,7 @@ theorem HasUniformBoussinesqBounds.integrableOn_dissip {CStar Cnu ε ν η : ℝ
       ν * (partialDerivInNormSq twoPiBox 0 2 (u t 0) +
         partialDerivInNormSq twoPiBox 0 2 (u t 1)) +
       η * partialDerivInNormSq twoPiBox 1 2 (θ t)) (Ici 0) volume := h.2.2.1
+
 theorem HasUniformBoussinesqBounds.integral_dissip_le {CStar Cnu ε ν η : ℝ}
     {u : ℝ → PeriodicVecField twoPiBox 2} {θ : ℝ → PeriodicBoxSobolev twoPiBox 2}
     (h : HasUniformBoussinesqBounds CStar Cnu ε ν η u θ) :
@@ -761,6 +778,7 @@ theorem HasUniformBoussinesqBounds.integral_dissip_le {CStar Cnu ε ν η : ℝ}
       (ν * (partialDerivInNormSq twoPiBox 0 2 (u t 0) +
         partialDerivInNormSq twoPiBox 0 2 (u t 1)) +
       η * partialDerivInNormSq twoPiBox 1 2 (θ t)) ≤ Cnu * ε ^ 2 := h.2.2.2.1
+
 theorem HasUniformBoussinesqBounds.integrableOn_vertMean {CStar Cnu ε ν η : ℝ}
     {u : ℝ → PeriodicVecField twoPiBox 2} {θ : ℝ → PeriodicBoxSobolev twoPiBox 2}
     (h : HasUniformBoussinesqBounds CStar Cnu ε ν η u θ) :
@@ -769,6 +787,7 @@ theorem HasUniformBoussinesqBounds.integrableOn_vertMean {CStar Cnu ε ν η : �
         (PeriodicBox.inclusion (by norm_num : (0 : ℝ) + 1 ≤ 1)
           (vertMean twoPiBox 1 (PeriodicBox.inclusion (by norm_num : (1 : ℝ) ≤ 2) (θ t))))‖ ^ 2)
       (Ici 0) volume := h.2.2.2.2.1
+
 theorem HasUniformBoussinesqBounds.integral_vertMean_le {CStar Cnu ε ν η : ℝ}
     {u : ℝ → PeriodicVecField twoPiBox 2} {θ : ℝ → PeriodicBoxSobolev twoPiBox 2}
     (h : HasUniformBoussinesqBounds CStar Cnu ε ν η u θ) :

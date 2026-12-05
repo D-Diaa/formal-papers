@@ -1197,7 +1197,9 @@ end BigM
 section Witnesses
 
 private def witA : Fin 2 → ℝ := fun _ ↦ 1
+
 private def witLb : Fin 2 → ℝ := fun i ↦ if i = 0 then 0 else -2
+
 private def witUb : Fin 2 → ℝ := fun _ ↦ 2
 
 private lemma wit_zero_mem_box : (0 : Fin 2 → ℝ) ∈ box witLb witUb := by

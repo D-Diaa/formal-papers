@@ -76,10 +76,13 @@ theorem upperTriangularFinTwo_def {R : Type*} [Zero R] (a b d : R) :
 
 @[simp, grind =] theorem upperTriangularFinTwo_zero_zero {R : Type*} [Zero R] (a b d : R) :
     upperTriangularFinTwo a b d 0 0 = a := by rfl
+
 @[simp, grind =] theorem upperTriangularFinTwo_zero_one {R : Type*} [Zero R] (a b d : R) :
     upperTriangularFinTwo a b d 0 1 = b := by rfl
+
 @[simp, grind =] theorem upperTriangularFinTwo_one_zero {R : Type*} [Zero R] (a b d : R) :
     upperTriangularFinTwo a b d 1 0 = 0 := by rfl
+
 @[simp, grind =] theorem upperTriangularFinTwo_one_one {R : Type*} [Zero R] (a b d : R) :
     upperTriangularFinTwo a b d 1 1 = d := by rfl
 

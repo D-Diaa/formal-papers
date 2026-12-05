@@ -202,18 +202,25 @@ variable {R α β γ}
 
 /-- Canonical generators `gen 0, gen 1, gen 2, gen 3` of `Sklyanin.Algebra R α β γ`. -/
 def gen (i : Fin 4) : Algebra R α β γ := mkAlgHom R α β γ (FreeAlgebra.ι R i)
+
 /-- First generator `x₁ = gen 0`. -/
 def x₁ : Algebra R α β γ := gen 0
+
 /-- Second generator `x₂ = gen 1`. -/
 def x₂ : Algebra R α β γ := gen 1
+
 /-- Third generator `x₃ = gen 2`. -/
 def x₃ : Algebra R α β γ := gen 2
+
 /-- Fourth generator `x₄ = gen 3`. -/
 def x₄ : Algebra R α β γ := gen 3
 
 theorem x₁_def : (x₁ : Algebra R α β γ) = gen 0 := rfl
+
 theorem x₂_def : (x₂ : Algebra R α β γ) = gen 1 := rfl
+
 theorem x₃_def : (x₃ : Algebra R α β γ) = gen 2 := rfl
+
 theorem x₄_def : (x₄ : Algebra R α β γ) = gen 3 := rfl
 
 @[simp] theorem mkAlgHom_ι (i : Fin 4) :
@@ -326,10 +333,13 @@ def liftAlgHom (a : Fin 4 → A) (h : SatisfiesRelations α β γ a) : Algebra R
 
 @[simp] theorem liftAlgHom_x₁ (a : Fin 4 → A) (h : SatisfiesRelations α β γ a) :
     liftAlgHom a h x₁ = a 0 := liftAlgHom_gen a h 0
+
 @[simp] theorem liftAlgHom_x₂ (a : Fin 4 → A) (h : SatisfiesRelations α β γ a) :
     liftAlgHom a h x₂ = a 1 := liftAlgHom_gen a h 1
+
 @[simp] theorem liftAlgHom_x₃ (a : Fin 4 → A) (h : SatisfiesRelations α β γ a) :
     liftAlgHom a h x₃ = a 2 := liftAlgHom_gen a h 2
+
 @[simp] theorem liftAlgHom_x₄ (a : Fin 4 → A) (h : SatisfiesRelations α β γ a) :
     liftAlgHom a h x₄ = a 3 := liftAlgHom_gen a h 3
 
@@ -404,9 +414,13 @@ def aug : Algebra R α β γ →ₐ[R] R := liftAlgHom (fun _ ↦ (0 : R)) (by s
 
 @[simp] theorem aug_gen (i : Fin 4) :
     aug (R := R) (α := α) (β := β) (γ := γ) (gen i) = 0 := liftAlgHom_gen _ _ i
+
 @[simp] theorem aug_x₁ : aug (R := R) (α := α) (β := β) (γ := γ) x₁ = 0 := aug_gen 0
+
 @[simp] theorem aug_x₂ : aug (R := R) (α := α) (β := β) (γ := γ) x₂ = 0 := aug_gen 1
+
 @[simp] theorem aug_x₃ : aug (R := R) (α := α) (β := β) (γ := γ) x₃ = 0 := aug_gen 2
+
 @[simp] theorem aug_x₄ : aug (R := R) (α := α) (β := β) (γ := γ) x₄ = 0 := aug_gen 3
 
 /-- The augmentation is a left inverse to `algebraMap R (Sklyanin.Algebra R α β γ)`. -/
@@ -458,10 +472,13 @@ def cyclicEquiv : Algebra R α β γ ≃ₐ[R] Algebra R β γ α :=
 
 @[simp] theorem cyclicEquiv_x₁ :
     cyclicEquiv (R := R) (α := α) (β := β) (γ := γ) x₁ = x₁ := liftAlgHom_x₁ _ _
+
 @[simp] theorem cyclicEquiv_x₂ :
     cyclicEquiv (R := R) (α := α) (β := β) (γ := γ) x₂ = x₄ := liftAlgHom_x₂ _ _
+
 @[simp] theorem cyclicEquiv_x₃ :
     cyclicEquiv (R := R) (α := α) (β := β) (γ := γ) x₃ = x₂ := liftAlgHom_x₃ _ _
+
 @[simp] theorem cyclicEquiv_x₄ :
     cyclicEquiv (R := R) (α := α) (β := β) (γ := γ) x₄ = x₃ := liftAlgHom_x₄ _ _
 
@@ -484,10 +501,13 @@ def quaternionRep : Algebra R α β γ →ₐ[R] Quaternion R :=
 
 @[simp] theorem quaternionRep_x₁ :
     quaternionRep (R := R) (α := α) (β := β) (γ := γ) x₁ = 1 := liftAlgHom_x₁ _ _
+
 @[simp] theorem quaternionRep_x₂ :
     quaternionRep (R := R) (α := α) (β := β) (γ := γ) x₂ = ⟨0, 1, 0, 0⟩ := liftAlgHom_x₂ _ _
+
 @[simp] theorem quaternionRep_x₃ :
     quaternionRep (R := R) (α := α) (β := β) (γ := γ) x₃ = ⟨0, 0, 1, 0⟩ := liftAlgHom_x₃ _ _
+
 @[simp] theorem quaternionRep_x₄ :
     quaternionRep (R := R) (α := α) (β := β) (γ := γ) x₄ = ⟨0, 0, 0, 1⟩ := liftAlgHom_x₄ _ _
 
@@ -573,17 +593,27 @@ theorem casimir₁_ne_zero (h : 1 - β ≠ 0 ∨ 1 + α ≠ 0 ∨ 1 + α * β �
     rw [h0, map_zero] at this; exact hαβ (by simpa using this.symm)
 
 private def rel₁ : Algebra R α β γ := x₁ * x₂ - x₂ * x₁ - α • (x₃ * x₄ + x₄ * x₃)
+
 private def rel₂ : Algebra R α β γ := x₁ * x₂ + x₂ * x₁ - (x₃ * x₄ - x₄ * x₃)
+
 private def rel₃ : Algebra R α β γ := x₁ * x₃ - x₃ * x₁ - β • (x₄ * x₂ + x₂ * x₄)
+
 private def rel₄ : Algebra R α β γ := x₁ * x₃ + x₃ * x₁ - (x₄ * x₂ - x₂ * x₄)
+
 private def rel₅ : Algebra R α β γ := x₁ * x₄ - x₄ * x₁ - γ • (x₂ * x₃ + x₃ * x₂)
+
 private def rel₆ : Algebra R α β γ := x₁ * x₄ + x₄ * x₁ - (x₂ * x₃ - x₃ * x₂)
 
 private theorem rel₁_eq_zero : (rel₁ : Algebra R α β γ) = 0 := sub_eq_zero.mpr comm_x₁_x₂
+
 private theorem rel₂_eq_zero : (rel₂ : Algebra R α β γ) = 0 := sub_eq_zero.mpr anticomm_x₁_x₂
+
 private theorem rel₃_eq_zero : (rel₃ : Algebra R α β γ) = 0 := sub_eq_zero.mpr comm_x₁_x₃
+
 private theorem rel₄_eq_zero : (rel₄ : Algebra R α β γ) = 0 := sub_eq_zero.mpr anticomm_x₁_x₃
+
 private theorem rel₅_eq_zero : (rel₅ : Algebra R α β γ) = 0 := sub_eq_zero.mpr comm_x₁_x₄
+
 private theorem rel₆_eq_zero : (rel₆ : Algebra R α β γ) = 0 := sub_eq_zero.mpr anticomm_x₁_x₄
 
 private theorem commute_of_rev_sub_eq_zero {a b : Algebra R α β γ} (h : b * a - a * b = 0) :

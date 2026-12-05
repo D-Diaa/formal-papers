@@ -89,6 +89,7 @@ theorem ext_iff {f g : M ⟶ N} {x y : Homotopy f g} :
 
 /-- Reflexive right `A`-linear homotopy from `f` to `f`. -/
 def refl (f : M ⟶ N) : Homotopy f f := ⟨0, fun _ ↦ by simp⟩
+
 /-- The underlying cochain of `refl f` is `0`. -/
 @[simp, grind =] theorem refl_cochain (f : M ⟶ N) : (refl f).cochain = 0 := by rfl
 
@@ -96,6 +97,7 @@ def refl (f : M ⟶ N) : Homotopy f f := ⟨0, fun _ ↦ by simp⟩
 @[symm] def symm {f g : M ⟶ N} (H : Homotopy f g) : Homotopy g f :=
   ⟨-H.cochain, fun x ↦ by
     simp only [Submodule.coe_neg, LinearMap.neg_apply, map_neg]; rw [← neg_add, H.comm x, neg_sub]⟩
+
 /-- The underlying cochain of `H.symm` is `-H.cochain`. -/
 @[simp, grind =] theorem symm_cochain {f g : M ⟶ N} (H : Homotopy f g) :
     H.symm.cochain = -H.cochain := by rfl
@@ -106,6 +108,7 @@ def refl (f : M ⟶ N) : Homotopy f f := ⟨0, fun _ ↦ by simp⟩
   ⟨H₁.cochain + H₂.cochain, fun x ↦ by
     simp only [Submodule.coe_add, LinearMap.add_apply, map_add]
     rw [add_add_add_comm, H₁.comm x, H₂.comm x]; abel⟩
+
 /-- The underlying cochain of `H₁.trans H₂` is `H₁.cochain + H₂.cochain`. -/
 @[simp, grind =] theorem trans_cochain {f g k : M ⟶ N} (H₁ : Homotopy f g)
     (H₂ : Homotopy g k) : (H₁.trans H₂).cochain = H₁.cochain + H₂.cochain := by rfl
@@ -118,6 +121,7 @@ def compLeft (u : P ⟶ M) {f g : M ⟶ N} (H : Homotopy f g) :
     fun x ↦ by
       simp only [dgRightModuleCochains.comp_apply, dgRightModuleHomEquivZeroCocycles_apply,
         DGRightModuleCat.comp_apply, ← DGRightModuleCat.map_d u]; exact H.comm (u x)⟩
+
 /-- Pointwise evaluation of the cochain of `H.compLeft u`. -/
 @[simp, grind =] theorem compLeft_cochain_apply (u : P ⟶ M) {f g : M ⟶ N}
     (H : Homotopy f g) (x : P) :
@@ -134,6 +138,7 @@ def compRight {f g : M ⟶ N} (H : Homotopy f g) (v : N ⟶ P) :
     fun x ↦ by
       simp only [dgRightModuleCochains.comp_apply, dgRightModuleHomEquivZeroCocycles_apply,
         DGRightModuleCat.comp_apply, DGRightModuleCat.map_d v, ← map_add, H.comm x, map_sub]⟩
+
 /-- Pointwise evaluation of the cochain of `H.compRight v`. -/
 @[simp, grind =] theorem compRight_cochain_apply {f g : M ⟶ N} (H : Homotopy f g)
     (v : N ⟶ P) (x : M) :
@@ -173,17 +178,21 @@ def ofIso (i : M ≅ N) : HomotopyEquiv M N :=
   ⟨i.hom, i.inv, 0, 0,
     fun x ↦ by rw [← DGRightModuleCat.comp_apply, i.hom_inv_id, DGRightModuleCat.id_apply]; simp,
     fun y ↦ by rw [← DGRightModuleCat.comp_apply, i.inv_hom_id, DGRightModuleCat.id_apply]; simp⟩
+
 /-- The forward morphism of `ofIso i` is `i.hom`. -/
 @[simp, grind =] theorem ofIso_hom (i : M ≅ N) : (ofIso i).hom = i.hom := by rfl
+
 /-- The inverse morphism of `ofIso i` is `i.inv`. -/
 @[simp, grind =] theorem ofIso_inv (i : M ≅ N) : (ofIso i).inv = i.inv := by rfl
 
 /-- Identity right DG module homotopy equivalence on `M`. -/
 def refl (M : DGRightModuleCat.{uR, uA, uM} hA) : HomotopyEquiv M M :=
   ofIso (Iso.refl M)
+
 /-- The forward morphism of `refl M` is `𝟙 M`. -/
 @[simp, grind =] theorem refl_hom (M : DGRightModuleCat.{uR, uA, uM} hA) :
     (refl M).hom = 𝟙 M := by rfl
+
 /-- The inverse morphism of `refl M` is `𝟙 M`. -/
 @[simp, grind =] theorem refl_inv (M : DGRightModuleCat.{uR, uA, uM} hA) :
     (refl M).inv = 𝟙 M := by rfl
@@ -191,18 +200,23 @@ def refl (M : DGRightModuleCat.{uR, uA, uM} hA) : HomotopyEquiv M M :=
 /-- Symmetry of right DG module homotopy equivalences. -/
 @[symm] def symm (e : HomotopyEquiv M N) : HomotopyEquiv N M :=
   ⟨e.inv, e.hom, e.homotopyInvHom, e.homotopyHomInv, e.comm_inv_hom, e.comm_hom_inv⟩
+
 /-- The forward morphism of `e.symm` is `e.inv`. -/
 @[simp, grind =] theorem symm_hom (e : HomotopyEquiv M N) :
     e.symm.hom = e.inv := by rfl
+
 /-- The inverse morphism of `e.symm` is `e.hom`. -/
 @[simp, grind =] theorem symm_inv (e : HomotopyEquiv M N) :
     e.symm.inv = e.hom := by rfl
+
 /-- The `homotopyHomInv` cochain of `e.symm` is `e.homotopyInvHom`. -/
 @[simp, grind =] theorem symm_homotopyHomInv (e : HomotopyEquiv M N) :
     e.symm.homotopyHomInv = e.homotopyInvHom := by rfl
+
 /-- The `homotopyInvHom` cochain of `e.symm` is `e.homotopyHomInv`. -/
 @[simp, grind =] theorem symm_homotopyInvHom (e : HomotopyEquiv M N) :
     e.symm.homotopyInvHom = e.homotopyHomInv := by rfl
+
 /-- Taking `symm` twice recovers the original homotopy equivalence. -/
 @[simp] theorem symm_symm (e : HomotopyEquiv M N) : e.symm.symm = e := by rfl
 
@@ -211,6 +225,7 @@ def toHomotopyHomInv (e : HomotopyEquiv M N) :
     Homotopy (e.hom ≫ e.inv) (𝟙 M) :=
   ⟨e.homotopyHomInv, fun x ↦ by
     rw [DGRightModuleCat.comp_apply, DGRightModuleCat.id_apply]; exact e.comm_hom_inv x⟩
+
 /-- The underlying cochain of `e.toHomotopyHomInv` is `e.homotopyHomInv`. -/
 @[simp, grind =] theorem toHomotopyHomInv_cochain (e : HomotopyEquiv M N) :
     e.toHomotopyHomInv.cochain = e.homotopyHomInv := by rfl
@@ -220,6 +235,7 @@ def toHomotopyInvHom (e : HomotopyEquiv M N) :
     Homotopy (e.inv ≫ e.hom) (𝟙 N) :=
   ⟨e.homotopyInvHom, fun y ↦ by
     rw [DGRightModuleCat.comp_apply, DGRightModuleCat.id_apply]; exact e.comm_inv_hom y⟩
+
 /-- The underlying cochain of `e.toHomotopyInvHom` is `e.homotopyInvHom`. -/
 @[simp, grind =] theorem toHomotopyInvHom_cochain (e : HomotopyEquiv M N) :
     e.toHomotopyInvHom.cochain = e.homotopyInvHom := by rfl
@@ -240,9 +256,11 @@ def toHomotopyInvHom (e : HomotopyEquiv M N) :
       simp only [Submodule.coe_add, LinearMap.add_apply, map_add, DGRightModuleCat.comp_apply,
         DGRightModuleCat.id_apply] at h ⊢
       rw [add_add_add_comm, h, e₂.comm_inv_hom z]; abel⟩
+
 /-- The forward morphism of `e₁.trans e₂` is `e₁.hom ≫ e₂.hom`. -/
 @[simp, grind =] theorem trans_hom (e₁ : HomotopyEquiv M N)
     (e₂ : HomotopyEquiv N P) : (e₁.trans e₂).hom = e₁.hom ≫ e₂.hom := by rfl
+
 /-- The inverse morphism of `e₁.trans e₂` is `e₂.inv ≫ e₁.inv`. -/
 @[simp, grind =] theorem trans_inv (e₁ : HomotopyEquiv M N)
     (e₂ : HomotopyEquiv N P) : (e₁.trans e₂).inv = e₂.inv ≫ e₁.inv := by rfl
@@ -256,9 +274,11 @@ def ofHomotopy (e : HomotopyEquiv M N) {f : M ⟶ N}
       ((H.symm.compRight e.inv).trans e.toHomotopyHomInv).comm x,
     fun y ↦ by simpa only [DGRightModuleCat.comp_apply, DGRightModuleCat.id_apply] using
       ((H.symm.compLeft e.inv).trans e.toHomotopyInvHom).comm y⟩
+
 /-- The forward morphism of `e.ofHomotopy H` is `f`. -/
 @[simp, grind =] theorem ofHomotopy_hom (e : HomotopyEquiv M N) {f : M ⟶ N}
     (H : Homotopy e.hom f) : (e.ofHomotopy H).hom = f := by rfl
+
 /-- The inverse morphism of `e.ofHomotopy H` is `e.inv`. -/
 @[simp, grind =] theorem ofHomotopy_inv (e : HomotopyEquiv M N) {f : M ⟶ N}
     (H : Homotopy e.hom f) : (e.ofHomotopy H).inv = e.inv := by rfl
@@ -283,13 +303,16 @@ theorem isQuasiIso_inv (e : HomotopyEquiv M N) : DGRightModuleCat.IsQuasiIso e.i
 def cohomologyLinearEquiv (e : HomotopyEquiv M N) :
     M.isDGRightModule.Cohomology ≃ₗ[(hA.Cohomology)ᵐᵒᵖ] N.isDGRightModule.Cohomology :=
   e.isQuasiIso_hom.cohomologyLinearEquiv
+
 /-- Unfolding equation for `cohomologyLinearEquiv`. -/
 theorem cohomologyLinearEquiv_def (e : HomotopyEquiv M N) :
     e.cohomologyLinearEquiv = e.isQuasiIso_hom.cohomologyLinearEquiv := by rfl
+
 /-- Evaluating `e.cohomologyLinearEquiv` applies `e.hom.cohomologyMap`. -/
 @[simp, grind =] theorem cohomologyLinearEquiv_apply (e : HomotopyEquiv M N)
     (x : M.isDGRightModule.Cohomology) : e.cohomologyLinearEquiv x = e.hom.cohomologyMap x := by
   rw [cohomologyLinearEquiv_def, DGRightModuleHom.IsQuasiIso.cohomologyLinearEquiv_apply]
+
 /-- Evaluating `e.cohomologyLinearEquiv.symm` applies `e.inv.cohomologyMap`. -/
 @[simp, grind =] theorem cohomologyLinearEquiv_symm_apply (e : HomotopyEquiv M N)
     (y : N.isDGRightModule.Cohomology) :
@@ -315,10 +338,12 @@ private local instance instGradedSMulRightModule (X : DGRightModuleCat.{uR, uA, 
     SetLike.GradedSMul (InternalGrading.ofDecomposition 𝒜).opposite.piece
       (InternalGrading.ofDecomposition X.grading).piece := by
   rw [InternalGrading.ofDecomposition_piece]; infer_instance
+
 /-- Local graded left-action instance on `InternalGrading.ofDecomposition Q.grading`. -/
 private local instance instGradedSMulBimodule (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) :
     SetLike.GradedSMul 𝒜 (InternalGrading.ofDecomposition Q.grading).piece := by
   rw [InternalGrading.ofDecomposition_piece]; infer_instance
+
 private def tensorBimoduleCochain {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : ℤ}
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M'.grading) p)
     (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) :
@@ -343,6 +368,7 @@ private def tensorBimoduleCochain {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : �
     (by simpa only [InternalGrading.ofDecomposition_piece] using
       LinearMap.isHomogeneous_id Q.grading)
   rwa [add_zero] at hhom
+
 @[simp] private theorem tensorBimoduleCochain_tmul {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : ℤ}
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M'.grading) p)
     (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) (m : M) (q : Q) : ((tensorBimoduleCochain s Q).1 :
@@ -352,6 +378,7 @@ private def tensorBimoduleCochain {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : �
   have h : ∀ a (x : M), S (op a • x) = op a • S x := fun a x ↦ s.1.map_smul (op a) x
   change BalancedTensorProduct.map S LinearMap.id h (fun _ _ ↦ rfl) (tmul R A m q) = _
   rw [BalancedTensorProduct.map_tmul]; rfl
+
 private theorem tensorBimoduleCochain_comm (f : M ⟶ N) (g : N ⟶ M)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M.grading) (-1))
     (hs : ∀ x : M, M.differential (s.1 x) + s.1 (M.differential x) = g (f x) - x)
@@ -402,10 +429,12 @@ def tensorBimodule (e : HomotopyEquiv M N) (Q : DGBimoduleCat.{uR, uA, uC, uN} h
     tensorBimoduleCochain e.homotopyHomInv Q, tensorBimoduleCochain e.homotopyInvHom Q,
     tensorBimoduleCochain_comm e.hom e.inv e.homotopyHomInv e.comm_hom_inv Q,
     tensorBimoduleCochain_comm e.inv e.hom e.homotopyInvHom e.comm_inv_hom Q⟩
+
 /-- The forward morphism of `e.tensorBimodule Q` is `tensorBimoduleMap e.hom (𝟙 Q)`. -/
 @[simp, grind =] theorem tensorBimodule_hom (e : HomotopyEquiv M N)
     (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) : (e.tensorBimodule Q).hom =
       DGRightModuleCat.tensorBimoduleMap e.hom (𝟙 Q) := by rfl
+
 /-- The inverse morphism of `e.tensorBimodule Q` is `tensorBimoduleMap e.inv (𝟙 Q)`. -/
 @[simp, grind =] theorem tensorBimodule_inv (e : HomotopyEquiv M N)
     (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) : (e.tensorBimodule Q).inv =
@@ -416,6 +445,7 @@ theorem isQuasiIso_tensorBimoduleMap_hom (e : HomotopyEquiv M N)
     (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) :
     DGRightModuleCat.IsQuasiIso (DGRightModuleCat.tensorBimoduleMap e.hom (𝟙 Q)) :=
   (e.tensorBimodule Q).isQuasiIso_hom
+
 /-- Tensoring `e.inv` with `𝟙 Q` is a quasi-isomorphism of right DG modules. -/
 theorem isQuasiIso_tensorBimoduleMap_inv (e : HomotopyEquiv M N)
     (Q : DGBimoduleCat.{uR, uA, uC, uN} hA hC) :
@@ -440,6 +470,7 @@ private def mkUpHomotopy {K L : CochainComplex (ModuleCat.{uK} R) ℤ} (u v : K 
           prevD_eq _ (rfl : ComplexShape.Rel (ComplexShape.up ℤ) j (j + 1))]
         simpa only [↓reduceDIte, HomologicalComplex.zero_f_apply, add_zero,
           HomologicalComplex.sub_f_apply] using hcomm j }
+
 private def cochainsPrecomp (f : M ⟶ N) (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ) :
     dgRightModuleCochains (R := R) (A := A) (ℳ := N.grading) (ℳN := Q.grading) p →ₗ[R]
       dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := Q.grading) p where
@@ -447,6 +478,7 @@ private def cochainsPrecomp (f : M ⟶ N) (Q : DGRightModuleCat.{uR, uA, uN} hA)
     (dgRightModuleHomEquivZeroCocycles M.isDGRightModule N.isDGRightModule f).1 (add_zero p)
   map_add' g₁ g₂ := dgRightModuleCochains.add_comp g₁ g₂ _ _
   map_smul' r g := dgRightModuleCochains.smul_comp r g _ _
+
 @[simp] private theorem cochainsPrecomp_apply (f : M ⟶ N) (Q : DGRightModuleCat.{uR, uA, uN} hA)
     (p : ℤ) (g : dgRightModuleCochains (R := R) (A := A) (ℳ := N.grading) (ℳN := Q.grading) p)
     (x : M) : ((cochainsPrecomp f Q p g).1 : M →ₗ[Aᵐᵒᵖ] Q) x = g.1 (f x) := by
@@ -454,6 +486,7 @@ private def cochainsPrecomp (f : M ⟶ N) (Q : DGRightModuleCat.{uR, uA, uN} hA)
     (dgRightModuleHomEquivZeroCocycles M.isDGRightModule N.isDGRightModule f).1
     (add_zero p)).1 x = _
   rw [dgRightModuleCochains.comp_apply, dgRightModuleHomEquivZeroCocycles_apply]
+
 private def homComplexPrecomp (f : M ⟶ N) (Q : DGRightModuleCat.{uR, uA, uN} hA) :
     dgRightModuleHomComplex N.isDGRightModule Q.isDGRightModule ⟶
       dgRightModuleHomComplex M.isDGRightModule Q.isDGRightModule where
@@ -470,6 +503,7 @@ private def homComplexPrecomp (f : M ⟶ N) (Q : DGRightModuleCat.{uR, uA, uN} h
           (hN := Q.isDGRightModule) p g)).1 : M →ₗ[Aᵐᵒᵖ] Q) x
     simp only [dgRightModuleCochains.differential_apply, cochainsPrecomp_apply,
       DGRightModuleCat.map_d]
+
 private def homComplexHomotopyLinearMap
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M.grading) (-1))
     (Q : DGRightModuleCat.{uR, uA, uN} hA) (i j : ℤ) (hij : j + 1 = i) :
@@ -478,6 +512,7 @@ private def homComplexHomotopyLinearMap
   toFun g := i.negOnePow • dgRightModuleCochains.comp g s (by omega)
   map_add' g₁ g₂ := by rw [dgRightModuleCochains.add_comp, smul_add]
   map_smul' r g := by rw [dgRightModuleCochains.smul_comp, RingHom.id_apply, smul_comm]
+
 private def precompHomotopy (f : M ⟶ N) (k : N ⟶ M)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M.grading) (-1))
     (hs : ∀ x : M, M.differential (s.1 x) + s.1 (M.differential x) = k (f x) - x)
@@ -514,12 +549,14 @@ def homComplexPrecompHomotopyEquiv (e : HomotopyEquiv M N)
   ⟨homComplexPrecomp e.hom Q, homComplexPrecomp e.inv Q,
     precompHomotopy e.inv e.hom e.homotopyInvHom e.comm_inv_hom Q,
     precompHomotopy e.hom e.inv e.homotopyHomInv e.comm_hom_inv Q⟩
+
 /-- Pointwise evaluation of the forward degree-`p` map of `e.homComplexPrecompHomotopyEquiv Q`. -/
 @[simp↓, grind =] theorem homComplexPrecompHomotopyEquiv_hom_f_apply
     (e : HomotopyEquiv M N) (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ)
     (g : dgRightModuleCochains (R := R) (A := A) (ℳ := N.grading) (ℳN := Q.grading) p) (x : M) :
     ((((e.homComplexPrecompHomotopyEquiv Q).hom.f p).hom g).1 : M →ₗ[Aᵐᵒᵖ] Q) x = g.1 (e.hom x) :=
   cochainsPrecomp_apply e.hom Q p g x
+
 /-- Pointwise evaluation of the inverse degree-`p` map of `e.homComplexPrecompHomotopyEquiv Q`. -/
 @[simp↓, grind =] theorem homComplexPrecompHomotopyEquiv_inv_f_apply
     (e : HomotopyEquiv M N) (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ)
@@ -533,10 +570,12 @@ def homComplexPrecompHomologyIso (e : HomotopyEquiv M N)
     (dgRightModuleHomComplex N.isDGRightModule Q.isDGRightModule).homology p ≅
       (dgRightModuleHomComplex M.isDGRightModule Q.isDGRightModule).homology p :=
   (e.homComplexPrecompHomotopyEquiv Q).toHomologyIso p
+
 /-- The forward morphism of `e.homComplexPrecompHomologyIso Q p` is induced by `.hom`. -/
 @[simp] theorem homComplexPrecompHomologyIso_hom (e : HomotopyEquiv M N)
     (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ) : (e.homComplexPrecompHomologyIso Q p).hom =
       HomologicalComplex.homologyMap (e.homComplexPrecompHomotopyEquiv Q).hom p := by rfl
+
 /-- The inverse morphism of `e.homComplexPrecompHomologyIso Q p` is induced by `.inv`. -/
 @[simp] theorem homComplexPrecompHomologyIso_inv (e : HomotopyEquiv M N)
     (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ) : (e.homComplexPrecompHomologyIso Q p).inv =
@@ -549,6 +588,7 @@ private def cochainsPostcomp (Q : DGRightModuleCat.{uR, uA, uN} hA) (f : M ⟶ N
     (dgRightModuleHomEquivZeroCocycles M.isDGRightModule N.isDGRightModule f).1 g (zero_add p)
   map_add' g₁ g₂ := dgRightModuleCochains.comp_add _ g₁ g₂ _
   map_smul' r g := dgRightModuleCochains.comp_smul r _ g _
+
 @[simp] private theorem cochainsPostcomp_apply (Q : DGRightModuleCat.{uR, uA, uN} hA) (f : M ⟶ N)
     (p : ℤ) (g : dgRightModuleCochains (R := R) (A := A) (ℳ := Q.grading) (ℳN := M.grading) p)
     (x : Q) : ((cochainsPostcomp Q f p g).1 : Q →ₗ[Aᵐᵒᵖ] N) x = f (g.1 x) := by
@@ -556,6 +596,7 @@ private def cochainsPostcomp (Q : DGRightModuleCat.{uR, uA, uN} hA) (f : M ⟶ N
     (dgRightModuleHomEquivZeroCocycles M.isDGRightModule N.isDGRightModule f).1 g
     (zero_add p)).1 x = _
   rw [dgRightModuleCochains.comp_apply, dgRightModuleHomEquivZeroCocycles_apply]
+
 private def homComplexPostcomp (Q : DGRightModuleCat.{uR, uA, uN} hA) (f : M ⟶ N) :
     dgRightModuleHomComplex Q.isDGRightModule M.isDGRightModule ⟶
       dgRightModuleHomComplex Q.isDGRightModule N.isDGRightModule where
@@ -572,6 +613,7 @@ private def homComplexPostcomp (Q : DGRightModuleCat.{uR, uA, uN} hA) (f : M ⟶
           (hN := M.isDGRightModule) p g)).1 : Q →ₗ[Aᵐᵒᵖ] N) x
     simp only [dgRightModuleCochains.differential_apply, cochainsPostcomp_apply,
       DGRightModuleCat.map_d, map_sub, map_zsmul_unit]
+
 private def homComplexPostcompHomotopyLinearMap (Q : DGRightModuleCat.{uR, uA, uN} hA)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M.grading) (-1))
     (i j : ℤ) (hij : j + 1 = i) :
@@ -580,6 +622,7 @@ private def homComplexPostcompHomotopyLinearMap (Q : DGRightModuleCat.{uR, uA, u
   toFun g := dgRightModuleCochains.comp s g (by omega)
   map_add' g₁ g₂ := dgRightModuleCochains.comp_add s g₁ g₂ _
   map_smul' r g := dgRightModuleCochains.comp_smul r s g _
+
 private def postcompHomotopy (Q : DGRightModuleCat.{uR, uA, uN} hA) (f : M ⟶ N) (k : N ⟶ M)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M.grading) (-1))
     (hs : ∀ x : M, M.differential (s.1 x) + s.1 (M.differential x) = k (f x) - x) :
@@ -615,12 +658,14 @@ def homComplexPostcompHomotopyEquiv (e : HomotopyEquiv M N)
   ⟨homComplexPostcomp Q e.hom, homComplexPostcomp Q e.inv,
     postcompHomotopy Q e.hom e.inv e.homotopyHomInv e.comm_hom_inv,
     postcompHomotopy Q e.inv e.hom e.homotopyInvHom e.comm_inv_hom⟩
+
 /-- Pointwise evaluation of the forward degree-`p` map of `e.homComplexPostcompHomotopyEquiv Q`. -/
 @[simp↓, grind =] theorem homComplexPostcompHomotopyEquiv_hom_f_apply
     (e : HomotopyEquiv M N) (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ)
     (g : dgRightModuleCochains (R := R) (A := A) (ℳ := Q.grading) (ℳN := M.grading) p) (x : Q) :
     ((((e.homComplexPostcompHomotopyEquiv Q).hom.f p).hom g).1 : Q →ₗ[Aᵐᵒᵖ] N) x = e.hom (g.1 x) :=
   cochainsPostcomp_apply Q e.hom p g x
+
 /-- Pointwise evaluation of the inverse degree-`p` map of `e.homComplexPostcompHomotopyEquiv Q`. -/
 @[simp↓, grind =] theorem homComplexPostcompHomotopyEquiv_inv_f_apply
     (e : HomotopyEquiv M N) (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ)
@@ -634,10 +679,12 @@ def homComplexPostcompHomologyIso (e : HomotopyEquiv M N)
     (dgRightModuleHomComplex Q.isDGRightModule M.isDGRightModule).homology p ≅
       (dgRightModuleHomComplex Q.isDGRightModule N.isDGRightModule).homology p :=
   (e.homComplexPostcompHomotopyEquiv Q).toHomologyIso p
+
 /-- The forward morphism of `e.homComplexPostcompHomologyIso Q p` is induced by `.hom`. -/
 @[simp] theorem homComplexPostcompHomologyIso_hom (e : HomotopyEquiv M N)
     (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ) : (e.homComplexPostcompHomologyIso Q p).hom =
       HomologicalComplex.homologyMap (e.homComplexPostcompHomotopyEquiv Q).hom p := by rfl
+
 /-- The inverse morphism of `e.homComplexPostcompHomologyIso Q p` is induced by `.inv`. -/
 @[simp] theorem homComplexPostcompHomologyIso_inv (e : HomotopyEquiv M N)
     (Q : DGRightModuleCat.{uR, uA, uN} hA) (p : ℤ) : (e.homComplexPostcompHomologyIso Q p).inv =
@@ -666,12 +713,14 @@ private def internalHomCochainFun {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : �
         ext q'; simp only [LinearMap.comp_apply, c, dgRightModuleCochains.comp_apply]
       rw [hc]; exact Submodule.mem_iSup_of_mem (p + q) c.2
     | add g₁ g₂ h₁ h₂ => simpa only [map_add, LinearMap.comp_add] using add_mem h₁ h₂⟩
+
 private theorem internalHomCochainFun_apply {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : ℤ}
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M'.grading) p)
     (g : Q'.internalHomObj M) (q : Q') : internalHomCochainFun Q' s g q = s.1 (g q) := by
   rw [internalHomCochainFun, InternalHom.mk_apply]
   simp only [LinearMap.comp_apply, InternalHom.coeLM_apply]
+
 private def internalHomCochain {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : ℤ}
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M'.grading) p) :
@@ -697,12 +746,14 @@ private def internalHomCochain {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : ℤ}
           exact (dgRightModuleCochains.comp_apply s ⟨InternalHom.coeLM g, hg'⟩
             (add_comm p q) q').symm
       rw [hc]; exact c.2)⟩
+
 private theorem internalHomCochain_apply {M' : DGRightModuleCat.{uR, uA, uM} hA} {p : ℤ}
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M'.grading) p)
     (g : Q'.internalHomObj M) (q : Q') :
     (((internalHomCochain Q' s).1 : Q'.internalHomObj M →ₗ[Cᵐᵒᵖ] Q'.internalHomObj M') g) q =
       s.1 (g q) := internalHomCochainFun_apply Q' s g q
+
 private theorem internalHomCochain_comm (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA)
     (f : M ⟶ N) (k : N ⟶ M)
     (s : dgRightModuleCochains (R := R) (A := A) (ℳ := M.grading) (ℳN := M.grading) (-1))
@@ -749,10 +800,12 @@ def internalHom (e : HomotopyEquiv M N)
     internalHomCochain Q' e.homotopyHomInv, internalHomCochain Q' e.homotopyInvHom,
     internalHomCochain_comm Q' e.hom e.inv e.homotopyHomInv e.comm_hom_inv,
     internalHomCochain_comm Q' e.inv e.hom e.homotopyInvHom e.comm_inv_hom⟩
+
 /-- The forward morphism of `e.internalHom Q'` is `InternalHom.map (𝟙 Q') e.hom`. -/
 @[simp, grind =] theorem internalHom_hom (e : HomotopyEquiv M N)
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA) : (e.internalHom Q').hom =
       InternalHom.map (𝟙 Q') e.hom := by rfl
+
 /-- The inverse morphism of `e.internalHom Q'` is `InternalHom.map (𝟙 Q') e.inv`. -/
 @[simp, grind =] theorem internalHom_inv (e : HomotopyEquiv M N)
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA) : (e.internalHom Q').inv =
@@ -763,6 +816,7 @@ theorem isQuasiIso_internalHom_map_hom (e : HomotopyEquiv M N)
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA) :
     DGRightModuleCat.IsQuasiIso (InternalHom.map (𝟙 Q') e.hom) :=
   (e.internalHom Q').isQuasiIso_hom
+
 /-- Postcomposing `Q'.internalHomObj` with `e.inv` is a quasi-isomorphism of right DG modules. -/
 theorem isQuasiIso_internalHom_map_inv (e : HomotopyEquiv M N)
     (Q' : DGBimoduleCat.{uR, uC, uA, uN} hC hA) :

@@ -988,15 +988,19 @@ def ragozinL {n : ℕ} (a b : ℝ) (m : ℕ) (t : Fin n → ℝ) (lam : ℝ) : �
 
 /-- Ragozin derivative-order interpolation prefactor $H_{m, j} = 2 C_{\mathrm{GN}}(m, j)$. -/
 def ragozinH (m j : ℕ) : ℝ := 2 * interpConst m j
+
 /-- Nonnegativity of `ragozinP m x` for all `m : ℕ` and `x : ℝ`. -/
 theorem ragozinP_nonneg (m : ℕ) (x : ℝ) : 0 ≤ ragozinP m x := by
   unfold ragozinP; rw [pow_mul]; exact mul_nonneg (by positivity) (pow_nonneg (sq_nonneg x) _)
+
 /-- Monotonicity of `ragozinP m` on `[0, ∞)`. -/
 theorem ragozinP_mono (m : ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
     ragozinP m x ≤ ragozinP m y := by
   unfold ragozinP; exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx hxy _) (by positivity)
+
 /-- Strict positivity of `ragozinD m`. -/
 theorem ragozinD_pos (m : ℕ) : 0 < ragozinD m := by unfold ragozinD; positivity
+
 /-- Strict positivity of `ragozinL a b m t lam` whenever `a < b` and `0 ≤ lam`. -/
 theorem ragozinL_pos {n : ℕ} {a b : ℝ} (hab : a < b) (m : ℕ) (t : Fin n → ℝ) {lam : ℝ}
     (hlam : 0 ≤ lam) : 0 < ragozinL a b m t lam := by
@@ -1004,9 +1008,11 @@ theorem ragozinL_pos {n : ℕ} {a b : ℝ} (hab : a < b) (m : ℕ) (t : Fin n �
   linarith [mul_nonneg (mul_nonneg (ragozinP_nonneg m (knotDeltaMax a b t / knotDeltaMin t))
     (mul_nonneg (Nat.cast_nonneg n) hd.le)) (div_nonneg hlam zero_le_two),
     mul_pos (ragozinD_pos m) (pow_pos hd (2 * m))]
+
 /-- Lower bound `2 ≤ ragozinH m j`. -/
 theorem two_le_ragozinH (m j : ℕ) : 2 ≤ ragozinH m j := by
   unfold ragozinH; linarith [interpConst_ge_one m j]
+
 /-- Strict positivity of `ragozinH m j`. -/
 theorem ragozinH_pos (m j : ℕ) : 0 < ragozinH m j := lt_of_lt_of_le two_pos (two_le_ragozinH m j)
 
@@ -1058,6 +1064,7 @@ theorem smoothingSpline_noiseless_energy_eq (f : IntervalHm a b m ℝ) :
     rw [smoothingSplineHmBilin_apply, derivL2Sq_self]
     simp_rw [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
   rw [hobj_f, hobj_s, hbilin] at hex; rw [show (2 / (n : ℝ)) = 2 * (1 / (n : ℝ)) by ring]; linarith
+
 private lemma noiseless_error_bounds (f : IntervalHm a b m ℝ) :
     (1 / (n : ℝ)) * (∑ i : Fin n, ((f - smoothingSplineHm hab hm t ht hdistinct hlam
         (fun i ↦ f.eval (t i))).eval (t i)) ^ 2) ≤ (lam / 2) * derivL2Sq m f ∧
@@ -1172,11 +1179,13 @@ private lemma derivL2Inner_self (j : ℕ) (u : IntervalHm a b m ℝ) :
     derivL2Inner j u u = derivL2Sq j u := by
   unfold derivL2Inner derivL2Sq; split_ifs <;>
     [simp_rw [← sq]; exact real_inner_self_eq_norm_sq u.derivM; rfl]
+
 private lemma derivL2Inner_comm (j : ℕ) (u v : IntervalHm a b m ℝ) :
     derivL2Inner j u v = derivL2Inner j v u := by
   unfold derivL2Inner; split_ifs <;>
     [exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ mul_comm _ _;
      exact real_inner_comm _ _; rfl]
+
 private lemma derivL2Inner_smul_left (_hab : a ≤ b) (j : ℕ) (c : ℝ) (u v : IntervalHm a b m ℝ) :
     derivL2Inner j (c • u) v = c * derivL2Inner j u v := by
   unfold derivL2Inner; split_ifs
@@ -1185,6 +1194,7 @@ private lemma derivL2Inner_smul_left (_hab : a ≤ b) (j : ℕ) (c : ℝ) (u v :
         mul_assoc]
   · rw [IntervalHm.smul_derivM, real_inner_smul_left]
   · ring
+
 private lemma derivL2Inner_add_left (hab : a ≤ b) (j : ℕ) (u₁ u₂ v : IntervalHm a b m ℝ) :
     derivL2Inner j (u₁ + u₂) v = derivL2Inner j u₁ v + derivL2Inner j u₂ v := by
   unfold derivL2Inner; split_ifs
@@ -1197,10 +1207,12 @@ private lemma derivL2Inner_add_left (hab : a ≤ b) (j : ℕ) (u₁ u₂ v : Int
       rw [IntervalHm.derivK_add u₁ u₂ j (Ioo_subset_Icc_self hx), add_mul]
   · rw [IntervalHm.add_derivM, inner_add_left]
   · ring
+
 private lemma derivL2Inner_sub_left (hab : a ≤ b) (j : ℕ) (u₁ u₂ v : IntervalHm a b m ℝ) :
     derivL2Inner j (u₁ - u₂) v = derivL2Inner j u₁ v - derivL2Inner j u₂ v := by
   rw [sub_eq_add_neg, ← neg_one_smul ℝ u₂, derivL2Inner_add_left hab,
     derivL2Inner_smul_left hab]; ring
+
 private lemma derivL2Inner_sum_left {ι : Type*} (hab : a ≤ b) (j : ℕ) (s : Finset ι)
     (g : ι → IntervalHm a b m ℝ) (v : IntervalHm a b m ℝ) :
     derivL2Inner j (∑ i ∈ s, g i) v = ∑ i ∈ s, derivL2Inner j (g i) v := by
@@ -1209,11 +1221,13 @@ private lemma derivL2Inner_sum_left {ι : Type*} (hab : a ≤ b) (j : ℕ) (s : 
   | empty => simpa using derivL2Inner_smul_left hab j 0 0 v
   | insert _ _ hi ih =>
     rw [Finset.sum_insert hi, derivL2Inner_add_left hab, ih, Finset.sum_insert hi]
+
 private lemma derivL2Sq_sub_eq (hab : a ≤ b) (j : ℕ) (u v : IntervalHm a b m ℝ) :
     derivL2Sq j (u - v) = derivL2Sq j u - 2 * derivL2Inner j u v + derivL2Sq j v := by
   rw [← derivL2Inner_self, derivL2Inner_sub_left hab, derivL2Inner_comm j u (u - v),
     derivL2Inner_sub_left hab, derivL2Inner_comm j v (u - v), derivL2Inner_sub_left hab,
     derivL2Inner_comm j v u, derivL2Inner_self, derivL2Inner_self]; ring
+
 private lemma derivL2Sq_sum_smul {n : ℕ} (hab : a ≤ b) (j : ℕ) (z : Fin n → ℝ)
     (ψ : Fin n → IntervalHm a b m ℝ) :
     derivL2Sq j (∑ i : Fin n, z i • ψ i) =
@@ -1252,12 +1266,14 @@ private lemma smoothingSplineHmLinear_eq_sum_basis (z : Fin n → ℝ) :
       simp [Pi.single_eq_of_ne (Ne.symm hne)]) (fun hr ↦ False.elim (hr (Finset.mem_univ r)))]
     simp
   conv_lhs => rw [hz]; rw [map_sum]; exact Finset.sum_congr rfl fun _ _ ↦ map_smul _ _ _
+
 private lemma noise_derivL2Sq_eq (j : ℕ) (z : Fin n → ℝ) :
     derivL2Sq j (smoothingSplineHmLinear hab hm t ht hdistinct hlam z) =
       ∑ i₁ : Fin n, ∑ i₂ : Fin n, (z i₁ * z i₂) * derivL2Inner j
         (smoothingSplineHmLinear hab hm t ht hdistinct hlam (Pi.single i₁ (1 : ℝ)))
         (smoothingSplineHmLinear hab hm t ht hdistinct hlam (Pi.single i₂ (1 : ℝ))) := by
   rw [smoothingSplineHmLinear_eq_sum_basis hab hm t ht hdistinct hlam z, derivL2Sq_sum_smul hab]
+
 private lemma noisy_error_derivL2Sq_eq (j : ℕ) (f : IntervalHm a b m ℝ) (z : Fin n → ℝ) :
     derivL2Sq j (f - smoothingSplineHmLinear hab hm t ht hdistinct hlam
         (fun i ↦ f.eval (t i) + z i)) =

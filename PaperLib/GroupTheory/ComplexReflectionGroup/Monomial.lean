@@ -40,51 +40,69 @@ def monomialLinearEquiv (c : ι → Rˣ) (σ : Equiv.Perm ι) : (ι → R) ≃�
     map_smul' := fun _ _ ↦ (by ext; simp [mul_left_comm]),
     left_inv := fun _ ↦ by ext; simp [← mul_assoc],
     right_inv := fun _ ↦ by ext; simp [← mul_assoc] }
+
 @[simp, grind =] theorem monomialLinearEquiv_apply (c : ι → Rˣ) (σ : Equiv.Perm ι) (v : ι → R)
     (i : ι) : monomialLinearEquiv c σ v i = (c i : R) * v (σ⁻¹ i) := rfl
+
 @[simp, grind =] theorem monomialLinearEquiv_symm_apply (c : ι → Rˣ) (σ : Equiv.Perm ι) (v : ι → R)
     (i : ι) : (monomialLinearEquiv c σ).symm v i = ((c (σ i))⁻¹ : Rˣ) * v (σ i) := rfl
+
 /-- **TauCeti Bridge**: `monomialLinearEquiv c σ = TauCeti.monomialEquiv (c ∘ σ) σ`. -/
 theorem monomialLinearEquiv_eq_tauCeti_monomialEquiv (c : ι → Rˣ) (σ : Equiv.Perm ι) :
     monomialLinearEquiv c σ = TauCeti.monomialEquiv (c ∘ σ) σ := by ext; simp [Equiv.Perm.inv_def]
+
 /-- **TauCeti Bridge**: every `monomialLinearEquiv c σ` lies in `TauCeti.monomialGroup R ι`. -/
 theorem monomialLinearEquiv_mem_monomialGroup (c : ι → Rˣ) (σ : Equiv.Perm ι) :
     monomialLinearEquiv c σ ∈ TauCeti.monomialGroup R ι :=
   monomialLinearEquiv_eq_tauCeti_monomialEquiv c σ ▸ TauCeti.monomialEquiv_mem_monomialGroup _ σ
+
 @[simp, grind =] theorem monomialLinearEquiv_one :
     monomialLinearEquiv (1 : ι → Rˣ) (1 : Equiv.Perm ι) = 1 := by ext; simp
+
 /-- Group multiplication law for `monomialLinearEquiv`. -/
 theorem monomialLinearEquiv_mul (c₁ c₂ : ι → Rˣ) (σ₁ σ₂ : Equiv.Perm ι) :
     monomialLinearEquiv c₁ σ₁ * monomialLinearEquiv c₂ σ₂ =
       monomialLinearEquiv (fun i ↦ c₁ i * c₂ (σ₁⁻¹ i)) (σ₁ * σ₂) := by ext; simp [mul_assoc]
+
 /-- Inversion formula $M(c, \sigma)^{-1} = M(i \mapsto c_{\sigma(i)}^{-1}, \sigma^{-1})$. -/
 theorem monomialLinearEquiv_inv (c : ι → Rˣ) (σ : Equiv.Perm ι) :
     (monomialLinearEquiv c σ)⁻¹ = monomialLinearEquiv (fun i ↦ (c (σ i))⁻¹) σ⁻¹ := by
   apply mul_left_cancel (a := monomialLinearEquiv c σ)
   rw [mul_inv_cancel, monomialLinearEquiv_mul]; ext; simp
+
 /-- Diagonal $R$-linear equivalence $\mathrm{diag}(c) = M(c, 1)$ on $\iota \to R$. -/
 def diagLinearEquiv (c : ι → Rˣ) : (ι → R) ≃ₗ[R] (ι → R) := monomialLinearEquiv c 1
+
 theorem diagLinearEquiv_def (c : ι → Rˣ) : diagLinearEquiv c = monomialLinearEquiv c 1 := rfl
+
 @[simp, grind =] theorem diagLinearEquiv_apply (c : ι → Rˣ) (v : ι → R) (i : ι) :
     diagLinearEquiv c v i = (c i : R) * v i := rfl
+
 @[simp, grind =] theorem diagLinearEquiv_symm_apply (c : ι → Rˣ) (v : ι → R) (i : ι) :
     (diagLinearEquiv c).symm v i = ((c i)⁻¹ : Rˣ) * v i := rfl
+
 /-- Homomorphism $(\iota \to R^\times) \to^* \mathrm{GL}_R(\iota \to R)$, $c \mapsto M(c, 1)$. -/
 def diagLinearEquivHom : (ι → Rˣ) →* ((ι → R) ≃ₗ[R] (ι → R)) :=
   { toFun := diagLinearEquiv, map_one' := monomialLinearEquiv_one,
     map_mul' := fun _ _ ↦ (by ext; simp [mul_assoc]) }
+
 @[simp, grind =] theorem diagLinearEquivHom_apply (c : ι → Rˣ) :
     diagLinearEquivHom c = diagLinearEquiv c := rfl
+
 /-- Coordinate-permutation homomorphism $P_\sigma = M(1, \sigma)$ on $\iota \to R$. -/
 def permLinearEquiv : Equiv.Perm ι →* ((ι → R) ≃ₗ[R] (ι → R)) :=
   { toFun := monomialLinearEquiv 1, map_one' := monomialLinearEquiv_one,
     map_mul' := fun _ _ ↦ (by ext; simp [monomialLinearEquiv_mul]) }
+
 theorem permLinearEquiv_def (σ : Equiv.Perm ι) :
     permLinearEquiv (R := R) σ = monomialLinearEquiv 1 σ := rfl
+
 @[simp, grind =] theorem permLinearEquiv_apply (σ : Equiv.Perm ι) (v : ι → R) (i : ι) :
     permLinearEquiv (R := R) σ v i = v (σ⁻¹ i) := by simp [permLinearEquiv]
+
 @[simp, grind =] theorem permLinearEquiv_symm_apply (σ : Equiv.Perm ι) (v : ι → R) (i : ι) :
     (permLinearEquiv (R := R) σ).symm v i = v (σ i) := by simp [permLinearEquiv]
+
 /-- **TauCeti Bridge**: `(permLinearEquiv).range = TauCeti.permutationGroup R ι`. -/
 theorem permLinearEquiv_range_eq_permutationGroup :
     (permLinearEquiv (R := R) (ι := ι)).range = TauCeti.permutationGroup R ι := by
@@ -92,20 +110,24 @@ theorem permLinearEquiv_range_eq_permutationGroup :
   exact exists_congr fun σ ↦ by
     rw [permLinearEquiv_def, (monomialLinearEquiv_eq_tauCeti_monomialEquiv 1 σ).trans
       (TauCeti.monomialEquiv_one σ)]
+
 /-- **TauCeti Bridge**: `Set.range permLinearEquiv = TauCeti.permutationGroup R ι`. -/
 theorem range_permLinearEquiv_eq_permutationGroup : Set.range (permLinearEquiv (R := R) (ι := ι)) =
       (TauCeti.permutationGroup R ι : Set ((ι → R) ≃ₗ[R] (ι → R))) :=
   congr_arg SetLike.coe (permLinearEquiv_range_eq_permutationGroup (R := R) (ι := ι))
+
 /-- Factorization $\mathrm{diag}(c) P_\sigma = M(c, \sigma)$. -/
 theorem diagLinearEquiv_mul_permLinearEquiv (c : ι → Rˣ) (σ : Equiv.Perm ι) :
     diagLinearEquiv c * permLinearEquiv (R := R) σ = monomialLinearEquiv c σ := by
   simp [diagLinearEquiv, permLinearEquiv, monomialLinearEquiv_mul]
+
 @[simp] theorem monomialLinearEquiv_single [DecidableEq ι] (c : ι → Rˣ) (σ : Equiv.Perm ι) (j : ι)
     (r : R) : monomialLinearEquiv c σ (Pi.single j r) = Pi.single (σ j) ((c (σ j) : R) * r) := by
   ext i; rcases eq_or_ne i (σ j) with rfl | hi; · simp
   have hne : σ.symm i ≠ j := fun h ↦ hi (by rw [← h]; exact (σ.apply_symm_apply i).symm)
   rw [monomialLinearEquiv_apply, Equiv.Perm.inv_def, Pi.single_eq_of_ne hne, mul_zero,
     Pi.single_eq_of_ne hi]
+
 /-- Over a nontrivial commutative semiring $R$, $(c, \sigma) \mapsto M(c, \sigma)$ is injective. -/
 theorem monomialLinearEquiv_injective [Nontrivial R] :
     Function.Injective (fun p : (ι → Rˣ) × Equiv.Perm ι ↦ monomialLinearEquiv p.1 p.2) := by
@@ -117,20 +139,25 @@ theorem monomialLinearEquiv_injective [Nontrivial R] :
       Pi.single_eq_of_ne hne] at hj; exact (c₁ (σ₁ j)).ne_zero hj
   subst hσ; refine Prod.ext (funext fun i ↦ Units.ext ?_) rfl
   simpa using congr_fun (LinearEquiv.congr_fun h (Pi.single (σ₁⁻¹ i) 1)) i
+
 /-- Over a nontrivial commutative semiring $R$, `permLinearEquiv` is injective. -/
 theorem permLinearEquiv_injective [Nontrivial R] :
     Function.Injective (permLinearEquiv (R := R) (ι := ι)) := fun σ₁ σ₂ h ↦
   congr_arg Prod.snd (monomialLinearEquiv_injective (R := R) (ι := ι) (a₁ := (1, σ₁))
     (a₂ := (1, σ₂)) h)
+
 /-- Coordinate-shift action $(\sigma \cdot u)_i = u_{\sigma^{-1}(i)}$ on $\iota \to \mu_m(R)$. -/
 def monomialWreathMulAut (m : ℕ) : Equiv.Perm ι →* MulAut (ι → rootsOfUnity m R) :=
   { toFun := fun σ ↦ ⟨⟨fun u i ↦ u (σ⁻¹ i), fun u i ↦ u (σ i),
       fun _ ↦ by ext; simp, fun _ ↦ by ext; simp⟩, fun _ _ ↦ rfl⟩,
     map_one' := by ext; simp, map_mul' := fun _ _ ↦ by ext; simp }
+
 @[simp, grind =] theorem monomialWreathMulAut_apply (m : ℕ) (σ : Equiv.Perm ι)
     (u : ι → rootsOfUnity m R) (i : ι) : monomialWreathMulAut m σ u i = u (σ⁻¹ i) := rfl
+
 @[simp, grind =] theorem monomialWreathMulAut_symm_apply (m : ℕ) (σ : Equiv.Perm ι)
     (u : ι → rootsOfUnity m R) (i : ι) : (monomialWreathMulAut m σ).symm u i = u (σ i) := rfl
+
 /-- Wreath semidirect homomorphism $\Phi_m(u, \sigma) = M(u, \sigma)$. -/
 def monomialSemidirectHom (m : ℕ) :
     ((ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι) →*
@@ -138,27 +165,34 @@ def monomialSemidirectHom (m : ℕ) :
   { toFun := fun x ↦ monomialLinearEquiv (fun i ↦ (x.left i : Rˣ)) x.right,
     map_one' := monomialLinearEquiv_one,
     map_mul' := fun _ _ ↦ (by rw [monomialLinearEquiv_mul]; rfl) }
+
 theorem monomialSemidirectHom_def (m : ℕ)
     (x : (ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι) :
     monomialSemidirectHom m x = monomialLinearEquiv (fun i ↦ (x.left i : Rˣ)) x.right := rfl
+
 @[simp, grind =] theorem monomialSemidirectHom_apply (m : ℕ)
     (x : (ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι)
     (v : ι → R) (i : ι) :
     monomialSemidirectHom m x v i = ((x.left i : Rˣ) : R) * v (x.right⁻¹ i) := rfl
+
 variable (R ι) in
 /-- The full monomial group $G(m, 1, \iota) \le \mathrm{GL}_R(\iota \to R)$. -/
 def imprimitiveGroupG1 (m : ℕ) : Subgroup ((ι → R) ≃ₗ[R] (ι → R)) :=
   (monomialSemidirectHom (R := R) (ι := ι) m).range
+
 theorem imprimitiveGroupG1_def (m : ℕ) :
     imprimitiveGroupG1 R ι m = (monomialSemidirectHom (R := R) (ι := ι) m).range := rfl
+
 @[simp, grind =] theorem mem_imprimitiveGroupG1_iff {m : ℕ} {g : (ι → R) ≃ₗ[R] (ι → R)} :
     g ∈ imprimitiveGroupG1 R ι m ↔ ∃ (u : ι → rootsOfUnity m R) (σ : Equiv.Perm ι),
       monomialLinearEquiv (fun i ↦ (u i : Rˣ)) σ = g :=
   ⟨fun ⟨x, hx⟩ ↦ ⟨x.left, x.right, hx⟩, fun ⟨u, σ, h⟩ ↦ ⟨⟨u, σ⟩, h⟩⟩
+
 /-- **TauCeti Bridge**: $G(m, 1, \iota) \le \mathrm{monomialGroup}(R, \iota)$. -/
 theorem imprimitiveGroupG1_le_monomialGroup (m : ℕ) :
     imprimitiveGroupG1 R ι m ≤ TauCeti.monomialGroup R ι := by
   rintro g ⟨x, rfl⟩; exact monomialLinearEquiv_mem_monomialGroup _ _
+
 /-- **TauCeti Bridge**: $G(1, 1, \iota) = \mathrm{permutationGroup}(R, \iota)$. -/
 theorem imprimitiveGroupG1_one_eq_permutationGroup :
     imprimitiveGroupG1 R ι 1 = TauCeti.permutationGroup R ι := by
@@ -169,6 +203,7 @@ theorem imprimitiveGroupG1_one_eq_permutationGroup :
   have hu : (fun i ↦ (u i : Rˣ)) = 1 := funext fun i ↦ by
     simpa using (mem_rootsOfUnity 1 (u i : Rˣ)).mp (u i).2
   exact ⟨σ, by rw [hu, ← permLinearEquiv_def]⟩
+
 /-- Over a nontrivial commutative semiring $R$, `monomialSemidirectHom m` is injective. -/
 theorem monomialSemidirectHom_injective [Nontrivial R] (m : ℕ) :
     Function.Injective (monomialSemidirectHom (R := R) (ι := ι) m) := fun x y h ↦ by
@@ -177,6 +212,7 @@ theorem monomialSemidirectHom_injective [Nontrivial R] (m : ℕ) :
   have hl : x.left = y.left := funext fun i ↦ Subtype.ext (congr_fun (congr_arg Prod.fst hpair) i)
   have hr : x.right = y.right := congr_arg Prod.snd hpair
   cases x; cases y; simp only at hl hr; subst hl hr; rfl
+
 /-- Wreath semidirect isomorphism onto $G(m, 1, \iota)$ over nontrivial $R$. -/
 noncomputable def monomialSemidirectMulEquiv [Nontrivial R] (m : ℕ) :
     ((ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι) ≃*
@@ -184,10 +220,12 @@ noncomputable def monomialSemidirectMulEquiv [Nontrivial R] (m : ℕ) :
   MulEquiv.ofBijective (monomialSemidirectHom (R := R) (ι := ι) m).rangeRestrict
     ⟨fun _ _ h ↦ monomialSemidirectHom_injective m (congr_arg Subtype.val h),
       (monomialSemidirectHom (R := R) (ι := ι) m).rangeRestrict_surjective⟩
+
 @[simp, grind =] theorem coe_monomialSemidirectMulEquiv_apply [Nontrivial R] (m : ℕ)
     (x : (ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι) :
     (monomialSemidirectMulEquiv m x : (ι → R) ≃ₗ[R] (ι → R)) =
       monomialLinearEquiv (fun i ↦ (x.left i : Rˣ)) x.right := rfl
+
 /-- The inverse of `monomialSemidirectMulEquiv m` maps $M(u, \sigma)$ back to $(u, \sigma)$. -/
 theorem monomialSemidirectMulEquiv_symm_monomialLinearEquiv [Nontrivial R] (m : ℕ)
     (u : ι → rootsOfUnity m R) (σ : Equiv.Perm ι) :
@@ -200,39 +238,49 @@ variable {R ι : Type*} [CommSemiring R] [DecidableEq ι]
 /-- Single-coordinate diagonal scaling $D_{i, a}$ scaling coordinate $i$ by $a \in R^\times$. -/
 def coordScaleLinearEquiv (i : ι) (a : Rˣ) : (ι → R) ≃ₗ[R] (ι → R) :=
   diagLinearEquiv (Pi.mulSingle i a)
+
 theorem coordScaleLinearEquiv_def (i : ι) (a : Rˣ) :
     coordScaleLinearEquiv i a = diagLinearEquiv (Pi.mulSingle i a) := rfl
+
 @[simp, grind =] theorem coordScaleLinearEquiv_apply (i : ι) (a : Rˣ) (v : ι → R) (j : ι) :
     coordScaleLinearEquiv i a v j = (if j = i then (a : R) else 1) * v j := by
   by_cases hj : j = i <;> simp [coordScaleLinearEquiv, hj]
+
 @[simp, grind =] theorem coordScaleLinearEquiv_symm_apply (i : ι) (a : Rˣ) (v : ι → R) (j : ι) :
     (coordScaleLinearEquiv i a).symm v j = (if j = i then ((a⁻¹ : Rˣ) : R) else 1) * v j := by
   by_cases hj : j = i <;> simp [coordScaleLinearEquiv, hj]
+
 @[simp] theorem coordScaleLinearEquiv_mul_same (i : ι) (a b : Rˣ) :
     coordScaleLinearEquiv i a * coordScaleLinearEquiv i b = coordScaleLinearEquiv i (a * b) := by
   ext v j; by_cases hj : j = i <;> simp [hj, mul_assoc]
+
 /-- Monomial transposition $T_{i, j, a}$ swapping $i, j$ with weights $a, a^{-1}$. -/
 def monomialSwapLinearEquiv (i j : ι) (a : Rˣ) : (ι → R) ≃ₗ[R] (ι → R) :=
   monomialLinearEquiv (Function.update (Function.update 1 i a) j a⁻¹) (Equiv.swap i j)
+
 theorem monomialSwapLinearEquiv_def (i j : ι) (a : Rˣ) : monomialSwapLinearEquiv i j a =
       monomialLinearEquiv (Function.update (Function.update 1 i a) j a⁻¹) (Equiv.swap i j) := rfl
+
 @[simp, grind =] theorem monomialSwapLinearEquiv_apply (i j : ι) (a : Rˣ) (v : ι → R) (k : ι) :
     monomialSwapLinearEquiv i j a v k =
       if k = j then ((a⁻¹ : Rˣ) : R) * v i else if k = i then (a : R) * v j else v k := by
   rcases eq_or_ne k j with rfl | hkj; · simp [monomialSwapLinearEquiv]
   rcases eq_or_ne k i with rfl | hki <;>
     simp [monomialSwapLinearEquiv, *, Equiv.swap_apply_of_ne_of_ne]
+
 @[simp, grind =] theorem monomialSwapLinearEquiv_symm_apply (i j : ι) (a : Rˣ) (v : ι → R) (k : ι) :
     (monomialSwapLinearEquiv i j a).symm v k =
       if k = i then (a : R) * v j else if k = j then ((a⁻¹ : Rˣ) : R) * v i else v k := by
   rcases eq_or_ne k i with rfl | hki; · simp [monomialSwapLinearEquiv]
   rcases eq_or_ne k j with rfl | hkj <;>
     simp [monomialSwapLinearEquiv, *, Ne.symm hki, Equiv.swap_apply_of_ne_of_ne]
+
 /-- Coordinate evaluation of $T_{i, j, a}$ when $i \neq j$, testing $k = i$ before $k = j$. -/
 @[grind =] theorem monomialSwapLinearEquiv_apply_of_ne {i j : ι} (hij : i ≠ j) (a : Rˣ) (v : ι → R)
     (k : ι) : monomialSwapLinearEquiv i j a v k =
       if k = i then (a : R) * v j else if k = j then ((a⁻¹ : Rˣ) : R) * v i else v k := by
   rw [monomialSwapLinearEquiv_apply]; rcases eq_or_ne k i with rfl | hki <;> simp [*]
+
 /-- At $a = 1$ with $i \neq j$, $T_{i, j, 1} = P_{(i\, j)}$. -/
 theorem monomialSwapLinearEquiv_one {i j : ι} (hij : i ≠ j) :
     monomialSwapLinearEquiv i j (1 : Rˣ) = permLinearEquiv (R := R) (Equiv.swap i j) := by
@@ -249,30 +297,37 @@ def monomialSemidirectDiagDetHom (m : ℕ) :
   map_mul' x y := by
     simp only [SemidirectProduct.mul_left, Pi.mul_apply, Subgroup.coe_mul, Finset.prod_mul_distrib]
     exact congr_arg _ (Fintype.prod_equiv x.right⁻¹ _ _ fun _ ↦ rfl)
+
 @[simp, grind =] theorem monomialSemidirectDiagDetHom_apply (m : ℕ)
     (x : (ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι) :
     monomialSemidirectDiagDetHom m x = ∏ i : ι, (x.left i : Rˣ) := rfl
+
 variable (R ι) in
 /-- Shephard–Todd imprimitive monomial group $G(de, e, \iota) \le \mathrm{GL}_R(\iota \to R)$. -/
 def imprimitiveGroupG (d e : ℕ) : Subgroup ((ι → R) ≃ₗ[R] (ι → R)) :=
   ((powMonoidHom d).comp (monomialSemidirectDiagDetHom (R := R) (ι := ι) (d * e))).ker.map
     (monomialSemidirectHom (R := R) (ι := ι) (d * e))
+
 theorem imprimitiveGroupG_def (d e : ℕ) : imprimitiveGroupG R ι d e =
       ((powMonoidHom d).comp (monomialSemidirectDiagDetHom (R := R) (ι := ι) (d * e))).ker.map
         (monomialSemidirectHom (R := R) (ι := ι) (d * e)) := rfl
+
 @[simp, grind =] theorem mem_imprimitiveGroupG_iff {d e : ℕ} {g : (ι → R) ≃ₗ[R] (ι → R)} :
     g ∈ imprimitiveGroupG R ι d e ↔ ∃ (u : ι → rootsOfUnity (d * e) R) (σ : Equiv.Perm ι),
       (∏ i : ι, (u i : Rˣ)) ^ d = 1 ∧ monomialLinearEquiv (fun i ↦ (u i : Rˣ)) σ = g := by
   rw [imprimitiveGroupG_def, Subgroup.mem_map]
   exact ⟨fun ⟨x, hx, h⟩ ↦ ⟨x.left, x.right, hx, h⟩, fun ⟨u, σ, hu, h⟩ ↦ ⟨⟨u, σ⟩, hu, h⟩⟩
+
 /-- Inclusion $G(de, e, \iota) \le G(de, 1, \iota)$. -/
 theorem imprimitiveGroupG_le_imprimitiveGroupG1 (d e : ℕ) :
     imprimitiveGroupG R ι d e ≤ imprimitiveGroupG1 R ι (d * e) := fun _ hg ↦
   let ⟨u, σ, _, h⟩ := mem_imprimitiveGroupG_iff.mp hg; mem_imprimitiveGroupG1_iff.mpr ⟨u, σ, h⟩
+
 /-- **TauCeti Bridge**: $G(de, e, \iota) \le \mathrm{monomialGroup}(R, \iota)$. -/
 theorem imprimitiveGroupG_le_monomialGroup (d e : ℕ) :
     imprimitiveGroupG R ι d e ≤ TauCeti.monomialGroup R ι :=
   (imprimitiveGroupG_le_imprimitiveGroupG1 d e).trans (imprimitiveGroupG1_le_monomialGroup _)
+
 /-- Inclusion $G(d, 1, \iota) \le G(de, e, \iota)$. -/
 theorem imprimitiveGroupG1_le_imprimitiveGroupG (d e : ℕ) :
     imprimitiveGroupG1 R ι d ≤ imprimitiveGroupG R ι d e := by
@@ -281,30 +336,36 @@ theorem imprimitiveGroupG1_le_imprimitiveGroupG (d e : ℕ) :
   · rw [mem_rootsOfUnity, pow_mul, (mem_rootsOfUnity d (u i : Rˣ)).mp (u i).2, one_pow]
   · rw [← Finset.prod_pow]
     exact Finset.prod_eq_one fun i _ ↦ (mem_rootsOfUnity d (u i : Rˣ)).mp (u i).2
+
 /-- At $e = 1$, $G(d, 1, \iota) = \mathrm{imprimitiveGroupG1}(R, \iota, d)$. -/
 @[simp] theorem imprimitiveGroupG_one (d : ℕ) :
     imprimitiveGroupG R ι d 1 = imprimitiveGroupG1 R ι d :=
   le_antisymm (by simpa using imprimitiveGroupG_le_imprimitiveGroupG1 (R := R) (ι := ι) d 1)
     (imprimitiveGroupG1_le_imprimitiveGroupG d 1)
+
 /-- Diagonal product character $\epsilon_m : G(m, 1, \iota) \to^* R^\times$. -/
 noncomputable def imprimitiveDiagDetChar [Nontrivial R] (m : ℕ) : imprimitiveGroupG1 R ι m →* Rˣ :=
   (monomialSemidirectDiagDetHom (R := R) (ι := ι) m).comp
     (monomialSemidirectMulEquiv (R := R) (ι := ι) m).symm.toMonoidHom
+
 theorem imprimitiveDiagDetChar_def [Nontrivial R] (m : ℕ) :
     imprimitiveDiagDetChar (R := R) (ι := ι) m =
       (monomialSemidirectDiagDetHom (R := R) (ι := ι) m).comp
         (monomialSemidirectMulEquiv (R := R) (ι := ι) m).symm.toMonoidHom := rfl
+
 @[simp, grind =] theorem imprimitiveDiagDetChar_monomialSemidirectMulEquiv [Nontrivial R] (m : ℕ)
     (x : (ι → rootsOfUnity m R) ⋊[monomialWreathMulAut (R := R) (ι := ι) m] Equiv.Perm ι) :
     imprimitiveDiagDetChar m (monomialSemidirectMulEquiv m x) = ∏ i : ι, (x.left i : Rˣ) := by
   rw [imprimitiveDiagDetChar_def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.symm_apply_apply, monomialSemidirectDiagDetHom_apply]
+
 /-- On $M(u, \sigma) \in G(m, 1, \iota)$, `imprimitiveDiagDetChar m` returns $\prod_i u_i$. -/
 theorem imprimitiveDiagDetChar_monomialLinearEquiv [Nontrivial R] (m : ℕ)
     (u : ι → rootsOfUnity m R) (σ : Equiv.Perm ι) :
     imprimitiveDiagDetChar m
       ⟨monomialLinearEquiv (fun i ↦ (u i : Rˣ)) σ, mem_imprimitiveGroupG1_iff.mpr ⟨u, σ, rfl⟩⟩ =
       ∏ i : ι, (u i : Rˣ) := imprimitiveDiagDetChar_monomialSemidirectMulEquiv m ⟨u, σ⟩
+
 /-- Inside $G(de, 1, \iota)$, $G(de, e, \iota) = \ker(\epsilon_{de}^{\, d})$. -/
 theorem imprimitiveGroupG_eq_ker_pow_imprimitiveDiagDetChar [Nontrivial R] (d e : ℕ) :
     (imprimitiveGroupG R ι d e).subgroupOf (imprimitiveGroupG1 R ι (d * e)) =
@@ -326,22 +387,27 @@ private theorem toLinearMap_monomialLinearEquiv_eq_toLin' [DecidableEq ι] (c : 
     (σ : Equiv.Perm ι) : (monomialLinearEquiv c σ).toLinearMap =
       Matrix.toLin' (Matrix.diagonal (fun i ↦ (c i : R)) * Equiv.Perm.permMatrix R σ⁻¹) := by
   ext j i; simp [Matrix.mulVec_diagonal, Equiv.Perm.inv_def, Pi.single_apply]
+
 /-- Determinant $\det M(c, \sigma) = \mathrm{sgn}(\sigma) \prod_{i \in \iota} c_i$ in $R$. -/
 theorem coe_det_monomialLinearEquiv [DecidableEq ι] (c : ι → Rˣ) (σ : Equiv.Perm ι) :
     ((monomialLinearEquiv c σ).det : R) = (Equiv.Perm.sign σ : R) * ∏ i, (c i : R) := by
   rw [LinearEquiv.coe_det, toLinearMap_monomialLinearEquiv_eq_toLin', LinearMap.det_toLin',
     Matrix.det_mul, Matrix.det_diagonal, Matrix.det_permutation, Equiv.Perm.sign_inv, mul_comm]
+
 /-- Unit-valued determinant formula for `monomialLinearEquiv c σ`. -/
 @[simp] theorem det_monomialLinearEquiv [DecidableEq ι] (c : ι → Rˣ) (σ : Equiv.Perm ι) :
     (monomialLinearEquiv c σ).det =
       Units.map (Int.castRingHom R).toMonoidHom (Equiv.Perm.sign σ) * ∏ i, c i :=
   Units.ext <| by rw [coe_det_monomialLinearEquiv, Units.val_mul, Units.coe_map,
     ← Units.coeHom_apply (∏ i, c i), map_prod]; rfl
+
 @[simp] theorem det_diagLinearEquiv (c : ι → Rˣ) : (diagLinearEquiv c).det = ∏ i, c i := by
   classical simp [diagLinearEquiv]
+
 /-- In $R$, the determinant of `permLinearEquiv σ` equals `Equiv.Perm.sign σ`. -/
 theorem coe_det_permLinearEquiv [DecidableEq ι] (σ : Equiv.Perm ι) :
     ((permLinearEquiv (R := R) σ).det : R) = Equiv.Perm.sign σ := by simp [permLinearEquiv]
+
 @[simp] theorem det_toLinearMap_permLinearEquiv [DecidableEq ι] (σ : Equiv.Perm ι) :
     LinearMap.det (permLinearEquiv (R := R) σ).toLinearMap = Equiv.Perm.sign σ := by
   rw [← LinearEquiv.coe_det, coe_det_permLinearEquiv]
@@ -354,14 +420,17 @@ instance instFiniteImprimitiveGroupG1 [Finite ι] {m : ℕ} [NeZero m] :
   Finite.of_surjective (fun p : (ι → rootsOfUnity m R) × Equiv.Perm ι ↦
     (monomialSemidirectHom (R := R) (ι := ι) m).rangeRestrict ⟨p.1, p.2⟩)
     fun ⟨_, hg⟩ ↦ let ⟨u, σ, h⟩ := mem_imprimitiveGroupG1_iff.mp hg; ⟨(u, σ), Subtype.ext h⟩
+
 /-- Over an integral domain $R$ with finite $\iota$ and $1 \le m$, $G(m, 1, \iota)$ is finite. -/
 theorem finite_imprimitiveGroupG1 [Finite ι] {m : ℕ} (hm : 1 ≤ m) :
     Finite (imprimitiveGroupG1 R ι m) := have : NeZero m := ⟨by omega⟩; inferInstance
+
 /-- Over a domain $R$ with finite $\iota$ and $d e \neq 0$, $G(de, e, \iota)$ is finite. -/
 instance instFiniteImprimitiveGroupG [Fintype ι] {d e : ℕ} [NeZero (d * e)] :
     Finite (imprimitiveGroupG R ι d e) :=
   Finite.of_injective (Subgroup.inclusion (imprimitiveGroupG_le_imprimitiveGroupG1 d e))
     (Subgroup.inclusion_injective _)
+
 /-- Over a domain $R$ with finite $\iota$ and $1 \le d e$, $G(de, e, \iota)$ is finite. -/
 theorem finite_imprimitiveGroupG [Fintype ι] {d e : ℕ} (hde : 1 ≤ d * e) :
     Finite (imprimitiveGroupG R ι d e) := have : NeZero (d * e) := ⟨by omega⟩; inferInstance
@@ -385,19 +454,23 @@ theorem isUnitary_monomialLinearEquiv_of_mem_rootsOfUnity {m n : ℕ} (hm : 1 �
   rw [show (star (x (σ⁻¹ i)) * star ((u i : ℂˣ) : ℂ)) * (((u i : ℂˣ) : ℂ) * y (σ⁻¹ i)) =
     (star ((u i : ℂˣ) : ℂ) * ((u i : ℂˣ) : ℂ)) * (star (x (σ⁻¹ i)) * y (σ⁻¹ i)) by ring,
     hunit i, one_mul]
+
 /-- For $1 \le m$, $G(m, 1, n) \le \mathrm{U}_n(\mathbb{C})$. -/
 theorem imprimitiveGroupG1_le_unitarySubgroup {m n : ℕ} (hm : 1 ≤ m) :
     imprimitiveGroupG1 ℂ (Fin n) m ≤ LinearEquiv.unitarySubgroup ℂ (Fin n → ℂ) := fun _ hg ↦
   let ⟨u, σ, h⟩ := mem_imprimitiveGroupG1_iff.mp hg; h ▸ LinearEquiv.mem_unitarySubgroup_iff.mpr
     (isUnitary_monomialLinearEquiv_of_mem_rootsOfUnity hm u σ)
+
 /-- For $1 \le m$, every element of $G(m, 1, n)$ on $\mathbb{C}^n$ is unitary. -/
 theorem isUnitary_of_mem_imprimitiveGroupG1 {m n : ℕ} (hm : 1 ≤ m)
     {g : (Fin n → ℂ) ≃ₗ[ℂ] (Fin n → ℂ)} (hg : g ∈ imprimitiveGroupG1 ℂ (Fin n) m) : g.IsUnitary :=
   LinearEquiv.mem_unitarySubgroup_iff.mp (imprimitiveGroupG1_le_unitarySubgroup hm hg)
+
 /-- For $1 \le d e$, $G(de, e, n) \le \mathrm{U}_n(\mathbb{C})$. -/
 theorem imprimitiveGroupG_le_unitarySubgroup {d e n : ℕ} (hde : 1 ≤ d * e) :
     imprimitiveGroupG ℂ (Fin n) d e ≤ LinearEquiv.unitarySubgroup ℂ (Fin n → ℂ) :=
   (imprimitiveGroupG_le_imprimitiveGroupG1 d e).trans (imprimitiveGroupG1_le_unitarySubgroup hde)
+
 /-- For $1 \le d e$, every element of $G(de, e, n)$ on $\mathbb{C}^n$ is unitary. -/
 theorem isUnitary_of_mem_imprimitiveGroupG {d e n : ℕ} (hde : 1 ≤ d * e)
     {g : (Fin n → ℂ) ≃ₗ[ℂ] (Fin n → ℂ)} (hg : g ∈ imprimitiveGroupG ℂ (Fin n) d e) : g.IsUnitary :=
@@ -410,6 +483,7 @@ private lemma isReflection_of_span {V : Type*} [AddCommGroup V] [Module K V] {g 
     le_antisymm (by rintro _ ⟨v, rfl⟩; exact hf v)
       ((Submodule.span_singleton_le_iff_mem _ _).mpr ⟨u, hu⟩)]
   exact finrank_span_singleton hr
+
 /-- Over a field $K$, $D_{i, a}$ ($a \neq 1$) is a linear reflection on $\iota \to K$. -/
 theorem isReflection_coordScaleLinearEquiv {i : ι} {a : Kˣ} (ha : a ≠ 1) :
     (coordScaleLinearEquiv i a).IsReflection := by
@@ -424,6 +498,7 @@ theorem isReflection_coordScaleLinearEquiv {i : ι} {a : Kˣ} (ha : a ≠ 1) :
     · simp only [Pi.sub_apply, Pi.single_eq_same, coordScaleLinearEquiv_apply, ↓reduceIte]
       linear_combination mul_inv_cancel₀ ha0
     · simp [hj]
+
 /-- Over a field $K$, $T_{i, j, a}$ ($i \neq j$) is a linear reflection on $\iota \to K$. -/
 theorem isReflection_monomialSwapLinearEquiv {i j : ι} (hij : i ≠ j) (a : Kˣ) :
     (monomialSwapLinearEquiv i j a).IsReflection := by
@@ -442,6 +517,7 @@ theorem isReflection_monomialSwapLinearEquiv {i j : ι} (hij : i ≠ j) (a : Kˣ
   · ext k; simp only [Pi.sub_apply, monomialSwapLinearEquiv_apply_of_ne hij]
     rcases eq_or_ne k i with rfl | hki; · simp [r, hij]
     rcases eq_or_ne k j with rfl | hkj <;> simp [r, *]
+
 /-- Every transposition $P_{(i\, j)}$ ($i \neq j$) is a linear reflection on $\iota \to K$. -/
 theorem isReflection_permLinearEquiv_swap {i j : ι} (hij : i ≠ j) :
     (permLinearEquiv (R := K) (Equiv.swap i j)).IsReflection :=
@@ -452,6 +528,7 @@ private lemma prod_pi_mulSingle_univ {ι M : Type*} [CommMonoid M] [Fintype ι] 
   rw [Finset.prod_eq_single i]; · simp
   · intro k _ hki; exact Pi.mulSingle_eq_of_ne (M := fun _ : ι ↦ M) hki a
   · intro hi; exact absurd (Finset.mem_univ i) hi
+
 private lemma prod_mulSingle_telescoping {ι M : Type*} [CommGroup M] [Fintype ι] [DecidableEq ι]
     (c : ι → M) (i₀ : ι) : (∏ i ∈ Finset.univ.erase i₀,
       (Pi.mulSingle i (c i) * Pi.mulSingle i₀ (c i)⁻¹)) * Pi.mulSingle i₀ (∏ i, c i) = c := by
@@ -465,11 +542,13 @@ private lemma prod_mulSingle_telescoping {ι M : Type*} [CommGroup M] [Fintype �
     rw [Finset.prod_eq_single j]; · simp
     · intro x _ hxj; exact Pi.mulSingle_eq_of_ne (M := fun _ : ι ↦ M) hxj.symm (c x)
     · intro hj_mem; exact absurd (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩) hj_mem
+
 private lemma coe_mulSingle_pair {R ι : Type*} [CommSemiring R] [DecidableEq ι] {m : ℕ}
     (i j : ι) (ξ : rootsOfUnity m R) :
     (fun k ↦ (((Pi.mulSingle i ξ * Pi.mulSingle j ξ⁻¹ : ι → rootsOfUnity m R) k) : Rˣ)) =
       Pi.mulSingle i (ξ : Rˣ) * Pi.mulSingle j (ξ : Rˣ)⁻¹ := by
   ext k; simp only [Pi.mul_apply, Pi.mulSingle_apply]; split_ifs <;> rfl
+
 private lemma oppPairScale_apply {R ι : Type*} [CommSemiring R] [DecidableEq ι] {i j : ι}
     (hij : i ≠ j) (ζ : Rˣ) (v : ι → R) (k : ι) :
     (coordScaleLinearEquiv i ζ * coordScaleLinearEquiv j ζ⁻¹) v k =
@@ -477,6 +556,7 @@ private lemma oppPairScale_apply {R ι : Type*} [CommSemiring R] [DecidableEq ι
   simp only [mul_apply_eq_comp, coordScaleLinearEquiv_apply]
   rcases eq_or_ne k i with rfl | hki; · simp [hij]
   rcases eq_or_ne k j with rfl | hkj <;> simp [*]
+
 private lemma monomialSwap_mul_swap {R ι : Type*} [CommSemiring R] [DecidableEq ι] {i j : ι}
     (hij : i ≠ j) (ζ : Rˣ) :
     monomialSwapLinearEquiv i j ζ * permLinearEquiv (R := R) (Equiv.swap i j) =
@@ -486,6 +566,7 @@ private lemma monomialSwap_mul_swap {R ι : Type*} [CommSemiring R] [DecidableEq
     monomialSwapLinearEquiv_apply_of_ne hij]
   rcases eq_or_ne k i with rfl | hki; · simp
   rcases eq_or_ne k j with rfl | hkj <;> simp [*, Equiv.swap_apply_of_ne_of_ne]
+
 private lemma oppPairScale_mem_imprimitiveGroupG {R ι : Type*} [CommSemiring R] [Fintype ι]
     [DecidableEq ι] {d e : ℕ} {i j : ι} (hij : i ≠ j) (ξ : rootsOfUnity (d * e) R) :
     coordScaleLinearEquiv i (ξ : Rˣ) * coordScaleLinearEquiv j (ξ : Rˣ)⁻¹ ∈
@@ -497,6 +578,7 @@ private lemma oppPairScale_mem_imprimitiveGroupG {R ι : Type*} [CommSemiring R]
     simp only [monomialLinearEquiv_apply, Equiv.Perm.one_apply, inv_one, Pi.mul_apply]
     rcases eq_or_ne k i with rfl | hki; · simp [hij]
     rcases eq_or_ne k j with rfl | hkj <;> simp [*]
+
 /-- Over any field $K$ and finite index type $\iota$, $G(de, e, \iota)$ is a reflection group. -/
 theorem isReflectionGroup_imprimitiveGroupG {K ι : Type*} [Field K] [Fintype ι] (d e : ℕ) :
     (imprimitiveGroupG K ι d e).IsReflectionGroup := by classical
@@ -549,11 +631,13 @@ theorem isReflectionGroup_imprimitiveGroupG {K ι : Type*} [Field K] [Fintype ι
     · simpa [Hc, ← coordScaleLinearEquiv_def] using hcoord_d i₀ (∏ i, (u i : Kˣ))
         ((Finset.prod_pow Finset.univ (d * e) _).symm.trans
           (Finset.prod_eq_one fun i _ ↦ (mem_rootsOfUnity (d * e) (u i : Kˣ)).mp (u i).2)) hu_pow
+
 /-- Over any field $K$ and finite index type $\iota$, $G(m, 1, \iota)$ is a reflection group. -/
 theorem isReflectionGroup_imprimitiveGroupG1 {K ι : Type*} [Field K] [Finite ι] (m : ℕ) :
     (imprimitiveGroupG1 K ι m).IsReflectionGroup := by
   cases nonempty_fintype ι
   exact imprimitiveGroupG_one (R := K) (ι := ι) m ▸ isReflectionGroup_imprimitiveGroupG m 1
+
 /-- Monotonicity of irreducibility of `Subgroup.linearRepresentation` along subgroup inclusions. -/
 theorem isIrreducible_linearRepresentation_mono {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] {H G : Subgroup (V ≃ₗ[K] V)} (hle : H ≤ G)
@@ -563,6 +647,7 @@ theorem isIrreducible_linearRepresentation_mono {K V : Type*} [Field K] [AddComm
     S.apply_mem_toSubmodule ⟨g.1, hle g.2⟩ hv⟩ : Subrepresentation H.linearRepresentation)).imp
     (fun hb ↦ Subrepresentation.toSubmodule_injective (by simpa using congr_arg (·.toSubmodule) hb))
     fun ht ↦ Subrepresentation.toSubmodule_injective (by simpa using congr_arg (·.toSubmodule) ht)⟩
+
 private lemma isIrreducible_of_perm_mem {K ι : Type*} [Field K] [Finite ι] [Nonempty ι]
     [DecidableEq ι] {G : Subgroup ((ι → K) ≃ₗ[K] (ι → K))}
     (hperm : ∀ σ : Equiv.Perm ι, permLinearEquiv (R := K) σ ∈ G)
@@ -589,6 +674,7 @@ private lemma isIrreducible_of_perm_mem {K ι : Type*} [Field K] [Finite ι] [No
         Equiv.swap_apply_left] at himg
     rw [show x = ∑ j : ι, x j • Pi.single j (1 : K) by ext k; simp [Pi.single_apply]]
     exact S.toSubmodule.sum_mem fun j _ ↦ S.toSubmodule.smul_mem (x j) (he_all j)
+
 /-- Over $\mathbb{C}$ on nonempty finite $\iota$, $G(d, 1, \iota)$ is irreducible for $2 \le d$. -/
 theorem isIrreducible_imprimitiveGroupG1_complex {ι : Type*} [Finite ι] [Nonempty ι] {d : ℕ}
     (hd : 2 ≤ d) : (imprimitiveGroupG1 ℂ ι d).linearRepresentation.IsIrreducible := by
@@ -604,12 +690,14 @@ theorem isIrreducible_imprimitiveGroupG1_complex {ι : Type*} [Finite ι] [Nonem
   rw [show ((1 - (ζu : ℂ)) * v i₀) • Pi.single i₀ (1 : ℂ) = v - coordScaleLinearEquiv i₀ ζu v by
     ext k; rcases eq_or_ne k i₀ with rfl | hk <;> simp [*]; ring]
   exact W.sub_mem hvW (hW _ hg_mem v hvW)
+
 /-- Over $\mathbb{C}$ on nonempty finite $\iota$, $G(de, e, \iota)$ is irreducible for $2 \le d$. -/
 theorem isIrreducible_imprimitiveGroupG_of_two_le_left {ι : Type*} [Fintype ι] [Nonempty ι]
     {d : ℕ} (hd : 2 ≤ d) (e : ℕ) :
     (imprimitiveGroupG ℂ ι d e).linearRepresentation.IsIrreducible :=
   isIrreducible_linearRepresentation_mono (imprimitiveGroupG1_le_imprimitiveGroupG d e)
     (isIrreducible_imprimitiveGroupG1_complex hd)
+
 /-- Over $\mathbb{C}$ on finite $\iota$, $G(de, e, \iota)$ is irreducible whenever $2 \le d e$,
 $2 \le |\iota|$, and $(de, e, |\iota|) \neq (2, 2, 2)$. -/
 theorem isIrreducible_imprimitiveGroupG_complex {ι : Type*} [Fintype ι] {d e : ℕ}
@@ -671,17 +759,22 @@ variable {R ι : Type*} [Semiring R]
 variable (R ι) in
 /-- The all-ones diagonal submodule $R \cdot \mathbf{1} \le (\iota \to R)$. -/
 def diagOneSubspace : Submodule R (ι → R) := Submodule.span R {(1 : ι → R)}
+
 variable (R ι) in
 theorem diagOneSubspace_def : diagOneSubspace R ι = Submodule.span R {(1 : ι → R)} := rfl
+
 @[simp, grind =] theorem mem_diagOneSubspace_iff {v : ι → R} :
     v ∈ diagOneSubspace R ι ↔ ∃ r : R, r • (1 : ι → R) = v := Submodule.mem_span_singleton
+
 variable (R ι) in
 /-- The zero-sum reflection hyperplane $H_0(R, \iota) = \{v \mid \sum_{i \in \iota} v_i = 0\}$. -/
 def zeroSumHyperplane [Fintype ι] : Submodule R (ι → R) :=
   LinearMap.ker (Fintype.linearCombination R (fun _ : ι ↦ (1 : R)))
+
 variable (R ι) in
 theorem zeroSumHyperplane_def [Fintype ι] :
     zeroSumHyperplane R ι = LinearMap.ker (Fintype.linearCombination R (fun _ : ι ↦ (1 : R))) := rfl
+
 @[simp, grind =] theorem mem_zeroSumHyperplane_iff [Fintype ι] {v : ι → R} :
     v ∈ zeroSumHyperplane R ι ↔ ∑ i : ι, v i = 0 := by
   simp [zeroSumHyperplane, Fintype.linearCombination_apply]
@@ -713,6 +806,7 @@ section TypeAQuotientAndHyperplane
 variable {R ι : Type*} [CommRing R]
 @[simp] theorem permLinearEquiv_one_vec (σ : Equiv.Perm ι) :
     permLinearEquiv (R := R) σ (1 : ι → R) = 1 := by ext; simp
+
 /-- Every coordinate permutation $P_\sigma$ preserves `diagOneSubspace R ι`. -/
 theorem map_permLinearEquiv_diagOneSubspace (σ : Equiv.Perm ι) :
     (diagOneSubspace R ι).map (permLinearEquiv (R := R) σ).toLinearMap = diagOneSubspace R ι := by
@@ -721,6 +815,7 @@ theorem map_permLinearEquiv_diagOneSubspace (σ : Equiv.Perm ι) :
     rintro _ ⟨rfl⟩; exact Submodule.subset_span (by simp)
   · rcases mem_diagOneSubspace_iff.mp hx with ⟨r, rfl⟩
     exact ⟨r • 1, mem_diagOneSubspace_iff.mpr ⟨r, rfl⟩, by simp⟩
+
 /-- Induced Type $A_{|\iota|-1}$ quotient action $\bar{P}_\sigma$ on
 $(\iota \to R) / (R \cdot \mathbf{1})$. -/
 def permQuotientLinearEquiv :
@@ -729,19 +824,24 @@ def permQuotientLinearEquiv :
     (map_permLinearEquiv_diagOneSubspace σ)
   map_one' := LinearEquiv.ext fun q ↦ Submodule.Quotient.induction_on _ q fun _ ↦ by simp
   map_mul' _ _ := LinearEquiv.ext fun q ↦ Submodule.Quotient.induction_on _ q fun _ ↦ by simp
+
 theorem permQuotientLinearEquiv_def (σ : Equiv.Perm ι) : permQuotientLinearEquiv (R := R) σ =
     Submodule.Quotient.equiv _ _ (permLinearEquiv _) (map_permLinearEquiv_diagOneSubspace σ) := rfl
+
 @[simp, grind =] theorem permQuotientLinearEquiv_mk (σ : Equiv.Perm ι) (v : ι → R) :
     permQuotientLinearEquiv (R := R) σ (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (permLinearEquiv (R := R) σ v) := rfl
+
 @[simp, grind =] theorem permQuotientLinearEquiv_symm_mk (σ : Equiv.Perm ι) (v : ι → R) :
     (permQuotientLinearEquiv (R := R) σ).symm (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk ((permLinearEquiv (R := R) σ).symm v) := rfl
+
 /-- Every coordinate permutation $P_\sigma$ preserves `zeroSumHyperplane R ι`. -/
 theorem permLinearEquiv_mem_zeroSumHyperplane [Fintype ι] (σ : Equiv.Perm ι) {v : ι → R}
     (hv : v ∈ zeroSumHyperplane R ι) : permLinearEquiv (R := R) σ v ∈ zeroSumHyperplane R ι := by
   rw [mem_zeroSumHyperplane_iff] at hv ⊢; simp only [permLinearEquiv_apply]
   exact (Fintype.sum_equiv σ⁻¹ (fun i ↦ v (σ⁻¹ i)) (fun j ↦ v j) fun _ ↦ rfl).trans hv
+
 /-- Restriction $P_\sigma|_{H_0}$ of `permLinearEquiv` to `zeroSumHyperplane R ι`. -/
 def permZeroSumLinearEquiv [Fintype ι] :
     Equiv.Perm ι →* (zeroSumHyperplane R ι ≃ₗ[R] zeroSumHyperplane R ι) :=
@@ -752,28 +852,35 @@ def permZeroSumLinearEquiv [Fintype ι] :
       fun v ↦ ⟨permLinearEquiv (R := R) σ⁻¹ v.1, permLinearEquiv_mem_zeroSumHyperplane σ⁻¹ v.2⟩,
       fun _ ↦ Subtype.ext (by ext; simp), fun _ ↦ Subtype.ext (by ext; simp)⟩,
     map_one' := by ext; simp, map_mul' := fun _ _ ↦ by ext; simp }
+
 @[simp, grind =] theorem coe_permZeroSumLinearEquiv_apply [Fintype ι] (σ : Equiv.Perm ι)
     (v : zeroSumHyperplane R ι) :
     (permZeroSumLinearEquiv σ v : ι → R) = permLinearEquiv σ v.1 := rfl
+
 @[simp, grind =] theorem coe_permZeroSumLinearEquiv_symm_apply [Fintype ι] (σ : Equiv.Perm ι)
     (v : zeroSumHyperplane R ι) :
     ((permZeroSumLinearEquiv σ).symm v : ι → R) = permLinearEquiv σ⁻¹ v.1 := rfl
+
 variable (R ι) in
 /-- The $R$-linear representation of $\mathrm{Perm}(\iota)$ on $H_0(R, \iota)$. -/
 def permZeroSumRepresentation [Fintype ι] :
     Representation R (Equiv.Perm ι) (zeroSumHyperplane R ι) :=
   ⟨⟨fun σ ↦ (permZeroSumLinearEquiv σ).toLinearMap, by ext; simp⟩, fun _ _ ↦ by ext; simp⟩
+
 theorem permZeroSumRepresentation_def [Fintype ι] (σ : Equiv.Perm ι) :
     permZeroSumRepresentation R ι σ = (permZeroSumLinearEquiv (R := R) σ).toLinearMap := rfl
+
 @[simp, grind =] theorem permZeroSumRepresentation_apply [Fintype ι] (σ : Equiv.Perm ι)
     (v : zeroSumHyperplane R ι) :
     permZeroSumRepresentation R ι σ v = permZeroSumLinearEquiv σ v := rfl
+
 private lemma sub_mean_mem_zeroSumHyperplane [Fintype ι] (hcard : IsUnit (Fintype.card ι : R))
     (x : ι → R) : x - ((↑hcard.unit⁻¹ : R) * ∑ i, x i) • (1 : ι → R) ∈ zeroSumHyperplane R ι := by
   rw [mem_zeroSumHyperplane_iff]
   simp only [Pi.sub_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one,
     Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc,
     IsUnit.mul_val_inv hcard, one_mul, sub_self]
+
 /-- When $(|\iota| : R) \in R^\times$, $R \cdot \mathbf{1}$ complements $H_0(R, \iota)$. -/
 theorem isCompl_diagOneSubspace_zeroSumHyperplane [Fintype ι]
     (hcard : IsUnit (Fintype.card ι : R)) :
@@ -785,17 +892,21 @@ theorem isCompl_diagOneSubspace_zeroSumHyperplane [Fintype ι]
   · intro x _; simpa only [add_sub_cancel] using Submodule.add_mem_sup
       (mem_diagOneSubspace_iff.mpr ⟨(↑hcard.unit⁻¹ : R) * ∑ i : ι, x i, rfl⟩)
       (sub_mean_mem_zeroSumHyperplane hcard x)
+
 /-- Equivariant isomorphism $H_0(R, \iota) \simeq_R (\iota \to R) / (R \cdot \mathbf{1})$ when
 $(|\iota| : R) \in R^\times$. -/
 noncomputable def zeroSumQuotientLinearEquiv [Fintype ι] (hcard : IsUnit (Fintype.card ι : R)) :
     zeroSumHyperplane R ι ≃ₗ[R] ((ι → R) ⧸ diagOneSubspace R ι) :=
   (Submodule.quotientEquivOfIsCompl _ _ (isCompl_diagOneSubspace_zeroSumHyperplane hcard)).symm
+
 theorem zeroSumQuotientLinearEquiv_def [Fintype ι] (hcard : IsUnit (Fintype.card ι : R)) :
     zeroSumQuotientLinearEquiv hcard = (Submodule.quotientEquivOfIsCompl _ _
       (isCompl_diagOneSubspace_zeroSumHyperplane hcard)).symm := rfl
+
 @[simp, grind =] theorem zeroSumQuotientLinearEquiv_apply [Fintype ι]
     (hcard : IsUnit (Fintype.card ι : R)) (v : zeroSumHyperplane R ι) :
     zeroSumQuotientLinearEquiv hcard v = Submodule.Quotient.mk v.1 := rfl
+
 @[simp, grind =] theorem coe_zeroSumQuotientLinearEquiv_symm_apply [Fintype ι]
     (hcard : IsUnit (Fintype.card ι : R)) (x : ι → R) :
     ((zeroSumQuotientLinearEquiv hcard).symm (Submodule.Quotient.mk x) : ι → R) =
@@ -806,17 +917,20 @@ theorem zeroSumQuotientLinearEquiv_def [Fintype ι] (hcard : IsUnit (Fintype.car
   apply (zeroSumQuotientLinearEquiv hcard).injective
   rw [LinearEquiv.apply_symm_apply, zeroSumQuotientLinearEquiv_apply, Submodule.Quotient.eq]
   exact mem_diagOneSubspace_iff.mpr ⟨c, by ext; simp⟩
+
 /-- $\mathrm{Perm}(\iota)$-equivariance of `zeroSumQuotientLinearEquiv`. -/
 theorem permQuotientLinearEquiv_zeroSumQuotientLinearEquiv [Fintype ι]
     (hcard : IsUnit (Fintype.card ι : R)) (σ : Equiv.Perm ι) (v : zeroSumHyperplane R ι) :
     permQuotientLinearEquiv (R := R) σ (zeroSumQuotientLinearEquiv hcard v) =
       zeroSumQuotientLinearEquiv hcard (permZeroSumLinearEquiv (R := R) σ v) := rfl
+
 private def diagOneScalarLinearEquiv (i₀ : ι) : diagOneSubspace R ι ≃ₗ[R] R :=
   { toFun := fun u ↦ u.1 i₀, invFun := fun r ↦ ⟨r • 1, mem_diagOneSubspace_iff.mpr ⟨r, rfl⟩⟩,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, right_inv := fun _ ↦ (by simp),
     left_inv := fun u ↦ Subtype.ext <| by
       rcases mem_diagOneSubspace_iff.mp u.2 with ⟨r, hr⟩
       dsimp only; rw [show u.1 i₀ = r by simpa using congr_fun hr.symm i₀, hr] }
+
 private def quotDiagOneLinearEquiv [DecidableEq ι] (i₀ : ι) :
     ((ι → R) ⧸ diagOneSubspace R ι) ≃ₗ[R] ({i : ι // i ≠ i₀} → R) :=
   let φ : (ι → R) →ₗ[R] ({i : ι // i ≠ i₀} → R) :=
@@ -837,6 +951,7 @@ private def quotDiagOneLinearEquiv [DecidableEq ι] (i₀ : ι) :
         LinearMap.id_apply, Submodule.Quotient.eq]
       exact mem_diagOneSubspace_iff.mpr ⟨-v i₀, funext fun k ↦ by
         by_cases hk : k = i₀ <;> simp [φ, ψ, hk]⟩)
+
 /-- Factorization $\det(\mathrm{id} + t P_\sigma) = (1 + t) \det(\mathrm{id} + t \bar{P}_\sigma)$
 when $(|\iota| : R) \in R^\times$. -/
 theorem det_one_add_smul_permLinearEquiv [Fintype ι] (hcard : IsUnit (Fintype.card ι : R))
@@ -866,6 +981,7 @@ theorem det_one_add_smul_permLinearEquiv [Fintype ι] (hcard : IsUnit (Fintype.c
       LinearMap.det_smul, LinearMap.det_id, mul_one, Module.finrank_eq_card_basis bDiag,
       Fintype.card_unit, pow_one]
   · rw [not_nontrivial_iff_subsingleton] at hR; exact Subsingleton.elim _ _
+
 /-- Factorization $\det(\mathrm{id} - t P_\sigma) = (1 - t) \det(\mathrm{id} - t \bar{P}_\sigma)$
 when $(|\iota| : R) \in R^\times$. -/
 theorem det_one_sub_smul_permLinearEquiv [Fintype ι] (hcard : IsUnit (Fintype.card ι : R))
@@ -898,6 +1014,7 @@ variable {K ι : Type*} [Field K]
 theorem fixedSubmodule_imprimitiveGroupG1_one [Nonempty ι] :
     (imprimitiveGroupG1 K ι 1).fixedSubmodule = diagOneSubspace K ι := by
   rw [imprimitiveGroupG1_one_eq_permutationGroup, fixedSubmodule_permutationGroup]
+
 private noncomputable def augmentationEquivZeroSum [Fintype ι] :
     (TauCeti.augmentationSubrepresentation K (Equiv.Perm ι) ι).toSubmodule ≃ₗ[K]
       zeroSumHyperplane K ι :=
@@ -911,6 +1028,7 @@ private noncomputable def augmentationEquivZeroSum [Fintype ι] :
     map_add' := fun _ _ ↦ (by ext; simp), map_smul' := fun _ _ ↦ (by ext; simp),
     left_inv := fun _ ↦ Subtype.ext <| MonoidAlgebra.coeff_inj.mp <| Finsupp.ext fun _ ↦ (by simp),
     right_inv := fun _ ↦ Subtype.ext <| funext fun _ ↦ (by simp) }
+
 /-- Over any field $K$ with finite $\iota$, $2 \le |\iota|$, and $(|\iota| : K) \neq 0$, the
 representation of $\mathrm{Perm}(\iota)$ on $H_0(K, \iota)$ is irreducible. -/
 theorem isIrreducible_permZeroSumRepresentation [Fintype ι] (hcard2 : 2 ≤ Fintype.card ι)
@@ -923,6 +1041,7 @@ theorem isIrreducible_permZeroSumRepresentation [Fintype ι] (hcard2 : 2 ≤ Fin
   change ((TauCeti.standardRepresentation K ι σ v).1).coeff i = v.1.coeff (σ⁻¹ i)
   rw [TauCeti.coe_standardRepresentation_apply, Representation.coeff_ofMulAction,
     Equiv.Perm.smul_def]
+
 /-- Subgroup-image form of Type $A_{|\iota|-1}$ irreducibility on $H_0(K, \iota)$. -/
 theorem isIrreducible_range_permZeroSumLinearEquiv [Fintype ι] (hcard2 : 2 ≤ Fintype.card ι)
     (hchar : (Fintype.card ι : K) ≠ 0) :
@@ -932,6 +1051,7 @@ theorem isIrreducible_range_permZeroSumLinearEquiv [Fintype ι] (hcard2 : 2 ≤ 
         (permZeroSumLinearEquiv (R := K) (ι := ι)).rangeRestrict := rfl
   exact (MonoidHom.isIrreducible_comp_surjective_iff _ (MonoidHom.rangeRestrict_surjective _) _).mp
     (heq ▸ isIrreducible_permZeroSumRepresentation hcard2 hchar)
+
 /-- Negative witness: the ambient permutation group $G(1, 1, 2)$ is reducible on $\mathbb{C}^2$. -/
 theorem not_isIrreducible_permutationGroup_fin2 :
     ¬ (TauCeti.permutationGroup ℂ (Fin 2)).linearRepresentation.IsIrreducible := fun hirr ↦

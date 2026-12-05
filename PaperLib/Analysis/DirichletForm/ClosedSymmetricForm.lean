@@ -138,25 +138,34 @@ theorem abs_le_sqrt_mul_sqrt (a : ClosedSymmetricForm H) (u v : a.domain) :
 
 /-- The squared form norm `‖u‖_a² = a(u, u) + ‖u‖²` on `a.domain`. -/
 def formNormSq (a : ClosedSymmetricForm H) (u : a.domain) : ℝ := a.form u u + ‖(u : H)‖ ^ 2
+
 theorem formNormSq_def (a : ClosedSymmetricForm H) (u : a.domain) :
     a.formNormSq u = a.form u u + ‖(u : H)‖ ^ 2 := by rfl
+
 lemma formNormSq_nonneg (a : ClosedSymmetricForm H) (u : a.domain) : 0 ≤ a.formNormSq u :=
   add_nonneg (a.nonneg u) (sq_nonneg _)
+
 lemma norm_sq_le_formNormSq (a : ClosedSymmetricForm H) (u : a.domain) :
     ‖(u : H)‖ ^ 2 ≤ a.formNormSq u := le_add_of_nonneg_left (a.nonneg u)
+
 lemma form_le_formNormSq (a : ClosedSymmetricForm H) (u : a.domain) :
     a.form u u ≤ a.formNormSq u := le_add_of_nonneg_right (sq_nonneg _)
 
 /-- The form norm `‖u‖_a = √(a(u, u) + ‖u‖²)` on `a.domain`. -/
 def formNorm (a : ClosedSymmetricForm H) (u : a.domain) : ℝ := Real.sqrt (a.formNormSq u)
+
 theorem formNorm_def (a : ClosedSymmetricForm H) (u : a.domain) :
     a.formNorm u = Real.sqrt (a.formNormSq u) := by rfl
+
 lemma formNorm_nonneg (a : ClosedSymmetricForm H) (u : a.domain) : 0 ≤ a.formNorm u :=
   Real.sqrt_nonneg _
+
 @[simp, grind =] lemma formNorm_sq (a : ClosedSymmetricForm H) (u : a.domain) :
     a.formNorm u ^ 2 = a.formNormSq u := Real.sq_sqrt (a.formNormSq_nonneg u)
+
 lemma norm_le_formNorm (a : ClosedSymmetricForm H) (u : a.domain) : ‖(u : H)‖ ≤ a.formNorm u := by
   nlinarith [norm_nonneg (u : H), a.formNorm_nonneg u, a.formNorm_sq u, a.norm_sq_le_formNormSq u]
+
 lemma abs_form_le (a : ClosedSymmetricForm H) (u v : a.domain) :
     |a.form u v| ≤ a.formNorm u * a.formNorm v :=
   (a.abs_le_sqrt_mul_sqrt u v).trans <| mul_le_mul (Real.sqrt_le_sqrt (a.form_le_formNormSq u))
@@ -196,15 +205,21 @@ instance instModule : Module ℝ (FormHilbert a) where
   add_smul _ _ _ := FormHilbert.ext (add_smul _ _ _); zero_smul _ := FormHilbert.ext (zero_smul _ _)
 
 @[simp, grind =] lemma val_zero : (0 : FormHilbert a).val = 0 := rfl
+
 @[simp, grind =] lemma val_add (u v : FormHilbert a) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] lemma val_neg (u : FormHilbert a) : (-u).val = -u.val := rfl
+
 @[simp, grind =] lemma val_sub (u v : FormHilbert a) : (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] lemma val_smul (c : ℝ) (u : FormHilbert a) : (c • u).val = c • u.val := rfl
 
 /-- The real inner product `a(u, v) + ⟪u, v⟫_H` on `FormHilbert a`. -/
 def formInner (u v : FormHilbert a) : ℝ := a.form u.val v.val + ⟪(u.val : H), (v.val : H)⟫_ℝ
+
 lemma formInner_def (u v : FormHilbert a) :
     formInner u v = a.form u.val v.val + ⟪(u.val : H), (v.val : H)⟫_ℝ := by rfl
+
 private lemma formInner_self (u : FormHilbert a) : formInner u u = a.formNormSq u.val := by
   rw [formInner_def, ClosedSymmetricForm.formNormSq_def, real_inner_self_eq_norm_sq]
 
@@ -243,11 +258,14 @@ instance instInnerProductSpace : InnerProductSpace ℝ (FormHilbert a) :=
 
 @[simp, grind =] theorem inner_def (u v : FormHilbert a) :
     ⟪u, v⟫_ℝ = a.form u.val v.val + ⟪(u.val : H), (v.val : H)⟫_ℝ := by rfl
+
 @[simp, grind =] theorem norm_eq_formNorm (u : FormHilbert a) : ‖u‖ = a.formNorm u.val := by
   change Real.sqrt (RCLike.re (formInner u u)) = Real.sqrt (a.formNormSq u.val)
   rw [RCLike.re_to_real, formInner_self]
+
 theorem norm_sq_eq_formNormSq (u : FormHilbert a) : ‖u‖ ^ 2 = a.formNormSq u.val := by
   rw [norm_eq_formNorm, a.formNorm_sq]
+
 theorem norm_val_le (u : FormHilbert a) : ‖(u.val : H)‖ ≤ ‖u‖ := by
   rw [norm_eq_formNorm]; exact a.norm_le_formNorm u.val
 
@@ -272,7 +290,9 @@ def toH (a : ClosedSymmetricForm H) : FormHilbert a →L[ℝ] H :=
   LinearMap.mkContinuous
     { toFun := fun u ↦ (u.val : H), map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
     1 (fun u ↦ by simpa using u.norm_val_le)
+
 theorem toH_def (a : ClosedSymmetricForm H) (u : FormHilbert a) : toH a u = (u.val : H) := by rfl
+
 @[simp, grind =] theorem toH_apply (u : FormHilbert a) : toH a u = (u.val : H) := by rfl
 
 end FormHilbert
@@ -439,11 +459,14 @@ def resolvent (a : ClosedSymmetricForm H) {lam : ℝ} (hlam : 0 < lam) : H →L[
 /-- Totalized resolvent family `lam ↦ (if 0 < lam then a.resolvent h else 0)` on `ℝ`. -/
 def resolventFun (a : ClosedSymmetricForm H) (lam : ℝ) : H →L[ℝ] H :=
   if h : 0 < lam then a.resolvent h else 0
+
 theorem resolventFun_def (a : ClosedSymmetricForm H) (lam : ℝ) :
     a.resolventFun lam = if h : 0 < lam then a.resolvent h else 0 := by rfl
+
 @[simp, grind =] theorem resolventFun_of_pos (a : ClosedSymmetricForm H) {lam : ℝ}
     (hlam : 0 < lam) : a.resolventFun lam = a.resolvent hlam := by
   rw [resolventFun_def]; split_ifs; rfl
+
 @[simp, grind =] theorem resolventFun_of_nonpos (a : ClosedSymmetricForm H) {lam : ℝ}
     (hlam : lam ≤ 0) : a.resolventFun lam = 0 := by
   rw [resolventFun_def]; split_ifs with h; · exact absurd h (not_lt_of_ge hlam)
@@ -561,20 +584,25 @@ def operator (a : ClosedSymmetricForm H) : H →ₗ.[ℝ] H where
 theorem mem_operator_domain_iff (a : ClosedSymmetricForm H) (u : H) :
     u ∈ a.operator.domain ↔
       ∃ hu : u ∈ a.domain, ∃ v : H, ∀ ψ : a.domain, a.form ⟨u, hu⟩ ψ = ⟪v, (ψ : H)⟫_ℝ := Iff.rfl
+
 theorem operator_domain_le (a : ClosedSymmetricForm H) : a.operator.domain ≤ a.domain :=
   fun _ hu ↦ Classical.choose hu
+
 theorem form_eq_inner_operator (a : ClosedSymmetricForm H) (u : a.operator.domain) (ψ : a.domain) :
     a.form ⟨u.1, a.operator_domain_le u.2⟩ ψ = ⟪a.operator u, (ψ : H)⟫_ℝ :=
   Classical.choose_spec (Classical.choose_spec u.2) ψ
+
 theorem operator_apply_eq (a : ClosedSymmetricForm H) (u : a.operator.domain) {v : H}
     (hv : ∀ ψ : a.domain, a.form ⟨u.1, a.operator_domain_le u.2⟩ ψ = ⟪v, (ψ : H)⟫_ℝ) :
     a.operator u = v := a.dense_domain.eq_of_inner_right ℝ fun ψ hψ ↦ by
   rw [real_inner_comm (a.operator u) ψ, real_inner_comm v ψ,
     ← a.form_eq_inner_operator u ⟨ψ, hψ⟩, hv ⟨ψ, hψ⟩]
+
 theorem operator_symm (a : ClosedSymmetricForm H) (u v : a.operator.domain) :
     ⟪a.operator u, (v : H)⟫_ℝ = ⟪(u : H), a.operator v⟫_ℝ := by
   rw [← a.form_eq_inner_operator u ⟨v.1, a.operator_domain_le v.2⟩,
     a.symm, a.form_eq_inner_operator v ⟨u.1, a.operator_domain_le u.2⟩, real_inner_comm]
+
 theorem inner_operator_nonneg (a : ClosedSymmetricForm H) (u : a.operator.domain) :
     0 ≤ ⟪a.operator u, (u : H)⟫_ℝ := by
   rw [← a.form_eq_inner_operator u ⟨u.1, a.operator_domain_le u.2⟩]; exact a.nonneg _
@@ -620,6 +648,7 @@ theorem isResolventAt_neg_resolvent (a : ClosedSymmetricForm H) {lam : ℝ} (hla
 
 theorem neg_mem_resolventSet_operator (a : ClosedSymmetricForm H) {lam : ℝ} (hlam : 0 < lam) :
     -lam ∈ a.operator.resolventSet := (a.isResolventAt_neg_resolvent hlam).mem_resolventSet
+
 theorem resolvent_eq_neg_operator_resolvent (a : ClosedSymmetricForm H) {lam : ℝ}
     (hlam : 0 < lam) : a.resolvent hlam = -(a.operator.resolvent (-lam)) := by
   rw [LinearPMap.resolvent_eq_of_isResolventAt (a.isResolventAt_neg_resolvent hlam), neg_neg]
@@ -704,9 +733,11 @@ theorem resolvent_neg_operator_eq (a : ClosedSymmetricForm H) {lam : ℝ} (hlam 
 /-- The strongly continuous contraction semigroup generated by `-a.operator`. -/
 def semigroup (a : ClosedSymmetricForm H) : TauCeti.Semigroups.ContractionSemigroup H :=
   a.isMDissipative_neg_operator.yosidaLimitSemigroup a.dense_operator_domain
+
 theorem semigroup_generator_eq (a : ClosedSymmetricForm H) :
     a.semigroup.toStronglyContinuousSemigroup.generator = -a.operator :=
   a.isMDissipative_neg_operator.yosidaLimitSemigroup_generator a.dense_operator_domain
+
 theorem semigroup_resolvent_eq (a : ClosedSymmetricForm H) {lam : ℝ} (hlam : 0 < lam) :
     a.semigroup.resolvent lam hlam = a.resolvent hlam := by
   rw [← a.semigroup.generator_resolvent_eq hlam, a.semigroup_generator_eq,

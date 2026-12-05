@@ -118,6 +118,7 @@ class IsTwoCrossedModule (β : L →* H) (α : H →* G) (peifferLift : H → H 
   $\{\beta(\ell), h\}\{h, \beta(\ell)\} = \ell\,(\alpha(h)\cdot \ell)^{-1}$. -/
   peifferLift_β_mul (l : L) (h : H) :
     peifferLift (β l) h * peifferLift h (β l) = l * (α h • l)⁻¹
+
 /-- Explicit conjunction characterization of `IsTwoCrossedModule β α peifferLift`. -/
 theorem isTwoCrossedModule_iff {β : L →* H} {α : H →* G} {peifferLift : H → H → L} :
     IsTwoCrossedModule β α peifferLift ↔ IsPrecrossedModule α ∧ (∀ l : L, α (β l) = 1) ∧
@@ -148,20 +149,24 @@ variable {L H G : Type*} [Group L] [Group H] [Group G]
 theorem α_β (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (l : L) : α (β l) = 1 :=
   comp_eq_one (peifferLift := peifferLift) l
+
 /-- Homomorphism-level vanishing $\alpha \circ \beta = 1$ of the composite boundary. -/
 theorem α_comp_β (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : α.comp β = 1 := by ext l; exact α_β β α peifferLift l
+
 /-- Normalization $\{1, 1\} = 1$ of the Peiffer lifting at the identity pair. -/
 theorem peifferLift_one_one (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : peifferLift 1 1 = 1 := by
   have h := peifferLift_β_β (β := β) (α := α) (peifferLift := peifferLift) 1 1
   simpa only [map_one, commutatorElement_one_right] using h
+
 /-- Left identity normalization $\{1, h\} = 1$ of the Peiffer lifting. -/
 theorem peifferLift_one_left (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) : peifferLift 1 h = 1 := by
   have hm := peifferLift_mul_left (β := β) (α := α) (peifferLift := peifferLift) 1 1 h
   simp only [mul_one, one_mul, inv_one, map_one, one_smul] at hm
   exact mul_left_cancel (hm.symm.trans (mul_one _).symm)
+
 /-- Right identity normalization $\{h, 1\} = 1$ of the Peiffer lifting. -/
 theorem peifferLift_one_right (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) : peifferLift h 1 = 1 := by
@@ -169,12 +174,14 @@ theorem peifferLift_one_right (β : L →* H) (α : H →* G) (peifferLift : H �
   have hb : β (peifferLift h 1) = 1 := by rw [β_peifferLift (α := α), peifferComm_one_right]
   rw [mul_one, hb, inv_one, smul_one, peifferLift_one_one β α peifferLift, mul_one] at hm
   exact mul_left_cancel (hm.symm.trans (mul_one _).symm)
+
 /-- When $k \in \ker(\alpha)$, $\beta(\{k, h\})$ equals the group commutator $[k, h]$ in $H$. -/
 theorem β_peifferLift_of_mem_ker {β : L →* H} {α : H →* G} {peifferLift : H → H → L}
     [IsTwoCrossedModule β α peifferLift] {k : H} (hk : k ∈ α.ker) (h : H) :
     β (peifferLift k h) = ⁅k, h⁆ := by
   rw [β_peifferLift (α := α), peifferComm_def, MonoidHom.mem_ker.mp hk, one_smul,
     commutatorElement_def]
+
 /-- Boundary formula $\beta(\{\beta(\ell)^{-1}, h\}) = \beta(\ell)^{-1} h \beta(\ell) h^{-1}$. -/
 theorem β_peifferLift_β_inv_left (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (l : L) (h : H) :
@@ -191,9 +198,11 @@ variable {L H : Type*} [Group L] [Group H]
 /-- Conduché's induced action $h \cdot' \ell := \ell\,\{\beta(\ell)^{-1}, h\}$ of `H` on `L`. -/
 @[expose] def twoCrossedInducedSMul (β : L →* H) (peifferLift : H → H → L) (h : H) (l : L) : L :=
   l * peifferLift (β l)⁻¹ h
+
 /-- Definitional formula for `twoCrossedInducedSMul`. -/
 lemma twoCrossedInducedSMul_def (β : L →* H) (peifferLift : H → H → L) (h : H) (l : L) :
     twoCrossedInducedSMul β peifferLift h l = l * peifferLift (β l)⁻¹ h := rfl
+
 /-- Expressing $\{\beta(\ell)^{-1}, h\} = \ell^{-1} (h \cdot' \ell)$ via `twoCrossedInducedSMul`. -/
 theorem peifferLift_β_inv_left (β : L →* H) (peifferLift : H → H → L) (l : L) (h : H) :
     peifferLift (β l)⁻¹ h = l⁻¹ * twoCrossedInducedSMul β peifferLift h l := by
@@ -208,22 +217,26 @@ theorem twoCrossedInducedSMul_one_left (β : L →* H) (α : H →* G) (peifferL
     [IsTwoCrossedModule β α peifferLift] (l : L) :
     twoCrossedInducedSMul β peifferLift 1 l = l := by
   rw [twoCrossedInducedSMul_def, IsTwoCrossedModule.peifferLift_one_right β α peifferLift, mul_one]
+
 /-- Right identity annihilation $h \cdot' 1 = 1$ for `twoCrossedInducedSMul`. -/
 theorem twoCrossedInducedSMul_one_right (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) : twoCrossedInducedSMul β peifferLift h 1 = 1 := by
   rw [twoCrossedInducedSMul_def, one_mul, map_one, inv_one,
     IsTwoCrossedModule.peifferLift_one_left β α peifferLift]
+
 /-- Precrossed boundary equivariance $\beta(h \cdot' \ell) = h\,\beta(\ell)\,h^{-1}$. -/
 theorem β_twoCrossedInducedSMul (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) (l : L) :
     β (twoCrossedInducedSMul β peifferLift h l) = h * β l * h⁻¹ := by
   rw [twoCrossedInducedSMul_def, map_mul,
     IsTwoCrossedModule.β_peifferLift_β_inv_left β α peifferLift l h]; group
+
 /-- Boundary equivariance $\beta(h^{-1} \cdot' \ell) = h^{-1}\,\beta(\ell)\,h$ for inverses. -/
 theorem β_twoCrossedInducedSMul_inv (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) (l : L) :
     β (twoCrossedInducedSMul β peifferLift h⁻¹ l) = h⁻¹ * β l * h := by
   rw [β_twoCrossedInducedSMul β α peifferLift h⁻¹ l, inv_inv]
+
 /-- Peiffer identity $\beta(\ell_1) \cdot' \ell_2 = \ell_1 \ell_2 \ell_1^{-1}$ on `L`. -/
 theorem twoCrossedInducedSMul_β (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (l₁ l₂ : L) :
@@ -231,11 +244,13 @@ theorem twoCrossedInducedSMul_β (β : L →* H) (α : H →* G) (peifferLift : 
   rw [twoCrossedInducedSMul_def, ← map_inv,
     IsTwoCrossedModule.peifferLift_β_β (β := β) (α := α) (peifferLift := peifferLift) l₂⁻¹ l₁,
     commutatorElement_def]; group
+
 /-- Inverse Peiffer identity $\beta(\ell_1)^{-1} \cdot' \ell_2 = \ell_1^{-1} \ell_2 \ell_1$. -/
 theorem twoCrossedInducedSMul_β_inv (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (l₁ l₂ : L) :
     twoCrossedInducedSMul β peifferLift (β l₁)⁻¹ l₂ = l₁⁻¹ * l₂ * l₁ := by
   rw [← map_inv, twoCrossedInducedSMul_β β α peifferLift l₁⁻¹ l₂, inv_inv]
+
 /-- Multiplicative distributivity $h \cdot' (\ell_1 \ell_2) = (h \cdot' \ell_1)(h \cdot' \ell_2)$
 of `twoCrossedInducedSMul`. -/
 theorem twoCrossedInducedSMul_mul_right (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
@@ -266,6 +281,7 @@ theorem twoCrossedInducedSMul_mul_right (β : L →* H) (α : H →* G) (peiffer
     map_mul, mul_inv_rev, hml, hmr, commutatorElement_def, commutatorElement_def]
   change (l₁ * l₂) * ((l₂⁻¹ * m * (l₂⁻¹)⁻¹ * m⁻¹ * n * (n⁻¹ * m * (n⁻¹)⁻¹ * m⁻¹)) * m) =
     (l₁ * m) * (l₂ * n); group
+
 /-- Inversion law $h \cdot' \ell^{-1} = (h \cdot' \ell)^{-1}$ for `twoCrossedInducedSMul`. -/
 theorem twoCrossedInducedSMul_inv_right (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) (l : L) :
@@ -273,12 +289,14 @@ theorem twoCrossedInducedSMul_inv_right (β : L →* H) (α : H →* G) (peiffer
   refine eq_inv_of_mul_eq_one_right ?_
   rw [← twoCrossedInducedSMul_mul_right β α peifferLift h l l⁻¹, mul_inv_cancel,
     twoCrossedInducedSMul_one_right β α peifferLift h]
+
 /-- Expressing $\{\beta(\ell), h\} = \ell (h \cdot' \ell)^{-1}$ via `twoCrossedInducedSMul`. -/
 theorem peifferLift_β_left (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (l : L) (h : H) :
     peifferLift (β l) h = l * (twoCrossedInducedSMul β peifferLift h l)⁻¹ := by
   rw [← twoCrossedInducedSMul_inv_right β α peifferLift h l, twoCrossedInducedSMul_def,
     map_inv, inv_inv, mul_inv_cancel_left]
+
 /-- Expressing $\{h, \beta(\ell)\} = (h \cdot' \ell) (\alpha(h) \cdot \ell)^{-1}$ via (2CM4). -/
 theorem peifferLift_β_right (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) (l : L) :
@@ -292,12 +310,14 @@ theorem peifferLift_β_right (β : L →* H) (α : H →* G) (peifferLift : H �
           rw [peifferLift_β_left β α peifferLift l h]; group
     _ = (twoCrossedInducedSMul β peifferLift h l * l⁻¹) * (l * (α h • l)⁻¹) := by rw [hbm]
     _ = twoCrossedInducedSMul β peifferLift h l * (α h • l)⁻¹ := by group
+
 /-- Expressing $\{h, \beta(\ell)^{-1}\} = (h \cdot' \ell)^{-1} (\alpha(h) \cdot \ell)$. -/
 theorem peifferLift_β_inv_right (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) (l : L) :
     peifferLift h (β l)⁻¹ = (twoCrossedInducedSMul β peifferLift h l)⁻¹ * (α h • l) := by
   rw [← map_inv, peifferLift_β_right β α peifferLift h l⁻¹,
     twoCrossedInducedSMul_inv_right β α peifferLift h l, smul_inv', inv_inv]
+
 /-- Left action associativity $(h_1 h_2) \cdot' \ell = h_1 \cdot' (h_2 \cdot' \ell)$. -/
 theorem twoCrossedInducedSMul_mul_left (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h₁ h₂ : H) (l : L) :
@@ -310,6 +330,7 @@ theorem twoCrossedInducedSMul_mul_left (β : L →* H) (α : H →* G) (peifferL
   rw [twoCrossedInducedSMul_def β peifferLift h₂ l,
     twoCrossedInducedSMul_mul_right β α peifferLift h₁ l (peifferLift (β l)⁻¹ h₂),
     twoCrossedInducedSMul_def, twoCrossedInducedSMul_def, twoCrossedInducedSMul_def, hmr]; group
+
 /-- Equivariance $g \cdot (h \cdot' \ell) = (g \cdot h) \cdot' (g \cdot \ell)$ under `G`. -/
 theorem smul_twoCrossedInducedSMul (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (g : G) (h : H) (l : L) :
@@ -325,6 +346,7 @@ end InducedAction
 @[expose, nolint unusedArguments]
 def TwoCrossedTop {L H G : Type*} [Group L] [Group H] [Group G]
     (_β : L →* H) (_α : H →* G) (_peifferLift : H → H → L) : Type _ := L
+
 /-- Definitional equality identifying `TwoCrossedTop β α peifferLift` with `L`. -/
 lemma twoCrossedTop_def {L H G : Type*} [Group L] [Group H] [Group G]
     (β : L →* H) (α : H →* G) (peifferLift : H → H → L) : TwoCrossedTop β α peifferLift = L := rfl
@@ -335,16 +357,20 @@ variable {L H G : Type*} [Group L] [Group H] [Group G]
 /-- Group structure on `TwoCrossedTop β α peifferLift` inherited from `L`. -/
 instance instGroup (β : L →* H) (α : H →* G) (peifferLift : H → H → L) :
     Group (TwoCrossedTop β α peifferLift) := inferInstanceAs (Group L)
+
 /-- Inhabited instance on `TwoCrossedTop β α peifferLift` via `1`. -/
 instance instInhabited (β : L →* H) (α : H →* G) (peifferLift : H → H → L) :
     Inhabited (TwoCrossedTop β α peifferLift) := ⟨1⟩
+
 /-- Canonical multiplicative isomorphism `TwoCrossedTop β α peifferLift ≃* L`. -/
 @[expose] def mulEquiv (β : L →* H) (α : H →* G) (peifferLift : H → H → L) :
     TwoCrossedTop β α peifferLift ≃* L := MulEquiv.refl L
+
 /-- Extensionality for `TwoCrossedTop β α peifferLift` via `mulEquiv`. -/
 @[ext] theorem ext {β : L →* H} {α : H →* G} {peifferLift : H → H → L}
     {x y : TwoCrossedTop β α peifferLift}
     (h : mulEquiv β α peifferLift x = mulEquiv β α peifferLift y) : x = y := h
+
 /-- Conduché's induced `MulDistribMulAction H` on `TwoCrossedTop β α peifferLift`. -/
 instance instMulDistribMulAction [MulDistribMulAction G L] [MulDistribMulAction G H]
     (β : L →* H) (α : H →* G) (peifferLift : H → H → L) [IsTwoCrossedModule β α peifferLift] :
@@ -355,11 +381,13 @@ instance instMulDistribMulAction [MulDistribMulAction G L] [MulDistribMulAction 
   mul_smul h₁ h₂ x := twoCrossedInducedSMul_mul_left β α peifferLift h₁ h₂ x
   smul_one h := twoCrossedInducedSMul_one_right β α peifferLift h
   smul_mul h x y := twoCrossedInducedSMul_mul_right β α peifferLift h x y
+
 @[simp, grind =] theorem mulEquiv_smul [MulDistribMulAction G L] [MulDistribMulAction G H]
     (β : L →* H) (α : H →* G) (peifferLift : H → H → L) [IsTwoCrossedModule β α peifferLift]
     (h : H) (x : TwoCrossedTop β α peifferLift) :
     mulEquiv β α peifferLift (h • x) =
       twoCrossedInducedSMul β peifferLift h (mulEquiv β α peifferLift x) := rfl
+
 @[simp, grind =] theorem smul_mulEquiv_symm [MulDistribMulAction G L] [MulDistribMulAction G H]
     (β : L →* H) (α : H →* G) (peifferLift : H → H → L) [IsTwoCrossedModule β α peifferLift]
     (h : H) (l : L) :
@@ -374,9 +402,11 @@ variable {L H G : Type*} [Group L] [Group H] [Group G]
 @[expose] def twoCrossedTopBdy (β : L →* H) (α : H →* G) (peifferLift : H → H → L) :
     TwoCrossedTop β α peifferLift →* H :=
   β.comp (TwoCrossedTop.mulEquiv β α peifferLift).toMonoidHom
+
 @[simp, grind =] theorem twoCrossedTopBdy_apply (β : L →* H) (α : H →* G)
     (peifferLift : H → H → L) (x : TwoCrossedTop β α peifferLift) :
     twoCrossedTopBdy β α peifferLift x = β (TwoCrossedTop.mulEquiv β α peifferLift x) := rfl
+
 /-- Precrossed-module structure on `twoCrossedTopBdy β α peifferLift` under Conduché's induced
 `H`-action. -/
 instance TwoCrossedTop.instIsPrecrossedModuleBdy [MulDistribMulAction G L] [MulDistribMulAction G H]
@@ -384,6 +414,7 @@ instance TwoCrossedTop.instIsPrecrossedModuleBdy [MulDistribMulAction G L] [MulD
     IsPrecrossedModule (twoCrossedTopBdy β α peifferLift) where
   bdy_smul h x := β_twoCrossedInducedSMul β α peifferLift h
     (TwoCrossedTop.mulEquiv β α peifferLift x)
+
 /-- Conduché's theorem: `twoCrossedTopBdy β α peifferLift` is a crossed module under Conduché's
 induced `H`-action. -/
 instance TwoCrossedTop.instIsCrossedModuleBdy [MulDistribMulAction G L] [MulDistribMulAction G H]
@@ -432,21 +463,30 @@ variable {L₁ H₁ G₁ L₂ H₂ G₂ L₃ H₃ G₃ : Type*}
   {β₃ : L₃ →* H₃} {α₃ : H₃ →* G₃} {pl₃ : H₃ → H₃ → L₃}
 @[simp, grind =] theorem comm_β (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) (l : L₁) :
     β₂ (f.homTop l) = f.homMid (β₁ l) := f.comm_β' l
+
 @[simp, grind =] theorem comm_α (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) (h : H₁) :
     α₂ (f.homMid h) = f.homBot (α₁ h) := f.comm_α' h
+
 @[simp, grind =] theorem homTop_smul (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) (g : G₁)
     (l : L₁) : f.homTop (g • l) = f.homBot g • f.homTop l := f.map_smul_top' g l
+
 @[simp, grind =] theorem homMid_smul (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) (g : G₁)
     (h : H₁) : f.homMid (g • h) = f.homBot g • f.homMid h := f.map_smul_mid' g h
+
 @[simp] theorem homTop_peifferLift (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) (h₁ h₂ : H₁) :
     f.homTop (pl₁ h₁ h₂) = pl₂ (f.homMid h₁) (f.homMid h₂) := f.map_peifferLift' h₁ h₂
+
 /-- Identity morphism on `(β₁, α₁, pl₁)`. -/
 @[expose] def id (β₁ : L₁ →* H₁) (α₁ : H₁ →* G₁) (pl₁ : H₁ → H₁ → L₁) :
     TwoCrossedModuleHom β₁ α₁ pl₁ β₁ α₁ pl₁ :=
   ⟨.id L₁, .id H₁, .id G₁, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp] theorem id_homTop : (id β₁ α₁ pl₁).homTop = MonoidHom.id L₁ := rfl
+
 @[simp] theorem id_homMid : (id β₁ α₁ pl₁).homMid = MonoidHom.id H₁ := rfl
+
 @[simp] theorem id_homBot : (id β₁ α₁ pl₁).homBot = MonoidHom.id G₁ := rfl
+
 /-- Composition of morphisms of 2-crossed modules. -/
 @[expose] def comp (g : TwoCrossedModuleHom β₂ α₂ pl₂ β₃ α₃ pl₃)
     (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) : TwoCrossedModuleHom β₁ α₁ pl₁ β₃ α₃ pl₃ :=
@@ -456,19 +496,24 @@ variable {L₁ H₁ G₁ L₂ H₂ G₂ L₃ H₃ G₃ : Type*}
     fun x l ↦ by simp only [MonoidHom.comp_apply, homTop_smul],
     fun x h ↦ by simp only [MonoidHom.comp_apply, homMid_smul],
     fun h₁ h₂ ↦ by simp only [MonoidHom.comp_apply, homTop_peifferLift]⟩
+
 @[simp] theorem comp_id (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) :
     f.comp (id β₁ α₁ pl₁) = f := by ext <;> rfl
+
 @[simp] theorem id_comp (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) :
     (id β₂ α₂ pl₂).comp f = f := by ext <;> rfl
+
 /-- Associativity of composition of `TwoCrossedModuleHom`s. -/
 theorem comp_assoc {L₄ H₄ G₄ : Type*} [Group L₄] [Group H₄] [Group G₄]
     [MulDistribMulAction G₄ L₄] [MulDistribMulAction G₄ H₄]
     {β₄ : L₄ →* H₄} {α₄ : H₄ →* G₄} {pl₄ : H₄ → H₄ → L₄}
     (h : TwoCrossedModuleHom β₃ α₃ pl₃ β₄ α₄ pl₄) (g : TwoCrossedModuleHom β₂ α₂ pl₂ β₃ α₃ pl₃)
     (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) : (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 /-- Underlying morphism of base precrossed modules `α₁ → α₂`. -/
 def toBaseCrossedModuleHom (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) : CrossedModuleHom α₁ α₂ :=
   ⟨f.homMid, f.homBot, f.comm_α, f.homMid_smul⟩
+
 /-- Every `TwoCrossedModuleHom` intertwines Conduché's induced `H`-actions. -/
 theorem homTop_twoCrossedInducedSMul (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) (h : H₁)
     (l : L₁) :
@@ -476,6 +521,7 @@ theorem homTop_twoCrossedInducedSMul (f : TwoCrossedModuleHom β₁ α₁ pl₁ 
       twoCrossedInducedSMul β₂ pl₂ (f.homMid h) (f.homTop l) := by
   rw [twoCrossedInducedSMul_def, twoCrossedInducedSMul_def, map_mul, f.homTop_peifferLift,
     map_inv, f.comm_β]
+
 /-- Functorial morphism on Conduché's induced crossed modules `twoCrossedTopBdy`. -/
 def toTopCrossedModuleHom [IsTwoCrossedModule β₁ α₁ pl₁] [IsTwoCrossedModule β₂ α₂ pl₂]
     (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂) :
@@ -495,6 +541,7 @@ variable {L H G : Type*} [Group L] [Group H] [Group G]
 instance instMonoid : Monoid (TwoCrossedModuleHom β α pl β α pl) :=
   { one := id β α pl, mul := comp, one_mul := id_comp, mul_one := comp_id
     mul_assoc := fun _ _ _ ↦ rfl }
+
 /-- Inhabited instance on endomorphisms via the identity morphism. -/
 instance instInhabited : Inhabited (TwoCrossedModuleHom β α pl β α pl) := ⟨1⟩
 end EndMonoid
@@ -538,31 +585,39 @@ variable {L₁ H₁ G₁ L₂ H₂ G₂ L₃ H₃ G₃ : Type*}
   {β₃ : L₃ →* H₃} {α₃ : H₃ →* G₃} {pl₃ : H₃ → H₃ → L₃}
 @[simp, grind =] theorem comm_β (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) (l : L₁) :
     β₂ (e.equivTop l) = e.equivMid (β₁ l) := e.comm_β' l
+
 @[simp, grind =] theorem comm_α (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) (h : H₁) :
     α₂ (e.equivMid h) = e.equivBot (α₁ h) := e.comm_α' h
+
 @[simp, grind =] theorem equivTop_smul (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) (g : G₁)
     (l : L₁) : e.equivTop (g • l) = e.equivBot g • e.equivTop l := e.map_smul_top' g l
+
 @[simp, grind =] theorem equivMid_smul (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) (g : G₁)
     (h : H₁) : e.equivMid (g • h) = e.equivBot g • e.equivMid h := e.map_smul_mid' g h
+
 @[simp] theorem equivTop_peifferLift (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂)
     (h₁ h₂ : H₁) : e.equivTop (pl₁ h₁ h₂) = pl₂ (e.equivMid h₁) (e.equivMid h₂) :=
   e.map_peifferLift' h₁ h₂
+
 /-- Forgetful conversion of a `TwoCrossedModuleEquiv` into a `TwoCrossedModuleHom`. -/
 def toTwoCrossedModuleHom (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂ :=
   ⟨e.equivTop.toMonoidHom, e.equivMid.toMonoidHom, e.equivBot.toMonoidHom,
     e.comm_β, e.comm_α, e.equivTop_smul, e.equivMid_smul, e.equivTop_peifferLift⟩
+
 /-- Upgrade a `TwoCrossedModuleHom` with bijective components to a `TwoCrossedModuleEquiv`. -/
 noncomputable def ofBijective (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ α₂ pl₂)
     (hTop : Function.Bijective f.homTop) (hMid : Function.Bijective f.homMid)
     (hBot : Function.Bijective f.homBot) : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂ :=
   ⟨.ofBijective f.homTop hTop, .ofBijective f.homMid hMid, .ofBijective f.homBot hBot,
     f.comm_β, f.comm_α, f.homTop_smul, f.homMid_smul, f.homTop_peifferLift⟩
+
 /-- Identity equivalence of `(β₁, α₁, pl₁)`. -/
 @[expose] def refl (β₁ : L₁ →* H₁) (α₁ : H₁ →* G₁) (pl₁ : H₁ → H₁ → L₁) :
     TwoCrossedModuleEquiv β₁ α₁ pl₁ β₁ α₁ pl₁ :=
   ⟨.refl L₁, .refl H₁, .refl G₁, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl,
     fun _ _ ↦ rfl⟩
+
 /-- Inverse equivalence of a `TwoCrossedModuleEquiv`. -/
 @[expose] def symm (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     TwoCrossedModuleEquiv β₂ α₂ pl₂ β₁ α₁ pl₁ where
@@ -582,6 +637,7 @@ noncomputable def ofBijective (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ �
   map_peifferLift' h₁ h₂ := e.equivTop.injective <| by
     rw [e.equivTop_peifferLift, e.equivTop.apply_symm_apply, e.equivMid.apply_symm_apply,
       e.equivMid.apply_symm_apply]
+
 /-- Diagrammatic composition of `TwoCrossedModuleEquiv`s. -/
 @[expose] def trans (e₁ : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂)
     (e₂ : TwoCrossedModuleEquiv β₂ α₂ pl₂ β₃ α₃ pl₃) : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₃ α₃ pl₃ :=
@@ -591,27 +647,35 @@ noncomputable def ofBijective (f : TwoCrossedModuleHom β₁ α₁ pl₁ β₂ �
     fun g l ↦ by simp only [MulEquiv.trans_apply, equivTop_smul],
     fun g h ↦ by simp only [MulEquiv.trans_apply, equivMid_smul],
     fun h₁ h₂ ↦ by simp only [MulEquiv.trans_apply, equivTop_peifferLift]⟩
+
 @[simp] theorem symm_symm (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) : e.symm.symm = e := rfl
+
 @[simp] theorem refl_symm : (refl β₁ α₁ pl₁).symm = refl β₁ α₁ pl₁ := rfl
+
 @[simp] theorem trans_refl (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     e.trans (refl β₂ α₂ pl₂) = e := by ext <;> rfl
+
 @[simp] theorem refl_trans (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     (refl β₁ α₁ pl₁).trans e = e := by ext <;> rfl
+
 @[simp] theorem self_trans_symm (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     e.trans e.symm = refl β₁ α₁ pl₁ := by
   ext
   · exact e.equivTop.symm_apply_apply _
   · exact e.equivMid.symm_apply_apply _
   · exact e.equivBot.symm_apply_apply _
+
 @[simp] theorem symm_trans_self (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     e.symm.trans e = refl β₂ α₂ pl₂ := by
   ext
   · exact e.equivTop.apply_symm_apply _
   · exact e.equivMid.apply_symm_apply _
   · exact e.equivBot.apply_symm_apply _
+
 /-- Underlying equivalence of base precrossed modules `α₁ ≃ α₂`. -/
 def toBaseCrossedModuleEquiv (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     CrossedModuleEquiv α₁ α₂ := ⟨e.equivMid, e.equivBot, e.comm_α, e.equivMid_smul⟩
+
 /-- Induced equivalence of Conduché's top crossed modules `twoCrossedTopBdy`. -/
 def toTopCrossedModuleEquiv [IsTwoCrossedModule β₁ α₁ pl₁] [IsTwoCrossedModule β₂ α₂ pl₂]
     (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
@@ -622,6 +686,7 @@ def toTopCrossedModuleEquiv [IsTwoCrossedModule β₁ α₁ pl₁] [IsTwoCrossed
   comm_bdy' x := e.comm_β (TwoCrossedTop.mulEquiv β₁ α₁ pl₁ x)
   map_smul' h x := TwoCrossedTop.ext <|
     e.toTwoCrossedModuleHom.homTop_twoCrossedInducedSMul h (TwoCrossedTop.mulEquiv β₁ α₁ pl₁ x)
+
 /-- Push `IsTwoCrossedModule` forward along a `TwoCrossedModuleEquiv`. -/
 theorem isTwoCrossedModule (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂)
     [IsTwoCrossedModule β₁ α₁ pl₁] : IsTwoCrossedModule β₂ α₂ pl₂ :=
@@ -668,6 +733,7 @@ theorem isTwoCrossedModule (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α
       rw [e.comm_β, ← e.equivTop_peifferLift, ← e.equivTop_peifferLift, ← map_mul,
         IsTwoCrossedModule.peifferLift_β_mul (β := β₁) (α := α₁) (peifferLift := pl₁),
         map_mul, map_inv, e.equivTop_smul, ← e.comm_α] }
+
 /-- `IsTwoCrossedModule` is invariant under `TwoCrossedModuleEquiv`. -/
 theorem isTwoCrossedModule_iff (e : TwoCrossedModuleEquiv β₁ α₁ pl₁ β₂ α₂ pl₂) :
     IsTwoCrossedModule β₁ α₁ pl₁ ↔ IsTwoCrossedModule β₂ α₂ pl₂ :=
@@ -682,6 +748,7 @@ variable {L H G : Type*} [Group L] [Group H] [Group G]
 instance instGroup : Group (TwoCrossedModuleEquiv β α pl β α pl) :=
   { one := refl β α pl, mul := fun e₁ e₂ ↦ e₂.trans e₁, inv := symm, mul_assoc := fun _ _ _ ↦ rfl
     one_mul := fun _ ↦ rfl, mul_one := fun _ ↦ rfl, inv_mul_cancel := self_trans_symm }
+
 /-- Inhabited instance on automorphisms via the identity equivalence. -/
 instance instInhabited : Inhabited (TwoCrossedModuleEquiv β α pl β α pl) := ⟨1⟩
 end AutGroup
@@ -701,28 +768,34 @@ theorem ker_β_le_center (β : L →* H) (α : H →* G) (peifferLift : H → H 
       rw [← peifferLift_β_β (β := β) (α := α) (peifferLift := peifferLift) l k,
         MonoidHom.mem_ker.mp hk, peifferLift_one_right β α peifferLift]
     exact commutatorElement_eq_one_iff_mul_comm.mp hc
+
 /-- Every element of $\ker(\beta)$ commutes with every element of $L$. -/
 theorem commute_of_mem_ker_β {β : L →* H} (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] {k : L} (hk : k ∈ β.ker) (l : L) : Commute k l :=
   (Subgroup.mem_center_iff.mp (ker_β_le_center β α peifferLift hk) l).symm
+
 /-- Explicit commutativity $k \ell = \ell k$ for $k \in \ker(\beta)$ and $\ell \in L$. -/
 theorem mul_comm_of_mem_ker_β {β : L →* H} (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] {k : L} (hk : k ∈ β.ker) (l : L) : k * l = l * k :=
   commute_of_mem_ker_β α peifferLift hk l
+
 /-- Canonical abelian group structure on $\pi_3 = \ker(\beta)$ for a 2-crossed module. -/
 @[instance_reducible]
 def commGroupKer (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : CommGroup β.ker :=
   { (inferInstance : Group β.ker) with
     mul_comm := fun a b ↦ Subtype.ext (mul_comm_of_mem_ker_β α peifferLift a.2 (b : L)) }
+
 /-- Triviality of the mixed commutator subgroup $[L, \ker(\beta)] = \bot$. -/
 theorem commutator_ker_β_eq_bot (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : ⁅(⊤ : Subgroup L), β.ker⁆ = ⊥ :=
   Subgroup.commutator_top_left_eq_bot_iff_le_center.mpr (ker_β_le_center β α peifferLift)
+
 /-- The third homotopy group $\ker(\beta)$ is $G$-invariant. -/
 theorem smul_mem_ker_β {β : L →* H} (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (g : G) {k : L} (hk : k ∈ β.ker) : g • k ∈ β.ker := by
   rw [MonoidHom.mem_ker] at hk ⊢; rw [β_smul (α := α) (peifferLift := peifferLift), hk, smul_one]
+
 /-- By (2CM4), every `h : H` acts trivially through `α` on `k ∈ β.ker`: `α h • k = k`. -/
 theorem α_smul_of_mem_ker_β {β : L →* H} (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (h : H) {k : L} (hk : k ∈ β.ker) : α h • k = k := by
@@ -730,58 +803,70 @@ theorem α_smul_of_mem_ker_β {β : L →* H} (α : H →* G) (peifferLift : H �
   rw [MonoidHom.mem_ker.mp hk, peifferLift_one_left β α peifferLift,
     peifferLift_one_right β α peifferLift, mul_one] at hbm
   exact (mul_inv_eq_one.mp hbm.symm).symm
+
 /-- Elements in `α.range` act trivially on `π₃ = ker(β)`. -/
 theorem range_α_smul_of_mem_ker_β {β : L →* H} (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] {g : G} (hg : g ∈ α.range) {k : L} (hk : k ∈ β.ker) :
     g • k = k := by
   rcases hg with ⟨h, rfl⟩; exact α_smul_of_mem_ker_β α peifferLift h hk
+
 /-- Complex containment $\mathrm{im}(\beta) \le \ker(\alpha)$ in any 2-crossed module. -/
 theorem range_β_le_ker_α (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : β.range ≤ α.ker := by
   rintro _ ⟨l, rfl⟩; exact MonoidHom.mem_ker.mpr (α_β β α peifferLift l)
+
 /-- Normality of $\mathrm{im}(\alpha)$ in $G$ for any 2-crossed module. -/
 theorem range_α_normal (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : α.range.Normal :=
   IsPrecrossedModule.rangeNormal (bdy := α)
+
 /-- Every Peiffer commutator of `α` lies in `β.range`, so `peifferSubgroup α ≤ β.range`. -/
 theorem peifferSubgroup_le_range_β (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : peifferSubgroup α ≤ β.range :=
   peifferSubgroup_le_iff.mpr fun h₁ h₂ ↦ ⟨peifferLift h₁ h₂, β_peifferLift (α := α) h₁ h₂⟩
+
 /-- Whenever `β = 1` in a 2-crossed module, the base `α : H →* G` is a crossed module. -/
 theorem isCrossedModule_of_β_eq_one {β : L →* H} (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (hβ : β = 1) : IsCrossedModule α := by
   rw [← peifferSubgroup_eq_bot_iff, eq_bot_iff]
   refine (peifferSubgroup_le_range_β β α peifferLift).trans ?_
   rw [hβ, MonoidHom.range_one]
+
 /-- In any 2-crossed module, `β.range` is a normal subgroup of `H`. -/
 theorem range_β_normal (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : β.range.Normal :=
   ⟨fun x hx h ↦ by
     rcases hx with ⟨l, rfl⟩
     exact ⟨twoCrossedInducedSMul β peifferLift h l, β_twoCrossedInducedSMul β α peifferLift h l⟩⟩
+
 /-- In any 2-crossed module, `β.range` is $G$-invariant. -/
 theorem smul_mem_range_β (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] (g : G) {h : H} (hh : h ∈ β.range) :
     g • h ∈ β.range := by
   rcases hh with ⟨l, rfl⟩; exact ⟨g • l, β_smul (α := α) (peifferLift := peifferLift) g l⟩
+
 /-- Commutators of elements of $\ker(\alpha)$ lie in $\mathrm{im}(\beta)$. -/
 theorem commutatorElement_mem_range_β {β : L →* H} {α : H →* G} (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] {k₁ k₂ : H} (hk₁ : k₁ ∈ α.ker) :
     ⁅k₁, k₂⁆ ∈ β.range := ⟨peifferLift k₁ k₂, β_peifferLift_of_mem_ker hk₁ k₂⟩
+
 /-- Subgroup commutator containment $[\ker(\alpha), \ker(\alpha)] \le \mathrm{im}(\beta)$. -/
 theorem commutator_ker_α_le_range_β (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : ⁅α.ker, α.ker⁆ ≤ β.range :=
   Subgroup.commutator_le.mpr fun _ hk₁ _ _ ↦ commutatorElement_mem_range_β peifferLift hk₁
+
 /-- Normal subgroup `(β.range).subgroupOf α.ker` of `α.ker` in a 2-crossed module. -/
 theorem normal_range_β_subgroupOf_ker_α (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : (β.range.subgroupOf α.ker).Normal :=
   let _ : β.range.Normal := range_β_normal β α peifferLift
   Subgroup.normal_subgroupOf
+
 /-- The second homotopy group $\pi_2(\beta, \alpha) := \ker(\alpha) / \mathrm{im}(\beta)$ of a
 2-crossed module. -/
 @[expose, nolint unusedArguments]
 def PiTwo (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : Type _ := α.ker ⧸ β.range.subgroupOf α.ker
+
 /-- Canonical abelian group structure on $\pi_2(\beta, \alpha) = \ker(\alpha) / \mathrm{im}(\beta)$.
 -/
 instance instCommGroupPiTwo (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
@@ -797,6 +882,7 @@ instance instCommGroupPiTwo (β : L →* H) (α : H →* G) (peifferLift : H →
         have hcomm : (((k₁ * k₂)⁻¹ * (k₂ * k₁) : α.ker) : H) = ⁅((k₂ : H))⁻¹, ((k₁ : H))⁻¹⁆ := by
           simp only [Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]; group
         rw [hcomm]; exact commutatorElement_mem_range_β peifferLift (inv_mem k₂.2) }
+
 /-- Quotient homomorphism $\ker(\alpha) \to_* \pi_2(\beta, \alpha)$. -/
 @[expose] def mkPiTwo (β : L →* H) (α : H →* G) (peifferLift : H → H → L)
     [IsTwoCrossedModule β α peifferLift] : α.ker →* PiTwo β α peifferLift :=
@@ -858,6 +944,7 @@ theorem isTwoCrossedModule_punit_iff {α : H →* G} :
   refine ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun _ ↦ map_one α, fun g _ ↦ ?_, fun _ _ ↦ rfl,
     fun _ _ ↦ rfl⟩⟩
   simp only [MonoidHom.one_apply, smul_one]
+
 /-- Every crossed module `α : H →* G` canonically defines a 2-crossed module with `L = PUnit`,
 `β = 1`, and `peifferLift = 1`. -/
 instance IsCrossedModule.instIsTwoCrossedModulePUnit (α : H →* G) [IsCrossedModule α] :
@@ -885,16 +972,19 @@ theorem Group.isTwoCrossedModule_id_one_commutator (G : Type*) [Group G] :
   peifferLift_β_mul l h := by
     change ⁅l, h⁆ * ⁅h, l⁆ = l * (1 * l * 1⁻¹)⁻¹
     simp only [commutatorElement_def]; group
+
 /-- On `(G, G, G; MonoidHom.id G, 1, MulAut.conj, ⁅·, ·⁆)`, Conduché's induced action of `G` on
 itself equals left conjugation `h * l * h⁻¹`. -/
 @[simp] theorem Group.twoCrossedInducedSMul_id_commutator {G : Type*} [Group G] (h l : G) :
     twoCrossedInducedSMul (MonoidHom.id G) (fun g₁ g₂ : G ↦ ⁅g₁, g₂⁆) h l = h * l * h⁻¹ := by
   rw [twoCrossedInducedSMul_def, MonoidHom.id_apply, commutatorElement_def]; group
+
 /-- On `Equiv.Perm (Fin 3)`, the commutator Peiffer lifting `fun g₁ g₂ ↦ ⁅g₁, g₂⁆` is nontrivial. -/
 theorem commutator_peifferLift_perm_fin3_ne_one :
     (fun g₁ g₂ : Equiv.Perm (Fin 3) ↦ ⁅g₁, g₂⁆) ≠ 1 := fun h ↦
   NonabelianExteriorSquare.commutator_swap_fin3_ne_one
     (congrFun (congrFun h (Equiv.swap 0 1)) (Equiv.swap 1 2))
+
 /-- Under `Group.conjMulDistribMulAction`, `1 : Equiv.Perm (Fin 3) →* Equiv.Perm (Fin 3)` is not a
 crossed module. -/
 theorem not_isCrossedModule_one_conj_perm_fin3 :
@@ -902,12 +992,14 @@ theorem not_isCrossedModule_one_conj_perm_fin3 :
   rw [isCrossedModule_one_iff]
   exact fun h ↦ NonabelianExteriorSquare.commutator_swap_fin3_ne_one
     (commutatorElement_eq_one_iff_mul_comm.mpr (h (Equiv.swap 0 1) (Equiv.swap 1 2)))
+
 /-- `Equiv.Perm (Fin 3)` forms a 2-crossed module via `(id, 1, MulAut.conj, ⁅·, ·⁆)`. -/
 theorem isTwoCrossedModule_id_one_commutator_perm_fin3 :
     IsTwoCrossedModule (MonoidHom.id (Equiv.Perm (Fin 3)))
       (1 : Equiv.Perm (Fin 3) →* Equiv.Perm (Fin 3))
       (fun g₁ g₂ : Equiv.Perm (Fin 3) ↦ ⁅g₁, g₂⁆) :=
   Group.isTwoCrossedModule_id_one_commutator (Equiv.Perm (Fin 3))
+
 /-- Concrete separation witness on $S_3$: there exists a 2-crossed module with nontrivial Peiffer
 lifting whose base precrossed module is not a crossed module. -/
 theorem exists_isTwoCrossedModule_not_isCrossedModule_perm_fin3 :
@@ -924,6 +1016,7 @@ attribute [local instance] TauCeti.trivialMulDistribMulAction
 universe v
 private lemma punit_smul_eq {M : Type*} (g : PUnit.{v + 1}) (m : M) :
     (g • m : M) = m := rfl
+
 /-- Horizontal abelianization projection `Group.MatrixHeisenbergGroup 1 R →* Multiplicative (R × R)`
 sending `(a, b, c)` to `(a 0, b 0)`. -/
 @[expose] def heisenbergProj (R : Type*) [Ring R] :
@@ -940,33 +1033,43 @@ variable {R : Type*} [Ring R]
 /-- Definitional formula for `IsTwoCrossedModule.heisenbergProj`. -/
 lemma heisenbergProj_def (g : Group.MatrixHeisenbergGroup 1 R) :
     heisenbergProj R g = .ofAdd (g.a 0, g.b 0) := rfl
+
 @[simp, grind =] theorem heisenbergProj_apply (g : Group.MatrixHeisenbergGroup 1 R) :
     heisenbergProj R g = .ofAdd (g.a 0, g.b 0) := rfl
+
 /-- Alternating bilinear Peiffer lifting `Multiplicative (R × R) → Multiplicative (R × R) →
 Group.MatrixHeisenbergGroup 1 R` sending `(x₁, y₁), (x₂, y₂)` to `(0, 0, x₁ * y₂ - x₂ * y₁)`. -/
 @[expose] def heisenbergPeifferLift (u v : Multiplicative (R × R)) :
     Group.MatrixHeisenbergGroup 1 R :=
   ⟨0, 0, u.toAdd.1 * v.toAdd.2 - v.toAdd.1 * u.toAdd.2⟩
+
 /-- Definitional formula for `IsTwoCrossedModule.heisenbergPeifferLift`. -/
 lemma heisenbergPeifferLift_def (u v : Multiplicative (R × R)) :
     heisenbergPeifferLift u v = ⟨0, 0, u.toAdd.1 * v.toAdd.2 - v.toAdd.1 * u.toAdd.2⟩ := rfl
+
 @[simp, grind =] theorem heisenbergPeifferLift_ofAdd (p q : R × R) :
     heisenbergPeifferLift (Multiplicative.ofAdd p) (Multiplicative.ofAdd q) =
       ⟨0, 0, p.1 * q.2 - q.1 * p.2⟩ := rfl
+
 @[simp] theorem heisenbergPeifferLift_a (u v : Multiplicative (R × R)) :
     (heisenbergPeifferLift u v).a = 0 := rfl
+
 @[simp] theorem heisenbergPeifferLift_b (u v : Multiplicative (R × R)) :
     (heisenbergPeifferLift u v).b = 0 := rfl
+
 @[simp] theorem heisenbergPeifferLift_c (u v : Multiplicative (R × R)) :
     (heisenbergPeifferLift u v).c = u.toAdd.1 * v.toAdd.2 - v.toAdd.1 * u.toAdd.2 := rfl
+
 /-- The Heisenberg Peiffer lifting lands in the kernel of `IsTwoCrossedModule.heisenbergProj`. -/
 @[grind =] theorem heisenbergProj_heisenbergPeifferLift (u v : Multiplicative (R × R)) :
     heisenbergProj R (heisenbergPeifferLift u v) = 1 := by
   rw [heisenbergProj_apply, heisenbergPeifferLift_a, heisenbergPeifferLift_b]; rfl
+
 /-- The base homomorphism `1 : Multiplicative (R × R) →* PUnit` of the Heisenberg 2-crossed module
 is a crossed module under the trivial `PUnit`-action. -/
 theorem isCrossedModule_one_punit_multiplicative :
     IsCrossedModule (1 : Multiplicative (R × R) →* PUnit.{v + 1}) := inferInstance
+
 /-- Discrete Heisenberg 2-crossed module
 `Group.MatrixHeisenbergGroup 1 R →* Multiplicative (R × R) →* PUnit` over any associative ring
 `R` (in particular any commutative ring `R`). -/
@@ -1011,6 +1114,7 @@ instance instIsTwoCrossedModuleHeisenberg :
         heisenbergPeifferLift_a, Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero,
         heisenbergProj_apply, toAdd_ofAdd, mul_inv_cancel, Group.MatrixHeisenbergGroup.one_c]
       abel
+
 /-- Explicit formula for Conduché's induced action of `Multiplicative (R × R)` on
 `Group.MatrixHeisenbergGroup 1 R`: `(u₁, u₂) •' (a, b, c) = (a, b, c + u₁ * b 0 - a 0 * u₂)`. -/
 @[simp, grind =] theorem twoCrossedInducedSMul_heisenberg
@@ -1024,6 +1128,7 @@ instance instIsTwoCrossedModuleHeisenberg :
     heisenbergPeifferLift_c, heisenbergProj_apply, ← ofAdd_neg, toAdd_ofAdd, Prod.fst_neg,
     Prod.snd_neg, neg_mul, mul_neg, Pi.zero_apply, mul_zero, Finset.sum_const_zero, add_zero]
   abel
+
 /-- Over any nontrivial ring `R`, `IsTwoCrossedModule.heisenbergPeifferLift` is nontrivial
 (`≠ 1`). -/
 theorem heisenbergPeifferLift_ne_one [Nontrivial R] :
@@ -1033,6 +1138,7 @@ theorem heisenbergPeifferLift_ne_one [Nontrivial R] :
   simp only [heisenbergPeifferLift_ofAdd, mul_one, mul_zero, sub_zero, Pi.one_apply,
     Group.MatrixHeisenbergGroup.one_c] at h1
   exact one_ne_zero h1
+
 /-- Over `ℤ`, `IsTwoCrossedModule.heisenbergPeifferLift` is nontrivial (`≠ 1`). -/
 theorem heisenbergPeifferLift_int_ne_one : (heisenbergPeifferLift (R := ℤ)) ≠ 1 :=
   heisenbergPeifferLift_ne_one

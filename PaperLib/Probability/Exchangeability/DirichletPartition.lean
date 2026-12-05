@@ -804,6 +804,7 @@ private theorem ewens_zero_one_fin3_witness :
   · rw [h3]; norm_num
 
 private def p3_21_dir : Nat.Partition 3 := Nat.Partition.ofSums 3 {2, 1} rfl
+
 private lemma p3_21_dir_parts : p3_21_dir.parts = {2, 1} := by
   simp [p3_21_dir, Multiset.filter_eq_self]
 

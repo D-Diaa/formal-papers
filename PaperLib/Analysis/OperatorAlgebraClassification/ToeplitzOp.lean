@@ -354,8 +354,10 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- The zeroth integer shift power is the identity operator. -/
 @[simp] lemma shiftPow_zero : shiftPow H 0 = 1 := rfl
+
 /-- The first integer shift power is the unilateral shift `hilbertShift H`. -/
 @[simp] lemma shiftPow_one : shiftPow H 1 = hilbertShift H := by simp [shiftPow]
+
 /-- Nonnegative integer shift powers agree with natural powers of `hilbertShift H`. -/
 @[simp] lemma shiftPow_ofNat (n : ℕ) : shiftPow H (n : ℤ) = hilbertShift H ^ n := rfl
 

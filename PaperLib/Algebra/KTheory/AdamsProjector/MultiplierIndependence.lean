@@ -1141,7 +1141,9 @@ def upperShearWeightVec₁ (i : Fin 3) : ℚ :=
   if i = 0 then -1 / 2 else if i = 1 then 1 else 0
 
 @[simp] private lemma upperShearWeightVec₁_zero : upperShearWeightVec₁ 0 = -1 / 2 := by rfl
+
 @[simp] private lemma upperShearWeightVec₁_one : upperShearWeightVec₁ 1 = 1 := by rfl
+
 @[simp] private lemma upperShearWeightVec₁_two : upperShearWeightVec₁ 2 = 0 := by rfl
 
 /-- Simultaneous weight-`1` membership of `upperShearWeightVec₁` and agreement of Kratzer's

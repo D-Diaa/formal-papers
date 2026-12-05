@@ -115,31 +115,48 @@ instance instDecidableEqCondFormula : DecidableEq CondFormula := decEq
 
 /-- Closed formula $\forall x_0\, P^1_0(x_0)$ using only the unary predicate `(1, 0)`. -/
 def closedAtom : CondFormula := .all 0 (.atom 1 0 (fun _ ↦ 0))
+
 theorem closedAtom_def : closedAtom = .all 0 (.atom 1 0 (fun _ ↦ 0)) := by rfl
+
 /-- Derived truth constant $\top \coloneqq (\mathrm{closedAtom} \to \mathrm{closedAtom})$. -/
 def top : CondFormula := .imp closedAtom closedAtom
+
 theorem top_def : top = .imp closedAtom closedAtom := by rfl
+
 /-- Derived falsum constant $\bot \coloneqq \neg \top$. -/
 def bot : CondFormula := .neg top
+
 theorem bot_def : bot = .neg top := by rfl
+
 /-- Derived disjunction $\varphi \lor \psi \coloneqq (\neg \varphi \to \psi)$. -/
 def or (φ ψ : CondFormula) : CondFormula := .imp (.neg φ) ψ
+
 theorem or_def (φ ψ : CondFormula) : or φ ψ = .imp (.neg φ) ψ := by rfl
+
 /-- Derived conjunction $\varphi \land \psi \coloneqq \neg (\varphi \to \neg \psi)$. -/
 def and (φ ψ : CondFormula) : CondFormula := .neg (.imp φ (.neg ψ))
+
 theorem and_def (φ ψ : CondFormula) : and φ ψ = .neg (.imp φ (.neg ψ)) := by rfl
+
 /-- Derived biconditional $\varphi \leftrightarrow \psi \coloneqq
 (\varphi \to \psi) \land (\psi \to \varphi)$. -/
 def iff (φ ψ : CondFormula) : CondFormula := .and (.imp φ ψ) (.imp ψ φ)
+
 theorem iff_def (φ ψ : CondFormula) : iff φ ψ = .and (.imp φ ψ) (.imp ψ φ) := by rfl
+
 /-- Derived existential quantifier $\exists x\, \varphi \coloneqq \neg \forall x\, \neg \varphi$. -/
 def ex (x : ℕ) (φ : CondFormula) : CondFormula := .neg (.all x (.neg φ))
+
 theorem ex_def (x : ℕ) (φ : CondFormula) : ex x φ = .neg (.all x (.neg φ)) := by rfl
+
 /-- Derived necessity modality $\Box \varphi \coloneqq (\neg \varphi > \bot)$. -/
 def box (φ : CondFormula) : CondFormula := .cond (.neg φ) .bot
+
 theorem box_def (φ : CondFormula) : box φ = .cond (.neg φ) .bot := by rfl
+
 /-- Derived possibility modality $\Diamond \varphi \coloneqq \neg (\varphi > \bot)$. -/
 def dia (φ : CondFormula) : CondFormula := .neg (.cond φ .bot)
+
 theorem dia_def (φ : CondFormula) : dia φ = .neg (.cond φ .bot) := by rfl
 
 /-- Predicate asserting that every atomic predicate symbol `(n, idx)` occurring in `φ` belongs
@@ -157,29 +174,42 @@ variable (S : Set (ℕ × ℕ)) (x y z n idx : ℕ) (args : Fin n → ℕ) (φ �
 
 @[simp, grind =] theorem usesOnlyPreds_atom :
     (CondFormula.atom n idx args).UsesOnlyPreds S ↔ (n, idx) ∈ S := by rfl
+
 @[simp, grind =] theorem usesOnlyPreds_neg : φ.neg.UsesOnlyPreds S ↔ φ.UsesOnlyPreds S := by rfl
+
 @[simp, grind =] theorem usesOnlyPreds_imp :
     (φ.imp ψ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ ψ.UsesOnlyPreds S := by rfl
+
 @[simp, grind =] theorem usesOnlyPreds_cond :
     (φ.cond ψ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ ψ.UsesOnlyPreds S := by rfl
+
 @[simp, grind =] theorem usesOnlyPreds_all :
     (CondFormula.all x φ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S := by rfl
+
 @[simp, grind =] theorem usesOnlyPreds_closedAtom :
     closedAtom.UsesOnlyPreds S ↔ (1, 0) ∈ S := by rfl
+
 @[simp, grind =] theorem usesOnlyPreds_top : top.UsesOnlyPreds S ↔ (1, 0) ∈ S := by
   simp [top, closedAtom]
+
 @[simp, grind =] theorem usesOnlyPreds_bot : bot.UsesOnlyPreds S ↔ (1, 0) ∈ S := by simp [bot]
+
 @[simp, grind =] theorem usesOnlyPreds_or :
     (φ.or ψ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ ψ.UsesOnlyPreds S := by simp [or]
+
 @[simp, grind =] theorem usesOnlyPreds_and :
     (φ.and ψ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ ψ.UsesOnlyPreds S := by simp [and]
+
 @[simp, grind =] theorem usesOnlyPreds_iff :
     (φ.iff ψ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ ψ.UsesOnlyPreds S := by
   simp only [iff, usesOnlyPreds_and, usesOnlyPreds_imp]; tauto
+
 @[simp, grind =] theorem usesOnlyPreds_ex :
     (CondFormula.ex x φ).UsesOnlyPreds S ↔ φ.UsesOnlyPreds S := by simp [ex]
+
 @[simp, grind =] theorem usesOnlyPreds_box :
     φ.box.UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ (1, 0) ∈ S := by simp [box]
+
 @[simp, grind =] theorem usesOnlyPreds_dia :
     φ.dia.UsesOnlyPreds S ↔ φ.UsesOnlyPreds S ∧ (1, 0) ∈ S := by simp [dia]
 
@@ -203,11 +233,15 @@ def occursFree (x : ℕ) : CondFormula → Bool
 
 @[simp, grind =] theorem occursFree_atom :
     (CondFormula.atom n idx args).occursFree x = (List.ofFn args).any (· == x) := by rfl
+
 @[simp, grind =] theorem occursFree_neg : φ.neg.occursFree x = φ.occursFree x := by rfl
+
 @[simp, grind =] theorem occursFree_imp :
     (φ.imp ψ).occursFree x = (φ.occursFree x || ψ.occursFree x) := by rfl
+
 @[simp, grind =] theorem occursFree_cond :
     (φ.cond ψ).occursFree x = (φ.occursFree x || ψ.occursFree x) := by rfl
+
 @[simp, grind =] theorem occursFree_all :
     (CondFormula.all z φ).occursFree x = (if z = x then false else φ.occursFree x) := by rfl
 
@@ -222,18 +256,25 @@ theorem occursFree_atom_eq_true_iff :
   · simp [closedAtom, occursFree, List.ofFn_succ, show (0 : ℕ) ≠ x from Ne.symm hx]
 
 @[simp, grind =] theorem occursFree_top : top.occursFree x = false := by simp [top]
+
 @[simp, grind =] theorem occursFree_bot : bot.occursFree x = false := by simp [bot]
+
 @[simp, grind =] theorem occursFree_or :
     (φ.or ψ).occursFree x = (φ.occursFree x || ψ.occursFree x) := by simp [or]
+
 @[simp, grind =] theorem occursFree_and :
     (φ.and ψ).occursFree x = (φ.occursFree x || ψ.occursFree x) := by simp [and]
+
 @[simp, grind =] theorem occursFree_iff :
     (φ.iff ψ).occursFree x = (φ.occursFree x || ψ.occursFree x) := by
   simp only [iff, occursFree_and, occursFree_imp]
   cases φ.occursFree x <;> cases ψ.occursFree x <;> rfl
+
 @[simp, grind =] theorem occursFree_ex :
     (CondFormula.ex z φ).occursFree x = (if z = x then false else φ.occursFree x) := by simp [ex]
+
 @[simp, grind =] theorem occursFree_box : φ.box.occursFree x = φ.occursFree x := by simp [box]
+
 @[simp, grind =] theorem occursFree_dia : φ.dia.occursFree x = φ.occursFree x := by simp [dia]
 
 /-- Boolean test checking whether variable `y` is free for `x` in `φ`, i.e., no free occurrence
@@ -247,11 +288,15 @@ def isFreeFor (y x : ℕ) : CondFormula → Bool
 
 @[simp, grind =] theorem isFreeFor_atom :
     (CondFormula.atom n idx args).isFreeFor y x = true := by rfl
+
 @[simp, grind =] theorem isFreeFor_neg : φ.neg.isFreeFor y x = φ.isFreeFor y x := by rfl
+
 @[simp, grind =] theorem isFreeFor_imp :
     (φ.imp ψ).isFreeFor y x = (φ.isFreeFor y x && ψ.isFreeFor y x) := by rfl
+
 @[simp, grind =] theorem isFreeFor_cond :
     (φ.cond ψ).isFreeFor y x = (φ.isFreeFor y x && ψ.isFreeFor y x) := by rfl
+
 @[simp, grind =] theorem isFreeFor_all :
     (CondFormula.all z φ).isFreeFor y x =
       if z = x then true else if z = y then !(φ.occursFree x) else φ.isFreeFor y x := by rfl
@@ -292,11 +337,15 @@ def substVar (x y : ℕ) : CondFormula → CondFormula
 @[simp, grind =] theorem substVar_atom :
     (CondFormula.atom n idx args).substVar x y =
       .atom n idx (fun i ↦ if args i = x then y else args i) := by rfl
+
 @[simp, grind =] theorem substVar_neg : φ.neg.substVar x y = (φ.substVar x y).neg := by rfl
+
 @[simp, grind =] theorem substVar_imp :
     (φ.imp ψ).substVar x y = (φ.substVar x y).imp (ψ.substVar x y) := by rfl
+
 @[simp, grind =] theorem substVar_cond :
     (φ.cond ψ).substVar x y = (φ.substVar x y).cond (ψ.substVar x y) := by rfl
+
 @[simp, grind =] theorem substVar_all :
     (CondFormula.all z φ).substVar x y =
       if z = x then .all z φ else .all z (φ.substVar x y) := by rfl
@@ -376,7 +425,9 @@ variable (F : SelectionFrame.{u, v})
 
 /-- The accessible-world set $R(w) = \{v \in W \mid w R v\}$ of a world $w$ in `F`. -/
 def accSet (w : F.World) : Set F.World := {v | F.acc w v}
+
 theorem accSet_def (w : F.World) : F.accSet w = {v | F.acc w v} := by rfl
+
 @[simp, grind =] theorem mem_accSet_iff (w v : F.World) : v ∈ F.accSet w ↔ F.acc w v := by rfl
 
 /-- Every selected world lies in `F.accSet w`. -/
@@ -385,13 +436,17 @@ theorem sel_subset_accSet (P : Set F.World) (w : F.World) : F.sel P w ⊆ F.accS
 
 /-- Predicate asserting that `F` has constant domains (`F.localDomain w = Set.univ` for all `w`). -/
 def IsConstantDomain : Prop := ∀ w, F.localDomain w = Set.univ
+
 theorem isConstantDomain_def : F.IsConstantDomain = ∀ w, F.localDomain w = Set.univ := by rfl
+
 @[simp, grind =] theorem isConstantDomain_iff :
     F.IsConstantDomain ↔ ∀ w, F.localDomain w = Set.univ := by rfl
 
 /-- Predicate asserting that `F` has universal accessibility (`F.acc w v` for all `w, v`). -/
 def IsUniversalAcc : Prop := ∀ w v, F.acc w v
+
 theorem isUniversalAcc_def : F.IsUniversalAcc = ∀ w v, F.acc w v := by rfl
+
 @[simp, grind =] theorem isUniversalAcc_iff : F.IsUniversalAcc ↔ ∀ w v, F.acc w v := by rfl
 
 /-- In a frame with universal accessibility, `F.accSet w = Set.univ` for every world `w`. -/
@@ -400,47 +455,61 @@ theorem accSet_eq_univ_of_isUniversalAcc {F : SelectionFrame.{u, v}} (hU : F.IsU
 
 /-- Success condition: $f(P, w) \subseteq P$ for all $P \subseteq W$ and $w \in W$. -/
 def HasSuccess : Prop := ∀ P w, F.sel P w ⊆ P
+
 theorem hasSuccess_def : F.HasSuccess = ∀ P w, F.sel P w ⊆ P := by rfl
+
 @[simp, grind =] theorem hasSuccess_iff : F.HasSuccess ↔ ∀ P w, F.sel P w ⊆ P := by rfl
 
 /-- Weak Centering condition: $w \in P \implies w \in f(P, w)$ for all $P, w$. -/
 def HasWeakCentering : Prop := ∀ P w, w ∈ P → w ∈ F.sel P w
+
 theorem hasWeakCentering_def : F.HasWeakCentering = ∀ P w, w ∈ P → w ∈ F.sel P w := by rfl
+
 @[simp, grind =] theorem hasWeakCentering_iff :
     F.HasWeakCentering ↔ ∀ P w, w ∈ P → w ∈ F.sel P w := by rfl
 
 /-- Strong Centering condition: $w \in P \implies f(P, w) = \{w\}$ for all $P, w$. -/
 def HasStrongCentering : Prop := ∀ P w, w ∈ P → F.sel P w = {w}
+
 theorem hasStrongCentering_def : F.HasStrongCentering = ∀ P w, w ∈ P → F.sel P w = {w} := by rfl
+
 @[simp, grind =] theorem hasStrongCentering_iff :
     F.HasStrongCentering ↔ ∀ P w, w ∈ P → F.sel P w = {w} := by rfl
 
 /-- Limit Assumption (`LA`): $f(P, w) = \varnothing \implies P \cap R(w) = \varnothing$. -/
 def HasLimitAssumption : Prop := ∀ P w, F.sel P w = ∅ → P ∩ F.accSet w = ∅
+
 theorem hasLimitAssumption_def :
     F.HasLimitAssumption = ∀ P w, F.sel P w = ∅ → P ∩ F.accSet w = ∅ := by rfl
+
 @[simp, grind =] theorem hasLimitAssumption_iff :
     F.HasLimitAssumption ↔ ∀ P w, F.sel P w = ∅ → P ∩ F.accSet w = ∅ := by rfl
 
 /-- Weak Limit Assumption (`WLA`): $f(P, w) = \varnothing \implies P \cap f(Q, w) = \varnothing$. -/
 def HasWeakLimitAssumption : Prop := ∀ P Q w, F.sel P w = ∅ → P ∩ F.sel Q w = ∅
+
 theorem hasWeakLimitAssumption_def :
     F.HasWeakLimitAssumption = ∀ P Q w, F.sel P w = ∅ → P ∩ F.sel Q w = ∅ := by rfl
+
 @[simp, grind =] theorem hasWeakLimitAssumption_iff :
     F.HasWeakLimitAssumption ↔ ∀ P Q w, F.sel P w = ∅ → P ∩ F.sel Q w = ∅ := by rfl
 
 /-- Uniformity (`CSO`): $f(P, w) \subseteq Q \land f(Q, w) \subseteq P \implies
 f(P, w) = f(Q, w)$. -/
 def HasUniformity : Prop := ∀ P Q w, F.sel P w ⊆ Q → F.sel Q w ⊆ P → F.sel P w = F.sel Q w
+
 theorem hasUniformity_def :
     F.HasUniformity = ∀ P Q w, F.sel P w ⊆ Q → F.sel Q w ⊆ P → F.sel P w = F.sel Q w := by rfl
+
 @[simp, grind =] theorem hasUniformity_iff :
     F.HasUniformity ↔ ∀ P Q w, F.sel P w ⊆ Q → F.sel Q w ⊆ P → F.sel P w = F.sel Q w := by rfl
 
 /-- Uniqueness: $|f(P, w)| \le 1$ (`∀ u v, u ∈ f(P, w) → v ∈ f(P, w) → u = v`). -/
 def HasUniqueness : Prop := ∀ P w {u v}, u ∈ F.sel P w → v ∈ F.sel P w → u = v
+
 theorem hasUniqueness_def :
     F.HasUniqueness = ∀ P w {u v}, u ∈ F.sel P w → v ∈ F.sel P w → u = v := by rfl
+
 @[simp, grind =] theorem hasUniqueness_iff :
     F.HasUniqueness ↔ ∀ P w {u v}, u ∈ F.sel P w → v ∈ F.sel P w → u = v := by rfl
 
@@ -448,9 +517,11 @@ theorem hasUniqueness_def :
 Assumption, Uniformity, and Uniqueness. -/
 def IsStalnakerian : Prop :=
   F.HasSuccess ∧ F.HasWeakCentering ∧ F.HasLimitAssumption ∧ F.HasUniformity ∧ F.HasUniqueness
+
 theorem isStalnakerian_def :
     F.IsStalnakerian = (F.HasSuccess ∧ F.HasWeakCentering ∧ F.HasLimitAssumption ∧
       F.HasUniformity ∧ F.HasUniqueness) := by rfl
+
 @[simp, grind =] theorem isStalnakerian_iff :
     F.IsStalnakerian ↔ F.HasSuccess ∧ F.HasWeakCentering ∧ F.HasLimitAssumption ∧
       F.HasUniformity ∧ F.HasUniqueness := by rfl
@@ -459,9 +530,11 @@ theorem isStalnakerian_def :
 Uniformity, and Uniqueness. -/
 def IsWeaklyStalnakerian : Prop :=
   F.HasSuccess ∧ F.HasWeakCentering ∧ F.HasUniformity ∧ F.HasUniqueness
+
 theorem isWeaklyStalnakerian_def :
     F.IsWeaklyStalnakerian =
       (F.HasSuccess ∧ F.HasWeakCentering ∧ F.HasUniformity ∧ F.HasUniqueness) := by rfl
+
 @[simp, grind =] theorem isWeaklyStalnakerian_iff :
     F.IsWeaklyStalnakerian ↔
       F.HasSuccess ∧ F.HasWeakCentering ∧ F.HasUniformity ∧ F.HasUniqueness := by rfl
@@ -470,16 +543,20 @@ end SelectionFrame
 
 /-- The class $\mathcal{S}$ of all Stalnakerian selection frames at universe levels `u, v`. -/
 def stalnakerFrames : Set SelectionFrame.{u, v} := {F | F.IsStalnakerian}
+
 theorem stalnakerFrames_def :
     stalnakerFrames.{u, v} = {F : SelectionFrame.{u, v} | F.IsStalnakerian} := by rfl
+
 @[simp, grind =] theorem mem_stalnakerFrames_iff (F : SelectionFrame.{u, v}) :
     F ∈ stalnakerFrames.{u, v} ↔ F.IsStalnakerian := by rfl
 
 /-- The class $\mathcal{WS}$ of all weakly Stalnakerian selection frames at universe levels
 `u, v`. -/
 def weaklyStalnakerFrames : Set SelectionFrame.{u, v} := {F | F.IsWeaklyStalnakerian}
+
 theorem weaklyStalnakerFrames_def :
     weaklyStalnakerFrames.{u, v} = {F : SelectionFrame.{u, v} | F.IsWeaklyStalnakerian} := by rfl
+
 @[simp, grind =] theorem mem_weaklyStalnakerFrames_iff (F : SelectionFrame.{u, v}) :
     F ∈ weaklyStalnakerFrames.{u, v} ↔ F.IsWeaklyStalnakerian := by rfl
 
@@ -515,39 +592,52 @@ variable (M : SelectionStructure.{u, v}) (w : M.frame.World) (g : ℕ → M.fram
 variable (x n idx : ℕ) (args : Fin n → ℕ) (φ ψ : CondFormula) (Γ : Set CondFormula)
 
 theorem truthSet_def : φ.truthSet M g = {w | φ.Satisfies M w g} := by rfl
+
 @[simp, grind =] theorem mem_truthSet_iff : w ∈ φ.truthSet M g ↔ φ.Satisfies M w g := by rfl
 
 @[simp, grind =] theorem satisfies_atom :
     (CondFormula.atom n idx args).Satisfies M w g ↔
       (fun i ↦ g (args i)) ∈ M.interp n idx w := by rfl
+
 @[simp, grind =] theorem satisfies_neg : φ.neg.Satisfies M w g ↔ ¬ φ.Satisfies M w g := by rfl
+
 @[simp, grind =] theorem satisfies_imp :
     (φ.imp ψ).Satisfies M w g ↔ (φ.Satisfies M w g → ψ.Satisfies M w g) := by rfl
+
 @[simp, grind =] theorem satisfies_cond :
     (φ.cond ψ).Satisfies M w g ↔ M.frame.sel (φ.truthSet M g) w ⊆ ψ.truthSet M g := by rfl
+
 @[simp, grind =] theorem satisfies_all :
     (CondFormula.all x φ).Satisfies M w g ↔
       ∀ a ∈ M.frame.localDomain w, φ.Satisfies M w (Function.update g x a) := by rfl
+
 @[simp, grind =] theorem satisfies_top : top.Satisfies M w g ↔ True := by simp [top]
+
 @[simp, grind =] theorem satisfies_bot : bot.Satisfies M w g ↔ False := by simp [bot]
+
 @[simp, grind =] theorem satisfies_or :
     (φ.or ψ).Satisfies M w g ↔ φ.Satisfies M w g ∨ ψ.Satisfies M w g := by
   simp only [or, satisfies_imp, satisfies_neg]; tauto
+
 @[simp, grind =] theorem satisfies_and :
     (φ.and ψ).Satisfies M w g ↔ φ.Satisfies M w g ∧ ψ.Satisfies M w g := by
   simp only [and, satisfies_neg, satisfies_imp]; tauto
+
 @[simp, grind =] theorem satisfies_iff :
     (φ.iff ψ).Satisfies M w g ↔ (φ.Satisfies M w g ↔ ψ.Satisfies M w g) := by
   simp only [iff, satisfies_and, satisfies_imp, iff_iff_implies_and_implies]
+
 @[simp, grind =] theorem satisfies_ex :
     (CondFormula.ex x φ).Satisfies M w g ↔
       ∃ a ∈ M.frame.localDomain w, φ.Satisfies M w (Function.update g x a) := by simp [ex]
+
 @[simp, grind =] theorem satisfies_box :
     φ.box.Satisfies M w g ↔ M.frame.sel (φ.truthSet M g)ᶜ w = ∅ := by
   simp only [box, satisfies_cond]
   have hneg : φ.neg.truthSet M g = (φ.truthSet M g)ᶜ := rfl
   have hbot : bot.truthSet M g = ∅ := by ext v; simp
   rw [hneg, hbot, Set.subset_empty_iff]
+
 @[simp, grind =] theorem satisfies_dia :
     φ.dia.Satisfies M w g ↔ (M.frame.sel (φ.truthSet M g) w).Nonempty := by
   simp only [dia, satisfies_neg, satisfies_cond]
@@ -557,42 +647,58 @@ theorem truthSet_def : φ.truthSet M g = {w | φ.Satisfies M w g} := by rfl
 @[simp, grind =] theorem truthSet_atom :
     (CondFormula.atom n idx args).truthSet M g =
       {w | (fun i ↦ g (args i)) ∈ M.interp n idx w} := by rfl
+
 @[simp, grind =] theorem truthSet_neg : φ.neg.truthSet M g = (φ.truthSet M g)ᶜ := by rfl
+
 @[simp, grind =] theorem truthSet_imp :
     (φ.imp ψ).truthSet M g = (φ.truthSet M g)ᶜ ∪ ψ.truthSet M g := by ext v; simp [imp_iff_not_or]
+
 @[simp, grind =] theorem truthSet_cond :
     (φ.cond ψ).truthSet M g = {w | M.frame.sel (φ.truthSet M g) w ⊆ ψ.truthSet M g} := by rfl
+
 @[simp, grind =] theorem truthSet_all :
     (CondFormula.all x φ).truthSet M g =
       {w | ∀ a ∈ M.frame.localDomain w, w ∈ φ.truthSet M (Function.update g x a)} := by rfl
+
 @[simp, grind =] theorem truthSet_top : top.truthSet M g = Set.univ := by ext v; simp
+
 @[simp, grind =] theorem truthSet_bot : bot.truthSet M g = ∅ := by ext v; simp
+
 @[simp, grind =] theorem truthSet_or :
     (φ.or ψ).truthSet M g = φ.truthSet M g ∪ ψ.truthSet M g := by ext v; simp
+
 @[simp, grind =] theorem truthSet_and :
     (φ.and ψ).truthSet M g = φ.truthSet M g ∩ ψ.truthSet M g := by ext v; simp
+
 @[simp, grind =] theorem truthSet_iff :
     (φ.iff ψ).truthSet M g = {w | w ∈ φ.truthSet M g ↔ w ∈ ψ.truthSet M g} := by ext v; simp
+
 @[simp, grind =] theorem truthSet_ex :
     (CondFormula.ex x φ).truthSet M g =
       {w | ∃ a ∈ M.frame.localDomain w, w ∈ φ.truthSet M (Function.update g x a)} := by ext v; simp
+
 @[simp, grind =] theorem truthSet_box :
     φ.box.truthSet M g = {w | M.frame.sel (φ.truthSet M g)ᶜ w = ∅} := by ext v; simp
+
 @[simp, grind =] theorem truthSet_dia :
     φ.dia.truthSet M g = {w | (M.frame.sel (φ.truthSet M g) w).Nonempty} := by ext v; simp
 
 /-- Satisfaction of a set of formulas `Γ` at a world `w` under assignment `g`:
 $\mathcal{M}, w, g \Vdash \Gamma$. -/
 def SatisfiesSet : Prop := ∀ φ ∈ Γ, φ.Satisfies M w g
+
 theorem satisfiesSet_def : SatisfiesSet M w g Γ = ∀ φ ∈ Γ, φ.Satisfies M w g := by rfl
+
 @[simp, grind =] theorem satisfiesSet_iff :
     SatisfiesSet M w g Γ ↔ ∀ φ ∈ Γ, φ.Satisfies M w g := by rfl
 
 /-- World-level satisfaction $\mathcal{M}, w \Vdash \varphi$: `φ` holds at `w` under every
 variable assignment `g : ℕ → M.frame.Domain`. -/
 def WorldSatisfies : Prop := ∀ g : ℕ → M.frame.Domain, φ.Satisfies M w g
+
 theorem worldSatisfies_def :
     φ.WorldSatisfies M w = ∀ g : ℕ → M.frame.Domain, φ.Satisfies M w g := by rfl
+
 @[simp, grind =] theorem worldSatisfies_iff :
     φ.WorldSatisfies M w ↔ ∀ g : ℕ → M.frame.Domain, φ.Satisfies M w g := by rfl
 
@@ -676,10 +782,12 @@ based on `F`, at every world, under every variable assignment. -/
 def Valid : Prop :=
   ∀ (I : (n : ℕ) → ℕ → F.World → Set (Fin n → F.Domain))
     (w : F.World) (g : ℕ → F.Domain), φ.Satisfies ⟨F, I⟩ w g
+
 theorem valid_def :
     F.Valid φ =
       ∀ (I : (n : ℕ) → ℕ → F.World → Set (Fin n → F.Domain))
         (w : F.World) (g : ℕ → F.Domain), φ.Satisfies ⟨F, I⟩ w g := by rfl
+
 @[simp, grind =] theorem valid_iff :
     F.Valid φ ↔
       ∀ (I : (n : ℕ) → ℕ → F.World → Set (Fin n → F.Domain))
@@ -687,7 +795,9 @@ theorem valid_def :
 
 /-- Frame validity for a set of formulas $\mathcal{F} \Vdash \Gamma$. -/
 def ValidSet : Prop := ∀ φ ∈ Γ, F.Valid φ
+
 theorem validSet_def : F.ValidSet Γ = ∀ φ ∈ Γ, F.Valid φ := by rfl
+
 @[simp, grind =] theorem validSet_iff : F.ValidSet Γ ↔ ∀ φ ∈ Γ, F.Valid φ := by rfl
 
 end SelectionFrame
@@ -696,32 +806,40 @@ end SelectionFrame
 selection frame `F ∈ C`. -/
 def ClassValid (C : Set SelectionFrame.{u, v}) (Γ : Set CondFormula) : Prop :=
   ∀ F ∈ C, F.ValidSet Γ
+
 theorem classValid_def (C : Set SelectionFrame.{u, v}) (Γ : Set CondFormula) :
     ClassValid C Γ = ∀ F ∈ C, F.ValidSet Γ := by rfl
+
 @[simp, grind =] theorem classValid_iff (C : Set SelectionFrame.{u, v}) (Γ : Set CondFormula) :
     ClassValid C Γ ↔ ∀ F ∈ C, F.ValidSet Γ := by rfl
 
 /-- The logic $\mathsf{L}(\mathcal{C})$ of a class of selection frames `C`: the set of all
 formulas valid in every frame `F ∈ C`. -/
 def logicOf (C : Set SelectionFrame.{u, v}) : Set CondFormula := {φ | ∀ F ∈ C, F.Valid φ}
+
 theorem logicOf_def (C : Set SelectionFrame.{u, v}) :
     logicOf C = {φ | ∀ F ∈ C, F.Valid φ} := by rfl
+
 @[simp, grind =] theorem mem_logicOf_iff (C : Set SelectionFrame.{u, v}) (φ : CondFormula) :
     φ ∈ logicOf C ↔ ∀ F ∈ C, F.Valid φ := by rfl
 
 /-- A set of formulas `L` is *frame complete* (at universe levels `u, v`) if `L = logicOf C`
 for some class `C` of selection frames. -/
 def IsFrameComplete (L : Set CondFormula) : Prop := ∃ C : Set SelectionFrame.{u, v}, L = logicOf C
+
 theorem isFrameComplete_def (L : Set CondFormula) :
     IsFrameComplete.{u, v} L = ∃ C : Set SelectionFrame.{u, v}, L = logicOf C := by rfl
+
 @[simp, grind =] theorem isFrameComplete_iff (L : Set CondFormula) :
     IsFrameComplete.{u, v} L ↔ ∃ C : Set SelectionFrame.{u, v}, L = logicOf C := by rfl
 
 /-- A set of formulas `L` is *frame incomplete* (at universe levels `u, v`) if it is not frame
 complete. -/
 def IsFrameIncomplete (L : Set CondFormula) : Prop := ¬ IsFrameComplete.{u, v} L
+
 theorem isFrameIncomplete_def (L : Set CondFormula) :
     IsFrameIncomplete.{u, v} L = ¬ IsFrameComplete.{u, v} L := by rfl
+
 @[simp, grind =] theorem isFrameIncomplete_iff (L : Set CondFormula) :
     IsFrameIncomplete.{u, v} L ↔ ¬ IsFrameComplete.{u, v} L := by rfl
 

@@ -282,8 +282,10 @@ instance : FunLike (NormalizedOneCochain R K) K R where
     cases γ₁; cases γ₂; simp only at hlin hinv; subst hlin; subst hinv; rfl
 
 @[simp, grind =] theorem coe_toLinearMap (γ : NormalizedOneCochain R K) : ⇑γ.toLinearMap = γ := rfl
+
 @[simp, grind =] theorem toLinearMap_apply (γ : NormalizedOneCochain R K) (x : K) :
     γ.toLinearMap x = γ x := rfl
+
 @[simp, grind =] theorem apply_one (γ : NormalizedOneCochain R K) : γ 1 = 1 := γ.map_one
 
 @[simp, grind =] theorem inv_one (γ : NormalizedOneCochain R K) : γ.inv 1 = 1 := by

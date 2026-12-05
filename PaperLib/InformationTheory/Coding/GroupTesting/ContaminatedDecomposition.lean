@@ -728,7 +728,9 @@ theorem prefixFin_def (n k : ℕ) :
 
 @[simp, grind =] theorem mem_prefixFin {n k : ℕ} {i : Fin n} :
     i ∈ prefixFin n k ↔ i.1 < k := by simp [prefixFin]
+
 @[simp] theorem prefixFin_zero (n : ℕ) : prefixFin n 0 = ∅ := by ext; simp
+
 @[simp] theorem prefixFin_self (n : ℕ) : prefixFin n n = Finset.univ := by ext i; simp [i.2]
 
 /-- Suffix subset `{i : Fin n | j ≤ i.1}` of `Fin n`. -/
@@ -740,9 +742,12 @@ theorem suffixFin_def (n j : ℕ) :
 
 @[simp, grind =] theorem mem_suffixFin {n j : ℕ} {i : Fin n} :
     i ∈ suffixFin n j ↔ j ≤ i.1 := by simp [suffixFin]
+
 @[simp] theorem suffixFin_zero (n : ℕ) : suffixFin n 0 = Finset.univ := by ext; simp
+
 @[simp] theorem suffixFin_self (n : ℕ) : suffixFin n n = ∅ := by
   ext i; simp [Nat.not_le_of_gt i.2]
+
 @[simp] theorem univ_sdiff_prefixFin (n k : ℕ) :
     (Finset.univ : Finset (Fin n)) \ prefixFin n k = suffixFin n k := by ext; simp
 
@@ -787,12 +792,16 @@ theorem suffixUnits_def {U : Type*} {n : ℕ} (u : Fin n ≃ U) (j : ℕ) :
 
 @[simp] theorem prefixUnits_refl (n k : ℕ) :
     prefixUnits (Equiv.refl (Fin n)) k = prefixFin n k := by ext; simp
+
 @[simp] theorem suffixUnits_refl (n j : ℕ) :
     suffixUnits (Equiv.refl (Fin n)) j = suffixFin n j := by ext; simp
+
 @[simp] theorem map_symm_prefixUnits {U : Type*} {n : ℕ} (u : Fin n ≃ U) (k : ℕ) :
     (prefixUnits u k).map u.symm.toEmbedding = prefixFin n k := by ext; simp
+
 @[simp] theorem map_symm_suffixUnits {U : Type*} {n : ℕ} (u : Fin n ≃ U) (j : ℕ) :
     (suffixUnits u j).map u.symm.toEmbedding = suffixFin n j := by ext; simp
+
 @[simp] theorem univ_sdiff_prefixUnits {U : Type*} [Fintype U] [DecidableEq U] {n : ℕ}
     (u : Fin n ≃ U) (k : ℕ) :
     (Finset.univ : Finset U) \ prefixUnits u k = suffixUnits u k := by ext; simp
@@ -1359,6 +1368,7 @@ theorem contaminatedWeightsFin_def {n : ℕ} (p : Fin n → ℝ) {k : ℕ} (hkn 
     contaminatedWeightsFin p hkn = fun j ↦
       (p (Fin.castLE hkn j) * ∏ r ∈ Finset.univ.filter (· < j), (1 - p (Fin.castLE hkn r))) /
         (1 - ∏ r : Fin k, (1 - p (Fin.castLE hkn r))) := by rfl
+
 @[simp, grind =] theorem contaminatedWeightsFin_apply {n : ℕ} (p : Fin n → ℝ) {k : ℕ}
     (hkn : k ≤ n) (j : Fin k) :
     contaminatedWeightsFin p hkn j =
@@ -1372,6 +1382,7 @@ noncomputable def contaminatedWeights {U : Type*} {n : ℕ} (u : Fin n ≃ U) (p
 /-- Definitional unfolding of `PaperLib.InformationTheory.contaminatedWeights`. -/
 theorem contaminatedWeights_def {U : Type*} {n : ℕ} (u : Fin n ≃ U) (p : U → ℝ) {k : ℕ}
     (hkn : k ≤ n) : contaminatedWeights u p hkn = contaminatedWeightsFin (p ∘ u) hkn := by rfl
+
 @[simp, grind =] theorem contaminatedWeights_apply {U : Type*} {n : ℕ} (u : Fin n ≃ U) (p : U → ℝ)
     {k : ℕ} (hkn : k ≤ n) (j : Fin k) :
     contaminatedWeights u p hkn j =

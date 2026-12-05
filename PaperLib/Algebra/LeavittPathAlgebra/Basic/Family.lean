@@ -102,12 +102,15 @@ theorem ext_data {C C' : CuntzKriegerFamily E A} (hv : ∀ v : E, C.vertex v = C
 @[simp, grind =] theorem vertex_mul_realArrow_of_ne (C : CuntzKriegerFamily E A) {u v u' : E}
     (e : u ⟶ v) (h : u' ≠ v) : C.vertex u' * C.realArrow e = 0 := by
   rw [← C.vertex_mul_realArrow e, ← mul_assoc, C.vertex_ortho h, zero_mul]
+
 @[simp, grind =] theorem realArrow_mul_vertex_of_ne (C : CuntzKriegerFamily E A) {u v u' : E}
     (e : u ⟶ v) (h : u ≠ u') : C.realArrow e * C.vertex u' = 0 := by
   rw [← C.realArrow_mul_vertex e, mul_assoc, C.vertex_ortho h, mul_zero]
+
 @[simp, grind =] theorem vertex_mul_ghostArrow_of_ne (C : CuntzKriegerFamily E A) {u v u' : E}
     (e : u ⟶ v) (h : u' ≠ u) : C.vertex u' * C.ghostArrow e = 0 := by
   rw [← C.vertex_mul_ghostArrow e, ← mul_assoc, C.vertex_ortho h, zero_mul]
+
 @[simp, grind =] theorem ghostArrow_mul_vertex_of_ne (C : CuntzKriegerFamily E A) {u v u' : E}
     (e : u ⟶ v) (h : v ≠ u') : C.ghostArrow e * C.vertex u' = 0 := by
   rw [← C.ghostArrow_mul_vertex e, mul_assoc, C.vertex_ortho h, mul_zero]
@@ -155,17 +158,22 @@ def ghostPath (C : CuntzKriegerFamily E A) {u v : E} : Path u v → A
 
 @[simp, grind =] theorem realPath_nil (C : CuntzKriegerFamily E A) (v : E) :
     C.realPath (Path.nil : Path v v) = C.vertex v := by rw [realPath]
+
 @[simp, grind =] theorem ghostPath_nil (C : CuntzKriegerFamily E A) (v : E) :
     C.ghostPath (Path.nil : Path v v) = C.vertex v := by rw [ghostPath]
+
 @[simp, grind =] theorem realPath_cons (C : CuntzKriegerFamily E A) {u v u' : E}
     (p : Path u v) (e : v ⟶ u') : C.realPath (p.cons e) = C.realArrow e * C.realPath p := by
   rw [realPath]
+
 @[simp, grind =] theorem ghostPath_cons (C : CuntzKriegerFamily E A) {u v u' : E}
     (p : Path u v) (e : v ⟶ u') : C.ghostPath (p.cons e) = C.ghostPath p * C.ghostArrow e := by
   rw [ghostPath]
+
 @[simp, grind =] theorem realPath_toPath (C : CuntzKriegerFamily E A) {u v : E} (e : u ⟶ v) :
     C.realPath e.toPath = C.realArrow e := by
   change C.realPath (Path.nil.cons e) = _; rw [realPath_cons, realPath_nil, C.realArrow_mul_vertex]
+
 @[simp, grind =] theorem ghostPath_toPath (C : CuntzKriegerFamily E A) {u v : E} (e : u ⟶ v) :
     C.ghostPath e.toPath = C.ghostArrow e := by
   change C.ghostPath (Path.nil.cons e) = _
@@ -193,14 +201,18 @@ def map {B : Type z} [Semiring B] {F : Type*} [FunLike F A B] [RingHomClass F A 
 @[simp, grind =] theorem map_vertex {B : Type z} [Semiring B] {F : Type*} [FunLike F A B]
     [RingHomClass F A B] (φ : F) (C : CuntzKriegerFamily E A) (v : E) :
     (C.map φ).vertex v = φ (C.vertex v) := by rw [map]
+
 @[simp, grind =] theorem map_realArrow {B : Type z} [Semiring B] {F : Type*} [FunLike F A B]
     [RingHomClass F A B] (φ : F) (C : CuntzKriegerFamily E A) {u v : E} (e : u ⟶ v) :
     (C.map φ).realArrow e = φ (C.realArrow e) := by rw [map]
+
 @[simp, grind =] theorem map_ghostArrow {B : Type z} [Semiring B] {F : Type*} [FunLike F A B]
     [RingHomClass F A B] (φ : F) (C : CuntzKriegerFamily E A) {u v : E} (e : u ⟶ v) :
     (C.map φ).ghostArrow e = φ (C.ghostArrow e) := by rw [map]
+
 @[simp] theorem map_id (C : CuntzKriegerFamily E A) : C.map (RingHom.id A) = C :=
   ext_data (fun _ ↦ by simp) (fun _ ↦ by simp) (fun _ ↦ by simp)
+
 @[simp] theorem map_comp {B C₀ : Type*} [Semiring B] [Semiring C₀]
     (ψ : B →+* C₀) (φ : A →+* B) (C : CuntzKriegerFamily E A) :
     C.map (ψ.comp φ) = (C.map φ).map ψ :=

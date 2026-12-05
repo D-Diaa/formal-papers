@@ -96,16 +96,19 @@ variable {L L' L₁ L₂ : ℝ} {f f₁ f₂ : E → ℝ} {g g₁ g₂ : E → E
 def IsLipschitzGradOn (L : ℝ) (f : E → ℝ) (g : E → E) (C : Set E) : Prop :=
   0 ≤ L ∧ (∀ x ∈ C, HasFDerivAt f (innerSL ℝ (g x)) x) ∧
     ∀ x ∈ C, ∀ y ∈ C, ‖g x - g y‖ ≤ L * ‖x - y‖
+
 /-- Definitional unfolding of `PaperLib.Optimization.IsLipschitzGradOn`. -/
 theorem isLipschitzGradOn_def (L : ℝ) (f : E → ℝ) (g : E → E) (C : Set E) :
     IsLipschitzGradOn L f g C =
       (0 ≤ L ∧ (∀ x ∈ C, HasFDerivAt f (innerSL ℝ (g x)) x) ∧
         ∀ x ∈ C, ∀ y ∈ C, ‖g x - g y‖ ≤ L * ‖x - y‖) := by
   unfold IsLipschitzGradOn; rfl
+
 @[grind =] theorem isLipschitzGradOn_iff :
     IsLipschitzGradOn L f g C ↔
       0 ≤ L ∧ (∀ x ∈ C, HasFDerivAt f (innerSL ℝ (g x)) x) ∧
         ∀ x ∈ C, ∀ y ∈ C, ‖g x - g y‖ ≤ L * ‖x - y‖ := Iff.rfl
+
 /-- Domain-restricted `L`-smoothness on `Set.univ` coincides with global `HasLipschitzGrad`. -/
 theorem isLipschitzGradOn_univ_iff_hasLipschitzGrad :
     IsLipschitzGradOn L f g univ ↔ HasLipschitzGrad L f g := by
@@ -115,26 +118,33 @@ namespace IsLipschitzGradOn
 
 /-- The smoothness constant `L` is nonnegative. -/
 theorem nonneg (h : IsLipschitzGradOn L f g C) : 0 ≤ L := h.1
+
 /-- At every `x ∈ C`, `f` has Fréchet derivative `innerSL ℝ (g x)`. -/
 theorem hasFDerivAt (h : IsLipschitzGradOn L f g C) {x : E} (hx : x ∈ C) :
     HasFDerivAt f (innerSL ℝ (g x)) x := h.2.1 x hx
+
 /-- The gradient field `g` is `L`-Lipschitz on `C`. -/
 theorem lipschitz (h : IsLipschitzGradOn L f g C) {x y : E} (hx : x ∈ C) (hy : y ∈ C) :
     ‖g x - g y‖ ≤ L * ‖x - y‖ := h.2.2 x hx y hy
+
 /-- Monotonicity of `IsLipschitzGradOn` in the smoothness constant `L ≤ L'`. -/
 theorem mono (h : IsLipschitzGradOn L f g C) (hLL' : L ≤ L') : IsLipschitzGradOn L' f g C :=
   ⟨h.nonneg.trans hLL', h.2.1, fun _ hx _ hy ↦
     (h.lipschitz hx hy).trans (mul_le_mul_of_nonneg_right hLL' (norm_nonneg _))⟩
+
 /-- Restriction of `IsLipschitzGradOn` to a subset `C' ⊆ C`. -/
 theorem subset (h : IsLipschitzGradOn L f g C) (hsub : C' ⊆ C) : IsLipschitzGradOn L f g C' :=
   ⟨h.nonneg, fun _ hx ↦ h.hasFDerivAt (hsub hx), fun _ hx _ hy ↦ h.lipschitz (hsub hx) (hsub hy)⟩
+
 /-- Every function satisfying `IsLipschitzGradOn` on `C` is continuous on `C`. -/
 theorem continuousOn (h : IsLipschitzGradOn L f g C) : ContinuousOn f C :=
   fun _ hx ↦ (h.hasFDerivAt hx).continuousAt.continuousWithinAt
+
 /-- Every gradient field satisfying `IsLipschitzGradOn` on `C` is continuous on `C`. -/
 theorem continuousOn_grad (h : IsLipschitzGradOn L f g C) : ContinuousOn g C :=
   ((lipschitzOnWith_iff_norm_sub_le (C := Real.toNNReal L)).2 fun _ hx _ hy ↦ by
     simpa [Real.coe_toNNReal L h.nonneg] using h.lipschitz hx hy).continuousOn
+
 /-- Negating an `L`-smooth pair on `C` preserves `L`-smoothness on `C`. -/
 theorem neg (h : IsLipschitzGradOn L f g C) : IsLipschitzGradOn L (-f) (-g) C :=
   ⟨h.nonneg, fun _ hx ↦ by simpa only [Pi.neg_apply, map_neg] using (h.hasFDerivAt hx).neg,
@@ -237,19 +247,24 @@ variable {ρ ρ' ρ₁ ρ₂ μ c L : ℝ} {f f₁ f₂ : E → ℝ} {g : E → 
 is convex on `C`. -/
 def IsWeaklyConvexOn (ρ : ℝ) (f : E → ℝ) (C : Set E) : Prop :=
   0 ≤ ρ ∧ ConvexOn ℝ C (fun x ↦ f x + ρ / 2 * ‖x‖ ^ 2)
+
 /-- Definitional unfolding of `PaperLib.Optimization.IsWeaklyConvexOn`. -/
 theorem isWeaklyConvexOn_def (ρ : ℝ) (f : E → ℝ) (C : Set E) :
     IsWeaklyConvexOn ρ f C = (0 ≤ ρ ∧ ConvexOn ℝ C (fun x ↦ f x + ρ / 2 * ‖x‖ ^ 2)) := by
   unfold IsWeaklyConvexOn; rfl
+
 @[simp, grind =] theorem isWeaklyConvexOn_iff :
     IsWeaklyConvexOn ρ f C ↔ 0 ≤ ρ ∧ ConvexOn ℝ C (fun x ↦ f x + ρ / 2 * ‖x‖ ^ 2) := Iff.rfl
+
 /-- `IsWeaklyConvexOn ρ f C` is equivalent to `0 ≤ ρ` together with `(-ρ)`-strong convexity. -/
 theorem isWeaklyConvexOn_iff_strongConvexOn :
     IsWeaklyConvexOn ρ f C ↔ 0 ≤ ρ ∧ StrongConvexOn C (-ρ) f := by
   rw [isWeaklyConvexOn_iff, strongConvexOn_iff_convex]; simp only [neg_div, neg_mul, sub_neg_eq_add]
+
 /-- Every convex function on `C` is `0`-weakly convex on `C`. -/
 theorem isWeaklyConvexOn_of_convexOn (hf : ConvexOn ℝ C f) : IsWeaklyConvexOn 0 f C :=
   ⟨le_rfl, by simpa only [zero_div, zero_mul, add_zero] using hf⟩
+
 /-- A function is `0`-weakly convex on `C` if and only if it is convex on `C`. -/
 @[grind =] theorem isWeaklyConvexOn_zero_iff :
     IsWeaklyConvexOn 0 f C ↔ ConvexOn ℝ C f := by simp [isWeaklyConvexOn_iff]
@@ -275,26 +290,33 @@ namespace IsWeaklyConvexOn
 
 /-- The weak-convexity parameter `ρ` is nonnegative. -/
 theorem nonneg (h : IsWeaklyConvexOn ρ f C) : 0 ≤ ρ := h.1
+
 /-- The quadratically shifted function `x ↦ f x + (ρ / 2) * ‖x‖ ^ 2` is convex on `C`. -/
 theorem convexOn (h : IsWeaklyConvexOn ρ f C) :
     ConvexOn ℝ C (fun x ↦ f x + ρ / 2 * ‖x‖ ^ 2) := h.2
+
 /-- The domain `C` of a weakly convex function is convex. -/
 theorem convex_domain (h : IsWeaklyConvexOn ρ f C) : Convex ℝ C := h.2.1
+
 /-- `IsWeaklyConvexOn ρ f C` implies `StrongConvexOn C (-ρ) f`. -/
 theorem strongConvexOn_neg (h : IsWeaklyConvexOn ρ f C) : StrongConvexOn C (-ρ) f :=
   (isWeaklyConvexOn_iff_strongConvexOn.1 h).2
+
 /-- Monotonicity of `IsWeaklyConvexOn` in the parameter `ρ ≤ ρ'`. -/
 theorem mono (h : IsWeaklyConvexOn ρ f C) (hρ : ρ ≤ ρ') : IsWeaklyConvexOn ρ' f C :=
   isWeaklyConvexOn_iff_strongConvexOn.2
     ⟨h.nonneg.trans hρ, h.strongConvexOn_neg.mono (neg_le_neg hρ)⟩
+
 /-- Restriction of `IsWeaklyConvexOn` to a convex subset `C' ⊆ C`. -/
 theorem subset (h : IsWeaklyConvexOn ρ f C) (hsub : C' ⊆ C) (hC' : Convex ℝ C') :
     IsWeaklyConvexOn ρ f C' := ⟨h.nonneg, h.convexOn.subset hsub hC'⟩
+
 /-- Adding two weakly convex functions on `C` adds their weak-convexity constants. -/
 theorem add (h₁ : IsWeaklyConvexOn ρ₁ f₁ C) (h₂ : IsWeaklyConvexOn ρ₂ f₂ C) :
     IsWeaklyConvexOn (ρ₁ + ρ₂) (f₁ + f₂) C :=
   ⟨add_nonneg h₁.nonneg h₂.nonneg,
     (h₁.convexOn.add h₂.convexOn).congr fun _ _ ↦ by simp only [Pi.add_apply]; ring⟩
+
 /-- Nonnegative scalar multiplication scales the weak-convexity constant accordingly. -/
 theorem smul (h : IsWeaklyConvexOn ρ f C) (hc : 0 ≤ c) : IsWeaklyConvexOn (c * ρ) (c • f) C :=
   ⟨mul_nonneg hc h.nonneg,
@@ -383,10 +405,12 @@ variable {f f₁ f₂ g h : E → ℝ} {gradg : E → E} {C : Set E} {x v w : E}
 /-- The Riesz-identified Fréchet (regular) normal cone to `C : Set E` at `x : E`. -/
 def hilbertNormalCone (C : Set E) (x : E) : Set E :=
   {v : E | innerSL ℝ v ∈ VariationalAnalysis.frechetNormalCone C x}
+
 /-- Definitional unfolding of `PaperLib.Optimization.hilbertNormalCone`. -/
 theorem hilbertNormalCone_def (C : Set E) (x : E) :
     hilbertNormalCone C x = {v : E | innerSL ℝ v ∈ VariationalAnalysis.frechetNormalCone C x} := by
   unfold hilbertNormalCone; rfl
+
 @[simp, grind =] theorem mem_hilbertNormalCone_iff :
     v ∈ hilbertNormalCone C x ↔ innerSL ℝ v ∈ VariationalAnalysis.frechetNormalCone C x := Iff.rfl
 
@@ -395,11 +419,13 @@ defined via `VariationalAnalysis.frechetSubdiff` of `(f · : EReal) + charIndica
 def hilbertSubdiffOn (f : E → ℝ) (C : Set E) (x : E) : Set E :=
   {v : E | innerSL ℝ v ∈ VariationalAnalysis.frechetSubdiff
     (fun y ↦ (f y : EReal) + VariationalAnalysis.charIndicator C y) x}
+
 /-- Definitional unfolding of `PaperLib.Optimization.hilbertSubdiffOn`. -/
 theorem hilbertSubdiffOn_def (f : E → ℝ) (C : Set E) (x : E) :
     hilbertSubdiffOn f C x = {v : E | innerSL ℝ v ∈ VariationalAnalysis.frechetSubdiff
       (fun y ↦ (f y : EReal) + VariationalAnalysis.charIndicator C y) x} := by
   unfold hilbertSubdiffOn; rfl
+
 @[simp, grind =] theorem mem_hilbertSubdiffOn_iff :
     v ∈ hilbertSubdiffOn f C x ↔ innerSL ℝ v ∈ VariationalAnalysis.frechetSubdiff
       (fun y ↦ (f y : EReal) + VariationalAnalysis.charIndicator C y) x := Iff.rfl
@@ -407,13 +433,16 @@ theorem hilbertSubdiffOn_def (f : E → ℝ) (C : Set E) (x : E) :
 /-- At every point `x : E`, `hilbertNormalCone C x` is closed. -/
 theorem isClosed_hilbertNormalCone (C : Set E) (x : E) : IsClosed (hilbertNormalCone C x) :=
   (VariationalAnalysis.isClosed_frechetNormalCone C x).preimage (innerSL ℝ).continuous
+
 /-- At every point `x : E`, `hilbertNormalCone C x` is convex. -/
 theorem convex_hilbertNormalCone (C : Set E) (x : E) : Convex ℝ (hilbertNormalCone C x) :=
   (VariationalAnalysis.convex_frechetNormalCone C x).linear_preimage (innerSL ℝ).toLinearMap
+
 /-- At every point `x : E`, `hilbertSubdiffOn f C x` is closed. -/
 theorem isClosed_hilbertSubdiffOn (f : E → ℝ) (C : Set E) (x : E) :
     IsClosed (hilbertSubdiffOn f C x) :=
   (VariationalAnalysis.isClosed_frechetSubdiff _ x).preimage (innerSL ℝ).continuous
+
 /-- At every point `x : E`, `hilbertSubdiffOn f C x` is convex. -/
 theorem convex_hilbertSubdiffOn (f : E → ℝ) (C : Set E) (x : E) :
     Convex ℝ (hilbertSubdiffOn f C x) :=
@@ -533,14 +562,18 @@ variable {E : Type*}
 
 /-- Quadratic equality penalty `(β / 2) * ∑ i, (c i x) ^ 2` for `l` equality constraints. -/
 def equalityPenalty (l : ℕ) (c : Fin l → E → ℝ) (β : ℝ) (x : E) : ℝ := (β / 2) * ∑ i, (c i x) ^ 2
+
 /-- Definitional unfolding of `PaperLib.Optimization.equalityPenalty`. -/
 theorem equalityPenalty_def (l : ℕ) (c : Fin l → E → ℝ) (β : ℝ) (x : E) :
     equalityPenalty l c β x = (β / 2) * ∑ i, (c i x) ^ 2 := by
   unfold equalityPenalty; rfl
+
 @[simp, grind =] theorem equalityPenalty_zero_penalty (l : ℕ) (c : Fin l → E → ℝ) (x : E) :
     equalityPenalty l c 0 x = 0 := by simp [equalityPenalty_def]
+
 @[simp, grind =] theorem equalityPenalty_zero_dim (c : Fin 0 → E → ℝ) (β : ℝ) (x : E) :
     equalityPenalty 0 c β x = 0 := by simp [equalityPenalty_def]
+
 /-- For `0 ≤ β`, `equalityPenalty` is nonnegative everywhere. -/
 theorem equalityPenalty_nonneg {l : ℕ} {c : Fin l → E → ℝ} {β : ℝ} (hβ : 0 ≤ β) (x : E) :
     0 ≤ equalityPenalty l c β x :=
@@ -550,11 +583,13 @@ theorem equalityPenalty_nonneg {l : ℕ} {c : Fin l → E → ℝ} {β : ℝ} (h
 for `m` inequality constraints `f i x ≤ 0`. -/
 def moreauIneqPenalty (m : ℕ) (f : Fin m → E → ℝ) (β : ℝ) (z : Fin m → ℝ) (x : E) : ℝ :=
   (1 / (2 * β)) * (∑ i, (max 0 (z i + β * f i x)) ^ 2 - ∑ i, (z i) ^ 2)
+
 /-- Definitional unfolding of `PaperLib.Optimization.moreauIneqPenalty`. -/
 theorem moreauIneqPenalty_def (m : ℕ) (f : Fin m → E → ℝ) (β : ℝ) (z : Fin m → ℝ) (x : E) :
     moreauIneqPenalty m f β z x =
       (1 / (2 * β)) * (∑ i, (max 0 (z i + β * f i x)) ^ 2 - ∑ i, (z i) ^ 2) := by
   unfold moreauIneqPenalty; rfl
+
 @[simp, grind =] theorem moreauIneqPenalty_zero_dim
     (f : Fin 0 → E → ℝ) (β : ℝ) (z : Fin 0 → ℝ) (x : E) :
     moreauIneqPenalty 0 f β z x = 0 := by simp [moreauIneqPenalty_def]
@@ -567,13 +602,16 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 /-- Gradient field `β • ∑ i, c i x • gc i x` of `PaperLib.Optimization.equalityPenalty`. -/
 def equalityPenaltyGrad (l : ℕ) (c : Fin l → E → ℝ) (gc : Fin l → E → E) (β : ℝ) (x : E) : E :=
   β • ∑ i, c i x • gc i x
+
 /-- Definitional unfolding of `PaperLib.Optimization.equalityPenaltyGrad`. -/
 theorem equalityPenaltyGrad_def (l : ℕ) (c : Fin l → E → ℝ) (gc : Fin l → E → E) (β : ℝ)
     (x : E) : equalityPenaltyGrad l c gc β x = β • ∑ i, c i x • gc i x := by
   unfold equalityPenaltyGrad; rfl
+
 @[simp, grind =] theorem equalityPenaltyGrad_zero_penalty
     (l : ℕ) (c : Fin l → E → ℝ) (gc : Fin l → E → E) (x : E) :
     equalityPenaltyGrad l c gc 0 x = 0 := by simp [equalityPenaltyGrad_def]
+
 @[simp, grind =] theorem equalityPenaltyGrad_zero_dim
     (c : Fin 0 → E → ℝ) (gc : Fin 0 → E → E) (β : ℝ) (x : E) :
     equalityPenaltyGrad 0 c gc β x = 0 := by simp [equalityPenaltyGrad_def]
@@ -582,11 +620,13 @@ theorem equalityPenaltyGrad_def (l : ℕ) (c : Fin l → E → ℝ) (gc : Fin l 
 `PaperLib.Optimization.moreauIneqPenalty`. -/
 def moreauIneqPenaltyGrad (m : ℕ) (f : Fin m → E → ℝ) (gf : Fin m → E → E) (β : ℝ)
     (z : Fin m → ℝ) (x : E) : E := ∑ i, max 0 (z i + β * f i x) • gf i x
+
 /-- Definitional unfolding of `PaperLib.Optimization.moreauIneqPenaltyGrad`. -/
 theorem moreauIneqPenaltyGrad_def (m : ℕ) (f : Fin m → E → ℝ) (gf : Fin m → E → E) (β : ℝ)
     (z : Fin m → ℝ) (x : E) :
     moreauIneqPenaltyGrad m f gf β z x = ∑ i, max 0 (z i + β * f i x) • gf i x := by
   unfold moreauIneqPenaltyGrad; rfl
+
 @[simp, grind =] theorem moreauIneqPenaltyGrad_zero_dim
     (f : Fin 0 → E → ℝ) (gf : Fin 0 → E → E) (β : ℝ) (z : Fin 0 → ℝ) (x : E) :
     moreauIneqPenaltyGrad 0 f gf β z x = 0 := by simp [moreauIneqPenaltyGrad_def]

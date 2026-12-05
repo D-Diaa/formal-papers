@@ -75,11 +75,14 @@ variable {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R] [StarRing R]
 /-- Definitional expansion of `PaperLib.Matrix.IsWeaklyPseudoHermitianWith`. -/
 theorem isWeaklyPseudoHermitianWith_def (A η : Matrix n n R) :
     IsWeaklyPseudoHermitianWith A η = (IsUnit η ∧ Aᴴ = η * A * η⁻¹) := rfl
+
 @[simp, grind =] theorem isWeaklyPseudoHermitianWith_iff {A η : Matrix n n R} :
     IsWeaklyPseudoHermitianWith A η ↔ IsUnit η ∧ Aᴴ = η * A * η⁻¹ := Iff.rfl
+
 /-- Projection to invertibility of $\eta$ from `IsWeaklyPseudoHermitianWith A η`. -/
 theorem IsWeaklyPseudoHermitianWith.isUnit {A η : Matrix n n R}
     (h : IsWeaklyPseudoHermitianWith A η) : IsUnit η := h.1
+
 /-- Projection to $A^* = \eta A \eta^{-1}$ from `IsWeaklyPseudoHermitianWith A η`. -/
 theorem IsWeaklyPseudoHermitianWith.conjTranspose_eq {A η : Matrix n n R}
     (h : IsWeaklyPseudoHermitianWith A η) : Aᴴ = η * A * η⁻¹ := h.2
@@ -109,8 +112,10 @@ respect to some metric $\eta \in M_n(R)$. -/
 /-- Definitional expansion of `PaperLib.Matrix.IsWeaklyPseudoHermitian`. -/
 theorem isWeaklyPseudoHermitian_def (A : Matrix n n R) :
     IsWeaklyPseudoHermitian A = ∃ η : Matrix n n R, IsWeaklyPseudoHermitianWith A η := rfl
+
 @[grind =] theorem isWeaklyPseudoHermitian_iff {A : Matrix n n R} :
     IsWeaklyPseudoHermitian A ↔ ∃ η : Matrix n n R, IsWeaklyPseudoHermitianWith A η := Iff.rfl
+
 /-- Witnessing `IsWeaklyPseudoHermitian A` from `IsWeaklyPseudoHermitianWith A η`. -/
 theorem IsWeaklyPseudoHermitianWith.isWeaklyPseudoHermitian {A η : Matrix n n R}
     (h : IsWeaklyPseudoHermitianWith A η) : IsWeaklyPseudoHermitian A := ⟨η, h⟩
@@ -123,20 +128,26 @@ $\eta$ is Hermitian ($\eta^* = \eta$) and $A$ is weakly pseudo-Hermitian with re
 /-- Definitional expansion of `PaperLib.Matrix.IsPseudoHermitianWith`. -/
 theorem isPseudoHermitianWith_def (A η : Matrix n n R) :
     IsPseudoHermitianWith A η = (η.IsHermitian ∧ IsWeaklyPseudoHermitianWith A η) := rfl
+
 @[simp, grind =] theorem isPseudoHermitianWith_iff {A η : Matrix n n R} :
     IsPseudoHermitianWith A η ↔ η.IsHermitian ∧ IsWeaklyPseudoHermitianWith A η := Iff.rfl
+
 /-- Projection to Hermiticity of $\eta$ from `IsPseudoHermitianWith A η`. -/
 theorem IsPseudoHermitianWith.isHermitian_metric {A η : Matrix n n R}
     (h : IsPseudoHermitianWith A η) : η.IsHermitian := h.1
+
 /-- Every $\eta$-pseudo-Hermitian matrix is $\eta$-weakly pseudo-Hermitian. -/
 theorem IsPseudoHermitianWith.isWeaklyPseudoHermitianWith {A η : Matrix n n R}
     (h : IsPseudoHermitianWith A η) : IsWeaklyPseudoHermitianWith A η := h.2
+
 /-- Projection to invertibility of $\eta$ from `IsPseudoHermitianWith A η`. -/
 theorem IsPseudoHermitianWith.isUnit {A η : Matrix n n R}
     (h : IsPseudoHermitianWith A η) : IsUnit η := h.2.1
+
 /-- Projection to $A^* = \eta A \eta^{-1}$ from `IsPseudoHermitianWith A η`. -/
 theorem IsPseudoHermitianWith.conjTranspose_eq {A η : Matrix n n R}
     (h : IsPseudoHermitianWith A η) : Aᴴ = η * A * η⁻¹ := h.2.2
+
 /-- Projection to $A^* \eta = \eta A$ from `IsPseudoHermitianWith A η`. -/
 theorem IsPseudoHermitianWith.conjTranspose_mul_eq {A η : Matrix n n R}
     (h : IsPseudoHermitianWith A η) : Aᴴ * η = η * A := h.2.conjTranspose_mul_eq
@@ -155,11 +166,14 @@ Hermitian invertible metric $\eta \in M_n(R)$. -/
 /-- Definitional expansion of `PaperLib.Matrix.IsPseudoHermitian`. -/
 theorem isPseudoHermitian_def (A : Matrix n n R) :
     IsPseudoHermitian A = ∃ η : Matrix n n R, IsPseudoHermitianWith A η := rfl
+
 @[grind =] theorem isPseudoHermitian_iff {A : Matrix n n R} :
     IsPseudoHermitian A ↔ ∃ η : Matrix n n R, IsPseudoHermitianWith A η := Iff.rfl
+
 /-- Witnessing `IsPseudoHermitian A` from `IsPseudoHermitianWith A η`. -/
 theorem IsPseudoHermitianWith.isPseudoHermitian {A η : Matrix n n R}
     (h : IsPseudoHermitianWith A η) : IsPseudoHermitian A := ⟨η, h⟩
+
 /-- Every pseudo-Hermitian matrix is weakly pseudo-Hermitian. -/
 theorem IsPseudoHermitian.isWeaklyPseudoHermitian {A : Matrix n n R} (h : IsPseudoHermitian A) :
     IsWeaklyPseudoHermitian A := let ⟨η, hη⟩ := h; ⟨η, hη.isWeaklyPseudoHermitianWith⟩
@@ -173,23 +187,30 @@ $A$ is weakly pseudo-Hermitian with respect to $\eta$. -/
 /-- Definitional expansion of `PaperLib.Matrix.IsQuasiHermitianWith`. -/
 theorem isQuasiHermitianWith_def [PartialOrder R] (A η : Matrix n n R) :
     IsQuasiHermitianWith A η = (η.PosDef ∧ IsWeaklyPseudoHermitianWith A η) := rfl
+
 @[simp, grind =] theorem isQuasiHermitianWith_iff [PartialOrder R] {A η : Matrix n n R} :
     IsQuasiHermitianWith A η ↔ η.PosDef ∧ IsWeaklyPseudoHermitianWith A η := Iff.rfl
+
 /-- Projection to positive definiteness of $\eta$ from `IsQuasiHermitianWith A η`. -/
 theorem IsQuasiHermitianWith.posDef_metric [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : η.PosDef := h.1
+
 /-- Every $\eta$-quasi-Hermitian matrix is $\eta$-weakly pseudo-Hermitian. -/
 theorem IsQuasiHermitianWith.isWeaklyPseudoHermitianWith [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : IsWeaklyPseudoHermitianWith A η := h.2
+
 /-- Every $\eta$-quasi-Hermitian matrix is $\eta$-pseudo-Hermitian. -/
 theorem IsQuasiHermitianWith.isPseudoHermitianWith [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : IsPseudoHermitianWith A η := ⟨h.1.isHermitian, h.2⟩
+
 /-- Projection to invertibility of $\eta$ from `IsQuasiHermitianWith A η`. -/
 theorem IsQuasiHermitianWith.isUnit [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : IsUnit η := h.2.1
+
 /-- Projection to $A^* = \eta A \eta^{-1}$ from `IsQuasiHermitianWith A η`. -/
 theorem IsQuasiHermitianWith.conjTranspose_eq [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : Aᴴ = η * A * η⁻¹ := h.2.2
+
 /-- Projection to $A^* \eta = \eta A$ from `IsQuasiHermitianWith A η`. -/
 theorem IsQuasiHermitianWith.conjTranspose_mul_eq [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : Aᴴ * η = η * A := h.2.conjTranspose_mul_eq
@@ -209,15 +230,19 @@ metric $\eta \in M_n(R)$. -/
 /-- Definitional expansion of `PaperLib.Matrix.IsQuasiHermitian`. -/
 theorem isQuasiHermitian_def [PartialOrder R] (A : Matrix n n R) :
     IsQuasiHermitian A = ∃ η : Matrix n n R, IsQuasiHermitianWith A η := rfl
+
 @[grind =] theorem isQuasiHermitian_iff [PartialOrder R] {A : Matrix n n R} :
     IsQuasiHermitian A ↔ ∃ η : Matrix n n R, IsQuasiHermitianWith A η := Iff.rfl
+
 /-- Witnessing `IsQuasiHermitian A` from `IsQuasiHermitianWith A η`. -/
 theorem IsQuasiHermitianWith.isQuasiHermitian [PartialOrder R] {A η : Matrix n n R}
     (h : IsQuasiHermitianWith A η) : IsQuasiHermitian A := ⟨η, h⟩
+
 /-- Every quasi-Hermitian matrix is pseudo-Hermitian. -/
 theorem IsQuasiHermitian.isPseudoHermitian [PartialOrder R] {A : Matrix n n R}
     (h : IsQuasiHermitian A) : IsPseudoHermitian A :=
   let ⟨η, hη⟩ := h; ⟨η, hη.isPseudoHermitianWith⟩
+
 /-- Every quasi-Hermitian matrix is weakly pseudo-Hermitian. -/
 theorem IsQuasiHermitian.isWeaklyPseudoHermitian [PartialOrder R] {A : Matrix n n R}
     (h : IsQuasiHermitian A) : IsWeaklyPseudoHermitian A :=
@@ -228,24 +253,29 @@ theorem IsHermitian.isWeaklyPseudoHermitianWith_one {A : Matrix n n R} (hA : A.I
     IsWeaklyPseudoHermitianWith A 1 := by
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq]
   exact ⟨isUnit_one, by rw [hA.eq, Matrix.mul_one, Matrix.one_mul]⟩
+
 /-- Weak pseudo-Hermiticity with respect to $1$ is equivalent to Hermiticity. -/
 theorem isWeaklyPseudoHermitianWith_one_iff {A : Matrix n n R} :
     IsWeaklyPseudoHermitianWith A 1 ↔ A.IsHermitian := by
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq, Matrix.mul_one, Matrix.one_mul]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨isUnit_one, h.eq⟩⟩
+
 /-- Every Hermitian matrix is pseudo-Hermitian with respect to the identity metric $1$. -/
 theorem IsHermitian.isPseudoHermitianWith_one {A : Matrix n n R} (hA : A.IsHermitian) :
     IsPseudoHermitianWith A 1 := ⟨isHermitian_one, IsHermitian.isWeaklyPseudoHermitianWith_one hA⟩
+
 /-- Pseudo-Hermiticity with respect to $1$ is equivalent to Hermiticity. -/
 theorem isPseudoHermitianWith_one_iff {A : Matrix n n R} :
     IsPseudoHermitianWith A 1 ↔ A.IsHermitian := by
   rw [isPseudoHermitianWith_def, isWeaklyPseudoHermitianWith_one_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨isHermitian_one, h⟩⟩
+
 /-- Over a proper star-ordered commutative ring, every Hermitian matrix is quasi-Hermitian with
 respect to the identity metric $1$. -/
 theorem IsHermitian.isQuasiHermitianWith_one [PartialOrder R] [StarOrderedRing R] [IsProperStar R]
     {A : Matrix n n R} (hA : A.IsHermitian) : IsQuasiHermitianWith A 1 :=
   ⟨PosDef.one, IsHermitian.isWeaklyPseudoHermitianWith_one hA⟩
+
 /-- Over a proper star-ordered commutative ring, quasi-Hermiticity with respect to $1$ is
 equivalent to Hermiticity. -/
 theorem isQuasiHermitianWith_one_iff [PartialOrder R] [StarOrderedRing R] [IsProperStar R]
@@ -257,23 +287,28 @@ theorem isQuasiHermitianWith_one_iff [PartialOrder R] [StarOrderedRing R] [IsPro
 theorem isWeaklyPseudoHermitianWith_zero {η : Matrix n n R} (hη : IsUnit η) :
     IsWeaklyPseudoHermitianWith (0 : Matrix n n R) η := by
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq]; simp [hη]
+
 /-- The identity matrix is weakly pseudo-Hermitian with respect to any invertible metric $\eta$. -/
 theorem isWeaklyPseudoHermitianWith_one_left {η : Matrix n n R} (hη : IsUnit η) :
     IsWeaklyPseudoHermitianWith (1 : Matrix n n R) η := by
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq]; simp [hη]
+
 /-- The zero matrix is pseudo-Hermitian with respect to any Hermitian invertible metric $\eta$. -/
 theorem isPseudoHermitianWith_zero {η : Matrix n n R} (hη_herm : η.IsHermitian) (hη : IsUnit η) :
     IsPseudoHermitianWith (0 : Matrix n n R) η := ⟨hη_herm, isWeaklyPseudoHermitianWith_zero hη⟩
+
 /-- The identity matrix is pseudo-Hermitian with respect to any Hermitian invertible metric
 $\eta$. -/
 theorem isPseudoHermitianWith_one_left {η : Matrix n n R} (hη_herm : η.IsHermitian)
     (hη : IsUnit η) : IsPseudoHermitianWith (1 : Matrix n n R) η :=
   ⟨hη_herm, isWeaklyPseudoHermitianWith_one_left hη⟩
+
 /-- The zero matrix is quasi-Hermitian with respect to any positive definite invertible metric
 $\eta$. -/
 theorem isQuasiHermitianWith_zero [PartialOrder R] {η : Matrix n n R} (hη_pos : η.PosDef)
     (hη : IsUnit η) : IsQuasiHermitianWith (0 : Matrix n n R) η :=
   ⟨hη_pos, isWeaklyPseudoHermitianWith_zero hη⟩
+
 /-- The identity matrix is quasi-Hermitian with respect to any positive definite invertible metric
 $\eta$. -/
 theorem isQuasiHermitianWith_one_left [PartialOrder R] {η : Matrix n n R} (hη_pos : η.PosDef)
@@ -287,16 +322,19 @@ theorem IsWeaklyPseudoHermitianWith.add {A B η : Matrix n n R}
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq]
   exact ⟨hA.isUnit, by rw [conjTranspose_add, Matrix.add_mul, hA.conjTranspose_mul_eq,
     hB.conjTranspose_mul_eq, Matrix.mul_add]⟩
+
 /-- Weak pseudo-Hermiticity with respect to $\eta$ is closed under negation. -/
 theorem IsWeaklyPseudoHermitianWith.neg {A η : Matrix n n R}
     (hA : IsWeaklyPseudoHermitianWith A η) : IsWeaklyPseudoHermitianWith (-A) η := by
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq]
   exact ⟨hA.isUnit, by rw [conjTranspose_neg, Matrix.neg_mul, hA.conjTranspose_mul_eq,
     Matrix.mul_neg]⟩
+
 /-- Weak pseudo-Hermiticity with respect to $\eta$ is closed under subtraction. -/
 theorem IsWeaklyPseudoHermitianWith.sub {A B η : Matrix n n R}
     (hA : IsWeaklyPseudoHermitianWith A η) (hB : IsWeaklyPseudoHermitianWith B η) :
     IsWeaklyPseudoHermitianWith (A - B) η := by rw [sub_eq_add_neg]; exact hA.add hB.neg
+
 /-- Weak pseudo-Hermiticity with respect to $\eta$ is closed under self-adjoint scalar
 multiplication. -/
 theorem IsWeaklyPseudoHermitianWith.smul {A η : Matrix n n R} {c : R} (hc : IsSelfAdjoint c)
@@ -304,6 +342,7 @@ theorem IsWeaklyPseudoHermitianWith.smul {A η : Matrix n n R} {c : R} (hc : IsS
   rw [isWeaklyPseudoHermitianWith_iff_conjTranspose_mul_eq]
   exact ⟨hA.isUnit, by rw [conjTranspose_smul, hc.star_eq, Matrix.smul_mul,
     hA.conjTranspose_mul_eq, Matrix.mul_smul]⟩
+
 /-- Weak pseudo-Hermiticity with respect to $\eta$ is closed under natural powers $A^k$. -/
 theorem IsWeaklyPseudoHermitianWith.pow {A η : Matrix n n R}
     (hA : IsWeaklyPseudoHermitianWith A η) (k : ℕ) : IsWeaklyPseudoHermitianWith (A ^ k) η := by
@@ -314,6 +353,7 @@ theorem IsWeaklyPseudoHermitianWith.pow {A η : Matrix n n R}
   | succ k ih =>
     rw [pow_succ, conjTranspose_mul, Matrix.mul_assoc, ih, ← Matrix.mul_assoc,
       hA.conjTranspose_mul_eq, Matrix.mul_assoc, ← pow_succ', ← pow_succ]
+
 /-- Weak pseudo-Hermiticity with respect to $\eta$ is closed under nonsingular inversion when $A$
 is invertible. -/
 theorem IsWeaklyPseudoHermitianWith.inv {A η : Matrix n n R} (hA_unit : IsUnit A)
@@ -332,21 +372,26 @@ theorem IsWeaklyPseudoHermitianWith.inv {A η : Matrix n n R} (hA_unit : IsUnit 
 theorem IsPseudoHermitianWith.add {A B η : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) (hB : IsPseudoHermitianWith B η) :
     IsPseudoHermitianWith (A + B) η := ⟨hA.1, hA.2.add hB.2⟩
+
 /-- Pseudo-Hermiticity with respect to $\eta$ is closed under negation. -/
 theorem IsPseudoHermitianWith.neg {A η : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) : IsPseudoHermitianWith (-A) η := ⟨hA.1, hA.2.neg⟩
+
 /-- Pseudo-Hermiticity with respect to $\eta$ is closed under subtraction. -/
 theorem IsPseudoHermitianWith.sub {A B η : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) (hB : IsPseudoHermitianWith B η) :
     IsPseudoHermitianWith (A - B) η := ⟨hA.1, hA.2.sub hB.2⟩
+
 /-- Pseudo-Hermiticity with respect to $\eta$ is closed under self-adjoint scalar
 multiplication. -/
 theorem IsPseudoHermitianWith.smul {A η : Matrix n n R} {c : R} (hc : IsSelfAdjoint c)
     (hA : IsPseudoHermitianWith A η) : IsPseudoHermitianWith (c • A) η := ⟨hA.1, hA.2.smul hc⟩
+
 /-- Pseudo-Hermiticity with respect to $\eta$ is closed under natural powers $A^k$. -/
 theorem IsPseudoHermitianWith.pow {A η : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) (k : ℕ) : IsPseudoHermitianWith (A ^ k) η :=
   ⟨hA.1, hA.2.pow k⟩
+
 /-- Pseudo-Hermiticity with respect to $\eta$ is closed under nonsingular inversion when $A$ is
 invertible. -/
 theorem IsPseudoHermitianWith.inv {A η : Matrix n n R} (hA_unit : IsUnit A)
@@ -356,21 +401,26 @@ theorem IsPseudoHermitianWith.inv {A η : Matrix n n R} (hA_unit : IsUnit A)
 theorem IsQuasiHermitianWith.add [PartialOrder R] {A B η : Matrix n n R}
     (hA : IsQuasiHermitianWith A η) (hB : IsQuasiHermitianWith B η) :
     IsQuasiHermitianWith (A + B) η := ⟨hA.1, hA.2.add hB.2⟩
+
 /-- Quasi-Hermiticity with respect to $\eta$ is closed under negation. -/
 theorem IsQuasiHermitianWith.neg [PartialOrder R] {A η : Matrix n n R}
     (hA : IsQuasiHermitianWith A η) : IsQuasiHermitianWith (-A) η := ⟨hA.1, hA.2.neg⟩
+
 /-- Quasi-Hermiticity with respect to $\eta$ is closed under subtraction. -/
 theorem IsQuasiHermitianWith.sub [PartialOrder R] {A B η : Matrix n n R}
     (hA : IsQuasiHermitianWith A η) (hB : IsQuasiHermitianWith B η) :
     IsQuasiHermitianWith (A - B) η := ⟨hA.1, hA.2.sub hB.2⟩
+
 /-- Quasi-Hermiticity with respect to $\eta$ is closed under self-adjoint scalar multiplication. -/
 theorem IsQuasiHermitianWith.smul [PartialOrder R] {A η : Matrix n n R} {c : R}
     (hc : IsSelfAdjoint c) (hA : IsQuasiHermitianWith A η) :
     IsQuasiHermitianWith (c • A) η := ⟨hA.1, hA.2.smul hc⟩
+
 /-- Quasi-Hermiticity with respect to $\eta$ is closed under natural powers $A^k$. -/
 theorem IsQuasiHermitianWith.pow [PartialOrder R] {A η : Matrix n n R}
     (hA : IsQuasiHermitianWith A η) (k : ℕ) : IsQuasiHermitianWith (A ^ k) η :=
   ⟨hA.1, hA.2.pow k⟩
+
 /-- Quasi-Hermiticity with respect to $\eta$ is closed under nonsingular inversion when $A$ is
 invertible. -/
 theorem IsQuasiHermitianWith.inv [PartialOrder R] {A η : Matrix n n R} (hA_unit : IsUnit A)
@@ -394,16 +444,19 @@ theorem IsWeaklyPseudoHermitianWith.conjTranspose {A η : Matrix n n R}
       _ = (η⁻¹ * η) * A * η⁻¹ := by simp only [hA.conjTranspose_mul_eq, Matrix.mul_assoc]
       _ = A * η⁻¹ := by rw [nonsing_inv_mul η hd, Matrix.one_mul]
   simpa only [conjTranspose_mul] using congrArg Matrix.conjTranspose hinv_eq
+
 /-- If $A$ is pseudo-Hermitian with respect to $\eta$, then $A^*$ is pseudo-Hermitian with respect
 to $(\eta^{-1})^*$. -/
 theorem IsPseudoHermitianWith.conjTranspose {A η : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) : IsPseudoHermitianWith Aᴴ (η⁻¹)ᴴ :=
   ⟨hA.1.inv.conjTranspose, hA.2.conjTranspose⟩
+
 /-- If $A$ is pseudo-Hermitian with respect to $\eta$, then $A^*$ is pseudo-Hermitian with respect
 to $\eta^{-1}$. -/
 theorem IsPseudoHermitianWith.conjTranspose_inv {A η : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) : IsPseudoHermitianWith Aᴴ η⁻¹ :=
   hA.1.inv.eq ▸ hA.conjTranspose
+
 /-- If $A$ is quasi-Hermitian with respect to $\eta$, then $A^*$ is quasi-Hermitian with respect
 to $(\eta^{-1})^*$. -/
 theorem IsQuasiHermitianWith.conjTranspose [PartialOrder R] {A η : Matrix n n R}
@@ -413,6 +466,7 @@ theorem IsQuasiHermitianWith.conjTranspose [PartialOrder R] {A η : Matrix n n R
     have h := posDef_conjTranspose_mul_mul_inv hA.1 hA.isUnit
     rwa [Matrix.mul_assoc, mul_nonsing_inv η hd, Matrix.mul_one] at h
   exact ⟨hpos, hA.2.conjTranspose⟩
+
 /-- If $A$ is quasi-Hermitian with respect to $\eta$, then $A^*$ is quasi-Hermitian with respect
 to $\eta^{-1}$. -/
 theorem IsQuasiHermitianWith.conjTranspose_inv [PartialOrder R] {A η : Matrix n n R}
@@ -439,6 +493,7 @@ theorem IsWeaklyPseudoHermitianWith.conj_mul_inv {A η P : Matrix n n R}
         rw [hA.conjTranspose_mul_eq, nonsing_inv_mul P hdP, Matrix.mul_one]
         simp only [Matrix.mul_assoc]
     _ = ((P⁻¹)ᴴ * η * P⁻¹) * (P * A * P⁻¹) := by simp only [Matrix.mul_assoc]
+
 /-- **Similarity covariance of pseudo-Hermiticity**: for any invertible matrix $P$, if $A$ is
 pseudo-Hermitian with respect to $\eta$, then $P A P^{-1}$ is pseudo-Hermitian with respect to
 $(P^{-1})^* \eta P^{-1}$. -/
@@ -446,6 +501,7 @@ theorem IsPseudoHermitianWith.conj_mul_inv {A η P : Matrix n n R}
     (hA : IsPseudoHermitianWith A η) (hP : IsUnit P) :
     IsPseudoHermitianWith (P * A * P⁻¹) ((P⁻¹)ᴴ * η * P⁻¹) :=
   ⟨isHermitian_conjTranspose_mul_mul P⁻¹ hA.1, hA.2.conj_mul_inv hP⟩
+
 /-- **Similarity covariance of quasi-Hermiticity**: for any invertible matrix $P$, if $A$ is
 quasi-Hermitian with respect to $\eta$, then $P A P^{-1}$ is quasi-Hermitian with respect to
 $(P^{-1})^* \eta P^{-1}$. -/
@@ -453,14 +509,17 @@ theorem IsQuasiHermitianWith.conj_mul_inv [PartialOrder R] {A η P : Matrix n n 
     (hA : IsQuasiHermitianWith A η) (hP : IsUnit P) :
     IsQuasiHermitianWith (P * A * P⁻¹) ((P⁻¹)ᴴ * η * P⁻¹) :=
   ⟨posDef_conjTranspose_mul_mul_inv hA.1 hP, hA.2.conj_mul_inv hP⟩
+
 /-- Existential weak pseudo-Hermiticity is preserved under similarity $P A P^{-1}$ ($P$ a unit). -/
 theorem IsWeaklyPseudoHermitian.conj_mul_inv {A P : Matrix n n R}
     (hA : IsWeaklyPseudoHermitian A) (hP : IsUnit P) : IsWeaklyPseudoHermitian (P * A * P⁻¹) :=
   let ⟨_, hη⟩ := hA; ⟨_, hη.conj_mul_inv hP⟩
+
 /-- Existential pseudo-Hermiticity is preserved under similarity $P A P^{-1}$ ($P$ a unit). -/
 theorem IsPseudoHermitian.conj_mul_inv {A P : Matrix n n R}
     (hA : IsPseudoHermitian A) (hP : IsUnit P) : IsPseudoHermitian (P * A * P⁻¹) :=
   let ⟨_, hη⟩ := hA; ⟨_, hη.conj_mul_inv hP⟩
+
 /-- Existential quasi-Hermiticity is preserved under similarity $P A P^{-1}$ ($P$ a unit). -/
 theorem IsQuasiHermitian.conj_mul_inv [PartialOrder R] {A P : Matrix n n R}
     (hA : IsQuasiHermitian A) (hP : IsUnit P) : IsQuasiHermitian (P * A * P⁻¹) :=
@@ -504,6 +563,7 @@ theorem kreinSesqForm_def (η : Matrix n n R) :
       (fun c u v ↦ by rw [star_smul, smul_dotProduct, starRingEnd_apply, smul_eq_mul])
       (fun u v₁ v₂ ↦ by rw [mulVec_add, dotProduct_add])
       (fun c u v ↦ by rw [mulVec_smul, dotProduct_smul, RingHom.id_apply, smul_eq_mul]) := rfl
+
 @[simp, grind =] theorem kreinSesqForm_apply (η : Matrix n n R) (u v : n → R) :
     kreinSesqForm η u v = star u ⬝ᵥ (η *ᵥ v) := rfl
 
@@ -598,6 +658,7 @@ theorem IsWeaklyPseudoHermitianWith.charpoly_map_starRingEnd {A η : Matrix n n 
   have hd : IsUnit η.det := (isUnit_iff_isUnit_det η).mp h.isUnit
   rw [← charpoly_conjTranspose, h.conjTranspose_eq, charpoly_mul_comm, ← Matrix.mul_assoc,
     nonsing_inv_mul η hd, Matrix.one_mul]
+
 /-- Every weakly pseudo-Hermitian matrix has star-self-conjugate characteristic polynomial. -/
 theorem IsWeaklyPseudoHermitian.charpoly_map_starRingEnd {A : Matrix n n R}
     (h : IsWeaklyPseudoHermitian A) : A.charpoly.map (starRingEnd R) = A.charpoly :=
@@ -609,6 +670,7 @@ theorem IsWeaklyPseudoHermitianWith.isSelfAdjoint_trace {A η : Matrix n n R}
   have hd : IsUnit η.det := (isUnit_iff_isUnit_det η).mp h.isUnit
   rw [isSelfAdjoint_iff, ← trace_conjTranspose, h.conjTranspose_eq, trace_mul_comm,
     ← Matrix.mul_assoc, nonsing_inv_mul η hd, Matrix.one_mul]
+
 /-- Every weakly pseudo-Hermitian matrix has self-adjoint trace. -/
 theorem IsWeaklyPseudoHermitian.isSelfAdjoint_trace {A : Matrix n n R}
     (h : IsWeaklyPseudoHermitian A) : IsSelfAdjoint A.trace :=
@@ -620,6 +682,7 @@ theorem IsWeaklyPseudoHermitianWith.isSelfAdjoint_det {A η : Matrix n n R}
   have hd : IsUnit η.det := (isUnit_iff_isUnit_det η).mp h.isUnit
   rw [isSelfAdjoint_iff, ← det_conjTranspose, h.conjTranspose_eq, det_mul, det_mul,
     mul_right_comm η.det A.det η⁻¹.det, ← det_mul η η⁻¹, mul_nonsing_inv η hd, det_one, one_mul]
+
 /-- Every weakly pseudo-Hermitian matrix has self-adjoint determinant. -/
 theorem IsWeaklyPseudoHermitian.isSelfAdjoint_det {A : Matrix n n R}
     (h : IsWeaklyPseudoHermitian A) : IsSelfAdjoint A.det :=
@@ -635,6 +698,7 @@ theorem IsWeaklyPseudoHermitianWith.isRoot_charpoly_star_iff {A η : Matrix n n 
     simpa only [starRingEnd_apply] using
       Polynomial.eval_map_apply (starRingEnd R) μ (p := A.charpoly)
   rw [Polynomial.IsRoot.def, Polynomial.IsRoot.def, heval, star_eq_zero]
+
 /-- For a weakly pseudo-Hermitian matrix, $\mu^\star$ is a root of $\chi_A$ if and only if $\mu$ is
 a root of $\chi_A$. -/
 theorem IsWeaklyPseudoHermitian.isRoot_charpoly_star_iff {A : Matrix n n R}
@@ -663,6 +727,7 @@ theorem IsWeaklyPseudoHermitianWith.exists_eigenvector_star_iff {A η : Matrix n
     (∃ v ≠ 0, A *ᵥ v = (star μ) • v) ↔ ∃ v ≠ 0, A *ᵥ v = μ • v := by
   rw [exists_eigenvector_iff_isRoot_charpoly, exists_eigenvector_iff_isRoot_charpoly]
   exact h.isRoot_charpoly_star_iff μ
+
 /-- Over a star field $K$, if $A$ is weakly pseudo-Hermitian, then $\mu^\star$ is a vector
 eigenvalue of $A$ if and only if $\mu$ is a vector eigenvalue of $A$. -/
 theorem IsWeaklyPseudoHermitian.exists_eigenvector_star_iff {A : Matrix n n K}
@@ -687,23 +752,27 @@ theorem IsQuasiHermitianWith.star_eigenvalue_eq_self {A η : Matrix n n 𝕜}
     (isQuasiHermitianWith_iff_isSesqSelfAdjoint_kreinSesqForm hA.posDef_metric).mp hA
   have hvv : kreinSesqForm η v v ≠ 0 := ne_of_gt (hA.posDef_metric.dotProduct_mulVec_pos hv)
   exact hself.map_eigenvalue_eq_self (by simpa [toLin'_apply] using heig) hvv
+
 /-- Over `[RCLike 𝕜]`, every vector eigenvalue of a quasi-Hermitian matrix satisfies
 $\mu^\star = \mu$. -/
 theorem IsQuasiHermitian.star_eigenvalue_eq_self {A : Matrix n n 𝕜}
     (hA : IsQuasiHermitian A) {v : n → 𝕜} {μ : 𝕜} (hv : v ≠ 0)
     (heig : A *ᵥ v = μ • v) : star μ = μ :=
   let ⟨_, hη⟩ := hA; hη.star_eigenvalue_eq_self hv heig
+
 /-- Over `[RCLike 𝕜]`, every vector eigenvalue of an $\eta$-quasi-Hermitian matrix has vanishing
 imaginary part. -/
 theorem IsQuasiHermitianWith.im_eigenvalue_eq_zero {A η : Matrix n n 𝕜}
     (hA : IsQuasiHermitianWith A η) {v : n → 𝕜} {μ : 𝕜} (hv : v ≠ 0)
     (heig : A *ᵥ v = μ • v) : RCLike.im μ = 0 :=
   RCLike.conj_eq_iff_im.mp (hA.star_eigenvalue_eq_self hv heig)
+
 /-- Over $\mathbb{C}$, every vector eigenvalue of an $\eta$-quasi-Hermitian matrix has vanishing
 imaginary part. -/
 theorem IsQuasiHermitianWith.im_eigenvalue_eq_zero_complex {A η : Matrix n n ℂ}
     (hA : IsQuasiHermitianWith A η) {v : n → ℂ} {μ : ℂ} (hv : v ≠ 0)
     (heig : A *ᵥ v = μ • v) : μ.im = 0 := hA.im_eigenvalue_eq_zero hv heig
+
 /-- Over $\mathbb{C}$, every vector eigenvalue of a quasi-Hermitian matrix has vanishing imaginary
 part. -/
 theorem IsQuasiHermitian.im_eigenvalue_eq_zero_complex {A : Matrix n n ℂ}
@@ -728,6 +797,7 @@ theorem IsQuasiHermitianWith.sub_smul_one_mulVec_eq_zero_of_sq {A η : Matrix n 
     simpa only [kreinSesqForm_apply] using h1
   by_contra hw
   exact lt_irrefl (0 : 𝕜) (hzero ▸ hA.posDef_metric.dotProduct_mulVec_pos hw)
+
 /-- **Absence of nontrivial Jordan blocks for quasi-Hermitian matrices**: if $A$ is quasi-Hermitian
 over `[RCLike 𝕜]` and $\mu^\star = \mu$, then
 $(A - \mu \cdot 1)^2 v = 0 \implies (A - \mu \cdot 1) v = 0$. -/
@@ -751,6 +821,7 @@ theorem IsQuasiHermitianWith.sub_smul_one_mulVec_eq_zero_of_pow {A η : Matrix n
       rwa [mulVec_mulVec, ← pow_add, show 2 + m = 1 + (m + 1) by omega]
     have hstep := hA.sub_smul_one_mulVec_eq_zero_of_sq hμ hsq
     rwa [mulVec_mulVec, ← pow_succ', show m + 1 = 1 + m by omega] at hstep
+
 /-- Unconditional Jordan-chain collapse at any vector eigenvalue $\mu$ of an
 $\eta$-quasi-Hermitian matrix: if $A u = \mu u$ for some $u \neq 0$, then
 $(A - \mu \cdot 1)^2 v = 0 \implies (A - \mu \cdot 1) v = 0$. -/
@@ -777,6 +848,7 @@ $\dim_K \ker(A - \mu \cdot 1) = 1$. -/
 theorem isExceptionalPoint2_def (A : Matrix (Fin 2) (Fin 2) K) :
     IsExceptionalPoint2 A = (∃ μ : K, A.charpoly = (Polynomial.X - Polynomial.C μ) ^ 2 ∧
       Module.finrank K (LinearMap.ker (A - μ • 1).toLin') = 1) := rfl
+
 @[grind =] theorem isExceptionalPoint2_iff {A : Matrix (Fin 2) (Fin 2) K} :
     IsExceptionalPoint2 A ↔ ∃ μ : K, A.charpoly = (Polynomial.X - Polynomial.C μ) ^ 2 ∧
       Module.finrank K (LinearMap.ker (A - μ • 1).toLin') = 1 := Iff.rfl
@@ -897,6 +969,7 @@ theorem IsExceptionalPoint2.charpoly_eq_X_sq_of_trace_eq_zero {A : Matrix (Fin 2
     A.charpoly = X ^ 2 := by
   have hdet := ((isExceptionalPoint2_iff_det_eq_zero_of_trace_eq_zero h2 htr).mp h).1
   rw [charpoly_fin_two A, htr, hdet, C_0, zero_mul, sub_zero, add_zero]
+
 /-- When $2 \neq 0$ in $K$ and $\mathrm{tr}(A) = 0$, every exceptional point $A$ satisfies
 $A^2 = 0$. -/
 theorem IsExceptionalPoint2.sq_eq_zero_of_trace_eq_zero {A : Matrix (Fin 2) (Fin 2) K}
@@ -920,14 +993,17 @@ witnessing sharpness of $(2 : K) \neq 0$ in the trace-zero exceptional-point cri
 /-- `pauliXZModTwo` has trace $0$ in `ZMod 2`. -/
 theorem pauliXZModTwo_trace : pauliXZModTwo.trace = 0 := by
   simp [pauliXZModTwo, Matrix.trace, Fin.sum_univ_two]
+
 /-- `pauliXZModTwo` has nonzero determinant $1$ in `ZMod 2`. -/
 theorem pauliXZModTwo_det : pauliXZModTwo.det = 1 := by
   simp [pauliXZModTwo, Matrix.det_fin_two]
+
 /-- `pauliXZModTwo` is not nilpotent ($J^2 \neq 0$) in `ZMod 2`. -/
 theorem pauliXZModTwo_sq_ne_zero : pauliXZModTwo ^ 2 ≠ 0 := by
   intro h
   have h00 := congrFun (congrFun h 0) 0
   simp [pauliXZModTwo, sq, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
 /-- Over `ZMod 2`, `pauliXZModTwo` is an exceptional point (with coalescent eigenvalue $\mu = 1$)
 despite having $\mathrm{tr} = 0$, $\det = 1 \neq 0$, and $J^2 \neq 0$. -/
 theorem pauliXZModTwo_isExceptionalPoint2 : IsExceptionalPoint2 pauliXZModTwo := by
@@ -962,6 +1038,7 @@ theorem IsQuasiHermitian.not_isExceptionalPoint2 {𝕜 : Type*} [RCLike 𝕜]
     ext v; simp only [LinearMap.mem_ker, Submodule.mem_top, iff_true, toLin'_apply]
     exact hA.sub_smul_one_mulVec_eq_zero_of_sq hμ_real (by rw [hsq, zero_mulVec])
   rw [hker_top, finrank_top, Module.finrank_fin_fun] at hker; norm_num at hker
+
 /-- Over $\mathbb{C}$, no quasi-Hermitian $2 \times 2$ matrix has an exceptional point. -/
 theorem IsQuasiHermitian.not_isExceptionalPoint2_complex {A : Matrix (Fin 2) (Fin 2) ℂ}
     (hA : IsQuasiHermitian A) : ¬ IsExceptionalPoint2 A := hA.not_isExceptionalPoint2
@@ -981,31 +1058,40 @@ $\eta_z = \mathrm{diag}(1, -1) \in M_2(\mathbb{C})$, obtained by complexifying
 /-- Definitional expansion of `PaperLib.Matrix.pauliZKreinMetric`. -/
 theorem pauliZKreinMetric_def :
     pauliZKreinMetric = QuantumInformation.pauliZMat.map Complex.ofReal := rfl
+
 @[simp, grind =] theorem pauliZKreinMetric_apply_zero_zero : pauliZKreinMetric 0 0 = 1 := by
   simp [pauliZKreinMetric_def]
+
 @[simp, grind =] theorem pauliZKreinMetric_apply_zero_one : pauliZKreinMetric 0 1 = 0 := by
   simp [pauliZKreinMetric_def]
+
 @[simp, grind =] theorem pauliZKreinMetric_apply_one_zero : pauliZKreinMetric 1 0 = 0 := by
   simp [pauliZKreinMetric_def]
+
 @[simp, grind =] theorem pauliZKreinMetric_apply_one_one : pauliZKreinMetric 1 1 = -1 := by
   simp [pauliZKreinMetric_def]
 
 /-- `pauliZKreinMetric` is Hermitian ($\eta_z^* = \eta_z$). -/
 theorem pauliZKreinMetric_isHermitian : pauliZKreinMetric.IsHermitian :=
   QuantumInformation.pauliZMat_isHermitian.map Complex.ofReal fun _ ↦ by simp
+
 @[simp] theorem pauliZKreinMetric_conjTranspose : pauliZKreinMetricᴴ = pauliZKreinMetric :=
   pauliZKreinMetric_isHermitian
+
 /-- `pauliZKreinMetric` is an involution ($\eta_z \cdot \eta_z = 1$). -/
 @[simp] theorem pauliZKreinMetric_mul_self : pauliZKreinMetric * pauliZKreinMetric = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- `pauliZKreinMetric` belongs to the $2 \times 2$ complex unitary group $\mathrm{U}(2)$. -/
 theorem pauliZKreinMetric_mem_unitaryGroup :
     pauliZKreinMetric ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, pauliZKreinMetric_conjTranspose,
     pauliZKreinMetric_mul_self]
+
 /-- `pauliZKreinMetric` is an invertible matrix in $M_2(\mathbb{C})$. -/
 theorem isUnit_pauliZKreinMetric : IsUnit pauliZKreinMetric :=
   isUnit_iff_exists.mpr ⟨pauliZKreinMetric, pauliZKreinMetric_mul_self, pauliZKreinMetric_mul_self⟩
+
 /-- `pauliZKreinMetric` is equal to its own nonsingular inverse ($\eta_z^{-1} = \eta_z$). -/
 @[simp] theorem pauliZKreinMetric_inv : pauliZKreinMetric⁻¹ = pauliZKreinMetric :=
   inv_eq_left_inv pauliZKreinMetric_mul_self
@@ -1014,14 +1100,17 @@ theorem isUnit_pauliZKreinMetric : IsUnit pauliZKreinMetric :=
 theorem pauliZKreinMetric_mulVec_single_zero :
     pauliZKreinMetric *ᵥ Pi.single 0 (1 : ℂ) = (1 : ℂ) • Pi.single 0 (1 : ℂ) := by
   ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- Standard basis vector $e_1 = (0, 1)$ is an eigenvector of `pauliZKreinMetric` for $-1$. -/
 theorem pauliZKreinMetric_mulVec_single_one :
     pauliZKreinMetric *ᵥ Pi.single 1 (1 : ℂ) = (-1 : ℂ) • Pi.single 1 (1 : ℂ) := by
   ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- `pauliZKreinMetric` is not positive definite. -/
 theorem not_posDef_pauliZKreinMetric : ¬ pauliZKreinMetric.PosDef := by
   intro h; have h11 : (0 : ℂ) < pauliZKreinMetric 1 1 := h.diag_pos
   rw [pauliZKreinMetric_apply_one_one, Complex.lt_def] at h11; norm_num at h11
+
 /-- `-pauliZKreinMetric` is not positive definite, establishing indefiniteness of $\eta_z$. -/
 theorem not_posDef_neg_pauliZKreinMetric : ¬ (-pauliZKreinMetric).PosDef := by
   intro h; have h00 : (0 : ℂ) < (-pauliZKreinMetric) 0 0 := h.diag_pos
@@ -1067,13 +1156,16 @@ theorem pauliZRealRegimeWitness_eq_pauli :
     pauliZRealRegimeWitness = (5 / 4 : ℂ) • pauliZKreinMetric +
       ((3 / 4 : ℂ) * Complex.I) • QuantumInformation.pauliYMat := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZRealRegimeWitness, mul_assoc, neg_div]
+
 /-- `pauliZRealRegimeWitness` is pseudo-Hermitian with respect to `pauliZKreinMetric`. -/
 theorem pauliZRealRegimeWitness_isPseudoHermitianWith :
     IsPseudoHermitianWith pauliZRealRegimeWitness pauliZKreinMetric := by
   rw [isPseudoHermitianWith_pauliZKreinMetric_iff]; norm_num [pauliZRealRegimeWitness]
+
 /-- `pauliZRealRegimeWitness` is not Hermitian. -/
 theorem not_isHermitian_pauliZRealRegimeWitness : ¬ pauliZRealRegimeWitness.IsHermitian := by
   intro h; have h10 := congrFun (congrFun h.eq 1) 0; norm_num [pauliZRealRegimeWitness] at h10
+
 /-- `pauliZRealRegimeWitness` is quasi-Hermitian, witnessing strictness of `IsHermitian` inside
 `IsQuasiHermitian`. -/
 theorem pauliZRealRegimeWitness_isQuasiHermitian : IsQuasiHermitian pauliZRealRegimeWitness := by
@@ -1092,6 +1184,7 @@ theorem pauliZRealRegimeWitness_isQuasiHermitian : IsQuasiHermitian pauliZRealRe
   have hqh :=
     (IsHermitian.isQuasiHermitianWith_one pauliZKreinMetric_isHermitian).isQuasiHermitian
   exact hqh.conj_mul_inv hP_unit
+
 /-- The characteristic polynomial of `pauliZRealRegimeWitness` is $(X - 1)(X + 1)$. -/
 theorem pauliZRealRegimeWitness_charpoly :
     pauliZRealRegimeWitness.charpoly = (X - 1) * (X + 1) := by
@@ -1100,12 +1193,14 @@ theorem pauliZRealRegimeWitness_charpoly :
   have hdet : pauliZRealRegimeWitness.det = -1 := by
     norm_num [pauliZRealRegimeWitness, Matrix.det_fin_two]
   rw [charpoly_fin_two, htr, hdet, C_0, C_neg, C_1]; ring
+
 /-- Eigenvector $(3, -1)$ of `pauliZRealRegimeWitness` for the real eigenvalue $1$. -/
 theorem pauliZRealRegimeWitness_mulVec_pos :
     pauliZRealRegimeWitness *ᵥ (fun i : Fin 2 ↦ if i = 0 then (3 : ℂ) else -1) =
       (1 : ℂ) • (fun i : Fin 2 ↦ if i = 0 then (3 : ℂ) else -1) := by
   ext i; fin_cases i <;>
     norm_num [pauliZRealRegimeWitness, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- Eigenvector $(1, -3)$ of `pauliZRealRegimeWitness` for the real eigenvalue $-1$. -/
 theorem pauliZRealRegimeWitness_mulVec_neg :
     pauliZRealRegimeWitness *ᵥ (fun i : Fin 2 ↦ if i = 0 then (1 : ℂ) else -3) =
@@ -1123,22 +1218,26 @@ non-real complex-conjugate eigenvalues $i$ and $-i$. -/
 theorem pauliZComplexRegimeWitness_isPseudoHermitianWith :
     IsPseudoHermitianWith pauliZComplexRegimeWitness pauliZKreinMetric := by
   rw [isPseudoHermitianWith_pauliZKreinMetric_iff]; simp [pauliZComplexRegimeWitness]
+
 /-- `pauliZComplexRegimeWitness` is not Hermitian. -/
 theorem not_isHermitian_pauliZComplexRegimeWitness : ¬ pauliZComplexRegimeWitness.IsHermitian := by
   intro h; have h10 := congrArg Complex.im (congrFun (congrFun h.eq 1) 0)
   simp [pauliZComplexRegimeWitness] at h10; norm_num at h10
+
 /-- Eigenvector $(1, 1)$ of `pauliZComplexRegimeWitness` for the eigenvalue $i$. -/
 theorem pauliZComplexRegimeWitness_mulVec_pos :
     pauliZComplexRegimeWitness *ᵥ (fun _ : Fin 2 ↦ (1 : ℂ)) =
       Complex.I • (fun _ : Fin 2 ↦ (1 : ℂ)) := by
   ext i; fin_cases i <;>
     simp [pauliZComplexRegimeWitness, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- Eigenvector $(1, -1)$ of `pauliZComplexRegimeWitness` for the conjugate eigenvalue $-i$. -/
 theorem pauliZComplexRegimeWitness_mulVec_neg :
     pauliZComplexRegimeWitness *ᵥ (fun i : Fin 2 ↦ if i = 0 then (1 : ℂ) else -1) =
       (-Complex.I) • (fun i : Fin 2 ↦ if i = 0 then (1 : ℂ) else -1) := by
   ext i; fin_cases i <;>
     simp [pauliZComplexRegimeWitness, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- `pauliZComplexRegimeWitness` is not quasi-Hermitian, witnessing strictness of
 `IsQuasiHermitian` inside `IsPseudoHermitian`. -/
 theorem not_isQuasiHermitian_pauliZComplexRegimeWitness :
@@ -1147,6 +1246,7 @@ theorem not_isQuasiHermitian_pauliZComplexRegimeWitness :
   have hv : (fun _ : Fin 2 ↦ (1 : ℂ)) ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
   have him := hQ.im_eigenvalue_eq_zero_complex hv pauliZComplexRegimeWitness_mulVec_pos
   norm_num at him
+
 /-- The characteristic polynomial of `pauliZComplexRegimeWitness` is $X^2 + 1$. -/
 theorem pauliZComplexRegimeWitness_charpoly :
     pauliZComplexRegimeWitness.charpoly = X ^ 2 + 1 := by
@@ -1155,6 +1255,7 @@ theorem pauliZComplexRegimeWitness_charpoly :
   have hdet : pauliZComplexRegimeWitness.det = 1 := by
     simp [pauliZComplexRegimeWitness, Matrix.det_fin_two]
   rw [charpoly_fin_two, htr, hdet, C_0, C_1]; ring
+
 /-- `pauliZComplexRegimeWitness` is not an exceptional point. -/
 theorem not_isExceptionalPoint2_pauliZComplexRegimeWitness :
     ¬ IsExceptionalPoint2 pauliZComplexRegimeWitness := by
@@ -1176,13 +1277,16 @@ eigenvalue $0$. -/
 theorem pauliZExceptionalWitness_eq_pauli :
     pauliZExceptionalWitness = pauliZKreinMetric + Complex.I • QuantumInformation.pauliYMat := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZExceptionalWitness]
+
 /-- `pauliZExceptionalWitness` is pseudo-Hermitian with respect to `pauliZKreinMetric`. -/
 theorem pauliZExceptionalWitness_isPseudoHermitianWith :
     IsPseudoHermitianWith pauliZExceptionalWitness pauliZKreinMetric := by
   rw [isPseudoHermitianWith_pauliZKreinMetric_iff]; simp [pauliZExceptionalWitness]
+
 /-- `pauliZExceptionalWitness` is not Hermitian. -/
 theorem not_isHermitian_pauliZExceptionalWitness : ¬ pauliZExceptionalWitness.IsHermitian := by
   intro h; have h10 := congrFun (congrFun h.eq 1) 0; norm_num [pauliZExceptionalWitness] at h10
+
 /-- `pauliZExceptionalWitness` is a $2 \times 2$ exceptional point. -/
 theorem pauliZExceptionalWitness_isExceptionalPoint2 :
     IsExceptionalPoint2 pauliZExceptionalWitness := by
@@ -1191,17 +1295,20 @@ theorem pauliZExceptionalWitness_isExceptionalPoint2 :
   rw [isExceptionalPoint2_iff_det_eq_zero_of_trace_eq_zero two_ne_zero htr]
   refine ⟨by norm_num [pauliZExceptionalWitness, Matrix.det_fin_two], fun h0 ↦ ?_⟩
   have h00 := congrFun (congrFun h0 0) 0; norm_num [pauliZExceptionalWitness] at h00
+
 /-- `pauliZExceptionalWitness` is nilpotent of index $2$: $A_{\mathrm{ep}}^2 = 0$. -/
 theorem pauliZExceptionalWitness_sq : pauliZExceptionalWitness ^ 2 = 0 := by
   have htr : pauliZExceptionalWitness.trace = 0 := by
     norm_num [pauliZExceptionalWitness, Matrix.trace, Fin.sum_univ_two]
   exact pauliZExceptionalWitness_isExceptionalPoint2.sq_eq_zero_of_trace_eq_zero two_ne_zero htr
+
 /-- The characteristic polynomial of `pauliZExceptionalWitness` is $X^2$. -/
 theorem pauliZExceptionalWitness_charpoly : pauliZExceptionalWitness.charpoly = X ^ 2 := by
   have htr : pauliZExceptionalWitness.trace = 0 := by
     norm_num [pauliZExceptionalWitness, Matrix.trace, Fin.sum_univ_two]
   exact pauliZExceptionalWitness_isExceptionalPoint2.charpoly_eq_X_sq_of_trace_eq_zero
     two_ne_zero htr
+
 /-- `pauliZExceptionalWitness` is not quasi-Hermitian. -/
 theorem not_isQuasiHermitian_pauliZExceptionalWitness :
     ¬ IsQuasiHermitian pauliZExceptionalWitness :=
@@ -1215,20 +1322,24 @@ theorem not_isQuasiHermitian_pauliZExceptionalWitness :
 /-- Definitional expansion of `PaperLib.Matrix.solombrinoMetric`. -/
 theorem solombrinoMetric_def :
     solombrinoMetric = -Complex.I • QuantumInformation.pauliXMat.map Complex.ofReal := rfl
+
 /-- `solombrinoMetric` is invertible in $M_2(\mathbb{C})$. -/
 theorem isUnit_solombrinoMetric : IsUnit solombrinoMetric := by
   refine isUnit_iff_exists.mpr ⟨pauliZComplexRegimeWitness, ?_, ?_⟩ <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [solombrinoMetric_def, pauliZComplexRegimeWitness, Matrix.mul_apply, Fin.sum_univ_two])
+
 /-- `solombrinoMetric` is not Hermitian ($\rho^* \neq \rho$). -/
 theorem not_isHermitian_solombrinoMetric : ¬ solombrinoMetric.IsHermitian := by
   intro h; have h01 := congrArg Complex.im (congrFun (congrFun h.eq 0) 1)
   simp [solombrinoMetric_def] at h01; norm_num at h01
+
 /-- The diagonal matrix $i\eta_z \in M_2(\mathbb{C})$ is not Hermitian. -/
 theorem not_isHermitian_smul_I_pauliZKreinMetric :
     ¬ (Complex.I • pauliZKreinMetric).IsHermitian := by
   intro h; have h00 := congrArg Complex.im (congrFun (congrFun h.eq 0) 0)
   simp at h00; norm_num at h00
+
 /-- The non-Hermitian matrix $i\eta_z$ is weakly pseudo-Hermitian with respect to
 `solombrinoMetric`. -/
 theorem isWeaklyPseudoHermitianWith_solombrinoMetric :
@@ -1237,6 +1348,7 @@ theorem isWeaklyPseudoHermitianWith_solombrinoMetric :
   refine ⟨isUnit_solombrinoMetric, ?_⟩
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [solombrinoMetric_def, Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- The matrix $i\eta_z$ is not pseudo-Hermitian with respect to `solombrinoMetric`. -/
 theorem not_isPseudoHermitianWith_solombrinoMetric :
     ¬ IsPseudoHermitianWith (Complex.I • pauliZKreinMetric) solombrinoMetric :=

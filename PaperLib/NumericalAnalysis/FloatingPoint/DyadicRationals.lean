@@ -142,10 +142,15 @@ theorem Dyadic.shiftl_def (d : Dyadic) (k : ℤ) :
     d.shiftl k = ⟨d.mant, d.expo + k⟩ := rfl
 
 instance : Zero Dyadic := ⟨Dyadic.zero⟩
+
 instance : One Dyadic := ⟨Dyadic.one⟩
+
 instance : Neg Dyadic := ⟨Dyadic.neg⟩
+
 instance : Add Dyadic := ⟨Dyadic.add⟩
+
 instance : Sub Dyadic := ⟨Dyadic.sub⟩
+
 instance : Mul Dyadic := ⟨Dyadic.mul⟩
 
 @[simp] theorem Dyadic.toRat_zero : Dyadic.zero.toRat = 0 := by
@@ -273,8 +278,11 @@ theorem DyadicRat.ind {motive : DyadicRat → Prop}
   Quotient.ind h x
 
 instance : Zero DyadicRat := ⟨DyadicRat.mk Dyadic.zero⟩
+
 instance : One DyadicRat := ⟨DyadicRat.mk Dyadic.one⟩
+
 instance : NatCast DyadicRat := ⟨fun n ↦ DyadicRat.mk (Dyadic.ofInt n)⟩
+
 instance : IntCast DyadicRat := ⟨fun z ↦ DyadicRat.mk (Dyadic.ofInt z)⟩
 
 instance : Neg DyadicRat :=
@@ -302,7 +310,9 @@ instance : Mul DyadicRat :=
     exact congrArg₂ HMul.hMul h₁ h₂⟩
 
 instance : SMul ℕ DyadicRat := ⟨fun n x ↦ (n : DyadicRat) * x⟩
+
 instance : SMul ℤ DyadicRat := ⟨fun z x ↦ (z : DyadicRat) * x⟩
+
 instance : Pow DyadicRat ℕ := ⟨fun x n ↦ npowRec n x⟩
 
 @[simp] theorem DyadicRat.toRat_zero : (0 : DyadicRat).toRat = 0 :=

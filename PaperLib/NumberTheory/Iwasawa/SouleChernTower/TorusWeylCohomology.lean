@@ -17,11 +17,12 @@ import Mathlib.Tactic.Ring
 
 Building on `TorusKunnethBase`, this module establishes:
 1. Elementary symmetric polynomial identities (Pascal, Whitney-sum convolution, stabilization).
-2. Injectivity and Weyl `S_N`-equivariance of `torusEvenPolyHom`, identification of its
-   Weyl-invariant subalgebra with `(ZMod n)[c_1, …, c_N]` on `c_i = e_i(t_1, …, t_N)`.
+2. Injectivity and Weyl `S_N`-equivariance of `torusEvenPolyHom`, and identification of the
+   Weyl-invariant subalgebra of its range with the polynomial algebra on `c_i = e_i(t_1, …, t_N)`
+   via `torusEsymmPolyHom`.
 3. Pure-degree elementary symmetric torus Chern classes `torusChernClass`, Galois scaling,
-   modulus coherence, Whitney sum (`torusChernClass_blockSum`), stabilization
-   (`torusChernClass_stabilize`), and the classifying-space bridge `classifyingTorusChernClass`.
+   modulus coherence, Whitney sum (`torusChernClass_blockSum`), and stabilization
+   (`torusChernClass_stabilize`).
 -/
 
 public noncomputable section

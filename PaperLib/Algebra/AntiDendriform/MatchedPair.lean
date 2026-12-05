@@ -197,8 +197,10 @@ local notation "MP" =>
 
 /-- First representation `(lSucc₁, rSucc₁, lPrec₁, rPrec₁)` of `A₁` on `A₂`. -/
 theorem rep₁ (h : MP) : IsRepresentation lSucc₁ rSucc₁ lPrec₁ rPrec₁ := h.1
+
 /-- Second representation `(lSucc₂, rSucc₂, lPrec₂, rPrec₂)` of `A₂` on `A₁`. -/
 theorem rep₂ (h : MP) : IsRepresentation lSucc₂ rSucc₂ lPrec₂ rPrec₂ := h.2.1
+
 /-- Compatibility family `(M1)` of an anti-dendriform matched pair. -/
 theorem m1 (h : MP) (x y : A₁) (c : A₂) :
     succ x (rSucc₂ c y) + rSucc₂ (lSucc₁ y c) x = -rSucc₂ c (dot x y) ∧
@@ -206,6 +208,7 @@ theorem m1 (h : MP) (x y : A₁) (c : A₂) :
       -prec x ((rSucc₂ + rPrec₂) c y) - rPrec₂ ((lSucc₁ + lPrec₁) y c) x ∧
     -prec x ((rSucc₂ + rPrec₂) c y) - rPrec₂ ((lSucc₁ + lPrec₁) y c) x =
       rPrec₂ c (prec x y) := h.2.2.1.1 x y c
+
 /-- Compatibility family `(M2)` of an anti-dendriform matched pair. -/
 theorem m2 (h : MP) (x z : A₁) (b : A₂) :
     succ x (lSucc₂ b z) + rSucc₂ (rSucc₁ z b) x =
@@ -214,6 +217,7 @@ theorem m2 (h : MP) (x z : A₁) (b : A₂) :
       -prec x ((lSucc₂ + lPrec₂) b z) - rPrec₂ ((rSucc₁ + rPrec₁) z b) x ∧
     -prec x ((lSucc₂ + lPrec₂) b z) - rPrec₂ ((rSucc₁ + rPrec₁) z b) x =
       prec (rPrec₂ b x) z + lPrec₂ (lPrec₁ x b) z := h.2.2.1.2.1 x z b
+
 /-- Compatibility family `(M3)` of an anti-dendriform matched pair. -/
 theorem m3 (h : MP) (y z : A₁) (a : A₂) :
     lSucc₂ a (succ y z) =
@@ -221,6 +225,7 @@ theorem m3 (h : MP) (y z : A₁) (a : A₂) :
     -succ ((lSucc₂ + lPrec₂) a y) z - lSucc₂ ((rSucc₁ + rPrec₁) y a) z =
       -lPrec₂ a (dot y z) ∧
     -lPrec₂ a (dot y z) = prec (lPrec₂ a y) z + lPrec₂ (rPrec₁ y a) z := h.2.2.1.2.2.1 y z a
+
 /-- Compatibility family `(M4)` of an anti-dendriform matched pair. -/
 theorem m4 (h : MP) (x : A₁) (b c : A₂) :
     lSucc₁ x (succ b c) =
@@ -228,6 +233,7 @@ theorem m4 (h : MP) (x : A₁) (b c : A₂) :
     -succ ((lSucc₁ + lPrec₁) x b) c - lSucc₁ ((rSucc₂ + rPrec₂) b x) c =
       -lPrec₁ x (dot b c) ∧
     -lPrec₁ x (dot b c) = prec (lPrec₁ x b) c + lPrec₁ (rPrec₂ b x) c := h.2.2.2.2.2.1 b c x
+
 /-- Compatibility family `(M5)` of an anti-dendriform matched pair. -/
 theorem m5 (h : MP) (y : A₁) (a c : A₂) :
     succ a (lSucc₁ y c) + rSucc₁ (rSucc₂ c y) a =
@@ -236,6 +242,7 @@ theorem m5 (h : MP) (y : A₁) (a c : A₂) :
       -prec a ((lSucc₁ + lPrec₁) y c) - rPrec₁ ((rSucc₂ + rPrec₂) c y) a ∧
     -prec a ((lSucc₁ + lPrec₁) y c) - rPrec₁ ((rSucc₂ + rPrec₂) c y) a =
       prec (rPrec₁ y a) c + lPrec₁ (lPrec₂ a y) c := h.2.2.2.2.1 a c y
+
 /-- Compatibility family `(M6)` of an anti-dendriform matched pair. -/
 theorem m6 (h : MP) (z : A₁) (a b : A₂) :
     succ a (rSucc₁ z b) + rSucc₁ (lSucc₂ b z) a = -rSucc₁ z (dot a b) ∧
@@ -243,30 +250,37 @@ theorem m6 (h : MP) (z : A₁) (a b : A₂) :
       -prec a ((rSucc₁ + rPrec₁) z b) - rPrec₁ ((lSucc₂ + lPrec₂) b z) a ∧
     -prec a ((rSucc₁ + rPrec₁) z b) - rPrec₁ ((lSucc₂ + lPrec₂) b z) a =
       rPrec₁ z (prec a b) := h.2.2.2.1 a b z
+
 /-- Compatibility identity `(M7)` of an anti-dendriform matched pair. -/
 theorem m7 (h : MP) (x y : A₁) (c : A₂) :
     rPrec₂ c (succ x y) =
       succ x (rPrec₂ c y) + rSucc₂ (lPrec₁ y c) x := h.2.2.1.2.2.2.1 x y c
+
 /-- Compatibility identity `(M8)` of an anti-dendriform matched pair. -/
 theorem m8 (h : MP) (x z : A₁) (b : A₂) :
     prec (rSucc₂ b x) z + lPrec₂ (lSucc₁ x b) z =
       succ x (lPrec₂ b z) + rSucc₂ (rPrec₁ z b) x := h.2.2.1.2.2.2.2.1 x z b
+
 /-- Compatibility identity `(M9)` of an anti-dendriform matched pair. -/
 theorem m9 (h : MP) (y z : A₁) (a : A₂) :
     prec (lSucc₂ a y) z + lPrec₂ (rSucc₁ y a) z =
       lSucc₂ a (prec y z) := h.2.2.1.2.2.2.2.2 y z a
+
 /-- Compatibility identity `(M10)` of an anti-dendriform matched pair. -/
 theorem m10 (h : MP) (x : A₁) (b c : A₂) :
     prec (lSucc₁ x b) c + lPrec₁ (rSucc₂ b x) c =
       lSucc₁ x (prec b c) := h.2.2.2.2.2.2.2.2 b c x
+
 /-- Compatibility identity `(M11)` of an anti-dendriform matched pair. -/
 theorem m11 (h : MP) (y : A₁) (a c : A₂) :
     prec (rSucc₁ y a) c + lPrec₁ (lSucc₂ a y) c =
       succ a (lPrec₁ y c) + rSucc₁ (rPrec₂ c y) a := h.2.2.2.2.2.2.2.1 a c y
+
 /-- Compatibility identity `(M12)` of an anti-dendriform matched pair. -/
 theorem m12 (h : MP) (z : A₁) (a b : A₂) :
     rPrec₁ z (succ a b) =
       succ a (rPrec₁ z b) + rSucc₁ (lPrec₂ b z) a := h.2.2.2.2.2.2.1 a b z
+
 /-- Symmetry of `IsMatchedPair` swapping `(A₁, lSucc₁, ...)` and `(A₂, lSucc₂, ...)`. -/
 theorem symm (h : MP) :
     IsMatchedPair lSucc₂ rSucc₂ lPrec₂ rPrec₂ lSucc₁ rSucc₁ lPrec₁ rPrec₁ :=
@@ -658,27 +672,47 @@ local notation "B" =>
   Bicrossed lSucc₁ rSucc₁ lPrec₁ rPrec₁ lSucc₂ rSucc₂ lPrec₂ rPrec₂
 
 instance instZero : Zero B := ⟨⟨0, 0⟩⟩
+
 instance instInhabited : Inhabited B := ⟨0⟩
+
 instance instAdd : Add B := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 instance instNeg : Neg B := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 instance instSub : Sub B := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 instance instSMulNat : SMul ℕ B := ⟨fun n u ↦ ⟨n • u.fst, n • u.snd⟩⟩
+
 instance instSMulInt : SMul ℤ B := ⟨fun z u ↦ ⟨z • u.fst, z • u.snd⟩⟩
+
 instance instSMul : SMul R B := ⟨fun c u ↦ ⟨c • u.fst, c • u.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : B).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : B).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : B) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : B) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem neg_fst (u : B) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : B) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : B) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : B) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp] theorem nsmul_fst (n : ℕ) (u : B) : (n • u).fst = n • u.fst := rfl
+
 @[simp] theorem nsmul_snd (n : ℕ) (u : B) : (n • u).snd = n • u.snd := rfl
+
 @[simp] theorem zsmul_fst (z : ℤ) (u : B) : (z • u).fst = z • u.fst := rfl
+
 @[simp] theorem zsmul_snd (z : ℤ) (u : B) : (z • u).snd = z • u.snd := rfl
+
 @[simp, grind =] theorem smul_fst (c : R) (u : B) : (c • u).fst = c • u.fst := rfl
+
 @[simp, grind =] theorem smul_snd (c : R) (u : B) : (c • u).snd = c • u.snd := rfl
 
 /-- Equality in `Bicrossed` from equality of underlying pairs in `A₁ × A₂`. -/
@@ -726,17 +760,25 @@ local notation "iL" => inl lSucc₁ rSucc₁ lPrec₁ rPrec₁ lSucc₂ rSucc₂
 local notation "iR" => inr lSucc₁ rSucc₁ lPrec₁ rPrec₁ lSucc₂ rSucc₂ lPrec₂ rPrec₂
 
 @[simp, grind =] theorem toProdEquiv_apply (u : B) : (eP) u = (u.fst, u.snd) := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_fst (p : A₁ × A₂) : ((eP).symm p).fst = p.1 := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_snd (p : A₁ × A₂) : ((eP).symm p).snd = p.2 := rfl
+
 @[simp, grind =] theorem inl_fst (x : A₁) : ((iL) x).fst = x := rfl
+
 @[simp, grind =] theorem inl_snd (x : A₁) : ((iL) x).snd = 0 := rfl
+
 @[simp, grind =] theorem inr_fst (a : A₂) : ((iR) a).fst = 0 := rfl
+
 @[simp, grind =] theorem inr_snd (a : A₂) : ((iR) a).snd = a := rfl
 
 /-- Injectivity of the left inclusion `inl`. -/
 theorem inl_injective : Function.Injective (iL) := fun _ _ h ↦ congrArg fst h
+
 /-- Injectivity of the right inclusion `inr`. -/
 theorem inr_injective : Function.Injective (iR) := fun _ _ h ↦ congrArg snd h
+
 /-- Decomposition `u = inl u.fst + inr u.snd` in `Bicrossed`. -/
 theorem inl_fst_add_inr_snd (u : B) : (iL) u.fst + (iR) u.snd = u := by ext <;> simp
 
@@ -796,16 +838,21 @@ instance instAntiDendriformModule : AntiDendriformModule R B :=
 
 @[simp, grind =] theorem succ_fst (u v : B) : (AntiDendriformRing.succ u v).fst =
     AntiDendriformRing.succ u.fst v.fst + lSucc₂ u.snd v.fst + rSucc₂ v.snd u.fst := rfl
+
 @[simp, grind =] theorem succ_snd (u v : B) : (AntiDendriformRing.succ u v).snd =
     AntiDendriformRing.succ u.snd v.snd + lSucc₁ u.fst v.snd + rSucc₁ v.fst u.snd := rfl
+
 @[simp, grind =] theorem prec_fst (u v : B) : (AntiDendriformRing.prec u v).fst =
     AntiDendriformRing.prec u.fst v.fst + lPrec₂ u.snd v.fst + rPrec₂ v.snd u.fst := rfl
+
 @[simp, grind =] theorem prec_snd (u v : B) : (AntiDendriformRing.prec u v).snd =
     AntiDendriformRing.prec u.snd v.snd + lPrec₁ u.fst v.snd + rPrec₁ v.fst u.snd := rfl
+
 @[simp, grind =] theorem dot_fst (u v : B) :
     (AntiDendriformRing.dot u v).fst = AntiDendriformRing.dot u.fst v.fst +
       (lSucc₂ + lPrec₂) u.snd v.fst + (rSucc₂ + rPrec₂) v.snd u.fst := by
   simp only [AntiDendriformRing.dot_def, add_fst, succ_fst, prec_fst, LinearMap.add_apply]; abel
+
 @[simp, grind =] theorem dot_snd (u v : B) :
     (AntiDendriformRing.dot u v).snd = AntiDendriformRing.dot u.snd v.snd +
       (lSucc₁ + lPrec₁) u.fst v.snd + (rSucc₁ + rPrec₁) v.fst u.snd := by
@@ -814,13 +861,16 @@ instance instAntiDendriformModule : AntiDendriformModule R B :=
 /-- The left inclusion `inl` is an anti-dendriform algebra homomorphism. -/
 theorem inl_isAntiDendriformHom : (iL).IsAntiDendriformHom :=
   ⟨fun _ _ ↦ by ext <;> simp, fun _ _ ↦ by ext <;> simp⟩
+
 /-- The right inclusion `inr` is an anti-dendriform algebra homomorphism. -/
 theorem inr_isAntiDendriformHom : (iR).IsAntiDendriformHom :=
   ⟨fun _ _ ↦ by ext <;> simp, fun _ _ ↦ by ext <;> simp⟩
+
 /-- `LinearMap.range inl` is an anti-dendriform subalgebra of `A₁ ⋈ A₂`. -/
 theorem range_inl_isAntiDendriformSubalgebra :
     (LinearMap.range (iL)).IsAntiDendriformSubalgebra :=
   LinearMap.isAntiDendriformSubalgebra_range inl_isAntiDendriformHom
+
 /-- `LinearMap.range inr` is an anti-dendriform subalgebra of `A₁ ⋈ A₂`. -/
 theorem range_inr_isAntiDendriformSubalgebra :
     (LinearMap.range (iR)).IsAntiDendriformSubalgebra :=
@@ -828,10 +878,13 @@ theorem range_inr_isAntiDendriformSubalgebra :
 
 @[simp, grind =] theorem inl_succ_inr (x : A₁) (a : A₂) :
     AntiDendriformRing.succ ((iL) x) ((iR) a) = ⟨rSucc₂ a x, lSucc₁ x a⟩ := by ext <;> simp
+
 @[simp, grind =] theorem inr_succ_inl (a : A₂) (x : A₁) :
     AntiDendriformRing.succ ((iR) a) ((iL) x) = ⟨lSucc₂ a x, rSucc₁ x a⟩ := by ext <;> simp
+
 @[simp, grind =] theorem inl_prec_inr (x : A₁) (a : A₂) :
     AntiDendriformRing.prec ((iL) x) ((iR) a) = ⟨rPrec₂ a x, lPrec₁ x a⟩ := by ext <;> simp
+
 @[simp, grind =] theorem inr_prec_inl (a : A₂) (x : A₁) :
     AntiDendriformRing.prec ((iR) a) ((iL) x) = ⟨lPrec₂ a x, rPrec₁ x a⟩ := by ext <;> simp
 
@@ -1041,10 +1094,12 @@ noncomputable def bicrossedAddEquiv : B ≃ₗ[R] C where
 @[simp, grind =] theorem bicrossedAddEquiv_apply (u : B) :
     bicrossedAddEquiv lSucc₁ rSucc₁ lPrec₁ rPrec₁ lSucc₂ rSucc₂ lPrec₂ rPrec₂
       f hf_inj g hg_inj hCompl u = f u.fst + g u.snd := rfl
+
 @[simp, grind =] theorem bicrossedAddEquiv_symm_fst (c : C) :
     ((bicrossedAddEquiv lSucc₁ rSucc₁ lPrec₁ rPrec₁ lSucc₂ rSucc₂ lPrec₂ rPrec₂
       f hf_inj g hg_inj hCompl).symm c).fst =
     LinearMap.linearProjOfIsCompl (LinearMap.range g) f hf_inj hCompl c := rfl
+
 @[simp, grind =] theorem bicrossedAddEquiv_symm_snd (c : C) :
     ((bicrossedAddEquiv lSucc₁ rSucc₁ lPrec₁ rPrec₁ lSucc₂ rSucc₂ lPrec₂ rPrec₂
       f hf_inj g hg_inj hCompl).symm c).snd =

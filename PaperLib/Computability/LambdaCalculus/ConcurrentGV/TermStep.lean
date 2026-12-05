@@ -102,29 +102,39 @@ theorem fill_def {Name : Type u} {Label : Type v} (R : RedCtx Name Label) (M : T
 
 @[simp] theorem fill_hole {Name : Type u} {Label : Type v} (M : Term Name Label) :
     (RedCtx.hole : RedCtx Name Label).fill M = M := by rw [fill]
+
 @[simp] theorem fill_appL {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (N M : Term Name Label) : (R.appL N).fill M = .app (R.fill M) N := by rw [fill]
+
 @[simp] theorem fill_spawn {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (M : Term Name Label) : R.spawn.fill M = .spawn (R.fill M) := by rw [fill]
+
 @[simp] theorem fill_send {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (M : Term Name Label) : R.send.fill M = .send (R.fill M) := by rw [fill]
+
 @[simp] theorem fill_recv {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (M : Term Name Label) : R.recv.fill M = .recv (R.fill M) := by rw [fill]
+
 @[simp] theorem fill_letPair {Name : Type u} {Label : Type v} (x y : Name)
     (R : RedCtx Name Label) (N M : Term Name Label) :
     (R.letPair x y N).fill M = .letPair x y (R.fill M) N := by rw [fill]
+
 @[simp] theorem fill_select {Name : Type u} {Label : Type v} (ℓ : Label)
     (R : RedCtx Name Label) (M : Term Name Label) :
     (R.select ℓ).fill M = .select ℓ (R.fill M) := by rw [fill]
+
 @[simp] theorem fill_case {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (bs : List (Label × Term Name Label)) (M : Term Name Label) :
     (R.case bs).fill M = .case (R.fill M) bs := by rw [fill]
+
 @[simp] theorem fill_esubBody {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (N : Term Name Label) (x : Name) (M : Term Name Label) :
     (R.esubBody N x).fill M = .esub (R.fill M) N x := by rw [fill]
+
 @[simp] theorem fill_esubRep {Name : Type u} {Label : Type v} (N : Term Name Label)
     (R : RedCtx Name Label) (x : Name) (M : Term Name Label) :
     (R.esubRep N x).fill M = .esub N (R.fill M) x := by rw [fill]
+
 @[simp] theorem fill_sendp {Name : Type u} {Label : Type v} (N : Term Name Label)
     (R : RedCtx Name Label) (M : Term Name Label) :
     (R.sendp N).fill M = .sendp N (R.fill M) := by rw [fill]
@@ -140,29 +150,39 @@ theorem fn_def {Name : Type u} {Label : Type v} [DecidableEq Name] (R : RedCtx N
 
 @[simp] theorem fn_hole {Name : Type u} {Label : Type v} [DecidableEq Name] :
     (RedCtx.hole : RedCtx Name Label).fn = ∅ := by simp [fn_def]
+
 @[simp] theorem fn_appL {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) (N : Term Name Label) :
     (R.appL N).fn = R.fn ∪ N.fn := by simp [fn_def]
+
 @[simp] theorem fn_spawn {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) : R.spawn.fn = R.fn := by simp [fn_def]
+
 @[simp] theorem fn_send {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) : R.send.fn = R.fn := by simp [fn_def]
+
 @[simp] theorem fn_recv {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) : R.recv.fn = R.fn := by simp [fn_def]
+
 @[simp] theorem fn_letPair {Name : Type u} {Label : Type v} [DecidableEq Name] (x y : Name)
     (R : RedCtx Name Label) (N : Term Name Label) :
     (R.letPair x y N).fn = R.fn ∪ ((N.fn.erase x).erase y) := by simp [fn_def]
+
 @[simp] theorem fn_select {Name : Type u} {Label : Type v} [DecidableEq Name] (ℓ : Label)
     (R : RedCtx Name Label) : (R.select ℓ).fn = R.fn := by simp [fn_def]
+
 @[simp] theorem fn_case {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) (bs : List (Label × Term Name Label)) :
     (R.case bs).fn = R.fn ∪ bs.foldr (fun p acc ↦ p.2.fn ∪ acc) ∅ := by simp [fn_def]
+
 @[simp] theorem fn_esubBody {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) (N : Term Name Label) (x : Name) :
     (R.esubBody N x).fn = R.fn.erase x ∪ N.fn := by simp [fn_def]
+
 @[simp] theorem fn_esubRep {Name : Type u} {Label : Type v} [DecidableEq Name]
     (N : Term Name Label) (R : RedCtx Name Label) (x : Name) :
     (R.esubRep N x).fn = N.fn.erase x ∪ R.fn := by simp [fn_def]
+
 @[simp] theorem fn_sendp {Name : Type u} {Label : Type v} [DecidableEq Name]
     (N : Term Name Label) (R : RedCtx Name Label) :
     (R.sendp N).fn = N.fn ∪ R.fn := by simp [fn_def]
@@ -269,30 +289,40 @@ theorem holeBinders_def {Name : Type u} {Label : Type v} [DecidableEq Name]
 
 @[simp] theorem holeBinders_hole {Name : Type u} {Label : Type v} [DecidableEq Name] :
     (RedCtx.hole : RedCtx Name Label).holeBinders = ∅ := by rw [holeBinders]
+
 @[simp] theorem holeBinders_appL {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) (N : Term Name Label) :
     (R.appL N).holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_spawn {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) : R.spawn.holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_send {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) : R.send.holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_recv {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) : R.recv.holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_letPair {Name : Type u} {Label : Type v} [DecidableEq Name]
     (x y : Name) (R : RedCtx Name Label) (N : Term Name Label) :
     (R.letPair x y N).holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_select {Name : Type u} {Label : Type v} [DecidableEq Name]
     (ℓ : Label) (R : RedCtx Name Label) :
     (R.select ℓ).holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_case {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) (bs : List (Label × Term Name Label)) :
     (R.case bs).holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_esubBody {Name : Type u} {Label : Type v} [DecidableEq Name]
     (R : RedCtx Name Label) (N : Term Name Label) (x : Name) :
     (R.esubBody N x).holeBinders = insert x R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_esubRep {Name : Type u} {Label : Type v} [DecidableEq Name]
     (N : Term Name Label) (R : RedCtx Name Label) (x : Name) :
     (R.esubRep N x).holeBinders = R.holeBinders := by rw [holeBinders]
+
 @[simp] theorem holeBinders_sendp {Name : Type u} {Label : Type v} [DecidableEq Name]
     (N : Term Name Label) (R : RedCtx Name Label) :
     (R.sendp N).holeBinders = R.holeBinders := by rw [holeBinders]
@@ -324,30 +354,40 @@ def HoleNotUnderSub {Name : Type u} {Label : Type v} : RedCtx Name Label → Pro
 
 @[simp] theorem holeNotUnderSub_hole {Name : Type u} {Label : Type v} :
     (RedCtx.hole : RedCtx Name Label).HoleNotUnderSub := by rw [HoleNotUnderSub]; trivial
+
 @[simp] theorem holeNotUnderSub_appL {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (N : Term Name Label) : (R.appL N).HoleNotUnderSub ↔ R.HoleNotUnderSub := by
   rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_spawn {Name : Type u} {Label : Type v} (R : RedCtx Name Label) :
     R.spawn.HoleNotUnderSub ↔ R.HoleNotUnderSub := by rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_send {Name : Type u} {Label : Type v} (R : RedCtx Name Label) :
     R.send.HoleNotUnderSub ↔ R.HoleNotUnderSub := by rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_recv {Name : Type u} {Label : Type v} (R : RedCtx Name Label) :
     R.recv.HoleNotUnderSub ↔ R.HoleNotUnderSub := by rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_letPair {Name : Type u} {Label : Type v} (x y : Name)
     (R : RedCtx Name Label) (N : Term Name Label) :
     (R.letPair x y N).HoleNotUnderSub ↔ R.HoleNotUnderSub := by rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_select {Name : Type u} {Label : Type v} (ℓ : Label)
     (R : RedCtx Name Label) : (R.select ℓ).HoleNotUnderSub ↔ R.HoleNotUnderSub := by
   rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_case {Name : Type u} {Label : Type v} (R : RedCtx Name Label)
     (bs : List (Label × Term Name Label)) :
     (R.case bs).HoleNotUnderSub ↔ R.HoleNotUnderSub := by rw [HoleNotUnderSub]
+
 @[simp] theorem not_holeNotUnderSub_esubBody {Name : Type u} {Label : Type v}
     (R : RedCtx Name Label) (N : Term Name Label) (x : Name) :
     ¬ (R.esubBody N x).HoleNotUnderSub := by rw [HoleNotUnderSub]; exact id
+
 @[simp] theorem holeNotUnderSub_esubRep {Name : Type u} {Label : Type v} (N : Term Name Label)
     (R : RedCtx Name Label) (x : Name) :
     (R.esubRep N x).HoleNotUnderSub ↔ R.HoleNotUnderSub := by rw [HoleNotUnderSub]
+
 @[simp] theorem holeNotUnderSub_sendp {Name : Type u} {Label : Type v} (N : Term Name Label)
     (R : RedCtx Name Label) : (R.sendp N).HoleNotUnderSub ↔ R.HoleNotUnderSub := by
   rw [HoleNotUnderSub]

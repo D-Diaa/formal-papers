@@ -316,8 +316,10 @@ def dUnitSphere (D : _root_.Matrix (Fin n) (Fin n) ℝ) : Set (Fin n → ℝ) :=
 
 theorem dUnitSphere_def (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     dUnitSphere D = {x : Fin n → ℝ | x ⬝ᵥ (D *ᵥ x) = 1} := by rfl
+
 @[simp, grind =] theorem mem_dUnitSphere_iff {D : _root_.Matrix (Fin n) (Fin n) ℝ}
     {x : Fin n → ℝ} : x ∈ dUnitSphere D ↔ x ⬝ᵥ (D *ᵥ x) = 1 := by rfl
+
 @[simp] theorem dUnitSphere_one :
     dUnitSphere (1 : _root_.Matrix (Fin n) (Fin n) ℝ) = _root_.CubicTensor.l2UnitSphere n := by
   ext x; simp [mem_dUnitSphere_iff, _root_.CubicTensor.mem_l2UnitSphere_iff]
@@ -369,6 +371,7 @@ noncomputable def dUnitSphereEquiv {D : _root_.Matrix (Fin n) (Fin n) ℝ} (hD :
 
 @[simp] theorem coe_dUnitSphereEquiv_apply {D : _root_.Matrix (Fin n) (Fin n) ℝ} (hD : D.PosDef)
     (x : dUnitSphere D) : (dUnitSphereEquiv hD x : Fin n → ℝ) = CFC.sqrt D *ᵥ x.1 := by rfl
+
 @[simp] theorem coe_dUnitSphereEquiv_symm_apply {D : _root_.Matrix (Fin n) (Fin n) ℝ}
     (hD : D.PosDef) (y : _root_.CubicTensor.l2UnitSphere n) :
     ((dUnitSphereEquiv hD).symm y : Fin n → ℝ) = (CFC.sqrt D)⁻¹ *ᵥ y.1 := by rfl
@@ -421,20 +424,25 @@ def IsDEigenpair (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fi
 theorem isDEigenpair_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ)
     (lam : ℝ) (x : Fin n → ℝ) :
     IsDEigenpair A D lam x = (x ⬝ᵥ (D *ᵥ x) = 1 ∧ A.vecContract x = lam • (D *ᵥ x)) := by rfl
+
 @[simp, grind =] theorem isDEigenpair_iff (A : _root_.CubicTensor m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) (x : Fin n → ℝ) :
     IsDEigenpair A D lam x ↔ x ⬝ᵥ (D *ᵥ x) = 1 ∧ A.vecContract x = lam • (D *ᵥ x) := by rfl
+
 theorem IsDEigenpair.dotProduct_mulVec_eq_one {A : _root_.CubicTensor m n ℝ}
     {D : _root_.Matrix (Fin n) (Fin n) ℝ} {lam : ℝ} {x : Fin n → ℝ}
     (h : IsDEigenpair A D lam x) : x ⬝ᵥ (D *ᵥ x) = 1 := ((isDEigenpair_iff ..).mp h).1
+
 theorem IsDEigenpair.vecContract_eq {A : _root_.CubicTensor m n ℝ}
     {D : _root_.Matrix (Fin n) (Fin n) ℝ} {lam : ℝ} {x : Fin n → ℝ}
     (h : IsDEigenpair A D lam x) : A.vecContract x = lam • (D *ᵥ x) :=
   ((isDEigenpair_iff ..).mp h).2
+
 theorem IsDEigenpair.mem_dUnitSphere {A : _root_.CubicTensor m n ℝ}
     {D : _root_.Matrix (Fin n) (Fin n) ℝ} {lam : ℝ} {x : Fin n → ℝ}
     (h : IsDEigenpair A D lam x) : x ∈ dUnitSphere D :=
   mem_dUnitSphere_iff.mpr h.dotProduct_mulVec_eq_one
+
 theorem IsDEigenpair.ne_zero {A : _root_.CubicTensor m n ℝ}
     {D : _root_.Matrix (Fin n) (Fin n) ℝ} {lam : ℝ} {x : Fin n → ℝ}
     (h : IsDEigenpair A D lam x) : x ≠ 0 :=
@@ -459,9 +467,11 @@ def IsDEigenvalue (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (F
 
 theorem isDEigenvalue_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ)
     (lam : ℝ) : IsDEigenvalue A D lam = ∃ x : Fin n → ℝ, IsDEigenpair A D lam x := by rfl
+
 @[grind =] theorem isDEigenvalue_iff (A : _root_.CubicTensor m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) :
     IsDEigenvalue A D lam ↔ ∃ x : Fin n → ℝ, IsDEigenpair A D lam x := by rfl
+
 /-- For `D = 1`, `IsDEigenvalue` coincides with `IsZEigenvalue`. -/
 theorem isDEigenvalue_one_iff (A : _root_.CubicTensor m n ℝ) (lam : ℝ) :
     IsDEigenvalue A 1 lam ↔ A.IsZEigenvalue lam := by
@@ -473,9 +483,11 @@ def dEigenvalueSet (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (
 
 theorem dEigenvalueSet_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     dEigenvalueSet A D = {lam | IsDEigenvalue A D lam} := by rfl
+
 @[simp, grind =] theorem mem_dEigenvalueSet_iff (A : _root_.CubicTensor m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) :
     lam ∈ dEigenvalueSet A D ↔ IsDEigenvalue A D lam := by rfl
+
 @[simp] theorem dEigenvalueSet_one (A : _root_.CubicTensor m n ℝ) :
     dEigenvalueSet A 1 = A.zEigenvalueSet := by ext lam; simp [isDEigenvalue_one_iff]
 
@@ -483,6 +495,7 @@ theorem dEigenvalueSet_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (
 noncomputable def maxDEigenvalue (A : _root_.CubicTensor m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   sSup (dEigenvalueSet A D)
+
 theorem maxDEigenvalue_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     maxDEigenvalue A D = sSup (dEigenvalueSet A D) := by rfl
 
@@ -490,12 +503,14 @@ theorem maxDEigenvalue_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (
 noncomputable def minDEigenvalue (A : _root_.CubicTensor m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   sInf (dEigenvalueSet A D)
+
 theorem minDEigenvalue_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     minDEigenvalue A D = sInf (dEigenvalueSet A D) := by rfl
 
 @[simp] theorem maxDEigenvalue_one (A : _root_.CubicTensor m n ℝ) :
     maxDEigenvalue A 1 = A.maxZEigenvalue := by
   rw [maxDEigenvalue_def, dEigenvalueSet_one, _root_.CubicTensor.maxZEigenvalue_def]
+
 @[simp] theorem minDEigenvalue_one (A : _root_.CubicTensor m n ℝ) :
     minDEigenvalue A 1 = A.minZEigenvalue := by
   rw [minDEigenvalue_def, dEigenvalueSet_one, _root_.CubicTensor.minZEigenvalue_def]
@@ -507,6 +522,7 @@ noncomputable def dTransform (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix
 
 theorem dTransform_def (A : _root_.CubicTensor m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     dTransform A D = A.allModeMatrixProd (((CFC.sqrt D)⁻¹)ᵀ) := by rfl
+
 @[simp, grind =] theorem dTransform_apply (A : _root_.CubicTensor m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) (idx : Fin m → Fin n) :
     dTransform A D idx =
@@ -759,14 +775,17 @@ noncomputable def dCovTransform (B : Tensor1M d m n ℝ) (D : _root_.Matrix (Fin
 
 theorem dCovTransform_def (B : Tensor1M d m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     B.dCovTransform D = B.allModeCovProd (((CFC.sqrt D)⁻¹)ᵀ) := by rfl
+
 theorem dCovTransform_slice (B : Tensor1M d m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ)
     (i : Fin d) : B.dCovTransform D i = PaperLib.CubicTensor.dTransform (B i) D := by
   rw [dCovTransform_def, allModeCovProd_slice, PaperLib.CubicTensor.dTransform_def]
+
 @[simp, grind =] theorem dCovTransform_apply (B : Tensor1M d m n ℝ)
     (D : _root_.Matrix (Fin n) (Fin n) ℝ) (i : Fin d) (idx : Fin m → Fin n) :
     B.dCovTransform D i idx =
       ∑ jdx : Fin m → Fin n, B i jdx * ∏ k : Fin m, (((CFC.sqrt D)⁻¹)ᵀ) (idx k) (jdx k) := by
   rw [dCovTransform_def, allModeCovProd_apply]
+
 @[simp] theorem dCovTransform_one (B : Tensor1M d m n ℝ) : B.dCovTransform 1 = B := by
   rw [dCovTransform_def, CFC.sqrt_one, inv_one, _root_.Matrix.transpose_one, allModeCovProd_one]
 
@@ -797,12 +816,15 @@ noncomputable def l2DNorm (B : Tensor1M d m n ℝ) (D : _root_.Matrix (Fin n) (F
 
 theorem l2DNorm_def (B : Tensor1M d m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     B.l2DNorm D = (B.dCovTransform D).l2Norm := by rfl
+
 /-- `Tensor1M.l2DNorm` is always nonnegative. -/
 theorem l2DNorm_nonneg (B : Tensor1M d m n ℝ) (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     0 ≤ B.l2DNorm D := by
   rw [l2DNorm_def]; exact l2Norm_nonneg _
+
 @[simp] theorem l2DNorm_one (B : Tensor1M d m n ℝ) : B.l2DNorm 1 = B.l2Norm := by
   rw [l2DNorm_def, dCovTransform_one]
+
 @[simp] theorem l2DNorm_zero_left (D : _root_.Matrix (Fin n) (Fin n) ℝ) :
     (0 : Tensor1M d m n ℝ).l2DNorm D = 0 := by
   have h0 : (0 : Tensor1M d m n ℝ).dCovTransform D = 0 := by ext i idx; simp [dCovTransform_apply]
@@ -1030,10 +1052,12 @@ noncomputable def ellipsoidInducedNorm (B : Tensor1M d m n ℝ) (DA : _root_.Mat
 theorem ellipsoidInducedNorm_def (B : Tensor1M d m n ℝ) (DA : _root_.Matrix (Fin d) (Fin d) ℝ)
     (DB : _root_.Matrix (Fin n) (Fin n) ℝ) :
     B.ellipsoidInducedNorm DA DB = (B.postMulMatrix (CFC.sqrt DA)).l2DNorm DB := by rfl
+
 /-- `Tensor1M.ellipsoidInducedNorm` is always nonnegative. -/
 theorem ellipsoidInducedNorm_nonneg (B : Tensor1M d m n ℝ) (DA : _root_.Matrix (Fin d) (Fin d) ℝ)
     (DB : _root_.Matrix (Fin n) (Fin n) ℝ) : 0 ≤ B.ellipsoidInducedNorm DA DB := by
   rw [ellipsoidInducedNorm_def]; exact l2DNorm_nonneg _ _
+
 @[simp] theorem ellipsoidInducedNorm_one_left (B : Tensor1M d m n ℝ)
     (DB : _root_.Matrix (Fin n) (Fin n) ℝ) : B.ellipsoidInducedNorm 1 DB = B.l2DNorm DB := by
   rw [ellipsoidInducedNorm_def, CFC.sqrt_one, postMulMatrix_one]
@@ -1100,8 +1124,10 @@ namespace PaperLib.Matrix
 
 /-- Anisotropic `2 × 2` symmetric positive definite diagonal matrix `diag(1, 4)` on `Fin 2`. -/
 def anisotropicDiagTwo : _root_.Matrix (Fin 2) (Fin 2) ℝ := _root_.Matrix.diagonal ![(1 : ℝ), 4]
+
 theorem anisotropicDiagTwo_def : anisotropicDiagTwo = _root_.Matrix.diagonal ![(1 : ℝ), 4] := by
   rfl
+
 @[simp] theorem anisotropicDiagTwo_apply (i j : Fin 2) :
     anisotropicDiagTwo i j = _root_.Matrix.diagonal ![(1 : ℝ), 4] i j := by rfl
 
@@ -1130,8 +1156,10 @@ section FinTwoExample
 
 /-- `(1, 2)`-tensor on `Fin 2` with single slice `I₂` (`CubicTensor.identity 2 2`). -/
 def identitySliceTensor : Tensor1M 1 2 2 ℝ := fun _ ↦ _root_.CubicTensor.identity 2 2
+
 theorem identitySliceTensor_def :
     identitySliceTensor = fun (_ : Fin 1) ↦ _root_.CubicTensor.identity 2 2 := by rfl
+
 @[simp, grind =] theorem identitySliceTensor_apply (i : Fin 1) :
     identitySliceTensor i = _root_.CubicTensor.identity 2 2 := by rfl
 

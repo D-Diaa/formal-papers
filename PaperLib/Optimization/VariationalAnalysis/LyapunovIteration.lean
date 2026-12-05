@@ -741,17 +741,22 @@ theorem not_exists_tendsto_oscIter (y₀ : ℝ) :
 
 private noncomputable def nonClosedDomStep₀ (p : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![max 1 (p 0), 0]
+
 private noncomputable def nonClosedDomStep₁ (p : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![max 1 (p 0 + 3), p 1 / (1 + |p 1|)]
+
 private noncomputable def nonClosedDomStep₂ (p : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, p 1 / (1 + |p 1|)]
+
 private noncomputable def nonClosedDomMap (p : EuclideanSpace ℝ (Fin 2)) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   (if p 1 = 0 then {nonClosedDomStep₀ p} else ∅) ∪
     (if p 0 * |p 1| ≤ 2 then {nonClosedDomStep₁ p} else ∅) ∪
     (if 2 ≤ p 0 * |p 1| then {nonClosedDomStep₂ p} else ∅)
+
 private noncomputable def nonClosedDomLyapunov (p : EuclideanSpace ℝ (Fin 2)) : EReal :=
   if p 1 = 0 ∧ p 0 < 1 then ⊤ else ((p 1 ^ 2 : ℝ) : EReal)
+
 private noncomputable def nonClosedDomSeq : ℕ → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![1, 1 / 2]
   | k + 1 => if (nonClosedDomSeq k) 0 * |(nonClosedDomSeq k) 1| ≤ 2 then

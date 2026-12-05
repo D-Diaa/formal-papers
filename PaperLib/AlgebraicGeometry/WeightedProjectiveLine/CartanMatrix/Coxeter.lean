@@ -134,6 +134,7 @@ private def lexIndex {t : ℕ} {p : Fin t → ℕ} : CanonicalIndex p → ℕ ×
   | .zero => toLex (0, toLex (0, 0))
   | .arm i s => toLex (1, toLex (i.1, s.1))
   | .top => toLex (2, toLex (0, 0))
+
 private lemma lexIndex_injective {t : ℕ} {p : Fin t → ℕ} :
     Function.Injective (lexIndex (p := p)) := by
   intro u v huv
@@ -148,6 +149,7 @@ private lemma lexIndex_injective {t : ℕ} {p : Fin t → ℕ} :
       simp only [lexIndex, toLex_inj, Prod.mk.injEq, true_and] at huv
       obtain ⟨hi, hs⟩ := huv; obtain rfl : i = j := Fin.ext hi
       exact congrArg _ (Fin.ext hs)
+
 private lemma lexIndex_mono {t : ℕ} {p : Fin t → ℕ} {u v : CanonicalIndex p} (huv : u ≤ v) :
     lexIndex u ≤ lexIndex v := by
   cases u with
@@ -159,6 +161,7 @@ private lemma lexIndex_mono {t : ℕ} {p : Fin t → ℕ} {u v : CanonicalIndex 
     | top => simp [lexIndex, Prod.Lex.le_iff]
     | arm j s' =>
       obtain ⟨rfl, hs⟩ := CanonicalIndex.arm_le_arm_iff.mp huv; simp [lexIndex, Prod.Lex.le_iff, hs]
+
 private lemma blockTriangular_canonicalCartanMatrix {t : ℕ} (p : Fin t → ℕ) :
     (canonicalCartanMatrix p).BlockTriangular (lexIndex (p := p)) :=
   fun _ _ hlt ↦ canonicalCartanMatrix_eq_zero_of_not_le fun huv ↦ hlt.not_ge (lexIndex_mono huv)
@@ -442,6 +445,7 @@ theorem canonicalEulerForm_def {t : ℕ} (p : Fin t → ℕ) :
 @[simp, grind =] theorem toMatrix'_canonicalEulerForm {t : ℕ} (p : Fin t → ℕ) :
     LinearMap.BilinForm.toMatrix' (canonicalEulerForm p) = canonicalCartanMatrix p :=
   LinearMap.BilinForm.toMatrix'_toBilin' (canonicalCartanMatrix p)
+
 private lemma linearForm_eq_dotProduct_single {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : Module.Dual ℤ (ι → ℤ)) (v : ι → ℤ) :
     (fun y ↦ f (Pi.single y 1)) ⬝ᵥ v = f v := by
@@ -668,6 +672,7 @@ theorem canonicalEulerForm_coxeterInv_left {t : ℕ} (p : Fin t → ℕ)
   | succ n ih =>
     rw [pow_succ', Units.val_mul, val_canonicalCoxeterGL, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, canonicalEulerForm_coxeter, ih]
+
 private lemma coxeterGL_pow_mulVec_negSucc {t : ℕ} (p : Fin t → ℕ) (n : ℕ)
     (w : CanonicalIndex p → ℤ) :
     (canonicalCoxeterGL p ^ (n + 1)).val *ᵥ

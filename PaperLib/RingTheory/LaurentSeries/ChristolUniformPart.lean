@@ -51,6 +51,7 @@ open scoped Topology PowerSeries Polynomial
 namespace LaurentSeries.ChristolUniformPart
 
 private abbrev Mat (n : ℕ) (R : Type*) := Matrix (Fin n) (Fin n) R
+
 private noncomputable abbrev Od (R : Type*) [NormedCommRing R] := PowerSeries.OnOpenDisc.subring R 1
 
 /-! ### Section 1: Formal uniform part -/

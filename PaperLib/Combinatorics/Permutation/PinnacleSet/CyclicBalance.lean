@@ -190,10 +190,13 @@ theorem isValeAt_iff_isPeakAt_toDual (w : List α) (k : ℕ) :
 
 @[simp] theorem not_isValeAt_zero (w : List α) : ¬ IsValeAt w 0 :=
   fun ⟨h1, _⟩ ↦ Nat.lt_irrefl 0 h1
+
 @[simp] theorem not_isValeAt_nil (k : ℕ) : ¬ IsValeAt ([] : List α) k := by
   rw [isValeAt_iff_isPeakAt_toDual, _root_.List.map_nil]; simp
+
 @[simp] theorem not_isValeAt_singleton (a : α) (k : ℕ) : ¬ IsValeAt [a] k := by
   rw [isValeAt_iff_isPeakAt_toDual, _root_.List.map_singleton]; simp
+
 @[simp] theorem not_isValeAt_pair (a b : α) (k : ℕ) : ¬ IsValeAt [a, b] k := by
   rw [isValeAt_iff_isPeakAt_toDual, _root_.List.map_cons, _root_.List.map_singleton]; simp
 
@@ -243,8 +246,10 @@ theorem valeWord_eq_map_ofDual_peakWord (w : List α) :
     (fun i ↦ by simp [isValeAt_iff_isPeakAt_toDual]) (fun i ↦ by simp)
 
 @[simp, grind =] theorem valeWord_nil : valeWord ([] : List α) = [] := rfl
+
 @[simp, grind =] theorem valeWord_singleton (a : α) : valeWord [a] = [] := by
   simp [valeWord_def, _root_.List.finRange_succ]
+
 @[simp, grind =] theorem valeWord_pair (a b : α) : valeWord [a, b] = [] := by
   simp [valeWord_def, _root_.List.finRange_succ]
 
@@ -279,18 +284,25 @@ theorem nodup_valeWord {w : List α} (hw : w.Nodup) : (valeWord w).Nodup := by
 @[expose] def pinnacles (w : List α) : Multiset α := (w.peakWord : Multiset α)
 
 theorem pinnacles_def (w : List α) : pinnacles w = (w.peakWord : Multiset α) := rfl
+
 @[simp, grind =] theorem pinnacles_nil : pinnacles ([] : List α) = 0 := rfl
+
 @[simp, grind =] theorem pinnacles_singleton (a : α) : pinnacles [a] = 0 := by
   simp [pinnacles_def]
+
 @[simp, grind =] theorem pinnacles_pair (a b : α) : pinnacles [a, b] = 0 := by
   simp [pinnacles_def]
+
 @[simp, grind =] theorem mem_pinnacles_iff (w : List α) (v : α) :
     v ∈ pinnacles w ↔ v ∈ w.peakWord := Iff.rfl
+
 @[simp, grind =] theorem pinnacles_reverse (w : List α) : pinnacles w.reverse = pinnacles w := by
   simp [pinnacles_def]
+
 theorem pinnacles_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     pinnacles (w.map f) = (pinnacles w).map f := by
   simp [pinnacles_def, peakWord_map_of_strictMono hf]
+
 theorem nodup_pinnacles {w : List α} (hw : w.Nodup) : (pinnacles w).Nodup :=
   Multiset.coe_nodup.mpr (_root_.List.nodup_peakWord hw)
 
@@ -298,13 +310,18 @@ theorem nodup_pinnacles {w : List α} (hw : w.Nodup) : (pinnacles w).Nodup :=
 @[expose] def pinnacleFinset (w : List α) : Finset α := w.peakWord.toFinset
 
 theorem pinnacleFinset_def (w : List α) : pinnacleFinset w = w.peakWord.toFinset := rfl
+
 @[simp, grind =] theorem pinnacleFinset_nil : pinnacleFinset ([] : List α) = ∅ := rfl
+
 @[simp, grind =] theorem pinnacleFinset_singleton (a : α) : pinnacleFinset [a] = ∅ := by
   simp [pinnacleFinset_def]
+
 @[simp, grind =] theorem pinnacleFinset_pair (a b : α) : pinnacleFinset [a, b] = ∅ := by
   simp [pinnacleFinset_def]
+
 @[simp, grind =] theorem mem_pinnacleFinset_iff (w : List α) (v : α) :
     v ∈ pinnacleFinset w ↔ v ∈ w.peakWord := _root_.List.mem_toFinset
+
 @[simp, grind =] theorem pinnacles_toFinset (w : List α) :
     (pinnacles w).toFinset = pinnacleFinset w := rfl
 
@@ -331,15 +348,22 @@ theorem card_pinnacleFinset_of_nodup {w : List α} (hw : w.Nodup) :
 @[expose] def vales (w : List α) : Multiset α := (valeWord w : Multiset α)
 
 theorem vales_def (w : List α) : vales w = (valeWord w : Multiset α) := rfl
+
 @[simp, grind =] theorem vales_nil : vales ([] : List α) = 0 := rfl
+
 @[simp, grind =] theorem vales_singleton (a : α) : vales [a] = 0 := by simp [vales_def]
+
 @[simp, grind =] theorem vales_pair (a b : α) : vales [a, b] = 0 := by simp [vales_def]
+
 @[simp, grind =] theorem mem_vales_iff (w : List α) (v : α) :
     v ∈ vales w ↔ v ∈ valeWord w := Iff.rfl
+
 @[simp, grind =] theorem vales_reverse (w : List α) : vales w.reverse = vales w := by
   simp [vales_def]
+
 theorem vales_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     vales (w.map f) = (vales w).map f := by simp [vales_def, valeWord_map_of_strictMono hf]
+
 theorem nodup_vales {w : List α} (hw : w.Nodup) : (vales w).Nodup :=
   Multiset.coe_nodup.mpr (nodup_valeWord hw)
 
@@ -347,14 +371,21 @@ theorem nodup_vales {w : List α} (hw : w.Nodup) : (vales w).Nodup :=
 @[expose] def valeSet (w : List α) : Finset α := (valeWord w).toFinset
 
 theorem valeSet_def (w : List α) : valeSet w = (valeWord w).toFinset := rfl
+
 @[simp, grind =] theorem valeSet_nil : valeSet ([] : List α) = ∅ := rfl
+
 @[simp, grind =] theorem valeSet_singleton (a : α) : valeSet [a] = ∅ := by simp [valeSet_def]
+
 @[simp, grind =] theorem valeSet_pair (a b : α) : valeSet [a, b] = ∅ := by simp [valeSet_def]
+
 @[simp, grind =] theorem mem_valeSet_iff (w : List α) (v : α) :
     v ∈ valeSet w ↔ v ∈ valeWord w := _root_.List.mem_toFinset
+
 @[simp, grind =] theorem vales_toFinset (w : List α) : (vales w).toFinset = valeSet w := rfl
+
 @[simp, grind =] theorem valeSet_reverse (w : List α) : valeSet w.reverse = valeSet w := by
   ext v; simp
+
 theorem valeSet_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     valeSet (w.map f) = (valeSet w).image f := by ext b; simp [valeWord_map_of_strictMono hf]
 
@@ -539,8 +570,10 @@ theorem isCyclicValeAt_iff_isCyclicPeakAt_toDual (w : List α) (k : ℕ) :
 
 @[simp] theorem not_isCyclicValeAt_nil (k : ℕ) : ¬ IsCyclicValeAt ([] : List α) k := by
   rw [isCyclicValeAt_iff_isCyclicPeakAt_toDual, _root_.List.map_nil]; simp
+
 @[simp] theorem not_isCyclicValeAt_singleton (a : α) (k : ℕ) : ¬ IsCyclicValeAt [a] k := by
   rw [isCyclicValeAt_iff_isCyclicPeakAt_toDual, _root_.List.map_singleton]; simp
+
 @[simp] theorem isCyclicValeAt_pair_iff (a b : α) (k : ℕ) :
     IsCyclicValeAt [a, b] k ↔ (k = 0 ∧ a < b) ∨ (k = 1 ∧ b < a) := by
   rw [isCyclicValeAt_iff_isCyclicPeakAt_toDual, _root_.List.map_cons, _root_.List.map_singleton,
@@ -578,8 +611,10 @@ theorem cyclicPeakWord_def (w : List α) :
         (fun i ↦ w[i.val]) := rfl
 
 @[simp, grind =] theorem cyclicPeakWord_nil : cyclicPeakWord ([] : List α) = [] := rfl
+
 @[simp, grind =] theorem cyclicPeakWord_singleton (a : α) : cyclicPeakWord [a] = [] := by
   simp [cyclicPeakWord_def, _root_.List.finRange_succ]
+
 @[simp, grind =] theorem cyclicPeakWord_pair (a b : α) :
     cyclicPeakWord [a, b] = if a < b then [b] else if b < a then [a] else [] := by
   rcases lt_trichotomy a b with h | rfl | h
@@ -652,8 +687,10 @@ theorem cyclicValeWord_eq_map_ofDual_cyclicPeakWord (w : List α) :
     (fun i ↦ by simp [isCyclicValeAt_iff_isCyclicPeakAt_toDual]) (fun i ↦ by simp)
 
 @[simp, grind =] theorem cyclicValeWord_nil : cyclicValeWord ([] : List α) = [] := rfl
+
 @[simp, grind =] theorem cyclicValeWord_singleton (a : α) : cyclicValeWord [a] = [] := by
   simp [cyclicValeWord_def, _root_.List.finRange_succ]
+
 @[simp, grind =] theorem cyclicValeWord_pair (a b : α) :
     cyclicValeWord [a, b] = if a < b then [a] else if b < a then [b] else [] := by
   rcases lt_trichotomy a b with h | rfl | h
@@ -702,22 +739,30 @@ theorem cyclicValeWord_map_of_strictMono {f : α → β} (hf : StrictMono f) (w 
 
 theorem cyclicPinnacles_def (w : List α) :
     cyclicPinnacles w = (cyclicPeakWord w : Multiset α) := rfl
+
 @[simp, grind =] theorem cyclicPinnacles_nil : cyclicPinnacles ([] : List α) = 0 := rfl
+
 @[simp, grind =] theorem cyclicPinnacles_singleton (a : α) : cyclicPinnacles [a] = 0 := by
   simp [cyclicPinnacles_def]
+
 @[simp, grind =] theorem cyclicPinnacles_pair (a b : α) :
     cyclicPinnacles [a, b] = if a < b then {b} else if b < a then {a} else 0 := by
   rw [cyclicPinnacles_def, cyclicPeakWord_pair]; split_ifs <;> rfl
+
 @[simp, grind =] theorem mem_cyclicPinnacles_iff (w : List α) (v : α) :
     v ∈ cyclicPinnacles w ↔ v ∈ cyclicPeakWord w := Iff.rfl
+
 @[simp, grind =] theorem cyclicPinnacles_rotate (w : List α) (r : ℕ) :
     cyclicPinnacles (w.rotate r) = cyclicPinnacles w :=
   Multiset.coe_eq_coe.mpr (isRotated_cyclicPeakWord_rotate w r).perm
+
 theorem cyclicPinnacles_eq_of_isRotated {w₁ w₂ : List α} (h : w₁ ~r w₂) :
     cyclicPinnacles w₁ = cyclicPinnacles w₂ :=
   Multiset.coe_eq_coe.mpr (isRotated_cyclicPeakWord_of_isRotated h).perm
+
 @[simp, grind =] theorem cyclicPinnacles_reverse (w : List α) :
     cyclicPinnacles w.reverse = cyclicPinnacles w := by simp [cyclicPinnacles_def]
+
 theorem cyclicPinnacles_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     cyclicPinnacles (w.map f) = (cyclicPinnacles w).map f := by
   simp [cyclicPinnacles_def, cyclicPeakWord_map_of_strictMono hf]
@@ -727,27 +772,37 @@ theorem cyclicPinnacles_map_of_strictMono {f : α → β} (hf : StrictMono f) (w
 
 theorem cyclicPinnacleSet_def (w : List α) :
     cyclicPinnacleSet w = (cyclicPeakWord w).toFinset := rfl
+
 @[simp, grind =] theorem cyclicPinnacleSet_nil : cyclicPinnacleSet ([] : List α) = ∅ := rfl
+
 @[simp, grind =] theorem cyclicPinnacleSet_singleton (a : α) : cyclicPinnacleSet [a] = ∅ := by
   simp [cyclicPinnacleSet_def]
+
 @[simp, grind =] theorem cyclicPinnacleSet_pair (a b : α) :
     cyclicPinnacleSet [a, b] = if a < b then {b} else if b < a then {a} else ∅ := by
   rw [cyclicPinnacleSet_def, cyclicPeakWord_pair]; split_ifs <;> simp
+
 @[simp, grind =] theorem mem_cyclicPinnacleSet_iff (w : List α) (v : α) :
     v ∈ cyclicPinnacleSet w ↔ v ∈ cyclicPeakWord w := _root_.List.mem_toFinset
+
 @[simp, grind =] theorem cyclicPinnacles_toFinset (w : List α) :
     (cyclicPinnacles w).toFinset = cyclicPinnacleSet w := rfl
+
 @[simp, grind =] theorem cyclicPinnacleSet_rotate (w : List α) (r : ℕ) :
     cyclicPinnacleSet (w.rotate r) = cyclicPinnacleSet w := by
   ext v; simp [(isRotated_cyclicPeakWord_rotate w r).mem_iff]
+
 theorem cyclicPinnacleSet_eq_of_isRotated {w₁ w₂ : List α} (h : w₁ ~r w₂) :
     cyclicPinnacleSet w₁ = cyclicPinnacleSet w₂ := by
   ext v; simp [(isRotated_cyclicPeakWord_of_isRotated h).mem_iff]
+
 @[simp, grind =] theorem cyclicPinnacleSet_reverse (w : List α) :
     cyclicPinnacleSet w.reverse = cyclicPinnacleSet w := by ext v; simp
+
 theorem cyclicPinnacleSet_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     cyclicPinnacleSet (w.map f) = (cyclicPinnacleSet w).image f := by
   ext b; simp [cyclicPeakWord_map_of_strictMono hf]
+
 theorem card_cyclicPinnacleSet_of_nodup {w : List α} (hw : w.Nodup) :
     (cyclicPinnacleSet w).card = (cyclicPeakWord w).length :=
   _root_.List.toFinset_card_of_nodup (nodup_cyclicPeakWord hw)
@@ -756,22 +811,30 @@ theorem card_cyclicPinnacleSet_of_nodup {w : List α} (hw : w.Nodup) :
 @[expose] def cyclicVales (w : List α) : Multiset α := (cyclicValeWord w : Multiset α)
 
 theorem cyclicVales_def (w : List α) : cyclicVales w = (cyclicValeWord w : Multiset α) := rfl
+
 @[simp, grind =] theorem cyclicVales_nil : cyclicVales ([] : List α) = 0 := rfl
+
 @[simp, grind =] theorem cyclicVales_singleton (a : α) : cyclicVales [a] = 0 := by
   simp [cyclicVales_def]
+
 @[simp, grind =] theorem cyclicVales_pair (a b : α) :
     cyclicVales [a, b] = if a < b then {a} else if b < a then {b} else 0 := by
   rw [cyclicVales_def, cyclicValeWord_pair]; split_ifs <;> rfl
+
 @[simp, grind =] theorem mem_cyclicVales_iff (w : List α) (v : α) :
     v ∈ cyclicVales w ↔ v ∈ cyclicValeWord w := Iff.rfl
+
 @[simp, grind =] theorem cyclicVales_rotate (w : List α) (r : ℕ) :
     cyclicVales (w.rotate r) = cyclicVales w :=
   Multiset.coe_eq_coe.mpr (isRotated_cyclicValeWord_rotate w r).perm
+
 theorem cyclicVales_eq_of_isRotated {w₁ w₂ : List α} (h : w₁ ~r w₂) :
     cyclicVales w₁ = cyclicVales w₂ :=
   Multiset.coe_eq_coe.mpr (isRotated_cyclicValeWord_of_isRotated h).perm
+
 @[simp, grind =] theorem cyclicVales_reverse (w : List α) :
     cyclicVales w.reverse = cyclicVales w := by simp [cyclicVales_def]
+
 theorem cyclicVales_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     cyclicVales (w.map f) = (cyclicVales w).map f := by
   simp [cyclicVales_def, cyclicValeWord_map_of_strictMono hf]
@@ -780,27 +843,37 @@ theorem cyclicVales_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : L
 @[expose] def cyclicValeSet (w : List α) : Finset α := (cyclicValeWord w).toFinset
 
 theorem cyclicValeSet_def (w : List α) : cyclicValeSet w = (cyclicValeWord w).toFinset := rfl
+
 @[simp, grind =] theorem cyclicValeSet_nil : cyclicValeSet ([] : List α) = ∅ := rfl
+
 @[simp, grind =] theorem cyclicValeSet_singleton (a : α) : cyclicValeSet [a] = ∅ := by
   simp [cyclicValeSet_def]
+
 @[simp, grind =] theorem cyclicValeSet_pair (a b : α) :
     cyclicValeSet [a, b] = if a < b then {a} else if b < a then {b} else ∅ := by
   rw [cyclicValeSet_def, cyclicValeWord_pair]; split_ifs <;> simp
+
 @[simp, grind =] theorem mem_cyclicValeSet_iff (w : List α) (v : α) :
     v ∈ cyclicValeSet w ↔ v ∈ cyclicValeWord w := _root_.List.mem_toFinset
+
 @[simp, grind =] theorem cyclicVales_toFinset (w : List α) :
     (cyclicVales w).toFinset = cyclicValeSet w := rfl
+
 @[simp, grind =] theorem cyclicValeSet_rotate (w : List α) (r : ℕ) :
     cyclicValeSet (w.rotate r) = cyclicValeSet w := by
   ext v; simp [(isRotated_cyclicValeWord_rotate w r).mem_iff]
+
 theorem cyclicValeSet_eq_of_isRotated {w₁ w₂ : List α} (h : w₁ ~r w₂) :
     cyclicValeSet w₁ = cyclicValeSet w₂ := by
   ext v; simp [(isRotated_cyclicValeWord_of_isRotated h).mem_iff]
+
 @[simp, grind =] theorem cyclicValeSet_reverse (w : List α) :
     cyclicValeSet w.reverse = cyclicValeSet w := by ext v; simp
+
 theorem cyclicValeSet_map_of_strictMono {f : α → β} (hf : StrictMono f) (w : List α) :
     cyclicValeSet (w.map f) = (cyclicValeSet w).image f := by
   ext b; simp [cyclicValeWord_map_of_strictMono hf]
+
 theorem card_cyclicValeSet_of_nodup {w : List α} (hw : w.Nodup) :
     (cyclicValeSet w).card = (cyclicValeWord w).length :=
   _root_.List.toFinset_card_of_nodup (nodup_cyclicValeWord hw)

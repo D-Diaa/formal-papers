@@ -47,8 +47,11 @@ private def vec6 (a b c d e f : ℕ) (r : Fin 6) : ℕ :=
   else f
 
 private def xDist0 : Fin 6 → ℕ := vec6 0 3 2 3 1 2
+
 private def xDist1 : Fin 6 → ℕ := vec6 3 0 3 2 2 1
+
 private def yDist0 : Fin 6 → ℕ := vec6 0 1 1 2 2 2
+
 private def yDist1 : Fin 6 → ℕ := vec6 1 0 2 1 1 3
 
 private lemma xDist_portal_lip {a b : ℕ} (hab : a ≤ b + 3 ∧ b ≤ a + 3) {r₁ r₂ : Fin 6}

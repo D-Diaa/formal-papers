@@ -241,10 +241,12 @@ grid sizes `G j i`, and spline degrees `k j i`. -/
     (scale baseWeight : Matrix (Fin nOut) (Fin nIn) ℝ) (j : Fin nOut) (i : Fin nIn) (t : ℝ) :
     (bsplineScaledKANLayer knots G k coeff scale baseWeight).edgeAct j i t =
       bsplineEdgeAct knots G k (coeff j i) t := rfl
+
 @[simp, grind =] lemma bsplineScaledKANLayer_scale {nIn nOut : ℕ} (knots : ℕ → ℝ) (G k : ℕ)
     (coeff : Fin nOut → Fin nIn → Fin (G + k) → ℝ)
     (scale baseWeight : Matrix (Fin nOut) (Fin nIn) ℝ) :
     (bsplineScaledKANLayer knots G k coeff scale baseWeight).scale = scale := rfl
+
 @[simp, grind =] lemma bsplineScaledKANLayer_baseWeight {nIn nOut : ℕ} (knots : ℕ → ℝ) (G k : ℕ)
     (coeff : Fin nOut → Fin nIn → Fin (G + k) → ℝ)
     (scale baseWeight : Matrix (Fin nOut) (Fin nIn) ℝ) :
@@ -263,10 +265,12 @@ grid sizes `G j i`, and spline degrees `k j i`. -/
     (scale baseWeight : Matrix (Fin nOut) (Fin nIn) ℝ) (j : Fin nOut) (i : Fin nIn) (t : ℝ) :
     (uniformBSplineScaledKANLayer a b G k coeff scale baseWeight).edgeAct j i t =
       uniformBSplineEdgeAct a b G k (coeff j i) t := rfl
+
 @[simp, grind =] lemma uniformBSplineScaledKANLayer_scale {nIn nOut : ℕ} (a b : ℝ) (G k : ℕ)
     (coeff : Fin nOut → Fin nIn → Fin (G + k) → ℝ)
     (scale baseWeight : Matrix (Fin nOut) (Fin nIn) ℝ) :
     (uniformBSplineScaledKANLayer a b G k coeff scale baseWeight).scale = scale := rfl
+
 @[simp, grind =] lemma uniformBSplineScaledKANLayer_baseWeight {nIn nOut : ℕ} (a b : ℝ) (G k : ℕ)
     (coeff : Fin nOut → Fin nIn → Fin (G + k) → ℝ)
     (scale baseWeight : Matrix (Fin nOut) (Fin nIn) ℝ) :
@@ -387,6 +391,7 @@ over architecture `(dIn, dOut, hs)`. -/
 
 @[simp, grind =] lemma kanChainParams_nil (dIn dOut G k : ℕ) :
     kanChainParams dIn dOut [] G k = kanScaledLayerParams dIn dOut G k := rfl
+
 @[simp, grind =] lemma kanChainParams_cons (dIn dMid dOut : ℕ) (rest : List ℕ) (G k : ℕ) :
     kanChainParams dIn dOut (dMid :: rest) G k =
       kanScaledLayerParams dIn dMid G k + kanChainParams dMid dOut rest G k := rfl
@@ -400,7 +405,9 @@ an architecture list `[d_0, d_1, ..., d_L]`. -/
       kanScaledLayerParams d₀ d₁ G k + kanArchParams (d₁ :: rest) G k
 
 @[simp, grind =] lemma kanArchParams_nil (G k : ℕ) : kanArchParams [] G k = 0 := rfl
+
 @[simp, grind =] lemma kanArchParams_singleton (d G k : ℕ) : kanArchParams [d] G k = 0 := rfl
+
 @[simp, grind =] lemma kanArchParams_cons_cons (d₀ d₁ : ℕ) (rest : List ℕ) (G k : ℕ) :
     kanArchParams (d₀ :: d₁ :: rest) G k =
       kanScaledLayerParams d₀ d₁ G k + kanArchParams (d₁ :: rest) G k := rfl
@@ -660,10 +667,13 @@ section KinkVsSmoothMLP
 
 @[simp, grind =] lemma twoSpanClampedKnots_zero (a xInt b : ℝ) :
     twoSpanClampedKnots a xInt b 0 = a := rfl
+
 @[simp, grind =] lemma twoSpanClampedKnots_one (a xInt b : ℝ) :
     twoSpanClampedKnots a xInt b 1 = a := rfl
+
 @[simp, grind =] lemma twoSpanClampedKnots_two (a xInt b : ℝ) :
     twoSpanClampedKnots a xInt b 2 = xInt := rfl
+
 @[simp, grind =] lemma twoSpanClampedKnots_add_three (a xInt b : ℝ) (j : ℕ) :
     twoSpanClampedKnots a xInt b (j + 3) = b := rfl
 
@@ -772,8 +782,10 @@ theorem clampedBasis_twoSpan_two_of_mem_Icc_right {a xInt b : ℝ} (ha : a < xIn
 
 @[simp, grind =] lemma kinkBSplineCoeff_zero (a xInt b v₀ sLeft sRight : ℝ) :
     kinkBSplineCoeff a xInt b v₀ sLeft sRight 0 = v₀ - sLeft * (xInt - a) := rfl
+
 @[simp, grind =] lemma kinkBSplineCoeff_one (a xInt b v₀ sLeft sRight : ℝ) :
     kinkBSplineCoeff a xInt b v₀ sLeft sRight 1 = v₀ := rfl
+
 @[simp, grind =] lemma kinkBSplineCoeff_two (a xInt b v₀ sLeft sRight : ℝ) :
     kinkBSplineCoeff a xInt b v₀ sLeft sRight 2 = v₀ + sRight * (b - xInt) := rfl
 

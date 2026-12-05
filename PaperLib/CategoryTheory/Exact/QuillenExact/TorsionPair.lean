@@ -67,19 +67,23 @@ variable [HasZeroMorphisms C] {S : ShortComplex C} (h : TauCeti.IsKernelCokernel
 include h
 /-- The first arrow of a kernel–cokernel pair is a pseudo-kernel of the second. -/
 theorem isPseudoKernel : IsPseudoKernel S.f S.g := .of_isLimit h.fIsKernel
+
 /-- The second arrow of a kernel–cokernel pair is a pseudo-cokernel of the first. -/
 theorem isPseudoCokernel : IsPseudoCokernel S.f S.g := .of_isColimit h.gIsCokernel
+
 /-- In a kernel–cokernel pair, if `S.f = 0` then `S.g` is an isomorphism. -/
 theorem isIso_g_of_f_eq_zero (hf : S.f = 0) : IsIso S.g := by
   have := h.epi_g
   exact ⟨⟨h.desc (𝟙 S.X₂) (by rw [hf, zero_comp]), h.g_desc _ _,
     (cancel_epi S.g).mp (by rw [← Category.assoc, h.g_desc, Category.id_comp, Category.comp_id])⟩⟩
+
 /-- In a kernel–cokernel pair, if `S.g = 0` then `S.f` is an isomorphism. -/
 theorem isIso_f_of_g_eq_zero (hg : S.g = 0) : IsIso S.f := by
   have := h.mono_f
   exact ⟨⟨h.lift (𝟙 S.X₂) (by rw [hg, comp_zero]),
     (cancel_mono S.f).mp (by rw [Category.assoc, h.lift_f, Category.comp_id, Category.id_comp]),
     h.lift_f _ _⟩⟩
+
 /-- In a kernel–cokernel pair, `S.g` is an isomorphism iff `S.X₁` is a zero object. -/
 theorem isIso_g_iff : IsIso S.g ↔ IsZero S.X₁ := by
   have := h.mono_f
@@ -87,6 +91,7 @@ theorem isIso_g_iff : IsIso S.g ↔ IsZero S.X₁ := by
     fun h0 ↦ isIso_g_of_f_eq_zero h (h0.eq_of_src S.f 0)⟩
   have hf : S.f = 0 := (cancel_mono S.g).mp (by rw [S.zero, zero_comp])
   exact (cancel_mono S.f).mp (by rw [Category.id_comp, zero_comp, hf])
+
 /-- In a kernel–cokernel pair, `S.f` is an isomorphism iff `S.X₃` is a zero object. -/
 theorem isIso_f_iff : IsIso S.f ↔ IsZero S.X₃ := by
   have := h.epi_g
@@ -107,13 +112,17 @@ include h
     have := h.epi_g
     rw [← cancel_epi S.g, ← Category.assoc, h.g_desc]; simp [Category.assoc]
   id := by rw [h.g_desc, add_sub_cancel]
+
 @[simp] theorem splittingOfRetraction_r (r : S.X₂ ⟶ S.X₁) (hr : S.f ≫ r = 𝟙 S.X₁) :
     (splittingOfRetraction h r hr).r = r := rfl
+
 @[simp] theorem splittingOfRetraction_s (r : S.X₂ ⟶ S.X₁) (hr : S.f ≫ r = 𝟙 S.X₁) :
     (splittingOfRetraction h r hr).s = h.desc (𝟙 S.X₂ - r ≫ S.f) (by simp [reassoc_of% hr]) := rfl
+
 /-- A kernel–cokernel pair splits iff its first map is a split monomorphism. -/
 theorem nonempty_splitting_iff_isSplitMono_f : Nonempty S.Splitting ↔ IsSplitMono S.f :=
   ⟨fun ⟨σ⟩ ↦ ⟨⟨σ.r, σ.f_r⟩⟩, fun ⟨⟨r, hr⟩⟩ ↦ ⟨splittingOfRetraction h r hr⟩⟩
+
 /-- A kernel–cokernel pair splits iff its second map is a split epimorphism. -/
 theorem nonempty_splitting_iff_isSplitEpi_g : Nonempty S.Splitting ↔ IsSplitEpi S.g :=
   ⟨fun ⟨σ⟩ ↦ ⟨⟨σ.s, σ.s_g⟩⟩, fun ⟨⟨s, hs⟩⟩ ↦ ⟨h.splittingOfSection s hs⟩⟩
@@ -134,16 +143,19 @@ theorem isExtensionClosed_rightOrthogonal (E : TauCeti.ExactStructure C) (D : Ob
   prop_X₂ hS h₁ h₃ :=
     rightOrthogonal_of_isPseudoKernel D
       (IsKernelCokernelPair.isPseudoKernel (E.isKernelCokernelPair _ hS)) h₁ h₃
+
 /-- For any `D : ObjectProperty C`, `D.leftOrthogonal` is closed under `E`-extensions. -/
 theorem isExtensionClosed_leftOrthogonal (E : TauCeti.ExactStructure C) (D : ObjectProperty C) :
     E.IsExtensionClosed D.leftOrthogonal where
   prop_X₂ hS h₁ h₃ :=
     leftOrthogonal_of_isPseudoCokernel D
       (IsKernelCokernelPair.isPseudoCokernel (E.isKernelCokernelPair _ hS)) h₁ h₃
+
 /-- For any weak torsion pair `(T, F)`, `T` is closed under `E`-extensions. -/
 theorem isExtensionClosed_left_of_isWeakTorsionPair (E : TauCeti.ExactStructure C)
     {T F : ObjectProperty C} (h : IsWeakTorsionPair T F) : E.IsExtensionClosed T :=
   h.leftOrthogonal_eq ▸ isExtensionClosed_leftOrthogonal E F
+
 /-- For any weak torsion pair `(T, F)`, `F` is closed under `E`-extensions. -/
 theorem isExtensionClosed_right_of_isWeakTorsionPair (E : TauCeti.ExactStructure C)
     {T F : ObjectProperty C} (h : IsWeakTorsionPair T F) : E.IsExtensionClosed F :=
@@ -153,9 +165,11 @@ theorem isExtensionClosed_right_of_isWeakTorsionPair (E : TauCeti.ExactStructure
 `S.X₂ = X`, `S.X₁ ∈ T`, and `S.X₃ ∈ F`. -/
 @[expose] def IsCanonicalSequence (E : TauCeti.ExactStructure C) (T F : ObjectProperty C) (X : C)
     (S : ShortComplex C) : Prop := E.Conflation S ∧ S.X₂ = X ∧ T S.X₁ ∧ F S.X₃
+
 lemma isCanonicalSequence_def (E : TauCeti.ExactStructure C) (T F : ObjectProperty C) (X : C)
     (S : ShortComplex C) :
     IsCanonicalSequence E T F X S = (E.Conflation S ∧ S.X₂ = X ∧ T S.X₁ ∧ F S.X₃) := rfl
+
 @[grind =] lemma isCanonicalSequence_iff (E : TauCeti.ExactStructure C) (T F : ObjectProperty C)
     (X : C) (S : ShortComplex C) :
     IsCanonicalSequence E T F X S ↔ E.Conflation S ∧ S.X₂ = X ∧ T S.X₁ ∧ F S.X₃ := Iff.rfl
@@ -163,9 +177,13 @@ lemma isCanonicalSequence_def (E : TauCeti.ExactStructure C) (T F : ObjectProper
 namespace IsCanonicalSequence
 variable {E : TauCeti.ExactStructure C} {T F : ObjectProperty C} {X : C} {S : ShortComplex C}
 lemma conflation (h : IsCanonicalSequence E T F X S) : E.Conflation S := h.1
+
 lemma X₂_eq (h : IsCanonicalSequence E T F X S) : S.X₂ = X := h.2.1
+
 lemma prop_X₁ (h : IsCanonicalSequence E T F X S) : T S.X₁ := h.2.2.1
+
 lemma prop_X₃ (h : IsCanonicalSequence E T F X S) : F S.X₃ := h.2.2.2
+
 lemma isKernelCokernelPair (h : IsCanonicalSequence E T F X S) : TauCeti.IsKernelCokernelPair S :=
   E.isKernelCokernelPair S h.1
 end IsCanonicalSequence
@@ -176,10 +194,12 @@ end IsCanonicalSequence
   T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
     (∀ ⦃X Y : C⦄, T X → F Y → ∀ f : X ⟶ Y, f = 0) ∧
     ∀ X : C, ∃ S : ShortComplex C, IsCanonicalSequence E T F X S
+
 lemma isTorsionPair_def (E : TauCeti.ExactStructure C) (T F : ObjectProperty C) :
     IsTorsionPair E T F = (T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
       (∀ ⦃X Y : C⦄, T X → F Y → ∀ f : X ⟶ Y, f = 0) ∧
       ∀ X : C, ∃ S : ShortComplex C, IsCanonicalSequence E T F X S) := rfl
+
 @[grind =] lemma isTorsionPair_iff (E : TauCeti.ExactStructure C) (T F : ObjectProperty C) :
     IsTorsionPair E T F ↔ T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
       (∀ ⦃X Y : C⦄, T X → F Y → ∀ f : X ⟶ Y, f = 0) ∧
@@ -189,8 +209,10 @@ lemma isTorsionPair_def (E : TauCeti.ExactStructure C) (T F : ObjectProperty C) 
 @[expose] def torsionPairs (E : TauCeti.ExactStructure C) :
     Set (ObjectProperty C × ObjectProperty C) :=
   {p | IsTorsionPair E p.1 p.2}
+
 lemma torsionPairs_def (E : TauCeti.ExactStructure C) :
     torsionPairs E = {p | IsTorsionPair E p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_torsionPairs_iff (E : TauCeti.ExactStructure C)
     (p : ObjectProperty C × ObjectProperty C) : p ∈ torsionPairs E ↔ IsTorsionPair E p.1 p.2 :=
   Iff.rfl
@@ -201,6 +223,7 @@ theorem isTorsionPair_top_isZero (E : TauCeti.ExactStructure C) :
   ⟨inferInstance, inferInstance, fun _ _ _ hY f ↦ hY.eq_of_tgt f 0, fun X ↦
     ⟨ShortComplex.mk (𝟙 X) (0 : X ⟶ (0 : C)) (by simp),
       E.conflation_id_zero X, rfl, trivial, isZero_zero C⟩⟩
+
 /-- The extremal pair `(IsZero, ⊤)` is a torsion pair in every exact structure `E`. -/
 theorem isTorsionPair_isZero_top (E : TauCeti.ExactStructure C) :
     IsTorsionPair E (IsZero (C := C)) (⊤ : ObjectProperty C) :=
@@ -223,8 +246,11 @@ section
 variable (h : IsTorsionPair E T F)
 include h
 lemma isClosedUnderIsomorphisms_left : T.IsClosedUnderIsomorphisms := h.1
+
 lemma isClosedUnderIsomorphisms_right : F.IsClosedUnderIsomorphisms := h.2.1
+
 lemma hom_eq_zero {X Y : C} (f : X ⟶ Y) (hX : T X) (hY : F Y) : f = 0 := h.2.2.1 hX hY f
+
 lemma exists_canonicalSequence (X : C) : ∃ S : ShortComplex C, IsCanonicalSequence E T F X S :=
   h.2.2.2 X
 
@@ -235,6 +261,7 @@ theorem op : IsTorsionPair E.op F.op T.op := by
     fun _ _ hFX hTY f ↦ Quiver.Hom.unop_inj (h.hom_eq_zero f.unop hTY hFX), fun X ↦ ?_⟩
   obtain ⟨S, hS, hX₂, hT₁, hF₃⟩ := h.exists_canonicalSequence X.unop
   exact ⟨S.op, (E.op_conflation_op_iff S).mpr hS, congrArg Opposite.op hX₂, hF₃, hT₁⟩
+
 /-- For every torsion pair `(T, F)` in `(C, E)`, `T.rightOrthogonal = F`. -/
 theorem rightOrthogonal_eq : T.rightOrthogonal = F := by
   have := h.isClosedUnderIsomorphisms_right; ext Y; rw [ObjectProperty.rightOrthogonal_iff]
@@ -243,6 +270,7 @@ theorem rightOrthogonal_eq : T.rightOrthogonal = F := by
   have hSf : S.f = 0 := by subst hX₂; exact hY S.f hT₁
   have : IsIso S.g := IsKernelCokernelPair.isIso_g_of_f_eq_zero (E.isKernelCokernelPair S hS) hSf
   exact hX₂ ▸ F.prop_of_iso (asIso S.g).symm hF₃
+
 /-- For every torsion pair `(T, F)` in `(C, E)`, `F.leftOrthogonal = T`. -/
 theorem leftOrthogonal_eq : F.leftOrthogonal = T := by
   have := h.isClosedUnderIsomorphisms_left; ext X; rw [ObjectProperty.leftOrthogonal_iff]
@@ -255,24 +283,31 @@ theorem leftOrthogonal_eq : F.leftOrthogonal = T := by
 /-- Every torsion pair in an exact category `(C, E)` is a weak torsion pair. -/
 theorem isWeakTorsionPair : IsWeakTorsionPair T F :=
   ⟨h.rightOrthogonal_eq, h.leftOrthogonal_eq⟩
+
 /-- `T` is closed under `E`-extensions. -/
 theorem isExtensionClosed_left : E.IsExtensionClosed T :=
   isExtensionClosed_left_of_isWeakTorsionPair E h.isWeakTorsionPair
+
 /-- `F` is closed under `E`-extensions. -/
 theorem isExtensionClosed_right : E.IsExtensionClosed F :=
   isExtensionClosed_right_of_isWeakTorsionPair E h.isWeakTorsionPair
+
 /-- `T` is closed under quotients. -/
 theorem isClosedUnderQuotients_left : T.IsClosedUnderQuotients :=
   h.isWeakTorsionPair.isClosedUnderQuotients_left
+
 /-- `F` is closed under subobjects. -/
 theorem isClosedUnderSubobjects_right : F.IsClosedUnderSubobjects :=
   h.isWeakTorsionPair.isClosedUnderSubobjects_right
+
 /-- `T` is stable under retracts. -/
 theorem isStableUnderRetracts_left : T.IsStableUnderRetracts :=
   h.isWeakTorsionPair.isStableUnderRetracts_left
+
 /-- `F` is stable under retracts. -/
 theorem isStableUnderRetracts_right : F.IsStableUnderRetracts :=
   h.isWeakTorsionPair.isStableUnderRetracts_right
+
 /-- The intersection `T ⊓ F` equals `Limits.IsZero`. -/
 theorem inf_eq_isZero : T ⊓ F = IsZero (C := C) := h.isWeakTorsionPair.inf_eq_isZero
 
@@ -282,16 +317,19 @@ theorem mem_left_iff_isIso_f {X : C} {S : ShortComplex C} (hS : IsCanonicalSeque
   have := h.isClosedUnderIsomorphisms_left; rcases hS with ⟨hconf, rfl, hT₁, hF₃⟩
   exact ⟨fun hTX ↦ IsKernelCokernelPair.isIso_f_of_g_eq_zero (E.isKernelCokernelPair S hconf)
     (h.hom_eq_zero S.g hTX hF₃), fun _ ↦ T.prop_of_iso (asIso S.f) hT₁⟩
+
 /-- In a canonical sequence `S` of `X`, `F X` holds iff `S.g` is an isomorphism. -/
 theorem mem_right_iff_isIso_g {X : C} {S : ShortComplex C} (hS : IsCanonicalSequence E T F X S) :
     F X ↔ IsIso S.g := by
   have := h.isClosedUnderIsomorphisms_right; rcases hS with ⟨hconf, rfl, hT₁, hF₃⟩
   exact ⟨fun hFX ↦ IsKernelCokernelPair.isIso_g_of_f_eq_zero (E.isKernelCokernelPair S hconf)
     (h.hom_eq_zero S.f hT₁ hFX), fun _ ↦ F.prop_of_iso (asIso S.g).symm hF₃⟩
+
 /-- In a canonical sequence `S` of `X`, `T X` holds iff `S.X₃` is zero. -/
 theorem mem_left_iff_isZero_X₃ {X : C} {S : ShortComplex C} (hS : IsCanonicalSequence E T F X S) :
     T X ↔ IsZero S.X₃ :=
   (h.mem_left_iff_isIso_f hS).trans (IsKernelCokernelPair.isIso_f_iff hS.isKernelCokernelPair)
+
 /-- In a canonical sequence `S` of `X`, `F X` holds iff `S.X₁` is zero. -/
 theorem mem_right_iff_isZero_X₁ {X : C} {S : ShortComplex C} (hS : IsCanonicalSequence E T F X S) :
     F X ↔ IsZero S.X₁ :=
@@ -312,8 +350,10 @@ induces a unique morphism `S₁ ⟶ S₂` with middle component `u`. -/
     (by rw [← Category.assoc]; exact h.hom_eq_zero _ hT₁ hF₂)
   comm₁₂ := (E.isKernelCokernelPair S₂ h₂).lift_f _ _
   comm₂₃ := ((E.isKernelCokernelPair S₁ h₁).g_desc _ _).symm
+
 @[simp, grind =] lemma canonicalSequenceHom_τ₂ (u : S₁.X₂ ⟶ S₂.X₂) :
     (h.canonicalSequenceHom h₁ h₂ hT₁ hF₂ u).τ₂ = u := rfl
+
 /-- Any `φ : S₁ ⟶ S₂` with `φ.τ₂ = u` equals `h.canonicalSequenceHom h₁ h₂ hT₁ hF₂ u`. -/
 theorem canonicalSequenceHom_unique (u : S₁.X₂ ⟶ S₂.X₂) {φ : S₁ ⟶ S₂} (hφ : φ.τ₂ = u) :
     φ = h.canonicalSequenceHom h₁ h₂ hT₁ hF₂ u := by
@@ -329,6 +369,7 @@ end CanonicalHom
 @[simp] theorem canonicalSequenceHom_id {S : ShortComplex C} (hS : E.Conflation S) (hT : T S.X₁)
     (hF : F S.X₃) : h.canonicalSequenceHom hS hS hT hF (𝟙 S.X₂) = 𝟙 S :=
   (h.canonicalSequenceHom_unique hS hS hT hF (𝟙 S.X₂) rfl).symm
+
 theorem canonicalSequenceHom_comp {S₁ S₂ S₃ : ShortComplex C} (h₁ : E.Conflation S₁)
     (h₂ : E.Conflation S₂) (h₃ : E.Conflation S₃) (hT₁ : T S₁.X₁) (hT₂ : T S₂.X₁) (hF₂ : F S₂.X₃)
     (hF₃ : F S₃.X₃) (u : S₁.X₂ ⟶ S₂.X₂) (v : S₂.X₂ ⟶ S₃.X₂) :
@@ -350,23 +391,30 @@ sequences `S₁, S₂` of `X` admit a unique isomorphism `S₁ ≅ S₂` fixing 
   inv_hom_id := by
     rw [h.canonicalSequenceHom_comp h₂.1 h₁.1 h₂.1 h₂.2.2.1 h₁.2.2.1 h₁.2.2.2 h₂.2.2.2,
       eqToHom_trans, eqToHom_refl, h.canonicalSequenceHom_id]
+
 @[simp, grind =] lemma canonicalSequenceIso_hom_τ₂ :
     (h.canonicalSequenceIso h₁ h₂).hom.τ₂ = eqToHom (h₁.X₂_eq.trans h₂.X₂_eq.symm) := rfl
+
 @[simp, grind =] lemma canonicalSequenceIso_inv_τ₂ :
     (h.canonicalSequenceIso h₁ h₂).inv.τ₂ = eqToHom (h₂.X₂_eq.trans h₁.X₂_eq.symm) := rfl
+
 /-- Any `φ : S₁ ≅ S₂` fixing `X` equals `h.canonicalSequenceIso h₁ h₂`. -/
 theorem canonicalSequenceIso_unique {φ : S₁ ≅ S₂}
     (hφ : φ.hom.τ₂ = eqToHom (h₁.X₂_eq.trans h₂.X₂_eq.symm)) :
     φ = h.canonicalSequenceIso h₁ h₂ :=
   Iso.ext (h.canonicalSequenceHom_unique h₁.1 h₂.1 h₁.2.2.1 h₂.2.2.2 _ hφ)
+
 /-- Canonical isomorphism `S₁.X₁ ≅ S₂.X₁` between torsion terms of two canonical sequences. -/
 @[expose] noncomputable def canonicalTorsionIso : S₁.X₁ ≅ S₂.X₁ :=
   ShortComplex.π₁.mapIso (h.canonicalSequenceIso h₁ h₂)
+
 /-- Canonical isomorphism `S₁.X₃ ≅ S₂.X₃` between torsion-free terms of canonical sequences. -/
 @[expose] noncomputable def canonicalTorsionFreeIso : S₁.X₃ ≅ S₂.X₃ :=
   ShortComplex.π₃.mapIso (h.canonicalSequenceIso h₁ h₂)
+
 lemma canonicalTorsionIso_hom_comp : (h.canonicalTorsionIso h₁ h₂).hom ≫ S₂.f =
     S₁.f ≫ eqToHom (h₁.X₂_eq.trans h₂.X₂_eq.symm) := (h.canonicalSequenceIso h₁ h₂).hom.comm₁₂
+
 lemma comp_canonicalTorsionFreeIso_hom : S₁.g ≫ (h.canonicalTorsionFreeIso h₁ h₂).hom =
     eqToHom (h₁.X₂_eq.trans h₂.X₂_eq.symm) ≫ S₂.g := (h.canonicalSequenceIso h₁ h₂).hom.comm₂₃.symm
 end CanonicalIso
@@ -377,10 +425,12 @@ end CanonicalIso
 theorem nonempty_splitting_of_mem_left {X : C} {S : ShortComplex C}
     (hS : IsCanonicalSequence E T F X S) (hTX : T X) : Nonempty S.Splitting :=
   ⟨.ofIsIsoOfIsZero S ((h.mem_left_iff_isIso_f hS).mp hTX) ((h.mem_left_iff_isZero_X₃ hS).mp hTX)⟩
+
 /-- If `X ∈ F`, any canonical sequence of `X` splits. -/
 theorem nonempty_splitting_of_mem_right {X : C} {S : ShortComplex C}
     (hS : IsCanonicalSequence E T F X S) (hFX : F X) : Nonempty S.Splitting :=
   ⟨.ofIsZeroOfIsIso S ((h.mem_right_iff_isZero_X₁ hS).mp hFX) ((h.mem_right_iff_isIso_g hS).mp hFX)⟩
+
 /-- **Indecomposable splitting criterion**: the canonical sequence `S` of an indecomposable object
 `X` splits iff `X ∈ T` or `X ∈ F`. -/
 theorem nonempty_splitting_iff_mem_of_indecomposable {X : C} {S : ShortComplex C}
@@ -391,12 +441,14 @@ theorem nonempty_splitting_iff_mem_of_indecomposable {X : C} {S : ShortComplex C
   rcases hInd.2 S.X₁ S.X₃ ((eqToIso hS.X₂_eq.symm).trans σ.isoBinaryBiproduct) with h0 | h0
   · exact Or.inr ((h.mem_right_iff_isZero_X₁ hS).mpr h0)
   · exact Or.inl ((h.mem_left_iff_isZero_X₃ hS).mpr h0)
+
 /-- Split-monomorphism form of the indecomposable splitting criterion. -/
 theorem isSplitMono_f_iff_mem_of_indecomposable {X : C} {S : ShortComplex C}
     (hS : IsCanonicalSequence E T F X S) (hInd : Indecomposable X) :
     IsSplitMono S.f ↔ T X ∨ F X :=
   (IsKernelCokernelPair.nonempty_splitting_iff_isSplitMono_f hS.isKernelCokernelPair).symm.trans
     (h.nonempty_splitting_iff_mem_of_indecomposable hS hInd)
+
 /-- Split-epimorphism form of the indecomposable splitting criterion. -/
 theorem isSplitEpi_g_iff_mem_of_indecomposable {X : C} {S : ShortComplex C}
     (hS : IsCanonicalSequence E T F X S) (hInd : Indecomposable X) :
@@ -465,10 +517,12 @@ sequence `0 ⟶ S.X₁ ⟶ M ⟶ S.X₃ ⟶ 0` with `S.X₁ ∈ T` and `S.X₃ �
   T ≤ X ∧ F ≤ X ∧ T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
     (∀ ⦃A B : C⦄, T A → F B → ∀ f : A ⟶ B, f = 0) ∧
     ∀ M : C, X M → ∃ S : ShortComplex C, S.ShortExact ∧ S.X₂ = M ∧ T S.X₁ ∧ F S.X₃
+
 lemma isTorsionPairIn_def (X T F : ObjectProperty C) : IsTorsionPairIn X T F =
     (T ≤ X ∧ F ≤ X ∧ T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
       (∀ ⦃A B : C⦄, T A → F B → ∀ f : A ⟶ B, f = 0) ∧
       ∀ M : C, X M → ∃ S : ShortComplex C, S.ShortExact ∧ S.X₂ = M ∧ T S.X₁ ∧ F S.X₃) := rfl
+
 @[grind =] lemma isTorsionPairIn_iff (X T F : ObjectProperty C) : IsTorsionPairIn X T F ↔
     T ≤ X ∧ F ≤ X ∧ T.IsClosedUnderIsomorphisms ∧ F.IsClosedUnderIsomorphisms ∧
       (∀ ⦃A B : C⦄, T A → F B → ∀ f : A ⟶ B, f = 0) ∧
@@ -477,8 +531,10 @@ lemma isTorsionPairIn_def (X T F : ObjectProperty C) : IsTorsionPairIn X T F =
 /-- The set of torsion pairs `(T, F)` inside `X`. -/
 @[expose] def torsionPairsIn (X : ObjectProperty C) : Set (ObjectProperty C × ObjectProperty C) :=
   {p | IsTorsionPairIn X p.1 p.2}
+
 lemma torsionPairsIn_def (X : ObjectProperty C) :
     torsionPairsIn X = {p | IsTorsionPairIn X p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_torsionPairsIn_iff (X : ObjectProperty C)
     (p : ObjectProperty C × ObjectProperty C) : p ∈ torsionPairsIn X ↔ IsTorsionPairIn X p.1 p.2 :=
   Iff.rfl
@@ -488,10 +544,15 @@ section
 variable {X T F : ObjectProperty C} (h : IsTorsionPairIn X T F)
 include h
 lemma left_le : T ≤ X := h.1
+
 lemma right_le : F ≤ X := h.2.1
+
 lemma isClosedUnderIsomorphisms_left : T.IsClosedUnderIsomorphisms := h.2.2.1
+
 lemma isClosedUnderIsomorphisms_right : F.IsClosedUnderIsomorphisms := h.2.2.2.1
+
 lemma hom_eq_zero {A B : C} (f : A ⟶ B) (hA : T A) (hB : F B) : f = 0 := h.2.2.2.2.1 hA hB f
+
 lemma exists_shortExact {M : C} (hM : X M) :
     ∃ S : ShortComplex C, S.ShortExact ∧ S.X₂ = M ∧ T S.X₁ ∧ F S.X₃ := h.2.2.2.2.2 M hM
 
@@ -518,6 +579,7 @@ end IsTorsionPairIn
 /-- For any `X : ObjectProperty C`, `torsionPairsIn X ⊆ weakTorsionPairsIn X`. -/
 theorem torsionPairsIn_subset_weakTorsionPairsIn (X : ObjectProperty C) :
     torsionPairsIn X ⊆ weakTorsionPairsIn X := fun _ hp ↦ hp.isWeakTorsionPairIn
+
 /-- A torsion pair inside `⊤` coincides with a torsion pair in `TauCeti.ExactStructure.abelian C`.
 -/
 theorem isTorsionPairIn_top_iff (T F : ObjectProperty C) :
@@ -526,11 +588,13 @@ theorem isTorsionPairIn_top_iff (T F : ObjectProperty C) :
   simp only [isTorsionPairIn_iff, ExactStructure.isTorsionPair_iff,
     ExactStructure.isCanonicalSequence_iff, TauCeti.ExactStructure.abelian_conflation,
     le_top, Pi.top_apply, Prop.top_eq_true, true_and, forall_const]
+
 /-- A torsion pair inside `⊤` coincides with an `Abelian.IsDicksonTorsionPair`. -/
 theorem isTorsionPairIn_top_iff_isDicksonTorsionPair (T F : ObjectProperty C) :
     IsTorsionPairIn ⊤ T F ↔ Abelian.IsDicksonTorsionPair T F :=
   (isTorsionPairIn_top_iff T F).trans
     (ExactStructure.abelian_isTorsionPair_iff_isDicksonTorsionPair T F)
+
 @[simp] theorem torsionPairsIn_top :
     torsionPairsIn (⊤ : ObjectProperty C) =
       ExactStructure.torsionPairs (TauCeti.ExactStructure.abelian C) := by
@@ -598,10 +662,12 @@ theorem isTorsionPairIn_iff_fullSubcategory (T F : ObjectProperty C) :
     (strictMap_ι_inverseImage_ι p.2.left_le) (strictMap_ι_inverseImage_ι p.2.right_le))
   right_inv q := Subtype.ext (Prod.ext
     (inverseImage_ι_strictMap_ι q.1.1) (inverseImage_ι_strictMap_ι q.1.2))
+
 @[simp, grind =] lemma torsionPairsInEquivExactTorsionPairs_apply_coe (p : torsionPairsIn X) :
     ((torsionPairsInEquivExactTorsionPairs X hX p) :
       ObjectProperty X.FullSubcategory × ObjectProperty X.FullSubcategory) =
       (p.1.1.inverseImage X.ι, p.1.2.inverseImage X.ι) := rfl
+
 @[simp, grind =] lemma torsionPairsInEquivExactTorsionPairs_symm_apply_coe
     (q : ExactStructure.torsionPairs ((TauCeti.ExactStructure.abelian C).fullSubcategory X hX)) :
     (((torsionPairsInEquivExactTorsionPairs X hX).symm q) :
@@ -716,6 +782,7 @@ theorem isSerreClass_left_of_symm {T F : ObjectProperty C}
   prop_X₂_of_shortExact :=
     ((TauCeti.ExactStructure.isExtensionClosed_abelian_iff T).mp
       hTF.isExtensionClosed_left).prop_X₂_of_shortExact
+
 /-- **Symmetric splitting theorem in an abelian category**: if both `(T, F)` and `(F, T)` are
 torsion pairs in `TauCeti.ExactStructure.abelian C`, then every canonical sequence splits. -/
 theorem nonempty_splitting_of_symm {T F : ObjectProperty C}
@@ -726,6 +793,7 @@ theorem nonempty_splitting_of_symm {T F : ObjectProperty C}
   ((isTorsionPairIn_top_iff T F).mpr hTF).nonempty_splitting_of_symm
     ((isTorsionPairIn_top_iff F T).mpr hFT) ((TauCeti.ExactStructure.abelian_conflation S).mp hS.1)
     hS.2.2.1 hS.2.2.2
+
 /-- If both `(T, F)` and `(F, T)` are torsion pairs in an abelian category `C`, then every
 indecomposable object belongs to `T` or `F`. -/
 theorem indecomposable_mem_or_mem_of_symm {T F : ObjectProperty C}
@@ -746,6 +814,7 @@ theorem isTorsionPair_abelian_int :
     IsTorsionPair (TauCeti.ExactStructure.abelian (ModuleCat.{u} ℤ))
       ModuleCat.intTorsionClass.{u} ModuleCat.intTorsionFreeClass.{u} :=
   (abelian_isTorsionPair_iff_isDicksonTorsionPair _ _).mpr ModuleCat.isDicksonTorsionPair_int
+
 /-- The classical torsion pair on `ModuleCat.{0} ℤ` is not symmetric (`ℤ ⟶ ZMod 2` is nonzero). -/
 theorem not_isTorsionPair_abelian_int_symm :
     ¬ IsTorsionPair (TauCeti.ExactStructure.abelian (ModuleCat.{0} ℤ))
@@ -756,6 +825,7 @@ theorem not_isTorsionPair_abelian_int_symm :
   have h1 := ConcreteCategory.congr_hom
     (h.hom_eq_zero φ ModuleCat.intTorsionFreeClass_int ModuleCat.intTorsionClass_zmodTwo) (1 : ℤ)
   simp [φ] at h1
+
 /-- `(⊤, ⊤)` is not a torsion pair in `TauCeti.ExactStructure.abelian (ModuleCat.{0} ℤ)`. -/
 theorem not_isTorsionPair_abelian_top_top :
     ¬ IsTorsionPair (TauCeti.ExactStructure.abelian (ModuleCat.{0} ℤ))
@@ -773,16 +843,20 @@ universe u
 /-- `2`-torsion modules over `ZMod 6`: `2 • x = 0` for all `x`. -/
 @[expose] def zmodSixTwoTorsionClass : ObjectProperty (_root_.ModuleCat.{u} (ZMod 6)) :=
   fun M ↦ ∀ x : M, (2 : ZMod 6) • x = 0
+
 lemma zmodSixTwoTorsionClass_def (M : _root_.ModuleCat.{u} (ZMod 6)) :
     zmodSixTwoTorsionClass M = (∀ x : M, (2 : ZMod 6) • x = 0) := rfl
+
 @[grind =] lemma mem_zmodSixTwoTorsionClass_iff (M : _root_.ModuleCat.{u} (ZMod 6)) :
     zmodSixTwoTorsionClass M ↔ ∀ x : M, (2 : ZMod 6) • x = 0 := Iff.rfl
 
 /-- `3`-torsion modules over `ZMod 6`: `3 • x = 0` for all `x`. -/
 @[expose] def zmodSixThreeTorsionClass : ObjectProperty (_root_.ModuleCat.{u} (ZMod 6)) :=
   fun M ↦ ∀ x : M, (3 : ZMod 6) • x = 0
+
 lemma zmodSixThreeTorsionClass_def (M : _root_.ModuleCat.{u} (ZMod 6)) :
     zmodSixThreeTorsionClass M = (∀ x : M, (3 : ZMod 6) • x = 0) := rfl
+
 @[grind =] lemma mem_zmodSixThreeTorsionClass_iff (M : _root_.ModuleCat.{u} (ZMod 6)) :
     zmodSixThreeTorsionClass M ↔ ∀ x : M, (3 : ZMod 6) • x = 0 := Iff.rfl
 

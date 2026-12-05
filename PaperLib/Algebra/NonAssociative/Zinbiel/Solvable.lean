@@ -716,27 +716,35 @@ private lemma mulBilin_zinbiel {R : Type*} [CommRing R] (x y z : ℕ →₀ R) :
 section Explicit
 /-- Zero element of `DividedPowerZinbiel R`. -/
 noncomputable instance instZero (R : Type*) [CommRing R] : Zero (DividedPowerZinbiel R) := ⟨⟨0⟩⟩
+
 /-- `DividedPowerZinbiel R` is inhabited by `0`. -/
 noncomputable instance instInhabited (R : Type*) [CommRing R] : Inhabited (DividedPowerZinbiel R) :=
   ⟨0⟩
+
 /-- Coordinatewise addition on `DividedPowerZinbiel R`. -/
 noncomputable instance instAdd (R : Type*) [CommRing R] : Add (DividedPowerZinbiel R) :=
   ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 /-- Coordinatewise negation on `DividedPowerZinbiel R`. -/
 noncomputable instance instNeg (R : Type*) [CommRing R] : Neg (DividedPowerZinbiel R) :=
   ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 /-- Coordinatewise subtraction on `DividedPowerZinbiel R`. -/
 noncomputable instance instSub (R : Type*) [CommRing R] : Sub (DividedPowerZinbiel R) :=
   ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 /-- Natural-number scalar action on `DividedPowerZinbiel R`. -/
 noncomputable instance instSMulNat (R : Type*) [CommRing R] : SMul ℕ (DividedPowerZinbiel R) :=
   ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 /-- Integer scalar action on `DividedPowerZinbiel R`. -/
 noncomputable instance instSMulInt (R : Type*) [CommRing R] : SMul ℤ (DividedPowerZinbiel R) :=
   ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 /-- Coordinatewise `R`-scalar multiplication on `DividedPowerZinbiel R`. -/
 noncomputable instance instSMul (R : Type*) [CommRing R] : SMul R (DividedPowerZinbiel R) :=
   ⟨fun r x ↦ ⟨r • x.toFinsupp⟩⟩
+
 /-- Divided-power Zinbiel multiplication on `DividedPowerZinbiel R`. -/
 noncomputable instance instMul (R : Type*) [CommRing R] : Mul (DividedPowerZinbiel R) :=
   ⟨fun x y ↦ ⟨mulBilin R x.toFinsupp y.toFinsupp⟩⟩
@@ -916,30 +924,39 @@ section Explicit
 /-- Coercion from `TruncatedDividedPowerZinbiel R d` to coordinate functions `Fin d → R`. -/
 instance instCoeFun (R : Type*) (d : ℕ) [CommRing R] :
     CoeFun (TruncatedDividedPowerZinbiel R d) (fun _ ↦ Fin d → R) := ⟨toFun⟩
+
 /-- Zero element of `TruncatedDividedPowerZinbiel R d`. -/
 instance instZero (R : Type*) (d : ℕ) [CommRing R] :
     Zero (TruncatedDividedPowerZinbiel R d) := ⟨⟨0⟩⟩
+
 /-- `TruncatedDividedPowerZinbiel R d` is inhabited by `0`. -/
 instance instInhabited (R : Type*) (d : ℕ) [CommRing R] :
     Inhabited (TruncatedDividedPowerZinbiel R d) := ⟨0⟩
+
 /-- Coordinatewise addition on `TruncatedDividedPowerZinbiel R d`. -/
 instance instAdd (R : Type*) (d : ℕ) [CommRing R] : Add (TruncatedDividedPowerZinbiel R d) :=
   ⟨fun x y ↦ ⟨x.toFun + y.toFun⟩⟩
+
 /-- Coordinatewise negation on `TruncatedDividedPowerZinbiel R d`. -/
 instance instNeg (R : Type*) (d : ℕ) [CommRing R] : Neg (TruncatedDividedPowerZinbiel R d) :=
   ⟨fun x ↦ ⟨-x.toFun⟩⟩
+
 /-- Coordinatewise subtraction on `TruncatedDividedPowerZinbiel R d`. -/
 instance instSub (R : Type*) (d : ℕ) [CommRing R] : Sub (TruncatedDividedPowerZinbiel R d) :=
   ⟨fun x y ↦ ⟨x.toFun - y.toFun⟩⟩
+
 /-- Natural-number scalar action on `TruncatedDividedPowerZinbiel R d`. -/
 instance instSMulNat (R : Type*) (d : ℕ) [CommRing R] :
     SMul ℕ (TruncatedDividedPowerZinbiel R d) := ⟨fun n x ↦ ⟨n • x.toFun⟩⟩
+
 /-- Integer scalar action on `TruncatedDividedPowerZinbiel R d`. -/
 instance instSMulInt (R : Type*) (d : ℕ) [CommRing R] :
     SMul ℤ (TruncatedDividedPowerZinbiel R d) := ⟨fun n x ↦ ⟨n • x.toFun⟩⟩
+
 /-- Coordinatewise `R`-scalar multiplication on `TruncatedDividedPowerZinbiel R d`. -/
 instance instSMul (R : Type*) (d : ℕ) [CommRing R] : SMul R (TruncatedDividedPowerZinbiel R d) :=
   ⟨fun r x ↦ ⟨r • x.toFun⟩⟩
+
 /-- Truncated divided-power Zinbiel multiplication on `TruncatedDividedPowerZinbiel R d`. -/
 instance instMul (R : Type*) (d : ℕ) [CommRing R] :
     Mul (TruncatedDividedPowerZinbiel R d) where
@@ -1083,6 +1100,7 @@ variable {R : Type*} {d : ℕ} [CommRing R]
 /-- `TruncatedDividedPowerZinbiel R d` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (TruncatedDividedPowerZinbiel R d) :=
   Module.Free.of_basis (stdBasis R d)
+
 /-- `TruncatedDividedPowerZinbiel R d` is a finitely generated `R`-module. -/
 instance instModuleFinite : Module.Finite R (TruncatedDividedPowerZinbiel R d) :=
   Module.Finite.of_basis (stdBasis R d)

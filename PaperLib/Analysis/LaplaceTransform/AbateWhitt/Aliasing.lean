@@ -41,6 +41,7 @@ private lemma tendsto_setIntegral_Ioc_inv_succ {h : ℝ → ℝ} (hh : Integrabl
   refine (hc.integral_tendsto_of_countably_generated hh).congr fun N ↦ ?_
   rw [Measure.restrict_restrict measurableSet_Ioc,
     inter_eq_self_of_subset_left (Ioc_subset_Ioi_self.trans (Ioi_subset_Ioi (by positivity)))]
+
 private lemma abs_tsum_le_div_one_sub {F : ℕ → ℝ} {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hF : ∀ m, |F m| ≤ C * r ^ m) : |∑' m : ℕ, F m| ≤ C / (1 - r) := by
   have hsm : Summable (fun m : ℕ ↦ C * r ^ m) := (summable_geometric_of_lt_one hr0 hr1).mul_left C
@@ -48,13 +49,16 @@ private lemma abs_tsum_le_div_one_sub {F : ℕ → ℝ} {C r : ℝ} (hr0 : 0 ≤
   have hts := norm_tsum_le_tsum_norm (f := F) hsa; simp only [Real.norm_eq_abs] at hts
   exact (hts.trans (Summable.tsum_le_tsum hF hsa hsm)).trans_eq
     (by rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]; ring)
+
 private lemma hasDerivAt_exp_const_mul (c t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ exp (c * s)) (c * exp (c * t)) t :=
   (((hasDerivAt_id' t).const_mul c).exp).congr_deriv (by ring)
+
 private lemma hasDerivWithinAt_damped_of_hasDeriv_right {f : ℝ → ℝ} {σ d t : ℝ}
     (hderiv : HasDerivWithinAt f d (Ioi t) t) : HasDerivWithinAt (fun s : ℝ ↦ exp (-σ * s) * f s)
       (exp (-σ * t) * (d - σ * f t)) (Ioi t) t :=
   ((hasDerivAt_exp_const_mul (-σ) t).hasDerivWithinAt.mul hderiv).congr_deriv (by ring)
+
 private lemma damped_val_bound {f : ℝ → ℝ} {σ γ C t : ℝ} (ht : 0 < t)
     (hf : ∀ s > 0, |f s| ≤ C * exp (γ * s)) :
     |exp (-σ * t) * f t| ≤ max C 0 * exp (-(σ - γ) * t) := by
@@ -62,6 +66,7 @@ private lemma damped_val_bound {f : ℝ → ℝ} {σ γ C t : ℝ} (ht : 0 < t)
   exact (mul_le_mul_of_nonneg_left ((hf t ht).trans (mul_le_mul_of_nonneg_right
     (le_max_left C 0) (exp_nonneg _))) (exp_nonneg _)).trans_eq
     (by rw [mul_left_comm, ← exp_add]; congr 2; ring)
+
 private lemma damped_deriv_bound {f f' : ℝ → ℝ} {σ γ C C' t : ℝ} (ht : 0 < t)
     (hf : ∀ s > 0, |f s| ≤ C * exp (γ * s)) (hf' : ∀ s > 0, |f' s| ≤ C' * exp (γ * s)) :
     |exp (-σ * t) * (f' t - σ * f t)| ≤ (max C' 0 + |σ| * max C 0) * exp (-(σ - γ) * t) := by
@@ -139,6 +144,7 @@ private lemma aestronglyMeasurable_of_hasDeriv_right {f f' : ℝ → ℝ} (hcont
     refine (hslope.comp hnhds).congr fun n ↦ ?_
     have hn : (n : ℝ) + 1 ≠ 0 := by positivity
     simp only [Function.comp_apply, slope_def_field, s, dq]; field_simp [hn]; ring
+
 private lemma integrableOn_damped_deriv_of_hasDeriv_right {f f' : ℝ → ℝ} {a x γ C C' : ℝ}
     (hγ : γ < a / (2 * x)) (hcont : ContinuousOn f (Ioi 0))
     (hderiv : ∀ t > 0, HasDerivWithinAt f (f' t) (Ioi t) t)
@@ -274,6 +280,7 @@ private lemma integral_sin_mul_sin_two_mul {x : ℝ} (hx : 0 < x) (j k : ℕ) (h
   have hsum_ne : ((j : ℤ) + (k : ℤ)) ≠ 0 := by omega
   have hsub_iff : ((j : ℤ) - (k : ℤ)) = 0 ↔ j = k := by omega
   simp only [hsum_ne, ↓reduceIte, sub_zero, hsub_iff]; split_ifs <;> ring
+
 /-- Summability of `abateWhittTerm` under exponential bounds on $f$ and right-derivative $f'$. -/
 theorem summable_abateWhittTerm_of_hasDeriv_right {f f' : ℝ → ℝ} {a x γ C C' : ℝ}
     (hx : 0 < x) (hγ : γ < a / (2 * x)) (hcont : ContinuousOn f (Ioi 0))
@@ -547,6 +554,7 @@ theorem abateWhittDisc_sub_le_exp_div_of_bounded_hasDeriv_right {f f' : ℝ → 
 
 private lemma abs_exp_neg_mul_le (β t : ℝ) : |exp (-β * t)| ≤ 1 * exp (-β * t) := by
   rw [abs_of_pos (exp_pos _), one_mul]
+
 private lemma abs_neg_mul_exp_le (β t : ℝ) : |-β * exp (-β * t)| ≤ |β| * exp (-β * t) := by
   rw [abs_mul, abs_neg, abs_of_pos (exp_pos _)]
 

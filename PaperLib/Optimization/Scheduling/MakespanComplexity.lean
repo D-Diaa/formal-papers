@@ -212,52 +212,65 @@ private abbrev idB : List Bool → List Bool := id
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma ple {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma peq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pappend {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pcons {α αΓ : Type} {ea : α → List αΓ} {f : α → Bool} {g : α → List Bool}
     (hf : ComputableInPolyTime ea encodeBool f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ f x :: g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_cons
+
 private lemma pbinAdd {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binAdd (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binAdd
+
 private lemma pbinMul {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binMul (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binMul
+
 private lemma pbinLe {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ binLe (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binLe
+
 private lemma pbinOfU {α αΓ : Type} {ea : α → List αΓ} {f : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) :
     ComputableInPolyTime ea idB (fun x ↦ binOfUnary (f x)) :=
@@ -374,17 +387,22 @@ private lemma pbinDiv {α αΓ : Type} {ea : α → List αΓ} {f g : α → Lis
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binDiv (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binDiv
+
 private def binEq (a b : List Bool) : Bool := binLe a b && binLe b a
+
 @[simp] private lemma binEq_eq_decide (a b : List Bool) :
     binEq a b = decide (binVal a = binVal b) := by
   dsimp only [binEq]; rw [binLe_eq_decide, binLe_eq_decide]
   exact Bool.eq_iff_iff.mpr (by simp; omega)
+
 private lemma pbinEq {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea idB f) (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ binEq (f x) (g x)) :=
   (pbinLe hf hg).and (pbinLe hg hf)
+
 private def binSumLt {α : Type} (bound : α → ℕ) (f : α × ℕ → List Bool) (x : α) : List Bool :=
   iterUnary (fun p ↦ binAdd p.2 (f p.1)) (fun _ ↦ []) x (bound x)
+
 @[simp] private lemma binVal_binSumLt {α : Type} (bound : α → ℕ) (f : α × ℕ → List Bool) (x : α) :
     binVal (binSumLt bound f x) = ((List.range (bound x)).map fun i ↦ binVal (f (x, i))).sum := by
   dsimp only [binSumLt]
@@ -463,7 +481,9 @@ private lemma list_range_add (a b : ℕ) :
 
 private def delimBeforeBin (L : List Bool) (p : ℕ) : ℕ :=
   ((List.range p).filter fun q ↦ !(L.getD (2 * q) false)).length
+
 private def numItems (L : List Bool) : ℕ := delimBeforeBin L (L.length / 2)
+
 private def dBits (L : List Bool) (i : ℕ) : List Bool :=
   (List.range (L.length / 2)).flatMap fun p ↦
     if decide (delimBeforeBin L p = i) && L.getD (2 * p) false then [L.getD (2 * p + 1) false]
@@ -603,6 +623,7 @@ private lemma dBits_encodeBinaryNatList (ds : List ℕ) (i : ℕ) :
 
 private lemma phalfLen : ComputableInPolyTime idB unaryUnit (fun L ↦ L.length / 2) :=
   ((computableInPolyTime_length idB).prodMk (pconst 2)).comp computableInPolyTime_div_unary
+
 private lemma pdelimBeforeBin :
     ComputableInPolyTime (encodeProdList idB unaryUnit) unaryUnit
       (fun q ↦ delimBeforeBin q.1 q.2) := by
@@ -611,8 +632,10 @@ private lemma pdelimBeforeBin :
   have hq2 : ComputableInPolyTime enc2 unaryUnit Prod.snd := psnd
   exact ((psnd (ea := idB)).count_lt (pgetD hL2 (padd hq2 hq2)).not).of_eq fun q ↦ by
     simp [delimBeforeBin, two_mul]
+
 private lemma pnumItems : ComputableInPolyTime idB unaryUnit numItems :=
   ((computableInPolyTime_id idB).prodMk phalfLen).comp pdelimBeforeBin
+
 private lemma pdBits :
     ComputableInPolyTime (encodeProdList idB unaryUnit) idB (fun q ↦ dBits q.1 q.2) := by
   let enc1 := encodeProdList idB unaryUnit
@@ -1125,6 +1148,7 @@ theorem computableInPolyTime_partitionToUniformMakespan :
 
 private def unaryMinVal (bound : ℕ) (bs : List Bool) : ℕ :=
   ((List.range bound).filter fun r ↦ binLe (binOfUnary (r + 1)) bs).length
+
 private lemma unaryMinVal_eq (bound : ℕ) (bs : List Bool) :
     unaryMinVal bound bs = min bound (binVal bs) := by
   dsimp only [unaryMinVal]; induction bound with
@@ -1135,7 +1159,9 @@ private lemma unaryMinVal_eq (bound : ℕ) (bs : List Bool) :
     by_cases hle : k + 1 ≤ binVal bs <;> simp [hle] <;> omega
 
 private def mWord (L : List Bool) : ℕ := unaryMinVal (numItems L) (dBits L 0)
+
 private def nWord (L : List Bool) : ℕ := numItems L - 3 - mWord L
+
 private def machineJobSumBits (L w : List Bool) (i : ℕ) : List Bool :=
   binSumLt (fun p : (List Bool × List Bool) × ℕ ↦ nWord p.1.1)
     (fun r ↦ if binEq (dBits r.1.1.2 r.2) (binOfUnary r.1.2) then
@@ -1288,6 +1314,7 @@ private lemma pmWord : ComputableInPolyTime idB unaryUnit mWord := by
     ((computableInPolyTime_id idB).prodMk (pconst 0)).comp pdBits
   exact (pnumItems.count_lt (pbinLe (pbinOfU (padd psnd (pconst 1))) (pfst.comp hd0))).of_eq
     fun _ ↦ rfl
+
 private lemma pnWord : ComputableInPolyTime idB unaryUnit nWord :=
   psub (psub pnumItems (pconst 3)) pmWord
 

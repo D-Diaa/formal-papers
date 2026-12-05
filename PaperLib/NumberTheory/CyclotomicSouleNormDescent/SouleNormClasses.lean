@@ -438,6 +438,7 @@ noncomputable instance instMul : Mul (NormCompatibleUnitTower rs) :=
 
 @[simp] theorem unit_one (n : ℕ) (hn : 1 ≤ n) :
     (1 : NormCompatibleUnitTower rs).unit n hn = 1 := by rfl
+
 @[simp] theorem unit_mul (ε₁ ε₂ : NormCompatibleUnitTower rs) (n : ℕ) (hn : 1 ≤ n) :
     (ε₁ * ε₂).unit n hn = ε₁.unit n hn * ε₂.unit n hn := by rfl
 

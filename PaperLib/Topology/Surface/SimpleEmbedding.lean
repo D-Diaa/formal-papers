@@ -73,8 +73,10 @@ variable {Γ : SerreGraph.{u, v}} {Δ : SerreGraph.{w, x}}
 
 theorem map_src_symm (φ : Γ.Iso Δ) (d : Δ.E) :
     Γ.src (φ.equivE.symm d) = φ.equivV.symm (Δ.src d) := φ.symm.map_src d
+
 theorem map_rev_symm (φ : Γ.Iso Δ) (d : Δ.E) :
     φ.equivE.symm (Δ.rev d) = Γ.rev (φ.equivE.symm d) := φ.symm.map_rev d
+
 theorem map_tgt_symm (φ : Γ.Iso Δ) (d : Δ.E) :
     Γ.tgt (φ.equivE.symm d) = φ.equivV.symm (Δ.tgt d) := φ.symm.map_tgt d
 
@@ -92,7 +94,9 @@ theorem vertexDegree_eq (φ : Γ.Iso Δ) (v : Γ.V) :
       right_inv := fun d ↦ Subtype.ext (φ.equivE.apply_symm_apply d.1) }).symm
 
 theorem natCard_V_eq (φ : Γ.Iso Δ) : Nat.card Γ.V = Nat.card Δ.V := Nat.card_congr φ.equivV
+
 theorem natCard_E_eq (φ : Γ.Iso Δ) : Nat.card Γ.E = Nat.card Δ.E := Nat.card_congr φ.equivE
+
 theorem natCard_geomEdge_eq (φ : Γ.Iso Δ) : Nat.card Γ.GeomEdge = Nat.card Δ.GeomEdge :=
   Nat.card_congr φ.geomEdgeEquiv
 
@@ -121,8 +125,10 @@ def Iso.toSerreGraphIso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
 
 @[simp, grind =] theorem Iso.toSerreGraphIso_equivV {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : e.toSerreGraphIso.equivV = e.toEquiv := rfl
+
 @[simp, grind =] theorem Iso.toSerreGraphIso_equivE_fst {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (d : G.Dart) : (e.toSerreGraphIso.equivE d).fst = e d.fst := rfl
+
 @[simp, grind =] theorem Iso.toSerreGraphIso_equivE_snd {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (d : G.Dart) : (e.toSerreGraphIso.equivE d).snd = e d.snd := rfl
 
@@ -272,6 +278,7 @@ section TransportLemmas
 variable (S : SurfaceModel.{u, v, w}) (Γ : SerreGraph.{u', v'}) (φ : Γ.Iso S.graph)
 
 @[simp, grind =] theorem transportGraph_graph : (S.transportGraph Γ φ).graph = Γ := rfl
+
 @[simp, grind =] theorem transportGraph_sides (f : S.Face) :
     (S.transportGraph Γ φ).sides f = S.sides f := rfl
 
@@ -375,8 +382,10 @@ section ReindexLemmas
 variable (S : SurfaceModel.{u, v, w}) {F' : Type w'} (e : S.Face ≃ F')
 
 @[simp, grind =] theorem reindexFace_graph : (S.reindexFace e).graph = S.graph := rfl
+
 @[simp, grind =] theorem reindexFace_sides (f' : F') :
     (S.reindexFace e).sides f' = S.sides (e.symm f') := rfl
+
 /-- Reindexing faces preserves the side count of every dart. -/
 theorem reindexFace_sideCount (d : S.graph.E) :
     (S.reindexFace e).sideCount d = S.sideCount d := reindexFaceComplex_sideCount S e d
@@ -1250,9 +1259,11 @@ def completeGraph3Sphere : SurfaceModel.{0, 0, 0} :=
   ofCompleteGraphTriangles (n := 3) (by decide) [(0, 1, 2), (0, 2, 1)] (by decide) (by decide)
     (fun v ↦ match v with | 0 => [1, 2] | 1 => [0, 2] | 2 => [0, 1])
     (by decide) (by decide) (by decide)
+
 /-- The $K_3$ triangulation of the `2`-sphere is a closed surface model. -/
 theorem isClosed_completeGraph3Sphere : completeGraph3Sphere.IsClosed :=
   isClosed_ofCompleteGraphTriangles _ _ _ _ _ _ _ _
+
 @[simp, grind =] theorem eulerChar_completeGraph3Sphere : completeGraph3Sphere.eulerChar = 2 :=
   eulerChar_ofCompleteGraphTriangles_eq (by decide)
 
@@ -1263,9 +1274,11 @@ def completeGraph4Sphere : SurfaceModel.{0, 0, 0} :=
     (fun v ↦ match v with
       | 0 => [1, 3, 2] | 1 => [0, 3, 2] | 2 => [0, 3, 1] | 3 => [0, 2, 1])
     (by decide) (by decide) (by decide)
+
 /-- The $K_4$ triangulation of the `2`-sphere is a closed surface model. -/
 theorem isClosed_completeGraph4Sphere : completeGraph4Sphere.IsClosed :=
   isClosed_ofCompleteGraphTriangles _ _ _ _ _ _ _ _
+
 @[simp, grind =] theorem eulerChar_completeGraph4Sphere : completeGraph4Sphere.eulerChar = 2 :=
   eulerChar_ofCompleteGraphTriangles_eq (by decide)
 
@@ -1280,9 +1293,11 @@ def completeGraph6ProjectivePlane : SurfaceModel.{0, 0, 0} :=
       | 0 => [1, 2, 3, 4, 5] | 1 => [0, 2, 4, 3, 5] | 2 => [0, 1, 4, 5, 3]
       | 3 => [0, 2, 5, 1, 4] | 4 => [0, 3, 1, 2, 5] | 5 => [0, 4, 2, 3, 1])
     (by decide) (by decide) (by decide)
+
 /-- The $K_6$ triangulation of $\mathbb{RP}^2$ is a closed surface model. -/
 theorem isClosed_completeGraph6ProjectivePlane : completeGraph6ProjectivePlane.IsClosed :=
   isClosed_ofCompleteGraphTriangles _ _ _ _ _ _ _ _
+
 @[simp, grind =] theorem eulerChar_completeGraph6ProjectivePlane :
     completeGraph6ProjectivePlane.eulerChar = 1 :=
   eulerChar_ofCompleteGraphTriangles_eq (by decide)
@@ -1329,9 +1344,11 @@ def completeGraph7Torus : SurfaceModel.{0, 0, 0} :=
       | 3 => [0, 1, 4, 6, 5, 2] | 4 => [0, 5, 2, 1, 3, 6] | 5 => [0, 4, 2, 3, 6, 1]
       | 6 => [0, 2, 1, 5, 3, 4])
     (by decide) (by decide) (by decide)
+
 /-- The $K_7$ triangulation of the torus $T^2$ is a closed surface model. -/
 theorem isClosed_completeGraph7Torus : completeGraph7Torus.IsClosed :=
   isClosed_ofCompleteGraphTriangles _ _ _ _ _ _ _ _
+
 @[simp, grind =] theorem eulerChar_completeGraph7Torus : completeGraph7Torus.eulerChar = 0 :=
   eulerChar_ofCompleteGraphTriangles_eq (by decide)
 
@@ -1350,9 +1367,11 @@ def completeGraph9N5 : SurfaceModel.{0, 0, 0} :=
       | 6 => [0, 3, 5, 8, 7, 2, 1, 4] | 7 => [0, 8, 6, 2, 4, 3, 1, 5]
       | 8 => [0, 1, 2, 3, 4, 5, 6, 7])
     (by decide) (by decide) (by decide)
+
 /-- The $K_9$ triangulation of $N_5$ is a closed surface model. -/
 theorem isClosed_completeGraph9N5 : completeGraph9N5.IsClosed :=
   isClosed_ofCompleteGraphTriangles _ _ _ _ _ _ _ _
+
 @[simp, grind =] theorem eulerChar_completeGraph9N5 : completeGraph9N5.eulerChar = -3 :=
   eulerChar_ofCompleteGraphTriangles_eq (by decide)
 

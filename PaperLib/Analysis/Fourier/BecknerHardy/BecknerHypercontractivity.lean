@@ -65,6 +65,7 @@ theorem becknerConst_def (p : ℝ≥0∞) :
   rfl
 
 @[simp, grind =] theorem becknerRatio_one : becknerRatio 1 = 1 := by simp [becknerRatio_def]
+
 @[simp, grind =] theorem becknerRatio_top : becknerRatio ⊤ = 1 := by simp [becknerRatio_def]
 
 @[simp, grind =]
@@ -75,7 +76,9 @@ theorem becknerRatio_two : becknerRatio 2 = 1 := by
   exact div_self (by positivity)
 
 @[simp, grind =] theorem becknerConst_one : becknerConst 1 = 1 := by simp [becknerConst_def]
+
 @[simp, grind =] theorem becknerConst_top : becknerConst ⊤ = 1 := by simp [becknerConst_def]
+
 @[simp, grind =] theorem becknerConst_two : becknerConst 2 = 1 := by simp [becknerConst_def]
 
 private lemma conjExponent_lt_top_of_one_lt {p : ℝ≥0∞} (hp1 : 1 < p) : p.conjExponent < ⊤ :=

@@ -364,8 +364,11 @@ theorem planarOctagon_def :
     x ∈ planarOctagon ↔ |x 0| ≤ 2 ∧ |x 1| ≤ 2 ∧ |x 0 + x 1| ≤ 3 ∧ |x 0 - x 1| ≤ 3 := Iff.rfl
 
 private def octVec (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![a, b]
+
 private lemma octVec_zero (a b : ℝ) : octVec a b 0 = a := rfl
+
 private lemma octVec_one (a b : ℝ) : octVec a b 1 = b := rfl
+
 private lemma inner_octVec (x : EuclideanSpace ℝ (Fin 2)) (a b : ℝ) :
     ⟪x, octVec a b⟫ = x 0 * a + x 1 * b := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two, octVec, mul_comm]

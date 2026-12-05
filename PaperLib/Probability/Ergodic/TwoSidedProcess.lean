@@ -73,8 +73,10 @@ variable {α : Type*} [MeasurableSpace α]
 
 @[simp, grind =]
 lemma twoSidedShift_apply (x : ℤ → α) (i : ℤ) : twoSidedShift α x i = x (i + 1) := rfl
+
 @[simp, grind =]
 lemma twoSidedShift_symm_apply (x : ℤ → α) (i : ℤ) : (twoSidedShift α).symm x i = x (i - 1) := rfl
+
 @[simp, grind =]
 lemma twoSidedShift_iterate_apply (n : ℕ) (x : ℤ → α) (i : ℤ) :
     ((twoSidedShift α)^[n] x) i = x (i + n) := by
@@ -82,6 +84,7 @@ lemma twoSidedShift_iterate_apply (n : ℕ) (x : ℤ → α) (i : ℤ) :
   | zero => simp
   | succ k ih =>
     rw [Function.iterate_succ_apply, ih, twoSidedShift_apply]; exact congrArg x (by omega)
+
 @[simp, grind =]
 lemma twoSidedShift_symm_iterate_apply (n : ℕ) (x : ℤ → α) (i : ℤ) :
     (((twoSidedShift α).symm)^[n] x) i = x (i - n) := by
@@ -97,9 +100,11 @@ section ProcessShiftAndFactorDefs
 /-- Integer-lag shifted trajectory of `Z : ℤ → Ω → α`, mapping `(ω, i)` to `Z (i + k) ω`. -/
 @[expose] def twoSidedProcessShift {Ω α : Type*} (Z : ℤ → Ω → α) (k : ℤ) (ω : Ω) : ℤ → α :=
   fun i ↦ Z (i + k) ω
+
 /-- Definitional expansion of `twoSidedProcessShift`. -/
 lemma twoSidedProcessShift_def {Ω α : Type*} (Z : ℤ → Ω → α) (k : ℤ) :
     twoSidedProcessShift Z k = fun ω i ↦ Z (i + k) ω := rfl
+
 @[simp, grind =]
 lemma twoSidedProcessShift_apply {Ω α : Type*} (Z : ℤ → Ω → α) (k : ℤ) (ω : Ω) (i : ℤ) :
     twoSidedProcessShift Z k ω i = Z (i + k) ω := rfl
@@ -108,9 +113,11 @@ lemma twoSidedProcessShift_apply {Ω α : Type*} (Z : ℤ → Ω → α) (k : �
 `(i, ω)` by `Φ (twoSidedProcessShift Z i ω)`. -/
 @[expose] def twoSidedSlidingFactor {Ω α β : Type*} (Φ : (ℤ → α) → β) (Z : ℤ → Ω → α) :
     ℤ → Ω → β := fun i ω ↦ Φ (twoSidedProcessShift Z i ω)
+
 /-- Definitional expansion of `twoSidedSlidingFactor`. -/
 lemma twoSidedSlidingFactor_def {Ω α β : Type*} (Φ : (ℤ → α) → β) (Z : ℤ → Ω → α) :
     twoSidedSlidingFactor Φ Z = fun i ω ↦ Φ (twoSidedProcessShift Z i ω) := rfl
+
 @[simp, grind =]
 lemma twoSidedSlidingFactor_apply {Ω α β : Type*} (Φ : (ℤ → α) → β) (Z : ℤ → Ω → α)
     (i : ℤ) (ω : Ω) : twoSidedSlidingFactor Φ Z i ω = Φ (twoSidedProcessShift Z i ω) := rfl
@@ -124,12 +131,15 @@ variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 /-- Pushforward trajectory law of a two-sided process `Z : ℤ → Ω → α` on `ℤ → α` under `μ`. -/
 @[expose] noncomputable def twoSidedPathLaw (μ : Measure Ω) (Z : ℤ → Ω → α) : Measure (ℤ → α) :=
   μ.map (fun ω i ↦ Z i ω)
+
 /-- Definitional expansion of `twoSidedPathLaw`. -/
 lemma twoSidedPathLaw_def (μ : Measure Ω) (Z : ℤ → Ω → α) :
     twoSidedPathLaw μ Z = μ.map (fun ω i ↦ Z i ω) := rfl
+
 /-- `twoSidedPathLaw μ Z` is a finite measure whenever `μ` is finite. -/
 instance instIsFiniteMeasureTwoSidedPathLaw (μ : Measure Ω) [IsFiniteMeasure μ] (Z : ℤ → Ω → α) :
     IsFiniteMeasure (twoSidedPathLaw μ Z) := by rw [twoSidedPathLaw_def]; infer_instance
+
 /-- `twoSidedPathLaw μ Z` is a probability measure whenever `μ` is a probability measure. -/
 instance instIsProbabilityMeasureTwoSidedPathLaw (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Z : ℤ → Ω → α) : IsProbabilityMeasure (twoSidedPathLaw μ Z) := by
@@ -153,11 +163,13 @@ coordinate `Z i` is `μ`-a.e. measurable and `twoSidedShift α` preserves `twoSi
 @[expose] def IsTwoSidedStationaryProcess (Z : ℤ → Ω → α) (μ : Measure Ω) : Prop :=
   (∀ i : ℤ, AEMeasurable (Z i) μ) ∧
     MeasurePreserving (twoSidedShift α) (twoSidedPathLaw μ Z) (twoSidedPathLaw μ Z)
+
 /-- Definitional expansion of `IsTwoSidedStationaryProcess`. -/
 lemma isTwoSidedStationaryProcess_def (Z : ℤ → Ω → α) (μ : Measure Ω) :
     IsTwoSidedStationaryProcess Z μ =
       ((∀ i : ℤ, AEMeasurable (Z i) μ) ∧
         MeasurePreserving (twoSidedShift α) (twoSidedPathLaw μ Z) (twoSidedPathLaw μ Z)) := rfl
+
 @[simp, grind =]
 lemma isTwoSidedStationaryProcess_iff {Z : ℤ → Ω → α} {μ : Measure Ω} :
     IsTwoSidedStationaryProcess Z μ ↔
@@ -168,10 +180,12 @@ lemma isTwoSidedStationaryProcess_iff {Z : ℤ → Ω → α} {μ : Measure Ω} 
 is `μ`-a.e. measurable and `twoSidedShift α` is ergodic with respect to `twoSidedPathLaw μ Z`. -/
 @[expose] def IsTwoSidedErgodicProcess (Z : ℤ → Ω → α) (μ : Measure Ω) : Prop :=
   (∀ i : ℤ, AEMeasurable (Z i) μ) ∧ Ergodic (twoSidedShift α) (twoSidedPathLaw μ Z)
+
 /-- Definitional expansion of `IsTwoSidedErgodicProcess`. -/
 lemma isTwoSidedErgodicProcess_def (Z : ℤ → Ω → α) (μ : Measure Ω) :
     IsTwoSidedErgodicProcess Z μ =
       ((∀ i : ℤ, AEMeasurable (Z i) μ) ∧ Ergodic (twoSidedShift α) (twoSidedPathLaw μ Z)) := rfl
+
 @[simp, grind =]
 lemma isTwoSidedErgodicProcess_iff {Z : ℤ → Ω → α} {μ : Measure Ω} :
     IsTwoSidedErgodicProcess Z μ ↔
@@ -184,23 +198,28 @@ variable {μ : Measure Ω} {Z W : ℤ → Ω → α}
 /-- Coordinatewise `μ`-a.e. measurability of a two-sided strictly stationary process. -/
 theorem IsTwoSidedStationaryProcess.aemeasurable (hZ : IsTwoSidedStationaryProcess Z μ) (i : ℤ) :
     AEMeasurable (Z i) μ := hZ.1 i
+
 /-- Trajectory-map `μ`-a.e. measurability of a two-sided strictly stationary process. -/
 theorem IsTwoSidedStationaryProcess.aemeasurable_path (hZ : IsTwoSidedStationaryProcess Z μ) :
     AEMeasurable (fun ω i ↦ Z i ω) μ := AEMeasurable.of_eval hZ.1
+
 /-- Forward shift invariance of `twoSidedPathLaw μ Z`. -/
 theorem IsTwoSidedStationaryProcess.measurePreserving_twoSidedShift
     (hZ : IsTwoSidedStationaryProcess Z μ) :
     MeasurePreserving (twoSidedShift α) (twoSidedPathLaw μ Z) (twoSidedPathLaw μ Z) := hZ.2
+
 /-- Inverse shift invariance of `twoSidedPathLaw μ Z`. -/
 theorem IsTwoSidedStationaryProcess.measurePreserving_twoSidedShift_symm
     (hZ : IsTwoSidedStationaryProcess Z μ) :
     MeasurePreserving (twoSidedShift α).symm (twoSidedPathLaw μ Z) (twoSidedPathLaw μ Z) :=
   hZ.2.symm (twoSidedShift α)
+
 /-- Every forward iterate `(twoSidedShift α)^[n]` preserves `twoSidedPathLaw μ Z`. -/
 theorem IsTwoSidedStationaryProcess.measurePreserving_twoSidedShift_iterate
     (hZ : IsTwoSidedStationaryProcess Z μ) (n : ℕ) :
     MeasurePreserving ((twoSidedShift α)^[n]) (twoSidedPathLaw μ Z) (twoSidedPathLaw μ Z) :=
   hZ.2.iterate n
+
 /-- Every inverse iterate `((twoSidedShift α).symm)^[n]` preserves `twoSidedPathLaw μ Z`. -/
 theorem IsTwoSidedStationaryProcess.measurePreserving_twoSidedShift_symm_iterate
     (hZ : IsTwoSidedStationaryProcess Z μ) (n : ℕ) :
@@ -210,30 +229,38 @@ theorem IsTwoSidedStationaryProcess.measurePreserving_twoSidedShift_symm_iterate
 /-- Coordinatewise `μ`-a.e. measurability of a two-sided ergodic process. -/
 theorem IsTwoSidedErgodicProcess.aemeasurable (hZ : IsTwoSidedErgodicProcess Z μ) (i : ℤ) :
     AEMeasurable (Z i) μ := hZ.1 i
+
 /-- Trajectory-map `μ`-a.e. measurability of a two-sided ergodic process. -/
 theorem IsTwoSidedErgodicProcess.aemeasurable_path (hZ : IsTwoSidedErgodicProcess Z μ) :
     AEMeasurable (fun ω i ↦ Z i ω) μ := AEMeasurable.of_eval hZ.1
+
 /-- Ergodicity of `twoSidedShift α` on `twoSidedPathLaw μ Z`. -/
 theorem IsTwoSidedErgodicProcess.ergodic_twoSidedShift (hZ : IsTwoSidedErgodicProcess Z μ) :
     Ergodic (twoSidedShift α) (twoSidedPathLaw μ Z) := hZ.2
+
 /-- Ergodicity of `(twoSidedShift α).symm` on `twoSidedPathLaw μ Z`. -/
 theorem IsTwoSidedErgodicProcess.ergodic_twoSidedShift_symm (hZ : IsTwoSidedErgodicProcess Z μ) :
     Ergodic (twoSidedShift α).symm (twoSidedPathLaw μ Z) := hZ.2.symm
+
 /-- Every two-sided ergodic process is two-sided strictly stationary. -/
 theorem IsTwoSidedErgodicProcess.isTwoSidedStationaryProcess (hZ : IsTwoSidedErgodicProcess Z μ) :
     IsTwoSidedStationaryProcess Z μ := ⟨hZ.1, hZ.2.toMeasurePreserving⟩
+
 /-- Two-sided strict stationarity is invariant under coordinatewise `μ`-a.e. modification. -/
 theorem IsTwoSidedStationaryProcess.congr_ae (hZ : IsTwoSidedStationaryProcess Z μ)
     (hZW : ∀ i : ℤ, Z i =ᵐ[μ] W i) : IsTwoSidedStationaryProcess W μ :=
   ⟨fun i ↦ (hZ.1 i).congr (hZW i), twoSidedPathLaw_congr hZW ▸ hZ.2⟩
+
 /-- Coordinatewise `μ`-a.e. equal processes are simultaneously two-sided strictly stationary. -/
 theorem isTwoSidedStationaryProcess_congr_ae (hZW : ∀ i : ℤ, Z i =ᵐ[μ] W i) :
     IsTwoSidedStationaryProcess Z μ ↔ IsTwoSidedStationaryProcess W μ :=
   ⟨fun h ↦ h.congr_ae hZW, fun h ↦ h.congr_ae fun i ↦ (hZW i).symm⟩
+
 /-- Two-sided ergodicity is invariant under coordinatewise `μ`-a.e. modification. -/
 theorem IsTwoSidedErgodicProcess.congr_ae (hZ : IsTwoSidedErgodicProcess Z μ)
     (hZW : ∀ i : ℤ, Z i =ᵐ[μ] W i) : IsTwoSidedErgodicProcess W μ :=
   ⟨fun i ↦ (hZ.1 i).congr (hZW i), twoSidedPathLaw_congr hZW ▸ hZ.2⟩
+
 /-- Coordinatewise `μ`-a.e. equal processes are simultaneously two-sided ergodic. -/
 theorem isTwoSidedErgodicProcess_congr_ae (hZW : ∀ i : ℤ, Z i =ᵐ[μ] W i) :
     IsTwoSidedErgodicProcess Z μ ↔ IsTwoSidedErgodicProcess W μ :=
@@ -268,6 +295,7 @@ theorem IsTwoSidedStationaryProcess.shift_int (hZ : IsTwoSidedStationaryProcess 
   refine ⟨fun i ↦ hZ.aemeasurable (i + k), ?_⟩
   rw [twoSidedPathLaw_def, ← twoSidedProcessShift_def, hZ.map_twoSidedProcessShift_eq k]
   exact hZ.measurePreserving_twoSidedShift
+
 /-- Integer time translation `i ↦ Z (i + k) ω` preserves `IsTwoSidedErgodicProcess`. -/
 theorem IsTwoSidedErgodicProcess.shift_int (hZ : IsTwoSidedErgodicProcess Z μ) (k : ℤ) :
     IsTwoSidedErgodicProcess (fun i ω ↦ Z (i + k) ω) μ := by
@@ -307,10 +335,12 @@ theorem IsTwoSidedStationaryProcess.reflect_sub (hZ : IsTwoSidedStationaryProces
   refine ⟨fun i ↦ hZ.aemeasurable (k - i), ?_⟩
   rw [twoSidedPathLaw_reflect_sub hZ.aemeasurable_path k, twoSidedShift_eq_conj_reflect k]
   exact (hR.comp hZ.measurePreserving_twoSidedShift_symm).comp (hR.symm R)
+
 /-- Time reversal `i ↦ Z (-i) ω` preserves `IsTwoSidedStationaryProcess`. -/
 theorem IsTwoSidedStationaryProcess.reflect (hZ : IsTwoSidedStationaryProcess Z μ) :
     IsTwoSidedStationaryProcess (fun i ω ↦ Z (-i) ω) μ := by
   simpa only [zero_sub] using hZ.reflect_sub 0
+
 /-- Reflecting time around `k : ℤ` (`i ↦ Z (k - i) ω`) preserves `IsTwoSidedErgodicProcess`. -/
 theorem IsTwoSidedErgodicProcess.reflect_sub (hZ : IsTwoSidedErgodicProcess Z μ) (k : ℤ) :
     IsTwoSidedErgodicProcess (fun i ω ↦ Z (k - i) ω) μ := by
@@ -320,6 +350,7 @@ theorem IsTwoSidedErgodicProcess.reflect_sub (hZ : IsTwoSidedErgodicProcess Z μ
   refine ⟨fun i ↦ hZ.aemeasurable (k - i), ?_⟩
   rw [twoSidedPathLaw_reflect_sub hZ.aemeasurable_path k, twoSidedShift_eq_conj_reflect k]
   exact hR.ergodic_conjugate_iff.mpr hZ.ergodic_twoSidedShift_symm
+
 /-- Time reversal `i ↦ Z (-i) ω` preserves `IsTwoSidedErgodicProcess`. -/
 theorem IsTwoSidedErgodicProcess.reflect (hZ : IsTwoSidedErgodicProcess Z μ) :
     IsTwoSidedErgodicProcess (fun i ω ↦ Z (-i) ω) μ := by
@@ -343,11 +374,13 @@ theorem IsTwoSidedStationaryProcess.identDistrib_coord (hZ : IsTwoSidedStationar
 omit [MeasurableSpace Ω] in
 private lemma measurable_nonnegProj : Measurable (fun (x : ℤ → α) (n : ℕ) ↦ x n) :=
   Measurable.of_eval fun n ↦ measurable_pi_apply (n : ℤ)
+
 private lemma pathLaw_nonneg_eq_map_twoSidedPathLaw (hZ : AEMeasurable (fun ω i ↦ Z i ω) μ) :
     TauCeti.Probability.pathLaw μ (fun n : ℕ ↦ Z n) =
       (twoSidedPathLaw μ Z).map (fun (x : ℤ → α) (n : ℕ) ↦ x n) := by
   rw [TauCeti.Probability.pathLaw_def, twoSidedPathLaw_def,
     AEMeasurable.map_map_of_aemeasurable measurable_nonnegProj.aemeasurable hZ]; rfl
+
 omit [MeasurableSpace Ω] in
 private lemma semiconj_nonnegProj_twoSidedShift :
     Semiconj (fun (x : ℤ → α) (n : ℕ) ↦ x n) (twoSidedShift α) (TauCeti.Probability.shift α) := by
@@ -362,15 +395,18 @@ theorem IsTwoSidedStationaryProcess.toOneSided_zero (hZ : IsTwoSidedStationaryPr
   exact (⟨measurable_nonnegProj, rfl⟩ : MeasurePreserving _ _ _).of_semiconj
     hZ.measurePreserving_twoSidedShift semiconj_nonnegProj_twoSidedShift
     TauCeti.Probability.measurable_shift
+
 /-- Forward one-sided restriction `n ↦ Z (k + n)` (`k : ℤ`) of a two-sided strictly stationary
 process is strictly stationary. -/
 theorem IsTwoSidedStationaryProcess.toOneSided (hZ : IsTwoSidedStationaryProcess Z μ) (k : ℤ) :
     IsStationaryProcess (fun n : ℕ ↦ Z (k + n)) μ := by
   simpa only [add_comm _ k] using (hZ.shift_int k).toOneSided_zero
+
 /-- Backward one-sided restriction `n ↦ Z (k - n)` (`k : ℤ`) of a two-sided strictly stationary
 process is strictly stationary. -/
 theorem IsTwoSidedStationaryProcess.toOneSided_sub (hZ : IsTwoSidedStationaryProcess Z μ) (k : ℤ) :
     IsStationaryProcess (fun n : ℕ ↦ Z (k - n)) μ := (hZ.reflect_sub k).toOneSided_zero
+
 /-- Backward one-sided restriction `n ↦ Z (-n)` of a two-sided strictly stationary process is
 strictly stationary. -/
 theorem IsTwoSidedStationaryProcess.toOneSided_neg (hZ : IsTwoSidedStationaryProcess Z μ) :
@@ -383,15 +419,18 @@ theorem IsTwoSidedErgodicProcess.toOneSided_zero (hZ : IsTwoSidedErgodicProcess 
   rw [pathLaw_nonneg_eq_map_twoSidedPathLaw hZ.aemeasurable_path]
   exact (⟨measurable_nonnegProj, rfl⟩ : MeasurePreserving _ _ _).ergodic_of_ergodic_semiconj
     hZ.ergodic_twoSidedShift TauCeti.Probability.measurable_shift semiconj_nonnegProj_twoSidedShift
+
 /-- Forward one-sided restriction `n ↦ Z (k + n)` (`k : ℤ`) of a two-sided ergodic process is
 one-sided ergodic. -/
 theorem IsTwoSidedErgodicProcess.toOneSided (hZ : IsTwoSidedErgodicProcess Z μ) (k : ℤ) :
     IsErgodicProcess (fun n : ℕ ↦ Z (k + n)) μ := by
   simpa only [add_comm _ k] using (hZ.shift_int k).toOneSided_zero
+
 /-- Backward one-sided restriction `n ↦ Z (k - n)` (`k : ℤ`) of a two-sided ergodic process is
 one-sided ergodic. -/
 theorem IsTwoSidedErgodicProcess.toOneSided_sub (hZ : IsTwoSidedErgodicProcess Z μ) (k : ℤ) :
     IsErgodicProcess (fun n : ℕ ↦ Z (k - n)) μ := (hZ.reflect_sub k).toOneSided_zero
+
 /-- Backward one-sided restriction `n ↦ Z (-n)` of a two-sided ergodic process is one-sided
 ergodic. -/
 theorem IsTwoSidedErgodicProcess.toOneSided_neg (hZ : IsTwoSidedErgodicProcess Z μ) :
@@ -411,6 +450,7 @@ theorem IsTwoSidedStationaryProcess.integrable_iff {E : Type*} [MeasurableSpace 
     [NormedAddCommGroup E] [BorelSpace E] {Z : ℤ → Ω → E} (hZ : IsTwoSidedStationaryProcess Z μ)
     (i j : ℤ) : Integrable (Z i) μ ↔ Integrable (Z j) μ :=
   (hZ.identDistrib_coord i j).integrable_iff
+
 /-- Bochner expectations of coordinates of a two-sided strictly stationary real-normed-space
 process coincide across `i, j : ℤ`. -/
 theorem IsTwoSidedStationaryProcess.integral_eq {E : Type*} [MeasurableSpace E]
@@ -424,6 +464,7 @@ omit [MeasurableSpace Ω] in
 private lemma measurable_twoSidedFactorCode {Φ : (ℤ → α) → β} (hΦ : Measurable Φ) :
     Measurable (fun (x : ℤ → α) (i : ℤ) ↦ Φ (fun j ↦ x (j + i))) :=
   Measurable.of_eval fun i ↦ hΦ.comp (Measurable.of_eval fun j ↦ measurable_pi_apply (j + i))
+
 private lemma twoSidedPathLaw_twoSidedSlidingFactor_eq {Z : ℤ → Ω → α}
     (hZ : AEMeasurable (fun ω k ↦ Z k ω) μ) {Φ : (ℤ → α) → β} (hΦ : Measurable Φ) :
     twoSidedPathLaw μ (twoSidedSlidingFactor Φ Z) =
@@ -442,6 +483,7 @@ theorem IsTwoSidedStationaryProcess.twoSidedSlidingFactor {Z : ℤ → Ω → α
   refine (⟨hΨ, rfl⟩ : MeasurePreserving Ψ _ _).of_semiconj hZ.measurePreserving_twoSidedShift
     (fun x ↦ ?_) (twoSidedShift β).measurable
   ext i; simp [Ψ, add_assoc]
+
 /-- Measurable two-sided sliding-block factor codings preserve `IsTwoSidedErgodicProcess`. -/
 theorem IsTwoSidedErgodicProcess.twoSidedSlidingFactor {Z : ℤ → Ω → α}
     (hZ : IsTwoSidedErgodicProcess Z μ) {Φ : (ℤ → α) → β} (hΦ : Measurable Φ) :
@@ -452,6 +494,7 @@ theorem IsTwoSidedErgodicProcess.twoSidedSlidingFactor {Z : ℤ → Ω → α}
   refine (⟨measurable_twoSidedFactorCode hΦ, rfl⟩ : MeasurePreserving Ψ _ _
     ).ergodic_of_ergodic_semiconj hZ.ergodic_twoSidedShift (twoSidedShift β).measurable fun x ↦ ?_
   ext i; simp [Ψ, add_assoc]
+
 /-- Instantaneous measurable codings `i ↦ φ (Z i ω)` preserve `IsTwoSidedStationaryProcess`. -/
 theorem IsTwoSidedStationaryProcess.comp_measurable {Z : ℤ → Ω → α}
     (hZ : IsTwoSidedStationaryProcess Z μ) {φ : α → β} (hφ : Measurable φ) :
@@ -459,6 +502,7 @@ theorem IsTwoSidedStationaryProcess.comp_measurable {Z : ℤ → Ω → α}
   have h := hZ.twoSidedSlidingFactor (hφ.comp (measurable_pi_apply 0))
   rwa [show ProbabilityTheory.twoSidedSlidingFactor (φ ∘ fun x : ℤ → α ↦ x 0) Z =
     fun i ω ↦ φ (Z i ω) by ext i ω; simp] at h
+
 /-- Instantaneous measurable codings `i ↦ φ (Z i ω)` preserve `IsTwoSidedErgodicProcess`. -/
 theorem IsTwoSidedErgodicProcess.comp_measurable {Z : ℤ → Ω → α}
     (hZ : IsTwoSidedErgodicProcess Z μ) {φ : α → β} (hφ : Measurable φ) :
@@ -569,6 +613,7 @@ variable {Ω : Type*} {α : Type u} [MeasurableSpace Ω] [MeasurableSpace α] [S
 private def bilateralToTwoSidedPath :
     BilateralExtension (TauCeti.Probability.shift α) → (ℤ → α) :=
   fun x i ↦ bilateralProj (TauCeti.Probability.shift α) i x 0
+
 omit [StandardBorelSpace α] in
 private lemma measurable_bilateralToTwoSidedPath :
     Measurable (bilateralToTwoSidedPath (α := α)) :=
@@ -657,6 +702,7 @@ private lemma aestronglyMeasurable_eval_zero_pathLaw {X : ℕ → Ω → α}
   rw [TauCeti.Probability.pathLaw_def]
   exact (ae_map_iff hpath (hF_meas isClosed_closure.measurableSet)).mpr
     (ht_ae.mono fun _ hω ↦ subset_closure hω)
+
 private lemma integrable_bochner_eval_zero_pathLaw {X : ℕ → Ω → α}
     (hpath : AEMeasurable (fun ω k ↦ X k ω) μ) {f : α → E} (hf : Measurable f)
     (hf_int : Integrable (fun ω ↦ f (X 0 ω)) μ) :
@@ -688,12 +734,14 @@ theorem IsErgodicProcess.ae_tendsto_bochner_cesaro_integral [MeasurableSpace α]
   filter_upwards [ae_of_ae_map hpath hae_path] with ω hω
   simpa only [birkhoffAverage, birkhoffSum, TauCeti.Probability.shift_iterate_apply, zero_add]
     using hω
+
 /-- Identity specialization of `IsErgodicProcess.ae_tendsto_bochner_cesaro_integral` for a
 Banach-valued ergodic process `X : ℕ → Ω → E` with `Integrable (X 0) μ`. -/
 theorem IsErgodicProcess.ae_tendsto_bochner_cesaro_id {X : ℕ → Ω → E}
     (hX : IsErgodicProcess X μ) (hX0 : Integrable (X 0) μ) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.range n, X k ω) atTop
       (𝓝 (∫ ω', X 0 ω' ∂μ)) := hX.ae_tendsto_bochner_cesaro_integral measurable_id hX0
+
 /-- $1$-indexed Cesàro strong law `(n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, X k ω → ∫ ω', X 0 ω' ∂μ`
 `μ`-a.e. for a Banach-valued one-sided ergodic process `X : ℕ → Ω → E`. -/
 theorem IsErgodicProcess.ae_tendsto_bochner_cesaro_Icc {X : ℕ → Ω → E}
@@ -714,6 +762,7 @@ theorem IsErgodicProcess.ae_tendsto_bochner_cesaro_Icc {X : ℕ → Ω → E}
       fun ⟨j, hj, hjk⟩ ↦ by change j + 1 = k at hjk; omega⟩
   rw [hIcc, Finset.sum_map]
   exact Finset.sum_congr rfl fun k _ ↦ by simp [Y, succEmb]
+
 /-- Forward Cesàro strong law `(n : ℝ)⁻¹ • ∑ k ∈ Finset.range n, f (Z k ω) → ∫ ω', f (Z 0 ω') ∂μ`
 `μ`-a.e. for a two-sided ergodic process `Z : ℤ → Ω → α`. -/
 theorem IsTwoSidedErgodicProcess.ae_tendsto_bochner_cesaro_integral [MeasurableSpace α]
@@ -722,12 +771,14 @@ theorem IsTwoSidedErgodicProcess.ae_tendsto_bochner_cesaro_integral [MeasurableS
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.range n, f (Z k ω)) atTop
       (𝓝 (∫ ω', f (Z 0 ω') ∂μ)) :=
   hZ.toOneSided_zero.ae_tendsto_bochner_cesaro_integral hf hf_int
+
 /-- Identity forward Cesàro strong law for a Banach-valued two-sided ergodic process
 `Z : ℤ → Ω → E`. -/
 theorem IsTwoSidedErgodicProcess.ae_tendsto_bochner_cesaro_id {Z : ℤ → Ω → E}
     (hZ : IsTwoSidedErgodicProcess Z μ) (hZ0 : Integrable (Z 0) μ) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.range n, Z k ω) atTop
       (𝓝 (∫ ω', Z 0 ω' ∂μ)) := hZ.toOneSided_zero.ae_tendsto_bochner_cesaro_id hZ0
+
 /-- $1$-indexed forward Cesàro strong law
 `(n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, Z k ω → ∫ ω', Z 0 ω' ∂μ` `μ`-a.e. for a Banach-valued
 two-sided ergodic process `Z : ℤ → Ω → E`. -/
@@ -735,6 +786,7 @@ theorem IsTwoSidedErgodicProcess.ae_tendsto_bochner_cesaro_Icc {Z : ℤ → Ω �
     (hZ : IsTwoSidedErgodicProcess Z μ) (hZ0 : Integrable (Z 0) μ) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, Z k ω) atTop
       (𝓝 (∫ ω', Z 0 ω' ∂μ)) := hZ.toOneSided_zero.ae_tendsto_bochner_cesaro_Icc hZ0
+
 /-- $1$-indexed backward Cesàro strong law
 `(n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, Z (-(k : ℤ)) ω → ∫ ω', Z 0 ω' ∂μ` `μ`-a.e. for a Banach-valued
 two-sided ergodic process `Z : ℤ → Ω → E`. -/
@@ -771,6 +823,7 @@ private lemma toReal_max_coe_neg_eq_posPart_sub {x : EReal} (hx : x ≠ ⊤) {K 
       · rw [max_eq_right hrK.le, min_eq_right (ENNReal.ofReal_le_ofReal (by linarith)),
           ENNReal.toReal_ofReal hK]
   | top => exact (hx rfl).elim
+
 private lemma truncatedCocycle_zero_eq_posPart {Ω : Type*} {F : ℕ → Ω → EReal} {n : ℕ} {ω : Ω}
     (hnt : F n ω ≠ ⊤) : truncatedCocycle F 0 n ω = max (F n ω).toReal 0 := by
   simpa using toReal_max_coe_neg_eq_posPart_sub hnt le_rfl
@@ -905,11 +958,13 @@ theorem isTwoSidedErgodicProcess_coinFlip :
   ⟨fun i ↦ (measurable_pi_apply i).aemeasurable, by
     rw [twoSidedPathLaw_coord]
     exact Measure.ergodic_twoSidedShift_infinitePi_const uniformBoolMeasure⟩
+
 /-- The fair-coin coordinate process on `ℤ → Bool` is two-sided strictly stationary. -/
 theorem isTwoSidedStationaryProcess_coinFlip :
     IsTwoSidedStationaryProcess (fun i (ω : ℤ → Bool) ↦ ω i)
       (Measure.infinitePi fun _ : ℤ ↦ uniformBoolMeasure) :=
   isTwoSidedErgodicProcess_coinFlip.isTwoSidedStationaryProcess
+
 /-- Under `uniformBoolMeasure` on `Bool`, the constant-trajectory process `fun _ b ↦ b` is
 two-sided strictly stationary. -/
 theorem isTwoSidedStationaryProcess_constBool :
@@ -917,11 +972,13 @@ theorem isTwoSidedStationaryProcess_constBool :
   refine ⟨fun _ ↦ measurable_id.aemeasurable, (twoSidedShift Bool).measurable, ?_⟩
   rw [twoSidedPathLaw_def, Measure.map_map (twoSidedShift Bool).measurable
     (f := fun (b : Bool) (_ : ℤ) ↦ b) (Measurable.of_eval fun _ ↦ measurable_id)]; rfl
+
 /-- Under `uniformBoolMeasure` on `Bool`, the constant-trajectory process `fun _ b ↦ b` is *not*
 two-sided ergodic. -/
 theorem not_isTwoSidedErgodicProcess_constBool :
     ¬ IsTwoSidedErgodicProcess (fun (_ : ℤ) (b : Bool) ↦ b) uniformBoolMeasure :=
   fun herg ↦ not_isErgodicProcess_constBool herg.toOneSided_zero
+
 /-- Nontrivial positive witness for `IsTwoSidedErgodicProcess` on `(ℤ → Bool, Bool)`. -/
 theorem exists_nontrivial_isTwoSidedErgodicProcess :
     ∃ (μ : Measure (ℤ → Bool)) (Z : ℤ → (ℤ → Bool) → Bool),

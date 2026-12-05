@@ -146,6 +146,7 @@ abbrev ofFree (F : QuadraticFormSpace I) : ProjQuadraticSpace I where
 
 theorem ofFree_mod (F : QuadraticFormSpace I) :
     (ofFree F).mod = ProjModule.free R F.rank := rfl
+
 theorem ofFree_psi (F : QuadraticFormSpace I) : (ofFree F).psi = F.psi := rfl
 
 /-- Full and faithful lifting of free isometries along `ofFree`. -/
@@ -278,6 +279,7 @@ abbrev orthSum (P Q : ProjQuadraticSpace I) : ProjQuadraticSpace I where
 
 theorem orthSum_mod (P Q : ProjQuadraticSpace I) :
     (P.orthSum Q).mod = P.mod.directSum Q.mod := rfl
+
 theorem orthSum_psi (P Q : ProjQuadraticSpace I) :
     (P.orthSum Q).psi =
       Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks P.psi 0 0 Q.psi) := rfl
@@ -493,6 +495,7 @@ abbrev projHyperbolic {R : Type u} [Ring R] (I : RingWithInvolution R)
 
 theorem projHyperbolic_mod {R : Type u} [Ring R] (I : RingWithInvolution R)
     (Q : ProjModule R) : (projHyperbolic I Q).mod = Q.directSum (Q.dual I) := rfl
+
 theorem projHyperbolic_psi {R : Type u} [Ring R] (I : RingWithInvolution R)
     (Q : ProjModule R) :
     (projHyperbolic I Q).psi = Matrix.reindex finSumFinEquiv finSumFinEquiv

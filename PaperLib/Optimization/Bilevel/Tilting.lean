@@ -44,8 +44,10 @@ variable {ι : Type*}
 /-- The face of `S ⊆ ℝ^ι × ℝ` induced by `α ⬝ᵥ x + γ * z ≤ β`. -/
 def inducedFace [Fintype ι] (S : Set ((ι → ℝ) × ℝ)) (α : ι → ℝ) (γ β : ℝ) : Set ((ι → ℝ) × ℝ) :=
   {p ∈ S | α ⬝ᵥ p.1 + γ * p.2 = β}
+
 lemma inducedFace_def [Fintype ι] (S : Set ((ι → ℝ) × ℝ)) (α : ι → ℝ) (γ β : ℝ) :
     inducedFace S α γ β = {p ∈ S | α ⬝ᵥ p.1 + γ * p.2 = β} := rfl
+
 @[simp, grind =] lemma mem_inducedFace_iff [Fintype ι] {S : Set ((ι → ℝ) × ℝ)} {α : ι → ℝ}
     {γ β : ℝ} {p : (ι → ℝ) × ℝ} : p ∈ inducedFace S α γ β ↔ p ∈ S ∧ α ⬝ᵥ p.1 + γ * p.2 = β :=
   Iff.rfl
@@ -54,9 +56,11 @@ lemma inducedFace_def [Fintype ι] (S : Set ((ι → ℝ) × ℝ)) (α : ι → 
 noncomputable def tiltingQty [Fintype ι] (D : Set (ι → ℝ)) (f : (ι → ℝ) → ℝ)
     (α : ι → ℝ) (γ β : ℝ) (j : ι) (θ : ℝ) : ℝ :=
   β - sSup {r : ℝ | ∃ x ∈ D, x j = θ ∧ α ⬝ᵥ x + γ * f x = r}
+
 lemma tiltingQty_def [Fintype ι] (D : Set (ι → ℝ)) (f : (ι → ℝ) → ℝ) (α : ι → ℝ) (γ β : ℝ) (j : ι)
     (θ : ℝ) : tiltingQty D f α γ β j θ =
       β - sSup {r : ℝ | ∃ x ∈ D, x j = θ ∧ α ⬝ᵥ x + γ * f x = r} := rfl
+
 @[simp, grind =] lemma tiltingQty_apply [Fintype ι] (D : Set (ι → ℝ)) (f : (ι → ℝ) → ℝ)
     (α : ι → ℝ) (γ β : ℝ) (j : ι) (θ : ℝ) : tiltingQty D f α γ β j θ =
       β - sSup {r : ℝ | ∃ x ∈ D, x j = θ ∧ α ⬝ᵥ x + γ * f x = r} := rfl
@@ -110,16 +114,21 @@ theorem tiltingQty_eq_zero_of_mem_inducedFace [Fintype ι] {D : Set (ι → ℝ)
 /-- The tilted coefficient vector updating coordinate `j` of `α` to `α j + t₁ - t₀`. -/
 def tiltCoeff [DecidableEq ι] (α : ι → ℝ) (j : ι) (t₀ t₁ : ℝ) : ι → ℝ :=
   Function.update α j (α j + t₁ - t₀)
+
 lemma tiltCoeff_def [DecidableEq ι] (α : ι → ℝ) (j : ι) (t₀ t₁ : ℝ) :
     tiltCoeff α j t₀ t₁ = Function.update α j (α j + t₁ - t₀) := rfl
+
 @[simp, grind =] lemma tiltCoeff_self [DecidableEq ι] (α : ι → ℝ) (j : ι) (t₀ t₁ : ℝ) :
     tiltCoeff α j t₀ t₁ j = α j + t₁ - t₀ := by simp [tiltCoeff_def]
+
 @[simp, grind =] lemma tiltCoeff_of_ne [DecidableEq ι] (α : ι → ℝ) {i j : ι} (h : i ≠ j)
     (t₀ t₁ : ℝ) : tiltCoeff α j t₀ t₁ i = α i := by simp [tiltCoeff_def, h]
 
 /-- The tilted right-hand side obtained from `β` by subtracting `t₀`. -/
 def tiltRhs (β t₀ : ℝ) : ℝ := β - t₀
+
 lemma tiltRhs_def (β t₀ : ℝ) : tiltRhs β t₀ = β - t₀ := rfl
+
 @[simp, grind =] lemma tiltRhs_apply (β t₀ : ℝ) : tiltRhs β t₀ = β - t₀ := rfl
 
 /-- Algebraic slack identity relating the tilted and original linear expressions. -/
@@ -423,12 +432,14 @@ def IsNontrivialTiltingStep [Fintype ι] [DecidableEq ι] (D : Set (ι → ℝ))
   (0 < tiltingQty D f α γ β j 0 ∨ 0 < tiltingQty D f α γ β j 1) ∧
   α' = tiltCoeff α j (tiltingQty D f α γ β j 0) (tiltingQty D f α γ β j 1) ∧
   β' = tiltRhs β (tiltingQty D f α γ β j 0)
+
 lemma isNontrivialTiltingStep_def [Fintype ι] [DecidableEq ι] (D : Set (ι → ℝ)) (f : (ι → ℝ) → ℝ)
     (γ : ℝ) (α : ι → ℝ) (β : ℝ) (α' : ι → ℝ) (β' : ℝ) (j : ι) :
     IsNontrivialTiltingStep D f γ α β α' β' j = (({x ∈ D | x j = 0}).Nonempty ∧
       ({x ∈ D | x j = 1}).Nonempty ∧ (0 < tiltingQty D f α γ β j 0 ∨ 0 < tiltingQty D f α γ β j 1) ∧
       α' = tiltCoeff α j (tiltingQty D f α γ β j 0) (tiltingQty D f α γ β j 1) ∧
       β' = tiltRhs β (tiltingQty D f α γ β j 0)) := rfl
+
 @[simp, grind =] lemma isNontrivialTiltingStep_iff [Fintype ι] [DecidableEq ι] {D : Set (ι → ℝ)}
     {f : (ι → ℝ) → ℝ} {γ : ℝ} {α : ι → ℝ} {β : ℝ} {α' : ι → ℝ} {β' : ℝ} {j : ι} :
     IsNontrivialTiltingStep D f γ α β α' β' j ↔ ({x ∈ D | x j = 0}).Nonempty ∧

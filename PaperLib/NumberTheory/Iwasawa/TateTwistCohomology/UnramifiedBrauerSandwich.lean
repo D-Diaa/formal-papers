@@ -661,7 +661,7 @@ theorem rat_three_primeDivisors_and_finite_h1 :
 
 end HermiteMinkowskiH1
 
-/-! ### 2. Milnor Collapse and the Kummer–Class–Brauer Sandwich for Mod-`ℓⁿ` `H²` -/
+/-! ### 2. Milnor Collapse, Bockstein Induction, and Kummer–Valuation Lemmas -/
 
 section KummerBrauerSandwich
 

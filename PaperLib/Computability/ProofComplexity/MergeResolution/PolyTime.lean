@@ -757,9 +757,11 @@ theorem computableInPolyTime_mergeSortedNodes :
     (snd encNodeTable (encPair encNodeTable encNodeTable))).comp hit).of_enc_eq fun _ ↦ rfl
 
 private abbrev MergeStepIn : Type := (((PCNF × ℕ) × ℕ) × ℕ) × (MergeMap × MergeMap)
+
 private abbrev encMergeStepIn : MergeStepIn ↪ List Bool :=
   encPair (encPair (encPair (encPair encPCNF encNat) encNat) encNat)
     (encPair encMergeMap encMergeMap)
+
 private abbrev encDagData : (ℕ × List (ℕ × MergeNode)) ↪ List Bool := encPair encNat encNodeTable
 
 private def mergeStepSome2B
@@ -859,6 +861,7 @@ theorem computableInPolyTime_mergeStepB :
 
 private abbrev MergeMapsIn : Type :=
   ((PCNF × ℕ) × ℕ) × (List (ℕ × MergeMap) × List (ℕ × MergeMap))
+
 private abbrev encMergeMapsIn : MergeMapsIn ↪ List Bool :=
   encPair (encPair (encPair encPCNF encNat) encNat)
     (encPair (encList (encPair encNat encMergeMap)) (encList (encPair encNat encMergeMap)))
@@ -964,12 +967,17 @@ private theorem computableInPolyTime_axiomMResLine :
 
 private abbrev MResStepCtx : Type :=
   (PCNF × List (MResLine × MResStep)) × ((MResLine × MResStep) × ℕ)
+
 private abbrev encMResStepCtx : MResStepCtx ↪ List Bool :=
   encPair (encPair encPCNF (encList encMResEntry)) (encPair encMResEntry encUnary)
+
 private abbrev encMResWP : ((ℕ × ℕ) × Bool) ↪ List Bool := encPair (encPair encNat encNat) encBool
+
 private abbrev encMResRP : ((ℕ × ℕ) × ℕ) ↪ List Bool := encPair (encPair encNat encNat) encNat
+
 private abbrev encMResS2 : (((ℕ × ℕ) × Bool) ⊕ ((ℕ × ℕ) × Bool)) ↪ List Bool :=
   encSum encMResWP encMResWP
+
 private abbrev encMResS1 :
     (((ℕ × ℕ) × ℕ) ⊕ (((ℕ × ℕ) × Bool) ⊕ ((ℕ × ℕ) × Bool))) ↪ List Bool :=
   encSum encMResRP encMResS2
@@ -1281,7 +1289,9 @@ theorem computableInPolyTime_checkMResDerivB (mode : MResMode) :
   exact (bool_and' (bool_and' (bool_and' hwf hne) hall) hlast).of_enc_eq fun _ ↦ rfl
 
 private abbrev RegSt : Type := List (List ℕ) × Bool
+
 private abbrev encRegSt : RegSt ↪ List Bool := encPair (encList (encList encNat)) encBool
+
 private abbrev encRegIn : (RegSt × (MResLine × MResStep)) ↪ List Bool :=
   encPair encRegSt encMResEntry
 
@@ -1292,11 +1302,14 @@ private def regStepResB (q : (RegSt × (MResLine × MResStep)) × ((ℕ × ℕ) 
   let r₁ := q.1.1.1.getD q.2.1.1 []; let r₂ := q.1.1.1.getD q.2.1.2 []
   (q.1.1.1 ++ [(q.2.2 :: (r₁ ++ r₂)).eraseDupsBy (· == ·)],
     q.1.1.2 && (!(decide (q.2.2 ∈ r₁)) && !(decide (q.2.2 ∈ r₂))))
+
 private def regStepWB (q : (RegSt × (MResLine × MResStep)) × ((ℕ × ℕ) × Bool)) : RegSt :=
   (q.1.1.1 ++ [q.1.1.1.getD q.2.1.1 []], q.1.1.2)
+
 private def regStepS2B
     (q : (RegSt × (MResLine × MResStep)) × (((ℕ × ℕ) × Bool) ⊕ ((ℕ × ℕ) × Bool))) : RegSt :=
   q.2.elim (fun r ↦ regStepWB (q.1, r)) (fun r ↦ regStepWB (q.1, r))
+
 private def regStepS1B (q : (RegSt × (MResLine × MResStep)) ×
     (((ℕ × ℕ) × ℕ) ⊕ (((ℕ × ℕ) × Bool) ⊕ ((ℕ × ℕ) × Bool)))) : RegSt :=
   q.2.elim (fun r ↦ regStepResB (q.1, r)) (fun s ↦ regStepS2B (q.1, s))

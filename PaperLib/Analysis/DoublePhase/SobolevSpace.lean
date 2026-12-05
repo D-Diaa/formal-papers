@@ -138,19 +138,28 @@ instance instSMul : SMul ℝ (DoublePhaseW1H Ω p q a) where
         dsimp only [Pi.smul_apply] at hx ⊢; rw [hx, map_smul])⟩
 
 @[simp, grind =] theorem val_zero : (0 : DoublePhaseW1H Ω p q a).val = 0 := by rfl
+
 @[simp, grind =] theorem grad_zero : (0 : DoublePhaseW1H Ω p q a).grad = 0 := by rfl
+
 @[simp, grind =] theorem val_neg (u : DoublePhaseW1H Ω p q a) : (-u).val = -u.val := by rfl
+
 @[simp, grind =] theorem grad_neg (u : DoublePhaseW1H Ω p q a) : (-u).grad = -u.grad := by rfl
+
 @[simp, grind =] theorem val_add (u v : DoublePhaseW1H Ω p q a) :
     (u + v).val = u.val + v.val := by rfl
+
 @[simp, grind =] theorem grad_add (u v : DoublePhaseW1H Ω p q a) :
     (u + v).grad = u.grad + v.grad := by rfl
+
 @[simp, grind =] theorem val_sub (u v : DoublePhaseW1H Ω p q a) :
     (u - v).val = u.val - v.val := by rfl
+
 @[simp, grind =] theorem grad_sub (u v : DoublePhaseW1H Ω p q a) :
     (u - v).grad = u.grad - v.grad := by rfl
+
 @[simp, grind =] theorem val_smul (c : ℝ) (u : DoublePhaseW1H Ω p q a) :
     (c • u).val = c • u.val := by rfl
+
 @[simp, grind =] theorem grad_smul (c : ℝ) (u : DoublePhaseW1H Ω p q a) :
     (c • u).grad = c • u.grad := by rfl
 

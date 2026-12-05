@@ -162,9 +162,13 @@ def toLatticeHom (f : CoframeHom α β) : LatticeHom α β :=
 lemma toFun_eq_coe (f : CoframeHom α β) : f.toFun = f := rfl
 
 @[simp] lemma coe_toSupBotHom (f : CoframeHom α β) : ⇑f.toSupBotHom = f := rfl
+
 @[simp] lemma coe_tosInfHom (f : CoframeHom α β) : ⇑f.tosInfHom = f := rfl
+
 @[simp] lemma coe_toBoundedLatticeHom (f : CoframeHom α β) : ⇑f.toBoundedLatticeHom = f := rfl
+
 @[simp] lemma coe_toLatticeHom (f : CoframeHom α β) : ⇑f.toLatticeHom = f := rfl
+
 @[simp] lemma coe_mk (f : SupBotHom α β) (hf) : ⇑(mk f hf) = f := rfl
 
 @[ext]
@@ -208,11 +212,15 @@ def comp (f : CoframeHom β γ) (g : CoframeHom α β) : CoframeHom α γ where
     rfl
 
 @[simp] theorem coe_comp (f : CoframeHom β γ) (g : CoframeHom α β) : ⇑(f.comp g) = f ∘ g := rfl
+
 @[simp] theorem comp_apply (f : CoframeHom β γ) (g : CoframeHom α β) (a : α) :
     (f.comp g) a = f (g a) := rfl
+
 @[simp] theorem comp_assoc (f : CoframeHom γ δ) (g : CoframeHom β γ) (h : CoframeHom α β) :
     (f.comp g).comp h = f.comp (g.comp h) := rfl
+
 @[simp] theorem comp_id (f : CoframeHom α β) : f.comp (CoframeHom.id α) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : CoframeHom α β) : (CoframeHom.id β).comp f = f := ext fun _ ↦ rfl
 
 @[simp]
@@ -437,8 +445,10 @@ instance instCompleteLatticeSubtype (C : ClosureSystem X) :
 
 @[simp] theorem coe_sInf (C : ClosureSystem X) (S : Set {A : Set X // A ∈ C}) :
     ((sInf S : {A : Set X // A ∈ C}) : Set X) = ⋂₀ (Subtype.val '' S) := rfl
+
 @[simp] theorem coe_top (C : ClosureSystem X) :
     ((⊤ : {A : Set X // A ∈ C}) : Set X) = Set.univ := rfl
+
 @[simp] theorem coe_inf (C : ClosureSystem X) (A B : {A : Set X // A ∈ C}) :
     ((A ⊓ B : {A : Set X // A ∈ C}) : Set X) = (A : Set X) ∩ (B : Set X) := rfl
 
@@ -457,6 +467,7 @@ def toClosureOperator (C : ClosureSystem X) : ClosureOperator (Set X) :=
 
 @[simp] theorem toClosureOperator_apply (C : ClosureSystem X) (A : Set X) :
     C.toClosureOperator A = ⋂₀ {Y ∈ C | A ⊆ Y} := rfl
+
 @[simp] theorem isClosed_toClosureOperator_iff (C : ClosureSystem X) (A : Set X) :
     C.toClosureOperator.IsClosed A ↔ A ∈ C := Iff.rfl
 
@@ -471,9 +482,11 @@ def ofClosureOperator (c : ClosureOperator (Set X)) : ClosureSystem X :=
 
 @[simp] theorem mem_ofClosureOperator_iff (c : ClosureOperator (Set X)) (A : Set X) :
     A ∈ ofClosureOperator c ↔ c.IsClosed A := Iff.rfl
+
 @[simp] theorem toClosureOperator_ofClosureOperator (c : ClosureOperator (Set X)) :
     (ofClosureOperator c).toClosureOperator = c :=
   ClosureOperator.ext_isClosed _ _ fun _ ↦ Iff.rfl
+
 @[simp] theorem ofClosureOperator_toClosureOperator (C : ClosureSystem X) :
     ofClosureOperator C.toClosureOperator = C :=
   ext fun _ ↦ Iff.rfl
@@ -806,12 +819,16 @@ instance instCompleteLatticeSubtype (M : Set L) :
 
 @[simp] theorem coe_sInf (M : Set L) (S : Set {x : L // x ∈ sInfFinSupClosureSet M}) :
     ((sInf S : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = sInf (Subtype.val '' S) := rfl
+
 @[simp] theorem coe_top (M : Set L) :
     ((⊤ : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = ⊤ := rfl
+
 @[simp] theorem coe_bot (M : Set L) :
     ((⊥ : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = ⊥ := rfl
+
 @[simp] theorem coe_inf (M : Set L) (x y : {x : L // x ∈ sInfFinSupClosureSet M}) :
     ((x ⊓ y : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = (x : L) ⊓ (y : L) := rfl
+
 @[simp] theorem coe_sup (M : Set L) (x y : {x : L // x ∈ sInfFinSupClosureSet M}) :
     ((x ⊔ y : {x : L // x ∈ sInfFinSupClosureSet M}) : L) = (x : L) ⊔ (y : L) := rfl
 

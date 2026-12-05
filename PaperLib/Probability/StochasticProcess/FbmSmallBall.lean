@@ -97,6 +97,7 @@ theorem dyadicStepMax_le_iff {x : ℝ → ℝ} {n : ℕ} {M : ℝ} :
   simp only [dyadicStepMax_def, Finset.sup'_le_iff, Finset.mem_range]
 
 private noncomputable def dyadicIndex (u : ℝ) (n : ℕ) : ℕ := Nat.floor ((2 : ℝ) ^ n * u)
+
 private noncomputable def dyadicFloor (u : ℝ) (n : ℕ) : ℝ := (dyadicIndex u n : ℝ) / (2 : ℝ) ^ n
 
 private lemma dyadicIndex_le_pow {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (n : ℕ) :

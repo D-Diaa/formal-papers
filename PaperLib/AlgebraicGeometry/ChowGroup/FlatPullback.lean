@@ -82,15 +82,19 @@ variable {X : Scheme.{u}} [IsLocallyNoetherian X]
 /-- Reindexing equivalence `CH_m(X) ≃ₗ[ℤ] CH_n(X)` induced by `m = n`. -/
 def chowGroupCongr {m n : ℤ} (h : m = n) : ChowGroup X m ≃ₗ[ℤ] ChowGroup X n := by
   subst h; exact LinearEquiv.refl ℤ _
+
 @[simp] theorem chowGroupCongr_rfl {m : ℤ} :
     chowGroupCongr (X := X) (rfl : m = m) = LinearEquiv.refl ℤ _ := by rfl
+
 @[simp, grind =] theorem chowGroupCongr_cycleClass {m n : ℤ} (h : m = n)
     (α : cyclesOfDimension X m) :
     chowGroupCongr h (cycleClass α) = cycleClass (cyclesOfDimensionCongr h α) := by
   subst h; simp only [chowGroupCongr_rfl, LinearEquiv.refl_apply]
   exact congrArg cycleClass (Subtype.ext (coe_cyclesOfDimensionCongr rfl α).symm)
+
 @[simp] theorem chowGroupCongr_symm {m n : ℤ} (h : m = n) :
     (chowGroupCongr (X := X) h).symm = chowGroupCongr h.symm := by subst h; rfl
+
 theorem chowGroupCongr_trans {m n p : ℤ} (h₁ : m = n) (h₂ : n = p) :
     (chowGroupCongr (X := X) h₁).trans (chowGroupCongr h₂) = chowGroupCongr (h₁.trans h₂) := by
   subst h₁; subst h₂; rfl
@@ -99,13 +103,17 @@ theorem chowGroupCongr_trans {m n p : ℤ} (h₁ : m = n) (h₂ : n = p) :
 noncomputable def rationalChowGroupCongr {m n : ℤ} (h : m = n) :
     rationalChowGroup X m ≃ₗ[ℚ] rationalChowGroup X n := by
   subst h; exact LinearEquiv.refl ℚ _
+
 @[simp] theorem rationalChowGroupCongr_rfl {m : ℤ} :
     rationalChowGroupCongr (X := X) (rfl : m = m) = LinearEquiv.refl ℚ _ := by rfl
+
 @[simp, grind =] theorem rationalChowGroupCongr_tmul {m n : ℤ} (h : m = n) (q : ℚ)
     (c : ChowGroup X m) :
     rationalChowGroupCongr h (q ⊗ₜ[ℤ] c) = q ⊗ₜ[ℤ] chowGroupCongr h c := by subst h; rfl
+
 @[simp] theorem rationalChowGroupCongr_symm {m n : ℤ} (h : m = n) :
     (rationalChowGroupCongr (X := X) h).symm = rationalChowGroupCongr h.symm := by subst h; rfl
+
 theorem rationalChowGroupCongr_trans {m n p : ℤ} (h₁ : m = n) (h₂ : n = p) :
     (rationalChowGroupCongr (X := X) h₁).trans (rationalChowGroupCongr h₂) =
       rationalChowGroupCongr (h₁.trans h₂) := by subst h₁; subst h₂; rfl
@@ -713,11 +721,13 @@ of pure relative dimension `d` (Fulton §1.7, Stacks Tag `02R6`). -/
 noncomputable def flatPullback : ChowGroup Y m →ₗ[ℤ] ChowGroup X (m + d) :=
   liftLinear ((cycleClassLinear X (m + d)).comp (cyclesFlatPullbackLinear k d f))
     fun _ hα ↦ by simp [cyclesFlatPullback_mem_ratEquiv k d f hα]
+
 /-- Unfolding lemma for `Chow.flatPullback`. -/
 theorem flatPullback_def :
     flatPullback k d f (m := m) =
       liftLinear ((cycleClassLinear X (m + d)).comp (cyclesFlatPullbackLinear k d f))
         (fun _ hα ↦ by simp [cyclesFlatPullback_mem_ratEquiv k d f hα]) := by rfl
+
 /-- Evaluating `flatPullback k d f` on a cycle class gives the class of `cyclesFlatPullback`. -/
 @[simp, grind =] theorem flatPullback_cycleClass (α : cyclesOfDimension Y m) :
     flatPullback k d f (cycleClass α) = cycleClass (cyclesFlatPullback k d f α) := by
@@ -728,9 +738,11 @@ theorem flatPullback_def :
 noncomputable def rationalFlatPullback :
     rationalChowGroup Y m →ₗ[ℚ] rationalChowGroup X (m + d) :=
   (flatPullback k d f (m := m)).baseChange ℚ
+
 /-- Unfolding lemma for `Chow.rationalFlatPullback`. -/
 theorem rationalFlatPullback_def :
     rationalFlatPullback k d f (m := m) = (flatPullback k d f (m := m)).baseChange ℚ := by rfl
+
 /-- Evaluating `rationalFlatPullback k d f` on a pure tensor `q ⊗ₜ c`. -/
 @[simp, grind =] theorem rationalFlatPullback_tmul (q : ℚ) (c : ChowGroup Y m) :
     rationalFlatPullback k d f (q ⊗ₜ[ℤ] c) = q ⊗ₜ[ℤ] flatPullback k d f c := by rfl
@@ -952,16 +964,19 @@ variable (k : Type u) [Field k] {X Y : Scheme.{u}}
 /-- The `ℤ`-linear finite Chow pushforward `f_* : CH_m(X) →ₗ[ℤ] CH_m(Y)`. -/
 noncomputable def finitePushforwardLinear : ChowGroup X m →ₗ[ℤ] ChowGroup Y m :=
   (ChowGroup.finitePushforward k f (n := m)).toIntLinearMap
+
 @[simp, grind =] theorem finitePushforwardLinear_apply (c : ChowGroup X m) :
     finitePushforwardLinear k f c = ChowGroup.finitePushforward k f c := by rfl
 
 /-- The `ℚ`-linear finite Chow pushforward `f_{*,ℚ} : CH_m(X)_ℚ →ₗ[ℚ] CH_m(Y)_ℚ`. -/
 noncomputable def rationalFinitePushforward : rationalChowGroup X m →ₗ[ℚ] rationalChowGroup Y m :=
   (finitePushforwardLinear k f (m := m)).baseChange ℚ
+
 /-- Unfolding lemma for `Chow.rationalFinitePushforward`. -/
 theorem rationalFinitePushforward_def :
     rationalFinitePushforward k f (m := m) =
       (finitePushforwardLinear k f (m := m)).baseChange ℚ := by rfl
+
 @[simp, grind =] theorem rationalFinitePushforward_tmul (q : ℚ) (c : ChowGroup X m) :
     rationalFinitePushforward k f (q ⊗ₜ[ℤ] c) =
       q ⊗ₜ[ℤ] ChowGroup.finitePushforward k f c := by rfl
@@ -1047,12 +1062,15 @@ theorem flatPullback_specDualNumberProj_witness :
 /-- The flat projection `Spec K[X] ⟶ Spec K` of relative dimension `1`. -/
 noncomputable def specPolynomialProj : Spec (.of K[X]) ⟶ Spec (.of K) :=
   Spec.map (CommRingCat.ofHom (algebraMap K K[X]))
+
 /-- Unfolding lemma for `Chow.specPolynomialProj`. -/
 theorem specPolynomialProj_def :
     specPolynomialProj K = Spec.map (CommRingCat.ofHom (algebraMap K K[X])) := by rfl
+
 /-- `specPolynomialProj K : Spec K[X] ⟶ Spec K` is flat over every field `K`. -/
 theorem flat_specPolynomialProj : Flat (specPolynomialProj K) :=
   (Flat.SpecMap_iff).mpr (RingHom.flat_algebraMap_iff.mpr inferInstance)
+
 /-- `specPolynomialProj K : Spec K[X] ⟶ Spec K` has pure relative dimension `1`. -/
 theorem pureRelativeDimension_specPolynomialProj :
     PureRelativeDimension 1 (specPolynomialProj K) := by

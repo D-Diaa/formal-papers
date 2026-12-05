@@ -42,8 +42,10 @@ namespace AffineWeyl
 affine type $\mathbf{C}_n^{(1),t}$. -/
 noncomputable def μStarCt (n : ℕ) (μ σ : Fin (n + 1) → ℝ) (s : Fin (n + 1)) : ℝ :=
   μ s - (1 / 2 : ℝ) * ∑ t : Fin (n + 1), (affineCartanCt n s t : ℝ) * σ t
+
 theorem μStarCt_def (n : ℕ) (μ σ : Fin (n + 1) → ℝ) : μStarCt n μ σ =
     fun s ↦ μ s - (1 / 2 : ℝ) * ∑ t : Fin (n + 1), (affineCartanCt n s t : ℝ) * σ t := rfl
+
 @[simp, grind =] theorem μStarCt_apply (n : ℕ) (μ σ : Fin (n + 1) → ℝ) (s : Fin (n + 1)) :
     μStarCt n μ σ s = μ s - (1 / 2 : ℝ) * ∑ t : Fin (n + 1), (affineCartanCt n s t : ℝ) * σ t := rfl
 
@@ -51,6 +53,7 @@ private lemma μStarCt_apply_zero {n : ℕ} (hn : 2 ≤ n) (μ σ : Fin (n + 1) 
     μStarCt n μ σ ⟨0, Nat.succ_pos n⟩ =
       μ ⟨0, Nat.succ_pos n⟩ - σ ⟨0, Nat.succ_pos n⟩ + σ ⟨1, by omega⟩ := by
   rw [μStarCt_apply, affineCartanCt_mulVec_apply hn]; simp; ring
+
 private lemma μStarCt_apply_mid {n : ℕ} (hn : 2 ≤ n) (μ σ : Fin (n + 1) → ℝ) {s : Fin (n + 1)}
     (h0 : 0 < s.val) (hn_lt : s.val < n) : μStarCt n μ σ s =
       μ s - σ s + (1 / 2 : ℝ) * (σ ⟨s.val - 1, by omega⟩ + σ ⟨s.val + 1, by omega⟩) := by
@@ -99,6 +102,7 @@ theorem comp_rev_mem_orbitCt_iff (n : ℕ) (μ σ : Fin (n + 1) → ℝ) :
 
 private def prefixSum {m : ℕ} (b : Fin m → ℝ) (k : ℕ) : ℝ :=
   ∑ r ∈ Finset.univ.filter (fun r : Fin m ↦ r.val < k), b r
+
 private lemma prefixSum_succ {m : ℕ} (b : Fin m → ℝ) {k : ℕ} (hk : k < m) :
     prefixSum b (k + 1) = prefixSum b k + b ⟨k, hk⟩ := by
   unfold prefixSum
@@ -271,9 +275,11 @@ private lemma sum_invCartanA_mul_add_rev {m : ℕ} (b : Fin m → ℝ) (a : Fin 
 equals `v (l - r)` for `r ≤ l` and `v (r - l)` for `l + 1 ≤ r ≤ 2 * l`. -/
 def betaLeft (n l : ℕ) (hl : l < n) (v : Fin (n + 1) → ℝ) (r : Fin (2 * l + 1)) : ℝ :=
   if h : r.val < l + 1 then v ⟨l - r.val, by omega⟩ else v ⟨r.val - l, by have := r.isLt; omega⟩
+
 theorem betaLeft_def (n l : ℕ) (hl : l < n) (v : Fin (n + 1) → ℝ) : betaLeft n l hl v =
     fun r ↦ if h : r.val < l + 1 then v ⟨l - r.val, by omega⟩
       else v ⟨r.val - l, by have := r.isLt; omega⟩ := rfl
+
 @[simp, grind =] theorem betaLeft_apply (n l : ℕ) (hl : l < n) (v : Fin (n + 1) → ℝ)
     (r : Fin (2 * l + 1)) : betaLeft n l hl v r =
       if h : r.val < l + 1 then v ⟨l - r.val, by omega⟩
@@ -294,6 +300,7 @@ noncomputable def signedPermUpdateCtLeft (n l : ℕ) (hl : l < n) (μ σ : Fin (
           betaLeft n l hl (μStarCt n μ σ) r) -
        (∑ r ∈ Finset.univ.filter (fun r : Fin (2 * l + 1) ↦ r.val < j.val),
           betaLeft n l hl (μStarCt n μ σ) r)) else σ s
+
 theorem signedPermUpdateCtLeft_def (n l : ℕ) (hl : l < n) (μ σ : Fin (n + 1) → ℝ)
     (f : Equiv.Perm (Fin (2 * l + 2))) : signedPermUpdateCtLeft n l hl μ σ f = fun s ↦
       if s.val ≤ l then
@@ -302,6 +309,7 @@ theorem signedPermUpdateCtLeft_def (n l : ℕ) (hl : l < n) (μ σ : Fin (n + 1)
               betaLeft n l hl (μStarCt n μ σ) r) -
            (∑ r ∈ Finset.univ.filter (fun r : Fin (2 * l + 1) ↦ r.val < j.val),
               betaLeft n l hl (μStarCt n μ σ) r)) else σ s := rfl
+
 @[simp, grind =] theorem signedPermUpdateCtLeft_apply (n l : ℕ) (hl : l < n)
     (μ σ : Fin (n + 1) → ℝ) (f : Equiv.Perm (Fin (2 * l + 2))) (s : Fin (n + 1)) :
     signedPermUpdateCtLeft n l hl μ σ f s = if s.val ≤ l then
@@ -310,6 +318,7 @@ theorem signedPermUpdateCtLeft_def (n l : ℕ) (hl : l < n) (μ σ : Fin (n + 1)
             betaLeft n l hl (μStarCt n μ σ) r) -
          (∑ r ∈ Finset.univ.filter (fun r : Fin (2 * l + 1) ↦ r.val < j.val),
             betaLeft n l hl (μStarCt n μ σ) r)) else σ s := rfl
+
 @[simp] theorem signedPermUpdateCtLeft_one (n l : ℕ) (hl : l < n) (μ σ : Fin (n + 1) → ℝ) :
     signedPermUpdateCtLeft n l hl μ σ 1 = σ := by
   ext s; rw [signedPermUpdateCtLeft_apply]; split_ifs
@@ -428,9 +437,11 @@ def betaRight (n i₀ l : ℕ) (hi₀ : 0 < i₀) (heq : i₀ + l = n) (v : Fin 
     (r : Fin (2 * l + 1)) : ℝ :=
   if h : r.val < l + 1 then v ⟨i₀ + r.val, by omega⟩
   else v ⟨2 * l + i₀ - r.val, by have := r.isLt; omega⟩
+
 theorem betaRight_def (n i₀ l : ℕ) (hi₀ : 0 < i₀) (heq : i₀ + l = n) (v : Fin (n + 1) → ℝ) :
     betaRight n i₀ l hi₀ heq v = fun r ↦ if h : r.val < l + 1 then v ⟨i₀ + r.val, by omega⟩
       else v ⟨2 * l + i₀ - r.val, by have := r.isLt; omega⟩ := rfl
+
 @[simp, grind =] theorem betaRight_apply (n i₀ l : ℕ) (hi₀ : 0 < i₀) (heq : i₀ + l = n)
     (v : Fin (n + 1) → ℝ) (r : Fin (2 * l + 1)) : betaRight n i₀ l hi₀ heq v r =
       if h : r.val < l + 1 then v ⟨i₀ + r.val, by omega⟩
@@ -453,6 +464,7 @@ noncomputable def signedPermUpdateCtRight (n i₀ l : ℕ) (hi₀ : 0 < i₀) (h
           betaRight n i₀ l hi₀ heq (μStarCt n μ σ) r) -
        (∑ r ∈ Finset.univ.filter (fun r : Fin (2 * l + 1) ↦ r.val < j.val),
           betaRight n i₀ l hi₀ heq (μStarCt n μ σ) r)) else σ s
+
 theorem signedPermUpdateCtRight_def (n i₀ l : ℕ) (hi₀ : 0 < i₀) (heq : i₀ + l = n)
     (μ σ : Fin (n + 1) → ℝ) (f : Equiv.Perm (Fin (2 * l + 2))) :
     signedPermUpdateCtRight n i₀ l hi₀ heq μ σ f = fun s ↦ if i₀ ≤ s.val then
@@ -461,6 +473,7 @@ theorem signedPermUpdateCtRight_def (n i₀ l : ℕ) (hi₀ : 0 < i₀) (heq : i
             betaRight n i₀ l hi₀ heq (μStarCt n μ σ) r) -
          (∑ r ∈ Finset.univ.filter (fun r : Fin (2 * l + 1) ↦ r.val < j.val),
             betaRight n i₀ l hi₀ heq (μStarCt n μ σ) r)) else σ s := rfl
+
 @[simp, grind =] theorem signedPermUpdateCtRight_apply (n i₀ l : ℕ) (hi₀ : 0 < i₀)
     (heq : i₀ + l = n) (μ σ : Fin (n + 1) → ℝ) (f : Equiv.Perm (Fin (2 * l + 2)))
     (s : Fin (n + 1)) : signedPermUpdateCtRight n i₀ l hi₀ heq μ σ f s = if i₀ ≤ s.val then
@@ -489,6 +502,7 @@ theorem signedPermUpdateCtRight_eq_comp_rev (n i₀ l : ℕ) (hi₀ : 0 < i₀) 
           funext fun t ↦ μStarCt_comp_rev n μ σ t]
     simp_rw [hb]
   · rw [ite_eq_right hsi, ite_eq_right (mt hiff.mpr hsi)]
+
 @[simp] theorem signedPermUpdateCtRight_one (n i₀ l : ℕ) (hi₀ : 0 < i₀) (heq : i₀ + l = n)
     (μ σ : Fin (n + 1) → ℝ) : signedPermUpdateCtRight n i₀ l hi₀ heq μ σ 1 = σ := by
   rw [signedPermUpdateCtRight_eq_comp_rev, signedPermUpdateCtLeft_one]; ext s; simp
@@ -527,23 +541,30 @@ theorem signedPermUpdateCtRight_mem_orbitCt {n i₀ l : ℕ} (hn : 2 ≤ n) (hi�
 /-- Single left-boundary reflection sweep `[l, l - 1, …, 1, 0]` on `{0, …, l}` (`l < n`). -/
 def sweepCtLeft (n l : ℕ) (hl : l < n) : List (Fin (n + 1)) :=
   (List.finRange (l + 1)).reverse.map fun k ↦ ⟨k.val, by omega⟩
+
 theorem sweepCtLeft_def (n l : ℕ) (hl : l < n) :
     sweepCtLeft n l hl = (List.finRange (l + 1)).reverse.map fun k ↦ ⟨k.val, by omega⟩ := rfl
+
 /-- Left-boundary $J$-chain $(\mathfrak{R}_l \cdots \mathfrak{R}_1 \mathfrak{R}_0)^{l+1}$ on
 `{0, …, l}` (`l < n`). -/
 def jChainCtLeft (n l : ℕ) (hl : l < n) : List (Fin (n + 1)) :=
   (List.replicate (l + 1) (sweepCtLeft n l hl)).flatten
+
 theorem jChainCtLeft_def (n l : ℕ) (hl : l < n) :
     jChainCtLeft n l hl = (List.replicate (l + 1) (sweepCtLeft n l hl)).flatten := rfl
+
 /-- Single right-boundary reflection sweep `[n - l, …, n]` on `{n - l, …, n}` (`l < n`). -/
 def sweepCtRight (n l : ℕ) (hl : l < n) : List (Fin (n + 1)) :=
   (List.finRange (l + 1)).map fun k ↦ ⟨n - l + k.val, by omega⟩
+
 theorem sweepCtRight_def (n l : ℕ) (hl : l < n) :
     sweepCtRight n l hl = (List.finRange (l + 1)).map fun k ↦ ⟨n - l + k.val, by omega⟩ := rfl
+
 /-- Right-boundary $J$-chain $(\mathfrak{R}_{n-l} \cdots \mathfrak{R}_n)^{l+1}$ on
 `{n - l, …, n}` (`l < n`). -/
 def jChainCtRight (n l : ℕ) (hl : l < n) : List (Fin (n + 1)) :=
   (List.replicate (l + 1) (sweepCtRight n l hl)).flatten
+
 theorem jChainCtRight_def (n l : ℕ) (hl : l < n) :
     jChainCtRight n l hl = (List.replicate (l + 1) (sweepCtRight n l hl)).flatten := rfl
 
@@ -555,11 +576,13 @@ theorem sweepCtLeft_map_rev (n l : ℕ) (hl : l < n) :
     List.length_finRange, List.getElem_finRange]
   simp only [sweepCtRight, List.length_map, List.length_finRange] at hi₂
   fin_index
+
 /-- `jChainCtRight` is the `Fin.rev`-image of `jChainCtLeft`. -/
 theorem jChainCtLeft_map_rev (n l : ℕ) (hl : l < n) :
     (jChainCtLeft n l hl).map Fin.rev = jChainCtRight n l hl := by
   simp only [jChainCtLeft_def, jChainCtRight_def, List.map_flatten, List.map_replicate,
     sweepCtLeft_map_rev]
+
 /-- Every generator in `jChainCtLeft n l hl` lies in `consecutiveFinset n 0 l`. -/
 theorem mem_consecutiveFinset_of_mem_jChainCtLeft {n l : ℕ} (hl : l < n) {i : Fin (n + 1)}
     (hi : i ∈ jChainCtLeft n l hl) : i ∈ consecutiveFinset n 0 l := by
@@ -819,6 +842,7 @@ noncomputable def permBlockUpdateCtInterior (n j l : ℕ) (hjl : j + l < n)
           μStarCt n μ σ ⟨j + r.val, by omega⟩) -
        (∑ r ∈ Finset.univ.filter (fun r : Fin (l + 1) ↦ r.val < q.val),
           μStarCt n μ σ ⟨j + r.val, by omega⟩)) else σ s
+
 theorem permBlockUpdateCtInterior_def (n j l : ℕ) (hjl : j + l < n)
     (μ σ : Fin (n + 1) → ℝ) (f : Equiv.Perm (Fin (l + 2))) :
     permBlockUpdateCtInterior n j l hjl μ σ f = fun s ↦ if j ≤ s.val ∧ s.val ≤ j + l then
@@ -827,6 +851,7 @@ theorem permBlockUpdateCtInterior_def (n j l : ℕ) (hjl : j + l < n)
             μStarCt n μ σ ⟨j + r.val, by omega⟩) -
          (∑ r ∈ Finset.univ.filter (fun r : Fin (l + 1) ↦ r.val < q.val),
             μStarCt n μ σ ⟨j + r.val, by omega⟩)) else σ s := rfl
+
 @[simp, grind =] theorem permBlockUpdateCtInterior_apply (n j l : ℕ) (hjl : j + l < n)
     (μ σ : Fin (n + 1) → ℝ) (f : Equiv.Perm (Fin (l + 2))) (s : Fin (n + 1)) :
     permBlockUpdateCtInterior n j l hjl μ σ f s = if j ≤ s.val ∧ s.val ≤ j + l then
@@ -835,6 +860,7 @@ theorem permBlockUpdateCtInterior_def (n j l : ℕ) (hjl : j + l < n)
             μStarCt n μ σ ⟨j + r.val, by omega⟩) -
          (∑ r ∈ Finset.univ.filter (fun r : Fin (l + 1) ↦ r.val < q.val),
             μStarCt n μ σ ⟨j + r.val, by omega⟩)) else σ s := rfl
+
 @[simp] theorem permBlockUpdateCtInterior_one (n j l : ℕ) (hjl : j + l < n)
     (μ σ : Fin (n + 1) → ℝ) : permBlockUpdateCtInterior n j l hjl μ σ 1 = σ := by
   ext s; rw [permBlockUpdateCtInterior_apply]; split_ifs
@@ -937,6 +963,7 @@ def jChainCtInterior (n j : ℕ) : (l : ℕ) → (hjl : j + l < n) → List (Fin
   | 0, hjl => [⟨j, by omega⟩]
   | l + 1, hjl => jChainCtInterior n j l (by omega) ++
       (List.finRange (l + 2)).reverse.map fun idx ↦ ⟨j + idx.val, by omega⟩
+
 /-- Base case (`l = 0`) of `AffineWeyl.jChainCtInterior`. -/
 @[simp] theorem jChainCtInterior_zero (n j : ℕ) (hj : j < n) :
     jChainCtInterior n j 0 hj = [⟨j, by omega⟩] := rfl

@@ -55,6 +55,7 @@ theorem isAnalyticLegendrianOn_def (s : Set ℝ) (γ : ℝ → CRHeisenberg 1) :
       ContDiffOn ℝ 1 (CRHeisenberg.vert ∘ γ) s ∧
       ∀ t ∈ s, deriv (CRHeisenberg.vert ∘ γ) t =
         -2 * (star (γ t).zCoord * deriv (zCoord ∘ γ) t).im) := rfl
+
 @[simp, grind =] theorem isAnalyticLegendrianOn_iff {s : Set ℝ} {γ : ℝ → CRHeisenberg 1} :
     IsAnalyticLegendrianOn s γ ↔ ContDiffOn ℝ 1 (zCoord ∘ γ) s ∧
       ContDiffOn ℝ 1 (CRHeisenberg.vert ∘ γ) s ∧

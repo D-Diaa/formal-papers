@@ -273,6 +273,7 @@ theorem wirtingerRelator_false {α : Type*} (over inc out : α) :
       (FreeGroup.of over)⁻¹ * FreeGroup.of inc * FreeGroup.of over * (FreeGroup.of out)⁻¹ := (rfl)
 
 private theorem T_one_mul_T_neg_one : (T 1 : ℤ[T;T⁻¹]) * T (-1) = 1 := by rw [← T_add]; simp
+
 private theorem T_neg_one_mul_T_one : (T (-1) : ℤ[T;T⁻¹]) * T 1 = 1 := by rw [← T_add]; simp
 
 /-- Every Wirtinger relator maps to $1$ under meridional abelianization. -/
@@ -770,6 +771,7 @@ theorem evenHalfPoly_def (p : ℤ[X]) :
   rw [Finset.sum_ite_eq']; split_ifs with hi
   · rfl
   · rw [Finset.mem_range] at hi; symm; exact Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
+
 private theorem coeff_comp_X_sq_two_mul (f : ℤ[X]) (n : ℕ) :
     (f.comp (Polynomial.X ^ 2)).coeff (2 * n) = f.coeff n := by
   induction f using Polynomial.induction_on' with
@@ -780,6 +782,7 @@ private theorem coeff_comp_X_sq_two_mul (f : ℤ[X]) (n : ℕ) :
     by_cases hkn : k = n
     · subst hkn; simp
     · simp [hkn, show 2 * n ≠ 2 * k by omega]
+
 private theorem coeff_comp_X_sq_odd (f : ℤ[X]) (n : ℕ) :
     (f.comp (Polynomial.X ^ 2)).coeff (2 * n + 1) = 0 := by
   induction f using Polynomial.induction_on' with
@@ -787,16 +790,19 @@ private theorem coeff_comp_X_sq_odd (f : ℤ[X]) (n : ℕ) :
   | monomial k a =>
     rw [Polynomial.monomial_comp, ← pow_mul, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
     simp [show 2 * n + 1 ≠ 2 * k by omega]
+
 /-- `evenHalfPoly` is a left inverse to polynomial substitution $f(X) \mapsto f(X^2)$. -/
 theorem evenHalfPoly_comp_X_sq_left (f : ℤ[X]) :
     evenHalfPoly (f.comp (Polynomial.X ^ 2)) = f := by
   ext n; rw [coeff_evenHalfPoly, coeff_comp_X_sq_two_mul]
+
 /-- For an even polynomial $p$, `(evenHalfPoly p).comp (X ^ 2) = p`. -/
 theorem evenHalfPoly_comp_X_sq {p : ℤ[X]} (h : ∀ k : ℕ, Odd k → p.coeff k = 0) :
     (evenHalfPoly p).comp (Polynomial.X ^ 2) = p := by
   ext n; rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · rw [← two_mul, coeff_comp_X_sq_two_mul, coeff_evenHalfPoly]
   · rw [coeff_comp_X_sq_odd, h (2 * k + 1) ⟨k, rfl⟩]
+
 /-- Multiplicativity of `evenHalfPoly` on even polynomials. -/
 theorem evenHalfPoly_mul {p q : ℤ[X]}
     (hp : ∀ k : ℕ, Odd k → p.coeff k = 0) (hq : ∀ k : ℕ, Odd k → q.coeff k = 0) :
@@ -804,6 +810,7 @@ theorem evenHalfPoly_mul {p q : ℤ[X]}
   have hmul : p * q = (evenHalfPoly p * evenHalfPoly q).comp (Polynomial.X ^ 2) := by
     rw [Polynomial.mul_comp, evenHalfPoly_comp_X_sq hp, evenHalfPoly_comp_X_sq hq]
   rw [hmul, evenHalfPoly_comp_X_sq_left]
+
 /-- Integer-variable Alexander Laurent polynomial of a closed Markov braid, obtained by evaluating
 `evenHalfPoly β.conwayPolynomial` at $T - 2 + T^{-1} = (T^{1/2} - T^{-1/2})^2$. -/
 noncomputable def knotAlexanderLaurent (β : TauCeti.MarkovBraid) : ℤ[T;T⁻¹] :=
@@ -813,10 +820,12 @@ noncomputable def knotAlexanderLaurent (β : TauCeti.MarkovBraid) : ℤ[T;T⁻¹
 theorem knotAlexanderLaurent_def (β : TauCeti.MarkovBraid) : knotAlexanderLaurent β =
     Polynomial.eval₂ LaurentPolynomial.C (T 1 - 2 + T (-1)) (evenHalfPoly β.conwayPolynomial) :=
   (rfl)
+
 /-- `knotAlexanderLaurent` is a Markov invariant. -/
 theorem knotAlexanderLaurent_markovEquiv {β γ : TauCeti.MarkovBraid} (h : TauCeti.MarkovEquiv β γ) :
     knotAlexanderLaurent β = knotAlexanderLaurent γ := by
   rw [knotAlexanderLaurent_def, knotAlexanderLaurent_def, h.conwayPolynomial_eq]
+
 /-- `knotAlexanderLaurent` is palindromic: $\Delta_\beta(T^{-1}) = \Delta_\beta(T)$. -/
 theorem invert_knotAlexanderLaurent (β : TauCeti.MarkovBraid) :
     LaurentPolynomial.invert (knotAlexanderLaurent β) = knotAlexanderLaurent β := by
@@ -829,10 +838,12 @@ theorem invert_knotAlexanderLaurent (β : TauCeti.MarkovBraid) :
     (Polynomial.eval₂ LaurentPolynomial.C (T 1 - 2 + T (-1)) (evenHalfPoly β.conwayPolynomial)) = _
   rw [Polynomial.hom_eval₂, hhom]
   exact congrArg (fun x ↦ Polynomial.eval₂ LaurentPolynomial.C x _) hval
+
 private theorem natCard_components_eq_orbitCount (β : TauCeti.MarkovBraid) :
     Nat.card β.Components =
       TauCeti.orbitCount (TauCeti.BraidGroup.permHom (β.predStrands + 1) β.braid) :=
   (TauCeti.orbitCount_def _).symm
+
 private theorem natCard_components_markovEquiv {β γ : TauCeti.MarkovBraid}
     (h : TauCeti.MarkovEquiv β γ) : Nat.card β.Components = Nat.card γ.Components := by
   refine h.induction (motive := fun x y ↦ Nat.card x.Components = Nat.card y.Components)
@@ -842,6 +853,7 @@ private theorem natCard_components_markovEquiv {β γ : TauCeti.MarkovBraid}
   | stabilize _ => exact (Nat.card_congr (TauCeti.MarkovBraid.stabilizeComponentsEquiv _)).symm
   | stabilizeInv _ =>
     exact (Nat.card_congr (TauCeti.MarkovBraid.stabilizeInvComponentsEquiv _)).symm
+
 private theorem natCard_components_mul_sigma_eq_mul_sigma_inv {n : ℕ}
     (c : TauCeti.BraidGroup (n + 1)) (i : Fin n) :
     Nat.card (TauCeti.MarkovBraid.mk n (TauCeti.BraidGroup.sigma (n := n + 1) i * c)).Components =
@@ -853,6 +865,7 @@ private theorem natCard_components_mul_sigma_eq_mul_sigma_inv {n : ℕ}
     rw [map_inv, TauCeti.BraidGroup.permHom_sigma, TauCeti.BraidGroup.transposition_eq_swap,
       Equiv.swap_inv]
   simp only [map_mul, hinv]
+
 private theorem one_lt_natCard_components_strandIncl {n : ℕ} (b : TauCeti.BraidGroup (n + 1)) :
     1 < Nat.card (TauCeti.MarkovBraid.mk (n + 1) (TauCeti.BraidGroup.strandIncl b)).Components := by
   rw [natCard_components_eq_orbitCount]
@@ -867,6 +880,7 @@ private theorem one_lt_natCard_components_strandIncl {n : ℕ} (b : TauCeti.Brai
   change 1 < TauCeti.orbitCount (TauCeti.BraidGroup.permHom (n + 2)
     (TauCeti.BraidGroup.strandIncl b))
   omega
+
 /-- Evaluating the Conway polynomial of any closed Markov braid at $z = 0$ returns $1$ for knots
 (`Nat.card β.Components = 1`) and $0$ for multi-component links. -/
 theorem conwayPolynomial_eval_zero (β : TauCeti.MarkovBraid) :
@@ -893,6 +907,7 @@ theorem conwayPolynomial_eval_zero (β : TauCeti.MarkovBraid) :
         rw [natCard_components_eq_orbitCount, map_one, TauCeti.orbitCount_one, Nat.card_fin]
       simp [F, G, TauCeti.MarkovBraid.conwayPolynomial_one, h1]
   exact congrFun hFG β
+
 /-- Evaluation of `knotAlexanderLaurent β` at $T = 1$ via `TauCeti.laurentEval (1 : ℤˣ)` returns
 $1$ for knots and $0$ for multi-component links. -/
 theorem evalOne_knotAlexanderLaurent (β : TauCeti.MarkovBraid) :
@@ -907,6 +922,7 @@ theorem evalOne_knotAlexanderLaurent (β : TauCeti.MarkovBraid) :
     (Polynomial.eval₂ LaurentPolynomial.C (T 1 - 2 + T (-1)) (evenHalfPoly β.conwayPolynomial)) = _
   rw [Polynomial.hom_eval₂, hhom, hval, Polynomial.eval₂_id, ← Polynomial.coeff_zero_eq_eval_zero,
     coeff_evenHalfPoly, mul_zero, Polynomial.coeff_zero_eq_eval_zero, conwayPolynomial_eval_zero]
+
 /-- **Palindromic reciprocity and normalization at $T = 1$** for the Alexander polynomial of any
 knot represented as a closed Markov braid:
 $\Delta_K(T^{-1}) = \Delta_K(T)$ and $\Delta_K(1) = 1$. -/
@@ -915,11 +931,13 @@ theorem alexanderPolynomial_palindromic_evalOne_one (β : TauCeti.MarkovBraid)
     LaurentPolynomial.invert (knotAlexanderLaurent β) = knotAlexanderLaurent β ∧
       TauCeti.laurentEval (1 : ℤˣ) (knotAlexanderLaurent β) = 1 :=
   ⟨invert_knotAlexanderLaurent β, by rw [evalOne_knotAlexanderLaurent]; simp [hβ]⟩
+
 private theorem laurentEval_one_eq_eval₂ (p : ℤ[T;T⁻¹]) :
     TauCeti.laurentEval (1 : ℤˣ) p = LaurentPolynomial.eval₂ (RingHom.id ℤ) (1 : ℤˣ) p := by
   induction p using LaurentPolynomial.induction_on' with
   | C_mul_T r n => simp [TauCeti.laurentEval_T]
   | add p q hp hq => simp [hp, hq]
+
 /-- Seifert-matrix version of palindromic reciprocity and normalization at $T = 1$: for any
 $2g \times 2g$ integral Seifert matrix $V$ with $\det(V - V^\top) = \pm 1$,
 $\Delta_V(T^{-1}) = \Delta_V(T)$ and $\Delta_V(1) \in \{1, -1\}$. -/
@@ -931,6 +949,7 @@ theorem seifertAlexander_palindromic_evalOne_pm_one {ι : Type*} [Fintype ι] [D
         TauCeti.laurentEval (1 : ℤˣ) (TauCeti.KnotTheory.alexander V) = -1) := by
   refine ⟨TauCeti.KnotTheory.invert_alexander V hcard, ?_⟩
   rw [laurentEval_one_eq_eval₂, TauCeti.KnotTheory.eval₂_one_alexander]; exact hdet
+
 /-- Block-diagonal connected-sum multiplicativity, palindromic reciprocity, and determinant
 multiplicativity of the Seifert-matrix Alexander polynomial. -/
 theorem seifertAlexander_connectedSum_fromBlocks {ι κ : Type*} [Fintype ι] [DecidableEq ι]
@@ -978,10 +997,12 @@ def figureEightBraidPDCode : TauCeti.OrientedPDCode 4 := figureEightWord.closure
 theorem figureEightBraidPDCode_def :
     figureEightBraidPDCode =
       TauCeti.BraidWord.closure (n := 3) [(0, 1), (1, -1), (0, 1), (1, -1)] := (rfl)
+
 /-- Conway polynomial of `trefoilBraid`: $\nabla_{3_1}(z) = 1 + z^2$. -/
 theorem conwayPolynomial_trefoilBraid :
     trefoilBraid.conwayPolynomial = 1 + Polynomial.X ^ 2 :=
   TauCeti.MarkovBraid.conwayPolynomial_sigma_pow_three
+
 /-- Conway polynomial of `figureEightBraid`: $\nabla_{4_1}(z) = 1 - z^2$. -/
 theorem conwayPolynomial_figureEightBraid :
     figureEightBraid.conwayPolynomial = 1 - Polynomial.X ^ 2 := by
@@ -1022,6 +1043,7 @@ theorem conwayPolynomial_figureEightBraid :
   have hsub : (1 : ℤ[X]) - TauCeti.MarkovBraid.conwayPolynomial ⟨2, s₀ * s₁⁻¹ * s₀ * s₁⁻¹⟩ =
       Polynomial.X ^ 2 := by simpa [pow_two] using hskein
   linear_combination -hsub
+
 /-- Integer-variable Alexander polynomial of `trefoilBraid`: $T - 1 + T^{-1}$. -/
 theorem knotAlexanderLaurent_trefoilBraid :
     knotAlexanderLaurent trefoilBraid = T 1 - 1 + T (-1) := by
@@ -1029,6 +1051,7 @@ theorem knotAlexanderLaurent_trefoilBraid :
     show (1 + Polynomial.X ^ 2 : ℤ[X]) = (1 + Polynomial.X : ℤ[X]).comp (Polynomial.X ^ 2) by simp,
     evenHalfPoly_comp_X_sq_left]
   simp only [Polynomial.eval₂_add, Polynomial.eval₂_one, Polynomial.eval₂_X]; ring
+
 /-- Integer-variable Alexander polynomial of `figureEightBraid`: $-T + 3 - T^{-1}$. -/
 theorem knotAlexanderLaurent_figureEightBraid :
     knotAlexanderLaurent figureEightBraid = -T 1 + 3 - T (-1) := by
@@ -1036,11 +1059,14 @@ theorem knotAlexanderLaurent_figureEightBraid :
     show (1 - Polynomial.X ^ 2 : ℤ[X]) = (1 - Polynomial.X : ℤ[X]).comp (Polynomial.X ^ 2) by simp,
     evenHalfPoly_comp_X_sq_left]
   simp only [Polynomial.eval₂_sub, Polynomial.eval₂_one, Polynomial.eval₂_X]; ring
+
 private theorem coeff_T_apply (a k : ℤ) :
     (T a : ℤ[T;T⁻¹]).coeff k = if a = k then 1 else 0 := Finsupp.single_apply
+
 private theorem coeff_one_apply (k : ℤ) :
     (1 : ℤ[T;T⁻¹]).coeff k = if (0 : ℤ) = k then 1 else 0 := by
   rw [← T_zero]; exact coeff_T_apply 0 k
+
 private theorem expSpan_eq_two_of_pm_one {p : ℤ[T;T⁻¹]} (hp1 : p.coeff 1 ≠ 0)
     (hpm1 : p.coeff (-1) ≠ 0) (h0 : ∀ m : ℤ, m ≠ 1 → m ≠ 0 → m ≠ -1 → p.coeff m = 0) :
     PaperLib.LaurentPolynomial.expSpan p = 2 := by
@@ -1051,6 +1077,7 @@ private theorem expSpan_eq_two_of_pm_one {p : ℤ[T;T⁻¹]} (hp1 : p.coeff 1 �
     (PaperLib.LaurentPolynomial.minExp_eq_iff hne (-1)).mpr ⟨hpm1,
       fun m hm ↦ h0 m (by omega) (by omega) (by omega)⟩]
   decide
+
 /-- Exponent span of the trefoil Alexander polynomial $T - 1 + T^{-1}$ is $2$. -/
 theorem expSpan_trefoilAlex :
     PaperLib.LaurentPolynomial.expSpan (T 1 - 1 + T (-1) : ℤ[T;T⁻¹]) = 2 := by
@@ -1061,6 +1088,7 @@ theorem expSpan_trefoilAlex :
     rw [coeff_T_apply, coeff_one_apply, coeff_T_apply]
   refine expSpan_eq_two_of_pm_one (by rw [hc]; decide) (by rw [hc]; decide)
     fun m h1 h0 hm1 ↦ by rw [hc]; simp [h1.symm, h0.symm, hm1.symm]
+
 /-- Exponent span of the figure-eight Alexander polynomial $-T + 3 - T^{-1}$ is $2$. -/
 theorem expSpan_figureEightAlex :
     PaperLib.LaurentPolynomial.expSpan (-T 1 + 3 - T (-1) : ℤ[T;T⁻¹]) = 2 := by
@@ -1076,9 +1104,11 @@ theorem expSpan_figureEightAlex :
     rw [coeff_T_apply, h3, coeff_T_apply]
   refine expSpan_eq_two_of_pm_one (by rw [hc]; decide) (by rw [hc]; decide)
     fun m h1 h0 hm1 ↦ by rw [hc]; simp [h1.symm, h0.symm, hm1.symm]
+
 private theorem toBraid_figureEightWord : figureEightWord.toBraid = figureEightBraid.braid := by
   simp only [figureEightBraid, TauCeti.BraidWord.toBraid_cons, TauCeti.BraidWord.toBraid_nil,
     Units.val_one, zpow_one, Units.val_neg, zpow_neg_one, mul_one, mul_assoc]
+
 private theorem exponentSum_figureEightBraid :
     Multiplicative.toAdd
       (TauCeti.ArtinGroup.exponentSum (CoxeterMatrix.A 2) figureEightBraid.braid) = 0 := by
@@ -1087,10 +1117,12 @@ private theorem exponentSum_figureEightBraid :
       TauCeti.BraidGroup.sigma (n := 3) 0 * (TauCeti.BraidGroup.sigma (n := 3) 1)⁻¹)) = 0
   simp only [map_mul, map_inv, TauCeti.BraidGroup.exponentSum_sigma, toAdd_mul, toAdd_inv,
     toAdd_ofAdd]; ring
+
 /-- The figure-eight braid closure `figureEightBraidPDCode` has writhe $0$. -/
 theorem writhe_figureEightBraidPDCode : figureEightBraidPDCode.writhe = 0 := by
   rw [figureEightBraidPDCode, TauCeti.BraidWord.writhe_closure, toBraid_figureEightWord]
   exact exponentSum_figureEightBraid
+
 private theorem crossingsAt_figureEightWord :
     figureEightWord.crossingsAt 0 = [0, 2] ∧ figureEightWord.crossingsAt 1 = [0, 1, 2, 3] ∧
       figureEightWord.crossingsAt 2 = [1, 3] := by
@@ -1098,13 +1130,16 @@ private theorem crossingsAt_figureEightWord :
     (rw [TauCeti.BraidWord.crossingsAt_cons, TauCeti.BraidWord.crossingsAt_cons,
       TauCeti.BraidWord.crossingsAt_cons, TauCeti.BraidWord.crossingsAt_cons,
       TauCeti.BraidWord.crossingsAt_nil]; simp [Fin.ext_iff])
+
 private def figureEightMatchingMap : Fin 4 × Fin 4 → Fin 4 × Fin 4
   | (0, 0) => (3, 2) | (0, 1) => (1, 3) | (0, 2) => (2, 3) | (0, 3) => (2, 2)
   | (1, 0) => (3, 1) | (1, 1) => (3, 0) | (1, 2) => (2, 0) | (1, 3) => (0, 1)
   | (2, 0) => (1, 2) | (2, 1) => (3, 3) | (2, 2) => (0, 3) | (2, 3) => (0, 2)
   | (3, 0) => (1, 1) | (3, 1) => (1, 0) | (3, 2) => (0, 0) | (3, 3) => (2, 1)
+
 private def figureEightMatchingPerm : Equiv.Perm (Fin 4 × Fin 4) :=
   ⟨figureEightMatchingMap, figureEightMatchingMap, by decide, by decide⟩
+
 private theorem edgePair_figureEightBraidPDCode :
     figureEightBraidPDCode.edgePair =
       TauCeti.PerfectMatching.congr (TauCeti.PDCode.crossingSlotEquiv 4)
@@ -1147,17 +1182,21 @@ private theorem edgePair_figureEightBraidPDCode :
         ← hs 3 1 rfl, figureEightWord.incomingSlot_strand]; rfl
     · rw [hss 3 2 rfl, hnc 2 3 1 (by rw [TauCeti.BraidWord.nextCrossing_def, hcr2]; decide),
         ← hss 1 2 rfl, figureEightWord.incomingSlot_strandSucc]; rfl
+
 private theorem edgePair_figureEightBraidPDCode_apply (c s : Fin 4) :
     figureEightBraidPDCode.edgePair.val (TauCeti.PDCode.crossingSlotEquiv 4 (c, s)) =
       TauCeti.PDCode.crossingSlotEquiv 4 (figureEightMatchingPerm (c, s)) := by
   rw [edgePair_figureEightBraidPDCode, TauCeti.PerfectMatching.congr_val_apply,
     Equiv.symm_apply_apply, TauCeti.PerfectMatching.val_mk]
+
 private theorem crossing_figureEightBraidPDCode (c s : Fin 4) :
     figureEightBraidPDCode.crossing c s = TauCeti.PDCode.crossingSlotEquiv 4 (c, s) :=
   figureEightWord.crossing_closure c s
+
 private theorem overPair_figureEightBraidPDCode (c : Fin 4) :
     figureEightBraidPDCode.overPair c = decide (c.val % 2 = 0) := by
   rw [figureEightBraidPDCode, TauCeti.BraidWord.overPair_closure]; fin_cases c <;> decide
+
 private theorem facePerm_figureEightBraidPDCode_eq :
     figureEightBraidPDCode.toPDCode.facePerm = (TauCeti.PDCode.crossingSlotEquiv 4).permCongr
       (figureEightMatchingPerm * Equiv.prodCongrRight fun _ : Fin 4 ↦ finRotate 4) := by
@@ -1172,9 +1211,11 @@ private theorem facePerm_figureEightBraidPDCode_eq :
   rw [TauCeti.PDCode.facePerm_apply, hr, Equiv.permCongr_apply, Equiv.symm_apply_apply,
     Equiv.Perm.mul_apply, Equiv.prodCongrRight_apply, finRotate_apply]
   exact edgePair_figureEightBraidPDCode_apply c (s + 1)
+
 private def figureEightFaceForest : List ((Fin 4 × Fin 4) × (Fin 4 × Fin 4)) :=
   [((1, 3), (3, 1)), ((0, 0), (1, 3)), ((2, 3), (1, 2)), ((0, 1), (2, 3)), ((0, 2), (2, 2)),
    ((3, 2), (2, 1)), ((0, 3), (3, 2)), ((1, 0), (3, 0)), ((2, 0), (3, 3)), ((1, 1), (2, 0))]
+
 private theorem faceCount_figureEightBraidPDCode :
     figureEightBraidPDCode.toPDCode.faceCount = 6 := by
   have hfor : figureEightFaceForest.IsSwapForest := by
@@ -1190,6 +1231,7 @@ private theorem faceCount_figureEightBraidPDCode :
   have hcard : Nat.card (Fin 4 × Fin 4) = 16 := by simp
   rw [TauCeti.PDCode.faceCount_def, facePerm_figureEightBraidPDCode_eq, hprod,
     Equiv.orbitCount_permCongr]; omega
+
 private theorem isConnected_figureEightBraidPDCode :
     figureEightBraidPDCode.toPDCode.toPermutationTriple.IsConnected := by
   let D := figureEightBraidPDCode.toPDCode
@@ -1221,6 +1263,7 @@ private theorem isConnected_figureEightBraidPDCode :
   obtain ⟨p, rfl⟩ := (TauCeti.PDCode.crossingSlotEquiv 4).surjective x
   obtain ⟨q, rfl⟩ := (TauCeti.PDCode.crossingSlotEquiv 4).surjective y
   exact MulAction.mem_orbit_trans (hreach q) (MulAction.mem_orbit_symm.mp (hreach p))
+
 /-- The Kauffman bracket spread of `figureEightBraidPDCode` equals $16 = 4 \cdot 4$. -/
 theorem kauffmanSpread_figureEightBraidPDCode :
     figureEightBraidPDCode.toPDCode.kauffmanSpread = 16 := by
@@ -1250,6 +1293,7 @@ theorem kauffmanSpread_figureEightBraidPDCode :
     intro p _; fin_cases p <;> simp [h0, h1, h2]
   exact hAlt.kauffmanSpread_eq_four_mul_of_isConnected hRed hPlan hc0
     (fun _ ↦ isConnected_figureEightBraidPDCode)
+
 private theorem map_burau {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (n : ℕ)
     (t : Rˣ) (b : TauCeti.BraidGroup n) :
     ((TauCeti.KnotTheory.burau n t b : Matrix (Fin n) (Fin n) R)).map f =
@@ -1265,6 +1309,7 @@ private theorem map_burau {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S
       apply_ite f, map_one, map_zero]
   exact congrArg (fun g : TauCeti.BraidGroup n →* GL (Fin n) S ↦ (g b : Matrix (Fin n) (Fin n) S))
     key
+
 private theorem map_burauAlexander {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (β : TauCeti.MarkovBraid) (t : Rˣ) :
     f (β.burauAlexander t) = β.burauAlexander (Units.map (f : R →* S) t) := by
@@ -1274,6 +1319,7 @@ private theorem map_burauAlexander {R S : Type*} [CommRing R] [CommRing S] (f : 
   simp only [Matrix.submatrix_apply, Matrix.map_apply, Matrix.sub_apply, Matrix.one_apply,
     map_sub, apply_ite f, map_one, map_zero]
   rw [← Matrix.map_apply (f := f), map_burau]
+
 /-- First elementary ideal of `figureEightBraidPDCode` equals $\langle -T + 3 - T^{-1} \rangle$. -/
 theorem elementaryIdeal_figureEightBraidPDCode_one :
     figureEightBraidPDCode.elementaryIdeal 1 = Ideal.span {(-T 1 + 3 - T (-1) : ℤ[T;T⁻¹])} := by
@@ -1322,6 +1368,7 @@ theorem elementaryIdeal_figureEightBraidPDCode_one :
       simp only [zpow_neg] at h; exact h
     simp [h2, hm2]
   rw [hsq]; exact Ideal.span_singleton_mul_left_unit (LaurentPolynomial.isUnit_T 1) _
+
 /-- **Combined trefoil and figure-eight witness** unifying Kauffman bracket spreads, writhes,
 Alexander polynomial exponent spans, Fox determinants $|\Delta(-1)|$, Seifert-matrix Alexander
 polynomials, connected-sum block multiplicativity, Markov-braid Conway/Alexander polynomials,

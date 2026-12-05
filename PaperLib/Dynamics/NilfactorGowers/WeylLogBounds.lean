@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Data.Finset.Sort
 
 /-!
-# Polynomial Oscillatory Integrals and Log-Factor 1D/2D Weyl Bounds
+# Polynomial Oscillatory Integrals and Log-Factor 1D Weyl Bounds
 
 Self-contained analytic and exponential-sum engines supporting major/minor-arc analysis of
 polynomial and prime Weyl sums without $N^\varepsilon$ losses:
@@ -24,9 +24,6 @@ polynomial and prime Weyl sums without $N^\varepsilon$ losses:
 - **Log-factor 1D Weyl inequality** (`exists_log_weyl_bound`, `exists_log_weyl_Icc_bound`):
   replaces the $N^\varepsilon$ divisor-bound loss by an explicit polylogarithmic factor via
   Cauchy--Schwarz and the divisor-power moment bound.
-- **2D iterated Weyl differencing and bilinear rectangle exponential-sum bound**
-  (`exists_bilinear_rect_poly_bound`): bounds bilinear sums
-  $\sum_{m \in I} a_m \sum_{r \in J} b_r e(P(mr))$ with zero $N^\varepsilon$ loss.
 -/
 
 @[expose] public section

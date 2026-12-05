@@ -484,10 +484,15 @@ instance : SMul ℤ (W.TorsionPoint Ω l) :=
   ⟨fun n P ↦ ⟨n • P.val, by rw [zsmul_comm, P.isTorsion, zsmul_zero]⟩⟩
 
 @[simp] theorem val_zero : (0 : W.TorsionPoint Ω l).val = 0 := rfl
+
 @[simp] theorem val_add (P Q : W.TorsionPoint Ω l) : (P + Q).val = P.val + Q.val := rfl
+
 @[simp] theorem val_neg (P : W.TorsionPoint Ω l) : (-P).val = -P.val := rfl
+
 @[simp] theorem val_sub (P Q : W.TorsionPoint Ω l) : (P - Q).val = P.val - Q.val := rfl
+
 @[simp] theorem val_nsmul (n : ℕ) (P : W.TorsionPoint Ω l) : (n • P).val = n • P.val := rfl
+
 @[simp] theorem val_zsmul (n : ℤ) (P : W.TorsionPoint Ω l) : (n • P).val = n • P.val := rfl
 
 instance : AddCommGroup (W.TorsionPoint Ω l) :=

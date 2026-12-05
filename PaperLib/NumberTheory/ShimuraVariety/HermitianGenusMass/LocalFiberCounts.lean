@@ -22,25 +22,21 @@ Let $E / F$ be a CM quadratic extension ($[E : F] = 2$, $\sigma \ne 1$, $F$ tota
 totally complex) and let $(V, H)$ be a finite-dimensional Hermitian space over $(E / F, \sigma)$
 (`PaperLib.UnitaryShimura.CMHermitianSpace`). Building on `QuasiDualGenus` and finite-field
 Hermitian fiber counts (`Matrix.hermitianFiberCount_of_ne_zero_int`), following H. Braun (*Ann. of
-Math.* (2)
-**42** (1941), 831–868), R. Jacobowitz (*Amer. J. Math.* **84** (1962), 441–465), G. Shimura
-(*Euler Products and Eisenstein Series*, CBMS **93**, AMS, 1997, §17), and W. T. Gan, J. P. Hanke,
-and J.-K. Yu (*Publ. Math. Inst. Hautes Études Sci.* **93** (2001), 149–196), this module proves
-under standard Lean axioms (`0` megatheorems):
+Math.* (2) **42** (1941), 831–868), R. Jacobowitz (*Amer. J. Math.* **84** (1962), 441–465),
+G. Shimura (*Euler Products and Eisenstein Series*, CBMS **93**, AMS, 1997, §17), and W. T. Gan,
+J. P. Hanke, and J.-K. Yu (*Publ. Math. Inst. Hautes Études Sci.* **93** (2001), 149–196), this
+module proves:
 
 1. **Local adic Hermitian duality**:
    `localHermitianDual`, `mem_localHermitianDual_iff`, `adicBaseLattice_cmHermitianDual_eq`, and
    `map_localHermitianDual_of_localAdicUnitary`.
-2. **Discrete valuation ring quotient and split lattice fiber cardinalities**:
-   `natCard_quotient_span_pow_eq`, `natCard_quotient_smul_free`,
-   `natCard_quotient_maximalIdeal_adicCompletionIntegers_eq_absNorm`,
-   `ideal_eq_span_pow_of_pow_mul_unit_mem`, `span_pow_eq_imp_eq`, `splitDVRFiber`,
-   `mem_splitDVRFiber_iff`, and `natCard_splitDVRFiber_eq`.
-3. **Inert quadratic congruence fiber lifting and DVR Hermitian lattice diagonalization**:
-   `inertResidueInvolution`, `inertModInvolution`, `HermitianModFiber`,
-   `natCard_hermitianModFiber`, `IsFullLocal`, `inertDual`, `IsInertUnimodular`,
-   `IsAlmostUnimodular`, `inertDual_full_and_bidual`, and
-   `exists_pow_mul_unit_of_fixed`.
+2. **Inert quadratic congruence fiber lifting**:
+   `inertResidueInvolution`, `inertModInvolution`, `HermitianModFiber`, and
+   `natCard_hermitianModFiber`.
+3. **PID/DVR Hermitian lattice duality and norm-one splitting**:
+   `IsFullLocal`, `inertDual`, `IsInertUnimodular`, `IsAlmostUnimodular`,
+   `exists_finBasis_of_isFullLocal`, `inertDual_full_and_bidual`, `exists_pow_mul_unit_of_fixed`,
+   `inert_split_norm_one`, and `extendBasisSnoc`.
 
 -/
 
@@ -124,6 +120,7 @@ theorem mem_localHermitianDual_iff {F E V : Type*} [Field F] [NumberField F] [Fi
         H.symmFForm.baseChange (𝔭.adicCompletion F)
           (((LinearMap.lsmul E V a).restrictScalars F).baseChange (𝔭.adicCompletion F) z) w ∈
           𝔭.adicCompletionIntegers F := Iff.rfl
+
 private theorem exists_nonzero_int_mul_mem_ringOfIntegers_lfc {K : Type*} [Field K] [NumberField K]
     (x : K) : ∃ d : ℤ, d ≠ 0 ∧ (d : K) * x ∈ Set.range (algebraMap (𝓞 K) K) := by
   obtain ⟨⟨y, s, d, hd, hsd⟩, hy_eq⟩ :=
@@ -131,6 +128,7 @@ private theorem exists_nonzero_int_mul_mem_ringOfIntegers_lfc {K : Type*} [Field
   refine ⟨d, mem_nonZeroDivisors_iff_ne_zero.mp hd, y, ?_⟩
   have h1 : algebraMap (𝓞 K) K y = x * algebraMap (𝓞 K) K s := hy_eq.symm
   rw [h1, ← hsd, ← IsScalarTower.algebraMap_apply ℤ (𝓞 K) K, eq_intCast, mul_comm]
+
 private theorem span_F_cmHermitianDual_eq_top {F E V : Type*} [Field F] [CharZero F] [Field E]
     [NumberField E] [Algebra F E] {σ : E ≃ₐ[F] E} [AddCommGroup V] [Module E V] [Module F V]
     [IsScalarTower F E V] [Module (𝓞 E) V] [IsScalarTower (𝓞 E) E V]
@@ -351,7 +349,7 @@ theorem map_localHermitianDual_of_localAdicUnitary
 end LocalHermitianDuality
 
 
-/-! ### 4. Inert Quadratic Congruence Fiber Lifting Modulo Uniformizer Powers -/
+/-! ### 2. Inert Quadratic Congruence Fiber Lifting Modulo Uniformizer Powers -/
 
 section InertDVRCongruence
 
@@ -749,7 +747,7 @@ theorem natCard_hermitianModFiber
 
 end InertDVRCongruence
 
-/-! ### 5. DVR Hermitian Lattice Duality and Canonical Diagonal Bases -/
+/-! ### 3. DVR Hermitian Lattice Duality and Norm-One Splitting -/
 
 section DVRHermitianDuality
 

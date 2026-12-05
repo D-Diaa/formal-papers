@@ -71,8 +71,10 @@ def mk (H : Subgroup E) (g : E) : RightCoset H := Quotient.mk'' g
 /-- Induction principle for right cosets `RightCoset H` via coset representatives. -/
 @[elab_as_elim] lemma induction_on {H : Subgroup E} {C : RightCoset H → Prop} (c : RightCoset H)
     (h : ∀ g : E, C (mk H g)) : C c := Quotient.inductionOn' c h
+
 @[simp, grind =] lemma mk_eq_mk_iff {H : Subgroup E} {x y : E} :
     mk H x = mk H y ↔ x * y⁻¹ ∈ H := Quotient.eq''
+
 @[simp, grind =] lemma mk_mul_of_mem {H : Subgroup E} {h : E} (hh : h ∈ H) (g : E) :
     mk H (h * g) = mk H g := by rw [mk_eq_mk_iff]; simpa [mul_assoc] using hh
 
@@ -85,14 +87,18 @@ def mulRight {H : Subgroup E} (c : RightCoset H) (e : E) : RightCoset H :=
 
 @[simp, grind =] lemma mk_mulRight {H : Subgroup E} (g e : E) :
     (mk H g).mulRight e = mk H (g * e) := rfl
+
 @[simp, grind =] lemma mulRight_one {H : Subgroup E} (c : RightCoset H) :
     c.mulRight 1 = c := induction_on c fun _ ↦ by simp
+
 @[simp, grind =] lemma mulRight_mul {H : Subgroup E} (c : RightCoset H) (e₁ e₂ : E) :
     (c.mulRight e₁).mulRight e₂ = c.mulRight (e₁ * e₂) :=
   induction_on c fun _ ↦ by simp [mul_assoc]
+
 /-- Right multiplication by `e` followed by `e⁻¹` fixes any right coset. -/
 @[grind =] lemma mulRight_inv_cancel {H : Subgroup E} (c : RightCoset H) (e : E) :
     (c.mulRight e).mulRight e⁻¹ = c := by rw [mulRight_mul, mul_inv_cancel, mulRight_one]
+
 /-- Right multiplication by `e⁻¹` followed by `e` fixes any right coset. -/
 @[grind =] lemma mulRight_inv_cancel_left {H : Subgroup E} (c : RightCoset H) (e : E) :
     (c.mulRight e⁻¹).mulRight e = c := by rw [mulRight_mul, inv_mul_cancel, mulRight_one]
@@ -311,6 +317,7 @@ def mapRightCoset {H K : Subgroup E} (hle : H ≤ K) (c : RightCoset H) : RightC
 
 @[simp, grind =] lemma mapRightCoset_mk {H K : Subgroup E} (hle : H ≤ K) (g : E) :
     mapRightCoset hle (RightCoset.mk H g) = RightCoset.mk K g := rfl
+
 @[simp, grind =] lemma mapRightCoset_mulRight {H K : Subgroup E} (hle : H ≤ K)
     (c : RightCoset H) (e : E) :
     mapRightCoset hle (c.mulRight e) = (mapRightCoset hle c).mulRight e :=
@@ -332,15 +339,20 @@ instance instMembershipKantor : Membership (KantorPoint A AStar) (KantorLine A A
 
 @[simp] lemma infty_mem_radialLine (i : J) :
     (KantorPoint.infty : KantorPoint A AStar) ∈ KantorLine.radialLine i := trivial
+
 @[simp] lemma not_infty_mem_secantLine (i : J) (c : RightCoset (A i)) :
     (KantorPoint.infty : KantorPoint A AStar) ∉ KantorLine.secantLine i c := id
+
 @[simp, grind =] lemma cosetStar_mem_radialLine_iff {i j : J} {c : RightCoset (AStar j)} :
     (KantorPoint.cosetStar j c : KantorPoint A AStar) ∈ KantorLine.radialLine i ↔ j = i := Iff.rfl
+
 @[simp] lemma not_elem_mem_radialLine (g : E) (i : J) :
     (KantorPoint.elem g : KantorPoint A AStar) ∉ KantorLine.radialLine i := id
+
 @[simp, grind =] lemma elem_mem_secantLine_iff {g : E} {i : J} {c : RightCoset (A i)} :
     (KantorPoint.elem g : KantorPoint A AStar) ∈ KantorLine.secantLine i c ↔
       c = RightCoset.mk (A i) g := Iff.rfl
+
 lemma cosetStar_mem_secantLine_iff {i j : J} {c' : RightCoset (AStar j)} {c : RightCoset (A i)} :
     (KantorPoint.cosetStar j c' : KantorPoint A AStar) ∈ KantorLine.secantLine i c ↔
       ∃ hji : j = i, ∃ g : E, c = RightCoset.mk (A i) g ∧ hji ▸ c' = RightCoset.mk (AStar i) g :=
@@ -361,12 +373,16 @@ def mulRightPoint (A AStar : J → Subgroup E) (e : E) : KantorPoint A AStar →
   | .elem g => .elem (g * e)
 
 @[simp, grind =] lemma mulRightPoint_infty (e : E) : mulRightPoint A AStar e .infty = .infty := rfl
+
 @[simp, grind =] lemma mulRightPoint_cosetStar (e : E) (i : J) (c : RightCoset (AStar i)) :
     mulRightPoint A AStar e (.cosetStar i c) = .cosetStar i (c.mulRight e) := rfl
+
 @[simp, grind =] lemma mulRightPoint_elem (e g : E) :
     mulRightPoint A AStar e (.elem g) = .elem (g * e) := rfl
+
 @[simp, grind =] lemma mulRightPoint_one (p : KantorPoint A AStar) :
     mulRightPoint A AStar 1 p = p := by cases p <;> simp
+
 @[simp, grind =] lemma mulRightPoint_mul (e₁ e₂ : E) (p : KantorPoint A AStar) :
     mulRightPoint A AStar e₂ (mulRightPoint A AStar e₁ p) =
       mulRightPoint A AStar (e₁ * e₂) p := by cases p <;> simp [mul_assoc]
@@ -378,10 +394,13 @@ def mulRightLine (A AStar : J → Subgroup E) (e : E) : KantorLine A AStar → K
 
 @[simp, grind =] lemma mulRightLine_radialLine (e : E) (i : J) :
     mulRightLine A AStar e (.radialLine i) = .radialLine i := rfl
+
 @[simp, grind =] lemma mulRightLine_secantLine (e : E) (i : J) (c : RightCoset (A i)) :
     mulRightLine A AStar e (.secantLine i c) = .secantLine i (c.mulRight e) := rfl
+
 @[simp, grind =] lemma mulRightLine_one (l : KantorLine A AStar) :
     mulRightLine A AStar 1 l = l := by cases l <;> simp
+
 @[simp, grind =] lemma mulRightLine_mul (e₁ e₂ : E) (l : KantorLine A AStar) :
     mulRightLine A AStar e₂ (mulRightLine A AStar e₁ l) =
       mulRightLine A AStar (e₁ * e₂) l := by cases l <;> simp
@@ -418,10 +437,13 @@ def elationCollineation (A AStar : J → Subgroup E) :
 
 @[simp, grind =] lemma elationCollineation_pointEquiv_apply (g : E) (p : KantorPoint A AStar) :
     (elationCollineation A AStar g).pointEquiv p = mulRightPoint A AStar g⁻¹ p := rfl
+
 @[simp, grind =] lemma elationCollineation_lineEquiv_apply (g : E) (l : KantorLine A AStar) :
     (elationCollineation A AStar g).lineEquiv l = mulRightLine A AStar g⁻¹ l := rfl
+
 @[simp, grind =] lemma elationCollineation_fixes_infty (g : E) :
     (elationCollineation A AStar g).pointEquiv .infty = .infty := rfl
+
 /-- Every elation collineation fixes every radial line through `infty`. -/
 @[simp, grind =] theorem elationCollineation_fixes_radialLine (g : E) (i : J) :
     (elationCollineation A AStar g).lineEquiv (.radialLine i) = .radialLine i := rfl

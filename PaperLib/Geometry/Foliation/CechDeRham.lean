@@ -55,144 +55,187 @@ variable {T : Type u} [Category.{v} T]
 /-- Reindex the length of a `NerveChain` along an equality of natural numbers. -/
 def cast {k₁ k₂ : ℕ} (h : k₁ = k₂) {x z : T} (σ : NerveChain T k₁ x z) : NerveChain T k₂ x z :=
   h ▸ σ
+
 theorem cast_def {k₁ k₂ : ℕ} (h : k₁ = k₂) {x z : T} (σ : NerveChain T k₁ x z) :
     σ.cast h = (h ▸ σ) := rfl
+
 @[simp, grind =] theorem cast_rfl {k : ℕ} {x z : T} (σ : NerveChain T k x z) : σ.cast rfl = σ := rfl
+
 @[simp, grind =] theorem cast_cast {k₁ k₂ k₃ : ℕ} (h₁ : k₁ = k₂) (h₂ : k₂ = k₃) {x z : T}
     (σ : NerveChain T k₁ x z) : (σ.cast h₁).cast h₂ = σ.cast (h₁.trans h₂) := by subst h₁ h₂; rfl
+
 /-- The composite morphism `x ⟶ z` obtained by composing all arrows in a `NerveChain`. -/
 def totalMorph : ∀ {k : ℕ} {x z : T}, NerveChain T k x z → (x ⟶ z)
   | 0, x, _, .nil _ => 𝟙 x | _ + 1, _, _, .cons h tail => h ≫ tail.totalMorph
+
 @[simp, grind =] theorem totalMorph_nil (x : T) : (nil (T := T) x).totalMorph = 𝟙 x := rfl
+
 @[simp, grind =] theorem totalMorph_cons {k : ℕ} {x y z : T} (h : x ⟶ y)
     (tail : NerveChain T k y z) : (cons h tail).totalMorph = h ≫ tail.totalMorph := rfl
+
 @[simp, grind =] theorem totalMorph_cast {k₁ k₂ : ℕ} (h : k₁ = k₂) {x z : T}
     (σ : NerveChain T k₁ x z) : (σ.cast h).totalMorph = σ.totalMorph := by subst h; rfl
+
 /-- Append a single morphism `f : y ⟶ w` at the terminal end of a `k`-chain from `x` to `y`. -/
 def snoc : ∀ {k : ℕ} {x y w : T}, NerveChain T k x y → (y ⟶ w) → NerveChain T (k + 1) x w
   | 0, _, _, w, .nil _, f => .cons f (.nil w)
   | _ + 1, _, _, _, .cons h tail, f => .cons h (snoc tail f)
+
 @[simp, grind =] theorem snoc_nil {x w : T} (f : x ⟶ w) : (nil x).snoc f = .cons f (.nil w) := rfl
+
 @[simp, grind =] theorem snoc_cons {k : ℕ} {x y v w : T} (h : x ⟶ y) (tail : NerveChain T k y v)
     (f : v ⟶ w) : (cons h tail).snoc f = .cons h (tail.snoc f) := rfl
+
 /-- Split a `(k + 1)`-chain into its initial `k`-chain and its final morphism. -/
 def unsnoc : ∀ {k : ℕ} {x z : T}, NerveChain T (k + 1) x z → Σ y : T, NerveChain T k x y × (y ⟶ z)
   | 0, x, _, .cons h (.nil _) => ⟨x, .nil x, h⟩
   | _ + 1, _, _, .cons h tail => ⟨(unsnoc tail).1, .cons h (unsnoc tail).2.1, (unsnoc tail).2.2⟩
+
 private theorem unsnoc_cons_succ {m : ℕ} {x y z : T} (h : x ⟶ y) (tail : NerveChain T (m + 1) y z) :
     unsnoc (.cons h tail) = ⟨(unsnoc tail).1, .cons h (unsnoc tail).2.1, (unsnoc tail).2.2⟩ := rfl
+
 @[simp, grind =] theorem unsnoc_snoc {k : ℕ} {x y z : T} (σ : NerveChain T k x y) (f : y ⟶ z) :
     unsnoc (σ.snoc f) = ⟨y, σ, f⟩ := by
   induction σ with | nil => rfl | cons _ t ih =>
     cases t <;> [rfl; rw [snoc_cons, unsnoc_cons_succ, ih]]
+
 @[simp, grind =] theorem snoc_unsnoc {k : ℕ} {x z : T} (σ : NerveChain T (k + 1) x z) :
     (unsnoc σ).2.1.snoc (unsnoc σ).2.2 = σ := by
   induction k generalizing x with
   | zero => rcases σ with _ | ⟨_, _ | _⟩; rfl
   | succ _ ih => rcases σ with _ | ⟨h, tail⟩; exact congrArg (cons h) (ih tail)
+
 @[simp, grind =] theorem totalMorph_snoc {k : ℕ} {x y z : T} (σ : NerveChain T k x y) (f : y ⟶ z) :
     (σ.snoc f).totalMorph = σ.totalMorph ≫ f := by
   induction σ with | nil => simp | cons _ _ ih => simp [ih, Category.assoc]
+
 /-- Truncate the final arrow of a `(k + 1)`-chain, returning its initial `k`-chain. -/
 def initChain {k : ℕ} {x z : T} (σ : NerveChain T (k + 1) x z) : Σ y : T, NerveChain T k x y :=
   ⟨(unsnoc σ).1, (unsnoc σ).2.1⟩
+
 theorem initChain_def {k : ℕ} {x z : T} (σ : NerveChain T (k + 1) x z) :
     σ.initChain = ⟨(unsnoc σ).1, (unsnoc σ).2.1⟩ := rfl
+
 @[simp, grind =] theorem initChain_cons_nil {x z : T} (h : x ⟶ z) :
     (cons h (.nil z)).initChain = ⟨x, .nil x⟩ := rfl
+
 @[simp, grind =] theorem initChain_snoc {k : ℕ} {x y z : T} (σ : NerveChain T k x y) (f : y ⟶ z) :
     (σ.snoc f).initChain = ⟨y, σ⟩ := by rw [initChain_def, unsnoc_snoc]
+
 @[simp, grind =] theorem initChain_cons_succ {k : ℕ} {x y z : T} (h : x ⟶ y)
     (t : NerveChain T (k + 1) y z) :
     (cons h t).initChain = ⟨t.initChain.1, .cons h t.initChain.2⟩ := rfl
+
 /-- Concatenate a `k`-chain from `x` to `y` with a `k'`-chain from `y` to `z`. -/
 def append : ∀ {k k' : ℕ} {x y z : T},
     NerveChain T k x y → NerveChain T k' y z → NerveChain T (k + k') x z
   | _, 0, _, _, _, σ₁, .nil _ => σ₁
   | _, _ + 1, _, _, _, σ₁, σ₂ => (append σ₁ (unsnoc σ₂).2.1).snoc (unsnoc σ₂).2.2
+
 private theorem append_succ {k m : ℕ} {x y z : T} (σ₁ : NerveChain T k x y)
     (σ₂ : NerveChain T (m + 1) y z) :
     σ₁.append σ₂ = (σ₁.append (unsnoc σ₂).2.1).snoc (unsnoc σ₂).2.2 := rfl
+
 @[simp, grind =] theorem append_nil {k : ℕ} {x y : T} (σ : NerveChain T k x y) :
     σ.append (.nil y) = σ := rfl
+
 @[simp, grind =] theorem append_snoc {k k' : ℕ} {x y w z : T} (σ₁ : NerveChain T k x y)
     (σ₂ : NerveChain T k' y w) (f : w ⟶ z) : σ₁.append (σ₂.snoc f) = (σ₁.append σ₂).snoc f := by
   cases σ₂ <;> [rfl; rw [append_succ, unsnoc_snoc]]
+
 /-- Split a `(k + k')`-chain from `x` to `z` into its initial `k`-chain and terminal `k'`-chain. -/
 def split : ∀ {k k' : ℕ} {x z : T},
     NerveChain T (k + k') x z → Σ y : T, NerveChain T k x y × NerveChain T k' y z
   | _, 0, _, z, σ => ⟨z, σ, .nil z⟩
   | _, _ + 1, _, _, σ => let s := split (unsnoc σ).2.1; ⟨s.1, s.2.1, s.2.2.snoc (unsnoc σ).2.2⟩
+
 private theorem split_succ {k m : ℕ} {x z : T} (σ : NerveChain T (k + (m + 1)) x z) :
     split (k := k) (k' := m + 1) σ =
       let s := split (k := k) (k' := m) (unsnoc σ).2.1
       ⟨s.1, s.2.1, s.2.2.snoc (unsnoc σ).2.2⟩ := rfl
+
 @[simp, grind =] theorem split_zero_right {k : ℕ} {x z : T} (σ : NerveChain T k x z) :
     split (k := k) (k' := 0) σ = ⟨z, σ, .nil z⟩ := rfl
+
 @[simp, grind =] theorem totalMorph_append {k k' : ℕ} {x y z : T} (σ₁ : NerveChain T k x y)
     (σ₂ : NerveChain T k' y z) : (σ₁.append σ₂).totalMorph = σ₁.totalMorph ≫ σ₂.totalMorph := by
   induction k' generalizing z with | zero => cases σ₂; simp | succ _ ih =>
     rw [← snoc_unsnoc σ₂, append_snoc, totalMorph_snoc, totalMorph_snoc, ih, Category.assoc]
+
 @[simp, grind =] theorem split_append {k k' : ℕ} {x y z : T} (σ₁ : NerveChain T k x y)
     (σ₂ : NerveChain T k' y z) : split (σ₁.append σ₂) = ⟨y, σ₁, σ₂⟩ := by
   induction k' generalizing z with | zero => cases σ₂; rfl | succ _ ih =>
     rw [← snoc_unsnoc σ₂, append_snoc, split_succ]; dsimp only; rw [unsnoc_snoc, ih, snoc_unsnoc]
+
 @[simp, grind =] theorem append_split {k k' : ℕ} {x z : T} (σ : NerveChain T (k + k') x z) :
     (split (k := k) (k' := k') σ).2.1.append (split (k := k) (k' := k') σ).2.2 = σ := by
   induction k' generalizing z with | zero => rfl | succ _ ih =>
     rw [split_succ]; dsimp only; rw [append_snoc, ih, snoc_unsnoc]
+
 private theorem snoc_cast {k₁ k₂ : ℕ} (h : k₁ = k₂) {x y z : T} (σ : NerveChain T k₁ x y)
     (f : y ⟶ z) : (σ.snoc f).cast (congrArg (· + 1) h) = (σ.cast h).snoc f := by subst h; rfl
+
 private theorem cons_cast_succ {k₁ k₂ : ℕ} (h : k₁ = k₂) {x y z : T} (g : x ⟶ y)
     (ρ : NerveChain T k₁ y z) : (cons g ρ).cast (congrArg (· + 1) h) = .cons g (ρ.cast h) := by
   subst h; rfl
+
 theorem append_assoc {k₁ k₂ k₃ : ℕ} {x y z w : T} (σ₁ : NerveChain T k₁ x y)
     (σ₂ : NerveChain T k₂ y z) (σ₃ : NerveChain T k₃ z w) :
     ((σ₁.append σ₂).append σ₃).cast (Nat.add_assoc k₁ k₂ k₃) = σ₁.append (σ₂.append σ₃) := by
   induction k₃ generalizing w with | zero => cases σ₃; rfl | succ m ih =>
     rw [← snoc_unsnoc σ₃, append_snoc, append_snoc, append_snoc,
       snoc_cast (Nat.add_assoc k₁ k₂ m), ih]
+
 private theorem snoc_append_cast {k k' : ℕ} {x y y' z : T} (τ₁ : NerveChain T k x y) (g : y ⟶ y')
     (ρ : NerveChain T k' y' z) :
     ((τ₁.snoc g).append ρ).cast (Nat.add_right_comm k 1 k') = τ₁.append (.cons g ρ) := by
   induction k' generalizing z with | zero => cases ρ; rfl | succ m ih =>
     rw [← snoc_unsnoc ρ, append_snoc, snoc_cast (Nat.add_right_comm k 1 m), ih, ← snoc_cons,
       append_snoc]
+
 /-- Compose the `r`-th and `(r + 1)`-st morphisms (`r : Fin k`) of a `(k + 1)`-chain. -/
 def composeAt : ∀ {k : ℕ} (_ : Fin k) {x z : T}, NerveChain T (k + 1) x z → NerveChain T k x z
   | 0, r, _, _, _ => r.elim0
   | _ + 1, ⟨0, _⟩, _, _, .cons h₁ (.cons h₂ tail) => .cons (h₁ ≫ h₂) tail
   | _ + 1, ⟨n + 1, hn⟩, _, _, .cons h₁ t => .cons h₁ (composeAt ⟨n, Nat.lt_of_succ_lt_succ hn⟩ t)
+
 @[simp, grind =] theorem composeAt_zero {k : ℕ} {x y w z : T} (h₁ : x ⟶ y) (h₂ : y ⟶ w)
     (t : NerveChain T k w z) :
     composeAt (0 : Fin (k + 1)) (.cons h₁ (.cons h₂ t)) = .cons (h₁ ≫ h₂) t := rfl
+
 @[simp, grind =] theorem composeAt_succ {k : ℕ} (r : Fin k) {x y z : T} (h₁ : x ⟶ y)
     (t : NerveChain T (k + 1) y z) : composeAt r.succ (.cons h₁ t) = .cons h₁ (composeAt r t) := rfl
+
 @[simp, grind =] theorem totalMorph_composeAt {k : ℕ} (r : Fin k) {x z : T}
     (σ : NerveChain T (k + 1) x z) : (σ.composeAt r).totalMorph = σ.totalMorph := by
   induction k generalizing x with | zero => exact r.elim0 | succ _ ih =>
     refine Fin.cases (by rcases σ with _ | ⟨_, _ | ⟨_, _⟩⟩; simp [Category.assoc]) (fun r' ↦ ?_) r
     rcases σ with _ | ⟨_, tail⟩; simp [ih r' tail]
+
 private theorem composeAt_castSucc_snoc {k : ℕ} (r : Fin k) {x y z : T}
     (σ : NerveChain T (k + 1) x y) (f : y ⟶ z) :
     (σ.snoc f).composeAt r.castSucc = (σ.composeAt r).snoc f := by
   induction k generalizing x with | zero => exact r.elim0 | succ _ ih =>
     refine Fin.cases (by rcases σ with _ | ⟨_, _ | ⟨_, _⟩⟩; rfl) (fun r' ↦ ?_) r
     rcases σ with _ | ⟨_, tail⟩; simp [ih r' tail]
+
 private theorem composeAt_last_snoc_snoc {k : ℕ} {x v y z : T} (σ : NerveChain T k x v)
     (g : v ⟶ y) (f : y ⟶ z) : ((σ.snoc g).snoc f).composeAt (Fin.last k) = σ.snoc (g ≫ f) := by
   induction k generalizing x with | zero => cases σ; rfl | succ m ih =>
     rcases σ with _ | ⟨_, t⟩
     rw [snoc_cons, snoc_cons, show Fin.last (m + 1) = (Fin.last m).succ from rfl, composeAt_succ,
       snoc_cons, ih t]
+
 private theorem initChain_composeAt_castSucc {k : ℕ} (r : Fin k) {x z : T}
     (σ : NerveChain T (k + 2) x z) :
     (σ.composeAt r.castSucc).initChain = ⟨σ.initChain.1, σ.initChain.2.composeAt r⟩ := by
   rw [← snoc_unsnoc σ, composeAt_castSucc_snoc, initChain_snoc, initChain_snoc]
+
 private theorem initChain_composeAt_last {k : ℕ} {x z : T} (σ : NerveChain T (k + 2) x z) :
     (σ.composeAt (Fin.last k)).initChain = σ.initChain.2.initChain := by
   rw [← snoc_unsnoc σ, ← snoc_unsnoc (unsnoc σ).2.1, composeAt_last_snoc_snoc, initChain_snoc,
     initChain_snoc, initChain_snoc]
+
 private theorem composeAt_composeAt {k : ℕ} {a b : Fin k} (hab : a ≤ b) {x z : T}
     (σ : NerveChain T (k + 2) x z) :
     (σ.composeAt a.castSucc).composeAt b = (σ.composeAt b.succ).composeAt a := by
@@ -204,19 +247,23 @@ private theorem composeAt_composeAt {k : ℕ} {a b : Fin k} (hab : a ≤ b) {x z
         composeAt_zero, Category.assoc]
     · refine Fin.cases (fun h ↦ absurd h (by simp)) (fun b' hab'' ↦ ?_) b hab'
       rcases σ with _ | ⟨_, tail⟩; simp [ih (Fin.succ_le_succ_iff.mp hab'') tail]
+
 private theorem cons_append_cons {k k' : ℕ} {x y₀ y y' z : T} (h₁ : x ⟶ y₀)
     (tail₁ : NerveChain T k y₀ y) (g : y ⟶ y') (ρ : NerveChain T k' y' z) :
     (cons h₁ tail₁).append (.cons g ρ) = .cons h₁ ((tail₁.snoc g).append ρ) := by
   induction k' generalizing z with | zero => cases ρ; rfl | succ _ ih =>
     rw [← snoc_unsnoc ρ, ← snoc_cons, append_snoc, ih, snoc_cons, append_snoc]
+
 private theorem nil_append {k' : ℕ} {x z : T} (ρ : NerveChain T k' x z) :
     (nil x).append ρ = ρ.cast (Nat.zero_add k').symm := by
   induction k' generalizing z with | zero => cases ρ; rfl | succ n ih =>
     rw [← snoc_unsnoc ρ, append_snoc, ih, ← snoc_cast (Nat.zero_add n).symm]
+
 private theorem initChain_append_succ {k k' : ℕ} {x y z : T} (τ₁ : NerveChain T k x y)
     (τ₂ : NerveChain T (k' + 1) y z) :
     (τ₁.append τ₂).initChain = ⟨τ₂.initChain.1, τ₁.append τ₂.initChain.2⟩ := by
   (conv_lhs => rw [← snoc_unsnoc τ₂, append_snoc, initChain_snoc]); rfl
+
 private theorem composeAt_castAdd_append_cons {k k' : ℕ} (r : Fin k) {x y y' z : T}
     (τ₁ : NerveChain T k x y) (g : y ⟶ y') (ρ : NerveChain T k' y' z) :
     (τ₁.append (.cons g ρ)).composeAt (Fin.castAdd k' r) = ((τ₁.snoc g).composeAt r).append ρ := by
@@ -225,6 +272,7 @@ private theorem composeAt_castAdd_append_cons {k k' : ℕ} (r : Fin k) {x y y' z
   | succ n ih => rw [← snoc_unsnoc ρ, ← snoc_cons, append_snoc,
       show Fin.castAdd (n + 1) r = (Fin.castAdd n r).castSucc from Fin.ext rfl,
       composeAt_castSucc_snoc, ih, append_snoc]
+
 private theorem composeAt_append_right {k k' : ℕ} (r : Fin k') {x y z : T}
     (σ₁ : NerveChain T k x y) (σ₂ : NerveChain T (k' + 1) y z) :
     (σ₁.append σ₂).composeAt (Fin.natAdd k r) = σ₁.append (σ₂.composeAt r) := by
@@ -252,19 +300,26 @@ variable {R T : Type*} [Semiring R] [Category T] {A : T → Type*} [∀ t, AddCo
 /-- Pointwise additive group structure on Čech `k`-cochains. -/
 instance instAddCommGroup : AddCommGroup (CechCochain T A k) :=
   inferInstanceAs (AddCommGroup (∀ ⦃x z : T⦄, NerveChain T k x z → A x))
+
 /-- Pointwise `R`-module structure on Čech `k`-cochains. -/
 instance instModule : Module R (CechCochain T A k) :=
   inferInstanceAs (Module R (∀ ⦃x z : T⦄, NerveChain T k x z → A x))
+
 theorem zero_apply {x z : T} (σ : NerveChain T k x z) : (0 : CechCochain T A k) σ = 0 := rfl
+
 @[simp, grind =] theorem add_apply (ω η : CechCochain T A k) {x z : T} (σ : NerveChain T k x z) :
     (ω + η) σ = ω σ + η σ := rfl
+
 @[simp, grind =] theorem zsmul_apply (n : ℤ) (ω : CechCochain T A k) {x z : T}
     (σ : NerveChain T k x z) : (n • ω) σ = n • ω σ := rfl
+
 @[simp, grind =] theorem units_smul_apply (u : ℤˣ) (ω : CechCochain T A k) {x z : T}
     (σ : NerveChain T k x z) : (u • ω) σ = u • ω σ := by
   rw [Units.smul_def, zsmul_apply, Units.smul_def]
+
 @[simp, grind =] theorem smul_apply (r : R) (ω : CechCochain T A k) {x z : T}
     (σ : NerveChain T k x z) : (r • ω) σ = r • ω σ := rfl
+
 @[simp, grind =] theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → CechCochain T A k) {x z : T}
     (σ : NerveChain T k x z) : (∑ i ∈ s, f i) σ = ∑ i ∈ s, f i σ := by
   induction s using Finset.cons_induction <;> simp [*]
@@ -276,19 +331,25 @@ variable {R T : Type*} [CommRing R] [Category T] {A : T → Type*} [∀ t, Ring 
 /-- A Čech `k`-cochain `ω` has **bidegree `(k, l)`** if `ω σ ∈ 𝒜 x l` on every `k`-chain `σ`. -/
 def IsBideg (𝒜 : ∀ t, ℤ → Submodule R (A t)) (k : ℕ) (l : ℤ) (ω : CechCochain T A k) : Prop :=
   ∀ ⦃x z : T⦄ (σ : NerveChain T k x z), ω σ ∈ 𝒜 x l
+
 theorem isBideg_def (𝒜 : ∀ t, ℤ → Submodule R (A t)) (k : ℕ) (l : ℤ) (ω : CechCochain T A k) :
     IsBideg 𝒜 k l ω = ∀ ⦃x z : T⦄ (σ : NerveChain T k x z), ω σ ∈ 𝒜 x l := rfl
+
 @[simp, grind =] theorem isBideg_iff {𝒜 : ∀ t, ℤ → Submodule R (A t)} {k : ℕ} {l : ℤ}
     {ω : CechCochain T A k} : IsBideg 𝒜 k l ω ↔ ∀ ⦃x z : T⦄ (σ : NerveChain T k x z), ω σ ∈ 𝒜 x l :=
   Iff.rfl
+
 /-- `R`-linear reindexing of Čech cochains along an equality `k₁ = k₂` of Čech degrees. -/
 def cechCochainCast {k₁ k₂ : ℕ} (h : k₁ = k₂) : CechCochain T A k₁ →ₗ[R] CechCochain T A k₂ where
   toFun ω := (fun _ _ σ ↦ ω (σ.cast h.symm) : CechCochain T A k₂)
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem cechCochainCast_apply {k₁ k₂ : ℕ} (h : k₁ = k₂) (ω : CechCochain T A k₁)
     {x z : T} (σ : NerveChain T k₂ x z) : cechCochainCast (R := R) h ω σ = ω (σ.cast h.symm) := rfl
+
 @[simp, grind =] theorem cechCochainCast_rfl {k : ℕ} (ω : CechCochain T A k) :
     cechCochainCast (R := R) rfl ω = ω := rfl
+
 /-- The `i`-th Crainic–Moerdijk **Čech coface operator** (`i : Fin (k + 2)`) on `k`-cochains. -/
 def cechFace (k : ℕ) (i : Fin (k + 2)) : CechCochain T A k →ₗ[R] CechCochain T A (k + 1) where
   toFun ω ⦃_ _⦄ σ := Fin.cases (match σ with | .cons h₁ tail => pull h₁ (ω tail))
@@ -299,28 +360,36 @@ def cechFace (k : ℕ) (i : Fin (k + 2)) : CechCochain T A k →ₗ[R] CechCocha
   map_smul' _ _ := CechCochain.ext fun _ _ σ ↦ by
     refine Fin.cases (by rcases σ with _ | ⟨_, _⟩; simp) (fun j ↦ ?_) i
     simp only [Fin.cases_succ]; exact Fin.lastCases (by simp) (fun _ ↦ by simp) j
+
 theorem cechFace_def (k : ℕ) (i : Fin (k + 2)) (ω : CechCochain T A k) {x z : T}
     (σ : NerveChain T (k + 1) x z) : cechFace pull k i ω σ =
       Fin.cases (match σ with | .cons h₁ tail => pull h₁ (ω tail))
         (fun j ↦ Fin.lastCases (ω σ.initChain.2) (fun r ↦ ω (σ.composeAt r)) j) i := rfl
+
 @[simp, grind =] theorem cechFace_zero (k : ℕ) (ω : CechCochain T A k) {x y z : T} (h₁ : x ⟶ y)
     (tail : NerveChain T k y z) : cechFace pull k 0 ω (.cons h₁ tail) = pull h₁ (ω tail) := rfl
+
 @[simp, grind =] theorem cechFace_succ_castSucc (k : ℕ) (r : Fin k) (ω : CechCochain T A k)
     {x z : T} (σ : NerveChain T (k + 1) x z) :
     cechFace pull k r.castSucc.succ ω σ = ω (σ.composeAt r) := by simp [cechFace_def]
+
 @[simp, grind =] theorem cechFace_last (k : ℕ) (ω : CechCochain T A k) {x z : T}
     (σ : NerveChain T (k + 1) x z) : cechFace pull k (Fin.last (k + 1)) ω σ = ω σ.initChain.2 := by
   rw [cechFace_def, show Fin.last (k + 1) = (Fin.last k).succ from rfl, Fin.cases_succ,
     Fin.lastCases_last]
+
 /-- The **horizontal Čech differential** `δ : C^k →ₗ[R] C^(k + 1)`. -/
 def cechHorizDiff (k : ℕ) : CechCochain T A k →ₗ[R] CechCochain T A (k + 1) :=
   ∑ i : Fin (k + 2), (-1 : ℤ) ^ i.val • cechFace pull k i
+
 theorem cechHorizDiff_def (k : ℕ) :
     cechHorizDiff pull k = ∑ i : Fin (k + 2), (-1 : ℤ) ^ i.val • cechFace pull k i := rfl
+
 @[simp, grind =] theorem cechHorizDiff_apply (k : ℕ) (ω : CechCochain T A k) {x z : T}
     (σ : NerveChain T (k + 1) x z) :
     cechHorizDiff pull k ω σ = ∑ i : Fin (k + 2), (-1 : ℤ) ^ i.val • cechFace pull k i ω σ := by
   rw [cechHorizDiff_def, LinearMap.sum_apply, CechCochain.sum_apply]; rfl
+
 /-- The **signed vertical differential** `d_v : C^k →ₗ[R] C^k` (`(-1)^k • d_x` fiberwise). -/
 def cechVertDiff (d : ∀ t, A t →ₗ[R] A t) (k : ℕ) : CechCochain T A k →ₗ[R] CechCochain T A k where
   toFun ω ⦃x _⦄ σ := ((-1 : ℤ) ^ k) • d x (ω σ)
@@ -328,20 +397,25 @@ def cechVertDiff (d : ∀ t, A t →ₗ[R] A t) (k : ℕ) : CechCochain T A k �
     change ((-1 : ℤ) ^ k) • d x (ω σ + η σ) = _ + _; rw [map_add, smul_add]
   map_smul' r ω := CechCochain.ext fun x _ σ ↦ by
     change ((-1 : ℤ) ^ k) • d x (r • ω σ) = r • _; rw [map_smul, smul_comm]
+
 @[simp, grind =] theorem cechVertDiff_apply (d : ∀ t, A t →ₗ[R] A t) (k : ℕ)
     (ω : CechCochain T A k) {x z : T} (σ : NerveChain T k x z) :
     cechVertDiff d k ω σ = ((-1 : ℤ) ^ k) • d x (ω σ) := rfl
+
 /-- The Crainic–Moerdijk **signed cup product** on Čech cochains at vertical degree `l`. -/
 def cechCup (k k' : ℕ) (l : ℤ) (ω : CechCochain T A k) (η : CechCochain T A k') :
     CechCochain T A (k + k') := fun _ _ σ ↦
   (l * (k' : ℤ)).negOnePow • (ω σ.split.2.1 * pull σ.split.2.1.totalMorph (η σ.split.2.2))
+
 theorem cechCup_def (k k' : ℕ) (l : ℤ) (ω : CechCochain T A k) (η : CechCochain T A k') :
     cechCup pull k k' l ω η = fun _ _ σ ↦ (l * (k' : ℤ)).negOnePow •
       (ω σ.split.2.1 * pull σ.split.2.1.totalMorph (η σ.split.2.2)) := rfl
+
 @[grind =] theorem cechCup_apply (k k' : ℕ) (l : ℤ) (ω : CechCochain T A k)
     (η : CechCochain T A k') {x z : T} (σ : NerveChain T (k + k') x z) :
     cechCup pull k k' l ω η σ = (l * (k' : ℤ)).negOnePow •
       (ω σ.split.2.1 * pull σ.split.2.1.totalMorph (η σ.split.2.2)) := rfl
+
 @[simp, grind =] theorem cechCup_append (k k' : ℕ) (l : ℤ) (ω : CechCochain T A k)
     (η : CechCochain T A k') {x y z : T} (σ₁ : NerveChain T k x y) (σ₂ : NerveChain T k' y z) :
     cechCup pull k k' l ω η (σ₁.append σ₂) =
@@ -380,6 +454,7 @@ private theorem cechFace_cechFace (hpull_comp : ∀ {x y z : T} (f : x ⟶ y) (g
           show rb.castSucc.succ.succ = rb.succ.castSucc.succ from rfl, cechFace_succ_castSucc,
           cechFace_succ_castSucc, cechFace_succ_castSucc, cechFace_succ_castSucc,
           NerveChain.composeAt_composeAt (Fin.castSucc_le_castSucc_iff.mp hle'')]
+
 private theorem alt_double_sum_cancel {M : Type*} [AddCommGroup M] :
     ∀ (m : ℕ) (F : Fin (m + 1) → Fin m → M),
       (∀ (a b : Fin m), a ≤ b → F a.castSucc b = F b.succ a) →
@@ -410,6 +485,7 @@ private theorem alt_double_sum_cancel {M : Type*} [AddCommGroup M] :
         fun a b hab ↦ hF a.succ b.succ (Fin.succ_le_succ_iff.mpr hab)
     have hrearr (a b c d e : M) : (a + b) + ((c + d) + e) = (a + c) + (b + d) + e := by abel
     rw [hsplit, hrearr, h00, h0r, hind, add_zero, add_zero]
+
 /-- **Horizontal square-zero identity (`δ² = 0`)**. -/
 theorem cechHorizDiff_comp_eq_zero (hpull_comp : ∀ {x y z : T} (f : x ⟶ y) (g : y ⟶ z) (a : A z),
     pull (f ≫ g) a = pull f (pull g a)) (k : ℕ) (ω : CechCochain T A k) :
@@ -424,12 +500,14 @@ theorem cechHorizDiff_comp_eq_zero (hpull_comp : ∀ {x y z : T} (f : x ⟶ y) (
   simp_rw [hexp]; exact alt_double_sum_cancel (k + 2)
     (fun p q ↦ cechFace pull (k + 1) p (cechFace pull k q ω) σ)
     fun a b hab ↦ by rw [cechFace_cechFace hpull_comp k hab ω]
+
 /-- **Vertical square-zero identity (`d_v² = 0`)**. -/
 theorem cechVertDiff_comp_eq_zero [∀ t, GradedAlgebra (𝒜 t)]
     (hd : ∀ t, IsCommDGAlgebra (𝒜 t) (d t)) (k : ℕ) (ω : CechCochain T A k) :
     cechVertDiff d k (cechVertDiff d k ω) = 0 := CechCochain.ext fun x _ σ ↦ by
   rw [cechVertDiff_apply, cechVertDiff_apply, CechCochain.zero_apply, map_zsmul,
     (hd x).isDGAlgebra.sq_zero, smul_zero, smul_zero]
+
 private theorem cechFace_cechVertDiff
     (hpull_d : ∀ {x y : T} (h : x ⟶ y) (a : A y), pull h (d y a) = d x (pull h a))
     (k : ℕ) (i : Fin (k + 2)) (ω : CechCochain T A k) {x z : T} (σ : NerveChain T (k + 1) x z) :
@@ -439,6 +517,7 @@ private theorem cechFace_cechVertDiff
   · rw [show (Fin.last k).succ = Fin.last (k + 1) from rfl, cechFace_last, cechFace_last,
       cechVertDiff_apply]
   · rw [cechFace_succ_castSucc, cechFace_succ_castSucc, cechVertDiff_apply]
+
 /-- **Horizontal–vertical anticommutation (`δ ∘ d_v + d_v ∘ δ = 0`)**. -/
 theorem cechHorizDiff_cechVertDiff_anticomm
     (hpull_d : ∀ {x y : T} (h : x ⟶ y) (a : A y), pull h (d y a) = d x (pull h a))
@@ -449,14 +528,18 @@ theorem cechHorizDiff_cechVertDiff_anticomm
   exact Finset.sum_eq_zero fun _ _ ↦ by
     rw [cechFace_cechVertDiff hpull_d, map_zsmul, smul_smul, smul_smul, pow_succ, mul_neg_one,
       neg_mul, mul_comm ((-1 : ℤ) ^ k), neg_zsmul, add_neg_cancel]
+
 private theorem units_smul_mul_left_cech {B : Type*} [Ring B] (u : ℤˣ) (a b : B) :
     (u • a) * b = u • (a * b) := by rcases Int.units_eq_one_or u with h | h <;> simp [h]
+
 private theorem mul_units_smul_right_cech {B : Type*} [Ring B] (u : ℤˣ) (a b : B) :
     a * (u • b) = u • (a * b) := by rcases Int.units_eq_one_or u with h | h <;> simp [h]
+
 private theorem zpow_neg_one_smul_eq_negOnePow (m : ℕ) {B : Type*} [AddCommGroup B] (b : B) :
     (-1 : ℤ) ^ m • b = (m : ℤ).negOnePow • b := by
   rw [Int.negOnePow_def, zpow_natCast, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
     Units.val_one]
+
 /-- **Associativity of the Crainic–Moerdijk cup product** (up to `Nat.add_assoc`). -/
 theorem cechCup_assoc (hpull_comp : ∀ {x y z : T} (f : x ⟶ y) (g : y ⟶ z) (a : A z),
     pull (f ≫ g) a = pull f (pull g a)) (k₁ k₂ k₃ : ℕ) (l₁ l₂ : ℤ)
@@ -478,6 +561,7 @@ theorem cechCup_assoc (hpull_comp : ∀ {x y z : T} (f : x ⟶ y) (g : y ⟶ z) 
       (l₁ * ↑(k₂ + k₃)).negOnePow * (l₂ * (k₃ : ℤ)).negOnePow from by
       rw [← Int.negOnePow_add, ← Int.negOnePow_add, Nat.cast_add]
       exact congrArg Int.negOnePow (by ring)]
+
 /-- **Vertical graded Leibniz rule**: `d_v(ω · η) = (d_v ω) · η + (-1)^(k + l) • (ω · d_v η)`. -/
 theorem cechVertDiff_cechCup [∀ t, GradedAlgebra (𝒜 t)] (hd : ∀ t, IsCommDGAlgebra (𝒜 t) (d t))
     (hpull_d : ∀ {x y : T} (h : x ⟶ y) (a : A y), pull h (d y a) = d x (pull h a))
@@ -503,6 +587,7 @@ theorem cechVertDiff_cechCup [∀ t, GradedAlgebra (𝒜 t)] (hd : ∀ t, IsComm
         ((l + 1) * (k' : ℤ)).negOnePow * (k : ℤ).negOnePow from by
         rw [← Int.negOnePow_add, ← Int.negOnePow_add, Nat.cast_add]
         exact congrArg Int.negOnePow (by ring)]
+
 /-- **Horizontal graded Leibniz rule**: `δ(ω · η) = (δ ω) · η + (-1)^(k + l) • (ω · δ η)`. -/
 theorem cechHorizDiff_cechCup (hpull_id : ∀ (t : T) (a : A t), pull (𝟙 t) a = a)
     (hpull_comp : ∀ {x y z : T} (f : x ⟶ y) (g : y ⟶ z) (a : A z),
@@ -587,6 +672,7 @@ theorem cechHorizDiff_cechCup (hpull_id : ∀ (t : T) (a : A t), pull (𝟙 t) a
           simp only [u₁, u₂, ub, ← Int.negOnePow_add, ← Int.negOnePow_succ, Nat.cast_add,
             Nat.cast_one]; exact (Int.negOnePow_eq_iff _ _).mpr ⟨l - 1, by ring⟩, Units.neg_smul]
       dsimp only [ub]; exact add_neg_cancel _
+
 /-- `cechHorizDiff` preserves vertical degree `l`, mapping bidegree `(k, l)` to `(k + 1, l)`. -/
 theorem isBideg_cechHorizDiff
     (hpull_mem : ∀ {x y : T} (h : x ⟶ y) {p : ℤ} {a : A y}, a ∈ 𝒜 y p → pull h a ∈ 𝒜 x p)
@@ -596,11 +682,13 @@ theorem isBideg_cechHorizDiff
   refine Fin.cases (by rcases σ with _ | ⟨h₁, tail⟩; exact hpull_mem h₁ (hω tail))
     (fun j ↦ Fin.lastCases ?_ (fun _ ↦ by rw [cechFace_succ_castSucc]; exact hω _) j) i
   rw [show (Fin.last k).succ = Fin.last (k + 1) from rfl, cechFace_last]; exact hω _
+
 /-- `cechVertDiff` raises vertical degree by `1`, mapping bidegree `(k, l)` to `(k, l + 1)`. -/
 theorem isBideg_cechVertDiff [∀ t, GradedAlgebra (𝒜 t)] (hd : ∀ t, IsCommDGAlgebra (𝒜 t) (d t))
     {k : ℕ} {l : ℤ} {ω : CechCochain T A k} (hω : IsBideg 𝒜 k l ω) :
     IsBideg 𝒜 k (l + 1) (cechVertDiff d k ω) := fun x _ σ ↦
   zsmul_mem ((hd x).isDGAlgebra.map_mem (hω σ)) _
+
 /-- `cechCup` adds both bidegrees, mapping `(k, l)` and `(k', l')` to `(k + k', l + l')`. -/
 theorem isBideg_cechCup [∀ t, GradedAlgebra (𝒜 t)]
     (hpull_mem : ∀ {x y : T} (h : x ⟶ y) {p : ℤ} {a : A y}, a ∈ 𝒜 y p → pull h a ∈ 𝒜 x p)
@@ -620,12 +708,14 @@ private theorem mul_self_eq_zero_of_mem_one (hcdga : IsCommDGAlgebra 𝒜 d) {x 
     x * x = 0 := by
   let _ : IsGradedCommutative 𝒜 := hcdga.isGradedCommutative
   simpa only [sq] using sq_eq_zero_of_odd_of_invertible_two (R := R) odd_one hx
+
 /-- In a CDGA with `2` invertible in `R`, `d ω = α * ω` (`ω, α ∈ 𝒜 1`) forces `ω * d ω = 0`. -/
 theorem cdga_mul_diff_eq_zero (hcdga : IsCommDGAlgebra 𝒜 d) {ω α : A} (hω : ω ∈ 𝒜 1)
     (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) : ω * d ω = 0 := by
   let _ : IsGradedCommutative 𝒜 := hcdga.isGradedCommutative
   rw [hFrob, ← mul_assoc, mul_comm_neg_of_odd odd_one odd_one hω hα, neg_mul, mul_assoc,
     mul_self_eq_zero_of_mem_one hcdga hω, mul_zero, neg_zero]
+
 /-- In a CDGA with `2` invertible in `R`, `d ω = α * ω` forces `d α * ω = 0` and `ω * d α = 0`. -/
 theorem cdga_diff_alpha_mul_omega_eq_zero (hcdga : IsCommDGAlgebra 𝒜 d) {ω α : A} (hω : ω ∈ 𝒜 1)
     (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) : d α * ω = 0 ∧ ω * d α = 0 := by
@@ -635,12 +725,14 @@ theorem cdga_diff_alpha_mul_omega_eq_zero (hcdga : IsCommDGAlgebra 𝒜 d) {ω �
     ← mul_assoc, mul_self_eq_zero_of_mem_one hcdga hα, zero_mul, neg_zero, add_zero] at hd2
   exact ⟨hd2, (IsGradedCommutative.mul_comm_of_even_right even_two hω
     (hcdga.isDGAlgebra.map_mem hα)).trans hd2⟩
+
 /-- **Closedness of the algebraic Godbillon–Vey cocycle** `d (α * d α) = 0`. -/
 theorem cdga_godbillonVey_closed (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β : A} (hω : ω ∈ 𝒜 1)
     (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) : d (α * d α) = 0 := by
   rw [hcdga.isDGAlgebra.leibniz hα (d α), hcdga.isDGAlgebra.sq_zero α, mul_zero, smul_zero,
     add_zero]; (conv_lhs => lhs; rw [hCartan]); rw [mul_assoc,
     (cdga_diff_alpha_mul_omega_eq_zero hcdga hω hα hFrob).2, mul_zero]
+
 /-- The algebraic Godbillon–Vey cocycle `α * d α` belongs to `hcdga.isDGAlgebra.cyclesDeg 3`. -/
 theorem cdga_godbillonVey_mem_cyclesDeg (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β : A} (hω : ω ∈ 𝒜 1)
     (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) :
@@ -648,22 +740,26 @@ theorem cdga_godbillonVey_mem_cyclesDeg (hcdga : IsCommDGAlgebra 𝒜 d) {ω α 
       (cdga_godbillonVey_closed hcdga hω hα hFrob hCartan)⟩ : hcdga.isDGAlgebra.cycles) ∈
       hcdga.isDGAlgebra.cyclesDeg 3 :=
   (IsDGAlgebra.mem_cyclesDeg _).mpr (SetLike.mul_mem_graded hα (hcdga.isDGAlgebra.map_mem hα))
+
 /-- **The algebraic Godbillon–Vey cohomology class** `[α * d α] ∈ H(A)` in a CDGA. -/
 noncomputable def cdgaGodbillonVeyClass (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β : A} (hω : ω ∈ 𝒜 1)
     (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) : hcdga.isDGAlgebra.Cohomology :=
   Ideal.Quotient.mk hcdga.isDGAlgebra.boundaries.asIdeal
     ⟨α * d α, hcdga.isDGAlgebra.mem_cycles.mpr (cdga_godbillonVey_closed hcdga hω hα hFrob hCartan)⟩
+
 theorem cdgaGodbillonVeyClass_def (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β : A} (hω : ω ∈ 𝒜 1)
     (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) :
     cdgaGodbillonVeyClass hcdga hω hα hFrob hCartan =
       Ideal.Quotient.mk hcdga.isDGAlgebra.boundaries.asIdeal ⟨α * d α,
       hcdga.isDGAlgebra.mem_cycles.mpr (cdga_godbillonVey_closed hcdga hω hα hFrob hCartan)⟩ := rfl
+
 /-- `cdgaGodbillonVeyClass` lies in homogeneous cohomology degree `3`. -/
 theorem cdgaGodbillonVeyClass_mem_cohomologyGrading (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β : A}
     (hω : ω ∈ 𝒜 1) (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) :
     cdgaGodbillonVeyClass hcdga hω hα hFrob hCartan ∈ hcdga.isDGAlgebra.cohomologyGrading 3 :=
   (IsDGAlgebra.mem_cohomologyGrading _).mpr ⟨⟨α * d α, _⟩,
     SetLike.mul_mem_graded hα (hcdga.isDGAlgebra.map_mem hα), rfl⟩
+
 /-- **Gauge-shift coboundary identity** under `α' = α + f * ω` (`f ∈ 𝒜 0`). -/
 theorem cdga_godbillonVey_gauge_coboundary (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β f : A}
     (hω : ω ∈ 𝒜 1) (hα : α ∈ 𝒜 1) (hf : f ∈ 𝒜 0) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) :
@@ -690,6 +786,7 @@ theorem cdga_godbillonVey_gauge_coboundary (hcdga : IsCommDGAlgebra 𝒜 d) {ω 
       rw [← mul_assoc, (IsGradedCommutative.commute_of_mem_zero hf α).symm.eq, mul_assoc,
         ← mul_assoc α α ω, mul_self_eq_zero_of_mem_one hcdga hα, zero_mul, mul_zero],
     add_zero, add_sub_cancel_left]
+
 /-- **Gauge invariance of `cdgaGodbillonVeyClass`** under `α ↦ α + f * ω` (`f ∈ 𝒜 0`). -/
 theorem cdgaGodbillonVeyClass_gauge_invariant (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β β' f : A}
     (hω : ω ∈ 𝒜 1) (hα : α ∈ 𝒜 1) (hf : f ∈ 𝒜 0) (hFrob : d ω = α * ω) (hCartan : d α = β * ω)
@@ -700,6 +797,7 @@ theorem cdgaGodbillonVeyClass_gauge_invariant (hcdga : IsCommDGAlgebra 𝒜 d) {
     hcdga.isDGAlgebra.quotientMk_eq_zero_iff, IsDGAlgebra.mem_boundaries]
   exact ⟨-(f * (α * ω)),
     (cdga_godbillonVey_gauge_coboundary hcdga hω hα hf hFrob hCartan).2.2.2.symm⟩
+
 /-- **Unit-scaling coboundary identity** under `ω ↦ u * ω` (`u * uInv = 1`, `uInv * u = 1`). -/
 theorem cdga_godbillonVey_scale_coboundary (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β u uInv : A}
     (hω : ω ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) (hu : u ∈ 𝒜 0) (huInv : uInv ∈ 𝒜 0)
@@ -730,6 +828,7 @@ theorem cdga_godbillonVey_scale_coboundary (hcdga : IsCommDGAlgebra 𝒜 d) {ω 
       show α' * d α - α * d α = η * d α from by simp [α', add_mul], map_neg,
       hcdga.isDGAlgebra.leibniz hη_mem α, hdη, zero_mul, zero_add, Int.negOnePow_one,
       Units.neg_smul, one_smul, neg_neg]
+
 /-- **Scaling invariance of `cdgaGodbillonVeyClass`** under `ω ↦ u * ω` (`u * uInv = 1`). -/
 theorem cdgaGodbillonVeyClass_scale_invariant (hcdga : IsCommDGAlgebra 𝒜 d) {ω α β u uInv : A}
     (hω : ω ∈ 𝒜 1) (hα : α ∈ 𝒜 1) (hFrob : d ω = α * ω) (hCartan : d α = β * ω) (hu : u ∈ 𝒜 0)
@@ -745,18 +844,25 @@ end CDGAGodbillonVey
 section Sl2Witness
 open TauCeti.ExteriorAlgebra
 private abbrev Sl2Ext := ExteriorAlgebra ℚ (Fin 3 → ℚ)
+
 /-- The cohomological `ℤ`-grading on `ExteriorAlgebra ℚ (Fin 3 → ℚ)` for `𝔰𝔩₂(ℚ)`. -/
 abbrev sl2CEGrading : ℤ → Submodule ℚ (ExteriorAlgebra ℚ (Fin 3 → ℚ)) := integerGrading ℚ _
+
 /-- Standard coframe generators `sl2Theta 0 = θ_H`, `sl2Theta 1 = θ_E`, `sl2Theta 2 = θ_F`. -/
 def sl2Theta (i : Fin 3) : ExteriorAlgebra ℚ (Fin 3 → ℚ) := ExteriorAlgebra.ι ℚ (Pi.single i 1)
+
 theorem sl2Theta_def (i : Fin 3) : sl2Theta i = ExteriorAlgebra.ι ℚ (Pi.single i 1) := rfl
+
 @[simp] theorem sl2Theta_mem_one (i : Fin 3) : sl2Theta i ∈ sl2CEGrading 1 :=
   ι_mem_integerGrading_one _
+
 @[simp] private theorem sl2Theta_mul_self (i : Fin 3) : sl2Theta i * sl2Theta i = 0 :=
   ExteriorAlgebra.ι_sq_zero _
+
 private theorem theta_anticomm (i j : Fin 3) :
     sl2Theta i * sl2Theta j = -(sl2Theta j * sl2Theta i) :=
   mul_comm_neg_of_odd odd_one odd_one (sl2Theta_mem_one i) (sl2Theta_mem_one j)
+
 /-- The **Chevalley–Eilenberg differential** of `𝔰𝔩₂(ℚ)` on `ExteriorAlgebra ℚ (Fin 3 → ℚ)`. -/
 def sl2CEDiff : ExteriorAlgebra ℚ (Fin 3 → ℚ) →ₗ[ℚ] ExteriorAlgebra ℚ (Fin 3 → ℚ) :=
   LinearMap.mulLeft ℚ (-(sl2Theta 1 * sl2Theta 2)) ∘ₗ
@@ -765,21 +871,26 @@ def sl2CEDiff : ExteriorAlgebra ℚ (Fin 3 → ℚ) →ₗ[ℚ] ExteriorAlgebra 
       CliffordAlgebra.contractLeft (Q := 0) (LinearMap.proj 1) +
     LinearMap.mulLeft ℚ ((2 : ℚ) • (sl2Theta 0 * sl2Theta 2)) ∘ₗ
       CliffordAlgebra.contractLeft (Q := 0) (LinearMap.proj 2)
+
 theorem sl2CEDiff_def : sl2CEDiff = LinearMap.mulLeft ℚ (-(sl2Theta 1 * sl2Theta 2)) ∘ₗ
       CliffordAlgebra.contractLeft (Q := 0) (LinearMap.proj 0) +
     LinearMap.mulLeft ℚ ((-2 : ℚ) • (sl2Theta 0 * sl2Theta 1)) ∘ₗ
       CliffordAlgebra.contractLeft (Q := 0) (LinearMap.proj 1) +
     LinearMap.mulLeft ℚ ((2 : ℚ) • (sl2Theta 0 * sl2Theta 2)) ∘ₗ
       CliffordAlgebra.contractLeft (Q := 0) (LinearMap.proj 2) := rfl
+
 @[simp, grind =] theorem sl2CEDiff_theta_zero :
     sl2CEDiff (sl2Theta 0) = -(sl2Theta 1 * sl2Theta 2) := by
   simp [sl2CEDiff_def, sl2Theta_def, CliffordAlgebra.contractLeft_ι]
+
 @[simp, grind =] theorem sl2CEDiff_theta_one :
     sl2CEDiff (sl2Theta 1) = (-2 : ℚ) • (sl2Theta 0 * sl2Theta 1) := by
   simp [sl2CEDiff_def, sl2Theta_def, CliffordAlgebra.contractLeft_ι]
+
 @[simp, grind =] theorem sl2CEDiff_theta_two :
     sl2CEDiff (sl2Theta 2) = (2 : ℚ) • (sl2Theta 0 * sl2Theta 2) := by
   simp [sl2CEDiff_def, sl2Theta_def, CliffordAlgebra.contractLeft_ι]
+
 private theorem isGradedDerivation_term (c : ℚ) (i j k : Fin 3) : IsGradedDerivation sl2CEGrading 1
     (LinearMap.mulLeft ℚ (c • (sl2Theta i * sl2Theta j)) ∘ₗ
       CliffordAlgebra.contractLeft (Q := 0) (LinearMap.proj k)) where
@@ -796,9 +907,11 @@ private theorem isGradedDerivation_term (c : ℚ) (i j k : Fin 3) : IsGradedDeri
     simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, CliffordAlgebra.contractLeft_mul,
       involute_of_mem_integerGrading ha, mul_add, one_mul, smul_mul_assoc, mul_smul_comm,
       ← mul_assoc, hc]
+
 private theorem isGradedDerivation_sl2CEDiff : IsGradedDerivation sl2CEGrading 1 sl2CEDiff :=
   (((neg_one_smul ℚ (sl2Theta 1 * sl2Theta 2)) ▸ isGradedDerivation_term (-1) 1 2 0).add
     (isGradedDerivation_term (-2) 0 1 1)).add (isGradedDerivation_term 2 0 2 2)
+
 /-- Every degree-`2` element of the `𝔰𝔩₂(ℚ)` CE algebra is closed (`d (Λ²) = 0`). -/
 theorem sl2CEDiff_eq_zero_on_deg2 {x : ExteriorAlgebra ℚ (Fin 3 → ℚ)} (hx : x ∈ sl2CEGrading 2) :
     sl2CEDiff x = 0 := by
@@ -837,6 +950,7 @@ theorem sl2CEDiff_eq_zero_on_deg2 {x : ExteriorAlgebra ℚ (Fin 3 → ℚ)} (hx 
       map_neg, hd01, hd02, hd12, neg_zero, smul_zero, add_zero]
   | zero => exact map_zero _ | add _ _ _ _ ih1 ih2 => rw [map_add, ih1, ih2, add_zero]
   | smul _ _ _ ih => rw [map_smul, ih, smul_zero]
+
 /-- `(ExteriorAlgebra ℚ (Fin 3 → ℚ), sl2CEGrading, sl2CEDiff)` is a CDGA over `ℚ`. -/
 theorem isCommDGAlgebra_sl2CE : IsCommDGAlgebra sl2CEGrading sl2CEDiff := by
   refine ⟨isDGAlgebra_iff_isGradedDerivation_and_sq_zero.mpr ⟨isGradedDerivation_sl2CEDiff, ?_⟩,
@@ -854,6 +968,7 @@ theorem isCommDGAlgebra_sl2CE : IsCommDGAlgebra sl2CEGrading sl2CEDiff := by
     simpa only [LinearMap.comp_apply, iha, ihb, zero_mul, mul_zero, add_zero] using
       hsq.mul_of_even ⟨1, rfl⟩ a b
   | add _ _ iha ihb => rw [map_add, map_add, iha, ihb, add_zero]
+
 private theorem sl2Volume_ne_zero : sl2Theta 0 * sl2Theta 1 * sl2Theta 2 ≠ 0 := fun h0 ↦ by
   let c (i : Fin 3) := CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm ℚ (Fin 3 → ℚ)))
     (LinearMap.proj i)
@@ -861,6 +976,7 @@ private theorem sl2Volume_ne_zero : sl2Theta 0 * sl2Theta 1 * sl2Theta 2 ≠ 0 :
       (c 2 (c 1 (c 0 (sl2Theta 0 * (sl2Theta 1 * sl2Theta 2))))) = 1 := by
     simp [c, sl2Theta_def, CliffordAlgebra.contractLeft_ι_mul, CliffordAlgebra.contractLeft_ι]
   rw [← mul_assoc, h0, map_zero, map_zero, map_zero, map_zero] at hval; exact zero_ne_one hval
+
 /-- **Non-vanishing Godbillon–Vey witness on `𝔰𝔩₂(ℚ)`**: for `ω = θ_E`, `α = -2 θ_H`, and
 `β = -2 θ_F`, `α * d α = (-4) • (θ_H * θ_E * θ_F)` and `cdgaGodbillonVeyClass ≠ 0`. -/
 theorem sl2CE_godbillonVeyClass_ne_zero :
@@ -888,15 +1004,18 @@ theorem sl2CE_godbillonVeyClass_ne_zero :
     sl2CEDiff_eq_zero_on_deg2 (DirectSum.decompose sl2CEGrading y 2).2] at hcomm
   rw [← hcomm, hgv_form] at hy_val
   exact sl2Volume_ne_zero ((smul_eq_zero.mp hy_val.symm).resolve_left (by norm_num))
+
 /-- `(ExteriorAlgebra ℚ (Fin 3 → ℚ), sl2CEGrading, 0)` is a CDGA with zero differential. -/
 theorem isCommDGAlgebra_sl2CE_zero : IsCommDGAlgebra sl2CEGrading 0 :=
   ⟨isDGAlgebra_zero sl2CEGrading, inferInstance⟩
+
 /-- **Vanishing Godbillon–Vey witness** on `(ExteriorAlgebra ℚ (Fin 3 → ℚ), d = 0)` with `α = 0`. -/
 theorem sl2CE_zero_godbillonVeyClass_eq_zero :
     cdgaGodbillonVeyClass isCommDGAlgebra_sl2CE_zero (sl2Theta_mem_one 1) (zero_mem _)
       (by simp) (zero_mul (sl2Theta 1)).symm = 0 := by
   rw [cdgaGodbillonVeyClass_def, isCommDGAlgebra_sl2CE_zero.isDGAlgebra.quotientMk_eq_zero_iff,
     IsDGAlgebra.mem_boundaries]; exact ⟨0, by simp⟩
+
 /-- **Nontrivial Čech–de Rham bicomplex witness** over `Fin 2` with constant presheaf `sl2CE`. -/
 theorem finTwo_sl2CE_bicomplex_witness :
     let A : Fin 2 → Type := fun _ ↦ ExteriorAlgebra ℚ (Fin 3 → ℚ)

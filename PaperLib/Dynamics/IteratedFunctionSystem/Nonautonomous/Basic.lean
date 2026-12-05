@@ -704,8 +704,11 @@ namespace IsNonautonomousCIFS
 variable {Ω : Set ℂ} {I : ℕ → Finset ι} {Φ : ℕ → ι → ℂ → ℂ}
 
 theorem isOpen (h : IsNonautonomousCIFS Ω I Φ) : IsOpen Ω := h.1
+
 theorem nonempty (h : IsNonautonomousCIFS Ω I Φ) : Ω.Nonempty := h.2.1
+
 theorem isBounded (h : IsNonautonomousCIFS Ω I Φ) : Bornology.IsBounded Ω := h.2.2.1
+
 theorem convex (h : IsNonautonomousCIFS Ω I Φ) : Convex ℝ Ω := h.2.2.2.1
 
 theorem differentiableOn_step (h : IsNonautonomousCIFS Ω I Φ) {n : ℕ} {i : ι} (hi : i ∈ I n) :

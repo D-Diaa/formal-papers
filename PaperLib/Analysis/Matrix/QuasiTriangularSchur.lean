@@ -81,47 +81,62 @@ theorem sizes_pos {n : ℕ} (spec : SchurBlockPartition n) {s : ℕ} (hs : s ∈
 
 /-- The empty block specification on `0` indices. -/
 def nil : SchurBlockPartition 0 := ⟨[], fun _ h ↦ absurd h List.not_mem_nil, rfl⟩
+
 @[simp, grind =] theorem nil_sizes : (nil : SchurBlockPartition 0).sizes = [] := by rfl
+
 /-- Prepends a `1 × 1` diagonal block to a block specification. -/
 def consOne {d : ℕ} (spec : SchurBlockPartition d) : SchurBlockPartition (1 + d) :=
   ⟨1 :: spec.sizes, fun s hs ↦ (List.mem_cons.mp hs).elim Or.inl (spec.sizes_valid s),
     by simp [spec.sizes_sum]⟩
+
 @[simp, grind =] theorem consOne_sizes {d : ℕ} (spec : SchurBlockPartition d) :
     spec.consOne.sizes = 1 :: spec.sizes := by rfl
+
 /-- Prepends a `2 × 2` diagonal block to a block specification. -/
 def consTwo {d : ℕ} (spec : SchurBlockPartition d) : SchurBlockPartition (2 + d) :=
   ⟨2 :: spec.sizes, fun s hs ↦ (List.mem_cons.mp hs).elim Or.inr (spec.sizes_valid s),
     by simp [spec.sizes_sum]⟩
+
 @[simp, grind =] theorem consTwo_sizes {d : ℕ} (spec : SchurBlockPartition d) :
     spec.consTwo.sizes = 2 :: spec.sizes := by rfl
+
 /-- Reindexes a block specification along a dimension equality `m = n`. -/
 def cast {m n : ℕ} (h : m = n) (spec : SchurBlockPartition m) : SchurBlockPartition n :=
   ⟨spec.sizes, spec.sizes_valid, spec.sizes_sum.trans h⟩
+
 @[simp, grind =] theorem cast_sizes {m n : ℕ} (h : m = n) (spec : SchurBlockPartition m) :
     (spec.cast h).sizes = spec.sizes := by rfl
+
 /-- The all-`1` block specification `List.replicate n 1` for upper-triangular matrices. -/
 def replicateOne (n : ℕ) : SchurBlockPartition n :=
   ⟨List.replicate n 1, fun _ hs ↦ Or.inl (List.eq_of_mem_replicate hs), by simp⟩
+
 @[simp, grind =] theorem replicateOne_sizes (n : ℕ) :
     (replicateOne n).sizes = List.replicate n 1 := by rfl
+
 /-- The single `2 × 2` block specification `[2]` on `Fin 2`. -/
 def singleTwo : SchurBlockPartition 2 := ⟨[2], fun _ hs ↦ Or.inr (List.mem_singleton.mp hs), rfl⟩
+
 @[simp, grind =] theorem singleTwo_sizes : singleTwo.sizes = [2] := by rfl
+
 /-- Concatenates two block specifications into a specification of size `n = k + r`. -/
 def append {k r n : ℕ} (spec₁ : SchurBlockPartition k) (spec₂ : SchurBlockPartition r)
     (h : k + r = n) : SchurBlockPartition n :=
   ⟨spec₁.sizes ++ spec₂.sizes,
     fun s hs ↦ (List.mem_append.mp hs).elim (spec₁.sizes_valid s) (spec₂.sizes_valid s),
     by simp [spec₁.sizes_sum, spec₂.sizes_sum, h]⟩
+
 @[simp, grind =] theorem append_sizes {k r n : ℕ} (spec₁ : SchurBlockPartition k)
     (spec₂ : SchurBlockPartition r) (h : k + r = n) :
     (spec₁.append spec₂ h).sizes = spec₁.sizes ++ spec₂.sizes := by rfl
 
 /-- Cumulative index boundary `(spec.sizes.take k).sum` after the first `k` blocks. -/
 def prefixSum {n : ℕ} (spec : SchurBlockPartition n) (k : ℕ) : ℕ := (spec.sizes.take k).sum
+
 /-- Definitional expansion of `SchurBlockPartition.prefixSum`. -/
 theorem prefixSum_def {n : ℕ} (spec : SchurBlockPartition n) (k : ℕ) :
     spec.prefixSum k = (spec.sizes.take k).sum := by rfl
+
 @[simp, grind =] theorem prefixSum_zero {n : ℕ} (spec : SchurBlockPartition n) :
     spec.prefixSum 0 = 0 := by simp [prefixSum_def]
 
@@ -132,6 +147,7 @@ private lemma list_sum_take_succ : ∀ (L : List ℕ) (k : ℕ) (_ : k < L.lengt
   | x :: xs, k + 1, hk => by
     have ih := list_sum_take_succ xs k (Nat.succ_lt_succ_iff.mp hk)
     simp only [List.take_succ_cons, List.sum_cons, List.getElem_cons_succ]; omega
+
 private lemma list_sum_take_mono : ∀ (L : List ℕ) {a b : ℕ}, a ≤ b → (L.take a).sum ≤ (L.take b).sum
   | [], _, _, _ => by simp
   | _ :: _, 0, _, _ => by simp
@@ -142,24 +158,30 @@ private lemma list_sum_take_mono : ∀ (L : List ℕ) {a b : ℕ}, a ≤ b → (
 /-- Advancing by one block adds `spec.sizes[k]` to `prefixSum`. -/
 theorem prefixSum_succ {n : ℕ} (spec : SchurBlockPartition n) {k : ℕ} (hk : k < spec.sizes.length) :
     spec.prefixSum (k + 1) = spec.prefixSum k + spec.sizes[k] := list_sum_take_succ spec.sizes k hk
+
 /-- Beyond `spec.sizes.length`, `prefixSum` stabilizes at `n`. -/
 theorem prefixSum_of_length_le {n : ℕ} (spec : SchurBlockPartition n) {k : ℕ}
     (hk : spec.sizes.length ≤ k) : spec.prefixSum k = n := by
   rw [prefixSum_def, List.take_of_length_le hk, spec.sizes_sum]
+
 @[simp, grind =] theorem prefixSum_length {n : ℕ} (spec : SchurBlockPartition n) :
     spec.prefixSum spec.sizes.length = n := spec.prefixSum_of_length_le le_rfl
+
 /-- Every cumulative boundary `spec.prefixSum k` is at most `n`. -/
 theorem prefixSum_le {n : ℕ} (spec : SchurBlockPartition n) (k : ℕ) : spec.prefixSum k ≤ n := by
   rcases le_total k spec.sizes.length with hk | hk
   · exact (list_sum_take_mono spec.sizes hk).trans_eq (by rw [List.take_length, spec.sizes_sum])
   · exact (spec.prefixSum_of_length_le hk).le
+
 /-- The end index `spec.prefixSum b + spec.sizes[b]` of block `b` is at most `n`. -/
 theorem prefixSum_add_getElem_le {n : ℕ} (spec : SchurBlockPartition n) {b : ℕ}
     (hb : b < spec.sizes.length) : spec.prefixSum b + spec.sizes[b] ≤ n := by
   rw [← spec.prefixSum_succ hb]; exact spec.prefixSum_le (b + 1)
+
 /-- Cumulative block boundaries are monotone in `k`. -/
 theorem prefixSum_mono {n : ℕ} (spec : SchurBlockPartition n) : Monotone spec.prefixSum :=
   fun _ _ hab ↦ list_sum_take_mono spec.sizes hab
+
 /-- Cumulative block boundaries are strictly monotone on `0 ≤ k ≤ spec.sizes.length`. -/
 theorem prefixSum_strictMono {n : ℕ} (spec : SchurBlockPartition n) {a b : ℕ}
     (hab : a < b) (hb : b ≤ spec.sizes.length) : spec.prefixSum a < spec.prefixSum b := by
@@ -168,15 +190,18 @@ theorem prefixSum_strictMono {n : ℕ} (spec : SchurBlockPartition n) {a b : ℕ
         Nat.lt_add_of_pos_right (spec.sizes_pos (List.getElem_mem ha))
     _ = spec.prefixSum (a + 1) := (spec.prefixSum_succ ha).symm
     _ ≤ spec.prefixSum b := spec.prefixSum_mono hab
+
 @[simp, grind =] theorem prefixSum_cast {m n : ℕ} (h : m = n)
     (spec : SchurBlockPartition m) (k : ℕ) :
     (spec.cast h).prefixSum k = spec.prefixSum k := by rfl
+
 /-- Prefix sums of `spec₁.append spec₂ h` in the left prefix (`b ≤ spec₁.sizes.length`). -/
 theorem prefixSum_append_left {k r n : ℕ} (spec₁ : SchurBlockPartition k)
     (spec₂ : SchurBlockPartition r)
     (h : k + r = n) {b : ℕ} (hb : b ≤ spec₁.sizes.length) :
     (spec₁.append spec₂ h).prefixSum b = spec₁.prefixSum b := by
   simp [prefixSum_def, List.take_append_of_le_length hb]
+
 /-- Prefix sums of `spec₁.append spec₂ h` in the right suffix (`spec₁.sizes.length + b`). -/
 theorem prefixSum_append_right {k r n : ℕ} (spec₁ : SchurBlockPartition k)
     (spec₂ : SchurBlockPartition r)
@@ -188,8 +213,10 @@ theorem prefixSum_append_right {k r n : ℕ} (spec₁ : SchurBlockPartition k)
 /-- Prefix truncation of a block specification to its first `k` blocks. -/
 def take {n : ℕ} (spec : SchurBlockPartition n) (k : ℕ) : SchurBlockPartition (spec.prefixSum k) :=
   ⟨spec.sizes.take k, fun _ hs ↦ spec.sizes_valid _ (List.mem_of_mem_take hs), rfl⟩
+
 @[simp, grind =] theorem take_sizes {n : ℕ} (spec : SchurBlockPartition n) (k : ℕ) :
     (spec.take k).sizes = spec.sizes.take k := by rfl
+
 /-- Prefix sums of `spec.take k` agree with those of `spec` for `b ≤ k`. -/
 theorem take_prefixSum {n : ℕ} (spec : SchurBlockPartition n) {k b : ℕ} (hb : b ≤ k) :
     (spec.take k).prefixSum b = spec.prefixSum b := by
@@ -198,6 +225,7 @@ theorem take_prefixSum {n : ℕ} (spec : SchurBlockPartition n) {k b : ℕ} (hb 
 private def listBlockIndex : List ℕ → ℕ → ℕ
   | [], _ => 0
   | s :: rest, x => if x < s then 0 else listBlockIndex rest (x - s) + 1
+
 private lemma listBlockIndex_spec : ∀ (L : List ℕ) (x : ℕ),
     (x < L.sum → listBlockIndex L x < L.length) ∧ (L.take (listBlockIndex L x)).sum ≤ x ∧
       (x < L.sum → x < (L.take (listBlockIndex L x + 1)).sum)
@@ -212,6 +240,7 @@ private lemma listBlockIndex_spec : ∀ (L : List ℕ) (x : ℕ),
       · have := ih.2.1; simp only [List.take_succ_cons, List.sum_cons]; omega
       · have := ih.2.2 (hr hx); change x < s + (rest.take (listBlockIndex rest (x - s) + 1)).sum
         omega
+
 private lemma listBlockIndex_mono : ∀ (L : List ℕ) {x y : ℕ}, x ≤ y →
     listBlockIndex L x ≤ listBlockIndex L y
   | [], _, _, _ => le_rfl
@@ -221,6 +250,7 @@ private lemma listBlockIndex_mono : ∀ (L : List ℕ) {x y : ℕ}, x ≤ y →
     · exact Nat.zero_le _
     · omega
     · exact Nat.succ_le_succ (listBlockIndex_mono rest (Nat.sub_le_sub_right hxy s))
+
 private lemma listBlockIndex_replicate_one (n x : ℕ) (hx : x < n) :
     listBlockIndex (List.replicate n 1) x = x := by
   induction n generalizing x with
@@ -228,6 +258,7 @@ private lemma listBlockIndex_replicate_one (n x : ℕ) (hx : x < n) :
   | succ n ih =>
     rw [List.replicate_succ]; cases x with
     | zero => simp [listBlockIndex] | succ x => simp [listBlockIndex, ih x (by omega)]
+
 private lemma listBlockIndex_append_left : ∀ (L₁ L₂ : List ℕ) (x : ℕ), x < L₁.sum →
     listBlockIndex (L₁ ++ L₂) x = listBlockIndex L₁ x
   | [], _, _, hx => by simp at hx
@@ -236,6 +267,7 @@ private lemma listBlockIndex_append_left : ∀ (L₁ L₂ : List ℕ) (x : ℕ),
     · rfl
     · exact congrArg (· + 1) (listBlockIndex_append_left rest L₂ (x - s)
         (by simp only [List.sum_cons] at hx; omega))
+
 private lemma listBlockIndex_append_right : ∀ (L₁ L₂ : List ℕ) (x : ℕ), L₁.sum ≤ x →
     listBlockIndex (L₁ ++ L₂) x = L₁.length + listBlockIndex L₂ (x - L₁.sum)
   | [], _, _, _ => by simp
@@ -251,17 +283,21 @@ private lemma listBlockIndex_append_right : ∀ (L₁ L₂ : List ℕ) (x : ℕ)
 /-- Assigns each index `i : Fin n` to the unique block `b < spec.sizes.length` containing `i`. -/
 def blockIndex {n : ℕ} (spec : SchurBlockPartition n) (i : Fin n) : ℕ :=
   listBlockIndex spec.sizes i.1
+
 /-- The block index of any `i : Fin n` is strictly less than `spec.sizes.length`. -/
 theorem blockIndex_lt_length {n : ℕ} (spec : SchurBlockPartition n) (i : Fin n) :
     spec.blockIndex i < spec.sizes.length :=
   (listBlockIndex_spec spec.sizes i.1).1 (spec.sizes_sum.symm ▸ i.2)
+
 /-- Lower boundary inequality `spec.prefixSum (spec.blockIndex i) ≤ i.1`. -/
 theorem prefixSum_blockIndex_le {n : ℕ} (spec : SchurBlockPartition n) (i : Fin n) :
     spec.prefixSum (spec.blockIndex i) ≤ i.1 := (listBlockIndex_spec spec.sizes i.1).2.1
+
 /-- Upper boundary inequality `i.1 < spec.prefixSum (spec.blockIndex i + 1)`. -/
 theorem lt_prefixSum_blockIndex_succ {n : ℕ} (spec : SchurBlockPartition n) (i : Fin n) :
     i.1 < spec.prefixSum (spec.blockIndex i + 1) :=
   (listBlockIndex_spec spec.sizes i.1).2.2 (spec.sizes_sum.symm ▸ i.2)
+
 /-- `spec.blockIndex i = b` iff `i.1` lies in `[spec.prefixSum b, spec.prefixSum (b + 1))`. -/
 theorem blockIndex_eq_iff {n : ℕ} (spec : SchurBlockPartition n) {i : Fin n} {b : ℕ}
     (_hb : b < spec.sizes.length) :
@@ -273,9 +309,11 @@ theorem blockIndex_eq_iff {n : ℕ} (spec : SchurBlockPartition n) {i : Fin n} {
       (spec.prefixSum_mono hlt)) (not_lt_of_ge hlo)
   · exact absurd (lt_of_lt_of_le hhi (spec.prefixSum_mono hgt))
       (not_lt_of_ge (spec.prefixSum_blockIndex_le i))
+
 /-- `SchurBlockPartition.blockIndex` is monotone in `i : Fin n`. -/
 theorem blockIndex_mono {n : ℕ} (spec : SchurBlockPartition n) : Monotone spec.blockIndex :=
   fun _ _ hij ↦ listBlockIndex_mono spec.sizes hij
+
 /-- `spec.blockIndex i < k` iff `i.1 < spec.prefixSum k`. -/
 theorem blockIndex_lt_iff_prefixSum {n : ℕ} (spec : SchurBlockPartition n) (i : Fin n) (k : ℕ) :
     spec.blockIndex i < k ↔ i.1 < spec.prefixSum k := by
@@ -284,16 +322,21 @@ theorem blockIndex_lt_iff_prefixSum {n : ℕ} (spec : SchurBlockPartition n) (i 
   by_contra hge
   exact absurd (le_trans (spec.prefixSum_mono (Nat.le_of_not_lt hge))
     (spec.prefixSum_blockIndex_le i)) (not_le_of_gt hik)
+
 /-- `k ≤ spec.blockIndex i` iff `spec.prefixSum k ≤ i.1`. -/
 theorem le_blockIndex_iff_prefixSum {n : ℕ} (spec : SchurBlockPartition n) (i : Fin n) (k : ℕ) :
     k ≤ spec.blockIndex i ↔ spec.prefixSum k ≤ i.1 := by
   rw [← not_lt, spec.blockIndex_lt_iff_prefixSum, not_lt]
+
 @[simp, grind =] theorem blockIndex_replicateOne {n : ℕ} (i : Fin n) :
     (replicateOne n).blockIndex i = i.1 := listBlockIndex_replicate_one n i.1 i.2
+
 @[simp, grind =] theorem blockIndex_singleTwo (i : Fin 2) : singleTwo.blockIndex i = 0 := by
   fin_cases i <;> rfl
+
 @[simp, grind =] theorem blockIndex_cast {m n : ℕ} (h : m = n) (spec : SchurBlockPartition m)
     (i : Fin n) : (spec.cast h).blockIndex i = spec.blockIndex (i.cast h.symm) := by rfl
+
 @[simp, grind =] theorem blockIndex_take {n : ℕ} (spec : SchurBlockPartition n) (k : ℕ)
     (i : Fin (spec.prefixSum k)) :
     (spec.take k).blockIndex i = spec.blockIndex (Fin.castLE (spec.prefixSum_le k) i) := by
@@ -303,12 +346,14 @@ theorem le_blockIndex_iff_prefixSum {n : ℕ} (spec : SchurBlockPartition n) (i 
     exact (listBlockIndex_append_left (spec.sizes.take k) (spec.sizes.drop k) i.1 i.2).symm
   · change listBlockIndex (spec.sizes.take k) i.1 = listBlockIndex spec.sizes i.1
     rw [List.take_of_length_le (by omega)]
+
 /-- Block index of a left-summand index in `spec₁.append spec₂ h`. -/
 theorem blockIndex_append_left {k r n : ℕ} (spec₁ : SchurBlockPartition k)
     (spec₂ : SchurBlockPartition r)
     (h : k + r = n) (i : Fin k) :
     (spec₁.append spec₂ h).blockIndex ⟨i.1, lt_of_lt_of_le i.2 (by omega)⟩ = spec₁.blockIndex i :=
   listBlockIndex_append_left spec₁.sizes spec₂.sizes i.1 (spec₁.sizes_sum.symm ▸ i.2)
+
 /-- Block index of a right-summand index in `spec₁.append spec₂ h`. -/
 theorem blockIndex_append_right {k r n : ℕ} (spec₁ : SchurBlockPartition k)
     (spec₂ : SchurBlockPartition r)
@@ -328,6 +373,7 @@ def blockSubmatrix {n : ℕ} (spec : SchurBlockPartition n) (T : Matrix (Fin n) 
       lt_of_lt_of_le (Nat.add_lt_add_left j.2 _) (spec.prefixSum_add_getElem_le b.2)⟩)
     (fun j : Fin spec.sizes[b.1] ↦ ⟨spec.prefixSum b.1 + j.1,
       lt_of_lt_of_le (Nat.add_lt_add_left j.2 _) (spec.prefixSum_add_getElem_le b.2)⟩)
+
 @[simp, grind =] theorem blockSubmatrix_apply {n : ℕ} (spec : SchurBlockPartition n)
     (T : Matrix (Fin n) (Fin n) ℝ) (b : Fin spec.sizes.length) (i j : Fin spec.sizes[b.1]) :
     spec.blockSubmatrix T b i j =
@@ -357,6 +403,7 @@ def IsQuasiUpperTriangular {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ)
       let p₀ : Fin n := ⟨spec.prefixSum b, by omega⟩
       let p₁ : Fin n := ⟨spec.prefixSum b + 1, by omega⟩
       (T p₀ p₀ - T p₁ p₁) ^ 2 + 4 * T p₀ p₁ * T p₁ p₀ < 0
+
 /-- Definitional expansion of `Matrix.IsQuasiUpperTriangular`. -/
 theorem isQuasiUpperTriangular_def {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ)
     (spec : SchurBlockPartition n) :
@@ -366,6 +413,7 @@ theorem isQuasiUpperTriangular_def {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ)
         let p₀ : Fin n := ⟨spec.prefixSum b, by omega⟩
         let p₁ : Fin n := ⟨spec.prefixSum b + 1, by omega⟩
         (T p₀ p₀ - T p₁ p₁) ^ 2 + 4 * T p₀ p₁ * T p₁ p₀ < 0) := by rfl
+
 /-- Characterization of `Matrix.IsQuasiUpperTriangular`. -/
 theorem isQuasiUpperTriangular_iff {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
     {spec : SchurBlockPartition n} :
@@ -375,10 +423,12 @@ theorem isQuasiUpperTriangular_iff {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
         let p₀ : Fin n := ⟨spec.prefixSum b, by omega⟩
         let p₁ : Fin n := ⟨spec.prefixSum b + 1, by omega⟩
         (T p₀ p₀ - T p₁ p₁) ^ 2 + 4 * T p₀ p₁ * T p₁ p₀ < 0 := Iff.rfl
+
 /-- A quasi-upper-triangular matrix is block upper triangular for `spec.blockIndex`. -/
 theorem IsQuasiUpperTriangular.blockTriangular {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
     {spec : SchurBlockPartition n} (hT : T.IsQuasiUpperTriangular spec) :
     T.BlockTriangular spec.blockIndex := hT.1
+
 /-- Every `2 × 2` diagonal block of a quasi-upper-triangular matrix has negative discriminant. -/
 theorem IsQuasiUpperTriangular.block_discr_neg {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
     {spec : SchurBlockPartition n} (hT : T.IsQuasiUpperTriangular spec) {b : ℕ}
@@ -391,6 +441,7 @@ theorem IsQuasiUpperTriangular.block_discr_neg {n : ℕ} {T : Matrix (Fin n) (Fi
     show p₁ = ⟨spec.prefixSum b + 1, Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by norm_num) _) hp⟩
       from Fin.ext hp₁]
   exact hT.2 b hb hs
+
 /-- Every entry strictly below a block boundary `p = spec.prefixSum k` vanishes. -/
 theorem IsQuasiUpperTriangular.eq_zero_of_lt_prefixSum {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
     {spec : SchurBlockPartition n} (hT : T.IsQuasiUpperTriangular spec) {k : ℕ} {i j : Fin n}
@@ -410,14 +461,17 @@ theorem isQuasiUpperTriangular_replicateOne_iff {n : ℕ} (T : Matrix (Fin n) (F
       SchurBlockPartition.blockIndex_replicateOne] at hij
     exact hij
   · simp only [SchurBlockPartition.replicateOne_sizes, List.getElem_replicate] at hs; omega
+
 /-- The zero matrix is quasi-upper-triangular for `SchurBlockPartition.replicateOne n`. -/
 theorem isQuasiUpperTriangular_zero (n : ℕ) :
     (0 : Matrix (Fin n) (Fin n) ℝ).IsQuasiUpperTriangular (SchurBlockPartition.replicateOne n) := by
   rw [isQuasiUpperTriangular_replicateOne_iff]; exact blockTriangular_zero
+
 /-- The identity matrix is quasi-upper-triangular for `SchurBlockPartition.replicateOne n`. -/
 theorem isQuasiUpperTriangular_one (n : ℕ) :
     (1 : Matrix (Fin n) (Fin n) ℝ).IsQuasiUpperTriangular (SchurBlockPartition.replicateOne n) := by
   rw [isQuasiUpperTriangular_replicateOne_iff]; exact blockTriangular_one
+
 /-- A `2 × 2` real matrix is quasi-upper-triangular for `singleTwo` iff its discriminant `< 0`. -/
 @[simp, grind =]
 theorem isQuasiUpperTriangular_singleTwo_iff (B : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -428,12 +482,14 @@ theorem isQuasiUpperTriangular_singleTwo_iff (B : Matrix (Fin 2) (Fin 2) ℝ) :
   · simp at hij
   · intro b hb _; have hb0 : b = 0 := by simp at hb; omega
     subst hb0; exact hdiscr
+
 /-- For any nonzero `t ≠ 0`, `Matrix.rotGen2 t` is quasi-upper-triangular for `singleTwo`. -/
 theorem isQuasiUpperTriangular_rotGen2 {t : ℝ} (ht : t ≠ 0) :
     (rotGen2 t).IsQuasiUpperTriangular SchurBlockPartition.singleTwo := by
   rw [isQuasiUpperTriangular_singleTwo_iff]
   simp only [rotGen2_zero_zero, rotGen2_one_one, rotGen2_zero_one, rotGen2_one_zero, sub_zero]
   nlinarith [sq_pos_of_ne_zero ht]
+
 /-- Reindexing along `finCongr h` preserves `IsQuasiUpperTriangular`. -/
 theorem IsQuasiUpperTriangular.cast {m n : ℕ} (h : m = n) {T : Matrix (Fin m) (Fin m) ℝ}
     {spec : SchurBlockPartition m} (hT : T.IsQuasiUpperTriangular spec) :
@@ -443,6 +499,7 @@ theorem IsQuasiUpperTriangular.cast {m n : ℕ} (h : m = n) {T : Matrix (Fin m) 
   have hp : spec.prefixSum b + 2 ≤ m := hs ▸ spec.prefixSum_add_getElem_le hb
   simpa [reindex_apply, submatrix_apply] using hT.block_discr_neg hb hs
     (p₀ := ⟨spec.prefixSum b, by omega⟩) (p₁ := ⟨spec.prefixSum b + 1, by omega⟩) rfl rfl
+
 /-- Leading `spec.prefixSum k × spec.prefixSum k` principal submatrix is quasi-upper-triangular. -/
 theorem IsQuasiUpperTriangular.take {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
     {spec : SchurBlockPartition n} (hT : T.IsQuasiUpperTriangular spec) (k : ℕ) :
@@ -460,6 +517,7 @@ theorem IsQuasiUpperTriangular.take {n : ℕ} {T : Matrix (Fin n) (Fin n) ℝ}
     (p₀ := Fin.castLE (spec.prefixSum_le k) ⟨(spec.take k).prefixSum b, by omega⟩)
     (p₁ := Fin.castLE (spec.prefixSum_le k) ⟨(spec.take k).prefixSum b + 1, by omega⟩)
     hpref (by simp [hpref])
+
 /-- Block upper-triangular assembly for `spec₁.append spec₂ h`. -/
 theorem IsQuasiUpperTriangular.append {k r n : ℕ} (h : k + r = n)
     {A : Matrix (Fin n) (Fin n) ℝ} {spec₁ : SchurBlockPartition k} {spec₂ : SchurBlockPartition r}
@@ -500,6 +558,7 @@ theorem IsQuasiUpperTriangular.append {k r n : ℕ} (h : k + r = n)
       have hp : spec₂.prefixSum b₂ + 2 ≤ r := hs2 ▸ spec₂.prefixSum_add_getElem_le hb2
       simpa [hpref, add_assoc] using h22.block_discr_neg hb2 hs2
         (p₀ := ⟨spec₂.prefixSum b₂, by omega⟩) (p₁ := ⟨spec₂.prefixSum b₂ + 1, by omega⟩) rfl rfl
+
 /-- Prepending a `1 × 1` block preserves quasi-upper-triangularity. -/
 theorem IsQuasiUpperTriangular.consOne {d : ℕ} {A : Matrix (Fin (1 + d)) (Fin (1 + d)) ℝ}
     {spec : SchurBlockPartition d} (h21 : ∀ i : Fin d, A ⟨1 + i.1, by omega⟩ 0 = 0)
@@ -510,6 +569,7 @@ theorem IsQuasiUpperTriangular.consOne {d : ℕ} {A : Matrix (Fin (1 + d)) (Fin 
     ext : 1; simp]
   refine IsQuasiUpperTriangular.append rfl (fun i j ↦ Fin.eq_zero j ▸ h21 i) ?_ h22
   rw [isQuasiUpperTriangular_replicateOne_iff]; exact fun _ _ hij ↦ absurd hij (by omega)
+
 /-- Prepending a `2 × 2` negative-discriminant block preserves quasi-upper-triangularity. -/
 theorem IsQuasiUpperTriangular.consTwo {d : ℕ} {A : Matrix (Fin (2 + d)) (Fin (2 + d)) ℝ}
     {spec : SchurBlockPartition d}

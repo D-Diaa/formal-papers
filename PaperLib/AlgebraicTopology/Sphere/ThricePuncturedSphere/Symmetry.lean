@@ -240,17 +240,21 @@ $z^2 - z + 1 = 0$. -/
 
 /-- The basepoint $1/2$ is harmonic. -/
 theorem isHarmonic_basePt : IsHarmonic basePt := Or.inl rfl
+
 /-- The point $2 \in U$ is harmonic. -/
 theorem isHarmonic_harmonicTwo : IsHarmonic harmonicTwo := Or.inr (Or.inl rfl)
+
 /-- The point $-1 \in U$ is harmonic. -/
 theorem isHarmonic_harmonicNegOne : IsHarmonic harmonicNegOne := Or.inr (Or.inr rfl)
 
 /-- The harmonic points $1/2$ and $2$ are distinct. -/
 theorem basePt_ne_harmonicTwo : basePt ≠ harmonicTwo := fun h ↦ by
   have hc := congrArg Subtype.val h; rw [coe_basePt, coe_harmonicTwo] at hc; norm_num at hc
+
 /-- The harmonic points $1/2$ and $-1$ are distinct. -/
 theorem basePt_ne_harmonicNegOne : basePt ≠ harmonicNegOne := fun h ↦ by
   have hc := congrArg Subtype.val h; rw [coe_basePt, coe_harmonicNegOne] at hc; norm_num at hc
+
 /-- The harmonic points $2$ and $-1$ are distinct. -/
 theorem harmonicTwo_ne_harmonicNegOne : harmonicTwo ≠ harmonicNegOne := fun h ↦ by
   have hc := congrArg Subtype.val h; rw [coe_harmonicTwo, coe_harmonicNegOne] at hc; norm_num at hc
@@ -274,6 +278,7 @@ theorem isEquianharmonic_iff_eq {z : ThricePuncturedSphere} :
 /-- The point $\omega_+$ is equianharmonic. -/
 theorem isEquianharmonic_equianharmonicPlus :
     IsEquianharmonic equianharmonicPlus := isEquianharmonic_iff_eq.mpr (Or.inl rfl)
+
 /-- The point $\omega_-$ is equianharmonic. -/
 theorem isEquianharmonic_equianharmonicMinus : IsEquianharmonic equianharmonicMinus :=
   isEquianharmonic_iff_eq.mpr (Or.inr rfl)
@@ -443,6 +448,7 @@ theorem crossRatioPoint_def (a b c d : ℂ) (hab : a ≠ b) (hac : a ≠ c) (had
 @[simp, grind =] theorem coe_crossRatioPoint (a b c d : ℂ) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     (crossRatioPoint a b c d hab hac had hbc hbd hcd : ℂ) = Field.crossRatio a b c d := by rfl
+
 /-- Explicit complex quotient formula for the coordinate of `crossRatioPoint`. -/
 theorem coe_crossRatioPoint_eq_div (a b c d : ℂ) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
@@ -460,6 +466,7 @@ theorem crossRatioPoint_swap_first_second (hab : a ≠ b) (hac : a ≠ c) (had :
   Subtype.ext <| by
     rw [coe_crossRatioPoint, swap_zero_one_smul, coe_mob01, coe_crossRatioPoint,
       Field.crossRatio_swap_first_second hab.symm hcd.symm]
+
 /-- Swapping $(b, c)$ acts on `crossRatioPoint` by $(1\,2)$. -/
 theorem crossRatioPoint_swap_second_third (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
@@ -468,6 +475,7 @@ theorem crossRatioPoint_swap_second_third (hab : a ≠ b) (hac : a ≠ c) (had :
   Subtype.ext <| by
     rw [coe_crossRatioPoint, swap_one_two_smul, coe_mob1Inf, coe_crossRatioPoint,
       Field.crossRatio_swap_second_third hab.symm hcd.symm]
+
 /-- Swapping $(a, c)$ acts on `crossRatioPoint` by $(0\,2)$. -/
 theorem crossRatioPoint_swap_first_third (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
@@ -493,6 +501,7 @@ theorem swap_zero_one_smul_eq_self_iff {z : ThricePuncturedSphere} :
     Equiv.swap (0 : Fin 3) 1 • z = z ↔ z = basePt := by
   rw [Subtype.ext_iff, Subtype.ext_iff, swap_zero_one_smul, coe_mob01, coe_basePt]
   exact ⟨fun h ↦ by linear_combination -h / 2, fun h ↦ by linear_combination -2 * h⟩
+
 /-- The transposition $(1\,2)$ fixes $z \in U$ if and only if $z = 2$ (`harmonicTwo`). -/
 theorem swap_one_two_smul_eq_self_iff {z : ThricePuncturedSphere} :
     Equiv.swap (1 : Fin 3) 2 • z = z ↔ z = harmonicTwo := by
@@ -502,6 +511,7 @@ theorem swap_one_two_smul_eq_self_iff {z : ThricePuncturedSphere} :
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]; norm_num⟩
   exact sub_eq_zero.mp ((mul_eq_zero.mp (by linear_combination -h :
     (z : ℂ) * ((z : ℂ) - 2) = 0)).resolve_left z.ne_zero)
+
 /-- The transposition $(0\,2)$ fixes $z \in U$ if and only if $z = -1$ (`harmonicNegOne`). -/
 theorem swap_zero_two_smul_eq_self_iff {z : ThricePuncturedSphere} :
     Equiv.swap (0 : Fin 3) 2 • z = z ↔ z = harmonicNegOne := by
@@ -512,12 +522,14 @@ theorem swap_zero_two_smul_eq_self_iff {z : ThricePuncturedSphere} :
     (mul_eq_zero.mp (by linear_combination -h :
       ((z : ℂ) - 1) * ((z : ℂ) + 1) = 0)).resolve_left (sub_ne_zero.mpr z.ne_one)
   linear_combination hadd
+
 /-- The three-cycle $(0\,1\,2)$ fixes $z \in U$ if and only if $z$ is equianharmonic. -/
 theorem finRotate_three_smul_eq_self_iff {z : ThricePuncturedSphere} :
     finRotate 3 • z = z ↔ IsEquianharmonic z := by
   rw [Subtype.ext_iff, finRotate_three_smul, coe_mobRot,
     div_eq_iff (sub_ne_zero.mpr z.ne_one.symm), isEquianharmonic_iff]
   exact ⟨fun h ↦ by linear_combination h, fun h ↦ by linear_combination h⟩
+
 /-- The inverse three-cycle $(0\,2\,1)$ fixes $z \in U$ if and only if $z$ is equianharmonic. -/
 theorem finRotate_three_inv_smul_eq_self_iff {z : ThricePuncturedSphere} :
     (finRotate 3)⁻¹ • z = z ↔ IsEquianharmonic z := by
@@ -530,29 +542,34 @@ theorem swap_zero_one_smul_equianharmonicPlus :
     Equiv.swap (0 : Fin 3) 1 • equianharmonicPlus = equianharmonicMinus :=
   Subtype.ext <| by
     rw [swap_zero_one_smul, coe_mob01, coe_equianharmonicPlus, coe_equianharmonicMinus]; ring
+
 /-- The transposition $(0\,1)$ sends $\omega_-$ to $\omega_+$. -/
 theorem swap_zero_one_smul_equianharmonicMinus :
     Equiv.swap (0 : Fin 3) 1 • equianharmonicMinus = equianharmonicPlus :=
   Subtype.ext <| by
     rw [swap_zero_one_smul, coe_mob01, coe_equianharmonicMinus, coe_equianharmonicPlus]; ring
+
 /-- The transposition $(1\,2)$ sends $\omega_+$ to $\omega_-$. -/
 theorem swap_one_two_smul_equianharmonicPlus :
     Equiv.swap (1 : Fin 3) 2 • equianharmonicPlus = equianharmonicMinus := by
   have h : Equiv.swap (1 : Fin 3) 2 = Equiv.swap 0 1 * finRotate 3 := by decide
   rw [h, mul_smul, finRotate_three_smul_eq_self_iff.mpr isEquianharmonic_equianharmonicPlus,
     swap_zero_one_smul_equianharmonicPlus]
+
 /-- The transposition $(1\,2)$ sends $\omega_-$ to $\omega_+$. -/
 theorem swap_one_two_smul_equianharmonicMinus :
     Equiv.swap (1 : Fin 3) 2 • equianharmonicMinus = equianharmonicPlus := by
   have h : Equiv.swap (1 : Fin 3) 2 = Equiv.swap 0 1 * finRotate 3 := by decide
   rw [h, mul_smul, finRotate_three_smul_eq_self_iff.mpr isEquianharmonic_equianharmonicMinus,
     swap_zero_one_smul_equianharmonicMinus]
+
 /-- The transposition $(0\,2)$ sends $\omega_+$ to $\omega_-$. -/
 theorem swap_zero_two_smul_equianharmonicPlus :
     Equiv.swap (0 : Fin 3) 2 • equianharmonicPlus = equianharmonicMinus := by
   have h : Equiv.swap (0 : Fin 3) 2 = Equiv.swap 0 1 * (finRotate 3)⁻¹ := by decide
   rw [h, mul_smul, finRotate_three_inv_smul_eq_self_iff.mpr isEquianharmonic_equianharmonicPlus,
     swap_zero_one_smul_equianharmonicPlus]
+
 /-- The transposition $(0\,2)$ sends $\omega_-$ to $\omega_+$. -/
 theorem swap_zero_two_smul_equianharmonicMinus :
     Equiv.swap (0 : Fin 3) 2 • equianharmonicMinus = equianharmonicPlus := by
@@ -571,6 +588,7 @@ theorem not_isHarmonic_and_isEquianharmonic (z : ThricePuncturedSphere) :
 /-- Harmonic points are never equianharmonic. -/
 theorem IsHarmonic.not_isEquianharmonic {z : ThricePuncturedSphere} (h : IsHarmonic z) :
     ¬ IsEquianharmonic z := fun heq ↦ not_isHarmonic_and_isEquianharmonic z ⟨h, heq⟩
+
 /-- Equianharmonic points are never harmonic. -/
 theorem IsEquianharmonic.not_isHarmonic {z : ThricePuncturedSphere} (h : IsEquianharmonic z) :
     ¬ IsHarmonic z := fun hharm ↦ not_isHarmonic_and_isEquianharmonic z ⟨hharm, h⟩
@@ -686,6 +704,7 @@ theorem modularInvariant_eq_zero_iff {z : ThricePuncturedSphere} :
     modularInvariant z = 0 ↔ IsEquianharmonic z := by
   rw [← modularInvariant_equianharmonicPlus, eq_comm, modularInvariant_eq_iff_mem_orbit,
     mem_orbit_equianharmonicPlus_iff]
+
 /-- Klein's $j$-invariant vanishes at $z \in U$ if and only if $z$ is equianharmonic. -/
 theorem jInvariant_eq_zero_iff {z : ThricePuncturedSphere} :
     jInvariant z = 0 ↔ IsEquianharmonic z := by
@@ -696,6 +715,7 @@ theorem jInvariant_eq_zero_iff {z : ThricePuncturedSphere} :
 theorem modularInvariant_eq_iff_isHarmonic {z : ThricePuncturedSphere} :
     modularInvariant z = 27 / 4 ↔ IsHarmonic z := by
   rw [← modularInvariant_basePt, eq_comm, modularInvariant_eq_iff_mem_orbit, mem_orbit_basePt_iff]
+
 /-- Klein's $j$-invariant equals $1728$ at $z \in U$ if and only if $z$ is harmonic. -/
 theorem jInvariant_eq_iff_isHarmonic {z : ThricePuncturedSphere} :
     jInvariant z = 1728 ↔ IsHarmonic z := by
@@ -706,6 +726,7 @@ theorem isHarmonic_smul_iff (ρ : Equiv.Perm (Fin 3)) (z : ThricePuncturedSphere
     IsHarmonic (ρ • z) ↔ IsHarmonic z := by
   rw [← modularInvariant_eq_iff_isHarmonic, modularInvariant_smul,
     modularInvariant_eq_iff_isHarmonic]
+
 /-- Equianharmonicity is invariant under the anharmonic $\mathfrak{S}_3$-action. -/
 theorem isEquianharmonic_smul_iff (ρ : Equiv.Perm (Fin 3)) (z : ThricePuncturedSphere) :
     IsEquianharmonic (ρ • z) ↔ IsEquianharmonic z := by
@@ -737,6 +758,7 @@ private lemma card_orbit_of_isEquianharmonic {z : ThricePuncturedSphere} (h : Is
   rw [(MulAction.orbit_eq_iff.mpr (mem_orbit_equianharmonicPlus_iff.mpr h)).trans
     orbit_equianharmonicPlus, Nat.card_coe_set_eq,
     Set.ncard_pair equianharmonicPlus_ne_equianharmonicMinus]
+
 private lemma card_orbit_of_isHarmonic {z : ThricePuncturedSphere} (h : IsHarmonic z) :
     Nat.card (MulAction.orbit (Equiv.Perm (Fin 3)) z) = 3 := by
   have hnotMem : basePt ∉ ({harmonicTwo, harmonicNegOne} : Set ThricePuncturedSphere) := by
@@ -744,6 +766,7 @@ private lemma card_orbit_of_isHarmonic {z : ThricePuncturedSphere} (h : IsHarmon
   rw [(MulAction.orbit_eq_iff.mpr (mem_orbit_basePt_iff.mpr h)).trans orbit_basePt,
     Nat.card_coe_set_eq, Set.ncard_insert_of_notMem hnotMem (Set.toFinite _),
     Set.ncard_pair harmonicTwo_ne_harmonicNegOne]
+
 private lemma card_orbit_of_generic {z : ThricePuncturedSphere}
     (h : ¬ IsEquianharmonic z ∧ ¬ IsHarmonic z) :
     Nat.card (MulAction.orbit (Equiv.Perm (Fin 3)) z) = 6 := by
@@ -767,6 +790,7 @@ theorem card_orbit_eq_two_iff {z : ThricePuncturedSphere} :
   by_contra hneq; by_cases hharm : IsHarmonic z
   · have := card_orbit_of_isHarmonic hharm; omega
   · have := card_orbit_of_generic ⟨hneq, hharm⟩; omega
+
 /-- The anharmonic $\mathfrak{S}_3$-orbit of $z \in U$ has cardinality $3$ if and only if $z$ is
 harmonic. -/
 theorem card_orbit_eq_three_iff {z : ThricePuncturedSphere} :
@@ -775,6 +799,7 @@ theorem card_orbit_eq_three_iff {z : ThricePuncturedSphere} :
   by_contra hnharm; by_cases heq : IsEquianharmonic z
   · have := card_orbit_of_isEquianharmonic heq; omega
   · have := card_orbit_of_generic ⟨heq, hnharm⟩; omega
+
 /-- The anharmonic $\mathfrak{S}_3$-orbit of $z \in U$ has cardinality $6$ if and only if $z$ is
 neither equianharmonic nor harmonic. -/
 theorem card_orbit_eq_six_iff {z : ThricePuncturedSphere} :
@@ -783,6 +808,7 @@ theorem card_orbit_eq_six_iff {z : ThricePuncturedSphere} :
   refine ⟨fun hcard ↦ ⟨fun heq ↦ ?_, fun hharm ↦ ?_⟩, card_orbit_of_generic⟩
   · have := card_orbit_of_isEquianharmonic heq; omega
   · have := card_orbit_of_isHarmonic hharm; omega
+
 /-- For every point $z \in U$, $\lvert \mathfrak{S}_3 \cdot z \rvert \in \{2, 3, 6\}$. -/
 theorem card_orbit_mem (z : ThricePuncturedSphere) :
     Nat.card (MulAction.orbit (Equiv.Perm (Fin 3)) z) ∈ ({2, 3, 6} : Set ℕ) := by
@@ -804,12 +830,15 @@ def windingHom : FundamentalGroup ThricePuncturedSphere basePt →* Multiplicati
 theorem windingHom_def :
     windingHom =
       peripheralBasis.lift ![Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (0, 1)] := by rfl
+
 /-- `windingHom` sends `periph0` to `Multiplicative.ofAdd (1, 0)`. -/
 theorem windingHom_periph0 : windingHom periph0 = Multiplicative.ofAdd (1, 0) := by
   rw [windingHom_def]; simp
+
 /-- `windingHom` sends `periph1` to `Multiplicative.ofAdd (0, 1)`. -/
 theorem windingHom_periph1 : windingHom periph1 = Multiplicative.ofAdd (0, 1) := by
   rw [windingHom_def]; simp
+
 /-- `windingHom` sends `periphInf` to `Multiplicative.ofAdd (-1, -1)`. -/
 theorem windingHom_periphInf :
     windingHom periphInf = Multiplicative.ofAdd (-1, -1) := by
@@ -819,9 +848,11 @@ theorem windingHom_periphInf :
 /-- `windingHom` maps `periph0` to the additive winding pair $(1, 0)$. -/
 @[simp, grind =] theorem toAdd_windingHom_periph0 :
     Multiplicative.toAdd (windingHom periph0) = (1, 0) := by rw [windingHom_periph0, toAdd_ofAdd]
+
 /-- `windingHom` maps `periph1` to the additive winding pair $(0, 1)$. -/
 @[simp, grind =] theorem toAdd_windingHom_periph1 :
     Multiplicative.toAdd (windingHom periph1) = (0, 1) := by rw [windingHom_periph1, toAdd_ofAdd]
+
 /-- `windingHom` maps `periphInf` to the additive winding pair $(-1, -1)$. -/
 @[simp, grind =] theorem toAdd_windingHom_periphInf :
     Multiplicative.toAdd (windingHom periphInf) = (-1, -1) := by
@@ -934,6 +965,7 @@ theorem toAdd_windingHom_mob1InfMulAut (γ : FundamentalGroup ThricePuncturedSph
     · rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, mob1InfMulAut_periph1,
         MonoidHom.comp_apply, windingHom_periphInf, windingHom_periph1]; rfl
   exact congrArg Multiplicative.toAdd (DFunLike.congr_fun hhom γ)
+
 /-- The inverse automorphism `mob1InfMulAut.symm` acts by the same involutive transformation
 $(m, n) \mapsto (m - n, -n)$ on peripheral winding numbers. -/
 theorem toAdd_windingHom_mob1InfMulAut_symm (γ : FundamentalGroup ThricePuncturedSphere basePt) :
@@ -953,6 +985,7 @@ theorem toAdd_abelianizationMulEquiv_mob01 (p : ℤ × ℤ) :
     Group.abelianizationCongr_of, toAdd_abelianizationMulEquiv_of,
     toAdd_windingHom_homeomorphMulEquivOfEq_mob01, map_mul, map_zpow, map_zpow]
   ext <;> simp
+
 /-- Induced action of `mob1InfMulAut` on $\mathbb{Z} \times \mathbb{Z}$ under
 `abelianizationMulEquiv`. -/
 theorem toAdd_abelianizationMulEquiv_mob1InfMulAut (p : ℤ × ℤ) :
@@ -969,9 +1002,11 @@ theorem toAdd_abelianizationMulEquiv_mob1InfMulAut (p : ℤ × ℤ) :
 /-- Winding pair of `periph0 ^ k` for $k \in \mathbb{Z}$. -/
 theorem toAdd_windingHom_periph0_zpow (k : ℤ) :
     Multiplicative.toAdd (windingHom (periph0 ^ k)) = (k, 0) := by simp
+
 /-- Winding pair of `periph1 ^ k` for $k \in \mathbb{Z}$. -/
 theorem toAdd_windingHom_periph1_zpow (k : ℤ) :
     Multiplicative.toAdd (windingHom (periph1 ^ k)) = (0, k) := by simp
+
 /-- Winding pair of `periphInf ^ k` for $k \in \mathbb{Z}$. -/
 theorem toAdd_windingHom_periphInf_zpow (k : ℤ) :
     Multiplicative.toAdd (windingHom (periphInf ^ k)) = (-k, -k) := by simp
@@ -980,10 +1015,12 @@ theorem toAdd_windingHom_periphInf_zpow (k : ℤ) :
 @[simp] theorem periph0_zpow_eq_one_iff {k : ℤ} : periph0 ^ k = 1 ↔ k = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zpow_zero]⟩
   simpa [Function.comp_apply] using congrArg (Prod.fst ∘ Multiplicative.toAdd ∘ windingHom) h
+
 /-- An integer power of `periph1` is trivial in $\pi_1(U, 1/2)$ if and only if $k = 0$. -/
 @[simp] theorem periph1_zpow_eq_one_iff {k : ℤ} : periph1 ^ k = 1 ↔ k = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zpow_zero]⟩
   simpa [Function.comp_apply] using congrArg (Prod.snd ∘ Multiplicative.toAdd ∘ windingHom) h
+
 /-- An integer power of `periphInf` is trivial in $\pi_1(U, 1/2)$ if and only if $k = 0$. -/
 @[simp] theorem periphInf_zpow_eq_one_iff {k : ℤ} : periphInf ^ k = 1 ↔ k = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zpow_zero]⟩
@@ -991,8 +1028,10 @@ theorem toAdd_windingHom_periphInf_zpow (k : ℤ) :
 
 /-- The peripheral generator `periph0` is nontrivial. -/
 theorem periph0_ne_one : periph0 ≠ 1 := by simpa using (periph0_zpow_eq_one_iff (k := 1)).not
+
 /-- The peripheral generator `periph1` is nontrivial. -/
 theorem periph1_ne_one : periph1 ≠ 1 := by simpa using (periph1_zpow_eq_one_iff (k := 1)).not
+
 /-- The peripheral generator `periphInf` is nontrivial. -/
 theorem periphInf_ne_one : periphInf ≠ 1 := by
   simpa using (periphInf_zpow_eq_one_iff (k := 1)).not
@@ -1000,9 +1039,11 @@ theorem periphInf_ne_one : periphInf ≠ 1 := by
 /-- The peripheral generators `periph0` and `periph1` are distinct. -/
 theorem periph0_ne_periph1 : periph0 ≠ periph1 := fun h ↦ by
   simpa using congrArg (Prod.fst ∘ Multiplicative.toAdd ∘ windingHom) h
+
 /-- The peripheral generators `periph0` and `periphInf` are distinct. -/
 theorem periph0_ne_periphInf : periph0 ≠ periphInf := fun h ↦ by
   simpa using congrArg (Prod.fst ∘ Multiplicative.toAdd ∘ windingHom) h
+
 /-- The peripheral generators `periph1` and `periphInf` are distinct. -/
 theorem periph1_ne_periphInf : periph1 ≠ periphInf := fun h ↦ by
   simpa using congrArg (Prod.snd ∘ Multiplicative.toAdd ∘ windingHom) h
@@ -1011,10 +1052,12 @@ theorem periph1_ne_periphInf : periph1 ≠ periphInf := fun h ↦ by
 theorem not_isOfFinOrder_periph0 : ¬ IsOfFinOrder periph0 := by
   rw [isOfFinOrder_iff_pow_eq_one]; rintro ⟨n, hn, hpow⟩
   have := (periph0_zpow_eq_one_iff (k := (n : ℤ))).mp (by simpa [zpow_natCast] using hpow); omega
+
 /-- The peripheral generator `periph1` has infinite order in $\pi_1(U, 1/2)$. -/
 theorem not_isOfFinOrder_periph1 : ¬ IsOfFinOrder periph1 := by
   rw [isOfFinOrder_iff_pow_eq_one]; rintro ⟨n, hn, hpow⟩
   have := (periph1_zpow_eq_one_iff (k := (n : ℤ))).mp (by simpa [zpow_natCast] using hpow); omega
+
 /-- The peripheral generator `periphInf` has infinite order in $\pi_1(U, 1/2)$. -/
 theorem not_isOfFinOrder_periphInf : ¬ IsOfFinOrder periphInf := by
   rw [isOfFinOrder_iff_pow_eq_one]; rintro ⟨n, hn, hpow⟩
@@ -1036,12 +1079,14 @@ nontrivial in $\pi_1(U, 1/2)$. -/
 theorem commutatorElement_periph0_periph1_ne_one : ⁅periph0, periph1⁆ ≠ 1 := by
   rw [ne_eq, commutatorElement_eq_one_iff_mul_comm]
   exact periph0_mul_periph1_ne_periph1_mul_periph0
+
 /-- The kernel of `windingHom` is the commutator subgroup of $\pi_1(U, 1/2)$. -/
 theorem ker_windingHom_eq_commutator :
     windingHom.ker = commutator (FundamentalGroup ThricePuncturedSphere basePt) := by
   ext γ
   rw [MonoidHom.mem_ker, ← abelianizationMulEquiv_of,
     MulEquiv.map_eq_one_iff abelianizationMulEquiv, Group.Abelianization.of_eq_one_iff]
+
 /-- The nontrivial peripheral commutator $[g_0, g_1]$ lies in the kernel of `windingHom`. -/
 theorem commutatorElement_periph0_periph1_mem_ker_windingHom :
     ⁅periph0, periph1⁆ ∈ windingHom.ker := by
@@ -1053,12 +1098,15 @@ theorem not_isHarmonic_genericThree : ¬ IsHarmonic genericThree := by
   rw [isHarmonic_iff, Subtype.ext_iff, Subtype.ext_iff, Subtype.ext_iff, coe_genericThree,
     coe_basePt, coe_harmonicTwo, coe_harmonicNegOne]
   norm_num
+
 /-- The concrete witness $z_3 = 3 \in U$ is not equianharmonic. -/
 theorem not_isEquianharmonic_genericThree : ¬ IsEquianharmonic genericThree := by
   rw [isEquianharmonic_iff, coe_genericThree]; norm_num
+
 /-- At $z_3 = 3$, the modular invariant equals $343 / 36$. -/
 @[simp] theorem modularInvariant_genericThree : modularInvariant genericThree = 343 / 36 := by
   rw [modularInvariant_def, coe_genericThree]; norm_num
+
 /-- At $z_3 = 3$, Klein's $j$-invariant equals $21952 / 9$. -/
 @[simp] theorem jInvariant_genericThree : jInvariant genericThree = 21952 / 9 := by
   rw [jInvariant_def, modularInvariant_genericThree]; norm_num
@@ -1072,6 +1120,7 @@ theorem orbit_genericThree :
   simp only [image_insert_eq, image_singleton, coe_genericThree, coe_mob01, coe_mob1Inf,
     coe_mob0Inf, coe_mobRot, coe_mobRotInv]
   ext w; simp only [mem_insert_iff, mem_singleton_iff]; norm_num
+
 /-- The anharmonic $\mathfrak{S}_3$-orbit of $z_3 = 3 \in U$ has full cardinality $6$. -/
 theorem card_orbit_genericThree :
     Nat.card (MulAction.orbit (Equiv.Perm (Fin 3)) genericThree) = 6 :=
@@ -1079,12 +1128,15 @@ theorem card_orbit_genericThree :
 
 /-- Non-vacuity witness: there exists a harmonic point in $U$. -/
 theorem exists_isHarmonic : ∃ z : ThricePuncturedSphere, IsHarmonic z := ⟨basePt, isHarmonic_basePt⟩
+
 /-- Non-tautology witness: there exists a non-harmonic point in $U$. -/
 theorem exists_not_isHarmonic :
     ∃ z : ThricePuncturedSphere, ¬ IsHarmonic z := ⟨genericThree, not_isHarmonic_genericThree⟩
+
 /-- Non-vacuity witness: there exists an equianharmonic point in $U$. -/
 theorem exists_isEquianharmonic : ∃ z : ThricePuncturedSphere, IsEquianharmonic z :=
   ⟨equianharmonicPlus, isEquianharmonic_equianharmonicPlus⟩
+
 /-- Non-tautology witness: there exists a non-equianharmonic point in $U$. -/
 theorem exists_not_isEquianharmonic : ∃ z : ThricePuncturedSphere, ¬ IsEquianharmonic z :=
   ⟨genericThree, not_isEquianharmonic_genericThree⟩

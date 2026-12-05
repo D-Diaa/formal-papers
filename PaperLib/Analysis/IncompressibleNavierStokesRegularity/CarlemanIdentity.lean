@@ -58,14 +58,18 @@ open scoped ContDiff Gradient Laplacian RealInnerProductSpace Topology
 def stBasisX (j : Fin 3) : Spacetime3 := (EuclideanSpace.single j 1, 0)
 
 @[simp] lemma stBasisX_fst (j : Fin 3) : (stBasisX j).1 = EuclideanSpace.single j 1 := rfl
+
 @[simp] lemma stBasisX_snd (j : Fin 3) : (stBasisX j).2 = 0 := rfl
+
 lemma stBasisX_def (j : Fin 3) : stBasisX j = (EuclideanSpace.single j 1, 0) := rfl
 
 /-- Temporal unit vector $(0, 1) \in \mathbb{R}^3 \times \mathbb{R}$. -/
 def stBasisT : Spacetime3 := (0, 1)
 
 @[simp] lemma stBasisT_fst : stBasisT.1 = 0 := rfl
+
 @[simp] lemma stBasisT_snd : stBasisT.2 = 1 := rfl
+
 lemma stBasisT_def : stBasisT = (0, 1) := rfl
 
 /-- Directional Fréchet derivative of a scalar space-time function $f$ in direction $v$. -/

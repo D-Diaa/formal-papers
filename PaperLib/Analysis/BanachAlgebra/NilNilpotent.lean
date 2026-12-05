@@ -430,10 +430,15 @@ instance : Mul (StrictUpperMat n) :=
     · rw [B.strict_upper k j (le_trans h (Nat.le_of_not_ge hki)), mul_zero]⟩⟩
 
 @[simp] theorem mat_zero : (0 : StrictUpperMat n).mat = 0 := rfl
+
 @[simp] theorem mat_add (A B : StrictUpperMat n) : (A + B).mat = A.mat + B.mat := rfl
+
 @[simp] theorem mat_neg (A : StrictUpperMat n) : (-A).mat = -A.mat := rfl
+
 @[simp] theorem mat_sub (A B : StrictUpperMat n) : (A - B).mat = A.mat - B.mat := rfl
+
 @[simp] theorem mat_smul (r : ℝ) (A : StrictUpperMat n) : (r • A).mat = r • A.mat := rfl
+
 @[simp] theorem mat_mul (A B : StrictUpperMat n) : (A * B).mat = A.mat * B.mat := rfl
 
 instance : NonUnitalRing (StrictUpperMat n) where
@@ -685,14 +690,19 @@ instance : Mul StrictUpperDirectSumReal :=
       rw [hN₁ k (le_trans (le_max_left _ _) hk), zero_mul]⟩⟩⟩
 
 @[simp] theorem toFun_zero (k : ℕ) : (0 : StrictUpperDirectSumReal).toFun k = 0 := rfl
+
 @[simp] theorem toFun_add (f g : StrictUpperDirectSumReal) (k : ℕ) :
     (f + g).toFun k = f.toFun k + g.toFun k := rfl
+
 @[simp] theorem toFun_neg (f : StrictUpperDirectSumReal) (k : ℕ) :
     (-f).toFun k = -f.toFun k := rfl
+
 @[simp] theorem toFun_sub (f g : StrictUpperDirectSumReal) (k : ℕ) :
     (f - g).toFun k = f.toFun k - g.toFun k := rfl
+
 @[simp] theorem toFun_smul (r : ℝ) (f : StrictUpperDirectSumReal) (k : ℕ) :
     (r • f).toFun k = r • f.toFun k := rfl
+
 @[simp] theorem toFun_mul (f g : StrictUpperDirectSumReal) (k : ℕ) :
     (f * g).toFun k = f.toFun k * g.toFun k := rfl
 

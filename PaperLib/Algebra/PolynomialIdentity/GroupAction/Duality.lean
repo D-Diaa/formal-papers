@@ -639,6 +639,7 @@ theorem satisfiesWeakGradedPoly_def {R X G A : Type*} [CommRing R] [Ring A] [Alg
     SatisfiesWeakGradedPoly R 𝒜 L f =
       (∀ v : X × G → A, IsGradedValuation 𝒜 v → (∀ p : X × G, v p ∈ L) →
         FreeAlgebra.lift R v f = 0) := rfl
+
 @[grind =] theorem satisfiesWeakGradedPoly_iff {R X G A : Type*} [CommRing R] [Ring A] [Algebra R A]
     {𝒜 : Additive G → Submodule R A} {L : LieSubalgebra R A} {f : FreeAlgebra R (X × G)} :
     SatisfiesWeakGradedPoly R 𝒜 L f ↔
@@ -663,6 +664,7 @@ theorem weakGradedTIdeal_def {R X G A : Type*} [CommRing R] [Ring A] [Algebra R 
     (weakGradedTIdeal R X 𝒜 L : Set (FreeAlgebra R (X × G))) =
       {f : FreeAlgebra R (X × G) | SatisfiesWeakGradedPoly R 𝒜 L f} :=
   TwoSidedIdeal.coe_mk' _ _ _ _ _ _
+
 @[simp, grind =] theorem mem_weakGradedTIdeal_iff {R X G A : Type*} [CommRing R] [Ring A]
     [Algebra R A] {𝒜 : Additive G → Submodule R A} {L : LieSubalgebra R A}
     {f : FreeAlgebra R (X × G)} :
@@ -702,6 +704,7 @@ theorem isWeakGradedPairEnd_def (θ : FreeAlgebra R (X × H) →ₐ[R] FreeAlgeb
       ((∀ (h : Additive H) (f : FreeAlgebra R (X × H)),
           f ∈ gradedGrading R X H h → θ f ∈ gradedGrading R X H h) ∧
         (∀ p : X × H, θ (FreeAlgebra.ι R p) ∈ freeLieGSubalgebra R X H)) := rfl
+
 @[grind =] theorem isWeakGradedPairEnd_iff
     {θ : FreeAlgebra R (X × H) →ₐ[R] FreeAlgebra R (X × H)} :
     IsWeakGradedPairEnd θ ↔
@@ -748,6 +751,7 @@ theorem isWeakGradedTIdeal_def (I : TwoSidedIdeal (FreeAlgebra R (X × H))) :
     IsWeakGradedTIdeal I =
       ∀ θ : FreeAlgebra R (X × H) →ₐ[R] FreeAlgebra R (X × H),
         IsWeakGradedPairEnd θ → ∀ f ∈ I, θ f ∈ I := rfl
+
 @[grind =] theorem isWeakGradedTIdeal_iff {I : TwoSidedIdeal (FreeAlgebra R (X × H))} :
     IsWeakGradedTIdeal I ↔
       ∀ θ : FreeAlgebra R (X × H) →ₐ[R] FreeAlgebra R (X × H),

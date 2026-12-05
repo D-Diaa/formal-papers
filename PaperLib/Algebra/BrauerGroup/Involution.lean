@@ -706,6 +706,7 @@ theorem mk_real_quaternion_ne_one :
   TauCeti.Quaternion.mk_ne_one
 
 private lemma neg_one_ne_one_zmod_seven : (-1 : ZMod 7) ≠ 1 := by decide
+
 private lemma two_sq_ne_one_zmod_seven : ((2 : ZMod 7) ^ 2) ≠ 1 := by decide
 
 private theorem exists_cyclic_cubic_non_norm_rat :

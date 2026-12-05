@@ -293,6 +293,7 @@ variable {X : Type*} [EMetricSpace X] [MeasurableSpace X]
 \inf\{\dim_{\mathrm{H}}(B) : B \text{ measurable},\; \mu(B) > 0\}$. Equals `⊤` when $\mu = 0$. -/
 noncomputable def lowerMeasureHausdorffDim (μ : Measure X) : ℝ≥0∞ :=
   ⨅ (B : Set X) (_ : MeasurableSet B) (_ : 0 < μ B), dimH B
+
 /-- Definitional unfolding of `MeasureTheory.lowerMeasureHausdorffDim`. -/
 theorem lowerMeasureHausdorffDim_def (μ : Measure X) :
     lowerMeasureHausdorffDim μ =
@@ -302,6 +303,7 @@ theorem lowerMeasureHausdorffDim_def (μ : Measure X) :
 \inf\{\dim_{\mathrm{H}}(B) : B \text{ measurable},\; \mu(B^c) = 0\}$. Equals `0` when $\mu = 0$. -/
 noncomputable def upperMeasureHausdorffDim (μ : Measure X) : ℝ≥0∞ :=
   ⨅ (B : Set X) (_ : MeasurableSet B) (_ : μ Bᶜ = 0), dimH B
+
 /-- Definitional unfolding of `MeasureTheory.upperMeasureHausdorffDim`. -/
 theorem upperMeasureHausdorffDim_def (μ : Measure X) :
     upperMeasureHausdorffDim μ =
@@ -311,10 +313,12 @@ theorem upperMeasureHausdorffDim_def (μ : Measure X) :
 $\overline{\dim}_{\mathrm{H}}(\mu) = d$. -/
 def HasMeasureHausdorffDim (μ : Measure X) (d : ℝ≥0∞) : Prop :=
   lowerMeasureHausdorffDim μ = d ∧ upperMeasureHausdorffDim μ = d
+
 /-- Definitional unfolding of `MeasureTheory.HasMeasureHausdorffDim`. -/
 theorem hasMeasureHausdorffDim_def (μ : Measure X) (d : ℝ≥0∞) :
     HasMeasureHausdorffDim μ d =
       (lowerMeasureHausdorffDim μ = d ∧ upperMeasureHausdorffDim μ = d) := rfl
+
 /-- Characterization of `HasMeasureHausdorffDim` as matching lower and upper dimensions. -/
 @[simp, grind =] theorem hasMeasureHausdorffDim_iff {μ : Measure X} {d : ℝ≥0∞} :
     HasMeasureHausdorffDim μ d ↔
@@ -323,11 +327,13 @@ theorem hasMeasureHausdorffDim_def (μ : Measure X) (d : ℝ≥0∞) :
 /-- The lower Hausdorff dimension of the zero measure is `⊤`. -/
 @[simp, grind =] theorem lowerMeasureHausdorffDim_zero :
     lowerMeasureHausdorffDim (0 : Measure X) = ⊤ := by simp [lowerMeasureHausdorffDim]
+
 /-- The upper Hausdorff dimension of the zero measure is `0`. -/
 @[simp, grind =] theorem upperMeasureHausdorffDim_zero :
     upperMeasureHausdorffDim (0 : Measure X) = 0 :=
   le_antisymm ((iInf_le_of_le (∅ : Set X) <| iInf_le_of_le MeasurableSet.empty <|
     iInf_le _ (by simp)).trans_eq dimH_empty) zero_le
+
 /-- The zero measure has no exact Hausdorff dimension. -/
 theorem not_hasMeasureHausdorffDim_zero (d : ℝ≥0∞) :
     ¬ HasMeasureHausdorffDim (0 : Measure X) d := by
@@ -338,16 +344,19 @@ theorem not_hasMeasureHausdorffDim_zero (d : ℝ≥0∞) :
 theorem lowerMeasureHausdorffDim_le_of_measurableSet_of_pos {μ : Measure X} {B : Set X}
     (hB : MeasurableSet B) (hμB : 0 < μ B) : lowerMeasureHausdorffDim μ ≤ dimH B :=
   iInf_le_of_le B <| iInf_le_of_le hB <| iInf_le _ hμB
+
 /-- Upper bound on `upperMeasureHausdorffDim μ` from any full-measure set. -/
 theorem upperMeasureHausdorffDim_le_of_compl_eq_zero {μ : Measure X} {B : Set X}
     (hBc : μ Bᶜ = 0) : upperMeasureHausdorffDim μ ≤ dimH B := by
   obtain ⟨C, hC, hCB, hCc⟩ := exists_measurableSet_subset_of_compl_eq_zero hBc
   exact (iInf_le_of_le C <| iInf_le_of_le hC <| iInf_le _ hCc).trans (dimH_mono hCB)
+
 /-- `upperMeasureHausdorffDim` equals the infimum of `dimH B` over all sets with $\mu(B^c) = 0$. -/
 theorem upperMeasureHausdorffDim_eq_iInf_set (μ : Measure X) :
     upperMeasureHausdorffDim μ = ⨅ (B : Set X) (_ : μ Bᶜ = 0), dimH B :=
   le_antisymm (le_iInf₂ fun _ hBc ↦ upperMeasureHausdorffDim_le_of_compl_eq_zero hBc)
     (le_iInf₂ fun B _ ↦ le_iInf fun hBc ↦ iInf₂_le B hBc)
+
 /-- On a Borel space, `lowerMeasureHausdorffDim` equals the infimum over all sets of positive
 measure. -/
 theorem lowerMeasureHausdorffDim_eq_iInf_set [BorelSpace X] (μ : Measure X) :
@@ -365,14 +374,17 @@ theorem lowerMeasureHausdorffDim_le_upperMeasureHausdorffDim {μ : Measure X} (h
     lowerMeasureHausdorffDim μ ≤ upperMeasureHausdorffDim μ :=
   le_iInf₂ fun _ hB ↦ le_iInf fun hBc ↦
     lowerMeasureHausdorffDim_le_of_measurableSet_of_pos hB (measure_pos_of_compl_eq_zero hμ hB hBc)
+
 /-- `upperMeasureHausdorffDim μ ≤ dimH Set.univ`. -/
 theorem upperMeasureHausdorffDim_le_dimH_univ (μ : Measure X) :
     upperMeasureHausdorffDim μ ≤ dimH (Set.univ : Set X) :=
   upperMeasureHausdorffDim_le_of_compl_eq_zero (by simp)
+
 /-- For any probability measure $\mu$, `upperMeasureHausdorffDim μ = measureHausdorffDim μ`. -/
 theorem upperMeasureHausdorffDim_eq_measureHausdorffDim (μ : Measure X)
     [IsProbabilityMeasure μ] : upperMeasureHausdorffDim μ = measureHausdorffDim μ :=
   iInf_congr fun _ ↦ iInf_congr fun hB ↦ iInf_congr_Prop (prob_compl_eq_zero_iff hB) fun _ ↦ rfl
+
 /-- If a probability measure $\mu$ has exact Hausdorff dimension $d$, then
 `measureHausdorffDim μ = d`. -/
 theorem HasMeasureHausdorffDim.measureHausdorffDim_eq {μ : Measure X} [IsProbabilityMeasure μ]
@@ -384,16 +396,19 @@ theorem lowerMeasureHausdorffDim_smul (μ : Measure X) {c : ℝ≥0∞} (hc : c 
     lowerMeasureHausdorffDim (c • μ) = lowerMeasureHausdorffDim μ :=
   iInf_congr fun _ ↦ iInf_congr fun _ ↦ iInf_congr_Prop
     (by simp [smul_eq_mul, pos_iff_ne_zero, hc]) fun _ ↦ rfl
+
 /-- Nonzero scalar multiplication leaves `upperMeasureHausdorffDim` invariant. -/
 theorem upperMeasureHausdorffDim_smul (μ : Measure X) {c : ℝ≥0∞} (hc : c ≠ 0) :
     upperMeasureHausdorffDim (c • μ) = upperMeasureHausdorffDim μ :=
   iInf_congr fun _ ↦ iInf_congr fun _ ↦ iInf_congr_Prop (by simp [smul_eq_mul, hc]) fun _ ↦ rfl
+
 /-- If $\nu \ll \mu$, then $\underline{\dim}_{\mathrm{H}}(\mu) \le
 \underline{\dim}_{\mathrm{H}}(\nu)$. -/
 theorem lowerMeasureHausdorffDim_anti_of_absolutelyContinuous {μ ν : Measure X} (h : ν ≪ μ) :
     lowerMeasureHausdorffDim μ ≤ lowerMeasureHausdorffDim ν :=
   le_iInf₂ fun _ hB ↦ le_iInf fun hνB ↦ lowerMeasureHausdorffDim_le_of_measurableSet_of_pos hB <|
     pos_iff_ne_zero.mpr fun h0 ↦ hνB.ne' (h h0)
+
 /-- If $\nu \ll \mu$, then $\overline{\dim}_{\mathrm{H}}(\nu) \le
 \overline{\dim}_{\mathrm{H}}(\mu)$. -/
 theorem upperMeasureHausdorffDim_mono_of_absolutelyContinuous {μ ν : Measure X} (h : ν ≪ μ) :
@@ -412,6 +427,7 @@ variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 \inf\{\dim_{\mathrm{P}}(B) : B \text{ measurable},\; \mu(B) > 0\}$. Equals `⊤` when $\mu = 0$. -/
 noncomputable def lowerMeasurePackingDim (μ : Measure X) : ℝ≥0∞ :=
   ⨅ (B : Set X) (_ : MeasurableSet B) (_ : 0 < μ B), Metric.packingDim B
+
 /-- Definitional unfolding of `MeasureTheory.lowerMeasurePackingDim`. -/
 theorem lowerMeasurePackingDim_def (μ : Measure X) :
     lowerMeasurePackingDim μ =
@@ -421,6 +437,7 @@ theorem lowerMeasurePackingDim_def (μ : Measure X) :
 \inf\{\dim_{\mathrm{P}}(B) : B \text{ measurable},\; \mu(B^c) = 0\}$. Equals `0` when $\mu = 0$. -/
 noncomputable def upperMeasurePackingDim (μ : Measure X) : ℝ≥0∞ :=
   ⨅ (B : Set X) (_ : MeasurableSet B) (_ : μ Bᶜ = 0), Metric.packingDim B
+
 /-- Definitional unfolding of `MeasureTheory.upperMeasurePackingDim`. -/
 theorem upperMeasurePackingDim_def (μ : Measure X) :
     upperMeasurePackingDim μ =
@@ -430,10 +447,12 @@ theorem upperMeasurePackingDim_def (μ : Measure X) :
 $\overline{\dim}_{\mathrm{P}}(\mu) = d$. -/
 def HasMeasurePackingDim (μ : Measure X) (d : ℝ≥0∞) : Prop :=
   lowerMeasurePackingDim μ = d ∧ upperMeasurePackingDim μ = d
+
 /-- Definitional unfolding of `MeasureTheory.HasMeasurePackingDim`. -/
 theorem hasMeasurePackingDim_def (μ : Measure X) (d : ℝ≥0∞) :
     HasMeasurePackingDim μ d =
       (lowerMeasurePackingDim μ = d ∧ upperMeasurePackingDim μ = d) := rfl
+
 /-- Characterization of `HasMeasurePackingDim` as matching lower and upper dimensions. -/
 @[simp, grind =] theorem hasMeasurePackingDim_iff {μ : Measure X} {d : ℝ≥0∞} :
     HasMeasurePackingDim μ d ↔
@@ -442,11 +461,13 @@ theorem hasMeasurePackingDim_def (μ : Measure X) (d : ℝ≥0∞) :
 /-- The lower packing dimension of the zero measure is `⊤`. -/
 @[simp, grind =] theorem lowerMeasurePackingDim_zero :
     lowerMeasurePackingDim (0 : Measure X) = ⊤ := by simp [lowerMeasurePackingDim]
+
 /-- The upper packing dimension of the zero measure is `0`. -/
 @[simp, grind =] theorem upperMeasurePackingDim_zero :
     upperMeasurePackingDim (0 : Measure X) = 0 :=
   le_antisymm ((iInf_le_of_le (∅ : Set X) <| iInf_le_of_le MeasurableSet.empty <|
     iInf_le _ (by simp)).trans_eq Metric.packingDim_empty) zero_le
+
 /-- The zero measure has no exact packing dimension. -/
 theorem not_hasMeasurePackingDim_zero (d : ℝ≥0∞) :
     ¬ HasMeasurePackingDim (0 : Measure X) d := by
@@ -457,17 +478,20 @@ theorem not_hasMeasurePackingDim_zero (d : ℝ≥0∞) :
 theorem lowerMeasurePackingDim_le_of_measurableSet_of_pos {μ : Measure X} {B : Set X}
     (hB : MeasurableSet B) (hμB : 0 < μ B) : lowerMeasurePackingDim μ ≤ Metric.packingDim B :=
   iInf_le_of_le B <| iInf_le_of_le hB <| iInf_le _ hμB
+
 /-- Upper bound on `upperMeasurePackingDim μ` from any full-measure set. -/
 theorem upperMeasurePackingDim_le_of_compl_eq_zero {μ : Measure X} {B : Set X}
     (hBc : μ Bᶜ = 0) : upperMeasurePackingDim μ ≤ Metric.packingDim B := by
   obtain ⟨C, hC, hCB, hCc⟩ := exists_measurableSet_subset_of_compl_eq_zero hBc
   exact (iInf_le_of_le C <| iInf_le_of_le hC <| iInf_le _ hCc).trans (Metric.packingDim_mono hCB)
+
 /-- `upperMeasurePackingDim` equals the infimum of `packingDim B` over all sets with
 $\mu(B^c) = 0$. -/
 theorem upperMeasurePackingDim_eq_iInf_set (μ : Measure X) :
     upperMeasurePackingDim μ = ⨅ (B : Set X) (_ : μ Bᶜ = 0), Metric.packingDim B :=
   le_antisymm (le_iInf₂ fun _ hBc ↦ upperMeasurePackingDim_le_of_compl_eq_zero hBc)
     (le_iInf₂ fun B _ ↦ le_iInf fun hBc ↦ iInf₂_le B hBc)
+
 /-- On a Borel space, `lowerMeasurePackingDim` equals the infimum over all sets of positive
 measure. -/
 theorem lowerMeasurePackingDim_eq_iInf_set [BorelSpace X] (μ : Measure X) :
@@ -487,6 +511,7 @@ theorem lowerMeasurePackingDim_le_upperMeasurePackingDim {μ : Measure X} (hμ :
     lowerMeasurePackingDim μ ≤ upperMeasurePackingDim μ :=
   le_iInf₂ fun _ hB ↦ le_iInf fun hBc ↦
     lowerMeasurePackingDim_le_of_measurableSet_of_pos hB (measure_pos_of_compl_eq_zero hμ hB hBc)
+
 /-- `upperMeasurePackingDim μ ≤ Metric.packingDim Set.univ`. -/
 theorem upperMeasurePackingDim_le_packingDim_univ (μ : Measure X) :
     upperMeasurePackingDim μ ≤ Metric.packingDim (Set.univ : Set X) :=
@@ -497,16 +522,19 @@ theorem lowerMeasurePackingDim_smul (μ : Measure X) {c : ℝ≥0∞} (hc : c �
     lowerMeasurePackingDim (c • μ) = lowerMeasurePackingDim μ :=
   iInf_congr fun _ ↦ iInf_congr fun _ ↦ iInf_congr_Prop
     (by simp [smul_eq_mul, pos_iff_ne_zero, hc]) fun _ ↦ rfl
+
 /-- Nonzero scalar multiplication leaves `upperMeasurePackingDim` invariant. -/
 theorem upperMeasurePackingDim_smul (μ : Measure X) {c : ℝ≥0∞} (hc : c ≠ 0) :
     upperMeasurePackingDim (c • μ) = upperMeasurePackingDim μ :=
   iInf_congr fun _ ↦ iInf_congr fun _ ↦ iInf_congr_Prop (by simp [smul_eq_mul, hc]) fun _ ↦ rfl
+
 /-- If $\nu \ll \mu$, then $\underline{\dim}_{\mathrm{P}}(\mu) \le
 \underline{\dim}_{\mathrm{P}}(\nu)$. -/
 theorem lowerMeasurePackingDim_anti_of_absolutelyContinuous {μ ν : Measure X} (h : ν ≪ μ) :
     lowerMeasurePackingDim μ ≤ lowerMeasurePackingDim ν :=
   le_iInf₂ fun _ hB ↦ le_iInf fun hνB ↦ lowerMeasurePackingDim_le_of_measurableSet_of_pos hB <|
     pos_iff_ne_zero.mpr fun h0 ↦ hνB.ne' (h h0)
+
 /-- If $\nu \ll \mu$, then $\overline{\dim}_{\mathrm{P}}(\nu) \le
 \overline{\dim}_{\mathrm{P}}(\mu)$. -/
 theorem upperMeasurePackingDim_mono_of_absolutelyContinuous {μ ν : Measure X} (h : ν ≪ μ) :
@@ -526,29 +554,35 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
 theorem lowerMeasureHausdorffDim_le_lowerMeasurePackingDim (μ : Measure X) :
     lowerMeasureHausdorffDim μ ≤ lowerMeasurePackingDim μ :=
   iInf_mono fun B ↦ iInf_mono fun _ ↦ iInf_mono fun _ ↦ Metric.dimH_le_packingDim B
+
 /-- Tricot's inequality: $\overline{\dim}_{\mathrm{H}}(\mu) \le
 \overline{\dim}_{\mathrm{P}}(\mu)$. -/
 theorem upperMeasureHausdorffDim_le_upperMeasurePackingDim (μ : Measure X) :
     upperMeasureHausdorffDim μ ≤ upperMeasurePackingDim μ :=
   iInf_mono fun B ↦ iInf_mono fun _ ↦ iInf_mono fun _ ↦ Metric.dimH_le_packingDim B
+
 /-- For any probability measure $\mu$, `measureHausdorffDim μ ≤ upperMeasurePackingDim μ`. -/
 theorem measureHausdorffDim_le_upperMeasurePackingDim (μ : Measure X) [IsProbabilityMeasure μ] :
     measureHausdorffDim μ ≤ upperMeasurePackingDim μ :=
   (upperMeasureHausdorffDim_eq_measureHausdorffDim μ).symm.trans_le
     (upperMeasureHausdorffDim_le_upperMeasurePackingDim μ)
+
 /-- If $\mu$ has exact Hausdorff dimension $d_1$ and exact packing dimension $d_2$, then
 $d_1 \le d_2$. -/
 theorem le_of_hasMeasureHausdorffDim_of_hasMeasurePackingDim {μ : Measure X} {d₁ d₂ : ℝ≥0∞}
     (hH : HasMeasureHausdorffDim μ d₁) (hP : HasMeasurePackingDim μ d₂) : d₁ ≤ d₂ :=
   hH.2 ▸ hP.2 ▸ upperMeasureHausdorffDim_le_upperMeasurePackingDim μ
+
 /-- If $\mu$ has exact packing dimension $d$, then $\underline{\dim}_{\mathrm{H}}(\mu) \le d$. -/
 theorem HasMeasurePackingDim.lowerMeasureHausdorffDim_le {μ : Measure X} {d : ℝ≥0∞}
     (h : HasMeasurePackingDim μ d) : lowerMeasureHausdorffDim μ ≤ d :=
   (lowerMeasureHausdorffDim_le_lowerMeasurePackingDim μ).trans_eq h.1
+
 /-- If $\mu$ has exact packing dimension $d$, then $\overline{\dim}_{\mathrm{H}}(\mu) \le d$. -/
 theorem HasMeasurePackingDim.upperMeasureHausdorffDim_le {μ : Measure X} {d : ℝ≥0∞}
     (h : HasMeasurePackingDim μ d) : upperMeasureHausdorffDim μ ≤ d :=
   (upperMeasureHausdorffDim_le_upperMeasurePackingDim μ).trans_eq h.2
+
 /-- If a probability measure $\mu$ has exact packing dimension $d$, then
 `measureHausdorffDim μ ≤ d`. -/
 theorem HasMeasurePackingDim.measureHausdorffDim_le {μ : Measure X} [IsProbabilityMeasure μ]
@@ -697,6 +731,7 @@ theorem lowerMeasureHausdorffDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace
   simp_rw [@lowerMeasureHausdorffDim_def X m₂.toEMetricSpace _,
     @lowerMeasureHausdorffDim_def X m₁.toEMetricSpace _,
     dimH_eq_of_equiv_metric m₁ m₂ hC hlo hhi]
+
 /-- Bi-Lipschitz equivalent metrics define the same `upperMeasureHausdorffDim`. -/
 theorem upperMeasureHausdorffDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace X]
     (m₁ m₂ : MetricSpace X) (μ : Measure X) {C : ℝ} (hC : 0 < C)
@@ -707,6 +742,7 @@ theorem upperMeasureHausdorffDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace
   simp_rw [@upperMeasureHausdorffDim_def X m₂.toEMetricSpace _,
     @upperMeasureHausdorffDim_def X m₁.toEMetricSpace _,
     dimH_eq_of_equiv_metric m₁ m₂ hC hlo hhi]
+
 /-- Bi-Lipschitz equivalent metrics preserve `HasMeasureHausdorffDim`. -/
 theorem hasMeasureHausdorffDim_iff_of_equiv_metric {X : Type*} [MeasurableSpace X]
     (m₁ m₂ : MetricSpace X) (μ : Measure X) {C : ℝ} (hC : 0 < C)
@@ -718,6 +754,7 @@ theorem hasMeasureHausdorffDim_iff_of_equiv_metric {X : Type*} [MeasurableSpace 
     @hasMeasureHausdorffDim_iff X m₁.toEMetricSpace _,
     lowerMeasureHausdorffDim_eq_of_equiv_metric m₁ m₂ μ hC hlo hhi,
     upperMeasureHausdorffDim_eq_of_equiv_metric m₁ m₂ μ hC hlo hhi]
+
 /-- Bi-Lipschitz equivalent pseudometrics define the same `lowerMeasurePackingDim`. -/
 theorem lowerMeasurePackingDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace X]
     (m₁ m₂ : PseudoMetricSpace X) (μ : Measure X) {C : ℝ} (hC : 0 < C)
@@ -726,6 +763,7 @@ theorem lowerMeasurePackingDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace X
     @lowerMeasurePackingDim X m₂ _ μ = @lowerMeasurePackingDim X m₁ _ μ := by
   simp_rw [@lowerMeasurePackingDim_def X m₂ _, @lowerMeasurePackingDim_def X m₁ _,
     packingDim_eq_of_equiv_metric m₁ m₂ hC hlo hhi]
+
 /-- Bi-Lipschitz equivalent pseudometrics define the same `upperMeasurePackingDim`. -/
 theorem upperMeasurePackingDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace X]
     (m₁ m₂ : PseudoMetricSpace X) (μ : Measure X) {C : ℝ} (hC : 0 < C)
@@ -734,6 +772,7 @@ theorem upperMeasurePackingDim_eq_of_equiv_metric {X : Type*} [MeasurableSpace X
     @upperMeasurePackingDim X m₂ _ μ = @upperMeasurePackingDim X m₁ _ μ := by
   simp_rw [@upperMeasurePackingDim_def X m₂ _, @upperMeasurePackingDim_def X m₁ _,
     packingDim_eq_of_equiv_metric m₁ m₂ hC hlo hhi]
+
 /-- Bi-Lipschitz equivalent pseudometrics preserve `HasMeasurePackingDim`. -/
 theorem hasMeasurePackingDim_iff_of_equiv_metric {X : Type*} [MeasurableSpace X]
     (m₁ m₂ : PseudoMetricSpace X) (μ : Measure X) {C : ℝ} (hC : 0 < C)
@@ -1220,12 +1259,14 @@ section DiracWitnesses
     lowerMeasureHausdorffDim (Measure.dirac x) = 0 :=
   le_antisymm ((lowerMeasureHausdorffDim_le_of_measurableSet_of_pos (measurableSet_singleton x)
     (by simp)).trans_eq (dimH_singleton x)) zero_le
+
 /-- A Dirac mass $\delta_x$ has upper Hausdorff dimension `0`. -/
 @[simp, grind =] theorem upperMeasureHausdorffDim_dirac {X : Type*} [EMetricSpace X]
     [MeasurableSpace X] [MeasurableSingletonClass X] (x : X) :
     upperMeasureHausdorffDim (Measure.dirac x) = 0 :=
   le_antisymm ((upperMeasureHausdorffDim_le_of_compl_eq_zero (B := {x}) (by simp)).trans_eq
     (dimH_singleton x)) zero_le
+
 /-- A Dirac mass $\delta_x$ has exact Hausdorff dimension `0` when singletons are measurable. -/
 theorem hasMeasureHausdorffDim_dirac {X : Type*} [EMetricSpace X] [MeasurableSpace X]
     [MeasurableSingletonClass X] (x : X) : HasMeasureHausdorffDim (Measure.dirac x) 0 :=
@@ -1237,12 +1278,14 @@ theorem hasMeasureHausdorffDim_dirac {X : Type*} [EMetricSpace X] [MeasurableSpa
     lowerMeasurePackingDim (Measure.dirac x) = 0 :=
   le_antisymm ((lowerMeasurePackingDim_le_of_measurableSet_of_pos (measurableSet_singleton x)
     (by simp)).trans_eq (Metric.packingDim_singleton x)) zero_le
+
 /-- A Dirac mass $\delta_x$ has upper packing dimension `0`. -/
 @[simp, grind =] theorem upperMeasurePackingDim_dirac {X : Type*} [PseudoMetricSpace X]
     [MeasurableSpace X] [MeasurableSingletonClass X] (x : X) :
     upperMeasurePackingDim (Measure.dirac x) = 0 :=
   le_antisymm ((upperMeasurePackingDim_le_of_compl_eq_zero (B := {x}) (by simp)).trans_eq
     (Metric.packingDim_singleton x)) zero_le
+
 /-- A Dirac mass $\delta_x$ has exact packing dimension `0` when singletons are measurable. -/
 theorem hasMeasurePackingDim_dirac {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     [MeasurableSingletonClass X] (x : X) : HasMeasurePackingDim (Measure.dirac x) 0 :=

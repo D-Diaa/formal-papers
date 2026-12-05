@@ -272,12 +272,16 @@ instance instModule : Module ℝ CircleC1VectorField where
 
 /-- Pointwise evaluation of the zero circle vector field. -/
 @[simp, grind =] lemma zero_apply (x : ℝ) : (0 : CircleC1VectorField) x = 0 := rfl
+
 /-- Pointwise evaluation of the sum of two circle vector fields. -/
 @[simp, grind =] lemma add_apply (f g : CircleC1VectorField) (x : ℝ) : (f + g) x = f x + g x := rfl
+
 /-- Pointwise evaluation of the negation of a circle vector field. -/
 @[simp, grind =] lemma neg_apply (f : CircleC1VectorField) (x : ℝ) : (-f) x = -f x := rfl
+
 /-- Pointwise evaluation of the difference of two circle vector fields. -/
 @[simp, grind =] lemma sub_apply (f g : CircleC1VectorField) (x : ℝ) : (f - g) x = f x - g x := rfl
+
 /-- Pointwise evaluation of a scalar multiple of a circle vector field. -/
 @[simp, grind =] lemma smul_apply (c : ℝ) (f : CircleC1VectorField) (x : ℝ) :
     (c • f) x = c * f x := rfl
@@ -286,8 +290,11 @@ instance instModule : Module ℝ CircleC1VectorField where
 lemma zero_eq_const : (0 : CircleC1VectorField) = const 0 := rfl
 
 private lemma coe_add_fun (f g : CircleC1VectorField) : ⇑(f + g) = fun x ↦ f x + g x := rfl
+
 private lemma coe_neg_fun (f : CircleC1VectorField) : ⇑(-f) = fun x ↦ -f x := rfl
+
 private lemma coe_sub_fun (f g : CircleC1VectorField) : ⇑(f - g) = fun x ↦ f x - g x := rfl
+
 private lemma coe_smul_fun (c : ℝ) (f : CircleC1VectorField) : ⇑(c • f) = fun x ↦ c * f x := rfl
 
 /-- Pointwise additivity of `deriv` on `CircleC1VectorField`. -/

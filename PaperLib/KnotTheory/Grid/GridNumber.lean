@@ -427,10 +427,13 @@ end CrossingBounds
 private def bipartiteOFun (m : ℕ) (c : Fin (2 * m)) : Fin (2 * m) :=
   ⟨if (c : ℕ) < m then m - 1 - (c : ℕ) else 3 * m - 1 - (c : ℕ),
     by have := c.isLt; split_ifs <;> omega⟩
+
 private def bipartiteXFun (m : ℕ) (c : Fin (2 * m)) : Fin (2 * m) :=
   ⟨if (c : ℕ) < m then m + (c : ℕ) else (c : ℕ) - m, by have := c.isLt; split_ifs <;> omega⟩
+
 private theorem bipartiteOFun_involutive (m : ℕ) : Function.Involutive (bipartiteOFun m) :=
   fun c ↦ by have := c.isLt; ext; simp only [bipartiteOFun]; split_ifs <;> omega
+
 private theorem bipartiteXFun_involutive (m : ℕ) : Function.Involutive (bipartiteXFun m) :=
   fun c ↦ by have := c.isLt; ext; simp only [bipartiteXFun]; split_ifs <;> omega
 

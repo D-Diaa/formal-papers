@@ -491,6 +491,7 @@ theorem blockNormVec_apply (z : ∀ i, E i) (i : ι) : blockNormVec z i = ‖z i
 theorem blockNormVec_nonneg (z : ∀ i, E i) (i : ι) : 0 ≤ blockNormVec z i := norm_nonneg _
 
 @[simp] theorem blockNormVec_zero : blockNormVec (0 : ∀ i, E i) = 0 := by ext i; simp
+
 @[simp] theorem blockNormVec_neg (z : ∀ i, E i) : blockNormVec (-z) = blockNormVec z := by
   ext i; simp
 

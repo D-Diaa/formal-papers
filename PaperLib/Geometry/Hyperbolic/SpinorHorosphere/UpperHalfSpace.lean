@@ -297,7 +297,9 @@ theorem ofQuatTangent_def (q : ℍ[ℝ]) :
     ofQuatTangent q = WithLp.toLp 2 ![q.re, q.imI, q.imJ] := (rfl)
 
 @[simp, grind =] theorem ofQuatTangent_apply_zero (q : ℍ[ℝ]) : ofQuatTangent q 0 = q.re := (rfl)
+
 @[simp, grind =] theorem ofQuatTangent_apply_one (q : ℍ[ℝ]) : ofQuatTangent q 1 = q.imI := (rfl)
+
 @[simp, grind =] theorem ofQuatTangent_apply_two (q : ℍ[ℝ]) : ofQuatTangent q 2 = q.imJ := (rfl)
 
 @[simp, grind =] theorem ofQuatTangent_toQuatTangent (v : EuclideanSpace ℝ (Fin 3)) :
@@ -664,10 +666,13 @@ theorem coe_su2Diag (u : Circle) :
 
 @[simp, grind =] theorem su2Diag_apply_zero_zero (u : Circle) :
     (su2Diag u : Matrix (Fin 2) (Fin 2) ℂ) 0 0 = (u : ℂ) := (rfl)
+
 @[simp, grind =] theorem su2Diag_apply_zero_one (u : Circle) :
     (su2Diag u : Matrix (Fin 2) (Fin 2) ℂ) 0 1 = 0 := (rfl)
+
 @[simp, grind =] theorem su2Diag_apply_one_zero (u : Circle) :
     (su2Diag u : Matrix (Fin 2) (Fin 2) ℂ) 1 0 = 0 := (rfl)
+
 @[simp, grind =] theorem su2Diag_apply_one_one (u : Circle) :
     (su2Diag u : Matrix (Fin 2) (Fin 2) ℂ) 1 1 = star (u : ℂ) := (rfl)
 
@@ -718,10 +723,13 @@ theorem coe_su2Rot (θ : ℝ) :
 
 @[simp, grind =] theorem su2Rot_apply_zero_zero (θ : ℝ) :
     (su2Rot θ : Matrix (Fin 2) (Fin 2) ℂ) 0 0 = (Real.cos θ : ℂ) := (rfl)
+
 @[simp, grind =] theorem su2Rot_apply_zero_one (θ : ℝ) :
     (su2Rot θ : Matrix (Fin 2) (Fin 2) ℂ) 0 1 = -(Real.sin θ : ℂ) := (rfl)
+
 @[simp, grind =] theorem su2Rot_apply_one_zero (θ : ℝ) :
     (su2Rot θ : Matrix (Fin 2) (Fin 2) ℂ) 1 0 = (Real.sin θ : ℂ) := (rfl)
+
 @[simp, grind =] theorem su2Rot_apply_one_one (θ : ℝ) :
     (su2Rot θ : Matrix (Fin 2) (Fin 2) ℂ) 1 1 = (Real.cos θ : ℂ) := (rfl)
 
@@ -805,8 +813,10 @@ theorem poincareChart_def (p : PoincareHalfSpace ℂ) :
 
 @[simp, grind =] theorem poincareChart_apply_zero (p : PoincareHalfSpace ℂ) :
     poincareChart p 0 = p.1.fst.re := (rfl)
+
 @[simp, grind =] theorem poincareChart_apply_one (p : PoincareHalfSpace ℂ) :
     poincareChart p 1 = p.1.fst.im := (rfl)
+
 @[simp, grind =] theorem poincareChart_apply_two (p : PoincareHalfSpace ℂ) :
     poincareChart p 2 = p.height := (rfl)
 

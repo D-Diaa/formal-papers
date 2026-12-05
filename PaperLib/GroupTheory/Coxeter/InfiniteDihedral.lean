@@ -46,16 +46,21 @@ namespace CoxeterSystem
 -/
 def infiniteDihedralWord (m : ℤ) : List (Fin 2) :=
   dihedralAltWord (if (0 ≤ m ↔ Even m.natAbs) then 1 else 0) m.natAbs
+
 /-- Unfolding identity for `CoxeterSystem.infiniteDihedralWord`. -/
 theorem infiniteDihedralWord_def (m : ℤ) :
     infiniteDihedralWord m =
       dihedralAltWord (if (0 ≤ m ↔ Even m.natAbs) then 1 else 0) m.natAbs := rfl
+
 @[simp, grind =] theorem infiniteDihedralWord_zero : infiniteDihedralWord 0 = [] := by
   simp [infiniteDihedralWord]
+
 @[simp, grind =] theorem infiniteDihedralWord_one : infiniteDihedralWord 1 = [0] := by
   simp [infiniteDihedralWord, alternatingWord]
+
 @[simp, grind =] theorem infiniteDihedralWord_neg_one : infiniteDihedralWord (-1) = [1] := by
   simp [infiniteDihedralWord, alternatingWord]
+
 @[simp, grind =] theorem length_infiniteDihedralWord (m : ℤ) :
     (infiniteDihedralWord m).length = m.natAbs := by simp [infiniteDihedralWord]
 
@@ -148,14 +153,19 @@ theorem isReduced_infiniteDihedralWord (m : ℤ) : cs.IsReduced (infiniteDihedra
 
 /-- The element of `W` spelled by `infiniteDihedralWord m` (signed length `m : ℤ`). -/
 def ofSignedLength (m : ℤ) : W := cs.wordProd (infiniteDihedralWord m)
+
 /-- Unfolding identity for `CoxeterSystem.ofSignedLength`. -/
 theorem ofSignedLength_def (m : ℤ) :
     cs.ofSignedLength m = cs.wordProd (infiniteDihedralWord m) := rfl
+
 @[simp, grind =] theorem ofSignedLength_zero : cs.ofSignedLength 0 = 1 := by simp [ofSignedLength]
+
 @[simp, grind =] theorem ofSignedLength_one : cs.ofSignedLength 1 = cs.simple 0 := by
   simp [ofSignedLength]
+
 @[simp, grind =] theorem ofSignedLength_neg_one : cs.ofSignedLength (-1) = cs.simple 1 := by
   simp [ofSignedLength]
+
 @[simp, grind =] theorem length_ofSignedLength (m : ℤ) :
     cs.length (cs.ofSignedLength m) = m.natAbs := by
   rw [ofSignedLength, (cs.isReduced_infiniteDihedralWord m).eq, length_infiniteDihedralWord]
@@ -244,28 +254,40 @@ theorem eq_wordProd_infiniteDihedral_dihedralAltWord (w : W) :
 /-- The canonical bijection `W ≃ ℤ` assigning signed length. -/
 noncomputable def signedLengthEquiv : W ≃ ℤ :=
   (Equiv.ofBijective cs.ofSignedLength cs.ofSignedLength_bijective).symm
+
 /-- The signed length `cs.signedLength w : ℤ` of `w : W`. -/
 noncomputable def signedLength (w : W) : ℤ := cs.signedLengthEquiv w
+
 /-- Unfolding identity for `CoxeterSystem.signedLength`. -/
 theorem signedLength_def (w : W) : cs.signedLength w = cs.signedLengthEquiv w := rfl
+
 @[simp, grind =] theorem signedLengthEquiv_apply (w : W) :
     cs.signedLengthEquiv w = cs.signedLength w := rfl
+
 @[simp, grind =] theorem signedLengthEquiv_symm_apply (m : ℤ) :
     cs.signedLengthEquiv.symm m = cs.ofSignedLength m := rfl
+
 @[simp, grind =] theorem ofSignedLength_signedLength (w : W) :
     cs.ofSignedLength (cs.signedLength w) = w := cs.signedLengthEquiv.symm_apply_apply w
+
 @[simp, grind =] theorem signedLength_ofSignedLength (m : ℤ) :
     cs.signedLength (cs.ofSignedLength m) = m := cs.signedLengthEquiv.apply_symm_apply m
+
 @[simp, grind =] theorem signedLength_eq_iff {u v : W} :
     cs.signedLength u = cs.signedLength v ↔ u = v := cs.signedLengthEquiv.injective.eq_iff
+
 @[simp, grind =] theorem signedLength_one : cs.signedLength 1 = 0 := by
   rw [← cs.ofSignedLength_zero, cs.signedLength_ofSignedLength]
+
 @[simp, grind =] theorem signedLength_eq_zero_iff {w : W} : cs.signedLength w = 0 ↔ w = 1 := by
   rw [← cs.signedLength_one, cs.signedLength_eq_iff]
+
 @[simp, grind =] theorem signedLength_simple_zero : cs.signedLength (cs.simple 0) = 1 := by
   rw [← cs.ofSignedLength_one, cs.signedLength_ofSignedLength]
+
 @[simp, grind =] theorem signedLength_simple_one : cs.signedLength (cs.simple 1) = -1 := by
   rw [← cs.ofSignedLength_neg_one, cs.signedLength_ofSignedLength]
+
 @[simp, grind =] theorem natAbs_signedLength (w : W) :
     (cs.signedLength w).natAbs = cs.length w := by
   conv_rhs => rw [← cs.ofSignedLength_signedLength w]; exact cs.length_ofSignedLength _
@@ -288,6 +310,7 @@ theorem signedLength_inv (w : W) :
 @[simp, grind =] theorem signedLength_simple_zero_mul (w : W) :
     cs.signedLength (cs.simple 0 * w) = 1 - cs.signedLength w := by
   rw [cs.signedLength_mul, cs.signedLength_simple_zero]; simp
+
 @[simp, grind =] theorem signedLength_simple_one_mul (w : W) :
     cs.signedLength (cs.simple 1 * w) = -1 - cs.signedLength w := by
   rw [cs.signedLength_mul, cs.signedLength_simple_one]; simp
@@ -302,34 +325,44 @@ theorem eq_ofSignedLength_of_length_eq {w : W} {r : ℕ} (hr : cs.length w = r) 
 /-- The canonical opposite-element involution `W ≃ W` negating signed length (`s₀ ↔ s₁`). -/
 noncomputable def infiniteDihedralOpposite : W ≃ W :=
   cs.signedLengthEquiv.trans ((Equiv.neg ℤ).trans cs.signedLengthEquiv.symm)
+
 /-- Unfolding identity for `CoxeterSystem.infiniteDihedralOpposite`. -/
 theorem infiniteDihedralOpposite_def (w : W) :
     cs.infiniteDihedralOpposite w = cs.ofSignedLength (-cs.signedLength w) := rfl
+
 @[simp, grind =] theorem signedLength_infiniteDihedralOpposite (w : W) :
     cs.signedLength (cs.infiniteDihedralOpposite w) = -cs.signedLength w := by
   rw [infiniteDihedralOpposite_def, cs.signedLength_ofSignedLength]
+
 @[simp, grind =] theorem infiniteDihedralOpposite_symm :
     cs.infiniteDihedralOpposite.symm = cs.infiniteDihedralOpposite := by
   ext w; rw [← cs.signedLength_eq_iff]; simp [infiniteDihedralOpposite]
+
 @[simp, grind =] theorem infiniteDihedralOpposite_involutive (w : W) :
     cs.infiniteDihedralOpposite (cs.infiniteDihedralOpposite w) = w := by
   rw [← cs.signedLength_eq_iff]; simp
+
 @[simp, grind =] theorem infiniteDihedralOpposite_one : cs.infiniteDihedralOpposite 1 = 1 := by
   rw [← cs.signedLength_eq_iff]; simp
+
 @[simp, grind =] theorem infiniteDihedralOpposite_simple_zero :
     cs.infiniteDihedralOpposite (cs.simple 0) = cs.simple 1 := by
   rw [← cs.signedLength_eq_iff]; simp
+
 @[simp, grind =] theorem infiniteDihedralOpposite_simple_one :
     cs.infiniteDihedralOpposite (cs.simple 1) = cs.simple 0 := by
   rw [← cs.signedLength_eq_iff]; simp
+
 @[simp, grind =] theorem length_infiniteDihedralOpposite (w : W) :
     cs.length (cs.infiniteDihedralOpposite w) = cs.length w := by
   rw [← cs.natAbs_signedLength, cs.signedLength_infiniteDihedralOpposite, Int.natAbs_neg,
     cs.natAbs_signedLength]
+
 @[simp, grind =] theorem signedLength_infiniteDihedralOpposite_mul_inv (w : W) :
     cs.signedLength (cs.infiniteDihedralOpposite w * w⁻¹) = -2 * cs.signedLength w := by
   rw [cs.signedLength_mul, cs.signedLength_infiniteDihedralOpposite, cs.signedLength_inv]
   split_ifs <;> omega
+
 @[simp, grind =] theorem length_infiniteDihedralOpposite_mul_inv (w : W) :
     cs.length (cs.infiniteDihedralOpposite w * w⁻¹) = 2 * cs.length w := by
   rw [← cs.natAbs_signedLength, cs.signedLength_infiniteDihedralOpposite_mul_inv,
@@ -388,6 +421,7 @@ noncomputable def infiniteDihedralBruhatInterval (y x : W) : Finset W := by
   classical
   exact ((Finset.Icc (-(cs.length x : ℤ)) (cs.length x : ℤ)).image cs.ofSignedLength).filter
     (fun w ↦ cs.BruhatLE y w ∧ cs.BruhatLE w x)
+
 @[simp, grind =] theorem mem_infiniteDihedralBruhatInterval {y x w : W} :
     w ∈ cs.infiniteDihedralBruhatInterval y x ↔ cs.BruhatLE y w ∧ cs.BruhatLE w x := by
   classical unfold infiniteDihedralBruhatInterval
@@ -396,16 +430,19 @@ noncomputable def infiniteDihedralBruhatInterval (y x : W) : Finset W := by
   have hle : (cs.signedLength w).natAbs ≤ cs.length x := by
     rw [cs.natAbs_signedLength]; exact hwx.length_le
   omega
+
 /-- Coercion of `cs.infiniteDihedralBruhatInterval y x` to `Set W` equals `cs.bruhatInterval y x`.
 -/
 theorem coe_infiniteDihedralBruhatInterval (y x : W) :
     (cs.infiniteDihedralBruhatInterval y x : Set W) = cs.bruhatInterval y x := by
   ext w; simp [cs.mem_infiniteDihedralBruhatInterval]
+
 /-- The Bruhat interval `[y, x]` is empty when `¬ cs.BruhatLE y x`. -/
 theorem infiniteDihedralBruhatInterval_eq_empty_of_not_bruhatLE {y x : W}
     (h : ¬ cs.BruhatLE y x) : cs.infiniteDihedralBruhatInterval y x = ∅ := by
   ext w; simp only [cs.mem_infiniteDihedralBruhatInterval, Finset.notMem_empty, iff_false]
   exact fun ⟨hyw, hwx⟩ ↦ h (hyw.trans hwx)
+
 @[simp, grind =] theorem infiniteDihedralBruhatInterval_self (x : W) :
     cs.infiniteDihedralBruhatInterval x x = {x} := by
   ext w; simp only [cs.mem_infiniteDihedralBruhatInterval, Finset.mem_singleton]
@@ -456,6 +493,7 @@ theorem card_infiniteDihedralBruhatInterval_length (y x : W) (d : ℕ)
 noncomputable def infiniteDihedralKL (y x : W) : LaurentPolynomial ℤ := by
   classical
   exact if cs.BruhatLE y x then LaurentPolynomial.T ((cs.length x : ℤ) - (cs.length y : ℤ)) else 0
+
 /-- Unfolding identity for `CoxeterSystem.infiniteDihedralKL`. -/
 theorem infiniteDihedralKL_def (y x : W) [Decidable (cs.BruhatLE y x)] :
     cs.infiniteDihedralKL y x =
@@ -466,25 +504,32 @@ theorem infiniteDihedralKL_def (y x : W) [Decidable (cs.BruhatLE y x)] :
 noncomputable def infiniteDihedralInvKL (x y : W) : LaurentPolynomial ℤ := by
   classical
   exact if cs.BruhatLE y x then LaurentPolynomial.T ((cs.length x : ℤ) - (cs.length y : ℤ)) else 0
+
 /-- Unfolding identity for `CoxeterSystem.infiniteDihedralInvKL`. -/
 theorem infiniteDihedralInvKL_def (x y : W) [Decidable (cs.BruhatLE y x)] :
     cs.infiniteDihedralInvKL x y =
       if cs.BruhatLE y x then LaurentPolynomial.T ((cs.length x : ℤ) - (cs.length y : ℤ))
       else 0 := by unfold infiniteDihedralInvKL; split_ifs <;> rfl
+
 @[simp, grind =] theorem infiniteDihedralInvKL_eq_infiniteDihedralKL (x y : W) :
     cs.infiniteDihedralInvKL x y = cs.infiniteDihedralKL y x := rfl
+
 /-- Evaluation of `cs.infiniteDihedralKL y x` when `cs.BruhatLE y x`. -/
 theorem infiniteDihedralKL_of_bruhatLE {y x : W} (h : cs.BruhatLE y x) :
     cs.infiniteDihedralKL y x = LaurentPolynomial.T ((cs.length x : ℤ) - (cs.length y : ℤ)) := by
   classical rw [cs.infiniteDihedralKL_def]; simp [h]
+
 /-- Vanishing of `cs.infiniteDihedralKL y x` when `¬ cs.BruhatLE y x`. -/
 theorem infiniteDihedralKL_of_not_bruhatLE {y x : W} (h : ¬ cs.BruhatLE y x) :
     cs.infiniteDihedralKL y x = 0 := by classical rw [cs.infiniteDihedralKL_def]; simp [h]
+
 @[simp, grind =] theorem infiniteDihedralKL_self (x : W) : cs.infiniteDihedralKL x x = 1 := by
   rw [cs.infiniteDihedralKL_of_bruhatLE (cs.bruhatLE_refl x), sub_self, LaurentPolynomial.T_zero]
+
 @[simp, grind =] theorem evalOne_infiniteDihedralKL (y x : W) [Decidable (cs.BruhatLE y x)] :
     (cs.infiniteDihedralKL y x).evalOne = if cs.BruhatLE y x then 1 else 0 := by
   rw [cs.infiniteDihedralKL_def]; split_ifs <;> simp
+
 /-- Evaluation at `T = 1` of `cs.infiniteDihedralInvKL x y`. -/
 theorem evalOne_infiniteDihedralInvKL (x y : W) [Decidable (cs.BruhatLE y x)] :
     (cs.infiniteDihedralInvKL x y).evalOne = if cs.BruhatLE y x then 1 else 0 :=
@@ -562,10 +607,13 @@ theorem sum_infiniteDihedralKL_mul_infiniteDihedralInvKL (y x : W) [Decidable (y
 
 /-- The `k`-th alcove wall `c + k * e`. -/
 def alcoveWall (c : ℤ) (e : ℕ) (k : ℤ) : ℤ := c + k * (e : ℤ)
+
 /-- Unfolding identity for `CoxeterSystem.alcoveWall`. -/
 theorem alcoveWall_def (c : ℤ) (e : ℕ) (k : ℤ) : alcoveWall c e k = c + k * (e : ℤ) := rfl
+
 @[simp, grind =] theorem alcoveWall_zero (c : ℤ) (e : ℕ) : alcoveWall c e 0 = c := by
   simp [alcoveWall]
+
 @[simp, grind =] theorem alcoveWall_neg_one (c : ℤ) (e : ℕ) :
     alcoveWall c e (-1) = c - (e : ℤ) := by simp [alcoveWall, sub_eq_add_neg]
 
@@ -573,12 +621,16 @@ theorem alcoveWall_def (c : ℤ) (e : ℕ) (k : ℤ) : alcoveWall c e k = c + k 
 def reflectAlcoveWall (c : ℤ) (e : ℕ) (k : ℤ) : Equiv.Perm ℤ :=
   ⟨fun z ↦ 2 * alcoveWall c e k - z, fun z ↦ 2 * alcoveWall c e k - z,
     fun z ↦ by dsimp; omega, fun z ↦ by dsimp; omega⟩
+
 @[simp, grind =] theorem reflectAlcoveWall_apply (c : ℤ) (e : ℕ) (k z : ℤ) :
     reflectAlcoveWall c e k z = 2 * alcoveWall c e k - z := rfl
+
 @[simp, grind =] theorem reflectAlcoveWall_symm (c : ℤ) (e : ℕ) (k : ℤ) :
     (reflectAlcoveWall c e k).symm = reflectAlcoveWall c e k := rfl
+
 @[simp, grind =] theorem reflectAlcoveWall_mul_self (c : ℤ) (e : ℕ) (k : ℤ) :
     reflectAlcoveWall c e k * reflectAlcoveWall c e k = 1 := by ext z; simp
+
 @[grind =] theorem reflectAlcoveWall_wall (c : ℤ) (e : ℕ) (k : ℤ) :
     reflectAlcoveWall c e k (alcoveWall c e k) = alcoveWall c e k := by simp; omega
 
@@ -586,31 +638,40 @@ def reflectAlcoveWall (c : ℤ) (e : ℕ) (k : ℤ) : Equiv.Perm ℤ :=
 def alcovePermHom (c : ℤ) (e : ℕ) : W →* Equiv.Perm ℤ :=
   cs.lift ⟨fun i ↦ if i = 0 then reflectAlcoveWall c e 0 else reflectAlcoveWall c e (-1), by
     intro i j; fin_cases i <;> fin_cases j <;> simp [CoxeterMatrix.infiniteDihedral_apply]⟩
+
 @[simp, grind =] theorem alcovePermHom_simple_zero (c : ℤ) (e : ℕ) :
     cs.alcovePermHom c e (cs.simple 0) = reflectAlcoveWall c e 0 := by
   rw [alcovePermHom, cs.lift_apply_simple]; rfl
+
 @[simp, grind =] theorem alcovePermHom_simple_one (c : ℤ) (e : ℕ) :
     cs.alcovePermHom c e (cs.simple 1) = reflectAlcoveWall c e (-1) := by
   rw [alcovePermHom, cs.lift_apply_simple]; rfl
 
 /-- Affine alcove reflection action `W × ℤ → ℤ` for wall offset `c : ℤ` and period `e : ℕ`. -/
 def alcoveAct (c : ℤ) (e : ℕ) (w : W) (z : ℤ) : ℤ := cs.alcovePermHom c e w z
+
 /-- Unfolding identity for `CoxeterSystem.alcoveAct`. -/
 theorem alcoveAct_def (c : ℤ) (e : ℕ) (w : W) (z : ℤ) :
     cs.alcoveAct c e w z = cs.alcovePermHom c e w z := rfl
+
 @[simp, grind =] theorem alcoveAct_one (c : ℤ) (e : ℕ) (z : ℤ) : cs.alcoveAct c e 1 z = z := by
   simp [alcoveAct]
+
 @[simp, grind =] theorem alcoveAct_mul (c : ℤ) (e : ℕ) (w₁ w₂ : W) (z : ℤ) :
     cs.alcoveAct c e (w₁ * w₂) z = cs.alcoveAct c e w₁ (cs.alcoveAct c e w₂ z) := by
   simp [alcoveAct]
+
 @[simp, grind =] theorem alcoveAct_inv_self (c : ℤ) (e : ℕ) (w : W) (z : ℤ) :
     cs.alcoveAct c e w⁻¹ (cs.alcoveAct c e w z) = z := by
   rw [← cs.alcoveAct_mul, inv_mul_cancel, cs.alcoveAct_one]
+
 @[simp, grind =] theorem alcoveAct_self_inv (c : ℤ) (e : ℕ) (w : W) (z : ℤ) :
     cs.alcoveAct c e w (cs.alcoveAct c e w⁻¹ z) = z := by
   rw [← cs.alcoveAct_mul, mul_inv_cancel, cs.alcoveAct_one]
+
 @[simp, grind =] theorem alcoveAct_simple_zero (c : ℤ) (e : ℕ) (z : ℤ) :
     cs.alcoveAct c e (cs.simple 0) z = reflectAlcoveWall c e 0 z := by simp [alcoveAct]
+
 @[simp, grind =] theorem alcoveAct_simple_one (c : ℤ) (e : ℕ) (z : ℤ) :
     cs.alcoveAct c e (cs.simple 1) z = reflectAlcoveWall c e (-1) z := by simp [alcoveAct]
 
@@ -662,16 +723,19 @@ theorem exists_alcoveAct_eq_iff (c : ℤ) (e : ℕ) (z₁ z₂ : ℤ) :
 
 /-- An integer `z : ℤ` lies in the fundamental alcove `(c - e, c)` when `c - e < z ∧ z < c`. -/
 def InFundamentalAlcove (c : ℤ) (e : ℕ) (z : ℤ) : Prop := c - (e : ℤ) < z ∧ z < c
+
 @[simp, grind =] theorem inFundamentalAlcove_iff {c : ℤ} {e : ℕ} {z : ℤ} :
     InFundamentalAlcove c e z ↔ c - (e : ℤ) < z ∧ z < c := Iff.rfl
 
 /-- An integer `z : ℤ` is singular for `(c, e)` if it lies on some wall `c + k * e`. -/
 def IsSingularAlcoveInt (c : ℤ) (e : ℕ) (z : ℤ) : Prop := ∃ k : ℤ, z = alcoveWall c e k
+
 @[simp, grind =] theorem isSingularAlcoveInt_iff {c : ℤ} {e : ℕ} {z : ℤ} :
     IsSingularAlcoveInt c e z ↔ ∃ k : ℤ, z = alcoveWall c e k := Iff.rfl
 
 /-- An integer `z : ℤ` is regular for `(c, e)` if it lies on no wall `c + k * e`. -/
 def IsRegularAlcoveInt (c : ℤ) (e : ℕ) (z : ℤ) : Prop := ¬ IsSingularAlcoveInt c e z
+
 @[simp, grind =] theorem isRegularAlcoveInt_iff {c : ℤ} {e : ℕ} {z : ℤ} :
     IsRegularAlcoveInt c e z ↔ ¬ IsSingularAlcoveInt c e z := Iff.rfl
 
@@ -714,9 +778,11 @@ theorem alcoveAct_mem_alcove_bounds {c : ℤ} {e : ℕ} {z₀ : ℤ}
 
 /-- Element `w_z ∈ W` sending `(c - e, c)` to the alcove of `z`. -/
 def alcoveElement (c : ℤ) (e : ℕ) (z : ℤ) : W := cs.ofSignedLength ((z - c) / (e : ℤ) + 1)
+
 /-- Unfolding identity for `CoxeterSystem.alcoveElement`. -/
 theorem alcoveElement_def (c : ℤ) (e : ℕ) (z : ℤ) :
     cs.alcoveElement c e z = cs.ofSignedLength ((z - c) / (e : ℤ) + 1) := rfl
+
 @[simp, grind =] theorem signedLength_alcoveElement (c : ℤ) (e : ℕ) (z : ℤ) :
     cs.signedLength (cs.alcoveElement c e z) = (z - c) / (e : ℤ) + 1 :=
   cs.signedLength_ofSignedLength _
@@ -724,9 +790,11 @@ theorem alcoveElement_def (c : ℤ) (e : ℕ) (z : ℤ) :
 /-- Fundamental-alcove representative `(alcoveElement c e z)⁻¹ · z` of `z : ℤ`. -/
 def fundamentalAlcoveRep (c : ℤ) (e : ℕ) (z : ℤ) : ℤ :=
   cs.alcoveAct c e (cs.alcoveElement c e z)⁻¹ z
+
 /-- Unfolding identity for `CoxeterSystem.fundamentalAlcoveRep`. -/
 theorem fundamentalAlcoveRep_def (c : ℤ) (e : ℕ) (z : ℤ) :
     cs.fundamentalAlcoveRep c e z = cs.alcoveAct c e (cs.alcoveElement c e z)⁻¹ z := rfl
+
 @[simp, grind =] theorem alcoveAct_alcoveElement_fundamentalAlcoveRep (c : ℤ) (e : ℕ) (z : ℤ) :
     cs.alcoveAct c e (cs.alcoveElement c e z) (cs.fundamentalAlcoveRep c e z) = z :=
   cs.alcoveAct_self_inv c e (cs.alcoveElement c e z) z

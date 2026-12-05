@@ -42,24 +42,31 @@ section CommRing
 variable {k G : Type*} [CommRing k] [Group G]
 /-- The constant function `1` on `G` as a class function. -/
 instance instOne : One (ClassFunction k G) := ⟨⟨1, mem_iff.mpr fun _ _ ↦ rfl⟩⟩
+
 /-- Pointwise multiplication `(f₁ * f₂)(g) = f₁(g) f₂(g)` of class functions on `G`. -/
 instance instMul : Mul (ClassFunction k G) where
   mul f₁ f₂ := ⟨f₁.1 * f₂.1, mem_iff.mpr fun g x ↦ by
     rw [Pi.mul_apply, Pi.mul_apply, mem_iff.mp f₁.2 g x, mem_iff.mp f₂.2 g x]⟩
+
 /-- Pointwise natural-number powers of class functions on `G`. -/
 instance instNatPow : Pow (ClassFunction k G) ℕ where
   pow f m := ⟨f.1 ^ m, mem_iff.mpr fun g x ↦ by rw [Pi.pow_apply, Pi.pow_apply, mem_iff.mp f.2 g x]⟩
+
 /-- Natural-number constant class functions on `G`. -/
 instance instNatCast : NatCast (ClassFunction k G) := ⟨fun m ↦ ⟨m, mem_iff.mpr fun _ _ ↦ rfl⟩⟩
+
 /-- Integer constant class functions on `G`. -/
 instance instIntCast : IntCast (ClassFunction k G) := ⟨fun z ↦ ⟨z, mem_iff.mpr fun _ _ ↦ rfl⟩⟩
+
 /-- Coercing a product of class functions to `G → k` gives the pointwise product. -/
 @[simp, grind =] theorem coe_mul (f₁ f₂ : ClassFunction k G) :
     ((f₁ * f₂ : ClassFunction k G) : G → k) = (f₁ : G → k) * (f₂ : G → k) := (rfl)
+
 /-- Pointwise commutative ring structure on `ClassFunction k G`. -/
 instance instCommRing : CommRing (ClassFunction k G) :=
   Subtype.val_injective.commRing Subtype.val rfl rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- Pointwise `k`-algebra structure on `ClassFunction k G`. -/
 instance instAlgebra : Algebra k (ClassFunction k G) :=
   Algebra.ofModule (fun r x y ↦ Subtype.ext <| funext fun g ↦ smul_mul_assoc r (x.1 g) (y.1 g))
@@ -86,6 +93,7 @@ theorem factorial_mul_finrank_intertwiningMap_spechtModule (ν : n.Partition)
     inv_mul_eq_iff_eq_mul₀ (Nat.cast_ne_zero.mpr n.factorial_ne_zero)] at h
   exact h.symm.trans <| Finset.sum_congr rfl fun σ _ ↦ by
     rw [FDRep.character_ρ, ← spechtChar_cast, spechtChar_inv, mul_comm]
+
 /-- The character of any finite-dimensional rational representation $\rho$ of $\mathfrak{S}_n$
 expands in the Specht characters with multiplicities
 $\dim_{\mathbb{Q}} \mathrm{Hom}_{\mathbb{Q}[\mathfrak{S}_n]}(S^\kappa, M)$. -/
@@ -108,11 +116,13 @@ $g_{\lambda, \mu, \nu}$ is $\dim_{\mathbb{Q}} \mathrm{Hom}_{\mathbb{Q}[\mathfrak
 noncomputable def spechtKroneckerCoeff (lam μ ν : n.Partition) : ℕ :=
   finrank ℚ (Representation.IntertwiningMap (spechtModule (R := ℚ) ν).ρ
     (Representation.tprod (spechtModule (R := ℚ) lam).ρ (spechtModule (R := ℚ) μ).ρ))
+
 /-- Unfolding identity for `spechtKroneckerCoeff`. -/
 theorem spechtKroneckerCoeff_def (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ ν =
       finrank ℚ (Representation.IntertwiningMap (spechtModule (R := ℚ) ν).ρ
         (Representation.tprod (spechtModule (R := ℚ) lam).ρ (spechtModule (R := ℚ) μ).ρ)) := (rfl)
+
 private lemma spechtKroneckerCoeff_equivCast {m : ℕ} (h : m = n) (lam μ ν : m.Partition) :
     spechtKroneckerCoeff (Equiv.cast (congrArg Nat.Partition h) lam)
       (Equiv.cast (congrArg Nat.Partition h) μ) (Equiv.cast (congrArg Nat.Partition h) ν) =
@@ -127,6 +137,7 @@ noncomputable def diagramKroneckerCoeff (α β γ : YoungDiagram) : ℕ :=
       (Equiv.cast (congrArg Nat.Partition h.1.symm) (shapePartition β))
       (Equiv.cast (congrArg Nat.Partition (h.1.trans h.2).symm) (shapePartition γ))
   else 0
+
 /-- Unfolding identity for `diagramKroneckerCoeff`. -/
 theorem diagramKroneckerCoeff_def (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β γ =
@@ -135,6 +146,7 @@ theorem diagramKroneckerCoeff_def (α β γ : YoungDiagram) :
           (Equiv.cast (congrArg Nat.Partition h.1.symm) (shapePartition β))
           (Equiv.cast (congrArg Nat.Partition (h.1.trans h.2).symm) (shapePartition γ))
       else 0 := (rfl)
+
 /-- When $\alpha, \beta, \gamma$ have common size $n$, `diagramKroneckerCoeff` agrees with
 `spechtKroneckerCoeff` of their `toPartition` shapes. -/
 theorem diagramKroneckerCoeff_of_card_eq {α β γ : YoungDiagram}
@@ -149,6 +161,7 @@ theorem diagramKroneckerCoeff_of_card_eq {α β γ : YoungDiagram}
       YoungDiagram.toPartition_parts β hβ]
   · rw [parts_equivCast hα, parts_equivCast (hc.1.trans hc.2).symm, shapePartition_parts,
       YoungDiagram.toPartition_parts γ hγ]
+
 /-- On Young diagrams arising from partitions of `n`, `diagramKroneckerCoeff` agrees with
 `spechtKroneckerCoeff`. -/
 @[simp, grind =] theorem diagramKroneckerCoeff_ofPartition (lam μ ν : n.Partition) :
@@ -157,17 +170,21 @@ theorem diagramKroneckerCoeff_of_card_eq {α β γ : YoungDiagram}
   rw [diagramKroneckerCoeff_of_card_eq (YoungDiagram.card_ofPartition lam)
     (YoungDiagram.card_ofPartition μ) (YoungDiagram.card_ofPartition ν)]
   simp only [YoungDiagram.toPartition_ofPartition]
+
 private lemma diagramKroneckerCoeff_eq_zero_of_not {α β γ : YoungDiagram}
     (h : ¬(α.card = β.card ∧ β.card = γ.card)) : diagramKroneckerCoeff α β γ = 0 := by
   rw [diagramKroneckerCoeff_def, dite_eq_right h]
+
 /-- `diagramKroneckerCoeff α β γ = 0` when $\lvert\alpha\rvert \ne \lvert\beta\rvert$. -/
 theorem diagramKroneckerCoeff_eq_zero_of_card_ne_left {α β γ : YoungDiagram}
     (h : α.card ≠ β.card) : diagramKroneckerCoeff α β γ = 0 :=
   diagramKroneckerCoeff_eq_zero_of_not fun hc ↦ h hc.1
+
 /-- `diagramKroneckerCoeff α β γ = 0` when $\lvert\beta\rvert \ne \lvert\gamma\rvert$. -/
 theorem diagramKroneckerCoeff_eq_zero_of_card_ne_right {α β γ : YoungDiagram}
     (h : β.card ≠ γ.card) : diagramKroneckerCoeff α β γ = 0 :=
   diagramKroneckerCoeff_eq_zero_of_not fun hc ↦ h hc.2
+
 /-- `diagramKroneckerCoeff α β γ = 0` when $\lvert\alpha\rvert \ne \lvert\gamma\rvert$. -/
 theorem diagramKroneckerCoeff_eq_zero_of_card_ne_outer {α β γ : YoungDiagram}
     (h : α.card ≠ γ.card) : diagramKroneckerCoeff α β γ = 0 :=
@@ -184,6 +201,7 @@ theorem spechtChar_mul_spechtChar_eq_sum_spechtKroneckerCoeff
   rw [Representation.char_tensor, Pi.mul_apply, FDRep.character_ρ, FDRep.character_ρ,
     ← spechtChar_cast, ← spechtChar_cast] at h
   exact_mod_cast h
+
 /-- **Tensor character-value expansion**: $\chi^\lambda_\rho\, \chi^\mu_\rho =
 \sum_{\kappa \vdash n} g_{\lambda, \mu, \kappa}\, \chi^\kappa_\rho$. -/
 theorem spechtCharValue_mul_spechtCharValue_eq_sum_spechtKroneckerCoeff (lam μ ρ : n.Partition) :
@@ -238,9 +256,11 @@ theorem ratCast_spechtKroneckerCoeff_eq_sum_div_zPart (lam μ ν : n.Partition) 
   rw [h, Finset.mul_sum]; refine Finset.sum_congr rfl fun ρ _ ↦ ?_
   rw [Int.cast_mul, Int.cast_mul, Int.cast_mul, Int.cast_natCast,
     Nat.cast_div (zPart_dvd_factorial ρ) (Nat.cast_ne_zero.mpr (zPart_pos ρ).ne')]; ring
+
 private lemma eq_of_factorial_mul_intCast_eq (m : ℕ) {a b : ℕ}
     (h : (m.factorial : ℤ) * a = (m.factorial : ℤ) * b) : a = b :=
   Nat.cast_injective (mul_left_cancel₀ (Nat.cast_ne_zero.mpr m.factorial_ne_zero) h)
+
 /-- $g_{\lambda, \mu, \nu} = g_{\mu, \lambda, \nu}$. -/
 theorem spechtKroneckerCoeff_comm_left (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ ν = spechtKroneckerCoeff μ lam ν := by
@@ -248,6 +268,7 @@ theorem spechtKroneckerCoeff_comm_left (lam μ ν : n.Partition) :
   rw [factorial_mul_spechtKroneckerCoeff_eq_sum_spechtChar,
     factorial_mul_spechtKroneckerCoeff_eq_sum_spechtChar]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- $g_{\lambda, \mu, \nu} = g_{\lambda, \nu, \mu}$. -/
 theorem spechtKroneckerCoeff_comm_right (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ ν = spechtKroneckerCoeff lam ν μ := by
@@ -255,19 +276,23 @@ theorem spechtKroneckerCoeff_comm_right (lam μ ν : n.Partition) :
   rw [factorial_mul_spechtKroneckerCoeff_eq_sum_spechtChar,
     factorial_mul_spechtKroneckerCoeff_eq_sum_spechtChar]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- $g_{\lambda, \mu, \nu} = g_{\nu, \mu, \lambda}$. -/
 theorem spechtKroneckerCoeff_swap_outer (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ ν = spechtKroneckerCoeff ν μ lam := by
   rw [spechtKroneckerCoeff_comm_left, spechtKroneckerCoeff_comm_right,
     spechtKroneckerCoeff_comm_left]
+
 /-- $g_{\lambda, \mu, \nu} = g_{\mu, \nu, \lambda}$. -/
 theorem spechtKroneckerCoeff_rotate_left (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ ν = spechtKroneckerCoeff μ ν lam := by
   rw [spechtKroneckerCoeff_comm_left, spechtKroneckerCoeff_comm_right]
+
 /-- $g_{\lambda, \mu, \nu} = g_{\nu, \lambda, \mu}$. -/
 theorem spechtKroneckerCoeff_rotate_right (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ ν = spechtKroneckerCoeff ν lam μ := by
   rw [spechtKroneckerCoeff_comm_right, spechtKroneckerCoeff_comm_left]
+
 /-- Simultaneous conjugation of the first two partitions preserves `spechtKroneckerCoeff`. -/
 @[simp, grind =] theorem spechtKroneckerCoeff_conjugate_left_mid (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam.conjugate μ.conjugate ν = spechtKroneckerCoeff lam μ ν := by
@@ -279,16 +304,19 @@ theorem spechtKroneckerCoeff_rotate_right (lam μ ν : n.Partition) :
   have hsq : ((Equiv.Perm.sign σ : ℤ)) * (Equiv.Perm.sign σ : ℤ) = 1 := by
     rw [← Units.val_mul, Int.units_mul_self, Units.val_one]
   linear_combination spechtChar lam σ * spechtChar μ σ * spechtChar ν σ * hsq
+
 /-- Simultaneous conjugation of the first and third partitions preserves `spechtKroneckerCoeff`. -/
 @[simp, grind =] theorem spechtKroneckerCoeff_conjugate_left_right (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam.conjugate μ ν.conjugate = spechtKroneckerCoeff lam μ ν := by
   rw [spechtKroneckerCoeff_comm_right, spechtKroneckerCoeff_conjugate_left_mid,
     spechtKroneckerCoeff_comm_right]
+
 /-- Simultaneous conjugation of the second and third partitions preserves `spechtKroneckerCoeff`. -/
 @[simp, grind =] theorem spechtKroneckerCoeff_conjugate_mid_right (lam μ ν : n.Partition) :
     spechtKroneckerCoeff lam μ.conjugate ν.conjugate = spechtKroneckerCoeff lam μ ν := by
   rw [spechtKroneckerCoeff_rotate_left, spechtKroneckerCoeff_conjugate_left_mid,
     spechtKroneckerCoeff_rotate_right]
+
 /-- Swapping the first two Young diagrams preserves `diagramKroneckerCoeff` unconditionally. -/
 theorem diagramKroneckerCoeff_comm_left (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β γ = diagramKroneckerCoeff β α γ := by
@@ -298,6 +326,7 @@ theorem diagramKroneckerCoeff_comm_left (α β γ : YoungDiagram) :
       spechtKroneckerCoeff_comm_left]
   · rw [diagramKroneckerCoeff_eq_zero_of_not h,
       diagramKroneckerCoeff_eq_zero_of_not fun hc ↦ h ⟨hc.1.symm, hc.1.trans hc.2⟩]
+
 /-- Swapping the last two Young diagrams preserves `diagramKroneckerCoeff` unconditionally. -/
 theorem diagramKroneckerCoeff_comm_right (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β γ = diagramKroneckerCoeff α γ β := by
@@ -307,25 +336,30 @@ theorem diagramKroneckerCoeff_comm_right (α β γ : YoungDiagram) :
       spechtKroneckerCoeff_comm_right]
   · rw [diagramKroneckerCoeff_eq_zero_of_not h,
       diagramKroneckerCoeff_eq_zero_of_not fun hc ↦ h ⟨hc.1.trans hc.2, hc.2.symm⟩]
+
 /-- Swapping the first and third Young diagrams preserves `diagramKroneckerCoeff`. -/
 theorem diagramKroneckerCoeff_swap_outer (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β γ = diagramKroneckerCoeff γ β α := by
   rw [diagramKroneckerCoeff_comm_left, diagramKroneckerCoeff_comm_right,
     diagramKroneckerCoeff_comm_left]
+
 /-- Rotating Young diagrams left preserves `diagramKroneckerCoeff` unconditionally. -/
 theorem diagramKroneckerCoeff_rotate_left (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β γ = diagramKroneckerCoeff β γ α := by
   rw [diagramKroneckerCoeff_comm_left, diagramKroneckerCoeff_comm_right]
+
 /-- Rotating Young diagrams right preserves `diagramKroneckerCoeff` unconditionally. -/
 theorem diagramKroneckerCoeff_rotate_right (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β γ = diagramKroneckerCoeff γ α β := by
   rw [diagramKroneckerCoeff_comm_right, diagramKroneckerCoeff_comm_left]
+
 private lemma toPartition_transpose {m : ℕ} (D : YoungDiagram) (h : D.card = m) :
     D.transpose.toPartition ((YoungDiagram.card_transpose D).trans h) =
       (D.toPartition h).conjugate :=
   Nat.Partition.ext <| by
     rw [YoungDiagram.toPartition_parts _ _, Nat.Partition.conjugate_parts,
       YoungDiagram.ofPartition_toPartition]
+
 /-- Transposing the first two Young diagrams preserves `diagramKroneckerCoeff`. -/
 @[simp, grind =] theorem diagramKroneckerCoeff_transpose_left_mid (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α.transpose β.transpose γ = diagramKroneckerCoeff α β γ := by
@@ -337,16 +371,19 @@ private lemma toPartition_transpose {m : ℕ} (D : YoungDiagram) (h : D.card = m
       spechtKroneckerCoeff_conjugate_left_mid]
   · rw [diagramKroneckerCoeff_eq_zero_of_not fun hc ↦ h ⟨by simpa using hc.1, by simpa using hc.2⟩,
       diagramKroneckerCoeff_eq_zero_of_not h]
+
 /-- Transposing the first and third Young diagrams preserves `diagramKroneckerCoeff`. -/
 @[simp, grind =] theorem diagramKroneckerCoeff_transpose_left_right (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α.transpose β γ.transpose = diagramKroneckerCoeff α β γ := by
   rw [diagramKroneckerCoeff_comm_right, diagramKroneckerCoeff_transpose_left_mid,
     diagramKroneckerCoeff_comm_right]
+
 /-- Transposing the second and third Young diagrams preserves `diagramKroneckerCoeff`. -/
 @[simp, grind =] theorem diagramKroneckerCoeff_transpose_mid_right (α β γ : YoungDiagram) :
     diagramKroneckerCoeff α β.transpose γ.transpose = diagramKroneckerCoeff α β γ := by
   rw [diagramKroneckerCoeff_rotate_left, diagramKroneckerCoeff_transpose_left_mid,
     diagramKroneckerCoeff_rotate_right]
+
 /-- **Trivial Specht evaluation**: $g_{(n), \mu, \nu} = \delta_{\mu, \nu}$. -/
 @[simp, grind =] theorem spechtKroneckerCoeff_indiscrete_left (μ ν : n.Partition) :
     spechtKroneckerCoeff (Nat.Partition.indiscrete n) μ ν = if μ = ν then 1 else 0 := by
@@ -361,6 +398,7 @@ private lemma toPartition_transpose {m : ℕ} (D : YoungDiagram) (h : D.card = m
       rw [spechtCharValue_indiscrete, mul_one, symmetricCharacterTable_apply,
         symmetricCharacterTable_apply]
   rw [hsum, symmetricCharacterTable_row_orthogonality]; split_ifs <;> simp
+
 /-- **Sign Specht evaluation**: $g_{(1^n), \mu, \nu} = \delta_{\mu', \nu}$. -/
 @[simp, grind =] theorem spechtKroneckerCoeff_ones_left (μ ν : n.Partition) :
     spechtKroneckerCoeff (Nat.Partition.ones n) μ ν = if μ.conjugate = ν then 1 else 0 := by
@@ -374,6 +412,7 @@ private lemma toPartition_transpose {m : ℕ} (D : YoungDiagram) (h : D.card = m
       rw [spechtChar_ones, spechtChar_indiscrete, one_mul, spechtChar_conjugate]
   rw [hconj, ← factorial_mul_spechtKroneckerCoeff_eq_sum_spechtChar,
     spechtKroneckerCoeff_indiscrete_left]
+
 private lemma factorial_mul_sum_spechtKroneckerCoeff_mul (lam μ ν η : n.Partition) :
     (n.factorial : ℤ) *
         ∑ κ : n.Partition, (spechtKroneckerCoeff lam μ κ : ℤ) * spechtKroneckerCoeff κ ν η =
@@ -396,6 +435,7 @@ private lemma factorial_mul_sum_spechtKroneckerCoeff_mul (lam μ ν η : n.Parti
         rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ (Finset.sum_mul _ _ _).symm
     _ = _ := Finset.sum_congr rfl fun π _ ↦ by
         rw [← spechtChar_mul_spechtChar_eq_sum_spechtKroneckerCoeff]; ring
+
 private lemma sum_spechtKroneckerCoeff_mul_spechtKroneckerCoeff (lam μ ν η : n.Partition) :
     ∑ κ : n.Partition, spechtKroneckerCoeff lam μ κ * spechtKroneckerCoeff κ ν η =
       ∑ κ : n.Partition, spechtKroneckerCoeff lam κ η * spechtKroneckerCoeff μ ν κ := by
@@ -425,6 +465,7 @@ noncomputable def internalKroneckerMul (h : n ≤ Fintype.card σ) :
   let b := (schurPolyBasis σ R n).reindex (partitionEquivSchurIndex σ n h).symm
   b.constr R fun lam ↦ b.constr R fun μ ↦
     ∑ ν : n.Partition, (spechtKroneckerCoeff lam μ ν : R) • b ν
+
 /-- Unfolding identity for `internalKroneckerMul`. -/
 theorem internalKroneckerMul_def (h : n ≤ Fintype.card σ) :
     internalKroneckerMul σ R n h =
@@ -437,6 +478,7 @@ private lemma schurPolyElem_eq_schurPolyBasis (h : n ≤ Fintype.card σ) (μ : 
         symmetricHomogeneousSubmodule σ R n) =
       schurPolyBasis σ R n (partitionEquivSchurIndex σ n h μ) :=
   Subtype.ext <| by rw [coe_schurPolyBasis, partitionEquivSchurIndex_apply]
+
 /-- On Schur basis elements, `internalKroneckerMul` expands in `schurPolyBasis` with Specht
 Kronecker coefficients. -/
 @[simp, grind =] theorem internalKroneckerMul_schurPolyBasis (h : n ≤ Fintype.card σ)
@@ -454,6 +496,7 @@ Kronecker coefficients. -/
       ∑ ν : n.Partition, (spechtKroneckerCoeff l m ν : R) • b ν) (b lam.1) (b μ.1) = _
   rw [Module.Basis.constr_basis, Module.Basis.constr_basis]
   exact Finset.sum_congr rfl fun ν _ ↦ by simp only [b, Module.Basis.reindex_apply, Equiv.symm_symm]
+
 /-- Internal Kronecker product on Schur polynomials:
 $s_\lambda *_{\mathrm{K}} s_\mu = \sum_{\nu \vdash n} g_{\lambda, \mu, \nu}\, s_\nu$. -/
 @[simp, grind =] theorem internalKroneckerMul_schurPoly
@@ -467,6 +510,7 @@ $s_\lambda *_{\mathrm{K}} s_\mu = \sum_{\nu \vdash n} g_{\lambda, \mu, \nu}\, s_
     internalKroneckerMul_schurPolyBasis, partitionEquivSchurIndex_apply,
     partitionEquivSchurIndex_apply]
   exact Finset.sum_congr rfl fun ν _ ↦ by rw [← schurPolyElem_eq_schurPolyBasis h ν]
+
 private lemma psumPartElem_eq_sum_schurPoly (ρ : n.Partition) :
     (⟨psumPart σ R ρ, psumPart_mem_symmetricHomogeneousSubmodule R ρ⟩ :
         symmetricHomogeneousSubmodule σ R n) =
@@ -475,6 +519,7 @@ private lemma psumPartElem_eq_sum_schurPoly (ρ : n.Partition) :
   apply Subtype.ext; rw [Submodule.coe_sum]
   simp only [Int.cast_smul_eq_zsmul]
   exact psumPart_eq_sum_spechtCharValue_smul_schurPoly R ρ
+
 /-- **Power-sum diagonalization of $*_{\mathrm{K}}$**:
 $p_\rho *_{\mathrm{K}} p_\tau = z_\rho\, p_\rho$ if $\rho = \tau$ and $0$ otherwise. -/
 @[simp, grind =] theorem internalKroneckerMul_psumPart
@@ -564,6 +609,7 @@ theorem internalKroneckerMul_assoc (h : n ≤ Fintype.card σ)
   have h₃ : (mul.flip p).comp (mul.flip g) = mul.flip (mul g p) :=
     b.ext fun lam ↦ congr($(h₂ lam) g)
   exact congr($h₃ f)
+
 /-- **Left multiplicative identity of $*_{\mathrm{K}}$**: $s_{(n)} *_{\mathrm{K}} f = f$. -/
 @[simp, grind =] theorem internalKroneckerMul_indiscrete_left (h : n ≤ Fintype.card σ)
     (f : symmetricHomogeneousSubmodule σ R n) :
@@ -581,6 +627,7 @@ theorem internalKroneckerMul_assoc (h : n ≤ Fintype.card σ)
       simp only [spechtKroneckerCoeff_indiscrete_left, Nat.cast_ite, Nat.cast_one, Nat.cast_zero,
         ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
   exact congr($hid f)
+
 /-- **Right multiplicative identity of $*_{\mathrm{K}}$**: $f *_{\mathrm{K}} s_{(n)} = f$. -/
 @[simp, grind =] theorem internalKroneckerMul_indiscrete_right (h : n ≤ Fintype.card σ)
     (f : symmetricHomogeneousSubmodule σ R n) :
@@ -627,6 +674,7 @@ theorem hallInner_internalKroneckerMul_left (h : n ≤ Fintype.card σ)
   have h₃ : (inn.flip p).comp (mul.flip g) = inn.flip (mul g p) :=
     b.ext fun lam ↦ congr($(h₂ lam) g)
   exact congr($h₃ f)
+
 private lemma spechtCharacterBasis_mul (lam μ : n.Partition) :
     spechtCharacterBasis n lam * spechtCharacterBasis n μ =
       ∑ ν : n.Partition, (spechtKroneckerCoeff lam μ ν : ℂ) • spechtCharacterBasis n ν := by
@@ -674,6 +722,7 @@ $\dim_{\mathbb{Q}} \mathrm{Hom}_{\mathbb{Q}[\mathfrak{S}_n]}(S^\nu,
 noncomputable def symKroneckerCoeff (μ ν : n.Partition) : ℕ :=
   finrank ℚ (Representation.IntertwiningMap (spechtModule (R := ℚ) ν).ρ
     (Representation.symmetricPower (spechtModule (R := ℚ) μ).ρ 2))
+
 /-- Unfolding identity for `symKroneckerCoeff`. -/
 theorem symKroneckerCoeff_def (μ ν : n.Partition) :
     symKroneckerCoeff μ ν =
@@ -686,11 +735,13 @@ $\dim_{\mathbb{Q}} \mathrm{Hom}_{\mathbb{Q}[\mathfrak{S}_n]}(S^\nu,
 noncomputable def extKroneckerCoeff (μ ν : n.Partition) : ℕ :=
   finrank ℚ (Representation.IntertwiningMap (spechtModule (R := ℚ) ν).ρ
     (Representation.exteriorPower (spechtModule (R := ℚ) μ).ρ 2))
+
 /-- Unfolding identity for `extKroneckerCoeff`. -/
 theorem extKroneckerCoeff_def (μ ν : n.Partition) :
     extKroneckerCoeff μ ν =
       finrank ℚ (Representation.IntertwiningMap (spechtModule (R := ℚ) ν).ρ
         (Representation.exteriorPower (spechtModule (R := ℚ) μ).ρ 2)) := (rfl)
+
 private lemma two_mul_factorial_mul_finrank_eq_sum {M : Type*} [AddCommGroup M] [Module ℚ M]
     [FiniteDimensional ℚ M] (ρ : Representation ℚ (Equiv.Perm (Fin n)) M) (ν : n.Partition)
     (c : Equiv.Perm (Fin n) → ℤ) (hc : ∀ σ, 2 * ρ.character σ = (c σ : ℚ)) :
@@ -752,6 +803,7 @@ theorem spechtChar_singletonSecondRow (m : ℕ) (σ : Equiv.Perm (Fin (m + 2))) 
       Fintype.card_subtype]
     simp [Equiv.Perm.smul_def]
   exact_mod_cast h
+
 private lemma symKroneckerCoeff_singletonSecondRow_one_eq {ν : (3 : ℕ).Partition} {k : ℕ}
     (c : Equiv.Perm (Fin 3) → ℤ) (hc : ∀ σ, spechtChar ν σ = c σ)
     (hk : ∑ σ : Equiv.Perm (Fin 3),
@@ -764,6 +816,7 @@ private lemma symKroneckerCoeff_singletonSecondRow_one_eq {ν : (3 : ℕ).Partit
   rw [two_mul_factorial_mul_symKroneckerCoeff, ← hk]
   exact Finset.sum_congr rfl fun σ _ ↦ by rw [hc σ, spechtChar_singletonSecondRow 1 σ,
     spechtChar_singletonSecondRow 1 (σ ^ 2)]
+
 private lemma extKroneckerCoeff_singletonSecondRow_one_eq {ν : (3 : ℕ).Partition} {k : ℕ}
     (c : Equiv.Perm (Fin 3) → ℤ) (hc : ∀ σ, spechtChar ν σ = c σ)
     (hk : ∑ σ : Equiv.Perm (Fin 3),
@@ -776,50 +829,60 @@ private lemma extKroneckerCoeff_singletonSecondRow_one_eq {ν : (3 : ℕ).Partit
   rw [two_mul_factorial_mul_extKroneckerCoeff, ← hk]
   exact Finset.sum_congr rfl fun σ _ ↦ by rw [hc σ, spechtChar_singletonSecondRow 1 σ,
     spechtChar_singletonSecondRow 1 (σ ^ 2)]
+
 /-- On $\mathfrak{S}_3$, $g^+_{(2, 1), (3)} = 1$. -/
 @[simp, grind =] theorem symKroneckerCoeff_singletonSecondRow_one_indiscrete :
     symKroneckerCoeff (Nat.Partition.singletonSecondRow 1) (Nat.Partition.indiscrete 3) = 1 :=
   symKroneckerCoeff_singletonSecondRow_one_eq _ (spechtChar_indiscrete 3) (by decide)
+
 /-- On $\mathfrak{S}_3$, $g^+_{(2, 1), (2, 1)} = 1$. -/
 @[simp, grind =] theorem symKroneckerCoeff_singletonSecondRow_one_self :
     symKroneckerCoeff (Nat.Partition.singletonSecondRow 1)
       (Nat.Partition.singletonSecondRow 1) = 1 :=
   symKroneckerCoeff_singletonSecondRow_one_eq _ (spechtChar_singletonSecondRow 1) (by decide)
+
 /-- On $\mathfrak{S}_3$, $g^+_{(2, 1), (1, 1, 1)} = 0$. -/
 @[simp, grind =] theorem symKroneckerCoeff_singletonSecondRow_one_ones :
     symKroneckerCoeff (Nat.Partition.singletonSecondRow 1) (Nat.Partition.ones 3) = 0 :=
   symKroneckerCoeff_singletonSecondRow_one_eq _ (spechtChar_ones 3) (by decide)
+
 /-- On $\mathfrak{S}_3$, $g^-_{(2, 1), (3)} = 0$. -/
 @[simp, grind =] theorem extKroneckerCoeff_singletonSecondRow_one_indiscrete :
     extKroneckerCoeff (Nat.Partition.singletonSecondRow 1) (Nat.Partition.indiscrete 3) = 0 :=
   extKroneckerCoeff_singletonSecondRow_one_eq _ (spechtChar_indiscrete 3) (by decide)
+
 /-- On $\mathfrak{S}_3$, $g^-_{(2, 1), (2, 1)} = 0$. -/
 @[simp, grind =] theorem extKroneckerCoeff_singletonSecondRow_one_self :
     extKroneckerCoeff (Nat.Partition.singletonSecondRow 1)
       (Nat.Partition.singletonSecondRow 1) = 0 :=
   extKroneckerCoeff_singletonSecondRow_one_eq _ (spechtChar_singletonSecondRow 1) (by decide)
+
 /-- On $\mathfrak{S}_3$, $g^-_{(2, 1), (1, 1, 1)} = 1$. -/
 @[simp, grind =] theorem extKroneckerCoeff_singletonSecondRow_one_ones :
     extKroneckerCoeff (Nat.Partition.singletonSecondRow 1) (Nat.Partition.ones 3) = 1 :=
   extKroneckerCoeff_singletonSecondRow_one_eq _ (spechtChar_ones 3) (by decide)
+
 /-- On $\mathfrak{S}_3$, $g_{(2, 1), (2, 1), (3)} = 1$. -/
 theorem spechtKroneckerCoeff_singletonSecondRow_one_indiscrete :
     spechtKroneckerCoeff (Nat.Partition.singletonSecondRow 1)
       (Nat.Partition.singletonSecondRow 1) (Nat.Partition.indiscrete 3) = 1 := by
   rw [spechtKroneckerCoeff_self_eq_add, symKroneckerCoeff_singletonSecondRow_one_indiscrete,
     extKroneckerCoeff_singletonSecondRow_one_indiscrete]
+
 /-- On $\mathfrak{S}_3$, $g_{(2, 1), (2, 1), (2, 1)} = 1$. -/
 @[simp, grind =] theorem spechtKroneckerCoeff_singletonSecondRow_one_self :
     spechtKroneckerCoeff (Nat.Partition.singletonSecondRow 1)
       (Nat.Partition.singletonSecondRow 1) (Nat.Partition.singletonSecondRow 1) = 1 := by
   rw [spechtKroneckerCoeff_self_eq_add, symKroneckerCoeff_singletonSecondRow_one_self,
     extKroneckerCoeff_singletonSecondRow_one_self]
+
 /-- On $\mathfrak{S}_3$, $g_{(2, 1), (2, 1), (1, 1, 1)} = 1$. -/
 theorem spechtKroneckerCoeff_singletonSecondRow_one_ones :
     spechtKroneckerCoeff (Nat.Partition.singletonSecondRow 1)
       (Nat.Partition.singletonSecondRow 1) (Nat.Partition.ones 3) = 1 := by
   rw [spechtKroneckerCoeff_self_eq_add, symKroneckerCoeff_singletonSecondRow_one_ones,
     extKroneckerCoeff_singletonSecondRow_one_ones]
+
 private lemma exists_inj_intertwiningMap_spechtModule {M : Type*} [AddCommGroup M] [Module ℚ M]
     [FiniteDimensional ℚ M] (ν : n.Partition) (τ : Representation ℚ (Equiv.Perm (Fin n)) M)
     (h : 0 < finrank ℚ (Representation.IntertwiningMap (spechtModule (R := ℚ) ν).ρ τ)) :

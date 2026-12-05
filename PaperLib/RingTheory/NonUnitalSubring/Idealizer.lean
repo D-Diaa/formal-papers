@@ -95,12 +95,15 @@ subring and a right ideal subring. -/
 /-- Left multiplication by any ambient ring element preserves a left ideal subring. -/
 theorem IsLeftIdeal.mul_mem_left {A : NonUnitalSubring R} (hA : A.IsLeftIdeal) (r : R) {x : R}
     (hx : x ∈ A) : r * x ∈ A := hA hx
+
 /-- Right multiplication by any ambient ring element preserves a right ideal subring. -/
 theorem IsRightIdeal.mul_mem_right {A : NonUnitalSubring R} (hA : A.IsRightIdeal) (r : R) {x : R}
     (hx : x ∈ A) : x * r ∈ A := hA hx
+
 /-- Every two-sided ideal subring is a left ideal subring. -/
 theorem IsTwoSidedIdeal.isLeftIdeal {A : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal) :
     A.IsLeftIdeal := hA.1
+
 /-- Every two-sided ideal subring is a right ideal subring. -/
 theorem IsTwoSidedIdeal.isRightIdeal {A : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal) :
     A.IsRightIdeal := hA.2
@@ -108,16 +111,21 @@ theorem IsTwoSidedIdeal.isRightIdeal {A : NonUnitalSubring R} (hA : A.IsTwoSided
 /-- The zero non-unital subring $\bot = \{0\}$ is a left ideal subring. -/
 theorem isLeftIdeal_bot : (⊥ : NonUnitalSubring R).IsLeftIdeal :=
   fun r _ hx ↦ mem_bot.mpr ((mem_bot.mp hx).symm ▸ mul_zero r)
+
 /-- The zero non-unital subring $\bot = \{0\}$ is a right ideal subring. -/
 theorem isRightIdeal_bot : (⊥ : NonUnitalSubring R).IsRightIdeal :=
   fun r _ hx ↦ mem_bot.mpr ((mem_bot.mp hx).symm ▸ zero_mul r)
+
 /-- The zero non-unital subring $\bot = \{0\}$ is a two-sided ideal subring. -/
 theorem isTwoSidedIdeal_bot : (⊥ : NonUnitalSubring R).IsTwoSidedIdeal :=
   ⟨isLeftIdeal_bot, isRightIdeal_bot⟩
+
 /-- The whole ambient non-unital subring $\top = R$ is a left ideal subring. -/
 theorem isLeftIdeal_top : (⊤ : NonUnitalSubring R).IsLeftIdeal := fun _ _ _ ↦ mem_top _
+
 /-- The whole ambient non-unital subring $\top = R$ is a right ideal subring. -/
 theorem isRightIdeal_top : (⊤ : NonUnitalSubring R).IsRightIdeal := fun _ _ _ ↦ mem_top _
+
 /-- The whole ambient non-unital subring $\top = R$ is a two-sided ideal subring. -/
 theorem isTwoSidedIdeal_top : (⊤ : NonUnitalSubring R).IsTwoSidedIdeal :=
   ⟨isLeftIdeal_top, isRightIdeal_top⟩
@@ -125,28 +133,36 @@ theorem isTwoSidedIdeal_top : (⊤ : NonUnitalSubring R).IsTwoSidedIdeal :=
 /-- Binary intersection preserves left ideal subrings. -/
 theorem IsLeftIdeal.inf {A B : NonUnitalSubring R} (hA : A.IsLeftIdeal) (hB : B.IsLeftIdeal) :
     (A ⊓ B).IsLeftIdeal := fun _ _ hx ↦ ⟨hA hx.1, hB hx.2⟩
+
 /-- Binary intersection preserves right ideal subrings. -/
 theorem IsRightIdeal.inf {A B : NonUnitalSubring R} (hA : A.IsRightIdeal) (hB : B.IsRightIdeal) :
     (A ⊓ B).IsRightIdeal := fun _ _ hx ↦ ⟨hA hx.1, hB hx.2⟩
+
 /-- Binary intersection preserves two-sided ideal subrings. -/
 theorem IsTwoSidedIdeal.inf {A B : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal)
     (hB : B.IsTwoSidedIdeal) : (A ⊓ B).IsTwoSidedIdeal := ⟨hA.1.inf hB.1, hA.2.inf hB.2⟩
+
 /-- Arbitrary set-family infimum preserves left ideal subrings. -/
 theorem isLeftIdeal_sInf {S : Set (NonUnitalSubring R)} (hS : ∀ A ∈ S, A.IsLeftIdeal) :
     (sInf S).IsLeftIdeal := fun _ _ hx ↦ mem_sInf.mpr fun A hAS ↦ hS A hAS (mem_sInf.mp hx A hAS)
+
 /-- Arbitrary set-family infimum preserves right ideal subrings. -/
 theorem isRightIdeal_sInf {S : Set (NonUnitalSubring R)} (hS : ∀ A ∈ S, A.IsRightIdeal) :
     (sInf S).IsRightIdeal := fun _ _ hx ↦ mem_sInf.mpr fun A hAS ↦ hS A hAS (mem_sInf.mp hx A hAS)
+
 /-- Arbitrary set-family infimum preserves two-sided ideal subrings. -/
 theorem isTwoSidedIdeal_sInf {S : Set (NonUnitalSubring R)} (hS : ∀ A ∈ S, A.IsTwoSidedIdeal) :
     (sInf S).IsTwoSidedIdeal :=
   ⟨isLeftIdeal_sInf fun A hA ↦ (hS A hA).1, isRightIdeal_sInf fun A hA ↦ (hS A hA).2⟩
+
 /-- Arbitrary indexed infimum preserves left ideal subrings. -/
 theorem isLeftIdeal_iInf {ι : Sort*} {f : ι → NonUnitalSubring R} (hf : ∀ i, (f i).IsLeftIdeal) :
     (⨅ i, f i).IsLeftIdeal := fun _ _ hx ↦ mem_iInf.mpr fun i ↦ hf i (mem_iInf.mp hx i)
+
 /-- Arbitrary indexed infimum preserves right ideal subrings. -/
 theorem isRightIdeal_iInf {ι : Sort*} {f : ι → NonUnitalSubring R} (hf : ∀ i, (f i).IsRightIdeal) :
     (⨅ i, f i).IsRightIdeal := fun _ _ hx ↦ mem_iInf.mpr fun i ↦ hf i (mem_iInf.mp hx i)
+
 /-- Arbitrary indexed infimum preserves two-sided ideal subrings. -/
 theorem isTwoSidedIdeal_iInf {ι : Sort*} {f : ι → NonUnitalSubring R}
     (hf : ∀ i, (f i).IsTwoSidedIdeal) : (⨅ i, f i).IsTwoSidedIdeal :=
@@ -173,6 +189,7 @@ theorem mem_sup_of_isLeftIdeal {A B : NonUnitalSubring R} (hA : A.IsLeftIdeal)
           by rw [add_mul, mul_add, mul_add]; abel⟩ }
     (A.toAddSubgroup ⊔ B.toAddSubgroup) rfl (Set.ext fun _ ↦ AddSubgroup.mem_sup)
   rw [sup_eq_of_carrier_addSum (S := S) rfl]; rfl
+
 /-- Binary join preserves left ideal subrings. -/
 theorem IsLeftIdeal.sup {A B : NonUnitalSubring R} (hA : A.IsLeftIdeal) (hB : B.IsLeftIdeal) :
     (A ⊔ B).IsLeftIdeal := by
@@ -192,6 +209,7 @@ theorem mem_sup_of_isRightIdeal {A B : NonUnitalSubring R} (hA : A.IsRightIdeal)
           by rw [add_mul, mul_add, mul_add]⟩ }
     (A.toAddSubgroup ⊔ B.toAddSubgroup) rfl (Set.ext fun _ ↦ AddSubgroup.mem_sup)
   rw [sup_eq_of_carrier_addSum (S := S) rfl]; rfl
+
 /-- Binary join preserves right ideal subrings. -/
 theorem IsRightIdeal.sup {A B : NonUnitalSubring R} (hA : A.IsRightIdeal) (hB : B.IsRightIdeal) :
     (A ⊔ B).IsRightIdeal := by
@@ -203,6 +221,7 @@ set equal to the pointwise additive sum $A + B$. -/
 theorem mem_sup_of_isTwoSidedIdeal {A B : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal)
     (hB : B.IsTwoSidedIdeal) {x : R} :
     x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a + b = x := mem_sup_of_isLeftIdeal hA.1 hB.1
+
 /-- Binary join preserves two-sided ideal subrings. -/
 theorem IsTwoSidedIdeal.sup {A B : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal)
     (hB : B.IsTwoSidedIdeal) : (A ⊔ B).IsTwoSidedIdeal := ⟨hA.1.sup hB.1, hA.2.sup hB.2⟩
@@ -210,20 +229,25 @@ theorem IsTwoSidedIdeal.sup {A B : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal)
 /-- Preimage along an arbitrary non-unital ring homomorphism preserves left ideal subrings. -/
 theorem IsLeftIdeal.comap {B : NonUnitalSubring R'} (hB : B.IsLeftIdeal) (f : R →ₙ+* R') :
     (B.comap f).IsLeftIdeal := fun r x hx ↦ mem_comap.mpr (map_mul f r x ▸ hB (mem_comap.mp hx))
+
 /-- Preimage along an arbitrary non-unital ring homomorphism preserves right ideal subrings. -/
 theorem IsRightIdeal.comap {B : NonUnitalSubring R'} (hB : B.IsRightIdeal) (f : R →ₙ+* R') :
     (B.comap f).IsRightIdeal := fun r x hx ↦ mem_comap.mpr (map_mul f x r ▸ hB (mem_comap.mp hx))
+
 /-- Preimage along an arbitrary non-unital ring homomorphism preserves two-sided ideal subrings. -/
 theorem IsTwoSidedIdeal.comap {B : NonUnitalSubring R'} (hB : B.IsTwoSidedIdeal) (f : R →ₙ+* R') :
     (B.comap f).IsTwoSidedIdeal := ⟨hB.1.comap f, hB.2.comap f⟩
+
 /-- Image along a surjective non-unital ring homomorphism preserves left ideal subrings. -/
 theorem IsLeftIdeal.map_of_surjective {A : NonUnitalSubring R} (hA : A.IsLeftIdeal)
     {f : R →ₙ+* R'} (hf : Function.Surjective f) : (A.map f).IsLeftIdeal := by
   rintro r' _ ⟨a, ha, rfl⟩; obtain ⟨r, rfl⟩ := hf r'; exact ⟨r * a, hA ha, map_mul f r a⟩
+
 /-- Image along a surjective non-unital ring homomorphism preserves right ideal subrings. -/
 theorem IsRightIdeal.map_of_surjective {A : NonUnitalSubring R} (hA : A.IsRightIdeal)
     {f : R →ₙ+* R'} (hf : Function.Surjective f) : (A.map f).IsRightIdeal := by
   rintro r' _ ⟨a, ha, rfl⟩; obtain ⟨r, rfl⟩ := hf r'; exact ⟨a * r, hA ha, map_mul f a r⟩
+
 /-- Image along a surjective non-unital ring homomorphism preserves two-sided ideal subrings. -/
 theorem IsTwoSidedIdeal.map_of_surjective {A : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal)
     {f : R →ₙ+* R'} (hf : Function.Surjective f) : (A.map f).IsTwoSidedIdeal :=
@@ -245,12 +269,14 @@ theorem IsLeftIdeal.one_mem_iff_eq_top {A : NonUnitalSubring R} (hA : A.IsLeftId
     (1 : R) ∈ A ↔ A = ⊤ :=
   ⟨fun h1 ↦ (eq_top_iff' A).mpr fun r ↦ by simpa only [mul_one] using hA (r := r) h1,
     fun htop ↦ htop ▸ mem_top 1⟩
+
 /-- In a unital ring $R$, a right ideal subring $A \subseteq R$ contains $1$ if and only if
 $A = \top$. -/
 theorem IsRightIdeal.one_mem_iff_eq_top {A : NonUnitalSubring R} (hA : A.IsRightIdeal) :
     (1 : R) ∈ A ↔ A = ⊤ :=
   ⟨fun h1 ↦ (eq_top_iff' A).mpr fun r ↦ by simpa only [one_mul] using hA (r := r) h1,
     fun htop ↦ htop ▸ mem_top 1⟩
+
 /-- In a unital ring $R$, a two-sided ideal subring $A \subseteq R$ contains $1$ if and only if
 $A = \top$. -/
 theorem IsTwoSidedIdeal.one_mem_iff_eq_top {A : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal) :
@@ -270,6 +296,7 @@ def leftIdealizer (A : NonUnitalSubring R) : NonUnitalSubring R where
   add_mem' {r₁ r₂} h₁ h₂ x hx := by rw [add_mul]; exact A.add_mem (h₁ x hx) (h₂ x hx)
   neg_mem' {r} hr x hx := by rw [neg_mul]; exact A.neg_mem (hr x hx)
   mul_mem' {r₁ r₂} h₁ h₂ x hx := by rw [mul_assoc]; exact h₁ (r₂ * x) (h₂ x hx)
+
 /-- The carrier set of `A.leftIdealizer` is `{r : R | ∀ x ∈ A, r * x ∈ A}`. -/
 theorem leftIdealizer_def (A : NonUnitalSubring R) :
     (A.leftIdealizer : Set R) = {r : R | ∀ x ∈ A, r * x ∈ A} := rfl
@@ -315,20 +342,25 @@ every `x ∈ A`. -/
 /-- Every non-unital subring is contained in its left idealizer. -/
 theorem le_leftIdealizer (A : NonUnitalSubring R) : A ≤ A.leftIdealizer :=
   fun _ ha _ hx ↦ A.mul_mem ha hx
+
 /-- Every non-unital subring is contained in its right idealizer. -/
 theorem le_rightIdealizer (A : NonUnitalSubring R) : A ≤ A.rightIdealizer :=
   fun _ ha _ hx ↦ A.mul_mem hx ha
+
 /-- Every non-unital subring is contained in its two-sided idealizer. -/
 theorem le_idealizer (A : NonUnitalSubring R) : A ≤ A.idealizer :=
   le_inf A.le_leftIdealizer A.le_rightIdealizer
+
 /-- The left idealizer of $A$ equals $\top$ if and only if $A$ is a left ideal subring of $R$. -/
 @[simp] theorem leftIdealizer_eq_top_iff {A : NonUnitalSubring R} :
     A.leftIdealizer = ⊤ ↔ A.IsLeftIdeal := by
   rw [eq_top_iff', isLeftIdeal_iff]; exact ⟨fun h r x hx ↦ h r x hx, fun h r x hx ↦ h hx⟩
+
 /-- The right idealizer of $A$ equals $\top$ if and only if $A$ is a right ideal subring of $R$. -/
 @[simp] theorem rightIdealizer_eq_top_iff {A : NonUnitalSubring R} :
     A.rightIdealizer = ⊤ ↔ A.IsRightIdeal := by
   rw [eq_top_iff', isRightIdeal_iff]; exact ⟨fun h r x hx ↦ h r x hx, fun h r x hx ↦ h hx⟩
+
 /-- The two-sided idealizer of $A$ equals $\top$ if and only if $A$ is a two-sided ideal subring
 of $R$. -/
 @[simp] theorem idealizer_eq_top_iff {A : NonUnitalSubring R} :
@@ -389,9 +421,11 @@ variable {R : Type*} [Ring R]
 /-- In a unital ring $R$, $1$ belongs to the left idealizer of every non-unital subring. -/
 theorem one_mem_leftIdealizer (A : NonUnitalSubring R) : (1 : R) ∈ A.leftIdealizer :=
   fun _ hx ↦ by simpa only [one_mul] using hx
+
 /-- In a unital ring $R$, $1$ belongs to the right idealizer of every non-unital subring. -/
 theorem one_mem_rightIdealizer (A : NonUnitalSubring R) : (1 : R) ∈ A.rightIdealizer :=
   fun _ hx ↦ by simpa only [mul_one] using hx
+
 /-- In a unital ring $R$, $1$ belongs to the two-sided idealizer of every non-unital subring. -/
 theorem one_mem_idealizer (A : NonUnitalSubring R) : (1 : R) ∈ A.idealizer :=
   mem_idealizer_iff.mpr fun _ hx ↦ by simpa only [one_mul, mul_one, and_self] using hx
@@ -479,14 +513,17 @@ every `x ∈ s`. -/
 /-- The left annihilator of any subset $s \subseteq R$ is a left ideal subring of $R$. -/
 theorem isLeftIdeal_leftAnnihilator (s : Set R) : (leftAnnihilator s).IsLeftIdeal :=
   fun u r hr x hx ↦ by rw [mul_assoc, hr x hx, mul_zero]
+
 /-- If $s \subseteq R$ is stable under left multiplication by $R$, then its left annihilator is a
 two-sided ideal subring of $R$. -/
 theorem isTwoSidedIdeal_leftAnnihilator_of_mul_left {s : Set R}
     (hs : ∀ r : R, ∀ x ∈ s, r * x ∈ s) : (leftAnnihilator s).IsTwoSidedIdeal :=
   ⟨isLeftIdeal_leftAnnihilator s, fun {u _} hr x hx ↦ by rw [mul_assoc]; exact hr _ (hs u x hx)⟩
+
 /-- The right annihilator of any subset $s \subseteq R$ is a right ideal subring of $R$. -/
 theorem isRightIdeal_rightAnnihilator (s : Set R) : (rightAnnihilator s).IsRightIdeal :=
   fun u r hr x hx ↦ by rw [← mul_assoc, hr x hx, zero_mul]
+
 /-- If $s \subseteq R$ is stable under right multiplication by $R$, then its right annihilator is a
 two-sided ideal subring of $R$. -/
 theorem isTwoSidedIdeal_rightAnnihilator_of_mul_right {s : Set R}
@@ -496,14 +533,17 @@ theorem isTwoSidedIdeal_rightAnnihilator_of_mul_right {s : Set R}
 /-- Left annihilator reverses subset inclusion. -/
 theorem leftAnnihilator_anti {s t : Set R} (hst : s ⊆ t) :
     leftAnnihilator t ≤ leftAnnihilator s := fun _ hr x hx ↦ hr x (hst hx)
+
 /-- Right annihilator reverses subset inclusion. -/
 theorem rightAnnihilator_anti {s t : Set R} (hst : s ⊆ t) :
     rightAnnihilator t ≤ rightAnnihilator s := fun _ hr x hx ↦ hr x (hst hx)
+
 /-- Mutual annihilation adjunction: $s \subseteq \mathrm{ann}_{\mathrm{L}}(t)$ if and only if
 $t \subseteq \mathrm{ann}_{\mathrm{R}}(s)$. -/
 theorem subset_leftAnnihilator_iff_subset_rightAnnihilator {s t : Set R} :
     s ⊆ (leftAnnihilator t : Set R) ↔ t ⊆ (rightAnnihilator s : Set R) :=
   ⟨fun h _ hy _ hx ↦ h hx _ hy, fun h _ hx _ hy ↦ h hy _ hx⟩
+
 /-- Antitone Galois connection between `rightAnnihilator` and `leftAnnihilator` viewed through
 `OrderDual`. -/
 theorem gc_leftAnnihilator_rightAnnihilator :
@@ -511,14 +551,17 @@ theorem gc_leftAnnihilator_rightAnnihilator :
       (fun s : Set R ↦ OrderDual.toDual (rightAnnihilator s : Set R))
       (fun t : (Set R)ᵒᵈ ↦ (leftAnnihilator (OrderDual.ofDual t) : Set R)) :=
   fun _ _ ↦ subset_leftAnnihilator_iff_subset_rightAnnihilator.symm
+
 /-- Every subset $s \subseteq R$ is contained in the left annihilator of its right annihilator. -/
 theorem subset_leftAnnihilator_rightAnnihilator (s : Set R) :
     s ⊆ (leftAnnihilator (rightAnnihilator s : Set R) : Set R) :=
   subset_leftAnnihilator_iff_subset_rightAnnihilator.mpr Set.Subset.rfl
+
 /-- Every subset $s \subseteq R$ is contained in the right annihilator of its left annihilator. -/
 theorem subset_rightAnnihilator_leftAnnihilator (s : Set R) :
     s ⊆ (rightAnnihilator (leftAnnihilator s : Set R) : Set R) :=
   subset_leftAnnihilator_iff_subset_rightAnnihilator.mp Set.Subset.rfl
+
 /-- Triple-annihilator stabilization for left annihilators:
 $\mathrm{ann}_{\mathrm{L}}(\mathrm{ann}_{\mathrm{R}}(\mathrm{ann}_{\mathrm{L}}(s)))
 = \mathrm{ann}_{\mathrm{L}}(s)$. -/
@@ -526,6 +569,7 @@ $\mathrm{ann}_{\mathrm{L}}(\mathrm{ann}_{\mathrm{R}}(\mathrm{ann}_{\mathrm{L}}(s
     leftAnnihilator (rightAnnihilator (leftAnnihilator s : Set R) : Set R) = leftAnnihilator s :=
   le_antisymm (leftAnnihilator_anti (subset_rightAnnihilator_leftAnnihilator s))
     (subset_leftAnnihilator_rightAnnihilator (leftAnnihilator s : Set R))
+
 /-- Triple-annihilator stabilization for right annihilators:
 $\mathrm{ann}_{\mathrm{R}}(\mathrm{ann}_{\mathrm{L}}(\mathrm{ann}_{\mathrm{R}}(s)))
 = \mathrm{ann}_{\mathrm{R}}(s)$. -/
@@ -539,16 +583,19 @@ theorem leftAnnihilator_union (s t : Set R) :
     leftAnnihilator (s ∪ t) = leftAnnihilator s ⊓ leftAnnihilator t :=
   ext fun _ ↦ ⟨fun h ↦ ⟨fun x hx ↦ h x (Or.inl hx), fun x hx ↦ h x (Or.inr hx)⟩,
     fun h x hx ↦ hx.elim (h.1 x) (h.2 x)⟩
+
 /-- Right annihilator converts binary unions into meets. -/
 theorem rightAnnihilator_union (s t : Set R) :
     rightAnnihilator (s ∪ t) = rightAnnihilator s ⊓ rightAnnihilator t :=
   ext fun _ ↦ ⟨fun h ↦ ⟨fun x hx ↦ h x (Or.inl hx), fun x hx ↦ h x (Or.inr hx)⟩,
     fun h x hx ↦ hx.elim (h.1 x) (h.2 x)⟩
+
 /-- Left annihilator converts arbitrary indexed unions into indexed infima. -/
 theorem leftAnnihilator_iUnion {ι : Sort*} (s : ι → Set R) :
     leftAnnihilator (⋃ i, s i) = ⨅ i, leftAnnihilator (s i) := by
   ext r; simp only [mem_leftAnnihilator_iff, Set.mem_iUnion, mem_iInf, forall_exists_index]
   exact ⟨fun h i x hx ↦ h x i hx, fun h x i hx ↦ h i x hx⟩
+
 /-- Right annihilator converts arbitrary indexed unions into indexed infima. -/
 theorem rightAnnihilator_iUnion {ι : Sort*} (s : ι → Set R) :
     rightAnnihilator (⋃ i, s i) = ⨅ i, rightAnnihilator (s i) := by
@@ -563,6 +610,7 @@ annihilator unchanged. -/
   have hsle : closure s ≤ rightAnnihilator {r} := closure_le.mpr fun z hz y hy ↦ by
     rw [Set.mem_singleton_iff.mp hy]; exact mem_leftAnnihilator_iff.mp hr z hz
   exact mem_rightAnnihilator_iff.mp (hsle hx) r (Set.mem_singleton r)
+
 /-- Passing from $s \subseteq R$ to the generated non-unital subring `closure s` leaves the right
 annihilator unchanged. -/
 @[simp] theorem rightAnnihilator_closure (s : Set R) :
@@ -571,6 +619,7 @@ annihilator unchanged. -/
   have hsle : closure s ≤ leftAnnihilator {r} := closure_le.mpr fun z hz y hy ↦ by
     rw [Set.mem_singleton_iff.mp hy]; exact mem_rightAnnihilator_iff.mp hr z hz
   exact mem_leftAnnihilator_iff.mp (hsle hx) r (Set.mem_singleton r)
+
 /-- Passing from $s \subseteq R$ to `closure s` leaves the two-sided annihilator unchanged. -/
 @[simp] theorem biAnnihilator_closure (s : Set R) :
     biAnnihilator (closure s : Set R) = biAnnihilator s := by simp [biAnnihilator_def]
@@ -601,6 +650,7 @@ $P_{n+1}(A) = \{x y \mid x \in A,\, y \in P_n(A)\}$. -/
 def prodSet (A : NonUnitalSubring R) : ℕ → Set R
   | 0 => A
   | n + 1 => {z | ∃ x ∈ A, ∃ y ∈ prodSet A n, x * y = z}
+
 /-- The zero-th product set `A.prodSet 0` is the carrier `(A : Set R)`. -/
 @[simp] theorem prodSet_zero (A : NonUnitalSubring R) : A.prodSet 0 = (A : Set R) := rfl
 
@@ -630,6 +680,7 @@ def tupleProd {M : Type*} [Mul M] : {n : ℕ} → (Fin (n + 1) → M) → M
   | succ n ih =>
     rw [tupleProd_succ, WithOne.coe_mul, ih, List.ofFn_succ (f := fun i ↦ (f i : WithOne M)),
       List.prod_cons]
+
 /-- In a monoid $M$, `tupleProd f` agrees with `(List.ofFn f).prod`. -/
 theorem tupleProd_eq_ofFn_prod {M : Type*} [Monoid M] {n : ℕ} (f : Fin (n + 1) → M) :
     tupleProd f = (List.ofFn f).prod := by
@@ -642,9 +693,11 @@ theorem prodSet_succ_subset (A : NonUnitalSubring R) :
     ∀ n : ℕ, A.prodSet (n + 1) ⊆ A.prodSet n
   | 0 => fun _ ⟨_, hx, _, hy, hxy⟩ ↦ hxy ▸ A.mul_mem hx hy
   | n + 1 => fun _ ⟨x, hx, y, hy, hxy⟩ ↦ ⟨x, hx, y, prodSet_succ_subset A n hy, hxy⟩
+
 /-- The product-set sequence $P_n(A)$ is antitone in $n \in \mathbb{N}$. -/
 theorem prodSet_antitone (A : NonUnitalSubring R) : Antitone A.prodSet :=
   antitone_nat_of_succ_le (prodSet_succ_subset A)
+
 /-- Graded multiplicativity on generator product sets:
 $P_m(A) \cdot P_n(A) \subseteq P_{m+n+1}(A)$. -/
 theorem mul_mem_prodSet_add (A : NonUnitalSubring R) :
@@ -693,24 +746,30 @@ theorem powSucc_def (A : NonUnitalSubring R) (n : ℕ) :
 /-- Every generator in $P_n(A)$ lies in $A^{\langle n+1 \rangle}$. -/
 theorem prodSet_subset_powSucc (A : NonUnitalSubring R) (n : ℕ) :
     A.prodSet n ⊆ (A.powSucc n : Set R) := AddSubgroup.subset_closure
+
 /-- The initial multiplicative power $A^{\langle 1 \rangle}$ (`powSucc 0`) equals $A$. -/
 @[simp] theorem powSucc_zero (A : NonUnitalSubring R) : A.powSucc 0 = A :=
   toAddSubgroup_injective (AddSubgroup.closure_eq A.toAddSubgroup)
+
 /-- Successive multiplicative powers decrease:
 $A^{\langle n+2 \rangle} \le A^{\langle n+1 \rangle}$. -/
 theorem powSucc_succ_le (A : NonUnitalSubring R) (n : ℕ) : A.powSucc (n + 1) ≤ A.powSucc n :=
   AddSubgroup.closure_mono (prodSet_succ_subset A n)
+
 /-- The shift-indexed power filtration `powSucc` is antitone in the index $n \in \mathbb{N}$. -/
 theorem powSucc_antitone (A : NonUnitalSubring R) : Antitone A.powSucc :=
   antitone_nat_of_succ_le A.powSucc_succ_le
+
 /-- Every multiplicative power $A^{\langle n+1 \rangle}$ is contained in $A$. -/
 theorem powSucc_le_self (A : NonUnitalSubring R) (n : ℕ) : A.powSucc n ≤ A :=
   (A.powSucc_antitone (Nat.zero_le n)).trans_eq A.powSucc_zero
+
 /-- Graded multiplicativity of the shift-indexed power filtration: if
 $x \in A^{\langle m+1 \rangle}$ and $y \in A^{\langle n+1 \rangle}$, then
 $x y \in A^{\langle m+n+2 \rangle}$. -/
 theorem mul_mem_powSucc_add {A : NonUnitalSubring R} {m n : ℕ} {x y : R} (hx : x ∈ A.powSucc m)
     (hy : y ∈ A.powSucc n) : x * y ∈ A.powSucc (m + n + 1) := mul_mem_closure_prodSet_add A hx hy
+
 /-- Left ideal absorption of $A^{\langle n+1 \rangle}$ by elements of $A$: if $a \in A$ and
 $y \in A^{\langle n+1 \rangle}$, then $a y \in A^{\langle n+1 \rangle}$. -/
 theorem mul_left_mem_powSucc_of_mem {A : NonUnitalSubring R} {n : ℕ} {a y : R} (ha : a ∈ A)
@@ -718,12 +777,14 @@ theorem mul_left_mem_powSucc_of_mem {A : NonUnitalSubring R} {n : ℕ} {a y : R}
   have hay : a * y ∈ A.powSucc (0 + n + 1) :=
     mul_mem_powSucc_add (A.prodSet_subset_powSucc 0 ha) hy
   rw [zero_add] at hay; exact A.powSucc_succ_le n hay
+
 /-- Right ideal absorption of $A^{\langle n+1 \rangle}$ by elements of $A$: if
 $x \in A^{\langle n+1 \rangle}$ and $a \in A$, then $x a \in A^{\langle n+1 \rangle}$. -/
 theorem mul_right_mem_powSucc_of_mem {A : NonUnitalSubring R} {n : ℕ} {x a : R}
     (hx : x ∈ A.powSucc n) (ha : a ∈ A) : x * a ∈ A.powSucc n :=
   A.powSucc_succ_le n
     (mul_mem_powSucc_add (A := A) (m := n) (n := 0) hx (A.prodSet_subset_powSucc 0 ha))
+
 /-- Viewed inside the non-unital ring $A$, every power $A^{\langle n+1 \rangle}$ is a two-sided
 ideal subring of $A$. -/
 theorem isTwoSidedIdeal_powSucc_comap_subtype (A : NonUnitalSubring R) (n : ℕ) :
@@ -735,6 +796,7 @@ private lemma mul_left_mem_prodSet_of_isLeftIdeal {A : NonUnitalSubring R} (hA :
     ∀ {n : ℕ} (r : R) {z : R}, z ∈ A.prodSet n → r * z ∈ A.prodSet n
   | 0, _, _, hz => hA hz
   | _ + 1, r, _, ⟨x, hx, y, hy, rfl⟩ => ⟨r * x, hA hx, y, hy, mul_assoc r x y⟩
+
 private lemma mul_right_mem_prodSet_of_isRightIdeal {A : NonUnitalSubring R}
     (hA : A.IsRightIdeal) : ∀ {n : ℕ} (r : R) {z : R}, z ∈ A.prodSet n → z * r ∈ A.prodSet n
   | 0, _, _, hz => hA hz
@@ -751,6 +813,7 @@ theorem IsLeftIdeal.powSucc {A : NonUnitalSubring R} (hA : A.IsLeftIdeal) (n : �
   | zero => simp
   | add _ _ _ _ h₁ h₂ => simpa only [mul_add] using add_mem h₁ h₂
   | neg _ _ h => simpa only [mul_neg] using neg_mem h
+
 /-- Every multiplicative power $A^{\langle n+1 \rangle}$ of a right ideal subring $A \subseteq R$
 is a right ideal subring of $R$. -/
 theorem IsRightIdeal.powSucc {A : NonUnitalSubring R} (hA : A.IsRightIdeal) (n : ℕ) :
@@ -761,6 +824,7 @@ theorem IsRightIdeal.powSucc {A : NonUnitalSubring R} (hA : A.IsRightIdeal) (n :
   | zero => simp
   | add _ _ _ _ h₁ h₂ => simpa only [add_mul] using add_mem h₁ h₂
   | neg _ _ h => simpa only [neg_mul] using neg_mem h
+
 /-- Every multiplicative power $A^{\langle n+1 \rangle}$ of a two-sided ideal subring
 $A \subseteq R$ is a two-sided ideal subring of $R$. -/
 theorem IsTwoSidedIdeal.powSucc {A : NonUnitalSubring R} (hA : A.IsTwoSidedIdeal) (n : ℕ) :
@@ -777,6 +841,7 @@ theorem mem_prodSet_iff_exists_tupleProd {A : NonUnitalSubring R} {n : ℕ} {z :
       ih.mpr ⟨fun i ↦ f i.succ, fun i ↦ hf i.succ, rfl⟩, rfl⟩⟩
     rintro ⟨x, hx, y, hy, rfl⟩; obtain ⟨g, hg, rfl⟩ := ih.mp hy
     exact ⟨Fin.cons x g, Fin.forall_fin_succ.mpr ⟨hx, hg⟩, by simp [tupleProd]⟩
+
 /-- The $(n+1)$-st multiplicative power $A^{\langle n+1 \rangle}$ vanishes if and only if its
 generator set $P_n(A)$ lies in $\{0\}$. -/
 theorem powSucc_eq_bot_iff_prodSet {A : NonUnitalSubring R} {n : ℕ} :
@@ -784,6 +849,7 @@ theorem powSucc_eq_bot_iff_prodSet {A : NonUnitalSubring R} {n : ℕ} :
   rw [← toAddSubgroup_injective.eq_iff, toAddSubgroup_powSucc]
   have hbot : (⊥ : NonUnitalSubring R).toAddSubgroup = ⊥ := by ext x; simp [mem_bot]
   rw [hbot, AddSubgroup.closure_eq_bot_iff]
+
 /-- Over an arbitrary associative non-unital ring $R$, $A^{\langle n+1 \rangle} = \bot$ if and
 only if every $(n+1)$-tuple of elements of $A$ has vanishing product `tupleProd f = 0`. -/
 theorem powSucc_eq_bot_iff_tupleProd {A : NonUnitalSubring R} {n : ℕ} :
@@ -793,6 +859,7 @@ theorem powSucc_eq_bot_iff_tupleProd {A : NonUnitalSubring R} {n : ℕ} :
     ⟨f, hf, rfl⟩)), fun h _ hz ↦ by
       obtain ⟨f, hf, rfl⟩ := mem_prodSet_iff_exists_tupleProd.mp hz
       exact Set.mem_singleton_iff.mpr (h f hf)⟩
+
 /-- Over an arbitrary associative non-unital ring $R$, $A^{\langle n+1 \rangle} = \bot$ if and
 only if every $(n+1)$-tuple in $A$ has `(List.ofFn ...).prod` equal to `(0 : R)` in the monoid
 `WithOne R`. -/
@@ -833,6 +900,7 @@ for every $(n+1)$-tuple $f : \mathrm{Fin}(n+1) \to R$ of elements of $A$. -/
 theorem powSucc_eq_bot_iff_ofFn_prod {A : NonUnitalSubring R} {n : ℕ} :
     A.powSucc n = ⊥ ↔ ∀ f : Fin (n + 1) → R, (∀ i, f i ∈ A) → (List.ofFn f).prod = 0 := by
   rw [powSucc_eq_bot_iff_tupleProd]; exact forall₂_congr fun f _ ↦ by rw [tupleProd_eq_ofFn_prod]
+
 /-- In a nontrivial unital ring $R$, no nilpotent non-unital subring contains $1$. -/
 theorem IsNilpotent.one_notMem [Nontrivial R] {A : NonUnitalSubring R} (hA : A.IsNilpotent) :
     (1 : R) ∉ A := fun h1 ↦ one_ne_zero (hA.eq_zero_of_isIdempotentElem h1 IsIdempotentElem.one)
@@ -896,6 +964,7 @@ def upperTriangular2Int : NonUnitalSubring (Matrix (Fin 2) (Fin 2) ℤ) where
 private lemma single_zero_one_mem_strictlyUpperTriangular2Int :
     single (0 : Fin 2) (1 : Fin 2) (1 : ℤ) ∈ strictlyUpperTriangular2Int := by
   rw [mem_strictlyUpperTriangular2Int_iff]; refine ⟨?_, ?_, ?_⟩ <;> simp
+
 private lemma mul_eq_zero_of_mem_strictlyUpperTriangular2Int {M N : Matrix (Fin 2) (Fin 2) ℤ}
     (hM : M ∈ strictlyUpperTriangular2Int) (hN : N ∈ strictlyUpperTriangular2Int) :
     M * N = 0 := by
@@ -908,6 +977,7 @@ $2 \times 2$ integer matrices vanishes. -/
     strictlyUpperTriangular2Int.powSucc 1 = ⊥ := by
   rw [NonUnitalSubring.powSucc_eq_bot_iff_prodSet]; rintro _ ⟨M, hM, N, hN, rfl⟩
   exact Set.mem_singleton_iff.mpr (mul_eq_zero_of_mem_strictlyUpperTriangular2Int hM hN)
+
 /-- The non-unital subring of strictly upper-triangular $2 \times 2$ integer matrices is
 nilpotent. -/
 theorem isNilpotent_strictlyUpperTriangular2Int :
@@ -932,6 +1002,7 @@ theorem bot_lt_strictlyUpperTriangular2Int : ⊥ < strictlyUpperTriangular2Int :
   have hmem := single_zero_one_mem_strictlyUpperTriangular2Int
   rw [← h, NonUnitalSubring.mem_bot] at hmem
   have h01 := congrFun (congrFun hmem 0) 1; simp at h01
+
 /-- Strictly upper-triangular $2 \times 2$ integer matrices are strictly contained in their
 two-sided idealizer. -/
 theorem strictlyUpperTriangular2Int_lt_idealizer :
@@ -940,6 +1011,7 @@ theorem strictlyUpperTriangular2Int_lt_idealizer :
   have h1 : (1 : Matrix (Fin 2) (Fin 2) ℤ) ∈ strictlyUpperTriangular2Int.idealizer :=
     strictlyUpperTriangular2Int.one_mem_idealizer
   rw [← h, mem_strictlyUpperTriangular2Int_iff] at h1; exact one_ne_zero h1.1
+
 /-- The idealizer of strictly upper-triangular $2 \times 2$ integer matrices is strictly contained
 in the full matrix ring $M_2(\mathbb{Z})$. -/
 theorem idealizer_strictlyUpperTriangular2Int_lt_top :
@@ -958,6 +1030,7 @@ theorem not_isLeftIdeal_strictlyUpperTriangular2Int :
     single_zero_one_mem_strictlyUpperTriangular2Int
   rw [single_mul_single_same, mul_one, mem_strictlyUpperTriangular2Int_iff] at hmem
   exact Int.one_ne_zero (by simpa using hmem.2.2)
+
 /-- Strictly upper-triangular $2 \times 2$ integer matrices do not form a right ideal subring of
 $M_2(\mathbb{Z})$, since $E_{0,1} E_{1,0} = E_{0,0} \notin N$. -/
 theorem not_isRightIdeal_strictlyUpperTriangular2Int :
@@ -967,11 +1040,13 @@ theorem not_isRightIdeal_strictlyUpperTriangular2Int :
     single_zero_one_mem_strictlyUpperTriangular2Int
   rw [single_mul_single_same, mul_one, mem_strictlyUpperTriangular2Int_iff] at hmem
   exact Int.one_ne_zero (by simpa using hmem.1)
+
 /-- Strictly upper-triangular $2 \times 2$ integer matrices do not form a two-sided ideal subring
 of $M_2(\mathbb{Z})$. -/
 theorem not_isTwoSidedIdeal_strictlyUpperTriangular2Int :
     ¬ strictlyUpperTriangular2Int.IsTwoSidedIdeal :=
   fun h ↦ not_isLeftIdeal_strictlyUpperTriangular2Int h.1
+
 /-- Upper-triangular $2 \times 2$ integer matrices are not nilpotent as a non-unital subring of
 $M_2(\mathbb{Z})$, since they contain the identity matrix $1$. -/
 theorem not_isNilpotent_upperTriangular2Int : ¬ upperTriangular2Int.IsNilpotent :=

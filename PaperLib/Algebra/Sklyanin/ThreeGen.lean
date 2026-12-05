@@ -124,15 +124,20 @@ variable {R a b c}
 /-- Canonical generators `threeGenGen 0, 1, 2` of `Sklyanin.ThreeGenAlgebra R a b c`. -/
 def threeGenGen (i : Fin 3) : ThreeGenAlgebra R a b c :=
   threeGenMkAlgHom R a b c (FreeAlgebra.ι R i)
+
 /-- First generator `x = threeGenGen 0` of `Sklyanin.ThreeGenAlgebra R a b c`. -/
 def threeGenX : ThreeGenAlgebra R a b c := threeGenGen 0
+
 /-- Second generator `y = threeGenGen 1` of `Sklyanin.ThreeGenAlgebra R a b c`. -/
 def threeGenY : ThreeGenAlgebra R a b c := threeGenGen 1
+
 /-- Third generator `z = threeGenGen 2` of `Sklyanin.ThreeGenAlgebra R a b c`. -/
 def threeGenZ : ThreeGenAlgebra R a b c := threeGenGen 2
 
 theorem threeGenX_def : (threeGenX : ThreeGenAlgebra R a b c) = threeGenGen 0 := rfl
+
 theorem threeGenY_def : (threeGenY : ThreeGenAlgebra R a b c) = threeGenGen 1 := rfl
+
 theorem threeGenZ_def : (threeGenZ : ThreeGenAlgebra R a b c) = threeGenGen 2 := rfl
 
 @[simp, grind =] theorem threeGenMkAlgHom_ι (i : Fin 3) :
@@ -219,12 +224,15 @@ def threeGenLiftAlgHom (v : Fin 3 → A) (h : ThreeGenSatisfiesRelations a b c v
     (h : ThreeGenSatisfiesRelations a b c v) (i : Fin 3) :
     threeGenLiftAlgHom v h (threeGenGen i) = v i :=
   (RingQuot.liftAlgHom_mkAlgHom_apply R _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp, grind =] theorem threeGenLiftAlgHom_x (v : Fin 3 → A)
     (h : ThreeGenSatisfiesRelations a b c v) : threeGenLiftAlgHom v h threeGenX = v 0 :=
   threeGenLiftAlgHom_gen v h 0
+
 @[simp, grind =] theorem threeGenLiftAlgHom_y (v : Fin 3 → A)
     (h : ThreeGenSatisfiesRelations a b c v) : threeGenLiftAlgHom v h threeGenY = v 1 :=
   threeGenLiftAlgHom_gen v h 1
+
 @[simp, grind =] theorem threeGenLiftAlgHom_z (v : Fin 3 → A)
     (h : ThreeGenSatisfiesRelations a b c v) : threeGenLiftAlgHom v h threeGenZ = v 2 :=
   threeGenLiftAlgHom_gen v h 2
@@ -285,10 +293,13 @@ def threeGenAug : ThreeGenAlgebra R a b c →ₐ[R] R :=
 @[simp, grind =] theorem threeGenAug_gen (i : Fin 3) :
     threeGenAug (R := R) (a := a) (b := b) (c := c) (threeGenGen i) = 0 :=
   threeGenLiftAlgHom_gen _ _ i
+
 @[simp, grind =] theorem threeGenAug_x :
     threeGenAug (R := R) (a := a) (b := b) (c := c) threeGenX = 0 := threeGenAug_gen 0
+
 @[simp, grind =] theorem threeGenAug_y :
     threeGenAug (R := R) (a := a) (b := b) (c := c) threeGenY = 0 := threeGenAug_gen 1
+
 @[simp, grind =] theorem threeGenAug_z :
     threeGenAug (R := R) (a := a) (b := b) (c := c) threeGenZ = 0 := threeGenAug_gen 2
 
@@ -331,6 +342,7 @@ instance instGradedMonoidThreeGenGrade : SetLike.GradedMonoid (threeGenGrade R a
         Submodule.span R (Set.range (threeGenGen (R := R) (a := a) (b := b) (c := c))) ^ n))
 
 @[simp, grind =] theorem threeGenGrade_zero : threeGenGrade R a b c 0 = 1 := pow_zero _
+
 @[simp, grind =] theorem threeGenGrade_one :
     threeGenGrade R a b c 1 =
       Submodule.span R (Set.range (threeGenGen (R := R) (a := a) (b := b) (c := c))) := pow_one _
@@ -492,9 +504,11 @@ def threeGenCyclicEquiv : ThreeGenAlgebra R a b c ≃ₐ[R] ThreeGenAlgebra R a 
 @[simp, grind =] theorem threeGenCyclicEquiv_x :
     threeGenCyclicEquiv (R := R) (a := a) (b := b) (c := c) threeGenX = threeGenY :=
   threeGenLiftAlgHom_x _ _
+
 @[simp, grind =] theorem threeGenCyclicEquiv_y :
     threeGenCyclicEquiv (R := R) (a := a) (b := b) (c := c) threeGenY = threeGenZ :=
   threeGenLiftAlgHom_y _ _
+
 @[simp, grind =] theorem threeGenCyclicEquiv_z :
     threeGenCyclicEquiv (R := R) (a := a) (b := b) (c := c) threeGenZ = threeGenX :=
   threeGenLiftAlgHom_z _ _
@@ -599,8 +613,10 @@ variable {R a b c}
 
 @[simp, grind =] theorem threeGenDiagAut_x (ζ : R) (hζ : ζ ^ 3 = 1) :
     threeGenDiagAut R a b c ζ hζ threeGenX = threeGenX := threeGenLiftAlgHom_x _ _
+
 @[simp, grind =] theorem threeGenDiagAut_y (ζ : R) (hζ : ζ ^ 3 = 1) :
     threeGenDiagAut R a b c ζ hζ threeGenY = ζ • threeGenY := threeGenLiftAlgHom_y _ _
+
 @[simp, grind =] theorem threeGenDiagAut_z (ζ : R) (hζ : ζ ^ 3 = 1) :
     threeGenDiagAut R a b c ζ hζ threeGenZ = ζ ^ 2 • threeGenZ := threeGenLiftAlgHom_z _ _
 
@@ -795,10 +811,12 @@ theorem threeGenPointMatrix_def (a b c : R) (p : Fin 3 → R) (i j : Fin 3) :
     (threeGenPointMatrix a b c p).mulVec q 0 =
       a * q 1 * p 2 + b * q 2 * p 1 + c * q 0 * p 0 := by
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, threeGenPointMatrix_def]; ring
+
 @[simp, grind =] theorem threeGenPointMatrix_mulVec_one (a b c : R) (p q : Fin 3 → R) :
     (threeGenPointMatrix a b c p).mulVec q 1 =
       a * q 2 * p 0 + b * q 0 * p 2 + c * q 1 * p 1 := by
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, threeGenPointMatrix_def]; ring
+
 @[simp, grind =] theorem threeGenPointMatrix_mulVec_two (a b c : R) (p q : Fin 3 → R) :
     (threeGenPointMatrix a b c p).mulVec q 2 =
       a * q 0 * p 1 + b * q 1 * p 0 + c * q 2 * p 2 := by
@@ -930,13 +948,17 @@ variable {R}
 
 @[simp, grind =] theorem threeGenCommPolyEquiv_gen (i : Fin 3) :
     threeGenCommPolyEquiv R (threeGenGen i) = MvPolynomial.X i := threeGenLiftAlgHom_gen _ _ i
+
 @[simp, grind =] theorem threeGenCommPolyEquiv_symm_X (i : Fin 3) :
     (threeGenCommPolyEquiv R).symm (MvPolynomial.X i) = threeGenGen i :=
   (threeGenCommPolyEquiv R).injective (by simp)
+
 @[simp, grind =] theorem threeGenAnticommQuaternionRep_x :
     threeGenAnticommQuaternionRep R threeGenX = ⟨0, 1, 0, 0⟩ := threeGenLiftAlgHom_x _ _
+
 @[simp, grind =] theorem threeGenAnticommQuaternionRep_y :
     threeGenAnticommQuaternionRep R threeGenY = ⟨0, 0, 1, 0⟩ := threeGenLiftAlgHom_y _ _
+
 @[simp, grind =] theorem threeGenAnticommQuaternionRep_z :
     threeGenAnticommQuaternionRep R threeGenZ = ⟨0, 0, 0, 1⟩ := threeGenLiftAlgHom_z _ _
 

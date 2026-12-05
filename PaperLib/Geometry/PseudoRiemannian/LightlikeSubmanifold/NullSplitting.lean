@@ -56,6 +56,7 @@ def subspaceRadical (B : LinearMap.BilinForm ℝ V) (W : Submodule ℝ V) : Subm
 
 theorem subspaceRadical_def (B : LinearMap.BilinForm ℝ V) (W : Submodule ℝ V) :
     B.subspaceRadical W = W ⊓ B.orthogonal W := by rfl
+
 @[simp, grind =] theorem mem_subspaceRadical_iff {B : LinearMap.BilinForm ℝ V}
     {W : Submodule ℝ V} {v : V} :
     v ∈ B.subspaceRadical W ↔ v ∈ W ∧ ∀ w ∈ W, B w v = 0 := by
@@ -97,6 +98,7 @@ def IsRLightlikeSubspace (B : LinearMap.BilinForm ℝ V) (r : ℕ) (W : Submodul
 
 theorem isRLightlikeSubspace_def (B : LinearMap.BilinForm ℝ V) (r : ℕ) (W : Submodule ℝ V) :
     B.IsRLightlikeSubspace r W = (0 < r ∧ Module.finrank ℝ (B.subspaceRadical W) = r) := by rfl
+
 @[simp, grind =] theorem isRLightlikeSubspace_iff {B : LinearMap.BilinForm ℝ V} {r : ℕ}
     {W : Submodule ℝ V} :
     B.IsRLightlikeSubspace r W ↔ 0 < r ∧ Module.finrank ℝ (B.subspaceRadical W) = r := by rfl
@@ -110,6 +112,7 @@ theorem isHalfLightlikeSubspace_def (B : LinearMap.BilinForm ℝ V) (W : Submodu
     B.IsHalfLightlikeSubspace W =
       (Module.finrank ℝ (B.subspaceRadical W) = 1 ∧
         Module.finrank ℝ W + 2 = Module.finrank ℝ V) := by rfl
+
 @[simp, grind =] theorem isHalfLightlikeSubspace_iff {B : LinearMap.BilinForm ℝ V}
     {W : Submodule ℝ V} :
     B.IsHalfLightlikeSubspace W ↔
@@ -243,48 +246,61 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] {B : LinearMap.BilinForm �
 /-- `H.radGen` belongs to `B.subspaceRadical H.subspace`. -/
 theorem radGen_mem_subspaceRadical : H.radGen ∈ B.subspaceRadical H.subspace :=
   H.subspaceRadical_eq_span ▸ Submodule.mem_span_singleton_self H.radGen
+
 /-- `H.radGen` belongs to `H.subspace`. -/
 theorem radGen_mem_subspace : H.radGen ∈ H.subspace :=
   B.subspaceRadical_le_left H.subspace H.radGen_mem_subspaceRadical
+
 /-- `H.radGen` belongs to `B.orthogonal H.subspace`. -/
 theorem radGen_mem_orthogonal : H.radGen ∈ B.orthogonal H.subspace :=
   B.subspaceRadical_le_orthogonal H.subspace H.radGen_mem_subspaceRadical
+
 /-- `H.screenTransGen` belongs to `H.screenTrans`. -/
 theorem screenTransGen_mem_screenTrans : H.screenTransGen ∈ H.screenTrans :=
   H.screenTrans_eq_span ▸ Submodule.mem_span_singleton_self H.screenTransGen
+
 /-- `H.screenTransGen` belongs to `B.orthogonal H.subspace`. -/
 theorem screenTransGen_mem_orthogonal : H.screenTransGen ∈ B.orthogonal H.subspace :=
   H.screenTrans_le_orthogonal H.screenTransGen_mem_screenTrans
+
 /-- `B H.screenTransGen H.screenTransGen ≠ 0`. -/
 theorem apply_screenTransGen_self_ne_zero : B H.screenTransGen H.screenTransGen ≠ 0 := by
   intro h0; have hsq := H.screenTransSign_sq; rw [h0] at hsq; norm_num at hsq
+
 /-- `H.screenTransGen` is nonzero. -/
 theorem screenTransGen_ne_zero : H.screenTransGen ≠ 0 :=
   ne_zero_of_not_isOrtho_self H.screenTransGen H.apply_screenTransGen_self_ne_zero
 
 @[simp, grind =] theorem apply_radGen_self : B H.radGen H.radGen = 0 :=
   B.apply_self_eq_zero_of_mem_subspaceRadical H.radGen_mem_subspaceRadical
+
 /-- `H.radGen` is `B`-orthogonal on the left to `H.subspace`. -/
 theorem apply_radGen_of_mem_subspace {w : V} (hw : w ∈ H.subspace) : B H.radGen w = 0 :=
   H.isSymm.apply_eq_zero_of_mem_subspaceRadical H.radGen_mem_subspaceRadical hw
+
 /-- `H.radGen` is `B`-orthogonal on the right to `H.subspace`. -/
 theorem apply_of_mem_subspace_radGen {w : V} (hw : w ∈ H.subspace) : B w H.radGen = 0 :=
   B.apply_eq_zero_of_mem_subspaceRadical hw H.radGen_mem_subspaceRadical
+
 /-- `H.radGen` is `B`-orthogonal on the left to `B.orthogonal H.subspace`. -/
 theorem apply_radGen_of_mem_orthogonal {u : V} (hu : u ∈ B.orthogonal H.subspace) :
     B H.radGen u = 0 := mem_orthogonal_iff.mp hu H.radGen H.radGen_mem_subspace
+
 /-- `H.radGen` is `B`-orthogonal on the right to `B.orthogonal H.subspace`. -/
 theorem apply_of_mem_orthogonal_radGen {u : V} (hu : u ∈ B.orthogonal H.subspace) :
     B u H.radGen = 0 := H.isSymm.eq u H.radGen ▸ H.apply_radGen_of_mem_orthogonal hu
 
 @[simp, grind =] theorem apply_radGen_screenTransGen : B H.radGen H.screenTransGen = 0 :=
   H.apply_radGen_of_mem_orthogonal H.screenTransGen_mem_orthogonal
+
 @[simp, grind =] theorem apply_screenTransGen_radGen : B H.screenTransGen H.radGen = 0 :=
   H.apply_of_mem_orthogonal_radGen H.screenTransGen_mem_orthogonal
+
 /-- `H.screenTransGen` is `B`-orthogonal on the left to `H.subspace`. -/
 theorem apply_screenTransGen_of_mem_subspace {w : V} (hw : w ∈ H.subspace) :
     B H.screenTransGen w = 0 :=
   H.isSymm.eq H.screenTransGen w ▸ mem_orthogonal_iff.mp H.screenTransGen_mem_orthogonal w hw
+
 /-- `H.screenTransGen` is `B`-orthogonal on the right to `H.subspace`. -/
 theorem apply_of_mem_subspace_screenTransGen {w : V} (hw : w ∈ H.subspace) :
     B w H.screenTransGen = 0 := mem_orthogonal_iff.mp H.screenTransGen_mem_orthogonal w hw
@@ -304,6 +320,7 @@ theorem nondegenerate_restrict_screenTrans : (B.restrict H.screenTrans).Nondegen
 /-- The subspace radical of `H.subspace` has dimension `1`. -/
 theorem finrank_subspaceRadical : Module.finrank ℝ (B.subspaceRadical H.subspace) = 1 := by
   rw [H.subspaceRadical_eq_span, finrank_span_singleton H.radGen_ne_zero]
+
 /-- The screen-transversal line `H.screenTrans` has dimension `1`. -/
 theorem finrank_screenTrans : Module.finrank ℝ H.screenTrans = 1 := by
   rw [H.screenTrans_eq_span, finrank_span_singleton H.screenTransGen_ne_zero]
@@ -312,11 +329,15 @@ theorem finrank_screenTrans : Module.finrank ℝ H.screenTrans = 1 := by
 def nullTransCoeff : V →ₗ[ℝ] ℝ := B.flip H.radGen
 
 theorem nullTransCoeff_def : H.nullTransCoeff = B.flip H.radGen := by rfl
+
 theorem nullTransCoeff_apply (v : V) : H.nullTransCoeff v = B v H.radGen := by rfl
+
 @[simp, grind =] theorem nullTransCoeff_screenTransGen : H.nullTransCoeff H.screenTransGen = 0 :=
   H.nullTransCoeff_apply _ ▸ H.apply_screenTransGen_radGen
+
 @[simp, grind =] theorem nullTransCoeff_radGen : H.nullTransCoeff H.radGen = 0 :=
   H.nullTransCoeff_apply _ ▸ H.apply_radGen_self
+
 @[simp, grind =] theorem nullTransCoeff_coe_subspace (X : H.subspace) :
     H.nullTransCoeff (X : V) = 0 := H.nullTransCoeff_apply _ ▸ H.apply_of_mem_subspace_radGen X.2
 
@@ -327,13 +348,17 @@ def screenTransCoeff : V →ₗ[ℝ] ℝ :=
 
 theorem screenTransCoeff_def :
     H.screenTransCoeff = B H.screenTransGen H.screenTransGen • B.flip H.screenTransGen := by rfl
+
 theorem screenTransCoeff_apply (v : V) :
     H.screenTransCoeff v = B H.screenTransGen H.screenTransGen * B v H.screenTransGen := by rfl
+
 @[simp, grind =] theorem screenTransCoeff_screenTransGen :
     H.screenTransCoeff H.screenTransGen = 1 := by
   simpa only [H.screenTransCoeff_apply, sq] using H.screenTransSign_sq
+
 @[simp, grind =] theorem screenTransCoeff_radGen : H.screenTransCoeff H.radGen = 0 := by
   rw [H.screenTransCoeff_apply, H.apply_radGen_screenTransGen, mul_zero]
+
 @[simp, grind =] theorem screenTransCoeff_coe_subspace (X : H.subspace) :
     H.screenTransCoeff (X : V) = 0 := by
   rw [H.screenTransCoeff_apply, H.apply_of_mem_subspace_screenTransGen X.2, mul_zero]
@@ -384,6 +409,7 @@ theorem finrank_subspace_add_two : Module.finrank ℝ H.subspace + 2 = Module.fi
 /-- Every `HalfLightlikeSplitting` has an underlying `IsHalfLightlikeSubspace`. -/
 theorem isHalfLightlikeSubspace : B.IsHalfLightlikeSubspace H.subspace :=
   isHalfLightlikeSubspace_iff.mpr ⟨H.finrank_subspaceRadical, H.finrank_subspace_add_two⟩
+
 /-- Every `HalfLightlikeSplitting` has a `1`-lightlike underlying subspace. -/
 theorem isRLightlikeSubspace : B.IsRLightlikeSubspace 1 H.subspace :=
   H.isHalfLightlikeSubspace.isRLightlikeSubspace
@@ -465,6 +491,7 @@ theorem existsUnique_nullTrans :
 def nullTrans : V := H.existsUnique_nullTrans.choose
 
 theorem nullTrans_def : H.nullTrans = H.existsUnique_nullTrans.choose := by rfl
+
 /-- Defining specification of `HalfLightlikeSplitting.nullTrans`. -/
 theorem nullTrans_spec :
     (∀ s ∈ H.screen, B H.nullTrans s = 0) ∧ B H.nullTrans H.screenTransGen = 0 ∧
@@ -485,23 +512,31 @@ theorem eq_nullTrans_iff (N : V) :
 
 @[simp, grind =] theorem apply_radGen_nullTrans : B H.radGen H.nullTrans = 1 :=
   H.nullTrans_spec.2.2.1
+
 @[simp, grind =] theorem apply_nullTrans_radGen : B H.nullTrans H.radGen = 1 :=
   H.isSymm.eq H.nullTrans H.radGen ▸ H.apply_radGen_nullTrans
+
 @[simp, grind =] theorem apply_nullTrans_self : B H.nullTrans H.nullTrans = 0 :=
   H.nullTrans_spec.2.2.2
+
 @[simp, grind =] theorem apply_nullTrans_screenTransGen : B H.nullTrans H.screenTransGen = 0 :=
   H.nullTrans_spec.2.1
+
 @[simp, grind =] theorem apply_screenTransGen_nullTrans : B H.screenTransGen H.nullTrans = 0 :=
   H.isSymm.eq H.screenTransGen H.nullTrans ▸ H.apply_nullTrans_screenTransGen
+
 /-- `H.nullTrans` is `B`-orthogonal on the left to `H.screen`. -/
 theorem apply_nullTrans_of_mem_screen {s : V} (hs : s ∈ H.screen) : B H.nullTrans s = 0 :=
   H.nullTrans_spec.1 s hs
+
 /-- `H.nullTrans` is `B`-orthogonal on the right to `H.screen`. -/
 theorem apply_of_mem_screen_nullTrans {s : V} (hs : s ∈ H.screen) : B s H.nullTrans = 0 :=
   H.isSymm.eq s H.nullTrans ▸ H.apply_nullTrans_of_mem_screen hs
+
 /-- `H.nullTrans` is nonzero. -/
 theorem nullTrans_ne_zero : H.nullTrans ≠ 0 := by
   intro h0; have h1 := H.apply_radGen_nullTrans; rw [h0, zero_right] at h1; exact zero_ne_one h1
+
 /-- `H.nullTrans` is transversal (`∉ H.subspace`). -/
 theorem nullTrans_notMem_subspace : H.nullTrans ∉ H.subspace := by
   intro hmem; exact one_ne_zero (H.apply_radGen_nullTrans ▸ H.apply_radGen_of_mem_subspace hmem)
@@ -512,12 +547,16 @@ theorem nullTrans_notMem_subspace : H.nullTrans ∉ H.subspace := by
 def radForm : H.subspace →ₗ[ℝ] ℝ := (B.flip H.nullTrans).comp H.subspace.subtype
 
 theorem radForm_def : H.radForm = (B.flip H.nullTrans).comp H.subspace.subtype := by rfl
+
 theorem radForm_apply (X : H.subspace) : H.radForm X = B (X : V) H.nullTrans := by rfl
+
 @[simp, grind =] theorem radForm_radGen (h : H.radGen ∈ H.subspace) :
     H.radForm ⟨H.radGen, h⟩ = 1 := H.radForm_apply _ ▸ H.apply_radGen_nullTrans
+
 @[simp, grind =] theorem radForm_inclusion_screen (s : H.screen) :
     H.radForm (Submodule.inclusion H.screen_le s) = 0 :=
   H.radForm_apply _ ▸ H.apply_of_mem_screen_nullTrans s.2
+
 /-- `H.radForm` vanishes on any `X : H.subspace` lying in `H.screen`. -/
 theorem radForm_of_mem_screen {X : H.subspace} (hX : (X : V) ∈ H.screen) : H.radForm X = 0 :=
   H.radForm_apply _ ▸ H.apply_of_mem_screen_nullTrans hX
@@ -528,6 +567,7 @@ def screenProj : H.subspace →ₗ[ℝ] H.subspace :=
 
 theorem screenProj_def :
     H.screenProj = LinearMap.id - H.radForm.smulRight ⟨H.radGen, H.radGen_mem_subspace⟩ := by rfl
+
 theorem screenProj_apply (X : H.subspace) :
     H.screenProj X = X - H.radForm X • ⟨H.radGen, H.radGen_mem_subspace⟩ := by rfl
 
@@ -546,16 +586,20 @@ theorem screenProj_apply (X : H.subspace) :
 
 @[simp, grind =] theorem radForm_screenProj (X : H.subspace) :
     H.radForm (H.screenProj X) = 0 := H.radForm_of_mem_screen (H.coe_screenProj_mem_screen X)
+
 @[simp, grind =] theorem screenProj_radGen (h : H.radGen ∈ H.subspace) :
     H.screenProj ⟨H.radGen, h⟩ = 0 := by
   rw [H.screenProj_apply, H.radForm_radGen, one_smul]; exact sub_self _
+
 /-- `H.screenProj` fixes every vector in `H.screen`. -/
 theorem screenProj_of_mem_screen {X : H.subspace} (hX : (X : V) ∈ H.screen) :
     H.screenProj X = X := by
   rw [H.screenProj_apply, H.radForm_of_mem_screen hX, zero_smul, sub_zero]
+
 @[simp, grind =] theorem screenProj_inclusion_screen (s : H.screen) :
     H.screenProj (Submodule.inclusion H.screen_le s) = Submodule.inclusion H.screen_le s :=
   H.screenProj_of_mem_screen s.2
+
 @[simp, grind =] theorem screenProj_idem (X : H.subspace) :
     H.screenProj (H.screenProj X) = H.screenProj X :=
   H.screenProj_of_mem_screen (H.coe_screenProj_mem_screen X)
@@ -606,20 +650,26 @@ def ambientTanProj : V →ₗ[ℝ] H.subspace :=
 theorem ambientTanProj_def (v : V) :
     (H.ambientTanProj v : V) =
       v - H.nullTransCoeff v • H.nullTrans - H.screenTransCoeff v • H.screenTransGen := by rfl
+
 theorem coe_ambientTanProj (v : V) :
     (H.ambientTanProj v : V) =
       v - H.nullTransCoeff v • H.nullTrans - H.screenTransCoeff v • H.screenTransGen := by rfl
+
 @[simp, grind =] theorem nullTransCoeff_nullTrans : H.nullTransCoeff H.nullTrans = 1 :=
   H.nullTransCoeff_apply _ ▸ H.apply_nullTrans_radGen
+
 @[simp, grind =] theorem screenTransCoeff_nullTrans : H.screenTransCoeff H.nullTrans = 0 := by
   rw [H.screenTransCoeff_apply, H.apply_nullTrans_screenTransGen, mul_zero]
+
 @[simp, grind =] theorem ambientTanProj_coe_subspace (X : H.subspace) :
     H.ambientTanProj (X : V) = X := by
   ext; rw [H.coe_ambientTanProj, H.nullTransCoeff_coe_subspace, H.screenTransCoeff_coe_subspace,
     zero_smul, zero_smul, sub_zero, sub_zero]
+
 @[simp, grind =] theorem ambientTanProj_nullTrans : H.ambientTanProj H.nullTrans = 0 := by
   ext; rw [H.coe_ambientTanProj, H.nullTransCoeff_nullTrans, H.screenTransCoeff_nullTrans,
     one_smul, zero_smul, sub_self, sub_zero, Submodule.coe_zero]
+
 @[simp, grind =] theorem ambientTanProj_screenTransGen :
     H.ambientTanProj H.screenTransGen = 0 := by
   ext; rw [H.coe_ambientTanProj, H.nullTransCoeff_screenTransGen, H.screenTransCoeff_screenTransGen,
@@ -696,9 +746,11 @@ def quasiOrthonormalBasis {ι : Type*} (b : Module.Basis ι ℝ H.screen) :
 @[simp, grind =] theorem quasiOrthonormalBasis_none {ι : Type*} (b : Module.Basis ι ℝ H.screen) :
     H.quasiOrthonormalBasis b none = ⟨H.radGen, H.radGen_mem_subspace⟩ := by
   ext; simp [quasiOrthonormalBasis, Equiv.optionEquivSumPUnit]
+
 @[simp, grind =] theorem quasiOrthonormalBasis_some {ι : Type*} (b : Module.Basis ι ℝ H.screen)
     (i : ι) : H.quasiOrthonormalBasis b (some i) = ⟨b i, H.screen_le (b i).2⟩ := by
   ext; simp [quasiOrthonormalBasis, Equiv.optionEquivSumPUnit, screenSubmoduleEquiv]
+
 theorem quasiOrthonormalBasis_def {ι : Type*} (b : Module.Basis ι ℝ H.screen) (o : Option ι) :
     H.quasiOrthonormalBasis b o =
       o.elim ⟨H.radGen, H.radGen_mem_subspace⟩ (fun i ↦ ⟨b i, H.screen_le (b i).2⟩) := by
@@ -713,6 +765,7 @@ theorem screenInducedBilin_def (L : Module.End ℝ H.subspace) :
     H.screenInducedBilin L =
       B.comp (H.subspace.subtype.comp (L.comp (Submodule.inclusion H.screen_le)))
         H.screen.subtype := by rfl
+
 @[simp, grind =] theorem screenInducedBilin_apply (L : Module.End ℝ H.subspace)
     (s₁ s₂ : H.screen) :
     H.screenInducedBilin L s₁ s₂ = B (L ⟨s₁, H.screen_le s₁.2⟩ : V) s₂ := by rfl
@@ -852,15 +905,20 @@ def changeScreen {w : V} (_hw : w ∈ H.screen) : B.HalfLightlikeSplitting where
 theorem changeScreen_def {w : V} (hw : w ∈ H.screen) :
     (H.changeScreen hw).screen =
       H.screen.map (LinearMap.id - (B.flip w).smulRight H.radGen) := by rfl
+
 @[simp, grind =] theorem changeScreen_subspace {w : V} (hw : w ∈ H.screen) :
     (H.changeScreen hw).subspace = H.subspace := by rfl
+
 @[simp, grind =] theorem changeScreen_screen {w : V} (hw : w ∈ H.screen) :
     (H.changeScreen hw).screen =
       H.screen.map (LinearMap.id - (B.flip w).smulRight H.radGen) := by rfl
+
 @[simp, grind =] theorem changeScreen_screenTrans {w : V} (hw : w ∈ H.screen) :
     (H.changeScreen hw).screenTrans = H.screenTrans := by rfl
+
 @[simp, grind =] theorem changeScreen_radGen {w : V} (hw : w ∈ H.screen) :
     (H.changeScreen hw).radGen = H.radGen := by rfl
+
 @[simp, grind =] theorem changeScreen_screenTransGen {w : V} (hw : w ∈ H.screen) :
     (H.changeScreen hw).screenTransGen = H.screenTransGen := by rfl
 
@@ -931,6 +989,7 @@ section Model5Witness
 def lightlikeModel5Sign : Fin 5 → ℝ := ![-1, -1, 1, 1, 1]
 
 theorem lightlikeModel5Sign_def : lightlikeModel5Sign = ![-1, -1, 1, 1, 1] := by rfl
+
 /-- `lightlikeModel5Sign` is a causal sign vector. -/
 theorem isCausalSignVec_lightlikeModel5Sign :
     PseudoEuclidean.IsCausalSignVec lightlikeModel5Sign := by
@@ -943,6 +1002,7 @@ def lightlikeModel5Bilin : LinearMap.BilinForm ℝ (Fin 5 → ℝ) :=
 
 theorem lightlikeModel5Bilin_def :
     lightlikeModel5Bilin = PseudoEuclidean.signedBilinForm lightlikeModel5Sign := by rfl
+
 @[simp, grind =] theorem lightlikeModel5Bilin_apply (u v : Fin 5 → ℝ) :
     lightlikeModel5Bilin u v =
       -u 0 * v 0 - u 1 * v 1 + u 2 * v 2 + u 3 * v 3 + u 4 * v 4 := by
@@ -954,6 +1014,7 @@ theorem lightlikeModel5Bilin_def :
 /-- Symmetry of `lightlikeModel5Bilin`. -/
 theorem isSymm_lightlikeModel5Bilin : lightlikeModel5Bilin.IsSymm :=
   lightlikeModel5Bilin_def ▸ PseudoEuclidean.isSymm_signedBilinForm lightlikeModel5Sign
+
 /-- Nondegeneracy of `lightlikeModel5Bilin`. -/
 theorem nondegenerate_lightlikeModel5Bilin : lightlikeModel5Bilin.Nondegenerate :=
   lightlikeModel5Bilin_def ▸
@@ -968,6 +1029,7 @@ def lightlikeModel5Subspace : Submodule ℝ (Fin 5 → ℝ) where
 
 theorem lightlikeModel5Subspace_def (v : Fin 5 → ℝ) :
     v ∈ lightlikeModel5Subspace ↔ v 0 = v 2 ∧ v 1 = 0 := by rfl
+
 @[simp, grind =] theorem mem_lightlikeModel5Subspace_iff {v : Fin 5 → ℝ} :
     v ∈ lightlikeModel5Subspace ↔ v 0 = v 2 ∧ v 1 = 0 := by rfl
 
@@ -1069,12 +1131,16 @@ def lightlikeModel5Splitting (a : ℝ) : lightlikeModel5Bilin.HalfLightlikeSplit
 
 @[simp, grind =] theorem lightlikeModel5Splitting_subspace (a : ℝ) :
     (lightlikeModel5Splitting a).subspace = lightlikeModel5Subspace := by rfl
+
 @[simp, grind =] theorem lightlikeModel5Splitting_screen (a : ℝ) :
     (lightlikeModel5Splitting a).screen = lightlikeModel5Screen a := by rfl
+
 @[simp, grind =] theorem lightlikeModel5Splitting_screenTrans (a : ℝ) :
     (lightlikeModel5Splitting a).screenTrans = ℝ ∙ (![0, 1, 0, 0, 0] : Fin 5 → ℝ) := by rfl
+
 @[simp, grind =] theorem lightlikeModel5Splitting_radGen (a : ℝ) :
     (lightlikeModel5Splitting a).radGen = ![1, 0, 1, 0, 0] := by rfl
+
 @[simp, grind =] theorem lightlikeModel5Splitting_screenTransGen (a : ℝ) :
     (lightlikeModel5Splitting a).screenTransGen = ![0, 1, 0, 0, 0] := by rfl
 

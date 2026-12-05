@@ -50,8 +50,10 @@ namespace CircleGeometry
 variable {ρ : ℕ} {P C : Type*} (CG : CircleGeometry ρ P C)
 /-- A circle geometry has finite order $q$ if $2 \le q$ and every circle contains $q + 1$ points. -/
 def HasOrder (q : ℕ) : Prop := (∀ c : C, Nat.card (CG.circleSet c) = q + 1) ∧ 2 ≤ q
+
 lemma hasOrder_def (q : ℕ) :
     CG.HasOrder q = ((∀ c : C, Nat.card (CG.circleSet c) = q + 1) ∧ 2 ≤ q) := rfl
+
 /-- Characterization of `CircleGeometry.HasOrder` by uniform circle cardinality and $2 \le q$. -/
 @[grind =] lemma hasOrder_iff {q : ℕ} :
     CG.HasOrder q ↔ (∀ c : C, Nat.card (CG.circleSet c) = q + 1) ∧ 2 ≤ q := Iff.rfl
@@ -63,6 +65,7 @@ theorem IsIso.card_circleSet_inter {P₁ C₁ P₂ C₂ : Type*} {CG₁ : Circle
       Nat.card ↑(CG₁.circleSet c₁ ∩ CG₁.circleSet c₂) :=
   Nat.card_congr (f.pointEquiv.subtypeEquiv fun p ↦
     (and_congr (hf.mem_circleSet_iff p c₁) (hf.mem_circleSet_iff p c₂)).symm).symm
+
 /-- Having finite order $q$ is invariant under circle geometry isomorphisms. -/
 theorem IsIso.hasOrder_iff {P₁ C₁ P₂ C₂ : Type*} {CG₁ : CircleGeometry ρ P₁ C₁}
     {CG₂ : CircleGeometry ρ P₂ C₂} {f : CG₁.Iso CG₂} (hf : CG₁.IsIso CG₂ f) {q : ℕ} :
@@ -73,20 +76,25 @@ theorem IsIso.hasOrder_iff {P₁ C₁ P₂ C₂ : Type*} {CG₁ : CircleGeometry
   exact ⟨fun ⟨h, hq⟩ ↦ ⟨fun c₂ ↦ by
       simpa using (hcard (f.circleEquiv.symm c₂)).symm.trans (h _), hq⟩,
     fun ⟨h, hq⟩ ↦ ⟨fun c₁ ↦ (hcard c₁).trans (h _), hq⟩⟩
+
 /-- Compatibility of finite order with `LaguerrePlane.toCircleGeometry`. -/
 @[grind =] theorem _root_.LaguerrePlane.toCircleGeometry_hasOrder_iff {P L C : Type*}
     (LP : LaguerrePlane P L C) {q : ℕ} :
     LP.toCircleGeometry.HasOrder q ↔ LP.HasOrder q := by
   simp [hasOrder_iff, LaguerrePlane.hasOrder_iff]
+
 /-- Compatibility of finite order with `CircleGeometry.toLaguerrePlane`. -/
 @[grind =] theorem toLaguerrePlane_hasOrder_iff {P C : Type*} (CG₁ : CircleGeometry 1 P C) {q : ℕ} :
     CG₁.toLaguerrePlane.HasOrder q ↔ CG₁.HasOrder q := by
   simp [hasOrder_iff, LaguerrePlane.hasOrder_iff]
+
 /-- Every finite order $q$ of a circle geometry satisfies $2 \le q$. -/
 lemma HasOrder.two_le {q : ℕ} (hq : CG.HasOrder q) : 2 ≤ q := hq.2
+
 /-- Every circle in a circle geometry of order $q$ has cardinality $q + 1$. -/
 lemma HasOrder.card_circleSet {q : ℕ} (hq : CG.HasOrder q) (c : C) :
     Nat.card (CG.circleSet c) = q + 1 := hq.1 c
+
 /-- Bijection between a circle-type derived line at $p$ and $\kappa(c) \setminus \{p\}$. -/
 def derivedLineSetInrEquiv (hCG : CG.IsCircleGeometry) {p : P}
     (c : { c : C // p ∈ CG.circleSet c }) :
@@ -96,6 +104,7 @@ def derivedLineSetInrEquiv (hCG : CG.IsCircleGeometry) {p : P}
     (fun h ↦ x.2 (Subtype.ext h.symm))⟩, x.1.2⟩
   left_inv _ := Subtype.ext (Subtype.ext rfl)
   right_inv _ := Subtype.ext (Subtype.ext rfl)
+
 lemma derivedLineSetInrEquiv_def (hCG : CG.IsCircleGeometry) {p : P}
     (c : { c : C // p ∈ CG.circleSet c }) :
     derivedLineSetInrEquiv hCG c =
@@ -105,12 +114,15 @@ lemma derivedLineSetInrEquiv_def (hCG : CG.IsCircleGeometry) {p : P}
           (fun h ↦ x.2 (Subtype.ext h.symm))⟩, x.1.2⟩
         left_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl)
         right_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl) } := rfl
+
 @[simp, grind =] lemma coe_derivedLineSetInrEquiv_apply (hCG : CG.IsCircleGeometry) {p : P}
     (c : { c : C // p ∈ CG.circleSet c }) (q : CG.derivedLineSet p (Sum.inr c)) :
     (derivedLineSetInrEquiv hCG c q).1.1 = q.1.1 := rfl
+
 @[simp, grind =] lemma coe_derivedLineSetInrEquiv_symm_apply (hCG : CG.IsCircleGeometry) {p : P}
     (c : { c : C // p ∈ CG.circleSet c }) (x : { x : CG.circleSet c.1 // x ≠ ⟨p, c.2⟩ }) :
     ((derivedLineSetInrEquiv hCG c).symm x).1.1 = x.1.1 := rfl
+
 /-- For a finite circle $c$ through $p$, the derived line of $c$ at $p$ has one fewer point than
 $c$. -/
 lemma card_derivedLineSet_inr_add_one (hCG : CG.IsCircleGeometry) {p : P}
@@ -120,6 +132,7 @@ lemma card_derivedLineSet_inr_add_one (hCG : CG.IsCircleGeometry) {p : P}
   classical
   exact Finite.card_option.symm.trans
     (Nat.card_congr (Equiv.optionSubtypeNe (⟨p, c.2⟩ : CG.circleSet c.1)))
+
 /-- Any two circles meeting at a common point have equipotent point sets. -/
 noncomputable def circleSetEquivOfInter (hCG : CG.IsCircleGeometry) {c₁ c₂ : C} {p : P}
     (hp₁ : p ∈ CG.circleSet c₁) (hp₂ : p ∈ CG.circleSet c₂) :
@@ -133,6 +146,7 @@ noncomputable def circleSetEquivOfInter (hCG : CG.IsCircleGeometry) {c₁ c₂ :
     (e_line.trans (derivedLineSetInrEquiv hCG ⟨c₂, hp₂⟩))
   exact (Equiv.optionSubtypeNe (⟨p, hp₁⟩ : CG.circleSet c₁)).symm.trans
     ((Equiv.optionCongr e_ne).trans (Equiv.optionSubtypeNe (⟨p, hp₂⟩ : CG.circleSet c₂)))
+
 lemma circleSetEquivOfInter_def (hCG : CG.IsCircleGeometry) {c₁ c₂ : C} {p : P}
     (hp₁ : p ∈ CG.circleSet c₁) (hp₂ : p ∈ CG.circleSet c₂) :
     circleSetEquivOfInter hCG hp₁ hp₂ = by
@@ -145,16 +159,19 @@ lemma circleSetEquivOfInter_def (hCG : CG.IsCircleGeometry) {c₁ c₂ : C} {p :
               (L := CG.DerivedLine p) (Sum.inr ⟨c₁, hp₁⟩) (Sum.inr ⟨c₂, hp₂⟩)).trans
               (derivedLineSetInrEquiv hCG ⟨c₂, hp₂⟩)))).trans
           (Equiv.optionSubtypeNe (⟨p, hp₂⟩ : CG.circleSet c₂))) := rfl
+
 @[simp, grind =] lemma circleSetEquivOfInter_base (hCG : CG.IsCircleGeometry) {c₁ c₂ : C} {p : P}
     (hp₁ : p ∈ CG.circleSet c₁) (hp₂ : p ∈ CG.circleSet c₂) :
     circleSetEquivOfInter hCG hp₁ hp₂ ⟨p, hp₁⟩ = ⟨p, hp₂⟩ := by
   simp only [circleSetEquivOfInter, Equiv.trans_apply, Equiv.optionSubtypeNe_symm_self,
     Equiv.optionCongr_apply, Option.map_none, Equiv.optionSubtypeNe_none]
+
 @[simp, grind =] lemma circleSetEquivOfInter_symm_base (hCG : CG.IsCircleGeometry) {c₁ c₂ : C}
     {p : P} (hp₁ : p ∈ CG.circleSet c₁) (hp₂ : p ∈ CG.circleSet c₂) :
     (circleSetEquivOfInter hCG hp₁ hp₂).symm ⟨p, hp₂⟩ = ⟨p, hp₁⟩ :=
   (circleSetEquivOfInter hCG hp₁ hp₂).symm_apply_eq.mpr
     (circleSetEquivOfInter_base hCG hp₁ hp₂).symm
+
 /-- Any two circles in a circle geometry have equipotent point sets. -/
 noncomputable def circleSetEquiv (hCG : CG.IsCircleGeometry) (c₁ c₂ : C) :
     CG.circleSet c₁ ≃ CG.circleSet c₂ := by
@@ -178,6 +195,7 @@ noncomputable def circleSetEquiv (hCG : CG.IsCircleGeometry) (c₁ c₂ : C) :
         cases hρ0; exact (parallel_zero_iff CG).not.mpr fun h ↦ hp₂_not (h ▸ hp₁)
       (circleSetEquivOfInter hCG hp₁ (CG.point_mem_tangentCircle hCG hp₁ hnp hp₂_not)).trans
         (circleSetEquivOfInter hCG (CG.other_mem_tangentCircle hCG hp₁ hnp hp₂_not) hp₂)
+
 lemma circleSetEquiv_def (hCG : CG.IsCircleGeometry) (c₁ c₂ : C) :
     circleSetEquiv hCG c₁ c₂ = by
       classical
@@ -200,14 +218,17 @@ lemma circleSetEquiv_def (hCG : CG.IsCircleGeometry) (c₁ c₂ : C) :
             cases hρ0; exact (parallel_zero_iff CG).not.mpr fun h ↦ hp₂_not (h ▸ hp₁)
           (circleSetEquivOfInter hCG hp₁ (CG.point_mem_tangentCircle hCG hp₁ hnp hp₂_not)).trans
             (circleSetEquivOfInter hCG (CG.other_mem_tangentCircle hCG hp₁ hnp hp₂_not) hp₂) := rfl
+
 @[simp, grind =] lemma circleSetEquiv_self (hCG : CG.IsCircleGeometry) (c : C)
     (x : CG.circleSet c) (hρ : 1 ≤ ρ) : circleSetEquiv hCG c c x = x := by simp [circleSetEquiv, hρ]
+
 /-- When $\rho \ge 1$, `CircleGeometry.circleSetEquiv` factors through the $0$-th parallel-class
 bijections. -/
 lemma circleSetEquiv_of_one_le (hCG : CG.IsCircleGeometry) (c₁ c₂ : C) (hρ : 1 ≤ ρ) :
     circleSetEquiv hCG c₁ c₂ =
       (CG.circleEquivParallelClass hCG c₁ ⟨0, hρ⟩).trans
         (CG.circleEquivParallelClass hCG c₂ ⟨0, hρ⟩).symm := by simp [circleSetEquiv, hρ]
+
 private lemma HasOrder.exists_finite_derivedLineSet {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) (p : P) :
     ∃ m₀ : CG.DerivedLine p,
@@ -224,6 +245,7 @@ private lemma HasOrder.exists_finite_derivedLineSet {q : ℕ} (hq : CG.HasOrder 
       change Nat.card (CG.derivedLineSet p m₀) ≠ 0
       rw [hcard]; have := hq.two_le; omega)
   exact ⟨m₀, hfin, hcard⟩
+
 /-- In a circle geometry of order $q$, the residue at every point $p \in P$ has finitely many
 points. -/
 lemma HasOrder.finite_derivedPoint {q : ℕ} (hq : CG.HasOrder q)
@@ -231,6 +253,7 @@ lemma HasOrder.finite_derivedPoint {q : ℕ} (hq : CG.HasOrder q)
   let _ := affinePlane_derived hCG p
   obtain ⟨m₀, hfin, _⟩ := hq.exists_finite_derivedLineSet hCG p
   exact Configuration.AffinePlane.finite_points_of_finite_pointsOn (l₀ := m₀) hfin
+
 /-- In a circle geometry of order $q$, the residue at every point $p \in P$ has finitely many
 lines. -/
 lemma HasOrder.finite_derivedLine {q : ℕ} (hq : CG.HasOrder q)
@@ -238,6 +261,7 @@ lemma HasOrder.finite_derivedLine {q : ℕ} (hq : CG.HasOrder q)
   let _ := affinePlane_derived hCG p
   obtain ⟨m₀, hfin, _⟩ := hq.exists_finite_derivedLineSet hCG p
   exact Configuration.AffinePlane.finite_lines_of_finite_pointsOn (l₀ := m₀) hfin
+
 /-- In a circle geometry of order $q$, the residue at every point $p \in P$ is a combinatorial
 affine plane of order $q$. -/
 theorem HasOrder.affineOrder_derived {q : ℕ} (hq : CG.HasOrder q)
@@ -249,6 +273,7 @@ theorem HasOrder.affineOrder_derived {q : ℕ} (hq : CG.HasOrder q)
   obtain ⟨m₀, _, hcard⟩ := hq.exists_finite_derivedLineSet hCG p
   rw [Configuration.AffinePlane.order_eq_pointCount m₀, Configuration.pointCount]
   exact hcard
+
 /-- In a circle geometry of order $q$, every derived line at $p \in P$ contains $q$ points. -/
 theorem HasOrder.card_derivedLineSet {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) (p : P) (m : CG.DerivedLine p) :
@@ -257,6 +282,7 @@ theorem HasOrder.card_derivedLineSet {q : ℕ} (hq : CG.HasOrder q)
   have : Finite (CG.DerivedLine p) := hq.finite_derivedLine hCG p
   simpa only [Configuration.pointCount, mem_derivedLine_iff, hq.affineOrder_derived hCG p] using
     Configuration.AffinePlane.pointCount_eq (P := CG.DerivedPoint p) m
+
 /-- Every finite circle geometry has a unique order $q \ge 2$. -/
 theorem IsCircleGeometry.existsUnique_hasOrder (hCG : CG.IsCircleGeometry) [Finite P] :
     ∃! q : ℕ, CG.HasOrder q := by
@@ -273,11 +299,13 @@ theorem IsCircleGeometry.existsUnique_hasOrder (hCG : CG.IsCircleGeometry) [Fini
   exact ⟨Nat.card (CG.circleSet c₀) - 1,
     ⟨fun c ↦ (Nat.card_congr (circleSetEquiv hCG c c₀)).trans (by omega), by omega⟩,
     fun _ ⟨hq', _⟩ ↦ by have := hq' c₀; omega⟩
+
 /-- In a circle geometry of order $q$, the number of $i$-th parallel classes is $q + 1$. -/
 theorem HasOrder.card_parallelClass_type {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) (i : Fin ρ) : Nat.card (CG.ParallelClass i) = q + 1 := by
   obtain ⟨c⟩ := hCG.nonempty_circle
   exact (Nat.card_congr (CG.circleEquivParallelClass hCG c i).symm).trans (hq.card_circleSet c)
+
 /-- In a circle geometry of order $q$, every $i$-th parallel class contains $q + \rho - 1$
 points. -/
 theorem HasOrder.card_parallelClass {q : ℕ} (hq : CG.HasOrder q)
@@ -329,11 +357,13 @@ theorem HasOrder.card_parallelClass {q : ℕ} (hq : CG.HasOrder q)
       Finite.card_option.symm.trans (Nat.card_congr (Equiv.optionSubtypeNe (⟨r₀, hr₀_s⟩ : s.1)))
     rw [← Nat.card_congr (Equiv.subtypeEquivRight h_iff), hm_card] at h1
     exact h1.symm
+
 /-- In a circle geometry of finite order $q$, every $i$-th parallel class is finite. -/
 lemma HasOrder.finite_parallelClass {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) (i : Fin ρ) (s : CG.ParallelClass i) : Finite s.1 := by
   have := hq.2; have := hCG.rho_le_two
   exact Nat.finite_of_card_ne_zero (by rw [hq.card_parallelClass hCG i s]; omega)
+
 /-- Every circle geometry of finite order $q$ has a finite point set $P$. -/
 theorem HasOrder.finite_point {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) : Finite P := by
@@ -358,10 +388,12 @@ theorem HasOrder.finite_point {q : ℕ} (hq : CG.HasOrder q)
   let _ : Fintype { x : P // CG.Parallel p x } := Fintype.ofFinite _
   let _ : Fintype { x : P // ¬ CG.Parallel p x } := Fintype.ofFinite _
   exact Finite.of_equiv _ (Equiv.sumCompl (CG.Parallel p))
+
 /-- Every circle geometry of finite order $q$ has a finite circle set $C$. -/
 theorem HasOrder.finite_circle {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) : Finite C := by
   have := hq.finite_point hCG; exact Finite.of_injective CG.circleSet hCG.circleSet_injective
+
 /-- In any circle geometry, any three pairwise non-parallel points lie on $1$ common circle. -/
 theorem IsCircleGeometry.card_circles_through_triple (hCG : CG.IsCircleGeometry)
     {p₁ p₂ p₃ : P} (h₁₂ : ¬ CG.Parallel p₁ p₂) (h₁₃ : ¬ CG.Parallel p₁ p₃)
@@ -373,6 +405,7 @@ theorem IsCircleGeometry.card_circles_through_triple (hCG : CG.IsCircleGeometry)
       uniq := fun c ↦ Subtype.ext
         (CG.eq_circleOfThree_of_mem hCG h₁₂ h₁₃ h₂₃ c.2.1 c.2.2.1 c.2.2.2) }
   exact Nat.card_unique
+
 /-- In a circle geometry of order $q$, any two non-parallel points lie on $q + 1 - \rho$ circles. -/
 theorem HasOrder.card_circles_through_pair {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) {p₁ p₂ : P} (hnp : ¬ CG.Parallel p₁ p₂) :
@@ -404,6 +437,7 @@ theorem HasOrder.card_circles_through_pair {q : ℕ} (hq : CG.HasOrder q)
       right_inv := fun x ↦ by rcases x with i | c <;> rfl }
   have := hq.finite_circle hCG
   rw [Nat.card_congr e, Nat.card_sum, Nat.card_fin] at htot; omega
+
 /-- In a circle geometry of order $q$, every point lies on $q(q + 1 - \rho)$ circles. -/
 theorem HasOrder.card_circles_through_point {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) (p : P) :
@@ -443,6 +477,7 @@ theorem HasOrder.card_circles_through_point {q : ℕ} (hq : CG.HasOrder q)
       _ = q * (q - 1 + 2) := (Nat.mul_add q (q - 1) 2).symm
       _ = q * (q + 1) := congrArg (q * ·) (by omega)
   omega
+
 /-- Signed polynomial form $q^2 + (1 - \rho) q$ for the number of circles through a point. -/
 theorem HasOrder.intCast_card_circles_through_point {q : ℕ} (hq : CG.HasOrder q)
     (hCG : CG.IsCircleGeometry) (p : P) :
@@ -451,6 +486,7 @@ theorem HasOrder.intCast_card_circles_through_point {q : ℕ} (hq : CG.HasOrder 
   have hρ := hCG.rho_le_two; have := hq.2
   rcases (by omega : ρ = 0 ∨ ρ = 1 ∨ ρ = 2) with rfl | rfl | rfl <;>
     push_cast [(by omega : 1 ≤ q)] <;> ring
+
 /-- Decomposition of $|P|$ into points parallel to $p$ plus the $q^2$ points of the residue at
 $p$. -/
 lemma HasOrder.card_point_eq_add_parallel {q : ℕ} (hq : CG.HasOrder q)
@@ -466,6 +502,7 @@ lemma HasOrder.card_point_eq_add_parallel {q : ℕ} (hq : CG.HasOrder q)
   rw [CG.derivedPoint_def] at hder
   classical
   rw [← hder, ← Nat.card_sum]; exact Nat.card_congr (Equiv.sumCompl (CG.Parallel p)).symm
+
 /-- A Möbius plane ($\rho = 0$) of order $q$ has $q^2 + 1$ points. -/
 theorem HasOrder.card_point_zero {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry)
     (hρ : ρ = 0) : Nat.card P = q ^ 2 + 1 := by
@@ -476,6 +513,7 @@ theorem HasOrder.card_point_zero {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCirc
       ⟨⟨p, CG.parallel_self p⟩, fun x ↦ Subtype.ext ((parallel_zero_iff CG).mp x.2).symm⟩
     exact Nat.card_unique
   rw [hq.card_point_eq_add_parallel hCG p, hpar, add_comm]
+
 /-- A Laguerre plane ($\rho = 1$) of order $q$ has $q(q + 1)$ points. -/
 theorem HasOrder.card_point_one {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry)
     (hρ : ρ = 1) : Nat.card P = q * (q + 1) := by
@@ -487,6 +525,7 @@ theorem HasOrder.card_point_one {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircl
   have hpar : Nat.card { x : P // CG.Parallel p x } = q := by
     rw [Nat.card_congr heq, hq.card_parallelClass hCG 0 (CG.mkParallelClass 0 p)]; omega
   rw [hq.card_point_eq_add_parallel hCG p, hpar]; ring
+
 /-- A Minkowski plane ($\rho = 2$) of order $q$ has $(q + 1)^2$ points. -/
 theorem HasOrder.card_point_two {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry)
     (hρ : ρ = 2) : Nat.card P = (q + 1) ^ 2 := by
@@ -526,6 +565,7 @@ theorem HasOrder.card_point_two {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircl
           rw [CG.rel_iff] at hnot0; simp [hnot0] }
   have := hq.finite_parallelClass hCG 0 s₀; have := hq.finite_parallelClass hCG 1 s₁
   rw [hq.card_point_eq_add_parallel hCG p, Nat.card_congr e2, Nat.card_sum, hs₀, hs₁_ne]; ring
+
 /-- Unified cleared-denominator identity $(q + 1 - \rho) |P| = (q^2 + 1 - \rho)(q + 1)$ for any
 circle geometry of order $q$. -/
 theorem HasOrder.mul_card_point {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry) :
@@ -537,12 +577,14 @@ theorem HasOrder.mul_card_point {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircl
   · rw [hq.card_point_one hCG rfl]; simp; ring
   · rw [hq.card_point_two hCG rfl, (by omega : q + 1 - 2 = q - 1),
       (by omega : q ^ 2 + 1 - 2 = q ^ 2 - 1 ^ 2), Nat.sq_sub_sq]; ring
+
 /-- Unified natural-number division formula $|P| = (q^2 + 1 - \rho)(q + 1) / (q + 1 - \rho)$ for
 the number of points of a circle geometry of order $q$. -/
 theorem HasOrder.card_point {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry) :
     Nat.card P = (q ^ 2 + 1 - ρ) * (q + 1) / (q + 1 - ρ) := by
   have := hq.2; have := hCG.rho_le_two
   exact Nat.eq_div_of_mul_eq_right (by omega) (hq.mul_card_point hCG)
+
 /-- Unified rational point-count formula
 $(|P| : \mathbb{Q}) = ((q : \mathbb{Q})^2 + 1 - \rho)(q + 1) / (q + 1 - \rho)$. -/
 theorem HasOrder.ratCast_card_point {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry) :
@@ -555,6 +597,7 @@ theorem HasOrder.ratCast_card_point {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsC
   rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_one] at hpos
   rw [eq_div_iff (ne_of_gt hpos), mul_comm]
   simpa [add_sub_assoc] using h
+
 /-- Unified circle-count formula $|C| = q(q^2 + 1 - \rho)$ for any circle geometry of order $q$. -/
 theorem HasOrder.card_circle {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry) :
     Nat.card C = q * (q ^ 2 + 1 - ρ) := by
@@ -577,6 +620,7 @@ theorem HasOrder.card_circle {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGe
   _ = q * ((q + 1 - ρ) * Fintype.card P) := by ring
   _ = q * ((q ^ 2 + 1 - ρ) * (q + 1)) := by rw [hm]
   _ = q * (q ^ 2 + 1 - ρ) * (q + 1) := by ring
+
 /-- Signed polynomial form $(|C| : \mathbb{Z}) = q^3 + (1 - \rho) q$ for the number of circles of
 a circle geometry of order $q$. -/
 theorem HasOrder.intCast_card_circle {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry) :
@@ -585,6 +629,7 @@ theorem HasOrder.intCast_card_circle {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.Is
   have hρ := hCG.rho_le_two; have hq2 := hq.2
   have hsq : ρ ≤ q ^ 2 + 1 := by have : 4 ≤ q ^ 2 := sq q ▸ Nat.mul_le_mul hq2 hq2; omega
   push_cast [hsq]; ring
+
 private lemma not_parallel_derived_inl_inr (hCG : CG.IsCircleGeometry) {p : P}
     (i : Fin ρ) (s : { s : CG.ParallelClass i // p ∉ s.1 }) (c : { c : C // p ∈ CG.circleSet c }) :
     ¬ Configuration.Parallel (CG.DerivedPoint p) (L := CG.DerivedLine p)
@@ -592,6 +637,7 @@ private lemma not_parallel_derived_inl_inr (hCG : CG.IsCircleGeometry) {p : P}
   rintro (heq | hdisj); · nomatch heq
   obtain ⟨q, hqc, hqs⟩ := derivedLineSet_inr_inter_inl_nonempty hCG c i s
   exact hdisj q ⟨hqs, hqc⟩
+
 /-- Given a circle $c$ and a point $p \in c$ in a circle geometry of order $q$, exactly $q - 1$
 circles are tangent to $c$ at $p$. -/
 theorem HasOrder.card_tangentAt {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry)
@@ -645,6 +691,7 @@ theorem HasOrder.card_tangentAt {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircl
       (L := CG.DerivedLine p) (Sum.inr ⟨c, hpc⟩),
     hq.affineOrder_derived hCG p] at h1
   have := hq.2; omega
+
 /-- Given any circle $c$ in a circle geometry of order $q$, the total number of circles tangent
 to $c$ (meeting $c$ in a single point) is $q^2 - 1$. -/
 theorem HasOrder.card_tangent_circles {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.IsCircleGeometry)
@@ -674,17 +721,21 @@ theorem HasOrder.card_tangent_circles {q : ℕ} (hq : CG.HasOrder q) (hCG : CG.I
   rw [Nat.card_eq_fintype_card, Fintype.card_congr (Equiv.sigmaFiberEquiv f).symm,
     Fintype.card_sigma, Finset.sum_const_nat fun p _ ↦ hfib p, Finset.card_univ, hbase,
     ← Nat.sq_sub_sq q 1, one_pow]
+
 /-- `CircleGeometry.mobiusOrderTwo` has order $2$. -/
 theorem mobiusOrderTwo_hasOrder : mobiusOrderTwo.HasOrder 2 :=
   ⟨fun c ↦ (Nat.card_eq_finsetCard c.1).trans c.2, le_rfl⟩
+
 /-- Non-tautology witness: `CircleGeometry.mobiusOrderTwo` does not have order $3$. -/
 theorem not_mobiusOrderTwo_hasOrder_three : ¬ mobiusOrderTwo.HasOrder 3 := fun h ↦ by
   have := isCircleGeometry_mobiusOrderTwo.existsUnique_hasOrder.unique h mobiusOrderTwo_hasOrder
   omega
+
 /-- `CircleGeometry.laguerreOrderTwo` has order $2$. -/
 theorem laguerreOrderTwo_hasOrder : laguerreOrderTwo.HasOrder 2 := by
   rw [laguerreOrderTwo_def, LaguerrePlane.toCircleGeometry_hasOrder_iff]
   exact LaguerrePlane.orderTwoLaguerrePlane_hasOrder
+
 /-- `CircleGeometry.minkowskiOrderTwo` has order $2$. -/
 theorem minkowskiOrderTwo_hasOrder : minkowskiOrderTwo.HasOrder 2 := by
   refine ⟨fun σ ↦ ?_, le_rfl⟩

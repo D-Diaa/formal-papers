@@ -1216,13 +1216,19 @@ theorem relocFinal_eval {n s p : ℕ} {v : Fin (2 * (n + 5)) → Bool} {gv : ℕ
   exact hreloc finalGateCount le_rfl hg
 
 theorem spernerW0_def (n : ℕ) : spernerW0 n = 2 * n + 12 := by rfl
+
 theorem decMod_def (n a : ℕ) : decMod n a = if a = 0 then 2 ^ n - 1 else a - 1 := by rfl
+
 theorem gateValNat_def {numIn m : ℕ} (C : MultiCircuit numIn m) (v : Fin numIn → Bool) (k : ℕ) :
     gateValNat C v k = if hk : k < C.size then C.gateVal v ⟨k, hk⟩ else false := by rfl
+
 theorem spernerSize_def (n s p : ℕ) :
     spernerSize n s p = 98 * n + 3 * s + 3 * p + finalGateCount := by rfl
+
 theorem spernerOut1_def (n s p : ℕ) : spernerOut1 n s p = relocFinalWire n s p finalOut1 := by rfl
+
 theorem spernerOut2_def (n s p : ℕ) : spernerOut2 n s p = relocFinalWire n s p finalOut2 := by rfl
+
 theorem spernerCircuit_eval_output_zero (I : EndOfTheLineInstance)
     (v : Fin (2 * (I.dim + 5)) → Bool) :
     (spernerCircuit I).eval v ⟨0, by decide⟩ =
@@ -1236,6 +1242,7 @@ theorem spernerCircuit_eval_output_zero (I : EndOfTheLineInstance)
   dsimp only [spernerCircuit]
   simp only [↓reduceIte]
   exact evalVal_decodeWireCode v (gateValNat (spernerCircuit I) v) _ _
+
 theorem spernerCircuit_eval_output_one (I : EndOfTheLineInstance)
     (v : Fin (2 * (I.dim + 5)) → Bool) :
     (spernerCircuit I).eval v ⟨1, by decide⟩ =
@@ -1249,6 +1256,7 @@ theorem spernerCircuit_eval_output_one (I : EndOfTheLineInstance)
   dsimp only [spernerCircuit]
   simp only [one_ne_zero, ↓reduceIte]
   exact evalVal_decodeWireCode v (gateValNat (spernerCircuit I) v) _ _
+
 theorem spernerFlagWire_def (n s p j : ℕ) :
     spernerFlagWire n s p j =
       let w0 := spernerW0 n
@@ -1277,6 +1285,7 @@ theorem spernerFlagWire_def (n s p j : ℕ) :
       else if j = 27 then w0 + bCmp + 70 * n - 1
       else if j = 28 then w0 + bCmp + 75 * n - 1
       else w0 + bCmp + 80 * n - 1 := by rfl
+
 theorem spernerGateCode_def (I : EndOfTheLineInstance) (k : ℕ) :
     spernerGateCode I k =
       spernerGateCodeRaw I.dim I.succCircuit.size I.predCircuit.size
@@ -1287,6 +1296,7 @@ theorem spernerGateCode_def (I : EndOfTheLineInstance) (k : ℕ) :
           else (0, 0, 0))
         (fun i ↦ if hi : i < I.dim then encodeWireNat (I.predCircuit.outputs ⟨i, hi⟩) else 0)
         k := by rfl
+
 theorem spernerGateCodeRaw_def (n s p : ℕ)
     (succG : ℕ → ℕ × ℕ × ℕ) (succO : ℕ → ℕ)
     (predG : ℕ → ℕ × ℕ × ℕ) (predO : ℕ → ℕ) (k : ℕ) :
@@ -1323,6 +1333,7 @@ theorem spernerGateCodeRaw_def (n s p : ℕ)
       else
         let g := finalGateList.getD (k - bFinal) (0, 0, 0)
         (g.1, relocFinalWire n s p g.2.1, relocFinalWire n s p g.2.2) := by rfl
+
 theorem spernerCmpGate_def (n s p r : ℕ) :
     spernerCmpGate n s p r =
       let w0 := spernerW0 n

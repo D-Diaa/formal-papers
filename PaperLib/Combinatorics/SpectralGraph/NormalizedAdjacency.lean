@@ -86,6 +86,7 @@ theorem degInner_comm (f g : V → ℝ) : G.degInner f g = G.degInner g f := by
   simp only [degInner_def, mul_comm]
 
 @[simp] theorem degInner_zero_left (g : V → ℝ) : G.degInner 0 g = 0 := by simp [degInner_def]
+
 @[simp] theorem degInner_zero_right (f : V → ℝ) : G.degInner f 0 = 0 := by simp [degInner_def]
 
 @[simp] theorem degInner_neg_left (f g : V → ℝ) : G.degInner (-f) g = -G.degInner f g := by
@@ -178,7 +179,9 @@ theorem degNorm_sq (f : V → ℝ) : (G.degNorm f) ^ 2 = G.degInner f f :=
   Real.sq_sqrt (G.degInner_self_nonneg f)
 
 @[simp] theorem degNorm_zero : G.degNorm 0 = 0 := by simp [degNorm_def]
+
 @[simp] theorem degNorm_neg (f : V → ℝ) : G.degNorm (-f) = G.degNorm f := by simp [degNorm_def]
+
 @[simp] theorem degNorm_abs (f : V → ℝ) : G.degNorm (fun u ↦ |f u|) = G.degNorm f := by
   simp [degNorm_def]
 

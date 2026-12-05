@@ -1193,10 +1193,13 @@ theorem isCactusDFS_completeGraph_four :
 
 /-- `CactusAdjListGraph` benchmark instance for `cycleGraph 4`. -/
 def cycleFourAdjList : CactusAdjListGraph := toCactusAdjListGraph (cycleGraph 4)
+
 /-- `CactusAdjListGraph` benchmark instance for `twoTriangleCactusFin5`. -/
 def twoTriangleCactusAdjList : CactusAdjListGraph := toCactusAdjListGraph twoTriangleCactusFin5
+
 /-- `CactusAdjListGraph` benchmark instance for `diamondGraph`. -/
 def diamondAdjList : CactusAdjListGraph := toCactusAdjListGraph diamondGraph
+
 /-- `CactusAdjListGraph` benchmark instance for `completeGraph (Fin 4)`. -/
 def completeFourAdjList : CactusAdjListGraph := toCactusAdjListGraph (⊤ : SimpleGraph (Fin 4))
 

@@ -423,7 +423,7 @@ theorem det_cvMat {R : Type*} [CommRing R] (L : List (R × ℕ)) :
 
 /-! ### Section 2: Rodrigues Row-Reduction and Hadamard's Row-Norm Inequality -/
 
-/-- Discrete Rodrigues variant of `cvMat L`: row `(a, u)` has entry
+/-- Discrete Rodrigues variant of `cvMat L` over `ℂ`: row `(a, u)` has entry
 `Q_{N, u}(j) * a ^ ((j : ℤ) - u)` where `N = cvLen L`. -/
 noncomputable def rodriguesCVMat (L : List (ℂ × ℕ)) :
     Matrix (Fin (cvLen L)) (Fin (cvLen L)) ℂ :=
@@ -452,8 +452,8 @@ private lemma cvRowData_sub_k {R : Type*} (L : List (R × ℕ)) (i : ℕ)
     rw [hprev', hprev, hget]
     exact Prod.ext rfl (by dsimp; omega)
 
-/-- Replacing binomial rows by discrete Rodrigues rows preserves the determinant (when all nodes
-in `L` are nonzero). -/
+/-- Over `ℂ`, replacing binomial rows by discrete Rodrigues rows preserves the determinant
+when all nodes in `L` are nonzero. -/
 theorem det_rodriguesCVMat (L : List (ℂ × ℕ)) (hL : ∀ p ∈ L, p.1 ≠ 0) :
     (rodriguesCVMat L).det = (cvMat L).det := by
   set N := cvLen L

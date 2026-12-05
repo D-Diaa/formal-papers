@@ -512,6 +512,7 @@ private lemma fabian_extend_from_dom (hZ : IsAsplundSpace Z) {W : Submodule ℝ 
       (fun n v hv ↦ hz₂ (φ n) v hv)⟩
 
 private abbrev QPos := {q : ℚ // 0 < q}
+
 private abbrev FabianParam := QPos × QPos × QPos × QPos × QPos × QPos
 
 private lemma exists_fabian_subspace_data {S₁ S₂ : Set Z} (hS₁ : S₁.Nonempty) (hS₂ : S₂.Nonempty)

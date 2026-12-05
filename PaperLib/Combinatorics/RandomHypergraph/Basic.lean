@@ -43,26 +43,33 @@ variable {r : ℕ} {U V : Type*}
 disjoint. -/
 def IsMatching (H : UniformHypergraph r V) (M : Finset (Finset V)) : Prop :=
   M ⊆ H.edges ∧ (M : Set (Finset V)).PairwiseDisjoint id
+
 /-- Definitional unfolding of `H.IsMatching M`. -/
 lemma isMatching_def (H : UniformHypergraph r V) (M : Finset (Finset V)) :
     H.IsMatching M = (M ⊆ H.edges ∧ (M : Set (Finset V)).PairwiseDisjoint id) := by rfl
+
 /-- Characterization of `H.IsMatching M` as edge containment and pairwise disjointness. -/
 @[grind =] lemma isMatching_iff {H : UniformHypergraph r V} {M : Finset (Finset V)} :
     H.IsMatching M ↔ M ⊆ H.edges ∧ (M : Set (Finset V)).PairwiseDisjoint id := Iff.rfl
+
 /-- The empty edge set is a matching of every `r`-uniform hypergraph. -/
 lemma isMatching_empty (H : UniformHypergraph r V) : H.IsMatching ∅ :=
   ⟨empty_subset _, by simp⟩
+
 /-- Every subset of a matching of `H` is a matching of `H`. -/
 lemma IsMatching.subset {H : UniformHypergraph r V} {M M' : Finset (Finset V)}
     (hM : H.IsMatching M) (hsub : M' ⊆ M) : H.IsMatching M' := ⟨hsub.trans hM.1, hM.2.subset hsub⟩
+
 /-- A matching of `H₁` remains a matching of any superhypergraph `H₂` with `H₁.edges ⊆ H₂.edges`. -/
 lemma IsMatching.mono {H₁ H₂ : UniformHypergraph r V} {M : Finset (Finset V)}
     (hH : H₁.edges ⊆ H₂.edges) (hM : H₁.IsMatching M) : H₂.IsMatching M := ⟨hM.1.trans hH, hM.2⟩
+
 /-- The union of all hyperedges in a matching `M` of an `r`-uniform hypergraph has size `#M * r`. -/
 lemma IsMatching.card_biUnion [DecidableEq V] {H : UniformHypergraph r V} {M : Finset (Finset V)}
     (hM : H.IsMatching M) : #(M.biUnion id) = #M * r := by
   rw [Finset.card_biUnion hM.2]; dsimp only [id]
   rw [sum_congr rfl (fun e he ↦ H.edge_card e (hM.1 he)), sum_const, smul_eq_mul]
+
 /-- In any matching `M` on a finite vertex type `V`, `#M * r ≤ Fintype.card V`. -/
 theorem IsMatching.card_mul_le [Fintype V] {H : UniformHypergraph r V} {M : Finset (Finset V)}
     (hM : H.IsMatching M) : #M * r ≤ Fintype.card V := by
@@ -72,22 +79,27 @@ theorem IsMatching.card_mul_le [Fintype V] {H : UniformHypergraph r V} {M : Fins
 vertex `v : V` belongs to some hyperedge in `M`. -/
 def IsPerfectMatching (H : UniformHypergraph r V) (M : Finset (Finset V)) : Prop :=
   H.IsMatching M ∧ ∀ v : V, ∃ e ∈ M, v ∈ e
+
 /-- Definitional unfolding of `H.IsPerfectMatching M`. -/
 lemma isPerfectMatching_def (H : UniformHypergraph r V) (M : Finset (Finset V)) :
     H.IsPerfectMatching M = (H.IsMatching M ∧ ∀ v : V, ∃ e ∈ M, v ∈ e) := by rfl
+
 /-- Characterization of `H.IsPerfectMatching M`. -/
 @[grind =] lemma isPerfectMatching_iff {H : UniformHypergraph r V} {M : Finset (Finset V)} :
     H.IsPerfectMatching M ↔ H.IsMatching M ∧ ∀ v : V, ∃ e ∈ M, v ∈ e := Iff.rfl
+
 /-- On a finite vertex type with decidable equality, `M` is a perfect matching of `H` iff `M` is a
 matching of `H` whose disjoint union equals `Finset.univ`. -/
 theorem isPerfectMatching_iff_biUnion_eq_univ [Fintype V] [DecidableEq V]
     {H : UniformHypergraph r V} {M : Finset (Finset V)} :
     H.IsPerfectMatching M ↔ H.IsMatching M ∧ M.biUnion id = univ := by
   rw [isPerfectMatching_iff, eq_univ_iff_forall]; simp [mem_biUnion]
+
 /-- Every perfect matching `M` on a finite vertex type `V` satisfies `#M * r = Fintype.card V`. -/
 theorem IsPerfectMatching.card_mul_eq [Fintype V] {H : UniformHypergraph r V}
     {M : Finset (Finset V)} (hM : H.IsPerfectMatching M) : #M * r = Fintype.card V := by
   classical rw [← hM.1.card_biUnion, (isPerfectMatching_iff_biUnion_eq_univ.mp hM).2, card_univ]
+
 /-- On a finite vertex type `V`, `M` is a perfect matching of `H` iff `M` is a matching of `H` and
 `#M * r = Fintype.card V`. -/
 theorem isPerfectMatching_iff_card_mul_eq [Fintype V] {H : UniformHypergraph r V}
@@ -97,11 +109,13 @@ theorem isPerfectMatching_iff_card_mul_eq [Fintype V] {H : UniformHypergraph r V
   refine ⟨fun hM ↦ ⟨hM.1, hM.card_mul_eq⟩, fun ⟨hM, hcard⟩ ↦ ?_⟩
   exact isPerfectMatching_iff_biUnion_eq_univ.mpr
     ⟨hM, eq_of_subset_of_card_le (subset_univ _) (by rw [hM.card_biUnion, hcard, card_univ])⟩
+
 /-- For `1 ≤ r`, any perfect matching `M` on a finite vertex type `V` has `#M = Fintype.card V / r`.
 -/
 theorem IsPerfectMatching.card_eq_div [Fintype V] {H : UniformHypergraph r V}
     {M : Finset (Finset V)} (hM : H.IsPerfectMatching M) (hr : 1 ≤ r) :
     #M = Fintype.card V / r := by rw [← hM.card_mul_eq, Nat.mul_div_cancel _ hr]
+
 /-- If `H` admits a perfect matching `M` on a finite vertex type `V`, then `r ∣ Fintype.card V`. -/
 theorem IsPerfectMatching.dvd_card [Fintype V] {H : UniformHypergraph r V}
     {M : Finset (Finset V)} (hM : H.IsPerfectMatching M) : r ∣ Fintype.card V :=
@@ -110,10 +124,12 @@ theorem IsPerfectMatching.dvd_card [Fintype V] {H : UniformHypergraph r V}
 /-- The finite set of all perfect matchings of an `r`-uniform hypergraph `H`. -/
 noncomputable def perfectMatchings (H : UniformHypergraph r V) : Finset (Finset (Finset V)) := by
   classical exact H.edges.powerset.filter H.IsPerfectMatching
+
 /-- Definitional unfolding of `H.perfectMatchings`. -/
 lemma perfectMatchings_def (H : UniformHypergraph r V) :
     H.perfectMatchings =
       @Finset.filter _ H.IsPerfectMatching (Classical.decPred _) H.edges.powerset := by rfl
+
 /-- Membership characterization of `H.perfectMatchings`. -/
 @[simp, grind =] lemma mem_perfectMatchings_iff {H : UniformHypergraph r V}
     {M : Finset (Finset V)} : M ∈ H.perfectMatchings ↔ H.IsPerfectMatching M := by
@@ -122,18 +138,22 @@ lemma perfectMatchings_def (H : UniformHypergraph r V) :
 
 /-- The number `Φ(H)` of perfect matchings of an `r`-uniform hypergraph `H`. -/
 noncomputable def perfectMatchingCount (H : UniformHypergraph r V) : ℕ := #H.perfectMatchings
+
 /-- Definitional unfolding of `H.perfectMatchingCount`. -/
 lemma perfectMatchingCount_def (H : UniformHypergraph r V) :
     H.perfectMatchingCount = #H.perfectMatchings := by rfl
+
 /-- `H.perfectMatchingCount` is strictly positive if and only if `H` admits a perfect matching. -/
 theorem perfectMatchingCount_pos_iff {H : UniformHypergraph r V} :
     0 < H.perfectMatchingCount ↔ ∃ M, H.IsPerfectMatching M := by
   simp only [perfectMatchingCount_def, card_pos, Finset.Nonempty, mem_perfectMatchings_iff]
+
 /-- If `r` does not divide `Fintype.card V`, then `H.perfectMatchingCount = 0`. -/
 theorem perfectMatchingCount_eq_zero_of_not_dvd [Fintype V] (H : UniformHypergraph r V)
     (hdvd : ¬ r ∣ Fintype.card V) : H.perfectMatchingCount = 0 := by
   rw [perfectMatchingCount_def, card_eq_zero, eq_empty_iff_forall_notMem]
   exact fun _ hM ↦ hdvd (mem_perfectMatchings_iff.mp hM).dvd_card
+
 /-- On any nonempty vertex type `V`, every `0`-uniform hypergraph has `0` perfect matchings. -/
 @[simp] theorem perfectMatchingCount_zero_of_nonempty [Nonempty V] (H : UniformHypergraph 0 V) :
     H.perfectMatchingCount = 0 := by
@@ -141,6 +161,7 @@ theorem perfectMatchingCount_eq_zero_of_not_dvd [Fintype V] (H : UniformHypergra
   rw [perfectMatchingCount_def, card_eq_zero, eq_empty_iff_forall_notMem]; intro M hM
   rcases (mem_perfectMatchings_iff.mp hM) with ⟨hmatch, hcov⟩; rcases hcov v with ⟨e, heM, hve⟩
   exact notMem_empty v (card_eq_zero.mp (H.edge_card e (hmatch.1 heM)) ▸ hve)
+
 /-- On an empty vertex type `V` with `1 ≤ r`, every `r`-uniform hypergraph has unique perfect
 matching `∅` and `perfectMatchingCount = 1`. -/
 theorem perfectMatchingCount_of_isEmpty [IsEmpty V] (H : UniformHypergraph r V) (hr : 1 ≤ r) :
@@ -151,6 +172,7 @@ theorem perfectMatchingCount_of_isEmpty [IsEmpty V] (H : UniformHypergraph r V) 
       fun h ↦ h ▸ ⟨isMatching_empty H, fun v ↦ isEmptyElim v⟩⟩
     obtain ⟨v, _⟩ := card_pos.mp (H.edge_card e (hM.1.1 he) ▸ hr); exact isEmptyElim v
   rw [perfectMatchingCount_def, hpm, card_singleton]
+
 /-- Edge-inclusion monotonicity: `H₁.edges ⊆ H₂.edges → H₁.perfectMatchingCount ≤
 H₂.perfectMatchingCount`. -/
 theorem perfectMatchingCount_mono {H₁ H₂ : UniformHypergraph r V} (h : H₁.edges ⊆ H₂.edges) :
@@ -217,10 +239,12 @@ if `M` is a perfect matching of `F`. -/
   exact ⟨M'.map embInv, mem_perfectMatchings_iff.mpr
     ((isPerfectMatching_map_mapEquiv_iff φ F (M'.map embInv)).mp
       (hinv.symm ▸ mem_perfectMatchings_iff.mp hM')), hinv⟩
+
 /-- Isomorphic `r`-uniform hypergraphs have equal perfect-matching counts. -/
 theorem Iso.perfectMatchingCount_eq {F : UniformHypergraph r U} {H : UniformHypergraph r V}
     (φ : F.Iso H) : F.perfectMatchingCount = H.perfectMatchingCount := by
   rw [← φ.mapEquiv_eq, perfectMatchingCount_mapEquiv]
+
 /-- Partitioning `H.perfectMatchings` by the unique hyperedge incident to `x : V` expresses
 `H.perfectMatchingCount` as a sum over `H.incEdges x`. -/
 theorem perfectMatchingCount_eq_sum_incEdges [DecidableEq V] (H : UniformHypergraph r V) (x : V) :
@@ -379,17 +403,20 @@ theorem complete_perfectMatchingCount_mul_eq_factorial [Fintype V] (hr : 1 ≤ r
   have h := complete_perfectMatchingCount_mul_aux hr (Fintype.card V / r) (W := V)
     (Nat.div_mul_cancel hdvd).symm
   rwa [Nat.div_mul_cancel hdvd] at h
+
 /-- Whenever `1 ≤ r` and `r ∣ n`, `(n / r)! * (r!)^(n / r)` divides `n!`. -/
 theorem dvd_factorial_complete_perfectMatching_denom {r n : ℕ} (hr : 1 ≤ r) (hdvd : r ∣ n) :
     (n / r).factorial * r.factorial ^ (n / r) ∣ n.factorial := by
   have h := complete_perfectMatchingCount_mul_eq_factorial (V := Fin n) hr (by simpa using hdvd)
   simp only [Fintype.card_fin] at h
   exact ⟨(complete r (Fin n)).perfectMatchingCount, by rw [← h, mul_comm]⟩
+
 /-- For `1 ≤ r` and `r ∣ Fintype.card V`, `0 < (complete r V).perfectMatchingCount`. -/
 theorem complete_perfectMatchingCount_pos [Fintype V] (hr : 1 ≤ r)
     (hdvd : r ∣ Fintype.card V) : 0 < (complete r V).perfectMatchingCount :=
   Nat.pos_of_mul_pos_right
     (complete_perfectMatchingCount_mul_eq_factorial hr hdvd ▸ Nat.factorial_pos (Fintype.card V))
+
 /-- The complete `1`-uniform hypergraph on any finite vertex type has a unique perfect matching. -/
 @[simp] theorem complete_one_perfectMatchingCount [Fintype V] :
     (complete 1 V).perfectMatchingCount = 1 := by
@@ -408,12 +435,14 @@ def mEdgeFinset (r : ℕ) (V : Type*) [Fintype V] (m : ℕ) : Finset (UniformHyp
   (((univ : Finset V).powersetCard r).powersetCard m).attach.map
     ⟨fun E ↦ ⟨E.1, fun _ he ↦ (mem_powersetCard.mp ((mem_powersetCard.mp E.2).1 he)).2⟩,
      fun _ _ h ↦ Subtype.ext (congrArg edges h)⟩
+
 /-- Definitional unfolding of `mEdgeFinset r V m`. -/
 lemma mEdgeFinset_def (r : ℕ) (V : Type*) [Fintype V] (m : ℕ) :
     mEdgeFinset r V m =
       (((univ : Finset V).powersetCard r).powersetCard m).attach.map
         ⟨fun E ↦ ⟨E.1, fun _ he ↦ (mem_powersetCard.mp ((mem_powersetCard.mp E.2).1 he)).2⟩,
          fun _ _ h ↦ Subtype.ext (congrArg edges h)⟩ := by rfl
+
 /-- An `r`-uniform hypergraph `H` belongs to `mEdgeFinset r V m` if and only if `#H.edges = m`. -/
 @[simp, grind =] lemma mem_mEdgeFinset_iff {r : ℕ} {V : Type*} [Fintype V] {m : ℕ}
     {H : UniformHypergraph r V} : H ∈ mEdgeFinset r V m ↔ #H.edges = m := by
@@ -421,15 +450,18 @@ lemma mEdgeFinset_def (r : ℕ) (V : Type*) [Fintype V] (m : ℕ) :
   refine ⟨fun ⟨⟨_, hE⟩, _, hEq⟩ ↦ hEq ▸ (mem_powersetCard.mp hE).2, fun hm ↦ ?_⟩
   exact ⟨⟨H.edges, mem_powersetCard.mpr ⟨H.edges_subset_powersetCard, hm⟩⟩, mem_attach _ _,
     UniformHypergraph.ext rfl⟩
+
 /-- The cardinality of `mEdgeFinset r V m` is `((Fintype.card V).choose r).choose m`. -/
 @[simp] lemma card_mEdgeFinset (r : ℕ) (V : Type*) [Fintype V] (m : ℕ) :
     #(mEdgeFinset r V m) = ((Fintype.card V).choose r).choose m := by
   rw [mEdgeFinset_def, card_map, card_attach, card_powersetCard, card_powersetCard, card_univ]
+
 /-- `mEdgeFinset r V m` is nonempty if and only if `m ≤ (Fintype.card V).choose r`. -/
 @[simp] lemma mEdgeFinset_nonempty_iff {r : ℕ} {V : Type*} [Fintype V] {m : ℕ} :
     (mEdgeFinset r V m).Nonempty ↔ m ≤ (Fintype.card V).choose r := by
   rw [← card_pos, card_mEdgeFinset]
   exact ⟨fun h ↦ le_of_not_gt fun hgt ↦ (Nat.choose_eq_zero_of_lt hgt ▸ h).false, Nat.choose_pos⟩
+
 /-- `mEdgeFinset r V m` is empty if and only if `(Fintype.card V).choose r < m`. -/
 @[simp] lemma mEdgeFinset_eq_empty_iff {r : ℕ} {V : Type*} [Fintype V] {m : ℕ} :
     mEdgeFinset r V m = ∅ ↔ (Fintype.card V).choose r < m := by
@@ -440,35 +472,42 @@ when `(Fintype.card V).choose r < m`. -/
 noncomputable def uniformProb (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P : UniformHypergraph r V → Prop) : ℝ := by
   classical exact (#((mEdgeFinset r V m).filter P) : ℝ) / (#(mEdgeFinset r V m) : ℝ)
+
 /-- Definitional unfolding of `uniformProb r V m P`. -/
 lemma uniformProb_def (r : ℕ) (V : Type*) [Fintype V] (m : ℕ) (P : UniformHypergraph r V → Prop) :
     uniformProb r V m P = (#(@Finset.filter _ P (Classical.decPred P) (mEdgeFinset r V m)) : ℝ) /
       (#(mEdgeFinset r V m) : ℝ) := by rfl
+
 /-- Evaluation of `uniformProb r V m P` using any `[DecidablePred P]` instance. -/
 lemma uniformProb_eq_div (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P : UniformHypergraph r V → Prop) [DecidablePred P] :
     uniformProb r V m P = (#((mEdgeFinset r V m).filter P) : ℝ) / (#(mEdgeFinset r V m) : ℝ) := by
   rw [uniformProb_def]; congr 3
   exact @filter_congr_decidable _ (mEdgeFinset r V m) P (Classical.decPred P) _
+
 /-- Uniform probabilities are nonnegative. -/
 theorem uniformProb_nonneg (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P : UniformHypergraph r V → Prop) : 0 ≤ uniformProb r V m P := by
   rw [uniformProb_def]; positivity
+
 /-- Uniform probabilities are bounded above by `1`. -/
 theorem uniformProb_le_one (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P : UniformHypergraph r V → Prop) : uniformProb r V m P ≤ 1 := by
   classical
   rw [uniformProb_eq_div]
   exact div_le_one_of_le₀ (by exact_mod_cast card_filter_le _ _) (by positivity)
+
 /-- Uniform probability of `False` is `0`. -/
 @[simp] theorem uniformProb_false (r : ℕ) (V : Type*) [Fintype V] (m : ℕ) :
     uniformProb r V m (fun _ ↦ False) = 0 := by classical simp [uniformProb_eq_div]
+
 /-- When `m ≤ (Fintype.card V).choose r`, the uniform probability of `True` is `1`. -/
 theorem uniformProb_true {r m : ℕ} {V : Type*} [Fintype V] (hm : m ≤ (Fintype.card V).choose r) :
     uniformProb r V m (fun _ ↦ True) = 1 := by
   classical
   have hpos : 0 < #(mEdgeFinset r V m) := card_pos.mpr (mEdgeFinset_nonempty_iff.mpr hm)
   rw [uniformProb_eq_div, filter_true, div_self (Nat.cast_ne_zero.mpr hpos.ne')]
+
 /-- Monotonicity of `uniformProb` under pointwise implication on `mEdgeFinset r V m`. -/
 theorem uniformProb_mono {r m : ℕ} {V : Type*} [Fintype V] {P Q : UniformHypergraph r V → Prop}
     (h : ∀ H ∈ mEdgeFinset r V m, P H → Q H) : uniformProb r V m P ≤ uniformProb r V m Q := by
@@ -477,10 +516,12 @@ theorem uniformProb_mono {r m : ℕ} {V : Type*} [Fintype V] {P Q : UniformHyper
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   exact_mod_cast card_le_card fun H hH ↦
     mem_filter.mpr ⟨(mem_filter.mp hH).1, h H (mem_filter.mp hH).1 (mem_filter.mp hH).2⟩
+
 /-- Congruence of `uniformProb` for properties agreeing on `mEdgeFinset r V m`. -/
 theorem uniformProb_congr {r m : ℕ} {V : Type*} [Fintype V] {P Q : UniformHypergraph r V → Prop}
     (h : ∀ H ∈ mEdgeFinset r V m, P H ↔ Q H) : uniformProb r V m P = uniformProb r V m Q :=
   le_antisymm (uniformProb_mono fun H hH ↦ (h H hH).mp) (uniformProb_mono fun H hH ↦ (h H hH).mpr)
+
 /-- Additive partition of `uniformProb` of `Q` into `P ∧ Q` and `¬ P ∧ Q`. -/
 theorem uniformProb_and_add_not_and (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P Q : UniformHypergraph r V → Prop) :
@@ -494,12 +535,14 @@ theorem uniformProb_and_add_not_and (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
       ((mEdgeFinset r V m).filter Q).filter (fun H ↦ ¬ P H) := by
     ext H; simp only [mem_filter]; tauto
   rw [h1, h2]; exact_mod_cast card_filter_add_card_filter_not P
+
 /-- Complement identity for `uniformProb` when `m ≤ (Fintype.card V).choose r`. -/
 theorem uniformProb_compl {r m : ℕ} {V : Type*} [Fintype V] (hm : m ≤ (Fintype.card V).choose r)
     (P : UniformHypergraph r V → Prop) :
     uniformProb r V m (fun H ↦ ¬ P H) = 1 - uniformProb r V m P := by
   have h := uniformProb_and_add_not_and r V m P (fun _ ↦ True)
   simp only [and_true, uniformProb_true hm] at h; linarith
+
 /-- Relabelling invariance of `uniformProb` along a vertex bijection `φ : U ≃ V`. -/
 theorem uniformProb_congr_equiv {r : ℕ} {U V : Type*} [Fintype U] [Fintype V] (φ : U ≃ V) (m : ℕ)
     {P : UniformHypergraph r U → Prop} {Q : UniformHypergraph r V → Prop}
@@ -524,36 +567,43 @@ uniform `m`-edge `r`-uniform hypergraph ensemble, equal to `0` when `Pr_{V, m}^r
 noncomputable def uniformCondProb (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P Q : UniformHypergraph r V → Prop) : ℝ :=
   uniformProb r V m (fun H ↦ P H ∧ Q H) / uniformProb r V m Q
+
 /-- Definitional unfolding of `uniformCondProb r V m P Q`. -/
 lemma uniformCondProb_def (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P Q : UniformHypergraph r V → Prop) : uniformCondProb r V m P Q =
       uniformProb r V m (fun H ↦ P H ∧ Q H) / uniformProb r V m Q := by rfl
+
 /-- Conditional uniform probabilities are nonnegative. -/
 theorem uniformCondProb_nonneg (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P Q : UniformHypergraph r V → Prop) : 0 ≤ uniformCondProb r V m P Q :=
   div_nonneg (uniformProb_nonneg ..) (uniformProb_nonneg ..)
+
 /-- Conditional uniform probabilities are bounded above by `1`. -/
 theorem uniformCondProb_le_one (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (P Q : UniformHypergraph r V → Prop) : uniformCondProb r V m P Q ≤ 1 := by
   rcases (uniformProb_nonneg r V m Q).eq_or_lt with h0 | hpos
   · rw [uniformCondProb_def, ← h0, div_zero]; norm_num
   · exact (div_le_one hpos).mpr (uniformProb_mono fun _ _ h ↦ h.2)
+
 /-- Conditional uniform probability of `False` given any event `Q` is `0`. -/
 @[simp] theorem uniformCondProb_false (r : ℕ) (V : Type*) [Fintype V] (m : ℕ)
     (Q : UniformHypergraph r V → Prop) : uniformCondProb r V m (fun _ ↦ False) Q = 0 := by
   simp [uniformCondProb_def]
+
 /-- When `0 < uniformProb r V m Q`, the conditional uniform probability of `True` given `Q` is
 `1`. -/
 theorem uniformCondProb_true_of_pos {r m : ℕ} {V : Type*} [Fintype V]
     {Q : UniformHypergraph r V → Prop} (hQ : 0 < uniformProb r V m Q) :
     uniformCondProb r V m (fun _ ↦ True) Q = 1 := by
   simp only [uniformCondProb_def, true_and]; exact div_self hQ.ne'
+
 /-- Monotonicity of `uniformCondProb` in the target event `P`. -/
 theorem uniformCondProb_mono_left {r m : ℕ} {V : Type*} [Fintype V]
     {P₁ P₂ Q : UniformHypergraph r V → Prop} (h : ∀ H ∈ mEdgeFinset r V m, P₁ H → P₂ H) :
     uniformCondProb r V m P₁ Q ≤ uniformCondProb r V m P₂ Q :=
   div_le_div_of_nonneg_right (uniformProb_mono fun H hH hPQ ↦ ⟨h H hH hPQ.1, hPQ.2⟩)
     (uniformProb_nonneg ..)
+
 /-- Congruence of `uniformCondProb` on `mEdgeFinset r V m`. -/
 theorem uniformCondProb_congr {r m : ℕ} {V : Type*} [Fintype V]
     {P₁ P₂ Q₁ Q₂ : UniformHypergraph r V → Prop}
@@ -561,6 +611,7 @@ theorem uniformCondProb_congr {r m : ℕ} {V : Type*} [Fintype V]
     uniformCondProb r V m P₁ Q₁ = uniformCondProb r V m P₂ Q₂ := by
   rw [uniformCondProb_def, uniformCondProb_def,
     uniformProb_congr (fun H hH ↦ and_congr (hP H hH) (hQ H hH)), uniformProb_congr hQ]
+
 /-- Relabelling invariance of `uniformCondProb` along a vertex bijection `φ : U ≃ V`. -/
 theorem uniformCondProb_congr_equiv {r : ℕ} {U V : Type*} [Fintype U] [Fintype V]
     (φ : U ≃ V) (m : ℕ) {P₁ Q₁ : UniformHypergraph r U → Prop}
@@ -571,6 +622,7 @@ theorem uniformCondProb_congr_equiv {r : ℕ} {U V : Type*} [Fintype U] [Fintype
   rw [uniformCondProb_def, uniformCondProb_def,
     uniformProb_congr_equiv φ m (Q := fun H ↦ P₂ H ∧ Q₂ H)
       (fun F hF ↦ and_congr (hP F hF) (hQ F hF)), uniformProb_congr_equiv φ m hQ]
+
 /-- Conditional complement identity: when `0 < uniformProb r V m Q`,
 `uniformCondProb r V m (fun H ↦ ¬ P H) Q = 1 - uniformCondProb r V m P Q`. -/
 theorem uniformCondProb_compl_of_pos {r m : ℕ} {V : Type*} [Fintype V]
@@ -584,16 +636,20 @@ theorem uniformCondProb_compl_of_pos {r m : ℕ} {V : Type*} [Fintype V]
 /-- The vertex-wise minimum-degree event `𝔏_δ = {∀ v : V, δ v ≤ H.degree v}`. -/
 def MinDegreeAtLeast {r : ℕ} {V : Type*} [DecidableEq V] (δ : V → ℕ)
     (H : UniformHypergraph r V) : Prop := ∀ v : V, δ v ≤ H.degree v
+
 /-- Definitional unfolding of `MinDegreeAtLeast δ H`. -/
 lemma minDegreeAtLeast_def {r : ℕ} {V : Type*} [DecidableEq V] (δ : V → ℕ)
     (H : UniformHypergraph r V) : MinDegreeAtLeast δ H = ∀ v : V, δ v ≤ H.degree v := by rfl
+
 /-- Characterization of `MinDegreeAtLeast δ H`. -/
 @[grind =] lemma minDegreeAtLeast_iff {r : ℕ} {V : Type*} [DecidableEq V] {δ : V → ℕ}
     {H : UniformHypergraph r V} : MinDegreeAtLeast δ H ↔ ∀ v : V, δ v ≤ H.degree v := Iff.rfl
+
 /-- Pushing forward along a bijection `φ : U ≃ V` preserves vertex degrees. -/
 @[simp, grind =] lemma degree_mapEquiv {r : ℕ} {U V : Type*} [DecidableEq U] [DecidableEq V]
     (φ : U ≃ V) (F : UniformHypergraph r U) (u : U) :
     (F.mapEquiv φ).degree (φ u) = F.degree u := by simpa using (F.isoMapEquiv φ).degree_eq u
+
 /-- Relabelling characterization of `MinDegreeAtLeast` under `mapEquiv φ`:
 `MinDegreeAtLeast δ (F.mapEquiv φ) ↔ MinDegreeAtLeast (δ ∘ φ) F`. -/
 @[simp, grind =] theorem minDegreeAtLeast_mapEquiv_iff {r : ℕ} {U V : Type*} [DecidableEq U]
@@ -608,21 +664,25 @@ lemma minDegreeAtLeast_def {r : ℕ} {V : Type*} [DecidableEq V] (δ : V → ℕ
 `B_Sh(r, n, ϱ) = [exp(-(r - 1)) * log n]^(n / r) * exp(-ϱ * n)`. -/
 noncomputable def shamirTargetBound (r n : ℕ) (ϱ : ℝ) : ℝ :=
   (Real.exp (-((r : ℝ) - 1)) * Real.log (n : ℝ)) ^ ((n : ℝ) / (r : ℝ)) * Real.exp (-ϱ * (n : ℝ))
+
 /-- Definitional unfolding of `shamirTargetBound r n ϱ`. -/
 lemma shamirTargetBound_def (r n : ℕ) (ϱ : ℝ) :
     shamirTargetBound r n ϱ =
       (Real.exp (-((r : ℝ) - 1)) * Real.log (n : ℝ)) ^ ((n : ℝ) / (r : ℝ)) *
         Real.exp (-ϱ * (n : ℝ)) := by rfl
+
 /-- `shamirTargetBound r n ϱ` is nonnegative for all `r, n : ℕ` and `ϱ : ℝ`. -/
 theorem shamirTargetBound_nonneg (r n : ℕ) (ϱ : ℝ) : 0 ≤ shamirTargetBound r n ϱ := by
   rw [shamirTargetBound_def]; rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   · exact mul_nonneg (Real.rpow_nonneg (mul_nonneg (Real.exp_pos _).le
       (Real.log_nonneg (by exact_mod_cast hn))) _) (Real.exp_pos _).le
+
 /-- For `1 < n`, `shamirTargetBound r n ϱ` is strictly positive. -/
 theorem shamirTargetBound_pos {r n : ℕ} {ϱ : ℝ} (hn : 1 < n) : 0 < shamirTargetBound r n ϱ :=
   mul_pos (Real.rpow_pos_of_pos (mul_pos (Real.exp_pos _) (Real.log_pos (by exact_mod_cast hn))) _)
     (Real.exp_pos _)
+
 /-- For `1 < n`, `shamirTargetBound r n ϱ` is antitone in `ϱ`. -/
 theorem shamirTargetBound_anti_rho {r n : ℕ} {ϱ₁ ϱ₂ : ℝ} (hn : 1 < n) (h : ϱ₁ ≤ ϱ₂) :
     shamirTargetBound r n ϱ₂ ≤ shamirTargetBound r n ϱ₁ :=
@@ -719,6 +779,7 @@ theorem exists_mem_mEdgeFinset_forall_div_le_degree {r : ℕ} {V : Type*} [Finty
   rw [H.sum_degree_eq_mul_card_edges, mem_mEdgeFinset_iff.mp hHmem, sum_const, card_univ,
     smul_eq_mul] at hsum_lt
   exact absurd (hsum_lt.trans_le (Nat.mul_div_le (r * m) (Fintype.card V))) (lt_irrefl _)
+
 /-- **Strict positivity of minimum-degree conditioning**: when `1 ≤ r`, `V` is nonempty and finite,
 `m ≤ (Fintype.card V).choose r`, and `δ v ≤ r * m / Fintype.card V` for every `v : V`,
 `0 < uniformProb r V m (MinDegreeAtLeast δ)`. -/
@@ -732,6 +793,7 @@ theorem uniformProb_minDegreeAtLeast_pos {r : ℕ} {V : Type*} [Fintype V] [Deci
   exact div_pos (Nat.cast_pos.mpr (card_pos.mpr ⟨H, mem_filter.mpr ⟨hHm,
     minDegreeAtLeast_iff.mpr fun v ↦ (hδ v).trans (hHdeg.trans (H.minDegree_le_degree v))⟩⟩))
     (Nat.cast_pos.mpr (card_pos.mpr ⟨H, hHm⟩))
+
 /-- **Handshaking vanishing obstruction**: if `r * m < ∑ v : V, δ v`, then no `m`-edge `r`-uniform
 hypergraph on `V` satisfies `MinDegreeAtLeast δ`, so `uniformProb r V m (MinDegreeAtLeast δ) = 0`.
 -/
@@ -755,10 +817,12 @@ theorem mEdgeFinset_one_card_eq_singleton_complete (V : Type*) [Fintype V] :
     rw [card_mEdgeFinset, Nat.choose_one_right, Nat.choose_self] :
       #(mEdgeFinset 1 V (Fintype.card V)) = 1)
   exact mem_singleton.mp (hH₀ ▸ hmem) ▸ hH₀
+
 /-- Every vertex in `complete 1 V` has degree `1`. -/
 @[simp] theorem degree_complete_one {V : Type*} [Fintype V] [DecidableEq V] (v : V) :
     (complete 1 V).degree v = 1 := by
   rw [degree_complete le_rfl v, Nat.sub_self, Nat.choose_zero_right]
+
 /-- Unconditional rank-one base case for `uniformProb`: when `∀ v : V, δ v ≤ 1`,
 `uniformProb 1 V (Fintype.card V) (MinDegreeAtLeast δ) = 1`. -/
 theorem uniformProb_one_card_minDegreeAtLeast_eq_one {V : Type*} [Fintype V] [DecidableEq V]
@@ -767,6 +831,7 @@ theorem uniformProb_one_card_minDegreeAtLeast_eq_one {V : Type*} [Fintype V] [De
   classical
   simp [uniformProb_eq_div, mEdgeFinset_one_card_eq_singleton_complete, filter_singleton,
     minDegreeAtLeast_iff, hδ]
+
 /-- Unconditional rank-one base case for `uniformCondProb`: when `∀ v : V, δ v ≤ 1`, conditioning
 `mEdgeFinset 1 V (Fintype.card V)` on `MinDegreeAtLeast δ` yields perfect-matching count `1` with
 conditional probability `1`. -/

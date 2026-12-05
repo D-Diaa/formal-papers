@@ -61,41 +61,57 @@ namespace ProbabilityTheory
 /-! ### 1. Adaptive Conformal Inference (ACI) -/
 /-- Miscoverage indicator at quantile function `Q`, conformity score `s`, and level `α`. -/
 noncomputable def aciErr (Q : ℝ → EReal) (s α : ℝ) : ℝ := if (s : EReal) ≤ Q (1 - α) then 0 else 1
+
 @[grind =] theorem aciErr_def (Q : ℝ → EReal) (s α : ℝ) :
     aciErr Q s α = if (s : EReal) ≤ Q (1 - α) then 0 else 1 := rfl
+
 alias aciErr_apply := aciErr_def
+
 theorem aciErr_of_neg {Q : ℝ → EReal} (hQ : ∀ x > 1, Q x = ⊤) (s : ℝ) {α : ℝ} (hα : α < 0) :
     aciErr Q s α = 0 := by rw [aciErr_apply, hQ (1 - α) (by linarith)]; simp
+
 theorem aciErr_of_one_lt {Q : ℝ → EReal} (hQ : ∀ x < 0, Q x = ⊥) (s : ℝ) {α : ℝ} (hα : 1 < α) :
     aciErr Q s α = 1 := by rw [aciErr_apply, hQ (1 - α) (by linarith)]; simp [EReal.coe_ne_bot]
+
 theorem aciErr_eq_zero_or_one (Q : ℝ → EReal) (s α : ℝ) :
     aciErr Q s α = 0 ∨ aciErr Q s α = 1 := by rw [aciErr_apply]; split_ifs <;> simp
+
 private lemma aciErr_nonneg (Q : ℝ → EReal) (s α : ℝ) : 0 ≤ aciErr Q s α := by
   rcases aciErr_eq_zero_or_one Q s α with h | h <;> rw [h]; norm_num
+
 private lemma aciErr_le_one (Q : ℝ → EReal) (s α : ℝ) : aciErr Q s α ≤ 1 := by
   rcases aciErr_eq_zero_or_one Q s α with h | h <;> rw [h]; norm_num
+
 /-- One-step ACI level update `α_t + γ * (α - aciErr Q s α_t)`. -/
 noncomputable def aciStep (α γ : ℝ) (Q : ℝ → EReal) (s α_t : ℝ) : ℝ :=
   α_t + γ * (α - aciErr Q s α_t)
+
 @[simp, grind =] theorem aciStep_def (α γ : ℝ) (Q : ℝ → EReal) (s α_t : ℝ) :
     aciStep α γ Q s α_t = α_t + γ * (α - aciErr Q s α_t) := rfl
+
 alias aciStep_apply := aciStep_def
+
 /-- Adaptive Conformal Inference (`ACI`) level trajectory starting at `α₀`. -/
 noncomputable def aciLevel (α γ α₀ : ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ) : ℕ → ℝ
   | 0 => α₀
   | t + 1 => aciLevel α γ α₀ Q s t + γ * (α - aciErr (Q t) (s t) (aciLevel α γ α₀ Q s t))
+
 theorem aciLevel_def (α γ α₀ : ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ) (t : ℕ) :
     aciLevel α γ α₀ Q s t = match t with
       | 0 => α₀
       | k + 1 => aciLevel α γ α₀ Q s k + γ * (α - aciErr (Q k) (s k) (aciLevel α γ α₀ Q s k)) := by
   cases t <;> rfl
+
 @[simp, grind =] theorem aciLevel_zero (α γ α₀ : ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ) :
     aciLevel α γ α₀ Q s 0 = α₀ := rfl
+
 @[simp, grind =] theorem aciLevel_succ (α γ α₀ : ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ) (t : ℕ) :
     aciLevel α γ α₀ Q s (t + 1) =
       aciLevel α γ α₀ Q s t + γ * (α - aciErr (Q t) (s t) (aciLevel α γ α₀ Q s t)) := rfl
+
 theorem aciLevel_succ_eq_aciStep (α γ α₀ : ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ) (t : ℕ) :
     aciLevel α γ α₀ Q s (t + 1) = aciStep α γ (Q t) (s t) (aciLevel α γ α₀ Q s t) := rfl
+
 /-- **Gibbs–Candès (2021) boundedness**: `aciLevel` remains in `[-γ, 1 + γ]`. -/
 theorem aciLevel_mem_Icc {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ}
     (hα : α ∈ Icc (0 : ℝ) 1) (hγ : 0 ≤ γ) (hα₀ : α₀ ∈ Icc (-γ) (1 + γ))
@@ -111,6 +127,7 @@ theorem aciLevel_mem_Icc {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {s : �
         exact ⟨by nlinarith [hα.1], by nlinarith [hα.2, ih.2]⟩
       · exact ⟨by nlinarith [hα.1, aciErr_le_one (Q t) (s t) a],
           by nlinarith [hα.2, aciErr_nonneg (Q t) (s t) a]⟩
+
 /-- Finite-horizon **ACI coverage deviation bound**. -/
 theorem abs_mean_aciErr_sub_le {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ}
     (hα : α ∈ Icc (0 : ℝ) 1) (hγ : 0 < γ) (hα₀ : α₀ ∈ Icc (-γ) (1 + γ))
@@ -135,6 +152,7 @@ theorem abs_mean_aciErr_sub_le {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {
   rw [hmean, abs_div, abs_of_pos (mul_pos hNp hγ)]
   exact div_le_div_of_nonneg_right (abs_le.mpr ⟨by linarith [hmem.2, le_max_right α₀ (1 - α₀)],
     by linarith [hmem.1, le_max_left α₀ (1 - α₀)]⟩) (mul_pos hNp hγ).le
+
 /-- Asymptotic **ACI empirical coverage convergence**. -/
 theorem tendsto_mean_aciErr {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ}
     (hα : α ∈ Icc (0 : ℝ) 1) (hγ : 0 < γ) (hα₀ : α₀ ∈ Icc (-γ) (1 + γ))
@@ -147,17 +165,22 @@ theorem tendsto_mean_aciErr {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {s :
   exact tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero'
     (Eventually.of_forall fun _ ↦ norm_nonneg _) (eventually_atTop.mpr ⟨1, fun N hN ↦ by
       simpa only [Real.norm_eq_abs] using abs_mean_aciErr_sub_le hα hγ hα₀ hQ_bot hQ_top hN⟩) hC)
+
 /-! ### 3. Dynamically Tuned Adaptive Conformal Inference (DtACI) -/
+
 /-- Pinned threshold `β_t = sup {β ∈ [0, 1] | y ≤ Q(1 - β)}`. -/
 noncomputable def dtaciPinnedBeta (Q : ℝ → EReal) (y : ℝ) : ℝ :=
   sSup {β ∈ Icc (0 : ℝ) 1 | (y : EReal) ≤ Q (1 - β)}
+
 theorem dtaciPinnedBeta_def (Q : ℝ → EReal) (y : ℝ) :
     dtaciPinnedBeta Q y = sSup {β ∈ Icc (0 : ℝ) 1 | (y : EReal) ≤ Q (1 - β)} := rfl
+
 theorem dtaciPinnedBeta_mem_Icc (Q : ℝ → EReal) (y : ℝ) : dtaciPinnedBeta Q y ∈ Icc (0 : ℝ) 1 := by
   let S : Set ℝ := {β ∈ Icc (0 : ℝ) 1 | (y : EReal) ≤ Q (1 - β)}
   change sSup S ∈ Icc (0 : ℝ) 1; rcases S.eq_empty_or_nonempty with h_emp | ⟨β₀, hβ₀⟩
   · simp [h_emp]
   · exact ⟨hβ₀.1.1.trans (le_csSup ⟨1, fun _ h ↦ h.1.2⟩ hβ₀), csSup_le ⟨β₀, hβ₀⟩ fun _ h ↦ h.1.2⟩
+
 theorem aciErr_eq_zero_of_lt_dtaciPinnedBeta {Q : ℝ → EReal} (hQ_mono : Monotone Q)
     (hQ_top : ∀ x > 1, Q x = ⊤) {y α : ℝ} (hα : α < dtaciPinnedBeta Q y) : aciErr Q y α = 0 := by
   rcases lt_or_ge α 0 with hlt | hge
@@ -171,6 +194,7 @@ theorem aciErr_eq_zero_of_lt_dtaciPinnedBeta {Q : ℝ → EReal} (hQ_mono : Mono
     obtain ⟨β, hβS, hαβ⟩ := exists_lt_of_lt_csSup hne hα
     have hle : (y : EReal) ≤ Q (1 - α) := hβS.2.trans (hQ_mono (by linarith))
     simp [aciErr_apply, hle]
+
 theorem aciErr_eq_one_of_dtaciPinnedBeta_lt {Q : ℝ → EReal} (hQ_bot : ∀ x < 0, Q x = ⊥)
     {y α : ℝ} (hα : dtaciPinnedBeta Q y < α) : aciErr Q y α = 1 := by
   have h0 : 0 ≤ dtaciPinnedBeta Q y := (dtaciPinnedBeta_mem_Icc Q y).1
@@ -181,6 +205,7 @@ theorem aciErr_eq_one_of_dtaciPinnedBeta_lt {Q : ℝ → EReal} (hQ_bot : ∀ x 
         BddAbove {β ∈ Icc (0 : ℝ) 1 | (y : EReal) ≤ Q (1 - β)}) ⟨⟨h0.trans hα.le, hle⟩, hleQ⟩
       linarith
     simp [aciErr_apply, hnot]
+
 /-- Pinball-loss subgradient inequality with `dtaciPinnedBeta (Q t) (s t)` and `aciErr`. -/
 theorem pinballLoss_sub_le_aciErr {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ} (t : ℕ)
     (hQ_mono : Monotone (Q t)) (hQ_bot : ∀ x < 0, Q t x = ⊥) (hQ_top : ∀ x > 1, Q t x = ⊤)
@@ -195,83 +220,115 @@ section
 variable {k : ℕ} (α : ℝ) (γ α₀ w₀ : Fin k → ℝ) (η σ : ℕ → ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ)
 /-- Level `aciLevel α (γ j) (α₀ j) Q s t` of DtACI expert `j` at step `t`. -/
 noncomputable def dtaciExpertLevel (t : ℕ) (j : Fin k) : ℝ := aciLevel α (γ j) (α₀ j) Q s t
+
 @[grind =] theorem dtaciExpertLevel_def (t : ℕ) (j : Fin k) :
     dtaciExpertLevel α γ α₀ Q s t j = aciLevel α (γ j) (α₀ j) Q s t := rfl
+
 alias dtaciExpertLevel_apply := dtaciExpertLevel_def
+
 /-- Realized miscoverage error of expert `J t` at step `t`. -/
 noncomputable def dtaciSampleErr (J : ℕ → Fin k) (t : ℕ) : ℝ :=
   aciErr (Q t) (s t) (dtaciExpertLevel α γ α₀ Q s t (J t))
+
 @[grind =] theorem dtaciSampleErr_def (J : ℕ → Fin k) (t : ℕ) :
     dtaciSampleErr α γ α₀ Q s J t = aciErr (Q t) (s t) (dtaciExpertLevel α γ α₀ Q s t (J t)) := rfl
+
 alias dtaciSampleErr_apply := dtaciSampleErr_def
+
 /-- DtACI expert weight `w_t^j` with initial `w₀` and Fixed-Share mixing `σ`. -/
 noncomputable def dtaciWeight : ℕ → Fin k → ℝ
   | 0, j => w₀ j
   | t + 1, j => let tw : Fin k → ℝ := fun i ↦ dtaciWeight t i * Real.exp (-η t * pinballLoss α
       (dtaciPinnedBeta (Q t) (s t)) (dtaciExpertLevel α γ α₀ Q s t i))
     (1 - σ t) * tw j + (σ t / (k : ℝ)) * ∑ i : Fin k, tw i
+
 /-- Unnormalized exponentially reweighted DtACI expert weight `w̃_t^j`. -/
 noncomputable def dtaciTildeWeight (t : ℕ) (j : Fin k) : ℝ := dtaciWeight α γ α₀ w₀ η σ Q s t j *
   Real.exp (-η t * pinballLoss α (dtaciPinnedBeta (Q t) (s t)) (dtaciExpertLevel α γ α₀ Q s t j))
+
 @[grind =] theorem dtaciTildeWeight_def (t : ℕ) (j : Fin k) :
     dtaciTildeWeight α γ α₀ w₀ η σ Q s t j = dtaciWeight α γ α₀ w₀ η σ Q s t j *
       Real.exp (-η t * pinballLoss α (dtaciPinnedBeta (Q t) (s t))
         (dtaciExpertLevel α γ α₀ Q s t j)) := rfl
+
 alias dtaciTildeWeight_apply := dtaciTildeWeight_def
+
 theorem dtaciWeight_def (t : ℕ) (j : Fin k) : dtaciWeight α γ α₀ w₀ η σ Q s t j = match t with
     | 0 => w₀ j | n + 1 => (1 - σ n) * dtaciTildeWeight α γ α₀ w₀ η σ Q s n j +
         (σ n / (k : ℝ)) * ∑ i : Fin k, dtaciTildeWeight α γ α₀ w₀ η σ Q s n i := by cases t <;> rfl
+
 @[simp, grind =] theorem dtaciWeight_zero (j : Fin k) :
     dtaciWeight α γ α₀ w₀ η σ Q s 0 j = w₀ j := rfl
+
 @[simp, grind =] theorem dtaciWeight_succ (t : ℕ) (j : Fin k) :
     dtaciWeight α γ α₀ w₀ η σ Q s (t + 1) j = (1 - σ t) * dtaciTildeWeight α γ α₀ w₀ η σ Q s t j +
       (σ t / (k : ℝ)) * ∑ i : Fin k, dtaciTildeWeight α γ α₀ w₀ η σ Q s t i := rfl
+
 /-- Normalized DtACI aggregation probability `p_t^j = w_t^j / ∑_i w_t^i`. -/
 noncomputable def dtaciProb (t : ℕ) (j : Fin k) : ℝ :=
   dtaciWeight α γ α₀ w₀ η σ Q s t j / ∑ i : Fin k, dtaciWeight α γ α₀ w₀ η σ Q s t i
+
 @[grind =] theorem dtaciProb_def (t : ℕ) (j : Fin k) : dtaciProb α γ α₀ w₀ η σ Q s t j =
     dtaciWeight α γ α₀ w₀ η σ Q s t j / ∑ i : Fin k, dtaciWeight α γ α₀ w₀ η σ Q s t i := rfl
+
 alias dtaciProb_apply := dtaciProb_def
+
 /-- Normalized exponentially reweighted DtACI probability `p̃_t^j`. -/
 noncomputable def dtaciTildeProb (t : ℕ) (j : Fin k) : ℝ :=
   dtaciTildeWeight α γ α₀ w₀ η σ Q s t j / ∑ i : Fin k, dtaciTildeWeight α γ α₀ w₀ η σ Q s t i
+
 @[grind =] theorem dtaciTildeProb_def (t : ℕ) (j : Fin k) : dtaciTildeProb α γ α₀ w₀ η σ Q s t j =
     dtaciTildeWeight α γ α₀ w₀ η σ Q s t j /
       ∑ i : Fin k, dtaciTildeWeight α γ α₀ w₀ η σ Q s t i := rfl
+
 alias dtaciTildeProb_apply := dtaciTildeProb_def
+
 /-- Expected DtACI miscoverage error `∑_j p_t^j err_t^j` at step `t`. -/
 noncomputable def dtaciExpectedErr (t : ℕ) : ℝ := ∑ j : Fin k,
   dtaciProb α γ α₀ w₀ η σ Q s t j * aciErr (Q t) (s t) (dtaciExpertLevel α γ α₀ Q s t j)
+
 @[grind =] theorem dtaciExpectedErr_def (t : ℕ) :
     dtaciExpectedErr α γ α₀ w₀ η σ Q s t = ∑ j : Fin k,
       dtaciProb α γ α₀ w₀ η σ Q s t j * aciErr (Q t) (s t) (dtaciExpertLevel α γ α₀ Q s t j) := rfl
+
 alias dtaciExpectedErr_apply := dtaciExpectedErr_def
+
 /-- Expected DtACI pinball loss `∑_j p_t^j ℓ_α(β_t, α_t^j)` at step `t`. -/
 noncomputable def dtaciExpectedLoss (t : ℕ) : ℝ := ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j *
   pinballLoss α (dtaciPinnedBeta (Q t) (s t)) (dtaciExpertLevel α γ α₀ Q s t j)
+
 @[grind =] theorem dtaciExpectedLoss_def (t : ℕ) : dtaciExpectedLoss α γ α₀ w₀ η σ Q s t =
     ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j *
       pinballLoss α (dtaciPinnedBeta (Q t) (s t)) (dtaciExpertLevel α γ α₀ Q s t j) := rfl
+
 alias dtaciExpectedLoss_apply := dtaciExpectedLoss_def
+
 /-- Expected DtACI squared pinball loss `∑_j p_t^j ℓ_α(β_t, α_t^j)^2` at step `t`. -/
 noncomputable def dtaciExpectedLossSq (t : ℕ) : ℝ := ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j *
   (pinballLoss α (dtaciPinnedBeta (Q t) (s t)) (dtaciExpertLevel α γ α₀ Q s t j)) ^ 2
+
 @[grind =] theorem dtaciExpectedLossSq_def (t : ℕ) : dtaciExpectedLossSq α γ α₀ w₀ η σ Q s t =
     ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j *
       (pinballLoss α (dtaciPinnedBeta (Q t) (s t)) (dtaciExpertLevel α γ α₀ Q s t j)) ^ 2 := rfl
+
 alias dtaciExpectedLossSq_apply := dtaciExpectedLossSq_def
+
 /-- Weighted inverse-step-size level `α̃_t = ∑_j p_t^j α_t^j / γ_j` for telescoping. -/
 noncomputable def dtaciTildeAlpha (t : ℕ) : ℝ :=
   ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j * (dtaciExpertLevel α γ α₀ Q s t j / γ j)
+
 theorem dtaciTildeAlpha_def (t : ℕ) : dtaciTildeAlpha α γ α₀ w₀ η σ Q s t =
     ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j * (dtaciExpertLevel α γ α₀ Q s t j / γ j) := rfl
+
 /-- Stepwise weight-drift remainder `R_t = ∑_j (p_{t+1}^j - p_t^j) α_{t+1}^j / γ_j`. -/
 noncomputable def dtaciRemainder (t : ℕ) : ℝ :=
   ∑ j : Fin k, (dtaciProb α γ α₀ w₀ η σ Q s (t + 1) j - dtaciProb α γ α₀ w₀ η σ Q s t j) *
     (dtaciExpertLevel α γ α₀ Q s (t + 1) j / γ j)
+
 theorem dtaciRemainder_def (t : ℕ) : dtaciRemainder α γ α₀ w₀ η σ Q s t = ∑ j : Fin k,
     (dtaciProb α γ α₀ w₀ η σ Q s (t + 1) j - dtaciProb α γ α₀ w₀ η σ Q s t j) *
       (dtaciExpertLevel α γ α₀ Q s (t + 1) j / γ j) := rfl
+
 theorem dtaciExpertLevel_mem_Icc {α : ℝ} {γ α₀ : Fin k → ℝ} {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ}
     (hα : α ∈ Icc (0 : ℝ) 1) (hγ : ∀ j, 0 ≤ γ j) (hα₀ : ∀ j, α₀ j ∈ Icc (-γ j) (1 + γ j))
     (hQ_bot : ∀ t, ∀ x < 0, Q t x = ⊥) (hQ_top : ∀ t, ∀ x > 1, Q t x = ⊤) (t : ℕ) (j : Fin k) :
@@ -296,40 +353,51 @@ theorem dtaciWeight_pos (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (
         (mul_nonneg (div_nonneg (hσ t).1 hk.le) hs.le)
     · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr (hσ t).2) (ht j).le)
         (mul_pos (div_pos hp hk) hs)
+
 theorem dtaciTildeWeight_pos (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ)
     (j : Fin k) : 0 < dtaciTildeWeight α γ α₀ w₀ η σ Q s t j :=
   mul_pos (dtaciWeight_pos hw₀ hσ t j) (Real.exp_pos _)
+
 theorem sum_dtaciWeight_pos (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ) :
     0 < ∑ j : Fin k, dtaciWeight α γ α₀ w₀ η σ Q s t j :=
   Finset.sum_pos (fun j _ ↦ dtaciWeight_pos hw₀ hσ t j) Finset.univ_nonempty
+
 theorem sum_dtaciTildeWeight_pos (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ) :
     0 < ∑ j : Fin k, dtaciTildeWeight α γ α₀ w₀ η σ Q s t j :=
   Finset.sum_pos (fun j _ ↦ dtaciTildeWeight_pos hw₀ hσ t j) Finset.univ_nonempty
+
 theorem sum_dtaciWeight_succ (α : ℝ) (γ α₀ w₀ : Fin k → ℝ) (η σ : ℕ → ℝ) (Q : ℕ → ℝ → EReal)
     (s : ℕ → ℝ) (t : ℕ) : ∑ j : Fin k, dtaciWeight α γ α₀ w₀ η σ Q s (t + 1) j =
       ∑ i : Fin k, dtaciTildeWeight α γ α₀ w₀ η σ Q s t i := by
   have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne k)
   simp_rw [dtaciWeight_succ, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; field_simp [hk]; ring
+
 theorem dtaciProb_pos (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ)
     (j : Fin k) : 0 < dtaciProb α γ α₀ w₀ η σ Q s t j :=
   div_pos (dtaciWeight_pos hw₀ hσ t j) (sum_dtaciWeight_pos hw₀ hσ t)
+
 theorem dtaciProb_nonneg (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ)
     (j : Fin k) : 0 ≤ dtaciProb α γ α₀ w₀ η σ Q s t j := (dtaciProb_pos hw₀ hσ t j).le
+
 @[simp] theorem sum_dtaciProb_eq_one (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1)
     (t : ℕ) : ∑ j : Fin k, dtaciProb α γ α₀ w₀ η σ Q s t j = 1 := by
   simp_rw [dtaciProb_apply, ← Finset.sum_div]; exact div_self (sum_dtaciWeight_pos hw₀ hσ t).ne'
+
 theorem dtaciProb_le_one (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ)
     (j : Fin k) : dtaciProb α γ α₀ w₀ η σ Q s t j ≤ 1 :=
   (Finset.single_le_sum (f := fun i ↦ dtaciProb α γ α₀ w₀ η σ Q s t i) (fun i _ ↦
     dtaciProb_nonneg hw₀ hσ t i) (Finset.mem_univ j)).trans_eq (sum_dtaciProb_eq_one hw₀ hσ t)
+
 theorem dtaciTildeProb_nonneg (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ)
     (j : Fin k) : 0 ≤ dtaciTildeProb α γ α₀ w₀ η σ Q s t j :=
   div_nonneg (dtaciTildeWeight_pos hw₀ hσ t j).le (sum_dtaciTildeWeight_pos hw₀ hσ t).le
+
 @[simp] theorem sum_dtaciTildeProb_eq_one (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1)
     (t : ℕ) : ∑ j : Fin k, dtaciTildeProb α γ α₀ w₀ η σ Q s t j = 1 := by
   simp_rw [dtaciTildeProb_apply, ← Finset.sum_div]
   exact div_self (sum_dtaciTildeWeight_pos hw₀ hσ t).ne'
+
 theorem dtaciProb_succ_eq (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1) (t : ℕ)
     (j : Fin k) : dtaciProb α γ α₀ w₀ η σ Q s (t + 1) j =
       (1 - σ t) * dtaciTildeProb α γ α₀ w₀ η σ Q s t j + σ t / (k : ℝ) := by
@@ -337,6 +405,7 @@ theorem dtaciProb_succ_eq (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc
     hw₀ hσ t).ne'
   rw [dtaciProb_apply, dtaciWeight_succ, sum_dtaciWeight_succ, dtaciTildeProb_apply]
   field_simp [hs]
+
 /-- Fixed-Share exploration floor: `σ_t / k ≤ p_{t+1, j}` whenever `σ_t ∈ [0, 1]`. -/
 theorem dtaciProb_ge_sigma_div (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1)
     (t : ℕ) (j : Fin k) : σ t / (k : ℝ) ≤ dtaciProb α γ α₀ w₀ η σ Q s (t + 1) j := by
@@ -362,6 +431,7 @@ private lemma dtaciTildeProb_eq_div_Z {α : ℝ} {γ α₀ w₀ : Fin k → ℝ}
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by field_simp [hW]
   rw [dtaciTildeProb_apply, dtaciTildeWeight_apply, dtaciProb_apply, hZe]; field_simp [hW, hZ.ne']
   rfl
+
 /-- Exact telescoping decomposition for the cumulative DtACI coverage deviation. -/
 theorem sum_dtaciExpectedErr_sub_eq {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ} (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1)
@@ -387,6 +457,7 @@ theorem sum_dtaciExpectedErr_sub_eq {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {
     rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]; rfl
   simp_rw [hstep, Finset.sum_add_distrib,
     Finset.sum_range_sub' (fun t ↦ dtaciTildeAlpha α γ α₀ w₀ η σ Q s t) N]
+
 /-- Uniform bound on `|dtaciTildeAlpha 0 - dtaciTildeAlpha N|` for levels in `[-B, 1 + B]`. -/
 theorem abs_dtaciTildeAlpha_sub_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ} (hw₀ : ∀ j, 0 < w₀ j) (hσ : ∀ t, σ t ∈ Icc (0 : ℝ) 1)
@@ -415,12 +486,15 @@ theorem abs_dtaciTildeAlpha_sub_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {�
   have hm0 := hmem 0 h0; have hmN := hmem N hN; rw [abs_le]
   have hd : (1 + 2 * B) / γ_min = (1 + B) / γ_min - (-B / γ_min) := by ring
   exact ⟨by linarith [hm0.1, hmN.2], by linarith [hm0.2, hmN.1]⟩
+
 private lemma one_sub_exp_neg_le (u : ℝ) : 1 - Real.exp (-u) ≤ u := by
   linarith [Real.add_one_le_exp (-u)]
+
 private lemma exp_sub_one_le_mul_exp (u : ℝ) : Real.exp u - 1 ≤ u * Real.exp u := by
   have h := mul_le_mul_of_nonneg_right (one_sub_exp_neg_le u) (Real.exp_pos u).le
   have he : Real.exp (-u) * Real.exp u = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   linarith
+
 /-- Stepwise bound on `|dtaciRemainder t|` when levels lie in `[-B, 1 + B]`. -/
 theorem abs_dtaciRemainder_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ} (hα : α ∈ Icc (0 : ℝ) 1) (hw₀ : ∀ j, 0 < w₀ j)
@@ -505,6 +579,7 @@ theorem abs_dtaciRemainder_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ 
           (div_nonneg (by linarith) hγp.le)
     _ = ((1 + B) ^ 2 / γ_min) * η t * Real.exp (η t * (1 + B)) +
           2 * ((1 + B) / γ_min) * σ t := by ring
+
 /-- Finite-horizon expected miscoverage bound for Dynamically-tuned Adaptive Conformal Inference
 (DtACI) in terms of the initial/terminal surrogate gap, exponential-weights learning rates, and
 uniform mixing rates. -/
@@ -547,6 +622,7 @@ theorem dtaci_expectedErr_bound {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η �
     (inv_nonneg.mpr hNp.le)).trans_eq ?_
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   field_simp [hNp.ne', hγp.ne']; ring
+
 private lemma tendsto_inv_mul_sum_range_zero_of_tendsto_zero {a : ℕ → ℝ}
     (ha : Tendsto a atTop (𝓝 0)) :
     Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ t ∈ Finset.range N, a t) atTop (𝓝 0) := by
@@ -560,6 +636,7 @@ private lemma tendsto_inv_mul_sum_range_zero_of_tendsto_zero {a : ℕ → ℝ}
       (fun l hl ↦ by rw [Finset.mem_Icc] at hl; rw [Finset.mem_range]; omega)
       (fun t ht ↦ by rw [Finset.mem_range] at ht; rw [Finset.mem_Icc]; omega)
       (fun l hl ↦ by rw [Finset.mem_Icc] at hl; omega) (fun _ _ ↦ by omega) (fun _ _ ↦ rfl)
+
 /-- Asymptotic **DtACI expected coverage convergence**. -/
 theorem tendsto_mean_dtaciExpectedErr {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ} (hα : α ∈ Icc (0 : ℝ) 1) (hγ : ∀ j, 0 < γ j)
@@ -589,6 +666,7 @@ theorem tendsto_mean_dtaciExpectedErr {α : ℝ} {γ α₀ w₀ : Fin k → ℝ}
     (Eventually.of_forall fun _ ↦ norm_nonneg _) (eventually_atTop.mpr ⟨1, fun N hN ↦ by
       simpa only [Real.norm_eq_abs] using
         dtaci_expectedErr_bound hN hα hγ hα₀ hw₀ hη hσ hQ_bot hQ_top⟩) hlim)
+
 /-- Almost-sure **DtACI empirical coverage convergence** via Azuma–Hoeffding + Borel–Cantelli. -/
 theorem ae_tendsto_mean_dtaciSampleErr {Ω : Type*} {m₀ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] (ℱ : Filtration ℕ m₀)
@@ -668,6 +746,7 @@ theorem ae_tendsto_mean_dtaciSampleErr {Ω : Type*} {m₀ : MeasurableSpace Ω}
   exact (by simpa using hω0.add h_exp_lim : Tendsto (fun N : ℕ ↦
     (N : ℝ)⁻¹ * ∑ t ∈ Finset.range N, D t ω + (N : ℝ)⁻¹ * ∑ t ∈ Finset.range N, μ t ω)
     atTop (𝓝 α)).congr fun N ↦ (h_sum_eq N).symm
+
 private lemma exp_neg_le_one_sub_add_half_sq {u : ℝ} (hu : 0 ≤ u) :
     Real.exp (-u) ≤ 1 - u + u ^ 2 / 2 := by
   let g : ℝ → ℝ := fun x ↦ 1 - x + x ^ 2 / 2 - Real.exp (-x)
@@ -683,10 +762,12 @@ private lemma exp_neg_le_one_sub_add_half_sq {u : ℝ} (hu : 0 ≤ u) :
       rw [hd.deriv]; linarith [Real.add_one_le_exp (-x)]
   have hle := hmono (by simp : (0 : ℝ) ∈ Ici 0) hu hu
   dsimp only [g] at hle; linarith [show (1 : ℝ) - 0 + 0 ^ 2 / 2 - Real.exp (-0) = 0 by simp]
+
 private lemma sum_Ico_sub (f : ℕ → ℝ) {r s : ℕ} (hrs : r ≤ s) :
     ∑ t ∈ Finset.Ico r s, (f (t + 1) - f t) = f s - f r := by
   induction s, hrs using Nat.le_induction with | base => simp | succ s' hs' ih =>
     rw [Finset.sum_Ico_succ_top hs', ih]; ring
+
 /-- **Fixed-Share second-order Hedge regret** on `Finset.Ico r s` against expert `j`. -/
 theorem dtaci_fixedShare_regret_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s_seq : ℕ → ℝ} {r s : ℕ} (hrs : r < s)
@@ -756,6 +837,7 @@ theorem dtaci_fixedShare_regret_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {�
     linarith
   refine (hdiv.trans (div_le_div_of_nonneg_right hnum hη₀.le)).trans_eq ?_
   field_simp [hη₀.ne']; ring
+
 /-- Single-expert **ACI online gradient descent dynamic regret bound**. -/
 theorem aci_ogd_dynamic_regret_le {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal} {s_seq αStar : ℕ → ℝ}
     {r s : ℕ} (hrs : r < s) (hα : α ∈ Icc (0 : ℝ) 1) (hγ : 0 < γ)
@@ -822,6 +904,7 @@ theorem aci_ogd_dynamic_regret_le {α γ α₀ : ℝ} {Q : ℕ → ℝ → EReal
         (2 * γ) := div_le_div_of_nonneg_right
     (by linarith [hrb, hsh, sq_nonneg (a s - αStar (s - 1))]) (by positivity)
   exact (hsum.trans (add_le_add hdiv le_rfl)).trans_eq (by field_simp [hγ.ne'])
+
 /-- Exploration floor at the interval start `r` for `σ _ = 1 / (2 * (s - r))`. -/
 theorem dtaciProb_ge_inv_two_mul {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s_seq : ℕ → ℝ} {r s : ℕ} (hrs : r < s)
@@ -841,6 +924,7 @@ theorem dtaciProb_ge_inv_two_mul {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η 
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [dtaciProb_apply, dtaciWeight_zero, hsum, div_mul_cancel_right₀ (hw₀ j).ne', ← one_div,
       one_div_le_one_div (by positivity) hkp]; nlinarith
+
 /-- Existence of a fixed-point constant learning rate `η₀ ≥ 0` on `Finset.Ico r s`. -/
 theorem exists_dtaci_optimal_eta {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {Q : ℕ → ℝ → EReal}
     {s_seq : ℕ → ℝ} {r s : ℕ} (hrs : r < s) (hw₀ : ∀ j, 0 < w₀ j) :
@@ -905,6 +989,7 @@ theorem exists_dtaci_optimal_eta {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {Q :
       linarith [Real.sqrt_le_sqrt (div_le_div_of_nonneg_left hC.le (mul_pos hpm hℓ) (hSg M))]
     obtain ⟨η₀, hm, he⟩ := intermediate_value_Icc' (Real.sqrt_nonneg _) hgc ⟨hgM, by simp [g]⟩
     exact ⟨η₀, hm.1, by linarith⟩
+
 private lemma dtaci_grid_choose (γ : Fin k → ℝ) (hγ_pos : ∀ j, 0 < γ j)
     (hγ_rat : ∀ (j : ℕ) (hj : j + 1 < k), γ ⟨j + 1, hj⟩ / γ ⟨j, by omega⟩ ≤ 2)
     {target : ℝ} (h_bot : γ 0 ≤ target)
@@ -929,6 +1014,7 @@ private lemma dtaci_grid_choose (γ : Fin k → ℝ) (hγ_pos : ∀ j, 0 < γ j)
       change jStar.val ≤ j₀.val at hm; dsimp [jStar] at hm; omega
     have hrat := hγ_rat j₀.val hlt; rw [Fin.eta j₀ _] at hrat
     exact ⟨jStar, hjgt.le, ((div_le_iff₀ (hγ_pos j₀)).mp hrat).trans (by linarith [hj₀.2])⟩
+
 private lemma len_mul_neg_log_one_sub_half_div_le {len : ℝ} (hlen : 1 ≤ len) :
     len * (-Real.log (1 - 1 / (2 * len))) ≤ 1 := by
   have hp : 0 < len := lt_of_lt_of_le zero_lt_one hlen
@@ -943,6 +1029,7 @@ private lemma len_mul_neg_log_one_sub_half_div_le {len : ℝ} (hlen : 1 ≤ len)
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
     linarith
   exact (mul_le_mul_of_nonneg_left (hl.trans hi) hp.le).trans_eq (mul_one_div_cancel hp.ne')
+
 private lemma dtaci_fs_sqrt_le {C S len : ℝ} (hC : 0 ≤ C) (hS : 0 < S) (hlen : 0 < len) :
     len⁻¹ * (C / Real.sqrt (C / S) + Real.sqrt (C / S) / 2 * S) ≤
       2 * Real.sqrt (C / len) * Real.sqrt (len⁻¹ * S) := by
@@ -965,6 +1052,7 @@ private lemma dtaci_fs_sqrt_le {C S len : ℝ} (hC : 0 ≤ C) (hS : 0 < S) (hlen
     _ = (3 / 2) * (len⁻¹ * Real.sqrt (C * S)) := by rw [hCe, hSe]; ring
     _ = (3 / 2) * Real.sqrt (C / len) * Real.sqrt (len⁻¹ * S) := by rw [← hsp]; ring
     _ ≤ 2 * Real.sqrt (C / len) * Real.sqrt (len⁻¹ * S) := by linarith
+
 private lemma dtaci_ogd_target_le {γ_j γ_max V len : ℝ} (hγj : 0 < γ_j) (hγ_max : γ_j ≤ γ_max)
     (hV : 0 ≤ V) (hlen : 0 < len) (hlo : Real.sqrt ((V + 1) / len) ≤ γ_j)
     (hhi : γ_j ≤ 2 * Real.sqrt ((V + 1) / len)) :
@@ -988,6 +1076,7 @@ private lemma dtaci_ogd_target_le {γ_j γ_max V len : ℝ} (hγj : 0 < γ_j) (h
     _ ≤ 4 * (1 + γ_max) ^ 2 * t := by
         have hle1 : t ≤ (1 + γ_max) ^ 2 * t := le_mul_of_one_le_left ht.le (by nlinarith)
         linarith
+
 /-- **Gibbs–Candès (2024) dynamic regret bound for DtACI**. -/
 theorem dtaci_dynamic_regret_le {α : ℝ} {γ α₀ w₀ : Fin k → ℝ} {η σ : ℕ → ℝ}
     {Q : ℕ → ℝ → EReal} {s_seq αStar : ℕ → ℝ} {r s : ℕ} (hrs : r < s)
@@ -1096,6 +1185,7 @@ private lemma unitIcc_quantile_props :
       exact EReal.coe_le_coe_iff.mpr hxy | linarith
   · have hn : ¬ x < 0 := by linarith
     simp [Q, hn, hx]
+
 /-- Non-vacuity witness for **ACI** with drifting quantile maps and oscillating scores. -/
 theorem exists_aci_convergence_witness : ∃ (α γ α₀ : ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ),
       α ∈ Icc (0 : ℝ) 1 ∧ 0 < γ ∧ α₀ ∈ Icc (-γ) (1 + γ) ∧
@@ -1128,6 +1218,7 @@ theorem exists_aci_convergence_witness : ∃ (α γ α₀ : ℝ) (Q : ℕ → �
   exact ⟨1 / 2, 1 / 4, 1 / 2, Q, s, hc.1, by norm_num, hc.2, hQm, h1,
     aciLevel_mem_Icc hc.1 (by norm_num) hc.2 hQb hQt,
     tendsto_mean_aciErr hc.1 (by norm_num) hc.2 hQb hQt⟩
+
 /-- Non-vacuity witness for **DtACI** on 2 experts (`Fin 2`, `γ = ![0.05, 0.1]`). -/
 theorem exists_dtaci_witness :
     ∃ (α : ℝ) (γ α₀ w₀ : Fin 2 → ℝ) (η σ : ℕ → ℝ) (Q : ℕ → ℝ → EReal) (s : ℕ → ℝ),
@@ -1159,10 +1250,12 @@ theorem exists_dtaci_witness :
       (fun j ↦ ⟨by linarith [(hγ j).le, (hα₀ j).1], by linarith [(hγ j).le, (hα₀ j).2]⟩) hw₀
       (fun _ ↦ by dsimp [η]; positivity) hσ hηl hσl (fun t ↦ (unitIcc_quantile_props t).2.1)
       (fun t ↦ (unitIcc_quantile_props t).2.2)⟩
+
 private lemma aciLevel_const_err {Q : ℕ → ℝ → EReal} {s : ℕ → ℝ} {c : ℝ}
     (hc : ∀ t a, aciErr (Q t) (s t) a = c) (n : ℕ) :
     aciLevel (1 / 2) (1 / 2) (1 / 2) Q s n = 1 / 2 + (n : ℝ) * (1 / 2 * (1 / 2 - c)) := by
   induction n with | zero => simp | succ k ih => rw [aciLevel_succ, ih, hc k _]; push_cast; ring
+
 /-- Negative sharpness witness: dropping `∀ x > 1, Q t x = ⊤` or dropping `∀ x < 0, Q t x = ⊥`
 breaks `aciLevel ∈ [-γ, 1 + γ]`, even for monotone quantile maps with `α, α₀ ∈ [0, 1]`. -/
 theorem exists_unbounded_aci_counterexample :

@@ -65,11 +65,14 @@ variable {M : Type*} [MonoidWithZero M]
 /-- A subset `I ⊆ M` of a monoid with zero is a (left) *pointed ideal* if `(0 : M) ∈ I` and `I`
 is a monoid ideal (`Monoid.IsMonoidIdeal I`). -/
 def IsIdeal (I : Set M) : Prop := (0 : M) ∈ I ∧ Monoid.IsMonoidIdeal I
+
 /-- Definitional unfolding of `MonoidWithZero.IsIdeal`. -/
 theorem isIdeal_def (I : Set M) : IsIdeal I = ((0 : M) ∈ I ∧ Monoid.IsMonoidIdeal I) := rfl
+
 /-- Characterization of `MonoidWithZero.IsIdeal` via `0 ∈ I` and `Monoid.IsMonoidIdeal`. -/
 theorem isIdeal_iff_zero_mem_and_isMonoidIdeal {I : Set M} :
     IsIdeal I ↔ (0 : M) ∈ I ∧ Monoid.IsMonoidIdeal I := Iff.rfl
+
 /-- Elementwise characterization of a pointed monoid ideal `I ⊆ M`: `0 ∈ I` and left
 multiplicative absorption. -/
 @[grind =] theorem isIdeal_iff {I : Set M} :
@@ -80,21 +83,27 @@ namespace IsIdeal
 
 /-- Zero belongs to every pointed monoid ideal. -/
 theorem zero_mem {I : Set M} (hI : IsIdeal I) : (0 : M) ∈ I := hI.1
+
 /-- Every pointed monoid ideal is a monoid ideal (`Monoid.IsMonoidIdeal`). -/
 theorem isMonoidIdeal {I : Set M} (hI : IsIdeal I) : Monoid.IsMonoidIdeal I := hI.2
+
 /-- Left absorption in a pointed monoid ideal. -/
 theorem mul_mem_left {I : Set M} (hI : IsIdeal I) (m : M) {x : M} (hx : x ∈ I) : m * x ∈ I :=
   hI.2.mul_mem_left m hx
+
 /-- Right absorption in a pointed monoid ideal of a commutative monoid with zero. -/
 theorem mul_mem_right {N : Type*} [CommMonoidWithZero N] {I : Set N} (hI : IsIdeal I)
     {x : N} (hx : x ∈ I) (n : N) : x * n ∈ I :=
   hI.2.mul_mem_right hx n
+
 /-- Binary unions of pointed monoid ideals are pointed monoid ideals. -/
 theorem union {I₁ I₂ : Set M} (h₁ : IsIdeal I₁) (h₂ : IsIdeal I₂) : IsIdeal (I₁ ∪ I₂) :=
   ⟨Or.inl h₁.zero_mem, h₁.isMonoidIdeal.union h₂.isMonoidIdeal⟩
+
 /-- Binary intersections of pointed monoid ideals are pointed monoid ideals. -/
 theorem inter {I₁ I₂ : Set M} (h₁ : IsIdeal I₁) (h₂ : IsIdeal I₂) : IsIdeal (I₁ ∩ I₂) :=
   ⟨⟨h₁.zero_mem, h₂.zero_mem⟩, h₁.isMonoidIdeal.inter h₂.isMonoidIdeal⟩
+
 /-- Arbitrary indexed intersections of pointed monoid ideals are pointed monoid ideals. -/
 theorem iInter {ι : Sort*} {I : ι → Set M} (h : ∀ i, IsIdeal (I i)) : IsIdeal (⋂ i, I i) :=
   ⟨Set.mem_iInter.mpr fun i ↦ (h i).zero_mem,
@@ -107,15 +116,19 @@ theorem isIdeal_singleton_zero : IsIdeal ({0} : Set M) := by
   refine ⟨Set.mem_singleton 0, Monoid.isMonoidIdeal_iff.mpr fun m _ hx ↦ ?_⟩
   rw [Set.mem_singleton_iff] at hx ⊢
   rw [hx, mul_zero]
+
 /-- The whole monoid `Set.univ ⊆ M` is a pointed monoid ideal. -/
 theorem isIdeal_univ : IsIdeal (Set.univ : Set M) :=
   ⟨Set.mem_univ 0, Monoid.isMonoidIdeal_univ⟩
+
 /-- **Non-ideal witness**: the empty set `∅` is never a pointed monoid ideal. -/
 theorem not_isIdeal_empty : ¬ IsIdeal (∅ : Set M) :=
   fun h ↦ Set.notMem_empty 0 h.zero_mem
+
 /-- **Non-ideal witness**: in any nontrivial monoid with zero `M`, `{1}` is not a pointed ideal. -/
 theorem not_isIdeal_singleton_one [Nontrivial M] : ¬ IsIdeal ({1} : Set M) :=
   fun h ↦ zero_ne_one (Set.mem_singleton_iff.mp h.zero_mem)
+
 /-- **Positive ideal witness**: in `WithZero (Multiplicative ℕ)`, `{0} ∪ {exp n | 2 ≤ n}` is a
 pointed monoid ideal. -/
 theorem isIdeal_ge_two_withZero_multiplicative_nat :
@@ -130,6 +143,7 @@ theorem isIdeal_ge_two_withZero_multiplicative_nat :
       right
       refine ⟨k + n, show 2 ≤ k + n from by omega, ?_⟩
       rw [WithZero.exp_add]
+
 /-- **Negative ideal witness**: `{1}` is not a pointed ideal of `WithZero (Multiplicative ℕ)`. -/
 theorem not_isIdeal_singleton_one_withZero_multiplicative_nat :
     ¬ IsIdeal ({1} : Set (WithZero (Multiplicative ℕ))) :=
@@ -145,15 +159,18 @@ variable {M P Q : Type*} [CommMonoidWithZero M] [CommMonoidWithZero P] [CommMono
 a pointed ideal (`IsIdeal p`), `1 ∉ p`, and `a * b ∈ p` implies `a ∈ p ∨ b ∈ p`. -/
 def IsPrimeIdeal (p : Set M) : Prop :=
   IsIdeal p ∧ (1 : M) ∉ p ∧ ∀ ⦃a b : M⦄, a * b ∈ p → a ∈ p ∨ b ∈ p
+
 /-- Definitional unfolding of `MonoidWithZero.IsPrimeIdeal`. -/
 theorem isPrimeIdeal_def (p : Set M) :
     IsPrimeIdeal p = (IsIdeal p ∧ (1 : M) ∉ p ∧ ∀ ⦃a b : M⦄, a * b ∈ p → a ∈ p ∨ b ∈ p) := rfl
+
 /-- Bridge to zero-free Kato prime ideals: `IsPrimeIdeal p` iff `(0 : M) ∈ p` and
 `Monoid.IsPrimeMonoidIdeal p`. -/
 theorem isPrimeIdeal_iff_zero_mem_and_isPrimeMonoidIdeal {p : Set M} :
     IsPrimeIdeal p ↔ (0 : M) ∈ p ∧ Monoid.IsPrimeMonoidIdeal p :=
   ⟨fun ⟨⟨h0, hI⟩, h1, hp⟩ ↦ ⟨h0, Monoid.isPrimeMonoidIdeal_iff.mpr ⟨h1, hI, hp⟩⟩,
    fun ⟨h0, hp⟩ ↦ ⟨⟨h0, hp.isMonoidIdeal⟩, hp.one_notMem, fun _ _ hab ↦ hp.mem_or_mem hab⟩⟩
+
 /-- Characterization of a pointed prime ideal `p ⊆ M`: `IsIdeal p`, `1 ∉ p`, and primality
 `a * b ∈ p → a ∈ p ∨ b ∈ p`. -/
 @[grind =] theorem isPrimeIdeal_iff {p : Set M} :
@@ -164,31 +181,41 @@ namespace IsPrimeIdeal
 
 /-- Underlying pointed ideal property of a pointed prime ideal. -/
 theorem isIdeal {p : Set M} (hp : IsPrimeIdeal p) : IsIdeal p := hp.1
+
 /-- Zero belongs to every pointed prime ideal. -/
 theorem zero_mem {p : Set M} (hp : IsPrimeIdeal p) : (0 : M) ∈ p := hp.1.zero_mem
+
 /-- Every pointed prime ideal is a monoid ideal (`Monoid.IsMonoidIdeal`). -/
 theorem isMonoidIdeal {p : Set M} (hp : IsPrimeIdeal p) : Monoid.IsMonoidIdeal p :=
   hp.1.isMonoidIdeal
+
 /-- Every pointed prime ideal is a zero-free Kato prime monoid ideal. -/
 theorem isPrimeMonoidIdeal {p : Set M} (hp : IsPrimeIdeal p) : Monoid.IsPrimeMonoidIdeal p :=
   (isPrimeIdeal_iff_zero_mem_and_isPrimeMonoidIdeal.mp hp).2
+
 /-- `1` does not belong to any pointed prime ideal. -/
 theorem one_notMem {p : Set M} (hp : IsPrimeIdeal p) : (1 : M) ∉ p := hp.2.1
+
 /-- Left absorption in a pointed prime ideal. -/
 theorem mul_mem_left {p : Set M} (hp : IsPrimeIdeal p) (m : M) {x : M} (hx : x ∈ p) : m * x ∈ p :=
   hp.isIdeal.mul_mem_left m hx
+
 /-- Right absorption in a pointed prime ideal. -/
 theorem mul_mem_right {p : Set M} (hp : IsPrimeIdeal p) {x : M} (hx : x ∈ p) (m : M) : x * m ∈ p :=
   hp.isIdeal.mul_mem_right hx m
+
 /-- Primality disjunction `a * b ∈ p → a ∈ p ∨ b ∈ p`. -/
 theorem mem_or_mem {p : Set M} (hp : IsPrimeIdeal p) {a b : M} (hab : a * b ∈ p) : a ∈ p ∨ b ∈ p :=
   hp.2.2 hab
+
 /-- Units of `M` never belong to any pointed prime ideal of `M`. -/
 theorem notMem_of_isUnit {p : Set M} (hp : IsPrimeIdeal p) {u : M} (hu : IsUnit u) : u ∉ p :=
   hp.isPrimeMonoidIdeal.notMem_of_isUnit hu
+
 /-- Every pointed prime ideal of `M` is contained in `{m : M | ¬ IsUnit m}`. -/
 theorem le_nonUnits {p : Set M} (hp : IsPrimeIdeal p) : p ⊆ {m : M | ¬ IsUnit m} :=
   hp.isPrimeMonoidIdeal.le_nonUnits
+
 /-- Contravariant preimage of a pointed prime ideal along `f : P →*₀ Q`. -/
 theorem comap {q : Set Q} (hq : IsPrimeIdeal q) (f : P →*₀ Q) : IsPrimeIdeal (f ⁻¹' q) :=
   isPrimeIdeal_iff_zero_mem_and_isPrimeMonoidIdeal.mpr
@@ -201,6 +228,7 @@ the unique maximal pointed prime ideal. -/
 theorem isPrimeIdeal_nonUnits [Nontrivial M] : IsPrimeIdeal {m : M | ¬ IsUnit m} :=
   isPrimeIdeal_iff_zero_mem_and_isPrimeMonoidIdeal.mpr
     ⟨not_isUnit_zero, Monoid.isPrimeMonoidIdeal_nonUnits⟩
+
 /-- In any nontrivial commutative monoid with zero without zero divisors, `{0}` is a pointed prime
 ideal. -/
 theorem isPrimeIdeal_singleton_zero [NoZeroDivisors M] [Nontrivial M] :
@@ -209,18 +237,22 @@ theorem isPrimeIdeal_singleton_zero [NoZeroDivisors M] [Nontrivial M] :
   intro a b hab
   rw [Set.mem_singleton_iff] at hab
   simpa only [Set.mem_singleton_iff] using eq_zero_or_eq_zero_of_mul_eq_zero hab
+
 /-- **Negative witness**: `∅` is never a pointed prime ideal. -/
 theorem not_isPrimeIdeal_empty : ¬ IsPrimeIdeal (∅ : Set M) :=
   fun h ↦ not_isIdeal_empty h.isIdeal
+
 /-- **Negative witness**: `Set.univ : Set M` is never a pointed prime ideal. -/
 theorem not_isPrimeIdeal_univ : ¬ IsPrimeIdeal (Set.univ : Set M) :=
   fun h ↦ h.one_notMem (Set.mem_univ 1)
+
 /-- **Negative witness**: in `ZMod 4`, `{0}` is a proper pointed ideal with `1 ∉ {0}`, yet is not
 prime because `2 * 2 = 0`. -/
 theorem not_isPrimeIdeal_singleton_zero_zmod_four : ¬ IsPrimeIdeal ({0} : Set (ZMod 4)) := by
   intro h
   have hmem : (2 : ZMod 4) * (2 : ZMod 4) ∈ ({0} : Set (ZMod 4)) := by decide
   rcases h.mem_or_mem hmem with h2 | h2 <;> exact absurd h2 (by decide)
+
 /-- **Negative witness**: in `WithZero (Multiplicative ℕ)`, `{0} ∪ {exp n | 2 ≤ n}` is a proper
 pointed ideal with `1` outside it, yet is not prime because `exp 1 * exp 1 = exp 2`. -/
 theorem not_isPrimeIdeal_ge_two_withZero_multiplicative_nat :
@@ -264,39 +296,52 @@ variable {M : Type*} [CommMonoidWithZero M]
 instance instSetLike : SetLike (MonoidPrimeSpectrum M) M where
   coe p := p.asIdeal
   coe_injective _ _ h := MonoidPrimeSpectrum.ext h
+
 /-- Partial order on `MonoidPrimeSpectrum M` by subset inclusion of pointed prime ideals. -/
 instance instPartialOrder : PartialOrder (MonoidPrimeSpectrum M) :=
   PartialOrder.lift SetLike.coe SetLike.coe_injective
+
 /-- Membership in `p.asIdeal` coincides with `SetLike` membership in `p`. -/
 @[simp, grind =] theorem mem_asIdeal_iff {p : MonoidPrimeSpectrum M} {m : M} :
     m ∈ p.asIdeal ↔ m ∈ p := Iff.rfl
+
 /-- Subset inclusion on `asIdeal` coincides with the partial order on `MonoidPrimeSpectrum M`. -/
 theorem asIdeal_le_asIdeal {p q : MonoidPrimeSpectrum M} : p.asIdeal ≤ q.asIdeal ↔ p ≤ q := Iff.rfl
+
 /-- Zero belongs to every point of `MonoidPrimeSpectrum M`. -/
 theorem zero_mem (p : MonoidPrimeSpectrum M) : (0 : M) ∈ p := p.isPrime.zero_mem
+
 /-- The carrier of a point of `MonoidPrimeSpectrum M` is a pointed monoid ideal. -/
 theorem isIdeal (p : MonoidPrimeSpectrum M) : MonoidWithZero.IsIdeal (p : Set M) :=
   p.isPrime.isIdeal
+
 /-- The carrier of a point of `MonoidPrimeSpectrum M` is a monoid ideal. -/
 theorem isMonoidIdeal (p : MonoidPrimeSpectrum M) : Monoid.IsMonoidIdeal (p : Set M) :=
   p.isPrime.isMonoidIdeal
+
 /-- The carrier of a point of `MonoidPrimeSpectrum M` is a zero-free Kato prime monoid ideal. -/
 theorem isPrimeMonoidIdeal (p : MonoidPrimeSpectrum M) : Monoid.IsPrimeMonoidIdeal (p : Set M) :=
   p.isPrime.isPrimeMonoidIdeal
+
 /-- `1` does not belong to any point of `MonoidPrimeSpectrum M`. -/
 theorem one_notMem (p : MonoidPrimeSpectrum M) : (1 : M) ∉ p := p.isPrime.one_notMem
+
 /-- Left absorption in `p : MonoidPrimeSpectrum M`. -/
 theorem mul_mem_left (p : MonoidPrimeSpectrum M) (m : M) {x : M} (hx : x ∈ p) : m * x ∈ p :=
   p.isPrime.mul_mem_left m hx
+
 /-- Right absorption in `p : MonoidPrimeSpectrum M`. -/
 theorem mul_mem_right (p : MonoidPrimeSpectrum M) {x : M} (hx : x ∈ p) (m : M) : x * m ∈ p :=
   p.isPrime.mul_mem_right hx m
+
 /-- Primality disjunction `a * b ∈ p → a ∈ p ∨ b ∈ p` for `p : MonoidPrimeSpectrum M`. -/
 theorem mem_or_mem (p : MonoidPrimeSpectrum M) {a b : M} (hab : a * b ∈ p) : a ∈ p ∨ b ∈ p :=
   p.isPrime.mem_or_mem hab
+
 /-- Units never belong to any point of `MonoidPrimeSpectrum M`. -/
 theorem notMem_of_isUnit (p : MonoidPrimeSpectrum M) {u : M} (hu : IsUnit u) : u ∉ p :=
   p.isPrime.notMem_of_isUnit hu
+
 /-- Every point of `MonoidPrimeSpectrum M` is contained in the non-unit locus. -/
 theorem le_nonUnits (p : MonoidPrimeSpectrum M) : (p : Set M) ⊆ {m : M | ¬ IsUnit m} :=
   p.isPrime.le_nonUnits
@@ -305,21 +350,27 @@ theorem le_nonUnits (p : MonoidPrimeSpectrum M) : (p : Set M) ⊆ {m : M | ¬ Is
 monoid with zero `M`. -/
 def nonUnits [Nontrivial M] : MonoidPrimeSpectrum M :=
   ⟨{m : M | ¬ IsUnit m}, MonoidWithZero.isPrimeIdeal_nonUnits⟩
+
 /-- Definitional unfolding of `MonoidPrimeSpectrum.nonUnits`. -/
 theorem nonUnits_def [Nontrivial M] :
     (nonUnits : MonoidPrimeSpectrum M) =
       ⟨{m : M | ¬ IsUnit m}, MonoidWithZero.isPrimeIdeal_nonUnits⟩ := rfl
+
 /-- An element `m : M` lies in `MonoidPrimeSpectrum.nonUnits` iff `m` is not a unit. -/
 @[simp, grind =] theorem mem_nonUnits_iff [Nontrivial M] {m : M} :
     m ∈ (nonUnits : MonoidPrimeSpectrum M) ↔ ¬ IsUnit m := Iff.rfl
+
 /-- Every point `p : MonoidPrimeSpectrum M` satisfies `p ≤ nonUnits`. -/
 theorem le_nonUnits_point [Nontrivial M] (p : MonoidPrimeSpectrum M) : p ≤ nonUnits :=
   p.le_nonUnits
+
 /-- `MonoidPrimeSpectrum M` is inhabited by `nonUnits` whenever `M` is nontrivial. -/
 instance instInhabited [Nontrivial M] : Inhabited (MonoidPrimeSpectrum M) := ⟨nonUnits⟩
+
 /-- The pointed prime spectrum of a subsingleton commutative monoid with zero is empty. -/
 instance instIsEmpty [Subsingleton M] : IsEmpty (MonoidPrimeSpectrum M) :=
   ⟨fun p ↦ p.one_notMem (Subsingleton.elim (1 : M) 0 ▸ p.zero_mem)⟩
+
 /-- `MonoidPrimeSpectrum M` is nonempty if and only if `M` is nontrivial. -/
 theorem nonempty_iff_nontrivial : Nonempty (MonoidPrimeSpectrum M) ↔ Nontrivial M :=
   ⟨fun ⟨p⟩ ↦ ⟨⟨0, 1, fun h ↦ p.one_notMem (h ▸ p.zero_mem)⟩⟩, fun _ ↦ ⟨nonUnits⟩⟩
@@ -328,12 +379,15 @@ theorem nonempty_iff_nontrivial : Nonempty (MonoidPrimeSpectrum M) ↔ Nontrivia
 (minimal) point of `MonoidPrimeSpectrum M`. -/
 def bot [NoZeroDivisors M] [Nontrivial M] : MonoidPrimeSpectrum M :=
   ⟨{0}, MonoidWithZero.isPrimeIdeal_singleton_zero⟩
+
 /-- Definitional unfolding of `MonoidPrimeSpectrum.bot`. -/
 theorem bot_def [NoZeroDivisors M] [Nontrivial M] :
     (bot : MonoidPrimeSpectrum M) = ⟨{0}, MonoidWithZero.isPrimeIdeal_singleton_zero⟩ := rfl
+
 /-- An element `m : M` lies in `MonoidPrimeSpectrum.bot` iff `m = 0`. -/
 @[simp, grind =] theorem mem_bot_iff [NoZeroDivisors M] [Nontrivial M] {m : M} :
     m ∈ (bot : MonoidPrimeSpectrum M) ↔ m = 0 := Iff.rfl
+
 /-- Every point `p : MonoidPrimeSpectrum M` satisfies `bot ≤ p` when `M` has no zero divisors. -/
 theorem bot_le_point [NoZeroDivisors M] [Nontrivial M] (p : MonoidPrimeSpectrum M) : bot ≤ p := by
   intro m hm
@@ -354,13 +408,16 @@ noncomputable def indicatorHom (p : MonoidPrimeSpectrum M) (S : Type*) [MulZeroO
     · by_cases hb : b ∈ p
       · simp [ha, hb, p.mul_mem_left a hb]
       · simp [ha, hb, show a * b ∉ p from fun h ↦ (p.mem_or_mem h).elim ha hb]
+
 /-- Pointwise formula for `p.indicatorHom S m`, evaluating to `0` if `m ∈ p` and `1` otherwise. -/
 theorem indicatorHom_apply (p : MonoidPrimeSpectrum M) (S : Type*) [MulZeroOneClass S] (m : M) :
     p.indicatorHom S m = (by classical exact if m ∈ p then 0 else 1) := rfl
+
 /-- `p.indicatorHom S` sends every element `m ∈ p` to `0`. -/
 @[simp, grind =] theorem indicatorHom_apply_of_mem {p : MonoidPrimeSpectrum M} (S : Type*)
     [MulZeroOneClass S] {m : M} (hm : m ∈ p) : p.indicatorHom S m = 0 := by
   rw [indicatorHom_apply]; classical simp [hm]
+
 /-- `p.indicatorHom S` sends every element `m ∉ p` to `1`. -/
 @[simp, grind =] theorem indicatorHom_apply_of_notMem {p : MonoidPrimeSpectrum M} (S : Type*)
     [MulZeroOneClass S] {m : M} (hm : m ∉ p) : p.indicatorHom S m = 1 := by
@@ -375,32 +432,41 @@ variable {M P Q R : Type*} [CommMonoidWithZero M] [CommMonoidWithZero P]
 
 /-- The Zariski *zero locus* `V(S) = {p : MonoidPrimeSpectrum M | S ⊆ p}` of a subset `S ⊆ M`. -/
 def zeroLocus (S : Set M) : Set (MonoidPrimeSpectrum M) := {p | S ⊆ p}
+
 /-- Definitional unfolding of `MonoidPrimeSpectrum.zeroLocus`. -/
 theorem zeroLocus_def (S : Set M) : zeroLocus S = {p : MonoidPrimeSpectrum M | S ⊆ p} := rfl
+
 /-- A point `p` belongs to `zeroLocus S` iff `S ⊆ p`. -/
 @[simp, grind =] theorem mem_zeroLocus_iff {S : Set M} {p : MonoidPrimeSpectrum M} :
     p ∈ zeroLocus S ↔ S ⊆ p := Iff.rfl
+
 /-- Antitonicity of `zeroLocus`. -/
 theorem zeroLocus_anti_mono {S₁ S₂ : Set M} (h : S₁ ⊆ S₂) : zeroLocus S₂ ⊆ zeroLocus S₁ :=
   fun _ hp ↦ h.trans hp
+
 /-- The zero locus of the empty set is all of `MonoidPrimeSpectrum M`. -/
 @[simp, grind =] theorem zeroLocus_empty : zeroLocus (∅ : Set M) = Set.univ := by ext; simp
+
 /-- The zero locus of `{0}` is all of `MonoidPrimeSpectrum M`, as `0` belongs to every point. -/
 @[simp, grind =] theorem zeroLocus_singleton_zero : zeroLocus ({0} : Set M) = Set.univ := by
   ext p; simp [p.zero_mem]
+
 /-- The zero locus of `{1}` is empty, as `1` belongs to no pointed prime ideal. -/
 @[simp, grind =] theorem zeroLocus_singleton_one : zeroLocus ({1} : Set M) = ∅ := by
   ext p; simp [p.one_notMem]
+
 /-- The zero locus of `Set.univ` is empty. -/
 @[simp, grind =] theorem zeroLocus_univ : zeroLocus (Set.univ : Set M) = ∅ := by
   ext p
   simp only [mem_zeroLocus_iff, Set.subset_def, Set.mem_univ, forall_const,
     Set.mem_empty_iff_false, iff_false]
   exact fun h ↦ p.one_notMem (h 1)
+
 /-- `zeroLocus` turns binary unions into binary intersections. -/
 theorem zeroLocus_union (S₁ S₂ : Set M) :
     zeroLocus (S₁ ∪ S₂) = zeroLocus S₁ ∩ zeroLocus S₂ := by
   ext; simp [Set.union_subset_iff]
+
 /-- `zeroLocus` turns arbitrary unions into intersections. -/
 theorem zeroLocus_iUnion {ι : Sort*} (S : ι → Set M) :
     zeroLocus (⋃ i, S i) = ⋂ i, zeroLocus (S i) := by
@@ -408,13 +474,17 @@ theorem zeroLocus_iUnion {ι : Sort*} (S : ι → Set M) :
 
 /-- The basic Zariski open subset `D(m) = {p : MonoidPrimeSpectrum M | m ∉ p}`. -/
 def basicOpen (m : M) : Set (MonoidPrimeSpectrum M) := {p | m ∉ p}
+
 /-- Definitional unfolding of `MonoidPrimeSpectrum.basicOpen`. -/
 theorem basicOpen_def (m : M) : basicOpen m = {p : MonoidPrimeSpectrum M | m ∉ p} := rfl
+
 /-- A point `p` belongs to `basicOpen m` iff `m ∉ p`. -/
 @[simp, grind =] theorem mem_basicOpen_iff {m : M} {p : MonoidPrimeSpectrum M} :
     p ∈ basicOpen m ↔ m ∉ p := Iff.rfl
+
 /-- The complement of the basic open `basicOpen m` is the zero locus `zeroLocus {m}`. -/
 @[simp, grind =] theorem compl_basicOpen (m : M) : (basicOpen m)ᶜ = zeroLocus {m} := by ext; simp
+
 /-- The complement of `zeroLocus S` is the union of `basicOpen m` over `m ∈ S`. -/
 theorem compl_zeroLocus (S : Set M) : (zeroLocus S)ᶜ = ⋃ m ∈ S, basicOpen m := by
   ext p; simp [Set.not_subset]
@@ -423,23 +493,29 @@ theorem compl_zeroLocus (S : Set M) : (zeroLocus S)ᶜ = ⋃ m ∈ S, basicOpen 
 `{basicOpen m | m : M}`. -/
 instance instTopologicalSpace : TopologicalSpace (MonoidPrimeSpectrum M) :=
   TopologicalSpace.generateFrom (Set.range (basicOpen (M := M)))
+
 /-- Every basic open `basicOpen m` is open in `MonoidPrimeSpectrum M`. -/
 theorem isOpen_basicOpen (m : M) : IsOpen (basicOpen m) :=
   TopologicalSpace.isOpen_generateFrom_of_mem ⟨m, rfl⟩
+
 /-- Every zero locus `zeroLocus S` is closed in `MonoidPrimeSpectrum M`. -/
 theorem isClosed_zeroLocus (S : Set M) : IsClosed (zeroLocus S) := by
   rw [← isOpen_compl_iff, compl_zeroLocus]
   exact isOpen_biUnion fun m _ ↦ isOpen_basicOpen m
+
 /-- Since `0` belongs to every pointed prime ideal, `basicOpen 0 = ∅`. -/
 @[simp, grind =] theorem basicOpen_zero : basicOpen (0 : M) = ∅ := by ext p; simp [p.zero_mem]
+
 /-- Since `1` belongs to no pointed prime ideal, `basicOpen 1 = Set.univ`. -/
 @[simp, grind =] theorem basicOpen_one : basicOpen (1 : M) = Set.univ := by
   ext p; simp [p.one_notMem]
+
 /-- Basic opens satisfy `basicOpen (m₁ * m₂) = basicOpen m₁ ∩ basicOpen m₂`. -/
 theorem basicOpen_mul (m₁ m₂ : M) : basicOpen (m₁ * m₂) = basicOpen m₁ ∩ basicOpen m₂ := by
   ext p; simp only [mem_basicOpen_iff, Set.mem_inter_iff]
   exact ⟨fun h ↦ ⟨fun h₁ ↦ h (p.mul_mem_right h₁ m₂), fun h₂ ↦ h (p.mul_mem_left m₁ h₂)⟩,
     fun ⟨h₁, h₂⟩ h ↦ (p.mem_or_mem h).elim h₁ h₂⟩
+
 /-- The basic opens `{basicOpen m | m : M}` form a topological basis for `MonoidPrimeSpectrum M`.
 -/
 theorem isTopologicalBasis_basicOpen :
@@ -449,6 +525,7 @@ theorem isTopologicalBasis_basicOpen :
   refine isTopologicalBasis_of_subbasis_of_inter rfl ?_
   rintro _ ⟨m₁, rfl⟩ _ ⟨m₂, rfl⟩
   exact ⟨m₁ * m₂, basicOpen_mul m₁ m₂⟩
+
 /-- Closed subsets of `MonoidPrimeSpectrum M` are precisely the zero loci `zeroLocus S`. -/
 theorem isClosed_iff_zeroLocus (Z : Set (MonoidPrimeSpectrum M)) :
     IsClosed Z ↔ ∃ S : Set M, Z = zeroLocus S := by
@@ -466,25 +543,31 @@ theorem isClosed_iff_zeroLocus (Z : Set (MonoidPrimeSpectrum M)) :
 def comap (f : P →*₀ Q) : C(MonoidPrimeSpectrum Q, MonoidPrimeSpectrum P) where
   toFun q := ⟨f ⁻¹' (q : Set Q), q.isPrime.comap f⟩
   continuous_toFun := continuous_generateFrom_iff.mpr fun _ ⟨p, hp⟩ ↦ hp ▸ isOpen_basicOpen (f p)
+
 /-- Definitional unfolding of `MonoidPrimeSpectrum.comap`. -/
 theorem comap_def (f : P →*₀ Q) (q : MonoidPrimeSpectrum Q) :
     comap f q = ⟨f ⁻¹' (q : Set Q), q.isPrime.comap f⟩ := rfl
+
 /-- An element `p : P` lies in `comap f q` iff `f p ∈ q`. -/
 @[simp, grind =] theorem mem_comap_iff (f : P →*₀ Q) (q : MonoidPrimeSpectrum Q) (p : P) :
     p ∈ comap f q ↔ f p ∈ q := Iff.rfl
+
 /-- The preimage of `basicOpen p` under `comap f` is `basicOpen (f p)`. -/
 @[simp, grind =] theorem preimage_basicOpen (f : P →*₀ Q) (p : P) :
     comap f ⁻¹' basicOpen p = basicOpen (f p) := rfl
+
 /-- Preimage of `zeroLocus S` under `MonoidPrimeSpectrum.comap f` is `zeroLocus (f '' S)`. -/
 theorem preimage_zeroLocus (f : P →*₀ Q) (S : Set P) :
     comap f ⁻¹' zeroLocus S = zeroLocus (f '' S) := by
   ext q
   simp only [Set.mem_preimage, mem_zeroLocus_iff, Set.subset_def, SetLike.mem_coe, mem_comap_iff]
   exact ⟨fun h y ⟨x, hx, hy⟩ ↦ hy ▸ h x hx, fun h x hx ↦ h (f x) ⟨x, hx, rfl⟩⟩
+
 /-- `MonoidPrimeSpectrum.comap` sends the identity homomorphism to the identity continuous map. -/
 @[simp, grind =] theorem comap_id :
     comap (MonoidWithZeroHom.id P) = ContinuousMap.id (MonoidPrimeSpectrum P) := by
   ext; rfl
+
 /-- Contravariant functoriality of `MonoidPrimeSpectrum.comap` under composition. -/
 theorem comap_comp (g : Q →*₀ R) (f : P →*₀ Q) :
     comap (g.comp f) = (comap f).comp (comap g) := by
@@ -494,20 +577,25 @@ theorem comap_comp (g : Q →*₀ R) (f : P →*₀ Q) :
 ideal. -/
 def toKatoSpectrum (p : MonoidPrimeSpectrum M) : KatoSpectrum M :=
   KatoSpectrum.mk (p : Set M) p.isPrimeMonoidIdeal
+
 /-- Definitional unfolding of `MonoidPrimeSpectrum.toKatoSpectrum`. -/
 theorem toKatoSpectrum_def (p : MonoidPrimeSpectrum M) :
     toKatoSpectrum p = KatoSpectrum.mk (p : Set M) p.isPrimeMonoidIdeal := rfl
+
 /-- Membership in `toKatoSpectrum p` coincides with membership in `p`. -/
 @[simp, grind =] theorem mem_toKatoSpectrum_iff {p : MonoidPrimeSpectrum M} {m : M} :
     m ∈ toKatoSpectrum p ↔ m ∈ p := Iff.rfl
+
 /-- The preimage of `KatoSpectrum.basicOpen m` under `toKatoSpectrum` is `basicOpen m`. -/
 @[simp, grind =] theorem preimage_toKatoSpectrum_basicOpen (m : M) :
     toKatoSpectrum ⁻¹' KatoSpectrum.basicOpen m = basicOpen m := by
   ext p
   rw [Set.mem_preimage, KatoSpectrum.mem_basicOpen_iff, mem_toKatoSpectrum_iff, mem_basicOpen_iff]
+
 /-- Injectivity of `MonoidPrimeSpectrum.toKatoSpectrum`. -/
 theorem injective_toKatoSpectrum : Function.Injective (toKatoSpectrum (M := M)) := by
   intro p q hp; ext m; exact SetLike.ext_iff.mp hp m
+
 /-- The image of `toKatoSpectrum : MonoidPrimeSpectrum M → KatoSpectrum M` is the closed subset
 `{p : KatoSpectrum M | (0 : M) ∈ p}`. -/
 theorem range_toKatoSpectrum :
@@ -518,10 +606,12 @@ theorem range_toKatoSpectrum :
   · refine ⟨⟨(p : Set M), MonoidWithZero.isPrimeIdeal_iff_zero_mem_and_isPrimeMonoidIdeal.mpr
       ⟨hp, p.isPrimeMonoidIdeal⟩⟩, ?_⟩
     ext m; rfl
+
 /-- Continuity of `toKatoSpectrum : MonoidPrimeSpectrum M → KatoSpectrum M`. -/
 theorem continuous_toKatoSpectrum : Continuous (toKatoSpectrum (M := M)) :=
   continuous_generateFrom_iff.mpr fun _ ⟨m, hm⟩ ↦
     hm ▸ (preimage_toKatoSpectrum_basicOpen m).symm ▸ isOpen_basicOpen m
+
 /-- `MonoidPrimeSpectrum.toKatoSpectrum` is a topological embedding into `KatoSpectrum M`. -/
 theorem isEmbedding_toKatoSpectrum : Topology.IsEmbedding (toKatoSpectrum (M := M)) := by
   refine ⟨⟨le_antisymm continuous_toKatoSpectrum.le_induced ?_⟩, injective_toKatoSpectrum⟩
@@ -529,6 +619,7 @@ theorem isEmbedding_toKatoSpectrum : Topology.IsEmbedding (toKatoSpectrum (M := 
   rw [← hm, isOpen_induced_iff]
   exact ⟨KatoSpectrum.basicOpen m, KatoSpectrum.isOpen_basicOpen m,
     preimage_toKatoSpectrum_basicOpen m⟩
+
 /-- `MonoidPrimeSpectrum.toKatoSpectrum` is a closed topological embedding into `KatoSpectrum M`
 with complement `KatoSpectrum.basicOpen 0`. -/
 theorem isClosedEmbedding_toKatoSpectrum :
@@ -539,6 +630,7 @@ theorem isClosedEmbedding_toKatoSpectrum :
     ext p; simp
   rw [hcompl]
   exact KatoSpectrum.isOpen_basicOpen 0
+
 /-- Compatibility of `toKatoSpectrum` with contravariant pullbacks along `f : P →*₀ Q`. -/
 theorem toKatoSpectrum_comap (f : P →*₀ Q) (q : MonoidPrimeSpectrum Q) :
     toKatoSpectrum (comap f q) = KatoSpectrum.comap (f : P →* Q) (toKatoSpectrum q) := by
@@ -553,12 +645,15 @@ def ofPrimeSpectrum (R : Type*) [CommSemiring R] :
     fun _ _ hab ↦ P.isPrime.mem_or_mem hab⟩⟩
   continuous_toFun := continuous_generateFrom_iff.mpr fun _ ⟨r, hr⟩ ↦ by
     rw [← hr]; exact (PrimeSpectrum.basicOpen r).isOpen
+
 /-- The underlying subset of `ofPrimeSpectrum R P` is the prime ideal `P.asIdeal`. -/
 theorem ofPrimeSpectrum_def {R : Type*} [CommSemiring R] (P : PrimeSpectrum R) :
     (ofPrimeSpectrum R P : Set R) = P.asIdeal := rfl
+
 /-- An element `r : R` lies in `ofPrimeSpectrum R P` iff `r ∈ P.asIdeal`. -/
 @[simp, grind =] theorem mem_ofPrimeSpectrum_iff {R : Type*} [CommSemiring R]
     (P : PrimeSpectrum R) (r : R) : r ∈ ofPrimeSpectrum R P ↔ r ∈ P.asIdeal := Iff.rfl
+
 /-- The preimage of `basicOpen r` under `ofPrimeSpectrum R` is `PrimeSpectrum.basicOpen r`. -/
 @[simp, grind =] theorem preimage_ofPrimeSpectrum_basicOpen {R : Type*} [CommSemiring R] (r : R) :
     ofPrimeSpectrum R ⁻¹' basicOpen r = (PrimeSpectrum.basicOpen r : Set (PrimeSpectrum R)) := rfl
@@ -590,12 +685,14 @@ theorem eq_singleton_zero_of_commGroupWithZero {G₀ : Type*} [CommGroupWithZero
     exact p.notMem_of_isUnit (Ne.isUnit hx0) hx
   · rw [Set.mem_singleton_iff.mp hx]
     exact p.zero_mem
+
 /-- The pointed prime spectrum of any commutative group with zero `G₀` is a one-point type. -/
 instance instUniqueOfCommGroupWithZero {G₀ : Type*} [CommGroupWithZero G₀] :
     Unique (MonoidPrimeSpectrum G₀) where
   default := nonUnits
   uniq p := SetLike.coe_injective (by
     rw [eq_singleton_zero_of_commGroupWithZero p, eq_singleton_zero_of_commGroupWithZero nonUnits])
+
 /-- The underlying pointed prime ideal of the unique point of `MonoidPrimeSpectrum F1Monoid`
 is `{0}`. -/
 theorem asIdeal_default_f1Monoid :
@@ -610,9 +707,11 @@ def homeomorphPUnit : MonoidPrimeSpectrum F1Monoid ≃ₜ PUnit where
   right_inv _ := rfl
   continuous_toFun := continuous_of_discreteTopology
   continuous_invFun := continuous_of_discreteTopology
+
 /-- `homeomorphPUnit` maps every point of `MonoidPrimeSpectrum F1Monoid` to `PUnit.unit`. -/
 @[simp, grind =] theorem homeomorphPUnit_apply (p : MonoidPrimeSpectrum F1Monoid) :
     homeomorphPUnit p = PUnit.unit := rfl
+
 /-- The inverse of `homeomorphPUnit` maps `PUnit.unit` to the unique point `default`. -/
 @[simp, grind =] theorem homeomorphPUnit_symm_apply (u : PUnit) :
     homeomorphPUnit.symm u = default := rfl
@@ -642,6 +741,7 @@ theorem bot_ne_nonUnits_withZero_multiplicative_nat :
       WithZero.exp (1 : ℕ) ∈ (bot : MonoidPrimeSpectrum (WithZero (Multiplicative ℕ))) :=
     h.symm ▸ hmem
   exact WithZero.exp_ne_zero (mem_bot_iff.mp hbot)
+
 /-- `MonoidPrimeSpectrum (WithZero (Multiplicative ℕ))` is nontrivial, witnessed by
 `bot ≠ nonUnits`. -/
 scoped instance instNontrivialWithZeroMultiplicativeNat :
@@ -683,6 +783,7 @@ namespace PointedMonoidAlgebra
 noncomputable def zeroIdeal (R : Type*) (M : Type*) [CommRing R] [CommMonoidWithZero M] :
     Ideal (MonoidAlgebra R M) :=
   Ideal.span {MonoidAlgebra.single (0 : M) (1 : R)}
+
 /-- Definitional unfolding of `PointedMonoidAlgebra.zeroIdeal`. -/
 theorem zeroIdeal_def (R : Type*) (M : Type*) [CommRing R] [CommMonoidWithZero M] :
     zeroIdeal R M = Ideal.span {MonoidAlgebra.single (0 : M) (1 : R)} := rfl
@@ -703,9 +804,11 @@ variable {R : Type*} {M : Type*} [CommRing R] [CommMonoidWithZero M]
 /-- Commutative ring structure on `PointedMonoidAlgebra R M`. -/
 noncomputable instance instCommRing : CommRing (PointedMonoidAlgebra R M) :=
   inferInstanceAs (CommRing (MonoidAlgebra R M ⧸ zeroIdeal R M))
+
 /-- `R`-algebra structure on `PointedMonoidAlgebra R M`. -/
 noncomputable instance instAlgebra : Algebra R (PointedMonoidAlgebra R M) :=
   inferInstanceAs (Algebra R (MonoidAlgebra R M ⧸ zeroIdeal R M))
+
 /-- Inhabited instance for `PointedMonoidAlgebra R M`. -/
 noncomputable instance instInhabited : Inhabited (PointedMonoidAlgebra R M) := ⟨0⟩
 
@@ -714,9 +817,11 @@ variable (R M) in
 `MonoidAlgebra R M →ₐ[R] PointedMonoidAlgebra R M`. -/
 noncomputable def mk : MonoidAlgebra R M →ₐ[R] PointedMonoidAlgebra R M :=
   Ideal.Quotient.mkₐ R (zeroIdeal R M)
+
 /-- The canonical quotient map `PointedMonoidAlgebra.mk R M` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk R M) :=
   Ideal.Quotient.mkₐ_surjective R (zeroIdeal R M)
+
 /-- `PointedMonoidAlgebra.mk R M` intertwines the canonical `algebraMap R` homomorphisms. -/
 theorem mk_algebraMap (r : R) :
     mk R M (algebraMap R (MonoidAlgebra R M) r) = algebraMap R (PointedMonoidAlgebra R M) r :=
@@ -734,13 +839,16 @@ noncomputable def of : M →*₀ PointedMonoidAlgebra R M where
       Ideal.Quotient.mk (zeroIdeal R M) (MonoidAlgebra.single a 1) *
         Ideal.Quotient.mk (zeroIdeal R M) (MonoidAlgebra.single b 1)
     rw [← map_mul, MonoidAlgebra.single_mul_single, one_mul]
+
 /-- Definitional unfolding of `PointedMonoidAlgebra.of R M`. -/
 theorem of_def (m : M) :
     of R M m = Ideal.Quotient.mk (zeroIdeal R M) (MonoidAlgebra.single m 1) := rfl
+
 /-- The quotient map `PointedMonoidAlgebra.mk R M` sends `MonoidAlgebra.single m 1` to
 `of R M m`. -/
 @[simp, grind =] theorem mk_single_one (m : M) :
     mk R M (MonoidAlgebra.single m 1) = of R M m := rfl
+
 /-- The quotient map `PointedMonoidAlgebra.mk R M` sends `MonoidAlgebra.single m r` to
 `algebraMap R _ r * of R M m`. -/
 @[simp, grind =] theorem mk_single (m : M) (r : R) :
@@ -785,6 +893,7 @@ noncomputable def liftHom {S : Type*} [CommSemiring S] (φ : R →+* S) (f : M �
       rw [zeroIdeal_def, Ideal.mem_span_singleton] at hx
       rcases hx with ⟨c, rfl⟩
       simp)
+
 /-- Definitional unfolding of `PointedMonoidAlgebra.liftHom`. -/
 theorem liftHom_def {S : Type*} [CommSemiring S] (φ : R →+* S) (f : M →*₀ S) :
     liftHom φ f =
@@ -795,6 +904,7 @@ theorem liftHom_def {S : Type*} [CommSemiring S] (φ : R →+* S) (f : M →*₀
           rw [zeroIdeal_def, Ideal.mem_span_singleton] at hx
           rcases hx with ⟨c, rfl⟩
           simp) := rfl
+
 /-- Evaluating `PointedMonoidAlgebra.liftHom φ f` on `algebraMap R _ r` gives `φ r`. -/
 @[simp, grind =] theorem liftHom_algebraMap {S : Type*} [CommSemiring S]
     (φ : R →+* S) (f : M →*₀ S) (r : R) :
@@ -802,6 +912,7 @@ theorem liftHom_def {S : Type*} [CommSemiring S] (φ : R →+* S) (f : M →*₀
   change Ideal.Quotient.lift (zeroIdeal R M) _ _
       (Ideal.Quotient.mk (zeroIdeal R M) (MonoidAlgebra.single 1 r)) = φ r
   simp
+
 /-- Evaluating `PointedMonoidAlgebra.liftHom φ f` on `of R M m` gives `f m`. -/
 @[simp, grind =] theorem liftHom_of {S : Type*} [CommSemiring S]
     (φ : R →+* S) (f : M →*₀ S) (m : M) :
@@ -809,10 +920,12 @@ theorem liftHom_def {S : Type*} [CommSemiring S] (φ : R →+* S) (f : M →*₀
   change Ideal.Quotient.lift (zeroIdeal R M) _ _
       (Ideal.Quotient.mk (zeroIdeal R M) (MonoidAlgebra.single m 1)) = f m
   simp
+
 /-- Restricting `PointedMonoidAlgebra.liftHom φ f` along `algebraMap R` recovers `φ`. -/
 theorem liftHom_comp_algebraMap {S : Type*} [CommSemiring S] (φ : R →+* S) (f : M →*₀ S) :
     (liftHom φ f).comp (algebraMap R (PointedMonoidAlgebra R M)) = φ := by
   ext r; simp
+
 /-- Restricting `PointedMonoidAlgebra.liftHom φ f` along `of R M` recovers `f`. -/
 theorem toMonoidWithZeroHom_liftHom_comp_of {S : Type*} [CommSemiring S]
     (φ : R →+* S) (f : M →*₀ S) :
@@ -830,6 +943,7 @@ noncomputable def liftHomEquiv {S : Type*} [CommSemiring S] :
   left_inv F := ringHom_ext (by ext r; simp) (by ext m; simp)
   right_inv p := Prod.ext (liftHom_comp_algebraMap p.1 p.2)
     (toMonoidWithZeroHom_liftHom_comp_of p.1 p.2)
+
 /-- Forward action of `PointedMonoidAlgebra.liftHomEquiv`, restricting a ring homomorphism to
 `algebraMap R` and `of R M`. -/
 @[simp, grind =] theorem liftHomEquiv_apply {S : Type*} [CommSemiring S]
@@ -837,6 +951,7 @@ noncomputable def liftHomEquiv {S : Type*} [CommSemiring S] :
     liftHomEquiv F =
       (F.comp (algebraMap R (PointedMonoidAlgebra R M)),
         (F : PointedMonoidAlgebra R M →*₀ S).comp (of R M)) := rfl
+
 /-- Inverse action of `PointedMonoidAlgebra.liftHomEquiv`, lifting a pair `(φ, f)` via
 `liftHom`. -/
 @[simp, grind =] theorem liftHomEquiv_symm_apply {S : Type*} [CommSemiring S]
@@ -853,6 +968,7 @@ noncomputable def liftAlgRingHom {S : Type*} [Semiring S] [Algebra R S] (f : M �
       rw [zeroIdeal_def, Ideal.mem_span_singleton] at hx
       rcases hx with ⟨c, rfl⟩
       simp)
+
 /-- Definitional unfolding of `PointedMonoidAlgebra.liftAlgRingHom`. -/
 theorem liftAlgRingHom_def {S : Type*} [Semiring S] [Algebra R S] (f : M →*₀ S) :
     liftAlgRingHom f =
@@ -863,27 +979,32 @@ theorem liftAlgRingHom_def {S : Type*} [Semiring S] [Algebra R S] (f : M →*₀
           rw [zeroIdeal_def, Ideal.mem_span_singleton] at hx
           rcases hx with ⟨c, rfl⟩
           simp) := rfl
+
 /-- Evaluating `PointedMonoidAlgebra.liftAlgRingHom f` on `algebraMap R _ r` gives
 `algebraMap R S r`. -/
 @[simp, grind =] theorem liftAlgRingHom_algebraMap {S : Type*} [Semiring S] [Algebra R S]
     (f : M →*₀ S) (r : R) :
     liftAlgRingHom f (algebraMap R (PointedMonoidAlgebra R M) r) = algebraMap R S r :=
   AlgHom.commutes (MonoidAlgebra.lift R S M (f : M →* S)) r
+
 /-- Evaluating `PointedMonoidAlgebra.liftAlgRingHom f` on `of R M m` gives `f m`. -/
 @[simp, grind =] theorem liftAlgRingHom_of {S : Type*} [Semiring S] [Algebra R S]
     (f : M →*₀ S) (m : M) :
     liftAlgRingHom f (of R M m) = f m :=
   MonoidAlgebra.lift_of (f : M →* S) m
+
 /-- Universal `R`-algebra homomorphism `PointedMonoidAlgebra R M →ₐ[R] S` induced by a pointed
 monoid homomorphism `f : M →*₀ S` into an `R`-algebra `S`. -/
 noncomputable def liftAlg {S : Type*} [Semiring S] [Algebra R S] (f : M →*₀ S) :
     PointedMonoidAlgebra R M →ₐ[R] S where
   __ := liftAlgRingHom f
   commutes' r := liftAlgRingHom_algebraMap f r
+
 /-- The underlying ring homomorphism of `PointedMonoidAlgebra.liftAlg f` is
 `PointedMonoidAlgebra.liftAlgRingHom f`. -/
 theorem liftAlg_toRingHom {S : Type*} [Semiring S] [Algebra R S] (f : M →*₀ S) :
     (liftAlg (R := R) f).toRingHom = liftAlgRingHom (R := R) f := rfl
+
 /-- Evaluating `PointedMonoidAlgebra.liftAlg f` on `of R M m` gives `f m`. -/
 @[simp, grind =] theorem liftAlg_of {S : Type*} [Semiring S] [Algebra R S]
     (f : M →*₀ S) (m : M) : liftAlg f (of R M m) = f m :=
@@ -897,10 +1018,12 @@ noncomputable def lift {S : Type*} [Semiring S] [Algebra R S] :
   invFun F := (F.toRingHom : PointedMonoidAlgebra R M →*₀ S).comp (of R M)
   left_inv f := by ext m; exact liftAlg_of f m
   right_inv F := algHom_ext fun m ↦ liftAlg_of _ m
+
 /-- Evaluating `PointedMonoidAlgebra.lift f` on `of R M m` gives `f m`. -/
 @[simp, grind =] theorem lift_of {S : Type*} [Semiring S] [Algebra R S]
     (f : M →*₀ S) (m : M) : lift f (of R M m) = f m :=
   liftAlg_of f m
+
 /-- Evaluating `PointedMonoidAlgebra.lift.symm F` at `m : M` gives `F (of R M m)`. -/
 @[simp, grind =] theorem lift_symm_apply {S : Type*} [Semiring S] [Algebra R S]
     (F : PointedMonoidAlgebra R M →ₐ[R] S) (m : M) :
@@ -928,21 +1051,25 @@ noncomputable def pointedMonoidAlgebraF1Equiv (R : Type*) [CommRing R] :
         · rw [f1Monoid_eq_one_of_ne_zero hm]; simp
     exact RingHom.congr_fun hid x
   right_inv r := PointedMonoidAlgebra.liftHom_algebraMap (RingHom.id R) _ r
+
 /-- `pointedMonoidAlgebraF1Equiv R` is left-inverse to `algebraMap R`. -/
 @[simp, grind =] theorem pointedMonoidAlgebraF1Equiv_algebraMap (R : Type*) [CommRing R]
     (r : R) : pointedMonoidAlgebraF1Equiv R (algebraMap R _ r) = r :=
   PointedMonoidAlgebra.liftHom_algebraMap (RingHom.id R) _ r
+
 /-- `pointedMonoidAlgebraF1Equiv R` evaluates on `of R F1Monoid m` via `WithZero.lift' 1 m`. -/
 @[simp, grind =] theorem pointedMonoidAlgebraF1Equiv_of (R : Type*) [CommRing R]
     (m : F1Monoid) :
     pointedMonoidAlgebraF1Equiv R (PointedMonoidAlgebra.of R F1Monoid m) =
       WithZero.lift' (1 : Unit →* R) m :=
   PointedMonoidAlgebra.liftHom_of (RingHom.id R) _ m
+
 /-- The inverse of `pointedMonoidAlgebraF1Equiv R` is `algebraMap R`. -/
 @[simp, grind =] theorem pointedMonoidAlgebraF1Equiv_symm_apply (R : Type*) [CommRing R]
     (r : R) :
     (pointedMonoidAlgebraF1Equiv R).symm r = algebraMap R (PointedMonoidAlgebra R F1Monoid) r :=
   rfl
+
 /-- Specification of `pointedMonoidAlgebraF1Equiv`: it restricts to `RingHom.id R` on
 `algebraMap R`, sends `of R F1Monoid 1 ↦ 1`, and sends `of R F1Monoid 0 ↦ 0`. -/
 theorem pointedMonoidAlgebraF1Equiv_spec (R : Type*) [CommRing R] :
@@ -965,17 +1092,20 @@ noncomputable def pointedMonoidBaseChangeSpec (R : Type*) (M : Type*)
     C(PrimeSpectrum (PointedMonoidAlgebra R M), MonoidPrimeSpectrum M) :=
   (MonoidPrimeSpectrum.comap (PointedMonoidAlgebra.of R M)).comp
     (MonoidPrimeSpectrum.ofPrimeSpectrum (PointedMonoidAlgebra R M))
+
 /-- Definitional unfolding of `AlgebraicGeometry.pointedMonoidBaseChangeSpec`. -/
 theorem pointedMonoidBaseChangeSpec_def (R : Type*) (M : Type*)
     [CommRing R] [CommMonoidWithZero M] :
     pointedMonoidBaseChangeSpec R M =
       (MonoidPrimeSpectrum.comap (PointedMonoidAlgebra.of R M)).comp
         (MonoidPrimeSpectrum.ofPrimeSpectrum (PointedMonoidAlgebra R M)) := rfl
+
 /-- An element `m : M` lies in `pointedMonoidBaseChangeSpec R M P` iff `of R M m ∈ P.asIdeal`. -/
 @[simp, grind =] theorem mem_pointedMonoidBaseChangeSpec_iff {R : Type*} {M : Type*}
     [CommRing R] [CommMonoidWithZero M] (P : PrimeSpectrum (PointedMonoidAlgebra R M)) (m : M) :
     m ∈ pointedMonoidBaseChangeSpec R M P ↔ PointedMonoidAlgebra.of R M m ∈ P.asIdeal :=
   Iff.rfl
+
 /-- The preimage of `MonoidPrimeSpectrum.basicOpen m` under `pointedMonoidBaseChangeSpec R M` is
 `PrimeSpectrum.basicOpen (PointedMonoidAlgebra.of R M m)`. -/
 @[simp, grind =] theorem preimage_pointedMonoidBaseChangeSpec_basicOpen (R : Type*) {M : Type*}
@@ -995,6 +1125,7 @@ noncomputable def pointedMonoidBaseChangeSection {R : Type*} {M : Type*}
     ⟨⊥, @Ideal.isPrime_bot (R ⧸ q₀.asIdeal) _
       (Ideal.Quotient.nontrivial_iff.mpr q₀.isPrime.ne_top)
       (@Ideal.Quotient.noZeroDivisors R _ q₀.asIdeal inferInstance q₀.isPrime)⟩
+
 /-- Definitional unfolding of `AlgebraicGeometry.pointedMonoidBaseChangeSection`. -/
 theorem pointedMonoidBaseChangeSection_def {R : Type*} {M : Type*}
     [CommRing R] [CommMonoidWithZero M] (q₀ : PrimeSpectrum R) (p : MonoidPrimeSpectrum M) :
@@ -1005,6 +1136,7 @@ theorem pointedMonoidBaseChangeSection_def {R : Type*} {M : Type*}
         ⟨⊥, @Ideal.isPrime_bot (R ⧸ q₀.asIdeal) _
           (Ideal.Quotient.nontrivial_iff.mpr q₀.isPrime.ne_top)
           (@Ideal.Quotient.noZeroDivisors R _ q₀.asIdeal inferInstance q₀.isPrime)⟩ := rfl
+
 /-- `pointedMonoidBaseChangeSection q₀` is a right inverse to `pointedMonoidBaseChangeSpec R M`. -/
 @[simp, grind =] theorem pointedMonoidBaseChangeSpec_section {R : Type*} {M : Type*}
     [CommRing R] [CommMonoidWithZero M] (q₀ : PrimeSpectrum R) (p : MonoidPrimeSpectrum M) :
@@ -1033,17 +1165,20 @@ noncomputable def specZToSpecF1 : C(PrimeSpectrum ℤ, MonoidPrimeSpectrum F1Mon
   (pointedMonoidBaseChangeSpec ℤ F1Monoid).comp
     ⟨PrimeSpectrum.comap (pointedMonoidAlgebraF1Equiv ℤ).toRingHom,
       PrimeSpectrum.continuous_comap _⟩
+
 /-- Definitional unfolding of `AlgebraicGeometry.specZToSpecF1`. -/
 theorem specZToSpecF1_def :
     specZToSpecF1 =
       (pointedMonoidBaseChangeSpec ℤ F1Monoid).comp
         ⟨PrimeSpectrum.comap (pointedMonoidAlgebraF1Equiv ℤ).toRingHom,
           PrimeSpectrum.continuous_comap _⟩ := rfl
+
 /-- `specZToSpecF1 : C(PrimeSpectrum ℤ, MonoidPrimeSpectrum F1Monoid)` is surjective. -/
 theorem surjective_specZToSpecF1 : Function.Surjective specZToSpecF1 := by
   intro _
   obtain ⟨q⟩ := (inferInstance : Nonempty (PrimeSpectrum ℤ))
   exact ⟨q, Subsingleton.elim _ _⟩
+
 /-- `specZToSpecF1` is not injective, as the distinct prime ideals `(2)` and `(3)` of `ℤ` both
 map to the unique point `{0}` of `MonoidPrimeSpectrum F1Monoid`. -/
 theorem not_injective_specZToSpecF1 : ¬ Function.Injective specZToSpecF1 := by

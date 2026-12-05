@@ -74,9 +74,11 @@ theorem expNeg_def (x : WithTop ℝ) :
 
 /-- `WithTop.expNeg` sends `⊤` to `0`. -/
 @[simp, grind =] theorem expNeg_top : expNeg ⊤ = 0 := rfl
+
 /-- `WithTop.expNeg` sends a finite real `r` to `Real.exp (-r)`. -/
 @[simp, grind =] theorem expNeg_coe (r : ℝ) :
     expNeg (r : WithTop ℝ) = ⟨Real.exp (-r), (Real.exp_pos (-r)).le⟩ := rfl
+
 /-- Real coercion of `WithTop.expNeg (r : WithTop ℝ)` equals `Real.exp (-r)`. -/
 theorem coe_expNeg_coe (r : ℝ) :
     ((expNeg (r : WithTop ℝ) : ℝ≥0) : ℝ) = Real.exp (-r) := rfl
@@ -115,11 +117,14 @@ theorem negLog_def (u : ℝ≥0) :
 
 /-- `WithTop.negLog` sends `0` to `⊤`. -/
 @[simp, grind =] theorem negLog_zero : negLog 0 = ⊤ := by simp [negLog]
+
 /-- `WithTop.negLog` sends `1` to `0`. -/
 @[simp, grind =] theorem negLog_one : negLog 1 = 0 := by simp [negLog]
+
 /-- For `u ≠ 0`, `WithTop.negLog u` equals `((-Real.log (u : ℝ) : ℝ) : WithTop ℝ)`. -/
 theorem negLog_of_ne_zero {u : ℝ≥0} (hu : u ≠ 0) :
     negLog u = ((-Real.log (u : ℝ) : ℝ) : WithTop ℝ) := by simp [negLog, hu]
+
 /-- `WithTop.negLog u` equals `⊤` if and only if `u = 0`. -/
 @[simp, grind =] theorem negLog_eq_top_iff {u : ℝ≥0} : negLog u = ⊤ ↔ u = 0 := by
   by_cases hu : u = 0 <;> simp [negLog, hu]
@@ -172,14 +177,17 @@ noncomputable def nnrealNegLogOrderIso : ℝ≥0ᵒᵈ ≃o WithTop ℝ where
 /-- Forward evaluation of `WithTop.nnrealNegLogOrderIso`. -/
 @[simp, grind =] theorem nnrealNegLogOrderIso_apply (u : ℝ≥0ᵒᵈ) :
     nnrealNegLogOrderIso u = negLog (OrderDual.ofDual u) := rfl
+
 /-- Inverse evaluation of `WithTop.nnrealNegLogOrderIso`. -/
 @[simp, grind =] theorem nnrealNegLogOrderIso_symm_apply (x : WithTop ℝ) :
     nnrealNegLogOrderIso.symm x = OrderDual.toDual (expNeg x) := rfl
 
 /-- Homeomorphism `ℝ≥0ᵒᵈ ≃ₜ WithTop ℝ` induced by `WithTop.nnrealNegLogOrderIso`. -/
 noncomputable def nnrealNegLogHomeomorph : ℝ≥0ᵒᵈ ≃ₜ WithTop ℝ := nnrealNegLogOrderIso.toHomeomorph
+
 /-- Continuity of `WithTop.negLog : ℝ≥0 → WithTop ℝ`. -/
 @[fun_prop] theorem continuous_negLog : Continuous negLog := nnrealNegLogHomeomorph.continuous
+
 /-- Continuity of `WithTop.expNeg : WithTop ℝ → ℝ≥0`. -/
 @[fun_prop] theorem continuous_expNeg : Continuous expNeg := nnrealNegLogHomeomorph.symm.continuous
 
@@ -192,6 +200,7 @@ noncomputable def toUnitIco : WithTop ℝ → Set.Ico (0 : ℝ) 1
 
 /-- `WithTop.toUnitIco` maps `⊤` to `0`. -/
 @[simp, grind =] theorem coe_toUnitIco_top : (toUnitIco ⊤ : ℝ) = 0 := rfl
+
 /-- `WithTop.toUnitIco` maps `(r : WithTop ℝ)` to `(1 + Real.exp r)⁻¹`. -/
 @[simp, grind =] theorem coe_toUnitIco_coe (r : ℝ) :
     (toUnitIco (r : WithTop ℝ) : ℝ) = (1 + Real.exp r)⁻¹ := rfl
@@ -247,6 +256,7 @@ noncomputable def realOrderIsoUnitIco : (WithTop ℝ)ᵒᵈ ≃o Set.Ico (0 : �
 /-- Forward evaluation of `WithTop.realOrderIsoUnitIco`. -/
 @[simp, grind =] theorem realOrderIsoUnitIco_apply (x : (WithTop ℝ)ᵒᵈ) :
     realOrderIsoUnitIco x = toUnitIco (OrderDual.ofDual x) := rfl
+
 /-- Inverse evaluation of `WithTop.realOrderIsoUnitIco`. -/
 @[simp, grind =] theorem realOrderIsoUnitIco_symm_apply (w : Set.Ico (0 : ℝ) 1) :
     realOrderIsoUnitIco.symm w = OrderDual.toDual (ofUnitIco w) := rfl
@@ -313,6 +323,7 @@ noncomputable def nonnegRealOrderIsoUnitIcc :
 /-- Forward evaluation of `WithTop.nonnegRealOrderIsoUnitIcc`. -/
 @[simp, grind =] theorem nonnegRealOrderIsoUnitIcc_apply (x : (Set.Icc (0 : WithTop ℝ) ⊤)ᵒᵈ) :
     nonnegRealOrderIsoUnitIcc x = nonnegToUnitIcc (OrderDual.ofDual x) := rfl
+
 /-- Inverse evaluation of `WithTop.nonnegRealOrderIsoUnitIcc`. -/
 @[simp, grind =] theorem nonnegRealOrderIsoUnitIcc_symm_apply (w : Set.Icc (0 : ℝ) 1) :
     nonnegRealOrderIsoUnitIcc.symm w = OrderDual.toDual (ofUnitIcc w) := rfl
@@ -422,22 +433,27 @@ instance instAddMonoidHomClass : AddMonoidHomClass (AffineExtendedTrop S) S (Wit
 /-- Evaluation of the underlying `AddMonoidHom` agrees with `FunLike` coercion. -/
 @[simp, grind =] theorem toAddMonoidHom_apply (x : AffineExtendedTrop S) (s : S) :
     x.toAddMonoidHom s = x s := rfl
+
 /-- Evaluation of `⟨f⟩ : AffineExtendedTrop S` at `s` equals `f s`. -/
 @[simp, grind =] theorem mk_apply (f : S →+ WithTop ℝ) (s : S) :
     (⟨f⟩ : AffineExtendedTrop S) s = f s := rfl
+
 /-- Extensionality for `AffineExtendedTrop S`: equality holds iff all evaluations agree. -/
 @[ext] theorem ext {x y : AffineExtendedTrop S} (h : ∀ s : S, x s = y s) : x = y :=
   DFunLike.ext x y h
 
 /-- Zero element of `AffineExtendedTrop S`, sending every `s : S` to `0 : WithTop ℝ`. -/
 instance instZero : Zero (AffineExtendedTrop S) := ⟨⟨0⟩⟩
+
 /-- Inhabited instance on `AffineExtendedTrop S` given by `0`. -/
 instance instInhabited : Inhabited (AffineExtendedTrop S) := ⟨0⟩
+
 /-- The zero element of `AffineExtendedTrop S` evaluates to `0` at every `s : S`. -/
 @[simp, grind =] theorem zero_apply (s : S) : (0 : AffineExtendedTrop S) s = 0 := rfl
 
 /-- Pointwise addition on `AffineExtendedTrop S`. -/
 instance instAdd : Add (AffineExtendedTrop S) := ⟨fun x y ↦ ⟨x.toAddMonoidHom + y.toAddMonoidHom⟩⟩
+
 /-- Evaluation of pointwise addition on `AffineExtendedTrop S`. -/
 @[simp, grind =] theorem add_apply (x y : AffineExtendedTrop S) (s : S) :
     (x + y) s = x s + y s := rfl
@@ -459,9 +475,11 @@ instance instTopologicalSpace : TopologicalSpace (AffineExtendedTrop S) :=
 /-- Coercion `AffineExtendedTrop S → (S → WithTop ℝ)` is topologically inducing. -/
 theorem isInducing_coeFn :
     IsInducing (fun x : AffineExtendedTrop S ↦ (⇑x : S → WithTop ℝ)) := ⟨rfl⟩
+
 /-- Coercion `AffineExtendedTrop S → (S → WithTop ℝ)` is continuous. -/
 @[fun_prop] theorem continuous_coeFn :
     Continuous (fun x : AffineExtendedTrop S ↦ (⇑x : S → WithTop ℝ)) := continuous_induced_dom
+
 /-- Evaluation at a fixed `s : S` is continuous on `AffineExtendedTrop S`. -/
 @[fun_prop] theorem continuous_eval (s : S) : Continuous (fun x : AffineExtendedTrop S ↦ x s) :=
   (continuous_apply s).comp continuous_coeFn
@@ -503,6 +521,7 @@ variable (S) in
 /-- Definitional unfolding of `AffineExtendedTrop.nonnegLocus`. -/
 theorem nonnegLocus_def :
     nonnegLocus S = {x : AffineExtendedTrop S | ∀ s : S, 0 ≤ x s} := rfl
+
 /-- Membership characterization of `AffineExtendedTrop.nonnegLocus`. -/
 @[simp, grind =] theorem mem_nonnegLocus {x : AffineExtendedTrop S} :
     x ∈ nonnegLocus S ↔ ∀ s : S, 0 ≤ x s := Iff.rfl
@@ -530,12 +549,15 @@ def comap (f : S →+ T) : C(AffineExtendedTrop T, AffineExtendedTrop S) where
 /-- Definitional unfolding of `AffineExtendedTrop.comap`. -/
 theorem comap_def (f : S →+ T) (y : AffineExtendedTrop T) :
     comap f y = ⟨y.toAddMonoidHom.comp f⟩ := rfl
+
 /-- Evaluation of `AffineExtendedTrop.comap f y` at `s : S` equals `y (f s)`. -/
 @[simp, grind =] theorem comap_apply (f : S →+ T) (y : AffineExtendedTrop T) (s : S) :
     comap f y s = y (f s) := rfl
+
 /-- `AffineExtendedTrop.comap` sends the identity homomorphism to the identity continuous map. -/
 @[simp, grind =] theorem comap_id :
     comap (AddMonoidHom.id S) = ContinuousMap.id (AffineExtendedTrop S) := by ext; rfl
+
 /-- Contravariant functoriality of `AffineExtendedTrop.comap` under composition. -/
 theorem comap_comp (g : T →+ U) (f : S →+ T) : comap (g.comp f) = (comap f).comp (comap g) := by
   ext; rfl
@@ -552,6 +574,7 @@ def comapHomeomorph (e : S ≃+ T) : AffineExtendedTrop T ≃ₜ AffineExtendedT
 /-- Forward evaluation of `AffineExtendedTrop.comapHomeomorph`. -/
 @[simp, grind =] theorem comapHomeomorph_apply (e : S ≃+ T) (y : AffineExtendedTrop T) (s : S) :
     comapHomeomorph e y s = y (e s) := rfl
+
 /-- Inverse evaluation of `AffineExtendedTrop.comapHomeomorph`. -/
 @[simp, grind =] theorem comapHomeomorph_symm_apply (e : S ≃+ T) (x : AffineExtendedTrop S)
     (t : T) : (comapHomeomorph e).symm x t = x (e.symm t) := rfl
@@ -574,6 +597,7 @@ def natHomeomorph : AffineExtendedTrop ℕ ≃ₜ WithTop ℝ where
 /-- Forward evaluation of `AffineExtendedTrop.natHomeomorph` is evaluation at `1`. -/
 @[simp, grind =] theorem natHomeomorph_apply (x : AffineExtendedTrop ℕ) :
     natHomeomorph x = x 1 := rfl
+
 /-- Inverse evaluation of `AffineExtendedTrop.natHomeomorph` sends `z` to `k ↦ k • z`. -/
 @[simp, grind =] theorem natHomeomorph_symm_apply (z : WithTop ℝ) (k : ℕ) :
     natHomeomorph.symm z k = k • z := rfl
@@ -611,6 +635,7 @@ def genEmbedding (g : AddGeneratingFamily S r) (x : AffineExtendedTrop S) : Fin 
 /-- Definitional unfolding of `AffineExtendedTrop.genEmbedding`. -/
 theorem genEmbedding_def (g : AddGeneratingFamily S r) (x : AffineExtendedTrop S) :
     genEmbedding g x = fun j ↦ x (g.toFun j) := rfl
+
 /-- Evaluation of `AffineExtendedTrop.genEmbedding g x` at index `j`. -/
 @[simp, grind =] theorem genEmbedding_apply (g : AddGeneratingFamily S r)
     (x : AffineExtendedTrop S) (j : Fin r) : genEmbedding g x j = x (g.toFun j) := rfl

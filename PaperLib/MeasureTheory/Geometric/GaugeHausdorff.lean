@@ -58,19 +58,24 @@ def IsDimensionFunction (f : ℝ → ℝ) : Prop :=
 theorem isDimensionFunction_def (f : ℝ → ℝ) :
     IsDimensionFunction f = (MonotoneOn f (Set.Ioi 0) ∧ ContinuousOn f (Set.Ioi 0) ∧
       (∀ r : ℝ, 0 < r → 0 < f r) ∧ Filter.Tendsto f (𝓝[>] 0) (𝓝 0)) := rfl
+
 @[simp, grind =]
 theorem isDimensionFunction_iff {f : ℝ → ℝ} :
     IsDimensionFunction f ↔ MonotoneOn f (Set.Ioi 0) ∧ ContinuousOn f (Set.Ioi 0) ∧
       (∀ r : ℝ, 0 < r → 0 < f r) ∧ Filter.Tendsto f (𝓝[>] 0) (𝓝 0) := Iff.rfl
+
 /-- A dimension function is monotone on $(0, \infty)$. -/
 theorem IsDimensionFunction.monotoneOn {f : ℝ → ℝ} (hf : IsDimensionFunction f) :
     MonotoneOn f (Set.Ioi 0) := hf.1
+
 /-- A dimension function is continuous on $(0, \infty)$. -/
 theorem IsDimensionFunction.continuousOn {f : ℝ → ℝ} (hf : IsDimensionFunction f) :
     ContinuousOn f (Set.Ioi 0) := hf.2.1
+
 /-- A dimension function is strictly positive on $(0, \infty)$. -/
 theorem IsDimensionFunction.pos {f : ℝ → ℝ} (hf : IsDimensionFunction f) {r : ℝ} (hr : 0 < r) :
     0 < f r := hf.2.2.1 r hr
+
 /-- A dimension function tends to $0$ from the right at $0$. -/
 theorem IsDimensionFunction.tendsto_zero {f : ℝ → ℝ} (hf : IsDimensionFunction f) :
     Filter.Tendsto f (𝓝[>] 0) (𝓝 0) := hf.2.2.2
@@ -89,17 +94,21 @@ $r_0 > 0$ such that $f(2r) \le c\,f(r)$ for all $0 < r \le r_0$. -/
 def IsDoublingDimensionFunction (f : ℝ → ℝ) : Prop :=
   IsDimensionFunction f ∧ ∃ c : ℝ, 1 < c ∧ ∃ r₀ : ℝ, 0 < r₀ ∧
     ∀ r : ℝ, 0 < r → r ≤ r₀ → f (2 * r) ≤ c * f r
+
 /-- Definitional unfolding of `MeasureTheory.IsDoublingDimensionFunction`. -/
 theorem isDoublingDimensionFunction_def (f : ℝ → ℝ) :
     IsDoublingDimensionFunction f = (IsDimensionFunction f ∧ ∃ c : ℝ, 1 < c ∧ ∃ r₀ : ℝ, 0 < r₀ ∧
       ∀ r : ℝ, 0 < r → r ≤ r₀ → f (2 * r) ≤ c * f r) := rfl
+
 @[simp, grind =]
 theorem isDoublingDimensionFunction_iff {f : ℝ → ℝ} :
     IsDoublingDimensionFunction f ↔ IsDimensionFunction f ∧ ∃ c : ℝ, 1 < c ∧ ∃ r₀ : ℝ, 0 < r₀ ∧
       ∀ r : ℝ, 0 < r → r ≤ r₀ → f (2 * r) ≤ c * f r := Iff.rfl
+
 /-- Every doubling dimension function is a dimension function. -/
 theorem IsDoublingDimensionFunction.isDimensionFunction {f : ℝ → ℝ}
     (hf : IsDoublingDimensionFunction f) : IsDimensionFunction f := hf.1
+
 /-- Every power gauge $r \mapsto r^s$ with $s > 0$ is a doubling dimension function. -/
 theorem isDoublingDimensionFunction_rpow {s : ℝ} (hs : 0 < s) :
     IsDoublingDimensionFunction (fun r : ℝ ↦ r ^ s) :=
@@ -151,18 +160,23 @@ to $0$, $\infty$ to $\infty$, and finite positive $d \in (0, \infty)$ to
 $\mathrm{ofReal}(f(\mathrm{toReal}\,d))$. -/
 noncomputable def gaugeWeight (f : ℝ → ℝ) (d : ℝ≥0∞) : ℝ≥0∞ :=
   if d = 0 then 0 else if d = ⊤ then ⊤ else ENNReal.ofReal (f d.toReal)
+
 /-- Definitional unfolding of `MeasureTheory.gaugeWeight`. -/
 theorem gaugeWeight_def (f : ℝ → ℝ) (d : ℝ≥0∞) :
     gaugeWeight f d = if d = 0 then 0 else if d = ⊤ then ⊤ else ENNReal.ofReal (f d.toReal) := rfl
+
 @[simp, grind =]
 theorem gaugeWeight_zero (f : ℝ → ℝ) : gaugeWeight f 0 = 0 := by simp [gaugeWeight_def]
+
 @[simp, grind =]
 theorem gaugeWeight_top (f : ℝ → ℝ) : gaugeWeight f ⊤ = ⊤ := by simp [gaugeWeight_def]
+
 @[simp]
 theorem gaugeWeight_ofReal_pos (f : ℝ → ℝ) {r : ℝ} (hr : 0 < r) :
     gaugeWeight f (ENNReal.ofReal r) = ENNReal.ofReal (f r) := by
   simp [gaugeWeight_def, (ENNReal.ofReal_pos.mpr hr).ne', ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hr.le]
+
 /-- Evaluation of `MeasureTheory.gaugeWeight` at any nonzero finite $d \in (0, \infty)$. -/
 theorem gaugeWeight_eq_ofReal (f : ℝ → ℝ) {d : ℝ≥0∞} (hd0 : d ≠ 0) (hdtop : d ≠ ⊤) :
     gaugeWeight f d = ENNReal.ofReal (f d.toReal) := by simp [gaugeWeight_def, hd0, hdtop]
@@ -185,9 +199,11 @@ variable {X : Type*} [EMetricSpace X] [MeasurableSpace X] [BorelSpace X]
 via Carathéodory's metric measure construction `Measure.mkMetric (gaugeWeight f)`. -/
 noncomputable def gaugeHausdorffMeasure (f : ℝ → ℝ) : Measure X :=
   Measure.mkMetric (gaugeWeight f)
+
 /-- Definitional unfolding of `MeasureTheory.gaugeHausdorffMeasure`. -/
 theorem gaugeHausdorffMeasure_def (f : ℝ → ℝ) :
     (gaugeHausdorffMeasure f : Measure X) = Measure.mkMetric (gaugeWeight f) := rfl
+
 /-- Explicit Carathéodory covering formula for `MeasureTheory.gaugeHausdorffMeasure`. -/
 theorem gaugeHausdorffMeasure_apply (f : ℝ → ℝ) (s : Set X) :
     gaugeHausdorffMeasure f s =
@@ -610,15 +626,19 @@ section GaugeInverse
 /-- The *generalized inverse* of a gauge $g : \mathbb{R} \to \mathbb{R}$ at $y \in \mathbb{R}$,
 defined by $g^{-1}(y) := \sup \{t > 0 : g(t) \le y\}$. -/
 noncomputable def gaugeInv (g : ℝ → ℝ) (y : ℝ) : ℝ := sSup {t : ℝ | 0 < t ∧ g t ≤ y}
+
 /-- Definitional unfolding of `MeasureTheory.gaugeInv`. -/
 theorem gaugeInv_def (g : ℝ → ℝ) (y : ℝ) : gaugeInv g y = sSup {t : ℝ | 0 < t ∧ g t ≤ y} := rfl
+
 /-- The generalized inverse `gaugeInv g y` is always nonnegative. -/
 theorem gaugeInv_nonneg (g : ℝ → ℝ) (y : ℝ) : 0 ≤ gaugeInv g y :=
   Real.sSup_nonneg fun _ ht ↦ ht.1.le
+
 private lemma gaugeInv_bddAbove_of_lt {g : ℝ → ℝ} (hg : MonotoneOn g (Set.Ioi 0))
     {r₁ y : ℝ} (hr₁ : 0 < r₁) (hy : y < g r₁) :
     r₁ ∈ upperBounds {t : ℝ | 0 < t ∧ g t ≤ y} := fun _ ht ↦ by
   by_contra hlt; exact (hy.trans_le (hg hr₁ ht.1 (not_le.mp hlt).le)).not_ge ht.2
+
 /-- Upper bound `gaugeInv g y ≤ r₁` whenever $g$ is monotone on $(0, \infty)$ and $y < g(r_1)$. -/
 theorem gaugeInv_le_of_lt {g : ℝ → ℝ} (hg : MonotoneOn g (Set.Ioi 0))
     {r₁ y : ℝ} (hr₁ : 0 < r₁) (hy : y < g r₁) : gaugeInv g y ≤ r₁ := by

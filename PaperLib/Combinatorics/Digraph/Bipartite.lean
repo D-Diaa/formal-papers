@@ -108,54 +108,70 @@ theorem isCompl (h : D.IsBipartiteWith U W) : IsCompl U W :=
 /-- Every vertex belongs to either `U` or `W`. -/
 theorem mem_or_mem (h : D.IsBipartiteWith U W) (v : V) : v ∈ U ∨ v ∈ W := by
   have hv : v ∈ U ∪ W := h.union_eq.symm ▸ Set.mem_univ v; exact hv
+
 /-- A vertex in `U` does not belong to `W`. -/
 theorem not_mem_right_of_mem_left (h : D.IsBipartiteWith U W) {v : V} (hv : v ∈ U) : v ∉ W :=
   Set.disjoint_left.mp h.disjoint hv
+
 /-- A vertex in `W` does not belong to `U`. -/
 theorem not_mem_left_of_mem_right (h : D.IsBipartiteWith U W) {v : V} (hv : v ∈ W) : v ∉ U :=
   Set.disjoint_right.mp h.disjoint hv
+
 theorem mem_left_iff_not_mem_right (h : D.IsBipartiteWith U W) {v : V} : v ∈ U ↔ v ∉ W :=
   ⟨h.not_mem_right_of_mem_left, fun hnw ↦ (h.mem_or_mem v).resolve_right hnw⟩
+
 theorem mem_right_iff_not_mem_left (h : D.IsBipartiteWith U W) {v : V} : v ∈ W ↔ v ∉ U :=
   h.symm.mem_left_iff_not_mem_right
+
 /-- In a bipartite partition `(U, W)`, `Uᶜ = W`. -/
 theorem compl_left_eq_right (h : D.IsBipartiteWith U W) : Uᶜ = W := by
   ext v; exact h.mem_right_iff_not_mem_left.symm
+
 /-- In a bipartite partition `(U, W)`, `Wᶜ = U`. -/
 theorem compl_right_eq_left (h : D.IsBipartiteWith U W) : Wᶜ = U := h.symm.compl_left_eq_right
+
 /-- If `D.Adj u v` and `u ∈ U`, then `v ∈ W`. -/
 theorem mem_right_of_adj_left (h : D.IsBipartiteWith U W) {u v : V} (hadj : D.Adj u v)
     (hu : u ∈ U) : v ∈ W :=
   (h.mem_of_adj hadj).elim And.right fun ⟨huW, _⟩ ↦ (h.not_mem_right_of_mem_left hu huW).elim
+
 /-- If `D.Adj u v` and `u ∈ W`, then `v ∈ U`. -/
 theorem mem_left_of_adj_right (h : D.IsBipartiteWith U W) {u v : V} (hadj : D.Adj u v)
     (hu : u ∈ W) : v ∈ U := h.symm.mem_right_of_adj_left hadj hu
+
 /-- If `D.Adj u v` and `v ∈ U`, then `u ∈ W`. -/
 theorem mem_right_of_adj_left' (h : D.IsBipartiteWith U W) {u v : V} (hadj : D.Adj u v)
     (hv : v ∈ U) : u ∈ W :=
   (h.mem_of_adj hadj).elim (fun ⟨_, hvW⟩ ↦ (h.not_mem_right_of_mem_left hv hvW).elim) And.left
+
 /-- If `D.Adj u v` and `v ∈ W`, then `u ∈ U`. -/
 theorem mem_left_of_adj_right' (h : D.IsBipartiteWith U W) {u v : V} (hadj : D.Adj u v)
     (hv : v ∈ W) : u ∈ U := h.symm.mem_right_of_adj_left' hadj hv
+
 /-- No arc of `D` joins two vertices in `U`. -/
 theorem not_adj_of_mem_left (h : D.IsBipartiteWith U W) {u v : V} (hu : u ∈ U) (hv : v ∈ U) :
     ¬ D.Adj u v := fun hadj ↦ h.not_mem_right_of_mem_left hv (h.mem_right_of_adj_left hadj hu)
+
 /-- No arc of `D` joins two vertices in `W`. -/
 theorem not_adj_of_mem_right (h : D.IsBipartiteWith U W) {u v : V} (hu : u ∈ W) (hv : v ∈ W) :
     ¬ D.Adj u v := h.symm.not_adj_of_mem_left hu hv
+
 /-- Restricting a bipartite digraph to `S` yields a bipartite induced subdigraph. -/
 theorem induce (h : D.IsBipartiteWith U W) (S : Set V) :
     (D.induce S).IsBipartiteWith (Subtype.val ⁻¹' U) (Subtype.val ⁻¹' W) where
   disjoint := Set.disjoint_left.mpr fun _ hxU hxW ↦ h.not_mem_right_of_mem_left hxU hxW
   union_eq := by ext x; simpa using h.mem_or_mem x.1
   mem_of_adj _ _ hadj := h.mem_of_adj (induce_adj.mp hadj)
+
 /-- Bipartiteness with fixed parts `(U, W)` is downward closed under `D₁ ≤ D₂`. -/
 theorem mono (h : D₂.IsBipartiteWith U W) (hle : D₁ ≤ D₂) : D₁.IsBipartiteWith U W :=
   ⟨h.disjoint, h.union_eq, fun _ _ hadj ↦ h.mem_of_adj (hle hadj)⟩
+
 /-- Reversing all arcs of a bipartite digraph preserves its bipartition `(U, W)`. -/
 theorem reverse (h : D.IsBipartiteWith U W) : D.reverse.IsBipartiteWith U W :=
   ⟨h.disjoint, h.union_eq,
     fun _ _ hadj ↦ ((h.mem_of_adj ((reverse_adj D _ _).mp hadj)).symm).imp And.symm And.symm⟩
+
 /-- The inclusive underlying simple graph satisfies `SimpleGraph.IsBipartiteWith U W`. -/
 theorem toSimpleGraphInclusive (h : D.IsBipartiteWith U W) :
     D.toSimpleGraphInclusive.IsBipartiteWith U W where
@@ -164,9 +180,11 @@ theorem toSimpleGraphInclusive (h : D.IsBipartiteWith U W) :
     simp only [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj] at hadj
     exact hadj.2.elim (fun huv ↦ h.mem_of_adj huv)
       fun hvu ↦ ((h.mem_of_adj hvu).symm).imp And.symm And.symm
+
 /-- The inclusive underlying simple graph of a bipartite digraph is `2`-colorable. -/
 theorem isBipartite (h : D.IsBipartiteWith U W) : D.toSimpleGraphInclusive.IsBipartite :=
   h.toSimpleGraphInclusive.isBipartite
+
 /-- Canonical `Bool`-coloring of `D.toSimpleGraphInclusive` induced by `D.IsBipartiteWith U W`. -/
 def toColoring (h : D.IsBipartiteWith U W) [DecidablePred (· ∈ U)] :
     D.toSimpleGraphInclusive.Coloring Bool :=
@@ -174,6 +192,7 @@ def toColoring (h : D.IsBipartiteWith U W) [DecidablePred (· ∈ U)] :
     rcases h.toSimpleGraphInclusive.mem_of_adj hadj with ⟨hu, hvW⟩ | ⟨huW, hv⟩
     · simp [hu, h.not_mem_left_of_mem_right hvW]
     · simp [hv, h.not_mem_left_of_mem_right huW]
+
 /-- Evaluation of `IsBipartiteWith.toColoring` at a vertex `v`. -/
 @[simp] theorem toColoring_apply (h : D.IsBipartiteWith U W) [DecidablePred (· ∈ U)] (v : V) :
     h.toColoring v = decide (v ∈ U) := rfl
@@ -183,9 +202,11 @@ end IsBipartiteWith
 /-- Bipartiteness is symmetric in the two vertex parts. -/
 theorem isBipartiteWith_comm {D : Digraph V} {U W : Set V} :
     D.IsBipartiteWith U W ↔ D.IsBipartiteWith W U := ⟨IsBipartiteWith.symm, IsBipartiteWith.symm⟩
+
 @[simp] theorem isBipartiteWith_reverse_iff {D : Digraph V} {U W : Set V} :
     D.reverse.IsBipartiteWith U W ↔ D.IsBipartiteWith U W :=
   ⟨fun h ↦ by simpa [reverse_reverse] using h.reverse, IsBipartiteWith.reverse⟩
+
 /-- Characterization of `D.IsBipartiteWith U W` via looplessness, `SimpleGraph.IsBipartiteWith`,
 and `IsCompl U W`. -/
 theorem isBipartiteWith_iff_toSimpleGraphInclusive {D : Digraph V} {U W : Set V} :
@@ -194,6 +215,7 @@ theorem isBipartiteWith_iff_toSimpleGraphInclusive {D : Digraph V} {U W : Set V}
   refine ⟨fun h ↦ ⟨h.isLoopless, h.toSimpleGraphInclusive, h.isCompl⟩,
     fun ⟨hloop, hG, hc⟩ ↦ ⟨hG.disjoint, codisjoint_iff.mp hc.codisjoint, fun u v hadj ↦ ?_⟩⟩
   exact hG.mem_of_adj ⟨hloop.ne_of_adj hadj, .inl hadj⟩
+
 /-- Characterization of `D.IsBipartiteWith U W` via looplessness, `SimpleGraph.IsBipartiteWith`,
 and `U ∪ W = Set.univ`. -/
 theorem isBipartiteWith_iff_toSimpleGraphInclusive_union {D : Digraph V} {U W : Set V} :
@@ -202,6 +224,7 @@ theorem isBipartiteWith_iff_toSimpleGraphInclusive_union {D : Digraph V} {U W : 
   rw [isBipartiteWith_iff_toSimpleGraphInclusive]
   exact ⟨fun ⟨h1, h2, hc⟩ ↦ ⟨h1, h2, codisjoint_iff.mp hc.codisjoint⟩,
     fun ⟨h1, h2, hcov⟩ ↦ ⟨h1, h2, isCompl_iff.mpr ⟨h2.disjoint, codisjoint_iff.mpr hcov⟩⟩⟩
+
 /-- A `Bool`-coloring of `D.toSimpleGraphInclusive` on a loopless digraph `D` induces a bipartite
 partition `({v | C v = true}, {v | C v = false})`. -/
 theorem isBipartiteWith_of_coloring {D : Digraph V} (hloop : D.IsLoopless)
@@ -212,6 +235,7 @@ theorem isBipartiteWith_of_coloring {D : Digraph V} (hloop : D.IsLoopless)
   mem_of_adj u v hadj := by
     have hne : C u ≠ C v := C.valid ⟨hloop.ne_of_adj hadj, .inl hadj⟩
     cases hcu : C u <;> cases hcv : C v <;> simp_all
+
 /-- A digraph admits a bipartite partition `(U, W)` if and only if it is loopless and its inclusive
 underlying simple graph is `2`-colorable. -/
 theorem isBipartite_iff_exists_isBipartiteWith {D : Digraph V} :
@@ -224,6 +248,7 @@ theorem isBipartite_iff_exists_isBipartiteWith {D : Digraph V} :
   rcases hst.mem_of_adj hadj with ⟨hu, hv⟩ | ⟨hu, hv⟩
   exacts [.inl ⟨hu, hst.disjoint.subset_compl_left hv⟩, .inr ⟨hst.disjoint.subset_compl_left hu,
     hv⟩]
+
 /-- `Digraph.completeBipartiteGraph U W` is bipartite with respect to the summand ranges. -/
 theorem isBipartiteWith_completeBipartiteGraph (U W : Type*) :
     (completeBipartiteGraph U W).IsBipartiteWith (Set.range Sum.inl) (Set.range Sum.inr) where
@@ -233,11 +258,13 @@ theorem isBipartiteWith_completeBipartiteGraph (U W : Type*) :
     | .inl u, .inr w, _ => .inl ⟨⟨u, rfl⟩, ⟨w, rfl⟩⟩
     | .inr w, .inl u, _ => .inr ⟨⟨w, rfl⟩, ⟨u, rfl⟩⟩
     | .inl _, .inl _, hadj | .inr _, .inr _, hadj => by simp at hadj
+
 /-- A digraph isomorphism preserves and reflects adjacency in `toSimpleGraphInclusive`. -/
 theorem Iso.toSimpleGraphInclusive_adj_iff {V' : Type*} {D : Digraph V} {E : Digraph V'}
     (φ : D.Iso E) {u v : V} :
     E.toSimpleGraphInclusive.Adj (φ u) (φ v) ↔ D.toSimpleGraphInclusive.Adj u v :=
   φ.toSimpleGraphInclusive.map_rel_iff
+
 /-- Canonical group homomorphism `Aut(D) →* Aut(D.toSimpleGraphInclusive)` induced by taking
 inclusive underlying simple graphs. -/
 def Iso.toSimpleGraphInclusiveHom (D : Digraph V) :
@@ -245,13 +272,16 @@ def Iso.toSimpleGraphInclusiveHom (D : Digraph V) :
   toFun φ := φ.toSimpleGraphInclusive
   map_one' := rfl
   map_mul' _ _ := rfl
+
 /-- Evaluation of `Digraph.Iso.toSimpleGraphInclusiveHom` at an automorphism `φ`. -/
 @[simp] theorem Iso.toSimpleGraphInclusiveHom_apply (D : Digraph V) (φ : D.Iso D) :
     Iso.toSimpleGraphInclusiveHom D φ = φ.toSimpleGraphInclusive := rfl
+
 /-- `Digraph.Iso.toSimpleGraphInclusiveHom` is injective. -/
 theorem Iso.injective_toSimpleGraphInclusiveHom (D : Digraph V) :
     Function.Injective (Iso.toSimpleGraphInclusiveHom D) :=
   fun _ _ h ↦ RelIso.ext fun v ↦ RelIso.ext_iff.mp h v
+
 /-- Digraph isomorphisms preserve and reflect bipartite partitions `(U, W)` via image sets. -/
 theorem Iso.isBipartiteWith_iff {V' : Type*} {D : Digraph V} {E : Digraph V'}
     (φ : D.Iso E) {U W : Set V} :
@@ -324,8 +354,10 @@ def colorPreservingAut (D : Digraph V) (U : Set V) : Subgroup (D.Iso D) where
 
 lemma colorPreservingAut_def (D : Digraph V) (U : Set V) :
     (D.colorPreservingAut U : Set (D.Iso D)) = {σ : D.Iso D | ∀ v : V, σ v ∈ U ↔ v ∈ U} := rfl
+
 @[simp, grind =] theorem mem_colorPreservingAut_iff {D : Digraph V} {U : Set V} {σ : D.Iso D} :
     σ ∈ D.colorPreservingAut U ↔ ∀ v : V, σ v ∈ U ↔ v ∈ U := .rfl
+
 /-- An automorphism belongs to `D.colorPreservingAut U` if and only if `σ '' U = U`. -/
 theorem mem_colorPreservingAut_iff_image {D : Digraph V} {U : Set V} {σ : D.Iso D} :
     σ ∈ D.colorPreservingAut U ↔ σ '' U = U := by
@@ -333,15 +365,18 @@ theorem mem_colorPreservingAut_iff_image {D : Digraph V} {U : Set V} {σ : D.Iso
       ⟨σ⁻¹ w, (h (σ⁻¹ w)).mp (by rwa [RelIso.apply_inv_self]), RelIso.apply_inv_self σ w⟩⟩,
     fun himg v ↦ ⟨fun hσv ↦ ?_, fun hv ↦ himg ▸ ⟨v, hv, rfl⟩⟩⟩
   obtain ⟨u, hu, hu_eq⟩ := (himg.symm ▸ hσv : σ v ∈ σ '' U); exact σ.injective hu_eq ▸ hu
+
 @[simp] theorem colorPreservingAut_compl (D : Digraph V) (U : Set V) :
     D.colorPreservingAut Uᶜ = D.colorPreservingAut U := by
   ext σ; simp [mem_colorPreservingAut_iff, not_iff_not]
+
 /-- The color-preserving subgroup of `{v}` equals the vertex stabilizer of `v`. -/
 theorem colorPreservingAut_singleton_eq_stabilizer (D : Digraph V) (v : V) :
     D.colorPreservingAut {v} = MulAction.stabilizer (D.Iso D) v := by
   ext σ; simp only [mem_colorPreservingAut_iff, Set.mem_singleton_iff, MulAction.mem_stabilizer_iff,
     RelIso.smul_def]
   exact ⟨fun h ↦ (h v).mpr rfl, fun h w ↦ by rw [← h, σ.apply_eq_iff_eq, h]⟩
+
 /-- `D.colorPreservingAut U` is the pullback along `Digraph.Iso.toPermHom D` of the setwise
 stabilizer `MulAction.stabilizer (Equiv.Perm V) U`. -/
 theorem colorPreservingAut_eq_comap_stabilizer (D : Digraph V) (U : Set V) :
@@ -349,12 +384,14 @@ theorem colorPreservingAut_eq_comap_stabilizer (D : Digraph V) (U : Set V) :
       (MulAction.stabilizer (Equiv.Perm V) U).comap (Iso.toPermHom D) := by
   ext σ; rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, mem_colorPreservingAut_iff_image]
   rfl
+
 /-- Membership in `D.colorPreservingAut U` via `Digraph.Iso.toPermHom D` and
 `MulAction.stabilizer (Equiv.Perm V) U`. -/
 theorem mem_colorPreservingAut_iff_stabilizer {D : Digraph V} {U : Set V} {σ : D.Iso D} :
     σ ∈ D.colorPreservingAut U ↔
       Iso.toPermHom D σ ∈ MulAction.stabilizer (Equiv.Perm V) U := by
   rw [colorPreservingAut_eq_comap_stabilizer, Subgroup.mem_comap]
+
 /-- `D.colorPreservingAut U` equals the pullback along `Iso.toSimpleGraphInclusiveHom D` of the
 setwise stabilizer of `U` in `Aut(D.toSimpleGraphInclusive)`. -/
 theorem colorPreservingAut_eq_comap_toSimpleGraphInclusive (D : Digraph V) (U : Set V) :
@@ -363,6 +400,7 @@ theorem colorPreservingAut_eq_comap_toSimpleGraphInclusive (D : Digraph V) (U : 
         (Iso.toSimpleGraphInclusiveHom D) := by
   ext σ; rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, mem_colorPreservingAut_iff_image]
   rfl
+
 /-- `D.colorPreservingAut U` is contained in the pullback along `Iso.toSimpleGraphInclusiveHom D`
 of the setwise stabilizer of `U` in `Aut(D.toSimpleGraphInclusive)`. -/
 theorem colorPreservingAut_le_comap_toSimpleGraphInclusive (D : Digraph V) (U : Set V) :
@@ -378,12 +416,15 @@ variable {D : Digraph V} {U W : Set V}
 theorem colorPreservingAut_eq (h : D.IsBipartiteWith U W) :
     D.colorPreservingAut W = D.colorPreservingAut U := by
   rw [← h.compl_left_eq_right, colorPreservingAut_compl]
+
 theorem mem_colorPreservingAut_iff_right (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
     σ ∈ D.colorPreservingAut U ↔ ∀ v : V, σ v ∈ W ↔ v ∈ W := by
   rw [← h.colorPreservingAut_eq, mem_colorPreservingAut_iff]
+
 theorem mem_colorPreservingAut_iff_and (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
     σ ∈ D.colorPreservingAut U ↔ (∀ v : V, σ v ∈ U ↔ v ∈ U) ∧ (∀ v : V, σ v ∈ W ↔ v ∈ W) :=
   ⟨fun hσ ↦ ⟨hσ, h.mem_colorPreservingAut_iff_right.mp hσ⟩, fun hσ ↦ hσ.1⟩
+
 theorem mem_colorPreservingAut_iff_imp (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
     σ ∈ D.colorPreservingAut U ↔ ∀ v : V, (v ∈ U → σ v ∈ U) ∧ (v ∈ W → σ v ∈ W) := by
   refine ⟨fun hσ v ↦ ⟨(hσ v).mpr, (h.mem_colorPreservingAut_iff_right.mp hσ v).mpr⟩,
@@ -396,22 +437,28 @@ end IsBipartiteWith
 `W` and `W` into `U`. -/
 def IsColorSwitching {D : Digraph V} (σ : D.Iso D) (U W : Set V) : Prop :=
   ∀ v : V, (v ∈ U → σ v ∈ W) ∧ (v ∈ W → σ v ∈ U)
+
 lemma isColorSwitching_def {D : Digraph V} (σ : D.Iso D) (U W : Set V) :
     IsColorSwitching σ U W = ∀ v : V, (v ∈ U → σ v ∈ W) ∧ (v ∈ W → σ v ∈ U) := rfl
+
 @[grind =] theorem isColorSwitching_iff {D : Digraph V} {σ : D.Iso D} {U W : Set V} :
     IsColorSwitching σ U W ↔ ∀ v : V, (v ∈ U → σ v ∈ W) ∧ (v ∈ W → σ v ∈ U) := .rfl
+
 /-- Being color-switching is symmetric in `U` and `W`. -/
 theorem IsColorSwitching.symm {D : Digraph V} {σ : D.Iso D} {U W : Set V}
     (h : IsColorSwitching σ U W) : IsColorSwitching σ W U := fun v ↦ (h v).symm
+
 theorem isColorSwitching_comm {D : Digraph V} {σ : D.Iso D} {U W : Set V} :
     IsColorSwitching σ U W ↔ IsColorSwitching σ W U :=
   ⟨IsColorSwitching.symm, IsColorSwitching.symm⟩
+
 /-- A color-switching automorphism induces a color-switching simple-graph automorphism on
 `D.toSimpleGraphInclusive`. -/
 theorem IsColorSwitching.toSimpleGraphInclusive {D : Digraph V} {σ : D.Iso D} {U W : Set V}
     (h : IsColorSwitching σ U W) :
     ∀ v : V, (v ∈ U → σ.toSimpleGraphInclusive v ∈ W) ∧ (v ∈ W → σ.toSimpleGraphInclusive v ∈ U) :=
   h
+
 /-- Characterization of `IsColorSwitching` through the underlying permutation
 `Digraph.Iso.toPermHom D σ`. -/
 theorem isColorSwitching_iff_toPermHom {D : Digraph V} {σ : D.Iso D} {U W : Set V} :
@@ -429,6 +476,7 @@ theorem isColorSwitching_iff (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
     exact h.not_mem_left_of_mem_right hσv ((hsw v).2 (h.mem_right_iff_not_mem_left.mpr hvU))
   · by_contra hvW
     exact h.not_mem_right_of_mem_left hσv ((hsw v).1 (h.mem_left_iff_not_mem_right.mpr hvW))
+
 theorem isColorSwitching_iff_image (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
     IsColorSwitching σ U W ↔ σ '' U = W ∧ σ '' W = U := by
   rw [h.isColorSwitching_iff]; constructor
@@ -440,11 +488,13 @@ theorem isColorSwitching_iff_image (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
       ⟨fun hσv ↦ ?_, fun hv ↦ hWU ▸ ⟨v, hv, rfl⟩⟩⟩
     · obtain ⟨u, hu, hu_eq⟩ := (hUW.symm ▸ hσv : σ v ∈ σ '' U); exact σ.injective hu_eq ▸ hu
     · obtain ⟨w, hw, hw_eq⟩ := (hWU.symm ▸ hσv : σ v ∈ σ '' W); exact σ.injective hw_eq ▸ hw
+
 /-- In `(U, W)`, `σ` is color-switching iff `Iso.toPermHom D σ` exchanges `U` and `W` under
 pointwise set action. -/
 theorem isColorSwitching_iff_toPermHom_smul (h : D.IsBipartiteWith U W) {σ : D.Iso D} :
     IsColorSwitching σ U W ↔ Iso.toPermHom D σ • U = W ∧ Iso.toPermHom D σ • W = U :=
   h.isColorSwitching_iff_image
+
 /-- On a nonempty bipartite digraph, no automorphism is both color-preserving and color-switching.
 -/
 theorem not_isColorSwitching_of_mem_colorPreservingAut [Nonempty V] (h : D.IsBipartiteWith U W)
@@ -453,22 +503,26 @@ theorem not_isColorSwitching_of_mem_colorPreservingAut [Nonempty V] (h : D.IsBip
   · exact h.not_mem_right_of_mem_left ((hσ v).mpr hvU) ((hsw v).1 hvU)
   · exact h.not_mem_right_of_mem_left ((hsw v).2 hvW)
       ((h.mem_colorPreservingAut_iff_right.mp hσ v).mpr hvW)
+
 /-- On a nonempty bipartite digraph, `1 : D.Iso D` is not color-switching. -/
 theorem not_isColorSwitching_one [Nonempty V] (h : D.IsBipartiteWith U W) :
     ¬ IsColorSwitching (1 : D.Iso D) U W :=
   h.not_isColorSwitching_of_mem_colorPreservingAut (Subgroup.one_mem _)
+
 /-- The product of two color-switching automorphisms is color-preserving. -/
 theorem mul_mem_colorPreservingAut_of_isColorSwitching (h : D.IsBipartiteWith U W)
     {σ τ : D.Iso D} (hσ : IsColorSwitching σ U W) (hτ : IsColorSwitching τ U W) :
     σ * τ ∈ D.colorPreservingAut U :=
   h.mem_colorPreservingAut_iff_imp.mpr fun v ↦
     ⟨fun hvU ↦ (hσ (τ v)).2 ((hτ v).1 hvU), fun hvW ↦ (hσ (τ v)).1 ((hτ v).2 hvW)⟩
+
 /-- Left multiplication by a color-preserving automorphism preserves color-switching. -/
 theorem isColorSwitching_mul_of_mem_left (h : D.IsBipartiteWith U W) {σ τ : D.Iso D}
     (hσ : σ ∈ D.colorPreservingAut U) (hτ : IsColorSwitching τ U W) :
     IsColorSwitching (σ * τ) U W := fun v ↦
   ⟨fun hvU ↦ (h.mem_colorPreservingAut_iff_right.mp hσ (τ v)).mpr ((hτ v).1 hvU),
     fun hvW ↦ (hσ (τ v)).mpr ((hτ v).2 hvW)⟩
+
 /-- Right multiplication by a color-preserving automorphism preserves color-switching. -/
 theorem isColorSwitching_mul_of_mem_right (h : D.IsBipartiteWith U W) {σ τ : D.Iso D}
     (hσ : IsColorSwitching σ U W) (hτ : τ ∈ D.colorPreservingAut U) :
@@ -555,12 +609,14 @@ noncomputable def colorSwitchHom (h : D.IsBipartiteWith U W)
 lemma colorSwitchHom_def (h : D.IsBipartiteWith U W) (hconn : D.toSimpleGraphInclusive.Connected)
     (σ : D.Iso D) : h.colorSwitchHom hconn σ = @ite (Equiv.Perm Bool)
       (σ ∈ D.colorPreservingAut U) (Classical.propDecidable _) 1 (Equiv.swap true false) := rfl
+
 /-- Evaluation of `IsBipartiteWith.colorSwitchHom` on a color-preserving automorphism. -/
 theorem colorSwitchHom_apply_of_mem (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) {σ : D.Iso D}
     (hσ : σ ∈ D.colorPreservingAut U) : h.colorSwitchHom hconn σ = 1 := by
   classical
   rw [colorSwitchHom_def]; simp [hσ]
+
 /-- Evaluation of `IsBipartiteWith.colorSwitchHom` on a color-switching automorphism. -/
 theorem colorSwitchHom_apply_of_isColorSwitching (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) {σ : D.Iso D}
@@ -570,6 +626,7 @@ theorem colorSwitchHom_apply_of_isColorSwitching (h : D.IsBipartiteWith U W)
   have hnot : σ ∉ D.colorPreservingAut U :=
     fun hm ↦ h.not_isColorSwitching_of_mem_colorPreservingAut hm hσ
   rw [colorSwitchHom_def]; simp [hnot]
+
 @[simp] theorem colorSwitchHom_eq_one_iff (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) {σ : D.Iso D} :
     h.colorSwitchHom hconn σ = 1 ↔ σ ∈ D.colorPreservingAut U := by
@@ -579,6 +636,7 @@ theorem colorSwitchHom_apply_of_isColorSwitching (h : D.IsBipartiteWith U W)
   · exact iff_of_true rfl hσ
   · refine iff_of_false (fun heq ↦ ?_) hσ
     have hf := congrArg (fun p : Equiv.Perm Bool ↦ p true) heq; simp at hf
+
 /-- On a connected bipartite digraph, `h.colorSwitchHom hconn σ = Equiv.swap true false` if and
 only if `σ` is color-switching. -/
 @[simp] theorem colorSwitchHom_eq_swap_iff (h : D.IsBipartiteWith U W)
@@ -588,20 +646,24 @@ only if `σ` is color-switching. -/
   refine (colorPreserving_or_colorSwitching_of_connected h hconn σ).resolve_left fun hm ↦ ?_
   rw [h.colorSwitchHom_apply_of_mem hconn hm] at hsw
   have hf := congrArg (fun p : Equiv.Perm Bool ↦ p true) hsw; simp at hf
+
 @[simp] theorem ker_colorSwitchHom (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) :
     (h.colorSwitchHom hconn).ker = D.colorPreservingAut U := by
   ext σ; exact h.colorSwitchHom_eq_one_iff hconn
+
 /-- On a connected bipartite digraph, `D.colorPreservingAut U` is normal in `D.Iso D`. -/
 theorem normal_colorPreservingAut (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) : (D.colorPreservingAut U).Normal := by
   rw [← h.ker_colorSwitchHom hconn]; exact MonoidHom.normal_ker _
+
 /-- Canonical quotient group isomorphism `Aut(D) ⧸ (h.colorSwitchHom hconn).ker ≃*
 (h.colorSwitchHom hconn).range` induced by the first isomorphism theorem. -/
 noncomputable def quotientKerColorSwitchHomEquivRange (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) :
     (D.Iso D ⧸ (h.colorSwitchHom hconn).ker) ≃* (h.colorSwitchHom hconn).range :=
   QuotientGroup.quotientKerEquivRange (h.colorSwitchHom hconn)
+
 /-- Canonical quotient group isomorphism `Aut(D) ⧸ D.colorPreservingAut U ≃* (h.colorSwitchHom
 hconn).range` induced by the first isomorphism theorem. -/
 noncomputable def quotientColorPreservingAutEquivRange (h : D.IsBipartiteWith U W)
@@ -609,6 +671,7 @@ noncomputable def quotientColorPreservingAutEquivRange (h : D.IsBipartiteWith U 
     (D.Iso D ⧸ D.colorPreservingAut U) ≃* (h.colorSwitchHom hconn).range :=
   (QuotientGroup.quotientMulEquivOfEq (h.ker_colorSwitchHom hconn).symm).trans
     (QuotientGroup.quotientKerEquivRange (h.colorSwitchHom hconn))
+
 /-- `h.colorSwitchHom hconn` factors through the canonical quotient map onto
 `D.Iso D ⧸ D.colorPreservingAut U`. -/
 theorem lift_colorSwitchHom_comp_mk' (h : D.IsBipartiteWith U W)
@@ -617,16 +680,19 @@ theorem lift_colorSwitchHom_comp_mk' (h : D.IsBipartiteWith U W)
       (h.ker_colorSwitchHom hconn).ge).comp (QuotientGroup.mk' (D.colorPreservingAut U)) =
       h.colorSwitchHom hconn :=
   QuotientGroup.lift_comp_mk' (D.colorPreservingAut U) (h.colorSwitchHom hconn) _
+
 /-- On a connected bipartite digraph, `(D.colorPreservingAut U).index ∣ 2`. -/
 theorem index_colorPreservingAut_dvd_two (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) : (D.colorPreservingAut U).index ∣ 2 := by
   rw [← h.ker_colorSwitchHom hconn, Subgroup.index_ker]
   have hdvd := Subgroup.card_subgroup_dvd_card (h.colorSwitchHom hconn).range
   rw [Nat.card_perm] at hdvd; simpa using hdvd
+
 /-- On a connected bipartite digraph, `(D.colorPreservingAut U).index ≤ 2`. -/
 theorem index_colorPreservingAut_le_two (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) : (D.colorPreservingAut U).index ≤ 2 :=
   Nat.le_of_dvd zero_lt_two (h.index_colorPreservingAut_dvd_two hconn)
+
 /-- On a connected bipartite digraph, `(D.colorPreservingAut U).index` equals `1` or `2`. -/
 theorem index_colorPreservingAut_eq_one_or_two (h : D.IsBipartiteWith U W)
     (hconn : D.toSimpleGraphInclusive.Connected) :
@@ -635,6 +701,7 @@ theorem index_colorPreservingAut_eq_one_or_two (h : D.IsBipartiteWith U W)
     Nat.pos_of_dvd_of_pos (h.index_colorPreservingAut_dvd_two hconn) zero_lt_two
   have hle := h.index_colorPreservingAut_le_two hconn
   interval_cases idx : (D.colorPreservingAut U).index <;> simp_all
+
 /-- On a connected bipartite digraph, `D.colorPreservingAut U` has index `2` iff some automorphism
 is color-switching. -/
 theorem index_colorPreservingAut_eq_two_iff (h : D.IsBipartiteWith U W)
@@ -701,6 +768,7 @@ noncomputable def disjointUnionAutHom (D : Digraph V) (S : ι → Set V)
           (e.symm (e ((Equiv.sigmaCongrRight fun k ↦ (g k).toEquiv) (e.symm v)))))
       rw [hsv]; change (f i (g i ⟨v, hv⟩)).1 = e ((Equiv.sigmaCongrRight fun k ↦ (f k).toEquiv)
         (e.symm (g i ⟨v, hv⟩).1)); rw [hsgv]; rfl }
+
 lemma disjointUnionAutHom_def (D : Digraph V) (S : ι → Set V) (hdisj : Pairwise (Disjoint on S))
     (hcov : ⋃ i, S i = Set.univ)
     (hno : ∀ ⦃i j : ι⦄, i ≠ j → ∀ ⦃u v : V⦄, u ∈ S i → v ∈ S j → ¬ D.Adj u v)
@@ -708,6 +776,7 @@ lemma disjointUnionAutHom_def (D : Digraph V) (S : ι → Set V) (hdisj : Pairwi
     (D.disjointUnionAutHom S hdisj hcov hno f) v =
       let e := Set.sigmaEquiv S (existsUnique_mem_of_pairwise_disjoint_iUnion hdisj hcov)
       e ((Equiv.sigmaCongrRight fun i ↦ (f i).toEquiv) (e.symm v)) := rfl
+
 /-- On `v ∈ S i`, `D.disjointUnionAutHom S hdisj hcov hno f` acts by `f i`. -/
 theorem disjointUnionAutHom_apply_of_mem (D : Digraph V) (S : ι → Set V)
     (hdisj : Pairwise (Disjoint on S)) (hcov : ⋃ i, S i = Set.univ)
@@ -718,6 +787,7 @@ theorem disjointUnionAutHom_apply_of_mem (D : Digraph V) (S : ι → Set V)
   have hsymm : e.symm v = ⟨i, ⟨v, hv⟩⟩ := e.symm_apply_eq.mpr rfl
   change e ((Equiv.sigmaCongrRight fun j ↦ (f j).toEquiv) (e.symm v)) = (f i ⟨v, hv⟩).1
   rw [hsymm]; rfl
+
 /-- On `v ∈ S i`, `(D.disjointUnionAutHom S hdisj hcov hno f).symm` acts by `(f i).symm`. -/
 theorem disjointUnionAutHom_symm_apply_of_mem (D : Digraph V) (S : ι → Set V)
     (hdisj : Pairwise (Disjoint on S)) (hcov : ⋃ i, S i = Set.univ)
@@ -726,6 +796,7 @@ theorem disjointUnionAutHom_symm_apply_of_mem (D : Digraph V) (S : ι → Set V)
     (D.disjointUnionAutHom S hdisj hcov hno f).symm v = ((f i).symm ⟨v, hv⟩).1 := by
   change (D.disjointUnionAutHom S hdisj hcov hno f)⁻¹ v = ((f i)⁻¹ ⟨v, hv⟩).1
   rw [← map_inv]; exact D.disjointUnionAutHom_apply_of_mem S hdisj hcov hno f⁻¹ hv
+
 @[simp] theorem mem_disjointUnionAutHom_iff (D : Digraph V) (S : ι → Set V)
     (hdisj : Pairwise (Disjoint on S)) (hcov : ⋃ i, S i = Set.univ)
     (hno : ∀ ⦃i j : ι⦄, i ≠ j → ∀ ⦃u v : V⦄, u ∈ S i → v ∈ S j → ¬ D.Adj u v)
@@ -738,6 +809,7 @@ theorem disjointUnionAutHom_symm_apply_of_mem (D : Digraph V) (S : ι → Set V)
   by_cases hij : j = i
   · exact hij ▸ hvj
   · exact (Set.disjoint_left.mp (hdisj hij) (f j ⟨v, hvj⟩).2 hfv).elim
+
 /-- The componentwise gluing homomorphism `Digraph.disjointUnionAutHom` is injective. -/
 theorem injective_disjointUnionAutHom (D : Digraph V) (S : ι → Set V)
     (hdisj : Pairwise (Disjoint on S)) (hcov : ⋃ i, S i = Set.univ)
@@ -747,6 +819,7 @@ theorem injective_disjointUnionAutHom (D : Digraph V) (S : ι → Set V)
   have hval := RelIso.ext_iff.mp hfg v
   rw [D.disjointUnionAutHom_apply_of_mem S hdisj hcov hno f hv,
     D.disjointUnionAutHom_apply_of_mem S hdisj hcov hno g hv] at hval; exact hval
+
 /-- Composing `Digraph.disjointUnionAutHom` with `Digraph.Iso.toPermHom D` factors through
 `Equiv.Perm.sigmaCongrRightHom` conjugated by `Set.sigmaEquiv`. -/
 theorem toPermHom_comp_disjointUnionAutHom (D : Digraph V) (S : ι → Set V)
@@ -776,24 +849,30 @@ realizing the bijectivity of `Digraph.Iso.toPermHom (⊥ : Digraph V)`. -/
 noncomputable def botEquivPerm (V : Type*) :
     ((⊥ : Digraph V).Iso (⊥ : Digraph V)) ≃* Equiv.Perm V :=
   MulEquiv.ofBijective (Iso.toPermHom (⊥ : Digraph V)) (Iso.bijective_toPermHom_bot V)
+
 lemma botEquivPerm_def (V : Type*) (σ : (⊥ : Digraph V).Iso (⊥ : Digraph V)) :
     botEquivPerm V σ = σ.toEquiv := rfl
+
 @[simp] theorem botEquivPerm_apply (V : Type*) (σ : (⊥ : Digraph V).Iso (⊥ : Digraph V))
     (v : V) : botEquivPerm V σ v = σ v := rfl
+
 @[simp] theorem botEquivPerm_symm_apply (V : Type*) (e : Equiv.Perm V) (v : V) :
     (botEquivPerm V).symm e v = e v := by
   have h : (botEquivPerm V).symm e = ⟨e, Iff.rfl⟩ :=
     (botEquivPerm V).injective (by simp [botEquivPerm_def])
   rw [h]; rfl
+
 /-- Converting `botEquivPerm V` to a monoid homomorphism recovers `Digraph.Iso.toPermHom ⊥`. -/
 theorem botEquivPerm_toMonoidHom (V : Type*) :
     (botEquivPerm V).toMonoidHom = Iso.toPermHom (⊥ : Digraph V) := rfl
+
 /-- The automorphism group of the empty digraph `⊥` acts pretransitively on `V`. -/
 theorem botIso_isPretransitive (V : Type*) :
     MulAction.IsPretransitive ((⊥ : Digraph V).Iso (⊥ : Digraph V)) V where
   exists_smul_eq u v := by
     classical
     refine ⟨(botEquivPerm V).symm (Equiv.swap u v), by simp [RelIso.smul_def]⟩
+
 /-- For any vertex `v : V`, `(⊥ : Digraph V).colorPreservingAut {v}ᶜ` has index `Nat.card V`. -/
 theorem index_colorPreservingAut_bot_compl_singleton (V : Type*) (v : V) :
     ((⊥ : Digraph V).colorPreservingAut {v}ᶜ).index = Nat.card V := by
@@ -801,22 +880,29 @@ theorem index_colorPreservingAut_bot_compl_singleton (V : Type*) (v : V) :
     botIso_isPretransitive V
   rw [colorPreservingAut_compl, colorPreservingAut_singleton_eq_stabilizer]
   exact MulAction.index_stabilizer_of_transitive ((⊥ : Digraph V).Iso (⊥ : Digraph V)) v
+
 /-- The symmetric single-edge digraph `0 ↔ 1` on `Fin 2`. -/
 def symmEdgeFinTwo : Digraph (Fin 2) where Adj u v := u ≠ v
+
 lemma symmEdgeFinTwo_def : symmEdgeFinTwo = ⟨fun u v ↦ u ≠ v⟩ := rfl
+
 @[simp, grind =] theorem symmEdgeFinTwo_adj (u v : Fin 2) :
     symmEdgeFinTwo.Adj u v ↔ u ≠ v := .rfl
+
 /-- The transposition `0 ↔ 1` as an automorphism of `symmEdgeFinTwo`. -/
 def symmEdgeFinTwoSwap : symmEdgeFinTwo.Iso symmEdgeFinTwo where
   toEquiv := Equiv.swap 0 1
   map_rel_iff' := by intro u v; simp only [symmEdgeFinTwo_adj, ne_eq, Equiv.apply_eq_iff_eq]
+
 @[simp] theorem symmEdgeFinTwoSwap_apply (v : Fin 2) :
     symmEdgeFinTwoSwap v = Equiv.swap 0 1 v := rfl
+
 /-- The symmetric edge `0 ↔ 1` on `Fin 2` is bipartite with parts `({0}, {1})`. -/
 theorem isBipartiteWith_symmEdgeFinTwo : symmEdgeFinTwo.IsBipartiteWith {0} {1} where
   disjoint := Set.disjoint_left.mpr fun v hv0 hv1 ↦ by fin_cases v <;> simp_all
   union_eq := by ext v; fin_cases v <;> simp
   mem_of_adj u v hadj := by fin_cases u <;> fin_cases v <;> simp_all
+
 /-- The inclusive underlying simple graph of `symmEdgeFinTwo` is connected. -/
 theorem connected_symmEdgeFinTwo : symmEdgeFinTwo.toSimpleGraphInclusive.Connected := by
   refine ⟨fun u v ↦ ?_⟩
@@ -824,57 +910,71 @@ theorem connected_symmEdgeFinTwo : symmEdgeFinTwo.toSimpleGraphInclusive.Connect
     ⟨Fin.zero_ne_one, .inl Fin.zero_ne_one⟩
   fin_cases u <;> fin_cases v <;>
     first | exact .refl _ | exact h01.reachable | exact h01.symm.reachable
+
 /-- The transposition `symmEdgeFinTwoSwap` is color-switching with respect to `({0}, {1})`. -/
 theorem isColorSwitching_symmEdgeFinTwoSwap : IsColorSwitching symmEdgeFinTwoSwap {0} {1} := by
   intro v; fin_cases v <;> simp
+
 /-- Positive connected color-switching witness on `Fin 2`: index `2`. -/
 theorem index_colorPreservingAut_symmEdgeFinTwo :
     (symmEdgeFinTwo.colorPreservingAut {0}).index = 2 :=
   (isBipartiteWith_symmEdgeFinTwo.index_colorPreservingAut_eq_two_iff
     connected_symmEdgeFinTwo).mpr ⟨symmEdgeFinTwoSwap, isColorSwitching_symmEdgeFinTwoSwap⟩
+
 /-- The single directed-arc digraph `0 → 1` on `Fin 2`. -/
 def dirEdgeFinTwo : Digraph (Fin 2) where Adj u v := u = 0 ∧ v = 1
+
 lemma dirEdgeFinTwo_def : dirEdgeFinTwo = ⟨fun u v ↦ u = 0 ∧ v = 1⟩ := rfl
+
 @[simp, grind =] theorem dirEdgeFinTwo_adj (u v : Fin 2) :
     dirEdgeFinTwo.Adj u v ↔ u = 0 ∧ v = 1 := .rfl
+
 /-- The directed arc `0 → 1` on `Fin 2` is bipartite with parts `({0}, {1})`. -/
 theorem isBipartiteWith_dirEdgeFinTwo : dirEdgeFinTwo.IsBipartiteWith {0} {1} where
   disjoint := Set.disjoint_left.mpr fun v hv0 hv1 ↦ by fin_cases v <;> simp_all
   union_eq := by ext v; fin_cases v <;> simp
   mem_of_adj u v hadj := by rcases hadj with ⟨rfl, rfl⟩; exact .inl ⟨rfl, rfl⟩
+
 /-- The inclusive underlying simple graph of `dirEdgeFinTwo` is connected. -/
 theorem connected_dirEdgeFinTwo : dirEdgeFinTwo.toSimpleGraphInclusive.Connected := by
   refine ⟨fun u v ↦ ?_⟩
   have h01 : dirEdgeFinTwo.toSimpleGraphInclusive.Adj 0 1 := ⟨Fin.zero_ne_one, .inl ⟨rfl, rfl⟩⟩
   fin_cases u <;> fin_cases v <;>
     first | exact .refl _ | exact h01.reachable | exact h01.symm.reachable
+
 /-- Every automorphism of `0 → 1` on `Fin 2` preserves `{0}` (`colorPreservingAut = ⊤`). -/
 theorem colorPreservingAut_dirEdgeFinTwo : dirEdgeFinTwo.colorPreservingAut {0} = ⊤ := by
   rw [Subgroup.eq_top_iff']; intro σ v
   rcases σ.map_rel_iff.mpr ⟨rfl, rfl⟩ with ⟨h0, h1⟩; fin_cases v <;> simp [h0, h1]
+
 /-- Positive connected color-preserving witness on `Fin 2`: index `1`. -/
 theorem index_colorPreservingAut_dirEdgeFinTwo :
     (dirEdgeFinTwo.colorPreservingAut {0}).index = 1 := by
   rw [colorPreservingAut_dirEdgeFinTwo, Subgroup.index_top]
+
 /-- The empty digraph `⊥` on `Fin 3` is bipartite with respect to `({0, 1}, {2})`. -/
 theorem isBipartiteWith_bot_finThree : (⊥ : Digraph (Fin 3)).IsBipartiteWith {0, 1} {2} where
   disjoint := Set.disjoint_left.mpr fun v hv1 hv2 ↦ by fin_cases v <;> simp at hv1 hv2
   union_eq := by ext v; fin_cases v <;> simp
   mem_of_adj _ _ h := h.elim
+
 /-- The inclusive underlying simple graph of `⊥` on `Fin 3` is not connected. -/
 theorem not_connected_bot_finThree : ¬ (⊥ : Digraph (Fin 3)).toSimpleGraphInclusive.Connected := by
   have hbot : (⊥ : Digraph (Fin 3)).toSimpleGraphInclusive = ⊥ := by
     ext u v; simp [toSimpleGraphInclusive, SimpleGraph.fromRel_adj]
   rw [hbot]; exact SimpleGraph.not_connected_bot
+
 /-- On `Fin 3`, `(⊥ : Digraph (Fin 3)).colorPreservingAut {0, 1}` has index `3`. -/
 theorem index_colorPreservingAut_bot_finThree :
     ((⊥ : Digraph (Fin 3)).colorPreservingAut {0, 1}).index = 3 := by
   have hset : ({0, 1} : Set (Fin 3)) = {2}ᶜ := by ext v; fin_cases v <;> simp
   rw [hset, index_colorPreservingAut_bot_compl_singleton]; simp
+
 /-- Negative non-connected witness on `Fin 3`: `⊥` with `({0, 1}, {2})` has index `> 2`. -/
 theorem two_lt_index_colorPreservingAut_bot_finThree :
     2 < ((⊥ : Digraph (Fin 3)).colorPreservingAut {0, 1}).index := by
   rw [index_colorPreservingAut_bot_finThree]; decide
+
 /-- On `⊥ : Digraph (Fin 3)` with `({0, 1}, {2})`, swapping `0 ↔ 2` is neither color-preserving
 nor color-switching. -/
 theorem exists_fin_three_not_colorPreserving_not_isColorSwitching :

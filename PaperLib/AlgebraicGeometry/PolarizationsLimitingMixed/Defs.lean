@@ -54,6 +54,7 @@ variable {ιℚ : Vℤ →ₗ[ℤ] Vℚ} {ιℂ : Vℤ →ₗ[ℤ] Vℂ}
 @[simp] theorem monodromyWeightFiltration_zero_rat (w : ℤ) :
     (0 : Module.End ℚ Vℚ).monodromyWeightFiltration w = concentratedWeightFiltration Vℚ w := by
   funext k; rcases le_or_gt w k with h | h <;> simp [h]
+
 private lemma rationalMapToComplex_pow (hℚ : IsBaseChange ℚ ιℚ) (hℂ : IsBaseChange ℂ ιℂ)
     (N : Module.End ℚ Vℚ) (n : ℕ) :
     rationalMapToComplex hℚ hℂ hℚ hℂ (N ^ n) =

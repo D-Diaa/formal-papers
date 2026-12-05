@@ -79,16 +79,20 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 `TauCeti.hessianMatrix (EuclideanSpace.basisFun ι ℝ) f x`. -/
 noncomputable def hessianMat (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   TauCeti.hessianMatrix (EuclideanSpace.basisFun ι ℝ) f x
+
 theorem hessianMat_def (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     hessianMat f x = TauCeti.hessianMatrix (EuclideanSpace.basisFun ι ℝ) f x := rfl
+
 @[simp, grind =] theorem hessianMat_apply (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι)
     (i j : ι) : hessianMat f x i j =
       fderiv ℝ (fderiv ℝ f) x (EuclideanSpace.single j 1) (EuclideanSpace.single i 1) := by
   rw [hessianMat_def, TauCeti.hessianMatrix_apply, EuclideanSpace.basisFun_apply,
     EuclideanSpace.basisFun_apply]
+
 @[simp] theorem det_hessianMat (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     (hessianMat f x).det = (TauCeti.hessianOperator f x).det :=
   TauCeti.det_hessianMatrix (EuclideanSpace.basisFun ι ℝ) f x
+
 @[simp] theorem hessianMat_const (c : ℝ) (x : EuclideanSpace ℝ ι) :
     hessianMat (fun _ ↦ c) x = 0 := by
   ext i j; rw [hessianMat_apply, show fderiv ℝ (fun _ : EuclideanSpace ℝ ι ↦ c) = fun _ ↦ 0
@@ -97,23 +101,29 @@ theorem hessianMat_def (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace �
 /-- Local seminorm `‖y‖_x = √(yᵀ ∇²f(x) y)` induced by `hessianMat f x`. -/
 noncomputable def hessianLocalNorm (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (y.ofLp ⬝ᵥ (hessianMat f x *ᵥ y.ofLp))
+
 theorem hessianLocalNorm_def (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     hessianLocalNorm f x y = Real.sqrt (y.ofLp ⬝ᵥ (hessianMat f x *ᵥ y.ofLp)) := rfl
+
 @[simp, grind =] theorem hessianLocalNorm_zero (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) : hessianLocalNorm f x 0 = 0 := by simp [hessianLocalNorm_def]
+
 @[simp, grind =] theorem hessianLocalNorm_neg (f : EuclideanSpace ℝ ι → ℝ)
     (x y : EuclideanSpace ℝ ι) : hessianLocalNorm f x (-y) = hessianLocalNorm f x y := by
   simp [hessianLocalNorm_def, Matrix.mulVec_neg]
+
 /-- Symmetry of `hessianLocalNorm` in displacements `y - z` and `z - y`. -/
 theorem hessianLocalNorm_sub_comm (f : EuclideanSpace ℝ ι → ℝ) (x y z : EuclideanSpace ℝ ι) :
     hessianLocalNorm f x (y - z) = hessianLocalNorm f x (z - y) := by
   rw [← neg_sub z y, hessianLocalNorm_neg]
+
 @[simp, grind =] theorem hessianLocalNorm_smul (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) (c : ℝ) (y : EuclideanSpace ℝ ι) :
     hessianLocalNorm f x (c • y) = |c| * hessianLocalNorm f x y := by
   rw [hessianLocalNorm_def, hessianLocalNorm_def, WithLp.ofLp_smul, Matrix.mulVec_smul,
     dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← sq,
     Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
 /-- `hessianLocalNorm` is always nonnegative. -/
 theorem hessianLocalNorm_nonneg (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     0 ≤ hessianLocalNorm f x y := Real.sqrt_nonneg _
@@ -121,23 +131,29 @@ theorem hessianLocalNorm_nonneg (f : EuclideanSpace ℝ ι → ℝ) (x y : Eucli
 /-- Dual local seminorm `‖y‖_x^* = √(yᵀ ∇²f(x)⁻¹ y)` induced by `(hessianMat f x)⁻¹`. -/
 noncomputable def hessianDualNorm (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (y.ofLp ⬝ᵥ ((hessianMat f x)⁻¹ *ᵥ y.ofLp))
+
 theorem hessianDualNorm_def (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     hessianDualNorm f x y = Real.sqrt (y.ofLp ⬝ᵥ ((hessianMat f x)⁻¹ *ᵥ y.ofLp)) := rfl
+
 @[simp, grind =] theorem hessianDualNorm_zero (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) : hessianDualNorm f x 0 = 0 := by simp [hessianDualNorm_def]
+
 @[simp, grind =] theorem hessianDualNorm_neg (f : EuclideanSpace ℝ ι → ℝ)
     (x y : EuclideanSpace ℝ ι) : hessianDualNorm f x (-y) = hessianDualNorm f x y := by
   simp [hessianDualNorm_def, Matrix.mulVec_neg]
+
 /-- Symmetry of `hessianDualNorm` in displacements `y - z` and `z - y`. -/
 theorem hessianDualNorm_sub_comm (f : EuclideanSpace ℝ ι → ℝ) (x y z : EuclideanSpace ℝ ι) :
     hessianDualNorm f x (y - z) = hessianDualNorm f x (z - y) := by
   rw [← neg_sub z y, hessianDualNorm_neg]
+
 @[simp, grind =] theorem hessianDualNorm_smul (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) (c : ℝ) (y : EuclideanSpace ℝ ι) :
     hessianDualNorm f x (c • y) = |c| * hessianDualNorm f x y := by
   rw [hessianDualNorm_def, hessianDualNorm_def, WithLp.ofLp_smul, Matrix.mulVec_smul,
     dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← sq,
     Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
 /-- `hessianDualNorm` is always nonnegative. -/
 theorem hessianDualNorm_nonneg (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     0 ≤ hessianDualNorm f x y := Real.sqrt_nonneg _
@@ -145,8 +161,10 @@ theorem hessianDualNorm_nonneg (f : EuclideanSpace ℝ ι → ℝ) (x y : Euclid
 /-- Newton decrement `λ(x) = ‖∇f(x)‖_x^* = √(∇f(x)ᵀ ∇²f(x)⁻¹ ∇f(x))`. -/
 noncomputable def newtonDecrement (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   hessianDualNorm f x (gradient f x)
+
 theorem newtonDecrement_def (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     newtonDecrement f x = hessianDualNorm f x (gradient f x) := rfl
+
 /-- `newtonDecrement` is always nonnegative. -/
 theorem newtonDecrement_nonneg (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     0 ≤ newtonDecrement f x := hessianDualNorm_nonneg f x (gradient f x)
@@ -155,13 +173,16 @@ theorem newtonDecrement_nonneg (f : EuclideanSpace ℝ ι → ℝ) (x : Euclidea
 noncomputable def dampedNewtonDir (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (x : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   -(1 / (1 + α)) • WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp)
+
 theorem dampedNewtonDir_def (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (x : EuclideanSpace ℝ ι) :
     dampedNewtonDir f α x =
       -(1 / (1 + α)) • WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp) := rfl
+
 @[simp, grind =] theorem dampedNewtonDir_ofLp (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ)
     (x : EuclideanSpace ℝ ι) : (dampedNewtonDir f α x).ofLp =
       -(1 / (1 + α)) • ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp) := by
   simp [dampedNewtonDir_def]
+
 @[simp, grind =] theorem dampedNewtonDir_zero (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) :
     dampedNewtonDir f 0 x = -WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp) := by
@@ -171,6 +192,7 @@ theorem dampedNewtonDir_def (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (x : 
 noncomputable def dampedNewtonStep (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (x : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   x + dampedNewtonDir f α x
+
 theorem dampedNewtonStep_def (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (x : EuclideanSpace ℝ ι) :
     dampedNewtonStep f α x = x + dampedNewtonDir f α x := rfl
 
@@ -178,6 +200,7 @@ theorem dampedNewtonStep_def (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (x :
 noncomputable def pureNewtonStep (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   x - WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp)
+
 theorem pureNewtonStep_def (f : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
     pureNewtonStep f x = x - WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp) := rfl
 
@@ -186,12 +209,15 @@ theorem dampedNewtonStep_eq_sub (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (
     dampedNewtonStep f α x =
       x - (1 / (1 + α)) • WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp) := by
   rw [dampedNewtonStep_def, dampedNewtonDir_def, neg_smul, sub_eq_add_neg]
+
 @[simp, grind =] theorem dampedNewtonStep_zero (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) : dampedNewtonStep f 0 x = pureNewtonStep f x := by
   rw [dampedNewtonStep_eq_sub, pureNewtonStep_def]; simp
+
 @[simp, grind =] theorem dampedNewtonStep_sub_self (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ)
     (x : EuclideanSpace ℝ ι) : dampedNewtonStep f α x - x = dampedNewtonDir f α x :=
   add_sub_cancel_left x (dampedNewtonDir f α x)
+
 @[simp, grind =] theorem pureNewtonStep_sub_self (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) :
     pureNewtonStep f x - x = -WithLp.toLp 2 ((hessianMat f x)⁻¹ *ᵥ (gradient f x).ofLp) := by
@@ -201,11 +227,14 @@ theorem dampedNewtonStep_eq_sub (f : EuclideanSpace ℝ ι → ℝ) (α : ℝ) (
 noncomputable def averageHessianMat (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     Matrix ι ι ℝ :=
   ∫ t in (0 : ℝ)..1, hessianMat f (x + t • (y - x))
+
 theorem averageHessianMat_def (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     averageHessianMat f x y = ∫ t in (0 : ℝ)..1, hessianMat f (x + t • (y - x)) := rfl
+
 @[simp, grind =] theorem averageHessianMat_self (f : EuclideanSpace ℝ ι → ℝ)
     (x : EuclideanSpace ℝ ι) : averageHessianMat f x x = hessianMat f x := by
   simp [averageHessianMat_def]
+
 /-- Symmetry of the segment-averaged Hessian in its endpoints: `G(y, x) = G(x, y)`. -/
 theorem averageHessianMat_comm (f : EuclideanSpace ℝ ι → ℝ) (x y : EuclideanSpace ℝ ι) :
     averageHessianMat f y x = averageHessianMat f x y := by
@@ -224,27 +253,33 @@ def IsSelfConcordant (f : EuclideanSpace ℝ ι → ℝ) (Msc : ℝ) : Prop :=
     ∀ x u : EuclideanSpace ℝ ι,
       |iteratedFDeriv ℝ 3 f x ![u, u, u]| ≤
         2 * Msc * (u.ofLp ⬝ᵥ (hessianMat f x *ᵥ u.ofLp)) ^ ((3 : ℝ) / 2)
+
 theorem isSelfConcordant_def (f : EuclideanSpace ℝ ι → ℝ) (Msc : ℝ) :
     IsSelfConcordant f Msc =
       (0 ≤ Msc ∧ ContDiff ℝ 3 f ∧ ConvexOn ℝ Set.univ f ∧
         ∀ x u : EuclideanSpace ℝ ι,
           |iteratedFDeriv ℝ 3 f x ![u, u, u]| ≤
             2 * Msc * (u.ofLp ⬝ᵥ (hessianMat f x *ᵥ u.ofLp)) ^ ((3 : ℝ) / 2)) := rfl
+
 @[grind =] theorem isSelfConcordant_iff {f : EuclideanSpace ℝ ι → ℝ} {Msc : ℝ} :
     IsSelfConcordant f Msc ↔
       0 ≤ Msc ∧ ContDiff ℝ 3 f ∧ ConvexOn ℝ Set.univ f ∧
         ∀ x u : EuclideanSpace ℝ ι,
           |iteratedFDeriv ℝ 3 f x ![u, u, u]| ≤
             2 * Msc * (u.ofLp ⬝ᵥ (hessianMat f x *ᵥ u.ofLp)) ^ ((3 : ℝ) / 2) := Iff.rfl
+
 /-- Parameter nonnegativity extracted from `IsSelfConcordant`. -/
 theorem IsSelfConcordant.nonneg {f : EuclideanSpace ℝ ι → ℝ} {Msc : ℝ}
     (hf : IsSelfConcordant f Msc) : 0 ≤ Msc := hf.1
+
 /-- `C³` regularity extracted from `IsSelfConcordant`. -/
 theorem IsSelfConcordant.contDiff {f : EuclideanSpace ℝ ι → ℝ} {Msc : ℝ}
     (hf : IsSelfConcordant f Msc) : ContDiff ℝ 3 f := hf.2.1
+
 /-- Global convexity extracted from `IsSelfConcordant`. -/
 theorem IsSelfConcordant.convexOn {f : EuclideanSpace ℝ ι → ℝ} {Msc : ℝ}
     (hf : IsSelfConcordant f Msc) : ConvexOn ℝ Set.univ f := hf.2.2.1
+
 /-- Third-derivative bound extracted from `IsSelfConcordant`. -/
 theorem IsSelfConcordant.bound {f : EuclideanSpace ℝ ι → ℝ} {Msc : ℝ}
     (hf : IsSelfConcordant f Msc) (x u : EuclideanSpace ℝ ι) :
@@ -258,27 +293,33 @@ def IsStronglySelfConcordant (f : EuclideanSpace ℝ ι → ℝ) (M : ℝ) : Pro
   0 < M ∧ ContDiff ℝ 2 f ∧ ConvexOn ℝ Set.univ f ∧
     ∀ x y z w : EuclideanSpace ℝ ι,
       hessianMat f y - hessianMat f x ≤ (M * hessianLocalNorm f z (x - y)) • hessianMat f w
+
 theorem isStronglySelfConcordant_def (f : EuclideanSpace ℝ ι → ℝ) (M : ℝ) :
     IsStronglySelfConcordant f M =
       (0 < M ∧ ContDiff ℝ 2 f ∧ ConvexOn ℝ Set.univ f ∧
         ∀ x y z w : EuclideanSpace ℝ ι,
           hessianMat f y - hessianMat f x ≤
             (M * hessianLocalNorm f z (x - y)) • hessianMat f w) := rfl
+
 @[grind =] theorem isStronglySelfConcordant_iff {f : EuclideanSpace ℝ ι → ℝ} {M : ℝ} :
     IsStronglySelfConcordant f M ↔
       0 < M ∧ ContDiff ℝ 2 f ∧ ConvexOn ℝ Set.univ f ∧
         ∀ x y z w : EuclideanSpace ℝ ι,
           hessianMat f y - hessianMat f x ≤
             (M * hessianLocalNorm f z (x - y)) • hessianMat f w := Iff.rfl
+
 /-- Parameter positivity extracted from `IsStronglySelfConcordant`. -/
 theorem IsStronglySelfConcordant.pos {f : EuclideanSpace ℝ ι → ℝ} {M : ℝ}
     (hf : IsStronglySelfConcordant f M) : 0 < M := hf.1
+
 /-- `C²` regularity extracted from `IsStronglySelfConcordant`. -/
 theorem IsStronglySelfConcordant.contDiff {f : EuclideanSpace ℝ ι → ℝ} {M : ℝ}
     (hf : IsStronglySelfConcordant f M) : ContDiff ℝ 2 f := hf.2.1
+
 /-- Global convexity extracted from `IsStronglySelfConcordant`. -/
 theorem IsStronglySelfConcordant.convexOn {f : EuclideanSpace ℝ ι → ℝ} {M : ℝ}
     (hf : IsStronglySelfConcordant f M) : ConvexOn ℝ Set.univ f := hf.2.2.1
+
 /-- Four-point Hessian Loewner bound extracted from `IsStronglySelfConcordant`. -/
 theorem IsStronglySelfConcordant.hessianMat_sub_le {f : EuclideanSpace ℝ ι → ℝ} {M : ℝ}
     (hf : IsStronglySelfConcordant f M) (x y z w : EuclideanSpace ℝ ι) :
@@ -680,6 +721,7 @@ section Witnesses
 
 /-- Canonical quadratic benchmark `(1 / 2) ‖x‖²` on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def halfNormSq2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (1 / 2 : ℝ) * ‖x‖ ^ 2
+
 theorem halfNormSq2D_def (x : EuclideanSpace ℝ (Fin 2)) :
     halfNormSq2D x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := rfl
 

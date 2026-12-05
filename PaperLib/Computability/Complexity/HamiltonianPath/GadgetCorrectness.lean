@@ -61,14 +61,17 @@ private lemma sum_indicator_nodup {α : Type*} [DecidableEq α] (a : α) (m : �
           exact ite_eq_right_iff.mpr fun h ↦ (hnd.1 (h ▸ hy)).elim
       simp [h0]
     · simp [hax, sum_indicator_nodup a m hnd.2]
+
 private lemma flatMap_finRange_getElem {α β : Type*} (L : List α) (f : α → List β) :
     ((List.finRange L.length).flatMap fun r ↦ f L[r.1]) = L.flatMap f := by
   have hfr : (List.finRange L.length).map (fun r ↦ L[r.1]) = L :=
     List.ext_getElem (by simp) fun i hi _ ↦ by simp
   conv_rhs => rw [← hfr]; rw [List.flatMap_map]
+
 private lemma sum_map_add {α : Type*} (L : List α) (f g : α → ℕ) :
     (L.map fun x ↦ f x + g x).sum = (L.map f).sum + (L.map g).sum := by
   induction L with | nil => simp | cons _ _ ih => simp [ih]; omega
+
 private lemma sum_flatMap {α β : Type*} (L : List α) (f : α → List β) (g : β → ℕ) :
     ((L.flatMap f).map g).sum = (L.map fun x ↦ ((f x).map g).sum).sum := by
   induction L with | nil => simp | cons _ _ ih => simp [ih]
@@ -167,7 +170,9 @@ private lemma not_isNextPort_same_idx (G : SimpleGraph.FinGraph) (idx : FinGraph
 private inductive GJVertex (c E : ℕ) : Type
   | vStart | vEnd | sel : Fin (c + 1) → GJVertex c E | gad : Fin E → Fin 2 → Fin 6 → GJVertex c E
   deriving DecidableEq
+
 private abbrev GJV (G : SimpleGraph.FinGraph) (c : ℕ) := GJVertex c (finGraphEdges G).length
+
 private def gjVertexEquiv (c E : ℕ) : GJVertex c E ≃ Fin (2 + (c + 1) + 12 * E) where
   toFun
     | .vStart => ⟨0, by omega⟩ | .vEnd => ⟨1, by omega⟩ | .sel r => ⟨2 + r.1, by omega⟩
@@ -194,12 +199,15 @@ private def gjVertexEquiv (c E : ℕ) : GJVertex c E ≃ Fin (2 + (c + 1) + 12 *
         GJVertex.gad.injEq, Fin.mk.injEq]; exact ⟨by omega, by omega, by omega⟩
   right_inv k := by
     rcases k with ⟨k, hk⟩; dsimp only; split_ifs with h0 h1 h2 <;> ext <;> dsimp only <;> omega
+
 @[instance_reducible]
 private def gjFintype (c E : ℕ) : Fintype (GJVertex c E) :=
   Fintype.ofEquiv _ (gjVertexEquiv c E).symm
+
 private lemma card_gjVertex (c E : ℕ) :
     @Fintype.card (GJVertex c E) (gjFintype c E) = 2 + (c + 1) + 12 * E :=
   (@Fintype.card_congr _ _ (gjFintype c E) _ (gjVertexEquiv c E)).trans (Fintype.card_fin _)
+
 private noncomputable def gjDirAdj (G : SimpleGraph.FinGraph) (c : ℕ) : GJV G c → GJV G c → Prop
   | .vStart, .sel r => r.1 = 0 | .sel r, .vEnd => r.1 = c | .sel r₁, .sel r₂ => r₁.1 + 1 = r₂.1
   | .sel r, .gad idx side step => r.1 < c ∧ step.1 = 0 ∧ IsFirstFinGraphPort G idx side
@@ -208,13 +216,16 @@ private noncomputable def gjDirAdj (G : SimpleGraph.FinGraph) (c : ℕ) : GJV G 
     (idx₁ = idx₂ ∧ side₁ = side₂ ∧ step₁.1 + 1 = step₂.1) ∨
     (idx₁ = idx₂ ∧ side₁ ≠ side₂ ∧ ((step₁.1 = 0 ∧ step₂.1 = 2) ∨ (step₁.1 = 3 ∧ step₂.1 = 5))) ∨
     (step₁.1 = 5 ∧ step₂.1 = 0 ∧ IsNextFinGraphPort G idx₁ side₁ idx₂ side₂) | _, _ => False
+
 private noncomputable def gjGraph (G : SimpleGraph.FinGraph) (c : ℕ) : SimpleGraph (GJV G c) where
   Adj x y := gjDirAdj G c x y ∨ gjDirAdj G c y x; symm.symm _ _ h := h.symm
   loopless.irrefl x h := by
     cases x with | gad _ _ _ => simp only [gjDirAdj] at h; omega | _ => simp [gjDirAdj] at h
+
 private noncomputable def gjGraphFin (G : SimpleGraph.FinGraph) (c : ℕ) :
     SimpleGraph (Fin (2 + (c + 1) + 12 * (finGraphEdges G).length)) :=
   (gjGraph G c).comap (gjVertexEquiv c (finGraphEdges G).length).symm
+
 private lemma gjGraphFin_mem_finGraphHamPathLanguage_iff (G : SimpleGraph.FinGraph) (c : ℕ) :
     (⟨2 + (c + 1) + 12 * (finGraphEdges G).length, gjGraphFin G c⟩ : SimpleGraph.FinGraph) ∈
       finGraphHamPathLanguage ↔ ∃ u v : GJV G c, ∃ p : (gjGraph G c).Walk u v, p.IsHamiltonian := by
@@ -411,7 +422,9 @@ theorem independentSetToHamiltonianPath_adj_iff (I : IndependentSetInstance)
 /-! ### Section 2: Forward Direction — Vertex Cover to Hamiltonian Path -/
 
 private def otherSide (side : Fin 2) : Fin 2 := ⟨1 - side.1, by omega⟩
+
 private lemma otherSide_ne (side : Fin 2) : otherSide side ≠ side := by fin_cases side <;> decide
+
 private lemma otherSide_otherSide (side : Fin 2) : otherSide (otherSide side) = side := by
   fin_cases side <;> decide
 
@@ -429,12 +442,15 @@ private def gadgetWalkVerts (c : ℕ) {E : ℕ} (idx : Fin E) (side : Fin 2) (de
 
 private lemma gadgetWalkVerts_ne_nil (c : ℕ) {E : ℕ} (idx : Fin E) (side : Fin 2) (detour : Bool) :
     gadgetWalkVerts c idx side detour ≠ [] := by cases detour <;> simp [gadgetWalkVerts]
+
 private lemma gadgetWalkVerts_head (c : ℕ) {E : ℕ} (idx : Fin E) (side : Fin 2) (detour : Bool) :
     (gadgetWalkVerts c idx side detour).head (gadgetWalkVerts_ne_nil c idx side detour) =
       .gad idx side 0 := by cases detour <;> rfl
+
 private lemma gadgetWalkVerts_getLast (c : ℕ) {E : ℕ} (idx : Fin E) (side : Fin 2) (detour : Bool) :
     (gadgetWalkVerts c idx side detour).getLast (gadgetWalkVerts_ne_nil c idx side detour) =
       .gad idx side 5 := by cases detour <;> rfl
+
 private lemma gadgetWalkVerts_length (c : ℕ) {E : ℕ} (idx : Fin E) (side : Fin 2) (detour : Bool) :
     (gadgetWalkVerts c idx side detour).length = if detour then 12 else 6 := by cases detour <;> rfl
 
@@ -664,6 +680,7 @@ private lemma adj_vStart_iff (G : SimpleGraph.FinGraph) (c : ℕ) (z : GJV G c) 
     (gjGraph G c).Adj .vStart z ↔ z = .sel ⟨0, Nat.zero_lt_succ c⟩ := by
   cases z; case sel r => simp only [gjGraph, gjDirAdj, or_false, GJVertex.sel.injEq, Fin.ext_iff]
   all_goals simp [gjGraph, gjDirAdj]
+
 private lemma adj_vEnd_iff (G : SimpleGraph.FinGraph) (c : ℕ) (z : GJV G c) :
     (gjGraph G c).Adj .vEnd z ↔ z = .sel ⟨c, Nat.lt_succ_self c⟩ := by
   cases z
@@ -763,8 +780,10 @@ private lemma exists_ham_from_vStart_to_vEnd (G : SimpleGraph.FinGraph) (c : ℕ
   · exact (hne_idx h1.symm).elim
 
 private def revStep (st : Fin 6) : Fin 6 := ⟨5 - st.1, by omega⟩
+
 private def flipGadFn {c E : ℕ} (j₀ : Fin E) : GJVertex c E → GJVertex c E
   | .gad j s st => if j = j₀ then .gad j s (revStep st) else .gad j s st | x => x
+
 private lemma flipGadFn_involutive {c E : ℕ} (j₀ : Fin E) :
     Function.Involutive (flipGadFn (c := c) j₀) := fun x ↦ by
   cases x; case gad j s st =>
@@ -773,6 +792,7 @@ private lemma flipGadFn_involutive {c E : ℕ} (j₀ : Fin E) :
       exact congrArg (GJVertex.gad j₀ s) (Fin.ext (by dsimp [revStep]; omega))
     · simp only [h, ↓reduceIte]
   all_goals rfl
+
 private def flipGad {c E : ℕ} (j₀ : Fin E) : GJVertex c E ≃ GJVertex c E :=
   ⟨flipGadFn j₀, flipGadFn j₀, flipGadFn_involutive j₀, flipGadFn_involutive j₀⟩
 
@@ -826,9 +846,11 @@ private lemma gjGraph_localGadgetLaws (G : SimpleGraph.FinGraph) (c : ℕ) (idx 
 private lemma flipGad_apply_gad {c E : ℕ} (j₀ : Fin E) (s : Fin 2) (st : Fin 6) :
     flipGad (c := c) j₀ (.gad j₀ s st) = .gad j₀ s (revStep st) := by
   change flipGadFn j₀ (.gad j₀ s st) = _; simp [flipGadFn]
+
 private lemma flipGad_symm_apply_gad {c E : ℕ} (j₀ : Fin E) (s : Fin 2) (st : Fin 6) :
     (flipGad (c := c) j₀).symm (.gad j₀ s st) = .gad j₀ s (revStep st) := by
   change flipGadFn j₀ (.gad j₀ s st) = _; simp [flipGadFn]
+
 private lemma not_isGadOfIdx_flipGad {c E : ℕ} (j₀ : Fin E) (z : GJVertex c E) :
     ¬ isGadOfIdx j₀ (flipGad j₀ z) ↔ ¬ isGadOfIdx j₀ z := by
   cases z with
@@ -865,6 +887,7 @@ private lemma gad_spine_012 {c E : ℕ} {H : SimpleGraph (GJVertex c E)}
     p.getVert (a + 2) = .gad idx side 2 :=
   SimpleGraph.Walk.deg2_step (x := .gad idx side 1) hp nofun nofun
     (fun z hz ↦ (hL.adj1 side z).mp hz) ha h1 (by simpa using h0)
+
 private lemma gad_spine_345 {c E : ℕ} {H : SimpleGraph (GJVertex c E)}
     {p : H.Walk .vStart .vEnd} (hp : p.IsPath) {idx : Fin E} (hL : LocalGadgetLaws H idx)
     (side : Fin 2) {a : ℕ} (ha : a + 1 ≤ p.length)
@@ -872,6 +895,7 @@ private lemma gad_spine_345 {c E : ℕ} {H : SimpleGraph (GJVertex c E)}
     p.getVert (a + 2) = .gad idx side 5 :=
   SimpleGraph.Walk.deg2_step (x := .gad idx side 4) hp nofun nofun
     (fun z hz ↦ (hL.adj4 side z).mp hz) ha h4 (by simpa using h3)
+
 private lemma gad_next_adj {c E : ℕ} {H : SimpleGraph (GJVertex c E)}
     {p : H.Walk .vStart .vEnd} {idx : Fin E} {s : Fin 2} {st : Fin 6} {m : ℕ}
     (hm : m ≤ p.length) (hk : p.getVert m = .gad idx s st) :

@@ -113,40 +113,51 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 -/
 noncomputable def quantumWalk (M : Matrix V V ℝ) (t : ℝ) : Matrix V V ℂ :=
   NormedSpace.exp ((Complex.I * (t : ℂ)) • M.map Complex.ofRealHom)
+
 theorem quantumWalk_def (M : Matrix V V ℝ) (t : ℝ) :
     M.quantumWalk t = NormedSpace.exp ((Complex.I * (t : ℂ)) • M.map Complex.ofRealHom) := rfl
+
 @[simp, grind =] theorem quantumWalk_zero (M : Matrix V V ℝ) : M.quantumWalk 0 = 1 := by
   simp [quantumWalk_def, NormedSpace.exp_zero]
+
 /-- One-parameter group law: `U_M(s + t) = U_M(s) * U_M(t)`. -/
 theorem quantumWalk_add (M : Matrix V V ℝ) (s t : ℝ) :
     M.quantumWalk (s + t) = M.quantumWalk s * M.quantumWalk t := by
   rw [quantumWalk_def, quantumWalk_def, quantumWalk_def, ← Matrix.exp_add_of_commute]
   · congr 1; push_cast; rw [mul_add, add_smul]
   · exact ((Commute.refl _).smul_left _).smul_right _
+
 theorem quantumWalk_transpose_eq (M : Matrix V V ℝ) (t : ℝ) :
     (M.quantumWalk t)ᵀ = Mᵀ.quantumWalk t := by
   rw [quantumWalk_def, quantumWalk_def, ← Matrix.exp_transpose, Matrix.transpose_smul]; rfl
+
 theorem quantumWalk_conjTranspose_eq (M : Matrix V V ℝ) (t : ℝ) :
     (M.quantumWalk t)ᴴ = Mᵀ.quantumWalk (-t) := by
   rw [quantumWalk_def, quantumWalk_def, ← Matrix.exp_conjTranspose]
   congr 1; ext u v; simp [Matrix.conjTranspose_apply]
+
 @[grind =] theorem quantumWalk_transpose {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) :
     (M.quantumWalk t)ᵀ = M.quantumWalk t := by rw [quantumWalk_transpose_eq, hM.isSymm]
+
 /-- Entrywise symmetry for real Hermitian `M`: `U_M(t)_{u, v} = U_M(t)_{v, u}`. -/
 theorem quantumWalk_apply_comm {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) (u v : V) :
     M.quantumWalk t u v = M.quantumWalk t v u := by
   simpa using congrArg (fun N : Matrix V V ℂ ↦ N v u) (quantumWalk_transpose hM t)
+
 @[grind =] theorem quantumWalk_conjTranspose {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (t : ℝ) : (M.quantumWalk t)ᴴ = M.quantumWalk (-t) := by
   rw [quantumWalk_conjTranspose_eq, hM.isSymm]
+
 /-- Right unitarity for real Hermitian `M`: `U_M(t) * U_M(t)ᴴ = 1`. -/
 theorem quantumWalk_mul_conjTranspose {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) :
     M.quantumWalk t * (M.quantumWalk t)ᴴ = 1 := by
   rw [quantumWalk_conjTranspose hM, ← M.quantumWalk_add, add_neg_cancel, M.quantumWalk_zero]
+
 /-- Left unitarity for real Hermitian `M`: `U_M(t)ᴴ * U_M(t) = 1`. -/
 theorem quantumWalk_conjTranspose_mul {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) :
     (M.quantumWalk t)ᴴ * M.quantumWalk t = 1 := by
   rw [quantumWalk_conjTranspose hM, ← M.quantumWalk_add, neg_add_cancel, M.quantumWalk_zero]
+
 /-- Probability conservation for real Hermitian `M`: `∑ v, ‖U_M(t)_{u, v}‖ ^ 2 = 1`. -/
 theorem sum_norm_sq_quantumWalk_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) (u : V) :
     ∑ v : V, ‖M.quantumWalk t u v‖ ^ 2 = 1 := by
@@ -155,6 +166,7 @@ theorem sum_norm_sq_quantumWalk_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian)
     Complex.re_sum] at h
   rw [← h]; refine Finset.sum_congr rfl fun v _ ↦ ?_
   rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
 /-- Every entry of `M.quantumWalk t` has modulus at most `1` when `M` is Hermitian. -/
 theorem norm_quantumWalk_apply_le_one {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) (u v : V) :
     ‖M.quantumWalk t u v‖ ≤ 1 := by
@@ -163,11 +175,13 @@ theorem norm_quantumWalk_apply_le_one {M : Matrix V V ℝ} (hM : M.IsHermitian) 
     exact Finset.single_le_sum (f := fun w ↦ ‖M.quantumWalk t u w‖ ^ 2)
       (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ v)
   nlinarith [norm_nonneg (M.quantumWalk t u v)]
+
 private lemma map_pow_ofRealHom (M : Matrix V V ℝ) (k : ℕ) :
     (M.map Complex.ofRealHom) ^ k = (M ^ k).map Complex.ofRealHom := by
   induction k with
   | zero => ext u v; by_cases h : u = v <;> simp [h]
   | succ k ih => rw [pow_succ, pow_succ, ih, ← Matrix.map_mul]
+
 /-- **Spectral decomposition of the continuous-time quantum walk** for real Hermitian `M`. -/
 theorem quantumWalk_eq_sum_realSpectralProj {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) :
     M.quantumWalk t = ∑ θ ∈ M.charpoly.roots.toFinset,
@@ -188,6 +202,7 @@ theorem quantumWalk_eq_sum_realSpectralProj {M : Matrix V V ℝ} (hM : M.IsHermi
     simpa [Complex.exp_eq_exp_ℂ, Rat.smul_def, div_eq_inv_mul] using
       NormedSpace.expSeries_div_hasSum_exp (Complex.I * (t : ℂ) * (θ : ℂ))
   exact hexp.smul_const ((M.realSpectralProj θ).map Complex.ofRealHom)
+
 theorem quantumWalk_apply_eq_sum_realSpectralProj {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (t : ℝ) (u v : V) :
     M.quantumWalk t u v = ∑ θ ∈ M.charpoly.roots.toFinset,
@@ -195,6 +210,7 @@ theorem quantumWalk_apply_eq_sum_realSpectralProj {M : Matrix V V ℝ} (hM : M.I
   simpa only [Matrix.sum_apply, Matrix.smul_apply, Matrix.map_apply, Complex.ofRealHom_eq_coe,
     smul_eq_mul] using
     congrArg (fun N : Matrix V V ℂ ↦ N u v) (quantumWalk_eq_sum_realSpectralProj hM t)
+
 theorem quantumWalk_apply_eq_sum_eigenvalueSupport {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (t : ℝ) (u v : V) :
     M.quantumWalk t u v = ∑ θ ∈ M.eigenvalueSupport u,
@@ -202,6 +218,7 @@ theorem quantumWalk_apply_eq_sum_eigenvalueSupport {M : Matrix V V ℝ} (hM : M.
   rw [quantumWalk_apply_eq_sum_realSpectralProj hM]; symm
   refine Finset.sum_subset (M.eigenvalueSupport_subset_roots u) fun θ _ hnot ↦ ?_
   rw [M.realSpectralProj_apply_eq_zero_of_notMem_eigenvalueSupport_left hnot v]; simp
+
 /-- Left multiplication of `M.quantumWalk t` by `E_θ(M)` scales `E_θ(M)` by `exp (i t θ)`. -/
 theorem realSpectralProj_map_mul_quantumWalk {M : Matrix V V ℝ} (hM : M.IsHermitian) (θ t : ℝ) :
     (M.realSpectralProj θ).map Complex.ofRealHom * M.quantumWalk t =
@@ -216,9 +233,11 @@ theorem realSpectralProj_map_mul_quantumWalk {M : Matrix V V ℝ} (hM : M.IsHerm
         Matrix.map_zero _ (map_zero Complex.ofRealHom), smul_zero]
     · intro hnot; exact absurd hθ hnot
   · simp [M.realSpectralProj_eq_zero_of_notMem hθ]
+
 private lemma quantumWalk_eq_exp_smul (M : Matrix V V ℝ) (s : ℝ) :
     M.quantumWalk s = NormedSpace.exp (s • (Complex.I • M.map Complex.ofRealHom)) := by
   rw [quantumWalk_def, ← smul_assoc, Complex.real_smul, mul_comm]
+
 theorem hasDerivAt_quantumWalk_apply (M : Matrix V V ℝ) (t : ℝ) (u v : V) :
     HasDerivAt (fun s : ℝ ↦ M.quantumWalk s u v)
       ((Complex.I • (M.map Complex.ofRealHom * M.quantumWalk t)) u v) t := by
@@ -239,6 +258,7 @@ theorem hasDerivAt_quantumWalk_apply (M : Matrix V V ℝ) (t : ℝ) (u v : V) :
       1 (fun A ↦ by dsimp; rw [one_mul]; exact Matrix.norm_apply_le_linfty_opNorm A u v)
     exact entryCLM.hasFDerivAt.comp_hasDerivAt t hOp
   refine hEntry.congr_deriv ?_; rw [Matrix.smul_mul, ← quantumWalk_eq_exp_smul]
+
 /-- Matrix-valued derivative of the quantum walk: `U_M'(t) = i M U_M(t)`. -/
 theorem hasDerivAt_quantumWalk (M : Matrix V V ℝ) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ M.quantumWalk s)
@@ -248,17 +268,21 @@ theorem hasDerivAt_quantumWalk (M : Matrix V V ℝ) (t : ℝ) :
   refine Asymptotics.isLittleOTVS_pi.2 fun u ↦ Asymptotics.isLittleOTVS_pi.2 fun v ↦ ?_
   simpa only [Matrix.sub_apply, ContinuousLinearMap.toSpanSingleton_apply, Matrix.smul_apply] using
     h1 u v
+
 /-- Generator derivative at `t = 0`: `U_M'(0) = i M`. -/
 theorem hasDerivAt_quantumWalk_zero (M : Matrix V V ℝ) :
     HasDerivAt (fun s : ℝ ↦ M.quantumWalk s) (Complex.I • M.map Complex.ofRealHom) 0 := by
   simpa [M.quantumWalk_zero] using M.hasDerivAt_quantumWalk 0
+
 /-- Matrix-valued continuity of `t ↦ M.quantumWalk t`. -/
 theorem continuous_quantumWalk (M : Matrix V V ℝ) : Continuous (fun t : ℝ ↦ M.quantumWalk t) :=
   continuous_matrix fun u v ↦
     continuous_iff_continuousAt.2 fun t ↦ (hasDerivAt_quantumWalk_apply M t u v).continuousAt
+
 /-- Every entry `t ↦ M.quantumWalk t u v` is continuous in `t : ℝ`. -/
 theorem quantumWalk_continuous (M : Matrix V V ℝ) (u v : V) :
     Continuous (fun t : ℝ ↦ M.quantumWalk t u v) := (M.continuous_quantumWalk).matrix_elem u v
+
 /-- Unitary column criterion for Hermitian `M`: `U_M(t) e_u = γ e_v` iff
 `U_M(t)_{u, v} = γ` and `‖γ‖ = 1`. -/
 theorem quantumWalk_mulVec_single_eq_smul_iff {M : Matrix V V ℝ} (hM : M.IsHermitian)
@@ -291,6 +315,7 @@ theorem quantumWalk_mulVec_single_eq_smul_iff {M : Matrix V V ℝ} (hM : M.IsHer
         (by linarith : ∑ x ∈ Finset.univ.erase v, ‖M.quantumWalk t u x‖ ^ 2 = 0) w
         (Finset.mem_erase.mpr ⟨hw, Finset.mem_univ w⟩)
       exact norm_eq_zero.mp (sq_eq_zero_iff.mp hzero)
+
 /-- Eigenvector evolution equivalence: `U_M(t) w = exp (i t θ) w` for all `t : ℝ` iff
 `M w = θ w`. -/
 theorem quantumWalk_mulVec_eq_exp_iff_forall (M : Matrix V V ℝ) (w : V → ℂ) (θ : ℂ) :
@@ -362,9 +387,11 @@ theorem reindex_quantumWalk (M : Matrix V V ℝ) (e : V ≃ W) (t : ℝ) :
   change ((k.factorial : ℚ)⁻¹ • ((Complex.I * (t : ℂ)) • M.map Complex.ofRealHom) ^ k).reindex e e =
     (k.factorial : ℚ)⁻¹ • (((Complex.I * (t : ℂ)) • M.map Complex.ofRealHom).reindex e e) ^ k
   rw [hpow]; ext a b; simp [Matrix.reindex_apply, Rat.smul_def]
+
 theorem quantumWalk_reindex_apply (M : Matrix V V ℝ) (e : V ≃ W) (t : ℝ) (u v : V) :
     (M.reindex e e).quantumWalk t (e u) (e v) = M.quantumWalk t u v := by
   rw [← reindex_quantumWalk]; simp [Matrix.reindex_apply]
+
 @[simp, grind =] theorem quantumWalk_submatrix_equiv (M : Matrix V V ℝ) (f : W ≃ V) (t : ℝ)
     (x y : W) : (M.submatrix f f).quantumWalk t x y = M.quantumWalk t (f x) (f y) := by
   simpa [Matrix.reindex_apply] using quantumWalk_reindex_apply M f.symm t (f x) (f y)
@@ -376,33 +403,43 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The **mixing matrix** `U_M(t) ∘ U_M(-t)` of `M : Matrix V V ℝ` at time `t : ℝ`. -/
 noncomputable def mixingMatrix (M : Matrix V V ℝ) (t : ℝ) : Matrix V V ℝ :=
   Matrix.of fun u v ↦ ‖M.quantumWalk t u v‖ ^ 2
+
 theorem mixingMatrix_def (M : Matrix V V ℝ) (t : ℝ) :
     M.mixingMatrix t = Matrix.of fun u v ↦ ‖M.quantumWalk t u v‖ ^ 2 := rfl
+
 @[simp, grind =] theorem mixingMatrix_apply (M : Matrix V V ℝ) (t : ℝ) (u v : V) :
     M.mixingMatrix t u v = ‖M.quantumWalk t u v‖ ^ 2 := rfl
+
 @[simp, grind =] theorem mixingMatrix_zero (M : Matrix V V ℝ) : M.mixingMatrix 0 = 1 := by
   ext u v; by_cases h : u = v <;> [subst h; skip] <;> simp [Matrix.one_apply_ne, *]
+
 /-- Every entry of `M.mixingMatrix t` is nonnegative. -/
 theorem mixingMatrix_nonneg (M : Matrix V V ℝ) (t : ℝ) (u v : V) :
     0 ≤ M.mixingMatrix t u v := sq_nonneg _
+
 /-- For real Hermitian `M`, `M.mixingMatrix t` is symmetric. -/
 theorem mixingMatrix_isSymm {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) :
     (M.mixingMatrix t).IsSymm := by
   ext u v; simp only [Matrix.transpose_apply, mixingMatrix_apply, quantumWalk_apply_comm hM t v u]
+
 @[grind =] theorem mixingMatrix_transpose {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) :
     (M.mixingMatrix t)ᵀ = M.mixingMatrix t := mixingMatrix_isSymm hM t
+
 /-- Every row of `M.mixingMatrix t` sums to `1` when `M` is Hermitian. -/
 theorem sum_mixingMatrix_row_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) (u : V) :
     ∑ v : V, M.mixingMatrix t u v = 1 := sum_norm_sq_quantumWalk_eq_one hM t u
+
 /-- Every column of `M.mixingMatrix t` sums to `1` when `M` is Hermitian. -/
 theorem sum_mixingMatrix_col_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian) (t : ℝ) (v : V) :
     ∑ u : V, M.mixingMatrix t u v = 1 := by
   simp_rw [mixingMatrix_apply, quantumWalk_apply_comm hM t _ v]
   exact sum_norm_sq_quantumWalk_eq_one hM t v
+
 theorem mixingMatrix_reindex_apply {W : Type*} [Fintype W] [DecidableEq W]
     (M : Matrix V V ℝ) (e : V ≃ W) (t : ℝ) (u v : V) :
     (M.reindex e e).mixingMatrix t (e u) (e v) = M.mixingMatrix t u v := by
   simp only [mixingMatrix_apply, quantumWalk_reindex_apply]
+
 @[grind =] theorem mixingMatrix_submatrix_equiv {W : Type*} [Fintype W] [DecidableEq W]
     (M : Matrix V V ℝ) (f : W ≃ V) (t : ℝ) (x y : W) :
     (M.submatrix f f).mixingMatrix t x y = M.mixingMatrix t (f x) (f y) := by simp
@@ -416,111 +453,154 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (M : Matrix V V ℝ)
 /-- `M` is **periodic at `u` with period `τ > 0`** if `U_M(τ) e_u = γ e_u` for a unit `γ`. -/
 def IsPeriodicAt (u : V) (τ : ℝ) : Prop :=
   0 < τ ∧ ∃ γ : ℂ, ‖γ‖ = 1 ∧ M.quantumWalk τ *ᵥ Pi.single u 1 = γ • Pi.single u 1
+
 theorem isPeriodicAt_def (u : V) (τ : ℝ) : M.IsPeriodicAt u τ ↔
     0 < τ ∧ ∃ γ : ℂ, ‖γ‖ = 1 ∧ M.quantumWalk τ *ᵥ Pi.single u 1 = γ • Pi.single u 1 := Iff.rfl
+
 /-- Vertex `u` is **periodic** with respect to `M` if it is periodic at some `τ > 0`. -/
 def IsPeriodic (u : V) : Prop := ∃ τ : ℝ, M.IsPeriodicAt u τ
+
 theorem isPeriodic_def (u : V) : M.IsPeriodic u ↔ ∃ τ : ℝ, M.IsPeriodicAt u τ := Iff.rfl
+
 /-- The **minimum period** `ρ_M(u)` of `u` (totalized to `0` when the period set is empty). -/
 noncomputable def minPeriod (u : V) : ℝ := sInf {τ : ℝ | M.IsPeriodicAt u τ}
+
 theorem minPeriod_def (u : V) : M.minPeriod u = sInf {τ : ℝ | M.IsPeriodicAt u τ} := rfl
+
 /-- `M` exhibits **perfect state transfer (PST)** from `u` to `v` at `τ > 0`. -/
 def HasPerfectStateTransferAt (u v : V) (τ : ℝ) : Prop :=
   u ≠ v ∧ 0 < τ ∧ ∃ γ : ℂ, ‖γ‖ = 1 ∧ M.quantumWalk τ *ᵥ Pi.single u 1 = γ • Pi.single v 1
+
 theorem hasPerfectStateTransferAt_def (u v : V) (τ : ℝ) : M.HasPerfectStateTransferAt u v τ ↔
     u ≠ v ∧ 0 < τ ∧ ∃ γ : ℂ, ‖γ‖ = 1 ∧ M.quantumWalk τ *ᵥ Pi.single u 1 = γ • Pi.single v 1 :=
   Iff.rfl
+
 /-- `M` exhibits **perfect state transfer (PST)** between `u` and `v` at some `τ > 0`. -/
 def HasPerfectStateTransfer (u v : V) : Prop := ∃ τ : ℝ, M.HasPerfectStateTransferAt u v τ
+
 theorem hasPerfectStateTransfer_def (u v : V) :
     M.HasPerfectStateTransfer u v ↔ ∃ τ : ℝ, M.HasPerfectStateTransferAt u v τ := Iff.rfl
+
 /-- The **minimum PST time** `τ_M(u, v)` between `u` and `v` (totalized to `0` if absent). -/
 noncomputable def minPSTTime (u v : V) : ℝ := sInf {τ : ℝ | M.HasPerfectStateTransferAt u v τ}
+
 theorem minPSTTime_def (u v : V) :
     M.minPSTTime u v = sInf {τ : ℝ | M.HasPerfectStateTransferAt u v τ} := rfl
+
 /-- `M` exhibits **pretty good state transfer (PGST)** between `u` and `v` with phase `γ` along
 sequence `t : ℕ → ℝ`. -/
 def HasPGSTWith (u v : V) (γ : ℂ) (t : ℕ → ℝ) : Prop :=
   u ≠ v ∧ ‖γ‖ = 1 ∧ Filter.Tendsto (fun n ↦ M.quantumWalk (t n) u v) Filter.atTop (𝓝 γ)
+
 theorem hasPGSTWith_def (u v : V) (γ : ℂ) (t : ℕ → ℝ) : M.HasPGSTWith u v γ t ↔
     u ≠ v ∧ ‖γ‖ = 1 ∧ Filter.Tendsto (fun n ↦ M.quantumWalk (t n) u v) Filter.atTop (𝓝 γ) :=
   Iff.rfl
+
 /-- `M` exhibits **pretty good state transfer (PGST)** between `u` and `v`. -/
 def HasPrettyGoodStateTransfer (u v : V) : Prop := ∃ γ : ℂ, ∃ t : ℕ → ℝ, M.HasPGSTWith u v γ t
+
 theorem hasPrettyGoodStateTransfer_def (u v : V) :
     M.HasPrettyGoodStateTransfer u v ↔ ∃ γ : ℂ, ∃ t : ℕ → ℝ, M.HasPGSTWith u v γ t := Iff.rfl
+
 /-- `M` exhibits **proper PGST** between `u` and `v` if PGST occurs and `u` is not periodic. -/
 def HasProperPGST (u v : V) : Prop := M.HasPrettyGoodStateTransfer u v ∧ ¬ M.IsPeriodic u
+
 theorem hasProperPGST_def (u v : V) :
     M.HasProperPGST u v ↔ M.HasPrettyGoodStateTransfer u v ∧ ¬ M.IsPeriodic u := Iff.rfl
+
 /-- `M` exhibits **`(α, β)`-fractional revival (FR)** from `u` to `v` at `τ > 0`. -/
 def HasFractionalRevivalWithAt (u v : V) (α β : ℂ) (τ : ℝ) : Prop :=
   u ≠ v ∧ 0 < τ ∧ ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1 ∧
     M.quantumWalk τ *ᵥ Pi.single u 1 = α • Pi.single u 1 + β • Pi.single v 1
+
 theorem hasFractionalRevivalWithAt_def (u v : V) (α β : ℂ) (τ : ℝ) :
     M.HasFractionalRevivalWithAt u v α β τ ↔ u ≠ v ∧ 0 < τ ∧ ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1 ∧
       M.quantumWalk τ *ᵥ Pi.single u 1 = α • Pi.single u 1 + β • Pi.single v 1 := Iff.rfl
+
 /-- `M` exhibits **fractional revival** from `u` to `v` at `τ > 0` for some `(α, β)`. -/
 def HasFractionalRevivalAt (u v : V) (τ : ℝ) : Prop :=
   ∃ α β : ℂ, M.HasFractionalRevivalWithAt u v α β τ
+
 theorem hasFractionalRevivalAt_def (u v : V) (τ : ℝ) :
     M.HasFractionalRevivalAt u v τ ↔ ∃ α β : ℂ, M.HasFractionalRevivalWithAt u v α β τ := Iff.rfl
+
 /-- `M` exhibits **fractional revival** from `u` to `v` at some `τ > 0`. -/
 def HasFractionalRevival (u v : V) : Prop := ∃ τ : ℝ, M.HasFractionalRevivalAt u v τ
+
 theorem hasFractionalRevival_def (u v : V) :
     M.HasFractionalRevival u v ↔ ∃ τ : ℝ, M.HasFractionalRevivalAt u v τ := Iff.rfl
+
 /-- Proper `(α, β)`-fractional revival from `u` to `v` at `τ > 0` (`β ≠ 0`). -/
 def HasProperFractionalRevivalWithAt (u v : V) (α β : ℂ) (τ : ℝ) : Prop :=
   M.HasFractionalRevivalWithAt u v α β τ ∧ β ≠ 0
+
 theorem hasProperFractionalRevivalWithAt_def (u v : V) (α β : ℂ) (τ : ℝ) :
     M.HasProperFractionalRevivalWithAt u v α β τ ↔
       M.HasFractionalRevivalWithAt u v α β τ ∧ β ≠ 0 := Iff.rfl
+
 /-- Proper fractional revival from `u` to `v` at `τ > 0`. -/
 def HasProperFractionalRevivalAt (u v : V) (τ : ℝ) : Prop :=
   ∃ α β : ℂ, M.HasProperFractionalRevivalWithAt u v α β τ
+
 theorem hasProperFractionalRevivalAt_def (u v : V) (τ : ℝ) :
     M.HasProperFractionalRevivalAt u v τ ↔
       ∃ α β : ℂ, M.HasProperFractionalRevivalWithAt u v α β τ := Iff.rfl
+
 /-- Proper fractional revival from `u` to `v` at some `τ > 0`. -/
 def HasProperFractionalRevival (u v : V) : Prop := ∃ τ : ℝ, M.HasProperFractionalRevivalAt u v τ
+
 theorem hasProperFractionalRevival_def (u v : V) :
     M.HasProperFractionalRevival u v ↔ ∃ τ : ℝ, M.HasProperFractionalRevivalAt u v τ := Iff.rfl
+
 /-- Balanced `(α, β)`-fractional revival from `u` to `v` at `τ > 0` (`‖α‖ = ‖β‖`). -/
 def HasBalancedFractionalRevivalWithAt (u v : V) (α β : ℂ) (τ : ℝ) : Prop :=
   M.HasFractionalRevivalWithAt u v α β τ ∧ ‖α‖ = ‖β‖
+
 theorem hasBalancedFractionalRevivalWithAt_def (u v : V) (α β : ℂ) (τ : ℝ) :
     M.HasBalancedFractionalRevivalWithAt u v α β τ ↔
       M.HasFractionalRevivalWithAt u v α β τ ∧ ‖α‖ = ‖β‖ := Iff.rfl
+
 /-- Balanced fractional revival from `u` to `v` at `τ > 0`. -/
 def HasBalancedFractionalRevivalAt (u v : V) (τ : ℝ) : Prop :=
   ∃ α β : ℂ, M.HasBalancedFractionalRevivalWithAt u v α β τ
+
 theorem hasBalancedFractionalRevivalAt_def (u v : V) (τ : ℝ) :
     M.HasBalancedFractionalRevivalAt u v τ ↔
       ∃ α β : ℂ, M.HasBalancedFractionalRevivalWithAt u v α β τ := Iff.rfl
+
 /-- Balanced fractional revival from `u` to `v` at some `τ > 0`. -/
 def HasBalancedFractionalRevival (u v : V) : Prop :=
   ∃ τ : ℝ, M.HasBalancedFractionalRevivalAt u v τ
+
 theorem hasBalancedFractionalRevival_def (u v : V) :
     M.HasBalancedFractionalRevival u v ↔ ∃ τ : ℝ, M.HasBalancedFractionalRevivalAt u v τ :=
   Iff.rfl
+
 /-- **Local uniform mixing** occurs at `u` at `τ > 0` if `‖U_M(τ)_{w, u}‖ = |V|^{-1/2}`. -/
 def HasLocalUniformMixingAt (u : V) (τ : ℝ) : Prop :=
   0 < τ ∧ ∀ w : V, ‖M.quantumWalk τ w u‖ = 1 / Real.sqrt (Fintype.card V)
+
 theorem hasLocalUniformMixingAt_def (u : V) (τ : ℝ) : M.HasLocalUniformMixingAt u τ ↔
     0 < τ ∧ ∀ w : V, ‖M.quantumWalk τ w u‖ = 1 / Real.sqrt (Fintype.card V) := Iff.rfl
+
 /-- Local uniform mixing occurs at `u` if it occurs at some `τ > 0`. -/
 def HasLocalUniformMixing (u : V) : Prop := ∃ τ : ℝ, M.HasLocalUniformMixingAt u τ
+
 theorem hasLocalUniformMixing_def (u : V) :
     M.HasLocalUniformMixing u ↔ ∃ τ : ℝ, M.HasLocalUniformMixingAt u τ := Iff.rfl
+
 /-- **Generalized fractional revival** on `∅ ≠ S ⊂neq V` at `τ > 0`. -/
 def HasGeneralizedFractionalRevivalAt (S : Finset V) (τ : ℝ) : Prop :=
   0 < τ ∧ S.Nonempty ∧ S ≠ Finset.univ ∧ ∀ x ∈ S, ∀ y ∉ S, M.quantumWalk τ x y = 0
+
 theorem hasGeneralizedFractionalRevivalAt_def (S : Finset V) (τ : ℝ) :
     M.HasGeneralizedFractionalRevivalAt S τ ↔
       0 < τ ∧ S.Nonempty ∧ S ≠ Finset.univ ∧ ∀ x ∈ S, ∀ y ∉ S, M.quantumWalk τ x y = 0 := Iff.rfl
+
 /-- **Proper generalized fractional revival** on `S` at `τ > 0`. -/
 def HasProperGeneralizedFractionalRevivalAt (S : Finset V) (τ : ℝ) : Prop :=
   M.HasGeneralizedFractionalRevivalAt S τ ∧ ∀ x ∈ S, ∀ y ∈ S, M.quantumWalk τ x y ≠ 0
+
 theorem hasProperGeneralizedFractionalRevivalAt_def (S : Finset V) (τ : ℝ) :
     M.HasProperGeneralizedFractionalRevivalAt S τ ↔
       M.HasGeneralizedFractionalRevivalAt S τ ∧ ∀ x ∈ S, ∀ y ∈ S, M.quantumWalk τ x y ≠ 0 :=
@@ -533,9 +613,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- `M.minPeriod u` is always nonnegative. -/
 theorem minPeriod_nonneg (M : Matrix V V ℝ) (u : V) : 0 ≤ M.minPeriod u :=
   Real.sInf_nonneg fun _ h ↦ h.1.le
+
 /-- `M.minPeriod u` is at most any period `τ` of `u`. -/
 theorem minPeriod_le_of_isPeriodicAt {M : Matrix V V ℝ} {u : V} {τ : ℝ}
     (h : M.IsPeriodicAt u τ) : M.minPeriod u ≤ τ := csInf_le ⟨0, fun _ hx ↦ hx.1.le⟩ h
+
 /-- When `u` is not periodic, `M.minPeriod u = 0`. -/
 theorem minPeriod_eq_zero_of_not_isPeriodic {M : Matrix V V ℝ} {u : V} (h : ¬ M.IsPeriodic u) :
     M.minPeriod u = 0 := by
@@ -543,28 +625,34 @@ theorem minPeriod_eq_zero_of_not_isPeriodic {M : Matrix V V ℝ} {u : V} (h : ¬
   have he : {τ : ℝ | M.IsPeriodicAt u τ} = ∅ :=
     Set.eq_empty_iff_forall_notMem.2 fun τ hτ ↦ h ⟨τ, hτ⟩
   rw [he, Real.sInf_empty]
+
 theorem isPeriodicAt_iff_norm_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian) (u : V) (τ : ℝ) :
     M.IsPeriodicAt u τ ↔ 0 < τ ∧ ‖M.quantumWalk τ u u‖ = 1 := by
   rw [isPeriodicAt_def]; refine and_congr_right fun _ ↦ ⟨?_, fun hnorm ↦ ?_⟩
   · rintro ⟨γ, hγ, hmul⟩; rw [((quantumWalk_mulVec_single_eq_smul_iff hM τ u u γ).mp hmul).1, hγ]
   · exact ⟨M.quantumWalk τ u u, hnorm,
       (quantumWalk_mulVec_single_eq_smul_iff hM τ u u _).mpr ⟨rfl, hnorm⟩⟩
+
 theorem isPeriodicAt_iff_exists_mulVec {M : Matrix V V ℝ} (hM : M.IsHermitian) (u : V) (τ : ℝ) :
     M.IsPeriodicAt u τ ↔
       0 < τ ∧ ∃ γ : ℂ, M.quantumWalk τ *ᵥ Pi.single u 1 = γ • Pi.single u 1 := by
   rw [isPeriodicAt_def]; refine and_congr_right fun _ ↦ ⟨fun ⟨γ, _, hmul⟩ ↦ ⟨γ, hmul⟩,
     fun ⟨γ, hmul⟩ ↦ ⟨γ, ((quantumWalk_mulVec_single_eq_smul_iff hM τ u u γ).mp hmul).2, hmul⟩⟩
+
 /-- Minimum period expressed via `‖U_M(τ)_{u, u}‖ = 1` for Hermitian `M`. -/
 theorem minPeriod_eq_sInf_norm {M : Matrix V V ℝ} (hM : M.IsHermitian) (u : V) :
     M.minPeriod u = sInf {τ : ℝ | 0 < τ ∧ ‖M.quantumWalk τ u u‖ = 1} := by
   rw [minPeriod_def]; exact congrArg sInf (Set.ext fun τ ↦ isPeriodicAt_iff_norm_eq_one hM u τ)
+
 /-- `M.minPSTTime u v` is always nonnegative. -/
 theorem minPSTTime_nonneg (M : Matrix V V ℝ) (u v : V) : 0 ≤ M.minPSTTime u v :=
   Real.sInf_nonneg fun _ h ↦ h.2.1.le
+
 /-- `M.minPSTTime u v` is at most any PST time `τ` between `u` and `v`. -/
 theorem minPSTTime_le_of_hasPerfectStateTransferAt {M : Matrix V V ℝ} {u v : V} {τ : ℝ}
     (h : M.HasPerfectStateTransferAt u v τ) : M.minPSTTime u v ≤ τ :=
   csInf_le ⟨0, fun _ hx ↦ hx.2.1.le⟩ h
+
 /-- When PST does not occur, `M.minPSTTime u v = 0`. -/
 theorem minPSTTime_eq_zero_of_not_hasPerfectStateTransfer {M : Matrix V V ℝ} {u v : V}
     (h : ¬ M.HasPerfectStateTransfer u v) : M.minPSTTime u v = 0 := by
@@ -572,6 +660,7 @@ theorem minPSTTime_eq_zero_of_not_hasPerfectStateTransfer {M : Matrix V V ℝ} {
   have he : {τ : ℝ | M.HasPerfectStateTransferAt u v τ} = ∅ :=
     Set.eq_empty_iff_forall_notMem.2 fun τ hτ ↦ h ⟨τ, hτ⟩
   rw [he, Real.sInf_empty]
+
 theorem hasPerfectStateTransferAt_iff_norm_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (u v : V) (τ : ℝ) :
     M.HasPerfectStateTransferAt u v τ ↔ u ≠ v ∧ 0 < τ ∧ ‖M.quantumWalk τ u v‖ = 1 := by
@@ -580,6 +669,7 @@ theorem hasPerfectStateTransferAt_iff_norm_eq_one {M : Matrix V V ℝ} (hM : M.I
   · rintro ⟨γ, hγ, hmul⟩; rw [((quantumWalk_mulVec_single_eq_smul_iff hM τ u v γ).mp hmul).1, hγ]
   · exact ⟨M.quantumWalk τ u v, hnorm,
       (quantumWalk_mulVec_single_eq_smul_iff hM τ u v _).mpr ⟨rfl, hnorm⟩⟩
+
 theorem hasPerfectStateTransferAt_iff_exists_mulVec {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (u v : V) (τ : ℝ) :
     M.HasPerfectStateTransferAt u v τ ↔
@@ -588,26 +678,31 @@ theorem hasPerfectStateTransferAt_iff_exists_mulVec {M : Matrix V V ℝ} (hM : M
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
     ⟨fun ⟨γ, _, hmul⟩ ↦ ⟨γ, hmul⟩, fun ⟨γ, hmul⟩ ↦
       ⟨γ, ((quantumWalk_mulVec_single_eq_smul_iff hM τ u v γ).mp hmul).2, hmul⟩⟩
+
 /-- Minimum PST time expressed via `‖U_M(τ)_{u, v}‖ = 1` when `u ≠ v` and `M` is Hermitian. -/
 theorem minPSTTime_eq_sInf_norm {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V} (huv : u ≠ v) :
     M.minPSTTime u v = sInf {τ : ℝ | 0 < τ ∧ ‖M.quantumWalk τ u v‖ = 1} := by
   rw [minPSTTime_def]; refine congrArg sInf (Set.ext fun τ ↦ ?_)
   change M.HasPerfectStateTransferAt u v τ ↔ 0 < τ ∧ ‖M.quantumWalk τ u v‖ = 1
   rw [hasPerfectStateTransferAt_iff_norm_eq_one hM, and_iff_right huv]
+
 /-- PST at time `τ` is symmetric in `u` and `v` for real Hermitian `M`. -/
 theorem HasPerfectStateTransferAt.symm {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V} {τ : ℝ}
     (h : M.HasPerfectStateTransferAt u v τ) : M.HasPerfectStateTransferAt v u τ := by
   rw [hasPerfectStateTransferAt_iff_norm_eq_one hM] at h ⊢
   exact ⟨h.1.symm, h.2.1, by rw [quantumWalk_apply_comm hM τ v u]; exact h.2.2⟩
+
 /-- PST is symmetric in `u` and `v` for real Hermitian `M`. -/
 theorem HasPerfectStateTransfer.symm {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (h : M.HasPerfectStateTransfer u v) : M.HasPerfectStateTransfer v u :=
   h.imp fun _ hτ ↦ hτ.symm hM
+
 /-- Minimum PST time is symmetric in `u` and `v` for real Hermitian `M`. -/
 theorem minPSTTime_comm {M : Matrix V V ℝ} (hM : M.IsHermitian) (u v : V) :
     M.minPSTTime u v = M.minPSTTime v u := by
   rw [minPSTTime_def, minPSTTime_def]
   exact congrArg sInf (Set.ext fun τ ↦ ⟨fun h ↦ h.symm hM, fun h ↦ h.symm hM⟩)
+
 /-- PST between `u` and `v` at time `τ` implies periodicity at `u` with period `2 * τ`. -/
 theorem HasPerfectStateTransferAt.isPeriodicAt_two_mul {M : Matrix V V ℝ} (hM : M.IsHermitian)
     {u v : V} {τ : ℝ} (h : M.HasPerfectStateTransferAt u v τ) : M.IsPeriodicAt u (2 * τ) := by
@@ -619,22 +714,27 @@ theorem HasPerfectStateTransferAt.isPeriodicAt_two_mul {M : Matrix V V ℝ} (hM 
   refine ⟨by linarith, γ ^ 2, by rw [norm_pow, hγ, one_pow], ?_⟩
   rw [two_mul, M.quantumWalk_add, ← Matrix.mulVec_mulVec, hmul_u, Matrix.mulVec_smul, hmul_v,
     smul_smul, sq]
+
 theorem HasPGSTWith.symm {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V} {γ : ℂ}
     {t : ℕ → ℝ} (h : M.HasPGSTWith u v γ t) : M.HasPGSTWith v u γ t :=
   ⟨h.1.symm, h.2.1, by simpa only [quantumWalk_apply_comm hM _ v u] using h.2.2⟩
+
 /-- `HasPrettyGoodStateTransfer` is symmetric in `u` and `v` for real Hermitian `M`. -/
 theorem HasPrettyGoodStateTransfer.symm {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (h : M.HasPrettyGoodStateTransfer u v) : M.HasPrettyGoodStateTransfer v u :=
   let ⟨γ, t, hpgst⟩ := h; ⟨γ, t, hpgst.symm hM⟩
+
 theorem HasPerfectStateTransferAt.hasPGSTWith {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     {τ : ℝ} (h : M.HasPerfectStateTransferAt u v τ) :
     ∃ γ : ℂ, M.HasPGSTWith u v γ (fun _ ↦ τ) := by
   obtain ⟨hne, _, γ, hγ, hmul⟩ := h
   exact ⟨γ, hne, hγ, by simp [((quantumWalk_mulVec_single_eq_smul_iff hM τ u v γ).mp hmul).1]⟩
+
 /-- PST implies PGST for real Hermitian `M`. -/
 theorem HasPerfectStateTransfer.hasPrettyGoodStateTransfer {M : Matrix V V ℝ} (hM : M.IsHermitian)
     {u v : V} (h : M.HasPerfectStateTransfer u v) : M.HasPrettyGoodStateTransfer u v :=
   let ⟨τ, hτ⟩ := h; let ⟨γ, hγ⟩ := hτ.hasPGSTWith hM; ⟨γ, fun _ ↦ τ, hγ⟩
+
 /-- Epsilon-fidelity characterization of PGST for real Hermitian `M`. -/
 theorem hasPrettyGoodStateTransfer_iff_forall_lt_norm {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (u v : V) :
@@ -657,6 +757,7 @@ theorem hasPrettyGoodStateTransfer_iff_forall_lt_norm {M : Matrix V V ℝ} (hM :
     exact ⟨γ, t ∘ φ, hne, le_antisymm
       (le_of_tendsto' hφ_tend.norm fun n ↦ norm_quantumWalk_apply_le_one hM (t (φ n)) u v)
       (le_of_tendsto_of_tendsto' hle hφ_tend.norm fun n ↦ le_of_lt (ht (φ n))), hφ_tend⟩
+
 /-- Phase-explicit epsilon characterization of PGST. -/
 theorem hasPrettyGoodStateTransfer_iff_exists_phase_forall (M : Matrix V V ℝ) (u v : V) :
     M.HasPrettyGoodStateTransfer u v ↔
@@ -671,6 +772,7 @@ theorem hasPrettyGoodStateTransfer_iff_exists_phase_forall (M : Matrix V V ℝ) 
     obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε_pos; refine ⟨N, fun n hn ↦ ?_⟩
     have hstep : 1 / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) := by gcongr
     rw [Complex.dist_eq]; exact ((ht n).trans_le hstep).trans hN
+
 /-- Entrywise characterization of `(α, β)`-fractional revival for real Hermitian `M`. -/
 theorem hasFractionalRevivalWithAt_iff_entries {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (u v : V) (α β : ℂ) (τ : ℝ) :
@@ -700,6 +802,7 @@ theorem hasFractionalRevivalWithAt_iff_entries {M : Matrix V V ℝ} (hM : M.IsHe
         have hw0 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp hrest w
           (Finset.mem_sdiff.mpr ⟨Finset.mem_univ w, by simp [hwu, hwv]⟩)
         exact norm_eq_zero.mp (sq_eq_zero_iff.mp hw0)
+
 /-- Squared-modulus characterization of fractional revival at `τ` for real Hermitian `M`. -/
 theorem hasFractionalRevivalAt_iff_norm_sq_add {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (u v : V) (τ : ℝ) :
@@ -712,6 +815,7 @@ theorem hasFractionalRevivalAt_iff_norm_sq_add {M : Matrix V V ℝ} (hM : M.IsHe
   · rintro ⟨huv, hτ, hnorm⟩
     exact ⟨M.quantumWalk τ u u, M.quantumWalk τ u v,
       (hasFractionalRevivalWithAt_iff_entries hM u v _ _ τ).mpr ⟨huv, hτ, rfl, rfl, hnorm⟩⟩
+
 /-- Balanced `(α, β)`-fractional revival implies `‖α‖ = 1 / √2` and `‖β‖ = 1 / √2`. -/
 theorem HasBalancedFractionalRevivalWithAt.norm_eq {M : Matrix V V ℝ} {u v : V} {α β : ℂ} {τ : ℝ}
     (h : M.HasBalancedFractionalRevivalWithAt u v α β τ) :
@@ -721,6 +825,7 @@ theorem HasBalancedFractionalRevivalWithAt.norm_eq {M : Matrix V V ℝ} {u v : V
     have hsqrt := congrArg Real.sqrt hsq
     rwa [Real.sqrt_sq (norm_nonneg α), Real.sqrt_div zero_le_one, Real.sqrt_one] at hsqrt
   exact ⟨ha, h.2.symm.trans ha⟩
+
 /-- Balanced `(α, β)`-fractional revival is proper (`β ≠ 0`). -/
 theorem HasBalancedFractionalRevivalWithAt.hasProperFractionalRevivalWithAt {M : Matrix V V ℝ}
     {u v : V} {α β : ℂ} {τ : ℝ} (h : M.HasBalancedFractionalRevivalWithAt u v α β τ) :
@@ -729,15 +834,18 @@ theorem HasBalancedFractionalRevivalWithAt.hasProperFractionalRevivalWithAt {M :
   have hnorm := h.norm_eq.2; rw [hβ, norm_zero] at hnorm
   have hpos : (0 : ℝ) < 1 / Real.sqrt 2 := by positivity
   linarith
+
 /-- Balanced fractional revival at `τ` is proper. -/
 theorem HasBalancedFractionalRevivalAt.hasProperFractionalRevivalAt {M : Matrix V V ℝ}
     {u v : V} {τ : ℝ} (h : M.HasBalancedFractionalRevivalAt u v τ) :
     M.HasProperFractionalRevivalAt u v τ :=
   let ⟨α, β, hαβ⟩ := h; ⟨α, β, hαβ.hasProperFractionalRevivalWithAt⟩
+
 /-- Balanced fractional revival is proper. -/
 theorem HasBalancedFractionalRevival.hasProperFractionalRevival {M : Matrix V V ℝ} {u v : V}
     (h : M.HasBalancedFractionalRevival u v) : M.HasProperFractionalRevival u v :=
   let ⟨τ, hτ⟩ := h; ⟨τ, hτ.hasProperFractionalRevivalAt⟩
+
 theorem hasLocalUniformMixingAt_iff_mixingMatrix (M : Matrix V V ℝ) (u : V) (τ : ℝ) :
     M.HasLocalUniformMixingAt u τ ↔
       0 < τ ∧ ∀ w : V, M.mixingMatrix τ w u = 1 / (Fintype.card V : ℝ) := by
@@ -751,6 +859,7 @@ theorem hasLocalUniformMixingAt_iff_mixingMatrix (M : Matrix V V ℝ) (u : V) (�
       rw [h, div_pow, one_pow, Real.sq_sqrt hcard.le]
     have hsqrt := congrArg Real.sqrt hsq
     rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (by positivity)] at hsqrt
+
 theorem hasGeneralizedFractionalRevivalAt_compl_iff {M : Matrix V V ℝ} (hM : M.IsHermitian)
     (S : Finset V) (τ : ℝ) :
     M.HasGeneralizedFractionalRevivalAt Sᶜ τ ↔ M.HasGeneralizedFractionalRevivalAt S τ := by
@@ -775,23 +884,29 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 @[simp]
 theorem adjMatrix_quantumWalk (t : ℝ) : (G.adjMatrix ℝ).quantumWalk t = G.quantumWalk t := by
   rw [Matrix.quantumWalk_def, G.quantumWalk_def]; congr 2; ext u v; simp [adjMatrix_apply]
+
 @[simp] theorem adjMatrix_areStronglyCospectral_iff (u v : V) :
     (G.adjMatrix ℝ).AreStronglyCospectral u v ↔ G.AreStronglyCospectral u v := by
   rw [Matrix.areStronglyCospectral_def, SimpleGraph.areStronglyCospectral_def]
   simp_rw [G.adjMatrix_realSpectralProj]
+
 @[simp] theorem adjMatrix_isPeriodicAt_iff (u : V) (τ : ℝ) :
     (G.adjMatrix ℝ).IsPeriodicAt u τ ↔ G.IsPeriodicAt u τ := by
   rw [Matrix.isPeriodicAt_def, SimpleGraph.isPeriodicAt_def, G.adjMatrix_quantumWalk]
+
 @[simp] theorem adjMatrix_hasPerfectStateTransferAt_iff (u v : V) (τ : ℝ) :
     (G.adjMatrix ℝ).HasPerfectStateTransferAt u v τ ↔ G.HasPerfectStateTransferAt u v τ := by
   rw [Matrix.hasPerfectStateTransferAt_def, SimpleGraph.hasPerfectStateTransferAt_def,
     G.adjMatrix_quantumWalk]
+
 @[simp] theorem adjMatrix_hasPerfectStateTransfer_iff (u v : V) :
     (G.adjMatrix ℝ).HasPerfectStateTransfer u v ↔ G.HasPerfectStateTransfer u v := by
   simp [Matrix.hasPerfectStateTransfer_def, SimpleGraph.hasPerfectStateTransfer_def]
+
 @[simp] theorem adjMatrix_hasPGSTWith_iff (u v : V) (γ : ℂ) (t : ℕ → ℝ) :
     (G.adjMatrix ℝ).HasPGSTWith u v γ t ↔ G.HasPGSTWith u v γ t := by
   rw [Matrix.hasPGSTWith_def, SimpleGraph.hasPGSTWith_def]; simp [G.adjMatrix_quantumWalk]
+
 @[simp] theorem adjMatrix_hasPrettyGoodStateTransfer_iff (u v : V) :
     (G.adjMatrix ℝ).HasPrettyGoodStateTransfer u v ↔ G.HasPrettyGoodStateTransfer u v := by
   simp [Matrix.hasPrettyGoodStateTransfer_def, SimpleGraph.hasPrettyGoodStateTransfer_def]
@@ -808,13 +923,16 @@ variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 theorem Iso.quantumWalk_adjMatrix_apply (t : ℝ) (u v : V) :
     Y.adjMatrix.quantumWalk t (f u) (f v) = X.adjMatrix.quantumWalk t u v := by
   rw [← f.reindex_adjMatrix]; exact X.adjMatrix.quantumWalk_reindex_apply f.toEquiv t u v
+
 theorem Iso.quantumWalk_laplacianMatrix_apply (t : ℝ) (u v : V) :
     Y.laplacianMatrix.quantumWalk t (f u) (f v) = X.laplacianMatrix.quantumWalk t u v := by
   rw [← f.reindex_laplacianMatrix]
   exact X.laplacianMatrix.quantumWalk_reindex_apply f.toEquiv t u v
+
 theorem Iso.mixingMatrix_adjMatrix_apply (t : ℝ) (u v : V) :
     Y.adjMatrix.mixingMatrix t (f u) (f v) = X.adjMatrix.mixingMatrix t u v := by
   simp [f.quantumWalk_adjMatrix_apply]
+
 theorem Iso.mixingMatrix_laplacianMatrix_apply (t : ℝ) (u v : V) :
     Y.laplacianMatrix.mixingMatrix t (f u) (f v) = X.laplacianMatrix.mixingMatrix t u v := by
   simp [f.quantumWalk_laplacianMatrix_apply]
@@ -827,28 +945,35 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (X : RealWeightedGraph V)
 their mixing matrices coincide for all `t : ℝ`. -/
 def AreWalkEquivalent : Prop :=
   ∀ t : ℝ, X.adjMatrix.mixingMatrix t = X.laplacianMatrix.mixingMatrix t
+
 theorem areWalkEquivalent_def : X.AreWalkEquivalent ↔
     ∀ t : ℝ, X.adjMatrix.mixingMatrix t = X.laplacianMatrix.mixingMatrix t := Iff.rfl
+
 /-- Quantum walks on `X` starting at `u` are **equivalent** with respect to adjacency and
 Laplacian matrices if the `u`-columns of their mixing matrices coincide for all `t : ℝ`. -/
 def AreWalkEquivalentAt (u : V) : Prop :=
   ∀ t : ℝ, X.adjMatrix.mixingMatrix t *ᵥ Pi.single u 1 =
     X.laplacianMatrix.mixingMatrix t *ᵥ Pi.single u 1
+
 theorem areWalkEquivalentAt_def (u : V) : X.AreWalkEquivalentAt u ↔
     ∀ t : ℝ, X.adjMatrix.mixingMatrix t *ᵥ Pi.single u 1 =
       X.laplacianMatrix.mixingMatrix t *ᵥ Pi.single u 1 := Iff.rfl
+
 theorem areWalkEquivalentAt_iff_entries (u : V) : X.AreWalkEquivalentAt u ↔
     ∀ t : ℝ, ∀ w : V, X.adjMatrix.mixingMatrix t w u = X.laplacianMatrix.mixingMatrix t w u := by
   simp only [areWalkEquivalentAt_def, funext_iff, Matrix.mulVec_single_one, Matrix.col_apply]
+
 theorem areWalkEquivalent_iff_forall_areWalkEquivalentAt :
     X.AreWalkEquivalent ↔ ∀ u : V, X.AreWalkEquivalentAt u := by
   simp only [areWalkEquivalent_def, areWalkEquivalentAt_iff_entries]
   exact ⟨fun h u t w ↦ congrArg (fun M : Matrix V V ℝ ↦ M w u) (h t),
     fun h t ↦ Matrix.ext fun w u ↦ h u t w⟩
+
 /-- Global walk equivalence implies walk equivalence starting at `u`. -/
 theorem AreWalkEquivalent.areWalkEquivalentAt {X : RealWeightedGraph V}
     (h : X.AreWalkEquivalent) (u : V) : X.AreWalkEquivalentAt u :=
   (X.areWalkEquivalent_iff_forall_areWalkEquivalentAt.mp h) u
+
 theorem Iso.areWalkEquivalent_iff {W : Type*} [Fintype W] [DecidableEq W]
     {X : RealWeightedGraph V} {Y : RealWeightedGraph W} (f : X ≃rwg Y) :
     Y.AreWalkEquivalent ↔ X.AreWalkEquivalent := by
@@ -864,6 +989,7 @@ theorem Iso.areWalkEquivalent_iff {W : Type*} [Fintype W] [DecidableEq W]
     have hfa : f (f.toEquiv.symm a) = a := f.toEquiv.apply_symm_apply a
     have hfb : f (f.toEquiv.symm b) = b := f.toEquiv.apply_symm_apply b
     rw [hfa, hfb] at hadj hlap; rw [hadj, hlap, ha]
+
 theorem Iso.areWalkEquivalentAt_iff {W : Type*} [Fintype W] [DecidableEq W]
     {X : RealWeightedGraph V} {Y : RealWeightedGraph W} (f : X ≃rwg Y) (u : V) :
     Y.AreWalkEquivalentAt (f u) ↔ X.AreWalkEquivalentAt u := by
@@ -875,6 +1001,7 @@ theorem Iso.areWalkEquivalentAt_iff {W : Type*} [Fintype W] [DecidableEq W]
     have hl := f.mixingMatrix_laplacianMatrix_apply t (f.toEquiv.symm y) u
     have hfy : f (f.toEquiv.symm y) = y := f.toEquiv.apply_symm_apply y
     rw [hfy] at ha hl; rw [ha, hl, h t]
+
 /-- Regular weighted graphs have equivalent adjacency and Laplacian quantum walks. -/
 theorem areWalkEquivalent_of_degree_eq_const {X : RealWeightedGraph V} (d : ℝ)
     (hreg : ∀ u : V, X.degree u = d) : X.AreWalkEquivalent := by

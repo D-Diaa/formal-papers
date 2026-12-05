@@ -96,6 +96,7 @@ lemma homMk_def {x y : W.CoElements} (f : x.pt ⟶ y.pt) (hf : W.map f.op y.val 
     homMk f hf = ⟨f, hf⟩ := rfl
 
 @[ext] lemma hom_ext {x y : W.CoElements} {f g : x ⟶ y} (h : f.hom = g.hom) : f = g := Hom.ext h
+
 @[simp, grind =] lemma eqToHom_hom {x y : W.CoElements} (h : x = y) :
     (eqToHom h).hom = eqToHom (congrArg CoElements.pt h) := by subst h; rfl
 
@@ -171,8 +172,10 @@ lemma fiberPresheaf_def :
           ⟨IsDiscreteFibration.liftObj p s.1 (u.unop ≫ eqToHom s.2.symm),
            IsDiscreteFibration.liftObj_proj p s.1 (u.unop ≫ eqToHom s.2.symm)⟩
         map_id := p.fiberPresheaf.map_id, map_comp := p.fiberPresheaf.map_comp } := rfl
+
 @[simp, grind =] lemma fiberPresheaf_obj (X : Cᵒᵖ) :
     p.fiberPresheaf.obj X = { e : E // p.obj e = X.unop } := rfl
+
 @[simp, grind =] lemma fiberPresheaf_map_apply_val {X Y : Cᵒᵖ} (u : X ⟶ Y)
     (s : { e : E // p.obj e = X.unop }) :
     (dsimp% p.fiberPresheaf.map u s).1 =
@@ -181,17 +184,21 @@ lemma fiberPresheaf_def :
 /-- Canonical bijection between `p.Fiber c` and `p.fiberPresheaf.obj (Opposite.op c)`. -/
 def fiberEquivFiberPresheafObj (c : C) : p.Fiber c ≃ p.fiberPresheaf.obj (Opposite.op c) :=
   ⟨fun s ↦ ⟨s.1, s.2⟩, fun s ↦ ⟨s.1, s.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma fiberEquivFiberPresheafObj_def (c : C) :
     p.fiberEquivFiberPresheafObj c =
       ⟨fun s ↦ ⟨s.1, s.2⟩, fun s ↦ ⟨s.1, s.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma fiberEquivFiberPresheafObj_apply_val (c : C) (s : p.Fiber c) :
     (dsimp% p.fiberEquivFiberPresheafObj c s).1 = s.1 := rfl
+
 @[simp, grind =] lemma fiberEquivFiberPresheafObj_symm_apply_val (c : C)
     (s : { e : E // p.obj e = c }) :
     (dsimp% (p.fiberEquivFiberPresheafObj c).symm s).1 = s.1 := rfl
 
 lemma fiberPresheaf_map_id_apply (X : Cᵒᵖ) (s : { e : E // p.obj e = X.unop }) :
     p.fiberPresheaf.map (𝟙 X) s = s := ConcreteCategory.congr_hom (p.fiberPresheaf.map_id X) s
+
 lemma fiberPresheaf_map_comp_apply {X Y Z : Cᵒᵖ} (u : X ⟶ Y) (v : Y ⟶ Z)
     (s : { e : E // p.obj e = X.unop }) :
     p.fiberPresheaf.map (u ≫ v) s = p.fiberPresheaf.map v (p.fiberPresheaf.map u s) :=
@@ -217,6 +224,7 @@ lemma eq_fiberPresheaf_map_of_isHomLift {c c' : C} {e e' : E} (he : p.obj e = c)
     IsHomLift.of_fac' p (f ≫ eqToHom he'.symm) φ he rfl (by simpa using IsHomLift.fac' p f φ)
   exact Subtype.ext (@IsDiscreteFibration.eq_liftObj_of_isHomLift _ _ _ _ p _ _ _ _
     (f ≫ eqToHom he'.symm) φ hlift).symm
+
 @[simp, grind =] lemma fiberPresheaf_map_map_self {e e' : E} (φ : e ⟶ e') :
     (dsimp% p.fiberPresheaf.map (p.map φ).op ⟨e', rfl⟩) = ⟨e, rfl⟩ :=
   eq_fiberPresheaf_map_of_isHomLift p rfl rfl (p.map φ) φ
@@ -341,6 +349,7 @@ noncomputable def fiberPresheafπIsoULift : (π W).fiberPresheaf ≅ W ⋙ ulift
     (s : { z : W.CoElements // z.pt = X.unop }) :
     (dsimp% (fiberPresheafπIsoULift W).hom.app X s) =
       ULift.up (W.map (eqToHom s.2.symm).op s.1.val) := rfl
+
 @[simp, grind =] lemma fiberPresheafπIsoULift_inv_app_apply (X : Cᵒᵖ) (v : ULift.{u₁} (W.obj X)) :
     (dsimp% (fiberPresheafπIsoULift W).inv.app X v) = ⟨⟨X.unop, v.down⟩, rfl⟩ := rfl
 end GeneralUniverses
@@ -357,8 +366,10 @@ noncomputable def fiberPresheafπIso : (π W).fiberPresheaf ≅ W :=
       fun ⟨⟨c', v⟩, hX⟩ ↦ by rcases X with ⟨c⟩; change c' = c at hX; subst hX; simp,
       fun _ ↦ by simp⟩)
     (fun u ↦ by ext s; exact eval_fiberPresheaf_π_map W u s)
+
 lemma fiberPresheafπIso_def (X : Cᵒᵖ) (s : { z : W.CoElements // z.pt = X.unop }) :
     (dsimp% (fiberPresheafπIso W).hom.app X s) = W.map (eqToHom s.2.symm).op s.1.val := rfl
+
 @[grind =] lemma fiberPresheafπIso_hom_app_mk (X : Cᵒᵖ) (v : W.obj X) :
     (fiberPresheafπIso W).hom.app X ⟨⟨X.unop, v⟩, rfl⟩ = v := by simp
 
@@ -385,6 +396,7 @@ fibration `p : E ⥤ C`, sending `e` to `(p.obj e, ⟨e, rfl⟩)` and `φ` to `p
 noncomputable def toCoElementsFiberPresheaf : E ⥤ p.fiberPresheaf.CoElements :=
   { obj := fun e ↦ ⟨p.obj e, ⟨e, rfl⟩⟩
     map := fun φ ↦ CoElements.homMk (p.map φ) (p.fiberPresheaf_map_map_self φ) }
+
 lemma toCoElementsFiberPresheaf_def : p.toCoElementsFiberPresheaf =
     { obj := fun e ↦ ⟨p.obj e, ⟨e, rfl⟩⟩
       map := fun φ ↦ CoElements.homMk (p.map φ) (p.fiberPresheaf_map_map_self φ) } := rfl
@@ -409,6 +421,7 @@ noncomputable def fromCoElementsFiberPresheaf : p.fiberPresheaf.CoElements ⥤ E
   map_comp f g := (IsDiscreteFibration.faithful p).map_injective <| by
     rw [map_liftHom_fromCoElements p (f ≫ g), p.map_comp, map_liftHom_fromCoElements p f,
       map_liftHom_fromCoElements p g]; simp
+
 lemma fromCoElementsFiberPresheaf_def : p.fromCoElementsFiberPresheaf =
     { obj := fun z ↦ z.val.1
       map := fun {_ z₂} f ↦ eqToHom ((congrArg Subtype.val f.map_val).symm.trans
@@ -420,15 +433,18 @@ lemma fromCoElementsFiberPresheaf_def : p.fromCoElementsFiberPresheaf =
 /-- `toCoElementsFiberPresheaf p` commutes strictly with the base projections (`π ∘ Ψ_p = p`). -/
 @[simp, grind =] theorem toCoElementsFiberPresheaf_comp_π :
     p.toCoElementsFiberPresheaf ⋙ CoElements.π p.fiberPresheaf = p := rfl
+
 /-- `fromCoElementsFiberPresheaf p` commutes strictly with the base projections (`p ∘ Φ_p = π`). -/
 @[simp, grind =] theorem fromCoElementsFiberPresheaf_comp :
     p.fromCoElementsFiberPresheaf ⋙ p = CoElements.π p.fiberPresheaf :=
   Functor.ext (fun z ↦ z.val.2) (fun _ _ f ↦ map_liftHom_fromCoElements p f)
+
 /-- `toCoElementsFiberPresheaf p` followed by `fromCoElementsFiberPresheaf p` equals `𝟭 E`. -/
 @[simp, grind =] theorem toCoElementsFiberPresheaf_comp_fromCoElementsFiberPresheaf :
     p.toCoElementsFiberPresheaf ⋙ p.fromCoElementsFiberPresheaf = 𝟭 E := by
   refine Functor.ext (fun _ ↦ rfl) (fun _ _ φ ↦ (IsDiscreteFibration.faithful p).map_injective ?_)
   exact (map_liftHom_fromCoElements p (p.toCoElementsFiberPresheaf.map φ)).trans (by simp)
+
 /-- `fromCoElementsFiberPresheaf p` followed by `toCoElementsFiberPresheaf p` equals
 `𝟭 p.fiberPresheaf.CoElements`. -/
 @[simp, grind =] theorem fromCoElementsFiberPresheaf_comp_toCoElementsFiberPresheaf :
@@ -524,8 +540,10 @@ section SliceEquivalence
 /-- The object property on `Over (Cat.of C)` singling out discrete fibrations `p : E ⥤ C`. -/
 def isDiscreteFibrationOver (C : Type u) [Category.{v} C] : ObjectProperty (Over (Cat.of C)) :=
   fun X ↦ X.hom.toFunctor.IsDiscreteFibration
+
 lemma isDiscreteFibrationOver_def (C : Type u) [Category.{v} C] :
     isDiscreteFibrationOver C = fun X ↦ X.hom.toFunctor.IsDiscreteFibration := rfl
+
 @[simp, grind =] lemma isDiscreteFibrationOver_iff {C : Type u} [Category.{v} C]
     (X : Over (Cat.of C)) : isDiscreteFibrationOver C X ↔ X.hom.toFunctor.IsDiscreteFibration :=
   Iff.rfl
@@ -549,9 +567,11 @@ namespace DiscreteFibrationOver
 /-- Every object of `DiscreteFibrationOver C` has a discrete-fibration projection to `C`. -/
 instance instIsDiscreteFibration {C : Type u} [Category.{v} C] (X : DiscreteFibrationOver C) :
     X.obj.hom.toFunctor.IsDiscreteFibration := X.property
+
 /-- Bundle a discrete fibration `p : E ⥤ C` as an object of `DiscreteFibrationOver C`. -/
 @[simps] def mk {C : Type u} [Category.{v} C] {E : Type u} [Category.{v} E]
     (p : E ⥤ C) [hp : p.IsDiscreteFibration] : DiscreteFibrationOver C := ⟨Over.mk p.toCatHom, hp⟩
+
 lemma mk_def {C : Type u} [Category.{v} C] {E : Type u} [Category.{v} E]
     (p : E ⥤ C) [hp : p.IsDiscreteFibration] : mk p = ⟨Over.mk p.toCatHom, hp⟩ := rfl
 
@@ -560,9 +580,12 @@ variable (C : Type u) [Category.{v} C]
 /-- Full and faithful forgetful inclusion functor `DiscreteFibrationOver C ⥤ Over (Cat.of C)`. -/
 @[simps!, implicit_reducible]
 def toOver : DiscreteFibrationOver C ⥤ Over (Cat.of C) := (isDiscreteFibrationOver C).ι
+
 lemma toOver_def : toOver C = (isDiscreteFibrationOver C).ι := rfl
+
 /-- Fullness of `DiscreteFibrationOver.toOver C`. -/
 instance instFullToOver : (toOver C).Full := ObjectProperty.full_ι _
+
 /-- Faithfulness of `DiscreteFibrationOver.toOver C`. -/
 instance instFaithfulToOver : (toOver C).Faithful := ObjectProperty.faithful_ι _
 
@@ -616,6 +639,7 @@ over `C` (in `Cat.{v, u}`) and contravariant `Type u`-valued presheaves on `C`. 
   functor_unitIso_comp X := by
     ext U ⟨e, he⟩; rcases U with ⟨c⟩; change X.obj.hom.toFunctor.obj e = c at he; subst he
     exact X.obj.hom.toFunctor.fiberPresheaf_map_id_apply _ ⟨e, rfl⟩
+
 lemma discreteFibrationOverEquivalence_def :
     (discreteFibrationOverEquivalence C).functor = DiscreteFibrationOver.fiberPresheafFunctor C :=
   rfl
@@ -625,12 +649,15 @@ equal to `(discreteFibrationOverEquivalence C).inverse ⋙ DiscreteFibrationOver
 @[simps!, implicit_reducible]
 def coElementsOverFunctor : (Cᵒᵖ ⥤ Type u) ⥤ Over (Cat.of C) :=
   DiscreteFibrationOver.coElementsFunctor C ⋙ DiscreteFibrationOver.toOver C
+
 lemma coElementsOverFunctor_def :
     coElementsOverFunctor C =
       (discreteFibrationOverEquivalence C).inverse ⋙ DiscreteFibrationOver.toOver C := rfl
+
 /-- Fullness of `coElementsOverFunctor C`. -/
 instance instFullCoElementsOverFunctor : (coElementsOverFunctor C).Full := by
   rw [coElementsOverFunctor_def]; infer_instance
+
 /-- Faithfulness of `coElementsOverFunctor C`. -/
 instance instFaithfulCoElementsOverFunctor : (coElementsOverFunctor C).Faithful := by
   rw [coElementsOverFunctor_def]; infer_instance
@@ -733,22 +760,28 @@ fibers of a discrete fibration `p : E ⥤ Codiscrete A`. -/
 @[simps! apply_coe] noncomputable def codiscreteFiberEquiv (a b : Codiscrete A) :
     { e : E // p.obj e = b } ≃ { e : E // p.obj e = a } :=
   p.fiberPresheafEquiv (Codiscrete.iso a b)
+
 lemma codiscreteFiberEquiv_def (a b : Codiscrete A) :
     codiscreteFiberEquiv p a b = p.fiberPresheafEquiv (Codiscrete.iso a b) := rfl
+
 @[simp, grind =] lemma codiscreteFiberEquiv_symm (a b : Codiscrete A) :
     (codiscreteFiberEquiv p a b).symm = codiscreteFiberEquiv p b a := rfl
+
 @[simp, grind =] lemma codiscreteFiberEquiv_refl (a : Codiscrete A) :
     codiscreteFiberEquiv p a a = Equiv.refl _ := by
   ext s; exact congrArg Subtype.val (p.fiberPresheaf_map_id_apply (Opposite.op a) s)
+
 @[simp, grind =] lemma codiscreteFiberEquiv_trans (a b c : Codiscrete A) :
     (codiscreteFiberEquiv p b c).trans (codiscreteFiberEquiv p a b) =
       codiscreteFiberEquiv p a c := by
   ext s; exact congrArg Subtype.val
     (p.fiberPresheaf_map_comp_apply (default : b ⟶ c).op (default : a ⟶ b).op s).symm
+
 /-- All fibers of a discrete fibration `p : E ⥤ Codiscrete A` have equal `Cardinal.mk`. -/
 theorem cardinal_mk_codiscrete_fiber_eq (a b : Codiscrete A) :
     Cardinal.mk { e : E // p.obj e = a } = Cardinal.mk { e : E // p.obj e = b } :=
   Cardinal.mk_congr (codiscreteFiberEquiv p b a)
+
 /-- Every discrete fibration `p : E ⥤ Codiscrete A` (`E : Type u`) is strictly isomorphic over
 `Codiscrete A` to `Prod.snd (Discrete X) (Codiscrete A)` for some fiber type `X : Type u`. -/
 theorem exists_strict_iso_discrete_prod_codiscrete :
@@ -767,11 +800,13 @@ fibers of a discrete fibration `p : E ⥤ ULiftHom.{w} (Codiscrete A)`. -/
 @[simps!] noncomputable def uliftHomCodiscreteFiberEquiv (a b : ULiftHom.{w} (Codiscrete A)) :
     { e : E // p.obj e = b } ≃ { e : E // p.obj e = a } :=
   p.fiberPresheafEquiv (PaperLib.CategoryTheory.Codiscrete.uliftHomIso a b)
+
 /-- All fibers of a discrete fibration `p : E ⥤ ULiftHom.{w} (Codiscrete A)` have equal
 `Cardinal.mk`. -/
 theorem cardinal_mk_uliftHom_codiscrete_fiber_eq (a b : ULiftHom.{w} (Codiscrete A)) :
     Cardinal.mk { e : E // p.obj e = a } = Cardinal.mk { e : E // p.obj e = b } :=
   Cardinal.mk_congr (uliftHomCodiscreteFiberEquiv p b a)
+
 /-- Every discrete fibration `p : E ⥤ ULiftHom.{w} (Codiscrete A)` (`E : Type u`) is strictly
 isomorphic over `ULiftHom.{w} (Codiscrete A)` to
 `Prod.snd (Discrete X) (ULiftHom.{w} (Codiscrete A))` for some `X : Type u`. -/

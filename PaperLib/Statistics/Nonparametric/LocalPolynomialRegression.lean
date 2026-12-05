@@ -39,44 +39,59 @@ def IsRegularKernel (β : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :
   0 < β ∧ Measurable K ∧ (∀ u, 0 ≤ K u) ∧ (∃ c > 0, ∀ u, ‖u‖ ≤ c → c ≤ K u) ∧
     (∫ u, K u = 1) ∧ Integrable (fun u ↦ (1 + ‖u‖ ^ (4 * β)) * K u ^ 2) volume ∧
     BddAbove (Set.range fun u ↦ (1 + ‖u‖ ^ (2 * β)) * K u)
+
 theorem isRegularKernel_def (β : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : IsRegularKernel β K =
     (0 < β ∧ Measurable K ∧ (∀ u, 0 ≤ K u) ∧ (∃ c > 0, ∀ u, ‖u‖ ≤ c → c ≤ K u) ∧
       (∫ u, K u = 1) ∧ Integrable (fun u ↦ (1 + ‖u‖ ^ (4 * β)) * K u ^ 2) volume ∧
       BddAbove (Set.range fun u ↦ (1 + ‖u‖ ^ (2 * β)) * K u)) := by rfl
+
 @[simp, grind =] theorem isRegularKernel_iff : IsRegularKernel β K ↔
     0 < β ∧ Measurable K ∧ (∀ u, 0 ≤ K u) ∧ (∃ c > 0, ∀ u, ‖u‖ ≤ c → c ≤ K u) ∧
       (∫ u, K u = 1) ∧ Integrable (fun u ↦ (1 + ‖u‖ ^ (4 * β)) * K u ^ 2) volume ∧
       BddAbove (Set.range fun u ↦ (1 + ‖u‖ ^ (2 * β)) * K u) := Iff.rfl
+
 theorem IsRegularKernel.beta_pos (hK : IsRegularKernel β K) : 0 < β := hK.1
+
 theorem IsRegularKernel.measurable (hK : IsRegularKernel β K) : Measurable K := hK.2.1
+
 theorem IsRegularKernel.nonneg (hK : IsRegularKernel β K) (u) : 0 ≤ K u := hK.2.2.1 u
+
 theorem IsRegularKernel.exists_pos_lower (hK : IsRegularKernel β K) :
     ∃ c > 0, ∀ u, ‖u‖ ≤ c → c ≤ K u := hK.2.2.2.1
+
 theorem IsRegularKernel.integral_eq_one (hK : IsRegularKernel β K) : ∫ u, K u = 1 := hK.2.2.2.2.1
+
 /-- Every `β`-regular kernel is Lebesgue integrable. -/
 theorem IsRegularKernel.integrable (hK : IsRegularKernel β K) : Integrable K volume := by
   by_contra hnot; linarith [integral_undef hnot, hK.integral_eq_one]
+
 theorem IsRegularKernel.sq_integrable (hK : IsRegularKernel β K) :
     Integrable (fun u ↦ (1 + ‖u‖ ^ (4 * β)) * K u ^ 2) volume := hK.2.2.2.2.2.1
+
 theorem IsRegularKernel.bddAbove (hK : IsRegularKernel β K) :
     BddAbove (Set.range fun u ↦ (1 + ‖u‖ ^ (2 * β)) * K u) := hK.2.2.2.2.2.2
+
 theorem IsRegularKernel.le_sup (hK : IsRegularKernel β K) (u : EuclideanSpace ℝ (Fin d)) :
     (1 + ‖u‖ ^ (2 * β)) * K u ≤ sSup (Set.range fun v ↦ (1 + ‖v‖ ^ (2 * β)) * K v) :=
   le_csSup hK.bddAbove ⟨u, rfl⟩
+
 /-- The weighted supremum of a `β`-regular kernel is strictly positive. -/
 theorem IsRegularKernel.sup_pos (hK : IsRegularKernel β K) :
     0 < sSup (Set.range fun v ↦ (1 + ‖v‖ ^ (2 * β)) * K v) :=
   let ⟨c, hc0, hc⟩ := hK.exists_pos_lower
   hc0.trans_le <| (hc 0 (by simpa using hc0.le)).trans ((le_mul_of_one_le_left (hK.nonneg 0)
     (le_add_of_nonneg_right (by positivity))).trans (hK.le_sup 0))
+
 theorem IsRegularKernel.apply_le_sup (hK : IsRegularKernel β K) (u) :
     K u ≤ sSup (Set.range fun v ↦ (1 + ‖v‖ ^ (2 * β)) * K v) :=
   (le_mul_of_one_le_left (hK.nonneg u)
     (by linarith [Real.rpow_nonneg (norm_nonneg u) (2 * β)])).trans (hK.le_sup u)
+
 /-- Existence of a positive upper bound `M > 0` for `(1 + ‖u‖ ^ (2 * β)) * K u` and `K u`. -/
 theorem IsRegularKernel.exists_sup_bound (hK : IsRegularKernel β K) :
     ∃ M > 0, ∀ u, (1 + ‖u‖ ^ (2 * β)) * K u ≤ M ∧ K u ≤ M :=
   ⟨_, hK.sup_pos, fun u ↦ ⟨hK.le_sup u, hK.apply_le_sup u⟩⟩
+
 private lemma one_add_rpow_mul_le (a b : ℝ) {y : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
     (u : EuclideanSpace ℝ (Fin d)) (hy : 0 ≤ y) :
     (1 + ‖u‖ ^ a) * y ≤ 2 * ((1 + ‖u‖ ^ b) * y) := by
@@ -84,6 +99,7 @@ private lemma one_add_rpow_mul_le (a b : ℝ) {y : ℝ} (ha : 0 ≤ a) (hab : a 
   exact (mul_le_mul_of_nonneg_right (c := 2 * (1 + ‖u‖ ^ b)) ((le_or_gt ‖u‖ 1).elim
     (fun h ↦ by linarith [Real.rpow_le_one (norm_nonneg u) h ha])
     (fun h ↦ by linarith [Real.rpow_le_rpow_of_exponent_le h.le hab])) hy).trans_eq (by ring)
+
 /-- Exponent monotonicity: if `0 < β' ≤ β`, any `β`-regular kernel is `β'`-regular. -/
 theorem IsRegularKernel.mono (hβ' : 0 < β') (hβle : β' ≤ β) (hK : IsRegularKernel β K) :
     IsRegularKernel β' K :=
@@ -101,18 +117,25 @@ end KernelRegularity
 /-- Standard `d`-dimensional Gaussian density kernel `(2 * π) ^ (-d / 2) * exp (-‖u‖ ^ 2 / 2)`. -/
 def gaussianDensityKernel (d : ℕ) (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (2 * Real.pi) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2 / 2)
+
 theorem gaussianDensityKernel_def (d : ℕ) : gaussianDensityKernel d =
     fun u ↦ (2 * Real.pi) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2 / 2) := by rfl
+
 @[simp, grind =] theorem gaussianDensityKernel_apply (d : ℕ) (u : EuclideanSpace ℝ (Fin d)) :
     gaussianDensityKernel d u = (2 * Real.pi) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2 / 2) := by rfl
+
 theorem gaussianDensityKernel_pos (d : ℕ) (u) : 0 < gaussianDensityKernel d u := by
   rw [gaussianDensityKernel_apply]; positivity
+
 theorem gaussianDensityKernel_nonneg (d : ℕ) (u) : 0 ≤ gaussianDensityKernel d u :=
   (gaussianDensityKernel_pos d u).le
+
 theorem continuous_gaussianDensityKernel (d : ℕ) : Continuous (gaussianDensityKernel d) :=
   continuous_const.mul (Real.continuous_exp.comp (((continuous_norm.pow 2).neg).div_const 2))
+
 theorem measurable_gaussianDensityKernel (d : ℕ) : Measurable (gaussianDensityKernel d) :=
   (continuous_gaussianDensityKernel d).measurable
+
 /-- Product factorization of `ProbabilityTheory.gaussianDensityKernel` across coordinates. -/
 theorem gaussianDensityKernel_eq_prod (d : ℕ) (u : EuclideanSpace ℝ (Fin d)) :
     gaussianDensityKernel d u =
@@ -121,6 +144,7 @@ theorem gaussianDensityKernel_eq_prod (d : ℕ) (u : EuclideanSpace ℝ (Fin d))
     Fintype.card_fin, ← Real.rpow_natCast _ d, ← Real.rpow_mul (by positivity),
     show (-(1 : ℝ) / 2) * d = -(d : ℝ) / 2 by ring, EuclideanSpace.norm_sq_eq, ← Real.exp_sum]
   simp only [Real.norm_eq_abs, sq_abs, ← Finset.sum_neg_distrib, ← Finset.sum_div]
+
 /-- The standard Gaussian density kernel has unit integral over `EuclideanSpace ℝ (Fin d)`. -/
 theorem integral_gaussianDensityKernel (d : ℕ) :
     ∫ u : EuclideanSpace ℝ (Fin d), gaussianDensityKernel d u = 1 := by
@@ -134,6 +158,7 @@ theorem integral_gaussianDensityKernel (d : ℕ) :
     from funext (gaussianDensityKernel_eq_prod d),
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin d)).integral_comp'
       (fun x : Fin d → ℝ ↦ ∏ j, g (x j)), integral_fintype_prod_volume_eq_pow g, h1d, one_pow]
+
 private lemma one_add_rpow_mul_gaussianDensityKernel_le (d : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     ∃ C > 0, ∀ u : EuclideanSpace ℝ (Fin d), (1 + ‖u‖ ^ s) * gaussianDensityKernel d u ≤ C := by
   set k := Nat.ceil (s / 2)
@@ -152,6 +177,7 @@ private lemma one_add_rpow_mul_gaussianDensityKernel_le (d : ℕ) {s : ℝ} (hs 
   have := Real.exp_le_one_iff.mpr (by linarith [sq_nonneg ‖u‖] : -‖u‖ ^ 2 / 2 ≤ 0)
   rw [gaussianDensityKernel_apply, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (by nlinarith [Real.exp_pos (-‖u‖ ^ 2 / 2)]) (by positivity)
+
 /-- For every `d : ℕ` and `β > 0`, the standard Gaussian density kernel is `β`-regular. -/
 theorem isRegularKernel_gaussianDensityKernel {d : ℕ} {β : ℝ} (hβ : 0 < β) :
     IsRegularKernel β (gaussianDensityKernel d) := by
@@ -174,18 +200,24 @@ end ProbabilityTheory
 namespace EuclideanSpace
 /-- The zero multi-index in `multiIndexFinset d p`. -/
 def zeroMultiIndex (d p : ℕ) : ↥(multiIndexFinset d p) := ⟨0, mem_multiIndexFinset.mpr (by simp)⟩
+
 @[simp, grind =] theorem zeroMultiIndex_coe (d p : ℕ) :
     ((zeroMultiIndex d p : ↥(multiIndexFinset d p)) : Fin d → ℕ) = 0 := by rfl
+
 /-- Vector of multivariate monomials `u ↦ ∏ j, (u j) ^ (s j)` on `↥(multiIndexFinset d p)`. -/
 def monomialVec (d p : ℕ) (u : EuclideanSpace ℝ (Fin d)) : ↥(multiIndexFinset d p) → ℝ :=
   fun s ↦ ∏ j : Fin d, (u j) ^ (s.1 j)
+
 theorem monomialVec_def (d p : ℕ) (u : EuclideanSpace ℝ (Fin d)) :
     monomialVec d p u = fun s ↦ ∏ j : Fin d, (u j) ^ (s.1 j) := by rfl
+
 @[simp, grind =] theorem monomialVec_apply (d p : ℕ) (u : EuclideanSpace ℝ (Fin d))
     (s : ↥(multiIndexFinset d p)) : monomialVec d p u s = ∏ j : Fin d, (u j) ^ (s.1 j) := by rfl
+
 /-- The constant-1 monomial at `zeroMultiIndex d p`. -/
 @[grind =] theorem monomialVec_zeroMultiIndex (d p : ℕ) (u : EuclideanSpace ℝ (Fin d)) :
     monomialVec d p u (zeroMultiIndex d p) = 1 := by simp
+
 /-- Evaluation of `monomialVec` at `0`: `1` at `zeroMultiIndex d p` and `0` elsewhere. -/
 theorem monomialVec_zero_eval (d p : ℕ) (s : ↥(multiIndexFinset d p)) :
     monomialVec d p 0 s = if s = zeroMultiIndex d p then 1 else 0 := by
@@ -193,10 +225,13 @@ theorem monomialVec_zero_eval (d p : ℕ) (s : ↥(multiIndexFinset d p)) :
   obtain ⟨j, hj⟩ := Function.ne_iff.mp fun h ↦ hs (Subtype.ext h)
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h hs, monomialVec_apply]
   exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [show s.1 j ≠ 0 by simpa using hj])
+
 theorem continuous_monomialVec (d p : ℕ) : Continuous (monomialVec d p) := continuous_pi fun s ↦
   continuous_finsetProd _ fun j _ ↦ ((EuclideanSpace.proj (𝕜 := ℝ) j).continuous).pow (s.1 j)
+
 theorem measurable_monomialVec (d p : ℕ) : Measurable (monomialVec d p) :=
   (continuous_monomialVec d p).measurable
+
 /-- Scaled monomial-basis representation of `taylorPolyOrder k f x₀ x` when `k ≤ p`, `h ≠ 0`,
 and `ContDiffAt ℝ k f x₀`. -/
 theorem taylorPolyOrder_eq_sum_monomialVec {d k p : ℕ} (hk : k ≤ p)
@@ -232,11 +267,14 @@ variable {ι : Type*} [Fintype ι]
 /-- Minimum Rayleigh quotient of a real matrix `B : Matrix ι ι ℝ`. -/
 def minRayleigh (B : Matrix ι ι ℝ) : ℝ :=
   sInf ((fun c : ι → ℝ ↦ c ⬝ᵥ (B *ᵥ c)) '' {c : ι → ℝ | ∑ s, c s ^ 2 = 1})
+
 theorem minRayleigh_def (B : Matrix ι ι ℝ) : minRayleigh B =
     sInf ((fun c : ι → ℝ ↦ c ⬝ᵥ (B *ᵥ c)) '' {c : ι → ℝ | ∑ s, c s ^ 2 = 1}) := by rfl
+
 private lemma abs_le_one_of_sum_sq_eq_one {c : ι → ℝ} (hc : ∑ s, c s ^ 2 = 1) (i : ι) :
     |c i| ≤ 1 := abs_le.mpr <| let h := (Finset.single_le_sum (fun _ _ ↦ sq_nonneg _)
   (Finset.mem_univ i)).trans_eq hc; ⟨by nlinarith, by nlinarith⟩
+
 private lemma abs_dotProduct_mulVec_le (M : Matrix ι ι ℝ) {c : ι → ℝ} (hc : ∑ s, c s ^ 2 = 1) :
     |c ⬝ᵥ (M *ᵥ c)| ≤ ∑ i : ι, ∑ j : ι, |M i j| := by
   simp only [dotProduct, mulVec, Finset.mul_sum]
@@ -245,9 +283,11 @@ private lemma abs_dotProduct_mulVec_le (M : Matrix ι ι ℝ) {c : ι → ℝ} (
       simpa only [abs_mul] using (mul_le_mul (abs_le_one_of_sum_sq_eq_one hc i)
         (mul_le_mul_of_nonneg_left (abs_le_one_of_sum_sq_eq_one hc j) (abs_nonneg _))
         (by positivity) zero_le_one).trans_eq (by ring)
+
 private lemma bddBelow_rayleighImage (B : Matrix ι ι ℝ) :
     BddBelow ((fun c : ι → ℝ ↦ c ⬝ᵥ (B *ᵥ c)) '' {c : ι → ℝ | ∑ s, c s ^ 2 = 1}) :=
   ⟨-(∑ i, ∑ j, |B i j|), fun _ ⟨_, hc, hx⟩ ↦ hx ▸ (abs_le.mp (abs_dotProduct_mulVec_le B hc)).1⟩
+
 /-- For every vector `c : ι → ℝ`, `B.minRayleigh * ∑ s, c s ^ 2 ≤ c ⬝ᵥ (B *ᵥ c)`. -/
 theorem minRayleigh_mulVec_le (B : Matrix ι ι ℝ) (c : ι → ℝ) :
     B.minRayleigh * ∑ s, c s ^ 2 ≤ c ⬝ᵥ (B *ᵥ c) := by
@@ -260,15 +300,18 @@ theorem minRayleigh_mulVec_le (B : Matrix ι ι ℝ) (c : ι → ℝ) :
     dsimp only at hinf; simp only [mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul,
       ← mul_assoc, ← sq, inv_pow, ← minRayleigh_def] at hinf
     rw [hr2] at hinf; exact ((le_inv_mul_iff₀ hpos).mp hinf).trans_eq' (by ring)
+
 /-- A Hermitian real matrix with strictly positive `minRayleigh` is positive definite. -/
 theorem posDef_of_isHermitian_minRayleigh_pos {B : Matrix ι ι ℝ} (hB : B.IsHermitian)
     (hpos : 0 < B.minRayleigh) : B.PosDef :=
   PosDef.of_dotProduct_mulVec_pos hB fun x hx ↦ let ⟨s, hs⟩ := Function.ne_iff.mp hx; by
     simpa using (mul_pos hpos (Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
       ⟨s, Finset.mem_univ s, sq_pos_of_ne_zero hs⟩)).trans_le (minRayleigh_mulVec_le B x)
+
 private lemma posDef_mulVec_inv [DecidableEq ι] {B : Matrix ι ι ℝ} (hB : B.PosDef)
     (v : ι → ℝ) : B *ᵥ (B⁻¹ *ᵥ v) = v := by
   rw [mulVec_mulVec, mul_nonsing_inv B ((isUnit_iff_isUnit_det B).mp hB.isUnit), one_mulVec]
+
 /-- Inverse quadratic norm bound: if `0 < lam0 ≤ B.minRayleigh` and `Bᵀ = B`, then
 `∑ s, (B⁻¹ *ᵥ v) s ^ 2 ≤ lam0⁻¹ ^ 2 * ∑ s, v s ^ 2`. -/
 theorem sum_sq_inv_mulVec_le [DecidableEq ι] {B : Matrix ι ι ℝ} {lam0 : ℝ}
@@ -291,12 +334,14 @@ theorem le_minRayleigh_iff {lam : ℝ} {B : Matrix ι ι ℝ} :
     lam ≤ B.minRayleigh ↔ ∀ c : ι → ℝ, ∑ s, c s ^ 2 = 1 → lam ≤ c ⬝ᵥ (B *ᵥ c) := by
   rw [minRayleigh_def, le_csInf_iff (bddBelow_rayleighImage B) ((unitSphere_nonempty ι).image _)]
   exact ⟨fun h c hc ↦ h _ ⟨c, hc, rfl⟩, fun h _ ⟨c, hc, hx⟩ ↦ hx ▸ h c hc⟩
+
 /-- Characterization of lower bounds on `B.minRayleigh` over all vectors. -/
 theorem le_minRayleigh_iff_mulVec {lam : ℝ} {B : Matrix ι ι ℝ} :
     lam ≤ B.minRayleigh ↔ ∀ c : ι → ℝ, lam * ∑ s, c s ^ 2 ≤ c ⬝ᵥ (B *ᵥ c) :=
   ⟨fun h c ↦ (mul_le_mul_of_nonneg_right h (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).trans
     (minRayleigh_mulVec_le B c),
     fun h ↦ le_minRayleigh_iff.mpr fun c hc ↦ by simpa [hc] using h c⟩
+
 /-- Continuity of `Matrix.minRayleigh` on `Matrix ι ι ℝ`. -/
 theorem continuous_minRayleigh : Continuous (minRayleigh (ι := ι)) := by
   have hstep (X Y : Matrix ι ι ℝ) {δ : ℝ} (hXY : ∀ i j, |X i j - Y i j| ≤ δ) :
@@ -317,6 +362,7 @@ theorem continuous_minRayleigh : Continuous (minRayleigh (ι := ι)) := by
      by linarith [hstep A B hAB]⟩).trans_lt ?_
   nlinarith [show (Fintype.card ι : ℝ) ^ 2 * (ε / K) = (K - 1) * (ε / K) by simp [K],
     mul_div_cancel₀ ε hK.ne', div_pos hε hK]
+
 theorem measurable_minRayleigh : Measurable (minRayleigh (ι := ι)) :=
   continuous_minRayleigh.measurable
 end NonemptyMinRayleigh
@@ -331,9 +377,11 @@ section LPR
 variable {d : ℕ}
 local instance instLprNonemptyMultiIndexFinset (d p : ℕ) :
     Nonempty ↥(multiIndexFinset d p) := ⟨zeroMultiIndex d p⟩
+
 private lemma mul_sum_sq_eq {ι : Type*} [Fintype ι] (w : ℝ) (c a : ι → ℝ) :
     w * (∑ s, c s * a s) ^ 2 = ∑ s, ∑ t, c s * c t * (w * a s * a t) := by
   simp only [sq, Finset.sum_mul, Finset.mul_sum]; congr 1; ext _; congr 1; ext _; ring
+
 /-- Sample local polynomial Gram matrix at `x₀`. -/
 def lprGramMatrix (K : EuclideanSpace ℝ (Fin d) → ℝ) (p n : ℕ) (h : ℝ)
     (X : Fin n → EuclideanSpace ℝ (Fin d)) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -346,11 +394,13 @@ variable (K : EuclideanSpace ℝ (Fin d) → ℝ) (p n : ℕ) (h : ℝ)
 theorem lprGramMatrix_def : lprGramMatrix K p n h X x₀ = ((n : ℝ) * h ^ d)⁻¹ • ∑ i : Fin n,
     K (h⁻¹ • (X i - x₀)) • Matrix.vecMulVec (monomialVec d p (h⁻¹ • (X i - x₀)))
       (monomialVec d p (h⁻¹ • (X i - x₀))) := by rfl
+
 @[simp, grind =] theorem lprGramMatrix_apply (s t : ↥(multiIndexFinset d p)) :
     lprGramMatrix K p n h X x₀ s t = ((n : ℝ) * h ^ d)⁻¹ * ∑ i : Fin n,
       K (h⁻¹ • (X i - x₀)) * monomialVec d p (h⁻¹ • (X i - x₀)) s *
         monomialVec d p (h⁻¹ • (X i - x₀)) t := by
   simp [lprGramMatrix_def, Matrix.smul_apply, Matrix.sum_apply, Matrix.vecMulVec_apply, mul_assoc]
+
 private lemma lprGramMatrix_mulVec_apply (c : ↥(multiIndexFinset d p) → ℝ)
     (s : ↥(multiIndexFinset d p)) :
     (lprGramMatrix K p n h X x₀ *ᵥ c) s = ((n : ℝ) * h ^ d)⁻¹ * ∑ i : Fin n,
@@ -358,11 +408,14 @@ private lemma lprGramMatrix_mulVec_apply (c : ↥(multiIndexFinset d p) → ℝ)
         monomialVec d p (h⁻¹ • (X i - x₀)) s := by
   simp only [mulVec, dotProduct, lprGramMatrix_apply, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]; congr 1; ext _; congr 1; ext _; ring
+
 theorem lprGramMatrix_transpose :
     (lprGramMatrix K p n h X x₀)ᵀ = lprGramMatrix K p n h X x₀ := by
   ext s t; simp only [Matrix.transpose_apply, lprGramMatrix_apply]; congr 2; ext _; ring
+
 theorem lprGramMatrix_isHermitian : (lprGramMatrix K p n h X x₀).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (lprGramMatrix_transpose K p n h X x₀)
+
 /-- Quadratic form evaluation for `lprGramMatrix`. -/
 theorem lprGramMatrix_dotProduct_mulVec (c : ↥(multiIndexFinset d p) → ℝ) :
     c ⬝ᵥ ((lprGramMatrix K p n h X x₀) *ᵥ c) = ((n : ℝ) * h ^ d)⁻¹ * ∑ i : Fin n,
@@ -377,12 +430,14 @@ private lemma lprGramMatrix_posDef {K : EuclideanSpace ℝ (Fin d) → ℝ} {p n
     (hmin : lam0 ≤ (lprGramMatrix K p n h X x₀).minRayleigh) :
     (lprGramMatrix K p n h X x₀).PosDef := Matrix.posDef_of_isHermitian_minRayleigh_pos
   (lprGramMatrix_isHermitian K p n h X x₀) (hlam.trans_le hmin)
+
 theorem lprGramMatrix_posSemidef {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : ∀ u, 0 ≤ K u)
     (p n : ℕ) {h : ℝ} (hh : 0 ≤ h) (X : Fin n → EuclideanSpace ℝ (Fin d))
     (x₀ : EuclideanSpace ℝ (Fin d)) : (lprGramMatrix K p n h X x₀).PosSemidef :=
   .of_dotProduct_mulVec_nonneg (lprGramMatrix_isHermitian K p n h X x₀) fun c ↦ by
     rw [star_trivial, lprGramMatrix_dotProduct_mulVec]; exact mul_nonneg (by positivity)
       (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (hK _) (sq_nonneg _))
+
 private lemma measurable_lprGramMatrix_of {α : Type*} [MeasurableSpace α]
     {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : Measurable K) (p n : ℕ) (h : ℝ)
     {X : α → Fin n → EuclideanSpace ℝ (Fin d)} {x₀ : α → EuclideanSpace ℝ (Fin d)}
@@ -394,12 +449,14 @@ private lemma measurable_lprGramMatrix_of {α : Type*} [MeasurableSpace α]
       let harg := (((measurable_pi_apply i).comp hX).sub hx₀).const_smul h⁻¹
       ((hK.comp harg).mul ((measurable_pi_apply s).comp ((measurable_monomialVec d p).comp
         harg))).mul ((measurable_pi_apply t).comp ((measurable_monomialVec d p).comp harg)))
+
 /-- Joint Borel measurability of `lprGramMatrix K p n h` in `(X, x₀)`. -/
 theorem measurable_lprGramMatrix {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : Measurable K)
     (p n : ℕ) (h : ℝ) :
     Measurable (fun q : (Fin n → EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d) ↦
       lprGramMatrix K p n h q.1 q.2) :=
   measurable_lprGramMatrix_of hK p n h measurable_fst measurable_snd
+
 /-- Population local polynomial Gram matrix at `x₀` for design distribution `P_X`. -/
 def lprPopulationGram (K : EuclideanSpace ℝ (Fin d) → ℝ) (p : ℕ) (h : ℝ)
     (P_X : Measure (EuclideanSpace ℝ (Fin d))) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -412,12 +469,15 @@ variable (K : EuclideanSpace ℝ (Fin d) → ℝ) (p : ℕ) (h : ℝ)
 theorem lprPopulationGram_def : lprPopulationGram K p h P_X x₀ = Matrix.of fun s t ↦ (h ^ d)⁻¹ *
     ∫ x, K (h⁻¹ • (x - x₀)) * monomialVec d p (h⁻¹ • (x - x₀)) s *
       monomialVec d p (h⁻¹ • (x - x₀)) t ∂P_X := by rfl
+
 @[simp, grind =] theorem lprPopulationGram_apply (s t : ↥(multiIndexFinset d p)) :
     lprPopulationGram K p h P_X x₀ s t = (h ^ d)⁻¹ * ∫ x, K (h⁻¹ • (x - x₀)) *
       monomialVec d p (h⁻¹ • (x - x₀)) s * monomialVec d p (h⁻¹ • (x - x₀)) t ∂P_X := by rfl
+
 theorem lprPopulationGram_transpose :
     (lprPopulationGram K p h P_X x₀)ᵀ = lprPopulationGram K p h P_X x₀ := by
   ext s t; simp only [Matrix.transpose_apply, lprPopulationGram_apply]; congr 2; ext _; ring
+
 theorem lprPopulationGram_isHermitian : (lprPopulationGram K p h P_X x₀).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (lprPopulationGram_transpose K p h P_X x₀)
 end LPRPopExplicit
@@ -438,9 +498,11 @@ theorem lprPopulationGram_dotProduct_mulVec {K : EuclideanSpace ℝ (Fin d) → 
   · simp_rw [← integral_finsetSum _ fun t _ ↦ hint' _ t]
     rw [← integral_finsetSum _ fun s _ ↦ integrable_finsetSum _ fun t _ ↦ hint' s t]
     exact congrArg _ (integral_congr_ae (ae_of_all _ fun _ ↦ (mul_sum_sq_eq _ _ _).symm))
+
 private lemma continuous_monomialPoly (d p : ℕ) (c : ↥(multiIndexFinset d p) → ℝ) :
     Continuous (fun u ↦ ∑ s, c s * monomialVec d p u s) := continuous_finsetSum _ fun s _ ↦
   continuous_const.mul ((continuous_apply s).comp (continuous_monomialVec d p))
+
 /-- Local polynomial regression weight `w_i(x₀)` with eigenvalue threshold `lam0`. -/
 def lprWeight (K : EuclideanSpace ℝ (Fin d) → ℝ) (p n : ℕ) (h lam0 : ℝ)
     (X : Fin n → EuclideanSpace ℝ (Fin d)) (x₀ : EuclideanSpace ℝ (Fin d)) (i : Fin n) : ℝ :=
@@ -454,6 +516,7 @@ theorem lprWeight_def : lprWeight K p n h lam0 X x₀ = fun i ↦
     if 0 < lam0 ∧ 0 < h ∧ 0 < n ∧ lam0 ≤ (lprGramMatrix K p n h X x₀).minRayleigh then
       ((n : ℝ) * h ^ d)⁻¹ * K (h⁻¹ • (X i - x₀)) * (((lprGramMatrix K p n h X x₀)⁻¹ *ᵥ
         monomialVec d p (h⁻¹ • (X i - x₀))) (zeroMultiIndex d p)) else 0 := by rfl
+
 @[simp, grind =] theorem lprWeight_apply (i : Fin n) :
     lprWeight K p n h lam0 X x₀ i =
       if 0 < lam0 ∧ 0 < h ∧ 0 < n ∧ lam0 ≤ (lprGramMatrix K p n h X x₀).minRayleigh then
@@ -476,12 +539,14 @@ theorem lprEstimator_def : lprEstimator K p n h lam0 X Y = fun x₀ ↦
       (((lprGramMatrix K p n h X x₀)⁻¹ *ᵥ (fun s ↦ ((n : ℝ) * h ^ d)⁻¹ * ∑ i : Fin n,
         Y i * K (h⁻¹ • (X i - x₀)) * monomialVec d p (h⁻¹ • (X i - x₀)) s))
         (zeroMultiIndex d p)) else 0 := by rfl
+
 @[simp, grind =] theorem lprEstimator_apply (x₀ : EuclideanSpace ℝ (Fin d)) :
     lprEstimator K p n h lam0 X Y x₀ =
       if 0 < lam0 ∧ 0 < h ∧ 0 < n ∧ lam0 ≤ (lprGramMatrix K p n h X x₀).minRayleigh then
         (((lprGramMatrix K p n h X x₀)⁻¹ *ᵥ (fun s ↦ ((n : ℝ) * h ^ d)⁻¹ * ∑ i : Fin n,
           Y i * K (h⁻¹ • (X i - x₀)) * monomialVec d p (h⁻¹ • (X i - x₀)) s))
           (zeroMultiIndex d p)) else 0 := by rfl
+
 /-- Linear smoother representation:
 `lprEstimator ... = ∑ i, lprWeight ... i * Y i`. -/
 theorem lprEstimator_eq_sum_weights (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -541,6 +606,7 @@ theorem lprEstimator_minimizes_wls (Y : Fin n → ℝ) {x₀ : EuclideanSpace �
       linarith [hquad c', mul_pos hnh (lt_of_lt_of_le (mul_pos hlam (Finset.sum_pos' (fun _ _ ↦
         sq_nonneg _) ⟨s, Finset.mem_univ s, sq_pos_of_ne_zero hs⟩))
         (Matrix.le_minRayleigh_iff_mulVec.mp hmin (c' - c)))]⟩
+
 /-- Exact polynomial reproduction for `Q x = ∑ s, c s * monomialVec d p (h⁻¹ • (x - x₀)) s`. -/
 theorem lprEstimator_reproduces_poly {x₀ : EuclideanSpace ℝ (Fin d)} (hlam : 0 < lam0)
     (hh : 0 < h) (hn : 0 < n) (hmin : lam0 ≤ (lprGramMatrix K p n h X x₀).minRayleigh)
@@ -557,6 +623,7 @@ theorem lprEstimator_reproduces_poly {x₀ : EuclideanSpace ℝ (Fin d)} (hlam :
     funext fun s ↦ (lprGramMatrix_mulVec_apply K p n h X x₀ c s).symm ▸ congrArg _
       (Finset.sum_congr rfl fun _ _ ↦ by ring), mulVec_mulVec, Matrix.nonsing_inv_mul B
     ((Matrix.isUnit_iff_isUnit_det B).mp (lprGramMatrix_posDef hlam hmin).isUnit), one_mulVec]
+
 /-- Under the eigenvalue threshold, the local polynomial weights sum to `1`. -/
 theorem sum_lprWeight_eq_one {x₀ : EuclideanSpace ℝ (Fin d)} (hlam : 0 < lam0) (hh : 0 < h)
     (hn : 0 < n) (hmin : lam0 ≤ (lprGramMatrix K p n h X x₀).minRayleigh) :
@@ -604,6 +671,7 @@ theorem sum_abs_lprWeight_mul_nonneg {K : EuclideanSpace ℝ (Fin d) → ℝ} {p
         (mul_nonneg (inv_nonneg.mpr hnh.le) (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (hK _)
           (sq_nonneg _)))).trans_eq' (by dsimp [u]; field_simp [hnh.ne']))))
   · simp [lprWeight_apply, hcond, Real.sqrt_nonneg]
+
 /-- Sum of squared local polynomial weights bound:
 `∑ i, lprWeight K p n h lam0 X x₀ i ^ 2 ≤ supK / (lam0 * n * h ^ d)`. -/
 theorem sum_sq_lprWeight_le {K : EuclideanSpace ℝ (Fin d) → ℝ} {p n : ℕ}
@@ -623,6 +691,7 @@ theorem sum_sq_lprWeight_le {K : EuclideanSpace ℝ (Fin d) → ℝ} {p n : ℕ}
       ∑ i, |w i| * |w i| by simp [sq]).trans_le (sum_abs_lprWeight_mul_nonneg hlam hh hK
       X x₀ fun _ ↦ abs_nonneg _)).trans (Real.sqrt_le_sqrt hbd)) 2).trans_eq (Real.sq_sqrt
       (mul_nonneg (div_nonneg ((hK 0).trans (hsup 0)) (by positivity)) hpos.le))]) hpos
+
 /-- Standard Cauchy–Schwarz bound on `∑ i, |lprWeight ... i| * |u i|` against `supK`. -/
 theorem sum_abs_lprWeight_mul_le {K : EuclideanSpace ℝ (Fin d) → ℝ} {p n : ℕ}
     {h lam0 supK : ℝ} (hlam : 0 < lam0) (hh : 0 < h) (hK : ∀ u, 0 ≤ K u)
@@ -635,6 +704,7 @@ theorem sum_abs_lprWeight_mul_le {K : EuclideanSpace ℝ (Fin d) → ℝ} {p n :
     (fun i ↦ |lprWeight K p n h lam0 X x₀ i|) (fun i ↦ |u i|)).trans ?_)
   simpa only [sq_abs] using mul_le_mul_of_nonneg_right
     (sum_sq_lprWeight_le hlam hh hK hsup X x₀) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 private lemma measurable_matrix_inv_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α : Type*} [MeasurableSpace α] {M : α → Matrix ι ι ℝ} {v : α → ι → ℝ}
     (hM : Measurable M) (hv : Measurable v) (i : ι) : Measurable (fun a ↦ ((M a)⁻¹ *ᵥ v a) i) :=
@@ -643,6 +713,7 @@ private lemma measurable_matrix_inv_mulVec {ι : Type*} [Fintype ι] [DecidableE
     exact (measurable_inv.comp (continuous_id.matrix_det (n := ι)).measurable).mul
       (continuous_id.matrix_adjugate.matrix_elem s t).measurable).comp hM).eval_matrix
     (i := i) (j := j)).mul ((measurable_pi_apply j).comp hv)
+
 /-- Joint Borel measurability of `lprEstimator K p n h lam0` in `(X, Y, x₀)`. -/
 theorem measurable_lprEstimator {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : Measurable K)
     (p n : ℕ) (h lam0 : ℝ) :
@@ -662,12 +733,14 @@ theorem measurable_lprEstimator {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : M
   simpa only [Set.ofPred_and, Function.comp_apply] using (MeasurableSet.const (0 < lam0)).inter <|
     (MeasurableSet.const (0 < h)).inter <| (MeasurableSet.const (0 < n)).inter
       (measurableSet_le measurable_const (Matrix.measurable_minRayleigh.comp hG))
+
 private lemma mvp_continuous_eval {n : ℕ} (P : MvPolynomial (Fin n) ℝ) :
     Continuous (fun u : Fin n → ℝ ↦ MvPolynomial.eval u P) := by
   induction P using MvPolynomial.induction_on with
   | C _ => simpa using continuous_const
   | add _ _ hp hq => simp only [map_add]; exact hp.add hq
   | mul_X _ j hp => simp only [map_mul, MvPolynomial.eval_X]; exact hp.mul (continuous_apply j)
+
 private lemma volume_pi_mvPolynomial_eval_eq_zero : ∀ (n : ℕ) (P : MvPolynomial (Fin n) ℝ),
     P ≠ 0 → (volume : Measure (Fin n → ℝ)) {u : Fin n → ℝ | MvPolynomial.eval u P = 0} = 0
   | 0, P, hP => by
@@ -692,6 +765,7 @@ private lemma volume_pi_mvPolynomial_eval_eq_zero : ∀ (n : ℕ) (P : MvPolynom
     exact (Polynomial.finite_setOfPred_isRoot fun h ↦ hs <| by
       simpa only [Polynomial.coeff_map, Polynomial.leadingCoeff, Polynomial.coeff_zero] using
         congrArg (fun f : Polynomial ℝ ↦ f.coeff Q.natDegree) h).measure_zero volume
+
 private lemma volume_euclideanSpace_mvPolynomial_eval_eq_zero (d p : ℕ)
     {c : ↥(multiIndexFinset d p) → ℝ} (hc : ∑ s, c s ^ 2 = 1) : (volume :
       Measure (EuclideanSpace ℝ (Fin d))) {u | ∑ s, c s * monomialVec d p u s = 0} = 0 := by
@@ -712,10 +786,12 @@ private lemma volume_euclideanSpace_mvPolynomial_eval_eq_zero (d p : ℕ)
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin d)).measure_preimage
       (isClosed_eq (mvp_continuous_eval P) continuous_const).measurableSet.nullMeasurableSet]
   exact volume_pi_mvPolynomial_eval_eq_zero d P hP
+
 private lemma volume_closedBall_pos_and_lt_top (x : EuclideanSpace ℝ (Fin d)) {r : ℝ}
     (hr : 0 < r) : 0 < volume (Metric.closedBall x r) ∧ volume (Metric.closedBall x r) < ⊤ :=
   ⟨lt_of_lt_of_le (Metric.isOpen_ball.measure_pos volume ⟨x, Metric.mem_ball_self hr⟩)
     (measure_mono Metric.ball_subset_closedBall), (isCompact_closedBall x r).measure_lt_top⟩
+
 private lemma exists_sphere_lower_bound (d p : ℕ) {c₀ rstar : ℝ} (hc₀ : 0 < c₀)
     (hr : 0 < rstar) : ∃ δ > 0, ∀ c : ↥(multiIndexFinset d p) → ℝ, ∑ s, c s ^ 2 = 1 →
       volume {u ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) rstar |
@@ -771,6 +847,7 @@ private lemma exists_sphere_lower_bound (d p : ℕ) {c₀ rstar : ℝ} (hc₀ : 
     let ⟨c, hct, hmem⟩ := Set.mem_iUnion₂.mp (ht hc')
     (by refine (measure_mono ?_).trans (hball c c' hmem)
         exact fun _ hu ↦ ⟨hu.1, hu.2.trans (Finset.inf'_le δf hct)⟩)⟩
+
 /-- Boundedness and compact-support integrability of the population Gram integrand. -/
 theorem integrable_lprPopulationGram_integrand_of_compact {K : EuclideanSpace ℝ (Fin d) → ℝ}
     {A : Set (EuclideanSpace ℝ (Fin d))} {P_X : Measure (EuclideanSpace ℝ (Fin d))}
@@ -792,11 +869,13 @@ theorem integrable_lprPopulationGram_integrand_of_compact {K : EuclideanSpace �
     rw [Set.indicator_of_mem (compl_compl A ▸ hx), Real.norm_eq_abs, mul_assoc, abs_mul]
     exact mul_le_mul (hsup _) (Real.norm_eq_abs _ ▸ hM x (compl_compl A ▸ hx))
       (abs_nonneg _) ((abs_nonneg _).trans (hsup 0)))
+
 private lemma setLIntegral_ofReal_ge {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {S : Set α} (hS : MeasurableSet S) {g : α → ℝ} {c : ℝ} (hgc : ∀ x ∈ S, c ≤ g x) :
     ENNReal.ofReal c * μ S ≤ ∫⁻ x in S, ENNReal.ofReal (g x) ∂μ := (setLIntegral_const S
   _).symm.trans_le (setLIntegral_mono_ae' hS (ae_of_all _ fun _ hx ↦
     ENNReal.ofReal_le_ofReal (hgc _ hx)))
+
 /-- Uniform positive lower bound on `(lprPopulationGram K p h P_X x₀).minRayleigh` for any
 `(c₀, r₀)`-regular Borel set `A`, density `pX ≥ μmin` on `A`, `x₀ ∈ A`, and `h ∈ (0, 1]`. -/
 theorem lprPopulationGram_minRayleigh_pos (d p : ℕ) {c₀ r₀ μmin : ℝ}
@@ -856,6 +935,7 @@ theorem lprPopulationGram_minRayleigh_pos (d p : ℕ) {c₀ r₀ μmin : ℝ}
     (hKc _ (((hmem_Bx x).mp hx.1.2).trans (min_le_right _ _))) ((pow_le_pow_left₀ hδ.le
       (not_le.mp fun hle ↦ hx.2 ⟨hx.1.2, hle⟩).le 2).trans_eq (sq_abs _)) (sq_nonneg _)
     (hKnn _)).trans (setLIntegral_le_lintegral _ _))
+
 /-- Uniform positive lower bound on `(lprPopulationGram K p h P_X x₀).minRayleigh` for any
 `β`-regular kernel `K` and any strong-density measure `P_X`. -/
 theorem lprPopulationGram_minRayleigh_pos_of_hasStrongDensity (d p : ℕ) {β c₀ r₀ μmin μmax : ℝ}

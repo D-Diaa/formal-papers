@@ -1426,6 +1426,7 @@ private theorem periodicTwoAdicComplexity_witness_101 :
     rw [periodicRationalDenom_def, hev]; decide]; simp
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Non-degenerate witness `![(1 : ZMod 5), 0, 1]` of period `3` over `ZMod 5`: its periodic

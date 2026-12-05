@@ -70,6 +70,7 @@ theorem macaulayBinomVal_snoc {d : ℕ} (a : Fin d → ℕ) (m : ℕ) :
     macaulayBinomVal (d + 1) (Fin.snoc (α := fun _ ↦ ℕ) a m) =
       macaulayBinomVal d a + m.choose (d + 1) := by
   rw [macaulayBinomVal, Fin.sum_univ_castSucc]; simp [macaulayBinomVal, add_comm]
+
 private lemma strictMono_le_sub {d : ℕ} {a : Fin d → ℕ} (ha : StrictMono a)
     {i r : Fin d} (hir : i ≤ r) : a i + (r.val - i.val) ≤ a r := by
   induction h : r.val - i.val generalizing i with
@@ -80,11 +81,13 @@ private lemma strictMono_le_sub {d : ℕ} {a : Fin d → ℕ} (ha : StrictMono a
     have hi' : a i + 1 ≤ a i' := ha (show i < i' by simp [Fin.lt_def, i'])
     have := ih (show i' ≤ r by simp [Fin.le_def, i']; omega) (by simp [i']; omega)
     omega
+
 private lemma strictMono_ge_index {d : ℕ} {a : Fin d → ℕ} (ha : StrictMono a) (i : Fin d) :
     i.val ≤ a i := by
   let z : Fin d := ⟨0, lt_of_le_of_lt (Nat.zero_le _) i.isLt⟩
   have h := strictMono_le_sub ha (show z ≤ i by simp [Fin.le_def, z])
   simp only [z] at h; omega
+
 private lemma sum_choose_lt_succ (r m : ℕ) :
     ∑ i ∈ Finset.range (r + 1), (m + i).choose (i + 1) < (m + r + 1).choose (r + 1) := by
   induction r with
@@ -93,6 +96,7 @@ private lemma sum_choose_lt_succ (r m : ℕ) :
     rw [Finset.sum_range_succ, show m + (r + 1) + 1 = (m + r + 1) + 1 by omega,
       Nat.choose_succ_succ]
     exact Nat.add_lt_add_right ih _
+
 private lemma sum_choose_shift_lt_succ (r m : ℕ) :
     ∑ i ∈ Finset.range (r + 1), (m + i + 1).choose (i + 2) < (m + r + 2).choose (r + 2) := by
   induction r with
@@ -104,6 +108,7 @@ private lemma sum_choose_shift_lt_succ (r m : ℕ) :
     rw [Finset.sum_range_succ, show m + (r + 1) + 2 = (m + r + 2) + 1 by omega,
       Nat.choose_succ_succ]
     exact Nat.add_lt_add_right ih _
+
 private lemma sum_Iic_eq_range {d : ℕ} (r : Fin d) (f : ℕ → ℕ) :
     ∑ i ∈ ({i : Fin d | i ≤ r} : Finset (Fin d)), f i.val = ∑ k ∈ Finset.range (r.val + 1), f k :=
   Finset.sum_bij (fun i _ ↦ i.val)
@@ -195,6 +200,7 @@ theorem macaulayCascade_def (d c : ℕ) :
 
 /-- The `1`-cascade of `c` has sole entry `c`. -/
 @[simp, grind =] theorem macaulayCascade_one (c : ℕ) (i : Fin 1) : macaulayCascade 1 c i = c := rfl
+
 private lemma choose_le_self_add (k c : ℕ) : c ≤ (c + k).choose (k + 1) := by
   induction k with
   | zero => simp
@@ -219,6 +225,7 @@ protected lemma findGreatest_choose_spec (d : ℕ) {c : ℕ} (hc : c ≠ 0) :
     rw [show c + 1 + (d + 1) = c + d + 2 by omega] at hbig; omega
   exact ⟨hm_ge, hm_le, not_le.mp (Nat.findGreatest_is_greatest
     (P := fun k ↦ k.choose (d + 2) ≤ c) (Nat.lt_succ_self m) (by omega))⟩
+
 private lemma snoc_strictMono {d : ℕ} {a : Fin (d + 1) → ℕ} {m : ℕ}
     (ha : StrictMono a) (hm : a (Fin.last d) < m) :
     StrictMono (Fin.snoc (α := fun _ ↦ ℕ) a m) := by
@@ -528,6 +535,7 @@ private lemma card_filter_val_lt {N m : ℕ} (hmn : m ≤ N) :
     ext x; simp only [mem_filter, mem_univ, true_and, mem_map, Fin.ext_iff]
     exact ⟨fun hx ↦ ⟨⟨x.val, hx⟩, rfl⟩, fun ⟨i, hi⟩ ↦ hi ▸ i.isLt⟩
   rw [hbij, card_map, card_fin]
+
 private lemma shadow_powersetCard_eq {α : Type*} [DecidableEq α] (S : Finset α) {d : ℕ}
     (hd : 1 ≤ d) (hS : d ≤ #S) :
     ∂ (powersetCard d S) = powersetCard (d - 1) S := by
@@ -541,6 +549,7 @@ private lemma shadow_powersetCard_eq {α : Type*} [DecidableEq α] (S : Finset �
     rw [mem_sdiff] at ha
     exact ⟨a, ha.2, mem_powersetCard.mpr ⟨insert_subset_iff.mpr ⟨ha.1, hBS⟩,
       by rw [card_insert_of_notMem ha.2]; omega⟩⟩
+
 private lemma isInitSeg_powersetCard_lt {N m d : ℕ} :
     Colex.IsInitSeg (powersetCard d ({x : Fin N | x.val < m} : Finset (Fin N))) d := by
   refine ⟨Set.sized_powersetCard _ _, fun A B hA ⟨hBA, hBcard⟩ ↦ ?_⟩
@@ -551,6 +560,7 @@ private lemma isInitSeg_powersetCard_lt {N m d : ℕ} :
   refine Colex.forall_lt_mono hcolex ?_ x.val (mem_image_of_mem _ hx)
   intro y hy; obtain ⟨z, hz, rfl⟩ := mem_image.mp hy
   exact (mem_filter.mp (hA.1 hz)).2
+
 private lemma isInitSeg_union_lift {N m d : ℕ} (hm_lt_N : m < N)
     {𝒞' : Finset (Finset (Fin m))} (h𝒞'_init : Colex.IsInitSeg 𝒞' (d + 1)) :
     let emb : Fin m ↪ Fin N :=
@@ -766,11 +776,13 @@ theorem gotzmannEval_def {r : ℕ} (b : Fin r → ℕ) (m : ℕ) :
 /-- The Gotzmann numerical evaluation of an empty parameter tuple is `0`. -/
 @[simp, grind =] theorem gotzmannEval_zero_len (b : Fin 0 → ℕ) (m : ℕ) : gotzmannEval b m = 0 := by
   simp [gotzmannEval]
+
 private def gotzmannCascadeFun {r m : ℕ} (b : Fin r → ℕ) (hm : r ≤ m) (i : Fin m) : ℕ :=
   if h : i.val < m - r then i.val
   else
     let j : Fin r := ⟨m - 1 - i.val, by omega⟩
     m + b j - (j.val + 1)
+
 private lemma strictMono_gotzmannCascadeFun {r m : ℕ} (b : Fin r → ℕ) (hb_anti : Antitone b)
     (hb_pos : ∀ j, 1 ≤ b j) (hm : r ≤ m) :
     StrictMono (gotzmannCascadeFun b hm) := by
@@ -793,6 +805,7 @@ private lemma strictMono_gotzmannCascadeFun {r m : ℕ} (b : Fin r → ℕ) (hb_
     have hj₁ : j₁.val = m - 1 - i₁.val := rfl
     have hj₂ : j₂.val = m - 1 - i₂.val := rfl
     change m + b j₁ - (j₁.val + 1) < m + b j₂ - (j₂.val + 1); omega
+
 private lemma sum_gotzmannCascade_split {r m : ℕ} (hm : r ≤ m) (f : Fin m → ℕ) (g : Fin r → ℕ)
     (h0 : ∀ i : Fin m, i.val < m - r → f i = 0)
     (hge : ∀ (i : Fin m) (hi : m - r ≤ i.val), f i = g ⟨m - 1 - i.val, by omega⟩) :
@@ -815,6 +828,7 @@ private lemma sum_gotzmannCascade_split {r m : ℕ} (hm : r ≤ m) (f : Fin m �
       by simp only [S_ge, Finset.mem_filter, Finset.mem_univ, true_and]; omega,
       by ext; simp; omega⟩)
     (fun i hi ↦ hge i (by simpa [S_ge] using hi))
+
 private lemma macaulayBinomVal_gotzmannCascadeFun {r m : ℕ} (b : Fin r → ℕ)
     (hb_pos : ∀ j, 1 ≤ b j) (hm : r ≤ m) :
     macaulayBinomVal m (gotzmannCascadeFun b hm) = gotzmannEval b m := by
@@ -881,6 +895,7 @@ theorem gotzmannParam_def (d c : ℕ) (j : Fin (gotzmannParamLen d c)) :
     gotzmannParam d c j =
       macaulayCascade d c ⟨d - 1 - j.val, by have := gotzmannParamLen_le d c; omega⟩ -
         (d - 1 - j.val) := rfl
+
 private lemma active_cascades_iff (d c : ℕ) (i : Fin d) :
     i.val + 1 ≤ macaulayCascade d c i ↔ d - gotzmannParamLen d c ≤ i.val := by
   have ha := strictMono_macaulayCascade d c

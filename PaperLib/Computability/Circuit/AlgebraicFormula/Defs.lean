@@ -115,9 +115,12 @@ termination_by f => sizeOf f
   | .sum _ | .prod _ => false
 
 @[simp, grind =] theorem isLeaf_constOne : (.constOne : AlgFormula F ι).isLeaf = true := rfl
+
 @[simp, grind =] theorem isLeaf_var (x : ι) : (.var x : AlgFormula F ι).isLeaf = true := rfl
+
 @[simp, grind =] theorem isLeaf_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).isLeaf = false := rfl
+
 @[simp, grind =] theorem isLeaf_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).isLeaf = false := rfl
 
@@ -128,10 +131,13 @@ termination_by f => sizeOf f
 
 @[simp, grind =] theorem children_constOne :
     (.constOne : AlgFormula F ι).children = [] := rfl
+
 @[simp, grind =] theorem children_var (x : ι) :
     (.var x : AlgFormula F ι).children = [] := rfl
+
 @[simp, grind =] theorem children_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).children = cs := rfl
+
 @[simp, grind =] theorem children_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).children = cs := rfl
 
@@ -156,11 +162,14 @@ private theorem size_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem size_constOne : (.constOne : AlgFormula F ι).size = 1 := by
   rw [size_eq_match]
+
 @[simp, grind =] theorem size_var (x : ι) : (.var x : AlgFormula F ι).size = 1 := by
   rw [size_eq_match]
+
 @[simp, grind =] theorem size_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).size = (cs.map fun cg ↦ cg.2.size).sum := by
   rw [size_eq_match]
+
 @[simp, grind =] theorem size_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).size = (cs.map fun cg ↦ cg.2.size).sum := by
   rw [size_eq_match]
@@ -186,11 +195,14 @@ private theorem depth_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem depth_constOne : (.constOne : AlgFormula F ι).depth = 0 := by
   rw [depth_eq_match]
+
 @[simp, grind =] theorem depth_var (x : ι) : (.var x : AlgFormula F ι).depth = 0 := by
   rw [depth_eq_match]
+
 @[simp, grind =] theorem depth_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).depth = 1 + (cs.map fun cg ↦ cg.2.depth).foldr max 0 := by
   rw [depth_eq_match]
+
 @[simp, grind =] theorem depth_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).depth = 1 + (cs.map fun cg ↦ cg.2.depth).foldr max 0 := by
   rw [depth_eq_match]
@@ -223,11 +235,14 @@ private theorem prodDepth_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem prodDepth_constOne : (.constOne : AlgFormula F ι).prodDepth = 0 := by
   rw [prodDepth_eq_match]
+
 @[simp, grind =] theorem prodDepth_var (x : ι) : (.var x : AlgFormula F ι).prodDepth = 0 := by
   rw [prodDepth_eq_match]
+
 @[simp, grind =] theorem prodDepth_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).prodDepth = (cs.map fun cg ↦ cg.2.prodDepth).foldr max 0 := by
   rw [prodDepth_eq_match]
+
 @[simp, grind =] theorem prodDepth_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).prodDepth = 1 + (cs.map fun cg ↦ cg.2.prodDepth).foldr max 0 := by
   rw [prodDepth_eq_match]
@@ -260,11 +275,14 @@ private theorem sumDepth_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem sumDepth_constOne : (.constOne : AlgFormula F ι).sumDepth = 0 := by
   rw [sumDepth_eq_match]
+
 @[simp, grind =] theorem sumDepth_var (x : ι) : (.var x : AlgFormula F ι).sumDepth = 0 := by
   rw [sumDepth_eq_match]
+
 @[simp, grind =] theorem sumDepth_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).sumDepth = 1 + (cs.map fun cg ↦ cg.2.sumDepth).foldr max 0 := by
   rw [sumDepth_eq_match]
+
 @[simp, grind =] theorem sumDepth_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).sumDepth = (cs.map fun cg ↦ cg.2.sumDepth).foldr max 0 := by
   rw [sumDepth_eq_match]
@@ -300,11 +318,14 @@ private theorem syntacticDegree_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem syntacticDegree_constOne :
     (.constOne : AlgFormula F ι).syntacticDegree = 0 := by rw [syntacticDegree_eq_match]
+
 @[simp, grind =] theorem syntacticDegree_var (x : ι) :
     (.var x : AlgFormula F ι).syntacticDegree = 1 := by rw [syntacticDegree_eq_match]
+
 @[simp, grind =] theorem syntacticDegree_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).syntacticDegree =
       (cs.map fun cg ↦ cg.2.syntacticDegree).foldr max 0 := by rw [syntacticDegree_eq_match]
+
 @[simp, grind =] theorem syntacticDegree_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).syntacticDegree = (cs.map fun cg ↦ cg.2.syntacticDegree).sum := by
   rw [syntacticDegree_eq_match]
@@ -330,11 +351,14 @@ private theorem gateCount_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem gateCount_constOne : (.constOne : AlgFormula F ι).gateCount = 0 := by
   rw [gateCount_eq_match]
+
 @[simp, grind =] theorem gateCount_var (x : ι) : (.var x : AlgFormula F ι).gateCount = 0 := by
   rw [gateCount_eq_match]
+
 @[simp, grind =] theorem gateCount_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).gateCount = 1 + (cs.map fun cg ↦ cg.2.gateCount).sum := by
   rw [gateCount_eq_match]
+
 @[simp, grind =] theorem gateCount_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).gateCount = 1 + (cs.map fun cg ↦ cg.2.gateCount).sum := by
   rw [gateCount_eq_match]
@@ -362,11 +386,14 @@ private theorem varList_eq_match (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem varList_constOne : (.constOne : AlgFormula F ι).varList = [] := by
   rw [varList_eq_match]
+
 @[simp, grind =] theorem varList_var (x : ι) : (.var x : AlgFormula F ι).varList = [x] := by
   rw [varList_eq_match]
+
 @[simp, grind =] theorem varList_sum (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).varList = (cs.map fun cg ↦ cg.2.varList).flatten := by
   rw [varList_eq_match]
+
 @[simp, grind =] theorem varList_prod (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).varList = (cs.map fun cg ↦ cg.2.varList).flatten := by
   rw [varList_eq_match]
@@ -401,11 +428,14 @@ private theorem mapVars_eq_match (φ : ι → κ) (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem mapVars_constOne (φ : ι → κ) :
     (.constOne : AlgFormula F ι).mapVars φ = .constOne := by rw [mapVars_eq_match]
+
 @[simp, grind =] theorem mapVars_var (φ : ι → κ) (x : ι) :
     (.var x : AlgFormula F ι).mapVars φ = .var (φ x) := by rw [mapVars_eq_match]
+
 @[simp, grind =] theorem mapVars_sum (φ : ι → κ) (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).mapVars φ = .sum (cs.map fun cg ↦ (cg.1, cg.2.mapVars φ)) := by
   rw [mapVars_eq_match]
+
 @[simp, grind =] theorem mapVars_prod (φ : ι → κ) (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).mapVars φ = .prod (cs.map fun cg ↦ (cg.1, cg.2.mapVars φ)) := by
   rw [mapVars_eq_match]
@@ -843,6 +873,7 @@ theorem hasExactProdFanIn_prod_iff (k : ℕ) (cs : List (F × AlgFormula F ι)) 
     | _ => True
 
 @[simp] theorem isSkew_constOne : (.constOne : AlgFormula F ι).IsSkew := by simp [IsSkew]
+
 @[simp] theorem isSkew_var (x : ι) : (.var x : AlgFormula F ι).IsSkew := by simp [IsSkew]
 
 /-- Characterization of `IsSkew` on a `sum` gate. -/
@@ -989,12 +1020,15 @@ private theorem evalIn_eq_match (A : Type*) [Semiring A] [SMul F A] (v : ι → 
 
 @[simp, grind =] theorem evalIn_constOne (A : Type*) [Semiring A] [SMul F A] (v : ι → A) :
     (.constOne : AlgFormula F ι).evalIn A v = 1 := by rw [evalIn_eq_match]
+
 @[simp, grind =] theorem evalIn_var (A : Type*) [Semiring A] [SMul F A] (v : ι → A) (x : ι) :
     (.var x : AlgFormula F ι).evalIn A v = v x := by rw [evalIn_eq_match]
+
 @[simp, grind =] theorem evalIn_sum (A : Type*) [Semiring A] [SMul F A] (v : ι → A)
     (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).evalIn A v = (cs.map fun cg ↦ cg.1 • cg.2.evalIn A v).sum := by
   rw [evalIn_eq_match]
+
 @[simp, grind =] theorem evalIn_prod (A : Type*) [Semiring A] [SMul F A] (v : ι → A)
     (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).evalIn A v = (cs.map fun cg ↦ cg.1 • cg.2.evalIn A v).prod := by
@@ -1025,11 +1059,14 @@ theorem evalNC_eq_evalIn [CommSemiring F] (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem evalNC_constOne [CommSemiring F] :
     (.constOne : AlgFormula F ι).evalNC = 1 := by rw [evalNC, evalIn_constOne]
+
 @[simp, grind =] theorem evalNC_var [CommSemiring F] (x : ι) :
     (.var x : AlgFormula F ι).evalNC = FreeAlgebra.ι F x := by rw [evalNC, evalIn_var]
+
 @[simp, grind =] theorem evalNC_sum [CommSemiring F] (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).evalNC = (cs.map fun cg ↦ cg.1 • cg.2.evalNC).sum := by
   rw [evalNC, evalIn_sum]; rfl
+
 @[simp, grind =] theorem evalNC_prod [CommSemiring F] (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).evalNC = (cs.map fun cg ↦ cg.1 • cg.2.evalNC).prod := by
   rw [evalNC, evalIn_prod]; rfl
@@ -1040,11 +1077,14 @@ theorem evalNC_eq_evalIn [CommSemiring F] (f : AlgFormula F ι) :
 
 @[simp, grind =] theorem evalComm_constOne [CommSemiring F] :
     (.constOne : AlgFormula F ι).evalComm = 1 := by rw [evalComm, evalIn_constOne]
+
 @[simp, grind =] theorem evalComm_var [CommSemiring F] (x : ι) :
     (.var x : AlgFormula F ι).evalComm = MvPolynomial.X x := by rw [evalComm, evalIn_var]
+
 @[simp, grind =] theorem evalComm_sum [CommSemiring F] (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.sum cs).evalComm = (cs.map fun cg ↦ cg.1 • cg.2.evalComm).sum := by
   rw [evalComm, evalIn_sum]; rfl
+
 @[simp, grind =] theorem evalComm_prod [CommSemiring F] (cs : List (F × AlgFormula F ι)) :
     (AlgFormula.prod cs).evalComm = (cs.map fun cg ↦ cg.1 • cg.2.evalComm).prod := by
   rw [evalComm, evalIn_prod]; rfl

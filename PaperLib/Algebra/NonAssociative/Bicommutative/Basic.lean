@@ -419,20 +419,31 @@ def toQuotientLinearEquiv : QuotAnn R A ≃ₗ[R] (A ⧸ annihilator R A) where
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem val_zero : (0 : QuotAnn R A).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (x y : QuotAnn R A) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem val_neg (x : QuotAnn R A) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem val_sub (x y : QuotAnn R A) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem val_smul (r : R) (x : QuotAnn R A) : (r • x).val = r • x.val := rfl
+
 @[simp, grind =] theorem val_mul (x y : QuotAnn R A) :
     (x * y).val = mulBilin x.val y.val := rfl
+
 @[simp, grind =] theorem of_zero : of (R := R) (0 : A) = 0 := ext rfl
+
 @[simp, grind =] theorem of_add (a b : A) :
     of (R := R) (a + b) = of a + of b := ext rfl
+
 @[simp, grind =] theorem of_neg (a : A) : of (R := R) (-a) = -of a := ext rfl
+
 @[simp, grind =] theorem of_sub (a b : A) :
     of (R := R) (a - b) = of a - of b := ext rfl
+
 @[simp, grind =] theorem of_smul (r : R) (a : A) :
     of (R := R) (r • a) = r • of a := ext rfl
+
 @[simp, grind =] theorem of_eq_zero_iff {a : A} :
     of (R := R) a = 0 ↔ a ∈ annihilator R A := by
   simpa using (of_eq_of_iff (R := R) (a := a) (b := 0))
@@ -958,27 +969,45 @@ instance instModule : Module R (CentralExt θ) where
   zero_smul _ := CentralExt.ext (zero_smul _ _) (zero_smul _ _)
 
 @[simp, grind =] theorem zero_fst : (0 : CentralExt θ).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : CentralExt θ).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (x y : CentralExt θ) : (x + y).fst = x.fst + y.fst := rfl
+
 @[simp, grind =] theorem add_snd (x y : CentralExt θ) : (x + y).snd = x.snd + y.snd := rfl
+
 @[simp, grind =] theorem neg_fst (x : CentralExt θ) : (-x).fst = -x.fst := rfl
+
 @[simp, grind =] theorem neg_snd (x : CentralExt θ) : (-x).snd = -x.snd := rfl
+
 @[simp, grind =] theorem sub_fst (x y : CentralExt θ) : (x - y).fst = x.fst - y.fst := rfl
+
 @[simp, grind =] theorem sub_snd (x y : CentralExt θ) : (x - y).snd = x.snd - y.snd := rfl
+
 @[simp, grind =] theorem smul_fst (r : R) (x : CentralExt θ) : (r • x).fst = r • x.fst := rfl
+
 @[simp, grind =] theorem smul_snd (r : R) (x : CentralExt θ) : (r • x).snd = r • x.snd := rfl
+
 @[simp, grind =] theorem mul_fst (x y : CentralExt θ) : (x * y).fst = x.fst * y.fst := rfl
+
 @[simp, grind =] theorem mul_snd (x y : CentralExt θ) : (x * y).snd = θ x.fst y.fst := rfl
+
 @[simp] theorem eta (x : CentralExt θ) : (⟨x.fst, x.snd⟩ : CentralExt θ) = x := rfl
+
 @[simp, grind =] theorem mk_zero : (⟨0, 0⟩ : CentralExt θ) = 0 := rfl
+
 @[simp, grind =] theorem mk_add (a₁ a₂ : A) (v₁ v₂ : V) :
     (⟨a₁, v₁⟩ + ⟨a₂, v₂⟩ : CentralExt θ) = ⟨a₁ + a₂, v₁ + v₂⟩ := rfl
+
 @[simp, grind =] theorem mk_neg (a : A) (v : V) :
     (-⟨a, v⟩ : CentralExt θ) = ⟨-a, -v⟩ := rfl
+
 @[simp, grind =] theorem mk_sub (a₁ a₂ : A) (v₁ v₂ : V) :
     (⟨a₁, v₁⟩ - ⟨a₂, v₂⟩ : CentralExt θ) = ⟨a₁ - a₂, v₁ - v₂⟩ := rfl
+
 @[simp, grind =] theorem mk_smul (r : R) (a : A) (v : V) :
     (r • ⟨a, v⟩ : CentralExt θ) = ⟨r • a, r • v⟩ := rfl
+
 @[simp, grind =] theorem mk_mul (a₁ a₂ : A) (v₁ v₂ : V) :
     (⟨a₁, v₁⟩ * ⟨a₂, v₂⟩ : CentralExt θ) = ⟨a₁ * a₂, θ a₁ a₂⟩ := rfl
 
@@ -1003,6 +1032,7 @@ def toProdLinearEquiv : CentralExt θ ≃ₗ[R] A × V where
 
 @[simp, grind =] theorem toProdLinearEquiv_apply (x : CentralExt θ) :
     toProdLinearEquiv x = (x.fst, x.snd) := rfl
+
 @[simp, grind =] theorem toProdLinearEquiv_symm_apply (p : A × V) :
     (toProdLinearEquiv (θ := θ)).symm p = ⟨p.1, p.2⟩ := rfl
 

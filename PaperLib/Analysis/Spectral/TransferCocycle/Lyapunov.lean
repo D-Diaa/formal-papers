@@ -77,6 +77,7 @@ private lemma det_smul_one_sub_eq_quad (M : SL2ℂ) (μ : ℂ) :
 
 private noncomputable def sl2RootPos (M : SL2ℂ) : ℂ :=
   ((M : Mat2ℂ).trace + Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4)) / 2
+
 private noncomputable def sl2RootNeg (M : SL2ℂ) : ℂ :=
   ((M : Mat2ℂ).trace - Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4)) / 2
 

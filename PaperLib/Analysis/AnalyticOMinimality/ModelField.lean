@@ -218,11 +218,17 @@ noncomputable def mAbs {N : Type*} [anPowerBotLang.Structure N] (x : N) : N := b
   simp [anBotLtForm, mLt, Formula.realize_inf, Formula.realize_not, Formula.realize_equal]
 
 @[simp] lemma mConst_real (r : ℝ) : mConst (N := ℝ) r = r := rfl
+
 @[simp] lemma mAdd_real (x y : ℝ) : mAdd x y = x + y := rfl
+
 @[simp] lemma mMul_real (x y : ℝ) : mMul x y = x * y := rfl
+
 @[simp] lemma mNeg_real (x : ℝ) : mNeg x = -x := by simp [mNeg]
+
 @[simp] lemma mSub_real (x y : ℝ) : mSub x y = x - y := by simp [mSub, sub_eq_add_neg]
+
 @[simp] lemma mLe_real (x y : ℝ) : mLe x y ↔ x ≤ y := Iff.rfl
+
 @[simp] lemma mLt_real (x y : ℝ) : mLt x y ↔ x < y := lt_iff_le_and_ne.symm
 
 lemma mPow_real (q : ℚ) (x : ℝ) : mPow q x = if 0 < x then x ^ (q : ℝ) else 0 := by

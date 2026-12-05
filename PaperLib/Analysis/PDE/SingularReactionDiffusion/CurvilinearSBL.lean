@@ -78,6 +78,7 @@ open scoped ContDiff
 def refUnitSquare2D : Set (ℝ × ℝ) := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1
 
 lemma refUnitSquare2D_def : refUnitSquare2D = Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 := rfl
+
 @[simp] lemma mem_refUnitSquare2D {pt : ℝ × ℝ} :
     pt ∈ refUnitSquare2D ↔ pt.1 ∈ Icc (0 : ℝ) 1 ∧ pt.2 ∈ Icc (0 : ℝ) 1 := Iff.rfl
 
@@ -86,6 +87,7 @@ lemma refUnitSquare2D_def : refUnitSquare2D = Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ)
 def refOpenSquare2D : Set (ℝ × ℝ) := Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1
 
 lemma refOpenSquare2D_def : refOpenSquare2D = Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1 := rfl
+
 @[simp] lemma mem_refOpenSquare2D {pt : ℝ × ℝ} :
     pt ∈ refOpenSquare2D ↔ pt.1 ∈ Ioo (0 : ℝ) 1 ∧ pt.2 ∈ Ioo (0 : ℝ) 1 := Iff.rfl
 
@@ -94,6 +96,7 @@ lemma refOpenSquare2D_def : refOpenSquare2D = Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ)
 def refQuadCorners2D : Set (ℝ × ℝ) := ({0, 1} : Set ℝ) ×ˢ ({0, 1} : Set ℝ)
 
 lemma refQuadCorners2D_def : refQuadCorners2D = ({0, 1} : Set ℝ) ×ˢ ({0, 1} : Set ℝ) := rfl
+
 @[simp] lemma mem_refQuadCorners2D {pt : ℝ × ℝ} :
     pt ∈ refQuadCorners2D ↔ (pt.1 = 0 ∨ pt.1 = 1) ∧ (pt.2 = 0 ∨ pt.2 = 1) := by
   simp [refQuadCorners2D]
@@ -109,8 +112,11 @@ def refQuadEdge2D : Fin 4 → ℝ → ℝ × ℝ
   | ⟨3, _⟩, s => (s, 1)
 
 @[simp] lemma refQuadEdge2D_zero (s : ℝ) : refQuadEdge2D 0 s = (0, s) := rfl
+
 @[simp] lemma refQuadEdge2D_one (s : ℝ) : refQuadEdge2D 1 s = (1, s) := rfl
+
 @[simp] lemma refQuadEdge2D_two (s : ℝ) : refQuadEdge2D 2 s = (s, 0) := rfl
+
 @[simp] lemma refQuadEdge2D_three (s : ℝ) : refQuadEdge2D 3 s = (s, 1) := rfl
 
 lemma refQuadEdge2D_mem_refUnitSquare2D (e : Fin 4) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
@@ -157,16 +163,21 @@ section BivarPolyAPI
 variable (c : ℝ) (q q₁ q₂ : MvPolynomial (Fin 2) ℝ) (x y : ℝ)
 
 @[simp] lemma evalBivarPoly_zero : evalBivarPoly 0 x y = 0 := by simp [evalBivarPoly]
+
 @[simp] lemma evalBivarPoly_add :
     evalBivarPoly (q₁ + q₂) x y = evalBivarPoly q₁ x y + evalBivarPoly q₂ x y := by
   simp [evalBivarPoly]
+
 @[simp] lemma evalBivarPoly_sub :
     evalBivarPoly (q₁ - q₂) x y = evalBivarPoly q₁ x y - evalBivarPoly q₂ x y := by
   simp [evalBivarPoly]
+
 @[simp] lemma evalBivarPoly_smul :
     evalBivarPoly (c • q) x y = c * evalBivarPoly q x y := by
   simp [evalBivarPoly, smul_eq_C_mul]
+
 @[simp] lemma bivarPDerivX_zero : bivarPDerivX 0 = 0 := by simp [bivarPDerivX]
+
 @[simp] lemma bivarPDerivY_zero : bivarPDerivY 0 = 0 := by simp [bivarPDerivY]
 
 /-- The zero polynomial belongs to $Q_p$ for every degree $p \in \mathbb{N}$. -/
@@ -255,10 +266,13 @@ lemma planarJacMatrix_def (M : ℝ × ℝ → ℝ × ℝ) (pt : ℝ × ℝ) :
 
 @[simp] lemma planarJacMatrix_zero_zero (M : ℝ × ℝ → ℝ × ℝ) (pt : ℝ × ℝ) :
     planarJacMatrix M pt 0 0 = planarPartialX (Prod.fst ∘ M) pt.1 pt.2 := rfl
+
 @[simp] lemma planarJacMatrix_zero_one (M : ℝ × ℝ → ℝ × ℝ) (pt : ℝ × ℝ) :
     planarJacMatrix M pt 0 1 = planarPartialY (Prod.fst ∘ M) pt.1 pt.2 := rfl
+
 @[simp] lemma planarJacMatrix_one_zero (M : ℝ × ℝ → ℝ × ℝ) (pt : ℝ × ℝ) :
     planarJacMatrix M pt 1 0 = planarPartialX (Prod.snd ∘ M) pt.1 pt.2 := rfl
+
 @[simp] lemma planarJacMatrix_one_one (M : ℝ × ℝ → ℝ × ℝ) (pt : ℝ × ℝ) :
     planarJacMatrix M pt 1 1 = planarPartialY (Prod.snd ∘ M) pt.1 pt.2 := rfl
 
@@ -271,10 +285,13 @@ def planarInvJacGrad (Jinv : Matrix (Fin 2) (Fin 2) ℝ) (gx gy : ℝ) : ℝ × 
 lemma planarInvJacGrad_def (Jinv : Matrix (Fin 2) (Fin 2) ℝ) (gx gy : ℝ) :
     planarInvJacGrad Jinv gx gy =
       (Jinv 0 0 * gx + Jinv 1 0 * gy, Jinv 0 1 * gx + Jinv 1 1 * gy) := rfl
+
 @[simp] lemma planarInvJacGrad_fst (Jinv : Matrix (Fin 2) (Fin 2) ℝ) (gx gy : ℝ) :
     (planarInvJacGrad Jinv gx gy).1 = Jinv 0 0 * gx + Jinv 1 0 * gy := rfl
+
 @[simp] lemma planarInvJacGrad_snd (Jinv : Matrix (Fin 2) (Fin 2) ℝ) (gx gy : ℝ) :
     (planarInvJacGrad Jinv gx gy).2 = Jinv 0 1 * gx + Jinv 1 1 * gy := rfl
+
 @[simp] lemma planarInvJacGrad_zero (Jinv : Matrix (Fin 2) (Fin 2) ℝ) :
     planarInvJacGrad Jinv 0 0 = (0, 0) := by
   simp [planarInvJacGrad]

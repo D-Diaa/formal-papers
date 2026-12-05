@@ -326,6 +326,7 @@ def alls : ∀ (Δ : List S) {Ξpos Ξneg : List (List S)} {Γ : List S},
   | s :: Δ, _, _, _, φ => alls Δ (φ.all s)
 
 @[simp] lemma alls_nil (φ : MSLFPFormula L α Ξpos Ξneg Γ) : alls [] φ = φ := by rfl
+
 @[simp] lemma alls_cons (s : S) (Δ : List S) (φ : MSLFPFormula L α Ξpos Ξneg ((s :: Δ) ++ Γ)) :
     alls (s :: Δ) φ = alls Δ (φ.all s) := by rfl
 
@@ -336,6 +337,7 @@ def exs : ∀ (Δ : List S) {Ξpos Ξneg : List (List S)} {Γ : List S},
   | s :: Δ, _, _, _, φ => exs Δ (φ.ex s)
 
 @[simp] lemma exs_nil (φ : MSLFPFormula L α Ξpos Ξneg Γ) : exs [] φ = φ := by rfl
+
 @[simp] lemma exs_cons (s : S) (Δ : List S) (φ : MSLFPFormula L α Ξpos Ξneg ((s :: Δ) ++ Γ)) :
     exs (s :: Δ) φ = exs Δ (φ.ex s) := by rfl
 

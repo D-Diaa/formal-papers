@@ -235,8 +235,11 @@ noncomputable def rot2 (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     else (if j = 0 then -Real.sin θ else Real.cos θ)
 
 @[simp] theorem rot2_zero_zero (θ : ℝ) : rot2 θ 0 0 = Real.cos θ := rfl
+
 @[simp] theorem rot2_zero_one (θ : ℝ) : rot2 θ 0 1 = Real.sin θ := rfl
+
 @[simp] theorem rot2_one_zero (θ : ℝ) : rot2 θ 1 0 = -Real.sin θ := rfl
+
 @[simp] theorem rot2_one_one (θ : ℝ) : rot2 θ 1 1 = Real.cos θ := rfl
 
 theorem det_rot2 (θ : ℝ) : (rot2 θ).det = 1 := by

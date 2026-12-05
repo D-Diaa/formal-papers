@@ -473,63 +473,91 @@ lemma bpr222GSATableau_def (c : ℝ) :
 
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_zero_zero (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_zero_one (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_zero_two (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_one_zero (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 1 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_one_one (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 1 1 = c := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_one_two (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_two_zero (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 2 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_two_one (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 2 1 = 1 - (c - 1 / 2) / (c - 1) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_matrix_two_two (c : ℝ) :
     (bpr222GSATableau c).implicit.matrix 2 2 = (c - 1 / 2) / (c - 1) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_weights_zero (c : ℝ) :
     (bpr222GSATableau c).implicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_weights_one (c : ℝ) :
     (bpr222GSATableau c).implicit.weights 1 = 1 - (c - 1 / 2) / (c - 1) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_weights_two (c : ℝ) :
     (bpr222GSATableau c).implicit.weights 2 = (c - 1 / 2) / (c - 1) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_nodes_zero (c : ℝ) :
     (bpr222GSATableau c).implicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_nodes_one (c : ℝ) :
     (bpr222GSATableau c).implicit.nodes 1 = c := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_implicit_nodes_two (c : ℝ) :
     (bpr222GSATableau c).implicit.nodes 2 = 1 := rfl
 
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_zero_zero (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_zero_one (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_zero_two (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 0 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_one_zero (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 1 0 = c := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_one_one (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 1 1 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_one_two (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 1 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_two_zero (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 2 0 = 1 - 1 / (2 * c) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_two_one (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 2 1 = 1 / (2 * c) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_matrix_two_two (c : ℝ) :
     (bpr222GSATableau c).explicit.matrix 2 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_weights_zero (c : ℝ) :
     (bpr222GSATableau c).explicit.weights 0 = 1 - 1 / (2 * c) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_weights_one (c : ℝ) :
     (bpr222GSATableau c).explicit.weights 1 = 1 / (2 * c) := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_weights_two (c : ℝ) :
     (bpr222GSATableau c).explicit.weights 2 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_nodes_zero (c : ℝ) :
     (bpr222GSATableau c).explicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_nodes_one (c : ℝ) :
     (bpr222GSATableau c).explicit.nodes 1 = c := rfl
+
 @[simp, grind =] lemma bpr222GSATableau_explicit_nodes_two (c : ℝ) :
     (bpr222GSATableau c).explicit.nodes 2 = 1 := rfl
 

@@ -1105,8 +1105,11 @@ end OrientationStarShrinking
 section Witnesses
 
 private def finFiveE1 : Set (Fin 5) := ({0, 1, 2} : Finset (Fin 5))
+
 private def finFiveE2 : Set (Fin 5) := ({0, 1, 3} : Finset (Fin 5))
+
 private def finFiveE3 : Set (Fin 5) := ({0, 4} : Finset (Fin 5))
+
 private def finFiveE4 : Set (Fin 5) := ({2, 4} : Finset (Fin 5))
 
 private def finFiveWitness : Hypergraph (Fin 5) where

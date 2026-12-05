@@ -178,7 +178,9 @@ lemma lucasSeqInt_def (P Q : ℤ) (m : ℕ) :
   cases m with | zero => rfl | succ m => cases m <;> rfl
 
 @[simp, grind =] theorem lucasSeqInt_zero (P Q : ℤ) : lucasSeqInt P Q 0 = 0 := rfl
+
 @[simp, grind =] theorem lucasSeqInt_one (P Q : ℤ) : lucasSeqInt P Q 1 = 1 := rfl
+
 @[simp, grind =] theorem lucasSeqInt_add_two (P Q : ℤ) (m : ℕ) :
     lucasSeqInt P Q (m + 2) = P * lucasSeqInt P Q (m + 1) - Q * lucasSeqInt P Q m := rfl
 

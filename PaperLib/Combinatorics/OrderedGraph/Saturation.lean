@@ -63,12 +63,15 @@ variable {U U' V : Type*} [Preorder U] [Preorder U'] [Preorder V]
 `f : OrderedCopy G (H ⊔ edge u v)` maps an edge of `G` onto `s(u, v)`. -/
 def OrderedCreatesNewCopy (G : SimpleGraph U) (H : SimpleGraph V) (u v : V) : Prop :=
   ∃ f : OrderedCopy G (H ⊔ edge u v), ∃ x y : U, G.Adj x y ∧ s(f x, f y) = s(u, v)
+
 theorem orderedCreatesNewCopy_def (G : SimpleGraph U) (H : SimpleGraph V) (u v : V) :
     G.OrderedCreatesNewCopy H u v =
       (∃ f : OrderedCopy G (H ⊔ edge u v), ∃ x y : U, G.Adj x y ∧ s(f x, f y) = s(u, v)) := rfl
+
 @[simp, grind =] theorem orderedCreatesNewCopy_iff {G : SimpleGraph U} {H : SimpleGraph V}
     {u v : V} : G.OrderedCreatesNewCopy H u v ↔
       ∃ f : OrderedCopy G (H ⊔ edge u v), ∃ x y : U, G.Adj x y ∧ s(f x, f y) = s(u, v) := Iff.rfl
+
 /-- Equivalent oriented-endpoint characterization of `OrderedCreatesNewCopy`. -/
 theorem orderedCreatesNewCopy_iff_exists_adj_eq {G : SimpleGraph U} {H : SimpleGraph V} {u v : V} :
     G.OrderedCreatesNewCopy H u v ↔
@@ -77,22 +80,27 @@ theorem orderedCreatesNewCopy_iff_exists_adj_eq {G : SimpleGraph U} {H : SimpleG
   refine ⟨fun ⟨f, x, y, hxy, heq⟩ ↦ (Sym2.eq_iff.mp heq).elim
       (fun ⟨hx, hy⟩ ↦ ⟨f, x, y, hxy, hx, hy⟩) fun ⟨hx, hy⟩ ↦ ⟨f, y, x, hxy.symm, hy, hx⟩,
     fun ⟨f, x, y, hxy, hx, hy⟩ ↦ ⟨f, x, y, hxy, by rw [hx, hy]⟩⟩
+
 /-- If inserting `s(u, v)` creates a new ordered copy of `G`, then `u ≠ v`. -/
 theorem OrderedCreatesNewCopy.ne {G : SimpleGraph U} {H : SimpleGraph V} {u v : V}
     (h : G.OrderedCreatesNewCopy H u v) : u ≠ v :=
   let ⟨f, _, _, hxy, hx, hy⟩ := orderedCreatesNewCopy_iff_exists_adj_eq.mp h
   fun huv ↦ G.ne_of_adj hxy (f.injective (hx.trans (huv.trans hy.symm)))
+
 /-- Symmetry of `OrderedCreatesNewCopy` in the inserted edge endpoints. -/
 theorem OrderedCreatesNewCopy.symm {G : SimpleGraph U} {H : SimpleGraph V} {u v : V}
     (h : G.OrderedCreatesNewCopy H u v) : G.OrderedCreatesNewCopy H v u :=
   let ⟨f, x, y, hxy, heq⟩ := h
   ⟨(OrderedCopy.ofLE _ _ (by rw [edge_comm])).comp f, x, y, hxy, heq.trans Sym2.eq_swap⟩
+
 /-- Symmetry equivalence for `OrderedCreatesNewCopy`. -/
 theorem orderedCreatesNewCopy_comm {G : SimpleGraph U} {H : SimpleGraph V} {u v : V} :
     G.OrderedCreatesNewCopy H u v ↔ G.OrderedCreatesNewCopy H v u := ⟨.symm, .symm⟩
+
 /-- Creating a new ordered copy of `G` in `H ⊔ edge u v` implies `G ⊑ₒ H ⊔ edge u v`. -/
 theorem OrderedCreatesNewCopy.isOrderedContained {G : SimpleGraph U} {H : SimpleGraph V} {u v : V}
     (h : G.OrderedCreatesNewCopy H u v) : G ⊑ₒ H ⊔ edge u v := let ⟨f, _⟩ := h; ⟨f⟩
+
 /-- When `H` is ordered `G`-free, `G.OrderedCreatesNewCopy H u v ↔ G ⊑ₒ H ⊔ edge u v`. -/
 theorem OrderedFree.orderedCreatesNewCopy_iff {G : SimpleGraph U} {H : SimpleGraph V}
     (hfree : G.OrderedFree H) {u v : V} :
@@ -107,12 +115,15 @@ theorem OrderedFree.orderedCreatesNewCopy_iff {G : SimpleGraph U} {H : SimpleGra
 /-- `H` is ordered `G`-semisaturated if inserting any missing edge creates a new ordered copy. -/
 def IsOrderedSemisaturated (G : SimpleGraph U) (H : SimpleGraph V) : Prop :=
   ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → G.OrderedCreatesNewCopy H u v
+
 theorem isOrderedSemisaturated_def (G : SimpleGraph U) (H : SimpleGraph V) :
     G.IsOrderedSemisaturated H =
       (∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → G.OrderedCreatesNewCopy H u v) := rfl
+
 @[simp, grind =] theorem isOrderedSemisaturated_iff {G : SimpleGraph U} {H : SimpleGraph V} :
     G.IsOrderedSemisaturated H ↔
       ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → G.OrderedCreatesNewCopy H u v := Iff.rfl
+
 /-- The complete graph `⊤` on any preordered vertex type is ordered `G`-semisaturated. -/
 theorem isOrderedSemisaturated_top (G : SimpleGraph U) :
     G.IsOrderedSemisaturated (⊤ : SimpleGraph V) := fun _ _ hne hnadj ↦ (hnadj hne).elim
@@ -120,19 +131,24 @@ theorem isOrderedSemisaturated_top (G : SimpleGraph U) :
 /-- `H` is ordered `G`-saturated if `H` is ordered `G`-free and any missing edge creates a copy. -/
 def IsOrderedSaturated (G : SimpleGraph U) (H : SimpleGraph V) : Prop :=
   G.OrderedFree H ∧ ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → G ⊑ₒ H ⊔ edge u v
+
 theorem isOrderedSaturated_def (G : SimpleGraph U) (H : SimpleGraph V) :
     G.IsOrderedSaturated H =
       (G.OrderedFree H ∧ ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → G ⊑ₒ H ⊔ edge u v) := rfl
+
 @[simp, grind =] theorem isOrderedSaturated_iff {G : SimpleGraph U} {H : SimpleGraph V} :
     G.IsOrderedSaturated H ↔
       G.OrderedFree H ∧ ∀ ⦃u v : V⦄, u ≠ v → ¬ H.Adj u v → G ⊑ₒ H ⊔ edge u v := Iff.rfl
+
 /-- Every ordered `G`-saturated graph is ordered `G`-free. -/
 theorem IsOrderedSaturated.orderedFree {G : SimpleGraph U} {H : SimpleGraph V}
     (h : G.IsOrderedSaturated H) : G.OrderedFree H := h.1
+
 /-- Every ordered `G`-saturated graph is ordered `G`-semisaturated. -/
 theorem IsOrderedSaturated.isOrderedSemisaturated {G : SimpleGraph U} {H : SimpleGraph V}
     (h : G.IsOrderedSaturated H) : G.IsOrderedSemisaturated H :=
   fun _ _ hne hnadj ↦ (h.1.orderedCreatesNewCopy_iff).mpr (h.2 hne hnadj)
+
 /-- `H` is ordered `G`-saturated iff `H` is ordered `G`-free and ordered `G`-semisaturated. -/
 theorem isOrderedSaturated_iff_orderedFree_and_isOrderedSemisaturated
     {G : SimpleGraph U} {H : SimpleGraph V} :
@@ -145,10 +161,12 @@ theorem map_orderIso_isOrderedContained_iff (e : U ≃o U') {G : SimpleGraph U} 
     G.map e.toEquiv ⊑ₒ H ↔ G ⊑ₒ H :=
   ⟨fun h ↦ (isOrderedContained_iff.mpr ⟨OrderedCopy.mapOrderIso G e⟩).trans h,
     fun h ↦ (isOrderedContained_iff.mpr ⟨OrderedCopy.mapOrderIsoSymm G e⟩).trans h⟩
+
 /-- Pushing the pattern graph forward along an order isomorphism preserves ordered avoidance. -/
 theorem map_orderIso_orderedFree_iff (e : U ≃o U') {G : SimpleGraph U} {H : SimpleGraph V} :
     (G.map e.toEquiv).OrderedFree H ↔ G.OrderedFree H := by
   rw [orderedFree_def, orderedFree_def, map_orderIso_isOrderedContained_iff]
+
 /-- Pattern order-isomorphism invariance of `OrderedCreatesNewCopy`. -/
 theorem orderedCreatesNewCopy_map_orderIso_left_iff (e : U ≃o U') {G : SimpleGraph U}
     {H : SimpleGraph V} {u v : V} :
@@ -161,11 +179,13 @@ theorem orderedCreatesNewCopy_map_orderIso_left_iff (e : U ≃o U') {G : SimpleG
       ⟨e.injective.ne (G.ne_of_adj hxy), x, y, hxy, rfl, rfl⟩,
       by change f (e.symm (e x)) = u; rw [e.symm_apply_apply, hx],
       by change f (e.symm (e y)) = v; rw [e.symm_apply_apply, hy]⟩
+
 /-- Pattern order-isomorphism invariance of `IsOrderedSemisaturated`. -/
 theorem isOrderedSemisaturated_map_orderIso_left_iff (e : U ≃o U') {G : SimpleGraph U}
     {H : SimpleGraph V} :
     (G.map e.toEquiv).IsOrderedSemisaturated H ↔ G.IsOrderedSemisaturated H :=
   forall₄_congr fun _ _ _ _ ↦ orderedCreatesNewCopy_map_orderIso_left_iff e
+
 /-- Pattern order-isomorphism invariance of `IsOrderedSaturated`. -/
 theorem isOrderedSaturated_map_orderIso_left_iff (e : U ≃o U') {G : SimpleGraph U}
     {H : SimpleGraph V} : (G.map e.toEquiv).IsOrderedSaturated H ↔ G.IsOrderedSaturated H := by
@@ -182,6 +202,7 @@ theorem reverseOrderedGraph_sup_edge {n : ℕ} (H : SimpleGraph (Fin n)) (u v : 
   have hrev : ∀ x y : Fin n, x.rev = y ↔ x = y.rev :=
     fun _ _ ↦ ⟨fun h ↦ by rw [← h, Fin.rev_rev], fun h ↦ by rw [h, Fin.rev_rev]⟩
   simp only [hrev]
+
 /-- Simultaneous vertex-order reversal preserves `OrderedCreatesNewCopy` on `Fin`. -/
 theorem orderedCreatesNewCopy_reverseOrderedGraph_iff {k n : ℕ} {G : SimpleGraph (Fin k)}
     {H : SimpleGraph (Fin n)} {u v : Fin n} :
@@ -197,6 +218,7 @@ theorem orderedCreatesNewCopy_reverseOrderedGraph_iff {k n : ℕ} {G : SimpleGra
         x.rev, y.rev, by simpa using hxy, by simp [hx], by simp [hy]⟩
   exact ⟨fun h ↦ by simpa only [reverseOrderedGraph_reverseOrderedGraph, Fin.rev_rev] using aux h,
     aux⟩
+
 /-- Simultaneous vertex-order reversal preserves `IsOrderedSemisaturated` on `Fin`. -/
 theorem isOrderedSemisaturated_reverseOrderedGraph_iff {k n : ℕ} {G : SimpleGraph (Fin k)}
     {H : SimpleGraph (Fin n)} :
@@ -207,6 +229,7 @@ theorem isOrderedSemisaturated_reverseOrderedGraph_iff {k n : ℕ} {G : SimpleGr
       (h (mt Fin.rev_inj.mp hne) (by simpa using hnadj)), fun h u v hne hnadj ↦ ?_⟩
   simpa only [Fin.rev_rev] using orderedCreatesNewCopy_reverseOrderedGraph_iff.mpr
     (h (mt Fin.rev_inj.mp hne) (by simpa using hnadj))
+
 /-- Simultaneous vertex-order reversal preserves `IsOrderedSaturated` on `Fin`. -/
 theorem isOrderedSaturated_reverseOrderedGraph_iff {k n : ℕ} {G : SimpleGraph (Fin k)}
     {H : SimpleGraph (Fin n)} :
@@ -239,9 +262,11 @@ variable {U U' : Type*} [Preorder U] [Preorder U']
 def orderedSatSet (n : ℕ) (G : SimpleGraph U) : Set ℕ :=
   {m : ℕ | ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
     G.IsOrderedSaturated H ∧ #H.edgeFinset = m}
+
 theorem orderedSatSet_def (n : ℕ) (G : SimpleGraph U) :
     orderedSatSet n G = {m : ℕ | ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
       G.IsOrderedSaturated H ∧ #H.edgeFinset = m} := rfl
+
 @[simp, grind =] theorem mem_orderedSatSet_iff {n : ℕ} {G : SimpleGraph U} {m : ℕ} :
     m ∈ orderedSatSet n G ↔ ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
       G.IsOrderedSaturated H ∧ #H.edgeFinset = m := Iff.rfl
@@ -250,19 +275,24 @@ theorem orderedSatSet_def (n : ℕ) (G : SimpleGraph U) :
 def orderedSsatSet (n : ℕ) (G : SimpleGraph U) : Set ℕ :=
   {m : ℕ | ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
     G.IsOrderedSemisaturated H ∧ #H.edgeFinset = m}
+
 theorem orderedSsatSet_def (n : ℕ) (G : SimpleGraph U) :
     orderedSsatSet n G = {m : ℕ | ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
       G.IsOrderedSemisaturated H ∧ #H.edgeFinset = m} := rfl
+
 @[simp, grind =] theorem mem_orderedSsatSet_iff {n : ℕ} {G : SimpleGraph U} {m : ℕ} :
     m ∈ orderedSsatSet n G ↔ ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
       G.IsOrderedSemisaturated H ∧ #H.edgeFinset = m := Iff.rfl
 
 /-- Ordered saturation number $\mathrm{sat}_<(n, G) := \inf \mathcal{S}_<(n, G)$ (`0` if empty). -/
 noncomputable def orderedSat (n : ℕ) (G : SimpleGraph U) : ℕ := sInf (orderedSatSet n G)
+
 theorem orderedSat_def (n : ℕ) (G : SimpleGraph U) :
     orderedSat n G = sInf (orderedSatSet n G) := rfl
+
 /-- Ordered semisaturation number $\mathrm{ssat}_<(n, G) := \inf \mathcal{SS}_<(n, G)$. -/
 noncomputable def orderedSsat (n : ℕ) (G : SimpleGraph U) : ℕ := sInf (orderedSsatSet n G)
+
 theorem orderedSsat_def (n : ℕ) (G : SimpleGraph U) :
     orderedSsat n G = sInf (orderedSsatSet n G) := rfl
 
@@ -272,62 +302,76 @@ theorem orderedSatSet_nonempty_iff {n : ℕ} {G : SimpleGraph U} :
   refine ⟨fun ⟨_, _, _, hSat, _⟩ ↦ hSat.1.mono bot_le, fun hfree ↦ ?_⟩; classical
   obtain ⟨H, -, hSat⟩ := exists_isOrderedSaturated_ge hfree
   exact ⟨#H.edgeFinset, H, inferInstance, hSat, rfl⟩
+
 /-- Whenever `G ≠ ⊥`, `orderedSatSet n G` is nonempty for all `n : ℕ`. -/
 theorem orderedSatSet_nonempty_of_ne_bot {n : ℕ} {G : SimpleGraph U} (hG : G ≠ ⊥) :
     (orderedSatSet n G).Nonempty := orderedSatSet_nonempty_iff.mpr (orderedFree_bot hG)
+
 /-- `orderedSsatSet n G` is nonempty for all `n : ℕ`, witnessed by `⊤ : SimpleGraph (Fin n)`. -/
 theorem orderedSsatSet_nonempty (n : ℕ) (G : SimpleGraph U) : (orderedSsatSet n G).Nonempty := by
   classical
   exact ⟨#(⊤ : SimpleGraph (Fin n)).edgeFinset, ⊤, inferInstance, isOrderedSemisaturated_top G, rfl⟩
+
 /-- When `orderedSatSet n G` is nonempty, `orderedSat n G` is attained on `Fin n`. -/
 theorem exists_isOrderedSaturated_card_edgeFinset_eq {n : ℕ} {G : SimpleGraph U}
     (hne : (orderedSatSet n G).Nonempty) :
     ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
       G.IsOrderedSaturated H ∧ #H.edgeFinset = orderedSat n G := Nat.sInf_mem hne
+
 /-- For every `n` and `G`, `orderedSsat n G` is attained on `Fin n`. -/
 theorem exists_isOrderedSemisaturated_card_edgeFinset_eq (n : ℕ) (G : SimpleGraph U) :
     ∃ (H : SimpleGraph (Fin n)) (_ : Fintype H.edgeSet),
       G.IsOrderedSemisaturated H ∧ #H.edgeFinset = orderedSsat n G :=
   Nat.sInf_mem (orderedSsatSet_nonempty n G)
+
 /-- Every ordered `G`-saturated graph on `Fin n` has at least `orderedSat n G` edges. -/
 theorem orderedSat_le_of_isOrderedSaturated {n : ℕ} {G : SimpleGraph U}
     {H : SimpleGraph (Fin n)} [Fintype H.edgeSet] (h : G.IsOrderedSaturated H) :
     orderedSat n G ≤ #H.edgeFinset := Nat.sInf_le ⟨H, inferInstance, h, rfl⟩
+
 /-- Every ordered `G`-semisaturated graph on `Fin n` has at least `orderedSsat n G` edges. -/
 theorem orderedSsat_le_of_isOrderedSemisaturated {n : ℕ} {G : SimpleGraph U}
     {H : SimpleGraph (Fin n)} [Fintype H.edgeSet] (h : G.IsOrderedSemisaturated H) :
     orderedSsat n G ≤ #H.edgeFinset := Nat.sInf_le ⟨H, inferInstance, h, rfl⟩
+
 /-- Universal upper bound `orderedSat n G ≤ n.choose 2`. -/
 theorem orderedSat_le_choose_two (n : ℕ) (G : SimpleGraph U) : orderedSat n G ≤ n.choose 2 := by
   by_cases hne : (orderedSatSet n G).Nonempty
   · obtain ⟨H, _, _, hcard⟩ := exists_isOrderedSaturated_card_edgeFinset_eq hne
     simpa [hcard, Fintype.card_fin] using H.card_edgeFinset_le_card_choose_two
   · rw [orderedSat_def, Set.not_nonempty_iff_eq_empty.mp hne, Nat.sInf_empty]; exact Nat.zero_le _
+
 /-- Universal upper bound `orderedSsat n G ≤ n.choose 2`. -/
 theorem orderedSsat_le_choose_two (n : ℕ) (G : SimpleGraph U) : orderedSsat n G ≤ n.choose 2 := by
   obtain ⟨H, _, _, hcard⟩ := exists_isOrderedSemisaturated_card_edgeFinset_eq n G
   simpa [hcard, Fintype.card_fin] using H.card_edgeFinset_le_card_choose_two
+
 /-- Whenever `orderedSatSet n G` is nonempty, `orderedSsat n G ≤ orderedSat n G`. -/
 theorem orderedSsat_le_orderedSat {n : ℕ} {G : SimpleGraph U}
     (hne : (orderedSatSet n G).Nonempty) : orderedSsat n G ≤ orderedSat n G :=
   let ⟨_, _, hSat, hcard⟩ := exists_isOrderedSaturated_card_edgeFinset_eq hne
   hcard ▸ orderedSsat_le_of_isOrderedSemisaturated hSat.isOrderedSemisaturated
+
 /-- Whenever `G ≠ ⊥`, `orderedSsat n G ≤ orderedSat n G` for all `n : ℕ`. -/
 theorem orderedSsat_le_orderedSat_of_ne_bot {n : ℕ} {G : SimpleGraph U} (hG : G ≠ ⊥) :
     orderedSsat n G ≤ orderedSat n G :=
   orderedSsat_le_orderedSat (orderedSatSet_nonempty_of_ne_bot hG)
+
 /-- Pattern order-isomorphism invariance of `orderedSatSet`. -/
 theorem orderedSatSet_map_orderIso (n : ℕ) (G : SimpleGraph U) (e : U ≃o U') :
     orderedSatSet n (G.map e.toEquiv) = orderedSatSet n G := by
   ext m; simp only [mem_orderedSatSet_iff, isOrderedSaturated_map_orderIso_left_iff]
+
 /-- Pattern order-isomorphism invariance of `orderedSsatSet`. -/
 theorem orderedSsatSet_map_orderIso (n : ℕ) (G : SimpleGraph U) (e : U ≃o U') :
     orderedSsatSet n (G.map e.toEquiv) = orderedSsatSet n G := by
   ext m; simp only [mem_orderedSsatSet_iff, isOrderedSemisaturated_map_orderIso_left_iff]
+
 /-- Pattern order-isomorphism invariance of `orderedSat`. -/
 theorem orderedSat_map_orderIso (n : ℕ) (G : SimpleGraph U) (e : U ≃o U') :
     orderedSat n (G.map e.toEquiv) = orderedSat n G := by
   rw [orderedSat_def, orderedSat_def, orderedSatSet_map_orderIso]
+
 /-- Pattern order-isomorphism invariance of `orderedSsat`. -/
 theorem orderedSsat_map_orderIso (n : ℕ) (G : SimpleGraph U) (e : U ≃o U') :
     orderedSsat n (G.map e.toEquiv) = orderedSsat n G := by
@@ -343,6 +387,7 @@ theorem orderedSatSet_eq_empty_of_eq_bot {G : SimpleGraph U} (hG : G = ⊥) {n :
   let e : U ≃o Fin (Fintype.card U) := (Fintype.orderIsoFinOfCardEq U rfl).symm
   exact isOrderedContained_iff.mpr ⟨OrderedCopy.ofStrictMono (fun u ↦ Fin.castLE hn (e u))
     ((Fin.strictMono_castLE hn).comp e.strictMono) (fun huv ↦ by rw [hG] at huv; exact huv.elim)⟩
+
 /-- When `U` is a finite linear order and `G = ⊥`, `orderedSat n G = 0` for `n ≥ |U|`. -/
 theorem orderedSat_eq_zero_of_eq_bot {G : SimpleGraph U} (hG : G = ⊥) {n : ℕ}
     (hn : Fintype.card U ≤ n) : orderedSat n G = 0 := by
@@ -360,6 +405,7 @@ theorem orderedSatSet_reverseOrderedGraph {k : ℕ} (n : ℕ) (G : SimpleGraph (
       (card_edgeFinset_reverseOrderedGraph H).trans hm⟩
   refine Set.Subset.antisymm ?_ (sub G)
   simpa only [reverseOrderedGraph_reverseOrderedGraph] using sub (reverseOrderedGraph G)
+
 /-- Reversing the vertex order of `G` on `Fin k` preserves `orderedSsatSet n`. -/
 theorem orderedSsatSet_reverseOrderedGraph {k : ℕ} (n : ℕ) (G : SimpleGraph (Fin k)) :
     orderedSsatSet n (reverseOrderedGraph G) = orderedSsatSet n G := by
@@ -371,10 +417,12 @@ theorem orderedSsatSet_reverseOrderedGraph {k : ℕ} (n : ℕ) (G : SimpleGraph 
         (card_edgeFinset_reverseOrderedGraph H).trans hm⟩
   refine Set.Subset.antisymm ?_ (sub G)
   simpa only [reverseOrderedGraph_reverseOrderedGraph] using sub (reverseOrderedGraph G)
+
 /-- Order-reversal invariance of `orderedSat` on `Fin k`. -/
 @[simp] theorem orderedSat_reverseOrderedGraph {k : ℕ} (n : ℕ) (G : SimpleGraph (Fin k)) :
     orderedSat n (reverseOrderedGraph G) = orderedSat n G := by
   rw [orderedSat_def, orderedSat_def, orderedSatSet_reverseOrderedGraph]
+
 /-- Order-reversal invariance of `orderedSsat` on `Fin k`. -/
 @[simp] theorem orderedSsat_reverseOrderedGraph {k : ℕ} (n : ℕ) (G : SimpleGraph (Fin k)) :
     orderedSsat n (reverseOrderedGraph G) = orderedSsat n G := by
@@ -665,17 +713,21 @@ private lemma prefixGraph_adj_of_lt {n x y : ℕ} {u v : Fin n} (huv : u < v) :
   change (((u : ℕ) < (v : ℕ) ∧ _) ∨ ((v : ℕ) < (u : ℕ) ∧ _)) ↔ _
   have hlt : (u : ℕ) < (v : ℕ) := huv
   exact ⟨fun h ↦ h.elim (fun h ↦ h.2) (fun h ↦ by omega), fun h ↦ .inl ⟨hlt, h⟩⟩
+
 private lemma prefixGraph_zero_zero (n : ℕ) : prefixGraph n 0 0 = ⊥ :=
   ext_of_lt fun huv ↦ by rw [prefixGraph_adj_of_lt huv, bot_adj]; simp
+
 private lemma prefixGraph_eq_of_le_succ (n x : ℕ) {y : ℕ} (hy : y ≤ x + 1) :
     prefixGraph n x y = prefixGraph n x 0 :=
   ext_of_lt fun {u v} huv ↦ by
     rw [prefixGraph_adj_of_lt huv, prefixGraph_adj_of_lt huv]
     have : (u : ℕ) < (v : ℕ) := huv; constructor <;> rintro (h | ⟨h₁, h₂⟩) <;> omega
+
 private lemma prefixGraph_last_eq_succ (n x : ℕ) : prefixGraph n x n = prefixGraph n (x + 1) 0 :=
   ext_of_lt fun {_ v} huv ↦ by
     rw [prefixGraph_adj_of_lt huv, prefixGraph_adj_of_lt huv]
     have := v.isLt; constructor <;> rintro (h | ⟨h₁, h₂⟩) <;> omega
+
 private lemma prefixGraph_succ_eq_sup_edge {n x y : ℕ} (hxy : x < y) (hy : y < n) :
     prefixGraph n x (y + 1) = prefixGraph n x y ⊔ edge ⟨x, by omega⟩ ⟨y, hy⟩ :=
   ext_of_lt fun {a b} hab ↦ by
@@ -955,11 +1007,13 @@ theorem isOrderedSaturated_pathGraph_two_bot (n : ℕ) :
       fun i hi ↦ by have hi0 : i = 0 := by omega
                     subst hi0; simp [edge_adj, ne_of_lt hab]⟩
   exact (lt_or_gt_of_ne hne).elim hcopy_lt fun hvu ↦ edge_comm u v ▸ hcopy_lt hvu
+
 /-- For the 2-vertex monotone edge `pathGraph 2`, `orderedSat n (pathGraph 2) = 0` for all `n`. -/
 @[simp] theorem orderedSat_pathGraph_two (n : ℕ) : orderedSat n (pathGraph 2) = 0 := by
   classical
   exact Nat.eq_zero_of_le_zero ((orderedSat_le_of_isOrderedSaturated
     (isOrderedSaturated_pathGraph_two_bot n)).trans (by simp))
+
 /-- For the 2-vertex monotone edge `pathGraph 2`, `orderedSsat n (pathGraph 2) = 0` for all `n`. -/
 @[simp] theorem orderedSsat_pathGraph_two (n : ℕ) : orderedSsat n (pathGraph 2) = 0 :=
   Nat.eq_zero_of_le_zero ((orderedSsat_le_orderedSat_of_ne_bot pathGraph_two_ne_bot).trans_eq
@@ -967,12 +1021,15 @@ theorem isOrderedSaturated_pathGraph_two_bot (n : ℕ) :
 
 /-- The 3-vertex ordered arch graph on `Fin 3` with sole edge `{0, 2}` and isolated vertex `1`. -/
 def orderedArchGraph : SimpleGraph (Fin 3) := edge 0 2
+
 theorem orderedArchGraph_def : orderedArchGraph = edge 0 2 := rfl
+
 @[simp, grind =] theorem orderedArchGraph_adj {u v : Fin 3} :
     orderedArchGraph.Adj u v ↔ (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 0) := by
   rw [orderedArchGraph_def, edge_adj]; refine ⟨fun h ↦ h.1, ?_⟩
   rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> [exact ⟨.inl ⟨rfl, rfl⟩, by omega⟩;
     exact ⟨.inr ⟨rfl, rfl⟩, by omega⟩]
+
 /-- `orderedArchGraph` has an edge `{0, 2}` and is therefore nonempty. -/
 theorem orderedArchGraph_ne_bot : orderedArchGraph ≠ ⊥ := fun h ↦ by
   have hadj : orderedArchGraph.Adj 0 2 := orderedArchGraph_adj.mpr (.inl ⟨rfl, rfl⟩)
@@ -1017,10 +1074,12 @@ theorem isOrderedSaturated_orderedArchGraph_iff {n : ℕ} {H : SimpleGraph (Fin 
   · rintro rfl; refine ⟨le_rfl, fun u v hne hnadj ↦ by_contra fun hnot ↦ ?_⟩
     exact not_lt_of_ge (orderedArchGraph_orderedFree_iff_le_pathGraph.mp (orderedFree_iff.mpr hnot))
       ((pathGraph n).lt_sup_edge u v hne hnadj)
+
 /-- Every monotone path `pathGraph n` is ordered `orderedArchGraph`-saturated. -/
 theorem isOrderedSaturated_orderedArchGraph_pathGraph (n : ℕ) :
     orderedArchGraph.IsOrderedSaturated (pathGraph n) :=
   isOrderedSaturated_orderedArchGraph_iff.mpr rfl
+
 /-- For `n ≥ 1`, `orderedSat n orderedArchGraph = n - 1` (uniquely realized by `pathGraph n`). -/
 theorem orderedSat_orderedArchGraph {n : ℕ} (hn : 1 ≤ n) :
     orderedSat n orderedArchGraph = n - 1 := by
@@ -1029,6 +1088,7 @@ theorem orderedSat_orderedArchGraph {n : ℕ} (hn : 1 ≤ n) :
     (orderedSatSet_nonempty_of_ne_bot (n := m + 1) orderedArchGraph_ne_bot)
   have hEq : H = pathGraph (m + 1) := isOrderedSaturated_orderedArchGraph_iff.mp hSat
   subst hEq; rw [← hcard]; convert card_edgeFinset_pathGraph (m + 1)
+
 /-- The ordered saturation number of `orderedArchGraph` grows linearly: `Θ(n)`. -/
 theorem isTheta_id_orderedSat_orderedArchGraph :
     (fun n : ℕ ↦ (orderedSat n orderedArchGraph : ℝ)) =Θ[atTop] (fun n : ℕ ↦ (n : ℝ)) := by
@@ -1050,6 +1110,7 @@ def orderedArchGraphIsoTopSumBot :
 /-- Unordered contrast: the edgeless graph `⊥` avoids unordered copies of `orderedArchGraph`. -/
 theorem orderedArchGraph_free_bot (n : ℕ) : orderedArchGraph.Free (⊥ : SimpleGraph (Fin n)) :=
   free_bot orderedArchGraph_ne_bot
+
 /-- Unordered contrast: for `n ≥ 3`, adjoining any edge `{u, v}` (`u ≠ v`) to `⊥` on `Fin n`
 creates an unordered copy of `orderedArchGraph`. -/
 theorem orderedArchGraph_isContained_bot_sup_edge_of_three_le {n : ℕ} (hn : 3 ≤ n)

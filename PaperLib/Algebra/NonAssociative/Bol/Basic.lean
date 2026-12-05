@@ -111,18 +111,23 @@ variable {mul : T →ₗ[R] T →ₗ[R] T} {tri : T →ₗ[R] T →ₗ[R] T →�
 /-- Polarized skew-symmetry `mul x y + mul y x = 0` in a left Bol algebra. -/
 theorem mul_add_swap (h : IsLeftBol mul tri) (x y : T) : mul x y + mul y x = 0 :=
   mul_add_swap_of_self h.mul_self x y
+
 /-- Skew-symmetry `mul x y = -mul y x` of the binary product in a left Bol algebra. -/
 theorem mul_skew (h : IsLeftBol mul tri) (x y : T) : mul x y = -mul y x :=
   mul_skew_of_self h.mul_self x y
+
 /-- Left diagonal vanishing `tri x x z = 0` in a left Bol algebra. -/
 theorem tri_self_left (h : IsLeftBol mul tri) (x z : T) : tri x x z = 0 :=
   h.toIsLieTripleSystem.1 x z
+
 /-- Skew-symmetry in the first two arguments of `tri` in a left Bol algebra. -/
 theorem tri_skew_left (h : IsLeftBol mul tri) (x y z : T) : tri y x z = -tri x y z :=
   h.toIsLieTripleSystem.swap_left x y z
+
 /-- Cyclic Jacobi identity for `tri` in a left Bol algebra. -/
 theorem tri_cycle (h : IsLeftBol mul tri) (x y z : T) :
     tri x y z + tri y z x + tri z x y = 0 := h.toIsLieTripleSystem.2.1 x y z
+
 /-- Left derivation law for `tri` in a left Bol algebra. -/
 theorem tri_deriv (h : IsLeftBol mul tri) (u v x y z : T) :
     tri u v (tri x y z) = tri (tri u v x) y z + tri x (tri u v y) z + tri x y (tri u v z) :=
@@ -242,6 +247,7 @@ theorem IsRightBol.tri_skew_right {mul : T →ₗ[R] T →ₗ[R] T}
 /-- Definitional unfolding of `PaperLib.LinearMap.rightBolOppTri`. -/
 theorem rightBolOppTri_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (z x y : T) :
     rightBolOppTri tri z x y = -tri x y z := rfl
+
 /-- Pointwise evaluation of `PaperLib.LinearMap.rightBolOppTri`. -/
 @[simp, grind =] theorem rightBolOppTri_apply (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (z x y : T) :
     rightBolOppTri tri z x y = -tri x y z := rfl
@@ -278,9 +284,11 @@ theorem isRightBol_opp_iff_isLeftBol (mul : T →ₗ[R] T →ₗ[R] T)
 /-- Left multiplication operator `L(u, v) : w ↦ tri u v w` on a ternary module. -/
 @[expose] def ltsLeftMul (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) :
     T →ₗ[R] T →ₗ[R] Module.End R T := tri
+
 /-- Definitional unfolding of `PaperLib.LinearMap.ltsLeftMul`. -/
 theorem ltsLeftMul_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v : T) :
     ltsLeftMul tri u v = tri u v := rfl
+
 /-- Pointwise evaluation of `PaperLib.LinearMap.ltsLeftMul`. -/
 @[simp, grind =] theorem ltsLeftMul_apply (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v w : T) :
     ltsLeftMul tri u v w = tri u v w := rfl
@@ -290,12 +298,14 @@ theorem ltsLeftMul_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v : T) :
   toFun w := tri w u v
   map_add' _ _ := by simp only [map_add, _root_.LinearMap.add_apply]
   map_smul' _ _ := by simp only [map_smul, _root_.LinearMap.smul_apply, RingHom.id_apply]
+
 /-- Definitional unfolding of `PaperLib.LinearMap.ltsRightMul`. -/
 theorem ltsRightMul_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v : T) :
     ltsRightMul tri u v =
       { toFun := fun w ↦ tri w u v
         map_add' := fun _ _ ↦ by simp
         map_smul' := fun _ _ ↦ by simp } := rfl
+
 /-- Pointwise evaluation of `PaperLib.LinearMap.ltsRightMul`. -/
 @[simp, grind =] theorem ltsRightMul_apply (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v w : T) :
     ltsRightMul tri u v w = tri w u v := rfl
@@ -304,9 +314,11 @@ theorem ltsRightMul_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (u v : T) 
 @[expose] def bolR (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (mul : T →ₗ[R] T →ₗ[R] T) (w chi : T) :
     Module.End R T :=
   ltsRightMul tri w chi - (rightMul mul chi).comp (rightMul mul w)
+
 /-- Definitional unfolding of `PaperLib.LinearMap.bolR`. -/
 theorem bolR_def (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (mul : T →ₗ[R] T →ₗ[R] T) (w chi : T) :
     bolR tri mul w chi = ltsRightMul tri w chi - (rightMul mul chi).comp (rightMul mul w) := rfl
+
 /-- Pointwise evaluation of `PaperLib.LinearMap.bolR`. -/
 @[simp, grind =] theorem bolR_apply (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (mul : T →ₗ[R] T →ₗ[R] T)
     (w chi x : T) : bolR tri mul w chi x = tri x w chi - mul (mul x w) chi := rfl
@@ -345,10 +357,12 @@ attribute [coe] LeftBolHom.toLinearMap
 /-- Coercion from `LeftBolHom` to `LinearMap`. -/
 instance instCoeToLinearMap : CoeOut (LeftBolHom mul₁ tri₁ mul₂ tri₂) (T₁ →ₗ[R] T₂) :=
   ⟨LeftBolHom.toLinearMap⟩
+
 /-- `FunLike` instance on `LeftBolHom`. -/
 instance instFunLike : FunLike (LeftBolHom mul₁ tri₁ mul₂ tri₂) T₁ T₂ where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact _root_.LinearMap.ext (congrFun h)
+
 /-- `LinearMapClass` instance on `LeftBolHom`. -/
 instance instLinearMapClass :
     LinearMapClass (LeftBolHom mul₁ tri₁ mul₂ tri₂) R T₁ T₂ where
@@ -356,42 +370,62 @@ instance instLinearMapClass :
   map_smulₛₗ f r x := f.toLinearMap.map_smul r x
 
 @[simp] theorem toFun_eq_coe (f : LeftBolHom mul₁ tri₁ mul₂ tri₂) : f.toFun = ⇑f := rfl
+
 @[simp, norm_cast] theorem coe_toLinearMap (f : LeftBolHom mul₁ tri₁ mul₂ tri₂) :
     ⇑(f : T₁ →ₗ[R] T₂) = f := rfl
+
 @[simp] theorem mk_apply (f : T₁ →ₗ[R] T₂) (hm ht) (x : T₁) :
     (⟨f, hm, ht⟩ : LeftBolHom mul₁ tri₁ mul₂ tri₂) x = f x := rfl
+
 @[simp] theorem toLinearMap_mk (f : T₁ →ₗ[R] T₂) (hm ht) :
     ((⟨f, hm, ht⟩ : LeftBolHom mul₁ tri₁ mul₂ tri₂) : T₁ →ₗ[R] T₂) = f := rfl
+
 @[simp, grind =] theorem map_mul (f : LeftBolHom mul₁ tri₁ mul₂ tri₂) (x y : T₁) :
     f (mul₁ x y) = mul₂ (f x) (f y) := f.map_mul' x y
+
 @[simp, grind =] theorem map_tri (f : LeftBolHom mul₁ tri₁ mul₂ tri₂) (x y z : T₁) :
     f (tri₁ x y z) = tri₂ (f x) (f y) (f z) := f.map_tri' x y z
+
 @[ext] theorem ext {f g : LeftBolHom mul₁ tri₁ mul₂ tri₂} (h : ∀ x : T₁, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 /-- Identity `LeftBolHom`. -/
 @[expose] def id : LeftBolHom mul₁ tri₁ mul₁ tri₁ :=
   ⟨_root_.LinearMap.id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 @[simp, norm_cast] theorem coe_id : ⇑(id : LeftBolHom mul₁ tri₁ mul₁ tri₁) = _root_.id := rfl
+
 theorem id_apply (x : T₁) : (id : LeftBolHom mul₁ tri₁ mul₁ tri₁) x = x := rfl
+
 @[simp] theorem toLinearMap_id :
     ((id : LeftBolHom mul₁ tri₁ mul₁ tri₁) : T₁ →ₗ[R] T₁) = _root_.LinearMap.id := rfl
+
 instance instZero : Zero (LeftBolHom mul₁ tri₁ mul₂ tri₂) :=
   ⟨⟨0, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩⟩
+
 @[simp] theorem zero_apply (x : T₁) : (0 : LeftBolHom mul₁ tri₁ mul₂ tri₂) x = 0 := rfl
+
 instance instInhabited : Inhabited (LeftBolHom mul₁ tri₁ mul₂ tri₂) := ⟨0⟩
+
 /-- Composition of `LeftBolHom`s. -/
 @[expose] def comp (f : LeftBolHom mul₂ tri₂ mul₃ tri₃) (g : LeftBolHom mul₁ tri₁ mul₂ tri₂) :
     LeftBolHom mul₁ tri₁ mul₃ tri₃ :=
   ⟨f.toLinearMap.comp g.toLinearMap, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 @[simp, norm_cast] theorem coe_comp (f : LeftBolHom mul₂ tri₂ mul₃ tri₃)
     (g : LeftBolHom mul₁ tri₁ mul₂ tri₂) : ⇑(f.comp g) = f ∘ g := rfl
+
 theorem comp_apply (f : LeftBolHom mul₂ tri₂ mul₃ tri₃) (g : LeftBolHom mul₁ tri₁ mul₂ tri₂)
     (x : T₁) : f.comp g x = f (g x) := rfl
+
 @[simp] theorem toLinearMap_comp (f : LeftBolHom mul₂ tri₂ mul₃ tri₃)
     (g : LeftBolHom mul₁ tri₁ mul₂ tri₂) :
     (f.comp g : T₁ →ₗ[R] T₃) = (f : T₂ →ₗ[R] T₃).comp (g : T₁ →ₗ[R] T₂) := rfl
+
 @[simp] theorem comp_id (f : LeftBolHom mul₁ tri₁ mul₂ tri₂) : f.comp id = f := rfl
+
 @[simp] theorem id_comp (f : LeftBolHom mul₁ tri₁ mul₂ tri₂) : id.comp f = f := rfl
+
 theorem comp_assoc (f : LeftBolHom mul₃ tri₃ mul₄ tri₄) (g : LeftBolHom mul₂ tri₂ mul₃ tri₃)
     (h : LeftBolHom mul₁ tri₁ mul₂ tri₂) : (f.comp g).comp h = f.comp (g.comp h) := rfl
 
@@ -421,6 +455,7 @@ attribute [coe] LeftBolEquiv.toLinearEquiv
 instance instCoeToLinearEquiv :
     CoeOut (LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (T₁ ≃ₗ[R] T₂) :=
   ⟨LeftBolEquiv.toLinearEquiv⟩
+
 instance instEquivLike : EquivLike (LeftBolEquiv mul₁ tri₁ mul₂ tri₂) T₁ T₂ where
   coe e := e.toFun
   inv e := e.invFun
@@ -428,34 +463,47 @@ instance instEquivLike : EquivLike (LeftBolEquiv mul₁ tri₁ mul₂ tri₂) T�
   right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by
     cases e₁; cases e₂; congr; exact LinearEquiv.ext (congrFun h₁)
+
 instance instLinearEquivClass :
     LinearEquivClass (LeftBolEquiv mul₁ tri₁ mul₂ tri₂) R T₁ T₂ where
   map_add e x y := e.toLinearEquiv.map_add x y
   map_smulₛₗ e r x := e.toLinearEquiv.map_smul r x
 
 @[simp] theorem toFun_eq_coe (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) : e.toFun = ⇑e := rfl
+
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) :
     ⇑(e : T₁ ≃ₗ[R] T₂) = e := rfl
+
 @[simp] theorem coe_toLeftBolHom (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) :
     ⇑e.toLeftBolHom = e := rfl
+
 theorem toLeftBolHom_apply (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (x : T₁) :
     e.toLeftBolHom x = e x := rfl
+
 @[simp] theorem mk_apply (e : T₁ ≃ₗ[R] T₂) (hm ht) (x : T₁) :
     (⟨e, hm, ht⟩ : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) x = e x := rfl
+
 @[simp, grind =] theorem map_mul (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (x y : T₁) :
     e (mul₁ x y) = mul₂ (e x) (e y) := e.map_mul' x y
+
 @[simp, grind =] theorem map_tri (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (x y z : T₁) :
     e (tri₁ x y z) = tri₂ (e x) (e y) (e z) := e.map_tri' x y z
+
 @[ext] theorem ext {e₁ e₂ : LeftBolEquiv mul₁ tri₁ mul₂ tri₂} (h : ∀ x : T₁, e₁ x = e₂ x) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 /-- Identity `LeftBolEquiv`. -/
 @[expose] def refl : LeftBolEquiv mul₁ tri₁ mul₁ tri₁ :=
   ⟨LinearEquiv.refl R T₁, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Alias for `LeftBolEquiv.refl`. -/
 abbrev id : LeftBolEquiv mul₁ tri₁ mul₁ tri₁ := refl
+
 @[simp] theorem refl_apply (x : T₁) : (refl : LeftBolEquiv mul₁ tri₁ mul₁ tri₁) x = x := rfl
+
 @[simp] theorem toLeftBolHom_refl :
     (refl : LeftBolEquiv mul₁ tri₁ mul₁ tri₁).toLeftBolHom = LeftBolHom.id := rfl
+
 instance instInhabited : Inhabited (LeftBolEquiv mul₁ tri₁ mul₁ tri₁) := ⟨refl⟩
 
 /-- Inverse of a `LeftBolEquiv`. -/
@@ -482,24 +530,33 @@ instance instInhabited : Inhabited (LeftBolEquiv mul₁ tri₁ mul₁ tri₁) :=
 
 @[simp] theorem symm_apply_apply (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (x : T₁) :
     e.symm (e x) = x := e.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (x : T₂) :
     e (e.symm x) = x := e.toLinearEquiv.apply_symm_apply x
+
 @[simp] theorem toLinearEquiv_symm (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) :
     (e.symm : T₂ ≃ₗ[R] T₁) = (e : T₁ ≃ₗ[R] T₂).symm := rfl
+
 theorem symm_apply (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) (x : T₂) :
     e.symm x = e.toLinearEquiv.symm x := rfl
+
 @[simp] theorem symm_symm (e : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl : LeftBolEquiv mul₁ tri₁ mul₁ tri₁).symm = refl := rfl
+
 /-- Composition of `LeftBolEquiv`s (diagrammatic order `trans`). -/
 @[expose, trans] def trans (e₁ : LeftBolEquiv mul₁ tri₁ mul₂ tri₂)
     (e₂ : LeftBolEquiv mul₂ tri₂ mul₃ tri₃) : LeftBolEquiv mul₁ tri₁ mul₃ tri₃ :=
   ⟨e₁.toLinearEquiv.trans e₂.toLinearEquiv, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 /-- Composition of `LeftBolEquiv`s (functional order `comp`). -/
 abbrev comp (e₂ : LeftBolEquiv mul₂ tri₂ mul₃ tri₃)
     (e₁ : LeftBolEquiv mul₁ tri₁ mul₂ tri₂) : LeftBolEquiv mul₁ tri₁ mul₃ tri₃ :=
   trans e₁ e₂
+
 @[simp] theorem trans_apply (e₁ : LeftBolEquiv mul₁ tri₁ mul₂ tri₂)
     (e₂ : LeftBolEquiv mul₂ tri₂ mul₃ tri₃) (x : T₁) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 @[simp] theorem toLeftBolHom_trans (e₁ : LeftBolEquiv mul₁ tri₁ mul₂ tri₂)
     (e₂ : LeftBolEquiv mul₂ tri₂ mul₃ tri₃) :
     (e₁.trans e₂).toLeftBolHom = e₂.toLeftBolHom.comp e₁.toLeftBolHom := rfl
@@ -592,10 +649,13 @@ variable {R T : Type*} [CommRing R] [AddCommGroup T] [Module R T]
 /-- Associativity of a bilinear form `b` with respect to `mul`: `b (mul x y) z = b x (mul y z)`. -/
 @[expose] def IsMulAssociative (b : BilinForm R T) (mul : T →ₗ[R] T →ₗ[R] T) : Prop :=
   ∀ x y z : T, b (mul x y) z = b x (mul y z)
+
 theorem isMulAssociative_def (b : BilinForm R T) (mul : T →ₗ[R] T →ₗ[R] T) :
     IsMulAssociative b mul ↔ ∀ x y z : T, b (mul x y) z = b x (mul y z) := Iff.rfl
+
 @[grind =] theorem isMulAssociative_iff (b : BilinForm R T) (mul : T →ₗ[R] T →ₗ[R] T) :
     IsMulAssociative b mul ↔ ∀ x y z : T, b (mul x y) z = b x (mul y z) := Iff.rfl
+
 /-- For a skew product `mul`, an associative form satisfies `b (mul x y) z = -b y (mul x z)`. -/
 theorem IsMulAssociative.apply_skew {b : BilinForm R T} {mul : T →ₗ[R] T →ₗ[R] T}
     (hb : IsMulAssociative b mul) (hmul : ∀ x y : T, mul x y = -mul y x) (x y z : T) :
@@ -605,8 +665,10 @@ theorem IsMulAssociative.apply_skew {b : BilinForm R T} {mul : T →ₗ[R] T →
 /-- Right-invariance of `b` with respect to `tri`: `b (tri x y z) u = b (tri z u x) y`. -/
 @[expose] def IsRightInvariant (b : BilinForm R T) (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) : Prop :=
   ∀ x y z u : T, b (tri x y z) u = b (tri z u x) y
+
 theorem isRightInvariant_def (b : BilinForm R T) (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) :
     IsRightInvariant b tri ↔ ∀ x y z u : T, b (tri x y z) u = b (tri z u x) y := Iff.rfl
+
 @[grind =] theorem isRightInvariant_iff (b : BilinForm R T)
     (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) :
     IsRightInvariant b tri ↔ ∀ x y z u : T, b (tri x y z) u = b (tri z u x) y := Iff.rfl
@@ -614,8 +676,10 @@ theorem isRightInvariant_def (b : BilinForm R T) (tri : T →ₗ[R] T →ₗ[R] 
 /-- Left-invariance of `b` with respect to `tri`: `b (tri x y z) u = -b z (tri x y u)`. -/
 @[expose] def IsLeftInvariant (b : BilinForm R T) (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) : Prop :=
   ∀ x y z u : T, b (tri x y z) u = -b z (tri x y u)
+
 theorem isLeftInvariant_def (b : BilinForm R T) (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) :
     IsLeftInvariant b tri ↔ ∀ x y z u : T, b (tri x y z) u = -b z (tri x y u) := Iff.rfl
+
 @[grind =] theorem isLeftInvariant_iff (b : BilinForm R T)
     (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) :
     IsLeftInvariant b tri ↔ ∀ x y z u : T, b (tri x y z) u = -b z (tri x y u) := Iff.rfl
@@ -701,6 +765,7 @@ theorem isQuadraticBol_def (mul : T →ₗ[R] T →ₗ[R] T) (tri : T →ₗ[R] 
       b.IsSymm ∧ b.Nondegenerate ∧ IsMulAssociative b mul ∧ IsRightInvariant b tri :=
   ⟨fun h ↦ ⟨h.isSymm, h.nondegenerate, h.mul_assoc, h.tri_rightInv⟩,
    fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
+
 @[grind =] theorem isQuadraticBol_iff (mul : T →ₗ[R] T →ₗ[R] T)
     (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (b : BilinForm R T) :
     IsQuadraticBol mul tri b ↔
@@ -777,6 +842,7 @@ variable (R : Type*) [CommRing R]
 
 theorem euclideanLtsTri_def (u v w : Fin 2 → R) :
     euclideanLtsTri R u v w = (u 0 * v 1 - u 1 * v 0) • ![-w 1, w 0] := rfl
+
 @[simp, grind =] theorem euclideanLtsTri_apply (u v w : Fin 2 → R) :
     euclideanLtsTri R u v w = (u 0 * v 1 - u 1 * v 0) • ![-w 1, w 0] := rfl
 
@@ -790,6 +856,7 @@ theorem euclideanLtsTri_def (u v w : Fin 2 → R) :
 
 theorem euclideanDotForm_def (x y : Fin 2 → R) :
     euclideanDotForm R x y = x 0 * y 0 + x 1 * y 1 := rfl
+
 @[simp, grind =] theorem euclideanDotForm_apply (x y : Fin 2 → R) :
     euclideanDotForm R x y = x 0 * y 0 + x 1 * y 1 := rfl
 

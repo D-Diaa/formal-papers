@@ -67,19 +67,23 @@ variable (X : _root_.SSet.{u}) {k V : Type u} [CommRing k] [AddCommGroup V] [Mod
 def cochainEval (σ : X _⦋n⦌) (φ : (cochainComplex X k V).X n) : V :=
   ConcreteCategory.hom (X := (X.chainComplex (ModuleCat.of k k)).X n) (Y := ModuleCat.of k V) φ
     (X.ιChainComplex (R := ModuleCat.of k k) σ (1 : k))
+
 /-- Definitional characterization of `PaperLib.SSet.cochainEval`. -/
 theorem cochainEval_def (σ : X _⦋n⦌) (φ : (cochainComplex X k V).X n) : cochainEval X σ φ =
     ConcreteCategory.hom (X := (X.chainComplex (ModuleCat.of k k)).X n) (Y := ModuleCat.of k V) φ
       (X.ιChainComplex (R := ModuleCat.of k k) σ (1 : k)) := by rfl
+
 variable (k) in
 /-- Reconstructs a simplicial `n`-cochain in `C^n(X; V)` from its values `X_n → V`. -/
 def mkCochain (f : X _⦋n⦌ → V) : (cochainComplex X k V).X n :=
   Cofan.IsColimit.desc (X.isColimitChainComplexXCofan (ModuleCat.of k k) n)
     fun σ ↦ ModuleCat.ofHom (LinearMap.toSpanSingleton k V (f σ))
+
 /-- Definitional characterization of `PaperLib.SSet.mkCochain`. -/
 theorem mkCochain_def (f : X _⦋n⦌ → V) : mkCochain X k f =
     Cofan.IsColimit.desc (X.isColimitChainComplexXCofan (ModuleCat.of k k) n)
       fun σ ↦ ModuleCat.ofHom (LinearMap.toSpanSingleton k V (f σ)) := by rfl
+
 /-- Evaluating `PaperLib.SSet.mkCochain X k f` on an `n`-simplex `σ` recovers `f σ`. -/
 @[simp, grind =] theorem cochainEval_mkCochain (f : X _⦋n⦌ → V) (σ : X _⦋n⦌) :
     cochainEval X σ (mkCochain X k f) = f σ :=
@@ -87,6 +91,7 @@ theorem mkCochain_def (f : X _⦋n⦌ → V) : mkCochain X k f =
     (X.isColimitChainComplexXCofan (ModuleCat.of k k) n)
     (fun σ ↦ ModuleCat.ofHom (LinearMap.toSpanSingleton k V (f σ))) σ) (1 : k)).trans
     (one_smul k (f σ))
+
 variable {X} in
 /-- Two simplicial `n`-cochains in `C^n(X; V)` are equal when they agree on every `n`-simplex. -/
 theorem cochain_ext {φ ψ : (cochainComplex X k V).X n}
@@ -96,21 +101,27 @@ theorem cochain_ext {φ ψ : (cochainComplex X k V).X n}
   let ⟨_, rfl⟩ : ∃ b : (X.chainComplex (ModuleCat.of k k)).X n ⟶ ModuleCat.of k V, ψ = b :=
     ⟨_, rfl⟩
   X.chainComplex_hom_ext fun σ ↦ ModuleCat.hom_ext (LinearMap.ext_ring (h σ))
+
 /-- Evaluating the zero simplicial `n`-cochain on any simplex yields `0`. -/
 @[simp, grind =] theorem cochainEval_zero (σ : X _⦋n⦌) :
     cochainEval X σ (0 : (cochainComplex X k V).X n) = 0 := by rfl
+
 /-- Evaluation of simplicial `n`-cochains is additive. -/
 @[simp, grind =] theorem cochainEval_add (σ : X _⦋n⦌) (φ ψ : (cochainComplex X k V).X n) :
     cochainEval X σ (φ + ψ) = cochainEval X σ φ + cochainEval X σ ψ := by rfl
+
 /-- Evaluation of simplicial `n`-cochains preserves subtraction. -/
 @[simp, grind =] theorem cochainEval_sub (σ : X _⦋n⦌) (φ ψ : (cochainComplex X k V).X n) :
     cochainEval X σ (φ - ψ) = cochainEval X σ φ - cochainEval X σ ψ := by rfl
+
 /-- Evaluation of simplicial `n`-cochains preserves negation. -/
 @[simp, grind =] theorem cochainEval_neg (σ : X _⦋n⦌) (φ : (cochainComplex X k V).X n) :
     cochainEval X σ (-φ) = -cochainEval X σ φ := by rfl
+
 /-- Evaluation of simplicial `n`-cochains preserves scalar multiplication. -/
 @[simp, grind =] theorem cochainEval_smul (σ : X _⦋n⦌) (r : k) (φ : (cochainComplex X k V).X n) :
     cochainEval X σ (r • φ) = r • cochainEval X σ φ := by rfl
+
 /-- Evaluates the simplicial coboundary of an `n`-cochain on an `(n + 1)`-simplex as the
 alternating sum over its `(n + 2)` faces. -/
 theorem cochainEval_d (τ : X _⦋n + 1⦌) (φ : (cochainComplex X k V).X n) :
@@ -121,6 +132,7 @@ theorem cochainEval_d (τ : X _⦋n + 1⦌) (φ : (cochainComplex X k V).X n) :
   rw [cochainEval, TauCeti.ChainComplex.linearYonedaObj_d_apply, ha,
     ← ConcreteCategory.comp_apply, _root_.SSet.ιChainComplex_d_assoc]
   simp [cochainEval, Preadditive.sum_comp]
+
 /-- Evaluates the pullback of a simplicial `n`-cochain along `f : X ⟶ Y` on an `n`-simplex `σ` by
 evaluating on `f_n(σ)`. -/
 theorem cochainEval_cochainComplexMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) (σ : X _⦋n⦌)
@@ -131,6 +143,7 @@ theorem cochainEval_cochainComplexMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) (σ : 
     ⟨_, rfl⟩
   rw [cochainEval, _root_.SSet.cochainComplexMap_f_apply, ha, ← ConcreteCategory.comp_apply,
     _root_.SSet.ι_chainComplexMap_f_assoc, ConcreteCategory.comp_apply]; rfl
+
 /-- Evaluating the constant `0`-cochain with value `v` on any vertex `σ` returns `v`. -/
 @[simp, grind =] theorem cochainEval_constCochain (v : V) (σ : X _⦋0⦌) :
     cochainEval X σ (X.constCochain (ModuleCat.ofHom (LinearMap.toSpanSingleton k V v)) :
@@ -153,57 +166,69 @@ variable (X : _root_.SSet.{u}) {k V : Type u} [SeminormedCommRing k] [Seminormed
 /-- Uniform boundedness of a simplicial `n`-cochain on `n`-simplices. -/
 def IsBoundedCochain (n : ℕ) (φ : (cochainComplex X k V).X n) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ σ : X _⦋n⦌, ‖cochainEval X σ φ‖ ≤ C
+
 /-- Unfolding equivalence for `PaperLib.SSet.IsBoundedCochain`. -/
 @[grind =] theorem isBoundedCochain_iff (n : ℕ) (φ : (cochainComplex X k V).X n) :
     IsBoundedCochain X n φ ↔ ∃ C : ℝ, 0 ≤ C ∧ ∀ σ : X _⦋n⦌, ‖cochainEval X σ φ‖ ≤ C := Iff.rfl
+
 /-- The `ℓ∞`-supremum seminorm `‖φ‖_∞ = sup ({0} ∪ {‖φ(e_σ)‖ : σ ∈ X_n})`. -/
 def cochainSupSeminorm (n : ℕ) (φ : (cochainComplex X k V).X n) : ℝ :=
   sSup (insert 0 (Set.range fun σ : X _⦋n⦌ ↦ ‖cochainEval X σ φ‖))
+
 /-- Definitional characterization of `PaperLib.SSet.cochainSupSeminorm`. -/
 theorem cochainSupSeminorm_def (n : ℕ) (φ : (cochainComplex X k V).X n) :
     cochainSupSeminorm X n φ =
       sSup (insert 0 (Set.range fun σ : X _⦋n⦌ ↦ ‖cochainEval X σ φ‖)) := by rfl
+
 /-- The `ℓ∞`-supremum seminorm of any simplicial cochain is nonnegative. -/
 theorem cochainSupSeminorm_nonneg (n : ℕ) (φ : (cochainComplex X k V).X n) :
     0 ≤ cochainSupSeminorm X n φ := by
   by_cases h : BddAbove (insert (0 : ℝ) (Set.range fun σ : X _⦋n⦌ ↦ ‖cochainEval X σ φ‖))
   · exact le_csSup h (Set.mem_insert 0 _)
   · rw [cochainSupSeminorm, Real.sSup_of_not_bddAbove h]
+
 /-- The `ℓ∞`-supremum seminorm of the zero simplicial `n`-cochain is `0`. -/
 @[simp, grind =] theorem cochainSupSeminorm_zero (n : ℕ) :
     cochainSupSeminorm X n (0 : (cochainComplex X k V).X n) = 0 := by
   have hsub : insert (0 : ℝ) (Set.range fun σ : X _⦋n⦌ ↦
       ‖cochainEval X σ (0 : (cochainComplex X k V).X n)‖) = {0} := by ext x; simp [eq_comm]
   rw [cochainSupSeminorm, hsub, csSup_singleton]
+
 /-- The `ℓ∞`-supremum seminorm on simplicial `n`-cochains is invariant under negation. -/
 @[simp, grind =] theorem cochainSupSeminorm_neg (n : ℕ) (φ : (cochainComplex X k V).X n) :
     cochainSupSeminorm X n (-φ) = cochainSupSeminorm X n φ := by simp [cochainSupSeminorm]
+
 /-- Every simplex evaluation of a bounded cochain is bounded in norm by `‖φ‖_∞`. -/
 theorem norm_cochainEval_le_cochainSupSeminorm {n : ℕ} {φ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) (σ : X _⦋n⦌) :
     ‖cochainEval X σ φ‖ ≤ cochainSupSeminorm X n φ :=
   let ⟨C, hC, h⟩ := hφ
   le_csSup ⟨C, by rintro x (rfl | ⟨τ, rfl⟩); exacts [hC, h τ]⟩ (Set.mem_insert_of_mem 0 ⟨σ, rfl⟩)
+
 /-- For a bounded cochain `φ` and `C ≥ 0`, `‖φ‖_∞ ≤ C ↔ ∀ σ, ‖φ(e_σ)‖ ≤ C`. -/
 theorem cochainSupSeminorm_le_iff {n : ℕ} {φ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) {C : ℝ} (hC : 0 ≤ C) :
     cochainSupSeminorm X n φ ≤ C ↔ ∀ σ : X _⦋n⦌, ‖cochainEval X σ φ‖ ≤ C :=
   ⟨fun h σ ↦ (norm_cochainEval_le_cochainSupSeminorm X hφ σ).trans h, fun h ↦
     csSup_le ⟨0, Set.mem_insert 0 _⟩ (by rintro x (rfl | ⟨σ, rfl⟩); exacts [hC, h σ])⟩
+
 /-- The zero simplicial `n`-cochain is bounded. -/
 theorem isBoundedCochain_zero (n : ℕ) :
     IsBoundedCochain X n (0 : (cochainComplex X k V).X n) :=
   ⟨0, le_rfl, fun σ ↦ by rw [cochainEval_zero, norm_zero]⟩
+
 /-- Bounded simplicial `n`-cochains are closed under negation. -/
 theorem isBoundedCochain_neg {n : ℕ} {φ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) : IsBoundedCochain X n (-φ) :=
   let ⟨C, hC, h⟩ := hφ; ⟨C, hC, fun σ ↦ by simpa using h σ⟩
+
 /-- Bounded simplicial `n`-cochains are closed under addition. -/
 theorem isBoundedCochain_add {n : ℕ} {φ ψ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) (hψ : IsBoundedCochain X n ψ) :
     IsBoundedCochain X n (φ + ψ) :=
   let ⟨C₁, hC₁, h₁⟩ := hφ; let ⟨C₂, hC₂, h₂⟩ := hψ
   ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun σ ↦ (norm_add_le _ _).trans (add_le_add (h₁ σ) (h₂ σ))⟩
+
 /-- Triangle inequality for the `ℓ∞`-supremum seminorm on bounded simplicial cochains. -/
 theorem cochainSupSeminorm_add_le {n : ℕ} {φ ψ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) (hψ : IsBoundedCochain X n ψ) :
@@ -212,12 +237,14 @@ theorem cochainSupSeminorm_add_le {n : ℕ} {φ ψ : (cochainComplex X k V).X n}
     (add_nonneg (cochainSupSeminorm_nonneg X n φ) (cochainSupSeminorm_nonneg X n ψ))).2 fun σ ↦
     (norm_add_le _ _).trans (add_le_add (norm_cochainEval_le_cochainSupSeminorm X hφ σ)
       (norm_cochainEval_le_cochainSupSeminorm X hψ σ))
+
 private lemma norm_alternatingFaceSum_le {n : ℕ} {φ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) (τ : X _⦋n + 1⦌) :
     ‖∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • cochainEval X (X.δ i τ) φ‖ ≤
       (n + 2 : ℝ) * cochainSupSeminorm X n φ :=
   (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ (norm_neg_one_pow_zsmul i.val _).trans_le
     (norm_cochainEval_le_cochainSupSeminorm X hφ (X.δ i τ))).trans_eq (by simp [Nat.cast_add]))
+
 /-- The simplicial coboundary preserves boundedness of cochains. -/
 theorem isBoundedCochain_d (n : ℕ) {φ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) :
@@ -225,6 +252,7 @@ theorem isBoundedCochain_d (n : ℕ) {φ : (cochainComplex X k V).X n}
   ⟨(n + 2 : ℝ) * cochainSupSeminorm X n φ,
     mul_nonneg (by positivity) (cochainSupSeminorm_nonneg X n φ),
     fun τ ↦ by rw [cochainEval_d]; exact norm_alternatingFaceSum_le X hφ τ⟩
+
 /-- Operator bound `‖δ^n φ‖_∞ ≤ (n + 2) ‖φ‖_∞` for the simplicial coboundary. -/
 theorem cochainSupSeminorm_d_le (n : ℕ) {φ : (cochainComplex X k V).X n}
     (hφ : IsBoundedCochain X n φ) :
@@ -233,6 +261,7 @@ theorem cochainSupSeminorm_d_le (n : ℕ) {φ : (cochainComplex X k V).X n}
   (cochainSupSeminorm_le_iff X (isBoundedCochain_d X n hφ)
     (mul_nonneg (by positivity) (cochainSupSeminorm_nonneg X n φ))).2 fun τ ↦ by
     rw [cochainEval_d]; exact norm_alternatingFaceSum_le X hφ τ
+
 /-- Pulling back a bounded cochain along a morphism of simplicial sets preserves boundedness. -/
 theorem isBoundedCochain_cochainComplexMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) (n : ℕ)
     {φ : (cochainComplex Y k V).X n} (hφ : IsBoundedCochain Y n φ) : IsBoundedCochain X n
@@ -240,6 +269,7 @@ theorem isBoundedCochain_cochainComplexMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) (
         f).f n φ) :=
   ⟨cochainSupSeminorm Y n φ, cochainSupSeminorm_nonneg Y n φ, fun σ ↦ by
     rw [cochainEval_cochainComplexMap]; exact norm_cochainEval_le_cochainSupSeminorm Y hφ _⟩
+
 /-- Pulling back a bounded cochain along a morphism of simplicial sets is `1`-Lipschitz. -/
 theorem cochainSupSeminorm_cochainComplexMap_le {Y : _root_.SSet.{u}} (f : X ⟶ Y) (n : ℕ)
     {φ : (cochainComplex Y k V).X n} (hφ : IsBoundedCochain Y n φ) : cochainSupSeminorm X n
@@ -248,6 +278,7 @@ theorem cochainSupSeminorm_cochainComplexMap_le {Y : _root_.SSet.{u}} (f : X ⟶
   (cochainSupSeminorm_le_iff X (isBoundedCochain_cochainComplexMap X f n hφ)
     (cochainSupSeminorm_nonneg Y n φ)).2 fun σ ↦ by
     rw [cochainEval_cochainComplexMap]; exact norm_cochainEval_le_cochainSupSeminorm Y hφ _
+
 /-- When `X_n` has a unique `n`-simplex, `‖φ‖_∞` equals the norm of evaluation at that simplex. -/
 theorem cochainSupSeminorm_eq_norm_of_unique (n : ℕ) [Unique (X _⦋n⦌)]
     (φ : (cochainComplex X k V).X n) :
@@ -267,10 +298,12 @@ def boundedCochainSubmodule (n : ℕ) : Submodule k ((cochainComplex X k V).X n)
   add_mem' {_ _} hφ hψ := isBoundedCochain_add X hφ hψ
   smul_mem' r φ := fun ⟨C, hC, h⟩ ↦ ⟨‖r‖ * C, mul_nonneg (norm_nonneg r) hC, fun σ ↦
     (norm_smul_le r (cochainEval X σ φ)).trans (mul_le_mul_of_nonneg_left (h σ) (norm_nonneg r))⟩
+
 /-- Membership in `PaperLib.SSet.boundedCochainSubmodule` is equivalent to
 `PaperLib.SSet.IsBoundedCochain`. -/
 @[simp, grind =] theorem mem_boundedCochainSubmodule {n : ℕ} {φ : (cochainComplex X k V).X n} :
     φ ∈ boundedCochainSubmodule X k V n ↔ IsBoundedCochain X n φ := Iff.rfl
+
 /-- The cochain complex `C_b^•(X; V)` of bounded simplicial cochains of `X`. -/
 @[expose] def boundedCochainComplex : CochainComplex (ModuleCat.{u} k) ℕ where
   X n := ModuleCat.of k (boundedCochainSubmodule X k V n)
@@ -287,30 +320,37 @@ def boundedCochainSubmodule (n : ℕ) : Submodule k ((cochainComplex X k V).X n)
     ext φ; change ((cochainComplex X k V).d i j).hom φ.1 = 0
     rw [(cochainComplex X k V).shape i j hij]; rfl
   d_comp_d' i j l _ _ := by ext φ; exact (cochainComplex X k V).d_comp_d_apply i j l φ.1
+
 /-- The degreewise monomorphic cochain inclusion `ι : C_b^•(X; V) ↪ C^•(X; V)`. -/
 def boundedCochainInclusion : boundedCochainComplex X k V ⟶ cochainComplex X k V where
   f n := ModuleCat.ofHom (X := (boundedCochainComplex X k V).X n) (Y := (cochainComplex X k V).X n)
     (boundedCochainSubmodule X k V n).subtype
   comm' _ _ _ := rfl
+
 /-- Applying the degree-`n` component of `PaperLib.SSet.boundedCochainInclusion` returns the
 underlying simplicial cochain. -/
 @[simp, grind =] theorem boundedCochainInclusion_f_apply (n : ℕ)
     (φ : (boundedCochainComplex X k V).X n) :
     (boundedCochainInclusion X k V).f n φ = φ.1 := by rfl
+
 /-- The underlying cochain of the differential in `PaperLib.SSet.boundedCochainComplex` agrees with
 the differential in `PaperLib.SSet.cochainComplex`. -/
 @[simp, grind =] theorem boundedCochainComplex_d_val (i j : ℕ)
     (φ : (boundedCochainComplex X k V).X i) :
     ((boundedCochainComplex X k V).d i j φ).1 = (cochainComplex X k V).d i j φ.1 := rfl
+
 /-- Every degreewise component of `PaperLib.SSet.boundedCochainInclusion` is a monomorphism. -/
 instance mono_boundedCochainInclusion_f (n : ℕ) : Mono ((boundedCochainInclusion X k V).f n) :=
   (ModuleCat.mono_iff_injective _).2 fun _ _ hxy ↦ Subtype.ext hxy
+
 /-- Bounded simplicial cohomology `H_b^n(X; V) := H^n(C_b^•(X; V))` as a `k`-module. -/
 abbrev boundedCohomology (n : ℕ) : ModuleCat.{u} k := (boundedCochainComplex X k V).homology n
+
 /-- The canonical comparison homomorphism `c^n : H_b^n(X; V) ⟶ H^n(X; V)`. -/
 def boundedCohomologyComparison (n : ℕ) :
     boundedCohomology X k V n ⟶ (cochainComplex X k V).homology n :=
   HomologicalComplex.homologyMap (boundedCochainInclusion X k V) n
+
 /-- Definitional characterization of `PaperLib.SSet.boundedCohomologyComparison`. -/
 theorem boundedCohomologyComparison_def (n : ℕ) : boundedCohomologyComparison X k V n =
     HomologicalComplex.homologyMap (boundedCochainInclusion X k V) n := by rfl
@@ -324,16 +364,19 @@ def boundedCohomologySeminorm {n : ℕ} (α : boundedCohomology X k V n) : ℝ :
   ⨅ z : {z : (boundedCochainComplex X k V).cycles n //
       (boundedCochainComplex X k V).homologyπ n z = α},
     cochainSupSeminorm X n ((boundedCochainComplex X k V).iCycles n z.1).1
+
 /-- Definitional characterization of `PaperLib.SSet.boundedCohomologySeminorm`. -/
 theorem boundedCohomologySeminorm_def {n : ℕ} (α : boundedCohomology X k V n) :
     boundedCohomologySeminorm X α = ⨅ z : {z : (boundedCochainComplex X k V).cycles n //
       (boundedCochainComplex X k V).homologyπ n z = α},
       cochainSupSeminorm X n ((boundedCochainComplex X k V).iCycles n z.1).1 := by
   rw [boundedCohomologySeminorm]
+
 private lemma nonempty_boundedCocycleRep {n : ℕ} (α : boundedCohomology X k V n) :
     Nonempty {z : (boundedCochainComplex X k V).cycles n //
       (boundedCochainComplex X k V).homologyπ n z = α} :=
   let ⟨z, hz⟩ := (boundedCochainComplex X k V).moduleCat_homologyπ_surjective n α; ⟨⟨z, hz⟩⟩
+
 /-- Gromov's `ℓ∞`-seminorm is at most the supremum seminorm of any representing bounded cocycle. -/
 theorem boundedCohomologySeminorm_le_cochainSupSeminorm {n : ℕ} {α : boundedCohomology X k V n}
     (z : (boundedCochainComplex X k V).cycles n)
@@ -342,11 +385,13 @@ theorem boundedCohomologySeminorm_le_cochainSupSeminorm {n : ℕ} {α : boundedC
   rw [boundedCohomologySeminorm_def]
   exact ciInf_le ⟨0, Set.forall_mem_range.2 fun _ ↦ cochainSupSeminorm_nonneg X n _⟩
     (⟨z, hz⟩ : {w // (boundedCochainComplex X k V).homologyπ n w = α})
+
 /-- Gromov's `ℓ∞`-seminorm on bounded simplicial cohomology is nonnegative. -/
 theorem boundedCohomologySeminorm_nonneg {n : ℕ} (α : boundedCohomology X k V n) :
     0 ≤ boundedCohomologySeminorm X α := by
   have := nonempty_boundedCocycleRep X α
   rw [boundedCohomologySeminorm_def]; exact le_ciInf fun _ ↦ cochainSupSeminorm_nonneg X n _
+
 /-- A bound `x ≤ C * ‖φ‖_∞` (`C ≥ 0`) on every bounded cocycle representing `α` gives
 `x ≤ C * ‖α‖_∞`. -/
 theorem le_mul_boundedCohomologySeminorm {n : ℕ} {α : boundedCohomology X k V n} {x C : ℝ}
@@ -356,6 +401,7 @@ theorem le_mul_boundedCohomologySeminorm {n : ℕ} {α : boundedCohomology X k V
     x ≤ C * boundedCohomologySeminorm X α := by
   have := nonempty_boundedCocycleRep X α
   rw [boundedCohomologySeminorm_def, Real.mul_iInf_of_nonneg hC]; exact le_ciInf fun z ↦ h z.1 z.2
+
 /-- A lower bound on `‖φ‖_∞` for every bounded cocycle representing `α` bounds `‖α‖_∞` below. -/
 theorem le_boundedCohomologySeminorm {n : ℕ} {α : boundedCohomology X k V n} {x : ℝ}
     (h : ∀ z : (boundedCochainComplex X k V).cycles n,
@@ -363,6 +409,7 @@ theorem le_boundedCohomologySeminorm {n : ℕ} {α : boundedCohomology X k V n} 
         x ≤ cochainSupSeminorm X n ((boundedCochainComplex X k V).iCycles n z).1) :
     x ≤ boundedCohomologySeminorm X α := by
   simpa using le_mul_boundedCohomologySeminorm X zero_le_one fun z hz ↦ by simpa using h z hz
+
 /-- Whenever `‖α‖_∞ < r`, some bounded cocycle representing `α` has supremum seminorm `< r`. -/
 theorem exists_cochainSupSeminorm_lt {n : ℕ} {α : boundedCohomology X k V n} {r : ℝ}
     (h : boundedCohomologySeminorm X α < r) : ∃ z : (boundedCochainComplex X k V).cycles n,
@@ -370,6 +417,7 @@ theorem exists_cochainSupSeminorm_lt {n : ℕ} {α : boundedCohomology X k V n} 
         cochainSupSeminorm X n ((boundedCochainComplex X k V).iCycles n z).1 < r := by
   have := nonempty_boundedCocycleRep X α; rw [boundedCohomologySeminorm_def] at h
   obtain ⟨z, hz⟩ := exists_lt_of_ciInf_lt h; exact ⟨z.1, z.2, hz⟩
+
 variable (k V) in
 /-- The zero bounded cohomology class has Gromov `ℓ∞`-seminorm `0`. -/
 @[simp, grind =] theorem boundedCohomologySeminorm_zero (n : ℕ) :
@@ -378,6 +426,7 @@ variable (k V) in
   refine le_antisymm ?_ (boundedCohomologySeminorm_nonneg X 0)
   exact (boundedCohomologySeminorm_le_cochainSupSeminorm X 0 (map_zero _)).trans_eq
     (by rw [h0, cochainSupSeminorm_zero])
+
 /-- Gromov's `ℓ∞`-seminorm on bounded simplicial cohomology is invariant under negation. -/
 @[simp, grind =] theorem boundedCohomologySeminorm_neg {n : ℕ} (α : boundedCohomology X k V n) :
     boundedCohomologySeminorm X (-α) = boundedCohomologySeminorm X α := by
@@ -389,6 +438,7 @@ variable (k V) in
           -((boundedCochainComplex X k V).iCycles n z).1 by rw [map_neg]; rfl,
           cochainSupSeminorm_neg])
   exact le_antisymm (hle α) (by simpa using hle (-α))
+
 /-- Triangle inequality for Gromov's `ℓ∞`-seminorm on bounded simplicial cohomology. -/
 theorem boundedCohomologySeminorm_add_le {n : ℕ} (α β : boundedCohomology X k V n) :
     boundedCohomologySeminorm X (α + β) ≤
@@ -408,6 +458,7 @@ theorem boundedCohomologySeminorm_add_le {n : ℕ} (α β : boundedCohomology X 
       ((boundedCochainComplex X k V).iCycles n z).2 ((boundedCochainComplex X k V).iCycles n w).2
   exact (boundedCohomologySeminorm_le_cochainSupSeminorm X (z + w)
     (by rw [map_add, hz, hw])).trans_lt (by linarith)
+
 variable {X} in
 /-- Bounded cochain map `Φ` with `‖Φ_n(φ)‖_∞ ≤ C * ‖φ‖_∞` (`C ≥ 0`) is `C`-Lipschitz on `H_b^n`. -/
 theorem boundedCohomologySeminorm_homologyMap_le_mul {Y : _root_.SSet.{u}}
@@ -424,6 +475,7 @@ theorem boundedCohomologySeminorm_homologyMap_le_mul {Y : _root_.SSet.{u}}
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hz] at hπ
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hi
   exact (boundedCohomologySeminorm_le_cochainSupSeminorm X _ hπ.symm).trans (hi ▸ hΦ _)
+
 variable {X} in
 /-- Contravariant cochain map `f^* : C_b^•(Y; V) ⟶ C_b^•(X; V)` induced by `f : X ⟶ Y`. -/
 def boundedCochainMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) :
@@ -437,6 +489,7 @@ def boundedCochainMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) :
   comm' i j _ := by
     ext φ; apply Subtype.ext
     exact HomologicalComplex.Hom.comm_apply (_root_.SSet.cochainComplexMap f) i j φ.1
+
 variable {X} in
 /-- The underlying cochain of `PaperLib.SSet.boundedCochainMap f` agrees with
 `SSet.cochainComplexMap f`. -/
@@ -446,6 +499,7 @@ variable {X} in
       (_root_.SSet.cochainComplexMap (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k V)
         f).f n φ.1 := by
   rfl
+
 variable {X} in
 /-- Naturality of `PaperLib.SSet.boundedCochainInclusion` with respect to
 `PaperLib.SSet.boundedCochainMap`. -/
@@ -456,12 +510,14 @@ variable {X} in
         _root_.SSet.cochainComplexMap (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k V)
           f := by
   ext n φ; rfl
+
 /-- The identity simplicial map induces the identity on bounded cochain complexes. -/
 @[simp, grind =] theorem boundedCochainMap_id :
     boundedCochainMap (k := k) (V := V) (𝟙 X) = 𝟙 (boundedCochainComplex X k V) := by
   ext n φ; apply Subtype.ext
   change (_root_.SSet.cochainComplexMap (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k V)
     (𝟙 X)).f n φ.1 = φ.1; simp
+
 variable {X} in
 /-- Contravariant functoriality of `PaperLib.SSet.boundedCochainMap` under composition of
 simplicial maps. -/
@@ -471,15 +527,18 @@ simplicial maps. -/
   ext n φ; apply Subtype.ext; exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
     (_root_.SSet.cochainComplexMap_comp (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k V)
       f g) n) φ.1
+
 variable {X} in
 /-- Contravariant homomorphism `f^* : H_b^n(Y; V) ⟶ H_b^n(X; V)` induced by `f : X ⟶ Y`. -/
 abbrev boundedCohomologyMap {Y : _root_.SSet.{u}} (f : X ⟶ Y) (n : ℕ) :
     boundedCohomology Y k V n ⟶ boundedCohomology X k V n :=
   HomologicalComplex.homologyMap (boundedCochainMap f) n
+
 /-- The identity simplicial map induces the identity on bounded simplicial cohomology. -/
 @[simp] theorem boundedCohomologyMap_id (n : ℕ) :
     boundedCohomologyMap (k := k) (V := V) (𝟙 X) n = 𝟙 (boundedCohomology X k V n) := by
   rw [boundedCohomologyMap, boundedCochainMap_id, HomologicalComplex.homologyMap_id]
+
 variable {X} in
 /-- Contravariant functoriality of `PaperLib.SSet.boundedCohomologyMap` under composition. -/
 @[reassoc] theorem boundedCohomologyMap_comp {Y Z : _root_.SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -487,6 +546,7 @@ variable {X} in
     boundedCohomologyMap (k := k) (V := V) (f ≫ g) n =
       boundedCohomologyMap g n ≫ boundedCohomologyMap f n := by
   rw [boundedCohomologyMap, boundedCochainMap_comp, HomologicalComplex.homologyMap_comp]
+
 variable {X} in
 /-- Naturality of `c^n : H_b^n(-; V) ⟶ H^n(-; V)` with respect to simplicial maps. -/
 @[reassoc] theorem boundedCohomologyMap_comp_comparison {Y : _root_.SSet.{u}} (f : X ⟶ Y) (n : ℕ) :
@@ -497,6 +557,7 @@ variable {X} in
   rw [boundedCohomologyComparison_def, boundedCohomologyComparison_def,
     ← HomologicalComplex.homologyMap_comp, boundedCochainMap_comp_inclusion,
     HomologicalComplex.homologyMap_comp]
+
 variable {X} in
 /-- Pullback along any morphism of simplicial sets is `1`-Lipschitz for Gromov's `ℓ∞`-seminorm. -/
 theorem boundedCohomologySeminorm_map_le {Y : _root_.SSet.{u}} (f : X ⟶ Y) (n : ℕ)
@@ -515,9 +576,11 @@ variable (X : _root_.TopCat.{u}) (k V : Type u) [SeminormedCommRing k] [Seminorm
 /-- The bounded singular cochain complex `C_b^•(X; V)` of a topological space `X`. -/
 abbrev boundedSingularCochainComplex : CochainComplex (ModuleCat.{u} k) ℕ :=
   PaperLib.SSet.boundedCochainComplex (_root_.TopCat.toSSet.obj X) k V
+
 /-- Bounded singular cohomology `H_b^n(X; V)` of a topological space `X` in degree `n`. -/
 abbrev boundedSingularCohomology (n : ℕ) : ModuleCat.{u} k :=
   PaperLib.SSet.boundedCohomology (_root_.TopCat.toSSet.obj X) k V n
+
 /-- The canonical singular comparison homomorphism `c^n : H_b^n(X; V) ⟶ H^n(X; V)`. -/
 abbrev boundedSingularCohomologyComparison (n : ℕ) : boundedSingularCohomology X k V n ⟶
     X.singularCohomology (ModuleCat.of k k) k (ModuleCat.of k V) n :=
@@ -527,16 +590,19 @@ variable {X k V}
 abbrev boundedSingularCochainMap {Y : _root_.TopCat.{u}} (f : X ⟶ Y) :
     boundedSingularCochainComplex Y k V ⟶ boundedSingularCochainComplex X k V :=
   PaperLib.SSet.boundedCochainMap (_root_.TopCat.toSSet.map f)
+
 /-- Contravariant homomorphism `f^* : H_b^n(Y; V) ⟶ H_b^n(X; V)` induced by `f : X ⟶ Y`. -/
 protected abbrev boundedSingularCohomologyMap {Y : _root_.TopCat.{u}} (f : X ⟶ Y) (n : ℕ) :
     boundedSingularCohomology Y k V n ⟶ boundedSingularCohomology X k V n :=
   PaperLib.SSet.boundedCohomologyMap (_root_.TopCat.toSSet.map f) n
+
 /-- The identity continuous map induces the identity on bounded singular cohomology. -/
 @[simp] theorem boundedSingularCohomologyMap_id (X : _root_.TopCat.{u}) (n : ℕ) :
     PaperLib.TopCat.boundedSingularCohomologyMap (k := k) (V := V) (𝟙 X) n =
       𝟙 (boundedSingularCohomology X k V n) := by
   rw [PaperLib.TopCat.boundedSingularCohomologyMap, CategoryTheory.Functor.map_id,
     PaperLib.SSet.boundedCohomologyMap_id]
+
 /-- Contravariant functoriality of `PaperLib.TopCat.boundedSingularCohomologyMap` under
 composition. -/
 @[reassoc] theorem boundedSingularCohomologyMap_comp {X Y Z : _root_.TopCat.{u}} (f : X ⟶ Y)
@@ -546,6 +612,7 @@ composition. -/
         PaperLib.TopCat.boundedSingularCohomologyMap f n := by
   rw [PaperLib.TopCat.boundedSingularCohomologyMap, Functor.map_comp,
     PaperLib.SSet.boundedCohomologyMap_comp]
+
 /-- Naturality of the singular comparison homomorphism `c^n : H_b^n(-; V) ⟶ H^n(-; V)` with
 respect to continuous maps. -/
 @[reassoc] theorem boundedSingularCohomologyMap_comp_comparison {X Y : _root_.TopCat.{u}}
@@ -556,10 +623,12 @@ respect to continuous maps. -/
       _root_.TopCat.singularCohomologyMap (R := ModuleCat.of k k) (k := k)
         (M := ModuleCat.of k V) f n :=
   PaperLib.SSet.boundedCohomologyMap_comp_comparison (_root_.TopCat.toSSet.map f) n
+
 /-- Gromov's `ℓ∞`-seminorm `‖α‖_∞` on bounded singular cohomology `H_b^n(X; V)`. -/
 abbrev boundedSingularCohomologySeminorm (X : _root_.TopCat.{u}) {n : ℕ}
     (α : boundedSingularCohomology X k V n) : ℝ :=
   PaperLib.SSet.boundedCohomologySeminorm (_root_.TopCat.toSSet.obj X) α
+
 /-- Continuous maps are `1`-Lipschitz for Gromov's `ℓ∞`-seminorm on bounded singular cohomology. -/
 theorem boundedSingularCohomologySeminorm_map_le {X Y : _root_.TopCat.{u}} (f : X ⟶ Y) (n : ℕ)
     (α : boundedSingularCohomology Y k V n) :
@@ -579,6 +648,7 @@ def cochainPrism (n : ℕ) :
     (PaperLib.SSet.cochainComplex Y k V).X (n + 1) ⟶ (PaperLib.SSet.cochainComplex X k V).X n :=
   ((H.sSetChainComplexMap (ModuleCat.of k k)).linearYonedaFunctorMap k (ModuleCat.of k V)).hom
     (n + 1) n
+
 /-- Evaluates the dual prism operator on an `n`-simplex as the signed sum over the `n + 1` prism
 simplices. -/
 @[simp, grind =] theorem cochainEval_cochainPrism (n : ℕ) (σ : X _⦋n⦌)
@@ -609,6 +679,7 @@ simplices. -/
   simp only [Preadditive.neg_comp, Preadditive.sum_comp, Preadditive.zsmul_comp, ModuleCat.hom_neg,
     ModuleCat.hom_sum, ModuleCat.hom_zsmul, LinearMap.neg_apply, LinearMap.sum_apply,
     LinearMap.smul_apply]; rfl
+
 private lemma norm_prismSum_le (n : ℕ) {φ : (PaperLib.SSet.cochainComplex Y k V).X (n + 1)}
     (hφ : PaperLib.SSet.IsBoundedCochain Y (n + 1) φ) (σ : X _⦋n⦌) :
     ‖-∑ i : Fin (n + 1), (-1 : ℤ) ^ (i : ℕ) • PaperLib.SSet.cochainEval Y (H.h i σ) φ‖ ≤
@@ -616,6 +687,7 @@ private lemma norm_prismSum_le (n : ℕ) {φ : (PaperLib.SSet.cochainComplex Y k
   rw [norm_neg]; exact (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦
     (PaperLib.SSet.norm_neg_one_pow_zsmul i.val _).trans_le
       (PaperLib.SSet.norm_cochainEval_le_cochainSupSeminorm Y hφ (H.h i σ))).trans_eq (by simp))
+
 /-- The dual prism operator of a combinatorial simplicial homotopy preserves bounded cochains. -/
 theorem isBoundedCochain_cochainPrism (n : ℕ) {φ : (PaperLib.SSet.cochainComplex Y k V).X (n + 1)}
     (hφ : PaperLib.SSet.IsBoundedCochain Y (n + 1) φ) :
@@ -623,6 +695,7 @@ theorem isBoundedCochain_cochainPrism (n : ℕ) {φ : (PaperLib.SSet.cochainComp
   ⟨(n + 1 : ℝ) * PaperLib.SSet.cochainSupSeminorm Y (n + 1) φ,
     mul_nonneg (by positivity) (PaperLib.SSet.cochainSupSeminorm_nonneg Y (n + 1) φ),
     fun σ ↦ by rw [cochainEval_cochainPrism]; exact norm_prismSum_le H n hφ σ⟩
+
 /-- Operator bound `‖H^*(φ)‖_∞ ≤ (n + 1) ‖φ‖_∞` for the dual prism operator on bounded cochains. -/
 theorem cochainSupSeminorm_prism_le (n : ℕ) {φ : (PaperLib.SSet.cochainComplex Y k V).X (n + 1)}
     (hφ : PaperLib.SSet.IsBoundedCochain Y (n + 1) φ) :
@@ -691,6 +764,7 @@ def boundedCochainHomotopy :
     rw [hf, Preadditive.add_comp, Preadditive.add_comp, hdN, hpD, hg,
       ← Preadditive.comp_add, ← Preadditive.comp_add]
     exact congrArg ((PaperLib.SSet.boundedCochainInclusion Y k V).f i ≫ ·) (Ha.comm i)
+
 include H in
 /-- Combinatorially simplicially homotopic maps induce identical maps on bounded cohomology. -/
 theorem congr_boundedCohomologyMap (n : ℕ) :
@@ -709,6 +783,7 @@ def boundedSingularCochainMap :
       (PaperLib.TopCat.boundedSingularCochainMap (k := k) (V := V) g) :=
   PaperLib.CategoryTheory.SimplicialObject.Homotopy.boundedCochainHomotopy
     H.toSSet.toSimplicialObjectHomotopy k V
+
 include H in
 /-- Homotopic continuous maps induce identical homomorphisms on bounded singular cohomology. -/
 theorem congr_boundedSingularCohomologyMap (n : ℕ) :
@@ -740,14 +815,17 @@ def boundedSingularCohomologyIso (n : ℕ) :
         (f := _root_.TopCat.ofHom e.toFun ≫ _root_.TopCat.ofHom e.invFun)
         (g := 𝟙 (_root_.TopCat.of X)) e.left_inv.some k V n,
       PaperLib.TopCat.boundedSingularCohomologyMap_id]
+
 /-- The forward morphism of `boundedSingularCohomologyIso` is pullback along `e.toFun`. -/
 @[simp] theorem boundedSingularCohomologyIso_hom (n : ℕ) :
     (boundedSingularCohomologyIso e k V n).hom =
       PaperLib.TopCat.boundedSingularCohomologyMap (_root_.TopCat.ofHom e.toFun) n := by rfl
+
 /-- The inverse morphism of `boundedSingularCohomologyIso` is pullback along `e.invFun`. -/
 @[simp] theorem boundedSingularCohomologyIso_inv (n : ℕ) :
     (boundedSingularCohomologyIso e k V n).inv =
       PaperLib.TopCat.boundedSingularCohomologyMap (_root_.TopCat.ofHom e.invFun) n := by rfl
+
 variable {k V} in
 /-- Every homotopy equivalence preserves Gromov's `ℓ∞`-seminorm on bounded singular cohomology. -/
 theorem boundedSingularCohomologySeminorm_map (n : ℕ)
@@ -779,6 +857,7 @@ theorem isIso_boundedCochainInclusion_of_subsingleton [∀ n, Subsingleton (X _�
       · exact ⟨(⟨φ, 0, le_rfl, fun σ ↦ (hne ⟨σ⟩).elim⟩ :
           boundedCochainSubmodule X k V n), rfl⟩⟩
   exact HomologicalComplex.Hom.isIso_of_components _
+
 /-- In degree zero, Gromov's `ℓ∞`-seminorm of `[z]_b` equals `‖z‖_∞`. -/
 @[simp] theorem boundedCohomologySeminorm_homologyπ_zero
     (z : (boundedCochainComplex X k V).cycles 0) :
@@ -790,9 +869,11 @@ theorem isIso_boundedCochainInclusion_of_subsingleton [∀ n, Subsingleton (X _�
       (by simp [CochainComplex.prev_nat_zero]) w hw
   exact le_antisymm (boundedCohomologySeminorm_le_cochainSupSeminorm X z rfl)
     (le_boundedCohomologySeminorm X fun w hw ↦ by rw [hinj hw])
+
 private def constBoundedCochainZero (v : V) : (boundedCochainComplex X k V).X 0 :=
   ⟨mkCochain X k fun _ ↦ v, (mem_boundedCochainSubmodule X k V).2
     ((isBoundedCochain_iff X 0 _).2 ⟨‖v‖, norm_nonneg v, fun _ ↦ by simp⟩)⟩
+
 private lemma d_constBoundedCochainZero (v : V) :
     (boundedCochainComplex X k V).d 0 (0 + 1) (constBoundedCochainZero X k V v) = 0 := by
   apply Subtype.ext
@@ -800,10 +881,12 @@ private lemma d_constBoundedCochainZero (v : V) :
   refine cochain_ext fun τ ↦ ?_
   change cochainEval X τ ((cochainComplex X k V).d 0 1 (mkCochain X k fun _ ↦ v)) = 0
   rw [cochainEval_d X (n := 0), Fin.sum_univ_two]; simp
+
 /-- Constant bounded `0`-cocycle on `X` taking value `v ∈ V` on every vertex. -/
 def constBoundedCocycle (v : V) : (boundedCochainComplex X k V).cycles 0 :=
   (boundedCochainComplex X k V).moduleCatCyclesMk (constBoundedCochainZero X k V v)
     (0 + 1) (CochainComplex.next ℕ 0) (d_constBoundedCochainZero X k V v)
+
 /-- The underlying cochain of `PaperLib.SSet.constBoundedCocycle` is the constant `0`-cochain
 `fun _ ↦ v`. -/
 @[simp, grind =] theorem iCycles_constBoundedCocycle_val (v : V) :
@@ -812,6 +895,7 @@ def constBoundedCocycle (v : V) : (boundedCochainComplex X k V).cycles 0 :=
   congrArg Subtype.val ((boundedCochainComplex X k V).iCycles_moduleCatCyclesMk 0
     (constBoundedCochainZero X k V v) (0 + 1) (CochainComplex.next ℕ 0)
     (d_constBoundedCochainZero X k V v))
+
 variable {X k V} in
 /-- Pulling back the cohomology class of a constant bounded `0`-cocycle along any simplicial map
 yields the corresponding constant bounded `0`-cocycle class. -/
@@ -839,12 +923,14 @@ private def contractibleHomotopyEquivPUnit : _root_.ContinuousMap.HomotopyEquiv 
   invFun := ContinuousMap.const PUnit.{u + 1} (id_nullhomotopic X).choose
   left_inv := (id_nullhomotopic X).choose_spec.symm
   right_inv := ContinuousMap.Homotopic.refl _
+
 /-- Every degree of `TopCat.toSSet.obj (TopCat.of PUnit)` has a unique simplex. -/
 private local instance instUniqueToSSetPUnit (n : ℕ) :
     Unique ((_root_.TopCat.toSSet.obj (_root_.TopCat.of PUnit.{u + 1})) _⦋n⦌) where
   default := ((_root_.TopCat.of PUnit.{u + 1}).toSSetObjEquiv _).symm
     (ContinuousMap.const _ PUnit.unit)
   uniq σ := ((_root_.TopCat.of PUnit.{u + 1}).toSSetObjEquiv _).injective (by ext)
+
 /-- Positive-degree bounded singular cohomology of any contractible space vanishes. -/
 theorem isZero_boundedSingularCohomology_of_contractibleSpace (n : ℕ) :
     IsZero (boundedSingularCohomology (_root_.TopCat.of X) k V (n + 1)) := by
@@ -856,6 +942,7 @@ theorem isZero_boundedSingularCohomology_of_contractibleSpace (n : ℕ) :
       (asIso (PaperLib.SSet.boundedCochainInclusion (_root_.TopCat.toSSet.obj pt) k V)))).of_iso
     (PaperLib.ContinuousMap.HomotopyEquiv.boundedSingularCohomologyIso
       (contractibleHomotopyEquivPUnit X) k V (n + 1)).symm
+
 private def pointBoundedCohomologyZeroEquiv :
     boundedSingularCohomology (_root_.TopCat.of PUnit.{u + 1}) k V 0 ≃ₗ[k] V :=
   let pt : _root_.TopCat.{u} := _root_.TopCat.of PUnit.{u + 1}
@@ -868,12 +955,14 @@ private def pointBoundedCohomologyZeroEquiv :
     { toFun f := f (1 : k), invFun v := ModuleCat.ofHom (LinearMap.toSpanSingleton k V v),
       left_inv f := ModuleCat.hom_ext (LinearMap.ext_ring (one_smul k (f (1 : k)))),
       right_inv v := one_smul k v, map_add' _ _ := rfl, map_smul' _ _ := rfl }
+
 /-- On a contractible space `X`, `H_b^0(X; V) ≃ₗ[k] V` sends constant cocycles to their value. -/
 def boundedSingularCohomologyZeroEquiv :
     boundedSingularCohomology (_root_.TopCat.of X) k V 0 ≃ₗ[k] V :=
   (PaperLib.ContinuousMap.HomotopyEquiv.boundedSingularCohomologyIso
     (contractibleHomotopyEquivPUnit X) k V 0).symm.toLinearEquiv.trans
     (pointBoundedCohomologyZeroEquiv k V)
+
 /-- The inverse of `boundedSingularCohomologyZeroEquiv` sends `v ∈ V` to the class of the constant
 bounded `0`-cocycle with value `v`. -/
 @[simp] theorem boundedSingularCohomologyZeroEquiv_symm_apply (v : V) :
@@ -910,6 +999,7 @@ bounded `0`-cocycle with value `v`. -/
       (PaperLib.SSet.boundedCochainInclusion (_root_.TopCat.toSSet.obj pt) k V) 0 _)) 1
   rw [h1, TauCeti.singularCohomologyPointZeroIso_hom_constSingularCocycle]
   exact (one_smul k v).symm
+
 /-- Applying `boundedSingularCohomologyZeroEquiv` to the class of the constant bounded `0`-cocycle
 with value `v` returns `v`. -/
 @[simp] theorem boundedSingularCohomologyZeroEquiv_homologyπ_constBoundedCocycle (v : V) :
@@ -918,6 +1008,7 @@ with value `v` returns `v`. -/
         (PaperLib.SSet.constBoundedCocycle (_root_.TopCat.toSSet.obj (_root_.TopCat.of X))
           k V v)) = v := by
   rw [← boundedSingularCohomologyZeroEquiv_symm_apply, LinearEquiv.apply_symm_apply]
+
 /-- On any contractible space `X`, `PaperLib.TopCat.boundedSingularCohomologyZeroEquiv.symm` is an
 isometry for Gromov's `ℓ∞`-seminorm. -/
 theorem boundedSingularCohomologySeminorm_zeroEquiv_symm (v : V) :
@@ -936,6 +1027,7 @@ theorem boundedSingularCohomologySeminorm_zeroEquiv_symm (v : V) :
   rw [PaperLib.SSet.boundedCohomologySeminorm_homologyπ_zero,
     PaperLib.SSet.iCycles_constBoundedCocycle_val,
     PaperLib.SSet.cochainSupSeminorm_eq_norm_of_unique, PaperLib.SSet.cochainEval_mkCochain]
+
 /-- On any contractible space `X`, Gromov's `ℓ∞`-seminorm on `H_b^0(X; V)` equals the norm under
 `PaperLib.TopCat.boundedSingularCohomologyZeroEquiv`. -/
 theorem boundedSingularCohomologySeminorm_eq_norm_zeroEquiv
@@ -951,6 +1043,7 @@ section RealWitnesses
 /-- The constant `0`-cocycle `1` on `ℝ`, as a bounded singular cohomology class in `H_b^0(ℝ; ℝ)`. -/
 def constOneBoundedClassReal : boundedSingularCohomology (_root_.TopCat.of ℝ) ℝ ℝ 0 :=
   (boundedSingularCohomologyZeroEquiv ℝ ℝ ℝ).symm 1
+
 /-- Characterization of `constOneBoundedClassReal` as the cohomology class of the constant
 bounded `0`-cocycle `1`. -/
 theorem constOneBoundedClassReal_def : constOneBoundedClassReal =
@@ -958,21 +1051,25 @@ theorem constOneBoundedClassReal_def : constOneBoundedClassReal =
       (PaperLib.SSet.constBoundedCocycle (_root_.TopCat.toSSet.obj (_root_.TopCat.of ℝ))
         ℝ ℝ 1) := by
   rw [constOneBoundedClassReal, boundedSingularCohomologyZeroEquiv_symm_apply]
+
 /-- Positive witness in degree zero: the constant `0`-cocycle `1` on `ℝ` has Gromov seminorm `1`. -/
 @[simp] theorem boundedSingularCohomologySeminorm_constOne_real :
     boundedSingularCohomologySeminorm (_root_.TopCat.of ℝ) constOneBoundedClassReal = 1 := by
   rw [constOneBoundedClassReal, boundedSingularCohomologySeminorm_zeroEquiv_symm, norm_one]
+
 /-- The constant `0`-cocycle `1` defines a nonzero bounded singular cohomology class on `ℝ`. -/
 theorem constOne_boundedSingularCohomology_real_ne_zero : constOneBoundedClassReal ≠ 0 := by
   intro h0; have hnorm := boundedSingularCohomologySeminorm_constOne_real; rw [h0] at hnorm
   change PaperLib.SSet.boundedCohomologySeminorm
     (_root_.TopCat.toSSet.obj (_root_.TopCat.of ℝ)) 0 = 1 at hnorm
   rw [PaperLib.SSet.boundedCohomologySeminorm_zero] at hnorm; norm_num at hnorm
+
 /-- The coordinate `0`-cochain `η(e_x) = x` on the Euclidean line `ℝ`. -/
 def coordZeroCochainReal :
     ((_root_.TopCat.of ℝ).singularCochainComplex (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ)).X 0 :=
   PaperLib.SSet.mkCochain (_root_.TopCat.toSSet.obj (_root_.TopCat.of ℝ)) ℝ
     fun σ ↦ _root_.TopCat.toSSetObj₀Equiv σ
+
 /-- Negative witness in degree zero: the coordinate `0`-cochain on `ℝ` is unbounded. -/
 theorem not_isBoundedCochain_coordZero_real :
     ¬ PaperLib.SSet.IsBoundedCochain (_root_.TopCat.toSSet.obj (_root_.TopCat.of ℝ)) 0
@@ -981,12 +1078,14 @@ theorem not_isBoundedCochain_coordZero_real :
   simp only [coordZeroCochainReal, PaperLib.SSet.cochainEval_mkCochain, Equiv.apply_symm_apply,
     Real.norm_eq_abs] at hσ
   rw [abs_of_nonneg (by positivity)] at hσ; linarith [le_abs_self C]
+
 /-- Strict inclusion `C_b^0(ℝ; ℝ) ⊊ C^0(ℝ; ℝ)` of bounded `0`-cochains on `ℝ`. -/
 theorem boundedCochainSubmodule_real_zero_ne_top :
     PaperLib.SSet.boundedCochainSubmodule (_root_.TopCat.toSSet.obj (_root_.TopCat.of ℝ)) ℝ ℝ 0 ≠
       ⊤ := fun htop ↦
   not_isBoundedCochain_coordZero_real
     ((PaperLib.SSet.mem_boundedCochainSubmodule _ ℝ ℝ).1 (htop ▸ Submodule.mem_top))
+
 /-- Degree-one vanishing witness: `H_b^1(ℝ; ℝ) = 0`. -/
 theorem isZero_boundedSingularCohomology_real_one :
     IsZero (boundedSingularCohomology (_root_.TopCat.of ℝ) ℝ ℝ 1) :=

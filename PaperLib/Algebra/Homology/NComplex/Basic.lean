@@ -86,8 +86,10 @@ variable {C : Type u} [Category.{v} C] (X : ℤ → C) (d : ∀ n : ℤ, X n ⟶
   | k + 1, n => d n ≫ iterMap k (n - 1) ≫ eqToHom (congrArg X (by push_cast; omega))
 
 @[simp] theorem iterMap_zero (n : ℤ) : iterMap X d 0 n = eqToHom (congrArg X (by simp)) := rfl
+
 @[simp] theorem iterMap_one (n : ℤ) :
     iterMap X d 1 n = d n ≫ eqToHom (congrArg X (by simp)) := by simp [iterMap]
+
 /-- Recursive step equation for `PaperLib.CategoryTheory.NComplex.iterMap`. -/
 theorem iterMap_succ (k : ℕ) (n : ℤ) : iterMap X d (k + 1) n =
     d n ≫ iterMap X d k (n - 1) ≫ eqToHom (congrArg X (by push_cast; omega)) := rfl
@@ -122,14 +124,18 @@ theorem iterMap_add (j k : ℕ) (n : ℤ) : iterMap X d (j + k) n =
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.iterMapTo`. -/
 theorem iterMapTo_def (k : ℕ) {i j : ℤ} (h : i - k = j) :
     iterMapTo X d k h = iterMap X d k i ≫ eqToHom (congrArg X h) := rfl
+
 @[simp] theorem iterMapTo_zero_refl (i : ℤ) :
     iterMapTo X d 0 (by simp : i - (0 : ℕ) = i) = 𝟙 (X i) := by simp [iterMapTo]
+
 @[simp] theorem iterMapTo_one (i : ℤ) :
     iterMapTo X d 1 (by simp : i - (1 : ℕ) = i - 1) = d i := by simp [iterMapTo]
+
 /-- Recursive left-peeling formula for `PaperLib.CategoryTheory.NComplex.iterMapTo`. -/
 theorem iterMapTo_succ (k : ℕ) {i j : ℤ} (h : i - (k + 1 : ℕ) = j) :
     iterMapTo X d (k + 1) h = d i ≫ iterMapTo X d k (by push_cast at h ⊢; omega) := by
   rw [iterMapTo, iterMap_succ, iterMapTo, Category.assoc, Category.assoc]; congr 1; simp
+
 /-- Composition of `PaperLib.CategoryTheory.NComplex.iterMapTo` maps adds step counts. -/
 @[reassoc] theorem iterMapTo_add (j k : ℕ) {i m l : ℤ} (h₁ : i - j = m) (h₂ : m - k = l) :
     iterMapTo X d j h₁ ≫ iterMapTo X d k h₂ =
@@ -163,47 +169,61 @@ theorem ext {K₁ K₂ : NComplex C N} (hX : K₁.X = K₂.X) (hd : ∀ n : ℤ,
 /-- The $k$-fold iterated differential $K_n \to K_{n-k}$ of an $N$-complex `K`. -/
 @[expose] def iterDiff (K : NComplex C N) (k : ℕ) (n : ℤ) : K.X n ⟶ K.X (n - k) :=
   iterMap K.X K.d k n
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.iterDiff`. -/
 theorem iterDiff_def (K : NComplex C N) (k : ℕ) (n : ℤ) :
     K.iterDiff k n = iterMap K.X K.d k n := rfl
+
 @[simp] theorem iterDiff_zero (K : NComplex C N) (n : ℤ) :
     K.iterDiff 0 n = eqToHom (congrArg K.X (by simp)) := rfl
+
 @[simp] theorem iterDiff_one (K : NComplex C N) (n : ℤ) :
     K.iterDiff 1 n = K.d n ≫ eqToHom (congrArg K.X (by simp)) := iterMap_one K.X K.d n
+
 /-- Recursive step formula for `PaperLib.CategoryTheory.NComplex.iterDiff`. -/
 theorem iterDiff_succ (K : NComplex C N) (k : ℕ) (n : ℤ) : K.iterDiff (k + 1) n =
     K.d n ≫ K.iterDiff k (n - 1) ≫ eqToHom (congrArg K.X (by push_cast; omega)) := rfl
+
 /-- Composition of `PaperLib.CategoryTheory.NComplex.iterDiff` across step addition. -/
 theorem iterDiff_add (K : NComplex C N) (j k : ℕ) (n : ℤ) : K.iterDiff (j + k) n =
     K.iterDiff j n ≫ K.iterDiff k (n - j) ≫ eqToHom (congrArg K.X (by push_cast; omega)) :=
   iterMap_add K.X K.d j k n
+
 @[simp] theorem iterDiff_N (K : NComplex C N) (n : ℤ) : K.iterDiff N n = 0 := K.d_iter_eq_zero n
 
 /-- Transported $k$-fold differential $K_i \to K_j$ along any equality $i - k = j$. -/
 @[expose] def iterDiffTo (K : NComplex C N) (k : ℕ) {i j : ℤ} (h : i - k = j) : K.X i ⟶ K.X j :=
   iterMapTo K.X K.d k h
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.iterDiffTo`. -/
 theorem iterDiffTo_def (K : NComplex C N) (k : ℕ) {i j : ℤ} (h : i - k = j) :
     K.iterDiffTo k h = K.iterDiff k i ≫ eqToHom (congrArg K.X h) := rfl
+
 @[simp] theorem iterDiffTo_zero_refl (K : NComplex C N) (i : ℤ) :
     K.iterDiffTo 0 (by simp : i - (0 : ℕ) = i) = 𝟙 (K.X i) := iterMapTo_zero_refl K.X K.d i
+
 @[simp] theorem iterDiffTo_one (K : NComplex C N) (i : ℤ) :
     K.iterDiffTo 1 (by simp : i - (1 : ℕ) = i - 1) = K.d i := iterMapTo_one K.X K.d i
+
 /-- Recursive left-peeling formula for `PaperLib.CategoryTheory.NComplex.iterDiffTo`. -/
 theorem iterDiffTo_succ (K : NComplex C N) (k : ℕ) {i j : ℤ} (h : i - (k + 1 : ℕ) = j) :
     K.iterDiffTo (k + 1) h = K.d i ≫ K.iterDiffTo k (by push_cast at h ⊢; omega) :=
   iterMapTo_succ K.X K.d k h
+
 @[reassoc (attr := simp)] theorem iterDiffTo_add (K : NComplex C N) (j k : ℕ) {i m l : ℤ}
     (h₁ : i - j = m) (h₂ : m - k = l) :
     K.iterDiffTo j h₁ ≫ K.iterDiffTo k h₂ = K.iterDiffTo (j + k) (by push_cast; omega) :=
   iterMapTo_add K.X K.d j k h₁ h₂
+
 @[simp] theorem iterDiffTo_N (K : NComplex C N) {i j : ℤ} (h : i - (N : ℤ) = j) :
     K.iterDiffTo N h = 0 := by simp [iterDiffTo_def]
+
 /-- Any $k$-fold transported differential of order $k \ge N$ vanishes. -/
 theorem iterDiffTo_eq_zero_of_ge (K : NComplex C N) {k : ℕ} (hk : N ≤ k)
     {i j : ℤ} (h : i - k = j) : K.iterDiffTo k h = 0 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
   rw [← K.iterDiffTo_add N m rfl (by push_cast at h ⊢; omega), K.iterDiffTo_N rfl, zero_comp]
+
 /-- Any $k$-fold differential of order $k \ge N$ vanishes. -/
 theorem iterDiff_eq_zero_of_ge (K : NComplex C N) {k : ℕ} (hk : N ≤ k) (n : ℤ) :
     K.iterDiff k n = 0 := by
@@ -224,12 +244,16 @@ instance : Category (NComplex C N) where
 
 @[ext] theorem hom_ext {A B : NComplex C N} {φ ψ : A ⟶ B} (h : ∀ n : ℤ, φ.f n = ψ.f n) :
     φ = ψ := Hom.ext (funext h)
+
 /-- Component evaluation `Hom.f` is injective. -/
 theorem hom_f_injective {A B : NComplex C N} : Function.Injective (fun φ : A ⟶ B ↦ φ.f) :=
   fun _ _ h ↦ Hom.ext h
+
 @[simp] theorem id_f (A : NComplex C N) (n : ℤ) : (𝟙 A : A ⟶ A).f n = 𝟙 (A.X n) := rfl
+
 @[simp] theorem comp_f {A B D : NComplex C N} (φ : A ⟶ B) (ψ : B ⟶ D)
     (n : ℤ) : (φ ≫ ψ).f n = φ.f n ≫ ψ.f n := rfl
+
 @[simp] theorem eqToHom_f {A B : NComplex C N} (h : A = B) (n : ℤ) :
     (eqToHom h).f n = eqToHom congr(NComplex.X $h n) := by subst h; rfl
 
@@ -266,6 +290,7 @@ theorem hom_f_injective {A B : NComplex C N} : Function.Injective (fun φ : A �
 @[simp] theorem Hom.isoOfComponents_hom_f {A B : NComplex C N} (e : ∀ n : ℤ, A.X n ≅ B.X n)
     (he : ∀ n : ℤ, A.d n ≫ (e (n - 1)).hom = (e n).hom ≫ B.d n) (n : ℤ) :
     (Hom.isoOfComponents e he).hom.f n = (e n).hom := rfl
+
 @[simp] theorem Hom.isoOfComponents_inv_f {A B : NComplex C N} (e : ∀ n : ℤ, A.X n ≅ B.X n)
     (he : ∀ n : ℤ, A.d n ≫ (e (n - 1)).hom = (e n).hom ≫ B.d n) (n : ℤ) :
     (Hom.isoOfComponents e he).inv.f n = (e n).inv := rfl
@@ -279,11 +304,14 @@ theorem isIso_of_components {A B : NComplex C N} (φ : A ⟶ B) [∀ n : ℤ, Is
 
 instance {A B : NComplex C N} (φ : A ⟶ B) [IsIso φ] (n : ℤ) : IsIso (φ.f n) where
   out := ⟨(inv φ).f n, by simp [← comp_f], by simp [← comp_f]⟩
+
 @[simp] theorem inv_f {A B : NComplex C N} (φ : A ⟶ B) [IsIso φ] (n : ℤ) :
     (inv φ).f n = inv (φ.f n) := by apply IsIso.eq_inv_of_inv_hom_id; simp [← comp_f]
 
 instance (A B : NComplex C N) : Zero (A ⟶ B) := ⟨{ f := fun _ ↦ 0 }⟩
+
 @[simp] theorem zero_f (A B : NComplex C N) (n : ℤ) : (0 : A ⟶ B).f n = 0 := rfl
+
 instance : HasZeroMorphisms (NComplex C N) where
 
 /-- The zero $N$-complex in a category with a zero object. -/
@@ -310,27 +338,39 @@ section Preadditive
 variable {C : Type u} [Category.{v} C] [Preadditive C] {N : ℕ}
 instance (A B : NComplex C N) : Add (A ⟶ B) :=
   ⟨fun φ ψ ↦ { f := fun n ↦ φ.f n + ψ.f n, comm' := fun n ↦ by simp }⟩
+
 instance (A B : NComplex C N) : Sub (A ⟶ B) :=
   ⟨fun φ ψ ↦ { f := fun n ↦ φ.f n - ψ.f n, comm' := fun n ↦ by simp }⟩
+
 instance (A B : NComplex C N) : Neg (A ⟶ B) :=
   ⟨fun φ ↦ { f := fun n ↦ -φ.f n, comm' := fun n ↦ by simp }⟩
+
 instance (A B : NComplex C N) : SMul ℕ (A ⟶ B) :=
   ⟨fun k φ ↦ { f := fun n ↦ k • φ.f n, comm' := fun n ↦ by simp }⟩
+
 instance (A B : NComplex C N) : SMul ℤ (A ⟶ B) :=
   ⟨fun k φ ↦ { f := fun n ↦ k • φ.f n, comm' := fun n ↦ by simp }⟩
+
 @[simp] theorem add_f {A B : NComplex C N} (φ ψ : A ⟶ B) (n : ℤ) :
     (φ + ψ).f n = φ.f n + ψ.f n := rfl
+
 @[simp] theorem sub_f {A B : NComplex C N} (φ ψ : A ⟶ B) (n : ℤ) :
     (φ - ψ).f n = φ.f n - ψ.f n := rfl
+
 @[simp] theorem neg_f {A B : NComplex C N} (φ : A ⟶ B) (n : ℤ) : (-φ).f n = -φ.f n := rfl
+
 @[simp] theorem nsmul_f {A B : NComplex C N} (k : ℕ) (φ : A ⟶ B) (n : ℤ) :
     (k • φ).f n = k • φ.f n := rfl
+
 @[simp] theorem zsmul_f {A B : NComplex C N} (k : ℤ) (φ : A ⟶ B) (n : ℤ) :
     (k • φ).f n = k • φ.f n := rfl
+
 instance (A B : NComplex C N) : AddCommGroup (A ⟶ B) :=
   Function.Injective.addCommGroup Hom.f hom_f_injective
     (by cat_disch) (by cat_disch) (by cat_disch) (by cat_disch) (by cat_disch) (by cat_disch)
+
 instance : Preadditive (NComplex C N) where
+
 instance (n : ℤ) : (eval C N n).Additive where
 end Preadditive
 
@@ -339,8 +379,10 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] {N : ℕ}
 variable {R : Type w} [Semiring R] [Linear R C]
 instance (A B : NComplex C N) : SMul R (A ⟶ B) :=
   ⟨fun r φ ↦ { f := fun n ↦ r • φ.f n, comm' := fun n ↦ by simp }⟩
+
 @[simp] theorem smul_f {A B : NComplex C N} (r : R) (φ : A ⟶ B) (n : ℤ) :
     (r • φ).f n = r • φ.f n := rfl
+
 instance (A B : NComplex C N) : Module R (A ⟶ B) where
   one_smul _ := by ext; simp
   mul_smul _ _ _ := by ext; simp [mul_smul]
@@ -348,7 +390,9 @@ instance (A B : NComplex C N) : Module R (A ⟶ B) where
   smul_add _ _ _ := by ext; simp
   add_smul _ _ _ := by ext; simp [add_smul]
   zero_smul _ := by ext; simp
+
 instance : Linear R (NComplex C N) where
+
 instance (n : ℤ) : (eval C N n).Linear R where
 end Linear
 
@@ -363,6 +407,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
 @[simp] theorem ofChainComplex_X (K : ChainComplex C ℤ) (n : ℤ) :
     (ofChainComplex K).X n = K.X n := rfl
+
 @[simp] theorem ofChainComplex_d (K : ChainComplex C ℤ) (n : ℤ) :
     (ofChainComplex K).d n = K.d n (n - 1) := rfl
 
@@ -384,11 +429,14 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
 @[simp] theorem toChainComplex_X (K : NComplex C 2) (n : ℤ) :
     (toChainComplex K).X n = K.X n := rfl
+
 /-- Evaluation of the differential of `toChainComplex K` when $i - 1 = j$. -/
 theorem toChainComplex_d_of_eq (K : NComplex C 2) {i j : ℤ} (h : i - 1 = j) :
     (toChainComplex K).d i j = K.d i ≫ eqToHom (congrArg K.X h) := dite_eq_left h
+
 @[simp] theorem toChainComplex_d_sub_one (K : NComplex C 2) (n : ℤ) :
     (toChainComplex K).d n (n - 1) = K.d n := by simp [toChainComplex_d_of_eq K rfl]
+
 /-- Off-diagonal differentials of `toChainComplex K` vanish. -/
 theorem toChainComplex_d_ne (K : NComplex C 2) {i j : ℤ} (h : i - 1 ≠ j) :
     (toChainComplex K).d i j = 0 := dite_eq_right h
@@ -430,8 +478,11 @@ end BridgeFunctors
 section PreadditiveBridge
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 instance : (ofChainComplexFunctor C).Additive where
+
 instance : (toChainComplexFunctor C).Additive where
+
 instance {R : Type w} [Semiring R] [Linear R C] : (ofChainComplexFunctor C).Linear R where
+
 instance {R : Type w} [Semiring R] [Linear R C] : (toChainComplexFunctor C).Linear R where
 end PreadditiveBridge
 end ChainComplexBridge
@@ -443,10 +494,13 @@ variable {C : Type u} [Category.{v} C] (X : ℕ → C) (d : ∀ n : ℕ, X (n + 
 @[expose] def iterNatMap : ∀ (k n : ℕ), X (n + k) ⟶ X n
   | 0, _ => 𝟙 _
   | k + 1, n => d (n + k) ≫ iterNatMap k n
+
 @[simp] theorem iterNatMap_zero (n : ℕ) : iterNatMap X d 0 n = 𝟙 (X n) := rfl
+
 /-- Recursive step equation for `PaperLib.CategoryTheory.NComplex.iterNatMap`. -/
 theorem iterNatMap_succ (k n : ℕ) : iterNatMap X d (k + 1) n = d (n + k) ≫ iterNatMap X d k n :=
   rfl
+
 @[simp] theorem iterNatMap_one (n : ℕ) : iterNatMap X d 1 n = d n := by simp [iterNatMap]
 end IterNatMap
 
@@ -532,12 +586,16 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasZeroObject C] {N
 variable (X : ℕ → C) (d : ∀ n : ℕ, X (n + 1) ⟶ X n)
 variable (h : ∀ n : ℕ, iterNatMap X d N n = 0)
 @[simp] theorem extendNat_X_ofNat (m : ℕ) : (extendNat X d h).X m = X m := rfl
+
 @[simp] theorem extendNat_X_negSucc (m : ℕ) : (extendNat X d h).X (Int.negSucc m) = 0 := rfl
+
 /-- Evaluation of `(extendNat X d h).d` at positive integer degree `m + 1`. -/
 theorem extendNat_d_ofNat_succ (m : ℕ) :
     (extendNat X d h).d ((m + 1 : ℕ) : ℤ) = d m ≫ eqToHom (congrArg (extendNat X d h).X
       (by push_cast; omega : (m : ℤ) = ((m + 1 : ℕ) : ℤ) - 1)) := rfl
+
 @[simp] theorem extendNat_d_zero : (extendNat X d h).d 0 = 0 := rfl
+
 @[simp] theorem extendNat_d_negSucc (m : ℕ) : (extendNat X d h).d (Int.negSucc m) = 0 := rfl
 end ExtendNatSimp
 
@@ -551,12 +609,16 @@ variable (d : ∀ n : ℕ, M (n + 1) →ₗ[R] M n)
 @[expose] def iterNatLinearMap : ∀ (k n : ℕ), M (n + k) →ₗ[R] M n
   | 0, _ => LinearMap.id
   | k + 1, n => (iterNatLinearMap k n).comp (d (n + k))
+
 @[simp] theorem iterNatLinearMap_zero (n : ℕ) : iterNatLinearMap d 0 n = LinearMap.id := rfl
+
 /-- Recursive step equation for `PaperLib.CategoryTheory.NComplex.iterNatLinearMap`. -/
 theorem iterNatLinearMap_succ (k n : ℕ) :
     iterNatLinearMap d (k + 1) n = (iterNatLinearMap d k n).comp (d (n + k)) := rfl
+
 @[simp] theorem iterNatLinearMap_one (n : ℕ) : iterNatLinearMap d 1 n = d n := by
   simp [iterNatLinearMap]
+
 private lemma iterNatMap_ofHom : ∀ (k n : ℕ),
     iterNatMap (fun i ↦ ModuleCat.of R (M i)) (fun i ↦ ModuleCat.ofHom (d i)) k n =
       ModuleCat.ofHom (iterNatLinearMap d k n)
@@ -596,16 +658,21 @@ variable {N : ℕ} (M : ℕ → Type v) [∀ n, AddCommGroup (M n)] [∀ n, Modu
 variable (d : ∀ n : ℕ, M (n + 1) →ₗ[R] M n) (h : ∀ n : ℕ, iterNatLinearMap d N n = 0)
 @[simp] theorem extendNatModule_X_ofNat (m : ℕ) :
     (extendNatModule M d h).X m = ModuleCat.of R (M m) := rfl
+
 @[simp] theorem extendNatModule_X_negSucc (m : ℕ) :
     (extendNatModule M d h).X (Int.negSucc m) = ModuleCat.of R PUnit.{v + 1} := rfl
+
 /-- Evaluation of `(extendNatModule M d h).d` at positive integer degree `m + 1`. -/
 theorem extendNatModule_d_ofNat_succ (m : ℕ) :
     (extendNatModule M d h).d ((m + 1 : ℕ) : ℤ) = ModuleCat.ofHom (d m) ≫
       eqToHom (congrArg (extendNatModule M d h).X
         (by push_cast; omega : (m : ℤ) = ((m + 1 : ℕ) : ℤ) - 1)) := rfl
+
 @[simp] theorem extendNatModule_d_zero : (extendNatModule M d h).d 0 = 0 := rfl
+
 @[simp] theorem extendNatModule_d_negSucc (m : ℕ) :
     (extendNatModule M d h).d (Int.negSucc m) = 0 := rfl
+
 /-- Evaluate a nonnegative iterated differential of `extendNatModule M d h` explicitly. -/
 theorem extendNatModule_iterDiffTo_ofNat (k r : ℕ) :
     (extendNatModule M d h).iterDiffTo k
@@ -641,9 +708,11 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] {N : ℕ}
 
 @[simp] theorem shortComplexMap_id (A : NComplex C N) (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     shortComplexMap (𝟙 A) i hi n = 𝟙 (A.shortComplex i hi n) := by ext <;> rfl
+
 @[simp] theorem shortComplexMap_comp {A B D : NComplex C N} (φ : A ⟶ B)
     (ψ : B ⟶ D) (i : ℕ) (hi : i ≤ N) (n : ℤ) : shortComplexMap (φ ≫ ψ) i hi n =
       shortComplexMap φ i hi n ≫ shortComplexMap ψ i hi n := by ext <;> rfl
+
 @[simp] theorem shortComplexMap_zero (A B : NComplex C N) (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     shortComplexMap (0 : A ⟶ B) i hi n = 0 := by ext <;> rfl
 end ShortComplex
@@ -658,15 +727,20 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] {N : ℕ}
 @[simp] theorem shortComplexMap_add {A B : NComplex C N} (φ ψ : A ⟶ B) (i : ℕ) (hi : i ≤ N)
     (n : ℤ) : shortComplexMap (φ + ψ) i hi n =
       shortComplexMap φ i hi n + shortComplexMap ψ i hi n := by ext <;> rfl
+
 @[simp] theorem shortComplexMap_sub {A B : NComplex C N} (φ ψ : A ⟶ B) (i : ℕ) (hi : i ≤ N)
     (n : ℤ) : shortComplexMap (φ - ψ) i hi n =
       shortComplexMap φ i hi n - shortComplexMap ψ i hi n := by ext <;> rfl
+
 @[simp] theorem shortComplexMap_neg {A B : NComplex C N} (φ : A ⟶ B) (i : ℕ) (hi : i ≤ N)
     (n : ℤ) : shortComplexMap (-φ) i hi n = -shortComplexMap φ i hi n := by ext <;> rfl
+
 @[simp] theorem shortComplexMap_smul {R : Type w} [Semiring R] [Linear R C]
     {A B : NComplex C N} (r : R) (φ : A ⟶ B) (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     shortComplexMap (r • φ) i hi n = r • shortComplexMap φ i hi n := by ext <;> rfl
+
 instance (i : ℕ) (hi : i ≤ N) (n : ℤ) : (shortComplexFunctor C N i hi n).Additive where
+
 instance {R : Type w} [Semiring R] [Linear R C] (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     (shortComplexFunctor C N i hi n).Linear R where
 end ShortComplexPreadditive
@@ -679,6 +753,7 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 @[expose] noncomputable def generalizedHomology (K : NComplex C N) (i : ℕ) (hi : i ≤ N)
     (n : ℤ) : C :=
   (K.shortComplex i hi n).homology
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.generalizedHomology`. -/
 theorem generalizedHomology_def (K : NComplex C N) (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     K.generalizedHomology i hi n = (K.shortComplex i hi n).homology := rfl
@@ -687,6 +762,7 @@ theorem generalizedHomology_def (K : NComplex C N) (i : ℕ) (hi : i ≤ N) (n :
 @[expose] noncomputable def generalizedHomologyMap {A B : NComplex C N} (φ : A ⟶ B) (i : ℕ)
     (hi : i ≤ N) (n : ℤ) : A.generalizedHomology i hi n ⟶ B.generalizedHomology i hi n :=
   ShortComplex.homologyMap (shortComplexMap φ i hi n)
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.generalizedHomologyMap`. -/
 theorem generalizedHomologyMap_def {A B : NComplex C N} (φ : A ⟶ B) (i : ℕ) (hi : i ≤ N)
     (n : ℤ) :
@@ -695,24 +771,30 @@ theorem generalizedHomologyMap_def {A B : NComplex C N} (φ : A ⟶ B) (i : ℕ)
 @[simp] theorem generalizedHomologyMap_id (A : NComplex C N) (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     generalizedHomologyMap (𝟙 A) i hi n = 𝟙 (A.generalizedHomology i hi n) := by
   simp [generalizedHomologyMap_def]; rfl
+
 @[simp] theorem generalizedHomologyMap_comp {A B D : NComplex C N} (φ : A ⟶ B)
     (ψ : B ⟶ D) (i : ℕ) (hi : i ≤ N) (n : ℤ) : generalizedHomologyMap (φ ≫ ψ) i hi n =
       generalizedHomologyMap φ i hi n ≫ generalizedHomologyMap ψ i hi n := by
   simp [generalizedHomologyMap_def]; rfl
+
 @[simp] theorem generalizedHomologyMap_zero (A B : NComplex C N) (i : ℕ) (hi : i ≤ N)
     (n : ℤ) : generalizedHomologyMap (0 : A ⟶ B) i hi n = 0 := by
   simp [generalizedHomologyMap_def]; rfl
+
 @[simp] theorem generalizedHomologyMap_add {A B : NComplex C N} (φ ψ : A ⟶ B) (i : ℕ)
     (hi : i ≤ N) (n : ℤ) : generalizedHomologyMap (φ + ψ) i hi n =
       generalizedHomologyMap φ i hi n + generalizedHomologyMap ψ i hi n := by
   simp [generalizedHomologyMap_def]; rfl
+
 @[simp] theorem generalizedHomologyMap_sub {A B : NComplex C N} (φ ψ : A ⟶ B) (i : ℕ)
     (hi : i ≤ N) (n : ℤ) : generalizedHomologyMap (φ - ψ) i hi n =
       generalizedHomologyMap φ i hi n - generalizedHomologyMap ψ i hi n := by
   simp [generalizedHomologyMap_def]; rfl
+
 @[simp] theorem generalizedHomologyMap_neg {A B : NComplex C N} (φ : A ⟶ B) (i : ℕ)
     (hi : i ≤ N) (n : ℤ) : generalizedHomologyMap (-φ) i hi n =
       -generalizedHomologyMap φ i hi n := by simp [generalizedHomologyMap_def]; rfl
+
 @[simp] theorem generalizedHomologyMap_smul {R : Type w} [Semiring R] [Linear R C]
     {A B : NComplex C N} (r : R) (φ : A ⟶ B) (i : ℕ) (hi : i ≤ N) (n : ℤ) :
     generalizedHomologyMap (r • φ) i hi n = r • generalizedHomologyMap φ i hi n := by
@@ -721,6 +803,7 @@ theorem generalizedHomologyMap_def {A B : NComplex C N} (φ : A ⟶ B) (i : ℕ)
 /-- The total homology $H_{\{n\}}(K) = \bigoplus_{i=1}^{N-1} H_{\{i, n\}}(K)$. -/
 @[expose] noncomputable def totalHomology (K : NComplex C N) (n : ℤ) : C :=
   Limits.biproduct fun k : Fin (N - 1) ↦ K.generalizedHomology (k.1 + 1) (by omega) n
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.totalHomology`. -/
 theorem totalHomology_def (K : NComplex C N) (n : ℤ) :
     K.totalHomology n =
@@ -749,6 +832,7 @@ theorem totalHomology_hom_ext {K : NComplex C N} {n : ℤ} {Z : C} {f g : Z ⟶ 
 @[expose] noncomputable def totalHomologyMap {A B : NComplex C N} (φ : A ⟶ B) (n : ℤ) :
     A.totalHomology n ⟶ B.totalHomology n :=
   Limits.biproduct.map fun k : Fin (N - 1) ↦ generalizedHomologyMap φ (k.1 + 1) (by omega) n
+
 /-- Definitional unfolding of `PaperLib.CategoryTheory.NComplex.totalHomologyMap`. -/
 theorem totalHomologyMap_def {A B : NComplex C N} (φ : A ⟶ B) (n : ℤ) :
     totalHomologyMap φ n = Limits.biproduct.map
@@ -758,30 +842,39 @@ theorem totalHomologyMap_def {A B : NComplex C N} (φ : A ⟶ B) (n : ℤ) :
     (k : Fin (N - 1)) : totalHomologyMap φ n ≫ B.totalHomologyπ n k =
       A.totalHomologyπ n k ≫ generalizedHomologyMap φ (k.1 + 1) (by omega) n := by
   dsimp [totalHomologyMap, totalHomologyπ]; exact Limits.biproduct.map_π _ k
+
 @[reassoc (attr := simp)] theorem ι_totalHomologyMap {A B : NComplex C N} (φ : A ⟶ B) (n : ℤ)
     (k : Fin (N - 1)) : A.totalHomologyι n k ≫ totalHomologyMap φ n =
       generalizedHomologyMap φ (k.1 + 1) (by omega) n ≫ B.totalHomologyι n k := by
   dsimp [totalHomologyMap, totalHomologyι]; exact Limits.biproduct.ι_map _ k
+
 @[simp] theorem totalHomologyMap_id (A : NComplex C N) (n : ℤ) :
     totalHomologyMap (𝟙 A) n = 𝟙 (A.totalHomology n) :=
   totalHomology_hom_ext fun _ ↦ by simp
+
 @[simp] theorem totalHomologyMap_comp {A B D : NComplex C N} (φ : A ⟶ B)
     (ψ : B ⟶ D) (n : ℤ) : totalHomologyMap (φ ≫ ψ) n =
       totalHomologyMap φ n ≫ totalHomologyMap ψ n := totalHomology_hom_ext fun _ ↦ by simp
+
 @[simp] theorem totalHomologyMap_zero (A B : NComplex C N) (n : ℤ) :
     totalHomologyMap (0 : A ⟶ B) n = 0 := totalHomology_hom_ext fun _ ↦ by simp
+
 @[simp] theorem totalHomologyMap_add {A B : NComplex C N} (φ ψ : A ⟶ B) (n : ℤ) :
     totalHomologyMap (φ + ψ) n = totalHomologyMap φ n + totalHomologyMap ψ n :=
   totalHomology_hom_ext fun _ ↦ by simp
+
 @[simp] theorem totalHomologyMap_sub {A B : NComplex C N} (φ ψ : A ⟶ B) (n : ℤ) :
     totalHomologyMap (φ - ψ) n = totalHomologyMap φ n - totalHomologyMap ψ n :=
   totalHomology_hom_ext fun _ ↦ by simp
+
 @[simp] theorem totalHomologyMap_neg {A B : NComplex C N} (φ : A ⟶ B) (n : ℤ) :
     totalHomologyMap (-φ) n = -totalHomologyMap φ n := totalHomology_hom_ext fun _ ↦ by simp
+
 @[simp] theorem totalHomologyMap_smul {R : Type w} [Semiring R] [Linear R C]
     {A B : NComplex C N} (r : R) (φ : A ⟶ B) (n : ℤ) :
     totalHomologyMap (r • φ) n = r • totalHomologyMap φ n :=
   totalHomology_hom_ext fun _ ↦ by simp
+
 /-- Total homology maps respect commutators of endomorphisms of an $N$-complex. -/
 theorem totalHomologyMap_commutator {A : NComplex C N} (φ ψ : A ⟶ A) (n : ℤ) :
     totalHomologyMap (φ ≫ ψ - ψ ≫ φ) n = totalHomologyMap φ n ≫ totalHomologyMap ψ n -
@@ -851,14 +944,19 @@ variable (C : Type u) [Category.{v} C] [Abelian C]
 @[expose, simps] noncomputable def generalizedHomologyFunctor (N i : ℕ) (hi : i ≤ N) (n : ℤ) :
     NComplex C N ⥤ C where
   obj K := K.generalizedHomology i hi n; map φ := generalizedHomologyMap φ i hi n
+
 /-- The total homology functor $H_{\{n\}} : \mathrm{NComplex}(C, N) \to C$. -/
 @[expose, simps] noncomputable def totalHomologyFunctor (N : ℕ) (n : ℤ) : NComplex C N ⥤ C where
   obj K := K.totalHomology n; map φ := totalHomologyMap φ n
+
 instance (N i : ℕ) (hi : i ≤ N) (n : ℤ) :
     (generalizedHomologyFunctor C N i hi n).Additive where
+
 instance {R : Type w} [Semiring R] [Linear R C] (N i : ℕ) (hi : i ≤ N) (n : ℤ) :
     (generalizedHomologyFunctor C N i hi n).Linear R where
+
 instance (N : ℕ) (n : ℤ) : (totalHomologyFunctor C N n).Additive where
+
 instance {R : Type w} [Semiring R] [Linear R C] (N : ℕ) (n : ℤ) :
     (totalHomologyFunctor C N n).Linear R where
 end HomologyFunctors
@@ -871,6 +969,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (generalizedHomologyFunctor C 2 1 (by omega) n).mapIso
     ((equivChainComplex C).unitIso.app K) ≪≫
     generalizedHomologyOneOfChainComplexIso (toChainComplex K) n
+
 /-- Total homology $H_{\{n\}}(K)$ identifies with `(toChainComplex K).homology n`. -/
 @[expose] noncomputable def totalHomologyIsoToChainComplex (K : NComplex C 2) (n : ℤ) :
     K.totalHomology n ≅ (toChainComplex K).homology n :=

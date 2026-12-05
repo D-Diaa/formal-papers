@@ -587,6 +587,7 @@ diamond with `Algebra.id ℚ[X]` in the Kähler differential calculation for `sp
 private def PolySqBase : Type := ℚ[X]
 
 private def ofPoly (p : ℚ[X]) : PolySqBase := p
+
 private def toPoly (p : PolySqBase) : ℚ[X] := p
 
 private lemma kaehlerDifferential_expand_two_rat_equiv :

@@ -41,6 +41,7 @@ open scoped Topology InnerProductSpace
 namespace VariationalAnalysis
 
 private lemma inv_nat_pos (k : ℕ) : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+
 private lemma tendsto_inv_nat : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) atTop (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat
 

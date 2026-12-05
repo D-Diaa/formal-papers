@@ -933,7 +933,9 @@ def twoTriangleDim : ℕ → ℕ
   | _ => 0
 
 @[simp] theorem twoTriangleDim_zero : twoTriangleDim 0 = 4 := by rfl
+
 @[simp] theorem twoTriangleDim_one : twoTriangleDim 1 = 5 := by rfl
+
 @[simp] theorem twoTriangleDim_two : twoTriangleDim 2 = 2 := by rfl
 
 /-- Boundary matrix `∂₁ : ℚ^5 → ℚ^4` of `e₁..e₅`. -/

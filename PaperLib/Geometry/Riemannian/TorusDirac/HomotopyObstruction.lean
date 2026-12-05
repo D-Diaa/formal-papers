@@ -326,8 +326,11 @@ theorem isUpperSemiFredholm_twistedDiracPosH1 {m : ℕ} (g : TorusMetric (2 * m)
 /-! ### Section 3: Straight-line frame homotopy and Koszul norm continuity -/
 
 private def clamp01 (t : ℝ) : ℝ := max 0 (min 1 t)
+
 private theorem clamp01_nonneg (t : ℝ) : 0 ≤ clamp01 t := le_max_left _ _
+
 private theorem clamp01_le_one (t : ℝ) : clamp01 t ≤ 1 := max_le (by norm_num) (min_le_left _ _)
+
 private theorem continuous_clamp01 : Continuous clamp01 :=
   continuous_const.max (continuous_const.min continuous_id)
 
@@ -845,7 +848,9 @@ theorem exists_nonzero_ker_twistedDiracPosH1 {m : ℕ} (hm : Even m) (g : TorusM
 
 /-- The `k`-fold self-covering map `x ↦ k • x` on `UnitAddTorus (Fin n)`. -/
 def coverMap (n k : ℕ) (x : UnitAddTorus (Fin n)) : UnitAddTorus (Fin n) := k • x
+
 theorem coverMap_def (n k : ℕ) : coverMap n k = fun x ↦ k • x := (rfl)
+
 theorem coverMap_apply (n k : ℕ) (x : UnitAddTorus (Fin n)) : coverMap n k x = k • x :=
   (rfl)
 

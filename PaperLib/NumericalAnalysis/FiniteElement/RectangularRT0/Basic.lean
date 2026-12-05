@@ -175,7 +175,9 @@ theorem isNeuFace_iff {σ : G.FaceIdx} :
         (σ.slice.1 = G.nCells σ.axis ∧ G.isDirichlet σ.axis true = false) := Iff.rfl
 
 private lemma intFacesFinset_def : G.intFacesFinset = Finset.univ.filter G.isInternalFace := rfl
+
 private lemma dirFacesFinset_def : G.dirFacesFinset = Finset.univ.filter G.isDirFace := rfl
+
 private lemma neuFacesFinset_def : G.neuFacesFinset = Finset.univ.filter G.isNeuFace := rfl
 
 @[simp, grind =]

@@ -57,53 +57,70 @@ namespace IntFormula
 section SequentHypersequent
 /-- Two-sided propositional sequent `Γ ⇒ Δ` over variable carrier `P : Type u`. -/
 abbrev Sequent (P : Type u) : Type u := List (IntFormula P) × List (IntFormula P)
+
 /-- Propositional hypersequent `S₁ | ⋯ | Sₙ` represented as a list of sequents. -/
 abbrev Hypersequent (P : Type u) : Type u := List (Sequent P)
 variable {P : Type u} {Q : Type v}
 /-- Conjunction of a list of formulas (`[] ↦ ⊤`, `[φ] ↦ φ`, `φ :: ψ :: Γ ↦ φ ∧ ⋀ (ψ :: Γ)`). -/
 def bigAndList : List (IntFormula P) → IntFormula P
   | [] => .top | [φ] => φ | φ :: ψ :: Γ => φ.and (bigAndList (ψ :: Γ))
+
 @[simp, grind =] lemma bigAndList_nil : bigAndList ([] : List (IntFormula P)) = .top := rfl
+
 @[simp, grind =] lemma bigAndList_singleton (φ : IntFormula P) : bigAndList [φ] = φ := rfl
+
 @[simp, grind =] lemma bigAndList_cons_cons (φ ψ : IntFormula P) (Γ : List (IntFormula P)) :
     bigAndList (φ :: ψ :: Γ) = φ.and (bigAndList (ψ :: Γ)) := rfl
+
 /-- Disjunction of a list of formulas (`[] ↦ ⊥`, `[φ] ↦ φ`, `φ :: ψ :: Δ ↦ φ ∨ ⋁ (ψ :: Δ)`). -/
 def bigOrList : List (IntFormula P) → IntFormula P
   | [] => .bot | [φ] => φ | φ :: ψ :: Δ => φ.or (bigOrList (ψ :: Δ))
+
 @[simp, grind =] lemma bigOrList_nil : bigOrList ([] : List (IntFormula P)) = .bot := rfl
+
 @[simp, grind =] lemma bigOrList_singleton (φ : IntFormula P) : bigOrList [φ] = φ := rfl
+
 @[simp, grind =] lemma bigOrList_cons_cons (φ ψ : IntFormula P) (Δ : List (IntFormula P)) :
     bigOrList (φ :: ψ :: Δ) = φ.or (bigOrList (ψ :: Δ)) := rfl
+
 /-- Variable renaming commutes with `IntFormula.bigAndList`. -/
 @[simp, grind =] theorem map_bigAndList (f : P → Q) (Γ : List (IntFormula P)) :
     (bigAndList Γ).map f = bigAndList (Γ.map (IntFormula.map f)) := by
   match Γ with | [] | [_] => rfl | _ :: ψ :: Γ => simp [map_bigAndList f (ψ :: Γ)]
+
 /-- Variable renaming commutes with `IntFormula.bigOrList`. -/
 @[simp, grind =] theorem map_bigOrList (f : P → Q) (Δ : List (IntFormula P)) :
     (bigOrList Δ).map f = bigOrList (Δ.map (IntFormula.map f)) := by
   match Δ with | [] | [_] => rfl | _ :: ψ :: Δ => simp [map_bigOrList f (ψ :: Δ)]
+
 /-- Simultaneous substitution commutes with `IntFormula.bigAndList`. -/
 @[simp, grind =] theorem bind_bigAndList (σ : P → IntFormula Q) (Γ : List (IntFormula P)) :
     (bigAndList Γ).bind σ = bigAndList (Γ.map (IntFormula.bind σ)) := by
   match Γ with | [] | [_] => rfl | _ :: ψ :: Γ => simp [bind_bigAndList σ (ψ :: Γ)]
+
 /-- Simultaneous substitution commutes with `IntFormula.bigOrList`. -/
 @[simp, grind =] theorem bind_bigOrList (σ : P → IntFormula Q) (Δ : List (IntFormula P)) :
     (bigOrList Δ).bind σ = bigOrList (Δ.map (IntFormula.bind σ)) := by
   match Δ with | [] | [_] => rfl | _ :: ψ :: Δ => simp [bind_bigOrList σ (ψ :: Δ)]
+
 /-- Heyting evaluation of `bigAndList []` equals `⊤`. -/
 @[grind =] theorem eval_bigAndList_nil {H : Type*} [HeytingAlgebra H] (v : P → H) :
     (bigAndList ([] : List (IntFormula P))).eval v = ⊤ := eval_top v
+
 @[simp, grind =] theorem eval_bigAndList_cons {H : Type*} [HeytingAlgebra H] (v : P → H)
     (φ : IntFormula P) (Γ : List (IntFormula P)) :
     (bigAndList (φ :: Γ)).eval v = φ.eval v ⊓ (bigAndList Γ).eval v := by cases Γ <;> simp
+
 @[simp, grind =] theorem eval_bigAndList_append {H : Type*} [HeytingAlgebra H] (v : P → H)
     (Γ₁ Γ₂ : List (IntFormula P)) : (bigAndList (Γ₁ ++ Γ₂)).eval v =
       (bigAndList Γ₁).eval v ⊓ (bigAndList Γ₂).eval v := by
   induction Γ₁ with | nil => simp | cons _ _ ih => simp [ih, inf_assoc]
+
 /-- Heyting evaluation of `bigAndList Γ` as a right fold of meets. -/
 theorem eval_bigAndList {H : Type*} [HeytingAlgebra H] (v : P → H) (Γ : List (IntFormula P)) :
     (bigAndList Γ).eval v = (Γ.map (IntFormula.eval v)).foldr (· ⊓ ·) ⊤ := by
   induction Γ with | nil => simp | cons _ _ ih => simp [ih]
+
 /-- Heyting evaluation of `bigAndList` is invariant under list permutations. -/
 theorem eval_bigAndList_perm {H : Type*} [HeytingAlgebra H] (v : P → H)
     {Γ₁ Γ₂ : List (IntFormula P)} (h : Γ₁.Perm Γ₂) :
@@ -111,19 +128,24 @@ theorem eval_bigAndList_perm {H : Type*} [HeytingAlgebra H] (v : P → H)
   induction h with
   | nil => rfl | cons _ _ ih => simp [ih]
   | swap => simp [inf_left_comm] | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 @[simp, grind =] theorem eval_bigOrList_nil {H : Type*} [HeytingAlgebra H] (v : P → H) :
     (bigOrList ([] : List (IntFormula P))).eval v = ⊥ := rfl
+
 @[simp, grind =] theorem eval_bigOrList_cons {H : Type*} [HeytingAlgebra H] (v : P → H)
     (φ : IntFormula P) (Δ : List (IntFormula P)) :
     (bigOrList (φ :: Δ)).eval v = φ.eval v ⊔ (bigOrList Δ).eval v := by cases Δ <;> simp
+
 @[simp, grind =] theorem eval_bigOrList_append {H : Type*} [HeytingAlgebra H] (v : P → H)
     (Δ₁ Δ₂ : List (IntFormula P)) : (bigOrList (Δ₁ ++ Δ₂)).eval v =
       (bigOrList Δ₁).eval v ⊔ (bigOrList Δ₂).eval v := by
   induction Δ₁ with | nil => simp | cons _ _ ih => simp [ih, sup_assoc]
+
 /-- Heyting evaluation of `bigOrList Δ` as a right fold of joins. -/
 theorem eval_bigOrList {H : Type*} [HeytingAlgebra H] (v : P → H) (Δ : List (IntFormula P)) :
     (bigOrList Δ).eval v = (Δ.map (IntFormula.eval v)).foldr (· ⊔ ·) ⊥ := by
   induction Δ with | nil => simp | cons _ _ ih => simp [ih]
+
 /-- Heyting evaluation of `bigOrList` is invariant under list permutations. -/
 theorem eval_bigOrList_perm {H : Type*} [HeytingAlgebra H] (v : P → H)
     {Δ₁ Δ₂ : List (IntFormula P)} (h : Δ₁.Perm Δ₂) :
@@ -131,58 +153,74 @@ theorem eval_bigOrList_perm {H : Type*} [HeytingAlgebra H] (v : P → H)
   induction h with
   | nil => rfl | cons _ _ ih => simp [ih]
   | swap => simp [sup_left_comm] | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 @[simp, grind =] theorem forces_bigAndList_iff {W : Type*} [Preorder W] (V : P → UpperSet W)
     (w : W) (Γ : List (IntFormula P)) : Forces V w (bigAndList Γ) ↔ ∀ φ ∈ Γ, Forces V w φ := by
   match Γ with | [] | [_] => simp | _ :: ψ :: Γ => simp [forces_bigAndList_iff V w (ψ :: Γ)]
+
 @[simp, grind =] theorem forces_bigOrList_iff {W : Type*} [Preorder W] (V : P → UpperSet W)
     (w : W) (Δ : List (IntFormula P)) : Forces V w (bigOrList Δ) ↔ ∃ φ ∈ Δ, Forces V w φ := by
   match Δ with | [] | [_] => simp | _ :: ψ :: Δ => simp [forces_bigOrList_iff V w (ψ :: Δ)]
+
 private lemma empty_intProvable_biimp_of_eval {φ ψ : IntFormula P}
     (h : ∀ (H : Type u) [HeytingAlgebra H] (v : P → H), φ.eval v = ψ.eval v) :
     IntProvable (∅ : Set (IntFormula P)) (φ.biimp ψ) :=
   IntProvable.iff_forall_eval_eq_top.mpr fun H _ v _ ↦ (eval_biimp_eq_top_iff v _ _).mpr (h H v)
+
 /-- Intuitionistic bi-implication `bigAndList (φ :: Γ) ↔ φ ∧ bigAndList Γ`. -/
 theorem bigAndList_cons_biimp (φ : IntFormula P) (Γ : List (IntFormula P)) : IntProvable
     (∅ : Set (IntFormula P)) ((bigAndList (φ :: Γ)).biimp (φ.and (bigAndList Γ))) :=
   empty_intProvable_biimp_of_eval fun _ _ v ↦ by rw [eval_bigAndList_cons, eval_and]
+
 /-- Intuitionistic bi-implication `bigAndList (Γ₁ ++ Γ₂) ↔ bigAndList Γ₁ ∧ bigAndList Γ₂`. -/
 theorem bigAndList_append_biimp (Γ₁ Γ₂ : List (IntFormula P)) :
     IntProvable (∅ : Set (IntFormula P))
       ((bigAndList (Γ₁ ++ Γ₂)).biimp ((bigAndList Γ₁).and (bigAndList Γ₂))) :=
   empty_intProvable_biimp_of_eval fun _ _ v ↦ by rw [eval_bigAndList_append, eval_and]
+
 /-- Intuitionistic bi-implication between `bigAndList` of permuted lists. -/
 theorem bigAndList_perm_biimp {Γ₁ Γ₂ : List (IntFormula P)} (h : Γ₁.Perm Γ₂) :
     IntProvable (∅ : Set (IntFormula P)) ((bigAndList Γ₁).biimp (bigAndList Γ₂)) :=
   empty_intProvable_biimp_of_eval fun _ _ v ↦ eval_bigAndList_perm v h
+
 /-- Intuitionistic bi-implication `bigOrList (φ :: Δ) ↔ φ ∨ bigOrList Δ`. -/
 theorem bigOrList_cons_biimp (φ : IntFormula P) (Δ : List (IntFormula P)) : IntProvable
     (∅ : Set (IntFormula P)) ((bigOrList (φ :: Δ)).biimp (φ.or (bigOrList Δ))) :=
   empty_intProvable_biimp_of_eval fun _ _ v ↦ by rw [eval_bigOrList_cons, eval_or]
+
 /-- Intuitionistic bi-implication `bigOrList (Δ₁ ++ Δ₂) ↔ bigOrList Δ₁ ∨ bigOrList Δ₂`. -/
 theorem bigOrList_append_biimp (Δ₁ Δ₂ : List (IntFormula P)) :
     IntProvable (∅ : Set (IntFormula P))
       ((bigOrList (Δ₁ ++ Δ₂)).biimp ((bigOrList Δ₁).or (bigOrList Δ₂))) :=
   empty_intProvable_biimp_of_eval fun _ _ v ↦ by rw [eval_bigOrList_append, eval_or]
+
 /-- Intuitionistic bi-implication between `bigOrList` of permuted lists. -/
 theorem bigOrList_perm_biimp {Δ₁ Δ₂ : List (IntFormula P)} (h : Δ₁.Perm Δ₂) :
     IntProvable (∅ : Set (IntFormula P)) ((bigOrList Δ₁).biimp (bigOrList Δ₂)) :=
   empty_intProvable_biimp_of_eval fun _ _ v ↦ eval_bigOrList_perm v h
+
 /-- Formula interpretation `(⋀ Γ) → (⋁ Δ)` of a propositional sequent `S = (Γ, Δ)`. -/
 def Sequent.toFormula (S : Sequent P) : IntFormula P := (bigAndList S.1).imp (bigOrList S.2)
+
 lemma Sequent.toFormula_def (S : Sequent P) :
     S.toFormula = (bigAndList S.1).imp (bigOrList S.2) := rfl
+
 @[simp, grind =] lemma Sequent.toFormula_mk (Γ Δ : List (IntFormula P)) :
     Sequent.toFormula (Γ, Δ) = (bigAndList Γ).imp (bigOrList Δ) := rfl
+
 @[simp, grind =] theorem Sequent.eval_toFormula {H : Type*} [HeytingAlgebra H] (v : P → H)
     (S : Sequent P) : S.toFormula.eval v = (bigAndList S.1).eval v ⇨ (bigOrList S.2).eval v := rfl
+
 @[simp, grind =] theorem Sequent.forces_toFormula_iff {W : Type*} [Preorder W]
     (V : P → UpperSet W) (w : W) (S : Sequent P) : Forces V w S.toFormula ↔
       ∀ ⦃u : W⦄, w ≤ u → (∀ φ ∈ S.1, Forces V u φ) → ∃ ψ ∈ S.2, Forces V u ψ := by
   simp [Sequent.toFormula_def]
+
 @[simp, grind =] theorem Sequent.map_toFormula (f : P → Q) (S : Sequent P) :
     S.toFormula.map f =
       Sequent.toFormula (S.1.map (IntFormula.map f), S.2.map (IntFormula.map f)) := by
   simp [Sequent.toFormula_def]
+
 /-- Sequent formula interpretation is invariant up to intuitionistic bi-implication under
 permutations of both antecedent and succedent. -/
 theorem Sequent.toFormula_perm {S₁ S₂ : Sequent P} (h₁ : S₁.1.Perm S₂.1) (h₂ : S₁.2.Perm S₂.2) :
@@ -190,28 +228,36 @@ theorem Sequent.toFormula_perm {S₁ S₂ : Sequent P} (h₁ : S₁.1.Perm S₂.
   empty_intProvable_biimp_of_eval fun _ _ v ↦ by
     rw [Sequent.eval_toFormula, Sequent.eval_toFormula, eval_bigAndList_perm v h₁,
       eval_bigOrList_perm v h₂]
+
 /-- Formula interpretation `⋁ᵢ ((⋀ Γᵢ) → (⋁ Δᵢ))` of a hypersequent `G`. -/
 def Hypersequent.toFormula (G : Hypersequent P) : IntFormula P :=
   bigOrList (G.map Sequent.toFormula)
+
 lemma Hypersequent.toFormula_def (G : Hypersequent P) :
     G.toFormula = bigOrList (G.map Sequent.toFormula) := rfl
+
 @[simp, grind =] lemma Hypersequent.toFormula_nil :
     Hypersequent.toFormula ([] : Hypersequent P) = .bot := rfl
+
 @[simp, grind =] lemma Hypersequent.toFormula_singleton (S : Sequent P) :
     Hypersequent.toFormula [S] = S.toFormula := rfl
+
 @[simp, grind =] theorem Hypersequent.eval_toFormula_cons {H : Type*} [HeytingAlgebra H]
     (v : P → H) (S : Sequent P) (G : Hypersequent P) :
     (Hypersequent.toFormula (S :: G)).eval v = S.toFormula.eval v ⊔ G.toFormula.eval v := by
   rw [Hypersequent.toFormula_def, List.map_cons, eval_bigOrList_cons, Hypersequent.toFormula_def]
+
 @[simp, grind =] theorem Hypersequent.eval_toFormula_append {H : Type*} [HeytingAlgebra H]
     (v : P → H) (G₁ G₂ : Hypersequent P) :
     (Hypersequent.toFormula (G₁ ++ G₂)).eval v = G₁.toFormula.eval v ⊔ G₂.toFormula.eval v := by
   rw [Hypersequent.toFormula_def, List.map_append, eval_bigOrList_append,
     Hypersequent.toFormula_def, Hypersequent.toFormula_def]
+
 @[simp, grind =] theorem Hypersequent.forces_toFormula_iff {W : Type*} [Preorder W]
     (V : P → UpperSet W) (w : W) (G : Hypersequent P) :
     Forces V w G.toFormula ↔ ∃ S ∈ G, Forces V w S.toFormula := by
   rw [Hypersequent.toFormula_def, forces_bigOrList_iff]; simp
+
 /-- Hypersequent formula interpretation is invariant up to intuitionistic bi-implication under
 permutations of components. -/
 theorem Hypersequent.toFormula_perm {G₁ G₂ : Hypersequent P} (h : G₁.Perm G₂) :
@@ -228,16 +274,21 @@ variable {P : Type u} {Q : Type v}
 /-- Set of all Gödel–Dummett prelinearity axiom instances `(α → β) ∨ (β → α)`. -/
 def dummettSet (P : Type u) : Set (IntFormula P) :=
   {θ | ∃ α β : IntFormula P, θ = IntFormula.dummett α β}
+
 lemma dummettSet_def (P : Type u) :
     dummettSet P = {θ | ∃ α β : IntFormula P, θ = IntFormula.dummett α β} := rfl
+
 @[simp, grind =] lemma mem_dummettSet_iff {θ : IntFormula P} :
     θ ∈ dummettSet P ↔ ∃ α β : IntFormula P, θ = IntFormula.dummett α β := Iff.rfl
+
 /-- Gödel–Dummett propositional provability `GDProvable Γ φ` (`Γ ⊢_GD φ`), defined as
 intuitionistic provability from `Γ ∪ dummettSet P`. -/
 def GDProvable (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
   IntProvable (Γ ∪ dummettSet P) φ
+
 lemma gdProvable_def (Γ : Set (IntFormula P)) (φ : IntFormula P) :
     GDProvable Γ φ = IntProvable (Γ ∪ dummettSet P) φ := rfl
+
 @[grind =] theorem gdProvable_iff {Γ : Set (IntFormula P)} {φ : IntFormula P} :
     GDProvable Γ φ ↔ IntProvable (Γ ∪ dummettSet P) φ := Iff.rfl
 
@@ -245,14 +296,18 @@ namespace GDProvable
 variable {Γ Δ : Set (IntFormula P)} {φ ψ χ : IntFormula P}
 /-- Hypothesis rule for `GDProvable`. -/
 theorem hyp (h : φ ∈ Γ) : GDProvable Γ φ := IntProvable.hyp (Set.mem_union_left _ h)
+
 /-- Modus ponens for `GDProvable`. -/
 theorem mp (h₁ : GDProvable Γ (φ.imp ψ)) (h₂ : GDProvable Γ φ) : GDProvable Γ ψ :=
   IntProvable.mp h₁ h₂
+
 /-- Prelinearity axiom `(α → β) ∨ (β → α)` in `GDProvable`. -/
 theorem axDummett (α β : IntFormula P) : GDProvable Γ (IntFormula.dummett α β) :=
   IntProvable.hyp (Set.mem_union_right _ ⟨α, β, rfl⟩)
+
 /-- Every intuitionistically provable formula is provable in Gödel–Dummett logic. -/
 theorem of_intProvable (h : IntProvable Γ φ) : GDProvable Γ φ := h.mono Set.subset_union_left
+
 /-- Every formula provable in Gödel–Dummett logic is classically provable. -/
 theorem toClassic (h : GDProvable Γ φ) : ClassicIntProvable Γ φ :=
   ClassicIntProvable.of_forall_provable (IntProvable.toClassic h) fun θ hθ ↦ by
@@ -266,14 +321,18 @@ theorem toClassic (h : GDProvable Γ φ) : ClassicIntProvable Γ φ :=
                 sup_comm (α.eval v)]
           _ = ((α.eval v)ᶜ ⊔ α.eval v) ⊔ (β.eval v ⊔ (β.eval v)ᶜ) := by ac_rfl
           _ = ⊤ := by rw [compl_sup_eq_top, top_sup_eq]
+
 /-- Monotonicity of `GDProvable` under theory inclusion `Γ ⊆ Δ`. -/
 theorem mono (hsub : Γ ⊆ Δ) (h : GDProvable Γ φ) : GDProvable Δ φ :=
   IntProvable.mono (Set.union_subset_union_left _ hsub) h
+
 /-- Deduction theorem for `GDProvable`: `insert φ Γ ⊢_GD ψ ↔ Γ ⊢_GD φ → ψ`. -/
 theorem insert_iff : GDProvable (insert φ Γ) ψ ↔ GDProvable Γ (φ.imp ψ) := by
   rw [gdProvable_iff, gdProvable_iff, Set.insert_union, IntProvable.insert_iff]
+
 /-- Verum is provable in `GDProvable`. -/
 theorem top : GDProvable Γ IntFormula.top := of_intProvable IntProvable.top
+
 /-- Algebraic soundness of `GDProvable` in prelinear Heyting algebras. -/
 theorem eval_eq_top {H : Type*} [HeytingAlgebra H]
     (hpre : ∀ a b : H, (a ⇨ b) ⊔ (b ⇨ a) = ⊤) {v : P → H} (h : GDProvable Γ φ)
@@ -281,12 +340,14 @@ theorem eval_eq_top {H : Type*} [HeytingAlgebra H]
   rintro _ (hΓ | ⟨α, β, rfl⟩)
   · exact hv _ hΓ
   · rw [dummett_def, eval_or, eval_imp, eval_imp]; exact hpre _ _
+
 /-- The Lindenbaum algebra `IntLindenbaum (Γ ∪ dummettSet P)` is prelinear. -/
 theorem lindenbaum_prelinear (Γ : Set (IntFormula P))
     (a b : IntLindenbaum (Γ ∪ dummettSet P)) : (a ⇨ b) ⊔ (b ⇨ a) = ⊤ :=
   Quotient.inductionOn₂ a b fun α β ↦ by
     change IntLindenbaum.mk (Γ ∪ dummettSet P) (IntFormula.dummett α β) = ⊤
     rw [IntLindenbaum.mk_eq_top_iff]; exact IntProvable.hyp (Set.mem_union_right _ ⟨α, β, rfl⟩)
+
 /-- Strong algebraic soundness and completeness of `GDProvable` with respect to prelinear
 Heyting algebras (`∀ a b : H, (a ⇨ b) ⊔ (b ⇨ a) = ⊤`). -/
 theorem iff_forall_prelinear_eval_eq_top :
@@ -299,11 +360,13 @@ theorem iff_forall_prelinear_eval_eq_top :
   have htop := h (IntLindenbaum (Γ ∪ dummettSet P)) (lindenbaum_prelinear Γ)
     (fun p ↦ IntLindenbaum.mk (Γ ∪ dummettSet P) (.var p)) hmod
   rwa [IntLindenbaum.eval_mk_var, IntLindenbaum.mk_eq_top_iff] at htop
+
 /-- Prelinear Heyting validity characterization of `GDProvable ∅ φ`. -/
 theorem empty_iff_forall_prelinear_heytingValid :
     GDProvable (∅ : Set (IntFormula P)) φ ↔
       ∀ (H : Type u) [HeytingAlgebra H], (∀ a b : H, (a ⇨ b) ⊔ (b ⇨ a) = ⊤) →
         HeytingValid H φ := by rw [iff_forall_prelinear_eval_eq_top]; simp [heytingValid_iff]
+
 /-- Prime filter spectrum of a prelinear Heyting algebra is upward linear. -/
 theorem isUpwardLinear_spectrum_of_prelinear {H : Type*} [HeytingAlgebra H]
     (hpre : ∀ a b : H, (a ⇨ b) ⊔ (b ⇨ a) = ⊤) : Order.IsUpwardLinear (HeytingSpectrum H) := by
@@ -315,6 +378,7 @@ theorem isUpwardLinear_spectrum_of_prelinear {H : Type*} [HeytingAlgebra H]
   rcases HeytingSpectrum.sup_mem_iff.mp htop with hab | hba
   · exact hbG (G.mem_of_le himp_inf_le (G.inf_mem_iff.mpr ⟨hFG hab, haG⟩))
   · exact haK (K.mem_of_le himp_inf_le (K.inf_mem_iff.mpr ⟨hFK hba, hbK⟩))
+
 /-- Local Kripke soundness of `GDProvable` on upward-linear preorders. -/
 theorem forces_of_forall_forces {W : Type*} [Preorder W] (hlin : Order.IsUpwardLinear W)
     {V : P → UpperSet W} {w₀ : W} (hprov : GDProvable Γ φ)
@@ -328,15 +392,18 @@ theorem forces_of_forall_forces {W : Type*} [Preorder W] (hlin : Order.IsUpwardL
       hlin₀.kripkeValidOn_dummett α β V₀ ⟨w₀, le_rfl⟩]
   exact (forces_subtype_Ici_iff V w₀ ⟨w₀, le_rfl⟩ φ).mp
     (IntProvable.forces_of_forall_forces hprov hvalid)
+
 /-- Global Kripke model soundness of `GDProvable` on upward-linear preorders. -/
 theorem validInKripke_of_forall_validInKripke {W : Type*} [Preorder W]
     (hlin : Order.IsUpwardLinear W) {V : P → UpperSet W} (hprov : GDProvable Γ φ)
     (hΓ : ∀ ψ ∈ Γ, ValidInKripke V ψ) : ValidInKripke V φ := fun w ↦
   hprov.forces_of_forall_forces hlin fun ψ hψ ↦ hΓ ψ hψ w
+
 /-- Frame soundness of `GDProvable` on any upward-linear preorder `W`. -/
 theorem kripkeValidOn {W : Type*} [Preorder W] (hlin : Order.IsUpwardLinear W)
     (hprov : GDProvable (∅ : Set (IntFormula P)) φ) : KripkeValidOn W φ := fun _ ↦
   validInKripke_of_forall_validInKripke hlin hprov fun _ h ↦ h.elim
+
 /-- Strong global Kripke soundness and completeness of `GDProvable` over upward-linear partial
 orders `W : Type u`, using `HeytingSpectrum (IntLindenbaum (Γ ∪ dummettSet P))`. -/
 theorem iff_forall_upwardLinear_partialOrder_validInKripke : GDProvable Γ φ ↔
@@ -352,6 +419,7 @@ theorem iff_forall_upwardLinear_partialOrder_validInKripke : GDProvable Γ φ �
       (IntLindenbaum.spectrumValuation (Γ ∪ dummettSet P))
       (fun _ hψ ↦ IntLindenbaum.validInKripke_spectrumValuation_of_mem (Set.mem_union_left _ hψ))
       ⟨F₀, hP⟩
+
 /-- Strong local Kripke soundness and completeness of `GDProvable` over upward-linear partial
 orders `W : Type u`. -/
 theorem iff_forall_upwardLinear_partialOrder_forces : GDProvable Γ φ ↔
@@ -360,6 +428,7 @@ theorem iff_forall_upwardLinear_partialOrder_forces : GDProvable Γ φ ↔
   ⟨fun h _ _ hlin _ _ hΓ ↦ h.forces_of_forall_forces hlin hΓ,
     fun h ↦ iff_forall_upwardLinear_partialOrder_validInKripke.mpr fun W _ hlin V hΓ w ↦
       h W hlin V w fun ψ hψ ↦ hΓ ψ hψ w⟩
+
 /-- Frame completeness of `GDProvable ∅ φ` with respect to upward-linear Kripke frames, via
 `HeytingSpectrum (IntLindenbaum (dummettSet P))`. -/
 theorem empty_iff_forall_upwardLinear_kripkeValidOn : GDProvable (∅ : Set (IntFormula P)) φ ↔
@@ -377,6 +446,7 @@ theorem empty_iff_forall_upwardLinear_kripkeValidOn : GDProvable (∅ : Set (Int
   exact hnotMem <| (IntLindenbaum.forces_spectrumValuation_iff ⟨F₀, hP⟩ φ).mp <|
     h (HeytingSpectrum (IntLindenbaum (dummettSet P))) hlin
       (IntLindenbaum.spectrumValuation (dummettSet P)) ⟨F₀, hP⟩
+
 /-- Strong global Kripke soundness and completeness of `GDProvable` over linear orders
 `W : Type u`. -/
 theorem iff_forall_linearOrder_validInKripke : GDProvable Γ φ ↔
@@ -393,6 +463,7 @@ theorem iff_forall_linearOrder_validInKripke : GDProvable Γ φ ↔
   exact (forces_subtype_Ici_iff V w ⟨w, le_rfl⟩ φ).mp
     (@h (Set.Ici w) instLin V₀ (fun ψ hψ u ↦ (forces_subtype_Ici_iff V w u ψ).mpr (hΓ ψ hψ u.1))
       ⟨w, le_rfl⟩)
+
 /-- Frame soundness and completeness of `GDProvable ∅ φ` over linear orders `W : Type u`. -/
 theorem empty_iff_forall_linearOrder_kripkeValidOn : GDProvable (∅ : Set (IntFormula P)) φ ↔
       ∀ (W : Type u) [LinearOrder W], KripkeValidOn W φ := by
@@ -422,10 +493,12 @@ instance instLE : LE PropHyperRules where
   le r₁ r₂ := (r₂.singleConclusion = true → r₁.singleConclusion = true) ∧
     (r₂.restrictedImpR = true → r₁.restrictedImpR = true) ∧
     (r₁.allowCom = true → r₂.allowCom = true)
+
 @[simp, grind =] lemma le_iff {r₁ r₂ : PropHyperRules} : r₁ ≤ r₂ ↔
     (r₂.singleConclusion = true → r₁.singleConclusion = true) ∧
     (r₂.restrictedImpR = true → r₁.restrictedImpR = true) ∧
     (r₁.allowCom = true → r₂.allowCom = true) := Iff.rfl
+
 /-- Partial order instance on `PropHyperRules`. -/
 instance instPartialOrder : PartialOrder PropHyperRules where
   le_refl _ := ⟨id, id, id⟩
@@ -438,26 +511,36 @@ end PropHyperRules
 
 /-- Classical propositional hypersequent calculus `HLK`. -/
 def hlkRules : PropHyperRules := ⟨false, false, false⟩
+
 /-- Gentzen-style single-conclusion intuitionistic hypersequent calculus `HLJ`. -/
 def hljRules : PropHyperRules := ⟨true, true, false⟩
+
 /-- Maehara-style multi-conclusion intuitionistic hypersequent calculus `HLJ'`. -/
 def hlj'Rules : PropHyperRules := ⟨false, true, false⟩
+
 /-- `HLJ + (com)` for Gödel–Dummett propositional logic `GD`. -/
 def hljComRules : PropHyperRules := ⟨true, true, true⟩
+
 /-- `HLJ' + (com)` for Gödel–Dummett propositional logic `GD`. -/
 def hlj'ComRules : PropHyperRules := ⟨false, true, true⟩
+
 /-- Subsystem inclusion `HLJ ≤ HLJ'`. -/
 theorem hljRules_le_hlj'Rules : hljRules ≤ hlj'Rules := by simp [hljRules, hlj'Rules]
+
 /-- Subsystem inclusion `HLJ' ≤ HLK`. -/
 theorem hlj'Rules_le_hlkRules : hlj'Rules ≤ hlkRules := by simp [hlj'Rules, hlkRules]
+
 /-- Subsystem inclusion `HLJ ≤ HLK`. -/
 theorem hljRules_le_hlkRules : hljRules ≤ hlkRules :=
   hljRules_le_hlj'Rules.trans hlj'Rules_le_hlkRules
+
 /-- Subsystem inclusion `HLJ ≤ HLJ + (com)`. -/
 theorem hljRules_le_hljComRules : hljRules ≤ hljComRules := by simp [hljRules, hljComRules]
+
 /-- Subsystem inclusion `HLJ + (com) ≤ HLJ' + (com)`. -/
 theorem hljComRules_le_hlj'ComRules : hljComRules ≤ hlj'ComRules := by
   simp [hljComRules, hlj'ComRules]
+
 /-- Subsystem inclusion `HLJ' ≤ HLJ' + (com)`. -/
 theorem hlj'Rules_le_hlj'ComRules : hlj'Rules ≤ hlj'ComRules := by simp [hlj'Rules, hlj'ComRules]
 
@@ -543,8 +626,10 @@ inductive PropHyperDeriv (r : PropHyperRules) : Hypersequent P → Type u where
 /-- Provability of a hypersequent `G` in the rule configuration `r`. -/
 def PropHyperProves (r : PropHyperRules) (G : Hypersequent P) : Prop :=
   Nonempty (PropHyperDeriv r G)
+
 lemma propHyperProves_def (r : PropHyperRules) (G : Hypersequent P) :
     PropHyperProves r G = Nonempty (PropHyperDeriv r G) := rfl
+
 @[simp, grind =] theorem propHyperProves_iff {r : PropHyperRules} {G : Hypersequent P} :
     PropHyperProves r G ↔ Nonempty (PropHyperDeriv r G) := Iff.rfl
 
@@ -596,17 +681,21 @@ theorem singleConclusion_length_le_one {r : PropHyperRules} (hr : r.singleConclu
     · exact h₁
     · rcases List.mem_cons.mp hT' with rfl | hT''
       exacts [h₂, ih₁ T (List.mem_cons_of_mem _ hT'')]
+
 /-- Equality transport on `PropHyperDeriv`. -/
 def cast {r : PropHyperRules} {G₁ G₂ : Hypersequent P} (h : G₁ = G₂)
     (d : PropHyperDeriv r G₁) : PropHyperDeriv r G₂ := h ▸ d
+
 /-- Antecedent equality transport on the head sequent of `PropHyperDeriv`. -/
 def castHeadL {r : PropHyperRules} {Γ₁ Γ₂ Δ : List (IntFormula P)} {G : Hypersequent P}
     (h : Γ₁ = Γ₂) (d : PropHyperDeriv r ((Γ₁, Δ) :: G)) :
     PropHyperDeriv r ((Γ₂, Δ) :: G) := h ▸ d
+
 /-- Succedent equality transport on the head sequent of `PropHyperDeriv`. -/
 def castHeadR {r : PropHyperRules} {Γ Δ₁ Δ₂ : List (IntFormula P)} {G : Hypersequent P}
     (h : Δ₁ = Δ₂) (d : PropHyperDeriv r ((Γ, Δ₁) :: G)) :
     PropHyperDeriv r ((Γ, Δ₂) :: G) := h ▸ d
+
 private noncomputable def splitAtMem {α : Type u} : ∀ (l : List α) {x : α}, x ∈ l →
     Σ' (a b : List α), l = a ++ x :: b
   | [], _, h => nomatch h
@@ -615,6 +704,7 @@ private noncomputable def splitAtMem {α : Type u} : ∀ (l : List α) {x : α},
     exact if hxy : x = y then ⟨[], l, congrArg (· :: l) hxy.symm⟩
     else let ⟨a, b, heq⟩ := splitAtMem l (List.mem_of_ne_of_mem hxy h)
          ⟨y :: a, b, congrArg (y :: ·) heq⟩
+
 private def moveLeftGen {α : Type u} {F : List α → Type u}
     (swap : ∀ pre post y x, F (pre ++ y :: x :: post) → F (pre ++ x :: y :: post))
     (pre : List α) : ∀ (a b : List α) (x : α), F (pre ++ (a ++ x :: b)) → F (pre ++ x :: (a ++ b))
@@ -623,6 +713,7 @@ private def moveLeftGen {α : Type u} {F : List α → Type u}
     have d1 : F ((pre ++ [y]) ++ x :: (a ++ b)) :=
       moveLeftGen swap (pre ++ [y]) a b x (by simpa [List.append_assoc] using d)
     swap pre (a ++ b) y x (by simpa [List.append_assoc] using d1)
+
 private noncomputable def permTransport {α : Type u} {F : List α → Type u}
     (swap : ∀ pre post y x, F (pre ++ y :: x :: post) → F (pre ++ x :: y :: post)) :
     ∀ (pre : List α) {l₁ l₂ : List α}, l₁.Perm l₂ → F (pre ++ l₁) → F (pre ++ l₂)
@@ -633,42 +724,50 @@ private noncomputable def permTransport {α : Type u} {F : List α → Type u}
     have hperm : (a ++ b).Perm l₂ := (List.perm_cons x).mp (List.perm_middle.symm.trans (ha ▸ h))
     simpa [List.append_assoc] using
       permTransport swap (pre ++ [x]) hperm (by simpa [List.append_assoc] using d1)
+
 /-- Permutes the components of a derivable hypersequent. -/
 noncomputable def permHyper {r : PropHyperRules} {G₁ G₂ : Hypersequent P} (h : G₁.Perm G₂)
     (d : PropHyperDeriv r G₁) : PropHyperDeriv r G₂ :=
   permTransport (F := PropHyperDeriv r) (fun pre post y x d' ↦ .ee pre y x post d') [] h d
+
 /-- Permutes the antecedent of the head sequent. -/
 noncomputable def permL {r : PropHyperRules} {Γ₁ Γ₂ Δ : List (IntFormula P)} {G : Hypersequent P}
     (h : Γ₁.Perm Γ₂) (d : PropHyperDeriv r ((Γ₁, Δ) :: G)) :
     PropHyperDeriv r ((Γ₂, Δ) :: G) :=
   permTransport (F := fun Γ ↦ PropHyperDeriv r ((Γ, Δ) :: G))
     (fun pre post y x d' ↦ .ieL pre post y x d') [] h d
+
 /-- Permutes the succedent of the head sequent when `r.singleConclusion = false`. -/
 noncomputable def permR {r : PropHyperRules} (hr : r.singleConclusion = false)
     {Γ Δ₁ Δ₂ : List (IntFormula P)} {G : Hypersequent P} (h : Δ₁.Perm Δ₂)
     (d : PropHyperDeriv r ((Γ, Δ₁) :: G)) : PropHyperDeriv r ((Γ, Δ₂) :: G) :=
   permTransport (F := fun Δ ↦ PropHyperDeriv r ((Γ, Δ) :: G))
     (fun pre post y x d' ↦ .ieR pre post y x hr d') [] h d
+
 /-- Prepends a list of formulas `Γ₁` to the head antecedent via `iwL`. -/
 def weakLList {r : PropHyperRules} (Γ₁ : List (IntFormula P)) {Γ₂ Δ : List (IntFormula P)}
     {G : Hypersequent P} (d : PropHyperDeriv r ((Γ₂, Δ) :: G)) :
     PropHyperDeriv r ((Γ₁ ++ Γ₂, Δ) :: G) :=
   match Γ₁ with | [] => d | φ :: Γ₁ => .iwL φ (weakLList Γ₁ d)
+
 /-- Appends a list of formulas `Γ₂` to the head antecedent via `weakLList` and `permL`. -/
 noncomputable def weakLSuffix {r : PropHyperRules} (Γ₂ : List (IntFormula P))
     {Γ₁ Δ : List (IntFormula P)} {G : Hypersequent P} (d : PropHyperDeriv r ((Γ₁, Δ) :: G)) :
     PropHyperDeriv r ((Γ₁ ++ Γ₂, Δ) :: G) := permL List.perm_append_comm (weakLList Γ₂ d)
+
 /-- Appends a list of formulas `Δ₂` to the head succedent when `r.singleConclusion = false`. -/
 def weakRSuffix {r : PropHyperRules} (hr : r.singleConclusion = false) {Γ : List (IntFormula P)} :
     ∀ {Δ₁ : List (IntFormula P)} (Δ₂ : List (IntFormula P)) {G : Hypersequent P},
     PropHyperDeriv r ((Γ, Δ₁) :: G) → PropHyperDeriv r ((Γ, Δ₁ ++ Δ₂) :: G)
   | _, [], _, d => castHeadR (by simp) d
   | _, ψ :: Δ₂, _, d => castHeadR (by simp) (weakRSuffix hr Δ₂ (.iwR ψ (by simp [hr]) d))
+
 /-- Prepends a list of formulas `Δ₁` to the head succedent when `r.singleConclusion = false`. -/
 noncomputable def weakRList {r : PropHyperRules} (hr : r.singleConclusion = false)
     (Δ₁ : List (IntFormula P)) {Γ Δ₂ : List (IntFormula P)} {G : Hypersequent P}
     (d : PropHyperDeriv r ((Γ, Δ₂) :: G)) : PropHyperDeriv r ((Γ, Δ₁ ++ Δ₂) :: G) :=
   permR hr List.perm_append_comm (weakRSuffix hr Δ₁ d)
+
 /-- External weakening prepending a list of component sequents `H`. -/
 def ewList {r : PropHyperRules} (H : Hypersequent P) {G : Hypersequent P}
     (hH : r.singleConclusion = true → ∀ S ∈ H, S.2.length ≤ 1)
@@ -677,11 +776,13 @@ def ewList {r : PropHyperRules} (H : Hypersequent P) {G : Hypersequent P}
   | [] => d
   | S :: H => .ew S (fun hr ↦ hH hr S List.mem_cons_self)
       (ewList H (fun hr T hT ↦ hH hr T (List.mem_cons_of_mem S hT)) d)
+
 /-- External weakening appending a side hypersequent `G` after a singleton `[S]`. -/
 noncomputable def ewSingleton {r : PropHyperRules} {S : Sequent P} (G : Hypersequent P)
     (hG : r.singleConclusion = true → ∀ T ∈ G, T.2.length ≤ 1)
     (d : PropHyperDeriv r [S]) : PropHyperDeriv r (S :: G) :=
   permHyper List.perm_append_comm (ewList G hG d)
+
 /-- Subsystem monotonicity: any derivation in `r₁` yields a derivation in `r₂` when `r₁ ≤ r₂`. -/
 noncomputable def mono {r₁ r₂ : PropHyperRules} (hle : r₁ ≤ r₂) {G : Hypersequent P} :
     PropHyperDeriv r₁ G → PropHyperDeriv r₂ G
@@ -716,6 +817,7 @@ noncomputable def mono {r₁ r₂ : PropHyperRules} (hle : r₁ ≤ r₂) {G : H
       (fun hs ↦ Or.inr (hle.1 hs)))) (d.mono hle)
   | .com Γ Δ Γ' Δ' Θ Θ' h d₁ d₂ =>
     .com Γ Δ Γ' Δ' Θ Θ' (hle.2.2 h) (d₁.mono hle) (d₂.mono hle)
+
 /-- Implication inversion via cut: `[] ⇒ [φ → ψ]` yields `[φ] ⇒ [ψ]` in any calculus `r`. -/
 noncomputable def cutImp {r : PropHyperRules} {φ ψ : IntFormula P}
     (d : PropHyperDeriv r [([], [φ.imp ψ])]) : PropHyperDeriv r [([φ], [ψ])] := by
@@ -723,6 +825,7 @@ noncomputable def cutImp {r : PropHyperRules} {φ ψ : IntFormula P}
     cases hr : r.singleConclusion; exacts [weakRList hr [ψ] (.id φ), .id φ]
   exact castHeadL (by simp) (.cut (φ.imp ψ) (Γ₀ := []) (Γ₁ := [φ]) (Δ₀ := []) (Δ₁ := [ψ])
     (fun _ ↦ rfl) d (.impL φ ψ dL (.ieL [] [] φ ψ (.iwL φ (.id ψ)))))
+
 /-- Admissibility of modus ponens in any hypersequent calculus `r`. -/
 noncomputable def mp {r : PropHyperRules} {φ ψ : IntFormula P}
     (d₁ : PropHyperDeriv r [([], [φ.imp ψ])]) (d₂ : PropHyperDeriv r [([], [φ])]) :
@@ -731,6 +834,7 @@ noncomputable def mp {r : PropHyperRules} {φ ψ : IntFormula P}
     cases hr : r.singleConclusion; exacts [weakRList hr [ψ] d₂, d₂]
   exact .cut (φ.imp ψ) (Γ₀ := []) (Γ₁ := []) (Δ₀ := []) (Δ₁ := [ψ]) (fun _ ↦ rfl) d₁
     (.impL φ ψ d₂' (.id ψ))
+
 /-- Derived identity `Γ ⇒ [φ]` whenever `φ ∈ Γ`. -/
 noncomputable def idMemL {r : PropHyperRules} {φ : IntFormula P} :
     ∀ {Γ : List (IntFormula P)}, φ ∈ Γ → PropHyperDeriv r [(Γ, [φ])]
@@ -762,6 +866,7 @@ private noncomputable def hljAxI2 (φ ψ χ : IntFormula P) :
       (PropHyperDeriv.idMemL (φ := φ) (Γ := [ψ.imp χ, φ]) (by simp)) ?_)
   exact .ieL [] [φ] (ψ.imp χ) ψ (.impL (r := hljRules) ψ χ (PropHyperDeriv.idMemL (φ := ψ)
     (Γ := [ψ, φ]) (by simp)) (PropHyperDeriv.idMemL (φ := χ) (Γ := [χ, ψ, φ]) (by simp)))
+
 private noncomputable def hljAxD3 (φ ψ χ : IntFormula P) :
     PropHyperDeriv hljRules [([], [(φ.imp χ).imp ((ψ.imp χ).imp ((φ.or ψ).imp χ))])] := by
   refine .impR _ _ (fun _ ↦ rfl) (.impR _ _ (fun _ ↦ rfl) (.impR _ _ (fun _ ↦ rfl)
@@ -773,6 +878,7 @@ private noncomputable def hljAxD3 (φ ψ χ : IntFormula P) :
   · exact .ieL [] [φ.imp χ] (ψ.imp χ) ψ (.impL (r := hljRules) ψ χ
       (PropHyperDeriv.idMemL (φ := ψ) (Γ := [ψ, φ.imp χ]) (by simp))
       (PropHyperDeriv.idMemL (φ := χ) (Γ := [χ, ψ, φ.imp χ]) (by simp)))
+
 /-- Every intuitionistic Hilbert derivation from `Δ` embeds into any propositional hypersequent
 calculus `r ≥ hljRules` that proves every axiom in `Δ`. -/
 theorem intProvable_to_propHyperProves {r : PropHyperRules} (hr : hljRules ≤ r)
@@ -797,12 +903,14 @@ theorem intProvable_to_propHyperProves {r : PropHyperRules} (hr : hljRules ≤ r
       (.orR₂ a b (fun _ ↦ rfl) (.id b))).mono hr⟩
   | axD3 a b c => exact ⟨(hljAxD3 a b c).mono hr⟩
   | axEFQ a => exact ⟨(PropHyperDeriv.impR (r := hljRules) _ _ (fun _ ↦ rfl) (.bot a)).mono hr⟩
+
 /-- Explicit derivation of double-negation elimination `¬¬α → α` in `HLK`. -/
 def hlkDne (α : IntFormula P) : PropHyperDeriv hlkRules [([], [α.neg.neg.imp α])] :=
   .impR (r := hlkRules) (Δ := []) α.neg.neg α (by rintro (h | h) <;> cases h)
     (.impL (r := hlkRules) (Δ := [α]) α.neg .bot
       (.impR (r := hlkRules) (Δ := [α]) α .bot (by rintro (h | h) <;> cases h)
         (.iwR .bot (fun h ↦ by cases h) (.id α))) (.bot α))
+
 /-- Converts a swapped-component derivation `[([ψ], [φ]), ([φ], [ψ])]` into
 `[([], [dummett φ ψ])]`. -/
 def PropHyperDeriv.finishDummett {r : PropHyperRules} {φ ψ : IntFormula P}
@@ -810,34 +918,42 @@ def PropHyperDeriv.finishDummett {r : PropHyperRules} {φ ψ : IntFormula P}
     PropHyperDeriv r [([], [IntFormula.dummett φ ψ])] :=
   .ec (.orR₂ (φ.imp ψ) (ψ.imp φ) (fun _ ↦ rfl) (.ee [] _ _ [] (.orR₁ (φ.imp ψ) (ψ.imp φ)
     (fun _ ↦ rfl) (.impR φ ψ (fun _ ↦ rfl) (.ee [] _ _ [] (.impR ψ φ (fun _ ↦ rfl) d))))))
+
 /-- Explicit derivation of Dummett's prelinearity axiom `(φ → ψ) ∨ (ψ → φ)` in `HLJ + (com)`. -/
 def hljComDummett (φ ψ : IntFormula P) :
     PropHyperDeriv hljComRules [([], [IntFormula.dummett φ ψ])] :=
   PropHyperDeriv.finishDummett (.com [] [φ] [] [ψ] [φ] [ψ] rfl (.id φ) (.id ψ))
+
 /-- Completeness of `HLK` with respect to classical propositional provability. -/
 theorem hlk_complete {φ : IntFormula P} (h : ClassicIntProvable (∅ : Set (IntFormula P)) φ) :
     PropHyperProves hlkRules [([], [φ])] := intProvable_to_propHyperProves hljRules_le_hlkRules
     (by rintro _ (hmem | ⟨α, rfl⟩); exacts [False.elim hmem, ⟨hlkDne α⟩]) h
+
 /-- Completeness of `HLK` with respect to algebraic validity in `Bool`. -/
 theorem hlk_complete_bool {φ : IntFormula P} (h : HeytingValid Bool φ) :
     PropHyperProves hlkRules [([], [φ])] :=
   hlk_complete ((heytingValid_bool_iff_classicIntProvable φ).mp h)
+
 /-- Completeness of `HLJ` with respect to intuitionistic propositional provability. -/
 theorem hlj_complete {φ : IntFormula P} (h : IntProvable (∅ : Set (IntFormula P)) φ) :
     PropHyperProves hljRules [([], [φ])] :=
   intProvable_to_propHyperProves le_rfl (fun _ hm ↦ False.elim hm) h
+
 /-- Completeness of `HLJ'` with respect to intuitionistic propositional provability. -/
 theorem hlj'_complete {φ : IntFormula P} (h : IntProvable (∅ : Set (IntFormula P)) φ) :
     PropHyperProves hlj'Rules [([], [φ])] := (hlj_complete h).mono hljRules_le_hlj'Rules
+
 private theorem gd_complete_of_dummett {r : PropHyperRules} (hr : hljRules ≤ r)
     (hdum : ∀ α β : IntFormula P, PropHyperDeriv r [([], [IntFormula.dummett α β])])
     {φ : IntFormula P} (h : GDProvable (∅ : Set (IntFormula P)) φ) :
     PropHyperProves r [([], [φ])] := intProvable_to_propHyperProves hr
     (by rintro _ (hmem | ⟨α, β, rfl⟩); exacts [False.elim hmem, ⟨hdum α β⟩]) h
+
 /-- Completeness of `HLJ + (com)` with respect to `GDProvable`. -/
 theorem hljCom_complete {φ : IntFormula P} (h : GDProvable (∅ : Set (IntFormula P)) φ) :
     PropHyperProves hljComRules [([], [φ])] :=
   gd_complete_of_dummett hljRules_le_hljComRules hljComDummett h
+
 /-- Completeness of `HLJ' + (com)` with respect to `GDProvable`. -/
 theorem hlj'Com_complete {φ : IntFormula P} (h : GDProvable (∅ : Set (IntFormula P)) φ) :
     PropHyperProves hlj'ComRules [([], [φ])] := (hljCom_complete h).mono hljComRules_le_hlj'ComRules
@@ -852,45 +968,55 @@ variable {H : Type*} [HeytingAlgebra H] (v : P → H)
 private lemma eval_iwL_le (φ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (Γ, Δ)).eval v ≤ (Sequent.toFormula (φ :: Γ, Δ)).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigAndList_cons]; exact himp_le_himp_right inf_le_right
+
 private lemma eval_iwR_le (ψ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (Γ, Δ)).eval v ≤ (Sequent.toFormula (Γ, Δ ++ [ψ])).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigOrList_append, bigOrList_singleton]
   exact himp_le_himp_left le_sup_left
+
 private lemma eval_andL₁_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (φ₁ :: Γ, Δ)).eval v ≤ (Sequent.toFormula (φ₁.and φ₂ :: Γ, Δ)).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigAndList_cons, eval_and]
   exact himp_le_himp_right (inf_le_inf_right _ inf_le_left)
+
 private lemma eval_andL₂_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (φ₂ :: Γ, Δ)).eval v ≤ (Sequent.toFormula (φ₁.and φ₂ :: Γ, Δ)).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigAndList_cons, eval_and]
   exact himp_le_himp_right (inf_le_inf_right _ inf_le_right)
+
 private lemma eval_orR₁_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (Γ, Δ ++ [φ₁])).eval v ≤
       (Sequent.toFormula (Γ, Δ ++ [φ₁.or φ₂])).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigOrList_append, bigOrList_singleton, eval_or]
   exact himp_le_himp_left (sup_le_sup_left le_sup_left _)
+
 private lemma eval_orR₂_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (Γ, Δ ++ [φ₂])).eval v ≤
       (Sequent.toFormula (Γ, Δ ++ [φ₁.or φ₂])).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigOrList_append, bigOrList_singleton, eval_or]
   exact himp_le_himp_left (sup_le_sup_left le_sup_right _)
+
 private lemma eval_icL_eq (φ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (φ :: φ :: Γ, Δ)).eval v = (Sequent.toFormula (φ :: Γ, Δ)).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigAndList_cons, ← inf_assoc, inf_idem]
+
 private lemma eval_icR_eq (ψ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (Γ, Δ ++ [ψ, ψ])).eval v = (Sequent.toFormula (Γ, Δ ++ [ψ])).eval v := by
   simp only [Sequent.eval_toFormula, eval_bigOrList_append, eval_bigOrList_cons,
     bigOrList_singleton, sup_idem]
+
 private lemma eval_ieL_eq (Γ₁ Γ₂ : List (IntFormula P)) (φ ψ : IntFormula P)
     (Δ : List (IntFormula P)) : (Sequent.toFormula (Γ₁ ++ φ :: ψ :: Γ₂, Δ)).eval v =
       (Sequent.toFormula (Γ₁ ++ ψ :: φ :: Γ₂, Δ)).eval v := by
   simp only [Sequent.eval_toFormula]
   rw [eval_bigAndList_perm v ((List.Perm.swap φ ψ Γ₂).append_left Γ₁)]
+
 private lemma eval_ieR_eq (Γ Δ₁ Δ₂ : List (IntFormula P)) (φ ψ : IntFormula P) :
     (Sequent.toFormula (Γ, Δ₁ ++ φ :: ψ :: Δ₂)).eval v =
       (Sequent.toFormula (Γ, Δ₁ ++ ψ :: φ :: Δ₂)).eval v := by
   simp only [Sequent.eval_toFormula]
   rw [eval_bigOrList_perm v ((List.Perm.swap φ ψ Δ₂).append_left Δ₁)]
+
 private lemma eval_cut_le (δ : IntFormula P) (Γ₀ Γ₁ Δ₀ Δ₁ : List (IntFormula P)) :
     (Sequent.toFormula (Γ₀, Δ₀ ++ [δ])).eval v ⊓ (Sequent.toFormula (δ :: Γ₁, Δ₁)).eval v ≤
       (Sequent.toFormula (Γ₀ ++ Γ₁, Δ₀ ++ Δ₁)).eval v := by
@@ -905,6 +1031,7 @@ private lemma eval_cut_le (δ : IntFormula P) (Γ₀ Γ₁ Δ₀ Δ₁ : List (I
         rw [inf_sup_right, inf_sup_right]
     _ ≤ d₀ ⊔ d₁ := sup_le ((inf_le_left.trans inf_le_left).trans le_sup_left)
         (inf_himp_le.trans le_sup_right)
+
 private lemma eval_andR_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (Γ, Δ ++ [φ₁])).eval v ⊓ (Sequent.toFormula (Γ, Δ ++ [φ₂])).eval v ≤
       (Sequent.toFormula (Γ, Δ ++ [φ₁.and φ₂])).eval v := by
@@ -913,6 +1040,7 @@ private lemma eval_andR_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormul
   set g := (bigAndList Γ).eval v; rw [sup_inf_left]
   exact le_inf ((inf_le_inf_right g inf_le_left).trans himp_inf_le)
     ((inf_le_inf_right g inf_le_right).trans himp_inf_le)
+
 private lemma eval_orL_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula P)) :
     (Sequent.toFormula (φ₁ :: Γ, Δ)).eval v ⊓ (Sequent.toFormula (φ₂ :: Γ, Δ)).eval v ≤
       (Sequent.toFormula (φ₁.or φ₂ :: Γ, Δ)).eval v := by
@@ -921,6 +1049,7 @@ private lemma eval_orL_le (φ₁ φ₂ : IntFormula P) (Γ Δ : List (IntFormula
   set g := (bigAndList Γ).eval v
   exact sup_le ((inf_le_inf_right (φ₁.eval v ⊓ g) inf_le_left).trans himp_inf_le)
     ((inf_le_inf_right (φ₂.eval v ⊓ g) inf_le_right).trans himp_inf_le)
+
 private lemma eval_impL_le (φ ψ : IntFormula P) (Γ Δ Δ' : List (IntFormula P))
     (hΔ : (bigOrList Δ').eval v ≤ (bigOrList Δ).eval v) :
     (Sequent.toFormula (Γ, Δ' ++ [φ])).eval v ⊓ (Sequent.toFormula (ψ :: Γ, Δ)).eval v ≤
@@ -938,6 +1067,7 @@ private lemma eval_impL_le (φ ψ : IntFormula P) (Γ Δ Δ' : List (IntFormula 
         (sup_le (inf_le_left.trans le_sup_left) (inf_himp_le.trans le_sup_right)))
     _ = (d' ⊓ g ⊓ (b ⊓ g ⇨ d)) ⊔ ((b ⊓ g) ⊓ (b ⊓ g ⇨ d)) := by rw [inf_sup_right, inf_sup_right]
     _ ≤ d := sup_le (inf_le_left.trans (inf_le_left.trans hΔ)) inf_himp_le
+
 private lemma eval_impR_le (φ ψ : IntFormula P) (Γ Δ : List (IntFormula P))
     (hImp : Δ = [] ∨ ∀ a b c : H, a ⇨ (b ⊔ c) ≤ b ⊔ (a ⇨ c)) :
     (Sequent.toFormula (φ :: Γ, Δ ++ [ψ])).eval v ≤
@@ -956,10 +1086,12 @@ private lemma eval_impR_le (φ ψ : IntFormula P) (Γ Δ : List (IntFormula P))
         (bigAndList Γ).eval v) ⊓ φ.eval v = (φ.eval v ⊓ (bigAndList Γ).eval v) ⊓
         (φ.eval v ⊓ (bigAndList Γ).eval v ⇨ (bigOrList Δ).eval v ⊔ ψ.eval v) from by ac_rfl]
     exact inf_himp_le
+
 private lemma inf_top_split_le {a x y b c : H} (hpre : (x ⇨ y) ⊔ (y ⇨ x) = ⊤)
     (h₁ : a ⊓ (x ⇨ y) ≤ b) (h₂ : a ⊓ (y ⇨ x) ≤ c) : a ≤ b ⊔ c :=
   calc a = (a ⊓ (x ⇨ y)) ⊔ (a ⊓ (y ⇨ x)) := by rw [← inf_sup_left, hpre, inf_top_eq]
     _ ≤ b ⊔ c := sup_le_sup h₁ h₂
+
 private lemma eval_com_le (hpre : ∀ a b : H, (a ⇨ b) ⊔ (b ⇨ a) = ⊤)
     (Γ Δ Γ' Δ' Θ Θ' : List (IntFormula P)) :
     (Sequent.toFormula (Γ ++ Δ, Θ)).eval v ⊓ (Sequent.toFormula (Γ' ++ Δ', Θ')).eval v ≤
@@ -979,11 +1111,13 @@ private lemma eval_com_le (hpre : ∀ a b : H, (a ⇨ b) ⊔ (b ⇨ a) = ⊤)
       _ ≤ (g₂ ⊓ d₂ ⇨ t₂) ⊓ (g₂ ⊓ d₂) :=
           inf_le_left.trans (inf_le_inf_left _ (inf_le_inf_left _ himp_inf_le))
       _ ≤ t₂ := himp_inf_le
+
 private lemma eval_step1 {S S' : Sequent P} {G : Hypersequent P}
     (hle : S'.toFormula.eval v ≤ S.toFormula.eval v)
     (h : (Hypersequent.toFormula (S' :: G)).eval v = ⊤) :
     (Hypersequent.toFormula (S :: G)).eval v = ⊤ := by
   simp only [Hypersequent.eval_toFormula_cons] at h ⊢; exact top_unique (h ▸ sup_le_sup_right hle _)
+
 private lemma eval_step2 {S₁ S₂ S : Sequent P} {G : Hypersequent P}
     (hle : S₁.toFormula.eval v ⊓ S₂.toFormula.eval v ≤ S.toFormula.eval v)
     (h₁ : (Hypersequent.toFormula (S₁ :: G)).eval v = ⊤)
@@ -1043,6 +1177,7 @@ theorem PropHyperDeriv.eval_eq_top {r : PropHyperRules} {G : Hypersequent P}
       ((Sequent.toFormula (Γ ++ Δ, Θ)).eval v ⊓ (Sequent.toFormula (Γ' ++ Δ', Θ')).eval v) ⊔
         (Hypersequent.toFormula _).eval v = ⊤) ▸
       sup_le_sup_right (eval_com_le v (hPre hc) Γ Δ Γ' Δ' Θ Θ') _)
+
 private lemma propHyperProves_sound_int {r : PropHyperRules}
     (hr : r.restrictedImpR = true ∨ r.singleConclusion = true)
     (hno : r.allowCom = false) {G : Hypersequent P} (h : PropHyperProves r G) :
@@ -1053,6 +1188,7 @@ private lemma propHyperProves_sound_int {r : PropHyperRules}
     exacts [False.elim (Bool.false_ne_true (h1.symm.trans h')),
       False.elim (Bool.false_ne_true (h2.symm.trans h'))]
   · intro hc; exact False.elim (Bool.false_ne_true (hno.symm.trans hc))
+
 private lemma propHyperProves_sound_gd {r : PropHyperRules}
     (hr : r.restrictedImpR = true ∨ r.singleConclusion = true) {G : Hypersequent P}
     (h : PropHyperProves r G) : GDProvable (∅ : Set (IntFormula P)) G.toFormula := by
@@ -1060,9 +1196,11 @@ private lemma propHyperProves_sound_gd {r : PropHyperRules}
     d.eval_eq_top v (fun h1 h2 ↦ ?_) (fun _ ↦ hpre)
   rcases hr with h' | h'; exacts [False.elim (Bool.false_ne_true (h1.symm.trans h')),
     False.elim (Bool.false_ne_true (h2.symm.trans h'))]
+
 private lemma bool_imp_sup_le {B : Type*} [BooleanAlgebra B] (a b c : B) :
     a ⇨ (b ⊔ c) ≤ b ⊔ (a ⇨ c) := by
   rw [BooleanAlgebra.himp_eq, BooleanAlgebra.himp_eq]; exact le_of_eq (by ac_rfl)
+
 /-- Soundness of `HLK` with respect to classical propositional provability. -/
 theorem hlk_sound {G : Hypersequent P} (h : PropHyperProves hlkRules G) :
     ClassicIntProvable (∅ : Set (IntFormula P)) G.toFormula := by
@@ -1073,28 +1211,34 @@ theorem hlk_sound {G : Hypersequent P} (h : PropHyperProves hlkRules G) :
         rw [BooleanAlgebra.himp_eq, BooleanAlgebra.himp_eq, sup_comm b, sup_comm a]
     _ = (aᶜ ⊔ a) ⊔ (b ⊔ bᶜ) := by ac_rfl
     _ = ⊤ := by rw [compl_sup_eq_top, top_sup_eq]
+
 /-- Soundness of `HLK` with respect to Boolean validity in `Bool`. -/
 theorem hlk_sound_bool {G : Hypersequent P} (h : PropHyperProves hlkRules G) :
     HeytingValid Bool G.toFormula :=
   (heytingValid_bool_iff_classicIntProvable G.toFormula).mpr (hlk_sound h)
+
 /-- Equivalence of `HLK` provability with classical Hilbert provability. -/
 theorem hlk_proves_iff_classicIntProvable (φ : IntFormula P) :
     PropHyperProves hlkRules [([], [φ])] ↔ ClassicIntProvable (∅ : Set (IntFormula P)) φ :=
   ⟨fun h ↦ .mp (by simpa only [Hypersequent.toFormula_singleton, Sequent.toFormula_mk,
     bigAndList_nil, bigOrList_singleton] using hlk_sound h) IntProvable.top.toClassic,
     hlk_complete⟩
+
 /-- Equivalence of `HLK` provability with Boolean validity in `Bool`. -/
 theorem hlk_proves_iff_heytingValid_bool (φ : IntFormula P) :
     PropHyperProves hlkRules [([], [φ])] ↔ HeytingValid Bool φ :=
   (hlk_proves_iff_classicIntProvable φ).trans (heytingValid_bool_iff_classicIntProvable φ).symm
+
 /-- Soundness of `HLJ` with respect to intuitionistic propositional provability. -/
 theorem hlj_sound {G : Hypersequent P} (h : PropHyperProves hljRules G) :
     IntProvable (∅ : Set (IntFormula P)) G.toFormula :=
   propHyperProves_sound_int (Or.inl rfl) rfl h
+
 /-- Soundness of `HLJ'` with respect to intuitionistic propositional provability. -/
 theorem hlj'_sound {G : Hypersequent P} (h : PropHyperProves hlj'Rules G) :
     IntProvable (∅ : Set (IntFormula P)) G.toFormula :=
   propHyperProves_sound_int (Or.inl rfl) rfl h
+
 private lemma int_proves_iff_aux {r : PropHyperRules} {φ : IntFormula P}
     (hs : PropHyperProves r [([], [φ])] →
       IntProvable (∅ : Set (IntFormula P)) (Hypersequent.toFormula [([], [φ])]))
@@ -1102,37 +1246,46 @@ private lemma int_proves_iff_aux {r : PropHyperRules} {φ : IntFormula P}
     PropHyperProves r [([], [φ])] ↔ IntProvable (∅ : Set (IntFormula P)) φ :=
   ⟨fun h ↦ .mp (by simpa only [Hypersequent.toFormula_singleton, Sequent.toFormula_mk,
     bigAndList_nil, bigOrList_singleton] using hs h) IntProvable.top, hc⟩
+
 /-- Equivalence of `HLJ` provability with intuitionistic Hilbert provability. -/
 theorem hlj_proves_iff_intProvable (φ : IntFormula P) : PropHyperProves hljRules [([], [φ])] ↔
     IntProvable (∅ : Set (IntFormula P)) φ := int_proves_iff_aux hlj_sound hlj_complete
+
 /-- Equivalence of `HLJ'` provability with intuitionistic Hilbert provability. -/
 theorem hlj'_proves_iff_intProvable (φ : IntFormula P) : PropHyperProves hlj'Rules [([], [φ])] ↔
     IntProvable (∅ : Set (IntFormula P)) φ := int_proves_iff_aux hlj'_sound hlj'_complete
+
 /-- Heyting algebra completeness equivalence for `HLJ`. -/
 theorem hlj_proves_iff_forall_heytingValid (φ : IntFormula P) :
     PropHyperProves hljRules [([], [φ])] ↔ ∀ (H : Type u) [HeytingAlgebra H], HeytingValid H φ := by
   rw [hlj_proves_iff_intProvable, IntProvable.iff_forall_eval_eq_top]; simp [heytingValid_iff]
+
 /-- Kripke frame completeness equivalence for `HLJ`. -/
 theorem hlj_proves_iff_forall_kripkeValidOn (φ : IntFormula P) :
     PropHyperProves hljRules [([], [φ])] ↔ ∀ (W : Type u) [PartialOrder W], KripkeValidOn W φ := by
   rw [hlj_proves_iff_intProvable, IntProvable.iff_forall_partialOrder_validInKripke]
   simp [kripkeValidOn_iff]
+
 /-- Heyting algebra completeness equivalence for `HLJ'`. -/
 theorem hlj'_proves_iff_forall_heytingValid (φ : IntFormula P) :
     PropHyperProves hlj'Rules [([], [φ])] ↔
       ∀ (H : Type u) [HeytingAlgebra H], HeytingValid H φ := by
   rw [hlj'_proves_iff_intProvable, IntProvable.iff_forall_eval_eq_top]; simp [heytingValid_iff]
+
 /-- Kripke frame completeness equivalence for `HLJ'`. -/
 theorem hlj'_proves_iff_forall_kripkeValidOn (φ : IntFormula P) :
     PropHyperProves hlj'Rules [([], [φ])] ↔ ∀ (W : Type u) [PartialOrder W], KripkeValidOn W φ := by
   rw [hlj'_proves_iff_intProvable, IntProvable.iff_forall_partialOrder_validInKripke]
   simp [kripkeValidOn_iff]
+
 /-- Soundness of `HLJ + (com)` with respect to `GDProvable`. -/
 theorem hljCom_sound {G : Hypersequent P} (h : PropHyperProves hljComRules G) :
     GDProvable (∅ : Set (IntFormula P)) G.toFormula := propHyperProves_sound_gd (Or.inl rfl) h
+
 /-- Soundness of `HLJ' + (com)` with respect to `GDProvable`. -/
 theorem hlj'Com_sound {G : Hypersequent P} (h : PropHyperProves hlj'ComRules G) :
     GDProvable (∅ : Set (IntFormula P)) G.toFormula := propHyperProves_sound_gd (Or.inl rfl) h
+
 private lemma gd_proves_iff_aux {r : PropHyperRules} {φ : IntFormula P}
     (hs : PropHyperProves r [([], [φ])] →
       GDProvable (∅ : Set (IntFormula P)) (Hypersequent.toFormula [([], [φ])]))
@@ -1140,18 +1293,22 @@ private lemma gd_proves_iff_aux {r : PropHyperRules} {φ : IntFormula P}
     PropHyperProves r [([], [φ])] ↔ GDProvable (∅ : Set (IntFormula P)) φ :=
   ⟨fun h ↦ GDProvable.mp (by simpa only [Hypersequent.toFormula_singleton, Sequent.toFormula_mk,
     bigAndList_nil, bigOrList_singleton] using hs h) GDProvable.top, hc⟩
+
 /-- Equivalence of `HLJ + (com)` provability with `GDProvable`. -/
 theorem hljCom_proves_iff_gdProvable (φ : IntFormula P) : PropHyperProves hljComRules [([], [φ])] ↔
     GDProvable (∅ : Set (IntFormula P)) φ := gd_proves_iff_aux hljCom_sound hljCom_complete
+
 /-- Equivalence of `HLJ' + (com)` provability with `GDProvable`. -/
 theorem hlj'Com_proves_iff_gdProvable (φ : IntFormula P) :
     PropHyperProves hlj'ComRules [([], [φ])] ↔ GDProvable (∅ : Set (IntFormula P)) φ :=
   gd_proves_iff_aux hlj'Com_sound hlj'Com_complete
+
 /-- Upward-linear Kripke frame completeness equivalence for `HLJ + (com)`. -/
 theorem hljCom_proves_iff_forall_upwardLinear_kripkeValidOn (φ : IntFormula P) :
     PropHyperProves hljComRules [([], [φ])] ↔
       ∀ (W : Type u) [PartialOrder W], Order.IsUpwardLinear W → KripkeValidOn W φ :=
   (hljCom_proves_iff_gdProvable φ).trans GDProvable.empty_iff_forall_upwardLinear_kripkeValidOn
+
 /-- Upward-linear Kripke frame completeness equivalence for `HLJ' + (com)`. -/
 theorem hlj'Com_proves_iff_forall_upwardLinear_kripkeValidOn (φ : IntFormula P) :
     PropHyperProves hlj'ComRules [([], [φ])] ↔

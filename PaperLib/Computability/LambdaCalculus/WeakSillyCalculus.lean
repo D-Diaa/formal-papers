@@ -44,6 +44,7 @@ variable {V : Type u} [DecidableEq V]
 /-- Plugging a λ-abstraction into a substitution context never yields an application. -/
 theorem SubCtx.plug_lam_ne_app (L : SubCtx V) (x : V) (t u₁ u₂ : Term V) :
     L.plug (.lam x t) ≠ .app u₁ u₂ := by cases L <;> simp
+
 /-- Plugging a λ-abstraction into a substitution context never yields a variable. -/
 theorem SubCtx.plug_lam_ne_var (L : SubCtx V) (x : V) (t : Term V) (y : V) :
     L.plug (.lam x t) ≠ .var y := by cases L <;> simp
@@ -51,6 +52,7 @@ theorem SubCtx.plug_lam_ne_var (L : SubCtx V) (x : V) (t : Term V) (y : V) :
 private def SubCtx.depth : SubCtx V → ℕ
   | .hole => 0
   | .esub L _ _ => L.depth + 1
+
 private theorem SubCtx.depth_perm (π : Equiv.Perm V) (L : SubCtx V) :
     (L.perm π).depth = L.depth := by
   induction L with | hole => simp [SubCtx.depth] | esub _ _ _ ih => simp [SubCtx.depth, ih]
@@ -62,6 +64,7 @@ theorem SubCtx.fv_subset_plug (L : SubCtx V) (t : Term V) : L.fv ⊆ (L.plug t).
   induction L with
   | hole => simp
   | esub _ x _ ih => simpa using Finset.union_subset_union_left (Finset.erase_subset_erase x ih)
+
 /-- Free variables of a weak context are contained in those of any plugged term. -/
 theorem WeakCtx.fv_subset_plug (W : WeakCtx V) (t : Term V) : W.fv ⊆ (W.plug t).fv := by
   induction W with
@@ -70,6 +73,7 @@ theorem WeakCtx.fv_subset_plug (W : WeakCtx V) (t : Term V) : W.fv ⊆ (W.plug t
   | appR _ _ ih => simpa using Finset.union_subset_union_right ih
   | esubL _ x _ ih => simpa using Finset.union_subset_union_left (Finset.erase_subset_erase x ih)
   | esubR _ _ _ ih => simpa using Finset.union_subset_union_right ih
+
 /-- Any substitution-context plugging `L.plug t` α-renames to `L'.plug (t.perm π)` whose
 captured binders avoid any finite set `S`. -/
 theorem SubCtx.exists_disjoint_plug (S : Finset V) (L : SubCtx V) (t : Term V) :
@@ -100,6 +104,7 @@ theorem SubCtx.exists_disjoint_plug (S : Finset V) (L : SubCtx V) (t : Term V) :
       refine ⟨.esub L₁' z u, π₁ * Equiv.swap x z,
         by simpa [Finset.disjoint_insert_left] using ⟨hzS, hdisj⟩, ?_⟩
       simp only [SubCtx.plug_esub]; rw [hren, hplug, Term.perm_mul, Term.swapVar_apply]
+
 /-- Every shallow free variable `x ∈ t.ofv` decomposes via a weak context `W` not capturing `x`
 whose captured binders avoid any finite set `S`. -/
 theorem Term.exists_weakCtx_disjoint_of_mem_ofv {t : Term V} {x : V} (S : Finset V)
@@ -122,6 +127,7 @@ theorem Term.exists_weakCtx_disjoint_of_mem_ofv {t : Term V} {x : V} (S : Finset
       exact ⟨.esubL W y u, by simpa using ⟨hyx.symm, hxW⟩,
         by simpa [Finset.disjoint_insert_left] using ⟨hyS, hdisj⟩, by simp⟩
     · rcases ih₂ h₂ with ⟨W, hxW, hdisj, rfl⟩; exact ⟨.esubR t₁ y W, by simpa, by simpa, by simp⟩
+
 /-- `x ∈ t.ofv` iff `t = W.plug (.var x)` for a weak context `W` not capturing `x`. -/
 theorem Term.mem_ofv_iff_exists_weakCtx {t : Term V} {x : V} :
     x ∈ t.ofv ↔ ∃ W : WeakCtx V, x ∉ W.capturedVars ∧ t = W.plug (.var x) :=
@@ -145,31 +151,40 @@ private theorem disjoint_image_perm {S₁ S₂ : Finset V} (π : Equiv.Perm V)
 /-- Weak-context closure of a root reduction relation `R` on terms. -/
 def WeakClosure (R : Term V → Term V → Prop) (t t' : Term V) : Prop :=
   ∃ (W : WeakCtx V) (r r' : Term V), R r r' ∧ t = W.plug r ∧ t' = W.plug r'
+
 theorem weakClosure_def (R : Term V → Term V → Prop) (t t' : Term V) :
     WeakClosure R t t' =
       ∃ (W : WeakCtx V) (r r' : Term V), R r r' ∧ t = W.plug r ∧ t' = W.plug r' := by rfl
+
 @[simp] theorem weakClosure_iff {R : Term V → Term V → Prop} {t t' : Term V} :
     WeakClosure R t t' ↔
       ∃ (W : WeakCtx V) (r r' : Term V), R r r' ∧ t = W.plug r ∧ t' = W.plug r' := Iff.rfl
+
 /-- Every root step is a weak-context step. -/
 theorem WeakClosure.of_root {R : Term V → Term V → Prop} {r r' : Term V} (h : R r r') :
     WeakClosure R r r' := ⟨.hole, r, r', h, by simp, by simp⟩
+
 /-- Weak-context closure is closed under plugging into any weak context `W`. -/
 theorem WeakClosure.plug {R : Term V → Term V → Prop} (W : WeakCtx V) {t t' : Term V}
     (h : WeakClosure R t t') : WeakClosure R (W.plug t) (W.plug t') := by
   rcases h with ⟨W', r, r', hr, rfl, rfl⟩; exact ⟨W.comp W', r, r', hr, by simp, by simp⟩
+
 theorem WeakClosure.appL {R : Term V → Term V → Prop} {t t' : Term V} (u : Term V)
     (h : WeakClosure R t t') : WeakClosure R (.app t u) (.app t' u) := by
   simpa using h.plug (.appL .hole u)
+
 theorem WeakClosure.appR {R : Term V → Term V → Prop} (t : Term V) {u u' : Term V}
     (h : WeakClosure R u u') : WeakClosure R (.app t u) (.app t u') := by
   simpa using h.plug (.appR t .hole)
+
 theorem WeakClosure.esubL {R : Term V → Term V → Prop} {t t' : Term V} (x : V) (u : Term V)
     (h : WeakClosure R t t') : WeakClosure R (.esub t x u) (.esub t' x u) := by
   simpa using h.plug (.esubL .hole x u)
+
 theorem WeakClosure.esubR {R : Term V → Term V → Prop} (t : Term V) (x : V) {u u' : Term V}
     (h : WeakClosure R u u') : WeakClosure R (.esub t x u) (.esub t x u') := by
   simpa using h.plug (.esubR t x .hole)
+
 /-- Permutation equivariance of `WeakClosure`. -/
 theorem WeakClosure.perm {R : Term V → Term V → Prop}
     (hR : ∀ (π : Equiv.Perm V) r r', R r r' → R (r.perm π) (r'.perm π))
@@ -177,6 +192,7 @@ theorem WeakClosure.perm {R : Term V → Term V → Prop}
     WeakClosure R (t.perm π) (t'.perm π) := by
   rcases h with ⟨W, r, r', hr, rfl, rfl⟩
   exact ⟨W.perm π, r.perm π, r'.perm π, hR π r r' hr, by simp, by simp⟩
+
 /-- If `R` has no variable redexes, neither does `WeakClosure R`. -/
 theorem WeakClosure.not_var {R : Term V → Term V → Prop}
     (hR : ∀ x r', ¬ R (.var x) r') (x : V) (t' : Term V) : ¬ WeakClosure R (.var x) t' := by
@@ -186,6 +202,7 @@ theorem WeakClosure.not_var {R : Term V → Term V → Prop}
   | appR _ _ => exact Term.var_ne_app _ _ _ (by simpa only [WeakCtx.plug_appR] using heq)
   | esubL _ _ _ => exact Term.var_ne_esub _ _ _ _ (by simpa only [WeakCtx.plug_esubL] using heq)
   | esubR _ _ _ => exact Term.var_ne_esub _ _ _ _ (by simpa only [WeakCtx.plug_esubR] using heq)
+
 /-- If `R` has no abstraction redexes, neither does `WeakClosure R`. -/
 theorem WeakClosure.not_lam {R : Term V → Term V → Prop}
     (hR : ∀ x t r', ¬ R (.lam x t) r') (x : V) (t t' : Term V) :
@@ -196,6 +213,7 @@ theorem WeakClosure.not_lam {R : Term V → Term V → Prop}
   | appR _ _ => exact Term.lam_ne_app _ _ _ _ (by simpa only [WeakCtx.plug_appR] using heq)
   | esubL _ _ _ => exact Term.lam_ne_esub _ _ _ _ _ (by simpa only [WeakCtx.plug_esubL] using heq)
   | esubR _ _ _ => exact Term.lam_ne_esub _ _ _ _ _ (by simpa only [WeakCtx.plug_esubR] using heq)
+
 /-- Inversion of `WeakClosure R` on an application `.app t u`. -/
 theorem WeakClosure.app_iff {R : Term V → Term V → Prop} {t u t' : Term V} :
     WeakClosure R (.app t u) t' ↔
@@ -232,6 +250,7 @@ private theorem WeakCtx.fv_plug_mono (W : WeakCtx V) {r r' : Term V} (h : r'.fv 
   | appR _ _ ih => simpa using Finset.union_subset_union_right ih
   | esubL _ x _ ih => simpa using Finset.union_subset_union_left (Finset.erase_subset_erase x ih)
   | esubR _ _ _ ih => simpa using Finset.union_subset_union_right ih
+
 private theorem WeakCtx.size_plug_lt (W : WeakCtx V) {r r' : Term V} (h : r'.size < r.size) :
     (W.plug r').size < (W.plug r).size := by
   induction W with
@@ -243,11 +262,13 @@ theorem WeakClosure.fv_subset {R : Term V → Term V → Prop}
     (hR : ∀ r r', R r r' → r'.fv ⊆ r.fv) {t t' : Term V} (h : WeakClosure R t t') :
     t'.fv ⊆ t.fv := by
   rcases h with ⟨W, r, r', hr, rfl, rfl⟩; exact W.fv_plug_mono (hR r r' hr)
+
 /-- Strict size decrease lifts through `WeakClosure`. -/
 theorem WeakClosure.size_lt {R : Term V → Term V → Prop}
     (hR : ∀ r r', R r r' → r'.size < r.size) {t t' : Term V} (h : WeakClosure R t t') :
     t'.size < t.size := by
   rcases h with ⟨W, r, r', hr, rfl, rfl⟩; exact W.size_plug_lt (hR r r' hr)
+
 /-- Inversion of `WeakClosure R` on `.esub t x u` for equivariant `fv`-preserving `R`. -/
 theorem WeakClosure.esub_iff {R : Term V → Term V → Prop}
     (hperm : ∀ (π : Equiv.Perm V) r r', R r r' → R (r.perm π) (r'.perm π))
@@ -287,14 +308,17 @@ theorem WeakClosure.esub_iff {R : Term V → Term V → Prop}
 def RootMult (r r' : Term V) : Prop :=
   ∃ (L : SubCtx V) (x : V) (t u : Term V),
     Disjoint L.capturedVars u.fv ∧ r = .app (L.plug (.lam x t)) u ∧ r' = L.plug (.esub t x u)
+
 theorem rootMult_def (r r' : Term V) :
     RootMult r r' = ∃ (L : SubCtx V) (x : V) (t u : Term V),
       Disjoint L.capturedVars u.fv ∧ r = .app (L.plug (.lam x t)) u ∧
         r' = L.plug (.esub t x u) := by rfl
+
 @[simp] theorem rootMult_iff {r r' : Term V} :
     RootMult r r' ↔ ∃ (L : SubCtx V) (x : V) (t u : Term V),
       Disjoint L.capturedVars u.fv ∧ r = .app (L.plug (.lam x t)) u ∧
         r' = L.plug (.esub t x u) := Iff.rfl
+
 /-- `RootMult` is equivariant under variable permutations. -/
 theorem RootMult.perm (π : Equiv.Perm V) {r r' : Term V} (h : RootMult r r') :
     RootMult (r.perm π) (r'.perm π) := by
@@ -303,6 +327,7 @@ theorem RootMult.perm (π : Equiv.Perm V) {r r' : Term V} (h : RootMult r r') :
     by simp only [Term.perm_app, ← SubCtx.plug_perm, Term.perm_lam],
     by simp only [← SubCtx.plug_perm, Term.perm_esub]⟩
   rw [SubCtx.capturedVars_perm, Term.fv_perm]; exact disjoint_image_perm π hdisj
+
 /-- `RootMult` preserves free variables. -/
 theorem RootMult.fv_subset {r r' : Term V} (h : RootMult r r') : r'.fv ⊆ r.fv := by
   rcases h with ⟨L, x, t, u, hdisj, rfl, rfl⟩
@@ -317,12 +342,14 @@ theorem RootMult.fv_subset {r r' : Term V} (h : RootMult r r') : r'.fv ⊆ r.fv 
       · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hzy, hz₁⟩))
       · exact Finset.mem_union_right _ hzu
     · exact Finset.mem_union_left _ (Finset.mem_union_right _ hzs)
+
 /-- `RootMult` strictly decreases structural size. -/
 theorem RootMult.size_lt {r r' : Term V} (h : RootMult r r') : r'.size < r.size := by
   rcases h with ⟨L, x, t, u, hdisj, rfl, rfl⟩; clear hdisj
   induction L with
   | hole => simp only [SubCtx.plug_hole, Term.size_esub, Term.size_app, Term.size_lam]; omega
   | esub L' y s ih => simp only [SubCtx.plug_esub, Term.size_esub, Term.size_app] at ih ⊢; omega
+
 /-- An application `.app t u` has a `RootMult` redex iff `t = L.plug (.lam x b)`. -/
 theorem exists_rootMult_app_iff (t u : Term V) :
     (∃ r', RootMult (.app t u) r') ↔
@@ -338,14 +365,17 @@ def RootExp (P : WeakCtx V → Prop) (r r' : Term V) : Prop :=
   ∃ (W : WeakCtx V) (x : V) (u : Term V),
     P W ∧ x ∉ W.capturedVars ∧ Disjoint (insert x W.capturedVars) u.fv ∧
       r = .esub (W.plug (.var x)) x u ∧ r' = .esub (W.plug u) x u
+
 theorem rootExp_def (P : WeakCtx V → Prop) (r r' : Term V) :
     RootExp P r r' = ∃ (W : WeakCtx V) (x : V) (u : Term V),
       P W ∧ x ∉ W.capturedVars ∧ Disjoint (insert x W.capturedVars) u.fv ∧
         r = .esub (W.plug (.var x)) x u ∧ r' = .esub (W.plug u) x u := by rfl
+
 @[simp] theorem rootExp_iff {P : WeakCtx V → Prop} {r r' : Term V} :
     RootExp P r r' ↔ ∃ (W : WeakCtx V) (x : V) (u : Term V),
       P W ∧ x ∉ W.capturedVars ∧ Disjoint (insert x W.capturedVars) u.fv ∧
         r = .esub (W.plug (.var x)) x u ∧ r' = .esub (W.plug u) x u := Iff.rfl
+
 /-- `RootExp P` is equivariant under variable permutations preserving `P`. -/
 theorem RootExp.perm {P : WeakCtx V → Prop} (π : Equiv.Perm V)
     (hP : ∀ W, P W → P (W.perm π)) {r r' : Term V} (h : RootExp P r r') :
@@ -356,6 +386,7 @@ theorem RootExp.perm {P : WeakCtx V → Prop} (π : Equiv.Perm V)
     by simp only [Term.perm_esub, ← WeakCtx.plug_perm]⟩
   rw [WeakCtx.capturedVars_perm, Term.fv_perm, ← Finset.image_insert]
   exact disjoint_image_perm π hdisj
+
 /-- `RootExp P` preserves free variables. -/
 theorem RootExp.fv_subset {P : WeakCtx V → Prop} {r r' : Term V} (h : RootExp P r r') :
     r'.fv ⊆ r.fv := by
@@ -367,6 +398,7 @@ theorem RootExp.fv_subset {P : WeakCtx V → Prop} {r r' : Term V} (h : RootExp 
     · exact Finset.mem_union_right _ hzu
     · exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hzx, W.fv_subset_plug (.var x) hzW'⟩)
   · exact Finset.mem_union_right _ hzu
+
 /-- `.esub t x u` has an unrestricted root exponential redex iff `x ∈ t.ofv`. -/
 theorem exists_rootExp_esub_iff (t : Term V) (x : V) (u : Term V) :
     (∃ r', RootExp (fun _ => True) (.esub t x u) r') ↔ x ∈ t.ofv := by
@@ -391,14 +423,17 @@ def RootGCVal (r r' : Term V) : Prop :=
   ∃ (L : SubCtx V) (t v : Term V) (x : V),
     v.IsValue ∧ x ∉ t.fv ∧ Disjoint L.capturedVars t.fv ∧
       r = .esub t x (L.plug v) ∧ r' = L.plug t
+
 theorem rootGCVal_def (r r' : Term V) :
     RootGCVal r r' = ∃ (L : SubCtx V) (t v : Term V) (x : V),
       v.IsValue ∧ x ∉ t.fv ∧ Disjoint L.capturedVars t.fv ∧
         r = .esub t x (L.plug v) ∧ r' = L.plug t := by rfl
+
 @[simp] theorem rootGCVal_iff {r r' : Term V} :
     RootGCVal r r' ↔ ∃ (L : SubCtx V) (t v : Term V) (x : V),
       v.IsValue ∧ x ∉ t.fv ∧ Disjoint L.capturedVars t.fv ∧
         r = .esub t x (L.plug v) ∧ r' = L.plug t := Iff.rfl
+
 /-- `RootGCVal` is equivariant under variable permutations. -/
 theorem RootGCVal.perm (π : Equiv.Perm V) {r r' : Term V} (h : RootGCVal r r') :
     RootGCVal (r.perm π) (r'.perm π) := by
@@ -406,6 +441,7 @@ theorem RootGCVal.perm (π : Equiv.Perm V) {r r' : Term V} (h : RootGCVal r r') 
   refine ⟨L.perm π, t.perm π, v.perm π, π x, (Term.isValue_perm π v).mpr hv, by simpa using hxt,
     ?_, by simp only [Term.perm_esub, ← SubCtx.plug_perm], by simp only [← SubCtx.plug_perm]⟩
   rw [SubCtx.capturedVars_perm, Term.fv_perm]; exact disjoint_image_perm π hdisj
+
 /-- `RootGCVal` preserves free variables. -/
 theorem RootGCVal.fv_subset {r r' : Term V} (h : RootGCVal r r') : r'.fv ⊆ r.fv := by
   rcases h with ⟨L, t, v, x, _, hxt, _, rfl, rfl⟩
@@ -413,12 +449,14 @@ theorem RootGCVal.fv_subset {r r' : Term V} (h : RootGCVal r r') : r'.fv ⊆ r.f
   rcases Finset.mem_union.mp (L.fv_plug_subset t hz) with hzt | hzL
   · exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨fun hzx => hxt (hzx ▸ hzt), hzt⟩)
   · exact Finset.mem_union_right _ (L.fv_subset_plug v hzL)
+
 /-- `RootGCVal` strictly decreases structural size. -/
 theorem RootGCVal.size_lt {r r' : Term V} (h : RootGCVal r r') : r'.size < r.size := by
   rcases h with ⟨L, t, v, x, hv, hxt, hdisj, rfl, rfl⟩; clear hv hxt hdisj
   induction L with
   | hole => simp only [SubCtx.plug_hole, Term.size_esub]; omega
   | esub L' y s ih => simp only [SubCtx.plug_esub, Term.size_esub] at ih ⊢; omega
+
 /-- `.esub t x u` has a `RootGCVal` redex iff `x ∉ t.fv` and `u = L.plug (.lam y b)`. -/
 theorem exists_rootGCVal_esub_iff (t : Term V) (x : V) (u : Term V) :
     (∃ r', RootGCVal (.esub t x u) r') ↔
@@ -437,15 +475,19 @@ theorem exists_rootGCVal_esub_iff (t : Term V) (x : V) (u : Term V) :
 /-- Root garbage collection by name `t[x ← u] ↦ t` when `x ∉ t.fv`. -/
 def RootGCName (r r' : Term V) : Prop :=
   ∃ (t u : Term V) (x : V), x ∉ t.fv ∧ r = .esub t x u ∧ r' = t
+
 theorem rootGCName_def (r r' : Term V) :
     RootGCName r r' = ∃ (t u : Term V) (x : V), x ∉ t.fv ∧ r = .esub t x u ∧ r' = t := by rfl
+
 @[simp] theorem rootGCName_iff {r r' : Term V} :
     RootGCName r r' ↔ ∃ (t u : Term V) (x : V), x ∉ t.fv ∧ r = .esub t x u ∧ r' = t := Iff.rfl
+
 /-- `RootGCName` is equivariant under variable permutations. -/
 theorem RootGCName.perm (π : Equiv.Perm V) {r r' : Term V} (h : RootGCName r r') :
     RootGCName (r.perm π) (r'.perm π) := by
   rcases h with ⟨t, u, x, hxt, rfl, h'⟩; rw [h']
   exact ⟨t.perm π, u.perm π, π x, by simpa using hxt, by simp, rfl⟩
+
 /-- `RootGCName` preserves free variables. -/
 theorem RootGCName.fv_subset {r r' : Term V} (h : RootGCName r r') : r'.fv ⊆ r.fv := by
   rcases h with ⟨t, u, x, hxt, rfl, rfl⟩; intro z hz; simp only [Term.fv_esub]
@@ -453,32 +495,46 @@ theorem RootGCName.fv_subset {r r' : Term V} (h : RootGCName r r') : r'.fv ⊆ r
 
 /-- Weak multiplicative reduction step. -/
 def StepWeakMult (t t' : Term V) : Prop := WeakClosure RootMult t t'
+
 theorem stepWeakMult_def (t t' : Term V) : StepWeakMult t t' = WeakClosure RootMult t t' := by rfl
+
 @[simp] theorem stepWeakMult_iff {t t' : Term V} :
     StepWeakMult t t' ↔ WeakClosure RootMult t t' := Iff.rfl
+
 /-- Weak exponential reduction step. -/
 def StepWeakExp (t t' : Term V) : Prop := WeakClosure (RootExp fun _ => True) t t'
+
 theorem stepWeakExp_def (t t' : Term V) :
     StepWeakExp t t' = WeakClosure (RootExp fun _ => True) t t' := by rfl
+
 @[simp] theorem stepWeakExp_iff {t t' : Term V} :
     StepWeakExp t t' ↔ WeakClosure (RootExp fun _ => True) t t' := Iff.rfl
+
 /-- Non-erasing weak SSC reduction step (`StepWeakMult ∨ StepWeakExp`). -/
 def StepWeakNonGC (t t' : Term V) : Prop := StepWeakMult t t' ∨ StepWeakExp t t'
+
 theorem stepWeakNonGC_def (t t' : Term V) :
     StepWeakNonGC t t' = (StepWeakMult t t' ∨ StepWeakExp t t') := by rfl
+
 @[simp] theorem stepWeakNonGC_iff {t t' : Term V} :
     StepWeakNonGC t t' ↔ StepWeakMult t t' ∨ StepWeakExp t t' := Iff.rfl
+
 /-- Weak garbage-collection-by-value reduction step. -/
 def StepWeakGCVal (t t' : Term V) : Prop := WeakClosure RootGCVal t t'
+
 theorem stepWeakGCVal_def (t t' : Term V) :
     StepWeakGCVal t t' = WeakClosure RootGCVal t t' := by rfl
+
 @[simp] theorem stepWeakGCVal_iff {t t' : Term V} :
     StepWeakGCVal t t' ↔ WeakClosure RootGCVal t t' := Iff.rfl
+
 /-- Weak SSC reduction step (`StepWeakMult ∨ StepWeakExp ∨ StepWeakGCVal`). -/
 def StepWeakSSC (t t' : Term V) : Prop :=
   StepWeakMult t t' ∨ StepWeakExp t t' ∨ StepWeakGCVal t t'
+
 theorem stepWeakSSC_def (t t' : Term V) :
     StepWeakSSC t t' = (StepWeakMult t t' ∨ StepWeakExp t t' ∨ StepWeakGCVal t t') := by rfl
+
 @[simp] theorem stepWeakSSC_iff {t t' : Term V} :
     StepWeakSSC t t' ↔ StepWeakMult t t' ∨ StepWeakExp t t' ∨ StepWeakGCVal t t' := Iff.rfl
 
@@ -491,23 +547,31 @@ inductive WeakSSCLabel : Type
   /-- Garbage collection by value label. -/
   | gcv
   deriving DecidableEq
+
 /-- Labeled weak SSC reduction step. -/
 def StepWeakSSCLabeled : WeakSSCLabel → Term V → Term V → Prop
   | .mult => StepWeakMult | .exp => StepWeakExp | .gcv => StepWeakGCVal
+
 theorem stepWeakSSCLabeled_def (l : WeakSSCLabel) (t t' : Term V) :
     StepWeakSSCLabeled l t t' = match l with
       | .mult => StepWeakMult t t' | .exp => StepWeakExp t t' | .gcv => StepWeakGCVal t t' := by
   cases l <;> rfl
+
 @[simp] theorem stepWeakSSCLabeled_mult (t t' : Term V) :
     StepWeakSSCLabeled .mult t t' ↔ StepWeakMult t t' := Iff.rfl
+
 @[simp] theorem stepWeakSSCLabeled_exp (t t' : Term V) :
     StepWeakSSCLabeled .exp t t' ↔ StepWeakExp t t' := Iff.rfl
+
 @[simp] theorem stepWeakSSCLabeled_gcv (t t' : Term V) :
     StepWeakSSCLabeled .gcv t t' ↔ StepWeakGCVal t t' := Iff.rfl
+
 /-- Labeled weak SSC reduction sequences. -/
 abbrev WeakSSCSeq (t t' : Term V) : Type u := Relation.LabeledSeq StepWeakSSCLabeled t t'
+
 theorem weakSSCSeq_def (t t' : Term V) :
     WeakSSCSeq t t' = Relation.LabeledSeq StepWeakSSCLabeled t t' := by rfl
+
 /-- Unlabeled weak SSC reduction coincides with existence of a labeled weak SSC step. -/
 theorem stepWeakSSC_iff_exists_labeled {t t' : Term V} :
     StepWeakSSC t t' ↔ ∃ l, StepWeakSSCLabeled l t t' :=
@@ -521,19 +585,24 @@ theorem stepWeakSSC_iff_exists_labeled {t t' : Term V} :
 
 theorem StepWeakMult.perm (π : Equiv.Perm V) {t t' : Term V} (h : StepWeakMult t t') :
     StepWeakMult (t.perm π) (t'.perm π) := WeakClosure.perm (fun π' _ _ hr => hr.perm π') π h
+
 theorem StepWeakExp.perm (π : Equiv.Perm V) {t t' : Term V} (h : StepWeakExp t t') :
     StepWeakExp (t.perm π) (t'.perm π) :=
   WeakClosure.perm (fun π' _ _ hr => hr.perm π' fun _ _ => trivial) π h
+
 theorem StepWeakNonGC.perm (π : Equiv.Perm V) {t t' : Term V} (h : StepWeakNonGC t t') :
     StepWeakNonGC (t.perm π) (t'.perm π) :=
       h.elim (fun hm => Or.inl (hm.perm π)) (fun he => Or.inr (he.perm π))
+
 theorem StepWeakGCVal.perm (π : Equiv.Perm V) {t t' : Term V} (h : StepWeakGCVal t t') :
     StepWeakGCVal (t.perm π) (t'.perm π) := WeakClosure.perm (fun π' _ _ hr => hr.perm π') π h
+
 theorem StepWeakSSC.perm (π : Equiv.Perm V) {t t' : Term V} (h : StepWeakSSC t t') :
     StepWeakSSC (t.perm π) (t'.perm π) :=
   h.elim (fun hm => Or.inl (hm.perm π))
     (fun h' => h'.elim (fun he => Or.inr (Or.inl (he.perm π)))
       (fun hg => Or.inr (Or.inr (hg.perm π))))
+
 theorem StepWeakSSCLabeled.perm (π : Equiv.Perm V) {l : WeakSSCLabel} {t t' : Term V}
     (h : StepWeakSSCLabeled l t t') : StepWeakSSCLabeled l (t.perm π) (t'.perm π) := by
   cases l with
@@ -543,28 +612,37 @@ theorem StepWeakSSCLabeled.perm (π : Equiv.Perm V) {l : WeakSSCLabel} {t t' : T
 
 theorem StepWeakMult.fv_subset {t t' : Term V} (h : StepWeakMult t t') : t'.fv ⊆ t.fv :=
   WeakClosure.fv_subset (fun _ _ => RootMult.fv_subset) h
+
 theorem StepWeakExp.fv_subset {t t' : Term V} (h : StepWeakExp t t') : t'.fv ⊆ t.fv :=
   WeakClosure.fv_subset (fun _ _ => RootExp.fv_subset) h
+
 theorem StepWeakNonGC.fv_subset {t t' : Term V} (h : StepWeakNonGC t t') : t'.fv ⊆ t.fv :=
   h.elim StepWeakMult.fv_subset StepWeakExp.fv_subset
+
 theorem StepWeakGCVal.fv_subset {t t' : Term V} (h : StepWeakGCVal t t') : t'.fv ⊆ t.fv :=
   WeakClosure.fv_subset (fun _ _ => RootGCVal.fv_subset) h
+
 theorem StepWeakSSC.fv_subset {t t' : Term V} (h : StepWeakSSC t t') : t'.fv ⊆ t.fv :=
   h.elim StepWeakMult.fv_subset (fun h' => h'.elim StepWeakExp.fv_subset StepWeakGCVal.fv_subset)
 
 private theorem isClosed_of_fv_subset {t t' : Term V} (h : t'.fv ⊆ t.fv) (hcl : t.IsClosed) :
     t'.IsClosed :=
   (Term.isClosed_iff _).mpr (Finset.subset_empty.mp ((Term.isClosed_iff _).mp hcl ▸ h))
+
 theorem StepWeakMult.isClosed {t t' : Term V} (h : StepWeakMult t t') : t.IsClosed → t'.IsClosed :=
   isClosed_of_fv_subset h.fv_subset
+
 theorem StepWeakExp.isClosed {t t' : Term V} (h : StepWeakExp t t') : t.IsClosed → t'.IsClosed :=
   isClosed_of_fv_subset h.fv_subset
+
 theorem StepWeakNonGC.isClosed {t t' : Term V} (h : StepWeakNonGC t t') : t.IsClosed →
     t'.IsClosed :=
   isClosed_of_fv_subset h.fv_subset
+
 theorem StepWeakGCVal.isClosed {t t' : Term V} (h : StepWeakGCVal t t') : t.IsClosed →
     t'.IsClosed :=
   isClosed_of_fv_subset h.fv_subset
+
 theorem StepWeakSSC.isClosed {t t' : Term V} (h : StepWeakSSC t t') : t.IsClosed → t'.IsClosed :=
   isClosed_of_fv_subset h.fv_subset
 
@@ -581,13 +659,16 @@ inductive IsAnswer : Term V → Prop
   | val {v : Term V} : v.IsValue → IsAnswer v
   /-- Explicit substitution of an answer into an answer is an answer. -/
   | esub {a a' : Term V} (x : V) : IsAnswer a → IsAnswer a' → IsAnswer (.esub a x a')
+
 theorem IsAnswer.perm (π : Equiv.Perm V) {a : Term V} (h : IsAnswer a) :
     IsAnswer (a.perm π) := by
   induction h with
   | val hv => exact .val ((Term.isValue_perm π _).mpr hv)
   | esub x _ _ ih₁ ih₂ => rw [Term.perm_esub]; exact .esub (π x) ih₁ ih₂
+
 theorem IsAnswer.swapVar (x y : V) {a : Term V} (h : IsAnswer a) : IsAnswer (a.swapVar x y) := by
   rw [Term.swapVar_apply]; exact h.perm (Equiv.swap x y)
+
 /-- Every answer has the shape `L.plug (.lam x b)`. -/
 theorem IsAnswer.exists_subCtx_lam {a : Term V} (h : IsAnswer a) :
     ∃ (L : SubCtx V) (x : V) (b : Term V), a = L.plug (.lam x b) := by
@@ -602,6 +683,7 @@ theorem IsAnswer.ofv_eq_empty {a : Term V} (h : IsAnswer a) : a.ofv = ∅ := by
   induction h with
   | val hv => exact Term.ofv_eq_empty_of_isValue hv
   | esub _ _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 /-- Inversion of `IsAnswer` on an explicit substitution. -/
 theorem IsAnswer.esub_inv {t u : Term V} {x : V} (h : IsAnswer (.esub t x u)) :
     IsAnswer t ∧ IsAnswer u := by
@@ -614,6 +696,7 @@ theorem IsAnswer.esub_inv {t u : Term V} {x : V} (h : IsAnswer (.esub t x u)) :
     rcases Term.esub_eq_esub_iff.mp heq with ⟨rfl, ⟨rfl, rfl⟩ | ⟨_, _, rfl⟩⟩
     · exact ⟨ha, ha'⟩
     · exact ⟨by simpa using ha.swapVar y x, ha'⟩
+
 /-- Every answer writes as `L.plug (.lam x b)` with `L.capturedVars` disjoint from `S`. -/
 theorem IsAnswer.exists_subCtx_lam_disjoint (S : Finset V) {a : Term V} (h : IsAnswer a) :
     ∃ (L : SubCtx V) (x : V) (b : Term V), Disjoint L.capturedVars S ∧ a = L.plug (.lam x b) := by
@@ -628,15 +711,19 @@ inductive IsStrictAnswer : Term V → Prop
   /-- Explicit substitution of a strict answer for a variable free in the body. -/
   | esub {a a' : Term V} (x : V) :
       IsStrictAnswer a → IsStrictAnswer a' → x ∈ a.fv → IsStrictAnswer (.esub a x a')
+
 theorem IsStrictAnswer.perm (π : Equiv.Perm V) {a : Term V} (h : IsStrictAnswer a) :
     IsStrictAnswer (a.perm π) := by
   induction h with
   | val hv => exact .val ((Term.isValue_perm π _).mpr hv)
   | esub x _ _ hxfv ih₁ ih₂ => rw [Term.perm_esub]; exact .esub (π x) ih₁ ih₂ (by simpa using hxfv)
+
 theorem IsStrictAnswer.swapVar (x y : V) {a : Term V} (h : IsStrictAnswer a) :
     IsStrictAnswer (a.swapVar x y) := by rw [Term.swapVar_apply]; exact h.perm (Equiv.swap x y)
+
 theorem IsStrictAnswer.isAnswer {a : Term V} (h : IsStrictAnswer a) : IsAnswer a := by
   induction h with | val hv => exact .val hv | esub x _ _ _ ih₁ ih₂ => exact .esub x ih₁ ih₂
+
 /-- Inversion of `IsStrictAnswer` on an explicit substitution. -/
 theorem IsStrictAnswer.esub_inv {t u : Term V} {x : V} (h : IsStrictAnswer (.esub t x u)) :
     IsStrictAnswer t ∧ IsStrictAnswer u ∧ x ∈ t.fv := by
@@ -652,24 +739,32 @@ theorem IsStrictAnswer.esub_inv {t u : Term V} {x : V} (h : IsStrictAnswer (.esu
 
 private theorem not_rootMult_var (x : V) (r' : Term V) : ¬ RootMult (.var x) r' := by
   rintro ⟨_, _, _, _, _, heq, _⟩; exact Term.var_ne_app _ _ _ heq
+
 private theorem not_rootMult_lam (x : V) (t r' : Term V) : ¬ RootMult (.lam x t) r' := by
   rintro ⟨_, _, _, _, _, heq, _⟩; exact Term.lam_ne_app _ _ _ _ heq
+
 private theorem not_rootMult_esub (t : Term V) (x : V) (u r' : Term V) :
     ¬ RootMult (.esub t x u) r' := by
   rintro ⟨_, _, _, _, _, heq, _⟩; exact Term.esub_ne_app _ _ _ _ _ heq
+
 private theorem not_rootExp_var {P : WeakCtx V → Prop} (x : V) (r' : Term V) :
     ¬ RootExp P (.var x) r' := by
   rintro ⟨_, _, _, _, _, _, heq, _⟩; exact Term.var_ne_esub _ _ _ _ heq
+
 private theorem not_rootExp_lam {P : WeakCtx V → Prop} (x : V) (t r' : Term V) :
     ¬ RootExp P (.lam x t) r' := by
   rintro ⟨_, _, _, _, _, _, heq, _⟩; exact Term.lam_ne_esub _ _ _ _ _ heq
+
 private theorem not_rootExp_app {P : WeakCtx V → Prop} (t u r' : Term V) :
     ¬ RootExp P (.app t u) r' := by
   rintro ⟨_, _, _, _, _, _, heq, _⟩; exact Term.app_ne_esub _ _ _ _ _ heq
+
 private theorem not_rootGCVal_var (x : V) (r' : Term V) : ¬ RootGCVal (.var x) r' := by
   rintro ⟨_, _, _, _, _, _, _, heq, _⟩; exact Term.var_ne_esub _ _ _ _ heq
+
 private theorem not_rootGCVal_lam (x : V) (t r' : Term V) : ¬ RootGCVal (.lam x t) r' := by
   rintro ⟨_, _, _, _, _, _, _, heq, _⟩; exact Term.lam_ne_esub _ _ _ _ _ heq
+
 private theorem not_rootGCVal_app (t u r' : Term V) : ¬ RootGCVal (.app t u) r' := by
   rintro ⟨_, _, _, _, _, _, _, heq, _⟩; exact Term.app_ne_esub _ _ _ _ _ heq
 
@@ -682,6 +777,7 @@ private theorem stepWeakMult_esub_cases {t u t' : Term V} {x : V}
   · exact False.elim (not_rootMult_esub t x u t' hr)
   · exact Or.inl ⟨t₁, ht₁⟩
   · exact Or.inr ⟨u₁, hu₁⟩
+
 private theorem stepWeakExp_esub_cases {t u t' : Term V} {x : V} (h : StepWeakExp (.esub t x u) t')
     :
     x ∈ t.ofv ∨ (∃ t₁, StepWeakExp t t₁) ∨ (∃ u₁, StepWeakExp u u₁) := by
@@ -691,6 +787,7 @@ private theorem stepWeakExp_esub_cases {t u t' : Term V} {x : V} (h : StepWeakEx
   · exact Or.inl ((exists_rootExp_esub_iff t x u).mp ⟨t', hr⟩)
   · exact Or.inr (Or.inl ⟨t₁, ht₁⟩)
   · exact Or.inr (Or.inr ⟨u₁, hu₁⟩)
+
 private theorem stepWeakGCVal_esub_cases {t u t' : Term V} {x : V}
     (h : StepWeakGCVal (.esub t x u) t') :
     RootGCVal (.esub t x u) t' ∨ (∃ t₁, StepWeakGCVal t t₁) ∨ (∃ u₁, StepWeakGCVal u u₁) := by
@@ -760,6 +857,7 @@ inductive IsWeakAnswer : Term V → Prop
   /-- Explicit substitution of a weak answer for a variable free under abstraction. -/
   | esub_ans {a a' : Term V} (x : V) :
       IsWeakAnswer a → IsWeakAnswer a' → x ∈ a.fv → x ∉ a.ofv → IsWeakAnswer (.esub a x a')
+
 /-- Inert terms in the grammar of weak SSC normal forms. -/
 inductive IsInert : Term V → Prop
   /-- Every variable is inert. -/
@@ -773,6 +871,7 @@ inductive IsInert : Term V → Prop
   body. -/
   | esub_ans {i a : Term V} (x : V) :
       IsInert i → IsWeakAnswer a → x ∈ i.fv → x ∉ i.ofv → IsInert (.esub i x a)
+
 /-- Weak normal terms of the weak SSC (`IsWeakAnswer ∨ IsInert`). -/
 inductive IsWeakNormal : Term V → Prop
   /-- Every weak answer is weak normal. -/
@@ -823,8 +922,10 @@ end
 
 theorem IsWeakAnswer.swapVar (x y : V) {a : Term V} (h : IsWeakAnswer a) :
     IsWeakAnswer (a.swapVar x y) := by rw [Term.swapVar_apply]; exact h.perm (Equiv.swap x y)
+
 theorem IsInert.swapVar (x y : V) {i : Term V} (h : IsInert i) :
     IsInert (i.swapVar x y) := by rw [Term.swapVar_apply]; exact h.perm (Equiv.swap x y)
+
 theorem IsWeakNormal.swapVar (x y : V) {n : Term V} (h : IsWeakNormal n) :
     IsWeakNormal (n.swapVar x y) := by rw [Term.swapVar_apply]; exact h.perm (Equiv.swap x y)
 
@@ -871,6 +972,7 @@ theorem IsStrictAnswer.isWeakAnswer {a : Term V} (h : IsStrictAnswer a) : IsWeak
   | val hv => exact .val hv
   | esub x ha _ hxfv ih₁ ih₂ =>
     exact .esub_ans x ih₁ ih₂ hxfv (by simp [ha.isAnswer.ofv_eq_empty])
+
 /-- Every strict answer is a weak normal term. -/
 theorem IsStrictAnswer.isWeakNormal {a : Term V} (h : IsStrictAnswer a) : IsWeakNormal a :=
   .ans h.isWeakAnswer
@@ -1068,18 +1170,23 @@ def PreTerm.expWeight (env : V → ℕ) : PreTerm V → ℕ
   | .esub t x u =>
       let wu := u.expWeight env
       t.expWeight (Function.update env x (wu + 1)) + wu
+
 theorem PreTerm.expWeight_def (env : V → ℕ) (e : PreTerm V) :
     e.expWeight env = match e with
       | .var x => env x | .lam _ _ => 1 | .app t u => t.expWeight env + u.expWeight env
       | .esub t x u =>
           let wu := u.expWeight env; t.expWeight (Function.update env x (wu + 1)) + wu := by
   cases e <;> rfl
+
 @[simp] theorem PreTerm.expWeight_var (env : V → ℕ) (x : V) :
     (PreTerm.var x).expWeight env = env x := by rfl
+
 @[simp] theorem PreTerm.expWeight_lam (env : V → ℕ) (x : V) (t : PreTerm V) :
     (PreTerm.lam x t).expWeight env = 1 := by rfl
+
 @[simp] theorem PreTerm.expWeight_app (env : V → ℕ) (t u : PreTerm V) :
     (PreTerm.app t u).expWeight env = t.expWeight env + u.expWeight env := by rfl
+
 @[simp] theorem PreTerm.expWeight_esub (env : V → ℕ) (t : PreTerm V) (x : V) (u : PreTerm V) :
     (PreTerm.esub t x u).expWeight env =
       t.expWeight (Function.update env x (u.expWeight env + 1)) + u.expWeight env := by rfl
@@ -1147,23 +1254,29 @@ theorem AlphaEq.expWeight_eq {e₁ e₂ : PreTerm V} (h : AlphaEq e₁ e₂) :
 def Term.expWeight (env : V → ℕ) : Term V → ℕ :=
   Quotient.lift (PreTerm.expWeight env)
     (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).expWeight_eq env)
+
 theorem Term.expWeight_def (env : V → ℕ) :
     (Term.expWeight env : Term V → ℕ) =
       Quotient.lift (PreTerm.expWeight env)
         (fun _ _ h => ((AlphaEq.setoid_r _ _).mp h).expWeight_eq env) := by rfl
+
 @[simp] theorem Term.expWeight_mk (env : V → ℕ) (e : PreTerm V) :
     (Term.mk e).expWeight env = e.expWeight env := by rw [Term.mk_def]; rfl
+
 @[simp] theorem Term.expWeight_var (env : V → ℕ) (x : V) :
     (Term.var x).expWeight env = env x := by
   rw [← Term.mk_var, Term.expWeight_mk, PreTerm.expWeight_var]
+
 @[simp] theorem Term.expWeight_lam (env : V → ℕ) (x : V) (t : Term V) :
     (Term.lam x t).expWeight env = 1 := by
   obtain ⟨e, rfl⟩ :=
     Term.mk_surjective t; rw [← Term.mk_lam, Term.expWeight_mk, PreTerm.expWeight_lam]
+
 @[simp] theorem Term.expWeight_app (env : V → ℕ) (t u : Term V) :
     (Term.app t u).expWeight env = t.expWeight env + u.expWeight env := by
   obtain ⟨e₁, rfl⟩ := Term.mk_surjective t; obtain ⟨e₂, rfl⟩ := Term.mk_surjective u
   rw [← Term.mk_app, Term.expWeight_mk, PreTerm.expWeight_app, Term.expWeight_mk, Term.expWeight_mk]
+
 @[simp] theorem Term.expWeight_esub (env : V → ℕ) (t : Term V) (x : V) (u : Term V) :
     (Term.esub t x u).expWeight env =
       t.expWeight (Function.update env x (u.expWeight env + 1)) + u.expWeight env := by
@@ -1177,11 +1290,13 @@ theorem Term.expWeight_eq_of_eqOn_ofv {t : Term V} {env₁ env₂ : V → ℕ}
   obtain ⟨e, rfl⟩ := Term.mk_surjective t
   rw [Term.expWeight_mk, Term.expWeight_mk]
   exact PreTerm.expWeight_eq_of_eqOn_ofv fun x hx => h x (by simpa using hx)
+
 /-- `Term.expWeight` transforms equivariantly under variable permutations. -/
 theorem Term.expWeight_perm (π : Equiv.Perm V) (env : V → ℕ) (t : Term V) :
     (t.perm π).expWeight env = t.expWeight (env ∘ π) := by
   obtain ⟨e, rfl⟩ := Term.mk_surjective t
   rw [Term.perm_mk, Term.expWeight_mk, Term.expWeight_mk, PreTerm.expWeight_perm]
+
 /-- `Term.expWeight` is pointwise monotone in the variable-weight environment. -/
 theorem Term.expWeight_mono {t : Term V} {env₁ env₂ : V → ℕ} (h : ∀ x, env₁ x ≤ env₂ x) :
     t.expWeight env₁ ≤ t.expWeight env₂ := by
@@ -1228,15 +1343,19 @@ private theorem WeakCtx.expWeight_plug_lt (W : WeakCtx V) {t₁ t₂ : Term V} {
 /-- `StepWeakMult` strictly decreases structural size. -/
 theorem StepWeakMult.size_lt {t t' : Term V} (h : StepWeakMult t t') : t'.size < t.size :=
   WeakClosure.size_lt (fun _ _ => RootMult.size_lt) h
+
 /-- Weak multiplicative reduction is terminating. -/
 theorem isTerminating_stepWeakMult : Relation.IsTerminating (StepWeakMult (V := V)) :=
   Relation.isTerminating_of_measure Term.size (fun _ _ => StepWeakMult.size_lt)
+
 /-- `StepWeakGCVal` strictly decreases structural size. -/
 theorem StepWeakGCVal.size_lt {t t' : Term V} (h : StepWeakGCVal t t') : t'.size < t.size :=
   WeakClosure.size_lt (fun _ _ => RootGCVal.size_lt) h
+
 /-- Weak garbage collection by value is terminating. -/
 theorem isTerminating_stepWeakGCVal : Relation.IsTerminating (StepWeakGCVal (V := V)) :=
   Relation.isTerminating_of_measure Term.size (fun _ _ => StepWeakGCVal.size_lt)
+
 /-- `StepWeakExp` strictly decreases `Term.expWeight env` for every environment `env`. -/
 theorem StepWeakExp.expWeight_lt (env : V → ℕ) {t t' : Term V} (h : StepWeakExp t t') :
     t'.expWeight env < t.expWeight env := by
@@ -1252,6 +1371,7 @@ theorem StepWeakExp.expWeight_lt (env : V → ℕ) {t t' : Term V} (h : StepWeak
     rw [hagree z (fun hm => hnot (by simp [hm])),
       Function.update_of_ne (fun heq => hnot (by simp [heq]))]
   simp only [Term.expWeight_var, hx, hu]; omega
+
 /-- Weak exponential reduction is terminating. -/
 theorem isTerminating_stepWeakExp : Relation.IsTerminating (StepWeakExp (V := V)) :=
   Relation.isTerminating_of_measure (Term.expWeight fun _ => 0)

@@ -46,6 +46,7 @@ vertex linear map `(f.app ((Paths.of Q).obj a)).hom` is bijective. -/
 theorem isIso_of_bijective {M N : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ N)
     (h : ∀ a : Q, Function.Bijective (f.app ((Paths.of Q).obj a)).hom) : IsIso f :=
   (NatTrans.isIso_iff_isIso_app f).mpr fun a ↦ (ConcreteCategory.isIso_iff_bijective _).mpr (h a)
+
 /-- Vertexwise bijectivity characterization of isomorphisms in `TauCeti.QuiverRep k Q`. -/
 theorem isIso_iff_bijective {M N : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ N) :
     IsIso f ↔ ∀ a : Q, Function.Bijective (f.app ((Paths.of Q).obj a)).hom :=
@@ -69,22 +70,27 @@ descending `(M.map e.toPath).hom` along each arrow `e`. -/
   obj a := ModuleCat.of k (M.obj a ⧸ N.toSubmodule a)
   map {a b} e := ModuleCat.ofHom (Submodule.mapQ (N.toSubmodule a) (N.toSubmodule b)
     (M.map e.toPath).hom fun _ hx ↦ N.map_mem e.toPath hx)
+
 /-- Quotient representation `M / N`, placing `M.obj a ⧸ N.toSubmodule a` at each vertex `a` and
 the induced quotient linear map along each arrow. -/
 @[expose] def quotientRep (N : QuiverSubrep M) : QuiverRep.{u, v, w, t} k Q :=
   Paths.lift N.quotientPrefunctor
+
 /-- Definitional unfolding of `N.quotientRep`. -/
 theorem quotientRep_def (N : QuiverSubrep M) :
     N.quotientRep = Paths.lift N.quotientPrefunctor := (rfl)
+
 /-- Vertex space of `N.quotientRep` at vertex `a : Q`. -/
 @[simp] theorem quotientRep_obj (N : QuiverSubrep M) (a : Q) :
     N.quotientRep.obj ((Paths.of Q).obj a) = ModuleCat.of k (M.obj a ⧸ N.toSubmodule a) := rfl
+
 /-- Action of `N.quotientRep` on a single arrow `e : a ⟶ b`. -/
 @[simp] theorem quotientRep_map_toPath (N : QuiverSubrep M) {a b : Q} (e : a ⟶ b) :
     N.quotientRep.map e.toPath = ModuleCat.ofHom
       (Submodule.mapQ (N.toSubmodule a) (N.toSubmodule b)
         (M.map e.toPath).hom fun _ hx ↦ N.map_mem e.toPath hx) :=
   Paths.lift_toPath N.quotientPrefunctor e
+
 /-- Canonical quotient morphism `π_N : M ⟶ N.quotientRep` given vertexwise by `Submodule.mkQ`. -/
 def mkQ (N : QuiverSubrep M) : M ⟶ N.quotientRep :=
   let app : ∀ a : Q, M.obj a ⟶ N.quotientRep.obj a := fun a ↦ ModuleCat.ofHom (N.toSubmodule a).mkQ
@@ -102,20 +108,25 @@ def mkQ (N : QuiverSubrep M) : M ⟶ N.quotientRep :=
         simp only [Functor.map_comp, Category.assoc]
         erw [he, ← Category.assoc, ih, Category.assoc])
       p }
+
 /-- Definitional unfolding of `N.mkQ.app`. -/
 theorem mkQ_def (N : QuiverSubrep M) :
     N.mkQ.app = fun a : Paths Q ↦ ModuleCat.ofHom (N.toSubmodule a).mkQ := (rfl)
+
 /-- Component of `N.mkQ` at vertex `a : Q`. -/
 @[simp] theorem mkQ_app (N : QuiverSubrep M) (a : Q) :
     N.mkQ.app ((Paths.of Q).obj a) = ModuleCat.ofHom (N.toSubmodule a).mkQ := (rfl)
+
 /-- Evaluation of `N.mkQ` at vertex `a : Q` sends `x` to its coset `Submodule.Quotient.mk x`. -/
 theorem mkQ_app_apply (N : QuiverSubrep M) (a : Q) (x : M.obj ((Paths.of Q).obj a)) :
     (N.mkQ.app ((Paths.of Q).obj a)).hom x = Submodule.Quotient.mk x := (rfl)
+
 /-- The canonical projection `N.mkQ : M ⟶ N.quotientRep` is an epimorphism. -/
 instance epi_mkQ (N : QuiverSubrep M) : Epi N.mkQ :=
   have : ∀ a : Paths Q, Epi (N.mkQ.app a) := fun a ↦
     (ModuleCat.epi_iff_surjective _).mpr (Submodule.mkQ_surjective (N.toSubmodule a))
   NatTrans.epi_of_epi_app N.mkQ
+
 /-- The composite `N.ι ≫ N.mkQ` vanishes. -/
 @[reassoc (attr := simp)] theorem ι_comp_mkQ (N : QuiverSubrep M) : N.ι ≫ N.mkQ = 0 := by
   refine NatTrans.ext (funext fun a ↦ ?_); change Q at a
@@ -123,6 +134,7 @@ instance epi_mkQ (N : QuiverSubrep M) : Epi N.mkQ :=
   have hι : (N.ι.app ((Paths.of Q).obj a)).hom x = x.1 := N.ι_app_apply a x
   exact (congrArg (N.toSubmodule a).mkQ hι).trans
     ((Submodule.Quotient.mk_eq_zero (N.toSubmodule a)).mpr x.2)
+
 /-- For every subrepresentation `N` of `M`, `0 ⟶ N ⟶ M ⟶ M / N ⟶ 0` is short exact. -/
 theorem shortExact_quotient (N : QuiverSubrep M) :
     (ShortComplex.mk N.ι N.mkQ N.ι_comp_mkQ).ShortExact := by
@@ -138,12 +150,15 @@ theorem shortExact_quotient (N : QuiverSubrep M) :
       exact ⟨⟨y, hy'⟩, hι⟩
   exact ShortComplex.ShortExact.mk' hex
     (inferInstanceAs (Mono (N.ι.app a))) (inferInstanceAs (Epi (N.mkQ.app a)))
+
 /-- Subrepresentations of pointwise finite-dimensional representations are finite-dimensional. -/
 theorem isFinDim_toQuiverRep (hM : IsFinDim k Q M) (N : QuiverSubrep M) :
     IsFinDim k Q N.toQuiverRep := hM.of_mono N.ι
+
 /-- Quotients of pointwise finite-dimensional representations are finite-dimensional. -/
 theorem isFinDim_quotientRep (hM : IsFinDim k Q M) (N : QuiverSubrep M) :
     IsFinDim k Q N.quotientRep := hM.of_epi N.mkQ
+
 /-- Vertexwise dimension additivity `dim M_v = dim N_v + dim (M / N)_v` when `M_v` is
 finite-dimensional over `k`. -/
 theorem dimVector_eq_add_quotientRep (N : QuiverSubrep M) (v : Q)
@@ -152,6 +167,7 @@ theorem dimVector_eq_add_quotientRep (N : QuiverSubrep M) (v : Q)
   let : FiniteDimensional k (M.obj v) := hv
   rw [dimVector_apply, dimVector_apply, dimVector_apply, Paths.of_obj, add_comm]
   exact ((N.toSubmodule v).finrank_quotient_add_finrank).symm
+
 /-- Order-preserving preimage of subrepresentations along a morphism `f : M ⟶ M'`. -/
 def comap {M' : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ M') : QuiverSubrep M' →o QuiverSubrep M where
   toFun N' :=
@@ -163,19 +179,24 @@ def comap {M' : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ M') : QuiverSubrep M' →
         have hmem : M'.map p ((f.app a).hom x) ∈ N'.toSubmodule b := N'.map_mem p hx
         exact hnat.trans rfl ▸ hmem }
   monotone' _ _ h a := Submodule.comap_mono (h a)
+
 /-- Definitional unfolding of `(comap f N').toSubmodule`. -/
 theorem comap_def {M' : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ M') (N' : QuiverSubrep M') :
     (comap f N').toSubmodule = fun a ↦ (N'.toSubmodule a).comap (f.app a).hom := (rfl)
+
 /-- Vertex submodule of `comap f N'` at vertex `a : Q`. -/
 @[simp, grind =] theorem toSubmodule_comap {M' : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ M')
     (N' : QuiverSubrep M') (a : Q) :
     (comap f N').toSubmodule a = (N'.toSubmodule a).comap (f.app a).hom := (rfl)
+
 /-- Preimage along the identity morphism fixes every subrepresentation. -/
 @[simp] theorem comap_id (N : QuiverSubrep M) : comap (𝟙 M) N = N :=
   ext fun a ↦ Submodule.comap_id (N.toSubmodule a)
+
 /-- Preimage of subrepresentations is contravariant with respect to composition of morphisms. -/
 theorem comap_comp {M' M'' : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ M') (g : M' ⟶ M'')
     (N'' : QuiverSubrep M'') : comap (f ≫ g) N'' = comap f (comap g N'') := ext fun _ ↦ rfl
+
 /-- Pushforward `map f` and preimage `comap f` form a Galois connection on subrepresentations. -/
 theorem gc_map_comap {M' : QuiverRep.{u, v, w, t} k Q} (f : M ⟶ M') :
     GaloisConnection (map f) (comap f) := fun _ _ ↦
@@ -189,18 +210,24 @@ section KerImAndFirstIso
 variable {M M' : QuiverRep.{u, v, w, t} k Q}
 /-- The kernel subrepresentation `ker(f) = f⁻¹(⊥)` of `f : M ⟶ M'`. -/
 def kerSubrep (f : M ⟶ M') : QuiverSubrep M := QuiverSubrep.comap f ⊥
+
 /-- Definitional unfolding of `kerSubrep f`. -/
 theorem kerSubrep_def (f : M ⟶ M') : kerSubrep f = QuiverSubrep.comap f ⊥ := (rfl)
+
 /-- Vertex submodule of `kerSubrep f` at vertex `a : Q`. -/
 @[simp, grind =] theorem toSubmodule_kerSubrep (f : M ⟶ M') (a : Q) :
     (kerSubrep f).toSubmodule a = LinearMap.ker (f.app a).hom := Submodule.comap_bot (f.app a).hom
+
 /-- The image subrepresentation `im(f) = f(⊤)` of `f : M ⟶ M'`. -/
 def imSubrep (f : M ⟶ M') : QuiverSubrep M' := QuiverSubrep.map f ⊤
+
 /-- Definitional unfolding of `imSubrep f`. -/
 theorem imSubrep_def (f : M ⟶ M') : imSubrep f = QuiverSubrep.map f ⊤ := (rfl)
+
 /-- Vertex submodule of `imSubrep f` at vertex `a : Q`. -/
 @[simp, grind =] theorem toSubmodule_imSubrep (f : M ⟶ M') (a : Q) :
     (imSubrep f).toSubmodule a = LinearMap.range (f.app a).hom := Submodule.map_top (f.app a).hom
+
 /-- A subrepresentation `N` lies in `kerSubrep f` if and only if `N.ι ≫ f = 0`. -/
 theorem le_kerSubrep_iff_comp_eq_zero (N : QuiverSubrep M) (f : M ⟶ M') :
     N ≤ kerSubrep f ↔ N.ι ≫ f = 0 := by
@@ -215,6 +242,7 @@ theorem le_kerSubrep_iff_comp_eq_zero (N : QuiverSubrep M) (f : M ⟶ M') :
     have hι : (N.ι.app a).hom ⟨x, hx⟩ = x := N.ι_app_apply a ⟨x, hx⟩
     exact (congrArg (f.app a).hom hι).symm.trans
       (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (congr_app h a)) (⟨x, hx⟩ : N.toSubmodule a))
+
 /-- A morphism `f : M ⟶ M'` is a monomorphism if and only if `kerSubrep f = ⊥`. -/
 @[simp, grind =] theorem mono_iff_kerSubrep_eq_bot (f : M ⟶ M') : Mono f ↔ kerSubrep f = ⊥ := by
   refine ⟨fun _ ↦ QuiverSubrep.ext fun a ↦ ?_, fun h ↦ ?_⟩
@@ -224,6 +252,7 @@ theorem le_kerSubrep_iff_comp_eq_zero (N : QuiverSubrep M) (f : M ⟶ M') :
       change Q at a; refine (ModuleCat.mono_iff_injective _).mpr ?_
       rw [← LinearMap.ker_eq_bot, ← toSubmodule_kerSubrep, h, QuiverSubrep.toSubmodule_bot]
     exact NatTrans.mono_of_mono_app f
+
 /-- A morphism `f : M ⟶ M'` is an epimorphism if and only if `imSubrep f = ⊤`. -/
 @[simp, grind =] theorem epi_iff_imSubrep_eq_top (f : M ⟶ M') : Epi f ↔ imSubrep f = ⊤ := by
   refine ⟨fun _ ↦ QuiverSubrep.ext fun a ↦ ?_, fun h ↦ ?_⟩
@@ -233,10 +262,12 @@ theorem le_kerSubrep_iff_comp_eq_zero (N : QuiverSubrep M) (f : M ⟶ M') :
       change Q at a; refine (ModuleCat.epi_iff_surjective _).mpr ?_
       rw [← LinearMap.range_eq_top, ← toSubmodule_imSubrep, h, QuiverSubrep.toSubmodule_top]
     exact NatTrans.epi_of_epi_app f
+
 private noncomputable def quotientKerEquivImVertex (f : M ⟶ M') (a : Q) :
     (M.obj a ⧸ (kerSubrep f).toSubmodule a) ≃ₗ[k] (imSubrep f).toSubmodule a :=
   (Submodule.quotEquivOfEq _ _ (toSubmodule_kerSubrep f a)).trans
     ((f.app a).hom.quotKerEquivRange.trans (LinearEquiv.ofEq _ _ (toSubmodule_imSubrep f a).symm))
+
 /-- **First Isomorphism Theorem**: canonical isomorphism `M / ker(f) ≅ im(f)` for `f : M ⟶ M'`. -/
 noncomputable def quotientKerIsoIm (f : M ⟶ M') :
     (kerSubrep f).quotientRep ≅ (imSubrep f).toQuiverRep :=
@@ -252,6 +283,7 @@ noncomputable def quotientKerIsoIm (f : M ⟶ M') :
       (imSubrep f).coe_toQuiverRep_map_apply p ⟨(f.app a).hom x, ⟨x, trivial, rfl⟩⟩
     exact (congrArg (fun z ↦ ((quotientKerEquivImVertex f b) z).1) hq.symm).trans
       (hf.trans him.symm)
+
 /-- Canonical factorization `π_{ker f} ≫ (quotientKerIsoIm f).hom ≫ ι_{im f} = f`. -/
 @[reassoc (attr := simp)] theorem mkQ_quotientKerIsoIm_hom_ι (f : M ⟶ M') :
     (kerSubrep f).mkQ ≫ (quotientKerIsoIm f).hom ≫ (imSubrep f).ι = f := by
@@ -261,24 +293,28 @@ noncomputable def quotientKerIsoIm (f : M ⟶ M') :
       (f.app a).hom x :=
     (imSubrep f).ι_app_apply a ((quotientKerEquivImVertex f a) (Submodule.Quotient.mk x))
   exact hι
+
 /-- Vertex linear map of `(quotientKerIsoIm f).hom` at vertex `a`. -/
 theorem quotientKerIsoIm_hom_app (f : M ⟶ M') (a : Q) :
     (quotientKerIsoIm f).hom.app ((Paths.of Q).obj a) = ModuleCat.ofHom
       ((Submodule.quotEquivOfEq _ _ (toSubmodule_kerSubrep f a)).trans
         ((f.app a).hom.quotKerEquivRange.trans
           (LinearEquiv.ofEq _ _ (toSubmodule_imSubrep f a).symm))).toLinearMap := (rfl)
+
 /-- Vertex linear map of `(quotientKerIsoIm f).inv` at vertex `a`. -/
 theorem quotientKerIsoIm_inv_app (f : M ⟶ M') (a : Q) :
     (quotientKerIsoIm f).inv.app ((Paths.of Q).obj a) = ModuleCat.ofHom
       ((Submodule.quotEquivOfEq _ _ (toSubmodule_kerSubrep f a)).trans
         ((f.app a).hom.quotKerEquivRange.trans
           (LinearEquiv.ofEq _ _ (toSubmodule_imSubrep f a).symm))).symm.toLinearMap := (rfl)
+
 /-- Vertexwise action of `(quotientKerIsoIm f).hom` on a coset `[x]`. -/
 theorem quotientKerIsoIm_hom_app_apply (f : M ⟶ M') (a : Q)
     (x : M.obj ((Paths.of Q).obj a)) :
     ((quotientKerIsoIm f).hom.app ((Paths.of Q).obj a)).hom (Submodule.Quotient.mk x) =
       ⟨(f.app ((Paths.of Q).obj a)).hom x,
         (toSubmodule_imSubrep f a).ge (LinearMap.mem_range_self _ x)⟩ := (rfl)
+
 /-- Vertexwise action of `(quotientKerIsoIm f).inv` on an image element `f_a(x)`. -/
 theorem quotientKerIsoIm_inv_app_apply (f : M ⟶ M') (a : Q)
     (x : M.obj ((Paths.of Q).obj a)) :
@@ -296,6 +332,7 @@ variable {M M' : QuiverRep.{u, v, w, t} k Q}
 /-- The kernel subrepresentation of `N.mkQ` is `N`. -/
 @[simp, grind =] theorem kerSubrep_mkQ (N : QuiverSubrep M) : QuiverRep.kerSubrep N.mkQ = N :=
   ext fun a ↦ (QuiverRep.toSubmodule_kerSubrep N.mkQ a).trans (N.toSubmodule a).ker_mkQ
+
 /-- Universal descent morphism `M / N ⟶ M'` induced by `f : M ⟶ M'` when `N ≤ kerSubrep f`. -/
 def descQ (N : QuiverSubrep M) (f : M ⟶ M') (h : N ≤ QuiverRep.kerSubrep f) :
     N.quotientRep ⟶ M' :=
@@ -308,21 +345,25 @@ def descQ (N : QuiverSubrep M) (f : M ⟶ M') (h : N ≤ QuiverRep.kerSubrep f) 
       have hf := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (f.naturality p)) x
       simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at hq hf
       exact (congrArg ((N.toSubmodule b).liftQ (f.app b).hom (hker b)) hq.symm).trans hf }
+
 /-- Definitional unfolding of `(N.descQ f h).app`. -/
 theorem descQ_def (N : QuiverSubrep M) (f : M ⟶ M') (h : N ≤ QuiverRep.kerSubrep f) :
     (N.descQ f h).app = fun a : Paths Q ↦ ModuleCat.ofHom
       ((N.toSubmodule a).liftQ (f.app a).hom
         ((h a).trans_eq (QuiverRep.toSubmodule_kerSubrep f a))) := (rfl)
+
 /-- Component of `N.descQ f h` at vertex `a : Q`. -/
 @[simp] theorem descQ_app (N : QuiverSubrep M) (f : M ⟶ M') (h : N ≤ QuiverRep.kerSubrep f)
     (a : Q) : (N.descQ f h).app ((Paths.of Q).obj a) = ModuleCat.ofHom
       ((N.toSubmodule a).liftQ (f.app a).hom
         ((h a).trans_eq (QuiverRep.toSubmodule_kerSubrep f a))) := (rfl)
+
 /-- Universal factorization `N.mkQ ≫ N.descQ f h = f`. -/
 @[reassoc (attr := simp)] theorem mkQ_comp_descQ (N : QuiverSubrep M) (f : M ⟶ M')
     (h : N ≤ QuiverRep.kerSubrep f) : N.mkQ ≫ N.descQ f h = f := by
   refine NatTrans.ext (funext fun a ↦ ?_); change Q at a
   exact ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl)
+
 /-- Uniqueness of the universal quotient factorization through `N.mkQ`. -/
 theorem descQ_unique {N : QuiverSubrep M} {f : M ⟶ M'} (h : N ≤ QuiverRep.kerSubrep f)
     {g : N.quotientRep ⟶ M'} (hg : N.mkQ ≫ g = f) : g = N.descQ f h :=
@@ -338,6 +379,7 @@ universal descent `(kerSubrep f).descQ f le_rfl`. -/
 @[reassoc] theorem quotientKerIsoIm_hom_comp_ι (f : M ⟶ M') :
     (quotientKerIsoIm f).hom ≫ (imSubrep f).ι = (kerSubrep f).descQ f le_rfl :=
   QuiverSubrep.descQ_unique le_rfl (mkQ_quotientKerIsoIm_hom_ι f)
+
 /-- Composing `(quotientKerIsoIm f).inv` with the universal descent `(kerSubrep f).descQ f le_rfl`
 recovers the image inclusion `(imSubrep f).ι`. -/
 @[reassoc (attr := simp)] theorem quotientKerIsoIm_inv_comp_descQ (f : M ⟶ M') :
@@ -354,11 +396,13 @@ variable {M : QuiverRep.{u, v, w, t} k Q}
     comap N.mkQ (map N.mkQ K) = K := ext fun a ↦ by
   change ((K.toSubmodule a).map (N.toSubmodule a).mkQ).comap (N.toSubmodule a).mkQ = K.toSubmodule a
   rw [Submodule.comap_map_eq, Submodule.ker_mkQ, sup_of_le_left (h a)]
+
 /-- Pushforward of preimage along `N.mkQ` recovers every subrepresentation of `M / N`. -/
 @[simp] theorem map_mkQ_comap_mkQ (N : QuiverSubrep M) (L : QuiverSubrep N.quotientRep) :
     map N.mkQ (comap N.mkQ L) = L :=
   ext fun a ↦ Submodule.map_comap_eq_of_surjective
     (Submodule.mkQ_surjective (N.toSubmodule a)) (L.toSubmodule a)
+
 /-- **Correspondence Theorem**: order isomorphism
 `{K : QuiverSubrep M // N ≤ K} ≃o QuiverSubrep (M / N)`. -/
 def quotientOrderIso (N : QuiverSubrep M) :
@@ -372,14 +416,17 @@ def quotientOrderIso (N : QuiverSubrep M) :
         (comap N.mkQ).monotone h
       rwa [comap_mkQ_map_mkQ_of_le K₁.2, comap_mkQ_map_mkQ_of_le K₂.2] at hc,
     fun h ↦ (map N.mkQ).monotone h⟩
+
 /-- Forward evaluation of `N.quotientOrderIso` pushes subrepresentations forward along `N.mkQ`. -/
 @[simp] theorem quotientOrderIso_apply (N : QuiverSubrep M) (K : {K : QuiverSubrep M // N ≤ K}) :
     N.quotientOrderIso K = map N.mkQ K.1 := (rfl)
+
 /-- Underlying subrepresentation of `N.quotientOrderIso.symm L` is `comap N.mkQ L`. -/
 @[simp] theorem coe_quotientOrderIso_symm_apply (N : QuiverSubrep M)
     (L : QuiverSubrep N.quotientRep) :
     ((N.quotientOrderIso.symm L : {K : QuiverSubrep M // N ≤ K}) : QuiverSubrep M) =
       comap N.mkQ L := (rfl)
+
 /-- Canonical inclusion morphism `N₁.toQuiverRep ⟶ N₂.toQuiverRep` for `N₁ ≤ N₂`. -/
 def inclusionOfLE {N₁ N₂ : QuiverSubrep M} (h : N₁ ≤ N₂) : N₁.toQuiverRep ⟶ N₂.toQuiverRep where
   app a := ModuleCat.ofHom (Submodule.inclusion (h a))
@@ -390,10 +437,12 @@ def inclusionOfLE {N₁ N₂ : QuiverSubrep M} (h : N₁ ≤ N₂) : N₁.toQuiv
     have h₂ : ((N₂.toQuiverRep.map p).hom ⟨x.1, h a x.2⟩).1 = (M.map p).hom x.1 :=
       N₂.coe_toQuiverRep_map_apply p ⟨x.1, h a x.2⟩
     exact h₁.trans h₂.symm
+
 /-- Vertexwise action of `inclusionOfLE h` on an element `x` of `N₁.toSubmodule a`. -/
 @[simp] theorem inclusionOfLE_app_apply {N₁ N₂ : QuiverSubrep M} (h : N₁ ≤ N₂) (a : Q)
     (x : N₁.toSubmodule a) :
     ((inclusionOfLE h).app ((Paths.of Q).obj a)).hom x = ⟨x.1, h a x.2⟩ := (rfl)
+
 /-- Compatibility of `inclusionOfLE h` with the canonical inclusions into `M`. -/
 @[reassoc (attr := simp)] theorem inclusionOfLE_comp_ι {N₁ N₂ : QuiverSubrep M} (h : N₁ ≤ N₂) :
     inclusionOfLE h ≫ N₂.ι = N₁.ι := by
@@ -402,9 +451,11 @@ def inclusionOfLE {N₁ N₂ : QuiverSubrep M} (h : N₁ ≤ N₂) : N₁.toQuiv
   have h₂ : (N₂.ι.app a).hom ⟨x.1, h a x.2⟩ = x.1 := N₂.ι_app_apply a ⟨x.1, h a x.2⟩
   have h₁ : (N₁.ι.app a).hom x = x.1 := N₁.ι_app_apply a x
   exact h₂.trans h₁.symm
+
 /-- The canonical inclusion `inclusionOfLE h` is a monomorphism. -/
 instance mono_inclusionOfLE {N₁ N₂ : QuiverSubrep M} (h : N₁ ≤ N₂) : Mono (inclusionOfLE h) :=
   mono_of_mono_fac (inclusionOfLE_comp_ι h)
+
 private theorem kerSubrep_inclusionOfLE_comp_mkQ (N₁ N₂ : QuiverSubrep M) :
     QuiverRep.kerSubrep (inclusionOfLE (le_sup_left : N₁ ≤ N₁ ⊔ N₂) ≫
       (comap (N₁ ⊔ N₂).ι N₂).mkQ) = comap N₁.ι (N₁ ⊓ N₂) :=
@@ -422,6 +473,7 @@ private theorem kerSubrep_inclusionOfLE_comp_mkQ (N₁ N₂ : QuiverSubrep M) :
         (Submodule.Quotient.mk_eq_zero (K₂.toSubmodule a))
     exact ⟨fun hx ↦ ⟨hmem1, hj ▸ hgk.mp hx⟩, fun hx ↦ hgk.mpr (by
       change ((N₁ ⊔ N₂).ι.app a).hom ((j.app a).hom x) ∈ N₂.toSubmodule a; rw [hj]; exact hx.2)⟩
+
 /-- **Second Isomorphism Theorem**: canonical isomorphism
 `N₁ / ι_{N₁}⁻¹(N₁ ⊓ N₂) ≅ (N₁ ⊔ N₂) / ι_{N₁ ⊔ N₂}⁻¹(N₂)`. -/
 noncomputable def secondIso (N₁ N₂ : QuiverSubrep M) :
@@ -456,6 +508,7 @@ noncomputable def secondIso (N₁ N₂ : QuiverSubrep M) :
         rw [hι, Submodule.coe_sub, hjx]
       rw [hjsub, ← hy, sub_add_cancel_left]; exact neg_mem hy₂
   exact asIso u
+
 /-- Compatibility of `(secondIso N₁ N₂).hom` with the quotient projections. -/
 @[reassoc (attr := simp)] theorem mkQ_secondIso_hom (N₁ N₂ : QuiverSubrep M) :
     (comap N₁.ι (N₁ ⊓ N₂)).mkQ ≫ (secondIso N₁ N₂).hom =
@@ -463,11 +516,13 @@ noncomputable def secondIso (N₁ N₂ : QuiverSubrep M) :
   mkQ_comp_descQ (comap N₁.ι (N₁ ⊓ N₂))
     (inclusionOfLE le_sup_left ≫ (comap (N₁ ⊔ N₂).ι N₂).mkQ)
     (kerSubrep_inclusionOfLE_comp_mkQ N₁ N₂).symm.le
+
 /-- Compatibility of `(secondIso N₁ N₂).inv` with the inclusion and quotient projections. -/
 @[reassoc (attr := simp)] theorem inclusionOfLE_mkQ_secondIso_inv (N₁ N₂ : QuiverSubrep M) :
     inclusionOfLE le_sup_left ≫ (comap (N₁ ⊔ N₂).ι N₂).mkQ ≫ (secondIso N₁ N₂).inv =
       (comap N₁.ι (N₁ ⊓ N₂)).mkQ := by
   rw [← Category.assoc, ← mkQ_secondIso_hom, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
 /-- Vertexwise action of `(secondIso N₁ N₂).hom` on a coset `[x]` with `x ∈ N₁`. -/
 theorem secondIso_hom_app_mk (N₁ N₂ : QuiverSubrep M) (a : Q)
     (x : N₁.toSubmodule a) :
@@ -475,6 +530,7 @@ theorem secondIso_hom_app_mk (N₁ N₂ : QuiverSubrep M) (a : Q)
       Submodule.Quotient.mk ⟨x.1, Submodule.mem_sup_left x.2⟩ :=
   LinearMap.congr_fun
     (congrArg ModuleCat.Hom.hom (congr_app (mkQ_secondIso_hom N₁ N₂) ((Paths.of Q).obj a))) x
+
 /-- Explicit vertexwise action of `(secondIso N₁ N₂).inv` on every coset `[y₁ + y₂]` in
 `(N₁ ⊔ N₂) / ι_{N₁ ⊔ N₂}⁻¹(N₂)` with `y₁ ∈ N₁` and `y₂ ∈ N₂`. -/
 theorem secondIso_inv_app_mk_add (N₁ N₂ : QuiverSubrep M) (a : Q)
@@ -502,6 +558,7 @@ theorem secondIso_inv_app_mk_add (N₁ N₂ : QuiverSubrep M) (a : Q)
       (congr_app (inclusionOfLE_mkQ_secondIso_inv N₁ N₂) ((Paths.of Q).obj a)))
     (⟨y₁, hy₁⟩ : N₁.toSubmodule a)
   exact (congrArg ((secondIso N₁ N₂).inv.app ((Paths.of Q).obj a)).hom hq).trans hinv
+
 /-- **Third Isomorphism Theorem**: canonical isomorphism `(M / N) / π_N(K) ≅ M / K` for
 `N ≤ K` in `QuiverSubrep M`. -/
 def thirdIso {N K : QuiverSubrep M} (h : N ≤ K) :
@@ -517,11 +574,13 @@ def thirdIso {N K : QuiverSubrep M} (h : N ≤ K) :
     inv := K.descQ (N.mkQ ≫ (map N.mkQ K).mkQ) hle₂
     hom_inv_id := (cancel_epi (map N.mkQ K).mkQ).mp <| (cancel_epi N.mkQ).mp <| by simp [q]
     inv_hom_id := (cancel_epi K.mkQ).mp <| by simp [q] }
+
 /-- Compatibility of `(thirdIso h).hom` with the quotient projection from `M / N`. -/
 @[reassoc (attr := simp)] theorem mkQ_thirdIso_hom {N K : QuiverSubrep M} (h : N ≤ K) :
     (map N.mkQ K).mkQ ≫ (thirdIso h).hom =
       N.descQ K.mkQ (h.trans_eq (kerSubrep_mkQ K).symm) := by
   dsimp only [thirdIso]; exact mkQ_comp_descQ _ _ _
+
 /-- Compatibility of `(thirdIso h).inv` with the quotient projections from `M`. -/
 @[reassoc (attr := simp)] theorem mkQ_thirdIso_inv {N K : QuiverSubrep M} (h : N ≤ K) :
     K.mkQ ≫ (thirdIso h).inv = N.mkQ ≫ (map N.mkQ K).mkQ := by

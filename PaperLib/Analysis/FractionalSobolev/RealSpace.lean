@@ -180,9 +180,13 @@ instance : SMul ℤ (RealFracSobolev E s) where
       u.mem_realSobolevSubmodule n)⟩
 
 @[simp] theorem toLp_zero : (0 : RealFracSobolev E s).toLp = 0 := by rfl
+
 @[simp] theorem toLp_add (u v : RealFracSobolev E s) : (u + v).toLp = u.toLp + v.toLp := by rfl
+
 @[simp] theorem toLp_neg (u : RealFracSobolev E s) : (-u).toLp = -u.toLp := by rfl
+
 @[simp] theorem toLp_sub (u v : RealFracSobolev E s) : (u - v).toLp = u.toLp - v.toLp := by rfl
+
 @[simp] theorem toLp_smul (c : ℝ) (u : RealFracSobolev E s) : (c • u).toLp = c • u.toLp := by rfl
 
 /-- Additive commutative group structure on `RealFracSobolev E s`. -/
@@ -209,6 +213,7 @@ def toRealSobolevSubmoduleEquiv :
 
 @[simp] theorem toRealSobolevSubmoduleEquiv_apply (u : RealFracSobolev E s) :
     (toRealSobolevSubmoduleEquiv E s u : Lp ℝ 2 (volume : Measure E)) = u.toLp := by rfl
+
 @[simp] theorem toRealSobolevSubmoduleEquiv_symm_apply
     (u : TemperedDistribution.realSobolevSubmodule E s 2) :
     ((toRealSobolevSubmoduleEquiv E s).symm u).toLp = u.1 := by rfl
@@ -232,15 +237,19 @@ private theorem norm_ofRealLp (f : Lp ℝ 2 (volume : Measure E)) :
 private theorem ofReal_compLp_zero :
     Complex.ofRealCLM.compLp (0 : Lp ℝ 2 (volume : Measure E)) = 0 :=
   map_zero (ofRealLpCLM (E := E))
+
 private theorem ofReal_compLp_add (f g : Lp ℝ 2 (volume : Measure E)) :
     Complex.ofRealCLM.compLp (f + g) = Complex.ofRealCLM.compLp f + Complex.ofRealCLM.compLp g :=
   map_add (ofRealLpCLM (E := E)) f g
+
 private theorem ofReal_compLp_neg (f : Lp ℝ 2 (volume : Measure E)) :
     Complex.ofRealCLM.compLp (-f) = -Complex.ofRealCLM.compLp f :=
   map_neg (ofRealLpCLM (E := E)) f
+
 private theorem ofReal_compLp_sub (f g : Lp ℝ 2 (volume : Measure E)) :
     Complex.ofRealCLM.compLp (f - g) = Complex.ofRealCLM.compLp f - Complex.ofRealCLM.compLp g :=
   map_sub (ofRealLpCLM (E := E)) f g
+
 private theorem ofReal_compLp_smul (c : ℝ) (f : Lp ℝ 2 (volume : Measure E)) :
     Complex.ofRealCLM.compLp (c • f) = (c : ℂ) • Complex.ofRealCLM.compLp f :=
   (map_smul (ofRealLpCLM (E := E)) c f).trans (Complex.coe_smul _ _).symm
@@ -264,16 +273,21 @@ theorem toBessel_def (u : RealFracSobolev E s) :
 @[simp] theorem toDistr_toBessel (u : RealFracSobolev E s) :
     u.toBessel.toDistr = Lp.toTemperedDistribution (Complex.ofRealCLM.compLp u.toLp) :=
   TemperedDistribution.MemSobolev.toBesselPotentialSpace_toDistr u.mem_sobolev
+
 @[simp] theorem toBessel_zero : (0 : RealFracSobolev E s).toBessel = 0 :=
   BesselPotentialSpace.ext (by simp [ofReal_compLp_zero])
+
 @[simp] theorem toBessel_add (u v : RealFracSobolev E s) :
     (u + v).toBessel = u.toBessel + v.toBessel :=
   BesselPotentialSpace.ext (by simp [ofReal_compLp_add])
+
 @[simp] theorem toBessel_neg (u : RealFracSobolev E s) : (-u).toBessel = -u.toBessel :=
   BesselPotentialSpace.ext (by simp [ofReal_compLp_neg])
+
 @[simp] theorem toBessel_sub (u v : RealFracSobolev E s) :
     (u - v).toBessel = u.toBessel - v.toBessel :=
   BesselPotentialSpace.ext (by simp [ofReal_compLp_sub])
+
 @[simp] theorem toBessel_smul (c : ℝ) (u : RealFracSobolev E s) :
     (c • u).toBessel = (c : ℂ) • u.toBessel :=
   BesselPotentialSpace.ext <| by
@@ -291,17 +305,21 @@ theorem fourierLp_def (u : RealFracSobolev E s) :
 
 @[simp] theorem fourierLp_zero : (0 : RealFracSobolev E s).fourierLp = 0 := by
   rw [fourierLp_def, toLp_zero, ofReal_compLp_zero]; exact map_zero (Lp.fourierTransformₗᵢ E ℂ)
+
 @[simp] theorem fourierLp_add (u v : RealFracSobolev E s) :
     (u + v).fourierLp = u.fourierLp + v.fourierLp := by
   rw [fourierLp_def, fourierLp_def, fourierLp_def, toLp_add, ofReal_compLp_add]
   exact map_add (Lp.fourierTransformₗᵢ E ℂ) _ _
+
 @[simp] theorem fourierLp_neg (u : RealFracSobolev E s) : (-u).fourierLp = -u.fourierLp := by
   rw [fourierLp_def, fourierLp_def, toLp_neg, ofReal_compLp_neg]
   exact map_neg (Lp.fourierTransformₗᵢ E ℂ) _
+
 @[simp] theorem fourierLp_sub (u v : RealFracSobolev E s) :
     (u - v).fourierLp = u.fourierLp - v.fourierLp := by
   rw [fourierLp_def, fourierLp_def, fourierLp_def, toLp_sub, ofReal_compLp_sub]
   exact map_sub (Lp.fourierTransformₗᵢ E ℂ) _ _
+
 @[simp] theorem fourierLp_smul (c : ℝ) (u : RealFracSobolev E s) :
     (c • u).fourierLp = (c : ℂ) • u.fourierLp := by
   rw [fourierLp_def, fourierLp_def, toLp_smul, ofReal_compLp_smul]
@@ -489,41 +507,54 @@ theorem fracDirichletForm_symm (u v : RealFracSobolev E s) :
 
 @[simp] theorem fracDirichletForm_zero_left (v : RealFracSobolev E s) :
     fracDirichletForm 0 v = 0 := by simp [fracDirichletForm_def]
+
 @[simp] theorem fracDirichletForm_zero_right (u : RealFracSobolev E s) :
     fracDirichletForm u 0 = 0 := by simp [fracDirichletForm_def]
+
 theorem fracDirichletForm_add_left (u v w : RealFracSobolev E s) :
     fracDirichletForm (u + v) w = fracDirichletForm u w + fracDirichletForm v w := by
   simp [fracDirichletForm_def, inner_add_left]
+
 theorem fracDirichletForm_add_right (u v w : RealFracSobolev E s) :
     fracDirichletForm u (v + w) = fracDirichletForm u v + fracDirichletForm u w := by
   simp [fracDirichletForm_def, inner_add_right]
+
 theorem fracDirichletForm_neg_left (u v : RealFracSobolev E s) :
     fracDirichletForm (-u) v = -fracDirichletForm u v := by
   simp [fracDirichletForm_def, inner_neg_left]
+
 theorem fracDirichletForm_neg_right (u v : RealFracSobolev E s) :
     fracDirichletForm u (-v) = -fracDirichletForm u v := by
   simp [fracDirichletForm_def, inner_neg_right]
+
 theorem fracDirichletForm_sub_left (u v w : RealFracSobolev E s) :
     fracDirichletForm (u - v) w = fracDirichletForm u w - fracDirichletForm v w := by
   simp [fracDirichletForm_def, inner_sub_left]
+
 theorem fracDirichletForm_sub_right (u v w : RealFracSobolev E s) :
     fracDirichletForm u (v - w) = fracDirichletForm u v - fracDirichletForm u w := by
   simp [fracDirichletForm_def, inner_sub_right]
+
 theorem fracDirichletForm_smul_left (c : ℝ) (u v : RealFracSobolev E s) :
     fracDirichletForm (c • u) v = c * fracDirichletForm u v := by
   rw [fracDirichletForm_def, fracDirichletForm_def, weightedFourier_smul, inner_smul_left]
   simp [RCLike.re_to_complex]
+
 theorem fracDirichletForm_smul_right (c : ℝ) (u v : RealFracSobolev E s) :
     fracDirichletForm u (c • v) = c * fracDirichletForm u v := by
   rw [fracDirichletForm_def, fracDirichletForm_def, weightedFourier_smul, inner_smul_right]
   simp [RCLike.re_to_complex]
+
 theorem fracSeminormSq_nonneg (u : RealFracSobolev E s) : 0 ≤ fracSeminormSq u := by
   rw [fracSeminormSq_eq_norm_sq]; exact sq_nonneg _
+
 @[simp] theorem fracSeminormSq_zero : fracSeminormSq (0 : RealFracSobolev E s) = 0 := by
   simp [fracSeminormSq_def]
+
 @[simp] theorem fracSeminormSq_neg (u : RealFracSobolev E s) :
     fracSeminormSq (-u) = fracSeminormSq u := by
   simp [fracSeminormSq_def, fracDirichletForm_neg_left, fracDirichletForm_neg_right]
+
 theorem fracSeminormSq_smul (c : ℝ) (u : RealFracSobolev E s) :
     fracSeminormSq (c • u) = c ^ 2 * fracSeminormSq u := by
   rw [fracSeminormSq_def, fracDirichletForm_smul_left, fracDirichletForm_smul_right,

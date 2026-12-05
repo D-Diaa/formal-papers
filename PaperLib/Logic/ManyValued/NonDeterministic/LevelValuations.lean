@@ -80,6 +80,7 @@ def kearnsLevel (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))) :
   | m + 1 =>
     {v ∈ kearnsLevel ℱ m |
       ∀ B, (∀ w ∈ kearnsLevel ℱ m, (w B).1 = true) → ∀ i : I, (v B).2 i = true}
+
 /-- Structural match expansion of `kearnsLevel`. -/
 lemma kearnsLevel_def (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))) (m : ℕ) :
     kearnsLevel ℱ m = match m with
@@ -87,9 +88,11 @@ lemma kearnsLevel_def (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool
       | n + 1 => {v ∈ kearnsLevel ℱ n |
           ∀ B, (∀ w ∈ kearnsLevel ℱ n, (w B).1 = true) → ∀ i : I, (v B).2 i = true} := by
   cases m <;> rfl
+
 /-- Base clause of `kearnsLevel`: level `0` equals `ℱ`. -/
 @[simp, grind =] theorem kearnsLevel_zero
     (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))) : kearnsLevel ℱ 0 = ℱ := by rfl
+
 /-- Successor clause of `kearnsLevel`. -/
 @[simp, grind =] theorem kearnsLevel_succ
     (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))) (m : ℕ) :
@@ -100,9 +103,11 @@ lemma kearnsLevel_def (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool
 /-- The **Kearns limit** valuation family `kearnsLimit ℱ := ⋂ m, kearnsLevel ℱ m`. -/
 def kearnsLimit (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))) :
     Set (MultiModalFormula I α → Bool × (I → Bool)) := ⋂ m, kearnsLevel ℱ m
+
 /-- Definitional expansion of `kearnsLimit`. -/
 lemma kearnsLimit_def (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))) :
     kearnsLimit ℱ = ⋂ m, kearnsLevel ℱ m := by rfl
+
 /-- Membership characterization for `kearnsLimit`. -/
 theorem mem_kearnsLimit_iff
     {ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))}
@@ -176,11 +181,14 @@ inductive GlobalTheorem (Ax : Set (MultiModalFormula I α)) :
 /-- Right-nested implication chain `impChain [B₁, ..., Bₙ] A = B₁ → ... → Bₙ → A`. -/
 def impChain (l : List (MultiModalFormula I α)) (A : MultiModalFormula I α) :
     MultiModalFormula I α := l.foldr .imp A
+
 /-- Definitional expansion of `impChain`. -/
 lemma impChain_def (l : List (MultiModalFormula I α)) (A : MultiModalFormula I α) :
     impChain l A = l.foldr .imp A := by rfl
+
 /-- Empty implication chain `impChain [] A` equals `A`. -/
 @[simp, grind =] theorem impChain_nil (A : MultiModalFormula I α) : impChain [] A = A := by rfl
+
 /-- Cons clause for `impChain`. -/
 @[simp, grind =] theorem impChain_cons (B : MultiModalFormula I α)
     (l : List (MultiModalFormula I α)) (A : MultiModalFormula I α) :
@@ -192,11 +200,13 @@ implication chain. Note that necessitation applies only to theorems, not to prem
 def GlobalConsequence (Ax : Set (MultiModalFormula I α))
     (Γ : Set (MultiModalFormula I α)) (A : MultiModalFormula I α) : Prop :=
   ∃ l : List (MultiModalFormula I α), (∀ B ∈ l, B ∈ Γ) ∧ GlobalTheorem Ax (impChain l A)
+
 /-- Definitional expansion of `GlobalConsequence`. -/
 lemma globalConsequence_def (Ax : Set (MultiModalFormula I α))
     (Γ : Set (MultiModalFormula I α)) (A : MultiModalFormula I α) :
     GlobalConsequence Ax Γ A = (∃ l : List (MultiModalFormula I α),
       (∀ B ∈ l, B ∈ Γ) ∧ GlobalTheorem Ax (impChain l A)) := by rfl
+
 /-- Characterization of `GlobalConsequence`. -/
 theorem globalConsequence_iff {Ax : Set (MultiModalFormula I α)}
     {Γ : Set (MultiModalFormula I α)} {A : MultiModalFormula I α} :
@@ -211,11 +221,13 @@ def GlobalSemConsequence (ℱ : Set (MultiModalFormula I α → Bool × (I → B
     (Γ : Set (MultiModalFormula I α)) (A : MultiModalFormula I α) : Prop :=
   ∃ l : List (MultiModalFormula I α),
     (∀ B ∈ l, B ∈ Γ) ∧ ∀ v ∈ ℱ, (v (impChain l A)).1 = true
+
 /-- Definitional expansion of `GlobalSemConsequence`. -/
 lemma globalSemConsequence_def (ℱ : Set (MultiModalFormula I α → Bool × (I → Bool)))
     (Γ : Set (MultiModalFormula I α)) (A : MultiModalFormula I α) :
     GlobalSemConsequence ℱ Γ A = (∃ l : List (MultiModalFormula I α),
       (∀ B ∈ l, B ∈ Γ) ∧ ∀ v ∈ ℱ, (v (impChain l A)).1 = true) := by rfl
+
 /-- Characterization of `GlobalSemConsequence`. -/
 theorem globalSemConsequence_iff
     {ℱ : Set (MultiModalFormula I α → Bool × (I → Bool))}

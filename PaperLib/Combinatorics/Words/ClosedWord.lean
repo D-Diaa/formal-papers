@@ -721,8 +721,10 @@ noncomputable def shortClosedFactorCount (w : List α) : ℕ :=
   (shortClosedFactors w).ncard
 
 lemma closedFactorCount_def (w : List α) : closedFactorCount w = (closedFactors w).ncard := rfl
+
 lemma longClosedFactorCount_def (w : List α) :
     longClosedFactorCount w = (longClosedFactors w).ncard := rfl
+
 lemma shortClosedFactorCount_def (w : List α) :
     shortClosedFactorCount w = (shortClosedFactors w).ncard := rfl
 

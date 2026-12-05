@@ -612,6 +612,7 @@ private theorem cocycle_unit {C G : Type*} [Category C] [AddCommGroup G] (c : Qu
   let u : Quiver.Total C := ⟨x, x, 𝟙 x⟩; have h := congrArg (· - c u) (hc u u rfl).symm
   rwa [show u.comp u rfl = u by simp [u, Quiver.Total.mk_comp_mk], add_sub_cancel_right, sub_self]
     at h
+
 private theorem cocycle_inv {C G : Type*} [Category C] [IsGroupoid C] [AddCommGroup G]
     (c : Quiver.Total C → G)
     (hc : ∀ (a b : Quiver.Total C) (h : a.right = b.left), c (a.comp b h) = c a + c b)
@@ -620,6 +621,7 @@ private theorem cocycle_inv {C G : Type*} [Category C] [IsGroupoid C] [AddCommGr
   rw [show (⟨x, y, f⟩ : Quiver.Total C).comp ⟨y, x, inv f⟩ rfl = ⟨x, x, 𝟙 x⟩ by
     simp [Quiver.Total.mk_comp_mk], cocycle_unit c hc x] at h
   exact eq_neg_of_add_eq_zero_right h.symm
+
 private theorem star_mFourier_neg {ι : Type*} [Fintype ι] (n : ι → ℤ) (z : UnitAddTorus ι) :
     star (UnitAddTorus.mFourier (-n) z) = UnitAddTorus.mFourier n z := by
   have h1 : star (UnitAddTorus.mFourier (-n) z) * UnitAddTorus.mFourier (-n) z = 1 := by
@@ -645,14 +647,17 @@ noncomputable def cocycleGradeProj (c : Quiver.Total C → ι → ℤ) (hc : Con
         (((isClosed_discrete ({n} : Set (ι → ℤ))).preimage hc).isOpen_compl.mem_nhds hx)
         fun y (hy : c y ≠ n) ↦ (ite_eq_right_iff.mpr fun heq ↦ absurd heq hy).symm)⟩,
     f.hasCompactSupport.mono fun _ hγ hf0 ↦ hγ (by simp [hf0])⟩⟩
+
 @[simp, grind =] theorem cocycleGradeProj_apply_of_eq (c : Quiver.Total C → ι → ℤ)
     (hc : Continuous c) (n : ι → ℤ) (f : GroupoidConvolution C) {γ : Quiver.Total C}
     (h : c γ = n) : cocycleGradeProj c hc n f γ = f γ := by
   change (if c γ = n then f γ else (0 : ℂ)) = f γ; exact ite_eq_left_iff.mpr (absurd h)
+
 @[simp, grind =] theorem cocycleGradeProj_apply_of_ne (c : Quiver.Total C → ι → ℤ)
     (hc : Continuous c) (n : ι → ℤ) (f : GroupoidConvolution C) {γ : Quiver.Total C}
     (h : c γ ≠ n) : cocycleGradeProj c hc n f γ = 0 := by
   change (if c γ = n then f γ else (0 : ℂ)) = 0; exact ite_eq_right_iff.mpr (absurd · h)
+
 private theorem sum_cocycleGradeProj_of_subset (c : Quiver.Total C → ι → ℤ) (hc : Continuous c)
     (f : GroupoidConvolution C) {F : Finset (ι → ℤ)}
     (hF : c '' tsupport (f : Quiver.Total C → ℂ) ⊆ (F : Set (ι → ℤ))) :
@@ -663,6 +668,7 @@ private theorem sum_cocycleGradeProj_of_subset (c : Quiver.Total C → ι → �
   · exact (Finset.sum_eq_single (c γ) (fun n _ hne ↦ cocycleGradeProj_apply_of_ne c hc n f hne.symm)
       (fun hnot ↦ absurd (hF ⟨γ, subset_tsupport _ hf0, rfl⟩) hnot)).trans
       (cocycleGradeProj_apply_of_eq c hc (c γ) f rfl)
+
 /-- Finite homogeneous grade decomposition of `f : GroupoidConvolution C` along `c`. -/
 theorem sum_cocycleGradeProj (c : Quiver.Total C → ι → ℤ) (hc : Continuous c)
     (f : GroupoidConvolution C) : ∃ F : Finset (ι → ℤ), ∑ n ∈ F, cocycleGradeProj c hc n f = f := by
@@ -703,6 +709,7 @@ private noncomputable def cocycleTwistHom (z : UnitAddTorus ι) :
       star (UnitAddTorus.mFourier (c ⟨γ.right, γ.left, inv γ.hom⟩) z *
         f ⟨γ.right, γ.left, inv γ.hom⟩)
     rw [star_mul', cocycle_inv c hc_comp γ, star_mFourier_neg]
+
 /-- Convolution-algebra ⋆-automorphism twisting `f` by `mFourier (c γ) (Multiplicative.toAdd z)`. -/
 noncomputable def cocycleTwistEquiv (z : Multiplicative (UnitAddTorus ι)) :
     GroupoidConvolution C ≃⋆ₐ[ℂ] GroupoidConvolution C :=
@@ -716,6 +723,7 @@ noncomputable def cocycleTwistEquiv (z : Multiplicative (UnitAddTorus ι)) :
       change UnitAddTorus.mFourier (c γ) (Multiplicative.toAdd z) *
         (UnitAddTorus.mFourier (c γ) (-Multiplicative.toAdd z) * f γ) = f γ
       rw [← mul_assoc, ← mFourier_eval_add, add_neg_cancel, mFourier_eval_zero, one_mul] }
+
 @[simp, grind =] theorem cocycleTwistEquiv_apply (z : Multiplicative (UnitAddTorus ι))
     (f : GroupoidConvolution C) (γ : Quiver.Total C) :
     cocycleTwistEquiv c hc_cont hc_comp z f γ =
@@ -734,14 +742,17 @@ private noncomputable def cocycleGaugeHom (z : Multiplicative (UnitAddTorus ι))
     GroupoidFullCStar C →⋆ₙₐ[ℂ] GroupoidFullCStar C :=
   fullCStarLiftEquiv.symm ((toFullCStar C).comp
     (GroupoidConvolution.cocycleTwistEquiv c hc_cont hc_comp z).toNonUnitalStarAlgHom)
+
 private theorem cocycleGaugeHom_toFullCStar (z : Multiplicative (UnitAddTorus ι))
     (f : GroupoidConvolution C) : cocycleGaugeHom c hc_cont hc_comp z (toFullCStar C f) =
       toFullCStar C (GroupoidConvolution.cocycleTwistEquiv c hc_cont hc_comp z f) :=
   fullCStarLiftEquiv_symm_apply _ f
+
 private theorem cocycleGaugeHom_one : cocycleGaugeHom c hc_cont hc_comp 1 = .id ℂ _ :=
   hom_ext (NonUnitalStarAlgHom.ext fun f ↦ by
     change cocycleGaugeHom c hc_cont hc_comp 1 (toFullCStar C f) = toFullCStar C f
     rw [cocycleGaugeHom_toFullCStar]; congr 1; ext γ; simp [mFourier_eval_zero])
+
 private theorem cocycleGaugeHom_mul (z₁ z₂ : Multiplicative (UnitAddTorus ι)) :
     (cocycleGaugeHom c hc_cont hc_comp z₁).comp (cocycleGaugeHom c hc_cont hc_comp z₂) =
       cocycleGaugeHom c hc_cont hc_comp (z₁ * z₂) :=
@@ -751,6 +762,7 @@ private theorem cocycleGaugeHom_mul (z₁ z₂ : Multiplicative (UnitAddTorus ι
       cocycleGaugeHom c hc_cont hc_comp (z₁ * z₂) (toFullCStar C f)
     simp only [cocycleGaugeHom_toFullCStar]; congr 1; ext γ
     simp [toAdd_mul, mFourier_eval_add, mul_assoc])
+
 private noncomputable def cocycleGaugeEquiv (z : Multiplicative (UnitAddTorus ι)) :
     GroupoidFullCStar C ≃⋆ₐ[ℂ] GroupoidFullCStar C :=
   { cocycleGaugeHom c hc_cont hc_comp z with
@@ -763,6 +775,7 @@ private noncomputable def cocycleGaugeEquiv (z : Multiplicative (UnitAddTorus ι
       change ((cocycleGaugeHom c hc_cont hc_comp z).comp
         (cocycleGaugeHom c hc_cont hc_comp z⁻¹)) a = NonUnitalStarAlgHom.id ℂ _ a
       rw [cocycleGaugeHom_mul, mul_inv_cancel, cocycleGaugeHom_one] }
+
 /-- Strongly continuous `Multiplicative (UnitAddTorus ι)` gauge action on `GroupoidFullCStar C`
 induced by a continuous groupoid `1`-cocycle `c : Quiver.Total C → ι → ℤ`. -/
 noncomputable def cocycleGaugeAction :
@@ -809,10 +822,12 @@ noncomputable def cocycleGaugeAction :
     refine (dist_triangle4 _ (cocycleGaugeEquiv c hc_cont hc_comp z (toFullCStar C f))
       (cocycleGaugeEquiv c hc_cont hc_comp z₀ (toFullCStar C f)) _).trans_lt ?_
     rw [hiso z, dist_comm (cocycleGaugeEquiv _ _ _ z₀ _), hiso z₀]; linarith [hV hz]
+
 @[simp, grind =] theorem cocycleGaugeAction_toFullCStar (z : Multiplicative (UnitAddTorus ι))
     (f : GroupoidConvolution C) : cocycleGaugeAction c hc_cont hc_comp z (toFullCStar C f) =
       toFullCStar C (GroupoidConvolution.cocycleTwistEquiv c hc_cont hc_comp z f) := by
   exact cocycleGaugeHom_toFullCStar c hc_cont hc_comp z f
+
 /-- Spectral projection of `cocycleGaugeAction` on `toFullCStar C f` equals `cocycleGradeProj`. -/
 @[simp] theorem torusSpectralCLM_cocycleGaugeAction_toFullCStar (n : ι → ℤ)
     (f : GroupoidConvolution C) :
@@ -835,11 +850,13 @@ noncomputable def cocycleGaugeAction :
     (fun hn ↦ absurd (Finset.mem_insert_self n F) hn) |>.trans (heigen n)
   rw [← heigen m, torusSpectralCLM_torusSpectralCLM]
   classical exact ite_eq_right_iff.mpr fun hnm ↦ absurd hnm.symm hmn
+
 /-- Fixed-point expectation of `cocycleGaugeAction` on `toFullCStar C f` projects onto grade `0`. -/
 @[simp] theorem torusFixedPointCLM_cocycleGaugeAction_toFullCStar (f : GroupoidConvolution C) :
     torusFixedPointCLM (cocycleGaugeAction c hc_cont hc_comp) (toFullCStar C f) =
       toFullCStar C (GroupoidConvolution.cocycleGradeProj c hc_cont 0 f) := by
   rw [torusFixedPointCLM_def, torusSpectralCLM_cocycleGaugeAction_toFullCStar]
+
 /-- The cocycle gauge action fixes the diagonal subalgebra `diagFullHom C h` pointwise. -/
 @[simp] theorem cocycleGaugeAction_diagFullHom (z : Multiplicative (UnitAddTorus ι))
     (h : C₀(C, ℂ)) :

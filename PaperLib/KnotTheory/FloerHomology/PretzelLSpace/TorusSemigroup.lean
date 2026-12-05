@@ -152,6 +152,7 @@ instance instDecidableMemTwoGenSemigroup (p q n : ℕ) : Decidable (n ∈ twoGen
 
 /-- Positive witness: `0` lies in `twoGenSemigroup 2 3`. -/
 theorem zero_mem_twoGenSemigroup_two_three : 0 ∈ twoGenSemigroup 2 3 := by decide
+
 /-- Negative witness: `1` does not lie in `twoGenSemigroup 2 3`. -/
 theorem one_notMem_twoGenSemigroup_two_three : 1 ∉ twoGenSemigroup 2 3 := by decide
 
@@ -738,7 +739,9 @@ private def listGapDiffs (L : List ℤ) : List ℕ :=
   L.zipWith (fun a b ↦ (a - b).toNat) L.tail
 
 private lemma listGapDiffs_nil : listGapDiffs [] = [] := rfl
+
 private lemma listGapDiffs_singleton (a : ℤ) : listGapDiffs [a] = [] := rfl
+
 private lemma listGapDiffs_cons_cons (a b : ℤ) (rest : List ℤ) :
     listGapDiffs (a :: b :: rest) = (a - b).toNat :: listGapDiffs (b :: rest) := rfl
 

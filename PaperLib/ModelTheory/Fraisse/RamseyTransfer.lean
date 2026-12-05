@@ -560,8 +560,10 @@ end AutGroup
 
 open scoped PaperLib.FirstOrder.Language.AutGroup in
 @[simp] theorem Equiv.mul_apply (g h : M ≃[L] M) (x : M) : (g * h) x = g (h x) := rfl
+
 open scoped PaperLib.FirstOrder.Language.AutGroup in
 @[simp] theorem Equiv.one_apply (x : M) : (1 : M ≃[L] M) x = x := rfl
+
 open scoped PaperLib.FirstOrder.Language.AutGroup in
 @[simp] theorem Equiv.inv_apply (g : M ≃[L] M) (x : M) : g⁻¹ x = g.symm x := rfl
 

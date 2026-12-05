@@ -288,15 +288,20 @@ lemma flipEquiv_def (ρ₁ ρ₂ : G.AcyclicOrientation) :
     FlipEquiv ρ₁ ρ₂ = Relation.ReflTransGen FlipStep ρ₁ ρ₂ := rfl
 
 @[refl] lemma FlipEquiv.refl (ρ : G.AcyclicOrientation) : FlipEquiv ρ ρ := ReflTransGen.refl
+
 lemma FlipEquiv.single {ρ₁ ρ₂ : G.AcyclicOrientation} (h : FlipStep ρ₁ ρ₂) : FlipEquiv ρ₁ ρ₂ :=
   ReflTransGen.single h
+
 lemma FlipEquiv.of_inFlipStep {ρ₁ ρ₂ : G.AcyclicOrientation} (h : InFlipStep ρ₁ ρ₂) :
     FlipEquiv ρ₁ ρ₂ := .single (.inl h)
+
 lemma FlipEquiv.of_outFlipStep {ρ₁ ρ₂ : G.AcyclicOrientation} (h : OutFlipStep ρ₁ ρ₂) :
     FlipEquiv ρ₁ ρ₂ := .single (.inr h)
+
 @[trans] lemma FlipEquiv.trans {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h₁ : FlipEquiv ρ₁ ρ₂) (h₂ : FlipEquiv ρ₂ ρ₃) : FlipEquiv ρ₁ ρ₃ :=
   ReflTransGen.trans h₁ h₂
+
 @[symm] lemma FlipEquiv.symm {ρ₁ ρ₂ : G.AcyclicOrientation} (h : FlipEquiv ρ₁ ρ₂) :
     FlipEquiv ρ₂ ρ₁ := by
   induction h with
@@ -325,11 +330,14 @@ theorem equivalence_flipEquiv : Equivalence (FlipEquiv (G := G)) :=
   Relation.ReflTransGen OutFlipStep ρ₁ ρ₂
 
 lemma InFlipReachable.refl (ρ : G.AcyclicOrientation) : InFlipReachable ρ ρ := ReflTransGen.refl
+
 lemma InFlipReachable.single {ρ₁ ρ₂ : G.AcyclicOrientation} (h : InFlipStep ρ₁ ρ₂) :
     InFlipReachable ρ₁ ρ₂ := ReflTransGen.single h
+
 lemma InFlipReachable.trans {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h₁ : InFlipReachable ρ₁ ρ₂) (h₂ : InFlipReachable ρ₂ ρ₃) : InFlipReachable ρ₁ ρ₃ :=
   ReflTransGen.trans h₁ h₂
+
 lemma InFlipReachable.flipEquiv {ρ₁ ρ₂ : G.AcyclicOrientation} (h : InFlipReachable ρ₁ ρ₂) :
     FlipEquiv ρ₁ ρ₂ := by
   induction h with
@@ -337,11 +345,14 @@ lemma InFlipReachable.flipEquiv {ρ₁ ρ₂ : G.AcyclicOrientation} (h : InFlip
   | tail _ hstep ih => exact ih.trans (.of_inFlipStep hstep)
 
 lemma OutFlipReachable.refl (ρ : G.AcyclicOrientation) : OutFlipReachable ρ ρ := ReflTransGen.refl
+
 lemma OutFlipReachable.single {ρ₁ ρ₂ : G.AcyclicOrientation} (h : OutFlipStep ρ₁ ρ₂) :
     OutFlipReachable ρ₁ ρ₂ := ReflTransGen.single h
+
 lemma OutFlipReachable.trans {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h₁ : OutFlipReachable ρ₁ ρ₂) (h₂ : OutFlipReachable ρ₂ ρ₃) : OutFlipReachable ρ₁ ρ₃ :=
   ReflTransGen.trans h₁ h₂
+
 lemma OutFlipReachable.flipEquiv {ρ₁ ρ₂ : G.AcyclicOrientation} (h : OutFlipReachable ρ₁ ρ₂) :
     FlipEquiv ρ₁ ρ₂ := by
   induction h with
@@ -391,14 +402,18 @@ lemma InFlipReachableLe.inFlipReachable {k : ℕ} {ρ₁ ρ₂ : G.AcyclicOrient
 
 lemma OutFlipReachableLe.refl (k : ℕ) (ρ : G.AcyclicOrientation) : OutFlipReachableLe k ρ ρ :=
   InFlipReachableLe.refl k ρ.reverse
+
 lemma OutFlipReachableLe.step {k : ℕ} {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h12 : OutFlipStep ρ₁ ρ₂) (h23 : OutFlipReachableLe k ρ₂ ρ₃) :
     OutFlipReachableLe (k + 1) ρ₁ ρ₃ := InFlipReachableLe.step (inFlipStep_reverse_iff.mpr h12) h23
+
 lemma OutFlipReachableLe.mono {k m : ℕ} (hkm : k ≤ m) {ρ₁ ρ₂ : G.AcyclicOrientation}
     (h : OutFlipReachableLe k ρ₁ ρ₂) : OutFlipReachableLe m ρ₁ ρ₂ := InFlipReachableLe.mono hkm h
+
 lemma OutFlipReachableLe.outFlipReachable {k : ℕ} {ρ₁ ρ₂ : G.AcyclicOrientation}
     (h : OutFlipReachableLe k ρ₁ ρ₂) : OutFlipReachable ρ₁ ρ₂ :=
   inFlipReachable_reverse_iff.mp (InFlipReachableLe.inFlipReachable h)
+
 @[simp] lemma inFlipReachableLe_reverse_iff {k : ℕ} {ρ₁ ρ₂ : G.AcyclicOrientation} :
     InFlipReachableLe k ρ₁.reverse ρ₂.reverse ↔ OutFlipReachableLe k ρ₁ ρ₂ := Iff.rfl
 
@@ -429,19 +444,24 @@ lemma InFlipReachableExact.concat {k : ℕ} {ρ₁ ρ₂ ρ₃ : G.AcyclicOrient
 
 lemma OutFlipReachableExact.zero (ρ : G.AcyclicOrientation) : OutFlipReachableExact 0 ρ ρ :=
   InFlipReachableExact.zero ρ.reverse
+
 lemma OutFlipReachableExact.step {k : ℕ} {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h12 : OutFlipStep ρ₁ ρ₂) (h23 : OutFlipReachableExact k ρ₂ ρ₃) :
     OutFlipReachableExact (k + 1) ρ₁ ρ₃ :=
   InFlipReachableExact.step (inFlipStep_reverse_iff.mpr h12) h23
+
 lemma OutFlipReachableExact.le {k : ℕ} {ρ₁ ρ₂ : G.AcyclicOrientation}
     (h : OutFlipReachableExact k ρ₁ ρ₂) : OutFlipReachableLe k ρ₁ ρ₂ := InFlipReachableExact.le h
+
 lemma OutFlipReachableExact.add {m n : ℕ} {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h₁ : OutFlipReachableExact m ρ₁ ρ₂) (h₂ : OutFlipReachableExact n ρ₂ ρ₃) :
     OutFlipReachableExact (m + n) ρ₁ ρ₃ := InFlipReachableExact.add h₁ h₂
+
 lemma OutFlipReachableExact.concat {k : ℕ} {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h₁ : OutFlipReachableExact k ρ₁ ρ₂) (h₂ : OutFlipStep ρ₂ ρ₃) :
     OutFlipReachableExact (k + 1) ρ₁ ρ₃ :=
   InFlipReachableExact.concat h₁ (inFlipStep_reverse_iff.mpr h₂)
+
 @[simp] lemma inFlipReachableExact_reverse_iff {k : ℕ} {ρ₁ ρ₂ : G.AcyclicOrientation} :
     InFlipReachableExact k ρ₁.reverse ρ₂.reverse ↔ OutFlipReachableExact k ρ₁ ρ₂ := Iff.rfl
 
@@ -564,11 +584,14 @@ lemma doubleFlipEquiv_def (ρ₁ ρ₂ : G.AcyclicOrientation) :
 
 @[refl] lemma DoubleFlipEquiv.refl (ρ : G.AcyclicOrientation) : DoubleFlipEquiv ρ ρ :=
   ReflTransGen.refl
+
 lemma DoubleFlipEquiv.single {ρ₁ ρ₂ : G.AcyclicOrientation} (h : DoubleFlipStep ρ₁ ρ₂) :
     DoubleFlipEquiv ρ₁ ρ₂ := ReflTransGen.single h
+
 @[trans] lemma DoubleFlipEquiv.trans {ρ₁ ρ₂ ρ₃ : G.AcyclicOrientation}
     (h₁ : DoubleFlipEquiv ρ₁ ρ₂) (h₂ : DoubleFlipEquiv ρ₂ ρ₃) : DoubleFlipEquiv ρ₁ ρ₃ :=
   ReflTransGen.trans h₁ h₂
+
 @[symm] lemma DoubleFlipEquiv.symm {ρ₁ ρ₂ : G.AcyclicOrientation} (h : DoubleFlipEquiv ρ₁ ρ₂) :
     DoubleFlipEquiv ρ₂ ρ₁ := by
   induction h with
@@ -703,6 +726,7 @@ def finRotateLeft (n : ℕ) (hn : 0 < n) : Fin n ≃ Fin n where
 
 @[simp] lemma finRotateLeft_apply_val (n : ℕ) (hn : 0 < n) (k : Fin n) :
     (finRotateLeft n hn k).1 = (k.1 + 1) % n := by simp [finRotateLeft]
+
 @[simp] lemma finRotateLeft_symm_apply_val (n : ℕ) (hn : 0 < n) (k : Fin n) :
     ((finRotateLeft n hn).symm k).1 = (k.1 + (n - 1)) % n := by simp [finRotateLeft]
 

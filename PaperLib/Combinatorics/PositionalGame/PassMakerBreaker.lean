@@ -150,12 +150,15 @@ inductive TerminalBreakerWinsFrom (B : Finset X) (ℱ : Set (Finset X)) :
 /-- Maker forces a win moving first from `(∅, ∅)` on `(B, ℱ)`. -/
 def TerminalMakerWins (B : Finset X) (ℱ : Set (Finset X)) : Prop :=
   TerminalMakerWinsFrom B ℱ true ∅ ∅
+
 /-- Breaker forces a win moving second (Maker starts) from `(∅, ∅)` on `(B, ℱ)`. -/
 def TerminalBreakerWins (B : Finset X) (ℱ : Set (Finset X)) : Prop :=
   TerminalBreakerWinsFrom B ℱ true ∅ ∅
+
 /-- Maker forces a win moving second (Breaker starts) from `(∅, ∅)` on `(B, ℱ)`. -/
 def SecondTerminalMakerWins (B : Finset X) (ℱ : Set (Finset X)) : Prop :=
   TerminalMakerWinsFrom B ℱ false ∅ ∅
+
 /-- Breaker forces a win moving first from `(∅, ∅)` on `(B, ℱ)`. -/
 def FirstTerminalBreakerWins (B : Finset X) (ℱ : Set (Finset X)) : Prop :=
   TerminalBreakerWinsFrom B ℱ false ∅ ∅
@@ -163,12 +166,15 @@ def FirstTerminalBreakerWins (B : Finset X) (ℱ : Set (Finset X)) : Prop :=
 /-- Definitional unfolding of `Combinatorics.TerminalMakerWins`. -/
 lemma terminalMakerWins_def (B : Finset X) (ℱ : Set (Finset X)) :
     TerminalMakerWins B ℱ ↔ TerminalMakerWinsFrom B ℱ true ∅ ∅ := Iff.rfl
+
 /-- Definitional unfolding of `Combinatorics.TerminalBreakerWins`. -/
 lemma terminalBreakerWins_def (B : Finset X) (ℱ : Set (Finset X)) :
     TerminalBreakerWins B ℱ ↔ TerminalBreakerWinsFrom B ℱ true ∅ ∅ := Iff.rfl
+
 /-- Definitional unfolding of `Combinatorics.SecondTerminalMakerWins`. -/
 lemma secondTerminalMakerWins_def (B : Finset X) (ℱ : Set (Finset X)) :
     SecondTerminalMakerWins B ℱ ↔ TerminalMakerWinsFrom B ℱ false ∅ ∅ := Iff.rfl
+
 /-- Definitional unfolding of `Combinatorics.FirstTerminalBreakerWins`. -/
 lemma firstTerminalBreakerWins_def (B : Finset X) (ℱ : Set (Finset X)) :
     FirstTerminalBreakerWins B ℱ ↔ TerminalBreakerWinsFrom B ℱ false ∅ ∅ := Iff.rfl
@@ -229,10 +235,13 @@ lemma firstTerminalBreakerWins_def (B : Finset X) (ℱ : Set (Finset X)) :
 
 @[simp, grind =] lemma terminalMakerWins_empty_board (ℱ : Set (Finset X)) :
     TerminalMakerWins (∅ : Finset X) ℱ ↔ ∅ ∈ ℱ := terminalMakerWinsFrom_terminal_iff (by simp)
+
 @[simp, grind =] lemma terminalBreakerWins_empty_board (ℱ : Set (Finset X)) :
     TerminalBreakerWins (∅ : Finset X) ℱ ↔ ∅ ∉ ℱ := terminalBreakerWinsFrom_terminal_iff (by simp)
+
 @[simp, grind =] lemma secondTerminalMakerWins_empty_board (ℱ : Set (Finset X)) :
     SecondTerminalMakerWins (∅ : Finset X) ℱ ↔ ∅ ∈ ℱ := terminalMakerWinsFrom_terminal_iff (by simp)
+
 @[simp, grind =] lemma firstTerminalBreakerWins_empty_board (ℱ : Set (Finset X)) :
     FirstTerminalBreakerWins (∅ : Finset X) ℱ ↔ ∅ ∉ ℱ :=
   terminalBreakerWinsFrom_terminal_iff (by simp)

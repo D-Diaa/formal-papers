@@ -252,34 +252,40 @@ section FenchelNielsenCounts
 
 /-- Number of pairs of pants in a maximal pants decomposition of a closed genus-`g` surface. -/
 def pantsCount (g : ℕ) : ℕ := 2 * g - 2
+
 /-- Definitional unfolding of `pantsCount`. -/
 theorem pantsCount_def (g : ℕ) : pantsCount g = 2 * g - 2 := by unfold pantsCount; rfl
 
 /-- Number of cutting cuffs in a maximal pants decomposition of a closed genus-`g` surface. -/
 def pantsCuffCount (g : ℕ) : ℕ := 3 * g - 3
+
 /-- Definitional unfolding of `pantsCuffCount`. -/
 theorem pantsCuffCount_def (g : ℕ) : pantsCuffCount g = 3 * g - 3 := by unfold pantsCuffCount; rfl
 
 /-- Real Fenchel–Nielsen Teichmüller dimension of a closed genus-`g` surface (`g ≥ 2`). -/
 def fenchelNielsenDim (g : ℕ) : ℕ := 6 * g - 6
+
 /-- Definitional unfolding of `fenchelNielsenDim`. -/
 theorem fenchelNielsenDim_def (g : ℕ) : fenchelNielsenDim g = 6 * g - 6 := by
   unfold fenchelNielsenDim; rfl
 
 /-- Number of pairs of pants for a genus-`g` surface with `n` punctures or boundary cuffs. -/
 def borderedPantsCount (g n : ℕ) : ℕ := 2 * g + n - 2
+
 /-- Definitional unfolding of `borderedPantsCount`. -/
 theorem borderedPantsCount_def (g n : ℕ) : borderedPantsCount g n = 2 * g + n - 2 := by
   unfold borderedPantsCount; rfl
 
 /-- Number of interior gluing cuffs for a genus-`g` surface with `n` boundary cuffs. -/
 def borderedInteriorCuffCount (g n : ℕ) : ℕ := 3 * g + n - 3
+
 /-- Definitional unfolding of `borderedInteriorCuffCount`. -/
 theorem borderedInteriorCuffCount_def (g n : ℕ) :
     borderedInteriorCuffCount g n = 3 * g + n - 3 := by unfold borderedInteriorCuffCount; rfl
 
 /-- Real Fenchel–Nielsen dimension for a genus-`g` surface with `n` boundary cuffs. -/
 def borderedFenchelNielsenDim (g n : ℕ) : ℕ := 6 * g + 2 * n - 6
+
 /-- Definitional unfolding of `borderedFenchelNielsenDim`. -/
 theorem borderedFenchelNielsenDim_def (g n : ℕ) :
     borderedFenchelNielsenDim g n = 6 * g + 2 * n - 6 := by unfold borderedFenchelNielsenDim; rfl

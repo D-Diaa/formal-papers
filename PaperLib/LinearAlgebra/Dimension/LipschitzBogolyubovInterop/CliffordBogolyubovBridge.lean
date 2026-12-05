@@ -915,6 +915,7 @@ section HyperbolicPlaneWitness
 private noncomputable abbrev hypQ : QuadraticForm ℝ (Fin 2 → ℝ) := TauCeti.hyperbolicPlane ℝ
 
 private def hypE0 : Fin 2 → ℝ := ![1, 0]
+
 private def hypE1 : Fin 2 → ℝ := ![0, 1]
 
 private theorem hypQ_e0 : hypQ hypE0 = 1 := by

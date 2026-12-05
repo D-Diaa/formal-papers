@@ -66,35 +66,45 @@ def IsGFunction (φ : E → EReal) : Prop :=
   (∀ x, 0 ≤ φ x) ∧ Convex ℝ {p : E × ℝ | φ p.1 ≤ (p.2 : EReal)} ∧
     Tendsto φ (cobounded E) (𝓝 (⊤ : EReal)) ∧ φ 0 = 0 ∧ (∀ x, φ (-x) = φ x) ∧
     (∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ (M : EReal)) ∧ LowerSemicontinuous φ
+
 theorem isGFunction_def (φ : E → EReal) :
     IsGFunction φ = ((∀ x, 0 ≤ φ x) ∧ Convex ℝ {p : E × ℝ | φ p.1 ≤ (p.2 : EReal)} ∧
       Tendsto φ (cobounded E) (𝓝 (⊤ : EReal)) ∧ φ 0 = 0 ∧ (∀ x, φ (-x) = φ x) ∧
       (∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ (M : EReal)) ∧
       LowerSemicontinuous φ) := rfl
+
 @[simp, grind =] theorem isGFunction_iff {φ : E → EReal} :
     IsGFunction φ ↔ (∀ x, 0 ≤ φ x) ∧ Convex ℝ {p : E × ℝ | φ p.1 ≤ (p.2 : EReal)} ∧
       Tendsto φ (cobounded E) (𝓝 (⊤ : EReal)) ∧ φ 0 = 0 ∧ (∀ x, φ (-x) = φ x) ∧
       (∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ (M : EReal)) ∧
       LowerSemicontinuous φ := Iff.rfl
+
 /-- Every Trudinger $G$-function is nonnegative. -/
 theorem IsGFunction.nonneg {φ : E → EReal} (hφ : IsGFunction φ) (x : E) : 0 ≤ φ x := hφ.1 x
+
 /-- Every Trudinger $G$-function has a convex real epigraph. -/
 theorem IsGFunction.convex_epigraph {φ : E → EReal} (hφ : IsGFunction φ) :
     Convex ℝ {p : E × ℝ | φ p.1 ≤ (p.2 : EReal)} := hφ.2.1
+
 /-- Every Trudinger $G$-function tends to `⊤` along `cobounded E`. -/
 theorem IsGFunction.tendsto_cobounded {φ : E → EReal} (hφ : IsGFunction φ) :
     Tendsto φ (cobounded E) (𝓝 (⊤ : EReal)) := hφ.2.2.1
+
 /-- Every Trudinger $G$-function vanishes at `0`. -/
 theorem IsGFunction.map_zero {φ : E → EReal} (hφ : IsGFunction φ) : φ 0 = 0 := hφ.2.2.2.1
+
 /-- Every Trudinger $G$-function is even. -/
 theorem IsGFunction.map_neg {φ : E → EReal} (hφ : IsGFunction φ) (x : E) : φ (-x) = φ x :=
   hφ.2.2.2.2.1 x
+
 /-- Every Trudinger $G$-function is bounded above on a closed ball centered at `0`. -/
 theorem IsGFunction.exists_bdd_nhds_zero {φ : E → EReal} (hφ : IsGFunction φ) :
     ∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ (M : EReal) := hφ.2.2.2.2.2.1
+
 /-- Every Trudinger $G$-function is lower semicontinuous. -/
 theorem IsGFunction.lowerSemicontinuous {φ : E → EReal} (hφ : IsGFunction φ) :
     LowerSemicontinuous φ := hφ.2.2.2.2.2.2
+
 /-- Every Trudinger $G$-function never takes the value `⊥`. -/
 theorem IsGFunction.ne_bot {φ : E → EReal} (hφ : IsGFunction φ) (x : E) : φ x ≠ ⊥ :=
   ne_of_gt (lt_of_lt_of_le (EReal.bot_lt_coe 0) (hφ.nonneg x))
@@ -118,27 +128,35 @@ is bounded above on some closed ball around `0`. -/
 def IsRealGFunction (φ : E → ℝ) : Prop :=
   (∀ x, 0 ≤ φ x) ∧ ConvexOn ℝ Set.univ φ ∧ Tendsto φ (cobounded E) atTop ∧
     φ 0 = 0 ∧ (∀ x, φ (-x) = φ x) ∧ (∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ M)
+
 theorem isRealGFunction_def (φ : E → ℝ) :
     IsRealGFunction φ = ((∀ x, 0 ≤ φ x) ∧ ConvexOn ℝ Set.univ φ ∧
       Tendsto φ (cobounded E) atTop ∧ φ 0 = 0 ∧ (∀ x, φ (-x) = φ x) ∧
       (∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ M)) := rfl
+
 @[simp, grind =] theorem isRealGFunction_iff {φ : E → ℝ} :
     IsRealGFunction φ ↔ (∀ x, 0 ≤ φ x) ∧ ConvexOn ℝ Set.univ φ ∧
       Tendsto φ (cobounded E) atTop ∧ φ 0 = 0 ∧ (∀ x, φ (-x) = φ x) ∧
       (∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ M) := Iff.rfl
+
 /-- Every finite-valued $G$-function is nonnegative. -/
 theorem IsRealGFunction.nonneg {φ : E → ℝ} (hφ : IsRealGFunction φ) (x : E) : 0 ≤ φ x := hφ.1 x
+
 /-- Every finite-valued $G$-function is convex on `E`. -/
 theorem IsRealGFunction.convexOn {φ : E → ℝ} (hφ : IsRealGFunction φ) :
     ConvexOn ℝ Set.univ φ := hφ.2.1
+
 /-- Every finite-valued $G$-function diverges to `+∞` along `cobounded E`. -/
 theorem IsRealGFunction.tendsto_cobounded {φ : E → ℝ} (hφ : IsRealGFunction φ) :
     Tendsto φ (cobounded E) atTop := hφ.2.2.1
+
 /-- Every finite-valued $G$-function vanishes at `0`. -/
 theorem IsRealGFunction.map_zero {φ : E → ℝ} (hφ : IsRealGFunction φ) : φ 0 = 0 := hφ.2.2.2.1
+
 /-- Every finite-valued $G$-function is even. -/
 theorem IsRealGFunction.map_neg {φ : E → ℝ} (hφ : IsRealGFunction φ) (x : E) : φ (-x) = φ x :=
   hφ.2.2.2.2.1 x
+
 /-- Every finite-valued $G$-function is bounded above on a closed ball centered at `0`. -/
 theorem IsRealGFunction.exists_bdd_nhds_zero {φ : E → ℝ} (hφ : IsRealGFunction φ) :
     ∃ δ > (0 : ℝ), ∃ M : ℝ, ∀ x : E, ‖x‖ ≤ δ → φ x ≤ M := hφ.2.2.2.2.2
@@ -213,14 +231,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The Legendre–Fenchel complementary function `φ⋆` of `φ : E → EReal` with respect to the
 inner product pairing on `E`. -/
 def gConj (φ : E → EReal) : E → EReal := TauCeti.fenchelConjugate (innerₗ E) φ
+
 theorem gConj_def (φ : E → EReal) : gConj φ = TauCeti.fenchelConjugate (innerₗ E) φ := rfl
+
 @[simp, grind =] theorem gConj_apply (φ : E → EReal) (y : E) :
     gConj φ y = TauCeti.fenchelConjugate (innerₗ E) φ y := rfl
 
 /-- The real-valued representative of the complementary function of `φ : E → ℝ`. -/
 def realGConj (φ : E → ℝ) (y : E) : ℝ := (gConj (fun x ↦ (φ x : EReal)) y).toReal
+
 theorem realGConj_def (φ : E → ℝ) :
     realGConj φ = fun y ↦ (gConj (fun x ↦ (φ x : EReal)) y).toReal := rfl
+
 @[simp, grind =] theorem realGConj_apply (φ : E → ℝ) (y : E) :
     realGConj φ y = (gConj (fun x ↦ (φ x : EReal)) y).toReal := rfl
 
@@ -608,8 +630,10 @@ variable {E : Type*} [AddCommMonoid E]
 if there exists `C > 0` such that `φ (2 • x) ≤ C * φ x + 1` for all `x : E`. -/
 def SatisfiesAnisoDelta2 (φ : E → EReal) : Prop :=
   ∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ (C : EReal) * φ x + 1
+
 theorem satisfiesAnisoDelta2_def (φ : E → EReal) :
     SatisfiesAnisoDelta2 φ = (∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ (C : EReal) * φ x + 1) := rfl
+
 @[simp, grind =] theorem satisfiesAnisoDelta2_iff {φ : E → EReal} :
     SatisfiesAnisoDelta2 φ ↔ ∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ (C : EReal) * φ x + 1 := Iff.rfl
 
@@ -617,8 +641,10 @@ theorem satisfiesAnisoDelta2_def (φ : E → EReal) :
 there exists `C > 0` such that `φ (2 • x) ≤ C * φ x + 1` for all `x : E`. -/
 def SatisfiesRealAnisoDelta2 (φ : E → ℝ) : Prop :=
   ∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ C * φ x + 1
+
 theorem satisfiesRealAnisoDelta2_def (φ : E → ℝ) :
     SatisfiesRealAnisoDelta2 φ = (∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ C * φ x + 1) := rfl
+
 @[simp, grind =] theorem satisfiesRealAnisoDelta2_iff {φ : E → ℝ} :
     SatisfiesRealAnisoDelta2 φ ↔ ∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ C * φ x + 1 := Iff.rfl
 
@@ -626,8 +652,10 @@ theorem satisfiesRealAnisoDelta2_def (φ : E → ℝ) :
 if there exists `C > 0` such that `φ (2 • x) ≤ C * φ x` for all `x : E`. -/
 def SatisfiesGlobalAnisoDelta2 (φ : E → ℝ) : Prop :=
   ∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ C * φ x
+
 theorem satisfiesGlobalAnisoDelta2_def (φ : E → ℝ) :
     SatisfiesGlobalAnisoDelta2 φ = (∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ C * φ x) := rfl
+
 @[simp, grind =] theorem satisfiesGlobalAnisoDelta2_iff {φ : E → ℝ} :
     SatisfiesGlobalAnisoDelta2 φ ↔ ∃ C > (0 : ℝ), ∀ x, φ (2 • x) ≤ C * φ x := Iff.rfl
 

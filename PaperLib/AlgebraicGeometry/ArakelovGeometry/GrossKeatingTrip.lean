@@ -64,53 +64,70 @@ structure ValuationTriple where
   cases s
   cases t
   congr
+
 /-- Default valuation triple `(0, 0, 1)` corresponding to minimal transverse intersection. -/
 scoped instance instInhabitedValuationTriple : Inhabited ValuationTriple := ⟨⟨0, 0, 1⟩⟩
+
 /-- Canonical base anisotropic valuation triple `(0, 0, 1)`. -/
 def baseAnisotropicTriple : ValuationTriple := ⟨0, 0, 1⟩
+
 /-- Canonical odd-initial-sum valuation triple `(0, 1, 2)`. -/
 def ramifiedOddTriple : ValuationTriple := ⟨0, 1, 2⟩
+
 /-- Canonical higher-conductor even-initial-sum valuation triple `(0, 2, 3)`. -/
 def higherInertTriple : ValuationTriple := ⟨0, 2, 3⟩
+
 /-- Explicit field values of `baseAnisotropicTriple`. -/
 theorem baseAnisotropicTriple_fields :
     baseAnisotropicTriple.first = 0 ∧ baseAnisotropicTriple.second = 0 ∧
       baseAnisotropicTriple.third = 1 := by decide
+
 /-- Explicit field values of `ramifiedOddTriple`. -/
 theorem ramifiedOddTriple_fields : ramifiedOddTriple.first = 0 ∧ ramifiedOddTriple.second = 1 ∧
       ramifiedOddTriple.third = 2 := by decide
+
 /-- Explicit field values of `higherInertTriple`. -/
 theorem higherInertTriple_fields : higherInertTriple.first = 0 ∧ higherInertTriple.second = 2 ∧
       higherInertTriple.third = 3 := by decide
+
 /-- Monotonicity predicate `a₁ ≤ a₂ ≤ a₃` for Gross–Keating valuation triples. -/
 def IsSortedTriple (t : ValuationTriple) : Prop := t.first ≤ t.second ∧ t.second ≤ t.third
+
 /-- Ground witness that `baseAnisotropicTriple` is sorted. -/
 theorem isSortedTriple_baseAnisotropicTriple : IsSortedTriple baseAnisotropicTriple :=
   ⟨by decide, by decide⟩
+
 /-- Sharpness witness: `(2, 1, 3)` violates `IsSortedTriple`. -/
 theorem not_isSortedTriple_unsorted : ¬ IsSortedTriple ⟨2, 1, 3⟩ := by
   intro h
   have h12 : (2 : ℕ) ≤ 1 := h.1
   omega
+
 /-- Total determinant valuation `a₁ + a₂ + a₃` of a ternary valuation triple. -/
 def detValuation (t : ValuationTriple) : ℕ := t.first + t.second + t.third
 
 @[scoped simp]
 theorem detValuation_mk (a₁ a₂ a₃ : ℕ) : detValuation ⟨a₁, a₂, a₃⟩ = a₁ + a₂ + a₃ := rfl
+
 /-- Evaluation of `detValuation` on `higherInertTriple`. -/
 theorem detValuation_higherInertTriple : detValuation higherInertTriple = 5 := by decide
+
 /-- A ternary valuation triple is incoherent when it is sorted (`a₁ ≤ a₂ ≤ a₃`) and has odd total
 determinant valuation `a₁ + a₂ + a₃`. -/
 def IsIncoherentTriple (t : ValuationTriple) : Prop := IsSortedTriple t ∧ Odd (detValuation t)
+
 /-- Ground witness that `baseAnisotropicTriple` is an incoherent triple. -/
 theorem isIncoherentTriple_baseAnisotropicTriple : IsIncoherentTriple baseAnisotropicTriple :=
   ⟨isSortedTriple_baseAnisotropicTriple, ⟨0, by decide⟩⟩
+
 /-- Ground witness that `ramifiedOddTriple` is an incoherent triple. -/
 theorem isIncoherentTriple_ramifiedOddTriple : IsIncoherentTriple ramifiedOddTriple :=
   ⟨⟨by decide, by decide⟩, ⟨1, by decide⟩⟩
+
 /-- Ground witness that `higherInertTriple` is an incoherent triple. -/
 theorem isIncoherentTriple_higherInertTriple : IsIncoherentTriple higherInertTriple :=
   ⟨⟨by decide, by decide⟩, ⟨2, by decide⟩⟩
+
 /-- Sharpness witness: `(0, 1, 1)` is sorted but has even determinant valuation `2`, so it fails
 `IsIncoherentTriple`. -/
 theorem not_isIncoherentTriple_even_sum : ¬ IsIncoherentTriple ⟨0, 1, 1⟩ := by
@@ -118,21 +135,25 @@ theorem not_isIncoherentTriple_even_sum : ¬ IsIncoherentTriple ⟨0, 1, 1⟩ :=
   rcases h.2 with ⟨k, hk⟩
   change 0 + 1 + 1 = 2 * k + 1 at hk
   omega
+
 /-- Three-input sorting network mapping `(x, y, z) ∈ ℕ³` to its non-decreasing `ValuationTriple`
 representative `(a₁, a₂, a₃)` with `a₁ ≤ a₂ ≤ a₃`. -/
 def sortThree (x y z : ℕ) : ValuationTriple := ⟨min (min x y) (min (max x y) z),
    max (min x y) (min (max x y) z), max (max x y) z⟩
+
 /-- The output of `sortThree x y z` always satisfies `IsSortedTriple`. -/
 theorem isSortedTriple_sortThree (x y z : ℕ) : IsSortedTriple (sortThree x y z) := by
   unfold IsSortedTriple sortThree
   dsimp only
   omega
+
 /-- Sorting three valuation exponents preserves the total determinant valuation `x + y + z`. -/
 @[scoped simp]
 theorem detValuation_sortThree (x y z : ℕ) : detValuation (sortThree x y z) = x + y + z := by
   unfold detValuation sortThree
   dsimp only
   omega
+
 /-- Sorting preserves parity of the determinant valuation. -/
 theorem odd_detValuation_sortThree_iff (x y z : ℕ) :
     Odd (detValuation (sortThree x y z)) ↔ Odd (x + y + z) := by rw [detValuation_sortThree]
@@ -156,6 +177,7 @@ private theorem sortThree_swap_right (x y z : ℕ) : sortThree x z y = sortThree
     omega
   · dsimp only
     omega
+
 /-- Sorting operator on a `Fin 3`-indexed tuple of valuation exponents. -/
 def sortPermVec (v : Fin 3 → ℕ) : ValuationTriple := sortThree (v 0) (v 1) (v 2)
 
@@ -163,6 +185,7 @@ private theorem fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by match i
   | ⟨0, _⟩ => exact Or.inl rfl
   | ⟨1, _⟩ => exact Or.inr (Or.inl rfl)
   | ⟨2, _⟩ => exact Or.inr (Or.inr rfl)
+
 /-- Full `S₃`-permutation invariance of `sortPermVec` under `Equiv.Perm (Fin 3)`. -/
 theorem sortPermVec_comp_perm (v : Fin 3 → ℕ) (σ : Equiv.Perm (Fin 3)) :
     sortPermVec (v ∘ σ) = sortPermVec v := by
@@ -208,9 +231,11 @@ theorem sortPermVec_comp_perm (v : Fin 3 → ℕ) (σ : Equiv.Perm (Fin 3)) :
 sublattice of formal-module endomorphisms. -/
 def diagBinaryGram (u₁ u₂ : ℤ) (p a₁ a₂ : ℕ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.diagonal ![u₁ * (p : ℤ) ^ a₁, u₂ * (p : ℤ) ^ a₂]
+
 /-- Symmetry of `diagBinaryGram`. -/
 theorem isSymm_diagBinaryGram (u₁ u₂ : ℤ) (p a₁ a₂ : ℕ) : (diagBinaryGram u₁ u₂ p a₁ a₂).IsSymm :=
   Matrix.isSymm_diagonal _
+
 /-- Exact determinant formula `u₁ u₂ p^{a₁ + a₂}` for `diagBinaryGram`. -/
 @[scoped simp] theorem det_diagBinaryGram (u₁ u₂ : ℤ) (p a₁ a₂ : ℕ) :
     (diagBinaryGram u₁ u₂ p a₁ a₂).det = u₁ * u₂ * (p : ℤ) ^ (a₁ + a₂) := by
@@ -218,13 +243,16 @@ theorem isSymm_diagBinaryGram (u₁ u₂ : ℤ) (p a₁ a₂ : ℕ) : (diagBinar
   rw [Matrix.det_diagonal, Fin.prod_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
+
 /-- Concrete `3 × 3` diagonal Gram matrix `diag(u₁ p^{a₁}, u₂ p^{a₂}, u₃ p^{a₃})` over `ℤ`
 representing an orthogonalized ternary endomorphism or unramified Hermitian lattice. -/
 def diagTernaryGram (u : Fin 3 → ℤ) (p : ℕ) (t : ValuationTriple) : Matrix (Fin 3) (Fin 3) ℤ :=
   Matrix.diagonal ![u 0 * (p : ℤ) ^ t.first, u 1 * (p : ℤ) ^ t.second, u 2 * (p : ℤ) ^ t.third]
+
 /-- Symmetry of `diagTernaryGram`. -/
 theorem isSymm_diagTernaryGram (u : Fin 3 → ℤ) (p : ℕ) (t : ValuationTriple) :
     (diagTernaryGram u p t).IsSymm := Matrix.isSymm_diagonal _
+
 /-- Exact determinant formula `u₀ u₁ u₂ p^{a₁ + a₂ + a₃}` for `diagTernaryGram`. -/
 @[scoped simp] theorem det_diagTernaryGram (u : Fin 3 → ℤ) (p : ℕ) (t : ValuationTriple) :
     (diagTernaryGram u p t).det = u 0 * u 1 * u 2 * (p : ℤ) ^ detValuation t := by
@@ -232,6 +260,7 @@ theorem isSymm_diagTernaryGram (u : Fin 3 → ℤ) (p : ℕ) (t : ValuationTripl
   rw [Matrix.det_diagonal, Fin.prod_univ_three]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring
+
 /-- Exact `p`-adic valuation of `(diagTernaryGram u p t).det` when `p` is prime and coprime to the
 diagonal unit factors `u 0`, `u 1`, `u 2`. -/
 theorem padicValInt_det_diagTernaryGram (u : Fin 3 → ℤ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -261,6 +290,7 @@ theorem padicValInt_det_diagTernaryGram (u : Fin 3 → ℤ) (p : ℕ) [Fact (Nat
   rw [det_diagTernaryGram, padicValInt.mul hu_ne hp_ne,
     padicValInt.eq_zero_of_not_dvd hprod_ndvd, zero_add, ← Nat.cast_pow, padicValInt.of_nat]
   exact Nat.multiplicity_prime_pow (detValuation t)
+
 /-- Pure data record for a diagonalized ternary formal-module endomorphism Gram matrix at prime
 `p`, storing the prime base, unit multipliers, and valuation exponents. -/
 structure EndomorphismGram where
@@ -270,15 +300,19 @@ structure EndomorphismGram where
   unitMultipliers : Fin 3 → ℤ
   /-- Valuation exponent triple `(a₁, a₂, a₃)`. -/
   exponents : ValuationTriple
+
 /-- Associated `3 × 3` symmetric Gram matrix of an `EndomorphismGram`. -/
 def gramMatrixOf (G : EndomorphismGram) : Matrix (Fin 3) (Fin 3) ℤ :=
   diagTernaryGram G.unitMultipliers G.primeBase G.exponents
+
 /-- First ground producer of `EndomorphismGram`: inert anisotropic configuration at `p = 3` with
 unit multipliers `(1, 4, 2)` and valuation triple `(0, 0, 1)`. -/
 def inertThreeBaseGram : EndomorphismGram := ⟨3, ![1, 4, 2], baseAnisotropicTriple⟩
+
 /-- Second ground producer of `EndomorphismGram`: higher-conductor configuration at `p = 3` with
 unit multipliers `(2, 5, -1)` and valuation triple `(0, 2, 3)`. -/
 def inertThreeHigherGram : EndomorphismGram := ⟨3, ![2, 5, -1], higherInertTriple⟩
+
 /-- Explicit field and determinant check for `inertThreeBaseGram`. -/
 theorem inertThreeBaseGram_fields :
     inertThreeBaseGram.primeBase = 3 ∧ inertThreeBaseGram.unitMultipliers 1 = 4 ∧
@@ -288,6 +322,7 @@ theorem inertThreeBaseGram_fields :
   unfold gramMatrixOf inertThreeBaseGram
   rw [det_diagTernaryGram]
   decide
+
 /-- Explicit field and determinant check for `inertThreeHigherGram`. -/
 theorem inertThreeHigherGram_fields :
     inertThreeHigherGram.primeBase = 3 ∧ inertThreeHigherGram.unitMultipliers 1 = 5 ∧
@@ -297,10 +332,12 @@ theorem inertThreeHigherGram_fields :
   unfold gramMatrixOf inertThreeHigherGram
   rw [det_diagTernaryGram]
   decide
+
 /-- Modular isotropy predicate for the reduced binary quadratic form `u₁ x² + u₂ y² ≡ 0` over
 `ZMod p`. -/
 def IsModIsotropic (p : ℕ) (u₁ u₂ : ℤ) : Prop :=
   ∃ x y : ZMod p, (x ≠ 0 ∨ y ≠ 0) ∧ (u₁ : ZMod p) * x ^ 2 + (u₂ : ZMod p) * y ^ 2 = 0
+
 /-- Split hyperbolic coefficients `(1, -1)` are isotropic modulo every `p ≥ 2`. -/
 theorem isModIsotropic_split_one_neg_one (p : ℕ) (hp : 2 ≤ p) : IsModIsotropic p 1 (-1) := by
   refine ⟨1, 1, Or.inl ?_, by simp⟩
@@ -326,9 +363,11 @@ private theorem not_isModIsotropic_three_of_ones (u₁ u₂ : ℤ)
     · exact absurd heq (by decide)
     · exact absurd heq (by decide)
     · exact absurd heq (by decide)
+
 /-- Sharpness witness: the norm form `x² + y²` (`u₁ = 1, u₂ = 1`) is anisotropic modulo `3`. -/
 theorem not_isModIsotropic_three_one_one : ¬ IsModIsotropic 3 1 1 :=
   not_isModIsotropic_three_of_ones 1 1 rfl rfl
+
 /-- Over `ZMod p` for prime `p` and nonzero leading unit `u₁ ≢ 0 (mod p)`, modular isotropy is
 equivalent to `-u₁ u₂` being a square in `ZMod p`. -/
 theorem isModIsotropic_iff_isSquare (p : ℕ) [Fact (Nat.Prime p)] (u₁ u₂ : ℤ)
@@ -361,21 +400,27 @@ theorem isModIsotropic_iff_isSquare (p : ℕ) [Fact (Nat.Prime p)] (u₁ u₂ : 
       rw [sq, hr.symm]
     rw [hr2]
     ring
+
 /-- Admissibility predicate `ε ∈ {-1, 1}` for the Gross–Keating local splitting sign. -/
 def IsEpsilonSign (ε : ℤ) : Prop := ε = -1 ∨ ε = 1
+
 /-- Positive producer: `-1` is a valid Gross–Keating local sign. -/
 theorem isEpsilonSign_neg_one : IsEpsilonSign (-1) := Or.inl rfl
+
 /-- Positive producer: `1` is a valid Gross–Keating local sign. -/
 theorem isEpsilonSign_one : IsEpsilonSign 1 := Or.inr rfl
+
 /-- Sharpness witness: `0` is not a unit Gross–Keating sign. -/
 theorem not_isEpsilonSign_zero : ¬ IsEpsilonSign 0 := by
   unfold IsEpsilonSign
   omega
+
 /-- The Gross–Keating local splitting invariant `ε(B₀) ∈ {-1, 1}` of a binary Gram subform modulo
 `p`, equal to `+1` in the split isotropic case and `-1` in the inert anisotropic case. -/
 noncomputable def binaryEpsilon (p : ℕ) (u₁ u₂ : ℤ) : ℤ := by
   classical
   exact if IsModIsotropic p u₁ u₂ then 1 else -1
+
 /-- `binaryEpsilon` always takes values in `{-1, 1}`. -/
 theorem isEpsilonSign_binaryEpsilon (p : ℕ) (u₁ u₂ : ℤ) :
     IsEpsilonSign (binaryEpsilon p u₁ u₂) := by
@@ -384,19 +429,23 @@ theorem isEpsilonSign_binaryEpsilon (p : ℕ) (u₁ u₂ : ℤ) :
   split_ifs with h
   · exact Or.inr rfl
   · exact Or.inl rfl
+
 /-- Split binary forms `(1, -1)` realize `ε = +1` for every `p ≥ 2`. -/
 theorem binaryEpsilon_split (p : ℕ) (hp : 2 ≤ p) : binaryEpsilon p 1 (-1) = 1 := by
   classical
   unfold binaryEpsilon
   exact ite_eq_left (isModIsotropic_split_one_neg_one p hp)
+
 /-- Inert binary form `x² + y²` modulo `3` realizes `ε = -1`. -/
 theorem binaryEpsilon_inert_three : binaryEpsilon 3 1 1 = -1 := by
   classical
   unfold binaryEpsilon
   exact ite_eq_right not_isModIsotropic_three_one_one
+
 /-- Local epsilon invariant attached to the leading rank-`2` subform of an `EndomorphismGram`. -/
 noncomputable def localEpsilonOf (G : EndomorphismGram) : ℤ :=
   binaryEpsilon G.primeBase (G.unitMultipliers 0) (G.unitMultipliers 1)
+
 /-- Ground evaluation showing `inertThreeBaseGram` realizes `localEpsilonOf = -1`. -/
 theorem localEpsilonOf_inertThreeBaseGram : localEpsilonOf inertThreeBaseGram = -1 := by
   classical
@@ -411,6 +460,7 @@ def gkLowerSum (q : ℤ) (t : ValuationTriple) : ℤ := ∑ i ∈ range t.first,
 @[scoped simp]
 theorem gkLowerSum_zero_first (q : ℤ) (a₂ a₃ : ℕ) : gkLowerSum q ⟨0, a₂, a₃⟩ = 0 := by
   simp [gkLowerSum]
+
 /-- Middle Gross–Keating shell sum `∑_{a₁ ≤ i < bound} (a₁ + 1)(2a₁ + a₂ + a₃ - 4i) q^i`. -/
 def gkMiddleSum (q : ℤ) (t : ValuationTriple) (bound : ℕ) : ℤ := ∑ i ∈ Ico t.first bound,
     ((t.first : ℤ) + 1) *
@@ -419,6 +469,7 @@ def gkMiddleSum (q : ℤ) (t : ValuationTriple) (bound : ℕ) : ℤ := ∑ i ∈
 @[scoped simp]
 theorem gkMiddleSum_self (q : ℤ) (t : ValuationTriple) : gkMiddleSum q t t.first = 0 := by
   simp [gkMiddleSum]
+
 /-- Top endpoint term `((1 - ε)(a₁ + 1)(a₃ - a₂ + 1) / 4) q^m` for the even-parity branch `a₁ + a₂
 = 2m` of Gross–Keating Proposition 5.4. -/
 def gkEvenTopTerm (q : ℤ) (t : ValuationTriple) (m : ℕ) (ε : ℤ) : ℤ :=
@@ -426,6 +477,7 @@ def gkEvenTopTerm (q : ℤ) (t : ValuationTriple) (m : ℕ) (ε : ℤ) : ℤ :=
 
 @[scoped simp] theorem gkEvenTopTerm_split_one (q : ℤ) (t : ValuationTriple) (m : ℕ) :
     gkEvenTopTerm q t m 1 = 0 := by simp [gkEvenTopTerm]
+
 /-- Exact division-free identity for `gkEvenTopTerm` in the anisotropic case `ε = -1` when `a₁ +
 a₂` is even and `a₁ + a₂ + a₃` is odd: `(a₁ + 1)(a₃ - a₂ + 1)` is always even, so `2 *
 gkEvenTopTerm q t m (-1) = (a₁ + 1)(a₃ - a₂ + 1) q^m` with zero remainder. -/
@@ -456,6 +508,7 @@ theorem two_mul_gkEvenTopTerm_neg_one (q : ℤ) (t : ValuationTriple) (m : ℕ)
   have hd2 : 2 * d = ((t.first : ℤ) + 1) * ((t.third : ℤ) - (t.second : ℤ) + 1) := by omega
   calc 2 * (d * q ^ m) = (2 * d) * q ^ m := by ring
     _ = ((t.first : ℤ) + 1) * ((t.third : ℤ) - (t.second : ℤ) + 1) * q ^ m := by rw [hd2]
+
 /-- The **Gross–Keating intersection multiplicity** `GK_q(a₁, a₂, a₃, ε) ∈ ℤ` of Proposition 5.4
 (Gross and Keating 1993), evaluated at base `q` (where `q = p` gives the Artin deformation-ring
 length over `W(𝔽̄_p)`). -/
@@ -466,6 +519,7 @@ def grossKeatingAt (q : ℤ) (t : ValuationTriple) (ε : ℤ) : ℤ :=
   else
     let m := (t.first + t.second + 1) / 2
     gkLowerSum q t + gkMiddleSum q t m
+
 /-- Polynomial generating form `grossKeatingPoly t ε ∈ ℤ[X]` of the Gross–Keating Proposition 5.4
 invariant in the residue-cardinality indeterminate `X`. -/
 noncomputable def grossKeatingPoly (t : ValuationTriple) (ε : ℤ) : Polynomial ℤ :=
@@ -488,6 +542,7 @@ noncomputable def grossKeatingPoly (t : ValuationTriple) (ε : ℤ) : Polynomial
 
 private theorem eval_sum_int_poly {ι : Type*} (q : ℤ) (s : Finset ι) (f : ι → Polynomial ℤ) :
     (∑ i ∈ s, f i).eval q = ∑ i ∈ s, (f i).eval q := map_sum (evalRingHom q) f s
+
 /-- Evaluating `grossKeatingPoly t ε` at any `q : ℤ` recovers `grossKeatingAt q t ε`. -/
 @[scoped simp] theorem eval_grossKeatingPoly (q : ℤ) (t : ValuationTriple) (ε : ℤ) :
     (grossKeatingPoly t ε).eval q = grossKeatingAt q t ε := by
@@ -495,6 +550,7 @@ private theorem eval_sum_int_poly {ι : Type*} (q : ℤ) (s : Finset ι) (f : ι
   split_ifs with hev
   · simp [eval_sum_int_poly]
   · simp [eval_sum_int_poly]
+
 /-- Explicit even-parity unfolding of `grossKeatingAt` when `a₁ + a₂ = 2m`. -/
 theorem grossKeatingAt_of_even (q : ℤ) (t : ValuationTriple) (m : ℕ)
     (hm : t.first + t.second = 2 * m) (ε : ℤ) :
@@ -503,6 +559,7 @@ theorem grossKeatingAt_of_even (q : ℤ) (t : ValuationTriple) (m : ℕ)
   have hev : Even (t.first + t.second) := ⟨m, by omega⟩
   have hmdiv : (t.first + t.second) / 2 = m := by omega
   rw [ite_eq_left hev, hmdiv]
+
 /-- Explicit odd-parity unfolding of `grossKeatingAt` when `a₁ + a₂ = 2m + 1`. -/
 theorem grossKeatingAt_of_odd (q : ℤ) (t : ValuationTriple) (m : ℕ)
     (hm : t.first + t.second = 2 * m + 1) (ε : ℤ) :
@@ -513,6 +570,7 @@ theorem grossKeatingAt_of_odd (q : ℤ) (t : ValuationTriple) (m : ℕ)
     omega
   have hmdiv : (t.first + t.second + 1) / 2 = m + 1 := by omega
   rw [ite_eq_right hnev, hmdiv]
+
 /-- When `a₁ + a₂` is odd, `grossKeatingAt q t ε` is completely independent of the local splitting
 parameter `ε`. -/
 theorem grossKeatingAt_odd_indep_eps (q : ℤ) (t : ValuationTriple)
@@ -520,6 +578,7 @@ theorem grossKeatingAt_odd_indep_eps (q : ℤ) (t : ValuationTriple)
     grossKeatingAt q t ε₁ = grossKeatingAt q t ε₂ := by
   rcases hodd with ⟨m, hm⟩
   rw [grossKeatingAt_of_odd q t m hm ε₁, grossKeatingAt_of_odd q t m hm ε₂]
+
 /-- Polynomial odd-parity `ε`-independence: when `a₁ + a₂` is odd, `grossKeatingPoly t ε` does not
 depend on `ε`. -/
 theorem grossKeatingPoly_odd_indep_eps (t : ValuationTriple)
@@ -546,15 +605,18 @@ theorem grossKeatingAt_zero_odd (q : ℤ) (m a₃ : ℕ) (ε : ℤ) :
   refine sum_congr rfl fun i _ ↦ ?_
   push_cast
   ring
+
 /-- Evaluation on `ramifiedOddTriple = (0, 1, 2)` giving `GK_q(0, 1, 2, ε) = 3` for every `q` and
 `ε`. -/
 @[scoped simp] theorem grossKeatingAt_ramifiedOddTriple (q ε : ℤ) :
     grossKeatingAt q ramifiedOddTriple ε = 3 := by
   simpa [ramifiedOddTriple] using grossKeatingAt_zero_odd q 0 2 ε
+
 /-- Explicit `ε`-independence of `grossKeatingAt q ⟨0, a₂, a₃⟩ ε` whenever `a₂` is odd. -/
 theorem grossKeatingAt_zero_first_odd_indep_eps (q : ℤ) (a₂ a₃ : ℕ) (ha₂ : Odd a₂) (ε₁ ε₂ : ℤ) :
     grossKeatingAt q ⟨0, a₂, a₃⟩ ε₁ = grossKeatingAt q ⟨0, a₂, a₃⟩ ε₂ :=
   grossKeatingAt_odd_indep_eps q ⟨0, a₂, a₃⟩ (by simpa using ha₂) ε₁ ε₂
+
 /-- Unramified unit-endomorphism specialization `a₁ = 0` in even parity `a₂ = 2m` with odd `a₃ =
 2k + 1` and anisotropic sign `ε = -1` (matching the quasi-canonical lifting length formula of
 Gross 1986). -/
@@ -591,25 +653,30 @@ theorem grossKeatingAt_zero_even_neg_one (q : ℤ) (m k : ℕ) :
   have htop : gkEvenTopTerm q ⟨0, 2 * m, 2 * k + 1⟩ m (-1) = ((k : ℤ) - (m : ℤ) + 1) * q ^ m :=
     mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) htop2
   rw [hmid, htop]
+
 /-- Canonical-lifting (`m = 0`) specialization `GK_q(0, 0, 2k + 1, -1) = k + 1`, independent of
 `q`. -/
 theorem grossKeatingAt_zero_zero_odd_neg_one (q : ℤ) (k : ℕ) :
     grossKeatingAt q ⟨0, 0, 2 * k + 1⟩ (-1) = (k : ℤ) + 1 := by
   simpa using grossKeatingAt_zero_even_neg_one q 0 k
+
 /-- Minimal transverse anisotropic intersection `GK_q(0, 0, 1, -1) = 1` at the base triple
 `baseAnisotropicTriple = (0, 0, 1)`. -/
 @[scoped simp] theorem grossKeatingAt_baseAnisotropic_neg_one (q : ℤ) :
     grossKeatingAt q baseAnisotropicTriple (-1) = 1 := by
   simpa [baseAnisotropicTriple] using grossKeatingAt_zero_zero_odd_neg_one q 0
+
 /-- Split isotropic vanishing `GK_q(0, 0, a₃, 1) = 0` for every `a₃ : ℕ` and base `q : ℤ`. -/
 @[scoped simp] theorem grossKeatingAt_zero_zero_split_one (q : ℤ) (a₃ : ℕ) :
     grossKeatingAt q ⟨0, 0, a₃⟩ 1 = 0 := by
   rw [grossKeatingAt_of_even q ⟨0, 0, a₃⟩ 0 rfl 1]
   simp [gkMiddleSum]
+
 /-- In particular, at the minimal odd-sum triple `(0, 0, 1)` with split sign `ε = 1`, the
 Gross–Keating invariant vanishes identically: `GK_q(0, 0, 1, 1) = 0`. -/
 theorem grossKeatingAt_baseAnisotropic_split_one (q : ℤ) :
     grossKeatingAt q baseAnisotropicTriple 1 = 0 := grossKeatingAt_zero_zero_split_one q 1
+
 /-- Unscaled (`q = 1`) closed polynomial evaluation of the unramified Gross (1986) formula:
 `GK₁(0, 2m, 2k + 1, -1) = (2m + 1)(k + 1)`. -/
 theorem grossKeatingAt_one_zero_even_neg_one (m k : ℕ) :
@@ -633,6 +700,7 @@ theorem grossKeatingAt_one_zero_even_neg_one (m k : ℕ) :
     rw [hsum_step]
     simp only [one_pow, mul_one] at ih ⊢
     linear_combination ih
+
 /-- Rational closed-form geometric-series formula over `ℚ` for the Gross (1986) quasi-canonical
 lifting length `GK_q(0, 2m, 2k + 1, -1)` whenever `(q : ℚ) - 1 ≠ 0`. -/
 theorem grossKeatingAt_zero_even_rat_closed (q : ℤ) (m k : ℕ) (hq : (q : ℚ) - 1 ≠ 0) :
@@ -689,6 +757,7 @@ def gkHorizontalStep (q : ℤ) (a₁ a₂ : ℕ) (ε : ℤ) : ℤ :=
   else
     let m := (a₁ + a₂ + 1) / 2
     s₁ + 2 * ((a₁ : ℤ) + 1) * (∑ i ∈ Ico a₁ m, q ^ i)
+
 /-- One-step horizontal difference identity in the odd-parity case `Odd (a₁ + a₂)`: `GK_q(a₁, a₂,
 a₃ + 2, ε) - GK_q(a₁, a₂, a₃, ε) = gkHorizontalStep q a₁ a₂ ε`. -/
 theorem grossKeatingAt_add_two_third_odd (q : ℤ) (a₁ a₂ a₃ : ℕ) (hodd : Odd (a₁ + a₂)) (ε : ℤ) :
@@ -722,6 +791,7 @@ theorem grossKeatingAt_add_two_third_odd (q : ℤ) (a₁ a₂ a₃ : ℕ) (hodd 
     push_cast
     ring
   linear_combination hlow + hmid
+
 /-- One-step horizontal difference identity in the even-parity incoherent case `Even (a₁ + a₂)`,
 `Odd (a₁ + a₂ + a₃)`, and `IsEpsilonSign ε`: `GK_q(a₁, a₂, a₃ + 2, ε) - GK_q(a₁, a₂, a₃, ε) =
 gkHorizontalStep q a₁ a₂ ε`. -/
@@ -775,6 +845,7 @@ theorem grossKeatingAt_add_two_third_even (q : ℤ) (a₁ a₂ a₃ : ℕ)
       rw [hsub1, hrhs]
     · simp
   linear_combination hlow + hmid + htop
+
 /-- Unified Kudla–Rapoport horizontal induction theorem for any incoherent triple: shifting `a₃ ↦
 a₃ + 2` adds `gkHorizontalStep q a₁ a₂ (-1)`. -/
 theorem grossKeatingAt_add_two_third_incoherent (q : ℤ) (a₁ a₂ a₃ : ℕ)
@@ -787,6 +858,7 @@ theorem grossKeatingAt_add_two_third_incoherent (q : ℤ) (a₁ a₂ a₃ : ℕ)
         (by simpa [detValuation] using hinc.2) (-1) isEpsilonSign_neg_one
     · exact grossKeatingAt_add_two_third_odd q a₁ a₂ a₃ hodd (-1)
   linear_combination hdiff
+
 /-- Multi-step horizontal iteration `a₃ ↦ a₃ + 2 * r` on incoherent triples. -/
 theorem grossKeatingAt_horizontal_iter (q : ℤ) (a₁ a₂ a₃ r : ℕ)
     (hinc : IsIncoherentTriple ⟨a₁, a₂, a₃⟩) : grossKeatingAt q ⟨a₁, a₂, a₃ + 2 * r⟩ (-1) =
@@ -807,6 +879,7 @@ theorem grossKeatingAt_horizontal_iter (q : ℤ) (a₁ a₂ a₃ r : ℕ)
     rw [show a₃ + 2 * (k + 1) = (a₃ + 2 * k) + 2 by omega, hstep, ih]
     push_cast
     ring
+
 /-- Closed evaluation at `q = 1`: for every sorted pair `a₁ ≤ a₂` (in both parities of `a₁ + a₂`),
 `gkHorizontalStep 1 a₁ a₂ (-1) = (a₁ + 1)(a₂ + 1)`. -/
 theorem gkHorizontalStep_one_eq_mul (a₁ a₂ : ℕ) (hle : a₁ ≤ a₂) :
@@ -843,6 +916,7 @@ theorem gkHorizontalStep_one_eq_mul (a₁ a₂ : ℕ) (hle : a₁ ≤ a₂) :
     have hm_int : 2 * (m : ℤ) + 1 = (a₁ : ℤ) + (a₂ : ℤ) := by omega
     rw [hsub]
     linear_combination ((a₁ : ℤ) + 1) * hm_int
+
 /-- Strict positivity and sharp lower bound `(a₁ + 1)(a₂ + 1) ≤ gkHorizontalStep q a₁ a₂ (-1)` for
 every `q ≥ 1` and `a₁ ≤ a₂`. -/
 theorem mul_le_gkHorizontalStep (q : ℤ) (hq : 1 ≤ q) (a₁ a₂ : ℕ) (hle : a₁ ≤ a₂) :
@@ -918,6 +992,7 @@ private theorem gkMiddleSum_zero_first_ge (q : ℤ) (hq : 0 ≤ q) (t : Valuatio
     exact mul_nonneg (mul_nonneg (by positivity) hlin) (pow_nonneg hq _)
   simp only [Nat.cast_zero, zero_add, one_mul, mul_zero, sub_zero, pow_zero, mul_one] at hrest ⊢
   linarith
+
 /-- Sharp linear growth lower bound in `a₃`: for every `q ≥ 1` and every incoherent triple `t =
 (a₁, a₂, a₃)`, `a₃ + 1 ≤ 2 * grossKeatingAt q t (-1)` (achieved with equality at `(0, 0, 2k +
 1)`). -/

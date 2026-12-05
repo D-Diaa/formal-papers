@@ -45,116 +45,181 @@ namespace AddIdempSemiring
 
 /-- Two-element left-zero ai-semiring `L₂` (`+` is `max`, `x * y = x`). -/
 inductive L2 : Type | zero | one deriving DecidableEq
+
 /-- Two-element right-zero ai-semiring `R₂` (`+` is `max`, `x * y = y`). -/
 inductive R2 : Type | zero | one deriving DecidableEq
+
 /-- Two-element semilattice ai-semiring `M₂` (`+` is `max`, `x * y = x + y`). -/
 inductive M2 : Type | zero | one deriving DecidableEq
+
 /-- Two-element distributive-lattice ai-semiring `D₂` (`+` is `max`, `x * y = min x y`). -/
 inductive D2 : Type | zero | one deriving DecidableEq
+
 /-- Two-element constant-top ai-semiring `T₂` (`+` is `max`, `x * y = 1`). -/
 inductive T2 : Type | zero | one deriving DecidableEq
+
 /-- Two-element zero-multiplication ai-semiring `N₂` (`+` is `max`, `x * y = 0`). -/
 inductive N2 : Type | zero | one deriving DecidableEq
 
 section TwoElementInstances
 /-- `Fintype` on `L2`. -/ instance : Fintype L2 := ⟨{.zero, .one}, fun x ↦ by cases x <;> simp⟩
+
 /-- `Nonempty` on `L2`. -/ instance : Nonempty L2 := ⟨.zero⟩
+
 /-- `Nontrivial` on `L2`. -/ instance : Nontrivial L2 := ⟨.zero, .one, by decide⟩
+
 @[simp] theorem card_L2 : Fintype.card L2 = 2 := rfl
+
 /-- `AddIdempSemiring` on `L2`: `x + y = max x y`, `x * y = x`. -/
 instance : AddIdempSemiring L2 :=
   { add := fun | .zero, .zero => .zero | _, _ => .one, mul := fun x _ ↦ x,
     add_assoc := by decide, add_comm := by decide, add_self := by decide,
     mul_assoc := fun _ _ _ ↦ rfl, left_distrib := by decide, right_distrib := fun _ _ _ ↦ rfl }
+
 @[simp, grind =] theorem L2.zero_add (x : L2) : L2.zero + x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem L2.add_zero (x : L2) : x + L2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem L2.one_add (x : L2) : L2.one + x = L2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem L2.add_one (x : L2) : x + L2.one = L2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem L2.mul_apply (x y : L2) : x * y = x := rfl
 
 /-- `Fintype` on `R2`. -/ instance : Fintype R2 := ⟨{.zero, .one}, fun x ↦ by cases x <;> simp⟩
+
 /-- `Nonempty` on `R2`. -/ instance : Nonempty R2 := ⟨.zero⟩
+
 /-- `Nontrivial` on `R2`. -/ instance : Nontrivial R2 := ⟨.zero, .one, by decide⟩
+
 @[simp] theorem card_R2 : Fintype.card R2 = 2 := rfl
+
 /-- `AddIdempSemiring` on `R2`: `x + y = max x y`, `x * y = y`. -/
 instance : AddIdempSemiring R2 :=
   { add := fun | .zero, .zero => .zero | _, _ => .one, mul := fun _ y ↦ y,
     add_assoc := by decide, add_comm := by decide, add_self := by decide,
     mul_assoc := fun _ _ _ ↦ rfl, left_distrib := fun _ _ _ ↦ rfl, right_distrib := by decide }
+
 @[simp, grind =] theorem R2.zero_add (x : R2) : R2.zero + x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem R2.add_zero (x : R2) : x + R2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem R2.one_add (x : R2) : R2.one + x = R2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem R2.add_one (x : R2) : x + R2.one = R2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem R2.mul_apply (x y : R2) : x * y = y := rfl
 
 /-- `Fintype` on `M2`. -/ instance : Fintype M2 := ⟨{.zero, .one}, fun x ↦ by cases x <;> simp⟩
+
 /-- `Nonempty` on `M2`. -/ instance : Nonempty M2 := ⟨.zero⟩
+
 /-- `Nontrivial` on `M2`. -/ instance : Nontrivial M2 := ⟨.zero, .one, by decide⟩
+
 @[simp] theorem card_M2 : Fintype.card M2 = 2 := rfl
+
 /-- `AddIdempSemiring` on `M2`: `x + y = max x y`, `x * y = x + y`. -/
 instance : AddIdempSemiring M2 :=
   { add := fun | .zero, .zero => .zero | _, _ => .one,
     mul := fun | .zero, .zero => .zero | _, _ => .one,
     add_assoc := by decide, add_comm := by decide, add_self := by decide,
     mul_assoc := by decide, left_distrib := by decide, right_distrib := by decide }
+
 @[simp, grind =] theorem M2.zero_add (x : M2) : M2.zero + x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.add_zero (x : M2) : x + M2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.one_add (x : M2) : M2.one + x = M2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.add_one (x : M2) : x + M2.one = M2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.zero_mul (x : M2) : M2.zero * x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.mul_zero (x : M2) : x * M2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.one_mul (x : M2) : M2.one * x = M2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem M2.mul_one (x : M2) : x * M2.one = M2.one := by cases x <;> rfl
 
 /-- `Fintype` on `D2`. -/ instance : Fintype D2 := ⟨{.zero, .one}, fun x ↦ by cases x <;> simp⟩
+
 /-- `Nonempty` on `D2`. -/ instance : Nonempty D2 := ⟨.zero⟩
+
 /-- `Nontrivial` on `D2`. -/ instance : Nontrivial D2 := ⟨.zero, .one, by decide⟩
+
 @[simp] theorem card_D2 : Fintype.card D2 = 2 := rfl
+
 /-- `AddIdempSemiring` on `D2`: `x + y = max x y`, `x * y = min x y`. -/
 instance : AddIdempSemiring D2 :=
   { add := fun | .zero, .zero => .zero | _, _ => .one,
     mul := fun | .one, .one => .one | _, _ => .zero,
     add_assoc := by decide, add_comm := by decide, add_self := by decide,
     mul_assoc := by decide, left_distrib := by decide, right_distrib := by decide }
+
 @[simp, grind =] theorem D2.zero_add (x : D2) : D2.zero + x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.add_zero (x : D2) : x + D2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.one_add (x : D2) : D2.one + x = D2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.add_one (x : D2) : x + D2.one = D2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.zero_mul (x : D2) : D2.zero * x = D2.zero := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.mul_zero (x : D2) : x * D2.zero = D2.zero := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.one_mul (x : D2) : D2.one * x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem D2.mul_one (x : D2) : x * D2.one = x := by cases x <;> rfl
 
 /-- `Fintype` on `T2`. -/ instance : Fintype T2 := ⟨{.zero, .one}, fun x ↦ by cases x <;> simp⟩
+
 /-- `Nonempty` on `T2`. -/ instance : Nonempty T2 := ⟨.zero⟩
+
 /-- `Nontrivial` on `T2`. -/ instance : Nontrivial T2 := ⟨.zero, .one, by decide⟩
+
 @[simp] theorem card_T2 : Fintype.card T2 = 2 := rfl
+
 /-- `AddIdempSemiring` on `T2`: `x + y = max x y`, `x * y = 1`. -/
 instance : AddIdempSemiring T2 :=
   { add := fun | .zero, .zero => .zero | _, _ => .one, mul := fun _ _ ↦ .one,
     add_assoc := by decide, add_comm := by decide, add_self := by decide,
     mul_assoc := fun _ _ _ ↦ rfl, left_distrib := fun _ _ _ ↦ rfl,
     right_distrib := fun _ _ _ ↦ rfl }
+
 @[simp, grind =] theorem T2.zero_add (x : T2) : T2.zero + x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem T2.add_zero (x : T2) : x + T2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem T2.one_add (x : T2) : T2.one + x = T2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem T2.add_one (x : T2) : x + T2.one = T2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem T2.mul_apply (x y : T2) : x * y = T2.one := rfl
 
 /-- `Fintype` on `N2`. -/ instance : Fintype N2 := ⟨{.zero, .one}, fun x ↦ by cases x <;> simp⟩
+
 /-- `Nonempty` on `N2`. -/ instance : Nonempty N2 := ⟨.zero⟩
+
 /-- `Nontrivial` on `N2`. -/ instance : Nontrivial N2 := ⟨.zero, .one, by decide⟩
+
 @[simp] theorem card_N2 : Fintype.card N2 = 2 := rfl
+
 /-- `AddIdempSemiring` on `N2`: `x + y = max x y`, `x * y = 0`. -/
 instance : AddIdempSemiring N2 :=
   { add := fun | .zero, .zero => .zero | _, _ => .one, mul := fun _ _ ↦ .zero,
     add_assoc := by decide, add_comm := by decide, add_self := by decide,
     mul_assoc := fun _ _ _ ↦ rfl, left_distrib := fun _ _ _ ↦ rfl,
     right_distrib := fun _ _ _ ↦ rfl }
+
 @[simp, grind =] theorem N2.zero_add (x : N2) : N2.zero + x = x := by cases x <;> rfl
+
 @[simp, grind =] theorem N2.add_zero (x : N2) : x + N2.zero = x := by cases x <;> rfl
+
 @[simp, grind =] theorem N2.one_add (x : N2) : N2.one + x = N2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem N2.add_one (x : N2) : x + N2.one = N2.one := by cases x <;> rfl
+
 @[simp, grind =] theorem N2.mul_apply (x y : N2) : x * y = N2.zero := rfl
 
 /-- Quotient homomorphism `AbsorberExtension S → M2` sending `some _` to `0` and `infty` to `1`. -/
@@ -166,12 +231,16 @@ def AbsorberExtension.toM2Hom (S : Type u) [AddIdempSemiring S] :
       CompatibleAddIdempSemiring.funMap_mul, Function.comp_apply] <;>
       cases x 0 <;> cases x 1 <;> rfl
   map_rel' r _ := r.elim
+
 theorem AbsorberExtension.toM2Hom_def (S : Type u) [AddIdempSemiring S] :
     (AbsorberExtension.toM2Hom S).toFun = fun | .some _ => M2.zero | .infty => M2.one := rfl
+
 @[simp, grind =] theorem AbsorberExtension.toM2Hom_some {S : Type u} [AddIdempSemiring S]
     (a : S) : AbsorberExtension.toM2Hom S (.some a) = M2.zero := rfl
+
 @[simp, grind =] theorem AbsorberExtension.toM2Hom_infty (S : Type u) [AddIdempSemiring S] :
     AbsorberExtension.toM2Hom S .infty = M2.one := rfl
+
 /-- `AbsorberExtension.toM2Hom S` is surjective whenever `S` is nonempty. -/
 theorem AbsorberExtension.toM2Hom_surjective (S : Type u) [AddIdempSemiring S] [Nonempty S] :
     Function.Surjective (AbsorberExtension.toM2Hom S) := fun y ↦ by
@@ -188,11 +257,16 @@ def mulOppositeL2EquivR2 : L2ᵐᵒᵖ ≃[addIdempSemiring] R2 where
       CompatibleAddIdempSemiring.funMap_mul, Function.comp_apply] <;>
       rcases x 0 with ⟨_ | _⟩ <;> rcases x 1 with ⟨_ | _⟩ <;> rfl
   map_rel' r _ := r.elim
+
 theorem mulOppositeL2EquivR2_def :
     mulOppositeL2EquivR2.toFun = fun x ↦ match x.unop with | .zero => .zero | .one => .one := rfl
+
 @[simp] theorem mulOppositeL2EquivR2_zero : mulOppositeL2EquivR2 (.op .zero) = R2.zero := rfl
+
 @[simp] theorem mulOppositeL2EquivR2_one : mulOppositeL2EquivR2 (.op .one) = R2.one := rfl
+
 @[simp] theorem mulOppositeL2EquivR2_symm_zero : mulOppositeL2EquivR2.symm .zero = .op .zero := rfl
+
 @[simp] theorem mulOppositeL2EquivR2_symm_one : mulOppositeL2EquivR2.symm .one = .op .one := rfl
 
 /-- Canonical `addIdempSemiring`-isomorphism `R2ᵐᵒᵖ ≃ L2`. -/
@@ -206,11 +280,16 @@ def mulOppositeR2EquivL2 : R2ᵐᵒᵖ ≃[addIdempSemiring] L2 where
       CompatibleAddIdempSemiring.funMap_mul, Function.comp_apply] <;>
       rcases x 0 with ⟨_ | _⟩ <;> rcases x 1 with ⟨_ | _⟩ <;> rfl
   map_rel' r _ := r.elim
+
 theorem mulOppositeR2EquivL2_def :
     mulOppositeR2EquivL2.toFun = fun x ↦ match x.unop with | .zero => .zero | .one => .one := rfl
+
 @[simp] theorem mulOppositeR2EquivL2_zero : mulOppositeR2EquivL2 (.op .zero) = L2.zero := rfl
+
 @[simp] theorem mulOppositeR2EquivL2_one : mulOppositeR2EquivL2 (.op .one) = L2.one := rfl
+
 @[simp] theorem mulOppositeR2EquivL2_symm_zero : mulOppositeR2EquivL2.symm .zero = .op .zero := rfl
+
 @[simp] theorem mulOppositeR2EquivL2_symm_one : mulOppositeR2EquivL2.symm .one = .op .one := rfl
 end TwoElementInstances
 
@@ -472,35 +551,46 @@ theorem satisfiesEquation_D2_iff_forall_vars {α : Type*} [DecidableEq α]
 
 /-- Relative equational axiom `{x y ≈ x}` for `L2`. -/
 def l2RelAxioms : Finset addIdempSemiring.FinEquation := {⟨2, mulTerm (.var 0) (.var 1), .var 0⟩}
+
 theorem l2RelAxioms_def : l2RelAxioms = {⟨2, mulTerm (.var 0) (.var 1), .var 0⟩} := rfl
+
 /-- Relative equational axiom `{x y ≈ y}` for `R2`. -/
 def r2RelAxioms : Finset addIdempSemiring.FinEquation := {⟨2, mulTerm (.var 0) (.var 1), .var 1⟩}
+
 theorem r2RelAxioms_def : r2RelAxioms = {⟨2, mulTerm (.var 0) (.var 1), .var 1⟩} := rfl
+
 /-- Relative equational axiom `{x y ≈ x + y}` for `M2`. -/
 def m2RelAxioms : Finset addIdempSemiring.FinEquation :=
   {⟨2, mulTerm (.var 0) (.var 1), addTerm (.var 0) (.var 1)⟩}
+
 theorem m2RelAxioms_def :
     m2RelAxioms = {⟨2, mulTerm (.var 0) (.var 1), addTerm (.var 0) (.var 1)⟩} := rfl
+
 /-- Relative equational axioms `{x y ≈ y x, x² ≈ x, x + x y ≈ x}` for `D2`. -/
 def d2RelAxioms : Finset addIdempSemiring.FinEquation :=
   {⟨2, mulTerm (.var 0) (.var 1), mulTerm (.var 1) (.var 0)⟩,
    ⟨1, mulTerm (.var 0) (.var 0), .var 0⟩,
    ⟨2, addTerm (.var 0) (mulTerm (.var 0) (.var 1)), .var 0⟩}
+
 theorem d2RelAxioms_def : d2RelAxioms =
     {⟨2, mulTerm (.var 0) (.var 1), mulTerm (.var 1) (.var 0)⟩,
      ⟨1, mulTerm (.var 0) (.var 0), .var 0⟩,
      ⟨2, addTerm (.var 0) (mulTerm (.var 0) (.var 1)), .var 0⟩} := rfl
+
 /-- Relative equational axioms `{x₁ x₂ ≈ y₁ y₂, x² ≈ x² + x}` for `T2`. -/
 def t2RelAxioms : Finset addIdempSemiring.FinEquation :=
   {⟨4, mulTerm (.var 0) (.var 1), mulTerm (.var 2) (.var 3)⟩,
    ⟨1, mulTerm (.var 0) (.var 0), addTerm (mulTerm (.var 0) (.var 0)) (.var 0)⟩}
+
 theorem t2RelAxioms_def : t2RelAxioms =
     {⟨4, mulTerm (.var 0) (.var 1), mulTerm (.var 2) (.var 3)⟩,
      ⟨1, mulTerm (.var 0) (.var 0), addTerm (mulTerm (.var 0) (.var 0)) (.var 0)⟩} := rfl
+
 /-- Relative equational axioms `{x₁ x₂ ≈ y₁ y₂, x ≈ x² + x}` for `N2`. -/
 def n2RelAxioms : Finset addIdempSemiring.FinEquation :=
   {⟨4, mulTerm (.var 0) (.var 1), mulTerm (.var 2) (.var 3)⟩,
    ⟨1, .var 0, addTerm (mulTerm (.var 0) (.var 0)) (.var 0)⟩}
+
 theorem n2RelAxioms_def : n2RelAxioms =
     {⟨4, mulTerm (.var 0) (.var 1), mulTerm (.var 2) (.var 3)⟩,
      ⟨1, .var 0, addTerm (mulTerm (.var 0) (.var 0)) (.var 0)⟩} := rfl
@@ -774,6 +864,7 @@ section Witnesses
 
 /-- Positive witness for `IsAbsorbingTop` on a nontrivial carrier (`M2.one`). -/
 theorem isAbsorbingTop_M2_one : IsAbsorbingTop M2.one := by simp
+
 /-- Negative witness for `IsAbsorbingTop` on a nontrivial carrier (`M2.zero`). -/
 theorem not_isAbsorbingTop_M2_zero : ¬ IsAbsorbingTop M2.zero := fun h ↦ by cases h.add_top M2.one
 

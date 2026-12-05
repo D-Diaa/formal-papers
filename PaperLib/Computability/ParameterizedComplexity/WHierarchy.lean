@@ -506,12 +506,16 @@ lemma encodeBoolGate_def (g : BoolGate) :
 
 /-- `encodeBoolGate` on `.const false`. -/
 @[simp] lemma encodeBoolGate_const_false : encodeBoolGate (.const false) = [0] := by rfl
+
 /-- `encodeBoolGate` on `.const true`. -/
 @[simp] lemma encodeBoolGate_const_true : encodeBoolGate (.const true) = [1] := by rfl
+
 /-- `encodeBoolGate` on `.input i`. -/
 @[simp] lemma encodeBoolGate_input (i : ℕ) : encodeBoolGate (.input i) = [2, i] := by rfl
+
 /-- `encodeBoolGate` on `.not g`. -/
 @[simp] lemma encodeBoolGate_not (g : ℕ) : encodeBoolGate (.not g) = [3, g] := by rfl
+
 /-- `encodeBoolGate` on `.and2 g₁ g₂`. -/
 @[simp] lemma encodeBoolGate_and2 (g₁ g₂ : ℕ) :
     encodeBoolGate (.and2 g₁ g₂) = [4, g₁, g₂] := by rfl

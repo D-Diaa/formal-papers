@@ -37,12 +37,15 @@ namespace MatrixLogic
 
 @[simp] private theorem term_var_subst {L : Language.{u, v}} {α β : Type*}
     (x : α) (σ : α → L.Term β) : (Term.var x).subst σ = σ x := rfl
+
 private theorem func0_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 0)
     (ts : Fin 0 → L.Term P) : Term.func f ts = Term.func f ![] :=
   congrArg (Term.func f) (Matrix.empty_eq ts)
+
 private theorem func1_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 1)
     (ts : Fin 1 → L.Term P) : Term.func f ts = Term.func f ![ts 0] :=
   congrArg (Term.func f) (funext (Fin.forall_fin_one.mpr rfl))
+
 private theorem func2_eq {L : Language.{u, v}} {P : Type*} (f : L.Functions 2)
     (ts : Fin 2 → L.Term P) : Term.func f ts = Term.func f ![ts 0, ts 1] :=
   congrArg (Term.func f) (funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩))
@@ -100,44 +103,57 @@ variable (p q : P)
 /-- Implication rule 1: `{q} ▷ {p ⇒ q}`. -/
 @[expose] def ppSixResImpRule1 : SetSetRule ppImpLang P :=
   ⟨{Term.var q}, {ppImpImp (Term.var p) (Term.var q)}⟩
+
 /-- Implication rule 2: `{p, p ⇒ q} ▷ {q}`. -/
 @[expose] def ppSixResImpRule2 : SetSetRule ppImpLang P :=
   ⟨{Term.var p, ppImpImp (Term.var p) (Term.var q)}, {Term.var q}⟩
+
 /-- Implication rule 3: `{◦p} ▷ {p, p ⇒ q}`. -/
 @[expose] def ppSixResImpRule3 : SetSetRule ppImpLang P :=
   ⟨{ppImpCons (Term.var p)}, {Term.var p, ppImpImp (Term.var p) (Term.var q)}⟩
+
 /-- Implication rule 4: `∅ ▷ {p, ◦q, p ⇒ q}`. -/
 @[expose] def ppSixResImpRule4 : SetSetRule ppImpLang P :=
   ⟨∅, {Term.var p, ppImpCons (Term.var q), ppImpImp (Term.var p) (Term.var q)}⟩
+
 /-- Implication rule 5: `{~(p ⇒ q)} ▷ {~q}`. -/
 @[expose] def ppSixResImpRule5 : SetSetRule ppImpLang P :=
   ⟨{ppImpNeg (ppImpImp (Term.var p) (Term.var q))}, {ppImpNeg (Term.var q)}⟩
+
 /-- Implication rule 6: `{~q} ▷ {~p, ~(p ⇒ q)}`. -/
 @[expose] def ppSixResImpRule6 : SetSetRule ppImpLang P :=
   ⟨{ppImpNeg (Term.var q)}, {ppImpNeg (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q))}⟩
+
 /-- Implication rule 7: `{~p, ~(p ⇒ q)} ▷ {◦q}`. -/
 @[expose] def ppSixResImpRule7 : SetSetRule ppImpLang P :=
   ⟨{ppImpNeg (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q))}, {ppImpCons (Term.var q)}⟩
+
 /-- Implication rule 8: `{◦q} ▷ {◦p, q, ~(p ⇒ q)}`. -/
 @[expose] def ppSixResImpRule8 : SetSetRule ppImpLang P := ⟨{ppImpCons (Term.var q)},
   {ppImpCons (Term.var p), Term.var q, ppImpNeg (ppImpImp (Term.var p) (Term.var q))}⟩
+
 /-- Implication rule 9: `{~p, q, ~(p ⇒ q)} ▷ ∅`. -/
 @[expose] def ppSixResImpRule9 : SetSetRule ppImpLang P :=
   ⟨{ppImpNeg (Term.var p), Term.var q, ppImpNeg (ppImpImp (Term.var p) (Term.var q))}, ∅⟩
+
 /-- Implication rule 10: `{◦q} ▷ {◦(p ⇒ q)}`. -/
 @[expose] def ppSixResImpRule10 : SetSetRule ppImpLang P :=
   ⟨{ppImpCons (Term.var q)}, {ppImpCons (ppImpImp (Term.var p) (Term.var q))}⟩
+
 /-- Implication rule 11: `{◦p, ◦(p ⇒ q)} ▷ {~p, ◦q}`. -/
 @[expose] def ppSixResImpRule11 : SetSetRule ppImpLang P :=
   ⟨{ppImpCons (Term.var p), ppImpCons (ppImpImp (Term.var p) (Term.var q))},
     {ppImpNeg (Term.var p), ppImpCons (Term.var q)}⟩
+
 /-- Implication rule 12: `{◦(p ⇒ q)} ▷ {◦q, p ⇒ q}`. -/
 @[expose] def ppSixResImpRule12 : SetSetRule ppImpLang P :=
   ⟨{ppImpCons (ppImpImp (Term.var p) (Term.var q))},
     {ppImpCons (Term.var q), ppImpImp (Term.var p) (Term.var q)}⟩
+
 /-- Implication rule 13: `∅ ▷ {p, ~(p ⇒ q), ◦(p ⇒ q)}`. -/
 @[expose] def ppSixResImpRule13 : SetSetRule ppImpLang P := ⟨∅, {Term.var p,
   ppImpNeg (ppImpImp (Term.var p) (Term.var q)), ppImpCons (ppImpImp (Term.var p) (Term.var q))}⟩
+
 /-- Implication rule 14: `{p ⇒ q} ▷ {◦p, ~(p ⇒ q), ◦(p ⇒ q)}`. -/
 @[expose] def ppSixResImpRule14 : SetSetRule ppImpLang P := ⟨{ppImpImp (Term.var p) (Term.var q)},
   {ppImpCons (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q)),
@@ -145,87 +161,128 @@ variable (p q : P)
 
 theorem ppSixResImpRule1_def :
     ppSixResImpRule1 p q = ⟨{Term.var q}, {ppImpImp (Term.var p) (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule1_premises : (ppSixResImpRule1 p q).premises = {Term.var q} := rfl
+
 @[simp] theorem ppSixResImpRule1_conclusions :
     (ppSixResImpRule1 p q).conclusions = {ppImpImp (Term.var p) (Term.var q)} := rfl
+
 theorem ppSixResImpRule2_def :
     ppSixResImpRule2 p q = ⟨{Term.var p, ppImpImp (Term.var p) (Term.var q)}, {Term.var q}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule2_premises :
     (ppSixResImpRule2 p q).premises = {Term.var p, ppImpImp (Term.var p) (Term.var q)} := rfl
+
 @[simp] theorem ppSixResImpRule2_conclusions :
     (ppSixResImpRule2 p q).conclusions = {Term.var q} := rfl
+
 theorem ppSixResImpRule3_def : ppSixResImpRule3 p q =
     ⟨{ppImpCons (Term.var p)}, {Term.var p, ppImpImp (Term.var p) (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule3_premises :
     (ppSixResImpRule3 p q).premises = {ppImpCons (Term.var p)} := rfl
+
 @[simp] theorem ppSixResImpRule3_conclusions :
     (ppSixResImpRule3 p q).conclusions = {Term.var p, ppImpImp (Term.var p) (Term.var q)} := rfl
+
 theorem ppSixResImpRule4_def : ppSixResImpRule4 p q =
     ⟨∅, {Term.var p, ppImpCons (Term.var q), ppImpImp (Term.var p) (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule4_premises : (ppSixResImpRule4 p q).premises = ∅ := rfl
+
 @[simp] theorem ppSixResImpRule4_conclusions : (ppSixResImpRule4 p q).conclusions =
     {Term.var p, ppImpCons (Term.var q), ppImpImp (Term.var p) (Term.var q)} := rfl
+
 theorem ppSixResImpRule5_def : ppSixResImpRule5 p q =
     ⟨{ppImpNeg (ppImpImp (Term.var p) (Term.var q))}, {ppImpNeg (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule5_premises :
     (ppSixResImpRule5 p q).premises = {ppImpNeg (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 @[simp] theorem ppSixResImpRule5_conclusions :
     (ppSixResImpRule5 p q).conclusions = {ppImpNeg (Term.var q)} := rfl
+
 theorem ppSixResImpRule6_def : ppSixResImpRule6 p q = ⟨{ppImpNeg (Term.var q)},
     {ppImpNeg (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q))}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule6_premises :
     (ppSixResImpRule6 p q).premises = {ppImpNeg (Term.var q)} := rfl
+
 @[simp] theorem ppSixResImpRule6_conclusions : (ppSixResImpRule6 p q).conclusions =
     {ppImpNeg (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 theorem ppSixResImpRule7_def : ppSixResImpRule7 p q = ⟨{ppImpNeg (Term.var p),
     ppImpNeg (ppImpImp (Term.var p) (Term.var q))}, {ppImpCons (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule7_premises : (ppSixResImpRule7 p q).premises =
     {ppImpNeg (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 @[simp] theorem ppSixResImpRule7_conclusions :
     (ppSixResImpRule7 p q).conclusions = {ppImpCons (Term.var q)} := rfl
+
 theorem ppSixResImpRule8_def : ppSixResImpRule8 p q = ⟨{ppImpCons (Term.var q)},
     {ppImpCons (Term.var p), Term.var q, ppImpNeg (ppImpImp (Term.var p) (Term.var q))}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule8_premises :
     (ppSixResImpRule8 p q).premises = {ppImpCons (Term.var q)} := rfl
+
 @[simp] theorem ppSixResImpRule8_conclusions : (ppSixResImpRule8 p q).conclusions =
     {ppImpCons (Term.var p), Term.var q, ppImpNeg (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 theorem ppSixResImpRule9_def : ppSixResImpRule9 p q =
     ⟨{ppImpNeg (Term.var p), Term.var q, ppImpNeg (ppImpImp (Term.var p) (Term.var q))}, ∅⟩ := rfl
+
 @[simp] theorem ppSixResImpRule9_premises : (ppSixResImpRule9 p q).premises =
     {ppImpNeg (Term.var p), Term.var q, ppImpNeg (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 @[simp] theorem ppSixResImpRule9_conclusions : (ppSixResImpRule9 p q).conclusions = ∅ := rfl
+
 theorem ppSixResImpRule10_def : ppSixResImpRule10 p q =
     ⟨{ppImpCons (Term.var q)}, {ppImpCons (ppImpImp (Term.var p) (Term.var q))}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule10_premises :
     (ppSixResImpRule10 p q).premises = {ppImpCons (Term.var q)} := rfl
+
 @[simp] theorem ppSixResImpRule10_conclusions :
     (ppSixResImpRule10 p q).conclusions = {ppImpCons (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 theorem ppSixResImpRule11_def : ppSixResImpRule11 p q =
     ⟨{ppImpCons (Term.var p), ppImpCons (ppImpImp (Term.var p) (Term.var q))},
       {ppImpNeg (Term.var p), ppImpCons (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule11_premises : (ppSixResImpRule11 p q).premises =
     {ppImpCons (Term.var p), ppImpCons (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 @[simp] theorem ppSixResImpRule11_conclusions :
     (ppSixResImpRule11 p q).conclusions = {ppImpNeg (Term.var p), ppImpCons (Term.var q)} := rfl
+
 theorem ppSixResImpRule12_def : ppSixResImpRule12 p q =
     ⟨{ppImpCons (ppImpImp (Term.var p) (Term.var q))},
       {ppImpCons (Term.var q), ppImpImp (Term.var p) (Term.var q)}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule12_premises :
     (ppSixResImpRule12 p q).premises = {ppImpCons (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 @[simp] theorem ppSixResImpRule12_conclusions : (ppSixResImpRule12 p q).conclusions =
     {ppImpCons (Term.var q), ppImpImp (Term.var p) (Term.var q)} := rfl
+
 theorem ppSixResImpRule13_def : ppSixResImpRule13 p q = ⟨∅, {Term.var p,
     ppImpNeg (ppImpImp (Term.var p) (Term.var q)),
     ppImpCons (ppImpImp (Term.var p) (Term.var q))}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule13_premises : (ppSixResImpRule13 p q).premises = ∅ := rfl
+
 @[simp] theorem ppSixResImpRule13_conclusions : (ppSixResImpRule13 p q).conclusions =
     {Term.var p, ppImpNeg (ppImpImp (Term.var p) (Term.var q)),
       ppImpCons (ppImpImp (Term.var p) (Term.var q))} := rfl
+
 theorem ppSixResImpRule14_def : ppSixResImpRule14 p q = ⟨{ppImpImp (Term.var p) (Term.var q)},
     {ppImpCons (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q)),
       ppImpCons (ppImpImp (Term.var p) (Term.var q))}⟩ := rfl
+
 @[simp] theorem ppSixResImpRule14_premises :
     (ppSixResImpRule14 p q).premises = {ppImpImp (Term.var p) (Term.var q)} := rfl
+
 @[simp] theorem ppSixResImpRule14_conclusions : (ppSixResImpRule14 p q).conclusions =
     {ppImpCons (Term.var p), ppImpNeg (ppImpImp (Term.var p) (Term.var q)),
       ppImpCons (ppImpImp (Term.var p) (Term.var q))} := rfl
@@ -240,6 +297,7 @@ with `ppSixResImpRule1`..`ppSixResImpRule14`. -/
      ppSixResImpRule5 p q, ppSixResImpRule6 p q, ppSixResImpRule7 p q, ppSixResImpRule8 p q,
      ppSixResImpRule9 p q, ppSixResImpRule10 p q, ppSixResImpRule11 p q,
      ppSixResImpRule12 p q, ppSixResImpRule13 p q, ppSixResImpRule14 p q}
+
 /-- Definitional expansion of `ppSixResImpUpsetBCalc`. -/
 theorem ppSixResImpUpsetBCalc_def (p q : P) : ppSixResImpUpsetBCalc p q =
     ⟨(SetSetRule.mapLanguage ppToPPImp '' (ppCalc p q).schemas) ∪
@@ -247,6 +305,7 @@ theorem ppSixResImpUpsetBCalc_def (p q : P) : ppSixResImpUpsetBCalc p q =
        ppSixResImpRule5 p q, ppSixResImpRule6 p q, ppSixResImpRule7 p q, ppSixResImpRule8 p q,
        ppSixResImpRule9 p q, ppSixResImpRule10 p q, ppSixResImpRule11 p q,
        ppSixResImpRule12 p q, ppSixResImpRule13 p q, ppSixResImpRule14 p q}⟩ := rfl
+
 @[simp] theorem ppSixResImpUpsetBCalc_schemas (p q : P) : (ppSixResImpUpsetBCalc p q).schemas =
     (SetSetRule.mapLanguage ppToPPImp '' (ppCalc p q).schemas) ∪
       {ppSixResImpRule1 p q, ppSixResImpRule2 p q, ppSixResImpRule3 p q, ppSixResImpRule4 p q,
@@ -264,6 +323,7 @@ theorem ppSixResImpUpsetBCalc_isFinitary (p q : P) : (ppSixResImpUpsetBCalc p q)
       rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨by simp, by simp⟩
 
 private def isPPSixDesigB : ParadefiniteSix → Bool | .b | .t | .et => true | _ => false
+
 private theorem mem_upsetB_eq_bool (x : ParadefiniteSix) :
     x ∈ ParadefiniteSix.upsetB ↔ isPPSixDesigB x = true := by
   rw [ParadefiniteSix.mem_upsetB_iff]; cases x <;> decide
@@ -304,6 +364,7 @@ private theorem ppImp_check2 (prem conc : List (ppImpLang.Term (Fin 2)))
     by rw [Term.realize_subst, hsub, ppSixResImpMatrix_designated, mem_upsetB_eq_bool]; exact hδD⟩
 
 private abbrev v0 : ppImpLang.Term (Fin 2) := Term.var 0
+
 private abbrev v1 : ppImpLang.Term (Fin 2) := Term.var 1
 
 /-- `ppSixResImpUpsetBCalc p q` is sound with respect to
@@ -339,16 +400,22 @@ theorem ppSixResImpUpsetBCalc_sound (p q : P) :
         [ppImpCons v0, ppImpNeg (ppImpImp v0 v1), ppImpCons (ppImpImp v0 v1)] (by decide) p q
 
 private noncomputable def propBool (Q : Prop) : Bool := @decide Q (Classical.propDecidable Q)
+
 @[simp] private theorem propBool_eq_true {Q : Prop} : propBool Q = true ↔ Q :=
   @decide_eq_true_iff Q (Classical.propDecidable Q)
+
 @[simp] private theorem propBool_eq_false {Q : Prop} : propBool Q = false ↔ ¬ Q :=
   @decide_eq_false_iff_not Q (Classical.propDecidable Q)
+
 private theorem propBool_congr {Q₁ Q₂ : Prop} (h : Q₁ ↔ Q₂) : propBool Q₁ = propBool Q₂ :=
   propext h ▸ rfl
+
 private theorem propBool_and (A B : Prop) : propBool (A ∧ B) = (propBool A && propBool B) := by
   by_cases ha : A <;> by_cases hb : B <;> simp [ha, hb]
+
 private theorem propBool_or (A B : Prop) : propBool (A ∨ B) = (propBool A || propBool B) := by
   by_cases ha : A <;> by_cases hb : B <;> simp [ha, hb]
+
 private theorem propBool_not (A : Prop) : propBool (¬ A) = !propBool A := by
   rw [Bool.eq_iff_iff, Bool.not_eq_true', propBool_eq_true, propBool_eq_false]
 
@@ -357,49 +424,62 @@ private def decodeSixImp : Bool → Bool → Bool → ParadefiniteSix
   | true, false, false => .t | false, true, false => .f
   | true, true, false => .b  | false, false, false => .n
   | true, true, true => .et  | false, false, true => .ef
+
 private def validTripleImp (a b c : Bool) : Bool := (!c || a || b) && !(c && a && b)
+
 private theorem decodeSixImp_inv (a b c : Bool) (hv : validTripleImp a b c = true) :
     InvolutionLattice.inv (decodeSixImp a b c) = decodeSixImp b a c := by revert a b c; decide
+
 private theorem decodeSixImp_cons (a b c : Bool) (hv : validTripleImp a b c = true) :
     PerfectParadefiniteAlgebra.cons (decodeSixImp a b c) = decodeSixImp c (!c) true := by
   revert a b c; decide
+
 private theorem decodeSixImp_inf (a0 b0 c0 a1 b1 c1 : Bool)
     (hv0 : validTripleImp a0 b0 c0 = true) (hv1 : validTripleImp a1 b1 c1 = true) :
     decodeSixImp a0 b0 c0 ⊓ decodeSixImp a1 b1 c1 =
       decodeSixImp (a0 && a1) (b0 || b1) ((c0 && c1) || (c0 && !a0) || (c1 && !a1)) := by
   revert a0 b0 c0 a1 b1 c1; decide
+
 private theorem decodeSixImp_sup (a0 b0 c0 a1 b1 c1 : Bool)
     (hv0 : validTripleImp a0 b0 c0 = true) (hv1 : validTripleImp a1 b1 c1 = true) :
     decodeSixImp a0 b0 c0 ⊔ decodeSixImp a1 b1 c1 =
       decodeSixImp (a0 || a1) (b0 && b1) ((c0 && c1) || (c0 && a0) || (c1 && a1)) := by
   revert a0 b0 c0 a1 b1 c1; decide
+
 private theorem decodeSixImp_mem_upsetB (a b c : Bool) :
     decodeSixImp a b c ∈ ParadefiniteSix.upsetB ↔ a = true := by
   rw [ParadefiniteSix.mem_upsetB_iff]; revert a b c; decide
+
 private theorem validTriple_of_props {A B C : Prop} (h1 : C → A ∨ B) (h2 : ¬ (C ∧ A ∧ B)) :
     validTripleImp (propBool A) (propBool B) (propBool C) = true := by
   by_cases ha : A <;> by_cases hb : B <;> by_cases hc : C <;>
     simp [validTripleImp, ha, hb, hc] <;> tauto
+
 private theorem validTriple_neg_of_true {a b c : Bool}
     (hv : validTripleImp a b c = true) (hc : c = true) : b = !a := by revert a b c; decide
 
 private theorem pb_or3 {A B C : Prop} (h : A ∨ B ∨ C) :
     (propBool A || propBool B || propBool C) = true := by rcases h with h | h | h <;> simp [h]
+
 private theorem pb_imp {A B : Prop} (h : A → B) : (!propBool A || propBool B) = true := by
   by_cases ha : A <;> simp [ha, h]
+
 private theorem pb_imp2 {A B C : Prop} (h : A → B → C) :
     (!(propBool A && propBool B) || propBool C) = true := by
   by_cases ha : A <;> by_cases hb : B <;> simp [ha, hb, h]
+
 private theorem pb_imp_or2 {A B C : Prop} (h : A → B ∨ C) :
     (!propBool A || propBool B || propBool C) = true := by
   by_cases ha : A
   · rcases h ha with hb | hc; { simp [hb] }; { simp [hc] }
   · simp [propBool_eq_false.mpr ha]
+
 private theorem pb_imp_or3 {A B C D : Prop} (h : A → B ∨ C ∨ D) :
     (!propBool A || propBool B || propBool C || propBool D) = true := by
   by_cases ha : A
   · rcases h ha with hb | hc | hd; { simp [hb] }; { simp [hc] }; { simp [hd] }
   · simp [propBool_eq_false.mpr ha]
+
 private theorem pb_imp2_or2 {A B C D : Prop} (h : A → B → C ∨ D) :
     (!(propBool A && propBool B) || propBool C || propBool D) = true := by
   by_cases ha : A
@@ -407,6 +487,7 @@ private theorem pb_imp2_or2 {A B C D : Prop} (h : A → B → C ∨ D) :
     · rcases h ha hb with hc | hd; { simp [hc] }; { simp [hd] }
     · simp [propBool_eq_false.mpr hb]
   · simp [propBool_eq_false.mpr ha]
+
 private theorem pb_not3 {A B C : Prop} (h : ¬ (A ∧ B ∧ C)) :
     (!(propBool A && propBool B && propBool C)) = true := by
   by_cases ha : A <;> by_cases hb : B <;> by_cases hc : C <;> simp_all
@@ -508,59 +589,77 @@ private theorem bp_c3 {R : SetSetCalculus ppImpLang P} {S : Set (ppImpLang.Term 
 
 private theorem ppRule19_eq :
     (ppRule19 : SetSetRule ppLang P) = ⟨∅, {ppCons ppBot}⟩ := rfl
+
 private theorem ppRule20_eq :
     (ppRule20 : SetSetRule ppLang P) = ⟨∅, {ppCons ppTop}⟩ := rfl
+
 private theorem ppRule21_eq (p : P) :
     (ppRule21 p : SetSetRule ppLang P) = ⟨∅, {ppCons (ppCons (Term.var p))}⟩ := rfl
+
 private theorem ppRule22_eq (p : P) :
     (ppRule22 p : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p)}, {ppCons (ppNeg (Term.var p))}⟩ := rfl
+
 private theorem ppRule23_eq (p : P) :
     (ppRule23 p : SetSetRule ppLang P) =
       ⟨{ppCons (ppNeg (Term.var p))}, {ppCons (Term.var p)}⟩ := rfl
+
 private theorem ppRule24_eq (p : P) :
     (ppRule24 p : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p)}, {Term.var p, ppNeg (Term.var p)}⟩ := rfl
+
 private theorem ppRule25_eq (p : P) :
     (ppRule25 p : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p), Term.var p, ppNeg (Term.var p)}, ∅⟩ := rfl
+
 private theorem ppRule26_eq (p q : P) :
     (ppRule26 p q : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p)}, {ppCons (ppAnd (Term.var p) (Term.var q)), Term.var p}⟩ := rfl
+
 private theorem ppRule27_eq (p q : P) :
     (ppRule27 p q : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var q)}, {ppCons (ppAnd (Term.var p) (Term.var q)), Term.var q}⟩ := rfl
+
 private theorem ppRule28_eq (p q : P) :
     (ppRule28 p q : SetSetRule ppLang P) =
       ⟨{ppCons (ppAnd (Term.var p) (Term.var q)), Term.var q}, {ppCons (Term.var p)}⟩ := rfl
+
 private theorem ppRule29_eq (p q : P) :
     (ppRule29 p q : SetSetRule ppLang P) =
       ⟨{ppCons (ppAnd (Term.var p) (Term.var q)), Term.var p}, {ppCons (Term.var q)}⟩ := rfl
+
 private theorem ppRule30_eq (p q : P) :
     (ppRule30 p q : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p), ppCons (Term.var q)},
         {ppCons (ppAnd (Term.var p) (Term.var q))}⟩ := rfl
+
 private theorem ppRule31_eq (p q : P) :
     (ppRule31 p q : SetSetRule ppLang P) =
       ⟨{ppCons (ppAnd (Term.var p) (Term.var q))},
         {ppCons (Term.var p), ppCons (Term.var q)}⟩ := rfl
+
 private theorem ppRule32_eq (p q : P) :
     (ppRule32 p q : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p), ppCons (Term.var q)},
         {ppCons (ppOr (Term.var p) (Term.var q))}⟩ := rfl
+
 private theorem ppRule33_eq (p q : P) :
     (ppRule33 p q : SetSetRule ppLang P) =
       ⟨{ppCons (ppOr (Term.var p) (Term.var q))},
         {ppCons (Term.var p), ppCons (Term.var q)}⟩ := rfl
+
 private theorem ppRule34_eq (p q : P) :
     (ppRule34 p q : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var p), Term.var p}, {ppCons (ppOr (Term.var p) (Term.var q))}⟩ := rfl
+
 private theorem ppRule35_eq (p q : P) :
     (ppRule35 p q : SetSetRule ppLang P) =
       ⟨{ppCons (Term.var q), Term.var q}, {ppCons (ppOr (Term.var p) (Term.var q))}⟩ := rfl
+
 private theorem ppRule36_eq (p q : P) :
     (ppRule36 p q : SetSetRule ppLang P) =
       ⟨{ppCons (ppOr (Term.var p) (Term.var q))}, {ppCons (Term.var p), Term.var q}⟩ := rfl
+
 private theorem ppRule37_eq (p q : P) :
     (ppRule37 p q : SetSetRule ppLang P) =
       ⟨{ppCons (ppOr (Term.var p) (Term.var q))}, {ppCons (Term.var q), Term.var p}⟩ := rfl

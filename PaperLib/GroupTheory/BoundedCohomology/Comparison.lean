@@ -47,6 +47,7 @@ variable {k G V : Type u} [NormedCommRing k] [Group G]
 noncomputable def boundedCochainInclusion (ρ : Representation k G V) (n : ℕ) :
     ℓ^∞(Fin n → G, V) →ₗ[k] (inhomogeneousCochains (Rep.of ρ)).X n :=
   { toFun := fun c g ↦ c g, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Definitional unfolding of `boundedCochainInclusion`. -/
 theorem boundedCochainInclusion_def (ρ : Representation k G V) (n : ℕ) (c : ℓ^∞(Fin n → G, V)) :
     boundedCochainInclusion ρ n c = (c : (Fin n → G) → V) := rfl
@@ -54,12 +55,14 @@ theorem boundedCochainInclusion_def (ρ : Representation k G V) (n : ℕ) (c : �
 /-- Pointwise evaluation of `boundedCochainInclusion ρ n c` at `g`. -/
 @[simp, grind =] theorem boundedCochainInclusion_apply (ρ : Representation k G V) (n : ℕ)
     (c : ℓ^∞(Fin n → G, V)) (g : Fin n → G) : boundedCochainInclusion ρ n c g = c g := rfl
+
 /-- `boundedCochainInclusion` commutes with the bounded and ordinary inhomogeneous differentials. -/
 theorem inhomogeneousCochains_d_boundedCochainInclusion (ρ : Representation k G V) [ρ.IsIsometric]
     (n : ℕ) (c : ℓ^∞(Fin n → G, V)) :
     (inhomogeneousCochains.d (Rep.of ρ) n).hom (boundedCochainInclusion ρ n c) =
       boundedCochainInclusion ρ (n + 1) (boundedD ρ n c) :=
   (coe_boundedD_eq_inhomogeneousCochains_d ρ n c).symm
+
 /-- Every bounded `n`-cocycle maps into the kernel of `inhomogeneousCochains.d`. -/
 theorem inhomogeneousCochains_d_boundedCocycles (ρ : Representation k G V) [ρ.IsIsometric]
     (n : ℕ) (z : boundedCocycles ρ n) :
@@ -178,9 +181,11 @@ noncomputable def comparisonMapZeroLinearEquiv (ρ : Representation k G V) [ρ.I
     [ρ.IsIsometric] (x : groupCohomology (Rep.of ρ) 0) :
     (comparisonMapZeroLinearEquiv ρ).symm x =
       (boundedH0LinearEquiv ρ).symm ((H0Iso (Rep.of ρ)).hom x) := rfl
+
 /-- In degree `0`, `comparisonMap ρ 0 : H_b^0(G; V) → H^0(G, V)` is bijective. -/
 theorem comparisonMap_zero_bijective (ρ : Representation k G V) [ρ.IsIsometric] :
     Function.Bijective (comparisonMap ρ 0) := (comparisonMapZeroLinearEquiv ρ).bijective
+
 /-- Kernel characterization of `comparisonMap ρ 2` via ordinary `1`-cochain primitives. -/
 theorem comparisonMap_two_boundedCohomologyπ_eq_zero_iff (ρ : Representation k G V)
     [ρ.IsIsometric] (z : boundedCocycles ρ 2) :
@@ -209,10 +214,12 @@ noncomputable abbrev comparisonMapZeroTrivialLinearEquiv :
     BoundedCohomology (Representation.trivial ℝ G ℝ) 0 ≃ₗ[ℝ]
       groupCohomology (Rep.of (Representation.trivial ℝ G ℝ)) 0 :=
   comparisonMapZeroLinearEquiv (Representation.trivial ℝ G ℝ)
+
 /-- In degree `0` with trivial real coefficients, `comparisonMap` is bijective. -/
 theorem comparisonMap_zero_trivial_bijective :
     Function.Bijective (comparisonMap (Representation.trivial ℝ G ℝ) 0) :=
   comparisonMap_zero_bijective (Representation.trivial ℝ G ℝ)
+
 /-- In degree `1` with trivial real coefficients, `H_b^1(G; ℝ) = 0`, so `comp^1 = 0`. -/
 @[simp] theorem comparisonMap_one_trivial : comparisonMap (Representation.trivial ℝ G ℝ) 1 = 0 :=
   LinearMap.ext fun α ↦ by rw [Subsingleton.elim α 0, map_zero, LinearMap.zero_apply]
@@ -229,12 +236,14 @@ theorem norm_quasimorphismCoboundaryFun_le {f : G → ℝ} (hf : Group.IsQuasimo
   rw [Real.norm_eq_abs, show f (g 1) - f (g 0 * g 1) + f (g 0) =
     -(f (g 0 * g 1) - f (g 0) - f (g 1)) by ring, abs_neg]
   exact hf.abs_map_mul_sub_le (g 0) (g 1)
+
 /-- Ordinary `1`-coboundary `(d^1 f)(g_0, g_1) = f(g_1) - f(g_0 g_1) + f(g_0)` in `C_b^2(G; ℝ)`. -/
 noncomputable def quasimorphismCoboundary (f : Group.quasimorphismSubmodule G) :
     ℓ^∞(Fin 2 → G, ℝ) :=
   BoundedCochain.ofBound (fun g ↦ f.1 (g 1) - f.1 (g 0 * g 1) + f.1 (g 0))
     (Group.quasimorphismDefect f.1) (Group.quasimorphismDefect_nonneg f.1)
     (norm_quasimorphismCoboundaryFun_le f.2)
+
 /-- Definitional unfolding of the underlying function of `quasimorphismCoboundary f`. -/
 theorem quasimorphismCoboundary_def (f : Group.quasimorphismSubmodule G) :
     (quasimorphismCoboundary f : (Fin 2 → G) → ℝ) =
@@ -256,6 +265,7 @@ theorem quasimorphismCoboundary_def (f : Group.quasimorphismSubmodule G) :
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hle
   rwa [show |f.1 (x * y) - f.1 x - f.1 y| = |f.1 y - f.1 (x * y) + f.1 x| by
     rw [← abs_neg]; congr 1; ring]
+
 /-- Every `quasimorphismCoboundary f` is a bounded `2`-cocycle for the trivial real action. -/
 theorem quasimorphismCoboundary_mem_boundedCocycles (f : Group.quasimorphismSubmodule G) :
     quasimorphismCoboundary f ∈ boundedCocycles (Representation.trivial ℝ G ℝ) 2 := by
@@ -395,6 +405,7 @@ theorem range_addHomToHQM_eq_ker_hqmDefectMap :
 /-- `Function.Exact` form of exactness at `HQM(G)`. -/
 theorem exact_addHomToHQM_hqmDefectMap : Function.Exact (addHomToHQM G) (hqmDefectMap G) :=
   LinearMap.exact_iff.mpr range_addHomToHQM_eq_ker_hqmDefectMap.symm
+
 /-- Upper Gromov seminorm bound `‖δ_hqm(φ)‖_∞ ≤ def(φ)` for all `φ ∈ HQM(G)`. -/
 theorem gromovSeminorm_hqmDefectMap_le (φ : Group.homogeneousQuasimorphismSubmodule G) :
     gromovSeminorm (hqmDefectMap G φ) ≤ Group.quasimorphismDefect φ.1 :=
@@ -546,20 +557,24 @@ theorem half_le_gromovSeminorm_hqmDefectMap_brooksPair {a b : α} (hab : a ≠ b
     (1 / 2 : ℝ) ≤ gromovSeminorm (hqmDefectMap (FreeGroup α) (brooksPairHQM a b)) := by
   linarith [one_le_quasimorphismDefect_brooksPairHQM hab,
     half_defect_le_gromovSeminorm_hqmDefectMap (brooksPairHQM a b)]
+
 /-- For `a ≠ b`, `δ_hqm(H̄_{a b}) ≠ 0` in `H_b^2(FreeGroup α; ℝ)`. -/
 theorem hqmDefectMap_brooksPair_ne_zero {a b : α} (hab : a ≠ b) :
     hqmDefectMap (FreeGroup α) (brooksPairHQM a b) ≠ 0 := fun h0 ↦ by
   have hle := half_le_gromovSeminorm_hqmDefectMap_brooksPair hab
   rw [h0, gromovSeminorm_zero] at hle; norm_num at hle
+
 /-- Whenever `α` is nontrivial, `H_b^2(FreeGroup α; ℝ)` is nontrivial. -/
 theorem nontrivial_boundedCohomology_two_freeGroup [Nontrivial α] :
     Nontrivial (BoundedCohomology (Representation.trivial ℝ (FreeGroup α) ℝ) 2) :=
   let ⟨a, b, hab⟩ := exists_pair_ne α
   ⟨hqmDefectMap (FreeGroup α) (brooksPairHQM a b), 0, hqmDefectMap_brooksPair_ne_zero hab⟩
+
 /-- Nontriviality instance on `H_b^2(FreeGroup α; ℝ)` for `[Nontrivial α]`. -/
 instance instNontrivialBoundedCohomologyTwoFreeGroup [Nontrivial α] :
     Nontrivial (BoundedCohomology (Representation.trivial ℝ (FreeGroup α) ℝ) 2) :=
   nontrivial_boundedCohomology_two_freeGroup
+
 /-- For `β : Type` and `a ≠ b`, `δ_hqm(H̄_{a b})` lies in `ker(comp^2)` and is nonzero. -/
 theorem hqmDefectMap_brooksPair_mem_ker_comparisonMap {β : Type} {a b : β} (hab : a ≠ b) :
     hqmDefectMap (FreeGroup β) (brooksPairHQM a b) ∈
@@ -582,6 +597,7 @@ noncomputable def sliceToBCF {n : ℕ} (y : Fin n → G) :
     (fun g ↦ lp.norm_apply_le_norm ENNReal.top_ne_zero c (Fin.snoc y g))
   map_add' _ _ := by ext g; simp
   map_smul' _ _ := by ext g; simp
+
 /-- Pointwise evaluation of `sliceToBCF y c` at `g` returns `c (Fin.snoc y g)`. -/
 @[simp, grind =] theorem sliceToBCF_apply {n : ℕ} (y : Fin n → G)
     (c : ℓ^∞(Fin (n + 1) → G, ℝ)) (g : G) : sliceToBCF y c g = c (Fin.snoc y g) := by
@@ -641,6 +657,7 @@ theorem meanContractingHomotopy_def (m : TauCeti.Mean G) (n : ℕ) (c : ℓ^∞(
 theorem norm_meanContractingHomotopy_le (m : TauCeti.Mean G) (n : ℕ)
     (c : ℓ^∞(Fin (n + 1) → G, ℝ)) : ‖meanContractingHomotopy m n c‖ ≤ ‖c‖ :=
   BoundedCochain.norm_ofBound_le _ _ (norm_nonneg c) (fun y ↦ norm_mean_sliceToUCB_le m y c)
+
 /-- In degree `0` with trivial real action, `h_0(d_b^0 v) = 0`. -/
 @[simp] theorem meanContractingHomotopy_boundedD_zero (m : TauCeti.Mean G)
     (v : ℓ^∞(Fin 0 → G, ℝ)) :
@@ -727,6 +744,7 @@ theorem norm_invMeanContractingHomotopy_le (m : TauCeti.Mean G) (n : ℕ)
     (v : ℓ^∞(Fin 0 → G, ℝ)) :
     invMeanContractingHomotopy m 0 (boundedD (Representation.trivial ℝ G ℝ) 0 v) = 0 :=
   meanContractingHomotopy_boundedD_zero _ v
+
 /-- Contracting homotopy identity for every right-invariant mean `m` via inversion. -/
 theorem invMeanContractingHomotopy_boundedD_sub {m : TauCeti.Mean G} (hm : m.IsRightInvariant)
     (n : ℕ) (c : ℓ^∞(Fin (n + 1) → G, ℝ)) :
@@ -937,6 +955,7 @@ theorem boundedCoboundaries_succ_eq_boundedCocycles_of_amenable (n : ℕ) :
       boundedCocycles (Representation.trivial ℝ G ℝ) (n + 1) :=
   le_antisymm (boundedCoboundaries_le_boundedCocycles _ (n + 1)) fun _ hz ↦
     let ⟨b, hb, _⟩ := exists_boundedD_succ_eq_and_norm_le_of_amenable n hz; ⟨b, hb⟩
+
 /-- On a discrete amenable group, `B_b^n(G; ℝ) = Z_b^n(G; ℝ)` for every `n ≥ 1`. -/
 theorem boundedCoboundaries_eq_boundedCocycles_of_amenable {n : ℕ} (hn : 1 ≤ n) :
     boundedCoboundaries (Representation.trivial ℝ G ℝ) n =
@@ -944,6 +963,7 @@ theorem boundedCoboundaries_eq_boundedCocycles_of_amenable {n : ℕ} (hn : 1 ≤
   cases n with
   | zero => omega
   | succ m => exact boundedCoboundaries_succ_eq_boundedCocycles_of_amenable m
+
 /-- Johnson–Trauber–Gromov vanishing: `H_b^{n+1}(G; ℝ)` is a subsingleton for amenable `G`. -/
 instance instSubsingletonBoundedCohomologySuccOfAmenable (n : ℕ) :
     Subsingleton (BoundedCohomology (Representation.trivial ℝ G ℝ) (n + 1)) := by
@@ -953,10 +973,12 @@ instance instSubsingletonBoundedCohomologySuccOfAmenable (n : ℕ) :
     rw [boundedCohomologyπ_eq_zero_iff, boundedCoboundaries_succ_eq_boundedCocycles_of_amenable]
     exact z.2
   exact (hzero α).trans (hzero β).symm
+
 /-- Every class in `H_b^n(G; ℝ)` (`1 ≤ n`) on a discrete amenable group `G` vanishes. -/
 theorem boundedCohomology_eq_zero_of_amenable {n : ℕ} (hn : 1 ≤ n)
     (α : BoundedCohomology (Representation.trivial ℝ G ℝ) n) : α = 0 := by
   cases n with | zero => omega | succ _ => exact Subsingleton.elim α 0
+
 /-- On a discrete amenable group `G`, `addHomToHQM G : Hom(G, ℝ) → HQM(G)` is surjective. -/
 theorem addHomToHQM_surjective_of_amenable : Function.Surjective (addHomToHQM G) := fun φ ↦ by
   rw [← LinearMap.mem_range, range_addHomToHQM_eq_ker_hqmDefectMap, LinearMap.mem_ker]
@@ -985,10 +1007,12 @@ theorem IsHomogeneousQuasimorphism.map_mul_of_amenable {φ : G → ℝ}
   obtain ⟨ψ, hψ⟩ := groupCohomology.addHomToHQM_surjective_of_amenable ⟨φ, hφ⟩
   have hφ_eq : φ = fun g ↦ ψ (Additive.ofMul g) := (congr_arg Subtype.val hψ).symm
   rw [hφ_eq]; simp [ofMul_mul]
+
 /-- Every homogeneous quasimorphism on a discrete amenable group has defect `0`. -/
 theorem IsHomogeneousQuasimorphism.quasimorphismDefect_eq_zero_of_amenable {φ : G → ℝ}
     (hφ : IsHomogeneousQuasimorphism φ) : quasimorphismDefect φ = 0 :=
   hφ.1.quasimorphismDefect_eq_zero_iff.mpr hφ.map_mul_of_amenable
+
 /-- For any quasimorphism `f` on discrete amenable `G`, `homogenizeQuasimorphism f` is additive. -/
 theorem IsQuasimorphism.map_mul_homogenizeQuasimorphism_of_amenable {f : G → ℝ}
     (hf : IsQuasimorphism f) (x y : G) :

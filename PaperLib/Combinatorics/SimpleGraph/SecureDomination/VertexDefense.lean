@@ -850,9 +850,13 @@ end IndependenceAndMultipartite
 section Witnesses
 
 private lemma cycleGraph_five_adj_01 : (cycleGraph 5).Adj 0 1 := by decide
+
 private lemma cycleGraph_five_adj_04 : (cycleGraph 5).Adj 0 4 := by decide
+
 private lemma cycleGraph_five_adj_12 : (cycleGraph 5).Adj 1 2 := by decide
+
 private lemma cycleGraph_five_adj_23 : (cycleGraph 5).Adj 2 3 := by decide
+
 private lemma cycleGraph_five_adj_34 : (cycleGraph 5).Adj 3 4 := by decide
 
 private lemma isDominatingSet_cycleGraph_five_013 :

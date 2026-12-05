@@ -403,6 +403,7 @@ theorem isNoFillILU_def (A L U : Matrix I I R) :
         (∀ i j, j < i → A i j = 0 → L i j = 0) ∧
         (∀ i j, i ≤ j → A i j = 0 → U i j = 0) ∧
         (∀ i j, A i j ≠ 0 → (L * U) i j = A i j) := by rfl
+
 /-- Simplification characterization of `Matrix.IsNoFillILU`. -/
 @[simp, grind =] theorem isNoFillILU_iff {A L U : Matrix I I R} :
     A.IsNoFillILU L U ↔
@@ -410,9 +411,11 @@ theorem isNoFillILU_def (A L U : Matrix I I R) :
         (∀ i j, j < i → A i j = 0 → L i j = 0) ∧
         (∀ i j, i ≤ j → A i j = 0 → U i j = 0) ∧
         (∀ i j, A i j ≠ 0 → (L * U) i j = A i j) := by rfl
+
 /-- The `ILU(0)` defect matrix `A - L * U` vanishes on every nonzero entry of `A`. -/
 theorem IsNoFillILU.sub_mul_apply_eq_zero {A L U : Matrix I I R} (h : A.IsNoFillILU L U)
     {i j : I} (hij : A i j ≠ 0) : (A - L * U) i j = 0 := by simp [h.2.2.2.2.2 i j hij]
+
 /-- Exactness criterion for `ILU(0)`: `A = L * U` if and only if no fill-in occurs outside the
 sparsity pattern of `A`. -/
 theorem IsNoFillILU.eq_mul_iff {A L U : Matrix I I R} (h : A.IsNoFillILU L U) :
@@ -421,24 +424,29 @@ theorem IsNoFillILU.eq_mul_iff {A L U : Matrix I I R} (h : A.IsNoFillILU L U) :
   ext i j; by_cases hij : A i j = 0
   · rw [hij, hfill i j hij]
   · exact (h.2.2.2.2.2 i j hij).symm
+
 /-- Defect vanishing criterion for `ILU(0)`: `A - L * U = 0` iff `(L * U) i j = 0` on every zero
 entry of `A`. -/
 theorem IsNoFillILU.sub_mul_eq_zero_iff {A L U : Matrix I I R} (h : A.IsNoFillILU L U) :
     A - L * U = 0 ↔ ∀ i j, A i j = 0 → (L * U) i j = 0 := by rw [sub_eq_zero, h.eq_mul_iff]
+
 /-- **Determinant formula for `ILU(0)`**: since `L` is unit lower triangular and `U` is upper
 triangular, `(L * U).det = ∏ i, U i i`. -/
 theorem IsNoFillILU.det_mul {A L U : Matrix I I R} (h : A.IsNoFillILU L U) :
     (L * U).det = ∏ i : I, U i i := by
   rw [Matrix.det_mul, det_of_isLowerTriangular L h.1, det_of_isUpperTriangular h.2.1,
     Finset.prod_eq_one fun i _ ↦ h.2.2.1 i, one_mul]
+
 /-- **Invertibility criterion for `ILU(0)`**: `L * U` is a unit if and only if every diagonal
 pivot `U i i` is a unit. -/
 theorem IsNoFillILU.isUnit_mul_iff {A L U : Matrix I I R} (h : A.IsNoFillILU L U) :
     IsUnit (L * U) ↔ ∀ i : I, IsUnit (U i i) := by
   rw [(L * U).isUnit_iff_isUnit_det, h.det_mul, IsUnit.prod_iff]; simp
+
 /-- If a diagonal entry `A i i = 0`, then the corresponding `ILU(0)` pivot `U i i` vanishes. -/
 theorem IsNoFillILU.diag_eq_zero_of_diag_eq_zero {A L U : Matrix I I R} (h : A.IsNoFillILU L U)
     {i : I} (hi : A i i = 0) : U i i = 0 := h.2.2.2.2.1 i i le_rfl hi
+
 /-- If any diagonal entry of `A` vanishes, then the `ILU(0)` preconditioner `L * U` has
 determinant zero. -/
 theorem IsNoFillILU.det_mul_eq_zero_of_diag_eq_zero {A L U : Matrix I I R} (h : A.IsNoFillILU L U)
@@ -521,22 +529,28 @@ variable {I J R : Type*} [Fintype I] [Semiring R]
 /-- The Petrov–Galerkin two-grid AMG coarse-grid operator `A_c = R_op * A * P`. -/
 def amgCoarseMatrix (R_op : Matrix J I R) (A : Matrix I I R) (P : Matrix I J R) : Matrix J J R :=
   R_op * A * P
+
 /-- Definitional expansion of `Matrix.amgCoarseMatrix`. -/
 theorem amgCoarseMatrix_def (R_op : Matrix J I R) (A : Matrix I I R) (P : Matrix I J R) :
     amgCoarseMatrix R_op A P = R_op * A * P := by rfl
+
 /-- The coarse-grid operator vanishes when the restriction operator is `0`. -/
 @[simp, grind =] theorem amgCoarseMatrix_zero_left (A : Matrix I I R) (P : Matrix I J R) :
     amgCoarseMatrix (0 : Matrix J I R) A P = 0 := by simp [amgCoarseMatrix_def]
+
 /-- The coarse-grid operator vanishes when the fine-grid matrix is `0`. -/
 @[simp, grind =] theorem amgCoarseMatrix_zero_mid (R_op : Matrix J I R) (P : Matrix I J R) :
     amgCoarseMatrix R_op (0 : Matrix I I R) P = 0 := by simp [amgCoarseMatrix_def]
+
 /-- The coarse-grid operator vanishes when the prolongation operator is `0`. -/
 @[simp, grind =] theorem amgCoarseMatrix_zero_right (R_op : Matrix J I R) (A : Matrix I I R) :
     amgCoarseMatrix R_op A (0 : Matrix I J R) = 0 := by simp [amgCoarseMatrix_def]
+
 /-- For fine-grid operator `1`, the coarse-grid operator equals `R_op * P`. -/
 @[simp, grind =] theorem amgCoarseMatrix_one_mid [DecidableEq I] (R_op : Matrix J I R)
     (P : Matrix I J R) : amgCoarseMatrix R_op (1 : Matrix I I R) P = R_op * P := by
   simp [amgCoarseMatrix_def]
+
 /-- With identity restriction and prolongation on `I`, the coarse-grid operator recovers `A`. -/
 @[simp, grind =] theorem amgCoarseMatrix_one_left_right [DecidableEq I] (A : Matrix I I R) :
     amgCoarseMatrix (1 : Matrix I I R) A 1 = A := by simp [amgCoarseMatrix_def]
@@ -567,12 +581,15 @@ variable {I J R : Type*} [Fintype I] [Fintype J] [DecidableEq J] [CommRing R]
 `C = P * (amgCoarseMatrix R_op A P)⁻¹ * R_op`. -/
 noncomputable def amgCoarseCorrection (R_op : Matrix J I R) (A : Matrix I I R)
     (P : Matrix I J R) : Matrix I I R := P * (amgCoarseMatrix R_op A P)⁻¹ * R_op
+
 /-- Definitional expansion of `Matrix.amgCoarseCorrection`. -/
 theorem amgCoarseCorrection_def (R_op : Matrix J I R) (A : Matrix I I R) (P : Matrix I J R) :
     amgCoarseCorrection R_op A P = P * (amgCoarseMatrix R_op A P)⁻¹ * R_op := by rfl
+
 /-- The coarse-grid correction operator vanishes when the restriction operator is `0`. -/
 @[simp, grind =] theorem amgCoarseCorrection_zero_left (A : Matrix I I R) (P : Matrix I J R) :
     amgCoarseCorrection (0 : Matrix J I R) A P = 0 := by simp [amgCoarseCorrection_def]
+
 /-- The coarse-grid correction operator vanishes when the prolongation operator is `0`. -/
 @[simp, grind =] theorem amgCoarseCorrection_zero_right (R_op : Matrix J I R) (A : Matrix I I R) :
     amgCoarseCorrection R_op A (0 : Matrix I J R) = 0 := by simp [amgCoarseCorrection_def]
@@ -583,15 +600,19 @@ variable [DecidableEq I]
 `E_c = 1 - amgCoarseCorrection R_op A P * A`. -/
 noncomputable def amgErrorPropagation (R_op : Matrix J I R) (A : Matrix I I R)
     (P : Matrix I J R) : Matrix I I R := 1 - amgCoarseCorrection R_op A P * A
+
 /-- Definitional expansion of `Matrix.amgErrorPropagation`. -/
 theorem amgErrorPropagation_def (R_op : Matrix J I R) (A : Matrix I I R) (P : Matrix I J R) :
     amgErrorPropagation R_op A P = 1 - amgCoarseCorrection R_op A P * A := by rfl
+
 /-- When the restriction operator is `0`, `amgErrorPropagation` reduces to `1`. -/
 @[simp, grind =] theorem amgErrorPropagation_zero_left (A : Matrix I I R) (P : Matrix I J R) :
     amgErrorPropagation (0 : Matrix J I R) A P = 1 := by simp [amgErrorPropagation_def]
+
 /-- When the fine-grid operator is `0`, `amgErrorPropagation` reduces to `1`. -/
 @[simp, grind =] theorem amgErrorPropagation_zero_mid (R_op : Matrix J I R) (P : Matrix I J R) :
     amgErrorPropagation R_op (0 : Matrix I I R) P = 1 := by simp [amgErrorPropagation_def]
+
 /-- When the prolongation operator is `0`, `amgErrorPropagation` reduces to `1`. -/
 @[simp, grind =] theorem amgErrorPropagation_zero_right (R_op : Matrix J I R) (A : Matrix I I R) :
     amgErrorPropagation R_op A (0 : Matrix I J R) = 1 := by simp [amgErrorPropagation_def]

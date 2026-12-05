@@ -104,18 +104,23 @@ variable {C : Type u₁} [Category.{v₁} C]
 /-- Object evaluation of `trivialPUnitLeftAction C`. -/
 @[simp, grind =] lemma trivialPUnitLeftAction_actionObj (u : Discrete PUnit.{uₘ + 1}) (X : C) :
     u ⊙ₗ X = X := rfl
+
 /-- Left morphism action `⊵ₗ` of `trivialPUnitLeftAction C`. -/
 @[simp, grind =] lemma trivialPUnitLeftAction_actionHomLeft {u u' : Discrete PUnit.{uₘ + 1}}
     (f : u ⟶ u') (X : C) : f ⊵ₗ X = 𝟙 X := rfl
+
 /-- Right morphism action `⊴ₗ` of `trivialPUnitLeftAction C`. -/
 @[simp, grind =] lemma trivialPUnitLeftAction_actionHomRight (u : Discrete PUnit.{uₘ + 1})
     {X Y : C} (g : X ⟶ Y) : u ⊴ₗ g = g := rfl
+
 /-- Bifunctorial morphism action `⊙ₗₘ` of `trivialPUnitLeftAction C`. -/
 @[simp, grind =] lemma trivialPUnitLeftAction_actionHom {u u' : Discrete PUnit.{uₘ + 1}} {X Y : C}
     (f : u ⟶ u') (g : X ⟶ Y) : f ⊙ₗₘ g = g := rfl
+
 /-- Forward morphism of the action unitor for `trivialPUnitLeftAction C`. -/
 @[simp, grind =] lemma trivialPUnitLeftAction_actionUnitIso_hom (X : C) :
     (λₗ[Discrete PUnit.{uₘ + 1}] X).hom = 𝟙 X := rfl
+
 /-- Inverse morphism of the action unitor for `trivialPUnitLeftAction C`. -/
 @[simp, grind =] lemma trivialPUnitLeftAction_actionUnitIso_inv (X : C) :
     (λₗ[Discrete PUnit.{uₘ + 1}] X).inv = 𝟙 X := rfl
@@ -148,6 +153,7 @@ def unitOpticEquivAdapter (S : C) (T : D) (A : C) (B : D) :
       congr 1 <;> simp
   right_inv fg := by
     rcases fg with ⟨f, g⟩; dsimp only; rw [Optic.adapter_def, Optic.lift_mk]; ext <;> simp
+
 /-- Explicit evaluation of `unitOpticEquivAdapter` on `Optic.mk u l r`. -/
 @[simp, grind =]
 lemma unitOpticEquivAdapter_mk {S A : C} {T B : D} (u : Discrete PUnit.{uₘ + 1})
@@ -158,6 +164,7 @@ lemma unitOpticEquivAdapter_mk {S A : C} {T B : D} (u : Discrete PUnit.{uₘ + 1
         (λₗ[Discrete PUnit.{uₘ + 1}] B).inv ≫
           (Discrete.eqToIso (Subsingleton.elim (𝟙_ (Discrete PUnit.{uₘ + 1})).as u.as)).hom ⊵ₗ B ≫
           r) := rfl
+
 /-- Evaluation of `unitOpticEquivAdapter` at `𝟙_ (Discrete PUnit)` strips `(λₗ A).hom` and
 `(λₗ B).inv`. -/
 @[grind =]
@@ -166,16 +173,19 @@ lemma unitOpticEquivAdapter_mk_unit {S A : C} {T B : D}
     unitOpticEquivAdapter S T A B (Optic.mk (𝟙_ (Discrete PUnit.{uₘ + 1})) l r) =
       (l ≫ (λₗ[Discrete PUnit.{uₘ + 1}] A).hom, (λₗ[Discrete PUnit.{uₘ + 1}] B).inv ≫ r) := by
   simp
+
 /-- `unitOpticEquivAdapter` sends `Optic.adapter (Discrete PUnit) f g` to `(f, g)`. -/
 @[simp, grind =]
 lemma unitOpticEquivAdapter_adapter {S A : C} {T B : D} (f : S ⟶ A) (g : B ⟶ T) :
     unitOpticEquivAdapter S T A B (Optic.adapter (Discrete PUnit.{uₘ + 1}) f g) = (f, g) :=
   (unitOpticEquivAdapter S T A B).apply_symm_apply (f, g)
+
 /-- `unitOpticEquivAdapter` sends `Optic.id` to `(𝟙 A, 𝟙 B)`. -/
 @[simp]
 lemma unitOpticEquivAdapter_id (A : C) (B : D) :
     unitOpticEquivAdapter A B A B (Optic.id (Discrete PUnit.{uₘ + 1}) A B) = (𝟙 A, 𝟙 B) := by
   rw [← Optic.adapter_id, unitOpticEquivAdapter_adapter]
+
 /-- `unitOpticEquivAdapter` transports `Optic.comp` to covariant/contravariant composition. -/
 @[simp]
 lemma unitOpticEquivAdapter_comp {S X A : C} {T Y B : D}
@@ -191,6 +201,7 @@ lemma unitOpticEquivAdapter_comp {S X A : C} {T Y B : D}
     ((unitOpticEquivAdapter X Y A B).symm_apply_apply q).symm
   conv_lhs => rw [hp, hq]
   rw [Optic.adapter_comp, unitOpticEquivAdapter_adapter]
+
 variable (C D) in
 /-- Inverse functor `OpticCat (Discrete PUnit) C D ⥤ C × Dᵒᵖ` to `OpticCat.adapterFunctor`. -/
 @[expose, simps]
@@ -200,6 +211,7 @@ def unitOpticCatInverse : OpticCat (Discrete PUnit.{uₘ + 1}) C D ⥤ C × Dᵒ
     (unitOpticEquivAdapter X.fst X.snd Y.fst Y.snd f).2.op)
   map_id X := by rw [OpticCat.id_eq, unitOpticEquivAdapter_id]; rfl
   map_comp f g := by rw [OpticCat.comp_eq, unitOpticEquivAdapter_comp]; rfl
+
 variable (C D) in
 /-- Equivalence of categories `C × Dᵒᵖ ≌ OpticCat (Discrete PUnit) C D` upgrading
 `OpticCat.adapterFunctor (Discrete PUnit) C D`. -/
@@ -235,6 +247,7 @@ def unitOpticCatEquivalence : C × Dᵒᵖ ≌ OpticCat (Discrete PUnit.{uₘ + 
         (Optic.id (Discrete PUnit.{uₘ + 1}) X.1 (unop X.2)) =
       Optic.id (Discrete PUnit.{uₘ + 1}) X.1 (unop X.2)
     rw [Optic.adapter_id, Optic.id_comp]
+
 /-- `OpticCat.adapterFunctor (Discrete PUnit) C D` is an equivalence of categories. -/
 scoped instance instIsEquivalenceAdapterFunctorPUnit :
     (OpticCat.adapterFunctor (Discrete PUnit.{uₘ + 1}) C D).IsEquivalence :=
@@ -259,17 +272,22 @@ variable {C : Type u₁} [Category.{v₁} C] [CartesianMonoidalCategory C]
 @[expose, simps]
 def ConcreteLens.equivProd (S T A B : C) : ConcreteLens C S T A B ≃ (S ⟶ A) × (S ⊗ B ⟶ T) :=
   ⟨fun L ↦ (L.view, L.update), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- The identity concrete lens on `(A, B)`, with `view = 𝟙 A` and `update = snd A B`. -/
 @[expose]
 def ConcreteLens.id (A B : C) : ConcreteLens C A B A B := ⟨𝟙 A, CartesianMonoidalCategory.snd A B⟩
+
 /-- Definitional unfolding of `ConcreteLens.id A B`. -/
 lemma ConcreteLens.id_def (A B : C) :
     ConcreteLens.id A B = ⟨𝟙 A, CartesianMonoidalCategory.snd A B⟩ := rfl
+
 /-- The view morphism of `ConcreteLens.id A B` is `𝟙 A`. -/
 @[simp, grind =] lemma ConcreteLens.id_view (A B : C) : (ConcreteLens.id A B).view = 𝟙 A := rfl
+
 /-- The update morphism of `ConcreteLens.id A B` is `CartesianMonoidalCategory.snd A B`. -/
 @[simp, grind =] lemma ConcreteLens.id_update (A B : C) :
     (ConcreteLens.id A B).update = CartesianMonoidalCategory.snd A B := rfl
+
 /-- Sequential composition of concrete lenses, with `view = l₁.view ≫ l₂.view` and
 `update = lift (fst S V) ((l₁.view ▷ V) ≫ l₂.update) ≫ l₁.update`. -/
 @[expose]
@@ -277,26 +295,32 @@ def ConcreteLens.comp {S T A B U V : C}
     (l₁ : ConcreteLens C S T A B) (l₂ : ConcreteLens C A B U V) : ConcreteLens C S T U V :=
   ⟨l₁.view ≫ l₂.view, CartesianMonoidalCategory.lift
     (CartesianMonoidalCategory.fst S V) ((l₁.view ▷ V) ≫ l₂.update) ≫ l₁.update⟩
+
 /-- Definitional unfolding of `ConcreteLens.comp l₁ l₂`. -/
 lemma ConcreteLens.comp_def {S T A B U V : C}
     (l₁ : ConcreteLens C S T A B) (l₂ : ConcreteLens C A B U V) :
     ConcreteLens.comp l₁ l₂ = ⟨l₁.view ≫ l₂.view, CartesianMonoidalCategory.lift
       (CartesianMonoidalCategory.fst S V) ((l₁.view ▷ V) ≫ l₂.update) ≫ l₁.update⟩ := rfl
+
 /-- The view morphism of `ConcreteLens.comp l₁ l₂` is `l₁.view ≫ l₂.view`. -/
 @[simp, grind =] lemma ConcreteLens.comp_view {S T A B U V : C}
     (l₁ : ConcreteLens C S T A B) (l₂ : ConcreteLens C A B U V) :
     (ConcreteLens.comp l₁ l₂).view = l₁.view ≫ l₂.view := rfl
+
 /-- The update morphism of `ConcreteLens.comp l₁ l₂`. -/
 @[simp, grind =] lemma ConcreteLens.comp_update {S T A B U V : C}
     (l₁ : ConcreteLens C S T A B) (l₂ : ConcreteLens C A B U V) :
     (ConcreteLens.comp l₁ l₂).update = CartesianMonoidalCategory.lift
       (CartesianMonoidalCategory.fst S V) ((l₁.view ▷ V) ≫ l₂.update) ≫ l₁.update := rfl
+
 /-- Left unitality of sequential composition of concrete lenses. -/
 @[simp] lemma ConcreteLens.id_comp {S T A B : C} (l : ConcreteLens C S T A B) :
     ConcreteLens.comp (ConcreteLens.id S T) l = l := by ext <;> simp
+
 /-- Right unitality of sequential composition of concrete lenses. -/
 @[simp] lemma ConcreteLens.comp_id {S T A B : C} (l : ConcreteLens C S T A B) :
     ConcreteLens.comp l (ConcreteLens.id A B) = l := by ext <;> simp
+
 /-- Associativity of sequential composition of concrete lenses. -/
 lemma ConcreteLens.comp_assoc {S T A B U V W Z : C}
     (l₁ : ConcreteLens C S T A B) (l₂ : ConcreteLens C A B U V) (l₃ : ConcreteLens C U V W Z) :
@@ -307,6 +331,7 @@ lemma ConcreteLens.comp_assoc {S T A B U V W Z : C}
   · simp only [ConcreteLens.comp_update, ConcreteLens.comp_view, comp_whiskerRight,
       Category.assoc, CartesianMonoidalCategory.comp_lift_assoc]
     congr 1; apply CartesianMonoidalCategory.hom_ext <;> simp
+
 /-- Explicit equivalence between cartesian monoidal optics `Optic C S T A B` and concrete
 view-update lenses `ConcreteLens C S T A B`. -/
 @[expose, simps symm_apply]
@@ -329,18 +354,21 @@ def cartesianOpticEquivLens (S T A B : C) : Optic C S T A B ≃ ConcreteLens C S
     change (Optic.lift _ _
       (Optic.mk (M := C) S (CartesianMonoidalCategory.lift (𝟙 S) L.view) L.update)) = L
     rw [Optic.lift_mk]; ext <;> simp
+
 /-- Evaluation of `cartesianOpticEquivLens` on `Optic.mk M l r`. -/
 @[simp, grind =]
 lemma cartesianOpticEquivLens_mk (S T A B M : C) (l : S ⟶ M ⊙ₗ A) (r : M ⊙ₗ B ⟶ T) :
     cartesianOpticEquivLens S T A B (Optic.mk M l r) =
       ⟨l ≫ CartesianMonoidalCategory.snd M A,
         ((l ≫ CartesianMonoidalCategory.fst M A) ▷ B) ≫ r⟩ := rfl
+
 /-- `cartesianOpticEquivLens` sends `Optic.id C A B` to `ConcreteLens.id A B`. -/
 @[simp]
 theorem cartesianOpticEquivLens_id (A B : C) :
     cartesianOpticEquivLens A B A B (Optic.id C A B) = ConcreteLens.id A B := by
   rw [Optic.id_def, cartesianOpticEquivLens_mk]
   ext <;> simp [CartesianMonoidalCategory.whiskerRight_toUnit_comp_leftUnitor_hom]
+
 /-- `cartesianOpticEquivLens` transports `Optic.comp` to `ConcreteLens.comp`. -/
 @[simp]
 theorem cartesianOpticEquivLens_comp {S T A B U V : C}
@@ -380,11 +408,13 @@ theorem cartesianOpticEquivLens_comp {S T A B U V : C}
         rw [← Category.assoc _ _ l₂.update, ← Category.assoc _ _ l₂.update]
         congr 1; apply CartesianMonoidalCategory.hom_ext <;> simp
     simpa [Category.assoc] using hmid =≫ l₁.update
+
 /-- `(cartesianOpticEquivLens A B A B).symm` maps `ConcreteLens.id A B` to `Optic.id C A B`. -/
 lemma cartesianOpticEquivLens_symm_id (A B : C) :
     (cartesianOpticEquivLens A B A B).symm (ConcreteLens.id A B) = Optic.id C A B := by
   apply (cartesianOpticEquivLens A B A B).injective
   rw [Equiv.apply_symm_apply, cartesianOpticEquivLens_id]
+
 /-- `(cartesianOpticEquivLens S T U V).symm` maps `ConcreteLens.comp` to `Optic.comp`. -/
 lemma cartesianOpticEquivLens_symm_comp {S T A B U V : C}
     (l₁ : ConcreteLens C S T A B) (l₂ : ConcreteLens C A B U V) :
@@ -394,11 +424,13 @@ lemma cartesianOpticEquivLens_symm_comp {S T A B U V : C}
   apply (cartesianOpticEquivLens S T U V).injective
   rw [Equiv.apply_symm_apply, cartesianOpticEquivLens_comp, Equiv.apply_symm_apply,
     Equiv.apply_symm_apply]
+
 /-- Equivalence between cartesian monoidal optics `Optic C S T A B` and
 `(S ⟶ A) × (S ⊗ B ⟶ T)`. -/
 @[expose, simps! symm_apply]
 def cartesianOpticEquivProd (S T A B : C) : Optic C S T A B ≃ (S ⟶ A) × (S ⊗ B ⟶ T) :=
   (cartesianOpticEquivLens S T A B).trans (ConcreteLens.equivProd S T A B)
+
 /-- Evaluation of `cartesianOpticEquivProd` on a representative `Optic.mk M l r`. -/
 @[simp, grind =] lemma cartesianOpticEquivProd_mk (S T A B M : C)
     (l : S ⟶ M ⊙ₗ A) (r : M ⊙ₗ B ⟶ T) :
@@ -412,30 +444,38 @@ section CoordinateLensWitnesses
 @[expose]
 def fstCoordLens : ConcreteLens Type (Bool × Bool) (Bool × Bool) Bool Bool :=
   ⟨TypeCat.ofHom _root_.Prod.fst, TypeCat.ofHom fun p ↦ (p.2, p.1.2)⟩
+
 /-- Definitional unfolding of `fstCoordLens`. -/
 lemma fstCoordLens_def :
     fstCoordLens = ⟨TypeCat.ofHom _root_.Prod.fst, TypeCat.ofHom fun p ↦ (p.2, p.1.2)⟩ := rfl
+
 /-- Concrete lens accessing and updating the second coordinate of `Bool × Bool` in `Type`. -/
 @[expose]
 def sndCoordLens : ConcreteLens Type (Bool × Bool) (Bool × Bool) Bool Bool :=
   ⟨TypeCat.ofHom _root_.Prod.snd, TypeCat.ofHom fun p ↦ (p.1.1, p.2)⟩
+
 /-- Definitional unfolding of `sndCoordLens`. -/
 lemma sndCoordLens_def :
     sndCoordLens = ⟨TypeCat.ofHom _root_.Prod.snd, TypeCat.ofHom fun p ↦ (p.1.1, p.2)⟩ := rfl
+
 /-- First-coordinate cartesian monoidal optic on `Bool × Bool` in `Type`. -/
 @[expose]
 def fstCoordOptic : Optic Type (Bool × Bool) (Bool × Bool) Bool Bool :=
   (cartesianOpticEquivLens (Bool × Bool) (Bool × Bool) Bool Bool).symm fstCoordLens
+
 /-- Definitional unfolding of `fstCoordOptic`. -/
 lemma fstCoordOptic_def : fstCoordOptic =
     (cartesianOpticEquivLens (Bool × Bool) (Bool × Bool) Bool Bool).symm fstCoordLens := rfl
+
 /-- Second-coordinate cartesian monoidal optic on `Bool × Bool` in `Type`. -/
 @[expose]
 def sndCoordOptic : Optic Type (Bool × Bool) (Bool × Bool) Bool Bool :=
   (cartesianOpticEquivLens (Bool × Bool) (Bool × Bool) Bool Bool).symm sndCoordLens
+
 /-- Definitional unfolding of `sndCoordOptic`. -/
 lemma sndCoordOptic_def : sndCoordOptic =
     (cartesianOpticEquivLens (Bool × Bool) (Bool × Bool) Bool Bool).symm sndCoordLens := rfl
+
 /-- The first-coordinate and second-coordinate monoidal optics on `Bool × Bool` in `Type` are
 distinct. -/
 theorem fstCoordOptic_ne_sndCoordOptic : fstCoordOptic ≠ sndCoordOptic := by
@@ -443,6 +483,7 @@ theorem fstCoordOptic_ne_sndCoordOptic : fstCoordOptic ≠ sndCoordOptic := by
   have h' := congrArg (cartesianOpticEquivLens (Bool × Bool) (Bool × Bool) Bool Bool) h
   rw [fstCoordOptic_def, sndCoordOptic_def, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h'
   exact Bool.noConfusion (congrArg (fun L ↦ L.view (true, false)) h')
+
 /-- `Optic Type (Bool × Bool) (Bool × Bool) Bool Bool` is nontrivial. -/
 scoped instance instNontrivialOpticBoolProd :
     Nontrivial (Optic Type (Bool × Bool) (Bool × Bool) Bool Bool) :=
@@ -469,19 +510,24 @@ variable {C : Type u₁} [Category.{v₁} C]
 def ConcretePrism.equivProd [HasBinaryCoproducts C] (S T A B : C) :
     ConcretePrism C S T A B ≃ (B ⟶ T) × (S ⟶ T ⨿ A) :=
   ⟨fun P ↦ (P.build, P.matchHom), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- The identity concrete prism on `(A, B)`, with `build = 𝟙 B` and `matchHom = coprod.inr`. -/
 @[expose]
 noncomputable def ConcretePrism.id [HasBinaryCoproducts C] (A B : C) :
     ConcretePrism C A B A B := ⟨𝟙 B, coprod.inr⟩
+
 /-- Definitional unfolding of `ConcretePrism.id A B`. -/
 lemma ConcretePrism.id_def [HasBinaryCoproducts C] (A B : C) :
     ConcretePrism.id A B = ⟨𝟙 B, coprod.inr⟩ := rfl
+
 /-- The build morphism of `ConcretePrism.id A B` is `𝟙 B`. -/
 @[simp, grind =] lemma ConcretePrism.id_build [HasBinaryCoproducts C] (A B : C) :
     (ConcretePrism.id A B).build = 𝟙 B := rfl
+
 /-- The match morphism of `ConcretePrism.id A B` is `coprod.inr`. -/
 @[simp, grind =] lemma ConcretePrism.id_matchHom [HasBinaryCoproducts C] (A B : C) :
     (ConcretePrism.id A B).matchHom = coprod.inr := rfl
+
 /-- Sequential composition of concrete prisms `p₁ : ConcretePrism C S T A B` and
 `p₂ : ConcretePrism C A B U V`. -/
 @[expose]
@@ -489,15 +535,18 @@ noncomputable def ConcretePrism.comp [HasBinaryCoproducts C] {S T A B U V : C}
     (p₁ : ConcretePrism C S T A B) (p₂ : ConcretePrism C A B U V) : ConcretePrism C S T U V :=
   ⟨p₂.build ≫ p₁.build,
     p₁.matchHom ≫ coprod.desc coprod.inl (p₂.matchHom ≫ coprod.map p₁.build (𝟙 U))⟩
+
 /-- Definitional unfolding of `ConcretePrism.comp p₁ p₂`. -/
 lemma ConcretePrism.comp_def [HasBinaryCoproducts C] {S T A B U V : C}
     (p₁ : ConcretePrism C S T A B) (p₂ : ConcretePrism C A B U V) :
     ConcretePrism.comp p₁ p₂ = ⟨p₂.build ≫ p₁.build,
       p₁.matchHom ≫ coprod.desc coprod.inl (p₂.matchHom ≫ coprod.map p₁.build (𝟙 U))⟩ := rfl
+
 /-- The build morphism of `ConcretePrism.comp p₁ p₂` is `p₂.build ≫ p₁.build`. -/
 @[simp, grind =] lemma ConcretePrism.comp_build [HasBinaryCoproducts C] {S T A B U V : C}
     (p₁ : ConcretePrism C S T A B) (p₂ : ConcretePrism C A B U V) :
     (ConcretePrism.comp p₁ p₂).build = p₂.build ≫ p₁.build := rfl
+
 /-- The match morphism of `ConcretePrism.comp p₁ p₂`. -/
 @[simp, grind =] lemma ConcretePrism.comp_matchHom [HasBinaryCoproducts C] {S T A B U V : C}
     (p₁ : ConcretePrism C S T A B) (p₂ : ConcretePrism C A B U V) :
@@ -527,22 +576,26 @@ noncomputable def cocartesianOpticEquivPrism (S T A B : C) :
   right_inv P := by
     change (Optic.lift _ _ (Optic.mk (M := C) T P.matchHom (coprod.desc (𝟙 T) P.build))) = P
     rw [Optic.lift_mk]; ext <;> simp
+
 /-- Evaluation of `cocartesianOpticEquivPrism` on `Optic.mk M l r`. -/
 @[simp, grind =]
 lemma cocartesianOpticEquivPrism_mk (S T A B M : C) (l : S ⟶ M ⊙ₗ A) (r : M ⊙ₗ B ⟶ T) :
     cocartesianOpticEquivPrism S T A B (Optic.mk M l r) =
       ⟨coprod.inr ≫ r, l ≫ coprod.map (coprod.inl ≫ r) (𝟙 A)⟩ := rfl
+
 /-- Equivalence between cocartesian monoidal optics `Optic C S T A B` and
 `(B ⟶ T) × (S ⟶ T ⨿ A)`. -/
 @[expose, simps! symm_apply]
 noncomputable def cocartesianOpticEquivProd (S T A B : C) :
     Optic C S T A B ≃ (B ⟶ T) × (S ⟶ T ⨿ A) :=
   (cocartesianOpticEquivPrism S T A B).trans (ConcretePrism.equivProd S T A B)
+
 /-- Evaluation of `cocartesianOpticEquivProd` on a representative `Optic.mk M l r`. -/
 @[simp, grind =] lemma cocartesianOpticEquivProd_mk (S T A B M : C)
     (l : S ⟶ M ⊙ₗ A) (r : M ⊙ₗ B ⟶ T) :
     cocartesianOpticEquivProd S T A B (Optic.mk M l r) =
       (coprod.inr ≫ r, l ≫ coprod.map (coprod.inl ≫ r) (𝟙 A)) := rfl
+
 variable (C) in
 /-- When `C` carries `monoidalOfHasFiniteCoproducts C`, `Cᵒᵖ` is a `CartesianMonoidalCategory`
 extending `monoidalCategoryOp`. -/
@@ -572,21 +625,25 @@ attribute [local instance] cartesianMonoidalCategoryOpOfHasFiniteCoproducts
 noncomputable def opticEquivDualCartesianLens (S T A B : C) :
     Optic C S T A B ≃ ConcreteLens Cᵒᵖ (op T) (op S) (op B) (op A) :=
   Optic.dualEquiv.symm.trans (cartesianOpticEquivLens (op T) (op S) (op B) (op A))
+
 /-- Definitional unfolding of `opticEquivDualCartesianLens`. -/
 lemma opticEquivDualCartesianLens_def (S T A B : C) :
     opticEquivDualCartesianLens S T A B =
       Optic.dualEquiv.symm.trans (cartesianOpticEquivLens (op T) (op S) (op B) (op A)) := rfl
+
 /-- Forward evaluation of `opticEquivDualCartesianLens` via `Optic.dualEquiv.symm` and
 `cartesianOpticEquivLens`. -/
 @[simp, grind =] lemma opticEquivDualCartesianLens_apply (S T A B : C) (p : Optic C S T A B) :
     opticEquivDualCartesianLens S T A B p =
       cartesianOpticEquivLens (op T) (op S) (op B) (op A) (Optic.dualEquiv.symm p) := rfl
+
 /-- Inverse evaluation of `opticEquivDualCartesianLens` via `cartesianOpticEquivLens.symm` and
 `Optic.dualEquiv`. -/
 @[simp, grind =] lemma opticEquivDualCartesianLens_symm_apply (S T A B : C)
     (L : ConcreteLens Cᵒᵖ (op T) (op S) (op B) (op A)) :
     (opticEquivDualCartesianLens S T A B).symm L =
       Optic.dualEquiv ((cartesianOpticEquivLens (op T) (op S) (op B) (op A)).symm L) := rfl
+
 /-- Equivalence between concrete cartesian lenses in `Cᵒᵖ` at `(op T, op S, op B, op A)` and
 concrete prisms in `C` at `(S, T, A, B)`. -/
 @[expose, simps]
@@ -594,12 +651,14 @@ noncomputable def dualCartesianLensEquivPrism (S T A B : C) :
     ConcreteLens Cᵒᵖ (op T) (op S) (op B) (op A) ≃ ConcretePrism C S T A B :=
   ⟨fun L ↦ ⟨L.view.unop, L.update.unop⟩, fun P ↦ ⟨P.build.op, P.matchHom.op⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Composing `opticEquivDualCartesianLens` with `dualCartesianLensEquivPrism` recovers
 `cocartesianOpticEquivPrism`. -/
 theorem opticEquivDualCartesianLens_trans_prism (S T A B : C) :
     (opticEquivDualCartesianLens S T A B).trans (dualCartesianLensEquivPrism S T A B) =
       cocartesianOpticEquivPrism S T A B := by
   ext p : 1; induction p using Optic.ind with | _ M l r => ext <;> rfl
+
 /-- `cocartesianOpticEquivPrism` sends `Optic.id C A B` to `ConcretePrism.id A B`. -/
 @[simp]
 theorem cocartesianOpticEquivPrism_id (A B : C) :
@@ -607,6 +666,7 @@ theorem cocartesianOpticEquivPrism_id (A B : C) :
   rw [← opticEquivDualCartesianLens_trans_prism]
   dsimp only [Equiv.trans_apply, opticEquivDualCartesianLens_apply]
   rw [Optic.dualEquiv_symm_id, cartesianOpticEquivLens_id]; rfl
+
 /-- `cocartesianOpticEquivPrism` transports `Optic.comp` to `ConcretePrism.comp`. -/
 @[simp]
 theorem cocartesianOpticEquivPrism_comp {S T A B U V : C}
@@ -658,11 +718,13 @@ def rightTensorOpticEquivIhom (S T A B : C) [Closed B] :
     rw [Optic.lift_mk, ← MonoidalClosed.uncurry_id_eq_ev, MonoidalClosed.curry_uncurry,
       whiskerLeft_id]
     exact Category.comp_id k
+
 /-- Evaluation of `rightTensorOpticEquivIhom` on `Optic.mk m l r`. -/
 @[simp, grind =]
 lemma rightTensorOpticEquivIhom_mk (S T A B : C) [Closed B] (m : Cᴹᵒᵖ)
     (l : S ⟶ m ⊙ₗ A) (r : m ⊙ₗ B ⟶ T) :
     rightTensorOpticEquivIhom S T A B (Optic.mk m l r) = l ≫ (A ◁ MonoidalClosed.curry r) := rfl
+
 /-- Evaluation of `rightTensorOpticEquivIhom` on `Optic.mk (mop M) l r`. -/
 @[grind =]
 lemma rightTensorOpticEquivIhom_mk_mop (S T A B : C) [Closed B] (M : C)
@@ -708,17 +770,20 @@ def braidedOpticEquivMop (S T A B : C) : Optic C S T A B ≃ Optic Cᴹᵒᵖ S 
   right_inv q := by
     induction q using Optic.ind with
     | _ m l' r' => rw [Optic.lift_mk, Optic.lift_mk]; congr 1 <;> simp
+
 /-- Evaluation of `braidedOpticEquivMop` on `Optic.mk M l r`. -/
 @[simp, grind =]
 lemma braidedOpticEquivMop_mk (S T A B M : C) (l : S ⟶ M ⊙ₗ A) (r : M ⊙ₗ B ⟶ T) :
     braidedOpticEquivMop S T A B (Optic.mk M l r) =
       Optic.mk (mop M) (l ≫ (β_ M A).hom) ((β_ M B).inv ≫ r) := rfl
+
 /-- Evaluation of `(braidedOpticEquivMop S T A B).symm` on `Optic.mk m l' r'`. -/
 @[simp, grind =]
 lemma braidedOpticEquivMop_symm_mk (S T A B : C) (m : Cᴹᵒᵖ)
     (l' : S ⟶ m ⊙ₗ A) (r' : m ⊙ₗ B ⟶ T) :
     (braidedOpticEquivMop S T A B).symm (Optic.mk m l' r') =
       Optic.mk m.unmop (l' ≫ (β_ m.unmop A).inv) ((β_ m.unmop B).hom ≫ r') := rfl
+
 /-- `braidedOpticEquivMop` preserves the identity optic. -/
 @[simp]
 lemma braidedOpticEquivMop_id (A B : C) :
@@ -727,16 +792,19 @@ lemma braidedOpticEquivMop_id (A B : C) :
   change Optic.mk (mop (𝟙_ C)) ((λ_ A).inv ≫ (β_ (𝟙_ C) A).hom) ((β_ (𝟙_ C) B).inv ≫ (λ_ B).hom) =
     Optic.mk (mop (𝟙_ C)) (ρ_ A).inv (ρ_ B).hom
   congr 1 <;> simp
+
 /-- In a braided monoidal category `C` with `[Closed B]`, `Optic C S T A B` corresponds bijectively
 to `S ⟶ A ⊗ (B ⟶[C] T)`. -/
 @[expose]
 def braidedClosedOpticEquivIhom (S T A B : C) [Closed B] :
     Optic C S T A B ≃ (S ⟶ A ⊗ (B ⟶[C] T)) :=
   (braidedOpticEquivMop S T A B).trans (rightTensorOpticEquivIhom S T A B)
+
 /-- Definitional unfolding of `braidedClosedOpticEquivIhom`. -/
 lemma braidedClosedOpticEquivIhom_def (S T A B : C) [Closed B] :
     braidedClosedOpticEquivIhom S T A B =
       (braidedOpticEquivMop S T A B).trans (rightTensorOpticEquivIhom S T A B) := rfl
+
 /-- Evaluation of `braidedClosedOpticEquivIhom` on `Optic.mk M l r`. -/
 @[simp, grind =]
 lemma braidedClosedOpticEquivIhom_mk (S T A B M : C) [Closed B] (l : S ⟶ M ⊙ₗ A) (r : M ⊗ B ⟶ T) :
@@ -744,6 +812,7 @@ lemma braidedClosedOpticEquivIhom_mk (S T A B M : C) [Closed B] (l : S ⟶ M ⊙
       l ≫ (β_ M A).hom ≫ (A ◁ MonoidalClosed.curry ((β_ M B).inv ≫ r)) := by
   dsimp only [braidedClosedOpticEquivIhom, Equiv.trans_apply]
   rw [braidedOpticEquivMop_mk, rightTensorOpticEquivIhom_mk, Category.assoc]
+
 /-- Inverse of `braidedClosedOpticEquivIhom` on `k : S ⟶ A ⊗ (B ⟶[C] T)`. -/
 @[simp, grind =]
 lemma braidedClosedOpticEquivIhom_symm_apply (S T A B : C) [Closed B] (k : S ⟶ A ⊗ (B ⟶[C] T)) :
@@ -770,6 +839,7 @@ def TwoSidedOptic (M : Type uₘ) (N : Type uₙ) {C : Type u₁} {D : Type u₂
     [MonoidalLeftAction M D] [MonoidalRightAction N D] [MonoidalBiaction M N D]
     (S : C) (T : D) (A : C) (B : D) : Type (max (max uₘ uₙ) v₁ v₂) :=
   Optic (M × Nᴹᵒᵖ) S T A B
+
 /-- Definitional unfolding of `TwoSidedOptic M N S T A B`. -/
 lemma TwoSidedOptic_def (M : Type uₘ) (N : Type uₙ) {C : Type u₁} {D : Type u₂}
     [Category.{vₘ} M] [MonoidalCategory M] [Category.{vₙ} N] [MonoidalCategory N]
@@ -791,16 +861,19 @@ variable {M : Type uₘ} {N : Type uₙ} {C : Type u₁} {D : Type u₂}
 def TwoSidedOptic.mk {S A : C} {T B : D} (m : M) (n : N)
     (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r : (m ⊙ₗ B) ⊙ᵣ n ⟶ T) : TwoSidedOptic M N S T A B :=
   Optic.mk (m, mop n) l r
+
 /-- Definitional unfolding of `TwoSidedOptic.mk m n l r`. -/
 lemma TwoSidedOptic.mk_def {S A : C} {T B : D} (m : M) (n : N)
     (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r : (m ⊙ₗ B) ⊙ᵣ n ⟶ T) :
     TwoSidedOptic.mk m n l r = Optic.mk (M := M × Nᴹᵒᵖ) (m, mop n) l r := rfl
+
 /-- Quotient induction principle for `TwoSidedOptic M N S T A B`. -/
 @[elab_as_elim]
 theorem TwoSidedOptic.ind {S A : C} {T B : D} {P : TwoSidedOptic M N S T A B → Prop}
     (h : ∀ (m : M) (n : N) (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r : (m ⊙ₗ B) ⊙ᵣ n ⟶ T),
       P (TwoSidedOptic.mk m n l r)) (p : TwoSidedOptic M N S T A B) : P p := by
   induction p using Optic.ind with | _ mn l r => exact h mn.1 mn.2.unmop l r
+
 /-- Independent left sliding in `TwoSidedOptic M N S T A B` along `f : m ⟶ m'` in `M`. -/
 theorem TwoSidedOptic.slide_left {S A : C} {T B : D} {m m' : M} (f : m ⟶ m') (n : N)
     (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r' : (m' ⊙ₗ B) ⊙ᵣ n ⟶ T) :
@@ -809,6 +882,7 @@ theorem TwoSidedOptic.slide_left {S A : C} {T B : D} {m m' : M} (f : m ⟶ m') (
   change Optic.mk (M := M × Nᴹᵒᵖ) (m', mop n) (l ≫ (f ⊵ₗ A) ⊵ᵣ n) r' =
     Optic.mk (M := M × Nᴹᵒᵖ) (m, mop n) l ((f ⊵ₗ B) ⊵ᵣ n ≫ r')
   simpa using Optic.slide (M := M × Nᴹᵒᵖ) (f ×ₘ 𝟙 (mop n)) l r'
+
 /-- Independent right sliding in `TwoSidedOptic M N S T A B` along `g : n ⟶ n'` in `N`. -/
 theorem TwoSidedOptic.slide_right {S A : C} {T B : D} (m : M) {n n' : N} (g : n ⟶ n')
     (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r'' : (m ⊙ₗ B) ⊙ᵣ n' ⟶ T) :
@@ -817,6 +891,7 @@ theorem TwoSidedOptic.slide_right {S A : C} {T B : D} (m : M) {n n' : N} (g : n 
   change Optic.mk (M := M × Nᴹᵒᵖ) (m, mop n') (l ≫ (m ⊙ₗ A) ⊴ᵣ g) r'' =
     Optic.mk (M := M × Nᴹᵒᵖ) (m, mop n) l ((m ⊙ₗ B) ⊴ᵣ g ≫ r'')
   simpa using Optic.slide (M := M × Nᴹᵒᵖ) (𝟙 m ×ₘ g.mop) l r''
+
 /-- Joint sliding in `TwoSidedOptic M N S T A B` along `f : m ⟶ m'` and `g : n ⟶ n'`. -/
 theorem TwoSidedOptic.slide_joint {S A : C} {T B : D} {m m' : M} {n n' : N}
     (f : m ⟶ m') (g : n ⟶ n') (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r' : (m' ⊙ₗ B) ⊙ᵣ n' ⟶ T) :
@@ -842,6 +917,7 @@ def TwoSidedOptic.liftOfLeftRight : TwoSidedOptic M N S T A B → α :=
       MonoidalRightAction.actionHom_def (fg.1 ⊵ₗ A) fg.2.unmop,
       MonoidalRightAction.actionHom_def (fg.1 ⊵ₗ B) fg.2.unmop,
       ← Category.assoc l, hRight, hLeft, Category.assoc])
+
 /-- Definitional unfolding of `TwoSidedOptic.liftOfLeftRight`. -/
 lemma TwoSidedOptic.liftOfLeftRight_def (p : TwoSidedOptic M N S T A B) :
     TwoSidedOptic.liftOfLeftRight F hLeft hRight p =
@@ -851,6 +927,7 @@ lemma TwoSidedOptic.liftOfLeftRight_def (p : TwoSidedOptic M N S T A B) :
           MonoidalRightAction.actionHom_def (fg.1 ⊵ₗ A) fg.2.unmop,
           MonoidalRightAction.actionHom_def (fg.1 ⊵ₗ B) fg.2.unmop,
           ← Category.assoc l, hRight, hLeft, Category.assoc]) p := rfl
+
 /-- Evaluation of `TwoSidedOptic.liftOfLeftRight` on `TwoSidedOptic.mk m n l r`. -/
 @[simp, grind =] lemma TwoSidedOptic.liftOfLeftRight_mk (m : M) (n : N)
     (l : S ⟶ (m ⊙ₗ A) ⊙ᵣ n) (r : (m ⊙ₗ B) ⊙ᵣ n ⟶ T) :
@@ -872,6 +949,7 @@ canonical tensor self-biaction of `C`. -/
 @[expose]
 def OneComb (C : Type u₁) [Category.{v₁} C] [MonoidalCategory C] (S T A B : C) : Type (max u₁ v₁) :=
   TwoSidedOptic C C S T A B
+
 /-- Definitional unfolding of `OneComb C S T A B`. -/
 lemma OneComb_def (C : Type u₁) [Category.{v₁} C] [MonoidalCategory C] (S T A B : C) :
     OneComb C S T A B = TwoSidedOptic C C S T A B := rfl
@@ -881,19 +959,23 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
 @[expose]
 def OneComb.mk {S T A B : C} (L R : C) (l : S ⟶ (L ⊗ A) ⊗ R) (r : (L ⊗ B) ⊗ R ⟶ T) :
     OneComb C S T A B := TwoSidedOptic.mk (M := C) (N := C) L R l r
+
 /-- Definitional unfolding of `OneComb.mk L R l r`. -/
 lemma OneComb.mk_def {S T A B : C} (L R : C) (l : S ⟶ (L ⊗ A) ⊗ R) (r : (L ⊗ B) ⊗ R ⟶ T) :
     OneComb.mk L R l r = TwoSidedOptic.mk (M := C) (N := C) L R l r := rfl
+
 /-- Quotient induction principle for `OneComb C S T A B`. -/
 @[elab_as_elim]
 theorem OneComb.ind {S T A B : C} {P : OneComb C S T A B → Prop}
     (h : ∀ (L R : C) (l : S ⟶ (L ⊗ A) ⊗ R) (r : (L ⊗ B) ⊗ R ⟶ T), P (OneComb.mk L R l r))
     (p : OneComb C S T A B) : P p := TwoSidedOptic.ind h p
+
 /-- Left wire-residual tensor sliding in `OneComb C S T A B` along `f : L ⟶ L'`. -/
 theorem OneComb.slide_left {S T A B L L' : C} (f : L ⟶ L') (R : C)
     (l : S ⟶ (L ⊗ A) ⊗ R) (r' : (L' ⊗ B) ⊗ R ⟶ T) :
     OneComb.mk L' R (l ≫ ((f ▷ A) ▷ R)) r' = OneComb.mk L R l (((f ▷ B) ▷ R) ≫ r') :=
   TwoSidedOptic.slide_left (M := C) (N := C) f R l r'
+
 /-- Right wire-residual tensor sliding in `OneComb C S T A B` along `g : R ⟶ R'`. -/
 theorem OneComb.slide_right {S T A B : C} (L : C) {R R' : C} (g : R ⟶ R')
     (l : S ⟶ (L ⊗ A) ⊗ R) (r'' : (L ⊗ B) ⊗ R' ⟶ T) :
@@ -912,10 +994,12 @@ and right wire sliding. -/
 @[expose]
 def OneComb.liftOfLeftRight : OneComb C S T A B → α :=
   TwoSidedOptic.liftOfLeftRight (M := C) (N := C) F hLeft hRight
+
 /-- Definitional unfolding of `OneComb.liftOfLeftRight`. -/
 lemma OneComb.liftOfLeftRight_def (p : OneComb C S T A B) :
     OneComb.liftOfLeftRight F hLeft hRight p =
       TwoSidedOptic.liftOfLeftRight (M := C) (N := C) F hLeft hRight p := rfl
+
 /-- Evaluation of `OneComb.liftOfLeftRight` on a representative `OneComb.mk L R l r`. -/
 @[simp, grind =] lemma OneComb.liftOfLeftRight_mk (L R : C)
     (l : S ⟶ (L ⊗ A) ⊗ R) (r : (L ⊗ B) ⊗ R ⟶ T) :
@@ -938,6 +1022,7 @@ theorem OneComb.comp_mk {S T A B U V : C}
   rw [OneComb.mk_def, TwoSidedOptic.mk_def]; congr 1
   · simp [MonoidalCategory.envelopeLeftAction_actionAssocIso_inv]
   · simp [MonoidalCategory.envelopeLeftAction_actionAssocIso_hom]
+
 /-- Hole evaluation of `OneComb.mk L R l r` on `h : A ⟶ B` sandwiches `h` as
 `l ≫ ((L ◁ h) ▷ R) ≫ r : S ⟶ T`. -/
 @[simp, grind =]
@@ -945,6 +1030,7 @@ lemma OneComb.plug_mk {S T A B : C} (L R : C)
     (l : S ⟶ (L ⊗ A) ⊗ R) (r : (L ⊗ B) ⊗ R ⟶ T) (h : A ⟶ B) :
     Optic.plug (OneComb.mk L R l r) h = l ≫ ((L ◁ h) ▷ R) ≫ r :=
   TwoSidedOptic.plug_mk L R l r h
+
 /-- Coend realization of 1-combs `OneComb C S T A B` over `C × Cᴹᵒᵖ`. -/
 @[expose, simps!]
 def oneCombEquivCoend (S T A B : C) :
@@ -965,6 +1051,7 @@ def oneCombProdDiagram (S T A B : C) : (C × C)ᵒᵖ ⥤ (C × C) ⥤ Type (max
               naturality {_ _} _ := by ext x <;> simp }
   map_id _ := by ext p₂ x <;> simp
   map_comp _ _ := by ext p₂ x <;> simp
+
 /-- Definitional unfolding of `oneCombProdDiagram C S T A B`. -/
 lemma oneCombProdDiagram_def (S T A B : C) : oneCombProdDiagram C S T A B =
     { obj p₁ :=
@@ -975,18 +1062,22 @@ lemma oneCombProdDiagram_def (S T A B : C) : oneCombProdDiagram C S T A B =
                     ⟨(x.down.1, ((fg.unop.1 ▷ B) ⊗ₘ fg.unop.2) ≫ x.down.2)⟩
                   naturality := ((oneCombProdDiagram C S T A B).map fg).naturality }
       map_id _ := by ext p₂ x <;> simp, map_comp _ _ := by ext p₂ x <;> simp } := rfl
+
 /-- Object evaluation of `oneCombProdDiagram C S T A B` at `(p₁, p₂)`. -/
 @[simp, grind =] lemma oneCombProdDiagram_obj_obj (S T A B : C) (p₁ : (C × C)ᵒᵖ) (p₂ : C × C) :
     ((oneCombProdDiagram C S T A B).obj p₁).obj p₂ =
       ULift.{u₁, v₁} ((S ⟶ (p₂.1 ⊗ A) ⊗ p₂.2) × (((unop p₁).1 ⊗ B) ⊗ (unop p₁).2 ⟶ T)) := rfl
+
 /-- Covariant morphism action of `oneCombProdDiagram C S T A B` in the second pair variable. -/
 @[simp, grind =] lemma oneCombProdDiagram_obj_map (S T A B : C) (p₁ : (C × C)ᵒᵖ) {p₂ p₂'}
     (fg : p₂ ⟶ p₂') : ((oneCombProdDiagram C S T A B).obj p₁).map fg = TypeCat.ofHom fun x ↦
       ULift.up ((ULift.down x).1 ≫ ((fg.1 ▷ A) ⊗ₘ fg.2), (ULift.down x).2) := rfl
+
 /-- Contravariant morphism action of `oneCombProdDiagram C S T A B` in the first pair variable. -/
 @[simp, grind =] lemma oneCombProdDiagram_map_app (S T A B : C) {p₁ p₁'} (fg : p₁ ⟶ p₁')
     (p₂ : C × C) : ((oneCombProdDiagram C S T A B).map fg).app p₂ = TypeCat.ofHom fun x ↦
       ULift.up ((ULift.down x).1, ((fg.unop.1 ▷ B) ⊗ₘ fg.unop.2) ≫ (ULift.down x).2) := rfl
+
 /-- Inner `R`-indexed hom-product bifunctor `Cᵒᵖ ⥤ C ⥤ Type (max v₁ u₁)` at fixed `(L₁, L₂)`. -/
 @[expose]
 def oneCombInnerDiagram (S T A B L₁ L₂ : C) : Cᵒᵖ ⥤ C ⥤ Type (max v₁ u₁) where
@@ -997,6 +1088,7 @@ def oneCombInnerDiagram (S T A B L₁ L₂ : C) : Cᵒᵖ ⥤ C ⥤ Type (max v�
              naturality {_ _} _ := by ext x <;> simp }
   map_id _ := by ext r₂ x <;> simp
   map_comp _ _ := by ext r₂ x <;> simp
+
 /-- Definitional unfolding of `oneCombInnerDiagram C S T A B L₁ L₂`. -/
 lemma oneCombInnerDiagram_def (S T A B L₁ L₂ : C) : oneCombInnerDiagram C S T A B L₁ L₂ =
     { obj r₁ :=
@@ -1006,18 +1098,22 @@ lemma oneCombInnerDiagram_def (S T A B L₁ L₂ : C) : oneCombInnerDiagram C S 
       map g := { app _ := TypeCat.ofHom fun x ↦ ⟨(x.down.1, ((L₁ ⊗ B) ◁ g.unop) ≫ x.down.2)⟩
                  naturality {_ _} _ := by ext x <;> simp }
       map_id _ := by ext r₂ x <;> simp, map_comp _ _ := by ext r₂ x <;> simp } := rfl
+
 /-- Object evaluation of `oneCombInnerDiagram C S T A B L₁ L₂` at `(r₁, r₂)`. -/
 @[simp, grind =] lemma oneCombInnerDiagram_obj_obj (S T A B L₁ L₂ : C) (r₁ : Cᵒᵖ) (r₂ : C) :
     ((oneCombInnerDiagram C S T A B L₁ L₂).obj r₁).obj r₂ =
       ULift.{u₁, v₁} ((S ⟶ (L₂ ⊗ A) ⊗ r₂) × ((L₁ ⊗ B) ⊗ unop r₁ ⟶ T)) := rfl
+
 /-- Covariant morphism action of `oneCombInnerDiagram C S T A B L₁ L₂` in `r₂`. -/
 @[simp, grind =] lemma oneCombInnerDiagram_obj_map (S T A B L₁ L₂ : C) (r₁ : Cᵒᵖ) {r₂ r₂'}
     (g : r₂ ⟶ r₂') : ((oneCombInnerDiagram C S T A B L₁ L₂).obj r₁).map g =
       TypeCat.ofHom fun x ↦ ULift.up ((ULift.down x).1 ≫ ((L₂ ⊗ A) ◁ g), (ULift.down x).2) := rfl
+
 /-- Contravariant morphism action of `oneCombInnerDiagram C S T A B L₁ L₂` in `r₁`. -/
 @[simp, grind =] lemma oneCombInnerDiagram_map_app (S T A B L₁ L₂ : C) {r₁ r₁'} (g : r₁ ⟶ r₁')
     (r₂ : C) : ((oneCombInnerDiagram C S T A B L₁ L₂).map g).app r₂ = TypeCat.ofHom fun x ↦
       ULift.up ((ULift.down x).1, ((L₁ ⊗ B) ◁ g.unop) ≫ (ULift.down x).2) := rfl
+
 /-- Well-definedness of covariant left-wire transport on the inner coend relation of
 `oneCombInnerDiagram`. -/
 lemma oneCombInnerDiagram_mapCov_eq {S T A B L₁ L₂ L₂' : C} (f : L₂ ⟶ L₂') (p q)
@@ -1034,6 +1130,7 @@ lemma oneCombInnerDiagram_mapCov_eq {S T A B L₁ L₂ L₂' : C} (f : L₂ ⟶ 
     exact (Quot.sound (Limits.Types.coendRel.mk (F := oneCombInnerDiagram C S T A B L₁ L₂') g
       (ULift.up (l ≫ ((f ▷ A) ▷ R), r)))).trans (congrArg (fun u ↦ Quot.mk
         (Limits.Types.coendRel (oneCombInnerDiagram C S T A B L₁ L₂')) ⟨R', ULift.up (u, r)⟩) hex)
+
 /-- Well-definedness of contravariant left-wire transport on the inner coend relation of
 `oneCombInnerDiagram`. -/
 lemma oneCombInnerDiagram_mapContra_eq {S T A B L₁ L₁' L₂ : C} (f : L₁' ⟶ L₁) (p q)
@@ -1049,6 +1146,7 @@ lemma oneCombInnerDiagram_mapContra_eq {S T A B L₁ L₁' L₂ : C} (f : L₁' 
         ⟨R, ULift.up (l, v)⟩) (whisker_exchange_assoc (f ▷ B) g r).symm).trans
       (Quot.sound (Limits.Types.coendRel.mk (F := oneCombInnerDiagram C S T A B L₁' L₂) g
         (ULift.up (l, ((f ▷ B) ▷ R') ≫ r))))
+
 /-- Outer `L`-indexed bifunctor `Cᵒᵖ ⥤ C ⥤ Type (max v₁ u₁)` sending `(op L₁, L₂)` to
 `Limits.Types.coend (oneCombInnerDiagram C S T A B L₁ L₂)` (`∫^{L ∈ C} ∫^{R ∈ C}`). -/
 @[expose]
@@ -1075,6 +1173,7 @@ def oneCombIteratedDiagram (S T A B : C) : Cᵒᵖ ⥤ C ⥤ Type (max v₁ u₁
   map_comp {_ _ l₁''} _ _ := NatTrans.ext <| funext fun L₂ ↦ ConcreteCategory.hom_ext _ _ (Quot.ind
     fun ⟨R, ⟨l, _⟩⟩ ↦ congrArg (fun v ↦ Quot.mk (Limits.Types.coendRel
       (oneCombInnerDiagram C S T A B (unop l₁'') L₂)) ⟨R, ULift.up (l, v)⟩) (by simp))
+
 /-- Definitional unfolding of `oneCombIteratedDiagram C S T A B`. -/
 lemma oneCombIteratedDiagram_def (S T A B : C) : oneCombIteratedDiagram C S T A B =
     { obj l₁ :=
@@ -1091,10 +1190,12 @@ lemma oneCombIteratedDiagram_def (S T A B : C) : oneCombIteratedDiagram C S T A 
           naturality := ((oneCombIteratedDiagram C S T A B).map f).naturality }
       map_id := (oneCombIteratedDiagram C S T A B).map_id
       map_comp := (oneCombIteratedDiagram C S T A B).map_comp } := rfl
+
 /-- Object evaluation of `oneCombIteratedDiagram C S T A B` at `(l₁, L₂)`. -/
 @[simp, grind =] lemma oneCombIteratedDiagram_obj_obj (S T A B : C) (l₁ : Cᵒᵖ) (L₂ : C) :
     ((oneCombIteratedDiagram C S T A B).obj l₁).obj L₂ =
       Limits.Types.coend.{v₁, v₁, u₁} (oneCombInnerDiagram C S T A B (unop l₁) L₂) := rfl
+
 /-- Covariant morphism action of `oneCombIteratedDiagram C S T A B` on an inner coend
 representative. -/
 @[simp, grind =] lemma oneCombIteratedDiagram_obj_map_mk (S T A B : C) (l₁ : Cᵒᵖ) {L₂ L₂'}
@@ -1103,6 +1204,7 @@ representative. -/
       (Quot.mk (Limits.Types.coendRel (oneCombInnerDiagram C S T A B (unop l₁) L₂)) ⟨R, x⟩) =
       Quot.mk (Limits.Types.coendRel (oneCombInnerDiagram C S T A B (unop l₁) L₂'))
         ⟨R, ULift.up (x.down.1 ≫ ((f ▷ A) ▷ R), x.down.2)⟩ := rfl
+
 /-- Contravariant morphism action of `oneCombIteratedDiagram C S T A B` on an inner coend
 representative. -/
 @[simp, grind =] lemma oneCombIteratedDiagram_map_app_mk (S T A B : C) {l₁ l₁'} (f : l₁ ⟶ l₁')
@@ -1130,10 +1232,12 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
     exact (TwoSidedOptic.slide_joint (M := C) (N := C) fg.1 fg.2 x.down.1 x.down.2).symm)
   left_inv p := by induction p using OneComb.ind with | _ _ _ _ => rfl
   right_inv q := by rcases q with ⟨⟨⟨_, _⟩, ⟨_, _⟩⟩⟩; rfl
+
 /-- Evaluation of `oneCombEquivProdCoend` on `OneComb.mk L R l r`. -/
 @[simp, grind =] lemma oneCombEquivProdCoend_mk (S T A B L R : C) (l : S ⟶ (L ⊗ A) ⊗ R)
     (r : (L ⊗ B) ⊗ R ⟶ T) : oneCombEquivProdCoend S T A B (OneComb.mk L R l r) = Quot.mk
       (Limits.Types.coendRel (oneCombProdDiagram C S T A B)) ⟨(L, R), ULift.up (l, r)⟩ := rfl
+
 /-- Explicit equivalence between `OneComb C S T A B` and the iterated double coend
 `Limits.Types.coend (oneCombIteratedDiagram C S T A B)` (`∫^{L ∈ C} ∫^{R ∈ C}`). -/
 @[expose, simps symm_apply] def oneCombEquivIteratedCoend (S T A B : C) :
@@ -1154,19 +1258,23 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C]
       rcases qR with ⟨⟨R, x⟩⟩; exact (OneComb.slide_left f R x.down.1 x.down.2).symm)
   left_inv p := by induction p using OneComb.ind with | _ _ _ _ => rfl
   right_inv q := by rcases q with ⟨⟨_, ⟨⟨_, ⟨_, _⟩⟩⟩⟩⟩; rfl
+
 /-- Evaluation of `oneCombEquivIteratedCoend` on `OneComb.mk L R l r`. -/
 @[simp, grind =] lemma oneCombEquivIteratedCoend_mk (S T A B L R : C) (l : S ⟶ (L ⊗ A) ⊗ R)
     (r : (L ⊗ B) ⊗ R ⟶ T) : oneCombEquivIteratedCoend S T A B (OneComb.mk L R l r) =
       Quot.mk (Limits.Types.coendRel (oneCombIteratedDiagram C S T A B)) ⟨L, Quot.mk
         (Limits.Types.coendRel (oneCombInnerDiagram C S T A B L L)) ⟨R, ULift.up (l, r)⟩⟩ := rfl
+
 /-- Fubini equivalence between the `(C × C)`-indexed product coend and the iterated double coend. -/
 @[expose, simps!] def prodCoendEquivIteratedCoend (S T A B : C) :
     Limits.Types.coend.{v₁, v₁, u₁} (oneCombProdDiagram C S T A B) ≃
       Limits.Types.coend.{v₁, v₁, u₁} (oneCombIteratedDiagram C S T A B) :=
   (oneCombEquivProdCoend S T A B).symm.trans (oneCombEquivIteratedCoend S T A B)
+
 /-- Definitional unfolding of `prodCoendEquivIteratedCoend S T A B`. -/
 lemma prodCoendEquivIteratedCoend_def (S T A B : C) : prodCoendEquivIteratedCoend S T A B =
     (oneCombEquivProdCoend S T A B).symm.trans (oneCombEquivIteratedCoend S T A B) := rfl
+
 /-- Evaluation of `prodCoendEquivIteratedCoend` on a product-coend representative. -/
 @[grind =] lemma prodCoendEquivIteratedCoend_mk (S T A B L R : C) (l : S ⟶ (L ⊗ A) ⊗ R)
     (r : (L ⊗ B) ⊗ R ⟶ T) : prodCoendEquivIteratedCoend S T A B

@@ -14,8 +14,8 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 # Ribet Congruence Descent, Non-Split Extensions, and Polarized Involution Parity
 
 Canonical textbook algebraic theory of residual Galois extensions, Ribet's lemma for integral
-congruence-depth descent, polarized congruence descent into `H¹(G, ad⁺(ρ̄))`, and exact
-odd-multiplier complex-conjugation parity formulas on `ad⁺(J)`, proved under standard Lean axioms
+congruence-depth descent, polarized congruence descent into `H¹(G, ad⁺(ρ̄))`, and the
+complex-conjugation parity splitting on `ad⁺(J)`, proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main definitions
@@ -35,12 +35,10 @@ odd-multiplier complex-conjugation parity formulas on `ad⁺(J)`, proved under s
 * `ribet_descent_step_of_H1_eq_zero`, `ribet_nonzero_H1_of_maximal_congruence_depth`: Ribet's
   lemma for integral off-diagonal congruence-depth descent.
 * `isConjugateSelfDual_residualRep`, `polarizedDeformationEquivCocycles₁_trivial`,
-  `polarized_congruence_descent_to_H1_plus`, `polarized_congruence_non_trivial_deformation`,
-  `ne_zero_plus_or_minus_of_H1_adjoint_ne_zero`: polarized congruence descent into
-  `H¹(G, ad⁺(ρ̄))`, non-trivial first-order deformations, and parity dichotomy.
-* `isCompl_cEven_cOdd_polarizedAdjoint`, `cEvenPolarizedAdjointEquivEnd`,
-  `finrank_cEven_cOdd_polarizedAdjoint_odd_multiplier`: exact odd-multiplier complex-conjugation
-  eigenspace dimensions `dim (ad⁺)^{c=+1} = m²` and `dim (ad⁺)^{c=-1} = m(m ∓ 1)`.
+  `polarized_congruence_descent_to_H1_plus`, `polarized_congruence_non_trivial_deformation`:
+  polarized congruence descent into `H¹(G, ad⁺(ρ̄))` and non-trivial first-order deformations.
+* `isCompl_cEven_cOdd_polarizedAdjoint`: direct-sum complex-conjugation parity splitting of
+  `ad⁺(J)` into its `c`-even and `c`-odd eigenspaces when `2 ≠ 0`.
 
 ## References
 

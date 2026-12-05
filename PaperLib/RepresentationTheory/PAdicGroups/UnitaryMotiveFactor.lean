@@ -123,18 +123,22 @@ theorem shiftedUnitaryMotiveFactor_at_zero {m q : ℕ} (hq : 2 ≤ q) (ε : ℤ)
 private theorem neg_one_cast_even (k : ℕ) : ((-1 : ℤ) : ℝ) ^ (2 * k) = 1 := by
   rw [pow_mul]
   norm_num
+
 private theorem neg_one_cast_odd (k : ℕ) : ((-1 : ℤ) : ℝ) ^ (2 * k + 1) = -1 := by
   rw [pow_add, pow_mul]
   norm_num
+
 private theorem icc_one_succ (n : ℕ) :
     Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) ∧ n + 1 ∉ Finset.Icc 1 n := by
   refine ⟨?_, by simp⟩
   ext x
   simp only [Finset.mem_Icc, Finset.mem_insert]
   omega
+
 private theorem two_le_real_pow {q j : ℕ} (hq : 2 ≤ q) (hj : 1 ≤ j) : (2 : ℝ) ≤ (q : ℝ) ^ j :=
   le_trans (by simpa using pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hj)
     (pow_le_pow_left₀ (by norm_num) (by exact_mod_cast hq) j)
+
 private theorem real_prod_le_prod {ι : Type*} (s : Finset ι) {f g : ι → ℝ}
     (hf : ∀ i ∈ s, 0 ≤ f i) (hfg : ∀ i ∈ s, f i ≤ g i) : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
   classical
@@ -872,6 +876,7 @@ private theorem shiftedLocalTateFactor_pos_of_nonneg {q j : ℕ} {ε : ℤ} {σ 
     rw [abs_div, (sign_sq_and_abs_pow hε j).2.2, abs_of_pos (by linarith)]
     exact one_div_le_one_div_of_le (by norm_num) hpow
   exact inv_pos.mpr (by linarith [(abs_le.mp habs).2])
+
 private theorem summable_log_shiftedLocalTateFactor (S : Finset ℕ) (ε : ℕ → ℤ)
     (hε : ∀ p : Nat.Primes, (p : ℕ) ∉ S → IsUnramifiedSign (ε p))
     (j : ℕ) (σ : ℝ) (hexp : 1 < σ + (j : ℝ)) :
@@ -889,6 +894,7 @@ private theorem summable_log_shiftedLocalTateFactor (S : Finset ℕ) (ε : ℕ �
   refine (Real.summable_log_one_add_of_summable hbase).neg.congr fun p ↦ ?_
   unfold shiftedLocalTateFactor
   rw [Real.log_inv, sub_eq_add_neg]
+
 private theorem tsum_finset_sum_comm {ι : Type*} (I : Finset ℕ) (g : ℕ → ι → ℝ)
     (hg : ∀ j ∈ I, Summable (g j)) :
     (∑' i : ι, ∑ j ∈ I, g j i) = ∑ j ∈ I, ∑' i : ι, g j i := by
@@ -898,6 +904,7 @@ private theorem tsum_finset_sum_comm {ι : Type*} (I : Finset ℕ) (g : ℕ → 
     have hgs : ∀ j ∈ s, Summable (g j) := fun j hj ↦ hg j (Finset.mem_insert_of_mem hj)
     simp_rw [Finset.sum_insert ha]
     rw [(hg a (Finset.mem_insert_self a s)).tsum_add (summable_sum fun j hj ↦ hgs j hj), ih hgs]
+
 private theorem hasProd_finset_prod_of_summable_log {ι : Type*} (I : Finset ℕ) (F : ι → ℕ → ℝ)
     (hpos : ∀ j ∈ I, ∀ i : ι, 0 < F i j)
     (hlog : ∀ j ∈ I, Summable (fun i : ι ↦ Real.log (F i j))) :
@@ -918,6 +925,7 @@ private theorem hasProd_finset_prod_of_summable_log {ι : Type*} (I : Finset ℕ
     fun j hj ↦ Real.multipliable_of_summable_log (hpos j hj) (hlog j hj), ?_, heq⟩
   rw [← Real.rexp_tsum_eq_tprod hpos_m hlog_m]
   exact Real.exp_pos _
+
 private theorem summable_indicator_finset_preimage {α : Type*} (S : Finset ℕ)
     (v : α → ℕ) (hv : Function.Injective v) (f : α → ℝ) :
     Summable (Set.indicator {a : α | v a ∈ S} f) := by
@@ -944,6 +952,7 @@ private theorem summable_indicator_finset_preimage {α : Type*} (S : Finset ℕ)
       by_cases has : v a ∈ s
       · simp [hne, has]
       · simp [hne, has]
+
 private theorem summable_log_higherTwistCore (m : ℕ) (S : Finset ℕ) (ε : ℕ → ℤ)
     (hε : ∀ p : Nat.Primes, (p : ℕ) ∉ S → IsUnramifiedSign (ε p)) :
     Summable (fun p : {p : Nat.Primes // (p : ℕ) ∉ S} ↦
@@ -1248,12 +1257,14 @@ theorem eval_dyadic_inert_motive_ranks :
       unitaryMotiveFactor 3 2 (-1) = 64 / 81 ∧ unitaryMotiveFactor 4 2 (-1) = 1024 / 1215 := by
   obtain ⟨h1, h2, h3, h4⟩ := eval_motive_four 2 (by decide) (-1)
   norm_num [h1, h2, h3, h4, localTateFactor]
+
 /-- Closed dyadic (`q = 2`) split ground evaluations for ranks `m = 1, 2, 3, 4`. -/
 theorem eval_dyadic_split_motive_ranks :
     unitaryMotiveFactor 1 2 1 = 2 ∧ unitaryMotiveFactor 2 2 1 = 8 / 3 ∧
       unitaryMotiveFactor 3 2 1 = 64 / 21 ∧ unitaryMotiveFactor 4 2 1 = 1024 / 315 := by
   obtain ⟨h1, h2, h3, h4⟩ := eval_motive_four 2 (by decide) 1
   norm_num [h1, h2, h3, h4, localTateFactor]
+
 /-- Closed dyadic (`q = 2`) inert Tamagawa volumes (`3/2`, `9/8`, `81/64`, `1215/1024`). -/
 theorem eval_dyadic_inert_tamagawa_vols :
     tamagawaHyperspecialVol 1 2 (-1) = 3 / 2 ∧ tamagawaHyperspecialVol 2 2 (-1) = 9 / 8 ∧
@@ -1265,18 +1276,21 @@ theorem eval_dyadic_inert_tamagawa_vols :
       (by decide : 2 ≤ 2) isUnramifiedSign_neg_one).1).symm
   rw [r 1, r 2, r 3, r 4, h1, h2, h3, h4]
   norm_num
+
 /-- Closed ternary (`q = 3`) inert ground evaluations across ranks `m = 1, 2, 3, 4`. -/
 theorem eval_ternary_inert_motive_ranks :
     unitaryMotiveFactor 1 3 (-1) = 3 / 4 ∧ unitaryMotiveFactor 2 3 (-1) = 27 / 32 ∧
       unitaryMotiveFactor 3 3 (-1) = 729 / 896 ∧ unitaryMotiveFactor 4 3 (-1) = 59049 / 71680 := by
   obtain ⟨h1, h2, h3, h4⟩ := eval_motive_four 3 (by decide) (-1)
   norm_num [h1, h2, h3, h4, localTateFactor]
+
 /-- Closed ternary (`q = 3`) split ground evaluations across ranks `m = 1, 2, 3, 4`. -/
 theorem eval_ternary_split_motive_ranks :
     unitaryMotiveFactor 1 3 1 = 3 / 2 ∧ unitaryMotiveFactor 2 3 1 = 27 / 16 ∧
       unitaryMotiveFactor 3 3 1 = 729 / 416 ∧ unitaryMotiveFactor 4 3 1 = 59049 / 33280 := by
   obtain ⟨h1, h2, h3, h4⟩ := eval_motive_four 3 (by decide) 1
   norm_num [h1, h2, h3, h4, localTateFactor]
+
 /-- Closed quinary (`q = 5`) inert ground evaluations across ranks `m = 1, 2, 3, 4`. -/
 theorem eval_quinary_inert_motive_ranks :
     unitaryMotiveFactor 1 5 (-1) = 5 / 6 ∧ unitaryMotiveFactor 2 5 (-1) = 125 / 144 ∧
@@ -1284,6 +1298,7 @@ theorem eval_quinary_inert_motive_ranks :
       unitaryMotiveFactor 4 5 (-1) = 9765625 / 11321856 := by
   obtain ⟨h1, h2, h3, h4⟩ := eval_motive_four 5 (by decide) (-1)
   norm_num [h1, h2, h3, h4, localTateFactor]
+
 /-- Closed quinary (`q = 5`) split ground evaluations across ranks `m = 1, 2, 3, 4`. -/
 theorem eval_quinary_split_motive_ranks :
     unitaryMotiveFactor 1 5 1 = 5 / 4 ∧ unitaryMotiveFactor 2 5 1 = 125 / 96 ∧

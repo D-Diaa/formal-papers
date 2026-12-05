@@ -156,29 +156,39 @@ theorem ext_of_forall {L : ℝ} {f g : SmoothPeriodic L} (h : ∀ x : AddCircle 
 
 /-- Zero element of `SmoothPeriodic L`. -/
 instance instZero {L : ℝ} : Zero (SmoothPeriodic L) := ⟨⟨0, contDiff_const⟩⟩
+
 /-- Pointwise addition on `SmoothPeriodic L`. -/
 instance instAdd {L : ℝ} : Add (SmoothPeriodic L) :=
   ⟨fun f g ↦ ⟨f + g, f.smooth_lift.add g.smooth_lift⟩⟩
+
 /-- Pointwise negation on `SmoothPeriodic L`. -/
 instance instNeg {L : ℝ} : Neg (SmoothPeriodic L) := ⟨fun f ↦ ⟨-f, f.smooth_lift.neg⟩⟩
+
 /-- Pointwise subtraction on `SmoothPeriodic L`. -/
 instance instSub {L : ℝ} : Sub (SmoothPeriodic L) :=
   ⟨fun f g ↦ ⟨f - g, f.smooth_lift.sub g.smooth_lift⟩⟩
+
 /-- Complex scalar multiplication on `SmoothPeriodic L`. -/
 instance instSMulComplex {L : ℝ} : SMul ℂ (SmoothPeriodic L) :=
   ⟨fun c f ↦ ⟨c • f.toFun, f.smooth_lift.const_smul c⟩⟩
+
 /-- Real scalar multiplication on `SmoothPeriodic L`. -/
 noncomputable instance instSMulReal {L : ℝ} : SMul ℝ (SmoothPeriodic L) :=
   ⟨fun c f ↦ ⟨c • f.toFun, f.smooth_lift.const_smul c⟩⟩
 
 @[simp] theorem coe_zero {L : ℝ} (x : AddCircle L) : (0 : SmoothPeriodic L) x = 0 := rfl
+
 @[simp] theorem coe_add {L : ℝ} (f g : SmoothPeriodic L) (x : AddCircle L) :
     (f + g) x = f x + g x := rfl
+
 @[simp] theorem coe_neg {L : ℝ} (f : SmoothPeriodic L) (x : AddCircle L) : (-f) x = -f x := rfl
+
 @[simp] theorem coe_sub {L : ℝ} (f g : SmoothPeriodic L) (x : AddCircle L) :
     (f - g) x = f x - g x := rfl
+
 @[simp] theorem coe_smul_complex {L : ℝ} (c : ℂ) (f : SmoothPeriodic L) (x : AddCircle L) :
     (c • f) x = c * f x := rfl
+
 @[simp] theorem coe_smul_real {L : ℝ} (c : ℝ) (f : SmoothPeriodic L) (x : AddCircle L) :
     (c • f) x = (c : ℂ) * f x := Complex.real_smul
 
@@ -881,10 +891,15 @@ noncomputable instance instSMulReal : SMul ℝ ExpSchwartzReal :=
     exact mul_le_mul_of_nonneg_left (hC u) (norm_nonneg c)⟩⟩
 
 @[simp] theorem coe_zero (u : ℝ) : (0 : ExpSchwartzReal) u = 0 := rfl
+
 @[simp] theorem coe_add (f g : ExpSchwartzReal) (u : ℝ) : (f + g) u = f u + g u := rfl
+
 @[simp] theorem coe_neg (f : ExpSchwartzReal) (u : ℝ) : (-f) u = -f u := rfl
+
 @[simp] theorem coe_sub (f g : ExpSchwartzReal) (u : ℝ) : (f - g) u = f u - g u := rfl
+
 @[simp] theorem coe_smul_complex (c : ℂ) (f : ExpSchwartzReal) (u : ℝ) : (c • f) u = c * f u := rfl
+
 @[simp] theorem coe_smul_real (c : ℝ) (f : ExpSchwartzReal) (u : ℝ) :
     (c • f) u = (c : ℂ) * f u := Complex.real_smul
 
@@ -991,6 +1006,7 @@ namespace ExpSchwartzReal
 noncomputable instance instUniformSpace : UniformSpace ExpSchwartzReal :=
   (SeminormFamily.moduleFilterBasis
     (fun nk : ℕ × ℕ ↦ expSeminorm nk.1 nk.2)).toAddGroupFilterBasis.uniformSpace
+
 /-- `ExpSchwartzReal` is a uniform additive group. -/
 instance instIsUniformAddGroup : IsUniformAddGroup ExpSchwartzReal :=
   (SeminormFamily.moduleFilterBasis
@@ -1007,9 +1023,11 @@ namespace ExpSchwartzReal
 /-- Complex scalar multiplication is continuous on `ExpSchwartzReal`. -/
 instance instContinuousSMulComplex : ContinuousSMul ℂ ExpSchwartzReal :=
   withSeminorms_expSeminorm.continuousSMul
+
 /-- Real scalar multiplication is continuous on `ExpSchwartzReal`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ ExpSchwartzReal :=
   IsScalarTower.continuousSMul ℂ
+
 /-- `ExpSchwartzReal` is locally convex over `ℝ`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ ExpSchwartzReal :=
   withSeminorms_expSeminorm.toLocallyConvexSpace
@@ -1391,6 +1409,7 @@ noncomputable def iteratedEulerDeriv : ℕ → (ℝ → ℂ) → (ℝ → ℂ)
   | k + 1, f => eulerDeriv (iteratedEulerDeriv k f)
 
 @[simp] theorem iteratedEulerDeriv_zero (f : ℝ → ℂ) : iteratedEulerDeriv 0 f = f := rfl
+
 @[simp] theorem iteratedEulerDeriv_succ (k : ℕ) (f : ℝ → ℂ) :
     iteratedEulerDeriv (k + 1) f = eulerDeriv (iteratedEulerDeriv k f) := rfl
 

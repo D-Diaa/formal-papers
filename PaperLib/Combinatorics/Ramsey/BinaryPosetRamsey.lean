@@ -101,8 +101,11 @@ def equivOption (n : ℕ) : CoFanPoset n ≃ Option (Fin n) where
   right_inv x := by cases x <;> rfl
 
 @[simp] lemma equivOption_bot (n : ℕ) : equivOption n .bot = none := by rfl
+
 @[simp] lemma equivOption_leaf (n : ℕ) (i : Fin n) : equivOption n (.leaf i) = some i := by rfl
+
 @[simp] lemma equivOption_symm_none (n : ℕ) : (equivOption n).symm none = .bot := by rfl
+
 @[simp] lemma equivOption_symm_some (n : ℕ) (i : Fin n) :
     (equivOption n).symm (some i) = .leaf i := by rfl
 

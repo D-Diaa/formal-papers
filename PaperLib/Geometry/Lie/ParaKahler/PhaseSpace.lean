@@ -409,17 +409,21 @@ variable (R V)
 
 /-- The canonical para-complex involution `K₁(u, v) = (u, -v)` on `V × V`. -/
 def doubleParaComplex : Module.End R (V × V) := LinearMap.prodMap LinearMap.id (-LinearMap.id)
+
 /-- Definitional unfolding of `LinearMap.doubleParaComplex`. -/
 theorem doubleParaComplex_def :
     doubleParaComplex R V = LinearMap.prodMap LinearMap.id (-LinearMap.id) := rfl
+
 @[simp, grind =] theorem doubleParaComplex_apply (x : V × V) :
     doubleParaComplex R V x = (x.1, -x.2) := rfl
 
 /-- The canonical complex endomorphism `J₁(u, v) = (-v, u)` on `V × V`. -/
 def doubleComplex : Module.End R (V × V) := (-LinearMap.snd R V V).prod (LinearMap.fst R V V)
+
 /-- Definitional unfolding of `LinearMap.doubleComplex`. -/
 theorem doubleComplex_def :
     doubleComplex R V = (-LinearMap.snd R V V).prod (LinearMap.fst R V V) := rfl
+
 @[simp, grind =] theorem doubleComplex_apply (x : V × V) :
     doubleComplex R V x = (-x.2, x.1) := rfl
 
@@ -427,8 +431,10 @@ variable {R V}
 
 theorem doubleParaComplex_comp_self :
     doubleParaComplex R V ∘ₗ doubleParaComplex R V = LinearMap.id := by ext <;> simp
+
 theorem doubleComplex_comp_self :
     doubleComplex R V ∘ₗ doubleComplex R V = -LinearMap.id := by ext <;> simp
+
 theorem doubleComplex_comp_doubleParaComplex :
     doubleComplex R V ∘ₗ doubleParaComplex R V =
       -(doubleParaComplex R V ∘ₗ doubleComplex R V) := by ext <;> simp

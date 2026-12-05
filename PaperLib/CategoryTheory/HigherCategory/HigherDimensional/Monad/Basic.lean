@@ -44,6 +44,7 @@ variable {B : Type u} [Bicategory.{w, v} B]
 namespace Monad
 
 @[simp, grind =] theorem eta_id (a : B) : Monad.eta (t := 𝟙 a) = 𝟙 (𝟙 a) := rfl
+
 @[simp, grind =] theorem mu_id (a : B) : Monad.mu (t := 𝟙 a) = (λ_ (𝟙 a)).hom := rfl
 
 end Monad
@@ -89,6 +90,7 @@ instance instCategory : Category (LaxMonadHom t s) where
   comp α β := { cell₂ := α.cell₂ ≫ β.cell₂ }
 
 @[simp, grind =] lemma id_cell₂ (f : LaxMonadHom t s) : (𝟙 f : f ⟶ f).cell₂ = 𝟙 f.hom := rfl
+
 @[simp, grind =] lemma comp_cell₂ {f g h : LaxMonadHom t s} (α : f ⟶ g) (β : g ⟶ h) :
     (α ≫ β).cell₂ = α.cell₂ ≫ β.cell₂ := rfl
 

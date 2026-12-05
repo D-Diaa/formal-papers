@@ -50,19 +50,24 @@ section HazardRate
 /-- Pointwise right-hand hazard rate `derivWithin (cumHazardFun μ) (Set.Ici t) t` of `μ`. -/
 noncomputable def hazardRate (μ : Measure ℝ) (t : ℝ) : ℝ :=
   derivWithin (cumHazardFun μ) (Set.Ici t) t
+
 /-- Definitional expansion of `hazardRate`. -/
 theorem hazardRate_def (μ : Measure ℝ) (t : ℝ) :
     hazardRate μ t = derivWithin (cumHazardFun μ) (Set.Ici t) t := by rfl
+
 private theorem cumHazardFun_zero_measure_eq (t : ℝ) : cumHazardFun (0 : Measure ℝ) t = 0 := by
   rw [cumHazardFun_def, survivalFun_zero]; split_ifs <;> simp
+
 /-- The right-hand hazard rate of the zero measure vanishes everywhere on `ℝ`. -/
 @[simp, grind =] theorem hazardRate_zero_measure (t : ℝ) : hazardRate 0 t = 0 := by
   rw [hazardRate_def, funext cumHazardFun_zero_measure_eq]
   exact (hasDerivWithinAt_const t (Set.Ici t) (0 : ℝ)).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- The right-hand hazard rate of a Dirac point mass vanishes everywhere on `ℝ`. -/
 @[simp] theorem hazardRate_dirac (a t : ℝ) : hazardRate (Measure.dirac a) t = 0 := by
   rw [hazardRate_def, funext (cumHazardFun_dirac a)]
   exact (hasDerivWithinAt_const t (Set.Ici t) (0 : ℝ)).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- Where survival vanishes, `survivalFun μ` vanishes on `[t, ∞)` and `hazardRate μ t = 0`. -/
 theorem hazardRate_of_survivalFun_eq_zero {μ : Measure ℝ} {t : ℝ} (ht : survivalFun μ t = 0) :
     hazardRate μ t = 0 := by
@@ -71,6 +76,7 @@ theorem hazardRate_of_survivalFun_eq_zero {μ : Measure ℝ} {t : ℝ} (ht : sur
       le_antisymm ((antitone_survivalFun μ hu).trans ht.le) (survivalFun_nonneg μ u)
   rw [hazardRate_def, derivWithin_congr heq (cumHazardFun_of_survivalFun_eq_zero ht)]
   exact (hasDerivWithinAt_const t (Set.Ici t) (0 : ℝ)).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- Right-derivative chain rule for `cumHazardFun` at `t` when `0 < survivalFun μ t`. -/
 theorem hasDerivWithinAt_cumHazardFun_Ici {μ : Measure ℝ} {t d : ℝ}
     (hd : HasDerivWithinAt (cdf μ) d (Set.Ici t) t) (ht : 0 < survivalFun μ t) :
@@ -80,16 +86,19 @@ theorem hasDerivWithinAt_cumHazardFun_Ici {μ : Measure ℝ} {t d : ℝ}
   have hS := h.congr (fun u _ ↦ survivalFun_def μ u) (survivalFun_def μ t)
   exact ((hS.log ht.ne').fun_neg.congr_deriv (by rw [neg_div, neg_neg])).congr
     (fun u _ ↦ cumHazardFun_def μ u) (cumHazardFun_def μ t)
+
 /-- Right-hand hazard formula `d / survivalFun μ t` from `HasDerivWithinAt (cdf μ) d (Ici t) t`. -/
 theorem hazardRate_eq_div_of_hasDerivWithinAt {μ : Measure ℝ} {t d : ℝ}
     (hd : HasDerivWithinAt (cdf μ) d (Set.Ici t) t) (ht : 0 < survivalFun μ t) :
     hazardRate μ t = d / survivalFun μ t :=
   (hasDerivWithinAt_cumHazardFun_Ici hd ht).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- Hazard formula `d / survivalFun μ t` from two-sided `HasDerivAt (cdf μ) d t`. -/
 theorem hazardRate_eq_div_of_hasDerivAt {μ : Measure ℝ} {t d : ℝ}
     (hd : HasDerivAt (cdf μ) d t) (ht : 0 < survivalFun μ t) :
     hazardRate μ t = d / survivalFun μ t :=
   hazardRate_eq_div_of_hasDerivWithinAt hd.hasDerivWithinAt ht
+
 /-- At differentiability points of `cumHazardFun μ`, `hazardRate μ t = deriv (cumHazardFun μ) t`. -/
 theorem hazardRate_eq_deriv_cumHazardFun {μ : Measure ℝ} {t : ℝ}
     (hd : DifferentiableAt ℝ (cumHazardFun μ) t) : hazardRate μ t = deriv (cumHazardFun μ) t :=
@@ -104,6 +113,7 @@ private theorem subsingleton_frontier_pos_survivalFun (μ : Measure ℝ) :
       fun w hw ↦ hzP.trans_le (antitone_survivalFun μ (mem_Iio.mp hw).le), isOpen_Iio, hzx⟩)
   exact fun x hx y hy ↦ (lt_trichotomy x y).elim (fun h ↦ (hlt hx hy h).elim)
     (fun h ↦ h.elim id fun h' ↦ (hlt hy hx h').elim)
+
 private theorem ae_differentiableAt_cumHazardFun (μ : Measure ℝ) :
     ∀ᵐ t ∂volume, DifferentiableAt ℝ (cumHazardFun μ) t := by
   set P : Set ℝ := {u : ℝ | 0 < survivalFun μ u}
@@ -117,10 +127,12 @@ private theorem ae_differentiableAt_cumHazardFun (μ : Measure ℝ) :
       exact cumHazardFun_of_survivalFun_eq_zero
         (le_antisymm (not_lt.mp fun h ↦ hu (subset_closure h)) (survivalFun_nonneg μ u))
     exact ((hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev).differentiableAt
+
 /-- For any Borel measure `μ` on `ℝ`, `hazardRate μ =ᵐ[volume] deriv (cumHazardFun μ)`. -/
 theorem ae_hazardRate_eq_deriv_cumHazardFun (μ : Measure ℝ) :
     hazardRate μ =ᵐ[volume] deriv (cumHazardFun μ) :=
   (ae_differentiableAt_cumHazardFun μ).mono fun _ ht ↦ hazardRate_eq_deriv_cumHazardFun ht
+
 /-- For any Borel measure `μ` on `ℝ`, `hazardRate μ` is Lebesgue a.e. strongly measurable. -/
 theorem aestronglyMeasurable_hazardRate (μ : Measure ℝ) :
     AEStronglyMeasurable (hazardRate μ) volume := by
@@ -141,6 +153,7 @@ theorem aestronglyMeasurable_hazardRate (μ : Measure ℝ) :
       (Eventually.of_forall fun n ↦ by simp [g, smul_eq_mul])
   exact (aestronglyMeasurable_of_tendsto_ae atTop hg_meas hlim).congr
     (ae_hazardRate_eq_deriv_cumHazardFun μ).symm
+
 /-- Unconditional nonnegativity `0 ≤ hazardRate μ t` for every `μ : Measure ℝ` and `t : ℝ`. -/
 theorem hazardRate_nonneg (μ : Measure ℝ) (t : ℝ) : 0 ≤ hazardRate μ t := by
   rcases (survivalFun_nonneg μ t).eq_or_lt with ht0 | ht_pos
@@ -168,12 +181,14 @@ private theorem absolutelyContinuousOnInterval_cumHazardFun {μ : Measure ℝ} {
     rw [funext (survivalFun_def μ)]
     exact (LipschitzWith.const (1 : ℝ)).lipschitzOnWith.absolutelyContinuousOnInterval.sub hac
   rw [funext (cumHazardFun_def μ)]; exact (hS_ac.log fun u hu ↦ (hS u hu).ne').neg
+
 /-- Interval integrability of `hazardRate μ` where `cdf μ` is AC and survival stays positive. -/
 theorem intervalIntegrable_hazardRate {μ : Measure ℝ} {a b : ℝ}
     (hac : AbsolutelyContinuousOnInterval (cdf μ) a b)
     (hS : ∀ u ∈ Set.uIcc a b, 0 < survivalFun μ u) : IntervalIntegrable (hazardRate μ) volume a b :=
   (absolutelyContinuousOnInterval_cumHazardFun hac hS).intervalIntegrable_deriv.congr_ae
     (ae_restrict_of_ae (ae_hazardRate_eq_deriv_cumHazardFun μ).symm)
+
 /-- Fundamental theorem of calculus for `hazardRate` on `uIcc a b`. -/
 theorem integral_hazardRate_eq_sub_cumHazardFun {μ : Measure ℝ} {a b : ℝ}
     (hac : AbsolutelyContinuousOnInterval (cdf μ) a b)
@@ -182,6 +197,7 @@ theorem integral_hazardRate_eq_sub_cumHazardFun {μ : Measure ℝ} {a b : ℝ}
   rw [intervalIntegral.integral_congr_ae
     ((ae_hazardRate_eq_deriv_cumHazardFun μ).mono fun _ h _ ↦ h)]
   exact (absolutelyContinuousOnInterval_cumHazardFun hac hS).integral_deriv_eq_sub
+
 /-- Integral representation `cumHazardFun μ t = ∫ u in 0..t, hazardRate μ u` when `S_μ(0) = 1`. -/
 theorem cumHazardFun_eq_integral_hazardRate {μ : Measure ℝ} {t : ℝ}
     (h0 : survivalFun μ 0 = 1) (hac : AbsolutelyContinuousOnInterval (cdf μ) 0 t)
@@ -197,18 +213,22 @@ theorem hazardRate_expMeasure {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
     simpa using ((hasDerivAt_id t).const_mul r).hasDerivWithinAt
   exact (hd.congr (fun u hu ↦ cumHazardFun_expMeasure_of_nonneg hr (ht.trans hu))
     (cumHazardFun_expMeasure_of_nonneg hr ht)).derivWithin (uniqueDiffWithinAt_Ici t)
+
 private theorem survivalFun_weibullMeasure_of_nonneg {k s t : ℝ}
     (hk : 0 < k) (hs : 0 < s) (ht : 0 ≤ t) :
     survivalFun (TauCeti.Probability.weibullMeasure k s) t = Real.exp (-(t / s) ^ k) := by
   rw [survivalFun_def, TauCeti.Probability.cdf_weibullMeasure_eq hk hs]
   rcases ht.eq_or_lt with rfl | ht' <;> simp [*, Real.zero_rpow hk.ne', not_le.mpr]
+
 private theorem survivalFun_weibullMeasure_pos {k s : ℝ} (hk : 0 < k) (hs : 0 < s) (t : ℝ) :
     0 < survivalFun (TauCeti.Probability.weibullMeasure k s) t :=
   survivalFun_pos_iff_cdf_lt_one.mpr (TauCeti.Probability.cdf_weibullMeasure_lt_one hk hs t)
+
 private theorem cumHazardFun_weibullMeasure_of_nonneg {k s t : ℝ}
     (hk : 0 < k) (hs : 0 < s) (ht : 0 ≤ t) :
     cumHazardFun (TauCeti.Probability.weibullMeasure k s) t = (t / s) ^ k := by
   rw [cumHazardFun_def, survivalFun_weibullMeasure_of_nonneg hk hs ht, Real.log_exp, neg_neg]
+
 /-- Right-hand hazard rate `(k / s) * (t / s) ^ (k - 1)` of `weibullMeasure k s` on `(0, ∞)`. -/
 theorem hazardRate_weibullMeasure {k s t : ℝ} (hk : 0 < k) (hs : 0 < s) (ht : 0 < t) :
     hazardRate (TauCeti.Probability.weibullMeasure k s) t = k / s * (t / s) ^ (k - 1) := by
@@ -217,6 +237,7 @@ theorem hazardRate_weibullMeasure {k s t : ℝ} (hk : 0 < k) (hs : 0 < s) (ht : 
     cumHazardFun (TauCeti.Probability.weibullMeasure k s) by
       ext u; rw [cumHazardFun_def, survivalFun_def]] at hd
   exact (hazardRate_eq_deriv_cumHazardFun hd.differentiableAt).trans hd.deriv
+
 /-- Right-hand hazard rate `η * b * exp (b * t)` of `gompertzMeasure η b` on `[0, ∞)`. -/
 theorem hazardRate_gompertzMeasure {η b t : ℝ} (hη : 0 < η) (hb : 0 < b) (ht : 0 ≤ t) :
     hazardRate (TauCeti.Probability.gompertzMeasure η b) t = η * b * Real.exp (b * t) := by
@@ -228,6 +249,7 @@ theorem hazardRate_gompertzMeasure {η b t : ℝ} (hη : 0 < η) (hb : 0 < b) (h
     simpa using (((hasDerivAt_id t).const_mul b).exp.sub_const 1).const_mul η
   exact ((h1.congr_deriv (by ring)).hasDerivWithinAt.congr hfun
     (hfun t (le_rfl : t ∈ Set.Ici t))).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- Right-hand hazard rate `1 / (b - t)` of `uniformMeasure a b` on `[a, b)` for `a < b`. -/
 theorem hazardRate_uniformMeasure {a b t : ℝ} (hab : a < b) (hat : a ≤ t) (htb : t < b) :
     hazardRate (TauCeti.Probability.uniformMeasure a b) t = 1 / (b - t) := by
@@ -245,6 +267,7 @@ theorem hazardRate_uniformMeasure {a b t : ℝ} (hab : a < b) (hat : a ≤ t) (h
     (hinner.log (div_pos hbt hba).ne').neg.congr_deriv (by field_simp [hba.ne', hbt.ne'])
   exact (hd.hasDerivWithinAt.congr_of_eventuallyEq_of_mem hev
     (le_rfl : t ∈ Set.Ici t)).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- Right-hand hazard rate `a / t` of `paretoMeasure k a` on `[k, ∞)` for `0 < k` and `0 < a`. -/
 theorem hazardRate_paretoMeasure {k a t : ℝ} (hk : 0 < k) (ha : 0 < a) (hkt : k ≤ t) :
     hazardRate (paretoMeasure k a) t = a / t := by
@@ -260,6 +283,7 @@ theorem hazardRate_paretoMeasure {k a t : ℝ} (hk : 0 < k) (ha : 0 < a) (hkt : 
       ((Real.hasDerivAt_log ht.ne').const_mul a).sub_const (a * Real.log k)
   exact (hd.hasDerivWithinAt.congr hfun (hfun t (le_rfl : t ∈ Set.Ici t))).derivWithin
     (uniqueDiffWithinAt_Ici t)
+
 /-- Right-hand hazard rate `lam ^ 2 * t / (1 + lam * t)` of `gammaMeasure 2 lam` on `[0, ∞)`. -/
 theorem hazardRate_gammaMeasure_two {lam t : ℝ} (hlam : 0 < lam) (ht : 0 ≤ t) :
     hazardRate (gammaMeasure 2 lam) t = lam ^ 2 * t / (1 + lam * t) := by
@@ -281,6 +305,7 @@ theorem hazardRate_gammaMeasure_two {lam t : ℝ} (hlam : 0 < lam) (ht : 0 ≤ t
     (by field_simp [hpos_t.ne']; ring : _ = lam ^ 2 * t / (1 + lam * t))
   exact (hd.hasDerivWithinAt.congr hfun (hfun t (le_rfl : t ∈ Set.Ici t))).derivWithin
     (uniqueDiffWithinAt_Ici t)
+
 private theorem derivWithin_Ici_comp_add_left_sub (g : ℝ → ℝ) (x t c : ℝ) :
     derivWithin (fun u ↦ g (x + u) - c) (Set.Ici t) t =
       derivWithin g (Set.Ici (x + t)) (x + t) := by
@@ -303,6 +328,7 @@ private theorem derivWithin_Ici_comp_add_left_sub (g : ℝ → ℝ) (x t c : ℝ
         HasDerivWithinAt g _ (Set.Ici (x + t)) (x + t)).differentiableWithinAt
     rw [derivWithin_zero_of_not_differentiableWithinAt hd,
       derivWithin_zero_of_not_differentiableWithinAt hd']
+
 /-- Bryson--Siddiqui excess-life shift for `hazardRate` of `thresholdExcessMeasure μ x`. -/
 theorem hazardRate_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] {x t : ℝ}
     (ht : 0 ≤ t) (hS : 0 < survivalFun μ (x + t)) :
@@ -319,6 +345,7 @@ theorem hazardRate_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasu
       cumHazardFun_def, cumHazardFun_def]; ring
   rw [hazardRate_def, hev.derivWithin_eq_of_mem (le_rfl : t ∈ Set.Ici t),
     derivWithin_Ici_comp_add_left_sub, ← hazardRate_def]
+
 /-- Pointwise right-hand hazard additivity for nonempty finite independent minima. -/
 theorem hazardRate_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [Nonempty ι]
     {P : Measure Ω} {μ : ι → Measure ℝ} {X : ι → Ω → ℝ} [∀ i, IsProbabilityMeasure (μ i)]
@@ -332,6 +359,7 @@ theorem hazardRate_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [
   exact ((HasDerivWithinAt.fun_sum fun i _ ↦ (hd i).hasDerivWithinAt).congr_of_eventuallyEq
     (hev.mono fun u hu ↦ cumHazardFun_min_indep hindep hlaw hu)
     (cumHazardFun_min_indep hindep hlaw hS)).derivWithin (uniqueDiffWithinAt_Ici t)
+
 /-- Almost-everywhere right-hand hazard additivity for nonempty finite independent minima. -/
 theorem ae_hazardRate_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [Nonempty ι]
     {P : Measure Ω} {μ : ι → Measure ℝ} {X : ι → Ω → ℝ} [∀ i, IsProbabilityMeasure (μ i)]
@@ -350,35 +378,44 @@ section AgingIntensity
 /-- Interval arithmetic mean of `h` over `[s, s + t]`, equal to `h s` at `t = 0`. -/
 noncomputable def intervalArithMean (h : ℝ → ℝ) (t s : ℝ) : ℝ :=
   if t = 0 then h s else (∫ u in s..(s + t), h u) / t
+
 /-- Definitional expansion of `intervalArithMean`. -/
 theorem intervalArithMean_def (h : ℝ → ℝ) (t s : ℝ) :
     intervalArithMean h t s = if t = 0 then h s else (∫ u in s..(s + t), h u) / t := by rfl
+
 /-- At horizon `t = 0`, `intervalArithMean h 0 s` evaluates to `h s`. -/
 @[simp, grind =] theorem intervalArithMean_zero (h : ℝ → ℝ) (s : ℝ) :
     intervalArithMean h 0 s = h s := by simp [intervalArithMean_def]
+
 /-- Away from `t = 0`, `intervalArithMean h t s = (∫ u in s..(s + t), h u) / t`. -/
 theorem intervalArithMean_of_ne_zero (h : ℝ → ℝ) {t : ℝ} (ht : t ≠ 0) (s : ℝ) :
     intervalArithMean h t s = (∫ u in s..(s + t), h u) / t := by
   rw [intervalArithMean_def, ite_eq_right ht]
+
 /-- Arithmetic failure rate average `intervalArithMean (hazardRate μ) t 0`. -/
 noncomputable def arithMeanHazard (μ : Measure ℝ) (t : ℝ) : ℝ :=
   intervalArithMean (hazardRate μ) t 0
+
 /-- Definitional expansion of `arithMeanHazard`. -/
 theorem arithMeanHazard_def (μ : Measure ℝ) (t : ℝ) :
     arithMeanHazard μ t = intervalArithMean (hazardRate μ) t 0 := by rfl
+
 /-- At `t = 0`, `arithMeanHazard μ 0 = hazardRate μ 0`. -/
 @[simp, grind =] theorem arithMeanHazard_zero (μ : Measure ℝ) :
     arithMeanHazard μ 0 = hazardRate μ 0 := by simp [arithMeanHazard_def]
+
 /-- For `t ≠ 0`, `arithMeanHazard μ t = (∫ u in 0..t, hazardRate μ u) / t`. -/
 theorem arithMeanHazard_of_ne_zero (μ : Measure ℝ) {t : ℝ} (ht : t ≠ 0) :
     arithMeanHazard μ t = (∫ u in (0 : ℝ)..t, hazardRate μ u) / t := by
   rw [arithMeanHazard_def, intervalArithMean_of_ne_zero _ ht, zero_add]
+
 /-- Ratio formula `arithMeanHazard μ t = cumHazardFun μ t / t` when `t ≠ 0` and `S_μ(0) = 1`. -/
 theorem arithMeanHazard_eq_cumHazardFun_div {μ : Measure ℝ} {t : ℝ} (ht : t ≠ 0)
     (h0 : survivalFun μ 0 = 1) (hac : AbsolutelyContinuousOnInterval (cdf μ) 0 t)
     (hS : ∀ u ∈ Set.uIcc 0 t, 0 < survivalFun μ u) :
     arithMeanHazard μ t = cumHazardFun μ t / t := by
   rw [arithMeanHazard_of_ne_zero μ ht, ← cumHazardFun_eq_integral_hazardRate h0 hac hS]
+
 /-- Bryson--Siddiqui excess-life failure-rate-average shift for `thresholdExcessMeasure μ x`. -/
 theorem arithMeanHazard_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {x t : ℝ} (ht : 0 ≤ t) (hS : 0 < survivalFun μ (x + t)) :
@@ -391,6 +428,7 @@ theorem arithMeanHazard_thresholdExcessMeasure {μ : Measure ℝ} [IsProbability
       ((Set.uIcc_of_le ht_pos.le ▸ hu).1) (hS.trans_le (antitone_survivalFun μ
         (by linarith [(Set.uIcc_of_le ht_pos.le ▸ hu).2]))),
       intervalIntegral.integral_comp_add_left (hazardRate μ) x, add_zero]
+
 private theorem intervalIntegral_finset_sum {ι : Type*} (s : Finset ι) {g : ι → ℝ → ℝ}
     {a b : ℝ} (hg : ∀ i ∈ s, IntervalIntegrable (g i) volume a b) :
     IntervalIntegrable (fun u ↦ ∑ i ∈ s, g i u) volume a b ∧
@@ -402,6 +440,7 @@ private theorem intervalIntegral_finset_sum {ι : Type*} (s : Finset ι) {g : ι
     obtain ⟨hsum, heq⟩ := ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)
     have hgj := hg j (Finset.mem_insert_self j s'); simp_rw [Finset.sum_insert hj]
     exact ⟨hgj.add hsum, by rw [intervalIntegral.integral_add hgj hsum, heq]⟩
+
 /-- Finite-minimum additivity of `arithMeanHazard` for `t ≠ 0` under marginal AC and positivity. -/
 theorem arithMeanHazard_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [Nonempty ι]
     {P : Measure Ω} {μ : ι → Measure ℝ} {X : ι → Ω → ℝ} [∀ i, IsProbabilityMeasure (μ i)]
@@ -415,11 +454,14 @@ theorem arithMeanHazard_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype 
     ((ae_hazardRate_min_indep hindep hlaw hS).mono fun u hu hmem ↦ hu (uIoc_subset_uIcc hmem)),
     (intervalIntegral_finset_sum Finset.univ fun i _ ↦
       intervalIntegrable_hazardRate (hac i) fun u hu ↦ hS u hu i).2]
+
 /-- Classical arithmetic aging intensity `hazardRate μ t / arithMeanHazard μ t`. -/
 noncomputable def agingIntensity (μ : Measure ℝ) (t : ℝ) : ℝ := hazardRate μ t / arithMeanHazard μ t
+
 /-- Definitional expansion of `agingIntensity`. -/
 theorem agingIntensity_def (μ : Measure ℝ) (t : ℝ) :
     agingIntensity μ t = hazardRate μ t / arithMeanHazard μ t := by rfl
+
 /-- Constant unit aging intensity `agingIntensity (expMeasure r) t = 1` on `[0, ∞)` (`0 < r`). -/
 theorem agingIntensity_expMeasure {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
     agingIntensity (expMeasure r) t = 1 := by
@@ -431,6 +473,7 @@ theorem agingIntensity_expMeasure {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
         hazardRate_expMeasure hr ((Set.uIcc_of_le ht_pos.le ▸ hu).1)]; simp [mul_comm]
     rw [arithMeanHazard_of_ne_zero _ ht_pos.ne', hint, mul_div_cancel_right₀ _ ht_pos.ne',
       div_self hr.ne']
+
 private theorem absolutelyContinuousOnInterval_cdf_weibullMeasure {k s : ℝ}
     (hk : 0 < k) (hs : 0 < s) (a b : ℝ) :
     AbsolutelyContinuousOnInterval (cdf (TauCeti.Probability.weibullMeasure k s)) a b := by
@@ -440,6 +483,7 @@ private theorem absolutelyContinuousOnInterval_cdf_weibullMeasure {k s : ℝ}
       funext (TauCeti.Probability.weibullPDF_eq_ofReal k s)])
     (TauCeti.Probability.measurable_weibullPDFReal k s).aemeasurable
     (ae_of_all _ (TauCeti.Probability.weibullPDFReal_nonneg k s)) a b
+
 /-- Constant aging intensity `agingIntensity (weibullMeasure k s) t = k` on `(0, ∞)`. -/
 theorem agingIntensity_weibullMeasure {k s t : ℝ} (hk : 0 < k) (hs : 0 < s) (ht : 0 < t) :
     agingIntensity (TauCeti.Probability.weibullMeasure k s) t = k := by
@@ -454,6 +498,7 @@ theorem agingIntensity_weibullMeasure {k s t : ℝ} (hk : 0 < k) (hs : 0 < s) (h
       (fun u _ ↦ survivalFun_weibullMeasure_pos hk hs u),
     cumHazardFun_weibullMeasure_of_nonneg hk hs ht.le, hpow]
   field_simp [hs.ne', ht.ne', (Real.rpow_pos_of_pos hts (k - 1)).ne']
+
 /-- **Nanda--Bhattacharjee--Alam (2007) Weibull characterization via aging intensity:** for `μ` on
 `(0, ∞)` (`μ (Iic 0) = 0`) with `cdf μ` AC on `[0, t]`, differentiable on `(0, ∞)`, and `S_μ > 0`,
 `agingIntensity μ = k` (`0 < k`) on `(0, ∞)` holds iff `μ = weibullMeasure k s` (`s > 0`). -/
@@ -513,6 +558,7 @@ theorem agingIntensity_eq_const_iff_weibullMeasure {μ : Measure ℝ} [IsProbabi
     have hS_eq := survivalFun_eq_exp_neg_cumHazardFun (hS t ht_pos)
     rw [hΛ_eq, survivalFun_def] at hS_eq
     rw [TauCeti.Probability.cdf_weibullMeasure_eq hk hs_pos, ite_eq_right ht0]; linarith
+
 /-- Exponential characterization via unit aging intensity (`k = 1` specialization). -/
 theorem agingIntensity_eq_one_iff_expMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (h0 : μ (Set.Iic 0) = 0) (hac : ∀ t > 0, AbsolutelyContinuousOnInterval (cdf μ) 0 t)
@@ -534,17 +580,20 @@ class IsIFRA (μ : Measure ℝ) : Prop where
   /-- Star-shaped survival-power inequality on `[0, ∞)`. -/
   survivalFun_rpow_le :
     ∀ ⦃α t : ℝ⦄, 0 < α → α ≤ 1 → 0 ≤ t → survivalFun μ t ^ α ≤ survivalFun μ (α * t)
+
 /-- Decreasing failure rate average (DFRA) class: $S_\mu(\alpha t) \le S_\mu(t)^\alpha$ for
 $0 < \alpha \le 1$ and $t \ge 0$. -/
 class IsDFRA (μ : Measure ℝ) : Prop where
   /-- Reverse star-shaped survival-power inequality on `[0, ∞)`. -/
   survivalFun_le_rpow :
     ∀ ⦃α t : ℝ⦄, 0 < α → α ≤ 1 → 0 ≤ t → survivalFun μ (α * t) ≤ survivalFun μ t ^ α
+
 /-- Characterization of `IsIFRA μ` on `[0, ∞)`. -/
 @[simp, grind =] theorem isIFRA_iff {μ : Measure ℝ} :
     IsIFRA μ ↔ ∀ ⦃α t : ℝ⦄, 0 < α → α ≤ 1 → 0 ≤ t →
       survivalFun μ t ^ α ≤ survivalFun μ (α * t) :=
   ⟨fun h ↦ h.survivalFun_rpow_le, fun h ↦ ⟨h⟩⟩
+
 /-- Characterization of `IsDFRA μ` on `[0, ∞)`. -/
 @[simp, grind =] theorem isDFRA_iff {μ : Measure ℝ} :
     IsDFRA μ ↔ ∀ ⦃α t : ℝ⦄, 0 < α → α ≤ 1 → 0 ≤ t →
@@ -557,6 +606,7 @@ private theorem cumHazardFun_le_mul_iff {μ : Measure ℝ} {α t : ℝ}
       survivalFun μ t ^ α ≤ survivalFun μ (α * t) := by
   rw [survivalFun_eq_exp_neg_cumHazardFun hSt, survivalFun_eq_exp_neg_cumHazardFun hSαt,
     ← Real.exp_mul, Real.exp_le_exp]; constructor <;> intro h <;> linarith
+
 private theorem mul_cumHazardFun_le_iff {μ : Measure ℝ} {α t : ℝ}
     (hSt : 0 < survivalFun μ t) (hSαt : 0 < survivalFun μ (α * t)) :
     α * cumHazardFun μ t ≤ cumHazardFun μ (α * t) ↔
@@ -588,6 +638,7 @@ theorem isNBU_of_isIFRA {μ : Measure ℝ} [IsIFRA μ] : IsNBU μ := by
       rw [div_mul_cancel₀ _ hp.ne'] at h1 h2
       linarith [show s / (s + t) * cumHazardFun μ (s + t) +
           t / (s + t) * cumHazardFun μ (s + t) = cumHazardFun μ (s + t) by field_simp [hp.ne']]
+
 /-- Every `IsDFRA` measure is unconditionally `IsNWU`. -/
 theorem isNWU_of_isDFRA {μ : Measure ℝ} [IsDFRA μ] : IsNWU μ := by
   rw [isNWU_iff_cumHazardFun]; intro s t hs ht hs_pos ht_pos
@@ -610,10 +661,12 @@ theorem isNWU_of_isDFRA {μ : Measure ℝ} [IsDFRA μ] : IsNWU μ := by
       rw [div_mul_cancel₀ _ hp.ne'] at h1 h2
       exact ⟨hst_pos, by linarith [show s / (s + t) * cumHazardFun μ (s + t) +
         t / (s + t) * cumHazardFun μ (s + t) = cumHazardFun μ (s + t) by field_simp [hp.ne']]⟩
+
 /-- Any `IsDFRA` measure with `0 < survivalFun μ 0` has strictly positive survival everywhere. -/
 theorem survivalFun_pos_of_isDFRA {μ : Measure ℝ} [IsDFRA μ] (h0 : 0 < survivalFun μ 0) (t : ℝ) :
     0 < survivalFun μ t := by
   let _ : IsNWU μ := isNWU_of_isDFRA; exact survivalFun_pos_of_isNWU h0 t
+
 /-- Every `IsIFR` measure with unit initial survival `survivalFun μ 0 = 1` is `IsIFRA`. -/
 theorem isIFRA_of_isIFR {μ : Measure ℝ} [IsIFR μ] (h0 : survivalFun μ 0 = 1) : IsIFRA μ := by
   have hconv := isIFR_iff_convexOn_cumHazardFun.mp ‹IsIFR μ›
@@ -625,6 +678,7 @@ theorem isIFRA_of_isIFR {μ : Measure ℝ} [IsIFR μ] (h0 : survivalFun μ 0 = 1
     simp only [smul_eq_mul, mul_zero, zero_add, cumHazardFun_of_survivalFun_eq_one h0] at hle
     exact (cumHazardFun_le_mul_iff ht_pos
       (ht_pos.trans_le (antitone_survivalFun μ (mul_le_of_le_one_left ht hα1)))).mp hle
+
 /-- Every `IsDFR` measure is unconditionally `IsDFRA`. -/
 theorem isDFRA_of_isDFR {μ : Measure ℝ} [IsDFR μ] : IsDFRA μ := by
   rw [isDFRA_iff]; intro α t hα hα1 ht
@@ -638,6 +692,7 @@ theorem isDFRA_of_isDFR {μ : Measure ℝ} [IsDFR μ] : IsDFRA μ := by
     simp only [smul_eq_mul, mul_zero, zero_add] at hge
     exact (mul_cumHazardFun_le_iff (hpos t ht) (hpos (α * t) (mul_nonneg hα.le ht))).mp
       (by linarith [mul_nonneg (sub_nonneg.mpr hα1) (cumHazardFun_nonneg μ 0)])
+
 /-- Cumulative-hazard ray-slope characterization of `IsIFRA`. -/
 theorem isIFRA_iff_monotoneOn_cumHazardFun_div {μ : Measure ℝ} :
     IsIFRA μ ↔ MonotoneOn (fun t ↦ cumHazardFun μ t / t) {t : ℝ | 0 < t ∧ 0 < survivalFun μ t} := by
@@ -683,6 +738,7 @@ theorem isIFRA_iff_monotoneOn_cumHazardFun_div {μ : Measure ℝ} :
         have := (div_le_iff₀ hαt0).mp hdiv
         linarith [show cumHazardFun μ t / t * (α * t) = α * cumHazardFun μ t by
           field_simp [ht_pos.ne']]
+
 /-- Cumulative-hazard ray-slope characterization of `IsDFRA` under `0 < survivalFun μ 0`. -/
 theorem isDFRA_iff_antitoneOn_cumHazardFun_div {μ : Measure ℝ} (h0 : 0 < survivalFun μ 0) :
     IsDFRA μ ↔ (∀ t ≥ 0, 0 < survivalFun μ t) ∧
@@ -772,6 +828,7 @@ private theorem monotoneOn_and_antitoneOn_cumHazardFun_div_iff {μ : Measure ℝ
     exact hm.derivWithin_nonneg
   · rw [hs2 t ht, ← (hd t ht).2.deriv, ← derivWithin_of_isOpen isOpen_Ioi ht]
     exact ha.derivWithin_nonpos
+
 /-- Aging-intensity characterization `IsIFRA μ ↔ ∀ t > 0, 1 ≤ agingIntensity μ t`. -/
 theorem isIFRA_iff_one_le_agingIntensity {μ : Measure ℝ}
     (h0 : survivalFun μ 0 = 1) (hac : ∀ t > 0, AbsolutelyContinuousOnInterval (cdf μ) 0 t)
@@ -782,6 +839,7 @@ theorem isIFRA_iff_one_le_agingIntensity {μ : Measure ℝ}
     ext t; exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, hS t (mem_Ioi.mp h).le⟩⟩
   rw [isIFRA_iff_monotoneOn_cumHazardFun_div, hdom]
   exact (monotoneOn_and_antitoneOn_cumHazardFun_div_iff h0 hac hS hh_pos hh_cont).1
+
 /-- Aging-intensity characterization `IsDFRA μ ↔ ∀ t > 0, agingIntensity μ t ≤ 1`. -/
 theorem isDFRA_iff_agingIntensity_le_one {μ : Measure ℝ}
     (h0 : survivalFun μ 0 = 1) (hac : ∀ t > 0, AbsolutelyContinuousOnInterval (cdf μ) 0 t)
@@ -802,6 +860,7 @@ private theorem finset_prod_rpow {ι : Type*} (s : Finset ι) (g : ι → ℝ)
       Real.mul_rpow (hg j (Finset.mem_insert_self j s'))
         (Finset.prod_nonneg fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)]
+
 /-- Closure of `IsIFRA` under nonempty finite independent minima. -/
 theorem isIFRA_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [Nonempty ι]
     {P : Measure Ω} {μ : ι → Measure ℝ} {X : ι → Ω → ℝ}
@@ -813,6 +872,7 @@ theorem isIFRA_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [None
     finset_prod_rpow Finset.univ _ (fun i _ ↦ survivalFun_nonneg (μ i) t) α]
   exact Finset.prod_le_prod₀ (fun i _ ↦ Real.rpow_nonneg (survivalFun_nonneg (μ i) t) α)
     (fun i _ ↦ IsIFRA.survivalFun_rpow_le hα hα1 ht)
+
 /-- Closure of `IsDFRA` under nonempty finite independent minima. -/
 theorem isDFRA_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [Nonempty ι]
     {P : Measure Ω} {μ : ι → Measure ℝ} {X : ι → Ω → ℝ}
@@ -829,9 +889,11 @@ theorem isDFRA_min_indep {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [None
 theorem isIFRA_expMeasure {r : ℝ} (hr : 0 < r) : IsIFRA (expMeasure r) := by
   let _ : IsIFR (expMeasure r) := isIFR_expMeasure hr
   exact isIFRA_of_isIFR (by rw [survivalFun_expMeasure_of_nonneg hr le_rfl]; simp)
+
 /-- Every positive-rate exponential law is DFRA. -/
 theorem isDFRA_expMeasure {r : ℝ} (hr : 0 < r) : IsDFRA (expMeasure r) := by
   let _ : IsDFR (expMeasure r) := isDFR_expMeasure hr; exact isDFRA_of_isDFR
+
 private theorem weibull_aging_criteria {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
     (IsIFRA (TauCeti.Probability.weibullMeasure k s) ↔ 1 ≤ k) ∧
       (IsDFRA (TauCeti.Probability.weibullMeasure k s) ↔ k ≤ 1) := by
@@ -854,21 +916,26 @@ private theorem weibull_aging_criteria {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
       fun h t ht ↦ by rwa [agingIntensity_weibullMeasure hk hs ht]⟩,
     ⟨fun h ↦ by simpa [agingIntensity_weibullMeasure hk hs one_pos] using h 1 one_pos,
       fun h t ht ↦ by rwa [agingIntensity_weibullMeasure hk hs ht]⟩⟩
+
 /-- A Weibull law `weibullMeasure k s` with `1 ≤ k` and `0 < s` is IFRA. -/
 theorem isIFRA_weibullMeasure {k s : ℝ} (hk : 1 ≤ k) (hs : 0 < s) :
     IsIFRA (TauCeti.Probability.weibullMeasure k s) :=
   (weibull_aging_criteria (zero_lt_one.trans_le hk) hs).1.mpr hk
+
 /-- A Weibull law `weibullMeasure k s` with `0 < k ≤ 1` and `0 < s` is DFRA. -/
 theorem isDFRA_weibullMeasure {k s : ℝ} (hk0 : 0 < k) (hk1 : k ≤ 1) (hs : 0 < s) :
     IsDFRA (TauCeti.Probability.weibullMeasure k s) := (weibull_aging_criteria hk0 hs).2.mpr hk1
+
 /-- Weibull `weibullMeasure k s` with `0 < k < 1` and `0 < s` is strictly not IFRA. -/
 theorem not_isIFRA_weibullMeasure {k s : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hs : 0 < s) :
     ¬ IsIFRA (TauCeti.Probability.weibullMeasure k s) :=
   fun h ↦ hk1.not_ge ((weibull_aging_criteria hk0 hs).1.mp h)
+
 /-- Weibull `weibullMeasure k s` with `1 < k` and `0 < s` is strictly not DFRA. -/
 theorem not_isDFRA_weibullMeasure {k s : ℝ} (hk1 : 1 < k) (hs : 0 < s) :
     ¬ IsDFRA (TauCeti.Probability.weibullMeasure k s) :=
   fun h ↦ hk1.not_ge ((weibull_aging_criteria (zero_lt_one.trans hk1) hs).2.mp h)
+
 /-- Strict separation witness: a probability measure on `[0, ∞)` that is IFRA and not DFRA. -/
 theorem exists_isIFRA_and_not_isDFRA :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ (Set.Iio 0) = 0 ∧ IsIFRA μ ∧ ¬ IsDFRA μ :=
@@ -876,6 +943,7 @@ theorem exists_isIFRA_and_not_isDFRA :
     TauCeti.Probability.isProbabilityMeasure_weibullMeasure two_pos one_pos,
     measure_mono_null Iio_subset_Iic_self (TauCeti.Probability.weibullMeasure_Iic_zero 2 1),
     isIFRA_weibullMeasure (by norm_num) one_pos, not_isDFRA_weibullMeasure (by norm_num) one_pos⟩
+
 /-- Strict separation witness: a probability measure on `[0, ∞)` that is DFRA and not IFRA. -/
 theorem exists_isDFRA_and_not_isIFRA :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ (Set.Iio 0) = 0 ∧ IsDFRA μ ∧ ¬ IsIFRA μ :=
@@ -893,16 +961,20 @@ section RelativeAging
 `ν` when `t ↦ hazardRate μ t / hazardRate ν t` is monotone nondecreasing on `(0, ∞)`. -/
 def AgingFasterLe (μ ν : Measure ℝ) : Prop :=
   MonotoneOn (fun t ↦ hazardRate μ t / hazardRate ν t) (Set.Ioi 0)
+
 /-- Definitional expansion of `AgingFasterLe`. -/
 theorem agingFasterLe_def {μ ν : Measure ℝ} :
     AgingFasterLe μ ν ↔ MonotoneOn (fun t ↦ hazardRate μ t / hazardRate ν t) (Set.Ioi 0) := by rfl
+
 /-- Characterization of `AgingFasterLe μ ν` on `(0, ∞)`. -/
 @[simp, grind =] theorem agingFasterLe_iff {μ ν : Measure ℝ} :
     AgingFasterLe μ ν ↔ MonotoneOn (fun t ↦ hazardRate μ t / hazardRate ν t) (Set.Ioi 0) := by rfl
+
 /-- `AgingFasterLe` is reflexive when `0 < hazardRate μ` on `(0, ∞)`. -/
 theorem agingFasterLe_refl {μ : Measure ℝ} (hh : ∀ t > 0, 0 < hazardRate μ t) :
     AgingFasterLe μ μ := fun s hs t ht _ ↦ by
   dsimp only; rw [div_self (hh s hs).ne', div_self (hh t ht).ne']
+
 /-- `AgingFasterLe` is transitive when `0 < hazardRate ν` on `(0, ∞)`. -/
 theorem agingFasterLe_trans {μ ν ρ : Measure ℝ} (h₁ : AgingFasterLe μ ν)
     (h₂ : AgingFasterLe ν ρ) (hν : ∀ t > 0, 0 < hazardRate ν t) :
@@ -914,6 +986,7 @@ theorem agingFasterLe_trans {μ ν ρ : Measure ℝ} (h₁ : AgingFasterLe μ ν
     ← div_mul_div_cancel₀ (a := hazardRate μ t) (c := hazardRate ρ t) (hν t ht).ne']
   exact mul_le_mul h12 h23 (div_nonneg (hazardRate_nonneg ν s) (hazardRate_nonneg ρ s))
     (div_nonneg (hazardRate_nonneg μ t) (hazardRate_nonneg ν t))
+
 /-- Logarithmic hazard-ratio characterization of `AgingFasterLe` under positive hazard rates. -/
 theorem agingFasterLe_iff_monotoneOn_log_div {μ ν : Measure ℝ}
     (hμ : ∀ t > 0, 0 < hazardRate μ t) (hν : ∀ t > 0, 0 < hazardRate ν t) :
@@ -924,6 +997,7 @@ theorem agingFasterLe_iff_monotoneOn_log_div {μ ν : Measure ℝ}
       (div_pos (hμ t ht) (hν t ht))).mpr (h hs ht hst),
     fun h s hs t ht hst ↦ (Real.log_le_log_iff (div_pos (hμ s hs) (hν s hs))
       (div_pos (hμ t ht) (hν t ht))).mp (h hs ht hst)⟩
+
 /-- Scale-free Weibull relative-aging characterization `AgingFasterLe ↔ k₂ ≤ k₁`. -/
 theorem agingFasterLe_weibullMeasure_iff {k₁ s₁ k₂ s₂ : ℝ}
     (hk₁ : 0 < k₁) (hs₁ : 0 < s₁) (hk₂ : 0 < k₂) (hs₂ : 0 < s₂) :

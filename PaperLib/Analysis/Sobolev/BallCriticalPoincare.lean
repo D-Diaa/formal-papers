@@ -613,6 +613,7 @@ theorem exists_ball_poincare_sobolev_of_lt_finrank {E : Type*} [NormedAddCommGro
 section Dim2Sharpness
 
 private abbrev Plane2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Ball2 (x₀ : Plane2) (r : ℝ) : Opens Plane2 := ⟨ball x₀ r, isOpen_ball⟩
 
 private lemma setAverage_proj0_ball_zero {r : ℝ} :

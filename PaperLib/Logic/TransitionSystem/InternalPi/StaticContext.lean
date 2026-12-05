@@ -65,6 +65,7 @@ def id : StaticCtx Name Const := ⟨[], .nil⟩
 lemma id_def : (StaticCtx.id : StaticCtx Name Const) = ⟨[], .nil⟩ := by rfl
 
 @[simp] theorem id_resNames : (StaticCtx.id : StaticCtx Name Const).resNames = [] := by rfl
+
 @[simp] theorem id_proc : (StaticCtx.id : StaticCtx Name Const).proc = .nil := by rfl
 
 /-- Composition of two static contexts. -/
@@ -77,6 +78,7 @@ lemma comp_def (C₁ C₂ : StaticCtx Name Const) :
 
 @[simp] theorem comp_resNames (C₁ C₂ : StaticCtx Name Const) :
     (C₁.comp C₂).resNames = C₁.resNames ++ C₂.resNames := by rfl
+
 @[simp] theorem comp_proc (C₁ C₂ : StaticCtx Name Const) :
     (C₁.comp C₂).proc = .par C₁.proc C₂.proc := by rfl
 
@@ -90,6 +92,7 @@ lemma perm_def (π : Equiv.Perm Name) (C : StaticCtx Name Const) :
 
 @[simp] theorem perm_resNames (π : Equiv.Perm Name) (C : StaticCtx Name Const) :
     (C.perm π).resNames = C.resNames.map π := by rfl
+
 @[simp] theorem perm_proc (π : Equiv.Perm Name) (C : StaticCtx Name Const) :
     (C.perm π).proc = C.proc.perm π := by rfl
 
@@ -103,6 +106,7 @@ theorem fn_def [DecidableEq Name] (C : StaticCtx Name Const) :
 
 @[simp] theorem fn_id [DecidableEq Name] : (StaticCtx.id : StaticCtx Name Const).fn = ∅ := by
   simp [fn_def]
+
 @[simp] theorem fn_perm [DecidableEq Name] (π : Equiv.Perm Name) (C : StaticCtx Name Const) :
     (C.perm π).fn = C.fn.image π := by
   simp [fn_def, Finset.image_sdiff _ _ π.injective, list_toFinset_map]
@@ -125,10 +129,13 @@ theorem fn_comp_subset [DecidableEq Name] (C₁ C₂ : StaticCtx Name Const) :
 
 @[simp] theorem plug_id (P : Proc Name Const) :
     (StaticCtx.id : StaticCtx Name Const).plug P = .par .nil P := by simp [plug_def]
+
 @[simp] theorem plug_perm (π : Equiv.Perm Name) (C : StaticCtx Name Const) (P : Proc Name Const) :
     (C.perm π).plug (P.perm π) = (C.plug P).perm π := by simp [plug_def]
+
 @[simp] theorem fn_plug [DecidableEq Name] (C : StaticCtx Name Const) (P : Proc Name Const) :
     (C.plug P).fn = (C.proc.fn ∪ P.fn) \ C.resNames.toFinset := by simp [plug_def]
+
 @[simp] theorem perm_one (C : StaticCtx Name Const) : C.perm 1 = C := by ext <;> simp
 
 /-- Composition law for `StaticCtx.perm`. -/
@@ -138,10 +145,13 @@ theorem perm_mul (π₁ π₂ : Equiv.Perm Name) (C : StaticCtx Name Const) :
 
 @[simp] theorem perm_inv_perm (π : Equiv.Perm Name) (C : StaticCtx Name Const) :
     (C.perm π).perm π⁻¹ = C := by rw [perm_mul, inv_mul_cancel, perm_one]
+
 @[simp] theorem perm_perm_inv (π : Equiv.Perm Name) (C : StaticCtx Name Const) :
     (C.perm π⁻¹).perm π = C := by rw [perm_mul, mul_inv_cancel, perm_one]
+
 @[simp] theorem perm_id (π : Equiv.Perm Name) :
     (StaticCtx.id : StaticCtx Name Const).perm π = StaticCtx.id := by ext <;> simp
+
 @[simp] theorem perm_comp (π : Equiv.Perm Name) (C₁ C₂ : StaticCtx Name Const) :
     (C₁.comp C₂).perm π = (C₁.perm π).comp (C₂.perm π) := by ext <;> simp
 
@@ -701,11 +711,14 @@ variable {Name : Type u} {Const : Type v} {env : ConstEnv Name Const}
 
 @[simp] theorem id (P : Proc Name Const) : CannotInteractCtx env StaticCtx.id P := by
   rw [cannotInteractCtx_iff, StaticCtx.id_proc]; exact CannotInteractProc.nil_left P
+
 @[simp] theorem nil_right (C : StaticCtx Name Const) : CannotInteractCtx env C .nil := by
   rw [cannotInteractCtx_iff]; exact CannotInteractProc.nil_right C.proc
+
 @[simp] theorem comp_iff (C₁ C₂ : StaticCtx Name Const) (P : Proc Name Const) :
     CannotInteractCtx env (C₁.comp C₂) P ↔
       CannotInteractCtx env C₁ P ∧ CannotInteractCtx env C₂ P := by simp [cannotInteractCtx_iff]
+
 @[simp] theorem par_right_iff (C : StaticCtx Name Const) (P Q : Proc Name Const) :
     CannotInteractCtx env C (.par P Q) ↔
       CannotInteractCtx env C P ∧ CannotInteractCtx env C Q := by simp [cannotInteractCtx_iff]

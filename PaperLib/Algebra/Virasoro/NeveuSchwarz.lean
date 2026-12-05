@@ -82,36 +82,53 @@ noncomputable instance instModuleNeveuSchwarz : Module K (NeveuSchwarz K) where
   zero_smul _ := NeveuSchwarz.ext (zero_smul _ _) (zero_smul _ _) (zero_smul _ _)
 
 @[simp, grind =] theorem ns_zero_evenMode : (0 : NeveuSchwarz K).evenMode = 0 := rfl
+
 @[simp, grind =] theorem ns_zero_oddMode : (0 : NeveuSchwarz K).oddMode = 0 := rfl
+
 @[simp, grind =] theorem ns_zero_central : (0 : NeveuSchwarz K).central = 0 := rfl
+
 @[simp, grind =] theorem ns_add_evenMode (x y : NeveuSchwarz K) :
     (x + y).evenMode = x.evenMode + y.evenMode := rfl
+
 @[simp, grind =] theorem ns_add_oddMode (x y : NeveuSchwarz K) :
     (x + y).oddMode = x.oddMode + y.oddMode := rfl
+
 @[simp, grind =] theorem ns_add_central (x y : NeveuSchwarz K) :
     (x + y).central = x.central + y.central := rfl
+
 @[simp, grind =] theorem ns_neg_evenMode (x : NeveuSchwarz K) :
     (-x).evenMode = -x.evenMode := rfl
+
 @[simp, grind =] theorem ns_neg_oddMode (x : NeveuSchwarz K) :
     (-x).oddMode = -x.oddMode := rfl
+
 @[simp, grind =] theorem ns_neg_central (x : NeveuSchwarz K) :
     (-x).central = -x.central := rfl
+
 @[simp, grind =] theorem ns_sub_evenMode (x y : NeveuSchwarz K) :
     (x - y).evenMode = x.evenMode - y.evenMode := rfl
+
 @[simp, grind =] theorem ns_sub_oddMode (x y : NeveuSchwarz K) :
     (x - y).oddMode = x.oddMode - y.oddMode := rfl
+
 @[simp, grind =] theorem ns_sub_central (x y : NeveuSchwarz K) :
     (x - y).central = x.central - y.central := rfl
+
 @[simp, grind =] theorem ns_smul_evenMode (r : K) (x : NeveuSchwarz K) :
     (r • x).evenMode = r • x.evenMode := rfl
+
 @[simp, grind =] theorem ns_smul_oddMode (r : K) (x : NeveuSchwarz K) :
     (r • x).oddMode = r • x.oddMode := rfl
+
 @[simp, grind =] theorem ns_smul_central (r : K) (x : NeveuSchwarz K) :
     (r • x).central = r • x.central := rfl
+
 @[simp, grind =] theorem ns_zsmul_evenMode (z : ℤ) (x : NeveuSchwarz K) :
     (z • x).evenMode = z • x.evenMode := rfl
+
 @[simp, grind =] theorem ns_zsmul_oddMode (z : ℤ) (x : NeveuSchwarz K) :
     (z • x).oddMode = z • x.oddMode := rfl
+
 @[simp, grind =] theorem ns_zsmul_central (z : ℤ) (x : NeveuSchwarz K) :
     (z • x).central = z • x.central := rfl
 
@@ -121,24 +138,33 @@ variable (K)
 noncomputable def nsL (m : ℤ) : NeveuSchwarz K := ⟨Finsupp.single m 1, 0, 0⟩
 
 theorem nsL_def (m : ℤ) : nsL K m = ⟨Finsupp.single m 1, 0, 0⟩ := rfl
+
 @[simp, grind =] theorem nsL_evenMode (m : ℤ) : (nsL K m).evenMode = Finsupp.single m 1 := rfl
+
 @[simp, grind =] theorem nsL_oddMode (m : ℤ) : (nsL K m).oddMode = 0 := rfl
+
 @[simp, grind =] theorem nsL_central (m : ℤ) : (nsL K m).central = 0 := rfl
 
 /-- Fermionic Neveu–Schwarz generator `G_{k + 1/2}` (`k ∈ ℤ`) of `NeveuSchwarz K`. -/
 noncomputable def nsG (k : ℤ) : NeveuSchwarz K := ⟨0, Finsupp.single k 1, 0⟩
 
 theorem nsG_def (k : ℤ) : nsG K k = ⟨0, Finsupp.single k 1, 0⟩ := rfl
+
 @[simp, grind =] theorem nsG_evenMode (k : ℤ) : (nsG K k).evenMode = 0 := rfl
+
 @[simp, grind =] theorem nsG_oddMode (k : ℤ) : (nsG K k).oddMode = Finsupp.single k 1 := rfl
+
 @[simp, grind =] theorem nsG_central (k : ℤ) : (nsG K k).central = 0 := rfl
 
 /-- Central generator `C` of `NeveuSchwarz K`. -/
 def nsC : NeveuSchwarz K := ⟨0, 0, 1⟩
 
 theorem nsC_def : nsC K = ⟨0, 0, 1⟩ := rfl
+
 @[simp, grind =] theorem nsC_evenMode : (nsC K).evenMode = 0 := rfl
+
 @[simp, grind =] theorem nsC_oddMode : (nsC K).oddMode = 0 := rfl
+
 @[simp, grind =] theorem nsC_central : (nsC K).central = 1 := rfl
 
 instance instNontrivialNeveuSchwarz [Nontrivial K] : Nontrivial (NeveuSchwarz K) :=
@@ -240,7 +266,9 @@ def neveuSchwarzGrading (i : ZMod 2) : Submodule K (NeveuSchwarz K) :=
   simp
 
 theorem nsL_mem_grading_zero (m : ℤ) : nsL K m ∈ neveuSchwarzGrading K 0 := rfl
+
 theorem nsC_mem_grading_zero : nsC K ∈ neveuSchwarzGrading K 0 := rfl
+
 theorem nsG_mem_grading_one (k : ℤ) : nsG K k ∈ neveuSchwarzGrading K 1 := by simp
 
 /-- Linear projection of `NeveuSchwarz K` onto its even piece `neveuSchwarzGrading K 0`. -/

@@ -52,25 +52,34 @@ namespace QuaternionicHyperbolic
 
 private lemma q_coe_ne_zero {r : ℝ} (hr : r ≠ 0) : (r : ℍ[ℝ]) ≠ 0 :=
   fun h ↦ hr (by simpa using congrArg QuaternionAlgebra.re h)
+
 private lemma q_ms (q : ℍ[ℝ]) : q * star q = ((‖q‖ ^ 2 : ℝ) : ℍ[ℝ]) := by
   rw [Quaternion.self_mul_star, Quaternion.normSq_eq_norm_mul_self, sq]
+
 private lemma fzl {n : ℕ} (hn : 1 ≤ n) : (0 : Fin (n + 1)) ≠ Fin.last n :=
   fun h ↦ by have := congrArg Fin.val h; simp only [Fin.val_zero, Fin.val_last] at this; omega
+
 private lemma flz {n : ℕ} (hn : 1 ≤ n) : Fin.last n ≠ (0 : Fin (n + 1)) := (fzl hn).symm
+
 private lemma isLift_o {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeBoundary (originPoint hn)) (originLift n) :=
   stdLift_origin hn ▸ isLift_stdLift hn (coeBoundary (originPoint hn))
+
 private lemma isLift_inf {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeBoundary (inftyPoint hn)) (inftyLift n) :=
   stdLift_infty hn ▸ isLift_stdLift hn (coeBoundary (inftyPoint hn))
+
 private lemma isLift_b {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeInterior (basePoint hn)) (baseLift n) :=
   stdLift_base hn ▸ isLift_stdLift hn (coeInterior (basePoint hn))
+
 private lemma vg_zero {n : ℕ} (hn : 1 ≤ n) : verticalGeodesic hn 0 = basePoint hn :=
   (bergmanDist_eq_zero_iff hn).mp (by simpa using bergmanDist_geodesic_points hn 0)
+
 private lemma isLift_smul_boundary {n : ℕ} {u : Boundary n} {uVec : Fin (n + 1) → ℍ[ℝ]}
     (hu : IsLift (coeBoundary u) uVec) (g : Sp n) : IsLift (coeBoundary (g • u)) (g.val *ᵥ uVec) :=
   coeBoundary_smul g u ▸ hu.smul g
+
 private lemma cases_zlm {n : ℕ} {P : Fin (n + 1) → Prop}
     (h0 : P 0) (hl : P (Fin.last n)) (hm : ∀ k : Fin (n - 1), P (midIdx k))
     (i : Fin (n + 1)) : P i := by
@@ -83,12 +92,14 @@ private lemma cases_zlm {n : ℕ} {P : Fin (n + 1) → Prop}
       have hx : midIdx ⟨i.1 - 1, by omega⟩ = i :=
         Fin.ext ((val_midIdx _).trans (Nat.sub_add_cancel hp))
       exact hx ▸ hm ⟨i.1 - 1, by omega⟩
+
 private lemma diagSp_mulVec_o {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (hμ : μ ≠ 0)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) :
     (diagSp hn μ hμ A).val *ᵥ originLift n = vecScale (originLift n) (star μ)⁻¹ :=
   funext (cases_zlm (by simp [fzl hn]) (by simp) fun k ↦ by
     rw [diagSp_mulVec_midIdx, vecScale_apply, originLift_of_ne_last (midIdx_ne_last k), zero_mul]
     simp [originLift_of_ne_last (midIdx_ne_last _), mulVec, dotProduct])
+
 private lemma diagSp_mulVec_inf {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (hμ : μ ≠ 0)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) :
     (diagSp hn μ hμ A).val *ᵥ inftyLift n = vecScale (inftyLift n) μ :=
@@ -436,6 +447,7 @@ def Sp.mulVecLinearEquiv {n : ℕ} (g : Sp n) :
 
 @[simp, grind =] theorem Sp.mulVecLinearEquiv_apply {n : ℕ} (g : Sp n)
     (z : Fin (n + 1) → ℍ[ℝ]) : g.mulVecLinearEquiv z = g.val *ᵥ z := (rfl)
+
 @[simp] theorem Sp.mulVecLinearEquiv_symm {n : ℕ} (g : Sp n) :
     g.mulVecLinearEquiv.symm = (g⁻¹).mulVecLinearEquiv := LinearEquiv.ext fun _ ↦ rfl
 

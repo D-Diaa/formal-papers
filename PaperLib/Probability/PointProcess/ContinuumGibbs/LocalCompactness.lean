@@ -446,34 +446,44 @@ variable {S : Type*} [MetricSpace S]
 
 /-- Closed ball of integer radius `k` centered at `x₀` in `S`. -/
 def shellBall (x₀ : S) (k : ℕ) : Set S := Metric.closedBall x₀ (k : ℝ)
+
 /-- Definitional unfolding of `shellBall`. -/
 theorem shellBall_def (x₀ : S) (k : ℕ) : shellBall x₀ k = Metric.closedBall x₀ (k : ℝ) := rfl
+
 /-- Every `shellBall x₀ k` is bounded. -/
 theorem isBounded_shellBall (x₀ : S) (k : ℕ) : IsBounded (shellBall x₀ k) :=
   Metric.isBounded_closedBall
+
 /-- Monotonicity of `shellBall x₀` in the radius index `k`. -/
 theorem shellBall_mono (x₀ : S) : Monotone (shellBall x₀) := fun _ _ h ↦
   Metric.closedBall_subset_closedBall (Nat.cast_le.mpr h)
+
 /-- Every bounded set `Λ ⊆ S` is contained in `shellBall x₀ k` for some `k : ℕ`. -/
 theorem exists_subset_shellBall (x₀ : S) {Λ : Set S} (hΛ : IsBounded Λ) :
     ∃ k : ℕ, Λ ⊆ shellBall x₀ k := by
   obtain ⟨R, hR⟩ := hΛ.subset_closedBall x₀
   exact ⟨Nat.ceil R, hR.trans (Metric.closedBall_subset_closedBall (Nat.le_ceil R))⟩
+
 /-- Concentric half-open spherical shell `shell x₀ k` partitioning `S`. -/
 def shell (x₀ : S) : ℕ → Set S
   | 0 => shellBall x₀ 0
   | k + 1 => shellBall x₀ (k + 1) \ shellBall x₀ k
+
 /-- Base shell `shell x₀ 0 = shellBall x₀ 0`. -/
 @[simp, grind =] theorem shell_zero (x₀ : S) : shell x₀ 0 = shellBall x₀ 0 := rfl
+
 /-- Successor shell `shell x₀ (k + 1) = shellBall x₀ (k + 1) \ shellBall x₀ k`. -/
 @[simp, grind =] theorem shell_succ (x₀ : S) (k : ℕ) :
     shell x₀ (k + 1) = shellBall x₀ (k + 1) \ shellBall x₀ k := rfl
+
 /-- Every shell `shell x₀ k` is contained in `shellBall x₀ k`. -/
 theorem shell_subset_shellBall (x₀ : S) (k : ℕ) : shell x₀ k ⊆ shellBall x₀ k := by
   cases k with | zero => exact Subset.rfl | succ _ => exact Set.sdiff_subset
+
 /-- Every shell `shell x₀ k` is bounded. -/
 theorem isBounded_shell (x₀ : S) (k : ℕ) : IsBounded (shell x₀ k) :=
   (isBounded_shellBall x₀ k).subset (shell_subset_shellBall x₀ k)
+
 /-- Shells at indices `> k` are disjoint from `shellBall x₀ k`. -/
 theorem disjoint_shell_shellBall_of_lt (x₀ : S) {k m : ℕ} (h : k < m) :
     Disjoint (shell x₀ m) (shellBall x₀ k) := by
@@ -482,11 +492,13 @@ theorem disjoint_shell_shellBall_of_lt (x₀ : S) {k m : ℕ} (h : k < m) :
   | succ m =>
     rw [shell_succ, Set.disjoint_left]
     exact fun _ hx hxB ↦ hx.2 (shellBall_mono x₀ (Nat.lt_succ_iff.mp h) hxB)
+
 /-- The concentric shells `shell x₀ k` are pairwise disjoint. -/
 theorem shell_pairwiseDisjoint (x₀ : S) : Pairwise (Disjoint on shell x₀) := fun m n hmn ↦ by
   rcases lt_or_gt_of_ne hmn with h | h
   · exact ((disjoint_shell_shellBall_of_lt x₀ h).mono_right (shell_subset_shellBall x₀ m)).symm
   · exact (disjoint_shell_shellBall_of_lt x₀ h).mono_right (shell_subset_shellBall x₀ n)
+
 /-- Finite union of the first `k + 1` shells equals `shellBall x₀ k`. -/
 theorem biUnion_shell_eq_shellBall (x₀ : S) (k : ℕ) :
     (⋃ i ∈ Finset.Iic k, shell x₀ i) = shellBall x₀ k := by
@@ -499,6 +511,7 @@ theorem biUnion_shell_eq_shellBall (x₀ : S) (k : ℕ) :
     · rw [← ih] at hxk; simp only [mem_iUnion, Finset.mem_Iic] at hxk
       rcases hxk with ⟨i, hi, hxi⟩; exact ⟨i, hi.trans (Nat.le_succ k), hxi⟩
     · exact ⟨k + 1, le_rfl, hx, hxk⟩
+
 /-- The concentric shells cover the entire space `S`. -/
 theorem iUnion_shell_eq_univ (x₀ : S) : (⋃ k : ℕ, shell x₀ k) = univ := by
   ext x; simp only [mem_iUnion, mem_univ, iff_true]
@@ -506,39 +519,52 @@ theorem iUnion_shell_eq_univ (x₀ : S) : (⋃ k : ℕ, shell x₀ k) = univ := 
   have hx : x ∈ shellBall x₀ k := hk (mem_singleton x)
   rw [← biUnion_shell_eq_shellBall x₀ k] at hx; simp only [mem_iUnion, Finset.mem_Iic] at hx
   rcases hx with ⟨i, _, hxi⟩; exact ⟨i, hxi⟩
+
 /-- Single-shell point-configuration spin space `{η : PointConfig S // η.pts ⊆ shell x₀ k}`. -/
 def ShellSpinSpace (x₀ : S) (k : ℕ) : Type _ := {η : PointConfig S // η.pts ⊆ shell x₀ k}
+
 /-- Underlying `PointConfig S` of a shell spin. -/
 def ShellSpinSpace.cfg {x₀ : S} {k : ℕ} (η : ShellSpinSpace x₀ k) : PointConfig S := η.1
+
 /-- Definitional unfolding of `ShellSpinSpace.cfg`. -/
 theorem ShellSpinSpace.cfg_def {x₀ : S} {k : ℕ} (η : ShellSpinSpace x₀ k) : η.cfg = η.1 := rfl
+
 /-- Every point of `η : ShellSpinSpace x₀ k` lies in `shell x₀ k`. -/
 theorem ShellSpinSpace.pts_subset {x₀ : S} {k : ℕ} (η : ShellSpinSpace x₀ k) :
     η.cfg.pts ⊆ shell x₀ k := η.2
+
 /-- Extensionality for `ShellSpinSpace x₀ k`. -/
 @[ext] theorem ShellSpinSpace.ext {x₀ : S} {k : ℕ} {η₁ η₂ : ShellSpinSpace x₀ k}
     (h : η₁.cfg = η₂.cfg) : η₁ = η₂ := Subtype.ext h
+
 /-- The empty configuration in `ShellSpinSpace x₀ k`. -/
 def ShellSpinSpace.empty (x₀ : S) (k : ℕ) : ShellSpinSpace x₀ k := ⟨PointConfig.empty, by simp⟩
+
 /-- Definitional unfolding of `ShellSpinSpace.empty`. -/
 theorem ShellSpinSpace.empty_def (x₀ : S) (k : ℕ) :
     ShellSpinSpace.empty x₀ k = ⟨PointConfig.empty, by simp⟩ := rfl
+
 /-- Underlying configuration of `ShellSpinSpace.empty` is `PointConfig.empty`. -/
 @[simp, grind =] theorem ShellSpinSpace.cfg_empty (x₀ : S) (k : ℕ) :
     (ShellSpinSpace.empty x₀ k).cfg = PointConfig.empty := rfl
+
 /-- `ShellSpinSpace x₀ k` is inhabited by the empty configuration. -/
 instance instInhabitedShellSpinSpace (x₀ : S) (k : ℕ) : Inhabited (ShellSpinSpace x₀ k) :=
   ⟨ShellSpinSpace.empty x₀ k⟩
+
 /-- Forward shell decomposition sending `ω : PointConfig S` to `k ↦ ω.window (shell x₀ k)`. -/
 noncomputable def shellDecomp (x₀ : S) (ω : PointConfig S) (k : ℕ) : ShellSpinSpace x₀ k :=
   ⟨ω.window (shell x₀ k), by rw [PointConfig.pts_window]; exact inter_subset_right⟩
+
 /-- Definitional unfolding of `shellDecomp`. -/
 theorem shellDecomp_def (x₀ : S) (ω : PointConfig S) (k : ℕ) :
     shellDecomp x₀ ω k =
       ⟨ω.window (shell x₀ k), by rw [PointConfig.pts_window]; exact inter_subset_right⟩ := rfl
+
 /-- Underlying configuration of `shellDecomp x₀ ω k`. -/
 @[simp, grind =] theorem cfg_shellDecomp (x₀ : S) (ω : PointConfig S) (k : ℕ) :
     (shellDecomp x₀ ω k).cfg = ω.window (shell x₀ k) := rfl
+
 private lemma iUnion_shellReassemble_inter_eq (x₀ : S) (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k)
     {Λ : Set S} {N : ℕ} (hN : Λ ⊆ shellBall x₀ N) :
     (⋃ k : ℕ, (ξ k).cfg.pts) ∩ Λ = ⋃ k ∈ (Finset.Iic N : Set ℕ), ((ξ k).cfg.pts ∩ Λ) := by
@@ -547,6 +573,7 @@ private lemma iUnion_shellReassemble_inter_eq (x₀ : S) (ξ : ∀ k : ℕ, Shel
   by_contra hgt
   exact Set.disjoint_left.mp (disjoint_shell_shellBall_of_lt x₀ (Nat.lt_of_not_ge hgt))
     ((ξ k).pts_subset hxk) (hN hxΛ)
+
 /-- The union of shell configurations is locally finite. -/
 theorem isLocallyFiniteSet_iUnion_shellReassemble (x₀ : S) (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k) :
     IsLocallyFiniteSet (⋃ k : ℕ, (ξ k).cfg.pts) := by
@@ -554,17 +581,21 @@ theorem isLocallyFiniteSet_iUnion_shellReassemble (x₀ : S) (ξ : ∀ k : ℕ, 
   obtain ⟨N, hN⟩ := exists_subset_shellBall x₀ hΛ
   rw [iUnion_shellReassemble_inter_eq x₀ ξ hN]
   exact (Finset.Iic N).finite_toSet.biUnion fun k _ ↦ (ξ k).cfg.finite_inter hΛ
+
 /-- Reassembly inverse sending `ξ : ∀ k : ℕ, ShellSpinSpace x₀ k` to `⋃ k, (ξ k).cfg`. -/
 noncomputable def shellReassemble (x₀ : S) (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k) : PointConfig S :=
   PointConfig.mk (⋃ k : ℕ, (ξ k).cfg.pts) (isLocallyFiniteSet_iUnion_shellReassemble x₀ ξ)
+
 /-- Definitional unfolding of `shellReassemble`. -/
 theorem shellReassemble_def (x₀ : S) (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k) :
     shellReassemble x₀ ξ =
       PointConfig.mk (⋃ k : ℕ, (ξ k).cfg.pts) (isLocallyFiniteSet_iUnion_shellReassemble x₀ ξ) :=
   rfl
+
 /-- Point set of `shellReassemble x₀ ξ`. -/
 @[simp, grind =] theorem pts_shellReassemble (x₀ : S) (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k) :
     (shellReassemble x₀ ξ).pts = ⋃ k : ℕ, (ξ k).cfg.pts := rfl
+
 /-- Restricting `shellReassemble x₀ ξ` to `shell x₀ k` recovers `(ξ k).cfg`. -/
 @[simp, grind =] theorem window_shell_shellReassemble (x₀ : S) (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k)
     (k : ℕ) : (shellReassemble x₀ ξ).window (shell x₀ k) = (ξ k).cfg := by
@@ -584,6 +615,7 @@ variable {S : Type*} [MetricSpace S] [MeasurableSpace S]
 /-- Subtype measurable space on `ShellSpinSpace x₀ k`. -/
 noncomputable instance instMeasurableSpaceShellSpinSpace (x₀ : S) (k : ℕ) :
     MeasurableSpace (ShellSpinSpace x₀ k) := Subtype.instMeasurableSpace
+
 /-- Coercion `ShellSpinSpace.cfg` is measurable. -/
 theorem measurable_shellSpinSpace_cfg (x₀ : S) (k : ℕ) :
     Measurable (ShellSpinSpace.cfg (x₀ := x₀) (k := k)) := measurable_subtype_coe
@@ -593,11 +625,13 @@ variable [BorelSpace S]
 /-- Every `shellBall x₀ k` is Borel measurable. -/
 theorem measurableSet_shellBall (x₀ : S) (k : ℕ) : MeasurableSet (shellBall x₀ k) :=
   Metric.isClosed_closedBall.measurableSet
+
 /-- Every shell `shell x₀ k` is Borel measurable. -/
 theorem measurableSet_shell (x₀ : S) (k : ℕ) : MeasurableSet (shell x₀ k) := by
   cases k with
   | zero => exact measurableSet_shellBall x₀ 0
   | succ k => exact (measurableSet_shellBall x₀ (k + 1)).diff (measurableSet_shellBall x₀ k)
+
 /-- The subset `{ω : PointConfig S | ω.pts ⊆ shell x₀ k}` is measurable. -/
 theorem measurableSet_pts_subset_shell (x₀ : S) (k : ℕ) :
     MeasurableSet {ω : PointConfig S | ω.pts ⊆ shell x₀ k} := by
@@ -617,6 +651,7 @@ theorem measurableSet_pts_subset_shell (x₀ : S) (k : ℕ) :
   exact MeasurableSet.iInter fun n ↦
     measurable_ncard_inter_of_isBounded ((isBounded_shellBall x₀ n).subset Set.sdiff_subset)
       ((measurableSet_shellBall x₀ n).diff (measurableSet_shell x₀ k)) (measurableSet_singleton 0)
+
 /-- Measurable equivalence `PointConfig S ≃ᵐ (∀ k : ℕ, ShellSpinSpace x₀ k)` decomposing a
 configuration into concentric spherical shells. -/
 noncomputable def shellDecompEquiv (x₀ : S) : PointConfig S ≃ᵐ (∀ k : ℕ, ShellSpinSpace x₀ k) where
@@ -650,28 +685,35 @@ noncomputable def shellDecompEquiv (x₀ : S) : PointConfig S ≃ᵐ (∀ k : �
     exact Finset.measurable_sum (Finset.Iic N) fun k _ ↦
       (measurable_ncard_inter_of_isBounded hΛb hΛm).comp
         ((measurable_shellSpinSpace_cfg x₀ k).comp (measurable_pi_apply k))
+
 /-- Forward evaluation of `shellDecompEquiv`. -/
 @[simp, grind =] theorem shellDecompEquiv_apply (x₀ : S) (ω : PointConfig S) :
     shellDecompEquiv x₀ ω = shellDecomp x₀ ω := rfl
+
 /-- Inverse evaluation of `shellDecompEquiv`. -/
 @[simp, grind =] theorem shellDecompEquiv_symm_apply (x₀ : S)
     (ξ : ∀ k : ℕ, ShellSpinSpace x₀ k) :
     (shellDecompEquiv x₀).symm ξ = shellReassemble x₀ ξ := rfl
+
 /-- Finite-prefix projection of `ω : PointConfig S` onto the first `k + 1` concentric shells. -/
 noncomputable def shellPrefix (x₀ : S) (k : ℕ) (ω : PointConfig S) :
     ∀ i : Finset.Iic k, ShellSpinSpace x₀ i := frestrictLe k (shellDecompEquiv x₀ ω)
+
 /-- Definitional unfolding of `shellPrefix`. -/
 theorem shellPrefix_def (x₀ : S) (k : ℕ) (ω : PointConfig S) :
     shellPrefix x₀ k ω = frestrictLe k (shellDecompEquiv x₀ ω) := rfl
+
 /-- `shellPrefix x₀ k` is measurable. -/
 theorem measurable_shellPrefix (x₀ : S) (k : ℕ) : Measurable (shellPrefix x₀ k) :=
   (measurable_frestrictLe k).comp (shellDecompEquiv x₀).measurable
+
 /-- Reassembly of a finite prefix `η : ∀ i : Finset.Iic k, ShellSpinSpace x₀ i` into
 `PointConfig S`, placing `ShellSpinSpace.empty` in all shells `> k`. -/
 noncomputable def shellPrefixReassemble (x₀ : S) (k : ℕ)
     (η : ∀ i : Finset.Iic k, ShellSpinSpace x₀ i) : PointConfig S :=
   shellReassemble x₀ fun m ↦
     if h : m ≤ k then η ⟨m, Finset.mem_Iic.mpr h⟩ else ShellSpinSpace.empty x₀ m
+
 /-- `shellPrefixReassemble x₀ k` is measurable. -/
 theorem measurable_shellPrefixReassemble (x₀ : S) (k : ℕ) :
     Measurable (shellPrefixReassemble x₀ k) := by
@@ -679,6 +721,7 @@ theorem measurable_shellPrefixReassemble (x₀ : S) (k : ℕ) :
   split_ifs with h
   · exact measurable_pi_apply (a := (⟨m, Finset.mem_Iic.mpr h⟩ : Finset.Iic k))
   · exact measurable_const
+
 /-- Reassembling the prefix `shellPrefix x₀ k ω` yields `ω.window (shellBall x₀ k)`. -/
 @[simp, grind =] theorem shellPrefixReassemble_shellPrefix (x₀ : S) (k : ℕ) (ω : PointConfig S) :
     shellPrefixReassemble x₀ k (shellPrefix x₀ k ω) = ω.window (shellBall x₀ k) := by
@@ -697,6 +740,7 @@ theorem measurable_shellPrefixReassemble (x₀ : S) (k : ℕ) :
     rcases hxB with ⟨m, hm, hxm⟩
     exact ⟨m, by rw [dite_eq_left hm]; simp [shellPrefix, frestrictLe_apply, PointConfig.pts_window,
       hxω, hxm]⟩
+
 /-- Restricting to `shellBall x₀ k` leaves `shellPrefix x₀ k` unchanged. -/
 @[simp, grind =] theorem shellPrefix_window_shellBall (x₀ : S) (k : ℕ) (ω : PointConfig S) :
     shellPrefix x₀ k (ω.window (shellBall x₀ k)) = shellPrefix x₀ k ω := by
@@ -705,15 +749,18 @@ theorem measurable_shellPrefixReassemble (x₀ : S) (k : ℕ) :
     PointConfig.pts_window, mem_inter_iff]
   refine ⟨fun ⟨⟨hxω, _⟩, hxs⟩ ↦ ⟨hxω, hxs⟩, fun ⟨hxω, hxs⟩ ↦ ⟨⟨hxω, ?_⟩, hxs⟩⟩
   exact shellBall_mono x₀ (Finset.mem_Iic.mp i.2) (shell_subset_shellBall x₀ i.1 hxs)
+
 /-- Prefix projection after prefix reassembly recovers the prefix. -/
 @[simp, grind =] theorem shellPrefix_shellPrefixReassemble (x₀ : S) (k : ℕ)
     (η : ∀ i : Finset.Iic k, ShellSpinSpace x₀ i) :
     shellPrefix x₀ k (shellPrefixReassemble x₀ k η) = η := by
   funext i; apply ShellSpinSpace.ext
   simp [shellPrefix, shellPrefixReassemble, Finset.mem_Iic.mp i.2]
+
 /-- Consistency of `shellPrefix` with `frestrictLe₂`. -/
 theorem frestrictLe₂_shellPrefix (x₀ : S) {k m : ℕ} (hkm : k ≤ m) (ω : PointConfig S) :
     frestrictLe₂ hkm (shellPrefix x₀ m ω) = shellPrefix x₀ k ω := rfl
+
 /-- `ShellSpinSpace x₀ k` is a standard Borel space when `S` is proper. -/
 instance instStandardBorelSpaceShellSpinSpace [ProperSpace S] (x₀ : S) (k : ℕ) :
     StandardBorelSpace (ShellSpinSpace x₀ k) :=

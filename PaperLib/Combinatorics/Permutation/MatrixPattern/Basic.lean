@@ -69,8 +69,10 @@ with `false`. -/
 @[expose]
 def ofEntries {m n : ℕ} (rows : List (List Bool)) : Matrix (Fin m) (Fin n) Bool :=
   Matrix.of fun i j ↦ (rows.getD i.val []).getD j.val false
+
 theorem ofEntries_def {m n : ℕ} (rows : List (List Bool)) : ofEntries (m := m) (n := n) rows =
     Matrix.of fun i j ↦ (rows.getD i.val []).getD j.val false := rfl
+
 @[simp, grind =] theorem ofEntries_apply {m n : ℕ} (rows : List (List Bool)) (i : Fin m)
     (j : Fin n) : ofEntries rows i j = (rows.getD i.val []).getD j.val false := rfl
 
@@ -79,10 +81,13 @@ theorem ofEntries_def {m n : ℕ} (rows : List (List Bool)) : ofEntries (m := m)
 @[expose]
 def ofPerm {k : ℕ} (σ : Equiv.Perm (Fin k)) : Matrix (Fin k) (Fin k) Bool :=
   Matrix.of fun i j ↦ decide (σ i = j)
+
 theorem ofPerm_def {k : ℕ} (σ : Equiv.Perm (Fin k)) :
     ofPerm σ = Matrix.of fun i j ↦ decide (σ i = j) := rfl
+
 @[simp, grind =] theorem ofPerm_apply {k : ℕ} (σ : Equiv.Perm (Fin k)) (i j : Fin k) :
     ofPerm σ i j = decide (σ i = j) := rfl
+
 @[simp, grind =] theorem ofPerm_transpose {k : ℕ} (σ : Equiv.Perm (Fin k)) :
     (ofPerm σ)ᵀ = ofPerm σ⁻¹ := by
   ext i j; simp only [Matrix.transpose_apply, ofPerm_apply, decide_eq_decide]
@@ -100,8 +105,10 @@ a unique `true` entry. -/
 @[expose]
 def IsPermMatrix {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) : Prop :=
   (∀ i, ∃! j, P i j = true) ∧ (∀ j, ∃! i, P i j = true)
+
 theorem isPermMatrix_def {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) :
     IsPermMatrix P ↔ (∀ i, ∃! j, P i j = true) ∧ (∀ j, ∃! i, P i j = true) := Iff.rfl
+
 theorem isPermMatrix_iff {k : ℕ} (P : Matrix (Fin k) (Fin k) Bool) :
     IsPermMatrix P ↔ (∀ i, ∃! j, P i j = true) ∧ (∀ j, ∃! i, P i j = true) := Iff.rfl
 
@@ -147,17 +154,21 @@ section PatternsAndWeight
 /-- A `p × q` Boolean matrix is a pattern if it contains at least one `true` entry. -/
 @[expose]
 def IsPattern {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) : Prop := ∃ i j, P i j = true
+
 theorem isPattern_def {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) :
     IsPattern P ↔ ∃ i j, P i j = true := Iff.rfl
+
 theorem isPattern_iff {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) :
     IsPattern P ↔ ∃ i j, P i j = true := Iff.rfl
 
 /-- Every pattern has at least one row. -/
 theorem IsPattern.pos_rows {p q : ℕ} {P : Matrix (Fin p) (Fin q) Bool} (hP : IsPattern P) :
     0 < p := match hP with | ⟨i, _, _⟩ => i.pos
+
 /-- Every pattern has at least one column. -/
 theorem IsPattern.pos_cols {p q : ℕ} {P : Matrix (Fin p) (Fin q) Bool} (hP : IsPattern P) :
     0 < q := match hP with | ⟨_, j, _⟩ => j.pos
+
 /-- Every `k × k` permutation matrix with `0 < k` is a pattern. -/
 theorem IsPermMatrix.isPattern {k : ℕ} {P : Matrix (Fin k) (Fin k) Bool}
     (hk : 0 < k) (hP : IsPermMatrix P) : IsPattern P :=
@@ -172,8 +183,10 @@ theorem IsPermMatrix.isPattern {k : ℕ} {P : Matrix (Fin k) (Fin k) Bool}
 @[expose]
 def IsEmptyRow {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) : Prop :=
   ∀ j, M i j = false
+
 theorem isEmptyRow_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) :
     IsEmptyRow M i ↔ ∀ j, M i j = false := Iff.rfl
+
 theorem isEmptyRow_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) :
     IsEmptyRow M i ↔ ∀ j, M i j = false := Iff.rfl
 
@@ -181,19 +194,23 @@ theorem isEmptyRow_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m)
 @[expose]
 def IsEmptyCol {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (j : Fin n) : Prop :=
   ∀ i, M i j = false
+
 theorem isEmptyCol_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (j : Fin n) :
     IsEmptyCol M j ↔ ∀ i, M i j = false := Iff.rfl
+
 theorem isEmptyCol_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (j : Fin n) :
     IsEmptyCol M j ↔ ∀ i, M i j = false := Iff.rfl
 
 @[simp, grind =] theorem isEmptyRow_transpose_iff {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (j : Fin n) : IsEmptyRow Mᵀ j ↔ IsEmptyCol M j := Iff.rfl
+
 @[simp, grind =] theorem isEmptyCol_transpose_iff {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) : IsEmptyCol Mᵀ i ↔ IsEmptyRow M i := Iff.rfl
 
 /-- The weight of a Boolean matrix `M`, defined as the number of `true` entries in `M`. -/
 def weight {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   (Finset.univ.filter fun x : Fin m × Fin n ↦ M x.1 x.2 = true).card
+
 theorem weight_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     weight M = (Finset.univ.filter fun x : Fin m × Fin n ↦ M x.1 x.2 = true).card := by rfl
 
@@ -287,10 +304,12 @@ maps to a `true` entry of `M`. -/
 def Contains {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Prop :=
   ∃ (r : Fin p ↪o Fin m) (c : Fin q ↪o Fin n), ∀ i j, P i j = true → M (r i) (c j) = true
+
 theorem contains_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Contains M P ↔
       ∃ (r : Fin p ↪o Fin m) (c : Fin q ↪o Fin n), ∀ i j, P i j = true → M (r i) (c j) = true :=
   Iff.rfl
+
 theorem contains_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Contains M P ↔
       ∃ (r : Fin p ↪o Fin m) (c : Fin q ↪o Fin n), ∀ i j, P i j = true → M (r i) (c j) = true :=
@@ -313,11 +332,13 @@ theorem Contains.le_rows {m n p q : ℕ}
     {M : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
     (h : Contains M P) : p ≤ m :=
   match h with | ⟨r, _, _⟩ => by simpa using Fintype.card_le_of_injective r r.injective
+
 /-- If `M` (`m × n`) contains `P` (`p × q`), then `q ≤ n`. -/
 theorem Contains.le_cols {m n p q : ℕ}
     {M : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
     (h : Contains M P) : q ≤ n :=
   match h with | ⟨_, c, _⟩ => by simpa using Fintype.card_le_of_injective c c.injective
+
 /-- Pattern containment is monotone under entrywise implication of `true` entries. -/
 theorem Contains.of_entrywise_le {m n p q : ℕ}
     {M₁ M₂ : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
@@ -354,9 +375,11 @@ theorem contains_ofPerm_ofPerm_iff {n k : ℕ}
 @[expose]
 def Avoids {m n p q : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Prop := ¬ Contains M P
+
 theorem avoids_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Avoids M P ↔ ¬ Contains M P := Iff.rfl
+
 theorem avoids_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     Avoids M P ↔ ¬ Contains M P := Iff.rfl
@@ -376,13 +399,17 @@ theorem Avoids.of_entrywise_le {m n p q : ℕ}
 def insertEntry {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) (j : Fin n) :
     Matrix (Fin m) (Fin n) Bool :=
   Matrix.of fun a b ↦ (a == i && b == j) || M a b
+
 theorem insertEntry_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) (j : Fin n) :
     insertEntry M i j = Matrix.of fun a b ↦ (a == i && b == j) || M a b := rfl
+
 @[simp, grind =] theorem insertEntry_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) (a : Fin m) (b : Fin n) :
     insertEntry M i j a b = ((a == i && b == j) || M a b) := rfl
+
 theorem insertEntry_self {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m)
     (j : Fin n) : insertEntry M i j i j = true := by simp
+
 theorem insertEntry_of_ne {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) {i a : Fin m}
     {j b : Fin n} (h : a ≠ i ∨ b ≠ j) : insertEntry M i j a b = M a b := by
   rcases h with ha | hb
@@ -432,10 +459,12 @@ to `true` creates an occurrence of `P`. -/
 def IsSaturated {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Prop :=
   Avoids M P ∧ ∀ i j, M i j = false → Contains (insertEntry M i j) P
+
 theorem isSaturated_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsSaturated M P ↔ Avoids M P ∧ ∀ i j, M i j = false → Contains (insertEntry M i j) P :=
   Iff.rfl
+
 theorem isSaturated_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsSaturated M P ↔ Avoids M P ∧ ∀ i j, M i j = false → Contains (insertEntry M i j) P :=
@@ -452,9 +481,11 @@ theorem isSaturated_iff {m n p q : ℕ}
 /-- The set of weights of all `m × n` `P`-saturated `0`-`1` matrices. -/
 def satSet {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) : Set ℕ :=
   {w | ∃ M : Matrix (Fin m) (Fin n) Bool, IsSaturated M P ∧ weight M = w}
+
 theorem satSet_def {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
     satSet P m n = {w | ∃ M : Matrix (Fin m) (Fin n) Bool, IsSaturated M P ∧ weight M = w} := by
   rfl
+
 @[grind =] theorem mem_satSet_iff {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n w : ℕ) :
     w ∈ satSet P m n ↔ ∃ M : Matrix (Fin m) (Fin n) Bool, IsSaturated M P ∧ weight M = w := by
   rfl
@@ -463,11 +494,13 @@ theorem satSet_def {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
 `P`-saturated `0`-`1` matrix (defaulting to `0` via `Nat.sInf` when `satSet P m n` is empty). -/
 noncomputable def sat {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) : ℕ :=
   sInf (satSet P m n)
+
 theorem sat_def {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (m n : ℕ) :
     sat P m n = sInf (satSet P m n) := by rfl
 
 /-- The square saturation number `sat(P; n) = sat(P; n, n)`. -/
 noncomputable def squareSat {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (n : ℕ) : ℕ := sat P n n
+
 theorem squareSat_def {p q : ℕ} (P : Matrix (Fin p) (Fin q) Bool) (n : ℕ) :
     squareSat P n = sat P n n := by rfl
 
@@ -499,21 +532,26 @@ section Witnesses
 /-- `M` has an empty row if some row of `M` consists entirely of `false` entries. -/
 @[expose]
 def HasEmptyRow {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Prop := ∃ i, IsEmptyRow M i
+
 theorem hasEmptyRow_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     HasEmptyRow M ↔ ∃ i, IsEmptyRow M i := Iff.rfl
+
 theorem hasEmptyRow_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     HasEmptyRow M ↔ ∃ i, IsEmptyRow M i := Iff.rfl
 
 /-- `M` has an empty column if some column of `M` consists entirely of `false` entries. -/
 @[expose]
 def HasEmptyCol {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Prop := ∃ j, IsEmptyCol M j
+
 theorem hasEmptyCol_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     HasEmptyCol M ↔ ∃ j, IsEmptyCol M j := Iff.rfl
+
 theorem hasEmptyCol_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     HasEmptyCol M ↔ ∃ j, IsEmptyCol M j := Iff.rfl
 
 @[simp, grind =] theorem hasEmptyRow_transpose_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     HasEmptyRow Mᵀ ↔ HasEmptyCol M := Iff.rfl
+
 @[simp, grind =] theorem hasEmptyCol_transpose_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     HasEmptyCol Mᵀ ↔ HasEmptyRow M := Iff.rfl
 
@@ -522,8 +560,10 @@ one `true` entry. -/
 @[expose]
 def NoEmptyRowCol {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : Prop :=
   (∀ i, ∃ j, M i j = true) ∧ (∀ j, ∃ i, M i j = true)
+
 theorem noEmptyRowCol_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     NoEmptyRowCol M ↔ (∀ i, ∃ j, M i j = true) ∧ (∀ j, ∃ i, M i j = true) := Iff.rfl
+
 theorem noEmptyRowCol_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     NoEmptyRowCol M ↔ (∀ i, ∃ j, M i j = true) ∧ (∀ j, ∃ i, M i j = true) := Iff.rfl
 
@@ -550,9 +590,11 @@ position `(i, j)` in row `i` produces an occurrence of `P`. -/
 def IsRowExpandable {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (i : Fin m) : Prop :=
   IsEmptyRow M i ∧ ∀ j, Contains (insertEntry M i j) P
+
 theorem isRowExpandable_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (i : Fin m) :
     IsRowExpandable M P i ↔ IsEmptyRow M i ∧ ∀ j, Contains (insertEntry M i j) P := Iff.rfl
+
 theorem isRowExpandable_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (i : Fin m) :
     IsRowExpandable M P i ↔ IsEmptyRow M i ∧ ∀ j, Contains (insertEntry M i j) P := Iff.rfl
@@ -563,9 +605,11 @@ position `(i, j)` in column `j` produces an occurrence of `P`. -/
 def IsColExpandable {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (j : Fin n) : Prop :=
   IsEmptyCol M j ∧ ∀ i, Contains (insertEntry M i j) P
+
 theorem isColExpandable_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (j : Fin n) :
     IsColExpandable M P j ↔ IsEmptyCol M j ∧ ∀ i, Contains (insertEntry M i j) P := Iff.rfl
+
 theorem isColExpandable_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (j : Fin n) :
     IsColExpandable M P j ↔ IsEmptyCol M j ∧ ∀ i, Contains (insertEntry M i j) P := Iff.rfl
@@ -577,6 +621,7 @@ theorem isColExpandable_iff {m n p q : ℕ}
   refine and_congr_right fun _ ↦ forall_congr' fun i ↦ ?_
   rw [← contains_transpose_iff, insertEntry_transpose,
     Matrix.transpose_transpose, Matrix.transpose_transpose]
+
 @[simp, grind =] theorem isColExpandable_transpose_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) (i : Fin m) :
     IsColExpandable Mᵀ Pᵀ i ↔ IsRowExpandable M P i := by
@@ -591,9 +636,11 @@ empty column. -/
 def IsHorizontalWitness {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Prop :=
   Avoids M P ∧ ∃ j, IsColExpandable M P j
+
 theorem isHorizontalWitness_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsHorizontalWitness M P ↔ Avoids M P ∧ ∃ j, IsColExpandable M P j := Iff.rfl
+
 theorem isHorizontalWitness_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsHorizontalWitness M P ↔ Avoids M P ∧ ∃ j, IsColExpandable M P j := Iff.rfl
@@ -602,6 +649,7 @@ theorem isHorizontalWitness_iff {m n p q : ℕ}
 theorem IsHorizontalWitness.avoids {m n p q : ℕ}
     {M : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
     (h : IsHorizontalWitness M P) : Avoids M P := h.1
+
 /-- A horizontal witness has at least one empty column. -/
 theorem IsHorizontalWitness.hasEmptyCol {m n p q : ℕ}
     {M : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
@@ -613,9 +661,11 @@ empty row. -/
 def IsVerticalWitness {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Prop :=
   Avoids M P ∧ ∃ i, IsRowExpandable M P i
+
 theorem isVerticalWitness_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness M P ↔ Avoids M P ∧ ∃ i, IsRowExpandable M P i := Iff.rfl
+
 theorem isVerticalWitness_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness M P ↔ Avoids M P ∧ ∃ i, IsRowExpandable M P i := Iff.rfl
@@ -624,6 +674,7 @@ theorem isVerticalWitness_iff {m n p q : ℕ}
 theorem IsVerticalWitness.avoids {m n p q : ℕ}
     {M : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
     (h : IsVerticalWitness M P) : Avoids M P := h.1
+
 /-- A vertical witness has at least one empty row. -/
 theorem IsVerticalWitness.hasEmptyRow {m n p q : ℕ}
     {M : Matrix (Fin m) (Fin n) Bool} {P : Matrix (Fin p) (Fin q) Bool}
@@ -634,6 +685,7 @@ theorem IsVerticalWitness.hasEmptyRow {m n p q : ℕ}
     IsHorizontalWitness Mᵀ Pᵀ ↔ IsVerticalWitness M P := by
   simp only [isHorizontalWitness_iff, isVerticalWitness_iff, avoids_transpose_iff,
     isColExpandable_transpose_iff]
+
 @[simp, grind =] theorem isVerticalWitness_transpose_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsVerticalWitness Mᵀ Pᵀ ↔ IsHorizontalWitness M P := by
@@ -645,9 +697,11 @@ theorem IsVerticalWitness.hasEmptyRow {m n p q : ℕ}
 def IsWitness {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Prop :=
   IsHorizontalWitness M P ∧ IsVerticalWitness M P
+
 theorem isWitness_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness M P ↔ IsHorizontalWitness M P ∧ IsVerticalWitness M P := Iff.rfl
+
 theorem isWitness_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsWitness M P ↔ IsHorizontalWitness M P ∧ IsVerticalWitness M P := Iff.rfl
@@ -664,9 +718,11 @@ an empty column. -/
 def IsExplicitWitness {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) : Prop :=
   IsSaturated M P ∧ HasEmptyRow M ∧ HasEmptyCol M
+
 theorem isExplicitWitness_def {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsExplicitWitness M P ↔ IsSaturated M P ∧ HasEmptyRow M ∧ HasEmptyCol M := Iff.rfl
+
 theorem isExplicitWitness_iff {m n p q : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (P : Matrix (Fin p) (Fin q) Bool) :
     IsExplicitWitness M P ↔ IsSaturated M P ∧ HasEmptyRow M ∧ HasEmptyCol M := Iff.rfl

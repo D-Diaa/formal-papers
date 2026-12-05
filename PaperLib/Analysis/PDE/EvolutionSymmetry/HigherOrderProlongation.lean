@@ -51,35 +51,50 @@ namespace EvolutionSymmetry
 
 /-- Fourth-order jet point `(q_3, (u_{xxxx}, u_{xxxt}, u_{xxtt}, u_{xttt}, u_{tttt}))`. -/
 abbrev Jet4Pt2D := Jet3Pt2D × (ℝ × ℝ × ℝ × ℝ × ℝ)
+
 /-- Fifth-order jet point `(q_4, (u_{xxxxx}, u_{xxxxt}, u_{xxxtt}, u_{xxttt}, u_{xtttt},
 u_{ttttt}))`. -/
 abbrev Jet5Pt2D := Jet4Pt2D × (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)
 
 /-- Canonical projection from third-order jet points to second-order jet points. -/
 def j3ToJ2 (q : Jet3Pt2D) : Jet2Pt2D := q.1
+
 /-- Canonical projection from fourth-order jet points to third-order jet points. -/
 def j4ToJ3 (q : Jet4Pt2D) : Jet3Pt2D := q.1
+
 /-- Canonical projection from fifth-order jet points to fourth-order jet points. -/
 def j5ToJ4 (q : Jet5Pt2D) : Jet4Pt2D := q.1
+
 /-- Canonical projection from fifth-order jet points to first-order jet points. -/
 def j5ToJ1 (q : Jet5Pt2D) : Jet1Pt2D := j2ToJ1 q.1.1.1
 
 section JetProj
 lemma j3ToJ2_def (q : Jet3Pt2D) : j3ToJ2 q = q.1 := by rfl
+
 lemma j4ToJ3_def (q : Jet4Pt2D) : j4ToJ3 q = q.1 := by rfl
+
 lemma j5ToJ4_def (q : Jet5Pt2D) : j5ToJ4 q = q.1 := by rfl
+
 lemma j5ToJ1_def (q : Jet5Pt2D) : j5ToJ1 q = j2ToJ1 q.1.1.1 := by rfl
+
 @[simp] lemma j3ToJ2_mk (q2 : Jet2Pt2D) (d3 : ℝ × ℝ × ℝ × ℝ) : j3ToJ2 (q2, d3) = q2 := by rfl
+
 @[simp] lemma j4ToJ3_mk (q3 : Jet3Pt2D) (d4 : ℝ × ℝ × ℝ × ℝ × ℝ) : j4ToJ3 (q3, d4) = q3 := by rfl
+
 @[simp] lemma j5ToJ4_mk (q4 : Jet4Pt2D) (d5 : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :
     j5ToJ4 (q4, d5) = q4 := by rfl
+
 @[simp] lemma j5ToJ1_mk (q4 : Jet4Pt2D) (d5 : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) :
     j5ToJ1 (q4, d5) = j2ToJ1 q4.1.1 := by rfl
+
 @[simp] lemma j5ToJ1_fst (q : Jet5Pt2D) : (j5ToJ1 q).1 = q.1.1.1.1 := j2ToJ1_fst q.1.1.1
+
 @[simp] lemma j5ToJ1_snd (q : Jet5Pt2D) : (j5ToJ1 q).2 = q.1.1.1.2.1 := j2ToJ1_snd q.1.1.1
+
 /-- Extensionality for fourth-order jet points. -/
 lemma jet4Pt2D_ext {p q : Jet4Pt2D} (h1 : j4ToJ3 p = j4ToJ3 q) (h2 : p.2 = q.2) : p = q :=
   Prod.ext h1 h2
+
 /-- Extensionality for fifth-order jet points. -/
 lemma jet5Pt2D_ext {p q : Jet5Pt2D} (h1 : j5ToJ4 p = j5ToJ4 q) (h2 : p.2 = q.2) : p = q :=
   Prod.ext h1 h2
@@ -94,15 +109,21 @@ variable (i j : ℕ) (c : ℝ) (u : ℝ × ℝ → ℝ) (x t : ℝ)
 lemma partialXT_def :
     partialXT i j u x t = iteratedDeriv i (fun y ↦ iteratedDeriv j (fun s ↦ u (y, s)) t) x := by
   rfl
+
 @[simp] lemma partialXT_zero_zero : partialXT 0 0 u x t = u (x, t) := by simp [partialXT_def]
+
 @[simp] lemma partialXT_one_zero : partialXT 1 0 u x t = deriv (fun y ↦ u (y, t)) x := by
   simp [partialXT_def]
+
 @[simp] lemma partialXT_zero_one : partialXT 0 1 u x t = deriv (fun s ↦ u (x, s)) t := by
   simp [partialXT_def]
+
 lemma partialXT_succ_left :
     partialXT (i + 1) j u x t = deriv (fun y ↦ partialXT i j u y t) x := by
   rw [partialXT_def, iteratedDeriv_succ]; rfl
+
 @[simp] lemma partialXT_zero_fun : partialXT i j (fun _ ↦ 0) x t = 0 := by simp [partialXT_def]
+
 @[simp] lemma partialXT_smul :
     partialXT i j (fun q ↦ c * u q) x t = c * partialXT i j u x t := by
   simp [partialXT_def, iteratedDeriv_const_mul_field]
@@ -112,10 +133,12 @@ end PartialXTBasic
 noncomputable def jet3Ext2D (u : ℝ × ℝ → ℝ) (x t : ℝ) : Jet3Pt2D :=
   (jet2Ext2D u x t,
     (partialXT 3 0 u x t, partialXT 2 1 u x t, partialXT 1 2 u x t, partialXT 0 3 u x t))
+
 /-- Fourth-order jet prolongation of `u : ℝ × ℝ → ℝ` at `(x, t)`. -/
 noncomputable def jet4Ext2D (u : ℝ × ℝ → ℝ) (x t : ℝ) : Jet4Pt2D :=
   (jet3Ext2D u x t, (partialXT 4 0 u x t, partialXT 3 1 u x t, partialXT 2 2 u x t,
     partialXT 1 3 u x t, partialXT 0 4 u x t))
+
 /-- Fifth-order jet prolongation of `u : ℝ × ℝ → ℝ` at `(x, t)`. -/
 noncomputable def jet5Ext2D (u : ℝ × ℝ → ℝ) (x t : ℝ) : Jet5Pt2D :=
   (jet4Ext2D u x t, (partialXT 5 0 u x t, partialXT 4 1 u x t, partialXT 3 2 u x t,
@@ -125,14 +148,20 @@ section JetExtHigher
 variable (u : ℝ × ℝ → ℝ) (x t : ℝ)
 lemma jet3Ext2D_def : jet3Ext2D u x t = (jet2Ext2D u x t, (partialXT 3 0 u x t,
     partialXT 2 1 u x t, partialXT 1 2 u x t, partialXT 0 3 u x t)) := by rfl
+
 lemma jet4Ext2D_def : jet4Ext2D u x t = (jet3Ext2D u x t, (partialXT 4 0 u x t,
     partialXT 3 1 u x t, partialXT 2 2 u x t, partialXT 1 3 u x t, partialXT 0 4 u x t)) := by rfl
+
 lemma jet5Ext2D_def : jet5Ext2D u x t = (jet4Ext2D u x t, (partialXT 5 0 u x t,
     partialXT 4 1 u x t, partialXT 3 2 u x t, partialXT 2 3 u x t, partialXT 1 4 u x t,
     partialXT 0 5 u x t)) := by rfl
+
 @[simp] lemma j3ToJ2_jet3Ext2D : j3ToJ2 (jet3Ext2D u x t) = jet2Ext2D u x t := by rfl
+
 @[simp] lemma j4ToJ3_jet4Ext2D : j4ToJ3 (jet4Ext2D u x t) = jet3Ext2D u x t := by rfl
+
 @[simp] lemma j5ToJ4_jet5Ext2D : j5ToJ4 (jet5Ext2D u x t) = jet4Ext2D u x t := by rfl
+
 @[simp] lemma j5ToJ1_jet5Ext2D : j5ToJ1 (jet5Ext2D u x t) = jet1Ext2D u x t :=
   j2ToJ1_jet2Ext2D u x t
 end JetExtHigher
@@ -178,12 +207,15 @@ private lemma ev_cd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private def tdJ3XVec (q4 : Jet4Pt2D) : Jet3Pt2D :=
   (((1, 0, q4.1.1.2.1.1), (q4.1.1.2.2.1, q4.1.1.2.2.2.1), (q4.1.2.1, q4.1.2.2.1, q4.1.2.2.2.1)),
     (q4.2.1, q4.2.2.1, q4.2.2.2.1, q4.2.2.2.2.1))
+
 private def tdJ3TVec (q4 : Jet4Pt2D) : Jet3Pt2D :=
   (((0, 1, q4.1.1.2.1.2), (q4.1.1.2.2.2.1, q4.1.1.2.2.2.2), (q4.1.2.2.1, q4.1.2.2.2.1,
     q4.1.2.2.2.2)),
     (q4.2.2.1, q4.2.2.2.1, q4.2.2.2.2.1, q4.2.2.2.2.2))
+
 private def tdJ4XVec (q5 : Jet5Pt2D) : Jet4Pt2D :=
   (tdJ3XVec q5.1, (q5.2.1, q5.2.2.1, q5.2.2.2.1, q5.2.2.2.2.1, q5.2.2.2.2.2.1))
+
 private def tdJ4TVec (q5 : Jet5Pt2D) : Jet4Pt2D :=
   (tdJ3TVec q5.1, (q5.2.2.1, q5.2.2.2.1, q5.2.2.2.2.1, q5.2.2.2.2.2.1, q5.2.2.2.2.2.2))
 end Helpers
@@ -191,12 +223,15 @@ end Helpers
 /-- Spatial total derivative `D_x H` on 3-jet functions `H : Jet3Pt2D → ℝ` at `q4 : Jet4Pt2D`. -/
 noncomputable def totalDerivJ3X (H : Jet3Pt2D → ℝ) (q4 : Jet4Pt2D) : ℝ :=
   fderiv ℝ H q4.1 (tdJ3XVec q4)
+
 /-- Temporal total derivative `D_t H` on 3-jet functions `H : Jet3Pt2D → ℝ` at `q4 : Jet4Pt2D`. -/
 noncomputable def totalDerivJ3T (H : Jet3Pt2D → ℝ) (q4 : Jet4Pt2D) : ℝ :=
   fderiv ℝ H q4.1 (tdJ3TVec q4)
+
 /-- Spatial total derivative `D_x K` on 4-jet functions `K : Jet4Pt2D → ℝ` at `q5 : Jet5Pt2D`. -/
 noncomputable def totalDerivJ4X (K : Jet4Pt2D → ℝ) (q5 : Jet5Pt2D) : ℝ :=
   fderiv ℝ K q5.1 (tdJ4XVec q5)
+
 /-- Temporal total derivative `D_t K` on 4-jet functions `K : Jet4Pt2D → ℝ` at `q5 : Jet5Pt2D`. -/
 noncomputable def totalDerivJ4T (K : Jet4Pt2D → ℝ) (q5 : Jet5Pt2D) : ℝ :=
   fderiv ℝ K q5.1 (tdJ4TVec q5)
@@ -208,15 +243,18 @@ lemma totalDerivJ3X_def : totalDerivJ3X H₁ q4 = fderiv ℝ H₁ q4.1
     (((1, 0, q4.1.1.2.1.1), (q4.1.1.2.2.1, q4.1.1.2.2.2.1),
       (q4.1.2.1, q4.1.2.2.1, q4.1.2.2.2.1)),
       (q4.2.1, q4.2.2.1, q4.2.2.2.1, q4.2.2.2.2.1)) := by rfl
+
 lemma totalDerivJ3T_def : totalDerivJ3T H₁ q4 = fderiv ℝ H₁ q4.1
     (((0, 1, q4.1.1.2.1.2), (q4.1.1.2.2.2.1, q4.1.1.2.2.2.2),
       (q4.1.2.2.1, q4.1.2.2.2.1, q4.1.2.2.2.2)),
       (q4.2.2.1, q4.2.2.2.1, q4.2.2.2.2.1, q4.2.2.2.2.2)) := by rfl
+
 lemma totalDerivJ4X_def : totalDerivJ4X K₁ q5 = fderiv ℝ K₁ q5.1
     ((((1, 0, q5.1.1.1.2.1.1), (q5.1.1.1.2.2.1, q5.1.1.1.2.2.2.1),
         (q5.1.1.2.1, q5.1.1.2.2.1, q5.1.1.2.2.2.1)),
       (q5.1.2.1, q5.1.2.2.1, q5.1.2.2.2.1, q5.1.2.2.2.2.1)),
       (q5.2.1, q5.2.2.1, q5.2.2.2.1, q5.2.2.2.2.1, q5.2.2.2.2.2.1)) := by rfl
+
 lemma totalDerivJ4T_def : totalDerivJ4T K₁ q5 = fderiv ℝ K₁ q5.1
     ((((0, 1, q5.1.1.1.2.1.2), (q5.1.1.1.2.2.2.1, q5.1.1.1.2.2.2.2),
         (q5.1.1.2.2.1, q5.1.1.2.2.2.1, q5.1.1.2.2.2.2)),
@@ -225,49 +263,70 @@ lemma totalDerivJ4T_def : totalDerivJ4T K₁ q5 = fderiv ℝ K₁ q5.1
 
 @[simp] lemma totalDerivJ3X_zero : totalDerivJ3X (0 : Jet3Pt2D → ℝ) q4 = 0 := by
   simp [totalDerivJ3X]
+
 @[simp] lemma totalDerivJ3X_const : totalDerivJ3X (fun _ ↦ c) q4 = 0 := by simp [totalDerivJ3X]
+
 @[simp] lemma totalDerivJ3X_neg : totalDerivJ3X (fun q ↦ -H₁ q) q4 = -totalDerivJ3X H₁ q4 := by
   rw [totalDerivJ3X, fderiv_fun_neg]; rfl
+
 @[simp] lemma totalDerivJ3X_smul :
     totalDerivJ3X (fun q ↦ c * H₁ q) q4 = c * totalDerivJ3X H₁ q4 := by
   simp [totalDerivJ3X, fderiv_const_mul_uncond]
+
 @[simp] lemma totalDerivJ3X_u_xxx : totalDerivJ3X (fun q : Jet3Pt2D ↦ q.2.1) q4 = q4.2.1 := by
   have h := (hasFDerivAt_snd (𝕜 := ℝ) (p := q4.1)).fst; simp [totalDerivJ3X, tdJ3XVec, h.fderiv]
+
 @[simp] lemma totalDerivJ3X_comp_j2 (G : Jet2Pt2D → ℝ) :
     totalDerivJ3X (fun q : Jet3Pt2D ↦ G (j3ToJ2 q)) q4 = totalDerivJ2X G q4.1 := by
   rw [totalDerivJ2X_def]; exact fderiv_comp_fst_uncond G q4.1.1 q4.1.2 (tdJ3XVec q4)
+
 @[simp] lemma totalDerivJ3T_zero : totalDerivJ3T (0 : Jet3Pt2D → ℝ) q4 = 0 := by
   simp [totalDerivJ3T]
+
 @[simp] lemma totalDerivJ3T_const : totalDerivJ3T (fun _ ↦ c) q4 = 0 := by simp [totalDerivJ3T]
+
 @[simp] lemma totalDerivJ3T_neg : totalDerivJ3T (fun q ↦ -H₁ q) q4 = -totalDerivJ3T H₁ q4 := by
   rw [totalDerivJ3T, fderiv_fun_neg]; rfl
+
 @[simp] lemma totalDerivJ3T_smul :
     totalDerivJ3T (fun q ↦ c * H₁ q) q4 = c * totalDerivJ3T H₁ q4 := by
   simp [totalDerivJ3T, fderiv_const_mul_uncond]
+
 @[simp] lemma totalDerivJ3T_comp_j2 (G : Jet2Pt2D → ℝ) :
     totalDerivJ3T (fun q : Jet3Pt2D ↦ G (j3ToJ2 q)) q4 = totalDerivJ2T G q4.1 := by
   rw [totalDerivJ2T_def]; exact fderiv_comp_fst_uncond G q4.1.1 q4.1.2 (tdJ3TVec q4)
+
 @[simp] lemma totalDerivJ4X_zero : totalDerivJ4X (0 : Jet4Pt2D → ℝ) q5 = 0 := by
   simp [totalDerivJ4X]
+
 @[simp] lemma totalDerivJ4X_const : totalDerivJ4X (fun _ ↦ c) q5 = 0 := by simp [totalDerivJ4X]
+
 @[simp] lemma totalDerivJ4X_neg : totalDerivJ4X (fun q ↦ -K₁ q) q5 = -totalDerivJ4X K₁ q5 := by
   rw [totalDerivJ4X, fderiv_fun_neg]; rfl
+
 @[simp] lemma totalDerivJ4X_smul :
     totalDerivJ4X (fun q ↦ c * K₁ q) q5 = c * totalDerivJ4X K₁ q5 := by
   simp [totalDerivJ4X, fderiv_const_mul_uncond]
+
 @[simp] lemma totalDerivJ4X_u_xxxx : totalDerivJ4X (fun q : Jet4Pt2D ↦ q.2.1) q5 = q5.2.1 := by
   have h := (hasFDerivAt_snd (𝕜 := ℝ) (p := q5.1)).fst; simp [totalDerivJ4X, tdJ4XVec, h.fderiv]
+
 @[simp] lemma totalDerivJ4X_comp_j3 (G : Jet3Pt2D → ℝ) :
     totalDerivJ4X (fun q : Jet4Pt2D ↦ G (j4ToJ3 q)) q5 = totalDerivJ3X G q5.1 :=
   fderiv_comp_fst_uncond G q5.1.1 q5.1.2 (tdJ4XVec q5)
+
 @[simp] lemma totalDerivJ4T_zero : totalDerivJ4T (0 : Jet4Pt2D → ℝ) q5 = 0 := by
   simp [totalDerivJ4T]
+
 @[simp] lemma totalDerivJ4T_const : totalDerivJ4T (fun _ ↦ c) q5 = 0 := by simp [totalDerivJ4T]
+
 @[simp] lemma totalDerivJ4T_neg : totalDerivJ4T (fun q ↦ -K₁ q) q5 = -totalDerivJ4T K₁ q5 := by
   rw [totalDerivJ4T, fderiv_fun_neg]; rfl
+
 @[simp] lemma totalDerivJ4T_smul :
     totalDerivJ4T (fun q ↦ c * K₁ q) q5 = c * totalDerivJ4T K₁ q5 := by
   simp [totalDerivJ4T, fderiv_const_mul_uncond]
+
 @[simp] lemma totalDerivJ4T_comp_j3 (G : Jet3Pt2D → ℝ) :
     totalDerivJ4T (fun q : Jet4Pt2D ↦ G (j4ToJ3 q)) q5 = totalDerivJ3T G q5.1 :=
   fderiv_comp_fst_uncond G q5.1.1 q5.1.2 (tdJ4TVec q5)
@@ -275,21 +334,28 @@ lemma totalDerivJ4T_def : totalDerivJ4T K₁ q5 = fderiv ℝ K₁ q5.1
 variable {H₁ H₂ K₁ K₂ q4 q5}
 lemma totalDerivJ3X_congr_nhds (h : H₁ =ᶠ[𝓝 q4.1] H₂) :
     totalDerivJ3X H₁ q4 = totalDerivJ3X H₂ q4 := by simp only [totalDerivJ3X, h.fderiv_eq]
+
 lemma totalDerivJ3T_congr_nhds (h : H₁ =ᶠ[𝓝 q4.1] H₂) :
     totalDerivJ3T H₁ q4 = totalDerivJ3T H₂ q4 := by simp only [totalDerivJ3T, h.fderiv_eq]
+
 lemma totalDerivJ4X_congr_nhds (h : K₁ =ᶠ[𝓝 q5.1] K₂) :
     totalDerivJ4X K₁ q5 = totalDerivJ4X K₂ q5 := by simp only [totalDerivJ4X, h.fderiv_eq]
+
 lemma totalDerivJ4T_congr_nhds (h : K₁ =ᶠ[𝓝 q5.1] K₂) :
     totalDerivJ4T K₁ q5 = totalDerivJ4T K₂ q5 := by simp only [totalDerivJ4T, h.fderiv_eq]
+
 lemma totalDerivJ3X_add (h1 : DifferentiableAt ℝ H₁ q4.1) (h2 : DifferentiableAt ℝ H₂ q4.1) :
     totalDerivJ3X (fun q ↦ H₁ q + H₂ q) q4 = totalDerivJ3X H₁ q4 + totalDerivJ3X H₂ q4 := by
   rw [totalDerivJ3X, fderiv_fun_add h1 h2]; rfl
+
 lemma totalDerivJ3T_add (h1 : DifferentiableAt ℝ H₁ q4.1) (h2 : DifferentiableAt ℝ H₂ q4.1) :
     totalDerivJ3T (fun q ↦ H₁ q + H₂ q) q4 = totalDerivJ3T H₁ q4 + totalDerivJ3T H₂ q4 := by
   rw [totalDerivJ3T, fderiv_fun_add h1 h2]; rfl
+
 lemma totalDerivJ4X_add (h1 : DifferentiableAt ℝ K₁ q5.1) (h2 : DifferentiableAt ℝ K₂ q5.1) :
     totalDerivJ4X (fun q ↦ K₁ q + K₂ q) q5 = totalDerivJ4X K₁ q5 + totalDerivJ4X K₂ q5 := by
   rw [totalDerivJ4X, fderiv_fun_add h1 h2]; rfl
+
 lemma totalDerivJ4T_add (h1 : DifferentiableAt ℝ K₁ q5.1) (h2 : DifferentiableAt ℝ K₂ q5.1) :
     totalDerivJ4T (fun q ↦ K₁ q + K₂ q) q5 = totalDerivJ4T K₁ q5 + totalDerivJ4T K₂ q5 := by
   rw [totalDerivJ4T, fderiv_fun_add h1 h2]; rfl
@@ -416,24 +482,32 @@ lemma prolongMixedEvolution_def : X.prolongMixedEvolution k m u x t =
     partialXT k m (fun q ↦ X.characteristic (jet1Ext2D u q.1 q.2)) x t +
       X.xi (x, t, u (x, t)) * partialXT (k + 1) m u x t +
       X.eta (x, t, u (x, t)) * partialXT k (m + 1) u x t := by rfl
+
 lemma prolongSpatialIter_def :
     X.prolongSpatialIter k u x t = X.prolongMixedEvolution k 0 u x t := by rfl
+
 @[simp] lemma prolongMixedEvolution_zero_right :
     X.prolongMixedEvolution k 0 u x t = X.prolongSpatialIter k u x t := by rfl
+
 @[simp] lemma prolongSpatialIter_zero :
     X.prolongSpatialIter 0 u x t = X.phi (x, t, u (x, t)) := by
   simp [prolongSpatialIter_def, prolongMixedEvolution_def, characteristic_def, jet1Ext2D_def]; ring
+
 lemma prolongMixedEvolution_zero_zero :
     X.prolongMixedEvolution 0 0 u x t = X.phi (x, t, u (x, t)) := X.prolongSpatialIter_zero u x t
+
 @[simp] lemma prolongMixedEvolution_zero_vf :
     (0 : PointVectorField2D).prolongMixedEvolution k m u x t = 0 := by
   simp [prolongMixedEvolution_def]
+
 @[simp] lemma prolongSpatialIter_zero_vf :
     (0 : PointVectorField2D).prolongSpatialIter k u x t = 0 :=
   prolongMixedEvolution_zero_vf k 0 u x t
+
 @[simp] lemma prolongMixedEvolution_smul :
     (c • X).prolongMixedEvolution k m u x t = c * X.prolongMixedEvolution k m u x t := by
   simp [prolongMixedEvolution_def]; ring
+
 @[simp] lemma prolongSpatialIter_smul :
     (c • X).prolongSpatialIter k u x t = c * X.prolongSpatialIter k u x t :=
   prolongMixedEvolution_smul c X k 0 u x t
@@ -607,18 +681,22 @@ end IterProlongAPI
 noncomputable def prolongXXX (X : PointVectorField2D) (q3 : Jet3Pt2D) : ℝ :=
   totalDerivJ2X X.prolongXX q3 - q3.2.1 * totalDerivBaseX X.xi (j2ToJ1 q3.1) -
     q3.2.2.1 * totalDerivBaseX X.eta (j2ToJ1 q3.1)
+
 /-- Third prolongation coefficient `φ^{xxt}`. -/
 noncomputable def prolongXXT (X : PointVectorField2D) (q3 : Jet3Pt2D) : ℝ :=
   totalDerivJ2T X.prolongXX q3 - q3.2.1 * totalDerivBaseT X.xi (j2ToJ1 q3.1) -
     q3.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q3.1)
+
 /-- Third prolongation coefficient `φ^{xtt}`. -/
 noncomputable def prolongXTT (X : PointVectorField2D) (q3 : Jet3Pt2D) : ℝ :=
   totalDerivJ2T X.prolongXT q3 - q3.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q3.1) -
     q3.2.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q3.1)
+
 /-- Third prolongation coefficient `φ^{ttt}`. -/
 noncomputable def prolongTTT (X : PointVectorField2D) (q3 : Jet3Pt2D) : ℝ :=
   totalDerivJ2T X.prolongTT q3 - q3.2.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q3.1) -
     q3.2.2.2.2 * totalDerivBaseT X.eta (j2ToJ1 q3.1)
+
 /-- Fourth prolongation coefficient `φ^{xxxx}`. -/
 noncomputable def prolongXXXX (X : PointVectorField2D) (q4 : Jet4Pt2D) : ℝ :=
   totalDerivJ3X X.prolongXXX q4 - q4.2.1 * totalDerivBaseX X.xi (j2ToJ1 q4.1.1) -
@@ -628,14 +706,17 @@ noncomputable def prolongXXXX (X : PointVectorField2D) (q4 : Jet4Pt2D) : ℝ :=
 noncomputable def prolongXXXT (X : PointVectorField2D) (q4 : Jet4Pt2D) : ℝ :=
   totalDerivJ3T X.prolongXXX q4 - q4.2.1 * totalDerivBaseT X.xi (j2ToJ1 q4.1.1) -
     q4.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q4.1.1)
+
 /-- Fourth prolongation coefficient `φ^{xxtt}`. -/
 noncomputable def prolongXXTT (X : PointVectorField2D) (q4 : Jet4Pt2D) : ℝ :=
   totalDerivJ3T X.prolongXXT q4 - q4.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q4.1.1) -
     q4.2.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q4.1.1)
+
 /-- Fourth prolongation coefficient `φ^{xttt}`. -/
 noncomputable def prolongXTTT (X : PointVectorField2D) (q4 : Jet4Pt2D) : ℝ :=
   totalDerivJ3T X.prolongXTT q4 - q4.2.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q4.1.1) -
     q4.2.2.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q4.1.1)
+
 /-- Fourth prolongation coefficient `φ^{tttt}`. -/
 noncomputable def prolongTTTT (X : PointVectorField2D) (q4 : Jet4Pt2D) : ℝ :=
   totalDerivJ3T X.prolongTTT q4 - q4.2.2.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q4.1.1) -
@@ -650,18 +731,22 @@ noncomputable def prolongXXXXX (X : PointVectorField2D) (q5 : Jet5Pt2D) : ℝ :=
 noncomputable def prolongXXXXT (X : PointVectorField2D) (q5 : Jet5Pt2D) : ℝ :=
   totalDerivJ4T X.prolongXXXX q5 - q5.2.1 * totalDerivBaseT X.xi (j5ToJ1 q5) -
     q5.2.2.1 * totalDerivBaseT X.eta (j5ToJ1 q5)
+
 /-- Fifth prolongation coefficient `φ^{xxxtt}`. -/
 noncomputable def prolongXXXTT (X : PointVectorField2D) (q5 : Jet5Pt2D) : ℝ :=
   totalDerivJ4T X.prolongXXXT q5 - q5.2.2.1 * totalDerivBaseT X.xi (j5ToJ1 q5) -
     q5.2.2.2.1 * totalDerivBaseT X.eta (j5ToJ1 q5)
+
 /-- Fifth prolongation coefficient `φ^{xxttt}`. -/
 noncomputable def prolongXXTTT (X : PointVectorField2D) (q5 : Jet5Pt2D) : ℝ :=
   totalDerivJ4T X.prolongXXTT q5 - q5.2.2.2.1 * totalDerivBaseT X.xi (j5ToJ1 q5) -
     q5.2.2.2.2.1 * totalDerivBaseT X.eta (j5ToJ1 q5)
+
 /-- Fifth prolongation coefficient `φ^{xtttt}`. -/
 noncomputable def prolongXTTTT (X : PointVectorField2D) (q5 : Jet5Pt2D) : ℝ :=
   totalDerivJ4T X.prolongXTTT q5 - q5.2.2.2.2.1 * totalDerivBaseT X.xi (j5ToJ1 q5) -
     q5.2.2.2.2.2.1 * totalDerivBaseT X.eta (j5ToJ1 q5)
+
 /-- Fifth prolongation coefficient `φ^{ttttt}`. -/
 noncomputable def prolongTTTTT (X : PointVectorField2D) (q5 : Jet5Pt2D) : ℝ :=
   totalDerivJ4T X.prolongTTTT q5 - q5.2.2.2.2.2.1 * totalDerivBaseT X.xi (j5ToJ1 q5) -
@@ -686,21 +771,27 @@ variable (c : ℝ) (X Y : PointVectorField2D) (q3 : Jet3Pt2D) (q4 : Jet4Pt2D) (q
 lemma prolongXXX_def : X.prolongXXX q3 = totalDerivJ2X X.prolongXX q3 -
     q3.2.1 * totalDerivBaseX X.xi (j2ToJ1 q3.1) -
     q3.2.2.1 * totalDerivBaseX X.eta (j2ToJ1 q3.1) := by rfl
+
 lemma prolongXXT_def : X.prolongXXT q3 = totalDerivJ2T X.prolongXX q3 -
     q3.2.1 * totalDerivBaseT X.xi (j2ToJ1 q3.1) -
     q3.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q3.1) := by rfl
+
 lemma prolongXTT_def : X.prolongXTT q3 = totalDerivJ2T X.prolongXT q3 -
     q3.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q3.1) -
     q3.2.2.2.1 * totalDerivBaseT X.eta (j2ToJ1 q3.1) := by rfl
+
 lemma prolongTTT_def : X.prolongTTT q3 = totalDerivJ2T X.prolongTT q3 -
     q3.2.2.2.1 * totalDerivBaseT X.xi (j2ToJ1 q3.1) -
     q3.2.2.2.2 * totalDerivBaseT X.eta (j2ToJ1 q3.1) := by rfl
+
 lemma prolongXXXX_def : X.prolongXXXX q4 = totalDerivJ3X X.prolongXXX q4 -
     q4.2.1 * totalDerivBaseX X.xi (j2ToJ1 q4.1.1) -
     q4.2.2.1 * totalDerivBaseX X.eta (j2ToJ1 q4.1.1) := by rfl
+
 lemma prolongXXXXX_def : X.prolongXXXXX q5 = totalDerivJ4X X.prolongXXXX q5 -
     q5.2.1 * totalDerivBaseX X.xi (j5ToJ1 q5) -
     q5.2.2.1 * totalDerivBaseX X.eta (j5ToJ1 q5) := by rfl
+
 /-- Definitional expansion of `PointVectorField2D.prolong5EvolutionAction`. -/
 lemma prolong5EvolutionAction_def (F : Jet5Pt2D → ℝ) :
     X.prolong5EvolutionAction F q5 =
@@ -719,6 +810,7 @@ private lemma h0eq : (0 : PointVectorField2D).xi = 0 ∧ (0 : PointVectorField2D
     (0 : PointVectorField2D).prolongTT = 0 :=
   ⟨funext zero_xi, funext zero_eta, funext prolongXX_zero, funext prolongXT_zero,
     funext prolongTT_zero⟩
+
 private lemma hsmuleq (c : ℝ) (X : PointVectorField2D) :
     (c • X).xi = (fun q ↦ c * X.xi q) ∧ (c • X).eta = (fun q ↦ c * X.eta q) ∧
     (c • X).prolongXX = (fun q ↦ c * X.prolongXX q) ∧
@@ -729,26 +821,37 @@ private lemma hsmuleq (c : ℝ) (X : PointVectorField2D) :
 
 @[simp] lemma prolongXXX_zero : (0 : PointVectorField2D).prolongXXX q3 = 0 := by
   simp [prolongXXX, h0eq]
+
 @[simp] lemma prolongXXT_zero : (0 : PointVectorField2D).prolongXXT q3 = 0 := by
   simp [prolongXXT, h0eq]
+
 @[simp] lemma prolongXTT_zero : (0 : PointVectorField2D).prolongXTT q3 = 0 := by
   simp [prolongXTT, h0eq]
+
 @[simp] lemma prolongTTT_zero : (0 : PointVectorField2D).prolongTTT q3 = 0 := by
   simp [prolongTTT, h0eq]
+
 @[simp] lemma prolongXXXX_zero : (0 : PointVectorField2D).prolongXXXX q4 = 0 := by
   simp [prolongXXXX, h0eq, funext prolongXXX_zero]
+
 @[simp] lemma prolongXXXXX_zero : (0 : PointVectorField2D).prolongXXXXX q5 = 0 := by
   simp [prolongXXXXX, h0eq, funext prolongXXXX_zero]
+
 @[simp] lemma prolongXXX_smul : (c • X).prolongXXX q3 = c * X.prolongXXX q3 := by
   simp [prolongXXX, hsmuleq]; ring
+
 @[simp] lemma prolongXXT_smul : (c • X).prolongXXT q3 = c * X.prolongXXT q3 := by
   simp [prolongXXT, hsmuleq]; ring
+
 @[simp] lemma prolongXTT_smul : (c • X).prolongXTT q3 = c * X.prolongXTT q3 := by
   simp [prolongXTT, hsmuleq]; ring
+
 @[simp] lemma prolongTTT_smul : (c • X).prolongTTT q3 = c * X.prolongTTT q3 := by
   simp [prolongTTT, hsmuleq]; ring
+
 @[simp] lemma prolongXXXX_smul : (c • X).prolongXXXX q4 = c * X.prolongXXXX q4 := by
   simp [prolongXXXX, hsmuleq, funext (prolongXXX_smul c X)]; ring
+
 @[simp] lemma prolongXXXXX_smul : (c • X).prolongXXXXX q5 = c * X.prolongXXXXX q5 := by
   simp [prolongXXXXX, hsmuleq, funext (prolongXXXX_smul c X)]; ring
 
@@ -795,53 +898,66 @@ private lemma hsmuleq (c : ℝ) (X : PointVectorField2D) :
 
 @[simp] lemma prolongXXX_scaleX : scaleX.prolongXXX q3 = -3 * q3.2.1 := by
   simp [prolongXXX, funext scaleX_xi, funext scaleX_eta, funext prolongXX_scaleX]; ring
+
 @[simp] lemma prolongXXXX_scaleX : scaleX.prolongXXXX q4 = -4 * q4.2.1 := by
   simp [prolongXXXX, funext scaleX_xi, funext scaleX_eta, funext prolongXXX_scaleX]; ring
+
 @[simp] lemma prolongXXXXX_scaleX : scaleX.prolongXXXXX q5 = -5 * q5.2.1 := by
   simp [prolongXXXXX, funext scaleX_xi, funext scaleX_eta, funext prolongXXXX_scaleX]; ring
+
 @[simp] lemma prolongXXX_scaleT : scaleT.prolongXXX q3 = 0 := by
   simp [prolongXXX, funext scaleT_xi, funext scaleT_eta, funext prolongXX_scaleT]
+
 @[simp] lemma prolongXXXX_scaleT : scaleT.prolongXXXX q4 = 0 := by
   simp [prolongXXXX, funext scaleT_xi, funext scaleT_eta, funext prolongXXX_scaleT]
+
 @[simp] lemma prolongXXXXX_scaleT : scaleT.prolongXXXXX q5 = 0 := by
   simp [prolongXXXXX, funext scaleT_xi, funext scaleT_eta, funext prolongXXXX_scaleT]
 
 section Additivity5
 private lemma cd_j2ToJ1 : ContDiff ℝ ⊤ j2ToJ1 := by
   rw [show j2ToJ1 = fun q : Jet2Pt2D ↦ (q.1, q.2.1) from funext j2ToJ1_def]; fun_prop
+
 private lemma cd_dbX {n : ℕ∞ω} {f : ℝ × ℝ × ℝ → ℝ} {q1 : Jet1Pt2D}
     (hf : ContDiffAt ℝ (n + 1) f q1.1) : ContDiffAt ℝ n (totalDerivBaseX f) q1 := by
   rw [show totalDerivBaseX f = fun q : Jet1Pt2D ↦ fderiv ℝ f q.1 (1, 0, q.2.1) from
     funext (totalDerivBaseX_def f)]
   exact contDiffAt_fderiv_comp_apply hf contDiff_fst (by fun_prop)
+
 private lemma cd_dbT {n : ℕ∞ω} {f : ℝ × ℝ × ℝ → ℝ} {q1 : Jet1Pt2D}
     (hf : ContDiffAt ℝ (n + 1) f q1.1) : ContDiffAt ℝ n (totalDerivBaseT f) q1 := by
   rw [show totalDerivBaseT f = fun q : Jet1Pt2D ↦ fderiv ℝ f q.1 (0, 1, q.2.2) from
     funext (totalDerivBaseT_def f)]
   exact contDiffAt_fderiv_comp_apply hf contDiff_fst (by fun_prop)
+
 private lemma cd_j1X {n : ℕ∞ω} {G : Jet1Pt2D → ℝ} {q2 : Jet2Pt2D}
     (hG : ContDiffAt ℝ (n + 1) G (j2ToJ1 q2)) : ContDiffAt ℝ n (totalDerivJ1X G) q2 := by
   rw [show totalDerivJ1X G = fun q : Jet2Pt2D ↦ fderiv ℝ G (j2ToJ1 q) ((1, 0, q.2.1.1),
     (q.2.2.1, q.2.2.2.1)) from funext fun q ↦ by rw [totalDerivJ1X_def, j2ToJ1_def]]
   exact contDiffAt_fderiv_comp_apply hG cd_j2ToJ1 (by fun_prop)
+
 private lemma cd_j1T {n : ℕ∞ω} {G : Jet1Pt2D → ℝ} {q2 : Jet2Pt2D}
     (hG : ContDiffAt ℝ (n + 1) G (j2ToJ1 q2)) : ContDiffAt ℝ n (totalDerivJ1T G) q2 := by
   rw [show totalDerivJ1T G = fun q : Jet2Pt2D ↦ fderiv ℝ G (j2ToJ1 q) ((0, 1, q.2.1.2),
     (q.2.2.2.1, q.2.2.2.2)) from funext fun q ↦ by rw [totalDerivJ1T_def, j2ToJ1_def]]
   exact contDiffAt_fderiv_comp_apply hG cd_j2ToJ1 (by fun_prop)
+
 private lemma cd_j2X {n : ℕ∞ω} {H : Jet2Pt2D → ℝ} {q3 : Jet3Pt2D}
     (hH : ContDiffAt ℝ (n + 1) H q3.1) : ContDiffAt ℝ n (totalDerivJ2X H) q3 := by
   rw [show totalDerivJ2X H = fun q : Jet3Pt2D ↦ fderiv ℝ H q.1 ((1, 0, q.1.2.1.1),
     (q.1.2.2.1, q.1.2.2.2.1), (q.2.1, q.2.2.1, q.2.2.2.1)) from funext (totalDerivJ2X_def H)]
   exact contDiffAt_fderiv_comp_apply hH contDiff_fst (by fun_prop)
+
 private lemma cd_j2T {n : ℕ∞ω} {H : Jet2Pt2D → ℝ} {q3 : Jet3Pt2D}
     (hH : ContDiffAt ℝ (n + 1) H q3.1) : ContDiffAt ℝ n (totalDerivJ2T H) q3 := by
   rw [show totalDerivJ2T H = fun q : Jet3Pt2D ↦ fderiv ℝ H q.1 ((0, 1, q.1.2.1.2),
     (q.1.2.2.2.1, q.1.2.2.2.2), (q.2.2.1, q.2.2.2.1, q.2.2.2.2)) from funext (totalDerivJ2T_def H)]
   exact contDiffAt_fderiv_comp_apply hH contDiff_fst (by fun_prop)
+
 private lemma cd_j3X {n : ℕ∞ω} {H : Jet3Pt2D → ℝ} {q4 : Jet4Pt2D}
     (hH : ContDiffAt ℝ (n + 1) H q4.1) : ContDiffAt ℝ n (totalDerivJ3X H) q4 :=
   contDiffAt_fderiv_comp_apply hH contDiff_fst (by unfold tdJ3XVec; fun_prop)
+
 private lemma cd_j3T {n : ℕ∞ω} {H : Jet3Pt2D → ℝ} {q4 : Jet4Pt2D}
     (hH : ContDiffAt ℝ (n + 1) H q4.1) : ContDiffAt ℝ n (totalDerivJ3T H) q4 :=
   contDiffAt_fderiv_comp_apply hH contDiff_fst (by unfold tdJ3TVec; fun_prop)
@@ -1123,6 +1239,7 @@ def IsFifthOrderEvolutionSymmetryOn (F : Jet5Pt2D → ℝ) (S : Set Jet5Pt2D)
 lemma isFifthOrderEvolutionSymmetryOn_def (F : Jet5Pt2D → ℝ) (S : Set Jet5Pt2D)
     (V : PointVectorField2D) : IsFifthOrderEvolutionSymmetryOn F S V =
       (∀ j ∈ S, F j = 0 → V.prolong5EvolutionAction F j = 0) := by rfl
+
 @[simp, grind =] lemma isFifthOrderEvolutionSymmetryOn_iff (F : Jet5Pt2D → ℝ) (S : Set Jet5Pt2D)
     (V : PointVectorField2D) : IsFifthOrderEvolutionSymmetryOn F S V ↔
       ∀ j ∈ S, F j = 0 → V.prolong5EvolutionAction F j = 0 := Iff.rfl
@@ -1131,12 +1248,16 @@ namespace IsFifthOrderEvolutionSymmetryOn
 variable {F : Jet5Pt2D → ℝ} {S S' : Set Jet5Pt2D} {V W : PointVectorField2D}
 lemma zero (F : Jet5Pt2D → ℝ) (S : Set Jet5Pt2D) :
     IsFifthOrderEvolutionSymmetryOn F S 0 := fun _ _ _ ↦ by simp
+
 lemma smul (hV : IsFifthOrderEvolutionSymmetryOn F S V) (c : ℝ) :
     IsFifthOrderEvolutionSymmetryOn F S (c • V) := fun j hj hF ↦ by simp [hV j hj hF]
+
 lemma neg (hV : IsFifthOrderEvolutionSymmetryOn F S V) :
     IsFifthOrderEvolutionSymmetryOn F S (-V) := by simpa only [neg_one_smul] using hV.smul (-1)
+
 lemma mono (hV : IsFifthOrderEvolutionSymmetryOn F S V) (hS : S' ⊆ S) :
     IsFifthOrderEvolutionSymmetryOn F S' V := fun j hj hF ↦ hV j (hS hj) hF
+
 lemma add (hV : IsFifthOrderEvolutionSymmetryOn F S V)
     (hW : IsFifthOrderEvolutionSymmetryOn F S W)
     (hV1 : ∀ j ∈ S, ContDiffAt ℝ 5 V.xi (j5ToJ1 j).1)
@@ -1167,11 +1288,17 @@ section AdjointAPI
 variable (ε c : ℝ) (V W : PointVectorField2D)
 
 lemma ad_def : V.ad W = V.lieBracket W := by rfl
+
 @[simp] lemma ad_self : V.ad V = 0 := lieBracket_self V
+
 @[simp] lemma ad_zero_left : (0 : PointVectorField2D).ad W = 0 := lieBracket_zero_left W
+
 @[simp] lemma ad_zero_right : V.ad 0 = 0 := lieBracket_zero_right V
+
 @[simp] lemma ad_smul_left : (c • V).ad W = c • V.ad W := lieBracket_smul_left c V W
+
 @[simp] lemma ad_smul_right : V.ad (c • W) = c • V.ad W := lieBracket_smul_right c V W
+
 lemma ad_skew : V.ad W = -(W.ad V) := lieBracket_skew V W
 
 private lemma ad_iter_zero_right (V : PointVectorField2D) (k : ℕ) : V.ad^[k] 0 = 0 := by

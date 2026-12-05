@@ -790,6 +790,7 @@ section ClassicalWitnessesAndSharpness
 @[expose] def dihedralSignScalar : DihedralGroup 4 → ℂ
   | DihedralGroup.r _ => 1
   | DihedralGroup.sr _ => -1
+
 private theorem dihedralSignScalar_mul (g h : DihedralGroup 4) :
     dihedralSignScalar (g * h) = dihedralSignScalar g * dihedralSignScalar h :=
   match g, h with
@@ -841,10 +842,14 @@ noncomputable def rotQuarterOp : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanS
 
 private theorem rotQuarterOp_apply_zero (v : EuclideanSpace ℂ (Fin 2)) :
     rotQuarterOp v 0 = -v 1 := rfl
+
 private theorem rotQuarterOp_apply_one (v : EuclideanSpace ℂ (Fin 2)) :
     rotQuarterOp v 1 = v 0 := rfl
+
 private theorem reflAxisOp_apply_zero (v : EuclideanSpace ℂ (Fin 2)) : reflAxisOp v 0 = v 0 := rfl
+
 private theorem reflAxisOp_apply_one (v : EuclideanSpace ℂ (Fin 2)) : reflAxisOp v 1 = -v 1 := rfl
+
 private theorem rotQuarterOp_pow_four : rotQuarterOp ^ 4 = 1 := by
   ext v i
   fin_cases i
@@ -852,9 +857,11 @@ private theorem rotQuarterOp_pow_four : rotQuarterOp ^ 4 = 1 := by
     simp [rotQuarterOp_apply_zero, rotQuarterOp_apply_one]
   · change rotQuarterOp (rotQuarterOp (rotQuarterOp (rotQuarterOp v))) 1 = v 1
     simp [rotQuarterOp_apply_zero, rotQuarterOp_apply_one]
+
 private theorem rotQuarterOp_pow_mod_four (k : ℕ) : rotQuarterOp ^ (k % 4) = rotQuarterOp ^ k := by
   conv_rhs => rw [← Nat.div_add_mod k 4]
   rw [pow_add, pow_mul, rotQuarterOp_pow_four, one_pow, one_mul]
+
 private theorem reflAxisOp_mul_self : reflAxisOp * reflAxisOp = 1 := by
   ext v i
   fin_cases i
@@ -862,6 +869,7 @@ private theorem reflAxisOp_mul_self : reflAxisOp * reflAxisOp = 1 := by
     simp [reflAxisOp_apply_zero]
   · change reflAxisOp (reflAxisOp v) 1 = v 1
     simp [reflAxisOp_apply_one]
+
 private theorem rotQuarterOp_mul_refl :
     rotQuarterOp * reflAxisOp = reflAxisOp * rotQuarterOp ^ 3 := by
   ext v j
@@ -874,6 +882,7 @@ private theorem rotQuarterOp_mul_refl :
       reflAxisOp (rotQuarterOp (rotQuarterOp (rotQuarterOp v))) 1
     simp [rotQuarterOp_apply_zero, rotQuarterOp_apply_one, reflAxisOp_apply_zero,
       reflAxisOp_apply_one]
+
 private theorem rotQuarterOp_pow_zmod_mul_refl (i : ZMod 4) :
     rotQuarterOp ^ i.val * reflAxisOp = reflAxisOp * rotQuarterOp ^ (-i).val := by
   fin_cases i
@@ -903,6 +912,7 @@ private theorem rotQuarterOp_pow_zmod_mul_refl (i : ZMod 4) :
     DihedralGroup 4 → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)
   | DihedralGroup.r i => rotQuarterOp ^ i.val
   | DihedralGroup.sr i => reflAxisOp * rotQuarterOp ^ i.val
+
 private theorem rotQuarterOp_zmod_add (i j : ZMod 4) :
     rotQuarterOp ^ (i + j).val = rotQuarterOp ^ i.val * rotQuarterOp ^ j.val := by
   rw [ZMod.val_add, rotQuarterOp_pow_mod_four, pow_add]
@@ -936,14 +946,17 @@ private theorem rotQuarterOp_zmod_add (i j : ZMod 4) :
             _ = (reflAxisOp * rotQuarterOp ^ i.val) * (reflAxisOp * rotQuarterOp ^ j.val) := by
               rw [← rotQuarterOp_pow_zmod_mul_refl]
               simp only [mul_assoc] }
+
 private theorem norm_rotQuarterOp (v : EuclideanSpace ℂ (Fin 2)) : ‖rotQuarterOp v‖ = ‖v‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two,
       rotQuarterOp_apply_zero, rotQuarterOp_apply_one, norm_neg, add_comm])
+
 private theorem norm_reflAxisOp (v : EuclideanSpace ℂ (Fin 2)) : ‖reflAxisOp v‖ = ‖v‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two,
       reflAxisOp_apply_zero, reflAxisOp_apply_one, norm_neg])
+
 private theorem norm_rotQuarterOp_pow (k : ℕ) (v : EuclideanSpace ℂ (Fin 2)) :
     ‖(rotQuarterOp ^ k) v‖ = ‖v‖ := by
   induction k with
@@ -1105,6 +1118,7 @@ noncomputable def firstCoordProj : EuclideanSpace ℂ (Fin 2) →L[ℂ] Euclidea
 
 private theorem firstCoordProj_apply_zero (v : EuclideanSpace ℂ (Fin 2)) :
     firstCoordProj v 0 = v 0 := rfl
+
 private theorem firstCoordProj_apply_one (v : EuclideanSpace ℂ (Fin 2)) :
     firstCoordProj v 1 = 0 := rfl
 

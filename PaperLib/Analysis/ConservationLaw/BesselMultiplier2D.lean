@@ -58,7 +58,9 @@ open scoped BesselPotentialSpace ComplexConjugate ContDiff ENNReal InnerProductS
 open TauCeti TemperedDistribution
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : E2 := EuclideanSpace.single 0 1
+
 private abbrev e1 : E2 := EuclideanSpace.single 1 1
 
 /-! ### Bounded `L²` Bessel-Potential Fourier Multipliers -/
@@ -69,6 +71,7 @@ private lemma norm_sq_eq_e0_e1 (ξ : E2) :
     Real.norm_eq_abs, one_mul, sq_abs, conj_trivial]
 
 private def sym0Fun (ξ : E2) : ℂ := (((1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)
+
 private def symVFun (v ξ : E2) : ℂ := ((inner ℝ ξ v * (1 + ‖ξ‖ ^ 2) ^ (-1 / 2 : ℝ) : ℝ) : ℂ)
 
 private lemma continuous_one_add_norm_sq_rpow (r : ℝ) :

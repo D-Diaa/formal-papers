@@ -57,11 +57,13 @@ def IsPSubadditiveNormMap (𝕜 : Type*) {X : Type*} [NormedField 𝕜] [AddComm
     [Module 𝕜 X] (p : ℝ) (N : X → ℝ) : Prop :=
   0 < p ∧ p ≤ 1 ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
     (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧ (∀ x y : X, N (x + y) ^ p ≤ N x ^ p + N y ^ p)
+
 theorem isPSubadditiveNormMap_def (𝕜 : Type*) {X : Type*} [NormedField 𝕜] [AddCommGroup X]
     [Module 𝕜 X] (p : ℝ) (N : X → ℝ) : IsPSubadditiveNormMap 𝕜 p N = (0 < p ∧ p ≤ 1 ∧
       (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
       (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧
       (∀ x y : X, N (x + y) ^ p ≤ N x ^ p + N y ^ p)) := by rfl
+
 @[grind =] theorem isPSubadditiveNormMap_iff (𝕜 : Type*) {X : Type*} [NormedField 𝕜]
     [AddCommGroup X] [Module 𝕜 X] (p : ℝ) (N : X → ℝ) : IsPSubadditiveNormMap 𝕜 p N ↔ 0 < p ∧
       p ≤ 1 ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
@@ -73,10 +75,12 @@ def IsPNormMap (𝕜 : Type*) {X : Type*} [NormedField 𝕜] [AddCommGroup X] [M
     (p : ℝ) (q : X → ℝ) : Prop :=
   q 0 = 0 ∧ (∀ x : X, q x = 0 → x = 0) ∧ (∀ x y : X, q (x + y) ≤ q x + q y) ∧
     (∀ (c : 𝕜) (x : X), q (c • x) = ‖c‖ ^ p * q x)
+
 theorem isPNormMap_def (𝕜 : Type*) {X : Type*} [NormedField 𝕜] [AddCommGroup X] [Module 𝕜 X]
     (p : ℝ) (q : X → ℝ) : IsPNormMap 𝕜 p q = (q 0 = 0 ∧ (∀ x : X, q x = 0 → x = 0) ∧
       (∀ x y : X, q (x + y) ≤ q x + q y) ∧
       (∀ (c : 𝕜) (x : X), q (c • x) = ‖c‖ ^ p * q x)) := by rfl
+
 @[grind =] theorem isPNormMap_iff (𝕜 : Type*) {X : Type*} [NormedField 𝕜] [AddCommGroup X]
     [Module 𝕜 X] (p : ℝ) (q : X → ℝ) : IsPNormMap 𝕜 p q ↔ q 0 = 0 ∧ (∀ x : X, q x = 0 → x = 0) ∧
       (∀ x y : X, q (x + y) ≤ q x + q y) ∧
@@ -87,10 +91,12 @@ def IsQuasiNormMap (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X] [Mo
     (K : ℝ) (N : X → ℝ) : Prop :=
   1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
     (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧ (∀ x y : X, N (x + y) ≤ K * (N x + N y))
+
 theorem isQuasiNormMap_def (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
     (K : ℝ) (N : X → ℝ) : IsQuasiNormMap 𝕜 K N = (1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧
       (∀ x : X, N x = 0 ↔ x = 0) ∧ (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧
       (∀ x y : X, N (x + y) ≤ K * (N x + N y))) := by rfl
+
 @[grind =] theorem isQuasiNormMap_iff (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X]
     [Module 𝕜 X] (K : ℝ) (N : X → ℝ) : IsQuasiNormMap 𝕜 K N ↔ 1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧
       (∀ x : X, N x = 0 ↔ x = 0) ∧ (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧
@@ -101,10 +107,12 @@ def IsMaxQuasiNormMap (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X] 
     (K : ℝ) (N : X → ℝ) : Prop :=
   1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧ (∀ x : X, N x = 0 ↔ x = 0) ∧
     (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧ (∀ x y : X, N (x + y) ≤ K * max (N x) (N y))
+
 theorem isMaxQuasiNormMap_def (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
     (K : ℝ) (N : X → ℝ) : IsMaxQuasiNormMap 𝕜 K N = (1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧
       (∀ x : X, N x = 0 ↔ x = 0) ∧ (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧
       (∀ x y : X, N (x + y) ≤ K * max (N x) (N y))) := by rfl
+
 @[grind =] theorem isMaxQuasiNormMap_iff (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommGroup X]
     [Module 𝕜 X] (K : ℝ) (N : X → ℝ) : IsMaxQuasiNormMap 𝕜 K N ↔ 1 ≤ K ∧ (∀ x : X, 0 ≤ N x) ∧
       (∀ x : X, N x = 0 ↔ x = 0) ∧ (∀ (c : 𝕜) (x : X), N (c • x) = ‖c‖ * N x) ∧
@@ -114,9 +122,11 @@ theorem isMaxQuasiNormMap_def (𝕜 : Type*) {X : Type*} [RCLike 𝕜] [AddCommG
 def IsQuasiCompleteMap {X : Type*} [AddCommGroup X] (N : X → ℝ) : Prop :=
   ∀ u : ℕ → X, (∀ ε > 0, ∃ M : ℕ, ∀ m ≥ M, ∀ n ≥ M, N (u m - u n) < ε) →
     ∃ l : X, Tendsto (fun n ↦ N (u n - l)) atTop (𝓝 0)
+
 theorem isQuasiCompleteMap_def {X : Type*} [AddCommGroup X] (N : X → ℝ) : IsQuasiCompleteMap N =
     (∀ u : ℕ → X, (∀ ε > 0, ∃ M : ℕ, ∀ m ≥ M, ∀ n ≥ M, N (u m - u n) < ε) →
       ∃ l : X, Tendsto (fun n ↦ N (u n - l)) atTop (𝓝 0)) := by rfl
+
 @[grind =] theorem isQuasiCompleteMap_iff {X : Type*} [AddCommGroup X] (N : X → ℝ) :
     IsQuasiCompleteMap N ↔ ∀ u : ℕ → X,
       (∀ ε > 0, ∃ M : ℕ, ∀ m ≥ M, ∀ n ≥ M, N (u m - u n) < ε) →
@@ -126,19 +136,27 @@ section Accessors
 variable {𝕜 X : Type*} [NormedField 𝕜] [AddCommGroup X] [Module 𝕜 X] {p : ℝ} {N q : X → ℝ}
 
 theorem IsPSubadditiveNormMap.pos (h : IsPSubadditiveNormMap 𝕜 p N) : 0 < p := h.1
+
 theorem IsPSubadditiveNormMap.le_one (h : IsPSubadditiveNormMap 𝕜 p N) : p ≤ 1 := h.2.1
+
 theorem IsPSubadditiveNormMap.nonneg (h : IsPSubadditiveNormMap 𝕜 p N) (x : X) :
     0 ≤ N x := h.2.2.1 x
+
 theorem IsPSubadditiveNormMap.eq_zero_iff (h : IsPSubadditiveNormMap 𝕜 p N) (x : X) :
     N x = 0 ↔ x = 0 := h.2.2.2.1 x
+
 theorem IsPSubadditiveNormMap.map_zero (h : IsPSubadditiveNormMap 𝕜 p N) : N 0 = 0 :=
   (h.eq_zero_iff 0).mpr rfl
+
 theorem IsPSubadditiveNormMap.smul (h : IsPSubadditiveNormMap 𝕜 p N) (c : 𝕜) (x : X) :
     N (c • x) = ‖c‖ * N x := h.2.2.2.2.1 c x
+
 theorem IsPSubadditiveNormMap.neg (h : IsPSubadditiveNormMap 𝕜 p N) (x : X) : N (-x) = N x := by
   rw [← neg_one_smul 𝕜 x, h.smul, norm_neg, norm_one, one_mul]
+
 theorem IsPSubadditiveNormMap.add_rpow_le (h : IsPSubadditiveNormMap 𝕜 p N) (x y : X) :
     N (x + y) ^ p ≤ N x ^ p + N y ^ p := h.2.2.2.2.2 x y
+
 theorem IsPSubadditiveNormMap.sum_rpow_le (h : IsPSubadditiveNormMap 𝕜 p N) {ι : Type*}
     (s : Finset ι) (f : ι → X) : N (∑ i ∈ s, f i) ^ p ≤ ∑ i ∈ s, N (f i) ^ p := by
   classical
@@ -146,25 +164,36 @@ theorem IsPSubadditiveNormMap.sum_rpow_le (h : IsPSubadditiveNormMap 𝕜 p N) {
   | empty => simp [h.map_zero, Real.zero_rpow h.pos.ne']
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]; exact (h.add_rpow_le _ _).trans (by linarith)
+
 theorem IsPNormMap.map_zero (h : IsPNormMap 𝕜 p q) : q 0 = 0 := h.1
+
 theorem IsPNormMap.eq_zero_of_map_eq_zero (h : IsPNormMap 𝕜 p q) (x : X) (hx : q x = 0) :
     x = 0 := h.2.1 x hx
+
 theorem IsPNormMap.eq_zero_iff (h : IsPNormMap 𝕜 p q) (x : X) : q x = 0 ↔ x = 0 :=
   ⟨h.eq_zero_of_map_eq_zero x, fun hx ↦ hx ▸ h.map_zero⟩
+
 theorem IsPNormMap.add_le (h : IsPNormMap 𝕜 p q) (x y : X) : q (x + y) ≤ q x + q y := h.2.2.1 x y
+
 theorem IsPNormMap.smul (h : IsPNormMap 𝕜 p q) (c : 𝕜) (x : X) :
     q (c • x) = ‖c‖ ^ p * q x := h.2.2.2 c x
+
 theorem IsPNormMap.neg (h : IsPNormMap 𝕜 p q) (x : X) : q (-x) = q x := by
   rw [← neg_one_smul 𝕜 x, h.smul, norm_neg, norm_one, Real.one_rpow, one_mul]
+
 theorem IsPNormMap.nonneg (h : IsPNormMap 𝕜 p q) (x : X) : 0 ≤ q x := by
   linarith [show 0 ≤ q x + q x by simpa [h.map_zero, h.neg] using h.add_le x (-x)]
+
 theorem IsPNormMap.sub_comm (h : IsPNormMap 𝕜 p q) (x y : X) : q (x - y) = q (y - x) := by
   rw [← neg_sub y x, h.neg]
+
 theorem IsPNormMap.sub_le (h : IsPNormMap 𝕜 p q) (x y : X) : q (x - y) ≤ q x + q y := by
   rw [sub_eq_add_neg]; simpa only [h.neg] using h.add_le x (-y)
+
 theorem IsPNormMap.abs_sub_le (h : IsPNormMap 𝕜 p q) (x y : X) : |q x - q y| ≤ q (x - y) :=
   abs_sub_le_iff.mpr ⟨by have h1 := h.add_le (x - y) y; rw [sub_add_cancel] at h1; linarith,
     by have h2 := h.add_le (y - x) x; rw [sub_add_cancel, h.sub_comm] at h2; linarith⟩
+
 theorem IsPNormMap.sum_le (h : IsPNormMap 𝕜 p q) {ι : Type*} (s : Finset ι) (f : ι → X) :
     q (∑ i ∈ s, f i) ≤ ∑ i ∈ s, q (f i) := by
   classical
@@ -188,8 +217,10 @@ noncomputable def pNormMetricSpace (hq : IsPNormMap 𝕜 p q) : MetricSpace X wh
   edist x y := ENNReal.ofReal (q (x - y))
   edist_dist x y := rfl
   eq_of_dist_eq_zero {x y} h := sub_eq_zero.mp (hq.eq_zero_of_map_eq_zero _ h)
+
 @[simp] theorem pNormMetricSpace_dist (hq : IsPNormMap 𝕜 p q) (x y : X) :
     @dist X (pNormMetricSpace hq).toDist x y = q (x - y) := rfl
+
 @[simp] theorem pNormMetricSpace_edist (hq : IsPNormMap 𝕜 p q) (x y : X) :
     @edist X (pNormMetricSpace hq).toPseudoMetricSpace.toEDist x y = ENNReal.ofReal (q (x - y)) :=
   rfl
@@ -227,6 +258,7 @@ theorem pConvex_closedBall_of_isPNormMap {Y : Type*} [AddCommGroup Y] [Module �
   have hb' : qR (b • y) ≤ b ^ p * r := by
     simpa [hq.smul, abs_of_nonneg hb] using mul_le_mul_of_nonneg_left hy (Real.rpow_nonneg hb p)
   exact (hq.add_le _ _).trans ((add_le_add ha' hb').trans_eq (by rw [← add_mul, hab, one_mul]))
+
 private lemma completeSpace_pNorm_of_bounds {c₁ c₂ : ℝ} (hp₀ : 0 < p) (hc₁ : 0 < c₁)
     (hc₂ : 0 < c₂) (hN : ∀ x : X, 0 ≤ N x) (hq : IsPNormMap 𝕜 p q)
     (hlow : ∀ x : X, c₁ * N x ^ p ≤ q x) (hupp : ∀ x : X, q x ≤ c₂ * N x ^ p)
@@ -335,27 +367,42 @@ section QuasiNormAccessors
 variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] {K : ℝ} {N : X → ℝ}
 
 theorem IsQuasiNormMap.one_le (h : IsQuasiNormMap 𝕜 K N) : 1 ≤ K := h.1
+
 theorem IsQuasiNormMap.pos (h : IsQuasiNormMap 𝕜 K N) : 0 < K := lt_of_lt_of_le zero_lt_one h.1
+
 theorem IsQuasiNormMap.nonneg (h : IsQuasiNormMap 𝕜 K N) (x : X) : 0 ≤ N x := h.2.1 x
+
 theorem IsQuasiNormMap.eq_zero_iff (h : IsQuasiNormMap 𝕜 K N) (x : X) : N x = 0 ↔ x = 0 := h.2.2.1 x
+
 theorem IsQuasiNormMap.map_zero (h : IsQuasiNormMap 𝕜 K N) : N 0 = 0 := (h.eq_zero_iff 0).mpr rfl
+
 theorem IsQuasiNormMap.smul (h : IsQuasiNormMap 𝕜 K N) (c : 𝕜) (x : X) :
     N (c • x) = ‖c‖ * N x := h.2.2.2.1 c x
+
 theorem IsQuasiNormMap.neg (h : IsQuasiNormMap 𝕜 K N) (x : X) : N (-x) = N x := by
   rw [← neg_one_smul 𝕜 x, h.smul, norm_neg, norm_one, one_mul]
+
 theorem IsQuasiNormMap.add_le (h : IsQuasiNormMap 𝕜 K N) (x y : X) :
     N (x + y) ≤ K * (N x + N y) := h.2.2.2.2 x y
+
 theorem IsMaxQuasiNormMap.one_le (h : IsMaxQuasiNormMap 𝕜 K N) : 1 ≤ K := h.1
+
 theorem IsMaxQuasiNormMap.pos (h : IsMaxQuasiNormMap 𝕜 K N) : 0 < K := one_pos.trans_le h.1
+
 theorem IsMaxQuasiNormMap.nonneg (h : IsMaxQuasiNormMap 𝕜 K N) (x : X) : 0 ≤ N x := h.2.1 x
+
 theorem IsMaxQuasiNormMap.eq_zero_iff (h : IsMaxQuasiNormMap 𝕜 K N) (x : X) :
     N x = 0 ↔ x = 0 := h.2.2.1 x
+
 theorem IsMaxQuasiNormMap.map_zero (h : IsMaxQuasiNormMap 𝕜 K N) : N 0 = 0 :=
   (h.eq_zero_iff 0).mpr rfl
+
 theorem IsMaxQuasiNormMap.smul (h : IsMaxQuasiNormMap 𝕜 K N) (c : 𝕜) (x : X) :
     N (c • x) = ‖c‖ * N x := h.2.2.2.1 c x
+
 theorem IsMaxQuasiNormMap.neg (h : IsMaxQuasiNormMap 𝕜 K N) (x : X) : N (-x) = N x := by
   rw [← neg_one_smul 𝕜 x, h.smul, norm_neg, norm_one, one_mul]
+
 theorem IsMaxQuasiNormMap.add_le (h : IsMaxQuasiNormMap 𝕜 K N) (x y : X) :
     N (x + y) ≤ K * max (N x) (N y) := h.2.2.2.2 x y
 
@@ -377,40 +424,53 @@ end QuasiNormAccessors
 
 /-- Sum-type Aoki–Rolewicz exponent `p = log 2 / log (2 * K)`, satisfying `(2 * K) ^ p = 2`. -/
 noncomputable def aokiSumExponent (K : ℝ) : ℝ := Real.log 2 / Real.log (2 * K)
+
 theorem aokiSumExponent_def (K : ℝ) : aokiSumExponent K = Real.log 2 / Real.log (2 * K) := by rfl
+
 @[simp] theorem aokiSumExponent_one : aokiSumExponent 1 = 1 := by
   rw [aokiSumExponent_def, mul_one, div_self (Real.log_pos one_lt_two).ne']
+
 theorem aokiSumExponent_pos {K : ℝ} (hK : 1 ≤ K) : 0 < aokiSumExponent K :=
   div_pos (Real.log_pos one_lt_two) (Real.log_pos (by linarith))
+
 theorem aokiSumExponent_le_one {K : ℝ} (hK : 1 ≤ K) : aokiSumExponent K ≤ 1 :=
   (div_le_one (Real.log_pos (by linarith))).mpr (Real.log_le_log zero_lt_two (by linarith))
+
 theorem two_mul_rpow_aokiSumExponent {K : ℝ} (hK : 1 ≤ K) : (2 * K) ^ aokiSumExponent K = 2 := by
   rw [aokiSumExponent_def, Real.rpow_def_of_pos (by linarith),
     mul_div_cancel₀ _ (Real.log_pos (by linarith)).ne', Real.exp_log zero_lt_two]
 
 /-- Sharp max-type Aoki–Rolewicz exponent `1` for `K ≤ 2` and `log 2 / log K` for `K > 2`. -/
 noncomputable def aokiMaxExponent (K : ℝ) : ℝ := if K ≤ 2 then 1 else Real.log 2 / Real.log K
+
 theorem aokiMaxExponent_def (K : ℝ) :
     aokiMaxExponent K = if K ≤ 2 then 1 else Real.log 2 / Real.log K := by rfl
+
 @[simp] theorem aokiMaxExponent_one : aokiMaxExponent 1 = 1 := by simp [aokiMaxExponent_def]
+
 @[simp] theorem aokiMaxExponent_two : aokiMaxExponent 2 = 1 := by simp [aokiMaxExponent_def]
+
 theorem aokiMaxExponent_pos (K : ℝ) : 0 < aokiMaxExponent K := by
   rw [aokiMaxExponent_def]; split_ifs with h
   exacts [zero_lt_one, div_pos (Real.log_pos one_lt_two) (Real.log_pos (by linarith))]
+
 theorem aokiMaxExponent_le_one (K : ℝ) : aokiMaxExponent K ≤ 1 := by
   rw [aokiMaxExponent_def]; split_ifs with h
   exacts [le_rfl, (div_le_one (Real.log_pos (by linarith))).mpr
     (Real.log_le_log zero_lt_two (by linarith))]
+
 theorem rpow_aokiMaxExponent_eq {K : ℝ} (hK : 2 ≤ K) : K ^ aokiMaxExponent K = 2 := by
   rw [aokiMaxExponent_def]; split_ifs with h
   · rw [Real.rpow_one]; exact le_antisymm h hK
   · rw [Real.rpow_def_of_pos (by linarith), mul_div_cancel₀ _ (Real.log_pos (by linarith)).ne',
       Real.exp_log zero_lt_two]
+
 theorem rpow_aokiMaxExponent_le (K : ℝ) : K ^ aokiMaxExponent K ≤ 2 := by
   by_cases h2 : 2 ≤ K
   · exact (rpow_aokiMaxExponent_eq h2).le
   · rw [aokiMaxExponent_def, ite_eq_left_iff.mpr fun hn ↦ absurd (le_of_not_ge h2) hn,
       Real.rpow_one]; linarith
+
 theorem aokiMaxExponent_two_mul {K : ℝ} (hK : 1 ≤ K) :
     aokiMaxExponent (2 * K) = aokiSumExponent K := by
   rcases eq_or_lt_of_le hK with rfl | h1lt
@@ -421,9 +481,11 @@ theorem aokiMaxExponent_two_mul {K : ℝ} (hK : 1 ≤ K) :
 noncomputable def pNormInfimumRenorm {X : Type*} [AddCommMonoid X] (N : X → ℝ) (p : ℝ)
     (x : X) : ℝ :=
   sInf {r : ℝ | ∃ l : List X, l.sum = x ∧ r = (l.map (fun u ↦ N u ^ p)).sum}
+
 theorem pNormInfimumRenorm_def {X : Type*} [AddCommMonoid X] (N : X → ℝ) (p : ℝ) :
     pNormInfimumRenorm N p = fun x ↦
       sInf {r : ℝ | ∃ l : List X, l.sum = x ∧ r = (l.map (fun u ↦ N u ^ p)).sum} := by rfl
+
 @[simp, grind =] theorem pNormInfimumRenorm_apply {X : Type*} [AddCommMonoid X] (N : X → ℝ)
     (p : ℝ) (x : X) : pNormInfimumRenorm N p x =
       sInf {r : ℝ | ∃ l : List X, l.sum = x ∧ r = (l.map (fun u ↦ N u ^ p)).sum} := by rfl
@@ -432,6 +494,7 @@ section FrinkAndRenorm
 private noncomputable def arFrinkSum {X : Type*} (g : X → ℝ) (n : ℕ) (a : ℕ → X) : ℝ :=
   if n ≤ 1 then ∑ i ∈ Finset.range n, g (a i)
   else 2 * ∑ i ∈ Finset.range n, g (a i) - g (a 0) - g (a (n - 1))
+
 private lemma sum_ge_first_add_last {X : Type*} {g : X → ℝ} (hg0 : ∀ x, 0 ≤ g x)
     {n : ℕ} (hn : 2 ≤ n) (a : ℕ → X) :
     g (a 0) + g (a (n - 1)) ≤ ∑ i ∈ Finset.range n, g (a i) := by
@@ -439,11 +502,13 @@ private lemma sum_ge_first_add_last {X : Type*} {g : X → ℝ} (hg0 : ∀ x, 0 
     simp only [Finset.mem_insert, Finset.mem_singleton] at hk; simp; omega
   simpa [Finset.sum_pair (by omega : (0 : ℕ) ≠ n - 1)] using
     Finset.sum_le_sum_of_subset_of_nonneg hsub fun i _ _ ↦ hg0 (a i)
+
 private lemma arFrinkSum_nonneg {X : Type*} {g : X → ℝ} (hg0 : ∀ x, 0 ≤ g x) (n : ℕ) (a : ℕ → X) :
     0 ≤ arFrinkSum g n a := by
   dsimp [arFrinkSum]; split_ifs with h
   exacts [Finset.sum_nonneg fun i _ ↦ hg0 _,
     by linarith [sum_ge_first_add_last hg0 (by omega : 2 ≤ n) a, hg0 (a 0), hg0 (a (n - 1))]]
+
 private lemma arFrinkSum_one_add_shift_le {X : Type*} {g : X → ℝ} (hg0 : ∀ x, 0 ≤ g x)
     {n : ℕ} (hn : 2 ≤ n) (a : ℕ → X) :
     g (a 0) + arFrinkSum g (n - 1) (fun i ↦ a (1 + i)) ≤ arFrinkSum g n a := by
@@ -455,6 +520,7 @@ private lemma arFrinkSum_one_add_shift_le {X : Type*} {g : X → ℝ} (hg0 : ∀
       exact congrArg (g (a 0) + ·) (Finset.sum_congr rfl fun i _ ↦ by rw [add_comm])
     dsimp [arFrinkSum]; rw [ite_eq_right_iff.mpr (by omega), ite_eq_right_iff.mpr (by omega),
       hsum, show 1 + (n - 1 - 1) = n - 1 by omega]; linarith [hg0 (a 1)]
+
 private lemma arFrink_sum_le {X : Type*} [AddCommMonoid X] {g : X → ℝ}
     (hg0 : ∀ x, 0 ≤ g x) (hmax : ∀ x y, g (x + y) ≤ 2 * max (g x) (g y)) :
     ∀ n : ℕ, 1 ≤ n → ∀ a : ℕ → X, g (∑ i ∈ Finset.range n, a i) ≤ 2 * arFrinkSum g n a := by
@@ -506,11 +572,13 @@ private lemma arFrink_sum_le {X : Type*} [AddCommMonoid X] {g : X → ℝ}
       (ih (n - m) (by omega) (by omega) (fun i ↦ a (m + i))).trans (by linarith)
     conv_lhs => rw [show n = m + (n - m) by omega, Finset.sum_range_add]
     exact (hmax _ _).trans (mul_le_mul_of_nonneg_left (max_le hL hR) zero_le_two)
+
 private lemma list_sum_eq_sum_range {M : Type*} [AddCommMonoid M] (l : List M) :
     l.sum = ∑ i ∈ Finset.range l.length, l.getD i 0 := by
   induction l with | nil => simp | cons hd tl ih =>
     simp only [List.sum_cons, List.length_cons, Finset.sum_range_succ', List.getD_cons_zero,
       List.getD_cons_succ, ih, add_comm]
+
 private lemma list_sum_rpow_le_four_mul_maxAoki {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X]
     [Module 𝕜 X] {K : ℝ} {N : X → ℝ} (hN : IsMaxQuasiNormMap 𝕜 K N) (l : List X) :
     N l.sum ^ aokiMaxExponent K ≤ 4 * (l.map (fun u ↦ N u ^ aokiMaxExponent K)).sum := by
@@ -540,13 +608,16 @@ private lemma list_sum_rpow_le_four_mul_maxAoki {𝕜 X : Type*} [RCLike 𝕜] [
         simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (Finset.mem_range.mp hi)]
     rw [← list_sum_eq_sum_range l'] at h1; change g l'.sum ≤ 4 * (l'.map g).sum
     rw [hmap]; linarith
+
 private def pRenormSet {X : Type*} [AddCommMonoid X] (N : X → ℝ) (p : ℝ) (x : X) : Set ℝ :=
   {r : ℝ | ∃ l : List X, l.sum = x ∧ r = (l.map (fun u ↦ N u ^ p)).sum}
+
 private lemma pRenormSet_bddBelow_maxAoki {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
     {K : ℝ} {N : X → ℝ} (hN : IsMaxQuasiNormMap 𝕜 K N) (x : X) :
     BddBelow (pRenormSet N (aokiMaxExponent K) x) :=
   ⟨4⁻¹ * N x ^ aokiMaxExponent K, fun _ ⟨l, hl, hr⟩ ↦ by
     rw [hr, ← hl]; linarith [list_sum_rpow_le_four_mul_maxAoki hN l]⟩
+
 private lemma list_map_smul_sum {𝕜 X : Type*} [Semiring 𝕜] [AddCommMonoid X] [Module 𝕜 X]
     (c : 𝕜) (l : List X) : (l.map (c • ·)).sum = c • l.sum := by
   induction l with | nil => simp | cons a t ih => simp [smul_add, ih]
@@ -653,17 +724,21 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] {K : �
 theorem IsQuasiNormMap.pNormInfimumRenorm_le (hN : IsQuasiNormMap 𝕜 K N) (x : X) :
     pNormInfimumRenorm N (aokiSumExponent K) x ≤ N x ^ aokiSumExponent K :=
   aokiMaxExponent_two_mul hN.one_le ▸ hN.isMaxQuasiNormMap.pNormInfimumRenorm_le x
+
 theorem IsQuasiNormMap.le_pNormInfimumRenorm (hN : IsQuasiNormMap 𝕜 K N) (x : X) :
     4⁻¹ * N x ^ aokiSumExponent K ≤ pNormInfimumRenorm N (aokiSumExponent K) x :=
   aokiMaxExponent_two_mul hN.one_le ▸ hN.isMaxQuasiNormMap.le_pNormInfimumRenorm x
+
 theorem IsQuasiNormMap.pNormInfimumRenorm_rpow_inv_equiv (hN : IsQuasiNormMap 𝕜 K N) (x : X) :
     (4 : ℝ) ^ (-(1 / aokiSumExponent K)) * N x ≤
         pNormInfimumRenorm N (aokiSumExponent K) x ^ (1 / aokiSumExponent K) ∧
       pNormInfimumRenorm N (aokiSumExponent K) x ^ (1 / aokiSumExponent K) ≤ N x :=
   aokiMaxExponent_two_mul hN.one_le ▸ hN.isMaxQuasiNormMap.pNormInfimumRenorm_rpow_inv_equiv x
+
 theorem IsQuasiNormMap.isPNormMap_pNormInfimumRenorm (hN : IsQuasiNormMap 𝕜 K N) :
     IsPNormMap 𝕜 (aokiSumExponent K) (pNormInfimumRenorm N (aokiSumExponent K)) :=
   aokiMaxExponent_two_mul hN.one_le ▸ hN.isMaxQuasiNormMap.isPNormMap_pNormInfimumRenorm
+
 theorem IsQuasiNormMap.completeSpace_pNormInfimumRenorm (hN : IsQuasiNormMap 𝕜 K N)
     (hcomp : IsQuasiCompleteMap N) :
     @CompleteSpace X (pNormMetricSpace hN.isPNormMap_pNormInfimumRenorm).toUniformSpace :=
@@ -715,6 +790,7 @@ private lemma rpow_sum_le_sum_rpow_finset {ι : Type*} (s : Finset ι) (f : ι �
     exact (Real.rpow_add_le_add_rpow (hf a (Finset.mem_insert_self a s))
       (Finset.sum_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)) hp₀.le hp₁).trans
       (add_le_add le_rfl (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)))
+
 private lemma sum_rpow_rpow_inv_le {ι : Type*} (s : Finset ι) (f : ι → ℝ)
     (hf : ∀ i ∈ s, 0 ≤ f i) {p q : ℝ} (hp₀ : 0 < p) (hpq : p ≤ q) :
     (∑ i ∈ s, f i ^ q) ^ (1 / q) ≤ (∑ i ∈ s, f i ^ p) ^ (1 / p) := by
@@ -734,6 +810,7 @@ private lemma lp_summable_rpow {p : ℝ} (hp₀ : 0 < p)
     (x : lp (fun _ : I ↦ 𝕜) (ENNReal.ofReal p)) : Summable (fun i : I ↦ ‖x i‖ ^ p) := by
   simpa [ENNReal.toReal_ofReal hp₀.le] using (lp.memℓp x).summable
     (by rwa [ENNReal.toReal_ofReal hp₀.le] : (0 : ℝ) < (ENNReal.ofReal p).toReal)
+
 private lemma lp_norm_rpow_eq {p : ℝ} (hp₀ : 0 < p)
     (x : lp (fun _ : I ↦ 𝕜) (ENNReal.ofReal p)) : ‖x‖ ^ p = ∑' i : I, ‖x i‖ ^ p := by
   simpa [ENNReal.toReal_ofReal hp₀.le] using lp.norm_rpow_eq_tsum
@@ -755,10 +832,12 @@ theorem lp_isPNormMap {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1) :
   · dsimp only; rw [lp_norm_rpow_eq 𝕜 I hp₀ _, lp_norm_rpow_eq 𝕜 I hp₀ x, ← tsum_mul_left]
     exact tsum_congr fun i ↦ by
       rw [lp.coeFn_smul, Pi.smul_apply, norm_smul, Real.mul_rpow (norm_nonneg c) (norm_nonneg _)]
+
 private lemma lp_coord_rpow_le {p : ℝ} (hp₀ : 0 < p)
     (x : lp (fun _ : I ↦ 𝕜) (ENNReal.ofReal p)) (i : I) : ‖x i‖ ^ p ≤ ‖x‖ ^ p :=
   (lp_norm_rpow_eq 𝕜 I hp₀ x).symm ▸
     (lp_summable_rpow 𝕜 I hp₀ x).le_tsum i fun _j _ ↦ Real.rpow_nonneg (norm_nonneg _) p
+
 private lemma lp_memℓp_of_bounded {p : ℝ} (hp₀ : 0 < p) {f : I → 𝕜}
     {F : ℕ → lp (fun _ : I ↦ 𝕜) (ENNReal.ofReal p)}
     (hf : ∀ i : I, Tendsto (fun n ↦ F n i) atTop (𝓝 (f i)))
@@ -878,17 +957,22 @@ section PolyhedralEntropy
 
 /-- The `p`-ball `{x : I → ℝ | ∑ i : I, |x i| ^ p ≤ r}` in finite-dimensional `I → ℝ`. -/
 def pBall (I : Type u) [Fintype I] (p r : ℝ) : Set (I → ℝ) := {x : I → ℝ | ∑ i : I, |x i| ^ p ≤ r}
+
 theorem pBall_def (I : Type u) [Fintype I] (p r : ℝ) :
     pBall I p r = {x : I → ℝ | ∑ i : I, |x i| ^ p ≤ r} := by rfl
+
 @[simp] theorem mem_pBall_iff (I : Type u) [Fintype I] (p r : ℝ) (x : I → ℝ) :
     x ∈ pBall I p r ↔ ∑ i : I, |x i| ^ p ≤ r := by rfl
 
 /-- The finite-coordinate `q`-norm functional `x ↦ ∑ i : I, |x i| ^ q` on `I → ℝ`. -/
 noncomputable def qVecNorm (I : Type u) [Fintype I] (q : ℝ) (x : I → ℝ) : ℝ := ∑ i : I, |x i| ^ q
+
 theorem qVecNorm_def (I : Type u) [Fintype I] (q : ℝ) :
     qVecNorm I q = fun x : I → ℝ ↦ ∑ i : I, |x i| ^ q := by rfl
+
 @[simp] theorem qVecNorm_apply (I : Type u) [Fintype I] (q : ℝ) (x : I → ℝ) :
     qVecNorm I q x = ∑ i : I, |x i| ^ q := by rfl
+
 theorem qVecNorm_isPNormMap (I : Type u) [Fintype I] {q : ℝ} (hq₀ : 0 < q) (hq₁ : q ≤ 1) :
     IsPNormMap ℝ q (qVecNorm I q) := by
   refine ⟨by simp [Real.zero_rpow hq₀.ne'], fun x hx ↦ ?_, fun x y ↦ ?_, fun c x ↦ ?_⟩
@@ -907,6 +991,7 @@ theorem pConvex_pBall (I : Type u) [Fintype I] {p : ℝ} (hp₀ : 0 < p) (hp₁ 
     PConvex p (pBall I p r) := by
   simpa only [pBall_def, qVecNorm_apply] using
     pConvex_closedBall_of_isPNormMap (qVecNorm_isPNormMap I hp₀ hp₁) r
+
 private lemma pConvex_sum_smul_mem_of_le_one {X ι : Type*} [AddCommGroup X] [Module ℝ X]
     {p : ℝ} (hp₀ : 0 < p) {B : Set X} (hB : PConvex p B) (h0 : (0 : X) ∈ B) :
     ∀ (s : Finset ι) (c : ι → ℝ) (v : ι → X), (∀ i ∈ s, v i ∈ B) → (∀ i ∈ s, 0 ≤ c i) →
@@ -974,16 +1059,20 @@ theorem pBall_one_eq_pConvexHull_single (I : Type u) [Fintype I] [DecidableEq I]
 /-- Lattice-rounding map `x ↦ (k_i : ℝ) * h` toward `0` on grid size `h`. -/
 noncomputable def roundGridVec {I : Type u} (h : ℝ) (x : I → ℝ) (i : I) : ℝ :=
   ((if 0 ≤ x i then ⌊x i / h⌋ else -⌊(-x i) / h⌋ : ℤ) : ℝ) * h
+
 theorem roundGridVec_def {I : Type u} (h : ℝ) (x : I → ℝ) : roundGridVec h x = fun i ↦
     ((if 0 ≤ x i then ⌊x i / h⌋ else -⌊(-x i) / h⌋ : ℤ) : ℝ) * h := by rfl
+
 @[simp] theorem roundGridVec_apply {I : Type u} (h : ℝ) (x : I → ℝ) (i : I) : roundGridVec h x i =
     ((if 0 ≤ x i then ⌊x i / h⌋ else -⌊(-x i) / h⌋ : ℤ) : ℝ) * h := by rfl
+
 private lemma floor_mul_bounds {t h : ℝ} (ht : 0 ≤ t) (hh : 0 < h) :
     0 ≤ (⌊t / h⌋ : ℝ) * h ∧ (⌊t / h⌋ : ℝ) * h ≤ t ∧ t - (⌊t / h⌋ : ℝ) * h ≤ h := by
   have hlt : t < ((⌊t / h⌋ : ℝ) + 1) * h := (div_lt_iff₀ hh).mp (Int.lt_floor_add_one _)
   rw [add_mul, one_mul] at hlt
   exact ⟨mul_nonneg (Int.cast_nonneg (Int.floor_nonneg.mpr (div_nonneg ht hh.le))) hh.le,
     (le_div_iff₀ hh).mp (Int.floor_le _), by linarith⟩
+
 private lemma roundGridVec_coord_bounds {I : Type u} {h : ℝ} (hh : 0 < h) (x : I → ℝ) (i : I) :
     |roundGridVec h x i| ≤ |x i| ∧ |x i - roundGridVec h x i| ≤ |x i| ∧
       |x i - roundGridVec h x i| ≤ h := by
@@ -1124,6 +1213,7 @@ theorem pBall_log_coveringNumber_le (I : Type u) [Fintype I] {p q : ℝ} (hp₀ 
   simpa [Real.log_pow] using Real.log_le_log (Nat.cast_pos.mpr hN0)
     (by exact_mod_cast ENat.toNat_le_of_le_natCast hN_le :
       (N.toNat : ℝ) ≤ ((Fintype.card I * (2 * M + 1) + 1 : ℕ) : ℝ) ^ K₀)
+
 private lemma finsuppPRpowSum_add_le {α : Type*} {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1)
     (h k : α →₀ ℝ) : ∑ a ∈ (h + k).support, |(h + k) a| ^ p ≤
       ∑ a ∈ h.support, |h a| ^ p + ∑ a ∈ k.support, |k a| ^ p := by
@@ -1248,10 +1338,13 @@ section Witnesses
 
 /-- Concrete `ℓ^{1/2}_2` quasi-norm functional `z ↦ (√|z.1| + √|z.2|) ^ 2` on `ℝ × ℝ`. -/
 noncomputable def ellHalfTwoNormFun (z : ℝ × ℝ) : ℝ := (Real.sqrt |z.1| + Real.sqrt |z.2|) ^ 2
+
 theorem ellHalfTwoNormFun_def :
     ellHalfTwoNormFun = fun z : ℝ × ℝ ↦ (Real.sqrt |z.1| + Real.sqrt |z.2|) ^ 2 := by rfl
+
 @[simp] theorem ellHalfTwoNormFun_apply (z : ℝ × ℝ) :
     ellHalfTwoNormFun z = (Real.sqrt |z.1| + Real.sqrt |z.2|) ^ 2 := by rfl
+
 theorem ellHalfTwoNormFun_isPSubadditiveNormMap :
     IsPSubadditiveNormMap ℝ (1 / 2) ellHalfTwoNormFun := by
   refine ⟨by norm_num, by norm_num, fun z ↦ sq_nonneg _, fun z ↦ ?_, fun c z ↦ ?_, fun x y ↦ ?_⟩
@@ -1271,17 +1364,22 @@ theorem ellHalfTwoNormFun_isPSubadditiveNormMap :
       rw [add_sq, Real.sq_sqrt (abs_nonneg a), Real.sq_sqrt (abs_nonneg b)]
       linarith [abs_add_le a b, mul_nonneg (Real.sqrt_nonneg |a|) (Real.sqrt_nonneg |b|)]
     rw [hrt, hrt, hrt, Prod.fst_add, Prod.snd_add]; linarith [hs x.1 y.1, hs x.2 y.2]
+
 theorem ellHalfTwoNormFun_isQuasiNormMap : IsQuasiNormMap ℝ 2 ellHalfTwoNormFun :=
   (show (2 : ℝ) ^ (1 / (1 / 2 : ℝ) - 1) = 2 by norm_num) ▸
     ellHalfTwoNormFun_isPSubadditiveNormMap.isQuasiNormMap
+
 theorem ellHalfTwoNormFun_isMaxQuasiNormMap : IsMaxQuasiNormMap ℝ 4 ellHalfTwoNormFun :=
   (show (2 : ℝ) * 2 = 4 by norm_num) ▸ ellHalfTwoNormFun_isQuasiNormMap.isMaxQuasiNormMap
+
 theorem not_isQuasiNormMap_ellHalfTwoNormFun_of_lt_two {K : ℝ} (hK : K < 2) :
     ¬ IsQuasiNormMap ℝ K ellHalfTwoNormFun := fun h ↦ by
   have htri := h.add_le (1, 0) (0, 1); norm_num [ellHalfTwoNormFun_apply] at htri; linarith
+
 theorem not_isMaxQuasiNormMap_ellHalfTwoNormFun_of_lt_four {K : ℝ} (hK : K < 4) :
     ¬ IsMaxQuasiNormMap ℝ K ellHalfTwoNormFun := fun h ↦ by
   have htri := h.add_le (1, 0) (0, 1); norm_num [ellHalfTwoNormFun_apply] at htri; linarith
+
 theorem aokiMaxExponent_four : aokiMaxExponent 4 = 1 / 2 := by
   rw [aokiMaxExponent_def, ite_eq_right_iff.mpr (by norm_num),
     show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.log_pow, Nat.cast_ofNat]
@@ -1321,6 +1419,7 @@ theorem pBall_fin_two_pConvex_half_not_one :
   have hs : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
   have hmul := mul_le_mul_of_nonneg_right hmid hs.le
   rw [add_mul, inv_mul_cancel₀ hs.ne', one_mul] at hmul; nlinarith [Real.sq_sqrt zero_le_two]
+
 private noncomputable def cantorFirstBitLC : LocallyConstant (ℕ → Bool) Bool :=
   ⟨fun x : ℕ → Bool ↦ x 0, (IsLocallyConstant.iff_continuous _).mpr (continuous_apply 0)⟩
 

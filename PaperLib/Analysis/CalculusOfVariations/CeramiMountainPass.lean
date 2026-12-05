@@ -79,13 +79,18 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Single-step *Cerami segment cost* `‖u - v‖ / (1 + min ‖u‖ ‖v‖)` between `u` and `v`. -/
 noncomputable def ceramiSegCost (u v : E) : ℝ := ‖u - v‖ / (1 + min ‖u‖ ‖v‖)
+
 theorem ceramiSegCost_def (u v : E) : ceramiSegCost u v = ‖u - v‖ / (1 + min ‖u‖ ‖v‖) := by rfl
+
 theorem ceramiSegCost_nonneg (u v : E) : 0 ≤ ceramiSegCost u v :=
   div_nonneg (norm_nonneg _) (by linarith [le_min (norm_nonneg u) (norm_nonneg v)])
+
 @[simp, grind =] theorem ceramiSegCost_self (x : E) : ceramiSegCost x x = 0 := by
   simp [ceramiSegCost_def]
+
 theorem ceramiSegCost_comm (u v : E) : ceramiSegCost u v = ceramiSegCost v u := by
   rw [ceramiSegCost_def, ceramiSegCost_def, norm_sub_rev, min_comm]
+
 theorem ceramiSegCost_le_norm (u v : E) : ceramiSegCost u v ≤ ‖u - v‖ :=
   div_le_self (norm_nonneg _) (by linarith [le_min (norm_nonneg u) (norm_nonneg v)])
 
@@ -114,23 +119,29 @@ theorem abs_log_one_add_norm_sub_le_ceramiSegCost (u v : E) :
 noncomputable def ceramiChainCost (x y : E) : List E → ℝ
   | [] => ceramiSegCost x y
   | z :: zs => ceramiSegCost x z + ceramiChainCost z y zs
+
 theorem ceramiChainCost_def (x y : E) (l : List E) :
     ceramiChainCost x y l = match l with
       | [] => ceramiSegCost x y | z :: zs => ceramiSegCost x z + ceramiChainCost z y zs := by
   cases l <;> rfl
+
 @[simp, grind =] theorem ceramiChainCost_nil (x y : E) :
     ceramiChainCost x y [] = ceramiSegCost x y := by rfl
+
 @[simp, grind =] theorem ceramiChainCost_cons (x y z : E) (zs : List E) :
     ceramiChainCost x y (z :: zs) = ceramiSegCost x z + ceramiChainCost z y zs := by rfl
+
 theorem ceramiChainCost_nonneg (x y : E) (l : List E) : 0 ≤ ceramiChainCost x y l := by
   induction l generalizing x with
   | nil => exact ceramiSegCost_nonneg x y
   | cons z zs ih => exact add_nonneg (ceramiSegCost_nonneg x z) (ih z)
+
 /-- Concatenation additivity of
 `PaperLib.Analysis.CalculusOfVariations.ceramiChainCost` at an intermediate vertex `y`. -/
 theorem ceramiChainCost_append (x y z : E) (l₁ l₂ : List E) :
     ceramiChainCost x z (l₁ ++ y :: l₂) = ceramiChainCost x y l₁ + ceramiChainCost y z l₂ := by
   induction l₁ generalizing x with | nil => simp | cons w ws ih => simp [ih w, add_assoc]
+
 /-- Reversing a discrete chain preserves
 `PaperLib.Analysis.CalculusOfVariations.ceramiChainCost`. -/
 theorem ceramiChainCost_reverse (x y : E) (l : List E) :
@@ -184,23 +195,30 @@ private lemma min_log_two_le_chain (x y : E) (l : List E) :
 
 /-- The *discrete-chain Cerami distance* `ceramiDist x y = ⨅ l, ceramiChainCost x y l`. -/
 noncomputable def ceramiDist (x y : E) : ℝ := ⨅ l : List E, ceramiChainCost x y l
+
 theorem ceramiDist_def (x y : E) : ceramiDist x y = ⨅ l : List E, ceramiChainCost x y l := by rfl
+
 /-- `PaperLib.Analysis.CalculusOfVariations.ceramiDist` is always nonnegative. -/
 theorem ceramiDist_nonneg (x y : E) : 0 ≤ ceramiDist x y := le_ciInf (ceramiChainCost_nonneg x y)
+
 /-- `PaperLib.Analysis.CalculusOfVariations.ceramiDist` is bounded above by the cost of any
 discrete chain `l`. -/
 theorem ceramiDist_le_ceramiChainCost (x y : E) (l : List E) :
     ceramiDist x y ≤ ceramiChainCost x y l :=
   ciInf_le ⟨0, forall_mem_range.mpr (ceramiChainCost_nonneg x y)⟩ l
+
 theorem ceramiDist_le_ceramiSegCost (x y : E) : ceramiDist x y ≤ ceramiSegCost x y :=
   ceramiDist_le_ceramiChainCost x y []
+
 /-- `PaperLib.Analysis.CalculusOfVariations.ceramiDist` is bounded above by the norm distance
 `‖x - y‖`. -/
 theorem ceramiDist_le_norm (x y : E) : ceramiDist x y ≤ ‖x - y‖ :=
   (ceramiDist_le_ceramiSegCost x y).trans (ceramiSegCost_le_norm x y)
+
 @[simp, grind =] theorem ceramiDist_self (x : E) : ceramiDist x x = 0 :=
   le_antisymm ((ceramiDist_le_ceramiSegCost x x).trans_eq (ceramiSegCost_self x))
     (ceramiDist_nonneg x x)
+
 /-- Symmetry of `PaperLib.Analysis.CalculusOfVariations.ceramiDist`. -/
 theorem ceramiDist_comm (x y : E) : ceramiDist x y = ceramiDist y x :=
   le_antisymm
@@ -208,6 +226,7 @@ theorem ceramiDist_comm (x y : E) : ceramiDist x y = ceramiDist y x :=
       (ceramiChainCost_reverse x y l.reverse ▸ by simp))
     (le_ciInf fun l ↦ (ceramiDist_le_ceramiChainCost y x l.reverse).trans_eq
       (ceramiChainCost_reverse y x l.reverse ▸ by simp))
+
 /-- Triangle inequality for `PaperLib.Analysis.CalculusOfVariations.ceramiDist`. -/
 theorem ceramiDist_triangle (x y z : E) : ceramiDist x z ≤ ceramiDist x y + ceramiDist y z := by
   have h1 (l₂ : List E) : ceramiDist x z - ceramiChainCost y z l₂ ≤ ceramiDist x y :=
@@ -217,10 +236,12 @@ theorem ceramiDist_triangle (x y z : E) : ceramiDist x z ≤ ceramiDist x y + ce
   have h2 : ceramiDist x z - ceramiDist x y ≤ ceramiDist y z :=
     le_ciInf fun l₂ ↦ by linarith [h1 l₂]
   linarith
+
 /-- Radial logarithmic lower bound `|Real.log (1 + ‖x‖) - Real.log (1 + ‖y‖)| ≤ ceramiDist x y`. -/
 theorem abs_log_one_add_norm_sub_le_ceramiDist (x y : E) :
     |Real.log (1 + ‖x‖) - Real.log (1 + ‖y‖)| ≤ ceramiDist x y :=
   le_ciInf (abs_log_sub_le_chain x y)
+
 /-- Local norm lower bound `min (Real.log 2) (‖x - y‖ / (2 + 2 * ‖x‖)) ≤ ceramiDist x y`. -/
 theorem min_log_two_norm_sub_div_le_ceramiDist (x y : E) :
     min (Real.log 2) (‖x - y‖ / (2 + 2 * ‖x‖)) ≤ ceramiDist x y :=
@@ -285,8 +306,10 @@ noncomputable def equivWithCeramiDist : E ≃ₜ WithCeramiDist E where
       exact (div_lt_div_iff_of_pos_right hden).mp (hok.trans_le (min_le_right _ _))
 
 theorem equivWithCeramiDist_def (x : E) : equivWithCeramiDist x = WithCeramiDist.mk x := by rfl
+
 @[simp, grind =] theorem equivWithCeramiDist_apply (x : E) :
     (equivWithCeramiDist x).toNormed = x := by rfl
+
 @[simp, grind =] theorem equivWithCeramiDist_symm_apply (x : WithCeramiDist E) :
     equivWithCeramiDist.symm x = x.toNormed := by rfl
 
@@ -340,10 +363,12 @@ and `x ↦ dφ x v` is continuous for every fixed direction `v : E`. -/
 def HasWeakStarGateauxDeriv (φ : E → ℝ) (dφ : E → (E →L[ℝ] ℝ)) : Prop :=
   Continuous φ ∧ (∀ x v : E, HasDerivAt (fun t : ℝ ↦ φ (x + t • v)) (dφ x v) 0) ∧
     ∀ v : E, Continuous (fun x : E ↦ dφ x v)
+
 theorem hasWeakStarGateauxDeriv_def (φ : E → ℝ) (dφ : E → (E →L[ℝ] ℝ)) :
     HasWeakStarGateauxDeriv φ dφ = (Continuous φ ∧
       (∀ x v : E, HasDerivAt (fun t : ℝ ↦ φ (x + t • v)) (dφ x v) 0) ∧
       ∀ v : E, Continuous (fun x : E ↦ dφ x v)) := by rfl
+
 @[grind =] theorem hasWeakStarGateauxDeriv_iff {φ : E → ℝ} {dφ : E → (E →L[ℝ] ℝ)} :
     HasWeakStarGateauxDeriv φ dφ ↔ Continuous φ ∧
       (∀ x v : E, HasDerivAt (fun t : ℝ ↦ φ (x + t • v)) (dφ x v) 0) ∧
@@ -352,8 +377,10 @@ theorem hasWeakStarGateauxDeriv_def (φ : E → ℝ) (dφ : E → (E →L[ℝ] �
 section GateauxAPI
 variable {φ φ₁ φ₂ : E → ℝ} {dφ dφ₁ dφ₂ : E → (E →L[ℝ] ℝ)}
 theorem HasWeakStarGateauxDeriv.continuous (h : HasWeakStarGateauxDeriv φ dφ) : Continuous φ := h.1
+
 theorem HasWeakStarGateauxDeriv.hasDerivAt (h : HasWeakStarGateauxDeriv φ dφ) (x v : E) :
     HasDerivAt (fun t : ℝ ↦ φ (x + t • v)) (dφ x v) 0 := h.2.1 x v
+
 theorem HasWeakStarGateauxDeriv.continuous_apply (h : HasWeakStarGateauxDeriv φ dφ) (v : E) :
     Continuous (fun x : E ↦ dφ x v) := h.2.2 v
 
@@ -372,40 +399,48 @@ theorem HasWeakStarGateauxDeriv.hasDerivAt_line (h : HasWeakStarGateauxDeriv φ 
 theorem HasWeakStarGateauxDeriv.unique (h₁ : HasWeakStarGateauxDeriv φ dφ₁)
     (h₂ : HasWeakStarGateauxDeriv φ dφ₂) : dφ₁ = dφ₂ := by
   ext x v; exact (h₁.hasDerivAt x v).unique (h₂.hasDerivAt x v)
+
 theorem hasWeakStarGateauxDeriv_const (c : ℝ) :
     HasWeakStarGateauxDeriv (fun _ : E ↦ c) (fun _ ↦ 0) :=
   ⟨continuous_const, fun _ _ ↦ hasDerivAt_const 0 c, fun _ ↦ continuous_const⟩
+
 theorem ContinuousLinearMap.hasWeakStarGateauxDeriv (L : E →L[ℝ] ℝ) :
     HasWeakStarGateauxDeriv L (fun _ ↦ L) :=
   ⟨L.continuous, fun x v ↦ by
     simpa only [map_add, map_smul, smul_eq_mul, one_mul] using
       ((hasDerivAt_id' (0 : ℝ)).mul_const (L v)).const_add (L x), fun _ ↦ continuous_const⟩
+
 /-- Sum closure of `PaperLib.Analysis.CalculusOfVariations.HasWeakStarGateauxDeriv`. -/
 theorem HasWeakStarGateauxDeriv.add (h₁ : HasWeakStarGateauxDeriv φ₁ dφ₁)
     (h₂ : HasWeakStarGateauxDeriv φ₂ dφ₂) :
     HasWeakStarGateauxDeriv (fun x ↦ φ₁ x + φ₂ x) (fun x ↦ dφ₁ x + dφ₂ x) :=
   ⟨h₁.continuous.add h₂.continuous, fun x v ↦ (h₁.hasDerivAt x v).add (h₂.hasDerivAt x v),
     fun v ↦ (h₁.continuous_apply v).add (h₂.continuous_apply v)⟩
+
 /-- Negation closure of `PaperLib.Analysis.CalculusOfVariations.HasWeakStarGateauxDeriv`. -/
 theorem HasWeakStarGateauxDeriv.neg (h : HasWeakStarGateauxDeriv φ dφ) :
     HasWeakStarGateauxDeriv (fun x ↦ -φ x) (fun x ↦ -dφ x) :=
   ⟨h.continuous.neg, fun x v ↦ (h.hasDerivAt x v).neg, fun v ↦ (h.continuous_apply v).neg⟩
+
 /-- Difference closure of `PaperLib.Analysis.CalculusOfVariations.HasWeakStarGateauxDeriv`. -/
 theorem HasWeakStarGateauxDeriv.sub (h₁ : HasWeakStarGateauxDeriv φ₁ dφ₁)
     (h₂ : HasWeakStarGateauxDeriv φ₂ dφ₂) :
     HasWeakStarGateauxDeriv (fun x ↦ φ₁ x - φ₂ x) (fun x ↦ dφ₁ x - dφ₂ x) :=
   ⟨h₁.continuous.sub h₂.continuous, fun x v ↦ (h₁.hasDerivAt x v).sub (h₂.hasDerivAt x v),
     fun v ↦ (h₁.continuous_apply v).sub (h₂.continuous_apply v)⟩
+
 /-- Scalar-multiplication closure (`a • φ`) of
 `PaperLib.Analysis.CalculusOfVariations.HasWeakStarGateauxDeriv`. -/
 theorem HasWeakStarGateauxDeriv.const_smul (h : HasWeakStarGateauxDeriv φ dφ) (a : ℝ) :
     HasWeakStarGateauxDeriv (fun x ↦ a • φ x) (fun x ↦ a • dφ x) :=
   ⟨h.continuous.const_smul a, fun x v ↦ (h.hasDerivAt x v).const_smul a, fun v ↦ by
     change Continuous (fun x ↦ a * dφ x v); exact continuous_const.mul (h.continuous_apply v)⟩
+
 /-- Real multiplication closure (`a * φ`) of
 `PaperLib.Analysis.CalculusOfVariations.HasWeakStarGateauxDeriv`. -/
 theorem HasWeakStarGateauxDeriv.const_mul (h : HasWeakStarGateauxDeriv φ dφ) (a : ℝ) :
     HasWeakStarGateauxDeriv (fun x ↦ a * φ x) (fun x ↦ a • dφ x) := h.const_smul a
+
 theorem HasWeakStarGateauxDeriv.add_const (h : HasWeakStarGateauxDeriv φ dφ) (c : ℝ) :
     HasWeakStarGateauxDeriv (fun x ↦ φ x + c) dφ :=
   ⟨h.continuous.add continuous_const, fun x v ↦ (h.hasDerivAt x v).add_const c, h.continuous_apply⟩
@@ -436,9 +471,11 @@ theorem HasWeakStarGateauxDeriv.eq_fderiv_at {F : Type*} [NormedAddCommGroup F] 
 `(1 + ‖u n‖) * ‖dφ (u n)‖ → 0` as `n → ∞`. -/
 def IsCeramiSeqAt (φ : E → ℝ) (dφ : E → (E →L[ℝ] ℝ)) (c : ℝ) (u : ℕ → E) : Prop :=
   Tendsto (φ ∘ u) atTop (𝓝 c) ∧ Tendsto (fun n ↦ (1 + ‖u n‖) * ‖dφ (u n)‖) atTop (𝓝 0)
+
 theorem isCeramiSeqAt_def (φ : E → ℝ) (dφ : E → (E →L[ℝ] ℝ)) (c : ℝ) (u : ℕ → E) :
     IsCeramiSeqAt φ dφ c u = (Tendsto (φ ∘ u) atTop (𝓝 c) ∧
       Tendsto (fun n ↦ (1 + ‖u n‖) * ‖dφ (u n)‖) atTop (𝓝 0)) := by rfl
+
 @[simp, grind =] theorem isCeramiSeqAt_iff {φ : E → ℝ} {dφ : E → (E →L[ℝ] ℝ)} {c : ℝ} {u : ℕ → E} :
     IsCeramiSeqAt φ dφ c u ↔ Tendsto (φ ∘ u) atTop (𝓝 c) ∧
       Tendsto (fun n ↦ (1 + ‖u n‖) * ‖dφ (u n)‖) atTop (𝓝 0) := by exact Iff.rfl
@@ -447,30 +484,37 @@ section CeramiSeqAPI
 variable {φ : E → ℝ} {dφ : E → (E →L[ℝ] ℝ)} {c c₁ c₂ : ℝ} {u : ℕ → E}
 theorem IsCeramiSeqAt.tendsto_apply (hu : IsCeramiSeqAt φ dφ c u) :
     Tendsto (φ ∘ u) atTop (𝓝 c) := hu.1
+
 theorem IsCeramiSeqAt.tendsto_cerami_norm (hu : IsCeramiSeqAt φ dφ c u) :
     Tendsto (fun n ↦ (1 + ‖u n‖) * ‖dφ (u n)‖) atTop (𝓝 0) := hu.2
+
 /-- Along a Cerami sequence, `‖dφ (u n)‖ → 0`. -/
 theorem IsCeramiSeqAt.tendsto_norm_deriv (hu : IsCeramiSeqAt φ dφ c u) :
     Tendsto (fun n ↦ ‖dφ (u n)‖) atTop (𝓝 0) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu.2 (fun _ ↦ norm_nonneg _)
     fun n ↦ le_mul_of_one_le_left (norm_nonneg _) (by linarith [norm_nonneg (u n)])
+
 /-- Along a Cerami sequence, `dφ (u n) → 0` in the dual operator-norm topology. -/
 theorem IsCeramiSeqAt.tendsto_deriv (hu : IsCeramiSeqAt φ dφ c u) :
     Tendsto (fun n ↦ dφ (u n)) atTop (𝓝 0) :=
   tendsto_zero_iff_norm_tendsto_zero.mpr hu.tendsto_norm_deriv
+
 /-- Along a Cerami sequence, the radial pairing `dφ (u n) (u n)` converges to `0`. -/
 theorem IsCeramiSeqAt.tendsto_apply_self (hu : IsCeramiSeqAt φ dφ c u) :
     Tendsto (fun n ↦ dφ (u n) (u n)) atTop (𝓝 0) :=
   tendsto_zero_iff_norm_tendsto_zero.mpr
     (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hu.2 (fun _ ↦ norm_nonneg _)
       fun n ↦ ((dφ (u n)).le_opNorm (u n)).trans (by nlinarith [norm_nonneg (dφ (u n))]))
+
 /-- Along a Cerami sequence, `dφ (u n) v → 0` for every fixed direction `v : E`. -/
 theorem IsCeramiSeqAt.tendsto_apply_const (hu : IsCeramiSeqAt φ dφ c u) (v : E) :
     Tendsto (fun n ↦ dφ (u n) v) atTop (𝓝 0) := by
   simpa only [Function.comp_def, ContinuousLinearMap.apply_apply, zero_apply] using
     ((ContinuousLinearMap.apply ℝ ℝ v).continuous.tendsto 0).comp hu.tendsto_deriv
+
 theorem IsCeramiSeqAt.level_unique (h₁ : IsCeramiSeqAt φ dφ c₁ u) (h₂ : IsCeramiSeqAt φ dφ c₂ u) :
     c₁ = c₂ := tendsto_nhds_unique h₁.1 h₂.1
+
 /-- Every strictly increasing subsequence of a Cerami sequence at level `c` is again a Cerami
 sequence at level `c`. -/
 theorem IsCeramiSeqAt.comp_strictMono (hu : IsCeramiSeqAt φ dφ c u) {σ : ℕ → ℕ}

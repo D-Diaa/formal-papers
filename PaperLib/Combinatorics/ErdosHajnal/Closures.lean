@@ -65,10 +65,13 @@ section
 variable {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} {v₀ : W₁}
 @[simp, grind =] lemma substGraph_adj_inl_inl {u w : {v : W₁ // v ≠ v₀}} :
     (H₁.substGraph H₂ v₀).Adj (.inl u) (.inl w) ↔ H₁.Adj u.1 w.1 := .rfl
+
 @[simp, grind =] lemma substGraph_adj_inr_inr {x y : W₂} :
     (H₁.substGraph H₂ v₀).Adj (.inr x) (.inr y) ↔ H₂.Adj x y := .rfl
+
 @[simp, grind =] lemma substGraph_adj_inl_inr {u : {v : W₁ // v ≠ v₀}} {x : W₂} :
     (H₁.substGraph H₂ v₀).Adj (.inl u) (.inr x) ↔ H₁.Adj u.1 v₀ := .rfl
+
 @[simp, grind =] lemma substGraph_adj_inr_inl {x : W₂} {u : {v : W₁ // v ≠ v₀}} :
     (H₁.substGraph H₂ v₀).Adj (.inr x) (.inl u) ↔ H₁.Adj v₀ u.1 := .rfl
 end
@@ -229,6 +232,7 @@ lemma substFiber_def (G : SimpleGraph V) (H₁ : SimpleGraph W₁) (v₀ : W₁)
     (ψ : H₁.induce {v : W₁ | v ≠ v₀} ↪g G) :
     substFiber G H₁ v₀ ψ = {x : V | (∀ u : {v : W₁ // v ≠ v₀}, x ≠ ψ u) ∧
       ∀ u : {v : W₁ // v ≠ v₀}, G.Adj (ψ u) x ↔ H₁.Adj u.1 v₀} := rfl
+
 @[simp, grind =] lemma mem_substFiber {G : SimpleGraph V} {H₁ : SimpleGraph W₁} {v₀ : W₁}
     {ψ : H₁.induce {v : W₁ | v ≠ v₀} ↪g G} {x : V} :
     x ∈ substFiber G H₁ v₀ ψ ↔ (∀ u : {v : W₁ // v ≠ v₀}, x ≠ ψ u) ∧
@@ -546,6 +550,7 @@ theorem isViral_of_unique [Unique W] (H : SimpleGraph W) : IsViral H := by
   rw [indCopyCount_def, Nat.card_congr e, Nat.card_fin, Nat.card_unique, pow_one,
     Real.rpow_one] at hcnt
   nlinarith [show (0 : ℝ) < (n : ℝ) by positivity]
+
 /-- Disjoint sum preserves virality of finite graphs. -/
 theorem IsViral.sum [Finite W₁] [Finite W₂] {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     (h₁ : IsViral H₁) (h₂ : IsViral H₂) : IsViral (H₁ ⊕g H₂) := by
@@ -554,11 +559,13 @@ theorem IsViral.sum [Finite W₁] [Finite W₂] {H₁ : SimpleGraph W₁} {H₂ 
   exact (substGraphBotBoolIsoSum H₁ H₂).isViral_iff.mp
     ((((Iso.comap eB (⊥ : SimpleGraph (Fin 2))).isViral_iff.mpr isViral_bot_fin_two).substGraph
       h₁ (.up false)).substGraph h₂ (.inl ⟨.up true, by decide⟩))
+
 /-- Complete join preserves virality of finite graphs. -/
 theorem IsViral.join [Finite W₁] [Finite W₂] {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     (h₁ : IsViral H₁) (h₂ : IsViral H₂) : IsViral (H₁.join H₂) := by
   rw [← isViral_compl_iff, compl_join_eq_sum_compl]
   exact ((isViral_compl_iff H₁).mpr h₁).sum ((isViral_compl_iff H₂).mpr h₂)
+
 /-- Attaching an isolated vertex ($\deg_H(v_0) = 0$) preserves virality. -/
 theorem isViral_of_isolated_vertex [Finite W] {H : SimpleGraph W} {v₀ : W}
     (hiso : ∀ u : W, ¬ H.Adj v₀ u) (hsub : IsViral (H.induce {v : W | v ≠ v₀})) : IsViral H := by
@@ -573,6 +580,7 @@ theorem isViral_of_isolated_vertex [Finite W] {H : SimpleGraph W} {v₀ : W}
       · subst hb; rw [H.adj_comm]; simp [ha, hiso a]
       · simp [ha, hb]⟩
   exact e.isViral_iff.mpr ((isViral_of_unique (⊥ : SimpleGraph Unit)).sum hsub)
+
 /-- Attaching a universal vertex ($\deg_{\overline{H}}(v_0) = 0$) preserves virality. -/
 theorem isViral_of_universal_vertex [Finite W] {H : SimpleGraph W} {v₀ : W}
     (huniv : ∀ u : W, u ≠ v₀ → H.Adj v₀ u)
@@ -656,7 +664,9 @@ lemma InJClosure.nonempty (h : InJClosure B H) : Nonempty W := by
   induction h with
   | base _ => infer_instance | iso e _ ih => exact ih.map e
   | subst _ _ _ _ ih₂ => exact ih₂.map Sum.inr | add_leaf v₀ _ _ _ => exact ⟨v₀⟩
+
 lemma Iso.inJClosure_iff (e : H₁ ≃g H₂) : InJClosure B H₁ ↔ InJClosure B H₂ := ⟨.iso e, .iso e.symm⟩
+
 lemma InJClosure.mono
     (hsub : ∀ {W : Type u} [Finite W] [Nonempty W] {H : SimpleGraph W}, B₁ H → B₂ H)
     (h : InJClosure B₁ H) : InJClosure B₂ H := by
@@ -673,14 +683,20 @@ lemma InJClosure.mono
 
 lemma inHClosure_def (B : ∀ {W : Type u}, SimpleGraph W → Prop) {W : Type u} (H : SimpleGraph W) :
     InHClosure B H = (InJClosure B H ∧ InJClosure B Hᶜ) := rfl
+
 @[grind =] lemma inHClosure_iff : InHClosure B H ↔ InJClosure B H ∧ InJClosure B Hᶜ := .rfl
+
 @[simp, grind =] lemma inHClosure_compl_iff : InHClosure B Hᶜ ↔ InHClosure B H := by
   simp [inHClosure_iff, and_comm]
+
 lemma InHClosure.finite (h : InHClosure B H) : Finite W := h.1.finite
+
 lemma InHClosure.nonempty (h : InHClosure B H) : Nonempty W := h.1.nonempty
+
 lemma Iso.inHClosure_iff (e : H₁ ≃g H₂) : InHClosure B H₁ ↔ InHClosure B H₂ :=
   ⟨fun h ↦ ⟨e.inJClosure_iff.mp h.1, e.compl.inJClosure_iff.mp h.2⟩,
    fun h ↦ ⟨e.inJClosure_iff.mpr h.1, e.compl.inJClosure_iff.mpr h.2⟩⟩
+
 lemma InHClosure.mono
     (hsub : ∀ {W : Type u} [Finite W] [Nonempty W] {H : SimpleGraph W}, B₁ H → B₂ H)
     (h : InHClosure B₁ H) : InHClosure B₂ H := ⟨h.1.mono hsub, h.2.mono hsub⟩
@@ -921,8 +937,10 @@ lemma spiderGraph_def {ι : Type*} (legs : ι → ℕ) :
 
 @[simp, grind =] lemma spiderGraph_adj_none_some {ι : Type*} (legs : ι → ℕ)
     (p : Σ i : ι, Fin (legs i)) : (spiderGraph legs).Adj none (some p) ↔ p.2.1 = 0 := .rfl
+
 @[simp, grind =] lemma spiderGraph_adj_some_none {ι : Type*} (legs : ι → ℕ)
     (p : Σ i : ι, Fin (legs i)) : (spiderGraph legs).Adj (some p) none ↔ p.2.1 = 0 := .rfl
+
 @[simp, grind =] lemma spiderGraph_adj_some_some {ι : Type*} (legs : ι → ℕ)
     (p q : Σ i : ι, Fin (legs i)) :
     (spiderGraph legs).Adj (some p) (some q) ↔
@@ -1076,6 +1094,7 @@ theorem inHClosure_top_fin_six :
     InHClosure (fun {W : Type} (_ : SimpleGraph W) ↦ 1 ≤ Nat.card W ∧ Nat.card W ≤ 5)
       (⊤ : SimpleGraph (Fin 6)) :=
   (isCograph_top (V := Fin 6)).inHClosure (U := Fin 1) (K := (⊥ : SimpleGraph (Fin 1))) (by simp)
+
 /-- Separation witness: `pathGraph 6` lies in $\mathcal{J}(\mathcal{B}_5)$ (not $\mathcal{H}$). -/
 theorem inJClosure_pathGraph_six :
     InJClosure (fun {W : Type} (_ : SimpleGraph W) ↦ 1 ≤ Nat.card W ∧ Nat.card W ≤ 5)
@@ -1085,6 +1104,7 @@ theorem inJClosure_pathGraph_six :
       Set.ncard_singleton]) ?_
   have : Nonempty {v : Fin 6 // v ≠ 5} := ⟨⟨0, by decide⟩⟩
   exact .base ⟨Nat.card_pos, by rw [Nat.card_eq_fintype_card]; decide⟩
+
 /-- Concrete escape witness: `cycleGraph 6` escapes $\mathcal{J}(\mathcal{B}_5)$. -/
 theorem not_inJClosure_cycleGraph_six :
     ¬ InJClosure (fun {W : Type} (_ : SimpleGraph W) ↦ 1 ≤ Nat.card W ∧ Nat.card W ≤ 5)
@@ -1092,6 +1112,7 @@ theorem not_inJClosure_cycleGraph_six :
   refine not_inJClosure_of_isPrimeGraph (fun e h ↦ by rwa [← Nat.card_congr e.toEquiv])
     (isPrimeGraph_cycleGraph_of_five_le (by decide)) (by simp) fun v ↦ ?_
   rw [cycleGraph_neighborSet, Set.ncard_pair (by fin_cases v <;> decide)]
+
 /-- Positive `[Nontrivial]` witness: substituting $K_2$ into $K_2$ is viral. -/
 theorem isViral_substGraph_top_fin_two :
     IsViral ((⊤ : SimpleGraph (Fin 2)).substGraph (⊤ : SimpleGraph (Fin 2)) 0) :=

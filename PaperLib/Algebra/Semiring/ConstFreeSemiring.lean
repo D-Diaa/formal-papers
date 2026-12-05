@@ -711,8 +711,10 @@ theorem posMul_def {S : Type*} [Add S] (x : S) :
     posMul x = fun n ↦ match n with | 0 => x | n + 1 => posMul x n + x := by ext (_ | _) <;> rfl
 
 @[simp, grind =] theorem posMul_zero {S : Type*} [Add S] (x : S) : posMul x 0 = x := rfl
+
 @[simp, grind =] theorem posMul_succ {S : Type*} [Add S] (x : S) (n : ℕ) :
     posMul x (n + 1) = posMul x n + x := rfl
+
 @[simp] theorem posMul_eq_self {S : Type*} [AddIdempSemiring S] (x : S) (n : ℕ) :
     posMul x n = x := by
   induction n with | zero => rfl | succ _ ih => rw [posMul_succ, ih, AddIdempSemiring.add_self]
@@ -729,6 +731,7 @@ theorem posMulTerm_def {α : Type*} (t : addIdempSemiring.Term α) :
 
 @[simp, grind =] theorem posMulTerm_zero {α : Type*} (t : addIdempSemiring.Term α) :
     posMulTerm t 0 = t := rfl
+
 @[simp, grind =] theorem posMulTerm_succ {α : Type*} (t : addIdempSemiring.Term α) (n : ℕ) :
     posMulTerm t (n + 1) = AddIdempSemiring.addTerm (posMulTerm t n) t := rfl
 

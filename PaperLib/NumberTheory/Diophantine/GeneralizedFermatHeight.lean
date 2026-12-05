@@ -500,10 +500,15 @@ theorem eulerChar_pos_of_two_two {t : ℕ} (ht : 2 ≤ t) : 0 < eulerChar 2 2 t 
   exact one_div_pos.mpr htpos
 
 theorem eulerChar_pos_two_three_three : 0 < eulerChar 2 3 3 := by norm_num [eulerChar_apply]
+
 theorem eulerChar_pos_two_three_four : 0 < eulerChar 2 3 4 := by norm_num [eulerChar_apply]
+
 theorem eulerChar_pos_two_three_five : 0 < eulerChar 2 3 5 := by norm_num [eulerChar_apply]
+
 theorem eulerChar_eq_zero_three_three_three : eulerChar 3 3 3 = 0 := by norm_num [eulerChar_apply]
+
 theorem eulerChar_eq_zero_two_four_four : eulerChar 2 4 4 = 0 := by norm_num [eulerChar_apply]
+
 theorem eulerChar_eq_zero_two_three_six : eulerChar 2 3 6 = 0 := by norm_num [eulerChar_apply]
 
 theorem eulerChar_neg_of_ge_three_not_all_three {r s t : ℕ}

@@ -53,15 +53,20 @@ namespace BSpline
 /-- Insert a knot `z : ℝ` after index `k : ℤ` into `t : ℤ → ℝ`, shifting indices `> k` by `+1`. -/
 def insertKnot (t : ℤ → ℝ) (k : ℤ) (z : ℝ) (i : ℤ) : ℝ :=
   if i ≤ k then t i else if i = k + 1 then z else t (i - 1)
+
 theorem insertKnot_def (t : ℤ → ℝ) (k : ℤ) (z : ℝ) :
     insertKnot t k z = fun i ↦ if i ≤ k then t i else if i = k + 1 then z else t (i - 1) := rfl
+
 @[simp, grind =] theorem insertKnot_apply (t : ℤ → ℝ) (k : ℤ) (z : ℝ) (i : ℤ) :
     insertKnot t k z i = if i ≤ k then t i else if i = k + 1 then z else t (i - 1) := rfl
+
 theorem insertKnot_of_le (t : ℤ → ℝ) {k i : ℤ} (z : ℝ) (hi : i ≤ k) :
     insertKnot t k z i = t i := by simp [insertKnot_apply, hi]
+
 @[simp high]
 theorem insertKnot_succ (t : ℤ → ℝ) (k : ℤ) (z : ℝ) : insertKnot t k z (k + 1) = z := by
   rw [insertKnot_apply, ite_eq_right (by omega), ite_eq_left rfl]
+
 theorem insertKnot_of_gt_succ (t : ℤ → ℝ) {k i : ℤ} (z : ℝ) (hi : k + 1 < i) :
     insertKnot t k z i = t (i - 1) := by
   rw [insertKnot_apply, ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -120,8 +125,10 @@ theorem interiorAndRightNodes_insertKnot (t : ℤ → ℝ) (N : ℕ) {k : ℤ} (
 /-- Böhm knot-insertion ratio `(z - t (j - 1)) / (t (j + p - 1) - t (j - 1))`. -/
 noncomputable def boehmRatio (t : ℤ → ℝ) (p : ℕ) (z : ℝ) (j : ℤ) : ℝ :=
   (z - t (j - 1)) / (t (j + (p : ℤ) - 1) - t (j - 1))
+
 theorem boehmRatio_def (t : ℤ → ℝ) (p : ℕ) (z : ℝ) :
     boehmRatio t p z = fun j ↦ (z - t (j - 1)) / (t (j + (p : ℤ) - 1) - t (j - 1)) := rfl
+
 @[simp, grind =] theorem boehmRatio_apply (t : ℤ → ℝ) (p : ℕ) (z : ℝ) (j : ℤ) :
     boehmRatio t p z j = (z - t (j - 1)) / (t (j + (p : ℤ) - 1) - t (j - 1)) := rfl
 
@@ -152,19 +159,25 @@ theorem boehmRatio_eq_one_of_knot_eq (t : ℤ → ℝ) (p : ℕ) (z : ℝ) (j : 
 /-- Piecewise Böhm convex-combination weight `α_j ∈ [0, 1]` for inserting `z` after index `k`. -/
 noncomputable def boehmWeight (t : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ) (j : ℤ) : ℝ :=
   if j ≤ k + 1 - (p : ℤ) then 1 else if j ≤ k + 1 then boehmRatio t p z j else 0
+
 theorem boehmWeight_def (t : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ) : boehmWeight t p k z = fun j ↦
     if j ≤ k + 1 - (p : ℤ) then 1 else if j ≤ k + 1 then boehmRatio t p z j else 0 := rfl
+
 @[simp, grind =] theorem boehmWeight_apply (t : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ) (j : ℤ) :
     boehmWeight t p k z j =
       if j ≤ k + 1 - (p : ℤ) then 1 else if j ≤ k + 1 then boehmRatio t p z j else 0 := rfl
+
 theorem boehmWeight_of_le (t : ℤ → ℝ) (p : ℕ) {k j : ℤ} (z : ℝ) (hj : j ≤ k + 1 - (p : ℤ)) :
     boehmWeight t p k z j = 1 := by simp [boehmWeight_apply, hj]
+
 theorem boehmWeight_of_mem_Ioc (t : ℤ → ℝ) (p : ℕ) {k j : ℤ} (z : ℝ)
     (hlo : k + 1 - (p : ℤ) < j) (hhi : j ≤ k + 1) :
     boehmWeight t p k z j = boehmRatio t p z j := by simp [boehmWeight_apply, not_le.mpr hlo, hhi]
+
 theorem boehmWeight_of_gt (t : ℤ → ℝ) (p : ℕ) {k j : ℤ} (z : ℝ) (hj : k + 1 < j) :
     boehmWeight t p k z j = 0 := by
   rw [boehmWeight_apply, ite_eq_right (by omega), ite_eq_right (not_le.mpr hj)]
+
 /-- Nonnegativity of `BSpline.boehmWeight` for `t k ≤ z ≤ t (k + 1)`. -/
 theorem boehmWeight_nonneg {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (k : ℤ) (z : ℝ)
     (hleft : t k ≤ z) (hright : z ≤ t (k + 1)) (j : ℤ) : 0 ≤ boehmWeight t p k z j := by
@@ -172,6 +185,7 @@ theorem boehmWeight_nonneg {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (k : �
   · exact zero_le_one
   · exact boehmRatio_nonneg ht p z hleft hright (not_le.mp h1) h2
   · exact le_rfl
+
 /-- Upper bound `BSpline.boehmWeight ≤ 1` for `t k ≤ z ≤ t (k + 1)`. -/
 theorem boehmWeight_le_one {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (k : ℤ) (z : ℝ)
     (hleft : t k ≤ z) (hright : z ≤ t (k + 1)) (j : ℤ) : boehmWeight t p k z j ≤ 1 := by
@@ -183,14 +197,18 @@ theorem boehmWeight_le_one {t : ℤ → ℝ} (ht : Monotone t) (p : ℕ) (k : �
 /-- Böhm refined coefficient `c⁺ j = α_j * c j + (1 - α_j) * c (j - 1)`. -/
 noncomputable def boehmCoeff (t : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ) (c : ℤ → ℝ) (j : ℤ) : ℝ :=
   boehmWeight t p k z j * c j + (1 - boehmWeight t p k z j) * c (j - 1)
+
 theorem boehmCoeff_def (t : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ) (c : ℤ → ℝ) : boehmCoeff t p k z c =
     fun j ↦ boehmWeight t p k z j * c j + (1 - boehmWeight t p k z j) * c (j - 1) := rfl
+
 @[simp, grind =] theorem boehmCoeff_apply (t : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ)
     (c : ℤ → ℝ) (j : ℤ) : boehmCoeff t p k z c j =
       boehmWeight t p k z j * c j + (1 - boehmWeight t p k z j) * c (j - 1) := rfl
+
 theorem boehmCoeff_of_le (t : ℤ → ℝ) (p : ℕ) {k j : ℤ} (z : ℝ) (c : ℤ → ℝ)
     (hj : j ≤ k + 1 - (p : ℤ)) : boehmCoeff t p k z c j = c j := by
   rw [boehmCoeff_apply, boehmWeight_of_le t p z hj]; ring
+
 theorem boehmCoeff_of_gt (t : ℤ → ℝ) (p : ℕ) {k j : ℤ} (z : ℝ) (c : ℤ → ℝ) (hj : k + 1 < j) :
     boehmCoeff t p k z c j = c (j - 1) := by rw [boehmCoeff_apply, boehmWeight_of_gt t p z hj]; ring
 
@@ -502,9 +520,11 @@ theorem lt_support_endpoints_of_knotMult_le {t : ℤ → ℝ} (ht : Monotone t) 
 /-- Clamped degree-`p` B-spline subspace spanned by `{zBasis t p i : i ∈ Icc (1 - p) (N - p)}`. -/
 noncomputable def clampedSplineSpace (t : ℤ → ℝ) (p N : ℕ) : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ (Set.range fun i : Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)) ↦ zBasis t p i.1)
+
 theorem clampedSplineSpace_def (t : ℤ → ℝ) (p N : ℕ) : clampedSplineSpace t p N =
   Submodule.span ℝ (Set.range fun i : Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)) ↦
     zBasis t p i.1) := rfl
+
 theorem zBasis_mem_clampedSplineSpace (t : ℤ → ℝ) (p N : ℕ)
     {i : ℤ} (hi : i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ))) :
     zBasis t p i ∈ clampedSplineSpace t p N := Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
@@ -547,6 +567,7 @@ noncomputable def clampedSplineModuleBasis {t : ℤ → ℝ} {p N : ℕ} {a b : 
     (hsupp : ∀ i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)), t (i - 1) < t (i + (p : ℤ))) :
     Module.Basis (Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ))) ℝ (clampedSplineSpace t p N) :=
   (Module.Basis.span (linearIndependent_zBasis_clamped ht hsupp)).map (LinearEquiv.ofEq _ _ rfl)
+
 @[simp] theorem clampedSplineModuleBasis_coe_apply {t : ℤ → ℝ} {p N : ℕ} {a b : ℝ}
     (ht : IsClampedKnotVector t p N a b)
     (hsupp : ∀ i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)), t (i - 1) < t (i + (p : ℤ)))
@@ -593,8 +614,10 @@ namespace NURBS
 /-- Clamped NURBS weight denominator `W(x) = ∑ i ∈ Icc (1 - p) (N - p), w i * zBasis t p i x`. -/
 noncomputable def clampedWeightDenom (t w : ℤ → ℝ) (p N : ℕ) (x : ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)), w i * BSpline.zBasis t p i x
+
 theorem clampedWeightDenom_def (t w : ℤ → ℝ) (p N : ℕ) : clampedWeightDenom t w p N = fun x ↦
     ∑ i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)), w i * BSpline.zBasis t p i x := rfl
+
 @[simp, grind =] theorem clampedWeightDenom_apply (t w : ℤ → ℝ) (p N : ℕ) (x : ℝ) :
     clampedWeightDenom t w p N x =
       ∑ i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)), w i * BSpline.zBasis t p i x := rfl
@@ -602,8 +625,10 @@ theorem clampedWeightDenom_def (t w : ℤ → ℝ) (p N : ℕ) : clampedWeightDe
 /-- Clamped rational NURBS basis function `R_{i,p}(x) = (w i * zBasis t p i x) / W(x)`. -/
 noncomputable def clampedBasis (t w : ℤ → ℝ) (p N : ℕ) (i : ℤ) (x : ℝ) : ℝ :=
   (w i * BSpline.zBasis t p i x) / clampedWeightDenom t w p N x
+
 theorem clampedBasis_def (t w : ℤ → ℝ) (p N : ℕ) (i : ℤ) : clampedBasis t w p N i = fun x ↦
     (w i * BSpline.zBasis t p i x) / clampedWeightDenom t w p N x := rfl
+
 @[simp, grind =] theorem clampedBasis_apply (t w : ℤ → ℝ) (p N : ℕ) (i : ℤ) (x : ℝ) :
     clampedBasis t w p N i x = (w i * BSpline.zBasis t p i x) / clampedWeightDenom t w p N x := rfl
 
@@ -680,10 +705,12 @@ theorem clampedBasis_eq_zero_of_not_mem_Ico {t : ℤ → ℝ} (ht : Monotone t) 
     (i : ℤ) {x : ℝ} (hx : x ∉ Set.Ico (t (i - 1)) (t (i + (p : ℤ)))) :
     clampedBasis t w p N i x = 0 := by
   rw [clampedBasis_apply, BSpline.zBasis_eq_zero_of_not_mem_Ico ht p i hx, mul_zero, zero_div]
+
 /-- Half-open support inclusion for `NURBS.clampedBasis`. -/
 theorem support_clampedBasis_subset_Ico {t : ℤ → ℝ} (ht : Monotone t) (w : ℤ → ℝ) (p N : ℕ)
     (i : ℤ) : Function.support (clampedBasis t w p N i) ⊆ Set.Ico (t (i - 1)) (t (i + (p : ℤ))) :=
   fun _ hx ↦ by_contra fun hnot ↦ hx (clampedBasis_eq_zero_of_not_mem_Ico ht w p N i hnot)
+
 /-- Compact closed-interval support inclusion for `NURBS.clampedBasis`. -/
 theorem support_clampedBasis_subset_Icc {t : ℤ → ℝ} (ht : Monotone t) (w : ℤ → ℝ) (p N : ℕ)
     (i : ℤ) : Function.support (clampedBasis t w p N i) ⊆ Set.Icc (t (i - 1)) (t (i + (p : ℤ))) :=
@@ -822,9 +849,11 @@ theorem existsUnique_refined_weights_clamped {t w : ℤ → ℝ} {p N : ℕ} {a 
 noncomputable def boehmNurbsRefinedCoeff (t w : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ)
     (c : ℤ → ℝ) (j : ℤ) : ℝ :=
   BSpline.boehmCoeff t p k z (fun i ↦ c i * w i) j / BSpline.boehmCoeff t p k z w j
+
 theorem boehmNurbsRefinedCoeff_def (t w : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ) (c : ℤ → ℝ) :
     boehmNurbsRefinedCoeff t w p k z c = fun j ↦
       BSpline.boehmCoeff t p k z (fun i ↦ c i * w i) j / BSpline.boehmCoeff t p k z w j := rfl
+
 @[simp, grind =] theorem boehmNurbsRefinedCoeff_apply (t w : ℤ → ℝ) (p : ℕ) (k : ℤ) (z : ℝ)
     (c : ℤ → ℝ) (j : ℤ) : boehmNurbsRefinedCoeff t w p k z c j =
       BSpline.boehmCoeff t p k z (fun i ↦ c i * w i) j / BSpline.boehmCoeff t p k z w j := rfl
@@ -875,9 +904,11 @@ theorem nurbsDifference_coarse_fine_eq {t w : ℤ → ℝ} (ht : Monotone t) (p 
 noncomputable def clampedNurbsSpace (t w : ℤ → ℝ) (p N : ℕ) : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ (Set.range fun i : Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)) ↦
     clampedBasis t w p N i.1)
+
 theorem clampedNurbsSpace_def (t w : ℤ → ℝ) (p N : ℕ) : clampedNurbsSpace t w p N =
   Submodule.span ℝ (Set.range fun i : Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)) ↦
     clampedBasis t w p N i.1) := rfl
+
 theorem clampedBasis_mem_clampedNurbsSpace (t w : ℤ → ℝ) (p N : ℕ)
     {i : ℤ} (hi : i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ))) :
     clampedBasis t w p N i ∈ clampedNurbsSpace t w p N := Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
@@ -928,9 +959,11 @@ theorem clampedNurbsSpace_le_insertKnot {t w : ℤ → ℝ} (ht : Monotone t) (p
 noncomputable def clampedWeightDenomDeriv (t w : ℤ → ℝ) (p N : ℕ) (x : ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc (1 - ((p + 1 : ℕ) : ℤ)) ((N : ℤ) - ((p + 1 : ℕ) : ℤ)),
     w i * BSpline.zBasisDeriv t p i x
+
 theorem clampedWeightDenomDeriv_def (t w : ℤ → ℝ) (p N : ℕ) : clampedWeightDenomDeriv t w p N =
   fun x ↦ ∑ i ∈ Finset.Icc (1 - ((p + 1 : ℕ) : ℤ)) ((N : ℤ) - ((p + 1 : ℕ) : ℤ)),
     w i * BSpline.zBasisDeriv t p i x := rfl
+
 @[simp, grind =] theorem clampedWeightDenomDeriv_apply (t w : ℤ → ℝ) (p N : ℕ) (x : ℝ) :
     clampedWeightDenomDeriv t w p N x =
       ∑ i ∈ Finset.Icc (1 - ((p + 1 : ℕ) : ℤ)) ((N : ℤ) - ((p + 1 : ℕ) : ℤ)),
@@ -941,10 +974,12 @@ noncomputable def clampedBasisDeriv (t w : ℤ → ℝ) (p N : ℕ) (i : ℤ) (x
   (w i * BSpline.zBasisDeriv t p i x * clampedWeightDenom t w (p + 1) N x -
     w i * BSpline.zBasis t (p + 1) i x * clampedWeightDenomDeriv t w p N x) /
     (clampedWeightDenom t w (p + 1) N x) ^ 2
+
 theorem clampedBasisDeriv_def (t w : ℤ → ℝ) (p N : ℕ) (i : ℤ) : clampedBasisDeriv t w p N i =
   fun x ↦ (w i * BSpline.zBasisDeriv t p i x * clampedWeightDenom t w (p + 1) N x -
     w i * BSpline.zBasis t (p + 1) i x * clampedWeightDenomDeriv t w p N x) /
     (clampedWeightDenom t w (p + 1) N x) ^ 2 := rfl
+
 @[simp, grind =] theorem clampedBasisDeriv_apply (t w : ℤ → ℝ) (p N : ℕ) (i : ℤ) (x : ℝ) :
     clampedBasisDeriv t w p N i x =
       (w i * BSpline.zBasisDeriv t p i x * clampedWeightDenom t w (p + 1) N x -
@@ -1048,6 +1083,7 @@ noncomputable def clampedNurbsModuleBasis {t w : ℤ → ℝ} {p N : ℕ} {a b :
     Module.Basis (Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ))) ℝ (clampedNurbsSpace t w p N) :=
   (Module.Basis.span (linearIndependent_clampedNurbsBasis ht hw hsupp)).map
     (LinearEquiv.ofEq _ _ rfl)
+
 @[simp] theorem clampedNurbsModuleBasis_coe_apply {t w : ℤ → ℝ} {p N : ℕ} {a b : ℝ}
     (ht : BSpline.IsClampedKnotVector t p N a b)
     (hw : ∀ i ∈ Finset.Icc (1 - (p : ℤ)) ((N : ℤ) - (p : ℤ)), 0 < w i)

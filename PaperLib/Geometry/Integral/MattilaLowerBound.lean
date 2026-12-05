@@ -51,6 +51,7 @@ $g_{\mu, \delta, \theta}^\infty(t) = (2\delta)^{-1}\,\mu(\{z \in \mathbb{C} \mid
 |\pi_\theta(z) - t| < \delta\})$ for $\delta > 0$, and $0$ for $\delta \le 0$. -/
 noncomputable def mollifiedProjDensityENNReal (μ : Measure ℂ) (δ θ t : ℝ) : ℝ≥0∞ :=
   if 0 < δ then (ENNReal.ofReal (2 * δ))⁻¹ * μ {z : ℂ | |lineProjCoord θ z - t| < δ} else 0
+
 lemma mollifiedProjDensityENNReal_def (μ : Measure ℂ) (δ θ t : ℝ) :
     mollifiedProjDensityENNReal μ δ θ t =
       if 0 < δ then (ENNReal.ofReal (2 * δ))⁻¹ * μ {z : ℂ | |lineProjCoord θ z - t| < δ} else 0 :=
@@ -72,6 +73,7 @@ theorem mollifiedProjDensityENNReal_of_nonpos (μ : Measure ℂ) {δ : ℝ} (hδ
 $g_{\mu, \delta, \theta}(t) = (g_{\mu, \delta, \theta}^\infty(t)).\mathrm{toReal}$. -/
 noncomputable def mollifiedProjDensity (μ : Measure ℂ) (δ θ t : ℝ) : ℝ :=
   (mollifiedProjDensityENNReal μ δ θ t).toReal
+
 lemma mollifiedProjDensity_def (μ : Measure ℂ) (δ θ t : ℝ) :
     mollifiedProjDensity μ δ θ t = (mollifiedProjDensityENNReal μ δ θ t).toReal := rfl
 
@@ -89,6 +91,7 @@ theorem mollifiedProjDensity_of_nonpos (μ : Measure ℂ) {δ : ℝ} (hδ : δ �
 @[simp, grind =] theorem mollifiedProjDensityENNReal_zero (δ θ t : ℝ) :
     mollifiedProjDensityENNReal (0 : Measure ℂ) δ θ t = 0 := by
   simp [mollifiedProjDensityENNReal_def]
+
 /-- `mollifiedProjDensity` vanishes on the zero measure. -/
 @[simp, grind =] theorem mollifiedProjDensity_zero (δ θ t : ℝ) :
     mollifiedProjDensity (0 : Measure ℂ) δ θ t = 0 := by simp [mollifiedProjDensity_def]
@@ -449,6 +452,7 @@ $B(C, R, \delta) := C \bigl(5 + \frac{2}{\log 2}\,\max(0, \log(2 R / \delta))\bi
 truncated Riesz $1$-potential of a $1$-Frostman measure on $\overline{B}(z_0, R)$. -/
 noncomputable def mattilaFrostmanBound (C R δ : ℝ) : ℝ :=
   C * (5 + 2 / Real.log 2 * max 0 (Real.log (2 * R / δ)))
+
 lemma mattilaFrostmanBound_def (C R δ : ℝ) :
     mattilaFrostmanBound C R δ = C * (5 + 2 / Real.log 2 * max 0 (Real.log (2 * R / δ))) := rfl
 
@@ -466,6 +470,7 @@ theorem mattilaFrostmanBound_nonneg {C : ℝ} (hC : 0 ≤ C) (R δ : ℝ) :
 $1$-Frostman constant $C$, and $R$ in Mattila's $c / \log(1 / \delta)$ bound on $(0, 1/2)$. -/
 noncomputable def mattilaFrostmanLogConst (m C R : ℝ) : ℝ :=
   m / (C * ((5 + 2 / Real.log 2 * max 0 (Real.log (2 * R))) / Real.log 2 + 2 / Real.log 2))
+
 lemma mattilaFrostmanLogConst_def (m C R : ℝ) :
     mattilaFrostmanLogConst m C R =
       m / (C * ((5 + 2 / Real.log 2 * max 0 (Real.log (2 * R))) / Real.log 2 + 2 / Real.log 2)) :=

@@ -74,13 +74,16 @@ class IsTriangularRMatrix (R : Type*) {H : Type*} [CommSemiring R] [Semiring H] 
 def drinfeldElemMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] H →ₗ[R] H := (LinearMap.mul' R H).comp
   ((TensorProduct.comm R H H).toLinearMap.comp (TensorProduct.map LinearMap.id (antipode R)))
+
 /-- Basis-free $R$-linear map $H \otimes_R H \to H$ sending $a \otimes b \mapsto b S^2(a)$. -/
 def drinfeldInvElemMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] H →ₗ[R] H := (LinearMap.mul' R H).comp ((TensorProduct.comm R H H).toLinearMap.comp
   (TensorProduct.map (antipode R ∘ₗ antipode R) LinearMap.id))
+
 /-- The Drinfeld element $u(\mathcal{R}) = \sum_i S(b_i)a_i \in H$ of $\mathcal{R}$. -/
 def drinfeldElem (R : Type*) {H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
     (𝓡 : (H ⊗[R] H)ˣ) : H := drinfeldElemMap R H (𝓡 : H ⊗[R] H)
+
 /-- The companion element $v(\mathcal{R}) = \sum_i b_i S^2(a_i) \in H$ of $\mathcal{R}$. -/
 def drinfeldInvElem (R : Type*) {H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
     (𝓡 : (H ⊗[R] H)ˣ) : H := drinfeldInvElemMap R H (𝓡 : H ⊗[R] H)
@@ -97,31 +100,39 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
     (comul (R := R)).lTensor H (𝓡 : H ⊗[R] H) = include13 H (𝓡 : H ⊗[R] H) *
       include12 H (𝓡 : H ⊗[R] H) :=
   ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- Conjugation form: $\tau_{H, H}(\Delta(h)) = \mathcal{R}\Delta(h)\mathcal{R}^{-1}$. -/
 theorem comm_comul_eq_conj (𝓡 : (H ⊗[R] H)ˣ) [IsUniversalRMatrix R 𝓡] (h : H) :
     Algebra.TensorProduct.comm R H H (comul h) = (𝓡 : H ⊗[R] H) * comul h * (↑𝓡⁻¹ : H ⊗[R] H) := by
   rw [← IsUniversalRMatrix.comm_comul_mul (R := R) (𝓡 := 𝓡) h, mul_assoc, Units.mul_inv, mul_one]
+
 /-- Equational characterization of `HopfAlgebra.IsTriangularRMatrix`. -/
 @[grind =] theorem isTriangularRMatrix_iff (𝓡 : (H ⊗[R] H)ˣ) : IsTriangularRMatrix R 𝓡 ↔
     IsUniversalRMatrix R 𝓡 ∧ Algebra.TensorProduct.comm R H H (𝓡 : H ⊗[R] H) * (𝓡 : H ⊗[R] H) = 1 :=
   ⟨fun h ↦ ⟨h.toIsUniversalRMatrix, h.comm_mul_self⟩,
     fun ⟨h₁, h₂⟩ ↦ { toIsUniversalRMatrix := h₁, comm_mul_self := h₂ }⟩
+
 /-- Equational unfolding of `HopfAlgebra.drinfeldElemMap`. -/
 theorem drinfeldElemMap_def : drinfeldElemMap R H = (LinearMap.mul' R H).comp
     ((TensorProduct.comm R H H).toLinearMap.comp (TensorProduct.map LinearMap.id (antipode R))) :=
   rfl
+
 /-- Pure-tensor action of `HopfAlgebra.drinfeldElemMap`: $a \otimes b \mapsto S(b)a$. -/
 @[simp, grind =] theorem drinfeldElemMap_tmul (a b : H) :
     drinfeldElemMap R H (a ⊗ₜ[R] b) = antipode R b * a := rfl
+
 /-- Equational unfolding of `HopfAlgebra.drinfeldInvElemMap`. -/
 theorem drinfeldInvElemMap_def : drinfeldInvElemMap R H = (LinearMap.mul' R H).comp
     ((TensorProduct.comm R H H).toLinearMap.comp
       (TensorProduct.map (antipode R ∘ₗ antipode R) LinearMap.id)) := rfl
+
 /-- Pure-tensor action of `HopfAlgebra.drinfeldInvElemMap`: $a \otimes b \mapsto b S^2(a)$. -/
 @[simp, grind =] theorem drinfeldInvElemMap_tmul (a b : H) :
     drinfeldInvElemMap R H (a ⊗ₜ[R] b) = b * antipode R (antipode R a) := rfl
+
 /-- Equational unfolding of `HopfAlgebra.drinfeldElem`. -/
 theorem drinfeldElem_def (𝓡 : (H ⊗[R] H)ˣ) : drinfeldElem R 𝓡 = drinfeldElemMap R H 𝓡 := rfl
+
 /-- Equational unfolding of `HopfAlgebra.drinfeldInvElem`. -/
 theorem drinfeldInvElem_def (𝓡 : (H ⊗[R] H)ˣ) : drinfeldInvElem R 𝓡 = drinfeldInvElemMap R H 𝓡 :=
   rfl
@@ -133,15 +144,18 @@ section CounitAndAntipode
 private def counitLeftAlgHom (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] (H ⊗[R] H) →ₐ[R] H ⊗[R] H := (Algebra.TensorProduct.lid R (H ⊗[R] H)).toAlgHom.comp
   (Algebra.TensorProduct.map (Bialgebra.counitAlgHom R H) (AlgHom.id R (H ⊗[R] H)))
+
 private def counitRightAlgHom (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] (H ⊗[R] H) →ₐ[R] H ⊗[R] H :=
   (Algebra.TensorProduct.map (AlgHom.id R H) (Algebra.TensorProduct.rid R R H).toAlgHom).comp
     (Algebra.TensorProduct.map (AlgHom.id R H)
       (Algebra.TensorProduct.map (AlgHom.id R H) (Bialgebra.counitAlgHom R H)))
+
 private def sMulLeftMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] (H ⊗[R] H) →ₗ[R] H ⊗[R] H :=
   ((LinearMap.mul' R H).rTensor H).comp ((TensorProduct.assoc R H H H).symm.toLinearMap.comp
     (TensorProduct.map (antipode R) LinearMap.id))
+
 private def sMulRightMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] (H ⊗[R] H) →ₗ[R] H ⊗[R] H := TensorProduct.map (antipode R)
   ((LinearMap.mul' R H).comp (TensorProduct.map LinearMap.id (antipode R)))
@@ -149,13 +163,16 @@ private def sMulRightMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebr
 variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
 private lemma sMulLeftMap_tmul (x y z : H) :
     sMulLeftMap R H (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = (antipode R x * y) ⊗ₜ[R] z := rfl
+
 private lemma sMulRightMap_tmul (x y z : H) :
     sMulRightMap R H (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = antipode R x ⊗ₜ[R] (y * antipode R z) := rfl
+
 private lemma assoc_comul_tmul (p q : H) : TensorProduct.assoc R H H H (comul (R := R) p ⊗ₜ[R] q) =
     include12 H (comul (R := R) p) *
       includeThird R H H q :=
   TensorProduct.inductionOn (comul (R := R) p) (fun _ _ ↦ by simp)
     (fun _ _ hx hy ↦ by simp only [add_tmul, map_add, add_mul, hx, hy])
+
 private lemma rTensor_contract {M : Type*} [AddCommMonoid M] [Module R M]
     (Φ : H ⊗[R] (H ⊗[R] H) →ₗ[R] M) (ψ : H ⊗[R] H →ₗ[R] H) (τ : H → H → M)
     (hadd : ∀ u₁ u₂ b, τ (u₁ + u₂) b = τ u₁ b + τ u₂ b)
@@ -163,6 +180,7 @@ private lemma rTensor_contract {M : Type*} [AddCommMonoid M] [Module R M]
     Φ (TensorProduct.assoc R H H H (comul (R := R) a ⊗ₜ[R] b)) = τ (ψ (comul (R := R) a)) b :=
   TensorProduct.inductionOn (comul (R := R) a) (fun p q ↦ htmul p q b)
     (fun _ _ hx hy ↦ by simp only [add_tmul, map_add, hadd, hx, hy])
+
 private lemma lTensor_contract {M : Type*} [AddCommMonoid M] [Module R M]
     (Φ : H ⊗[R] (H ⊗[R] H) →ₗ[R] M) (ψ : H ⊗[R] H →ₗ[R] H) (τ : H → H → M)
     (hadd : ∀ a v₁ v₂, τ a (v₁ + v₂) = τ a v₁ + τ a v₂)
@@ -170,6 +188,7 @@ private lemma lTensor_contract {M : Type*} [AddCommMonoid M] [Module R M]
     Φ (a ⊗ₜ[R] comul (R := R) b) = τ a (ψ (comul (R := R) b)) :=
   TensorProduct.inductionOn (comul (R := R) b) (fun p q ↦ htmul a p q)
     (fun _ _ hx hy ↦ by simp only [tmul_add, map_add, hadd, hx, hy])
+
 private lemma include_bilin {M : Type*} [Semiring M] [Module R M] (Φ : H ⊗[R] (H ⊗[R] H) →ₗ[R] M)
     (ι₁ ι₂ : H ⊗[R] H →ₐ[R] H ⊗[R] (H ⊗[R] H)) (L₁ L₂ : H ⊗[R] H →ₗ[R] M)
     (ht : ∀ a b c d, Φ (ι₁ (a ⊗ₜ[R] b) * ι₂ (c ⊗ₜ[R] d)) = L₁ (a ⊗ₜ[R] b) * L₂ (c ⊗ₜ[R] d))
@@ -400,15 +419,19 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [Algebra R H]
 /-- Elementwise evaluation of `HopfAlgebra.rMatrixConjAlgEquiv`. -/
 @[simp, grind =] theorem rMatrixConjAlgEquiv_apply (𝓡 : (H ⊗[R] H)ˣ) (z : H ⊗[R] H) :
     rMatrixConjAlgEquiv R 𝓡 z = (𝓡 : H ⊗[R] H) * z * (↑𝓡⁻¹ : H ⊗[R] H) := rfl
+
 /-- The inverse of `HopfAlgebra.rMatrixConjAlgEquiv R 𝓡` is conjugation by `𝓡⁻¹`. -/
 @[simp, grind =] theorem rMatrixConjAlgEquiv_symm (𝓡 : (H ⊗[R] H)ˣ) :
     (rMatrixConjAlgEquiv R 𝓡).symm = rMatrixConjAlgEquiv R 𝓡⁻¹ := rfl
+
 /-- Explicit inverse evaluation of `HopfAlgebra.rMatrixConjAlgEquiv`. -/
 theorem rMatrixConjAlgEquiv_symm_apply (𝓡 : (H ⊗[R] H)ˣ) (z : H ⊗[R] H) :
     (rMatrixConjAlgEquiv R 𝓡).symm z = (↑𝓡⁻¹ : H ⊗[R] H) * z * (𝓡 : H ⊗[R] H) := rfl
+
 /-- Conjugation by `1` is the identity algebra equivalence. -/
 @[simp, grind =] theorem rMatrixConjAlgEquiv_one :
     rMatrixConjAlgEquiv R (1 : (H ⊗[R] H)ˣ) = AlgEquiv.refl := by ext z; simp
+
 /-- Conjugation by a product of units composes the corresponding algebra automorphisms. -/
 theorem rMatrixConjAlgEquiv_mul (𝓡₁ 𝓡₂ : (H ⊗[R] H)ˣ) : rMatrixConjAlgEquiv R (𝓡₁ * 𝓡₂) =
     (rMatrixConjAlgEquiv R 𝓡₂).trans (rMatrixConjAlgEquiv R 𝓡₁) := by
@@ -419,15 +442,18 @@ private lemma conjAlgHom_comp {A : Type*} [Semiring A] [Algebra R A] (u v : Aˣ)
     (conjAlgHom R u).comp (conjAlgHom R v) = conjAlgHom R (u * v) := AlgHom.ext fun z ↦ by
   change (u : A) * ((v : A) * z * (↑v⁻¹ : A)) * (↑u⁻¹ : A) = (↑(u * v) : A) * z * ↑(u * v)⁻¹
   rw [Units.val_mul, mul_inv_rev, Units.val_mul]; simp only [mul_assoc]
+
 private lemma conjAlgHom_comp_of_comm {A B : Type*} [Semiring A] [Algebra R A]
     [Semiring B] [Algebra R B] (u : Bˣ) (ι : A →ₐ[R] B) (hcomm : ∀ a, Commute (u : B) (ι a)) :
     (conjAlgHom R u).comp ι = ι := AlgHom.ext fun a ↦ by
   change (u : B) * ι a * (↑u⁻¹ : B) = ι a; rw [(hcomm a).eq, mul_assoc, Units.mul_inv, mul_one]
+
 private lemma conjAlgHom_intertwine (𝓡 : (H ⊗[R] H)ˣ)
     (ι : H ⊗[R] H →ₐ[R] H ⊗[R] (H ⊗[R] H)) :
     (conjAlgHom R (Units.map ι.toMonoidHom 𝓡)).comp ι = ι.comp (rMatrixConjAlgEquiv R 𝓡).toAlgHom :=
   AlgHom.ext fun z ↦ by
     change ι 𝓡 * ι z * ι (↑𝓡⁻¹) = ι ((𝓡 : H ⊗[R] H) * z * ↑𝓡⁻¹); rw [map_mul, map_mul]
+
 private lemma rMatrixConj_leg12_eq (𝓡 : (H ⊗[R] H)ˣ) :
     PaperLib.AlgHom.leg12 H (rMatrixConjAlgEquiv R 𝓡).toAlgHom =
     conjAlgHom R (Units.map (include12 H (R := R)).toMonoidHom 𝓡) :=
@@ -435,6 +461,7 @@ private lemma rMatrixConj_leg12_eq (𝓡 : (H ⊗[R] H)ˣ) :
     ((PaperLib.AlgHom.leg12_comp_include12 _).trans (conjAlgHom_intertwine 𝓡 _).symm)
     ((PaperLib.AlgHom.leg12_comp_includeThird _).trans
       (conjAlgHom_comp_of_comm _ _ (commute_include12_includeThird _)).symm)
+
 private lemma rMatrixConj_leg23_eq (𝓡 : (H ⊗[R] H)ˣ) :
     PaperLib.AlgHom.leg23 H (rMatrixConjAlgEquiv R 𝓡).toAlgHom =
     conjAlgHom R
@@ -446,6 +473,7 @@ private lemma rMatrixConj_leg23_eq (𝓡 : (H ⊗[R] H)ˣ) :
           a (𝓡 : H ⊗[R] H)).symm).symm)
     ((PaperLib.AlgHom.leg23_comp_include23 _).trans
       (conjAlgHom_intertwine 𝓡 (include23 H (R := R) (B := H) (C := H))).symm)
+
 private lemma rMatrixConj_leg13_eq (𝓡 : (H ⊗[R] H)ˣ) :
     PaperLib.AlgHom.leg13 H (rMatrixConjAlgEquiv R 𝓡).toAlgHom =
     conjAlgHom R (Units.map (include13 H (R := R)).toMonoidHom 𝓡) :=
@@ -464,6 +492,7 @@ theorem isYangBaxter_rMatrixConjAlgEquiv :
   rw [PaperLib.AlgHom.isYangBaxter_iff, rMatrixConj_leg12_eq, rMatrixConj_leg13_eq,
     rMatrixConj_leg23_eq, conjAlgHom_comp, conjAlgHom_comp, conjAlgHom_comp, conjAlgHom_comp,
     include12Units_mul_include13Units_mul_include23Units 𝓡]
+
 /-- Flip composed with $\mathrm{Ad}(\mathcal{R})$ satisfies the algebraic braid equation. -/
 theorem isBraided_comm_comp_rMatrixConjAlgEquiv :
     PaperLib.AlgHom.IsBraided ((Algebra.TensorProduct.comm R H H).toAlgHom.comp
@@ -479,6 +508,7 @@ private def drinfeldTripleMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfA
     H ⊗[R] (H ⊗[R] H) →ₗ[R] H := (LinearMap.mul' R H).comp ((TensorProduct.comm R H H).toLinearMap
   ∘ₗ TensorProduct.map (drinfeldElemMap R H) (antipode R ∘ₗ antipode R)
   ∘ₗ (TensorProduct.assoc R H H H).symm.toLinearMap)
+
 private def drinfeldInvTripleMap (R H : Type*) [CommSemiring R] [Semiring H] [HopfAlgebra R H] :
     H ⊗[R] (H ⊗[R] H) →ₗ[R] H := (LinearMap.mul' R H).comp
   ((TensorProduct.map LinearMap.id (drinfeldElemMap R H)).comp
@@ -489,6 +519,7 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
 private lemma drinfeldTripleMap_tmul (x y z : H) :
     drinfeldTripleMap R H (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = antipode R (antipode R z) * (antipode R y * x) :=
   rfl
+
 private lemma drinfeldInvTripleMap_tmul (x y z : H) :
     drinfeldInvTripleMap R H (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = y * (antipode R z * x) := rfl
 variable (𝓡 : (H ⊗[R] H)ˣ) [IsUniversalRMatrix R 𝓡]
@@ -638,17 +669,21 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
 /-- Equational unfolding of `HopfAlgebra.drinfeldUnit`. -/
 theorem drinfeldUnit_def : drinfeldUnit R 𝓡 = ⟨drinfeldElem R 𝓡, drinfeldInvElem R 𝓡,
     drinfeldElem_mul_drinfeldInvElem 𝓡, drinfeldInvElem_mul_drinfeldElem 𝓡⟩ := rfl
+
 /-- Underlying value of `HopfAlgebra.drinfeldUnit`. -/
 @[simp, grind =] theorem val_drinfeldUnit : (drinfeldUnit R 𝓡 : H) = drinfeldElem R 𝓡 := rfl
+
 /-- Underlying value of `(HopfAlgebra.drinfeldUnit R 𝓡)⁻¹`. -/
 @[simp, grind =] theorem val_inv_drinfeldUnit :
     (↑(drinfeldUnit R 𝓡)⁻¹ : H) = drinfeldInvElem R 𝓡 := rfl
+
 /-- The square of the antipode fixes $u(\mathcal{R})$: $S^2(u(\mathcal{R})) = u(\mathcal{R})$. -/
 @[simp] theorem antipode_antipode_drinfeldElem :
     antipode R (antipode R (drinfeldElem R 𝓡)) = drinfeldElem R 𝓡 := by
   rw [← mul_one (antipode R (antipode R (drinfeldElem R 𝓡))),
     ← drinfeldElem_mul_drinfeldInvElem 𝓡, ← mul_assoc, antipode_antipode_mul_drinfeldElem,
     mul_assoc, drinfeldElem_mul_drinfeldInvElem, mul_one]
+
 /-- The counit evaluates to $1$ on $u(\mathcal{R})$. -/
 @[simp] theorem counit_drinfeldElem : counit (R := R) (drinfeldElem R 𝓡) = 1 := by
   have hc (z : H ⊗[R] H) : counit (R := R) (drinfeldElemMap R H z) =
@@ -658,10 +693,12 @@ theorem drinfeldUnit_def : drinfeldUnit R 𝓡 = ⟨drinfeldElem R 𝓡, drinfel
         LinearMap.rTensor_tmul, TensorProduct.lid_tmul, map_smul, smul_eq_mul, mul_comm])
       fun _ _ hx hy ↦ by simp only [map_add, hx, hy]
   rw [drinfeldElem_def, hc, lid_counit_rTensor, Bialgebra.counit_one]
+
 /-- The counit evaluates to $1$ on $v(\mathcal{R})$. -/
 @[simp] theorem counit_drinfeldInvElem : counit (R := R) (drinfeldInvElem R 𝓡) = 1 := by
   simpa only [Bialgebra.counit_mul, counit_drinfeldElem, mul_one, Bialgebra.counit_one] using
     congrArg (counit (R := R)) (drinfeldInvElem_mul_drinfeldElem (R := R) 𝓡)
+
 /-- Drinfeld's inner-automorphism formula: $S^2(h) = u(\mathcal{R})\,h\,u(\mathcal{R})^{-1}$. -/
 theorem antipode_antipode_eq_conj_drinfeldUnit (h : H) :
     antipode R (antipode R h) = (drinfeldUnit R 𝓡 : H) * h * (↑(drinfeldUnit R 𝓡)⁻¹ : H) := by
@@ -684,9 +721,11 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
 /-- The Drinfeld element of the trivial unit $1 \in (H \otimes_R H)^\times$ is $1_H$. -/
 @[simp, grind =] theorem drinfeldElem_one : drinfeldElem R (1 : (H ⊗[R] H)ˣ) = 1 := by
   change drinfeldElemMap R H (1 ⊗ₜ[R] 1) = 1; simp
+
 /-- The companion Drinfeld element of the trivial unit $1 \in (H \otimes_R H)^\times$ is $1_H$. -/
 @[simp, grind =] theorem drinfeldInvElem_one : drinfeldInvElem R (1 : (H ⊗[R] H)ˣ) = 1 := by
   change drinfeldInvElemMap R H (1 ⊗ₜ[R] 1) = 1; simp
+
 /-- Every cocommutative $R$-Hopf algebra carries the triangular $R$-matrix $1 \otimes 1$. -/
 instance instIsTriangularRMatrixOne [Coalgebra.IsCocomm R H] :
     IsTriangularRMatrix R (1 : (H ⊗[R] H)ˣ) where
@@ -696,6 +735,7 @@ instance instIsTriangularRMatrixOne [Coalgebra.IsCocomm R H] :
   assoc_comul_rTensor := by simp [Units.val_one, Algebra.TensorProduct.one_def]
   comul_lTensor := by simp [Units.val_one, Algebra.TensorProduct.one_def]
   comm_mul_self := by simp [Units.val_one]
+
 /-- Every cocommutative $R$-Hopf algebra carries the trivial universal $R$-matrix $1 \otimes 1$. -/
 theorem isUniversalRMatrix_one [Coalgebra.IsCocomm R H] :
     IsUniversalRMatrix R (1 : (H ⊗[R] H)ˣ) := inferInstance
@@ -709,6 +749,7 @@ private lemma invFour_mul_self {g₁ g₂ : H} (hsq₁ : g₁ * g₁ = 1) (hsq�
   simp only [add_mul, mul_add, sub_mul, mul_sub, Algebra.TensorProduct.tmul_mul_tmul,
     one_mul, mul_one, hsq₁, hsq₂, Algebra.TensorProduct.one_def]
   rw [show (4 : R) = 1 + 1 + 1 + 1 by norm_num]; simp only [add_smul, one_smul]; abel
+
 private lemma invFour_hexagons [Invertible (2 : R)] {g₁ g₂ : H}
     (hg₁ : comul (R := R) g₁ = g₁ ⊗ₜ[R] g₁) (hg₂ : comul (R := R) g₂ = g₂ ⊗ₜ[R] g₂)
     (hsq₁ : g₁ * g₁ = 1) (hsq₂ : g₂ * g₂ = 1) :
@@ -772,6 +813,7 @@ theorem not_isUniversalRMatrix_one [Nontrivial R] :
     ¬ IsUniversalRMatrix R (1 : (SweedlerFour R ⊗[R] SweedlerFour R)ˣ) := by
   intro h; have hx := h.comm_comul_mul (x : SweedlerFour R)
   rw [Units.val_one, mul_one, one_mul] at hx; exact comm_comul_x_ne_comul_x hx
+
 /-- Negative witness: $1 \otimes 1$ is not a universal $R$-matrix on $H_4(\mathbb{Q})$. -/
 theorem not_isUniversalRMatrix_one_rat :
     ¬ IsUniversalRMatrix ℚ (1 : (SweedlerFour ℚ ⊗[ℚ] SweedlerFour ℚ)ˣ) :=
@@ -783,6 +825,7 @@ variable [Invertible (2 : R)]
     (universalRMatrix R : SweedlerFour R ⊗[R] SweedlerFour R) =
     ⅟(2 : R) • ((1 : SweedlerFour R) ⊗ₜ[R] 1 + 1 ⊗ₜ[R] (g : SweedlerFour R) +
       (g : SweedlerFour R) ⊗ₜ[R] 1 - (g : SweedlerFour R) ⊗ₜ[R] g) := rfl
+
 /-- Underlying tensor value of `(HopfAlgebra.SweedlerFour.universalRMatrix R)⁻¹`. -/
 @[simp, grind =] theorem val_inv_universalRMatrix :
     (↑(universalRMatrix R)⁻¹ : SweedlerFour R ⊗[R] SweedlerFour R) =
@@ -836,6 +879,7 @@ instance instIsTriangularRMatrixUniversalRMatrix :
 /-- `HopfAlgebra.SweedlerFour.universalRMatrix R` is a universal $R$-matrix on $H_4(R)$. -/
 theorem isUniversalRMatrix_universalRMatrix :
     IsUniversalRMatrix R (universalRMatrix R) := inferInstance
+
 /-- Over any nontrivial commutative ring $R$ with $2 \in R^\times$, Sweedler's universal $R$-matrix
 is non-trivial: $(\mathcal{R}_0 : H_4(R) \otimes_R H_4(R)) \neq 1$. -/
 theorem universalRMatrix_val_ne_one [Nontrivial R] :
@@ -848,9 +892,11 @@ theorem universalRMatrix_val_ne_one [Nontrivial R] :
     one_c1, one_cg, g_c1, g_cg, smul_eq_mul, mul_zero, mul_one, add_zero, zero_add, sub_zero] at hφ
   have h2 := congrArg (· * (2 : R)) hφ
   simp only [invOf_mul_self, zero_mul] at h2; exact one_ne_zero h2
+
 /-- Unit-inequality form of `HopfAlgebra.SweedlerFour.universalRMatrix_val_ne_one`. -/
 theorem universalRMatrix_ne_one [Nontrivial R] : universalRMatrix R ≠ 1 :=
   fun h ↦ universalRMatrix_val_ne_one (congrArg Units.val h)
+
 /-- The Drinfeld element of `HopfAlgebra.SweedlerFour.universalRMatrix R` is $g \in H_4(R)$. -/
 @[simp, grind =] theorem drinfeldElem_universalRMatrix :
     drinfeldElem R (universalRMatrix R) = (g : SweedlerFour R) := by
@@ -865,12 +911,19 @@ end SweedlerFour
 
 section SeparationWitness
 private abbrev V4 := Multiplicative (ZMod 2 × ZMod 2)
+
 private abbrev HV4 := MonoidAlgebra ℚ V4
+
 private noncomputable def v4g : HV4 := MonoidAlgebra.of ℚ V4 (Multiplicative.ofAdd (1, 0))
+
 private noncomputable def v4h : HV4 := MonoidAlgebra.of ℚ V4 (Multiplicative.ofAdd (0, 1))
+
 private lemma v4g_mul_self : v4g * v4g = 1 := by simp only [v4g, ← map_mul, ← ofAdd_add]; rfl
+
 private lemma v4h_mul_self : v4h * v4h = 1 := by simp only [v4h, ← map_mul, ← ofAdd_add]; rfl
+
 private def zmod2Sign (x : ZMod 2) : ℚ := if x = 0 then 1 else -1
+
 private lemma zmod2Sign_add (x y : ZMod 2) : zmod2Sign (x + y) = zmod2Sign x * zmod2Sign y := by
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide

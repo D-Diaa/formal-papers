@@ -61,19 +61,23 @@ variable {E V : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 def iterCoordDerivList : List (Fin (Module.finrank ℝ E)) → (E → V) → (E → V)
   | [], u => u
   | i :: is, u => fun x ↦ lineDeriv ℝ (iterCoordDerivList is u) x (stdOrthonormalBasis ℝ E i)
+
 /-- Base case of `iterCoordDerivList` on the empty list. -/
 @[simp, grind =] theorem iterCoordDerivList_nil (u : E → V) :
     iterCoordDerivList ([] : List _) u = u := by conv_lhs => unfold iterCoordDerivList
+
 /-- Recursive step of `iterCoordDerivList` on `i :: is`. -/
 @[simp, grind =] theorem iterCoordDerivList_cons (i : Fin (Module.finrank ℝ E))
     (is : List (Fin (Module.finrank ℝ E))) (u : E → V) : iterCoordDerivList (i :: is) u =
       fun x ↦ lineDeriv ℝ (iterCoordDerivList is u) x (stdOrthonormalBasis ℝ E i) := by
   conv_lhs => unfold iterCoordDerivList
+
 omit [FiniteDimensional ℝ E] in
 private theorem lineDeriv_eventuallyEq_on_open {U : Set E} (hU : IsOpen U) {f g : E → V}
     (hfg : ∀ y ∈ U, f y = g y) {x : E} (hx : x ∈ U) (v : E) :
     lineDeriv ℝ f x v = lineDeriv ℝ g x v :=
   Filter.EventuallyEq.lineDeriv_eq (Filter.eventuallyEq_of_mem (hU.mem_nhds hx) hfg)
+
 /-- `iterCoordDerivList l u` is `C^m` on open `U` whenever `u` is `C^{m + l.length}` on `U`. -/
 theorem contDiffOn_iterCoordDerivList {U : Set E} {l : List (Fin (Module.finrank ℝ E))}
     {m : ℕ∞ω} {u : E → V} (hu : ContDiffOn ℝ (m + l.length) u U) (hU : IsOpen U) :
@@ -85,6 +89,7 @@ theorem contDiffOn_iterCoordDerivList {U : Set E} {l : List (Fin (Module.finrank
     rw [iterCoordDerivList_cons]; exact ((hf.fderiv_of_isOpen hU le_rfl).clm_apply
       contDiffOn_const).congr fun _ hx ↦ ((hf.differentiableOn (by simp)).differentiableAt
       (hU.mem_nhds hx)).lineDeriv_eq_fderiv
+
 /-- `iterCoordDerivList l u` is `C^∞` on an open set `U` whenever `u` is `C^∞` on `U`. -/
 theorem contDiffOn_iterCoordDerivList_infty {U : Set E} {l : List (Fin (Module.finrank ℝ E))}
     {u : E → V} (hu : ContDiffOn ℝ ∞ u U) (hU : IsOpen U) :
@@ -106,6 +111,7 @@ private theorem differentiableAt_iterCoordDerivList {U : Set E} (hU : IsOpen U)
     {x : E} (hx : x ∈ U) : DifferentiableAt ℝ (iterCoordDerivList l u) x :=
   ((contDiffOn_iterCoordDerivList (m := 1) hu hU).differentiableOn one_ne_zero).differentiableAt
     (hU.mem_nhds hx)
+
 /-- `iterCoordDerivList` commutes with constant scalar multiplication. -/
 theorem iterCoordDerivList_smul (c : ℝ) (l : List (Fin (Module.finrank ℝ E))) (u : E → V) :
     iterCoordDerivList l (c • u) = c • iterCoordDerivList l u := by
@@ -114,10 +120,12 @@ theorem iterCoordDerivList_smul (c : ℝ) (l : List (Fin (Module.finrank ℝ E))
   | cons i is ih =>
     ext x; simp only [iterCoordDerivList_cons, ih, Pi.smul_apply]; exact deriv_const_smul_field c
       fun t : ℝ ↦ iterCoordDerivList is u (x + t • stdOrthonormalBasis ℝ E i)
+
 /-- `iterCoordDerivList` commutes with pointwise negation. -/
 theorem iterCoordDerivList_neg (l : List (Fin (Module.finrank ℝ E))) (u : E → V) :
     iterCoordDerivList l (-u) = -iterCoordDerivList l u := by
   rw [← neg_one_smul ℝ u, iterCoordDerivList_smul, neg_one_smul]
+
 /-- `iterCoordDerivList` is additive on `C^{l.length}` functions on an open set. -/
 theorem iterCoordDerivList_add {U : Set E} (hU : IsOpen U) {l : List (Fin (Module.finrank ℝ E))}
     {u₁ u₂ : E → V} (h₁ : ContDiffOn ℝ l.length u₁ U) (h₂ : ContDiffOn ℝ l.length u₂ U)
@@ -133,6 +141,7 @@ theorem iterCoordDerivList_add {U : Set E} (hU : IsOpen U) {l : List (Fin (Modul
     rw [iterCoordDerivList_cons]; dsimp only
     rw [lineDeriv_eventuallyEq_on_open hU heq hx, (hd₁.add hd₂).lineDeriv_eq_fderiv, fderiv_add
       hd₁ hd₂, add_apply, ← hd₁.lineDeriv_eq_fderiv, ← hd₂.lineDeriv_eq_fderiv]; rfl
+
 /-- `iterCoordDerivList` preserves differences of `C^{l.length}` functions on an open set. -/
 theorem iterCoordDerivList_sub {U : Set E} (hU : IsOpen U) {l : List (Fin (Module.finrank ℝ E))}
     {u₁ u₂ : E → V} (h₁ : ContDiffOn ℝ l.length u₁ U) (h₂ : ContDiffOn ℝ l.length u₂ U)
@@ -140,6 +149,7 @@ theorem iterCoordDerivList_sub {U : Set E} (hU : IsOpen U) {l : List (Fin (Modul
       iterCoordDerivList l u₁ x - iterCoordDerivList l u₂ x := by
   have h₂' : ContDiffOn ℝ l.length (-u₂) U := h₂.neg; rw [sub_eq_add_neg,
     iterCoordDerivList_add hU h₁ h₂' hx, iterCoordDerivList_neg, Pi.neg_apply, ← sub_eq_add_neg]
+
 /-- `iterCoordDerivList` commutes with continuous linear maps on `C^{l.length}` functions. -/
 theorem iterCoordDerivList_clm (L : V →L[ℝ] V') {U : Set E} (hU : IsOpen U)
     {l : List (Fin (Module.finrank ℝ E))} {u : E → V} (hu : ContDiffOn ℝ l.length u U)
@@ -154,6 +164,7 @@ theorem iterCoordDerivList_clm (L : V →L[ℝ] V') {U : Set E} (hU : IsOpen U)
     have hcomp := L.hasFDerivAt.comp x hd.hasFDerivAt; rw [iterCoordDerivList_cons]; dsimp only
     rw [lineDeriv_eventuallyEq_on_open hU heq hx, hcomp.differentiableAt.lineDeriv_eq_fderiv,
       hcomp.fderiv, ContinuousLinearMap.comp_apply, ← hd.lineDeriv_eq_fderiv]; rfl
+
 omit [FiniteDimensional ℝ E] in
 private theorem lineDeriv_comm_of_contDiffOn_two {U : Set E} (hU : IsOpen U) {f : E → V}
     (hf : ContDiffOn ℝ 2 f U) {x : E} (hx : x ∈ U) (v w : E) : lineDeriv ℝ (fun y ↦
@@ -169,6 +180,7 @@ private theorem lineDeriv_comm_of_contDiffOn_two {U : Set E} (hU : IsOpen U) {f 
     rw [hcomp.differentiableAt.lineDeriv_eq_fderiv, hcomp.fderiv]; rfl
   rw [hf_snd v w, hf_snd w v]
   exact ((hf.contDiffAt (hU.mem_nhds hx)).isSymmSndFDerivAt (by simp)).eq w v
+
 /-- `iterCoordDerivList` is invariant under list permutations on `C^{l.length}` functions. -/
 theorem iterCoordDerivList_perm {U : Set E} (hU : IsOpen U)
     {l₁ l₂ : List (Fin (Module.finrank ℝ E))} (hperm : l₁.Perm l₂)
@@ -186,6 +198,7 @@ theorem iterCoordDerivList_perm {U : Set E} (hU : IsOpen U)
     exact lineDeriv_comm_of_contDiffOn_two hU (contDiffOn_iterCoordDerivList hu2 hU) hx _ _
   | @trans _ _ _ h₁₂ _ ih₁₂ ih₂₃ =>
     intro _ hx; exact (ih₁₂ hu hx).trans (ih₂₃ (h₁₂.length_eq ▸ hu) hx)
+
 /-- Commutation of `iterCoordDerivList` with `firstOrderApply A` on `C^{l.length + 1}` maps. -/
 theorem iterCoordDerivList_firstOrderApply (A : E →L[ℝ] (V →L[ℝ] W)) {U : Set E} (hU : IsOpen U)
     {l : List (Fin (Module.finrank ℝ E))} {u : E → V} (hu : ContDiffOn ℝ (l.length + 1) u U)
@@ -278,9 +291,11 @@ section NullstellensatzFactorization
 private theorem complexification_sum_re {M ι : Type*} [AddCommGroup M] (s : Finset ι)
     (f : ι → Complexification M) : (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := map_sum
   ({ toFun := Complexification.re, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } : _ →+ M) f s
+
 private theorem complexification_sum_im {M ι : Type*} [AddCommGroup M] (s : Finset ι)
     (f : ι → Complexification M) : (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := map_sum
   ({ toFun := Complexification.im, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } : _ →+ M) f s
+
 private theorem sum_smul_ofReal_eq_zero {ι M : Type*} [Fintype ι] [AddCommGroup M] [Module ℝ M]
     (b : Module.Basis ι ℝ M) {c : ι → ℂ} (h : ∑ j, c j • Complexification.ofReal (b j) = 0) :
     c = 0 := funext fun j ↦ Complex.ext
@@ -288,6 +303,7 @@ private theorem sum_smul_ofReal_eq_zero {ι M : Type*} [Fintype ι] [AddCommGrou
     (by simpa [complexification_sum_re] using congrArg Complexification.re h) j)
   (Fintype.linearIndependent_iff.mp b.linearIndependent _
     (by simpa [complexification_sum_im] using congrArg Complexification.im h) j)
+
 private def symbolMatrix {E V W : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] (A : E →L[ℝ] (V →L[ℝ] W)) :
@@ -296,6 +312,7 @@ private def symbolMatrix {E V W : Type*} [NormedAddCommGroup E] [InnerProductSpa
   ∑ i, (MvPolynomial.X i : MvPolynomial (Fin (Module.finrank ℝ E)) ℝ) • (LinearMap.toMatrix
     (Module.finBasis ℝ V) (Module.finBasis ℝ W) (A (stdOrthonormalBasis ℝ E i)).toLinearMap).map
     MvPolynomial.C
+
 private theorem exists_pow_mem_minorIdeal_of_isCEllipticSymbol {E V W : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
@@ -346,18 +363,23 @@ private theorem exists_pow_mem_minorIdeal_of_isCEllipticSymbol {E V W : Type*}
   rw [← MvPolynomial.vanishingIdeal_zeroLocus_eq_radical (k := ℝ) (K := ℂ),
     MvPolynomial.mem_vanishingIdeal_iff]; intro z hz
   obtain rfl := Set.mem_singleton_iff.mp (hzeroLocus hz); simp
+
 private theorem finsupp_sum_apply_nat {d ι : Type*} (s : Finset ι) (f : ι → d →₀ ℕ) (i : d) :
     (∑ m ∈ s, f m) i = ∑ m ∈ s, f m i := map_sum (Finsupp.applyAddHom i : (d →₀ ℕ) →+ ℕ) f s
+
 private def tupleFinsupp {d l : ℕ} (g : Fin l → Fin d) : Fin d →₀ ℕ := ∑ m, Finsupp.single (g m) 1
+
 private theorem tupleFinsupp_apply {d l : ℕ} (g : Fin l → Fin d) (i : Fin d) :
     tupleFinsupp g i = (List.ofFn g).count i := by
   classical
   simp only [tupleFinsupp, finsupp_sum_apply_nat, List.count_ofFn, Finset.card_filter]
   exact Finset.sum_congr rfl fun m _ ↦ by by_cases h : g m = i <;> simp [h]
+
 private theorem tupleFinsupp_degree {d l : ℕ} (g : Fin l → Fin d) :
     (tupleFinsupp g).degree = l := by
   simp only [tupleFinsupp, Finsupp.degree_eq_sum, finsupp_sum_apply_nat]
   rw [Finset.sum_comm]; simp
+
 private theorem prod_X_eq_monomial_tupleFinsupp {d l : ℕ} (g : Fin l → Fin d) :
     (∏ m : Fin l, (MvPolynomial.X (g m) : MvPolynomial (Fin d) ℝ)) =
       MvPolynomial.monomial (tupleFinsupp g) (1 : ℝ) := by
@@ -365,11 +387,14 @@ private theorem prod_X_eq_monomial_tupleFinsupp {d l : ℕ} (g : Fin l → Fin d
   | empty => simp
   | @insert _ _ ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, MvPolynomial.X,
       MvPolynomial.monomial_mul_monomial, mul_one]
+
 private def repList {d : ℕ} (γ : Fin d →₀ ℕ) : List (Fin d) :=
   ((List.finRange d).map fun i ↦ List.replicate (γ i) i).flatten
+
 private theorem repList_length {d : ℕ} (γ : Fin d →₀ ℕ) : (repList γ).length = γ.degree := by
   simp only [repList, List.length_flatten, List.map_map, Function.comp_def, List.length_replicate,
     Finsupp.degree_eq_sum]; rw [← List.ofFn_eq_map, List.sum_ofFn]
+
 private theorem repList_count {d : ℕ} (γ : Fin d →₀ ℕ) (i : Fin d) :
     (repList γ).count i = γ i := by
   have hgen (L : List (Fin d)) (hL : L.Nodup) : ((L.map fun j ↦
@@ -381,15 +406,19 @@ private theorem repList_count {d : ℕ} (γ : Fin d →₀ ℕ) (i : Fin d) :
         List.count_append, List.count_replicate, ih ht]
       by_cases hia : i = a <;> [subst hia; skip] <;> simp [*, Ne.symm]
   rw [repList, hgen _ (List.nodup_finRange d)]; simp
+
 private def repFun {d l : ℕ} (γ : Fin d →₀ ℕ) (hγ : γ.degree = l) : Fin l → Fin d :=
   fun m ↦ (repList γ)[m.1]'(by rw [repList_length, hγ]; exact m.isLt)
+
 private theorem tupleFinsupp_repFun {d l : ℕ} (γ : Fin d →₀ ℕ) (hγ : γ.degree = l) :
     tupleFinsupp (repFun γ hγ) = γ := by
   ext i; have hof : List.ofFn (repFun γ hγ) = repList γ :=
     List.ext_getElem (by rw [List.length_ofFn, repList_length, hγ]) fun _ _ _ ↦ by simp [repFun]
   rw [tupleFinsupp_apply, hof, repList_count]
+
 private def homoTupleCoeff {d l : ℕ} (p : MvPolynomial (Fin d) ℝ) (g : Fin l → Fin d) : ℝ :=
   if g = repFun (tupleFinsupp g) (tupleFinsupp_degree g) then p.coeff (tupleFinsupp g) else 0
+
 private theorem isHomogeneous_eq_sum_tuples {d l : ℕ} {p : MvPolynomial (Fin d) ℝ}
     (hp : p.IsHomogeneous l) : p = ∑ g : Fin l → Fin d, MvPolynomial.C (homoTupleCoeff p g) *
       ∏ m : Fin l, (MvPolynomial.X (g m) : MvPolynomial (Fin d) ℝ) := by
@@ -415,6 +444,7 @@ private theorem isHomogeneous_eq_sum_tuples {d l : ℕ} {p : MvPolynomial (Fin d
     (fun _ _ _ _ h ↦ by have := congrArg tupleFinsupp h; rwa [tupleFinsupp_repFun,
       tupleFinsupp_repFun] at this) (fun g hg ↦ ⟨tupleFinsupp g, (Finset.mem_filter.mp hg).2.2,
       (Finset.mem_filter.mp hg).2.1.symm⟩) (fun γ _ ↦ by rw [tupleFinsupp_repFun])
+
 private def evalPolyDiff {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (φ : E → ℝ) (x : E) :
     MvPolynomial (Fin (Module.finrank ℝ E)) ℝ →+ ℝ where
@@ -429,10 +459,12 @@ private def evalPolyDiff {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
       MvPolynomial.support_add, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [← MvPolynomial.lcoeff_apply, map_add, add_mul]
+
 private theorem evalPolyDiff_monomial {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (φ : E → ℝ) (x : E) (γ : Fin (Module.finrank ℝ E) →₀ ℕ) (c : ℝ) :
     evalPolyDiff φ x (MvPolynomial.monomial γ c) = c * iterCoordDerivList (repList γ) φ x := by
   by_cases hc : c = 0 <;> simp [evalPolyDiff, MvPolynomial.support_monomial, hc]
+
 private theorem matrix_left_inv_homogeneous {d N k l : ℕ}
     (M_mv : Matrix (Fin k) (Fin N) (MvPolynomial (Fin d) ℝ))
     (hM_hom : ∀ r s, (M_mv r s).IsHomogeneous 1) {α : Fin d →₀ ℕ} (hα : α.degree = l + 1)

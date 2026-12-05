@@ -50,8 +50,10 @@ variable {V V' : Type*}
 
 /-- A simple graph `G` is *bridgeless* if none of its edges is a bridge of `G`. -/
 def IsBridgeless (G : SimpleGraph V) : Prop := ∀ e ∈ G.edgeSet, ¬ G.IsBridge e
+
 theorem isBridgeless_def (G : SimpleGraph V) :
     G.IsBridgeless = ∀ e ∈ G.edgeSet, ¬ G.IsBridge e := by rfl
+
 @[simp, grind =] theorem isBridgeless_iff {G : SimpleGraph V} :
     G.IsBridgeless ↔ ∀ e ∈ G.edgeSet, ¬ G.IsBridge e := by rfl
 
@@ -146,8 +148,10 @@ variable {V : Type*}
 are disjoint, cover `V`, and satisfy `#B = #W`. -/
 def IsExactBisection (B W : Finset V) : Prop :=
   Disjoint B W ∧ (∀ v : V, v ∈ B ∨ v ∈ W) ∧ #B = #W
+
 theorem isExactBisection_def (B W : Finset V) :
     IsExactBisection B W = (Disjoint B W ∧ (∀ v : V, v ∈ B ∨ v ∈ W) ∧ #B = #W) := by rfl
+
 @[simp, grind =] theorem isExactBisection_iff {B W : Finset V} :
     IsExactBisection B W ↔ Disjoint B W ∧ (∀ v : V, v ∈ B ∨ v ∈ W) ∧ #B = #W := by rfl
 
@@ -203,9 +207,11 @@ variable {V V' : Type*}
 if every connected component `C` of `G.induce S` is finite and satisfies `Nat.card C ≤ k`. -/
 def HasComponentCardLe (G : SimpleGraph V) (k : ℕ) (S : Set V) : Prop :=
   ∀ C : (G.induce S).ConnectedComponent, Finite C ∧ Nat.card C ≤ k
+
 theorem hasComponentCardLe_def (G : SimpleGraph V) (k : ℕ) (S : Set V) :
     G.HasComponentCardLe k S =
       ∀ C : (G.induce S).ConnectedComponent, Finite C ∧ Nat.card C ≤ k := by rfl
+
 @[simp, grind =] theorem hasComponentCardLe_iff {G : SimpleGraph V} {k : ℕ} {S : Set V} :
     G.HasComponentCardLe k S ↔
       ∀ C : (G.induce S).ConnectedComponent, Finite C ∧ Nat.card C ≤ k := by rfl
@@ -268,9 +274,11 @@ theorem hasComponentCardLe_two_iff {G : SimpleGraph V} {S : Set V} :
 bisection of `V` and both `G.induce B` and `G.induce W` have components of size at most `k`. -/
 def IsKBisection (G : SimpleGraph V) (k : ℕ) (B W : Finset V) : Prop :=
   IsExactBisection B W ∧ G.HasComponentCardLe k (B : Set V) ∧ G.HasComponentCardLe k (W : Set V)
+
 theorem isKBisection_def (G : SimpleGraph V) (k : ℕ) (B W : Finset V) :
     G.IsKBisection k B W = (IsExactBisection B W ∧
       G.HasComponentCardLe k (B : Set V) ∧ G.HasComponentCardLe k (W : Set V)) := by rfl
+
 @[simp, grind =] theorem isKBisection_iff {G : SimpleGraph V} {k : ℕ} {B W : Finset V} :
     G.IsKBisection k B W ↔ IsExactBisection B W ∧
       G.HasComponentCardLe k (B : Set V) ∧ G.HasComponentCardLe k (W : Set V) := by rfl
@@ -326,8 +334,10 @@ theorem Iso.isKBisection_iff {G : SimpleGraph V} {H : SimpleGraph V'} (e : G ≃
 
 /-- A simple graph `G` *admits a `k`-bisection* if there is a `k`-bisection `(B, W)` of `G`. -/
 def HasKBisection (G : SimpleGraph V) (k : ℕ) : Prop := ∃ B W : Finset V, G.IsKBisection k B W
+
 theorem hasKBisection_def (G : SimpleGraph V) (k : ℕ) :
     G.HasKBisection k = ∃ B W : Finset V, G.IsKBisection k B W := by rfl
+
 @[simp, grind =] theorem hasKBisection_iff {G : SimpleGraph V} {k : ℕ} :
     G.HasKBisection k ↔ ∃ B W : Finset V, G.IsKBisection k B W := by rfl
 
@@ -347,9 +357,11 @@ theorem Iso.hasKBisection_iff {G : SimpleGraph V} {H : SimpleGraph V'} (e : G �
 color classes have equal cardinality. -/
 def IsBalancedColoring [Fintype V] (c : V → Bool) : Prop :=
   #(Finset.univ.filter fun v ↦ c v = true) = #(Finset.univ.filter fun v ↦ c v = false)
+
 theorem isBalancedColoring_def [Fintype V] (c : V → Bool) :
     IsBalancedColoring c = (#(Finset.univ.filter fun v ↦ c v = true) =
       #(Finset.univ.filter fun v ↦ c v = false)) := by rfl
+
 @[simp, grind =] theorem isBalancedColoring_iff [Fintype V] {c : V → Bool} :
     IsBalancedColoring c ↔ #(Finset.univ.filter fun v ↦ c v = true) =
       #(Finset.univ.filter fun v ↦ c v = false) := by rfl
@@ -358,9 +370,11 @@ theorem isBalancedColoring_def [Fintype V] (c : V → Bool) :
 connected component in either color class is finite of cardinality at most `k`. -/
 def IsMonochromaticBounded (G : SimpleGraph V) (k : ℕ) (c : V → Bool) : Prop :=
   G.HasComponentCardLe k {v | c v = true} ∧ G.HasComponentCardLe k {v | c v = false}
+
 theorem isMonochromaticBounded_def (G : SimpleGraph V) (k : ℕ) (c : V → Bool) :
     G.IsMonochromaticBounded k c = (G.HasComponentCardLe k {v | c v = true} ∧
       G.HasComponentCardLe k {v | c v = false}) := by rfl
+
 @[simp, grind =] theorem isMonochromaticBounded_iff {G : SimpleGraph V} {k : ℕ} {c : V → Bool} :
     G.IsMonochromaticBounded k c ↔
       G.HasComponentCardLe k {v | c v = true} ∧ G.HasComponentCardLe k {v | c v = false} := by rfl

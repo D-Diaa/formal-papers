@@ -12,12 +12,17 @@ public import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.Tactic
 
 /-!
-# Thorne's Adequacy Criterion and the Guralnick-Herzig-Taylor-Thorne Bound
+# Thorne's Adequacy Criterion and Monomial-Subgroup Adequacy
 
-Adequate subgroups of `GL_n(k)`, spectral-projector separation on `M_n(k)` and `sl_n(k)`, first
-group cohomology `H¹(H, k)` and `H¹(H, ad)`, Maschke coboundary averaging, and the `ℓ ≥ 2(n + 1)`
-adequacy criterion following J. Thorne (*J. Inst. Math. Jussieu* **11**, 2012, 855–920, Sec. 2)
+Adequate subgroups of `GL_n(k)`, spectral-projector separation on `M_n(k)`, first group cohomology
+`H¹(H, k)` and `H¹(H, ad)`, Maschke coboundary averaging, and adequacy of the coprime-order
+monomial Weyl-torus subgroup `monomialSubgroup n (ZMod l)` under the GHTT prime bound
+`ℓ ≥ 2(n + 1)` (together with non-regular semisimple spanning and hypothesis-sharpness
+counterexamples), inspired by J. Thorne (*J. Inst. Math. Jussieu* **11**, 2012, 855–920, Sec. 2)
 and R. Guralnick, F. Herzig, R. Taylor, and J. Thorne (*ibid.*, 907–920, Appendix Thm. 9).
+
+Note: Full GHTT Theorem 9 for arbitrary irreducible subgroups `H ≤ GL_n(k)` is not formalized here;
+the `ℓ ≥ 2(n + 1)` adequacy result is proved specifically for `monomialSubgroup n (ZMod l)`.
 -/
 
 @[expose] public section
@@ -633,7 +638,7 @@ theorem thorne_projector_separation_iff {n : ℕ} {k : Type*} [Field k] [Decidab
     rw [hψker, Submodule.mem_bot, hX] at himg
     exact htr_ne himg
 
-/-! ### 4. GHTT `ℓ ≥ 2(n + 1)` Adequacy Criterion and Non-Regular Spanning -/
+/-! ### 4. GHTT `ℓ ≥ 2(n + 1)` Bound, Monomial-Subgroup Adequacy, and Non-Regular Spanning -/
 
 /-- Strictly bounded positive naturals `0 < a < l` cast to nonzero elements of `ZMod l`. -/
 theorem zmod_natCast_ne_zero {a l : ℕ} (hpos : 0 < a) (hlt : a < l) :
@@ -1037,7 +1042,8 @@ theorem semisimpleSpan_monomialSubgroup_eq_top {n : ℕ} {k : Type*} [Field k]
   refine Submodule.subset_span ⟨monomialToGL n k ⟨1, d⟩, ⟨⟨1, d⟩, rfl⟩, ?_, rfl⟩
   rw [monomialToGL_diag_eq]
   exact ⟨1, fun m ↦ (d m : k), by simp⟩
-/-- **GHTT Adequacy Theorem (`ℓ ≥ 2(n + 1)`)**: `monomialSubgroup n (ZMod l)` is Thorne-adequate. -/
+/-- Monomial-subgroup adequacy under `IsGhttPrimeBound n l`: `monomialSubgroup n (ZMod l)` is
+adequate, irreducible, has trivial `sl_n`-invariants, and has vanishing `H¹(H, sl_n)`. -/
 theorem ghtt_monomialSubgroup_isAdequate {n l : ℕ} [Fact l.Prime] (hb : IsGhttPrimeBound n l) :
     IsAdequateSubgroup (monomialSubgroup n (ZMod l)) ∧
       IsIrredSubgroup (monomialSubgroup n (ZMod l)) ∧
@@ -1054,7 +1060,8 @@ theorem ghtt_monomialSubgroup_isAdequate {n l : ℕ} [Fact l.Prime] (hb : IsGhtt
   have hadq : IsAdequateSubgroup (monomialSubgroup n (ZMod l)) := ⟨hb.1, hcoh.1, hcoh.2.1, hspan⟩
   have hirr := isAdequate_irred_and_invariants hadq
   exact ⟨hadq, hirr.1, hirr.2.2 harith.2.2.1, hcoh.2.2⟩
-/-- Rank-`3` specialization of GHTT adequacy (`U(3)` / `GL₃(𝔽_l)` for all primes `l ≥ 9`). -/
+/-- Rank-`3` specialization: for every prime `l ≥ 9`, `monomialSubgroup 3 (ZMod l)` is adequate,
+irreducible, and has trivial `sl_3`-invariants. -/
 theorem ghtt_rank3_monomialSubgroup_isAdequate {l : ℕ} [Fact l.Prime] (hl9 : 9 ≤ l) :
     IsAdequateSubgroup (monomialSubgroup 3 (ZMod l)) ∧
       IsIrredSubgroup (monomialSubgroup 3 (ZMod l)) ∧

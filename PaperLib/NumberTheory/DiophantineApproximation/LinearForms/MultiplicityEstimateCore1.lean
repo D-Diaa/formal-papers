@@ -775,7 +775,7 @@ lemma tangentAvoidsHyperplanes_log_of_avoidsProperSubgroups {n : ℕ}
   dsimp only
   rw [← Real.log_zpow, Real.exp_log (by positivity)]
 
-/-! ## Section 5: Purely Algebraic Linear Recurrence Engine and Zero Estimates -/
+/-! ## Section 5: Purely Algebraic Linear Recurrence Engine and Multiplicity Estimate -/
 
 /-- Action of a univariate polynomial `f(X) = ∑ cⱼ Xʲ` on a sequence `u : ℕ → K` by the forward
 shift operator `(f(E) u)(k) = ∑ cⱼ u(k + j)`. -/

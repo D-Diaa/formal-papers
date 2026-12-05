@@ -107,7 +107,9 @@ lemma encodeNat_def (d : HeadDir) :
     d.encodeNat = match d with | .left => 0 | .stay => 1 | .right => 2 := rfl
 
 @[simp, grind =] lemma encodeNat_left : HeadDir.left.encodeNat = 0 := rfl
+
 @[simp, grind =] lemma encodeNat_stay : HeadDir.stay.encodeNat = 1 := rfl
+
 @[simp, grind =] lemma encodeNat_right : HeadDir.right.encodeNat = 2 := rfl
 
 /-- Every encoded head direction is strictly less than $3$. -/
@@ -163,6 +165,7 @@ lemma encodeNat_def {n : ℕ} (q : FinitaryTMState n) :
 
 @[simp, grind =] lemma encodeNat_halt (n : ℕ) :
     (FinitaryTMState.halt : FinitaryTMState n).encodeNat = 0 := rfl
+
 @[simp, grind =] lemma encodeNat_work {n : ℕ} (i : Fin n) :
     (FinitaryTMState.work i).encodeNat = i.1 + 1 := rfl
 
@@ -373,6 +376,7 @@ lemma decodeFinitaryTM_def (n code : ℕ) :
 
 @[simp, grind =] lemma decodeFinitaryTM_initState (n code : ℕ) :
     (decodeFinitaryTM n code).initState = FinitaryTMState.decodeNat n code := rfl
+
 @[simp, grind =] lemma decodeFinitaryTM_trans (n code : ℕ) (i : Fin n) (b : Bool) :
     (decodeFinitaryTM n code).trans i b =
       FinitaryTM.decodeTransEntry n (FinitaryTM.transEntryNat n code i.1 b) := rfl
@@ -468,6 +472,7 @@ lemma equivFinEncodedFinitaryTM_def (n : ℕ) :
 
 @[simp, grind =] lemma equivFinEncodedFinitaryTM_apply {n : ℕ} (M : FinitaryTM n) :
     (equivFinEncodedFinitaryTM n M).1 = encodeFinitaryTM M := rfl
+
 @[simp, grind =] lemma equivFinEncodedFinitaryTM_symm_apply {n : ℕ}
     (c : Fin (numEncodedFinitaryTM n)) :
     (equivFinEncodedFinitaryTM n).symm c = decodeFinitaryTM n c.1 := rfl
@@ -510,9 +515,11 @@ lemma initConfigNat_def (n code : ℕ) :
 
 @[simp, grind =] lemma initConfigNat_state (n code : ℕ) :
     (initConfigNat n code).unpair.1 = code % (n + 1) := by rw [initConfigNat_def, Nat.unpair_pair]
+
 @[simp, grind =] lemma initConfigNat_head (n code : ℕ) :
     (initConfigNat n code).unpair.2.unpair.1 = 0 := by
   rw [initConfigNat_def, Nat.unpair_pair, Nat.unpair_pair]
+
 @[simp, grind =] lemma initConfigNat_tape (n code : ℕ) :
     (initConfigNat n code).unpair.2.unpair.2 = 0 := by
   rw [initConfigNat_def, Nat.unpair_pair, Nat.unpair_pair]
@@ -576,6 +583,7 @@ def evalStepsNat (n code : ℕ) : ℕ → ℕ
 
 @[simp, grind =] lemma evalStepsNat_zero (n code : ℕ) :
     evalStepsNat n code 0 = initConfigNat n code := rfl
+
 @[simp, grind =] lemma evalStepsNat_succ (n code t : ℕ) :
     evalStepsNat n code (t + 1) = evalStepNat n code (evalStepsNat n code t) := rfl
 
@@ -723,6 +731,7 @@ def countBitsBelow (mask : ℕ) : ℕ → ℕ
   | k + 1 => countBitsBelow mask k + if mask.testBit k then 1 else 0
 
 @[simp, grind =] lemma countBitsBelow_zero (mask : ℕ) : countBitsBelow mask 0 = 0 := rfl
+
 @[simp, grind =] lemma countBitsBelow_succ (mask k : ℕ) :
     countBitsBelow mask (k + 1) = countBitsBelow mask k + if mask.testBit k then 1 else 0 := rfl
 
@@ -807,6 +816,7 @@ def maxHaltingScoreBelow (n t : ℕ) : ℕ → ℕ
       (if haltsInStepsNat n m t then scoreAtStepNat n m t else 0)
 
 @[simp, grind =] lemma maxHaltingScoreBelow_zero (n t : ℕ) : maxHaltingScoreBelow n t 0 = 0 := rfl
+
 @[simp, grind =] lemma maxHaltingScoreBelow_succ (n t m : ℕ) :
     maxHaltingScoreBelow n t (m + 1) = max (maxHaltingScoreBelow n t m)
       (if haltsInStepsNat n m t then scoreAtStepNat n m t else 0) := rfl

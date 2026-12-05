@@ -58,6 +58,7 @@ open scoped commutatorElement
 
 private abbrev lcsF (G : Type*) [Group G] :=
   isStronglyCentralFiltration_lowerCentralSeries (G := G)
+
 private abbrev lcs (G : Type*) [Group G] := (⊤ : Subgroup G).lowerCentralSeries
 
 /-! ### 1. Magma Trees in `FreeGroup X` and the Canonical Lie Homomorphism -/
@@ -69,16 +70,20 @@ variable {X : Type*}
 /-- Evaluate `t : FreeMagma X` as an iterated group commutator in `FreeGroup X`. -/
 def evalFreeGroup : FreeMagma X → FreeGroup X
   | .of x => FreeGroup.of x | .mul u v => ⁅evalFreeGroup u, evalFreeGroup v⁆
+
 /-- Definitional unfolding of `FreeMagma.evalFreeGroup`. -/
 theorem evalFreeGroup_def (t : FreeMagma X) : t.evalFreeGroup = match t with
     | .of x => FreeGroup.of x | .mul u v => ⁅u.evalFreeGroup, v.evalFreeGroup⁆ := by
   cases t <;> rfl
+
 /-- Evaluation of a leaf `FreeMagma.of x` in `FreeGroup X`. -/
 @[simp, grind =] theorem evalFreeGroup_of (x : X) :
     (of x).evalFreeGroup = FreeGroup.of x := by rfl
+
 /-- Evaluation of a product `u * v` in `FreeMagma X` as a commutator in `FreeGroup X`. -/
 @[simp, grind =] theorem evalFreeGroup_mul (u v : FreeMagma X) :
     (u * v).evalFreeGroup = ⁅u.evalFreeGroup, v.evalFreeGroup⁆ := by rfl
+
 /-- Every `t.evalFreeGroup` lies in `lowerCentralSeries (t.length - 1)`. -/
 theorem evalFreeGroup_mem_lowerCentralSeries (t : FreeMagma X) :
     t.evalFreeGroup ∈ (⊤ : Subgroup (FreeGroup X)).lowerCentralSeries (t.length - 1) := by
@@ -89,26 +94,32 @@ theorem evalFreeGroup_mem_lowerCentralSeries (t : FreeMagma X) :
     rw [evalFreeGroup_mul, ← (by simp only [FreeMagma.length]; omega :
       (u.length - 1) + (v.length - 1) + 1 = (u * v).length - 1)]
     exact Subgroup.commutatorElement_mem_lowerCentralSeries ihu ihv
+
 /-- Left-associated magma tree `ofLeftIterated k f : FreeMagma X` of length `k + 1`. -/
 def ofLeftIterated : (k : ℕ) → (Fin (k + 1) → X) → FreeMagma X
   | 0, f => of (f 0) | k + 1, f => ofLeftIterated k (Fin.init f) * of (f (Fin.last (k + 1)))
+
 /-- Base case `k = 0` of `FreeMagma.ofLeftIterated`. -/
 @[simp, grind =] theorem ofLeftIterated_zero (f : Fin 1 → X) :
     ofLeftIterated 0 f = of (f 0) := by rfl
+
 /-- Recursive unfolding of `FreeMagma.ofLeftIterated` at `k + 1`. -/
 @[simp, grind =] theorem ofLeftIterated_succ (k : ℕ) (f : Fin (k + 2) → X) :
     ofLeftIterated (k + 1) f = ofLeftIterated k (Fin.init f) * of (f (Fin.last (k + 1))) := by rfl
+
 /-- The magma tree `FreeMagma.ofLeftIterated k f` has length `k + 1`. -/
 @[simp, grind =] theorem length_ofLeftIterated (k : ℕ) (f : Fin (k + 1) → X) :
     (ofLeftIterated k f).length = k + 1 := by
   induction k with
   | zero => rfl | succ k ih => simp only [ofLeftIterated_succ, FreeMagma.length, ih]
+
 /-- Evaluating `FreeMagma.ofLeftIterated k f` recovers `Group.leftIteratedComm`. -/
 @[simp, grind =] theorem evalFreeGroup_ofLeftIterated (k : ℕ) (f : Fin (k + 1) → X) :
     (ofLeftIterated k f).evalFreeGroup =
       Group.leftIteratedComm k (fun i ↦ FreeGroup.of (f i)) := by
   induction k with | zero => rfl | succ k ih =>
     simp only [ofLeftIterated_succ, evalFreeGroup_mul, ih, Group.leftIteratedComm_succ]; rfl
+
 /-- The associative yield `t.yield` has the same list length as `t.length`. -/
 @[simp, grind =] theorem yield_toList_length (t : FreeMagma X) :
     t.yield.toList.length = t.length := by
@@ -167,17 +178,20 @@ noncomputable def freeLieToLowerCentralLieRing (X : Type*) :
   FreeLieAlgebra.lift ℤ fun x ↦ Group.lowerCentralLieOf (FreeGroup X) 0
     ((isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).gradedSymbol 0
       ⟨FreeGroup.of x, by simp⟩)
+
 /-- Definitional unfolding of `FreeGroup.freeLieToLowerCentralLieRing`. -/
 theorem freeLieToLowerCentralLieRing_def (X : Type*) :
     freeLieToLowerCentralLieRing X = FreeLieAlgebra.lift ℤ fun x ↦ Group.lowerCentralLieOf
       (FreeGroup X) 0 ((isStronglyCentralFiltration_lowerCentralSeries
         (G := FreeGroup X)).gradedSymbol 0 ⟨FreeGroup.of x, by simp⟩) := by
   rw [freeLieToLowerCentralLieRing]
+
 /-- Evaluation of `FreeGroup.freeLieToLowerCentralLieRing` on a free Lie generator `of ℤ x`. -/
 @[simp, grind =] theorem freeLieToLowerCentralLieRing_of (X : Type*) (x : X) :
     freeLieToLowerCentralLieRing X (FreeLieAlgebra.of ℤ x) = Group.lowerCentralLieOf (FreeGroup X)
       0 ((isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).gradedSymbol 0
         ⟨FreeGroup.of x, by simp⟩) := FreeLieAlgebra.lift_of_apply _ x
+
 /-- `freeLieToLowerCentralLieRing` evaluated on `TauCeti.FreeLieAlgebra.word ℤ t`. -/
 @[simp, grind =] theorem freeLieToLowerCentralLieRing_word {X : Type*} (t : FreeMagma X) :
     freeLieToLowerCentralLieRing X (TauCeti.FreeLieAlgebra.word ℤ t) = Group.lowerCentralLieOf
@@ -193,12 +207,14 @@ theorem freeLieToLowerCentralLieRing_def (X : Type*) :
     rw [TauCeti.FreeLieAlgebra.word_mul, LieHom.map_lie, ihu, ihv, Group.lowerCentralLieOf_lie,
       ← Group.lowerCentralLieOf_gradedPieceCongr hdeg,
       (lcsF _).gradedPieceCongr_gradedSymbol]; rfl
+
 /-- Degree-`k` component of `FreeGroup.freeLieToLowerCentralLieRing`. -/
 noncomputable def freeLiePieceToLowerCentralPiece (X : Type*) (k : ℕ) :
     TauCeti.FreeLieAlgebra.homogeneousSubmodule ℤ X (k + 1) →ₗ[ℤ]
       (isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).GradedPiece k :=
   (Group.component (FreeGroup X) k).comp ((freeLieToLowerCentralLieRing X).toLinearMap.domRestrict
     (TauCeti.FreeLieAlgebra.homogeneousSubmodule ℤ X (k + 1)))
+
 /-- Definitional unfolding of `FreeGroup.freeLiePieceToLowerCentralPiece`. -/
 theorem freeLiePieceToLowerCentralPiece_def (X : Type*) (k : ℕ)
     (z : TauCeti.FreeLieAlgebra.homogeneousSubmodule ℤ X (k + 1)) :
@@ -312,26 +328,32 @@ open TauCeti TauCeti.WordSeries
 /-- Underlying formal word series of `FreeGroup.magnusHom R g` in `TauCeti.WordSeries X R`. -/
 noncomputable def magnusSeries {X : Type*} (R : Type*) [Ring R] (g : FreeGroup X) :
     WordSeries X R := ((magnusHom R g : magnusUnitSubgroup X R) : (WordSeries X R)ˣ)
+
 /-- Definitional unfolding of `FreeGroup.magnusSeries`. -/
 theorem magnusSeries_def {X : Type*} (R : Type*) [Ring R] (g : FreeGroup X) :
     magnusSeries R g = ((magnusHom R g : magnusUnitSubgroup X R) : (WordSeries X R)ˣ) := by
   rw [magnusSeries]
+
 /-- The Magnus series of the identity element is `1`. -/
 @[simp, grind =] theorem magnusSeries_one {X : Type*} (R : Type*) [Ring R] :
     magnusSeries (X := X) R 1 = 1 := by
   rw [magnusSeries_def, MonoidHom.map_one, OneMemClass.coe_one, Units.val_one]
+
 /-- Multiplicativity of `FreeGroup.magnusSeries`. -/
 @[simp, grind =] theorem magnusSeries_mul {X : Type*} (R : Type*) [Ring R] (g h : FreeGroup X) :
     magnusSeries R (g * h) = magnusSeries R g * magnusSeries R h := by
   rw [magnusSeries_def, MonoidHom.map_mul, Subgroup.coe_mul, Units.val_mul]; rfl
+
 /-- On a free generator `FreeGroup.of x`, `FreeGroup.magnusSeries` equals `1 + X x`. -/
 @[simp, grind =] theorem magnusSeries_of {X : Type*} (R : Type*) [Ring R] (x : X) :
     magnusSeries R (FreeGroup.of x) = 1 + WordSeries.X x := by
   rw [magnusSeries_def, magnusHom_of, coe_magnusElemUnit]
+
 /-- The constant coefficient of `FreeGroup.magnusSeries R g` equals `1`. -/
 @[simp, grind =] theorem constantCoeff_magnusSeries {X : Type*} (R : Type*) [Ring R]
     (g : FreeGroup X) : constantCoeff (magnusSeries R g) = 1 :=
   constantCoeff_coe_magnusUnitSubgroup (magnusHom R g)
+
 /-- The coefficient of the empty word in `FreeGroup.magnusSeries R g` equals `1`. -/
 @[simp, grind =] theorem coeff_one_magnusSeries {X : Type*} (R : Type*) [Ring R]
     (g : FreeGroup X) : coeff 1 (magnusSeries R g) = 1 :=
@@ -344,29 +366,36 @@ private theorem wordSeries_coeff_sub {X R : Type*} [AddCommGroup R] (w : FreeMon
 /-- Predicate asserting that all coefficients of `f` at words of length `≤ k` vanish. -/
 def VanishesBelow {X R : Type*} [Zero R] (k : ℕ) (f : WordSeries X R) : Prop :=
   ∀ w : FreeMonoid X, w.toList.length ≤ k → coeff w f = 0
+
 /-- Definitional unfolding of `FreeGroup.VanishesBelow`. -/
 theorem vanishesBelow_def {X R : Type*} [Zero R] (k : ℕ) (f : WordSeries X R) :
     VanishesBelow k f = (∀ w : FreeMonoid X, w.toList.length ≤ k → coeff w f = 0) := by
   rw [VanishesBelow]
+
 /-- Characterization of `FreeGroup.VanishesBelow`. -/
 @[simp, grind =] theorem vanishesBelow_iff {X R : Type*} [Zero R] (k : ℕ) (f : WordSeries X R) :
     VanishesBelow k f ↔ ∀ w : FreeMonoid X, w.toList.length ≤ k → coeff w f = 0 := by
   rw [vanishesBelow_def]
+
 /-- Antitonicity of `FreeGroup.VanishesBelow`. -/
 theorem vanishesBelow_mono {X R : Type*} [Zero R] {k l : ℕ} (hkl : k ≤ l)
     {f : WordSeries X R} (hf : VanishesBelow l f) : VanishesBelow k f :=
   fun w hw ↦ hf w (hw.trans hkl)
+
 /-- The zero word series vanishes below every degree `k`. -/
 theorem vanishesBelow_zero {X R : Type*} [Zero R] (k : ℕ) :
     VanishesBelow k (0 : WordSeries X R) := fun w _ ↦ coeff_zero w
+
 /-- Closure of `FreeGroup.VanishesBelow` under addition. -/
 theorem vanishesBelow_add {X R : Type*} [AddCommMonoid R] {k : ℕ} {f g : WordSeries X R}
     (hf : VanishesBelow k f) (hg : VanishesBelow k g) : VanishesBelow k (f + g) :=
   fun w hw ↦ by rw [coeff_add, hf w hw, hg w hw, add_zero]
+
 /-- Closure of `FreeGroup.VanishesBelow` under negation. -/
 theorem vanishesBelow_neg {X R : Type*} [AddCommGroup R] {k : ℕ} {f : WordSeries X R}
     (hf : VanishesBelow k f) : VanishesBelow k (-f) :=
   fun w hw ↦ by rw [coeff_neg, hf w hw, neg_zero]
+
 /-- Closure of `FreeGroup.VanishesBelow` under subtraction. -/
 theorem vanishesBelow_sub {X R : Type*} [AddCommGroup R] {k : ℕ} {f g : WordSeries X R}
     (hf : VanishesBelow k f) (hg : VanishesBelow k g) : VanishesBelow k (f - g) :=
@@ -516,6 +545,7 @@ noncomputable def magnusHomogeneousCoeff (X : Type*) (k : ℕ) :
             (vanishesBelow_magnusSeries_sub_one_of_mem_lowerCentralSeries ru.2)
             (vanishesBelow_magnusSeries_sub_one_of_mem_lowerCentralSeries rv.2)).2 w hw
         · simp }
+
 /-- Definitional unfolding of `FreeGroup.magnusHomogeneousCoeff`. -/
 theorem magnusHomogeneousCoeff_def (X : Type*) (k : ℕ)
     (u : (isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).GradedPiece k)
@@ -525,6 +555,7 @@ theorem magnusHomogeneousCoeff_def (X : Type*) (k : ℕ)
         (G := FreeGroup X)).gradedSymbol_surjective k u) :
         ↥((⊤ : Subgroup (FreeGroup X)).lowerCentralSeries k)) : FreeGroup X) - 1) else 0 := by
   rw [magnusHomogeneousCoeff]; rfl
+
 /-- Evaluation of `FreeGroup.magnusHomogeneousCoeff` on a graded symbol `gradedSymbol k g`. -/
 @[simp, grind =] theorem magnusHomogeneousCoeff_gradedSymbol {X : Type*} (k : ℕ)
     (g : ↥((⊤ : Subgroup (FreeGroup X)).lowerCentralSeries k)) (w : FreeMonoid X) :
@@ -535,6 +566,7 @@ theorem magnusHomogeneousCoeff_def (X : Type*) (k : ℕ)
   · exact coeff_magnusSeries_sub_one_congr
       (Classical.choose_spec ((lcsF _).gradedSymbol_surjective k ((lcsF _).gradedSymbol k g))) hw
   · rfl
+
 /-- Evaluation of `FreeGroup.magnusHomogeneousCoeff` at a word of exact length `k + 1`. -/
 @[grind =] theorem magnusHomogeneousCoeff_gradedSymbol_of_length {X : Type*} {k : ℕ}
     (g : ↥((⊤ : Subgroup (FreeGroup X)).lowerCentralSeries k)) {w : FreeMonoid X}
@@ -542,11 +574,13 @@ theorem magnusHomogeneousCoeff_def (X : Type*) (k : ℕ)
     magnusHomogeneousCoeff X k ((isStronglyCentralFiltration_lowerCentralSeries
         (G := FreeGroup X)).gradedSymbol k g) w =
       coeff w (magnusSeries ℤ (g : FreeGroup X) - 1) := by simp [hw]
+
 /-- `FreeGroup.magnusHomogeneousCoeff X k u` vanishes at words whose length is not `k + 1`. -/
 @[simp, grind =] theorem magnusHomogeneousCoeff_of_length_ne {X : Type*} {k : ℕ}
     (u : (isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).GradedPiece k)
     {w : FreeMonoid X} (hw : w.toList.length ≠ k + 1) : magnusHomogeneousCoeff X k u w = 0 := by
   obtain ⟨g, rfl⟩ := (lcsF _).gradedSymbol_surjective k u; simp [hw]
+
 /-- Degree-change congruence for `FreeGroup.magnusHomogeneousCoeff`. -/
 @[simp, grind =] theorem magnusHomogeneousCoeff_gradedPieceCongr {X : Type*} {a b : ℕ}
     (hab : a = b) (u : (isStronglyCentralFiltration_lowerCentralSeries
@@ -665,6 +699,7 @@ theorem freeLiePieceToLowerCentralPiece_injective (X : Type*) (k : ℕ) :
     rw [← magnusHomogeneousCoeff_freeLiePieceToLowerCentralPiece k z w, hz, map_zero,
       Pi.zero_apply, MonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   exact Subtype.ext (FreeLieAlgebra.toMonoidAlgebra_injective ℤ (hma.trans (map_zero _).symm))
+
 /-- Degree-wise bijectivity: `FreeGroup.freeLiePieceToLowerCentralPiece X k` is bijective. -/
 theorem freeLiePieceToLowerCentralPiece_bijective (X : Type*) (k : ℕ) :
     Function.Bijective (freeLiePieceToLowerCentralPiece X k) :=
@@ -701,6 +736,7 @@ theorem freeLieToLowerCentralLieRing_injective (X : Type*) :
       · exact DFinsupp.notMem_support_iff.mp hm
   rw [← DirectSum.sum_support_decompose (TauCeti.FreeLieAlgebra.homogeneousSubmodule ℤ X) f]
   exact Finset.sum_eq_zero fun k _ ↦ by rw [hcomp k, ZeroMemClass.coe_zero]
+
 /-- Global bijectivity: `FreeGroup.freeLieToLowerCentralLieRing X` is bijective. -/
 theorem freeLieToLowerCentralLieRing_bijective (X : Type*) :
     Function.Bijective (freeLieToLowerCentralLieRing X) :=
@@ -712,16 +748,19 @@ noncomputable def lowerCentralGradedPieceEquiv (X : Type*) (k : ℕ) :
       TauCeti.FreeLieAlgebra.homogeneousSubmodule ℤ X (k + 1) :=
   (LinearEquiv.ofBijective (freeLiePieceToLowerCentralPiece X k)
     (freeLiePieceToLowerCentralPiece_bijective X k)).symm
+
 /-- Definitional unfolding of `FreeGroup.lowerCentralGradedPieceEquiv`. -/
 theorem lowerCentralGradedPieceEquiv_def (X : Type*) (k : ℕ) :
     lowerCentralGradedPieceEquiv X k = (LinearEquiv.ofBijective (freeLiePieceToLowerCentralPiece
       X k) (freeLiePieceToLowerCentralPiece_bijective X k)).symm := by
   rw [lowerCentralGradedPieceEquiv]
+
 /-- Evaluation of `(FreeGroup.lowerCentralGradedPieceEquiv X k).symm`. -/
 @[simp, grind =] theorem lowerCentralGradedPieceEquiv_symm_apply {X : Type*} (k : ℕ)
     (z : TauCeti.FreeLieAlgebra.homogeneousSubmodule ℤ X (k + 1)) :
     (lowerCentralGradedPieceEquiv X k).symm z = freeLiePieceToLowerCentralPiece X k z := by
   rw [lowerCentralGradedPieceEquiv]; rfl
+
 /-- Evaluation of `(FreeGroup.lowerCentralGradedPieceEquiv X k).symm` on `word ℤ t`. -/
 @[grind =] theorem lowerCentralGradedPieceEquiv_symm_word {X : Type*} {k : ℕ} (t : FreeMagma X)
     (ht : t.length = k + 1) :
@@ -730,6 +769,7 @@ theorem lowerCentralGradedPieceEquiv_def (X : Type*) (k : ℕ) :
       (isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).gradedSymbol k
         ⟨t.evalFreeGroup, Nat.sub_eq_of_eq_add ht ▸ t.evalFreeGroup_mem_lowerCentralSeries⟩ := by
   simp [ht]
+
 /-- Evaluation of `FreeGroup.lowerCentralGradedPieceEquiv X k` on `t.evalFreeGroup`. -/
 @[simp, grind =] theorem lowerCentralGradedPieceEquiv_gradedSymbol_evalFreeGroup {X : Type*}
     {k : ℕ} (t : FreeMagma X) (ht : t.length = k + 1) :
@@ -745,26 +785,31 @@ noncomputable def lowerCentralLieRingEquiv (X : Type*) :
     Group.LowerCentralLieRing (FreeGroup X) ≃ₗ⁅ℤ⁆ FreeLieAlgebra ℤ X :=
   (LieEquiv.ofBijective (freeLieToLowerCentralLieRing X)
     (freeLieToLowerCentralLieRing_bijective X)).symm
+
 /-- Definitional unfolding of `FreeGroup.lowerCentralLieRingEquiv`. -/
 theorem lowerCentralLieRingEquiv_def (X : Type*) :
     lowerCentralLieRingEquiv X = (LieEquiv.ofBijective (freeLieToLowerCentralLieRing X)
       (freeLieToLowerCentralLieRing_bijective X)).symm := by rw [lowerCentralLieRingEquiv]
+
 /-- Evaluation of `(FreeGroup.lowerCentralLieRingEquiv X).symm`. -/
 @[simp, grind =] theorem lowerCentralLieRingEquiv_symm_apply {X : Type*}
     (z : FreeLieAlgebra ℤ X) :
     (lowerCentralLieRingEquiv X).symm z = freeLieToLowerCentralLieRing X z := by
   rw [lowerCentralLieRingEquiv]; rfl
+
 /-- Evaluation of `(FreeGroup.lowerCentralLieRingEquiv X).symm` on `FreeLieAlgebra.of ℤ x`. -/
 @[grind =] theorem lowerCentralLieRingEquiv_symm_of {X : Type*} (x : X) :
     (lowerCentralLieRingEquiv X).symm (FreeLieAlgebra.of ℤ x) =
       Group.lowerCentralLieOf (FreeGroup X) 0 ((isStronglyCentralFiltration_lowerCentralSeries
         (G := FreeGroup X)).gradedSymbol 0 ⟨FreeGroup.of x, by simp⟩) := by simp
+
 /-- Evaluation of `(FreeGroup.lowerCentralLieRingEquiv X).symm` on `word ℤ t`. -/
 @[grind =] theorem lowerCentralLieRingEquiv_symm_word {X : Type*} (t : FreeMagma X) :
     (lowerCentralLieRingEquiv X).symm (TauCeti.FreeLieAlgebra.word ℤ t) =
       Group.lowerCentralLieOf (FreeGroup X) (t.length - 1)
         ((isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).gradedSymbol
           (t.length - 1) ⟨t.evalFreeGroup, t.evalFreeGroup_mem_lowerCentralSeries⟩) := by simp
+
 /-- Evaluation of `FreeGroup.lowerCentralLieRingEquiv X` on the symbol of `t.evalFreeGroup`. -/
 @[simp, grind =] theorem lowerCentralLieRingEquiv_lowerCentralLieOf_evalFreeGroup {X : Type*}
     (t : FreeMagma X) :
@@ -846,10 +891,12 @@ noncomputable def homogeneousNLSWBasis (R : Type*) [CommRing R] (X : Type*) [Lin
       (TauCeti.FreeLieAlgebra.homogeneousSubmodule R X n) :=
   Module.Basis.mk (linearIndependent_word_of_isNLSW_length R X n)
     (span_word_of_isNLSW_length R X n)
+
 /-- Definitional unfolding of `FreeLieAlgebra.homogeneousNLSWBasis`. -/
 theorem homogeneousNLSWBasis_def (R : Type*) [CommRing R] (X : Type*) [LinearOrder X] (n : ℕ) :
     homogeneousNLSWBasis R X n = Module.Basis.mk (linearIndependent_word_of_isNLSW_length R X n)
       (span_word_of_isNLSW_length R X n) := by rw [homogeneousNLSWBasis]
+
 /-- Evaluation of `FreeLieAlgebra.homogeneousNLSWBasis` on an index tree `t`. -/
 @[simp, grind =] theorem homogeneousNLSWBasis_apply (R : Type*) [CommRing R] {X : Type*}
     [LinearOrder X] {n : ℕ} (t : {t : FreeMagma X // t.IsNLSW ∧ t.length = n}) :
@@ -865,10 +912,12 @@ noncomputable def lowerCentralGradedPieceBasis (X : Type*) [LinearOrder X] (k : 
     Module.Basis {t : FreeMagma X // t.IsNLSW ∧ t.length = k + 1} ℤ
       ((isStronglyCentralFiltration_lowerCentralSeries (G := FreeGroup X)).GradedPiece k) :=
   (FreeLieAlgebra.homogeneousNLSWBasis ℤ X (k + 1)).map (lowerCentralGradedPieceEquiv X k).symm
+
 /-- Definitional unfolding of `FreeGroup.lowerCentralGradedPieceBasis`. -/
 theorem lowerCentralGradedPieceBasis_def (X : Type*) [LinearOrder X] (k : ℕ) :
     lowerCentralGradedPieceBasis X k = (FreeLieAlgebra.homogeneousNLSWBasis ℤ X (k + 1)).map
       (lowerCentralGradedPieceEquiv X k).symm := by rw [lowerCentralGradedPieceBasis]
+
 /-- Evaluation of `FreeGroup.lowerCentralGradedPieceBasis` on a Lyndon–Shirshov tree `t`. -/
 @[simp, grind =] theorem lowerCentralGradedPieceBasis_apply {X : Type*} [LinearOrder X] {k : ℕ}
     (t : {t : FreeMagma X // t.IsNLSW ∧ t.length = k + 1}) :
@@ -890,6 +939,7 @@ instance instModuleFreeLowerCentralGradedPiece (X : Type*) (k : ℕ) :
   classical
   let _ : LinearOrder X := linearOrderOfSTO WellOrderingRel
   exact Module.Free.of_basis (lowerCentralGradedPieceBasis X k)
+
 /-- The lower central Lie ring of `FreeGroup X` is a free `ℤ`-module for any alphabet `X`. -/
 instance instModuleFreeLowerCentralLieRing (X : Type*) :
     Module.Free ℤ (Group.LowerCentralLieRing (FreeGroup X)) := by
@@ -897,6 +947,7 @@ instance instModuleFreeLowerCentralLieRing (X : Type*) :
   let _ : LinearOrder X := linearOrderOfSTO WellOrderingRel
   exact Module.Free.of_basis
     ((FreeLieAlgebra.nlswBasis ℤ X).map (lowerCentralLieRingEquiv X).symm.toLinearEquiv)
+
 /-- For finite `X`, every lower central graded piece of `FreeGroup X` is finitely generated. -/
 instance instModuleFiniteLowerCentralGradedPiece (X : Type*) [Finite X] (k : ℕ) :
     Module.Finite ℤ ((isStronglyCentralFiltration_lowerCentralSeries
@@ -932,6 +983,7 @@ def lowerCentralNormalIdealPiece {G : Type*} [Group G] (N : Subgroup G) (m : ℕ
        ⟨x * y, N.mul_mem hxN hyN, hx ▸ hy ▸ (lcsF G).gradedSymbol_mul m x y⟩
      neg_mem' := fun ⟨x, hxN, hx⟩ ↦ ⟨x⁻¹, N.inv_mem hxN, hx ▸ (lcsF G).gradedSymbol_inv m x⟩ } :
     AddSubgroup ((lcsF G).GradedPiece m)).toIntSubmodule
+
 /-- Definitional unfolding of `Group.lowerCentralNormalIdealPiece`. -/
 theorem lowerCentralNormalIdealPiece_def {G : Type*} [Group G] (N : Subgroup G) (m : ℕ) :
     (lowerCentralNormalIdealPiece N m :
@@ -939,6 +991,7 @@ theorem lowerCentralNormalIdealPiece_def {G : Type*} [Group G] (N : Subgroup G) 
       { u | ∃ x : ↥((⊤ : Subgroup G).lowerCentralSeries m), (x : G) ∈ N ∧
         (isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedSymbol m x = u } := by
   rw [lowerCentralNormalIdealPiece]; rfl
+
 /-- Membership characterization for `Group.lowerCentralNormalIdealPiece`. -/
 @[simp, grind =] theorem mem_lowerCentralNormalIdealPiece_iff {G : Type*} [Group G]
     (N : Subgroup G) (m : ℕ)
@@ -947,6 +1000,7 @@ theorem lowerCentralNormalIdealPiece_def {G : Type*} [Group G] (N : Subgroup G) 
       ∃ x : ↥((⊤ : Subgroup G).lowerCentralSeries m), (x : G) ∈ N ∧
         (isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedSymbol m x = u := by
   rw [← SetLike.mem_coe, lowerCentralNormalIdealPiece_def]; rfl
+
 /-- Membership of `gradedSymbol m x` in `lowerCentralNormalIdealPiece N m` via
 `(N ⊓ γ_m) ⊔ γ_{m+1}`. -/
 @[grind =] theorem gradedSymbol_mem_lowerCentralNormalIdealPiece_iff {G : Type*} [Group G]
@@ -963,6 +1017,7 @@ theorem lowerCentralNormalIdealPiece_def {G : Type*} [Group G] (N : Subgroup G) 
     rcases Subgroup.mem_sup_of_normal_right.mp hx with ⟨y, ⟨hyN, hyL⟩, z, hzL, hyzx⟩
     exact ⟨⟨y, hyL⟩, hyN, ((lcsF _).gradedSymbol_eq_gradedSymbol_iff m _ _).mpr
       (by simpa [show y⁻¹ * (x : G) = z by rw [← hyzx]; group] using hzL)⟩
+
 /-- Criterion for `gradedSymbol m x ∈ lowerCentralNormalIdealPiece N m` via `N ⊔ γ_{m+1}`. -/
 @[grind =] theorem gradedSymbol_mem_lowerCentralNormalIdealPiece_iff_mem_sup {G : Type*} [Group G]
     (N : Subgroup G) (m : ℕ) (x : ↥((⊤ : Subgroup G).lowerCentralSeries m)) :
@@ -976,10 +1031,12 @@ theorem lowerCentralNormalIdealPiece_def {G : Type*} [Group G] (N : Subgroup G) 
     have haL : a ∈ lcs G m := (by rw [← hab]; group : (x : G) * b⁻¹ = a) ▸
       Subgroup.mul_mem _ x.2 (Subgroup.inv_mem _ ((lcsF G).2.1 (Nat.le_succ m) hbL))
     exact hab ▸ Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨haN, haL⟩) (Subgroup.mem_sup_right hbL)
+
 /-- For `N = ⊥`, every piece `lowerCentralNormalIdealPiece ⊥ m` is `⊥`. -/
 @[simp, grind =] theorem lowerCentralNormalIdealPiece_bot (G : Type*) [Group G] (m : ℕ) :
     lowerCentralNormalIdealPiece (⊥ : Subgroup G) m = ⊥ := by
   ext u; simp [Submodule.mem_bot, eq_comm]
+
 /-- For `N = ⊤`, every piece `lowerCentralNormalIdealPiece ⊤ m` is `⊤`. -/
 @[simp, grind =] theorem lowerCentralNormalIdealPiece_top (G : Type*) [Group G] (m : ℕ) :
     lowerCentralNormalIdealPiece (⊤ : Subgroup G) m = ⊤ := by
@@ -1024,12 +1081,14 @@ def lowerCentralNormalIdeal {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
         (Finset.sum_congr rfl fun n _ ↦ by rw [lowerCentralLieOf_def, (lcsF G).gradedOf_def]; rfl)
     intro p; conv in ⁅x, y⁆ => rw [hy_sum]
     rw [lie_sum, map_sum]; exact Submodule.sum_mem _ fun n _ ↦ hof n (component G n y) (hy n) p
+
 /-- Definitional unfolding of `Group.lowerCentralNormalIdeal`. -/
 theorem lowerCentralNormalIdeal_def {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     (lowerCentralNormalIdeal N : Set (LowerCentralLieRing G)) =
       { x : LowerCentralLieRing G | ∀ m : ℕ, DirectSum.component ℤ ℕ
         (isStronglyCentralFiltration_lowerCentralSeries (G := G)).GradedPiece m x ∈
         lowerCentralNormalIdealPiece N m } := by rw [lowerCentralNormalIdeal]; rfl
+
 /-- Membership characterization for `Group.lowerCentralNormalIdeal`. -/
 @[simp, grind =] theorem mem_lowerCentralNormalIdeal_iff {G : Type*} [Group G] (N : Subgroup G)
     [N.Normal] (x : LowerCentralLieRing G) :
@@ -1037,6 +1096,7 @@ theorem lowerCentralNormalIdeal_def {G : Type*} [Group G] (N : Subgroup G) [N.No
       (isStronglyCentralFiltration_lowerCentralSeries (G := G)).GradedPiece m x ∈
       lowerCentralNormalIdealPiece N m := by
   rw [← SetLike.mem_coe, lowerCentralNormalIdeal_def]; rfl
+
 /-- Membership of `lowerCentralLieOf G m u` in `Group.lowerCentralNormalIdeal N`. -/
 @[grind =] theorem lowerCentralLieOf_mem_lowerCentralNormalIdeal_iff {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (m : ℕ)
@@ -1060,6 +1120,7 @@ theorem surjective_gradedPieceMap_mk' {G : Type*} [Group G] (N : Subgroup G) [N.
     (by rw [Subgroup.map_top_lowerCentralSeries_mk' N m]; exact y.2)
   exact ⟨(lcsF G).gradedSymbol m ⟨x, hxL⟩, by
     rw [IsStronglyCentralFiltration.gradedPieceMap_gradedSymbol]; congr 1; exact Subtype.ext hxq⟩
+
 /-- Kernel of the degree-`m` graded piece map induced by `QuotientGroup.mk' N`. -/
 theorem ker_gradedPieceMap_mk' {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (m : ℕ) :
     LinearMap.ker ((isStronglyCentralFiltration_lowerCentralSeries (G := G)).gradedPieceMap
@@ -1084,6 +1145,7 @@ theorem ker_gradedPieceMap_mk' {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
     change QuotientGroup.mk' N ((y : G)⁻¹ * (x : G)) = QuotientGroup.mk' N (x : G)
     have hy1 : QuotientGroup.mk' N (y : G) = 1 := by simp [QuotientGroup.mk'_apply, hyN]
     rw [map_mul, map_inv, hy1, inv_one, one_mul]
+
 /-- **Lazard's Quotient Graded-Piece Isomorphism** for `GradedPiece m (G ⧸ N)`. -/
 noncomputable def lowerCentralGradedPieceQuotientEquiv {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (m : ℕ) :
@@ -1097,6 +1159,7 @@ noncomputable def lowerCentralGradedPieceQuotientEquiv {G : Type*} [Group G]
     ⟨LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot' _ _ (ker_gradedPieceMap_mk' N m).symm),
       fun v ↦ by obtain ⟨u, rfl⟩ := surjective_gradedPieceMap_mk' N m v
                  exact ⟨Submodule.Quotient.mk u, rfl⟩⟩).symm
+
 /-- Definitional unfolding of `Group.lowerCentralGradedPieceQuotientEquiv`. -/
 theorem lowerCentralGradedPieceQuotientEquiv_def {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (m : ℕ)
@@ -1106,6 +1169,7 @@ theorem lowerCentralGradedPieceQuotientEquiv_def {G : Type*} [Group G]
         (isStronglyCentralFiltration_lowerCentralSeries (G := G ⧸ N)) (QuotientGroup.mk' N)
         (fun k ↦ (Subgroup.map_top_lowerCentralSeries_mk' N k).le) m u := by
   rw [lowerCentralGradedPieceQuotientEquiv]; rfl
+
 /-- Evaluation of `(Group.lowerCentralGradedPieceQuotientEquiv N m).symm` on `Quotient.mk u`. -/
 @[simp, grind =] theorem lowerCentralGradedPieceQuotientEquiv_symm_mk {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (m : ℕ)
@@ -1115,6 +1179,7 @@ theorem lowerCentralGradedPieceQuotientEquiv_def {G : Type*} [Group G]
         (isStronglyCentralFiltration_lowerCentralSeries (G := G ⧸ N)) (QuotientGroup.mk' N)
         (fun k ↦ (Subgroup.map_top_lowerCentralSeries_mk' N k).le) m u :=
   lowerCentralGradedPieceQuotientEquiv_def N m u
+
 /-- Evaluation of `Group.lowerCentralGradedPieceQuotientEquiv N m` on `gradedSymbol`. -/
 @[simp, grind =] theorem lowerCentralGradedPieceQuotientEquiv_gradedSymbol {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (m : ℕ) (x : ↥((⊤ : Subgroup G).lowerCentralSeries m)) :
@@ -1219,6 +1284,7 @@ noncomputable def lowerCentralLieRingQuotientEquiv {G : Type*} [Group G]
     LowerCentralLieRing (G ⧸ N) ≃ₗ⁅ℤ⁆ LowerCentralLieRing G ⧸ lowerCentralNormalIdeal N :=
   lieEquivOfSurjKer (quotientLieHom N) (lowerCentralNormalIdeal N)
     (surjective_associatedGradedLieHom_mk' N) (fun x ↦ associatedGradedLieHom_mk'_eq_zero_iff N x)
+
 /-- Definitional unfolding of `Group.lowerCentralLieRingQuotientEquiv`. -/
 theorem lowerCentralLieRingQuotientEquiv_def {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (x : LowerCentralLieRing G) :
@@ -1227,6 +1293,7 @@ theorem lowerCentralLieRingQuotientEquiv_def {G : Type*} [Group G]
         (isStronglyCentralFiltration_lowerCentralSeries (G := G ⧸ N)) (QuotientGroup.mk' N)
         (fun k ↦ (Subgroup.map_top_lowerCentralSeries_mk' N k).le) x := by
   rw [lowerCentralLieRingQuotientEquiv]; exact lieEquivOfSurjKer_symm_mk _ _ _ _ x
+
 /-- Evaluation of `(Group.lowerCentralLieRingQuotientEquiv N).symm` on `Quotient.mk x`. -/
 @[simp, grind =] theorem lowerCentralLieRingQuotientEquiv_symm_mk {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (x : LowerCentralLieRing G) :
@@ -1235,6 +1302,7 @@ theorem lowerCentralLieRingQuotientEquiv_def {G : Type*} [Group G]
         (isStronglyCentralFiltration_lowerCentralSeries (G := G ⧸ N)) (QuotientGroup.mk' N)
         (fun k ↦ (Subgroup.map_top_lowerCentralSeries_mk' N k).le) x :=
   lowerCentralLieRingQuotientEquiv_def N x
+
 /-- Evaluation of `Group.lowerCentralLieRingQuotientEquiv N` on `lowerCentralLieOf`. -/
 @[simp, grind =] theorem lowerCentralLieRingQuotientEquiv_lowerCentralLieOf {G : Type*} [Group G]
     (N : Subgroup G) [N.Normal] (m : ℕ) (x : ↥((⊤ : Subgroup G).lowerCentralSeries m)) :
@@ -1270,6 +1338,7 @@ noncomputable def lowerCentralLieRingQuotientEquiv {X : Type*} (N : Subgroup (Fr
     (fun y ↦ by obtain ⟨w, rfl⟩ := Group.surjective_associatedGradedLieHom_mk' N y
                 obtain ⟨z, rfl⟩ := (lowerCentralLieRingEquiv X).symm.surjective w; exact ⟨z, rfl⟩)
     fun z ↦ Group.associatedGradedLieHom_mk'_eq_zero_iff N ((lowerCentralLieRingEquiv X).symm z)
+
 /-- Definitional unfolding of `FreeGroup.lowerCentralLieRingQuotientEquiv`. -/
 theorem lowerCentralLieRingQuotientEquiv_def {X : Type*} (N : Subgroup (FreeGroup X))
     [N.Normal] (z : FreeLieAlgebra ℤ X) :
@@ -1279,6 +1348,7 @@ theorem lowerCentralLieRingQuotientEquiv_def {X : Type*} (N : Subgroup (FreeGrou
         (QuotientGroup.mk' N) (fun k ↦ (Subgroup.map_top_lowerCentralSeries_mk' N k).le)
         ((lowerCentralLieRingEquiv X).symm z) := by
   rw [lowerCentralLieRingQuotientEquiv]; exact Group.lieEquivOfSurjKer_symm_mk _ _ _ _ z
+
 /-- Evaluation of `(FreeGroup.lowerCentralLieRingQuotientEquiv N).symm` on `Quotient.mk z`. -/
 @[simp, grind =] theorem lowerCentralLieRingQuotientEquiv_symm_mk {X : Type*}
     (N : Subgroup (FreeGroup X)) [N.Normal] (z : FreeLieAlgebra ℤ X) :

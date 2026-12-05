@@ -3,19 +3,18 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoVelR
 
 /-!
-# Phase-Space Norms, Sharp Torus Commutation, Embeddings, and Integrated Coercivity of $L$
+# Phase-Space Norms, Sharp Torus Commutation, Embeddings, and Macroscopic Projection
 
-1. Sharp `+ 1` torus derivative commutation (`torusDeriv_foldr_torus_sharp`,
-   `phasePartialDeriv_add_single_left_sharp`, `iterate_torusDeriv_phasePartialDeriv`,
-   `torusDeriv_phasePartialDeriv_comm_sharp`).
+1. Sharp `+ 1` derivative commutation (`phasePartialDeriv_add_single_left_sharp`,
+   `phasePartialDeriv_add_single_right_sharp`, `torusDeriv_phasePartialDeriv_comm_sharp`,
+   `iterate_torusDeriv_phasePartialDeriv`, `velOnlyMultiDeriv_eq_phasePartialDeriv`).
 2. Phase-space Sobolev and weighted $L^2_\nu$ norms (`phaseNormSq`, `phaseNuNormSq`,
    `phaseMicroDissSq`, `phaseMacroNormSq`, `HasPhaseNuNorm`), equivalence with `phaseSobolevNorm`,
    and $L^\infty_x L^2_v$ / $L^\infty_x L^2_\nu$ Sobolev embeddings for derivatives of order
    $\le N / 2$ ($N \ge d + 2$, $d \ge 2$).
-3. Connection between `HasPhaseBoundedDerivs` / `phaseSobolevENorm` and `HasBoundedVelDerivs`,
-   macroscopic projection $L^2_\nu$ bound, algebraic identity
-   $L g = -2 \Gamma(\sqrt{\mathcal{M}}, g)$, spatial commutation of $L$, and integrated phase-space
-   coercivity of $L$ for $\beta = 0$ and $\lvert \beta \rvert \ge 1$.
+3. Connection between `HasPhaseBoundedDerivs` / `phaseSobolevENorm` and `HasBoundedVelDerivs`
+   (`hasPhaseBoundedDerivs_of_infty`, `hasBoundedVelDerivs_phasePartialDeriv`), and macroscopic
+   projection $L^2_\nu$ bounds (`guoNuNormSq_guoMacroProj_le_sq`, `guoMacroProj_nuNormSq_le`).
 -/
 
 @[expose] public section

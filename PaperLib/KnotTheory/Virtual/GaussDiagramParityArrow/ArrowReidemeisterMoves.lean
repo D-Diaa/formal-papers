@@ -48,6 +48,7 @@ open _root_.KnotTheory _root_.KnotTheory.Virtual
 section OmegaOne
 
 private abbrev V1 := (Unit × Bool × Bool) ⊕ (Fin 1 × Bool)
+
 private abbrev B1 := Fin 1 × Bool
 
 private def alpha1Fun (s σ : Bool) : V1 ⊕ B1 → V1 ⊕ B1
@@ -457,6 +458,7 @@ end OmegaOne
 section OmegaTwo
 
 private abbrev V2 := (Fin 2 × Bool × Bool) ⊕ (Fin 2 × Bool)
+
 private abbrev B2 := Fin 2 × Bool
 
 private def alpha2Fun (σ₀ σ₁ : Bool) : V2 ⊕ B2 → V2 ⊕ B2

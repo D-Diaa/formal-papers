@@ -59,10 +59,13 @@ class WeakBrace (S : Type*) extends AddInverseSemigroup S, InverseSemigroup S wh
 
 /-- A weak brace $S$ is **dual** if its multiplicative inverse semigroup is Clifford. -/
 def WeakBrace.IsDual (S : Type*) [WeakBrace S] : Prop := Semigroup.IsCliffordSemigroup S
+
 lemma WeakBrace.isDual_def (S : Type*) [WeakBrace S] :
     WeakBrace.IsDual S = Semigroup.IsCliffordSemigroup S := rfl
+
 @[simp, grind =] theorem WeakBrace.isDual_iff (S : Type*) [WeakBrace S] :
     WeakBrace.IsDual S ↔ Semigroup.IsCliffordSemigroup S := Iff.rfl
+
 /-- A weak brace $S$ is dual if and only if $x \cdot x^* = x^* \cdot x$ for every $x \in S$. -/
 theorem WeakBrace.isDual_iff_mul_star_eq_star_mul (S : Type*) [WeakBrace S] :
     WeakBrace.IsDual S ↔ ∀ x : S, x * star x = star x * x :=
@@ -72,9 +75,11 @@ theorem WeakBrace.isDual_iff_mul_star_eq_star_mul (S : Type*) [WeakBrace S] :
 class DualWeakBrace (S : Type*) extends WeakBrace S where
   /-- The multiplicative inverse semigroup is Clifford (all idempotents are central). -/
   isClifford_mul : Semigroup.IsCliffordSemigroup S
+
 /-- Every `DualWeakBrace` satisfies `WeakBrace.IsDual`. -/
 theorem DualWeakBrace.isDual (S : Type*) [DualWeakBrace S] : WeakBrace.IsDual S :=
   DualWeakBrace.isClifford_mul
+
 /-- Promote a weak brace satisfying `WeakBrace.IsDual` to a `DualWeakBrace` instance. -/
 @[instance_reducible]
 def WeakBrace.IsDual.toDualWeakBrace {S : Type*} [WeakBrace S] (h : WeakBrace.IsDual S) :
@@ -105,22 +110,27 @@ theorem addIdempotents_eq_idempotents :
 theorem mem_addIdempotents_iff_mem_idempotents {e : S} :
     e ∈ AddInverseSemigroup.addIdempotents S ↔ e ∈ InverseSemigroup.idempotents S := by
   rw [addIdempotents_eq_idempotents]
+
 /-- Every idempotent in a weak brace satisfies $-e = e$. -/
 theorem neg_eq_self_of_mem_idempotents {e : S} (he : e ∈ InverseSemigroup.idempotents S) :
     -e = e :=
   AddInverseSemigroup.neg_eq_self_of_mem_addIdempotents
     (mem_addIdempotents_iff_mem_idempotents.mpr he)
+
 /-- Every idempotent in a weak brace satisfies $e + e = e$. -/
 theorem add_self_of_mem_idempotents {e : S} (he : e ∈ InverseSemigroup.idempotents S) : e + e = e :=
   AddInverseSemigroup.mem_addIdempotents_iff.mp (mem_addIdempotents_iff_mem_idempotents.mpr he)
+
 /-- The sum of two idempotents in a weak brace is an idempotent. -/
 theorem add_mem_idempotents {e f : S} (he : e ∈ InverseSemigroup.idempotents S)
     (hf : f ∈ InverseSemigroup.idempotents S) : e + f ∈ InverseSemigroup.idempotents S :=
   mem_addIdempotents_iff_mem_idempotents.mp <| AddInverseSemigroup.add_mem_addIdempotents
     (mem_addIdempotents_iff_mem_idempotents.mpr he) (mem_addIdempotents_iff_mem_idempotents.mpr hf)
+
 /-- In any weak brace, $-x + x \in E(S)$. -/
 theorem neg_add_mem_idempotents (x : S) : -x + x ∈ InverseSemigroup.idempotents S :=
   mem_addIdempotents_iff_mem_idempotents.mp (AddInverseSemigroup.neg_add_mem_addIdempotents x)
+
 /-- In any weak brace, $x + (-x) \in E(S)$. -/
 theorem add_neg_mem_idempotents (x : S) : x + -x ∈ InverseSemigroup.idempotents S :=
   mem_addIdempotents_iff_mem_idempotents.mp (AddInverseSemigroup.add_neg_mem_addIdempotents x)
@@ -264,7 +274,9 @@ variable {S : Type*} [WeakBrace S]
 
 /-- The left map $\lambda_x(y) = -x + x \cdot y$ of a weak brace $S$. -/
 def lambdaFun (x y : S) : S := -x + x * y
+
 lemma lambdaFun_def (x : S) : lambdaFun x = fun y ↦ -x + x * y := rfl
+
 @[simp, grind =] lemma lambdaFun_apply (x y : S) : lambdaFun x y = -x + x * y := rfl
 
 /-- Alternative multiplicative formula $\lambda_x(y) = x \cdot (x^* + y)$. -/
@@ -330,7 +342,9 @@ theorem lambdaFun_mul (x y z : S) : lambdaFun (x * y) z = lambdaFun x (lambdaFun
 
 /-- The right map $\rho_y(x) = (\lambda_x(y))^* \cdot x \cdot y$ of a weak brace $S$. -/
 def rhoFun (y x : S) : S := star (lambdaFun x y) * x * y
+
 lemma rhoFun_def (y : S) : rhoFun y = fun x ↦ star (lambdaFun x y) * x * y := rfl
+
 @[grind =] lemma rhoFun_apply (y x : S) : rhoFun y x = star (lambdaFun x y) * x * y := rfl
 
 /-- Alternative formula $\rho_y(x) = (x^* + y)^* \cdot y$ in any weak brace. -/
@@ -392,13 +406,17 @@ variable (S) in
 /-- The canonical set-theoretic Yang--Baxter (braid) map
 $r_S(a, b) = (\lambda_a(b), \rho_b(a))$ associated to a weak brace $S$. -/
 def toBraidSolution (p : S × S) : S × S := (lambdaFun p.1 p.2, rhoFun p.2 p.1)
+
 variable (S) in
 lemma toBraidSolution_def : toBraidSolution S = fun p ↦ (lambdaFun p.1 p.2, rhoFun p.2 p.1) := rfl
+
 @[simp, grind =] lemma toBraidSolution_apply (a b : S) :
     toBraidSolution S (a, b) = (lambdaFun a b, rhoFun b a) := rfl
+
 /-- The left component map of `WeakBrace.toBraidSolution` is `WeakBrace.lambdaFun`. -/
 @[grind =] theorem ybeLeft_toBraidSolution (a : S) : ybeLeft (toBraidSolution S) a = lambdaFun a :=
   rfl
+
 /-- The right component map of `WeakBrace.toBraidSolution` is `WeakBrace.rhoFun`. -/
 @[grind =] theorem ybeRight_toBraidSolution (b : S) : ybeRight (toBraidSolution S) b = rhoFun b :=
   rfl
@@ -444,14 +462,22 @@ y + x$ and unchanged multiplication, star, and negation. -/
 namespace AddOp
 /-- Wrap an element of `T` into `WeakBrace.AddOp T`. -/
 def of {T : Type*} (x : T) : AddOp T := ⟨x⟩
+
 lemma of_def {T : Type*} (x : T) : of x = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma val_of {T : Type*} (x : T) : (of x).val = x := rfl
+
 @[simp, grind =] lemma of_val {T : Type*} (x : AddOp T) : of x.val = x := rfl
+
 /-- Canonical equivalence between `WeakBrace.AddOp T` and `T`. -/
 def equiv (T : Type*) : AddOp T ≃ T := ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (T : Type*) : equiv T = ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma equiv_apply {T : Type*} (x : AddOp T) : equiv T x = x.val := rfl
+
 @[simp, grind =] lemma equiv_symm_apply {T : Type*} (x : T) : (equiv T).symm x = of x := rfl
+
 /-- Opposite additive inverse semigroup structure on `AddOp T`. -/
 instance instAddInverseSemigroup {T : Type*} [AddInverseSemigroup T] :
     AddInverseSemigroup (AddOp T) where
@@ -463,6 +489,7 @@ instance instAddInverseSemigroup {T : Type*} [AddInverseSemigroup T] :
     change x.val + (-x.val + x.val) = x.val; rw [← add_assoc, AddInverseSemigroup.add_neg_add_self]
   add_comm_of_idempotent he hf := AddOp.ext <|
     AddInverseSemigroup.add_comm_of_idempotent (congrArg val hf) (congrArg val he)
+
 /-- Multiplicative inverse semigroup structure on `AddOp T` inherited from `T`. -/
 instance instInverseSemigroup {T : Type*} [InverseSemigroup T] :
     InverseSemigroup (AddOp T) where
@@ -472,14 +499,19 @@ instance instInverseSemigroup {T : Type*} [InverseSemigroup T] :
   mul_star_mul_self x := AddOp.ext (InverseSemigroup.mul_star_mul_self x.val)
   comm_of_idempotent he hf := AddOp.ext <|
     InverseSemigroup.comm_of_idempotent (congrArg val he) (congrArg val hf)
+
 @[simp, grind =] lemma val_add {T : Type*} [AddInverseSemigroup T] (x y : AddOp T) :
     (x + y).val = y.val + x.val := rfl
+
 @[simp, grind =] lemma val_neg {T : Type*} [AddInverseSemigroup T] (x : AddOp T) :
     (-x).val = -x.val := rfl
+
 @[simp, grind =] lemma val_mul {T : Type*} [InverseSemigroup T] (x y : AddOp T) :
     (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] lemma val_star {T : Type*} [InverseSemigroup T] (x : AddOp T) :
     (star x).val = star x.val := rfl
+
 /-- Every weak brace $S$ induces the opposite weak brace structure on `WeakBrace.AddOp S`. -/
 instance instWeakBrace : WeakBrace (AddOp S) where
   mul_add x y z := AddOp.ext <| by
@@ -488,6 +520,7 @@ instance instWeakBrace : WeakBrace (AddOp S) where
   mul_star_eq_neg_add x := AddOp.ext <| by
     change x.val * star x.val = x.val + -x.val
     rw [WeakBrace.mul_star_eq_neg_add, WeakBrace.add_neg_eq_neg_add]
+
 /-- Every dual weak brace $T$ induces a dual weak brace structure on `WeakBrace.AddOp T`. -/
 instance instDualWeakBrace {T : Type*} [DualWeakBrace T] : DualWeakBrace (AddOp T) where
   isClifford_mul e he x := AddOp.ext <| DualWeakBrace.isClifford_mul e.val (congrArg val he) x.val
@@ -497,10 +530,12 @@ variable (S) in
 /-- The opposite Yang--Baxter solution $r_S^{\mathrm{op}}$ transported from `AddOp S`. -/
 def toBraidSolutionOp (p : S × S) : S × S :=
   let q := toBraidSolution (AddOp S) (AddOp.of p.1, AddOp.of p.2); (q.1.val, q.2.val)
+
 variable (S) in
 lemma toBraidSolutionOp_def : toBraidSolutionOp S =
     fun p ↦ ((toBraidSolution (AddOp S) (AddOp.of p.1, AddOp.of p.2)).1.val,
       (toBraidSolution (AddOp S) (AddOp.of p.1, AddOp.of p.2)).2.val) := rfl
+
 @[simp, grind =] lemma toBraidSolutionOp_apply (a b : S) :
     toBraidSolutionOp S (a, b) = (a * b + -a, star (a * b + -a) * a * b) := rfl
 
@@ -599,6 +634,7 @@ relative inverse of `toBraidSolution S`. -/
 theorem isRelInv_toBraidSolution_toBraidSolutionOp :
     Function.IsRelInv (toBraidSolution S) (toBraidSolutionOp S) :=
   ⟨toBraidSolution_comp_op_comp_self, op_comp_toBraidSolution_comp_op, toBraidSolution_comp_op_eq⟩
+
 variable (S) in
 /-- Every weak brace braid solution `toBraidSolution S` admits a commuting relative inverse. -/
 theorem hasRelInv_toBraidSolution : Function.HasRelInv (toBraidSolution S) :=
@@ -618,10 +654,14 @@ section SkewLeftBraceAndBrandt
 namespace SkewLeftBraceAsWeakBrace
 /-- Canonical equivalence between `SkewLeftBraceAsWeakBrace A` and `A`. -/
 def equiv (A : Type*) : SkewLeftBraceAsWeakBrace A ≃ A := ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 lemma equiv_def (A : Type*) : equiv A = ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma equiv_apply {A : Type*} (x : SkewLeftBraceAsWeakBrace A) :
     equiv A x = x.val := rfl
+
 @[simp, grind =] lemma equiv_symm_apply {A : Type*} (a : A) : (equiv A).symm a = ⟨a⟩ := rfl
+
 /-- `SkewLeftBraceAsWeakBrace A` inherits `Nontrivial` from `A`. -/
 instance instNontrivial {A : Type*} [Nontrivial A] : Nontrivial (SkewLeftBraceAsWeakBrace A) :=
   (equiv A).symm.injective.nontrivial
@@ -640,6 +680,7 @@ instance instAddInverseSemigroup : AddInverseSemigroup (SkewLeftBraceAsWeakBrace
     change e.val + f.val = f.val + e.val
     rw [add_left_cancel ((congrArg val he).trans (add_zero e.val).symm),
       add_left_cancel ((congrArg val hf).trans (add_zero f.val).symm)]
+
 /-- Multiplicative inverse semigroup structure on `SkewLeftBraceAsWeakBrace A`. -/
 instance instInverseSemigroup : InverseSemigroup (SkewLeftBraceAsWeakBrace A) where
   mul x y := ⟨x.val * y.val⟩
@@ -652,12 +693,17 @@ instance instInverseSemigroup : InverseSemigroup (SkewLeftBraceAsWeakBrace A) wh
     change e.val * f.val = f.val * e.val
     rw [mul_left_cancel ((congrArg val he).trans (mul_one e.val).symm),
       mul_left_cancel ((congrArg val hf).trans (mul_one f.val).symm)]
+
 @[simp, grind =] lemma val_add (x y : SkewLeftBraceAsWeakBrace A) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] lemma val_neg (x : SkewLeftBraceAsWeakBrace A) : (-x).val = -x.val := rfl
+
 @[simp, grind =] lemma val_mul (x y : SkewLeftBraceAsWeakBrace A) :
     (x * y).val = x.val * y.val := rfl
+
 @[simp, grind =] lemma val_star (x : SkewLeftBraceAsWeakBrace A) : (star x).val = x.val⁻¹ := rfl
+
 /-- Every skew left brace gives a canonical dual weak brace via `SkewLeftBraceAsWeakBrace`. -/
 instance instDualWeakBrace : DualWeakBrace (SkewLeftBraceAsWeakBrace A) where
   mul_add x y z := SkewLeftBraceAsWeakBrace.ext <| by
@@ -670,10 +716,12 @@ instance instDualWeakBrace : DualWeakBrace (SkewLeftBraceAsWeakBrace A) where
     ((Semigroup.isCliffordSemigroup_tfae (SkewLeftBraceAsWeakBrace A)).out 1 2).mpr fun x ↦
       SkewLeftBraceAsWeakBrace.ext <| by
         change x.val * x.val⁻¹ = x.val⁻¹ * x.val; rw [mul_inv_cancel, inv_mul_cancel]
+
 /-- The weak-brace $\lambda$-map on `SkewLeftBraceAsWeakBrace A` agrees with
 `SkewLeftBrace.lambdaFun`. -/
 theorem val_lambdaFun (x y : SkewLeftBraceAsWeakBrace A) :
     (WeakBrace.lambdaFun x y).val = SkewLeftBrace.lambdaFun x.val y.val := rfl
+
 /-- The weak-brace $\rho$-map on `SkewLeftBraceAsWeakBrace A` agrees with
 `SkewLeftBrace.rhoFun`. -/
 theorem val_rhoFun (y x : SkewLeftBraceAsWeakBrace A) :
@@ -683,16 +731,20 @@ end SkewLeftBraceAsWeakBrace
 
 namespace WeakBrace
 private inductive B2 | zero | e00 | e01 | e10 | e11 deriving DecidableEq
+
 private def b2Mul : B2 → B2 → B2
   | .e00, .e00 => .e00 | .e00, .e01 => .e01 | .e01, .e10 => .e00 | .e01, .e11 => .e01
   | .e10, .e00 => .e10 | .e10, .e01 => .e11 | .e11, .e10 => .e10 | .e11, .e11 => .e11
   | _, _ => .zero
+
 private def b2Star : B2 → B2
   | .zero => .zero | .e00 => .e00 | .e01 => .e10 | .e10 => .e01 | .e11 => .e11
+
 private def b2Add : B2 → B2 → B2
   | .e00, .e00 => .e00 | .e01, .e01 => .e00 | .e00, .e01 => .e01 | .e01, .e00 => .e01
   | .e11, .e11 => .e11 | .e10, .e10 => .e11 | .e11, .e10 => .e10 | .e10, .e11 => .e10
   | _, _ => .zero
+
 private instance instWeakBraceB2 : WeakBrace B2 where
   add := b2Add; add_assoc x y z := by cases x <;> cases y <;> cases z <;> rfl
   neg := id; neg_neg _ := rfl; neg_add_rev x y := by cases x <;> cases y <;> rfl

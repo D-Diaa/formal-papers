@@ -71,8 +71,10 @@ private lemma not_bddAbove_of_le_mul {α β : Type*} {f : α → ℝ} {g : β �
 
 private lemma cle_one_apply {𝕜 X : Type*} [Semiring 𝕜] [AddCommMonoid X] [Module 𝕜 X]
     [TopologicalSpace X] (x : X) : (1 : X ≃L[𝕜] X) x = x := rfl
+
 private lemma cle_mul_apply {𝕜 X : Type*} [Semiring 𝕜] [AddCommMonoid X] [Module 𝕜 X]
     [TopologicalSpace X] (U V : X ≃L[𝕜] X) (x : X) : (U * V) x = U (V x) := rfl
+
 private lemma clm_mul_apply {𝕜 X : Type*} [Semiring 𝕜] [AddCommMonoid X] [Module 𝕜 X]
     [TopologicalSpace X] (U V : X →L[𝕜] X) (x : X) : (U * V) x = U (V x) := rfl
 
@@ -130,20 +132,25 @@ private lemma range_seminorm_symm_zpow (q : Seminorm 𝕜 X) (T : X ≃L[𝕜] X
 theorem isExpansiveWithSeminorms_symm_iff {p : SeminormFamily 𝕜 X ι} (T : X ≃L[𝕜] X) :
     IsExpansiveWithSeminorms p T ↔ IsExpansiveWithSeminorms p T.symm := by
   simp only [isExpansiveWithSeminorms_iff, range_seminorm_symm_zpow]
+
 /-- If `T` is expansive with respect to `p`, then so is `T.symm`. -/
 theorem IsExpansiveWithSeminorms.symm {p : SeminormFamily 𝕜 X ι} {T : X ≃L[𝕜] X}
     (h : IsExpansiveWithSeminorms p T) : IsExpansiveWithSeminorms p T.symm :=
   (isExpansiveWithSeminorms_symm_iff T).mp h
+
 /-- Intrinsic two-sided expansivity is invariant under inversion. -/
 theorem isExpansiveCLM_symm_iff (T : X ≃L[𝕜] X) : IsExpansiveCLM T ↔ IsExpansiveCLM T.symm := by
   simp only [isExpansiveCLM_iff, range_seminorm_symm_zpow]
+
 /-- If `T` is intrinsically expansive, then so is `T.symm`. -/
 theorem IsExpansiveCLM.symm {T : X ≃L[𝕜] X} (h : IsExpansiveCLM T) : IsExpansiveCLM T.symm :=
   (isExpansiveCLM_symm_iff T).mp h
+
 /-- If `T` is average expansive with respect to `p`, then so is `T.symm`. -/
 theorem IsAverageExpansiveWithSeminorms.symm {p : SeminormFamily 𝕜 X ι} {T : X ≃L[𝕜] X}
     (h : IsAverageExpansiveWithSeminorms p T) : IsAverageExpansiveWithSeminorms p T.symm :=
   (isAverageExpansiveWithSeminorms_symm_iff T).mp h
+
 /-- If `T` is intrinsically average expansive, then so is `T.symm`. -/
 theorem IsAverageExpansiveCLM.symm {T : X ≃L[𝕜] X} (h : IsAverageExpansiveCLM T) :
     IsAverageExpansiveCLM T.symm := (isAverageExpansiveCLM_symm_iff T).mp h
@@ -154,17 +161,20 @@ theorem IsUniformlyExpansiveWithSeminorms.symm {p : SeminormFamily 𝕜 X ι} {T
   intro α; obtain ⟨β, Spos, Sneg, hcov, hpos, hneg⟩ := h α
   exact ⟨β, Sneg, Spos, by rw [hcov, Set.union_comm], hneg,
     by simpa only [ContinuousLinearEquiv.symm_symm] using hpos⟩
+
 /-- Uniform expansivity with respect to `p` is invariant under inversion. -/
 theorem isUniformlyExpansiveWithSeminorms_symm_iff {p : SeminormFamily 𝕜 X ι} (T : X ≃L[𝕜] X) :
     IsUniformlyExpansiveWithSeminorms p T ↔ IsUniformlyExpansiveWithSeminorms p T.symm :=
   ⟨IsUniformlyExpansiveWithSeminorms.symm, fun h ↦ by
     simpa only [ContinuousLinearEquiv.symm_symm] using h.symm⟩
+
 /-- If `T` is intrinsically uniformly expansive, then so is `T.symm`. -/
 theorem IsUniformlyExpansiveCLM.symm {T : X ≃L[𝕜] X} (h : IsUniformlyExpansiveCLM T) :
     IsUniformlyExpansiveCLM T.symm := by
   intro q hq; obtain ⟨r, hr, Spos, Sneg, hcov, hpos, hneg⟩ := h q hq
   exact ⟨r, hr, Sneg, Spos, by rw [hcov, Set.union_comm], hneg,
     by simpa only [ContinuousLinearEquiv.symm_symm] using hpos⟩
+
 /-- Intrinsic uniform expansivity is invariant under inversion. -/
 theorem isUniformlyExpansiveCLM_symm_iff (T : X ≃L[𝕜] X) :
     IsUniformlyExpansiveCLM T ↔ IsUniformlyExpansiveCLM T.symm :=
@@ -195,10 +205,13 @@ def smulUnitCLE (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X) : X ≃
 /-- Definitional coercion of `Dynamics.smulUnitCLE` to a continuous linear map. -/
 lemma smulUnitCLE_def (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X) :
     ((smulUnitCLE lam hlam T : X ≃L[𝕜] X) : X →L[𝕜] X) = lam • (T : X →L[𝕜] X) := by ext x; rfl
+
 @[simp, grind =] lemma smulUnitCLE_apply (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X) (x : X) :
     smulUnitCLE lam hlam T x = lam • T x := rfl
+
 @[simp, grind =] lemma smulUnitCLE_symm_apply (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X)
     (x : X) : (smulUnitCLE lam hlam T).symm x = T.symm (lam⁻¹ • x) := rfl
+
 @[simp] lemma smulUnitCLE_one (T : X ≃L[𝕜] X) : smulUnitCLE (1 : 𝕜) norm_one T = T := by ext x; simp
 
 omit [ContinuousConstSMul 𝕜 X] in
@@ -250,21 +263,25 @@ private lemma seminorm_smul_clm_pow (q : Seminorm 𝕜 X) (lam : 𝕜) (hlam : �
 theorem isExpansiveCLM_smulUnitCLE_iff (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X) :
     IsExpansiveCLM (smulUnitCLE lam hlam T) ↔ IsExpansiveCLM T := by
   simp only [isExpansiveCLM_iff, seminorm_smulUnitCLE_zpow]
+
 /-- Three-way equivalence for unimodular scaling and intrinsic expansivity. -/
 theorem isExpansiveCLM_smulUnitCLE_tfae (T : X ≃L[𝕜] X) :
     List.TFAE [IsExpansiveCLM T, ∀ (lam : 𝕜) (h : ‖lam‖ = 1), IsExpansiveCLM (smulUnitCLE lam h T),
       ∃ (lam : 𝕜) (h : ‖lam‖ = 1), IsExpansiveCLM (smulUnitCLE lam h T)] :=
   tfae_of_forall_iff (1 : 𝕜) norm_one fun lam hlam ↦ isExpansiveCLM_smulUnitCLE_iff lam hlam T
+
 /-- Unimodular scalar invariance of intrinsic average expansivity. -/
 theorem isAverageExpansiveCLM_smulUnitCLE_iff (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X) :
     IsAverageExpansiveCLM (smulUnitCLE lam hlam T) ↔ IsAverageExpansiveCLM T := by
   simp only [isAverageExpansiveCLM_iff, seminorm_smulUnitCLE_zpow]
+
 /-- Three-way equivalence for unimodular scaling and intrinsic average expansivity. -/
 theorem isAverageExpansiveCLM_smulUnitCLE_tfae (T : X ≃L[𝕜] X) :
     List.TFAE [IsAverageExpansiveCLM T,
       ∀ (lam : 𝕜) (h : ‖lam‖ = 1), IsAverageExpansiveCLM (smulUnitCLE lam h T),
       ∃ (lam : 𝕜) (h : ‖lam‖ = 1), IsAverageExpansiveCLM (smulUnitCLE lam h T)] :=
   tfae_of_forall_iff (1 : 𝕜) norm_one fun lam h ↦ isAverageExpansiveCLM_smulUnitCLE_iff lam h T
+
 /-- Unimodular scalar invariance of intrinsic uniform expansivity. -/
 theorem isUniformlyExpansiveCLM_smulUnitCLE_iff (lam : 𝕜) (hlam : ‖lam‖ = 1) (T : X ≃L[𝕜] X) :
     IsUniformlyExpansiveCLM (smulUnitCLE lam hlam T) ↔ IsUniformlyExpansiveCLM T := by
@@ -276,36 +293,43 @@ theorem isUniformlyExpansiveCLM_smulUnitCLE_iff (lam : 𝕜) (hlam : ‖lam‖ =
     rw [smulUnitCLE_symm_pow_apply, map_smul_eq_mul, norm_pow, norm_inv, hlam, inv_one, one_pow,
       one_mul]
   simp only [isUniformlyExpansiveCLM_iff, hp, hsp]
+
 /-- Three-way equivalence for unimodular scaling and intrinsic uniform expansivity. -/
 theorem isUniformlyExpansiveCLM_smulUnitCLE_tfae (T : X ≃L[𝕜] X) :
     List.TFAE [IsUniformlyExpansiveCLM T,
       ∀ (lam : 𝕜) (h : ‖lam‖ = 1), IsUniformlyExpansiveCLM (smulUnitCLE lam h T),
       ∃ (lam : 𝕜) (h : ‖lam‖ = 1), IsUniformlyExpansiveCLM (smulUnitCLE lam h T)] :=
   tfae_of_forall_iff (1 : 𝕜) norm_one fun lam h ↦ isUniformlyExpansiveCLM_smulUnitCLE_iff lam h T
+
 /-- Unimodular scalar invariance of intrinsic positive expansivity. -/
 theorem isPositivelyExpansiveCLM_smul_iff {lam : 𝕜} (hlam : ‖lam‖ = 1) (S : X →L[𝕜] X) :
     IsPositivelyExpansiveCLM (lam • S) ↔ IsPositivelyExpansiveCLM S := by
   simp only [isPositivelyExpansiveCLM_iff, seminorm_smul_clm_pow _ lam hlam]
+
 /-- Three-way equivalence for unimodular scaling and intrinsic positive expansivity. -/
 theorem isPositivelyExpansiveCLM_smul_tfae (S : X →L[𝕜] X) :
     List.TFAE [IsPositivelyExpansiveCLM S,
       ∀ lam : 𝕜, ‖lam‖ = 1 → IsPositivelyExpansiveCLM (lam • S),
       ∃ lam : 𝕜, ‖lam‖ = 1 ∧ IsPositivelyExpansiveCLM (lam • S)] :=
   tfae_of_imp_iff (1 : 𝕜) norm_one fun _ hlam ↦ isPositivelyExpansiveCLM_smul_iff hlam S
+
 /-- Unimodular scalar invariance of intrinsic average positive expansivity. -/
 theorem isAveragePositivelyExpansiveCLM_smul_iff {lam : 𝕜} (hlam : ‖lam‖ = 1) (S : X →L[𝕜] X) :
     IsAveragePositivelyExpansiveCLM (lam • S) ↔ IsAveragePositivelyExpansiveCLM S := by
   simp only [isAveragePositivelyExpansiveCLM_iff, seminorm_smul_clm_pow _ lam hlam]
+
 /-- Three-way equivalence for unimodular scaling and intrinsic average positive expansivity. -/
 theorem isAveragePositivelyExpansiveCLM_smul_tfae (S : X →L[𝕜] X) :
     List.TFAE [IsAveragePositivelyExpansiveCLM S,
       ∀ lam : 𝕜, ‖lam‖ = 1 → IsAveragePositivelyExpansiveCLM (lam • S),
       ∃ lam : 𝕜, ‖lam‖ = 1 ∧ IsAveragePositivelyExpansiveCLM (lam • S)] :=
   tfae_of_imp_iff (1 : 𝕜) norm_one fun _ hlam ↦ isAveragePositivelyExpansiveCLM_smul_iff hlam S
+
 /-- Unimodular scalar invariance of intrinsic uniform positive expansivity. -/
 theorem isUniformlyPositivelyExpansiveCLM_smul_iff {lam : 𝕜} (hlam : ‖lam‖ = 1) (S : X →L[𝕜] X) :
     IsUniformlyPositivelyExpansiveCLM (lam • S) ↔ IsUniformlyPositivelyExpansiveCLM S := by
   simp only [isUniformlyPositivelyExpansiveCLM_iff, seminorm_smul_clm_pow _ lam hlam]
+
 /-- Three-way equivalence for unimodular scaling and intrinsic uniform positive expansivity. -/
 theorem isUniformlyPositivelyExpansiveCLM_smul_tfae (S : X →L[𝕜] X) :
     List.TFAE [IsUniformlyPositivelyExpansiveCLM S,
@@ -338,12 +362,15 @@ private lemma zpow_iff_of_pow_and_symm {P : (X ≃L[𝕜] X) → Prop} (T : X �
 
 private def supCompCLE (q : Seminorm 𝕜 X) (T : X ≃L[𝕜] X) (k : ℕ) : Seminorm 𝕜 X :=
   (Finset.range k).sup fun t : ℕ ↦ q.comp (T ^ t).toLinearMap
+
 private lemma continuous_supCompCLE {q : Seminorm 𝕜 X} (hq : Continuous q) (T : X ≃L[𝕜] X)
     (k : ℕ) : Continuous ⇑(supCompCLE q T k) :=
   continuous_finset_sup_seminorm (fun t : ℕ ↦ q.comp (T ^ t).toLinearMap)
     (fun t ↦ hq.comp (T ^ t).continuous) (Finset.range k)
+
 private def supCompCLM (q : Seminorm 𝕜 X) (S : X →L[𝕜] X) (k : ℕ) : Seminorm 𝕜 X :=
   (Finset.range k).sup fun t : ℕ ↦ q.comp (S ^ t).toLinearMap
+
 private lemma continuous_supCompCLM {q : Seminorm 𝕜 X} (hq : Continuous q) (S : X →L[𝕜] X)
     (k : ℕ) : Continuous ⇑(supCompCLM q S k) :=
   continuous_finset_sup_seminorm (fun t : ℕ ↦ q.comp (S ^ t).toLinearMap)
@@ -407,10 +434,12 @@ theorem isExpansiveCLM_pow_iff (T : X ≃L[𝕜] X) {k : ℕ} (hk : 0 < k) :
     refine ⟨supCompCLE q T k, continuous_supCompCLE hq T k, fun ⟨M, hM⟩ ↦ hunb ⟨M, ?_⟩⟩
     rintro _ ⟨n, rfl⟩
     exact le_trans (seminorm_zpow_le_sup_range q T hk n x) (hM ⟨n / (k : ℤ), rfl⟩)
+
 /-- For any nonzero integer `k`, `T ^ k` is intrinsically expansive if and only if `T` is. -/
 theorem isExpansiveCLM_zpow_iff (T : X ≃L[𝕜] X) {k : ℤ} (hk : k ≠ 0) :
     IsExpansiveCLM (T ^ k) ↔ IsExpansiveCLM T :=
   zpow_iff_of_pow_and_symm T hk (fun _ hm ↦ isExpansiveCLM_pow_iff T hm) isExpansiveCLM_symm_iff
+
 /-- Three-way equivalence for nonzero integer powers and intrinsic expansivity. -/
 theorem isExpansiveCLM_zpow_tfae (T : X ≃L[𝕜] X) :
     List.TFAE [IsExpansiveCLM T,
@@ -430,6 +459,7 @@ theorem isPositivelyExpansiveCLM_pow_iff (S : X →L[𝕜] X) {k : ℕ} (hk : 0 
     refine ⟨supCompCLM q S k, continuous_supCompCLM hq S k, fun ⟨M, hM⟩ ↦ hunb ⟨M, ?_⟩⟩
     rintro _ ⟨n, rfl⟩
     exact le_trans (seminorm_clm_pow_le_sup_range q S hk n x) (hM ⟨n / k, rfl⟩)
+
 /-- Three-way equivalence for positive natural powers and intrinsic positive expansivity. -/
 theorem isPositivelyExpansiveCLM_pow_tfae (S : X →L[𝕜] X) :
     List.TFAE [IsPositivelyExpansiveCLM S,
@@ -491,12 +521,14 @@ theorem isAverageExpansiveCLM_pow_iff (T : X ≃L[𝕜] X) {k : ℕ} (hk : 0 < k
     · rw [one_div_mul_eq_div, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
       have hkm : (k : ℝ) * ((n / k : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.mul_div_le n k
       push_cast; nlinarith
+
 /-- For any nonzero integer `k`, `T ^ k` is intrinsically average expansive if and only if
 `T` is. -/
 theorem isAverageExpansiveCLM_zpow_iff (T : X ≃L[𝕜] X) {k : ℤ} (hk : k ≠ 0) :
     IsAverageExpansiveCLM (T ^ k) ↔ IsAverageExpansiveCLM T :=
   zpow_iff_of_pow_and_symm T hk (fun _ hm ↦ isAverageExpansiveCLM_pow_iff T hm)
     isAverageExpansiveCLM_symm_iff
+
 /-- Three-way equivalence for nonzero integer powers and intrinsic average expansivity. -/
 theorem isAverageExpansiveCLM_zpow_tfae (T : X ≃L[𝕜] X) :
     List.TFAE [IsAverageExpansiveCLM T,
@@ -540,6 +572,7 @@ theorem isAveragePositivelyExpansiveCLM_pow_iff (S : X →L[𝕜] X) {k : ℕ} (
     · rw [one_div_mul_eq_div, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
       have hkm : (k : ℝ) * ((n / k : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.mul_div_le n k
       nlinarith
+
 /-- Three-way equivalence for positive natural powers and intrinsic average positive expansivity. -/
 theorem isAveragePositivelyExpansiveCLM_pow_tfae (S : X →L[𝕜] X) :
     List.TFAE [IsAveragePositivelyExpansiveCLM S,
@@ -590,12 +623,14 @@ theorem isUniformlyExpansiveCLM_pow_iff (T : X ≃L[𝕜] X) {k : ℕ} (hk : 0 <
   · intro h q hq; obtain ⟨r, hr, Spos, Sneg, hcov, hpos, hneg⟩ := h q hq
     exact ⟨r, hr, Spos, Sneg, hcov, eventually_pow_mul hk hpos,
       hsymm_pow.symm ▸ eventually_pow_mul hk hneg⟩
+
 /-- For any nonzero integer `k`, `T ^ k` is intrinsically uniformly expansive if and only if
 `T` is. -/
 theorem isUniformlyExpansiveCLM_zpow_iff (T : X ≃L[𝕜] X) {k : ℤ} (hk : k ≠ 0) :
     IsUniformlyExpansiveCLM (T ^ k) ↔ IsUniformlyExpansiveCLM T :=
   zpow_iff_of_pow_and_symm T hk (fun _ hm ↦ isUniformlyExpansiveCLM_pow_iff T hm)
     isUniformlyExpansiveCLM_symm_iff
+
 /-- Three-way equivalence for nonzero integer powers and intrinsic uniform expansivity. -/
 theorem isUniformlyExpansiveCLM_zpow_tfae (T : X ≃L[𝕜] X) :
     List.TFAE [IsUniformlyExpansiveCLM T,
@@ -629,6 +664,7 @@ theorem isUniformlyPositivelyExpansiveCLM_pow_iff (S : X →L[𝕜] X) {k : ℕ}
     obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hpos M)
     refine Filter.eventually_atTop.mpr ⟨N, fun n hn x hx ↦ ?_⟩
     rw [← pow_mul]; exact hN (k * n) (le_trans hn (Nat.le_mul_of_pos_left n hk)) x hx
+
 /-- Three-way equivalence for positive natural powers and intrinsic uniform positive expansivity. -/
 theorem isUniformlyPositivelyExpansiveCLM_pow_tfae (S : X →L[𝕜] X) :
     List.TFAE [IsUniformlyPositivelyExpansiveCLM S,
@@ -656,6 +692,7 @@ def invariantSubmoduleCLE (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
 @[simp, grind =] lemma coe_invariantSubmoduleCLE_apply (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) (y : Y) :
     ((invariantSubmoduleCLE T Y hY hYinv y : Y) : X) = T y := rfl
+
 @[simp, grind =] lemma coe_invariantSubmoduleCLE_symm_apply (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) (y : Y) :
     (((invariantSubmoduleCLE T Y hY hYinv).symm y : Y) : X) = T.symm y := rfl
@@ -677,17 +714,21 @@ def invariantSubmoduleCLEOfImageEq (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : T '' (Y : Set X) = (Y : Set X)) : Y ≃L[𝕜] Y :=
   invariantSubmoduleCLE T Y ((image_coe_eq_iff_mem_and_symm_mem T Y).mp hY).1
     ((image_coe_eq_iff_mem_and_symm_mem T Y).mp hY).2
+
 @[simp, grind =] lemma coe_invariantSubmoduleCLEOfImageEq_apply (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : T '' (Y : Set X) = (Y : Set X)) (y : Y) :
     ((invariantSubmoduleCLEOfImageEq T Y hY y : Y) : X) = T y := rfl
+
 lemma coe_invariantSubmoduleCLE_pow_apply (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) (n : ℕ) (y : Y) :
     ((((invariantSubmoduleCLE T Y hY hYinv) ^ n) y : Y) : X) = (T ^ n) y :=
   inter_pow_apply (g := Subtype.val) (fun _ ↦ rfl) n y
+
 lemma coe_invariantSubmoduleCLE_symm_pow_apply (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) (n : ℕ) (y : Y) :
     ((((invariantSubmoduleCLE T Y hY hYinv).symm ^ n) y : Y) : X) = (T.symm ^ n) y :=
   inter_pow_apply (g := Subtype.val) (fun _ ↦ rfl) n y
+
 lemma coe_invariantSubmoduleCLE_zpow_apply (T : X ≃L[𝕜] X) (Y : Submodule 𝕜 X)
     (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) (k : ℤ) (y : Y) :
     ((((invariantSubmoduleCLE T Y hY hYinv) ^ k) y : Y) : X) = (T ^ k) y :=
@@ -697,10 +738,13 @@ end Defs
 section GeneralProperties
 variable {𝕜 X : Type*} [SeminormedRing 𝕜] [AddCommGroup X] [Module 𝕜 X] [TopologicalSpace X]
 private def unbddRange {γ : Type*} (g : γ → ℝ) : Prop := ¬ BddAbove (Set.range g)
+
 private def unbddTwoSidedAvg (g : ℤ → ℝ) : Prop := ¬ BddAbove (Set.range fun n : ℕ ↦
   (1 / (2 * (n : ℝ) + 1)) * ∑ j ∈ Finset.Icc (-(n : ℤ)) (n : ℤ), g j)
+
 private def unbddPosAvg (g : ℕ → ℝ) : Prop := ¬ BddAbove (Set.range fun n : ℕ ↦
   (1 / ((n : ℝ) + 1)) * ∑ j ∈ Finset.range (n + 1), g j)
+
 private lemma transfer_invariant_cle {T : X ≃L[𝕜] X} {Y : Submodule 𝕜 X}
     {hY : ∀ y ∈ Y, T y ∈ Y} {hYinv : ∀ y ∈ Y, T.symm y ∈ Y} {P : (ℤ → ℝ) → Prop}
     (hT : ∀ x ≠ 0, ∃ q : Seminorm 𝕜 X, Continuous q ∧ P fun k ↦ q ((T ^ k) x)) :
@@ -709,6 +753,7 @@ private lemma transfer_invariant_cle {T : X ≃L[𝕜] X} {Y : Submodule 𝕜 X}
   exists_seminorm_of_pullback Y.subtypeL
     (fun k ↦ coe_invariantSubmoduleCLE_zpow_apply T Y hY hYinv k y) P
     (hT y (by simpa only [ne_eq, Submodule.coe_eq_zero] using hy))
+
 private lemma transfer_restrict_clm {S : X →L[𝕜] X} {Y : Submodule 𝕜 X} {hY : ∀ y ∈ Y, S y ∈ Y}
     {P : (ℕ → ℝ) → Prop}
     (hS : ∀ x ≠ 0, ∃ q : Seminorm 𝕜 X, Continuous q ∧ P fun k ↦ q ((S ^ k) x)) :
@@ -722,16 +767,19 @@ theorem IsExpansiveCLM.invariantSubmoduleCLE {T : X ≃L[𝕜] X} (hT : IsExpans
     (Y : Submodule 𝕜 X) (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) :
     IsExpansiveCLM (Dynamics.invariantSubmoduleCLE T Y hY hYinv) :=
   transfer_invariant_cle (P := unbddRange) hT
+
 /-- Intrinsic average expansivity passes to any invariant submodule `Y`. -/
 theorem IsAverageExpansiveCLM.invariantSubmoduleCLE {T : X ≃L[𝕜] X} (hT : IsAverageExpansiveCLM T)
     (Y : Submodule 𝕜 X) (hY : ∀ y ∈ Y, T y ∈ Y) (hYinv : ∀ y ∈ Y, T.symm y ∈ Y) :
     IsAverageExpansiveCLM (Dynamics.invariantSubmoduleCLE T Y hY hYinv) :=
   isAverageExpansiveCLM_iff.mpr
     (transfer_invariant_cle (P := unbddTwoSidedAvg) (isAverageExpansiveCLM_iff.mp hT))
+
 /-- Intrinsic positive expansivity passes to any forward-invariant submodule `Y`. -/
 theorem IsPositivelyExpansiveCLM.restrict {S : X →L[𝕜] X} (hS : IsPositivelyExpansiveCLM S)
     (Y : Submodule 𝕜 X) (hY : ∀ y ∈ Y, S y ∈ Y) : IsPositivelyExpansiveCLM (S.restrict hY) :=
   transfer_restrict_clm (P := unbddRange) hS
+
 /-- Intrinsic average positive expansivity passes to any forward-invariant submodule `Y`. -/
 theorem IsAveragePositivelyExpansiveCLM.restrict {S : X →L[𝕜] X}
     (hS : IsAveragePositivelyExpansiveCLM S) (Y : Submodule 𝕜 X) (hY : ∀ y ∈ Y, S y ∈ Y) :
@@ -818,9 +866,11 @@ variable {𝕜 X Y : Type*} [SeminormedRing 𝕜] [AddCommGroup X] [Module 𝕜 
 private lemma conjugate_symm {φ : X ≃L[𝕜] Y} {T : X ≃L[𝕜] X} {S : Y ≃L[𝕜] Y}
     (hconj : ∀ x, φ (T x) = S (φ x)) (y : Y) : φ.symm (S y) = T (φ.symm y) :=
   φ.injective (by simp [hconj])
+
 private lemma conjugate_inv {φ : X ≃L[𝕜] Y} {T : X ≃L[𝕜] X} {S : Y ≃L[𝕜] Y}
     (hconj : ∀ x, φ (T x) = S (φ x)) (x : X) : φ (T.symm x) = S.symm (φ x) :=
   S.injective (by simp [← hconj])
+
 private lemma conjugate_clm_symm {φ : X ≃L[𝕜] Y} {T : X →L[𝕜] X} {S : Y →L[𝕜] Y}
     (hconj : ∀ x, φ (T x) = S (φ x)) (y : Y) : φ.symm (S y) = T (φ.symm y) :=
   φ.injective (by simp [hconj])
@@ -874,22 +924,26 @@ theorem isExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {T : X ≃L[𝕜] 
     (hconj : ∀ x, φ (T x) = S (φ x)) : IsExpansiveCLM T ↔ IsExpansiveCLM S :=
   ⟨transfer_conjugate_cle hconj unbddRange,
     transfer_conjugate_cle (conjugate_symm hconj) unbddRange⟩
+
 /-- Intrinsic average expansivity is preserved under topological linear conjugacy. -/
 theorem isAverageExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {T : X ≃L[𝕜] X} {S : Y ≃L[𝕜] Y}
     (hconj : ∀ x, φ (T x) = S (φ x)) : IsAverageExpansiveCLM T ↔ IsAverageExpansiveCLM S := by
   rw [isAverageExpansiveCLM_iff, isAverageExpansiveCLM_iff]
   exact ⟨transfer_conjugate_cle hconj unbddTwoSidedAvg,
     transfer_conjugate_cle (conjugate_symm hconj) unbddTwoSidedAvg⟩
+
 /-- Intrinsic uniform expansivity is preserved under topological linear conjugacy. -/
 theorem isUniformlyExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {T : X ≃L[𝕜] X} {S : Y ≃L[𝕜] Y}
     (hconj : ∀ x, φ (T x) = S (φ x)) : IsUniformlyExpansiveCLM T ↔ IsUniformlyExpansiveCLM S :=
   ⟨isUniformlyExpansiveCLM_of_conjugate hconj,
     isUniformlyExpansiveCLM_of_conjugate (conjugate_symm hconj)⟩
+
 /-- Intrinsic positive expansivity is preserved under topological linear conjugacy. -/
 theorem isPositivelyExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {T : X →L[𝕜] X} {S : Y →L[𝕜] Y}
     (hconj : ∀ x, φ (T x) = S (φ x)) : IsPositivelyExpansiveCLM T ↔ IsPositivelyExpansiveCLM S :=
   ⟨transfer_conjugate_clm hconj unbddRange,
     transfer_conjugate_clm (conjugate_clm_symm hconj) unbddRange⟩
+
 /-- Intrinsic average positive expansivity is preserved under topological linear conjugacy. -/
 theorem isAveragePositivelyExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {T : X →L[𝕜] X}
     {S : Y →L[𝕜] Y} (hconj : ∀ x, φ (T x) = S (φ x)) :
@@ -897,6 +951,7 @@ theorem isAveragePositivelyExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {
   rw [isAveragePositivelyExpansiveCLM_iff, isAveragePositivelyExpansiveCLM_iff]
   exact ⟨transfer_conjugate_clm hconj unbddPosAvg,
     transfer_conjugate_clm (conjugate_clm_symm hconj) unbddPosAvg⟩
+
 /-- Intrinsic uniform positive expansivity is preserved under topological linear conjugacy. -/
 theorem isUniformlyPositivelyExpansiveCLM_iff_of_conjugate {φ : X ≃L[𝕜] Y} {T : X →L[𝕜] X}
     {S : Y →L[𝕜] Y} (hconj : ∀ x, φ (T x) = S (φ x)) :

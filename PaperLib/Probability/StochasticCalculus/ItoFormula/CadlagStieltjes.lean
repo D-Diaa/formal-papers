@@ -84,8 +84,10 @@ theorem ProbabilityTheory.disc_apply {Ω : Type*} (r : ℝ≥0 → Ω → ℝ) (
 private lemma nnvIic (t : ℝ≥0) :
     nnvolume.restrict (Iic t) = nnvolume.restrict (Set.Ioc 0 t) := by
   rw [← Set.Icc_bot, ← restrict_Ioc_eq_restrict_Icc]; rfl
+
 private lemma intIic {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     ∫ s in Iic t, f s ∂nnvolume = ∫ s in Set.Ioc 0 t, f s ∂nnvolume := by rw [nnvIic]
+
 private lemma intOnIic {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     IntegrableOn f (Iic t) nnvolume ↔ IntegrableOn f (Set.Ioc 0 t) nnvolume := by
   simp only [IntegrableOn, nnvIic]
@@ -166,6 +168,7 @@ theorem ProbabilityTheory.isStronglyPredictable_disc {Ω : Type*} {mΩ : Measura
 
 private lemma llLe {d : ℝ≥0 → ℝ} (hd : Monotone d) {s : ℝ≥0} (hs : 0 < s) : ll d s ≤ d s :=
   let : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩; hd.leftLim_le le_rfl
+
 private lemma llSub {x d : ℝ≥0 → ℝ} (hx : Continuous x) (hd : IsCadlag d) {s : ℝ≥0}
     (hs : 0 < s) : ll (fun u ↦ x u - d u) s = x s - ll d s :=
   let : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩

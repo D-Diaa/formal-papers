@@ -51,11 +51,13 @@ noncomputable def kroneckerSubspace (T : X → X) (μ : Measure X) (hT : Measure
     Submodule ℂ (Lp ℂ 2 μ) :=
   (Submodule.span ℂ
     {v : Lp ℂ 2 μ | ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure
+
 /-- Definitional unfolding of `MeasureTheory.kroneckerSubspace`. -/
 lemma kroneckerSubspace_def (T : X → X) (μ : Measure X) (hT : MeasurePreserving T μ μ) :
     kroneckerSubspace T μ hT = (Submodule.span ℂ
       {v : Lp ℂ 2 μ | ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure :=
   by rfl
+
 /-- `kroneckerSubspace T μ hT` is closed and hence admits an orthogonal projection in `Lp ℂ 2 μ`. -/
 instance instHasOrthogonalProjectionKroneckerSubspace (T : X → X) (μ : Measure X)
     (hT : MeasurePreserving T μ μ) : (kroneckerSubspace T μ hT).HasOrthogonalProjection := by
@@ -64,42 +66,52 @@ instance instHasOrthogonalProjectionKroneckerSubspace (T : X → X) (μ : Measur
       ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v}).topologicalClosure :
       Submodule ℂ (Lp ℂ 2 μ)) : Set (Lp ℂ 2 μ)) := Submodule.isClosed_topologicalClosure _
   infer_instance
+
 /-- Every `L²` eigenvector of `Lp.compMeasurePreservingₗᵢ ℂ T hT` belongs to `kroneckerSubspace`. -/
 theorem subset_kroneckerSubspace (hT : MeasurePreserving T μ μ) :
     {v : Lp ℂ 2 μ | ∃ c : ℂ, Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v} ⊆
       (kroneckerSubspace T μ hT : Set (Lp ℂ 2 μ)) :=
   fun _ hv ↦ Submodule.le_topologicalClosure _ (Submodule.subset_span hv)
+
 /-- Any `v : Lp ℂ 2 μ` satisfying `U_T v = c • v` belongs to `kroneckerSubspace T μ hT`. -/
 theorem mem_kroneckerSubspace_of_compMeasurePreserving_smul (hT : MeasurePreserving T μ μ)
     {v : Lp ℂ 2 μ} {c : ℂ} (hv : Lp.compMeasurePreservingₗᵢ ℂ T hT v = c • v) :
     v ∈ kroneckerSubspace T μ hT := subset_kroneckerSubspace hT ⟨c, hv⟩
+
 /-- The `T`-invariant `L²` fixed space is contained in `kroneckerSubspace T μ hT`. -/
 theorem fixedSpace_le_kroneckerSubspace (hT : MeasurePreserving T μ μ) :
     fixedSpace (𝕜 := ℂ) (E := ℂ) (p := 2) T hT ≤ kroneckerSubspace T μ hT := fun v hv ↦ by
   refine mem_kroneckerSubspace_of_compMeasurePreserving_smul hT (c := 1) ?_
   rw [one_smul, Lp.compMeasurePreservingₗᵢ_apply]; exact (mem_fixedSpace_iff hT v).mp hv
+
 /-- The orthogonal **Kronecker projection** `P_{𝒦(T, μ)} : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ`. -/
 noncomputable def kroneckerProjection (T : X → X) (μ : Measure X) (hT : MeasurePreserving T μ μ) :
     Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ := (kroneckerSubspace T μ hT).starProjection
+
 /-- Definitional unfolding of `MeasureTheory.kroneckerProjection`. -/
 lemma kroneckerProjection_def (T : X → X) (μ : Measure X) (hT : MeasurePreserving T μ μ) :
     kroneckerProjection T μ hT = (kroneckerSubspace T μ hT).starProjection := by rfl
+
 /-- The image of `MeasureTheory.kroneckerProjection` lies in `MeasureTheory.kroneckerSubspace`. -/
 @[simp] lemma kroneckerProjection_mem (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
     kroneckerProjection T μ hT g ∈ kroneckerSubspace T μ hT := by
   rw [kroneckerProjection_def]; exact Submodule.starProjection_apply_mem _ g
+
 /-- `kroneckerProjection` fixes `g` iff `g` lies in `MeasureTheory.kroneckerSubspace`. -/
 @[simp] lemma kroneckerProjection_eq_self_iff (hT : MeasurePreserving T μ μ) {g : Lp ℂ 2 μ} :
     kroneckerProjection T μ hT g = g ↔ g ∈ kroneckerSubspace T μ hT := by
   rw [kroneckerProjection_def]; exact Submodule.starProjection_eq_self_iff
+
 /-- `kroneckerProjection` vanishes on `g` iff `g` is orthogonal to `kroneckerSubspace`. -/
 @[simp, grind =] lemma kroneckerProjection_eq_zero_iff (hT : MeasurePreserving T μ μ)
     {g : Lp ℂ 2 μ} : kroneckerProjection T μ hT g = 0 ↔ g ∈ (kroneckerSubspace T μ hT)ᗮ := by
   rw [kroneckerProjection_def, ← Submodule.ker_starProjection (kroneckerSubspace T μ hT)]; rfl
+
 /-- The residual `g - kroneckerProjection T μ hT g` is orthogonal to `kroneckerSubspace`. -/
 @[simp] lemma sub_kroneckerProjection_mem_orthogonal (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
     g - kroneckerProjection T μ hT g ∈ (kroneckerSubspace T μ hT)ᗮ := by
   rw [kroneckerProjection_def]; exact Submodule.sub_starProjection_mem_orthogonal g
+
 /-- Orthogonality to `kroneckerSubspace` iff orthogonal to every `L²` Koopman eigenvector. -/
 theorem mem_kroneckerSubspace_orthogonal_iff_forall_inner_eq_zero (hT : MeasurePreserving T μ μ)
     {g : Lp ℂ 2 μ} : g ∈ (kroneckerSubspace T μ hT)ᗮ ↔
@@ -111,14 +123,17 @@ theorem mem_kroneckerSubspace_orthogonal_iff_forall_inner_eq_zero (hT : MeasureP
       let ⟨c, hc⟩ := hφ; hg c φ hc) (inner_zero_left g)
     (fun x y _ _ hx hy ↦ by rw [inner_add_left, hx, hy, add_zero])
     (fun a x _ hx ↦ by rw [inner_smul_left, hx, mul_zero]) hu
+
 /-- `V ⊆ Lp ℂ 2 μ` is **characteristic** for `Φ` if `[f]_{L²} ∈ Vᗮ` implies `Φ f = 0` on `L^∞`. -/
 def IsCharacteristicSubspace [IsFiniteMeasure μ] (Φ : (X → ℂ) → ℝ)
     (V : Submodule ℂ (Lp ℂ 2 μ)) : Prop :=
   ∀ ⦃f : X → ℂ⦄ (hf : MemLp f ⊤ μ), (hf.mono_exponent le_top).toLp f ∈ Vᗮ → Φ f = 0
+
 /-- Definitional propositional equality unfolding `MeasureTheory.IsCharacteristicSubspace`. -/
 lemma isCharacteristicSubspace_def [IsFiniteMeasure μ] (Φ : (X → ℂ) → ℝ)
     (V : Submodule ℂ (Lp ℂ 2 μ)) : IsCharacteristicSubspace Φ V =
       (∀ ⦃f : X → ℂ⦄ (hf : MemLp f ⊤ μ), (hf.mono_exponent le_top).toLp f ∈ Vᗮ → Φ f = 0) := by rfl
+
 /-- Equivalence unfolding `MeasureTheory.IsCharacteristicSubspace`. -/
 @[grind =] lemma isCharacteristicSubspace_iff [IsFiniteMeasure μ] {Φ : (X → ℂ) → ℝ}
     {V : Submodule ℂ (Lp ℂ 2 μ)} : IsCharacteristicSubspace Φ V ↔
@@ -147,6 +162,7 @@ theorem compMeasurePreserving_mem_kroneckerSubspace (hT : MeasurePreserving T μ
   have hcl : IsClosed ((kroneckerSubspace T μ hT : Set (Lp ℂ 2 μ))) := by
     rw [kroneckerSubspace_def]; exact Submodule.isClosed_topologicalClosure _
   exact closure_minimal (fun w hw ↦ hspan w hw) (hcl.preimage U.continuous) hv
+
 /-- `(kroneckerSubspace T μ hT)ᗮ` is invariant under `Lp.compMeasurePreservingₗᵢ ℂ T hT`. -/
 theorem compMeasurePreserving_mem_kroneckerSubspace_orthogonal (hT : MeasurePreserving T μ μ)
     {w : Lp ℂ 2 μ} (hw : w ∈ (kroneckerSubspace T μ hT)ᗮ) :
@@ -162,6 +178,7 @@ theorem compMeasurePreserving_mem_kroneckerSubspace_orthogonal (hT : MeasurePres
     _ = ⟪c⁻¹ • φ, w⟫_ℂ := Uᵢ.inner_map_map _ _
     _ = conj c⁻¹ * ⟪φ, w⟫_ℂ := inner_smul_left _ _ _
     _ = 0 := by rw [hw c φ hφ, mul_zero]
+
 /-- Operator commutation `U_T ∘L kroneckerProjection T μ hT = kroneckerProjection T μ hT ∘L U_T`. -/
 theorem compMeasurePreserving_comp_kroneckerProjection (hT : MeasurePreserving T μ μ) :
     (Lp.compMeasurePreservingₗᵢ ℂ T hT).toContinuousLinearMap ∘L kroneckerProjection T μ hT =
@@ -175,6 +192,7 @@ theorem compMeasurePreserving_comp_kroneckerProjection (hT : MeasurePreserving T
       ?_).symm
   rw [← map_sub]; exact compMeasurePreserving_mem_kroneckerSubspace_orthogonal hT
     (Submodule.sub_starProjection_mem_orthogonal g)
+
 /-- Pointwise commutation of Koopman composition with `MeasureTheory.kroneckerProjection`. -/
 @[simp] theorem compMeasurePreserving_kroneckerProjection_apply (hT : MeasurePreserving T μ μ)
     (g : Lp ℂ 2 μ) : Lp.compMeasurePreserving T hT (kroneckerProjection T μ hT g) =
@@ -182,11 +200,13 @@ theorem compMeasurePreserving_comp_kroneckerProjection (hT : MeasurePreserving T
   simpa only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
     Lp.compMeasurePreservingₗᵢ_apply] using
     DFunLike.congr_fun (compMeasurePreserving_comp_kroneckerProjection hT) g
+
 /-- On a finite measure space, `HasDiscreteSpectrum T μ ↔ kroneckerSubspace T μ hT = ⊤`. -/
 theorem hasDiscreteSpectrum_iff_kroneckerSubspace_eq_top [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) : HasDiscreteSpectrum T μ ↔ kroneckerSubspace T μ hT = ⊤ := by
   rw [hasDiscreteSpectrum_iff_of_isFiniteMeasure, kroneckerSubspace_def]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hT, h⟩⟩
+
 /-- On a finite measure space, `HasDiscreteSpectrum T μ ↔ (kroneckerSubspace T μ hT)ᗮ = ⊥`. -/
 theorem hasDiscreteSpectrum_iff_kroneckerSubspace_orthogonal_eq_bot [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) : HasDiscreteSpectrum T μ ↔ (kroneckerSubspace T μ hT)ᗮ = ⊥ := by
@@ -199,6 +219,7 @@ private lemma inner_star_star_lp (u v : Lp ℂ 2 μ) : ⟪star u, star v⟫_ℂ 
   rw [L2.inner_def, L2.inner_def, ← integral_conj]; refine integral_congr_ae ?_
   filter_upwards [Lp.coeFn_star u, Lp.coeFn_star v] with x hu hv
   rw [hu, hv, Pi.star_apply, Pi.star_apply]; simp [RCLike.inner_apply, map_mul]
+
 private noncomputable def hilbertBasisStar {ι : Type*} (b : HilbertBasis ι ℂ (Lp ℂ 2 μ)) :
     HilbertBasis ι ℂ (Lp ℂ 2 μ) :=
   HilbertBasis.mkOfOrthogonalEqBot (v := fun i ↦ star (b i))
@@ -221,9 +242,11 @@ private noncomputable def hilbertBasisStar {ι : Type*} (b : HilbertBasis ι ℂ
         rw [← Submodule.orthogonal_closure, b.dense_span, Submodule.top_orthogonal_eq_bot,
           Submodule.mem_bot] at hsv
         simpa using congrArg star hsv)
+
 private lemma hilbertBasisStar_apply {ι : Type*} (b : HilbertBasis ι ℂ (Lp ℂ 2 μ)) (i : ι) :
     hilbertBasisStar b i = star (b i) := by
   rw [hilbertBasisStar, HilbertBasis.coe_mkOfOrthogonalEqBot]
+
 private noncomputable def hilbertSchmidtKernelForm (K : Lp ℂ 2 (μ.prod μ)) :
     Lp ℂ 2 μ →L⋆[ℂ] Lp ℂ 2 μ →L[ℂ] ℂ :=
   LinearMap.mkContinuous₂
@@ -236,13 +259,16 @@ private noncomputable def hilbertSchmidtKernelForm (K : Lp ℂ 2 (μ.prod μ)) :
     ‖K‖ fun u v ↦ (norm_inner_le_norm _ _).trans <|
       (mul_le_mul_of_nonneg_right (Lp.norm_prodMul_le u (star v)) (norm_nonneg K)).trans_eq
         (by rw [norm_star]; ring)
+
 /-- **Hilbert–Schmidt integral kernel operator** `A_K : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ` for `K`. -/
 noncomputable def hilbertSchmidtKernelOp (K : Lp ℂ 2 (μ.prod μ)) : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ :=
   InnerProductSpace.continuousLinearMapOfBilin (hilbertSchmidtKernelForm K)
+
 /-- Defining identity `⟪hilbertSchmidtKernelOp K u, v⟫_ℂ = ⟪Lp.prodMul u (star v), K⟫_ℂ`. -/
 @[simp, grind =] theorem inner_hilbertSchmidtKernelOp (K : Lp ℂ 2 (μ.prod μ)) (u v : Lp ℂ 2 μ) :
     ⟪hilbertSchmidtKernelOp K u, v⟫_ℂ = ⟪Lp.prodMul u (star v), K⟫_ℂ := by
   simp [hilbertSchmidtKernelOp, hilbertSchmidtKernelForm]
+
 /-- Operator-norm bound `‖hilbertSchmidtKernelOp K‖ ≤ ‖K‖`. -/
 theorem norm_hilbertSchmidtKernelOp_le (K : Lp ℂ 2 (μ.prod μ)) :
     ‖hilbertSchmidtKernelOp K‖ ≤ ‖K‖ := by
@@ -251,6 +277,7 @@ theorem norm_hilbertSchmidtKernelOp_le (K : Lp ℂ 2 (μ.prod μ)) :
     simp [hilbertSchmidtKernelOp, InnerProductSpace.continuousLinearMapOfBilin]]
   exact (ContinuousLinearMap.le_opNorm _ u).trans (mul_le_mul_of_nonneg_right
     (LinearMap.mkContinuous₂_norm_le _ (norm_nonneg K) _) (norm_nonneg u))
+
 /-- **Exact Hilbert–Schmidt energy identity:** `E_b(A_K) = ‖K‖ₑ ^ 2` on `[SigmaFinite μ]`. -/
 theorem hilbertSchmidtEnergy_hilbertSchmidtKernelOp [SigmaFinite μ] (K : Lp ℂ 2 (μ.prod μ))
     {ι : Type*} (b : HilbertBasis ι ℂ (Lp ℂ 2 μ)) :
@@ -260,6 +287,7 @@ theorem hilbertSchmidtEnergy_hilbertSchmidtKernelOp [SigmaFinite μ] (K : Lp ℂ
   refine tsum_congr fun i ↦ tsum_congr fun j ↦ ?_
   rw [HilbertBasis.prod_apply, hilbertBasisStar_apply, ← inner_hilbertSchmidtKernelOp K (b i) (b j),
     ← ofReal_norm, ← ofReal_norm, norm_inner_symm]
+
 /-- **Compactness of `hilbertSchmidtKernelOp`:** `A_K` is compact for every `K ∈ L²(μ × μ)`. -/
 theorem isCompactOperator_hilbertSchmidtKernelOp [SigmaFinite μ] (K : Lp ℂ 2 (μ.prod μ)) :
     IsCompactOperator (hilbertSchmidtKernelOp K) := by
@@ -267,6 +295,7 @@ theorem isCompactOperator_hilbertSchmidtKernelOp [SigmaFinite μ] (K : Lp ℂ 2 
   refine ContinuousLinearMap.isCompactOperator_of_hilbertSchmidtEnergy_ne_top (b := b) ?_
   rw [hilbertSchmidtEnergy_hilbertSchmidtKernelOp K b]
   exact ENNReal.pow_ne_top (eNorm_ne_top (x := K))
+
 /-- Injectivity at zero: `hilbertSchmidtKernelOp K = 0 ↔ K = 0`. -/
 @[simp, grind =] theorem hilbertSchmidtKernelOp_eq_zero_iff [SigmaFinite μ]
     (K : Lp ℂ 2 (μ.prod μ)) : hilbertSchmidtKernelOp K = 0 ↔ K = 0 := by
@@ -276,6 +305,7 @@ theorem isCompactOperator_hilbertSchmidtKernelOp [SigmaFinite μ] (K : Lp ℂ 2 
     rw [h, ContinuousLinearMap.hilbertSchmidtEnergy_zero, sq] at he
     exact eNorm_eq_zero.mp ((mul_eq_zero.mp he.symm).elim id id)
   · subst h; exact ContinuousLinearMap.ext fun u ↦ ext_inner_right ℂ fun v ↦ by simp
+
 private lemma compMeasurePreserving_prod_prodMul [SigmaFinite μ] (hT : MeasurePreserving T μ μ)
     (u v : Lp ℂ 2 μ) : Lp.compMeasurePreserving (Prod.map T T) (hT.prod hT) (Lp.prodMul u v) =
       Lp.prodMul (Lp.compMeasurePreserving T hT u) (Lp.compMeasurePreserving T hT v) := by
@@ -287,6 +317,7 @@ private lemma compMeasurePreserving_prod_prodMul [SigmaFinite μ] (hT : MeasureP
     Measure.quasiMeasurePreserving_snd.tendsto_ae (Lp.coeFn_compMeasurePreserving v hT)] with
     z hz1 hz2 hzu hzv
   rw [hz1, hz2, hzu, hzv]; rfl
+
 private lemma compMeasurePreserving_star (hT : MeasurePreserving T μ μ) (v : Lp ℂ 2 μ) :
     Lp.compMeasurePreserving T hT (star v) = star (Lp.compMeasurePreserving T hT v) := by
   apply Lp.ext
@@ -295,6 +326,7 @@ private lemma compMeasurePreserving_star (hT : MeasurePreserving T μ μ) (v : L
     (Lp.coeFn_star (Lp.compMeasurePreserving T hT v)).trans
       ((Lp.coeFn_compMeasurePreserving v hT).mono fun _ hx ↦ congrArg star hx)] with x hx1 hx2
   rw [hx1, hx2]; rfl
+
 private lemma iterate_compMeasurePreserving_prod_prodMul_star [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) (m : ℕ) :
     (Lp.compMeasurePreservingₗᵢ ℂ (Prod.map T T) (hT.prod hT))^[m] (Lp.prodMul g (star g)) =
@@ -304,6 +336,7 @@ private lemma iterate_compMeasurePreserving_prod_prodMul_star [SigmaFinite μ]
     rw [iterate_succ_apply', iterate_succ_apply', ih, Lp.compMeasurePreservingₗᵢ_apply,
       compMeasurePreserving_prod_prodMul hT, Lp.compMeasurePreservingₗᵢ_apply,
       compMeasurePreserving_star]) m
+
 private lemma tendsto_cesaro_norm_sq_inner_iterate [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) (g u : Lp ℂ 2 μ) :
     Tendsto (fun H : ℕ ↦
@@ -326,6 +359,7 @@ private lemma tendsto_cesaro_norm_sq_inner_iterate [SigmaFinite μ]
   simp_rw [← Complex.ofReal_pow]
   rw [← Complex.ofReal_sum, ← Complex.ofReal_natCast, ← Complex.ofReal_inv, ← Complex.ofReal_mul,
     Complex.ofReal_re]
+
 /-- **Symmetry of `A_K`** for `K = P_{inv(T × T)}(g ⊗ conj g)` on `[SigmaFinite μ]`. -/
 theorem isSymmetric_hilbertSchmidtKernelOp_metProjection [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
@@ -346,12 +380,14 @@ theorem isSymmetric_hilbertSchmidtKernelOp_metProjection [SigmaFinite μ]
       exact congrArg _ (sum_congr rfl fun _ _ ↦ by rw [← Complex.ofReal_pow, Complex.conj_ofReal]))
   change conj ⟪hilbertSchmidtKernelOp K u, u⟫_ℂ = ⟪hilbertSchmidtKernelOp K u, u⟫_ℂ
   rw [inner_hilbertSchmidtKernelOp]; exact heq.symm
+
 /-- `IsSelfAdjoint` form of `isSymmetric_hilbertSchmidtKernelOp_metProjection`. -/
 theorem isSelfAdjoint_hilbertSchmidtKernelOp_metProjection [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
     IsSelfAdjoint (hilbertSchmidtKernelOp
       (metProjection (𝕜 := ℂ) (Prod.map T T) (hT.prod hT) (Lp.prodMul g (star g)))) :=
   (isSymmetric_hilbertSchmidtKernelOp_metProjection hT g).isSelfAdjoint
+
 /-- **Koopman commutation `U_T ∘L A_K = A_K ∘L U_T`** for `K = P_{inv(T × T)}(g ⊗ conj g)`. -/
 theorem compMeasurePreserving_comp_hilbertSchmidtKernelOp_metProjection [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
@@ -428,6 +464,7 @@ private lemma toLp_prodConjObs_eq_prodMul_star {f : X → ℂ} (hf : MemLp f 2 �
       ((Lp.coeFn_star (hf.toLp f)).trans (hf.coeFn_toLp.mono fun _ hx ↦ congrArg star hx))] with
     z hz1 hz2 hzf1 hzf2
   rw [hz1, hz2, hzf1, hzf2, prodConjObs_apply]; rfl
+
 /-- **Direct bound (`L²` generality):** `‖c‖ = 1` and `‖⟪φ, [f]⟫_ℂ‖ ≤ diagU2Seminorm T μ hT f`. -/
 theorem norm_eq_one_and_norm_inner_le_diagU2Seminorm_of_memLp_two [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f 2 μ) {c : ℂ} {φ : Lp ℂ 2 μ}
@@ -466,6 +503,7 @@ theorem norm_eq_one_and_norm_inner_le_diagU2Seminorm_of_memLp_two [SigmaFinite �
   change ‖⟪φ, hf.toLp f⟫_ℂ‖ ^ 2 ≤ (‖PF‖ ^ (1 / 2 : ℝ)) ^ (2 : ℕ)
   rw [← Real.rpow_natCast (‖PF‖ ^ (1 / 2 : ℝ)) 2, ← Real.rpow_mul (norm_nonneg PF)]
   norm_num; exact hsq_le
+
 /-- **Direct bound (`L^∞` specialization):** `‖c‖ = 1` and `‖⟪φ, [f]⟫_ℂ‖ ≤ diagU2Seminorm`. -/
 theorem norm_eq_one_and_norm_inner_le_diagU2Seminorm [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) {c : ℂ} {φ : Lp ℂ 2 μ}
@@ -473,6 +511,7 @@ theorem norm_eq_one_and_norm_inner_le_diagU2Seminorm [IsFiniteMeasure μ]
     ‖c‖ = 1 ∧ ‖⟪φ, (hf.mono_exponent le_top).toLp f⟫_ℂ‖ ≤ diagU2Seminorm T μ hT f :=
   norm_eq_one_and_norm_inner_le_diagU2Seminorm_of_memLp_two hT
     (hf.mono_exponent le_top) hφ_norm hφ_eig
+
 private lemma exists_eigenvector_of_metProjection_ne_zero [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) {g : Lp ℂ 2 μ}
     (hne : metProjection (𝕜 := ℂ) (Prod.map T T) (hT.prod hT) (Lp.prodMul g (star g)) ≠ 0) :
@@ -535,6 +574,7 @@ private lemma exists_eigenvector_of_metProjection_ne_zero [SigmaFinite μ]
   refine ⟨c, φ, hc_norm, hφ_norm, hφ_U, ?_⟩; by_contra! hle
   rw [le_antisymm hle (norm_nonneg _), zero_pow two_ne_zero] at hre_eq
   exact hα_ne ((Complex.conj_eq_iff_re.mp hα_real).symm.trans (by rw [hre_eq, Complex.ofReal_zero]))
+
 /-- **Unconditional dynamical $U^2_{\mathrm{diag}}$ inverse theorem (`L²` generality).** -/
 theorem exists_koopmanEigenvector_of_diagU2Seminorm_pos_memLp_two [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f 2 μ)
@@ -543,6 +583,7 @@ theorem exists_koopmanEigenvector_of_diagU2Seminorm_pos_memLp_two [SigmaFinite �
       Lp.compMeasurePreservingₗᵢ ℂ T hT φ = c • φ ∧ 0 < ‖⟪φ, hf.toLp f⟫_ℂ‖ := by
   refine exists_eigenvector_of_metProjection_ne_zero hT fun h0 ↦ hpos.ne' ?_
   rw [diagU2Seminorm_of_memLp hT hf, toLp_prodConjObs_eq_prodMul_star hf, h0, norm_zero]; norm_num
+
 /-- **Unconditional dynamical $U^2_{\mathrm{diag}}$ inverse theorem (`L^∞` specialization).** -/
 theorem exists_koopmanEigenvector_of_diagU2Seminorm_pos [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ)
@@ -551,6 +592,7 @@ theorem exists_koopmanEigenvector_of_diagU2Seminorm_pos [IsFiniteMeasure μ]
       Lp.compMeasurePreservingₗᵢ ℂ T hT φ = c • φ ∧
         0 < ‖⟪φ, (hf.mono_exponent le_top).toLp f⟫_ℂ‖ :=
   exists_koopmanEigenvector_of_diagU2Seminorm_pos_memLp_two hT (hf.mono_exponent le_top) hpos
+
 /-- **Unconditional dynamical $U^2$ inverse theorem on an ergodic probability space.** -/
 theorem exists_koopmanEigenvector_of_hostKraSeminorm_two_pos [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f : X → ℂ} (hf : MemLp f ⊤ μ)
@@ -560,6 +602,7 @@ theorem exists_koopmanEigenvector_of_hostKraSeminorm_two_pos [IsProbabilityMeasu
         0 < ‖⟪φ, (hf.mono_exponent le_top).toLp f⟫_ℂ‖ := by
   rw [hostKraSeminorm_two_eq_diagU2Seminorm hT hT_erg hf] at hpos
   exact exists_koopmanEigenvector_of_diagU2Seminorm_pos hT hf hpos
+
 /-- **Exact 4-way Kronecker characterization of `diagU2Seminorm = 0` (`L²` generality).** -/
 theorem diagU2Seminorm_eq_zero_tfae_memLp_two [SigmaFinite μ] (hT : MeasurePreserving T μ μ)
     {f : X → ℂ} (hf : MemLp f 2 μ) :
@@ -590,6 +633,7 @@ theorem diagU2Seminorm_eq_zero_tfae_memLp_two [SigmaFinite μ] (hT : MeasurePres
       hT hf (lt_of_le_of_ne (diagU2Seminorm_nonneg hT f) (Ne.symm hne))
     rw [hall c φ hφ_eig, norm_zero] at hφ_pos; exact lt_irrefl 0 hφ_pos
   tfae_finish
+
 /-- **Exact 4-way Kronecker characterization of `diagU2Seminorm = 0` (`L^∞` specialization).** -/
 theorem diagU2Seminorm_eq_zero_tfae [IsFiniteMeasure μ] (hT : MeasurePreserving T μ μ)
     {f : X → ℂ} (hf : MemLp f ⊤ μ) :
@@ -599,23 +643,27 @@ theorem diagU2Seminorm_eq_zero_tfae [IsFiniteMeasure μ] (hT : MeasurePreserving
       ∀ (c : ℂ) (φ : Lp ℂ 2 μ), Lp.compMeasurePreservingₗᵢ ℂ T hT φ = c • φ →
         ⟪φ, (hf.mono_exponent le_top).toLp f⟫_ℂ = 0] :=
   diagU2Seminorm_eq_zero_tfae_memLp_two hT (hf.mono_exponent le_top)
+
 /-- Pairwise equivalence `diagU2Seminorm T μ hT f = 0 ↔ [f] ∈ 𝒦(T, μ)ᗮ` for `f ∈ L²(μ)`. -/
 theorem diagU2Seminorm_eq_zero_iff_mem_kroneckerSubspace_orthogonal_memLp_two [SigmaFinite μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f 2 μ) :
     diagU2Seminorm T μ hT f = 0 ↔ hf.toLp f ∈ (kroneckerSubspace T μ hT)ᗮ :=
   (diagU2Seminorm_eq_zero_tfae_memLp_two hT hf).out 1 2
+
 /-- Pairwise equivalence `diagU2Seminorm T μ hT f = 0 ↔ [f] ∈ 𝒦(T, μ)ᗮ` for `f ∈ L^∞(μ)`. -/
 theorem diagU2Seminorm_eq_zero_iff_mem_kroneckerSubspace_orthogonal [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) :
     diagU2Seminorm T μ hT f = 0 ↔
       (hf.mono_exponent le_top).toLp f ∈ (kroneckerSubspace T μ hT)ᗮ :=
   (diagU2Seminorm_eq_zero_tfae hT hf).out 1 2
+
 /-- Pairwise equivalence `diagU2Seminorm T μ hT f = 0 ↔ P_{𝒦(T, μ)}([f]) = 0` for `f ∈ L^∞(μ)`. -/
 theorem diagU2Seminorm_eq_zero_iff_kroneckerProjection_eq_zero [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) :
     diagU2Seminorm T μ hT f = 0 ↔
       kroneckerProjection T μ hT ((hf.mono_exponent le_top).toLp f) = 0 :=
   (diagU2Seminorm_eq_zero_tfae hT hf).out 1 3
+
 /-- Equivalence between `diagU2Seminorm T μ hT f = 0` and orthogonality to all `L²` eigenvectors. -/
 theorem diagU2Seminorm_eq_zero_iff_forall_inner_eq_zero [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) :
@@ -623,11 +671,13 @@ theorem diagU2Seminorm_eq_zero_iff_forall_inner_eq_zero [IsFiniteMeasure μ]
       ∀ (c : ℂ) (φ : Lp ℂ 2 μ), Lp.compMeasurePreservingₗᵢ ℂ T hT φ = c • φ →
         ⟪φ, (hf.mono_exponent le_top).toLp f⟫_ℂ = 0 :=
   (diagU2Seminorm_eq_zero_tfae hT hf).out 1 4
+
 /-- `kroneckerSubspace T μ hT` is characteristic for `diagU2Seminorm T μ hT`. -/
 theorem isCharacteristicSubspace_kroneckerSubspace_diagU2Seminorm [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) :
     IsCharacteristicSubspace (diagU2Seminorm T μ hT) (kroneckerSubspace T μ hT) :=
   fun _ hf hmem ↦ (diagU2Seminorm_eq_zero_iff_mem_kroneckerSubspace_orthogonal hT hf).mpr hmem
+
 /-- On an ergodic probability space, `hostKraSeminorm T μ hT 2 f = 0 ↔ [f] ∈ 𝒦(T, μ)ᗮ`. -/
 theorem hostKraSeminorm_two_eq_zero_iff_mem_kroneckerSubspace_orthogonal [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) :
@@ -635,6 +685,7 @@ theorem hostKraSeminorm_two_eq_zero_iff_mem_kroneckerSubspace_orthogonal [IsProb
       (hf.mono_exponent le_top).toLp f ∈ (kroneckerSubspace T μ hT)ᗮ := by
   rw [hostKraSeminorm_two_eq_diagU2Seminorm hT hT_erg hf,
     diagU2Seminorm_eq_zero_iff_mem_kroneckerSubspace_orthogonal hT hf]
+
 /-- On an ergodic probability space, `𝒦(T, μ)` is characteristic for `hostKraSeminorm · 2`. -/
 theorem isCharacteristicSubspace_kroneckerSubspace_hostKraSeminorm_two [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) :
@@ -667,6 +718,7 @@ theorem tendsto_cesaro_phase_smul_compMeasurePreserving_zero
     exact mem_kroneckerSubspace_of_compMeasurePreserving_smul hT hw_eig
   rw [hproj, Submodule.coe_zero] at hlim
   exact hlim.congr fun N ↦ by simp only [birkhoffAverage, birkhoffSum, Function.id_def, hiter]
+
 /-- Norm-decay form of `tendsto_cesaro_phase_smul_compMeasurePreserving_zero`. -/
 theorem tendsto_norm_cesaro_phase_smul_compMeasurePreserving_zero
     (hT : MeasurePreserving T μ μ) {v : Lp ℂ 2 μ} (hv : v ∈ (kroneckerSubspace T μ hT)ᗮ)
@@ -676,6 +728,7 @@ theorem tendsto_norm_cesaro_phase_smul_compMeasurePreserving_zero
   (tendsto_zero_iff_norm_tendsto_zero.mp
     (tendsto_cesaro_phase_smul_compMeasurePreserving_zero hT hv hc)).congr fun _ ↦ by
       simp only [norm_smul, norm_inv, RCLike.norm_natCast]
+
 private lemma metProjection_eq_const_integral [IsProbabilityMeasure μ]
     (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {g : X → ℂ} (hg : MemLp g 2 μ) :
     metProjection (𝕜 := ℂ) T hT (hg.toLp g) = Lp.const 2 μ (∫ x, g x ∂μ) := by
@@ -696,6 +749,7 @@ private lemma metProjection_eq_const_integral [IsProbabilityMeasure μ]
   rw [show ∫ x, g x ∂μ = c by
     rw [← hl, h1, integral_congr_ae hae, integral_const, probReal_univ, one_smul]]
   exact Lp.ext (hc.trans (Lp.coeFn_const 2 μ c).symm)
+
 private lemma tendsto_cesaro_weighted_even_lag_zero {a b : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (ha : ∀ h, 0 ≤ a h ∧ a h ≤ M * b (2 * h))
     (hb_lim : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑ m ∈ range H, b m ^ 2) atTop (𝓝 0)) :
@@ -738,6 +792,7 @@ private lemma tendsto_cesaro_weighted_even_lag_zero {a b : ℕ → ℝ} {M : ℝ
     _ = M * ((H : ℝ)⁻¹ * ∑ h ∈ Ico 1 H, b (2 * h)) := by rw [← mul_sum]; ring
     _ ≤ M * Real.sqrt ((H : ℝ)⁻¹ * ∑ h ∈ Ico 1 H, b (2 * h) ^ 2) :=
         mul_le_mul_of_nonneg_left havg_le hM
+
 /-- **Furstenberg double-recurrence reduction to `𝒦(T, μ)` (`U² = 0` form).** -/
 theorem tendsto_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zero
     [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f₁ f₂ : X → ℂ}
@@ -847,6 +902,7 @@ theorem tendsto_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zero
       (fun h ↦ ⟨norm_nonneg _, by
         dsimp only [L]; rw [norm_mul]
         exact mul_le_mul_of_nonneg_right (hf₁_bound h) (norm_nonneg _)⟩) hlim2
+
 /-- `L²`-norm form of `tendsto_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zero`. -/
 theorem tendsto_norm_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zero
     [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f₁ f₂ : X → ℂ}
@@ -859,6 +915,7 @@ theorem tendsto_norm_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zer
     (tendsto_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zero
       hT hT_erg hf₁ hf₂ hf₂_u2)).congr fun _ ↦ by
     simp only [norm_smul, norm_inv, RCLike.norm_natCast]
+
 /-- **Furstenberg double-recurrence reduction to `𝒦(T, μ)` (`𝒦(T, μ)ᗮ` form).** -/
 theorem tendsto_cesaro_double_recurrence_zero_of_mem_kroneckerSubspace_orthogonal
     [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f₁ f₂ : X → ℂ}
@@ -870,6 +927,7 @@ theorem tendsto_cesaro_double_recurrence_zero_of_mem_kroneckerSubspace_orthogona
           (fun x ↦ f₁ (T^[n] x) * f₂ (T^[2 * n] x)))) atTop (𝓝 (0 : Lp ℂ 2 μ)) :=
   tendsto_cesaro_double_recurrence_zero_of_hostKraSeminorm_two_eq_zero hT hT_erg hf₁ hf₂
     ((hostKraSeminorm_two_eq_zero_iff_mem_kroneckerSubspace_orthogonal hT hT_erg hf₂).mpr hf₂_orth)
+
 /-- `L²`-norm form of double-recurrence vanishing for `[f₂] ∈ 𝒦(T, μ)ᗮ`. -/
 theorem tendsto_norm_cesaro_double_recurrence_zero_of_mem_kroneckerSubspace_orthogonal
     [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f₁ f₂ : X → ℂ}
@@ -896,6 +954,7 @@ theorem exists_nontrivial_isCharacteristicSubspace :
     inferInstance, inferInstance, inferInstance, ZMod.ergodic_add_one 2,
     isCharacteristicSubspace_kroneckerSubspace_diagU2Seminorm _,
     isCharacteristicSubspace_kroneckerSubspace_hostKraSeminorm_two _ (ZMod.ergodic_add_one 2)⟩
+
 /-- **Negative `[Nontrivial]` witness for `IsCharacteristicSubspace`** on `ZMod 2`. -/
 theorem exists_nontrivial_not_isCharacteristicSubspace :
     ∃ (μ : Measure (ZMod 2)) (hT : MeasurePreserving (· + 1) μ μ)

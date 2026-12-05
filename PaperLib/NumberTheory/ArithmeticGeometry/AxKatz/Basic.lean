@@ -29,20 +29,25 @@ public section
 namespace Nat
 /-- The Ax–Katz `q`-adic divisibility exponent `μ_AK(n, S, D)`. -/
 def axKatzExponent (n S D : ℕ) : ℕ := if D = 0 then n - S else (n - S + D - 1) / D
+
 /-- Definitional unfolding of `Nat.axKatzExponent`. -/
 theorem axKatzExponent_def (n S D : ℕ) :
     axKatzExponent n S D = if D = 0 then n - S else (n - S + D - 1) / D := (rfl)
+
 /-- When `D = 0`, `axKatzExponent n S 0` reduces to `n - S`. -/
 @[simp, grind =] theorem axKatzExponent_zero_right (n S : ℕ) : axKatzExponent n S 0 = n - S := (rfl)
+
 /-- When `0 < D`, `axKatzExponent n S D = (n - S + D - 1) / D`. -/
 theorem axKatzExponent_of_pos {n S D : ℕ} (hD : 0 < D) :
     axKatzExponent n S D = (n - S + D - 1) / D := ite_eq_right hD.ne'
+
 /-- When `n ≤ S`, the Ax–Katz exponent `axKatzExponent n S D` vanishes. -/
 @[simp, grind =] theorem axKatzExponent_of_le {n S D : ℕ} (h : n ≤ S) :
     axKatzExponent n S D = 0 := by
   rw [axKatzExponent_def, Nat.sub_eq_zero_of_le h, zero_add]
   split_ifs with hD; · rfl
   exact Nat.div_eq_of_lt (by omega)
+
 /-- For `0 < D`, `axKatzExponent n S D ≤ μ` holds iff `n ≤ S + μ * D`. -/
 theorem axKatzExponent_le_iff {n S D μ : ℕ} (hD : 0 < D) :
     axKatzExponent n S D ≤ μ ↔ n ≤ S + μ * D := by
@@ -59,18 +64,23 @@ theorem axKatzExponent_le_iff {n S D μ : ℕ} (hD : 0 < D) :
 
 /-- Positive modulo-`m` representative: `0` at `0`, `m` if `m ∣ u` (`u ≥ 1`), else `u % m`. -/
 def posModRep (m u : ℕ) : ℕ := if u = 0 then 0 else if m ∣ u then m else u % m
+
 /-- Definitional unfolding of `Nat.posModRep`. -/
 theorem posModRep_def (m u : ℕ) :
     posModRep m u = if u = 0 then 0 else if m ∣ u then m else u % m := (rfl)
+
 /-- At `u = 0`, `posModRep m 0 = 0`. -/
 @[simp, grind =] theorem posModRep_zero (m : ℕ) : posModRep m 0 = 0 := (rfl)
+
 /-- If `0 < u` and `m ∣ u`, then `posModRep m u = m`. -/
 theorem posModRep_of_dvd {m u : ℕ} (hu : 0 < u) (h : m ∣ u) : posModRep m u = m := by
   rw [posModRep_def, ite_eq_right hu.ne', ite_eq_left h]
+
 /-- If `¬ m ∣ u`, then `posModRep m u` equals the standard remainder `u % m`. -/
 theorem posModRep_of_not_dvd {m u : ℕ} (h : ¬ m ∣ u) : posModRep m u = u % m := by
   rcases eq_or_ne u 0 with rfl | hu; · exact absurd (dvd_zero m) h
   rw [posModRep_def, ite_eq_right hu, ite_eq_right h]
+
 /-- For `0 < m`, `posModRep m u = 0` holds iff `u = 0`. -/
 @[simp, grind =] theorem posModRep_eq_zero_iff {m u : ℕ} (hm : 0 < m) :
     posModRep m u = 0 ↔ u = 0 := by
@@ -78,19 +88,23 @@ theorem posModRep_of_not_dvd {m u : ℕ} (h : ¬ m ∣ u) : posModRep m u = u % 
   rw [posModRep_def, ite_eq_right hu]; split_ifs with hdvd
   · exact ⟨fun h ↦ absurd h hm.ne', fun h ↦ absurd h hu⟩
   · exact ⟨fun h ↦ absurd h (mt Nat.dvd_of_mod_eq_zero hdvd), fun h ↦ absurd h hu⟩
+
 /-- For `0 < m` and `0 < u`, `1 ≤ posModRep m u`. -/
 theorem one_le_posModRep {m u : ℕ} (hm : 0 < m) (hu : 0 < u) : 1 ≤ posModRep m u := by
   have := (posModRep_eq_zero_iff hm).not.mpr hu.ne'; omega
+
 /-- For `0 < m`, `posModRep m u ≤ m`. -/
 theorem posModRep_le {m u : ℕ} (hm : 0 < m) : posModRep m u ≤ m := by
   rw [posModRep_def]; split_ifs; · exact Nat.zero_le _
   · exact le_rfl
   · exact (Nat.mod_lt u hm).le
+
 /-- `posModRep m u` is congruent to `u` modulo `m`. -/
 theorem posModRep_modEq (m u : ℕ) : posModRep m u ≡ u [MOD m] := by
   rw [posModRep_def]; split_ifs with hu hdvd; · subst hu; rfl
   · rw [Nat.ModEq, Nat.mod_self, Nat.mod_eq_zero_of_dvd hdvd]
   · exact Nat.mod_modEq u m
+
 /-- Subadditivity of `posModRep m` for `0 < m`. -/
 theorem posModRep_add_le {m : ℕ} (hm : 0 < m) (u v : ℕ) :
     posModRep m (u + v) ≤ posModRep m u + posModRep m v := by
@@ -103,6 +117,7 @@ theorem posModRep_add_le {m : ℕ} (hm : 0 < m) (u v : ℕ) :
   · exact (posModRep_le hm).trans (Nat.le_of_dvd (by omega) hdvd)
   · rw [posModRep_of_not_dvd (fun huv ↦ hdvd ((hcong.dvd_iff dvd_rfl).mp huv)),
       (hcong : (u + v) % m = (posModRep m u + posModRep m v) % m)]; exact Nat.mod_le _ _
+
 /-- Finite-sum subadditivity of `posModRep m` for `0 < m`. -/
 theorem posModRep_sum_le {ι : Type*} {m : ℕ} (hm : 0 < m) (s : Finset ι) (g : ι → ℕ) :
     posModRep m (∑ i ∈ s, g i) ≤ ∑ i ∈ s, posModRep m (g i) := by
@@ -112,6 +127,7 @@ theorem posModRep_sum_le {ι : Type*} {m : ℕ} (hm : 0 < m) (s : Finset ι) (g 
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (posModRep_add_le hm _ _).trans (Nat.add_le_add_left ih _)
+
 /-- Scalar submultiplicativity of `posModRep m` for `0 < m`. -/
 theorem posModRep_mul_le {m : ℕ} (hm : 0 < m) (k u : ℕ) :
     posModRep m (k * u) ≤ k * posModRep m u := by
@@ -283,18 +299,22 @@ variable {F R : Type*} [CommRing F] [Fintype F] [CommRing R]
 noncomputable def teichmullerFourierCoeff (ω : MulChar F R) (ψ : AddChar F R) (c : ℕ) : R :=
   if c = 0 then ((Fintype.card F - 1 : ℕ) : R)
   else if c < Fintype.card F - 1 then gaussSum (ω⁻¹ ^ c) ψ else -(Fintype.card F : R)
+
 /-- Definitional unfolding of `MulChar.teichmullerFourierCoeff`. -/
 theorem teichmullerFourierCoeff_def (ω : MulChar F R) (ψ : AddChar F R) (c : ℕ) :
     ω.teichmullerFourierCoeff ψ c = if c = 0 then ((Fintype.card F - 1 : ℕ) : R)
       else if c < Fintype.card F - 1 then gaussSum (ω⁻¹ ^ c) ψ else -(Fintype.card F : R) := (rfl)
+
 /-- At `c = 0`, the Fourier–Teichmüller coefficient equals `|F| - 1`. -/
 @[simp, grind =] theorem teichmullerFourierCoeff_zero (ω : MulChar F R) (ψ : AddChar F R) :
     ω.teichmullerFourierCoeff ψ 0 = ((Fintype.card F - 1 : ℕ) : R) := (rfl)
+
 /-- For `0 < c < |F| - 1`, `teichmullerFourierCoeff` equals `gaussSum (ω⁻¹ ^ c) ψ`. -/
 theorem teichmullerFourierCoeff_of_pos_of_lt (ω : MulChar F R) (ψ : AddChar F R) {c : ℕ}
     (hc0 : 0 < c) (hc : c < Fintype.card F - 1) :
     ω.teichmullerFourierCoeff ψ c = gaussSum (ω⁻¹ ^ c) ψ := by
   rw [teichmullerFourierCoeff_def, ite_eq_right hc0.ne', ite_eq_left hc]
+
 /-- For `c ≠ 0` and `|F| - 1 ≤ c`, `teichmullerFourierCoeff` equals `-|F|`. -/
 @[simp, grind =] theorem teichmullerFourierCoeff_of_le (ω : MulChar F R) (ψ : AddChar F R) {c : ℕ}
     (hc0 : c ≠ 0) (hc : Fintype.card F - 1 ≤ c) :

@@ -116,55 +116,73 @@ variable {J : Type*} [MeasurableSpace J]
 /-- Typeclass witness that the vertex measure `G.measure` of a graphing is a probability measure. -/
 instance instIsProbabilityMeasure (G : Graphing J) : IsProbabilityMeasure G.measure :=
   G.isProbabilityMeasure
+
 /-- The underlying graph of a graphing is a locally finite Borel graph. -/
 theorem isLocallyFiniteBorelGraph (G : Graphing J) : G.graph.IsLocallyFiniteBorelGraph :=
   let ⟨_, hD⟩ := G.exists_hasBoundedDegree
   G.isBorelGraph.isLocallyFiniteBorelGraph_of_hasBoundedDegree hD
+
 /-- Every vertex of a graphing has a finite neighbor set. -/
 theorem finite_neighborSet (G : Graphing J) (x : J) : (G.graph.neighborSet x).Finite :=
   G.isLocallyFiniteBorelGraph.finite_neighborSet x
+
 /-- Number of neighbors of `x` in `G` belonging to `B`. -/
 noncomputable def degIn (G : Graphing J) (B : Set J) (x : J) : ℕ :=
   (G.graph.neighborSet x ∩ B).ncard
+
 theorem degIn_def (G : Graphing J) (B : Set J) (x : J) :
     G.degIn B x = (G.graph.neighborSet x ∩ B).ncard := rfl
+
 /-- Degree `(G.graph.neighborSet x).ncard` of a vertex `x` in a graphing `G`. -/
 noncomputable def deg (G : Graphing J) (x : J) : ℕ := (G.graph.neighborSet x).ncard
+
 theorem deg_def (G : Graphing J) (x : J) : G.deg x = (G.graph.neighborSet x).ncard := rfl
+
 @[simp, grind =] theorem degIn_univ (G : Graphing J) (x : J) : G.degIn Set.univ x = G.deg x := by
   simp [degIn_def, deg_def]
+
 @[simp, grind =] theorem degIn_empty (G : Graphing J) (x : J) : G.degIn ∅ x = 0 := by
   simp [degIn_def]
+
 /-- Vertex degree equals the restricted degree into `Set.univ`. -/
 theorem deg_eq_degIn_univ (G : Graphing J) (x : J) : G.deg x = G.degIn Set.univ x :=
   (G.degIn_univ x).symm
+
 /-- Restricted degree into any subset `B` is at most the total vertex degree. -/
 theorem degIn_le_deg (G : Graphing J) (B : Set J) (x : J) : G.degIn B x ≤ G.deg x :=
   Set.ncard_le_ncard Set.inter_subset_left (G.finite_neighborSet x)
+
 /-- Any uniform degree bound `D` for `G.graph` bounds every restricted degree `G.degIn B x`. -/
 theorem degIn_le_of_hasBoundedDegree (G : Graphing J) {D : ℕ}
     (hD : G.graph.HasBoundedDegree D) (B : Set J) (x : J) : G.degIn B x ≤ D :=
   (G.degIn_le_deg B x).trans (hD.ncard_neighborSet_le x)
+
 /-- Any uniform degree bound `D` for `G.graph` bounds every vertex degree `G.deg x`. -/
 theorem deg_le_of_hasBoundedDegree (G : Graphing J) {D : ℕ}
     (hD : G.graph.HasBoundedDegree D) (x : J) : G.deg x ≤ D := hD.ncard_neighborSet_le x
+
 /-- The extended cardinality of `G.graph.neighborSet x ∩ B` equals the cast of `G.degIn B x`. -/
 theorem encard_neighborSet_inter_eq_coe_degIn (G : Graphing J) (B : Set J) (x : J) :
     (G.graph.neighborSet x ∩ B).encard = G.degIn B x :=
   ((G.finite_neighborSet x).subset Set.inter_subset_left).cast_ncard_eq.symm
+
 /-- The extended cardinality of `G.graph.neighborSet x` equals the cast of `G.deg x`. -/
 theorem encard_neighborSet_eq_coe_deg (G : Graphing J) (x : J) :
     (G.graph.neighborSet x).encard = G.deg x := (G.finite_neighborSet x).cast_ncard_eq.symm
+
 /-- For any edge subset `X ⊆ G.graph.adjSet`, the vertical section at `x` has extended cardinality
 equal to the cast of `degEdge X x`. -/
 theorem encard_verticalSection_eq_coe_degEdge (G : Graphing J) {X : Set (J × J)}
     (hXsub : X ⊆ G.graph.adjSet) (x : J) :
     (Descriptive.verticalSection X x).encard = degEdge X x :=
   ((G.finite_neighborSet x).subset fun _ hy ↦ hXsub hy).cast_ncard_eq.symm
+
 /-- Average degree `∫ x, (G.deg x : ℝ) ∂G.measure` of a graphing `G`. -/
 noncomputable def averageDegree (G : Graphing J) : ℝ := ∫ x, (G.deg x : ℝ) ∂G.measure
+
 theorem averageDegree_def (G : Graphing J) :
     G.averageDegree = ∫ x, (G.deg x : ℝ) ∂G.measure := rfl
+
 /-- The average degree of any graphing is nonnegative. -/
 theorem averageDegree_nonneg (G : Graphing J) : 0 ≤ G.averageDegree :=
   integral_nonneg fun _ ↦ Nat.cast_nonneg _
@@ -522,38 +540,47 @@ theorem isBorelEdgeSet_def (G : Graphing J) (X : Set (J × J)) :
 /-- A symmetric Borel edge set is measurable in `J × J`. -/
 theorem IsBorelEdgeSet.measurableSet {G : Graphing J} {X : Set (J × J)}
     (hX : G.IsBorelEdgeSet X) : MeasurableSet X := hX.1
+
 /-- A symmetric Borel edge set is contained in `G.graph.adjSet`. -/
 theorem IsBorelEdgeSet.subset_adjSet {G : Graphing J} {X : Set (J × J)}
     (hX : G.IsBorelEdgeSet X) : X ⊆ G.graph.adjSet := hX.2.1
+
 /-- A symmetric Borel edge set is invariant under preimage by `Prod.swap`. -/
 theorem IsBorelEdgeSet.preimage_swap {G : Graphing J} {X : Set (J × J)}
     (hX : G.IsBorelEdgeSet X) : Prod.swap ⁻¹' X = X := hX.2.2
+
 /-- Symmetry of membership in a symmetric Borel edge set. -/
 theorem IsBorelEdgeSet.symm {G : Graphing J} {X : Set (J × J)} (hX : G.IsBorelEdgeSet X)
     {x y : J} (hxy : (x, y) ∈ X) : (y, x) ∈ X :=
   show (x, y) ∈ Prod.swap ⁻¹' X from hX.preimage_swap.symm ▸ hxy
+
 /-- The empty edge set is a symmetric Borel edge set of `G`. -/
 theorem isBorelEdgeSet_empty (G : Graphing J) : G.IsBorelEdgeSet ∅ :=
   ⟨MeasurableSet.empty, Set.empty_subset _, by simp⟩
+
 /-- The full adjacency set `G.graph.adjSet` is a symmetric Borel edge set of `G`. -/
 theorem isBorelEdgeSet_adjSet (G : Graphing J) : G.IsBorelEdgeSet G.graph.adjSet :=
   ⟨G.isBorelGraph.measurableSet_adjSet, Set.Subset.rfl, by
     ext ⟨x, y⟩; exact ⟨SimpleGraph.Adj.symm, SimpleGraph.Adj.symm⟩⟩
+
 /-- Binary union of symmetric Borel edge sets is a symmetric Borel edge set. -/
 theorem IsBorelEdgeSet.union {G : Graphing J} {X Y : Set (J × J)}
     (hX : G.IsBorelEdgeSet X) (hY : G.IsBorelEdgeSet Y) : G.IsBorelEdgeSet (X ∪ Y) :=
   ⟨hX.measurableSet.union hY.measurableSet, Set.union_subset hX.subset_adjSet hY.subset_adjSet,
     by rw [Set.preimage_union, hX.preimage_swap, hY.preimage_swap]⟩
+
 /-- Binary intersection of symmetric Borel edge sets is a symmetric Borel edge set. -/
 theorem IsBorelEdgeSet.inter {G : Graphing J} {X Y : Set (J × J)}
     (hX : G.IsBorelEdgeSet X) (hY : G.IsBorelEdgeSet Y) : G.IsBorelEdgeSet (X ∩ Y) :=
   ⟨hX.measurableSet.inter hY.measurableSet, Set.inter_subset_left.trans hX.subset_adjSet,
     by rw [Set.preimage_inter, hX.preimage_swap, hY.preimage_swap]⟩
+
 /-- Set difference of symmetric Borel edge sets is a symmetric Borel edge set. -/
 theorem IsBorelEdgeSet.sdiff {G : Graphing J} {X Y : Set (J × J)}
     (hX : G.IsBorelEdgeSet X) (hY : G.IsBorelEdgeSet Y) : G.IsBorelEdgeSet (X \ Y) :=
   ⟨hX.measurableSet.diff hY.measurableSet, Set.sdiff_subset.trans hX.subset_adjSet,
     by rw [Set.preimage_sdiff, hX.preimage_swap, hY.preimage_swap]⟩
+
 /-- Countable union of symmetric Borel edge sets is a symmetric Borel edge set. -/
 theorem isBorelEdgeSet_iUnion (G : Graphing J) {ι : Type*} [Countable ι]
     {X : ι → Set (J × J)} (hX : ∀ i, G.IsBorelEdgeSet (X i)) :
@@ -561,6 +588,7 @@ theorem isBorelEdgeSet_iUnion (G : Graphing J) {ι : Type*} [Countable ι]
   ⟨MeasurableSet.iUnion fun i ↦ (hX i).measurableSet,
     Set.iUnion_subset fun i ↦ (hX i).subset_adjSet,
     by rw [Set.preimage_iUnion]; exact Set.iUnion_congr fun i ↦ (hX i).preimage_swap⟩
+
 /-- Nonempty countable intersection of symmetric Borel edge sets is a symmetric Borel edge set. -/
 theorem isBorelEdgeSet_iInter (G : Graphing J) {ι : Type*} [Countable ι] [Nonempty ι]
     {X : ι → Set (J × J)} (hX : ∀ i, G.IsBorelEdgeSet (X i)) :

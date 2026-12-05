@@ -125,25 +125,34 @@ variable {nIn nOut : ℕ}
 
 /-- Zero unscaled KAN layer with identically zero edge activations. -/
 instance instZero : Zero (KANLayer nIn nOut) := ⟨⟨0⟩⟩
+
 /-- Default inhabited instance on `KANLayer` given by the zero layer. -/
 instance instInhabited : Inhabited (KANLayer nIn nOut) := ⟨0⟩
+
 /-- Pointwise sum of two unscaled KAN layers. -/
 instance instAdd : Add (KANLayer nIn nOut) := ⟨fun L₁ L₂ ↦ ⟨L₁.edgeAct + L₂.edgeAct⟩⟩
+
 /-- Pointwise negation of an unscaled KAN layer. -/
 instance instNeg : Neg (KANLayer nIn nOut) := ⟨fun L ↦ ⟨-L.edgeAct⟩⟩
+
 /-- Pointwise difference of two unscaled KAN layers. -/
 instance instSub : Sub (KANLayer nIn nOut) := ⟨fun L₁ L₂ ↦ ⟨L₁.edgeAct - L₂.edgeAct⟩⟩
+
 /-- Pointwise scalar multiplication of an unscaled KAN layer by any scalar acting on `ℝ`. -/
 instance instSMul {R : Type*} [SMul R ℝ] : SMul R (KANLayer nIn nOut) :=
   ⟨fun c L ↦ ⟨c • L.edgeAct⟩⟩
 
 @[simp, grind =] lemma zero_edgeAct (j : Fin nOut) (i : Fin nIn) (t : ℝ) :
     (0 : KANLayer nIn nOut).edgeAct j i t = 0 := rfl
+
 @[simp, grind =] lemma add_edgeAct (L₁ L₂ : KANLayer nIn nOut) (j : Fin nOut) (i : Fin nIn)
     (t : ℝ) : (L₁ + L₂).edgeAct j i t = L₁.edgeAct j i t + L₂.edgeAct j i t := rfl
+
 @[simp, grind =] lemma neg_edgeAct (L : KANLayer nIn nOut) : (-L).edgeAct = -L.edgeAct := rfl
+
 @[simp, grind =] lemma sub_edgeAct (L₁ L₂ : KANLayer nIn nOut) :
     (L₁ - L₂).edgeAct = L₁.edgeAct - L₂.edgeAct := rfl
+
 @[simp, grind =] lemma smul_edgeAct {R : Type*} [SMul R ℝ] (c : R) (L : KANLayer nIn nOut) :
     (c • L).edgeAct = c • L.edgeAct := rfl
 
@@ -175,16 +184,22 @@ instance instNontrivial [NeZero nIn] [NeZero nOut] : Nontrivial (KANLayer nIn nO
 
 lemma eval_def (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     L.eval x = fun j ↦ ∑ i, L.edgeAct j i (x i) := rfl
+
 @[simp, grind =] lemma eval_apply (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) (j : Fin nOut) :
     L.eval x j = ∑ i, L.edgeAct j i (x i) := rfl
+
 @[simp, grind =] lemma eval_zero (x : Fin nIn → ℝ) : (0 : KANLayer nIn nOut).eval x = 0 := by
   ext j; simp
+
 @[simp, grind =] lemma eval_add (L₁ L₂ : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     (L₁ + L₂).eval x = L₁.eval x + L₂.eval x := by ext j; simp [Finset.sum_add_distrib]
+
 @[simp, grind =] lemma eval_neg (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     (-L).eval x = -L.eval x := by ext j; simp [Finset.sum_neg_distrib]
+
 @[simp, grind =] lemma eval_sub (L₁ L₂ : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     (L₁ - L₂).eval x = L₁.eval x - L₂.eval x := by ext j; simp [Finset.sum_sub_distrib]
+
 @[simp, grind =] lemma eval_smul (c : ℝ) (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     (c • L).eval x = c • L.eval x := by ext j; simp [Finset.mul_sum]
 
@@ -194,25 +209,32 @@ lemma eval_def (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
 
 lemma evalEuclid_def (L : KANLayer nIn nOut) (x : EuclideanSpace ℝ (Fin nIn)) :
     L.evalEuclid x = WithLp.toLp 2 (L.eval x.ofLp) := rfl
+
 @[simp, grind =] lemma evalEuclid_ofLp (L : KANLayer nIn nOut) (x : EuclideanSpace ℝ (Fin nIn)) :
     (L.evalEuclid x).ofLp = L.eval x.ofLp := rfl
+
 @[simp, grind =] lemma evalEuclid_apply (L : KANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) (j : Fin nOut) :
     L.evalEuclid x j = ∑ i, L.edgeAct j i (x i) := rfl
+
 @[simp, grind =] lemma evalEuclid_zero (x : EuclideanSpace ℝ (Fin nIn)) :
     (0 : KANLayer nIn nOut).evalEuclid x = 0 := by ext j; simp
+
 @[simp, grind =] lemma evalEuclid_add (L₁ L₂ : KANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) :
     (L₁ + L₂).evalEuclid x = L₁.evalEuclid x + L₂.evalEuclid x := by
   ext j; simp [Finset.sum_add_distrib]
+
 @[simp, grind =] lemma evalEuclid_neg (L : KANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) :
     (-L).evalEuclid x = -L.evalEuclid x := by
   ext j; simp [Finset.sum_neg_distrib]
+
 @[simp, grind =] lemma evalEuclid_sub (L₁ L₂ : KANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) :
     (L₁ - L₂).evalEuclid x = L₁.evalEuclid x - L₂.evalEuclid x := by
   ext j; simp [Finset.sum_sub_distrib]
+
 @[simp, grind =] lemma evalEuclid_smul (c : ℝ) (L : KANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) :
     (c • L).evalEuclid x = c • L.evalEuclid x := by
@@ -225,12 +247,16 @@ lemma evalEuclid_def (L : KANLayer nIn nOut) (x : EuclideanSpace ℝ (Fin nIn)) 
 
 lemma actMatrix_def (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     L.actMatrix x = Matrix.of fun j i ↦ L.edgeAct j i (x i) := rfl
+
 @[simp, grind =] lemma actMatrix_apply (L : KANLayer nIn nOut) (x : Fin nIn → ℝ)
     (j : Fin nOut) (i : Fin nIn) : L.actMatrix x j i = L.edgeAct j i (x i) := rfl
+
 @[simp, grind =] lemma actMatrix_zero (x : Fin nIn → ℝ) :
     (0 : KANLayer nIn nOut).actMatrix x = 0 := by ext; simp
+
 @[simp, grind =] lemma actMatrix_add (L₁ L₂ : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     (L₁ + L₂).actMatrix x = L₁.actMatrix x + L₂.actMatrix x := by ext j i; simp
+
 @[simp, grind =] lemma actMatrix_smul (c : ℝ) (L : KANLayer nIn nOut) (x : Fin nIn → ℝ) :
     (c • L).actMatrix x = c • L.actMatrix x := by ext j i; simp
 
@@ -244,6 +270,7 @@ matrix–vector multiplication of `actMatrix` against the all-ones vector. -/
 
 lemma hasContinuous_def (L : KANLayer nIn nOut) :
     L.HasContinuous = ∀ j i, Continuous (L.edgeAct j i) := rfl
+
 @[grind =] lemma hasContinuous_iff (L : KANLayer nIn nOut) :
     L.HasContinuous ↔ ∀ j i, Continuous (L.edgeAct j i) := Iff.rfl
 
@@ -253,6 +280,7 @@ lemma hasContinuous_def (L : KANLayer nIn nOut) :
 
 lemma hasContDiff_def (r : WithTop ℕ∞) (L : KANLayer nIn nOut) :
     L.HasContDiff r = ∀ j i, ContDiff ℝ r (L.edgeAct j i) := rfl
+
 @[grind =] lemma hasContDiff_iff (r : WithTop ℕ∞) (L : KANLayer nIn nOut) :
     L.HasContDiff r ↔ ∀ j i, ContDiff ℝ r (L.edgeAct j i) := Iff.rfl
 
@@ -310,10 +338,13 @@ matrix and zero residual base weights. -/
 
 lemma toScaledKANLayer_def {nIn nOut : ℕ} (L : KANLayer nIn nOut) :
     L.toScaledKANLayer = ⟨L.edgeAct, Matrix.of (fun _ _ ↦ 1), 0⟩ := rfl
+
 @[simp, grind =] lemma toScaledKANLayer_edgeAct {nIn nOut : ℕ} (L : KANLayer nIn nOut) :
     L.toScaledKANLayer.edgeAct = L.edgeAct := rfl
+
 @[simp, grind =] lemma toScaledKANLayer_scale {nIn nOut : ℕ} (L : KANLayer nIn nOut)
     (j : Fin nOut) (i : Fin nIn) : L.toScaledKANLayer.scale j i = 1 := rfl
+
 @[simp, grind =] lemma toScaledKANLayer_baseWeight {nIn nOut : ℕ} (L : KANLayer nIn nOut) :
     L.toScaledKANLayer.baseWeight = 0 := rfl
 
@@ -327,12 +358,15 @@ variable {nIn nOut : ℕ}
 
 /-- Zero scaled residual KAN layer with zero edge maps, zero scales, and zero residual weights. -/
 instance instZero : Zero (ScaledKANLayer nIn nOut) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Default inhabited instance on `ScaledKANLayer` given by the zero layer. -/
 instance instInhabited : Inhabited (ScaledKANLayer nIn nOut) := ⟨0⟩
 
 @[simp, grind =] lemma zero_edgeAct (j : Fin nOut) (i : Fin nIn) (t : ℝ) :
     (0 : ScaledKANLayer nIn nOut).edgeAct j i t = 0 := rfl
+
 @[simp, grind =] lemma zero_scale : (0 : ScaledKANLayer nIn nOut).scale = 0 := rfl
+
 @[simp, grind =] lemma zero_baseWeight : (0 : ScaledKANLayer nIn nOut).baseWeight = 0 := rfl
 
 /-- Nontriviality of `ScaledKANLayer nIn nOut` whenever both widths are positive. -/
@@ -345,6 +379,7 @@ instance instNontrivial [NeZero nIn] [NeZero nOut] : Nontrivial (ScaledKANLayer 
 @[expose] def toKANLayer (L : ScaledKANLayer nIn nOut) : KANLayer nIn nOut := ⟨L.edgeAct⟩
 
 lemma toKANLayer_def (L : ScaledKANLayer nIn nOut) : L.toKANLayer = ⟨L.edgeAct⟩ := rfl
+
 @[simp, grind =] lemma toKANLayer_edgeAct (L : ScaledKANLayer nIn nOut) :
     L.toKANLayer.edgeAct = L.edgeAct := rfl
 
@@ -355,6 +390,7 @@ lemma toKANLayer_def (L : ScaledKANLayer nIn nOut) : L.toKANLayer = ⟨L.edgeAct
 
 lemma scaledAct_def (L : ScaledKANLayer nIn nOut) (j : Fin nOut) (i : Fin nIn) :
     L.scaledAct j i = fun t ↦ L.scale j i * L.edgeAct j i t := rfl
+
 @[simp, grind =] lemma scaledAct_apply (L : ScaledKANLayer nIn nOut) (j : Fin nOut)
     (i : Fin nIn) (t : ℝ) : L.scaledAct j i t = L.scale j i * L.edgeAct j i t := rfl
 
@@ -364,6 +400,7 @@ lemma scaledAct_def (L : ScaledKANLayer nIn nOut) (j : Fin nOut) (i : Fin nIn) :
 
 lemma scaledMatrix_def (L : ScaledKANLayer nIn nOut) (x : Fin nIn → ℝ) :
     L.scaledMatrix x = Matrix.of fun j i ↦ L.scale j i * L.edgeAct j i (x i) := rfl
+
 @[simp, grind =] lemma scaledMatrix_apply (L : ScaledKANLayer nIn nOut) (x : Fin nIn → ℝ)
     (j : Fin nOut) (i : Fin nIn) : L.scaledMatrix x j i = L.scale j i * L.edgeAct j i (x i) := rfl
 
@@ -380,9 +417,11 @@ of a scaled residual KAN layer with residual base activation `σ : ℝ → ℝ`.
 lemma eval_def (σ : ℝ → ℝ) (L : ScaledKANLayer nIn nOut) (x : Fin nIn → ℝ) :
     L.eval σ x =
       fun j ↦ (∑ i, L.scale j i * L.edgeAct j i (x i)) + ∑ i, L.baseWeight j i * σ (x i) := rfl
+
 @[simp, grind =] lemma eval_apply (σ : ℝ → ℝ) (L : ScaledKANLayer nIn nOut) (x : Fin nIn → ℝ)
     (j : Fin nOut) : L.eval σ x j =
       (∑ i, L.scale j i * L.edgeAct j i (x i)) + ∑ i, L.baseWeight j i * σ (x i) := rfl
+
 @[simp, grind =] lemma eval_zero (σ : ℝ → ℝ) (x : Fin nIn → ℝ) :
     (0 : ScaledKANLayer nIn nOut).eval σ x = 0 := by ext j; simp
 
@@ -393,8 +432,10 @@ lemma eval_def (σ : ℝ → ℝ) (L : ScaledKANLayer nIn nOut) (x : Fin nIn →
 
 lemma evalEuclid_def (σ : ℝ → ℝ) (L : ScaledKANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) : L.evalEuclid σ x = WithLp.toLp 2 (L.eval σ x.ofLp) := rfl
+
 @[simp, grind =] lemma evalEuclid_ofLp (σ : ℝ → ℝ) (L : ScaledKANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) : (L.evalEuclid σ x).ofLp = L.eval σ x.ofLp := rfl
+
 @[simp, grind =] lemma evalEuclid_apply (σ : ℝ → ℝ) (L : ScaledKANLayer nIn nOut)
     (x : EuclideanSpace ℝ (Fin nIn)) (j : Fin nOut) : L.evalEuclid σ x j =
       (∑ i, L.scale j i * L.edgeAct j i (x i)) + ∑ i, L.baseWeight j i * σ (x i) := rfl
@@ -455,8 +496,10 @@ theorem eval_smul_params (σ : ℝ → ℝ) (edgeAct : Fin nOut → Fin nIn → 
 
 lemma hasContinuous_def (L : ScaledKANLayer nIn nOut) :
     L.HasContinuous = ∀ j i, Continuous (L.edgeAct j i) := rfl
+
 @[grind =] lemma hasContinuous_iff (L : ScaledKANLayer nIn nOut) :
     L.HasContinuous ↔ ∀ j i, Continuous (L.edgeAct j i) := Iff.rfl
+
 /-- `L.toKANLayer` has continuous edge activations if and only if `L` does. -/
 @[grind =] lemma toKANLayer_hasContinuous_iff (L : ScaledKANLayer nIn nOut) :
     L.toKANLayer.HasContinuous ↔ L.HasContinuous := Iff.rfl
@@ -467,8 +510,10 @@ lemma hasContinuous_def (L : ScaledKANLayer nIn nOut) :
 
 lemma hasContDiff_def (r : WithTop ℕ∞) (L : ScaledKANLayer nIn nOut) :
     L.HasContDiff r = ∀ j i, ContDiff ℝ r (L.edgeAct j i) := rfl
+
 @[grind =] lemma hasContDiff_iff (r : WithTop ℕ∞) (L : ScaledKANLayer nIn nOut) :
     L.HasContDiff r ↔ ∀ j i, ContDiff ℝ r (L.edgeAct j i) := Iff.rfl
+
 /-- `L.toKANLayer` is `C^r`-smooth if and only if `L` is. -/
 @[grind =] lemma toKANLayer_hasContDiff_iff (r : WithTop ℕ∞) (L : ScaledKANLayer nIn nOut) :
     L.toKANLayer.HasContDiff r ↔ L.HasContDiff r := Iff.rfl
@@ -578,9 +623,12 @@ intermediate KAN hidden activations into `(-1, 1)^d`. -/
   fun j ↦ Real.tanh (v j)
 
 lemma tanhVec_def {d : ℕ} (v : Fin d → ℝ) : tanhVec v = fun j ↦ Real.tanh (v j) := rfl
+
 @[simp, grind =] lemma tanhVec_apply {d : ℕ} (v : Fin d → ℝ) (j : Fin d) :
     tanhVec v j = Real.tanh (v j) := rfl
+
 @[simp, grind =] lemma tanhVec_zero {d : ℕ} : tanhVec (0 : Fin d → ℝ) = 0 := by ext j; simp
+
 @[simp, grind =] lemma tanhVec_neg {d : ℕ} (v : Fin d → ℝ) : tanhVec (-v) = -tanhVec v := by
   ext j; simp [Real.tanh_neg]
 
@@ -636,6 +684,7 @@ section StructureAndComp
 
 @[simp, grind =] lemma depth_single {dIn dOut : ℕ} (L : ScaledKANLayer dIn dOut) :
     (single L).depth = 1 := rfl
+
 @[simp, grind =] lemma depth_cons {dIn dMid dOut : ℕ} {hs : List ℕ} (L : ScaledKANLayer dIn dMid)
     (rest : KANChain dMid dOut hs) : (cons L rest).depth = rest.depth + 1 := rfl
 
@@ -660,11 +709,14 @@ theorem depth_pos {dIn dOut : ℕ} {hs : List ℕ} (C : KANChain dIn dOut hs) : 
 
 lemma archDims_def {dIn dOut : ℕ} {hs : List ℕ} (C : KANChain dIn dOut hs) :
     C.archDims = dIn :: (hs ++ [dOut]) := rfl
+
 @[simp, grind =] lemma archDims_single {dIn dOut : ℕ} (L : ScaledKANLayer dIn dOut) :
     (single L).archDims = [dIn, dOut] := rfl
+
 @[simp, grind =] lemma archDims_cons {dIn dMid dOut : ℕ} {hs : List ℕ}
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) :
     (cons L rest).archDims = dIn :: rest.archDims := rfl
+
 @[simp, grind =] lemma length_archDims {dIn dOut : ℕ} {hs : List ℕ} (C : KANChain dIn dOut hs) :
     C.archDims.length = C.depth + 1 := by simp [archDims, C.depth_eq_length_add_one]
 
@@ -676,6 +728,7 @@ lemma archDims_def {dIn dOut : ℕ} {hs : List ℕ} (C : KANChain dIn dOut hs) :
 /-- Zero instance on `KANChain dIn dOut hs`. -/
 instance instZero {dIn dOut : ℕ} {hs : List ℕ} : Zero (KANChain dIn dOut hs) :=
   ⟨zeroChain dIn dOut hs⟩
+
 /-- Inhabited instance on `KANChain dIn dOut hs`. -/
 instance instInhabited {dIn dOut : ℕ} {hs : List ℕ} : Inhabited (KANChain dIn dOut hs) := ⟨0⟩
 
@@ -685,9 +738,11 @@ instance instInhabited {dIn dOut : ℕ} {hs : List ℕ} : Inhabited (KANChain dI
 
 @[simp, grind =] lemma castHidden_rfl {dIn dOut : ℕ} {hs : List ℕ} (C : KANChain dIn dOut hs) :
     C.castHidden rfl = C := rfl
+
 @[simp, grind =] lemma castHidden_castHidden {dIn dOut : ℕ} {hs hs' hs'' : List ℕ}
     (h₁ : hs = hs') (h₂ : hs' = hs'') (C : KANChain dIn dOut hs) :
     (C.castHidden h₁).castHidden h₂ = C.castHidden (h₁.trans h₂) := by subst h₁; subst h₂; rfl
+
 @[simp, grind =] lemma depth_castHidden {dIn dOut : ℕ} {hs hs' : List ℕ} (h : hs = hs')
     (C : KANChain dIn dOut hs) : (C.castHidden h).depth = C.depth := by subst h; rfl
 
@@ -709,6 +764,7 @@ private lemma cons_heq {dIn dMid dOut : ℕ} {hs₁ hs₂ : List ℕ} (h : hs₁
 @[simp, grind =] lemma comp_single {dIn dMid dOut : ℕ} {hs₂ : List ℕ}
     (C₂ : KANChain dMid dOut hs₂) (L : ScaledKANLayer dIn dMid) :
     C₂.comp (single L) = cons L C₂ := rfl
+
 @[simp, grind =] lemma comp_cons {dIn d₁ dMid dOut : ℕ} {hs₁ hs₂ : List ℕ}
     (C₂ : KANChain dMid dOut hs₂) (L : ScaledKANLayer dIn d₁) (rest : KANChain d₁ dMid hs₁) :
     C₂.comp (cons L rest) = cons L (C₂.comp rest) := rfl
@@ -748,9 +804,11 @@ section PropagationAndRegularity
 
 @[simp, grind =] lemma eval_single {dIn dOut : ℕ} (σ : ℝ → ℝ) (L : ScaledKANLayer dIn dOut)
     (x : Fin dIn → ℝ) : (single L).eval σ x = L.eval σ x := rfl
+
 @[simp, grind =] lemma eval_cons {dIn dMid dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ)
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) (x : Fin dIn → ℝ) :
     (cons L rest).eval σ x = rest.eval σ (L.eval σ x) := rfl
+
 @[simp, grind =] lemma eval_castHidden {dIn dOut : ℕ} {hs hs' : List ℕ} (h : hs = hs')
     (σ : ℝ → ℝ) (C : KANChain dIn dOut hs) (x : Fin dIn → ℝ) :
     (C.castHidden h).eval σ x = C.eval σ x := by subst h; rfl
@@ -770,9 +828,11 @@ section PropagationAndRegularity
 
 lemma evalEuclid_def {dIn dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ) (C : KANChain dIn dOut hs)
     (x : EuclideanSpace ℝ (Fin dIn)) : C.evalEuclid σ x = WithLp.toLp 2 (C.eval σ x.ofLp) := rfl
+
 @[simp, grind =] lemma evalEuclid_ofLp {dIn dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ)
     (C : KANChain dIn dOut hs) (x : EuclideanSpace ℝ (Fin dIn)) :
     (C.evalEuclid σ x).ofLp = C.eval σ x.ofLp := rfl
+
 @[simp, grind =] lemma evalEuclid_comp {dIn dMid dOut : ℕ} {hs₁ hs₂ : List ℕ} (σ : ℝ → ℝ)
     (C₂ : KANChain dMid dOut hs₂) (C₁ : KANChain dIn dMid hs₁)
     (x : EuclideanSpace ℝ (Fin dIn)) :
@@ -789,9 +849,11 @@ unconstrained. -/
 
 @[simp, grind =] lemma evalTanh_single {dIn dOut : ℕ} (σ : ℝ → ℝ) (L : ScaledKANLayer dIn dOut)
     (x : Fin dIn → ℝ) : (single L).evalTanh σ x = L.eval σ x := rfl
+
 @[simp, grind =] lemma evalTanh_cons {dIn dMid dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ)
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) (x : Fin dIn → ℝ) :
     (cons L rest).evalTanh σ x = rest.evalTanh σ (tanhVec (L.eval σ x)) := rfl
+
 @[simp, grind =] lemma evalTanh_castHidden {dIn dOut : ℕ} {hs hs' : List ℕ} (h : hs = hs')
     (σ : ℝ → ℝ) (C : KANChain dIn dOut hs) (x : Fin dIn → ℝ) :
     (C.castHidden h).evalTanh σ x = C.evalTanh σ x := by subst h; rfl
@@ -804,6 +866,7 @@ unconstrained. -/
 lemma evalTanhEuclid_def {dIn dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ) (C : KANChain dIn dOut hs)
     (x : EuclideanSpace ℝ (Fin dIn)) :
     C.evalTanhEuclid σ x = WithLp.toLp 2 (C.evalTanh σ x.ofLp) := rfl
+
 @[simp, grind =] lemma evalTanhEuclid_ofLp {dIn dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ)
     (C : KANChain dIn dOut hs) (x : EuclideanSpace ℝ (Fin dIn)) :
     (C.evalTanhEuclid σ x).ofLp = C.evalTanh σ x.ofLp := rfl
@@ -819,6 +882,7 @@ lemma evalTanhEuclid_def {dIn dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ) (C 
 @[simp, grind =] lemma hiddenAct_cons_zero {dIn dMid dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ)
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) (x : Fin dIn → ℝ) :
     (cons L rest).hiddenAct σ x 0 = tanhVec (L.eval σ x) := rfl
+
 @[simp, grind =] lemma hiddenAct_cons_succ {dIn dMid dOut : ℕ} {hs : List ℕ} (σ : ℝ → ℝ)
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) (x : Fin dIn → ℝ)
     (ℓ : Fin hs.length) :
@@ -862,6 +926,7 @@ theorem evalTanh_eq_zero_of_getLastD_eq_zero {dIn dOut : ℕ} {hs : List ℕ} (�
 
 @[simp, grind =] lemma hasContinuous_single {dIn dOut : ℕ} (L : ScaledKANLayer dIn dOut) :
     (single L).HasContinuous ↔ L.HasContinuous := Iff.rfl
+
 @[simp, grind =] lemma hasContinuous_cons {dIn dMid dOut : ℕ} {hs : List ℕ}
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) :
     (cons L rest).HasContinuous ↔ L.HasContinuous ∧ rest.HasContinuous := Iff.rfl
@@ -882,6 +947,7 @@ theorem evalTanh_eq_zero_of_getLastD_eq_zero {dIn dOut : ℕ} {hs : List ℕ} (�
 
 @[simp, grind =] lemma hasContDiff_single {dIn dOut : ℕ} (r : WithTop ℕ∞)
     (L : ScaledKANLayer dIn dOut) : (single L).HasContDiff r ↔ L.HasContDiff r := Iff.rfl
+
 @[simp, grind =] lemma hasContDiff_cons {dIn dMid dOut : ℕ} {hs : List ℕ} (r : WithTop ℕ∞)
     (L : ScaledKANLayer dIn dMid) (rest : KANChain dMid dOut hs) :
     (cons L rest).HasContDiff r ↔ L.HasContDiff r ∧ rest.HasContDiff r := Iff.rfl
@@ -1030,6 +1096,7 @@ lemma kanSuperpositionChain_def {n : ℕ} (inner : Fin (2 * n + 1) → Fin n →
     kanSuperpositionChain inner outer =
       KANChain.cons (KANLayer.mk inner).toScaledKANLayer
         (KANChain.single (KANLayer.mk (fun _ h ↦ outer h)).toScaledKANLayer) := rfl
+
 @[simp, grind =] lemma depth_kanSuperpositionChain {n : ℕ}
     (inner : Fin (2 * n + 1) → Fin n → ℝ → ℝ) (outer : Fin (2 * n + 1) → ℝ → ℝ) :
     (kanSuperpositionChain inner outer).depth = 2 := rfl

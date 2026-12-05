@@ -40,23 +40,30 @@ variable {X Ξ : Type*} {m : ℕ}
 
 /-- Pointwise joint satisfaction of `g j x ξ ≤ 0` for all `j : Fin m`. -/
 def JointSatisfied (g : Fin m → X → Ξ → ℝ) (x : X) (ξ : Ξ) : Prop := ∀ j : Fin m, g j x ξ ≤ 0
+
 theorem jointSatisfied_def (g : Fin m → X → Ξ → ℝ) (x : X) (ξ : Ξ) :
     JointSatisfied g x ξ ↔ ∀ j : Fin m, g j x ξ ≤ 0 := Iff.rfl
+
 @[simp, grind =] theorem jointSatisfied_iff {g : Fin m → X → Ξ → ℝ} {x : X} {ξ : Ξ} :
     JointSatisfied g x ξ ↔ ∀ j : Fin m, g j x ξ ≤ 0 := Iff.rfl
+
 /-- Reduction of `JointSatisfied` for `m = 1` to `g 0 x ξ ≤ 0`. -/
 theorem jointSatisfied_fin_one_iff (g : Fin 1 → X → Ξ → ℝ) (x : X) (ξ : Ξ) :
     JointSatisfied g x ξ ↔ g 0 x ξ ≤ 0 := ⟨fun h ↦ h 0, fun h j ↦ Fin.fin_one_eq_zero j ▸ h⟩
 
 /-- The set of realizations `ξ : Ξ` jointly satisfying `g j x ξ ≤ 0`. -/
 def jointSatisfiedEvent (g : Fin m → X → Ξ → ℝ) (x : X) : Set Ξ := {ξ | JointSatisfied g x ξ}
+
 theorem jointSatisfiedEvent_def (g : Fin m → X → Ξ → ℝ) (x : X) :
     jointSatisfiedEvent g x = {ξ | JointSatisfied g x ξ} := rfl
+
 @[simp, grind =] theorem mem_jointSatisfiedEvent_iff {g : Fin m → X → Ξ → ℝ} {x : X} {ξ : Ξ} :
     ξ ∈ jointSatisfiedEvent g x ↔ JointSatisfied g x ξ := Iff.rfl
+
 /-- `jointSatisfiedEvent g x` as the finite intersection of single-constraint events. -/
 theorem jointSatisfiedEvent_eq_iInter (g : Fin m → X → Ξ → ℝ) (x : X) :
     jointSatisfiedEvent g x = ⋂ j : Fin m, {ξ | g j x ξ ≤ 0} := by ext ξ; simp
+
 /-- Measurability of `jointSatisfiedEvent g x` when each constraint `g j x` is measurable. -/
 theorem measurableSet_jointSatisfiedEvent [MeasurableSpace Ξ] (g : Fin m → X → Ξ → ℝ) (x : X)
     (hg : ∀ j, Measurable fun ξ ↦ g j x ξ) : MeasurableSet (jointSatisfiedEvent g x) := by
@@ -73,17 +80,20 @@ variable (g : Fin m → X → Ξ → ℝ) (ε f : ℝ) (x : X)
 
 /-- Measure-theoretic single JCC feasibility: `1 - ε ≤ P.real (jointSatisfiedEvent g x)`. -/
 def IsMeasureJCCFeasible : Prop := 1 - ε ≤ P.real (jointSatisfiedEvent g x)
+
 theorem isMeasureJCCFeasible_def :
     IsMeasureJCCFeasible P g ε x ↔ 1 - ε ≤ P.real (jointSatisfiedEvent g x) := Iff.rfl
 
 /-- Measure-theoretic SJCC feasibility at objective level `f`. -/
 def IsMeasureSJCCLevelFeasible : Prop := x ∈ Xset ∧ obj x ≤ f ∧ IsMeasureJCCFeasible P g ε x
+
 theorem isMeasureSJCCLevelFeasible_def :
     IsMeasureSJCCLevelFeasible P Xset obj g ε f x ↔
       x ∈ Xset ∧ obj x ≤ f ∧ IsMeasureJCCFeasible P g ε x := Iff.rfl
 
 /-- Distributionally robust JCC feasibility: `IsMeasureJCCFeasible P g ε x` for all `P ∈ Pset`. -/
 def IsDRJCCFeasible : Prop := ∀ P ∈ Pset, IsMeasureJCCFeasible P g ε x
+
 theorem isDRJCCFeasible_def :
     IsDRJCCFeasible Pset g ε x ↔ ∀ P ∈ Pset, IsMeasureJCCFeasible P g ε x := Iff.rfl
 end Explicit
@@ -94,14 +104,17 @@ variable {Pset Pset₁ Pset₂ : Set (Measure Ξ)} {ε ε₁ ε₂ f f₁ f₂ :
 
 @[simp, grind =] theorem isMeasureJCCFeasible_iff :
     IsMeasureJCCFeasible P g ε x ↔ 1 - ε ≤ P.real (jointSatisfiedEvent g x) := Iff.rfl
+
 /-- `Fin 1` ICC reduction of `IsMeasureJCCFeasible`. -/
 theorem isMeasureJCCFeasible_fin_one_iff (P : Measure Ξ) (g : Fin 1 → X → Ξ → ℝ) (ε : ℝ) (x : X) :
     IsMeasureJCCFeasible P g ε x ↔ 1 - ε ≤ P.real {ξ | g 0 x ξ ≤ 0} := by
   have heq : jointSatisfiedEvent g x = {ξ | g 0 x ξ ≤ 0} := by ext ξ; simp
   simp only [isMeasureJCCFeasible_iff, heq]
+
 /-- A measure-theoretic JCC implies every individual chance constraint when `P` is finite. -/
 theorem isMeasureJCCFeasible_implies_icc [IsFiniteMeasure P] (h : IsMeasureJCCFeasible P g ε x)
     (j : Fin m) : 1 - ε ≤ P.real {ξ | g j x ξ ≤ 0} := h.trans (measureReal_mono fun _ hξ ↦ hξ j)
+
 /-- Monotonicity of `IsMeasureJCCFeasible` in the risk budget `ε`. -/
 theorem IsMeasureJCCFeasible.mono (h : IsMeasureJCCFeasible P g ε₁ x) (hε : ε₁ ≤ ε₂) :
     IsMeasureJCCFeasible P g ε₂ x := (sub_le_sub_left hε 1).trans h
@@ -109,21 +122,26 @@ theorem IsMeasureJCCFeasible.mono (h : IsMeasureJCCFeasible P g ε₁ x) (hε : 
 @[simp, grind =] theorem isMeasureSJCCLevelFeasible_iff :
     IsMeasureSJCCLevelFeasible P Xset obj g ε f x ↔
       x ∈ Xset ∧ obj x ≤ f ∧ IsMeasureJCCFeasible P g ε x := Iff.rfl
+
 /-- Monotonicity of `IsMeasureSJCCLevelFeasible` in the risk budget `ε`. -/
 theorem IsMeasureSJCCLevelFeasible.mono_eps (h : IsMeasureSJCCLevelFeasible P Xset obj g ε₁ f x)
     (hε : ε₁ ≤ ε₂) : IsMeasureSJCCLevelFeasible P Xset obj g ε₂ f x := ⟨h.1, h.2.1, h.2.2.mono hε⟩
+
 /-- Monotonicity of `IsMeasureSJCCLevelFeasible` in the objective upper bound `f`. -/
 theorem IsMeasureSJCCLevelFeasible.mono_level (h : IsMeasureSJCCLevelFeasible P Xset obj g ε f₁ x)
     (hf : f₁ ≤ f₂) : IsMeasureSJCCLevelFeasible P Xset obj g ε f₂ x := ⟨h.1, h.2.1.trans hf, h.2.2⟩
 
 @[simp, grind =] theorem isDRJCCFeasible_iff :
     IsDRJCCFeasible Pset g ε x ↔ ∀ P ∈ Pset, IsMeasureJCCFeasible P g ε x := Iff.rfl
+
 /-- Instantiates `IsDRJCCFeasible` at any measure `P ∈ Pset`. -/
 theorem IsDRJCCFeasible.isMeasureJCCFeasible (h : IsDRJCCFeasible Pset g ε x) (hP : P ∈ Pset) :
     IsMeasureJCCFeasible P g ε x := h P hP
+
 /-- Monotonicity of `IsDRJCCFeasible` in the risk budget `ε`. -/
 theorem IsDRJCCFeasible.mono_eps (h : IsDRJCCFeasible Pset g ε₁ x) (hε : ε₁ ≤ ε₂) :
     IsDRJCCFeasible Pset g ε₂ x := fun P hP ↦ (h P hP).mono hε
+
 /-- Antitonicity of `IsDRJCCFeasible` in the ambiguity set `Pset`. -/
 theorem IsDRJCCFeasible.antitone_set (h : IsDRJCCFeasible Pset₂ g ε x) (hsub : Pset₁ ⊆ Pset₂) :
     IsDRJCCFeasible Pset₁ g ε x := fun P hP ↦ h P (hsub hP)
@@ -151,13 +169,17 @@ variable (g : Fin m → X → Ξ → ℝ) (x : X) (ξ : Fin n → Ξ)
 /-- Empirical joint-constraint satisfaction rate (`0` when `n = 0`). -/
 noncomputable def sampleJCCRate : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (jointSatisfiedEvent g x).indicator (1 : Ξ → ℝ) (ξ i)
+
 theorem sampleJCCRate_def : sampleJCCRate g x ξ =
     (n : ℝ)⁻¹ * ∑ i : Fin n, (jointSatisfiedEvent g x).indicator (1 : Ξ → ℝ) (ξ i) := rfl
+
 @[simp, grind =] theorem sampleJCCRate_zero (ξ : Fin 0 → Ξ) : sampleJCCRate g x ξ = 0 := by
   simp [sampleJCCRate_def]
+
 /-- Nonnegativity of `sampleJCCRate`. -/
 theorem sampleJCCRate_nonneg : 0 ≤ sampleJCCRate g x ξ :=
   inv_mul_sum_nonneg n _ fun i ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) (ξ i)
+
 /-- Upper bound `sampleJCCRate ≤ 1`. -/
 theorem sampleJCCRate_le_one : sampleJCCRate g x ξ ≤ 1 :=
   inv_mul_sum_le_one n _ fun i ↦ by by_cases h : ξ i ∈ jointSatisfiedEvent g x <;> simp [h]
@@ -165,13 +187,17 @@ theorem sampleJCCRate_le_one : sampleJCCRate g x ξ ≤ 1 :=
 /-- Empirical joint-constraint violation rate (`0` when `n = 0`). -/
 noncomputable def sampleJCCViolationRate : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (jointSatisfiedEvent g x)ᶜ.indicator (1 : Ξ → ℝ) (ξ i)
+
 theorem sampleJCCViolationRate_def : sampleJCCViolationRate g x ξ =
     (n : ℝ)⁻¹ * ∑ i : Fin n, (jointSatisfiedEvent g x)ᶜ.indicator (1 : Ξ → ℝ) (ξ i) := rfl
+
 @[simp, grind =] theorem sampleJCCViolationRate_zero (ξ : Fin 0 → Ξ) :
     sampleJCCViolationRate g x ξ = 0 := by simp [sampleJCCViolationRate_def]
+
 /-- Nonnegativity of `sampleJCCViolationRate`. -/
 theorem sampleJCCViolationRate_nonneg : 0 ≤ sampleJCCViolationRate g x ξ :=
   inv_mul_sum_nonneg n _ fun i ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) (ξ i)
+
 /-- Upper bound `sampleJCCViolationRate ≤ 1`. -/
 theorem sampleJCCViolationRate_le_one : sampleJCCViolationRate g x ξ ≤ 1 :=
   inv_mul_sum_le_one n _ fun i ↦ by by_cases h : ξ i ∈ jointSatisfiedEvent g x <;> simp [h]
@@ -203,10 +229,13 @@ section Feas
 variable (Xset : Set X) (obj : X → ℝ) (g : Fin m → X → Ξ → ℝ) (ξ : Fin n → Ξ) (ε f : ℝ) (x : X)
 /-- Sample-based single JCC feasibility: `1 - ε ≤ sampleJCCRate g x ξ`. -/
 def IsSampleJCCFeasible : Prop := 1 - ε ≤ sampleJCCRate g x ξ
+
 theorem isSampleJCCFeasible_def : IsSampleJCCFeasible g ξ ε x ↔ 1 - ε ≤ sampleJCCRate g x ξ :=
   Iff.rfl
+
 /-- Sample-based SJCC feasibility at objective level `f`. -/
 def IsSampleSJCCLevelFeasible : Prop := x ∈ Xset ∧ obj x ≤ f ∧ IsSampleJCCFeasible g ξ ε x
+
 theorem isSampleSJCCLevelFeasible_def : IsSampleSJCCLevelFeasible Xset obj g ξ ε f x ↔
     x ∈ Xset ∧ obj x ≤ f ∧ IsSampleJCCFeasible g ξ ε x := Iff.rfl
 end Feas
@@ -217,6 +246,7 @@ variable {ε ε₁ ε₂ f f₁ f₂ : ℝ} {x : X}
 
 @[simp, grind =] theorem isSampleJCCFeasible_iff :
     IsSampleJCCFeasible g ξ ε x ↔ 1 - ε ≤ sampleJCCRate g x ξ := Iff.rfl
+
 /-- `Fin 1` ICC reduction of `IsSampleJCCFeasible`. -/
 theorem isSampleJCCFeasible_fin_one_iff (g : Fin 1 → X → Ξ → ℝ) (ξ : Fin n → Ξ) (ε : ℝ) (x : X) :
     IsSampleJCCFeasible g ξ ε x ↔
@@ -225,6 +255,7 @@ theorem isSampleJCCFeasible_fin_one_iff (g : Fin 1 → X → Ξ → ℝ) (ξ : F
   rw [show ∑ i : Fin n, (jointSatisfiedEvent g x).indicator (1 : Ξ → ℝ) (ξ i) =
       ∑ i : Fin n, if g 0 x (ξ i) ≤ 0 then (1 : ℝ) else 0 from
     Finset.sum_congr rfl fun i _ ↦ by by_cases h : g 0 x (ξ i) ≤ 0 <;> simp [h]]
+
 /-- Sample-based JCC feasibility implies every sample-based individual chance constraint. -/
 theorem isSampleJCCFeasible_implies_icc (h : IsSampleJCCFeasible g ξ ε x) (j : Fin m) :
     1 - ε ≤ (n : ℝ)⁻¹ * ∑ i : Fin n, if g j x (ξ i) ≤ 0 then (1 : ℝ) else 0 := by
@@ -234,12 +265,14 @@ theorem isSampleJCCFeasible_implies_icc (h : IsSampleJCCFeasible g ξ ε x) (j :
   · simp [Set.indicator_of_mem (mem_jointSatisfiedEvent_iff.mpr hs), hs j]
   · rw [Set.indicator_of_notMem (mem_jointSatisfiedEvent_iff.not.mpr hs)]
     split_ifs <;> norm_num
+
 /-- For `0 < n`, sample JCC feasibility is equivalent to `sampleJCCViolationRate g x ξ ≤ ε`. -/
 theorem isSampleJCCFeasible_iff_violationRate_le (hn : 0 < n) (g : Fin m → X → Ξ → ℝ)
     (ξ : Fin n → Ξ) (ε : ℝ) (x : X) :
     IsSampleJCCFeasible g ξ ε x ↔ sampleJCCViolationRate g x ξ ≤ ε := by
   have hsum := sampleJCCRate_add_sampleJCCViolationRate g x ξ hn
   rw [isSampleJCCFeasible_iff]; constructor <;> intro h <;> linarith
+
 /-- Monotonicity of `IsSampleJCCFeasible` in the risk budget `ε`. -/
 theorem IsSampleJCCFeasible.mono (h : IsSampleJCCFeasible g ξ ε₁ x) (hε : ε₁ ≤ ε₂) :
     IsSampleJCCFeasible g ξ ε₂ x := (sub_le_sub_left hε 1).trans h
@@ -247,9 +280,11 @@ theorem IsSampleJCCFeasible.mono (h : IsSampleJCCFeasible g ξ ε₁ x) (hε : �
 @[simp, grind =] theorem isSampleSJCCLevelFeasible_iff :
     IsSampleSJCCLevelFeasible Xset obj g ξ ε f x ↔
       x ∈ Xset ∧ obj x ≤ f ∧ IsSampleJCCFeasible g ξ ε x := Iff.rfl
+
 /-- Monotonicity of `IsSampleSJCCLevelFeasible` in the risk budget `ε`. -/
 theorem IsSampleSJCCLevelFeasible.mono_eps (h : IsSampleSJCCLevelFeasible Xset obj g ξ ε₁ f x)
     (hε : ε₁ ≤ ε₂) : IsSampleSJCCLevelFeasible Xset obj g ξ ε₂ f x := ⟨h.1, h.2.1, h.2.2.mono hε⟩
+
 /-- Monotonicity of `IsSampleSJCCLevelFeasible` in the objective upper bound `f`. -/
 theorem IsSampleSJCCLevelFeasible.mono_level (h : IsSampleSJCCLevelFeasible Xset obj g ξ ε f₁ x)
     (hf : f₁ ≤ f₂) : IsSampleSJCCLevelFeasible Xset obj g ξ ε f₂ x := ⟨h.1, h.2.1.trans hf, h.2.2⟩
@@ -276,25 +311,32 @@ variable (ε f : ℝ) (x : X) (s z : Fin n → ℝ)
 def IsBilevelLowerFeasible : Prop :=
   x ∈ Xset ∧ obj x ≤ f ∧ (∀ i, 0 ≤ s i) ∧ (∀ i, 0 ≤ z i ∧ z i ≤ 1) ∧
     1 - ε ≤ (n : ℝ)⁻¹ * ∑ i : Fin n, z i ∧ ∀ i j, g j x (ξ i) ≤ s i
+
 theorem isBilevelLowerFeasible_def : IsBilevelLowerFeasible Xset obj g ξ ε f x s z ↔
     x ∈ Xset ∧ obj x ≤ f ∧ (∀ i, 0 ≤ s i) ∧ (∀ i, 0 ≤ z i ∧ z i ≤ 1) ∧
       1 - ε ≤ (n : ℝ)⁻¹ * ∑ i : Fin n, z i ∧ ∀ i j, g j x (ξ i) ≤ s i := Iff.rfl
 
 /-- Lower-level bilevel objective `(n : ℝ)⁻¹ * ∑ i, z i * s i`. -/
 noncomputable def bilevelObj : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, z i * s i
+
 theorem bilevelObj_def : bilevelObj s z = (n : ℝ)⁻¹ * ∑ i : Fin n, z i * s i := rfl
+
 @[simp, grind =] theorem bilevelObj_zero (s z : Fin 0 → ℝ) : bilevelObj s z = 0 := by
   simp [bilevelObj_def]
 
 /-- Empirical fraction of samples with zero slack `s i = 0`. -/
 noncomputable def zeroSlackRate : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, if s i = 0 then (1 : ℝ) else 0
+
 theorem zeroSlackRate_def :
     zeroSlackRate s = (n : ℝ)⁻¹ * ∑ i : Fin n, if s i = 0 then (1 : ℝ) else 0 := rfl
+
 @[simp, grind =] theorem zeroSlackRate_zero (s : Fin 0 → ℝ) : zeroSlackRate s = 0 := by
   simp [zeroSlackRate_def]
+
 /-- Nonnegativity of `zeroSlackRate`. -/
 theorem zeroSlackRate_nonneg : 0 ≤ zeroSlackRate s :=
   inv_mul_sum_nonneg n _ fun _ ↦ by split_ifs <;> norm_num
+
 /-- Upper bound `zeroSlackRate ≤ 1`. -/
 theorem zeroSlackRate_le_one : zeroSlackRate s ≤ 1 :=
   inv_mul_sum_le_one n _ fun _ ↦ by split_ifs <;> norm_num
@@ -312,27 +354,34 @@ variable (g : Fin m → X → Ξ → ℝ) (x : X) (ξ : Fin n → Ξ)
 /-- Sample-indexed tight slack `i ↦ max(0, max_j g j x (ξ i))` via `Finset.univ.sup`. -/
 noncomputable def tightSlack (i : Fin n) : ℝ :=
   ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i)).toNNReal : ℝ≥0) : ℝ)
+
 theorem tightSlack_def : tightSlack g x ξ =
     fun i ↦ ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i)).toNNReal : ℝ≥0) : ℝ) := rfl
+
 @[simp, grind =] theorem tightSlack_apply (i : Fin n) : tightSlack g x ξ i =
     ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i)).toNNReal : ℝ≥0) : ℝ) := rfl
+
 /-- Nonnegativity of `tightSlack`. -/
 theorem tightSlack_nonneg (i : Fin n) : 0 ≤ tightSlack g x ξ i := NNReal.coe_nonneg _
+
 /-- Each constraint value `g j x (ξ i)` is bounded above by `tightSlack g x ξ i`. -/
 theorem le_tightSlack (i : Fin n) (j : Fin m) : g j x (ξ i) ≤ tightSlack g x ξ i :=
   (Real.le_coe_toNNReal _).trans (NNReal.coe_le_coe.mpr
     (Finset.le_sup (f := fun k : Fin m ↦ (g k x (ξ i)).toNNReal) (Finset.mem_univ j)))
+
 /-- Characterization of upper bounds on `tightSlack g x ξ i`. -/
 theorem tightSlack_le_iff (i : Fin n) (r : ℝ) :
     tightSlack g x ξ i ≤ r ↔ 0 ≤ r ∧ ∀ j : Fin m, g j x (ξ i) ≤ r :=
   ⟨fun hr ↦ ⟨(tightSlack_nonneg g x ξ i).trans hr, fun j ↦ (le_tightSlack g x ξ i j).trans hr⟩,
     fun ⟨hr0, hj⟩ ↦ (NNReal.coe_le_coe.mpr
       (Finset.sup_le fun j _ ↦ Real.toNNReal_mono (hj j))).trans_eq (Real.coe_toNNReal r hr0)⟩
+
 /-- `tightSlack g x ξ i = 0` iff sample `i` jointly satisfies all constraints. -/
 theorem tightSlack_eq_zero_iff_jointSatisfied (i : Fin n) :
     tightSlack g x ξ i = 0 ↔ JointSatisfied g x (ξ i) :=
   ⟨fun h ↦ ((tightSlack_le_iff g x ξ i 0).mp h.le).2, fun h ↦
     le_antisymm ((tightSlack_le_iff g x ξ i 0).mpr ⟨le_rfl, h⟩) (tightSlack_nonneg g x ξ i)⟩
+
 @[simp] theorem zeroSlackRate_tightSlack :
     zeroSlackRate (tightSlack g x ξ) = sampleJCCRate g x ξ := by
   rw [zeroSlackRate_def, sampleJCCRate_def]
@@ -346,20 +395,26 @@ theorem tightSlack_eq_zero_iff_jointSatisfied (i : Fin n) :
 /-- Canonical binary activation vector `1_{JointSatisfied g x (ξ i)}`. -/
 noncomputable def tightActivation (i : Fin n) : ℝ :=
   (jointSatisfiedEvent g x).indicator (1 : Ξ → ℝ) (ξ i)
+
 theorem tightActivation_def : tightActivation g x ξ =
     fun i ↦ (jointSatisfiedEvent g x).indicator (1 : Ξ → ℝ) (ξ i) := rfl
+
 @[simp, grind =] theorem tightActivation_apply (i : Fin n) :
     tightActivation g x ξ i = (jointSatisfiedEvent g x).indicator (1 : Ξ → ℝ) (ξ i) := rfl
+
 /-- Nonnegativity of `tightActivation`. -/
 theorem tightActivation_nonneg (i : Fin n) : 0 ≤ tightActivation g x ξ i :=
   Set.indicator_nonneg (fun _ _ ↦ zero_le_one) (ξ i)
+
 /-- Upper bound `tightActivation ≤ 1`. -/
 theorem tightActivation_le_one (i : Fin n) : tightActivation g x ξ i ≤ 1 := by
   by_cases h : ξ i ∈ jointSatisfiedEvent g x <;> simp [h]
+
 /-- Sample average of `tightActivation` equals `sampleJCCRate`. -/
 theorem sum_tightActivation_div :
     (∑ i : Fin n, tightActivation g x ξ i) / (n : ℝ) = sampleJCCRate g x ξ := by
   rw [div_eq_inv_mul, sampleJCCRate_def]; simp only [tightActivation_apply]
+
 @[simp] theorem bilevelObj_tightSlack_tightActivation :
     bilevelObj (tightSlack g x ξ) (tightActivation g x ξ) = 0 := by
   rw [bilevelObj_def]
@@ -464,13 +519,16 @@ variable (ε f : ℝ) (x : X) (s z : Ξ → ℝ)
 def IsMeasureBilevelLowerFeasible : Prop :=
   x ∈ Xset ∧ obj x ≤ f ∧ (∀ ξ, 0 ≤ s ξ) ∧ (∀ ξ, 0 ≤ z ξ ∧ z ξ ≤ 1) ∧ Integrable z P ∧
     Integrable (fun ξ ↦ z ξ * s ξ) P ∧ 1 - ε ≤ ∫ ξ, z ξ ∂P ∧ ∀ ξ j, g j x ξ ≤ s ξ
+
 theorem isMeasureBilevelLowerFeasible_def : IsMeasureBilevelLowerFeasible P Xset obj g ε f x s z ↔
     x ∈ Xset ∧ obj x ≤ f ∧ (∀ ξ, 0 ≤ s ξ) ∧ (∀ ξ, 0 ≤ z ξ ∧ z ξ ≤ 1) ∧ Integrable z P ∧
       Integrable (fun ξ ↦ z ξ * s ξ) P ∧ 1 - ε ≤ ∫ ξ, z ξ ∂P ∧ ∀ ξ j, g j x ξ ≤ s ξ := Iff.rfl
 
 /-- Measure-theoretic bilevel objective `∫ ξ, z ξ * s ξ ∂P`. -/
 noncomputable def measureBilevelObj : ℝ := ∫ ξ, z ξ * s ξ ∂P
+
 theorem measureBilevelObj_def : measureBilevelObj P s z = ∫ ξ, z ξ * s ξ ∂P := rfl
+
 @[simp] theorem measureBilevelObj_zero_measure : measureBilevelObj (0 : Measure Ξ) s z = 0 := by
   simp [measureBilevelObj_def]
 end Defs
@@ -548,23 +606,28 @@ variable (ε f : ℝ) (x : X) (s : Fin n → ℝ)
 
 /-- Lower-level feasibility predicate for Original ALSO-X (fixing `z ≡ 1`). -/
 def IsALSOXLowerFeasible : Prop := x ∈ Xset ∧ obj x ≤ f ∧ (∀ i, 0 ≤ s i) ∧ ∀ i j, g j x (ξ i) ≤ s i
+
 theorem isALSOXLowerFeasible_def : IsALSOXLowerFeasible Xset obj g ξ f x s ↔
     x ∈ Xset ∧ obj x ≤ f ∧ (∀ i, 0 ≤ s i) ∧ ∀ i j, g j x (ξ i) ≤ s i := Iff.rfl
 
 /-- Set of pairs `(x, s)` feasible for the Original ALSO-X lower-level problem at level `f`. -/
 def alsoxLowerFeasibleSet : Set (X × (Fin n → ℝ)) :=
   {p | IsALSOXLowerFeasible Xset obj g ξ f p.1 p.2}
+
 theorem alsoxLowerFeasibleSet_def :
     alsoxLowerFeasibleSet Xset obj g ξ f = {p | IsALSOXLowerFeasible Xset obj g ξ f p.1 p.2} := rfl
 
 /-- Original ALSO-X lower-level objective `(n : ℝ)⁻¹ * ∑ i, s i`. -/
 noncomputable def alsoxObj : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, s i
+
 theorem alsoxObj_def : alsoxObj s = (n : ℝ)⁻¹ * ∑ i : Fin n, s i := rfl
+
 @[simp, grind =] theorem alsoxObj_zero (s : Fin 0 → ℝ) : alsoxObj s = 0 := by simp [alsoxObj_def]
 
 /-- Original ALSO-X feasibility at level `f`: lower-level feasibility and
 `1 - ε ≤ zeroSlackRate s`. -/
 def IsALSOXFeasible : Prop := IsALSOXLowerFeasible Xset obj g ξ f x s ∧ 1 - ε ≤ zeroSlackRate s
+
 theorem isALSOXFeasible_def : IsALSOXFeasible Xset obj g ξ ε f x s ↔
     IsALSOXLowerFeasible Xset obj g ξ f x s ∧ 1 - ε ≤ zeroSlackRate s := Iff.rfl
 end Defs
@@ -575,9 +638,11 @@ variable {ε f fStar : ℝ} {x : X} {s : Fin n → ℝ} {p : X × (Fin n → ℝ
 
 @[simp, grind =] theorem isALSOXLowerFeasible_iff : IsALSOXLowerFeasible Xset obj g ξ f x s ↔
     x ∈ Xset ∧ obj x ≤ f ∧ (∀ i, 0 ≤ s i) ∧ ∀ i j, g j x (ξ i) ≤ s i := Iff.rfl
+
 @[simp, grind =] theorem mem_alsoxLowerFeasibleSet_iff :
     p ∈ alsoxLowerFeasibleSet Xset obj g ξ f ↔ IsALSOXLowerFeasible Xset obj g ξ f p.1 p.2 :=
   Iff.rfl
+
 @[simp, grind =] theorem isALSOXFeasible_iff : IsALSOXFeasible Xset obj g ξ ε f x s ↔
     IsALSOXLowerFeasible Xset obj g ξ f x s ∧ 1 - ε ≤ zeroSlackRate s := Iff.rfl
 
@@ -654,13 +719,16 @@ variable (ok : ℝ → Prop)
 noncomputable def alsoxBisectStep (p : ℝ × ℝ) : ℝ × ℝ := by
   classical
   exact if ok ((p.1 + p.2) / 2) then (p.1, (p.1 + p.2) / 2) else ((p.1 + p.2) / 2, p.2)
+
 theorem alsoxBisectStep_def (p : ℝ × ℝ) : alsoxBisectStep ok p = by
     classical
     exact if ok ((p.1 + p.2) / 2) then (p.1, (p.1 + p.2) / 2) else ((p.1 + p.2) / 2, p.2) := rfl
+
 @[simp] theorem alsoxBisectStep_of_pos {ok : ℝ → Prop} {p : ℝ × ℝ} (h : ok ((p.1 + p.2) / 2)) :
     alsoxBisectStep ok p = (p.1, (p.1 + p.2) / 2) := by
   classical
   simp [alsoxBisectStep_def, h]
+
 @[simp] theorem alsoxBisectStep_of_neg {ok : ℝ → Prop} {p : ℝ × ℝ} (h : ¬ ok ((p.1 + p.2) / 2)) :
     alsoxBisectStep ok p = ((p.1 + p.2) / 2, p.2) := by
   classical
@@ -670,18 +738,23 @@ theorem alsoxBisectStep_def (p : ℝ × ℝ) : alsoxBisectStep ok p = by
 noncomputable def alsoxBisectIter (fL fU : ℝ) : ℕ → ℝ × ℝ
   | 0 => (fL, fU)
   | k + 1 => alsoxBisectStep ok (alsoxBisectIter fL fU k)
+
 theorem alsoxBisectIter_def (fL fU : ℝ) (k : ℕ) : alsoxBisectIter ok fL fU k = match k with
     | 0 => (fL, fU) | j + 1 => alsoxBisectStep ok (alsoxBisectIter ok fL fU j) := by
   cases k <;> rfl
+
 @[simp] theorem alsoxBisectIter_zero (fL fU : ℝ) : alsoxBisectIter ok fL fU 0 = (fL, fU) := rfl
+
 @[simp] theorem alsoxBisectIter_succ (fL fU : ℝ) (k : ℕ) :
     alsoxBisectIter ok fL fU (k + 1) = alsoxBisectStep ok (alsoxBisectIter ok fL fU k) := rfl
 
 /-- Midpoint `((fL_k + fU_k) / 2)` at bisection iteration `k`. -/
 noncomputable def alsoxBisectMid (fL fU : ℝ) (k : ℕ) : ℝ :=
   ((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2
+
 theorem alsoxBisectMid_def (fL fU : ℝ) (k : ℕ) : alsoxBisectMid ok fL fU k =
     ((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2 := rfl
+
 @[simp, grind =] theorem alsoxBisectMid_apply (fL fU : ℝ) (k : ℕ) : alsoxBisectMid ok fL fU k =
     ((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2 := rfl
 
@@ -693,6 +766,7 @@ theorem alsoxBisectIter_le {fL fU : ℝ} (hLU : fL ≤ fU) :
       have ih := alsoxBisectIter_le hLU k
       by_cases hok : ok (((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2) <;>
         · simp [hok]; linarith
+
 /-- Monotonicity of the lower endpoint `k ↦ (alsoxBisectIter ok fL fU k).1`. -/
 theorem alsoxBisectIter_fst_mono {fL fU : ℝ} (hLU : fL ≤ fU) :
     Monotone fun k ↦ (alsoxBisectIter ok fL fU k).1 :=
@@ -701,6 +775,7 @@ theorem alsoxBisectIter_fst_mono {fL fU : ℝ} (hLU : fL ≤ fU) :
     by_cases hok : ok (((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2)
     · simp [hok]
     · simp [hok]; linarith
+
 /-- Antitonicity of the upper endpoint `k ↦ (alsoxBisectIter ok fL fU k).2`. -/
 theorem alsoxBisectIter_snd_anti {fL fU : ℝ} (hLU : fL ≤ fU) :
     Antitone fun k ↦ (alsoxBisectIter ok fL fU k).2 :=
@@ -709,6 +784,7 @@ theorem alsoxBisectIter_snd_anti {fL fU : ℝ} (hLU : fL ≤ fU) :
     by_cases hok : ok (((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2)
     · simp [hok]; linarith
     · simp [hok]
+
 /-- Exact bisection width formula `(fU_k - fL_k) = (fU - fL) / 2 ^ k`. -/
 theorem alsoxBisectIter_width (fL fU : ℝ) :
     ∀ k : ℕ, (alsoxBisectIter ok fL fU k).2 - (alsoxBisectIter ok fL fU k).1 =
@@ -718,11 +794,13 @@ theorem alsoxBisectIter_width (fL fU : ℝ) :
       have ih := alsoxBisectIter_width fL fU k
       by_cases hok : ok (((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2) <;>
         · simp [hok, pow_succ, ← div_div]; linarith
+
 /-- Tolerance bound: if `0 < δ` and `(fU - fL) / δ < 2 ^ k`, then the `k`-th width is `< δ`. -/
 theorem alsoxBisectIter_width_lt_of_div_lt_two_pow {fL fU δ : ℝ} {k : ℕ}
     (hδ : 0 < δ) (hk : (fU - fL) / δ < (2 : ℝ) ^ k) :
     (alsoxBisectIter ok fL fU k).2 - (alsoxBisectIter ok fL fU k).1 < δ := by
   rw [alsoxBisectIter_width, div_lt_iff₀ (by positivity)]; linarith [(div_lt_iff₀ hδ).mp hk]
+
 /-- Invariant feasibility of `fU_k` whenever `ok fU` initially holds. -/
 theorem alsoxBisectIter_snd_ok {ok : ℝ → Prop} {fL fU : ℝ} (hok : ok fU) :
     ∀ k : ℕ, ok (alsoxBisectIter ok fL fU k).2
@@ -732,6 +810,7 @@ theorem alsoxBisectIter_snd_ok {ok : ℝ → Prop} {fL fU : ℝ} (hok : ok fU) :
       by_cases hmid : ok (((alsoxBisectIter ok fL fU k).1 + (alsoxBisectIter ok fL fU k).2) / 2)
       · simp [hmid]
       · simpa [hmid] using ih
+
 /-- Closed form of `alsoxBisectIter` when `ok` is everywhere false. -/
 theorem alsoxBisectIter_of_forall_false {ok : ℝ → Prop} (hfalse : ∀ f, ¬ ok f) (fL fU : ℝ) :
     ∀ k : ℕ, alsoxBisectIter ok fL fU k = (fU - (fU - fL) / (2 : ℝ) ^ k, fU)
@@ -741,6 +820,7 @@ theorem alsoxBisectIter_of_forall_false {ok : ℝ → Prop} (hfalse : ∀ f, ¬ 
         alsoxBisectIter_of_forall_false hfalse fL fU k]
       ext <;> [simp only [pow_succ]; rfl]
       ring
+
 /-- When `ok` is everywhere false, `(alsoxBisectIter ok fL fU k).1 → fU`. -/
 theorem tendsto_alsoxBisectIter_fst_of_forall_false {ok : ℝ → Prop} (hfalse : ∀ f, ¬ ok f)
     (fL fU : ℝ) : Tendsto (fun k ↦ (alsoxBisectIter ok fL fU k).1) atTop (nhds fU) := by
@@ -750,6 +830,7 @@ theorem tendsto_alsoxBisectIter_fst_of_forall_false {ok : ℝ → Prop} (hfalse 
   have hpow : Tendsto (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k) atTop (nhds 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
   rw [hseq]; simpa using tendsto_const_nhds.sub (tendsto_const_nhds.mul hpow)
+
 /-- When `ok` is everywhere false, `alsoxBisectMid ok fL fU k → fU`. -/
 theorem tendsto_alsoxBisectMid_of_forall_false {ok : ℝ → Prop} (hfalse : ∀ f, ¬ ok f)
     (fL fU : ℝ) : Tendsto (fun k ↦ alsoxBisectMid ok fL fU k) atTop (nhds fU) := by
@@ -771,6 +852,7 @@ variable (g : Fin m → X → Ξ → ℝ) (ξ : Fin n → Ξ) (ε : ℝ) (x : X)
 /-- Sample-based Rockafellar–Uryasev CVaR feasibility (`0 < ε` guards division). -/
 def IsSampleCVaRFeasible : Prop := 0 < ε ∧ ∃ β : ℝ, β + ε⁻¹ * ((n : ℝ)⁻¹ * ∑ i : Fin n,
     ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i) - β).toNNReal : ℝ≥0) : ℝ)) ≤ 0
+
 theorem isSampleCVaRFeasible_def : IsSampleCVaRFeasible g ξ ε x ↔ 0 < ε ∧ ∃ β : ℝ,
     β + ε⁻¹ * ((n : ℝ)⁻¹ * ∑ i : Fin n,
       ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i) - β).toNNReal : ℝ≥0) : ℝ)) ≤ 0 := Iff.rfl
@@ -778,6 +860,7 @@ theorem isSampleCVaRFeasible_def : IsSampleCVaRFeasible g ξ ε x ↔ 0 < ε ∧
 /-- Strict sample-based Rockafellar–Uryasev CVaR feasibility (`< 0`, `0 < ε`). -/
 def IsStrictSampleCVaRFeasible : Prop := 0 < ε ∧ ∃ β : ℝ, β + ε⁻¹ * ((n : ℝ)⁻¹ * ∑ i : Fin n,
     ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i) - β).toNNReal : ℝ≥0) : ℝ)) < 0
+
 theorem isStrictSampleCVaRFeasible_def : IsStrictSampleCVaRFeasible g ξ ε x ↔ 0 < ε ∧ ∃ β : ℝ,
     β + ε⁻¹ * ((n : ℝ)⁻¹ * ∑ i : Fin n,
       ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i) - β).toNNReal : ℝ≥0) : ℝ)) < 0 := Iff.rfl
@@ -789,9 +872,11 @@ variable {Xset : Set X} {obj : X → ℝ} {g : Fin m → X → Ξ → ℝ} {ξ :
 @[simp, grind =] theorem isSampleCVaRFeasible_iff : IsSampleCVaRFeasible g ξ ε x ↔
     0 < ε ∧ ∃ β : ℝ, β + ε⁻¹ * ((n : ℝ)⁻¹ * ∑ i : Fin n,
       ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i) - β).toNNReal : ℝ≥0) : ℝ)) ≤ 0 := Iff.rfl
+
 @[simp, grind =] theorem isStrictSampleCVaRFeasible_iff : IsStrictSampleCVaRFeasible g ξ ε x ↔
     0 < ε ∧ ∃ β : ℝ, β + ε⁻¹ * ((n : ℝ)⁻¹ * ∑ i : Fin n,
       ((Finset.univ.sup fun j : Fin m ↦ (g j x (ξ i) - β).toNNReal : ℝ≥0) : ℝ)) < 0 := Iff.rfl
+
 /-- Strict sample CVaR feasibility implies weak sample CVaR feasibility. -/
 theorem IsStrictSampleCVaRFeasible.isSampleCVaRFeasible (h : IsStrictSampleCVaRFeasible g ξ ε x) :
     IsSampleCVaRFeasible g ξ ε x := ⟨h.1, let ⟨β, hβ⟩ := h.2; ⟨β, hβ.le⟩⟩
@@ -893,15 +978,18 @@ private lemma zeroSlackRate_tightSlack_ge_of_cvar_aux (hn : 0 < n) (hε : 0 < ε
 theorem zeroSlackRate_tightSlack_ge_of_isSampleCVaRFeasible (hn : 0 < n)
     (h : IsSampleCVaRFeasible g ξ ε x) : 1 - ε ≤ zeroSlackRate (tightSlack g x ξ) :=
   let ⟨_, hβ⟩ := h.2; zeroSlackRate_tightSlack_ge_of_cvar_aux hn h.1 hβ
+
 /-- Any strictly sample CVaR-feasible point satisfies `1 - ε ≤ zeroSlackRate (tightSlack g x ξ)`. -/
 theorem zeroSlackRate_tightSlack_ge_of_isStrictSampleCVaRFeasible (hn : 0 < n)
     (h : IsStrictSampleCVaRFeasible g ξ ε x) : 1 - ε ≤ zeroSlackRate (tightSlack g x ξ) :=
   zeroSlackRate_tightSlack_ge_of_isSampleCVaRFeasible hn h.isSampleCVaRFeasible
+
 /-- Every strictly sample CVaR-feasible point is sample JCC feasible (`0 < n`). -/
 theorem isSampleJCCFeasible_of_isStrictSampleCVaRFeasible (hn : 0 < n)
     (h : IsStrictSampleCVaRFeasible g ξ ε x) : IsSampleJCCFeasible g ξ ε x := by
   simpa [zeroSlackRate_tightSlack] using
     zeroSlackRate_tightSlack_ge_of_isStrictSampleCVaRFeasible hn h
+
 /-- Dominance of ALSO-X over sample CVaR (`0 < n`). -/
 theorem isALSOXFeasible_tightSlack_of_isStrictSampleCVaRFeasible (hn : 0 < n) (hx : x ∈ Xset)
     (hf : obj x ≤ f) (h : IsStrictSampleCVaRFeasible g ξ ε x) :
@@ -917,10 +1005,12 @@ section Witnesses
 
 private noncomputable def witnessG (j : Fin 2) (x ξ : ℝ) : ℝ :=
   if j = 0 then ξ - x else x - (ξ + 2)
+
 private lemma jointSatisfied_witnessG_iff (x y : ℝ) :
     JointSatisfied witnessG x y ↔ y ≤ x ∧ x ≤ y + 2 :=
   ⟨fun h ↦ ⟨sub_nonpos.mp (h 0), sub_nonpos.mp (h 1)⟩, fun ⟨h0, h1⟩ j ↦ by
     fin_cases j <;> [exact sub_nonpos.mpr h0; exact sub_nonpos.mpr h1]⟩
+
 private lemma measurableSet_witnessG (x : ℝ) : MeasurableSet (jointSatisfiedEvent witnessG x) :=
   measurableSet_jointSatisfiedEvent witnessG x fun j ↦ by dsimp [witnessG]; split_ifs <;> fun_prop
 

@@ -376,7 +376,7 @@ theorem hodgeLine_inj {L₁ L₂ : K} :
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, (repr_hodgeLineVec K₀ K L₂).2,
     (repr_hodgeLineVec K₀ K L₁).2, mul_one] at h1
   rw [h1, one_mul] at h0; exact neg_inj.mp h0.symm
-/-- **Unique recovery of $\mathcal{L}_p(f)$**: every $1$-dimensional $K$-subspace transverse to
+/-- **Unique recovery of $\mathcal{L}$**: every $1$-dimensional $K$-subspace transverse to
 $K \cdot (1 \otimes e_0)$ equals `hodgeLine K₀ K L` for a unique $\mathcal{L} \in K$. -/
 theorem existsUnique_L_of_isCompl_ker {S : Submodule K (K ⊗[K₀] (Fin 2 → K₀))}
     (hdim : Module.finrank K S = 1)
@@ -410,8 +410,9 @@ theorem existsUnique_L_of_isCompl_ker {S : Submodule K (K ⊗[K₀] (Fin 2 → K
 end HodgeFiltrationAndModule
 section SteinbergHKModule
 variable {K₀ : Type*} [Field K₀]
-/-- Concrete two-dimensional **semistable Steinberg Hyodo–Kato filtered $(\varphi, N)$-module**
-$D_{\mathrm{st}}(p, k, \alpha, \mathcal{L})$ on $K_0^2$ ($k \ge 2$). -/
+/-- Concrete two-dimensional **Steinberg filtered $(\varphi, N)$-module** on $K_0^2$ ($k \ge 2$)
+with Frobenius $\mathrm{diag}(\alpha, p\alpha)$, monodromy $N(e_1) = e_0$, and Hodge line
+`hodgeLine K₀ K L` in weight $k - 1$. -/
 def steinbergHKModule (p : ℕ) (hp0 : (p : K₀) ≠ 0) (K : Type*) [Field K] [Algebra K₀ K]
     (k : ℕ) (hk : 2 ≤ k) (α : K₀ˣ) (L : K) :
     FilteredPhiNModule p K₀ (RingEquiv.refl K₀) K (Fin 2 → K₀) where
@@ -525,7 +526,7 @@ theorem steinbergHKModule_iso_iff_L_eq {p : ℕ} (hp0 : (p : K₀) ≠ 0) (hp1 :
 
 end SteinbergHKModule
 
-/-! ### 3. Weak Admissibility, Atkin–Lehner Newform Slope, and Sharpness Obstructions -/
+/-! ### 3. Weak Admissibility, Atkin–Lehner-Type Slope, and Sharpness Obstructions -/
 
 section WeakAdmissibilityTheory
 variable {p : ℕ} {K₀ : Type*} [Field K₀] {σ : K₀ ≃+* K₀}
@@ -751,9 +752,10 @@ theorem intVal_of_atkinLehner_steinberg {p N k : ℕ} [NeZero N] (hp : p.Prime)
     v.intVal_pow_of_ne_zero hp0 (k - 2), intVal_of_eq_natCast hv,
     show ((k - 2 : ℕ) : ℤ) = (k : ℤ) - 2 by omega] at hleft
   push_cast at hleft; linarith [mul_comm (e : ℤ) ((k : ℤ) - 2)]
-/-- **Newform weak admissibility**: for $f \in S_k^{\mathrm{new}}(\Gamma_1(N))$ ($k \ge 2$) at
-$p \parallel N$ with $p \nmid \mathrm{cond}(\chi_f)$ and $\alpha^2 = \chi_{f, 0}(p)\,p^{k - 2}$,
-`steinbergHKModule` is weakly admissible for every $\mathcal{L} \in K$. -/
+/-- **Weak admissibility from the Atkin–Lehner slope relation**: for a prime $p$, $k \ge 2$, a
+Dirichlet character $\chi \pmod N$ with $p \nmid \mathrm{cond}(\chi)$, and $\alpha \in K_0^\times$
+satisfying $\alpha^2 = \chi_0(p)\,p^{k - 2}$, `steinbergHKModule` is weakly admissible of index
+$e = v(p) > 0$ for every $\mathcal{L} \in K$. -/
 theorem isWeaklyAdmissibleOfRamIndex_steinbergHKModule_of_newform {p N k : ℕ} [NeZero N]
     (hp : p.Prime) (hp0 : (p : K₀) ≠ 0) (hk : 2 ≤ k) (χ : DirichletCharacter K₀ N)
     (hcond : ¬ p ∣ χ.conductor) (α : K₀ˣ) (L : K) {v : AddValuation K₀ (WithTop ℤ)}
@@ -907,7 +909,7 @@ theorem not_isWeaklyAdmissible_split_crystalline_higher_weight {p : ℕ} (hp0 : 
 
 end SharpnessObstructions
 
-/-! ### 4. Fontaine's `WD` Functor and Saito–Carayol Local–Global Compatibility -/
+/-! ### 4. Fontaine's `WD` Functor and Weil–Deligne Invariants of `steinbergHKModule` -/
 
 section SaitoCarayolCompatibility
 variable {K₀ : Type*} [Field K₀] {W : Type*} [Group W]
@@ -1003,9 +1005,8 @@ private lemma steinbergFrob_zpow_apply (p : ℕ) (hp0 : (p : K₀) ≠ 0) (α : 
           ((p : K₀)⁻¹ * ((α⁻¹ : K₀ˣ) : K₀) * v 1) =
         ((p : K₀) * (α : K₀)) ^ (-((m : ℤ)) - 1) * v 1
       rw [Units.val_inv_eq_inv_val, zpow_sub_one₀ (mul_ne_zero hp0 α.ne_zero), mul_inv]; ring
-/-- **Saito–Carayol local–global compatibility isomorphism**
-$\mathrm{WD}(D_{\mathrm{st}}(p, k, \alpha, \mathcal{L})) \xrightarrow{\sim}
-\mathrm{Sp}_2(\alpha)$. -/
+/-- Explicit Weil–Deligne isomorphism from `filteredPhiNToWD hp0 deg (steinbergHKModule ...)` to
+the twisted $2$-dimensional special representation $\mathrm{Sp}_2(\alpha)$. -/
 def saitoCarayolWDIso {p : ℕ} (hp0 : (p : K₀) ≠ 0) (deg : W →* Multiplicative ℤ)
     {K : Type*} [Field K] [Algebra K₀ K] {k : ℕ} (hk : 2 ≤ k) (α : K₀ˣ) (L : K) :
     WDIso (filteredPhiNToWD hp0 deg (steinbergHKModule p hp0 K k hk α L))
@@ -1034,7 +1035,8 @@ def saitoCarayolWDIso {p : ℕ} (hp0 : (p : K₀) ≠ 0) (deg : W →* Multiplic
       have hpz : (p : K₀) ^ (Multiplicative.toAdd (deg w)) ≠ 0 := zpow_ne_zero _ hp0
       field_simp [hpz]
   map_monodromy := fun _ ↦ funext fun i ↦ by rcases fin2_eq i with rfl | rfl <;> rfl
-/-- **Saito–Carayol local Euler polynomial**: $P_p(X) = 1 - \alpha X$. -/
+/-- Local Euler polynomial of the Weil–Deligne representation of `steinbergHKModule`:
+$P_p(X) = 1 - \alpha X$ for $I \le \ker(\deg)$ and $\deg(\mathrm{frob}) = 1$. -/
 theorem saitoCarayol_localEulerPoly {p : ℕ} (hp0 : (p : K₀) ≠ 0)
     (deg : W →* Multiplicative ℤ) {K : Type*} [Field K] [Algebra K₀ K]
     {k : ℕ} (hk : 2 ≤ k) (α : K₀ˣ) (L : K) (I : Subgroup W) [I.Normal]
@@ -1049,7 +1051,8 @@ theorem saitoCarayol_localEulerPoly {p : ℕ} (hp0 : (p : K₀) ≠ 0)
     OneHom.coe_mk, hfrob, toAdd_ofAdd, zpow_one, Units.val_mul, Units.val_mk0,
     Units.val_inv_eq_inv_val, PNat.val_ofNat, Nat.add_one_sub_one, pow_one]
   field_simp [hp0]
-/-- **Saito–Carayol local Artin conductor**: $a(\mathrm{WD}(D_{\mathrm{st}})) = 1$. -/
+/-- Local Artin conductor of the Weil–Deligne representation of `steinbergHKModule`:
+equals $1$ for any ramification filtration on $I \le \ker(\deg)$. -/
 theorem saitoCarayol_wdArtinConductor {p : ℕ} (hp0 : (p : K₀) ≠ 0)
     (deg : W →* Multiplicative ℤ) {K : Type*} [Field K] [Algebra K₀ K]
     {k : ℕ} (hk : 2 ≤ k) (α : K₀ˣ) (L : K) {I : Subgroup W}

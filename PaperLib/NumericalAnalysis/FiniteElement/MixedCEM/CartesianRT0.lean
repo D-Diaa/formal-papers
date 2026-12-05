@@ -60,33 +60,46 @@ variable {M₁ M₂ : ℕ}
 
 /-- Zero flux field in `RT0Space M₁ M₂`. -/
 instance instZero : Zero (RT0Space M₁ M₂) := ⟨⟨0, 0⟩⟩
+
 /-- Pointwise addition of flux fields in `RT0Space M₁ M₂`. -/
 instance instAdd : Add (RT0Space M₁ M₂) := ⟨fun u v ↦ ⟨u.xFlux + v.xFlux, u.yFlux + v.yFlux⟩⟩
+
 /-- Pointwise negation of flux fields in `RT0Space M₁ M₂`. -/
 instance instNeg : Neg (RT0Space M₁ M₂) := ⟨fun u ↦ ⟨-u.xFlux, -u.yFlux⟩⟩
+
 /-- Pointwise subtraction of flux fields in `RT0Space M₁ M₂`. -/
 instance instSub : Sub (RT0Space M₁ M₂) := ⟨fun u v ↦ ⟨u.xFlux - v.xFlux, u.yFlux - v.yFlux⟩⟩
+
 /-- Scalar multiplication of flux fields in `RT0Space M₁ M₂`. -/
 instance instSMulReal : SMul ℝ (RT0Space M₁ M₂) := ⟨fun c u ↦ ⟨c • u.xFlux, c • u.yFlux⟩⟩
 
 @[simp, grind =] lemma zero_xFlux (i : Fin (M₁ + 1)) (j : Fin M₂) :
     (0 : RT0Space M₁ M₂).xFlux i j = 0 := rfl
+
 @[simp, grind =] lemma zero_yFlux (i : Fin M₁) (j : Fin (M₂ + 1)) :
     (0 : RT0Space M₁ M₂).yFlux i j = 0 := rfl
+
 @[simp, grind =] lemma add_xFlux (u v : RT0Space M₁ M₂) (i : Fin (M₁ + 1)) (j : Fin M₂) :
     (u + v).xFlux i j = u.xFlux i j + v.xFlux i j := rfl
+
 @[simp, grind =] lemma add_yFlux (u v : RT0Space M₁ M₂) (i : Fin M₁) (j : Fin (M₂ + 1)) :
     (u + v).yFlux i j = u.yFlux i j + v.yFlux i j := rfl
+
 @[simp, grind =] lemma neg_xFlux (u : RT0Space M₁ M₂) (i : Fin (M₁ + 1)) (j : Fin M₂) :
     (-u).xFlux i j = -u.xFlux i j := rfl
+
 @[simp, grind =] lemma neg_yFlux (u : RT0Space M₁ M₂) (i : Fin M₁) (j : Fin (M₂ + 1)) :
     (-u).yFlux i j = -u.yFlux i j := rfl
+
 @[simp, grind =] lemma sub_xFlux (u v : RT0Space M₁ M₂) (i : Fin (M₁ + 1)) (j : Fin M₂) :
     (u - v).xFlux i j = u.xFlux i j - v.xFlux i j := rfl
+
 @[simp, grind =] lemma sub_yFlux (u v : RT0Space M₁ M₂) (i : Fin M₁) (j : Fin (M₂ + 1)) :
     (u - v).yFlux i j = u.yFlux i j - v.yFlux i j := rfl
+
 @[simp, grind =] lemma smul_xFlux (c : ℝ) (u : RT0Space M₁ M₂) (i : Fin (M₁ + 1)) (j : Fin M₂) :
     (c • u).xFlux i j = c * u.xFlux i j := rfl
+
 @[simp, grind =] lemma smul_yFlux (c : ℝ) (u : RT0Space M₁ M₂) (i : Fin M₁) (j : Fin (M₂ + 1)) :
     (c • u).yFlux i j = c * u.yFlux i j := rfl
 

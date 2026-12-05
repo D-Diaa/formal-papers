@@ -54,6 +54,7 @@ variable {Λ : Type u} [Preorder Λ] (S : BandTower.{u, v} Λ)
 
 @[simp, grind =] public lemma map_refl_apply (i : Λ) (h : i ≤ i) (x : S.obj i) :
     S.map h x = x := by rw [S.map_refl i h, BandHom.id_apply]
+
 @[simp, grind =] public lemma map_comp_apply {i j k : Λ} (hij : i ≤ j) (hjk : j ≤ k)
     (x : S.obj k) : S.map hij (S.map hjk x) = S.map (hij.trans hjk) x :=
   DFunLike.congr_fun (S.map_comp hij hjk) x
@@ -64,15 +65,20 @@ variable {Λ : Type u} [Preorder Λ] (S : BandTower.{u, v} Λ)
 
 /-- Coercion from `S.Limit` to coordinate families `∀ i : Λ, S.obj i`. -/
 public instance instCoeFunLimit : CoeFun S.Limit (fun _ ↦ ∀ i : Λ, S.obj i) := ⟨Subtype.val⟩
+
 @[ext] public theorem Limit.ext {S : BandTower.{u, v} Λ} {x y : S.Limit}
     (h : ∀ i : Λ, x i = y i) : x = y := Subtype.ext (funext h)
+
 @[simp, grind =] public lemma Limit.map_eq {S : BandTower.{u, v} Λ} (x : S.Limit) {i j : Λ}
     (h : i ≤ j) : S.map h (x j) = x i := x.2 h
 
 public instance instZeroLimit : Zero S.Limit := ⟨⟨0, fun _ _ h ↦ map_zero (S.map h)⟩⟩
+
 public instance instOneLimit : One S.Limit := ⟨⟨1, fun _ _ h ↦ map_one (S.map h)⟩⟩
+
 public instance instMulLimit : Mul S.Limit :=
   ⟨fun x y ↦ ⟨x.1 * y.1, fun _ _ h ↦ by rw [Pi.mul_apply, Pi.mul_apply, map_mul, x.2 h, y.2 h]⟩⟩
+
 public instance instPowNatLimit : Pow S.Limit ℕ :=
   ⟨fun x n ↦ ⟨x.1 ^ n, fun _ _ h ↦ by rw [Pi.pow_apply, Pi.pow_apply, map_pow, x.2 h]⟩⟩
 
@@ -82,15 +88,19 @@ public noncomputable instance instCommMonoidWithZeroLimit : CommMonoidWithZero S
     |>.commMonoidWithZero Subtype.val rfl rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp] public lemma Limit.zero_apply (S : BandTower.{u, v} Λ) (i : Λ) : (0 : S.Limit) i = 0 := rfl
+
 @[simp] public lemma Limit.one_apply (S : BandTower.{u, v} Λ) (i : Λ) : (1 : S.Limit) i = 1 := rfl
+
 @[simp, grind =] public lemma Limit.mul_apply {S : BandTower.{u, v} Λ} (x y : S.Limit) (i : Λ) :
     (x * y) i = x i * y i := rfl
+
 @[simp, grind =] public lemma Limit.pow_apply {S : BandTower.{u, v} Λ} (x : S.Limit) (n : ℕ)
     (i : Λ) : (x ^ n) i = (x i) ^ n := rfl
 
 /-- Underlying pointed monoid coordinate projection `S.Limit →*₀ S.obj i`. -/
 public noncomputable def projMonoidHom (i : Λ) : S.Limit →*₀ S.obj i :=
   { toFun x := x i, map_zero' := rfl, map_one' := rfl, map_mul' _ _ := rfl }
+
 @[simp, grind =] public lemma projMonoidHom_apply (i : Λ) (x : S.Limit) :
     S.projMonoidHom i x = x i := by rfl
 
@@ -119,8 +129,11 @@ public noncomputable instance instBandLimit : Band S.Limit where
 /-- Canonical coordinate projection `S.Limit →ᵇ S.obj i` as a morphism of bands. -/
 public noncomputable def proj (i : Λ) : S.Limit →ᵇ S.obj i :=
   { toMonoidWithZeroHom := S.projMonoidHom i, map_nullSet' _ hs := hs i }
+
 public lemma proj_def (i : Λ) : (S.proj i).toMonoidWithZeroHom = S.projMonoidHom i := by rfl
+
 @[simp, grind =] public lemma proj_apply (i : Λ) (x : S.Limit) : S.proj i x = x i := by rfl
+
 @[simp] public theorem map_comp_proj {S : BandTower.{u, v} Λ} {i j : Λ} (h : i ≤ j) :
     (S.map h).comp (S.proj j) = S.proj i := BandHom.ext fun x ↦ by simp [BandHom.comp_apply]
 
@@ -153,6 +166,7 @@ public theorem sum_of_mem_nullIdeal_iff {S : BandTower.{u, v} Λ} {ι : Type*} (
 
 @[simp, grind =] public lemma addInv_apply {S : BandTower.{u, v} Λ} (x : S.Limit) (i : Λ) :
     Band.addInv x i = Band.addInv (x i) := (S.proj i).map_addInv x
+
 @[simp] public lemma eps_apply (S : BandTower.{u, v} Λ) (i : Λ) :
     Band.eps S.Limit i = Band.eps (S.obj i) := (S.proj i).map_eps
 
@@ -174,6 +188,7 @@ public noncomputable def lift {C : Type w} [Band C] (f : ∀ i : Λ, C →ᵇ S.
 @[simp, grind =] public lemma lift_apply {C : Type w} [Band C] (f : ∀ i : Λ, C →ᵇ S.obj i)
     (hf : ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S.map h).comp (f j) = f i) (c : C) (i : Λ) :
     S.lift f hf c i = f i c := by rfl
+
 @[simp] public lemma proj_comp_lift {C : Type w} [Band C] (f : ∀ i : Λ, C →ᵇ S.obj i)
     (hf : ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S.map h).comp (f j) = f i) (i : Λ) :
     (S.proj i).comp (S.lift f hf) = f i := by ext c; simp
@@ -192,8 +207,10 @@ public noncomputable def coneEquiv (C : Type w) [Band C] :
   invFun f := S.lift f.1 f.2
   left_inv g := S.hom_ext fun i ↦ S.proj_comp_lift _ _ i
   right_inv f := Subtype.ext <| funext fun i ↦ S.proj_comp_lift _ _ i
+
 @[simp, grind =] public lemma coneEquiv_apply_coe {C : Type w} [Band C] (g : C →ᵇ S.Limit)
     (i : Λ) : (S.coneEquiv C g).1 i = (S.proj i).comp g := by rfl
+
 @[simp, grind =] public lemma coneEquiv_symm_apply {C : Type w} [Band C]
     (f : {f : ∀ i : Λ, C →ᵇ S.obj i // ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S.map h).comp (f j) = f i}) :
     (S.coneEquiv C).symm f = S.lift f.1 f.2 := by rfl
@@ -209,6 +226,7 @@ variable {Λ : Type u} [Preorder Λ]
 @[expose] public noncomputable def diagram (S : BandTower.{u, v} Λ) : Λᵒᵖ ⥤ BandCat.{v} :=
   { obj X := BandCat.of (S.obj X.unop), map f := BandCat.ofHom (S.map (leOfHom f.unop))
     map_id _ := by simp [S.map_refl], map_comp _ _ := by rw [← BandCat.ofHom_comp, S.map_comp] }
+
 @[simp, grind =] public lemma diagram_map (S : BandTower.{u, v} Λ) {X Y : Λᵒᵖ} (f : X ⟶ Y) :
     S.diagram.map f = BandCat.ofHom (S.map (leOfHom f.unop)) := by rfl
 
@@ -247,9 +265,11 @@ public noncomputable def limitBandEquivSections (S : BandTower.{u, v} Λ) :
       rw [BandHom.comp_apply, BandHom.id_apply, BandCat.sectionsLift_apply]
       change (S.lift (sectionsProjObj S) (sectionsProjObj_compat S) y) X.unop = y X
       rw [lift_apply]; exact BandCat.sectionsProj_apply S.diagram (op X.unop) y)
+
 @[simp, grind =] public lemma limitBandEquivSections_apply (S : BandTower.{u, v} Λ) (x : S.Limit)
     (X : Λᵒᵖ) : S.limitBandEquivSections x X = x X.unop := by
   rw [limitBandEquivSections, BandEquiv.ofBandHom_apply, BandCat.sectionsLift_apply]; rfl
+
 @[simp, grind =] public lemma limitBandEquivSections_symm_apply (S : BandTower.{u, v} Λ)
     (y : BandCat.Sections S.diagram) (i : Λ) : S.limitBandEquivSections.symm y i = y (op i) := by
   rw [limitBandEquivSections, BandEquiv.ofBandHom_symm_apply, lift_apply]
@@ -262,6 +282,7 @@ public noncomputable def limitBandEquivSections (S : BandTower.{u, v} Λ) :
          naturality _ _ f := BandCat.hom_ext <| BandHom.ext fun x ↦ by
            change S.proj _ x = S.map (leOfHom f.unop) (S.proj _ x)
            rw [proj_apply, proj_apply]; exact (x.2 (leOfHom f.unop)).symm }
+
 @[simp, grind =] public lemma cone_π_app (S : BandTower.{u, max u v} Λ) (X : Λᵒᵖ) :
     S.cone.π.app X = BandCat.ofHom (S.proj X.unop) := by rfl
 
@@ -300,9 +321,11 @@ public noncomputable def mapLimit (φ : ∀ i : Λ, S₁.obj i →ᵇ S₂.obj i
     S₁.Limit →ᵇ S₂.Limit :=
   S₂.lift (fun i ↦ (φ i).comp (S₁.proj i)) fun _ _ h ↦ by
     rw [← BandHom.comp_assoc, hφ h, BandHom.comp_assoc, S₁.map_comp_proj]
+
 @[simp, grind =] public lemma mapLimit_apply (φ : ∀ i : Λ, S₁.obj i →ᵇ S₂.obj i)
     (hφ : ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S₂.map h).comp (φ j) = (φ i).comp (S₁.map h))
     (x : S₁.Limit) (i : Λ) : mapLimit φ hφ x i = φ i (x i) := by rfl
+
 @[simp] public lemma proj_comp_mapLimit (φ : ∀ i : Λ, S₁.obj i →ᵇ S₂.obj i)
     (hφ : ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S₂.map h).comp (φ j) = (φ i).comp (S₁.map h)) (i : Λ) :
     (S₂.proj i).comp (mapLimit φ hφ) = (φ i).comp (S₁.proj i) := by ext x; simp
@@ -338,9 +361,11 @@ public noncomputable def equivLimit (e : ∀ i : Λ, S₁.obj i ≃ᵇ S₂.obj 
     (mapLimit (fun i ↦ (e i).symm.toBandHom) fun i j h ↦ BandHom.ext fun y ↦
       (e i).injective <| by simpa using (he h ((e j).symm y)).symm)
     (by ext x i; simp) (by ext y i; simp)
+
 @[simp, grind =] public lemma equivLimit_apply (e : ∀ i : Λ, S₁.obj i ≃ᵇ S₂.obj i)
     (he : ∀ ⦃i j : Λ⦄ (h : i ≤ j) (x : S₁.obj j), S₂.map h (e j x) = e i (S₁.map h x))
     (x : S₁.Limit) (i : Λ) : equivLimit e he x i = e i (x i) := by simp [equivLimit]
+
 @[simp, grind =] public lemma equivLimit_symm_apply (e : ∀ i : Λ, S₁.obj i ≃ᵇ S₂.obj i)
     (he : ∀ ⦃i j : Λ⦄ (h : i ≤ j) (x : S₁.obj j), S₂.map h (e j x) = e i (S₁.map h x))
     (y : S₂.Limit) (i : Λ) : (equivLimit e he).symm y i = (e i).symm (y i) := by simp [equivLimit]
@@ -357,10 +382,13 @@ variable {Λ : Type u} {Λ' : Type u'} [Preorder Λ] [Preorder Λ'] (S : BandTow
   map {_ _} h := S.map (g.monotone h)
   map_refl k h := S.map_refl (g k) (g.monotone h)
   map_comp {_ _ _} h₁ h₂ := S.map_comp (g.monotone h₁) (g.monotone h₂)
+
 @[simp] public lemma reindexOrderHom_obj (g : Λ' →o Λ) (k : Λ') :
     (S.reindexOrderHom g).obj k = S.obj (g k) := by rfl
+
 @[simp, grind =] public lemma reindexOrderHom_map (g : Λ' →o Λ) {k₁ k₂ : Λ'} (h : k₁ ≤ k₂) :
     (S.reindexOrderHom g).map h = S.map (g.monotone h) := by rfl
+
 public instance instIsIdyllReindexOrderHomObj [∀ i, Band.IsIdyll (S.obj i)] (g : Λ' →o Λ)
     (k : Λ') : Band.IsIdyll ((S.reindexOrderHom g).obj k) :=
   inferInstanceAs (Band.IsIdyll (S.obj (g k)))
@@ -370,6 +398,7 @@ public instance instIsIdyllReindexOrderHomObj [∀ i, Band.IsIdyll (S.obj i)] (g
 public noncomputable def reindexOrderHomProj (g : Λ' →o Λ) :
     S.Limit →ᵇ (S.reindexOrderHom g).Limit :=
   (S.reindexOrderHom g).lift (fun k ↦ S.proj (g k)) fun _ _ h ↦ S.map_comp_proj (g.monotone h)
+
 @[simp, grind =] public lemma reindexOrderHomProj_apply (g : Λ' →o Λ) (x : S.Limit) (k : Λ') :
     S.reindexOrderHomProj g x k = x (g k) := by rfl
 
@@ -394,9 +423,11 @@ public noncomputable def reindexCofinalEquiv [IsDirected Λ' (· ≤ ·)] (g : �
       have h2 : S.map (g.monotone hkm) xm = x k := x.2 hkm
       change S.map (hcof (g k)).choose_spec (x _) = x k; rw [← h1, ← h2, S.map_comp_apply])
     (BandHom.ext fun y ↦ Limit.ext fun i ↦ Limit.map_eq y (hcof i).choose_spec)
+
 @[simp, grind =] public lemma reindexCofinalEquiv_symm_apply [IsDirected Λ' (· ≤ ·)]
     (g : Λ' →o Λ) (hcof : ∀ i : Λ, ∃ k : Λ', i ≤ g k) (y : S.Limit) (k : Λ') :
     (S.reindexCofinalEquiv g hcof).symm y k = y (g k) := by simp [reindexCofinalEquiv]; rfl
+
 @[simp, grind =] public lemma reindexCofinalEquiv_apply_at [IsDirected Λ' (· ≤ ·)]
     (g : Λ' →o Λ) (hcof : ∀ i : Λ, ∃ k : Λ', i ≤ g k) (x : (S.reindexOrderHom g).Limit)
     (k : Λ') : S.reindexCofinalEquiv g hcof x (g k) = x k :=
@@ -406,10 +437,13 @@ public noncomputable def reindexCofinalEquiv [IsDirected Λ' (· ≤ ·)] (g : �
 /-- Reindex a `BandTower` along an order isomorphism `e : Λ' ≃o Λ`. -/
 @[expose] public noncomputable def reindexOrderIso (e : Λ' ≃o Λ) : BandTower.{u', v} Λ' :=
   S.reindexOrderHom ⟨e, e.monotone⟩
+
 @[simp] public lemma reindexOrderIso_obj (e : Λ' ≃o Λ) (k : Λ') :
     (S.reindexOrderIso e).obj k = S.obj (e k) := by rfl
+
 @[simp, grind =] public lemma reindexOrderIso_map (e : Λ' ≃o Λ) {k₁ k₂ : Λ'} (h : k₁ ≤ k₂) :
     (S.reindexOrderIso e).map h = S.map (e.monotone h) := by rfl
+
 public instance instIsIdyllReindexOrderIsoObj [∀ i, Band.IsIdyll (S.obj i)] (e : Λ' ≃o Λ)
     (k : Λ') : Band.IsIdyll ((S.reindexOrderIso e).obj k) :=
   inferInstanceAs (Band.IsIdyll (S.obj (e k)))
@@ -431,13 +465,16 @@ public noncomputable def reindexOrderIsoLimitEquiv (e : Λ' ≃o Λ) :
   BandEquiv.ofBandHom fwd bwd
     (BandHom.ext fun x ↦ Limit.ext fun k ↦ x.2 (le_of_eq (e.symm_apply_apply k).symm))
     (BandHom.ext fun y ↦ Limit.ext fun i ↦ y.2 (le_of_eq (e.apply_symm_apply i).symm))
+
 public lemma reindexOrderIsoLimitEquiv_apply (e : Λ' ≃o Λ) (x : (S.reindexOrderIso e).Limit)
     (i : Λ) : S.reindexOrderIsoLimitEquiv e x i =
       S.map (le_of_eq (e.apply_symm_apply i).symm) (x (e.symm i)) := by rfl
+
 @[simp, grind =] public lemma reindexOrderIsoLimitEquiv_apply_orderIso (e : Λ' ≃o Λ)
     (x : (S.reindexOrderIso e).Limit) (k : Λ') :
     S.reindexOrderIsoLimitEquiv e x (e k) = x k := by
   rw [reindexOrderIsoLimitEquiv_apply]; exact x.2 (le_of_eq (e.symm_apply_apply k).symm)
+
 @[simp, grind =] public lemma reindexOrderIsoLimitEquiv_symm_apply (e : Λ' ≃o Λ) (y : S.Limit)
     (k : Λ') : (S.reindexOrderIsoLimitEquiv e).symm y k = y (e k) := by rfl
 
@@ -452,8 +489,10 @@ public def natPnatOrderIso : {n : ℕ // 1 ≤ n} ≃o ℕ where
   map_rel_iff' {a b} := ⟨fun h ↦ by
     change a.1 ≤ b.1; rw [← Nat.sub_add_cancel a.2, ← Nat.sub_add_cancel b.2]
     exact Nat.add_le_add_right h 1, fun h ↦ Nat.sub_le_sub_right h 1⟩
+
 @[simp, grind =] public lemma natPnatOrderIso_apply (n : {n : ℕ // 1 ≤ n}) :
     natPnatOrderIso n = n.1 - 1 := by rfl
+
 @[simp, grind =] public lemma natPnatOrderIso_symm_apply (m : ℕ) :
     natPnatOrderIso.symm m = ⟨m + 1, Nat.le_add_left 1 m⟩ := by rfl
 
@@ -465,24 +504,32 @@ variable {Λ : Type u} [Preorder Λ] (S : BandTower.{u, v} Λ)
 /-- Inverse limit $\varprojlim_{i \in \Lambda} S_i^\times$ of the levelwise unit groups of `S`. -/
 @[expose] public def UnitLimit : Type (max u v) :=
   {u : ∀ i : Λ, (S.obj i)ˣ // ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S.map h).unitsMap (u j) = u i}
+
 public instance instCoeFunUnitLimit : CoeFun S.UnitLimit (fun _ ↦ ∀ i : Λ, (S.obj i)ˣ) :=
   ⟨Subtype.val⟩
+
 @[ext] public theorem UnitLimit.ext {S : BandTower.{u, v} Λ} {u₁ u₂ : S.UnitLimit}
     (h : ∀ i : Λ, u₁ i = u₂ i) : u₁ = u₂ := Subtype.ext (funext h)
+
 @[simp, grind =] public lemma UnitLimit.map_eq {S : BandTower.{u, v} Λ} (u : S.UnitLimit)
     {i j : Λ} (h : i ≤ j) : (S.map h).unitsMap (u j) = u i := u.2 h
 
 public instance instOneUnitLimit : One S.UnitLimit := ⟨⟨1, fun _ _ _ ↦ map_one _⟩⟩
+
 public instance instMulUnitLimit : Mul S.UnitLimit :=
   ⟨fun u₁ u₂ ↦ ⟨u₁.1 * u₂.1, fun _ _ h ↦ by
     rw [Pi.mul_apply, Pi.mul_apply, map_mul, u₁.2 h, u₂.2 h]⟩⟩
+
 public instance instInvUnitLimit : Inv S.UnitLimit :=
   ⟨fun u ↦ ⟨u.1⁻¹, fun _ _ h ↦ by rw [Pi.inv_apply, Pi.inv_apply, map_inv, u.2 h]⟩⟩
+
 public instance instDivUnitLimit : Div S.UnitLimit :=
   ⟨fun u₁ u₂ ↦ ⟨u₁.1 / u₂.1, fun _ _ h ↦ by
     rw [Pi.div_apply, Pi.div_apply, map_div, u₁.2 h, u₂.2 h]⟩⟩
+
 public instance instPowNatUnitLimit : Pow S.UnitLimit ℕ :=
   ⟨fun u n ↦ ⟨u.1 ^ n, fun _ _ h ↦ by rw [Pi.pow_apply, Pi.pow_apply, map_pow, u.2 h]⟩⟩
+
 public instance instPowIntUnitLimit : Pow S.UnitLimit ℤ :=
   ⟨fun u z ↦ ⟨u.1 ^ z, fun _ _ h ↦ by
     change (S.map h).unitsMap (u _ ^ z) = u _ ^ z; rw [map_zpow, u.2 h]⟩⟩
@@ -492,12 +539,16 @@ public noncomputable instance instCommGroupUnitLimit : CommGroup S.UnitLimit :=
   (Subtype.coe_injective : Function.Injective (Subtype.val : S.UnitLimit → ∀ i : Λ, (S.obj i)ˣ))
     |>.commGroup Subtype.val rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 @[simp] public lemma UnitLimit.one_apply (S : BandTower.{u, v} Λ) (i : Λ) :
     (1 : S.UnitLimit) i = 1 := rfl
+
 @[simp, grind =] public lemma UnitLimit.mul_apply {S : BandTower.{u, v} Λ} (u₁ u₂ : S.UnitLimit)
     (i : Λ) : (u₁ * u₂) i = u₁ i * u₂ i := rfl
+
 @[simp, grind =] public lemma UnitLimit.inv_apply {S : BandTower.{u, v} Λ} (u : S.UnitLimit)
     (i : Λ) : u⁻¹ i = (u i)⁻¹ := rfl
+
 @[simp, grind =] public lemma UnitLimit.div_apply {S : BandTower.{u, v} Λ} (u₁ u₂ : S.UnitLimit)
     (i : Λ) : (u₁ / u₂) i = u₁ i / u₂ i := rfl
 
@@ -513,10 +564,13 @@ public noncomputable def unitsEquiv : (S.Limit)ˣ ≃* S.UnitLimit where
   left_inv _ := Units.ext <| Limit.ext fun _ ↦ rfl
   right_inv _ := UnitLimit.ext fun _ ↦ Units.ext rfl
   map_mul' _ _ := UnitLimit.ext fun _ ↦ Units.ext rfl
+
 @[simp, grind =] public lemma unitsEquiv_apply (u : (S.Limit)ˣ) (i : Λ) :
     S.unitsEquiv u i = (S.proj i).unitsMap u := by rfl
+
 @[grind =] public lemma val_unitsEquiv_apply (u : (S.Limit)ˣ) (i : Λ) :
     ((S.unitsEquiv u i : (S.obj i)ˣ) : S.obj i) = (u : S.Limit) i := by rfl
+
 @[simp, grind =] public lemma val_unitsEquiv_symm_apply (u : S.UnitLimit) (i : Λ) :
     ((S.unitsEquiv.symm u : (S.Limit)ˣ) : S.Limit) i = (u i : S.obj i) := by rfl
 
@@ -533,10 +587,12 @@ public noncomputable def liftUnits {B : Type w} [Band B] (f : ∀ i : Λ, B →�
   { toFun u := ⟨fun i ↦ (f i).unitsMap u, fun _ _ h ↦ by rw [BandHom.unitsMap_comp_apply, hf h]⟩
     map_one' := UnitLimit.ext fun i ↦ map_one (f i).unitsMap
     map_mul' u₁ u₂ := UnitLimit.ext fun i ↦ map_mul (f i).unitsMap u₁ u₂ }
+
 public lemma liftUnits_def {B : Type w} [Band B] (f : ∀ i : Λ, B →ᵇ S.obj i)
     (hf : ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S.map h).comp (f j) = f i) :
     S.liftUnits f hf = S.unitsEquiv.toMonoidHom.comp (S.lift f hf).unitsMap :=
   MonoidHom.ext fun _ ↦ UnitLimit.ext fun _ ↦ Units.ext rfl
+
 @[simp, grind =] public lemma liftUnits_apply {B : Type w} [Band B] (f : ∀ i : Λ, B →ᵇ S.obj i)
     (hf : ∀ ⦃i j : Λ⦄ (h : i ≤ j), (S.map h).comp (f j) = f i) (u : Bˣ) (i : Λ) :
     S.liftUnits f hf u i = (f i).unitsMap u := by rfl
@@ -605,10 +661,13 @@ public noncomputable def withZeroUnitsEquiv (B : Type w) [Band B] [Band.IsIdyll 
 
 @[simp] public lemma withZeroUnitsEquiv_zero (B : Type w) [Band B] [Band.IsIdyll B] :
     withZeroUnitsEquiv B 0 = 0 := by rfl
+
 @[simp, grind =] public lemma withZeroUnitsEquiv_coe (B : Type w) [Band B] [Band.IsIdyll B]
     (u : Bˣ) : withZeroUnitsEquiv B (WithZero.coe u) = (u : B) := by rfl
+
 @[simp] public lemma withZeroUnitsEquiv_symm_zero (B : Type w) [Band B] [Band.IsIdyll B] :
     (withZeroUnitsEquiv B).symm 0 = 0 := (withZeroUnitsEquiv B).symm_apply_eq.mpr rfl
+
 @[simp] public lemma withZeroUnitsEquiv_symm_of_ne_zero {B : Type w} [Band B] [Band.IsIdyll B]
     {a : B} (ha : a ≠ 0) :
     (withZeroUnitsEquiv B).symm a = WithZero.coe (Band.IsIdyll.isUnit_of_ne_zero a ha).unit :=
@@ -625,12 +684,15 @@ variable {Λ : Type u} [Preorder Λ] (S : BandTower.{u, v} Λ)
 /-- Pointed commutative monoid isomorphism `S.Limit ≃* WithZero S.UnitLimit`. -/
 public noncomputable def idyllLimitMulEquivWithZero : S.Limit ≃* WithZero S.UnitLimit :=
   (Band.IsIdyll.withZeroUnitsEquiv S.Limit).symm.trans (MulEquiv.withZero S.unitsEquiv)
+
 @[simp] public lemma idyllLimitMulEquivWithZero_zero :
     S.idyllLimitMulEquivWithZero 0 = 0 := by simp [idyllLimitMulEquivWithZero]
+
 @[simp, grind =] public lemma idyllLimitMulEquivWithZero_of_ne_zero {x : S.Limit} (hx : x ≠ 0) :
     S.idyllLimitMulEquivWithZero x =
       WithZero.coe (S.unitsEquiv (Band.IsIdyll.isUnit_of_ne_zero x hx).unit) := by
   simp [idyllLimitMulEquivWithZero, hx]
+
 @[simp, grind =] public lemma idyllLimitMulEquivWithZero_symm_coe (u : S.UnitLimit) :
     S.idyllLimitMulEquivWithZero.symm (WithZero.coe u) =
       ((S.unitsEquiv.symm u : (S.Limit)ˣ) : S.Limit) := by simp [idyllLimitMulEquivWithZero]
@@ -679,10 +741,13 @@ section Witnesses
 /-- Constant `BandTower` of a fixed band `B` over any preordered index set `Λ`. -/
 @[expose] public def const (Λ : Type u) [Preorder Λ] (B : Type v) [Band B] : BandTower.{u, v} Λ :=
   { obj _ := B, map {_ _} _ := BandHom.id B, map_refl _ _ := rfl, map_comp {_ _ _} _ _ := rfl }
+
 public instance instIsIdyllConstObj (Λ : Type u) [Preorder Λ] (B : Type v) [Band B]
     [Band.IsIdyll B] (i : Λ) : Band.IsIdyll ((const Λ B).obj i) := ‹Band.IsIdyll B›
+
 @[simp] public lemma const_obj (Λ : Type u) [Preorder Λ] (B : Type v) [Band B] (i : Λ) :
     (const Λ B).obj i = B := rfl
+
 @[simp] public lemma const_map (Λ : Type u) [Preorder Λ] (B : Type v) [Band B] {i j : Λ}
     (h : i ≤ j) : (const Λ B).map h = BandHom.id B := rfl
 
@@ -709,8 +774,10 @@ public theorem subsingleton_limit_pempty : Subsingleton (const PEmpty KrasnerBan
   ⟨fun _ _ ↦ Limit.ext fun i ↦ i.elim⟩
 
 private inductive DiscretePair : Type | fst | snd deriving DecidableEq
+
 private instance : Preorder DiscretePair :=
   { le a b := a = b, le_refl _ := rfl, le_trans _ _ _ hab hbc := hab.trans hbc }
+
 private instance : Nonempty DiscretePair := ⟨.fst⟩
 
 /-- Sharpness of `[IsDirected Λ (· ≤ ·)]`: over a nonempty non-directed preorder, a tower of

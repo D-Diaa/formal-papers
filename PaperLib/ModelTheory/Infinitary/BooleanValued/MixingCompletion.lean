@@ -197,10 +197,13 @@ def uliftB (ℳ : BVStructure L B M) : BVStructure L (ULift.{v'} B) M where
 
 @[simp, grind =] theorem uliftB_eqVal (ℳ : BVStructure L B M) (x y : M) :
     (ℳ.uliftB : BVStructure L (ULift.{v'} B) M).eqVal x y = ULift.up (ℳ.eqVal x y) := rfl
+
 @[simp, grind =] theorem uliftB_relVal (ℳ : BVStructure L B M) (R : L.Rel) (xs : L.arity R → M) :
     (ℳ.uliftB : BVStructure L (ULift.{v'} B) M).relVal R xs = ULift.up (ℳ.relVal R xs) := rfl
+
 @[simp, grind =] theorem uliftB_constVal (ℳ : BVStructure L B M) (c : L.Const) :
     (ℳ.uliftB : BVStructure L (ULift.{v'} B) M).constVal c = ℳ.constVal c := rfl
+
 @[simp, grind =] theorem evalTerm_uliftB (ℳ : BVStructure L B M) {V : Type u} (ρ : V → M)
     (t : InfTerm L V) :
     (ℳ.uliftB : BVStructure L (ULift.{v'} B) M).evalTerm ρ t = ℳ.evalTerm ρ t := by cases t <;> rfl
@@ -272,12 +275,15 @@ def uliftM (ℳ : BVStructure L B M) : BVStructure L B (ULift.{w'} M) where
 
 @[simp, grind =] theorem uliftM_eqVal (ℳ : BVStructure L B M) (x y : ULift.{w'} M) :
     (ℳ.uliftM : BVStructure L B (ULift.{w'} M)).eqVal x y = ℳ.eqVal x.down y.down := rfl
+
 @[simp, grind =] theorem uliftM_relVal (ℳ : BVStructure L B M) (R : L.Rel)
     (xs : L.arity R → ULift.{w'} M) :
     (ℳ.uliftM : BVStructure L B (ULift.{w'} M)).relVal R xs =
       ℳ.relVal R (fun i ↦ (xs i).down) := rfl
+
 @[simp, grind =] theorem uliftM_constVal (ℳ : BVStructure L B M) (c : L.Const) :
     (ℳ.uliftM : BVStructure L B (ULift.{w'} M)).constVal c = ULift.up (ℳ.constVal c) := rfl
+
 @[simp, grind =] theorem evalTerm_uliftM (ℳ : BVStructure L B M) {V : Type u}
     (ρ : V → ULift.{w'} M) (t : InfTerm L V) :
     (ℳ.uliftM : BVStructure L B (ULift.{w'} M)).evalTerm ρ t =
@@ -350,15 +356,19 @@ def ulift (ℳ : BVStructure L B M) : BVStructure L (ULift.{v'} B) (ULift.{w'} M
     (ρ : V → ULift.{w'} M) :
     (ℳ.ulift : BVStructure L (ULift.{v'} B) (ULift.{w'} M)).eval φ ρ =
       ULift.up (ℳ.eval φ (fun v ↦ (ρ v).down)) := by simp [ulift]
+
 @[simp] theorem evalSentence_ulift (ℳ : BVStructure L B M) (φ : InfSentence L) :
     (ℳ.ulift : BVStructure L (ULift.{v'} B) (ULift.{w'} M)).evalSentence φ =
       ULift.up (ℳ.evalSentence φ) := by simp [ulift]
+
 @[simp] theorem hasMixing_ulift_iff (ℳ : BVStructure L B M) :
     (ℳ.ulift : BVStructure L (ULift.{v'} B) (ULift.{w'} M)).HasMixing ↔ ℳ.HasMixing := by
   simp [ulift]
+
 @[simp] theorem isFullFor_ulift_iff (ℳ : BVStructure L B M) (κ lam : Cardinal.{u}) :
     (ℳ.ulift : BVStructure L (ULift.{v'} B) (ULift.{w'} M)).IsFullFor κ lam ↔
       ℳ.IsFullFor κ lam := by simp [ulift]
+
 @[simp] theorem isFull_ulift_iff (ℳ : BVStructure L B M) :
     (ℳ.ulift : BVStructure L (ULift.{v'} B) (ULift.{w'} M)).IsFull ↔ ℳ.IsFull := by simp [ulift]
 
@@ -460,14 +470,19 @@ variable {B : Type v} [CompleteBooleanAlgebra B]
 abbrev coe (P : PartitionOfUnity B) (a : P.parts) : B := a.1
 
 @[simp, grind =] theorem coe_eq (P : PartitionOfUnity B) (a : P.parts) : P.coe a = (a : B) := rfl
+
 theorem ne_bot (P : PartitionOfUnity B) (a : P.parts) : (a : B) ≠ ⊥ :=
   fun h ↦ P.bot_notMem (h ▸ a.2)
+
 theorem disjoint_of_ne (P : PartitionOfUnity B) {a b : P.parts} (h : a ≠ b) :
     Disjoint (a : B) (b : B) := P.pairwise_disjoint a.2 b.2 (fun hv ↦ h (Subtype.ext hv))
+
 theorem inf_eq_bot_of_ne (P : PartitionOfUnity B) {a b : P.parts} (h : a ≠ b) :
     (a : B) ⊓ (b : B) = ⊥ := disjoint_iff.mp (P.disjoint_of_ne h)
+
 theorem eq_of_inf_ne_bot (P : PartitionOfUnity B) {a b : P.parts} (h : (a : B) ⊓ (b : B) ≠ ⊥) :
     a = b := by by_contra hne; exact h (P.inf_eq_bot_of_ne hne)
+
 @[simp] theorem iSup_parts (P : PartitionOfUnity B) : (⨆ a : P.parts, (a : B)) = ⊤ := by
   rw [← sSup_eq_iSup', P.sSup_eq_top]
 
@@ -493,7 +508,9 @@ section Refinements
 variable {B : Type v} [CompleteBooleanAlgebra B]
 
 @[simp, grind =] theorem top_parts : (top B).parts = {x : B | x = ⊤ ∧ x ≠ ⊥} := rfl
+
 theorem coe_top_eq (a : (top B).parts) : (a : B) = ⊤ := a.2.1
+
 /-- Any two pieces of `PartitionOfUnity.top B` are equal. -/
 instance instSubsingletonTopParts : Subsingleton (top B).parts :=
   ⟨fun a b ↦ Subtype.ext (a.2.1.trans b.2.1.symm)⟩
@@ -672,6 +689,7 @@ def MixCompletion.of (_ℳ : BVStructure L B M) (m : M) : MixElem B M :=
 
 @[simp, grind =] theorem MixCompletion.of_fst (ℳ : BVStructure L B M) (m : M) :
     (MixCompletion.of ℳ m).1 = PartitionOfUnity.top B := rfl
+
 @[simp, grind =] theorem MixCompletion.of_snd (ℳ : BVStructure L B M) (m : M)
     (a : (PartitionOfUnity.top B).parts) : (MixCompletion.of ℳ m).2 a = m := rfl
 
@@ -755,11 +773,13 @@ noncomputable def MixCompletion (hL : L.IsOmegaSig) (ℳ : BVStructure L B M) :
     (p q : MixElem B M) :
     (MixCompletion hL ℳ).eqVal p q =
       ⨆ (a : p.1.parts) (b : q.1.parts), a.1 ⊓ b.1 ⊓ ℳ.eqVal (p.2 a) (q.2 b) := rfl
+
 @[simp, grind =] theorem MixCompletion.relVal_apply (hL : L.IsOmegaSig) (ℳ : BVStructure L B M)
     (R : L.Rel) (xs : L.arity R → MixElem B M) :
     (MixCompletion hL ℳ).relVal R xs =
       ⨆ f : (i : L.arity R) → (xs i).1.parts,
         (⨅ i, (xs i).1.coe (f i)) ⊓ ℳ.relVal R (fun i ↦ (xs i).2 (f i)) := rfl
+
 @[simp, grind =] theorem MixCompletion.constVal_apply (hL : L.IsOmegaSig) (ℳ : BVStructure L B M)
     (c : L.Const) : (MixCompletion hL ℳ).constVal c = MixCompletion.of ℳ (ℳ.constVal c) := rfl
 

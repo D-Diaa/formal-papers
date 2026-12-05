@@ -19,15 +19,12 @@ import TauCeti.RingTheory.DedekindDomain.AdicValuation.InertiaDegree
 import TauCeti.RingTheory.DedekindDomain.Factorization
 
 /-!
-# Inert Local Orthogonal Fibers and Split Semilocal Idempotents
+# Inert Local Orthogonal Fibers
 
 Building on `LocalWittTransporters` and following Jacobowitz (*Amer. J. Math.* **84** (1962),
 441–465), Shimura (CBMS **93**, 1997, §17), and Gan–Hanke–Yu (*Publ. Math. IHÉS* **93** (2001),
-149–196), this module establishes `localInertProj_equivariant`,
-`localInertProj_properties`, `natCard_inertLocalFiber_even`, `natCard_inertLocalFiber_odd`,
-and the split semilocal idempotents `(splitXiFst, splitXiSnd, splitIdempFst, splitIdempSnd)` (`0`
-megatheorems).
-
+149–196), this module establishes `full_local_iff_isFullLocal`, `localInertProj_equivariant`,
+`localInertProj_properties`, `natCard_inertLocalFiber_even`, and `natCard_inertLocalFiber_odd`.
 -/
 
 public section

@@ -64,17 +64,23 @@ variable {K V W V₁ V₂ : Type*} [Field K] [AddCommGroup V] [Module K V]
 /-- The complement `V \ ⋃ H ∈ A, hyperplane H` of a finite central hyperplane arrangement `A`. -/
 @[expose] def centralComplement (A : Finset (ℙ K (Dual K V))) : Set V :=
   {v : V | ∀ H ∈ A, v ∉ hyperplane H}
+
 lemma centralComplement_def (A : Finset (ℙ K (Dual K V))) :
     centralComplement A = {v : V | ∀ H ∈ A, v ∉ hyperplane H} := by rfl
+
 @[simp, grind =] theorem mem_centralComplement_iff {A : Finset (ℙ K (Dual K V))} {v : V} :
     v ∈ centralComplement A ↔ ∀ H ∈ A, v ∉ hyperplane H := by rfl
+
 @[simp] theorem centralComplement_empty :
     centralComplement (∅ : Finset (ℙ K (Dual K V))) = Set.univ := by ext v; simp
+
 @[simp] theorem centralComplement_singleton (H : ℙ K (Dual K V)) :
     centralComplement ({H} : Finset (ℙ K (Dual K V))) = (hyperplane H : Set V)ᶜ := by ext v; simp
+
 /-- Passing to a subarrangement enlarges the complement. -/
 theorem centralComplement_mono {A B : Finset (ℙ K (Dual K V))} (h : A ⊆ B) :
     centralComplement B ⊆ centralComplement A := fun _ hv H hH ↦ hv H (h hH)
+
 theorem mem_centralComplement_mapCentral_iff (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V)))
     {w : W} : w ∈ centralComplement (mapCentral e A) ↔ e.symm w ∈ centralComplement A := by
   simp only [mem_centralComplement_iff, mem_mapCentral_iff_exists, forall_exists_index, and_imp]
@@ -82,10 +88,12 @@ theorem mem_centralComplement_mapCentral_iff (e : V ≃ₗ[K] W) (A : Finset (�
       have hw := h (mapDual e H) H hH rfl
       rwa [hyperplane_mapDual, Submodule.mem_map_equiv] at hw,
     fun h _ H hH heq ↦ by rw [← heq, hyperplane_mapDual, Submodule.mem_map_equiv]; exact h H hH⟩
+
 theorem centralComplement_mapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V))) :
     centralComplement (mapCentral e A) = e '' centralComplement A := by
   ext w; rw [mem_centralComplement_mapCentral_iff, Set.mem_image]
   exact ⟨fun h ↦ ⟨e.symm w, h, e.apply_symm_apply w⟩, fun ⟨v, hv, hvw⟩ ↦ by simpa [← hvw] using hv⟩
+
 theorem mem_centralComplement_prodCentral_iff {A₁ : Finset (ℙ K (Dual K V₁))}
     {A₂ : Finset (ℙ K (Dual K V₂))} {p : V₁ × V₂} :
     p ∈ centralComplement (prodCentral A₁ A₂) ↔
@@ -97,10 +105,12 @@ theorem mem_centralComplement_prodCentral_iff {A₁ : Finset (ℙ K (Dual K V₁
   · rcases hH with ⟨H₁, hH₁, rfl⟩ | ⟨H₂, hH₂, rfl⟩
     · simpa [hyperplane_inlDual, Submodule.mem_prod] using h₁ H₁ hH₁
     · simpa [hyperplane_inrDual, Submodule.mem_prod] using h₂ H₂ hH₂
+
 theorem centralComplement_prodCentral (A₁ : Finset (ℙ K (Dual K V₁)))
     (A₂ : Finset (ℙ K (Dual K V₂))) :
     centralComplement (prodCentral A₁ A₂) = centralComplement A₁ ×ˢ centralComplement A₂ := by
   ext p; exact mem_centralComplement_prodCentral_iff
+
 /-- Over an infinite field `K`, the complement of every finite central arrangement is nonempty. -/
 theorem nonempty_centralComplement_of_infinite [Infinite K] (A : Finset (ℙ K (Dual K V))) :
     (centralComplement A).Nonempty := by
@@ -137,9 +147,11 @@ def centralComplementMapHomeomorph (e : V ≃L[K] W) (A : Finset (ℙ K (Dual K 
   right_inv w := Subtype.ext (e.apply_symm_apply w.1)
   continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 @[simp, grind =] theorem centralComplementMapHomeomorph_apply (e : V ≃L[K] W)
     (A : Finset (ℙ K (Dual K V))) (v : ↥(centralComplement A)) :
     (centralComplementMapHomeomorph e A v : W) = e v.1 := by rfl
+
 @[simp, grind =] theorem centralComplementMapHomeomorph_symm_apply (e : V ≃L[K] W)
     (A : Finset (ℙ K (Dual K V))) (w : ↥(centralComplement (mapCentral e.toLinearEquiv A))) :
     ((centralComplementMapHomeomorph e A).symm w : V) = e.symm w.1 := by rfl
@@ -158,12 +170,15 @@ def centralComplementProdHomeomorph (A₁ : Finset (ℙ K (Dual K V)))
     ((continuous_snd.comp continuous_subtype_val).subtype_mk _)
   continuous_invFun := ((continuous_subtype_val.comp continuous_fst).prodMk
     (continuous_subtype_val.comp continuous_snd)).subtype_mk _
+
 @[simp, grind =] theorem centralComplementProdHomeomorph_apply_fst (A₁ : Finset (ℙ K (Dual K V)))
     (A₂ : Finset (ℙ K (Dual K W))) (p : ↥(centralComplement (prodCentral A₁ A₂))) :
     ((centralComplementProdHomeomorph A₁ A₂ p).1 : V) = p.1.1 := by rfl
+
 @[simp, grind =] theorem centralComplementProdHomeomorph_apply_snd (A₁ : Finset (ℙ K (Dual K V)))
     (A₂ : Finset (ℙ K (Dual K W))) (p : ↥(centralComplement (prodCentral A₁ A₂))) :
     ((centralComplementProdHomeomorph A₁ A₂ p).2 : W) = p.1.2 := by rfl
+
 @[simp, grind =] theorem centralComplementProdHomeomorph_symm_apply (A₁ : Finset (ℙ K (Dual K V)))
     (A₂ : Finset (ℙ K (Dual K W))) (q : ↥(centralComplement A₁) × ↥(centralComplement A₂)) :
     ((centralComplementProdHomeomorph A₁ A₂).symm q : V × W) = (q.1.1, q.2.1) := by rfl
@@ -195,10 +210,13 @@ variable {K V W ι : Type*} [Semiring K] [AddCommMonoid V] [Module K V]
 /-- The complement `{v ∈ V | ∀ i, (A i).1 v ≠ (A i).2}` of an indexed affine arrangement `A`. -/
 @[expose] def affineComplement (A : ι → (V →ₗ[K] K) × K) : Set V :=
   {v : V | ∀ i, (A i).1 v ≠ (A i).2}
+
 lemma affineComplement_def (A : ι → (V →ₗ[K] K) × K) :
     affineComplement A = {v : V | ∀ i, (A i).1 v ≠ (A i).2} := by rfl
+
 @[simp, grind =] theorem mem_affineComplement_iff {A : ι → (V →ₗ[K] K) × K} {v : V} :
     v ∈ affineComplement A ↔ ∀ i, (A i).1 v ≠ (A i).2 := by rfl
+
 @[simp] theorem affineComplement_isEmpty [IsEmpty ι] (A : ι → (V →ₗ[K] K) × K) :
     affineComplement A = Set.univ := by ext v; simp
 
@@ -212,9 +230,11 @@ def affineComplementMapHomeomorph [TopologicalSpace V] [TopologicalSpace W] (e :
   right_inv w := Subtype.ext (e.apply_symm_apply w.1)
   continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 @[simp, grind =] theorem affineComplementMapHomeomorph_apply [TopologicalSpace V]
     [TopologicalSpace W] (e : V ≃L[K] W) (A : ι → (V →ₗ[K] K) × K) (v : ↥(affineComplement A)) :
     (affineComplementMapHomeomorph e A v : W) = e v.1 := by rfl
+
 @[simp, grind =] theorem affineComplementMapHomeomorph_symm_apply [TopologicalSpace V]
     [TopologicalSpace W] (e : V ≃L[K] W) (A : ι → (V →ₗ[K] K) × K)
     (w : ↥(affineComplement fun i ↦ ((A i).1.comp e.toLinearEquiv.symm.toLinearMap, (A i).2))) :
@@ -273,12 +293,15 @@ def centralComplementConeHomeomorph (hA : IsNonzeroAffine A) :
   continuous_invFun := (((continuous_subtype_val.comp continuous_snd).smul
     (continuous_subtype_val.comp continuous_fst)).prodMk
     (continuous_subtype_val.comp continuous_snd)).subtype_mk _
+
 @[simp, grind =] theorem centralComplementConeHomeomorph_apply_fst (hA : IsNonzeroAffine A)
     (p : ↥(centralComplement (cone A))) :
     ((centralComplementConeHomeomorph hA p).1 : V) = p.1.2⁻¹ • p.1.1 := by rfl
+
 @[simp, grind =] theorem centralComplementConeHomeomorph_apply_snd (hA : IsNonzeroAffine A)
     (p : ↥(centralComplement (cone A))) :
     ((centralComplementConeHomeomorph hA p).2 : K) = p.1.2 := by rfl
+
 @[simp, grind =] theorem centralComplementConeHomeomorph_symm_apply (hA : IsNonzeroAffine A)
     (q : ↥(affineComplement A) × ↥(({(0 : K)}ᶜ : Set K))) :
     ((centralComplementConeHomeomorph hA).symm q : V × K) = (q.2.1 • q.1.1, q.2.1) := by rfl
@@ -306,16 +329,19 @@ noncomputable def centralComplementConeCoordHomeomorph (hA : IsNonzeroAffine A) 
   ((Homeomorph.setCongr (by rw [coneCoord_def]; rfl)).trans
     (centralComplementMapHomeomorph (snocContinuousLinearEquiv ℓ) (cone A)).symm).trans
     (centralComplementConeHomeomorph hA)
+
 @[simp, grind =] theorem centralComplementConeCoordHomeomorph_apply_fst (hA : IsNonzeroAffine A)
     (w : ↥(centralComplement (coneCoord A))) :
     ((centralComplementConeCoordHomeomorph hA w).1 : Fin ℓ → K) =
       (w.1 (Fin.last ℓ))⁻¹ • Fin.init w.1 := by
   change (((snocLinearEquiv K ℓ).symm w.1).2)⁻¹ • ((snocLinearEquiv K ℓ).symm w.1).1 = _
   rw [snocLinearEquiv_symm_apply]
+
 @[simp, grind =] theorem centralComplementConeCoordHomeomorph_apply_snd (hA : IsNonzeroAffine A)
     (w : ↥(centralComplement (coneCoord A))) :
     ((centralComplementConeCoordHomeomorph hA w).2 : K) = w.1 (Fin.last ℓ) := by
   change ((snocLinearEquiv K ℓ).symm w.1).2 = _; rw [snocLinearEquiv_symm_apply]
+
 @[simp, grind =] theorem centralComplementConeCoordHomeomorph_symm_apply (hA : IsNonzeroAffine A)
     (q : ↥(affineComplement A) × ↥(({(0 : K)}ᶜ : Set K))) :
     ((centralComplementConeCoordHomeomorph hA).symm q : Fin (ℓ + 1) → K) =
@@ -330,29 +356,35 @@ end ConingHomeomorph
 section PuncturedFamilyTrivialization
 
 private noncomputable def diskPush (r : ℝ) (v z : ℂ) : ℂ := z + (max 0 (1 - ‖z‖ / r) : ℝ) • v
+
 private noncomputable def diskPullCoeff (r : ℝ) (v w : ℂ) : ℝ :=
   if ‖w‖ ≤ r then
     ((r ^ 2 - (w.re * v.re + w.im * v.im)) -
       Real.sqrt ((r ^ 2 - (w.re * v.re + w.im * v.im)) ^ 2 -
         (r ^ 2 - ‖v‖ ^ 2) * (r ^ 2 - ‖w‖ ^ 2))) / (r ^ 2 - ‖v‖ ^ 2)
   else 0
+
 private noncomputable def diskPull (r : ℝ) (v w : ℂ) : ℂ := w - diskPullCoeff r v w • v
 
 private lemma complex_norm_sq_eq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+
 private lemma complex_norm_sub_smul_sq (w v : ℂ) (s : ℝ) :
     ‖w - s • v‖ ^ 2 = ‖w‖ ^ 2 - 2 * s * (w.re * v.re + w.im * v.im) + s ^ 2 * ‖v‖ ^ 2 := by
   rw [complex_norm_sq_eq, complex_norm_sq_eq w, complex_norm_sq_eq v]
   simp only [Complex.sub_re, Complex.sub_im, Complex.real_smul, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, add_zero]; ring
+
 private lemma complex_inner_le (w v : ℂ) : w.re * v.re + w.im * v.im ≤ ‖w‖ * ‖v‖ :=
   le_of_sq_le_sq (by rw [mul_pow, complex_norm_sq_eq w, complex_norm_sq_eq v]
                      nlinarith [sq_nonneg (w.re * v.im - w.im * v.re)])
     (mul_nonneg (norm_nonneg w) (norm_nonneg v))
+
 private lemma diskPush_eq_self {r : ℝ} (hr : 0 < r) (v : ℂ) {z : ℂ} (hz : r ≤ ‖z‖) :
     diskPush r v z = z := by
   have : 1 - ‖z‖ / r ≤ 0 := by have := (one_le_div hr).mpr hz; linarith
   simp [diskPush, max_eq_left this]
+
 private lemma norm_diskPush_lt {r : ℝ} (hr : 0 < r) {v z : ℂ} (hv : ‖v‖ < r) (hz : ‖z‖ < r) :
     ‖diskPush r v z‖ < r := by
   have hpos : 0 < 1 - ‖z‖ / r := by have := (div_lt_one hr).mpr hz; linarith
@@ -361,6 +393,7 @@ private lemma norm_diskPush_lt {r : ℝ} (hr : 0 < r) {v z : ℂ} (hv : ‖v‖ 
     _ = ‖z‖ + (1 - ‖z‖ / r) * ‖v‖ := by rw [norm_smul, Real.norm_of_nonneg hpos.le]
     _ < ‖z‖ + (1 - ‖z‖ / r) * r := by nlinarith
     _ = r := by field_simp [hr.ne']; ring
+
 private lemma diskPull_quad_aux {r : ℝ} (hr : 0 < r) {v w : ℂ} (hv : ‖v‖ < r) (hw : ‖w‖ ≤ r) :
     let A := r ^ 2 - ‖v‖ ^ 2; let B := r ^ 2 - (w.re * v.re + w.im * v.im); let C := r ^ 2 - ‖w‖ ^ 2
     0 < A ∧ 0 < B ∧ 0 ≤ C ∧ 0 ≤ B ^ 2 - A * C ∧ A - 2 * B + C ≤ 0 := by
@@ -376,6 +409,7 @@ private lemma diskPull_quad_aux {r : ℝ} (hr : 0 < r) {v w : ℂ} (hv : ‖v‖
     have : 4 * (B ^ 2 - A * C) = (2 * B - A - C) * (2 * B + A + C) + (A - C) ^ 2 := by ring
     nlinarith [sq_nonneg (A - C)]
   exact ⟨hA, hB, hC, hdisc, hQ1⟩
+
 private lemma diskPullCoeff_eq_zero_of_ge {r : ℝ} (hr : 0 < r) {v w : ℂ} (hv : ‖v‖ < r)
     (hw : r ≤ ‖w‖) : diskPullCoeff r v w = 0 := by
   unfold diskPullCoeff; by_cases hle : ‖w‖ ≤ r
@@ -383,6 +417,7 @@ private lemma diskPullCoeff_eq_zero_of_ge {r : ℝ} (hr : 0 < r) {v w : ℂ} (hv
     rw [show r ^ 2 - ‖w‖ ^ 2 = 0 by rw [le_antisymm hle hw]; ring,
       mul_zero, sub_zero, Real.sqrt_sq hB.le, sub_self, zero_div]
   · rw [ite_eq_right hle]
+
 private lemma diskPull_diskPush {r : ℝ} (hr : 0 < r) {v : ℂ} (hv : ‖v‖ < r) (z : ℂ) :
     diskPull r v (diskPush r v z) = z := by
   by_cases hz : r ≤ ‖z‖
@@ -404,6 +439,7 @@ private lemma diskPull_diskPush {r : ℝ} (hr : 0 < r) {v : ℂ} (hv : ‖v‖ <
       have := complex_inner_le z v; nlinarith [norm_nonneg z]
     rw [← show (B - A * s₀) ^ 2 = B ^ 2 - A * C by linear_combination A * hquad,
       Real.sqrt_sq hBAs, sub_sub_cancel, mul_div_cancel_left₀ _ hA.ne']
+
 private lemma diskPush_diskPull {r : ℝ} (hr : 0 < r) {v : ℂ} (hv : ‖v‖ < r) (w : ℂ) :
     diskPush r v (diskPull r v w) = w := by
   by_cases hw : r ≤ ‖w‖
@@ -437,11 +473,13 @@ private lemma diskPush_diskPull {r : ℝ} (hr : 0 < r) {v : ℂ} (hv : ‖v‖ <
     change (w - s • v) + (max 0 (1 - ‖w - s • v‖ / r)) • v = w
     rw [hnorm, mul_div_cancel_left₀ _ hr.ne', sub_sub_cancel, max_eq_right hs_pos.le,
       sub_add_cancel]
+
 private lemma norm_diskPull_lt {r : ℝ} (hr : 0 < r) {v w : ℂ} (hv : ‖v‖ < r) (hw : ‖w‖ < r) :
     ‖diskPull r v w‖ < r := by
   by_contra hge; push Not at hge
   have h1 := diskPush_diskPull hr hv w; rw [diskPush_eq_self hr v hge] at h1; rw [h1] at hge
   linarith
+
 private lemma continuous_diskPullCoeff {r : ℝ} (hr : 0 < r) :
     Continuous (fun q : {v : ℂ // ‖v‖ < r} × ℂ ↦ diskPullCoeff r q.1.1 q.2) := by
   unfold diskPullCoeff
@@ -456,8 +494,10 @@ private lemma continuous_diskPullCoeff {r : ℝ} (hr : 0 < r) :
   · have ⟨_, hB, _, _, _⟩ := diskPull_quad_aux hr q.1.2 hq.le
     rw [show r ^ 2 - ‖q.2‖ ^ 2 = 0 by rw [hq]; ring,
       mul_zero, sub_zero, Real.sqrt_sq hB.le, sub_self, zero_div]
+
 private noncomputable def stdPuncturesFinset (n : ℕ) : Finset ℂ := by
   classical exact (Finset.range n).image ((↑) : ℕ → ℂ)
+
 private lemma exists_separation_radius {ι : Type*} [Finite ι] {p : ι → ℂ}
     (hp : Function.Injective p) : ∃ r : ℝ, 0 < r ∧ ∀ i j, i ≠ j → 2 * r ≤ ‖p i - p j‖ := by
   classical
@@ -472,6 +512,7 @@ private lemma exists_separation_radius {ι : Type*} [Finite ι] {p : ι → ℂ}
     rw [mul_div_cancel₀ _ two_ne_zero]
     exact Finset.min'_le dists _ (Finset.mem_image.mpr ⟨(i, j), by simp [pairs, hij], rfl⟩)
   · exact ⟨1, zero_lt_one, fun i j hij ↦ False.elim (hne ⟨(i, j), by simp [pairs, hij]⟩)⟩
+
 private lemma multiDisk_inv_props {ι : Type*} [Fintype ι] {p v : ι → ℂ} {r : ℝ} (hr : 0 < r)
     (hrad : ∀ i j, i ≠ j → 2 * r ≤ ‖p i - p j‖) (hv : ∀ i, ‖v i‖ < r) :
     let Φ : ℂ → ℂ := fun z ↦ z + ∑ i : ι, (max 0 (1 - ‖z - p i‖ / r) : ℝ) • v i
@@ -514,6 +555,7 @@ private lemma multiDisk_inv_props {ι : Type*} [Fintype ι] {p v : ι → ℂ} {
         hΦ_ball i (by rw [add_sub_cancel_left]; exact norm_diskPull_lt hr (hv i) hi),
         add_sub_cancel_left, diskPush_diskPull hr (hv i)]; abel
     · push Not at hex; rw [hΨ_out hex, hΦ_out hex]
+
 private lemma exists_trivialization_puncturedFamily {B : Type*} [TopologicalSpace B] {ι : Type*}
     [Fintype ι] (s : ι → C(B, ℂ)) (hsep : ∀ b i j, i ≠ j → s i b ≠ s j b) (b₀ : B) :
     ∃ e : Bundle.Trivialization ↥((stdPuncturesFinset (Fintype.card ι) : Set ℂ)ᶜ)
@@ -599,6 +641,7 @@ private lemma exists_trivialization_puncturedFamily {B : Type*} [TopologicalSpac
               change hProd.symm ⁻¹' (U ×ˢ Set.univ) = U ×ˢ Set.univ; ext ⟨b, z⟩; simp [hProd]
             proj_toFun := fun x hx ↦ by
               change (hProd (eRaw x)).1 = proj x; simpa [hProd] using eRaw.proj_toFun x hx }, hb₀U⟩
+
 private def trivialization_comp_homeomorph {B E₁ E₂ F : Type*} [TopologicalSpace B]
     [TopologicalSpace E₁] [TopologicalSpace E₂] [TopologicalSpace F]
     {proj₁ : E₁ → B} {proj₂ : E₂ → B} (h : E₁ ≃ₜ E₂) (hcomm : ∀ x, proj₂ (h x) = proj₁ x)
@@ -708,32 +751,39 @@ private lemma mem_map_mkQ_iff_of_le {S T : Submodule K V} (h : S ≤ T) {v : V} 
   ⟨fun hv ↦ by obtain ⟨u, hu, huv⟩ := Submodule.mem_map.mp hv
                simpa [add_sub_cancel] using Submodule.add_mem T hu
                  (h ((Submodule.Quotient.eq S).mp huv.symm)), Submodule.mem_map_of_mem⟩
+
 private lemma le_ker_rep_of_le_center {A : Finset (ℙ K (Dual K V))} {L : Submodule K V}
     (hL : L ≤ center A) {H : ℙ K (Dual K V)} (hH : H ∈ A) : L ≤ LinearMap.ker H.rep :=
   fun _ hv ↦ mem_hyperplane_iff_rep.mp (center_le_hyperplane hH (hL hv))
+
 private noncomputable def quotPoint {A : Finset (ℙ K (Dual K V))} (L : Submodule K V)
     (hL : L ≤ center A) {H : ℙ K (Dual K V)} (hH : H ∈ A) : ℙ K (Dual K (V ⧸ L)) :=
   Projectivization.mk K (L.liftQ H.rep (le_ker_rep_of_le_center hL hH)) fun hz ↦
     H.rep_ne_zero (LinearMap.ext fun v ↦ by
       simpa using LinearMap.congr_fun hz (Submodule.Quotient.mk v))
+
 private lemma mem_quotPoint_hyperplane_iff {A : Finset (ℙ K (Dual K V))} {L : Submodule K V}
     (hL : L ≤ center A) {H : ℙ K (Dual K V)} (hH : H ∈ A) {v : V} :
     L.mkQ v ∈ hyperplane (quotPoint L hL hH) ↔ v ∈ hyperplane H := by
   change Submodule.Quotient.mk v ∈ hyperplane (quotPoint L hL hH) ↔ _
   rw [quotPoint, hyperplane_mk, LinearMap.mem_ker, Submodule.liftQ_apply, ← mem_hyperplane_iff_rep]
+
 private noncomputable def quotCentral (A : Finset (ℙ K (Dual K V))) (L : Submodule K V)
     (hL : L ≤ center A) : Finset (ℙ K (Dual K (V ⧸ L))) := by
   classical exact A.attach.image fun x ↦ quotPoint L hL x.2
+
 private lemma mem_quotCentral_iff {A : Finset (ℙ K (Dual K V))} {L : Submodule K V}
     (hL : L ≤ center A) {H' : ℙ K (Dual K (V ⧸ L))} :
     H' ∈ quotCentral A L hL ↔ ∃ H, ∃ (hH : H ∈ A), quotPoint L hL hH = H' := by
   classical simp [quotCentral]
+
 private lemma mem_centralComplement_quotCentral_iff {A : Finset (ℙ K (Dual K V))}
     {L : Submodule K V} (hL : L ≤ center A) {v : V} :
     L.mkQ v ∈ centralComplement (quotCentral A L hL) ↔ v ∈ centralComplement A := by
   simp only [mem_centralComplement_iff, mem_quotCentral_iff, forall_exists_index]
   exact ⟨fun h H hH ↦ (mem_quotPoint_hyperplane_iff hL hH).not.mp (h _ H hH rfl),
     fun h _ H hH heq ↦ heq ▸ (mem_quotPoint_hyperplane_iff hL hH).not.mpr (h H hH)⟩
+
 private lemma center_quotCentral (A : Finset (ℙ K (Dual K V))) (L : Submodule K V)
     (hL : L ≤ center A) : center (quotCentral A L hL) = (center A).map L.mkQ := by
   ext q; induction q using Submodule.Quotient.induction_on with | H v =>
@@ -743,6 +793,7 @@ private lemma center_quotCentral (A : Finset (ℙ K (Dual K V))) (L : Submodule 
       (h _ ((mem_quotCentral_iff hL).mpr ⟨H, hH, rfl⟩)),
     fun h H' hH' ↦ by obtain ⟨H, hH, rfl⟩ := (mem_quotCentral_iff hL).mp hH'
                       exact (mem_quotPoint_hyperplane_iff hL hH).mpr (h H hH)⟩
+
 private lemma essentialize_quotCentral_eq (A : Finset (ℙ K (Dual K V))) (L : Submodule K V)
     (hL : L ≤ center A) :
     let e : ((V ⧸ L) ⧸ center (quotCentral A L hL)) ≃ₗ[K] (V ⧸ center A) :=
@@ -799,6 +850,7 @@ private lemma exists_splitting_of_finrank_ker_eq_one {V W : Type u} [NormedAddCo
     rw [hu₁]; change ((eL.symm ⟨u, hu⟩ • eL 1 : ↥(LinearMap.ker p)) : V) = u
     rw [← map_smul, smul_eq_mul, mul_one, eL.apply_symm_apply]]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+
 private lemma splitting_mem_hyperplane_iff {V W : Type u} [NormedAddCommGroup V] [NormedSpace ℂ V]
     [NormedAddCommGroup W] [NormedSpace ℂ W] (φ : (W × ℂ) ≃L[ℂ] V) {H : ℙ ℂ (Dual ℂ V)}
     (hne : H.rep (φ (0, 1)) ≠ 0) (w : W) (t : ℂ) :
@@ -809,6 +861,7 @@ private lemma splitting_mem_hyperplane_iff {V W : Type u} [NormedAddCommGroup V]
   rw [mem_hyperplane_iff_rep, hsplit, map_add, map_smul, smul_eq_mul]
   exact ⟨fun h ↦ eq_div_of_mul_eq hne (by linear_combination h),
     fun h ↦ by rw [h]; field_simp [hne]; ring⟩
+
 private lemma isFiberType_of_rank_eq :
     ∀ (r : ℕ) {V : Type u} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
       (A : Finset (ℙ ℂ (Dual ℂ V))), rank A = r → IsSupersolvable A → IsFiberType A := by
@@ -960,12 +1013,14 @@ section Witnesses
 /-- Positive witness: the complex braid arrangement `braidCentral ℂ n` is fiber-type. -/
 theorem isFiberType_braidCentral (n : ℕ) : IsFiberType (braidCentral ℂ n) :=
   (isSupersolvable_braidCentral ℂ n).isFiberType
+
 /-- Positive topological witness: the complement of the complex braid arrangement `braidCentral ℂ n`
 is aspherical ($K(\pi, 1)$) at every basepoint. -/
 theorem isAspherical_centralComplement_braidCentral (n : ℕ)
     (x : ↥(centralComplement (braidCentral ℂ n))) :
     TauCeti.IsAspherical ↥(centralComplement (braidCentral ℂ n)) x :=
   (isSupersolvable_braidCentral ℂ n).isAspherical_centralComplement x
+
 /-- Negative topological witness: the complement of the rank-`1` central hyperplane `{0}` in `ℂ`
 is not simply connected. -/
 theorem not_simplyConnectedSpace_centralComplement_singleton :
@@ -977,6 +1032,7 @@ theorem not_simplyConnectedSpace_centralComplement_singleton :
         Finset (ℙ ℂ (Dual ℂ ℂ))) = ({(0 : ℂ)}ᶜ : Set ℂ) := by ext z; simp [hyperplane_mk]
   exact TauCeti.not_simplyConnectedSpace_compl_singleton_complex 0
     (Homeomorph.setCongr hset).symm.toHomotopyEquiv.simplyConnectedSpace
+
 /-- Sharpness witness for `IsNonzeroAffine`: the degenerate zero affine hyperplane `0 = 0` on
 `Fin 2 → ℂ` has empty complement. -/
 theorem affineComplement_zero_eq_empty :

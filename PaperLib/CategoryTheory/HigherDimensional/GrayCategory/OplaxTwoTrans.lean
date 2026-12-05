@@ -453,6 +453,7 @@ def ofMathlib {F G : TwoFunctor C D}
 
 @[simp] lemma ofMathlib_toMathlib {F G : TwoFunctor C D} (α : OplaxTwoTrans F G) :
     ofMathlib α.toMathlib = α := rfl
+
 @[simp] lemma toMathlib_ofMathlib {F G : TwoFunctor C D}
     (η : @Oplax.OplaxTrans C (TwoCategory.toBicategory C) D (TwoCategory.toBicategory D)
       F.toOplaxFunctor G.toOplaxFunctor) : (ofMathlib η).toMathlib = η := rfl
@@ -472,14 +473,18 @@ instance instCategoryTwoFunctor : Category (TwoFunctor C D) where
 
 @[simp] lemma OplaxTwoTrans.id_app (F : TwoFunctor C D) (A : C) :
     (𝟙 F : F ⟶ F).app A = 𝟙 (F.obj A) := rfl
+
 @[simp] lemma OplaxTwoTrans.id_nat (F : TwoFunctor C D) {A B : C} (f : A ⟶ B) :
     (𝟙 F : F ⟶ F).nat f =
       eqToHom ((Category.comp_id (F.map f)).trans (Category.id_comp (F.map f)).symm) := rfl
+
 @[simp] lemma OplaxTwoTrans.comp_app {F G H : TwoFunctor C D} (α : F ⟶ G) (β : G ⟶ H) (A : C) :
     (α ≫ β).app A = α.app A ≫ β.app A := rfl
+
 @[simp] lemma OplaxTwoTrans.eqToHom_app {F G : TwoFunctor C D} (h : F = G) (A : C) :
     (eqToHom h : F ⟶ G).app A = eqToHom (congrArg (fun K : TwoFunctor C D => K.obj A) h) := by
   cases h; rfl
+
 @[simp] lemma OplaxTwoTrans.eqToHom_nat {F G : TwoFunctor C D} (h : F = G) {A B : C}
     (f : A ⟶ B) :
     (eqToHom h : F ⟶ G).nat f =
@@ -523,8 +528,10 @@ instance instCategoryOplaxTwoTrans : Category (OplaxTwoTrans F G) where
 
 @[ext] lemma hom_ext {α β : OplaxTwoTrans F G} {Γ Δ : α ⟶ β}
     (h : ∀ A : C, Γ.app A = Δ.app A) : Γ = Δ := TwoModification.ext (funext h)
+
 @[simp] lemma comp_app {α β γ : OplaxTwoTrans F G} (Γ : α ⟶ β) (Δ : β ⟶ γ) (A : C) :
     (Γ ≫ Δ).app A = Γ.app A ≫ Δ.app A := rfl
+
 @[simp] lemma eqToHom_app {α β : OplaxTwoTrans F G} (h : α = β) (A : C) :
     (eqToHom h).app A = eqToHom (congrArg (fun τ : OplaxTwoTrans F G => τ.app A) h) := by
   cases h; rfl
@@ -658,6 +665,7 @@ def ofMathlib {α β : OplaxTwoTrans F G}
 
 @[simp] lemma ofMathlib_toMathlib {α β : OplaxTwoTrans F G} (Γ : TwoModification α β) :
     ofMathlib Γ.toMathlib = Γ := rfl
+
 @[simp] lemma toMathlib_ofMathlib {α β : OplaxTwoTrans F G}
     (Γ : @Oplax.OplaxTrans.Modification C (TwoCategory.toBicategory C) D
       (TwoCategory.toBicategory D) F.toOplaxFunctor G.toOplaxFunctor

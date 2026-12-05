@@ -762,12 +762,16 @@ private structure ConstrainedDivCtx (n m : ℕ) where
 namespace ConstrainedDivCtx
 
 private noncomputable def δ {n m : ℕ} (ctx : ConstrainedDivCtx n m) (Q : ℕ) : ℝ := ctx.r Q / Q
+
 private noncomputable def δg {n m : ℕ} (ctx : ConstrainedDivCtx n m) (Q : ℕ) : ℝ :=
   (ctx.g (ctx.δ Q)) ^ ((1 : ℝ) / m)
+
 private noncomputable def rTrans {n m : ℕ} (ctx : ConstrainedDivCtx n m) (Q : ℕ) : ℝ :=
   if ctx.r Q = 0 then 0 else (Q : ℝ) * ctx.δg Q
+
 private noncomputable def cRound {n m : ℕ} (_ : ConstrainedDivCtx n m) : ℝ :=
   1 / (4 * (160 : ℝ) ^ (n * m))
+
 private noncomputable def cGrid {n m : ℕ} (_ : ConstrainedDivCtx n m) : ℝ :=
   1 / ((7 * (n : ℝ)) ^ (m * (n - 1)) * (2 * (n : ℝ)) ^ m)
 

@@ -53,34 +53,49 @@ section SmallConstants
 
 /-- The permutation `132` of size `3` (`0 ↦ 0, 1 ↦ 2, 2 ↦ 1`). -/
 def perm132 : PatternPerm := ofList [1, 3, 2] (by decide) (by decide) (by decide)
+
 /-- The permutation `213` of size `3` (`0 ↦ 1, 1 ↦ 0, 2 ↦ 2`). -/
 def perm213 : PatternPerm := ofList [2, 1, 3] (by decide) (by decide) (by decide)
+
 /-- The permutation `231` of size `3` (`0 ↦ 1, 1 ↦ 2, 2 ↦ 0`). -/
 def perm231 : PatternPerm := ofList [2, 3, 1] (by decide) (by decide) (by decide)
+
 /-- The permutation `312` of size `3` (`0 ↦ 2, 1 ↦ 0, 2 ↦ 1`). -/
 def perm312 : PatternPerm := ofList [3, 1, 2] (by decide) (by decide) (by decide)
+
 /-- The permutation `3412` of size `4` (`0 ↦ 2, 1 ↦ 3, 2 ↦ 0, 3 ↦ 1`). -/
 def perm3412 : PatternPerm := ofList [3, 4, 1, 2] (by decide) (by decide) (by decide)
+
 /-- The permutation `3421` of size `4` (`0 ↦ 2, 1 ↦ 3, 2 ↦ 1, 3 ↦ 0`). -/
 def perm3421 : PatternPerm := ofList [3, 4, 2, 1] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm132 : perm132.size = 3 := rfl
+
 @[simp, grind =] theorem size_perm213 : perm213.size = 3 := rfl
+
 @[simp, grind =] theorem size_perm231 : perm231.size = 3 := rfl
+
 @[simp, grind =] theorem size_perm312 : perm312.size = 3 := rfl
+
 @[simp, grind =] theorem size_perm3412 : perm3412.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm3421 : perm3421.size = 4 := rfl
 
 theorem val_perm_perm132 (i : Fin 3) :
     (perm132.perm i).val = ([0, 2, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm213 (i : Fin 3) :
     (perm213.perm i).val = ([1, 0, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm231 (i : Fin 3) :
     (perm231.perm i).val = ([1, 2, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm312 (i : Fin 3) :
     (perm312.perm i).val = ([2, 0, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm3412 (i : Fin 4) :
     (perm3412.perm i).val = ([2, 3, 0, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 theorem val_perm_perm3421 (i : Fin 4) :
     (perm3421.perm i).val = ([2, 3, 1, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
 
@@ -104,74 +119,111 @@ end SmallConstants
 section DihedralIdentities
 
 @[simp, grind =] theorem reverse_perm123 : perm123.reverse = perm321 := by decide
+
 @[simp, grind =] theorem complement_perm123 : perm123.complement = perm321 := by decide
+
 @[simp, grind =] theorem revComplement_perm123 : perm123.revComplement = perm123 := by decide
+
 @[simp, grind =] theorem inv_perm123 : perm123.inv = perm123 := by decide
+
 @[simp, grind =] theorem reverse_perm321 : perm321.reverse = perm123 := by decide
+
 @[simp, grind =] theorem complement_perm321 : perm321.complement = perm123 := by decide
+
 @[simp, grind =] theorem revComplement_perm321 : perm321.revComplement = perm321 := by decide
+
 @[simp, grind =] theorem inv_perm321 : perm321.inv = perm321 := by decide
+
 @[simp, grind =] theorem reverse_perm132 : perm132.reverse = perm231 := by decide
+
 @[simp, grind =] theorem complement_perm132 : perm132.complement = perm312 := by decide
+
 @[simp, grind =] theorem revComplement_perm132 : perm132.revComplement = perm213 := by decide
+
 @[simp, grind =] theorem inv_perm132 : perm132.inv = perm132 := by decide
+
 @[simp, grind =] theorem reverse_perm213 : perm213.reverse = perm312 := by decide
+
 @[simp, grind =] theorem complement_perm213 : perm213.complement = perm231 := by decide
+
 @[simp, grind =] theorem revComplement_perm213 : perm213.revComplement = perm132 := by decide
+
 @[simp, grind =] theorem inv_perm213 : perm213.inv = perm213 := by decide
+
 @[simp, grind =] theorem reverse_perm231 : perm231.reverse = perm132 := by decide
+
 @[simp, grind =] theorem complement_perm231 : perm231.complement = perm213 := by decide
+
 @[simp, grind =] theorem revComplement_perm231 : perm231.revComplement = perm312 := by decide
+
 @[simp, grind =] theorem inv_perm231 : perm231.inv = perm312 := by decide
+
 @[simp, grind =] theorem reverse_perm312 : perm312.reverse = perm213 := by decide
+
 @[simp, grind =] theorem complement_perm312 : perm312.complement = perm132 := by decide
+
 @[simp, grind =] theorem revComplement_perm312 : perm312.revComplement = perm231 := by decide
+
 @[simp, grind =] theorem inv_perm312 : perm312.inv = perm231 := by decide
+
 @[simp, grind =] theorem revComplement_perm3412 : perm3412.revComplement = perm3412 := by decide
+
 @[simp, grind =] theorem inv_perm3412 : perm3412.inv = perm3412 := by decide
 
 /-- Reversal and complement coincide on `3412` (both give `2143`). -/
 theorem reverse_perm3412_eq_complement : perm3412.reverse = perm3412.complement := by decide
+
 /-- Inverse and reverse-complement coincide on `3421` (both give `4312`). -/
 theorem inv_perm3421_eq_revComplement : perm3421.inv = perm3421.revComplement := by decide
 
 theorem le_reverse_iff {σ π : PatternPerm} : σ ≤ π.reverse ↔ σ.reverse ≤ π := by
   simpa only [reverseOrderIso_apply, reverse_reverse] using
     reverseOrderIso.le_iff_le (x := σ.reverse) (y := π)
+
 theorem le_complement_iff {σ π : PatternPerm} : σ ≤ π.complement ↔ σ.complement ≤ π := by
   simpa only [complementOrderIso_apply, complement_complement] using
     complementOrderIso.le_iff_le (x := σ.complement) (y := π)
+
 theorem le_revComplement_iff {σ π : PatternPerm} :
     σ ≤ π.revComplement ↔ σ.revComplement ≤ π := by
   simpa only [revComplementOrderIso_apply, revComplement_revComplement] using
     revComplementOrderIso.le_iff_le (x := σ.revComplement) (y := π)
+
 theorem le_inv_iff {σ π : PatternPerm} : σ ≤ π.inv ↔ σ.inv ≤ π := by
   simpa only [invOrderIso_apply, inv_inv] using invOrderIso.le_iff_le (x := σ.inv) (y := π)
 
 theorem avoids_reverse_iff (π σ : PatternPerm) : π.reverse.Avoids σ ↔ π.Avoids σ.reverse :=
   (avoids_iff.trans le_reverse_iff.not).trans avoids_iff.symm
+
 theorem avoids_complement_iff (π σ : PatternPerm) :
     π.complement.Avoids σ ↔ π.Avoids σ.complement :=
   (avoids_iff.trans le_complement_iff.not).trans avoids_iff.symm
+
 theorem avoids_revComplement_iff (π σ : PatternPerm) :
     π.revComplement.Avoids σ ↔ π.Avoids σ.revComplement :=
   (avoids_iff.trans le_revComplement_iff.not).trans avoids_iff.symm
+
 theorem avoids_inv_iff (π σ : PatternPerm) : π.inv.Avoids σ ↔ π.Avoids σ.inv :=
   (avoids_iff.trans le_inv_iff.not).trans avoids_iff.symm
 
 theorem avoids_perm231_reverse (π : PatternPerm) :
     π.reverse.Avoids perm231 ↔ π.Avoids perm132 := by rw [avoids_reverse_iff, reverse_perm231]
+
 theorem avoids_perm231_complement (π : PatternPerm) :
     π.complement.Avoids perm231 ↔ π.Avoids perm213 := by
   rw [avoids_complement_iff, complement_perm231]
+
 theorem avoids_perm231_revComplement (π : PatternPerm) :
     π.revComplement.Avoids perm231 ↔ π.Avoids perm312 := by
   rw [avoids_revComplement_iff, revComplement_perm231]
+
 theorem avoids_perm231_inv (π : PatternPerm) :
     π.inv.Avoids perm231 ↔ π.Avoids perm312 := by rw [avoids_inv_iff, inv_perm231]
+
 theorem avoids_perm3412_revComplement (π : PatternPerm) :
     π.revComplement.Avoids perm3412 ↔ π.Avoids perm3412 := by
   rw [avoids_revComplement_iff, revComplement_perm3412]
+
 theorem avoids_perm3412_inv (π : PatternPerm) :
     π.inv.Avoids perm3412 ↔ π.Avoids perm3412 := by rw [avoids_inv_iff, inv_perm3412]
 
@@ -279,6 +331,7 @@ theorem perm123_le_iff (π : PatternPerm) :
     perm123 ≤ π ↔
       ∃ i j k : Fin π.size, i < j ∧ j < k ∧ π.perm i < π.perm j ∧ π.perm j < π.perm k :=
   le_iff_triple size_perm123 0 1 2 rfl rfl rfl
+
 theorem avoids_perm123_iff (π : PatternPerm) :
     π.Avoids perm123 ↔
       ∀ i j k : Fin π.size, i < j → j < k → ¬ (π.perm i < π.perm j ∧ π.perm j < π.perm k) :=
@@ -295,6 +348,7 @@ theorem perm132_le_iff (π : PatternPerm) :
     perm132 ≤ π ↔
       ∃ i j k : Fin π.size, i < j ∧ j < k ∧ π.perm i < π.perm k ∧ π.perm k < π.perm j :=
   le_iff_triple size_perm132 0 2 1 rfl rfl rfl
+
 theorem avoids_perm132_iff (π : PatternPerm) :
     π.Avoids perm132 ↔
       ∀ i j k : Fin π.size, i < j → j < k → ¬ (π.perm i < π.perm k ∧ π.perm k < π.perm j) :=
@@ -305,6 +359,7 @@ theorem perm213_le_iff (π : PatternPerm) :
     perm213 ≤ π ↔
       ∃ i j k : Fin π.size, i < j ∧ j < k ∧ π.perm j < π.perm i ∧ π.perm i < π.perm k :=
   le_iff_triple size_perm213 1 0 2 rfl rfl rfl
+
 theorem avoids_perm213_iff (π : PatternPerm) :
     π.Avoids perm213 ↔
       ∀ i j k : Fin π.size, i < j → j < k → ¬ (π.perm j < π.perm i ∧ π.perm i < π.perm k) :=
@@ -315,6 +370,7 @@ theorem perm231_le_iff (π : PatternPerm) :
     perm231 ≤ π ↔
       ∃ i j k : Fin π.size, i < j ∧ j < k ∧ π.perm k < π.perm i ∧ π.perm i < π.perm j :=
   le_iff_triple size_perm231 2 0 1 rfl rfl rfl
+
 theorem avoids_perm231_iff (π : PatternPerm) :
     π.Avoids perm231 ↔
       ∀ i j k : Fin π.size, i < j → j < k → ¬ (π.perm k < π.perm i ∧ π.perm i < π.perm j) :=
@@ -325,6 +381,7 @@ theorem perm312_le_iff (π : PatternPerm) :
     perm312 ≤ π ↔
       ∃ i j k : Fin π.size, i < j ∧ j < k ∧ π.perm j < π.perm k ∧ π.perm k < π.perm i :=
   le_iff_triple size_perm312 1 2 0 rfl rfl rfl
+
 theorem avoids_perm312_iff (π : PatternPerm) :
     π.Avoids perm312 ↔
       ∀ i j k : Fin π.size, i < j → j < k → ¬ (π.perm j < π.perm k ∧ π.perm k < π.perm i) :=
@@ -337,6 +394,7 @@ theorem perm3412_le_iff (π : PatternPerm) :
       ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
         π.perm k < π.perm l ∧ π.perm l < π.perm i ∧ π.perm i < π.perm j :=
   le_iff_quad size_perm3412 2 3 0 1 rfl rfl rfl rfl
+
 theorem avoids_perm3412_iff (π : PatternPerm) :
     π.Avoids perm3412 ↔
       ∀ i j k l : Fin π.size, i < j → j < k → k < l →
@@ -350,6 +408,7 @@ theorem perm3421_le_iff (π : PatternPerm) :
       ∃ i j k l : Fin π.size, i < j ∧ j < k ∧ k < l ∧
         π.perm l < π.perm k ∧ π.perm k < π.perm i ∧ π.perm i < π.perm j :=
   le_iff_quad size_perm3421 3 2 0 1 rfl rfl rfl rfl
+
 theorem avoids_perm3421_iff (π : PatternPerm) :
     π.Avoids perm3421 ↔
       ∀ i j k l : Fin π.size, i < j → j < k → k < l →
@@ -387,27 +446,41 @@ end IndexCharacterizations
 section PatternWitnesses
 
 theorem perm231_le_perm3412 : perm231 ≤ perm3412 := by decide
+
 theorem perm231_le_perm3421 : perm231 ≤ perm3421 := by decide
+
 theorem perm312_le_perm3412 : perm312 ≤ perm3412 := by decide
+
 theorem perm321_le_perm3421 : perm321 ≤ perm3421 := by decide
 
 /-- Any `231`-avoiding permutation also avoids `3412`. -/
 theorem Avoids.perm3412_of_perm231 {π : PatternPerm} (h : π.Avoids perm231) :
     π.Avoids perm3412 := h.mono_right perm231_le_perm3412
+
 /-- Any `231`-avoiding permutation also avoids `3421`. -/
 theorem Avoids.perm3421_of_perm231 {π : PatternPerm} (h : π.Avoids perm231) :
     π.Avoids perm3421 := h.mono_right perm231_le_perm3421
 
 theorem perm3412_ne_perm3421 : perm3412 ≠ perm3421 := by decide
+
 theorem perm231_le_self : perm231 ≤ perm231 := by decide
+
 theorem avoids_perm231_perm312 : perm231.Avoids perm312 := by decide
+
 theorem avoids_perm231_perm321 : perm231.Avoids perm321 := by decide
+
 theorem not_avoids_perm231_self : ¬ perm231.Avoids perm231 := by decide
+
 theorem perm3412_le_self : perm3412 ≤ perm3412 := by decide
+
 theorem avoids_perm3412_perm3421 : perm3412.Avoids perm3421 := by decide
+
 theorem avoids_perm3412_perm321 : perm3412.Avoids perm321 := by decide
+
 theorem perm3421_le_self : perm3421 ≤ perm3421 := by decide
+
 theorem avoids_perm3421_perm3412 : perm3421.Avoids perm3412 := by decide
+
 theorem avoids_perm3421_perm312 : perm3421.Avoids perm312 := by decide
 
 end PatternWitnesses
@@ -430,8 +503,10 @@ def AvoidsPattern {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) : Prop :=
 
 theorem containsPattern_def {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω.ContainsPattern π ↔ ∃ h : 0 < n, π ≤ PatternPerm.ofPerm h ω := Iff.rfl
+
 theorem avoidsPattern_def {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω.AvoidsPattern π ↔ ¬ ω.ContainsPattern π := Iff.rfl
+
 @[simp, grind =] theorem avoidsPattern_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω.AvoidsPattern π ↔ ¬ ω.ContainsPattern π := Iff.rfl
 
@@ -506,6 +581,7 @@ private lemma containsPattern_congr {n : ℕ} {ω₁ ω₂ : Perm (Fin n)} {π�
 theorem containsPattern_inv_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω⁻¹.ContainsPattern π ↔ ω.ContainsPattern π.inv :=
   containsPattern_congr fun hn ↦ PatternPerm.le_inv_iff (π := PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_inv_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     ω⁻¹.AvoidsPattern π ↔ ω.AvoidsPattern π.inv :=
   (avoidsPattern_iff _ _).trans
@@ -515,6 +591,7 @@ theorem avoidsPattern_inv_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
 theorem containsPattern_mul_revPerm_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     (ω * Fin.revPerm).ContainsPattern π ↔ ω.ContainsPattern π.reverse :=
   containsPattern_congr fun hn ↦ PatternPerm.le_reverse_iff (π := PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_mul_revPerm_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     (ω * Fin.revPerm).AvoidsPattern π ↔ ω.AvoidsPattern π.reverse :=
   (avoidsPattern_iff _ _).trans
@@ -524,6 +601,7 @@ theorem avoidsPattern_mul_revPerm_iff {n : ℕ} (ω : Perm (Fin n)) (π : Patter
 theorem containsPattern_revPerm_mul_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     (Fin.revPerm * ω).ContainsPattern π ↔ ω.ContainsPattern π.complement :=
   containsPattern_congr fun hn ↦ PatternPerm.le_complement_iff (π := PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_revPerm_mul_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     (Fin.revPerm * ω).AvoidsPattern π ↔ ω.AvoidsPattern π.complement :=
   (avoidsPattern_iff _ _).trans
@@ -535,6 +613,7 @@ theorem containsPattern_revComplement_iff {n : ℕ} (ω : Perm (Fin n)) (π : Pa
     (Fin.revPerm * ω * Fin.revPerm).ContainsPattern π ↔ ω.ContainsPattern π.revComplement := by
   rw [containsPattern_mul_revPerm_iff, containsPattern_revPerm_mul_iff,
     PatternPerm.revComplement_def]
+
 theorem avoidsPattern_revComplement_iff {n : ℕ} (ω : Perm (Fin n)) (π : PatternPerm) :
     (Fin.revPerm * ω * Fin.revPerm).AvoidsPattern π ↔ ω.AvoidsPattern π.revComplement :=
   (avoidsPattern_iff _ _).trans
@@ -590,6 +669,7 @@ theorem containsPattern_perm123_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm123 ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ ω i < ω j ∧ ω j < ω k :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm123_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm123_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm123 ↔
       ∀ i j k : Fin n, i < j → j < k → ¬ (ω i < ω j ∧ ω j < ω k) :=
@@ -599,6 +679,7 @@ theorem containsPattern_perm321_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm321 ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ ω k < ω j ∧ ω j < ω i :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm321_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm321_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm321 ↔
       ∀ i j k : Fin n, i < j → j < k → ¬ (ω k < ω j ∧ ω j < ω i) :=
@@ -608,6 +689,7 @@ theorem containsPattern_perm132_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm132 ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ ω i < ω k ∧ ω k < ω j :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm132_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm132_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm132 ↔
       ∀ i j k : Fin n, i < j → j < k → ¬ (ω i < ω k ∧ ω k < ω j) :=
@@ -617,6 +699,7 @@ theorem containsPattern_perm213_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm213 ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ ω j < ω i ∧ ω i < ω k :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm213_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm213_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm213 ↔
       ∀ i j k : Fin n, i < j → j < k → ¬ (ω j < ω i ∧ ω i < ω k) :=
@@ -626,6 +709,7 @@ theorem containsPattern_perm231_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm231 ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ ω k < ω i ∧ ω i < ω j :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm231_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm231_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm231 ↔
       ∀ i j k : Fin n, i < j → j < k → ¬ (ω k < ω i ∧ ω i < ω j) :=
@@ -635,6 +719,7 @@ theorem containsPattern_perm312_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm312 ↔
       ∃ i j k : Fin n, i < j ∧ j < k ∧ ω j < ω k ∧ ω k < ω i :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm312_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm312_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm312 ↔
       ∀ i j k : Fin n, i < j → j < k → ¬ (ω j < ω k ∧ ω k < ω i) :=
@@ -644,6 +729,7 @@ theorem containsPattern_perm3412_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm3412 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω k < ω l ∧ ω l < ω i ∧ ω i < ω j :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm3412_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm3412_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm3412 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω k < ω l ∧ ω l < ω i ∧ ω i < ω j) :=
@@ -653,6 +739,7 @@ theorem containsPattern_perm3421_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm3421 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω l < ω k ∧ ω k < ω i ∧ ω i < ω j :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm3421_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm3421_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm3421 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω l < ω k ∧ ω k < ω i ∧ ω i < ω j) :=
@@ -680,6 +767,7 @@ theorem avoidsPattern_perm3412_and_perm3421_iff {n : ℕ} (ω : Perm (Fin n)) :
 theorem avoidsPattern_perm3412_of_avoidsPattern_perm231 {n : ℕ} {ω : Perm (Fin n)}
     (h : ω.AvoidsPattern PatternPerm.perm231) : ω.AvoidsPattern PatternPerm.perm3412 :=
   h.mono_right PatternPerm.perm231_le_perm3412
+
 theorem avoidsPattern_perm3421_of_avoidsPattern_perm231 {n : ℕ} {ω : Perm (Fin n)}
     (h : ω.AvoidsPattern PatternPerm.perm231) : ω.AvoidsPattern PatternPerm.perm3421 :=
   h.mono_right PatternPerm.perm231_le_perm3421

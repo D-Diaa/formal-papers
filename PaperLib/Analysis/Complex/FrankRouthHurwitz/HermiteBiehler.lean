@@ -88,6 +88,7 @@ theorem natDegree_rotImagPartNeg_le (P : ℂ[X]) : (rotImagPartNeg P).natDegree 
     rw [coeff_rotImagPartNeg, coeff_eq_zero_of_natDegree_lt hk, zero_mul, Complex.zero_im, neg_zero]
 
 @[simp] theorem rotRealPart_zero : rotRealPart 0 = 0 := by ext k; simp
+
 @[simp] theorem rotImagPartNeg_zero : rotImagPartNeg 0 = 0 := by ext k; simp
 
 @[simp] theorem rotRealPart_add (P Q : ℂ[X]) :

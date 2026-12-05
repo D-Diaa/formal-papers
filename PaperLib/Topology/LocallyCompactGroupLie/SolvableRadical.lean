@@ -45,29 +45,36 @@ namespace Subgroup
 /-- A subgroup `K ≤ G` is *maximal compact* if `(K : Set G)` is compact and maximal. -/
 def IsMaximalCompact {G : Type*} [Group G] [TopologicalSpace G] (K : Subgroup G) : Prop :=
   IsCompact (K : Set G) ∧ ∀ K' : Subgroup G, IsCompact (K' : Set G) → K ≤ K' → K = K'
+
 /-- Unapplied definitional equation for `Subgroup.IsMaximalCompact`. -/
 theorem isMaximalCompact_def {G : Type*} [Group G] [TopologicalSpace G] :
     IsMaximalCompact (G := G) = fun K : Subgroup G ↦
       IsCompact (K : Set G) ∧ ∀ K' : Subgroup G, IsCompact (K' : Set G) → K ≤ K' → K = K' := by
   unfold IsMaximalCompact; rfl
+
 /-- Characterization of `Subgroup.IsMaximalCompact`. -/
 @[simp, grind =] theorem isMaximalCompact_iff {G : Type*} [Group G] [TopologicalSpace G]
     {K : Subgroup G} : K.IsMaximalCompact ↔
       IsCompact (K : Set G) ∧ ∀ K' : Subgroup G, IsCompact (K' : Set G) → K ≤ K' → K = K' := by
   unfold IsMaximalCompact; rfl
+
 /-- Every maximal compact subgroup is compact as a subset of `G`. -/
 theorem IsMaximalCompact.isCompact {G : Type*} [Group G] [TopologicalSpace G] {K : Subgroup G}
     (hK : K.IsMaximalCompact) : IsCompact (K : Set G) := (isMaximalCompact_iff.mp hK).1
+
 /-- Every maximal compact subgroup is compact in the subtype topology. -/
 theorem IsMaximalCompact.compactSpace {G : Type*} [Group G] [TopologicalSpace G] {K : Subgroup G}
     (hK : K.IsMaximalCompact) : CompactSpace K := isCompact_iff_compactSpace.mp hK.isCompact
+
 /-- In a Hausdorff group, every maximal compact subgroup is closed. -/
 theorem IsMaximalCompact.isClosed {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
     {K : Subgroup G} (hK : K.IsMaximalCompact) : IsClosed (K : Set G) := hK.isCompact.isClosed
+
 /-- Maximality elimination rule for `Subgroup.IsMaximalCompact`. -/
 theorem IsMaximalCompact.eq_of_le {G : Type*} [Group G] [TopologicalSpace G] {K K' : Subgroup G}
     (hK : K.IsMaximalCompact) (hK' : IsCompact (K' : Set G)) (hle : K ≤ K') : K = K' :=
   (isMaximalCompact_iff.mp hK).2 K' hK' hle
+
 /-- Topological group isomorphisms preserve maximal compact subgroups. -/
 theorem IsMaximalCompact.map_continuousMulEquiv {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] {K : Subgroup G} (hK : K.IsMaximalCompact) (e : G ≃ₜ* H) :
@@ -78,10 +85,12 @@ theorem IsMaximalCompact.map_continuousMulEquiv {G H : Type*} [Group G] [Topolog
   have hL : IsCompact (L : Set G) := by rw [Subgroup.coe_map]; exact hK'.image e.symm.continuous
   have heq : K = L := hK.eq_of_le hL fun x hx ↦ ⟨e x, hle ⟨x, hx, rfl⟩, e.symm_apply_apply x⟩
   exact le_antisymm hle fun y hy ↦ ⟨e.symm y, heq ▸ ⟨y, hy, rfl⟩, e.apply_symm_apply y⟩
+
 /-- In a compact group `G`, `⊤` is maximal compact. -/
 theorem isMaximalCompact_top_of_compactSpace {G : Type*} [Group G] [TopologicalSpace G]
     [CompactSpace G] : (⊤ : Subgroup G).IsMaximalCompact :=
   isMaximalCompact_iff.mpr ⟨by simpa using isCompact_univ, fun _ _ hle ↦ (top_unique hle).symm⟩
+
 /-- In a compact group `G`, `⊤` is the unique maximal compact subgroup. -/
 theorem isMaximalCompact_iff_eq_top_of_compactSpace {G : Type*} [Group G] [TopologicalSpace G]
     [CompactSpace G] {K : Subgroup G} : K.IsMaximalCompact ↔ K = ⊤ :=
@@ -92,20 +101,24 @@ theorem isMaximalCompact_iff_eq_top_of_compactSpace {G : Type*} [Group G] [Topol
 solvable. -/
 def IsConnSolvableClosedNormal {G : Type*} [Group G] [TopologicalSpace G] (N : Subgroup G) :
     Prop := N.Normal ∧ IsClosed (N : Set G) ∧ IsPreconnected (N : Set G) ∧ Group.IsSolvable N
+
 /-- Unapplied definitional equation for `Subgroup.IsConnSolvableClosedNormal`. -/
 theorem isConnSolvableClosedNormal_def {G : Type*} [Group G] [TopologicalSpace G] :
     IsConnSolvableClosedNormal (G := G) = fun N : Subgroup G ↦
       N.Normal ∧ IsClosed (N : Set G) ∧ IsPreconnected (N : Set G) ∧ Group.IsSolvable N := by
   unfold IsConnSolvableClosedNormal; rfl
+
 /-- Characterization of `Subgroup.IsConnSolvableClosedNormal`. -/
 @[simp, grind =] theorem isConnSolvableClosedNormal_iff {G : Type*} [Group G] [TopologicalSpace G]
     {N : Subgroup G} : N.IsConnSolvableClosedNormal ↔
       N.Normal ∧ IsClosed (N : Set G) ∧ IsPreconnected (N : Set G) ∧ Group.IsSolvable N := by
   unfold IsConnSolvableClosedNormal; rfl
+
 private theorem IsConnSolvableClosedNormal.connectedSpace {G : Type*} [Group G]
     [TopologicalSpace G] {N : Subgroup G} (hN : N.IsConnSolvableClosedNormal) :
     ConnectedSpace N := @ConnectedSpace.mk N _
   (isPreconnected_iff_preconnectedSpace.mp (isConnSolvableClosedNormal_iff.mp hN).2.2.1) ⟨1⟩
+
 private theorem commutator_topologicalClosure_le {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (A B : Subgroup G) :
     ⁅A.topologicalClosure, B.topologicalClosure⁆ ≤ (⁅A, B⁆).topologicalClosure := by
@@ -119,15 +132,18 @@ private theorem commutator_topologicalClosure_le {G : Type*} [Group G] [Topologi
   rw [← hcl.closure_eq]
   exact map_mem_closure (f := fun a : G ↦ ⁅a, y⁆)
     (by simp only [commutatorElement_def]; fun_prop) hx hstep1
+
 private def ambientDerived {G : Type*} [Group G] (M : Subgroup G) : ℕ → Subgroup G
   | 0 => M
   | k + 1 => ⁅ambientDerived M k, ambientDerived M k⁆
+
 private theorem map_derivedSeries_eq_ambientDerived {G : Type*} [Group G] (M : Subgroup G) :
     ∀ k : ℕ, (Subgroup.derivedSeries M k).map M.subtype = ambientDerived M k
   | 0 => by ext x; simp [Subgroup.derivedSeries_zero, ambientDerived]
   | k + 1 => by
       rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator,
         map_derivedSeries_eq_ambientDerived M k]; rfl
+
 /-- In a Hausdorff topological group, the closure of any solvable subgroup is solvable. -/
 theorem isSolvable_topologicalClosure {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [T2Space G] (M : Subgroup G) [hM : Group.IsSolvable M] :
@@ -150,6 +166,7 @@ theorem isSolvable_topologicalClosure {G : Type*} [Group G] [TopologicalSpace G]
     exact le_bot_iff.mp ((hle k).trans (by rw [hamb_bot, hbot_cl]))
   ext ⟨x, hx⟩; refine ⟨fun hx' ↦ Subtype.ext (Subgroup.mem_bot.mp ?_), fun h ↦ h ▸ one_mem _⟩
   rw [← hsub]; exact ⟨⟨x, hx⟩, hx', rfl⟩
+
 /-- Upward directedness of `IsConnSolvableClosedNormal` under `(N₁ ⊔ N₂).topologicalClosure`. -/
 theorem IsConnSolvableClosedNormal.sup_topologicalClosure {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G] {N₁ N₂ : Subgroup G}
@@ -196,11 +213,13 @@ private def subgroupMapContinuousMulEquiv {G H : Type*} [Group G] [TopologicalSp
   map_mul' x₁ x₂ := Subtype.ext (map_mul e x₁.val x₂.val)
   continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 private def topContinuousMulEquiv (G : Type*) [Group G] [TopologicalSpace G] :
     (⊤ : Subgroup G) ≃ₜ* G :=
   { toFun := Subtype.val, invFun := fun x ↦ ⟨x, trivial⟩, left_inv := fun _ ↦ Subtype.ext rfl,
     right_inv := fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl,
     continuous_toFun := continuous_subtype_val, continuous_invFun := continuous_id.subtype_mk _ }
+
 private def subgroupOfContinuousMulEquivOfLe {G : Type*} [Group G] [TopologicalSpace G]
     {A B : Subgroup G} (h : A ≤ B) : (A.subgroupOf B) ≃ₜ* A :=
   { toFun := fun x ↦ ⟨x.val.val, x.2⟩, invFun := fun a ↦ ⟨⟨a.val, h a.2⟩, a.2⟩,
@@ -208,6 +227,7 @@ private def subgroupOfContinuousMulEquivOfLe {G : Type*} [Group G] [TopologicalS
     map_mul' := fun _ _ ↦ Subtype.ext rfl,
     continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _,
     continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
+
 private def quotientKerContinuousMulEquivOfSection {A B : Type*} [Group A] [TopologicalSpace A]
     [IsTopologicalGroup A] [Group B] [TopologicalSpace B] (f : A →* B) (hf : Continuous f)
     (s : B →* A) (hs : Continuous s) (hsec : ∀ b : B, f (s b) = b) : (A ⧸ f.ker) ≃ₜ* B where
@@ -220,6 +240,7 @@ private def quotientKerContinuousMulEquivOfSection {A B : Type*} [Group A] [Topo
   map_mul' := map_mul (QuotientGroup.lift f.ker f fun _ h ↦ h)
   continuous_toFun := QuotientGroup.isOpenQuotientMap_mk.isQuotientMap.continuous_iff.mpr hf
   continuous_invFun := continuous_quotient_mk'.comp hs
+
 private theorem connectedSpace_ker_of_section {A B : Type*} [Group A] [TopologicalSpace A]
     [IsTopologicalGroup A] [ConnectedSpace A] [Group B] [TopologicalSpace B] (f : A →* B)
     (hf : Continuous f) (s : B →* A) (hs : Continuous s) (hsec : ∀ b : B, f (s b) = b) :
@@ -234,10 +255,12 @@ private theorem connectedSpace_ker_of_section {A B : Type*} [Group A] [Topologic
 /-- Intrinsic maximal-compact smooth dimension of `G`. -/
 noncomputable def maxCompactDim (G : Type*) [Group G] [TopologicalSpace G] : ℕ :=
   sSup { d : ℕ | ∃ K : Subgroup G, K.IsMaximalCompact ∧ d = lieDim K }
+
 /-- Definitional equation for `TopologicalGroup.maxCompactDim`. -/
 theorem maxCompactDim_def (G : Type*) [Group G] [TopologicalSpace G] :
     maxCompactDim G = sSup { d : ℕ | ∃ K : Subgroup G, K.IsMaximalCompact ∧ d = lieDim K } := by
   unfold maxCompactDim; rfl
+
 /-- Topological group isomorphisms preserve `maxCompactDim`. -/
 theorem maxCompactDim_congr {G H : Type*} [Group G] [TopologicalSpace G] [Group H]
     [TopologicalSpace H] (e : G ≃ₜ* H) : maxCompactDim G = maxCompactDim H := by
@@ -248,6 +271,7 @@ theorem maxCompactDim_congr {G H : Type*} [Group G] [TopologicalSpace G] [Group 
   · rintro ⟨L, hL, rfl⟩
     exact ⟨L.map e.symm.toMulEquiv.toMonoidHom, hL.map_continuousMulEquiv e.symm,
       lieDim_congr (subgroupMapContinuousMulEquiv L e.symm)⟩
+
 /-- For a compact group `G`, `maxCompactDim G = lieDim G`. -/
 theorem maxCompactDim_of_compactSpace (G : Type*) [Group G] [TopologicalSpace G]
     [CompactSpace G] : maxCompactDim G = lieDim G := by
@@ -256,12 +280,15 @@ theorem maxCompactDim_of_compactSpace (G : Type*) [Group G] [TopologicalSpace G]
     ext d; simp only [mem_ofPred_eq, Subgroup.isMaximalCompact_iff_eq_top_of_compactSpace,
       exists_eq_left, Set.mem_singleton_iff, lieDim_congr (topContinuousMulEquiv G)]
   rw [hset, csSup_singleton]
+
 /-- The unit circle has `maxCompactDim Circle = 1`. -/
 @[simp] theorem maxCompactDim_circle : maxCompactDim Circle = 1 := by
   rw [maxCompactDim_of_compactSpace, lieDim_circle]
+
 /-- Every subsingleton group has `maxCompactDim G = 0`. -/
 theorem maxCompactDim_subsingleton (G : Type*) [Group G] [TopologicalSpace G] [Subsingleton G] :
     maxCompactDim G = 0 := by rw [maxCompactDim_of_compactSpace, lieDim_subsingleton]
+
 private theorem maxCompactDim_eq_zero_of_bot {G : Type*} [Group G] [TopologicalSpace G]
     (h : ∀ K : Subgroup G, K.IsMaximalCompact ↔ K = ⊥) : maxCompactDim G = 0 := by
   rw [maxCompactDim_def]
@@ -269,6 +296,7 @@ private theorem maxCompactDim_eq_zero_of_bot {G : Type*} [Group G] [TopologicalS
     ext d; refine ⟨?_, fun hd ↦ ⟨⊥, (h ⊥).mpr rfl, hd.trans lieDim_subsingleton.symm⟩⟩
     rintro ⟨K, hK, rfl⟩; obtain rfl := (h K).mp hK; exact lieDim_subsingleton
   rw [hset, csSup_singleton]
+
 /-- In `Multiplicative ℝ`, `⊥` is the unique maximal compact subgroup. -/
 theorem isMaximalCompact_multiplicative_real_iff {K : Subgroup (Multiplicative ℝ)} :
     K.IsMaximalCompact ↔ K = ⊥ := by
@@ -288,9 +316,11 @@ theorem isMaximalCompact_multiplicative_real_iff {K : Subgroup (Multiplicative �
     linarith [(div_lt_iff₀ ha_pos).mp hn]
   exact ⟨fun hK ↦ (hcpt K).mp hK.isCompact, fun h ↦ h ▸ Subgroup.isMaximalCompact_iff.mpr
     ⟨(hcpt ⊥).mpr rfl, fun K' hK' _ ↦ ((hcpt K').mp hK').symm⟩⟩
+
 /-- `Multiplicative ℝ` has maximal-compact dimension `0`. -/
 @[simp] theorem maxCompactDim_multiplicative_real : maxCompactDim (Multiplicative ℝ) = 0 :=
   maxCompactDim_eq_zero_of_bot fun _ ↦ isMaximalCompact_multiplicative_real_iff
+
 /-- In discrete `Multiplicative ℤ`, `⊥` is the unique maximal compact subgroup. -/
 theorem isMaximalCompact_multiplicative_int_iff {K : Subgroup (Multiplicative ℤ)} :
     K.IsMaximalCompact ↔ K = ⊥ := by
@@ -308,6 +338,7 @@ theorem isMaximalCompact_multiplicative_int_iff {K : Subgroup (Multiplicative �
     · exact Multiplicative.toAdd.injective hx0
   exact ⟨fun hK ↦ (hcpt K).mp hK.isCompact, fun h ↦ h ▸ Subgroup.isMaximalCompact_iff.mpr
     ⟨(hcpt ⊥).mpr rfl, fun K' hK' _ ↦ ((hcpt K').mp hK').symm⟩⟩
+
 /-- Discrete `Multiplicative ℤ` has maximal-compact dimension `0`. -/
 @[simp] theorem maxCompactDim_multiplicative_int : maxCompactDim (Multiplicative ℤ) = 0 :=
   maxCompactDim_eq_zero_of_bot fun _ ↦ isMaximalCompact_multiplicative_int_iff
@@ -318,10 +349,12 @@ def intSubgroupReal : Subgroup (Multiplicative ℝ) where
   mul_mem' := fun ⟨m, hm⟩ ⟨n, hn⟩ ↦ ⟨m + n, by rw [toAdd_mul, hm, hn, Int.cast_add]⟩
   one_mem' := ⟨0, by simp⟩
   inv_mem' := fun ⟨m, hm⟩ ↦ ⟨-m, by rw [toAdd_inv, hm, Int.cast_neg]⟩
+
 /-- Membership characterization for `TopologicalGroup.intSubgroupReal`. -/
 @[simp, grind =] theorem mem_intSubgroupReal_iff {x : Multiplicative ℝ} :
     x ∈ intSubgroupReal ↔ ∃ n : ℤ, Multiplicative.toAdd x = n := by
   unfold intSubgroupReal; rfl
+
 /-- `TopologicalGroup.intSubgroupReal` is closed in `Multiplicative ℝ`. -/
 theorem isClosed_intSubgroupReal : IsClosed (intSubgroupReal : Set (Multiplicative ℝ)) := by
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]; intro x hx
@@ -335,6 +368,7 @@ theorem isClosed_intSubgroupReal : IsClosed (intSubgroupReal : Set (Multiplicati
   have h2 : n < ⌊r⌋ + 1 := by
     exact_mod_cast (by push_cast; exact hn ▸ hy.2 : (n : ℝ) < ((⌊r⌋ + 1 : ℤ) : ℝ))
   omega
+
 /-- `TopologicalGroup.intSubgroupReal` carries the discrete subtype topology. -/
 instance instDiscreteTopologyIntSubgroupReal : DiscreteTopology intSubgroupReal := by
   rw [discreteTopology_iff_isOpen_singleton_one]
@@ -350,6 +384,7 @@ instance instDiscreteTopologyIntSubgroupReal : DiscreteTopology intSubgroupReal 
     · have : (n : ℝ) = 0 := by simpa [hx1] using hn.symm
       simp [this]
   exact heq ▸ (Metric.isOpen_ball.preimage continuous_toAdd).preimage continuous_subtype_val
+
 /-- `intSubgroupReal` is isomorphic as a topological group to `Multiplicative ℤ`. -/
 theorem nonempty_intSubgroupReal_continuousMulEquiv_int :
     Nonempty (intSubgroupReal ≃ₜ* Multiplicative ℤ) :=
@@ -366,6 +401,7 @@ theorem nonempty_intSubgroupReal_continuousMulEquiv_int :
        obtain ⟨n, hn⟩ := mem_intSubgroupReal_iff.mp hb; simp [toAdd_mul, hm, hn, ← ofAdd_add]
      continuous_toFun := continuous_of_discreteTopology
      continuous_invFun := continuous_of_discreteTopology }⟩
+
 /-- `Multiplicative ℝ ⧸ intSubgroupReal` is isomorphic as a topological group to `Circle`. -/
 theorem nonempty_quotient_intSubgroupReal_continuousMulEquiv_circle :
     Nonempty ((Multiplicative ℝ ⧸ intSubgroupReal) ≃ₜ* Circle) := by
@@ -389,6 +425,7 @@ theorem nonempty_quotient_intSubgroupReal_continuousMulEquiv_circle :
     exact isCompact_univ_iff.mp ((isCompact_Icc.image
       (continuous_quotient_mk'.comp continuous_ofAdd)).of_isClosed_subset isClosed_univ hcov)
   exact nonempty_continuousMulEquiv_circle_of_lieDim_eq_one_of_compactSpace hQ_lie hdim_Q
+
 /-- **Sharpness of connectedness of `H ◁ G` for `maxCompactDim` additivity**. -/
 theorem maxCompactDim_intSubgroupReal_counterexample :
     maxCompactDim (Multiplicative ℝ) ≠
@@ -397,6 +434,7 @@ theorem maxCompactDim_intSubgroupReal_counterexample :
   obtain ⟨eS⟩ := nonempty_quotient_intSubgroupReal_continuousMulEquiv_circle
   rw [maxCompactDim_multiplicative_real, maxCompactDim_congr eZ, maxCompactDim_multiplicative_int,
     maxCompactDim_congr eS, maxCompactDim_circle]; decide
+
 /-- The image of `⊥` in `Multiplicative ℝ ⧸ intSubgroupReal` is not maximal compact. -/
 theorem not_isMaximalCompact_map_bot_intSubgroupReal :
     ¬ ((⊥ : Subgroup (Multiplicative ℝ)).map
@@ -413,24 +451,29 @@ theorem not_isMaximalCompact_map_bot_intSubgroupReal :
 /-- The *connected solvable radical* of `G`. -/
 def lieRadical (G : Type*) [Group G] [TopologicalSpace G] : Subgroup G :=
   sSup { N : Subgroup G | N.IsConnSolvableClosedNormal }
+
 /-- Definitional equation for `TopologicalGroup.lieRadical`. -/
 theorem lieRadical_def (G : Type*) [Group G] [TopologicalSpace G] :
     lieRadical G = sSup { N : Subgroup G | N.IsConnSolvableClosedNormal } := by
   unfold lieRadical; rfl
+
 /-- `lieRadical G` is a normal subgroup of `G`. -/
 instance lieRadical_normal (G : Type*) [Group G] [TopologicalSpace G] :
     (lieRadical G).Normal where
   conj_mem _ hx g := (show lieRadical G ≤ (lieRadical G).comap (MulAut.conj g).toMonoidHom from
     lieRadical_def G ▸ sSup_le fun _ hN y hy ↦
       le_sSup hN ((Subgroup.isConnSolvableClosedNormal_iff.mp hN).1.conj_mem y hy g)) hx
+
 /-- Every connected solvable closed normal subgroup of `G` lies in `lieRadical G`. -/
 theorem le_lieRadical {G : Type*} [Group G] [TopologicalSpace G] {N : Subgroup G}
     (hN : N.IsConnSolvableClosedNormal) : N ≤ lieRadical G := lieRadical_def G ▸ le_sSup hN
+
 /-- Uniqueness of `lieRadical G` as the greatest connected solvable closed normal subgroup. -/
 theorem lieRadical_eq_of_isGreatest {G : Type*} [Group G] [TopologicalSpace G] {R : Subgroup G}
     (hR : R.IsConnSolvableClosedNormal)
     (hmax : ∀ N : Subgroup G, N.IsConnSolvableClosedNormal → N ≤ R) : lieRadical G = R :=
   le_antisymm (lieRadical_def G ▸ sSup_le hmax) (le_lieRadical hR)
+
 /-- For finite-dimensional real Lie `G`, `lieRadical G` is normal, closed, preconnected, and
 solvable. -/
 theorem isConnSolvableClosedNormal_lieRadical {G : Type*} [Group G] [TopologicalSpace G]
@@ -462,18 +505,22 @@ theorem isConnSolvableClosedNormal_lieRadical {G : Type*} [Group G] [Topological
         R₀.subgroupOf M := htop.symm ▸ Subgroup.mem_top _
     exact hxM
   rwa [lieRadical_eq_of_isGreatest hR₀ hR₀_max]
+
 /-- In a finite-dimensional real Lie group `G`, `lieRadical G` is closed. -/
 theorem isClosed_lieRadical {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : IsClosed (lieRadical G : Set G) :=
   (Subgroup.isConnSolvableClosedNormal_iff.mp (isConnSolvableClosedNormal_lieRadical hG)).2.1
+
 /-- In a finite-dimensional real Lie group `G`, `lieRadical G` is connected. -/
 theorem connectedSpace_lieRadical {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : ConnectedSpace (lieRadical G) :=
   (isConnSolvableClosedNormal_lieRadical hG).connectedSpace
+
 /-- In a finite-dimensional real Lie group `G`, `lieRadical G` is solvable. -/
 theorem isSolvable_lieRadical {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : Group.IsSolvable (lieRadical G) :=
   (Subgroup.isConnSolvableClosedNormal_iff.mp (isConnSolvableClosedNormal_lieRadical hG)).2.2.2
+
 private theorem isConnSolvableClosedNormal_map_equiv {A B : Type*} [Group A]
     [TopologicalSpace A] [Group B] [TopologicalSpace B] (f : A ≃ₜ* B) {N : Subgroup A}
     (hN : N.IsConnSolvableClosedNormal) :
@@ -485,6 +532,7 @@ private theorem isConnSolvableClosedNormal_map_equiv {A B : Type*} [Group A]
       by rw [Subgroup.coe_map]; exact f.toHomeomorph.isClosedMap _ hNcl,
       by rw [Subgroup.coe_map]; exact hNpre.image _ f.continuous.continuousOn,
       Group.isSolvable_of_surjective (f := ef.toMulEquiv.toMonoidHom) ef.surjective⟩
+
 /-- Topological group isomorphisms transport `lieRadical G` to `lieRadical H`. -/
 theorem lieRadical_map_continuousMulEquiv {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] (e : G ≃ₜ* H) :
@@ -496,6 +544,7 @@ theorem lieRadical_map_continuousMulEquiv {G H : Type*} [Group G] [TopologicalSp
   refine sSup_le fun N hN ↦ ?_
   rw [← Subgroup.map_le_iff_le_comap]
   exact le_lieRadical (isConnSolvableClosedNormal_map_equiv e hN)
+
 /-- For a connected finite-dimensional real Lie group `G`, `lieRadical G = ⊤` iff `G` is
 solvable. -/
 theorem lieRadical_eq_top_iff_isSolvable {G : Type*} [Group G] [TopologicalSpace G]

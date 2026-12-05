@@ -78,10 +78,13 @@ local notation "op2" => Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
 /-! ### Private geometric and topological helpers -/
 
 private noncomputable def unitVec (p : CP1) : Vec2ℂ := ((‖p.rep‖ : ℂ)⁻¹) • p.rep
+
 private lemma unitVec_norm (p : CP1) : ‖unitVec p‖ = 1 := by
   simp [unitVec, norm_smul, inv_mul_cancel₀ (norm_ne_zero_iff.mpr p.rep_ne_zero)]
+
 private lemma unitVec_ne_zero (p : CP1) : unitVec p ≠ 0 := fun h ↦ by
   have := unitVec_norm p; simp [h] at this
+
 private lemma unitVec_mem (p : CP1) : unitVec p ∈ p.submodule := by
   rw [Projectivization.submodule_eq]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -138,9 +141,11 @@ private lemma chordalDist_le_of_domination {u s : Vec2ℂ} {a b : ℂ} {α β Λ
 private lemma homeomorph_zpow_succ_apply {Ω : Type*} [TopologicalSpace Ω] (T : Ω ≃ₜ Ω)
     (j : ℤ) (ω : Ω) : (T ^ (j + 1)) ω = T ((T ^ j) ω) := by
   rw [add_comm, zpow_add, zpow_one, Homeomorph.mul_apply]
+
 private lemma homeomorph_pow_apply_zpow {Ω : Type*} [TopologicalSpace Ω] (T : Ω ≃ₜ Ω)
     (n : ℕ) (j : ℤ) (ω : Ω) : (T ^ n) ((T ^ j) ω) = (T ^ (j + n)) ω := by
   rw [← zpow_natCast, ← Homeomorph.mul_apply, ← zpow_add, add_comm]
+
 private lemma homeomorph_pow_apply_neg_zpow {Ω : Type*} [TopologicalSpace Ω] (T : Ω ≃ₜ Ω)
     (r : ℕ) (ω : Ω) : (T ^ r) ((T ^ (-(r : ℤ))) ω) = ω := by
   rw [homeomorph_pow_apply_zpow, neg_add_cancel, zpow_zero, Homeomorph.one_apply]
@@ -208,10 +213,13 @@ lemma dynCocycleProd_def (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih => exact funext fun ω ↦ congrArg (B ((T ^ n) ω) * ·) (congrFun ih ω)
+
 @[simp, grind =] lemma dynCocycleProd_zero (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (ω : Ω) :
     dynCocycleProd T B 0 ω = 1 := by rfl
+
 @[simp, grind =] lemma dynCocycleProd_succ (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (n : ℕ) (ω : Ω) :
     dynCocycleProd T B (n + 1) ω = B ((T ^ n) ω) * dynCocycleProd T B n ω := by rfl
+
 @[grind =] lemma dynCocycleProd_one (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (ω : Ω) :
     dynCocycleProd T B 1 ω = B ω := by simp [dynCocycleProd_succ, dynCocycleProd_zero]
 
@@ -253,9 +261,11 @@ theorem continuous_dynCocycleProd (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (n : �
 $B(\omega)[E(\omega)] \subseteq E(T\omega)$ for every $\omega \in \Omega$. -/
 def IsDynSubspaceInvariant (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (E : Ω → CP1) : Prop :=
   ∀ ω : Ω, (E ω).submodule.map (op2 (B ω)).toLinearMap ≤ (E (T ω)).submodule
+
 lemma isDynSubspaceInvariant_def (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (E : Ω → CP1) :
     IsDynSubspaceInvariant T B E =
       (∀ ω : Ω, (E ω).submodule.map (op2 (B ω)).toLinearMap ≤ (E (T ω)).submodule) := by rfl
+
 @[grind =] lemma isDynSubspaceInvariant_iff {T : Ω ≃ₜ Ω} {B : C(Ω, Mat2ℂ)} {E : Ω → CP1} :
     IsDynSubspaceInvariant T B E ↔
       ∀ ω : Ω, (E ω).submodule.map (op2 (B ω)).toLinearMap ≤ (E (T ω)).submodule := Iff.rfl
@@ -291,6 +301,7 @@ def IsDynDominatedSplittingFor (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (Eu Es : 
     (0 < N ∧ 1 < lam ∧ ∀ ω u s, u ∈ (Eu ω).submodule → ‖u‖ = 1 →
       s ∈ (Es ω).submodule → ‖s‖ = 1 →
       lam * ‖op2 (dynCocycleProd T B N ω) s‖ < ‖op2 (dynCocycleProd T B N ω) u‖)
+
 lemma isDynDominatedSplittingFor_def (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (Eu Es : Ω → CP1)
     (N : ℕ) (lam : ℝ) :
     IsDynDominatedSplittingFor T B Eu Es N lam =
@@ -299,6 +310,7 @@ lemma isDynDominatedSplittingFor_def (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) (Eu
         (0 < N ∧ 1 < lam ∧ ∀ ω u s, u ∈ (Eu ω).submodule → ‖u‖ = 1 →
           s ∈ (Es ω).submodule → ‖s‖ = 1 →
           lam * ‖op2 (dynCocycleProd T B N ω) s‖ < ‖op2 (dynCocycleProd T B N ω) u‖)) := by rfl
+
 @[grind =] lemma isDynDominatedSplittingFor_iff {T : Ω ≃ₜ Ω} {B : C(Ω, Mat2ℂ)}
     {Eu Es : Ω → CP1} {N : ℕ} {lam : ℝ} :
     IsDynDominatedSplittingFor T B Eu Es N lam ↔
@@ -313,9 +325,11 @@ continuous $(T, B)$-invariant unstable and stable line fields $E^u, E^s$, a posi
 a domination factor $\lambda > 1$ satisfying `IsDynDominatedSplittingFor`. -/
 def HasDynDominatedSplitting (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) : Prop :=
   ∃ Eu Es N lam, IsDynDominatedSplittingFor T B Eu Es N lam
+
 lemma hasDynDominatedSplitting_def (T : Ω ≃ₜ Ω) (B : C(Ω, Mat2ℂ)) :
     HasDynDominatedSplitting T B = ∃ Eu Es N lam, IsDynDominatedSplittingFor T B Eu Es N lam := by
   rfl
+
 @[grind =] lemma hasDynDominatedSplitting_iff {T : Ω ≃ₜ Ω} {B : C(Ω, Mat2ℂ)} :
     HasDynDominatedSplitting T B ↔
       ∃ Eu Es N lam, IsDynDominatedSplittingFor T B Eu Es N lam := Iff.rfl

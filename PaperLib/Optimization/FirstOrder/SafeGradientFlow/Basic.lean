@@ -874,7 +874,9 @@ end NonlinearProgram
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev sgfE0 : R2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private noncomputable abbrev sgfE1 : R2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 private lemma hasGradientAt_coord_fin2 (i : Fin 2) (x : R2) :

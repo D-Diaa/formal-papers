@@ -174,15 +174,19 @@ section SingleArcSharpness
 /-- The single-arc mixed graph `0 → 1` on `Fin 2`. -/
 def singleArcFinTwo : MixedGraph (Fin 2) :=
   ⟨⊥, fun u v ↦ u = 0 ∧ v = 1, by decide, fun _ _ h ↦ h.elim⟩
+
 /-- Decidability of digon adjacency on `singleArcFinTwo`. -/
 instance instDecidableRelSingleArcFinTwoDigonAdj : DecidableRel singleArcFinTwo.digon.Adj :=
   fun _ _ ↦ isFalse id
+
 /-- Decidability of the arc relation on `singleArcFinTwo`. -/
 instance instDecidableRelSingleArcFinTwoArc : DecidableRel singleArcFinTwo.arc :=
   fun u v ↦ inferInstanceAs (Decidable (u = 0 ∧ v = 1))
+
 /-- Every vertex of `singleArcFinTwo` has degree `1`. -/
 @[simp] theorem degree_singleArcFinTwo (u : Fin 2) : singleArcFinTwo.degree u = 1 := by
   revert u; decide
+
 /-- The maximum degree of `singleArcFinTwo` is `1`. -/
 theorem maxDegree_singleArcFinTwo :
     Finset.univ.sup' Finset.univ_nonempty (fun u ↦ singleArcFinTwo.degree u) = 1 := by simp
@@ -421,10 +425,12 @@ theorem alphaSpectrum_directedTriangle_I :
     directedTriangle.alphaSpectrum Complex.I = {Real.sqrt 3, 0, -Real.sqrt 3} :=
   (congrArg (fun f : Fin 3 → ℝ ↦ Multiset.map f (0 ::ₘ 1 ::ₘ {2}))
     hermitianEigenvalues₀_directedTriangle_I).trans (by simp)
+
 /-- `(0 : ℝ)` belongs to `directedTriangle.alphaSpectrum Complex.I`. -/
 theorem zero_mem_alphaSpectrum_directedTriangle_I :
     (0 : ℝ) ∈ directedTriangle.alphaSpectrum Complex.I := by
   rw [alphaSpectrum_directedTriangle_I]; simp
+
 /-- At `Complex.I`, `directedTriangle` is not cospectral with its underlying simple graph. -/
 theorem directedTriangle_alphaSpectrum_I_ne :
     directedTriangle.alphaSpectrum Complex.I ≠
@@ -434,6 +440,7 @@ theorem directedTriangle_alphaSpectrum_I_ne :
     (congrArg ofSimpleGraph underlyingGraph_directedTriangle))
   exact zero_notMem_alphaSpectrum_ofSimpleGraph_top_fin_three Complex.I
     (htop ▸ zero_mem_alphaSpectrum_directedTriangle_I)
+
 /-- `directedTriangle` is not `Complex.I`-monostore. -/
 theorem not_isMonostore_directedTriangle_I : ¬ directedTriangle.IsMonostore Complex.I :=
   fun hm ↦ directedTriangle_alphaSpectrum_I_ne (hm.alphaSpectrum_eq_ofSimpleGraph Complex.norm_I)
@@ -476,24 +483,28 @@ theorem hermitianAdjMatrix_mixedTriangle_neg_one :
       (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) := fun _ _ ↦ .rfl
   ext i j; rw [Matrix.conjTranspose_diagonal_mul_mul_diagonal_apply, SimpleGraph.adjMatrix_apply]
   fin_cases i <;> fin_cases j <;> simp [hermitianAdjMatrix_apply, hd, ha]
+
 /-- `mixedTriangle` is `(-1)`-monostore. -/
 theorem mixedTriangle_isMonostore_neg_one : mixedTriangle.IsMonostore (-1) := by
   refine (mixedTriangle.isMonostore_iff_exists_unitary_diagonal_conj_adjMatrix
     (by simp : ‖(-1 : ℂ)‖ = 1)).mpr ⟨![1, 1, -1], fun i ↦ by fin_cases i <;> simp, ?_⟩
   rw [adjMatrix_eq_top_of_underlyingGraph_eq_top underlyingGraph_mixedTriangle]
   exact hermitianAdjMatrix_mixedTriangle_neg_one
+
 /-- At `α = -1`, the sorted eigenvalues of `mixedTriangle` are `![2, -1, -1]`. -/
 theorem hermitianEigenvalues₀_mixedTriangle_neg_one :
     mixedTriangle.hermitianEigenvalues₀ (-1) = ![2, -1, -1] := by
   refine (mixedTriangle_isMonostore_neg_one.hermitianEigenvalues₀_eq (by simp)).trans ?_
   exact (hermitianEigenvalues₀_congr _ (congrArg ofSimpleGraph underlyingGraph_mixedTriangle)
     ).trans (hermitianEigenvalues₀_ofSimpleGraph_top_fin_three _)
+
 /-- At `α = -1`, `mixedTriangle` and `⊤ : SimpleGraph (Fin 3)` have equal spectra. -/
 theorem mixedTriangle_alphaSpectrum_neg_one :
     mixedTriangle.alphaSpectrum (-1) =
       (ofSimpleGraph (⊤ : SimpleGraph (Fin 3))).alphaSpectrum (-1) :=
   (mixedTriangle_isMonostore_neg_one.alphaSpectrum_eq_ofSimpleGraph (by simp)).trans
     (alphaSpectrum_congr _ (congrArg ofSimpleGraph underlyingGraph_mixedTriangle))
+
 /-- At `Complex.I`, the sorted eigenvalues of `mixedTriangle` are `![1, 1, -2]`. -/
 theorem hermitianEigenvalues₀_mixedTriangle_I :
     mixedTriangle.hermitianEigenvalues₀ Complex.I = ![1, 1, -2] := by

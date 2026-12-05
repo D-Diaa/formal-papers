@@ -94,12 +94,15 @@ variable {ι : Type*} [Fintype ι]
 @[simp, grind =]
 lemma mem_densityStateSet_iff {X : HermFrobenius ι} :
     X ∈ densityStateSet ι ↔ X.toMatrix.IsDensityMatrix := Iff.rfl
+
 /-- Every element of `densityStateSet ι` has a positive semidefinite underlying matrix. -/
 lemma posSemidef_of_mem_densityStateSet {X : HermFrobenius ι} (hX : X ∈ densityStateSet ι) :
     X.toMatrix.PosSemidef := hX.posSemidef
+
 /-- Every element of `densityStateSet ι` has unit trace. -/
 lemma trace_eq_one_of_mem_densityStateSet {X : HermFrobenius ι} (hX : X ∈ densityStateSet ι) :
     X.toMatrix.trace = 1 := hX.trace
+
 /-- Every element of `densityStateSet ι` lies in the Hermitian PSD proper cone. -/
 lemma mem_hermPsdCone_of_mem_densityStateSet {X : HermFrobenius ι} (hX : X ∈ densityStateSet ι) :
     X ∈ ProperCone.hermPsdCone ι := hX.posSemidef
@@ -567,10 +570,12 @@ lemma ofIsSymmetric_def (b : OrthonormalBasis ι ℂ H) (ρ : H →ₗ[ℂ] H) (
       ofIsHermitian (Matrix.of fun i j ↦ ⟪b i, ρ (b j)⟫_ℂ) (by
         ext i j; simp only [Matrix.conjTranspose_apply, Matrix.of_apply]
         rw [RCLike.star_def, inner_conj_symm, hρ (b i) (b j)]) := rfl
+
 /-- Underlying matrix of `ofIsSymmetric b ρ hρ`. -/
 @[simp, grind =]
 lemma toMatrix_ofIsSymmetric (b : OrthonormalBasis ι ℂ H) (ρ : H →ₗ[ℂ] H) (hρ : ρ.IsSymmetric) :
     (ofIsSymmetric b ρ hρ).toMatrix = Matrix.of fun i j ↦ ⟪b i, ρ (b j)⟫_ℂ := rfl
+
 /-- Entrywise evaluation of `(ofIsSymmetric b ρ hρ).toMatrix`. -/
 @[simp, grind =]
 lemma toMatrix_ofIsSymmetric_apply (b : OrthonormalBasis ι ℂ H) (ρ : H →ₗ[ℂ] H)
@@ -669,14 +674,17 @@ basis `b : OrthonormalBasis ι ℂ H`. -/
 /-- Definitional expansion of `Matrix.HermFrobenius.toContinuousLinearMap`. -/
 lemma toContinuousLinearMap_def (b : OrthonormalBasis ι ℂ H) (X : HermFrobenius ι) :
     toContinuousLinearMap b X = (toLinearMap b X).toContinuousLinearMap := rfl
+
 /-- Pointwise evaluation of `Matrix.HermFrobenius.toContinuousLinearMap`. -/
 @[simp, grind =]
 lemma toContinuousLinearMap_apply (b : OrthonormalBasis ι ℂ H) (X : HermFrobenius ι) (x : H) :
     toContinuousLinearMap b X x = toLinearMap b X x := rfl
+
 /-- Coercion of `toContinuousLinearMap b X` back to `H →ₗ[ℂ] H` equals `toLinearMap b X`. -/
 @[simp]
 lemma coe_toContinuousLinearMap (b : OrthonormalBasis ι ℂ H) (X : HermFrobenius ι) :
     (toContinuousLinearMap b X : H →ₗ[ℂ] H) = toLinearMap b X := rfl
+
 /-- `toContinuousLinearMap b : HermFrobenius ι →ₗ[ℝ] (H →L[ℂ] H)` is injective. -/
 theorem toContinuousLinearMap_injective (b : OrthonormalBasis ι ℂ H) :
     Function.Injective (toContinuousLinearMap b) := fun _ _ hXY ↦

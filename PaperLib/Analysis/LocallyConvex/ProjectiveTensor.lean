@@ -459,22 +459,33 @@ theorem ext {u v : ProjectiveTensor 𝕜 E F} (h : u.toTensorProduct = v.toTenso
 
 @[simp] theorem equiv_apply (u : ProjectiveTensor 𝕜 E F) :
     equiv 𝕜 E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[𝕜] F) : (equiv 𝕜 E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : ProjectiveTensor 𝕜 E F).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : ProjectiveTensor 𝕜 E F) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (u : ProjectiveTensor 𝕜 E F) :
     (-u).toTensorProduct = -u.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (u v : ProjectiveTensor 𝕜 E F) :
     (u - v).toTensorProduct = u.toTensorProduct - v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (c : 𝕜) (u : ProjectiveTensor 𝕜 E F) :
     (c • u).toTensorProduct = c • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : ProjectiveTensor 𝕜 E F) = 0 := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[𝕜] F) :
     (mk (u + v) : ProjectiveTensor 𝕜 E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_neg (u : E ⊗[𝕜] F) : (mk (-u) : ProjectiveTensor 𝕜 E F) = -mk u := rfl
+
 @[simp] theorem mk_sub (u v : E ⊗[𝕜] F) :
     (mk (u - v) : ProjectiveTensor 𝕜 E F) = mk u - mk v := rfl
+
 @[simp] theorem mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) :
     (mk (c • u) : ProjectiveTensor 𝕜 E F) = c • mk u := rfl
 
@@ -663,28 +674,37 @@ noncomputable def map (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
 
 @[simp] theorem map_apply (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (u : ProjectiveTensor 𝕜 E₁ F₁) :
     map f g u = ⟨TensorProduct.map f.toLinearMap g.toLinearMap u.toTensorProduct⟩ := rfl
+
 @[simp] theorem map_tmul (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (x : E₁) (y : F₁) :
     map f g (tmul 𝕜 E₁ F₁ x y) = tmul 𝕜 E₂ F₂ (f x) (g y) := by apply ext; simp
+
 @[simp] theorem map_id :
     map (ContinuousLinearMap.id 𝕜 E₁) (ContinuousLinearMap.id 𝕜 F₁) =
       ContinuousLinearMap.id 𝕜 (ProjectiveTensor 𝕜 E₁ F₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 theorem map_comp (f₂ : E₂ →L[𝕜] E₃) (f₁ : E₁ →L[𝕜] E₂) (g₂ : F₂ →L[𝕜] F₃) (g₁ : F₁ →L[𝕜] F₂) :
     map (f₂.comp f₁) (g₂.comp g₁) = (map f₂ g₂).comp (map f₁ g₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_zero_left (g : F₁ →L[𝕜] F₂) : map (0 : E₁ →L[𝕜] E₂) g = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_zero_right (f : E₁ →L[𝕜] E₂) : map f (0 : F₁ →L[𝕜] F₂) = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_add_left [ContinuousAdd E₂] (f₁ f₂ : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
     map (f₁ + f₂) g = map f₁ g + map f₂ g :=
   continuousLinearMap_ext fun _ _ ↦ by apply ext; simp [TensorProduct.add_tmul]
+
 @[simp] theorem map_add_right [ContinuousAdd F₂] (f : E₁ →L[𝕜] E₂) (g₁ g₂ : F₁ →L[𝕜] F₂) :
     map f (g₁ + g₂) = map f g₁ + map f g₂ :=
   continuousLinearMap_ext fun _ _ ↦ by apply ext; simp [TensorProduct.tmul_add]
+
 @[simp] theorem map_smul_left [ContinuousConstSMul 𝕜 E₂] (c : 𝕜) (f : E₁ →L[𝕜] E₂)
     (g : F₁ →L[𝕜] F₂) : map (c • f) g = c • map f g :=
   continuousLinearMap_ext fun _ _ ↦ by apply ext; simp [TensorProduct.smul_tmul']
+
 @[simp] theorem map_smul_right [ContinuousConstSMul 𝕜 F₂] (c : 𝕜) (f : E₁ →L[𝕜] E₂)
     (g : F₁ →L[𝕜] F₂) : map f (c • g) = c • map f g :=
   continuousLinearMap_ext fun _ _ ↦ by apply ext; simp
@@ -899,28 +919,37 @@ noncomputable def map (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
     map f g (u : CompletedProjectiveTensor 𝕜 E₁ F₁) =
       ((ProjectiveTensor.map f g u : ProjectiveTensor 𝕜 E₂ F₂) :
         CompletedProjectiveTensor 𝕜 E₂ F₂) := ContinuousLinearMap.completion_apply_coe _ u
+
 @[grind =] theorem map_tmul (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (x : E₁) (y : F₁) :
     map f g (tmul 𝕜 E₁ F₁ x y) = tmul 𝕜 E₂ F₂ (f x) (g y) := by simp [tmul_apply]
+
 @[simp] theorem map_id :
     map (ContinuousLinearMap.id 𝕜 E₁) (ContinuousLinearMap.id 𝕜 F₁) =
       ContinuousLinearMap.id 𝕜 (CompletedProjectiveTensor 𝕜 E₁ F₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 theorem map_comp (f₂ : E₂ →L[𝕜] E₃) (f₁ : E₁ →L[𝕜] E₂) (g₂ : F₂ →L[𝕜] F₃) (g₁ : F₁ →L[𝕜] F₂) :
     map (f₂.comp f₁) (g₂.comp g₁) = (map f₂ g₂).comp (map f₁ g₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_zero_left (g : F₁ →L[𝕜] F₂) : map (0 : E₁ →L[𝕜] E₂) g = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_zero_right (f : E₁ →L[𝕜] E₂) : map f (0 : F₁ →L[𝕜] F₂) = 0 :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_add_left [ContinuousAdd E₂] (f₁ f₂ : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
     map (f₁ + f₂) g = map f₁ g + map f₂ g :=
   continuousLinearMap_ext fun _ _ ↦ by simp [UniformSpace.Completion.coe_add]
+
 @[simp] theorem map_add_right [ContinuousAdd F₂] (f : E₁ →L[𝕜] E₂) (g₁ g₂ : F₁ →L[𝕜] F₂) :
     map f (g₁ + g₂) = map f g₁ + map f g₂ :=
   continuousLinearMap_ext fun _ _ ↦ by simp [UniformSpace.Completion.coe_add]
+
 @[simp] theorem map_smul_left [ContinuousConstSMul 𝕜 E₂] (c : 𝕜) (f : E₁ →L[𝕜] E₂)
     (g : F₁ →L[𝕜] F₂) : map (c • f) g = c • map f g :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 @[simp] theorem map_smul_right [ContinuousConstSMul 𝕜 F₂] (c : 𝕜) (f : E₁ →L[𝕜] E₂)
     (g : F₁ →L[𝕜] F₂) : map f (c • g) = c • map f g :=
   continuousLinearMap_ext fun _ _ ↦ by simp

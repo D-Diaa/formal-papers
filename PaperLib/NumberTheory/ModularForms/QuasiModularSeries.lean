@@ -59,8 +59,11 @@ open scoped DirectSum Manifold MatrixGroups ModularForm PowerSeries Topology
 /-! ### 1. Bernoulli–Eisenstein constants and renormalized Eisenstein $q$-series -/
 
 private lemma bernoulli_two : bernoulli 2 = 1 / 6 := by decide +kernel
+
 private lemma bernoulli_four : bernoulli 4 = -1 / 30 := by decide +kernel
+
 private lemma bernoulli_six : bernoulli 6 = 1 / 42 := by decide +kernel
+
 private lemma bernoulli_eight : bernoulli 8 = -1 / 30 := by decide +kernel
 
 private lemma bernoulli_two_mul_ne_zero {r : ℕ} (hr : r ≠ 0) : bernoulli (2 * r) ≠ 0 := by

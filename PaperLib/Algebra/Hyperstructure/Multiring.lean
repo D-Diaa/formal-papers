@@ -216,17 +216,23 @@ section DiamondChecks
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toAddCanonicalHypergroup =
       (inferInstance : AddCanonicalHypergroup R) := rfl
+
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toCommMonoidWithZero =
       (inferInstance : CommMonoidWithZero R) := rfl
+
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toZero = (inferInstance : Zero R) := rfl
+
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toOne = (inferInstance : One R) := rfl
+
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toMul = (inferInstance : Mul R) := rfl
+
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toNeg = (inferInstance : Neg R) := rfl
+
 example (R : Type*) [CommKrasnerHyperring R] :
     (CommKrasnerHyperring.toMultiring R).toHyperAdd = (inferInstance : HyperAdd R) := rfl
 end DiamondChecks
@@ -412,16 +418,21 @@ instance instSetLike : SetLike (Submultiring R) R where
 
 /-- `0` belongs to every submultiring. -/
 theorem zero_mem (S : Submultiring R) : (0 : R) ∈ S := S.zero_mem'
+
 /-- `1` belongs to every submultiring. -/
 theorem one_mem (S : Submultiring R) : (1 : R) ∈ S := S.one_mem'
+
 /-- Submultirings are closed under negation. -/
 theorem neg_mem (S : Submultiring R) {x : R} (hx : x ∈ S) : -x ∈ S := S.neg_mem' hx
+
 /-- Submultirings are closed under multiplication. -/
 theorem mul_mem (S : Submultiring R) {x y : R} (hx : x ∈ S) (hy : y ∈ S) : x * y ∈ S :=
   S.mul_mem' hx hy
+
 /-- Submultirings are closed under hyperaddition `HyperAdd.hadd`. -/
 theorem hadd_subset (S : Submultiring R) {x y : R} (hx : x ∈ S) (hy : y ∈ S) :
     HyperAdd.hadd x y ⊆ S := S.hadd_subset' hx hy
+
 /-- Elementwise hyperaddition closure in a submultiring. -/
 theorem mem_hadd_mem (S : Submultiring R) {x y z : R} (hx : x ∈ S) (hy : y ∈ S)
     (hz : z ∈ HyperAdd.hadd x y) : z ∈ S := S.hadd_subset hx hy hz
@@ -430,24 +441,32 @@ variable (S : Submultiring R)
 
 /-- Zero element on a submultiring `↥S`. -/
 instance instZero : Zero S := ⟨⟨0, S.zero_mem⟩⟩
+
 /-- Multiplicative identity on a submultiring `↥S`. -/
 instance instOne : One S := ⟨⟨1, S.one_mem⟩⟩
+
 /-- Additive negation on a submultiring `↥S`. -/
 instance instNeg : Neg S := ⟨fun x ↦ ⟨-x.1, S.neg_mem x.2⟩⟩
+
 /-- Multiplication on a submultiring `↥S`. -/
 instance instMul : Mul S := ⟨fun x y ↦ ⟨x.1 * y.1, S.mul_mem x.2 y.2⟩⟩
+
 /-- Induced hyperaddition on a submultiring `↥S`. -/
 instance instHyperAdd : HyperAdd S := ⟨fun x y ↦ {z : S | z.1 ∈ HyperAdd.hadd x.1 y.1}⟩
 
 /-- Coercion of `0 : S` to `R`. -/
 @[simp] theorem coe_zero {S : Submultiring R} : ((0 : S) : R) = 0 := rfl
+
 /-- Coercion of `1 : S` to `R`. -/
 @[simp] theorem coe_one {S : Submultiring R} : ((1 : S) : R) = 1 := rfl
+
 /-- Coercion of `-x` in `S` to `R`. -/
 @[simp, grind =] theorem coe_neg {S : Submultiring R} (x : S) : ((-x : S) : R) = -(x : R) := rfl
+
 /-- Coercion of `x * y` in `S` to `R`. -/
 @[simp, grind =] theorem coe_mul {S : Submultiring R} (x y : S) :
     ((x * y : S) : R) = (x : R) * (y : R) := rfl
+
 /-- Membership characterization for induced hyperaddition on `↥S`. -/
 @[simp, grind =] theorem mem_hadd_iff {S : Submultiring R} {x y z : S} :
     z ∈ HyperAdd.hadd x y ↔ (z : R) ∈ HyperAdd.hadd (x : R) (y : R) := Iff.rfl
@@ -463,6 +482,7 @@ def subtypeHom : KrasnerHom S R where
 
 /-- Evaluation of `Submultiring.subtypeHom` returns the underlying element in `R`. -/
 @[simp, grind =] theorem subtypeHom_apply (x : S) : S.subtypeHom x = x := rfl
+
 /-- `Submultiring.subtypeHom` preserves the multiplicative identity `1`. -/
 theorem subtypeHom_one : S.subtypeHom 1 = 1 := rfl
 
@@ -478,6 +498,7 @@ theorem pow_mem {x : R} (hx : x ∈ S) : ∀ n : ℕ, x ^ n ∈ S
 
 /-- Natural-number powers on a submultiring `↥S`. -/
 instance instPow : Pow S ℕ := ⟨fun x n ↦ ⟨x.1 ^ n, S.pow_mem x.2 n⟩⟩
+
 /-- Coercion of `x ^ n` in `S` to `R`. -/
 @[simp, grind =] theorem coe_pow {S : Submultiring R} (x : S) (n : ℕ) :
     ((x ^ n : S) : R) = (x : R) ^ n := rfl
@@ -1020,27 +1041,36 @@ namespace KrasnerTwo
 
 /-- Scalar zero on `KrasnerTwo`. -/
 instance instZero : Zero KrasnerTwo := ⟨.zero⟩
+
 /-- Multiplicative identity on `KrasnerTwo`. -/
 instance instOne : One KrasnerTwo := ⟨.one⟩
+
 /-- Self-inverse negation `-x = x` on `KrasnerTwo`. -/
 instance instNeg : Neg KrasnerTwo := ⟨fun x ↦ x⟩
+
 /-- Multiplicative inversion `x⁻¹ = x` on `KrasnerTwo`. -/
 instance instInv : Inv KrasnerTwo := ⟨fun x ↦ x⟩
+
 /-- Multiplication on `KrasnerTwo`. -/
 instance instMul : Mul KrasnerTwo :=
   ⟨fun x y ↦ match x, y with | .zero, _ | _, .zero => .zero | .one, .one => .one⟩
+
 /-- Division on `KrasnerTwo`. -/
 instance instDiv : Div KrasnerTwo := ⟨fun x y ↦ x * y⁻¹⟩
+
 /-- Hyperaddition on `KrasnerTwo` (`1 + 1 = {0, 1}`). -/
 instance instHyperAdd : HyperAdd KrasnerTwo where
   hadd x y := match x, y with | .zero, y => {y} | x, .zero => {x} | .one, .one => {.zero, .one}
+
 /-- `KrasnerTwo` is nontrivial (`0 ≠ 1`). -/
 instance instNontrivial : Nontrivial KrasnerTwo := ⟨⟨.zero, .one, by decide⟩⟩
 
 /-- Negation on `KrasnerTwo` is the identity map. -/
 @[simp, grind =] theorem neg_eq_self (x : KrasnerTwo) : -x = x := rfl
+
 /-- Inversion on `KrasnerTwo` is the identity map. -/
 @[simp, grind =] theorem inv_eq_self (x : KrasnerTwo) : x⁻¹ = x := rfl
+
 /-- Hyperaddition `1 + 1 = {0, 1}` in `KrasnerTwo`. -/
 @[simp, grind =] theorem hadd_one_one : HyperAdd.hadd (1 : KrasnerTwo) 1 = {0, 1} := rfl
 
@@ -1103,6 +1133,7 @@ def equivKrasnerQuotientRatTop : KrasnerEquiv KrasnerTwo (KrasnerQuotient (⊤ :
 
 /-- Evaluation of `KrasnerTwo.equivKrasnerQuotientRatTop` at `0`. -/
 @[simp, grind =] theorem equivKrasnerQuotientRatTop_zero : equivKrasnerQuotientRatTop 0 = 0 := rfl
+
 /-- Evaluation of `KrasnerTwo.equivKrasnerQuotientRatTop` at `1`. -/
 @[simp, grind =] theorem equivKrasnerQuotientRatTop_one : equivKrasnerQuotientRatTop 1 = 1 := rfl
 
@@ -1130,39 +1161,50 @@ namespace SignHyperfield
 
 /-- Scalar zero on `SignHyperfield`. -/
 instance instZero : Zero SignHyperfield := ⟨.zero⟩
+
 /-- Multiplicative identity on `SignHyperfield`. -/
 instance instOne : One SignHyperfield := ⟨.one⟩
+
 /-- Sign negation on `SignHyperfield`. -/
 instance instNeg : Neg SignHyperfield :=
   ⟨fun x ↦ match x with | .negOne => .one | .zero => .zero | .one => .negOne⟩
+
 /-- Multiplicative inversion `x⁻¹ = x` on `SignHyperfield`. -/
 instance instInv : Inv SignHyperfield := ⟨fun x ↦ x⟩
+
 /-- Sign multiplication on `SignHyperfield`. -/
 instance instMul : Mul SignHyperfield :=
   ⟨fun x y ↦ match x, y with
     | .zero, _ | _, .zero => .zero
     | .one, y => y | x, .one => x | .negOne, .negOne => .one⟩
+
 /-- Division on `SignHyperfield`. -/
 instance instDiv : Div SignHyperfield := ⟨fun x y ↦ x * y⁻¹⟩
+
 /-- Sign hyperaddition on `SignHyperfield`. -/
 instance instHyperAdd : HyperAdd SignHyperfield where
   hadd x y := match x, y with
     | .zero, y => {y} | x, .zero => {x}
     | .one, .one => {.one} | .negOne, .negOne => {.negOne}
     | .one, .negOne | .negOne, .one => {.negOne, .zero, .one}
+
 /-- `SignHyperfield` is nontrivial (`0 ≠ 1`). -/
 instance instNontrivial : Nontrivial SignHyperfield := ⟨⟨.zero, .one, by decide⟩⟩
 
 /-- Inversion on `SignHyperfield` is the identity map. -/
 @[simp, grind =] theorem inv_eq_self (x : SignHyperfield) : x⁻¹ = x := rfl
+
 /-- Hyperaddition `1 + 1 = {1}` in `SignHyperfield`. -/
 @[simp, grind =] theorem hadd_one_one : HyperAdd.hadd (1 : SignHyperfield) 1 = {1} := rfl
+
 /-- Hyperaddition `(-1) + (-1) = {-1}` in `SignHyperfield`. -/
 @[simp, grind =] theorem hadd_negOne_negOne :
     HyperAdd.hadd (-1 : SignHyperfield) (-1) = {-1} := rfl
+
 /-- Hyperaddition `1 + (-1) = {-1, 0, 1}` in `SignHyperfield`. -/
 @[simp, grind =] theorem hadd_one_negOne :
     HyperAdd.hadd (1 : SignHyperfield) (-1) = {-1, 0, 1} := rfl
+
 /-- Hyperaddition `(-1) + 1 = {-1, 0, 1}` in `SignHyperfield`. -/
 @[simp, grind =] theorem hadd_negOne_one :
     HyperAdd.hadd (-1 : SignHyperfield) 1 = {-1, 0, 1} := rfl
@@ -1252,37 +1294,47 @@ namespace TriHyperMultiring
 
 /-- Scalar zero on `TriHyperMultiring`. -/
 instance instZero : Zero TriHyperMultiring := ⟨.zero⟩
+
 /-- Multiplicative identity on `TriHyperMultiring`. -/
 instance instOne : One TriHyperMultiring := ⟨.one⟩
+
 /-- Self-inverse negation `-x = x` on `TriHyperMultiring`. -/
 instance instNeg : Neg TriHyperMultiring := ⟨fun x ↦ x⟩
+
 /-- Multiplication on `TriHyperMultiring` (`a * a = a`). -/
 instance instMul : Mul TriHyperMultiring :=
   ⟨fun x y ↦ match x, y with
     | .zero, _ | _, .zero => .zero | .one, y => y | x, .one => x | .a, .a => .a⟩
+
 /-- Hyperaddition on `TriHyperMultiring`. -/
 instance instHyperAdd : HyperAdd TriHyperMultiring where
   hadd x y := match x, y with
     | .zero, y => {y} | x, .zero => {x}
     | .one, .one => {.zero, .one} | .one, .a | .a, .one => {.a}
     | .a, .a => {.zero, .one, .a}
+
 /-- `TriHyperMultiring` is nontrivial (`0 ≠ 1`). -/
 instance instNontrivial : Nontrivial TriHyperMultiring := ⟨⟨.zero, .one, by decide⟩⟩
 
 /-- Negation on `TriHyperMultiring` is the identity map. -/
 @[simp, grind =] theorem neg_eq_self (x : TriHyperMultiring) : -x = x := rfl
+
 /-- Idempotence `a * a = a` in `TriHyperMultiring`. -/
 @[simp, grind =] theorem mul_a_a :
     TriHyperMultiring.a * TriHyperMultiring.a = TriHyperMultiring.a := rfl
+
 /-- Hyperaddition `1 + 1 = {0, 1}` in `TriHyperMultiring`. -/
 @[simp, grind =] theorem hadd_one_one :
     HyperAdd.hadd (1 : TriHyperMultiring) 1 = {0, 1} := rfl
+
 /-- Hyperaddition `1 + a = {a}` in `TriHyperMultiring`. -/
 @[simp, grind =] theorem hadd_one_a :
     HyperAdd.hadd (1 : TriHyperMultiring) TriHyperMultiring.a = {TriHyperMultiring.a} := rfl
+
 /-- Hyperaddition `a + 1 = {a}` in `TriHyperMultiring`. -/
 @[simp, grind =] theorem hadd_a_one :
     HyperAdd.hadd TriHyperMultiring.a (1 : TriHyperMultiring) = {TriHyperMultiring.a} := rfl
+
 /-- Hyperaddition `a + a = {0, 1, a}` in `TriHyperMultiring`. -/
 @[simp, grind =] theorem hadd_a_a :
     HyperAdd.hadd TriHyperMultiring.a TriHyperMultiring.a = {0, 1, TriHyperMultiring.a} := rfl

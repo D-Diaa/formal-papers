@@ -52,7 +52,9 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace NNReal
 namespace MeasureTheory
 
 private abbrev Plane2B := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Space3B := WithLp 2 (ℝ × Plane2B)
+
 private abbrev euclid3Split := TauCeti.PDE.euclideanSplitEquiv (by decide : 0 < 3)
 
 /-! ### Single-chart lifting and frontier trace identification -/

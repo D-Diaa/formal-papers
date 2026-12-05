@@ -524,9 +524,11 @@ theorem curvePolyTensionWithin_const (x : M) (r : ℕ) (s : Set ℝ) (t : ℝ) :
 @[simp] theorem curvePolyTension_const (x : M) (r : ℕ) (t : ℝ) :
     curvePolyTension I cov (fun _ : ℝ ↦ x) r t = 0 :=
   curvePolyTensionWithin_const I cov x r Set.univ t
+
 @[simp] theorem curveTritensionWithin_const (x : M) (s : Set ℝ) (t : ℝ) :
     curveTritensionWithin I cov (fun _ : ℝ ↦ x) s t = 0 :=
   curvePolyTensionWithin_const I cov x 3 s t
+
 @[simp] theorem curveTritension_const (x : M) (t : ℝ) :
     curveTritension I cov (fun _ : ℝ ↦ x) t = 0 :=
   curvePolyTension_const I cov x 3 t
@@ -663,13 +665,17 @@ def IsProperTriharmonicCurve (γ : ℝ → M) : Prop :=
 theorem isPolyharmonicCurveWithin_def (γ : ℝ → M) (r : ℕ) (s : Set ℝ) :
     IsPolyharmonicCurveWithin I cov γ r s ↔
       ∀ t ∈ s, curvePolyTensionWithin I cov γ r s t = 0 := Iff.rfl
+
 @[simp, grind =] theorem isPolyharmonicCurveWithin_iff (γ : ℝ → M) (r : ℕ) (s : Set ℝ) :
     IsPolyharmonicCurveWithin I cov γ r s ↔
       ∀ t ∈ s, curvePolyTensionWithin I cov γ r s t = 0 := Iff.rfl
+
 theorem isPolyharmonicCurveWithin_univ (γ : ℝ → M) (r : ℕ) :
     IsPolyharmonicCurveWithin I cov γ r Set.univ ↔ IsPolyharmonicCurve I cov γ r := Iff.rfl
+
 theorem isPolyharmonicCurve_def (γ : ℝ → M) (r : ℕ) :
     IsPolyharmonicCurve I cov γ r ↔ IsPolyharmonicCurveWithin I cov γ r Set.univ := Iff.rfl
+
 @[simp, grind =] theorem isPolyharmonicCurve_iff (γ : ℝ → M) (r : ℕ) :
     IsPolyharmonicCurve I cov γ r ↔ ∀ t : ℝ, curvePolyTension I cov γ r t = 0 := by
   simp [IsPolyharmonicCurve]
@@ -677,15 +683,19 @@ theorem isPolyharmonicCurve_def (γ : ℝ → M) (r : ℕ) :
 theorem isProperPolyharmonicCurveWithin_def (γ : ℝ → M) (r : ℕ) (s : Set ℝ) :
     IsProperPolyharmonicCurveWithin I cov γ r s ↔
       IsPolyharmonicCurveWithin I cov γ r s ∧ ¬ IsHarmonicCurveWithin I cov γ s := Iff.rfl
+
 @[grind =] theorem isProperPolyharmonicCurveWithin_iff (γ : ℝ → M) (r : ℕ) (s : Set ℝ) :
     IsProperPolyharmonicCurveWithin I cov γ r s ↔
       IsPolyharmonicCurveWithin I cov γ r s ∧ ¬ IsHarmonicCurveWithin I cov γ s := Iff.rfl
+
 theorem isProperPolyharmonicCurve_def (γ : ℝ → M) (r : ℕ) :
     IsProperPolyharmonicCurve I cov γ r ↔
       IsPolyharmonicCurve I cov γ r ∧ ¬ IsHarmonicCurve I cov γ := Iff.rfl
+
 @[grind =] theorem isProperPolyharmonicCurve_iff (γ : ℝ → M) (r : ℕ) :
     IsProperPolyharmonicCurve I cov γ r ↔
       IsPolyharmonicCurve I cov γ r ∧ ¬ IsHarmonicCurve I cov γ := Iff.rfl
+
 theorem isProperPolyharmonicCurveWithin_univ (γ : ℝ → M) (r : ℕ) :
     IsProperPolyharmonicCurveWithin I cov γ r Set.univ ↔
       IsProperPolyharmonicCurve I cov γ r := by
@@ -695,13 +705,17 @@ theorem isProperPolyharmonicCurveWithin_univ (γ : ℝ → M) (r : ℕ) :
 theorem isTriharmonicCurveWithin_def (γ : ℝ → M) (s : Set ℝ) :
     IsTriharmonicCurveWithin I cov γ s ↔
       ∀ t ∈ s, curveTritensionWithin I cov γ s t = 0 := Iff.rfl
+
 @[simp, grind =] theorem isTriharmonicCurveWithin_iff (γ : ℝ → M) (s : Set ℝ) :
     IsTriharmonicCurveWithin I cov γ s ↔
       ∀ t ∈ s, curveTritensionWithin I cov γ s t = 0 := Iff.rfl
+
 theorem isTriharmonicCurveWithin_univ (γ : ℝ → M) :
     IsTriharmonicCurveWithin I cov γ Set.univ ↔ IsTriharmonicCurve I cov γ := Iff.rfl
+
 theorem isTriharmonicCurve_def (γ : ℝ → M) :
     IsTriharmonicCurve I cov γ ↔ IsTriharmonicCurveWithin I cov γ Set.univ := Iff.rfl
+
 @[simp, grind =] theorem isTriharmonicCurve_iff (γ : ℝ → M) :
     IsTriharmonicCurve I cov γ ↔ ∀ t : ℝ, curveTritension I cov γ t = 0 := by
   simp [IsTriharmonicCurve]
@@ -709,15 +723,19 @@ theorem isTriharmonicCurve_def (γ : ℝ → M) :
 theorem isProperTriharmonicCurveWithin_def (γ : ℝ → M) (s : Set ℝ) :
     IsProperTriharmonicCurveWithin I cov γ s ↔
       IsTriharmonicCurveWithin I cov γ s ∧ ¬ IsHarmonicCurveWithin I cov γ s := Iff.rfl
+
 @[grind =] theorem isProperTriharmonicCurveWithin_iff (γ : ℝ → M) (s : Set ℝ) :
     IsProperTriharmonicCurveWithin I cov γ s ↔
       IsTriharmonicCurveWithin I cov γ s ∧ ¬ IsHarmonicCurveWithin I cov γ s := Iff.rfl
+
 theorem isProperTriharmonicCurve_def (γ : ℝ → M) :
     IsProperTriharmonicCurve I cov γ ↔
       IsTriharmonicCurve I cov γ ∧ ¬ IsHarmonicCurve I cov γ := Iff.rfl
+
 @[grind =] theorem isProperTriharmonicCurve_iff (γ : ℝ → M) :
     IsProperTriharmonicCurve I cov γ ↔
       IsTriharmonicCurve I cov γ ∧ ¬ IsHarmonicCurve I cov γ := Iff.rfl
+
 theorem isProperTriharmonicCurveWithin_univ (γ : ℝ → M) :
     IsProperTriharmonicCurveWithin I cov γ Set.univ ↔ IsProperTriharmonicCurve I cov γ := by
   rw [isProperTriharmonicCurveWithin_def, isProperTriharmonicCurve_def,
@@ -728,6 +746,7 @@ theorem isProperTriharmonicCurveWithin_univ (γ : ℝ → M) :
 /-- Order `r = 0` polyharmonicity within `s` holds trivially by the zero-order guard. -/
 theorem isPolyharmonicCurveWithin_zero (γ : ℝ → M) (s : Set ℝ) :
     IsPolyharmonicCurveWithin I cov γ 0 s := by simp
+
 /-- Order `r = 0` polyharmonicity on `ℝ` holds trivially by the zero-order guard. -/
 theorem isPolyharmonicCurve_zero (γ : ℝ → M) : IsPolyharmonicCurve I cov γ 0 := by simp
 

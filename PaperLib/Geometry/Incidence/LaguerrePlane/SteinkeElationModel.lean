@@ -151,14 +151,19 @@ lemma miquelianTangentBasis_def (l₀ : Option F) :
 
 @[simp, grind =] lemma miquelianTangentBasis_none_zero :
     miquelianTangentBasis (F := F) none 0 = 0 := rfl
+
 @[simp, grind =] lemma miquelianTangentBasis_none_one :
     miquelianTangentBasis (F := F) none 1 = 0 := rfl
+
 @[simp, grind =] lemma miquelianTangentBasis_none_two :
     miquelianTangentBasis (F := F) none 2 = 1 := rfl
+
 @[simp, grind =] lemma miquelianTangentBasis_some_zero (x₀ : F) :
     miquelianTangentBasis (some x₀) 0 = 1 := rfl
+
 @[simp, grind =] lemma miquelianTangentBasis_some_one (x₀ : F) :
     miquelianTangentBasis (some x₀) 1 = -2 * x₀ := rfl
+
 @[simp, grind =] lemma miquelianTangentBasis_some_two (x₀ : F) :
     miquelianTangentBasis (some x₀) 2 = x₀ ^ 2 := rfl
 

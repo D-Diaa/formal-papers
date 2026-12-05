@@ -615,6 +615,7 @@ instance instFunLike : FunLike (BernsteinSpace α) ℂ ℂ where
   coe_injective φ ψ h := by cases φ; cases ψ; congr
 
 @[simp] theorem toFun_eq_coe (φ : BernsteinSpace α) : φ.toFun = ⇑φ := by rfl
+
 @[simp] theorem coe_mk (f : ℂ → ℂ) (h₁ : IsExponentialTypeLE α f)
     (h₂ : BddAbove (Set.range fun x : ℝ ↦ ‖f (x : ℂ)‖)) :
     ⇑(⟨f, h₁, h₂⟩ : BernsteinSpace α) = f := by rfl
@@ -649,6 +650,7 @@ instance instZero : Zero (BernsteinSpace α) where
     ⟨0, by rintro _ ⟨x, rfl⟩; simp⟩⟩
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : BernsteinSpace α) = 0 := by rfl
+
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : BernsteinSpace α) z = 0 := by rfl
 
 /-- Addition on `BernsteinSpace α`. -/
@@ -691,14 +693,21 @@ instance instNSMul : SMul ℕ (BernsteinSpace α) where smul n φ := (n : ℂ) �
 instance instZSMul : SMul ℤ (BernsteinSpace α) where smul n φ := (n : ℂ) • φ
 
 @[simp, grind =] theorem coe_add (φ ψ : BernsteinSpace α) : ⇑(φ + ψ) = ⇑φ + ⇑ψ := by rfl
+
 @[simp, grind =] theorem add_apply (φ ψ : BernsteinSpace α) (z : ℂ) :
     (φ + ψ) z = φ z + ψ z := by rfl
+
 @[simp, grind =] theorem coe_neg (φ : BernsteinSpace α) : ⇑(-φ) = -⇑φ := by rfl
+
 @[simp, grind =] theorem neg_apply (φ : BernsteinSpace α) (z : ℂ) : (-φ) z = -φ z := by rfl
+
 @[simp, grind =] theorem coe_sub (φ ψ : BernsteinSpace α) : ⇑(φ - ψ) = ⇑φ - ⇑ψ := by rfl
+
 @[simp, grind =] theorem sub_apply (φ ψ : BernsteinSpace α) (z : ℂ) :
     (φ - ψ) z = φ z - ψ z := by rfl
+
 @[simp, grind =] theorem coe_smul (c : ℂ) (φ : BernsteinSpace α) : ⇑(c • φ) = c • ⇑φ := by rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (φ : BernsteinSpace α) (z : ℂ) :
     (c • φ) z = c * φ z := by rfl
 

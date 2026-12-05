@@ -616,6 +616,7 @@ theorem idealRpowApprox_le_rpow_smul {e : E} (he : 0 ≤ e) {x : E} {r q : ℝ}
 /-- Positive real power `x ^ q` (`q > 0`) on the positive cone of `principalOrderIdeal e`. -/
 noncomputable def idealRpow (e x : E) (q : ℝ) : E :=
   latticeSup (Set.range (idealRpowApprox e x q))
+
 /-- `idealRpow e x q` is the least upper bound of `{idealRpowApprox e x q n | n : ℕ}` whenever
 `0 ≤ e`, `0 ≤ x`, `x ∈ principalOrderIdeal e`, and `0 < q`. -/
 theorem isLUB_idealRpow {e : E} (he : 0 ≤ e) {x : E} (hx0 : 0 ≤ x)
@@ -626,11 +627,13 @@ theorem isLUB_idealRpow {e : E} (he : 0 ≤ e) {x : E} (hx0 : 0 ≤ x)
   have hbdd : BddAbove (Set.range (idealRpowApprox e x q)) :=
     ⟨(r ^ q) • e, by rintro _ ⟨n, rfl⟩; exact idealRpowApprox_le_rpow_smul he hr hq hxr n⟩
   exact isLUB_latticeSup (IsDedekindComplete.exists_isLUB (Set.range_nonempty _) hbdd)
+
 /-- `idealRpow e x q` is nonnegative when `0 ≤ e`, `0 ≤ x ∈ principalOrderIdeal e`, `0 < q`. -/
 theorem idealRpow_nonneg {e : E} (he : 0 ≤ e) {x : E} (hx0 : 0 ≤ x)
     (hxI : x ∈ principalOrderIdeal e) {q : ℝ} (hq : 0 < q) :
     0 ≤ idealRpow e x q :=
   (idealRpowApprox_nonneg he x hq.le 0).trans ((isLUB_idealRpow he hx0 hxI hq).1 ⟨0, rfl⟩)
+
 /-- Upper bound `idealRpow e x q ≤ (r ^ q) • e` whenever `0 ≤ x ≤ r • e` (`0 ≤ r`, `0 < q`). -/
 theorem idealRpow_le_rpow_smul {e : E} (he : 0 ≤ e) {x : E} (hx0 : 0 ≤ x)
     {r q : ℝ} (hr : 0 ≤ r) (hq : 0 < q) (hxr : x ≤ r • e) :
@@ -640,6 +643,7 @@ theorem idealRpow_le_rpow_smul {e : E} (he : 0 ≤ e) {x : E} (hx0 : 0 ≤ x)
   refine (isLUB_idealRpow he hx0 hxI hq).2 ?_
   rintro _ ⟨n, rfl⟩
   exact idealRpowApprox_le_rpow_smul he hr hq hxr n
+
 /-- `idealRpow e x q ∈ principalOrderIdeal e` when `0 ≤ x ∈ principalOrderIdeal e`, `0 < q`. -/
 theorem idealRpow_mem_principalOrderIdeal {e : E} (he : 0 ≤ e) {x : E} (hx0 : 0 ≤ x)
     (hxI : x ∈ principalOrderIdeal e) {q : ℝ} (hq : 0 < q) :

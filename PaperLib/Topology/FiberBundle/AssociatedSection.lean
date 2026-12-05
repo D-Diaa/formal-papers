@@ -937,183 +937,259 @@ namespace TauCeti.AssociatedBundle
 
 @[reducible] alias IsFrameEquivariant :=
   Bundle.AssociatedBundle.IsFrameEquivariant
+
 alias isFrameEquivariant_def :=
   Bundle.AssociatedBundle.isFrameEquivariant_def
+
 alias isFrameEquivariant_iff :=
   Bundle.AssociatedBundle.isFrameEquivariant_iff
+
 alias IsFrameEquivariant.apply_smul :=
   Bundle.AssociatedBundle.IsFrameEquivariant.apply_smul
+
 alias IsFrameEquivariant.smul_apply_smul :=
   Bundle.AssociatedBundle.IsFrameEquivariant.smul_apply_smul
+
 alias isFrameEquivariant_iff_smul_eq :=
   Bundle.AssociatedBundle.isFrameEquivariant_iff_smul_eq
+
 alias IsFrameEquivariant.apply_op_smul :=
   Bundle.AssociatedBundle.IsFrameEquivariant.apply_op_smul
+
 alias isFrameEquivariant_iff_op_smul :=
   Bundle.AssociatedBundle.isFrameEquivariant_iff_op_smul
+
 alias IsFrameEquivariant.congr :=
   Bundle.AssociatedBundle.IsFrameEquivariant.congr
+
 alias isFrameEquivariant_congr :=
   Bundle.AssociatedBundle.isFrameEquivariant_congr
+
 alias isFrameEquivariant_const_of_mem_fixedPoints :=
   Bundle.AssociatedBundle.isFrameEquivariant_const_of_mem_fixedPoints
+
 alias isFrameEquivariant_const_iff :=
   Bundle.AssociatedBundle.isFrameEquivariant_const_iff
+
 alias IsFrameEquivariant.comp_mulActionHom :=
   Bundle.AssociatedBundle.IsFrameEquivariant.comp_mulActionHom
+
 alias isFrameEquivariant_comp_of_injective :=
   Bundle.AssociatedBundle.isFrameEquivariant_comp_of_injective
+
 alias IsFrameEquivariant.comp_pullbackLift :=
   Bundle.AssociatedBundle.IsFrameEquivariant.comp_pullbackLift
+
 alias IsFrameEquivariant.comp_equivariantFiberMap :=
   Bundle.AssociatedBundle.IsFrameEquivariant.comp_equivariantFiberMap
+
 alias isFrameEquivariant_prodMk_iff :=
   Bundle.AssociatedBundle.isFrameEquivariant_prodMk_iff
+
 alias IsFrameEquivariant.apply_eq_division_smul :=
   Bundle.AssociatedBundle.IsFrameEquivariant.apply_eq_division_smul
 
 @[reducible] alias toEquivariant :=
   Bundle.AssociatedBundle.toEquivariant
+
 alias toEquivariant_def :=
   Bundle.AssociatedBundle.toEquivariant_def
+
 alias mk_toEquivariant :=
   Bundle.AssociatedBundle.mk_toEquivariant
+
 alias toEquivariant_eq_iff :=
   Bundle.AssociatedBundle.toEquivariant_eq_iff
+
 alias existsUnique_mk_eq :=
   Bundle.AssociatedBundle.existsUnique_mk_eq
+
 alias toEquivariant_of_eq_mk :=
   Bundle.AssociatedBundle.toEquivariant_of_eq_mk
+
 alias toEquivariant_mk :=
   Bundle.AssociatedBundle.toEquivariant_mk
+
 alias toEquivariant_smul :=
   Bundle.AssociatedBundle.toEquivariant_smul
+
 alias isFrameEquivariant_toEquivariant :=
   Bundle.AssociatedBundle.isFrameEquivariant_toEquivariant
+
 alias toEquivariant_injective :=
   Bundle.AssociatedBundle.toEquivariant_injective
 
 @[reducible] alias ofEquivariant :=
   Bundle.AssociatedBundle.ofEquivariant
+
 alias ofEquivariant_def :=
   Bundle.AssociatedBundle.ofEquivariant_def
+
 alias ofEquivariant_eq_mk :=
   Bundle.AssociatedBundle.ofEquivariant_eq_mk
+
 alias toEquivariant_ofEquivariant :=
   Bundle.AssociatedBundle.toEquivariant_ofEquivariant
+
 alias ofEquivariant_toEquivariant :=
   Bundle.AssociatedBundle.ofEquivariant_toEquivariant
 
 @[reducible] alias sectionEquivFrameEquivariant :=
   Bundle.AssociatedBundle.sectionEquivFrameEquivariant
+
 alias sectionEquivFrameEquivariant_def :=
   Bundle.AssociatedBundle.sectionEquivFrameEquivariant_def
+
 alias sectionEquivFrameEquivariant_apply :=
   Bundle.AssociatedBundle.sectionEquivFrameEquivariant_apply
+
 alias sectionEquivFrameEquivariant_symm_apply :=
   Bundle.AssociatedBundle.sectionEquivFrameEquivariant_symm_apply
+
 alias continuous_totalSpaceMk_ofEquivariant :=
   Bundle.AssociatedBundle.continuous_totalSpaceMk_ofEquivariant
+
 alias continuous_toEquivariant :=
   Bundle.AssociatedBundle.continuous_toEquivariant
+
 alias continuous_section_iff_continuous_toEquivariant :=
   Bundle.AssociatedBundle.continuous_section_iff_continuous_toEquivariant
+
 alias continuous_ofEquivariant_iff :=
   Bundle.AssociatedBundle.continuous_ofEquivariant_iff
 
 @[reducible] alias contSectionEquivFrameEquivariant :=
   Bundle.AssociatedBundle.contSectionEquivFrameEquivariant
+
 alias contSectionEquivFrameEquivariant_def :=
   Bundle.AssociatedBundle.contSectionEquivFrameEquivariant_def
+
 alias contSectionEquivFrameEquivariant_apply :=
   Bundle.AssociatedBundle.contSectionEquivFrameEquivariant_apply
+
 alias contSectionEquivFrameEquivariant_symm_apply :=
   Bundle.AssociatedBundle.contSectionEquivFrameEquivariant_symm_apply
 
 alias toEquivariant_map :=
   Bundle.AssociatedBundle.toEquivariant_map
+
 alias ofEquivariant_comp_mulActionHom :=
   Bundle.AssociatedBundle.ofEquivariant_comp_mulActionHom
+
 @[reducible] alias mapContSection :=
   Bundle.AssociatedBundle.mapContSection
+
 alias mapContSection_apply :=
   Bundle.AssociatedBundle.mapContSection_apply
+
 alias contSectionEquivFrameEquivariant_mapContSection :=
   Bundle.AssociatedBundle.contSectionEquivFrameEquivariant_mapContSection
 
 alias toEquivariant_pullback :=
   Bundle.AssociatedBundle.toEquivariant_pullback
+
 alias ofEquivariant_comp_pullbackLift :=
   Bundle.AssociatedBundle.ofEquivariant_comp_pullbackLift
+
 @[reducible] alias pullbackContSection :=
   Bundle.AssociatedBundle.pullbackContSection
+
 alias pullbackContSection_apply :=
   Bundle.AssociatedBundle.pullbackContSection_apply
+
 alias contSectionEquivFrameEquivariant_pullbackContSection :=
   Bundle.AssociatedBundle.contSectionEquivFrameEquivariant_pullbackContSection
 
 @[reducible] alias trivialPrincipalHomeomorph :=
   Bundle.AssociatedBundle.trivialPrincipalHomeomorph
+
 alias trivialPrincipalHomeomorph_fst :=
   Bundle.AssociatedBundle.trivialPrincipalHomeomorph_fst
+
 alias trivialPrincipalHomeomorph_mk :=
   Bundle.AssociatedBundle.trivialPrincipalHomeomorph_mk
+
 alias trivialPrincipalHomeomorph_symm_apply :=
   Bundle.AssociatedBundle.trivialPrincipalHomeomorph_symm_apply
+
 @[reducible] alias trivialContSectionEquiv :=
   Bundle.AssociatedBundle.trivialContSectionEquiv
+
 alias trivialContSectionEquiv_apply :=
   Bundle.AssociatedBundle.trivialContSectionEquiv_apply
+
 alias trivialContSectionEquiv_symm_apply :=
   Bundle.AssociatedBundle.trivialContSectionEquiv_symm_apply
+
 @[reducible] alias trivialFrameEquivariantEquiv :=
   Bundle.AssociatedBundle.trivialFrameEquivariantEquiv
+
 alias trivialFrameEquivariantEquiv_apply :=
   Bundle.AssociatedBundle.trivialFrameEquivariantEquiv_apply
+
 alias trivialFrameEquivariantEquiv_symm_apply :=
   Bundle.AssociatedBundle.trivialFrameEquivariantEquiv_symm_apply
+
 alias trivialFrameEquivariantEquiv_comp_contSectionEquiv :=
   Bundle.AssociatedBundle.trivialFrameEquivariantEquiv_comp_contSectionEquiv
 
 @[reducible] alias prodEquiv :=
   Bundle.AssociatedBundle.prodEquiv
+
 alias prodEquiv_apply :=
   Bundle.AssociatedBundle.prodEquiv_apply
+
 alias prodEquiv_mk :=
   Bundle.AssociatedBundle.prodEquiv_mk
+
 alias prodEquiv_symm_mk :=
   Bundle.AssociatedBundle.prodEquiv_symm_mk
+
 @[reducible] alias prodHomeomorph :=
   Bundle.AssociatedBundle.prodHomeomorph
+
 alias prodHomeomorph_apply :=
   Bundle.AssociatedBundle.prodHomeomorph_apply
+
 alias prodHomeomorph_symm_apply :=
   Bundle.AssociatedBundle.prodHomeomorph_symm_apply
+
 alias prodHomeomorph_proj :=
   Bundle.AssociatedBundle.prodHomeomorph_proj
+
 alias prodHomeomorph_mk :=
   Bundle.AssociatedBundle.prodHomeomorph_mk
+
 alias prodHomeomorph_symm_proj :=
   Bundle.AssociatedBundle.prodHomeomorph_symm_proj
+
 alias prodHomeomorph_symm_mk :=
   Bundle.AssociatedBundle.prodHomeomorph_symm_mk
+
 alias toEquivariant_prodEquiv_symm :=
   Bundle.AssociatedBundle.toEquivariant_prodEquiv_symm
+
 @[reducible] alias prodContSectionEquiv :=
   Bundle.AssociatedBundle.prodContSectionEquiv
+
 alias prodContSectionEquiv_fst_apply :=
   Bundle.AssociatedBundle.prodContSectionEquiv_fst_apply
+
 alias prodContSectionEquiv_snd_apply :=
   Bundle.AssociatedBundle.prodContSectionEquiv_snd_apply
+
 alias prodContSectionEquiv_symm_apply :=
   Bundle.AssociatedBundle.prodContSectionEquiv_symm_apply
 
 @[reducible] alias frameEquivariantProdEquiv :=
   Bundle.AssociatedBundle.frameEquivariantProdEquiv
+
 alias frameEquivariantProdEquiv_fst_apply :=
   Bundle.AssociatedBundle.frameEquivariantProdEquiv_fst_apply
+
 alias frameEquivariantProdEquiv_snd_apply :=
   Bundle.AssociatedBundle.frameEquivariantProdEquiv_snd_apply
+
 alias frameEquivariantProdEquiv_symm_apply :=
   Bundle.AssociatedBundle.frameEquivariantProdEquiv_symm_apply
 

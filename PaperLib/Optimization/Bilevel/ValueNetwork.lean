@@ -71,17 +71,22 @@ variable {V : Type*} {Hom : V → V → Type*} {ι : Type*}
 /-- Value of a `root`–`sink` walk `p` measured by `N.arcLen`. -/
 def pathValue (N : ValueNetwork Hom ι) (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) : ℝ :=
   walkLength N.arcLen p
+
 lemma pathValue_def (N : ValueNetwork Hom ι) (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) :
     N.pathValue p = walkLength N.arcLen p := rfl
+
 @[simp, grind =] lemma pathValue_eq_walkLength (N : ValueNetwork Hom ι)
     (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) : N.pathValue p = walkLength N.arcLen p := rfl
+
 /-- Predicate asserting that every `root`–`sink` walk traverses a unique leader arc per `j : ι`. -/
 def HasUniqueCoordArc (N : ValueNetwork Hom ι) : Prop :=
   ∀ (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) (j : ι),
     ∃! a : Arc Hom, a ∈ p.arrows ∧ N.isLeader a = true ∧ N.arcIdx a = j
+
 lemma hasUniqueCoordArc_def (N : ValueNetwork Hom ι) :
     N.HasUniqueCoordArc = (∀ (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) (j : ι),
       ∃! a : Arc Hom, a ∈ p.arrows ∧ N.isLeader a = true ∧ N.arcIdx a = j) := rfl
+
 @[simp, grind =] lemma hasUniqueCoordArc_iff (N : ValueNetwork Hom ι) :
     N.HasUniqueCoordArc ↔ ∀ (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) (j : ι),
       ∃! a : Arc Hom, a ∈ p.arrows ∧ N.isLeader a = true ∧ N.arcIdx a = j := Iff.rfl
@@ -91,10 +96,13 @@ section FlowEval
 variable {V : Type*} {Hom : V → V → Type*} {ι : Type*} [Fintype V] [∀ u v, Fintype (Hom u v)]
 /-- Scalar value `N.arcLen ⬝ᵥ w` evaluated by an arc flow `w`. -/
 def flowValue (N : ValueNetwork Hom ι) (w : Arc Hom → ℝ) : ℝ := N.arcLen ⬝ᵥ w
+
 lemma flowValue_def (N : ValueNetwork Hom ι) (w : Arc Hom → ℝ) :
     N.flowValue w = N.arcLen ⬝ᵥ w := rfl
+
 @[simp, grind =] lemma flowValue_apply (N : ValueNetwork Hom ι) (w : Arc Hom → ℝ) :
     N.flowValue w = N.arcLen ⬝ᵥ w := rfl
+
 /-- Evaluating `flowValue` on the indicator of a `root`–`sink` walk recovers `pathValue`. -/
 theorem flowValue_walkIndicator [DecidableEq V] [∀ u v, DecidableEq (Hom u v)]
     (N : ValueNetwork Hom ι) (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) :
@@ -105,17 +113,22 @@ variable [DecidableEq ι]
 /-- Leader vector encoded by an arc flow `w` via weighted summation over leader arcs. -/
 def flowLeaderVec (N : ValueNetwork Hom ι) (w : Arc Hom → ℝ) (j : ι) : ℝ :=
   ∑ a : Arc Hom, if N.isLeader a = true ∧ N.arcIdx a = j then N.arcVal a * w a else 0
+
 lemma flowLeaderVec_def (N : ValueNetwork Hom ι) (w : Arc Hom → ℝ) (j : ι) :
     N.flowLeaderVec w j =
       ∑ a : Arc Hom, if N.isLeader a = true ∧ N.arcIdx a = j then N.arcVal a * w a else 0 := rfl
+
 @[simp, grind =] lemma flowLeaderVec_apply (N : ValueNetwork Hom ι) (w : Arc Hom → ℝ) (j : ι) :
     N.flowLeaderVec w j =
       ∑ a : Arc Hom, if N.isLeader a = true ∧ N.arcIdx a = j then N.arcVal a * w a else 0 := rfl
+
 @[simp] lemma flowLeaderVec_zero (N : ValueNetwork Hom ι) : N.flowLeaderVec 0 = 0 := by ext j; simp
+
 @[simp] lemma flowLeaderVec_add (N : ValueNetwork Hom ι) (w₁ w₂ : Arc Hom → ℝ) :
     N.flowLeaderVec (w₁ + w₂) = N.flowLeaderVec w₁ + N.flowLeaderVec w₂ := by
   ext j; simp only [flowLeaderVec_def, Pi.add_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun a _ ↦ by split_ifs <;> ring
+
 @[simp] lemma flowLeaderVec_smul (N : ValueNetwork Hom ι) (c : ℝ) (w : Arc Hom → ℝ) :
     N.flowLeaderVec (c • w) = c • N.flowLeaderVec w := by
   ext j; simp only [flowLeaderVec_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -126,23 +139,28 @@ variable [DecidableEq V] [∀ u v, DecidableEq (Hom u v)] [DecidableEq ι]
 /-- Leader vector encoded by a `root`–`sink` walk `p`. -/
 def pathLeaderVec (N : ValueNetwork Hom ι)
     (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) : ι → ℝ := N.flowLeaderVec (walkIndicator p)
+
 lemma pathLeaderVec_def (N : ValueNetwork Hom ι)
     (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) :
     N.pathLeaderVec p = N.flowLeaderVec (walkIndicator p) := rfl
+
 @[simp, grind =] lemma pathLeaderVec_apply (N : ValueNetwork Hom ι)
     (p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink) (j : ι) :
     N.pathLeaderVec p j = N.flowLeaderVec (walkIndicator p) j := rfl
+
 /-- Predicate asserting that the `root`–`sink` paths of `N` encode the exact graph of `f` on `D`. -/
 def EncodesGraph (N : ValueNetwork Hom ι) (D : Set (ι → ℝ)) (f : (ι → ℝ) → ℝ) : Prop :=
   (∀ p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink,
       N.pathLeaderVec p ∈ D ∧ N.pathValue p = f (N.pathLeaderVec p)) ∧
     (∀ x ∈ D, ∃ p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink,
       N.pathLeaderVec p = x ∧ N.pathValue p = f x)
+
 lemma encodesGraph_def (N : ValueNetwork Hom ι) (D : Set (ι → ℝ)) (f : (ι → ℝ) → ℝ) :
     N.EncodesGraph D f = ((∀ p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink,
         N.pathLeaderVec p ∈ D ∧ N.pathValue p = f (N.pathLeaderVec p)) ∧
       (∀ x ∈ D, ∃ p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink,
         N.pathLeaderVec p = x ∧ N.pathValue p = f x)) := rfl
+
 @[simp, grind =] lemma encodesGraph_iff (N : ValueNetwork Hom ι) (D : Set (ι → ℝ))
     (f : (ι → ℝ) → ℝ) :
     N.EncodesGraph D f ↔ (∀ p : TauCeti.ArrowWalk Hom N.dag.root N.dag.sink,
@@ -236,26 +254,32 @@ variable {V : Type*} {Hom : V → V → Type*} {ι : Type*}
 def IsOptDual (N : ValueNetwork Hom ι) (π : V → ℝ) (lam : ι → ℝ) : Prop :=
   π N.dag.sink = 0 ∧ ∀ a : Arc Hom, N.arcLen a ≤
     π a.1 - π a.2.1 + (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0)
+
 lemma isOptDual_def (N : ValueNetwork Hom ι) (π : V → ℝ) (lam : ι → ℝ) :
     N.IsOptDual π lam = (π N.dag.sink = 0 ∧ ∀ a : Arc Hom, N.arcLen a ≤
       π a.1 - π a.2.1 + (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0)) := rfl
+
 @[simp, grind =] lemma isOptDual_iff (N : ValueNetwork Hom ι) (π : V → ℝ) (lam : ι → ℝ) :
     N.IsOptDual π lam ↔ π N.dag.sink = 0 ∧ ∀ a : Arc Hom, N.arcLen a ≤
       π a.1 - π a.2.1 + (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0) :=
   Iff.rfl
+
 /-- Membership in the feasibility-cut dual cone $Q(\mathcal{D})$. -/
 def IsFeasDual (N : ValueNetwork Hom ι) (π : V → ℝ) (lam : ι → ℝ) (γ : ℝ) : Prop :=
   0 ≤ γ ∧ π N.dag.sink = 0 ∧ ∀ a : Arc Hom,
     π a.1 - π a.2.1 + (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0) +
       γ * N.arcLen a ≤ 0
+
 lemma isFeasDual_def (N : ValueNetwork Hom ι) (π : V → ℝ) (lam : ι → ℝ) (γ : ℝ) :
     N.IsFeasDual π lam γ = (0 ≤ γ ∧ π N.dag.sink = 0 ∧ ∀ a : Arc Hom,
       π a.1 - π a.2.1 + (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0) +
         γ * N.arcLen a ≤ 0) := rfl
+
 @[simp, grind =] lemma isFeasDual_iff (N : ValueNetwork Hom ι) (π : V → ℝ) (lam : ι → ℝ) (γ : ℝ) :
     N.IsFeasDual π lam γ ↔ 0 ≤ γ ∧ π N.dag.sink = 0 ∧ ∀ a : Arc Hom,
       π a.1 - π a.2.1 + (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0) +
         γ * N.arcLen a ≤ 0 := Iff.rfl
+
 /-- The optimality-cut dual polyhedron $P(\mathcal{D})$ is always nonempty on a finite layered
 value-function network. -/
 theorem exists_isOptDual [Finite V] [∀ u v, Finite (Hom u v)] (N : ValueNetwork Hom ι) :
@@ -272,6 +296,7 @@ theorem exists_isOptDual [Finite V] [∀ u v, Finite (Hom u v)] (N : ValueNetwor
     (Finset.single_le_sum (fun b _ ↦ abs_nonneg (N.arcLen b))
       (Finset.mem_univ (⟨u, v, e⟩ : Arc Hom)))
   simp only [Pi.zero_apply, mul_zero, ite_self, add_zero]; nlinarith
+
 /-- Positive-`γ` slice correspondence between $Q(\mathcal{D})$ and $-P(\mathcal{D})$. -/
 theorem isFeasDual_pos_iff_isOptDual (N : ValueNetwork Hom ι)
     (π : V → ℝ) (lam : ι → ℝ) {γ : ℝ} (hγ : 0 < γ) :
@@ -287,6 +312,7 @@ theorem isFeasDual_pos_iff_isOptDual (N : ValueNetwork Hom ι)
       simp only [hL, ↓reduceIte, Bool.false_eq_true] <;> field_simp [hγ.ne'] <;> ring
   rw [← mul_le_mul_iff_left₀ (b := N.arcLen a) hγ, hrhs, mul_comm (N.arcLen a) γ]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Zero-`γ` slice correspondence: `(π, lam, 0) ∈ Q(D)` iff `(-π, -lam)` belongs to
 `Set.recessionCone ℝ` of `P(D)`. -/
 theorem isFeasDual_zero_iff_mem_recessionCone [Finite V] [∀ u v, Finite (Hom u v)]
@@ -340,6 +366,7 @@ private theorem sum_incidence_eq_neg_excessAt [DecidableEq V] (w : Arc Hom → �
     rw [Finset.sum_eq_single u (fun y _ hyu ↦ Finset.sum_eq_zero fun e _ ↦ by simp [hyu])
       (fun h ↦ absurd (Finset.mem_univ u) h)]; simp
   simp only [sub_mul, Finset.sum_sub_distrib, h1, h2, TauCeti.excessAt_def]; simp
+
 private theorem sum_potential_diff_mul_eq [DecidableEq V] (G : LayeredDAG Hom) (π : V → ℝ)
     {w : Arc Hom → ℝ} (hw : G.IsUnitFlow w) :
     (∑ a : Arc Hom, (π a.1 - π a.2.1) * w a) = π G.root - π G.sink := by
@@ -356,6 +383,7 @@ private theorem sum_potential_diff_mul_eq [DecidableEq V] (G : LayeredDAG Hom) (
     _ = π G.root - π G.sink := by
         simp only [mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
           Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
 private theorem sum_leader_mul_eq_dotProduct [Fintype ι] [DecidableEq ι]
     (N : ValueNetwork Hom ι) (lam : ι → ℝ) (w : Arc Hom → ℝ) :
     (∑ a : Arc Hom, (if N.isLeader a = true then N.arcVal a * lam (N.arcIdx a) else 0) * w a) =
@@ -391,6 +419,7 @@ theorem optDual_weak_duality (N : ValueNetwork Hom ι) {w : Arc Hom → ℝ} {x 
     _ = π N.dag.root + lam ⬝ᵥ x := by
         rw [sum_potential_diff_mul_eq N.dag π hw, sum_leader_mul_eq_dotProduct N lam w,
           hdual.1, sub_zero, hx]
+
 /-- Weak duality for the feasibility-cut dual cone $Q(\mathcal{D})$. -/
 theorem feasDual_weak_duality (N : ValueNetwork Hom ι) {w : Arc Hom → ℝ} {x : ι → ℝ} {z : ℝ}
     (hw : N.dag.IsUnitFlow w) (hx : N.flowLeaderVec w = x) (hz : z ≤ N.flowValue w)
@@ -519,6 +548,7 @@ theorem exists_unitFlow_iff_forall_isOptDual (N : ValueNetwork Hom ι) (x : ι �
       simp only [s, s₀, Pi.add_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul,
         add_dotProduct, smul_dotProduct, neg_dotProduct]; ring
     linarith
+
 /-- **Optimality-cut characterization of `conv(hyp_D(f))`**: `(x, z)` lies in the convex hull of
 the hypograph of `f` on `D` iff `z ≤ π root + lam ⬝ᵥ x` for all `(π, lam) ∈ P(D)`. -/
 theorem mem_convexHull_binaryHypograph_iff_forall_isOptDual [∀ u v, DecidableEq (Hom u v)]
@@ -528,6 +558,7 @@ theorem mem_convexHull_binaryHypograph_iff_forall_isOptDual [∀ u v, DecidableE
       ∀ (π : V → ℝ) (lam : ι → ℝ), N.IsOptDual π lam → z ≤ π N.dag.root + lam ⬝ᵥ x := by
   rw [N.mem_convexHull_binaryHypograph_iff_exists_unitFlow hEnc,
     N.exists_unitFlow_iff_forall_isOptDual]
+
 /-- **Feasibility-cut characterization of `conv(hyp_D(f))`**: `(x, z)` lies in the convex hull of
 the hypograph of `f` on `D` iff `π root + lam ⬝ᵥ x + γ * z ≤ 0` for all `(π, lam, γ) ∈ Q(D)`. -/
 theorem mem_convexHull_binaryHypograph_iff_forall_isFeasDual [∀ u v, DecidableEq (Hom u v)]
@@ -538,6 +569,7 @@ theorem mem_convexHull_binaryHypograph_iff_forall_isFeasDual [∀ u v, Decidable
         N.IsFeasDual π lam γ → π N.dag.root + lam ⬝ᵥ x + γ * z ≤ 0 := by
   rw [N.mem_convexHull_binaryHypograph_iff_exists_unitFlow hEnc,
     N.exists_unitFlow_iff_forall_isFeasDual]
+
 /-- Every `(π, lam) ∈ P(D)` defines a valid hypograph cut `(-lam) ⬝ᵥ x + z ≤ π root`. -/
 theorem isOptDual_isHypographCut [∀ u v, DecidableEq (Hom u v)]
     (N : ValueNetwork Hom ι) {D : Set (ι → ℝ)} {f : (ι → ℝ) → ℝ}
@@ -546,6 +578,7 @@ theorem isOptDual_isHypographCut [∀ u v, DecidableEq (Hom u v)]
       (-lam) 1 (π N.dag.root) := fun ⟨x, z⟩ hmem ↦ by
   have hle := (N.mem_convexHull_binaryHypograph_iff_forall_isOptDual hEnc).mp hmem π lam hdual
   simp only [neg_dotProduct, one_mul]; linarith
+
 /-- Every `(π, lam, γ) ∈ Q(D)` defines a valid hypograph cut `lam ⬝ᵥ x + γ * z ≤ -π root`. -/
 theorem isFeasDual_isHypographCut [∀ u v, DecidableEq (Hom u v)]
     (N : ValueNetwork Hom ι) {D : Set (ι → ℝ)} {f : (ι → ℝ) → ℝ}
@@ -565,12 +598,15 @@ variable {V : Type*} {Hom : V → V → Type*} {ι : Type*}
 on leader arcs and $\gamma l_a$ on follower arcs. -/
 def paramArcLen (N : ValueNetwork Hom ι) (α : ι → ℝ) (γ : ℝ) (a : Arc Hom) : ℝ :=
   if N.isLeader a = true then N.arcVal a * α (N.arcIdx a) else N.arcLen a * γ
+
 lemma paramArcLen_def (N : ValueNetwork Hom ι) (α : ι → ℝ) (γ : ℝ) (a : Arc Hom) :
     N.paramArcLen α γ a =
       if N.isLeader a = true then N.arcVal a * α (N.arcIdx a) else N.arcLen a * γ := rfl
+
 @[simp, grind =] lemma paramArcLen_leader (N : ValueNetwork Hom ι) (α : ι → ℝ) (γ : ℝ)
     {a : Arc Hom} (ha : N.isLeader a = true) :
     N.paramArcLen α γ a = N.arcVal a * α (N.arcIdx a) := by simp [paramArcLen_def, ha]
+
 @[simp, grind =] lemma paramArcLen_follower (N : ValueNetwork Hom ι) (α : ι → ℝ) (γ : ℝ)
     {a : Arc Hom} (ha : N.isLeader a = false) :
     N.paramArcLen α γ a = N.arcLen a * γ := by simp [paramArcLen_def, ha]
@@ -705,10 +741,12 @@ export ValueNetwork (flowLeaderVec flowLeaderVec_def flowLeaderVec_apply flowLea
 section Witness
 private abbrev ValNetHom (u v : Fin 4) : Type :=
   Fin (if (u = 0 ∧ (v = 1 ∨ v = 2)) ∨ ((u = 1 ∨ u = 2) ∧ v = 3) then 1 else 0)
+
 private abbrev valNetDAG : LayeredDAG ValNetHom where
   root := 0; sink := 3; layer | 0 => 0 | 1 => 1 | 2 => 1 | 3 => 2
   layer_lt {u v} e := by fin_cases u <;> fin_cases v <;> first | exact Fin.elim0 e | decide
   root_lt_sink := by decide
+
 private abbrev valNet : ValueNetwork ValNetHom (Fin 1) where
   dag := valNetDAG; isLeader a := decide (a.1 = 0)
   arcVal a := if a.1 = 0 ∧ a.2.1 = 2 then 1 else 0; arcIdx _ := 0
@@ -716,16 +754,24 @@ private abbrev valNet : ValueNetwork ValNetHom (Fin 1) where
   leaderLen_zero a ha := by
     rcases a with ⟨u, v, e⟩; simp only [decide_eq_true_eq] at ha; subst ha; simp
   leaderVal_isBinary a _ := by split_ifs <;> simp
+
 private abbrev valNetE01 : ValNetHom 0 1 := ⟨0, by decide⟩
+
 private abbrev valNetE02 : ValNetHom 0 2 := ⟨0, by decide⟩
+
 private abbrev valNetE13 : ValNetHom 1 3 := ⟨0, by decide⟩
+
 private abbrev valNetE23 : ValNetHom 2 3 := ⟨0, by decide⟩
+
 private abbrev valNetP0 : TauCeti.ArrowWalk ValNetHom 0 3 :=
   ((TauCeti.ArrowWalk.nil 0).cons valNetE01).cons valNetE13
+
 private abbrev valNetP1 : TauCeti.ArrowWalk ValNetHom 0 3 :=
   ((TauCeti.ArrowWalk.nil 0).cons valNetE02).cons valNetE23
+
 private theorem valNetHom_eq_zero {u v : Fin 4} (e : ValNetHom u v) : e.1 = 0 := by
   have hlt := e.2; split_ifs at hlt <;> omega
+
 private theorem valNet_walk_cases (p : TauCeti.ArrowWalk ValNetHom 0 3) :
     p = valNetP0 ∨ p = valNetP1 := by
   cases p with
@@ -740,10 +786,12 @@ private theorem valNet_walk_cases (p : TauCeti.ArrowWalk ValNetHom 0 3) :
                have he₀ : e₀ = valNetE01 := Fin.ext (valNetHom_eq_zero e₀); subst hq₀ he he₀; rfl)
             | (right; have he : e = valNetE23 := Fin.ext (valNetHom_eq_zero e)
                have he₀ : e₀ = valNetE02 := Fin.ext (valNetHom_eq_zero e₀); subst hq₀ he he₀; rfl))
+
 private theorem valNet_p0_leader : valNet.pathLeaderVec valNetP0 = ![0] := by
   ext j; fin_cases j; rw [pathLeaderVec_apply, flowLeaderVec_def]
   refine Finset.sum_eq_zero fun ⟨u, v, e⟩ _ ↦ ?_
   fin_cases u <;> fin_cases v <;> first | exact Fin.elim0 e | simp [walkIndicator_apply]
+
 private theorem valNet_p1_leader : valNet.pathLeaderVec valNetP1 = ![1] := by
   ext j; fin_cases j; let a₀₂ : Arc ValNetHom := ⟨0, 2, valNetE02⟩
   rw [pathLeaderVec_apply, flowLeaderVec_def, Finset.sum_eq_single a₀₂]

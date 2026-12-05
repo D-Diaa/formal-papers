@@ -103,7 +103,9 @@ instance instZero : Zero (RBBimodule k A B R) where
 instance instInhabited : Inhabited (RBBimodule k A B R) := ⟨0⟩
 
 @[simp, grind =] lemma zero_lsmul : (0 : RBBimodule k A B R).lsmul = 0 := by rfl
+
 @[simp, grind =] lemma zero_rsmul : (0 : RBBimodule k A B R).rsmul = 0 := by rfl
+
 @[simp, grind =] lemma zero_op : (0 : RBBimodule k A B R).op = 0 := by rfl
 
 variable (k A) in
@@ -229,16 +231,22 @@ variable {M : Type*} [AddCommMonoid M]
 
 /-- Zero element of `ZeroMulAlg M`. -/
 instance instZero : Zero (ZeroMulAlg M) := ⟨⟨0⟩⟩
+
 /-- Default inhabited element of `ZeroMulAlg M` given by zero. -/
 instance instInhabited : Inhabited (ZeroMulAlg M) := ⟨0⟩
+
 /-- Addition on `ZeroMulAlg M`. -/
 instance instAdd : Add (ZeroMulAlg M) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Trivial (zero) multiplication on `ZeroMulAlg M`. -/
 instance instMul : Mul (ZeroMulAlg M) := ⟨fun _ _ ↦ ⟨0⟩⟩
 
 @[simp, grind =] lemma zero_val : (0 : ZeroMulAlg M).val = 0 := rfl
+
 @[simp, grind =] lemma add_val (x y : ZeroMulAlg M) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] lemma mul_eq_zero (x y : ZeroMulAlg M) : x * y = 0 := rfl
+
 @[grind =] lemma mul_val (x y : ZeroMulAlg M) : (x * y).val = 0 := rfl
 
 /-- Additive commutative monoid structure on `ZeroMulAlg M`. -/
@@ -269,10 +277,12 @@ variable {M : Type*} [AddCommGroup M]
 
 /-- Negation on `ZeroMulAlg M`. -/
 instance instNeg : Neg (ZeroMulAlg M) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `ZeroMulAlg M`. -/
 instance instSub : Sub (ZeroMulAlg M) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
 
 @[simp, grind =] lemma neg_val (x : ZeroMulAlg M) : (-x).val = -x.val := rfl
+
 @[simp, grind =] lemma sub_val (x y : ZeroMulAlg M) : (x - y).val = x.val - y.val := rfl
 
 /-- Additive commutative group structure on `ZeroMulAlg M`, extending `instAddCommMonoid`
@@ -337,6 +347,7 @@ def linearEquiv : ZeroMulAlg M ≃ₗ[k] M where
   right_inv _ := rfl
 
 @[simp, grind =] lemma linearEquiv_apply (x : ZeroMulAlg M) : linearEquiv k M x = x.val := by rfl
+
 @[simp, grind =] lemma linearEquiv_symm_apply (m : M) : (linearEquiv k M).symm m = ⟨m⟩ := by rfl
 
 /-- Any $k$-linear endomorphism $S : M \to_k M$ defines a weight-$0$ Rota–Baxter operator on
@@ -407,8 +418,10 @@ theorem ext {f g : RotaBaxterEquiv R S} (h : ∀ x : A, f x = g x) : f = g :=
   DFunLike.ext f g h
 
 @[simp, grind =] lemma coe_toLinearEquiv (f : RotaBaxterEquiv R S) : ⇑f.toLinearEquiv = ⇑f := rfl
+
 @[simp, grind =] lemma toLinearEquiv_apply (f : RotaBaxterEquiv R S) (x : A) :
     f.toLinearEquiv x = f x := rfl
+
 @[simp, grind =] lemma map_op (f : RotaBaxterEquiv R S) (x : A) : f (R x) = S (f x) :=
   f.map_op' x
 
@@ -503,10 +516,14 @@ instance instGroup : Group (RotaBaxterAut R) where
   inv_mul_cancel f := by ext x; exact f.symm_apply_apply x
 
 @[simp, grind =] lemma one_apply (x : A) : (1 : RotaBaxterAut R) x = x := by rfl
+
 @[simp, grind =] lemma mul_apply (f g : RotaBaxterAut R) (x : A) : (f * g) x = f (g x) := by rfl
+
 lemma inv_apply (f : RotaBaxterAut R) (x : A) : f⁻¹ x = f.symm x := by rfl
+
 @[simp, grind =] lemma inv_apply_apply (f : RotaBaxterAut R) (x : A) : f⁻¹ (f x) = x :=
   f.symm_apply_apply x
+
 @[simp, grind =] lemma apply_inv_apply (f : RotaBaxterAut R) (x : A) : f (f⁻¹ x) = x :=
   f.apply_symm_apply x
 
@@ -560,10 +577,13 @@ theorem ext {f g : DendriformEquiv D₁ D₂} (h : ∀ x : A, f x = g x) : f = g
 
 @[simp, grind =] lemma coe_toLinearEquiv (f : DendriformEquiv D₁ D₂) :
     ⇑f.toLinearEquiv = ⇑f := rfl
+
 @[simp, grind =] lemma toLinearEquiv_apply (f : DendriformEquiv D₁ D₂) (x : A) :
     f.toLinearEquiv x = f x := rfl
+
 @[simp, grind =] lemma map_prec (f : DendriformEquiv D₁ D₂) (x y : A) :
     f (D₁.prec x y) = D₂.prec (f x) (f y) := f.map_prec' x y
+
 @[simp, grind =] lemma map_succ (f : DendriformEquiv D₁ D₂) (x y : A) :
     f (D₁.succ x y) = D₂.succ (f x) (f y) := f.map_succ' x y
 
@@ -666,10 +686,14 @@ instance instGroup : Group (DendriformAut D) where
   inv_mul_cancel f := by ext x; exact f.symm_apply_apply x
 
 @[simp, grind =] lemma one_apply (x : A) : (1 : DendriformAut D) x = x := by rfl
+
 @[simp, grind =] lemma mul_apply (f g : DendriformAut D) (x : A) : (f * g) x = f (g x) := by rfl
+
 lemma inv_apply (f : DendriformAut D) (x : A) : f⁻¹ x = f.symm x := by rfl
+
 @[simp, grind =] lemma inv_apply_apply (f : DendriformAut D) (x : A) : f⁻¹ (f x) = x :=
   f.symm_apply_apply x
+
 @[simp, grind =] lemma apply_inv_apply (f : DendriformAut D) (x : A) : f (f⁻¹ x) = x :=
   f.apply_symm_apply x
 

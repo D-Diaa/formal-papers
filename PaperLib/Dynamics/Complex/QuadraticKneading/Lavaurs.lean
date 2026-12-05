@@ -58,11 +58,14 @@ noncomputable def minPeriodAngles (p : ℕ) : Finset ℝ :=
   if p < 2 then ∅ else ((Finset.Ioo 0 (2 ^ p - 1)).filter fun j ↦
     ∀ q ∈ Finset.Ico 1 p, ¬ (2 ^ p - 1) ∣ j * (2 ^ q - 1)).image
       fun j : ℕ ↦ (j : ℝ) / ((2 : ℝ) ^ p - 1)
+
 lemma minPeriodAngles_def (p : ℕ) : minPeriodAngles p = if p < 2 then ∅ else
     ((Finset.Ioo 0 (2 ^ p - 1)).filter fun j ↦
       ∀ q ∈ Finset.Ico 1 p, ¬ (2 ^ p - 1) ∣ j * (2 ^ q - 1)).image
         fun j : ℕ ↦ (j : ℝ) / ((2 : ℝ) ^ p - 1) := by rfl
+
 @[simp] theorem minPeriodAngles_zero : minPeriodAngles 0 = ∅ := by simp [minPeriodAngles_def]
+
 @[simp] theorem minPeriodAngles_one : minPeriodAngles 1 = ∅ := by simp [minPeriodAngles_def]
 
 theorem minPeriodAngles_lt_two_empty {q : ℕ} (hq : q < 2) : minPeriodAngles q = ∅ := by
@@ -296,9 +299,11 @@ strictly nested inside the open interior of the other. -/
 @[expose] def IsUnlinkedPair (p₁ p₂ : ℝ × ℝ) : Prop :=
   Disjoint (Icc p₁.1 p₁.2) (Icc p₂.1 p₂.2) ∨
     Icc p₁.1 p₁.2 ⊆ Ioo p₂.1 p₂.2 ∨ Icc p₂.1 p₂.2 ⊆ Ioo p₁.1 p₁.2
+
 lemma isUnlinkedPair_def (p₁ p₂ : ℝ × ℝ) : IsUnlinkedPair p₁ p₂ =
     (Disjoint (Icc p₁.1 p₁.2) (Icc p₂.1 p₂.2) ∨
       Icc p₁.1 p₁.2 ⊆ Ioo p₂.1 p₂.2 ∨ Icc p₂.1 p₂.2 ⊆ Ioo p₁.1 p₁.2) := by rfl
+
 @[simp, grind =] lemma isUnlinkedPair_iff (p₁ p₂ : ℝ × ℝ) : IsUnlinkedPair p₁ p₂ ↔
     Disjoint (Icc p₁.1 p₁.2) (Icc p₂.1 p₂.2) ∨
       Icc p₁.1 p₁.2 ⊆ Ioo p₂.1 p₂.2 ∨ Icc p₂.1 p₂.2 ⊆ Ioo p₁.1 p₁.2 := Iff.rfl
@@ -338,10 +343,13 @@ theorem isUnlinkedPair_reflect_iff (a b c d : ℝ) :
 /-- A collection of chords is laminar if any two distinct chords are unlinked. -/
 @[expose] def IsLaminar (C : Set (ℝ × ℝ)) : Prop :=
   ∀ p₁ ∈ C, ∀ p₂ ∈ C, p₁ ≠ p₂ → IsUnlinkedPair p₁ p₂
+
 lemma isLaminar_def (C : Set (ℝ × ℝ)) :
     IsLaminar C = (∀ p₁ ∈ C, ∀ p₂ ∈ C, p₁ ≠ p₂ → IsUnlinkedPair p₁ p₂) := by rfl
+
 @[grind =] lemma isLaminar_iff (C : Set (ℝ × ℝ)) :
     IsLaminar C ↔ ∀ p₁ ∈ C, ∀ p₂ ∈ C, p₁ ≠ p₂ → IsUnlinkedPair p₁ p₂ := Iff.rfl
+
 theorem IsLaminar.mono {C₁ C₂ : Set (ℝ × ℝ)} (hsub : C₁ ⊆ C₂) (h : IsLaminar C₂) :
     IsLaminar C₁ := fun p₁ hp₁ p₂ hp₂ ↦ h p₁ (hsub hp₁) p₂ (hsub hp₂)
 
@@ -349,8 +357,11 @@ theorem IsLaminar.mono {C₁ C₂ : Set (ℝ × ℝ)} (hsub : C₁ ⊆ C₂) (h 
 @[expose] noncomputable def consecutivePairs : List ℝ → Finset (ℝ × ℝ)
   | a :: b :: t => insert (a, b) (consecutivePairs t)
   | _ => ∅
+
 @[simp, grind =] lemma consecutivePairs_nil : consecutivePairs [] = ∅ := by rfl
+
 @[simp, grind =] lemma consecutivePairs_singleton (a : ℝ) : consecutivePairs [a] = ∅ := by rfl
+
 @[simp, grind =] lemma consecutivePairs_cons_cons (a b : ℝ) (t : List ℝ) :
     consecutivePairs (a :: b :: t) = insert (a, b) (consecutivePairs t) := by rfl
 
@@ -463,7 +474,9 @@ noncomputable def lavaursPairingAt (p : ℕ) : Finset (ℝ × ℝ) :=
     (minPeriodAngles p).biUnion fun x ↦ consecutivePairs (((minPeriodAngles p).filter fun y ↦
       ∀ cd ∈ prev, decide (cd.1 < x ∧ x < cd.2) = decide (cd.1 < y ∧ y < cd.2)).sort (· ≤ ·))
 termination_by p
+
 @[simp] theorem lavaursPairingAt_zero : lavaursPairingAt 0 = ∅ := by rw [lavaursPairingAt]; simp
+
 @[simp] theorem lavaursPairingAt_one : lavaursPairingAt 1 = ∅ := by rw [lavaursPairingAt]; simp
 
 theorem lavaursPairingAt_lt_two_empty {q : ℕ} (hq : q < 2) : lavaursPairingAt q = ∅ := by
@@ -472,8 +485,10 @@ theorem lavaursPairingAt_lt_two_empty {q : ℕ} (hq : q < 2) : lavaursPairingAt 
 /-- Union $L_{<p} = \bigcup_{2 \le q < p} L_q$. -/
 noncomputable def lavaursPairingLt (p : ℕ) : Finset (ℝ × ℝ) :=
   (Finset.Ico 2 p).biUnion lavaursPairingAt
+
 lemma lavaursPairingLt_def (p : ℕ) :
     lavaursPairingLt p = (Finset.Ico 2 p).biUnion lavaursPairingAt := by rfl
+
 @[grind =] theorem mem_lavaursPairingLt_iff (p : ℕ) (H : ℝ × ℝ) :
     H ∈ lavaursPairingLt p ↔ ∃ q ∈ Finset.Ico 2 p, H ∈ lavaursPairingAt q := by
   simp [lavaursPairingLt_def]
@@ -481,8 +496,10 @@ lemma lavaursPairingLt_def (p : ℕ) :
 /-- Union $L_{\le p} = \bigcup_{2 \le q \le p} L_q$. -/
 noncomputable def lavaursPairingLe (p : ℕ) : Finset (ℝ × ℝ) :=
   (Finset.Icc 2 p).biUnion lavaursPairingAt
+
 lemma lavaursPairingLe_def (p : ℕ) :
     lavaursPairingLe p = (Finset.Icc 2 p).biUnion lavaursPairingAt := by rfl
+
 @[grind =] theorem mem_lavaursPairingLe_iff (p : ℕ) (H : ℝ × ℝ) :
     H ∈ lavaursPairingLe p ↔ ∃ q ∈ Finset.Icc 2 p, H ∈ lavaursPairingAt q := by
   simp [lavaursPairingLe_def]
@@ -496,8 +513,10 @@ theorem lavaursPairingLt_eq_le_sub_one (p : ℕ) :
 /-- Complementary gap class of $x$ inside $S_p$ with respect to $L_{<p}$. -/
 noncomputable def lavaursGap (p : ℕ) (x : ℝ) : Finset ℝ := (minPeriodAngles p).filter fun y ↦
   ∀ cd ∈ lavaursPairingLt p, decide (cd.1 < x ∧ x < cd.2) = decide (cd.1 < y ∧ y < cd.2)
+
 lemma lavaursGap_def (p : ℕ) (x : ℝ) : lavaursGap p x = (minPeriodAngles p).filter fun y ↦
     ∀ cd ∈ lavaursPairingLt p, decide (cd.1 < x ∧ x < cd.2) = decide (cd.1 < y ∧ y < cd.2) := by rfl
+
 @[grind =] theorem mem_lavaursGap_iff (p : ℕ) (x y : ℝ) : y ∈ lavaursGap p x ↔
     y ∈ minPeriodAngles p ∧
       ∀ cd ∈ lavaursPairingLt p, (cd.1 < x ∧ x < cd.2) ↔ (cd.1 < y ∧ y < cd.2) := by
@@ -530,19 +549,24 @@ theorem lavaursPairingAt_eq_of_two_le {p : ℕ} (hp : 2 ≤ p) : lavaursPairingA
 
 /-- Full Lavaurs pairing $L = \bigcup_{p \ge 2} L_p$. -/
 noncomputable def lavaursPairing : Set (ℝ × ℝ) := ⋃ p ≥ 2, (lavaursPairingAt p : Set (ℝ × ℝ))
+
 lemma lavaursPairing_def : lavaursPairing = ⋃ p ≥ 2, (lavaursPairingAt p : Set (ℝ × ℝ)) := by rfl
+
 @[grind =] theorem mem_lavaursPairing_iff (H : ℝ × ℝ) :
     H ∈ lavaursPairing ↔ ∃ p ≥ 2, H ∈ lavaursPairingAt p := by simp [lavaursPairing_def]
 
 /-- Combinatorial period $\mathrm{per}(H)$ of a Lavaurs leaf $H = (H^-, H^+)$. -/
 noncomputable def lavaursPeriod (H : ℝ × ℝ) : ℕ :=
   minimalPeriod (circleMulMap 2) (H.1 : UnitAddCircle)
+
 lemma lavaursPeriod_def (H : ℝ × ℝ) :
     lavaursPeriod H = minimalPeriod (circleMulMap 2) (H.1 : UnitAddCircle) := by rfl
 
 /-- Wake partial order $H' \succ H$ (`WakeLe H H'`), meaning $[H'^-, H'^+] \subseteq [H^-, H^+]$. -/
 @[expose] def WakeLe (H H' : ℝ × ℝ) : Prop := Icc H'.1 H'.2 ⊆ Icc H.1 H.2
+
 lemma wakeLe_def (H H' : ℝ × ℝ) : WakeLe H H' = (Icc H'.1 H'.2 ⊆ Icc H.1 H.2) := by rfl
+
 @[simp, grind =] lemma wakeLe_iff (H H' : ℝ × ℝ) :
     WakeLe H H' ↔ Icc H'.1 H'.2 ⊆ Icc H.1 H.2 := Iff.rfl
 
@@ -550,9 +574,12 @@ theorem wakeLe_iff_endpoints {H H' : ℝ × ℝ} (hH' : H'.1 ≤ H'.2) :
     WakeLe H H' ↔ H.1 ≤ H'.1 ∧ H'.2 ≤ H.2 :=
   ⟨fun h ↦ ⟨(h ⟨le_rfl, hH'⟩).1, (h ⟨hH', le_rfl⟩).2⟩,
     fun ⟨h1, h2⟩ _ hx ↦ ⟨h1.trans hx.1, hx.2.trans h2⟩⟩
+
 theorem WakeLe.refl (H : ℝ × ℝ) : WakeLe H H := Subset.rfl
+
 theorem WakeLe.trans {H₁ H₂ H₃ : ℝ × ℝ} (h₁ : WakeLe H₁ H₂) (h₂ : WakeLe H₂ H₃) :
     WakeLe H₁ H₃ := Subset.trans h₂ h₁
+
 theorem WakeLe.antisymm {H₁ H₂ : ℝ × ℝ} (h₁ : H₁.1 ≤ H₁.2) (h₂ : H₂.1 ≤ H₂.2)
     (hle₁ : WakeLe H₁ H₂) (hle₂ : WakeLe H₂ H₁) : H₁ = H₂ := by
   have e₁ := (wakeLe_iff_endpoints h₂).mp hle₁; have e₂ := (wakeLe_iff_endpoints h₁).mp hle₂
@@ -561,20 +588,26 @@ theorem WakeLe.antisymm {H₁ H₂ : ℝ × ℝ} (h₁ : H₁.1 ≤ H₁.2) (h�
 /-- Combinatorial arc $[H, H'] = \{H'' \in L \mid H' \succ H'' \succ H\}$. -/
 @[expose] def combinatorialArc (H H' : ℝ × ℝ) : Set (ℝ × ℝ) :=
   {H'' ∈ lavaursPairing | WakeLe H H'' ∧ WakeLe H'' H'}
+
 lemma combinatorialArc_def (H H' : ℝ × ℝ) :
     combinatorialArc H H' = {H'' ∈ lavaursPairing | WakeLe H H'' ∧ WakeLe H'' H'} := by rfl
+
 @[grind =] lemma mem_combinatorialArc_iff (H H' H'' : ℝ × ℝ) :
     H'' ∈ combinatorialArc H H' ↔ H'' ∈ lavaursPairing ∧ WakeLe H H'' ∧ WakeLe H'' H' := Iff.rfl
 
 /-- Finite kneading word $K(H)$ of length `lavaursPeriod H` formed from $I^+_{H^-}(H^-)$. -/
 noncomputable def kneadingWord (H : ℝ × ℝ) : List BinarySymbol :=
   List.ofFn fun i : Fin (lavaursPeriod H) ↦ angleCodingPlus H.1 (H.1 : UnitAddCircle) i
+
 lemma kneadingWord_def (H : ℝ × ℝ) : kneadingWord H = List.ofFn fun i : Fin (lavaursPeriod H) ↦
     angleCodingPlus H.1 (H.1 : UnitAddCircle) i := by rfl
+
 @[simp] theorem length_kneadingWord (H : ℝ × ℝ) : (kneadingWord H).length = lavaursPeriod H := by
   simp [kneadingWord_def]
+
 theorem getElem_kneadingWord {H : ℝ × ℝ} {i : ℕ} (hi : i < (kneadingWord H).length) :
     (kneadingWord H)[i] = angleCodingPlus H.1 (H.1 : UnitAddCircle) i := by simp [kneadingWord_def]
+
 theorem getElem?_kneadingWord (H : ℝ × ℝ) (i : ℕ) : (kneadingWord H)[i]? =
     if i < lavaursPeriod H then some (angleCodingPlus H.1 (H.1 : UnitAddCircle) i) else none := by
   split_ifs with hi
@@ -584,20 +617,25 @@ theorem getElem?_kneadingWord (H : ℝ × ℝ) (i : ℕ) : (kneadingWord H)[i]? 
 /-- Discarded kneading word $\widehat{K}(H)$ obtained by deleting the final letter of $K(H)$. -/
 noncomputable def discardedKneadingWord (H : ℝ × ℝ) : List BinarySymbol :=
   (kneadingWord H).take (lavaursPeriod H - 1)
+
 lemma discardedKneadingWord_def (H : ℝ × ℝ) :
     discardedKneadingWord H = (kneadingWord H).take (lavaursPeriod H - 1) := by rfl
+
 theorem discardedKneadingWord_isPrefix (H : ℝ × ℝ) :
     discardedKneadingWord H <+: kneadingWord H := List.take_prefix _ _
+
 @[simp] theorem length_discardedKneadingWord (H : ℝ × ℝ) :
     (discardedKneadingWord H).length = lavaursPeriod H - 1 := by
   rw [discardedKneadingWord_def, List.length_take, length_kneadingWord]
   exact Nat.min_eq_left (Nat.sub_le _ _)
+
 theorem getElem_discardedKneadingWord {H : ℝ × ℝ} {i : ℕ}
     (hi : i < (discardedKneadingWord H).length) :
     (discardedKneadingWord H)[i] = angleCodingPlus H.1 (H.1 : UnitAddCircle) i := by
   have hi' : i < lavaursPeriod H - 1 := by simpa using hi
   simp only [discardedKneadingWord_def, List.getElem_take]
   exact getElem_kneadingWord (by rw [length_kneadingWord]; omega)
+
 theorem getElem?_discardedKneadingWord (H : ℝ × ℝ) (i : ℕ) : (discardedKneadingWord H)[i]? =
     if i < lavaursPeriod H - 1 then
       some (angleCodingPlus H.1 (H.1 : UnitAddCircle) i)
@@ -611,10 +649,12 @@ theorem getElem?_discardedKneadingWord (H : ℝ × ℝ) (i : ℕ) : (discardedKn
   H' ∈ lavaursPairing ∧ H ∈ lavaursPairing ∧ WakeLe H H' ∧
     (H' ≠ H → lavaursPeriod H' < lavaursPeriod H) ∧
     ∀ H'' ∈ combinatorialArc H H', ¬ lavaursPeriod H'' < lavaursPeriod H'
+
 lemma isConspicuous_def (H' H : ℝ × ℝ) : IsConspicuous H' H =
     (H' ∈ lavaursPairing ∧ H ∈ lavaursPairing ∧ WakeLe H H' ∧
       (H' ≠ H → lavaursPeriod H' < lavaursPeriod H) ∧
       ∀ H'' ∈ combinatorialArc H H', ¬ lavaursPeriod H'' < lavaursPeriod H') := by rfl
+
 @[grind =] lemma isConspicuous_iff (H' H : ℝ × ℝ) : IsConspicuous H' H ↔
     H' ∈ lavaursPairing ∧ H ∈ lavaursPairing ∧ WakeLe H H' ∧
       (H' ≠ H → lavaursPeriod H' < lavaursPeriod H) ∧
@@ -1132,8 +1172,10 @@ theorem even_card_gap_minPeriodAngles {p : ℕ} (hp : 2 ≤ p) (x : ℝ) :
 
 theorem mem_lavaursPairingAt_lt {p : ℕ} {H : ℝ × ℝ} (hH : H ∈ lavaursPairingAt p) :
     H.1 < H.2 := (stageInv_forall p).mem_lt H hH
+
 theorem mem_lavaursPairingAt_left_mem {p : ℕ} {H : ℝ × ℝ} (hH : H ∈ lavaursPairingAt p) :
     H.1 ∈ minPeriodAngles p := (stageInv_forall p).mem_left H hH
+
 theorem mem_lavaursPairingAt_right_mem {p : ℕ} {H : ℝ × ℝ} (hH : H ∈ lavaursPairingAt p) :
     H.2 ∈ minPeriodAngles p := (stageInv_forall p).mem_right H hH
 

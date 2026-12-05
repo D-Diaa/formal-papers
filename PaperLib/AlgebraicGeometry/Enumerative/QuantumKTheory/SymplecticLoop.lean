@@ -127,12 +127,15 @@ variable (R : Type*) [CommRing R]
 $q^{-1} = (1 + u)^{-1}$ near $q = 1$. -/
 @[expose] noncomputable def oneAddXInv : PowerSeries R :=
   PowerSeries.mk fun n ↦ (-1 : R) ^ n
+
 /-- Definitional unfolding of `oneAddXInv`. -/
 lemma oneAddXInv_def : oneAddXInv R = PowerSeries.mk fun n ↦ (-1 : R) ^ n := rfl
+
 /-- The formal power series $-X (1 + X)^{-1} = \sum_{n=1}^{\infty} (-1)^n X^n$, representing
 $q^{-1} - 1 = -u / (1 + u)$ near $q = 1$. -/
 @[expose] noncomputable def invQSeries : PowerSeries R :=
   PowerSeries.mk fun n ↦ if n = 0 then 0 else (-1 : R) ^ n
+
 /-- Definitional unfolding of `invQSeries`. -/
 lemma invQSeries_def :
     invQSeries R = PowerSeries.mk fun n ↦ if n = 0 then 0 else (-1 : R) ^ n := rfl
@@ -141,14 +144,17 @@ variable {R}
 /-- Coefficient formula for `oneAddXInv`: $[X^n](1 + X)^{-1} = (-1)^n$. -/
 @[simp, grind =] theorem coeff_oneAddXInv (n : ℕ) :
     PowerSeries.coeff n (oneAddXInv R) = (-1 : R) ^ n := PowerSeries.coeff_mk n _
+
 /-- Coefficient formula for `invQSeries`. -/
 @[simp, grind =] theorem coeff_invQSeries (n : ℕ) :
     PowerSeries.coeff n (invQSeries R) = if n = 0 then 0 else (-1 : R) ^ n :=
   PowerSeries.coeff_mk n _
+
 /-- The constant coefficient of `oneAddXInv` is $1$. -/
 @[simp, grind =] theorem constantCoeff_oneAddXInv :
     PowerSeries.constantCoeff (oneAddXInv R) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_oneAddXInv, pow_zero]
+
 /-- The constant coefficient of `invQSeries` is $0$. -/
 @[simp, grind =] theorem constantCoeff_invQSeries :
     PowerSeries.constantCoeff (invQSeries R) = 0 := by
@@ -158,6 +164,7 @@ variable (R)
 /-- Relating the coordinate shift to the reciprocal: $1 + \mathrm{invQSeries} = (1 + X)^{-1}$. -/
 theorem one_add_invQSeries : (1 : R⟦X⟧) + invQSeries R = oneAddXInv R := by
   ext n; cases n <;> simp
+
 /-- Multiplicative inverse identity $(1 + X) \cdot \mathrm{oneAddXInv} = 1$. -/
 @[simp, grind =] theorem one_add_X_mul_oneAddXInv :
     ((1 : R⟦X⟧) + PowerSeries.X) * oneAddXInv R = 1 := by
@@ -168,14 +175,17 @@ theorem one_add_invQSeries : (1 : R⟦X⟧) + invQSeries R = oneAddXInv R := by
   | succ k =>
     rw [PowerSeries.coeff_succ_X_mul, coeff_oneAddXInv, PowerSeries.coeff_one,
       ite_eq_right (Nat.succ_ne_zero k), pow_succ, mul_neg_one, neg_add_cancel]
+
 /-- Commuted inverse identity $\mathrm{oneAddXInv} \cdot (1 + X) = 1$. -/
 @[simp, grind =] theorem oneAddXInv_mul_one_add_X :
     oneAddXInv R * ((1 : R⟦X⟧) + PowerSeries.X) = 1 := by
   rw [mul_comm, one_add_X_mul_oneAddXInv]
+
 /-- Inverse identity $(1 + X)(1 + \mathrm{invQSeries}) = 1$. -/
 @[simp, grind =] theorem one_add_X_mul_one_add_invQSeries :
     ((1 : R⟦X⟧) + PowerSeries.X) * (1 + invQSeries R) = 1 := by
   rw [one_add_invQSeries, one_add_X_mul_oneAddXInv]
+
 /-- Factorization $\mathrm{invQSeries} = -X \cdot \mathrm{oneAddXInv}$. -/
 theorem invQSeries_eq_neg_X_mul_oneAddXInv :
     invQSeries R = -PowerSeries.X * oneAddXInv R := by
@@ -185,9 +195,11 @@ theorem invQSeries_eq_neg_X_mul_oneAddXInv :
   | succ k =>
     rw [coeff_invQSeries, ite_eq_right (Nat.succ_ne_zero k), neg_mul, map_neg,
       PowerSeries.coeff_succ_X_mul, coeff_oneAddXInv, pow_succ, mul_neg_one]
+
 /-- `invQSeries R` is substitutable into any formal power series (zero constant coefficient). -/
 theorem hasSubst_invQSeries : PowerSeries.HasSubst (invQSeries R) :=
   PowerSeries.HasSubst.of_constantCoeff_zero' constantCoeff_invQSeries
+
 /-- Self-inversion of the substitution parameter: $\mathrm{invQSeries}(\mathrm{invQSeries}) = X$.
 -/
 @[simp, grind =] theorem subst_invQSeries_invQSeries :
@@ -222,31 +234,40 @@ formal substitution $f(X) \mapsto f(-X / (1 + X))$. -/
 
 /-- Definitional evaluation of `PaperLib.PowerSeries.invQEquiv` via `PowerSeries.subst`. -/
 lemma invQEquiv_def (f : R⟦X⟧) : invQEquiv R f = f.subst (invQSeries R) := rfl
+
 /-- Evaluation of `PaperLib.PowerSeries.invQEquiv` via `PowerSeries.subst`. -/
 @[grind =] theorem invQEquiv_apply (f : R⟦X⟧) : invQEquiv R f = f.subst (invQSeries R) := rfl
+
 /-- `PaperLib.PowerSeries.invQEquiv` is its own inverse. -/
 @[simp, grind =] theorem invQEquiv_symm : (invQEquiv R).symm = invQEquiv R := rfl
+
 /-- `PaperLib.PowerSeries.invQEquiv` is an involution: `invQEquiv (invQEquiv f) = f`. -/
 @[simp, grind =] theorem invQEquiv_invQEquiv (f : R⟦X⟧) :
     invQEquiv R (invQEquiv R f) = f := (invQEquiv R).left_inv f
+
 /-- `PaperLib.PowerSeries.invQEquiv` is an involutive function. -/
 theorem invQEquiv_involutive : Function.Involutive (invQEquiv R) := invQEquiv_invQEquiv R
+
 /-- Action of `PaperLib.PowerSeries.invQEquiv` on the indeterminate $X$:
 $X \mapsto -X / (1 + X)$. -/
 @[simp, grind =] theorem invQEquiv_X :
     invQEquiv R (PowerSeries.X : R⟦X⟧) = invQSeries R :=
   PowerSeries.subst_X (hasSubst_invQSeries R)
+
 /-- `PaperLib.PowerSeries.invQEquiv` fixes constant series `C r`. -/
 @[simp, grind =] theorem invQEquiv_C (r : R) :
     invQEquiv R (PowerSeries.C r) = PowerSeries.C r := PowerSeries.subst_C r
+
 /-- `PaperLib.PowerSeries.invQEquiv` is $R$-linear with respect to scalar multiplication. -/
 @[simp, grind =] theorem invQEquiv_smul (r : R) (f : R⟦X⟧) :
     invQEquiv R (r • f) = r • invQEquiv R f :=
   PowerSeries.subst_smul (hasSubst_invQSeries R) r f
+
 /-- `PaperLib.PowerSeries.invQEquiv` sends $q = 1 + X$ to $q^{-1} = (1 + X)^{-1}$. -/
 @[grind =] theorem invQEquiv_one_add_X :
     invQEquiv R ((1 : R⟦X⟧) + PowerSeries.X) = oneAddXInv R := by
   rw [map_add, map_one, invQEquiv_X, one_add_invQSeries]
+
 /-- `PaperLib.PowerSeries.invQEquiv` sends $q^{-1} = (1 + X)^{-1}$ back to $q = 1 + X$. -/
 @[simp, grind =] theorem invQEquiv_oneAddXInv :
     invQEquiv R (oneAddXInv R) = 1 + PowerSeries.X := by
@@ -326,36 +347,45 @@ at $X$. -/
 power series. -/
 @[simp, grind =] theorem invQEquiv_coe (p : R⟦X⟧) :
     invQEquiv R (p : R⸨X⸩) = (PowerSeries.invQEquiv R p : R⸨X⸩) := invQRingHom_coe R p
+
 /-- `PaperLib.LaurentSeries.invQEquiv` is its own inverse. -/
 @[simp, grind =] theorem invQEquiv_symm : (invQEquiv R).symm = invQEquiv R := rfl
+
 /-- `PaperLib.LaurentSeries.invQEquiv` is an involution: `invQEquiv (invQEquiv f) = f`. -/
 @[simp, grind =] theorem invQEquiv_invQEquiv (f : R⸨X⸩) :
     invQEquiv R (invQEquiv R f) = f := (invQEquiv R).left_inv f
+
 /-- `PaperLib.LaurentSeries.invQEquiv` is an involutive function. -/
 theorem invQEquiv_involutive : Function.Involutive (invQEquiv R) := invQEquiv_invQEquiv R
+
 /-- `PaperLib.LaurentSeries.invQEquiv` fixes scalar series `single 0 r`. -/
 @[simp, grind =] theorem invQEquiv_single_zero (r : R) :
     invQEquiv R (single (0 : ℤ) r) = single 0 r := by
   simpa only [HahnSeries.ofPowerSeries_C, HahnSeries.C_apply, PowerSeries.invQEquiv_C] using
     invQEquiv_coe R (_root_.PowerSeries.C r)
+
 /-- `PaperLib.LaurentSeries.invQEquiv` is $R$-linear with respect to scalar multiplication. -/
 @[simp, grind =] theorem invQEquiv_smul (r : R) (f : R⸨X⸩) :
     invQEquiv R (r • f) = r • invQEquiv R f := by
   rw [← single_zero_mul_eq_smul, map_mul, invQEquiv_single_zero, single_zero_mul_eq_smul]
+
 /-- Action of `PaperLib.LaurentSeries.invQEquiv` on $X = \mathrm{single}\;1\;1$. -/
 @[simp, grind =] theorem invQEquiv_single_one :
     invQEquiv R (single (1 : ℤ) (1 : R)) = (PowerSeries.invQSeries R : R⸨X⸩) := by
   rw [← _root_.PowerSeries.coe_X, invQEquiv_coe, PowerSeries.invQEquiv_X]
+
 /-- `PaperLib.LaurentSeries.invQEquiv` sends $q = 1 + X$ to $q^{-1} = \mathrm{oneAddXInv}\;R$. -/
 @[grind =] theorem invQEquiv_one_add_X :
     invQEquiv R ((1 : R⸨X⸩) + single 1 1) = (PowerSeries.oneAddXInv R : R⸨X⸩) := by
   rw [map_add, map_one, invQEquiv_single_one, ← PowerSeries.one_add_invQSeries,
     _root_.PowerSeries.coe_add, _root_.PowerSeries.coe_one]
+
 /-- `PaperLib.LaurentSeries.invQEquiv` sends $q^{-1} = \mathrm{oneAddXInv}\;R$ back to
 $q = 1 + X$. -/
 @[grind =] theorem invQEquiv_oneAddXInv :
     invQEquiv R (PowerSeries.oneAddXInv R : R⸨X⸩) = 1 + single 1 1 := by
   rw [← invQEquiv_one_add_X, invQEquiv_invQEquiv]
+
 /-- Action of `PaperLib.LaurentSeries.invQEquiv` on $X^{-1}$: $X^{-1} \mapsto -(1 + X) X^{-1}$. -/
 theorem invQEquiv_inv_X :
     invQEquiv R (single (-1 : ℤ) (1 : R)) = -(1 + single 1 1) * single (-1) 1 := by
@@ -368,6 +398,7 @@ theorem invQEquiv_inv_X :
     _ = (-(1 + single 1 1) * single (-1) 1) *
           ((PowerSeries.invQSeries R : R⸨X⸩) * invQEquiv R (single (-1 : ℤ) (1 : R))) := by ring
     _ = -(1 + single 1 1) * single (-1) 1 := by rw [hmul, mul_one]
+
 /-- Expanded form of `invQEquiv_inv_X`: `invQEquiv R (single (-1) 1) = -single (-1) 1 - 1`. -/
 @[simp, grind =] theorem invQEquiv_single_neg_one :
     invQEquiv R (single (-1 : ℤ) (1 : R)) = -single (-1) 1 - 1 := by
@@ -392,6 +423,7 @@ theorem invQEquiv_single_neg_pow (a : ℕ) :
     rw [single_int_pow, mul_neg_one]
   rw [← hpow, map_pow, invQEquiv_inv_X, show -(1 + single (1 : ℤ) (1 : R)) =
       (-1 : R⸨X⸩) * (1 + single 1 1) by ring, mul_pow, mul_pow, hpow]
+
 /-- `PaperLib.LaurentSeries.invQEquiv` preserves the holomorphic lattice $U_0(R)$. -/
 theorem invQEquiv_mem_lattice_zero {f : R⸨X⸩}
     (hf : f ∈ TauCeti.LaurentSeries.lattice R R 0) :
@@ -799,14 +831,17 @@ variable (R K₀ : Type*) [CommSemiring R] [AddCommMonoid K₀] [Module R K₀]
 $K_0 \otimes_R R((X))$. -/
 @[expose] noncomputable def holomorphicLoopSubmodule : Submodule R (K₀ ⊗[R] R⸨X⸩) :=
   LinearMap.range ((TauCeti.LaurentSeries.lattice R R 0).subtype.lTensor K₀)
+
 /-- Definitional unfolding of `holomorphicLoopSubmodule`. -/
 lemma holomorphicLoopSubmodule_def :
     holomorphicLoopSubmodule R K₀ =
       LinearMap.range ((TauCeti.LaurentSeries.lattice R R 0).subtype.lTensor K₀) := rfl
+
 /-- The polar loop submodule $\hat{\mathcal{K}}_-^X = K_0 \otimes_R R((X))_-$ inside
 $K_0 \otimes_R R((X))$. -/
 @[expose] noncomputable def polarLoopSubmodule : Submodule R (K₀ ⊗[R] R⸨X⸩) :=
   LinearMap.range ((_root_.LaurentSeries.polarSubmodule R R).subtype.lTensor K₀)
+
 /-- Definitional unfolding of `polarLoopSubmodule`. -/
 lemma polarLoopSubmodule_def :
     polarLoopSubmodule R K₀ =
@@ -817,6 +852,7 @@ variable {R K₀}
 theorem tmul_mem_holomorphicLoopSubmodule (a : K₀) {f : R⸨X⸩}
     (hf : f ∈ TauCeti.LaurentSeries.lattice R R 0) :
     a ⊗ₜ[R] f ∈ holomorphicLoopSubmodule R K₀ := ⟨a ⊗ₜ[R] ⟨f, hf⟩, rfl⟩
+
 /-- Pure tensors $a \otimes f$ with $f \in R((X))_-$ belong to `polarLoopSubmodule R K₀`. -/
 theorem tmul_mem_polarLoopSubmodule (a : K₀) {f : R⸨X⸩}
     (hf : f ∈ _root_.LaurentSeries.polarSubmodule R R) :
@@ -895,11 +931,13 @@ $(a \otimes f, c \otimes g) \mapsto \varphi(a c)\,\Omega(f, g)$. -/
     LinearMap.BilinForm R (K₀ ⊗[R] R⸨X⸩) :=
   LinearMap.BilinForm.tmul (R := R) (A := R)
     ((LinearMap.mul R K₀).compr₂ φ) (LaurentSeries.giventalSymplecticForm R)
+
 /-- Definitional unfolding of `giventalVectorSymplecticForm` as `LinearMap.BilinForm.tmul`. -/
 lemma giventalVectorSymplecticForm_def (φ : K₀ →ₗ[R] R) :
     giventalVectorSymplecticForm φ =
       LinearMap.BilinForm.tmul (R := R) (A := R)
         ((LinearMap.mul R K₀).compr₂ φ) (LaurentSeries.giventalSymplecticForm R) := rfl
+
 /-- Evaluation of `giventalVectorSymplecticForm` on pure tensors:
 $\Omega^X(a \otimes f, c \otimes g) = \varphi(a c)\,\Omega(f, g)$. -/
 @[simp, grind =] theorem giventalVectorSymplecticForm_tmul (φ : K₀ →ₗ[R] R)
@@ -1196,6 +1234,7 @@ theorem giventalVectorSymplecticForm_id_rat_one_neg_inv_X :
 $\varepsilon^2 = 0$), sending $a + b\varepsilon \mapsto a + b$. -/
 @[expose] def p1EulerChar : DualNumber ℚ →ₗ[ℚ] ℚ :=
   TrivSqZeroExt.fstHom ℚ ℚ ℚ + TrivSqZeroExt.sndHom ℚ ℚ
+
 /-- Definitional evaluation of `p1EulerChar` on $x = a + b\varepsilon$. -/
 @[simp, grind =] theorem p1EulerChar_apply (x : DualNumber ℚ) :
     p1EulerChar x = TrivSqZeroExt.fst x + TrivSqZeroExt.snd x := rfl
@@ -1227,17 +1266,21 @@ theorem isSymmetricFrobeniusFunctional_p1EulerChar :
       right_inv v := by ext i; fin_cases i <;> simp
       map_add' x y := by ext i; fin_cases i <;> simp
       map_smul' r x := by ext i; fin_cases i <;> simp }
+
 /-- Explicit value `p1Basis 0 = 1`. -/
 @[simp, grind =] theorem p1Basis_zero : p1Basis 0 = (1 : DualNumber ℚ) := by
   ext <;> simp [p1Basis]
+
 /-- Explicit value `p1Basis 1 = ε`. -/
 @[simp, grind =] theorem p1Basis_one : p1Basis 1 = (ε : DualNumber ℚ) := by
   ext <;> simp [p1Basis]
+
 /-- Poincaré-dual basis $\{\varepsilon, 1 - \varepsilon\}$ of $K^0(\mathbb{P}^1) \otimes \mathbb{Q}$
 dual to $\{1, \varepsilon\}$ under `p1EulerChar`. -/
 @[expose] def p1DualBasis : Fin 2 → DualNumber ℚ
   | 0 => ε
   | 1 => 1 - ε
+
 /-- Exact duality relation $\chi(b_i \cdot b^{\vee}_j) = \delta_{ij}$ for $X = \mathbb{P}^1$. -/
 theorem p1EulerChar_basis_mul_dualBasis (i j : Fin 2) :
     p1EulerChar (p1Basis i * p1DualBasis j) = if i = j then 1 else 0 := by

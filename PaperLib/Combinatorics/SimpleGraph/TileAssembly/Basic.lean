@@ -108,12 +108,16 @@ theorem absTile_def : absTile = Multiset.map fun z : ℤ ↦ (z.natAbs : ℤ) :=
 theorem absTile_apply (t : Tile) : absTile t = t.map fun z ↦ (z.natAbs : ℤ) := rfl
 
 @[simp, grind =] theorem absTile_zero : absTile 0 = 0 := rfl
+
 @[simp, grind =] theorem absTile_cons (z : ℤ) (t : Tile) :
     absTile (z ::ₘ t) = (z.natAbs : ℤ) ::ₘ absTile t := Multiset.map_cons _ z t
+
 @[simp, grind =] theorem absTile_singleton (z : ℤ) :
     absTile ({z} : Tile) = {(z.natAbs : ℤ)} := rfl
+
 @[simp, grind =] theorem absTile_add (s t : Tile) :
     absTile (s + t) = absTile s + absTile t := Multiset.map_add _ s t
+
 @[simp, grind =] theorem card_absTile (t : Tile) : (absTile t).card = t.card :=
   Multiset.card_map _ t
 
@@ -163,10 +167,14 @@ theorem absPot_def (P : Pot) : absPot P = P.image absTile := rfl
 /-- Membership characterization for `absPot`. -/
 @[simp, grind =] theorem mem_absPot {P : Pot} {t : Tile} :
     t ∈ absPot P ↔ ∃ s ∈ P, absTile s = t := Finset.mem_image
+
 @[simp, grind =] theorem absPot_empty : absPot ∅ = ∅ := rfl
+
 @[simp, grind =] theorem absPot_singleton (t : Tile) : absPot {t} = {absTile t} := rfl
+
 @[simp, grind =] theorem absPot_insert (t : Tile) (P : Pot) :
     absPot (insert t P) = insert (absTile t) (absPot P) := Finset.image_insert absTile t P
+
 @[simp, grind =] theorem absPot_union (P Q : Pot) :
     absPot (P ∪ Q) = absPot P ∪ absPot Q := by
   rw [absPot_def, absPot_def, absPot_def, Finset.image_union]
@@ -313,10 +321,13 @@ noncomputable def Orientation.inEdges [Finite E(G)] (o : G.Orientation) (x : V(G
 
 @[simp, grind =] theorem Orientation.mem_outEdges [Finite E(G)] (o : G.Orientation) (x : V(G))
     (e : E(G)) : e ∈ Orientation.outEdges o x ↔ o.tail e = x := by simp [Orientation.outEdges]
+
 @[simp, grind =] theorem Orientation.mem_inEdges [Finite E(G)] (o : G.Orientation) (x : V(G))
     (e : E(G)) : e ∈ Orientation.inEdges o x ↔ o.head e = x := by simp [Orientation.inEdges]
+
 @[simp] theorem Orientation.outEdges_reverse [Finite E(G)] (o : G.Orientation) (x : V(G)) :
     Orientation.outEdges o.reverse x = Orientation.inEdges o x := by ext e; simp
+
 @[simp] theorem Orientation.inEdges_reverse [Finite E(G)] (o : G.Orientation) (x : V(G)) :
     Orientation.inEdges o.reverse x = Orientation.outEdges o x := by ext e; simp
 
@@ -468,6 +479,7 @@ noncomputable def loopEdges (G : Graph α β) [Finite E(G)] (x : V(G)) : Finset 
 
 @[simp, grind =] theorem mem_incEdges (G : Graph α β) [Finite E(G)] (x : V(G)) (e : E(G)) :
     e ∈ incEdges G x ↔ G.Inc e.1 x.1 := by simp [incEdges]
+
 @[simp, grind =] theorem mem_loopEdges (G : Graph α β) [Finite E(G)] (x : V(G)) (e : E(G)) :
     e ∈ loopEdges G x ↔ G.IsLoopAt e.1 x.1 := by simp [loopEdges]
 
@@ -580,15 +592,19 @@ def Orientation.comapIso (o : H.Orientation) (Φ : G.Iso H) : G.Orientation wher
 
 @[simp, grind =] theorem Orientation.comapIso_tail (o : H.Orientation) (Φ : G.Iso H) (e : E(G)) :
     (Orientation.comapIso o Φ).tail e = Φ.vertexEquiv.symm (o.tail (Φ.edgeEquiv e)) := by rfl
+
 @[simp, grind =] theorem Orientation.comapIso_head (o : H.Orientation) (Φ : G.Iso H) (e : E(G)) :
     (Orientation.comapIso o Φ).head e = Φ.vertexEquiv.symm (o.head (Φ.edgeEquiv e)) := by rfl
+
 @[simp] theorem Orientation.comapIso_refl (o : G.Orientation) :
     Orientation.comapIso o (Iso.refl G) = o :=
   _root_.Graph.Orientation.ext fun _ ↦ (Iso.refl G).vertexEquiv.injective (by simp)
+
 @[simp] theorem Orientation.comapIso_trans {α'' : Type*} {β'' : Type*} {K : Graph α'' β''}
     (o : K.Orientation) (Φ : G.Iso H) (Ψ : H.Iso K) :
     Orientation.comapIso o (Φ.trans Ψ) = Orientation.comapIso (Orientation.comapIso o Ψ) Φ :=
   _root_.Graph.Orientation.ext fun _ ↦ (Φ.trans Ψ).vertexEquiv.injective (by simp)
+
 @[simp] theorem Orientation.comapIso_reverse (o : H.Orientation) (Φ : G.Iso H) :
     Orientation.comapIso o.reverse Φ = (Orientation.comapIso o Φ).reverse :=
   _root_.Graph.Orientation.ext fun _ ↦ by simp
@@ -714,12 +730,15 @@ theorem Pot.realizes_iff_hasRealization {P : Pot} {G : Graph α β} (hconn : G.C
 /-- Any graph realized by a pot is connected. -/
 theorem Pot.Realizes.connected {P : Pot} {G : Graph α β} (h : P.Realizes G) : G.Connected :=
   let ⟨hc, _, _, _⟩ := h; hc
+
 /-- Any graph realized by a pot has finitely many vertices. -/
 theorem Pot.Realizes.finite_vertexSet {P : Pot} {G : Graph α β} (h : P.Realizes G) : Finite V(G) :=
   let ⟨_, hV, _, _⟩ := h; hV
+
 /-- Any graph realized by a pot has finitely many edges. -/
 theorem Pot.Realizes.finite_edgeSet {P : Pot} {G : Graph α β} (h : P.Realizes G) : Finite E(G) :=
   let ⟨_, _, hE, _⟩ := h; hE
+
 /-- Extract `HasRealization P G` from `P.Realizes G` when finiteness instances are in scope. -/
 theorem Pot.Realizes.hasRealization {P : Pot} {G : Graph α β} [Finite V(G)] [Finite E(G)]
     (h : P.Realizes G) : HasRealization P G := let ⟨_, _, _, hreal⟩ := h; hreal
@@ -781,8 +800,10 @@ theorem Pot.Realizes.of_isConnectedComponent {P : Pot} {G K : Graph α β}
 
 theorem Pot.realizesIn_one_iff (P : Pot) (G : Graph α β) : P.RealizesIn 1 G ↔ P.Realizes G :=
   Iff.rfl
+
 theorem Pot.realizesIn_two_iff (P : Pot) (G : Graph α β) : P.RealizesIn 2 G ↔
     P.Realizes G ∧ ∀ (H : Graph ℕ ℕ), P.Realizes H → V(G).encard ≤ V(H).encard := Iff.rfl
+
 theorem Pot.realizesIn_three_iff (P : Pot) (G : Graph α β) : P.RealizesIn 3 G ↔ P.Realizes G ∧
     ∀ (H : Graph ℕ ℕ), P.Realizes H → V(H).encard ≤ V(G).encard → Nonempty (H.Iso G) := Iff.rfl
 
@@ -1047,8 +1068,10 @@ def Pot.IsBiminimal (P : Pot) (i : ℕ) (G : Graph α β) : Prop :=
 
 theorem minTiles_def (i : ℕ) (G : Graph α β) :
     minTiles i G = sInf {n : ℕ | ∃ P : Pot, P.RealizesIn i G ∧ P.card = n} := by rfl
+
 theorem minBondEdges_def (i : ℕ) (G : Graph α β) : minBondEdges i G =
     sInf {n : ℕ | ∃ P : Pot, P.RealizesIn i G ∧ P.bondColors.card = n} := by rfl
+
 theorem Pot.isBiminimal_def (P : Pot) (i : ℕ) (G : Graph α β) : P.IsBiminimal i G ↔
     P.RealizesIn i G ∧ P.card = minTiles i G ∧ P.bondColors.card = minBondEdges i G := Iff.rfl
 

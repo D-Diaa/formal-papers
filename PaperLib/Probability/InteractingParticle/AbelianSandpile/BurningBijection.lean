@@ -63,10 +63,12 @@ variable {V : Type*}
 /-- Incident darts of `G` exiting an interior vertex `x : V`, indexed by endpoint `y : Option V`
 and parallel-edge index `Fin (G.mult (some x) y)`. -/
 abbrev Dart (G : SandpileGraph V) (x : V) : Type _ := Σ y : Option V, Fin (G.mult (some x) y)
+
 /-- Every interior vertex `x : V` has at least one exiting dart in `G`. -/
 theorem nonempty_dart (G : SandpileGraph V) (x : V) : Nonempty (G.Dart x) := by
   obtain ⟨p⟩ := G.supportGraph_connected.preconnected (some x) none
   cases p with | @cons _ y _ hadj _ => exact ⟨⟨y, ⟨0, (G.supportGraph_adj _ _).mp hadj⟩⟩⟩
+
 /-- On a finite vertex set, the number of darts exiting `x : V` equals `G.deg (some x)`. -/
 theorem card_dart [Fintype V] (G : SandpileGraph V) (x : V) :
     Fintype.card (G.Dart x) = G.deg (some x) := by rw [Fintype.card_sigma, G.deg_def]; simp
@@ -80,9 +82,11 @@ structure RootedSpanningTree (G : SandpileGraph V) where
   /-- Iterating the parent map from any interior vertex reaches `none` in finitely many steps. -/
   reaches_sink : ∀ x : V,
     ∃ k : ℕ, (fun u : Option V ↦ u.elim none fun y ↦ (firstDart y).1)^[k] (some x) = none
+
 /-- Discrete measurable space on `G.RootedSpanningTree`. -/
 instance instMeasurableSpaceRootedSpanningTree (G : SandpileGraph V) :
     MeasurableSpace G.RootedSpanningTree := ⊤
+
 /-- Every subset of `G.RootedSpanningTree` is measurable under the discrete measurable space. -/
 instance instDiscreteMeasurableSpaceRootedSpanningTree (G : SandpileGraph V) :
     DiscreteMeasurableSpace G.RootedSpanningTree := ⟨fun _ ↦ trivial⟩
@@ -94,15 +98,20 @@ variable {G : SandpileGraph V}
 `(T.firstDart x).1`. -/
 def step (T : G.RootedSpanningTree) (u : Option V) : Option V :=
   u.elim none fun x ↦ (T.firstDart x).1
+
 theorem step_def (T : G.RootedSpanningTree) (u : Option V) :
     T.step u = u.elim none fun x ↦ (T.firstDart x).1 := by unfold step; rfl
+
 @[simp, grind =] theorem step_none (T : G.RootedSpanningTree) : T.step none = none := by
   unfold step; rfl
+
 @[simp, grind =] theorem step_some (T : G.RootedSpanningTree) (x : V) :
     T.step (some x) = (T.firstDart x).1 := by unfold step; rfl
+
 @[simp, grind =] theorem step_iterate_none (T : G.RootedSpanningTree) (k : ℕ) :
     T.step^[k] none = none := by
   induction k with | zero => rfl | succ k ih => rw [Function.iterate_succ_apply', ih, step_none]
+
 private lemma reaches_isNone (T : G.RootedSpanningTree) (u : Option V) :
     ∃ k : ℕ, (T.step^[k] u).isNone = true := by
   cases u with
@@ -114,10 +123,12 @@ private lemma reaches_isNone (T : G.RootedSpanningTree) (u : Option V) :
 /-- Tree distance in `T` from `u : Option V` to the sink `none`, defined as the minimal number
 of parent steps required to reach `none`. -/
 def treeDist (T : G.RootedSpanningTree) (u : Option V) : ℕ := Nat.find (reaches_isNone T u)
+
 /-- Iterating `T.step` `T.treeDist u` times from `u` reaches `none`. -/
 @[simp, grind =] theorem step_iterate_treeDist (T : G.RootedSpanningTree) (u : Option V) :
     T.step^[T.treeDist u] u = none := by
   unfold treeDist; exact Option.isNone_iff_eq_none.mp (Nat.find_spec (reaches_isNone T u))
+
 /-- Iterating `T.step` `k` times from `u` reaches `none` if and only if `T.treeDist u ≤ k`. -/
 theorem step_iterate_eq_none_iff (T : G.RootedSpanningTree) (u : Option V) (k : ℕ) :
     T.step^[k] u = none ↔ T.treeDist u ≤ k := by
@@ -125,9 +136,11 @@ theorem step_iterate_eq_none_iff (T : G.RootedSpanningTree) (u : Option V) (k : 
   · unfold treeDist; exact Nat.find_min' (reaches_isNone T u) (Option.isNone_iff_eq_none.mpr hk)
   · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
     rw [Nat.add_comm, Function.iterate_add_apply, T.step_iterate_treeDist, T.step_iterate_none]
+
 /-- The sink `none` has tree distance `0`. -/
 @[simp, grind =] theorem treeDist_none (T : G.RootedSpanningTree) : T.treeDist none = 0 := by
   have h := (T.step_iterate_eq_none_iff none 0).mp rfl; omega
+
 /-- Tree distance along `T` satisfies `T.treeDist (some x) = T.treeDist (T.firstDart x).1 + 1`. -/
 @[simp, grind =] theorem treeDist_some (T : G.RootedSpanningTree) (x : V) :
     T.treeDist (some x) = T.treeDist (T.firstDart x).1 + 1 := by
@@ -138,14 +151,17 @@ theorem step_iterate_eq_none_iff (T : G.RootedSpanningTree) (u : Option V) (k : 
     rcases h : T.treeDist (some x) with _ | m
     · rw [h] at hnone; exact absurd hnone (Option.some_ne_none x)
     · rw [h, Function.iterate_succ_apply, step_some, T.step_iterate_eq_none_iff] at hnone; omega
+
 /-- Every interior vertex `x : V` has strictly positive tree distance to `none`. -/
 theorem treeDist_some_pos (T : G.RootedSpanningTree) (x : V) : 0 < T.treeDist (some x) := by
   rw [T.treeDist_some]; omega
+
 @[simp, grind =] theorem treeDist_eq_zero_iff (T : G.RootedSpanningTree) (u : Option V) :
     T.treeDist u = 0 ↔ u = none := by
   cases u with
   | none => simp
   | some x => simp only [reduceCtorEq, iff_false]; exact (T.treeDist_some_pos x).ne'
+
 /-- Along the first `k ≤ T.treeDist u` parent steps, tree distance decreases by `1` per step. -/
 theorem treeDist_step_iterate (T : G.RootedSpanningTree) (u : Option V) {k : ℕ}
     (hk : k ≤ T.treeDist u) : T.treeDist (T.step^[k] u) = T.treeDist u - k := by
@@ -189,10 +205,12 @@ theorem iterate_eq_none_iff_card [Fintype V] (G : SandpileGraph V)
     · exact (hlt_imp j i hgt hij.symm).elim
   obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (by simpa using Fintype.card_le_of_injective g hinj)
   rw [Option.isNone_iff_eq_none, hr, Nat.add_comm, Function.iterate_add_apply, hk₀_none, hs_none]
+
 /-- Decidable equality on `G.RootedSpanningTree` when `V` is finite with decidable equality. -/
 instance instDecidableEqRootedSpanningTree [Fintype V] [DecidableEq V] (G : SandpileGraph V) :
     DecidableEq G.RootedSpanningTree :=
   fun T₁ T₂ ↦ decidable_of_iff (T₁.firstDart = T₂.firstDart) RootedSpanningTree.ext_iff.symm
+
 /-- Finite-type instance on `G.RootedSpanningTree` via bounded `|V|`-step sink reachability. -/
 instance instFintypeRootedSpanningTree [Fintype V] [DecidableEq V] (G : SandpileGraph V) :
     Fintype G.RootedSpanningTree :=
@@ -205,6 +223,7 @@ instance instFintypeRootedSpanningTree [Fintype V] [DecidableEq V] (G : Sandpile
         (T.reaches_sink x)⟩
       left_inv := fun _ ↦ Subtype.ext rfl
       right_inv := fun _ ↦ RootedSpanningTree.ext rfl }
+
 /-- In any rooted spanning tree on a finite vertex set `V`, every vertex has tree distance at most
 `Fintype.card V`. -/
 theorem RootedSpanningTree.treeDist_le_card [Fintype V] {G : SandpileGraph V}
@@ -232,10 +251,12 @@ def toSupportSpanningTree (T : G.RootedSpanningTree) : SimpleGraph (Option V) wh
     rcases h with ⟨x, rfl, hx⟩ | ⟨x, rfl, hx⟩ <;>
     · have hpos := Nat.zero_lt_of_lt (T.firstDart x).2.isLt
       rw [← hx, G.loopless] at hpos; exact Nat.lt_irrefl 0 hpos⟩
+
 @[simp, grind =] theorem toSupportSpanningTree_adj (T : G.RootedSpanningTree) (u w : Option V) :
     T.toSupportSpanningTree.Adj u w ↔
       (∃ x : V, u = some x ∧ w = (T.firstDart x).1) ∨
         (∃ x : V, w = some x ∧ u = (T.firstDart x).1) := by unfold toSupportSpanningTree; rfl
+
 /-- `T.toSupportSpanningTree` is a spanning subgraph of `G.supportGraph`. -/
 theorem toSupportSpanningTree_le_supportGraph (T : G.RootedSpanningTree) :
     T.toSupportSpanningTree ≤ G.supportGraph := by
@@ -253,15 +274,19 @@ def walkToSink (T : G.RootedSpanningTree) : ∀ u : Option V, T.toSupportSpannin
       (T.walkToSink (T.firstDart x).1)
 termination_by u => T.treeDist u
 decreasing_by rw [T.treeDist_some]; omega
+
 @[simp, grind =] theorem walkToSink_none (T : G.RootedSpanningTree) :
     T.walkToSink none = .nil := by rw [walkToSink]
+
 @[simp, grind =] theorem walkToSink_some (T : G.RootedSpanningTree) (x : V) :
     T.walkToSink (some x) =
       .cons ((T.toSupportSpanningTree_adj (some x) (T.firstDart x).1).mpr (Or.inl ⟨x, rfl, rfl⟩))
         (T.walkToSink (T.firstDart x).1) := by rw [walkToSink]
+
 @[grind =] theorem walkToSink_snd_some (T : G.RootedSpanningTree) (x : V) :
     (T.walkToSink (some x)).snd = (T.firstDart x).1 := by
   rw [walkToSink_some, SimpleGraph.Walk.snd_cons]
+
 /-- The length of `T.walkToSink u` equals `T.treeDist u`. -/
 @[simp, grind =] theorem walkToSink_length (T : G.RootedSpanningTree) :
     ∀ u : Option V, (T.walkToSink u).length = T.treeDist u
@@ -271,6 +296,7 @@ decreasing_by rw [T.treeDist_some]; omega
       T.treeDist_some]
 termination_by u => T.treeDist u
 decreasing_by rw [T.treeDist_some]; omega
+
 private lemma treeDist_le_of_mem_walkToSink_support (T : G.RootedSpanningTree) :
     ∀ (u z : Option V), z ∈ (T.walkToSink u).support → T.treeDist z ≤ T.treeDist u
   | none, z, hz => by
@@ -283,6 +309,7 @@ private lemma treeDist_le_of_mem_walkToSink_support (T : G.RootedSpanningTree) :
       rw [T.treeDist_some]; omega
 termination_by u => T.treeDist u
 decreasing_by rw [T.treeDist_some]; omega
+
 /-- `T.walkToSink u` is a simple path in `T.toSupportSpanningTree`. -/
 theorem walkToSink_isPath (T : G.RootedSpanningTree) : ∀ u : Option V, (T.walkToSink u).IsPath
   | none => by rw [walkToSink_none]; exact SimpleGraph.Walk.IsPath.nil
@@ -293,6 +320,7 @@ theorem walkToSink_isPath (T : G.RootedSpanningTree) : ∀ u : Option V, (T.walk
     rw [T.treeDist_some] at hle; omega
 termination_by u => T.treeDist u
 decreasing_by rw [T.treeDist_some]; omega
+
 private lemma treeDist_step_up_of_adj_ne (T : G.RootedSpanningTree) {u y w : Option V}
     (huy : T.toSupportSpanningTree.Adj u y) (hyw : T.toSupportSpanningTree.Adj y w)
     (huw : u ≠ w) (hlt : T.treeDist u < T.treeDist y) : T.treeDist y < T.treeDist w := by
@@ -302,6 +330,7 @@ private lemma treeDist_step_up_of_adj_ne (T : G.RootedSpanningTree) {u y w : Opt
   · rcases hyw with ⟨x', hx', rfl⟩ | ⟨x', rfl, hwx'⟩
     · cases hx'; exact (huw rfl).elim
     · rw [T.treeDist_some x', ← hwx']; omega
+
 private lemma treeDist_le_of_edges_nodup (T : G.RootedSpanningTree) {u y z : Option V}
     (hadj : T.toSupportSpanningTree.Adj u y) (hlt : T.treeDist u < T.treeDist y)
     {p : T.toSupportSpanningTree.Walk y z} (hnodup : p.edges.Nodup)
@@ -314,6 +343,7 @@ private lemma treeDist_le_of_edges_nodup (T : G.RootedSpanningTree) {u y z : Opt
     have hlt₂ := treeDist_step_up_of_adj_ne T hadj hadj₂
       (fun h ↦ hnotmem.1 (h ▸ Sym2.eq_swap)) hlt
     exact le_trans hlt₂.le (ih hadj₂ hlt₂ hnodup.2 hnodup.1)
+
 /-- Uniqueness of the tree path to `none`: every simple path from `u` to `none` in
 `T.toSupportSpanningTree` equals `T.walkToSink u`. -/
 theorem eq_walkToSink_of_isPath (T : G.RootedSpanningTree) {u : Option V}
@@ -331,6 +361,7 @@ theorem eq_walkToSink_of_isPath (T : G.RootedSpanningTree) {u : Option V}
           rw [T.treeDist_some]; omega
         have hle := treeDist_le_of_edges_nodup T hadj hlt hnodup.2 hnodup.1
         rw [T.treeDist_none] at hle; exact absurd hle (not_le_of_gt (T.treeDist_some_pos x))
+
 /-- For every `T : G.RootedSpanningTree`, `T.toSupportSpanningTree` is a tree on `Option V`. -/
 theorem toSupportSpanningTree_isTree (T : G.RootedSpanningTree) :
     T.toSupportSpanningTree.IsTree where
@@ -352,6 +383,7 @@ theorem toSupportSpanningTree_isTree (T : G.RootedSpanningTree) :
       · have hlt : T.treeDist (T.firstDart x).1 < T.treeDist (some x) := by
           rw [T.treeDist_some]; omega
         have hle := treeDist_le_of_edges_nodup T hadj hlt hnodup.2 hnodup.1; omega
+
 /-- When `V` is finite, `T.toSupportSpanningTree` belongs to `G.supportGraph.spanningTrees`. -/
 theorem toSupportSpanningTree_mem_spanningTrees [Fintype V] (T : G.RootedSpanningTree) :
     T.toSupportSpanningTree ∈ G.supportGraph.spanningTrees :=
@@ -365,6 +397,7 @@ private lemma dart_ext_of_mult_le_one {G : SandpileGraph V}
   cases d₁ with | mk y₁ i₁ => cases d₂ with | mk y₂ i₂ =>
     cases h
     exact congrArg (Sigma.mk y₁) ((Fin.subsingleton_iff_le_one.mpr (hsimple _ _)).elim _ _)
+
 private noncomputable def rootedSpanningTreeOfSupportTree (G : SandpileGraph V)
     (H : SimpleGraph (Option V)) (hHG : H ≤ G.supportGraph) (hH : H.IsTree) :
     G.RootedSpanningTree where
@@ -394,11 +427,13 @@ private noncomputable def rootedSpanningTreeOfSupportTree (G : SandpileGraph V)
           have hqz : q = pOf z := (hp_spec z).2 q (hp_eq ▸ hp_y).of_cons
           obtain ⟨k, hk⟩ := ih z (hqz ▸ hlen_q)
           exact ⟨k + 1, by rw [Function.iterate_succ_apply]; simpa [hsnd] using hk⟩
+
 /-- Every `SandpileGraph V` admits at least one sink-rooted spanning tree. -/
 instance instNonemptyRootedSpanningTree (G : SandpileGraph V) :
     Nonempty G.RootedSpanningTree :=
   let ⟨H, hHG, hH⟩ := G.supportGraph_connected.exists_isTree_le
   ⟨rootedSpanningTreeOfSupportTree G H hHG hH⟩
+
 /-- When `G` has edge multiplicities at most `1`, `G.RootedSpanningTree` is in canonical
 bijection with `{H : SimpleGraph (Option V) // H ∈ G.supportGraph.spanningTrees}`. -/
 noncomputable def rootedSpanningTreeEquivSpanningTrees [Fintype V] (G : SandpileGraph V)
@@ -428,11 +463,13 @@ noncomputable def rootedSpanningTreeEquivSpanningTrees [Fintype V] (G : Sandpile
     exact Subtype.ext (le_antisymm hle
       ((SimpleGraph.isTree_iff_minimal_connected.mp htree).2
         T.toSupportSpanningTree_isTree.connected hle))
+
 @[simp, grind =] theorem rootedSpanningTreeEquivSpanningTrees_apply_coe [Fintype V]
     (G : SandpileGraph V) (hsimple : ∀ u w : Option V, G.mult u w ≤ 1)
     (T : G.RootedSpanningTree) :
     (G.rootedSpanningTreeEquivSpanningTrees hsimple T).1 = T.toSupportSpanningTree := by
   unfold rootedSpanningTreeEquivSpanningTrees; rfl
+
 /-- Under `G.rootedSpanningTreeEquivSpanningTrees hsimple`, for every `x : V`, the unique simple
 path from `some x` to `none` in `(G.rootedSpanningTreeEquivSpanningTrees hsimple T).1` has length
 `T.treeDist (some x)` and first step `(T.firstDart x).1`. -/
@@ -462,6 +499,7 @@ def defaultDartOrder (G : SandpileGraph V) [LinearOrder V] (x : V) :
       rcases Prod.mk.inj (ofLex.injective.eq_iff.mp (congrArg ofLex h)) with ⟨h1, h2⟩
       have hy : y₁ = y₂ := by cases y₁ <;> cases y₂ <;> simp_all [WithBot.coe_inj]
       subst hy; exact Sigma.ext rfl (heq_of_eq (Fin.ext h2)))
+
 /-- Explicit lexicographic `<` characterization for `G.defaultDartOrder x`. -/
 theorem defaultDartOrder_lt_iff (G : SandpileGraph V) [LinearOrder V] (x : V)
     (d₁ d₂ : G.Dart x) :
@@ -481,16 +519,19 @@ variable [Fintype V] {G : SandpileGraph V}
 `T.treeDist (some x) - 1`. -/
 def burningExcessA (T : G.RootedSpanningTree) (x : V) : ℕ :=
   (Finset.univ.filter fun d : G.Dart x ↦ T.treeDist d.1 + 1 < T.treeDist (some x)).card
+
 theorem burningExcessA_def (T : G.RootedSpanningTree) (x : V) :
     T.burningExcessA x =
       (Finset.univ.filter fun d : G.Dart x ↦ T.treeDist d.1 + 1 < T.treeDist (some x)).card := by
   unfold burningExcessA; rfl
+
 /-- `T.burningExcessA x = 0` iff every dart `d : G.Dart x` satisfies
 `T.treeDist (some x) ≤ T.treeDist d.1 + 1`. -/
 theorem burningExcessA_eq_zero_iff (T : G.RootedSpanningTree) (x : V) :
     T.burningExcessA x = 0 ↔ ∀ d : G.Dart x, T.treeDist (some x) ≤ T.treeDist d.1 + 1 := by
   rw [burningExcessA_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   simp only [Finset.mem_univ, forall_true_left, not_lt]
+
 /-- Number of darts exiting `x : V` into level `T.treeDist (some x) - 1` that precede
 `T.firstDart x` under `ord x`. -/
 def burningExcessB (ord : ∀ x : V, LinearOrder (G.Dart x))
@@ -500,6 +541,7 @@ def burningExcessB (ord : ∀ x : V, LinearOrder (G.Dart x))
       @LT.lt (G.Dart x) (ord x).toLT d (T.firstDart x))
     (fun d ↦ @instDecidableAnd _ _ inferInstance ((ord x).toDecidableLT d (T.firstDart x)))
     Finset.univ).card
+
 theorem burningExcessB_def (ord : ∀ x : V, LinearOrder (G.Dart x))
     (T : G.RootedSpanningTree) (x : V) :
     T.burningExcessB ord x =
@@ -508,6 +550,7 @@ theorem burningExcessB_def (ord : ∀ x : V, LinearOrder (G.Dart x))
           @LT.lt (G.Dart x) (ord x).toLT d (T.firstDart x))
         (fun d ↦ @instDecidableAnd _ _ inferInstance ((ord x).toDecidableLT d (T.firstDart x)))
         Finset.univ).card := by unfold burningExcessB; rfl
+
 /-- `T.burningExcessB ord x = 0` iff no dart into level `T.treeDist (some x) - 1` precedes
 `T.firstDart x` under `ord x`. -/
 theorem burningExcessB_eq_zero_iff (ord : ∀ x : V, LinearOrder (G.Dart x))
@@ -517,6 +560,7 @@ theorem burningExcessB_eq_zero_iff (ord : ∀ x : V, LinearOrder (G.Dart x))
         ¬ @LT.lt (G.Dart x) (ord x).toLT d (T.firstDart x) := by
   rw [burningExcessB_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   simp only [Finset.mem_univ, forall_true_left, not_and]
+
 private lemma exists_excess_witness_finset (ord : ∀ x : V, LinearOrder (G.Dart x))
     (T : G.RootedSpanningTree) (x : V) :
     ∃ W : Finset (G.Dart x),
@@ -540,6 +584,7 @@ private lemma exists_excess_witness_finset (ord : ∀ x : V, LinearOrder (G.Dart
   · rcases Finset.mem_insert.mp hd with rfl | hdAB
     · rw [T.treeDist_some]
     · rcases Finset.mem_union.mp hdAB with hdA | hdB <;> (rw [Finset.mem_filter] at *; omega)
+
 /-- Combined excess bound: `T.burningExcessA x + T.burningExcessB ord x + 1 ≤ G.deg (some x)`. -/
 theorem burningExcessA_add_burningExcessB_lt_deg (ord : ∀ x : V, LinearOrder (G.Dart x))
     (T : G.RootedSpanningTree) (x : V) :
@@ -554,11 +599,13 @@ def treeSandpile [Fintype V] (G : SandpileGraph V) (ord : ∀ x : V, LinearOrder
   ⟨fun x ↦ G.deg (some x) - 1 - T.burningExcessA x - T.burningExcessB ord x, fun x ↦
     Nat.lt_of_le_of_lt (Nat.sub_le _ _)
       (Nat.lt_of_le_of_lt (Nat.sub_le _ _) (Nat.sub_lt (G.deg_some_pos x) Nat.one_pos))⟩
+
 @[simp, grind =] theorem treeSandpile_val_apply [Fintype V] (G : SandpileGraph V)
     (ord : ∀ x : V, LinearOrder (G.Dart x)) (T : G.RootedSpanningTree) (x : V) :
     (G.treeSandpile ord T).1 x =
       G.deg (some x) - 1 - T.burningExcessA x - T.burningExcessB ord x := by
   unfold treeSandpile; rfl
+
 /-- Non-truncated balance identity `(G.treeSandpile ord T).1 x + excessA + excessB + 1 = deg`. -/
 theorem treeSandpile_add_excess_eq_deg [Fintype V] (G : SandpileGraph V)
     (ord : ∀ x : V, LinearOrder (G.Dart x)) (T : G.RootedSpanningTree) (x : V) :
@@ -566,6 +613,7 @@ theorem treeSandpile_add_excess_eq_deg [Fintype V] (G : SandpileGraph V)
       G.deg (some x) := by
   have hbound := T.burningExcessA_add_burningExcessB_lt_deg ord x
   rw [treeSandpile_val_apply]; omega
+
 /-- Maximal height criterion: `(G.treeSandpile ord T).1 x = G.deg (some x) - 1` iff both excess
 counts `T.burningExcessA x` and `T.burningExcessB ord x` vanish. -/
 theorem treeSandpile_eq_deg_sub_one_iff [Fintype V] (G : SandpileGraph V)
@@ -602,6 +650,7 @@ def burningVisited (G : SandpileGraph V) (σ : G.StableConfig) : ℕ → Finset 
     let B := G.burningVisited σ t
     B ∪ (Finset.univ.filter fun x : V ↦
       some x ∉ B ∧ G.deg (some x) ≤ σ.1 x + ∑ u ∈ B, G.mult (some x) u).image some
+
 /-- Parallel-wave burning shell `S_t ⊆ Option V` at round `t` on `σ : G.StableConfig`. -/
 def burningShell (G : SandpileGraph V) (σ : G.StableConfig) : ℕ → Finset (Option V)
   | 0 => {none}
@@ -609,14 +658,18 @@ def burningShell (G : SandpileGraph V) (σ : G.StableConfig) : ℕ → Finset (O
     let B := G.burningVisited σ t
     (Finset.univ.filter fun x : V ↦
       some x ∉ B ∧ G.deg (some x) ≤ σ.1 x + ∑ u ∈ B, G.mult (some x) u).image some
+
 @[simp, grind =] theorem burningVisited_zero (G : SandpileGraph V) (σ : G.StableConfig) :
     G.burningVisited σ 0 = {none} := by rw [burningVisited]
+
 @[simp, grind =] theorem burningShell_zero (G : SandpileGraph V) (σ : G.StableConfig) :
     G.burningShell σ 0 = {none} := by rw [burningShell]
+
 /-- Step union decomposition `B_{t+1} = B_t ∪ S_{t+1}` for parallel burning sets. -/
 theorem burningVisited_succ (G : SandpileGraph V) (σ : G.StableConfig) (t : ℕ) :
     G.burningVisited σ (t + 1) = G.burningVisited σ t ∪ G.burningShell σ (t + 1) := by
   rw [burningVisited, burningShell]
+
 /-- Monotonicity of `G.burningVisited σ` in the round index. -/
 theorem burningVisited_mono (G : SandpileGraph V) (σ : G.StableConfig) {s t : ℕ} (hst : s ≤ t) :
     G.burningVisited σ s ⊆ G.burningVisited σ t := by
@@ -624,17 +677,21 @@ theorem burningVisited_mono (G : SandpileGraph V) (σ : G.StableConfig) {s t : �
   induction k with
   | zero => exact Finset.Subset.refl _
   | succ k ih => rw [Nat.add_succ, burningVisited_succ]; exact ih.trans Finset.subset_union_left
+
 /-- The sink `none` belongs to `G.burningVisited σ t` for every `t : ℕ`. -/
 theorem none_mem_burningVisited (G : SandpileGraph V) (σ : G.StableConfig) (t : ℕ) :
     none ∈ G.burningVisited σ t := G.burningVisited_mono σ (Nat.zero_le t) (by simp)
+
 @[simp] theorem none_notMem_burningShell_succ (G : SandpileGraph V)
     (σ : G.StableConfig) (t : ℕ) : none ∉ G.burningShell σ (t + 1) := by rw [burningShell]; simp
+
 @[simp, grind =] theorem some_mem_burningShell_succ (G : SandpileGraph V) (σ : G.StableConfig)
     (t : ℕ) (x : V) :
     some x ∈ G.burningShell σ (t + 1) ↔
       some x ∉ G.burningVisited σ t ∧
         G.deg (some x) ≤ σ.1 x + ∑ u ∈ G.burningVisited σ t, G.mult (some x) u := by
   rw [burningShell]; simp
+
 /-- Disjointness of the `(t + 1)`-st burning shell from `G.burningVisited σ t`. -/
 theorem disjoint_burningVisited_burningShell_succ (G : SandpileGraph V) (σ : G.StableConfig)
     (t : ℕ) : Disjoint (G.burningVisited σ t) (G.burningShell σ (t + 1)) :=
@@ -642,6 +699,7 @@ theorem disjoint_burningVisited_burningShell_succ (G : SandpileGraph V) (σ : G.
     cases u with
     | none => exact absurd hu (G.none_notMem_burningShell_succ σ t)
     | some x => exact ((G.some_mem_burningShell_succ σ t x).mp hu).1
+
 /-- `G.burningVisited σ t` equals the union of the first `t + 1` burning shells. -/
 theorem burningVisited_eq_biUnion (G : SandpileGraph V) (σ : G.StableConfig) (t : ℕ) :
     G.burningVisited σ t = (Finset.range (t + 1)).biUnion (G.burningShell σ) := by
@@ -650,6 +708,7 @@ theorem burningVisited_eq_biUnion (G : SandpileGraph V) (σ : G.StableConfig) (t
   | succ t ih =>
     conv_rhs => rw [Finset.range_add_one]
     rw [Finset.biUnion_insert, burningVisited_succ, ih, Finset.union_comm]
+
 /-- Recursive shell formula in terms of `(Finset.range (t + 1)).biUnion (G.burningShell σ)`. -/
 theorem burningShell_succ (G : SandpileGraph V) (σ : G.StableConfig) (t : ℕ) :
     G.burningShell σ (t + 1) =
@@ -659,11 +718,13 @@ theorem burningShell_succ (G : SandpileGraph V) (σ : G.StableConfig) (t : ℕ) 
             σ.1 x + ∑ u ∈ (Finset.range (t + 1)).biUnion (G.burningShell σ),
               G.mult (some x) u).image some := by
   rw [← burningVisited_eq_biUnion, burningShell]
+
 /-- Every shell `G.burningShell σ t` is contained in `G.burningVisited σ t`. -/
 theorem burningShell_subset_burningVisited (G : SandpileGraph V) (σ : G.StableConfig) (t : ℕ) :
     G.burningShell σ t ⊆ G.burningVisited σ t := by
   rw [burningVisited_eq_biUnion]
   exact Finset.subset_biUnion_of_mem _ (Finset.mem_range.mpr (Nat.lt_succ_self t))
+
 /-- Distinct parallel-wave burning shells are pairwise disjoint. -/
 theorem disjoint_burningShell (G : SandpileGraph V) (σ : G.StableConfig) {i j : ℕ} (hij : i ≠ j) :
     Disjoint (G.burningShell σ i) (G.burningShell σ j) := by
@@ -673,6 +734,7 @@ theorem disjoint_burningShell (G : SandpileGraph V) (σ : G.StableConfig) {i j :
   exact Finset.disjoint_of_subset_left ((G.burningShell_subset_burningVisited σ i).trans
     (G.burningVisited_mono σ (Nat.lt_succ_iff.mp hlt)))
     (G.disjoint_burningVisited_burningShell_succ σ m)
+
 private lemma sum_mult_burningVisited_cast (G : SandpileGraph V) (x : V)
     {B : Finset (Option V)} (hnone : none ∈ B) :
     (∑ u ∈ B, (G.mult (some x) u : ℤ)) = (G.mult (some x) none : ℤ) +
@@ -681,6 +743,7 @@ private lemma sum_mult_burningVisited_cast (G : SandpileGraph V) (x : V)
       ∑ u : Option V, if u ∈ B then (G.mult (some x) u : ℤ) else 0 by
     rw [← Finset.sum_filter]; congr 1; ext u; simp, Fintype.sum_option]
   simp only [hnone, ↓reduceIte]; congr 1; apply sum_congr rfl fun _ _ ↦ by split_ifs <;> ring
+
 private lemma stabilize_add_mult_none_eq_iff_odometer_eq_one (G : SandpileGraph V)
     (σ : G.StableConfig) :
     G.stabilize (fun v ↦ σ.1 v + G.mult (some v) none) = σ ↔
@@ -698,6 +761,7 @@ private lemma stabilize_add_mult_none_eq_iff_odometer_eq_one (G : SandpileGraph 
       G.reducedLapMatrix_mulVec_one] at hcast
     push_cast [σ'] at hcast
     exact_mod_cast (by linarith : ((G.stabilize σ').1 v : ℤ) = (σ.1 v : ℤ))
+
 /-- Dhar's parallel burning shell criterion: the union of all parallel-wave burning shells of `σ`
 covers `Option V` iff adding the sink-multiplicity vector to `σ` stabilizes back to `σ`. -/
 theorem iUnion_burningShell_eq_univ_iff (G : SandpileGraph V) (σ : G.StableConfig) :
@@ -835,6 +899,7 @@ theorem burningVisited_treeSandpile (G : SandpileGraph V)
     G.burningShell (G.treeSandpile ord T) t =
       Finset.univ.filter (fun u : Option V ↦ T.treeDist u = t) :=
   (G.burningVisited_treeSandpile ord T t).2
+
 /-- Every sandpile configuration `G.treeSandpile ord T` satisfies Dhar's burning criterion. -/
 theorem stabilize_treeSandpile_add_mult_none (G : SandpileGraph V)
     (ord : ∀ x : V, LinearOrder (G.Dart x)) (T : G.RootedSpanningTree) :
@@ -844,13 +909,16 @@ theorem stabilize_treeSandpile_add_mult_none (G : SandpileGraph V)
 
 private abbrev BurningState (G : SandpileGraph V) : Type _ :=
   {η : G.StableConfig // G.stabilize (fun v ↦ η.1 v + G.mult (some v) none) = η}
+
 private lemma exists_burningShell_of_burning (G : SandpileGraph V) (η : G.BurningState)
     (u : Option V) : ∃ t : ℕ, u ∈ G.burningShell η.1 t := by
   have hu : u ∈ (⋃ t : ℕ, (G.burningShell η.1 t : Set (Option V))) := by
     rw [(G.iUnion_burningShell_eq_univ_iff η.1).mpr η.2]; trivial
   simpa using hu
+
 private def burnTime (G : SandpileGraph V) (η : G.BurningState) (u : Option V) : ℕ :=
   Nat.find (exists_burningShell_of_burning G η u)
+
 private lemma mem_burningShell_iff_burnTime (G : SandpileGraph V) (η : G.BurningState)
     (u : Option V) (t : ℕ) : u ∈ G.burningShell η.1 t ↔ burnTime G η u = t :=
   ⟨fun htu ↦ by
@@ -858,24 +926,31 @@ private lemma mem_burningShell_iff_burnTime (G : SandpileGraph V) (η : G.Burnin
     exact Finset.disjoint_left.mp (G.disjoint_burningShell η.1 hne)
       (Nat.find_spec (exists_burningShell_of_burning G η u)) htu,
    by rintro rfl; exact Nat.find_spec (exists_burningShell_of_burning G η u)⟩
+
 private lemma mem_burningVisited_iff_burnTime_le (G : SandpileGraph V) (η : G.BurningState)
     (u : Option V) (t : ℕ) : u ∈ G.burningVisited η.1 t ↔ burnTime G η u ≤ t := by
   rw [G.burningVisited_eq_biUnion, Finset.mem_biUnion]
   simp only [Finset.mem_range, Nat.lt_succ_iff, mem_burningShell_iff_burnTime]
   exact ⟨fun ⟨_, hs, hsu⟩ ↦ hsu ▸ hs, fun hle ↦ ⟨burnTime G η u, hle, rfl⟩⟩
+
 private lemma burnTime_none (G : SandpileGraph V) (η : G.BurningState) :
     burnTime G η none = 0 := (mem_burningShell_iff_burnTime G η none 0).mp (by simp)
+
 private lemma burnTime_some_pos (G : SandpileGraph V) (η : G.BurningState) (x : V) :
     0 < burnTime G η (some x) := by
   by_contra hle
   have hmem := (mem_burningShell_iff_burnTime G η (some x) 0).mpr (by omega); simp at hmem
+
 private def burnExcessA (G : SandpileGraph V) (η : G.BurningState) (x : V) : ℕ :=
   (Finset.univ.filter fun d : G.Dart x ↦ burnTime G η d.1 < burnTime G η (some x) - 1).card
+
 private def burnPredDarts (G : SandpileGraph V) (η : G.BurningState) (x : V) :
     Finset (G.Dart x) :=
   Finset.univ.filter fun d : G.Dart x ↦ burnTime G η d.1 = burnTime G η (some x) - 1
+
 private def burnRank (G : SandpileGraph V) (η : G.BurningState) (x : V) : ℕ :=
   G.deg (some x) - 1 - η.1.1 x - burnExcessA G η x
+
 private lemma burnTime_sandwich (G : SandpileGraph V) (η : G.BurningState) (x : V) :
     η.1.1 x + burnExcessA G η x < G.deg (some x) ∧
       G.deg (some x) ≤ η.1.1 x + burnExcessA G η x + (burnPredDarts G η x).card := by
@@ -906,18 +981,22 @@ private lemma burnTime_sandwich (G : SandpileGraph V) (η : G.BurningState) (x :
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_burningVisited_iff_burnTime_le]
       omega
     rwa [← hsum_s]
+
 private lemma burnRank_lt_card (G : SandpileGraph V) (η : G.BurningState) (x : V) :
     burnRank G η x < (burnPredDarts G η x).card := by
   obtain ⟨h1, h2⟩ := burnTime_sandwich G η x; rw [burnRank]; omega
+
 private def burnFirstDart (G : SandpileGraph V) (ord : ∀ x : V, LinearOrder (G.Dart x))
     (η : G.BurningState) (x : V) : G.Dart x :=
   let _ : LinearOrder (G.Dart x) := ord x
   (burnPredDarts G η x).orderEmbOfFin rfl ⟨burnRank G η x, burnRank_lt_card G η x⟩
+
 private lemma burnTime_burnFirstDart (G : SandpileGraph V)
     (ord : ∀ x : V, LinearOrder (G.Dart x)) (η : G.BurningState) (x : V) :
     burnTime G η (burnFirstDart G ord η x).1 = burnTime G η (some x) - 1 := by
   let _ : LinearOrder (G.Dart x) := ord x
   exact (Finset.mem_filter.mp ((burnPredDarts G η x).orderEmbOfFin_mem rfl _)).2
+
 private def treeOfBurning (G : SandpileGraph V) (ord : ∀ x : V, LinearOrder (G.Dart x))
     (η : G.BurningState) : G.RootedSpanningTree where
   firstDart := burnFirstDart G ord η
@@ -934,6 +1013,7 @@ private def treeOfBurning (G : SandpileGraph V) (ord : ∀ x : V, LinearOrder (G
         obtain ⟨k, hk⟩ := ih (n - 1) (by omega) (burnFirstDart G ord η y).1
           (by rw [burnTime_burnFirstDart, hn])
         exact ⟨k + 1, by rw [Function.iterate_succ_apply]; exact hk⟩
+
 private lemma treeDist_treeOfBurning (G : SandpileGraph V) (ord : ∀ x : V, LinearOrder (G.Dart x))
     (η : G.BurningState) (u : Option V) :
     (treeOfBurning G ord η).treeDist u = burnTime G η u := by
@@ -946,6 +1026,7 @@ private lemma treeDist_treeOfBurning (G : SandpileGraph V) (ord : ∀ x : V, Lin
       ih (n - 1) (by omega) ((treeOfBurning G ord η).firstDart x).1
         (by change burnTime G η (burnFirstDart G ord η x).1 = _; rw [burnTime_burnFirstDart, hn])]
     omega
+
 private lemma excess_eq_of_burnTime_eq {G : SandpileGraph V}
     {ord : ∀ x : V, LinearOrder (G.Dart x)} {T : G.RootedSpanningTree} {η : G.BurningState}
     (hbt : ∀ u : Option V, burnTime G η u = T.treeDist u) (x : V) :
@@ -1004,9 +1085,11 @@ def burningEquiv (G : SandpileGraph V) (ord : ∀ x : V, LinearOrder (G.Dart x))
     rw [hB] at hlt_card
     obtain ⟨hsw1, _⟩ := burnTime_sandwich G η x
     rw [G.treeSandpile_val_apply, ← hA, hlt_card, burnRank]; omega
+
 @[simp, grind =] theorem burningEquiv_apply_coe (G : SandpileGraph V)
     (ord : ∀ x : V, LinearOrder (G.Dart x)) (T : G.RootedSpanningTree) :
     (G.burningEquiv ord T).1 = G.treeSandpile ord T := by unfold burningEquiv; rfl
+
 /-- Cardinality of `G.RootedSpanningTree` equals the number of burning configurations of `G`. -/
 theorem card_rootedSpanningTree_eq_card_burning (G : SandpileGraph V)
     (ord : ∀ x : V, LinearOrder (G.Dart x)) :
@@ -1014,6 +1097,7 @@ theorem card_rootedSpanningTree_eq_card_burning (G : SandpileGraph V)
       Fintype.card
         {η : G.StableConfig // G.stabilize (fun v ↦ η.1 v + G.mult (some v) none) = η} :=
   Fintype.card_congr (G.burningEquiv ord)
+
 /-- Pushing forward `ProbabilityTheory.uniformOn Set.univ` on `G.RootedSpanningTree` along
 `G.treeSandpile ord` yields `ProbabilityTheory.uniformOn` on Dhar's burning configurations. -/
 theorem map_treeSandpile_uniformOn_univ (G : SandpileGraph V)
@@ -1037,12 +1121,14 @@ section Fin2Benchmark
 /-- `triangleSandpileGraph` has exactly `3` sink-rooted spanning trees. -/
 theorem triangleSandpileGraph_card_rootedSpanningTree :
     Fintype.card triangleSandpileGraph.RootedSpanningTree = 3 := by decide
+
 /-- Explicit depth-2 chain spanning tree `1 → 0 → none` on `triangleSandpileGraph`. -/
 def triangleChainTree : triangleSandpileGraph.RootedSpanningTree where
   firstDart i :=
     if h : i = 0 then ⟨none, ⟨0, by subst h; simp [triangleSandpileGraph_def]⟩⟩
     else ⟨some 0, ⟨0, by fin_cases i <;> simp_all [triangleSandpileGraph_def]⟩⟩
   reaches_sink i := by fin_cases i; (· exact ⟨1, rfl⟩); (· exact ⟨2, rfl⟩)
+
 /-- Explicit evaluation of `treeDist`, `burningExcessA`, and `treeSandpile` on
 `triangleChainTree`: vertex `0` has tree distance `1` and height `1`, while vertex `1` has tree
 distance `2`, shortcut excess `burningExcessA 1 = 1`, and height `0`. -/

@@ -88,8 +88,10 @@ theorem isModuleMonomialOrder_blockElimEquiv [LinearOrder Λ_F] [LinearOrder Λ_
 
 private noncomputable abbrev inlMod (σ ι κ R : Type*) [CommSemiring R] : (ι →₀ Poly σ R) →ₗ[Poly σ
     R] ((ι ⊕ κ) →₀ Poly σ R) := lmapDomain (Poly σ R) (Poly σ R) Sum.inl
+
 private noncomputable abbrev inrMod (σ ι κ R : Type*) [CommSemiring R] : (κ →₀ Poly σ R) →ₗ[Poly σ
     R] ((ι ⊕ κ) →₀ Poly σ R) := lmapDomain (Poly σ R) (Poly σ R) Sum.inr
+
 private noncomputable abbrev sndMod (σ ι κ R : Type*) [CommSemiring R] : ((ι ⊕ κ) →₀ MvPolynomial σ
     R) →ₗ[Poly σ R] (κ →₀ Poly σ R) := (LinearMap.snd (Poly σ R) (ι →₀ Poly σ R) (κ →₀ Poly σ
     R)).comp (sumFinsuppLEquivProdFinsupp (Poly σ R)).toLinearMap
@@ -100,14 +102,19 @@ variable [CommSemiring R] [LinearOrder Λ_F] [LinearOrder Λ_E] {μ_F : ((σ →
 
 private lemma inrMod_apply_inr (h : κ →₀ Poly σ R) (k : κ) : inrMod σ ι κ R h (Sum.inr k) = h k :=
     mapDomain_apply_of_injective Sum.inr_injective h k
+
 private lemma inrMod_apply_inl (h : κ →₀ Poly σ R) (u : ι) : inrMod σ ι κ R h (Sum.inl u) = 0 :=
   mapDomain_of_notMem_range h _ (by rintro ⟨k, hk⟩; cases hk)
+
 private lemma inlMod_apply_inl (w : ι →₀ Poly σ R) (u : ι) : inlMod σ ι κ R w (Sum.inl u) = w u :=
     mapDomain_apply_of_injective Sum.inl_injective w u
+
 private lemma inlMod_apply_inr (w : ι →₀ Poly σ R) (k : κ) : inlMod σ ι κ R w (Sum.inr k) = 0 :=
   mapDomain_of_notMem_range w _ (by rintro ⟨u, hu⟩; cases hu)
+
 private lemma sndMod_inrMod (h : κ →₀ Poly σ R) : sndMod σ ι κ R (inrMod σ ι κ R h) = h := by
   ext k α; change (inrMod σ ι κ R h (Sum.inr k)).coeff α = (h k).coeff α; rw [inrMod_apply_inr]
+
 private lemma lt_inrMod (h : κ →₀ Poly σ R) : moduleLeadingTerm (blockElimEquiv μ_F μ_E) (inrMod σ
     ι κ R h) = inrMod σ ι κ R (moduleLeadingTerm μ_E h) := by
   rcases eq_or_ne h 0 with rfl | hh; · simp
@@ -181,6 +188,7 @@ noncomputable def moduleGraphSubmodule (φ : (κ →₀ MvPolynomial σ R) →�
     (MvPolynomial σ R) ((ι ⊕ κ) →₀ MvPolynomial σ R) := span (MvPolynomial σ R) (Set.range fun j :
     κ ↦ lmapDomain (MvPolynomial σ R) (MvPolynomial σ R) Sum.inl (φ (single j 1)) - single (Sum.inr
     j) 1) ⊔ M.map (lmapDomain (MvPolynomial σ R) (MvPolynomial σ R) Sum.inl)
+
 /-- Definitional unfolding of `MonomialOrder.moduleGraphSubmodule`. -/
 lemma moduleGraphSubmodule_def (φ : (κ →₀ MvPolynomial σ R) →ₗ[MvPolynomial σ R] (ι →₀ MvPolynomial
     σ R)) (M : Submodule (MvPolynomial σ R) (ι →₀ MvPolynomial σ R)) : moduleGraphSubmodule φ M =
@@ -397,6 +405,7 @@ noncomputable def schreyerSyzygy (hμ : IsModuleMonomialOrder μ) (hg : IsModule
     ((moduleDegree μ (hg0 j)).1 - (moduleDegree μ (hg0 i)).1, i) (moduleLeadingCoeff μ (g j)) -
     moduleMonomial ((moduleDegree μ (hg0 i)).1 - (moduleDegree μ (hg0 j)).1, j) (moduleLeadingCoeff
     μ (g i)) - schreyerQuot hμ hg hg0 i j) 0
+
 /-- Definitional unfolding of `MonomialOrder.schreyerSyzygy`. -/
 lemma schreyerSyzygy_def (hμ : IsModuleMonomialOrder μ) (hg : IsModuleGroebnerBasis μ (Set.range g)
     M) (hg0 : ∀ k, g k ≠ 0) (i j : κ) : schreyerSyzygy hμ hg hg0 i j = @ite _ ((moduleDegree μ (hg0
@@ -417,6 +426,7 @@ theorem schreyerSyzygy_mem_ker (hμ : IsModuleMonomialOrder μ) (hg : IsModuleGr
     rw [← (exists_linearCombination_moduleSVector hμ hg hg0 i j).choose_spec.1, moduleSVector_of_eq
       (hg0 i) (hg0 j) hu, sub_self]
   · simp [hu]
+
 private lemma syzygy_eq_sub_tail (hμ : IsModuleMonomialOrder μ) (hg : IsModuleGroebnerBasis μ
     (Set.range g) M) (hg0 : ∀ k, g k ≠ 0) {i j : κ} (hu : (moduleDegree μ (hg0 i)).2 =
     (moduleDegree μ (hg0 j)).2) : schreyerSyzygy hμ hg hg0 i j = moduleMonomial ((moduleDegree μ
@@ -501,6 +511,7 @@ theorem moduleLeadingCoeff_schreyerSyzygy (hμ : IsModuleMonomialOrder μ) (hg :
 def schreyerSyzygySet (hμ : IsModuleMonomialOrder μ) (hg : IsModuleGroebnerBasis μ (Set.range g) M)
     (hg0 : ∀ k, g k ≠ 0) : Set (κ →₀ MvPolynomial σ R) := {τ | ∃ i j : κ, i < j ∧ (moduleDegree μ
     (hg0 i)).2 = (moduleDegree μ (hg0 j)).2 ∧ τ = schreyerSyzygy hμ hg hg0 i j}
+
 /-- Membership characterization of `MonomialOrder.schreyerSyzygySet`: `τ` belongs to the set if
 and only if `τ = schreyerSyzygy hμ hg hg0 i j` for some `i < j` with matching leading basis
 indices. -/

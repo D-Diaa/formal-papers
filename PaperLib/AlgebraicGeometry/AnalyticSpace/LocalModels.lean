@@ -66,12 +66,15 @@ def stalkIdeal (I : IdealSheaf X) (x : X) : Ideal (X.presheaf.stalk x) where
     refine ⟨U₂ ⊓ U₁, Opens.mem_inf.mpr ⟨hx₂, hx₁⟩, X.presheaf.map (homOfLE inf_le_left).op c₀ *
       X.presheaf.map (homOfLE inf_le_right).op g₁, Ideal.mul_mem_left _ _ (I.map_mem _ hg₁), ?_⟩
     rw [smul_eq_mul, map_mul, X.presheaf.germ_res_apply, X.presheaf.germ_res_apply]
+
 @[simp, grind =] theorem mem_stalkIdeal_iff (I : IdealSheaf X) {x : X} {s : X.presheaf.stalk x} :
     s ∈ I.stalkIdeal x ↔ ∃ (U : Opens X.carrier) (hx : x ∈ U) (g : X.presheaf.obj (op U)),
       g ∈ I.ideal U ∧ X.presheaf.germ U x hx g = s := Iff.rfl
+
 theorem germ_mem_stalkIdeal (I : IdealSheaf X) {U : Opens X.carrier} {x : X} (hx : x ∈ U)
     {f : X.presheaf.obj (op U)} (hf : f ∈ I.ideal U) :
     X.presheaf.germ U x hx f ∈ I.stalkIdeal x := ⟨U, hx, f, hf, rfl⟩
+
 theorem mem_ideal_iff_forall_germ_mem (I : IdealSheaf X) {U : Opens X.carrier}
     {f : X.presheaf.obj (op U)} :
     f ∈ I.ideal U ↔ ∀ x : U, X.presheaf.germ U x.1 x.2 f ∈ I.stalkIdeal x.1 :=
@@ -79,13 +82,17 @@ theorem mem_ideal_iff_forall_germ_mem (I : IdealSheaf X) {U : Opens X.carrier}
     let ⟨W₀, hxW₀, g₀, hg₀, hgerm⟩ := h x; ⟨W₀ ⊓ U, Opens.mem_inf.mpr ⟨hxW₀, x.2⟩, inf_le_right,
       ⟨X.presheaf.map (homOfLE inf_le_left).op g₀, I.map_mem _ hg₀⟩, (X.presheaf.germ_res_apply
         (homOfLE inf_le_left) x.1 (Opens.mem_inf.mpr ⟨hxW₀, x.2⟩) g₀).trans hgerm⟩⟩
+
 theorem ext_stalkIdeal {I J : IdealSheaf X} (h : ∀ x : X, I.stalkIdeal x = J.stalkIdeal x) :
     I = J := by ext U f; simp_rw [mem_ideal_iff_forall_germ_mem, h]
+
 instance instPartialOrder : PartialOrder (IdealSheaf X) :=
   { le I J := ∀ U, I.ideal U ≤ J.ideal U, le_refl _ _ := le_rfl
     le_trans _ _ _ h₁ h₂ U := (h₁ U).trans (h₂ U)
     le_antisymm _ _ h₁ h₂ := IdealSheaf.ext (funext fun U ↦ le_antisymm (h₁ U) (h₂ U)) }
+
 theorem le_def {I J : IdealSheaf X} : I ≤ J ↔ ∀ U : Opens X.carrier, I.ideal U ≤ J.ideal U := .rfl
+
 instance instInfSet : InfSet (IdealSheaf X) where
   sInf S := { ideal := fun U ↦ ⨅ I ∈ S, I.ideal U
               map_mem := fun {_ _} i {_} hf ↦ Ideal.mem_iInf.mpr fun I ↦ Ideal.mem_iInf.mpr
@@ -93,10 +100,13 @@ instance instInfSet : InfSet (IdealSheaf X) where
               of_forall_germ_mem := fun {_ _} h ↦ Ideal.mem_iInf.mpr fun I ↦ Ideal.mem_iInf.mpr
                 fun hIS ↦ I.of_forall_germ_mem fun x ↦ let ⟨W, hxW, hWU, g, hg⟩ := h x
                   ⟨W, hxW, hWU, ⟨g.1, (Ideal.mem_iInf.mp ((Ideal.mem_iInf.mp g.2) I)) hIS⟩, hg⟩ }
+
 @[simp] theorem sInf_ideal (S : Set (IdealSheaf X)) (U : Opens X.carrier) :
     (sInf S).ideal U = ⨅ I ∈ S, I.ideal U := (rfl)
+
 instance instCompleteLattice : CompleteLattice (IdealSheaf X) :=
   completeLatticeOfInf _ fun _ ↦ ⟨fun _ h _ ↦ iInf₂_le _ h, fun _ h _ ↦ le_iInf₂ fun _ m ↦ h m _⟩
+
 @[simp] theorem bot_ideal (U : Opens X.carrier) : (⊥ : IdealSheaf X).ideal U = ⊥ :=
   eq_bot_iff.mpr ((bot_le : (⊥ : IdealSheaf X) ≤
     { ideal := fun _ ↦ ⊥
@@ -104,28 +114,39 @@ instance instCompleteLattice : CompleteLattice (IdealSheaf X) :=
       of_forall_germ_mem := fun {V f} h ↦ Ideal.mem_bot.mpr <| TopCat.Presheaf.section_ext X.sheaf
         V f 0 fun x m ↦ let ⟨_, _, _, g, e⟩ := h ⟨x, m⟩
           e.symm.trans (by rw [Ideal.mem_bot.mp g.2, map_zero, map_zero]) }) U)
+
 @[simp] theorem top_ideal (U : Opens X.carrier) : (⊤ : IdealSheaf X).ideal U = ⊤ :=
   top_unique ((le_top : ({ ideal := fun _ ↦ ⊤, map_mem := fun {_ _} _ {_} _ ↦ trivial
                            of_forall_germ_mem := fun {_ _} _ ↦ trivial } : IdealSheaf X) ≤ ⊤) U)
+
 @[simp] theorem stalkIdeal_bot (x : X) : (⊥ : IdealSheaf X).stalkIdeal x = ⊥ :=
   eq_bot_iff.mpr fun _ ⟨_, _, _, hg, hEq⟩ ↦ hEq ▸ by simp [Ideal.mem_bot.mp (bot_ideal _ ▸ hg)]
+
 @[simp] theorem stalkIdeal_top (x : X) : (⊤ : IdealSheaf X).stalkIdeal x = ⊤ :=
   eq_top_iff.mpr fun s _ ↦ let ⟨U, hx, g, h⟩ := X.presheaf.exists_germ_eq s; ⟨U, hx, g, by simp, h⟩
+
 /-- The closed support `{x ∈ X | I_x ≠ 𝒪_{X, x}}` of an ideal sheaf `I`. -/
 @[expose, implicit_reducible] def support (I : IdealSheaf X) : Set X := { x | I.stalkIdeal x ≠ ⊤ }
+
 theorem support_def (I : IdealSheaf X) : I.support = { x : X | I.stalkIdeal x ≠ ⊤ } := (rfl)
+
 @[simp, grind =] theorem mem_support_iff (I : IdealSheaf X) {x : X} :
     x ∈ I.support ↔ I.stalkIdeal x ≠ ⊤ := Iff.rfl
+
 @[simp] theorem support_bot : (⊥ : IdealSheaf X).support = Set.univ :=
   Set.eq_univ_of_forall fun x ↦ by rw [mem_support_iff, stalkIdeal_bot]; exact bot_ne_top
+
 @[simp] theorem support_top : (⊤ : IdealSheaf X).support = ∅ :=
   Set.eq_empty_of_forall_notMem fun x ↦ by rw [mem_support_iff, stalkIdeal_top]; exact not_not.2 rfl
+
 theorem stalkIdeal_le_maximalIdeal (I : IdealSheaf X) {x : X} (hx : x ∈ I.support) :
     I.stalkIdeal x ≤ IsLocalRing.maximalIdeal (X.presheaf.stalk x) := IsLocalRing.le_maximalIdeal hx
+
 theorem mem_support_iff_stalkIdeal_le_maximalIdeal (I : IdealSheaf X) {x : X} :
     x ∈ I.support ↔ I.stalkIdeal x ≤ IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
   ⟨I.stalkIdeal_le_maximalIdeal, fun h htop ↦
     (IsLocalRing.maximalIdeal.isMaximal (R := X.presheaf.stalk x)).ne_top (top_unique (htop ▸ h))⟩
+
 theorem isClosed_support (I : IdealSheaf X) : IsClosed I.support := by
   rw [← isOpen_compl_iff, isOpen_iff_forall_mem_open]; intro x hx
   obtain ⟨U, hxU, g, hg, hgerm⟩ : (1 : X.presheaf.stalk x) ∈ I.stalkIdeal x :=
@@ -135,12 +156,15 @@ theorem isClosed_support (I : IdealSheaf X) : IsClosed I.support := by
   refine ⟨V.1, fun y hyV hySupp ↦ hySupp (eq_top_iff.mpr fun s _ ↦ ?_), V.isOpen, hxV⟩
   have h1y := I.germ_mem_stalkIdeal hyV (heq ▸ I.map_mem iVU hg)
   rw [map_one] at h1y; simpa using Ideal.mul_mem_left (I.stalkIdeal y) s h1y
+
 instance instNontrivialStalkQuot (I : IdealSheaf X) (z : TopCat.of I.support) :
     Nontrivial (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1) := Ideal.Quotient.nontrivial_iff.mpr z.2
+
 instance instIsLocalRingStalkQuot (I : IdealSheaf X) (z : TopCat.of I.support) :
     IsLocalRing (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1) :=
   have := IsLocalHom.of_surjective _ (Ideal.Quotient.mk_surjective (I := I.stalkIdeal z.1))
   IsLocalRing.of_surjective (Ideal.Quotient.mk (I.stalkIdeal z.1)) Ideal.Quotient.mk_surjective
+
 /-- The subring of families in `∏_{z ∈ W} (𝒪_{X, z} ⧸ I_z)` locally induced by ambient sections. -/
 @[expose] def subspaceSectionSubring (I : IdealSheaf X) (W : Opens (TopCat.of I.support)) :
     Subring (∀ z : W, X.presheaf.stalk z.1.1 ⧸ I.stalkIdeal z.1.1) where
@@ -163,6 +187,7 @@ instance instIsLocalRingStalkQuot (I : IdealSheaf X) (z : TopCat.of I.support) :
           X.presheaf.germ_res_apply, map_add]⟩
   neg_mem' hs z := let ⟨U, hz, f, hf⟩ := hs z
     ⟨U, hz, -f, fun w hw ↦ by rw [Pi.neg_apply, hf w hw, map_neg, map_neg]⟩
+
 /-- The presheaf of commutative rings `𝒪_X / I` on `I.support`. -/
 @[expose] def subspacePresheaf (I : IdealSheaf X) :
     (TopCat.of I.support).Presheaf CommRingCat.{u} where
@@ -173,6 +198,7 @@ instance instIsLocalRingStalkQuot (I : IdealSheaf X) (z : TopCat.of I.support) :
         ⟨U, hzU, f, fun w hwU ↦ hf ⟨w.1, i.unop.le w.2⟩ hwU⟩⟩
       map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
   map_id _ := rfl; map_comp _ _ := rfl
+
 theorem isSheaf_subspacePresheaf (I : IdealSheaf X) : (subspacePresheaf I).IsSheaf := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]; intro ι V sf hcompat
   have hch (z : ↥(iSup V)) : ∃ k : ι, z.1 ∈ V k := Opens.mem_iSup.mp z.2
@@ -191,10 +217,12 @@ theorem isSheaf_subspacePresheaf (I : IdealSheaf X) : (subspacePresheaf I).IsShe
     hVk.symm ▸ hzk⟩, X.presheaf.map (homOfLE inf_le_left).op f, fun w hw ↦ ?_⟩
   have hwVk : w.1 ∈ V k := show w.1 ∈ (V k : Set _) from hVk ▸ (hw.2 : w.1 ∈ Subtype.val ⁻¹' U₁)
   rw [hsEq k ⟨w.1, hwVk⟩, hf ⟨w.1, hwVk⟩ hw.1, X.presheaf.germ_res_apply]
+
 /-- The sheaf of commutative rings `𝒪_X / I` on `I.support`. -/
 @[expose, implicit_reducible] def subspaceSheaf (I : IdealSheaf X) :
     TopCat.Sheaf CommRingCat.{u} (TopCat.of I.support) :=
   ⟨I.subspacePresheaf, I.isSheaf_subspacePresheaf⟩
+
 /-- The ambient-to-subspace restriction morphism on presheaves. -/
 def subspaceRestrictionNatTrans (I : IdealSheaf X) :
     X.presheaf ⟶ (TopCat.Presheaf.pushforward CommRingCat.{u} (TopCat.ofHom
@@ -210,11 +238,13 @@ def subspaceRestrictionNatTrans (I : IdealSheaf X) :
       map_add' := fun _ _ ↦ Subtype.ext (funext fun _ ↦ by simp) }
   naturality {_ _} i := CommRingCat.hom_ext <| RingHom.ext fun f ↦ Subtype.ext <| funext fun w ↦
     congrArg (Ideal.Quotient.mk _) (X.presheaf.germ_res_apply' i w.1.1 (Opens.mem_map.mp w.2) f)
+
 /-- The underlying morphism of presheafed spaces from `(I.support, 𝒪_X / I)` to `X`. -/
 abbrev subspaceToAmbientPresheafHom (I : IdealSheaf X) :
     ({ carrier := TopCat.of I.support, presheaf := (I.subspaceSheaf).presheaf } :
       PresheafedSpace CommRingCat.{u}) ⟶ X.toPresheafedSpace :=
   { base := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩, c := I.subspaceRestrictionNatTrans }
+
 private def subspaceStalkCocone (I : IdealSheaf X) (z : TopCat.of I.support) :
     Cocone ((OpenNhds.inclusion z).op ⋙ (I.subspaceSheaf).presheaf) where
   pt := CommRingCat.of (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1)
@@ -222,14 +252,17 @@ private def subspaceStalkCocone (I : IdealSheaf X) (z : TopCat.of I.support) :
     { toFun := fun (s : subspaceSectionSubring I (unop W).1) ↦ s.1 ⟨z, (unop W).2⟩
       map_one' := rfl, map_mul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
   ι.naturality _ _ _ := CommRingCat.hom_ext (RingHom.ext fun _ ↦ rfl)
+
 private def subspaceStalkEvalHom (I : IdealSheaf X) (z : TopCat.of I.support) :
     (I.subspaceSheaf).presheaf.stalk z ⟶ CommRingCat.of (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1) :=
   colimit.desc _ (subspaceStalkCocone I z)
+
 private lemma subspaceStalkEvalHom_germ (I : IdealSheaf X) (z : TopCat.of I.support)
     (W : Opens (TopCat.of I.support)) (hz : z ∈ W) (s : (I.subspaceSheaf).presheaf.obj (op W)) :
     subspaceStalkEvalHom I z ((I.subspaceSheaf).presheaf.germ W z hz s) = s.1 ⟨z, hz⟩ :=
   congrArg (fun φ : _ ⟶ CommRingCat.of (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1) ↦ φ s)
     (colimit.ι_desc (subspaceStalkCocone I z) (op (⟨W, hz⟩ : OpenNhds z)))
+
 private def subspaceStalkInvRingHom (I : IdealSheaf X) (z : TopCat.of I.support) :
     (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1) →+* (I.subspaceSheaf).presheaf.stalk z :=
   Ideal.Quotient.lift (I.stalkIdeal z.1) ((subspaceToAmbientPresheafHom I).stalkMap z).hom <| by
@@ -238,6 +271,7 @@ private def subspaceStalkInvRingHom (I : IdealSheaf X) (z : TopCat.of I.support)
       Ideal.Quotient.eq_zero_iff_mem.mpr (I.germ_mem_stalkIdeal (Opens.mem_map.mp w.2) hg)
     exact (PresheafedSpace.stalkMap_germ_apply (subspaceToAmbientPresheafHom I) U z hzU g).trans
       (by rw [show (subspaceToAmbientPresheafHom I).c.app (op U) g = 0 from hzero, map_zero])
+
 /-- Canonical ring isomorphism `(I.subspaceSheaf).presheaf.stalk z ≃+* 𝒪_{X, z} ⧸ I_z`. -/
 def subspaceStalkEquiv (I : IdealSheaf X) (z : TopCat.of I.support) :
     (I.subspaceSheaf).presheaf.stalk z ≃+* (X.presheaf.stalk z.1 ⧸ I.stalkIdeal z.1) :=
@@ -263,42 +297,54 @@ def subspaceStalkEquiv (I : IdealSheaf X) (z : TopCat.of I.support) :
       obtain ⟨U, hzU, f, rfl⟩ := X.presheaf.exists_germ_eq a
       exact (congrArg (subspaceStalkEvalHom I z) (PresheafedSpace.stalkMap_germ_apply
         (subspaceToAmbientPresheafHom I) U z hzU f)).trans (subspaceStalkEvalHom_germ I z _ hzU _) }
+
 @[simp] theorem subspaceStalkEquiv_germ (I : IdealSheaf X) (z : TopCat.of I.support)
     (W : Opens (TopCat.of I.support)) (hz : z ∈ W) (s : (I.subspaceSheaf).presheaf.obj (op W)) :
     I.subspaceStalkEquiv z ((I.subspaceSheaf).presheaf.germ W z hz s) = s.1 ⟨z, hz⟩ :=
   subspaceStalkEvalHom_germ I z W hz s
+
 instance instIsLocalRingSubspaceStalk (I : IdealSheaf X) (z : TopCat.of I.support) :
     IsLocalRing ((I.subspaceSheaf).presheaf.stalk z) := (I.subspaceStalkEquiv z).symm.isLocalRing
+
 /-- The closed subspace locally ringed space `(Supp(𝒪_X / I), 𝒪_X / I)` of `I`. -/
 @[expose, implicit_reducible] def subspace (I : IdealSheaf X) : LocallyRingedSpace.{u} :=
   { carrier := TopCat.of I.support, presheaf := (I.subspaceSheaf).presheaf
     IsSheaf := (I.subspaceSheaf).property, isLocalRing := instIsLocalRingSubspaceStalk I }
+
 theorem surjective_subspaceToAmbient_stalkMap (I : IdealSheaf X) (z : I.subspace) :
     Function.Surjective ((I.subspaceToAmbientPresheafHom).stalkMap z).hom := fun q ↦
   let ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (I.subspaceStalkEquiv z q)
   ⟨a, (congrArg (I.subspaceStalkEquiv z).symm ha).trans (RingEquiv.symm_apply_apply _ q)⟩
+
 /-- The canonical closed immersion `I.subspace ⟶ X` of locally ringed spaces. -/
 @[expose, implicit_reducible] def subspaceι (I : IdealSheaf X) : I.subspace ⟶ X :=
   ⟨I.subspaceToAmbientPresheafHom, fun z ↦ have : Nontrivial (I.subspace.presheaf.stalk z) :=
     inferInstance; IsLocalHom.of_surjective _ (I.surjective_subspaceToAmbient_stalkMap z)⟩
+
 @[simp] theorem subspaceι_base_apply (I : IdealSheaf X) (z : I.subspace) :
     I.subspaceι.base z = z.1 := (rfl)
+
 theorem isClosedEmbedding_subspaceι_base (I : IdealSheaf X) :
     Topology.IsClosedEmbedding I.subspaceι.base := I.isClosed_support.isClosedEmbedding_subtypeVal
+
 @[simp] theorem subspaceStalkEquiv_symm_mk (I : IdealSheaf X) (z : I.subspace)
     (a : X.presheaf.stalk z.1) : (I.subspaceStalkEquiv z).symm
       (Ideal.Quotient.mk (I.stalkIdeal z.1) a) = I.subspaceι.stalkMap z a := (rfl)
+
 @[simp] theorem subspaceStalkEquiv_subspaceι_stalkMap (I : IdealSheaf X) (z : I.subspace)
     (a : X.presheaf.stalk z.1) : I.subspaceStalkEquiv z (I.subspaceι.stalkMap z a) =
       Ideal.Quotient.mk (I.stalkIdeal z.1) a :=
   (I.subspaceStalkEquiv z).apply_symm_apply (Ideal.Quotient.mk (I.stalkIdeal z.1) a)
+
 theorem surjective_subspaceι_stalkMap (I : IdealSheaf X) (z : I.subspace) :
     Function.Surjective (I.subspaceι.stalkMap z).hom := I.surjective_subspaceToAmbient_stalkMap z
+
 @[simp] theorem ker_subspaceι_stalkMap (I : IdealSheaf X) (z : I.subspace) :
     RingHom.ker (I.subspaceι.stalkMap z).hom = I.stalkIdeal z.1 := by
   ext a; exact RingHom.mem_ker.trans <| (I.subspaceStalkEquiv z).map_eq_zero_iff.symm.trans <|
     (Iff.of_eq (congrArg (· = 0) (I.subspaceStalkEquiv_subspaceι_stalkMap z a))).trans
       Ideal.Quotient.eq_zero_iff_mem
+
 @[simp] theorem ker_subspaceι_c_app (I : IdealSheaf X) (U : Opens X.carrier) :
     RingHom.ker (I.subspaceι.c.app (op U)).hom = I.ideal U := by
   ext f; rw [RingHom.mem_ker, mem_ideal_iff_forall_germ_mem]
@@ -307,25 +353,31 @@ theorem surjective_subspaceι_stalkMap (I : IdealSheaf X) (z : I.subspace) :
   by_cases hx : x.1 ∈ I.support
   · exact Ideal.Quotient.eq_zero_iff_mem.mp (congrFun (congrArg Subtype.val h) ⟨⟨x.1, hx⟩, x.2⟩)
   · rw [not_ne_iff.mp hx]; trivial
+
 instance instMonoSubspaceι (I : IdealSheaf X) : Mono I.subspaceι :=
   LocallyRingedSpace.forgetToSheafedSpace.mono_of_mono_map <|
     SheafedSpace.mono_of_base_injective_of_stalk_epi _ Subtype.val_injective fun z ↦
       ConcreteCategory.epi_of_surjective _ (I.surjective_subspaceι_stalkMap z)
+
 private abbrev Annihilates (I : IdealSheaf X) {T : LocallyRingedSpace.{u}} (ψ : T ⟶ X) : Prop :=
   ∀ U : Opens X.carrier, I.ideal U ≤ RingHom.ker (ψ.c.app (op U)).hom
+
 private lemma stalkIdeal_le_ker_of_ann {I : IdealSheaf X} {T : LocallyRingedSpace.{u}} {ψ : T ⟶ X}
     (hψ : Annihilates I ψ) (t : T) : I.stalkIdeal (ψ.base t) ≤ RingHom.ker (ψ.stalkMap t).hom := by
   rintro _ ⟨U, htU, g, hg, rfl⟩; exact (LocallyRingedSpace.stalkMap_germ_apply ψ U t htU g).trans
     (by rw [RingHom.mem_ker.mp (hψ U hg), map_zero])
+
 private abbrev liftBaseHom {I : IdealSheaf X} {T : LocallyRingedSpace.{u}} (ψ : T ⟶ X)
     (hψ : Annihilates I ψ) : T.carrier ⟶ I.subspace.carrier :=
   TopCat.ofHom ⟨fun t ↦ ⟨ψ.base t, fun htop ↦ one_ne_zero <| (map_one (ψ.stalkMap t).hom).symm.trans
     (RingHom.mem_ker.mp (stalkIdeal_le_ker_of_ann hψ t (htop.symm ▸ trivial)))⟩,
     Continuous.subtype_mk ψ.base.hom.continuous _⟩
+
 private def liftStalkDesc {I : IdealSheaf X} {T : LocallyRingedSpace.{u}} (ψ : T ⟶ X)
     (hψ : Annihilates I ψ) (t : T) :
     (X.presheaf.stalk (ψ.base t) ⧸ I.stalkIdeal (ψ.base t)) →+* T.presheaf.stalk t :=
   Ideal.Quotient.lift _ (ψ.stalkMap t).hom (stalkIdeal_le_ker_of_ann hψ t)
+
 private lemma existsUnique_section_of_lift {I : IdealSheaf X} {T : LocallyRingedSpace.{u}}
     (ψ : T ⟶ X) (hψ : Annihilates I ψ) (W : Opens I.subspace.carrier)
     (s : subspaceSectionSubring I W) :
@@ -356,6 +408,7 @@ private lemma existsUnique_section_of_lift {I : IdealSheaf X} {T : LocallyRinged
       σ).symm.trans ((congrArg _ (hσ t)).trans (hsf_germ t t.1 (Opens.mem_inf.mpr ⟨t.2, htU t⟩)))
   exact ⟨σ, hσ_germ, fun σ' hσ' ↦ TopCat.Presheaf.section_ext T.sheaf V_T σ' σ fun q hq ↦
     (hσ' ⟨q, hq⟩).trans (hσ_germ ⟨q, hq⟩).symm⟩
+
 private def liftPresheafedHom {I : IdealSheaf X} {T : LocallyRingedSpace.{u}} (ψ : T ⟶ X)
     (hψ : Annihilates I ψ) : T.toPresheafedSpace ⟶ I.subspace.toPresheafedSpace where
   base := liftBaseHom ψ hψ
@@ -376,6 +429,7 @@ private def liftPresheafedHom {I : IdealSheaf X} {T : LocallyRingedSpace.{u}} (�
     ((existsUnique_section_of_lift ψ hψ _ (I.subspace.presheaf.map i s)).choose_spec.2 _ fun t ↦
       (T.presheaf.germ_res_apply _ t.1 t.2 _).trans
         ((existsUnique_section_of_lift ψ hψ _ s).choose_spec.1 ⟨t.1, i.unop.le t.2⟩)).symm
+
 theorem existsUnique_comp_subspaceι (I : IdealSheaf X) {T : LocallyRingedSpace.{u}} (ψ : T ⟶ X)
     (hψ : ∀ U : Opens X.carrier, I.ideal U ≤ RingHom.ker (ψ.c.app (op U)).hom) :
     ∃! φ : T ⟶ I.subspace, φ ≫ I.subspaceι = ψ := by
@@ -402,6 +456,7 @@ theorem existsUnique_comp_subspaceι (I : IdealSheaf X) {T : LocallyRingedSpace.
           (I.subspaceι.c.app (op U) f)).choose_spec.1 ⟨q, hq⟩).trans
           (LocallyRingedSpace.stalkMap_germ_apply ψ U q (Opens.mem_map.mp hq) f)
   exact ⟨φ, hφ, fun _ hφ' ↦ (cancel_mono I.subspaceι).mp (hφ'.trans hφ.symm)⟩
+
 theorem existsUnique_lift_subspaceι (I : IdealSheaf X) {T : LocallyRingedSpace.{u}} (ψ : T ⟶ X) :
     (∃ φ : T ⟶ I.subspace, φ ≫ I.subspaceι = ψ) ↔
       ∀ U : Opens X.carrier, I.ideal U ≤ RingHom.ker (ψ.c.app (op U)).hom := by
@@ -411,17 +466,21 @@ theorem existsUnique_lift_subspaceι (I : IdealSheaf X) {T : LocallyRingedSpace.
   have hf0 : I.subspaceι.c.app (op U) f = 0 := RingHom.mem_ker.mp (I.ker_subspaceι_c_app U ▸ hf)
   exact (congrArg (· f) (LocallyRingedSpace.comp_c_app φ I.subspaceι (op U))).trans
     (by change φ.c.app _ (I.subspaceι.c.app (op U) f) = 0; rw [hf0, map_zero])
+
 private def subspaceIsoOfEqBot {I : IdealSheaf X} (hI : I = ⊥) : I.subspace ≅ X :=
   let h0 (U : Opens X.carrier) : I.ideal U ≤ RingHom.ker ((𝟙 X : X ⟶ X).c.app (op U)).hom := by
     rw [hI, bot_ideal]; exact bot_le
   let hinv := (I.existsUnique_comp_subspaceι (𝟙 X) h0).choose_spec.1
   { hom := I.subspaceι, inv := (I.existsUnique_comp_subspaceι (𝟙 X) h0).choose, inv_hom_id := hinv
     hom_inv_id := (cancel_mono I.subspaceι).mp (by simp [hinv]) }
+
 /-- The closed subspace of the zero ideal sheaf `⊥` is canonically isomorphic to `X`. -/
 def botSubspaceIso (X : LocallyRingedSpace.{u}) : (⊥ : IdealSheaf X).subspace ≅ X :=
   subspaceIsoOfEqBot rfl
+
 @[simp] theorem botSubspaceIso_hom (X : LocallyRingedSpace.{u}) :
     (botSubspaceIso X).hom = (⊥ : IdealSheaf X).subspaceι := (rfl)
+
 /-- The ideal sheaf on `X` generated by an indexed family `f : ι → Γ(X, ⊤)` of global sections. -/
 def ofSections (f : ι → X.presheaf.obj (op ⊤)) : IdealSheaf X where
   ideal U := ⨅ x : U, Ideal.comap (X.presheaf.germ U x.1 x.2).hom
@@ -432,19 +491,23 @@ def ofSections (f : ι → X.presheaf.obj (op ⊤)) : IdealSheaf X where
   of_forall_germ_mem {_ _} hh := Ideal.mem_iInf.mpr fun x ↦ Ideal.mem_comap.mpr <|
     let ⟨_, hxW, _, g, hgerm⟩ := hh x
     hgerm ▸ Ideal.mem_comap.mp ((Ideal.mem_iInf.mp g.2) ⟨x.1, hxW⟩)
+
 @[simp] theorem mem_ofSections_ideal_iff (f : ι → X.presheaf.obj (op ⊤)) {U : Opens X.carrier}
     {g : X.presheaf.obj (op U)} : g ∈ (ofSections f).ideal U ↔ ∀ x : U, X.presheaf.germ U x.1 x.2 g
       ∈ Ideal.span (Set.range fun i ↦ X.presheaf.germ ⊤ x.1 (Opens.mem_top x.1) (f i)) := by
   simp [ofSections]
+
 theorem apply_mem_ofSections_top (f : ι → X.presheaf.obj (op ⊤)) (i : ι) :
     f i ∈ (ofSections f).ideal ⊤ := (mem_ofSections_ideal_iff f).mpr fun _ ↦
   Ideal.subset_span ⟨i, rfl⟩
+
 @[simp] theorem stalkIdeal_ofSections (f : ι → X.presheaf.obj (op ⊤)) (x : X) :
     (ofSections f).stalkIdeal x =
       Ideal.span (Set.range fun i ↦ X.presheaf.germ ⊤ x (Opens.mem_top x) (f i)) :=
   le_antisymm (by rintro _ ⟨_, hxU, _, hg, rfl⟩; exact (mem_ofSections_ideal_iff f).mp hg ⟨x, hxU⟩)
     (Ideal.span_le.mpr <| Set.range_subset_iff.mpr fun i ↦
       (ofSections f).germ_mem_stalkIdeal (Opens.mem_top x) (apply_mem_ofSections_top f i))
+
 theorem mem_support_ofSections_iff (f : ι → X.presheaf.obj (op ⊤)) (x : X) :
     x ∈ (ofSections f).support ↔ ∀ i : ι, X.Γevaluation x (f i) = 0 := by
   rw [mem_support_iff_stalkIdeal_le_maximalIdeal, stalkIdeal_ofSections, Ideal.span_le,
@@ -469,17 +532,23 @@ section Basic
 variable {n : ℕ} (M : LocalModelSpace n)
 /-- The ambient complex manifold `M.domain ⊆ ℂⁿ` as a locally ringed space. -/
 abbrev ambientSpace : LocallyRingedSpace.{0} := holomorphicLocallyRingedSpace (Fin n → ℂ) M.domain
+
 /-- The ideal sheaf on `M.ambientSpace` generated by `M.equations`. -/
 @[expose, implicit_reducible] def idealSheaf : LocallyRingedSpace.IdealSheaf M.ambientSpace :=
   LocallyRingedSpace.IdealSheaf.ofSections M.equations
+
 theorem idealSheaf_def : M.idealSheaf = .ofSections M.equations := (rfl)
+
 /-- The common zero locus inside `M.domain` of `M.equations`. -/
 @[expose, implicit_reducible] def zeroSet : Set M.domain :=
   { x : M.domain | ∀ i : Fin M.numEqs, M.equations i ⟨x, Opens.mem_top x⟩ = 0 }
+
 theorem zeroSet_def : M.zeroSet =
     { x : M.domain | ∀ i : Fin M.numEqs, M.equations i ⟨x, Opens.mem_top x⟩ = 0 } := (rfl)
+
 @[simp, grind =] theorem mem_zeroSet_iff {x : M.domain} :
     x ∈ M.zeroSet ↔ ∀ i : Fin M.numEqs, M.equations i ⟨x, Opens.mem_top x⟩ = 0 := Iff.rfl
+
 @[simp] theorem support_idealSheaf_eq_zeroSet : M.idealSheaf.support = M.zeroSet := by
   ext x; rw [M.idealSheaf.mem_support_iff_stalkIdeal_le_maximalIdeal, idealSheaf_def,
     LocallyRingedSpace.IdealSheaf.stalkIdeal_ofSections,
@@ -488,22 +557,30 @@ theorem zeroSet_def : M.zeroSet =
   exact forall_congr' fun i ↦ (SetLike.mem_coe.trans RingHom.mem_ker).trans <| Iff.of_eq <|
     congrArg (· = 0)
       (smoothSheafCommRing.eval_germ (⊤ : Opens M.domain) x (Opens.mem_top x) (M.equations i))
+
 /-- The underlying locally ringed space `(V(I), 𝒪_U / I)` of `M`. -/
 @[expose, implicit_reducible] def toLocallyRingedSpace : LocallyRingedSpace.{0} :=
   M.idealSheaf.subspace
+
 theorem toLocallyRingedSpace_def : M.toLocallyRingedSpace = M.idealSheaf.subspace := (rfl)
+
 /-- The canonical closed immersion `M.toLocallyRingedSpace ⟶ M.ambientSpace`. -/
 @[expose, implicit_reducible] def ambientι : M.toLocallyRingedSpace ⟶ M.ambientSpace :=
   M.idealSheaf.subspaceι
+
 theorem ambientι_def : M.ambientι = M.idealSheaf.subspaceι := (rfl)
+
 /-- The canonical structure morphism from `M.toLocallyRingedSpace` to `Spec ℂ`. -/
 @[expose, implicit_reducible] def toSpecComplex :
     M.toLocallyRingedSpace ⟶ (Spec (.of ℂ)).toLocallyRingedSpace :=
   M.ambientι ≫ holomorphicToSpecComplex (Fin n → ℂ) M.domain
+
 theorem toSpecComplex_def :
     M.toSpecComplex = M.ambientι ≫ holomorphicToSpecComplex (Fin n → ℂ) M.domain := (rfl)
+
 instance instT2SpaceCarrier : T2Space M.toLocallyRingedSpace.carrier :=
   inferInstanceAs (T2Space { x : ↥M.domain // x ∈ M.idealSheaf.support })
+
 instance instSecondCountableTopologyCarrier :
     SecondCountableTopology M.toLocallyRingedSpace.carrier :=
   inferInstanceAs (SecondCountableTopology { x : ↥M.domain // x ∈ M.idealSheaf.support })
@@ -515,38 +592,45 @@ private def specHomEquiv (X : LocallyRingedSpace.{0}) (R : CommRingCat.{0}) :
   left_inv φ := congrArg Quiver.Hom.unop
     ((ΓSpec.locallyRingedSpaceAdjunction.homEquiv X (op R)).left_inv (op φ))
   right_inv := (ΓSpec.locallyRingedSpaceAdjunction.homEquiv X (op R)).right_inv
+
 private lemma specHomEquiv_naturality_left_symm {X' X : LocallyRingedSpace.{0}}
     {R : CommRingCat.{0}} (α : X' ⟶ X) (ψ : X ⟶ (Spec R).toLocallyRingedSpace) :
     (specHomEquiv X' R).symm (α ≫ ψ) = (specHomEquiv X R).symm ψ ≫ LocallyRingedSpace.Γ.map α.op :=
   congrArg Quiver.Hom.unop (ΓSpec.locallyRingedSpaceAdjunction.homEquiv_naturality_left_symm α
     (ψ : X ⟶ Spec.toLocallyRingedSpace.obj (op R)))
+
 private lemma specHomEquiv_naturality_right_symm {X : LocallyRingedSpace.{0}}
     {R' R : CommRingCat.{0}} (ψ : X ⟶ (Spec R).toLocallyRingedSpace) (f : R' ⟶ R) :
     (specHomEquiv X R').symm (ψ ≫ (Spec.map f).toLRSHom) = f ≫ (specHomEquiv X R).symm ψ :=
   congrArg Quiver.Hom.unop (ΓSpec.locallyRingedSpaceAdjunction.homEquiv_naturality_right_symm
     (ψ : X ⟶ Spec.toLocallyRingedSpace.obj (op R)) f.op)
+
 /-- The local analytic model space on `ℂⁿ` cut out by a finite tuple `P` of polynomials. -/
 @[expose, implicit_reducible] def ofMvPolynomials {n m : ℕ}
     (P : Fin m → MvPolynomial (Fin n) ℂ) : LocalModelSpace n :=
   { domain := ⊤, numEqs := m, equations i := (ChartedSpace.locallyRingedSpaceMap
       (Subtype.val : (⊤ : Opens (Fin n → ℂ)) → Fin n → ℂ) contMDiff_subtype_val).c.app (op ⊤)
       (mvPolynomialEvalSectionHom n (P i)) }
+
 @[simp] theorem ofMvPolynomials_equations_apply {n m : ℕ} (P : Fin m → MvPolynomial (Fin n) ℂ)
     (i : Fin m) (z : (⊤ : Opens (⊤ : Opens (Fin n → ℂ)))) :
     (ofMvPolynomials P).equations i z = MvPolynomial.eval z.1.1 (P i) :=
   (holomorphicLocallyRingedSpace_c_app_apply _
     (locallyRingedSpaceMap_comp_holomorphicToSpecComplex _ _) ⊤ _ z).trans
     (mvPolynomialEvalSectionHom_apply n (P i) ⟨z.1.1, z.2⟩)
+
 @[simp] theorem mem_zeroSet_ofMvPolynomials_iff {n m : ℕ} (P : Fin m → MvPolynomial (Fin n) ℂ)
     (x : (⊤ : Opens (Fin n → ℂ))) :
     x ∈ (ofMvPolynomials P).zeroSet ↔ x.1 ∈ analyticZeroLocus (Ideal.span (Set.range P)) := by
   rw [mem_zeroSet_iff, mem_analyticZeroLocus_iff]; simp only [ofMvPolynomials_equations_apply]
   exact ⟨fun h Q hQ ↦ RingHom.mem_ker.mp (Ideal.span_le.mpr (Set.range_subset_iff.mpr h) hQ),
     fun h i ↦ h (P i) (Ideal.subset_span ⟨i, rfl⟩)⟩
+
 theorem image_zeroSet_ofMvPolynomials {n m : ℕ} (P : Fin m → MvPolynomial (Fin n) ℂ) :
     Subtype.val '' (ofMvPolynomials P).zeroSet = analyticZeroLocus (Ideal.span (Set.range P)) := by
   ext z; exact ⟨fun ⟨x, hx, h⟩ ↦ h ▸ (mem_zeroSet_ofMvPolynomials_iff P x).mp hx,
     fun hz ↦ ⟨⟨z, Opens.mem_top z⟩, (mem_zeroSet_ofMvPolynomials_iff P _).mpr hz, rfl⟩⟩
+
 private def ofMvPolynomialsQuotientSectionHom {n m : ℕ} (P : Fin m → MvPolynomial (Fin n) ℂ) :
     CommRingCat.of (MvPolynomial (Fin n) ℂ ⧸ Ideal.span (Set.range P)) ⟶
       (ofMvPolynomials P).toLocallyRingedSpace.presheaf.obj (op ⊤) :=
@@ -560,11 +644,13 @@ private def ofMvPolynomialsQuotientSectionHom {n m : ℕ} (P : Fin m → MvPolyn
   CommRingCat.ofHom <| Ideal.Quotient.lift (Ideal.span (Set.range P)) θ.hom fun _ hQ ↦
     RingHom.mem_ker.mp <| Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i ↦
       RingHom.mem_ker.mpr (hP i)) hQ
+
 /-- The canonical comparison morphism from `(ofMvPolynomials P)` to `Spec (ℂ[X₁, …, Xₙ] ⧸ I)`. -/
 def toSpecQuotient {n m : ℕ} (P : Fin m → MvPolynomial (Fin n) ℂ) :
     (ofMvPolynomials P).toLocallyRingedSpace ⟶
       (Spec (.of (MvPolynomial (Fin n) ℂ ⧸ Ideal.span (Set.range P)))).toLocallyRingedSpace :=
   specHomEquiv (ofMvPolynomials P).toLocallyRingedSpace _ (ofMvPolynomialsQuotientSectionHom P)
+
 @[simp, reassoc] theorem toSpecQuotient_comp_spec_algebraMap {n m : ℕ}
     (P : Fin m → MvPolynomial (Fin n) ℂ) : toSpecQuotient P ≫ (Spec.map (CommRingCat.ofHom
       (algebraMap ℂ (MvPolynomial (Fin n) ℂ ⧸ Ideal.span (Set.range P))))).toLRSHom =
@@ -590,6 +676,7 @@ def toSpecQuotient {n m : ℕ} (P : Fin m → MvPolynomial (Fin n) ℂ) :
     (locallyRingedSpaceMap_comp_holomorphicToSpecComplex _ _) ⊤ _ z).trans <|
     (mvPolynomialEvalSectionHom_apply n (MvPolynomial.C c) ⟨z.1.1, z.2⟩).trans <|
       (MvPolynomial.eval_C c).trans (holomorphicConstSectionHom_apply c z).symm)
+
 @[simp, reassoc] theorem toSpecQuotient_comp_spec_quotientMk {n m : ℕ}
     (P : Fin m → MvPolynomial (Fin n) ℂ) :
     toSpecQuotient P ≫ (Spec.map (CommRingCat.ofHom
@@ -621,6 +708,7 @@ open TauCeti.holomorphicStructureSheaf
 /-- An open subset `U ⊆ ℂⁿ` viewed as a local analytic model space cut out by zero equations. -/
 @[expose, implicit_reducible] def openDomain {n : ℕ} (U : Opens (Fin n → ℂ)) : LocalModelSpace n :=
   { domain := U, numEqs := 0, equations := Fin.elim0 }
+
 @[simp] theorem idealSheaf_openDomain {n : ℕ} (U : Opens (Fin n → ℂ)) :
     (openDomain U).idealSheaf = ⊥ := by
   refine LocallyRingedSpace.IdealSheaf.ext_stalkIdeal fun x ↦ ?_
@@ -628,18 +716,24 @@ open TauCeti.holomorphicStructureSheaf
   rw [idealSheaf_def, LocallyRingedSpace.IdealSheaf.stalkIdeal_ofSections,
     LocallyRingedSpace.IdealSheaf.stalkIdeal_bot, Set.range_eq_empty_iff.mpr inferInstance,
     Ideal.span_empty]
+
 /-- Canonical isomorphism identifying `(openDomain U).toLocallyRingedSpace` with `(U, 𝒪_U)`. -/
 def openDomainIso {n : ℕ} (U : Opens (Fin n → ℂ)) :
     (openDomain U).toLocallyRingedSpace ≅ holomorphicLocallyRingedSpace (Fin n → ℂ) U :=
   LocallyRingedSpace.IdealSheaf.subspaceIsoOfEqBot (idealSheaf_openDomain U)
+
 @[simp] theorem openDomainIso_hom {n : ℕ} (U : Opens (Fin n → ℂ)) :
     (openDomainIso U).hom = (openDomain U).ambientι := (rfl)
+
 @[reassoc] theorem openDomainIso_hom_comp_toSpecComplex {n : ℕ} (U : Opens (Fin n → ℂ)) :
     (openDomainIso U).hom ≫ holomorphicToSpecComplex (Fin n → ℂ) U =
       (openDomain U).toSpecComplex := (rfl)
+
 private abbrev mdl (n : ℕ) := 𝓘(ℂ, Fin n → ℂ)
+
 private abbrev holStalk (n : ℕ) (p : Fin n → ℂ) : Type :=
   (TauCeti.holomorphicStructureSheaf (mdl n) (Fin n → ℂ)).presheaf.stalk p
+
 private lemma contMDiff_mvPolynomial {n : ℕ} (Q : MvPolynomial (Fin n) ℂ) :
     ContMDiff (mdl n) 𝓘(ℂ) ω (fun z : Fin n → ℂ ↦ MvPolynomial.eval z Q) := by
   induction Q using MvPolynomial.induction_on with
@@ -652,19 +746,25 @@ private lemma contMDiff_mvPolynomial {n : ℕ} (Q : MvPolynomial (Fin n) ℂ) :
         (fun z ↦ MvPolynomial.eval z p) * (fun z ↦ z k) :=
       funext fun _ ↦ by simp
     exact heq ▸ hp.mul hproj
+
 private def holPolyGerm {n : ℕ} (Q : MvPolynomial (Fin n) ℂ) (p : Fin n → ℂ) : holStalk n p :=
   germOfContMDiff _ (contMDiff_mvPolynomial Q) p
+
 @[simp] private lemma toFilterGerm_holPolyGerm {n : ℕ} (Q : MvPolynomial (Fin n) ℂ)
     (p : Fin n → ℂ) : toFilterGerm (mdl n) (Fin n → ℂ) p (𝓝 p) le_rfl (holPolyGerm Q p) =
       (fun z : Fin n → ℂ ↦ MvPolynomial.eval z Q) := toFilterGerm_germOfContMDiff _ _ le_rfl
+
 private lemma holStalk_eq_iff {n : ℕ} {p : Fin n → ℂ} {a b : holStalk n p} {A B : (Fin n → ℂ) → ℂ}
     (hA : toFilterGerm (mdl n) (Fin n → ℂ) p (𝓝 p) le_rfl a = A)
     (hB : toFilterGerm (mdl n) (Fin n → ℂ) p (𝓝 p) le_rfl b = B) : a = b ↔ A =ᶠ[𝓝 p] B :=
   ⟨fun h ↦ Germ.coe_eq.mp (hA.symm.trans ((congrArg _ h).trans hB)),
     fun h ↦ toFilterGerm_nhds_injective p (hA.trans ((Germ.coe_eq.mpr h).trans hB.symm))⟩
+
 private abbrev mkTopMap (n : ℕ) : (Fin n → ℂ) → ↥(⊤ : Opens (Fin n → ℂ)) := fun w ↦ ⟨w, trivial⟩
+
 private lemma contMDiff_mkTopMap (n : ℕ) : ContMDiff (mdl n) (mdl n) ω (mkTopMap n) :=
   (TauCeti.ContMDiff.subtypeVal_comp_iff (⊤ : Opens (Fin n → ℂ)) _).mp contMDiff_id
+
 private def topSmoothToHolStalkEquiv (n : ℕ) (p : Fin n → ℂ) :
     (holomorphicLocallyRingedSpace (Fin n → ℂ) (⊤ : Opens (Fin n → ℂ))).presheaf.stalk
       ⟨p, Opens.mem_top p⟩ ≃+* holStalk n p :=
@@ -678,6 +778,7 @@ private def topSmoothToHolStalkEquiv (n : ℕ) (p : Fin n → ℂ) :
       right_inv := fun s ↦ (stalkPrecomp_comp (mdl n) (Fin n → ℂ) Subtype.val contMDiff_subtype_val
         (mkTopMap n) (contMDiff_mkTopMap n) p s).symm.trans
         (DFunLike.congr_fun (stalkPrecomp_id (mdl n) (Fin n → ℂ) _) s) }
+
 private def ofSinglePolyHolStalkEquiv {n : ℕ} (P₀ : MvPolynomial (Fin n) ℂ)
     (z : (ofMvPolynomials ![P₀]).toLocallyRingedSpace) :
     (ofMvPolynomials ![P₀]).toLocallyRingedSpace.presheaf.stalk z ≃+*
@@ -706,6 +807,7 @@ private def ofSinglePolyHolStalkEquiv {n : ℕ} (P₀ : MvPolynomial (Fin n) ℂ
               (X := ↥(⊤ : Opens (Fin n → ℂ))) ⊤ _ _).trans (ofMvPolynomials_equations_apply _ _ _)
       exact ⟨fun hs ↦ ⟨_, ⟨i₀, rfl⟩, hmap.trans hs.symm⟩,
         fun ⟨_, ⟨i, rfl⟩, hs⟩ ↦ (hsub.elim i i₀ ▸ hs).symm.trans hmap⟩
+
 private lemma mem_span_holPolyGerm_iff {n : ℕ} {P₀ : MvPolynomial (Fin n) ℂ} {p : Fin n → ℂ}
     {g : holStalk n p} {G : (Fin n → ℂ) → ℂ}
     (hG : toFilterGerm (mdl n) (Fin n → ℂ) p (𝓝 p) le_rfl g = G) :
@@ -716,18 +818,22 @@ private lemma mem_span_holPolyGerm_iff {n : ℕ} {P₀ : MvPolynomial (Fin n) �
       hG (by rw [map_mul, toFilterGerm_holPolyGerm, hQq _ le_rfl, ← Germ.coe_mul]; rfl)).mp hq⟩
   · obtain ⟨q, hQq⟩ := exists_toFilterGerm_eq_of_analyticAt hQan; exact ⟨q, (holStalk_eq_iff hG
       (by rw [map_mul, toFilterGerm_holPolyGerm, hQq _ le_rfl, ← Germ.coe_mul]; rfl)).mpr hev⟩
+
 private lemma eventually_zero_of_nhdsNE {f : ℂ → ℂ} {c₀ : ℂ} (hc : ContinuousAt f c₀)
     (h : ∀ᶠ c in 𝓝[≠] c₀, f c = 0) : ∀ᶠ c in 𝓝 c₀, f c = 0 := by
   have hf0 : f c₀ = 0 := tendsto_nhds_unique (hc.tendsto.mono_left nhdsWithin_le_nhds)
     (tendsto_const_nhds.congr' (h.mono fun _ hc ↦ hc.symm))
   filter_upwards [eventually_nhdsWithin_iff.mp h] with c hne
   exact if h0 : c = c₀ then h0 ▸ hf0 else hne h0
+
 /-- The non-reduced fat point `V(z₀²) ⊆ ℂ¹` as a local analytic model space. -/
 @[expose, implicit_reducible] def fatPoint : LocalModelSpace 1 :=
   ofMvPolynomials ![MvPolynomial.X (0 : Fin 1) ^ 2]
+
 /-- The unique underlying point `0 ∈ V(z₀²) ⊆ ℂ¹` of `fatPoint`. -/
 @[expose] def fatPointOrigin : fatPoint.toLocallyRingedSpace.carrier := ⟨⟨0, Opens.mem_top 0⟩, by
   rw [support_idealSheaf_eq_zeroSet, mem_zeroSet_iff]; intro i; fin_cases i; simp [fatPoint]⟩
+
 instance instUniqueFatPointCarrier : Unique fatPoint.toLocallyRingedSpace.carrier where
   default := fatPointOrigin
   uniq z := by
@@ -738,6 +844,7 @@ instance instUniqueFatPointCarrier : Unique fatPoint.toLocallyRingedSpace.carrie
     change MvPolynomial.eval z.1.1 (MvPolynomial.X 0 ^ 2) = 0 at hz
     simp only [map_pow, MvPolynomial.eval_X, sq_eq_zero_iff] at hz
     exact Subtype.ext (Subtype.ext (funext fun i ↦ (Subsingleton.elim i 0 ▸ hz : z.1.1 i = 0)))
+
 theorem not_isReduced_stalk_fatPointOrigin :
     ¬ _root_.IsReduced (fatPoint.toLocallyRingedSpace.presheaf.stalk fatPointOrigin) := by
   intro hred; let P₀ : MvPolynomial (Fin 1) ℂ := MvPolynomial.X 0 ^ 2
@@ -766,18 +873,23 @@ theorem not_isReduced_stalk_fatPointOrigin :
     (show ContinuousAt Q (diag 0) from hQan.continuousAt).comp hdiag.continuousAt
   have hc0 := (eventually_zero_of_nhdsNE ((continuousAt_id.mul hcQ).sub continuousAt_const)
     h1).self_of_nhds; norm_num at hc0
+
 /-- The plane node `V(z₀ z₁) ⊆ ℂ²` as a local analytic model space. -/
 @[expose, implicit_reducible] def planeNode : LocalModelSpace 2 :=
   ofMvPolynomials ![MvPolynomial.X (0 : Fin 2) * MvPolynomial.X (1 : Fin 2)]
+
 /-- The nodal singular point `(0, 0) ∈ V(z₀ z₁) ⊆ ℂ²` of `planeNode`. -/
 @[expose] def planeNodeOrigin : planeNode.toLocallyRingedSpace.carrier := ⟨⟨0, Opens.mem_top 0⟩, by
   rw [support_idealSheaf_eq_zeroSet, mem_zeroSet_iff]; intro i; fin_cases i; simp [planeNode]⟩
+
 /-- The smooth point `(1, 0) ∈ V(z₀ z₁) ⊆ ℂ²` on the first branch of `planeNode`. -/
 @[expose] def planeNodeSmoothPt : planeNode.toLocallyRingedSpace.carrier :=
   ⟨⟨![1, 0], Opens.mem_top _⟩, by
     rw [support_idealSheaf_eq_zeroSet, mem_zeroSet_iff]; intro i; fin_cases i; simp [planeNode]⟩
+
 instance instNontrivialPlaneNodeCarrier : Nontrivial planeNode.toLocallyRingedSpace.carrier :=
   ⟨⟨planeNodeOrigin, planeNodeSmoothPt, fun h ↦ zero_ne_one (congrFun (congrArg (·.1.1) h) 0)⟩⟩
+
 theorem not_isDomain_stalk_planeNodeOrigin :
     ¬ IsDomain (planeNode.toLocallyRingedSpace.presheaf.stalk planeNodeOrigin) := by
   intro hdom; let P₀ : MvPolynomial (Fin 2) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1
@@ -805,6 +917,7 @@ theorem not_isDomain_stalk_planeNodeOrigin :
   rcases mul_eq_zero.mp hmul0 with h0 | h1
   · exact hnot 0 (Ideal.Quotient.eq_zero_iff_mem.mp h0)
   · exact hnot 1 (Ideal.Quotient.eq_zero_iff_mem.mp h1)
+
 private lemma analyticAt_eq_coord_mul_of_vanish_hyperplane (k : Fin 2) {p : Fin 2 → ℂ}
     (hpk : p k = 0) {φ : (Fin 2 → ℂ) → ℂ} (hφ : AnalyticAt ℂ φ p)
     (hvan : ∀ᶠ z in 𝓝 p, φ (Function.update z k 0) = 0) :
@@ -860,6 +973,7 @@ private lemma analyticAt_eq_coord_mul_of_vanish_hyperplane (k : Fin 2) {p : Fin 
     ext j; by_cases hjk : j = k <;> simp [v_z, ek, hjk]
   rw [hint_eq 0 rfl, intervalIntegral.integral_const_mul] at hFTC
   simp only [zero_add, one_smul, zero_smul, add_zero, h1, hz0, sub_zero] at hFTC; exact hFTC.symm
+
 theorem isReduced_stalk_planeNodeOrigin :
     _root_.IsReduced (planeNode.toLocallyRingedSpace.presheaf.stalk planeNodeOrigin) := by
   let P₀ : MvPolynomial (Fin 2) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1
@@ -900,6 +1014,7 @@ theorem isReduced_stalk_planeNodeOrigin :
     filter_upwards [hGψ, hψχ] with z hz₁ hz₀; simp only [P₀, map_mul, MvPolynomial.eval_X]
     rw [hz₁, hz₀]; ring
   exact isReduced_of_injective e.toRingHom e.injective
+
 theorem isDomain_stalk_planeNodeSmoothPt :
     IsDomain (planeNode.toLocallyRingedSpace.presheaf.stalk planeNodeSmoothPt) := by
   let P₀ : MvPolynomial (Fin 2) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1

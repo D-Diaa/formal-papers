@@ -640,9 +640,13 @@ theorem induction_on {P : BMOQuotient E → Prop}
   | h f => exact h (mem_bmoSubmodule_iff.1 f.2)
 
 noncomputable instance : Zero (BMOQuotient E) := ⟨ofQuot 0⟩
+
 noncomputable instance : Add (BMOQuotient E) := ⟨fun p q ↦ ofQuot (p.toQuot + q.toQuot)⟩
+
 noncomputable instance : Neg (BMOQuotient E) := ⟨fun p ↦ ofQuot (-p.toQuot)⟩
+
 noncomputable instance : Sub (BMOQuotient E) := ⟨fun p q ↦ ofQuot (p.toQuot - q.toQuot)⟩
+
 noncomputable instance : SMul ℝ (BMOQuotient E) := ⟨fun c p ↦ ofQuot (c • p.toQuot)⟩
 
 /-- Underlying quotient class of `0 : BMOQuotient E`. -/

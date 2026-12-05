@@ -192,6 +192,7 @@ theorem lambdaStrictThreshold_def (s ℓ : ℝ) :
 
 @[simp, grind =] theorem lambdaStrictThreshold_apply (s ℓ : ℝ) :
     lambdaStrictThreshold s ℓ = (max ℓ (stabilityLambda s - 1) + stabilityLambda s) / 2 := rfl
+
 theorem le_lambdaStrictThreshold {s ℓ : ℝ} (hℓ : ℓ ≤ stabilityLambda s) :
     ℓ ≤ lambdaStrictThreshold s ℓ := by
   rw [lambdaStrictThreshold_def]; linarith [le_max_left ℓ (stabilityLambda s - 1)]
@@ -233,17 +234,20 @@ theorem lambdaContractionFactor_pos {s ℓ : ℝ} (hs : s ∈ Icc 1 2) (hℓ : �
   · norm_num
   · have hm := lambdaStrictThreshold_mem_Ioo (hℓ.lt_of_ne hEq)
     exact lambdaContractionParam_pos hs ⟨hm.1, hm.2.le⟩
+
 theorem lambdaContractionFactor_le_one {s ℓ : ℝ} (hs : s ∈ Icc 1 2) (hℓ : ℓ ≤ stabilityLambda s) :
     lambdaContractionFactor s ℓ ≤ 1 := by
   rw [lambdaContractionFactor_def]; split_ifs with hEq
   · exact le_rfl
   · have hm := lambdaStrictThreshold_mem_Ioo (hℓ.lt_of_ne hEq)
     exact lambdaContractionParam_le_one hs ⟨hm.1, hm.2.le⟩
+
 theorem lambdaContractionFactor_lt_one {s ℓ : ℝ} (hs : s ∈ Icc 1 2) (hℓ : ℓ < stabilityLambda s) :
     lambdaContractionFactor s ℓ < 1 := by
   rw [lambdaContractionFactor_def]; split_ifs with hEq
   · exact absurd hEq hℓ.ne
   · exact lambdaContractionParam_lt_one hs (lambdaStrictThreshold_mem_Ioo hℓ)
+
 theorem lambdaContractionFactor_eq_stabilityPsi {s ℓ : ℝ}
     (hs : s ∈ Icc 1 2) (hℓ : ℓ ≤ stabilityLambda s) :
     lambdaContractionFactor s ℓ =

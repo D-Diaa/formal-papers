@@ -39,16 +39,21 @@ namespace Complex
 /-- Zero-extension embedding of `Fin m → ℂ` into the first `m` coordinates of `Fin n → ℂ`. -/
 @[expose] def fockSubspaceIncl (m n : ℕ) (zY : Fin m → ℂ) : Fin n → ℂ :=
   fun i ↦ if h : i.1 < m then zY ⟨i.1, h⟩ else 0
+
 theorem fockSubspaceIncl_def (m n : ℕ) (zY : Fin m → ℂ) :
     fockSubspaceIncl m n zY = fun i : Fin n ↦ if h : i.1 < m then zY ⟨i.1, h⟩ else 0 := rfl
+
 @[simp, grind =] theorem fockSubspaceIncl_apply (m n : ℕ) (zY : Fin m → ℂ) (i : Fin n) :
     fockSubspaceIncl m n zY i = if h : i.1 < m then zY ⟨i.1, h⟩ else 0 := rfl
+
 /-- On tangential indices `i.1 < m`, `fockSubspaceIncl m n zY i = zY ⟨i.1, hi⟩`. -/
 theorem fockSubspaceIncl_apply_lt (m n : ℕ) (zY : Fin m → ℂ) {i : Fin n} (hi : i.1 < m) :
     fockSubspaceIncl m n zY i = zY ⟨i.1, hi⟩ := dite_eq_left hi
+
 /-- On normal indices `m ≤ i.1`, `fockSubspaceIncl m n zY i = 0`. -/
 theorem fockSubspaceIncl_apply_ge (m n : ℕ) (zY : Fin m → ℂ) {i : Fin n} (hi : m ≤ i.1) :
     fockSubspaceIncl m n zY i = 0 := dite_eq_right (not_lt.mpr hi)
+
 /-- `fockSubspaceIncl m n` is holomorphic on `Fin m → ℂ`. -/
 @[fun_prop] theorem differentiable_fockSubspaceIncl (m n : ℕ) :
     Differentiable ℂ (fockSubspaceIncl m n) :=
@@ -58,34 +63,45 @@ theorem fockSubspaceIncl_apply_ge (m n : ℕ) (zY : Fin m → ℂ) {i : Fin n} (
         funext fun _ ↦ dite_eq_left hi]; exact differentiable_apply (⟨i.1, hi⟩ : Fin m)
     · rw [show (fun zY ↦ fockSubspaceIncl m n zY i) = fun _ ↦ 0 from
         funext fun _ ↦ dite_eq_right hi]; exact differentiable_const 0
+
 /-- Tangential coordinate projection `Fin n → ℂ` to `Fin m → ℂ` for `m ≤ n`. -/
 @[expose] def fockTangentialProj {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) : Fin m → ℂ :=
   fun i ↦ z (Fin.castLE hm i)
+
 theorem fockTangentialProj_def {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) :
     fockTangentialProj hm z = fun i : Fin m ↦ z (Fin.castLE hm i) := rfl
+
 @[simp, grind =] theorem fockTangentialProj_apply {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ)
     (i : Fin m) : fockTangentialProj hm z i = z (Fin.castLE hm i) := rfl
+
 /-- `fockTangentialProj hm` is holomorphic on `Fin n → ℂ`. -/
 @[fun_prop] theorem differentiable_fockTangentialProj {m n : ℕ} (hm : m ≤ n) :
     Differentiable ℂ (fockTangentialProj hm) :=
   differentiable_pi.mpr fun i ↦ differentiable_apply (Fin.castLE hm i)
+
 /-- Normal coordinate projection `Fin n → ℂ` to `Fin (n - m) → ℂ` for `m ≤ n`. -/
 @[expose] def fockNormalProj {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) : Fin (n - m) → ℂ :=
   fun j ↦ z ⟨m + j.1, by omega⟩
+
 theorem fockNormalProj_def {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) :
     fockNormalProj hm z = fun j : Fin (n - m) ↦ z ⟨m + j.1, by omega⟩ := rfl
+
 @[simp, grind =] theorem fockNormalProj_apply {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ)
     (j : Fin (n - m)) : fockNormalProj hm z j = z ⟨m + j.1, by omega⟩ := rfl
+
 /-- `fockNormalProj hm` is holomorphic on `Fin n → ℂ`. -/
 @[fun_prop] theorem differentiable_fockNormalProj {m n : ℕ} (hm : m ≤ n) :
     Differentiable ℂ (fockNormalProj hm) :=
   differentiable_pi.mpr fun j ↦ differentiable_apply (⟨m + j.1, by omega⟩ : Fin n)
+
 @[simp, grind =] theorem fockTangentialProj_fockSubspaceIncl {m n : ℕ} (hm : m ≤ n)
     (zY : Fin m → ℂ) : fockTangentialProj hm (fockSubspaceIncl m n zY) = zY :=
   funext fun i ↦ dite_eq_left i.2
+
 @[simp, grind =] theorem fockNormalProj_fockSubspaceIncl {m n : ℕ} (hm : m ≤ n)
     (zY : Fin m → ℂ) : fockNormalProj hm (fockSubspaceIncl m n zY) = 0 :=
   funext fun j ↦ dite_eq_right (not_lt.mpr (Nat.le_add_right m j.1))
+
 private def finSplitEquiv {m n : ℕ} (hm : m ≤ n) : Fin n ≃ Fin m ⊕ Fin (n - m) where
   toFun i := if h : i.1 < m then Sum.inl ⟨i.1, h⟩ else Sum.inr ⟨i.1 - m, by omega⟩
   invFun := Sum.elim (Fin.castLE hm) (fun j ↦ ⟨m + j.1, by omega⟩)
@@ -99,36 +115,44 @@ private def finSplitEquiv {m n : ℕ} (hm : m ≤ n) : Fin n ≃ Fin m ⊕ Fin (
     | Sum.inr j => by
       dsimp only [Sum.elim_inr]
       rw [dite_eq_right (not_lt.mpr (Nat.le_add_right m j.1))]; congr 1; ext; simp
+
 private lemma sum_fin_split {M : Type*} [AddCommMonoid M] {m n : ℕ} (hm : m ≤ n) (f : Fin n → M) :
     (∑ i : Fin n, f i) =
       (∑ i : Fin m, f (Fin.castLE hm i)) + ∑ j : Fin (n - m), f ⟨m + j.1, by omega⟩ := by
   rw [← (finSplitEquiv hm).symm.sum_comp, Fintype.sum_sum_type]; rfl
+
 private lemma prod_fin_split {M : Type*} [CommMonoid M] {m n : ℕ} (hm : m ≤ n) (f : Fin n → M) :
     (∏ i : Fin n, f i) =
       (∏ i : Fin m, f (Fin.castLE hm i)) * ∏ j : Fin (n - m), f ⟨m + j.1, by omega⟩ := by
   rw [← (finSplitEquiv hm).symm.prod_comp, Fintype.prod_sum_type]; rfl
+
 /-- Orthogonal splitting of the Euclidean squared norm into tangential and normal parts. -/
 theorem sum_norm_sq_eq_tangential_add_normal {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) :
     (∑ i : Fin n, ‖z i‖ ^ 2) = (∑ i : Fin m, ‖fockTangentialProj hm z i‖ ^ 2) +
       ∑ j : Fin (n - m), ‖fockNormalProj hm z j‖ ^ 2 := sum_fin_split hm (fun i ↦ ‖z i‖ ^ 2)
+
 private def splitCoordEquiv {m n : ℕ} (hm : m ≤ n) :
     (Fin n → ℂ) ≃ᵐ (Fin m → ℂ) × (Fin (n - m) → ℂ) :=
   (MeasurableEquiv.piCongrLeft (fun _ ↦ ℂ) (finSplitEquiv hm)).trans
     (MeasurableEquiv.sumPiEquivProdPi (fun _ ↦ ℂ))
+
 private lemma splitCoordEquiv_fst {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) :
     (splitCoordEquiv hm z).1 = fockTangentialProj hm z := by
   ext i; have h : finSplitEquiv hm (Fin.castLE hm i) = Sum.inl i :=
     dite_eq_left (show (Fin.castLE hm i).1 < m from i.2)
   change (MeasurableEquiv.piCongrLeft (fun _ ↦ ℂ) (finSplitEquiv hm) z) (Sum.inl i) = _
   rw [← h, MeasurableEquiv.piCongrLeft_apply_apply]; rfl
+
 private lemma splitCoordEquiv_symm_apply {m n : ℕ} (hm : m ≤ n) (zY : Fin m → ℂ)
     (u : Fin (n - m) → ℂ) (i : Fin n) : (splitCoordEquiv hm).symm (zY, u) i =
       if h : i.1 < m then zY ⟨i.1, h⟩ else u ⟨i.1 - m, by omega⟩ := by
   change Sum.elim zY u (finSplitEquiv hm i) = _; dsimp only [finSplitEquiv, Equiv.coe_fn_mk]
   split_ifs <;> rfl
+
 private lemma splitCoordEquiv_symm_zero {m n : ℕ} (hm : m ≤ n) (zY : Fin m → ℂ) :
     (splitCoordEquiv hm).symm (zY, 0) = fockSubspaceIncl m n zY := by
   ext i; rw [splitCoordEquiv_symm_apply, fockSubspaceIncl_apply]; split_ifs <;> rfl
+
 private lemma diff_splitCoordEquiv_symm_right {m n : ℕ} (hm : m ≤ n) (zY : Fin m → ℂ) :
     Differentiable ℂ (fun u : Fin (n - m) → ℂ ↦ (splitCoordEquiv hm).symm (zY, u)) :=
   differentiable_pi.mpr fun i ↦ by
@@ -138,6 +162,7 @@ private lemma diff_splitCoordEquiv_symm_right {m n : ℕ} (hm : m ≤ n) (zY : F
     split_ifs
     · exact differentiable_const _
     · exact differentiable_apply _
+
 private lemma mp_splitCoordEquiv {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     MeasurePreserving (splitCoordEquiv hm) (gaussianPiMeasure α n)
       ((gaussianPiMeasure α m).prod (gaussianPiMeasure α (n - m))) := by
@@ -149,6 +174,7 @@ private lemma mp_splitCoordEquiv {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m 
   simpa only [gaussianPiMeasure_def, splitCoordEquiv, MeasurableEquiv.coe_trans] using
     (measurePreserving_sumPiEquivProdPi
       (fun _ : Fin m ⊕ Fin (n - m) ↦ gaussianPlanarMeasure α)).comp h1
+
 private lemma restrict_memLp_and_norm_sq_le {α : ℝ} [hα : Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (f : MultiBargmannFockSpace α n) :
     MemLp (fun zY : Fin m → ℂ ↦ f (fockSubspaceIncl m n zY)) 2 (gaussianPiMeasure α m) ∧
@@ -179,6 +205,7 @@ private lemma restrict_memLp_and_norm_sq_le {α : ℝ} [hα : Fact (0 < α)] {m 
   rw [f.norm_sq_eq_integral, ← hmp.integral_comp (splitCoordEquiv hm).symm.measurableEmbedding
     (fun z ↦ ‖f z‖ ^ 2), integral_prod _ hprod]
   exact integral_mono_ae hint hprod.integral_prod_left hae
+
 /-- Contractive holomorphic restriction operator
 `fockRestrictCLM α hm : MultiBargmannFockSpace α n →L[ℂ] MultiBargmannFockSpace α m`. -/
 def fockRestrictCLM (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
@@ -194,12 +221,14 @@ def fockRestrictCLM (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
       rw [MultiBargmannFockSpace.norm_sq_eq_integral]
       simpa only [LinearMap.coe_mk, AddHom.coe_mk, MultiBargmannFockSpace.ofEntire_apply,
         Function.comp_def] using (restrict_memLp_and_norm_sq_le hm f).2
+
 @[simp, grind =] theorem fockRestrictCLM_apply {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (f : MultiBargmannFockSpace α n) (zY : Fin m → ℂ) :
     fockRestrictCLM α hm f zY = f (fockSubspaceIncl m n zY) := by
   rw [fockRestrictCLM]; exact MultiBargmannFockSpace.ofEntire_apply
     (f.differentiable.comp (differentiable_fockSubspaceIncl m n))
     (restrict_memLp_and_norm_sq_le hm f).1 zY
+
 /-- `fockRestrictCLM α hm` is contractive: `‖fockRestrictCLM α hm f‖ ≤ ‖f‖`. -/
 theorem norm_fockRestrictCLM_apply_le {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (f : MultiBargmannFockSpace α n) : ‖fockRestrictCLM α hm f‖ ≤ ‖f‖ :=
@@ -212,39 +241,48 @@ theorem norm_fockRestrictCLM_apply_le {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm
 /-- The closed vanishing subspace `H^{0, 0}` of functions vanishing along `ℂ^m × {0}`. -/
 @[expose] def vanishingFockSubmodule (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     Submodule ℂ (MultiBargmannFockSpace α n) := LinearMap.ker (fockRestrictCLM α hm).toLinearMap
+
 theorem vanishingFockSubmodule_def {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     vanishingFockSubmodule α hm = LinearMap.ker (fockRestrictCLM α hm).toLinearMap := rfl
+
 @[simp, grind =] theorem mem_vanishingFockSubmodule_iff {α : ℝ} [Fact (0 < α)] {m n : ℕ}
     {hm : m ≤ n} {f : MultiBargmannFockSpace α n} :
     f ∈ vanishingFockSubmodule α hm ↔ ∀ zY : Fin m → ℂ, f (fockSubspaceIncl m n zY) = 0 := by
   rw [vanishingFockSubmodule_def, LinearMap.mem_ker]
   exact ⟨fun h zY ↦ by simpa [fockRestrictCLM_apply] using congrArg (fun g ↦ g zY) h,
     fun h ↦ by ext zY; simp [h zY]⟩
+
 /-- `vanishingFockSubmodule α hm` is closed in `MultiBargmannFockSpace α n`. -/
 theorem isClosed_vanishingFockSubmodule {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     IsClosed (vanishingFockSubmodule α hm : Set (MultiBargmannFockSpace α n)) :=
   (fockRestrictCLM α hm).isClosed_ker
+
 /-- Orthogonal projection instance for `vanishingFockSubmodule α hm`. -/
 instance instHasOrthogonalProjectionVanishingFockSubmodule (α : ℝ) [Fact (0 < α)] {m n : ℕ}
     (hm : m ≤ n) : (vanishingFockSubmodule α hm).HasOrthogonalProjection := by
   have : CompleteSpace (vanishingFockSubmodule α hm) :=
     (isClosed_vanishingFockSubmodule (α := α) hm).completeSpace_coe
   exact Submodule.HasOrthogonalProjection.ofCompleteSpace _
+
 /-- The orthogonal Bergman subspace `H^{0, ⊥} = (vanishingFockSubmodule α hm)ᗮ`. -/
 @[expose] def orthogonalFockSubmodule (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     Submodule ℂ (MultiBargmannFockSpace α n) := (vanishingFockSubmodule α hm)ᗮ
+
 theorem orthogonalFockSubmodule_def {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     orthogonalFockSubmodule α hm = (vanishingFockSubmodule α hm)ᗮ := rfl
+
 /-- `orthogonalFockSubmodule α hm` is closed in `MultiBargmannFockSpace α n`. -/
 theorem isClosed_orthogonalFockSubmodule {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     IsClosed (orthogonalFockSubmodule α hm : Set (MultiBargmannFockSpace α n)) :=
   Submodule.isClosed_orthogonal (vanishingFockSubmodule α hm)
+
 /-- Orthogonal projection instance for `orthogonalFockSubmodule α hm`. -/
 instance instHasOrthogonalProjectionOrthogonalFockSubmodule (α : ℝ) [Fact (0 < α)] {m n : ℕ}
     (hm : m ≤ n) : (orthogonalFockSubmodule α hm).HasOrthogonalProjection := by
   have : CompleteSpace (orthogonalFockSubmodule α hm) :=
     (isClosed_orthogonalFockSubmodule (α := α) hm).completeSpace_coe
   exact Submodule.HasOrthogonalProjection.ofCompleteSpace _
+
 private lemma memLp_comp_tang {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) :
     MemLp (fun z : Fin n → ℂ ↦ g (fockTangentialProj hm z)) 2 (gaussianPiMeasure α n) := by
@@ -255,6 +293,7 @@ private lemma memLp_comp_tang {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤
     (splitCoordEquiv hm).measurableEmbedding).mpr
     (g.integrable_norm_sq.comp_fst (gaussianPiMeasure α (n - m)))).congr
     (ae_of_all _ fun z ↦ by dsimp only [Function.comp_def]; rw [splitCoordEquiv_fst])
+
 /-- The cylindrical minimal-`L²` holomorphic extension linear isometry
 `fockExtensionLI α hm : MultiBargmannFockSpace α m →ₗᵢ[ℂ] MultiBargmannFockSpace α n`. -/
 def fockExtensionLI (α : ℝ) [hα : Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
@@ -275,14 +314,17 @@ def fockExtensionLI (α : ℝ) [hα : Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) 
         funext fun p ↦ by rw [← splitCoordEquiv_fst hm, (splitCoordEquiv hm).apply_symm_apply],
       integral_prod _ (g.integrable_norm_sq.comp_fst (gaussianPiMeasure α (n - m)))]
     simp [Measure.real, gaussianPiMeasure_univ hα.out]
+
 @[simp, grind =] theorem fockExtensionLI_apply {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) (z : Fin n → ℂ) :
     fockExtensionLI α hm g z = g (fockTangentialProj hm z) := by
   rw [fockExtensionLI]; exact MultiBargmannFockSpace.ofEntire_apply
     (g.differentiable.comp (differentiable_fockTangentialProj hm)) (memLp_comp_tang hm g) z
+
 @[simp] theorem fockRestrictCLM_fockExtensionLI {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) :
     fockRestrictCLM α hm (fockExtensionLI α hm g) = g := by ext zY; simp
+
 private lemma inner_eq_zero_of_fockExtensionLI {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) {v : MultiBargmannFockSpace α n}
     (hv : v ∈ vanishingFockSubmodule α hm) : ⟪v, fockExtensionLI α hm g⟫_ℂ = 0 := by
@@ -306,10 +348,12 @@ private lemma inner_eq_zero_of_fockExtensionLI {α : ℝ} [Fact (0 < α)] {m n :
     simpa [vy, holomorphicTaylorCoeff_zero, splitCoordEquiv_symm_zero] using
       integral_conj_monomial_mul_fock_eq (α := α) 0 vy
   rw [hmean, mem_vanishingFockSubmodule_iff.mp hv zY, mul_zero]; rfl
+
 /-- Every cylindrical extension `fockExtensionLI α hm g` lies in `orthogonalFockSubmodule α hm`. -/
 theorem fockExtensionLI_mem_orthogonalFockSubmodule {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) : fockExtensionLI α hm g ∈ orthogonalFockSubmodule α hm :=
   (Submodule.mem_orthogonal _ _).mpr fun _ hv ↦ inner_eq_zero_of_fockExtensionLI hm g hv
+
 /-- Characterization of `orthogonalFockSubmodule α hm`: `f ∈ H^{0, ⊥}` iff `f` depends only on
 the tangential coordinates `fockTangentialProj hm z`. -/
 theorem mem_orthogonalFockSubmodule_iff {α : ℝ} [Fact (0 < α)] {m n : ℕ} {hm : m ≤ n}
@@ -325,6 +369,7 @@ theorem mem_orthogonalFockSubmodule_iff {α : ℝ} [Fact (0 < α)] {m n : ℕ} {
     exact ⟨g, fun z ↦ by rw [hfp, fockExtensionLI_apply]⟩
   · rw [show f = fockExtensionLI α hm g from by ext z; rw [hg z, fockExtensionLI_apply]]
     exact fockExtensionLI_mem_orthogonalFockSubmodule hm g
+
 /-- Monomial-coefficient characterization of `vanishingFockSubmodule α hm`. -/
 theorem mem_vanishingFockSubmodule_iff_inner_monomial {α : ℝ} [hα : Fact (0 < α)] {m n : ℕ}
     {hm : m ≤ n} {f : MultiBargmannFockSpace α n} :
@@ -356,33 +401,40 @@ theorem mem_vanishingFockSubmodule_iff_inner_monomial {α : ℝ} [hα : Fact (0 
         rw [Finset.prod_eq_zero (Finset.mem_univ i)
           (by rw [fockSubspaceIncl_apply_ge m n zY hi_ge, zero_pow hi_ne]), zero_smul]
     simp only [hzero] at htaylor; exact htaylor.unique hasSum_zero
+
 private def orthogonalFockLpSubmodule (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     Submodule ℂ (Lp ℂ 2 (gaussianPiMeasure α n)) :=
   (orthogonalFockSubmodule α hm).map (multiBargmannFockSubmodule α n).subtype
+
 private instance instHasOrthProjOrthFockLp (α : ℝ) [hα : Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     (orthogonalFockLpSubmodule α hm).HasOrthogonalProjection := by
   have : CompleteSpace (orthogonalFockLpSubmodule α hm) :=
     (((isClosed_multiBargmannFockSubmodule hα.out n).isClosedEmbedding_subtypeVal).isClosedMap _
       (isClosed_orthogonalFockSubmodule (α := α) hm)).completeSpace_coe
   exact Submodule.HasOrthogonalProjection.ofCompleteSpace _
+
 /-- Orthogonal Bergman projection onto `H^{0, ⊥}` in `Lp ℂ 2 (gaussianPiMeasure α n)`. -/
 def orthogonalFockProjection (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     Lp ℂ 2 (gaussianPiMeasure α n) →L[ℂ] Lp ℂ 2 (gaussianPiMeasure α n) :=
   (orthogonalFockLpSubmodule α hm).starProjection
+
 /-- `orthogonalFockProjection α hm` is self-adjoint on `Lp ℂ 2 (gaussianPiMeasure α n)`. -/
 theorem isSelfAdjoint_orthogonalFockProjection {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     IsSelfAdjoint (orthogonalFockProjection α hm) :=
   isSelfAdjoint_starProjection (orthogonalFockLpSubmodule α hm)
+
 /-- Idempotence of `orthogonalFockProjection α hm` as a continuous linear operator. -/
 theorem orthogonalFockProjection_comp_self {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     (orthogonalFockProjection α hm).comp (orthogonalFockProjection α hm) =
       orthogonalFockProjection α hm :=
   Submodule.starProjection_comp_starProjection_of_le (le_refl _)
+
 @[simp] theorem orthogonalFockProjection_idem {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (u : Lp ℂ 2 (gaussianPiMeasure α n)) :
     orthogonalFockProjection α hm (orthogonalFockProjection α hm u) =
       orthogonalFockProjection α hm u :=
   congrArg (fun T ↦ T u) (orthogonalFockProjection_comp_self (α := α) hm)
+
 /-- Factorization of `orthogonalFockProjection α hm` via `multiBargmannFockProjection`,
 `fockRestrictCLM`, and `fockExtensionLI`. -/
 theorem orthogonalFockProjection_apply_eq {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
@@ -399,6 +451,7 @@ theorem orthogonalFockProjection_apply_eq {α : ℝ} [Fact (0 < α)] {m n : ℕ}
     MultiBargmannFockSpace.inner_toLp, ← inner_sub_right, ← inner_conj_symm,
     (Submodule.mem_orthogonal _ _).mp hf' _ (mem_vanishingFockSubmodule_iff.mpr fun zY ↦ by
       simp [p]), map_zero, map_zero]
+
 /-- Kernel characterization: `orthogonalFockProjection α hm u = 0` iff
 `multiBargmannFockProjection α n u` vanishes along `ℂ^m × {0}`. -/
 theorem orthogonalFockProjection_eq_zero_iff {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
@@ -411,6 +464,7 @@ theorem orthogonalFockProjection_eq_zero_iff {α : ℝ} [Fact (0 < α)] {m n : �
     show fockExtensionLI α hm (fockRestrictCLM α hm (multiBargmannFockProjection α n u)) = 0 ↔
       fockRestrictCLM α hm (multiBargmannFockProjection α n u) = 0 from
       ⟨fun h ↦ by simpa using congrArg (fockRestrictCLM α hm) h, fun h ↦ by rw [h, map_zero]⟩]; rfl
+
 /-- At `m = n`, `orthogonalFockProjection α le_rfl` coincides with `multiBargmannFockProjection`. -/
 theorem orthogonalFockProjection_self (α : ℝ) [Fact (0 < α)] (n : ℕ) :
     orthogonalFockProjection α (le_refl n) =
@@ -432,6 +486,7 @@ private lemma norm_sq_pyth_extension {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm 
       map_zero]
   simpa only [sq, add_sub_cancel] using
     norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
+
 /-- Minimal-`L²` optimality: every holomorphic extension `f` of `g` satisfies
 `‖fockExtensionLI α hm g‖ ≤ ‖f‖`. -/
 theorem norm_fockExtensionLI_le {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
@@ -440,6 +495,7 @@ theorem norm_fockExtensionLI_le {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m �
   le_of_sq_le_sq (by
     have := norm_sq_pyth_extension hm g hf; have := sq_nonneg ‖f - fockExtensionLI α hm g‖
     linarith) (norm_nonneg f)
+
 /-- Sharp uniqueness: a holomorphic extension `f` of `g` achieves minimal norm iff
 `f = fockExtensionLI α hm g`. -/
 theorem norm_fockExtensionLI_eq_iff {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
@@ -449,6 +505,7 @@ theorem norm_fockExtensionLI_eq_iff {α : ℝ} [Fact (0 < α)] {m n : ℕ} (hm :
   refine ⟨fun heq ↦ ?_, by rintro rfl; rfl⟩
   have hpyth := norm_sq_pyth_extension hm g hf; rw [heq] at hpyth
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (by linarith)))
+
 /-- The Hilbert-space adjoint of `fockRestrictCLM α hm` is
 `(fockExtensionLI α hm).toContinuousLinearMap`. -/
 theorem adjoint_fockRestrictCLM (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
@@ -462,11 +519,13 @@ theorem adjoint_fockRestrictCLM (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m �
   conv_lhs => rw [show f = fockExtensionLI α hm (fockRestrictCLM α hm f) +
     (f - fockExtensionLI α hm (fockRestrictCLM α hm f)) from (add_sub_cancel _ _).symm]
   rw [inner_add_right, horth, add_zero, (fockExtensionLI α hm).inner_map_map]
+
 /-- Composition of `fockRestrictCLM α hm` with its adjoint is the identity operator. -/
 theorem fockRestrictCLM_comp_adjoint (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     (fockRestrictCLM α hm).comp (fockRestrictCLM α hm).adjoint =
       ContinuousLinearMap.id ℂ (MultiBargmannFockSpace α m) := by
   ext1 g; rw [adjoint_fockRestrictCLM]; simp
+
 /-- The operator norm of `fockRestrictCLM α hm` equals `1` for every `α > 0` and `m ≤ n`. -/
 theorem opNorm_fockRestrictCLM (α : ℝ) [Fact (0 < α)] {m n : ℕ} (hm : m ≤ n) :
     ‖fockRestrictCLM α hm‖ = 1 := by
@@ -511,6 +570,7 @@ theorem gaussianPiMeasure_eq_withDensity {α : ℝ} (hα : 0 < α) (d : ℕ) :
     gaussianPlanarMeasure_def, withDensity_apply _ (hs i), ← lintegral_indicator (hs i)]
   exact lintegral_congr fun w ↦ by
     by_cases hw : w ∈ s i <;> simp [f, hw, gaussianPlanarDensity_apply]
+
 /-- Bochner integral against `gaussianPiMeasure α d` written via Lebesgue `volume` for `0 < α`. -/
 theorem integral_gaussianPiMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {α : ℝ} (hα : 0 < α) {d : ℕ} (F : (Fin d → ℂ) → E) :
@@ -520,6 +580,7 @@ theorem integral_gaussianPiMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpa
     (by fun_prop) (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top), ← integral_smul]
   exact integral_congr_ae (ae_of_all _ fun w ↦ by
     dsimp only; rw [ENNReal.toReal_ofReal (by positivity), mul_smul])
+
 /-- Integrability against `gaussianPiMeasure α d` in terms of Lebesgue `volume` for `0 < α`. -/
 theorem integrable_gaussianPiMeasure_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {α : ℝ} (hα : 0 < α) {d : ℕ} {F : (Fin d → ℂ) → E} :
@@ -532,6 +593,7 @@ theorem integrable_gaussianPiMeasure_iff {E : Type*} [NormedAddCommGroup E] [Nor
       fun w ↦ (α / Real.pi) ^ d • (Real.exp (-α * ∑ i : Fin d, ‖w i‖ ^ 2) • F w) from
       funext fun w ↦ by rw [ENNReal.toReal_ofReal (by positivity), mul_smul]]
   exact integrable_smul_iff (pow_ne_zero d (div_ne_zero hα.ne' Real.pi_pos.ne')) _
+
 /-- Lebesgue-weighted `L²` norm scaling ratio for `fockExtensionLI α hm` at any `α > 0`. -/
 theorem integral_norm_sq_fockExtensionLI_weight {α : ℝ} [hα : Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) :
@@ -549,6 +611,7 @@ theorem integral_norm_sq_fockExtensionLI_weight {α : ℝ} [hα : Fact (0 < α)]
         div_self (pow_ne_zero m (by positivity)), one_div, ← inv_pow, inv_div],
     ← mul_div_right_comm, ← hnorm,
     mul_div_cancel_left₀ _ (pow_ne_zero n (div_ne_zero hpos.ne' Real.pi_pos.ne'))]
+
 /-- Semiclassical Lebesgue-scaled `L²` norm ratio at `α = p * π` (`p > 0`). -/
 theorem integral_norm_sq_fockExtensionLI_semiclassical {p : ℝ} [hp : Fact (0 < p * Real.pi)]
     {m n : ℕ} (hm : m ≤ n) (g : MultiBargmannFockSpace (p * Real.pi) m) :
@@ -561,6 +624,7 @@ theorem integral_norm_sq_fockExtensionLI_semiclassical {p : ℝ} [hp : Fact (0 <
       ← Real.rpow_natCast, Real.rpow_neg (pos_of_mul_pos_left hp.out Real.pi_pos.le).le]
   simpa only [show -(p * Real.pi) = -p * Real.pi by ring, hpow] using
     integral_norm_sq_fockExtensionLI_weight (α := p * Real.pi) hm g
+
 /-- `L∞` norm preservation under Gaussian normal damping for any `α ≥ 0`. -/
 theorem sSup_norm_mul_exp_normal_eq {α : ℝ} (hα : 0 ≤ α) {m n : ℕ} (hm : m ≤ n)
     (g : (Fin m → ℂ) → ℂ) :
@@ -583,6 +647,7 @@ theorem sSup_norm_mul_exp_normal_eq {α : ℝ} (hα : 0 ≤ α) {m n : ℕ} (hm 
     · rintro _ ⟨z, rfl⟩; exact (hle z).trans (le_csSup hbdd ⟨_, rfl⟩)
     · rintro _ ⟨zY, rfl⟩; exact le_csSup (hiff.mpr hbdd) ⟨fockSubspaceIncl m n zY, by simp⟩
   · rw [Real.sSup_of_not_bddAbove (mt hiff.mp hbdd), Real.sSup_of_not_bddAbove hbdd]
+
 /-- Weighted `L∞` norm preservation for `fockExtensionLI α hm` in the unitary trivialization. -/
 theorem sSup_norm_fockExtensionLI_weight_eq {α : ℝ} [hα : Fact (0 < α)] {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace α m) :
@@ -613,17 +678,20 @@ private lemma memLp_exp_sum_conj_mul {α : ℝ} (hα : 0 < α) {d : ℕ} (z : Fi
         exact Finset.prod_congr rfl fun i _ ↦ by rw [mul_assoc], gaussianPiMeasure_def]
   exact Integrable.fintype_prod (f := fun i (w : ℂ) ↦ ‖Complex.exp ((α : ℂ) * conj (z i) * w)‖ ^ 2)
     fun i ↦ (memLp_two_iff_integrable_sq_norm (by fun_prop)).mp (memLp_exp_mul_conj_mul hα (z i))
+
 /-- The multivariate Bargmann–Fock reproducing kernel `K_z(w) = exp (α ∑_i conj(z_i) w_i)`. -/
 def multiFockKernel (α : ℝ) [hα : Fact (0 < α)] {d : ℕ} (z : Fin d → ℂ) :
     MultiBargmannFockSpace α d :=
   MultiBargmannFockSpace.ofEntire
     (f := fun w : Fin d → ℂ ↦ Complex.exp ((α : ℂ) * ∑ i : Fin d, conj (z i) * w i))
     (by fun_prop) (memLp_exp_sum_conj_mul hα.out z)
+
 @[simp, grind =] theorem multiFockKernel_apply {α : ℝ} [hα : Fact (0 < α)] {d : ℕ}
     (z w : Fin d → ℂ) :
     multiFockKernel α z w = Complex.exp ((α : ℂ) * ∑ i : Fin d, conj (z i) * w i) := by
   rw [multiFockKernel]
   exact MultiBargmannFockSpace.ofEntire_apply (by fun_prop) (memLp_exp_sum_conj_mul hα.out z) w
+
 private lemma inner_multiFockKernel_monomial {α : ℝ} [hα : Fact (0 < α)] {d : ℕ}
     (z : Fin d → ℂ) (β : Fin d → ℕ) :
     ⟪multiFockKernel α z, multiFockMonomial α d β⟫_ℂ = multiFockMonomial α d β z := by
@@ -644,6 +712,7 @@ private lemma inner_multiFockKernel_monomial {α : ℝ} [hα : Fact (0 < α)] {d
       (BargmannFockSpace.ofEntire (f := fun w : ℂ ↦ w ^ β i) (by fun_prop)
         (memLp_pow_gaussianPlanarMeasure hα.out (β i)))
   simp_rw [hfac]; rw [multiFockMonomial_apply]
+
 /-- Reproducing property of `Complex.multiFockKernel`: `⟪multiFockKernel α z, f⟫_ℂ = f z`. -/
 @[simp, grind =] theorem inner_multiFockKernel_left {α : ℝ} [hα : Fact (0 < α)] {d : ℕ}
     (z : Fin d → ℂ) (f : MultiBargmannFockSpace α d) : ⟪multiFockKernel α z, f⟫_ℂ = f z := by
@@ -673,6 +742,7 @@ private lemma inner_multiFockKernel_monomial {α : ℝ} [hα : Fact (0 < α)] {d
   rw [hterm] at hinner
   exact hinner.unique (hasSum_holomorphicTaylorCoeff_zero_of_isCompleteReinhardt isOpen_univ
     isCompleteReinhardt_univ f.differentiable.differentiableOn (mem_univ z))
+
 /-- Integral reproducing formula for `MultiBargmannFockSpace α d` (`α > 0`). -/
 theorem MultiBargmannFockSpace.reproducing_integral {α : ℝ} [Fact (0 < α)] {d : ℕ}
     (f : MultiBargmannFockSpace α d) (z : Fin d → ℂ) :
@@ -687,9 +757,11 @@ theorem MultiBargmannFockSpace.reproducing_integral {α : ℝ} [Fact (0 < α)] {
 @[expose] def modelBergmanKernel (n : ℕ) (z w : Fin n → ℂ) : ℂ :=
   Complex.exp (-(Real.pi / 2 : ℂ) *
     ∑ i : Fin n, ((‖z i‖ ^ 2 : ℂ) + (‖w i‖ ^ 2 : ℂ) - 2 * z i * conj (w i)))
+
 theorem modelBergmanKernel_def (n : ℕ) (z w : Fin n → ℂ) :
     modelBergmanKernel n z w = Complex.exp (-(Real.pi / 2 : ℂ) *
       ∑ i : Fin n, ((‖z i‖ ^ 2 : ℂ) + (‖w i‖ ^ 2 : ℂ) - 2 * z i * conj (w i))) := rfl
+
 /-- Exact pointwise Gaussian modulus of `Complex.modelBergmanKernel`. -/
 theorem norm_modelBergmanKernel (n : ℕ) (z w : Fin n → ℂ) :
     ‖modelBergmanKernel n z w‖ = Real.exp (-(Real.pi / 2) * ∑ i : Fin n, ‖z i - w i‖ ^ 2) := by
@@ -702,6 +774,7 @@ theorem norm_modelBergmanKernel (n : ℕ) (z w : Fin n → ℂ) :
   simp only [Complex.sub_re, Complex.add_re, hre, Complex.mul_re, Complex.mul_im,
     Complex.re_ofNat, Complex.im_ofNat, Complex.conj_re, Complex.conj_im, Complex.sq_norm,
     Complex.normSq_apply, Complex.sub_im]; ring
+
 /-- Hermitian symmetry of `Complex.modelBergmanKernel`. -/
 theorem conj_modelBergmanKernel (n : ℕ) (z w : Fin n → ℂ) :
     conj (modelBergmanKernel n z w) = modelBergmanKernel n w z := by
@@ -709,18 +782,22 @@ theorem conj_modelBergmanKernel (n : ℕ) (z w : Fin n → ℂ) :
   simp only [map_mul, map_neg, map_div₀, map_sum, map_sub, map_add, map_pow,
     Complex.conj_ofReal, map_ofNat, RCLike.conj_conj]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 @[simp] theorem modelBergmanKernel_self (n : ℕ) (z : Fin n → ℂ) : modelBergmanKernel n z z = 1 := by
   rw [modelBergmanKernel_def, Finset.sum_eq_zero fun i _ ↦ by
     rw [mul_assoc, show z i * conj (z i) = (‖z i‖ ^ 2 : ℂ) by rw [mul_comm, Complex.conj_mul']];
     ring, mul_zero, Complex.exp_zero]
+
 /-- Explicit Gaussian-weighted model orthogonal Bergman kernel `\mathscr{P}_{n, m}^\perp`. -/
 @[expose] def modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) : ℂ :=
   Complex.exp (-(Real.pi / 2 : ℂ) * ∑ i : Fin n, ((‖z i‖ ^ 2 : ℂ) + (‖w i‖ ^ 2 : ℂ)) +
     (Real.pi : ℂ) * ∑ i : Fin m, fockTangentialProj hm z i * conj (fockTangentialProj hm w i))
+
 theorem modelOrthogonalBergmanKernel_def {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) :
     modelOrthogonalBergmanKernel hm z w = Complex.exp (-(Real.pi / 2 : ℂ) *
       ∑ i : Fin n, ((‖z i‖ ^ 2 : ℂ) + (‖w i‖ ^ 2 : ℂ)) + (Real.pi : ℂ) *
         ∑ i : Fin m, fockTangentialProj hm z i * conj (fockTangentialProj hm w i)) := rfl
+
 private lemma modelOrthBergmanKernel_split {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) :
     modelOrthogonalBergmanKernel hm z w =
       modelBergmanKernel m (fockTangentialProj hm z) (fockTangentialProj hm w) *
@@ -730,6 +807,7 @@ private lemma modelOrthBergmanKernel_split {m n : ℕ} (hm : m ≤ n) (z w : Fin
   rw [sum_fin_split hm (fun i : Fin n ↦ (‖z i‖ ^ 2 : ℂ) + (‖w i‖ ^ 2 : ℂ))]
   simp only [fockTangentialProj_apply, fockNormalProj_apply, Finset.sum_sub_distrib, mul_assoc,
     ← Finset.mul_sum]; ring
+
 /-- Exact pointwise Gaussian modulus of `Complex.modelOrthogonalBergmanKernel`. -/
 theorem norm_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) :
     ‖modelOrthogonalBergmanKernel hm z w‖ = Real.exp (-(Real.pi / 2) *
@@ -742,6 +820,7 @@ theorem norm_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n) (z w : Fin 
       ((-(Real.pi / 2) * ∑ j : Fin (n - m),
         (‖fockNormalProj hm z j‖ ^ 2 + ‖fockNormalProj hm w j‖ ^ 2) : ℝ) : ℂ) by push_cast; rfl,
     Complex.ofReal_re, mul_add]
+
 /-- Hermitian symmetry of `Complex.modelOrthogonalBergmanKernel`. -/
 theorem conj_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) :
     conj (modelOrthogonalBergmanKernel hm z w) = modelOrthogonalBergmanKernel hm w z := by
@@ -750,11 +829,13 @@ theorem conj_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n) (z w : Fin 
     map_ofNat, RCLike.conj_conj]
   exact congrArg₂ (· + ·) (congrArg _ (Finset.sum_congr rfl fun _ _ ↦ add_comm _ _))
     (congrArg _ (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _))
+
 @[simp] theorem modelOrthogonalBergmanKernel_self_dim {n : ℕ} (z w : Fin n → ℂ) :
     modelOrthogonalBergmanKernel (le_refl n) z w = modelBergmanKernel n z w := by
   rw [modelOrthogonalBergmanKernel_def, modelBergmanKernel_def]; congr 1
   simp only [fockTangentialProj_apply, Fin.castLE_refl, Finset.sum_sub_distrib, mul_assoc,
     ← Finset.mul_sum]; ring
+
 /-- Right subspace coincidence: `\mathscr{P}_{n, m}^\perp(Z, Z'_Y) = \mathscr{P}_n(Z, Z'_Y)`. -/
 theorem modelOrthogonalBergmanKernel_subspaceIncl_right {m n : ℕ} (hm : m ≤ n)
     (z : Fin n → ℂ) (wY : Fin m → ℂ) :
@@ -765,6 +846,7 @@ theorem modelOrthogonalBergmanKernel_subspaceIncl_right {m n : ℕ} (hm : m ≤ 
   rw [sum_fin_split hm (fun i : Fin n ↦ (‖z i‖ ^ 2 : ℂ) + (‖fockSubspaceIncl m n wY i‖ ^ 2 : ℂ) -
     2 * z i * conj (fockSubspaceIncl m n wY i))]
   simp; ring
+
 /-- Left subspace coincidence: `\mathscr{P}_{n, m}^\perp(Z_Y, Z') = \mathscr{P}_n(Z_Y, Z')`. -/
 theorem modelOrthogonalBergmanKernel_subspaceIncl_left {m n : ℕ} (hm : m ≤ n)
     (zY : Fin m → ℂ) (w : Fin n → ℂ) :
@@ -772,6 +854,7 @@ theorem modelOrthogonalBergmanKernel_subspaceIncl_left {m n : ℕ} (hm : m ≤ n
       modelBergmanKernel n (fockSubspaceIncl m n zY) w := by
   have h := congrArg conj (modelOrthogonalBergmanKernel_subspaceIncl_right hm w zY)
   rwa [conj_modelOrthogonalBergmanKernel, conj_modelBergmanKernel] at h
+
 /-- Right normal factorization of `Complex.modelOrthogonalBergmanKernel`. -/
 theorem modelOrthogonalBergmanKernel_eq_right_mul {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) :
     modelOrthogonalBergmanKernel hm z w =
@@ -782,6 +865,7 @@ theorem modelOrthogonalBergmanKernel_eq_right_mul {m n : ℕ} (hm : m ≤ n) (z 
   simp only [fockTangentialProj_fockSubspaceIncl, fockNormalProj_fockSubspaceIncl, Pi.zero_apply,
     norm_zero, zero_pow two_ne_zero, Complex.ofReal_zero, add_zero]
   congr 2; rw [Finset.sum_add_distrib]; ring
+
 /-- Left normal factorization of `Complex.modelOrthogonalBergmanKernel`. -/
 theorem modelOrthogonalBergmanKernel_eq_left_mul {m n : ℕ} (hm : m ≤ n) (z w : Fin n → ℂ) :
     modelOrthogonalBergmanKernel hm z w =
@@ -793,16 +877,19 @@ theorem modelOrthogonalBergmanKernel_eq_left_mul {m n : ℕ} (hm : m ≤ n) (z w
     modelOrthogonalBergmanKernel_subspaceIncl_left, ← Complex.exp_conj] at h
   convert h using 3
   simp only [map_mul, map_neg, map_div₀, map_sum, map_pow, Complex.conj_ofReal, map_ofNat]
+
 /-- Explicit Gaussian-weighted model extension kernel `\mathscr{E}_{n, m}`. -/
 @[expose] def modelExtensionKernel {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) (wY : Fin m → ℂ) : ℂ :=
   Complex.exp (-(Real.pi / 2 : ℂ) * ∑ i : Fin m, ((‖fockTangentialProj hm z i‖ ^ 2 : ℂ) +
     (‖wY i‖ ^ 2 : ℂ) - 2 * fockTangentialProj hm z i * conj (wY i)) -
     (Real.pi / 2 : ℂ) * ∑ j : Fin (n - m), (‖fockNormalProj hm z j‖ ^ 2 : ℂ))
+
 theorem modelExtensionKernel_def {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) (wY : Fin m → ℂ) :
     modelExtensionKernel hm z wY = Complex.exp (-(Real.pi / 2 : ℂ) * ∑ i : Fin m,
       ((‖fockTangentialProj hm z i‖ ^ 2 : ℂ) + (‖wY i‖ ^ 2 : ℂ) -
         2 * fockTangentialProj hm z i * conj (wY i)) -
       (Real.pi / 2 : ℂ) * ∑ j : Fin (n - m), (‖fockNormalProj hm z j‖ ^ 2 : ℂ)) := rfl
+
 /-- Factorization `\mathscr{E}_{n, m}(Z, Z'_Y) = exp(-(π/2) |Z_N|²) * \mathscr{P}_m(Z_Y, Z'_Y)`. -/
 theorem modelExtensionKernel_eq_mul_modelBergmanKernel {m n : ℕ} (hm : m ≤ n)
     (z : Fin n → ℂ) (wY : Fin m → ℂ) :
@@ -810,6 +897,7 @@ theorem modelExtensionKernel_eq_mul_modelBergmanKernel {m n : ℕ} (hm : m ≤ n
       Complex.exp (-(Real.pi / 2 : ℂ) * ∑ j : Fin (n - m), (‖fockNormalProj hm z j‖ ^ 2 : ℂ)) *
         modelBergmanKernel m (fockTangentialProj hm z) wY := by
   rw [modelExtensionKernel_def, modelBergmanKernel_def, ← Complex.exp_add]; congr 1; ring
+
 /-- `modelExtensionKernel hm z wY = modelOrthogonalBergmanKernel hm z (fockSubspaceIncl m n wY)`. -/
 theorem modelExtensionKernel_eq_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n)
     (z : Fin n → ℂ) (wY : Fin m → ℂ) :
@@ -817,18 +905,21 @@ theorem modelExtensionKernel_eq_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m
   rw [modelExtensionKernel_eq_mul_modelBergmanKernel, modelOrthBergmanKernel_split, mul_comm]
   simp only [fockTangentialProj_fockSubspaceIncl, fockNormalProj_fockSubspaceIncl, Pi.zero_apply,
     norm_zero, zero_pow two_ne_zero, Complex.ofReal_zero, add_zero]
+
 /-- Exact pointwise Gaussian modulus of `Complex.modelExtensionKernel`. -/
 theorem norm_modelExtensionKernel {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) (wY : Fin m → ℂ) :
     ‖modelExtensionKernel hm z wY‖ = Real.exp (-(Real.pi / 2) *
       ((∑ i : Fin m, ‖fockTangentialProj hm z i - wY i‖ ^ 2) +
         ∑ j : Fin (n - m), ‖fockNormalProj hm z j‖ ^ 2)) := by
   rw [modelExtensionKernel_eq_modelOrthogonalBergmanKernel, norm_modelOrthogonalBergmanKernel]; simp
+
 private lemma exp_norm_sq_split {m n : ℕ} (hm : m ≤ n) (z : Fin n → ℂ) :
     Complex.exp (-(Real.pi / 2 : ℂ) * ∑ i : Fin n, (‖z i‖ ^ 2 : ℂ)) =
       Complex.exp (-(Real.pi / 2 : ℂ) * ∑ j : Fin (n - m), (‖fockNormalProj hm z j‖ ^ 2 : ℂ)) *
         Complex.exp (-(Real.pi / 2 : ℂ) * ∑ i : Fin m, (‖fockTangentialProj hm z i‖ ^ 2 : ℂ)) := by
   rw [← Complex.exp_add]; congr 1; rw [sum_fin_split hm (fun i : Fin n ↦ (‖z i‖ ^ 2 : ℂ))]
   simp only [fockTangentialProj_apply, fockNormalProj_apply]; ring
+
 private lemma modelBergmanKernel_integrand_eq {n : ℕ} (f : MultiBargmannFockSpace Real.pi n)
     (z w : Fin n → ℂ) :
     Complex.exp (-(Real.pi / 2 : ℂ) * ∑ i : Fin n, (‖z i‖ ^ 2 : ℂ)) *
@@ -849,6 +940,7 @@ private lemma modelBergmanKernel_integrand_eq {n : ℕ} (f : MultiBargmannFockSp
   rw [Complex.real_smul, Complex.ofReal_exp]
   simp only [Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_sum, Complex.ofReal_pow]
   linear_combination f w * hexp
+
 /-- Integrability and unitary reproducing integral formula for `Complex.modelBergmanKernel`. -/
 theorem MultiBargmannFockSpace.reproducing_modelBergmanKernel {n : ℕ}
     (f : MultiBargmannFockSpace Real.pi n) (z : Fin n → ℂ) :
@@ -869,6 +961,7 @@ theorem MultiBargmannFockSpace.reproducing_modelBergmanKernel {n : ℕ}
   rw [integral_gaussianPiMeasure Real.pi_pos, div_self Real.pi_pos.ne', one_pow, one_smul] at hrepro
   rw [hrepro, mul_comm, ← integral_const_mul]
   exact integral_congr_ae (ae_of_all _ fun w ↦ modelBergmanKernel_integrand_eq f z w)
+
 /-- Integrability and unitary integral representation of the orthogonal Bergman projection. -/
 theorem orthogonalFockProjection_integral_modelOrthogonalBergmanKernel {m n : ℕ} (hm : m ≤ n)
     (f : MultiBargmannFockSpace Real.pi n) (z : Fin n → ℂ) :
@@ -892,6 +985,7 @@ theorem orthogonalFockProjection_integral_modelOrthogonalBergmanKernel {m n : �
       ∑ i : Fin m, (‖fockTangentialProj hm z i‖ ^ 2 : ℂ) := by rw [sum_fin_split hm]; simp
   rw [exp_norm_sq_split hm z, ← hincl, mul_left_comm, hrep, ← integral_const_mul]
   exact integral_congr_ae (ae_of_all _ hcongr)
+
 /-- Integrability and unitary integral representation of the minimal-`L²` extension. -/
 theorem fockExtensionLI_integral_modelExtensionKernel {m n : ℕ} (hm : m ≤ n)
     (g : MultiBargmannFockSpace Real.pi m) (z : Fin n → ℂ) :
@@ -922,8 +1016,10 @@ private def coordFock (α : ℝ) [hα : Fact (0 < α)] {d : ℕ} (k : Fin d) :
       ae_of_all _ fun z ↦ by
         rw [Finset.prod_eq_single k (fun j _ hjk ↦ by simp [Pi.single_eq_of_ne hjk])
           (fun hk ↦ (hk (Finset.mem_univ k)).elim)]; simp
+
 private lemma coordFock_apply {α : ℝ} [Fact (0 < α)] {d : ℕ} (k : Fin d) (z : Fin d → ℂ) :
     coordFock α k z = z k := MultiBargmannFockSpace.ofEntire_apply _ _ z
+
 /-- Nontriviality witnesses for `vanishingFockSubmodule α (1 ≤ 2)`: neither `⊥` nor `⊤`. -/
 theorem vanishingFockSubmodule_two_one_nontrivial (α : ℝ) [Fact (0 < α)] :
     vanishingFockSubmodule α (by omega : 1 ≤ 2) ≠ ⊥ ∧
@@ -936,6 +1032,7 @@ theorem vanishingFockSubmodule_two_one_nontrivial (α : ℝ) [Fact (0 < α)] :
   · have h0 := (mem_vanishingFockSubmodule_iff.mp (htop.symm ▸ Submodule.mem_top :
       coordFock α (0 : Fin 2) ∈ vanishingFockSubmodule α (by omega : 1 ≤ 2))) (fun _ ↦ 1)
     rw [coordFock_apply, fockSubspaceIncl_apply_lt 1 2 _ (by simp)] at h0; exact one_ne_zero h0
+
 /-- Nontriviality witnesses for `orthogonalFockSubmodule α (1 ≤ 2)`: neither `⊥` nor `⊤`. -/
 theorem orthogonalFockSubmodule_two_one_nontrivial (α : ℝ) [Fact (0 < α)] :
     orthogonalFockSubmodule α (by omega : 1 ≤ 2) ≠ ⊥ ∧
@@ -951,6 +1048,7 @@ theorem orthogonalFockSubmodule_two_one_nontrivial (α : ℝ) [Fact (0 < α)] :
     have hproj : fockTangentialProj (by omega : 1 ≤ 2) (Pi.single (1 : Fin 2) (1 : ℂ)) =
         fockTangentialProj (by omega : 1 ≤ 2) 0 := by ext i; fin_cases i; simp
     rw [coordFock_apply] at h0 h1; rw [hproj, ← h0] at h1; simp at h1
+
 /-- Strict `L²`-norm suboptimality witness for `m = 1, n = 2`. -/
 theorem exists_strict_norm_fockExtensionLI_two_one (α : ℝ) [Fact (0 < α)] :
     ∃ (g : MultiBargmannFockSpace α 1) (f : MultiBargmannFockSpace α 2),

@@ -27,6 +27,7 @@ variable {ι : Type*}
 /-- Deterministic tier index $h(z)$ satisfying $\mu_h \le z < \mu_{h+1}$ for a cover $C$. -/
 noncomputable def tierIndex (a : ι → ℕ) (C : Finset ι) (z : ℕ) : ℕ :=
   (Finset.range C.card).sup fun h ↦ if prefixSum a C h ≤ z then h else 0
+
 lemma tierIndex_def (a : ι → ℕ) (C : Finset ι) (z : ℕ) : tierIndex a C z =
     (Finset.range C.card).sup fun h ↦ if prefixSum a C h ≤ z then h else 0 := by rfl
 
@@ -75,6 +76,7 @@ theorem tierIndex_eq_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} (hC : IsCove
 theorem monotone_tierIndex (a : ι → ℕ) (C : Finset ι) : Monotone (tierIndex a C) :=
   fun _ _ hz ↦ Finset.sup_mono_fun fun _ _ ↦ by
     split_ifs with h1 h2 h2; exacts [le_rfl, absurd (h1.trans hz) h2, Nat.zero_le _, le_rfl]
+
 lemma tierIndex_le_of_le {a : ι → ℕ} {C : Finset ι} {z₁ z₂ : ℕ} (hz : z₁ ≤ z₂) :
     tierIndex a C z₁ ≤ tierIndex a C z₂ := monotone_tierIndex a C hz
 
@@ -171,6 +173,7 @@ private lemma sum_coe_ite_eq {ι : Type*} [DecidableEq ι] {J Q : Finset ι} (hQ
     rw [← Finset.sum_coe_sort J]; refine Finset.sum_congr rfl fun j _ ↦ ?_
     split_ifs with _ hj <;> first | rfl | exact absurd j.2 hj
   rw [h1, ← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hQJ]
+
 private lemma sum_mul_indicator_eq {ι : Type*} [Fintype ι] {x : ι → ℝ}
     (hx01 : ∀ j, x j = 0 ∨ x j = 1) (f : ι → ℝ) :
     ∑ j : ι, f j * x j = ∑ j ∈ Finset.univ.filter (fun k ↦ x k = 1), f j := by
@@ -179,6 +182,7 @@ private lemma sum_mul_indicator_eq {ι : Type*} [Fintype ι] {x : ι → ℝ}
     Finset.sum_eq_zero fun j hj ↦ by
       rw [(hx01 j).resolve_right (Finset.mem_filter.mp hj).2, mul_zero], zero_add]
   exact Finset.sum_congr rfl fun j hj ↦ by rw [(Finset.mem_filter.mp hj).2, mul_one]
+
 private lemma sum_mul_ite_univ {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℝ) (S : Finset ι) :
     ∑ k : ι, f k * (if k ∈ S then (1 : ℝ) else 0) = ∑ k ∈ S, f k := by simp [mul_ite]
 end Helpers
@@ -189,9 +193,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Balas--Zemel flexible set $J \subseteq \iota \setminus C$ where $f(a_j) = h(a_j) + 1$. -/
 noncomputable def balasZemelJ (a : ι → ℕ) (b : ℕ) (C : Finset ι) : Finset ι := Finset.univ.filter
   fun j ↦ j ∉ C ∧ (prefixSum a C (tierIndex a C (a j) + 1) : ℝ) - coverExcess a b C < (a j : ℝ)
+
 lemma balasZemelJ_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelJ a b C =
     Finset.univ.filter fun j ↦ j ∉ C ∧
       (prefixSum a C (tierIndex a C (a j) + 1) : ℝ) - coverExcess a b C < (a j : ℝ) := by rfl
+
 @[simp, grind =] lemma mem_balasZemelJ_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} {j : ι} :
     j ∈ balasZemelJ a b C ↔ j ∉ C ∧
       (prefixSum a C (tierIndex a C (a j) + 1) : ℝ) - coverExcess a b C < (a j : ℝ) := by
@@ -200,8 +206,10 @@ lemma balasZemelJ_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelJ a
 /-- Balas--Zemel fixed set $I = (\iota \setminus C) \setminus J$ where $f(a_j) = h(a_j)$. -/
 noncomputable def balasZemelI (a : ι → ℕ) (b : ℕ) (C : Finset ι) : Finset ι :=
   (Finset.univ \ C) \ balasZemelJ a b C
+
 lemma balasZemelI_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     balasZemelI a b C = (Finset.univ \ C) \ balasZemelJ a b C := by rfl
+
 @[simp, grind =] lemma mem_balasZemelI_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι} {j : ι} :
     j ∈ balasZemelI a b C ↔ j ∉ C ∧
       (a j : ℝ) ≤ (prefixSum a C (tierIndex a C (a j) + 1) : ℝ) - coverExcess a b C := by
@@ -211,11 +219,14 @@ lemma balasZemelI_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
 lemma balasZemelJ_disjoint_cover (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     Disjoint (balasZemelJ a b C) C :=
   Finset.disjoint_left.mpr fun _ h ↦ (mem_balasZemelJ_iff.mp h).1
+
 lemma balasZemelI_disjoint_cover (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     Disjoint (balasZemelI a b C) C :=
   Finset.disjoint_left.mpr fun _ h ↦ (mem_balasZemelI_iff.mp h).1
+
 lemma balasZemelI_disjoint_balasZemelJ (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     Disjoint (balasZemelI a b C) (balasZemelJ a b C) := Finset.sdiff_disjoint
+
 lemma balasZemelI_union_balasZemelJ (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     balasZemelI a b C ∪ balasZemelJ a b C = Finset.univ \ C := by
   ext j; simp only [Finset.mem_union, mem_balasZemelI_iff, mem_balasZemelJ_iff, Finset.mem_sdiff,
@@ -257,11 +268,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Nonempty subsets `Q ⊆ balasZemelJ a b C` satisfying `∑ j ∈ Q, a j ≤ b`. -/
 noncomputable def balasZemelSubsets (a : ι → ℕ) (b : ℕ) (C : Finset ι) : Finset (Finset ι) :=
   (balasZemelJ a b C).powerset.filter fun Q ↦ Q.Nonempty ∧ ∑ j ∈ Q, a j ≤ b
+
 lemma balasZemelSubsets_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelSubsets a b C =
     (balasZemelJ a b C).powerset.filter fun Q ↦ Q.Nonempty ∧ ∑ j ∈ Q, a j ≤ b := by rfl
+
 @[simp, grind =] lemma mem_balasZemelSubsets_iff {a : ι → ℕ} {b : ℕ} {C Q : Finset ι} :
     Q ∈ balasZemelSubsets a b C ↔ Q ⊆ balasZemelJ a b C ∧ Q.Nonempty ∧ ∑ j ∈ Q, a j ≤ b := by
   simp [balasZemelSubsets_def, Finset.mem_powerset]
+
 lemma singleton_mem_balasZemelSubsets {a : ι → ℕ} {b : ℕ} {C : Finset ι} {j : ι}
     (hj : j ∈ balasZemelJ a b C) (haj : a j ≤ b) : {j} ∈ balasZemelSubsets a b C :=
   mem_balasZemelSubsets_iff.mpr
@@ -271,12 +285,15 @@ lemma singleton_mem_balasZemelSubsets {a : ι → ℕ} {b : ℕ} {C : Finset ι}
 noncomputable def balasZemelMatrix (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     Matrix (balasZemelSubsets a b C) (balasZemelJ a b C) ℝ :=
   fun Q j ↦ if (j : ι) ∈ (Q : Finset ι) then 1 else 0
+
 lemma balasZemelMatrix_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelMatrix a b C =
     fun (Q : balasZemelSubsets a b C) (j : balasZemelJ a b C) ↦
       if (j : ι) ∈ (Q : Finset ι) then 1 else 0 := by rfl
+
 @[simp] lemma balasZemelMatrix_apply (a : ι → ℕ) (b : ℕ) (C : Finset ι)
     (Q : balasZemelSubsets a b C) (j : balasZemelJ a b C) :
     balasZemelMatrix a b C Q j = if (j : ι) ∈ (Q : Finset ι) then 1 else 0 := by rfl
+
 lemma balasZemelMatrix_mulVec_apply (a : ι → ℕ) (b : ℕ) (C : Finset ι)
     (δ : balasZemelJ a b C → ℝ) (Q : balasZemelSubsets a b C) :
     (balasZemelMatrix a b C).mulVec δ Q =
@@ -288,9 +305,11 @@ noncomputable def balasZemelRhs (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     balasZemelSubsets a b C → ℝ := fun Q ↦
   liftingFn a b C (∑ j ∈ (Q : Finset ι), (a j : ℝ)) -
     ∑ j ∈ (Q : Finset ι), (tierIndex a C (a j) : ℝ)
+
 lemma balasZemelRhs_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelRhs a b C =
     fun (Q : balasZemelSubsets a b C) ↦ liftingFn a b C (∑ j ∈ (Q : Finset ι), (a j : ℝ)) -
       ∑ j ∈ (Q : Finset ι), (tierIndex a C (a j) : ℝ) := by rfl
+
 @[simp] lemma balasZemelRhs_apply (a : ι → ℕ) (b : ℕ) (C : Finset ι)
     (Q : balasZemelSubsets a b C) : balasZemelRhs a b C Q =
     liftingFn a b C (∑ j ∈ (Q : Finset ι), (a j : ℝ)) -
@@ -301,19 +320,24 @@ lemma balasZemelRhs_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelR
 noncomputable def balasZemelPolyhedron (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     Set (balasZemelJ a b C → ℝ) :=
   (balasZemelMatrix a b C).halfspacePolyhedron (balasZemelRhs a b C)
+
 lemma balasZemelPolyhedron_def (a : ι → ℕ) (b : ℕ) (C : Finset ι) : balasZemelPolyhedron a b C =
     (balasZemelMatrix a b C).halfspacePolyhedron (balasZemelRhs a b C) := by rfl
+
 theorem balasZemelPolyhedron_eq_tauCeti_polyhedron (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     balasZemelPolyhedron a b C = TauCeti.polyhedron
       (fun Q ↦ -(LinearMap.proj Q ∘ₗ (balasZemelMatrix a b C).mulVecLin))
       (-(balasZemelRhs a b C)) := (balasZemelPolyhedron_def a b C) ▸
   (balasZemelMatrix a b C).halfspacePolyhedron_eq_tauCeti_polyhedron (balasZemelRhs a b C)
+
 theorem convex_balasZemelPolyhedron (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     Convex ℝ (balasZemelPolyhedron a b C) :=
   (balasZemelPolyhedron_def a b C) ▸ (balasZemelMatrix a b C).convex_halfspacePolyhedron _
+
 theorem isClosed_balasZemelPolyhedron (a : ι → ℕ) (b : ℕ) (C : Finset ι) :
     IsClosed (balasZemelPolyhedron a b C) :=
   (balasZemelPolyhedron_def a b C) ▸ (balasZemelMatrix a b C).isClosed_halfspacePolyhedron _
+
 @[simp, grind =] lemma mem_balasZemelPolyhedron_iff {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     {δ : balasZemelJ a b C → ℝ} : δ ∈ balasZemelPolyhedron a b C ↔
       ∀ Q : balasZemelSubsets a b C,
@@ -343,13 +367,16 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 noncomputable def balasZemelOuterCoeffs (a : ι → ℕ) (b : ℕ) (C : Finset ι)
     (δ : balasZemelJ a b C → ℝ) (j : ι) : ℝ :=
   (tierIndex a C (a j) : ℝ) + if hj : j ∈ balasZemelJ a b C then δ ⟨j, hj⟩ else 0
+
 lemma balasZemelOuterCoeffs_def (a : ι → ℕ) (b : ℕ) (C : Finset ι)
     (δ : balasZemelJ a b C → ℝ) (j : ι) : balasZemelOuterCoeffs a b C δ j =
     (tierIndex a C (a j) : ℝ) + if hj : j ∈ balasZemelJ a b C then δ ⟨j, hj⟩ else 0 := by rfl
+
 @[simp] lemma balasZemelOuterCoeffs_of_mem {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     {δ : balasZemelJ a b C → ℝ} {j : ι} (hj : j ∈ balasZemelJ a b C) :
     balasZemelOuterCoeffs a b C δ j = (tierIndex a C (a j) : ℝ) + δ ⟨j, hj⟩ := by
   rw [balasZemelOuterCoeffs_def]; simp [hj]
+
 @[simp] lemma balasZemelOuterCoeffs_of_notMem {a : ι → ℕ} {b : ℕ} {C : Finset ι}
     {δ : balasZemelJ a b C → ℝ} {j : ι} (hj : j ∉ balasZemelJ a b C) :
     balasZemelOuterCoeffs a b C δ j = (tierIndex a C (a j) : ℝ) := by

@@ -61,7 +61,9 @@ factors agree away from a finite modulus.
   (`N ≠ 0`), then `D ∣ M`.
 * `PaperLib.ModularForm.level_eq_of_newform_away_from_level_eq_rayClass`: if a weight-`1` newform
   `g` of level `M ∣ |discr F| * N(𝔣)` matches a primitive ray-class character `ψ` of an imaginary
-  quadratic field `F` away from `|discr F| * N(𝔣)`, then `M = |discr F| * N(𝔣)`.
+  quadratic field `F` away from `|discr F| * N(𝔣)`, and `ψ` satisfies the additional hypotheses
+  `hψ_conj_cond` (conductor compatibility with `ψ⁻¹`), `hψ_int` (behaviour on rational integers),
+  and `hψ_dual` (equality of norm coefficients of `ψ⁻¹` and `ψ`), then `M = |discr F| * N(𝔣)`.
 
 ## References
 
@@ -1115,7 +1117,9 @@ end PolynomialExtraction
 /-- **Level rigidity for weight-one newforms matching imaginary quadratic ray-class characters**:
 if `g : HeckeRing.GL2.Newform M 1` has level `M ∣ |discr F| * N(𝔣)` and matches a primitive
 ray-class character `ψ` of an imaginary quadratic field `F` at all primes not dividing
-`|discr F| * N(𝔣)`, then `M = |discr F| * N(𝔣)`. -/
+`|discr F| * N(𝔣)`, under the additional hypotheses `hψ_conj_cond` (conductor compatibility with
+`ψ⁻¹`), `hψ_int` (condition on rational integers), and `hψ_dual` (equality of norm coefficients of
+`ψ⁻¹` and `ψ`), then `M = |discr F| * N(𝔣)`. -/
 theorem level_eq_of_newform_away_from_level_eq_rayClass
     (F : Type*) [Field F] [NumberField F]
     (hFdeg : Module.finrank ℚ F = 2) (hFdisc : NumberField.discr F < 0)

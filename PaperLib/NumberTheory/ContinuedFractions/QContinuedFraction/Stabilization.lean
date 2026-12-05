@@ -89,8 +89,11 @@ lemma qMatR_def :
         | 0, 0 => Polynomial.X | 0, 1 => 1 | 1, 0 => 0 | 1, 1 => 1 := by rfl
 
 @[simp, grind =] lemma qMatR_zero_zero : qMatR 0 0 = Polynomial.X := by rfl
+
 @[simp, grind =] lemma qMatR_zero_one : qMatR 0 1 = 1 := by rfl
+
 @[simp, grind =] lemma qMatR_one_zero : qMatR 1 0 = 0 := by rfl
+
 @[simp, grind =] lemma qMatR_one_one : qMatR 1 1 = 1 := by rfl
 
 /-- Left $q$-Stern--Brocot matrix $L_q = \begin{pmatrix} X & 0 \\ X & 1 \end{pmatrix}$ over
@@ -108,8 +111,11 @@ lemma qMatL_def :
         | 0, 0 => Polynomial.X | 0, 1 => 0 | 1, 0 => Polynomial.X | 1, 1 => 1 := by rfl
 
 @[simp, grind =] lemma qMatL_zero_zero : qMatL 0 0 = Polynomial.X := by rfl
+
 @[simp, grind =] lemma qMatL_zero_one : qMatL 0 1 = 0 := by rfl
+
 @[simp, grind =] lemma qMatL_one_zero : qMatL 1 0 = Polynomial.X := by rfl
+
 @[simp, grind =] lemma qMatL_one_one : qMatL 1 1 = 1 := by rfl
 
 /-- Determinant $\det(R_q) = X$. -/
@@ -167,7 +173,9 @@ lemma qWordMat_def (l : List ℕ) :
   rcases l with _ | ⟨_, _ | ⟨_, _⟩⟩ <;> rfl
 
 @[simp, grind =] lemma qWordMat_nil : qWordMat [] = 1 := by rfl
+
 @[simp, grind =] lemma qWordMat_singleton (a : ℕ) : qWordMat [a] = qMatR ^ a := by rfl
+
 @[simp, grind =] lemma qWordMat_cons_cons (a b : ℕ) (rest : List ℕ) :
     qWordMat (a :: b :: rest) = qMatR ^ a * qMatL ^ b * qWordMat rest := by rfl
 
@@ -782,7 +790,9 @@ private def IsBottomUnitModX (M : Matrix (Fin 2) (Fin 2) ℤ[X]) : Prop :=
   (M 1 0).coeff 0 = 0 ∧ (M 1 1).coeff 0 = 1
 
 private lemma isBottomUnitModX_one : IsBottomUnitModX 1 := ⟨by simp, by simp⟩
+
 private lemma isBottomUnitModX_qMatR : IsBottomUnitModX GenContFract.qMatR := ⟨by simp, by simp⟩
+
 private lemma isBottomUnitModX_qMatL : IsBottomUnitModX GenContFract.qMatL := ⟨by simp, by simp⟩
 
 private lemma isBottomUnitModX_mul {M N : Matrix (Fin 2) (Fin 2) ℤ[X]}

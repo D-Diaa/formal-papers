@@ -74,6 +74,7 @@ private noncomputable def singleTower {slice : ℝ → ObjectProperty D} {E : D}
     phase_strictAnti := fun _ _ hij ↦ by omega, not_isZero_grade := fun _ ↦ hE, mor₁ := fun _ ↦ 0,
     mor₂ := fun ⟨0, _⟩ ↦ 𝟙 E, mor₃ := fun _ ↦ 0,
     distinguished := fun ⟨0, _⟩ ↦ contractible_distinguished₁ E }
+
 private def prefixTowerAux {slice : ℝ → ObjectProperty D} {E : D}
     (T : HarderNarasimhanTower slice E) (k : ℕ) (hk : k ≤ T.length) :
     HarderNarasimhanTower slice (T.obj ⟨k, Nat.lt_succ_of_le hk⟩) :=
@@ -86,6 +87,7 @@ private def prefixTowerAux {slice : ℝ → ObjectProperty D} {E : D}
     mor₁ := fun j ↦ T.mor₁ (Fin.castLE hk j), mor₂ := fun j ↦ T.mor₂ (Fin.castLE hk j),
     mor₃ := fun j ↦ T.mor₃ (Fin.castLE hk j),
     distinguished := fun j ↦ T.distinguished (Fin.castLE hk j) }
+
 private noncomputable def shiftTowerAux (P : Slicing D) {E : D}
     (T : HarderNarasimhanTower P.slice E) (n : ℤ) : HarderNarasimhanTower P.slice (E⟦n⟧) :=
   { length := T.length, obj := fun i ↦ (T.obj i)⟦n⟧, grade := fun i ↦ (T.grade i)⟦n⟧,
@@ -102,6 +104,7 @@ private noncomputable def shiftTowerAux (P : Slicing D) {E : D}
     mor₃ := fun i ↦
       n.negOnePow • (T.mor₃ i)⟦n⟧' ≫ (shiftFunctorComm D 1 n).hom.app (T.obj i.castSucc),
     distinguished := fun i ↦ Triangle.shift_distinguished _ (T.distinguished i) n }
+
 private lemma terminal_triangle_distinguished {slice : ℝ → ObjectProperty D} {E : D}
     (T : HarderNarasimhanTower slice E) (hm : 0 < T.length) :
     let idx : Fin T.length := ⟨T.length - 1, Nat.sub_lt hm zero_lt_one⟩
@@ -194,18 +197,21 @@ category `D` have the same length. -/
 theorem tower_length_eq (P : Slicing D) {E : D}
     (T₁ T₂ : HarderNarasimhanTower P.slice E) : T₁.length = T₂.length :=
   (tower_uniqueness_all P T₁.length T₁ T₂ rfl).choose
+
 /-- Any two Harder–Narasimhan towers of `E` with respect to a slicing `P` on a triangulated
 category `D` have identical semistable phase sequences. -/
 theorem tower_phase_eq (P : Slicing D) {E : D}
     (T₁ T₂ : HarderNarasimhanTower P.slice E) (i : Fin T₁.length) :
     T₁.phase i = T₂.phase (i.cast (P.tower_length_eq T₁ T₂)) :=
   (tower_uniqueness_all P T₁.length T₁ T₂ rfl).choose_spec.1 i
+
 /-- Any two Harder–Narasimhan towers of `E` with respect to a slicing `P` on a triangulated
 category `D` have isomorphic semistable graded pieces at every index. -/
 theorem tower_grade_nonempty_iso (P : Slicing D) {E : D}
     (T₁ T₂ : HarderNarasimhanTower P.slice E) (i : Fin T₁.length) :
     Nonempty (T₁.grade i ≅ T₂.grade (i.cast (P.tower_length_eq T₁ T₂))) :=
   (tower_uniqueness_all P T₁.length T₁ T₂ rfl).choose_spec.2.1 i
+
 /-- Any two Harder–Narasimhan towers of `E` with respect to a slicing `P` on a triangulated
 category `D` have isomorphic filtration objects at every vertex. -/
 theorem tower_obj_nonempty_iso (P : Slicing D) {E : D}
@@ -228,10 +234,12 @@ pre-stability condition `σ`. -/
 noncomputable def mass (σ : BridgelandPreStability D) (E : D) : ℝ :=
   let T := (σ.slicing.exists_harderNarasimhan E).some
   ∑ i : Fin T.length, ‖σ.charge (TauCeti.TriangulatedK0.of (T.grade i))‖
+
 /-- Definitional expansion of `BridgelandPreStability.mass`. -/
 theorem mass_def (σ : BridgelandPreStability D) (E : D) :
     σ.mass E = let T := (σ.slicing.exists_harderNarasimhan E).some
       ∑ i : Fin T.length, ‖σ.charge (TauCeti.TriangulatedK0.of (T.grade i))‖ := rfl
+
 private lemma norm_charge_pos_of_slice (σ : BridgelandPreStability D) {φ : ℝ} {E : D}
     (hslice : σ.slicing.slice φ E) (hE : ¬ IsZero E) :
     0 < ‖σ.charge (TauCeti.TriangulatedK0.of E)‖ := by
@@ -241,9 +249,11 @@ private lemma norm_charge_pos_of_slice (σ : BridgelandPreStability D) {φ : ℝ
   rw [hZ, norm_mul, hexp, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos hm]
   exact hm
+
 /-- `σ.mass E` is always nonnegative. -/
 theorem mass_nonneg (σ : BridgelandPreStability D) (E : D) : 0 ≤ σ.mass E :=
   Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+
 /-- `σ.mass E = 0` if and only if `E` is a zero object. -/
 @[simp, grind =] theorem mass_eq_zero_iff (σ : BridgelandPreStability D) {E : D} :
     σ.mass E = 0 ↔ IsZero E := by
@@ -257,10 +267,12 @@ theorem mass_nonneg (σ : BridgelandPreStability D) (E : D) : 0 ≤ σ.mass E :=
   have hm : 0 < T.length := (σ.slicing.tower_length_pos_iff T).mpr hE
   exact (σ.norm_charge_pos_of_slice (T.grade_mem ⟨0, hm⟩) (T.not_isZero_grade ⟨0, hm⟩)).ne'
     (h0 ⟨0, hm⟩ (Finset.mem_univ _))
+
 /-- `0 < σ.mass E` if and only if `E` is nonzero. -/
 theorem mass_pos_iff (σ : BridgelandPreStability D) {E : D} :
     0 < σ.mass E ↔ ¬ IsZero E :=
   (σ.mass_nonneg E).lt_iff_ne.trans (not_iff_not.mpr (eq_comm.trans σ.mass_eq_zero_iff))
+
 /-- Triangle inequality bounding the central charge norm by the Bridgeland mass. -/
 theorem norm_charge_le_mass (σ : BridgelandPreStability D) (E : D) :
     ‖σ.charge (TauCeti.TriangulatedK0.of E)‖ ≤ σ.mass E := by
@@ -283,12 +295,14 @@ theorem mass_eq_sum_tower (σ : BridgelandPreStability D) {E : D}
     (fun j _ ↦ ⟨j.cast hlen.symm, Finset.mem_univ _, by simp⟩) fun i _ ↦ ?_
   obtain ⟨e⟩ := σ.slicing.tower_grade_nonempty_iso T₀ T i
   rw [TauCeti.TriangulatedK0.of_congr e]
+
 /-- Isomorphic objects have equal Bridgeland mass. -/
 theorem mass_congr (σ : BridgelandPreStability D) {E E' : D} (e : E ≅ E') :
     σ.mass E = σ.mass E' := by
   let T := (σ.slicing.exists_harderNarasimhan E).some
   exact (σ.mass_eq_sum_tower T).trans
     (σ.mass_eq_sum_tower { T with isoLast := T.isoLast ≪≫ e }).symm
+
 /-- Shift invariance of the Bridgeland mass: `σ.mass (E⟦n⟧) = σ.mass E` for all `n : ℤ`. -/
 @[simp, grind =] theorem mass_shift (σ : BridgelandPreStability D) (n : ℤ) (E : D) :
     σ.mass (E⟦n⟧) = σ.mass E := by
@@ -301,6 +315,7 @@ theorem mass_congr (σ : BridgelandPreStability D) {E E' : D} (e : E ≅ E') :
     rw [zsmul_eq_mul, Int.cast_negOnePow, norm_mul, norm_zpow, norm_neg, norm_one, one_zpow,
       one_mul]
   exact h1.trans ((congr_arg norm (map_zsmul σ.charge _ _)).trans h2)
+
 /-- Every semistable object `E ∈ σ.slicing.slice φ` satisfies `σ.mass E = ‖σ.charge [E]‖`. -/
 theorem mass_eq_norm_charge_of_slice (σ : BridgelandPreStability D) {φ : ℝ} {E : D}
     (hslice : σ.slicing.slice φ E) :
@@ -311,6 +326,7 @@ theorem mass_eq_norm_charge_of_slice (σ : BridgelandPreStability D) {φ : ℝ} 
   · rw [σ.mass_eq_sum_tower (singleTower hslice hE)]
     change (∑ _ : Fin 1, ‖σ.charge (TauCeti.TriangulatedK0.of E)‖) = _
     simp
+
 private lemma sum_upperHalfPlane_phase_le :
     ∀ (m : ℕ) (z : Fin m → ℂ), (∀ i, (z i).MemSemiClosedUpperHalfPlane) →
       (StrictAnti fun i ↦ (z i).bridgelandPhase) → ∀ (hm : 0 < m),
@@ -327,6 +343,7 @@ private lemma sum_upperHalfPlane_phase_le :
         rw [add_comm]; exact (Complex.bridgelandPhase_add_lt_iff hsum' (hz 0)).mpr
           (hle'.trans_lt (hanti (Fin.mk_lt_mk.mpr zero_lt_one)))
       rw [Fin.sum_univ_succ]; exact ⟨(hz 0).add hsum', hlt_sum.le⟩
+
 /-- Collinearity semistability converse: if a nonzero object `E ∈ σ.slicing.sliceIoc 0 1` satisfies
 `σ.mass E = ‖σ.charge [E]‖`, then `E` is semistable of phase `(σ.charge [E]).bridgelandPhase`. -/
 theorem slice_of_mass_eq_norm_charge (σ : BridgelandPreStability D) {E : D}
@@ -375,6 +392,7 @@ theorem slice_of_mass_eq_norm_charge (σ : BridgelandPreStability D) {E : D}
   have hslice0 : σ.slicing.slice (T.phase ⟨0, hm⟩) E :=
     (σ.slicing.slice (T.phase ⟨0, hm⟩)).prop_of_iso e (T.grade_mem ⟨0, hm⟩)
   rwa [σ.bridgelandPhase_charge_of_slice (hT ⟨0, hm⟩) hslice0 hE]
+
 /-- Exact collinearity semistability criterion on the heart `σ.slicing.sliceIoc 0 1`: for nonzero
 `E ∈ σ.slicing.sliceIoc 0 1`, `σ.mass E = ‖σ.charge [E]‖` if and only if `E` is semistable of
 phase `(σ.charge [E]).bridgelandPhase`. -/
@@ -401,6 +419,7 @@ def IsKSQuadraticSupport (σ : BridgelandPreStability D) {V : Type*} [AddCommGro
     (v : TauCeti.TriangulatedK0 D →+ V) (Z_R : V →ₗ[ℝ] ℂ) (Q : QuadraticForm ℝ V) : Prop :=
   (∀ x : V, x ≠ 0 → Z_R x = 0 → Q x < 0) ∧
     (∀ (φ : ℝ) ⦃E : D⦄, σ.slicing.slice φ E → 0 ≤ Q (v (TauCeti.TriangulatedK0.of E)))
+
 /-- Definitional expansion of `BridgelandPreStability.IsKSQuadraticSupport`. -/
 theorem isKSQuadraticSupport_def (σ : BridgelandPreStability D) {V : Type*} [AddCommGroup V]
     [Module ℝ V] (v : TauCeti.TriangulatedK0 D →+ V) (Z_R : V →ₗ[ℝ] ℂ) (Q : QuadraticForm ℝ V) :
@@ -408,6 +427,7 @@ theorem isKSQuadraticSupport_def (σ : BridgelandPreStability D) {V : Type*} [Ad
       ((∀ x : V, x ≠ 0 → Z_R x = 0 → Q x < 0) ∧
         (∀ (φ : ℝ) ⦃E : D⦄, σ.slicing.slice φ E → 0 ≤ Q (v (TauCeti.TriangulatedK0.of E)))) :=
   rfl
+
 /-- Characterization of `BridgelandPreStability.IsKSQuadraticSupport`. -/
 @[grind =] theorem isKSQuadraticSupport_iff {σ : BridgelandPreStability D} {V : Type*}
     [AddCommGroup V] [Module ℝ V] {v : TauCeti.TriangulatedK0 D →+ V} {Z_R : V →ₗ[ℝ] ℂ}
@@ -437,6 +457,7 @@ private lemma continuous_quadraticForm (Q : QuadraticForm ℝ V) : Continuous Q 
   exact continuous_finsetSum Finset.univ fun i _ ↦
     ((continuous_apply i).comp b.equivFun.toLinearMap.continuous_of_finiteDimensional).mul
       (B (b i)).continuous_of_finiteDimensional
+
 private lemma exists_norm_le_of_neg_on_ker (Z_R : V →ₗ[ℝ] ℂ) (Q : QuadraticForm ℝ V)
     (hker : ∀ x : V, x ≠ 0 → Z_R x = 0 → Q x < 0) :
     ∃ C : ℝ, 0 < C ∧ ∀ x : V, 0 ≤ Q x → ‖x‖ ≤ C * ‖Z_R x‖ := by
@@ -458,6 +479,7 @@ private lemma exists_norm_le_of_neg_on_ker (Z_R : V →ₗ[ℝ] ℂ) (Q : Quadra
     rw [Z_R.map_smul, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm, ← div_eq_inv_mul,
       le_div_iff₀ (norm_pos_iff.mpr hx0)] at hle
     exact (le_inv_mul_iff₀ hε).mpr (by linarith)
+
 private lemma exists_ks_quadratic_of_bound (Z_R : V →ₗ[ℝ] ℂ) (C : ℝ) :
     ∃ Q : QuadraticForm ℝ V,
       (∀ x : V, x ≠ 0 → Z_R x = 0 → Q x < 0) ∧
@@ -494,6 +516,7 @@ private lemma exists_ks_quadratic_of_bound (Z_R : V →ₗ[ℝ] ℂ) (C : ℝ) :
     rw [hqZ x, sub_nonneg]
     have hsq : ‖x‖ ^ 2 ≤ (C * ‖Z_R x‖) ^ 2 := by nlinarith [norm_nonneg x, norm_nonneg (Z_R x)]
     exact (hEuc_le x).trans ((mul_le_mul_of_nonneg_left hsq hB_pos.le).trans_eq (by ring))
+
 /-- Kontsevich–Soibelman quadratic support equivalence: over a finite-dimensional real normed space
 `V`, a Bridgeland pre-stability condition `σ` whose charge factors as `σ.charge x = Z_R (v x)`
 satisfies `σ.HasSupportProperty v` if and only if there exists a real quadratic form
@@ -514,6 +537,7 @@ theorem BridgelandPreStability.hasSupportProperty_iff_exists_ksQuadratic
     · exact hQbound _ (by rw [← hZ]; exact hsupp φ hslice hE)
   · obtain ⟨C, hC, hbound⟩ := exists_norm_le_of_neg_on_ker Z_R Q hker
     exact ⟨C, hC, fun φ E hslice _ ↦ by rw [hZ]; exact hbound _ (hsemi φ hslice)⟩
+
 /-- Bounded-mass lattice finiteness: if `Γ` is a discrete additive subgroup of a finite-dimensional
 real normed space `V` and `Q : QuadraticForm ℝ V` is strictly negative on nonzero vectors in
 `ker Z_R`, then for every `M : ℝ` only finitely many classes `γ ∈ Γ` satisfy `0 ≤ Q γ` and
@@ -538,23 +562,29 @@ variable (V) in
 /-- The determinant wall `{Z ∈ V →L[ℝ] ℂ | Im(Z x) Re(Z y) = Im(Z y) Re(Z x)}` of `x, y : V`. -/
 def determinantWall (x y : V) : Set (V →L[ℝ] ℂ) :=
   {Z | (Z x).im * (Z y).re = (Z y).im * (Z x).re}
+
 /-- Definitional expansion of `CategoryTheory.Triangulated.determinantWall`. -/
 theorem determinantWall_def (x y : V) :
     determinantWall V x y = {Z : V →L[ℝ] ℂ | (Z x).im * (Z y).re = (Z y).im * (Z x).re} := rfl
+
 /-- Membership characterization for `determinantWall`. -/
 @[simp, grind =] theorem mem_determinantWall_iff {x y : V} {Z : V →L[ℝ] ℂ} :
     Z ∈ determinantWall V x y ↔ (Z x).im * (Z y).re = (Z y).im * (Z x).re := Iff.rfl
+
 variable (V) in
 /-- The wall of marginal stability `W(x, y) = determinantWall V x y ∩ {Z | Z x ≠ 0 ∧ Z y ≠ 0}`. -/
 def marginalWall (x y : V) : Set (V →L[ℝ] ℂ) :=
   determinantWall V x y ∩ {Z | Z x ≠ 0 ∧ Z y ≠ 0}
+
 /-- Definitional expansion of `CategoryTheory.Triangulated.marginalWall`. -/
 theorem marginalWall_def (x y : V) :
     marginalWall V x y = determinantWall V x y ∩ {Z | Z x ≠ 0 ∧ Z y ≠ 0} := rfl
+
 /-- Membership characterization for `marginalWall`. -/
 @[simp, grind =] theorem mem_marginalWall_iff {x y : V} {Z : V →L[ℝ] ℂ} :
     Z ∈ marginalWall V x y ↔
       (Z x).im * (Z y).re = (Z y).im * (Z x).re ∧ Z x ≠ 0 ∧ Z y ≠ 0 := Iff.rfl
+
 /-- Phase alignment on `ℍ`: when `Z x` and `Z y` lie in `Complex.MemSemiClosedUpperHalfPlane`,
 `Z` lies on `marginalWall V x y` if and only if `(Z x).bridgelandPhase = (Z y).bridgelandPhase`. -/
 theorem mem_marginalWall_iff_bridgelandPhase_eq {x y : V} {Z : V →L[ℝ] ℂ}
@@ -562,6 +592,7 @@ theorem mem_marginalWall_iff_bridgelandPhase_eq {x y : V} {Z : V →L[ℝ] ℂ}
     Z ∈ marginalWall V x y ↔ (Z x).bridgelandPhase = (Z y).bridgelandPhase := by
   rw [mem_marginalWall_iff, Complex.bridgelandPhase_eq_iff hx hy,
     and_iff_left ⟨hx.ne_zero, hy.ne_zero⟩]
+
 /-- Every determinant wall `determinantWall V x y` is closed in the operator-norm topology on
 `V →L[ℝ] ℂ`. -/
 theorem isClosed_determinantWall (x y : V) : IsClosed (determinantWall V x y) :=
@@ -613,10 +644,12 @@ theorem interior_determinantWall_eq_empty {x y : V} (hli : LinearIndependent ℝ
       (Z₀ x).im * (Z₀ y).re = ((Z₀ y).im + t) * ((Z₀ x).re + t) := fun t ht ↦ by
     rw [mem_determinantWall_iff] at ht; simpa [hLx, hLy] using ht
   nlinarith [hexp δ hp_pos, hexp (-δ) hp_neg, mul_pos hδ hδ]
+
 /-- When `x, y : V` are `ℝ`-linearly independent, `determinantWall V x y` is nowhere dense. -/
 theorem isNowhereDense_determinantWall {x y : V} (hli : LinearIndependent ℝ ![x, y]) :
     IsNowhereDense (determinantWall V x y) :=
   ((isClosed_determinantWall x y).isNowhereDense_iff).mpr (interior_determinantWall_eq_empty hli)
+
 /-- When `x, y : V` are `ℝ`-linearly independent, the wall of marginal stability
 `marginalWall V x y` is nowhere dense in `V →L[ℝ] ℂ`. -/
 theorem isNowhereDense_marginalWall {x y : V} (hli : LinearIndependent ℝ ![x, y]) :
@@ -653,17 +686,21 @@ variable {D v}
 /-- Underlying `BridgelandPreStability D` of a stability condition in `BridgelandStabilitySpace`. -/
 noncomputable def toPreStability (σ : BridgelandStabilitySpace D v) : BridgelandPreStability D :=
   ⟨σ.linearCharge.toLinearMap.toAddMonoidHom.comp v, σ.slicing, σ.exists_pos_charge_eq⟩
+
 /-- Definitional expansion of `BridgelandStabilitySpace.toPreStability`. -/
 theorem toPreStability_def (σ : BridgelandStabilitySpace D v) :
     σ.toPreStability =
       ⟨σ.linearCharge.toLinearMap.toAddMonoidHom.comp v, σ.slicing, σ.exists_pos_charge_eq⟩ := rfl
+
 /-- The underlying slicing of `σ.toPreStability` is `σ.slicing`. -/
 @[simp, grind =] theorem toPreStability_slicing (σ : BridgelandStabilitySpace D v) :
     σ.toPreStability.slicing = σ.slicing := rfl
+
 /-- The central charge of `σ.toPreStability` evaluates as `σ.linearCharge ∘ v`. -/
 @[simp, grind =] theorem toPreStability_charge_apply (σ : BridgelandStabilitySpace D v)
     (x : TauCeti.TriangulatedK0 D) :
     σ.toPreStability.charge x = σ.linearCharge (v x) := rfl
+
 /-- Extended metric space structure on `BridgelandStabilitySpace D v` with distance
 `edist σ τ = σ.slicing.edist τ.slicing + ENNReal.ofReal ‖σ.linearCharge - τ.linearCharge‖`. -/
 noncomputable instance instEMetricSpace : EMetricSpace (BridgelandStabilitySpace D v) :=
@@ -695,6 +732,7 @@ noncomputable instance instEMetricSpace : EMetricSpace (BridgelandStabilitySpace
       refine sub_eq_zero.mp ?_; ext x
       exact norm_le_zero_iff.mp (((σ.linearCharge - τ.linearCharge).le_opNorm x).trans
         (mul_nonpos_of_nonpos_of_nonneg hle (norm_nonneg x))) }
+
 /-- Explicit formula for the extended metric `edist` on `BridgelandStabilitySpace D v`. -/
 theorem edist_def (σ τ : BridgelandStabilitySpace D v) :
     edist σ τ = σ.slicing.edist τ.slicing + ENNReal.ofReal ‖σ.linearCharge - τ.linearCharge‖ := rfl
@@ -709,6 +747,7 @@ attribute [local instance] HasDerivedCategory.standard
 local instance instEssentiallySmallBoundedDerivedRatWall :
     EssentiallySmall.{1} (DerivedCategory.Bounded (FGModuleCat.{0} ℚ)) :=
   essentiallySmallSelf.{0} _
+
 /-- Three-dimensional Euclidean charge lattice homomorphism on
 `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)` embedding `Re(Z)` and `Im(Z)` into the first two
 coordinates of `EuclideanSpace ℝ (Fin 3)` with a nontrivial third kernel coordinate. -/
@@ -719,17 +758,20 @@ noncomputable def boundedDerivedRatEuclideanMap :
     (boundedDerivedRatPreStability.charge x).im • EuclideanSpace.single 1 1
   map_zero' := by simp
   map_add' x y := by rw [map_add, Complex.add_re, Complex.add_im, add_smul, add_smul]; abel
+
 /-- Continuous `ℝ`-linear central charge functional `(u₀, u₁, u₂) ↦ u₀ + i u₁` on
 `EuclideanSpace ℝ (Fin 3)` with nontrivial kernel spanned by `e₂`. -/
 noncomputable def boundedDerivedRatEuclideanCharge : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℂ :=
   Complex.ofRealCLM.comp (EuclideanSpace.proj 0) +
     (Complex.I • Complex.ofRealCLM).comp (EuclideanSpace.proj 1)
+
 private lemma boundedDerivedRatEuclideanCharge_comp
     (x : TauCeti.TriangulatedK0 (DerivedCategory.Bounded (FGModuleCat.{0} ℚ))) :
     boundedDerivedRatEuclideanCharge (boundedDerivedRatEuclideanMap x) =
       boundedDerivedRatPreStability.charge x := by
   simp [boundedDerivedRatEuclideanCharge, boundedDerivedRatEuclideanMap, mul_comm Complex.I,
     Complex.re_add_im]
+
 /-- Concrete point of `BridgelandStabilitySpace` on `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)`
 over `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def boundedDerivedRatStabilityPoint :
@@ -754,6 +796,7 @@ noncomputable def boundedDerivedRatStabilityPoint :
             ‖z.im • EuclideanSpace.single (1 : Fin 3) (1 : ℝ)‖ := norm_add_le _ _
       _ = |z.re| + |z.im| := by simp [norm_smul]
       _ ≤ 2 * ‖z‖ := by linarith [Complex.abs_re_le_norm z, Complex.abs_im_le_norm z]
+
 /-- Lorentzian Kontsevich–Soibelman quadratic form `Q(u) = u₀² + u₁² - u₂²` on
 `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def lorentzKSQuadraticForm : QuadraticForm ℝ (EuclideanSpace ℝ (Fin 3)) :=
@@ -761,6 +804,7 @@ noncomputable def lorentzKSQuadraticForm : QuadraticForm ℝ (EuclideanSpace ℝ
   let p₁ := (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).toLinearMap
   let p₂ := (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).toLinearMap
   QuadraticMap.linMulLin p₀ p₀ + QuadraticMap.linMulLin p₁ p₁ - QuadraticMap.linMulLin p₂ p₂
+
 /-- Strict mass triangle inequality witness `‖σ.charge [E]‖ < σ.mass E` on `ℚ[0] ⊞ ℚ[0]⟦1⟧` in
 `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)`, where the Euler-characteristic central charge
 vanishes (`‖σ.charge [E]‖ = 0`) while `σ.mass E > 0`. -/
@@ -786,6 +830,7 @@ theorem strict_norm_charge_lt_mass_witness :
     boundedDerivedRatPreStability.mass E
   rw [hK0, map_zero, norm_zero]
   exact boundedDerivedRatPreStability.mass_pos_iff.mpr hnz
+
 /-- Positive and negative Kontsevich–Soibelman quadratic support witnesses on
 `DerivedCategory.Bounded (FGModuleCat.{0} ℚ)` over `EuclideanSpace ℝ (Fin 3)` with nontrivial
 kernel `ker Z_R = ℝ e₂`, contrasting `Q(u) = u₀² + u₁² - u₂²` with `-Q`. -/
@@ -815,6 +860,7 @@ theorem ksQuadraticSupport_witnesses :
   · have hlt := hneg.1 e₂ he₂_ne he₂_ker
     have hval : (-lorentzKSQuadraticForm) e₂ = 1 := by simp [lorentzKSQuadraticForm, e₂]
     linarith
+
 /-- Authentic central-charge witnesses on `EuclideanSpace ℝ (Fin 2)` exhibiting linear independence
 of the standard basis vectors, a central charge on `marginalWall` (phase-aligned in `ℍ`), and a
 central charge off `determinantWall` (and hence off `marginalWall`). -/

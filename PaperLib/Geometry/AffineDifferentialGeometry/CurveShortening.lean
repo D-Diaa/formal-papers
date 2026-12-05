@@ -62,6 +62,7 @@ namespace Affine
 section PlanarBridgeAndGraphCurvature
 
 private def stdBasis0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+
 private def stdBasis1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
 
 private lemma toLp_vec2_eq_smul (a b : ℝ) :

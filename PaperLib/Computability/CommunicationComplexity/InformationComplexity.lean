@@ -46,19 +46,24 @@ universe u v w
 
 private abbrev pmfH {α : Type*} [Fintype α] (p : PMF α) : ℝ :=
   Cslib.Probability.PMF.entropy p * Real.log 2
+
 private lemma pmfHD {α : Type*} [Fintype α] (p : PMF α) :
     pmfH p = ∑ a : α, Real.negMulLog (p a).toReal := by
   rw [pmfH, Cslib.Probability.PMF.entropy_eq_sum, div_mul_cancel₀ _ (Real.log_pos one_lt_two).ne']
+
 private lemma pmfHInj {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) {f : α → β}
     (hf : Function.Injective f) : pmfH (p.map f) = pmfH p := by
   rw [pmfH, pmfH, Cslib.Probability.PMF.entropy_map_of_injective p hf]
+
 private lemma pmfH_uniform {α : Type*} [Fintype α] [Nonempty α] :
     pmfH (Cslib.Probability.PMF.uniformOfFintype α) = Real.log (Fintype.card α) := by
   rw [pmfH, Cslib.Probability.PMF.entropy_uniform, Real.logb,
     div_mul_cancel₀ _ (Real.log_pos one_lt_two).ne']
+
 private abbrev cEntP {Ω α β : Type*} [Fintype α] [Fintype β]
     (p : PMF Ω) (U : Ω → α) (V : Ω → β) : ℝ :=
   Cslib.Probability.PMF.conditionalEntropy (p.map fun w ↦ (V w, U w)) * Real.log 2
+
 private lemma pmf_cEntP {Ω α β : Type*} [Fintype α] [Fintype β] (p : PMF Ω) (U : Ω → α)
     (V : Ω → β) : pmfH (p.map fun w ↦ (U w, V w)) - pmfH (p.map V) = cEntP p U V := by
   have hsw : Cslib.Probability.PMF.entropy (p.map fun w ↦ (U w, V w)) =
@@ -74,31 +79,40 @@ public section
 section PMFHelpers
 private def eFin (α : Type*) [Fintype α] [Nonempty α] : α ≃ Fin (Fintype.card α - 1 + 1) :=
   (Fintype.equivFin α).trans (finCongr (Nat.sub_add_cancel Fintype.card_pos).symm)
+
 private lemma pSum1 {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, p a = 1 := by
   simpa [tsum_fintype] using p.tsum_coe
+
 private lemma pSum1R {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, ENNReal.toReal (p a) = 1 := by
   rw [← ENNReal.toReal_sum fun a _ ↦ p.apply_ne_top a, pSum1, ENNReal.toReal_one]
+
 private lemma pProd1 {n : ℕ} {α : Type*} [Fintype α] (P : Fin n → PMF α) :
     ∑ z : Fin n → α, ∏ i, P i (z i) = 1 := by
   rw [← Fintype.prod_sum]; exact Finset.prod_eq_one fun _ _ ↦ pSum1 _
+
 private lemma pMapE {α β : Type*} (p : PMF α) (e : α ≃ β) (b : β) : p.map e b = p (e.symm b) := by
   classical rw [PMF.map_apply, tsum_eq_single (e.symm b)]; · simp
   · exact fun a ha ↦ by simp [show b ≠ e a from fun h ↦ ha (by simpa using congrArg e.symm h.symm)]
+
 private lemma pMapS {α β : Type*} [Fintype α] (p : PMF α) (f : α → β) (b : β) :
     p.map f b = ∑ a : α, @ite ℝ≥0∞ (b = f a) (Classical.propDecidable _) (p a) 0 := by
       classical rw [PMF.map_apply, tsum_fintype]
+
 private lemma pMapU {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (b : β) (a₀ : α)
     (h0 : b = f a₀) (hu : ∀ a, b = f a → a = a₀) : p.map f b = p a₀ := by
   classical let _ := Fintype.ofFinite α
   rw [pMapS, Finset.sum_eq_single a₀ (fun a _ ha ↦ ite_eq_right fun h ↦ ha (hu a h))
     (fun h ↦ (h (Finset.mem_univ _)).elim), ite_eq_left h0]
+
 private lemma pMapZ {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (b : β) (hz : ∀ a, b ≠ f a) :
     p.map f b = 0 := by
   classical let _ :=
     Fintype.ofFinite α; rw [pMapS]; exact Finset.sum_eq_zero fun a _ ↦ ite_eq_right (hz a)
+
 private lemma iInv {A B : Type*} (g : A → B) (inv : B →
     A) (h : ∀ a, inv (g a) = a) : Function.Injective g :=
   fun _ _ e ↦ by simpa [h] using congrArg inv e
+
 private lemma sumImg0 {A B M : Type*} [Fintype A] [Fintype B] [AddCommMonoid M] (emb : A → B)
     (hinj : Function.Injective emb) (g : B → M) (hz : ∀ b, (¬ ∃ a, b = emb a) → g b = 0) :
     ∑ b, g b = ∑ a, g (emb a) := by
@@ -106,6 +120,7 @@ private lemma sumImg0 {A B M : Type*} [Fintype A] [Fintype B] [AddCommMonoid M] 
   rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image emb)),
     Finset.sum_image fun _ _ _ _ h ↦ hinj h]
   exact fun b _ hb ↦ hz b fun ⟨a, ha⟩ ↦ hb (Finset.mem_image.2 ⟨a, Finset.mem_univ _, ha.symm⟩)
+
 private lemma prodImg1 {A B M : Type*} [Fintype A] [Fintype B] [CommMonoid M] (emb : A → B)
     (hinj : Function.Injective emb) (g : B → M) (h1 : ∀ b, (¬ ∃ a, b = emb a) → g b = 1) :
     ∏ b, g b = ∏ a, g (emb a) := by
@@ -113,6 +128,7 @@ private lemma prodImg1 {A B M : Type*} [Fintype A] [Fintype B] [CommMonoid M] (e
   rw [← Finset.prod_subset (Finset.subset_univ (Finset.univ.image emb)),
     Finset.prod_image fun _ _ _ _ h ↦ hinj h]
   exact fun b _ hb ↦ h1 b fun ⟨a, ha⟩ ↦ hb (Finset.mem_image.2 ⟨a, Finset.mem_univ _, ha.symm⟩)
+
 private lemma pMapPS {α β γ : Type*} [Finite α] [Fintype β] (p : PMF (α × β)) (f : α × β → γ)
     (c : γ) (a₀ : α) (hc : ∀ a b, c = f (a, b) → a = a₀) :
     p.map f c = ∑ b : β, @ite ℝ≥0∞ (c = f (a₀, b)) (Classical.propDecidable _) (p (a₀, b)) 0 := by
@@ -121,6 +137,7 @@ private lemma pMapPS {α β γ : Type*} [Finite α] [Fintype β] (p : PMF (α ×
   exact Finset.sum_eq_single a₀
     (fun a _ ha ↦ Finset.sum_eq_zero fun b _ ↦ ite_eq_right fun h ↦ ha (hc a b h))
     (fun h ↦ (h (Finset.mem_univ _)).elim)
+
 private lemma prod_pi_coord {n : ℕ} {α : Type*} [Fintype α] (f : Fin n → α → ℝ≥0∞)
     (h : ∀ i, ∑ a : α, f i a = 1) (k : Fin n) (b : α) :
     (∑ x : Fin n →
@@ -137,15 +154,18 @@ private lemma prod_pi_coord {n : ℕ} {α : Type*} [Fintype α] (f : Fin n → �
   rw [h1, ← Fintype.prod_sum (fun i a ↦ if i = k then (if a = b then f i a else 0) else f i a),
     Finset.prod_eq_single k (fun i _ hik ↦ by simp_rw [ite_eq_right hik]; exact h i)
       (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp
+
 private lemma eInj {Ω A B : Type*} [Fintype A] [Fintype B] (p : PMF Ω) (f : Ω → A) (g : A → B)
     (hg : Function.Injective g) : pmfH (p.map fun w ↦ g (f w)) = pmfH (p.map f) := by
   rw [show (fun w ↦ g (f w)) = g ∘ f from rfl, ← PMF.map_comp, pmfHInj _ hg]
+
 private lemma eKer {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) (K : α → PMF β)
     (q : PMF (α × β)) (hq : ∀ a b, q (a, b) = p a * K a b) :
     pmfH q = pmfH p + ∑ a : α, ENNReal.toReal (p a) * pmfH (K a) := by
   rw [pmfHD, pmfHD, Fintype.sum_prod_type]
   simp_rw [hq, ENNReal.toReal_mul, Real.negMulLog_mul, Finset.sum_add_distrib, ← Finset.sum_mul,
     ← Finset.mul_sum, pSum1R, one_mul, ← pmfHD]
+
 private def rIC {X Y M T : Type*} [Fintype X] [Fintype Y] [Fintype M] [Fintype T]
     (q : PMF (X × Y × M × T)) : ℝ :=
   (pmfH (q.map fun w ↦ (w.2.2.2, w.2.1, w.2.2.1)) - pmfH (q.map fun w ↦ (w.2.1, w.2.2.1)) -
@@ -154,6 +174,7 @@ private def rIC {X Y M T : Type*} [Fintype X] [Fintype Y] [Fintype M] [Fintype T
   (pmfH (q.map fun w ↦ (w.2.2.2, w.1, w.2.2.1)) - pmfH (q.map fun w ↦ (w.1, w.2.2.1)) -
    pmfH (q.map fun w ↦ (w.2.2.2, w.1, w.2.1, w.2.2.1)) +
      pmfH (q.map fun w ↦ (w.1, w.2.1, w.2.2.1)))
+
 private lemma rIC_inj {X Y R₁ R₂ T₁ T₂ : Type*} [Fintype X] [Fintype Y] [Fintype R₁] [Fintype R₂]
     [Fintype T₁] [Fintype T₂] (q : PMF (X × Y × R₁ × T₁)) (f₀ : R₁ → R₂) (fT : T₁ → T₂)
     (h₀ : Function.Injective f₀) (hT : Function.Injective fT) :
@@ -169,6 +190,7 @@ private lemma rIC_inj {X Y R₁ R₂ T₁ T₂ : Type*} [Fintype X] [Fintype Y] 
     eInj q (fun w ↦ (w.2.2.2, w.1, w.2.2.1)) (fun v ↦ (fT v.1, v.2.1, f₀ v.2.2))
       (fun ⟨_,_,_⟩ ⟨_,_,_⟩ h ↦ by aesop),
     eInj q (fun w ↦ (w.1, w.2.2.1)) (fun v ↦ (v.1, f₀ v.2)) (fun ⟨_,_⟩ ⟨_,_⟩ h ↦ by aesop)]
+
 private lemma ent_prod_pi {α : Type*} [Fintype α] :
     ∀ (n : ℕ) (P : Fin n → PMF α) (q : PMF (Fin n → α)),
       (∀ z, q z = ∏ i : Fin n, P i (z i)) → pmfH q = ∑ i : Fin n, pmfH (P i)
@@ -184,16 +206,19 @@ private lemma ent_prod_pi {α : Type*} [Fintype α] :
     rw [pmfHInj _ e.injective, ← Finset.sum_mul, pSum1R, one_mul,
       ent_prod_pi n _ q0 (fun _ ↦ rfl)] at hk
     exact hk.trans (Fin.sum_univ_castSucc (fun i ↦ pmfH (P i))).symm
+
 private lemma cEntP_le_comp_right {Ω α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (p : PMF Ω) (U : Ω → α) (V : Ω → β) (h : β → γ) :
     cEntP p U V ≤ cEntP p U (h ∘ V) := by
   have hle := Cslib.Probability.PMF.conditionalEntropy_map_fst_ge (p.map fun w ↦ (V w, U w)) h
   rw [PMF.map_comp] at hle
   exact mul_le_mul_of_nonneg_right hle (Real.log_nonneg (by norm_num))
+
 private lemma cEntP_prod_right_le {Ω α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (p : PMF Ω) (U : Ω → α) (V : Ω → β) (W : Ω → γ) :
     cEntP p U (fun w ↦ (V w, W w)) ≤ cEntP p U W :=
   cEntP_le_comp_right p U (fun w ↦ (V w, W w)) Prod.snd
+
 private lemma condEnt_pi_le {Ω α β : Type*} [Fintype α] [Fintype β] (p : PMF Ω) (V : Ω → β) :
     ∀ (n : ℕ) (U : Fin n → Ω → α), cEntP p (fun w i ↦ U i w) V ≤ ∑ i : Fin n, cEntP p (U i) V
   | 0, U => by
@@ -237,6 +262,7 @@ section SharedHelpers
 open RandomizedProtocol
 variable {X : Type u} {Y : Type v} {Z : Type w}
 private abbrev sum_exec_tr := @RandomizedProtocol.sum_execPMF_transcript
+
 private lemma joint_map_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) (x : X) (y : Y) (m₀ : P.Pub) :
     (P.jointPMF μ).map (fun w ↦ (w.1, w.2.1, w.2.2.1)) (x, y, m₀) = μ (x, y) * P.pubCoin m₀ := by
@@ -250,6 +276,7 @@ private lemma joint_map_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X
     Finset.sum_eq_single m₀ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h.symm])
       (fun h ↦ (h (Finset.mem_univ _)).elim)]
   simp only [↓reduceIte]; simp_rw [jointPMF_apply, ← Finset.mul_sum, sum_exec_tr]
+
 private lemma ent_joint_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) :
     pmfH ((P.jointPMF μ).map fun w ↦ (w.1, w.2.1, w.2.2.1)) = pmfH μ + pmfH P.pubCoin := by
@@ -260,10 +287,12 @@ private lemma ent_joint_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X
     (((P.jointPMF μ).map fun w ↦ (w.1, w.2.1, w.2.2.1)).map e2)
     fun ⟨x, y⟩ m₀ ↦ by rw [pMapE]; exact joint_map_xym₀ P μ x y m₀, ← Finset.sum_mul, pSum1R,
       one_mul]
+
 private lemma ic_eq_raw [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     P.internalInfoCost μ = (Real.log 2)⁻¹ * rIC (P.jointPMF μ) := by
   have h2 : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
   rw [internalInfoCost_def, rIC]; dsimp only [pmfH]; field_simp [h2]
+
 private lemma ic_ofFintype_eqv [Fintype X] [Fintype Y] {R₀ R₀' : Type*} {r : ℕ}
     {Ω : Fin r → Type*} [Fintype R₀] [Nonempty R₀] [Fintype R₀'] [∀ t, Fintype (Ω t)]
     [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -292,6 +321,7 @@ private lemma ic_ofFintype_eqv [Fintype X] [Fintype Y] {R₀ R₀' : Type*} {r :
   rw [ic_eq_raw, hJm]
   exact congrArg ((Real.log 2)⁻¹ * ·)
     (rIC_inj q (eR.trans e₀) eTr (eR.trans e₀).injective eTr.injective)
+
 private def inRev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z) :
     RandomizedProtocol X Y Z :=
   ofFintype (Ω := fun _ : Fin 2 ↦ X ⊕ Y) (PMF.pure (0 : Fin 1))
@@ -299,6 +329,7 @@ private def inRev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y 
     (fun _ tr ↦ match tr 0, tr 1 with
       | Sum.inl x, Sum.inr y => f (x, y)
       | _, _ => f (Classical.arbitrary X, Classical.arbitrary Y))
+
 private lemma inputErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z)
     (x : X) (y : Y) : (inRev f).inputError f x y = 0 := by
   classical rw [inRev, inputError_ofFintype]
@@ -313,6 +344,7 @@ private lemma inputErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f 
       rw [hx, hy])
     simp [PMF.pure_apply, ite_eq_right hy]
   · simp [PMF.pure_apply, ite_eq_right hx]
+
 private lemma distErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z)
     (μ : PMF (X × Y)) : (inRev f).distError f μ = 0 := by rw [distError_def]; simp [inputErr_rev]
 end SharedHelpers
@@ -322,8 +354,11 @@ section BoostingAndLowerBounds
 open RandomizedProtocol
 variable {X : Type u} {Y : Type v} {Z : Type w}
 private def padR (r : ℕ) : ℕ := if Even r then max 2 r else r + 1
+
 private lemma padR_pos (r : ℕ) : 0 < padR r := by dsimp only [padR]; split_ifs <;> omega
+
 private lemma le_padR (r : ℕ) : r ≤ padR r := by dsimp only [padR]; split_ifs <;> omega
+
 private lemma even_mod_padR (r m : ℕ) : Even (m % padR r) ↔ Even m := by
   have he : Even (padR r) := by
     dsimp only [padR]; split_ifs with h
@@ -332,33 +367,42 @@ private lemma even_mod_padR (r m : ℕ) : Even (m % padR r) ↔ Even m := by
     · obtain ⟨m', _⟩ := Nat.not_even_iff_odd.1 h; exact ⟨m' + 1, by omega⟩
   conv_rhs => rw [← Nat.div_add_mod m (padR r), Nat.mul_comm (padR r), Nat.even_add,
       iff_true_left (he.mul_left _)]
+
 private lemma rep_lt {r k : ℕ} (i : Fin (2 * k + 1)) {s : ℕ} (hs : s < padR r) :
     i.1 * padR r + s < (2 * k + 1) * padR r :=
   (Nat.add_lt_add_left hs _).trans_le
     (by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right (padR r) i.2)
+
 private lemma rep_div {r : ℕ} (i s : ℕ) (hs : s < padR r) : (i * padR r + s) / padR r = i := by
   rw [Nat.mul_comm i, Nat.mul_add_div (padR_pos r), Nat.div_eq_of_lt hs, add_zero]
+
 private lemma rep_mod {r : ℕ} (i s : ℕ) (hs : s < padR r) : (i * padR r + s) % padR r = s := by
   rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hs]
+
 private lemma rep_prev {r k : ℕ} (t : Fin ((2 * k + 1) * padR r)) {j : ℕ} (hj : j < t.1 % padR r) :
     (t.1 / padR r) * padR r + j < t.1 := by
   have := Nat.div_add_mod t.1 (padR r); rw [Nat.mul_comm] at this; linarith
+
 private lemma rep_blk {r k : ℕ} (t : Fin ((2 * k + 1) * padR r)) : t.1 / padR r < 2 * k + 1 :=
   Nat.div_lt_of_lt_mul (Nat.lt_of_lt_of_eq t.2 (Nat.mul_comm _ _))
+
 private def repIdx (r k : ℕ) : Fin (2 * k + 1) × Fin (padR r) ≃ Fin ((2 * k + 1) * padR r) :=
   ⟨fun p ↦ ⟨p.1.1 * padR r + p.2.1, rep_lt p.1 p.2.2⟩,
    fun t ↦ (⟨t.1 / padR r, rep_blk t⟩, ⟨t.1 % padR r, Nat.mod_lt _ (padR_pos r)⟩),
    fun ⟨i, s⟩ ↦ Prod.ext (Fin.ext (rep_div i.1 s.1 s.2)) (Fin.ext (rep_mod i.1 s.1 s.2)),
    fun t ↦ Fin.ext (by have := Nat.div_add_mod t.1 (padR r); rw [Nat.mul_comm] at this; exact this)⟩
+
 private abbrev repΩ (P : RandomizedProtocol X Y Z) (k : ℕ) (t : Fin ((2 * k +
     1) * padR P.rounds)) :=
   Fin ((if hs : t.1 % padR P.rounds < P.rounds then P.msgCard ⟨t.1 % padR P.rounds, hs⟩ else 0) + 1)
+
 private lemma rep_mc_eq (P : RandomizedProtocol X Y Z) {m : ℕ} {s : Fin P.rounds}
     (hmod : m % padR P.rounds = s.1) :
     (if hs : m % padR P.rounds < P.rounds then P.msgCard ⟨m % padR P.rounds, hs⟩ else 0) + 1 =
       P.msgCard s + 1 := by
   split_ifs with hs; exacts [congrArg (· + 1) (congrArg P.msgCard (Fin.ext hmod)),
     absurd (hmod.symm ▸ s.2) hs]
+
 private def repSide (P : RandomizedProtocol X Y Z) (k : ℕ)
     (fn : ∀ t : Fin P.rounds, P.Pub → (∀ j : Fin t.1, P.Msg ⟨j.1, j.2.trans t.2⟩) → PMF (P.Msg t))
     (t : Fin ((2 * k + 1) * padR P.rounds)) (r₀ : Fin (2 * k + 1) → P.Pub)
@@ -370,16 +414,19 @@ private def repSide (P : RandomizedProtocol X Y Z) (k : ℕ)
         (h ⟨i.1 * padR P.rounds + j.1, rep_prev t j.2⟩)).map
       (finCongr (rep_mc_eq P (s := ⟨_, hs⟩) rfl).symm)
   else PMF.pure 0
+
 private def repExtr (P : RandomizedProtocol X Y Z) (k : ℕ)
     (tr : ∀ t : Fin ((2 * k + 1) * padR P.rounds), repΩ P k t) (i : Fin (2 * k + 1)) :
     P.Transcript := fun s ↦
   finCongr (rep_mc_eq P (rep_mod i.1 s.1 (s.2.trans_le (le_padR P.rounds))))
     (tr ⟨i.1 * padR P.rounds + s.1, rep_lt i (s.2.trans_le (le_padR P.rounds))⟩)
+
 private def repEmb (P : RandomizedProtocol X Y Z) (k : ℕ) (trs : Fin (2 * k + 1) → P.Transcript) :
     ∀ t : Fin ((2 * k + 1) * padR P.rounds), repΩ P k t := fun t ↦
   let i : Fin (2 * k + 1) := ⟨t.1 / padR P.rounds, rep_blk t⟩
   if hs : t.1 % padR P.rounds < P.rounds then
     finCongr (rep_mc_eq P (s := ⟨_, hs⟩) rfl).symm (trs i ⟨t.1 % padR P.rounds, hs⟩) else 0
+
 private lemma repEmb_val (P : RandomizedProtocol X Y Z) (k : ℕ)
     (trs : Fin (2 * k + 1) → P.Transcript) (i : Fin (2 * k + 1)) (s : Fin P.rounds) :
     (repEmb P k trs ⟨i.1 * padR P.rounds + s.1,
@@ -391,14 +438,18 @@ private lemma repEmb_val (P : RandomizedProtocol X Y Z) (k : ℕ)
     simp only [finCongr_apply, Fin.val_cast, hi]
     rw [show (⟨_, h⟩ : Fin P.rounds) = s from Fin.ext hm]
   · exact absurd (hm.symm ▸ s.2) h
+
 private lemma repExtr_repEmb (P : RandomizedProtocol X Y Z) (k : ℕ)
     (trs : Fin (2 * k + 1) → P.Transcript) : repExtr P k (repEmb P k trs) = trs :=
   funext fun _ ↦ funext fun _ ↦ Fin.ext (by simp [repExtr, repEmb_val])
+
 private lemma repEmb_inj (P : RandomizedProtocol X Y Z) (k : ℕ) : Function.Injective (repEmb P k) :=
   iInv (repEmb P k) (repExtr P k) (repExtr_repEmb P k)
+
 private def repPub (P : RandomizedProtocol X Y Z) (k : ℕ) : PMF (Fin (2 * k + 1) → P.Pub) :=
   PMF.ofFintype (fun r₀ : Fin (2 * k + 1) → P.Pub ↦ ∏ i, P.pubCoin (r₀ i))
     (by rw [← Fintype.prod_sum]; exact Finset.prod_eq_one fun _ _ ↦ pSum1 _)
+
 private def repOut (P : RandomizedProtocol X Y Bool) (k : ℕ) (r₀ : Fin (2 * k + 1) → P.Pub)
     (tr : ∀ t : Fin ((2 * k + 1) * padR P.rounds), repΩ P k t) : Bool :=
   decide (k + 1 ≤ Finset.card (Finset.univ.filter fun i : Fin (2 * k + 1) ↦
@@ -883,10 +934,13 @@ theorem infoComplexity_eq_zero_of_half_le [Fintype X] [Fintype Y] [Nonempty X] [
 
 /-- Two-bit Boolean exclusive-or $\mathrm{XOR}(x, y) = x \oplus y$. -/
 @[expose] def bxor (xy : Bool × Bool) : Bool := xor xy.1 xy.2
+
 @[simp] theorem bxor_apply (xy : Bool × Bool) : bxor xy = xor xy.1 xy.2 := rfl
+
 private def unif4 : PMF (Bool × Bool) := PMF.ofFintype (fun _ : Bool × Bool ↦ (4 : ℝ≥0∞)⁻¹) (by
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_bool, nsmul_eq_mul]
   exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num))
+
 private lemma cEntP_bool_le_binEntropy {Ω : Type*} [Fintype Ω] (p : PMF Ω) (U V : Ω → Bool) :
     cEntP p U V ≤ Real.binEntropy (∑ w : Ω, if U w ≠ V w then (p w).toReal else 0) := by
   classical let E : Ω → Bool := fun w ↦ decide (U w ≠ V w)
@@ -922,6 +976,7 @@ private lemma cEntP_bool_le_binEntropy {Ω : Type*} [Fintype Ω] (p : PMF Ω) (U
       have hsum := pSum1R (p.map E); rw [Fintype.sum_bool] at hsum; linarith
     rw [pmfHD, Fintype.sum_bool, hpf, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, hpt]
   exact hmap.le.trans (hle.trans_eq hE)
+
 /-- Fano-type distributional information complexity lower bound for binary XOR under the uniform
 input distribution on $\mathrm{Bool} \times \mathrm{Bool}$. -/
 theorem distInfoComplexity_bxor_uniform_ge {δ : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ ≤ 1 / 2) :

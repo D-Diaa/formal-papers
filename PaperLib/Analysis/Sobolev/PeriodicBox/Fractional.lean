@@ -110,24 +110,31 @@ variable {d : ℕ} {L : Fin d → ℝ} {s t : ℝ}
 theorem IsZeroMean.real_smul (r : ℝ) {u : PeriodicBoxSobolev L s} (hu : IsZeroMean u) :
     IsZeroMean (r • u) := by
   simp only [isZeroMean_iff, real_smul_coeff] at hu ⊢; rw [hu, MulZeroClass.mul_zero]
+
 theorem isZeroMean_conj_iff (u : PeriodicBoxSobolev L s) :
     IsZeroMean (conj u) ↔ IsZeroMean u := by
   simp only [isZeroMean_iff, conj_coeff, neg_zero, map_eq_zero]
+
 theorem isZeroMean_inclusion_iff (h : t ≤ s) (u : PeriodicBoxSobolev L s) :
     IsZeroMean (inclusion h u) ↔ IsZeroMean u := by simp only [isZeroMean_iff, inclusion_coeff]
+
 theorem isZeroMean_negLaplacian (u : PeriodicBoxSobolev L (s + 2)) :
     IsZeroMean (negLaplacian L s u) := by simp [isZeroMean_iff]
+
 theorem isZeroMean_single_of_ne_zero {k : Fin d → ℤ} (hk : k ≠ 0) (c : ℂ) :
     IsZeroMean (single L s k c) := by simp [isZeroMean_iff, hk.symm]
 
 theorem isReal_conj_iff (u : PeriodicBoxSobolev L s) :
     IsReal (conj u) ↔ IsReal u := by
   simp only [isReal_def, conj_conj]; exact eq_comm
+
 theorem IsReal.conj {u : PeriodicBoxSobolev L s} (hu : IsReal u) :
     IsReal (conj u) := (isReal_conj_iff u).2 hu
+
 theorem isReal_inclusion_iff (h : t ≤ s) (u : PeriodicBoxSobolev L s) :
     IsReal (inclusion h u) ↔ IsReal u := by
   simp only [isReal_iff_coeff, inclusion_coeff]
+
 theorem IsReal.negLaplacian {u : PeriodicBoxSobolev L (s + 2)} (hu : IsReal u) :
     IsReal (negLaplacian L s u) := by
   rw [isReal_iff_coeff] at hu ⊢
@@ -175,31 +182,41 @@ theorem abs_realInner_le_norm_mul_norm (u v : PeriodicBoxSobolev L s) :
 
 @[simp] theorem realInner_zero_left (v : PeriodicBoxSobolev L s) : realInner 0 v = 0 := by
   simp [realInner_def]
+
 @[simp] theorem realInner_zero_right (u : PeriodicBoxSobolev L s) : realInner u 0 = 0 := by
   simp [realInner_def]
+
 theorem realInner_add_left (u₁ u₂ v : PeriodicBoxSobolev L s) :
     realInner (u₁ + u₂) v = realInner u₁ v + realInner u₂ v := by
   simp [realInner_def, inner_add_left]
+
 theorem realInner_add_right (u v₁ v₂ : PeriodicBoxSobolev L s) :
     realInner u (v₁ + v₂) = realInner u v₁ + realInner u v₂ := by
   simp [realInner_def, inner_add_right]
+
 theorem realInner_sub_left (u₁ u₂ v : PeriodicBoxSobolev L s) :
     realInner (u₁ - u₂) v = realInner u₁ v - realInner u₂ v := by
   simp [realInner_def, inner_sub_left]
+
 theorem realInner_sub_right (u v₁ v₂ : PeriodicBoxSobolev L s) :
     realInner u (v₁ - v₂) = realInner u v₁ - realInner u v₂ := by
   simp [realInner_def, inner_sub_right]
+
 @[simp] theorem realInner_neg_left (u v : PeriodicBoxSobolev L s) :
     realInner (-u) v = -realInner u v := by simp [realInner_def]
+
 @[simp] theorem realInner_neg_right (u v : PeriodicBoxSobolev L s) :
     realInner u (-v) = -realInner u v := by simp [realInner_def]
+
 theorem realInner_real_smul_left (r : ℝ) (u v : PeriodicBoxSobolev L s) :
     realInner (r • u) v = r * realInner u v := by
   rw [realInner_def, ← Complex.coe_smul, inner_smul_left, Complex.conj_ofReal,
     Complex.re_ofReal_mul, realInner_def]
+
 theorem realInner_real_smul_right (r : ℝ) (u v : PeriodicBoxSobolev L s) :
     realInner u (r • v) = r * realInner u v := by
   rw [realInner_def, ← Complex.coe_smul, inner_smul_right, Complex.re_ofReal_mul, realInner_def]
+
 theorem inner_eq_realInner_of_isReal {u v : PeriodicBoxSobolev L s}
     (hu : IsReal u) (hv : IsReal v) : ⟪u, v⟫_ℂ = (realInner u v : ℂ) :=
   inner_eq_re_of_isReal hu hv
@@ -228,8 +245,10 @@ variable {d : ℕ}
 def minFreq (L : Fin d → ℝ) : ℝ := 2 * Real.pi / maxLen L
 
 theorem minFreq_def (L : Fin d → ℝ) : minFreq L = 2 * Real.pi / maxLen L := by rfl
+
 theorem minFreq_nonneg (L : Fin d → ℝ) : 0 ≤ minFreq L :=
   div_nonneg (by positivity) (maxLen_nonneg L)
+
 theorem minFreq_pos (L : Fin d → ℝ) (hd : 0 < d) : 0 < minFreq L :=
   div_pos (by positivity) (maxLen_pos L hd)
 
@@ -269,21 +288,27 @@ def fracLaplacianWeight (L : Fin d → ℝ) (σ : ℝ) (k : Fin d → ℤ) : ℝ
 
 theorem fracLaplacianWeight_def (L : Fin d → ℝ) (σ : ℝ) (k : Fin d → ℤ) :
     fracLaplacianWeight L σ k = if k = 0 then 0 else (freqSq L k) ^ (σ / 2) := by rfl
+
 @[simp] theorem fracLaplacianWeight_zero (L : Fin d → ℝ) (σ : ℝ) :
     fracLaplacianWeight L σ 0 = 0 := by simp [fracLaplacianWeight_def]
+
 theorem fracLaplacianWeight_of_ne_zero (L : Fin d → ℝ) (σ : ℝ) {k : Fin d → ℤ} (hk : k ≠ 0) :
     fracLaplacianWeight L σ k = (freqSq L k) ^ (σ / 2) := by simp [fracLaplacianWeight_def, hk]
+
 @[simp] theorem fracLaplacianWeight_neg_right (L : Fin d → ℝ) (σ : ℝ) (k : Fin d → ℤ) :
     fracLaplacianWeight L σ (-k) = fracLaplacianWeight L σ k := by simp [fracLaplacianWeight_def]
+
 theorem fracLaplacianWeight_nonneg (L : Fin d → ℝ) (σ : ℝ) (k : Fin d → ℤ) :
     0 ≤ fracLaplacianWeight L σ k := by
   rw [fracLaplacianWeight_def]; split_ifs
   · exact le_rfl
   · exact Real.rpow_nonneg (freqSq_nonneg L k) _
+
 theorem fracLaplacianWeight_pos_of_ne_zero (L : Fin d → ℝ) (σ : ℝ) {k : Fin d → ℤ}
     (hk : k ≠ 0) : 0 < fracLaplacianWeight L σ k := by
   rw [fracLaplacianWeight_of_ne_zero L σ hk]
   exact Real.rpow_pos_of_pos (freqSq_pos_of_ne_zero L hk) _
+
 theorem fracLaplacianWeight_add (L : Fin d → ℝ) (σ₁ σ₂ : ℝ) (k : Fin d → ℤ) :
     fracLaplacianWeight L (σ₁ + σ₂) k =
       fracLaplacianWeight L σ₁ k * fracLaplacianWeight L σ₂ k := by
@@ -291,11 +316,13 @@ theorem fracLaplacianWeight_add (L : Fin d → ℝ) (σ₁ σ₂ : ℝ) (k : Fin
   · subst hk; simp
   · rw [fracLaplacianWeight_of_ne_zero L _ hk, fracLaplacianWeight_of_ne_zero L _ hk,
       fracLaplacianWeight_of_ne_zero L _ hk, add_div, Real.rpow_add (freqSq_pos_of_ne_zero L hk)]
+
 theorem fracLaplacianWeight_two (L : Fin d → ℝ) (k : Fin d → ℤ) :
     fracLaplacianWeight L 2 k = freqSq L k := by
   by_cases hk : k = 0
   · subst hk; simp
   · rw [fracLaplacianWeight_of_ne_zero L 2 hk, div_self two_ne_zero, Real.rpow_one]
+
 theorem fracLaplacianWeight_zero_left_of_ne_zero (L : Fin d → ℝ) {k : Fin d → ℤ}
     (hk : k ≠ 0) : fracLaplacianWeight L 0 k = 1 := by
   simp [fracLaplacianWeight_of_ne_zero L 0 hk]
@@ -307,10 +334,13 @@ def fracLaplacianConst (L : Fin d → ℝ) (σ : ℝ) : ℝ :=
 theorem fracLaplacianConst_def (L : Fin d → ℝ) (σ : ℝ) :
     fracLaplacianConst L σ =
       if 0 ≤ σ then 1 else (1 + (minFreq L ^ 2)⁻¹) ^ ((-σ) / 2) := by rfl
+
 theorem fracLaplacianConst_pos (L : Fin d → ℝ) (σ : ℝ) : 0 < fracLaplacianConst L σ := by
   rw [fracLaplacianConst_def]; split_ifs <;> positivity
+
 theorem fracLaplacianConst_nonneg (L : Fin d → ℝ) (σ : ℝ) : 0 ≤ fracLaplacianConst L σ :=
   (fracLaplacianConst_pos L σ).le
+
 theorem fracLaplacianConst_of_nonneg (L : Fin d → ℝ) {σ : ℝ} (hσ : 0 ≤ σ) :
     fracLaplacianConst L σ = 1 := by simp [fracLaplacianConst_def, hσ]
 
@@ -378,33 +408,42 @@ def fracLaplacian (L : Fin d → ℝ) (s σ : ℝ) :
 theorem fracLaplacian_def (L : Fin d → ℝ) (s σ : ℝ) (u : PeriodicBoxSobolev L s) :
     (fracLaplacian L s σ u).coeff =
       fun k ↦ (fracLaplacianWeight L σ k : ℂ) * u.coeff k := by rfl
+
 @[simp] theorem fracLaplacian_coeff (L : Fin d → ℝ) (s σ : ℝ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) :
     (fracLaplacian L s σ u).coeff k = (fracLaplacianWeight L σ k : ℂ) * u.coeff k := by rfl
+
 theorem norm_fracLaplacian_le (L : Fin d → ℝ) (s σ : ℝ) (u : PeriodicBoxSobolev L s) :
     ‖fracLaplacian L s σ u‖ ≤ fracLaplacianConst L σ * ‖u‖ :=
   norm_le_of_forall_coeff_le (fracLaplacianConst_nonneg L σ) (fracLaplacian_coeff_bound L s σ u)
+
 theorem norm_fracLaplacian_le_of_nonneg (L : Fin d → ℝ) (s : ℝ) {σ : ℝ} (hσ : 0 ≤ σ)
     (u : PeriodicBoxSobolev L s) : ‖fracLaplacian L s σ u‖ ≤ ‖u‖ := by
   simpa only [fracLaplacianConst_of_nonneg L hσ, one_mul] using norm_fracLaplacian_le L s σ u
+
 theorem fracLaplacian_conj (L : Fin d → ℝ) (s σ : ℝ) (u : PeriodicBoxSobolev L s) :
     fracLaplacian L s σ (conj u) = conj (fracLaplacian L s σ u) := by ext k; simp
+
 theorem isZeroMean_fracLaplacian (L : Fin d → ℝ) (s σ : ℝ)
     (u : PeriodicBoxSobolev L s) : IsZeroMean (fracLaplacian L s σ u) := by simp [isZeroMean_iff]
+
 theorem IsReal.fracLaplacian (L : Fin d → ℝ) (s σ : ℝ)
     {u : PeriodicBoxSobolev L s} (hu : IsReal u) :
     IsReal (fracLaplacian L s σ u) := by
   rw [isReal_def, ← fracLaplacian_conj, hu]
+
 theorem fracLaplacian_comm_inclusion (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (σ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion (sub_le_sub_right h σ) (fracLaplacian L s σ u) =
       fracLaplacian L t σ (inclusion h u) := by ext k; simp
+
 theorem fracLaplacian_comp (L : Fin d → ℝ) (s σ₁ σ₂ : ℝ) (u : PeriodicBoxSobolev L s) :
     inclusion (by linarith : s - (σ₁ + σ₂) ≤ s - σ₁ - σ₂)
         (fracLaplacian L (s - σ₁) σ₂ (fracLaplacian L s σ₁ u)) =
       fracLaplacian L s (σ₁ + σ₂) u := by
   ext k; simp only [inclusion_coeff, fracLaplacian_coeff, fracLaplacianWeight_add,
     Complex.ofReal_mul]; ring
+
 theorem fracLaplacian_zero_of_isZeroMean (L : Fin d → ℝ) (s : ℝ)
     {u : PeriodicBoxSobolev L s} (hu : IsZeroMean u) :
     inclusion (by linarith : s ≤ s - 0) (fracLaplacian L s 0 u) = u := by
@@ -437,51 +476,64 @@ theorem fracLaplacianL2_def (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ �
     (u : PeriodicBoxSobolev L s) :
     (fracLaplacianL2 L σ hσ u).coeff =
       fun k ↦ (fracLaplacianWeight L σ k : ℂ) * u.coeff k := by rfl
+
 @[simp] theorem fracLaplacianL2_coeff (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (fracLaplacianL2 L σ hσ u).coeff k = (fracLaplacianWeight L σ k : ℂ) * u.coeff k := by rfl
+
 theorem norm_fracLaplacianL2_le (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (u : PeriodicBoxSobolev L s) :
     ‖fracLaplacianL2 L σ hσ u‖ ≤ fracLaplacianConst L σ * ‖u‖ :=
   norm_le_of_forall_coeff_le (fracLaplacianConst_nonneg L σ)
     (fracLaplacianL2_coeff_bound L σ hσ u)
+
 theorem norm_fracLaplacianL2_le_of_nonneg (L : Fin d → ℝ) {s σ : ℝ} (h0 : 0 ≤ σ) (hσ : σ ≤ s)
     (u : PeriodicBoxSobolev L s) : ‖fracLaplacianL2 L σ hσ u‖ ≤ ‖u‖ := by
   simpa only [fracLaplacianConst_of_nonneg L h0, one_mul] using norm_fracLaplacianL2_le L σ hσ u
+
 theorem inclusion_fracLaplacian (L : Fin d → ℝ) {s σ : ℝ} (hσ : σ ≤ s)
     (u : PeriodicBoxSobolev L s) :
     inclusion (sub_nonneg.2 hσ) (fracLaplacian L s σ u) = fracLaplacianL2 L σ hσ u := by
   ext k; simp
+
 theorem fracLaplacianL2_conj (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (u : PeriodicBoxSobolev L s) :
     fracLaplacianL2 L σ hσ (conj u) = conj (fracLaplacianL2 L σ hσ u) := by ext k; simp
+
 theorem isZeroMean_fracLaplacianL2 (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (u : PeriodicBoxSobolev L s) : IsZeroMean (fracLaplacianL2 L σ hσ u) := by
   simp [isZeroMean_iff]
+
 theorem IsReal.fracLaplacianL2 (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     {u : PeriodicBoxSobolev L s} (hu : IsReal u) :
     IsReal (fracLaplacianL2 L σ hσ u) := by
   rw [isReal_def, ← fracLaplacianL2_conj, hu]
+
 theorem fracLaplacianL2_zero_of_isZeroMean (L : Fin d → ℝ) {s : ℝ} (h0 : 0 ≤ s)
     {u : PeriodicBoxSobolev L s} (hu : IsZeroMean u) :
     fracLaplacianL2 L 0 h0 u = inclusion h0 u := by
   ext k; by_cases hk : k = 0
   · subst hk; simp [(isZeroMean_iff u).1 hu]
   · simp [fracLaplacianWeight_zero_left_of_ne_zero L hk]
+
 theorem fracLaplacianL2_two_eq_inclusion_negLaplacian (L : Fin d → ℝ) {s : ℝ} (hs : 0 ≤ s)
     (u : PeriodicBoxSobolev L (s + 2)) :
     fracLaplacianL2 L 2 (by linarith) u = inclusion hs (negLaplacian L s u) := by
   ext k; simp [fracLaplacianWeight_two]
+
 theorem fracLaplacianL2_two_eq_negLaplacian (L : Fin d → ℝ) (u : PeriodicBoxSobolev L (0 + 2)) :
     fracLaplacianL2 L 2 (by norm_num) u = negLaplacian L 0 u := by
   ext k; simp [fracLaplacianWeight_two]
+
 theorem fracLaplacianL2_two_eq_negLaplacian_inclusion (L : Fin d → ℝ)
     (u : PeriodicBoxSobolev L 2) :
     fracLaplacianL2 L 2 le_rfl u = negLaplacian L 0 (inclusion (by norm_num) u) := by
   ext k; simp [fracLaplacianWeight_two]
+
 theorem fracLaplacianL2_comp_inclusion (L : Fin d → ℝ) {r s σ : ℝ} (h : r ≤ s) (hσ : σ ≤ r)
     (u : PeriodicBoxSobolev L s) :
     fracLaplacianL2 L σ hσ (inclusion h u) = fracLaplacianL2 L σ (hσ.trans h) u := by ext k; simp
+
 theorem fracLaplacianL2_comp_fracLaplacian (L : Fin d → ℝ) {s σ₁ σ₂ : ℝ}
     (h₂ : σ₂ ≤ s - σ₁) (u : PeriodicBoxSobolev L s) :
     fracLaplacianL2 L σ₂ h₂ (fracLaplacian L s σ₁ u) =
@@ -658,6 +710,7 @@ def spectralProj (L : Fin d → ℝ) (s κ : ℝ) :
 theorem spectralProj_def (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     (spectralProj L s κ u).coeff =
       fun k ↦ if 0 ≤ κ ∧ freqSq L k ≤ κ ^ 2 then u.coeff k else 0 := by rfl
+
 @[simp] theorem spectralProj_coeff (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) :
     (spectralProj L s κ u).coeff k =
@@ -671,6 +724,7 @@ def spectralProjCompl (L : Fin d → ℝ) (s κ : ℝ) :
 theorem spectralProjCompl_def (L : Fin d → ℝ) (s κ : ℝ) :
     spectralProjCompl L s κ =
       ContinuousLinearMap.id ℂ (PeriodicBoxSobolev L s) - spectralProj L s κ := by rfl
+
 @[simp] theorem spectralProjCompl_coeff (L : Fin d → ℝ) (s κ : ℝ)
     (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (spectralProjCompl L s κ u).coeff k =
@@ -685,6 +739,7 @@ def spectralBand (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ) :
 
 theorem spectralBand_def (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ) :
     spectralBand L s κ₁ κ₂ = spectralProj L s κ₂ - spectralProj L s κ₁ := by rfl
+
 @[simp] theorem spectralBand_coeff (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ)
     (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (spectralBand L s κ₁ κ₂ u).coeff k =
@@ -692,6 +747,7 @@ theorem spectralBand_def (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ) :
         (if 0 ≤ κ₁ ∧ freqSq L k ≤ κ₁ ^ 2 then u.coeff k else 0) := by
   change (spectralProj L s κ₂ u).coeff k - (spectralProj L s κ₁ u).coeff k = _
   simp only [spectralProj_coeff]
+
 theorem spectralBand_coeff_of_le (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ} (h1 : 0 ≤ κ₁)
     (h12 : κ₁ ≤ κ₂) (u : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (spectralBand L s κ₁ κ₂ u).coeff k =
@@ -708,12 +764,15 @@ theorem spectralBand_coeff_of_le (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : �
 @[simp] theorem spectralProj_idem (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ (spectralProj L s κ u) = spectralProj L s κ u := by
   ext k; simp only [spectralProj_coeff]; split_ifs <;> rfl
+
 @[simp] theorem spectralProjCompl_idem (L : Fin d → ℝ) (s κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     spectralProjCompl L s κ (spectralProjCompl L s κ u) = spectralProjCompl L s κ u := by
   ext k; simp only [spectralProjCompl_coeff]; split_ifs <;> rfl
+
 theorem spectralProj_of_neg (L : Fin d → ℝ) (s : ℝ) {κ : ℝ} (hκ : κ < 0)
     (u : PeriodicBoxSobolev L s) : spectralProj L s κ u = 0 := by ext k; simp [not_le.2 hκ]
+
 theorem spectralProj_comp_of_le (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ} (h : κ₁ ≤ κ₂)
     (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ₁ (spectralProj L s κ₂ u) = spectralProj L s κ₁ u := by
@@ -723,6 +782,7 @@ theorem spectralProj_comp_of_le (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ
       ⟨h1.1.trans h, h1.2.trans (pow_le_pow_left₀ h1.1 h 2)⟩
     simp [h1, h2]
   · simp [h1]
+
 theorem spectralProj_comp_of_ge (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ} (h : κ₁ ≤ κ₂)
     (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ₂ (spectralProj L s κ₁ u) = spectralProj L s κ₁ u := by
@@ -732,35 +792,44 @@ theorem spectralProj_comp_of_ge (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ
       ⟨h1.1.trans h, h1.2.trans (pow_le_pow_left₀ h1.1 h 2)⟩
     simp [h1, h2]
   · simp [h1]
+
 theorem spectralBand_idem (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ} (h : κ₁ ≤ κ₂)
     (u : PeriodicBoxSobolev L s) :
     spectralBand L s κ₁ κ₂ (spectralBand L s κ₁ κ₂ u) = spectralBand L s κ₁ κ₂ u := by
   simp only [spectralBand_def, FunLike.coe_sub, Pi.sub_apply, map_sub,
     spectralProj_idem, spectralProj_comp_of_le L s h, spectralProj_comp_of_ge L s h]
   abel
+
 theorem spectralProj_add_compl (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ u + spectralProjCompl L s κ u = u := by
   ext k; simp only [add_coeff, spectralProj_coeff, spectralProjCompl_coeff]; split_ifs <;> simp
+
 @[simp] theorem spectralProj_comp_compl (L : Fin d → ℝ) (s κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ (spectralProjCompl L s κ u) = 0 := by
   ext k; simp only [spectralProj_coeff, spectralProjCompl_coeff, zero_coeff]; split_ifs <;> rfl
+
 @[simp] theorem spectralProjCompl_comp_proj (L : Fin d → ℝ) (s κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     spectralProjCompl L s κ (spectralProj L s κ u) = 0 := by
   ext k; simp only [spectralProjCompl_coeff, spectralProj_coeff, zero_coeff]; split_ifs <;> rfl
+
 theorem isZeroMean_spectralProjCompl (L : Fin d → ℝ) (s : ℝ) {κ : ℝ} (hκ : 0 ≤ κ)
     (u : PeriodicBoxSobolev L s) : IsZeroMean (spectralProjCompl L s κ u) := by
   simp [isZeroMean_iff, hκ, sq_nonneg κ]
+
 theorem isZeroMean_spectralBand (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ} (hκ₁ : 0 ≤ κ₁)
     (hκ₂ : 0 ≤ κ₂) (u : PeriodicBoxSobolev L s) : IsZeroMean (spectralBand L s κ₁ κ₂ u) := by
   simp [isZeroMean_iff, hκ₁, hκ₂, sq_nonneg κ₁, sq_nonneg κ₂]
+
 theorem IsZeroMean.spectralProj (L : Fin d → ℝ) (s κ : ℝ) {u : PeriodicBoxSobolev L s}
     (hu : IsZeroMean u) : IsZeroMean (spectralProj L s κ u) := by
   simp [isZeroMean_iff, (isZeroMean_iff u).1 hu]
+
 theorem IsZeroMean.spectralProjCompl (L : Fin d → ℝ) (s κ : ℝ)
     {u : PeriodicBoxSobolev L s} (hu : IsZeroMean u) :
     IsZeroMean (spectralProjCompl L s κ u) := by simp [isZeroMean_iff, (isZeroMean_iff u).1 hu]
+
 theorem IsZeroMean.spectralBand (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ)
     {u : PeriodicBoxSobolev L s} (hu : IsZeroMean u) :
     IsZeroMean (spectralBand L s κ₁ κ₂ u) := by simp [isZeroMean_iff, (isZeroMean_iff u).1 hu]
@@ -770,29 +839,35 @@ theorem inner_spectralProj_left (L : Fin d → ℝ) (s κ : ℝ) (u v : Periodic
   refine (hasSum_inner (spectralProj L s κ u) v).unique ?_
   convert hasSum_inner u (spectralProj L s κ v) using 2 with k
   simp only [spectralProj_coeff]; split_ifs <;> simp
+
 theorem inner_spectralProjCompl_left (L : Fin d → ℝ) (s κ : ℝ)
     (u v : PeriodicBoxSobolev L s) :
     ⟪spectralProjCompl L s κ u, v⟫_ℂ = ⟪u, spectralProjCompl L s κ v⟫_ℂ := by
   simp only [spectralProjCompl_def, FunLike.coe_sub, Pi.sub_apply,
     ContinuousLinearMap.coe_id', id_eq, inner_sub_left, inner_sub_right, inner_spectralProj_left]
+
 theorem inner_spectralProj_spectralProjCompl (L : Fin d → ℝ) (s κ : ℝ)
     (u v : PeriodicBoxSobolev L s) :
     ⟪spectralProj L s κ u, spectralProjCompl L s κ v⟫_ℂ = 0 := by
   rw [inner_spectralProj_left, spectralProj_comp_compl, inner_zero_right]
+
 theorem realInner_spectralProj_spectralProjCompl (L : Fin d → ℝ) (s κ : ℝ)
     (u v : PeriodicBoxSobolev L s) :
     realInner (spectralProj L s κ u) (spectralProjCompl L s κ v) = 0 := by
   rw [realInner_def, inner_spectralProj_spectralProjCompl, Complex.zero_re]
+
 theorem norm_sq_eq_norm_spectralProj_sq_add (L : Fin d → ℝ) (s κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     ‖u‖ ^ 2 = ‖spectralProj L s κ u‖ ^ 2 + ‖spectralProjCompl L s κ u‖ ^ 2 := by
   conv_lhs => rw [← spectralProj_add_compl L s κ u]
   rw [@norm_add_sq ℂ, inner_spectralProj_spectralProjCompl, map_zero, MulZeroClass.mul_zero,
     add_zero]
+
 theorem norm_spectralProj_le (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     ‖spectralProj L s κ u‖ ≤ ‖u‖ :=
   (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 <| by
     rw [norm_sq_eq_norm_spectralProj_sq_add L s κ u]; exact le_add_of_nonneg_right (sq_nonneg _)
+
 theorem norm_spectralProjCompl_le (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     ‖spectralProjCompl L s κ u‖ ≤ ‖u‖ :=
   (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 <| by
@@ -801,57 +876,71 @@ theorem norm_spectralProjCompl_le (L : Fin d → ℝ) (s κ : ℝ) (u : Periodic
 theorem spectralProj_conj (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ (conj u) = conj (spectralProj L s κ u) := by
   ext k; simp only [spectralProj_coeff, conj_coeff, freqSq_neg]; split_ifs <;> simp
+
 theorem spectralProjCompl_conj (L : Fin d → ℝ) (s κ : ℝ) (u : PeriodicBoxSobolev L s) :
     spectralProjCompl L s κ (conj u) = conj (spectralProjCompl L s κ u) := by
   ext k; simp only [spectralProjCompl_coeff, conj_coeff, freqSq_neg]; split_ifs <;> simp
+
 theorem spectralBand_conj (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ) (u : PeriodicBoxSobolev L s) :
     spectralBand L s κ₁ κ₂ (conj u) = conj (spectralBand L s κ₁ κ₂ u) := by
   ext k; simp only [spectralBand_coeff, conj_coeff, freqSq_neg]; split_ifs <;> simp
+
 theorem IsReal.spectralProj (L : Fin d → ℝ) (s κ : ℝ) {u : PeriodicBoxSobolev L s}
     (hu : IsReal u) : IsReal (spectralProj L s κ u) := by
   rw [isReal_def, ← spectralProj_conj, hu]
+
 theorem IsReal.spectralProjCompl (L : Fin d → ℝ) (s κ : ℝ) {u : PeriodicBoxSobolev L s}
     (hu : IsReal u) : IsReal (spectralProjCompl L s κ u) := by
   rw [isReal_def, ← spectralProjCompl_conj, hu]
+
 theorem IsReal.spectralBand (L : Fin d → ℝ) (s κ₁ κ₂ : ℝ) {u : PeriodicBoxSobolev L s}
     (hu : IsReal u) : IsReal (spectralBand L s κ₁ κ₂ u) := by
   rw [isReal_def, ← spectralBand_conj, hu]
+
 theorem spectralProj_comm_inclusion (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (spectralProj L s κ u) = spectralProj L t κ (inclusion h u) := by ext k; simp
+
 theorem spectralProjCompl_comm_inclusion (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (spectralProjCompl L s κ u) = spectralProjCompl L t κ (inclusion h u) := by
   ext k; simp
+
 theorem spectralBand_comm_inclusion (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (κ₁ κ₂ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (spectralBand L s κ₁ κ₂ u) = spectralBand L t κ₁ κ₂ (inclusion h u) := by
   ext k; simp
+
 theorem spectralProj_comm_fracLaplacian (L : Fin d → ℝ) (s σ κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     fracLaplacian L s σ (spectralProj L s κ u) =
       spectralProj L (s - σ) κ (fracLaplacian L s σ u) := by
   ext k; simp only [fracLaplacian_coeff, spectralProj_coeff]; split_ifs <;> simp
+
 theorem spectralProjCompl_comm_fracLaplacian (L : Fin d → ℝ) (s σ κ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     fracLaplacian L s σ (spectralProjCompl L s κ u) =
       spectralProjCompl L (s - σ) κ (fracLaplacian L s σ u) := by
   ext k; simp only [fracLaplacian_coeff, spectralProjCompl_coeff]; split_ifs <;> simp
+
 theorem spectralBand_comm_fracLaplacian (L : Fin d → ℝ) (s σ κ₁ κ₂ : ℝ)
     (u : PeriodicBoxSobolev L s) :
     fracLaplacian L s σ (spectralBand L s κ₁ κ₂ u) =
       spectralBand L (s - σ) κ₁ κ₂ (fracLaplacian L s σ u) := by
   ext k; simp only [fracLaplacian_coeff, spectralBand_coeff]; split_ifs <;> simp
+
 theorem spectralProj_comm_fracLaplacianL2 (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (κ : ℝ) (u : PeriodicBoxSobolev L s) :
     fracLaplacianL2 L σ hσ (spectralProj L s κ u) =
       spectralProj L 0 κ (fracLaplacianL2 L σ hσ u) := by
   ext k; simp only [fracLaplacianL2_coeff, spectralProj_coeff]; split_ifs <;> simp
+
 theorem spectralProjCompl_comm_fracLaplacianL2 (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (κ : ℝ) (u : PeriodicBoxSobolev L s) :
     fracLaplacianL2 L σ hσ (spectralProjCompl L s κ u) =
       spectralProjCompl L 0 κ (fracLaplacianL2 L σ hσ u) := by
   ext k; simp only [fracLaplacianL2_coeff, spectralProjCompl_coeff]; split_ifs <;> simp
+
 theorem spectralBand_comm_fracLaplacianL2 (L : Fin d → ℝ) {s : ℝ} (σ : ℝ) (hσ : σ ≤ s)
     (κ₁ κ₂ : ℝ) (u : PeriodicBoxSobolev L s) :
     fracLaplacianL2 L σ hσ (spectralBand L s κ₁ κ₂ u) =
@@ -864,22 +953,26 @@ theorem spectralProj_eq_self_of_coeff_eq_zero (L : Fin d → ℝ) (s κ : ℝ)
   ext k; rw [spectralProj_coeff]; split_ifs with h
   · rfl
   · exact (hu k h).symm
+
 theorem spectralProj_eq_zero_of_coeff_eq_zero (L : Fin d → ℝ) (s κ : ℝ)
     {u : PeriodicBoxSobolev L s} (hu : ∀ k, 0 ≤ κ → freqSq L k ≤ κ ^ 2 → u.coeff k = 0) :
     spectralProj L s κ u = 0 := by
   ext k; rw [spectralProj_coeff, zero_coeff]; split_ifs with h
   · exact hu k h.1 h.2
   · rfl
+
 theorem spectralProj_spectralBand_eq_zero (L : Fin d → ℝ) (s : ℝ) {κ κ₁ κ₂ : ℝ}
     (h1 : κ ≤ κ₁) (h2 : κ ≤ κ₂) (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ (spectralBand L s κ₁ κ₂ u) = 0 := by
   simp only [spectralBand_def, FunLike.coe_sub, Pi.sub_apply, map_sub,
     spectralProj_comp_of_le L s h2, spectralProj_comp_of_le L s h1, sub_self]
+
 theorem spectralProj_spectralBand_eq_self (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ}
     (h12 : κ₁ ≤ κ₂) (u : PeriodicBoxSobolev L s) :
     spectralProj L s κ₂ (spectralBand L s κ₁ κ₂ u) = spectralBand L s κ₁ κ₂ u := by
   simp only [spectralBand_def, FunLike.coe_sub, Pi.sub_apply, map_sub,
     spectralProj_idem, spectralProj_comp_of_ge L s h12]
+
 theorem spectralProjCompl_spectralBand_eq_self (L : Fin d → ℝ) (s : ℝ) {κ₁ κ₂ : ℝ}
     (h12 : κ₁ ≤ κ₂) (u : PeriodicBoxSobolev L s) :
     spectralProjCompl L s κ₁ (spectralBand L s κ₁ κ₂ u) = spectralBand L s κ₁ κ₂ u := by

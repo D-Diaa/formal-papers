@@ -48,6 +48,7 @@ open scoped Topology ENNReal Polynomial
 namespace PaperLib.ParabolicBiangle
 
 private abbrev JB := jacobiBetaConst
+
 private abbrev GW := gegenbauerWeightConst
 
 /-! ### Section 1: Symmetric Jacobi product integral against `parabolicPolarMeasure2` -/

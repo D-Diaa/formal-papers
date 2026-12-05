@@ -91,15 +91,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local instance instManifoldZeroAddOne_wph : IsManifold I (0 + 1) M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instManifoldOneAddOne_wph : IsManifold I (1 + 1) M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instManifoldTwo_wph : IsManifold I 2 M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instManifoldAddOne_wph : IsManifold I ((∞ : ℕ∞ω) + 1) M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiemOne_wph :
     IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiemZero_wph :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := (∞ : ℕ∞ω))
@@ -1176,24 +1181,31 @@ open Metric
 /-- Borel measurable space on `ℝ²` for local negative witnesses. -/
 local instance instMeasurableSpaceEuclideanTwo : MeasurableSpace (EuclideanSpace ℝ (Fin 2)) :=
   borel (EuclideanSpace ℝ (Fin 2))
+
 local instance : BorelSpace (EuclideanSpace ℝ (Fin 2)) := ⟨rfl⟩
+
 /-- Euclidean Riemannian bundle structure on `ℝ²` for local negative witnesses. -/
 local instance instRiemannianBundleEuclideanTwo :
     RiemannianBundle (fun x : EuclideanSpace ℝ (Fin 2) ↦
       TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=
   ⟨(riemannianMetricVectorSpace (EuclideanSpace ℝ (Fin 2))).toRiemannianMetric⟩
+
 local instance :
     IsContMDiffRiemannianBundle 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ (EuclideanSpace ℝ (Fin 2))
       (fun x : EuclideanSpace ℝ (Fin 2) ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=
   IsContMDiffRiemannianBundle.of_le (n := ω) le_top
+
 local instance : IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 1 (EuclideanSpace ℝ (Fin 2)) :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance : IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 2 (EuclideanSpace ℝ (Fin 2)) :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance :
     IsContMDiffRiemannianBundle 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) 1 (EuclideanSpace ℝ (Fin 2))
       (fun x : EuclideanSpace ℝ (Fin 2) ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=
   IsContMDiffRiemannianBundle.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance :
     IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin 2))
       (fun x : EuclideanSpace ℝ (Fin 2) ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=

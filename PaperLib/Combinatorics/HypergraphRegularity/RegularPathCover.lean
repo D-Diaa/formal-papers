@@ -22,6 +22,7 @@ private lemma l1 {V : Type*} [Fintype V] [DecidableEq V]
  rw [h1, card_biUnion]
  intro A hA B hB hAB
  exact (P.disjoint hA hB hAB).mono (filter_subset _ _) (filter_subset _ _)
+
 private lemma l2 {V : Type*} [Fintype V] [DecidableEq V]
   (P : Finpartition (univ : Finset V)) {ε d η₁ : ℝ} {m : ℕ}
   (hR : 0 < d) (hE : d ≤ η₁ / 16) (hr : Real.sqrt ε ≤ η₁ / 80)
@@ -138,6 +139,7 @@ private lemma l2 {V : Type*} [Fintype V] [DecidableEq V]
   linarith [le_of_mul_le_mul_right h4 (by positivity : (0 : ℝ) < (m : ℝ) + 1)]
  rw [← hc]
  nlinarith
+
 private lemma l3 {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) [DecidableRel D.Adj] (P : Finpartition (univ : Finset V))
   {ε d η₁ τ₁ ν₁ : ℝ} {m : ℕ}
@@ -438,6 +440,7 @@ private lemma l3 {V : Type*} [Fintype V] [DecidableEq V]
      linarith [hz, hE, hO, h11]
     have h22 : 0 < ν₁ * (n : ℝ) := mul_pos hb h9
     linarith [show (ν₁ / 16 + ν₁ / 8 + ν₁ / 4) * (n : ℝ) = (7 / 16) * (ν₁ * (n : ℝ)) by ring]
+
 private lemma l4 {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) [DecidableRel D.Adj] (P : Finpartition (univ : Finset V))
   {ε d δ_cov : ℝ} {m : ℕ}
@@ -598,6 +601,7 @@ private lemma l4 {V : Type*} [Fintype V] [DecidableEq V]
    hV.trans (mul_le_mul_of_nonneg_right (by linarith [hJ]) (Nat.cast_nonneg _))
   linarith [show (1 - 5 * ε / d) * (#(P_good.biUnion id) : ℝ) =
    (#(P_good.biUnion id) : ℝ) - (5 * ε / d) * (#(P_good.biUnion id) : ℝ) by ring]
+
 theorem exists_almost_spanning_dirPath_cover {η₁ τ₁ ν₁ δ_cov : ℝ}
   (hν₁ : 0 < ν₁) (hντ : ν₁ ≤ τ₁) (hτη : 16 * τ₁ ≤ η₁) (hη1 : η₁ ≤ 1)
   (hδ0 : 0 < δ_cov) (hδ1 : δ_cov ≤ 1) :

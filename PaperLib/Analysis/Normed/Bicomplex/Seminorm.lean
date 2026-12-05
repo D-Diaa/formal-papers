@@ -296,6 +296,7 @@ instance : Add (HyperbolicSeminorm X) :=
     (fun x y ↦ (add_le_add (p.map_add_le x y) (q.map_add_le x y)).trans_eq (by ring))⟩
 
 @[simp] lemma zero_apply (x : X) : (0 : HyperbolicSeminorm X) x = 0 := by rfl
+
 @[simp] lemma add_apply (p q : HyperbolicSeminorm X) (x : X) : (p + q) x = p x + q x := by rfl
 
 /-- Pullback of a hyperbolic seminorm along a `Bicomplex ℝ`-linear map $T : X \to Y$. -/
@@ -412,6 +413,7 @@ def hnorm₂ (x : X) : ℝ :=
   SplitComplex.idempMinus (hnorm x)
 
 lemma hnorm₁_def (x : X) : hnorm₁ x = SplitComplex.idempPlus (hnorm x) := by rfl
+
 lemma hnorm₂_def (x : X) : hnorm₂ x = SplitComplex.idempMinus (hnorm x) := by rfl
 
 @[simp] lemma hnormSeminorm_idempPlus (x : X) :
@@ -421,9 +423,13 @@ lemma hnorm₂_def (x : X) : hnorm₂ x = SplitComplex.idempMinus (hnorm x) := b
     (hnormSeminorm X).idempMinus x = hnorm₂ x := by rfl
 
 @[simp] theorem hnorm_nonneg (x : X) : 0 ≤ hnorm x := (hnormSeminorm X).apply_nonneg x
+
 @[simp] theorem hnorm_zero : hnorm (0 : X) = 0 := (hnormSeminorm X).map_zero
+
 @[simp] theorem hnorm_neg (x : X) : hnorm (-x) = hnorm x := (hnormSeminorm X).map_neg x
+
 @[simp] theorem hnorm₁_nonneg (x : X) : 0 ≤ hnorm₁ x := (hnormSeminorm X).idempPlus_nonneg x
+
 @[simp] theorem hnorm₂_nonneg (x : X) : 0 ≤ hnorm₂ x := (hnormSeminorm X).idempMinus_nonneg x
 
 @[simp]

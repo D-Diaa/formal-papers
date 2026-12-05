@@ -57,12 +57,16 @@ isometry when it preserves `polyVecWeight` on every codeword. -/
 /-- Definitional unfolding of `IsConvIsometry`. -/
 theorem isConvIsometry_def (φ : C₁ ≃ₗ[F[X]] C₂) : IsConvIsometry φ ↔
     ∀ c : C₁, polyVecWeight (φ c : Fin n → F[X]) = polyVecWeight (c : Fin n → F[X]) := Iff.rfl
+
 theorem IsConvIsometry.weight_eq {φ : C₁ ≃ₗ[F[X]] C₂} (hφ : IsConvIsometry φ) (c : C₁) :
     polyVecWeight (φ c : Fin n → F[X]) = polyVecWeight (c : Fin n → F[X]) := hφ c
+
 theorem IsConvIsometry.refl (C : Submodule F[X] (Fin n → F[X])) :
     IsConvIsometry (LinearEquiv.refl F[X] C) := fun _ ↦ rfl
+
 theorem IsConvIsometry.symm {φ : C₁ ≃ₗ[F[X]] C₂} (hφ : IsConvIsometry φ) : IsConvIsometry φ.symm :=
   fun c ↦ by have h := hφ (φ.symm c); rw [LinearEquiv.apply_symm_apply] at h; exact h.symm
+
 theorem IsConvIsometry.trans {φ : C₁ ≃ₗ[F[X]] C₂} {ψ : C₂ ≃ₗ[F[X]] C₃}
     (hφ : IsConvIsometry φ) (hψ : IsConvIsometry ψ) : IsConvIsometry (φ.trans ψ) :=
   fun c ↦ (hψ (φ c)).trans (hφ c)
@@ -77,16 +81,21 @@ isometry when it is an isometry and preserves `polyVecDegree` on every codeword.
 theorem isConvStrongIsometry_def (φ : C₁ ≃ₗ[F[X]] C₂) : IsConvStrongIsometry φ ↔
     IsConvIsometry φ ∧
       ∀ c : C₁, polyVecDegree (φ c : Fin n → F[X]) = polyVecDegree (c : Fin n → F[X]) := Iff.rfl
+
 theorem IsConvStrongIsometry.isConvIsometry {φ : C₁ ≃ₗ[F[X]] C₂}
     (hφ : IsConvStrongIsometry φ) : IsConvIsometry φ := hφ.1
+
 theorem IsConvStrongIsometry.degree_eq {φ : C₁ ≃ₗ[F[X]] C₂}
     (hφ : IsConvStrongIsometry φ) (c : C₁) :
     polyVecDegree (φ c : Fin n → F[X]) = polyVecDegree (c : Fin n → F[X]) := hφ.2 c
+
 theorem IsConvStrongIsometry.refl (C : Submodule F[X] (Fin n → F[X])) :
     IsConvStrongIsometry (LinearEquiv.refl F[X] C) := ⟨IsConvIsometry.refl C, fun _ ↦ rfl⟩
+
 theorem IsConvStrongIsometry.symm {φ : C₁ ≃ₗ[F[X]] C₂} (hφ : IsConvStrongIsometry φ) :
     IsConvStrongIsometry φ.symm := ⟨hφ.1.symm, fun c ↦ by
   have h := hφ.2 (φ.symm c); rw [LinearEquiv.apply_symm_apply] at h; exact h.symm⟩
+
 theorem IsConvStrongIsometry.trans {φ : C₁ ≃ₗ[F[X]] C₂} {ψ : C₂ ≃ₗ[F[X]] C₃}
     (hφ : IsConvStrongIsometry φ) (hψ : IsConvStrongIsometry ψ) :
     IsConvStrongIsometry (φ.trans ψ) := ⟨hφ.1.trans hψ.1, fun c ↦ (hψ.2 (φ c)).trans (hφ.2 c)⟩
@@ -234,23 +243,30 @@ private lemma coeff_sum_range_succ_C_mul_X_pow {F : Type*} [Semiring F] (m : ℕ
   · exact Finset.sum_eq_zero fun k hk ↦ by
       have hku : k ≠ u := fun h ↦ hu (h ▸ Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
       simp [hku.symm]
+
 private def truncPoly {F : Type*} [Semiring F] (s : ℕ) (p : F[X]) : F[X] :=
   ∑ k ∈ Finset.range (s + 1), Polynomial.C (p.coeff k) * Polynomial.X ^ k
+
 private lemma coeff_truncPoly {F : Type*} [Semiring F] (s : ℕ) (p : F[X]) (u : ℕ) :
     (truncPoly s p).coeff u = if u ≤ s then p.coeff u else 0 :=
   coeff_sum_range_succ_C_mul_X_pow s (fun k ↦ p.coeff k) u
+
 private def truncVec {F : Type*} [Semiring F] {k : ℕ} (s : ℕ) (q : Fin k → F[X]) :
     Fin k → F[X] := fun i ↦ truncPoly s (q i)
+
 private lemma truncVec_eq_self_of_natDegree_le {F : Type*} [Semiring F] {k s : ℕ}
     {q : Fin k → F[X]} (hq : polyVecNatDegree q ≤ s) : truncVec s q = q := by
   ext i u; rw [truncVec, coeff_truncPoly]; split_ifs with hu; · rfl
   · exact (coeff_eq_zero_of_natDegree_lt
       (lt_of_le_of_lt ((natDegree_le_polyVecNatDegree q i).trans hq) (not_le.mp hu))).symm
+
 private def revPoly {F : Type*} [Semiring F] (m : ℕ) (p : F[X]) : F[X] :=
   ∑ r ∈ Finset.range (m + 1), Polynomial.C (p.coeff (m - r)) * Polynomial.X ^ r
+
 private lemma coeff_revPoly {F : Type*} [Semiring F] (m : ℕ) (p : F[X]) (r : ℕ) :
     (revPoly m p).coeff r = if r ≤ m then p.coeff (m - r) else 0 :=
   coeff_sum_range_succ_C_mul_X_pow m (fun r ↦ p.coeff (m - r)) r
+
 private lemma revPoly_C_mul {F : Type*} [CommSemiring F] (m : ℕ) (c : F) (p : F[X]) :
     revPoly m (Polynomial.C c * p) = Polynomial.C c * revPoly m p := by
   ext r; rw [coeff_revPoly]; simp only [coeff_C_mul]; rw [coeff_revPoly]; split_ifs <;> simp
@@ -278,6 +294,7 @@ private lemma poly_shift_of_X_pow_eq {F : Type*} [Field F] {a₁ a₂ : ℕ} {c 
 
 private def msgPoly {F : Type*} [Semiring F] {k : ℕ} (d : ℕ) (u : (Fin k × Fin (d + 1)) → F) :
     Fin k → F[X] := fun i ↦ ∑ s : Fin (d + 1), Polynomial.C (u (i, s)) * Polynomial.X ^ (s : ℕ)
+
 private lemma msgPoly_single {F : Type*} [Semiring F] {k : ℕ} (d : ℕ) (i : Fin k)
     (s : Fin (d + 1)) :
     msgPoly d (Pi.single (i, s) (1 : F)) = Pi.single i (Polynomial.X ^ (s : ℕ)) := by
@@ -289,6 +306,7 @@ private lemma msgPoly_single {F : Type*} [Semiring F] {k : ℕ} (d : ℕ) (i : F
     · intro hs; exact absurd (Finset.mem_univ s) hs
   · simp only [msgPoly, Pi.single_eq_of_ne hi]; exact Finset.sum_eq_zero fun s' _ ↦ by
       rw [Pi.single_eq_of_ne (fun h ↦ hi (Prod.ext_iff.mp h).1), Polynomial.C.map_zero, zero_mul]
+
 private def evalSlice {F : Type*} [CommSemiring F] (k n d : ℕ) (G : Matrix (Fin k) (Fin n) F[X]) :
     ((Fin k × Fin (d + 1)) → F) →ₗ[F] (Fin n × Fin (2 * d + 1) → F) where
   toFun u p := ((msgPoly d u ᵥ* G) p.1).coeff (p.2 : ℕ)
@@ -300,6 +318,7 @@ private def evalSlice {F : Type*} [CommSemiring F] (k n d : ℕ) (G : Matrix (Fi
     have hsmul : msgPoly d (r • u) = Polynomial.C r • msgPoly d u := by
       ext i; simp [msgPoly, Finset.mul_sum, mul_assoc]
     ext p; simp [hsmul, smul_vecMul, smul_eq_mul, coeff_C_mul]
+
 private lemma hammingNorm_evalSlice_eq_polyVecWeight {F : Type*} [CommSemiring F] [DecidableEq F]
     {k n d : ℕ} {G : Matrix (Fin k) (Fin n) F[X]} (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     (u : (Fin k × Fin (d + 1)) → F) :
@@ -319,16 +338,19 @@ private lemma hammingNorm_evalSlice_eq_polyVecWeight {F : Type*} [CommSemiring F
   rw [Finset.sum_comm, Fin.sum_univ_eq_sum_range (f := fun j ↦
     ∑ x : Fin n, if (w x).coeff j ≠ 0 then 1 else 0)]
   refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [hammingNorm, Finset.card_filter]; rfl
+
 private def dualPoly {F : Type*} [Semiring F] (k n d : ℕ) (G : Matrix (Fin k) (Fin n) F[X])
     (p : Fin n × Fin (2 * d + 1)) : Fin k → F[X] :=
   fun i ↦ ∑ s ∈ Finset.range (d + 1),
     Polynomial.C (if s ≤ (p.2 : ℕ) then (G i p.1).coeff ((p.2 : ℕ) - s) else 0) * Polynomial.X ^ s
+
 private lemma coeff_dualPoly {F : Type*} [Semiring F] (k n d : ℕ)
     (G : Matrix (Fin k) (Fin n) F[X]) (p : Fin n × Fin (2 * d + 1)) (i : Fin k) (s : ℕ) :
     (dualPoly k n d G p i).coeff s =
       if s ≤ d ∧ s ≤ (p.2 : ℕ) then (G i p.1).coeff ((p.2 : ℕ) - s) else 0 := by
   rw [dualPoly, coeff_sum_range_succ_C_mul_X_pow]
   by_cases h1 : s ≤ d <;> by_cases h2 : s ≤ (p.2 : ℕ) <;> simp [h1, h2]
+
 private lemma dualPoly_perm_eq_of_monomialEquiv {F : Type*} [Field F] {k n d : ℕ}
     (G₁ G₂ : Matrix (Fin k) (Fin n) F[X])
     (α : (Fin n × Fin (2 * d + 1)) → Fˣ) (π : Equiv.Perm (Fin n × Fin (2 * d + 1)))
@@ -351,29 +373,36 @@ private lemma dualPoly_perm_eq_of_monomialEquiv {F : Type*} [Field F] {k n d : �
 
 private abbrev colNonzero {F : Type*} [Semiring F] {k n : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (ℓ : Fin n) : Prop := ∃ i : Fin k, G i ℓ ≠ 0
+
 private def colDegSet {F : Type*} [Semiring F] [DecidableEq F] {k n : ℕ} (d : ℕ)
     (G : Matrix (Fin k) (Fin n) F[X]) (ℓ : Fin n) : Finset ℕ :=
   (Finset.range (d + 1)).filter fun t ↦ ∃ i : Fin k, (G i ℓ).coeff t ≠ 0
+
 private lemma colDegSet_nonempty {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     {G : Matrix (Fin k) (Fin n) F[X]} (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) : (colDegSet d G ℓ).Nonempty :=
   let ⟨i, hi⟩ := h; ⟨(G i ℓ).natDegree, Finset.mem_filter.mpr
     ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hG i ℓ)), ⟨i, leadingCoeff_ne_zero.mpr hi⟩⟩⟩
+
 private def colMinDeg {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) : ℕ := (colDegSet d G ℓ).min' (colDegSet_nonempty hG h)
+
 private def colMaxDeg {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) : ℕ := (colDegSet d G ℓ).max' (colDegSet_nonempty hG h)
+
 private lemma colMinDeg_le_colMaxDeg {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) : colMinDeg G hG h ≤ colMaxDeg G hG h :=
   Finset.min'_le _ _ (Finset.max'_mem (colDegSet d G ℓ) (colDegSet_nonempty hG h))
+
 private lemma colMaxDeg_le {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) : colMaxDeg G hG h ≤ d :=
   Nat.lt_succ_iff.mp (Finset.mem_range.mp
     (Finset.mem_filter.mp (Finset.max'_mem (colDegSet d G ℓ) (colDegSet_nonempty hG h))).1)
+
 private lemma coeff_eq_zero_of_lt_colMinDeg {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) (i : Fin k) {t : ℕ}
@@ -381,6 +410,7 @@ private lemma coeff_eq_zero_of_lt_colMinDeg {F : Type*} [Semiring F] [DecidableE
   by_contra hne; exact absurd (Finset.min'_le _ _ (Finset.mem_filter.mpr
     ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le ((le_natDegree_of_ne_zero hne).trans (hG i ℓ))),
       ⟨i, hne⟩⟩)) (not_le.mpr ht)
+
 private lemma coeff_eq_zero_of_colMaxDeg_lt {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) (i : Fin k) {t : ℕ}
@@ -388,11 +418,13 @@ private lemma coeff_eq_zero_of_colMaxDeg_lt {F : Type*} [Semiring F] [DecidableE
   by_contra hne; exact absurd (Finset.le_max' _ _ (Finset.mem_filter.mpr
     ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le ((le_natDegree_of_ne_zero hne).trans (hG i ℓ))),
       ⟨i, hne⟩⟩)) (not_le.mpr ht)
+
 private def primRecipCol {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) : Fin k → F[X] :=
   fun i ↦ ∑ u ∈ Finset.range (colMaxDeg G hG h - colMinDeg G hG h + 1),
     Polynomial.C ((G i ℓ).coeff (colMaxDeg G hG h - u)) * Polynomial.X ^ u
+
 private lemma coeff_primRecipCol {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) (i : Fin k) (u : ℕ) :
@@ -400,6 +432,7 @@ private lemma coeff_primRecipCol {F : Type*} [Semiring F] [DecidableEq F] {k n d
       (G i ℓ).coeff (colMaxDeg G hG h - u) else 0 :=
   coeff_sum_range_succ_C_mul_X_pow (colMaxDeg G hG h - colMinDeg G hG h)
     (fun u ↦ (G i ℓ).coeff (colMaxDeg G hG h - u)) u
+
 private lemma polyVecNatDegree_primRecipCol {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) :
@@ -412,6 +445,7 @@ private lemma polyVecNatDegree_primRecipCol {F : Type*} [Semiring F] [DecidableE
     refine le_trans (le_natDegree_of_ne_zero ?_)
       (natDegree_le_polyVecNatDegree (primRecipCol G hG h) i)
     rw [coeff_primRecipCol, ite_eq_left le_rfl, Nat.sub_sub_self hab]; exact hi
+
 private lemma primRecipCol_spec {F : Type*} [Semiring F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) :
@@ -423,6 +457,7 @@ private lemma primRecipCol_spec {F : Type*} [Semiring F] [DecidableEq F] {k n d 
   intro h0; have hi0 := congrFun h0 i
   rw [polyVecCoeff_apply, coeff_primRecipCol, ite_eq_left (Nat.zero_le _), Nat.sub_zero] at hi0
   exact hi hi0
+
 private lemma eq_X_pow_mul_revPoly_primRecipCol {F : Type*} [Semiring F] [DecidableEq F]
     {k n d : ℕ} (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     {ℓ : Fin n} (h : colNonzero G ℓ) (i : Fin k) :
@@ -434,8 +469,10 @@ private lemma eq_X_pow_mul_revPoly_primRecipCol {F : Type*} [Semiring F] [Decida
     · rw [coeff_primRecipCol, ite_eq_left (Nat.sub_le _ _)]; congr 1; omega
     · exact coeff_eq_zero_of_colMaxDeg_lt G hG h i (by omega)
   · exact coeff_eq_zero_of_lt_colMinDeg G hG h i (not_le.mp hat)
+
 private def polyVecRel (k : ℕ) (F : Type*) [Field F] (v₁ v₂ : Fin k → F[X]) : Prop :=
   ∃ c : Fˣ, ∀ i : Fin k, v₁ i = Polynomial.C (c : F) * v₂ i
+
 private lemma polyVecRel_equivalence (k : ℕ) (F : Type*) [Field F] :
     Equivalence (polyVecRel k F) where
   refl v := ⟨1, fun i ↦ by simp⟩
@@ -443,18 +480,22 @@ private lemma polyVecRel_equivalence (k : ℕ) (F : Type*) [Field F] :
     ⟨c⁻¹, fun i ↦ by rw [hc i, ← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]⟩
   trans := fun ⟨c₁, h₁⟩ ⟨c₂, h₂⟩ ↦
     ⟨c₁ * c₂, fun i ↦ by rw [h₁ i, h₂ i, ← mul_assoc, ← map_mul, Units.val_mul]⟩
+
 private def polyVecSetoid (k : ℕ) (F : Type*) [Field F] : Setoid (Fin k → F[X]) :=
   ⟨polyVecRel k F, polyVecRel_equivalence k F⟩
+
 private lemma polyVecRel.polyVecNatDegree_eq {k : ℕ} {F : Type*} [Field F] {v₁ v₂ : Fin k → F[X]}
     (h : polyVecRel k F v₁ v₂) : polyVecNatDegree v₁ = polyVecNatDegree v₂ := by
   obtain ⟨c, hc⟩ := h; simp only [polyVecNatDegree_def]
   exact Finset.sup_congr rfl fun i _ ↦ by rw [hc i, Polynomial.natDegree_C_mul c.ne_zero]
+
 private lemma polyVecRel.polyVecCoeff_zero_ne_zero_iff {k : ℕ} {F : Type*} [Field F]
     {v₁ v₂ : Fin k → F[X]} (h : polyVecRel k F v₁ v₂) :
     polyVecCoeff v₁ 0 ≠ 0 ↔ polyVecCoeff v₂ 0 ≠ 0 := by
   obtain ⟨c, hc⟩ := h; simp only [ne_eq, funext_iff, polyVecCoeff_apply]
   refine not_congr (forall_congr' fun i ↦ ?_)
   rw [hc i, coeff_C_mul, Pi.zero_apply, mul_eq_zero, or_iff_right c.ne_zero]
+
 private lemma polyVecRel.truncVec {k s : ℕ} {F : Type*} [Field F] {v₁ v₂ : Fin k → F[X]}
     (h : polyVecRel k F v₁ v₂) :
     polyVecRel k F (PaperLib.InformationTheory.truncVec s v₁)
@@ -462,6 +503,7 @@ private lemma polyVecRel.truncVec {k s : ℕ} {F : Type*} [Field F] {v₁ v₂ :
   obtain ⟨c, hc⟩ := h; refine ⟨c, fun i ↦ ?_⟩; ext u
   rw [PaperLib.InformationTheory.truncVec, PaperLib.InformationTheory.truncVec, coeff_truncPoly,
     coeff_C_mul, coeff_truncPoly, hc i, coeff_C_mul]; split_ifs <;> simp
+
 private def shiftVec {F : Type*} [Semiring F] {k : ℕ} (d : ℕ) (q₀ : Fin k → F[X]) :
     Fin k → F[X] := fun i ↦ Polynomial.X ^ (d - polyVecNatDegree q₀) * q₀ i
 
@@ -554,12 +596,14 @@ private def colOrbit {F : Type*} [Field F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     (ℓ : Fin n) : Option (Quotient (polyVecSetoid k F)) :=
   if h : colNonzero G ℓ then some (Quotient.mk (polyVecSetoid k F) (primRecipCol G hG h)) else none
+
 private def orbitFinset {F : Type*} [Field F] [DecidableEq F] {k n d : ℕ}
     [DecidableEq (Quotient (polyVecSetoid k F))]
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d) :
     Finset (Quotient (polyVecSetoid k F)) :=
   Finset.univ.biUnion fun ℓ ↦
     if h : colNonzero G ℓ then {Quotient.mk (polyVecSetoid k F) (primRecipCol G hG h)} else ∅
+
 private lemma mem_orbitFinset {F : Type*} [Field F] [DecidableEq F] {k n d : ℕ}
     [DecidableEq (Quotient (polyVecSetoid k F))] (G : Matrix (Fin k) (Fin n) F[X])
     (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d) (c : Quotient (polyVecSetoid k F)) :
@@ -570,6 +614,7 @@ private lemma mem_orbitFinset {F : Type*} [Field F] [DecidableEq F] {k n d : ℕ
   split_ifs at hmem with h
   · exact ⟨ℓ, h, (Finset.mem_singleton.mp hmem).symm⟩
   · simp at hmem
+
 private lemma orbitFinset_spec {F : Type*} [Field F] [DecidableEq F] {k n d : ℕ}
     [DecidableEq (Quotient (polyVecSetoid k F))] {G₁ G₂ : Matrix (Fin k) (Fin n) F[X]}
     {hG₁ : ∀ i ℓ, (G₁ i ℓ).natDegree ≤ d} {hG₂ : ∀ i ℓ, (G₂ i ℓ).natDegree ≤ d}
@@ -581,6 +626,7 @@ private lemma orbitFinset_spec {F : Type*} [Field F] [DecidableEq F] {k n d : �
     exact ⟨primRecipCol G₁ hG₁ hℓ₁, hmk, primRecipCol_spec G₁ hG₁ hℓ₁⟩
   · obtain ⟨ℓ₂, hℓ₂, hmk⟩ := (mem_orbitFinset G₂ hG₂ _).mp h2
     exact ⟨primRecipCol G₂ hG₂ hℓ₂, hmk, primRecipCol_spec G₂ hG₂ hℓ₂⟩
+
 private lemma card_fiberwise_colOrbit {F : Type*} [Field F] [DecidableEq F] {k n d : ℕ}
     (G : Matrix (Fin k) (Fin n) F[X]) (hG : ∀ i ℓ, (G i ℓ).natDegree ≤ d)
     (H : Finset (Fin n)) (T : Finset (Quotient (polyVecSetoid k F)))
@@ -1051,11 +1097,13 @@ private def spanSingletonBasisEquiv {R M : Type*} [CommRing R] [AddCommGroup M] 
       fun u ↦ Submodule.mem_span_singleton.mpr ⟨u, rfl⟩)
     ⟨fun _ _ h ↦ hg (congrArg Subtype.val h),
       fun ⟨_, hx⟩ ↦ by obtain ⟨u, rfl⟩ := Submodule.mem_span_singleton.mp hx; exact ⟨u, rfl⟩⟩
+
 private def spanSingletonEquiv {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (g₁ g₂ : M) (hg₁ : Function.Injective (fun u : R ↦ u • g₁))
     (hg₂ : Function.Injective (fun u : R ↦ u • g₂)) :
     Submodule.span R ({g₁} : Set M) ≃ₗ[R] Submodule.span R ({g₂} : Set M) :=
   (spanSingletonBasisEquiv g₁ hg₁).symm.trans (spanSingletonBasisEquiv g₂ hg₂)
+
 private lemma spanSingletonEquiv_apply {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (g₁ g₂ : M) (hg₁ : Function.Injective (fun u : R ↦ u • g₁))
     (hg₂ : Function.Injective (fun u : R ↦ u • g₂)) (u : R) :

@@ -114,6 +114,7 @@ def termFreeVars : L.Term (ℕ ⊕ ℕ) → Finset ℕ
 @[expose] def freeVars : SeqFormula L → Finset ℕ
   | .bot | .top => ∅ | .rel _ ts => Finset.univ.biUnion (fun i => termFreeVars (ts i))
   | .and A B | .or A B | .imp A B => A.freeVars ∪ B.freeVars | .all A | .ex A => A.freeVars
+
 /-- Free variables across a multiset of sequent formulas. -/
 def msFreeVars (Γ : Multiset (SeqFormula L)) : Finset ℕ := (Γ.map freeVars).fold (· ∪ ·) ∅
 
@@ -121,14 +122,18 @@ def msFreeVars (Γ : Multiset (SeqFormula L)) : Finset ℕ := (Γ.map freeVars).
 def optFreeVars : Option (SeqFormula L) → Finset ℕ | none => ∅ | some A => A.freeVars
 
 @[simp] theorem msFreeVars_zero : msFreeVars (0 : Multiset (SeqFormula L)) = ∅ := by rfl
+
 @[simp] theorem msFreeVars_cons (A : SeqFormula L) (Γ : Multiset (SeqFormula L)) :
     msFreeVars (A ::ₘ Γ) = A.freeVars ∪ msFreeVars Γ := by simp [msFreeVars]
+
 @[simp] theorem msFreeVars_singleton (A : SeqFormula L) :
     msFreeVars ({A} : Multiset (SeqFormula L)) = A.freeVars := by
   rw [← Multiset.cons_zero, msFreeVars_cons]; simp
+
 @[simp] theorem msFreeVars_add (Γ Δ : Multiset (SeqFormula L)) :
     msFreeVars (Γ + Δ) = msFreeVars Γ ∪ msFreeVars Δ :=
   Multiset.induction_on Γ (by simp) fun _ _ i => by simp [i, Finset.union_assoc]
+
 private theorem freeVars_sub_ms {A : SF L} {Γ : MS L} (hA : A ∈ Γ) : A.freeVars ⊆ msFreeVars Γ :=
   Multiset.induction_on Γ (by simp) (fun _ _ ih h => by
     rw [msFreeVars_cons]; exact (Multiset.mem_cons.mp h).elim (· ▸ Finset.subset_union_left)
@@ -302,10 +307,13 @@ theorem freeVars_closeFVarAt (k x : ℕ) (A : SeqFormula L) :
   | .bot | .top => ∅ | .rel (l := l) R _ => if pol then {⟨l, R⟩} else ∅
   | .and A B | .or A B => A.relsPol pol ∪ B.relsPol pol
   | .imp A B => A.relsPol (!pol) ∪ B.relsPol pol | .all A | .ex A => A.relsPol pol
+
 /-- Positive relation symbols in a formula. -/
 @[expose] def posRels (A : SeqFormula L) : Set (Σ n, L.Relations n) := A.relsPol true
+
 /-- Negative relation symbols in a formula. -/
 @[expose] def negRels (A : SeqFormula L) : Set (Σ n, L.Relations n) := A.relsPol false
+
 /-- All relation symbols in a formula. -/
 @[expose] def rels (A : SeqFormula L) : Set (Σ n, L.Relations n) := A.posRels ∪ A.negRels
 
@@ -418,6 +426,7 @@ private theorem IsQF.openBVarAt {A : SF L} (h : A.IsQF) (k : ℕ) (t : TM L) :
 @[expose] def openBVarMany : ∀ {k : ℕ}, (Fin k → L.Term ℕ) → SeqFormula L → SeqFormula L
   | 0, _, φ => φ
   | k + 1, τ, φ => openBVarMany (fun i : Fin k => τ i.castSucc) (φ.openBVarAt k (τ (Fin.last k)))
+
 /-- Finite disjunction of a list of sequent formulas (`⊥` on `[]`). -/
 @[expose] def bigOr : List (SeqFormula L) → SeqFormula L
   | [] => .bot | [A] => A | A :: B :: rest => A.or (bigOr (B :: rest))

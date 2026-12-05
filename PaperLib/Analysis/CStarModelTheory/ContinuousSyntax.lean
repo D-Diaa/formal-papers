@@ -101,18 +101,25 @@ def eval (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) : CStarTerm n
 
 @[simp] lemma eval_var (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) (k : Fin n) :
     (var k).eval A ρ = ρ k := rfl
+
 @[simp] lemma eval_zero (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) :
     (zero : CStarTerm n).eval A ρ = 0 := rfl
+
 @[simp] lemma eval_one (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) :
     (one : CStarTerm n).eval A ρ = 1 := rfl
+
 @[simp] lemma eval_add (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A)
     (t₁ t₂ : CStarTerm n) : (add t₁ t₂).eval A ρ = t₁.eval A ρ + t₂.eval A ρ := rfl
+
 @[simp] lemma eval_neg (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) (t : CStarTerm n) :
     (neg t).eval A ρ = -t.eval A ρ := rfl
+
 @[simp] lemma eval_mul (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A)
     (t₁ t₂ : CStarTerm n) : (mul t₁ t₂).eval A ρ = t₁.eval A ρ * t₂.eval A ρ := rfl
+
 @[simp] lemma eval_star (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) (t : CStarTerm n) :
     (star t).eval A ρ = Star.star (t.eval A ρ) := rfl
+
 @[simp] lemma eval_smul (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) (c : ℂ)
     (t : CStarTerm n) : (smul c t).eval A ρ = c • t.eval A ρ := rfl
 
@@ -251,13 +258,16 @@ noncomputable def eval (A : Type*) [CStarAlgebra A] :
 
 @[simp] lemma eval_norm (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A) (t : CStarTerm n) :
     (norm t).eval A ρ = ‖t.eval A ρ‖ := rfl
+
 @[simp] lemma eval_connective (A : Type*) [CStarAlgebra A] {n m : ℕ} (ρ : Fin n → A)
     (f : (Fin m → ℝ) → ℝ) (hf : Continuous f) (φ : Fin m → CStarFormula n) :
     (connective f hf φ).eval A ρ = f (fun i ↦ (φ i).eval A ρ) := rfl
+
 @[simp] lemma eval_sSup (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A)
     (φ : CStarFormula (n + 1)) :
     (sSup φ).eval A ρ =
       SupSet.sSup ((fun a : A ↦ φ.eval A (Fin.cons a ρ)) '' { a : A | ‖a‖ ≤ 1 }) := rfl
+
 @[simp] lemma eval_sInf (A : Type*) [CStarAlgebra A] {n : ℕ} (ρ : Fin n → A)
     (φ : CStarFormula (n + 1)) :
     (sInf φ).eval A ρ =

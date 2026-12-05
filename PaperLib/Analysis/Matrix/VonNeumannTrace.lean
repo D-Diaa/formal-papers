@@ -107,6 +107,7 @@ private lemma ortho_align_aux {A U₀ U : Matrix m m ℝ} (hU₀ : U₀ᵀ * U�
   have hU₀r : U₀ * U₀ᵀ = 1 := mul_eq_one_comm.mp hU₀
   exact ⟨by rw [transpose_mul, transpose_transpose, Matrix.mul_assoc, ← Matrix.mul_assoc U₀, hU₀r,
       Matrix.one_mul, hU], by rw [Matrix.mul_assoc, ← Matrix.mul_assoc U₀, hU₀r, Matrix.one_mul]⟩
+
 private lemma neg_ortho {Q : Matrix m m ℝ} (hQ : Qᵀ * Q = 1) : (-Q)ᵀ * (-Q) = 1 := by
   rw [transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg, hQ]
 
@@ -210,16 +211,22 @@ section API
 variable {α β : Type*} [Fintype α] [Fintype β] {W : Matrix α β ℝ}
 theorem isDoublySubstochastic_def (W : Matrix α β ℝ) : W.IsDoublySubstochastic ↔
     (∀ i j, 0 ≤ W i j) ∧ (∀ i, ∑ j, W i j ≤ 1) ∧ (∀ j, ∑ i, W i j ≤ 1) := Iff.rfl
+
 theorem isDoublySubstochastic_iff (W : Matrix α β ℝ) : W.IsDoublySubstochastic ↔
     (∀ i j, 0 ≤ W i j) ∧ (∀ i, ∑ j, W i j ≤ 1) ∧ (∀ j, ∑ i, W i j ≤ 1) := Iff.rfl
+
 theorem IsDoublySubstochastic.nonneg (hW : W.IsDoublySubstochastic) (i : α) (j : β) : 0 ≤ W i j :=
   hW.1 i j
+
 theorem IsDoublySubstochastic.sum_row_le (hW : W.IsDoublySubstochastic) (i : α) : ∑ j, W i j ≤ 1 :=
   hW.2.1 i
+
 theorem IsDoublySubstochastic.sum_col_le (hW : W.IsDoublySubstochastic) (j : β) : ∑ i, W i j ≤ 1 :=
   hW.2.2 j
+
 theorem IsDoublySubstochastic.le_one (hW : W.IsDoublySubstochastic) (i : α) (j : β) : W i j ≤ 1 :=
   (Finset.single_le_sum (fun k _ ↦ hW.nonneg i k) (Finset.mem_univ j)).trans (hW.sum_row_le i)
+
 /-- The sum of entries of a doubly substochastic matrix over `s × t` is at most
 `min s.card t.card`. -/
 theorem IsDoublySubstochastic.sum_block_le (hW : W.IsDoublySubstochastic)
@@ -229,18 +236,23 @@ theorem IsDoublySubstochastic.sum_block_le (hW : W.IsDoublySubstochastic)
     ((Finset.sum_comm (f := fun i j ↦ W i j)).trans_le <| (Finset.sum_le_sum fun j _ ↦
       (Finset.sum_le_univ_sum_of_nonneg fun i ↦ hW.nonneg i j).trans
         (hW.sum_col_le j)).trans_eq (by simp))
+
 theorem IsDoublySubstochastic.transpose (hW : W.IsDoublySubstochastic) :
     Wᵀ.IsDoublySubstochastic := ⟨fun j i ↦ hW.1 i j, hW.2.2, hW.2.1⟩
+
 @[simp, grind =] theorem isDoublySubstochastic_transpose (W : Matrix α β ℝ) :
     Wᵀ.IsDoublySubstochastic ↔ W.IsDoublySubstochastic :=
   ⟨fun h ↦ by simpa only [Matrix.transpose_transpose] using h.transpose,
     IsDoublySubstochastic.transpose⟩
+
 @[simp] theorem isDoublySubstochastic_zero : (0 : Matrix α β ℝ).IsDoublySubstochastic :=
   ⟨fun _ _ ↦ le_refl 0, fun _ ↦ by simp, fun _ ↦ by simp⟩
+
 @[simp] theorem isDoublySubstochastic_one [DecidableEq α] :
     (1 : Matrix α α ℝ).IsDoublySubstochastic :=
   ⟨fun i j ↦ by by_cases hij : i = j <;> simp [Matrix.one_apply, hij],
     fun i ↦ by simp [Matrix.one_apply], fun j ↦ by simp [Matrix.one_apply]⟩
+
 @[simp] theorem isDoublySubstochastic_submatrix_equiv {α' β' : Type*} [Fintype α'] [Fintype β']
     (W : Matrix α β ℝ) (e₁ : α' ≃ α) (e₂ : β' ≃ β) :
     (W.submatrix e₁ e₂).IsDoublySubstochastic ↔ W.IsDoublySubstochastic := by
@@ -251,6 +263,7 @@ theorem IsDoublySubstochastic.transpose (hW : W.IsDoublySubstochastic) :
   · rw [← Equiv.sum_comp e₁]; simpa using h.2.2 (e₂.symm j)
   · exact (Equiv.sum_comp e₂ fun b ↦ W (e₁ i) b).trans_le (h.2.1 (e₁ i))
   · exact (Equiv.sum_comp e₁ fun a ↦ W a (e₂ j)).trans_le (h.2.2 (e₂ j))
+
 private lemma sum_row_eq_one_of_block_sum (hW : W.IsDoublySubstochastic) {s : Finset α}
     {t : Finset β} (hsat : ∑ i ∈ s, ∑ j ∈ t, W i j = (s.card : ℝ)) {i : α} (hi : i ∈ s) :
     ∑ j ∈ t, W i j = 1 := by
@@ -264,10 +277,12 @@ end API
 private lemma transpose_mul_apply_symm {m p q : Type*} [Fintype m]
     (A : Matrix m p ℝ) (B : Matrix m q ℝ) (i : p) (j : q) : (Bᵀ * A) j i = (Aᵀ * B) i j := by
   simp only [Matrix.mul_apply, transpose_apply]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 private lemma sum_min_self_eq {r : ℕ} (f g : Fin r → ℝ) :
     (∑ k : Fin (min r r), f (k.castLE (min_le_left _ _)) * g (k.castLE (min_le_right _ _))) =
       ∑ i : Fin r, f i * g i :=
   Fintype.sum_equiv (Fin.castOrderIso (min_self r)).toEquiv _ _ fun _ ↦ rfl
+
 private lemma double_sum_eq_zero_at {α β : Type*} [Fintype α] [Fintype β] {f : α → β → ℝ}
     (hnn : ∀ a b, 0 ≤ f a b) (h0 : ∑ a, ∑ b, f a b = 0) (a : α) (b : β) : f a b = 0 :=
   (Finset.sum_eq_zero_iff_of_nonneg fun y _ ↦ hnn a y).mp
@@ -317,16 +332,19 @@ theorem isDoublySubstochastic_sq_transpose_mul {m r s : Type*} [Fintype m] [Fint
 /-! #### Abel Summation (Summation by Parts) -/
 private def abelDiff {r : ℕ} (σ : Fin r → ℝ) (k : Fin r) : ℝ :=
   if h : k.1 + 1 < r then σ k - σ ⟨k.1 + 1, h⟩ else σ k
+
 private lemma abelDiff_nonneg {r : ℕ} {σ : Fin r → ℝ} (hnn : ∀ i, 0 ≤ σ i)
     (hanti : Antitone σ) (k : Fin r) : 0 ≤ abelDiff σ k := by
   unfold abelDiff; split_ifs with h
   · exact sub_nonneg.mpr (hanti (Fin.mk_le_mk.mpr (Nat.le_succ k.1)))
   · exact hnn k
+
 private lemma card_filter_le_fin {r : ℕ} (p : Fin r) :
     (Finset.univ.filter (fun i : Fin r ↦ i ≤ p)).card = p.1 + 1 := by
   rw [show Finset.univ.filter (· ≤ p) = Finset.univ.filter (fun i : Fin r ↦ i.1 < p.1 + 1) by
     ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.lt_succ_iff]; rfl,
     Fin.card_filter_val_lt]; omega
+
 private lemma sum_abelDiff_eq {r : ℕ} (σ : Fin r → ℝ) (i : Fin r) :
     (∑ k : Fin r, if i ≤ k then abelDiff σ k else 0) = σ i := by
   let f : ℕ → ℝ := fun k ↦ if h : k < r then σ ⟨k, h⟩ else 0
@@ -349,6 +367,7 @@ private lemma sum_abelDiff_eq {r : ℕ} (σ : Fin r → ℝ) (i : Fin r) :
       have hkeq : i.1 + (k.1 - i.1) = k.1 := by omega
       simp only [abelDiff, f, hkeq, k.2, ↓reduceDIte]; split_ifs <;> simp, htel (r - i.1)]
   simp [f, i.2]
+
 private lemma abel_sum_bilinear_eq {r₁ r₂ : ℕ} (σ : Fin r₁ → ℝ) (γ : Fin r₂ → ℝ)
     (W : Matrix (Fin r₁) (Fin r₂) ℝ) : ∑ i : Fin r₁, ∑ j : Fin r₂, σ i * γ j * W i j =
       ∑ p : Fin r₁, ∑ q : Fin r₂, abelDiff σ p * abelDiff γ q *
@@ -368,6 +387,7 @@ private lemma abel_sum_bilinear_eq {r₁ r₂ : ℕ} (σ : Fin r₁ → ℝ) (γ
   · simp only [f, hip, ite_true, Finset.mul_sum, Finset.sum_filter]
     exact Finset.sum_congr rfl fun j _ ↦ by by_cases hjq : j ≤ q <;> simp [hjq, mul_assoc]
   · simp [f, hip]
+
 private lemma abel_gap_identity {r₁ r₂ : ℕ} (σ : Fin r₁ → ℝ) (γ : Fin r₂ → ℝ)
     (W : Matrix (Fin r₁) (Fin r₂) ℝ) :
     (∑ k : Fin (min r₁ r₂), σ (k.castLE (min_le_left _ _)) * γ (k.castLE (min_le_right _ _))) -
@@ -644,16 +664,21 @@ private lemma posSemidef_finset_sum {ι n : Type*} {s : Finset ι} {f : ι → M
   classical
   exact Finset.sum_induction f Matrix.PosSemidef (fun _ _ ↦ Matrix.PosSemidef.add)
     Matrix.PosSemidef.zero hf
+
 private def truncCols {n : Type*} {r : ℕ} (V : Matrix n (Fin r) ℝ) (p : Fin r) :
     Matrix n (Fin r) ℝ := Matrix.of fun a i ↦ if i ≤ p then V a i else 0
+
 private def prefixProj {n : Type*} {r : ℕ} (V : Matrix n (Fin r) ℝ) (p : Fin r) : Matrix n n ℝ :=
   truncCols V p * (truncCols V p)ᵀ
+
 private lemma prefixProj_transpose {n : Type*} {r : ℕ} (V : Matrix n (Fin r) ℝ) (p : Fin r) :
     (prefixProj V p)ᵀ = prefixProj V p := by rw [prefixProj, transpose_mul, transpose_transpose]
+
 private lemma prefixProj_posSemidef {n : Type*} [Finite n] {r : ℕ} (V : Matrix n (Fin r) ℝ)
     (p : Fin r) : (prefixProj V p).PosSemidef := by
   simpa only [prefixProj, conjTranspose_eq_transpose_of_trivial] using
     posSemidef_self_mul_conjTranspose (truncCols V p)
+
 private lemma truncCols_transpose_mul {n : Type*} [Fintype n] {r : ℕ} {V : Matrix n (Fin r) ℝ}
     (hV : Vᵀ * V = 1) (p : Fin r) :
     (truncCols V p)ᵀ * truncCols V p = Matrix.diagonal (fun i ↦ if i ≤ p then (1 : ℝ) else 0) := by
@@ -665,6 +690,7 @@ private lemma truncCols_transpose_mul {n : Type*} [Fintype n] {r : ℕ} {V : Mat
         congrFun (congrFun hV i) j
     · simp [hi, hj, show i ≠ j from fun h ↦ hj (h ▸ hi)]
   · simp [hi]
+
 private lemma svd_sym_eq_sum_prefixProj {n : Type*} {r : ℕ} (V : Matrix n (Fin r) ℝ)
     (σ : Fin r → ℝ) : V * Matrix.diagonal σ * Vᵀ = ∑ p : Fin r, abelDiff σ p • prefixProj V p := by
   ext a b; rw [Matrix.mul_apply, Matrix.sum_apply,
@@ -675,6 +701,7 @@ private lemma svd_sym_eq_sum_prefixProj {n : Type*} {r : ℕ} (V : Matrix n (Fin
   simp_rw [Finset.sum_mul]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [Matrix.smul_apply, smul_eq_mul, prefixProj, Matrix.mul_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by by_cases hip : i ≤ p <;> simp [truncCols, hip]
+
 open scoped Matrix.Norms.Frobenius in
 private lemma prefixProj_mul_eq_left_of_sat {n : Type*} [Fintype n] {r₁ r₂ : ℕ}
     {V₁ : Matrix n (Fin r₁) ℝ} {V₂ : Matrix n (Fin r₂) ℝ}
@@ -900,6 +927,7 @@ private lemma isOrderedThinSVD_diag_fin_two (d : Fin 2 → ℝ) (hd1 : 0 ≤ d 1
       CompactSVD 2 2 2).IsOrderedThinSVD (Matrix.diagonal d) :=
   ⟨⟨by simp, by simp, fun i ↦ by fin_cases i <;> dsimp <;> linarith,
     by simp [CompactSVD.eval_def]⟩, fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+
 private lemma sum_sv_eq_fin_two {X Y : Matrix (Fin 2) (Fin 2) ℝ} {D₁ D₂ : CompactSVD 2 2 2}
     (h₁ : D₁.IsOrderedThinSVD X) (h₂ : D₂.IsOrderedThinSVD Y) :
     (∑ k : Fin (min 2 2),

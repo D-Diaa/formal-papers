@@ -34,10 +34,13 @@ section MeshRatio
 /-- Global mesh ratio `max_i h_i / min_i h_i` of a nonempty finite family of step sizes `h`. -/
 @[expose] noncomputable def meshRatio {ι : Type*} [Fintype ι] [Nonempty ι] (h : ι → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty h / Finset.univ.inf' Finset.univ_nonempty h
+
 theorem meshRatio_def {ι : Type*} [Fintype ι] [Nonempty ι] : (meshRatio : (ι → ℝ) → ℝ) = fun h ↦
     Finset.univ.sup' Finset.univ_nonempty h / Finset.univ.inf' Finset.univ_nonempty h := rfl
+
 @[simp] theorem meshRatio_apply {ι : Type*} [Fintype ι] [Nonempty ι] (h : ι → ℝ) : meshRatio h =
     Finset.univ.sup' Finset.univ_nonempty h / Finset.univ.inf' Finset.univ_nonempty h := rfl
+
 private lemma pos_inf'_of_forall_pos {ι : Type*} [Fintype ι] [Nonempty ι] {h : ι → ℝ}
     (hh : ∀ i : ι, 0 < h i) : 0 < Finset.univ.inf' Finset.univ_nonempty h :=
   let ⟨i₀, _, hi₀⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty h; hi₀ ▸ hh i₀
@@ -67,11 +70,15 @@ theorem max_step_le_meshRatio_mul {ι : Type*} [Fintype ι] [Nonempty ι] {h : �
 
 /-- Birkhoff--de Boor (1964, eq. (27)) third-derivative factor `3 * M * (1 + M) ^ 2`. -/
 @[expose] def birkhoffDeBoorThirdDerivFactor (M : ℝ) : ℝ := 3 * M * (1 + M) ^ 2
+
 theorem birkhoffDeBoorThirdDerivFactor_def :
     birkhoffDeBoorThirdDerivFactor = fun M : ℝ ↦ 3 * M * (1 + M) ^ 2 := rfl
+
 @[simp] theorem birkhoffDeBoorThirdDerivFactor_apply (M : ℝ) :
     birkhoffDeBoorThirdDerivFactor M = 3 * M * (1 + M) ^ 2 := rfl
+
 theorem birkhoffDeBoorThirdDerivFactor_one : birkhoffDeBoorThirdDerivFactor 1 = 12 := by norm_num
+
 theorem one_add_sq_div_two_le_birkhoffDeBoorThirdDerivFactor {M : ℝ} (hM : 1 ≤ M) :
     1 + M ^ 2 / 2 ≤ birkhoffDeBoorThirdDerivFactor M := by
   rw [birkhoffDeBoorThirdDerivFactor_apply]; nlinarith [sq_nonneg (M - 1)]
@@ -86,11 +93,13 @@ private lemma hasDerivAt_iteratedDeriv_of_contDiffOn {f : ℝ → ℝ} {U : Set 
   rw [iteratedDerivWithin_of_isOpen hU hz] at h1
   exact h1.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem (hU.mem_nhds hz)
     fun _ hy ↦ (iteratedDerivWithin_of_isOpen hU hy).symm)
+
 private lemma continuousOn_iteratedDeriv_of_contDiffOn {f : ℝ → ℝ} {U S : Set ℝ} {n : ℕ}
     (hU : IsOpen U) (hSU : S ⊆ U) (hf : ContDiffOn ℝ n f U) {k : ℕ} (hk : k ≤ n) :
     ContinuousOn (iteratedDeriv k f) S :=
   ((hf.continuousOn_iteratedDerivWithin (mod_cast hk) hU.uniqueDiffOn).congr
     fun _ hz ↦ (iteratedDerivWithin_of_isOpen hU hz).symm).mono hSU
+
 private lemma abs_sub_le_of_hasDerivAt_on_Ioo {g g' : ℝ → ℝ} {u v C : ℝ}
     (hc : ContinuousOn g (Icc u v)) (hd : ∀ z ∈ Ioo u v, HasDerivAt g (g' z) z)
     (hb : ∀ z ∈ Ioo u v, |g' z| ≤ C) {x y : ℝ} (hx : x ∈ Icc u v) (hy : y ∈ Icc u v) :
@@ -105,6 +114,7 @@ private lemma abs_sub_le_of_hasDerivAt_on_Ioo {g g' : ℝ → ℝ} {u v C : ℝ}
     show |x - y| = y - x by rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hlt)]]
   exact mul_le_mul_of_nonneg_right (hb c ⟨hx.1.trans_lt hc'.1, hc'.2.trans_le hy.2⟩)
     (sub_pos.mpr hlt).le
+
 private lemma abs_le_of_hasDerivAt_vanish {g g' : ℝ → ℝ} {u v C L : ℝ}
     (hc : ContinuousOn g (Icc u v)) (hd : ∀ z ∈ Ioo u v, HasDerivAt g (g' z) z)
     (hb : ∀ z ∈ Ioo u v, |g' z| ≤ C) {x y : ℝ} (hx : x ∈ Icc u v) (hy : y ∈ Icc u v)
@@ -196,9 +206,11 @@ section ClampedThirdDeriv
 private lemma panel_sub_Icc {N : ℕ} {x : Fin (N + 1) → ℝ} (hx : StrictMono x) (i : Fin N) :
     Icc (x i.castSucc) (x i.succ) ⊆ Icc (x 0) (x (Fin.last N)) :=
   Icc_subset_Icc (hx.monotone (Fin.zero_le _)) (hx.monotone (Fin.le_last _))
+
 private lemma uniform_knot_ends {N : ℕ} {a h : ℝ} {x : Fin (N + 1) → ℝ}
     (hx : ∀ k : Fin (N + 1), x k = a + (k : ℝ) * h) : x 0 = a ∧ x (Fin.last N) = a + N * h :=
   ⟨by simp [hx 0], by simp [hx _]⟩
+
 private lemma uniform_knot_step {N : ℕ} {a h : ℝ} {x : Fin (N + 1) → ℝ}
     (hx : ∀ k : Fin (N + 1), x k = a + (k : ℝ) * h) (j : Fin N) :
     x j.succ - x j.castSucc = h := by
@@ -253,6 +265,7 @@ theorem abs_iteratedDeriv_three_sub_hermiteCubicPanel_le {f : ℝ → ℝ} {U : 
       rw [h4, hH4 z, sub_zero]; exact hM₄ z (Ioo_subset_Icc_self hz)) (Ioo_subset_Icc_self ht)
     hξ_mem hgξ (abs_sub_le_iff.mpr ⟨by linarith [ht.2, hξ_mem.1], by linarith [hξ_mem.2, ht.1]⟩)
     ((abs_nonneg _).trans (hM₄ a (left_mem_Icc.mpr hab.le)))
+
 private lemma iteratedDeriv_three_hermiteCubicPanel {x₀ x₁ : ℝ} (hx : x₀ ≠ x₁)
     (y₀ y₁ m₀ m₁ t : ℝ) : iteratedDeriv 3 (hermiteCubicPanel x₀ x₁ y₀ y₁ m₀ m₁) t =
       (12 * (y₀ - y₁) / (x₁ - x₀) + 6 * (m₀ + m₁)) / (x₁ - x₀) ^ 2 := by
@@ -275,6 +288,7 @@ private lemma iteratedDeriv_three_hermiteCubicPanel {x₀ x₁ : ℝ} (hx : x₀
     rw [hd2]; exact (((hdu t).const_mul (6 * c₃)).add_const (2 * c₂)).congr_deriv (by simp) |>.deriv
   rw [hq, show (3 : ℕ) = 1 + 1 + 1 from rfl, iteratedDeriv_succ', iteratedDeriv_succ',
     iteratedDeriv_one, hd3]; dsimp only [c₃]; field_simp [hne]; ring
+
 private lemma abs_iteratedDeriv_three_sub_hermitePanel_of_slopes_le
     {f : ℝ → ℝ} {U : Set ℝ} {a b M₄ E m₀ m₁ : ℝ} (hab : a < b) (hU : IsOpen U) (hsub : Icc a b ⊆ U)
     (hf : ContDiffOn ℝ 4 f U) (hM₄ : ∀ z ∈ Icc a b, |iteratedDeriv 4 f z| ≤ M₄)
@@ -356,6 +370,7 @@ theorem abs_iteratedDeriv_three_sub_clampedCubicSpline_le {N : ℕ} (hN : 1 ≤ 
     ht).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (one_add_sq_div_two_le_birkhoffDeBoorThirdDerivFactor (one_le_meshRatio hh_pos)) hM₄_nn)
       ((hh_pos i).le.trans (Finset.le_sup' hVec (Finset.mem_univ i))))
+
 private lemma strictMono_of_uniform_knots {N : ℕ} {a h : ℝ} (hh : 0 < h)
     {x : Fin (N + 1) → ℝ} (hx : ∀ k : Fin (N + 1), x k = a + (k : ℝ) * h) :
     StrictMono x := fun i j hij ↦ by
@@ -383,6 +398,7 @@ theorem abs_iteratedDeriv_three_sub_clampedCubicSpline_uniform_le {N : ℕ} (hN 
   have hM₄_nn : 0 ≤ M₄ := (abs_nonneg _).trans
     (hM₄ a (left_mem_Icc.mpr (by nlinarith [show (0 : ℝ) ≤ N from Nat.cast_nonneg N])))
   exact ⟨h1, h1.trans (by nlinarith [mul_nonneg hM₄_nn hh.le])⟩
+
 private lemma abs_sub_clamped_uniform_of_slope_bound {N : ℕ} (hN : 2 ≤ N)
     {a h M₄ m₀ mN : ℝ} (hh : 0 < h) {x : Fin (N + 1) → ℝ}
     (hx : ∀ k : Fin (N + 1), x k = a + (k : ℝ) * h) {f s : ℝ → ℝ} {U : Set ℝ}
@@ -461,6 +477,7 @@ private lemma eq_of_deriv_zero_Icc {g : ℝ → ℝ} {u v : ℝ} (huv : u ≤ v)
   obtain ⟨c, _, hs⟩ := exists_hasDerivAt_eq_slope g (fun _ ↦ 0) hlt hc hd
   rw [eq_comm, div_eq_zero_iff] at hs
   exact hs.elim sub_eq_zero.mp (absurd · (sub_ne_zero.mpr hlt.ne'))
+
 private lemma naturalCubicSpline_eq_poly_panel {s s₁ : ℝ → ℝ} {a b u₀ u₁ α β : ℝ}
     (hI_ab : Icc u₀ u₁ ⊆ Icc a b) (hs_c : ContinuousOn s (Icc a b))
     (hs1_c : ContinuousOn s₁ (Icc a b)) (hs_hd : ∀ z ∈ Ioo u₀ u₁, HasDerivAt s (s₁ z) z)
@@ -544,6 +561,7 @@ theorem isClampedCubicSplineOn_of_isNaturalCubicSpline {N : ℕ} (hN : 1 ≤ N)
   refine ⟨hs_cd2, hpoly, fun _ ↦ rfl, ?_, ?_⟩
   · rw [hx0, hxN]; exact hs_hd a (left_mem_Icc.mpr hab.le)
   · rw [hx0, hxN]; exact hs_hd b (right_mem_Icc.mpr hab.le)
+
 private lemma derivWithin_derivWithin_eq_hermite_d2 {N : ℕ} (hN : 1 ≤ N) {a b m₀ mN : ℝ}
     {x : Fin (N + 1) → ℝ} (hx : StrictMono x) (hx0 : x 0 = a) (hxN : x (Fin.last N) = b)
     {f s : ℝ → ℝ} (hs_c : IsClampedCubicSplineOn x (f ∘ x) m₀ mN s) (i : Fin N)
@@ -583,6 +601,7 @@ private lemma derivWithin_derivWithin_eq_hermite_d2 {N : ℕ} (hN : 1 ≤ N) {a 
   exact ((derivWithin_congr hs1_eq (hs1_eq z (hI hz))).trans (hs1_d.derivWithin (uniqueDiffOn_Icc
     hab z (hI hz)))).trans (((hs1_d.mono hI).derivWithin (huniq_i z hz)).symm.trans
     ((derivWithin_congr hs1_H (hs1_H hz)).trans (hH1_d.derivWithin (huniq_i z hz))))
+
 private lemma abs_derivWithin_sub_naturalCubicSpline_le {N : ℕ} (hN : 1 ≤ N)
     {a b : ℝ} {x : Fin (N + 1) → ℝ} (hx : StrictMono x) (hx0 : x 0 = a)
     (hxN : x (Fin.last N) = b) {f s : ℝ → ℝ} {U : Set ℝ} {M₄ h : ℝ}

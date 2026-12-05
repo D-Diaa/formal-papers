@@ -44,6 +44,7 @@ open PaperLib.NumberTheory.IntegralLattice.LatticePointDiscrepancy
 namespace PaperLib.LatticePointDiscrepancy
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev intVec (m : Fin 3 → ℤ) : E3 := WithLp.toLp 2 (fun i ↦ (m i : ℝ))
 
 private lemma norm_cexp_I_mul_two (a b : ℝ) :

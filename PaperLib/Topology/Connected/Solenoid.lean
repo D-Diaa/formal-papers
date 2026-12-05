@@ -46,21 +46,27 @@ noncomputable def unitAddCircleEquivCircle : Multiplicative UnitAddCircle ≃ₜ
   continuous_toFun := (AddCircle.homeomorphCircle one_ne_zero).continuous.comp continuous_toAdd
   continuous_invFun :=
     continuous_ofAdd.comp (AddCircle.homeomorphCircle one_ne_zero).symm.continuous
+
 theorem unitAddCircleEquivCircle_def : ⇑unitAddCircleEquivCircle =
     fun t : Multiplicative UnitAddCircle ↦ AddCircle.toCircle t.toAdd :=
   funext fun t ↦ AddCircle.homeomorphCircle_apply one_ne_zero t.toAdd
+
 @[simp, grind =] theorem unitAddCircleEquivCircle_apply (t : Multiplicative UnitAddCircle) :
     unitAddCircleEquivCircle t = AddCircle.toCircle t.toAdd :=
   AddCircle.homeomorphCircle_apply one_ne_zero t.toAdd
+
 @[grind =] theorem unitAddCircleEquivCircle_ofAdd_coe (t : ℝ) :
     unitAddCircleEquivCircle (Multiplicative.ofAdd (t : UnitAddCircle)) =
       Circle.exp (2 * π * t) := by
   rw [unitAddCircleEquivCircle_apply, toAdd_ofAdd, AddCircle.toCircle_apply_mk, div_one]
+
 @[simp, grind =] theorem unitAddCircleEquivCircle_symm_apply (z : Circle) :
     unitAddCircleEquivCircle.symm z =
       Multiplicative.ofAdd ((AddCircle.homeomorphCircle one_ne_zero).symm z) := by rfl
+
 private lemma circle_dist_eq (z w : Circle) : dist z w = ‖(z : ℂ) - (w : ℂ)‖ :=
   (Subtype.dist_eq z w).trans (Complex.dist_eq _ _)
+
 /-- Chordal Lipschitz estimate relating `AddCircle.toCircle` and `UnitAddCircle`. -/
 theorem dist_toCircle_le (x y : UnitAddCircle) :
     dist (AddCircle.toCircle x) (AddCircle.toCircle y) ≤ 2 * π * dist x y := by
@@ -80,6 +86,7 @@ theorem dist_toCircle_le (x y : UnitAddCircle) :
     Complex.norm_exp_I_mul_ofReal_sub_one, Real.norm_eq_abs, abs_mul, abs_two,
     show 2 * π * r / 2 = π * r by ring, hnorm]
   linarith [(Real.abs_sin_le_abs (x := π * r)).trans_eq (by rw [abs_mul, abs_of_pos pi_pos])]
+
 /-- Chordal Lipschitz estimate for `t ↦ Circle.exp (2 * π * t)` relative to `UnitAddCircle`. -/
 theorem dist_exp_two_pi_le (t s : ℝ) : dist (Circle.exp (2 * π * t)) (Circle.exp (2 * π * s)) ≤
     2 * π * dist (t : UnitAddCircle) (s : UnitAddCircle) := by
@@ -92,62 +99,86 @@ theorem dist_exp_two_pi_le (t s : ℝ) : dist (Circle.exp (2 * π * t)) (Circle.
   toFun : ℕ → UnitAddCircle
   /-- Compatibility condition `x n = d n • x (n + 1)`. -/
   map_succ' : ∀ n : ℕ, toFun n = d n • toFun (n + 1)
+
 theorem SequenceSolenoid.map_succ {d : ℕ → ℕ} (x : SequenceSolenoid d) (n : ℕ) :
     x.1 n = d n • x.1 (n + 1) := x.map_succ' n
+
 instance (d : ℕ → ℕ) : Zero (SequenceSolenoid d) := ⟨⟨0, fun _ ↦ by simp⟩⟩
+
 instance (d : ℕ → ℕ) : Add (SequenceSolenoid d) :=
   ⟨fun x y ↦ ⟨x.1 + y.1, fun n ↦ by simp [x.map_succ n, y.map_succ n, smul_add]⟩⟩
+
 instance (d : ℕ → ℕ) : Neg (SequenceSolenoid d) :=
   ⟨fun x ↦ ⟨-x.1, fun n ↦ by simp [x.map_succ n, smul_neg]⟩⟩
+
 instance (d : ℕ → ℕ) : Sub (SequenceSolenoid d) :=
   ⟨fun x y ↦ ⟨x.1 - y.1, fun n ↦ by simp [x.map_succ n, y.map_succ n, smul_sub]⟩⟩
+
 instance (d : ℕ → ℕ) : SMul ℕ (SequenceSolenoid d) :=
   ⟨fun k x ↦ ⟨k • x.1, fun n ↦ by simp [x.map_succ n, smul_comm k (d n)]⟩⟩
+
 instance (d : ℕ → ℕ) : SMul ℤ (SequenceSolenoid d) :=
   ⟨fun k x ↦ ⟨k • x.1, fun n ↦ by simp [x.map_succ n, smul_comm k (d n)]⟩⟩
 namespace SequenceSolenoid
 @[simp] theorem toFun_zero (d : ℕ → ℕ) (n : ℕ) : (0 : SequenceSolenoid d).1 n = 0 := by rfl
+
 @[simp] theorem toFun_add {d : ℕ → ℕ} (x y : SequenceSolenoid d) (n : ℕ) :
     (x + y).1 n = x.1 n + y.1 n := by rfl
+
 @[simp] theorem toFun_neg {d : ℕ → ℕ} (x : SequenceSolenoid d) (n : ℕ) :
     (-x).1 n = -x.1 n := by rfl
+
 @[simp] theorem toFun_sub {d : ℕ → ℕ} (x y : SequenceSolenoid d) (n : ℕ) :
     (x - y).1 n = x.1 n - y.1 n := by rfl
+
 @[simp] theorem toFun_nsmul {d : ℕ → ℕ} (k : ℕ) (x : SequenceSolenoid d) (n : ℕ) :
     (k • x).1 n = k • x.1 n := by rfl
+
 @[simp] theorem toFun_zsmul {d : ℕ → ℕ} (k : ℤ) (x : SequenceSolenoid d) (n : ℕ) :
     (k • x).1 n = k • x.1 n := by rfl
 end SequenceSolenoid
 instance (d : ℕ → ℕ) : AddCommGroup (SequenceSolenoid d) :=
   Function.Injective.addCommGroup SequenceSolenoid.toFun (fun _ _ h ↦ SequenceSolenoid.ext h)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Circle projection `x ↦ AddCircle.toCircle (x.1 0)` from `SequenceSolenoid d` to `Circle`. -/
 noncomputable def circleProj (d : ℕ → ℕ) (x : SequenceSolenoid d) : Circle :=
   AddCircle.toCircle (x.1 0)
+
 theorem circleProj_def (d : ℕ → ℕ) :
     circleProj d = fun x : SequenceSolenoid d ↦ AddCircle.toCircle (x.1 0) := by rfl
+
 @[simp, grind =] theorem circleProj_apply (d : ℕ → ℕ) (x : SequenceSolenoid d) :
     circleProj d x = AddCircle.toCircle (x.1 0) := by rfl
+
 /-- The `n`-th coordinate projection `SequenceSolenoid d →+ UnitAddCircle`. -/
 def coordProj (d : ℕ → ℕ) (n : ℕ) : SequenceSolenoid d →+ UnitAddCircle where
   toFun x := x.1 n; map_zero' := rfl; map_add' _ _ := rfl
+
 theorem coordProj_def (d : ℕ → ℕ) (n : ℕ) :
     ⇑(coordProj d n) = fun x : SequenceSolenoid d ↦ x.1 n := by rfl
+
 @[simp, grind =] theorem coordProj_apply (d : ℕ → ℕ) (n : ℕ) (x : SequenceSolenoid d) :
     coordProj d n x = x.1 n := by rfl
+
 theorem nsmul_coordProj_succ (d : ℕ → ℕ) (n : ℕ) (x : SequenceSolenoid d) :
     d n • coordProj d (n + 1) x = coordProj d n x := (x.map_succ n).symm
+
 private lemma dist_unitAddCircle_le_half (u v : UnitAddCircle) : dist u v ≤ 1 / 2 := by
   rw [dist_eq_norm]; simpa using AddCircle.norm_le_half_period (1 : ℝ) one_ne_zero (x := u - v)
+
 private lemma summable_half_pow : Summable fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1) :=
   ((summable_geometric_of_lt_one (by norm_num) (by norm_num : (1 / 2 : ℝ) < 1)).mul_left
     (1 / 2)).congr fun n ↦ by rw [← pow_succ']
+
 private lemma tsum_half_pow : (∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1)) = 1 := by
   simpa [pow_succ', div_eq_mul_inv, mul_comm] using tsum_geometric_two' (1 : ℝ)
+
 private lemma summable_solenoidTail {d : ℕ → ℕ} (x y : SequenceSolenoid d) :
     Summable fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1) * dist (x.1 (n + 1)) (y.1 (n + 1)) :=
   summable_half_pow.of_nonneg_of_le (fun _ ↦ by positivity) fun _ ↦
     mul_le_of_le_one_right (by positivity) ((dist_unitAddCircle_le_half _ _).trans (by norm_num))
+
 noncomputable instance (d : ℕ → ℕ) : MetricSpace (SequenceSolenoid d) := by
   have hsum : Summable fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1) :=
     ((summable_geometric_of_lt_one (by norm_num) (by norm_num : (1 / 2 : ℝ) < 1)).mul_left
@@ -237,6 +268,7 @@ noncomputable instance (d : ℕ → ℕ) : MetricSpace (SequenceSolenoid d) := b
       @IsCompact.image _ _ U V sᶜ id (@IsClosed.isCompact _ U _ hcl.compactSpace
         ((@isClosed_compl_iff _ U s).mpr hs)) hcont))
   exact @MetricSpace.replaceTopology (SequenceSolenoid d) U m H
+
 theorem SequenceSolenoid.isClosedEmbedding_toFun (d : ℕ → ℕ) :
     IsClosedEmbedding (SequenceSolenoid.toFun : SequenceSolenoid d → ℕ → UnitAddCircle) := by
   refine ⟨⟨⟨rfl⟩, fun _ _ h ↦ SequenceSolenoid.ext h⟩, ?_⟩
@@ -246,51 +278,67 @@ theorem SequenceSolenoid.isClosedEmbedding_toFun (d : ℕ → ℕ) :
       fun hx ↦ ⟨⟨x, fun n ↦ mem_iInter.mp hx n⟩, rfl⟩⟩]
   exact isClosed_iInter fun n ↦ isClosed_eq (continuous_apply n)
     ((continuous_const_smul (d n)).comp (continuous_apply (n + 1)))
+
 theorem SequenceSolenoid.isEmbedding_toFun (d : ℕ → ℕ) :
     IsEmbedding (SequenceSolenoid.toFun : SequenceSolenoid d → ℕ → UnitAddCircle) :=
   (SequenceSolenoid.isClosedEmbedding_toFun d).isEmbedding
+
 instance (d : ℕ → ℕ) : CompactSpace (SequenceSolenoid d) :=
   (SequenceSolenoid.isClosedEmbedding_toFun d).compactSpace
+
 instance (d : ℕ → ℕ) : SecondCountableTopology (SequenceSolenoid d) :=
   (SequenceSolenoid.isEmbedding_toFun d).isInducing.secondCountableTopology
+
 instance (d : ℕ → ℕ) : IsTopologicalAddGroup (SequenceSolenoid d) where
   continuous_add := (SequenceSolenoid.isEmbedding_toFun d).isInducing.continuous_iff.mpr
     (((SequenceSolenoid.isEmbedding_toFun d).continuous.comp continuous_fst).add
       ((SequenceSolenoid.isEmbedding_toFun d).continuous.comp continuous_snd))
   continuous_neg := (SequenceSolenoid.isEmbedding_toFun d).isInducing.continuous_iff.mpr
     (SequenceSolenoid.isEmbedding_toFun d).continuous.neg
+
 theorem sequenceSolenoid_dist_eq {d : ℕ → ℕ} (x y : SequenceSolenoid d) :
     dist x y = dist (circleProj d x) (circleProj d y) +
       ∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1) * dist (x.1 (n + 1)) (y.1 (n + 1)) := by rfl
+
 /-- `circleProj d` is `1`-Lipschitz for the compatible metric on `SequenceSolenoid d`. -/
 theorem lipschitzWith_circleProj (d : ℕ → ℕ) : LipschitzWith 1 (circleProj d) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     rw [NNReal.coe_one, one_mul, sequenceSolenoid_dist_eq]
     exact le_add_of_nonneg_right (tsum_nonneg fun _ ↦ by positivity)
+
 private lemma continuous_circleProj (d : ℕ → ℕ) : Continuous (circleProj d) :=
   (lipschitzWith_circleProj d).continuous
+
 /-- `circleProj d` bundled as a continuous map `C(SequenceSolenoid d, Circle)`. -/
 noncomputable def circleProjC (d : ℕ → ℕ) : C(SequenceSolenoid d, Circle) :=
   ⟨circleProj d, continuous_circleProj d⟩
+
 @[simp, grind =] theorem circleProjC_apply (d : ℕ → ℕ) (x : SequenceSolenoid d) :
     circleProjC d x = circleProj d x := by rfl
+
 /-- `circleProj d` bundled as `Multiplicative (SequenceSolenoid d) →ₜ* Circle`. -/
 noncomputable def circleProjHom (d : ℕ → ℕ) : Multiplicative (SequenceSolenoid d) →ₜ* Circle where
   toFun x := circleProj d x.toAdd; map_one' := by simp
   map_mul' _ _ := by simp [AddCircle.toCircle_add]
   continuous_toFun := (continuous_circleProj d).comp continuous_toAdd
+
 @[simp, grind =] theorem circleProjHom_apply (d : ℕ → ℕ)
     (x : Multiplicative (SequenceSolenoid d)) : circleProjHom d x = circleProj d x.toAdd := by rfl
+
 theorem continuous_coordProj (d : ℕ → ℕ) (n : ℕ) : Continuous (coordProj d n) :=
   (continuous_apply n).comp (SequenceSolenoid.isEmbedding_toFun d).continuous
+
 /-- The `p`-adic solenoid `SequenceSolenoid (fun _ ↦ p)`. -/
 abbrev PadicSolenoid (p : ℕ) : Type := SequenceSolenoid (fun _ ↦ p)
+
 /-- The adelic (universal) solenoid `SequenceSolenoid (fun n ↦ n + 2)`. -/
 abbrev AdelicSolenoid : Type := SequenceSolenoid (fun n ↦ n + 2)
+
 private lemma dyadicSolenoid_ofNat_eq (y : Dynamics.dyadicSolenoid) (n : ℕ) :
     y.1 (n : ℤ) = (2 ^ n) • y.1 0 := by
   induction n with | zero => simp | succ n ih =>
     rw [Nat.cast_succ, (Dynamics.mem_dyadicSolenoid_iff.mp y.2) (n : ℤ), ih, pow_succ', mul_smul]
+
 /-- Canonical topological group isomorphism `PadicSolenoid 2 ≃ₜ+ Dynamics.dyadicSolenoid`. -/
 def padicSolenoidTwoEquivDyadic : PadicSolenoid 2 ≃ₜ+ Dynamics.dyadicSolenoid where
   toFun x := ⟨fun k ↦ match k with
@@ -312,32 +360,43 @@ def padicSolenoidTwoEquivDyadic : PadicSolenoid 2 ≃ₜ+ Dynamics.dyadicSolenoi
     | Int.negSucc m => continuous_coordProj _ (m + 1)) _
   continuous_invFun := (SequenceSolenoid.isEmbedding_toFun _).isInducing.continuous_iff.mpr
     (continuous_pi fun n ↦ (continuous_apply (-(n : ℤ))).comp continuous_subtype_val)
+
 @[simp, grind =] theorem padicSolenoidTwoEquivDyadic_apply_nat (x : PadicSolenoid 2) (n : ℕ) :
     (padicSolenoidTwoEquivDyadic x).1 (n : ℤ) = (2 ^ n) • x.1 0 := by rfl
+
 @[simp, grind =] theorem padicSolenoidTwoEquivDyadic_apply_neg_nat (x : PadicSolenoid 2)
     (n : ℕ) : (padicSolenoidTwoEquivDyadic x).1 (-(n : ℤ)) = x.1 n := by
   cases n with | zero => simp [padicSolenoidTwoEquivDyadic] | succ _ => rfl
+
 @[simp, grind =] theorem padicSolenoidTwoEquivDyadic_symm_apply (y : Dynamics.dyadicSolenoid)
     (n : ℕ) : (padicSolenoidTwoEquivDyadic.symm y).1 n = y.1 (-(n : ℤ)) := by rfl
 
 /-! ### 3. Fiber Kernel, Universal Cover Lift `realLift`, and Path Components -/
 /-- The fiber kernel `p₀⁻¹(1) = {x | x.1 0 = 0}` inside `SequenceSolenoid d`. -/
 def solenoidFiber (d : ℕ → ℕ) : AddSubgroup (SequenceSolenoid d) := (coordProj d 0).ker
+
 theorem solenoidFiber_def (d : ℕ → ℕ) : solenoidFiber d = (coordProj d 0).ker := by rfl
+
 @[simp, grind =] theorem mem_solenoidFiber_iff {d : ℕ → ℕ} {x : SequenceSolenoid d} :
     x ∈ solenoidFiber d ↔ x.1 0 = 0 := Iff.rfl
+
 theorem isClosed_solenoidFiber (d : ℕ → ℕ) :
     IsClosed (solenoidFiber d : Set (SequenceSolenoid d)) :=
   isClosed_singleton.preimage (continuous_coordProj d 0)
+
 instance (d : ℕ → ℕ) : CompactSpace (solenoidFiber d) :=
   isCompact_iff_compactSpace.mp (isClosed_solenoidFiber d).isCompact
+
 private def prefixProd (d : ℕ → ℕ) (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, d i
+
 private lemma prefixProd_pos {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n) (n : ℕ) : 0 < prefixProd d n :=
   Finset.prod_pos fun i _ ↦ hd i
+
 private lemma prefixProd_smul_coord {d : ℕ → ℕ} (x : SequenceSolenoid d) (n : ℕ) :
     prefixProd d n • x.1 n = x.1 0 := by
   induction n with | zero => simp [prefixProd] | succ n ih =>
     simp only [prefixProd] at ih ⊢; rw [Finset.prod_range_succ, mul_smul, ← x.map_succ n, ih]
+
 private lemma range_zmod_toAddCircle_eq {N : ℕ} [NeZero N] :
     Set.range (ZMod.toAddCircle : ZMod N → UnitAddCircle) = {u : UnitAddCircle | N • u = 0} := by
   ext u; refine ⟨fun ⟨a, ha⟩ ↦ by
@@ -349,6 +408,7 @@ private lemma range_zmod_toAddCircle_eq {N : ℕ} [NeZero N] :
   rw [AddCircle.coe_eq_zero_iff] at hr0; obtain ⟨k, hk⟩ := hr0; rw [zsmul_eq_mul, mul_one] at hk
   refine ⟨(k : ZMod N), ?_⟩; rw [ZMod.toAddCircle_intCast]; congr 1
   have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N); field_simp [hN]; linarith
+
 /-- When `∀ n, 1 ≤ d n`, the fiber kernel `solenoidFiber d` is totally disconnected. -/
 theorem totallyDisconnectedSpace_solenoidFiber {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n) :
     TotallyDisconnectedSpace (solenoidFiber d) := by
@@ -359,10 +419,13 @@ theorem totallyDisconnectedSpace_solenoidFiber {d : ℕ → ℕ} (hd : ∀ n, 1 
     ((continuous_coordProj d n).comp continuous_subtype_val).continuousOn (fun z _ ↦ ?_) hx hy
   rw [Function.comp_apply, coordProj_apply, range_zmod_toAddCircle_eq, Set.mem_ofPred_eq,
     prefixProd_smul_coord, mem_solenoidFiber_iff.mp z.2]
+
 instance (p : ℕ) [NeZero p] : TotallyDisconnectedSpace (solenoidFiber (fun _ ↦ p)) :=
   totallyDisconnectedSpace_solenoidFiber fun _ ↦ Nat.one_le_iff_ne_zero.mpr (NeZero.ne p)
+
 instance : TotallyDisconnectedSpace (solenoidFiber (fun n ↦ n + 2)) :=
   totallyDisconnectedSpace_solenoidFiber fun n ↦ by omega
+
 /-- Universal cover lift `ℝ →+ SequenceSolenoid d` (`n`-th coordinate `t / ∏_{i < n} d i`). -/
 noncomputable def realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : ℝ →+ SequenceSolenoid d where
   toFun t := ⟨fun n ↦ ((t / (∏ i ∈ Finset.range n, (d i : ℝ)) : ℝ) : UnitAddCircle), fun n ↦ by
@@ -370,19 +433,24 @@ noncomputable def realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : ℝ →+ 
     have hd0 : (d n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := hd n; omega); field_simp [hd0]⟩
   map_zero' := by ext n; simp [zero_div]
   map_add' t s := by ext n; simp [add_div]
+
 theorem realLift_def (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) (t : ℝ) :
     (realLift d hd t).1 = fun n ↦
       ((t / (∏ i ∈ Finset.range n, (d i : ℝ)) : ℝ) : UnitAddCircle) := by rfl
+
 @[simp, grind =] theorem realLift_apply_toFun (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) (t : ℝ) (n : ℕ) :
     (realLift d hd t).1 n =
       ((t / (∏ i ∈ Finset.range n, (d i : ℝ)) : ℝ) : UnitAddCircle) := by rfl
+
 @[grind =] theorem circleProj_realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) (t : ℝ) :
     circleProj d (realLift d hd t) = Circle.exp (2 * π * t) := by
   simp [circleProj, realLift_apply_toFun, AddCircle.toCircle_apply_mk]
+
 private lemma dist_unitAddCircle_mk_le (t s : ℝ) :
     dist (t : UnitAddCircle) (s : UnitAddCircle) ≤ |t - s| := by
   rw [dist_eq_norm, ← QuotientAddGroup.mk_sub, UnitAddCircle.norm_eq]
   simpa using round_le (t - s) 0
+
 /-- `realLift d hd` is `(2 * π + 1)`-Lipschitz on `ℝ`. -/
 theorem lipschitzWith_realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     LipschitzWith ⟨2 * π + 1, by positivity⟩ (realLift d hd) := by
@@ -405,13 +473,16 @@ theorem lipschitzWith_realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     simp only [realLift_apply_toFun]; rw [← sub_div, abs_div, abs_of_pos hPpos] at hsub
     exact hsub.trans ((div_le_self (abs_nonneg _) hP1).trans_eq (Real.dist_eq t s).symm)
   linarith
+
 theorem continuous_realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : Continuous (realLift d hd) :=
   (lipschitzWith_realLift d hd).continuous
+
 @[grind =] theorem realLift_mem_solenoidFiber_iff {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n) {t : ℝ} :
     realLift d hd t ∈ solenoidFiber d ↔ ∃ k : ℤ, t = k := by
   rw [mem_solenoidFiber_iff, realLift_apply_toFun, Finset.prod_range_zero, div_one,
     AddCircle.coe_eq_zero_iff]
   exact exists_congr fun k ↦ by rw [zsmul_eq_mul, mul_one, eq_comm]
+
 private lemma dist_lt_of_eq_up_to {d : ℕ → ℕ} {x y : SequenceSolenoid d} {N : ℕ} {ε : ℝ}
     (hN : (1 / 2 : ℝ) ^ N < ε) (heq : ∀ n ≤ N + 1, x.1 n = y.1 n) : dist x y < ε := by
   have hhead : ∑ n ∈ Finset.range (N + 1),
@@ -431,12 +502,14 @@ private lemma dist_lt_of_eq_up_to {d : ℕ → ℕ} {x y : SequenceSolenoid d} {
       simp [circleProj_apply, heq 0 (Nat.zero_le _)], dist_self, zero_add,
     ← (summable_solenoidTail x y).sum_add_tsum_nat_add (N + 1), hhead, zero_add]
   linarith
+
 private lemma eq_up_to_of_eq_top {d : ℕ → ℕ} {x y : SequenceSolenoid d} (N : ℕ)
     (hN : x.1 N = y.1 N) : ∀ n ≤ N, x.1 n = y.1 n := by
   suffices ∀ m n, n + m = N → x.1 n = y.1 n from fun n hn ↦ this (N - n) n (Nat.add_sub_of_le hn)
   intro m; induction m with
   | zero => rintro n rfl; exact hN
   | succ m ih => intro n hnm; rw [x.map_succ n, y.map_succ n, ih (n + 1) (by omega)]
+
 /-- `realLift d hd` has dense range in `SequenceSolenoid d`. -/
 theorem denseRange_realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : DenseRange (realLift d hd) := by
   rw [Metric.denseRange_iff]; intro x ε hε
@@ -447,6 +520,7 @@ theorem denseRange_realLift (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : DenseRan
   refine ⟨(∏ i ∈ Finset.range (N + 1), (d i : ℝ)) * r,
     dist_lt_of_eq_up_to hN (eq_up_to_of_eq_top (N + 1) ?_)⟩
   rw [realLift_apply_toFun, mul_div_cancel_left₀ _ hP, hr]
+
 /-- `realLift d hd` is injective whenever `∏_{i < n} d i` is unbounded. -/
 theorem injective_realLift {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n)
     (hub : ∀ M : ℕ, ∃ n, M < ∏ i ∈ Finset.range n, d i) : Function.Injective (realLift d hd) := by
@@ -462,10 +536,12 @@ theorem injective_realLift {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n)
     rw [ht_eq, abs_mul, abs_of_pos hPpos]
     exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast Int.one_le_abs hk0)
   linarith [show (M : ℝ) < prefixProd d n by exact_mod_cast hn]
+
 theorem connectedSpace_sequenceSolenoid {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n) :
     ConnectedSpace (SequenceSolenoid d) :=
   connectedSpace_iff_univ.mpr ((denseRange_realLift d hd).closure_range ▸
     (isConnected_range (continuous_realLift d hd)).closure)
+
 theorem nontrivial_sequenceSolenoid {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n) :
     Nontrivial (SequenceSolenoid d) := by
   refine ⟨⟨realLift d hd (1 / 2), 0, fun h ↦ ?_⟩⟩
@@ -474,26 +550,36 @@ theorem nontrivial_sequenceSolenoid {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n) :
   rw [AddCircle.coe_eq_zero_iff] at h0; obtain ⟨k, hk⟩ := h0; rw [zsmul_eq_mul, mul_one] at hk
   have hk2 : (2 : ℤ) * k = 1 := by exact_mod_cast (by linarith : (2 : ℝ) * k = 1)
   omega
+
 instance (p : ℕ) [NeZero p] : ConnectedSpace (PadicSolenoid p) :=
   connectedSpace_sequenceSolenoid fun _ ↦ Nat.one_le_iff_ne_zero.mpr (NeZero.ne p)
+
 instance (p : ℕ) [NeZero p] : Nontrivial (PadicSolenoid p) :=
   nontrivial_sequenceSolenoid fun _ ↦ Nat.one_le_iff_ne_zero.mpr (NeZero.ne p)
+
 instance : ConnectedSpace AdelicSolenoid := connectedSpace_sequenceSolenoid fun n ↦ by omega
+
 instance : Nontrivial AdelicSolenoid := nontrivial_sequenceSolenoid fun n ↦ by omega
+
 /-- Distinguished topological generator `realLift d hd 1` in `solenoidFiber d`. -/
 noncomputable def solenoidFiberGen (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : solenoidFiber d :=
   ⟨realLift d hd 1, (realLift_mem_solenoidFiber_iff hd).mpr ⟨1, by simp⟩⟩
+
 @[simp, grind =] theorem coe_solenoidFiberGen (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     (solenoidFiberGen d hd : SequenceSolenoid d) = realLift d hd 1 := by rfl
+
 /-- Canonical homomorphism `ℤ →+ solenoidFiber d` sending `k ↦ k • solenoidFiberGen d hd`. -/
 noncomputable def solenoidFiberIntHom (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : ℤ →+ solenoidFiber d :=
   zmultiplesHom (solenoidFiber d) (solenoidFiberGen d hd)
+
 theorem solenoidFiberIntHom_def (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     solenoidFiberIntHom d hd = zmultiplesHom (solenoidFiber d) (solenoidFiberGen d hd) := by rfl
+
 @[simp, grind =] theorem solenoidFiberIntHom_apply (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) (k : ℤ) :
     (solenoidFiberIntHom d hd k : SequenceSolenoid d) = realLift d hd k := by
   have h : solenoidFiberIntHom d hd k = k • solenoidFiberGen d hd := rfl
   rw [h, AddSubgroup.coe_zsmul, coe_solenoidFiberGen, ← map_zsmul, zsmul_eq_mul, mul_one]
+
 /-- The image of `ℤ` is dense in `solenoidFiber d` whenever `∀ n, 1 ≤ d n`. -/
 theorem denseRange_solenoidFiberIntHom (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     DenseRange (solenoidFiberIntHom d hd) := by
@@ -511,14 +597,18 @@ theorem denseRange_solenoidFiberIntHom (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n)
   rw [realLift_apply_toFun, ← hr]; congr 1
   rw [show (∏ i ∈ Finset.range (N + 1), (d i : ℝ)) = (prefixProd d (N + 1) : ℝ) by
     simp [prefixProd]]; field_simp [hPN]; linarith
+
 /-- Diagonal embedding `k ↦ (k, -(k • solenoidFiberGen d hd))` in `ℝ × solenoidFiber d`. -/
 noncomputable def solenoidDiagHom (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) : ℤ →+ ℝ × solenoidFiber d :=
   AddMonoidHom.prod (Int.castAddHom ℝ) (-(solenoidFiberIntHom d hd))
+
 theorem solenoidDiagHom_def (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     solenoidDiagHom d hd =
       AddMonoidHom.prod (Int.castAddHom ℝ) (-(solenoidFiberIntHom d hd)) := by rfl
+
 @[simp, grind =] theorem solenoidDiagHom_apply (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) (k : ℤ) :
     solenoidDiagHom d hd k = ((k : ℝ), -(solenoidFiberIntHom d hd k)) := by rfl
+
 private noncomputable def sequenceSolenoidQuotHom (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n) :
     ((ℝ × solenoidFiber d) ⧸ (solenoidDiagHom d hd).range) →+ SequenceSolenoid d :=
   QuotientAddGroup.lift (solenoidDiagHom d hd).range
@@ -586,6 +676,7 @@ theorem sequenceSolenoidQuotEquiv_def (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n)
 @[simp, grind =] theorem sequenceSolenoidQuotEquiv_mk (d : ℕ → ℕ) (hd : ∀ n, 1 ≤ d n)
     (t : ℝ) (a : solenoidFiber d) :
     sequenceSolenoidQuotEquiv d hd (QuotientAddGroup.mk (t, a)) = realLift d hd t + a.1 := by rfl
+
 private lemma eq_realLift_of_preconnectedSpace {V : Type*} [TopologicalSpace V]
     [PreconnectedSpace V] {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n)
     {f : V → SequenceSolenoid d} (hf : Continuous f) {θ : V → ℝ} (hθ : Continuous θ)
@@ -604,6 +695,7 @@ private lemma eq_realLift_of_preconnectedSpace {V : Type*} [TopologicalSpace V]
   have h0 : α v₀ = 0 := Subtype.ext (by simp [α, hf0, hθ0])
   exact sub_eq_zero.mp (congrArg Subtype.val ((TotallyDisconnectedSpace.eq_of_continuous α
     hα_cont v v₀).trans h0))
+
 /-- Two points of `SequenceSolenoid d` lie in the same path component iff they differ by
 `realLift d hd t` for some `t : ℝ`. -/
 theorem joined_iff_exists_realLift {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n)
@@ -632,6 +724,7 @@ theorem joined_iff_exists_realLift {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n)
     ((hg_lift.phaseLift.continuous.sub continuous_const).div_const _) (0 : unitInterval) (by simp)
     (by change (hg_lift.phaseLift 0 - hg_lift.phaseLift 0) / _ = 0; simp) hφ_exp 1
   rw [← γ.target]; exact (eq_add_of_sub_eq heq).trans (add_comm _ _)
+
 /-- Every continuous map from a path-connected space `W` into `SequenceSolenoid d` maps into a
 single coset of `Set.range (realLift d hd)`. -/
 theorem sub_mem_range_realLift_of_pathConnectedSpace {W : Type*} [TopologicalSpace W]
@@ -640,6 +733,7 @@ theorem sub_mem_range_realLift_of_pathConnectedSpace {W : Type*} [TopologicalSpa
   obtain ⟨t, ht⟩ := (joined_iff_exists_realLift hd (f w₀) (f w)).mp
     ((PathConnectedSpace.joined w₀ w).map f.continuous)
   exact ⟨t, eq_sub_of_add_eq' ht.symm⟩
+
 /-- Every continuous map from a connected, locally connected space `W` into `SequenceSolenoid d`
 maps into a single coset of `Set.range (realLift d hd)`. -/
 theorem sub_mem_range_realLift_of_locallyConnectedSpace {W : Type*} [TopologicalSpace W]
@@ -677,6 +771,7 @@ theorem sub_mem_range_realLift_of_locallyConnectedSpace {W : Type*} [Topological
     mem_nhds_iff.mpr ⟨V, fun v hv ⟨t₁, ht₁⟩ ↦ hw₁ <| let ⟨t₂, ht₂⟩ := hVsub v hv
       ⟨t₁ - t₂, by rw [map_sub, ht₁, ht₂]; abel⟩, hVo, hw₁V⟩
   exact Set.eq_univ_iff_forall.mp (IsClopen.eq_univ ⟨hSclosed, hSopen⟩ ⟨w₀, ⟨0, by simp⟩⟩) w
+
 /-- Whenever `∏_{i < n} d i` is unbounded, `SequenceSolenoid d` is not path-connected. -/
 theorem not_pathConnectedSpace_of_unbounded {d : ℕ → ℕ} (hd : ∀ n, 1 ≤ d n)
     (hub : ∀ M : ℕ, ∃ n, M < ∏ i ∈ Finset.range n, d i) :
@@ -720,10 +815,12 @@ theorem not_pathConnectedSpace_of_unbounded {d : ℕ → ℕ} (hd : ∀ n, 1 ≤
     obtain ⟨k, rfl⟩ := hsurj a; obtain ⟨n, rfl⟩ := hg k; exact ⟨n, rfl⟩
   have hinter := interior_iUnion_eq_empty_of_isClosed_nat (fun _ ↦ isClosed_singleton) hf_nd
   rw [hunion, interior_univ] at hinter; exact Set.univ_nonempty.ne_empty hinter
+
 theorem not_pathConnectedSpace_padicSolenoid {p : ℕ} (hp : 2 ≤ p) :
     ¬ PathConnectedSpace (PadicSolenoid p) :=
   not_pathConnectedSpace_of_unbounded (fun _ ↦ by omega) fun M ↦ ⟨M + 1, by
     simpa [Finset.prod_const] using lt_trans (Nat.lt_succ_self M) (Nat.lt_pow_self (by omega))⟩
+
 theorem not_pathConnectedSpace_adelicSolenoid : ¬ PathConnectedSpace AdelicSolenoid :=
   not_pathConnectedSpace_of_unbounded (fun n ↦ by omega) fun M ↦ ⟨M, by
     have hge : ∀ n : ℕ, n + 1 ≤ ∏ i ∈ Finset.range n, (i + 2) := fun n ↦ by
@@ -842,6 +939,7 @@ noncomputable def adelicSolenoidFiberEquivZHat :
   rw [← ContinuousAddEquiv.eq_symm_apply]
   change solenoidFiberGen (fun n ↦ n + 2) _ = (adelicZHatLift TauCeti.zHat.gen).toAdd
   simp [adelicZHatLift]
+
 @[simp, grind =] theorem adelicSolenoidFiberEquivZHat_intHom (k : ℤ) :
     adelicSolenoidFiberEquivZHat
       (solenoidFiberIntHom (fun n ↦ n + 2) (fun n ↦ by omega) k) =
@@ -849,6 +947,7 @@ noncomputable def adelicSolenoidFiberEquivZHat :
   have h : solenoidFiberIntHom (fun n ↦ n + 2) (fun n ↦ by omega) k =
       k • solenoidFiberGen (fun n ↦ n + 2) (fun n ↦ by omega) := rfl
   rw [h, map_zsmul, adelicSolenoidFiberEquivZHat_gen, TauCeti.zHat.ofInt_ofAdd]; rfl
+
 /-- Canonical topological group isomorphism `solenoidFiber (fun _ ↦ p) ≃ₜ+ ℤ_[p]`. -/
 noncomputable def padicSolenoidFiberEquivPadicInt (p : ℕ) [Fact p.Prime] :
     solenoidFiber (fun _ ↦ p) ≃ₜ+ ℤ_[p] := by
@@ -888,11 +987,13 @@ noncomputable def padicSolenoidFiberEquivPadicInt (p : ℕ) [Fact p.Prime] :
   let eAdd := AddEquiv.ofBijective ψ ⟨hinj, hsurj⟩
   exact ({ eAdd, Continuous.homeoOfEquivCompactToT2 (f := eAdd.toEquiv) hcont with } :
     ℤ_[p] ≃ₜ+ solenoidFiber (fun _ ↦ p)).symm
+
 @[simp, grind =] theorem padicSolenoidFiberEquivPadicInt_toZModPow (p : ℕ) [Fact p.Prime]
     (x : solenoidFiber (fun _ ↦ p)) (n : ℕ) :
     ZMod.toAddCircle (PadicInt.toZModPow n (padicSolenoidFiberEquivPadicInt p x)) = x.1.1 n :=
   congrArg (fun y : solenoidFiber (fun _ ↦ p) ↦ y.1.1 n)
     ((padicSolenoidFiberEquivPadicInt p).symm_apply_apply x)
+
 @[simp, grind =] theorem padicSolenoidFiberEquivPadicInt_gen (p : ℕ) [Fact p.Prime] :
     padicSolenoidFiberEquivPadicInt p
       (solenoidFiberGen (fun _ ↦ p) fun _ ↦ (Fact.out : Nat.Prime p).one_le) = 1 := by
@@ -900,12 +1001,14 @@ noncomputable def padicSolenoidFiberEquivPadicInt (p : ℕ) [Fact p.Prime] :
   rw [padicSolenoidFiberEquivPadicInt_toZModPow, map_one, ← Nat.cast_one (R := ZMod (p ^ n)),
     ZMod.toAddCircle_natCast, coe_solenoidFiberGen, realLift_apply_toFun]
   simp [Finset.prod_const]
+
 @[simp, grind =] theorem padicSolenoidFiberEquivPadicInt_intHom (p : ℕ) [Fact p.Prime] (k : ℤ) :
     padicSolenoidFiberEquivPadicInt p
       (solenoidFiberIntHom (fun _ ↦ p) (fun _ ↦ (Fact.out : Nat.Prime p).one_le) k) = k := by
   have h : solenoidFiberIntHom (fun _ ↦ p) (fun _ ↦ (Fact.out : Nat.Prime p).one_le) k =
       k • solenoidFiberGen (fun _ ↦ p) (fun _ ↦ (Fact.out : Nat.Prime p).one_le) := rfl
   rw [h, map_zsmul, padicSolenoidFiberEquivPadicInt_gen, zsmul_eq_mul, mul_one]
+
 /-- Continuous divisor homomorphism `solenoidFiber (fun _ ↦ p) →ₜ+ solenoidFiber (fun _ ↦ q)`
 sending `x ↦ (n ↦ ((p / q) ^ n) • x.1.1 n)`. -/
 def sequenceSolenoidFiberDivisorHom {p q : ℕ} (hq : q ∣ p) (_hq1 : 1 ≤ q) :
@@ -919,12 +1022,15 @@ def sequenceSolenoidFiberDivisorHom {p q : ℕ} (hq : q ∣ p) (_hq1 : 1 ≤ q) 
   continuous_toFun := Continuous.subtype_mk
     ((SequenceSolenoid.isEmbedding_toFun _).isInducing.continuous_iff.mpr <| continuous_pi fun n ↦
       (continuous_const_smul _).comp ((continuous_coordProj _ n).comp continuous_subtype_val)) _
+
 theorem sequenceSolenoidFiberDivisorHom_def {p q : ℕ} (hq : q ∣ p) (hq1 : 1 ≤ q)
     (x : solenoidFiber (fun _ ↦ p)) (n : ℕ) :
     (sequenceSolenoidFiberDivisorHom hq hq1 x).1.1 n = ((p / q) ^ n) • x.1.1 n := by rfl
+
 @[simp, grind =] theorem sequenceSolenoidFiberDivisorHom_apply_toFun {p q : ℕ} (hq : q ∣ p)
     (hq1 : 1 ≤ q) (x : solenoidFiber (fun _ ↦ p)) (n : ℕ) :
     (sequenceSolenoidFiberDivisorHom hq hq1 x).1.1 n = ((p / q) ^ n) • x.1.1 n := by rfl
+
 @[simp, grind =] theorem sequenceSolenoidFiberDivisorHom_gen {p q : ℕ} (hq : q ∣ p) (hp1 : 1 ≤ p)
     (hq1 : 1 ≤ q) :
     sequenceSolenoidFiberDivisorHom hq hq1 (solenoidFiberGen (fun _ ↦ p) fun _ ↦ hp1) =
@@ -935,6 +1041,7 @@ theorem sequenceSolenoidFiberDivisorHom_def {p q : ℕ} (hq : q ∣ p) (hq1 : 1 
   congr 1; simp only [Finset.prod_const, Finset.card_range, Nat.cast_pow]
   have hp0 : (p : ℝ) ^ n ≠ 0 := pow_ne_zero n (Nat.cast_ne_zero.mpr (by omega))
   rw [Nat.cast_div hq (Nat.cast_ne_zero.mpr (by omega)), div_pow]; field_simp [hp0]
+
 theorem surjective_sequenceSolenoidFiberDivisorHom {p q : ℕ} (hq : q ∣ p) (hp1 : 1 ≤ p)
     (hq1 : 1 ≤ q) : Function.Surjective (sequenceSolenoidFiberDivisorHom hq hq1) := by
   have hc : IsClosed (Set.range (sequenceSolenoidFiberDivisorHom hq hq1)) :=
@@ -944,6 +1051,7 @@ theorem surjective_sequenceSolenoidFiberDivisorHom {p q : ℕ} (hq : q ∣ p) (h
   rintro _ ⟨k, rfl⟩; refine ⟨solenoidFiberIntHom (fun _ ↦ p) (fun _ ↦ hp1) k, ?_⟩
   change sequenceSolenoidFiberDivisorHom hq hq1 (k • solenoidFiberGen _ _) =
     k • solenoidFiberGen _ _; rw [map_zsmul, sequenceSolenoidFiberDivisorHom_gen]
+
 /-- Continuous surjective projection `solenoidFiber (fun _ ↦ p) →ₜ+ ℤ_[p.minFac]` for `2 ≤ p`. -/
 noncomputable def padicSolenoidFiberToMinFac (p : ℕ) (hp : 2 ≤ p) :
     solenoidFiber (fun _ ↦ p) →ₜ+ @PadicInt p.minFac ⟨Nat.minFac_prime (by omega)⟩ :=
@@ -951,18 +1059,21 @@ noncomputable def padicSolenoidFiberToMinFac (p : ℕ) (hp : 2 ≤ p) :
   ContinuousAddMonoidHom.comp (padicSolenoidFiberEquivPadicInt p.minFac :
       solenoidFiber (fun _ ↦ p.minFac) →ₜ+ ℤ_[p.minFac])
     (sequenceSolenoidFiberDivisorHom (Nat.minFac_dvd p) (Fact.out : Nat.Prime p.minFac).one_le)
+
 theorem padicSolenoidFiberToMinFac_def (p : ℕ) (hp : 2 ≤ p) :
     padicSolenoidFiberToMinFac p hp = let _ : Fact p.minFac.Prime := ⟨Nat.minFac_prime (by omega)⟩
       ContinuousAddMonoidHom.comp (padicSolenoidFiberEquivPadicInt p.minFac :
         solenoidFiber (fun _ ↦ p.minFac) →ₜ+ ℤ_[p.minFac])
         (sequenceSolenoidFiberDivisorHom (Nat.minFac_dvd p)
           (Fact.out : Nat.Prime p.minFac).one_le) := by rfl
+
 theorem surjective_padicSolenoidFiberToMinFac (p : ℕ) (hp : 2 ≤ p) :
     Function.Surjective (padicSolenoidFiberToMinFac p hp) := by
   let _ : Fact p.minFac.Prime := ⟨Nat.minFac_prime (by omega)⟩
   exact (padicSolenoidFiberEquivPadicInt p.minFac).surjective.comp
     (surjective_sequenceSolenoidFiberDivisorHom (Nat.minFac_dvd p) (by omega)
       (Fact.out : Nat.Prime p.minFac).one_le)
+
 @[simp, grind =] theorem padicSolenoidFiberToMinFac_gen (p : ℕ) (hp : 2 ≤ p) :
     padicSolenoidFiberToMinFac p hp (solenoidFiberGen (fun _ ↦ p) fun _ ↦ by omega) = 1 := by
   let _ : Fact p.minFac.Prime := ⟨Nat.minFac_prime (by omega)⟩
@@ -970,6 +1081,7 @@ theorem surjective_padicSolenoidFiberToMinFac (p : ℕ) (hp : 2 ≤ p) :
     (Nat.minFac_dvd p) (Fact.out : Nat.Prime p.minFac).one_le
     (solenoidFiberGen (fun _ ↦ p) fun _ ↦ by omega)) = 1
   rw [sequenceSolenoidFiberDivisorHom_gen, padicSolenoidFiberEquivPadicInt_gen]
+
 /-- Continuous surjective projection `solenoidFiber (fun n ↦ n + 2) →ₜ+ ℤ_[p]` preserving
 `Int.cast`. -/
 noncomputable def adelicFiberProjPadic (p : ℕ) [Fact p.Prime] :
@@ -981,6 +1093,7 @@ noncomputable def adelicFiberProjPadic (p : ℕ) [Fact p.Prime] :
     map_zero' := by simp, map_add' := fun x y ↦ by simp [map_add, map_mul]
     continuous_toFun := continuous_toAdd.comp
       (liftHom.continuous.comp (continuous_toAdd.comp adelicSolenoidFiberEquivZHat.continuous)) }
+
 @[simp, grind =] theorem adelicFiberProjPadic_gen (p : ℕ) [Fact p.Prime] :
     adelicFiberProjPadic p (solenoidFiberGen (fun n ↦ n + 2) fun n ↦ by omega) = 1 := by
   let _ : CompactSpace (Multiplicative ℤ_[p]) :=
@@ -989,11 +1102,13 @@ noncomputable def adelicFiberProjPadic (p : ℕ) [Fact p.Prime] :
     (adelicSolenoidFiberEquivZHat (solenoidFiberGen (fun n ↦ n + 2)
       fun n ↦ by omega)).toMul).toAdd = 1
   rw [adelicSolenoidFiberEquivZHat_gen, toMul_ofMul, TauCeti.zHat.lift_gen]; rfl
+
 @[simp, grind =] theorem adelicFiberProjPadic_intHom (p : ℕ) [Fact p.Prime] (k : ℤ) :
     adelicFiberProjPadic p (solenoidFiberIntHom (fun n ↦ n + 2) (fun n ↦ by omega) k) = k := by
   have h : solenoidFiberIntHom (fun n ↦ n + 2) (fun n ↦ by omega) k =
       k • solenoidFiberGen (fun n ↦ n + 2) (fun n ↦ by omega) := rfl
   rw [h, map_zsmul, adelicFiberProjPadic_gen, zsmul_eq_mul, mul_one]
+
 theorem surjective_adelicFiberProjPadic (p : ℕ) [Fact p.Prime] :
     Function.Surjective (adelicFiberProjPadic p) := by
   let _ : CompactSpace (Multiplicative ℤ_[p]) :=

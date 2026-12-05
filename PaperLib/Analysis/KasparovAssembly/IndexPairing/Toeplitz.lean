@@ -52,18 +52,25 @@ theorem range_eq_ker_one_sub (Q : H →L[ℂ] H) (hQ : IsIdempotentElem Q) :
 def toeplitzCompress (Q U : H →L[ℂ] H) : LinearMap.range (Q : H →ₗ[ℂ] H) →L[ℂ] LinearMap.range (Q :
   H →ₗ[ℂ] H) := (Q.codRestrict (LinearMap.range (Q : H →ₗ[ℂ] H)) (fun x ↦ ⟨x, rfl⟩)).comp (U.comp
   (LinearMap.range (Q : H →ₗ[ℂ] H)).subtypeL)
+
 theorem toeplitzCompress_def (Q U : H →L[ℂ] H) : toeplitzCompress Q U = (Q.codRestrict
   (LinearMap.range (Q : H →ₗ[ℂ] H)) (fun x ↦ ⟨x, rfl⟩)).comp (U.comp (LinearMap.range (Q : H →ₗ[ℂ]
   H)).subtypeL) := (rfl)
+
 @[simp, grind =] theorem coe_toeplitzCompress_apply (Q U : H →L[ℂ] H) (x : LinearMap.range (Q : H
   →ₗ[ℂ] H)) : (toeplitzCompress Q U x : H) = Q (U x) := (rfl)
+
 @[simp] theorem toeplitzCompress_zero (Q : H →L[ℂ] H) : toeplitzCompress Q 0 = 0 := by ext; simp
+
 @[simp] theorem toeplitzCompress_add (Q U₁ U₂ : H →L[ℂ] H) : toeplitzCompress Q (U₁ + U₂) =
     toeplitzCompress Q U₁ + toeplitzCompress Q U₂ := by ext; simp
+
 @[simp] theorem toeplitzCompress_sub (Q U₁ U₂ : H →L[ℂ] H) : toeplitzCompress Q (U₁ - U₂) =
     toeplitzCompress Q U₁ - toeplitzCompress Q U₂ := by ext; simp
+
 @[simp] theorem toeplitzCompress_smul (Q : H →L[ℂ] H) (c : ℂ) (U : H →L[ℂ] H) : toeplitzCompress Q
     (c • U) = c • toeplitzCompress Q U := by ext; simp
+
 @[simp] theorem toeplitzCompress_one_of_isIdempotentElem {Q : H →L[ℂ] H} (hQ : IsIdempotentElem Q) :
     toeplitzCompress Q 1 = 1 := by ext x; simpa using IsIdempotentElem.apply_coe_range hQ x
 
@@ -207,8 +214,10 @@ theorem isStarProjection_rep (M : FredholmModule A H) {p : A} (hp : IsStarProjec
 def oddToeplitz (M : FredholmModule A H) (p : A) : LinearMap.range (M.rep p : H →ₗ[ℂ] H) →L[ℂ]
   LinearMap.range (M.rep p : H →ₗ[ℂ] H) := ContinuousLinearMap.toeplitzCompress (M.rep p) ((2 : ℂ)⁻¹
   • (M.operator + 1))
+
 theorem oddToeplitz_def (M : FredholmModule A H) (p : A) : M.oddToeplitz p =
   ContinuousLinearMap.toeplitzCompress (M.rep p) ((2 : ℂ)⁻¹ • (M.operator + 1)) := (rfl)
+
 @[simp, grind =] theorem coe_oddToeplitz_apply (M : FredholmModule A H) (p : A)
     (x : LinearMap.range (M.rep p : H →ₗ[ℂ] H)) :
     (M.oddToeplitz p x : H) = M.rep p ((2 : ℂ)⁻¹ • (M.operator x + x)) := by simp [oddToeplitz_def]
@@ -216,6 +225,7 @@ theorem oddToeplitz_def (M : FredholmModule A H) (p : A) : M.oddToeplitz p =
 /-- Odd projection index pairing $\mathrm{ind}(T_p(\pi, F)) \in \mathbb{Z}$. -/
 def oddIndexPairing (M : FredholmModule A H) (p : A) : ℤ :=
   ContinuousLinearMap.index (M.oddToeplitz p)
+
 theorem oddIndexPairing_def (M : FredholmModule A H) (p : A) :
     M.oddIndexPairing p = ContinuousLinearMap.index (M.oddToeplitz p) := (rfl)
 
@@ -237,10 +247,13 @@ theorem oddIndexPairing_eq_zero (M : FredholmModule A H) {p : A} (hp : IsStarPro
 
 /-- Positive spectral projection $Q_+ = \frac{1}{2}(F + 1)$ of an odd Fredholm module. -/
 def posSymmetryProj (M : FredholmModule A H) : H →L[ℂ] H := (2 : ℂ)⁻¹ • (M.operator + 1)
+
 theorem posSymmetryProj_def (M : FredholmModule A H) :
     M.posSymmetryProj = (2 : ℂ)⁻¹ • (M.operator + 1) := (rfl)
+
 @[simp, grind =] theorem posSymmetryProj_apply (M : FredholmModule A H) (x : H) : M.posSymmetryProj
     x = (2 : ℂ)⁻¹ • (M.operator x + x) := by simp [posSymmetryProj_def]
+
 private lemma isStarProjection_half_add {T : H →L[ℂ] H} (hsa : IsSelfAdjoint T) (hsq : T * T = 1) :
     IsStarProjection ((2 : ℂ)⁻¹ • (T + 1)) := by
   refine ⟨?_, by simp [IsSelfAdjoint, star_smul, hsa.star_eq]⟩
@@ -272,8 +285,10 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 def unitaryToeplitz (M : FredholmModule A H) (u : A) : LinearMap.range (M.posSymmetryProj : H →ₗ[ℂ]
   H) →L[ℂ] LinearMap.range (M.posSymmetryProj : H →ₗ[ℂ] H) := ContinuousLinearMap.toeplitzCompress
   M.posSymmetryProj (M.rep u)
+
 theorem unitaryToeplitz_def (M : FredholmModule A H) (u : A) : M.unitaryToeplitz u =
   ContinuousLinearMap.toeplitzCompress M.posSymmetryProj (M.rep u) := (rfl)
+
 @[simp, grind =] theorem coe_unitaryToeplitz_apply (M : FredholmModule A H) (u : A) (x :
   LinearMap.range (M.posSymmetryProj : H →ₗ[ℂ] H)) : (M.unitaryToeplitz u x : H) = M.posSymmetryProj
   (M.rep u x) := (rfl)
@@ -281,6 +296,7 @@ theorem unitaryToeplitz_def (M : FredholmModule A H) (u : A) : M.unitaryToeplitz
 /-- Odd unitary Fredholm index pairing $\mathrm{ind}(T_u^{\mathrm{unit}}(\pi, F))$. -/
 def unitaryIndexPairing (M : FredholmModule A H) (u : A) : ℤ := ContinuousLinearMap.index
   (M.unitaryToeplitz u)
+
 theorem unitaryIndexPairing_def (M : FredholmModule A H) (u : A) : M.unitaryIndexPairing u =
   ContinuousLinearMap.index (M.unitaryToeplitz u) := (rfl)
 
@@ -329,6 +345,7 @@ def unitaryIndexPairingHom (M : FredholmModule A H) (hF : M.operator * M.operato
   toFun u := M.unitaryIndexPairing (u.toMul : A)
   map_zero' := M.unitaryIndexPairing_one hF h1
   map_add' u v := M.unitaryIndexPairing_mul hF h1 u.toMul v.toMul
+
 @[simp, grind =] theorem unitaryIndexPairingHom_apply (M : FredholmModule A H) (hF : M.operator *
   M.operator = 1) (h1 : M.rep 1 = 1) (u : unitary A) : M.unitaryIndexPairingHom hF h1
   (Additive.ofMul u) = M.unitaryIndexPairing (u : A) := (rfl)

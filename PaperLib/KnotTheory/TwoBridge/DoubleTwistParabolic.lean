@@ -35,6 +35,7 @@ private lemma mulVec_eq_smul_two {F : Type*} [CommRing F] (A : Matrix (Fin 2) (F
     (v : Fin 2 → F) (μ : F) (h0 : A 0 0 * v 0 + A 0 1 * v 1 = μ * v 0)
     (h1 : A 1 0 * v 0 + A 1 1 * v 1 = μ * v 1) : A.mulVec v = μ • v :=
   funext fun i ↦ by fin_cases i <;> simpa [mulVec, dotProduct, Fin.sum_univ_two]
+
 private lemma exists_eigenvector_sl2 {F : Type*} [Field F] (M : SL(2, F)) (μ : F)
     (hchar : μ ^ 2 - (M : Matrix (Fin 2) (Fin 2) F).trace * μ + 1 = 0) :
     ∃ v : Fin 2 → F, v ≠ 0 ∧ (M : Matrix (Fin 2) (Fin 2) F).mulVec v = μ • v := by
@@ -50,6 +51,7 @@ private lemma exists_eigenvector_sl2 {F : Type*} [Field F] (M : SL(2, F)) (μ : 
     · push Not at h1 h2
       exact ⟨![1, 0], fun h ↦ one_ne_zero (congr_fun h 0), mulVec_eq_smul_two A _ μ
         (by simp [(sub_eq_zero.mp (congr_fun h1 1)).symm]) (by simpa using congr_fun h2 1)⟩
+
 private lemma det_ne_zero_of_not_isReducible_eigenvectors {F : Type*} [Field F] {A B : SL(2, F)}
     (hirr : ¬ Riley.IsReducibleSL2Family ![A, B]) {v₁ v₂ : Fin 2 → F}
     (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) {c₁ c₂ : F}
@@ -76,6 +78,7 @@ private lemma det_ne_zero_of_not_isReducible_eigenvectors {F : Type*} [Field F] 
   · exact ⟨c₁, by simpa using hA⟩
   · refine ⟨c₂, ?_⟩; rw [hv₂_eq, mulVec_smul, smul_comm] at hB
     simpa [inv_smul_smul₀ hc] using congr_arg (fun w ↦ c⁻¹ • w) hB
+
 private lemma exists_root_quadratic {F : Type*} [Field F] [IsAlgClosed F] (b c : F) :
     ∃ r : F, r ^ 2 + b * r + c = 0 := by
   let f : F[X] := X ^ 2 + (C b * X + C c)
@@ -87,6 +90,7 @@ private lemma exists_root_quadratic {F : Type*} [Field F] [IsAlgClosed F] (b c :
     (by rw [degree_add_eq_left_of_degree_lt hlt, degree_X_pow]; norm_num) with ⟨r, hr⟩
   rw [IsRoot.def] at hr; simp only [f, eval_add, eval_pow, eval_mul, eval_C, eval_X] at hr
   exact ⟨r, by linear_combination hr⟩
+
 private lemma exists_sl2_conj_of_inv_matrix {F : Type*} [Field F] [IsAlgClosed F]
     (P₀ P₀inv : Matrix (Fin 2) (Fin 2) F) (hP₀ : P₀ * P₀inv = 1) :
     ∃ P : SL(2, F), ∀ M : SL(2, F),
@@ -106,6 +110,7 @@ private lemma exists_sl2_conj_of_inv_matrix {F : Type*} [Field F] [IsAlgClosed F
   refine ⟨P, fun M ↦ ?_⟩; rw [hPinv, SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul]
   change (s⁻¹ • P₀) * (M : Matrix (Fin 2) (Fin 2) F) * (s • P₀inv) = _
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hs0, one_smul]
+
 private lemma conj_sl2_col0 {F : Type*} [Field F] {Q Qinv : Matrix (Fin 2) (Fin 2) F}
     (hQ : Qinv * Q = 1) (M : SL(2, F)) {v : Fin 2 → F} (hQv : Q.mulVec ![1, 0] = v)
     {c : F} (hMv : (M : Matrix (Fin 2) (Fin 2) F).mulVec v = c • v) :
@@ -121,6 +126,7 @@ private lemma conj_sl2_col0 {F : Type*} [Field F] {Q Qinv : Matrix (Fin 2) (Fin 
   rw [det_fin_two, h00, h10, mul_zero, sub_zero] at hd
   have hc : c ≠ 0 := fun h0 ↦ by rw [h0, zero_mul] at hd; exact zero_ne_one hd
   exact ⟨h00, h10, mul_left_cancel₀ hc (by rw [hd, mul_inv_cancel₀ hc]), hc⟩
+
 private lemma conj_sl2_col1 {F : Type*} [Field F] {Q Qinv : Matrix (Fin 2) (Fin 2) F}
     (hQ : Qinv * Q = 1) (M : SL(2, F)) {v : Fin 2 → F} (hQv : Q.mulVec ![0, 1] = v)
     {c : F} (hMv : (M : Matrix (Fin 2) (Fin 2) F).mulVec v = c • v) :
@@ -136,6 +142,7 @@ private lemma conj_sl2_col1 {F : Type*} [Field F] {Q Qinv : Matrix (Fin 2) (Fin 
   rw [det_fin_two, h01, h11, zero_mul, sub_zero] at hd
   have hc : c ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hd; exact zero_ne_one hd
   exact ⟨h01, h11, mul_right_cancel₀ hc (by rw [hd, inv_mul_cancel₀ hc])⟩
+
 private lemma of_cols_mulVec {F : Type*} [CommRing F] (u w : Fin 2 → F) :
     (Matrix.of ![![u 0, w 0], ![u 1, w 1]]).mulVec ![1, 0] = u ∧
       (Matrix.of ![![u 0, w 0], ![u 1, w 1]]).mulVec ![0, 1] = w :=
@@ -219,12 +226,14 @@ private lemma trace_conj_sl2 {R : Type*} [CommRing R] (P M : SL(2, R)) :
   rw [SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul, trace_mul_comm,
     ← Matrix.mul_assoc, ← SpecialLinearGroup.coe_mul, inv_mul_cancel,
     SpecialLinearGroup.coe_one, Matrix.one_mul]
+
 private lemma trace_genB_eq_genA {R : Type*} [CommRing R] {k : ℕ} {n : ℤ}
     (ρ : DoubleTwistGroup k n →* SL(2, R)) :
     (ρ (DoubleTwistGroup.genB k n) : Matrix (Fin 2) (Fin 2) R).trace =
       (ρ (DoubleTwistGroup.genA k n) : Matrix (Fin 2) (Fin 2) R).trace := by
   have h := congr_arg ρ (DoubleTwistGroup.genA_conjugate_genB k n)
   simp only [map_mul, map_inv] at h; rw [h, trace_conj_sl2]
+
 private lemma commute_of_upper_tri_eq_diag {F : Type*} [Field F] (A B : SL(2, F)) {c : F}
     (hA : (A : Matrix (Fin 2) (Fin 2) F) 0 0 = c ∧
       (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧ (A : Matrix (Fin 2) (Fin 2) F) 1 1 = c)
@@ -381,6 +390,7 @@ private lemma riley_int_even (m : ℕ) :
     rileyFactorTInt (2 * m) = 1 - (X - C 2) * Chebyshev.S ℤ ((m : ℤ) - 1) *
       (Chebyshev.S ℤ (m : ℤ) - (X - 1) * Chebyshev.S ℤ ((m : ℤ) - 1)) :=
   ⟨rileyTraceZInt_even m, rileyFactorTInt_even m⟩
+
 private lemma riley_int_odd (m : ℕ) :
     rileyTraceZInt (2 * m + 1) =
       C 2 - (X - C 2) * (Chebyshev.S ℤ (m : ℤ) - Chebyshev.S ℤ ((m : ℤ) - 1)) ^ 2 ∧
@@ -420,10 +430,12 @@ private lemma degree_lt_of_natDegree_lt {R : Type*} [Semiring R] {p q : R[X]} (h
   by_cases hq : q = 0
   · rw [hq, degree_zero, degree_eq_natDegree hp]; exact WithBot.bot_lt_coe _
   · rw [degree_eq_natDegree hq, degree_eq_natDegree hp]; exact Nat.cast_lt.mpr h
+
 private lemma sub_lt_natDegree_and_lc {p q : ℤ[X]} (hp : p ≠ 0) (hlt : q.natDegree < p.natDegree) :
     (p - q).natDegree = p.natDegree ∧ (p - q).leadingCoeff = p.leadingCoeff :=
   ⟨natDegree_sub_eq_left_of_natDegree_lt hlt,
    leadingCoeff_sub_of_degree_lt (degree_lt_of_natDegree_lt hp hlt)⟩
+
 private lemma monic_const_add_sub_deg {p : ℤ[X]} (hp : p.Monic) (hpos : 0 < p.natDegree)
     (c : ℤ) : ((C c + p).natDegree = p.natDegree ∧ (C c + p).leadingCoeff = 1) ∧
       ((C c - p).natDegree = p.natDegree ∧ (C c - p).leadingCoeff = -1) :=
@@ -431,6 +443,7 @@ private lemma monic_const_add_sub_deg {p : ℤ[X]} (hp : p.Monic) (hpos : 0 < p.
   have hd := degree_lt_of_natDegree_lt hp.ne_zero hlt
   ⟨⟨natDegree_add_eq_right_of_natDegree_lt hlt, by rw [leadingCoeff_add_of_degree_lt hd, hp]⟩,
    ⟨natDegree_sub_eq_right_of_natDegree_lt hlt, by rw [leadingCoeff_sub_of_degree_lt' hd, hp]⟩⟩
+
 private lemma chebyshevS_natCast_monic_and_natDegree (d : ℕ) :
     (Chebyshev.S ℤ (d : ℤ)).Monic ∧ (Chebyshev.S ℤ (d : ℤ)).natDegree = d := by
   induction d using Nat.strong_induction_on with
@@ -446,6 +459,7 @@ private lemma chebyshevS_natCast_monic_and_natDegree (d : ℕ) :
         by push_cast; exact Chebyshev.S_add_two ℤ d, ← hxd]
       have h := sub_lt_natDegree_and_lc (monic_X.mul hm1).ne_zero (by rw [hd0, hxd]; omega)
       exact ⟨by rw [Monic, h.2]; exact (monic_X.mul hm1).leadingCoeff, h.1⟩
+
 private lemma chebyshevS_diff_monic_and_natDegree (m : ℕ) :
     (Chebyshev.S ℤ (m : ℤ) - Chebyshev.S ℤ ((m : ℤ) - 1)).Monic ∧
       (Chebyshev.S ℤ (m : ℤ) - Chebyshev.S ℤ ((m : ℤ) - 1)).natDegree = m := by
@@ -456,6 +470,7 @@ private lemma chebyshevS_diff_monic_and_natDegree (m : ℕ) :
     have h := sub_lt_natDegree_and_lc hm1.ne_zero (by rw [hd0, hd1]; omega)
     rw [show ((m + 1 : ℕ) : ℤ) - 1 = (m : ℤ) by push_cast; ring]
     exact ⟨by rw [Monic, h.2]; exact hm1.leadingCoeff, by rw [h.1, hd1]⟩
+
 private lemma monic_X_sub_two_mul_prod {p q : ℤ[X]} (hp : p.Monic) (hq : q.Monic) :
     ((X - C (2 : ℤ)) * p * q).Monic ∧
       ((X - C (2 : ℤ)) * p * q).natDegree = p.natDegree + q.natDegree + 1 := by
@@ -463,6 +478,7 @@ private lemma monic_X_sub_two_mul_prod {p q : ℤ[X]} (hp : p.Monic) (hq : q.Mon
   have d1 : ((X - C (2 : ℤ)) * p).natDegree = p.natDegree + 1 := by
     rw [natDegree_mul (monic_X_sub_C 2).ne_zero hp.ne_zero, natDegree_X_sub_C, add_comm]
   exact ⟨h1.mul hq, by rw [natDegree_mul h1.ne_zero hq.ne_zero, d1]; omega⟩
+
 private lemma rileyTraceZInt_and_factorTInt_deg (k : ℕ) (hk : 1 ≤ k) :
     (rileyTraceZInt k).natDegree = k ∧
       ((rileyTraceZInt k).leadingCoeff = 1 ∨ (rileyTraceZInt k).leadingCoeff = -1) ∧
@@ -504,8 +520,10 @@ private lemma rileyTraceZInt_and_factorTInt_deg (k : ℕ) (hk : 1 ≤ k) :
       obtain ⟨hdt, hlct⟩ := (monic_const_add_sub_deg hqtm (by rw [hqtd]; omega) 1).1
       simp only [map_one] at hdt hlct; rw [hqtd, hdr, hdr1.2] at hdt
       exact ⟨by omega, Or.inl hlct⟩
+
 private lemma pm_one_mul {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
     a * b = 1 ∨ a * b = -1 := by rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> decide
+
 private lemma pm_one_pow {a : ℤ} (ha : a = 1 ∨ a = -1) (d : ℕ) : a ^ d = 1 ∨ a ^ d = -1 := by
   induction d with | zero => simp | succ d ih => rw [pow_succ]; exact pm_one_mul ih ha
 

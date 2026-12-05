@@ -169,30 +169,36 @@ variable {W : Type*} [QuasiWajsbergStarAlgebra W]
 
 /-- Neutral zero constant `0 := 1 → 1` in a quasi-Wajsberg* algebra. -/
 def qwsZero : W := qwsImp qwsOne qwsOne
+
 theorem qwsZero_def : (qwsZero : W) = qwsImp qwsOne qwsOne := rfl
 
 /-- Derived join `x ∨ y := ((x⁺ → y⁺)⁺ → (¬x)⁻) → ((y⁻ → x⁻)⁻ → x⁻)`. -/
 def qwsSup (x y : W) : W :=
   qwsImp (qwsImp (qwsPos (qwsImp (qwsPos x) (qwsPos y))) (qwsNegPart (qwsNeg x)))
     (qwsImp (qwsNegPart (qwsImp (qwsNegPart y) (qwsNegPart x))) (qwsNegPart x))
+
 theorem qwsSup_def (x y : W) : qwsSup x y =
     qwsImp (qwsImp (qwsPos (qwsImp (qwsPos x) (qwsPos y))) (qwsNegPart (qwsNeg x)))
       (qwsImp (qwsNegPart (qwsImp (qwsNegPart y) (qwsNegPart x))) (qwsNegPart x)) := rfl
 
 /-- Derived meet `x ∧ y := ¬((¬x) ∨ (¬y))`. -/
 def qwsInf (x y : W) : W := qwsNeg (qwsSup (qwsNeg x) (qwsNeg y))
+
 theorem qwsInf_def (x y : W) : qwsInf x y = qwsNeg (qwsSup (qwsNeg x) (qwsNeg y)) := rfl
 
 /-- Natural quasi-ordering `x ≤ y ↔ x ∨ y = 0 → y`. -/
 def qwsLe (x y : W) : Prop := qwsSup x y = qwsImp qwsZero y
+
 theorem qwsLe_def (x y : W) : qwsLe x y ↔ qwsSup x y = qwsImp qwsZero y := Iff.rfl
 
 /-- An element `x` of a quasi-Wajsberg* algebra is *regular* if `0 → x = x`. -/
 def IsRegular (x : W) : Prop := qwsImp qwsZero x = x
+
 theorem isRegular_def (x : W) : IsRegular x ↔ qwsImp qwsZero x = x := Iff.rfl
 
 /-- An element `x` is *designated* if `x = (c → 1) → 1` for some `c : W`. -/
 def IsDesignated (x : W) : Prop := ∃ c : W, x = qwsImp (qwsImp c qwsOne) qwsOne
+
 @[simp, grind =] theorem isDesignated_iff (x : W) :
     IsDesignated x ↔ ∃ c : W, x = qwsImp (qwsImp c qwsOne) qwsOne := Iff.rfl
 
@@ -200,24 +206,33 @@ section AlgebraPreds
 variable (W)
 /-- The set `R(W) = {x ∈ W | 0 → x = x}` of regular elements of `W`. -/
 def regularSet : Set W := {x : W | IsRegular x}
+
 /-- A quasi-Wajsberg* algebra `W` is *regular* if `0 → x = x` for all `x`. -/
 def IsRegularAlgebra : Prop := ∀ x : W, IsRegular x
+
 /-- A quasi-Wajsberg* algebra `W` is *flat* if `0 = 1`. -/
 def IsFlat : Prop := (qwsZero : W) = qwsOne
 end AlgebraPreds
 
 @[simp, grind =] theorem mem_regularSet_iff (x : W) : x ∈ regularSet W ↔ IsRegular x := Iff.rfl
+
 theorem isRegularAlgebra_def : IsRegularAlgebra W ↔ ∀ x : W, IsRegular x := Iff.rfl
+
 theorem isFlat_def : IsFlat W ↔ (qwsZero : W) = qwsOne := Iff.rfl
 
 theorem qwsSup_comm (x y : W) : qwsSup x y = qwsSup y x := qwsSup_comm' x y
+
 theorem qwsSup_assoc (x y z : W) : qwsSup x (qwsSup y z) = qwsSup (qwsSup x y) z :=
   qwsSup_assoc' x y z
+
 theorem qwsImp_qwsSup (x y z : W) : qwsImp x (qwsSup y z) = qwsSup (qwsImp x y) (qwsImp x z) :=
   qwsImp_qwsSup' x y z
+
 theorem qwsInf_comm (x y : W) : qwsInf x y = qwsInf y x := by rw [qwsInf_def, qwsSup_comm]; rfl
+
 theorem qwsInf_assoc (x y z : W) : qwsInf x (qwsInf y z) = qwsInf (qwsInf x y) z := by
   simp only [qwsInf_def, qwsNeg_qwsNeg, qwsSup_assoc]
+
 @[simp, grind =] theorem qwsNeg_qwsImp_qwsNeg (x y : W) :
     qwsImp (qwsNeg x) (qwsNeg y) = qwsImp y x := (qwsImp_contrapose y x).symm
 
@@ -243,56 +258,81 @@ theorem qwsImp_self_qwsNeg_qwsImp (x y z : W) :
 
 @[simp, grind =] theorem qwsZero_qwsImp_qwsImp (x y : W) :
     qwsImp qwsZero (qwsImp x y) = qwsImp x y := qwsImp_self_qwsImp x y qwsOne
+
 @[grind =] theorem qwsZero_qwsImp_idem (x : W) :
     qwsImp qwsZero (qwsImp qwsZero x) = qwsImp qwsZero x := qwsZero_qwsImp_qwsImp qwsZero x
+
 @[simp, grind =] theorem qwsNeg_qwsZero : qwsNeg (qwsZero : W) = qwsZero := qwsNeg_qwsImp _ _
+
 theorem qwsImp_qwsZero_eq (x : W) : qwsImp x qwsZero = qwsNeg (qwsImp qwsZero x) :=
   (qwsNeg_qwsImp qwsZero x).symm
+
 theorem qwsZero_qwsImp_qwsNeg (x : W) : qwsImp qwsZero (qwsNeg x) = qwsNeg (qwsImp qwsZero x) := by
   rw [qwsImp_contrapose qwsZero (qwsNeg x), qwsNeg_qwsNeg, qwsNeg_qwsZero, qwsImp_qwsZero_eq]
+
 theorem isRegular_qwsImp (x y : W) : IsRegular (qwsImp x y) := qwsZero_qwsImp_qwsImp x y
+
 theorem isRegular_qwsNeg_qwsImp (x y : W) : IsRegular (qwsNeg (qwsImp x y)) :=
   qwsNeg_qwsImp x y ▸ isRegular_qwsImp y x
+
 theorem isRegular_qwsZero : IsRegular (qwsZero : W) := isRegular_qwsImp qwsOne qwsOne
+
 @[grind =] theorem qwsZero_qwsImp_qwsZero : qwsImp (qwsZero : W) qwsZero = qwsZero :=
   isRegular_qwsZero
+
 theorem isRegular_qwsOne : IsRegular (qwsOne : W) :=
   let h : qwsImp (qwsImp (qwsOne : W) qwsZero) qwsOne = qwsOne := qwsImp_qwsOne_left qwsZero
   (congrArg (qwsImp qwsZero) h.symm).trans ((qwsZero_qwsImp_qwsImp _ _).trans h)
+
 @[simp, grind =] theorem qwsZero_qwsImp_qwsOne : qwsImp (qwsZero : W) qwsOne = qwsOne :=
   isRegular_qwsOne
+
 @[simp, grind =] theorem qwsOne_qwsImp_qwsZero : qwsImp (qwsOne : W) qwsZero = qwsNeg qwsOne := by
   rw [qwsImp_qwsZero_eq, qwsZero_qwsImp_qwsOne]
+
 @[simp, grind =] theorem qwsImp_qwsNeg_one_one : qwsImp (qwsNeg (qwsOne : W)) qwsOne = qwsOne := by
   simpa only [qwsOne_qwsImp_qwsZero] using qwsImp_qwsOne_left (qwsZero : W)
+
 @[simp, grind =] theorem qwsImp_one_qwsNeg_one :
     qwsImp (qwsOne : W) (qwsNeg qwsOne) = qwsNeg qwsOne := by
   rw [← qwsNeg_qwsImp (qwsNeg qwsOne) qwsOne, qwsImp_qwsNeg_one_one]
+
 theorem isRegular_neg {x : W} (hx : IsRegular x) : IsRegular (qwsNeg x) := by
   rw [isRegular_def, qwsZero_qwsImp_qwsNeg, hx]
+
 @[simp, grind =] theorem isRegular_neg_iff {x : W} : IsRegular (qwsNeg x) ↔ IsRegular x :=
   ⟨fun h ↦ by simpa [qwsNeg_qwsNeg] using isRegular_neg h, isRegular_neg⟩
+
 theorem isRegular_iff_exists_imp {x : W} : IsRegular x ↔ ∃ a b : W, x = qwsImp a b :=
   ⟨fun hx ↦ ⟨qwsZero, x, hx.symm⟩, fun ⟨_, _, h⟩ ↦ h ▸ isRegular_qwsImp _ _⟩
+
 theorem isRegular_qwsSup (x y : W) : IsRegular (qwsSup x y) := isRegular_qwsImp _ _
+
 theorem IsDesignated.isRegular {x : W} (hx : IsDesignated x) : IsRegular x := by
   rcases hx with ⟨_, rfl⟩; exact isRegular_qwsImp _ _
+
 theorem isDesignated_qwsOne : IsDesignated (qwsOne : W) :=
   ⟨qwsOne, by rw [qwsImp_self, qwsZero_qwsImp_qwsOne]⟩
+
 theorem isDesignated_qwsZero : IsDesignated (qwsZero : W) :=
   ⟨qwsNeg qwsOne, by rw [qwsImp_qwsNeg_one_one, qwsImp_self]⟩
 
 @[simp, grind =] theorem qwsPos_qwsZero : qwsPos (qwsZero : W) = qwsZero := by
   simpa [← qwsZero_def] using qwsPos_qwsZero_qwsImp_eq (qwsZero : W)
+
 @[simp, grind =] theorem qwsNegPart_qwsZero : qwsNegPart (qwsZero : W) = qwsZero := by
   have h := qwsNegPart_qwsZero_qwsImp_eq (qwsZero : W)
   rwa [← qwsZero_def, qwsZero_qwsImp_qwsZero, isRegular_neg isRegular_qwsOne, qwsImp_self] at h
+
 @[simp, grind =] theorem qwsPos_qwsOne : qwsPos (qwsOne : W) = qwsOne := by
   simpa [← qwsZero_def] using qwsPos_qwsZero_qwsImp_eq (qwsOne : W)
+
 @[simp, grind =] theorem qwsNegPart_qwsOne : qwsNegPart (qwsOne : W) = qwsZero := by
   simpa [← qwsZero_def] using qwsNegPart_qwsZero_qwsImp_eq (qwsOne : W)
+
 theorem qwsZero_qwsImp_qwsPos' (x : W) :
     qwsImp qwsZero (qwsPos x) = qwsPos (qwsImp qwsZero x) := qwsZero_qwsImp_qwsPos x
+
 theorem qwsZero_qwsImp_qwsNegPart' (x : W) :
     qwsImp qwsZero (qwsNegPart x) = qwsNegPart (qwsImp qwsZero x) := qwsZero_qwsImp_qwsNegPart x
 
@@ -308,6 +348,7 @@ theorem qwsNegPart_of_isRegular {x : W} (hx : IsRegular x) :
 
 theorem isRegular_qwsPos_of_isRegular {x : W} (hx : IsRegular x) : IsRegular (qwsPos x) :=
   qwsPos_of_isRegular hx ▸ isRegular_qwsImp _ _
+
 theorem isRegular_qwsNegPart_of_isRegular {x : W} (hx : IsRegular x) : IsRegular (qwsNegPart x) :=
   qwsNegPart_of_isRegular hx ▸ isRegular_qwsImp _ _
 
@@ -328,13 +369,16 @@ theorem qwsNeg_qwsPos_of_isRegular {x : W} (hx : IsRegular x) :
 @[simp, grind =] theorem qwsImp_zero_right (x y : W) :
     qwsImp x (qwsImp qwsZero y) = qwsImp x y := by
   rw [← qwsSup_self y, qwsImp_qwsSup, qwsSup_self, qwsZero_qwsImp_qwsImp]
+
 @[simp, grind =] theorem qwsImp_zero_left (x y : W) :
     qwsImp (qwsImp qwsZero x) y = qwsImp x y := by
   rw [qwsImp_contrapose (qwsImp qwsZero x) y, ← qwsZero_qwsImp_qwsNeg, qwsImp_zero_right,
     qwsNeg_qwsImp_qwsNeg]
+
 theorem qwsImp_zero_both (x y : W) :
     qwsImp (qwsImp qwsZero x) (qwsImp qwsZero y) = qwsImp x y := by
   rw [qwsImp_zero_left, qwsImp_zero_right]
+
 theorem qwsSup_eq_qwsSup_zero (x y : W) :
     qwsSup x y = qwsSup (qwsImp qwsZero x) (qwsImp qwsZero y) := by
   simp only [qwsSup_def]
@@ -345,13 +389,17 @@ theorem qwsSup_eq_qwsSup_zero (x y : W) :
   · rw [← qwsImp_zero_right _ (qwsNegPart (qwsNeg x)), qwsZero_qwsImp_qwsNegPart',
       qwsZero_qwsImp_qwsNeg]
   · rw [← qwsImp_zero_right _ (qwsNegPart x), qwsZero_qwsImp_qwsNegPart']
+
 @[simp, grind =] theorem qwsSup_zero_left (x y : W) :
     qwsSup (qwsImp qwsZero x) y = qwsSup x y := by
   rw [qwsSup_eq_qwsSup_zero (qwsImp qwsZero x) y, qwsZero_qwsImp_idem, ← qwsSup_eq_qwsSup_zero]
+
 @[simp, grind =] theorem qwsSup_zero_right (x y : W) :
     qwsSup x (qwsImp qwsZero y) = qwsSup x y := by
   rw [qwsSup_eq_qwsSup_zero x (qwsImp qwsZero y), qwsZero_qwsImp_idem, ← qwsSup_eq_qwsSup_zero]
+
 theorem qwsLe_refl (x : W) : qwsLe x x := qwsSup_self x
+
 theorem qwsLe_trans {x y z : W} (hxy : qwsLe x y) (hyz : qwsLe y z) : qwsLe x z := by
   rw [qwsLe_def] at hxy hyz ⊢
   rw [← qwsSup_zero_right x z, ← hyz, qwsSup_assoc, hxy, qwsSup_zero_left, hyz]
@@ -368,15 +416,19 @@ theorem qwsZero_qwsImp_eq_zero_of_isFlat (hf : IsFlat W) (x : W) : qwsImp qwsZer
   have h := qwsImp_qwsOne_left (qwsNeg x)
   rwa [← hf, qwsImp_qwsZero_eq (qwsImp qwsZero (qwsNeg x)), qwsZero_qwsImp_idem,
     qwsZero_qwsImp_qwsNeg, qwsNeg_qwsNeg] at h
+
 theorem qwsImp_eq_zero_of_isFlat (hf : IsFlat W) (x y : W) : qwsImp x y = qwsZero :=
   qwsZero_qwsImp_qwsImp x y ▸ qwsZero_qwsImp_eq_zero_of_isFlat hf (qwsImp x y)
+
 /-- Flatness characterization via trivial implications: `0 = 1 ↔ ∀ x y, x → y = 0`. -/
 theorem isFlat_iff_qwsImp_eq_zero : IsFlat W ↔ ∀ x y : W, qwsImp x y = qwsZero :=
   ⟨qwsImp_eq_zero_of_isFlat, fun h ↦ by
     rw [isFlat_def, ← qwsZero_qwsImp_qwsOne]; exact (h qwsZero qwsOne).symm⟩
+
 theorem isFlat_iff_qwsZero_qwsImp_eq_zero : IsFlat W ↔ ∀ x : W, qwsImp qwsZero x = qwsZero :=
   ⟨qwsZero_qwsImp_eq_zero_of_isFlat, fun h ↦ by
     rw [isFlat_def, ← qwsZero_qwsImp_qwsOne]; exact (h qwsOne).symm⟩
+
 theorem isFlat_iff_regular_eq_zero : IsFlat W ↔ ∀ x : W, IsRegular x → x = qwsZero :=
   ⟨fun hf _ hx ↦ hx ▸ qwsZero_qwsImp_eq_zero_of_isFlat hf _,
     fun h ↦ (h qwsOne isRegular_qwsOne).symm⟩
@@ -406,19 +458,29 @@ section Bridge
 open QuasiWajsbergStarAlgebra
 variable {M : Type*} [WajsbergStarAlgebra M] (x y : M)
 @[simp, grind =] theorem qwsImp_eq_wsImp : qwsImp x y = wsImp x y := rfl
+
 @[simp, grind =] theorem qwsNeg_eq_wsNeg : qwsNeg x = wsNeg x := rfl
+
 @[simp, grind =] theorem qwsPos_eq_posPart : qwsPos x = posPart x := rfl
+
 @[simp, grind =] theorem qwsNegPart_eq_negPart : qwsNegPart x = negPart x := rfl
+
 @[simp, grind =] theorem qwsOne_eq_wsOne : (qwsOne : M) = wsOne := rfl
+
 @[simp, grind =] theorem qwsZero_eq_wsZero : (qwsZero : M) = wsZero := rfl
+
 @[simp, grind =] theorem qwsSup_eq_wsSup : qwsSup x y = wsSup x y := rfl
+
 @[simp, grind =] theorem qwsLe_iff_wsLe : qwsLe x y ↔ wsLe x y := by
   rw [qwsLe_def, wsLe_def, qwsSup_eq_wsSup, qwsImp_eq_wsImp, qwsZero_eq_wsZero, wsZero_wsImp]
+
 @[grind =] theorem qwsIsDesignated_iff_isDesignated :
     QuasiWajsbergStarAlgebra.IsDesignated x ↔ WajsbergStarAlgebra.IsDesignated x := by
   simp only [QuasiWajsbergStarAlgebra.isDesignated_iff, WajsbergStarAlgebra.isDesignated_iff,
     qwsImp_eq_wsImp, qwsOne_eq_wsOne, posPart_def]
+
 @[simp] theorem isRegular_of_wajsbergStar : IsRegular x := wsZero_wsImp x
+
 /-- Every `WajsbergStarAlgebra` is a regular `QuasiWajsbergStarAlgebra`. -/
 theorem isRegularAlgebra_of_wajsbergStar : IsRegularAlgebra M := isRegular_of_wajsbergStar
 end Bridge
@@ -481,16 +543,24 @@ namespace RegularSubalgebra
 open WajsbergStarAlgebra hiding posPart_def negPart_def
 variable (x y : RegularSubalgebra W)
 @[simp] theorem coe_wsOne : (wsOne : RegularSubalgebra W).1 = qwsOne := rfl
+
 @[simp] theorem coe_wsZero : (wsZero : RegularSubalgebra W).1 = qwsZero := rfl
+
 @[simp, grind =] theorem coe_wsNeg : (wsNeg x).1 = qwsNeg x.1 := rfl
+
 @[simp, grind =] theorem coe_wsImp : (wsImp x y).1 = qwsImp x.1 y.1 := rfl
+
 @[simp, grind =] theorem coe_posPart : (posPart x).1 = qwsPos x.1 := (qwsPos_of_isRegular x.2).symm
+
 @[simp, grind =] theorem coe_negPart : (negPart x).1 = qwsNegPart x.1 :=
   (qwsNegPart_of_isRegular x.2).symm
+
 @[simp, grind =] theorem coe_wsSup : (wsSup x y).1 = qwsSup x.1 y.1 := by
   simp only [wsSup_def, coe_wsImp, coe_posPart, coe_negPart, coe_wsNeg, qwsSup_def]
+
 @[simp, grind =] theorem wsLe_iff : wsLe x y ↔ qwsLe x.1 y.1 := by
   rw [wsLe_def, Subtype.ext_iff, coe_wsSup, qwsLe_def, y.2]
+
 @[simp, grind =] theorem isDesignated_iff :
     WajsbergStarAlgebra.IsDesignated x ↔ QuasiWajsbergStarAlgebra.IsDesignated x.1 := by
   refine ⟨fun ⟨c, hc⟩ ↦ ⟨c.1, ?_⟩, fun ⟨c, hc⟩ ↦ ⟨⟨qwsImp qwsZero c, isRegular_qwsImp _ _⟩, ?_⟩⟩
@@ -547,37 +617,53 @@ variable {W V U : Type*} [QuasiWajsbergStarAlgebra W] [QuasiWajsbergStarAlgebra 
 /-- Function coercion for bundled quasi-Wajsberg*-homomorphisms. -/
 instance instFunLike : FunLike (QuasiWajsbergStarHom W V) W V :=
   ⟨toFun, fun | ⟨_, _, _, _, _, _⟩, ⟨_, _, _, _, _, _⟩, rfl => rfl⟩
+
 @[simp] theorem toFun_eq_coe (f : QuasiWajsbergStarHom W V) : f.toFun = f := rfl
+
 @[ext] theorem ext {f g : QuasiWajsbergStarHom W V} (h : ∀ x, f x = g x) : f = g :=
   DFunLike.ext f g h
 section MapAPI
 variable (f : QuasiWajsbergStarHom W V) (x y : W)
 @[simp, grind =] theorem map_qwsOne : f qwsOne = qwsOne := f.map_qwsOne'
+
 @[simp, grind =] theorem map_qwsNeg : f (qwsNeg x) = qwsNeg (f x) := f.map_qwsNeg' x
+
 @[simp, grind =] theorem map_qwsPos : f (qwsPos x) = qwsPos (f x) := f.map_qwsPos' x
+
 @[simp, grind =] theorem map_qwsNegPart : f (qwsNegPart x) = qwsNegPart (f x) := f.map_qwsNegPart' x
+
 @[simp, grind =] theorem map_qwsImp : f (qwsImp x y) = qwsImp (f x) (f y) := f.map_qwsImp' x y
+
 @[simp, grind =] theorem map_qwsZero : f qwsZero = qwsZero := by
   rw [qwsZero_def, map_qwsImp, map_qwsOne, qwsImp_self]
+
 @[simp, grind =] theorem map_qwsSup : f (qwsSup x y) = qwsSup (f x) (f y) := by simp [qwsSup_def]
+
 @[simp, grind =] theorem map_qwsInf : f (qwsInf x y) = qwsInf (f x) (f y) := by simp [qwsInf_def]
 end MapAPI
 theorem map_qwsLe (f : QuasiWajsbergStarHom W V) {x y : W} (h : qwsLe x y) : qwsLe (f x) (f y) := by
   rw [qwsLe_def] at h ⊢; rw [← f.map_qwsSup, h, f.map_qwsImp, f.map_qwsZero]
+
 theorem map_isRegular (f : QuasiWajsbergStarHom W V) {x : W} (hx : IsRegular x) :
     IsRegular (f x) := by rw [isRegular_def] at hx ⊢; rw [← f.map_qwsZero, ← f.map_qwsImp, hx]
+
 theorem map_isDesignated (f : QuasiWajsbergStarHom W V) {x : W} (hx : IsDesignated x) :
     IsDesignated (f x) := by rcases hx with ⟨c, rfl⟩; exact ⟨f c, by simp⟩
+
 variable (W) in
 /-- Identity quasi-Wajsberg*-homomorphism on `W`. -/
 protected def id : QuasiWajsbergStarHom W W :=
   ⟨_root_.id, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Default endomorphism on `W` given by the identity homomorphism. -/
 instance instInhabited : Inhabited (QuasiWajsbergStarHom W W) := ⟨.id W⟩
+
 @[simp, grind =] theorem id_apply (x : W) : QuasiWajsbergStarHom.id W x = x := rfl
+
 /-- Composition of quasi-Wajsberg*-homomorphisms. -/
 def comp (g : QuasiWajsbergStarHom V U) (f : QuasiWajsbergStarHom W V) : QuasiWajsbergStarHom W U :=
   ⟨fun x ↦ g (f x), by simp, fun _ ↦ by simp, fun _ ↦ by simp, fun _ ↦ by simp, fun _ _ ↦ by simp⟩
+
 @[simp, grind =] theorem comp_apply (g : QuasiWajsbergStarHom V U) (f : QuasiWajsbergStarHom W V)
     (x : W) : (g.comp f) x = g (f x) := rfl
 end QuasiWajsbergStarHom
@@ -603,15 +689,20 @@ def regProjHom : QuasiWajsbergStarHom W (RegularSubalgebra W) where
       qwsImp (qwsImp (qwsImp qwsZero x) (qwsNeg qwsOne)) (qwsNeg qwsOne)
     rw [qwsImp_zero_left, qwsZero_def, qwsZero_qwsImp_qwsNegPart, qwsNegPart_qwsZero_qwsImp_eq]
   map_qwsImp' x y := Subtype.ext ((qwsZero_qwsImp_qwsImp x y).trans (qwsImp_zero_both x y).symm)
+
 /-- Canonical inclusion homomorphism `R(W) → W` of the regular subalgebra. -/
 def regInclHom : QuasiWajsbergStarHom (RegularSubalgebra W) W :=
   ⟨Subtype.val, rfl, fun _ ↦ rfl, fun x ↦ (qwsPos_of_isRegular x.2).symm,
     fun x ↦ (qwsNegPart_of_isRegular x.2).symm, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem coe_regProjHom (x : W) : (regProjHom W x).1 = qwsImp qwsZero x := rfl
+
 @[simp, grind =] theorem coe_regInclHom : ⇑(regInclHom W) = Subtype.val := rfl
+
 @[simp, grind =] theorem regProjHom_comp_regInclHom :
     (regProjHom W).comp (regInclHom W) = .id (RegularSubalgebra W) :=
   QuasiWajsbergStarHom.ext fun x ↦ Subtype.ext x.2
+
 theorem regProjHom_surjective : Function.Surjective (regProjHom W) := fun r ↦ ⟨r.1, Subtype.ext r.2⟩
 end RegularHom
 end QuasiWajsbergStarAlgebra
@@ -646,22 +737,32 @@ instance instEquivLike : EquivLike (QuasiWajsbergStarEquiv W V) W V where
   coe_injective' e₁ e₂ h₁ _ := by
     cases e₁ with | mk _ _ _ _ _ _ => cases e₂ with | mk _ _ _ _ _ _ =>
     congr; exact Equiv.coe_fn_injective h₁
+
 @[simp] theorem coe_toEquiv (e : QuasiWajsbergStarEquiv W V) : ⇑e.toEquiv = e := rfl
+
 @[ext] theorem ext {e₁ e₂ : QuasiWajsbergStarEquiv W V} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Underlying `QuasiWajsbergStarHom` of a `QuasiWajsbergStarEquiv`. -/
 def toQuasiWajsbergStarHom (e : QuasiWajsbergStarEquiv W V) : QuasiWajsbergStarHom W V :=
   ⟨e.toFun, e.map_qwsOne', e.map_qwsNeg', e.map_qwsPos', e.map_qwsNegPart', e.map_qwsImp'⟩
 section EquivAPI
 variable (e : QuasiWajsbergStarEquiv W V) (x y : W)
 @[simp, grind =] theorem map_qwsOne : e qwsOne = qwsOne := e.map_qwsOne'
+
 @[simp, grind =] theorem map_qwsNeg : e (qwsNeg x) = qwsNeg (e x) := e.map_qwsNeg' x
+
 @[simp, grind =] theorem map_qwsPos : e (qwsPos x) = qwsPos (e x) := e.map_qwsPos' x
+
 @[simp, grind =] theorem map_qwsNegPart : e (qwsNegPart x) = qwsNegPart (e x) := e.map_qwsNegPart' x
+
 @[simp, grind =] theorem map_qwsImp : e (qwsImp x y) = qwsImp (e x) (e y) := e.map_qwsImp' x y
+
 @[simp, grind =] theorem map_qwsZero : e qwsZero = qwsZero := e.toQuasiWajsbergStarHom.map_qwsZero
+
 @[simp, grind =] theorem map_qwsSup : e (qwsSup x y) = qwsSup (e x) (e y) :=
   e.toQuasiWajsbergStarHom.map_qwsSup x y
+
 @[simp, grind =] theorem map_qwsInf : e (qwsInf x y) = qwsInf (e x) (e y) :=
   e.toQuasiWajsbergStarHom.map_qwsInf x y
 end EquivAPI
@@ -669,6 +770,7 @@ variable (W) in
 /-- Reflexive quasi-Wajsberg*-isomorphism. -/
 protected def refl : QuasiWajsbergStarEquiv W W :=
   ⟨Equiv.refl W, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Inverse of a quasi-Wajsberg*-isomorphism. -/
 def symm (e : QuasiWajsbergStarEquiv W V) : QuasiWajsbergStarEquiv V W :=
   let m₁ {f : W → W} {g : V → V} (h : ∀ x, e.toFun (f x) = g (e.toFun x)) (y : V) :
@@ -678,23 +780,29 @@ def symm (e : QuasiWajsbergStarEquiv W V) : QuasiWajsbergStarEquiv V W :=
     m₁ e.map_qwsNeg', m₁ e.map_qwsPos', m₁ e.map_qwsNegPart', fun y₁ y₂ ↦ e.toEquiv.injective <| by
       change e.toFun (e.invFun (qwsImp y₁ y₂)) = e.toFun (qwsImp (e.invFun y₁) (e.invFun y₂))
       rw [e.right_inv, e.map_qwsImp', e.right_inv, e.right_inv]⟩
+
 @[simp, grind =] theorem apply_symm_apply (e : QuasiWajsbergStarEquiv W V) (y : V) :
     e (e.symm y) = y := e.right_inv y
+
 @[simp, grind =] theorem symm_apply_apply (e : QuasiWajsbergStarEquiv W V) (x : W) :
     e.symm (e x) = x := e.left_inv x
+
 /-- Composition (transitivity) of quasi-Wajsberg*-isomorphisms. -/
 def trans (e₁ : QuasiWajsbergStarEquiv W V) (e₂ : QuasiWajsbergStarEquiv V U) :
     QuasiWajsbergStarEquiv W U :=
   ⟨e₁.toEquiv.trans e₂.toEquiv, by simp, fun _ ↦ by simp, fun _ ↦ by simp, fun _ ↦ by simp,
     fun _ _ ↦ by simp⟩
+
 /-- Construct a `QuasiWajsbergStarEquiv` from a bijective `QuasiWajsbergStarHom`. -/
 noncomputable def ofBijective (f : QuasiWajsbergStarHom W V) (hf : Function.Bijective f) :
     QuasiWajsbergStarEquiv W V :=
   ⟨Equiv.ofBijective f hf, f.map_qwsOne, f.map_qwsNeg, f.map_qwsPos, f.map_qwsNegPart, f.map_qwsImp⟩
+
 theorem isRegularAlgebra_iff (e : QuasiWajsbergStarEquiv W V) :
     IsRegularAlgebra W ↔ IsRegularAlgebra V :=
   ⟨fun h y ↦ e.apply_symm_apply y ▸ e.toQuasiWajsbergStarHom.map_isRegular (h (e.symm y)),
     fun h x ↦ e.symm_apply_apply x ▸ e.symm.toQuasiWajsbergStarHom.map_isRegular (h (e x))⟩
+
 theorem isFlat_iff (e : QuasiWajsbergStarEquiv W V) : IsFlat W ↔ IsFlat V :=
   ⟨fun h ↦ by rw [isFlat_def, ← e.map_qwsZero, ← e.map_qwsOne, h],
     fun h ↦ by rw [isFlat_def, ← e.symm.map_qwsZero, ← e.symm.map_qwsOne, h]⟩
@@ -727,6 +835,7 @@ variable {W V : Type*} [QuasiWajsbergStarAlgebra W] [QuasiWajsbergStarAlgebra V]
 /-- `SetLike` instance for quasi-Wajsberg* subalgebras. -/
 instance instSetLike : SetLike (QuasiWajsbergStarSubalgebra W) W :=
   ⟨carrier, fun S₁ S₂ h ↦ by cases S₁; cases S₂; congr⟩
+
 @[ext] theorem ext {S₁ S₂ : QuasiWajsbergStarSubalgebra W} (h : ∀ x, x ∈ S₁ ↔ x ∈ S₂) :
     S₁ = S₂ := SetLike.ext h
 section Mem
@@ -737,9 +846,11 @@ instance instQuasiWajsbergStarAlgebraSubtype : QuasiWajsbergStarAlgebra S :=
     (fun x y ↦ ⟨qwsImp x.1 y.1, S.qwsImp_mem' x.2 y.2⟩) (fun x ↦ ⟨qwsNeg x.1, S.qwsNeg_mem' x.2⟩)
     (fun x ↦ ⟨qwsPos x.1, S.qwsPos_mem' x.2⟩) (fun x ↦ ⟨qwsNegPart x.1, S.qwsNegPart_mem' x.2⟩)
     ⟨qwsOne, S.qwsOne_mem'⟩ rfl (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Canonical inclusion homomorphism `S → W` of a quasi-Wajsberg*-subalgebra. -/
 def subtypeHom : QuasiWajsbergStarHom S W :=
   ⟨Subtype.val, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 theorem qwsZero_mem : qwsZero ∈ S := S.qwsImp_mem' S.qwsOne_mem' S.qwsOne_mem'
 end Mem
 /-- Image subalgebra `range f` of a quasi-Wajsberg*-homomorphism `f : W → V`. -/
@@ -748,11 +859,13 @@ def range (f : QuasiWajsbergStarHom W V) : QuasiWajsbergStarSubalgebra V :=
     by rintro _ ⟨x, rfl⟩; exact ⟨_, f.map_qwsPos x⟩,
     by rintro _ ⟨x, rfl⟩; exact ⟨_, f.map_qwsNegPart x⟩,
     by rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨_, f.map_qwsImp x y⟩⟩
+
 variable (W) in
 /-- The set `R(W)` of regular elements packaged as a `QuasiWajsbergStarSubalgebra W`. -/
 def regular : QuasiWajsbergStarSubalgebra W :=
   ⟨regularSet W, isRegular_qwsOne, isRegular_neg, isRegular_qwsPos_of_isRegular,
     isRegular_qwsNegPart_of_isRegular, fun _ _ ↦ isRegular_qwsImp _ _⟩
+
 @[simp, grind =] theorem mem_regular_iff (x : W) : x ∈ regular W ↔ IsRegular x := Iff.rfl
 end QuasiWajsbergStarSubalgebra
 
@@ -821,6 +934,7 @@ def QuasiWajsbergStarHom.prod {W V U : Type*} [QuasiWajsbergStarAlgebra W]
     fun x ↦ Prod.ext (f.map_qwsPos x) (g.map_qwsPos x),
     fun x ↦ Prod.ext (f.map_qwsNegPart x) (g.map_qwsNegPart x),
     fun x y ↦ Prod.ext (f.map_qwsImp x y) (g.map_qwsImp x y)⟩
+
 @[simp, grind =] theorem QuasiWajsbergStarHom.prod_apply {W V U : Type*}
     [QuasiWajsbergStarAlgebra W] [QuasiWajsbergStarAlgebra V] [QuasiWajsbergStarAlgebra U]
     (f : QuasiWajsbergStarHom W V) (g : QuasiWajsbergStarHom W U) (x : W) :
@@ -842,6 +956,7 @@ inductive QuasiWajsbergStarTerm (V : Type*) : Type _ where
 namespace QuasiWajsbergStarTerm
 /-- Syntactic zero constant `0 := 1 → 1`. -/
 def zero {V : Type*} : QuasiWajsbergStarTerm V := .imp .one .one
+
 /-- Syntactic derived join `t₁ ∨ t₂`. -/
 def sup {V : Type*} (p q : QuasiWajsbergStarTerm V) : QuasiWajsbergStarTerm V :=
   .imp (.imp (.posPart (.imp p.posPart q.posPart)) p.neg.negPart)
@@ -856,13 +971,18 @@ def evalOps : QuasiWajsbergStarTerm V → α
 section SimpOps
 variable (t t₁ t₂ : QuasiWajsbergStarTerm V)
 @[simp, grind =] theorem evalOps_var (x : V) : evalOps i n p np o v (.var x) = v x := rfl
+
 @[simp, grind =] theorem evalOps_one : evalOps i n p np o v .one = o := rfl
+
 @[simp, grind =] theorem evalOps_neg :
     evalOps i n p np o v (.neg t) = n (evalOps i n p np o v t) := rfl
+
 @[simp, grind =] theorem evalOps_posPart :
     evalOps i n p np o v (.posPart t) = p (evalOps i n p np o v t) := rfl
+
 @[simp, grind =] theorem evalOps_negPart :
     evalOps i n p np o v (.negPart t) = np (evalOps i n p np o v t) := rfl
+
 @[simp, grind =] theorem evalOps_imp :
     evalOps i n p np o v (.imp t₁ t₂) =
       i (evalOps i n p np o v t₁) (evalOps i n p np o v t₂) := rfl
@@ -874,15 +994,24 @@ open QuasiWajsbergStarAlgebra
 variable {V W : Type*} [QuasiWajsbergStarAlgebra W] (v : V → W) (p q : QuasiWajsbergStarTerm V)
 /-- Evaluation of a `QuasiWajsbergStarTerm V` in a `QuasiWajsbergStarAlgebra W`. -/
 def eval (t : QuasiWajsbergStarTerm V) : W := evalOps qwsImp qwsNeg qwsPos qwsNegPart qwsOne v t
+
 theorem eval_def (t : QuasiWajsbergStarTerm V) :
     eval v t = evalOps qwsImp qwsNeg qwsPos qwsNegPart qwsOne v t := rfl
+
 @[simp, grind =] theorem eval_var (x : V) : eval v (.var x) = v x := rfl
+
 @[simp, grind =] theorem eval_one : eval v .one = qwsOne := rfl
+
 @[simp, grind =] theorem eval_neg : eval v (.neg p) = qwsNeg (eval v p) := rfl
+
 @[simp, grind =] theorem eval_posPart : eval v (.posPart p) = qwsPos (eval v p) := rfl
+
 @[simp, grind =] theorem eval_negPart : eval v (.negPart p) = qwsNegPart (eval v p) := rfl
+
 @[simp, grind =] theorem eval_imp : eval v (.imp p q) = qwsImp (eval v p) (eval v q) := rfl
+
 @[simp, grind =] theorem eval_zero : eval v .zero = qwsZero := rfl
+
 @[simp, grind =] theorem eval_sup : eval v (p.sup q) = qwsSup (eval v p) (eval v q) := rfl
 end Eval
 
@@ -894,35 +1023,50 @@ def bind (σ : V → QuasiWajsbergStarTerm U) : QuasiWajsbergStarTerm V → Quas
   | .var x => σ x | .one => .one | .neg p => .neg (bind σ p)
   | .posPart p => .posPart (bind σ p) | .negPart p => .negPart (bind σ p)
   | .imp p q => .imp (bind σ p) (bind σ q)
+
 /-- Variable renaming along `f : V → U`. -/
 def map (f : V → U) (t : QuasiWajsbergStarTerm V) : QuasiWajsbergStarTerm U :=
   bind (fun x ↦ .var (f x)) t
+
 @[simp, grind =] theorem bind_var (x : V) : bind σ (.var x) = σ x := rfl
+
 @[simp, grind =] theorem bind_one : bind σ .one = .one := rfl
+
 @[simp, grind =] theorem bind_neg : bind σ (.neg p) = .neg (bind σ p) := rfl
+
 @[simp, grind =] theorem bind_posPart : bind σ (.posPart p) = .posPart (bind σ p) := rfl
+
 @[simp, grind =] theorem bind_negPart : bind σ (.negPart p) = .negPart (bind σ p) := rfl
+
 @[simp, grind =] theorem bind_imp : bind σ (.imp p q) = .imp (bind σ p) (bind σ q) := rfl
+
 @[simp, grind =] theorem bind_id (t : QuasiWajsbergStarTerm V) : bind .var t = t := by
   induction t with | var _ | one => rfl | neg _ ih | posPart _ ih | negPart _ ih => simp [ih]
                    | imp _ _ h1 h2 => simp [h1, h2]
+
 theorem bind_bind (τ : U → QuasiWajsbergStarTerm Z) (t : QuasiWajsbergStarTerm V) :
     bind τ (bind σ t) = bind (fun x ↦ bind τ (σ x)) t := by
   induction t with | var _ | one => rfl | neg _ ih | posPart _ ih | negPart _ ih => simp [ih]
                    | imp _ _ h1 h2 => simp [h1, h2]
+
 @[simp, grind =] theorem map_var (x : V) : map f (.var x) = .var (f x) := rfl
+
 @[simp, grind =] theorem map_id (t : QuasiWajsbergStarTerm V) : map _root_.id t = t := bind_id t
+
 theorem map_comp (g : U → Z) (t : QuasiWajsbergStarTerm V) : map (g ∘ f) t = map g (map f t) :=
   (bind_bind (fun x ↦ .var (f x)) (fun y ↦ .var (g y)) t).symm
+
 @[simp, grind =] theorem evalOps_bind {α : Type*} (i : α → α → α) (n pn np : α → α) (o : α)
     (v : U → α) (t : QuasiWajsbergStarTerm V) :
     evalOps i n pn np o v (bind σ t) =
       evalOps i n pn np o (fun x ↦ evalOps i n pn np o v (σ x)) t := by
   induction t with | var _ | one => rfl | neg _ ih | posPart _ ih | negPart _ ih => simp [ih]
                    | imp _ _ h1 h2 => simp [h1, h2]
+
 @[simp, grind =] theorem eval_bind {W : Type*} [QuasiWajsbergStarAlgebra W] (v : U → W)
     (t : QuasiWajsbergStarTerm V) : eval v (bind σ t) = eval (fun x ↦ eval v (σ x)) t :=
   evalOps_bind σ _ _ _ _ _ v t
+
 @[simp, grind =] theorem eval_map {W : Type*} [QuasiWajsbergStarAlgebra W] (v : U → W)
     (t : QuasiWajsbergStarTerm V) : eval v (map f t) = eval (v ∘ f) t :=
   eval_bind (fun x ↦ .var (f x)) v t
@@ -944,22 +1088,32 @@ open QuasiWajsbergStarAlgebra
 variable {V W : Type*} [QuasiWajsbergStarAlgebra W] (v : V → W) (p q : WajsbergStarTerm V)
 /-- Evaluation of a `(→, ¬, 1)`-term `WajsbergStarTerm V` in any `QuasiWajsbergStarAlgebra W`. -/
 def evalQuasi (t : WajsbergStarTerm V) : W := t.evalOps qwsImp qwsNeg qwsOne v
+
 theorem evalQuasi_def (t : WajsbergStarTerm V) :
     evalQuasi v t = t.evalOps qwsImp qwsNeg qwsOne v := rfl
+
 @[simp, grind =] theorem evalQuasi_var (x : V) : evalQuasi v (.var x) = v x := rfl
+
 @[simp, grind =] theorem evalQuasi_one : evalQuasi v .one = qwsOne := rfl
+
 @[simp, grind =] theorem evalQuasi_neg : evalQuasi v (.neg p) = qwsNeg (evalQuasi v p) := rfl
+
 @[simp, grind =] theorem evalQuasi_imp :
     evalQuasi v (.imp p q) = qwsImp (evalQuasi v p) (evalQuasi v q) := rfl
+
 @[simp, grind =] theorem evalQuasi_bot : evalQuasi v (bot : WajsbergStarTerm V) = qwsNeg qwsOne :=
   rfl
+
 @[simp, grind =] theorem evalQuasi_zero : evalQuasi v (zero : WajsbergStarTerm V) = qwsZero := rfl
+
 @[simp, grind =] theorem evalQuasi_bind {U : Type*} (w : U → W) (σ : V → WajsbergStarTerm U)
     (t : WajsbergStarTerm V) : evalQuasi w (bind σ t) = evalQuasi (fun x ↦ evalQuasi w (σ x)) t :=
   evalOps_bind qwsImp qwsNeg qwsOne w σ t
+
 @[simp, grind =] theorem evalQuasi_map {U : Type*} (w : U → W) (f : V → U)
     (t : WajsbergStarTerm V) : evalQuasi w (map f t) = evalQuasi (w ∘ f) t :=
   evalOps_map qwsImp qwsNeg qwsOne w f t
+
 @[simp, grind =] theorem evalQuasi_eq_eval {M : Type*} [WajsbergStarAlgebra M] (u : V → M)
     (t : WajsbergStarTerm V) : evalQuasi u t = eval u t := rfl
 end EvalQuasi
@@ -1014,24 +1168,37 @@ variable {W V : Type*} [QuasiWajsbergStarAlgebra W] [QuasiWajsbergStarAlgebra V]
 section ConAPI
 variable (θ : QuasiWajsbergStarCon W)
 theorem refl (x : W) : θ.r x x := θ.refl' x
+
 theorem symm {x y : W} (h : θ.r x y) : θ.r y x := θ.symm' h
+
 theorem trans {x y z : W} (h₁ : θ.r x y) (h₂ : θ.r y z) : θ.r x z := θ.trans' h₁ h₂
+
 theorem imp_compat {x₁ y₁ x₂ y₂ : W} (h₁ : θ.r x₁ y₁) (h₂ : θ.r x₂ y₂) :
     θ.r (qwsImp x₁ x₂) (qwsImp y₁ y₂) := θ.imp_compat' h₁ h₂
+
 theorem neg_compat {x y : W} (h : θ.r x y) : θ.r (qwsNeg x) (qwsNeg y) := θ.neg_compat' h
+
 theorem pos_compat {x y : W} (h : θ.r x y) : θ.r (qwsPos x) (qwsPos y) := θ.pos_compat' h
+
 theorem negPart_compat {x y : W} (h : θ.r x y) : θ.r (qwsNegPart x) (qwsNegPart y) :=
   θ.negPart_compat' h
+
 /-- Associated `Setoid W` of a congruence `θ`. -/
 def toSetoid : Setoid W := ⟨θ.r, ⟨θ.refl, θ.symm, θ.trans⟩⟩
+
 /-- Quotient carrier `W / θ` of a quasi-Wajsberg* algebra `W` by `θ`. -/
 def Quotient : Type _ := _root_.Quotient θ.toSetoid
+
 /-- Canonical projection `x ↦ x/θ` into `θ.Quotient`. -/
 def toQuot (x : W) : θ.Quotient := _root_.Quotient.mk θ.toSetoid x
+
 theorem sound {x y : W} (h : θ.r x y) : θ.toQuot x = θ.toQuot y := _root_.Quotient.sound h
+
 theorem exact {x y : W} (h : θ.toQuot x = θ.toQuot y) : θ.r x y := _root_.Quotient.exact h
+
 @[simp, grind =] theorem toQuot_eq_iff {x y : W} : θ.toQuot x = θ.toQuot y ↔ θ.r x y :=
   ⟨θ.exact, θ.sound⟩
+
 /-- Canonical `QuasiWajsbergStarAlgebra` structure on the quotient `θ.Quotient`. -/
 instance instQuasiWajsbergStarAlgebraQuotient : QuasiWajsbergStarAlgebra θ.Quotient where
   qwsImp := _root_.Quotient.lift₂ (s₁ := θ.toSetoid) (s₂ := θ.toSetoid)
@@ -1059,25 +1226,35 @@ instance instQuasiWajsbergStarAlgebraQuotient : QuasiWajsbergStarAlgebra θ.Quot
   qwsSup_comm' x y := inductionOn₂ x y fun a b ↦ congrArg _ (qwsSup_comm' a b)
   qwsSup_assoc' x y z := inductionOn₃ x y z fun a b c ↦ congrArg _ (qwsSup_assoc' a b c)
   qwsImp_qwsSup' x y z := inductionOn₃ x y z fun a b c ↦ congrArg _ (qwsImp_qwsSup' a b c)
+
 @[simp, grind =] theorem qwsImp_toQuot (x y : W) :
     qwsImp (θ.toQuot x) (θ.toQuot y) = θ.toQuot (qwsImp x y) := rfl
+
 @[simp, grind =] theorem qwsNeg_toQuot (x : W) : qwsNeg (θ.toQuot x) = θ.toQuot (qwsNeg x) := rfl
+
 @[simp, grind =] theorem qwsPos_toQuot (x : W) : qwsPos (θ.toQuot x) = θ.toQuot (qwsPos x) := rfl
+
 @[simp, grind =] theorem qwsNegPart_toQuot (x : W) :
     qwsNegPart (θ.toQuot x) = θ.toQuot (qwsNegPart x) := rfl
+
 @[simp, grind =] theorem qwsSup_toQuot (x y : W) :
     qwsSup (θ.toQuot x) (θ.toQuot y) = θ.toQuot (qwsSup x y) := rfl
+
 /-- Canonical quotient homomorphism `W → W/θ`. -/
 def mkHom : QuasiWajsbergStarHom W θ.Quotient :=
   ⟨θ.toQuot, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem mkHom_apply (x : W) : θ.mkHom x = θ.toQuot x := rfl
+
 theorem mkHom_surjective : Function.Surjective θ.mkHom := fun q ↦ inductionOn q fun x ↦ ⟨x, rfl⟩
+
 /-- Universal property of the quotient: descend a homomorphism constant on `θ`-classes. -/
 def liftHom (f : QuasiWajsbergStarHom W V) (hf : ∀ x y, θ.r x y → f x = f y) :
     QuasiWajsbergStarHom θ.Quotient V :=
   ⟨_root_.Quotient.lift f hf, f.map_qwsOne, fun q ↦ inductionOn q f.map_qwsNeg,
     fun q ↦ inductionOn q f.map_qwsPos, fun q ↦ inductionOn q f.map_qwsNegPart,
     fun p q ↦ inductionOn₂ p q f.map_qwsImp⟩
+
 @[simp, grind =] theorem liftHom_toQuot (f : QuasiWajsbergStarHom W V)
     (hf : ∀ x y, θ.r x y → f x = f y) (x : W) : θ.liftHom f hf (θ.toQuot x) = f x := rfl
 end ConAPI
@@ -1087,6 +1264,7 @@ def ker (f : QuasiWajsbergStarHom W V) : QuasiWajsbergStarCon W :=
   ⟨fun x y ↦ f x = f y, fun _ ↦ rfl, Eq.symm, Eq.trans,
     fun h₁ h₂ ↦ by simp only [f.map_qwsImp, h₁, h₂], fun h ↦ by simp only [f.map_qwsNeg, h],
     fun h ↦ by simp only [f.map_qwsPos, h], fun h ↦ by simp only [f.map_qwsNegPart, h]⟩
+
 @[simp, grind =] theorem ker_r_iff (f : QuasiWajsbergStarHom W V) (x y : W) :
     (ker f).r x y ↔ f x = f y := Iff.rfl
 end QuasiWajsbergStarCon
@@ -1167,25 +1345,32 @@ end CanonicalDecomposition
 section CanonicalDecompositionAPI
 variable {W : Type*} [QuasiWajsbergStarAlgebra W]
 theorem muCon_def (x y : W) : (muCon W).r x y ↔ qwsLe x y ∧ qwsLe y x := Iff.rfl
+
 /-- Characterization of `μ`: `⟨x, y⟩ ∈ μ ↔ 0 → x = 0 → y`. -/
 theorem muCon_iff_zero_imp_eq (x y : W) :
     (muCon W).r x y ↔ qwsImp qwsZero x = qwsImp qwsZero y := qwsZero_qwsImp_eq_iff
+
 /-- `μ` coincides with the kernel congruence of `regProjHom W`. -/
 theorem muCon_eq_ker_regProjHom : muCon W = QuasiWajsbergStarCon.ker (regProjHom W) := by
   ext x y; simp only [muCon_iff_zero_imp_eq, QuasiWajsbergStarCon.ker_r_iff, Subtype.ext_iff,
     coe_regProjHom]
+
 theorem tauCon_def (x y : W) : (tauCon W).r x y ↔ x = y ∨ (IsRegular x ∧ IsRegular y) := Iff.rfl
+
 /-- Canonical congruence intersection `μ ∩ τ = Δ` (diagonal relation). -/
 theorem muCon_inf_tauCon {x y : W} (hμ : (muCon W).r x y) (hτ : (tauCon W).r x y) : x = y := by
   rw [muCon_iff_zero_imp_eq] at hμ
   rcases hτ with rfl | ⟨hx, hy⟩
   · rfl
   · rw [← hx, hμ, hy]
+
 /-- Diagonal characterization of `μ ∩ τ`: `(⟨x, y⟩ ∈ μ ∧ ⟨x, y⟩ ∈ τ) ↔ x = y`. -/
 theorem muCon_inf_tauCon_iff (x y : W) : ((muCon W).r x y ∧ (tauCon W).r x y) ↔ x = y :=
   ⟨fun ⟨hμ, hτ⟩ ↦ muCon_inf_tauCon hμ hτ, fun h ↦ h ▸ ⟨(muCon W).refl x, (tauCon W).refl x⟩⟩
+
 @[simp, grind =] theorem subdirectEmbedHom_apply (x : W) :
     subdirectEmbedHom W x = ((muCon W).toQuot x, (tauCon W).toQuot x) := rfl
+
 variable (W) in
 /-- Injectivity of the subdirect embedding `W → (W / μ) × (W / τ)`. -/
 theorem subdirectEmbedHom_injective : Function.Injective (subdirectEmbedHom W) := fun _ _ h ↦
@@ -1201,12 +1386,14 @@ open QuasiWajsbergStarAlgebra
 /-- `StandardWajsbergStar` (`Set.Icc (-1 : ℝ) 1`) is a regular quasi-Wajsberg* algebra. -/
 theorem StandardWajsbergStar.isRegularAlgebra : IsRegularAlgebra (Set.Icc (-1 : ℝ) 1) :=
   WajsbergStarAlgebra.isRegularAlgebra_of_wajsbergStar
+
 /-- `StandardWajsbergStar` is not flat (`0 ≠ 1`). -/
 theorem StandardWajsbergStar.not_isFlat : ¬ IsFlat (Set.Icc (-1 : ℝ) 1) := fun h ↦ by
   have hv := congrArg Subtype.val h
   rw [WajsbergStarAlgebra.qwsZero_eq_wsZero, WajsbergStarAlgebra.qwsOne_eq_wsOne,
     StandardWajsbergStar.val_wsZero, StandardWajsbergStar.val_wsOne] at hv
   exact zero_ne_one hv
+
 /-- Positive and negative `IsDesignated` witnesses on `StandardWajsbergStar`. -/
 theorem StandardWajsbergStar.isDesignated_witness :
     IsDesignated (qwsOne : Set.Icc (-1 : ℝ) 1) ∧
@@ -1215,6 +1402,7 @@ theorem StandardWajsbergStar.isDesignated_witness :
     rw [WajsbergStarAlgebra.qwsIsDesignated_iff_isDesignated, WajsbergStarAlgebra.qwsNeg_eq_wsNeg,
       WajsbergStarAlgebra.qwsOne_eq_wsOne]
     exact StandardWajsbergStar.not_isDesignated_neg_one⟩
+
 /-- Separation witness on `StandardWajsbergStar`: `τ` relates `0` and `1`, whereas `μ` does not. -/
 theorem StandardWajsbergStar.tauCon_ne_muCon :
     (tauCon (Set.Icc (-1 : ℝ) 1)).r qwsZero qwsOne ∧
@@ -1226,35 +1414,46 @@ theorem StandardWajsbergStar.tauCon_ne_muCon :
 
 /-- Flat strong quasi-Wajsberg* algebra on `ℤ` (`a → b = 0`, `¬a = -a`, `a⁺ = 0`, `a⁻ = 0`). -/
 def FlatStrongWSInt : Type := ℤ
+
 /-- Nontriviality witness for `FlatStrongWSInt`. -/
 instance FlatStrongWSInt.instNontrivial : Nontrivial FlatStrongWSInt :=
   inferInstanceAs (Nontrivial ℤ)
+
 /-- Canonical flat strong `QuasiWajsbergStarAlgebra` instance on `FlatStrongWSInt`. -/
 instance FlatStrongWSInt.instQuasiWajsbergStarAlgebra : QuasiWajsbergStarAlgebra FlatStrongWSInt :=
   ofFlat (α := ℤ) 0 (-·) (fun _ ↦ 0) (fun _ ↦ 0) neg_zero neg_neg rfl rfl
+
 theorem FlatStrongWSInt.isFlat : IsFlat FlatStrongWSInt := rfl
+
 theorem FlatStrongWSInt.not_isRegularAlgebra : ¬ IsRegularAlgebra FlatStrongWSInt :=
   fun h ↦ (show (0 : ℤ) ≠ 1 by decide) (h (show FlatStrongWSInt from (1 : ℤ)))
+
 theorem FlatStrongWSInt.isStrong (x : FlatStrongWSInt) :
     qwsPos x = qwsImp qwsZero (qwsPos x) ∧ qwsNegPart x = qwsImp qwsZero (qwsNegPart x) :=
   ⟨rfl, rfl⟩
 
 /-- Flat non-strong quasi-Wajsberg* algebra on `ℤ` (`a → b = 0`, `¬a = -a`, `a⁺ = a`, `a⁻ = a`). -/
 def FlatNonStrongWSInt : Type := ℤ
+
 /-- Nontriviality witness for `FlatNonStrongWSInt`. -/
 instance FlatNonStrongWSInt.instNontrivial : Nontrivial FlatNonStrongWSInt :=
   inferInstanceAs (Nontrivial ℤ)
+
 /-- Canonical flat non-strong `QuasiWajsbergStarAlgebra` instance on `FlatNonStrongWSInt`. -/
 instance FlatNonStrongWSInt.instQuasiWajsbergStarAlgebra :
     QuasiWajsbergStarAlgebra FlatNonStrongWSInt :=
   ofFlat (α := ℤ) 0 (-·) _root_.id _root_.id neg_zero neg_neg rfl rfl
+
 theorem FlatNonStrongWSInt.isFlat : IsFlat FlatNonStrongWSInt := rfl
+
 theorem FlatNonStrongWSInt.not_isRegularAlgebra : ¬ IsRegularAlgebra FlatNonStrongWSInt :=
   fun h ↦ (show (0 : ℤ) ≠ 1 by decide) (h (show FlatNonStrongWSInt from (1 : ℤ)))
+
 theorem FlatNonStrongWSInt.not_strong : ∃ x : FlatNonStrongWSInt,
     qwsPos x ≠ qwsImp qwsZero (qwsPos x) ∧ qwsNegPart x ≠ qwsImp qwsZero (qwsNegPart x) :=
   ⟨show FlatNonStrongWSInt from (1 : ℤ),
     fun h ↦ (show (1 : ℤ) ≠ 0 by decide) h, fun h ↦ (show (1 : ℤ) ≠ 0 by decide) h⟩
+
 theorem FlatNonStrongWSInt.muCon_ne_tauCon :
     (muCon FlatNonStrongWSInt).r (show FlatNonStrongWSInt from (0 : ℤ))
       (show FlatNonStrongWSInt from (1 : ℤ)) ∧
@@ -1268,10 +1467,12 @@ theorem prod_toQuasiWajsbergStarAlgebra_eq {M₁ M₂ : Type*} [WajsbergStarAlge
     [WajsbergStarAlgebra M₂] :
     WajsbergStarAlgebra.toQuasiWajsbergStarAlgebra (M₁ × M₂) = Prod.instQuasiWajsbergStarAlgebra :=
   rfl
+
 theorem pi_toQuasiWajsbergStarAlgebra_eq {ι : Type*} {M : ι → Type*}
     [∀ i, WajsbergStarAlgebra (M i)] :
     WajsbergStarAlgebra.toQuasiWajsbergStarAlgebra (∀ i, M i) = Pi.instQuasiWajsbergStarAlgebra :=
   rfl
+
 theorem ulift_toQuasiWajsbergStarAlgebra_eq {M : Type*} [WajsbergStarAlgebra M] :
     WajsbergStarAlgebra.toQuasiWajsbergStarAlgebra (ULift M) = ULift.instQuasiWajsbergStarAlgebra :=
   rfl

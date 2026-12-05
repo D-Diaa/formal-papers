@@ -1001,7 +1001,9 @@ end Classification
 section Witnesses
 
 private def simplex7Gen0 : Fin 7 → ZMod 2 := ![1, 0, 0, 0, 1, 1, 1]
+
 private def simplex7Gen1 : Fin 7 → ZMod 2 := ![0, 1, 0, 1, 0, 1, 1]
+
 private def simplex7Gen2 : Fin 7 → ZMod 2 := ![0, 0, 1, 1, 1, 0, 1]
 
 private def simplex7Code : LinearCode (ZMod 2) (Fin 7) :=

@@ -566,16 +566,21 @@ private lemma ext {p q : WreathZ} (ha : p.a = q.a) (hb : p.b = q.b) (hk : p.k = 
   cases p; cases q; subst ha hb hk; rfl
 
 private def swapA (k a b : ℤ) : ℤ := if k % 2 = 0 then a else b
+
 private def swapB (k a b : ℤ) : ℤ := if k % 2 = 0 then b else a
 
 private def zeroOp : WreathZ := ⟨0, 0, 0⟩
+
 private def addOp (p q : WreathZ) : WreathZ :=
   ⟨p.a + swapA p.k q.a q.b, p.b + swapB p.k q.a q.b, p.k + q.k⟩
+
 private def negOp (p : WreathZ) : WreathZ :=
   ⟨swapA (-p.k) (-p.a) (-p.b), swapB (-p.k) (-p.a) (-p.b), -p.k⟩
 
 private instance : Zero WreathZ := ⟨zeroOp⟩
+
 private instance : Add WreathZ := ⟨addOp⟩
+
 private instance : Neg WreathZ := ⟨negOp⟩
 
 private instance : AddGroup WreathZ where

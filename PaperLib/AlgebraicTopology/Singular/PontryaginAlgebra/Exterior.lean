@@ -133,11 +133,13 @@ def pontryaginLinearMap {X Y : TopCat.{u}} (f : X ⟶ Y) :
 /-- Explicit formula for `TopCat.pontryaginLinearMap` as `DirectSum.lmap`. -/
 theorem pontryaginLinearMap_def {X Y : TopCat.{u}} (f : X ⟶ Y) :
     pontryaginLinearMap (k := k) f = DirectSum.lmap (PontryaginHomology.map (k := k) f) := rfl
+
 /-- Evaluation of `TopCat.pontryaginLinearMap` on `pontryaginLof`. -/
 @[simp, grind =] theorem pontryaginLinearMap_lof {X Y : TopCat.{u}} (f : X ⟶ Y) (n : ℕ)
     (a : PontryaginHomology k X n) :
     pontryaginLinearMap (k := k) f (pontryaginLof k X n a) =
       pontryaginLof k Y n (PontryaginHomology.map (k := k) f n a) := DirectSum.lmap_lof _ n a
+
 /-- Degree-`n` component of `TopCat.pontryaginLinearMap f x`. -/
 @[simp, grind =] theorem pontryaginLinearMap_apply {X Y : TopCat.{u}} (f : X ⟶ Y)
     (x : ⨁ n : ℕ, PontryaginHomology k X n) (n : ℕ) :

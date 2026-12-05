@@ -114,6 +114,7 @@ theorem hyperbolicAuxObj_nonneg {ι : Type*} [Fintype ι] (a b : ι → ℝ) {ζ
 @[expose] noncomputable def optAuxZeta (a b : ℝ) : ℝ := b / a
 
 lemma optAuxZeta_def : optAuxZeta = fun a b : ℝ ↦ b / a := rfl
+
 @[simp, grind =] lemma optAuxZeta_apply (a b : ℝ) : optAuxZeta a b = b / a := rfl
 
 /-- Closed-form optimal second multiplier `β = a / b` for `hyperbolicAuxTerm a b` on
@@ -121,6 +122,7 @@ lemma optAuxZeta_def : optAuxZeta = fun a b : ℝ ↦ b / a := rfl
 @[expose] noncomputable def optAuxBeta (a b : ℝ) : ℝ := a / b
 
 lemma optAuxBeta_def : optAuxBeta = fun a b : ℝ ↦ a / b := rfl
+
 @[simp, grind =] lemma optAuxBeta_apply (a b : ℝ) : optAuxBeta a b = a / b := rfl
 
 /-- `PaperLib.Optimization.optAuxZeta` is strictly positive when `0 < a` and `0 < b`. -/
@@ -211,12 +213,14 @@ theorem isMinOn_hyperbolicAuxTerm_optAux {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 @[expose] noncomputable def optRatioZeta (a b : ℝ) : ℝ := 1 / (a * b)
 
 lemma optRatioZeta_def : optRatioZeta = fun a b : ℝ ↦ 1 / (a * b) := rfl
+
 @[simp, grind =] lemma optRatioZeta_apply (a b : ℝ) : optRatioZeta a b = 1 / (a * b) := rfl
 
 /-- Closed-form optimal second multiplier `β = a * b` for a ratio term `a / b`. -/
 @[expose] noncomputable def optRatioBeta (a b : ℝ) : ℝ := a * b
 
 lemma optRatioBeta_def : optRatioBeta = fun a b : ℝ ↦ a * b := rfl
+
 @[simp, grind =] lemma optRatioBeta_apply (a b : ℝ) : optRatioBeta a b = a * b := rfl
 
 /-- `optRatioZeta a b` specializes `optAuxZeta a (1 / b)` for every `a, b : ℝ`. -/
@@ -533,6 +537,7 @@ for all `p ∈ S`. -/
 
 lemma isHyperbolicCutFeasible_def (S : Set (ℝ × ℝ)) (ζ β : ℝ) :
     IsHyperbolicCutFeasible S ζ β = (0 ≤ ζ ∧ 0 ≤ β ∧ ∀ p ∈ S, hyperbolicCut p.1 p.2 ζ β ≤ 0) := rfl
+
 theorem isHyperbolicCutFeasible_iff {S : Set (ℝ × ℝ)} {ζ β : ℝ} :
     IsHyperbolicCutFeasible S ζ β ↔ 0 ≤ ζ ∧ 0 ≤ β ∧ ∀ p ∈ S, hyperbolicCut p.1 p.2 ζ β ≤ 0 := .rfl
 
@@ -542,6 +547,7 @@ theorem isHyperbolicCutFeasible_iff {S : Set (ℝ × ℝ)} {ζ β : ℝ} :
 
 lemma hyperbolicCutFeasibleSet_def (S : Set (ℝ × ℝ)) :
     hyperbolicCutFeasibleSet S = {q | IsHyperbolicCutFeasible S q.1 q.2} := rfl
+
 @[simp, grind =] lemma mem_hyperbolicCutFeasibleSet_iff {S : Set (ℝ × ℝ)} {q : ℝ × ℝ} :
     q ∈ hyperbolicCutFeasibleSet S ↔ IsHyperbolicCutFeasible S q.1 q.2 := .rfl
 

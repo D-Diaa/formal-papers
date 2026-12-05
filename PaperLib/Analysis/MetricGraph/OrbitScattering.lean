@@ -65,6 +65,7 @@ private lemma zip_append_rotate_one {α : Type*} (a : α) (ta tb : List α) :
 private lemma flatten_replicate_ne_nil {α : Type*} {l : List α} (hl : l ≠ []) :
     ∀ {m : ℕ}, 0 < m → (List.replicate m l).flatten ≠ []
   | 0, hm => absurd hm (Nat.lt_irrefl 0) | _ + 1, _ => by simp [hl]
+
 private lemma flatten_replicate_cons_eq {α : Type*} (a : α) (ta : List α) :
     ∀ k : ℕ, ∃ tb : List α, (List.replicate (k + 1) (a :: ta)).flatten = a :: tb
   | 0 => ⟨ta, by simp⟩
@@ -88,6 +89,7 @@ private lemma prod_map_flatten_replicate {α : Type*} (f : α → ℝ) (l : List
   | zero => simp
   | succ _ ih => rw [List.replicate_succ, List.flatten_cons, List.map_append, List.prod_append,
       ih, pow_succ']
+
 private lemma replicate_singleton_eq_flatten {α : Type*} (x : α) :
     ∀ n : ℕ, List.replicate n x = (List.replicate n [x]).flatten
   | 0 => rfl
@@ -213,10 +215,13 @@ variable {V BEdge : Type*}
 /-- Minimal periodic-orbit length $\ell_{\min}(\mathcal{G}) := \inf_{p \in \mathcal{P}} \ell(p)$. -/
 @[expose] noncomputable def minOrbitLength (G : MetricGraph V BEdge Empty) : ℝ :=
   sInf (Set.range G.orbitLength)
+
 lemma minOrbitLength_def (G : MetricGraph V BEdge Empty) :
     G.minOrbitLength = sInf (Set.range G.orbitLength) := rfl
+
 theorem bddBelow_range_orbitLength (G : MetricGraph V BEdge Empty) :
     BddBelow (Set.range G.orbitLength) := ⟨0, by rintro _ ⟨p, rfl⟩; exact (G.orbitLength_pos p).le⟩
+
 theorem minOrbitLength_le (G : MetricGraph V BEdge Empty) (p : G.PeriodicOrbit) :
     G.minOrbitLength ≤ G.orbitLength p := csInf_le G.bddBelow_range_orbitLength ⟨p, rfl⟩
 
@@ -426,6 +431,7 @@ private def segmentStepList : (segmentGraph L hL).ClosedStepList where
 /-- The `m`-fold periodic orbit (`m > 0`) on `segmentGraph L hL`. -/
 def segmentOrbit (m : ℕ) (hm : 0 < m) : (segmentGraph L hL).PeriodicOrbit :=
   PeriodicOrbit.mk ((segmentStepList L hL).iterate m hm)
+
 private lemma segmentOrbit_eq_iterate (m : ℕ) (hm : 0 < m) :
     segmentOrbit L hL m hm =
       (segmentGraph L hL).orbitIterate (segmentOrbit L hL 1 Nat.one_pos) m hm := by
@@ -434,19 +440,23 @@ private lemma segmentOrbit_eq_iterate (m : ℕ) (hm : 0 < m) :
 @[simp, grind =] theorem orbitStepCount_segmentOrbit (m : ℕ) (hm : 0 < m) :
     (segmentGraph L hL).orbitStepCount (segmentOrbit L hL m hm) = 2 * m := by
   simp [segmentOrbit, segmentStepList, ClosedStepList.stepCount_def, Nat.mul_comm]
+
 @[simp, grind =] theorem orbitLength_segmentOrbit (m : ℕ) (hm : 0 < m) :
     (segmentGraph L hL).orbitLength (segmentOrbit L hL m hm) = 2 * (m : ℝ) * L := by
   rw [segmentOrbit_eq_iterate, orbitLength_orbitIterate, segmentOrbit, ClosedStepList.iterate_one,
     orbitLength_mk, ClosedStepList.length_def]
   simp only [segmentStepList, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     segmentGraph_edgeLen, add_zero]; ring
+
 @[simp, grind =] theorem takePrim_segmentOrbit (m : ℕ) (hm : 0 < m) :
     (segmentGraph L hL).takePrim (segmentOrbit L hL m hm) = segmentOrbit L hL 1 Nat.one_pos := by
   rw [segmentOrbit_eq_iterate, takePrim_orbitIterate, segmentOrbit, ClosedStepList.iterate_one]
   exact (segmentGraph L hL).takePrim_mk_of_stepCount_eq_two rfl (by simp [segmentStepList])
+
 @[simp, grind =] theorem primLength_segmentOrbit (m : ℕ) (hm : 0 < m) :
     (segmentGraph L hL).primLength (segmentOrbit L hL m hm) = 2 * L := by
   rw [primLength_def, takePrim_segmentOrbit, orbitLength_segmentOrbit]; simp
+
 @[simp, grind =] theorem repetitionCount_segmentOrbit (m : ℕ) (hm : 0 < m) :
     (segmentGraph L hL).repetitionCount (segmentOrbit L hL m hm) = m := by
   have h := (segmentGraph L hL).orbitLength_eq_repetitionCount_mul_primLength
@@ -454,6 +464,7 @@ private lemma segmentOrbit_eq_iterate (m : ℕ) (hm : 0 < m) :
   rw [orbitLength_segmentOrbit, primLength_segmentOrbit] at h
   exact_mod_cast (by nlinarith :
     ((segmentGraph L hL).repetitionCount (segmentOrbit L hL m hm) : ℝ) = (m : ℝ))
+
 @[simp, grind =] theorem scatteringWeight_segmentOrbit (m : ℕ) (hm : 0 < m) :
     (segmentGraph L hL).scatteringWeight (segmentOrbit L hL m hm) = 1 := by
   rw [segmentOrbit_eq_iterate, scatteringWeight_orbitIterate]
@@ -506,8 +517,10 @@ theorem exists_eq_segmentOrbit (p : (segmentGraph L hL).PeriodicOrbit) :
   left_inv m := Subtype.ext ((segmentOrbit_inj L hL _ m.pos).mp
     (exists_eq_segmentOrbit L hL (segmentOrbit L hL m m.pos)).choose_spec.choose_spec.symm)
   right_inv p := (exists_eq_segmentOrbit L hL p).choose_spec.choose_spec.symm
+
 @[simp, grind =] lemma segmentOrbitEquiv_apply (m : ℕ+) :
     segmentOrbitEquiv L hL m = segmentOrbit L hL m m.pos := rfl
+
 @[simp, grind =] theorem minOrbitLength_segmentGraph :
     (segmentGraph L hL).minOrbitLength = 2 * L := by
   rw [(segmentGraph L hL).minOrbitLength_eq_two_mul_iInf_of_no_loop (fun e ↦ by simp)]
@@ -518,24 +531,30 @@ section CycleOrbits
 variable (L : ℝ) (hL : 0 < L)
 @[simp, grind =] theorem cycleGraph_vertexDegree : (cycleGraph L hL).vertexDegree () = 2 := by
   rw [vertexDegree_eq_card_filter_add]; simp
+
 private def cycleStepList (b : Bool) : (cycleGraph L hL).ClosedStepList where
   steps := [((0 : Fin 1), b)]; nonempty := List.cons_ne_nil _ _
   isClosed p hp := by
     simp only [List.rotate_singleton, List.zip_cons_cons, List.zip_nil_right,
       List.mem_singleton] at hp
     subst hp; cases b <;> rfl
+
 /-- Forward `m`-fold periodic orbit (`m > 0`) on `cycleGraph L hL`. -/
 def cycleOrbitFwd (m : ℕ) (hm : 0 < m) : (cycleGraph L hL).PeriodicOrbit :=
   PeriodicOrbit.mk ((cycleStepList L hL false).iterate m hm)
+
 /-- Backward `m`-fold periodic orbit (`m > 0`) on `cycleGraph L hL`. -/
 def cycleOrbitBwd (m : ℕ) (hm : 0 < m) : (cycleGraph L hL).PeriodicOrbit :=
   PeriodicOrbit.mk ((cycleStepList L hL true).iterate m hm)
+
 private lemma cycleOrbit_stepCount (b : Bool) (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).orbitStepCount (PeriodicOrbit.mk ((cycleStepList L hL b).iterate m hm)) =
       m := by simp [cycleStepList, ClosedStepList.stepCount_def]
+
 private lemma cycleOrbit_length (b : Bool) (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).orbitLength (PeriodicOrbit.mk ((cycleStepList L hL b).iterate m hm)) =
       (m : ℝ) * L := by simp [cycleStepList, ClosedStepList.length_def]
+
 private lemma cycleOrbit_takePrim (b : Bool) (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).takePrim (PeriodicOrbit.mk ((cycleStepList L hL b).iterate m hm)) =
       PeriodicOrbit.mk ((cycleStepList L hL b).iterate 1 Nat.one_pos) := by
@@ -543,6 +562,7 @@ private lemma cycleOrbit_takePrim (b : Bool) (m : ℕ) (hm : 0 < m) :
       (cycleGraph L hL).orbitIterate (PeriodicOrbit.mk (cycleStepList L hL b)) m hm := rfl
   rw [h1, takePrim_orbitIterate, ClosedStepList.iterate_one]
   exact (cycleGraph L hL).takePrim_mk_of_stepCount_eq_one rfl
+
 private lemma cycleOrbit_repetitionCount (b : Bool) (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).repetitionCount (PeriodicOrbit.mk ((cycleStepList L hL b).iterate m hm)) =
       m := by
@@ -554,6 +574,7 @@ private lemma cycleOrbit_repetitionCount (b : Bool) (m : ℕ) (hm : 0 < m) :
     simp [cycleStepList, ClosedStepList.length_def]
   rw [hlen, hprim] at h
   exact_mod_cast (by nlinarith : ((cycleGraph L hL).repetitionCount p : ℝ) = m)
+
 private lemma cycleOrbit_scatteringWeight (b : Bool) (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).scatteringWeight (PeriodicOrbit.mk ((cycleStepList L hL b).iterate m hm)) =
       1 := by
@@ -568,48 +589,63 @@ private lemma cycleOrbit_scatteringWeight (b : Bool) (m : ℕ) (hm : 0 < m) :
     have hsrc : (cycleGraph L hL).stepSrc ((0 : Fin 1), b) = () := rfl
     rw [hsrc, cycleGraph_vertexDegree]; norm_num
   simp [cycleStepList, hs]
+
 @[simp, grind =] theorem orbitStepCount_cycleOrbitFwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).orbitStepCount (cycleOrbitFwd L hL m hm) = m :=
   cycleOrbit_stepCount L hL false m hm
+
 @[simp, grind =] theorem orbitStepCount_cycleOrbitBwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).orbitStepCount (cycleOrbitBwd L hL m hm) = m :=
   cycleOrbit_stepCount L hL true m hm
+
 @[simp, grind =] theorem orbitLength_cycleOrbitFwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).orbitLength (cycleOrbitFwd L hL m hm) = (m : ℝ) * L :=
   cycleOrbit_length L hL false m hm
+
 @[simp, grind =] theorem orbitLength_cycleOrbitBwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).orbitLength (cycleOrbitBwd L hL m hm) = (m : ℝ) * L :=
   cycleOrbit_length L hL true m hm
+
 @[simp, grind =] theorem takePrim_cycleOrbitFwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).takePrim (cycleOrbitFwd L hL m hm) = cycleOrbitFwd L hL 1 Nat.one_pos :=
   cycleOrbit_takePrim L hL false m hm
+
 @[simp, grind =] theorem takePrim_cycleOrbitBwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).takePrim (cycleOrbitBwd L hL m hm) = cycleOrbitBwd L hL 1 Nat.one_pos :=
   cycleOrbit_takePrim L hL true m hm
+
 @[simp, grind =] theorem primLength_cycleOrbitFwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).primLength (cycleOrbitFwd L hL m hm) = L := by
   rw [primLength_def, takePrim_cycleOrbitFwd, orbitLength_cycleOrbitFwd]; simp
+
 @[simp, grind =] theorem primLength_cycleOrbitBwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).primLength (cycleOrbitBwd L hL m hm) = L := by
   rw [primLength_def, takePrim_cycleOrbitBwd, orbitLength_cycleOrbitBwd]; simp
+
 @[simp, grind =] theorem repetitionCount_cycleOrbitFwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).repetitionCount (cycleOrbitFwd L hL m hm) = m :=
   cycleOrbit_repetitionCount L hL false m hm
+
 @[simp, grind =] theorem repetitionCount_cycleOrbitBwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).repetitionCount (cycleOrbitBwd L hL m hm) = m :=
   cycleOrbit_repetitionCount L hL true m hm
+
 @[simp, grind =] theorem scatteringWeight_cycleOrbitFwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).scatteringWeight (cycleOrbitFwd L hL m hm) = 1 :=
   cycleOrbit_scatteringWeight L hL false m hm
+
 @[simp, grind =] theorem scatteringWeight_cycleOrbitBwd (m : ℕ) (hm : 0 < m) :
     (cycleGraph L hL).scatteringWeight (cycleOrbitBwd L hL m hm) = 1 :=
   cycleOrbit_scatteringWeight L hL true m hm
+
 theorem cycleOrbitFwd_inj {m₁ m₂ : ℕ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
     cycleOrbitFwd L hL m₁ hm₁ = cycleOrbitFwd L hL m₂ hm₂ ↔ m₁ = m₂ :=
   ⟨fun h ↦ by simpa using congrArg (cycleGraph L hL).orbitStepCount h, fun h ↦ by subst h; rfl⟩
+
 theorem cycleOrbitBwd_inj {m₁ m₂ : ℕ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
     cycleOrbitBwd L hL m₁ hm₁ = cycleOrbitBwd L hL m₂ hm₂ ↔ m₁ = m₂ :=
   ⟨fun h ↦ by simpa using congrArg (cycleGraph L hL).orbitStepCount h, fun h ↦ by subst h; rfl⟩
+
 theorem cycleOrbitFwd_ne_cycleOrbitBwd {m₁ m₂ : ℕ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) :
     cycleOrbitFwd L hL m₁ hm₁ ≠ cycleOrbitBwd L hL m₂ hm₂ := by
   intro h; rw [cycleOrbitFwd, cycleOrbitBwd, PeriodicOrbit.mk_eq_mk_iff] at h
@@ -620,6 +656,7 @@ theorem cycleOrbitFwd_ne_cycleOrbitBwd {m₁ m₂ : ℕ} (hm₁ : 0 < m₁) (hm�
   simp only [ClosedStepList.iterate_steps, cycleStepList, List.mem_flatten,
     List.mem_replicate] at hmem
   rcases hmem with ⟨_, ⟨_, rfl⟩, heq⟩; simp at heq
+
 /-- Every periodic orbit on `cycleGraph L hL` neither purely forward nor purely backward has
 zero standard vertex scattering weight. -/
 theorem scatteringWeight_cycleGraph_eq_zero (p : (cycleGraph L hL).PeriodicOrbit)
@@ -654,6 +691,7 @@ theorem scatteringWeight_cycleGraph_eq_zero (p : (cycleGraph L hL).PeriodicOrbit
   cases b
   · exact hfwd c.steps.length c.stepCount_pos (PeriodicOrbit.mk_eq_mk_iff.mpr hrot_b)
   · exact hbwd c.steps.length c.stepCount_pos (PeriodicOrbit.mk_eq_mk_iff.mpr hrot_b)
+
 @[simp, grind =] theorem minOrbitLength_cycleGraph : (cycleGraph L hL).minOrbitLength = L := by
   refine (cycleGraph L hL).minOrbitLength_eq_iInf.trans ((iInf_congr fun e ↦ ?_).trans ciInf_const)
   simp
@@ -665,11 +703,13 @@ private lemma eq_cycleOrbitFwd_mem {L : ℝ} {hL : 0 < L} {c : (cycleGraph L hL)
     ∀ s ∈ c.steps, s.2 = false := by
   rw [cycleOrbitFwd, PeriodicOrbit.mk_eq_mk_iff, ClosedStepList.iterate_steps] at h
   intro s hs; rw [h.mem_iff] at hs; simp [cycleStepList] at hs; simp [hs]
+
 private lemma eq_cycleOrbitBwd_mem {L : ℝ} {hL : 0 < L} {c : (cycleGraph L hL).ClosedStepList}
     {m : ℕ} {hm : 0 < m} (h : PeriodicOrbit.mk c = cycleOrbitBwd L hL m hm) :
     ∀ s ∈ c.steps, s.2 = true := by
   rw [cycleOrbitBwd, PeriodicOrbit.mk_eq_mk_iff, ClosedStepList.iterate_steps] at h
   intro s hs; rw [h.mem_iff] at hs; simp [cycleStepList] at hs; simp [hs]
+
 /-- Nontrivial witness on `cycleGraph`: a `2`-step backtracking orbit has `orbitLength = 2` and
 `scatteringWeight = 0`. -/
 theorem exists_cycleOrbit_backtrack_witness :
@@ -681,6 +721,7 @@ theorem exists_cycleOrbit_backtrack_witness :
   refine scatteringWeight_cycleGraph_eq_zero 1 zero_lt_one _ (fun m hm h ↦ ?_) (fun m hm h ↦ ?_)
   · exact Bool.noConfusion (eq_cycleOrbitFwd_mem h ((0 : Fin 1), true) (by simp))
   · exact Bool.noConfusion (eq_cycleOrbitBwd_mem h ((0 : Fin 1), false) (by simp))
+
 /-- Nontrivial bouquet witness (`2` loops of lengths `1` and `3`) demonstrating negative
 scattering weight `-1/8` at degree `4` and `minOrbitLength = 1`. -/
 theorem exists_bouquet_negative_scattering_witness :

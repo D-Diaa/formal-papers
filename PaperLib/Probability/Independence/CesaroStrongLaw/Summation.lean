@@ -86,25 +86,35 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 /-- Explicit formula for `PaperLib.ProbabilityTheory.cesaroMean`. -/
 theorem cesaroMean_def (a : ℕ → E) (L : ℕ) :
     cesaroMean a L = ((L : ℝ)⁻¹) • ∑ l ∈ Finset.Icc 1 L, a l := rfl
+
 /-- Explicit formula for `PaperLib.ProbabilityTheory.rieszMean`. -/
 theorem rieszMean_def (a : ℕ → E) (L : ℕ) :
     rieszMean a L = (2 / (L : ℝ) ^ 2) • ∑ l ∈ Finset.Icc 1 L, (l : ℝ) • a l := rfl
+
 /-- Explicit formula for `PaperLib.ProbabilityTheory.fejerMean`. -/
 theorem fejerMean_def (a : ℕ → E) (L : ℕ) :
     fejerMean a L = ((L : ℝ)⁻¹) • ∑ l ∈ Finset.Icc 1 L, (((L : ℝ) - (l : ℝ)) / (L : ℝ)) • a l :=
   rfl
 
 @[simp, grind =] theorem cesaroMean_zero (a : ℕ → E) : cesaroMean a 0 = 0 := by simp [cesaroMean]
+
 @[simp, grind =] theorem rieszMean_zero (a : ℕ → E) : rieszMean a 0 = 0 := by simp [rieszMean]
+
 @[simp, grind =] theorem fejerMean_zero (a : ℕ → E) : fejerMean a 0 = 0 := by simp [fejerMean]
+
 @[simp, grind =] theorem cesaroMean_one (a : ℕ → E) : cesaroMean a 1 = a 1 := by simp [cesaroMean]
+
 @[simp, grind =] theorem rieszMean_one (a : ℕ → E) : rieszMean a 1 = (2 : ℝ) • a 1 := by
   simp [rieszMean]
+
 @[simp, grind =] theorem fejerMean_one (a : ℕ → E) : fejerMean a 1 = 0 := by simp [fejerMean]
+
 @[simp, grind =] theorem cesaroMean_zero_left (L : ℕ) : cesaroMean (0 : ℕ → E) L = 0 := by
   simp [cesaroMean]
+
 @[simp, grind =] theorem rieszMean_zero_left (L : ℕ) : rieszMean (0 : ℕ → E) L = 0 := by
   simp [rieszMean]
+
 @[simp, grind =] theorem fejerMean_zero_left (L : ℕ) : fejerMean (0 : ℕ → E) L = 0 := by
   simp [fejerMean]
 
@@ -164,23 +174,28 @@ theorem fejerMean_const (c : E) {L : ℕ} (hL : 1 ≤ L) :
 theorem cesaroMean_add (a b : ℕ → E) (L : ℕ) :
     cesaroMean (a + b) L = cesaroMean a L + cesaroMean b L := by
   simp only [cesaroMean, Pi.add_apply, Finset.sum_add_distrib, smul_add]
+
 /-- Real scalar homogeneity of `cesaroMean`. -/
 theorem cesaroMean_smul (r : ℝ) (a : ℕ → E) (L : ℕ) :
     cesaroMean (r • a) L = r • cesaroMean a L := by
   simp only [cesaroMean, Pi.smul_apply, ← Finset.smul_sum]; exact smul_comm _ _ _
+
 /-- Additivity of `rieszMean`. -/
 theorem rieszMean_add (a b : ℕ → E) (L : ℕ) :
     rieszMean (a + b) L = rieszMean a L + rieszMean b L := by
   simp only [rieszMean, Pi.add_apply, smul_add, Finset.sum_add_distrib]
+
 /-- Real scalar homogeneity of `rieszMean`. -/
 theorem rieszMean_smul (r : ℝ) (a : ℕ → E) (L : ℕ) :
     rieszMean (r • a) L = r • rieszMean a L := by
   simp only [rieszMean, Pi.smul_apply]
   rw [Finset.sum_congr rfl fun _ _ ↦ smul_comm _ r _, ← Finset.smul_sum]; exact smul_comm _ _ _
+
 /-- Additivity of `fejerMean`. -/
 theorem fejerMean_add (a b : ℕ → E) (L : ℕ) :
     fejerMean (a + b) L = fejerMean a L + fejerMean b L := by
   simp only [fejerMean, Pi.add_apply, smul_add, Finset.sum_add_distrib]
+
 /-- Real scalar homogeneity of `fejerMean`. -/
 theorem fejerMean_smul (r : ℝ) (a : ℕ → E) (L : ℕ) :
     fejerMean (r • a) L = r • fejerMean a L := by
@@ -196,20 +211,25 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Negation commutes with `cesaroMean`. -/
 theorem cesaroMean_neg (a : ℕ → E) (L : ℕ) : cesaroMean (-a) L = -cesaroMean a L := by
   simp only [cesaroMean, Pi.neg_apply, Finset.sum_neg_distrib, smul_neg]
+
 /-- Subtraction commutes with `cesaroMean`. -/
 theorem cesaroMean_sub (a b : ℕ → E) (L : ℕ) :
     cesaroMean (a - b) L = cesaroMean a L - cesaroMean b L := by
   rw [sub_eq_add_neg, cesaroMean_add, cesaroMean_neg, ← sub_eq_add_neg]
+
 /-- Negation commutes with `rieszMean`. -/
 theorem rieszMean_neg (a : ℕ → E) (L : ℕ) : rieszMean (-a) L = -rieszMean a L := by
   simp only [rieszMean, Pi.neg_apply, smul_neg, Finset.sum_neg_distrib]
+
 /-- Subtraction commutes with `rieszMean`. -/
 theorem rieszMean_sub (a b : ℕ → E) (L : ℕ) :
     rieszMean (a - b) L = rieszMean a L - rieszMean b L := by
   rw [sub_eq_add_neg, rieszMean_add, rieszMean_neg, ← sub_eq_add_neg]
+
 /-- Negation commutes with `fejerMean`. -/
 theorem fejerMean_neg (a : ℕ → E) (L : ℕ) : fejerMean (-a) L = -fejerMean a L := by
   simp only [fejerMean, Pi.neg_apply, smul_neg, Finset.sum_neg_distrib]
+
 /-- Subtraction commutes with `fejerMean`. -/
 theorem fejerMean_sub (a b : ℕ → E) (L : ℕ) :
     fejerMean (a - b) L = fejerMean a L - fejerMean b L := by
@@ -222,14 +242,17 @@ section MeansScalar
 /-- Scalar multiplication formula for `cesaroMean` on `ℝ`. -/
 theorem cesaroMean_real_eq (a : ℕ → ℝ) (L : ℕ) :
     cesaroMean a L = (L : ℝ)⁻¹ * ∑ l ∈ Finset.Icc 1 L, a l := rfl
+
 /-- Complex multiplication formula for `cesaroMean` on `ℂ`. -/
 theorem cesaroMean_complex_eq (a : ℕ → ℂ) (L : ℕ) :
     cesaroMean a L = (L : ℂ)⁻¹ * ∑ l ∈ Finset.Icc 1 L, a l := by
   simp [cesaroMean, Complex.real_smul]
+
 /-- Complex multiplication formula for `rieszMean` on `ℂ`. -/
 theorem rieszMean_complex_eq (a : ℕ → ℂ) (L : ℕ) :
     rieszMean a L = (2 / (L : ℂ) ^ 2) * ∑ l ∈ Finset.Icc 1 L, (l : ℂ) * a l := by
   simp [rieszMean, Complex.real_smul]
+
 /-- Complex multiplication formula for `fejerMean` on `ℂ`. -/
 theorem fejerMean_complex_eq (a : ℕ → ℂ) (L : ℕ) :
     fejerMean a L =
@@ -286,12 +309,15 @@ section MeansWitnesses
 /-- Concrete witness on `ℝ`: `cesaroMean` of the constant sequence `1` equals `1` for `1 ≤ L`. -/
 theorem cesaroMean_const_one_eq_one {L : ℕ} (hL : 1 ≤ L) :
     cesaroMean (fun _ ↦ (1 : ℝ)) L = 1 := cesaroMean_const (1 : ℝ) hL
+
 /-- Concrete witness on `ℝ`: `rieszMean` of the constant sequence `1` at `L = 2` is `3 / 2`. -/
 theorem rieszMean_const_one_two : rieszMean (fun _ ↦ (1 : ℝ)) 2 = 3 / 2 := by
   rw [rieszMean_const (1 : ℝ) (by decide : 1 ≤ 2)]; norm_num
+
 /-- Concrete witness on `ℝ`: `fejerMean` of the constant sequence `1` at `L = 2` is `1 / 4`. -/
 theorem fejerMean_const_one_two : fejerMean (fun _ ↦ (1 : ℝ)) 2 = 1 / 4 := by
   rw [fejerMean_const (1 : ℝ) (by decide : 1 ≤ 2)]; norm_num
+
 /-- Non-vacuity witness on `ℝ`: `cesaroMean`, `rieszMean`, and `fejerMean` are all nonzero at
 `L = 2` for the constant sequence `1`. -/
 theorem exists_nontrivial_means_nonzero :

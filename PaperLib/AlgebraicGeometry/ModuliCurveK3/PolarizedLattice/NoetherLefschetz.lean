@@ -55,41 +55,51 @@ $\Delta_B(h, \beta) := B(h, \beta)^2 - B(h, h) B(\beta, \beta)$ of $\beta \in L$
 $h \in L$ under an $R$-bilinear form $B$. -/
 def noetherLefschetzDisc (B : LinearMap.BilinForm R L) (h β : L) : R :=
   B h β ^ 2 - B h h * B β β
+
 /-- Definitional expansion of the Noether–Lefschetz discriminant $\Delta_B(h, \beta)$. -/
 theorem noetherLefschetzDisc_def (B : LinearMap.BilinForm R L) (h β : L) :
     B.noetherLefschetzDisc h β = B h β ^ 2 - B h h * B β β := rfl
+
 /-- The Noether–Lefschetz discriminant vanishes when the right argument is `0`. -/
 @[simp, grind =] theorem noetherLefschetzDisc_zero_right (B : LinearMap.BilinForm R L) (h : L) :
     B.noetherLefschetzDisc h 0 = 0 := by simp [noetherLefschetzDisc_def]
+
 /-- The Noether–Lefschetz discriminant vanishes when the left argument is `0`. -/
 @[simp, grind =] theorem noetherLefschetzDisc_zero_left (B : LinearMap.BilinForm R L) (β : L) :
     B.noetherLefschetzDisc 0 β = 0 := by simp [noetherLefschetzDisc_def]
+
 /-- The Noether–Lefschetz discriminant of any class `h` relative to itself is `0`. -/
 @[simp, grind =] theorem noetherLefschetzDisc_self (B : LinearMap.BilinForm R L) (h : L) :
     B.noetherLefschetzDisc h h = 0 := by rw [noetherLefschetzDisc_def]; ring
+
 /-- The Noether–Lefschetz discriminant is invariant under negating the right argument. -/
 @[simp, grind =] theorem noetherLefschetzDisc_neg_right (B : LinearMap.BilinForm R L) (h β : L) :
     B.noetherLefschetzDisc h (-β) = B.noetherLefschetzDisc h β := by
   simp only [noetherLefschetzDisc_def, map_neg, LinearMap.neg_apply]; ring
+
 /-- The Noether–Lefschetz discriminant is invariant under negating the left argument. -/
 @[simp, grind =] theorem noetherLefschetzDisc_neg_left (B : LinearMap.BilinForm R L) (h β : L) :
     B.noetherLefschetzDisc (-h) β = B.noetherLefschetzDisc h β := by
   simp only [noetherLefschetzDisc_def, map_neg, LinearMap.neg_apply]; ring
+
 /-- Scaling the right argument by `c` scales the Noether–Lefschetz discriminant by `c ^ 2`. -/
 @[simp, grind =] theorem noetherLefschetzDisc_smul_right (B : LinearMap.BilinForm R L)
     (c : R) (h β : L) :
     B.noetherLefschetzDisc h (c • β) = c ^ 2 * B.noetherLefschetzDisc h β := by
   simp only [noetherLefschetzDisc_def, map_smul, LinearMap.smul_apply, smul_eq_mul]; ring
+
 /-- Scaling the left argument by `c` scales the Noether–Lefschetz discriminant by `c ^ 2`. -/
 @[simp, grind =] theorem noetherLefschetzDisc_smul_left (B : LinearMap.BilinForm R L)
     (c : R) (h β : L) :
     B.noetherLefschetzDisc (c • h) β = c ^ 2 * B.noetherLefschetzDisc h β := by
   simp only [noetherLefschetzDisc_def, map_smul, LinearMap.smul_apply, smul_eq_mul]; ring
+
 /-- The Noether–Lefschetz discriminant is invariant under transporting `B` along `e`. -/
 @[simp, grind =] theorem noetherLefschetzDisc_congr {L' : Type*} [AddCommGroup L'] [Module R L']
     (e : L ≃ₗ[R] L') (B : LinearMap.BilinForm R L) (h β : L) :
     (B.congr e).noetherLefschetzDisc (e h) (e β) = B.noetherLefschetzDisc h β := by
   simp [noetherLefschetzDisc_def]
+
 /-- For symmetric `B`, $\Delta_B(h, \beta) = \Delta_B(\beta, h)$. -/
 theorem IsSymm.noetherLefschetzDisc_comm {B : LinearMap.BilinForm R L} (hB : B.IsSymm)
     (h β : L) : B.noetherLefschetzDisc h β = B.noetherLefschetzDisc β h := by
@@ -196,22 +206,26 @@ theorem noetherLefschetzDisc_of_two_mul (B : LinearMap.BilinForm ℤ L) {h β : 
     (hh : B h h = 2 * d) (hβ : B β β = 2 * k) :
     B.noetherLefschetzDisc h β = B h β ^ 2 - 4 * d * k := by
   rw [noetherLefschetzDisc_def, hh, hβ]; ring
+
 /-- **Modulo-$4 d$ quadratic-residue congruence**: if $B(h, h) = 2 d$ and $B(\beta, \beta) = 2 k$,
 then $\Delta_B(h, \beta) \equiv B(h, \beta)^2 \pmod{4 d}$. -/
 theorem noetherLefschetzDisc_modEq_sq (B : LinearMap.BilinForm ℤ L) {h β : L} {d k : ℤ}
     (hh : B h h = 2 * d) (hβ : B β β = 2 * k) :
     B.noetherLefschetzDisc h β ≡ B h β ^ 2 [ZMOD 4 * d] := by
   rw [B.noetherLefschetzDisc_of_two_mul hh hβ, Int.modEq_iff_dvd]; exact ⟨k, by ring⟩
+
 /-- For any nodal $(-2)$-root $\delta \in L$ and $B(h, h) = 2 d$,
 $\Delta_B(h, \delta) = B(h, \delta)^2 + 4 d$. -/
 theorem noetherLefschetzDisc_of_isNodalRoot (B : LinearMap.BilinForm ℤ L) {h δ : L} {d : ℤ}
     (hh : B h h = 2 * d) (hδ : B.IsNodalRoot δ) :
     B.noetherLefschetzDisc h δ = B h δ ^ 2 + 4 * d := by
   rw [noetherLefschetzDisc_def, hh, hδ.apply_self]; ring
+
 /-- For any isotropic class $e \in L$ ($B(e, e) = 0$), $\Delta_B(h, e) = B(h, e)^2$. -/
 theorem noetherLefschetzDisc_of_isotropic (B : LinearMap.BilinForm ℤ L) {h e : L}
     (he : B e e = 0) : B.noetherLefschetzDisc h e = B h e ^ 2 := by
   rw [noetherLefschetzDisc_def, he, mul_zero, sub_zero]
+
 /-- On the model rank-`2` form `polarizedRankTwoForm d`, $\Delta((1, 0), u) = 4 d\, u_2^2$. -/
 @[simp, grind =] theorem noetherLefschetzDisc_polarizedRankTwoForm (d : ℤ) (u : ℤ × ℤ) :
     (polarizedRankTwoForm d).noetherLefschetzDisc (1, 0) u = 4 * d * u.2 ^ 2 := by
@@ -253,15 +267,18 @@ period domain `PeriodDomain.Point hℂ 2 Qint htype`, defined by $\iota_{\mathbb
 def noetherLefschetzLocus (hℂ : IsBaseChange ℂ ιℂ) (Qint : LinearMap.BilinForm ℤ V)
     (htype : HodgeType) (v : V) : Set (PeriodDomain.Point hℂ 2 Qint htype) :=
   {D | ιℂ v ∈ D.hs.F 1}
+
 /-- Definitional set-builder description of `noetherLefschetzLocus hℂ Qint htype v`. -/
 theorem noetherLefschetzLocus_def (hℂ : IsBaseChange ℂ ιℂ) (Qint : LinearMap.BilinForm ℤ V)
     (htype : HodgeType) (v : V) :
     noetherLefschetzLocus hℂ Qint htype v = {D | ιℂ v ∈ D.hs.F 1} := rfl
+
 /-- Membership in `noetherLefschetzLocus hℂ Qint htype v` is equivalent to `ιℂ v ∈ D.hs.F 1`. -/
 @[simp, grind =] theorem mem_noetherLefschetzLocus_iff {hℂ : IsBaseChange ℂ ιℂ}
     {Qint : LinearMap.BilinForm ℤ V} {htype : HodgeType} {v : V}
     {D : PeriodDomain.Point hℂ 2 Qint htype} :
     D ∈ noetherLefschetzLocus hℂ Qint htype v ↔ ιℂ v ∈ D.hs.F 1 := Iff.rfl
+
 /-- **Hodge $(1, 1)$-type criterion**: $D \in \mathrm{NL}(v) \iff \iota_{\mathbb{C}}(v) \in
 H^{1,1}(D)$ (`D.hs.piece 1`). -/
 theorem mem_noetherLefschetzLocus_iff_mem_piece {hℂ : IsBaseChange ℂ ιℂ}
@@ -271,15 +288,18 @@ theorem mem_noetherLefschetzLocus_iff_mem_piece {hℂ : IsBaseChange ℂ ιℂ}
   rw [mem_noetherLefschetzLocus_iff,
     D.hs.mem_piece_iff_of_conj_eq 1 (latticeConjugation_toEquiv_ι hℂ v),
     show (2 : ℤ) - 1 = 1 by ring, and_self]
+
 /-- The Noether–Lefschetz locus of `0` is the entire period domain `Set.univ`. -/
 @[simp, grind =] theorem noetherLefschetzLocus_zero (hℂ : IsBaseChange ℂ ιℂ)
     (Qint : LinearMap.BilinForm ℤ V) (htype : HodgeType) :
     noetherLefschetzLocus hℂ Qint htype 0 = Set.univ := by ext D; simp
+
 /-- Negating the integral class `v` leaves `noetherLefschetzLocus` unchanged. -/
 @[simp, grind =] theorem noetherLefschetzLocus_neg (hℂ : IsBaseChange ℂ ιℂ)
     (Qint : LinearMap.BilinForm ℤ V) (htype : HodgeType) (v : V) :
     noetherLefschetzLocus hℂ Qint htype (-v) = noetherLefschetzLocus hℂ Qint htype v := by
   ext D; simp
+
 /-- Linear-combination closure: $D \in \mathrm{NL}(v) \cap \mathrm{NL}(w) \implies
 D \in \mathrm{NL}(a \cdot v + b \cdot w)$. -/
 theorem mem_noetherLefschetzLocus_linear_combination {hℂ : IsBaseChange ℂ ιℂ}
@@ -318,16 +338,19 @@ section WeightTwoPeriodWitnesses
 concrete weight-$2$ tensor-square Hodge witness. -/
 abbrev WeightTwoTensorLattice : Type :=
   StandardWeightOne.Lattice (Fin 1) ⊗[ℤ] StandardWeightOne.Lattice (Fin 1)
+
 /-- `WeightTwoTensorLattice` is free over `ℤ`. -/
 noncomputable scoped instance instFreeWeightTwoTensorLattice :
     Module.Free ℤ WeightTwoTensorLattice :=
   Module.Free.of_basis ((Pi.basisFun ℤ (Fin 1 ⊕ Fin 1)).tensorProduct
     (Pi.basisFun ℤ (Fin 1 ⊕ Fin 1)))
+
 /-- `WeightTwoTensorLattice` is finitely generated over `ℤ`. -/
 noncomputable scoped instance instFiniteWeightTwoTensorLattice :
     Module.Finite ℤ WeightTwoTensorLattice :=
   Module.Finite.of_basis ((Pi.basisFun ℤ (Fin 1 ⊕ Fin 1)).tensorProduct
     (Pi.basisFun ℤ (Fin 1 ⊕ Fin 1)))
+
 /-- `WeightTwoTensorLattice` is a nontrivial carrier. -/
 scoped instance instNontrivialWeightTwoTensorLattice : Nontrivial WeightTwoTensorLattice :=
   let b := (Pi.basisFun ℤ (Fin 1 ⊕ Fin 1)).tensorProduct (Pi.basisFun ℤ (Fin 1 ⊕ Fin 1))
@@ -342,10 +365,12 @@ noncomputable def weightTwoTensorHS :
         (StandardWeightOne.isBaseChange_latticeToComplex (Fin 1))) 2 :=
   (StandardWeightOne.hodgeStructure (Fin 1)).tensorProduct
     (StandardWeightOne.hodgeStructure (Fin 1))
+
 /-- Symmetric integral bilinear form on `WeightTwoTensorLattice` given by the tensor square of
 `StandardWeightOne.riemannForm (Fin 1)`. -/
 noncomputable def weightTwoTensorForm : LinearMap.BilinForm ℤ WeightTwoTensorLattice :=
   (StandardWeightOne.riemannForm (Fin 1)).tmul (StandardWeightOne.riemannForm (Fin 1))
+
 /-- Concrete weight-`2` period-domain point on `WeightTwoTensorLattice` polarized by
 `weightTwoTensorForm`. -/
 noncomputable def weightTwoTensorPoint :
@@ -363,9 +388,12 @@ noncomputable def weightTwoTensorPoint :
   hodge_numbers p := by rw [HodgeStructureOn.hodgeType_h]
 
 private abbrev stdBasisInl : StandardWeightOne.Lattice (Fin 1) := Sum.elim (fun _ ↦ 1) (fun _ ↦ 0)
+
 private abbrev stdBasisInr : StandardWeightOne.Lattice (Fin 1) := Sum.elim (fun _ ↦ 0) (fun _ ↦ 1)
+
 private noncomputable def stdZPlus : StandardWeightOne.ComplexSpace (Fin 1) :=
   Sum.elim (fun _ ↦ 1) (fun _ ↦ -Complex.I)
+
 private noncomputable def stdZMinus : StandardWeightOne.ComplexSpace (Fin 1) :=
   Sum.elim (fun _ ↦ 1) (fun _ ↦ Complex.I)
 
@@ -398,6 +426,7 @@ private lemma stdZMinus_eq :
 def weightTwoAlgebraicCycleVec : WeightTwoTensorLattice :=
   Sum.elim (fun _ ↦ 1) (fun _ ↦ 0) ⊗ₜ[ℤ] Sum.elim (fun _ ↦ 1) (fun _ ↦ 0) +
     Sum.elim (fun _ ↦ 0) (fun _ ↦ 1) ⊗ₜ[ℤ] Sum.elim (fun _ ↦ 0) (fun _ ↦ 1)
+
 /-- Nonzero transcendental integral lattice vector $e_0 \otimes e_0 - e_1 \otimes e_1$ in
 `WeightTwoTensorLattice`. -/
 def weightTwoTranscendentalVec : WeightTwoTensorLattice :=

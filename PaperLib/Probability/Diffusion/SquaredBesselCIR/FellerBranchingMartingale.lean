@@ -156,7 +156,9 @@ private lemma hasDerivAt_piecewise_nonneg {f g f' g' : ℝ → ℝ}
       (by filter_upwards [Ioi_mem_nhds hx] with y hy; simp [hy.le])
 
 private def smoothFloor (x : ℝ) : ℝ := if 0 ≤ x then x else x / Real.sqrt (1 + x ^ 2)
+
 private def smoothFloor' (x : ℝ) : ℝ := if 0 ≤ x then 1 else 1 / Real.sqrt (1 + x ^ 2) ^ 3
+
 private def smoothFloor'' (x : ℝ) : ℝ := if 0 ≤ x then 0 else -3 * x / Real.sqrt (1 + x ^ 2) ^ 5
 
 private lemma one_le_sqrt_sq (x : ℝ) : 1 ≤ Real.sqrt (1 + x ^ 2) :=

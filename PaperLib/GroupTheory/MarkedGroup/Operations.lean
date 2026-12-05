@@ -83,6 +83,7 @@ theorem equivSigma_def :
 /-- Applying `SigmaMarkedGroup.equivSigma` to `x` gives the dependent pair `⟨x.arity, x.marked⟩`. -/
 @[simp, grind =]
 theorem equivSigma_apply (x : SigmaMarkedGroup) : x.equivSigma = ⟨x.arity, x.marked⟩ := by rfl
+
 /-- Applying `SigmaMarkedGroup.equivSigma.symm` to `p` gives `⟨p.1, p.2⟩`. -/
 @[simp, grind =]
 theorem equivSigma_symm_apply (p : (n : ℕ) × MarkedGroup n) :
@@ -96,6 +97,7 @@ def QuotientLe (x y : SigmaMarkedGroup) : Prop :=
 /-- Definitional unfolding of `SigmaMarkedGroup.QuotientLe`. -/
 theorem quotientLe_def (x y : SigmaMarkedGroup) :
     QuotientLe x y = (∃ h : x.arity = y.arity, h ▸ x.marked ≤ y.marked) := by rfl
+
 /-- Simp unfolding of `SigmaMarkedGroup.QuotientLe`. -/
 @[simp, grind =]
 theorem quotientLe_iff {x y : SigmaMarkedGroup} :
@@ -146,6 +148,7 @@ instance instPartialOrder : PartialOrder SigmaMarkedGroup where
 
 /-- Definitional bridge `x ≤ y ↔ SigmaMarkedGroup.QuotientLe x y`. -/
 theorem le_def {x y : SigmaMarkedGroup} : x ≤ y ↔ QuotientLe x y := by rfl
+
 /-- At equal arity `n`, `⟨n, G⟩ ≤ ⟨n, H⟩` in `SigmaMarkedGroup` iff `G ≤ H`. -/
 @[simp, grind =]
 theorem mk_le_mk_iff {n : ℕ} {G H : MarkedGroup n} :
@@ -163,6 +166,7 @@ theorem ofMarkedGroupOrderEmbedding_def (n : ℕ) :
     ofMarkedGroupOrderEmbedding n =
       ⟨⟨fun G ↦ ⟨n, G⟩, fun _ _ h ↦ eq_of_heq (SigmaMarkedGroup.ext_iff.mp h).2⟩,
         quotientLe_mk_iff⟩ := by rfl
+
 /-- Evaluating `SigmaMarkedGroup.ofMarkedGroupOrderEmbedding n` at `G` yields `⟨n, G⟩`. -/
 @[simp, grind =]
 theorem ofMarkedGroupOrderEmbedding_apply (n : ℕ) (G : MarkedGroup n) :
@@ -201,10 +205,12 @@ def resSigmaMarkedGroup (C : ∀ n : ℕ, Set (MarkedGroup n)) (x : SigmaMarkedG
 /-- Definitional unfolding of `SigmaMarkedGroup.resSigmaMarkedGroup`. -/
 theorem resSigmaMarkedGroup_def (C : ∀ n : ℕ, Set (MarkedGroup n)) (x : SigmaMarkedGroup) :
     resSigmaMarkedGroup C x = ⟨x.arity, MarkedGroup.resMarkedGroup (C x.arity) x.marked⟩ := by rfl
+
 /-- `SigmaMarkedGroup.resSigmaMarkedGroup C` preserves the generating arity of `x`. -/
 @[simp, grind =]
 theorem resSigmaMarkedGroup_arity (C : ∀ n : ℕ, Set (MarkedGroup n)) (x : SigmaMarkedGroup) :
     (resSigmaMarkedGroup C x).arity = x.arity := by rfl
+
 /-- The marked component of `resSigmaMarkedGroup C x` is `resMarkedGroup (C x.arity) x.marked`. -/
 @[simp, grind =]
 theorem resSigmaMarkedGroup_marked (C : ∀ n : ℕ, Set (MarkedGroup n)) (x : SigmaMarkedGroup) :
@@ -278,9 +284,11 @@ theorem projRight_def (k m : ℕ) :
 /-- Definitional unfolding of `FreeGroup.blockInl`. -/
 theorem blockInl_def (k m : ℕ) :
     blockInl k m = FreeGroup.lift fun i ↦ FreeGroup.of (finSumFinEquiv (Sum.inl i)) := by rfl
+
 /-- Definitional unfolding of `FreeGroup.blockInr`. -/
 theorem blockInr_def (k m : ℕ) :
     blockInr k m = FreeGroup.lift fun j ↦ FreeGroup.of (finSumFinEquiv (Sum.inr j)) := by rfl
+
 /-- Left block projection `projLeft k m` preserves left-block generators `Fin.castAdd m i`. -/
 @[simp, grind =]
 theorem projLeft_of_castAdd (k m : ℕ) (i : Fin k) :
@@ -397,6 +405,7 @@ def directProd (G : MarkedGroup k) (H : MarkedGroup m) : MarkedGroup (k + m) :=
 theorem ker_directProd (G : MarkedGroup k) (H : MarkedGroup m) :
     (directProd G H).ker =
       G.ker.comap (FreeGroup.projLeft k m) ⊓ H.ker.comap (FreeGroup.projRight k m) := by rfl
+
 /-- `w ∈ (directProd G H).ker` holds iff its block projections lie in `G.ker` and `H.ker`. -/
 @[simp, grind =]
 theorem mem_ker_directProd_iff {G : MarkedGroup k} {H : MarkedGroup m}
@@ -462,12 +471,14 @@ theorem directProdCarrierEquiv_apply_mk (G : MarkedGroup k) (H : MarkedGroup m)
     directProdCarrierEquiv G H (QuotientGroup.mk w) =
       (QuotientGroup.mk (FreeGroup.projLeft k m w),
         QuotientGroup.mk (FreeGroup.projRight k m w)) := by rfl
+
 /-- `(directProdCarrierEquiv).symm` sends `(mk u, mk v)` to `mk (blockInl u * blockInr v)`. -/
 @[simp, grind =]
 theorem directProdCarrierEquiv_symm_apply_mk (G : MarkedGroup k) (H : MarkedGroup m)
     (u : FreeGroup (Fin k)) (v : FreeGroup (Fin m)) :
     (directProdCarrierEquiv G H).symm (QuotientGroup.mk u, QuotientGroup.mk v) =
       QuotientGroup.mk (FreeGroup.blockInl k m u * FreeGroup.blockInr k m v) := by rfl
+
 /-- `directProdCarrierEquiv` maps left-block generators `Fin.castAdd m i` to `(G.gen i, 1)`. -/
 @[simp, grind =]
 theorem directProdCarrierEquiv_gen_castAdd (G : MarkedGroup k) (H : MarkedGroup m) (i : Fin k) :
@@ -689,6 +700,7 @@ theorem shiftPermHom_def (j : ℕ) :
     shiftPermHom j =
       FreeGroup.lift fun i : Fin 2 ↦
         if i = 0 then Equiv.swap 0 ((j : ℤ) + 1) else Equiv.addRight 1 := by rfl
+
 /-- `shiftPermHom j` sends `FreeGroup.of 0` to `Equiv.swap 0 ((j : ℤ) + 1)`. -/
 @[simp, grind =]
 theorem shiftPermHom_of_zero (j : ℕ) :
@@ -754,6 +766,7 @@ def shiftTailSubgroup (m : ℕ) : Subgroup (FreeGroup (Fin 2)) :=
 /-- Definitional unfolding of `LimitGroup.MarkedGroup.shiftTailSubgroup`. -/
 theorem shiftTailSubgroup_def (m : ℕ) :
     shiftTailSubgroup m = ⨅ j ≥ m, (shiftPermHom j).ker := by rfl
+
 /-- A word `w` lies in `shiftTailSubgroup m` iff `shiftPermHom j w = 1` for all `j ≥ m`. -/
 @[simp, grind =]
 theorem mem_shiftTailSubgroup_iff {m : ℕ} {w : FreeGroup (Fin 2)} :
@@ -789,6 +802,7 @@ def shiftLimitMarkedGroup : MarkedGroup 2 :=
 /-- Definitional unfolding of `LimitGroup.MarkedGroup.shiftLimitMarkedGroup`. -/
 theorem shiftLimitMarkedGroup_def :
     shiftLimitMarkedGroup = ⟨⨆ m : ℕ, shiftTailSubgroup m⟩ := by rfl
+
 /-- The relator kernel of `shiftLimitMarkedGroup` is `⨆ m : ℕ, shiftTailSubgroup m`. -/
 @[simp, grind =]
 theorem ker_shiftLimitMarkedGroup :

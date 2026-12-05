@@ -89,31 +89,42 @@ variable {K : Type*} [Field K]
 
 /-- A rational function `f : RatFunc K` is **proper** (regular at infinity) if `f.intDegree ≤ 0`. -/
 def IsProper (f : RatFunc K) : Prop := f.intDegree ≤ 0
+
 theorem isProper_def (f : RatFunc K) : IsProper f ↔ f.intDegree ≤ 0 := by
   unfold IsProper; exact Iff.rfl
+
 /-- Degree characterization of `PaperLib.RatFunc.IsProper`. -/
 theorem isProper_iff_intDegree_le_zero (f : RatFunc K) : IsProper f ↔ f.intDegree ≤ 0 :=
   isProper_def f
 
 /-- A rational function `f : RatFunc K` is **strictly proper** if `f = 0` or `f.intDegree < 0`. -/
 def IsStrictlyProper (f : RatFunc K) : Prop := f = 0 ∨ f.intDegree < 0
+
 theorem isStrictlyProper_def (f : RatFunc K) :
     IsStrictlyProper f ↔ f = 0 ∨ f.intDegree < 0 := by
   unfold IsStrictlyProper; exact Iff.rfl
+
 theorem IsStrictlyProper.isProper {f : RatFunc K} (hf : IsStrictlyProper f) : IsProper f := by
   rw [isStrictlyProper_def] at hf; rw [isProper_def]
   exact hf.elim (fun h ↦ by simp [h]) le_of_lt
+
 @[simp] theorem isProper_zero : IsProper (0 : RatFunc K) := by simp [isProper_def]
+
 /-- Constant `1` is a proper rational function. -/
 @[simp] theorem isProper_one : IsProper (1 : RatFunc K) := by simp [isProper_def]
+
 @[simp] theorem isProper_C (c : K) : IsProper (C c) := by simp [isProper_def]
+
 @[simp] theorem isStrictlyProper_zero : IsStrictlyProper (0 : RatFunc K) :=
   (isStrictlyProper_def _).mpr (Or.inl rfl)
+
 /-- `X⁻¹` is strictly proper. -/
 @[simp] theorem isStrictlyProper_X_inv : IsStrictlyProper (X⁻¹ : RatFunc K) :=
   (isStrictlyProper_def _).mpr (Or.inr (by simp))
+
 /-- Indeterminate `X` is not proper. -/
 @[simp] theorem not_isProper_X : ¬ IsProper (X : RatFunc K) := by simp [isProper_def]
+
 /-- Constant `1` is proper but not strictly proper. -/
 @[simp] theorem not_isStrictlyProper_one : ¬ IsStrictlyProper (1 : RatFunc K) := by
   simp [isStrictlyProper_def]
@@ -121,19 +132,25 @@ theorem IsStrictlyProper.isProper {f : RatFunc K} (hf : IsStrictlyProper f) : Is
 variable (K) in
 /-- The `K`-algebra involution of `RatFunc K` sending `X` to `X⁻¹`. -/
 noncomputable def involutionInfty : RatFunc K ≃ₐ[K] RatFunc K := branchPointAut K (Equiv.swap 0 2)
+
 theorem involutionInfty_def : involutionInfty K = branchPointAut K (Equiv.swap 0 2) := by
   unfold involutionInfty; rfl
+
 @[simp, grind =] theorem involutionInfty_X : involutionInfty K X = X⁻¹ := by
   rw [involutionInfty_def, branchPointAut_swap_zero_two_X]
+
 @[simp, grind =] theorem involutionInfty_C (c : K) : involutionInfty K (C c) = C c :=
   algebraMap_eq_C (K := K) ▸ AlgEquiv.commutes (involutionInfty K) c
+
 @[simp, grind =] theorem involutionInfty_involutionInfty (f : RatFunc K) :
     involutionInfty K (involutionInfty K f) = f := by
   rw [involutionInfty_def]
   exact DFunLike.congr_fun (show branchPointAut K (Equiv.swap 0 2) *
     branchPointAut K (Equiv.swap 0 2) = 1 by rw [← map_mul, Equiv.swap_mul_self, map_one]) f
+
 @[simp] theorem involutionInfty_symm : (involutionInfty K).symm = involutionInfty K :=
   AlgEquiv.ext fun f ↦ (involutionInfty K).injective (by simp)
+
 @[grind =] theorem involutionInfty_X_inv : involutionInfty K (X⁻¹) = X := by
   rw [map_inv₀, involutionInfty_X, inv_inv]
 
@@ -150,40 +167,54 @@ noncomputable def toLaurentAtInfty : RatFunc K →ₐ[K] LaurentSeries K where
     change algebraMap _ _ (involutionInfty K (algebraMap K _ c)) = algebraMap K _ c
     rw [algebraMap_eq_C, involutionInfty_C, algebraMap_ratFunc_laurent_C]
     exact (HahnSeries.ofPowerSeries_C (Γ := ℤ) c).symm
+
 theorem toLaurentAtInfty_def (f : RatFunc K) :
     toLaurentAtInfty K f = algebraMap (RatFunc K) (LaurentSeries K) (involutionInfty K f) := by
   unfold toLaurentAtInfty; rfl
+
 theorem toLaurentAtInfty_injective : Function.Injective (toLaurentAtInfty K) := by
   intro f g h
   rw [toLaurentAtInfty_def, toLaurentAtInfty_def] at h
   exact (involutionInfty K).injective ((algebraMap (RatFunc K) (LaurentSeries K)).injective h)
+
 @[simp, grind =] theorem toLaurentAtInfty_X :
     toLaurentAtInfty K X = HahnSeries.single (-1 : ℤ) (1 : K) := by
   rw [toLaurentAtInfty_def, involutionInfty_X, map_inv₀]
   change ((X : RatFunc K) : LaurentSeries K)⁻¹ = _; rw [coe_X, HahnSeries.inv_single, inv_one]
+
 @[grind =] theorem toLaurentAtInfty_X_inv :
     toLaurentAtInfty K (X⁻¹) = HahnSeries.single (1 : ℤ) (1 : K) :=
   (toLaurentAtInfty_def _).trans (by rw [involutionInfty_X_inv]; exact coe_X)
+
 @[simp, grind =] theorem toLaurentAtInfty_C (c : K) : toLaurentAtInfty K (C c) = HahnSeries.C c :=
   by rw [toLaurentAtInfty_def, involutionInfty_C, algebraMap_ratFunc_laurent_C]
 
 /-- Evaluation at infinity, defined as `(toLaurentAtInfty K f).coeff 0`. -/
 noncomputable def evalAtInfty (f : RatFunc K) : K := (toLaurentAtInfty K f).coeff 0
+
 theorem evalAtInfty_def (f : RatFunc K) : evalAtInfty f = (toLaurentAtInfty K f).coeff 0 := by
   unfold evalAtInfty; rfl
+
 @[simp, grind =] theorem evalAtInfty_zero : evalAtInfty (0 : RatFunc K) = 0 := by
   simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_one : evalAtInfty (1 : RatFunc K) = 1 := by
   simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_C (c : K) : evalAtInfty (C c) = c := by simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_X_inv : evalAtInfty (X⁻¹ : RatFunc K) = 0 := by
   simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_add (f g : RatFunc K) :
     evalAtInfty (f + g) = evalAtInfty f + evalAtInfty g := by simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_neg (f : RatFunc K) : evalAtInfty (-f) = -evalAtInfty f := by
   simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_sub (f g : RatFunc K) :
     evalAtInfty (f - g) = evalAtInfty f - evalAtInfty g := by simp [evalAtInfty_def]
+
 @[simp, grind =] theorem evalAtInfty_smul (c : K) (f : RatFunc K) :
     evalAtInfty (c • f) = c * evalAtInfty f := by
   rw [evalAtInfty_def, smul_eq_C_mul, map_mul, toLaurentAtInfty_C, HahnSeries.C_mul_eq_smul,
@@ -299,10 +330,13 @@ theorem IsProper.add {f g : RatFunc K} (hf : IsProper f) (hg : IsProper g) :
   by_cases h0 : f + g = 0
   · simp [h0]
   · rw [isProper_def] at hf hg ⊢; exact (intDegree_add_le h0).trans (max_le hf hg)
+
 theorem IsProper.neg {f : RatFunc K} (hf : IsProper f) : IsProper (-f) := by
   simpa [isProper_def] using hf
+
 theorem IsProper.sub {f g : RatFunc K} (hf : IsProper f) (hg : IsProper g) : IsProper (f - g) :=
   sub_eq_add_neg f g ▸ hf.add hg.neg
+
 theorem IsProper.mul {f g : RatFunc K} (hf : IsProper f) (hg : IsProper g) :
     IsProper (f * g) := by
   by_cases hf0 : f = 0
@@ -310,6 +344,7 @@ theorem IsProper.mul {f g : RatFunc K} (hf : IsProper f) (hg : IsProper g) :
   · by_cases hg0 : g = 0
     · simp [hg0]
     · rw [isProper_def] at hf hg ⊢; rw [intDegree_mul hf0 hg0]; exact add_nonpos hf hg
+
 theorem IsProper.smul (c : K) {f : RatFunc K} (hf : IsProper f) : IsProper (c • f) :=
   smul_eq_C_mul c f ▸ (isProper_C c).mul hf
 
@@ -329,14 +364,17 @@ theorem evalAtInfty_mul {f g : RatFunc K} (hf : IsProper f) (hg : IsProper g) :
 theorem IsProper.sub_C_evalAtInfty {f : RatFunc K} (hf : IsProper f) :
     IsStrictlyProper (f - C (evalAtInfty f)) :=
   (isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero _).mpr ⟨hf.sub (isProper_C _), by simp⟩
+
 theorem IsStrictlyProper.add {f g : RatFunc K} (hf : IsStrictlyProper f)
     (hg : IsStrictlyProper g) : IsStrictlyProper (f + g) := by
   rw [isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero] at hf hg ⊢
   exact ⟨hf.1.add hg.1, by simp [hf.2, hg.2]⟩
+
 theorem IsProper.mul_strictlyProper {f g : RatFunc K} (hf : IsProper f)
     (hg : IsStrictlyProper g) : IsStrictlyProper (f * g) := by
   rw [isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero] at hg ⊢
   exact ⟨hf.mul hg.1, by rw [evalAtInfty_mul hf hg.1, hg.2, mul_zero]⟩
+
 theorem IsStrictlyProper.mul_proper {f g : RatFunc K} (hf : IsStrictlyProper f)
     (hg : IsProper g) : IsStrictlyProper (f * g) := mul_comm f g ▸ hg.mul_strictlyProper hf
 
@@ -349,12 +387,15 @@ noncomputable def properSubalgebra : Subalgebra K (RatFunc K) where
   add_mem' hf hg := hf.add hg
   zero_mem' := isProper_zero
   algebraMap_mem' c := algebraMap_eq_C (K := K) ▸ isProper_C c
+
 @[simp, grind =] theorem mem_properSubalgebra_iff (f : RatFunc K) :
     f ∈ properSubalgebra K ↔ IsProper f := by
   unfold properSubalgebra; exact Iff.rfl
+
 theorem isProper_sum {α : Type*} (s : Finset α) (f : α → RatFunc K)
     (hf : ∀ a ∈ s, IsProper (f a)) : IsProper (∑ a ∈ s, f a) :=
   (properSubalgebra K).sum_mem hf
+
 theorem isStrictlyProper_sum {α : Type*} (s : Finset α) (f : α → RatFunc K)
     (hf : ∀ a ∈ s, IsStrictlyProper (f a)) : IsStrictlyProper (∑ a ∈ s, f a) :=
   (isStrictlyProper_iff_isProper_and_evalAtInfty_eq_zero _).mpr
@@ -377,11 +418,13 @@ theorem isProper_mul {ι κ μ : Type*} [Fintype κ] {A : Matrix ι κ (RatFunc 
     (hB : ∀ k j, RatFunc.IsProper (B k j)) (i : ι) (j : μ) :
     RatFunc.IsProper ((A * B) i j) :=
   RatFunc.isProper_sum Finset.univ _ fun k _ ↦ (hA i k).mul (hB k j)
+
 theorem isStrictlyProper_mul_right {ι κ μ : Type*} [Fintype κ] {A : Matrix ι κ (RatFunc K)}
     {B : Matrix κ μ (RatFunc K)} (hA : ∀ i k, RatFunc.IsProper (A i k))
     (hB : ∀ k j, RatFunc.IsStrictlyProper (B k j)) (i : ι) (j : μ) :
     RatFunc.IsStrictlyProper ((A * B) i j) :=
   RatFunc.isStrictlyProper_sum Finset.univ _ fun k _ ↦ (hA i k).mul_strictlyProper (hB k j)
+
 theorem isStrictlyProper_mul_left {ι κ μ : Type*} [Fintype κ] {A : Matrix ι κ (RatFunc K)}
     {B : Matrix κ μ (RatFunc K)} (hA : ∀ i k, RatFunc.IsStrictlyProper (A i k))
     (hB : ∀ k j, RatFunc.IsProper (B k j)) (i : ι) (j : μ) :
@@ -756,12 +799,14 @@ noncomputable def isospectralReductionEval (A : Matrix ι ι R) (S : Set ι) [De
   A.submatrix Subtype.val Subtype.val + A.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι) *
     (ζ • 1 - A.submatrix Subtype.val Subtype.val)⁻¹ *
     A.submatrix (Subtype.val : ↥Sᶜ → ι) Subtype.val
+
 theorem isospectralReductionEval_def (A : Matrix ι ι R) (S : Set ι) [DecidablePred (· ∈ S)]
     (ζ : R) : isospectralReductionEval A S ζ = A.submatrix Subtype.val Subtype.val +
       A.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι) *
         (ζ • 1 - A.submatrix Subtype.val Subtype.val)⁻¹ *
       A.submatrix (Subtype.val : ↥Sᶜ → ι) Subtype.val := by
   unfold isospectralReductionEval; rfl
+
 @[grind =] theorem isospectralReductionEval_apply (A : Matrix ι ι R) (S : Set ι)
     [DecidablePred (· ∈ S)] (ζ : R) (i j : ↥S) :
     isospectralReductionEval A S ζ i j = A i.1 j.1 +
@@ -919,9 +964,11 @@ def nestedSubtypeEquiv {ι : Type*} {U S : Set ι} (hUS : U ⊆ S) :
   invFun y := ⟨⟨y.1, hUS y.2⟩, y.2⟩
   left_inv _ := by ext; rfl
   right_inv _ := by ext; rfl
+
 @[simp, grind =] theorem nestedSubtypeEquiv_apply_coe {ι : Type*} {U S : Set ι} (hUS : U ⊆ S)
     (x : ↥(Subtype.val ⁻¹' U : Set ↥S)) : (nestedSubtypeEquiv hUS x : ι) = x.1.1 := by
   unfold nestedSubtypeEquiv; rfl
+
 @[simp, grind =] theorem nestedSubtypeEquiv_symm_apply_coe {ι : Type*} {U S : Set ι} (hUS : U ⊆ S)
     (y : ↥U) : ((nestedSubtypeEquiv hUS).symm y : ↥S).1 = y.1 := by
   unfold nestedSubtypeEquiv; rfl
@@ -935,12 +982,14 @@ noncomputable def properKernelReduction (M : Matrix ι ι (RatFunc K)) (S : Set 
   M.submatrix Subtype.val Subtype.val + M.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι) *
     ((X : RatFunc K) • 1 - M.submatrix Subtype.val Subtype.val)⁻¹ *
     M.submatrix (Subtype.val : ↥Sᶜ → ι) Subtype.val
+
 theorem properKernelReduction_def (M : Matrix ι ι (RatFunc K)) (S : Set ι)
     [DecidablePred (· ∈ S)] : properKernelReduction M S = M.submatrix Subtype.val Subtype.val +
       M.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι) *
         ((X : RatFunc K) • 1 - M.submatrix Subtype.val Subtype.val)⁻¹ *
       M.submatrix (Subtype.val : ↥Sᶜ → ι) Subtype.val := by
   unfold properKernelReduction; rfl
+
 @[grind =] theorem properKernelReduction_apply (M : Matrix ι ι (RatFunc K)) (S : Set ι)
     [DecidablePred (· ∈ S)] (i j : ↥S) : properKernelReduction M S i j = M i.1 j.1 +
       (M.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι) *
@@ -955,12 +1004,14 @@ noncomputable def isospectralReduction (A : Matrix ι ι K) (S : Set ι) [Decida
     (A.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι)).map C *
       ((X : RatFunc K) • 1 - (A.submatrix Subtype.val Subtype.val).map C)⁻¹ *
       (A.submatrix (Subtype.val : ↥Sᶜ → ι) Subtype.val).map C
+
 theorem isospectralReduction_def (A : Matrix ι ι K) (S : Set ι) [DecidablePred (· ∈ S)] :
     isospectralReduction A S = (A.submatrix Subtype.val Subtype.val).map C +
       (A.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι)).map C *
         ((X : RatFunc K) • 1 - (A.submatrix Subtype.val Subtype.val).map C)⁻¹ *
       (A.submatrix (Subtype.val : ↥Sᶜ → ι) Subtype.val).map C := by
   unfold isospectralReduction; rfl
+
 @[grind =] theorem isospectralReduction_apply (A : Matrix ι ι K) (S : Set ι)
     [DecidablePred (· ∈ S)] (i j : ↥S) : isospectralReduction A S i j = C (A i.1 j.1) +
       ((A.submatrix Subtype.val (Subtype.val : ↥Sᶜ → ι)).map C * ((X : RatFunc K) • 1 -

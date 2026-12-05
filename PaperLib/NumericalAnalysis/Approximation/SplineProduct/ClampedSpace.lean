@@ -44,8 +44,10 @@ theorem isClampedGrid_iff (Ξ : KnotVector) :
       Ξ.mult (Fin.last Ξ.numIntervals) = Ξ.degree + 1 := Iff.rfl
 
 theorem IsClampedGrid.isAdmissible {Ξ : KnotVector} (h : Ξ.IsClampedGrid) : Ξ.IsAdmissible := h.1
+
 theorem IsClampedGrid.mult_zero {Ξ : KnotVector} (h : Ξ.IsClampedGrid) :
     Ξ.mult 0 = Ξ.degree + 1 := h.2.1
+
 theorem IsClampedGrid.mult_last {Ξ : KnotVector} (h : Ξ.IsClampedGrid) :
     Ξ.mult (Fin.last Ξ.numIntervals) = Ξ.degree + 1 := h.2.2
 

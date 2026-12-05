@@ -58,8 +58,11 @@ open scoped Topology
 namespace SimplexSpline
 
 private abbrev Pt := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev e0 : Pt := EuclideanSpace.single 0 1
+
 private noncomputable abbrev e1 : Pt := EuclideanSpace.single 1 1
+
 private noncomputable def paraPert (x : Pt) (ε : ℝ) : Pt := x + ε • e0 + (ε ^ 2) • e1
 
 /-! ### Planar signed area and triangle area -/
@@ -69,43 +72,59 @@ section SignedArea
 /-- Signed area $\frac{1}{2}\det(v - u, w - u)$ of the planar triangle $(u, v, w)$. -/
 noncomputable def signedArea (u v w : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ((v 0 - u 0) * (w 1 - u 1) - (v 1 - u 1) * (w 0 - u 0)) / 2
+
 /-- Definitional unfolding of `SimplexSpline.signedArea`. -/
 theorem signedArea_def (u v w : EuclideanSpace ℝ (Fin 2)) :
     signedArea u v w = ((v 0 - u 0) * (w 1 - u 1) - (v 1 - u 1) * (w 0 - u 0)) / 2 := rfl
+
 /-- Unsigned area $|\mathrm{signedArea}(u, v, w)|$ of the planar triangle $(u, v, w)$. -/
 noncomputable def triArea (u v w : EuclideanSpace ℝ (Fin 2)) : ℝ := |signedArea u v w|
+
 /-- Definitional unfolding of `SimplexSpline.triArea`. -/
 theorem triArea_def (u v w : EuclideanSpace ℝ (Fin 2)) : triArea u v w = |signedArea u v w| := rfl
+
 /-- Unsigned triangle area is nonnegative. -/
 theorem triArea_nonneg (u v w : EuclideanSpace ℝ (Fin 2)) : 0 ≤ triArea u v w := abs_nonneg _
+
 @[simp, grind =] theorem triArea_eq_zero_iff (u v w : EuclideanSpace ℝ (Fin 2)) :
     triArea u v w = 0 ↔ signedArea u v w = 0 := abs_eq_zero
+
 @[simp, grind =] theorem triArea_pos_iff (u v w : EuclideanSpace ℝ (Fin 2)) :
     0 < triArea u v w ↔ signedArea u v w ≠ 0 := abs_pos
+
 @[simp, grind =] theorem signedArea_self_left (u v : EuclideanSpace ℝ (Fin 2)) :
     signedArea u u v = 0 := by simp [signedArea_def]
+
 @[simp, grind =] theorem signedArea_self_right (u v : EuclideanSpace ℝ (Fin 2)) :
     signedArea u v v = 0 := by rw [signedArea_def]; ring
+
 @[simp, grind =] theorem signedArea_self_outer (u v : EuclideanSpace ℝ (Fin 2)) :
     signedArea u v u = 0 := by simp [signedArea_def]
+
 @[simp, grind =] theorem signedArea_add_right (u v w a : EuclideanSpace ℝ (Fin 2)) :
     signedArea (u + a) (v + a) (w + a) = signedArea u v w := by
   simp only [signedArea_def, PiLp.add_apply]; ring
+
 /-- Cyclic invariance of planar signed area. -/
 theorem signedArea_cycle (u v w : EuclideanSpace ℝ (Fin 2)) :
     signedArea v w u = signedArea u v w := by rw [signedArea_def, signedArea_def]; ring
+
 /-- Swapping the last two vertices negates planar signed area. -/
 theorem signedArea_swap (u v w : EuclideanSpace ℝ (Fin 2)) :
     signedArea u w v = -signedArea u v w := by rw [signedArea_def, signedArea_def]; ring
+
 /-- Swapping the first two vertices negates planar signed area. -/
 theorem signedArea_swap_left (u v w : EuclideanSpace ℝ (Fin 2)) :
     signedArea v u w = -signedArea u v w := by rw [signedArea_def, signedArea_def]; ring
+
 /-- Cyclic invariance of unsigned triangle area. -/
 theorem triArea_cycle (u v w : EuclideanSpace ℝ (Fin 2)) : triArea v w u = triArea u v w := by
   rw [triArea_def, triArea_def, signedArea_cycle]
+
 /-- Swapping the last two vertices preserves unsigned triangle area. -/
 theorem triArea_swap (u v w : EuclideanSpace ℝ (Fin 2)) : triArea u w v = triArea u v w := by
   rw [triArea_def, triArea_def, signedArea_swap, abs_neg]
+
 /-- Swapping the first two vertices preserves unsigned triangle area. -/
 theorem triArea_swap_left (u v w : EuclideanSpace ℝ (Fin 2)) : triArea v u w = triArea u v w := by
   rw [triArea_def, triArea_def, signedArea_swap_left, abs_neg]
@@ -142,6 +161,7 @@ theorem signedArea_affineMap (f : EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ] Euclide
     exact congrArg (fun q : Pt ↦ q i) h.symm
   rw [signedArea_def, signedArea_def, hsub v 0, hsub v 1, hsub w 0, hsub w 1, hcomp (v - u) 0,
     hcomp (v - u) 1, hcomp (w - u) 0, hcomp (w - u) 1, hdet]; simp only [PiLp.sub_apply]; ring
+
 /-- An affine self-map of $\mathbb{R}^2$ scales unsigned area by $|\det f_{\mathrm{lin}}|$. -/
 theorem triArea_affineMap (f : EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ] EuclideanSpace ℝ (Fin 2))
     (u v w : EuclideanSpace ℝ (Fin 2)) :
@@ -219,6 +239,7 @@ theorem triArea_eq_volume_real_convexHull (u v w : EuclideanSpace ℝ (Fin 2)) :
     Measure.addHaar_image_linearMap, hdet, hvol, ← ENNReal.ofReal_mul (abs_nonneg _),
     ENNReal.toReal_ofReal (mul_nonneg (abs_nonneg _) (by norm_num)),
     abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), triArea_def]; ring
+
 /-- For a planar triangle $T$, `triArea` of its vertices equals `volume.real T.closedInterior`. -/
 theorem triArea_eq_volume_real (T : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2))) :
     triArea (T.points 0) (T.points 1) (T.points 2) =
@@ -232,16 +253,19 @@ theorem triArea_eq_volume_real (T : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin
 theorem sum_signedArea_eq (u v w x : EuclideanSpace ℝ (Fin 2)) :
     signedArea x v w + signedArea u x w + signedArea u v x = signedArea u v w := by
   simp only [signedArea_def]; ring
+
 /-- Homogeneous Cramer identity in $\mathbb{R}^2$. -/
 theorem sum_signedArea_smul_eq (u v w x : EuclideanSpace ℝ (Fin 2)) :
     signedArea x v w • u + signedArea u x w • v + signedArea u v x • w =
       signedArea u v w • x := by ext i; fin_cases i <;> simp [signedArea_def] <;> ring
+
 /-- Barycentric signed-area weights sum to $1$ whenever $(u, v, w)$ is noncollinear. -/
 theorem sum_signedArea_div {u v w : EuclideanSpace ℝ (Fin 2)} (h : signedArea u v w ≠ 0)
     (x : EuclideanSpace ℝ (Fin 2)) :
     signedArea x v w / signedArea u v w + signedArea u x w / signedArea u v w +
       signedArea u v x / signedArea u v w = 1 := by
   rw [← add_div, ← add_div, sum_signedArea_eq, div_self h]
+
 /-- Barycentric signed-area representation (Cramer's rule in $\mathbb{R}^2$). -/
 theorem sum_signedArea_smul {u v w : EuclideanSpace ℝ (Fin 2)} (h : signedArea u v w ≠ 0)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -291,6 +315,7 @@ $\mathrm{signedArea}(u, v, x + \varepsilon e_0 + \varepsilon^2 e_1) > 0$ (small 
 def halfPlanePos (u v x : EuclideanSpace ℝ (Fin 2)) : Prop :=
   0 < signedArea u v x ∨ (signedArea u v x = 0 ∧ 0 < u 1 - v 1) ∨
   (signedArea u v x = 0 ∧ u 1 = v 1 ∧ 0 < v 0 - u 0)
+
 /-- Definitional unfolding of `SimplexSpline.halfPlanePos`. -/
 theorem halfPlanePos_def (u v x : EuclideanSpace ℝ (Fin 2)) :
     halfPlanePos u v x = (0 < signedArea u v x ∨ (signedArea u v x = 0 ∧ 0 < u 1 - v 1) ∨
@@ -380,25 +405,30 @@ private lemma eventually_halfPlanePos_iff {u v x : Pt} (huv : u ≠ v) :
 def memHalfOpenTriangle (u v w x : EuclideanSpace ℝ (Fin 2)) : Prop :=
   (0 < signedArea u v w ∧ halfPlanePos u v x ∧ halfPlanePos v w x ∧ halfPlanePos w u x) ∨
   (signedArea u v w < 0 ∧ halfPlanePos u w x ∧ halfPlanePos w v x ∧ halfPlanePos v u x)
+
 /-- Definitional unfolding of `SimplexSpline.memHalfOpenTriangle`. -/
 theorem memHalfOpenTriangle_def (u v w x : EuclideanSpace ℝ (Fin 2)) :
     memHalfOpenTriangle u v w x =
       ((0 < signedArea u v w ∧ halfPlanePos u v x ∧ halfPlanePos v w x ∧ halfPlanePos w u x) ∨
        (signedArea u v w < 0 ∧ halfPlanePos u w x ∧ halfPlanePos w v x ∧ halfPlanePos v u x)) :=
   rfl
+
 /-- Cyclic invariance of half-open triangle membership. -/
 theorem memHalfOpenTriangle_cycle (u v w x : EuclideanSpace ℝ (Fin 2)) :
     memHalfOpenTriangle v w u x ↔ memHalfOpenTriangle u v w x := by
   rw [memHalfOpenTriangle_def, memHalfOpenTriangle_def, signedArea_cycle]; tauto
+
 /-- Swapping the last two vertices preserves half-open triangle membership. -/
 theorem memHalfOpenTriangle_swap (u v w x : EuclideanSpace ℝ (Fin 2)) :
     memHalfOpenTriangle u w v x ↔ memHalfOpenTriangle u v w x := by
   rw [memHalfOpenTriangle_def, memHalfOpenTriangle_def, signedArea_swap,
     Left.neg_pos_iff, Left.neg_neg_iff]; tauto
+
 /-- Swapping the first two vertices preserves half-open triangle membership. -/
 theorem memHalfOpenTriangle_swap_left (u v w x : EuclideanSpace ℝ (Fin 2)) :
     memHalfOpenTriangle v u w x ↔ memHalfOpenTriangle u v w x := by
   rw [← memHalfOpenTriangle_cycle u v w, memHalfOpenTriangle_swap, memHalfOpenTriangle_cycle]
+
 /-- Full $\mathfrak{S}_3$ permutation invariance of half-open triangle membership. -/
 theorem memHalfOpenTriangle_comp_perm (K : Fin 3 → EuclideanSpace ℝ (Fin 2))
     (σ : Equiv.Perm (Fin 3)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -515,6 +545,7 @@ noncomputable def baseSpline (K : Fin 3 → EuclideanSpace ℝ (Fin 2))
   have := Classical.propDecidable (memHalfOpenTriangle (K 0) (K 1) (K 2) x)
   if signedArea (K 0) (K 1) (K 2) = 0 then 0
   else if memHalfOpenTriangle (K 0) (K 1) (K 2) x then (triArea (K 0) (K 1) (K 2))⁻¹ else 0
+
 /-- Definitional unfolding of `SimplexSpline.baseSpline`. -/
 theorem baseSpline_def (K : Fin 3 → EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
     baseSpline K x =
@@ -526,12 +557,14 @@ theorem baseSpline_def (K : Fin 3 → EuclideanSpace ℝ (Fin 2)) (x : Euclidean
 
 private def orientIndBool (a b c : Bool) : ℤ :=
   if a && b && !c then 1 else if !a && !b && c then -1 else 0
+
 private lemma orientIndBool_plucker (b01 b02 b03 b12 b13 b23 : Bool)
     (h1 : !((b01 == b23) && (b02 != b13) && (b03 == b12)))
     (h2 : !((b01 != b23) && (b02 == b13) && (b03 != b12))) :
     orientIndBool b12 b23 b13 - orientIndBool b02 b23 b03 +
       orientIndBool b01 b13 b03 - orientIndBool b01 b12 b02 = 0 := by
   revert b01 b02 b03 b12 b13 b23 h1 h2; decide
+
 private noncomputable def orientInd (u v w y : Pt) : ℝ :=
   have := Classical.propDecidable
     (0 < signedArea u v y ∧ 0 < signedArea v w y ∧ 0 < signedArea w u y)
@@ -539,11 +572,16 @@ private noncomputable def orientInd (u v w y : Pt) : ℝ :=
     (signedArea u v y < 0 ∧ signedArea v w y < 0 ∧ signedArea w u y < 0)
   if 0 < signedArea u v y ∧ 0 < signedArea v w y ∧ 0 < signedArea w u y then 1
   else if signedArea u v y < 0 ∧ signedArea v w y < 0 ∧ signedArea w u y < 0 then -1 else 0
+
 private lemma orientInd_self_left (u v y : Pt) : orientInd u u v y = 0 := by simp [orientInd]
+
 private lemma orientInd_self_right (u v y : Pt) : orientInd u v v y = 0 := by simp [orientInd]
+
 private lemma orientInd_self_outer (u v y : Pt) : orientInd u v u y = 0 := by simp [orientInd]
+
 private lemma orientInd_cycle (u v w y : Pt) : orientInd v w u y = orientInd u v w y := by
   unfold orientInd; split_ifs <;> tauto
+
 private lemma orientInd_swap (u v w y : Pt) : orientInd u w v y = -orientInd u v w y := by
   unfold orientInd
   rw [signedArea_swap_left w u y, signedArea_swap_left v w y, signedArea_swap_left u v y]
@@ -704,6 +742,7 @@ section BivSpline
 /-- Predicate asserting that a finite planar knot tuple contains a noncollinear triple. -/
 def hasPositiveArea {n : ℕ} (K : Fin n → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∃ i j k, signedArea (K i) (K j) (K k) ≠ 0
+
 /-- Definitional unfolding of `SimplexSpline.hasPositiveArea`. -/
 theorem hasPositiveArea_def {n : ℕ} (K : Fin n → EuclideanSpace ℝ (Fin 2)) :
     hasPositiveArea K = (∃ i j k, signedArea (K i) (K j) (K k) ≠ 0) := rfl
@@ -711,6 +750,7 @@ theorem hasPositiveArea_def {n : ℕ} (K : Fin n → EuclideanSpace ℝ (Fin 2))
 private lemma triArea_comp_perm (K : Fin 3 → Pt) (σ : Equiv.Perm (Fin 3)) :
     triArea (K (σ 0)) (K (σ 1)) (K (σ 2)) = triArea (K 0) (K 1) (K 2) :=
   perm_fin3_eq triArea triArea_cycle triArea_swap K σ
+
 private lemma hasPositiveArea_fin3_iff (K : Fin 3 → Pt) :
     hasPositiveArea K ↔ signedArea (K 0) (K 1) (K 2) ≠ 0 := by
   refine ⟨fun ⟨i, j, k, h⟩ h0 ↦ h ?_, fun h ↦ ⟨0, 1, 2, h⟩⟩
@@ -719,9 +759,11 @@ private lemma hasPositiveArea_fin3_iff (K : Fin 3 → Pt) :
     linarith [signedArea_cycle (K 0) (K 1) (K 2), signedArea_cycle (K 1) (K 2) (K 0),
       signedArea_swap (K 0) (K 1) (K 2), signedArea_swap (K 1) (K 2) (K 0),
       signedArea_swap_left (K 0) (K 1) (K 2), signedArea_swap_left (K 2) (K 1) (K 0)]
+
 private lemma hasPositiveArea_of_comp_succAbove {n : ℕ} {K : Fin (n + 1) → Pt} {i : Fin (n + 1)}
     (h : hasPositiveArea (K ∘ i.succAbove)) : hasPositiveArea K :=
   let ⟨a, b, c, habc⟩ := h; ⟨i.succAbove a, i.succAbove b, i.succAbove c, habc⟩
+
 private lemma hasPositiveArea_comp_succAbove_of_ne_zero {n : ℕ} {K : Fin (n + 1) → Pt}
     (hK : hasPositiveArea K) {μ : Fin (n + 1) → ℝ} (hsum : ∑ j, μ j = 0)
     (hvec : ∑ j, μ j • K j = 0) {i : Fin (n + 1)} (hi : μ i ≠ 0) :
@@ -761,6 +803,7 @@ noncomputable def bivSpline :
           else if m = j then signedArea (K i) x (K k) / D
           else if m = k then signedArea (K i) (K j) x / D else 0) * bivSpline (K ∘ m.succAbove) x
       else 0
+
 @[simp, grind =] theorem bivSpline_zero (K : Fin 3 → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : bivSpline K x = baseSpline K x := rfl
 
@@ -772,10 +815,12 @@ private noncomputable def canonWeights {n : ℕ} (K : Fin n → Pt) (hK : hasPos
   fun m ↦ if m = i then signedArea x (K j) (K k) / D
     else if m = j then signedArea (K i) x (K k) / D
     else if m = k then signedArea (K i) (K j) x / D else 0
+
 private lemma bivSpline_succ_eq_canon {d : ℕ} {K : Fin (d + 4) → Pt} (hK : hasPositiveArea K)
     (x : Pt) : bivSpline K x =
       ∑ m : Fin (d + 4), canonWeights K hK x m * bivSpline (K ∘ m.succAbove) x := by
   simp only [bivSpline, hK, ↓reduceDIte, canonWeights]
+
 private lemma canonWeights_spec {n : ℕ} (K : Fin n → Pt) (hK : hasPositiveArea K) (x : Pt) :
     (∑ m, canonWeights K hK x m = 1) ∧ (∑ m, canonWeights K hK x m • K m = x) := by
   set i := Classical.choose hK; set j := Classical.choose (Classical.choose_spec hK)
@@ -809,6 +854,7 @@ theorem bivSpline_eq_zero_of_not_hasPositiveArea {d : ℕ}
 private lemma sum_succAbove_eq {n : ℕ} {M : Type*} [AddCommGroup M] (f : Fin (n + 1) → M)
     (i : Fin (n + 1)) {s : M} (hs : ∑ m, f m = s) : ∑ j, f (i.succAbove j) = s - f i :=
   eq_sub_of_add_eq' ((Fin.sum_univ_succAbove f i).symm.trans hs)
+
 private lemma sum_antisym_succAbove {n : ℕ} {α : Type*} (K : Fin (n + 2) → α)
     (a b : Fin (n + 2) → ℝ) (F : (Fin n → α) → ℝ) :
     ∑ i : Fin (n + 2), ∑ j : Fin (n + 1), (a i * b (i.succAbove j) - b i * a (i.succAbove j)) *
@@ -897,14 +943,17 @@ theorem bivSpline_recurrence {d : ℕ} {K : Fin (d + 4) → EuclideanSpace ℝ (
 $Q_A[\boldsymbol{K}](x) = A \cdot M[\boldsymbol{K}](x)$. -/
 noncomputable def areaSpline {d : ℕ} (A : ℝ) (K : Fin (d + 3) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ := A * bivSpline K x
+
 /-- Definitional unfolding of `SimplexSpline.areaSpline`. -/
 theorem areaSpline_def {d : ℕ} (A : ℝ) (K : Fin (d + 3) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : areaSpline A K x = A * bivSpline K x := rfl
+
 /-- Area-normalized recurrence branch 1: `areaSpline` vanishes on collinear knots. -/
 theorem areaSpline_eq_zero_of_not_hasPositiveArea {d : ℕ} (A : ℝ)
     {K : Fin (d + 3) → EuclideanSpace ℝ (Fin 2)} (hK : ¬ hasPositiveArea K)
     (x : EuclideanSpace ℝ (Fin 2)) : areaSpline A K x = 0 := by
   rw [areaSpline_def, bivSpline_eq_zero_of_not_hasPositiveArea hK, mul_zero]
+
 /-- Area-normalized recurrence branch 2: degree-$0$ noncollinear triangle. -/
 theorem areaSpline_zero {A : ℝ} {K : Fin 3 → EuclideanSpace ℝ (Fin 2)}
     (hK : signedArea (K 0) (K 1) (K 2) ≠ 0) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -913,6 +962,7 @@ theorem areaSpline_zero {A : ℝ} {K : Fin 3 → EuclideanSpace ℝ (Fin 2)}
        if memHalfOpenTriangle (K 0) (K 1) (K 2) x then A / triArea (K 0) (K 1) (K 2) else 0) := by
   rw [areaSpline_def, bivSpline_zero, baseSpline_def, ite_eq_right hK]
   split_ifs <;> simp [div_eq_mul_inv]
+
 /-- Area-normalized recurrence branch 3: degree $d + 1$ with positive area. -/
 theorem areaSpline_recurrence {d : ℕ} (A : ℝ) {K : Fin (d + 4) → EuclideanSpace ℝ (Fin 2)}
     (hK : hasPositiveArea K) (x : EuclideanSpace ℝ (Fin 2)) (β : Fin (d + 4) → ℝ)
@@ -958,6 +1008,7 @@ theorem bivSpline_comp_perm : ∀ {d : ℕ} (K : Fin (d + 3) → EuclideanSpace 
           funext fun m ↦ congrArg K (hf m).symm, bivSpline_comp_perm]
     · rw [bivSpline_eq_zero_of_not_hasPositiveArea (mt hpos.mp hK),
         bivSpline_eq_zero_of_not_hasPositiveArea hK]
+
 /-- Full $\mathfrak{S}_{d+3}$ permutation invariance of `areaSpline`. -/
 theorem areaSpline_comp_perm {d : ℕ} (A : ℝ) (K : Fin (d + 3) → EuclideanSpace ℝ (Fin 2))
     (σ : Equiv.Perm (Fin (d + 3))) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1006,6 +1057,7 @@ theorem bivSpline_nonneg : ∀ {d : ℕ} (K : Fin (d + 3) → EuclideanSpace ℝ
           le_rfl]) (bivSpline_nonneg _ x)
       · rw [bivSpline_eq_zero_of_notMem_convexHull hx]
     · rw [bivSpline_eq_zero_of_not_hasPositiveArea hK]
+
 /-- Nonnegativity of `areaSpline` for $A \ge 0$. -/
 theorem areaSpline_nonneg {d : ℕ} {A : ℝ} (hA : 0 ≤ A)
     (K : Fin (d + 3) → EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1069,6 +1121,7 @@ theorem bivSpline_affineEquiv : ∀ {d : ℕ}
         fun a b hab ↦ hx (i.succAbove a) (i.succAbove b) hab)
     · rw [bivSpline_eq_zero_of_not_hasPositiveArea (mt hpos.mp hK),
         bivSpline_eq_zero_of_not_hasPositiveArea hK, mul_zero]
+
 /-- Off-knotline affine invariance of `areaSpline`:
 $Q_{|\det \Phi_{\mathrm{lin}}| A}[\Phi \circ K](\Phi x) = Q_A[K](x)$. -/
 theorem areaSpline_affineEquiv {d : ℕ} (A : ℝ)
@@ -1256,17 +1309,23 @@ section Witnesses
 /-- Standard planar triangle knots $(0, e_0, e_1)$ in $\mathbb{R}^2$. -/
 noncomputable def stdTriangleKnots : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   Fin.cases 0 (Fin.cases (EuclideanSpace.single 0 1) (fun _ ↦ EuclideanSpace.single 1 1))
+
 /-- Definitional unfolding of `SimplexSpline.stdTriangleKnots`. -/
 theorem stdTriangleKnots_def : stdTriangleKnots =
     Fin.cases 0 (Fin.cases (EuclideanSpace.single 0 1) (fun _ ↦ EuclideanSpace.single 1 1)) := rfl
+
 @[simp, grind =] theorem stdTriangleKnots_zero : stdTriangleKnots 0 = 0 := rfl
+
 @[simp, grind =] theorem stdTriangleKnots_one :
     stdTriangleKnots 1 = EuclideanSpace.single 0 1 := rfl
+
 @[simp, grind =] theorem stdTriangleKnots_two :
     stdTriangleKnots 2 = EuclideanSpace.single 1 1 := rfl
+
 /-- Four planar knots $(0, e_0, e_1, (\tfrac{1}{3}, \tfrac{1}{3}))$ giving a degree-$1$ witness. -/
 noncomputable def linearWitnessKnots : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   Fin.snoc stdTriangleKnots (WithLp.toLp 2 (fun _ : Fin 2 ↦ (1 / 3 : ℝ)))
+
 /-- Definitional unfolding of `SimplexSpline.linearWitnessKnots`. -/
 theorem linearWitnessKnots_def : linearWitnessKnots =
     Fin.snoc stdTriangleKnots (WithLp.toLp 2 (fun _ : Fin 2 ↦ (1 / 3 : ℝ))) := rfl

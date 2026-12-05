@@ -1401,16 +1401,22 @@ instance instLinearOrder : LinearOrder IntEvenFLeChain where
 
 /-- Order comparison on `IntEvenFLeChain` agrees with $\mathbb{Z}$. -/
 @[simp, grind =] lemma val_le_iff (x y : IntEvenFLeChain) : x ≤ y ↔ x.val ≤ y.val := Iff.rfl
+
 /-- Strict order comparison on `IntEvenFLeChain` agrees with $\mathbb{Z}$. -/
 @[simp, grind =] lemma val_lt_iff (x y : IntEvenFLeChain) : x < y ↔ x.val < y.val := Iff.rfl
+
 /-- Underlying integer of `1` in `IntEvenFLeChain`. -/
 @[simp, grind =] lemma val_one : (1 : IntEvenFLeChain).val = 0 := rfl
+
 /-- Underlying integer of `falsum` in `IntEvenFLeChain`. -/
 @[simp, grind =] lemma val_falsum : (FLeAlgebra.falsum : IntEvenFLeChain).val = -1 := rfl
+
 /-- Underlying integer of a product in `IntEvenFLeChain`. -/
 @[simp, grind =] lemma val_mul (x y : IntEvenFLeChain) : (x * y).val = x.val + y.val := rfl
+
 /-- Underlying integer of residual implication in `IntEvenFLeChain`. -/
 @[simp, grind =] lemma val_himp (x y : IntEvenFLeChain) : (x ⇨ y).val = y.val - x.val := rfl
+
 /-- Underlying integer of residual negation in `IntEvenFLeChain`. -/
 @[simp, grind =] lemma val_rneg (x : IntEvenFLeChain) : (FLeAlgebra.rneg x).val = -1 - x.val := rfl
 

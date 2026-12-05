@@ -676,14 +676,18 @@ instance instNontrivial : Nontrivial GroupAlgZ2 :=
 
 /-- `toProd` sends `0` to `(0, 0)`. -/
 @[simp, grind =] theorem toProd_zero : GroupAlgZ2.toProd 0 = 0 := rfl
+
 /-- `toProd` preserves addition. -/
 @[simp, grind =] theorem toProd_add (x y : GroupAlgZ2) :
     toProd (x + y) = toProd x + toProd y := rfl
+
 /-- `toProd` preserves negation. -/
 @[simp, grind =] theorem toProd_neg (x : GroupAlgZ2) : toProd (-x) = -toProd x := rfl
+
 /-- `toProd` preserves subtraction. -/
 @[simp, grind =] theorem toProd_sub (x y : GroupAlgZ2) :
     toProd (x - y) = toProd x - toProd y := rfl
+
 /-- `toProd` preserves complex scalar multiplication. -/
 @[simp, grind =] theorem toProd_smul (c : ℂ) (x : GroupAlgZ2) :
     toProd (c • x) = c • toProd x := rfl

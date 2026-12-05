@@ -449,10 +449,13 @@ instance instOrderBot : OrderBot (OpenNhdPair X A B) where
 
 /-- Ambient open neighborhood of a join `P ⊔ Q`. -/
 @[simp] lemma sup_U (P Q : OpenNhdPair X A B) : (P ⊔ Q).U = P.U ∩ Q.U := rfl
+
 /-- Subspace open neighborhood of a join `P ⊔ Q`. -/
 @[simp] lemma sup_V (P Q : OpenNhdPair X A B) : (P ⊔ Q).V = P.V ∩ Q.V := rfl
+
 /-- Ambient open neighborhood of `⊥`. -/
 @[simp] lemma bot_U : (⊥ : OpenNhdPair X A B).U = Set.univ := rfl
+
 /-- Subspace open neighborhood of `⊥`. -/
 @[simp] lemma bot_V : (⊥ : OpenNhdPair X A B).V = Set.univ := rfl
 

@@ -31,10 +31,14 @@ namespace PaperLib.Nat
 /-! ### Asymptotic Thresholds and Complete AGP–Matomäki Assembly -/
 
 private noncomputable abbrev qraY (u : ℝ) : ℝ := u ^ (50 / 23 : ℝ)
+
 private noncomputable abbrev qraZ (u : ℝ) : ℝ := qraY u / (Real.log (qraY u)) ^ 2
+
 private noncomputable abbrev qraLx (u : ℝ) : ℝ := u ^ (1001 / 1000 : ℝ)
+
 private noncomputable abbrev qraR (M : ℕ) (u : ℝ) : ℕ :=
   ⌊((373 / 1000 : ℝ) * qraLx u - Real.log M) / Real.log (qraY u)⌋₊
+
 private noncomputable abbrev qraT (u : ℝ) : ℕ := ⌊Real.exp (50 * u) / qraLx u⌋₊
 
 private lemma eventually_log_le_rpow {α : ℝ} (hα : 0 < α) :

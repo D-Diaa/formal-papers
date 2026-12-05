@@ -42,20 +42,24 @@ open _root_.Polynomial
 private noncomputable def auxCoeffPoly {R : Type*} [Semiring R] {L p K : ℕ}
     (w : Fin L × Fin p × Fin K → R) (l : Fin L) (j : Fin p) : R[X] :=
   ∑ k : Fin K, monomial (k : ℕ) (w (l, j, k))
+
 private lemma auxCoeffPoly_sub {R : Type*} [Ring R] {L p K : ℕ}
     (w₁ w₂ : Fin L × Fin p × Fin K → R) (l : Fin L) (j : Fin p) :
     auxCoeffPoly (w₁ - w₂) l j = auxCoeffPoly w₁ l j - auxCoeffPoly w₂ l j := by
   simp only [auxCoeffPoly, Pi.sub_apply, map_sub, Finset.sum_sub_distrib]
+
 private lemma auxCoeffPoly_natDegree_lt {R : Type*} [Semiring R] {L p K : ℕ} (hK : 1 ≤ K)
     (w : Fin L × Fin p × Fin K → R) (l : Fin L) (j : Fin p) :
     (auxCoeffPoly w l j).natDegree < K := by
   refine (natDegree_sum_le _ _).trans_lt ?_; rw [Finset.fold_max_lt]
   exact ⟨hK, fun k _ ↦ (natDegree_monomial_le _).trans_lt k.isLt⟩
+
 private noncomputable def reducedJetAuxPoly {R : Type*} [CommSemiring R] {L p M : ℕ}
     (B : Fin p → Fin M → R[X]) (u : Fin L → Fin p → R[X]) (n : Fin M) : R[X] :=
   ∑ l : Fin L, ∑ j : Fin p, X ^ (p - 1 - (j : ℕ) + (l : ℕ)) *
     ∑ qr ∈ Finset.antidiagonal (n : ℕ),
       if hr : qr.2 < M then X ^ (2 * qr.1) * hasseDeriv qr.1 (u l j) * B j ⟨qr.2, hr⟩ else 0
+
 private lemma reducedJetAuxPoly_sub {R : Type*} [CommRing R] {L p M : ℕ}
     (B : Fin p → Fin M → R[X]) (u₁ u₂ : Fin L → Fin p → R[X]) (n : Fin M) :
     reducedJetAuxPoly B (u₁ - u₂) n = reducedJetAuxPoly B u₁ n - reducedJetAuxPoly B u₂ n := by
@@ -66,6 +70,7 @@ private lemma reducedJetAuxPoly_sub {R : Type*} [CommRing R] {L p M : ℕ}
   by_cases hr : qr.2 < M
   · simp only [hr, ↓reduceDIte, map_sub]; ring
   · simp [hr]
+
 private lemma natDegree_reducedJetAuxPoly_lt {R : Type*} [CommSemiring R] {L p K M : ℕ}
     (hp : 2 ≤ p) (hL : 1 ≤ L) (hK : 1 ≤ K) {B : Fin p → Fin M → R[X]}
     (hB : ∀ (j : Fin p) (r : Fin M), (B j r).natDegree ≤ 2 * (r : ℕ) + (j : ℕ))
@@ -178,6 +183,7 @@ theorem card_mul_le_of_forall_frobeniusTrace_eq {E : Type*} [Field E] [Fintype E
   rw [hcard]
   exact (card_mul_le_natDegree_of_forall_X_sub_C_pow_dvd hW_ne hdvd).trans
     (natDegree_artinSchreierAuxPoly_le (by omega) d a b hu_deg)
+
 private lemma stepanov_even_fiber_upper_of_ge_four {E : Type*} [Field E] [Fintype E] (p m : ℕ)
     [Fact p.Prime] [CharP E p] (hcard : Fintype.card E = p ^ (2 * m)) (hm4 : 4 ≤ m) {a b : E}
     (hb : b ≠ 0) (c : E) {S : Finset E}
@@ -247,10 +253,12 @@ private lemma stepanov_even_fiber_upper_of_ge_four {E : Type*} [Field E] [Fintyp
   rw [mul_div_cancel_left₀ _ hp_pos.ne', add_div] at hdiv
   have hpow3 : 8 * (p : ℝ) ^ 3 * (p : ℝ) ^ m / p = 8 * (p : ℝ) ^ 2 * (p : ℝ) ^ m := by field_simp
   rw [hcard, Nat.cast_pow]; linarith
+
 private lemma sqrt_card_even_eq {E : Type*} [Fintype E] {p m : ℕ}
     (hcard : Fintype.card E = p ^ (2 * m)) :
     Real.sqrt (Fintype.card E : ℝ) = (p : ℝ) ^ m := by
   rw [hcard, Nat.cast_pow, two_mul, pow_add, ← sq, Real.sqrt_sq (by positivity)]
+
 private lemma pow_two_mul_le_eight_mul_pow_three {p m : ℕ} (hp2 : 2 ≤ p) (hm4 : m < 4) :
     (p : ℝ) ^ (2 * m) ≤ 8 * (p : ℝ) ^ 3 * (p : ℝ) ^ m := by
   have hq₀_le : (p : ℝ) ^ m ≤ (p : ℝ) ^ 3 :=
@@ -298,6 +306,7 @@ theorem card_filter_frobeniusTrace_le {E : Type*} [Field E] [Fintype E] [Decidab
         x ≠ 0 ∧ ExpChar.frobeniusTrace E p (2 * m) (a * x + b * x⁻¹) = c).card : ℝ) ≤
       (Fintype.card E : ℝ) / p + 8 * (p : ℝ) ^ 3 * Real.sqrt (Fintype.card E) :=
   card_le_of_forall_frobeniusTrace_eq_even p m hcard hb c fun _ hx ↦ (Finset.mem_filter.mp hx).2
+
 private lemma sum_card_filter_frobeniusTrace_eq {E : Type*} [Field E] [Fintype E] [DecidableEq E]
     (p d : ℕ) [Fact p.Prime] [CharP E p] (hcard : Fintype.card E = p ^ d) (a b : E) :
     ∑ c : ZMod p,
@@ -382,6 +391,7 @@ theorem abs_card_filter_frobeniusTrace_sub_le {E : Type*} [Field E] [Fintype E] 
     · calc (f c : ℝ) - (Q : ℝ) / p ≤ 8 * (p : ℝ) ^ 2 * S := hup c
         _ ≤ 8 * (p : ℝ) ^ 2 * S * p := le_mul_of_one_le_right (by positivity) (by linarith)
         _ = 8 * (p : ℝ) ^ 3 * S := by ring
+
 private lemma sum_units_eq_sum_filter_ne_zero {E M : Type*} [Field E] [Fintype E] [DecidableEq E]
     [Fintype Eˣ] [AddCommMonoid M] (g : E → M) :
     ∑ u : Eˣ, g (u : E) = ∑ x ∈ Finset.univ.filter (fun x : E ↦ x ≠ 0), g x := by
@@ -436,6 +446,7 @@ theorem norm_sum_units_of_factors_frobeniusTrace_le {E : Type*} [Field E] [Finty
   · rw [norm_mul, ψ₀.norm_apply, mul_one, Complex.norm_real, Real.norm_eq_abs]
     exact abs_card_filter_frobeniusTrace_sub_le p m hcard hb c
   · rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]; exact le_of_eq (by ring)
+
 private lemma exists_factors_frobeniusTrace_of_addChar_ne_one {E : Type*} [Field E] [Fintype E]
     (p d : ℕ) [Fact p.Prime] [CharP E p] (hcard : Fintype.card E = p ^ d)
     {ψ : AddChar E ℂ} (hψ : ψ ≠ 1) :

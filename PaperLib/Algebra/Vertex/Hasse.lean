@@ -314,6 +314,7 @@ theorem hasseDeriv_one (A : VertexOperator R V) : hasseDeriv 1 A = derivative A 
   ext_ncoeff fun _ ↦ by
     rw [ncoeff_hasseDeriv, ncoeff_derivative, Nat.cast_one, pow_one, Ring.choose_one_right,
       smul_smul, neg_one_mul]
+
 private theorem neg_one_pow_mul_choose_neg_succ (i k : ℕ) :
     (-1 : ℤ) ^ k * Ring.choose (-(i : ℤ) - 1) k = ((i + k).choose k : ℤ) := by
   rw [show -(i : ℤ) - 1 = -((i : ℤ) + 1) by omega, Ring.choose_neg,

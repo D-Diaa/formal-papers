@@ -109,6 +109,7 @@ $R_u = \max\bigl((2 L / k_1)^{1/(1 + \alpha)},\, (\alpha k_1 T_u / 2)^{-1/\alpha
 achieved at the switching time `Tu` for the first-order uniform differentiator. -/
 noncomputable def orderOnePreStageRadius (L k₁ α Tu : ℝ) : ℝ :=
   max ((2 * L / k₁) ^ (1 / (1 + α))) ((α * k₁ * Tu / 2) ^ (-1 / α))
+
 theorem orderOnePreStageRadius_def (L k₁ α Tu : ℝ) : orderOnePreStageRadius L k₁ α Tu =
     max ((2 * L / k₁) ^ (1 / (1 + α))) ((α * k₁ * Tu / 2) ^ (-1 / α)) := rfl
 
@@ -126,6 +127,7 @@ theorem orderOnePreStageRadius_nonneg (L : ℝ) {k₁ α Tu : ℝ}
 $T_* = T_u + (R_u + 1) / (\kappa_1 - L)$ for the first-order uniform differentiator. -/
 noncomputable def orderOneSettlingTime (L k₁ κ₁ α Tu : ℝ) : ℝ :=
   Tu + (orderOnePreStageRadius L k₁ α Tu + 1) / (κ₁ - L)
+
 theorem orderOneSettlingTime_def (L k₁ κ₁ α Tu : ℝ) : orderOneSettlingTime L k₁ κ₁ α Tu =
     Tu + (orderOnePreStageRadius L k₁ α Tu + 1) / (κ₁ - L) := rfl
 
@@ -152,9 +154,11 @@ section PrivateHelpers
 private lemma scalarSgn_mul_abs_eq (x : ℝ) : scalarSgn x * |x| = x := by
   rcases lt_trichotomy x 0 with hx | rfl | hx <;>
     simp [scalarSgn_of_neg, scalarSgn_of_pos, abs_of_neg, abs_of_pos, *]
+
 private lemma ae_ne_point (c a b : ℝ) : ∀ᵐ t ∂(volume.restrict (Icc a b)), t ≠ c :=
   (ae_restrict_iff' measurableSet_Icc).mpr <|
     (show ∀ᵐ t : ℝ, t ≠ c by simp [ae_iff, measure_singleton]).mono fun _ h _ ↦ h
+
 private lemma abs_max_sub_max_le (c x y : ℝ) : |max c x - max c y| ≤ |x - y| := by
   rw [abs_le]; have hxy := abs_le.mp (le_rfl : |x - y| ≤ |x - y|)
   rcases le_total c x with hx | hx <;> rcases le_total c y with hy | hy
@@ -162,6 +166,7 @@ private lemma abs_max_sub_max_le (c x y : ℝ) : |max c x - max c y| ≤ |x - y|
   · rw [max_eq_right hx, max_eq_left hy]; constructor <;> linarith [abs_nonneg (x - y)]
   · rw [max_eq_left hx, max_eq_right hy]; constructor <;> linarith [abs_nonneg (x - y)]
   · rw [max_eq_left hx, max_eq_left hy, sub_self]; constructor <;> linarith [abs_nonneg (x - y)]
+
 private lemma abs_min_sub_min_le (c x y : ℝ) : |min c x - min c y| ≤ |x - y| := by
   have h1 : min c x = -max (-c) (-x) := (le_total c x).elim
     (fun h ↦ by rw [min_eq_left h, max_eq_left (neg_le_neg h), neg_neg])
@@ -230,6 +235,7 @@ private lemma abs_signedRpow_sub_le {p B x y : ℝ} (hp : 1 < p) (hx : |x| ≤ B
     (convex_Icc (-B) B) (abs_le.mp hy) (abs_le.mp hx)
 
 private noncomputable def halfMaxZeroSq (u : ℝ) : ℝ := (1 / 2) * (max 0 u) ^ 2
+
 private lemma hasDerivAt_halfMaxZeroSq (u : ℝ) : HasDerivAt halfMaxZeroSq (max 0 u) u := by
   rcases lt_trichotomy u 0 with hu | rfl | hu
   · rw [max_eq_left hu.le]
@@ -256,9 +262,13 @@ private lemma hasDerivAt_halfMaxZeroSq (u : ℝ) : HasDerivAt halfMaxZeroSq (max
     exact hpow.congr_of_eventuallyEq
       (Filter.Eventually.mono (Ioi_mem_nhds hu) fun z hz ↦
         by simp [halfMaxZeroSq, max_eq_right hz.le])
+
 private noncomputable def deadzoneExcess (η x : ℝ) : ℝ := max 0 (|x| - η)
+
 private noncomputable def deadzoneQuad (η x : ℝ) : ℝ := (1 / 2) * (deadzoneExcess η x) ^ 2
+
 private lemma deadzoneExcess_nonneg (η x : ℝ) : 0 ≤ deadzoneExcess η x := le_max_left 0 _
+
 private lemma deadzoneQuad_nonneg (η x : ℝ) : 0 ≤ deadzoneQuad η x := by
   dsimp only [deadzoneQuad]; positivity
 
@@ -550,6 +560,7 @@ private lemma exists_subseq_tendstoUniformlyOn_Icc_scalar {a b : ℝ} {M : ℝ�
     hunif⟩
 
 private noncomputable def satSgn (j : ℕ) (x : ℝ) : ℝ := max (-1) (min 1 (((j : ℝ) + 1) * x))
+
 private lemma abs_satSgn_le_one (j : ℕ) (x : ℝ) : |satSgn j x| ≤ 1 :=
   abs_le.mpr ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
 
@@ -1289,11 +1300,14 @@ theorem not_exists_settling_of_lt_lipschitz_one {L Tu α : ℝ} {κ k : Fin 1 �
 for the zero pre-stage gain (`k = 0`) differentiator against `y = 0`. -/
 noncomputable def zeroPreStageTrajectory (Tu κ₁ z₀ t : ℝ) : Fin 1 → ℝ :=
   fun _ ↦ scalarSgn z₀ * max 0 (|z₀| - κ₁ * max 0 (t - Tu))
+
 theorem zeroPreStageTrajectory_def (Tu κ₁ z₀ t : ℝ) : zeroPreStageTrajectory Tu κ₁ z₀ t =
     fun _ ↦ scalarSgn z₀ * max 0 (|z₀| - κ₁ * max 0 (t - Tu)) := rfl
+
 @[simp, grind =]
 theorem zeroPreStageTrajectory_apply (Tu κ₁ z₀ t : ℝ) (i : Fin 1) :
     zeroPreStageTrajectory Tu κ₁ z₀ t i = scalarSgn z₀ * max 0 (|z₀| - κ₁ * max 0 (t - Tu)) := rfl
+
 /-- Initial value of `ODE.zeroPreStageTrajectory` at `t = 0` when `0 ≤ Tu`. -/
 theorem zeroPreStageTrajectory_zero {Tu : ℝ} (hTu : 0 ≤ Tu) (κ₁ z₀ : ℝ) :
     zeroPreStageTrajectory Tu κ₁ z₀ 0 0 = z₀ := by

@@ -69,23 +69,29 @@ variable {M : Type*} [CommMonoid M]
 /-- Zaks's factorization length function $\ell(x) := \inf \mathsf{L}(x)$ on a commutative monoid
 $M$. -/
 noncomputable def factorLength (x : M) : ℕ := sInf (factorizationLengths x)
+
 /-- Unfolding equation for `factorLength`. -/
 lemma factorLength_def (x : M) : factorLength x = sInf (factorizationLengths x) := rfl
+
 /-- In a nontrivial zero-divisor-free commutative monoid with zero, $\ell(0) = 0$. -/
 @[simp, grind =] lemma factorLength_zero {N₀ : Type*} [CommMonoidWithZero N₀] [NoZeroDivisors N₀]
     [Nontrivial N₀] : factorLength (0 : N₀) = 0 := by
   rw [factorLength_def, factorizationLengths_zero, Nat.sInf_empty]
+
 /-- If $\mathsf{L}(x) = \{n\}$ in a commutative monoid $M$, then $\ell(x) = n$. -/
 theorem factorLength_eq_of_factorizationLengths_eq_singleton {x : M} {n : ℕ}
     (h : factorizationLengths x = {n}) : factorLength x = n := by
   rw [factorLength_def, h, csInf_singleton]
+
 /-- Every unit $x \in M^\times$ in a commutative monoid $M$ has factorization length
 $\ell(x) = 0$. -/
 theorem IsUnit.factorLength_eq_zero {x : M} (hx : IsUnit x) : factorLength x = 0 :=
   factorLength_eq_of_factorizationLengths_eq_singleton hx.factorizationLengths_eq
+
 /-- The multiplicative identity $1 \in M$ has factorization length $\ell(1) = 0$. -/
 @[simp, grind =] lemma factorLength_one : factorLength (1 : M) = 0 :=
   isUnit_one.factorLength_eq_zero
+
 /-- Every irreducible element $x$ of a commutative monoid $M$ has factorization length
 $\ell(x) = 1$. -/
 theorem Irreducible.factorLength_eq_one {x : M} (hx : Irreducible x) : factorLength x = 1 :=
@@ -102,6 +108,7 @@ theorem factorLength_eq_of_mem_factorizationLengths {x : M₀} {n : ℕ}
     (hn : n ∈ factorizationLengths x) : factorLength x = n :=
   factorLength_eq_of_factorizationLengths_eq_singleton
     ((subsingleton_factorizationLengths x).eq_singleton_of_mem hn)
+
 /-- In a half-factorial monoid with zero, `factorLength x ∈ factorizationLengths x` for every
 $x \ne 0$. -/
 theorem factorLength_mem_factorizationLengths {x : M₀} (hx0 : x ≠ 0) :
@@ -109,6 +116,7 @@ theorem factorLength_mem_factorizationLengths {x : M₀} (hx0 : x ≠ 0) :
   obtain ⟨L, hL⟩ := IsAtomicMonoid.isAtomicElement hx0
   have hn : L.card ∈ factorizationLengths x := ⟨L, hL, rfl⟩
   rwa [factorLength_eq_of_mem_factorizationLengths hn]
+
 /-- In a half-factorial monoid with zero, $\ell(xy) = \ell(x) + \ell(y)$ for all $x, y \ne 0$. -/
 theorem factorLength_mul {x y : M₀} (hx : x ≠ 0) (hy : y ≠ 0) :
     factorLength (x * y) = factorLength x + factorLength y :=
@@ -126,14 +134,17 @@ noncomputable def boundaryVal (α : K) : ℤ := by
   classical exact if α = 0 then 0
     else (factorLength (IsLocalization.sec R⁰ α).1 : ℤ) -
       (factorLength (IsLocalization.sec R⁰ α).2.1 : ℤ)
+
 variable (R) in
 /-- Unfolding equation for `IsHalfFactorialMonoid.boundaryVal`. -/
 lemma boundaryVal_def (α : K) : boundaryVal R α = @ite ℤ (α = 0) (Classical.propDecidable _) 0
     ((factorLength (IsLocalization.sec R⁰ α).1 : ℤ) -
       (factorLength (IsLocalization.sec R⁰ α).2.1 : ℤ)) := (rfl)
+
 variable (R) in
 /-- Coykendall's boundary valuation maps $0 \in K$ to $0 \in \mathbb{Z}$. -/
 @[simp, grind =] lemma boundaryVal_zero : boundaryVal R (0 : K) = 0 := by simp [boundaryVal]
+
 variable (R) in
 /-- Coykendall's boundary valuation maps $1 \in K$ to $0 \in \mathbb{Z}$. -/
 @[simp, grind =] lemma boundaryVal_one : boundaryVal R (1 : K) = 0 := by
@@ -178,16 +189,19 @@ theorem boundaryVal_eq_sub_of_mul_eq {α : K} (hα : α ≠ 0) {a b : R} (hb : b
   · simpa using boundaryVal_eq_sub_of_mul_eq (a := a) (b := 1)
       (mt (IsFractionRing.to_map_eq_zero_iff (K := K)).mp ha) (one_ne_zero : (1 : R) ≠ 0)
       (by rw [map_one, mul_one])
+
 /-- For every unit $u \in R^\times$ in a half-factorial domain $R$, $\partial_R(\iota(u)) = 0$. -/
 theorem boundaryVal_algebraMap_eq_zero_of_isUnit {u : R} (hu : IsUnit u) :
     boundaryVal R (algebraMap R K u) = 0 := by
   rw [boundaryVal_algebraMap, hu.factorLength_eq_zero, Nat.cast_zero]
+
 /-- For every nonzero nonunit $a \in R$ in a half-factorial domain $R$,
 $1 \le \partial_R(\iota(a))$. -/
 theorem one_le_boundaryVal_algebraMap_of_not_isUnit {a : R} (ha0 : a ≠ 0) (hau : ¬ IsUnit a) :
     1 ≤ boundaryVal R (algebraMap R K a) := by
   rw [boundaryVal_algebraMap]
   exact_mod_cast pos_of_mem_factorizationLengths hau (factorLength_mem_factorizationLengths ha0)
+
 /-- For every irreducible element $a \in R$ in a half-factorial domain $R$,
 $\partial_R(\iota(a)) = 1$. -/
 theorem boundaryVal_algebraMap_of_irreducible {a : R} (ha : Irreducible a) :
@@ -210,6 +224,7 @@ theorem boundaryVal_mul {α β : K} (hα : α ≠ 0) (hβ : β ≠ 0) :
     factorLength_mul (ne_zero_of_mul_algebraMap_eq hα hsα2 hsα)
       (ne_zero_of_mul_algebraMap_eq hβ hsβ2 hsβ),
     factorLength_mul hsα2 hsβ2]; push_cast; ring
+
 /-- Power identity $\partial_R(\alpha^n) = n\,\partial_R(\alpha)$ for $\alpha \in K^\times$ and
 $n \in \mathbb{N}$ over a half-factorial domain $R$. -/
 theorem boundaryVal_pow {α : K} (hα : α ≠ 0) (n : ℕ) :
@@ -217,6 +232,7 @@ theorem boundaryVal_pow {α : K} (hα : α ≠ 0) (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ', boundaryVal_mul hα (pow_ne_zero n hα), ih]; push_cast; ring
+
 /-- Multiset additivity $\partial_R\bigl(\prod_{x \in L} x\bigr) = \sum_{x \in L} \partial_R(x)$ for
 multisets $L$ of nonzero elements of $K$ over a half-factorial domain $R$. -/
 theorem boundaryVal_prod {L : Multiset K} (hL : ∀ x ∈ L, x ≠ 0) :
@@ -235,13 +251,16 @@ noncomputable def boundaryHom : Kˣ →* Multiplicative ℤ where
   toFun u := Multiplicative.ofAdd (boundaryVal R (u : K))
   map_one' := by simp
   map_mul' u v := by simp [boundaryVal_mul u.ne_zero v.ne_zero, ofAdd_add]
+
 variable (R K) in
 /-- Unfolding equation for `IsHalfFactorialMonoid.boundaryHom`. -/
 lemma boundaryHom_def (u : Kˣ) :
     boundaryHom R K u = Multiplicative.ofAdd (boundaryVal R (u : K)) := rfl
+
 /-- Applying `Multiplicative.toAdd` to `boundaryHom R K u` recovers `boundaryVal R u`. -/
 @[simp, grind =] lemma toAdd_boundaryHom_apply (u : Kˣ) :
     Multiplicative.toAdd (boundaryHom R K u) = boundaryVal R u.val := rfl
+
 /-- Coykendall's boundary homomorphism vanishes on units of $R$ embedded in $K^\times$. -/
 @[simp, grind =] lemma boundaryHom_algebraMap_units (u : Rˣ) :
     boundaryHom R K (Units.map (algebraMap R K : R →* K) u) = 1 := by
@@ -257,6 +276,7 @@ theorem factorLength_six_int : factorLength (6 : ℤ) = 2 := by
   have h6 : (6 : ℤ) = 2 * 3 := by norm_num
   rw [h6, IsHalfFactorialMonoid.factorLength_mul (by norm_num) (by norm_num),
     h2.factorLength_eq_one, h3.factorLength_eq_one]
+
 /-- Concrete evaluation on $\mathbb{Q} = \mathrm{Frac}(\mathbb{Z})$: Coykendall's boundary valuation
 satisfies $\partial_{\mathbb{Z}}(6 / 5) = 1$. -/
 theorem IsHalfFactorialMonoid.boundaryVal_six_div_five_rat :
@@ -322,12 +342,14 @@ theorem boundaryVal_nonneg_of_isIntegral {α : K} (hα : IsIntegral R α) :
       boundaryVal_algebraMap, boundaryVal_pow hα0, boundaryVal_algebraMap] at hval
     have h1 : (n : ℤ) = (factorLength r : ℤ) + 1 := by simp [n]
     nlinarith
+
 /-- Every element $x$ of an integral $R$-algebra $T$ mapping compatibly into $K = \mathrm{Frac}(R)$
 satisfies $\partial_R(\iota_{T,K}(x)) \ge 0$. -/
 theorem boundaryVal_algebraMap_nonneg_of_isIntegral (x : T) :
     0 ≤ boundaryVal R (algebraMap T K x) :=
   boundaryVal_nonneg_of_isIntegral
     ((Algebra.IsIntegral.isIntegral (R := R) x).map (IsScalarTower.toAlgHom R T K))
+
 /-- Every unit $u \in T^\times$ in an integral $R$-algebra $T$ mapping compatibly into
 $K = \mathrm{Frac}(R)$ satisfies $\partial_R(\iota_{T,K}(u)) = 0$. -/
 theorem boundaryVal_algebraMap_eq_zero_of_isUnit_of_isIntegral {u : T} (hu : IsUnit u) :
@@ -339,6 +361,7 @@ theorem boundaryVal_algebraMap_eq_zero_of_isUnit_of_isIntegral {u : T} (hu : IsU
       Units.mul_inv, map_one, boundaryVal_one]
   have := boundaryVal_algebraMap_nonneg_of_isIntegral (R := R) (K := K) u₀.val
   have := boundaryVal_algebraMap_nonneg_of_isIntegral (R := R) (K := K) (u₀⁻¹ : Tˣ).val; omega
+
 /-- Associate elements $x \sim y$ in an integral $R$-algebra $T$ mapping compatibly into
 $K = \mathrm{Frac}(R)$ satisfy $\partial_R(\iota_{T,K}(x)) = \partial_R(\iota_{T,K}(y))$. -/
 theorem boundaryVal_algebraMap_eq_of_associated_of_isIntegral {x y : T} (hxy : Associated x y) :
@@ -361,6 +384,7 @@ theorem boundaryVal_eq_sum_of_isIrreducibleFactorization
     exact fun h0 ↦ (hL.1 p hp).ne_zero (hinj (h0.trans (map_zero _).symm))
   rw [← boundaryVal_algebraMap_eq_of_associated_of_isIntegral hL.2,
     ← Multiset.prod_hom L (algebraMap T K), boundaryVal_prod hL0, Multiset.map_map]
+
 /-- An atomic integral $R$-algebra $T$ injecting into $K = \mathrm{Frac}(R)$ over a half-factorial
 domain $R$ in which every irreducible $\pi \in T$ satisfies $\partial_R(\iota_{T,K}(\pi)) = 1$ is
 half-factorial. -/
@@ -376,6 +400,7 @@ theorem of_forall_irreducible_boundaryVal_eq_one [IsAtomicMonoid T]
           fun p hp ↦ hirr p (hL p hp),
         Multiset.map_const', Multiset.sum_replicate, nsmul_one]
     exact Nat.cast_inj.mp (by rw [← hsum L₁ h₁, ← hsum L₂ h₂, hprod])
+
 /-- For an integral $R$-algebra $T$ injecting into $K = \mathrm{Frac}(R)$ over a half-factorial
 domain $R$, if nonzero nonunits satisfy $1 \le \partial_R$ and irreducibles satisfy
 $\partial_R \le M$, then any two irreducible factorizations $L_1, L_2$ of $\beta \in T$ satisfy
@@ -434,12 +459,15 @@ private lemma span_singleton_ne_bot {x : R} (hx : x ≠ 0) :
 otherwise. -/
 noncomputable def primeIdealWeight (P : Ideal R) : ℕ := by
   classical exact if P.IsPrincipal then 2 else 1
+
 /-- Unfolding equation for `IsDedekindDomain.primeIdealWeight`. -/
 lemma primeIdealWeight_def (P : Ideal R) :
     primeIdealWeight P = @ite ℕ P.IsPrincipal (Classical.propDecidable _) 2 1 := (rfl)
+
 /-- Every principal ideal has `primeIdealWeight` equal to $2$. -/
 @[simp, grind =] lemma primeIdealWeight_of_isPrincipal {P : Ideal R} (hP : P.IsPrincipal) :
     primeIdealWeight P = 2 := by simp [primeIdealWeight, hP]
+
 /-- Every nonprincipal ideal has `primeIdealWeight` equal to $1$. -/
 @[simp, grind =] lemma primeIdealWeight_of_not_isPrincipal {P : Ideal R} (hP : ¬ P.IsPrincipal) :
     primeIdealWeight P = 1 := by simp [primeIdealWeight, hP]
@@ -490,32 +518,40 @@ private lemma normalizedFactors_span_ne_zero {a : R} (ha0 : a ≠ 0) (hau : ¬ I
 `ClassGroup.mk0` and $\bot$ to $1$. -/
 noncomputable def idealClass (I : Ideal R) : ClassGroup R := by
   classical exact if hI : I ∈ nonZeroDivisors (Ideal R) then ClassGroup.mk0 ⟨I, hI⟩ else 1
+
 /-- Unfolding equation for `IsDedekindDomain.idealClass`. -/
 lemma idealClass_def (I : Ideal R) : idealClass I = @dite (ClassGroup R)
     (I ∈ nonZeroDivisors (Ideal R)) (Classical.propDecidable _) (fun hI ↦ ClassGroup.mk0 ⟨I, hI⟩)
     (fun _ ↦ 1) := (rfl)
+
 /-- Totalized ideal class of the zero ideal $\bot$ is $1$. -/
 @[simp, grind =] lemma idealClass_bot : idealClass (⊥ : Ideal R) = 1 := by simp [idealClass]
+
 /-- For every nonzero ideal $I \ne \bot$ of a Dedekind domain $R$, `idealClass I` agrees with
 `ClassGroup.mk0`. -/
 lemma idealClass_eq_mk0 {I : Ideal R} (hI : I ≠ ⊥) :
     idealClass I = ClassGroup.mk0 ⟨I, mem_nonZeroDivisors_iff_ne_zero.mpr hI⟩ := by
   simp [idealClass, mem_nonZeroDivisors_iff_ne_zero.mpr hI]
+
 /-- Totalized ideal class of the unit ideal $1 = R$ is $1$. -/
 lemma idealClass_one : idealClass (1 : Ideal R) = 1 := by
   rw [idealClass_eq_mk0 (one_ne_zero : (1 : Ideal R) ≠ ⊥)]; exact map_one ClassGroup.mk0
+
 /-- Totalized ideal class of the top ideal $\top = R$ is $1$. -/
 @[simp, grind =] lemma idealClass_top : idealClass (⊤ : Ideal R) = 1 :=
   (Ideal.one_eq_top : (1 : Ideal R) = ⊤) ▸ idealClass_one
+
 /-- Multiplicativity of `idealClass` on nonzero ideals $I, J \ne \bot$ of a Dedekind domain. -/
 lemma idealClass_mul {I J : Ideal R} (hI : I ≠ ⊥) (hJ : J ≠ ⊥) :
     idealClass (I * J) = idealClass I * idealClass J := by
   rw [idealClass_eq_mk0 (mul_ne_zero hI hJ), idealClass_eq_mk0 hI, idealClass_eq_mk0 hJ,
     ← map_mul]; rfl
+
 /-- A nonzero ideal $I \ne \bot$ of a Dedekind domain has trivial ideal class if and only if $I$ is
 principal. -/
 lemma idealClass_eq_one_iff {I : Ideal R} (hI : I ≠ ⊥) : idealClass I = 1 ↔ I.IsPrincipal := by
   rw [idealClass_eq_mk0 hI, ClassGroup.mk0_eq_one_iff]
+
 /-- Power compatibility `idealClass (I ^ m) = idealClass I ^ m` for nonzero ideals $I \ne \bot$. -/
 lemma idealClass_pow {I : Ideal R} (hI : I ≠ ⊥) (m : ℕ) :
     idealClass (I ^ m) = idealClass I ^ m := by
@@ -527,23 +563,28 @@ lemma idealClass_pow {I : Ideal R} (hI : I ≠ ⊥) (m : ℕ) :
 domain. -/
 noncomputable def spanWeight (a : R) : ℕ :=
   ((normalizedFactors (Ideal.span ({a} : Set R))).map primeIdealWeight).sum
+
 /-- Unfolding equation for `IsDedekindDomain.spanWeight`. -/
 lemma spanWeight_def (a : R) :
     spanWeight a = ((normalizedFactors (Ideal.span ({a} : Set R))).map primeIdealWeight).sum := rfl
+
 /-- Weighted prime-ideal count of $0 \in R$ is $0$. -/
 @[simp, grind =] lemma spanWeight_zero : spanWeight (0 : R) = 0 := by
   rw [spanWeight_def, Ideal.span_singleton_zero, ← Submodule.zero_eq_bot, normalizedFactors_zero,
     Multiset.map_zero, Multiset.sum_zero]
+
 /-- Weighted prime-ideal count of $1 \in R$ is $0$. -/
 @[simp, grind =] lemma spanWeight_one : spanWeight (1 : R) = 0 := by
   rw [spanWeight_def, Ideal.span_singleton_one, ← Ideal.one_eq_top, normalizedFactors_one,
     Multiset.map_zero, Multiset.sum_zero]
+
 /-- Additivity `spanWeight (a * b) = spanWeight a + spanWeight b` for nonzero $a, b \in R$. -/
 lemma spanWeight_mul {a b : R} (ha : a ≠ 0) (hb : b ≠ 0) :
     spanWeight (a * b) = spanWeight a + spanWeight b := by
   simp only [spanWeight_def, ← Ideal.span_singleton_mul_span_singleton]
   rw [normalizedFactors_mul (span_singleton_ne_bot ha) (span_singleton_ne_bot hb),
     Multiset.map_add, Multiset.sum_add]
+
 /-- Multiset additivity `spanWeight L.prod = (L.map spanWeight).sum` for multisets of nonzero
 elements of $R$. -/
 lemma spanWeight_prod {L : Multiset R} (hL : ∀ x ∈ L, x ≠ 0) :

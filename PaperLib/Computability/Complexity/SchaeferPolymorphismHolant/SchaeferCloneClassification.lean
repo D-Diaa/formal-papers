@@ -534,44 +534,56 @@ section SchaeferBooleanOps
 
 /-- The constant-`false` unary Boolean operation. -/
 def constFalseOp : (Fin 1 → Bool) → Bool := fun _ ↦ false
+
 /-- Definitional unfolding of `constFalseOp`. -/
 lemma constFalseOp_def : constFalseOp = fun _ : Fin 1 → Bool ↦ false := by rfl
+
 /-- Evaluation rule for `constFalseOp`. -/
 @[simp, grind =] lemma constFalseOp_apply (x : Fin 1 → Bool) : constFalseOp x = false := by rfl
 
 /-- The constant-`true` unary Boolean operation. -/
 def constTrueOp : (Fin 1 → Bool) → Bool := fun _ ↦ true
+
 /-- Definitional unfolding of `constTrueOp`. -/
 lemma constTrueOp_def : constTrueOp = fun _ : Fin 1 → Bool ↦ true := by rfl
+
 /-- Evaluation rule for `constTrueOp`. -/
 @[simp, grind =] lemma constTrueOp_apply (x : Fin 1 → Bool) : constTrueOp x = true := by rfl
 
 /-- The unary Boolean negation operation. -/
 def notOp : (Fin 1 → Bool) → Bool := fun x ↦ !(x 0)
+
 /-- Definitional unfolding of `notOp`. -/
 lemma notOp_def : notOp = fun x : Fin 1 → Bool ↦ !(x 0) := by rfl
+
 /-- Evaluation rule for `notOp`. -/
 @[simp, grind =] lemma notOp_apply (x : Fin 1 → Bool) : notOp x = !(x 0) := by rfl
 
 /-- The binary Boolean conjunction operation. -/
 def andOp : (Fin 2 → Bool) → Bool := fun x ↦ x 0 && x 1
+
 /-- Definitional unfolding of `andOp`. -/
 lemma andOp_def : andOp = fun x : Fin 2 → Bool ↦ x 0 && x 1 := by rfl
+
 /-- Evaluation rule for `andOp`. -/
 @[simp, grind =] lemma andOp_apply (x : Fin 2 → Bool) : andOp x = (x 0 && x 1) := by rfl
 
 /-- The binary Boolean disjunction operation. -/
 def orOp : (Fin 2 → Bool) → Bool := fun x ↦ x 0 || x 1
+
 /-- Definitional unfolding of `orOp`. -/
 lemma orOp_def : orOp = fun x : Fin 2 → Bool ↦ x 0 || x 1 := by rfl
+
 /-- Evaluation rule for `orOp`. -/
 @[simp, grind =] lemma orOp_apply (x : Fin 2 → Bool) : orOp x = (x 0 || x 1) := by rfl
 
 /-- The ternary Boolean majority operation. -/
 def majOp : (Fin 3 → Bool) → Bool := fun x ↦ (x 0 && x 1) || (x 0 && x 2) || (x 1 && x 2)
+
 /-- Definitional unfolding of `majOp`. -/
 lemma majOp_def :
     majOp = fun x : Fin 3 → Bool ↦ (x 0 && x 1) || (x 0 && x 2) || (x 1 && x 2) := by rfl
+
 /-- Evaluation rule for `majOp`. -/
 @[simp, grind =]
 lemma majOp_apply (x : Fin 3 → Bool) :
@@ -579,8 +591,10 @@ lemma majOp_apply (x : Fin 3 → Bool) :
 
 /-- The ternary Boolean affine (parity) operation `x₀ ⊕ x₁ ⊕ x₂`. -/
 def affineOp : (Fin 3 → Bool) → Bool := fun x ↦ xor (xor (x 0) (x 1)) (x 2)
+
 /-- Definitional unfolding of `affineOp`. -/
 lemma affineOp_def : affineOp = fun x : Fin 3 → Bool ↦ xor (xor (x 0) (x 1)) (x 2) := by rfl
+
 /-- Evaluation rule for `affineOp`. -/
 @[simp, grind =]
 lemma affineOp_apply (x : Fin 3 → Bool) : affineOp x = xor (xor (x 0) (x 1)) (x 2) := by rfl
@@ -626,11 +640,14 @@ lemma isSchaeferTractable_iff {Γ : ∀ r : ℕ, Set (Set (Fin r → Bool))} :
 
 /-- The ternary Not-All-Equal relation `NAE-3SAT` on `Bool`. -/
 def nae3Rel : Set (Fin 3 → Bool) := {x | ¬ (x 0 = x 1 ∧ x 1 = x 2)}
+
 /-- Definitional unfolding of `nae3Rel`. -/
 lemma nae3Rel_def : nae3Rel = {x : Fin 3 → Bool | ¬ (x 0 = x 1 ∧ x 1 = x 2)} := by rfl
+
 /-- Membership characterization for `nae3Rel`. -/
 @[simp, grind =]
 lemma mem_nae3Rel_iff {x : Fin 3 → Bool} : x ∈ nae3Rel ↔ ¬ (x 0 = x 1 ∧ x 1 = x 2) := by rfl
+
 /-- `nae3Rel` is nonempty. -/
 theorem nae3Rel_nonempty : nae3Rel.Nonempty := ⟨![true, false, false], by simp⟩
 
@@ -661,26 +678,32 @@ theorem oneInThreeRel_nonempty : oneInThreeRel.Nonempty := ⟨![true, false, fal
 
 /-- The positive ternary 3-SAT clause relation `{x | x 0 = true ∨ x 1 = true ∨ x 2 = true}`. -/
 def threeSATClauseRel : Set (Fin 3 → Bool) := {x | x 0 = true ∨ x 1 = true ∨ x 2 = true}
+
 /-- Definitional unfolding of `threeSATClauseRel`. -/
 lemma threeSATClauseRel_def :
     threeSATClauseRel = {x : Fin 3 → Bool | x 0 = true ∨ x 1 = true ∨ x 2 = true} := by rfl
+
 /-- Membership characterization for `threeSATClauseRel`. -/
 @[simp, grind =]
 lemma mem_threeSATClauseRel_iff {x : Fin 3 → Bool} :
     x ∈ threeSATClauseRel ↔ x 0 = true ∨ x 1 = true ∨ x 2 = true := by rfl
+
 /-- `threeSATClauseRel` is nonempty. -/
 theorem threeSATClauseRel_nonempty : threeSATClauseRel.Nonempty := ⟨![true, false, false], by simp⟩
 
 /-- Signed ternary 3-SAT clause relation with polarity vector `p : Fin 3 → Bool`. -/
 def threeSATSignedClauseRel (p : Fin 3 → Bool) : Set (Fin 3 → Bool) :=
   {x | x 0 = p 0 ∨ x 1 = p 1 ∨ x 2 = p 2}
+
 /-- Definitional unfolding of `threeSATSignedClauseRel`. -/
 lemma threeSATSignedClauseRel_def (p : Fin 3 → Bool) :
     threeSATSignedClauseRel p = {x : Fin 3 → Bool | x 0 = p 0 ∨ x 1 = p 1 ∨ x 2 = p 2} := by rfl
+
 /-- Membership characterization for `threeSATSignedClauseRel`. -/
 @[simp, grind =]
 lemma mem_threeSATSignedClauseRel_iff {p x : Fin 3 → Bool} :
     x ∈ threeSATSignedClauseRel p ↔ x 0 = p 0 ∨ x 1 = p 1 ∨ x 2 = p 2 := by rfl
+
 /-- `threeSATSignedClauseRel p` is nonempty for every polarity pattern `p`. -/
 theorem threeSATSignedClauseRel_nonempty (p : Fin 3 → Bool) :
     (threeSATSignedClauseRel p).Nonempty := ⟨p, Or.inl rfl⟩

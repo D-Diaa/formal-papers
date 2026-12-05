@@ -126,9 +126,13 @@ instance : Module F (Biderivation Φ Ψ) :=
   DFunLike.coe_injective.module F ⟨⟨(⇑), rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)
 
 @[simp] theorem coe_zero : ⇑(0 : Biderivation Φ Ψ) = 0 := rfl
+
 @[simp] theorem coe_add (δ₁ δ₂ : Biderivation Φ Ψ) : ⇑(δ₁ + δ₂) = ⇑δ₁ + ⇑δ₂ := rfl
+
 @[simp] theorem coe_neg (δ : Biderivation Φ Ψ) : ⇑(-δ) = -⇑δ := rfl
+
 @[simp] theorem coe_sub (δ₁ δ₂ : Biderivation Φ Ψ) : ⇑(δ₁ - δ₂) = ⇑δ₁ - ⇑δ₂ := rfl
+
 @[simp] theorem coe_smul (c : F) (δ : Biderivation Φ Ψ) : ⇑(c • δ) = c • ⇑δ := rfl
 
 @[simp]
@@ -368,9 +372,13 @@ theorem mk_eq_mk_iff {δ₁ δ₂ : Biderivation Φ Ψ} :
   Submodule.Quotient.eq _
 
 @[simp] theorem mk_zero : mk (0 : Biderivation Φ Ψ) = 0 := by rfl
+
 @[simp] theorem mk_add (δ₁ δ₂ : Biderivation Φ Ψ) : mk (δ₁ + δ₂) = mk δ₁ + mk δ₂ := by rfl
+
 @[simp] theorem mk_neg (δ : Biderivation Φ Ψ) : mk (-δ) = -mk δ := by rfl
+
 @[simp] theorem mk_sub (δ₁ δ₂ : Biderivation Φ Ψ) : mk (δ₁ - δ₂) = mk δ₁ - mk δ₂ := by rfl
+
 @[simp] theorem mk_smul (c : F) (δ : Biderivation Φ Ψ) : mk (c • δ) = c • mk δ := by rfl
 
 @[elab_as_elim]
@@ -493,9 +501,13 @@ theorem mk_eq_mk_iff {δ₁ δ₂ : derZeroSubmodule Φ Ψ} :
   rfl
 
 @[simp] theorem mk_zero : mk (0 : derZeroSubmodule Φ Ψ) = 0 := by rfl
+
 @[simp] theorem mk_add (δ₁ δ₂ : derZeroSubmodule Φ Ψ) : mk (δ₁ + δ₂) = mk δ₁ + mk δ₂ := by rfl
+
 @[simp] theorem mk_neg (δ : derZeroSubmodule Φ Ψ) : mk (-δ) = -mk δ := by rfl
+
 @[simp] theorem mk_sub (δ₁ δ₂ : derZeroSubmodule Φ Ψ) : mk (δ₁ - δ₂) = mk δ₁ - mk δ₂ := by rfl
+
 @[simp] theorem mk_smul (c : F) (δ : derZeroSubmodule Φ Ψ) : mk (c • δ) = c • mk δ := by rfl
 
 @[elab_as_elim]

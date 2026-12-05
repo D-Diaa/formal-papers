@@ -168,9 +168,11 @@ variable {m n : ℕ}
 /-- A real cubic tensor `A` is **positive semidefinite** if `0 ≤ A.homogForm x` for all
 `x : Fin n → ℝ`. -/
 @[expose] def IsPosSemidef (A : CubicTensor m n ℝ) : Prop := ∀ x : Fin n → ℝ, 0 ≤ A.homogForm x
+
 /-- Definitional expansion of `CubicTensor.IsPosSemidef`. -/
 theorem isPosSemidef_def (A : CubicTensor m n ℝ) :
     A.IsPosSemidef = (∀ x : Fin n → ℝ, 0 ≤ A.homogForm x) := rfl
+
 /-- Characterization of `CubicTensor.IsPosSemidef`. -/
 @[simp, grind =] theorem isPosSemidef_iff (A : CubicTensor m n ℝ) :
     A.IsPosSemidef ↔ ∀ x : Fin n → ℝ, 0 ≤ A.homogForm x := Iff.rfl
@@ -178,34 +180,42 @@ theorem isPosSemidef_def (A : CubicTensor m n ℝ) :
 /-- Every positive definite cubic tensor of order `0 < m` is positive semidefinite. -/
 theorem IsPosDef.isPosSemidef (hm : 0 < m) {A : CubicTensor m n ℝ} (hA : A.IsPosDef) :
     A.IsPosSemidef := hA.homogForm_nonneg hm
+
 /-- Every positive semidefinite cubic tensor is copositive. -/
 theorem IsPosSemidef.isCopositive {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) :
     A.IsCopositive := fun x _ ↦ hA x
+
 /-- The zero tensor is positive semidefinite. -/
 theorem isPosSemidef_zero : (0 : CubicTensor m n ℝ).IsPosSemidef := fun x ↦ by
   rw [homogForm_zero_left]
+
 /-- Sum of two positive semidefinite cubic tensors is positive semidefinite. -/
 theorem isPosSemidef_add {A B : CubicTensor m n ℝ} (hA : A.IsPosSemidef)
     (hB : B.IsPosSemidef) : (A + B).IsPosSemidef := fun x ↦ by
   rw [homogForm_add]; exact add_nonneg (hA x) (hB x)
+
 /-- Nonnegative scalar multiplication preserves positive semidefiniteness. -/
 theorem isPosSemidef_smul {c : ℝ} (hc : 0 ≤ c) {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) :
     (c • A).IsPosSemidef := fun x ↦ by
   rw [homogForm_smul_left]; exact mul_nonneg hc (hA x)
+
 /-- Positive scalar multiplication preserves and reflects positive semidefiniteness. -/
 theorem isPosSemidef_smul_iff {c : ℝ} (hc : 0 < c) {A : CubicTensor m n ℝ} :
     (c • A).IsPosSemidef ↔ A.IsPosSemidef :=
   ⟨fun h x ↦ nonneg_of_mul_nonneg_right (by simpa [homogForm_smul_left] using h x) hc,
     isPosSemidef_smul hc.le⟩
+
 /-- Diagonal entries of a positive semidefinite cubic tensor are nonnegative. -/
 theorem IsPosSemidef.diag_nonneg {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) (i : Fin n) :
     0 ≤ A (fun _ ↦ i) := by rw [← homogForm_single_one A i]; exact hA (Pi.single i 1)
+
 /-- Even-order diagonal positive semidefiniteness criterion (`Even m`, `0 < m`). -/
 theorem isPosSemidef_diagonal_iff (he : Even m) (hm : 0 < m) (d : Fin n → ℝ) :
     (diagonal (m := m) d).IsPosSemidef ↔ ∀ i, 0 ≤ d i := by
   refine ⟨fun h i ↦ by rw [← diagonal_apply_const hm d i]; exact h.diag_nonneg i, fun hd x ↦ ?_⟩
   rw [homogForm_diagonal hm]
   exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hd i) (he.pow_nonneg (x i))
+
 /-- The even-order identity tensor is positive semidefinite. -/
 theorem isPosSemidef_identity (he : Even m) :
     (identity m n : CubicTensor m n ℝ).IsPosSemidef := by
@@ -213,6 +223,7 @@ theorem isPosSemidef_identity (he : Even m) :
   · intro x; rw [homogForm_def]
     exact Finset.sum_nonneg fun idx _ ↦ by simp [identity_apply]
   · rw [identity_def, isPosSemidef_diagonal_iff he hm]; exact fun _ ↦ zero_le_one
+
 /-- Any positive semidefinite cubic tensor of odd order has identically zero homogeneous form. -/
 theorem IsPosSemidef.homogForm_eq_zero_of_odd (ho : Odd m) {A : CubicTensor m n ℝ}
     (hA : A.IsPosSemidef) (x : Fin n → ℝ) : A.homogForm x = 0 := by
@@ -220,10 +231,12 @@ theorem IsPosSemidef.homogForm_eq_zero_of_odd (ho : Odd m) {A : CubicTensor m n 
   have h2 : 0 ≤ A.homogForm (-x) := hA (-x)
   rw [show (-x) = (-1 : ℝ) • x by simp, homogForm_smul, ho.neg_one_pow, neg_one_mul] at h2
   linarith
+
 /-- Order-2 positive semidefiniteness via quadratic forms (without symmetry). -/
 theorem isPosSemidef_two_iff_forall_dotProduct_mulVec_nonneg (A : CubicTensor 2 n ℝ) :
     A.IsPosSemidef ↔ ∀ x : Fin n → ℝ, 0 ≤ x ⬝ᵥ (A.toMatrix *ᵥ x) := by
   simp_rw [isPosSemidef_iff, homogForm_two_eq_dotProduct_mulVec]
+
 /-- For a symmetric order-2 cubic tensor `A`, `A.IsPosSemidef ↔ A.toMatrix.PosSemidef`. -/
 theorem IsSymmetric.isPosSemidef_two_iff_posSemidef_toMatrix {A : CubicTensor 2 n ℝ}
     (hA : A.IsSymmetric) : A.IsPosSemidef ↔ A.toMatrix.PosSemidef := by
@@ -234,10 +247,12 @@ theorem IsSymmetric.isPosSemidef_two_iff_posSemidef_toMatrix {A : CubicTensor 2 
 with `0 ≤ x i * A.vecContract x i`. -/
 @[expose] def IsP0Tensor (A : CubicTensor m n ℝ) : Prop :=
   ∀ x : Fin n → ℝ, x ≠ 0 → ∃ i : Fin n, x i ≠ 0 ∧ 0 ≤ x i * A.vecContract x i
+
 /-- Definitional expansion of `CubicTensor.IsP0Tensor`. -/
 theorem isP0Tensor_def (A : CubicTensor m n ℝ) :
     A.IsP0Tensor =
       (∀ x : Fin n → ℝ, x ≠ 0 → ∃ i : Fin n, x i ≠ 0 ∧ 0 ≤ x i * A.vecContract x i) := rfl
+
 /-- Characterization of `CubicTensor.IsP0Tensor`. -/
 @[simp, grind =] theorem isP0Tensor_iff (A : CubicTensor m n ℝ) :
     A.IsP0Tensor ↔
@@ -248,6 +263,7 @@ theorem IsPTensor.isP0Tensor {A : CubicTensor m n ℝ} (hA : A.IsPTensor) : A.Is
   intro x hx; obtain ⟨i, hi⟩ := hA x hx
   refine ⟨i, fun h0 ↦ ?_, hi.le⟩
   rw [h0, zero_mul] at hi; exact lt_irrefl 0 hi
+
 /-- Every positive semidefinite cubic tensor of order `0 < m` is a P₀-tensor. -/
 theorem IsPosSemidef.isP0Tensor (hm : 0 < m) {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef) :
     A.IsP0Tensor := by
@@ -263,6 +279,7 @@ theorem IsPosSemidef.isP0Tensor (hm : 0 < m) {A : CubicTensor m n ℝ} (hA : A.I
   change x ⬝ᵥ A.vecContract x < 0 at hsum
   rw [dotProduct_vecContract hm] at hsum
   exact not_lt_of_ge (hA x) hsum
+
 /-- Diagonal entries of a P₀-tensor of order `0 < m` are nonnegative. -/
 theorem IsP0Tensor.diag_nonneg (hm : 0 < m) {A : CubicTensor m n ℝ} (hA : A.IsP0Tensor)
     (i : Fin n) : 0 ≤ A (fun _ ↦ i) := by
@@ -270,9 +287,11 @@ theorem IsP0Tensor.diag_nonneg (hm : 0 < m) {A : CubicTensor m n ℝ} (hA : A.Is
   have hji : j = i := by
     by_contra hne; exact hj0 (by simp [Pi.single_eq_of_ne hne])
   subst hji; rwa [Pi.single_eq_same, one_mul, vecContract_single_one_self hm A j] at hj
+
 /-- The zero tensor is a P₀-tensor. -/
 theorem isP0Tensor_zero : (0 : CubicTensor m n ℝ).IsP0Tensor := fun x hx ↦ by
   obtain ⟨i, hi⟩ := exists_coord_ne_zero hx; exact ⟨i, hi, by simp⟩
+
 /-- Positive scalar multiplication preserves and reflects the P₀-tensor property. -/
 theorem isP0Tensor_smul_iff {c : ℝ} (hc : 0 < c) {A : CubicTensor m n ℝ} :
     (c • A).IsP0Tensor ↔ A.IsP0Tensor := by
@@ -280,11 +299,13 @@ theorem isP0Tensor_smul_iff {c : ℝ} (hc : 0 < c) {A : CubicTensor m n ℝ} :
       x i * (c • A).vecContract x i = c * (x i * A.vecContract x i) := by
     rw [vecContract_smul_left, Pi.smul_apply, smul_eq_mul]; ring
   simp only [isP0Tensor_iff, hmul, mul_nonneg_iff_of_pos_left hc]
+
 /-- Even-order diagonal P₀-tensor criterion (`Even m`, `0 < m`). -/
 theorem isP0Tensor_diagonal_iff (he : Even m) (hm : 0 < m) (d : Fin n → ℝ) :
     (diagonal (m := m) d).IsP0Tensor ↔ ∀ i, 0 ≤ d i :=
   ⟨fun h i ↦ by rw [← diagonal_apply_const hm d i]; exact h.diag_nonneg hm i,
     fun hd ↦ ((isPosSemidef_diagonal_iff he hm d).mpr hd).isP0Tensor hm⟩
+
 /-- The even-order identity tensor (`0 < m`) is a P₀-tensor. -/
 theorem isP0Tensor_identity (he : Even m) (hm : 0 < m) :
     (identity m n : CubicTensor m n ℝ).IsP0Tensor :=
@@ -433,9 +454,11 @@ variable {m n : ℕ}
 (at multi-indices having two distinct coordinates) are nonpositive (`≤ 0`). -/
 @[expose] def IsZTensor {R : Type*} [Zero R] [LE R] (A : CubicTensor m n R) : Prop :=
   ∀ idx : Fin m → Fin n, (∃ j k : Fin m, idx j ≠ idx k) → A idx ≤ 0
+
 /-- Definitional expansion of `CubicTensor.IsZTensor`. -/
 theorem isZTensor_def {R : Type*} [Zero R] [LE R] (A : CubicTensor m n R) :
     A.IsZTensor = (∀ idx : Fin m → Fin n, (∃ j k : Fin m, idx j ≠ idx k) → A idx ≤ 0) := rfl
+
 /-- Characterization of `CubicTensor.IsZTensor` by quantifying over distinct mode pairs. -/
 @[simp, grind =] theorem isZTensor_iff {R : Type*} [Zero R] [LE R] (A : CubicTensor m n R) :
     A.IsZTensor ↔ ∀ (idx : Fin m → Fin n) (j k : Fin m), idx j ≠ idx k → A idx ≤ 0 := by
@@ -449,6 +472,7 @@ theorem IsZTensor.apply_le_zero_of_ne_const {R : Type*} [Zero R] [LE R] {A : Cub
     by_contra hall; push Not at hall; exact hne (funext fun k ↦ (hall k).trans hk₀)
   obtain ⟨k, hkk₀⟩ := hk
   exact hA idx ⟨k, k₀, hkk₀⟩
+
 /-- Order-2 Z-tensor characterization: off-diagonal matrix entries are nonpositive. -/
 theorem isZTensor_two_iff_forall_ne {R : Type*} [Zero R] [LE R] (A : CubicTensor 2 n R) :
     A.IsZTensor ↔ ∀ i j : Fin n, i ≠ j → A ![i, j] ≤ 0 := by
@@ -462,16 +486,20 @@ theorem isZTensor_two_iff_forall_ne {R : Type*} [Zero R] [LE R] (A : CubicTensor
     · exact hjk
     · exact hjk.symm
     · exact absurd rfl hjk
+
 /-- The zero tensor is a Z-tensor. -/
 theorem isZTensor_zero {R : Type*} [Zero R] [Preorder R] : (0 : CubicTensor m n R).IsZTensor :=
   fun _ _ ↦ le_refl 0
+
 /-- Every diagonal cubic tensor is a Z-tensor. -/
 theorem IsDiagonal.isZTensor {R : Type*} [Zero R] [Preorder R] {A : CubicTensor m n R}
     (hA : A.IsDiagonal) : A.IsZTensor := fun idx h ↦ by rw [hA idx h]
+
 /-- Sum of two Z-tensors is a Z-tensor. -/
 theorem IsZTensor.add {R : Type*} [AddCommMonoid R] [Preorder R] [AddLeftMono R]
     {A B : CubicTensor m n R} (hA : A.IsZTensor) (hB : B.IsZTensor) : (A + B).IsZTensor :=
   fun idx h ↦ add_nonpos (hA idx h) (hB idx h)
+
 /-- Nonnegative scalar multiplication preserves the Z-tensor property. -/
 theorem IsZTensor.smul {S R : Type*} [Zero S] [Zero R] [SMulZeroClass S R] [Preorder S]
     [Preorder R] [PosSMulMono S R] {c : S} (hc : 0 ≤ c) {A : CubicTensor m n R}
@@ -486,11 +514,13 @@ variable {m n : ℕ}
 /-- The `i`-th mode-0 row sum `∑_{idx 0 = i} A idx` (zero when `m = 0`). -/
 @[expose] def rowSum {R : Type*} [AddCommMonoid R] (A : CubicTensor m n R) (i : Fin n) : R :=
   if h : 0 < m then ∑ idx : Fin m → Fin n, if idx ⟨0, h⟩ = i then A idx else 0 else 0
+
 /-- Definitional expansion of `CubicTensor.rowSum`. -/
 theorem rowSum_def {R : Type*} [AddCommMonoid R] (A : CubicTensor m n R) (i : Fin n) :
     A.rowSum i =
       if h : 0 < m then ∑ idx : Fin m → Fin n, if idx ⟨0, h⟩ = i then A idx else 0 else 0 :=
   rfl
+
 /-- Explicit entry formula for `rowSum` when `0 < m`. -/
 theorem rowSum_apply_of_pos {R : Type*} [AddCommMonoid R] (hm : 0 < m)
     (A : CubicTensor m n R) (i : Fin n) :
@@ -503,12 +533,14 @@ theorem rowSum_eq_vecContract_one {R : Type*} [CommSemiring R] (A : CubicTensor 
   by_cases hm : 0 < m
   · rw [rowSum_apply_of_pos hm, vecContract_apply_of_pos hm]; simp
   · simp [rowSum_def, vecContract_apply, hm]
+
 /-- Every row sum of the zero tensor is `0`. -/
 @[simp, grind =] theorem rowSum_zero {R : Type*} [AddCommMonoid R] (i : Fin n) :
     (0 : CubicTensor m n R).rowSum i = 0 := by
   by_cases hm : 0 < m
   · simp [rowSum_apply_of_pos hm]
   · simp [rowSum_def, hm]
+
 /-- Row sums are additive in `A`. -/
 @[simp] theorem rowSum_add {R : Type*} [AddCommMonoid R] (A B : CubicTensor m n R) (i : Fin n) :
     (A + B).rowSum i = A.rowSum i + B.rowSum i := by
@@ -516,6 +548,7 @@ theorem rowSum_eq_vecContract_one {R : Type*} [CommSemiring R] (A : CubicTensor 
   · simp only [rowSum_apply_of_pos hm, Pi.add_apply, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
   · simp [rowSum_def, hm]
+
 /-- Row sums are subtractive in `A`. -/
 @[simp] theorem rowSum_sub {R : Type*} [AddCommGroup R] (A B : CubicTensor m n R) (i : Fin n) :
     (A - B).rowSum i = A.rowSum i - B.rowSum i := by
@@ -523,6 +556,7 @@ theorem rowSum_eq_vecContract_one {R : Type*} [CommSemiring R] (A : CubicTensor 
   · simp only [rowSum_apply_of_pos hm, Pi.sub_apply, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
   · simp [rowSum_def, hm]
+
 /-- Row sums commute with scalar multiplication on `A`. -/
 @[simp] theorem rowSum_smul {S R : Type*} [AddCommMonoid R] [DistribSMul S R] (c : S)
     (A : CubicTensor m n R) (i : Fin n) : (c • A).rowSum i = c • A.rowSum i := by
@@ -530,6 +564,7 @@ theorem rowSum_eq_vecContract_one {R : Type*} [CommSemiring R] (A : CubicTensor 
   · simp only [rowSum_apply_of_pos hm, Pi.smul_apply, Finset.smul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
   · simp [rowSum_def, hm]
+
 /-- Every row sum of a diagonal tensor `diagonal d` of order `0 < m` equals `d i`. -/
 theorem rowSum_diagonal {R : Type*} [AddCommMonoid R] (hm : 0 < m) (d : Fin n → R)
     (i : Fin n) : (diagonal (m := m) d).rowSum i = d i := by
@@ -541,6 +576,7 @@ theorem rowSum_diagonal {R : Type*} [AddCommMonoid R] (hm : 0 < m) (d : Fin n �
       rw [diagonal_apply_of_ne d hk]
     · rfl
   · exact fun h ↦ absurd (Finset.mem_univ _) h
+
 /-- Splitting `A.rowSum i` into the diagonal entry `A (fun _ ↦ i)` and the off-diagonal sum. -/
 theorem rowSum_eq_diag_add_offDiag {R : Type*} [AddCommMonoid R] (hm : 0 < m)
     (A : CubicTensor m n R) (i : Fin n) :
@@ -563,11 +599,13 @@ variable {m n : ℕ}
   if h : 0 < m then
     ∑ idx : Fin m → Fin n, if idx ⟨0, h⟩ = i ∧ idx ≠ (fun _ ↦ i) then |A idx| else 0
   else 0
+
 /-- Definitional expansion of `CubicTensor.offDiagRowAbsSum`. -/
 theorem offDiagRowAbsSum_def (A : CubicTensor m n ℝ) (i : Fin n) :
     A.offDiagRowAbsSum i = if h : 0 < m then
       ∑ idx : Fin m → Fin n, if idx ⟨0, h⟩ = i ∧ idx ≠ (fun _ ↦ i) then |A idx| else 0
     else 0 := rfl
+
 /-- Explicit entry formula for `offDiagRowAbsSum` when `0 < m`. -/
 theorem offDiagRowAbsSum_apply_of_pos (hm : 0 < m) (A : CubicTensor m n ℝ) (i : Fin n) :
     A.offDiagRowAbsSum i =
@@ -581,12 +619,14 @@ theorem offDiagRowAbsSum_nonneg (A : CubicTensor m n ℝ) (i : Fin n) :
   · rw [offDiagRowAbsSum_apply_of_pos hm]
     exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> positivity
   · simp [offDiagRowAbsSum_def, hm]
+
 /-- Every off-diagonal absolute row sum of the zero tensor is `0`. -/
 @[simp, grind =] theorem offDiagRowAbsSum_zero (i : Fin n) :
     (0 : CubicTensor m n ℝ).offDiagRowAbsSum i = 0 := by
   by_cases hm : 0 < m
   · simp [offDiagRowAbsSum_apply_of_pos hm]
   · simp [offDiagRowAbsSum_def, hm]
+
 /-- Every off-diagonal absolute row sum of a diagonal tensor is `0`. -/
 @[simp, grind =] theorem offDiagRowAbsSum_diagonal (d : Fin n → ℝ) (i : Fin n) :
     (diagonal (m := m) d).offDiagRowAbsSum i = 0 := by
@@ -598,6 +638,7 @@ theorem offDiagRowAbsSum_nonneg (A : CubicTensor m n ℝ) (i : Fin n) :
       rw [diagonal_apply_of_ne d hk, abs_zero]
     · rfl
   · simp [offDiagRowAbsSum_def, hm]
+
 /-- For order `m = 2`, `A.offDiagRowAbsSum i` equals `A.toMatrix.offDiagRowSum i`. -/
 theorem offDiagRowAbsSum_two_eq_offDiagRowSum (A : CubicTensor 2 n ℝ) (i : Fin n) :
     A.offDiagRowAbsSum i = A.toMatrix.offDiagRowSum i := by
@@ -626,6 +667,7 @@ theorem offDiagRowAbsSum_two_eq_offDiagRowSum (A : CubicTensor 2 n ℝ) (i : Fin
       simp [Finset.ne_of_mem_erase hb, toMatrix_apply, Real.norm_eq_abs]
   · intro a _ ha; exact Finset.sum_eq_zero fun b _ ↦ by simp [ha]
   · intro h; exact absurd (Finset.mem_univ i) h
+
 /-- For a Z-tensor of order `0 < m`, `rowSum` equals the diagonal entry minus
 `offDiagRowAbsSum`. -/
 theorem rowSum_eq_diag_sub_offDiagRowAbsSum_of_isZTensor (hm : 0 < m)
@@ -642,9 +684,11 @@ theorem rowSum_eq_diag_sub_offDiagRowAbsSum_of_isZTensor (hm : 0 < m)
 `A.offDiagRowAbsSum i ≤ A (fun _ ↦ i)` for every `i : Fin n`. -/
 @[expose] def IsDiagDominant (A : CubicTensor m n ℝ) : Prop :=
   ∀ i : Fin n, A.offDiagRowAbsSum i ≤ A (fun _ ↦ i)
+
 /-- Definitional expansion of `CubicTensor.IsDiagDominant`. -/
 theorem isDiagDominant_def (A : CubicTensor m n ℝ) :
     A.IsDiagDominant = (∀ i : Fin n, A.offDiagRowAbsSum i ≤ A (fun _ ↦ i)) := rfl
+
 /-- Characterization of `CubicTensor.IsDiagDominant`. -/
 @[simp, grind =] theorem isDiagDominant_iff (A : CubicTensor m n ℝ) :
     A.IsDiagDominant ↔ ∀ i : Fin n, A.offDiagRowAbsSum i ≤ A (fun _ ↦ i) := Iff.rfl
@@ -653,9 +697,11 @@ theorem isDiagDominant_def (A : CubicTensor m n ℝ) :
 `A.offDiagRowAbsSum i < A (fun _ ↦ i)` for every `i : Fin n`. -/
 @[expose] def IsStrictlyDiagDominant (A : CubicTensor m n ℝ) : Prop :=
   ∀ i : Fin n, A.offDiagRowAbsSum i < A (fun _ ↦ i)
+
 /-- Definitional expansion of `CubicTensor.IsStrictlyDiagDominant`. -/
 theorem isStrictlyDiagDominant_def (A : CubicTensor m n ℝ) :
     A.IsStrictlyDiagDominant = (∀ i : Fin n, A.offDiagRowAbsSum i < A (fun _ ↦ i)) := rfl
+
 /-- Characterization of `CubicTensor.IsStrictlyDiagDominant`. -/
 @[simp, grind =] theorem isStrictlyDiagDominant_iff (A : CubicTensor m n ℝ) :
     A.IsStrictlyDiagDominant ↔ ∀ i : Fin n, A.offDiagRowAbsSum i < A (fun _ ↦ i) := Iff.rfl
@@ -663,19 +709,23 @@ theorem isStrictlyDiagDominant_def (A : CubicTensor m n ℝ) :
 /-- Every strictly diagonally dominant cubic tensor is weakly diagonally dominant. -/
 theorem IsStrictlyDiagDominant.isDiagDominant {A : CubicTensor m n ℝ}
     (hA : A.IsStrictlyDiagDominant) : A.IsDiagDominant := fun i ↦ (hA i).le
+
 /-- Diagonal entries of a weakly diagonally dominant cubic tensor are nonnegative. -/
 theorem IsDiagDominant.diag_nonneg {A : CubicTensor m n ℝ} (hA : A.IsDiagDominant) (i : Fin n) :
     0 ≤ A (fun _ ↦ i) := (A.offDiagRowAbsSum_nonneg i).trans (hA i)
+
 /-- Diagonal entries of a strictly diagonally dominant cubic tensor are strictly positive. -/
 theorem IsStrictlyDiagDominant.diag_pos {A : CubicTensor m n ℝ}
     (hA : A.IsStrictlyDiagDominant) (i : Fin n) : 0 < A (fun _ ↦ i) :=
   (A.offDiagRowAbsSum_nonneg i).trans_lt (hA i)
+
 /-- The identity cubic tensor is weakly diagonally dominant for every order `m`. -/
 theorem isDiagDominant_identity : (identity m n : CubicTensor m n ℝ).IsDiagDominant := fun i ↦ by
   rw [identity_def, offDiagRowAbsSum_diagonal]
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp [diagonal_apply]
   · rw [diagonal_apply_const hm]; exact zero_le_one
+
 /-- The identity cubic tensor of order `0 < m` is strictly diagonally dominant. -/
 theorem isStrictlyDiagDominant_identity (hm : 0 < m) :
     (identity m n : CubicTensor m n ℝ).IsStrictlyDiagDominant := fun i ↦ by
@@ -750,6 +800,7 @@ theorem IsDiagDominant.isP0Tensor (he : Even m) (hm : 0 < m) {A : CubicTensor m 
   intro x hx
   obtain ⟨i, hxi, hpow_pos, hle⟩ := diag_sub_offDiagRowAbsSum_mul_pow_le he hm A hx
   exact ⟨i, hxi, le_trans (mul_nonneg (sub_nonneg.mpr (hA i)) hpow_pos.le) hle⟩
+
 /-- Every even-order (`0 < m`) strictly diagonally dominant cubic tensor is a P-tensor (without
 requiring symmetry). -/
 theorem IsStrictlyDiagDominant.isPTensor (he : Even m) (hm : 0 < m) {A : CubicTensor m n ℝ}
@@ -757,12 +808,14 @@ theorem IsStrictlyDiagDominant.isPTensor (he : Even m) (hm : 0 < m) {A : CubicTe
   intro x hx
   obtain ⟨i, _, hpow_pos, hle⟩ := diag_sub_offDiagRowAbsSum_mul_pow_le he hm A hx
   exact ⟨i, lt_of_lt_of_le (mul_pos (sub_pos.mpr (hA i)) hpow_pos) hle⟩
+
 /-- Every symmetric, even-order (`0 < m`), weakly diagonally dominant cubic tensor is positive
 semidefinite. -/
 theorem IsDiagDominant.isPosSemidef_of_isSymmetric (he : Even m) (hm : 0 < m)
     {A : CubicTensor m n ℝ} (hdom : A.IsDiagDominant) (hA : A.IsSymmetric) :
     A.IsPosSemidef :=
   (hA.isP0Tensor_iff_isPosSemidef hm).mp (hdom.isP0Tensor he hm)
+
 /-- Every symmetric, even-order (`0 < m`), strictly diagonally dominant cubic tensor is positive
 definite. -/
 theorem IsStrictlyDiagDominant.isPosDef_of_isSymmetric (he : Even m) (hm : 0 < m)
@@ -781,9 +834,11 @@ variable {m n r : ℕ}
 Fin n`. -/
 @[expose] def principalSubtensor {R : Type*} (A : CubicTensor m n R) (e : Fin r → Fin n) :
     CubicTensor m r R := fun idx ↦ A (e ∘ idx)
+
 /-- Definitional expansion of `CubicTensor.principalSubtensor`. -/
 theorem principalSubtensor_def {R : Type*} (A : CubicTensor m n R) (e : Fin r → Fin n) :
     A.principalSubtensor e = fun idx ↦ A (e ∘ idx) := rfl
+
 /-- Entry evaluation of `CubicTensor.principalSubtensor`. -/
 @[simp, grind =] theorem principalSubtensor_apply {R : Type*} (A : CubicTensor m n R)
     (e : Fin r → Fin n) (idx : Fin m → Fin r) : A.principalSubtensor e idx = A (e ∘ idx) := rfl
@@ -870,14 +925,17 @@ private lemma vecContract_extVec_of_injective {R : Type*} [CommSemiring R]
 theorem IsSymmetric.principalSubtensor {R : Type*} {A : CubicTensor m n R} (hA : A.IsSymmetric)
     (e : Fin r → Fin n) : (A.principalSubtensor e).IsSymmetric := fun π idx ↦ by
   simpa only [principalSubtensor_apply, Function.comp_assoc] using hA π (e ∘ idx)
+
 /-- Injective principal sub-tensors preserve positive definiteness. -/
 theorem IsPosDef.principalSubtensor {A : CubicTensor m n ℝ} (hA : A.IsPosDef)
     {e : Fin r → Fin n} (he : Function.Injective e) : (A.principalSubtensor e).IsPosDef :=
   fun x hx ↦ by rw [← homogForm_extVec]; exact hA _ (extVec_ne_zero he hx)
+
 /-- Principal sub-tensors preserve positive semidefiniteness. -/
 theorem IsPosSemidef.principalSubtensor {A : CubicTensor m n ℝ} (hA : A.IsPosSemidef)
     (e : Fin r → Fin n) : (A.principalSubtensor e).IsPosSemidef :=
   fun x ↦ by rw [← homogForm_extVec]; exact hA (extVec e x)
+
 /-- Injective principal sub-tensors preserve the P-tensor property. -/
 theorem IsPTensor.principalSubtensor {A : CubicTensor m n ℝ} (hA : A.IsPTensor)
     {e : Fin r → Fin n} (he : Function.Injective e) : (A.principalSubtensor e).IsPTensor := by
@@ -890,6 +948,7 @@ theorem IsPTensor.principalSubtensor {A : CubicTensor m n ℝ} (hA : A.IsPTensor
   obtain ⟨k, rfl⟩ := hmem
   refine ⟨k, ?_⟩
   rwa [← extVec_apply_of_injective he x k, ← vecContract_extVec_of_injective A he x k]
+
 /-- Injective principal sub-tensors preserve the P₀-tensor property. -/
 theorem IsP0Tensor.principalSubtensor {A : CubicTensor m n ℝ} (hA : A.IsP0Tensor)
     {e : Fin r → Fin n} (he : Function.Injective e) : (A.principalSubtensor e).IsP0Tensor := by
@@ -902,6 +961,7 @@ theorem IsP0Tensor.principalSubtensor {A : CubicTensor m n ℝ} (hA : A.IsP0Tens
   refine ⟨k, ?_, ?_⟩
   · rwa [← extVec_apply_of_injective he x k]
   · rwa [← extVec_apply_of_injective he x k, ← vecContract_extVec_of_injective A he x k]
+
 /-- Injective principal sub-tensors preserve the Z-tensor property. -/
 theorem IsZTensor.principalSubtensor {R : Type*} [Zero R] [LE R] {A : CubicTensor m n R}
     (hA : A.IsZTensor) {e : Fin r → Fin n} (he : Function.Injective e) :
@@ -912,13 +972,16 @@ exists an embedding `e : Fin r ↪ Fin n` such that `C = A.principalSubtensor e`
 @[expose] def IsPrincipalSubtensor {R : Type*} (C : CubicTensor m r R)
     (A : CubicTensor m n R) : Prop :=
   ∃ e : Fin r ↪ Fin n, C = A.principalSubtensor e
+
 /-- Definitional expansion of `CubicTensor.IsPrincipalSubtensor`. -/
 theorem isPrincipalSubtensor_def {R : Type*} (C : CubicTensor m r R) (A : CubicTensor m n R) :
     C.IsPrincipalSubtensor A = (∃ e : Fin r ↪ Fin n, C = A.principalSubtensor e) := rfl
+
 /-- Characterization of `CubicTensor.IsPrincipalSubtensor`. -/
 @[simp, grind =] theorem isPrincipalSubtensor_iff {R : Type*} (C : CubicTensor m r R)
     (A : CubicTensor m n R) :
     C.IsPrincipalSubtensor A ↔ ∃ e : Fin r ↪ Fin n, C = A.principalSubtensor e := Iff.rfl
+
 /-- Any principal sub-tensor has dimension at most that of the ambient tensor. -/
 theorem IsPrincipalSubtensor.card_le {R : Type*} {C : CubicTensor m r R}
     {A : CubicTensor m n R} (h : C.IsPrincipalSubtensor A) : r ≤ n := by
@@ -933,11 +996,13 @@ entries are `1` when every mode index lies in `J`, and `0` otherwise. -/
 @[expose] def partiallyAllOne (m : ℕ) {n : ℕ} {R : Type*} [Zero R] [One R]
     (J : Finset (Fin n)) : CubicTensor m n R :=
   fun idx ↦ if ∀ k : Fin m, idx k ∈ J then 1 else 0
+
 /-- Definitional expansion of `CubicTensor.partiallyAllOne`. -/
 theorem partiallyAllOne_def (m : ℕ) {n : ℕ} {R : Type*} [Zero R] [One R]
     (J : Finset (Fin n)) :
     (partiallyAllOne m J : CubicTensor m n R) =
       fun idx ↦ if ∀ k : Fin m, idx k ∈ J then 1 else 0 := rfl
+
 /-- Entry evaluation of `CubicTensor.partiallyAllOne`. -/
 @[simp, grind =] theorem partiallyAllOne_apply {m n : ℕ} {R : Type*} [Zero R] [One R]
     (J : Finset (Fin n)) (idx : Fin m → Fin n) :
@@ -954,12 +1019,15 @@ theorem isSymmetric_partiallyAllOne (m : ℕ) {n : ℕ} {R : Type*} [Zero R] [On
 
 /-- The order-`m`, dimension-`n` all-one cubic tensor with every entry equal to `1`. -/
 @[expose] def allOne (m n : ℕ) {R : Type*} [One R] : CubicTensor m n R := fun _ ↦ 1
+
 /-- Definitional expansion of `CubicTensor.allOne`. -/
 theorem allOne_def (m n : ℕ) {R : Type*} [One R] :
     (allOne m n : CubicTensor m n R) = fun _ ↦ 1 := rfl
+
 /-- Entry evaluation of `CubicTensor.allOne`. -/
 @[simp, grind =] theorem allOne_apply {m n : ℕ} {R : Type*} [One R] (idx : Fin m → Fin n) :
     (allOne m n : CubicTensor m n R) idx = 1 := rfl
+
 /-- `partiallyAllOne m Finset.univ` equals `allOne m n`. -/
 theorem partiallyAllOne_univ (m n : ℕ) {R : Type*} [Zero R] [One R] :
     (partiallyAllOne m (Finset.univ : Finset (Fin n)) : CubicTensor m n R) = allOne m n := by
@@ -1050,9 +1118,11 @@ section Witnesses
 /-- Non-symmetric order-2, dimension-2 tensor `[[1, -3], [0, 0]]`: a P₀-tensor that is neither
 positive semidefinite nor a P-tensor. -/
 @[expose] def p0NonPsdNonPWitness : CubicTensor 2 2 ℝ := ofMatrix (Matrix.of ![![1, -3], ![0, 0]])
+
 /-- Definitional expansion of `CubicTensor.p0NonPsdNonPWitness`. -/
 theorem p0NonPsdNonPWitness_def :
     p0NonPsdNonPWitness = ofMatrix (Matrix.of ![![1, -3], ![0, 0]]) := rfl
+
 /-- Entry evaluation of `CubicTensor.p0NonPsdNonPWitness`. -/
 @[simp, grind =] theorem p0NonPsdNonPWitness_apply (idx : Fin 2 → Fin 2) :
     p0NonPsdNonPWitness idx = (![![(1 : ℝ), -3], ![0, 0]]) (idx 0) (idx 1) := rfl
@@ -1065,11 +1135,13 @@ theorem isP0Tensor_p0NonPsdNonPWitness : p0NonPsdNonPWitness.IsP0Tensor := by
   · have h0 : x 0 ≠ 0 := fun h0 ↦ hx (funext fun i ↦ by fin_cases i <;> assumption)
     exact ⟨0, h0, by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h1, mul_self_nonneg]⟩
   · exact ⟨1, h1, by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]⟩
+
 /-- `p0NonPsdNonPWitness` is not positive semidefinite (value `-2` at `![1, 1]`). -/
 theorem not_isPosSemidef_p0NonPsdNonPWitness : ¬ p0NonPsdNonPWitness.IsPosSemidef := fun h ↦ by
   have h0 := h ![1, 1]
   rw [homogForm_two_eq_dotProduct_mulVec, p0NonPsdNonPWitness_def, toMatrix_ofMatrix] at h0
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0
+
 /-- `p0NonPsdNonPWitness` is not a P-tensor (`(1, 1)` entry is `0`). -/
 theorem not_isPTensor_p0NonPsdNonPWitness : ¬ p0NonPsdNonPWitness.IsPTensor := fun h ↦ by
   have hpos := h.diag_pos (by decide : 0 < 2) 1
@@ -1079,9 +1151,11 @@ theorem not_isPTensor_p0NonPsdNonPWitness : ¬ p0NonPsdNonPWitness.IsPTensor := 
 Z-tensor that is not positive definite (nor positive semidefinite). -/
 @[expose] def zDiagDomNonSymmWitness : CubicTensor 2 2 ℝ :=
   ofMatrix (Matrix.of ![![1, 0], ![-5, 6]])
+
 /-- Definitional expansion of `CubicTensor.zDiagDomNonSymmWitness`. -/
 theorem zDiagDomNonSymmWitness_def :
     zDiagDomNonSymmWitness = ofMatrix (Matrix.of ![![1, 0], ![-5, 6]]) := rfl
+
 /-- Entry evaluation of `CubicTensor.zDiagDomNonSymmWitness`. -/
 @[simp, grind =] theorem zDiagDomNonSymmWitness_apply (idx : Fin 2 → Fin 2) :
     zDiagDomNonSymmWitness idx = (![![(1 : ℝ), 0], ![-5, 6]]) (idx 0) (idx 1) := rfl
@@ -1090,6 +1164,7 @@ theorem zDiagDomNonSymmWitness_def :
 theorem isZTensor_zDiagDomNonSymmWitness : zDiagDomNonSymmWitness.IsZTensor := by
   rw [isZTensor_two_iff_forall_ne]; intro i j hij
   fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 /-- `zDiagDomNonSymmWitness` is strictly diagonally dominant. -/
 theorem isStrictlyDiagDominant_zDiagDomNonSymmWitness :
     zDiagDomNonSymmWitness.IsStrictlyDiagDominant := by
@@ -1097,12 +1172,14 @@ theorem isStrictlyDiagDominant_zDiagDomNonSymmWitness :
   rw [offDiagRowAbsSum_two_eq_offDiagRowSum, zDiagDomNonSymmWitness_def, toMatrix_ofMatrix]
   (fin_cases i <;> simp [Matrix.offDiagRowSum_def, Fin.sum_univ_two])
   norm_num
+
 /-- `zDiagDomNonSymmWitness` is not positive semidefinite (value `-1` at `![5, 2]`). -/
 theorem not_isPosSemidef_zDiagDomNonSymmWitness :
     ¬ zDiagDomNonSymmWitness.IsPosSemidef := fun h ↦ by
   have h0 := h ![5, 2]
   rw [homogForm_two_eq_dotProduct_mulVec, zDiagDomNonSymmWitness_def, toMatrix_ofMatrix] at h0
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0; norm_num at h0
+
 /-- `zDiagDomNonSymmWitness` is not positive definite (value `-1` at `![5, 2]`). -/
 theorem not_isPosDef_zDiagDomNonSymmWitness : ¬ zDiagDomNonSymmWitness.IsPosDef := fun h ↦
   not_isPosSemidef_zDiagDomNonSymmWitness (h.isPosSemidef (by decide : 0 < 2))
@@ -1111,14 +1188,17 @@ theorem not_isPosDef_zDiagDomNonSymmWitness : ¬ zDiagDomNonSymmWitness.IsPosDef
 theorem isPosSemidef_coposNonStrictWitness : coposNonStrictWitness.IsPosSemidef := by
   rw [coposNonStrictWitness_def, isPosSemidef_diagonal_iff (by decide) (by decide)]
   intro i; fin_cases i <;> norm_num
+
 /-- `coposNonStrictWitness` is not positive definite. -/
 theorem not_isPosDef_coposNonStrictWitness : ¬ coposNonStrictWitness.IsPosDef := fun h ↦
   not_isStrictlyCopositive_coposNonStrictWitness h.isStrictlyCopositive
+
 /-- `coposNonStrictWitness` is weakly diagonally dominant. -/
 theorem isDiagDominant_coposNonStrictWitness : coposNonStrictWitness.IsDiagDominant := by
   rw [isDiagDominant_iff, coposNonStrictWitness_def]
   intro i; rw [offDiagRowAbsSum_diagonal, diagonal_apply_const (by decide : 0 < 2)]
   fin_cases i <;> norm_num
+
 /-- `coposNonStrictWitness` is not strictly diagonally dominant. -/
 theorem not_isStrictlyDiagDominant_coposNonStrictWitness :
     ¬ coposNonStrictWitness.IsStrictlyDiagDominant := fun h ↦ by
@@ -1129,14 +1209,17 @@ theorem not_isStrictlyDiagDominant_coposNonStrictWitness :
 /-- `strictlyCoposWitness` is not positive semidefinite. -/
 theorem not_isPosSemidef_strictlyCoposWitness : ¬ strictlyCoposWitness.IsPosSemidef := fun h ↦ by
   have h0 := h ![1, -1]; rw [homogForm_strictlyCoposWitness] at h0; norm_num at h0
+
 /-- `strictlyCoposWitness` is not a P₀-tensor (since it is symmetric and not positive
 semidefinite). -/
 theorem not_isP0Tensor_strictlyCoposWitness : ¬ strictlyCoposWitness.IsP0Tensor := fun h ↦
   not_isPosSemidef_strictlyCoposWitness
     ((isSymmetric_strictlyCoposWitness.isP0Tensor_iff_isPosSemidef (by decide : 0 < 2)).mp h)
+
 /-- `strictlyCoposWitness` is not a Z-tensor (`(0, 1)` entry is `2 > 0`). -/
 theorem not_isZTensor_strictlyCoposWitness : ¬ strictlyCoposWitness.IsZTensor := fun h ↦ by
   have h01 := h ![0, 1] ⟨0, 1, by decide⟩; norm_num [strictlyCoposWitness_apply] at h01
+
 /-- `strictlyCoposWitness` is not weakly diagonally dominant. -/
 theorem not_isDiagDominant_strictlyCoposWitness : ¬ strictlyCoposWitness.IsDiagDominant := fun h ↦
   not_isP0Tensor_strictlyCoposWitness (h.isP0Tensor (by decide) (by decide))
@@ -1144,31 +1227,40 @@ theorem not_isDiagDominant_strictlyCoposWitness : ¬ strictlyCoposWitness.IsDiag
 /-- Positive non-vacuity witness for `IsPosSemidef` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isPosSemidef_two : ∃ A : CubicTensor 2 2 ℝ, A.IsPosSemidef :=
   ⟨coposNonStrictWitness, isPosSemidef_coposNonStrictWitness⟩
+
 /-- Negative witness for `IsPosSemidef` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isPosSemidef_two : ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsPosSemidef :=
   ⟨strictlyCoposWitness, not_isPosSemidef_strictlyCoposWitness⟩
+
 /-- Positive non-vacuity witness for `IsP0Tensor` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isP0Tensor_two : ∃ A : CubicTensor 2 2 ℝ, A.IsP0Tensor :=
   ⟨p0NonPsdNonPWitness, isP0Tensor_p0NonPsdNonPWitness⟩
+
 /-- Negative witness for `IsP0Tensor` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isP0Tensor_two : ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsP0Tensor :=
   ⟨strictlyCoposWitness, not_isP0Tensor_strictlyCoposWitness⟩
+
 /-- Positive non-vacuity witness for `IsZTensor` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isZTensor_two : ∃ A : CubicTensor 2 2 ℝ, A.IsZTensor :=
   ⟨zDiagDomNonSymmWitness, isZTensor_zDiagDomNonSymmWitness⟩
+
 /-- Negative witness for `IsZTensor` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isZTensor_two : ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsZTensor :=
   ⟨strictlyCoposWitness, not_isZTensor_strictlyCoposWitness⟩
+
 /-- Positive non-vacuity witness for `IsDiagDominant` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isDiagDominant_two : ∃ A : CubicTensor 2 2 ℝ, A.IsDiagDominant :=
   ⟨coposNonStrictWitness, isDiagDominant_coposNonStrictWitness⟩
+
 /-- Negative witness for `IsDiagDominant` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isDiagDominant_two : ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsDiagDominant :=
   ⟨strictlyCoposWitness, not_isDiagDominant_strictlyCoposWitness⟩
+
 /-- Positive non-vacuity witness for `IsStrictlyDiagDominant` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_isStrictlyDiagDominant_two :
     ∃ A : CubicTensor 2 2 ℝ, A.IsStrictlyDiagDominant :=
   ⟨zDiagDomNonSymmWitness, isStrictlyDiagDominant_zDiagDomNonSymmWitness⟩
+
 /-- Negative witness for `IsStrictlyDiagDominant` on `CubicTensor 2 2 ℝ`. -/
 theorem exists_not_isStrictlyDiagDominant_two :
     ∃ A : CubicTensor 2 2 ℝ, ¬ A.IsStrictlyDiagDominant :=
@@ -1179,18 +1271,21 @@ definite. -/
 theorem exists_isPosSemidef_not_isPosDef_two :
     ∃ A : CubicTensor 2 2 ℝ, A.IsPosSemidef ∧ ¬ A.IsPosDef :=
   ⟨coposNonStrictWitness, isPosSemidef_coposNonStrictWitness, not_isPosDef_coposNonStrictWitness⟩
+
 /-- Strict separation: `p0NonPsdNonPWitness` is an order-2 P₀-tensor that is neither positive
 semidefinite nor a P-tensor. -/
 theorem exists_isP0Tensor_not_isPosSemidef_not_isPTensor_two :
     ∃ A : CubicTensor 2 2 ℝ, A.IsP0Tensor ∧ ¬ A.IsPosSemidef ∧ ¬ A.IsPTensor :=
   ⟨p0NonPsdNonPWitness, isP0Tensor_p0NonPsdNonPWitness, not_isPosSemidef_p0NonPsdNonPWitness,
     not_isPTensor_p0NonPsdNonPWitness⟩
+
 /-- Strict separation: `zDiagDomNonSymmWitness` is a strictly diagonally dominant Z-tensor that
 is not positive definite (because it is non-symmetric). -/
 theorem exists_isZTensor_isStrictlyDiagDominant_not_isPosDef_two :
     ∃ A : CubicTensor 2 2 ℝ, A.IsZTensor ∧ A.IsStrictlyDiagDominant ∧ ¬ A.IsPosDef :=
   ⟨zDiagDomNonSymmWitness, isZTensor_zDiagDomNonSymmWitness,
     isStrictlyDiagDominant_zDiagDomNonSymmWitness, not_isPosDef_zDiagDomNonSymmWitness⟩
+
 /-- Strict separation: `coposNonStrictWitness` is weakly diagonally dominant yet not strictly
 diagonally dominant. -/
 theorem exists_isDiagDominant_not_isStrictlyDiagDominant_two :

@@ -138,6 +138,7 @@ theorem pShearerRegularTree_def (d : ℕ) :
 
 @[simp] theorem pShearerRegularTree_two : pShearerRegularTree 2 = 3 / 4 := by
   norm_num [pShearerRegularTree_def]
+
 @[simp] theorem pShearerRegularTree_three : pShearerRegularTree 3 = 23 / 27 := by
   norm_num [pShearerRegularTree_def]
 

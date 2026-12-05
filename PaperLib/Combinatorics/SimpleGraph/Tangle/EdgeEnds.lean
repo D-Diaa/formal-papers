@@ -42,31 +42,39 @@ abbrev EdgeComponentCompl (G : SimpleGraph V) (F : Set G.edgeSet) : Type u :=
 def EdgeComponentCompl.hom {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂)
     (C : G.EdgeComponentCompl F₂) : G.EdgeComponentCompl F₁ :=
   C.map (Hom.ofLE (deleteEdges_anti (Set.image_mono h)))
+
 lemma EdgeComponentCompl.hom_def {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂)
     (C : G.EdgeComponentCompl F₂) :
     C.hom h = C.map (Hom.ofLE (deleteEdges_anti (Set.image_mono h))) := by rw [hom]
+
 @[simp, grind =] theorem EdgeComponentCompl.hom_mk {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂) (v : V) :
     EdgeComponentCompl.hom h ((G.deleteEdges (Subtype.val '' F₂)).connectedComponentMk v) =
       (G.deleteEdges (Subtype.val '' F₁)).connectedComponentMk v := by
   rw [EdgeComponentCompl.hom_def, ConnectedComponent.map_mk]; rfl
+
 theorem EdgeComponentCompl.hom_refl {F : Set G.edgeSet} (C : G.EdgeComponentCompl F) :
     C.hom (subset_refl F) = C := C.ind fun _ ↦ by rw [EdgeComponentCompl.hom_mk]
+
 theorem EdgeComponentCompl.hom_trans {F₁ F₂ F₃ : Set G.edgeSet}
     (C : G.EdgeComponentCompl F₃) (h : F₂ ⊆ F₃) (h' : F₁ ⊆ F₂) :
     C.hom (h'.trans h) = (C.hom h).hom h' := C.ind fun _ ↦ by rw [hom_mk, hom_mk, hom_mk]
+
 theorem EdgeComponentCompl.subset_hom {F₁ F₂ : Set G.edgeSet}
     (C : G.EdgeComponentCompl F₂) (h : F₁ ⊆ F₂) : (C : Set V) ⊆ (C.hom h : Set V) :=
   fun v (hv : _ = C) ↦ by rw [← hv, hom_mk]; rfl
+
 theorem EdgeComponentCompl.hom_eq_iff_le {F₁ F₂ : Set G.edgeSet}
     (C : G.EdgeComponentCompl F₂) (h : F₁ ⊆ F₂) (D : G.EdgeComponentCompl F₁) :
     C.hom h = D ↔ (C : Set V) ⊆ (D : Set V) :=
   ⟨fun h' ↦ h' ▸ C.subset_hom h, C.ind fun _ hs ↦ hs ConnectedComponent.connectedComponentMk_mem⟩
+
 theorem EdgeComponentCompl.hom_eq_iff_not_disjoint {F₁ F₂ : Set G.edgeSet}
     (C : G.EdgeComponentCompl F₂) (h : F₁ ⊆ F₂) (D : G.EdgeComponentCompl F₁) :
     C.hom h = D ↔ ¬ Disjoint (C : Set V) (D : Set V) := by
   rw [Set.not_disjoint_iff]
   exact ⟨fun heq ↦ let ⟨v, hv⟩ := C.nonempty_supp; ⟨v, hv, heq ▸ C.subset_hom h hv⟩,
     fun ⟨_, hvC, hvD⟩ ↦ ConnectedComponent.eq_of_common_vertex (C.subset_hom h hvC) hvD⟩
+
 theorem EdgeComponentCompl.hom_infinite {F₁ F₂ : Set G.edgeSet}
     (C : G.EdgeComponentCompl F₂) (h : F₁ ⊆ F₂) (hC : (C : Set V).Infinite) :
     (C.hom h : Set V).Infinite := hC.mono (C.subset_hom h)
@@ -104,9 +112,11 @@ theorem EdgeComponentCompl.exists_walk_mem_avoiding {F : Set G.edgeSet}
   · rw [Walk.edges_map, List.mem_map] at heq; obtain ⟨⟨a, b⟩, he'q, he'eq⟩ := heq
     exact (deleteEdges_adj.mp (Walk.edges_subset_edgeSet q he'q)).2
       ⟨e, heF, (he'eq : s(a.1, b.1) = e.1).symm⟩
+
 theorem EdgeComponentCompl.exists_walk_mem {F : Set G.edgeSet} {C : G.EdgeComponentCompl F}
     {u v : V} (hu : u ∈ C) (hv : v ∈ C) : ∃ p : G.Walk u v, ∀ x ∈ p.support, x ∈ C :=
   let ⟨p, hp, _⟩ := C.exists_walk_mem_avoiding hu hv; ⟨p, hp⟩
+
 theorem EdgeComponentCompl.exists_walk_avoiding {F : Set G.edgeSet} {C : G.EdgeComponentCompl F}
     {u v : V} (hu : u ∈ C) (hv : v ∈ C) : ∃ p : G.Walk u v, ∀ e ∈ F, e.1 ∉ p.edges :=
   let ⟨p, _, hp⟩ := C.exists_walk_mem_avoiding hu hv; ⟨p, hp⟩
@@ -140,19 +150,26 @@ theorem finite_edgeComponentCompl_of_connected (hconn : G.Connected)
 /-- Infinite connected components of `G \ F`. -/
 @[expose] def InfEdgeComponentCompl (G : SimpleGraph V) (F : Set G.edgeSet) : Type u :=
   {C : G.EdgeComponentCompl F // (C.supp : Set V).Infinite}
+
 lemma infEdgeComponentCompl_def (G : SimpleGraph V) (F : Set G.edgeSet) :
     G.InfEdgeComponentCompl F = {C : G.EdgeComponentCompl F // (C.supp : Set V).Infinite} := rfl
+
 instance instSetLikeInfEdgeComponentCompl {F : Set G.edgeSet} :
     SetLike (G.InfEdgeComponentCompl F) V where
   coe C := (C.1 : Set V); coe_injective _ _ h := Subtype.ext (SetLike.coe_injective h)
+
 lemma InfEdgeComponentCompl.coe_def {F : Set G.edgeSet} (C : G.InfEdgeComponentCompl F) :
     (C : Set V) = (C.1 : Set V) := rfl
+
 @[simp, grind =] lemma InfEdgeComponentCompl.mem_iff {F : Set G.edgeSet}
     {C : G.InfEdgeComponentCompl F} {v : V} : v ∈ C ↔ v ∈ C.1 := Iff.rfl
+
 @[ext] theorem InfEdgeComponentCompl.ext {F : Set G.edgeSet}
     {C₁ C₂ : G.InfEdgeComponentCompl F} (h : C₁.1 = C₂.1) : C₁ = C₂ := Subtype.ext h
+
 theorem InfEdgeComponentCompl.infinite {F : Set G.edgeSet} (C : G.InfEdgeComponentCompl F) :
     (C : Set V).Infinite := C.2
+
 theorem InfEdgeComponentCompl.nonempty {F : Set G.edgeSet} (C : G.InfEdgeComponentCompl F) :
     (C : Set V).Nonempty := C.1.nonempty_supp
 
@@ -160,18 +177,23 @@ theorem InfEdgeComponentCompl.nonempty {F : Set G.edgeSet} (C : G.InfEdgeCompone
 def InfEdgeComponentCompl.hom {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂)
     (C : G.InfEdgeComponentCompl F₂) : G.InfEdgeComponentCompl F₁ :=
   ⟨C.1.hom h, C.1.hom_infinite h C.2⟩
+
 lemma InfEdgeComponentCompl.hom_def {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂)
     (C : G.InfEdgeComponentCompl F₂) :
     C.hom h = ⟨C.1.hom h, C.1.hom_infinite h C.2⟩ := by rw [hom]
+
 @[simp, grind =] lemma InfEdgeComponentCompl.coe_hom {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂)
     (C : G.InfEdgeComponentCompl F₂) : (C.hom h).1 = C.1.hom h := by rw [hom_def]
+
 theorem InfEdgeComponentCompl.hom_refl {F : Set G.edgeSet} (C : G.InfEdgeComponentCompl F) :
     C.hom (subset_refl F) = C :=
   InfEdgeComponentCompl.ext (by rw [coe_hom, EdgeComponentCompl.hom_refl])
+
 theorem InfEdgeComponentCompl.hom_trans {F₁ F₂ F₃ : Set G.edgeSet}
     (C : G.InfEdgeComponentCompl F₃) (h : F₂ ⊆ F₃) (h' : F₁ ⊆ F₂) :
     C.hom (h'.trans h) = (C.hom h).hom h' :=
   InfEdgeComponentCompl.ext (by rw [coe_hom, coe_hom, coe_hom, EdgeComponentCompl.hom_trans])
+
 theorem finite_infEdgeComponentCompl_of_connected (hconn : G.Connected)
     {F : Set G.edgeSet} (hF : F.Finite) : Finite (G.InfEdgeComponentCompl F) :=
   let _ : Finite (G.EdgeComponentCompl F) := finite_edgeComponentCompl_of_connected hconn hF
@@ -188,6 +210,7 @@ def Ray.toLineRay (r : G.Ray) : G.lineGraph.Ray :=
     · exfalso; have := r.injective h1; have := r.injective h2; omega
   ⟨f, hinj, fun n ↦ lineGraph_adj_iff_exists.mpr
     ⟨hinj.ne (Nat.ne_of_lt (Nat.lt_succ_self n)), r.1 (n + 1), by simp [f]⟩⟩
+
 @[simp, grind =] lemma Ray.toLineRay_apply (r : G.Ray) (n : ℕ) :
     r.toLineRay.1 n = ⟨s(r.1 n, r.1 (n + 1)), r.adj n⟩ := by rw [Ray.toLineRay]
 
@@ -312,6 +335,7 @@ theorem mem_infEdgeCompEquivInfLineComp_iff {F : Set G.edgeSet}
     (C : G.InfEdgeComponentCompl F) (e : G.edgeSet) :
     e ∈ (infEdgeCompEquivInfLineComp G F C).1 ↔ e ∉ F ∧ ∀ v ∈ (e : Sym2 V), v ∈ C.1 := by
   rw [infEdgeCompEquivInfLineComp]; exact (exists_lineComp_of_infEdgeComp C).choose_spec e
+
 theorem infEdgeCompEquivInfLineComp_hom {F₁ F₂ : Set G.edgeSet} (h : F₁ ⊆ F₂)
     (C : G.InfEdgeComponentCompl F₂) :
     (infEdgeCompEquivInfLineComp G F₂ C).1.hom h =
@@ -327,11 +351,13 @@ theorem infEdgeCompEquivInfLineComp_hom {F₁ F₂ : Set G.edgeSet} (h : F₁ �
 theorem Ray.eventually_edges_notMem_of_finite (r : G.Ray) {F : Set G.edgeSet} (hF : F.Finite) :
     ∃ N : ℕ, ∀ n ≥ N, ⟨s(r.1 n, r.1 (n + 1)), r.adj n⟩ ∉ F :=
   r.toLineRay.eventually_notMem_of_finite hF
+
 /-- The unique connected component of `G \ F` containing a tail of `r`, for finite `F`. -/
 noncomputable def Ray.edgeEndComponent (r : G.Ray) {F : Set G.edgeSet} (hF : F.Finite) :
     G.EdgeComponentCompl F :=
   (G.deleteEdges (Subtype.val '' F)).connectedComponentMk
     (r.1 (r.eventually_edges_notMem_of_finite hF).choose)
+
 /-- Every ray eventually stays in `r.edgeEndComponent hF`. -/
 theorem Ray.eventually_mem_edgeEndComponent (r : G.Ray) {F : Set G.edgeSet} (hF : F.Finite) :
     ∃ N : ℕ, ∀ n ≥ N, r.1 n ∈ r.edgeEndComponent hF := by
@@ -343,6 +369,7 @@ theorem Ray.eventually_mem_edgeEndComponent (r : G.Ray) {F : Set G.edgeSet} (hF 
   | succ d ih =>
     exact EdgeComponentCompl.mem_of_adj (ih (Nat.le_add_right N d)) (r.adj (N + d))
       (hN (N + d) (Nat.le_add_right N d))
+
 /-- `r.edgeEndComponent hF = C` iff a tail of `r` lies in `C`. -/
 theorem Ray.edgeEndComponent_eq_iff (r : G.Ray) {F : Set G.edgeSet} (hF : F.Finite)
     {C : G.EdgeComponentCompl F} : r.edgeEndComponent hF = C ↔ ∃ N : ℕ, ∀ n ≥ N, r.1 n ∈ C := by
@@ -350,6 +377,7 @@ theorem Ray.edgeEndComponent_eq_iff (r : G.Ray) {F : Set G.edgeSet} (hF : F.Fini
   obtain ⟨N₂, hN₂⟩ := r.eventually_mem_edgeEndComponent hF
   exact ConnectedComponent.eq_of_common_vertex
     (hN₂ _ (le_max_right N₁ N₂)) (hN₁ _ (le_max_left _ _))
+
 /-- Every edge-end component of a ray is infinite. -/
 theorem Ray.edgeEndComponent_infinite (r : G.Ray) {F : Set G.edgeSet} (hF : F.Finite) :
     (r.edgeEndComponent hF : Set V).Infinite := by
@@ -357,6 +385,7 @@ theorem Ray.edgeEndComponent_infinite (r : G.Ray) {F : Set G.edgeSet} (hF : F.Fi
   exact (Set.infinite_range_of_injective (fun i j h ↦ by
     have := r.injective h; omega : Function.Injective (fun k ↦ r.1 (N + k)))).mono
     (Set.range_subset_iff.mpr fun k ↦ hN (N + k) (Nat.le_add_right N k))
+
 /-- Compatibility of `Ray.edgeEndComponent` under edge-set inclusion. -/
 theorem Ray.hom_edgeEndComponent (r : G.Ray) {F₁ F₂ : Set G.edgeSet}
     (h : F₁ ⊆ F₂) (hF₂ : F₂.Finite) :
@@ -365,6 +394,7 @@ theorem Ray.hom_edgeEndComponent (r : G.Ray) {F₁ F₂ : Set G.edgeSet}
   obtain ⟨N₁, hN₁⟩ := r.eventually_mem_edgeEndComponent hF₂
   obtain ⟨N₂, hN₂⟩ := r.eventually_mem_edgeEndComponent (hF₂.subset h)
   exact ⟨r.1 (max N₁ N₂), hN₁ _ (le_max_left _ _), hN₂ _ (le_max_right _ _)⟩
+
 /-- The line-graph component of `r.toLineRay` corresponds to `r.edgeEndComponent hF`. -/
 theorem Ray.toLineRay_endComponent_eq (r : G.Ray) {F : Set G.edgeSet} (hF : F.Finite) :
     r.toLineRay.endComponent hF = (infEdgeCompEquivInfLineComp G F
@@ -380,18 +410,24 @@ theorem Ray.toLineRay_endComponent_eq (r : G.Ray) {F : Set G.edgeSet} (hF : F.Fi
 /-- Two rays are edge-end equivalent if no finite edge set separates their tails. -/
 def EdgeRayEquiv (G : SimpleGraph V) (r₁ r₂ : G.Ray) : Prop :=
   ∀ ⦃F : Set G.edgeSet⦄ (hF : F.Finite), r₁.edgeEndComponent hF = r₂.edgeEndComponent hF
+
 @[simp, grind =] lemma edgeRayEquiv_iff {r₁ r₂ : G.Ray} :
     G.EdgeRayEquiv r₁ r₂ ↔
       ∀ ⦃F : Set G.edgeSet⦄ (hF : F.Finite), r₁.edgeEndComponent hF = r₂.edgeEndComponent hF :=
   Iff.rfl
+
 @[refl] theorem EdgeRayEquiv.refl (r : G.Ray) : G.EdgeRayEquiv r r := fun _ _ ↦ rfl
+
 @[symm] theorem EdgeRayEquiv.symm {r₁ r₂ : G.Ray} (h : G.EdgeRayEquiv r₁ r₂) :
     G.EdgeRayEquiv r₂ r₁ := fun _ hF ↦ (h hF).symm
+
 @[trans] theorem EdgeRayEquiv.trans {r₁ r₂ r₃ : G.Ray} (h₁ : G.EdgeRayEquiv r₁ r₂)
     (h₂ : G.EdgeRayEquiv r₂ r₃) : G.EdgeRayEquiv r₁ r₃ := fun _ hF ↦ (h₁ hF).trans (h₂ hF)
+
 /-- Setoid on `G.Ray` induced by `SimpleGraph.EdgeRayEquiv`. -/
 def edgeRaySetoid (G : SimpleGraph V) : Setoid G.Ray :=
   ⟨G.EdgeRayEquiv, ⟨EdgeRayEquiv.refl, EdgeRayEquiv.symm, EdgeRayEquiv.trans⟩⟩
+
 /-- Two rays in `G` are edge-end equivalent iff their line rays are vertex-end equivalent in
 `G.lineGraph`. -/
 theorem edgeRayEquiv_iff_lineGraph_rayEquiv {r₁ r₂ : G.Ray} :
@@ -405,13 +441,17 @@ theorem edgeRayEquiv_iff_lineGraph_rayEquiv {r₁ r₂ : G.Ray} :
 
 /-- Edge-ends of a simple graph `G`, defined as rays modulo `SimpleGraph.EdgeRayEquiv`. -/
 def EdgeEnd (G : SimpleGraph V) : Type u := Quotient (edgeRaySetoid G)
+
 lemma edgeEnd_def (G : SimpleGraph V) : G.EdgeEnd = Quotient (edgeRaySetoid G) := by rw [EdgeEnd]
+
 /-- The edge-end represented by a ray `r`. -/
 def Ray.toEdgeEnd (r : G.Ray) : G.EdgeEnd := Quotient.mk (edgeRaySetoid G) r
+
 @[simp, grind =] lemma Ray.toEdgeEnd_eq_iff {r₁ r₂ : G.Ray} :
     r₁.toEdgeEnd = r₂.toEdgeEnd ↔ G.EdgeRayEquiv r₁ r₂ := by
   rw [Ray.toEdgeEnd]; change Quotient.mk (edgeRaySetoid G) r₁ = Quotient.mk _ r₂ ↔ _
   exact Quotient.eq
+
 theorem EdgeEnd.ind {motive : G.EdgeEnd → Prop}
     (h : ∀ r : G.Ray, motive r.toEdgeEnd) (e : G.EdgeEnd) : motive e := Quotient.ind h e
 
@@ -419,18 +459,22 @@ theorem EdgeEnd.ind {motive : G.EdgeEnd → Prop}
 noncomputable def EdgeEnd.edgeComponent (e : G.EdgeEnd) {F : Set G.edgeSet} (hF : F.Finite) :
     G.EdgeComponentCompl F :=
   Quotient.liftOn e (fun r ↦ r.edgeEndComponent hF) (fun _ _ h ↦ h hF)
+
 @[simp, grind =] lemma EdgeEnd.edgeComponent_toEdgeEnd (r : G.Ray) {F : Set G.edgeSet}
     (hF : F.Finite) : r.toEdgeEnd.edgeComponent hF = r.edgeEndComponent hF := by
   rw [EdgeEnd.edgeComponent, Ray.toEdgeEnd]; rfl
+
 theorem EdgeEnd.edgeComponent_infinite (e : G.EdgeEnd) {F : Set G.edgeSet} (hF : F.Finite) :
     (e.edgeComponent hF : Set V).Infinite := by
   induction e using EdgeEnd.ind with | h r =>
   rw [EdgeEnd.edgeComponent_toEdgeEnd]; exact r.edgeEndComponent_infinite hF
+
 theorem EdgeEnd.hom_edgeComponent (e : G.EdgeEnd) {F₁ F₂ : Set G.edgeSet}
     (h : F₁ ⊆ F₂) (hF₂ : F₂.Finite) :
     (e.edgeComponent hF₂).hom h = e.edgeComponent (hF₂.subset h) := by
   induction e using EdgeEnd.ind with | h r =>
   simp only [EdgeEnd.edgeComponent_toEdgeEnd]; exact r.hom_edgeEndComponent h hF₂
+
 theorem EdgeEnd.eq_iff_edgeComponent_eq {e₁ e₂ : G.EdgeEnd} :
     e₁ = e₂ ↔
       ∀ ⦃F : Set G.edgeSet⦄ (hF : F.Finite), e₁.edgeComponent hF = e₂.edgeComponent hF := by
@@ -441,15 +485,18 @@ theorem EdgeEnd.eq_iff_edgeComponent_eq {e₁ e₂ : G.EdgeEnd} :
 def EdgeEnd.toLineGraphEnd (e : G.EdgeEnd) : G.lineGraph.GraphEnd :=
   Quotient.liftOn e (fun r ↦ r.toLineRay.toEnd)
     (fun _ _ h ↦ Ray.toEnd_eq_iff.mpr (edgeRayEquiv_iff_lineGraph_rayEquiv.mp h))
+
 @[simp, grind =] lemma EdgeEnd.toLineGraphEnd_toEdgeEnd (r : G.Ray) :
     r.toEdgeEnd.toLineGraphEnd = r.toLineRay.toEnd := by
   rw [EdgeEnd.toLineGraphEnd, Ray.toEdgeEnd]; rfl
+
 theorem EdgeEnd.toLineGraphEnd_endComponent (e : G.EdgeEnd) {F : Set G.edgeSet} (hF : F.Finite) :
     e.toLineGraphEnd.endComponent hF = (infEdgeCompEquivInfLineComp G F
       ⟨e.edgeComponent hF, e.edgeComponent_infinite hF⟩).1 := by
   induction e using EdgeEnd.ind with | h r =>
   rw [EdgeEnd.toLineGraphEnd_toEdgeEnd, GraphEnd.endComponent_toEnd,
     r.toLineRay_endComponent_eq hF]; simp only [EdgeEnd.edgeComponent_toEdgeEnd]
+
 theorem EdgeEnd.toLineGraphEnd_injective :
     Function.Injective (EdgeEnd.toLineGraphEnd (G := G)) := by
   intro e₁ e₂ h
@@ -462,10 +509,13 @@ theorem EdgeEnd.toLineGraphEnd_injective :
 /-- A vertex `v` *edge-dominates* `e` if `v` lies in `e.edgeComponent F` for all finite `F`. -/
 def EdgeEnd.edgeDominates (e : G.EdgeEnd) (v : V) : Prop :=
   ∀ F : Finset G.edgeSet, v ∈ (e.edgeComponent F.finite_toSet).supp
+
 lemma EdgeEnd.edgeDominates_def (e : G.EdgeEnd) (v : V) :
     e.edgeDominates v ↔ ∀ F : Finset G.edgeSet, v ∈ e.edgeComponent F.finite_toSet := Iff.rfl
+
 @[simp, grind =] lemma EdgeEnd.edgeDominates_iff {e : G.EdgeEnd} {v : V} :
     e.edgeDominates v ↔ ∀ F : Finset G.edgeSet, v ∈ e.edgeComponent F.finite_toSet := Iff.rfl
+
 theorem EdgeEnd.edgeDominates_iff_forall_finite {e : G.EdgeEnd} {v : V} :
     e.edgeDominates v ↔ ∀ ⦃F : Set G.edgeSet⦄ (hF : F.Finite), v ∈ e.edgeComponent hF := by
   refine ⟨fun h F hF ↦ ?_, fun h F ↦ h F.finite_toSet⟩
@@ -572,24 +622,30 @@ theorem EdgeEnd.exists_edge_disjoint_paths_between_edgeDominates {e : G.EdgeEnd}
 def edgeEndCylinder (G : SimpleGraph V) (F : Finset G.edgeSet)
     (C : G.EdgeComponentCompl (F : Set G.edgeSet)) : Set G.EdgeEnd :=
   {e : G.EdgeEnd | e.edgeComponent F.finite_toSet = C}
+
 lemma edgeEndCylinder_def (G : SimpleGraph V) (F : Finset G.edgeSet)
     (C : G.EdgeComponentCompl (F : Set G.edgeSet)) :
     G.edgeEndCylinder F C = {e : G.EdgeEnd | e.edgeComponent F.finite_toSet = C} := by
   rw [edgeEndCylinder]
+
 @[simp, grind =] theorem mem_edgeEndCylinder_iff {F : Finset G.edgeSet}
     {C : G.EdgeComponentCompl (F : Set G.edgeSet)} {e : G.EdgeEnd} :
     e ∈ G.edgeEndCylinder F C ↔ e.edgeComponent F.finite_toSet = C := by
   rw [edgeEndCylinder_def]; rfl
+
 /-- The basis of cylinder sets for the edge-end topology on `G.EdgeEnd`. -/
 def edgeEndSpaceBasis (G : SimpleGraph V) : Set (Set G.EdgeEnd) :=
   {s | ∃ (F : Finset G.edgeSet) (C : G.EdgeComponentCompl (F : Set G.edgeSet)),
     s = G.edgeEndCylinder F C}
+
 lemma edgeEndSpaceBasis_def (G : SimpleGraph V) : G.edgeEndSpaceBasis =
     {s | ∃ (F : Finset G.edgeSet) (C : G.EdgeComponentCompl (F : Set G.edgeSet)),
       s = G.edgeEndCylinder F C} := by rw [edgeEndSpaceBasis]
+
 /-- The canonical edge-end topology on `G.EdgeEnd`, generated by `G.edgeEndCylinder F C`. -/
 instance instTopologicalSpaceEdgeEnd (G : SimpleGraph V) : TopologicalSpace G.EdgeEnd :=
   TopologicalSpace.generateFrom G.edgeEndSpaceBasis
+
 theorem isOpen_edgeEndCylinder (G : SimpleGraph V) (F : Finset G.edgeSet)
     (C : G.EdgeComponentCompl (F : Set G.edgeSet)) : IsOpen (G.edgeEndCylinder F C) :=
   TopologicalSpace.isOpen_generateFrom_of_mem (by rw [edgeEndSpaceBasis_def]; exact ⟨F, C, rfl⟩)
@@ -647,17 +703,21 @@ theorem isEmpty_edgeEnd_of_finite {V : Type u} [Finite V] (G : SimpleGraph V) :
     IsEmpty G.EdgeEnd := ⟨fun e ↦ by
   induction e using EdgeEnd.ind with | h r =>
   have : Finite ℕ := Finite.of_injective r.1 r.injective; exact not_finite ℕ⟩
+
 /-- Negative witness: the edgeless graph on any vertex type has empty edge-end space. -/
 theorem isEmpty_edgeEnd_bot {V : Type u} : IsEmpty (⊥ : SimpleGraph V).EdgeEnd := ⟨fun e ↦ by
   induction e using EdgeEnd.ind with | h r => exact r.adj 0⟩
+
 private lemma adj_hasse_nat_iff {m n : ℕ} : (hasse ℕ).Adj m n ↔ m + 1 = n ∨ n + 1 = m := by
   simp only [hasse_adj, covBy_iff_lt_and_eq_or_eq]
   exact ⟨fun h ↦ h.elim (fun ⟨_, c⟩ ↦ .inl (by have := c (m + 1) (by omega) (by omega); omega))
       (fun ⟨_, c⟩ ↦ .inr (by have := c (n + 1) (by omega) (by omega); omega)),
     fun h ↦ h.elim (fun _ ↦ .inl ⟨by omega, fun _ _ _ ↦ by omega⟩)
       (fun _ ↦ .inr ⟨by omega, fun _ _ _ ↦ by omega⟩)⟩
+
 private def hasseNatPosRay : (hasse ℕ).Ray :=
   ⟨id, Function.injective_id, fun _ ↦ adj_hasse_nat_iff.mpr (.inl rfl)⟩
+
 /-- Positive witness: `SimpleGraph.hasse ℕ` has at least one edge-end. -/
 theorem nonempty_edgeEnd_hasse_nat : Nonempty (hasse ℕ).EdgeEnd := ⟨hasseNatPosRay.toEdgeEnd⟩
 

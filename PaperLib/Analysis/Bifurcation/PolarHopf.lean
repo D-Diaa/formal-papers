@@ -74,10 +74,12 @@ def IsNonconstantPeriodicSol (V : (ℝ × ℝ) → (ℝ × ℝ)) (U : Set (ℝ �
     (T : ℝ) (γ : ℝ → ℝ × ℝ) : Prop :=
   0 < T ∧ Function.Periodic γ T ∧ (∀ t, γ t ∈ U) ∧
     (∀ t, HasDerivAt γ (V (γ t)) t) ∧ ∃ t₁ t₂, γ t₁ ≠ γ t₂
+
 theorem isNonconstantPeriodicSol_def (V : (ℝ × ℝ) → (ℝ × ℝ)) (U : Set (ℝ × ℝ))
     (T : ℝ) (γ : ℝ → ℝ × ℝ) :
     IsNonconstantPeriodicSol V U T γ = (0 < T ∧ Function.Periodic γ T ∧ (∀ t, γ t ∈ U) ∧
       (∀ t, HasDerivAt γ (V (γ t)) t) ∧ ∃ t₁ t₂, γ t₁ ≠ γ t₂) := by rfl
+
 @[simp, grind =] theorem isNonconstantPeriodicSol_iff {V : (ℝ × ℝ) → (ℝ × ℝ)}
     {U : Set (ℝ × ℝ)} {T : ℝ} {γ : ℝ → ℝ × ℝ} :
     IsNonconstantPeriodicSol V U T γ ↔ 0 < T ∧ Function.Periodic γ T ∧ (∀ t, γ t ∈ U) ∧
@@ -87,16 +89,22 @@ section IsNonconstantPeriodicSolProj
 variable {V : (ℝ × ℝ) → (ℝ × ℝ)} {U : Set (ℝ × ℝ)} {T : ℝ} {γ : ℝ → ℝ × ℝ}
 theorem IsNonconstantPeriodicSol.period_pos (h : IsNonconstantPeriodicSol V U T γ) :
     0 < T := h.1
+
 theorem IsNonconstantPeriodicSol.periodic (h : IsNonconstantPeriodicSol V U T γ) :
     Function.Periodic γ T := h.2.1
+
 theorem IsNonconstantPeriodicSol.mem (h : IsNonconstantPeriodicSol V U T γ) (t : ℝ) :
     γ t ∈ U := h.2.2.1 t
+
 theorem IsNonconstantPeriodicSol.hasDerivAt (h : IsNonconstantPeriodicSol V U T γ) (t : ℝ) :
     HasDerivAt γ (V (γ t)) t := h.2.2.2.1 t
+
 theorem IsNonconstantPeriodicSol.exists_ne (h : IsNonconstantPeriodicSol V U T γ) :
     ∃ t₁ t₂, γ t₁ ≠ γ t₂ := h.2.2.2.2
+
 theorem IsNonconstantPeriodicSol.continuous (h : IsNonconstantPeriodicSol V U T γ) :
     Continuous γ := continuous_iff_continuousAt.mpr fun t ↦ (h.hasDerivAt t).continuousAt
+
 theorem IsNonconstantPeriodicSol.mono {U' : Set (ℝ × ℝ)} (h : IsNonconstantPeriodicSol V U T γ)
     (hsub : U ⊆ U') : IsNonconstantPeriodicSol V U' T γ :=
   ⟨h.period_pos, h.periodic, fun t ↦ hsub (h.mem t), h.hasDerivAt, h.exists_ne⟩
@@ -300,6 +308,7 @@ def HasPlanarHopfBifurcationAt (F : ℝ → (ℝ × ℝ) → (ℝ × ℝ)) (U : 
     ContinuousOn (Function.uncurry γ) (Ioo 0 ε ×ˢ univ) ∧
     (∀ s ∈ Ioo 0 ε, IsNonconstantPeriodicSol (F (μ s)) U (T s) (γ s)) ∧
     (∀ δ > 0, ∀ᶠ s in 𝓝[>] (0 : ℝ), ∀ t, ‖γ s t - xEq μ₀‖ < δ)
+
 theorem hasPlanarHopfBifurcationAt_def (F : ℝ → (ℝ × ℝ) → (ℝ × ℝ)) (U : Set (ℝ × ℝ))
     (xEq : ℝ → ℝ × ℝ) (μ₀ : ℝ) :
     HasPlanarHopfBifurcationAt F U xEq μ₀ = (∃ (ε : ℝ) (μ T : ℝ → ℝ) (γ : ℝ → ℝ → ℝ × ℝ),
@@ -307,6 +316,7 @@ theorem hasPlanarHopfBifurcationAt_def (F : ℝ → (ℝ × ℝ) → (ℝ × ℝ
       ContinuousOn (Function.uncurry γ) (Ioo 0 ε ×ˢ univ) ∧
       (∀ s ∈ Ioo 0 ε, IsNonconstantPeriodicSol (F (μ s)) U (T s) (γ s)) ∧
       (∀ δ > 0, ∀ᶠ s in 𝓝[>] (0 : ℝ), ∀ t, ‖γ s t - xEq μ₀‖ < δ)) := by rfl
+
 @[simp, grind =] theorem hasPlanarHopfBifurcationAt_iff {F : ℝ → (ℝ × ℝ) → (ℝ × ℝ)}
     {U : Set (ℝ × ℝ)} {xEq : ℝ → ℝ × ℝ} {μ₀ : ℝ} :
     HasPlanarHopfBifurcationAt F U xEq μ₀ ↔ ∃ (ε : ℝ) (μ T : ℝ → ℝ) (γ : ℝ → ℝ → ℝ × ℝ),
@@ -314,6 +324,7 @@ theorem hasPlanarHopfBifurcationAt_def (F : ℝ → (ℝ × ℝ) → (ℝ × ℝ
       ContinuousOn (Function.uncurry γ) (Ioo 0 ε ×ˢ univ) ∧
       (∀ s ∈ Ioo 0 ε, IsNonconstantPeriodicSol (F (μ s)) U (T s) (γ s)) ∧
       (∀ δ > 0, ∀ᶠ s in 𝓝[>] (0 : ℝ), ∀ t, ‖γ s t - xEq μ₀‖ < δ) := by rfl
+
 theorem HasPlanarHopfBifurcationAt.mono {F : ℝ → (ℝ × ℝ) → (ℝ × ℝ)} {U U' : Set (ℝ × ℝ)}
     {xEq : ℝ → ℝ × ℝ} {μ₀ : ℝ} (h : HasPlanarHopfBifurcationAt F U xEq μ₀) (hsub : U ⊆ U') :
     HasPlanarHopfBifurcationAt F U' xEq μ₀ :=
@@ -736,10 +747,12 @@ noncomputable def polarDividedField (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ
   PaperLib.Dynamics.hadamardDividedSlope
     (fun q : (ℝ × ℝ) × ℝ ↦ G (q.1.1, (q.2 * Real.cos q.1.2, q.2 * Real.sin q.1.2)))
     ((μ, θ), r)
+
 theorem polarDividedField_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
     polarDividedField G = fun μ r θ ↦ PaperLib.Dynamics.hadamardDividedSlope
       (fun q : (ℝ × ℝ) × ℝ ↦ G (q.1.1, (q.2 * Real.cos q.1.2, q.2 * Real.sin q.1.2)))
       ((μ, θ), r) := by rfl
+
 @[simp] theorem polarDividedField_apply (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) :
     polarDividedField G μ r θ = PaperLib.Dynamics.hadamardDividedSlope
       (fun q : (ℝ × ℝ) × ℝ ↦ G (q.1.1, (q.2 * Real.cos q.1.2, q.2 * Real.sin q.1.2)))
@@ -749,9 +762,11 @@ theorem polarDividedField_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
 (\cos\theta)\,\widetilde{G}_1 + (\sin\theta)\,\widetilde{G}_2$. -/
 noncomputable def polarRadialVel (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) : ℝ :=
   Real.cos θ * (polarDividedField G μ r θ).1 + Real.sin θ * (polarDividedField G μ r θ).2
+
 theorem polarRadialVel_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
     polarRadialVel G = fun μ r θ ↦ Real.cos θ * (polarDividedField G μ r θ).1 +
       Real.sin θ * (polarDividedField G μ r θ).2 := by rfl
+
 @[simp] theorem polarRadialVel_apply (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) :
     polarRadialVel G μ r θ = Real.cos θ * (polarDividedField G μ r θ).1 +
       Real.sin θ * (polarDividedField G μ r θ).2 := by rfl
@@ -760,9 +775,11 @@ theorem polarRadialVel_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
 -(\sin\theta)\,\widetilde{G}_1 + (\cos\theta)\,\widetilde{G}_2$. -/
 noncomputable def polarAngularVel (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) : ℝ :=
   -Real.sin θ * (polarDividedField G μ r θ).1 + Real.cos θ * (polarDividedField G μ r θ).2
+
 theorem polarAngularVel_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
     polarAngularVel G = fun μ r θ ↦ -Real.sin θ * (polarDividedField G μ r θ).1 +
       Real.cos θ * (polarDividedField G μ r θ).2 := by rfl
+
 @[simp] theorem polarAngularVel_apply (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) :
     polarAngularVel G μ r θ = -Real.sin θ * (polarDividedField G μ r θ).1 +
       Real.cos θ * (polarDividedField G μ r θ).2 := by rfl
@@ -772,8 +789,10 @@ theorem polarAngularVel_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
 phase-plane ODE $dr/d\theta = r\,R_{\mathrm{polar}}(\mu, r, \theta)$. -/
 noncomputable def polarSlope (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) : ℝ :=
   polarRadialVel G μ r θ / polarAngularVel G μ r θ
+
 theorem polarSlope_def (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) :
     polarSlope G = fun μ r θ ↦ polarRadialVel G μ r θ / polarAngularVel G μ r θ := by rfl
+
 @[simp] theorem polarSlope_apply (G : ℝ × (ℝ × ℝ) → ℝ × ℝ) (μ r θ : ℝ) :
     polarSlope G μ r θ = polarRadialVel G μ r θ / polarAngularVel G μ r θ := by rfl
 

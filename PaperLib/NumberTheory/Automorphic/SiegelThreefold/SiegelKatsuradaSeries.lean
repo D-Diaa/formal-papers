@@ -129,8 +129,11 @@ def stdTriangularMat : HalfIntSym2Pos :=
   HalfIntSym2Pos.mk 1 1 1 (by norm_num)
 
 @[simp] theorem stdTriangularMat_n : stdTriangularMat.n = 1 := rfl
+
 @[simp] theorem stdTriangularMat_r : stdTriangularMat.r = 1 := rfl
+
 @[simp] theorem stdTriangularMat_m : stdTriangularMat.m = 1 := rfl
+
 @[simp] theorem disc4_stdTriangularMat : stdTriangularMat.disc4 = 3 := by
   apply Int.natCast_inj.mp
   rw [HalfIntSym2Pos.disc4_cast]

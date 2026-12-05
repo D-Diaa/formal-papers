@@ -42,6 +42,7 @@ open scoped BigOperators ComplexConjugate
 
 /-- Parity reflection `x ↦ χ (-x)` of a level-`M` periodic parameter `χ : ZMod M → ℂ`. -/
 def negParam (M : ℕ) (χ : ZMod M → ℂ) : ZMod M → ℂ := fun x => χ (-x)
+
 /-- Reflecting a level-`M` periodic parameter twice recovers the original parameter. -/
 @[scoped simp]
 theorem negParam_negParam (M : ℕ) (χ : ZMod M → ℂ) : negParam M (negParam M χ) = χ :=
@@ -49,10 +50,12 @@ theorem negParam_negParam (M : ℕ) (χ : ZMod M → ℂ) : negParam M (negParam
 
 /-- Auxiliary `c`-rescaling `x ↦ χ (c * x)` of a level-`M` periodic parameter `χ : ZMod M → ℂ`. -/
 def rescaleParam (M c : ℕ) (χ : ZMod M → ℂ) : ZMod M → ℂ := fun x => χ ((c : ZMod M) * x)
+
 /-- Rescaling by `c = 1` acts as the identity on level-`M` parameters. -/
 @[scoped simp]
 theorem rescaleParam_one (M : ℕ) (χ : ZMod M → ℂ) : rescaleParam M 1 χ = χ :=
   funext fun x => by simp [rescaleParam]
+
 /-- Sequential `c`-rescalings compose multiplicatively and commute with parity reflection. -/
 theorem rescaleParam_comp_and_negParam (M c₁ c₂ : ℕ) (χ : ZMod M → ℂ) :
     rescaleParam M c₁ (rescaleParam M c₂ χ) = rescaleParam M (c₂ * c₁) χ ∧
@@ -72,6 +75,7 @@ theorem negParam_and_rescaleParam_mulChar (M c : ℕ) (χ : MulChar (ZMod M) ℂ
 noncomputable def periodicMean : (M : ℕ) → (ZMod M → ℂ) → ℂ
   | 0, _ => 0
   | m + 1, χ => ((m.succ : ℝ)⁻¹ : ℂ) * ∑ x : ZMod m.succ, χ x
+
 /-- Unit normalization `periodicMean M 1 = 1` (`1 ≤ M`) and parity invariance of `periodicMean`. -/
 theorem periodicMean_const_one_and_negParam {M : ℕ} (hM : 1 ≤ M) (χ : ZMod M → ℂ) :
     periodicMean M (fun _ => (1 : ℂ)) = 1 ∧ periodicMean M (negParam M χ) = periodicMean M χ := by
@@ -109,6 +113,7 @@ noncomputable def genBernoulli : (M : ℕ) → ℕ → (ZMod M → ℂ) → ℂ
   | m + 1, d + 1, χ => (m.succ : ℂ) ^ d * ∑ r ∈ Finset.Icc 1 m.succ,
       χ (r : ZMod m.succ) *
         (((Polynomial.bernoulli (d + 1)).eval ((r : ℚ) * (m.succ : ℚ)⁻¹) : ℚ) : ℂ)
+
 /-- On `χ : MulChar (ZMod M) ℂ`, `c`-rescaling scales `genBernoulli` by `χ(c)`. -/
 theorem genBernoulli_rescale_mulChar (M c w : ℕ) (χ : MulChar (ZMod M) ℂ) :
     genBernoulli M w (rescaleParam M c (fun x => χ x)) =
@@ -132,6 +137,7 @@ noncomputable def eisensteinConstTerm (M w : ℕ) (χα χβ : ZMod M → ℂ) :
   | d + 1 => -((d.succ : ℝ)⁻¹ : ℂ) * (genBernoulli M (d + 1) χα * genBernoulli M 1 χβ +
       (-1 : ℂ) ^ (d + 1) * genBernoulli M (d + 1) (negParam M χα) *
         genBernoulli M 1 (negParam M χβ))
+
 /-- Parity symmetry (`w ≥ 1`) and `MulChar` rescaling equivariance of `eisensteinConstTerm`. -/
 theorem eisensteinConstTerm_negParam_and_rescale (M c w : ℕ) (hw : 1 ≤ w)
     (χα : MulChar (ZMod M) ℂ) (χ₁ χ₂ : ZMod M → ℂ) :
@@ -221,6 +227,7 @@ noncomputable def twistedDivisorSum (M w : ℕ) (χα χβ : ZMod M → ℂ) (n 
   | 0 => 0
   | d + 1 =>
     ∑ uv ∈ Nat.divisorsAntidiagonal n, (uv.1 : ℂ) ^ d * χα (uv.1 : ZMod M) * χβ (uv.2 : ZMod M)
+
 /-- At `n = 0`, `twistedDivisorSum` vanishes. -/
 @[scoped simp]
 theorem twistedDivisorSum_zero (M w : ℕ) (χα χβ : ZMod M → ℂ) :
@@ -228,6 +235,7 @@ theorem twistedDivisorSum_zero (M w : ℕ) (χα χβ : ZMod M → ℂ) :
   cases w with
   | zero => rfl
   | succ _ => simp [twistedDivisorSum]
+
 /-- Bundled `ArithmeticFunction ℂ` associated with `twistedDivisorSum`. -/
 noncomputable def twistedDivisorArith (M w : ℕ) (χα χβ : ZMod M → ℂ) : ArithmeticFunction ℂ :=
   ⟨twistedDivisorSum M w χα χβ, twistedDivisorSum_zero M w χα χβ⟩
@@ -278,6 +286,7 @@ noncomputable def eisensteinDivisorCoeff (M w : ℕ) (χα χβ : ZMod M → ℂ
   | d + 1 => ∑ uv ∈ Nat.divisorsAntidiagonal n, (uv.1 : ℂ) ^ d *
       (χα (uv.1 : ZMod M) * χβ (uv.2 : ZMod M) +
         (-1 : ℂ) ^ (d + 1) * χα (-(uv.1 : ZMod M)) * χβ (-(uv.2 : ZMod M)))
+
 /-- Two-sum decomposition and parity symmetry of `eisensteinDivisorCoeff` (`w ≥ 1`). -/
 theorem eisensteinDivisorCoeff_decomp_and_negParam (M w : ℕ) (hw : 1 ≤ w)
     (χα χβ : ZMod M → ℂ) (n : ℕ) :
@@ -365,6 +374,7 @@ theorem eisensteinDivisorCoeff_rescale_and_subring (M c w : ℕ) (R : Subring �
 
 /-- Cyclotomic additive twist `x ↦ ζ^{(a * x).val}` on `ZMod M`. -/
 def cyclotomicAddParam (M : ℕ) (ζ : ℂ) (a : ZMod M) : ZMod M → ℂ := fun x => ζ ^ (a * x).val
+
 /-- Additive character law, normalization at `0`, and level-`M` periodicity when `ζ ^ M = 1`. -/
 theorem cyclotomicAddParam_properties (M : ℕ) [NeZero M] {ζ : ℂ} (hζ : ζ ^ M = 1)
     (a x y : ZMod M) (k : ℕ) :
@@ -394,6 +404,7 @@ theorem cyclotomicAddParam_divisorCoeff_mem_adjoin_int (M w : ℕ) (ζ : ℂ) (a
 
 /-- Depth filtration `F_{j, n} = 0` for `j > d` on bivariate expansions `∑ F_{j, n} Y^j q^n`. -/
 def IsNearlyHolDepthLE (d : ℕ) (F : ℕ → ℕ → ℂ) : Prop := ∀ j n : ℕ, d < j → F j n = 0
+
 /-- Upward monotonicity of the depth filtration `IsNearlyHolDepthLE`. -/
 theorem isNearlyHolDepthLE_mono {d₁ d₂ : ℕ} {F : ℕ → ℕ → ℂ} (hd : d₁ ≤ d₂)
     (hF : IsNearlyHolDepthLE d₁ F) : IsNearlyHolDepthLE d₂ F :=
@@ -404,6 +415,7 @@ def IsCuspidalNearlyHol (F : ℕ → ℕ → ℂ) : Prop := ∀ j : ℕ, F j 0 =
 
 /-- Canonical inclusion of a pure holomorphic `q`-expansion `f : ℕ → ℂ` as the `Y^0`-slice. -/
 def embedHolomorphic (f : ℕ → ℂ) : ℕ → ℕ → ℂ := fun j n => if j = 0 then f n else 0
+
 /-- Evaluation of `embedHolomorphic` at `Y^0`. -/
 @[scoped simp]
 theorem embedHolomorphic_zero (f : ℕ → ℂ) (n : ℕ) : embedHolomorphic f 0 n = f n := rfl
@@ -421,6 +433,7 @@ theorem embedHolomorphic_depth_and_cuspidal (d : ℕ) {f : ℕ → ℂ} (hf : f 
 
 /-- Basis monomial `Y^{j₀} q^{n₀}` in formal polynomial-in-`Y` `q`-expansions. -/
 def yqMonomial (j₀ n₀ : ℕ) : ℕ → ℕ → ℂ := fun j n => if j = j₀ ∧ n = n₀ then 1 else 0
+
 /-- Diagonal normalization, depth bound (`j₀ ≤ d`), and cuspidality (`1 ≤ n₀`) of `yqMonomial`. -/
 theorem yqMonomial_depth_and_cuspidal {j₀ d n₀ : ℕ} (hj : j₀ ≤ d) (hn : 1 ≤ n₀) :
     yqMonomial j₀ n₀ j₀ n₀ = 1 ∧
@@ -434,6 +447,7 @@ theorem yqMonomial_depth_and_cuspidal {j₀ d n₀ : ℕ} (hj : j₀ ≤ d) (hn 
 /-- Weight-`2` non-holomorphic `Y = (4 π Im τ)⁻¹` anomaly coefficient `A_M(χα, χβ)`. -/
 noncomputable def eisensteinAnomalyCoeff (M w : ℕ) (χα χβ : ZMod M → ℂ) : ℂ :=
   if w = 2 then periodicMean M χα * periodicMean M χβ else 0
+
 /-- Vanishing of `eisensteinAnomalyCoeff` away from weight `w = 2` or for nontrivial `χα ≠ 1`. -/
 theorem eisensteinAnomalyCoeff_vanishing (M w : ℕ) (hw : w ≠ 2) (χα : MulChar (ZMod M) ℂ)
     (hα : χα ≠ 1) (χ₁ χ₂ : ZMod M → ℂ) :
@@ -449,6 +463,7 @@ noncomputable def eisensteinNearlyHol (M w : ℕ) (χα χβ : ZMod M → ℂ) :
   | 0, n + 1 => eisensteinDivisorCoeff M w χα χβ (n + 1)
   | 1, 0 => eisensteinAnomalyCoeff M w χα χβ
   | 1, _ + 1 | _ + 2, _ => 0
+
 /-- Every real-analytic Eisenstein expansion has depth `≤ 1`, and depth `0` when `w ≠ 2`. -/
 theorem isNearlyHolDepthLE_eisensteinNearlyHol (M w : ℕ) (χα χβ : ZMod M → ℂ) :
     IsNearlyHolDepthLE 1 (eisensteinNearlyHol M w χα χβ) ∧
@@ -466,10 +481,12 @@ theorem isNearlyHolDepthLE_eisensteinNearlyHol (M w : ℕ) (χα χβ : ZMod M �
 noncomputable def cStabilizedAnomalyCoeff (M c w : ℕ) (χα χβ : ZMod M → ℂ) : ℂ :=
   (c : ℂ) ^ 2 * eisensteinAnomalyCoeff M w χα χβ -
     (c : ℂ) ^ w * eisensteinAnomalyCoeff M w (rescaleParam M c χα) χβ
+
 /-- Kato's `c`-stabilized Eisenstein expansion `c^2 E^{(w)}(χα, χβ) - c^w E^{(w)}(c • χα, χβ)`. -/
 noncomputable def cStabilizedEisenstein (M c w : ℕ) (χα χβ : ZMod M → ℂ) : ℕ → ℕ → ℂ :=
   fun j n => (c : ℂ) ^ 2 * eisensteinNearlyHol M w χα χβ j n -
     (c : ℂ) ^ w * eisensteinNearlyHol M w (rescaleParam M c χα) χβ j n
+
 /-- **Kato's `c`-Stabilized Anomaly Cancellation & Holomorphicity** when `Nat.Coprime c M`. -/
 theorem cStabilizedEisenstein_coprime_holomorphic {M c : ℕ} (hc : Nat.Coprime c M) (w : ℕ)
     (χα χβ : ZMod M → ℂ) :
@@ -536,6 +553,7 @@ theorem cStabilizedEisenstein_mem_cyclotomic (M c w : ℕ) (ζ : ℂ) (χα χβ
 /-- Cauchy bivariate `(Y, q)`-product `(F ⋆ G)_{j, n}` on polynomial-in-`Y` `q`-expansions. -/
 noncomputable def nearlyHolMul (F G : ℕ → ℕ → ℂ) : ℕ → ℕ → ℂ :=
   fun j n => ∑ jj ∈ Finset.antidiagonal j, ∑ nn ∈ Finset.antidiagonal n, F jj.1 nn.1 * G jj.2 nn.2
+
 /-- Commutativity and multiplicative unit `yqMonomial 0 0` of `nearlyHolMul`. -/
 theorem nearlyHolMul_comm_and_unit (F G : ℕ → ℕ → ℂ) :
     nearlyHolMul F G = nearlyHolMul G F ∧ nearlyHolMul (yqMonomial 0 0) F = F := by
@@ -576,10 +594,12 @@ theorem nearlyHolMul_depth_and_cuspidal {d₁ d₂ : ℕ} {F G C : ℕ → ℕ �
 noncomputable def maassRaise (w : ℕ) (F : ℕ → ℕ → ℂ) : ℕ → ℕ → ℂ
   | 0, n => (n : ℂ) * F 0 n
   | j + 1, n => (n : ℂ) * F (j + 1) n + ((j : ℂ) - (w : ℂ)) * F j n
+
 /-- `Y^0`-slice evaluation `(δ_w F)_{0, n} = n F_{0, n}`. -/
 @[scoped simp]
 theorem maassRaise_zero_deg (w : ℕ) (F : ℕ → ℕ → ℂ) (n : ℕ) :
     maassRaise w F 0 n = (n : ℂ) * F 0 n := rfl
+
 /-- `Y^{j + 1}`-slice evaluation of `maassRaise`. -/
 @[scoped simp]
 theorem maassRaise_succ_deg (w : ℕ) (F : ℕ → ℕ → ℂ) (j n : ℕ) :
@@ -706,6 +726,7 @@ theorem maassRaise_nearlyHolMul (w₁ w₂ : ℕ) (F G : ℕ → ℕ → ℂ) :
 noncomputable def maassRaiseIter (w : ℕ) : ℕ → (ℕ → ℕ → ℂ) → ℕ → ℕ → ℂ
   | 0, F => F
   | r + 1, F => maassRaise (w + 2 * r) (maassRaiseIter w r F)
+
 /-- Cocycle composition `δ_w^{[r₁ + r₂]} = δ_{w + 2r₁}^{[r₂]} ∘ δ_w^{[r₁]}` and depth bound. -/
 theorem maassRaiseIter_comp_and_depth (w r₁ r₂ d : ℕ) (F : ℕ → ℕ → ℂ)
     (hF : IsNearlyHolDepthLE d F) :
@@ -815,6 +836,7 @@ noncomputable def holomorphicProjWeight : ℕ → ℕ → ℂ
   | 0, _ | 1, _ | 2, _ + 1 => 0
   | _ + 2, 0 => 1
   | m + 3, j + 1 => holomorphicProjWeight (m + 2) j * ((m.succ : ℝ)⁻¹ : ℂ)
+
 /-- At `Y`-degree `j = 0` and weight `k ≥ 2`, `holomorphicProjWeight k 0 = 1`. -/
 @[scoped simp]
 theorem holomorphicProjWeight_zero_right {k : ℕ} (hk : 2 ≤ k) :
@@ -903,9 +925,11 @@ theorem holomorphicProjWeight_succ_recurrence_and_prod {k j : ℕ} (hjk : j + 2 
 /-- **Sturm–Shimura–Kato Holomorphic Projection Operator** `Pr_{hol, k, r}`. -/
 noncomputable def holomorphicProj (k r : ℕ) (G : ℕ → ℕ → ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0 else ∑ j ∈ Finset.range (r + 1), (n : ℂ) ^ j * holomorphicProjWeight k j * G j n
+
 /-- Cusp preservation at `n = 0`: `holomorphicProj k r G 0 = 0`. -/
 @[scoped simp]
 theorem holomorphicProj_zero (k r : ℕ) (G : ℕ → ℕ → ℂ) : holomorphicProj k r G 0 = 0 := rfl
+
 /-- Evaluation of `holomorphicProj` at positive Fourier index `n + 1`. -/
 @[scoped simp]
 theorem holomorphicProj_succ (k r : ℕ) (G : ℕ → ℕ → ℂ) (n : ℕ) :
@@ -1003,6 +1027,7 @@ theorem holomorphicProj_maassRaiseIter_eq_zero {k w d m : ℕ} (hm : 1 ≤ m)
 /-- Explicit cuspidal depth-`0` potential realizing the depth-`1` Hodge–Shimura decomposition. -/
 noncomputable def depthOnePotential (k : ℕ) (G : ℕ → ℕ → ℂ) : ℕ → ℕ → ℂ :=
   embedHolomorphic (fun n => if n = 0 then 0 else -holomorphicProjWeight k 1 * G 1 n)
+
 /-- **Depth-`1` Hodge–Shimura Decomposition** (`2 < k`) for cuspidal depth-`≤ 1` expansions. -/
 theorem eq_embedHolomorphic_add_maassRaise_potential {k : ℕ} (hk : 2 < k)
     {G : ℕ → ℕ → ℂ} (hdepth : IsNearlyHolDepthLE 1 G) (hcusp : IsCuspidalNearlyHol G) :
@@ -1037,9 +1062,11 @@ noncomputable def nearlyHolRankinWeight : ℕ → ℕ → ℕ → ℝ
   | m + 2, 0, d + 1 =>
     (Nat.factorial m : ℝ) * (4 * Real.pi)⁻¹ ^ m.succ * (d.succ : ℝ)⁻¹ ^ m.succ
   | k + 2, j + 1, d + 1 => (4 * Real.pi)⁻¹ * nearlyHolRankinWeight (k + 1) j (d + 1)
+
 private theorem nearlyHolRankinWeight_zero_mode (k j : ℕ) : nearlyHolRankinWeight k j 0 = 0 := by
   match k, j with
   | 0, _ | 1, _ | _ + 2, 0 | _ + 2, _ + 1 => rfl
+
 private theorem nearlyHolRankinWeight_shift (d j m : ℕ) :
     nearlyHolRankinWeight (d + j + 2) j (m + 1) =
       (4 * Real.pi)⁻¹ ^ j * nearlyHolRankinWeight (d + 2) 0 (m + 1) := by
@@ -1052,6 +1079,7 @@ private theorem nearlyHolRankinWeight_shift (d j m : ℕ) :
       rfl
     rw [hstep, ih, pow_succ']
     ring
+
 /-- Strict positivity of `nearlyHolRankinWeight k j n` for `j + 2 ≤ k` and `1 ≤ n`. -/
 theorem nearlyHolRankinWeight_pos {k j n : ℕ} (hjk : j + 2 ≤ k) (hn : 1 ≤ n) :
     0 < nearlyHolRankinWeight k j n := by
@@ -1133,14 +1161,17 @@ theorem nearlyHolRankinWeight_eq_mul_holomorphicProjWeight {k j : ℕ} (hjk : j 
 /-- `n`-th Fourier mode Rankin–Petersson coefficient pairing between `f` and `G`. -/
 noncomputable def peterssonModePair (k r : ℕ) (f : ℕ → ℂ) (G : ℕ → ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (r + 1), conj (f n) * G j n * (nearlyHolRankinWeight k j n : ℂ)
+
 /-- Depth-`0` evaluation of `peterssonModePair` on an embedded holomorphic expansion. -/
 @[scoped simp]
 theorem peterssonModePair_embedHolomorphic (k : ℕ) (f g : ℕ → ℂ) (n : ℕ) :
     peterssonModePair k 0 f (embedHolomorphic g) n =
       conj (f n) * g n * (nearlyHolRankinWeight k 0 n : ℂ) := by simp [peterssonModePair]
+
 /-- Finite-cutoff Rankin–Gamma Petersson coefficient pairing over Fourier modes `1 ≤ n ≤ N`. -/
 noncomputable def nearlyHolPeterssonPair (k r : ℕ) (f : ℕ → ℂ) (G : ℕ → ℕ → ℂ) (N : ℕ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 N, peterssonModePair k r f G n
+
 /-- **Mode-by-Mode & Finite-Cutoff Shimura–Kato Petersson Adjointness** (`r + 2 ≤ k`). -/
 theorem peterssonPair_holomorphicProj {k r : ℕ} (hrk : r + 2 ≤ k) (f : ℕ → ℂ)
     (G : ℕ → ℕ → ℂ) (n N : ℕ) :
@@ -1213,6 +1244,7 @@ theorem eq_holomorphicProj_of_peterssonPair_eq {k r : ℕ} (hrk : r + 2 ≤ k) {
 noncomputable def nearlyHolPeterssonSeries (k r : ℕ) (f : ℕ → ℂ) (G : ℕ → ℕ → ℂ) : ℂ := by
   classical
   exact if Summable (peterssonModePair k r f G) then ∑' n : ℕ, peterssonModePair k r f G n else 0
+
 /-- **Shimura–Kato Petersson Adjointness (Infinite Series)** under `Summable`. -/
 theorem nearlyHolPeterssonSeries_holomorphicProj {k r : ℕ} (hrk : r + 2 ≤ k) (f : ℕ → ℂ)
     (G : ℕ → ℕ → ℂ) (hsum : Summable (peterssonModePair k r f G)) :

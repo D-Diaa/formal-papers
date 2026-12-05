@@ -56,6 +56,7 @@ instance instOrderHomClass : OrderHomClass (ScottContinuousHom α β) α β wher
   map_rel f _ _ h := f.monotone h
 
 @[simp] lemma toFun_eq_coe (f : ScottContinuousHom α β) : f.toFun = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : α → β) (hf : ScottContinuous f) (a : α) :
     (⟨f, hf⟩ : ScottContinuousHom α β) a = f a := rfl
 
@@ -64,23 +65,30 @@ def mk' (f : α → β) (hf : ScottContinuous f) : ScottContinuousHom α β := �
 
 /-- Unfolding equation for `Order.ScottContinuousHom.mk'`. -/
 theorem mk'_def (f : α → β) (hf : ScottContinuous f) : mk' f hf = ⟨f, hf⟩ := rfl
+
 @[simp] theorem coe_mk' (f : α → β) (hf : ScottContinuous f) : ⇑(mk' f hf) = f := rfl
+
 @[simp, grind =] theorem mk'_apply (f : α → β) (hf : ScottContinuous f) (a : α) :
     mk' f hf a = f a := rfl
 
 /-- `Order.ScottContinuousHom α α` is inhabited by `Order.ScottContinuousHom.id α`. -/
 instance instInhabited : Inhabited (ScottContinuousHom α α) := ⟨ScottContinuousHom.id α⟩
+
 @[simp, norm_cast] theorem coe_id : ⇑(ScottContinuousHom.id α) = _root_.id := rfl
 
 /-- Unfolding equation for `Order.ScottContinuousHom.comp`. -/
 theorem comp_def (g : ScottContinuousHom β γ) (f : ScottContinuousHom α β) :
     g.comp f = ⟨g ∘ f, f.scottContinuous.comp g.scottContinuous⟩ := rfl
+
 @[simp] theorem coe_comp (g : ScottContinuousHom β γ) (f : ScottContinuousHom α β) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp] theorem comp_assoc (h : ScottContinuousHom γ δ) (g : ScottContinuousHom β γ)
     (f : ScottContinuousHom α β) : (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp] theorem comp_id (f : ScottContinuousHom α β) :
     f.comp (ScottContinuousHom.id α) = f := DFunLike.ext _ _ fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : ScottContinuousHom α β) :
     (ScottContinuousHom.id β).comp f = f := DFunLike.ext _ _ fun _ ↦ rfl
 
@@ -90,7 +98,9 @@ def const (b : β) : ScottContinuousHom α β := ⟨Function.const α b, ScottCo
 
 /-- Unfolding equation for `Order.ScottContinuousHom.const`. -/
 theorem const_def (b : β) : const α b = ⟨Function.const α b, ScottContinuous.const b⟩ := rfl
+
 @[simp] theorem coe_const (b : β) : ⇑(const α b) = Function.const α b := rfl
+
 @[simp, grind =] theorem const_apply (b : β) (a : α) : const α b a = b := rfl
 
 /-- An `Order.ScottContinuousHom` maps any least upper bound of a nonempty upward-directed set `D`
@@ -116,6 +126,7 @@ instance instOrderTop [OrderTop β] : OrderTop (ScottContinuousHom α β) where
   le_top _ _ := le_top
 
 @[simp] theorem coe_top [OrderTop β] : ⇑(⊤ : ScottContinuousHom α β) = ⊤ := rfl
+
 @[simp, grind =] theorem top_apply [OrderTop β] (a : α) : (⊤ : ScottContinuousHom α β) a = ⊤ := rfl
 
 /-- An `Order.ScottContinuousHom` into a directed-complete partial order commutes with
@@ -145,7 +156,9 @@ def toScottContinuousHom (f : sSupHom α β) : Order.ScottContinuousHom α β :=
 /-- Unfolding equation for `sSupHom.toScottContinuousHom`. -/
 theorem toScottContinuousHom_def (f : sSupHom α β) :
     f.toScottContinuousHom = ⟨f, ScottContinuous.of_map_sSup fun d _ _ ↦ map_sSup f d⟩ := rfl
+
 @[simp] theorem coe_toScottContinuousHom (f : sSupHom α β) : ⇑f.toScottContinuousHom = f := rfl
+
 @[simp, grind =] theorem toScottContinuousHom_apply (f : sSupHom α β) (a : α) :
     f.toScottContinuousHom a = f a := rfl
 
@@ -161,7 +174,9 @@ def toScottContinuousHom (f : FrameHom α β) : Order.ScottContinuousHom α β :
 /-- Unfolding equation for `FrameHom.toScottContinuousHom`. -/
 theorem toScottContinuousHom_def (f : FrameHom α β) :
     f.toScottContinuousHom = (f : sSupHom α β).toScottContinuousHom := rfl
+
 @[simp] theorem coe_toScottContinuousHom (f : FrameHom α β) : ⇑f.toScottContinuousHom = f := rfl
+
 @[simp, grind =] theorem toScottContinuousHom_apply (f : FrameHom α β) (a : α) :
     f.toScottContinuousHom a = f a := rfl
 
@@ -178,17 +193,23 @@ def toScottContinuousHom (e : α ≃o β) : Order.ScottContinuousHom α β where
 
 /-- Unfolding equation for `OrderIso.toScottContinuousHom`. -/
 theorem toScottContinuousHom_def (e : α ≃o β) : ⇑e.toScottContinuousHom = ⇑e := rfl
+
 @[simp] theorem coe_toScottContinuousHom (e : α ≃o β) : ⇑e.toScottContinuousHom = e := rfl
+
 @[simp, grind =] theorem toScottContinuousHom_apply (e : α ≃o β) (a : α) :
     e.toScottContinuousHom a = e a := rfl
+
 @[simp] theorem toScottContinuousHom_refl :
     (OrderIso.refl α).toScottContinuousHom = Order.ScottContinuousHom.id α := rfl
+
 @[simp] theorem toScottContinuousHom_trans (e₁ : α ≃o β) (e₂ : β ≃o γ) :
     (e₁.trans e₂).toScottContinuousHom =
       e₂.toScottContinuousHom.comp e₁.toScottContinuousHom := rfl
+
 @[simp] theorem symm_toScottContinuousHom_comp (e : α ≃o β) :
     e.symm.toScottContinuousHom.comp e.toScottContinuousHom =
       Order.ScottContinuousHom.id α := by ext a; simp
+
 @[simp] theorem toScottContinuousHom_comp_symm (e : α ≃o β) :
     e.toScottContinuousHom.comp e.symm.toScottContinuousHom =
       Order.ScottContinuousHom.id β := by ext b; simp
@@ -335,10 +356,14 @@ instance instInfTopHomClass : InfTopHomClass (PreframeHom α β) α β where
 instance instOrderHomClass : OrderHomClass (PreframeHom α β) α β := InfHomClass.toOrderHomClass
 
 @[simp] lemma toFun_eq_coe (f : PreframeHom α β) : f.toFun = f := rfl
+
 @[simp] lemma coe_toInfTopHom (f : PreframeHom α β) : ⇑f.toInfTopHom = f := rfl
+
 @[simp, grind =] lemma toInfTopHom_apply (f : PreframeHom α β) (a : α) : f.toInfTopHom a = f a :=
   rfl
+
 @[simp] lemma coe_mk (f : InfTopHom α β) (hf : ScottContinuous f) : ⇑(mk f hf) = f := rfl
+
 @[simp, grind =] lemma mk_apply (f : InfTopHom α β) (hf : ScottContinuous f) (a : α) :
     mk f hf a = f a := rfl
 
@@ -356,8 +381,10 @@ def mk' (f : α → β) (h_inf : ∀ a b, f (a ⊓ b) = f a ⊓ f b) (h_top : f 
 /-- Unfolding equation for `Order.PreframeHom.mk'`. -/
 theorem mk'_def (f : α → β) (h_inf : ∀ a b, f (a ⊓ b) = f a ⊓ f b) (h_top : f ⊤ = ⊤)
     (hf : ScottContinuous f) : mk' f h_inf h_top hf = ⟨⟨⟨f, h_inf⟩, h_top⟩, hf⟩ := rfl
+
 @[simp] theorem coe_mk' (f : α → β) (h_inf : ∀ a b, f (a ⊓ b) = f a ⊓ f b) (h_top : f ⊤ = ⊤)
     (hf : ScottContinuous f) : ⇑(mk' f h_inf h_top hf) = f := rfl
+
 @[simp, grind =] theorem mk'_apply (f : α → β) (h_inf : ∀ a b, f (a ⊓ b) = f a ⊓ f b)
     (h_top : f ⊤ = ⊤) (hf : ScottContinuous f) (a : α) : mk' f h_inf h_top hf a = f a := rfl
 
@@ -369,8 +396,10 @@ def toScottContinuousHom (f : PreframeHom α β) : ScottContinuousHom α β :=
 /-- Unfolding equation for `Order.PreframeHom.toScottContinuousHom`. -/
 theorem toScottContinuousHom_def (f : PreframeHom α β) :
     f.toScottContinuousHom = ⟨f, f.scottContinuous⟩ := rfl
+
 @[simp] theorem coe_toScottContinuousHom (f : PreframeHom α β) :
     ⇑f.toScottContinuousHom = f := rfl
+
 @[simp, grind =] theorem toScottContinuousHom_apply (f : PreframeHom α β) (a : α) :
     f.toScottContinuousHom a = f a := rfl
 
@@ -380,8 +409,11 @@ protected def id : PreframeHom α α := ⟨InfTopHom.id α, ScottContinuous.id�
 
 /-- `Order.PreframeHom α α` is inhabited by `Order.PreframeHom.id α`. -/
 instance instInhabited : Inhabited (PreframeHom α α) := ⟨PreframeHom.id α⟩
+
 @[simp, norm_cast] theorem coe_id : ⇑(PreframeHom.id α) = _root_.id := rfl
+
 @[simp, grind =] theorem id_apply (a : α) : PreframeHom.id α a = a := rfl
+
 @[simp] theorem id_toScottContinuousHom :
     (PreframeHom.id α).toScottContinuousHom = ScottContinuousHom.id α := rfl
 
@@ -392,14 +424,20 @@ def comp (g : PreframeHom β γ) (f : PreframeHom α β) : PreframeHom α γ :=
 /-- Unfolding equation for `Order.PreframeHom.comp`. -/
 theorem comp_def (g : PreframeHom β γ) (f : PreframeHom α β) :
     g.comp f = ⟨g.toInfTopHom.comp f.toInfTopHom, f.scottContinuous.comp g.scottContinuous⟩ := rfl
+
 @[simp] theorem coe_comp (g : PreframeHom β γ) (f : PreframeHom α β) : ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp, grind =] theorem comp_apply (g : PreframeHom β γ) (f : PreframeHom α β) (a : α) :
     g.comp f a = g (f a) := rfl
+
 @[simp] theorem comp_toScottContinuousHom (g : PreframeHom β γ) (f : PreframeHom α β) :
     (g.comp f).toScottContinuousHom = g.toScottContinuousHom.comp f.toScottContinuousHom := rfl
+
 @[simp] theorem comp_assoc (h : PreframeHom γ δ) (g : PreframeHom β γ) (f : PreframeHom α β) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 @[simp] theorem comp_id (f : PreframeHom α β) : f.comp (PreframeHom.id α) = f := ext fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : PreframeHom α β) : (PreframeHom.id β).comp f = f := ext fun _ ↦ rfl
 
 /-- Pointwise partial order on `Order.PreframeHom α β`. -/
@@ -414,6 +452,7 @@ instance instOrderTop : OrderTop (PreframeHom α β) where
   le_top _ _ := le_top
 
 @[simp] theorem coe_top : ⇑(⊤ : PreframeHom α β) = ⊤ := rfl
+
 @[simp, grind =] theorem top_apply (a : α) : (⊤ : PreframeHom α β) a = ⊤ := rfl
 
 /-- When the codomain `β` is a preframe, `Order.PreframeHom α β` carries pointwise binary meets. -/
@@ -429,6 +468,7 @@ instance instSemilatticeInf [Order.IsDirectedComplete β] [Order.IsPreframe β] 
 
 @[simp] theorem coe_inf [Order.IsDirectedComplete β] [Order.IsPreframe β]
     (f g : PreframeHom α β) : ⇑(f ⊓ g) = ⇑f ⊓ ⇑g := rfl
+
 @[simp, grind =] theorem inf_apply [Order.IsDirectedComplete β] [Order.IsPreframe β]
     (f g : PreframeHom α β) (a : α) : (f ⊓ g) a = f a ⊓ g a := rfl
 
@@ -465,9 +505,12 @@ def toPreframeHom (f : FrameHom α β) : Order.PreframeHom α β :=
 /-- Unfolding equation for `FrameHom.toPreframeHom`. -/
 theorem toPreframeHom_def (f : FrameHom α β) :
     f.toPreframeHom = ⟨f.toInfTopHom, f.toScottContinuousHom.scottContinuous⟩ := rfl
+
 @[simp] theorem coe_toPreframeHom (f : FrameHom α β) : ⇑f.toPreframeHom = f := rfl
+
 @[simp, grind =] theorem toPreframeHom_apply (f : FrameHom α β) (a : α) :
     f.toPreframeHom a = f a := rfl
+
 @[simp] theorem toPreframeHom_toScottContinuousHom (f : FrameHom α β) :
     f.toPreframeHom.toScottContinuousHom = f.toScottContinuousHom := rfl
 
@@ -484,12 +527,17 @@ def toPreframeHom (e : α ≃o β) : Order.PreframeHom α β :=
 
 /-- Unfolding equation for `OrderIso.toPreframeHom`. -/
 theorem toPreframeHom_def (e : α ≃o β) : ⇑e.toPreframeHom = ⇑e := rfl
+
 @[simp] theorem coe_toPreframeHom (e : α ≃o β) : ⇑e.toPreframeHom = e := rfl
+
 @[simp, grind =] theorem toPreframeHom_apply (e : α ≃o β) (a : α) : e.toPreframeHom a = e a := rfl
+
 @[simp] theorem toPreframeHom_toScottContinuousHom (e : α ≃o β) :
     e.toPreframeHom.toScottContinuousHom = e.toScottContinuousHom := rfl
+
 @[simp] theorem toPreframeHom_refl :
     (OrderIso.refl α).toPreframeHom = Order.PreframeHom.id α := rfl
+
 @[simp] theorem toPreframeHom_trans (e₁ : α ≃o β) (e₂ : β ≃o γ) :
     (e₁.trans e₂).toPreframeHom = e₂.toPreframeHom.comp e₁.toPreframeHom := rfl
 
@@ -540,9 +588,11 @@ def fixedPointsRetract (p : PreframeHom P P) (hp : ∀ x : P, p (p x) = p x) :
 /-- Unfolding equation for `Order.PreframeHom.fixedPointsRetract`. -/
 theorem fixedPointsRetract_apply_mk (p : PreframeHom P P) (hp : ∀ x : P, p (p x) = p x) (x : P) :
     p.fixedPointsRetract hp x = ⟨p x, hp x⟩ := rfl
+
 @[simp, grind =] theorem coe_fixedPointsRetract_apply (p : PreframeHom P P)
     (hp : ∀ x : P, p (p x) = p x) (x : P) :
     ((p.fixedPointsRetract hp x : fixedPoints p) : P) = p x := rfl
+
 @[simp, grind =] theorem fixedPointsRetract_apply_coe (p : PreframeHom P P)
     (hp : ∀ x : P, p (p x) = p x) (x : fixedPoints p) :
     p.fixedPointsRetract hp (x : P) = x := Subtype.ext x.2
@@ -621,8 +671,10 @@ def fixedPointsSubtype (p : PreframeHom P P) : PreframeHom (fixedPoints p) P :=
 /-- Unfolding equation for `Order.PreframeHom.fixedPointsSubtype`. -/
 theorem fixedPointsSubtype_def (p : PreframeHom P P) :
     ⇑p.fixedPointsSubtype = (Subtype.val : fixedPoints p → P) := rfl
+
 @[simp] theorem coe_fixedPointsSubtype (p : PreframeHom P P) :
     ⇑p.fixedPointsSubtype = Subtype.val := rfl
+
 @[simp, grind =] theorem fixedPointsSubtype_apply (p : PreframeHom P P) (x : fixedPoints p) :
     p.fixedPointsSubtype x = (x : P) := rfl
 
@@ -735,10 +787,14 @@ instance instNontrivial : Nontrivial NonPreframeDcpo :=
   ⟨⟨.bot, .top, fun h ↦ NonPreframeDcpo.noConfusion h⟩⟩
 
 @[simp, grind =] theorem top_eq : (⊤ : NonPreframeDcpo) = .top := rfl
+
 @[simp, grind =] theorem bot_eq : (⊥ : NonPreframeDcpo) = .bot := rfl
+
 @[simp, grind =] theorem chain_le_chain_iff {m n : ℕ} : chain m ≤ chain n ↔ m ≤ n := Iff.rfl
+
 /-- `side ⊓ top = side` in `Order.NonPreframeDcpo`. -/
 @[simp, grind =] theorem side_inf_top : side ⊓ top = side := rfl
+
 /-- `side ⊓ chain n = bot` for every `n : ℕ` in `Order.NonPreframeDcpo`. -/
 @[simp, grind =] theorem side_inf_chain (n : ℕ) : side ⊓ chain n = bot := rfl
 

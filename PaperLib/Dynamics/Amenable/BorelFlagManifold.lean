@@ -436,7 +436,9 @@ private lemma gsR00_pos (g : SpecialLinearGroup (Fin 3) ℝ) : 0 < gsR00 g :=
   Real.sqrt_pos.mpr (gsSqNorm_pos_of_ne_zero (gsCol0_ne_zero g))
 
 private def gsQ0 (g : SpecialLinearGroup (Fin 3) ℝ) : Fin 3 → ℝ := (gsR00 g)⁻¹ • gsCol g 0
+
 private def gsR01 (g : SpecialLinearGroup (Fin 3) ℝ) : ℝ := gsQ0 g ⬝ᵥ gsCol g 1
+
 private def gsU1 (g : SpecialLinearGroup (Fin 3) ℝ) : Fin 3 → ℝ := gsCol g 1 - gsR01 g • gsQ0 g
 
 private lemma gsU1_ne_zero (g : SpecialLinearGroup (Fin 3) ℝ) : gsU1 g ≠ 0 := by
@@ -448,12 +450,16 @@ private lemma gsU1_ne_zero (g : SpecialLinearGroup (Fin 3) ℝ) : gsU1 g ≠ 0 :
   have hdet := g.2; rw [Matrix.det_fin_three, hcol 0, hcol 1, hcol 2] at hdet; linarith
 
 private def gsR11 (g : SpecialLinearGroup (Fin 3) ℝ) : ℝ := √(gsSqNorm (gsU1 g))
+
 private lemma gsR11_pos (g : SpecialLinearGroup (Fin 3) ℝ) : 0 < gsR11 g :=
   Real.sqrt_pos.mpr (gsSqNorm_pos_of_ne_zero (gsU1_ne_zero g))
 
 private def gsQ1 (g : SpecialLinearGroup (Fin 3) ℝ) : Fin 3 → ℝ := (gsR11 g)⁻¹ • gsU1 g
+
 private def gsR02 (g : SpecialLinearGroup (Fin 3) ℝ) : ℝ := gsQ0 g ⬝ᵥ gsCol g 2
+
 private def gsR12 (g : SpecialLinearGroup (Fin 3) ℝ) : ℝ := gsQ1 g ⬝ᵥ gsCol g 2
+
 private def gsU2 (g : SpecialLinearGroup (Fin 3) ℝ) : Fin 3 → ℝ :=
   gsCol g 2 - gsR02 g • gsQ0 g - gsR12 g • gsQ1 g
 
@@ -468,8 +474,10 @@ private lemma gsU2_ne_zero (g : SpecialLinearGroup (Fin 3) ℝ) : gsU2 g ≠ 0 :
   have hdet := g.2; rw [Matrix.det_fin_three, hcol 0, hcol 1, hcol 2] at hdet; linarith
 
 private def gsR22 (g : SpecialLinearGroup (Fin 3) ℝ) : ℝ := √(gsSqNorm (gsU2 g))
+
 private lemma gsR22_pos (g : SpecialLinearGroup (Fin 3) ℝ) : 0 < gsR22 g :=
   Real.sqrt_pos.mpr (gsSqNorm_pos_of_ne_zero (gsU2_ne_zero g))
+
 private def gsQ2 (g : SpecialLinearGroup (Fin 3) ℝ) : Fin 3 → ℝ := (gsR22 g)⁻¹ • gsU2 g
 
 private lemma gsQ_orthonormal (g : SpecialLinearGroup (Fin 3) ℝ) :

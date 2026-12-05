@@ -105,9 +105,13 @@ namespace IsLasotaYorkeMap
 variable {T : ℝ → ℝ} {K : ℕ} {a : Fin (K + 1) → ℝ}
 
 lemma K_pos (h : IsLasotaYorkeMap T a) : 0 < K := h.1
+
 lemma a_zero (h : IsLasotaYorkeMap T a) : a 0 = 0 := h.2.1
+
 lemma a_last (h : IsLasotaYorkeMap T a) : a (Fin.last K) = 1 := h.2.2.1
+
 lemma strictMono_a (h : IsLasotaYorkeMap T a) : StrictMono a := h.2.2.2.1
+
 lemma mapsTo (h : IsLasotaYorkeMap T a) : MapsTo T (Ico (0 : ℝ) 1) (Ico 0 1) := h.2.2.2.2.1
 
 lemma convexOn (h : IsLasotaYorkeMap T a) (k : Fin K) :

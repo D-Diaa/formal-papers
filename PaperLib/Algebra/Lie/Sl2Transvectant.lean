@@ -347,7 +347,9 @@ theorem sl2PolyM_def :
       ((X i.castSucc : MvPolynomial (Fin (m + 1)) R) • pderiv i.succ) := rfl
 
 @[simp] theorem sl2PolyN_zero : sl2PolyN 0 R = 0 := by simp [sl2PolyN_def]
+
 @[simp] theorem sl2PolyH_zero : sl2PolyH 0 R = 0 := by simp [sl2PolyH_def]
+
 @[simp] theorem sl2PolyM_zero : sl2PolyM 0 R = 0 := by simp [sl2PolyM_def]
 
 private lemma derivation_sum_apply {σ ι : Type*} (s : Finset ι)

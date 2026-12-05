@@ -69,10 +69,12 @@ theorem tendstoMosco_congr {F G : ℕ → E → EReal} {f : E → EReal}
     (Filter.liminf_congr (hFG.mono fun n hn ↦ congrFun hn (u n))), fun x ↦ ?_⟩
   obtain ⟨u, hu, hsup⟩ := h.exists_tendsto_limsup_le x
   exact ⟨u, hu, (Filter.limsup_congr (hFG.mono fun n hn ↦ (congrFun hn (u n)).symm)).trans_le hsup⟩
+
 /-- Equivalence of `TauCeti.TendstoMosco` along eventually equal functional sequences. -/
 theorem tendstoMosco_congr_iff {F G : ℕ → E → EReal} {f : E → EReal}
     (hFG : ∀ᶠ n in atTop, F n = G n) : TendstoMosco F f ↔ TendstoMosco G f :=
   ⟨tendstoMosco_congr hFG, tendstoMosco_congr (hFG.mono fun _ hn ↦ hn.symm)⟩
+
 /-- Any norm-lower-semicontinuous functional with convex real epigraph on a real seminormed space
 Mosco-converges along the constant sequence to itself. -/
 theorem tendstoMosco_const_of_convex_epigraph {f : E → EReal}
@@ -129,6 +131,7 @@ theorem exists_tendstoMosco_nontrivial_witness (E : Type*) [NormedAddCommGroup E
     rw [VariationalAnalysis.halfNormSq_zero, zero_add, ← EReal.coe_zero, EReal.coe_eq_coe_iff] at h0
     exact (inv_pos.2 (by positivity : (0 : ℝ) < (n : ℝ) + 1)).ne' h0
   exact ⟨F, f, v₀, hv₀, hfv₀, hF_ne, fun n ↦ hf_g.add_const _, hf_g, hM⟩
+
 /-- Negative witness for `TauCeti.TendstoMosco` on any nontrivial real normed space `E`: an
 alternating sequence of singleton indicators in $\Gamma_0(E)$ fails to Mosco-converge to any
 functional, and a non-lower-semicontinuous point spike fails constant Mosco convergence. -/
@@ -204,6 +207,7 @@ private lemma proximalMap_eq_proximalOp_of_inGamma0 {g : H → EReal}
       hg.convex_epigraph hg.lowerSemicontinuous hτ x).symm.trans
       (VariationalAnalysis.moreauYosidaResolvent_eq_singleton_proximalOp
         hg.isProperPotential hg.convex_epigraph hg.lowerSemicontinuous hτ x)
+
 private lemma exists_radial_minorant_of_inGamma0 {g : H → EReal} (hg : InGamma0 g) :
     ∃ a₀ a₁ : ℝ, ∀ y : H, ((-a₀ - a₁ * ‖y‖ : ℝ) : EReal) ≤ g y := by
   have hgStar : InGamma0 (fenchelConjugate (innerₗ H) g) := hg.fenchelConjugate
@@ -218,6 +222,7 @@ private lemma exists_radial_minorant_of_inGamma0 {g : H → EReal} (hg : InGamma
     have habs : |⟪y, w⟫_ℝ| ≤ ‖w‖ * ‖y‖ := (abs_real_inner_le_norm y w).trans_eq (mul_comm ‖y‖ ‖w‖)
     rw [← EReal.coe_toReal hy_top (hg.ne_bot y), EReal.coe_le_coe_iff]
     linarith [neg_abs_le ⟪y, w⟫_ℝ]
+
 private lemma exists_tail_radial_minorant {F : ℕ → H → EReal} {f : H → EReal}
     (hM : TendstoMosco F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f)
     {x₀ : H} {r₀ : ℝ} {xSeq : ℕ → H} {N₀ : ℕ}
@@ -330,6 +335,7 @@ private lemma exists_tail_radial_minorant {F : ℕ → H → EReal} {f : H → E
     linarith [(lt_div_iff₀ hC₀_pos).2 (hJ.trans_le hj_le)]
   exact hm_lt.not_ge
     (hf_liminf.trans ((liminf_le_liminf hev_m).trans_eq (liminf_const (m : EReal))))
+
 /-- **Automatic uniform radial minorant under Mosco convergence.** On a real Hilbert space `H`, if
 `F n ∈ Γ₀(H)` for all `n`, `f ∈ Γ₀(H)`, and `F` Mosco-converges to `f`, then there exist real
 constants `c₀, c₁` such that `-c₀ - c₁ * ‖y‖ ≤ F n y` for every `n : ℕ` and `y : H`. -/
@@ -366,6 +372,7 @@ theorem exists_uniform_radial_minorant_of_tendstoMosco {F : ℕ → H → EReal}
     have h0 : (K : ℝ) ≤ c₀ := le_add_of_nonneg_left (Finset.sum_nonneg fun i _ ↦ abs_nonneg (a₀ i))
     have h1 : (K : ℝ) ≤ c₁ := le_add_of_nonneg_left (Finset.sum_nonneg fun i _ ↦ abs_nonneg (a₁ i))
     nlinarith [norm_nonneg y]
+
 /-- **Minorant-free Moreau–Yosida envelope stability (`EReal` form).** On a real Hilbert space `H`,
 if `F n, f ∈ Γ₀(H)` and `F` Mosco-converges to `f`, then `moreauYosida (F n) τ x →
 moreauYosida f τ x` for every `τ > 0` and `x : H`. -/
@@ -376,6 +383,7 @@ theorem tendsto_moreauYosida_of_tendstoMosco {F : ℕ → H → EReal} {f : H �
     (fun n ↦ (hF n).convex_epigraph) hf.convex_epigraph
     (fun n ↦ (hF n).lowerSemicontinuous) hf.lowerSemicontinuous
     (exists_uniform_radial_minorant_of_tendstoMosco hM hF hf) hτ x
+
 /-- **Minorant-free real Moreau–Yosida envelope stability.** On a real Hilbert space `H`, if
 `F n, f ∈ Γ₀(H)` and `F` Mosco-converges to `f`, then `(moreauYosida (F n) τ x).toReal →
 (moreauYosida f τ x).toReal` in `ℝ` for every `τ > 0` and `x : H`. -/
@@ -388,6 +396,7 @@ theorem tendsto_toReal_moreauYosida_of_tendstoMosco {F : ℕ → H → EReal} {f
     (fun n ↦ (hF n).convex_epigraph) hf.convex_epigraph
     (fun n ↦ (hF n).lowerSemicontinuous) hf.lowerSemicontinuous
     (exists_uniform_radial_minorant_of_tendstoMosco hM hF hf) hτ x
+
 /-- **Minorant-free strong norm proximal stability.** On a real Hilbert space `H`, if
 `F n, f ∈ Γ₀(H)` and `F` Mosco-converges to `f`, then `proximalOp (F n) τ x → proximalOp f τ x`
 strongly in norm for every `τ > 0` and `x : H`. -/
@@ -400,6 +409,7 @@ theorem tendsto_proximalOp_of_tendstoMosco {F : ℕ → H → EReal} {f : H → 
     (exists_uniform_radial_minorant_of_tendstoMosco hM hF hf) hτ x
   rw [proximalMap_eq_proximalOp_of_inGamma0 hf hτ x] at h
   exact h.congr fun n ↦ proximalMap_eq_proximalOp_of_inGamma0 (hF n) hτ x
+
 /-- **Strong norm proximal stability along norm-convergent base points.** On a real Hilbert space
 `H`, if `F n, f ∈ Γ₀(H)`, `F` Mosco-converges to `f`, and `xSeq n → x` in norm, then
 `proximalOp (F n) τ (xSeq n) → proximalOp f τ x` strongly in norm for every `τ > 0`. -/
@@ -417,6 +427,7 @@ theorem tendsto_proximalOp_of_tendstoMosco_of_tendsto {F : ℕ → H → EReal} 
   rw [NNReal.coe_one, one_mul] at hlip
   exact (norm_sub_le_norm_sub_add_norm_sub _ (proximalOp (F n) τ x) _).trans
     (add_le_add hlip le_rfl)
+
 /-- **Real Moreau–Yosida envelope stability along norm-convergent base points.** On a real Hilbert
 space `H`, if `F n, f ∈ Γ₀(H)`, `F` Mosco-converges to `f`, and `xSeq n → x` in norm, then
 `(moreauYosida (F n) τ (xSeq n)).toReal → (moreauYosida f τ x).toReal` in `ℝ` for every `τ > 0`. -/
@@ -457,6 +468,7 @@ theorem tendsto_toReal_moreauYosida_of_tendstoMosco_of_tendsto {F : ℕ → H �
       _ ≤ |⟪g n, xSeq n - x⟫_ℝ| + ‖xSeq n - x‖ ^ 2 / (2 * (τ : ℝ)) := by linarith
   have hsum := base.add hdiff0
   rw [add_zero] at hsum; exact hsum.congr fun n ↦ add_sub_cancel _ _
+
 /-- **Extended-real Moreau–Yosida envelope stability along norm-convergent base points.** On a real
 Hilbert space `H`, if `F n, f ∈ Γ₀(H)`, `F` Mosco-converges to `f`, and `xSeq n → x` in norm, then
 `moreauYosida (F n) τ (xSeq n) → moreauYosida f τ x` for every `τ > 0`. -/
@@ -486,23 +498,27 @@ theorem tendsto_moreauYosida_of_inGamma0 {F : ℕ → H → EReal} {f : H → ER
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) {τ : ℝ≥0} (hτ : 0 < τ)
     (x : H) : Tendsto (fun n ↦ moreauYosida (F n) τ x) atTop (𝓝 (moreauYosida f τ x)) :=
   tendsto_moreauYosida_of_tendstoMosco (tendstoMosco_iff_tendstoGamma.2 hG) hF hf hτ x
+
 /-- **Finite-dimensional minorant-free real Moreau–Yosida stability.** -/
 theorem tendsto_toReal_moreauYosida {F : ℕ → H → EReal} {f : H → EReal}
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) {τ : ℝ≥0} (hτ : 0 < τ)
     (x : H) :
     Tendsto (fun n ↦ (moreauYosida (F n) τ x).toReal) atTop (𝓝 ((moreauYosida f τ x).toReal)) :=
   tendsto_toReal_moreauYosida_of_tendstoMosco (tendstoMosco_iff_tendstoGamma.2 hG) hF hf hτ x
+
 /-- **Finite-dimensional minorant-free proximal operator stability.** -/
 theorem tendsto_proximalOp {F : ℕ → H → EReal} {f : H → EReal}
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) {τ : ℝ≥0} (hτ : 0 < τ)
     (x : H) : Tendsto (fun n ↦ proximalOp (F n) τ x) atTop (𝓝 (proximalOp f τ x)) :=
   tendsto_proximalOp_of_tendstoMosco (tendstoMosco_iff_tendstoGamma.2 hG) hF hf hτ x
+
 /-- **Finite-dimensional proximal operator stability along convergent base points.** -/
 theorem tendsto_proximalOp_of_tendsto {F : ℕ → H → EReal} {f : H → EReal}
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) {τ : ℝ≥0} (hτ : 0 < τ)
     {xSeq : ℕ → H} {x : H} (hx : Tendsto xSeq atTop (𝓝 x)) :
     Tendsto (fun n ↦ proximalOp (F n) τ (xSeq n)) atTop (𝓝 (proximalOp f τ x)) :=
   tendsto_proximalOp_of_tendstoMosco_of_tendsto (tendstoMosco_iff_tendstoGamma.2 hG) hF hf hτ hx
+
 /-- **Finite-dimensional real Moreau–Yosida stability along convergent base points.** -/
 theorem tendsto_toReal_moreauYosida_of_tendsto {F : ℕ → H → EReal} {f : H → EReal}
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) {τ : ℝ≥0} (hτ : 0 < τ)
@@ -511,6 +527,7 @@ theorem tendsto_toReal_moreauYosida_of_tendsto {F : ℕ → H → EReal} {f : H 
       (𝓝 ((moreauYosida f τ x).toReal)) :=
   tendsto_toReal_moreauYosida_of_tendstoMosco_of_tendsto
     (tendstoMosco_iff_tendstoGamma.2 hG) hF hf hτ hx
+
 /-- **Finite-dimensional extended-real Moreau–Yosida stability along convergent base points.** -/
 theorem tendsto_moreauYosida_of_tendsto {F : ℕ → H → EReal} {f : H → EReal}
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) {τ : ℝ≥0} (hτ : 0 < τ)
@@ -535,6 +552,7 @@ private lemma proximalOp_fenchelConjugate_eq {g : H → EReal} (hg : InGamma0 g)
   have hdec := VariationalAnalysis.moreau_decomposition_proximalOp
     hgStar.isProperPotential hgStar.convex_epigraph hgStar.lowerSemicontinuous hτ v₀
   rw [hg.biconjugate_eq] at hdec; exact eq_sub_of_add_eq hdec.symm
+
 private lemma toReal_moreauYosida_fenchelConjugate_eq {g : H → EReal} (hg : InGamma0 g) {τ : ℝ≥0}
     (hτ : 0 < τ) (v₀ : H) :
     (moreauYosida (TauCeti.fenchelConjugate (innerₗ H) g) τ v₀).toReal =
@@ -543,6 +561,7 @@ private lemma toReal_moreauYosida_fenchelConjugate_eq {g : H → EReal} (hg : In
   have hdec := VariationalAnalysis.toReal_moreauYosida_add_fenchelConjugate
     hgStar.isProperPotential hgStar.convex_epigraph hgStar.lowerSemicontinuous hτ v₀
   rw [hg.biconjugate_eq] at hdec; linarith
+
 private lemma tendsto_proximalOp_inv_nat {g : H → EReal} (hg : InGamma0 g) {v₀ : H}
     (hv₀ : g v₀ ≠ ⊤) :
     Tendsto (fun k : ℕ ↦ proximalOp g (((k : ℝ≥0) + 1)⁻¹) v₀) atTop (𝓝 v₀) := by
@@ -597,6 +616,7 @@ private lemma tendsto_proximalOp_inv_nat {g : H → EReal} (hg : InGamma0 g) {v�
     exact squeeze_zero (fun _ ↦ sq_nonneg _) hsq_bound (by simpa [mul_zero] using hinv.const_mul C)
   simpa only [Real.sqrt_zero, Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
     (Real.continuous_sqrt.tendsto 0).comp hsq0
+
 /-- **Forward Wijsman conjugate stability.** On a real Hilbert space `H`, if `F n ∈ Γ₀(H)` for all
 `n`, `f ∈ Γ₀(H)`, and `F` Mosco-converges to `f`, then the Legendre–Fenchel conjugates
 `fenchelConjugate (innerₗ H) (F n)` Mosco-converge to `fenchelConjugate (innerₗ H) f`. -/
@@ -708,6 +728,7 @@ theorem tendstoMosco_fenchelConjugate {F : ℕ → H → EReal} {f : H → EReal
         exact le_add_of_nonneg_right (EReal.coe_nonneg.2 (by positivity))
       exact ((limsup_le_limsup hev_le).trans_eq henv_lim.limsup_eq).trans
         (moreauYosida_le_self fStar (lam k) v₀)
+
 /-- **Wijsman's conjugate duality theorem.** On a real Hilbert space `H`, for `F n ∈ Γ₀(H)` and
 `f ∈ Γ₀(H)`, `F` Mosco-converges to `f` if and only if the Legendre–Fenchel conjugates
 `fenchelConjugate (innerₗ H) (F n)` Mosco-converge to `fenchelConjugate (innerₗ H) f`. -/
@@ -766,11 +787,13 @@ theorem innerLimitingSubdiff_eq_subdifferential_of_convex_epigraph {g : H → ER
     TauCeti.mem_subdifferential_iff, TauCeti.mem_subdifferential_iff]
   refine and_congr_right' (and_congr_right' (forall_congr' fun z ↦ ?_))
   rw [evalPairing_apply, innerSL_apply_apply, innerₗ_apply_apply, real_inner_comm]
+
 /-- For any `g ∈ Γ₀(H)` on a real inner product space `H`, `innerLimitingSubdiff g x` equals
 `TauCeti.subdifferential (innerₗ H) g x`. -/
 theorem InGamma0.innerLimitingSubdiff_eq_subdifferential {g : H → EReal} (hg : InGamma0 g) (x : H) :
     innerLimitingSubdiff g x = TauCeti.subdifferential (innerₗ H) g x :=
   innerLimitingSubdiff_eq_subdifferential_of_convex_epigraph hg.convex_epigraph x
+
 /-- For any closed subset `S` of a real inner product space `H`, the primal limiting
 subdifferential of `charIndicator S` equals `innerLimitingNormalCone S`. -/
 theorem innerLimitingSubdiff_charIndicator_eq_innerLimitingNormalCone {S : Set H}
@@ -779,6 +802,7 @@ theorem innerLimitingSubdiff_charIndicator_eq_innerLimitingNormalCone {S : Set H
   ext v
   rw [mem_innerLimitingSubdiff_iff, mem_innerLimitingNormalCone_iff,
     mem_limitingSubdiff_charIndicator_iff_mem_limitingNormalCone_of_isClosed hS]
+
 /-- For any closed convex subset `S` of a real inner product space `H`, `innerLimitingNormalCone S`
 coincides with `convexNormalCone S`. -/
 theorem innerLimitingNormalCone_eq_convexNormalCone {S : Set H}
@@ -793,6 +817,7 @@ theorem innerLimitingNormalCone_eq_convexNormalCone {S : Set H}
   · rw [convexNormalCone_of_notMem hx]
     exact eq_empty_of_forall_notMem fun v hv ↦
       hx (mem_of_isClosed_of_nonempty_limitingNormalCone hS_cl ⟨innerSL ℝ v, hv⟩)
+
 /-- For any convex subset `S` of a real inner product space `H`, the primal limiting
 subdifferential of `charIndicator S` coincides with `convexNormalCone S`. -/
 theorem innerLimitingSubdiff_charIndicator_eq_convexNormalCone {S : Set H}
@@ -807,6 +832,7 @@ theorem innerLimitingSubdiff_charIndicator_eq_convexNormalCone {S : Set H}
     rfl
   · rw [convexNormalCone_of_notMem hx]
     ext v; simp [limitingSubdiff_eq_empty_of_eq_top (charIndicator_of_notMem hx)]
+
 /-- On any real inner product space `H` and for any subset `S : Set H`, the convex subdifferential
 `TauCeti.subdifferential (innerₗ H) (charIndicator S)` coincides with `convexNormalCone S`. -/
 theorem subdifferential_charIndicator_eq_convexNormalCone (S : Set H) (x : H) :
@@ -834,6 +860,7 @@ private lemma mem_subdifferential_iff_eq_proximalOp_one {g : H → EReal} (hg : 
   rw [VariationalAnalysis.eq_proximalOp_iff_mem_subdifferential
     hg.isProperPotential hg.convex_epigraph hg.lowerSemicontinuous zero_lt_one]
   simp
+
 /-- **Attouch's subdifferential graphical convergence theorem (`TauCeti.subdifferential` form).**
 On a real Hilbert space `H`, if `F n ∈ Γ₀(H)` for all `n`, `f ∈ Γ₀(H)`, and `F` Mosco-converges to
 `f`, then `subdifferential (innerₗ H) (F n)` converges graphically to
@@ -865,6 +892,7 @@ theorem tendstoGraphical_subdifferential_of_tendstoMosco {F : ℕ → H → ERea
     rw [VariationalAnalysis.mem_setValuedGraph_iff,
       mem_subdifferential_iff_eq_proximalOp_one (hF n)]
     dsimp only [zSeq, vSeq]; rw [add_sub_cancel]
+
 /-- **Attouch's subdifferential graphical convergence theorem (`innerLimitingSubdiff` form).**
 On a real Hilbert space `H`, if `F n ∈ Γ₀(H)` for all `n`, `f ∈ Γ₀(H)`, and `F` Mosco-converges to
 `f`, then `innerLimitingSubdiff (F n)` converges graphically to `innerLimitingSubdiff f`. -/
@@ -892,6 +920,7 @@ theorem tendstoGraphical_subdifferential {F : ℕ → H → EReal} {f : H → ER
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) :
     TendstoGraphical (fun n ↦ subdifferential (innerₗ H) (F n)) (subdifferential (innerₗ H) f) :=
   tendstoGraphical_subdifferential_of_tendstoMosco (tendstoMosco_iff_tendstoGamma.2 hG) hF hf
+
 /-- **Finite-dimensional Attouch theorem (`innerLimitingSubdiff` form).** -/
 theorem tendstoGraphical_innerLimitingSubdiff {F : ℕ → H → EReal} {f : H → EReal}
     (hG : TendstoGamma F f) (hF : ∀ n, InGamma0 (F n)) (hf : InGamma0 f) :
@@ -927,6 +956,7 @@ theorem TendstoPK.tendstoGraphical_innerLimitingSubdiff_charIndicator {S : ℕ �
     (fun n ↦ VariationalAnalysis.inGamma0_charIndicator_iff.2 ⟨hS_ne n, hS_cl n, hS_conv n⟩)
     (VariationalAnalysis.inGamma0_charIndicator_iff.2
       ⟨hC_ne, hPK.isClosed, convex_of_tendstoPK hPK hS_conv⟩)
+
 /-- **Normal-cone graphical convergence for `convexNormalCone`.** On a finite-dimensional real
 Hilbert space `H`, if nonempty closed convex sets `S n` converge in the Painlevé–Kuratowski sense
 to a nonempty set `C`, then `convexNormalCone (S n)` converges graphically to `convexNormalCone C`.
@@ -946,6 +976,7 @@ theorem TendstoPK.tendstoGraphical_convexNormalCone {S : ℕ → Set H} {C : Set
     funext fun x ↦ (VariationalAnalysis.innerLimitingSubdiff_charIndicator_eq_convexNormalCone
       (convex_of_tendstoPK hPK hS_conv) x).symm
   rwa [hS_eq, hC_eq]
+
 /-- **Normal-cone graphical convergence for `innerLimitingNormalCone`.** On a finite-dimensional
 real Hilbert space `H`, if nonempty closed convex sets `S n` converge in the Painlevé–Kuratowski
 sense to a nonempty set `C`, then `innerLimitingNormalCone (S n)` converges graphically to

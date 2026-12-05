@@ -69,19 +69,26 @@ section BoosterFeasibility
 @[expose] def boosterSpan (pMin pSet : ℝ) : ℝ := pSet - pMin
 
 theorem boosterSpan_def (pMin pSet : ℝ) : boosterSpan pMin pSet = pSet - pMin := rfl
+
 @[simp, grind =] theorem boosterSpan_self (p : ℝ) : boosterSpan p p = 0 := sub_self p
+
 @[simp, grind =] theorem boosterSpan_pos_iff (pMin pSet : ℝ) :
     0 < boosterSpan pMin pSet ↔ pMin < pSet := sub_pos
+
 @[simp, grind =] theorem boosterSpan_nonneg_iff (pMin pSet : ℝ) :
     0 ≤ boosterSpan pMin pSet ↔ pMin ≤ pSet := sub_nonneg
+
 @[simp, grind =] theorem boosterSpan_add_const (pMin pSet c : ℝ) :
     boosterSpan (pMin + c) (pSet + c) = boosterSpan pMin pSet := by
   simp only [boosterSpan_def]; ring
+
 theorem boosterSpan_mul (s pMin pSet : ℝ) :
     boosterSpan (s * pMin) (s * pSet) = s * boosterSpan pMin pSet := by
   simp only [boosterSpan_def]; ring
+
 theorem boosterSpan_mono_right {pMin pSet₁ pSet₂ : ℝ} (h : pSet₁ ≤ pSet₂) :
     boosterSpan pMin pSet₁ ≤ boosterSpan pMin pSet₂ := sub_le_sub_right h pMin
+
 theorem boosterSpan_anti_left {pMin₁ pMin₂ pSet : ℝ} (h : pMin₁ ≤ pMin₂) :
     boosterSpan pMin₂ pSet ≤ boosterSpan pMin₁ pSet := sub_le_sub_left h pSet
 
@@ -114,8 +121,10 @@ theorem canonicalDropPartition_def (pMin pInit totalDrop : ℝ) (k : ℕ) :
     canonicalDropPartition pMin pInit totalDrop k =
       Fin.cases (min totalDrop (pInit - pMin))
         (fun _ ↦ (totalDrop - min totalDrop (pInit - pMin)) / (k : ℝ)) := rfl
+
 @[simp, grind =] theorem canonicalDropPartition_zero (pMin pInit totalDrop : ℝ) (k : ℕ) :
     canonicalDropPartition pMin pInit totalDrop k 0 = min totalDrop (pInit - pMin) := rfl
+
 @[simp, grind =] theorem canonicalDropPartition_succ (pMin pInit totalDrop : ℝ) (k : ℕ)
     (i : Fin k) :
     canonicalDropPartition pMin pInit totalDrop k i.succ =
@@ -135,6 +144,7 @@ variable {totalDrop totalDrop₁ totalDrop₂ : ℝ} {k k₁ k₂ : ℕ}
 
 theorem IsFeasibleBoosterCount.pInit_mem
     (h : IsFeasibleBoosterCount pMin pSet pMax pInit totalDrop k) : pInit ∈ Icc pMin pMax := h.1
+
 theorem IsFeasibleBoosterCount.pSet_mem
     (h : IsFeasibleBoosterCount pMin pSet pMax pInit totalDrop k) : pSet ∈ Icc pMin pMax := h.2.1
 
@@ -445,8 +455,10 @@ starting from `pInit` on span `0` and from `pSet` on each subsequent span `i.suc
 theorem sawtoothSpanPot_def (pInit pSet : ℝ) {k : ℕ} (d : Fin (k + 1) → ℝ)
     (i : Fin (k + 1)) (t : ℝ) :
     sawtoothSpanPot pInit pSet d i t = (if i.val = 0 then pInit else pSet) - t * d i := rfl
+
 @[simp, grind =] theorem sawtoothSpanPot_zero_apply (pInit pSet : ℝ) {k : ℕ} (d : Fin (k + 1) → ℝ)
     (t : ℝ) : sawtoothSpanPot pInit pSet d 0 t = pInit - t * d 0 := by simp [sawtoothSpanPot_def]
+
 @[simp, grind =] theorem sawtoothSpanPot_succ_apply (pInit pSet : ℝ) {k : ℕ} (d : Fin (k + 1) → ℝ)
     (i : Fin k) (t : ℝ) : sawtoothSpanPot pInit pSet d i.succ t = pSet - t * d i.succ := by
   simp [sawtoothSpanPot_def]
@@ -589,9 +601,11 @@ variable {ι : Type*} [Fintype ι]
 theorem networkBoosterCount_def (pMin pSet : ℝ) (pInit totalDrop : ι → ℝ) :
     networkBoosterCount pMin pSet pInit totalDrop =
       ∑ i, minBoosterCount pMin pSet (pInit i) (totalDrop i) := rfl
+
 @[simp, grind =] theorem networkBoosterCount_empty [IsEmpty ι]
     (pMin pSet : ℝ) (pInit totalDrop : ι → ℝ) :
     networkBoosterCount pMin pSet pInit totalDrop = 0 := by simp [networkBoosterCount_def]
+
 @[simp, grind =] theorem networkBoosterCount_unique [Unique ι]
     (pMin pSet : ℝ) (pInit totalDrop : ι → ℝ) :
     networkBoosterCount pMin pSet pInit totalDrop =
@@ -688,6 +702,7 @@ section TerminalPinning
 
 theorem elevationFrictionDrop_def (fricDrop : ℝ → ℝ) (rhoG : ℝ) (h : ℝ → ℝ) (x : ℝ) :
     elevationFrictionDrop fricDrop rhoG h x = fricDrop x + rhoG * (h x - h 0) := rfl
+
 @[simp, grind =] theorem elevationFrictionDrop_zero (fricDrop : ℝ → ℝ) (rhoG : ℝ) (h : ℝ → ℝ) :
     elevationFrictionDrop fricDrop rhoG h 0 = fricDrop 0 := by simp [elevationFrictionDrop_def]
 
@@ -720,6 +735,7 @@ under cumulative drop profile `D`. -/
 
 theorem terminalPinnedPot_def (pInCtrl L : ℝ) (D : ℝ → ℝ) (x : ℝ) :
     terminalPinnedPot pInCtrl L D x = pInCtrl + (D L - D x) := rfl
+
 /-- At the terminal endpoint `x = L`, `terminalPinnedPot` equals `pInCtrl`. -/
 @[simp, grind =] theorem terminalPinnedPot_at_end (pInCtrl L : ℝ) (D : ℝ → ℝ) :
     terminalPinnedPot pInCtrl L D L = pInCtrl := by simp [terminalPinnedPot_def]
@@ -745,6 +761,7 @@ def IsTerminalInletFeasible (pMin pMax pInCtrl L : ℝ) (D : ℝ → ℝ) : Prop
 theorem isTerminalInletFeasible_def (pMin pMax pInCtrl L : ℝ) (D : ℝ → ℝ) :
     IsTerminalInletFeasible pMin pMax pInCtrl L D ↔
       ∀ x ∈ Icc 0 L, terminalPinnedPot pInCtrl L D x ∈ Icc pMin pMax := Iff.rfl
+
 @[grind =] theorem isTerminalInletFeasible_iff (pMin pMax pInCtrl L : ℝ) (D : ℝ → ℝ) :
     IsTerminalInletFeasible pMin pMax pInCtrl L D ↔
       ∀ x ∈ Icc 0 L, terminalPinnedPot pInCtrl L D x ∈ Icc pMin pMax := Iff.rfl

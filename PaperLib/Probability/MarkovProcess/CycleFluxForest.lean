@@ -60,31 +60,43 @@ def singleton (x : S) : SimplePath S where
   nodup := List.nodup_singleton x
 
 @[simp, grind =] theorem vertices_singleton (x : S) : (singleton x).vertices = [x] := rfl
+
 @[simp] theorem length_pos (γ : SimplePath S) : 0 < γ.vertices.length :=
   List.length_pos_of_ne_nil γ.nonempty
 
 /-- Initial vertex `z₀` of a simple path `γ`. -/
 def head (γ : SimplePath S) : S := γ.vertices.head γ.nonempty
+
 /-- Terminal vertex `zᵣ` of a simple path `γ`. -/
 def last (γ : SimplePath S) : S := γ.vertices.getLast γ.nonempty
+
 theorem head_def (γ : SimplePath S) : γ.head = γ.vertices.head γ.nonempty := rfl
+
 theorem last_def (γ : SimplePath S) : γ.last = γ.vertices.getLast γ.nonempty := rfl
+
 @[simp, grind =] theorem head_singleton (x : S) : (singleton x).head = x := rfl
+
 @[simp, grind =] theorem last_singleton (x : S) : (singleton x).last = x := rfl
 
 theorem head_mem (γ : SimplePath S) : γ.head ∈ γ.vertices := List.head_mem γ.nonempty
+
 theorem last_mem (γ : SimplePath S) : γ.last ∈ γ.vertices := List.getLast_mem γ.nonempty
 
 /-- Vertex support finset `γ.vertices.toFinset` of a simple path `γ`. -/
 def toFinset [DecidableEq S] (γ : SimplePath S) : Finset S := γ.vertices.toFinset
+
 theorem toFinset_def [DecidableEq S] (γ : SimplePath S) :
     γ.toFinset = γ.vertices.toFinset := rfl
+
 @[simp, grind =] theorem mem_toFinset [DecidableEq S] {γ : SimplePath S} {x : S} :
     x ∈ γ.toFinset ↔ x ∈ γ.vertices := List.mem_toFinset
+
 @[simp, grind =] theorem toFinset_singleton [DecidableEq S] (x : S) :
     (singleton x).toFinset = {x} := by simp [toFinset_def]
+
 theorem nonempty_toFinset [DecidableEq S] (γ : SimplePath S) : γ.toFinset.Nonempty :=
   ⟨γ.head, mem_toFinset.mpr γ.head_mem⟩
+
 theorem card_toFinset_eq_length [DecidableEq S] (γ : SimplePath S) :
     γ.toFinset.card = γ.vertices.length := List.toFinset_card_of_nodup γ.nodup
 
@@ -102,6 +114,7 @@ instance instFintype [Fintype S] : Fintype (SimplePath S) :=
 
 /-- Discrete measurable space on `SimplePath S`. -/
 instance instMeasurableSpace : MeasurableSpace (SimplePath S) := ⊤
+
 /-- Singleton measurability on `SimplePath S`. -/
 instance instMeasurableSingletonClass : MeasurableSingletonClass (SimplePath S) := ⟨fun _ ↦ trivial⟩
 
@@ -127,6 +140,7 @@ def loopEraseStep (γ : SimplePath S) (x : S) : SimplePath S :=
 theorem loopEraseStep_of_mem {γ : SimplePath S} {x : S} (hx : x ∈ γ.vertices) :
     (γ.loopEraseStep x).vertices = γ.vertices.take (γ.vertices.idxOf x + 1) := by
   simp [loopEraseStep, hx]
+
 theorem loopEraseStep_of_notMem {γ : SimplePath S} {x : S} (hx : x ∉ γ.vertices) :
     (γ.loopEraseStep x).vertices = γ.vertices ++ [x] := by
   simp [loopEraseStep, hx]
@@ -263,10 +277,13 @@ def derivedPath (X : ℕ → S) : ℕ → SimplePath S
   | n + 1 => (derivedPath X n).loopEraseStep (X (n + 1))
 
 @[simp] theorem derivedPath_zero (X : ℕ → S) : derivedPath X 0 = singleton (X 0) := rfl
+
 @[simp] theorem derivedPath_succ (X : ℕ → S) (n : ℕ) :
     derivedPath X (n + 1) = (derivedPath X n).loopEraseStep (X (n + 1)) := rfl
+
 @[simp] theorem head_derivedPath (X : ℕ → S) (n : ℕ) : (derivedPath X n).head = X 0 := by
   induction n with | zero => rfl | succ n ih => simp [ih]
+
 @[simp] theorem last_derivedPath (X : ℕ → S) (n : ℕ) : (derivedPath X n).last = X n := by
   induction n with | zero => rfl | succ n _ => simp
 
@@ -277,8 +294,10 @@ def pathCycleCount (c : Cycle S) (X : ℕ → S) (m : ℕ) : ℕ :=
 theorem pathCycleCount_def (c : Cycle S) (X : ℕ → S) (m : ℕ) :
     pathCycleCount c X m = ∑ l ∈ Finset.range m,
       if (derivedPath X l).poppedCycle? (X (l + 1)) = some c then 1 else 0 := rfl
+
 @[simp] theorem pathCycleCount_zero (c : Cycle S) (X : ℕ → S) : pathCycleCount c X 0 = 0 := by
   simp [pathCycleCount_def]
+
 theorem pathCycleCount_eq_sum_Icc (c : Cycle S) (X : ℕ → S) (m : ℕ) :
     pathCycleCount c X m = ∑ l ∈ Finset.Icc 1 m,
       if (derivedPath X (l - 1)).poppedCycle? (X l) = some c then 1 else 0 := by
@@ -305,8 +324,10 @@ def pathEdgeProd [CommRing R] (Q : Matrix S S R) : List S → R
   | a :: b :: t => Q a b * pathEdgeProd Q (b :: t)
 
 @[simp] theorem pathEdgeProd_nil [CommRing R] (Q : Matrix S S R) : Q.pathEdgeProd [] = 1 := rfl
+
 @[simp] theorem pathEdgeProd_singleton [CommRing R] (Q : Matrix S S R) (a : S) :
     Q.pathEdgeProd [a] = 1 := rfl
+
 @[simp] theorem pathEdgeProd_cons_cons [CommRing R] (Q : Matrix S S R) (a b : S) (t : List S) :
     Q.pathEdgeProd (a :: b :: t) = Q a b * Q.pathEdgeProd (b :: t) := rfl
 

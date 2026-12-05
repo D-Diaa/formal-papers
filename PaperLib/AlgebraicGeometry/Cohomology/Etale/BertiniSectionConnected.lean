@@ -65,10 +65,12 @@ theorem preconnectedSpace_of_forall_isIdempotentElem_globalSections (Z : Scheme.
     (fun h ↦ ⟨V', le_top, h, by simp only [map_mul, heV, mul_zero]⟩)) with h0 | h1
   · exact hbot U' x hxU (by rw [← heU, h0, map_zero])
   · exact hbot V' y hyV (by rw [← heV, h1, map_one])
+
 private lemma subsingleton_cohomology_congr {X : Scheme.{u}} {M N : X.Modules} (e : M ≅ N)
     (q : ℕ) : Subsingleton (Cohomology M q) ↔ Subsingleton (Cohomology N q) :=
   ((Scheme.Modules.cohomologyFunctor X q).mapIso e).addCommGroupIsoToAddEquiv.toEquiv
     |>.subsingleton_congr
+
 private lemma not_subsingleton_of_smooth_pos {k : Type u} [Field k] {Y : Scheme.{u}}
     [Y.Over (Spec (.of k))] {d : ℕ} (hd : 1 ≤ d) [SmoothOfRelativeDimension d (Y ↘ Spec (.of k))]
     [Nonempty Y] [Subsingleton Y] : False := by
@@ -81,6 +83,7 @@ private lemma not_subsingleton_of_smooth_pos {k : Type u} [Field k] {Y : Scheme.
   have h : (d : WithBot ℕ∞) ≤ 0 :=
     topologicalKrullDim_eq_of_smoothOfRelativeDimension (n := d) (Y ↘ Spec (.of k)) ▸ hle
   exact absurd (by exact_mod_cast h : d ≤ 0) (by omega)
+
 /-- **Enriques–Severi–Zariski Vanishing (Hartshorne III.7.8)**: `H¹(Y, L^{⊗(-m)}) = 0` (`m ≫ 0`). -/
 theorem enriques_severi_zariski_vanishing {k : Type u} [Field k]
     {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k]
@@ -102,6 +105,7 @@ theorem enriques_severi_zariski_vanishing {k : Type u} [Field k]
     (d - 1)).mpr (hm₀ m hm (d - 1) (by omega))
   exact eSD.toEquiv.subsingleton_congr.mpr ⟨fun _ _ ↦ LinearMap.ext fun x ↦ by
     rw [Subsingleton.elim x 0, map_zero, map_zero]⟩
+
 /-- **Hartshorne III.7.9 (Preconnectedness)**: ample effective Cartier divisors are preconnected. -/
 theorem preconnectedSpace_subscheme_of_isEffectiveCartier_isAmple {k : Type u} [Field k]
     {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [ConnectedSpace Y]
@@ -139,6 +143,7 @@ theorem preconnectedSpace_subscheme_of_isEffectiveCartier_isAmple {k : Type u} [
       ← K.subschemeι.isClosedEmbedding.isInducing.isPreconnected_image]
   rwa [hiff I, Scheme.IdealSheafData.range_subschemeι, ← hsupp m (le_max_left 1 _),
     ← Scheme.IdealSheafData.range_subschemeι, ← hiff (I ^ m)]
+
 /-- **Hartshorne III.7.9 (Connectedness)**: ample effective Cartier divisors are connected. -/
 theorem connectedSpace_subscheme_of_isEffectiveCartier_isAmple {k : Type u} [Field k]
     {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [ConnectedSpace Y]
@@ -159,14 +164,17 @@ theorem connectedSpace_subscheme_of_isEffectiveCartier_isAmple {k : Type u} [Fie
   have _ : Subsingleton (Spec Γ(Y, ⊤)) := inferInstanceAs (Subsingleton (PrimeSpectrum Γ(Y, ⊤)))
   have _ : Subsingleton Y := Function.Injective.subsingleton Y.toSpecΓ.isOpenEmbedding.injective
   exact not_subsingleton_of_smooth_pos (k := k) (Y := Y) (d := d) (by omega)
+
 /-- Projective hypersurface section `Y ×_{ℙ^N} V₊(H)` of `f : Y ⟶ ℙ^N_K`. -/
 abbrev hypersurfaceSection {K : Type u} [CommRing K] {N e : ℕ} {Y : Scheme.{u}}
     (f : Y ⟶ projSpace K N) (H : MvPolynomial (Fin (N + 1)) K) (hH : H.IsHomogeneous e) :
     Scheme.{u} := pullback f (projectiveHypersurface.ι hH)
+
 /-- Closed immersion `Y ×_{ℙ^N} V₊(H) ⟶ Y` of a projective hypersurface section. -/
 abbrev hypersurfaceSectionProj {K : Type u} [CommRing K] {N e : ℕ} {Y : Scheme.{u}}
     (f : Y ⟶ projSpace K N) (H : MvPolynomial (Fin (N + 1)) K) (hH : H.IsHomogeneous e) :
     hypersurfaceSection f H hH ⟶ Y := pullback.fst f (projectiveHypersurface.ι hH)
+
 private lemma mem_support_ker_iota_iff {k : Type u} [Field k] {N e : ℕ}
     {H : MvPolynomial (Fin (N + 1)) k} (hH : H.IsHomogeneous e) (z : projSpace k N) :
     z ∈ ((projectiveHypersurface.ι hH).ker.support : Set (projSpace k N)) ↔
@@ -181,6 +189,7 @@ private lemma mem_support_ker_iota_iff {k : Type u} [Field k] {N e : ℕ}
     Proj.basicOpen_awayToSection_mk (X_mem_projSpaceGraded k N l) e H (by simpa using hH),
     Proj.basicOpen_mul, Opens.mem_inf, not_and, Proj.mem_basicOpen, Proj.mem_basicOpen, not_not]
   exact ⟨fun h ↦ h hl, fun h _ ↦ h⟩
+
 /-- **Finite-Morphism Hypersurface Connectedness**: `Y ×_{ℙ^N} V₊(H)` is connected (`d ≥ 2`). -/
 theorem connectedSpace_hypersurfaceSection_of_isFinite {k : Type u} [Field k] {N e : ℕ}
     (he : 1 ≤ e) {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k]
@@ -246,18 +255,21 @@ theorem connectedSpace_hypersurfaceSection (he : 1 ≤ e) (d : ℕ) (hd : 2 ≤ 
     [IsClosedImmersion i_Y] (H : MvPolynomial (Fin (N + 1)) k) (hH : H.IsHomogeneous e) :
     ConnectedSpace (hypersurfaceSection i_Y H hH) :=
   connectedSpace_hypersurfaceSection_of_isFinite he d hd i_Y H hH
+
 /-- Preconnectedness of a projective hypersurface section `Y ∩ V₊(H)` (`d ≥ 2`, `e ≥ 1`). -/
 theorem preconnectedSpace_hypersurfaceSection (he : 1 ≤ e) (d : ℕ) (hd : 2 ≤ d)
     [SmoothOfRelativeDimension d (Y ↘ Spec (.of k))] (i_Y : Y ⟶ projSpace k N)
     [IsClosedImmersion i_Y] (H : MvPolynomial (Fin (N + 1)) k) (hH : H.IsHomogeneous e) :
     PreconnectedSpace (hypersurfaceSection i_Y H hH) :=
   (connectedSpace_hypersurfaceSection he d hd i_Y H hH).toPreconnectedSpace
+
 /-- **Hyperplane Section Connectedness (`e = 1`)**: `Y ∩ V₊(L)` is connected for `d ≥ 2`. -/
 theorem connectedSpace_hyperplaneSection (d : ℕ) (hd : 2 ≤ d)
     [SmoothOfRelativeDimension d (Y ↘ Spec (.of k))] (i_Y : Y ⟶ projSpace k N)
     [IsClosedImmersion i_Y] (L : MvPolynomial (Fin (N + 1)) k) (hL : L.IsHomogeneous 1) :
     ConnectedSpace (hypersurfaceSection i_Y L hL) :=
   connectedSpace_hypersurfaceSection le_rfl d hd i_Y L hL
+
 /-- Connectedness of `QuadricBertini.hypersurfaceSlice i_Y Q hQ` (`d ≥ 2`). -/
 theorem connectedSpace_quadricHypersurfaceSlice (d : ℕ) (hd : 2 ≤ d)
     [SmoothOfRelativeDimension d (Y ↘ Spec (.of k))] (i_Y : Y ⟶ projSpace k N)
@@ -289,12 +301,15 @@ theorem geometricallyConnected_hypersurfaceSection {Ω : Type u} [Field Ω] [IsA
   have _ := (geometricallyConnected_iff_connectedSpace_of_isAlgClosed (Y ↘ Spec (.of Ω))).mp ‹_›
   have _ := connectedSpace_hypersurfaceSection he d hd i_Y H hH
   exact (geometricallyConnected_iff_connectedSpace_of_isAlgClosed _).mpr inferInstance
+
 /-! ### Section 2: Iterated Bertini Smooth Connected Curve Through Two Closed Points -/
+
 private def botGradedFwd (K : Type u) [CommRing K] (d : ℕ) :
     (⊥ : HomogeneousIdeal (projSpaceGraded K d)).quotientGrading →+*ᵍ projSpaceGraded K d :=
   ⟨(RingEquiv.quotientBot _).toRingHom, fun {_ _} hq ↦ by
     obtain ⟨p, hp, hqp⟩ := (TauCeti.GradedAlgebra.mem_quotientPiece_iff _ _).mp hq
     rw [← hqp]; simpa using hp⟩
+
 private def projSpaceIsoProjectiveSpace (K : Type u) [CommRing K] (d : ℕ) :
     projSpace K d ≅ projectiveSpace K d :=
   Proj.mapIso (botGradedFwd K d) (projectiveHypersurface.quotientGradedHom ⊥)
@@ -302,15 +317,18 @@ private def projSpaceIsoProjectiveSpace (K : Type u) [CommRing K] (d : ℕ) :
       (RingEquiv.quotientBot _).apply_symm_apply x)
     (fun x ↦ show projectiveHypersurface.quotientGradedHom ⊥ (botGradedFwd K d x) = x from
       (RingEquiv.quotientBot _).symm_apply_apply x)
+
 private lemma projSpaceIsoProjectiveSpace_over (K : Type u) [CommRing K] (d : ℕ) :
     (projSpaceIsoProjectiveSpace K d).hom.IsOver (Spec (.of K)) := ⟨by
   change (Proj.mapIso (botGradedFwd K d) _ _ _).hom ≫ Proj.toSpecCoeff _ = Proj.toSpecCoeff _
   rw [Proj.mapIso_hom]; exact Proj.map_toSpecCoeff _ _ _ fun _ ↦ Subtype.ext rfl⟩
+
 /-- The `a`-th coordinate point `[0 : … : 1 : … : 0] : Spec K ⟶ ℙ^N_K`. -/
 @[expose] def coordPoint (K : Type u) [Field K] (N : ℕ) (a : Fin (N + 1)) :
     Spec (.of K) ⟶ projSpace K N :=
   Spec.map (CommRingCat.ofHom (MvPolynomial.eval (0 : Fin N → K))) ≫
     (projSpaceChartIso K N a).inv ≫ (Proj.basicOpen (projSpaceGraded K N) (X a)).ι
+
 /-- Each coordinate point `coordPoint K N a` is a section of `ℙ^N_K ⟶ Spec K`. -/
 @[simp] theorem coordPoint_over (K : Type u) [Field K] (N : ℕ) (a : Fin (N + 1)) :
     coordPoint K N a ≫ (projSpace K N ↘ Spec (.of K)) = 𝟙 (Spec (.of K)) := by
@@ -322,6 +340,7 @@ private lemma projSpaceIsoProjectiveSpace_over (K : Type u) [CommRing K] (d : �
       ((projSpaceAwayEquiv K N a).toRingHom.comp (algebraMap K _)) = RingHom.id K from
       RingHom.ext fun c ↦ by simp [(projSpaceAwayEquiv K N a).commutes, MvPolynomial.algebraMap_eq],
     CommRingCat.ofHom_id, Spec.map_id]
+
 private lemma mem_chartPoint_iff_eval {K : Type u} [Field K] {N d : ℕ} (a : Fin (N + 1))
     (c : Fin N → K) (hd : 0 < d) {p : MvPolynomial (Fin (N + 1)) K}
     (hp : p ∈ projSpaceGraded K N d) :
@@ -344,6 +363,7 @@ private lemma mem_chartPoint_iff_eval {K : Type u} [Field K] {N d : ℕ} (a : Fi
   rw [hmk, projSpaceAwayEquiv_mk, IsLocalRing.maximalIdeal_eq_bot, Ideal.mem_bot]
   change MvPolynomial.aeval c (TauCeti.dehomogenize a p) ≠ 0 ↔ _
   rw [TauCeti.aeval_dehomogenize]; rfl
+
 private lemma coordPoint_apply_mem_iff {K : Type u} [Field K] {N d : ℕ} (a : Fin (N + 1))
     (hd : 0 < d) {p : MvPolynomial (Fin (N + 1)) K} (hp : p ∈ projSpaceGraded K N d) :
     p ∈ (coordPoint K N a (IsLocalRing.closedPoint K)).asHomogeneousIdeal ↔
@@ -353,6 +373,7 @@ private lemma coordPoint_apply_mem_iff {K : Type u} [Field K] {N d : ℕ} (a : F
     · subst hja; simp
     · obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hja; simp [Fin.succAbove_ne]
   simpa [coordPoint, hins] using mem_chartPoint_iff_eval a (0 : Fin N → K) hd hp
+
 private lemma eq_coordPoint_of_forall_X_mem {K : Type u} [Field K] {N : ℕ} (a : Fin (N + 1))
     {z : projSpace K N} (hall : ∀ j : Fin (N + 1), j ≠ a → X j ∈ z.asHomogeneousIdeal) :
     z = coordPoint K N a (IsLocalRing.closedPoint K) := by
@@ -382,6 +403,7 @@ private lemma eq_coordPoint_of_forall_X_mem {K : Type u} [Field K] {N : ℕ} (a 
   exact ⟨fun h ↦ by_contra fun hne ↦ z.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _
     (Ideal.Quotient.eq_zero_iff_mem.mp h) ((isUnit_iff_ne_zero.mpr hne).map C)),
     fun h ↦ by rw [h, map_zero]⟩
+
 /-- **Two-point coordinate projective embedding**: any projective `Y / Ω` over algebraically closed
 `Ω` with distinct `x ≠ y : Spec Ω ⟶ Y` embeds via `j_Y : Y ↪ ℙ^N_Ω` sending `x ↦ e_{b₀}` and
 `y ↦ e_{b₁}` with `b₀ ≠ b₁`. -/
@@ -454,10 +476,13 @@ theorem exists_two_point_coord_projSpace_embedding {Ω : Type u} [Field Ω] [IsA
     exact (mem_chartPoint_iff_eval a c one_pos ((gSh (-1)).map_mem (X_mem_projSpaceGraded Ω N
       j))).mpr (by change MvPolynomial.eval v (MvPolynomial.aeval (fSh (-1)) (X j)) = 0
                    rw [aeval_X]; simp [fSh, hj, show v a = 1 by simp [v]])
+
 private abbrev QuadIdx2 (N : ℕ) (b₀ b₁ : Fin (N + 1)) : Type :=
   { p : Fin (N + 1) × Fin (N + 1) // p ≠ (b₀, b₀) ∧ p ≠ (b₁, b₁) }
+
 private def quadMonomial2 (K : Type u) [CommSemiring K] {N : ℕ} {b₀ b₁ : Fin (N + 1)}
     (p : QuadIdx2 N b₀ b₁) : MvPolynomial (Fin (N + 1)) K := X p.1.1 * X p.1.2
+
 private lemma quadRightInv_away {K A : Type u} [Field K] [CommRing A] [Algebra K A]
     {N : ℕ} {b₀ b₁ l : Fin (N + 1)} (hl0 : l ≠ b₀) (hl1 : l ≠ b₁)
     (φ : MvPolynomial (Fin N) K →ₐ[K] A) :
@@ -486,6 +511,7 @@ private lemma quadRightInv_away {K A : Type u} [Field K] [CommRing A] [Algebra K
       mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, h1, hX, pderiv_X,
       Derivation.map_one_eq_zero, map_zero, zero_mul, sub_zero, Fin.succ_inj, Pi.single_apply]
     by_cases hij : i = j <;> simp [hij, eq_comm]
+
 private lemma exists_nonzero_poly_quad_regular_at_basepoint {K A : Type u} [Field K] [CommRing A]
     [Algebra K A] {d N : ℕ} (hd : 0 < d) [Algebra.IsStandardSmoothOfRelativeDimension d K A]
     {b₀ b₁ : Fin (N + 1)} (a : Fin (N + 1)) (φ : MvPolynomial (Fin N) K →ₐ[K] A)
@@ -517,6 +543,7 @@ private lemma exists_nonzero_poly_quad_regular_at_basepoint {K A : Type u} [Fiel
   rw [map_sum, map_sum]; refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [map_mul, ← MvPolynomial.algebraMap_eq, AlgHom.commutes, ← Algebra.smul_def (R := K)]
   exact (D i₀).toLinearMap.map_smul (t r) _
+
 /-- **Single Two-Point Quadric Bertini Slicing Step**: cuts a connected smooth projective
 embedding (`d ≥ 2`) sending `x ↦ e_{b₀}`, `y ↦ e_{b₁}` (`b₀ ≠ b₁`) by a quadric through `x, y`. -/
 theorem exists_smooth_connected_quadric_bertini_slice_two_points {Ω : Type u} [Field Ω]
@@ -725,6 +752,7 @@ theorem exists_smooth_connected_quadric_bertini_slice_two_points {Ω : Type u} [
   exact ⟨Q, hQ, inferInstance, inferInstance, inferInstance, hY'_sm_d,
     connectedSpace_quadricHypersurfaceSlice d hd j_Y Q hQ,
     hlift x hx b₀ (Or.inl rfl) hx_emb, hlift y hy b₁ (Or.inr rfl) hy_emb⟩
+
 /-- Existence of a smooth geom. connected integral projective curve `C ↪ Y` containing `x, y`. -/
 abbrev HasSmoothConnectedCurveThrough (Ω : Type u) [Field Ω] {Y : Scheme.{u}}
     [Y.Over (Spec (.of Ω))] (x y : Y) : Prop :=
@@ -732,6 +760,7 @@ abbrev HasSmoothConnectedCurveThrough (Ω : Type u) [Field Ω] {Y : Scheme.{u}}
     IsClosedImmersion j ∧ j.IsOver (Spec (.of Ω)) ∧ C.IsProjectiveOver Ω ∧
     SmoothOfRelativeDimension 1 (C ↘ Spec (.of Ω)) ∧ ConnectedSpace C ∧
     GeometricallyConnected (C ↘ Spec (.of Ω)) ∧ IsIntegral C ∧ x ∈ Set.range j ∧ y ∈ Set.range j
+
 /-- **Iterated Bertini Smooth Connected Curve Through Two `Ω`-Points**: for geom. connected smooth
 projective `Y / Ω` (`d ≥ 2`), any `x, y : Spec Ω ⟶ Y` factor through a smooth connected curve. -/
 theorem exists_smooth_connected_curve_through_two_points {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
@@ -799,6 +828,7 @@ theorem exists_smooth_connected_curve_through_two_points {Ω : Type u} [Field Ω
     (geometricallyConnected_iff_connectedSpace_of_isAlgClosed _).mpr hco,
     isIntegral_of_connected_of_isRegularLocalRing_stalk C, hxC,
     hy_cases.elim (fun h ↦ h ▸ hxC) (fun h ↦ h ▸ hyC)⟩
+
 /-- **Iterated Bertini Smooth Connected Curve Through Two Closed Points** (`d ≥ 2`). -/
 theorem exists_smooth_connected_curve_through_two_closedPoints {Ω : Type u} [Field Ω]
     [IsAlgClosed Ω] {d : ℕ} (hd : 2 ≤ d) {Y : Scheme.{u}} [Y.Over (Spec (.of Ω))]
@@ -814,12 +844,15 @@ theorem exists_smooth_connected_curve_through_two_closedPoints {Ω : Type u} [Fi
   exact ⟨C, inferInstance, j, hcl, hov, hpr, hsm, hco, hgc, hint,
     ⟨xC pt, by change (xC ≫ j) pt = x; rw [hxC, pointOfClosedPoint_apply]⟩,
     ⟨yC pt, by change (yC ≫ j) pt = y; rw [hyC, pointOfClosedPoint_apply]⟩⟩
+
 /-! ### Section 3: Closed Ground Realizations and `d = 1` Drop-One Sharpness -/
+
 /-- Projective `d`-space `ℙ^d_K` is projective over `K`. -/
 theorem isProjectiveOver_projSpace (K : Type u) [CommRing K] (d : ℕ) :
     (projSpace K d).IsProjectiveOver K :=
   have _ := projSpaceIsoProjectiveSpace_over K d
   Scheme.IsProjectiveOver.of_isClosedImmersion K (projSpaceIsoProjectiveSpace K d).hom
+
 /-- Projective `d`-space `ℙ^d_K` is smooth of relative dimension `d` over `Spec K`. -/
 theorem smoothOfRelativeDimension_projSpace (K : Type u) [Field K] (d : ℕ) :
     SmoothOfRelativeDimension d (projSpace K d ↘ Spec (.of K)) := by
@@ -847,6 +880,7 @@ theorem smoothOfRelativeDimension_projSpace (K : Type u) [Field K] (d : ℕ) :
     simpa only [zero_add] using
       (inferInstance : SmoothOfRelativeDimension (0 + d) ((projSpaceChartIso K d l').hom ≫ fA))
   exact (HasRingHomProperty.iff_of_isAffine (P := @SmoothOfRelativeDimension d)).mp hchart
+
 private lemma connectedSpace_projSpace (K : Type u) [Field K] (d : ℕ) :
     ConnectedSpace (projSpace K d) := by
   have hirr : HomogeneousIdeal.irrelevant (projSpaceGraded K d) ≠ ⊥ := fun h ↦
@@ -857,6 +891,7 @@ private lemma connectedSpace_projSpace (K : Type u) [Field K] (d : ℕ) :
       exact congrArg Subtype.val (DirectSum.of_eq_of_ne (β := fun n : ℕ ↦ projSpaceGraded K d n)
         (1 : ℕ) (0 : ℕ) _ one_ne_zero.symm))))
   have _ := Proj.isIntegral_of_isDomain (projSpaceGraded K d) hirr; infer_instance
+
 /-- **Ground realization 1 (`ℙ^d`, `d ≥ 2`)** over `Ω = AlgebraicClosure ℚ`. -/
 theorem projSpace_section_connected_and_curve (d : ℕ) (hd : 2 ≤ d) :
     let Ω := AlgebraicClosure ℚ
@@ -870,6 +905,7 @@ theorem projSpace_section_connected_and_curve (d : ℕ) (hd : 2 ≤ d) :
     (projSpace Ω d ↘ Spec (.of Ω))).mpr inferInstance
   exact ⟨fun _ he H hH ↦ connectedSpace_hypersurfaceSection he d hd (𝟙 _) H hH,
     fun hx hy ↦ exists_smooth_connected_curve_through_two_closedPoints (Ω := Ω) hd hx hy⟩
+
 /-- **Ground realization 2 (`ℙ¹ × ℙ¹`)** via Segre embedding over `Ω = AlgebraicClosure ℚ`. -/
 theorem projLineProd_segre_section_connected_and_curve :
     let Ω := AlgebraicClosure ℚ
@@ -904,6 +940,7 @@ theorem projLineProd_segre_section_connected_and_curve :
     fun _ he H hH ↦ connectedSpace_hypersurfaceSection he 2 le_rfl i_S H hH⟩,
     fun hx hy ↦ exists_smooth_connected_curve_through_two_closedPoints (Ω := Ω) (d := 2)
       le_rfl hx hy⟩
+
 /-- **Ground realization 3 (smooth quadric surface in `ℙ³`)** over `Ω = AlgebraicClosure ℚ`. -/
 theorem quadricSurface_section_connected_and_curve :
     let Ω := AlgebraicClosure ℚ
@@ -933,15 +970,18 @@ theorem quadricSurface_section_connected_and_curve :
     connectedSpace_hypersurfaceSection he 2 le_rfl (projectiveHypersurface.ι hF) H hH,
     fun hx hy ↦ exists_smooth_connected_curve_through_two_closedPoints (Ω := Ω) (d := 2)
       le_rfl hx hy⟩
+
 /-- Separable binary homogeneous form `∏ i : Fin e, (X₁ - rᵢ X₀)` of degree `e` on `ℙ¹_K`. -/
 @[expose] def separableBinaryForm {K : Type u} [CommRing K] {e : ℕ} (r : Fin e → K) :
     MvPolynomial (Fin 2) K := ∏ i : Fin e, (X 1 - C (r i) * X 0)
+
 /-- Homogeneity of `separableBinaryForm r` of degree `e`. -/
 theorem isHomogeneous_separableBinaryForm {K : Type u} [CommRing K] {e : ℕ} (r : Fin e → K) :
     (separableBinaryForm r).IsHomogeneous e := by
   simpa [separableBinaryForm] using MvPolynomial.IsHomogeneous.prod Finset.univ
     (fun i : Fin e ↦ (X 1 - C (r i) * X 0 : MvPolynomial (Fin 2) K)) (fun _ ↦ 1) fun i _ ↦
       (isHomogeneous_X K 1).sub (isHomogeneous_C_mul_X (r i) 0)
+
 /-- **Drop-one sharpness at `d = 1`**: for any field `K`, `e ≥ 2`, and injective `r : Fin e → K`,
 `ℙ¹_K ∩ V₊(∏ (X₁ - rᵢ X₀))` has cardinality `e` and is disconnected (`¬ PreconnectedSpace`). -/
 theorem not_preconnectedSpace_projLine_separableBinaryForm {K : Type u} [Field K] {e : ℕ}
@@ -1039,6 +1079,7 @@ theorem not_preconnectedSpace_projLine_separableBinaryForm {K : Type u} [Field K
     rw [← map_mul, Finset.mul_prod_erase Finset.univ (fun j ↦ pX - pC (r j)) (Finset.mem_univ z0),
       show q h = 0 from Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)]
     exact zero_mem _)
+
 /-- Concrete closed ground sharpness on `ℙ¹` over `AlgebraicClosure ℚ` (`X₁² - X₀²`). -/
 theorem not_preconnectedSpace_projLine_quadric_section :
     let Ω := AlgebraicClosure ℚ; let r : Fin 2 → Ω := ![1, -1]

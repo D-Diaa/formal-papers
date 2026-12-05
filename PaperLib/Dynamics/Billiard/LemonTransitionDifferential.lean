@@ -59,31 +59,42 @@ section ChartsAndMatrices
 
 /-- Angular coordinate on the small arc. -/
 @[simp] lemma lemonAngCoord_small (φ θ : ℝ) : lemonAngCoord (.small φ θ) = φ := rfl
+
 /-- Angular coordinate on the large arc. -/
 @[simp] lemma lemonAngCoord_large (Φ θ : ℝ) : lemonAngCoord (.large Φ θ) = Φ := rfl
+
 /-- Reflection-angle coordinate on the small arc. -/
 @[simp] lemma lemonDirCoord_small (φ θ : ℝ) : lemonDirCoord (.small φ θ) = θ := rfl
+
 /-- Reflection-angle coordinate on the large arc. -/
 @[simp] lemma lemonDirCoord_large (Φ θ : ℝ) : lemonDirCoord (.large Φ θ) = θ := rfl
+
 /-- Definitional expansion of `Dynamics.lemonPhaseCoords`. -/
 lemma lemonPhaseCoords_def (x : LemonPhase) :
     lemonPhaseCoords x = (lemonAngCoord x, lemonDirCoord x) := rfl
+
 /-- Local coordinates of a small-arc point. -/
 @[simp] lemma lemonPhaseCoords_small (φ θ : ℝ) : lemonPhaseCoords (.small φ θ) = (φ, θ) := rfl
+
 /-- Local coordinates of a large-arc point. -/
 @[simp] lemma lemonPhaseCoords_large (Φ θ : ℝ) : lemonPhaseCoords (.large Φ θ) = (Φ, θ) := rfl
+
 /-- Updating coordinates on a small-arc point preserves the small-arc tag. -/
 @[simp] lemma lemonWithSameArc_small (φ θ : ℝ) (u : ℝ × ℝ) :
     lemonWithSameArc (.small φ θ) u = .small u.1 u.2 := rfl
+
 /-- Updating coordinates on a large-arc point preserves the large-arc tag. -/
 @[simp] lemma lemonWithSameArc_large (Φ θ : ℝ) (u : ℝ × ℝ) :
     lemonWithSameArc (.large Φ θ) u = .large u.1 u.2 := rfl
+
 /-- Left inverse identity for `Dynamics.lemonWithSameArc` and `Dynamics.lemonPhaseCoords`. -/
 @[simp] lemma lemonWithSameArc_lemonPhaseCoords (x : LemonPhase) :
     lemonWithSameArc x (lemonPhaseCoords x) = x := by cases x <;> rfl
+
 /-- Right inverse identity for `Dynamics.lemonPhaseCoords` and `Dynamics.lemonWithSameArc`. -/
 @[simp] lemma lemonPhaseCoords_lemonWithSameArc (x : LemonPhase) (u : ℝ × ℝ) :
     lemonPhaseCoords (lemonWithSameArc x u) = u := by cases x <;> rfl
+
 /-- Definitional expansion of `Dynamics.lemonChartMap`. -/
 lemma lemonChartMap_def (f : LemonPhase → LemonPhase) (x : LemonPhase) (u : ℝ × ℝ) :
     lemonChartMap f x u = lemonPhaseCoords (f (lemonWithSameArc x u)) := rfl
@@ -102,10 +113,12 @@ lemma lemonChartMap_def (f : LemonPhase → LemonPhase) (x : LemonPhase) (u : �
 /-- Evaluation of `Dynamics.billiardDiffActionCLM` agrees with `Dynamics.billiardDiffAction`. -/
 @[simp] lemma billiardDiffActionCLM_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (v : ℝ × ℝ) :
     billiardDiffActionCLM M v = billiardDiffAction M v := rfl
+
 /-- Composition of `Dynamics.billiardDiffActionCLM` corresponds to matrix multiplication. -/
 @[simp] lemma billiardDiffActionCLM_comp (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     (billiardDiffActionCLM A).comp (billiardDiffActionCLM B) = billiardDiffActionCLM (A * B) := by
   apply ContinuousLinearMap.ext; intro v; simp [billiardDiffAction_mul]
+
 /-- Scalar multiplication of `Dynamics.billiardDiffActionCLM`. -/
 @[simp] lemma billiardDiffActionCLM_smul (c : ℝ) (M : Matrix (Fin 2) (Fin 2) ℝ) :
     c • billiardDiffActionCLM M = billiardDiffActionCLM (c • M) := by
@@ -141,13 +154,16 @@ lemma lemonChartMap_def (f : LemonPhase → LemonPhase) (x : LemonPhase) (u : �
 /-- $(0, 0)$ entry of `Dynamics.lemonMatrixDF2`. -/
 @[simp, grind =] lemma lemonMatrixDF2_zero_zero (τ0 τ1 d0 d1 d2 : ℝ) :
     lemonMatrixDF2 τ0 τ1 d0 d1 d2 0 0 = 2 * τ1 * (τ0 - d0) - d1 * (τ0 - d0 + τ1) := rfl
+
 /-- $(0, 1)$ entry of `Dynamics.lemonMatrixDF2`. -/
 @[simp, grind =] lemma lemonMatrixDF2_zero_one (τ0 τ1 d0 d1 d2 : ℝ) :
     lemonMatrixDF2 τ0 τ1 d0 d1 d2 0 1 = 2 * τ1 * τ0 - d1 * (τ0 + τ1) := rfl
+
 /-- $(1, 0)$ entry of `Dynamics.lemonMatrixDF2`. -/
 @[simp, grind =] lemma lemonMatrixDF2_one_zero (τ0 τ1 d0 d1 d2 : ℝ) :
     lemonMatrixDF2 τ0 τ1 d0 d1 d2 1 0 =
       2 * (τ1 - d2) * (τ0 - d0) - d1 * (τ0 - d0 + τ1 - d2) := rfl
+
 /-- $(1, 1)$ entry of `Dynamics.lemonMatrixDF2`. -/
 @[simp, grind =] lemma lemonMatrixDF2_one_one (τ0 τ1 d0 d1 d2 : ℝ) :
     lemonMatrixDF2 τ0 τ1 d0 d1 d2 1 1 = 2 * (τ1 - d2) * τ0 - d1 * (τ0 + τ1 - d2) := rfl

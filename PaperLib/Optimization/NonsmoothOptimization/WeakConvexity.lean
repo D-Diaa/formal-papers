@@ -37,24 +37,28 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- `f : E → ℝ` is *`ρ`-weakly convex on `s`* if `x ↦ f x + (ρ / 2) * ‖x‖ ^ 2` is convex on `s`. -/
 def IsWeaklyConvexOn (ρ : ℝ) (s : Set E) (f : E → ℝ) : Prop :=
   ConvexOn ℝ s (fun x ↦ f x + (ρ / 2) * ‖x‖ ^ 2)
+
 /-- Logical characterization of `IsWeaklyConvexOn`. -/
 @[simp, grind =] theorem isWeaklyConvexOn_iff {ρ : ℝ} {s : Set E} {f : E → ℝ} :
     IsWeaklyConvexOn ρ s f ↔ ConvexOn ℝ s (fun x ↦ f x + (ρ / 2) * ‖x‖ ^ 2) := Iff.rfl
 
 /-- `f : E → ℝ` is globally *`ρ`-weakly convex* if it is `ρ`-weakly convex on `univ`. -/
 def IsWeaklyConvex (ρ : ℝ) (f : E → ℝ) : Prop := IsWeaklyConvexOn ρ Set.univ f
+
 /-- Logical characterization of `IsWeaklyConvex`. -/
 @[simp, grind =] theorem isWeaklyConvex_iff {ρ : ℝ} {f : E → ℝ} :
     IsWeaklyConvex ρ f ↔ ConvexOn ℝ Set.univ (fun x ↦ f x + (ρ / 2) * ‖x‖ ^ 2) := Iff.rfl
 
 /-- `f : E → ℝ` is *`ρ`-weakly concave on `s`* if `-f` is `ρ`-weakly convex on `s`. -/
 def IsWeaklyConcaveOn (ρ : ℝ) (s : Set E) (f : E → ℝ) : Prop := IsWeaklyConvexOn ρ s (-f)
+
 /-- Logical characterization of `IsWeaklyConcaveOn`. -/
 @[simp, grind =] theorem isWeaklyConcaveOn_iff {ρ : ℝ} {s : Set E} {f : E → ℝ} :
     IsWeaklyConcaveOn ρ s f ↔ ConvexOn ℝ s (fun x ↦ -f x + (ρ / 2) * ‖x‖ ^ 2) := Iff.rfl
 
 /-- `f : E → ℝ` is globally *`ρ`-weakly concave* if it is `ρ`-weakly concave on `univ`. -/
 def IsWeaklyConcave (ρ : ℝ) (f : E → ℝ) : Prop := IsWeaklyConcaveOn ρ Set.univ f
+
 /-- Logical characterization of `IsWeaklyConcave`. -/
 @[simp, grind =] theorem isWeaklyConcave_iff {ρ : ℝ} {f : E → ℝ} :
     IsWeaklyConcave ρ f ↔ IsWeaklyConvex ρ (-f) := Iff.rfl
@@ -78,35 +82,43 @@ theorem IsWeaklyConvexOn.mono {ρ₁ ρ₂ : ℝ} {s : Set E} {f : E → ℝ}
   rw [isWeaklyConvexOn_iff] at hf ⊢
   convert ConvexOn.add hf ((convexOn_norm_sq hf.1).smul (show 0 ≤ (ρ₂ - ρ₁) / 2 by linarith))
     using 1; ext x; simp only [Pi.add_apply, smul_eq_mul]; ring
+
 /-- Every convex function on `s` is `ρ`-weakly convex on `s` for every `0 ≤ ρ`. -/
 theorem _root_.ConvexOn.isWeaklyConvexOn {ρ : ℝ} {s : Set E} {f : E → ℝ}
     (hf : ConvexOn ℝ s f) (hρ : 0 ≤ ρ) : IsWeaklyConvexOn ρ s f :=
   (show IsWeaklyConvexOn 0 s f by simpa [isWeaklyConvexOn_iff] using hf).mono hρ
+
 /-- Restriction of weak convexity to a convex subset. -/
 theorem IsWeaklyConvexOn.mono_set {ρ : ℝ} {s t : Set E} {f : E → ℝ}
     (hf : IsWeaklyConvexOn ρ t f) (hst : s ⊆ t) (hs : Convex ℝ s) : IsWeaklyConvexOn ρ s f :=
   (isWeaklyConvexOn_iff.1 hf).subset hst hs
+
 /-- Global weak convexity implies weak convexity on every convex subset. -/
 theorem IsWeaklyConvex.isWeaklyConvexOn {ρ : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsWeaklyConvex ρ f) (hs : Convex ℝ s) : IsWeaklyConvexOn ρ s f :=
   hf.mono_set (subset_univ s) hs
+
 /-- Global weak concavity implies weak concavity on every convex subset. -/
 theorem IsWeaklyConcave.isWeaklyConcaveOn {ρ : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsWeaklyConcave ρ f) (hs : Convex ℝ s) : IsWeaklyConcaveOn ρ s f :=
   IsWeaklyConvex.isWeaklyConvexOn hf hs
+
 /-- Negating a `ρ`-weakly convex function yields a `ρ`-weakly concave function. -/
 theorem IsWeaklyConvexOn.neg {ρ : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsWeaklyConvexOn ρ s f) : IsWeaklyConcaveOn ρ s (-f) := by
   rwa [IsWeaklyConcaveOn, neg_neg]
+
 /-- Negating a `ρ`-weakly concave function yields a `ρ`-weakly convex function. -/
 theorem IsWeaklyConcaveOn.neg {ρ : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsWeaklyConcaveOn ρ s f) : IsWeaklyConvexOn ρ s (-f) := hf
+
 /-- Addition of weakly convex functions adds their moduli. -/
 theorem IsWeaklyConvexOn.add {ρ₁ ρ₂ : ℝ} {s : Set E} {f g : E → ℝ}
     (hf : IsWeaklyConvexOn ρ₁ s f) (hg : IsWeaklyConvexOn ρ₂ s g) :
     IsWeaklyConvexOn (ρ₁ + ρ₂) s (f + g) := by
   rw [isWeaklyConvexOn_iff] at hf hg ⊢
   convert ConvexOn.add hf hg using 1; ext x; simp only [Pi.add_apply]; ring
+
 /-- Nonnegative scalar multiplication scales the weak convexity modulus. -/
 theorem IsWeaklyConvexOn.smul {ρ c : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsWeaklyConvexOn ρ s f) (hc : 0 ≤ c) : IsWeaklyConvexOn (c * ρ) s (c • f) := by
@@ -262,16 +274,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- The Riesz-identified Clarke generalized gradient `∂_C f(x) ⊆ E` on a real Hilbert space `E`. -/
 noncomputable def clarkeGradSet (f : E → ℝ) (x : E) : Set E :=
   (InnerProductSpace.toDual ℝ E).symm '' VariationalAnalysis.clarkeSubdiff f x
+
 /-- Definitional unfolding of `clarkeGradSet`. -/
 theorem clarkeGradSet_def (f : E → ℝ) (x : E) :
     clarkeGradSet f x =
       (InnerProductSpace.toDual ℝ E).symm '' VariationalAnalysis.clarkeSubdiff f x := rfl
+
 /-- Membership characterization for `clarkeGradSet`. -/
 @[simp, grind =] theorem mem_clarkeGradSet_iff {f : E → ℝ} {x v : E} :
     v ∈ clarkeGradSet f x ↔
       InnerProductSpace.toDual ℝ E v ∈ VariationalAnalysis.clarkeSubdiff f x :=
   ⟨fun ⟨_, hξ, h⟩ ↦ by rwa [← h, LinearIsometryEquiv.apply_symm_apply],
     fun hv ↦ ⟨InnerProductSpace.toDual ℝ E v, hv, LinearIsometryEquiv.symm_apply_apply _ v⟩⟩
+
 /-- Directional characterization of `clarkeGradSet`. -/
 theorem mem_clarkeGradSet_iff_forall_inner_le {f : E → ℝ} {x v : E} :
     v ∈ clarkeGradSet f x ↔
@@ -286,11 +301,13 @@ theorem isClosed_clarkeGradSet (f : E → ℝ) (x : E) : IsClosed (clarkeGradSet
     ext v; exact mem_clarkeGradSet_iff]
   exact (VariationalAnalysis.isClosed_clarkeSubdiff f x).preimage
     (InnerProductSpace.toDual ℝ E).continuous
+
 /-- At every point `x : E`, `clarkeGradSet f x` is convex. -/
 theorem convex_clarkeGradSet (f : E → ℝ) (x : E) : Convex ℝ (clarkeGradSet f x) :=
   fun _ hv₁ _ hv₂ _ _ ha hb hab ↦ by
     rw [mem_clarkeGradSet_iff] at hv₁ hv₂ ⊢; rw [map_add, map_smul, map_smul]
     exact VariationalAnalysis.convex_clarkeSubdiff f x hv₁ hv₂ ha hb hab
+
 /-- Nonemptiness of `clarkeGradSet f x` when `f` is locally Lipschitz at `x`. -/
 theorem nonempty_clarkeGradSet_of_isLocallyLipschitzAt {f : E → ℝ} {x : E}
     (hf : VariationalAnalysis.IsLocallyLipschitzAt f x) : (clarkeGradSet f x).Nonempty :=
@@ -302,6 +319,7 @@ theorem nonempty_clarkeGradSet_of_isLocallyLipschitzAt {f : E → ℝ} {x : E}
 theorem clarkeGradSet_neg (f : E → ℝ) (x : E) : clarkeGradSet (-f) x = -clarkeGradSet f x := by
   ext v; rw [Set.mem_neg, mem_clarkeGradSet_iff, mem_clarkeGradSet_iff,
     VariationalAnalysis.clarkeSubdiff_neg, Set.mem_neg, map_neg]
+
 /-- Exact scalar rule: `clarkeGradSet (c • f) x = c • clarkeGradSet f x`. -/
 theorem clarkeGradSet_smul {f : E → ℝ} {x : E}
     (hf : VariationalAnalysis.IsLocallyLipschitzAt f x) (c : ℝ) :
@@ -320,6 +338,7 @@ theorem _root_.HasStrictFDerivAt.clarkeGradSet_eq_singleton {f : E → ℝ} {g x
     (hf : HasStrictFDerivAt f (InnerProductSpace.toDual ℝ E g) x) : clarkeGradSet f x = {g} := by
   ext v; rw [mem_clarkeGradSet_iff, hf.clarkeSubdiff_eq_singleton, mem_singleton_iff,
     mem_singleton_iff]; exact (InnerProductSpace.toDual ℝ E).injective.eq_iff
+
 /-- For a globally convex function continuous at `x`, `clarkeGradSet f x` coincides with
 `TauCeti.subdifferential (innerₗ E) (fun z ↦ (f z : EReal)) x`. -/
 theorem clarkeGradSet_eq_subdifferential_of_convexOn {f : E → ℝ} {x : E}
@@ -386,6 +405,7 @@ theorem IsWeaklyConvex.subgradient_le {ρ : ℝ} {f : E → ℝ}
   rw [clarkeGradSet_eq_strongSubdifferential_of_isWeaklyConvex hf hcont x] at hv
   have h := TauCeti.toReal_add_le_toReal_of_mem_strongSubdifferential hv (EReal.coe_ne_top (f y))
   simp only [EReal.toReal_coe] at h; linarith
+
 /-- Quadratic upper subgradient inequality for continuous `ρ`-weakly concave functions. -/
 theorem IsWeaklyConcave.le_subgradient {ρ : ℝ} {f : E → ℝ}
     (hf : IsWeaklyConcave ρ f) (hcont : Continuous f) {x v : E} (hv : v ∈ clarkeGradSet f x)
@@ -502,6 +522,7 @@ private lemma penalized_eq_shifted_weak {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0
     norm_sub_rev z x'] at hcs
   linarith [show (2 * (σ : ℝ))⁻¹ * ‖x' - z‖ ^ 2 = ‖x' - z‖ ^ 2 / (2 * (σ : ℝ)) by ring,
     show (2 * (γ : ℝ))⁻¹ * ‖x - z‖ ^ 2 = ‖x - z‖ ^ 2 / (2 * (γ : ℝ)) by ring]
+
 omit [CompleteSpace E] in
 private lemma shifted_convex_data {ρ : ℝ} {f : E → ℝ} (hf : IsWeaklyConvex ρ f)
     (hcont : Continuous f) :
@@ -515,6 +536,7 @@ private lemma shifted_convex_data {ρ : ℝ} {f : E → ℝ} (hf : IsWeaklyConve
   have hc := (isWeaklyConvex_iff.1 hf).2 (mem_univ p₁.1) (mem_univ p₂.1) ha hb hab
   simp only [smul_eq_mul] at hc
   nlinarith [mul_le_mul_of_nonneg_left hp₁ ha, mul_le_mul_of_nonneg_left hp₂ hb]
+
 omit [CompleteSpace E] in
 private lemma moreauYosida_eq_shifted_weak {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
     (hγ : 0 < γ) (hργ : 0 < 1 - ρ * (γ : ℝ)) (x : E) :
@@ -539,6 +561,7 @@ private lemma moreauYosida_eq_shifted_weak {ρ : ℝ} {f : E → ℝ} {γ : ℝ�
   rwa [show ∀ a : EReal, a + (c : EReal) - (c : EReal) = a from fun a ↦ by
     rw [sub_eq_add_neg, add_assoc, ← EReal.coe_neg, ← EReal.coe_add, add_neg_cancel,
       EReal.coe_zero, add_zero]] at hsub
+
 private lemma moreauEnvelope_eq_shifted_weak {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
     (hf : IsWeaklyConvex ρ f) (hcont : Continuous f)
     (hγ : 0 < γ) (hργ : 0 < 1 - ρ * (γ : ℝ)) (x : E) :
@@ -559,6 +582,7 @@ theorem existsUnique_mem_moreauYosidaResolvent_of_isWeaklyConvex {ρ : ℝ} {f :
   TauCeti.existsUnique_mem_moreauYosidaResolvent_of_geodesicallyConvex
     (TauCeti.isProper_coe f) (continuous_coe_real_ereal.comp hcont).lowerSemicontinuous
     hf.geodesicallyConvex hγ (by linarith) x
+
 /-- Under the weakly convex Moreau hypotheses, `proximalMap` lies in `moreauYosidaResolvent`. -/
 theorem proximalMap_mem_moreauYosidaResolvent_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
     (hf : IsWeaklyConvex ρ f) (hcont : Continuous f) (hγ : 0 < γ) (hργ : 0 < 1 - ρ * (γ : ℝ))
@@ -601,6 +625,7 @@ theorem moreauEnvelope_eq_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ} {γ : ℝ
     (proximalMap_mem_moreauYosidaResolvent_of_isWeaklyConvex hf hcont hγ hργ x)).2
   rw [TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div hγ, dist_eq_norm, ← EReal.coe_add] at hp
   rw [TauCeti.moreauEnvelope_def, ← hp, EReal.toReal_coe]
+
 /-- Upper bound for the Moreau envelope of a weakly convex function at any point `z`. -/
 theorem moreauEnvelope_le_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
     (hf : IsWeaklyConvex ρ f) (hcont : Continuous f) (hγ : 0 < γ) (hργ : 0 < 1 - ρ * (γ : ℝ))
@@ -610,6 +635,7 @@ theorem moreauEnvelope_le_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ} {γ : ℝ
     (proximalMap_mem_moreauYosidaResolvent_of_isWeaklyConvex hf hcont hγ hργ x) z
   simp only [dist_eq_norm, ← EReal.coe_add, EReal.coe_le_coe_iff] at hle
   rwa [← moreauEnvelope_eq_of_isWeaklyConvex hf hcont hγ hργ x] at hle
+
 /-- **Proximal subgradient inclusion**: `(γ : ℝ)⁻¹ • (x - p) ∈ clarkeGradSet f p`. -/
 theorem smul_sub_proximalMap_mem_clarkeGradSet {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
     (hf : IsWeaklyConvex ρ f) (hcont : Continuous f) (hγ : 0 < γ) (hργ : 0 < 1 - ρ * (γ : ℝ))
@@ -620,6 +646,7 @@ theorem smul_sub_proximalMap_mem_clarkeGradSet {ρ : ℝ} {f : E → ℝ} {γ : 
   exact TauCeti.smul_sub_mem_strongSubdifferential_of_mem_moreauYosidaResolvent
     (TauCeti.isProper_coe f) hf.geodesicallyConvex hγ (by linarith)
     (proximalMap_mem_moreauYosidaResolvent_of_isWeaklyConvex hf hcont hγ hργ x)
+
 /-- **Moreau envelope decrease bound** for continuous `ρ`-weakly convex functions with
 `0 < γ` and `0 < 1 - ρ * γ`. -/
 theorem moreauEnvelope_le_sub_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
@@ -672,6 +699,7 @@ theorem hasGradientAt_moreauEnvelope_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ
     field_simp; linarith
   have hc2 : ((γ : ℝ) / α)⁻¹ * α⁻¹ = (γ : ℝ)⁻¹ := by field_simp
   linear_combination -⟪x, d⟫ * hc1 + ⟪p, d⟫ * hc2
+
 /-- Gradient formula `∇ (moreauEnvelope f γ) x = γ⁻¹ • (x - proximalMap f γ x)`. -/
 theorem gradient_moreauEnvelope_of_isWeaklyConvex {ρ : ℝ} {f : E → ℝ} {γ : ℝ≥0}
     (hf : IsWeaklyConvex ρ f) (hcont : Continuous f) (hγ : 0 < γ) (hργ : 0 < 1 - ρ * (γ : ℝ))
@@ -811,9 +839,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 /-- The union of Clarke generalized gradients over `Metric.closedBall x δ`. -/
 noncomputable def clarkeGradBall (f : E → ℝ) (δ : ℝ) (x : E) : Set E :=
   ⋃ y ∈ Metric.closedBall x δ, clarkeGradSet f y
+
 /-- Definitional unfolding of `clarkeGradBall`. -/
 theorem clarkeGradBall_def (f : E → ℝ) (δ : ℝ) (x : E) :
     clarkeGradBall f δ x = ⋃ y ∈ Metric.closedBall x δ, clarkeGradSet f y := rfl
+
 /-- Membership characterization for `clarkeGradBall`. -/
 @[simp, grind =] theorem mem_clarkeGradBall_iff {f : E → ℝ} {δ : ℝ} {x g : E} :
     g ∈ clarkeGradBall f δ x ↔ ∃ y ∈ Metric.closedBall x δ, g ∈ clarkeGradSet f y := by
@@ -822,9 +852,11 @@ theorem clarkeGradBall_def (f : E → ℝ) (δ : ℝ) (x : E) :
 /-- The *Goldstein `δ`-subdifferential* `closure (convexHull ℝ (clarkeGradBall f δ x))`. -/
 noncomputable def goldsteinSubdiff (f : E → ℝ) (δ : ℝ) (x : E) : Set E :=
   closure (convexHull ℝ (clarkeGradBall f δ x))
+
 /-- Definitional unfolding of `goldsteinSubdiff`. -/
 theorem goldsteinSubdiff_def (f : E → ℝ) (δ : ℝ) (x : E) :
     goldsteinSubdiff f δ x = closure (convexHull ℝ (clarkeGradBall f δ x)) := rfl
+
 /-- Every element of `clarkeGradBall f δ x` lies in `goldsteinSubdiff f δ x`. -/
 theorem clarkeGradBall_subset_goldsteinSubdiff (f : E → ℝ) (δ : ℝ) (x : E) :
     clarkeGradBall f δ x ⊆ goldsteinSubdiff f δ x := (subset_convexHull ℝ _).trans subset_closure
@@ -833,6 +865,7 @@ theorem clarkeGradBall_subset_goldsteinSubdiff (f : E → ℝ) (δ : ℝ) (x : E
 admits `g ∈ clarkeGradSet f y` with `‖g‖ ≤ ε`. -/
 def IsApproxClarkeStationary (f : E → ℝ) (δ ε : ℝ) (x : E) : Prop :=
   ∃ y ∈ Metric.closedBall x δ, ∃ g ∈ clarkeGradSet f y, ‖g‖ ≤ ε
+
 /-- Logical characterization of `IsApproxClarkeStationary`. -/
 @[simp, grind =] theorem isApproxClarkeStationary_iff {f : E → ℝ} {δ ε : ℝ} {x : E} :
     IsApproxClarkeStationary f δ ε x ↔
@@ -842,6 +875,7 @@ def IsApproxClarkeStationary (f : E → ℝ) (δ ε : ℝ) (x : E) : Prop :=
 contains `g` with `‖g‖ ≤ ε`. -/
 def IsApproxGoldsteinStationary (f : E → ℝ) (δ ε : ℝ) (x : E) : Prop :=
   ∃ g ∈ goldsteinSubdiff f δ x, ‖g‖ ≤ ε
+
 /-- Logical characterization of `IsApproxGoldsteinStationary`. -/
 @[simp, grind =] theorem isApproxGoldsteinStationary_iff {f : E → ℝ} {δ ε : ℝ} {x : E} :
     IsApproxGoldsteinStationary f δ ε x ↔ ∃ g ∈ goldsteinSubdiff f δ x, ‖g‖ ≤ ε := Iff.rfl
@@ -868,12 +902,14 @@ theorem IsApproxClarkeStationary.isApproxGoldsteinStationary {f : E → ℝ} {δ
     (h : IsApproxClarkeStationary f δ ε x) : IsApproxGoldsteinStationary f δ ε x :=
   let ⟨y, hy, g, hg, hgn⟩ := h
   ⟨g, clarkeGradBall_subset_goldsteinSubdiff f δ x (mem_clarkeGradBall_iff.2 ⟨y, hy, hg⟩), hgn⟩
+
 /-- Monotonicity of `IsApproxClarkeStationary` in radius `δ` and tolerance `ε`. -/
 theorem IsApproxClarkeStationary.mono {f : E → ℝ} {δ₁ δ₂ ε₁ ε₂ : ℝ} {x : E}
     (h : IsApproxClarkeStationary f δ₁ ε₁ x) (hδ : δ₁ ≤ δ₂) (hε : ε₁ ≤ ε₂) :
     IsApproxClarkeStationary f δ₂ ε₂ x :=
   let ⟨y, hy, g, hg, hgn⟩ := h
   ⟨y, Metric.closedBall_subset_closedBall hδ hy, g, hg, hgn.trans hε⟩
+
 /-- Monotonicity of `IsApproxGoldsteinStationary` in radius `δ` and tolerance `ε`. -/
 theorem IsApproxGoldsteinStationary.mono {f : E → ℝ} {δ₁ δ₂ ε₁ ε₂ : ℝ} {x : E}
     (h : IsApproxGoldsteinStationary f δ₁ ε₁ x) (hδ : δ₁ ≤ δ₂) (hε : ε₁ ≤ ε₂) :
@@ -883,12 +919,14 @@ theorem IsApproxGoldsteinStationary.mono {f : E → ℝ} {δ₁ δ₂ ε₁ ε�
     let ⟨y, hy, hgy⟩ := mem_clarkeGradBall_iff.1 hz
     mem_clarkeGradBall_iff.2 ⟨y, Metric.closedBall_subset_closedBall hδ hy, hgy⟩) hg,
     hgn.trans hε⟩
+
 /-- Negation invariance of `IsApproxClarkeStationary`. -/
 theorem isApproxClarkeStationary_neg_iff {f : E → ℝ} {δ ε : ℝ} {x : E} :
     IsApproxClarkeStationary (-f) δ ε x ↔ IsApproxClarkeStationary f δ ε x := by
   constructor <;> rintro ⟨y, hy, g, hg, hgn⟩
   · rw [clarkeGradSet_neg, Set.mem_neg] at hg; exact ⟨y, hy, -g, hg, by rwa [norm_neg]⟩
   · exact ⟨y, hy, -g, by rwa [clarkeGradSet_neg, Set.mem_neg, neg_neg], by rwa [norm_neg]⟩
+
 /-- Negation invariance of `IsApproxGoldsteinStationary`. -/
 theorem isApproxGoldsteinStationary_neg_iff {f : E → ℝ} {δ ε : ℝ} {x : E} :
     IsApproxGoldsteinStationary (-f) δ ε x ↔ IsApproxGoldsteinStationary f δ ε x := by
@@ -942,6 +980,7 @@ theorem exists_nontrivial_isWeaklyConvex (E : Type*) [NormedAddCommGroup E]
       (by norm_num) (by norm_num) (by norm_num)
     rw [show (1 / 2 : ℝ) • y + (1 / 2 : ℝ) • (-y) = 0 by rw [smul_neg, add_neg_cancel],
       norm_zero, norm_neg] at hc; nlinarith
+
 /-- Negative `[Nontrivial]` witness for `IsWeaklyConvex`. -/
 theorem exists_nontrivial_not_isWeaklyConvex (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Nontrivial E] :
@@ -961,6 +1000,7 @@ theorem exists_nontrivial_not_isWeaklyConvex (E : Type*) [NormedAddCommGroup E]
     linarith [show ρ / 2 * (1 / (|ρ| + 1)) = (ρ * (|ρ| + 1)⁻¹) / 2 by ring,
       show |ρ| / (|ρ| + 1) / 2 = (|ρ| * (|ρ| + 1)⁻¹) / 2 by ring]
   nlinarith [mul_pos ht_pos hu_pos]
+
 /-- Positive `[Nontrivial]` witness for `IsWeaklyConcave`. -/
 theorem exists_nontrivial_isWeaklyConcave (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Nontrivial E] :
@@ -968,6 +1008,7 @@ theorem exists_nontrivial_isWeaklyConcave (E : Type*) [NormedAddCommGroup E]
   let ⟨f, x, y, hne, h1, h0⟩ := exists_nontrivial_isWeaklyConvex E
   ⟨-f, x, y, by simpa using hne, by simpa [isWeaklyConcave_iff, neg_neg] using h1,
     by simpa [isWeaklyConcave_iff, neg_neg] using h0⟩
+
 /-- Negative `[Nontrivial]` witness for `IsWeaklyConcave`. -/
 theorem exists_nontrivial_not_isWeaklyConcave (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Nontrivial E] :
@@ -979,6 +1020,7 @@ theorem exists_nontrivial_not_isWeaklyConcave (E : Type*) [NormedAddCommGroup E]
 approximate Goldstein and approximate Clarke stationarity with sharp lower bound `2 / √5`. -/
 noncomputable def tianSeparationFun (δ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   max (2 * x 0 - (3 / 2) * δ) (max (-2 * x 0 - (3 / 2) * δ) (-x 1))
+
 /-- Definitional unfolding of `tianSeparationFun`. -/
 theorem tianSeparationFun_def (δ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     tianSeparationFun δ x =
@@ -989,6 +1031,7 @@ private lemma convexOn_linear_eucl2 (a b c : ℝ) :
   ⟨convex_univ, fun _ _ _ _ s t _ _ hst ↦ by
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     linarith [show c = s * c + t * c by rw [← add_mul, hst, one_mul]]⟩
+
 /-- `tianSeparationFun δ` is globally convex on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem convexOn_tianSeparationFun (δ : ℝ) : ConvexOn ℝ Set.univ (tianSeparationFun δ) :=
   (show ConvexOn ℝ Set.univ (fun x : EuclideanSpace ℝ (Fin 2) ↦ 2 * x 0 - (3 / 2) * δ) by
@@ -998,6 +1041,7 @@ theorem convexOn_tianSeparationFun (δ : ℝ) : ConvexOn ℝ Set.univ (tianSepar
     simpa [sub_eq_add_neg, zero_mul, add_zero] using
       convexOn_linear_eucl2 (-2) 0 (-(3 / 2 * δ))).sup
   (by simpa [zero_mul, zero_add, neg_one_mul, add_zero] using convexOn_linear_eucl2 0 (-1) 0)
+
 private lemma norm_sq_eucl2 (x : EuclideanSpace ℝ (Fin 2)) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
 
@@ -1025,10 +1069,14 @@ theorem lipschitzWith_tianSeparationFun (δ : ℝ) : LipschitzWith 2 (tianSepara
     exact hcs 0 (-1) (by norm_num)
 
 private def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![a, b]
+
 private lemma vec2_zero (a b : ℝ) : vec2 a b 0 = a := rfl
+
 private lemma vec2_one (a b : ℝ) : vec2 a b 1 = b := rfl
+
 private lemma inner_vec2 (v x : EuclideanSpace ℝ (Fin 2)) : ⟪v, x⟫ = v 0 * x 0 + v 1 * x 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]; simp [mul_comm]
+
 private lemma mem_clarkeGradSet_tian_iff (δ : ℝ) (y g : EuclideanSpace ℝ (Fin 2)) :
     g ∈ clarkeGradSet (tianSeparationFun δ) y ↔
       ∀ z, tianSeparationFun δ y + ⟪g, z - y⟫ ≤ tianSeparationFun δ z := by

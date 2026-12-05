@@ -18,23 +18,17 @@ import PaperLib.Geometry.InformationGeometry.FisherRao.Replicator
 
 Compactly supported $C^\infty$ potential obstruction showing that real-analyticity (or finiteness
 of restricted equilibria) cannot be relaxed to $C^\infty$ smoothness with globally Lipschitz
-gradient for point convergence of gradient flows:
+gradient for point convergence of gradient flows.
 
-- `PaperLib.InformationGeometry.exists_lipschitzWith_gradient_of_contDiff_hasCompactSupport`:
-  every compactly supported $C^\infty$ real-valued function on a Hilbert space has globally
-  Lipschitz gradient.
-- `PaperLib.InformationGeometry.exists_conformal_reparam_of_hasDerivAt` and
-  `PaperLib.InformationGeometry.exists_conformal_flow_of_compact_orbit`: general conformal
-  time-reparametrization of global ODE trajectories under continuous strictly positive conformal
-  factors, preserving orbit containment and asymptotic non-convergence.
-- `PaperLib.InformationGeometry.exists_euclidean_spiralObstruction_plane`: canonical Palis–de Melo
-  theorem for the standard Euclidean gradient ascent flow $\dot{z}(t) = \nabla V(z(t))$ inside an
-  arbitrary ball $B(0, R) \subset \mathbb{R}^2$ ($R > 0$).
-- `PaperLib.InformationGeometry.exists_conformal_spiralObstruction_plane`: conformal gradient-flow
-  obstruction on $B(0, R)$ for any continuous strictly positive conformal factor on
-  $\overline{B}(0, R)$.
-- `PaperLib.InformationGeometry.exists_spiralObstruction_plane`: instantiation for the
-  stereographic Fisher–Rao chart conformal factor $(1 + \|z\|_2^2 / 16)^2$ on $B(0, 1/2)$.
+## Main result
+
+- `PaperLib.InformationGeometry.exists_spiralObstruction_plane`: constructs a compactly supported
+  $C^\infty$ potential $V$ on $\mathbb{R}^2$ with $\operatorname{supp}(V) \subset B(0, 1/2)$ and
+  globally Lipschitz gradient, together with an initial point $z_0$ of norm $11/40$, such that the
+  unique global solution of the conformally rescaled gradient ascent flow
+  $\dot{z}(t) = (1 + \|z(t)\|_2^2 / 16)^2 \nabla V(z(t))$ (arising from the stereographic
+  Fisher–Rao chart conformal factor) remains inside $B(0, 3/8)$ for all $t \ge 0$ and fails to
+  converge to any limit point as $t \to +\infty$.
 -/
 
 public section
@@ -254,6 +248,7 @@ private lemma contDiff_oscTermList :
     exact contDiff_oscTermList n (derivOscList L)
 
 private noncomputable def oscCos (u : ℝ) : ℝ := oscTerm 1 0 0 u
+
 private noncomputable def oscSin (u : ℝ) : ℝ := oscTerm 0 1 0 u
 
 private lemma contDiff_oscCos : ContDiff ℝ ∞ oscCos := by
@@ -293,6 +288,7 @@ end OscillatorySmoothness
 section PlanePotential
 
 private noncomputable def radCut0 (z : R2) : ℝ := bumpCutoff (‖z‖ - 1 / 4)
+
 private noncomputable def radCut (z : R2) : ℝ := if z = 0 then 0 else radCut0 z / ‖z‖
 
 private noncomputable def spiralPotential2D (z : R2) : ℝ :=

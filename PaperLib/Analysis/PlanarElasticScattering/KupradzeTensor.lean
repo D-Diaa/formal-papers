@@ -105,6 +105,7 @@ lemma planarPartial_planarPartial_of_even {f : EuclideanSpace ℝ (Fin 2) → �
     (x y : EuclideanSpace ℝ (Fin 2)) :
     planarGrad (fun z ↦ f (z - y)) x = planarGrad f (x - y) :=
   euclideanFinTwo_ext (planarPartial_comp_sub_right 0 f x y) (planarPartial_comp_sub_right 1 f x y)
+
 @[simp] lemma planarGrad_comp_sub_left (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x y : EuclideanSpace ℝ (Fin 2)) :
     planarGrad (fun z ↦ f (x - z)) y = -planarGrad f (x - y) :=
@@ -130,14 +131,17 @@ lemma planarPartial_planarPartial_of_even {f : EuclideanSpace ℝ (Fin 2) → �
     (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x y : EuclideanSpace ℝ (Fin 2)) :
     normalDerivScalar nu (fun z ↦ f (z - y)) x = normalDerivScalar nu f (x - y) := by
   simp [normalDerivScalar_eq_sum]
+
 @[simp] lemma normalDerivScalar_comp_sub_left (nu : EuclideanSpace ℝ (Fin 2))
     (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x y : EuclideanSpace ℝ (Fin 2)) :
     normalDerivScalar nu (fun z ↦ f (x - z)) y = -normalDerivScalar nu f (x - y) := by
   simp [normalDerivScalar_eq_sum, Fin.sum_univ_two]
+
 @[simp] lemma tangentialDerivScalar_comp_sub_right (nu : EuclideanSpace ℝ (Fin 2))
     (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x y : EuclideanSpace ℝ (Fin 2)) :
     tangentialDerivScalar nu (fun z ↦ f (z - y)) x = tangentialDerivScalar nu f (x - y) :=
   normalDerivScalar_comp_sub_right (orthogVec nu) f x y
+
 @[simp] lemma tangentialDerivScalar_comp_sub_left (nu : EuclideanSpace ℝ (Fin 2))
     (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x y : EuclideanSpace ℝ (Fin 2)) :
     tangentialDerivScalar nu (fun z ↦ f (x - z)) y = -tangentialDerivScalar nu f (x - y) :=
@@ -185,12 +189,15 @@ theorem _root_.ContDiffAt.planarScalarLaplacian_planarPartial_planarPartial
 noncomputable def planarHessian (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ planarPartial i (planarPartial j f) x
+
 /-- Definitional unfolding of `planarHessian`. -/
 lemma planarHessian_def (f : EuclideanSpace ℝ (Fin 2) → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     planarHessian f x = Matrix.of fun i j ↦ planarPartial i (planarPartial j f) x := rfl
+
 @[simp, grind =] lemma planarHessian_apply (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) :
     planarHessian f x i j = planarPartial i (planarPartial j f) x := rfl
+
 @[simp, grind =] lemma trace_planarHessian (f : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
     (planarHessian f x).trace = planarScalarLaplacian f x := by
@@ -276,20 +283,25 @@ section HelmholtzFundamentalSolution
 `γ_k(x, y) = (i / 4) H_0^{(1)}(k ‖x - y‖)` for `x, y ∈ ℝ^2` and wavenumber `k ∈ ℝ`. -/
 noncomputable def helmholtzFundSol (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   (Complex.I / 4) * Complex.hankelH1Int 0 (k * ‖x - y‖)
+
 /-- Definitional unfolding of `helmholtzFundSol`. -/
 lemma helmholtzFundSol_def (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzFundSol k x y = (Complex.I / 4) * Complex.hankelH1Int 0 (k * ‖x - y‖) := rfl
+
 /-- Bridge expressing `helmholtzFundSol k x y` in terms of `outgoingHelmholtzMultipole 0 k`. -/
 lemma helmholtzFundSol_eq_outgoingHelmholtzMultipole (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzFundSol k x y = (Complex.I / 4) * outgoingHelmholtzMultipole 0 k (x - y) := by
   simp [helmholtzFundSol_def, outgoingHelmholtzMultipole_def]
+
 /-- Translation invariance `γ_k(x, y) = γ_k(x - y, 0)` of the 2D Helmholtz fundamental solution. -/
 lemma helmholtzFundSol_eq_origin (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzFundSol k x y = helmholtzFundSol k (x - y) 0 := by simp [helmholtzFundSol_def]
+
 /-- Exchange symmetry `γ_k(x, y) = γ_k(y, x)` of the 2D Helmholtz fundamental solution. -/
 lemma helmholtzFundSol_symm (k : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     helmholtzFundSol k x y = helmholtzFundSol k y x := by
   rw [helmholtzFundSol_def, helmholtzFundSol_def, norm_sub_rev]
+
 /-- Evenness `γ_k(-z, 0) = γ_k(z, 0)` of the radial 2D Helmholtz fundamental solution. -/
 lemma helmholtzFundSol_neg_origin (k : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
     helmholtzFundSol k (-z) 0 = helmholtzFundSol k z 0 := by simp [helmholtzFundSol_def]
@@ -371,6 +383,7 @@ noncomputable def kupradzeTensorOfPotentials (mu rho omega : ℝ)
     ((mu : ℂ)⁻¹) * gammaS x * (if i = j then 1 else 0) +
       (((rho * omega ^ 2 : ℝ) : ℂ)⁻¹) *
         planarPartial i (planarPartial j (fun z ↦ gammaS z - gammaP z)) x
+
 /-- Definitional unfolding of `kupradzeTensorOfPotentials`. -/
 lemma kupradzeTensorOfPotentials_def (mu rho omega : ℝ)
     (gammaS gammaP : EuclideanSpace ℝ (Fin 2) → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -378,6 +391,7 @@ lemma kupradzeTensorOfPotentials_def (mu rho omega : ℝ)
       ((mu : ℂ)⁻¹) * gammaS x * (if i = j then 1 else 0) +
         (((rho * omega ^ 2 : ℝ) : ℂ)⁻¹) *
           planarPartial i (planarPartial j (fun z ↦ gammaS z - gammaP z)) x := rfl
+
 @[simp, grind =] lemma kupradzeTensorOfPotentials_apply (mu rho omega : ℝ)
     (gammaS gammaP : EuclideanSpace ℝ (Fin 2) → ℂ) (x : EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) :
     kupradzeTensorOfPotentials mu rho omega gammaS gammaP x i j =
@@ -410,16 +424,19 @@ noncomputable def kupradzeDiffPotential (lam mu rho omega : ℝ)
     (x y : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   helmholtzFundSol (sWaveNumber mu rho omega) x y -
     helmholtzFundSol (pWaveNumber lam mu rho omega) x y
+
 /-- Definitional unfolding of `kupradzeDiffPotential`. -/
 lemma kupradzeDiffPotential_def (lam mu rho omega : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     kupradzeDiffPotential lam mu rho omega x y =
       helmholtzFundSol (sWaveNumber mu rho omega) x y -
         helmholtzFundSol (pWaveNumber lam mu rho omega) x y := rfl
+
 /-- Exchange symmetry `R(x, y) = R(y, x)` of `kupradzeDiffPotential`. -/
 lemma kupradzeDiffPotential_symm (lam mu rho omega : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     kupradzeDiffPotential lam mu rho omega x y = kupradzeDiffPotential lam mu rho omega y x := by
   rw [kupradzeDiffPotential_def, kupradzeDiffPotential_def]
   congr 1 <;> exact helmholtzFundSol_symm _ x y
+
 /-- Translation invariance `R(x, y) = R(x - y, 0)` of `kupradzeDiffPotential`. -/
 lemma kupradzeDiffPotential_eq_origin (lam mu rho omega : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     kupradzeDiffPotential lam mu rho omega x y =
@@ -455,6 +472,7 @@ noncomputable def kupradzeTensor (lam mu rho omega : ℝ)
     ((mu : ℂ)⁻¹) * helmholtzFundSol (sWaveNumber mu rho omega) x y * (if i = j then 1 else 0) +
       (((rho * omega ^ 2 : ℝ) : ℂ)⁻¹) *
         planarPartial i (planarPartial j (fun z ↦ kupradzeDiffPotential lam mu rho omega z y)) x
+
 /-- Definitional unfolding of `kupradzeTensor`. -/
 lemma kupradzeTensor_def (lam mu rho omega : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     kupradzeTensor lam mu rho omega x y = Matrix.of fun i j ↦
@@ -462,6 +480,7 @@ lemma kupradzeTensor_def (lam mu rho omega : ℝ) (x y : EuclideanSpace ℝ (Fin
         (((rho * omega ^ 2 : ℝ) : ℂ)⁻¹) *
           planarPartial i
             (planarPartial j (fun z ↦ kupradzeDiffPotential lam mu rho omega z y)) x := rfl
+
 @[simp, grind =] lemma kupradzeTensor_apply (lam mu rho omega : ℝ)
     (x y : EuclideanSpace ℝ (Fin 2)) (i j : Fin 2) :
     kupradzeTensor lam mu rho omega x y i j =

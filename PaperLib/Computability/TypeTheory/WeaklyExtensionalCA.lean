@@ -263,8 +263,11 @@ def liftRen (f : ℕ → ℕ) : ℕ → ℕ
   | n + 1 => f n + 1
 
 @[simp, grind =] lemma liftRen_zero (f : ℕ → ℕ) : liftRen f 0 = 0 := rfl
+
 @[simp, grind =] lemma liftRen_succ (f : ℕ → ℕ) (n : ℕ) : liftRen f (n + 1) = f n + 1 := rfl
+
 @[simp, grind =] lemma liftRen_id : liftRen id = id := by funext n; cases n <;> rfl
+
 lemma liftRen_comp (f g : ℕ → ℕ) : liftRen (f ∘ g) = liftRen f ∘ liftRen g := by
   funext n; cases n <;> rfl
 
@@ -277,10 +280,13 @@ def ren {C : Type u} (f : ℕ → ℕ) : LambdaTerm C → LambdaTerm C
 
 @[simp, grind =] lemma ren_var {C : Type u} (f : ℕ → ℕ) (n : ℕ) :
     (var n : LambdaTerm C).ren f = var (f n) := rfl
+
 @[simp, grind =] lemma ren_const {C : Type u} (f : ℕ → ℕ) (c : C) :
     (const c : LambdaTerm C).ren f = const c := rfl
+
 @[simp, grind =] lemma ren_app {C : Type u} (f : ℕ → ℕ) (M N : LambdaTerm C) :
     (app M N).ren f = app (M.ren f) (N.ren f) := rfl
+
 @[simp, grind =] lemma ren_lam {C : Type u} (f : ℕ → ℕ) (M : LambdaTerm C) :
     (lam M).ren f = lam (M.ren (liftRen f)) := rfl
 
@@ -327,10 +333,13 @@ def freeVarsBound {C : Type u} : LambdaTerm C → ℕ
 
 @[simp, grind =] lemma freeVarsBound_var {C : Type u} (n : ℕ) :
     (var n : LambdaTerm C).freeVarsBound = n + 1 := rfl
+
 @[simp, grind =] lemma freeVarsBound_const {C : Type u} (c : C) :
     (const c : LambdaTerm C).freeVarsBound = 0 := rfl
+
 @[simp, grind =] lemma freeVarsBound_app {C : Type u} (M N : LambdaTerm C) :
     (app M N).freeVarsBound = max M.freeVarsBound N.freeVarsBound := rfl
+
 @[simp, grind =] lemma freeVarsBound_lam {C : Type u} (M : LambdaTerm C) :
     (lam M).freeVarsBound = M.freeVarsBound - 1 := rfl
 
@@ -359,8 +368,10 @@ def liftSubst {C : Type u} (σ : ℕ → LambdaTerm C) : ℕ → LambdaTerm C
 
 @[simp, grind =] lemma liftSubst_zero {C : Type u} (σ : ℕ → LambdaTerm C) :
     liftSubst σ 0 = .var 0 := rfl
+
 @[simp, grind =] lemma liftSubst_succ {C : Type u} (σ : ℕ → LambdaTerm C) (n : ℕ) :
     liftSubst σ (n + 1) = (σ n).shift1 := rfl
+
 @[simp, grind =] lemma liftSubst_var {C : Type u} : liftSubst (@var C) = var := by
   funext n; cases n <;> rfl
 
@@ -373,10 +384,13 @@ def substs {C : Type u} (σ : ℕ → LambdaTerm C) : LambdaTerm C → LambdaTer
 
 @[simp, grind =] lemma substs_var_term {C : Type u} (σ : ℕ → LambdaTerm C) (n : ℕ) :
     (var n).substs σ = σ n := rfl
+
 @[simp, grind =] lemma substs_const {C : Type u} (σ : ℕ → LambdaTerm C) (c : C) :
     (const c).substs σ = const c := rfl
+
 @[simp, grind =] lemma substs_app {C : Type u} (σ : ℕ → LambdaTerm C) (M N : LambdaTerm C) :
     (app M N).substs σ = app (M.substs σ) (N.substs σ) := rfl
+
 @[simp, grind =] lemma substs_lam {C : Type u} (σ : ℕ → LambdaTerm C) (M : LambdaTerm C) :
     (lam M).substs σ = lam (M.substs (liftSubst σ)) := rfl
 
@@ -455,6 +469,7 @@ def substZeroEnv {C : Type u} (N : LambdaTerm C) : ℕ → LambdaTerm C
 
 @[simp, grind =] lemma substZeroEnv_zero {C : Type u} (N : LambdaTerm C) :
     substZeroEnv N 0 = N := rfl
+
 @[simp, grind =] lemma substZeroEnv_succ {C : Type u} (N : LambdaTerm C) (n : ℕ) :
     substZeroEnv N (n + 1) = .var n := rfl
 
@@ -469,10 +484,13 @@ lemma substZero_def {C : Type u} (N M : LambdaTerm C) :
 
 @[simp, grind =] lemma substZero_var_zero {C : Type u} (N : LambdaTerm C) :
     substZero N (.var 0) = N := rfl
+
 @[simp, grind =] lemma substZero_var_succ {C : Type u} (N : LambdaTerm C) (n : ℕ) :
     substZero N (.var (n + 1)) = .var n := rfl
+
 @[simp, grind =] lemma substZero_const {C : Type u} (N : LambdaTerm C) (c : C) :
     substZero N (.const c) = .const c := rfl
+
 @[simp, grind =] lemma substZero_app {C : Type u} (N M₁ M₂ : LambdaTerm C) :
     substZero N (.app M₁ M₂) = .app (substZero N M₁) (substZero N M₂) := rfl
 

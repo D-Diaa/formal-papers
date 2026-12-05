@@ -135,16 +135,26 @@ instance instFunLike : FunLike (LCASchwartzBruhatSpace G) G ℂ where
 theorem ext {f g : LCASchwartzBruhatSpace G} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
 
 @[simp] theorem coe_zero : ((0 : LCASchwartzBruhatSpace G) : G → ℂ) = 0 := rfl
+
 @[simp] theorem zero_apply (g : G) : (0 : LCASchwartzBruhatSpace G) g = 0 := rfl
+
 @[simp] theorem coe_add (f g : LCASchwartzBruhatSpace G) : (⇑(f + g) : G → ℂ) = ⇑f + ⇑g := rfl
+
 @[simp] theorem add_apply (f g : LCASchwartzBruhatSpace G) (x : G) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem coe_neg (f : LCASchwartzBruhatSpace G) : (⇑(-f) : G → ℂ) = -⇑f := rfl
+
 @[simp] theorem neg_apply (f : LCASchwartzBruhatSpace G) (x : G) : (-f) x = -(f x) := rfl
+
 @[simp] theorem coe_sub (f g : LCASchwartzBruhatSpace G) : (⇑(f - g) : G → ℂ) = ⇑f - ⇑g := rfl
+
 @[simp] theorem sub_apply (f g : LCASchwartzBruhatSpace G) (x : G) : (f - g) x = f x - g x := rfl
+
 @[simp] theorem coe_smul (c : ℂ) (f : LCASchwartzBruhatSpace G) : (⇑(c • f) : G → ℂ) = c • ⇑f := rfl
+
 @[simp] theorem smul_apply (c : ℂ) (f : LCASchwartzBruhatSpace G) (x : G) :
     (c • f) x = c * f x := rfl
+
 @[simp] theorem real_smul_apply (c : ℝ) (f : LCASchwartzBruhatSpace G) (x : G) :
     (c • f) x = (c : ℂ) * f x := rfl
 
@@ -201,7 +211,9 @@ instance instTopologicalSpace : TopologicalSpace (LCASchwartzBruhatSpace G) :=
 
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (LCASchwartzBruhatSpace G) :=
   inferInstance
+
 instance instContinuousSMulReal : ContinuousSMul ℝ (LCASchwartzBruhatSpace G) := inferInstance
+
 instance instLocallyConvexSpaceReal : LocallyConvexSpace ℝ (LCASchwartzBruhatSpace G) :=
   inferInstance
 

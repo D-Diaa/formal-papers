@@ -115,6 +115,7 @@ def trivial : LieRinehartStructure R A L where
   anchor_bracket _ _ := by simp
 
 @[simp, grind =] theorem trivial_anchor : (trivial R A L).anchor = 0 := rfl
+
 @[simp, grind =] theorem trivial_bracket : (trivial R A L).bracket = 0 := rfl
 
 end Basic
@@ -273,13 +274,18 @@ private def srJetEquiv :
   ⟨fun x ↦ (x.fst, x.snd), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 private instance : AddCommGroup (SRJet R A L) := srJetEquiv.addCommGroup
+
 private instance : One (SRJet R A L) := ⟨⟨1, 0⟩⟩
+
 private noncomputable instance : Mul (SRJet R A L) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst, LinearMap.mulLeft R x.fst ∘ₗ y.snd + srRightAct R A L y.fst x.snd⟩⟩
 
 private lemma srJet_zero_snd : (0 : SRJet R A L).snd = 0 := rfl
+
 private lemma srJet_one_snd : (1 : SRJet R A L).snd = 0 := rfl
+
 private lemma srJet_add_snd (x y : SRJet R A L) : (x + y).snd = x.snd + y.snd := rfl
+
 private lemma srJet_mul_snd (x y : SRJet R A L) :
     (x * y).snd = LinearMap.mulLeft R x.fst ∘ₗ y.snd + srRightAct R A L y.fst x.snd := rfl
 

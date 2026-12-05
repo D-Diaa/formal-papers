@@ -53,33 +53,41 @@ theorem monomial_one_mem_of_le {I : Ideal (MvPolynomial σ R)} {α β : σ →�
   have hmul : monomial (α + δ) (1 : R) = monomial δ 1 * monomial α 1 := by
     rw [monomial_mul_monomial, mul_one, add_comm]
   exact hmul.symm ▸ I.mul_mem_left (monomial δ 1) hα
+
 /-- The monomial exponent upper set `{α : σ →₀ ℕ | monomial α 1 ∈ I}` of `I`. -/
 def monomialUpperSet (I : Ideal (MvPolynomial σ R)) : UpperSet (σ →₀ ℕ) :=
   ⟨{α : σ →₀ ℕ | monomial α (1 : R) ∈ I}, fun _ _ hαβ hα ↦ monomial_one_mem_of_le hαβ hα⟩
+
 /-- Definitional unfolding of `MvPolynomial.monomialUpperSet`. -/
 lemma monomialUpperSet_def (I : Ideal (MvPolynomial σ R)) :
     monomialUpperSet I =
       ⟨{α : σ →₀ ℕ | monomial α (1 : R) ∈ I},
         fun _ _ hαβ hα ↦ monomial_one_mem_of_le hαβ hα⟩ := rfl
+
 /-- Underlying set of `MvPolynomial.monomialUpperSet I`. -/
 @[simp] lemma coe_monomialUpperSet (I : Ideal (MvPolynomial σ R)) :
     (monomialUpperSet I : Set (σ →₀ ℕ)) = {α : σ →₀ ℕ | monomial α (1 : R) ∈ I} := rfl
+
 /-- Membership characterization of `MvPolynomial.monomialUpperSet I`:
 `α ∈ monomialUpperSet I ↔ monomial α 1 ∈ I`. -/
 @[simp, grind =] lemma mem_monomialUpperSet_iff {I : Ideal (MvPolynomial σ R)} {α : σ →₀ ℕ} :
     α ∈ monomialUpperSet I ↔ monomial α (1 : R) ∈ I := Iff.rfl
+
 /-- Inclusion of ideals induces set inclusion on underlying `monomialUpperSet` carriers. -/
 theorem monomialUpperSet_subset_of_le {I J : Ideal (MvPolynomial σ R)} (hIJ : I ≤ J) :
     (monomialUpperSet I : Set (σ →₀ ℕ)) ⊆ (monomialUpperSet J : Set (σ →₀ ℕ)) :=
   fun _ hα ↦ hIJ hα
+
 /-- `monomialUpperSet` is antitone from `Ideal (MvPolynomial σ R)` to `UpperSet (σ →₀ ℕ)`. -/
 theorem monomialUpperSet_anti :
     Antitone (monomialUpperSet : Ideal (MvPolynomial σ R) → UpperSet (σ →₀ ℕ)) :=
   fun _ _ hIJ ↦ monomialUpperSet_subset_of_le hIJ
+
 /-- The monomial exponent upper set of `⊤` is `⊥` (the universal upper set). -/
 @[simp, grind =] theorem monomialUpperSet_top :
     monomialUpperSet (⊤ : Ideal (MvPolynomial σ R)) = ⊥ :=
   UpperSet.ext (Set.eq_univ_of_forall fun _ ↦ mem_monomialUpperSet_iff.mpr Submodule.mem_top)
+
 /-- Over `[Nontrivial R]`, the monomial exponent upper set of `⊥` is `⊤` (the empty upper set). -/
 @[simp, grind =] theorem monomialUpperSet_bot [Nontrivial R] :
     monomialUpperSet (⊥ : Ideal (MvPolynomial σ R)) = ⊤ := by
@@ -89,54 +97,65 @@ theorem monomialUpperSet_anti :
     (Ideal.mem_bot.mp (mem_monomialUpperSet_iff.mp hα))
   rw [coeff_monomial, ite_eq_left rfl, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hc
   exact one_ne_zero hc
+
 /-- The monomial exponent upper set of an ideal intersection `I ⊓ J` is the upper-set join
 `monomialUpperSet I ⊔ monomialUpperSet J` (set intersection). -/
 @[simp, grind =] theorem monomialUpperSet_inf (I J : Ideal (MvPolynomial σ R)) :
     monomialUpperSet (I ⊓ J) = monomialUpperSet I ⊔ monomialUpperSet J :=
   UpperSet.ext (Set.ext fun _ ↦ Submodule.mem_inf)
+
 /-- Over `[Nontrivial R]`, binary join of monomial ideals maps to binary meet of upper sets. -/
 theorem IsMonomialIdeal.monomialUpperSet_sup [Nontrivial R] {I J : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) (hJ : IsMonomialIdeal J) :
     monomialUpperSet (I ⊔ J) = monomialUpperSet I ⊓ monomialUpperSet J :=
   UpperSet.ext (Set.ext fun _ ↦ hI.monomial_mem_sup_iff hJ)
+
 /-- For a monomial ideal `I`, `(monomialUpperSet I : Set _) ⊆ monomialUpperSet J ↔ I ≤ J`. -/
 theorem IsMonomialIdeal.monomialUpperSet_subset_iff {I J : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) :
     (monomialUpperSet I : Set (σ →₀ ℕ)) ⊆ (monomialUpperSet J : Set (σ →₀ ℕ)) ↔ I ≤ J := by
   refine ⟨fun hsub ↦ ?_, monomialUpperSet_subset_of_le⟩
   rw [hI.eq_span_monomial, Ideal.span_le]; rintro _ ⟨α, hα, rfl⟩; exact hsub hα
+
 variable (R) in
 /-- Monomial ideal `Ideal.span ((fun α ↦ monomial α 1) '' U)` associated to `U : UpperSet _`. -/
 noncomputable def idealOfUpperSet (U : UpperSet (σ →₀ ℕ)) : Ideal (MvPolynomial σ R) :=
   Ideal.span ((fun α : σ →₀ ℕ ↦ monomial α (1 : R)) '' (U : Set (σ →₀ ℕ)))
+
 variable (R) in
 /-- Definitional unfolding of `MvPolynomial.idealOfUpperSet`. -/
 lemma idealOfUpperSet_def (U : UpperSet (σ →₀ ℕ)) :
     idealOfUpperSet R U =
       Ideal.span ((fun α : σ →₀ ℕ ↦ monomial α (1 : R)) '' (U : Set (σ →₀ ℕ))) := rfl
+
 variable (R) in
 /-- For every exponent upper set `U`, `idealOfUpperSet R U` is a monomial ideal. -/
 theorem isMonomialIdeal_idealOfUpperSet (U : UpperSet (σ →₀ ℕ)) :
     IsMonomialIdeal (idealOfUpperSet R U) :=
   isMonomialIdeal_span_monomial_image (U : Set (σ →₀ ℕ))
+
 /-- `f ∈ idealOfUpperSet R U` iff every exponent in `f.support` belongs to `U`. -/
 @[grind =] theorem mem_idealOfUpperSet_iff {U : UpperSet (σ →₀ ℕ)} {f : MvPolynomial σ R} :
     f ∈ idealOfUpperSet R U ↔ ∀ β ∈ f.support, β ∈ U := by
   rw [idealOfUpperSet_def, mem_ideal_span_monomial_image]
   exact forall₂_congr fun β _ ↦
     ⟨fun ⟨α, hα, hαβ⟩ ↦ U.upper hαβ hα, fun hβ ↦ ⟨β, hβ, le_rfl⟩⟩
+
 /-- The monomial ideal associated to the empty upper set `⊤` is `⊥`. -/
 @[simp, grind =] theorem idealOfUpperSet_top :
     idealOfUpperSet R (⊤ : UpperSet (σ →₀ ℕ)) = ⊥ := by
   rw [idealOfUpperSet_def, UpperSet.coe_top, Set.image_empty, Ideal.span_empty]
+
 /-- The monomial ideal associated to the universal upper set `⊥` is `⊤`. -/
 @[simp, grind =] theorem idealOfUpperSet_bot :
     idealOfUpperSet R (⊥ : UpperSet (σ →₀ ℕ)) = ⊤ :=
   eq_top_iff.mpr fun _ _ ↦ mem_idealOfUpperSet_iff.mpr fun _ _ ↦ UpperSet.mem_bot
+
 /-- `idealOfUpperSet R` reverses the `UpperSet` order (preserving set inclusion). -/
 theorem idealOfUpperSet_anti :
     Antitone (idealOfUpperSet R : UpperSet (σ →₀ ℕ) → Ideal (MvPolynomial σ R)) :=
   fun _ _ hUV ↦ Ideal.span_mono (Set.image_mono hUV)
+
 /-- Every monomial ideal `I` satisfies `idealOfUpperSet R (monomialUpperSet I) = I`. -/
 @[grind =] theorem IsMonomialIdeal.idealOfUpperSet_monomialUpperSet
     {I : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) :
@@ -146,16 +165,19 @@ section Nontrivial
 variable [Nontrivial R]
 private lemma support_monomial_one (α : σ →₀ ℕ) : (monomial α (1 : R)).support = {α} := by
   classical rw [support_monomial, ite_eq_right one_ne_zero]
+
 private lemma monomial_one_mem_span_monomial_image_iff {S : Set (σ →₀ ℕ)} {β : σ →₀ ℕ} :
     monomial β (1 : R) ∈ Ideal.span ((fun α : σ →₀ ℕ ↦ monomial α (1 : R)) '' S) ↔
       ∃ α ∈ S, α ≤ β := by
   rw [mem_ideal_span_monomial_image, support_monomial_one]; simp
+
 /-- Over `[Nontrivial R]`, the exponent upper set of `idealOfUpperSet R U` is `U`. -/
 @[simp, grind =] theorem monomialUpperSet_idealOfUpperSet (U : UpperSet (σ →₀ ℕ)) :
     monomialUpperSet (idealOfUpperSet R U) = U := by
   refine UpperSet.ext (Set.ext fun α ↦ ?_)
   rw [SetLike.mem_coe, mem_monomialUpperSet_iff, mem_idealOfUpperSet_iff, support_monomial_one]
   simp
+
 /-- Over `[Nontrivial R]`, `idealOfUpperSet R U ≤ idealOfUpperSet R V ↔ V ≤ U`. -/
 @[simp, grind =] theorem idealOfUpperSet_le_idealOfUpperSet_iff {U V : UpperSet (σ →₀ ℕ)} :
     idealOfUpperSet R U ≤ idealOfUpperSet R V ↔ V ≤ U := by
@@ -163,6 +185,7 @@ private lemma monomial_one_mem_span_monomial_image_iff {S : Set (σ →₀ ℕ)}
   rw [← monomialUpperSet_idealOfUpperSet (R := R) U,
     ← monomialUpperSet_idealOfUpperSet (R := R) V]
   exact monomialUpperSet_anti h
+
 variable (σ R) in
 /-- Bundled order isomorphism between monomial ideals of `MvPolynomial σ R` (ordered by inclusion)
 and `(UpperSet (σ →₀ ℕ))ᵒᵈ` (which is `UpperSet (σ →₀ ℕ)` ordered by set inclusion) over any
@@ -175,6 +198,7 @@ noncomputable def monomialIdealOrderIso :
   left_inv I := Subtype.ext I.2.idealOfUpperSet_monomialUpperSet
   right_inv U := OrderDual.toDual.injective (monomialUpperSet_idealOfUpperSet (OrderDual.ofDual U))
   map_rel_iff' {I _} := I.2.monomialUpperSet_subset_iff
+
 variable (σ R) in
 /-- Definitional unfolding of `MvPolynomial.monomialIdealOrderIso`. -/
 lemma monomialIdealOrderIso_def :
@@ -186,10 +210,12 @@ lemma monomialIdealOrderIso_def :
         right_inv := fun U ↦
           OrderDual.toDual.injective (monomialUpperSet_idealOfUpperSet (OrderDual.ofDual U))
         map_rel_iff' := fun {I _} ↦ I.2.monomialUpperSet_subset_iff } := rfl
+
 /-- Forward evaluation formula for `MvPolynomial.monomialIdealOrderIso`. -/
 @[simp, grind =] lemma monomialIdealOrderIso_apply
     (I : {I : Ideal (MvPolynomial σ R) // IsMonomialIdeal I}) :
     monomialIdealOrderIso σ R I = OrderDual.toDual (monomialUpperSet I.1) := rfl
+
 /-- Inverse evaluation formula for `MvPolynomial.monomialIdealOrderIso`. -/
 @[simp, grind =] lemma monomialIdealOrderIso_symm_apply (U : (UpperSet (σ →₀ ℕ))ᵒᵈ) :
     (monomialIdealOrderIso σ R).symm U =
@@ -215,6 +241,7 @@ theorem span_monomial_image_mul_span_monomial_image (S T : Set (σ →₀ ℕ)) 
   · rintro ⟨_, ⟨α, hα, β, hβ, rfl⟩, rfl⟩
     exact ⟨monomial α 1, ⟨α, hα, rfl⟩, monomial β 1, ⟨β, hβ, rfl⟩,
       by rw [monomial_mul_monomial, mul_one]⟩
+
 /-- The product of two monomial ideals is a monomial ideal. -/
 theorem IsMonomialIdeal.mul {I J : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) (hJ : IsMonomialIdeal J) : IsMonomialIdeal (I * J) := by
@@ -222,12 +249,14 @@ theorem IsMonomialIdeal.mul {I J : Ideal (MvPolynomial σ R)}
   obtain ⟨T, rfl⟩ := isMonomialIdeal_iff_exists_span.mp hJ
   rw [span_monomial_image_mul_span_monomial_image]
   exact isMonomialIdeal_span_monomial_image _
+
 /-- Every natural power `I ^ n` of a monomial ideal `I` is a monomial ideal. -/
 theorem IsMonomialIdeal.pow {I : Ideal (MvPolynomial σ R)} (hI : IsMonomialIdeal I) (n : ℕ) :
     IsMonomialIdeal (I ^ n) := by
   induction n with
   | zero => rw [pow_zero, Ideal.one_eq_top]; exact isMonomialIdeal_top
   | succ _ ih => rw [pow_succ]; exact ih.mul hI
+
 /-- Over `[Nontrivial R]`, `δ ∈ monomialUpperSet (I * J)` for monomial ideals `I, J` holds iff
 there exist `α ∈ monomialUpperSet I` and `β ∈ monomialUpperSet J` with `α + β ≤ δ`. -/
 theorem IsMonomialIdeal.mem_monomialUpperSet_mul_iff [Nontrivial R]
@@ -242,6 +271,7 @@ theorem IsMonomialIdeal.mem_monomialUpperSet_mul_iff [Nontrivial R]
   simp only [Set.mem_image2, Set.mem_ofPred_eq, mem_monomialUpperSet_iff]
   exact ⟨fun ⟨_, ⟨α, hα, β, hβ, rfl⟩, hle⟩ ↦ ⟨α, hα, β, hβ, hle⟩,
     fun ⟨α, hα, β, hβ, hle⟩ ↦ ⟨α + β, ⟨α, hα, β, hβ, rfl⟩, hle⟩⟩
+
 /-- **Monomial colon formula.** For any monomial ideal `I` and exponent `γ : σ →₀ ℕ`,
 `I.colon {monomial γ 1}` equals the monomial ideal spanned by `{monomial (α - γ) 1 | α ∈ E(I)}`. -/
 theorem IsMonomialIdeal.colon_singleton_monomial {I : Ideal (MvPolynomial σ R)}
@@ -263,6 +293,7 @@ theorem IsMonomialIdeal.colon_singleton_monomial {I : Ideal (MvPolynomial σ R)}
     rw [SetLike.mem_coe, Submodule.mem_colon_singleton, smul_eq_mul, monomial_mul_monomial,
       one_mul]
     exact (monomialUpperSet I).upper (tsub_le_iff_right.mp le_rfl) hα
+
 /-- Dividing a monomial ideal by a single monic monomial yields a monomial ideal. -/
 theorem IsMonomialIdeal.isMonomialIdeal_colon_singleton_monomial {I : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) (γ : σ →₀ ℕ) :
@@ -270,6 +301,7 @@ theorem IsMonomialIdeal.isMonomialIdeal_colon_singleton_monomial {I : Ideal (MvP
   rw [hI.colon_singleton_monomial, ← Set.image_image (g := fun β ↦ monomial β (1 : R))
     (f := fun α ↦ α - γ)]
   exact isMonomialIdeal_span_monomial_image _
+
 /-- Dividing a monomial ideal by an ideal spanned by any set of monic monomials yields a monomial
 ideal. -/
 theorem IsMonomialIdeal.isMonomialIdeal_colon_span_monomial {I : Ideal (MvPolynomial σ R)}
@@ -291,21 +323,27 @@ variable {σ : Type*}
 /-- Coordinatewise exponent truncation `α.mapRange (fun n ↦ min n 1) (by simp)`. -/
 noncomputable def exponentRadical (α : σ →₀ ℕ) : σ →₀ ℕ :=
   α.mapRange (fun n ↦ min n 1) (by simp)
+
 /-- Definitional unfolding of `MvPolynomial.exponentRadical`. -/
 lemma exponentRadical_def (α : σ →₀ ℕ) :
     exponentRadical α = α.mapRange (fun n ↦ min n 1) (by simp) := rfl
+
 /-- Coordinatewise evaluation of `MvPolynomial.exponentRadical α` at `i : σ` is `min (α i) 1`. -/
 @[simp, grind =] lemma exponentRadical_apply (α : σ →₀ ℕ) (i : σ) :
     exponentRadical α i = min (α i) 1 := Finsupp.mapRange_apply
+
 /-- The exponent radical of `0 : σ →₀ ℕ` is `0`. -/
 @[simp, grind =] lemma exponentRadical_zero : exponentRadical (0 : σ →₀ ℕ) = 0 := by ext; simp
+
 /-- Taking `MvPolynomial.exponentRadical` preserves the support of an exponent tuple. -/
 @[simp, grind =] lemma support_exponentRadical (α : σ →₀ ℕ) :
     (exponentRadical α).support = α.support := by
   ext i; simp only [Finsupp.mem_support_iff, exponentRadical_apply]; omega
+
 /-- Every exponent dominates its coordinatewise truncation: `exponentRadical α ≤ α`. -/
 theorem exponentRadical_le (α : σ →₀ ℕ) : exponentRadical α ≤ α :=
   fun i ↦ min_le_left (α i) 1
+
 /-- `MvPolynomial.exponentRadical` is idempotent. -/
 @[simp, grind =] theorem exponentRadical_idem (α : σ →₀ ℕ) :
     exponentRadical (exponentRadical α) = exponentRadical α := by
@@ -329,6 +367,7 @@ theorem monomial_exponentRadical_eq_squarefreeMonomial (α : σ →₀ ℕ) :
     exact min_eq_right (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi))
   · rw [Finset.sum_eq_zero fun _ hj ↦ Finsupp.single_eq_of_ne (fun hji : i = _ ↦ hi (hji ▸ hj))]
     simp [Finsupp.notMem_support_iff.mp hi]
+
 private lemma isSquarefreeMonomialIdeal_span_exponentRadical (S : Set (σ →₀ ℕ)) :
     IsSquarefreeMonomialIdeal
       (Ideal.span ((fun α : σ →₀ ℕ ↦ monomial (exponentRadical α) (1 : R)) '' S)) := by
@@ -372,10 +411,12 @@ theorem IsMonomialIdeal.radical_eq_span_exponentRadical {I : Ideal (MvPolynomial
   refine Ideal.mem_radical_iff.mpr ⟨m, ?_⟩
   change monomial (exponentRadical α) (1 : R) ^ m ∈ I
   exact hpow ▸ (monomialUpperSet I).upper hle hα
+
 /-- Over `[CommRing R] [IsReduced R]`, `I.radical` of a monomial ideal is squarefree monomial. -/
 theorem IsMonomialIdeal.isSquarefreeMonomialIdeal_radical {I : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) : IsSquarefreeMonomialIdeal I.radical :=
   hI.radical_eq_span_exponentRadical ▸ isSquarefreeMonomialIdeal_span_exponentRadical _
+
 /-- Over `[CommRing R] [IsReduced R]`, `I.radical` of a monomial ideal is a monomial ideal. -/
 theorem IsMonomialIdeal.isMonomialIdeal_radical {I : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) : IsMonomialIdeal I.radical :=
@@ -389,9 +430,11 @@ variable {σ R : Type*} [CommSemiring R]
 of `I : Ideal (MvPolynomial σ R)`. -/
 def minimalMonomialExponents (I : Ideal (MvPolynomial σ R)) : Set (σ →₀ ℕ) :=
   {α : σ →₀ ℕ | Minimal (· ∈ monomialUpperSet I) α}
+
 /-- Definitional unfolding of `MvPolynomial.minimalMonomialExponents`. -/
 lemma minimalMonomialExponents_def (I : Ideal (MvPolynomial σ R)) :
     minimalMonomialExponents I = {α : σ →₀ ℕ | Minimal (· ∈ monomialUpperSet I) α} := rfl
+
 /-- Membership characterization of `MvPolynomial.minimalMonomialExponents I`:
 `α ∈ minimalMonomialExponents I ↔ Minimal (· ∈ monomialUpperSet I) α`. -/
 @[simp, grind =]
@@ -437,14 +480,17 @@ theorem finite_minimalMonomialExponents (I : Ideal (MvPolynomial σ R)) :
 /-- Bundled `Finset` of minimal monomial exponents of `I` when `[Finite σ]`. -/
 noncomputable def minimalMonomialFinset (I : Ideal (MvPolynomial σ R)) : Finset (σ →₀ ℕ) :=
   (finite_minimalMonomialExponents I).toFinset
+
 /-- Definitional unfolding of `MvPolynomial.minimalMonomialFinset`. -/
 lemma minimalMonomialFinset_def (I : Ideal (MvPolynomial σ R)) :
     minimalMonomialFinset I = (finite_minimalMonomialExponents I).toFinset := rfl
+
 /-- Coercion of `MvPolynomial.minimalMonomialFinset I` to `Set (σ →₀ ℕ)` is
 `minimalMonomialExponents I`. -/
 @[simp] lemma coe_minimalMonomialFinset (I : Ideal (MvPolynomial σ R)) :
     (minimalMonomialFinset I : Set (σ →₀ ℕ)) = minimalMonomialExponents I :=
   Set.Finite.coe_toFinset _
+
 /-- Membership characterization of `MvPolynomial.minimalMonomialFinset I`. -/
 @[simp, grind =] lemma mem_minimalMonomialFinset_iff {I : Ideal (MvPolynomial σ R)} {α : σ →₀ ℕ} :
     α ∈ minimalMonomialFinset I ↔ α ∈ minimalMonomialExponents I :=
@@ -511,12 +557,15 @@ variable (R : Type*) [CommSemiring R]
 /-- Pure variable-power ideal `Ideal.span ((fun i ↦ X i ^ a i) '' a.support)` of `a : σ →₀ ℕ`. -/
 noncomputable def purePowerIdeal (a : σ →₀ ℕ) : Ideal (MvPolynomial σ R) :=
   Ideal.span ((fun i : σ ↦ X i ^ a i) '' (a.support : Set σ))
+
 /-- Definitional unfolding of `MvPolynomial.purePowerIdeal`. -/
 lemma purePowerIdeal_def (a : σ →₀ ℕ) :
     purePowerIdeal R a = Ideal.span ((fun i : σ ↦ X i ^ a i) '' (a.support : Set σ)) := rfl
+
 /-- The pure variable-power ideal of the zero exponent tuple `0 : σ →₀ ℕ` is `⊥`. -/
 @[simp, grind =] lemma purePowerIdeal_zero : purePowerIdeal R (0 : σ →₀ ℕ) = ⊥ := by
   rw [purePowerIdeal_def, Finsupp.support_zero, Finset.coe_empty, Set.image_empty, Ideal.span_empty]
+
 private lemma purePowerIdeal_eq_span_monomial (a : σ →₀ ℕ) :
     purePowerIdeal R a =
       Ideal.span ((fun α : σ →₀ ℕ ↦ monomial α (1 : R)) ''
@@ -549,6 +598,7 @@ variable [Nontrivial R]
 @[grind =] theorem mem_monomialUpperSet_purePowerIdeal_iff {a β : σ →₀ ℕ} :
     β ∈ monomialUpperSet (purePowerIdeal R a) ↔ ∃ i ∈ a.support, a i ≤ β i :=
   monomial_one_mem_purePowerIdeal_iff
+
 variable (R) in
 /-- Over `[Nontrivial R]`, every pure variable-power ideal `purePowerIdeal R a` is proper. -/
 theorem purePowerIdeal_ne_top (a : σ →₀ ℕ) : purePowerIdeal R a ≠ ⊤ := fun htop ↦ by
@@ -590,8 +640,10 @@ private lemma monomial_one_eq_finset_inf_purePowerIdeal (α : σ →₀ ℕ) :
   · obtain ⟨j, hj, hle⟩ := hf i hi m hm
     rw [Finsupp.support_single i (Finsupp.mem_support_iff.mp hi), Finset.mem_singleton] at hj
     subst hj; rwa [Finsupp.single_eq_same] at hle
+
 private noncomputable def minNonzeroFinsupp (a b : σ →₀ ℕ) : σ →₀ ℕ :=
   Finsupp.zipWith (fun x y ↦ if x = 0 then y else if y = 0 then x else min x y) (by simp) a b
+
 private lemma purePowerIdeal_sup (a b : σ →₀ ℕ) :
     purePowerIdeal R a ⊔ purePowerIdeal R b = purePowerIdeal R (minNonzeroFinsupp a b) := by
   have hc_iff (i : σ) (n : ℕ) :
@@ -610,6 +662,7 @@ private lemma purePowerIdeal_sup (a b : σ →₀ ℕ) :
     rcases (hc_iff i (m i)).mp hi with ⟨hia, hle⟩ | ⟨hib, hle⟩
     · exact ⟨Finsupp.single i (a i), Or.inl ⟨i, hia, rfl⟩, Finsupp.single_le_iff.mpr hle⟩
     · exact ⟨Finsupp.single i (b i), Or.inr ⟨i, hib, rfl⟩, Finsupp.single_le_iff.mpr hle⟩
+
 private lemma IsMonomialIdeal.sup_inf_left {I J K : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) (hJ : IsMonomialIdeal J) (hK : IsMonomialIdeal K) :
     I ⊔ (J ⊓ K) = (I ⊔ J) ⊓ (I ⊔ K) := by
@@ -618,6 +671,7 @@ private lemma IsMonomialIdeal.sup_inf_left {I J K : Ideal (MvPolynomial σ R)}
   refine ((hI.sup (hJ.inf hK)).ext_iff ((hI.sup hJ).inf (hI.sup hK))).mpr fun m ↦ ?_
   rw [hI.monomial_mem_sup_iff (hJ.inf hK), Submodule.mem_inf, Submodule.mem_inf,
     hI.monomial_mem_sup_iff hJ, hI.monomial_mem_sup_iff hK, or_and_left]
+
 private lemma IsMonomialIdeal.sup_finsetInf {ι : Type*} {I : Ideal (MvPolynomial σ R)}
     (hI : IsMonomialIdeal I) {s : Finset ι} (hs : s.Nonempty)
     (f : ι → Ideal (MvPolynomial σ R)) (hf : ∀ i ∈ s, IsMonomialIdeal (f i)) :
@@ -632,6 +686,7 @@ private lemma IsMonomialIdeal.sup_finsetInf {ι : Type*} {I : Ideal (MvPolynomia
       Finset.inf_eq_iInf s' f ▸ isMonomialIdeal_iInf fun i ↦ isMonomialIdeal_iInf (hs'_mon i)
     rw [Finset.inf_cons, Finset.inf_cons,
       hI.sup_inf_left (hf a (Finset.mem_cons_self a s')) hinf_mon, ih hs'_mon]
+
 variable (R) in
 /-- For any finite set `G : Finset (σ →₀ ℕ)` with `0 ∉ G`, the monomial ideal spanned by
 `{monomial α 1 | α ∈ G}` is a finite `Finset.inf` of pure variable-power ideals. -/
@@ -679,6 +734,7 @@ theorem IsMonomialIdeal.exists_finset_inf_purePowerIdeal [Finite σ]
   obtain ⟨s, hs⟩ := exists_finset_inf_purePowerIdeal_of_finset R h0
   rw [← hI.eq_span_minimalMonomialFinset] at hs
   exact ⟨s, Finset.nonempty_iff_ne_empty.mpr fun hsemp ↦ hne (by simpa [hsemp] using hs), hs⟩
+
 private lemma coeff_filter_sum [DecidableEq σ]
     (f : MvPolynomial σ R) (S : Finset σ) (u m : σ →₀ ℕ) :
     (∑ d ∈ f.support with d.filter (· ∈ S) = u, monomial d (f.coeff d)).coeff m =
@@ -832,6 +888,7 @@ theorem isPPrimary_purePowerIdeal (a : σ →₀ ℕ) :
 /-- Over `[CommRing R] [IsDomain R]`, `purePowerIdeal R a` is primary. -/
 theorem isPrimary_purePowerIdeal (a : σ →₀ ℕ) : (purePowerIdeal R a).IsPrimary :=
   (isPPrimary_purePowerIdeal R a).isPrimary
+
 variable {R} in
 /-- Over `[CommRing R] [IsDomain R] [Finite σ]`, every proper monomial ideal `I ≠ ⊤` admits a
 nonempty finite primary decomposition into pure variable-power primary ideals. -/
@@ -851,24 +908,30 @@ section Witnesses
 /-- Proper monomial ideal `(X 0 ^ 2, X 0 * X 1, X 1 ^ 3)` in `MvPolynomial (Fin 2) ℤ`. -/
 noncomputable def monomialWitnessIdeal : Ideal (MvPolynomial (Fin 2) ℤ) :=
   Ideal.span {X 0 ^ 2, X 0 * X 1, X 1 ^ 3}
+
 /-- Definitional unfolding of `MvPolynomial.monomialWitnessIdeal`. -/
 lemma monomialWitnessIdeal_def :
     monomialWitnessIdeal =
       Ideal.span ({X (0 : Fin 2) ^ 2, X 0 * X 1, X 1 ^ 3} : Set (MvPolynomial (Fin 2) ℤ)) := rfl
+
 /-- First pure variable-power component `(X 0 ^ 2, X 1)` of `monomialWitnessIdeal`. -/
 noncomputable def monomialWitnessPure₁ : Ideal (MvPolynomial (Fin 2) ℤ) :=
   purePowerIdeal ℤ (Finsupp.single (0 : Fin 2) 2 + Finsupp.single (1 : Fin 2) 1)
+
 /-- Definitional unfolding of `MvPolynomial.monomialWitnessPure₁`. -/
 lemma monomialWitnessPure₁_def :
     monomialWitnessPure₁ =
       purePowerIdeal ℤ (Finsupp.single (0 : Fin 2) 2 + Finsupp.single (1 : Fin 2) 1) := rfl
+
 /-- Second pure variable-power component `(X 0, X 1 ^ 3)` of `monomialWitnessIdeal`. -/
 noncomputable def monomialWitnessPure₂ : Ideal (MvPolynomial (Fin 2) ℤ) :=
   purePowerIdeal ℤ (Finsupp.single (0 : Fin 2) 1 + Finsupp.single (1 : Fin 2) 3)
+
 /-- Definitional unfolding of `MvPolynomial.monomialWitnessPure₂`. -/
 lemma monomialWitnessPure₂_def :
     monomialWitnessPure₂ =
       purePowerIdeal ℤ (Finsupp.single (0 : Fin 2) 1 + Finsupp.single (1 : Fin 2) 3) := rfl
+
 private lemma monomialWitnessIdeal_eq_span_monomial :
     monomialWitnessIdeal =
       Ideal.span ((fun α : Fin 2 →₀ ℕ ↦ monomial α (1 : ℤ)) ''
@@ -883,9 +946,11 @@ private lemma monomialWitnessIdeal_eq_span_monomial :
     h2.elim (fun hp ↦ hp ▸ ⟨_, Or.inr (Or.inl rfl), rfl⟩)
       (fun hp ↦ hp ▸ ⟨_, Or.inr (Or.inr rfl), rfl⟩),
     by rintro ⟨_, (rfl | rfl | rfl), rfl⟩ <;> simp⟩
+
 /-- `monomialWitnessIdeal` is a monomial ideal in `MvPolynomial (Fin 2) ℤ`. -/
 theorem isMonomialIdeal_monomialWitnessIdeal : IsMonomialIdeal monomialWitnessIdeal :=
   monomialWitnessIdeal_eq_span_monomial ▸ isMonomialIdeal_span_monomial_image _
+
 private lemma mem_monomialUpperSet_monomialWitnessIdeal_iff {m : Fin 2 →₀ ℕ} :
     m ∈ monomialUpperSet monomialWitnessIdeal ↔
       2 ≤ m 0 ∨ (1 ≤ m 0 ∧ 1 ≤ m 1) ∨ 3 ≤ m 1 := by
@@ -895,6 +960,7 @@ private lemma mem_monomialUpperSet_monomialWitnessIdeal_iff {m : Fin 2 →₀ �
     Finsupp.single_le_iff]
   exact or_congr_right (or_congr_left ⟨fun h ↦ ⟨by simpa using h 0, by simpa using h 1⟩,
     fun ⟨h0, h1⟩ i ↦ by fin_cases i <;> simpa⟩)
+
 private lemma mem_monomialUpperSet_monomialWitnessPure₁_iff {m : Fin 2 →₀ ℕ} :
     m ∈ monomialUpperSet monomialWitnessPure₁ ↔ 2 ≤ m 0 ∨ 1 ≤ m 1 := by
   rw [monomialWitnessPure₁_def, mem_monomialUpperSet_purePowerIdeal_iff]
@@ -903,6 +969,7 @@ private lemma mem_monomialUpperSet_monomialWitnessPure₁_iff {m : Fin 2 →₀ 
             · exact Or.inr (by simpa using hle),
     fun h ↦ h.elim (fun h0 ↦ ⟨0, by simp, by simpa using h0⟩)
       (fun h1 ↦ ⟨1, by simp, by simpa using h1⟩)⟩
+
 private lemma mem_monomialUpperSet_monomialWitnessPure₂_iff {m : Fin 2 →₀ ℕ} :
     m ∈ monomialUpperSet monomialWitnessPure₂ ↔ 1 ≤ m 0 ∨ 3 ≤ m 1 := by
   rw [monomialWitnessPure₂_def, mem_monomialUpperSet_purePowerIdeal_iff]
@@ -929,18 +996,21 @@ theorem monomialWitnessIdeal_eq_inf :
     UpperSet.mem_sup_iff, mem_monomialUpperSet_monomialWitnessIdeal_iff,
     mem_monomialUpperSet_monomialWitnessPure₁_iff, mem_monomialUpperSet_monomialWitnessPure₂_iff]
   omega
+
 /-- First incomparability witness: `¬ monomialWitnessPure₁ ≤ monomialWitnessPure₂`. -/
 theorem monomialWitnessPure₁_not_le_monomialWitnessPure₂ :
     ¬ monomialWitnessPure₁ ≤ monomialWitnessPure₂ := fun hle ↦ by
   have hm₂ : Finsupp.single (1 : Fin 2) 1 ∈ monomialUpperSet monomialWitnessPure₂ :=
     hle (mem_monomialUpperSet_monomialWitnessPure₁_iff.mpr (Or.inr (by simp)))
   rw [mem_monomialUpperSet_monomialWitnessPure₂_iff] at hm₂; simp at hm₂
+
 /-- Second incomparability witness: `¬ monomialWitnessPure₂ ≤ monomialWitnessPure₁`. -/
 theorem monomialWitnessPure₂_not_le_monomialWitnessPure₁ :
     ¬ monomialWitnessPure₂ ≤ monomialWitnessPure₁ := fun hle ↦ by
   have hm₁ : Finsupp.single (0 : Fin 2) 1 ∈ monomialUpperSet monomialWitnessPure₁ :=
     hle (mem_monomialUpperSet_monomialWitnessPure₂_iff.mpr (Or.inl (by simp)))
   rw [mem_monomialUpperSet_monomialWitnessPure₁_iff] at hm₁; simp at hm₁
+
 /-- `monomialWitnessIdeal` is not equal to any single `purePowerIdeal ℤ a`. -/
 theorem not_exists_eq_purePowerIdeal_monomialWitnessIdeal :
     ¬ ∃ a : Fin 2 →₀ ℕ, monomialWitnessIdeal = purePowerIdeal ℤ a := by
@@ -952,6 +1022,7 @@ theorem not_exists_eq_purePowerIdeal_monomialWitnessIdeal :
   rcases IsMonomialIdeal.eq_or_eq_of_purePowerIdeal_eq_inf hmon₁ hmon₂ heq with h1 | h2
   · exact monomialWitnessPure₁_not_le_monomialWitnessPure₂ (h1 ▸ heq.trans_le inf_le_right)
   · exact monomialWitnessPure₂_not_le_monomialWitnessPure₁ (h2 ▸ heq.trans_le inf_le_left)
+
 /-- `monomialWitnessIdeal.radical = coordVarIdeal ℤ Set.univ = (X 0, X 1)`. -/
 theorem radical_monomialWitnessIdeal :
     monomialWitnessIdeal.radical = coordVarIdeal ℤ (Set.univ : Set (Fin 2)) := by
@@ -962,6 +1033,7 @@ theorem radical_monomialWitnessIdeal :
   rw [monomialWitnessIdeal_eq_inf, Ideal.radical_inf, monomialWitnessPure₁_def,
     monomialWitnessPure₂_def, radical_purePowerIdeal, radical_purePowerIdeal, hsupp₁, hsupp₂,
     Finset.coe_univ, inf_idem]
+
 /-- Non-vacuity and separation witness: in `MvPolynomial (Fin 2) ℤ`, there exists a proper nonzero
 monomial ideal not equal to any single `purePowerIdeal ℤ a`. -/
 theorem exists_proper_isMonomialIdeal_not_eq_purePowerIdeal :

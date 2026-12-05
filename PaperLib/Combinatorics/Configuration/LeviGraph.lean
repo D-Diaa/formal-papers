@@ -80,6 +80,7 @@ private lemma not_adj_of_four_le_egirth (hg : 4 ≤ G.egirth) {a b c : V}
     ⟨by simp [w, Walk.isPath_def, hab.ne', hbc.ne, hca.ne], by simp [w]⟩
   exact absurd (Nat.cast_le.mp ((hg.trans hw.egirth_le_length : ((4 : ℕ) : ℕ∞) ≤ (3 : ℕ))))
     (by decide)
+
 private lemma not_four_cycle_of_five_le_egirth (hg : 5 ≤ G.egirth) {a b c d : V}
     (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d) (hda : G.Adj d a)
     (hac : a ≠ c) (hbd : b ≠ d) : False := by
@@ -88,6 +89,7 @@ private lemma not_four_cycle_of_five_le_egirth (hg : 5 ≤ G.egirth) {a b c d : 
     ⟨by simp [w, Walk.isPath_def, hab.ne', hbc.ne, hcd.ne, hda.ne, hac.symm, hbd], by simp [w]⟩
   exact absurd (Nat.cast_le.mp ((hg.trans hw.egirth_le_length : ((5 : ℕ) : ℕ∞) ≤ (4 : ℕ))))
     (by decide)
+
 private lemma not_five_cycle_of_six_le_egirth (hg : 6 ≤ G.egirth) {a b c d e : V}
     (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d) (hde : G.Adj d e) (hea : G.Adj e a)
     (hac : a ≠ c) (had : a ≠ d) (hbd : b ≠ d) (hbe : b ≠ e) (hce : c ≠ e) : False := by
@@ -103,12 +105,15 @@ section Layers
 variable [DecidableEq V] [G.LocallyFinite]
 private def mooreFirstLayer (G : SimpleGraph V) [G.LocallyFinite] (u v : V) : Finset V :=
   (G.neighborFinset u).erase v
+
 private def mooreSecondLayer (G : SimpleGraph V) [G.LocallyFinite] (u v : V) : Finset V :=
   (mooreFirstLayer G u v).biUnion fun x ↦ (G.neighborFinset x).erase u
+
 private lemma card_mooreFirstLayer {k : ℕ} (hreg : G.IsRegularOfDegree k)
     {u v : V} (huv : G.Adj u v) : #(mooreFirstLayer G u v) = k - 1 := by
   rw [mooreFirstLayer, Finset.card_erase_of_mem (G.mem_neighborFinset u v |>.mpr huv),
     G.card_neighborFinset_eq_degree u, hreg u]
+
 private lemma card_mooreSecondLayer {k : ℕ} (hreg : G.IsRegularOfDegree k) (hg : 5 ≤ G.egirth)
     {u v : V} (huv : G.Adj u v) : #(mooreSecondLayer G u v) = (k - 1) * (k - 1) := by
   rw [mooreSecondLayer, Finset.card_biUnion]
@@ -124,17 +129,20 @@ private lemma card_mooreSecondLayer {k : ℕ} (hreg : G.IsRegularOfDegree k) (hg
       (G.mem_neighborFinset x₂ z |>.mp (Finset.mem_erase.mp hz₂).2).symm
       (G.mem_neighborFinset u x₂ |>.mp (Finset.mem_of_mem_erase hx₂)).symm
       (Finset.mem_erase.mp hz₁).1.symm hne
+
 private lemma disjoint_pair_mooreFirstLayer (u v : V) :
     Disjoint ({u, v} : Finset V) (mooreFirstLayer G u v) :=
   Finset.disjoint_left.mpr fun w hw hmem ↦ by
   rcases Finset.mem_insert.mp hw with rfl | hwv
   · exact G.notMem_neighborFinset_self w (Finset.mem_of_mem_erase hmem)
   · rw [Finset.mem_singleton.mp hwv] at hmem; exact (Finset.mem_erase.mp hmem).1 rfl
+
 private lemma disjoint_mooreFirstLayer_swap (hg : 4 ≤ G.egirth) {u v : V} (huv : G.Adj u v) :
     Disjoint (mooreFirstLayer G u v) (mooreFirstLayer G v u) :=
   Finset.disjoint_left.mpr fun _ hw₁ hw₂ ↦ not_adj_of_four_le_egirth hg huv
     (G.mem_neighborFinset v _ |>.mp (Finset.mem_of_mem_erase hw₂))
     (G.mem_neighborFinset u _ |>.mp (Finset.mem_of_mem_erase hw₁)).symm
+
 private lemma disjoint_pair_mooreSecondLayer (hg : 4 ≤ G.egirth) {u v : V} (huv : G.Adj u v) :
     Disjoint ({u, v} : Finset V) (mooreSecondLayer G u v) :=
   Finset.disjoint_left.mpr fun w hw hmem ↦ by
@@ -144,6 +152,7 @@ private lemma disjoint_pair_mooreSecondLayer (hg : 4 ≤ G.egirth) {u v : V} (hu
   rcases Finset.mem_insert.mp hw with rfl | hwv
   · exact (Finset.mem_erase.mp hwx).1 rfl
   · rw [Finset.mem_singleton.mp hwv] at hxw; exact not_adj_of_four_le_egirth hg hux hxw huv.symm
+
 private lemma disjoint_mooreFirstLayer_mooreSecondLayer (hg : 4 ≤ G.egirth) (u v : V) :
     Disjoint (mooreFirstLayer G u v) (mooreSecondLayer G u v) :=
   Finset.disjoint_left.mpr fun x' hx' hmem ↦ by
@@ -152,6 +161,7 @@ private lemma disjoint_mooreFirstLayer_mooreSecondLayer (hg : 4 ≤ G.egirth) (u
     (G.mem_neighborFinset u x |>.mp (Finset.mem_of_mem_erase hx))
     (G.mem_neighborFinset x x' |>.mp (Finset.mem_erase.mp hx'x).2)
     (G.mem_neighborFinset u x' |>.mp (Finset.mem_of_mem_erase hx')).symm
+
 private lemma disjoint_mooreFirstLayer_swap_mooreSecondLayer (hg : 5 ≤ G.egirth)
     {u v : V} (huv : G.Adj u v) : Disjoint (mooreFirstLayer G v u) (mooreSecondLayer G u v) :=
   Finset.disjoint_left.mpr fun y hy hmem ↦ by
@@ -161,6 +171,7 @@ private lemma disjoint_mooreFirstLayer_swap_mooreSecondLayer (hg : 5 ≤ G.egirt
     (G.mem_neighborFinset x y |>.mp (Finset.mem_erase.mp hyx).2)
     (G.mem_neighborFinset v y |>.mp (Finset.mem_erase.mp hy).2).symm huv.symm
     (Finset.mem_erase.mp hy).1.symm (Finset.mem_erase.mp hx).1
+
 private lemma disjoint_mooreSecondLayer_swap (hg : 6 ≤ G.egirth) {u v : V} (huv : G.Adj u v) :
     Disjoint (mooreSecondLayer G u v) (mooreSecondLayer G v u) := by
   have hd1 := disjoint_mooreFirstLayer_swap (le_trans (by decide) hg) huv
@@ -263,17 +274,21 @@ lemma leviGraph_def :
       | Sum.inl p, Sum.inr l => p ∈ l
       | Sum.inr l, Sum.inl p => p ∈ l
       | _, _ => False := rfl
+
 /-- A point vertex `Sum.inl p` is adjacent to a line vertex `Sum.inr l` in `leviGraph P L` iff
 `p ∈ l`. -/
 @[simp, grind =] lemma leviGraph_adj_inl_inr {p : P} {l : L} :
     (leviGraph P L).Adj (Sum.inl p) (Sum.inr l) ↔ p ∈ l := Iff.rfl
+
 /-- A line vertex `Sum.inr l` is adjacent to a point vertex `Sum.inl p` in `leviGraph P L` iff
 `p ∈ l`. -/
 @[simp, grind =] lemma leviGraph_adj_inr_inl {l : L} {p : P} :
     (leviGraph P L).Adj (Sum.inr l) (Sum.inl p) ↔ p ∈ l := Iff.rfl
+
 /-- No two point vertices are adjacent in `Configuration.leviGraph P L`. -/
 @[simp] lemma not_leviGraph_adj_inl_inl {p₁ p₂ : P} :
     ¬ (leviGraph P L).Adj (Sum.inl p₁) (Sum.inl p₂) := id
+
 /-- No two line vertices are adjacent in `Configuration.leviGraph P L`. -/
 @[simp] lemma not_leviGraph_adj_inr_inr {l₁ l₂ : L} :
     ¬ (leviGraph P L).Adj (Sum.inr l₁) (Sum.inr l₂) := id
@@ -305,9 +320,11 @@ variable (P L) in
 /-- Definitional unfolding of `Configuration.leviGraphColoring P L`. -/
 lemma leviGraphColoring_def :
     (leviGraphColoring P L : P ⊕ L → Bool) = Sum.elim (fun _ ↦ false) (fun _ ↦ true) := rfl
+
 /-- `Configuration.leviGraphColoring` assigns `false` to every point vertex `Sum.inl p`. -/
 @[simp, grind =] lemma leviGraphColoring_apply_inl (p : P) :
     leviGraphColoring P L (Sum.inl p) = false := rfl
+
 /-- `Configuration.leviGraphColoring` assigns `true` to every line vertex `Sum.inr l`. -/
 @[simp, grind =] lemma leviGraphColoring_apply_inr (l : L) :
     leviGraphColoring P L (Sum.inr l) = true := rfl
@@ -332,20 +349,25 @@ def Iso.leviGraphIso (e : Iso P₁ L₁ P₂ L₂) : leviGraph P₁ L₁ ≃g le
 /-- Definitional unfolding of the underlying equivalence of `Configuration.Iso.leviGraphIso`. -/
 lemma Iso.leviGraphIso_def (e : Iso P₁ L₁ P₂ L₂) :
     e.leviGraphIso.toEquiv = Equiv.sumCongr e.pointEquiv e.lineEquiv := rfl
+
 /-- Action of `e.leviGraphIso` on a point vertex `Sum.inl p`. -/
 @[simp, grind =] lemma Iso.leviGraphIso_apply_inl (e : Iso P₁ L₁ P₂ L₂) (p : P₁) :
     e.leviGraphIso (Sum.inl p) = Sum.inl (e.pointEquiv p) := rfl
+
 /-- Action of `e.leviGraphIso` on a line vertex `Sum.inr l`. -/
 @[simp, grind =] lemma Iso.leviGraphIso_apply_inr (e : Iso P₁ L₁ P₂ L₂) (l : L₁) :
     e.leviGraphIso (Sum.inr l) = Sum.inr (e.lineEquiv l) := rfl
+
 /-- `Configuration.Iso.leviGraphIso` commutes with inversion. -/
 @[simp, grind =] lemma Iso.leviGraphIso_symm (e : Iso P₁ L₁ P₂ L₂) :
     e.leviGraphIso.symm = e.symm.leviGraphIso := by ext x; cases x <;> rfl
+
 variable (P₁ L₁) in
 /-- `Configuration.Iso.leviGraphIso` sends the identity incidence isomorphism to
 `SimpleGraph.Iso.refl`. -/
 @[simp, grind =] lemma Iso.leviGraphIso_refl :
     (Iso.refl P₁ L₁).leviGraphIso = SimpleGraph.Iso.refl := by ext x; cases x <;> rfl
+
 /-- `Configuration.Iso.leviGraphIso` preserves composition of incidence isomorphisms. -/
 @[simp, grind =] lemma Iso.leviGraphIso_trans
     (e₁ : Iso P₁ L₁ P₂ L₂) (e₂ : Iso P₂ L₂ P₃ L₃) :
@@ -364,15 +386,19 @@ variable (P₁ L₁) in
 lemma leviGraphDualIso_def :
     (leviGraphDualIso P₁ L₁).toEquiv =
       (Equiv.sumComm P₁ L₁).trans (Equiv.sumCongr Dual.toDual Dual.toDual) := rfl
+
 /-- Action of `Configuration.leviGraphDualIso` on a point vertex `Sum.inl p`. -/
 @[simp, grind =] lemma leviGraphDualIso_apply_inl (p : P₁) :
     leviGraphDualIso P₁ L₁ (Sum.inl p) = Sum.inr (Dual.toDual p) := rfl
+
 /-- Action of `Configuration.leviGraphDualIso` on a line vertex `Sum.inr l`. -/
 @[simp, grind =] lemma leviGraphDualIso_apply_inr (l : L₁) :
     leviGraphDualIso P₁ L₁ (Sum.inr l) = Sum.inl (Dual.toDual l) := rfl
+
 /-- Action of `(Configuration.leviGraphDualIso P₁ L₁).symm` on a dual line vertex `Sum.inl l`. -/
 @[simp, grind =] lemma leviGraphDualIso_symm_apply_inl (l : Dual L₁) :
     (leviGraphDualIso P₁ L₁).symm (Sum.inl l) = Sum.inr (Dual.ofDual l) := rfl
+
 /-- Action of `(Configuration.leviGraphDualIso P₁ L₁).symm` on a dual point vertex `Sum.inr p`. -/
 @[simp, grind =] lemma leviGraphDualIso_symm_apply_inr (p : Dual P₁) :
     (leviGraphDualIso P₁ L₁).symm (Sum.inr p) = Sum.inl (Dual.ofDual p) := rfl
@@ -397,10 +423,12 @@ lemma leviGraphNeighborInlEquiv_def (p : P) :
     ((leviGraphNeighborInlEquiv (P := P) (L := L) p).symm :
       {l : L // p ∈ l} → (leviGraph P L).neighborSet (Sum.inl p)) =
       fun l ↦ ⟨Sum.inr l.1, l.2⟩ := rfl
+
 /-- Underlying line of `leviGraphNeighborInlEquiv p ⟨Sum.inr l, h⟩`. -/
 @[simp, grind =] lemma coe_leviGraphNeighborInlEquiv_inr (p : P) (l : L)
     (h : (leviGraph P L).Adj (Sum.inl p) (Sum.inr l)) :
     (leviGraphNeighborInlEquiv p ⟨Sum.inr l, h⟩ : L) = l := rfl
+
 /-- Underlying vertex of `(leviGraphNeighborInlEquiv p).symm l`. -/
 @[simp, grind =] lemma coe_leviGraphNeighborInlEquiv_symm (p : P) (l : {l : L // p ∈ l}) :
     ((leviGraphNeighborInlEquiv p).symm l : P ⊕ L) = Sum.inr l.1 := rfl
@@ -419,10 +447,12 @@ lemma leviGraphNeighborInrEquiv_def (l : L) :
     ((leviGraphNeighborInrEquiv (P := P) (L := L) l).symm :
       {p : P // p ∈ l} → (leviGraph P L).neighborSet (Sum.inr l)) =
       fun p ↦ ⟨Sum.inl p.1, p.2⟩ := rfl
+
 /-- Underlying point of `leviGraphNeighborInrEquiv l ⟨Sum.inl p, h⟩`. -/
 @[simp, grind =] lemma coe_leviGraphNeighborInrEquiv_inl (l : L) (p : P)
     (h : (leviGraph P L).Adj (Sum.inr l) (Sum.inl p)) :
     (leviGraphNeighborInrEquiv l ⟨Sum.inl p, h⟩ : P) = p := rfl
+
 /-- Underlying vertex of `(leviGraphNeighborInrEquiv l).symm p`. -/
 @[simp, grind =] lemma coe_leviGraphNeighborInrEquiv_symm (l : L) (p : {p : P // p ∈ l}) :
     ((leviGraphNeighborInrEquiv l).symm p : P ⊕ L) = Sum.inl p.1 := rfl
@@ -431,15 +461,18 @@ lemma leviGraphNeighborInrEquiv_def (l : L) :
 @[grind =] theorem natCard_neighborSet_leviGraph_inl (p : P) :
     Nat.card ((leviGraph P L).neighborSet (Sum.inl p)) = lineCount L p :=
   Nat.card_congr (leviGraphNeighborInlEquiv p)
+
 /-- The `Nat.card` of the neighbor set of `Sum.inr l` in `leviGraph P L` equals `pointCount P l`. -/
 @[grind =] theorem natCard_neighborSet_leviGraph_inr (l : L) :
     Nat.card ((leviGraph P L).neighborSet (Sum.inr l)) = pointCount P l :=
   Nat.card_congr (leviGraphNeighborInrEquiv l)
+
 /-- The `ENat.card` of the neighbor set of `Sum.inl p` in `leviGraph P L` equals
 `ENat.card {l : L // p ∈ l}`. -/
 @[grind =] theorem enatCard_neighborSet_leviGraph_inl (p : P) :
     ENat.card ((leviGraph P L).neighborSet (Sum.inl p)) = ENat.card {l : L // p ∈ l} :=
   ENat.card_congr (leviGraphNeighborInlEquiv p)
+
 /-- The `ENat.card` of the neighbor set of `Sum.inr l` in `leviGraph P L` equals
 `ENat.card {p : P // p ∈ l}`. -/
 @[grind =] theorem enatCard_neighborSet_leviGraph_inr (l : L) :
@@ -495,18 +528,22 @@ variable {P L : Type*} [Membership P L]
 theorem even_length_walk_leviGraph_inl_inl {p₁ p₂ : P}
     (w : (leviGraph P L).Walk (Sum.inl p₁) (Sum.inl p₂)) : Even w.length := by
   simpa using (leviGraphColoring P L).even_length_iff_congr w
+
 /-- Every walk in `leviGraph P L` between two line vertices has even length. -/
 theorem even_length_walk_leviGraph_inr_inr {l₁ l₂ : L}
     (w : (leviGraph P L).Walk (Sum.inr l₁) (Sum.inr l₂)) : Even w.length := by
   simpa using (leviGraphColoring P L).even_length_iff_congr w
+
 /-- Every walk in `leviGraph P L` from a point vertex to a line vertex has odd length. -/
 theorem odd_length_walk_leviGraph_inl_inr {p : P} {l : L}
     (w : (leviGraph P L).Walk (Sum.inl p) (Sum.inr l)) : Odd w.length := by
   simpa using (leviGraphColoring P L).odd_length_iff_not_congr w
+
 /-- Every walk in `leviGraph P L` from a line vertex to a point vertex has odd length. -/
 theorem odd_length_walk_leviGraph_inr_inl {l : L} {p : P}
     (w : (leviGraph P L).Walk (Sum.inr l) (Sum.inl p)) : Odd w.length := by
   simpa using (leviGraphColoring P L).odd_length_iff_not_congr w
+
 /-- Every closed walk in `leviGraph P L` has even length. -/
 theorem even_length_walk_leviGraph_self {u : P ⊕ L}
     (w : (leviGraph P L).Walk u u) : Even w.length := by
@@ -523,6 +560,7 @@ variable (P L) in
 /-- The extended girth of `leviGraph P L` is at least `4` for every configuration `(P, L)`. -/
 theorem four_le_egirth_leviGraph : 4 ≤ (leviGraph P L).egirth :=
   SimpleGraph.le_egirth.mpr fun _ _ hw ↦ Nat.cast_le.mpr (four_le_length_of_isCycle_leviGraph hw)
+
 private lemma not_isCycle_length_four_inl (hpl : PartialLinear P L) {p₁ : P}
     {w : (leviGraph P L).Walk (Sum.inl p₁) (Sum.inl p₁)} (hw : w.IsCycle) : w.length ≠ 4 := by
   intro hlen
@@ -647,10 +685,12 @@ lemma perspectivityEquiv_def {o : P} {l : L} (hol : o ∉ l) :
     (perspectivityEquiv hol : {x : P // x ∈ l} → {m : L // o ∈ m}) =
       fun x ↦ ⟨HasLines.mkLine (ne_of_mem_of_not_mem x.2 hol).symm,
         (HasLines.mkLine_ax (ne_of_mem_of_not_mem x.2 hol).symm).1⟩ := rfl
+
 /-- Underlying line of `perspectivityEquiv hol x` is the joining line of `o` and `x`. -/
 @[simp, grind =] lemma coe_perspectivityEquiv {o : P} {l : L} (hol : o ∉ l)
     (x : {x : P // x ∈ l}) :
     (perspectivityEquiv hol x : L) = HasLines.mkLine (ne_of_mem_of_not_mem x.2 hol).symm := rfl
+
 /-- Underlying point of `(perspectivityEquiv hol).symm m` is the intersection of `m` and `l`. -/
 @[simp, grind =] lemma coe_perspectivityEquiv_symm {o : P} {l : L} (hol : o ∉ l)
     (m : {m : L // o ∈ m}) :
@@ -696,6 +736,7 @@ theorem three_le_enatCard_neighborSet_leviGraph (u : P ⊕ L) :
   rcases u with p | l
   · rw [enatCard_neighborSet_leviGraph_inl]; exact three_le_enatCard_linesThrough p
   · rw [enatCard_neighborSet_leviGraph_inr]; exact three_le_enatCard_pointsOn l
+
 private lemma edist_leviGraph_inl_inr_le_three (p₁ : P) (l₂ : L) :
     (leviGraph P L).edist (Sum.inl p₁) (Sum.inr l₂) ≤ 3 := by
   by_cases hpl : p₁ ∈ l₂
@@ -707,6 +748,7 @@ private lemma edist_leviGraph_inl_inr_le_three (p₁ : P) (l₂ : L) :
       .cons (leviGraph_adj_inl_inr.mpr hax.1)
         (.cons (leviGraph_adj_inr_inl.mpr hax.2) (.cons (leviGraph_adj_inl_inr.mpr hxl) .nil))
     exact w.edist_le.trans (by simp [w])
+
 private lemma edist_leviGraph_le_three (u v : P ⊕ L) : (leviGraph P L).edist u v ≤ 3 := by
   rcases u with p₁ | l₁ <;> rcases v with p₂ | l₂
   · by_cases hp : p₁ = p₂

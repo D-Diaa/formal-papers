@@ -169,12 +169,19 @@ section TypeABraid
 variable {K : Type v} [Field K]
 
 private abbrev isAdj {n : ℕ} (i j : Fin (n - 1)) : Prop := (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i
+
 private abbrev isDist {n : ℕ} (i j : Fin (n - 1)) : Prop := (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i
+
 private abbrev tE {n : ℕ} (q : K) := e (typeADatum n) q
+
 private abbrev tF {n : ℕ} (q : K) := f (typeADatum n) q
+
 private abbrev tK {n : ℕ} (q : K) := k (typeADatum n) q
+
 private abbrev tKI {n : ℕ} (q : K) := kInv (typeADatum n) q
+
 private abbrev qI (q : K) (m : ℤ) : K := TauCeti.quantumInteger q m
+
 private abbrev qF (q : K) (m : ℕ) : K := TauCeti.quantumFactorial q m
 
 private lemma qF_succ (q : K) (m : ℕ) : qF q (m + 1) = qF q m * qI q ((m : ℤ) + 1) :=
@@ -182,6 +189,7 @@ private lemma qF_succ (q : K) (m : ℕ) : qF q (m + 1) = qF q m * qI q ((m : ℤ
 
 private abbrev serreP {A : Type w} [Ring A] [Algebra K A] (q : K) (a b : A) : A :=
   a * a * b - (q + q⁻¹) • (a * b * a) + b * (a * a)
+
 private abbrev qBr {A : Type w} [Ring A] [Algebra K A] (q : K) (a b : A) : A :=
   -(a * b) + q⁻¹ • (b * a)
 

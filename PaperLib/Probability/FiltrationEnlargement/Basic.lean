@@ -77,17 +77,24 @@ def join₂ (ℱ ℋ : Filtration I mΩ) : Filtration I mΩ where
   seq t := ℱ t ⊔ ℋ t
   mono' _ _ hst := sup_le_sup (ℱ.mono hst) (ℋ.mono hst)
   le' t := sup_le (ℱ.le t) (ℋ.le t)
+
 theorem join₂_def (ℱ ℋ : Filtration I mΩ) :
     ℱ.join₂ ℋ = ⟨fun t ↦ ℱ t ⊔ ℋ t, fun _ _ hst ↦ sup_le_sup (ℱ.mono hst) (ℋ.mono hst),
       fun t ↦ sup_le (ℱ.le t) (ℋ.le t)⟩ := rfl
+
 @[simp, grind =] theorem join₂_apply (ℱ ℋ : Filtration I mΩ) (t : I) :
     ℱ.join₂ ℋ t = ℱ t ⊔ ℋ t := rfl
+
 theorem le_join₂_left (ℱ ℋ : Filtration I mΩ) : ℱ ≤ ℱ.join₂ ℋ := fun _ ↦ le_sup_left
+
 theorem le_join₂_right (ℱ ℋ : Filtration I mΩ) : ℋ ≤ ℱ.join₂ ℋ := fun _ ↦ le_sup_right
+
 theorem join₂_le {ℱ ℋ 𝒢 : Filtration I mΩ} (hℱ : ℱ ≤ 𝒢) (hℋ : ℋ ≤ 𝒢) : ℱ.join₂ ℋ ≤ 𝒢 :=
   fun t ↦ sup_le (hℱ t) (hℋ t)
+
 theorem join₂_comm (ℱ ℋ : Filtration I mΩ) : ℱ.join₂ ℋ = ℋ.join₂ ℱ :=
   Filtration.ext <| funext fun t ↦ by simp only [join₂_apply, sup_comm]
+
 theorem join₂_mono {ℱ₁ ℱ₂ ℋ₁ ℋ₂ : Filtration I mΩ} (h₁ : ℱ₁ ≤ ℱ₂) (h₂ : ℋ₁ ≤ ℋ₂) :
     ℱ₁.join₂ ℋ₁ ≤ ℱ₂.join₂ ℋ₂ := fun t ↦ sup_le_sup (h₁ t) (h₂ t)
 
@@ -96,28 +103,36 @@ noncomputable def joinᵢ (ℱ : κ → Filtration I mΩ) : Filtration I mΩ whe
   seq t := ⨆ k, ℱ k t
   mono' _ _ hst := iSup_mono fun k ↦ (ℱ k).mono hst
   le' t := iSup_le fun k ↦ (ℱ k).le t
+
 theorem joinᵢ_def (ℱ : κ → Filtration I mΩ) :
     joinᵢ ℱ = ⟨fun t ↦ ⨆ k, ℱ k t, fun _ _ hst ↦ iSup_mono fun k ↦ (ℱ k).mono hst,
       fun t ↦ iSup_le fun k ↦ (ℱ k).le t⟩ := rfl
+
 @[simp, grind =] theorem joinᵢ_apply (ℱ : κ → Filtration I mΩ) (t : I) :
     joinᵢ ℱ t = ⨆ k, ℱ k t := rfl
+
 theorem le_joinᵢ (ℱ : κ → Filtration I mΩ) (k : κ) : ℱ k ≤ joinᵢ ℱ :=
   fun _ ↦ le_iSup (fun i ↦ ℱ i _) k
+
 theorem joinᵢ_le {ℱ : κ → Filtration I mΩ} {𝒢 : Filtration I mΩ} (h : ∀ k, ℱ k ≤ 𝒢) :
     joinᵢ ℱ ≤ 𝒢 := fun t ↦ iSup_le fun k ↦ h k t
+
 theorem joinᵢ_mono {ℱ 𝒢 : κ → Filtration I mΩ} (h : ∀ k, ℱ k ≤ 𝒢 k) :
     joinᵢ ℱ ≤ joinᵢ 𝒢 := fun t ↦ iSup_mono fun k ↦ h k t
 
 /-- Measurable rectangles `A ∩ B` with `A ∈ ℱ t` and `B ∈ ℋ t`. -/
 def measurableRectangles₂ (ℱ ℋ : Filtration I mΩ) (t : I) : Set (Set Ω) :=
   {s : Set Ω | ∃ A B, MeasurableSet[ℱ t] A ∧ MeasurableSet[ℋ t] B ∧ s = A ∩ B}
+
 @[simp, grind =] theorem mem_measurableRectangles₂_iff (ℱ ℋ : Filtration I mΩ) (t : I) (s : Set Ω) :
     s ∈ measurableRectangles₂ ℱ ℋ t ↔
       ∃ A B, MeasurableSet[ℱ t] A ∧ MeasurableSet[ℋ t] B ∧ s = A ∩ B := Iff.rfl
+
 /-- `measurableRectangles₂ ℱ ℋ t` is a $\pi$-system generating `ℱ.join₂ ℋ t`. -/
 theorem isPiSystem_measurableRectangles₂ (ℱ ℋ : Filtration I mΩ) (t : I) :
     IsPiSystem (measurableRectangles₂ ℱ ℋ t) :=
   MeasurableSpace.isPiSystem_inter_measurableSet (ℱ t) (ℋ t)
+
 theorem join₂_eq_generateFrom_measurableRectangles₂ (ℱ ℋ : Filtration I mΩ) (t : I) :
     ℱ.join₂ ℋ t = generateFrom (measurableRectangles₂ ℱ ℋ t) := by
   rw [join₂_apply, MeasurableSpace.sup_eq_generateFrom_inter_measurableSet]; rfl
@@ -126,21 +141,25 @@ theorem join₂_eq_generateFrom_measurableRectangles₂ (ℱ ℋ : Filtration I 
 def measurableRectanglesᵢ (ℱ : κ → Filtration I mΩ) (t : I) : Set (Set Ω) :=
   {s : Set Ω | ∃ (J : Finset κ) (A : κ → Set Ω),
     (∀ k ∈ J, MeasurableSet[ℱ k t] (A k)) ∧ s = ⋂ k ∈ J, A k}
+
 @[simp, grind =] theorem mem_measurableRectanglesᵢ_iff (ℱ : κ → Filtration I mΩ) (t : I)
     (s : Set Ω) : s ∈ measurableRectanglesᵢ ℱ t ↔
       ∃ (J : Finset κ) (A : κ → Set Ω),
         (∀ k ∈ J, MeasurableSet[ℱ k t] (A k)) ∧ s = ⋂ k ∈ J, A k := Iff.rfl
+
 theorem measurableRectanglesᵢ_eq_piiUnionInter (ℱ : κ → Filtration I mΩ) (t : I) :
     measurableRectanglesᵢ ℱ t =
       piiUnionInter (fun k ↦ {s : Set Ω | MeasurableSet[ℱ k t] s}) Set.univ := by
   ext s; simp only [mem_measurableRectanglesᵢ_iff, piiUnionInter, Set.subset_univ, true_and,
     Set.mem_ofPred_eq, exists_prop]
+
 /-- `measurableRectanglesᵢ ℱ t` is a $\pi$-system generating `joinᵢ ℱ t`. -/
 theorem isPiSystem_measurableRectanglesᵢ (ℱ : κ → Filtration I mΩ) (t : I) :
     IsPiSystem (measurableRectanglesᵢ ℱ t) := by
   rw [measurableRectanglesᵢ_eq_piiUnionInter]
   exact isPiSystem_piiUnionInter _ (fun k ↦ @MeasurableSpace.isPiSystem_measurableSet Ω (ℱ k t))
     Set.univ
+
 theorem joinᵢ_eq_generateFrom_measurableRectanglesᵢ (ℱ : κ → Filtration I mΩ) (t : I) :
     joinᵢ ℱ t = generateFrom (measurableRectanglesᵢ ℱ t) := by
   rw [measurableRectanglesᵢ_eq_piiUnionInter,
@@ -155,16 +174,20 @@ variable [PartialOrder I]
 /-- The right-continuation `(ℱ.join₂ ℋ).rightCont` of a binary filtration join. -/
 noncomputable def rightContJoin₂ (ℱ ℋ : Filtration I mΩ) : Filtration I mΩ :=
   (ℱ.join₂ ℋ).rightCont
+
 theorem rightContJoin₂_def (ℱ ℋ : Filtration I mΩ) :
     ℱ.rightContJoin₂ ℋ = (ℱ.join₂ ℋ).rightCont := rfl
+
 @[simp, grind =] theorem rightContJoin₂_apply (ℱ ℋ : Filtration I mΩ) (t : I) :
     ℱ.rightContJoin₂ ℋ t = (ℱ.join₂ ℋ).rightCont t := rfl
 
 /-- The right-continuation `(joinᵢ ℱ).rightCont` of an indexed filtration join. -/
 noncomputable def rightContJoinᵢ (ℱ : κ → Filtration I mΩ) : Filtration I mΩ :=
   (joinᵢ ℱ).rightCont
+
 theorem rightContJoinᵢ_def (ℱ : κ → Filtration I mΩ) :
     rightContJoinᵢ ℱ = (joinᵢ ℱ).rightCont := rfl
+
 @[simp, grind =] theorem rightContJoinᵢ_apply (ℱ : κ → Filtration I mΩ) (t : I) :
     rightContJoinᵢ ℱ t = (joinᵢ ℱ).rightCont t := rfl
 
@@ -179,40 +202,51 @@ variable [Preorder I]
 lies in `ℱ t` for all `t`, coinciding with invariance under `ambientNullAugmentation`. -/
 def IsAmbientComplete (ℱ : Filtration I mΩ) (P : Measure Ω) : Prop :=
   ∀ t (s : Set Ω), MeasurableSet s → P s = 0 → MeasurableSet[ℱ t] s
+
 @[simp, grind =] theorem isAmbientComplete_iff (ℱ : Filtration I mΩ) (P : Measure Ω) :
     ℱ.IsAmbientComplete P ↔
       ∀ t (s : Set Ω), MeasurableSet s → P s = 0 → MeasurableSet[ℱ t] s := Iff.rfl
+
 theorem IsAmbientComplete.measurableSet_of_ae_eq {ℱ : Filtration I mΩ} {P : Measure Ω}
     (hℱ : ℱ.IsAmbientComplete P) {t : I} {s u : Set Ω} (hs : MeasurableSet s)
     (hu : MeasurableSet[ℱ t] u) (hsu : s =ᵐ[P] u) : MeasurableSet[ℱ t] s := by
   have hdiff : MeasurableSet[ℱ t] (s ∆ u) :=
     hℱ t _ (hs.symmDiff (ℱ.le t u hu)) (measure_symmDiff_eq_zero_iff.mpr hsu)
   simpa only [symmDiff_symmDiff_cancel_right] using hdiff.symmDiff hu
+
 theorem IsAmbientComplete.mono {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω}
     (hle : ℱ ≤ 𝒢) (hℱ : ℱ.IsAmbientComplete P) : 𝒢.IsAmbientComplete P :=
   fun t _ hs hP ↦ hle t _ (hℱ t _ hs hP)
+
 /-- A filtration is ambient null-complete iff it is fixed by `ambientNullAugmentation`. -/
 theorem isAmbientComplete_iff_ambientNullAugmentation_eq_self (ℱ : Filtration I mΩ)
     (P : Measure Ω) : ℱ.IsAmbientComplete P ↔ ℱ.ambientNullAugmentation P = ℱ :=
   ⟨fun hℱ ↦ ℱ.ambientNullAugmentation_eq_self P hℱ, fun heq t s hs hP ↦ by
     rw [← heq]; exact ℱ.measurableSet_ambientNullAugmentation_of_null P t hs hP⟩
+
 theorem isAmbientComplete_ambientNullAugmentation (ℱ : Filtration I mΩ) (P : Measure Ω) :
     (ℱ.ambientNullAugmentation P).IsAmbientComplete P :=
   fun t _ hs hP ↦ ℱ.measurableSet_ambientNullAugmentation_of_null P t hs hP
+
 theorem isAmbientComplete_join₂ {ℱ ℋ : Filtration I mΩ} {P : Measure Ω}
     (h : ℱ.IsAmbientComplete P ∨ ℋ.IsAmbientComplete P) : (ℱ.join₂ ℋ).IsAmbientComplete P :=
   h.elim (fun hℱ ↦ hℱ.mono (ℱ.le_join₂_left ℋ)) (fun hℋ ↦ hℋ.mono (ℱ.le_join₂_right ℋ))
+
 theorem isAmbientComplete_joinᵢ [Nonempty κ] {ℱ : κ → Filtration I mΩ} {P : Measure Ω}
     (hℱ : ∀ k, (ℱ k).IsAmbientComplete P) : (joinᵢ ℱ).IsAmbientComplete P :=
   let ⟨k₀⟩ := ‹Nonempty κ›; (hℱ k₀).mono (le_joinᵢ ℱ k₀)
+
 theorem isAmbientComplete_of_isComplete (ℱ : Filtration I mΩ) (P : Measure Ω)
     [ℱ.IsComplete P] : ℱ.IsAmbientComplete P := fun t _ _ hP ↦ IsComplete.measurableSet_of_null hP t
+
 theorem IsAmbientComplete.isComplete_of_isComplete {ℱ : Filtration I mΩ} {P : Measure Ω}
     [P.IsComplete] (hℱ : ℱ.IsAmbientComplete P) : ℱ.IsComplete P :=
   ⟨fun _ hs t ↦ hℱ t _ (MeasureTheory.measurableSet_of_null hs) hs⟩
+
 theorem isComplete_join₂ (ℱ ℋ : Filtration I mΩ) (P : Measure Ω)
     [ℱ.IsComplete P] : (ℱ.join₂ ℋ).IsComplete P :=
   ⟨fun _ hs t ↦ le_join₂_left ℱ ℋ t _ (IsComplete.measurableSet_of_null hs t)⟩
+
 theorem isComplete_joinᵢ [Nonempty κ] (ℱ : κ → Filtration I mΩ) (P : Measure Ω)
     (hℱ : ∀ k, (ℱ k).IsComplete P) : (joinᵢ ℱ).IsComplete P :=
   ⟨fun _ hs t ↦ let ⟨k₀⟩ := ‹Nonempty κ›; have := hℱ k₀
@@ -225,12 +259,15 @@ variable [PartialOrder I]
 
 theorem isAmbientComplete_rightCont {ℱ : Filtration I mΩ} {P : Measure Ω}
     (hℱ : ℱ.IsAmbientComplete P) : ℱ.rightCont.IsAmbientComplete P := hℱ.mono ℱ.le_rightCont
+
 /-- A filtration satisfies the *standard hypotheses* for `P` iff right-continuous and ambient
 null-complete. -/
 def SatisfiesStandardHypotheses (ℱ : Filtration I mΩ) (P : Measure Ω) : Prop :=
   ℱ.IsRightContinuous ∧ ℱ.IsAmbientComplete P
+
 @[simp, grind =] theorem satisfiesStandardHypotheses_iff (ℱ : Filtration I mΩ) (P : Measure Ω) :
     ℱ.SatisfiesStandardHypotheses P ↔ ℱ.IsRightContinuous ∧ ℱ.IsAmbientComplete P := Iff.rfl
+
 /-- `(ℱ.ambientNullAugmentation P).rightCont` unconditionally satisfies the standard hypotheses. -/
 theorem satisfiesStandardHypotheses_rightCont_ambientNullAugmentation
     (ℱ : Filtration I mΩ) (P : Measure Ω) :
@@ -383,6 +420,7 @@ theorem indep_iff_zero_mean_indicator_decomp₂ {m₁ m₂ : MeasurableSpace Ω}
     have hJeq : J = Finset.univ := Finset.eq_univ_of_card J (le_antisymm (Finset.card_le_univ _) hJ)
     subst hJeq; simpa only [Fintype.prod_bool] using
       hCov (A true) (A false) (hA true (Finset.mem_univ _)) (hA false (Finset.mem_univ _))
+
 theorem indep_of_zero_mean_indicator_decomp₂ {m₁ m₂ : MeasurableSpace Ω}
     (hm₁ : m₁ ≤ mΩ) (hm₂ : m₂ ≤ mΩ) [IsProbabilityMeasure P]
     (h : ∀ A B, MeasurableSet[m₁] A → MeasurableSet[m₂] B →
@@ -506,6 +544,7 @@ theorem condExp_join_indep_eq {I : Type*} [Preorder I] {ℱ ℋ : Filtration I m
     P[f | (ℱ.join₂ ℋ) t] =ᵐ[P] P[f | ℱ t] :=
   condExp_sup_eq_of_indep (indep_of_indep_of_le_right hInd (le_iSup ℋ t))
     (le_iSup ℱ t) (iSup_le ℱ.le) (ℋ.le t) hf hint
+
 theorem condExp_join_indep_eq_of_le {I : Type*} [Preorder I] {ℱ ℋ : Filtration I mΩ}
     {t T : I} (htT : t ≤ T) (hInd : Indep (ℱ T) (ℋ T) P) {f : Ω → E}
     (hf : StronglyMeasurable[ℱ T] f) (hint : Integrable f P) :
@@ -526,10 +565,12 @@ theorem join₂_left_of_indep [IsFiniteMeasure P] {ℱ ℋ : Filtration I mΩ} {
   ⟨fun t ↦ (hM.stronglyAdapted t).mono (Filtration.le_join₂_left ℱ ℋ t), fun s t hst ↦
     (condExp_join_indep_eq hInd s ((hM.stronglyMeasurable t).mono (le_iSup ℱ t))
       (hM.integrable t)).trans (hM.condExp_ae_eq hst)⟩
+
 theorem join₂_right_of_indep [IsFiniteMeasure P] {ℱ ℋ : Filtration I mΩ} {M : I → Ω → E}
     (hM : Martingale M ℋ P) (hInd : Indep (⨆ s, ℱ s) (⨆ s, ℋ s) P) :
     Martingale M (ℱ.join₂ ℋ) P := by
   rw [Filtration.join₂_comm]; exact hM.join₂_left_of_indep hInd.symm
+
 /-- A martingale for one member `ℱ k₀` of an `iIndep` family remains a martingale under `joinᵢ ℱ`.
 -/
 theorem joinᵢ_of_iIndep {ℱ : κ → Filtration I mΩ} {M : I → Ω → E}
@@ -835,14 +876,19 @@ variable {Ω I κ : Type*} [Preorder I] {mΩ : MeasurableSpace Ω}
 `𝒢`-martingale. -/
 def IsImmersed (ℱ 𝒢 : Filtration I mΩ) (P : Measure Ω) : Prop :=
   ∀ M : I → Ω → ℝ, Martingale M ℱ P → Martingale M 𝒢 P
+
 @[simp, grind =] theorem isImmersed_iff (ℱ 𝒢 : Filtration I mΩ) (P : Measure Ω) :
     IsImmersed ℱ 𝒢 P ↔ ∀ M : I → Ω → ℝ, Martingale M ℱ P → Martingale M 𝒢 P := Iff.rfl
+
 theorem IsImmersed.martingale {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω}
     (h : IsImmersed ℱ 𝒢 P) {M : I → Ω → ℝ} (hM : Martingale M ℱ P) : Martingale M 𝒢 P := h M hM
+
 theorem IsImmersed.refl (ℱ : Filtration I mΩ) (P : Measure Ω) : IsImmersed ℱ ℱ P := fun _ hM ↦ hM
+
 theorem IsImmersed.trans {ℱ 𝒢 ℋ : Filtration I mΩ} {P : Measure Ω}
     (h₁ : IsImmersed ℱ 𝒢 P) (h₂ : IsImmersed 𝒢 ℋ P) : IsImmersed ℱ ℋ P :=
   fun _ hM ↦ h₂ _ (h₁ _ hM)
+
 /-- Under a finite measure `P`, `IsImmersed ℱ 𝒢 P` implies `ℱ ≤ 𝒢`. -/
 theorem IsImmersed.le {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω} [IsFiniteMeasure P]
     (h : IsImmersed ℱ 𝒢 P) : ℱ ≤ 𝒢 := by
@@ -854,6 +900,7 @@ theorem IsImmersed.le {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω} [IsFiniteMe
   have hf_sm : StronglyMeasurable[𝒢 t] f := by simpa only [hself] using hMG.stronglyAdapted t
   rw [show A = f ⁻¹' {1} by ext ω; by_cases hω : ω ∈ A <;> simp [f, hω]]
   exact hf_sm.measurable (measurableSet_singleton (1 : ℝ))
+
 /-- Immersion yields `P[f | 𝒢 s] =ᵐ[P] P[f | ℱ s]` for `s ≤ t` and integrable `ℱ t`-`f`. -/
 theorem IsImmersed.condExp_ae_eq {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω} [IsFiniteMeasure P]
     (h : IsImmersed ℱ 𝒢 P) {s t : I} (hst : s ≤ t) {f : Ω → ℝ}
@@ -861,6 +908,7 @@ theorem IsImmersed.condExp_ae_eq {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω} 
     P[f | 𝒢 s] =ᵐ[P] P[f | ℱ s] := by
   simpa only [condExp_of_stronglyMeasurable (ℱ.le t) hf hint] using
     (h _ (martingale_condExp f ℱ P)).condExp_ae_eq hst
+
 /-- Brémaud–Yor characterization: under a finite measure, `IsImmersed ℱ 𝒢 P` iff `ℱ ≤ 𝒢` and
 `P[f | 𝒢 s] =ᵐ[P] P[f | ℱ s]` for all `s ≤ t` and integrable `ℱ t`-strongly measurable `f`. -/
 theorem isImmersed_iff_le_and_condExp_ae_eq {ℱ 𝒢 : Filtration I mΩ} {P : Measure Ω}
@@ -870,12 +918,15 @@ theorem isImmersed_iff_le_and_condExp_ae_eq {ℱ 𝒢 : Filtration I mΩ} {P : M
   ⟨fun h ↦ ⟨h.le, fun _ _ hst _ hf hint ↦ h.condExp_ae_eq hst hf hint⟩, fun ⟨hle, hce⟩ _ hM ↦
     ⟨fun t ↦ (hM.stronglyAdapted t).mono (hle t), fun _ _ hst ↦
       (hce hst (hM.stronglyMeasurable _) (hM.integrable _)).trans (hM.condExp_ae_eq hst)⟩⟩
+
 theorem isImmersed_join₂_left_of_indep {ℱ ℋ : Filtration I mΩ} {P : Measure Ω}
     [IsFiniteMeasure P] (hInd : Indep (⨆ s, ℱ s) (⨆ s, ℋ s) P) :
     IsImmersed ℱ (ℱ.join₂ ℋ) P := fun _ hM ↦ hM.join₂_left_of_indep hInd
+
 theorem isImmersed_join₂_right_of_indep {ℱ ℋ : Filtration I mΩ} {P : Measure Ω}
     [IsFiniteMeasure P] (hInd : Indep (⨆ s, ℱ s) (⨆ s, ℋ s) P) :
     IsImmersed ℋ (ℱ.join₂ ℋ) P := fun _ hM ↦ hM.join₂_right_of_indep hInd
+
 theorem isImmersed_joinᵢ_of_iIndep {ℱ : κ → Filtration I mΩ} {P : Measure Ω}
     (hInd : iIndep (fun k ↦ ⨆ s, ℱ k s) P) (k₀ : κ) :
     IsImmersed (ℱ k₀) (Filtration.joinᵢ ℱ) P := fun _ hM ↦ hM.joinᵢ_of_iIndep hInd k₀
@@ -919,7 +970,9 @@ def coinCoordFiltration (k : Fin 2) :
   mono' s t hst := by fin_cases s <;> fin_cases t <;> simp_all
   le' t := by split_ifs; · exact bot_le
               · exact (measurable_pi_apply k).comap_le
+
 @[simp] theorem coinCoordFiltration_zero (k : Fin 2) : coinCoordFiltration k 0 = ⊥ := rfl
+
 @[simp] theorem coinCoordFiltration_one (k : Fin 2) :
     coinCoordFiltration k 1 =
       MeasurableSpace.comap (fun ω : Fin 2 → Bool ↦ ω k) inferInstance := rfl
@@ -956,6 +1009,7 @@ def coinPeekFiltration :
   seq _ := MeasurableSpace.comap (fun ω : Fin 2 → Bool ↦ ω 0) inferInstance
   mono' _ _ _ := le_rfl
   le' _ := (measurable_pi_apply 0).comap_le
+
 @[simp] theorem coinPeekFiltration_apply (t : Fin 2) :
     coinPeekFiltration t = MeasurableSpace.comap (fun ω : Fin 2 → Bool ↦ ω 0) inferInstance := rfl
 

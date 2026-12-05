@@ -84,12 +84,15 @@ variable {G : Type*} [Group G]
 `(g₀ * u) P`. -/
 def bigCellChart (U P : Subgroup G) (g₀ : G) : U → G ⧸ P :=
   fun u ↦ ((g₀ * (u : G) : G) : G ⧸ P)
+
 /-- Unfolding formula for `bigCellChart`. -/
 theorem bigCellChart_def (U P : Subgroup G) (g₀ : G) :
     bigCellChart U P g₀ = fun u : U ↦ ((g₀ * (u : G) : G) : G ⧸ P) := by rfl
+
 /-- At `u = 1`, `bigCellChart U P g₀` evaluates to the base coset `g₀ P`. -/
 @[simp, grind =] theorem bigCellChart_one (U P : Subgroup G) (g₀ : G) :
     bigCellChart U P g₀ 1 = (g₀ : G ⧸ P) := by simp [bigCellChart]
+
 /-- Left translation by `g : G` moves `bigCellChart U P g₀` to `bigCellChart U P (g * g₀)`. -/
 @[simp, grind =] theorem bigCellChart_smul (U P : Subgroup G) (g g₀ : G) (u : U) :
     g • bigCellChart U P g₀ u = bigCellChart U P (g * g₀) u := by
@@ -99,19 +102,24 @@ theorem bigCellChart_def (U P : Subgroup G) (g₀ : G) :
 /-- The **translated big-cell range** `g₀ U P / P ⊆ G ⧸ P`. -/
 def bigCellChartRange (U P : Subgroup G) (g₀ : G) : Set (G ⧸ P) :=
   Set.range (bigCellChart U P g₀)
+
 /-- Unfolding formula for `bigCellChartRange`. -/
 theorem bigCellChartRange_def (U P : Subgroup G) (g₀ : G) :
     bigCellChartRange U P g₀ = Set.range (bigCellChart U P g₀) := by rfl
+
 /-- Orbit characterization of membership in `bigCellChartRange U P g₀`. -/
 @[grind =] theorem mem_bigCellChartRange_iff (U P : Subgroup G) (g₀ : G) (x : G ⧸ P) :
     x ∈ bigCellChartRange U P g₀ ↔ ∃ u ∈ U, ((g₀ * u : G) : G ⧸ P) = x := by
   simp [bigCellChartRange, bigCellChart]
+
 /-- The center coset `g₀ P` always lies in `bigCellChartRange U P g₀`. -/
 theorem coe_mem_bigCellChartRange (U P : Subgroup G) (g₀ : G) :
     (g₀ : G ⧸ P) ∈ bigCellChartRange U P g₀ := ⟨1, bigCellChart_one U P g₀⟩
+
 /-- Every value of `bigCellChart U P g₀` lies in `bigCellChartRange U P g₀`. -/
 theorem bigCellChart_mem_range (U P : Subgroup G) (g₀ : G) (u : U) :
     bigCellChart U P g₀ u ∈ bigCellChartRange U P g₀ := Set.mem_range_self u
+
 /-- Left translation of `bigCellChartRange U P g₀` equals `bigCellChartRange U P (g * g₀)`. -/
 @[simp, grind =] theorem bigCellChartRange_smul (U P : Subgroup G) (g g₀ : G) :
     g • bigCellChartRange U P g₀ = bigCellChartRange U P (g * g₀) := by
@@ -140,13 +148,16 @@ theorem bigCellChart_injective_iff (U P : Subgroup G) (g₀ : G) :
     have hbot : (u₁ : G)⁻¹ * (u₂ : G) ∈ U ⊓ P := ⟨U.mul_mem (U.inv_mem u₁.2) u₂.2, hP⟩
     rw [hUP, Subgroup.mem_bot] at hbot
     exact Subtype.ext (inv_mul_eq_one.mp hbot)
+
 /-- Injectivity of `bigCellChart U P g₀` whenever `U ⊓ P = ⊥`. -/
 theorem bigCellChart_injective {U P : Subgroup G} (hUP : U ⊓ P = ⊥) (g₀ : G) :
     Function.Injective (bigCellChart U P g₀) := (bigCellChart_injective_iff U P g₀).mpr hUP
+
 /-- Bijection between `U` and `bigCellChartRange U P g₀` when `U ⊓ P = ⊥`. -/
 noncomputable def bigCellChartEquivRange {U P : Subgroup G} (hUP : U ⊓ P = ⊥) (g₀ : G) :
     U ≃ bigCellChartRange U P g₀ :=
   Equiv.ofInjective (bigCellChart U P g₀) (bigCellChart_injective hUP g₀)
+
 /-- Underlying coset value of `bigCellChartEquivRange`. -/
 @[simp, grind =] theorem bigCellChartEquivRange_apply {U P : Subgroup G} (hUP : U ⊓ P = ⊥)
     (g₀ : G) (u : U) : (bigCellChartEquivRange hUP g₀ u).1 = bigCellChart U P g₀ u := by rfl
@@ -156,21 +167,26 @@ by descending `g ↦ g P` along `Quotient.liftOn'`. -/
 def flagFiberProj {B P : Subgroup G} (hBP : B ≤ P) : G ⧸ B → G ⧸ P :=
   fun x ↦ Quotient.liftOn' x (fun g : G ↦ (g : G ⧸ P))
     fun _ _ hab ↦ QuotientGroup.eq.mpr (hBP (QuotientGroup.leftRel_apply.mp hab))
+
 /-- Explicit quotient-lift formula for `flagFiberProj`. -/
 theorem flagFiberProj_def {B P : Subgroup G} (hBP : B ≤ P) (x : G ⧸ B) :
     flagFiberProj hBP x = Quotient.liftOn' x (fun g : G ↦ (g : G ⧸ P))
       fun _ _ hab ↦ QuotientGroup.eq.mpr (hBP (QuotientGroup.leftRel_apply.mp hab)) := by rfl
+
 /-- `flagFiberProj hBP` coincides with Mathlib's `Subgroup.quotientMapOfLE hBP`. -/
 theorem flagFiberProj_eq_quotientMapOfLE {B P : Subgroup G} (hBP : B ≤ P) :
     flagFiberProj hBP = Subgroup.quotientMapOfLE hBP := by
   funext x; induction x using QuotientGroup.induction_on with | H g => rfl
+
 /-- Evaluation of `flagFiberProj hBP` on a left coset `g B`. -/
 @[simp, grind =] theorem flagFiberProj_mk {B P : Subgroup G} (hBP : B ≤ P) (g : G) :
     flagFiberProj hBP (g : G ⧸ B) = (g : G ⧸ P) := by rfl
+
 /-- Surjectivity of `flagFiberProj hBP : G ⧸ B → G ⧸ P`. -/
 theorem flagFiberProj_surjective {B P : Subgroup G} (hBP : B ≤ P) :
     Function.Surjective (flagFiberProj hBP) := fun q ↦ by
   induction q using QuotientGroup.induction_on with | H g => exact ⟨(g : G ⧸ B), rfl⟩
+
 /-- Left `G`-equivariance of `flagFiberProj hBP`. -/
 @[simp, grind =] theorem flagFiberProj_smul {B P : Subgroup G} (hBP : B ≤ P) (g : G)
     (x : G ⧸ B) : flagFiberProj hBP (g • x) = g • flagFiberProj hBP x := by
@@ -203,10 +219,12 @@ noncomputable def flagFiberEquiv {B P : Subgroup G} (hBP : B ≤ P) (g₀ : G) :
     have hgP : g₀⁻¹ * g ∈ P := QuotientGroup.eq.mp (flagFiberProj_mk hBP g ▸ hx).symm
     refine ⟨((⟨g₀⁻¹ * g, hgP⟩ : P) : P ⧸ B.subgroupOf P), Subtype.ext ?_⟩
     change ((g₀ * (g₀⁻¹ * g) : G) : G ⧸ B) = (g : G ⧸ B); rw [mul_inv_cancel_left]
+
 /-- Inverse evaluation of `flagFiberEquiv hBP g₀` on a coset `p (B ∩ P)`. -/
 @[simp, grind =] theorem flagFiberEquiv_symm_mk {B P : Subgroup G} (hBP : B ≤ P) (g₀ : G) (p : P) :
     ((flagFiberEquiv hBP g₀).symm (p : P ⧸ B.subgroupOf P)).1 =
       ((g₀ * (p : G) : G) : G ⧸ B) := by rfl
+
 /-- Forward evaluation of `flagFiberEquiv hBP g₀` on `g B` in the fiber over `g₀ P`. -/
 @[simp, grind =] theorem flagFiberEquiv_mk {B P : Subgroup G} (hBP : B ≤ P) (g₀ g : G)
     (hg : flagFiberProj hBP (g : G ⧸ B) = (g₀ : G ⧸ P)) :
@@ -257,11 +275,13 @@ noncomputable def localProductTriv {B P U : Subgroup G} (hBP : B ≤ P) (hUP : U
     have hpP : (g₀ * u)⁻¹ * g ∈ P := QuotientGroup.eq.mp huEq
     refine ⟨(⟨u, huU⟩, (⟨(g₀ * u)⁻¹ * g, hpP⟩ : P)), Subtype.ext ?_⟩
     change ((g₀ * u * ((g₀ * u)⁻¹ * g) : G) : G ⧸ B) = (g : G ⧸ B); rw [mul_inv_cancel_left]
+
 /-- Evaluation of `localProductTriv` on `(u, p (B ∩ P))`. -/
 @[simp, grind =] theorem localProductTriv_apply {B P U : Subgroup G} (hBP : B ≤ P)
     (hUP : U ⊓ P = ⊥) (g₀ : G) (u : U) (p : P) :
     (localProductTriv hBP hUP g₀ (u, (p : P ⧸ B.subgroupOf P))).1 =
       ((g₀ * (u : G) * (p : G) : G) : G ⧸ B) := by rfl
+
 /-- Compatibility of `localProductTriv` with `flagFiberProj` and `bigCellChart`. -/
 @[simp, grind =] theorem flagFiberProj_localProductTriv {B P U : Subgroup G} (hBP : B ≤ P)
     (hUP : U ⊓ P = ⊥) (g₀ : G) (uq : U × (P ⧸ B.subgroupOf P)) :
@@ -273,12 +293,14 @@ noncomputable def localProductTriv {B P U : Subgroup G} (hBP : B ≤ P) (hUP : U
   rw [QuotientGroup.eq]
   have hcalc : (g₀ * (u : G) * (p : G))⁻¹ * (g₀ * (u : G)) = (p : G)⁻¹ := by group
   rw [hcalc]; exact P.inv_mem p.2
+
 /-- Restricting `localProductTriv` to `u = 1` recovers `(flagFiberEquiv hBP g₀).symm`. -/
 @[simp, grind =] theorem localProductTriv_one_fst {B P U : Subgroup G} (hBP : B ≤ P)
     (hUP : U ⊓ P = ⊥) (g₀ : G) (q : P ⧸ B.subgroupOf P) :
     (localProductTriv hBP hUP g₀ (1, q)).1 = ((flagFiberEquiv hBP g₀).symm q).1 := by
   induction q using QuotientGroup.induction_on with | H p =>
   rw [localProductTriv_apply, flagFiberEquiv_symm_mk]; simp
+
 /-- Inverse evaluation of `localProductTriv` on `(g₀ * u * p) B`. -/
 @[simp, grind =] theorem localProductTriv_symm_apply_mk {B P U : Subgroup G} (hBP : B ≤ P)
     (hUP : U ⊓ P = ⊥) (g₀ : G) (u : U) (p : P)
@@ -300,11 +322,13 @@ coset representatives `g₁, g₂ ∈ G` such that `g₁⁻¹ * g₂ ∈ P₁ w 
 def InRelativePosition (P₁ P₂ : Subgroup G) (w : G) (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) : Prop :=
   ∃ g₁ g₂ : G, (g₁ : G ⧸ P₁) = x₁ ∧ (g₂ : G ⧸ P₂) = x₂ ∧
     g₁⁻¹ * g₂ ∈ DoubleCoset.doubleCoset w P₁ P₂
+
 /-- Unfolding formula for `InRelativePosition`. -/
 theorem inRelativePosition_def (P₁ P₂ : Subgroup G) (w : G) (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) :
     InRelativePosition P₁ P₂ w x₁ x₂ =
       (∃ g₁ g₂ : G, (g₁ : G ⧸ P₁) = x₁ ∧ (g₂ : G ⧸ P₂) = x₂ ∧
         g₁⁻¹ * g₂ ∈ DoubleCoset.doubleCoset w P₁ P₂) := by rfl
+
 /-- Representative-independence of `InRelativePosition`. -/
 @[simp, grind =] theorem inRelativePosition_mk_iff (P₁ P₂ : Subgroup G) (w g₁ g₂ : G) :
     InRelativePosition P₁ P₂ w (g₁ : G ⧸ P₁) (g₂ : G ⧸ P₂) ↔
@@ -320,6 +344,7 @@ theorem inRelativePosition_def (P₁ P₂ : Subgroup G) (w : G) (x₁ : G ⧸ P�
   calc g₁⁻¹ * g₂ = g₁⁻¹ * h₁ * (h₁⁻¹ * h₂) * (h₂⁻¹ * g₂) := by group
     _ = g₁⁻¹ * h₁ * (a * w * b) * (h₂⁻¹ * g₂) := by rw [hab]
     _ = (h₁⁻¹ * g₁)⁻¹ * a * w * (b * (h₂⁻¹ * g₂)) := by group
+
 /-- Diagonal `G`-invariance of `InRelativePosition`. -/
 @[simp, grind =] theorem inRelativePosition_left_smul (P₁ P₂ : Subgroup G) (w g : G)
     (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) :
@@ -330,16 +355,19 @@ theorem inRelativePosition_def (P₁ P₂ : Subgroup G) (w : G) (x₁ : G ⧸ P�
   rw [inRelativePosition_mk_iff, inRelativePosition_mk_iff]
   have hcalc : (g * g₁)⁻¹ * (g * g₂) = g₁⁻¹ * g₂ := by group
   rw [hcalc]
+
 /-- `InRelativePosition P₁ P₂ w x₁ x₂` depends only on the double coset `P₁ w P₂`. -/
 theorem inRelativePosition_doubleCoset_iff {P₁ P₂ : Subgroup G} {w w' : G}
     (hw : w' ∈ DoubleCoset.doubleCoset w P₁ P₂) (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) :
     InRelativePosition P₁ P₂ w' x₁ x₂ ↔ InRelativePosition P₁ P₂ w x₁ x₂ := by
   simp only [inRelativePosition_def, DoubleCoset.doubleCoset_eq_of_mem hw]
+
 /-- Reflexivity of `InRelativePosition` at `w = 1`. -/
 theorem inRelativePosition_refl (P : Subgroup G) (x : G ⧸ P) :
     InRelativePosition P P 1 x x := by
   induction x using QuotientGroup.induction_on with | H g =>
   rw [inRelativePosition_mk_iff, inv_mul_cancel]; exact DoubleCoset.mem_doubleCoset_self P P 1
+
 /-- For a single subgroup `P`, relative position `1` characterizes equality of cosets. -/
 theorem inRelativePosition_one_iff (P : Subgroup G) (x₁ x₂ : G ⧸ P) :
     InRelativePosition P P 1 x₁ x₂ ↔ x₁ = x₂ := by
@@ -348,6 +376,7 @@ theorem inRelativePosition_one_iff (P : Subgroup G) (x₁ x₂ : G ⧸ P) :
   rw [inRelativePosition_mk_iff, QuotientGroup.eq, DoubleCoset.mem_doubleCoset]
   refine ⟨fun ⟨a, ha, b, hb, hEq⟩ ↦ ?_, fun h ↦ ⟨g₁⁻¹ * g₂, h, 1, P.one_mem, by simp⟩⟩
   rw [hEq, mul_one]; exact P.mul_mem ha hb
+
 /-- Symmetry of `InRelativePosition`: swapping `(x₁, x₂)` inverts `w` and swaps `(P₁, P₂)`. -/
 theorem inRelativePosition_symm {P₁ P₂ : Subgroup G} {w : G} {x₁ : G ⧸ P₁} {x₂ : G ⧸ P₂} :
     InRelativePosition P₁ P₂ w x₁ x₂ ↔ InRelativePosition P₂ P₁ w⁻¹ x₂ x₁ := by
@@ -372,6 +401,7 @@ def relativePosition (P₁ P₂ : Subgroup G) :
     fun a₁ a₂ b₁ b₂ h₁ h₂ ↦ DoubleCoset.eq.mpr
       ⟨(a₁⁻¹ * b₁)⁻¹, P₁.inv_mem (QuotientGroup.leftRel_apply.mp h₁),
         a₂⁻¹ * b₂, QuotientGroup.leftRel_apply.mp h₂, by group⟩
+
 /-- Explicit quotient-lift formula for `relativePosition`. -/
 theorem relativePosition_def (P₁ P₂ : Subgroup G) (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) :
     relativePosition P₁ P₂ x₁ x₂ =
@@ -379,9 +409,11 @@ theorem relativePosition_def (P₁ P₂ : Subgroup G) (x₁ : G ⧸ P₁) (x₂ 
         fun a₁ a₂ b₁ b₂ h₁ h₂ ↦ DoubleCoset.eq.mpr
           ⟨(a₁⁻¹ * b₁)⁻¹, P₁.inv_mem (QuotientGroup.leftRel_apply.mp h₁),
             a₂⁻¹ * b₂, QuotientGroup.leftRel_apply.mp h₂, by group⟩ := by rfl
+
 /-- Evaluation of `relativePosition` on cosets `g₁ P₁` and `g₂ P₂`. -/
 @[simp, grind =] theorem relativePosition_mk (P₁ P₂ : Subgroup G) (g₁ g₂ : G) :
     relativePosition P₁ P₂ (g₁ : G ⧸ P₁) (g₂ : G ⧸ P₂) = DoubleCoset.mk P₁ P₂ (g₁⁻¹ * g₂) := by rfl
+
 /-- `InRelativePosition P₁ P₂ w x₁ x₂` holds iff `relativePosition P₁ P₂ x₁ x₂ = P₁ w P₂`. -/
 theorem inRelativePosition_iff_relativePosition_eq (P₁ P₂ : Subgroup G) (w : G)
     (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) :
@@ -392,6 +424,7 @@ theorem inRelativePosition_iff_relativePosition_eq (P₁ P₂ : Subgroup G) (w :
   rw [inRelativePosition_mk_iff, relativePosition_mk, eq_comm, DoubleCoset.eq,
     DoubleCoset.mem_doubleCoset]
   simp only [SetLike.mem_coe]
+
 /-- Diagonal `G`-invariance of `relativePosition`. -/
 @[simp, grind =] theorem relativePosition_left_smul (P₁ P₂ : Subgroup G) (g : G)
     (x₁ : G ⧸ P₁) (x₂ : G ⧸ P₂) :
@@ -400,10 +433,12 @@ theorem inRelativePosition_iff_relativePosition_eq (P₁ P₂ : Subgroup G) (w :
   induction x₂ using QuotientGroup.induction_on with | H g₂ =>
   change DoubleCoset.mk P₁ P₂ ((g * g₁)⁻¹ * (g * g₂)) = DoubleCoset.mk P₁ P₂ (g₁⁻¹ * g₂)
   congr 1; group
+
 /-- The relative position of a coset with itself is the identity double coset. -/
 @[simp, grind =] theorem relativePosition_self (P : Subgroup G) (x : G ⧸ P) :
     relativePosition P P x x = DoubleCoset.mk P P 1 :=
   (inRelativePosition_iff_relativePosition_eq P P 1 x x).mp (inRelativePosition_refl P x)
+
 /-- **Existence and uniqueness of relative position double coset**: for any `x₁ : G ⧸ P₁` and
 `x₂ : G ⧸ P₂`, there exists a unique `c : DoubleCoset.Quotient P₁ P₂` such that every
 representative `w` of `c` satisfies `InRelativePosition P₁ P₂ w x₁ x₂`. -/
@@ -432,18 +467,21 @@ noncomputable def titsRelativePosition (T : TauCeti.TitsSystem G) (I J : Set T.s
       (Subgroup.closure (Subtype.val '' J)) :=
   (T.parabolicDoubleCosetEquiv I J).symm
     (relativePosition (T.standardParabolic I) (T.standardParabolic J) x₁ x₂)
+
 /-- Unfolding formula for `titsRelativePosition`. -/
 theorem titsRelativePosition_def (T : TauCeti.TitsSystem G) (I J : Set T.simple)
     (x₁ : G ⧸ T.standardParabolic I) (x₂ : G ⧸ T.standardParabolic J) :
     titsRelativePosition T I J x₁ x₂ =
       (T.parabolicDoubleCosetEquiv I J).symm
         (relativePosition (T.standardParabolic I) (T.standardParabolic J) x₁ x₂) := by rfl
+
 /-- Diagonal `G`-invariance of `titsRelativePosition`. -/
 @[simp, grind =] theorem titsRelativePosition_left_smul (T : TauCeti.TitsSystem G)
     (I J : Set T.simple) (g : G)
     (x₁ : G ⧸ T.standardParabolic I) (x₂ : G ⧸ T.standardParabolic J) :
     titsRelativePosition T I J (g • x₁) (g • x₂) = titsRelativePosition T I J x₁ x₂ := by
   simp [titsRelativePosition]
+
 /-- Relative position with respect to `g ∈ T.bruhatCell w` on standard parabolic quotients is
 characterized by equality of `titsRelativePosition` with `W_I w W_J`. -/
 theorem inRelativePosition_standardParabolic_iff (T : TauCeti.TitsSystem G) (I J : Set T.simple)
@@ -455,6 +493,7 @@ theorem inRelativePosition_standardParabolic_iff (T : TauCeti.TitsSystem G) (I J
           (Subgroup.closure (Subtype.val '' J)) w := by
   rw [inRelativePosition_iff_relativePosition_eq, ← T.parabolicDoubleCosetEquiv_apply_mk I J hg,
     titsRelativePosition_def, Equiv.symm_apply_eq]
+
 /-- For `g₁⁻¹ * g₂ ∈ T.bruhatCell v` and `n ∈ T.bruhatCell w`, parabolic relative position holds
 iff `v ∈ W_I w W_J`. -/
 theorem inRelativePosition_standardParabolic_mk_bruhatCell_iff (T : TauCeti.TitsSystem G)
@@ -466,6 +505,7 @@ theorem inRelativePosition_standardParabolic_mk_bruhatCell_iff (T : TauCeti.Tits
         (Subgroup.closure (Subtype.val '' I)) (Subgroup.closure (Subtype.val '' J)) := by
   rw [inRelativePosition_mk_iff]
   exact T.mem_doubleCoset_standardParabolic_iff_of_mem_bruhatCell I J hn hg
+
 /-- **Tits-system relative position classification**: every pair `(x₁, x₂)` of standard parabolic
 cosets has a unique Weyl double coset `c ∈ W_I \ W / W_J` such that every Bruhat representative
 `g ∈ T.bruhatCell w` of `c` satisfies `InRelativePosition (T.standardParabolic I)
@@ -497,6 +537,7 @@ theorem existsUnique_weylDoubleCoset_inRelativePosition (T : TauCeti.TitsSystem 
   induction x₂ using QuotientGroup.induction_on with | H g₂ =>
   rw [relativePosition_mk, T.kottwitzDoubleCosetProj_mk, T.kottwitzProj_mk, T.kottwitzProj_mk,
     QuotientGroup.mk_mul, QuotientGroup.mk_inv]
+
 /-- If `(x₁, x₂)` lies in relative position `(g₀ : G) * ω` with `g₀ : G₀`, then its relative
 Kottwitz component equals `ω G₀`. -/
 theorem inRelativePosition_ambientParabolic_kottwitz_eq {G₀ : Subgroup G} [G₀.Normal]
@@ -508,6 +549,7 @@ theorem inRelativePosition_ambientParabolic_kottwitz_eq {G₀ : Subgroup G} [G�
     (inRelativePosition_iff_relativePosition_eq _ _ _ x₁ x₂).mp h,
     T.kottwitzDoubleCosetProj_mk, QuotientGroup.mk_mul,
     (QuotientGroup.eq_one_iff (g₀ : G)).mpr g₀.2, one_mul]
+
 /-- The **extended Weyl double-coset relative position** in `W_I \ W_0 / W_J` for `(x₁, x₂)` in
 the `ω`-Kottwitz component when `G₀ ◁ G` and `ω` normalizes `T.ambientParabolic J`. -/
 noncomputable def extendedTitsRelativePosition {G₀ : Subgroup G} [G₀.Normal]
@@ -520,6 +562,7 @@ noncomputable def extendedTitsRelativePosition {G₀ : Subgroup G} [G₀.Normal]
   (T.extendedParabolicDoubleCosetFiberEquiv I J hω).symm
     ⟨relativePosition (T.ambientParabolic I) (T.ambientParabolic J) x₁ x₂, by
       rw [kottwitzDoubleCosetProj_relativePosition, hκ]⟩
+
 /-- Unfolding formula for `extendedTitsRelativePosition`. -/
 theorem extendedTitsRelativePosition_def {G₀ : Subgroup G} [G₀.Normal]
     (T : TauCeti.TitsSystem G₀) (I J : Set T.simple) {ω : G}
@@ -530,6 +573,7 @@ theorem extendedTitsRelativePosition_def {G₀ : Subgroup G} [G₀.Normal]
       (T.extendedParabolicDoubleCosetFiberEquiv I J hω).symm
         ⟨relativePosition (T.ambientParabolic I) (T.ambientParabolic J) x₁ x₂, by
           rw [kottwitzDoubleCosetProj_relativePosition, hκ]⟩ := by rfl
+
 /-- Diagonal `G`-invariance of `extendedTitsRelativePosition`. -/
 theorem extendedTitsRelativePosition_left_smul {G₀ : Subgroup G} [G₀.Normal]
     (T : TauCeti.TitsSystem G₀) (I J : Set T.simple) {ω : G}
@@ -541,6 +585,7 @@ theorem extendedTitsRelativePosition_left_smul {G₀ : Subgroup G} [G₀.Normal]
       extendedTitsRelativePosition T I J hω x₁ x₂ hκ := by
   rw [extendedTitsRelativePosition_def, extendedTitsRelativePosition_def]
   exact congrArg _ (Subtype.ext (relativePosition_left_smul _ _ g x₁ x₂))
+
 /-- Relative position with respect to `(g₀ : G) * ω` (`g₀ ∈ T.bruhatCell w`) in the `ω`-Kottwitz
 component holds iff `extendedTitsRelativePosition` equals `W_I w W_J`. -/
 theorem inRelativePosition_ambientParabolic_iff {G₀ : Subgroup G} [G₀.Normal]
@@ -556,6 +601,7 @@ theorem inRelativePosition_ambientParabolic_iff {G₀ : Subgroup G} [G₀.Normal
   rw [inRelativePosition_iff_relativePosition_eq, extendedTitsRelativePosition_def,
     Equiv.symm_apply_eq, Subtype.ext_iff,
     T.extendedParabolicDoubleCosetFiberEquiv_apply_mk I J hω hg₀]
+
 /-- **Extended-Tits-system relative position classification in the `ω`-Kottwitz component**:
 when `G₀ ◁ G`, `ω` normalizes `T.ambientParabolic J`, and `(κ_I x₁)⁻¹ * κ_J x₂ = ω G₀`, there
 exists a unique `c ∈ W_I \ W_0 / W_J` such that every `(g₀ : G) * ω` with `g₀ ∈ T.bruhatCell w`
@@ -592,12 +638,14 @@ open Matrix
 def lowerUnitriangularGroup (m : Type*) [Fintype m] [LinearOrder m] (R : Type*) [CommRing R] :
     Subgroup (GL m R) :=
   (TauCeti.upperUnitriangularGroup m R).map GeneralLinearGroup.inverseTranspose.toMonoidHom
+
 /-- Unfolding formula for `lowerUnitriangularGroup`. -/
 theorem lowerUnitriangularGroup_def (m : Type*) [Fintype m] [LinearOrder m]
     (R : Type*) [CommRing R] :
     lowerUnitriangularGroup m R =
       (TauCeti.upperUnitriangularGroup m R).map
         GeneralLinearGroup.inverseTranspose.toMonoidHom := by rfl
+
 /-- `g : GL_m(R)` lies in `lowerUnitriangularGroup m R` iff `gᵀ` is upper unitriangular. -/
 @[simp, grind =] theorem mem_lowerUnitriangularGroup_iff {m : Type*} [Fintype m] [LinearOrder m]
     {R : Type*} [CommRing R] (g : GL m R) :
@@ -616,6 +664,7 @@ theorem lowerUnitriangularGroup_def (m : Type*) [Fintype m] [LinearOrder m]
       TauCeti.UpperUnitriangularGroup.mem_iff.mpr <| by
         rw [← map_inv, GeneralLinearGroup.coe_inverseTranspose, inv_inv]; exact hg
     simpa using (TauCeti.upperUnitriangularGroup m R).inv_mem hmem
+
 /-- **Big-cell disjointness in `GL_m(R)`**: the lower-unitriangular and upper-triangular subgroups
 intersect trivially (`U⁻ ⊓ B = ⊥`). -/
 theorem lowerUnitriangularGroup_inf_upperTriangularGroup (m : Type*) [Fintype m] [LinearOrder m]
@@ -629,6 +678,7 @@ theorem lowerUnitriangularGroup_inf_upperTriangularGroup (m : Type*) [Fintype m]
   · simp only [Units.val_one, one_apply_ne hij.ne]; exact hL.isUpperTriangular hij
   · simp only [Units.val_one, one_apply_eq]; exact hL.apply_diag i
   · simp only [Units.val_one, one_apply_ne hji.ne']; exact hU hji
+
 /-- Every strictly lower elementary transvection `x_{ij}(c)` (`j < i`) lies in
 `lowerUnitriangularGroup m R`. -/
 theorem transvectionUnit_mem_lowerUnitriangularGroup {m : Type*} [Fintype m] [LinearOrder m]
@@ -655,6 +705,7 @@ theorem bigCellChart_injective_glTwo_rat (g₀ : GL (Fin 2) ℚ) :
     Function.Injective (bigCellChart (lowerUnitriangularGroup (Fin 2) ℚ)
       (TauCeti.upperTriangularGroup (Fin 2) ℚ) g₀) :=
   bigCellChart_injective (lowerUnitriangularGroup_inf_upperTriangularGroup (Fin 2) ℚ) g₀
+
 /-- Concrete `GL₂(ℚ)` nontriviality witness for `localProductTriv`: with `B = U⁺`, `P` upper
 triangular, and `U = U⁻`, `B ≤ P`, `U ⊓ P = ⊥`, both `U` and `P ⧸ (B ∩ P)` are nontrivial, and
 the trivialized preimage over every translated big cell is nontrivial. -/
@@ -691,6 +742,7 @@ theorem nontrivial_localProductTriv_glTwo_rat (g₀ : GL (Fin 2) ℚ) :
     let _ := hU_nontriv; let _ := hF_nontriv; inferInstance
   let _ := hprod
   exact (localProductTriv hBP hUP g₀).symm.nontrivial
+
 /-- Concrete `GL₂(ℚ)` relative-position witness: for `B = TauCeti.upperTriangularGroup (Fin 2) ℚ`
 and the swap matrix `s = TauCeti.permutationGL (Equiv.swap 0 1)` (entries `0, 1; 1, 0`), the pairs
 `(1 B, 1 B)` and `(1 B, s B)` lie in strictly distinct relative positions `1` and `s`. -/
@@ -747,6 +799,7 @@ theorem not_injective_bigCellChart_top {G : Type*} [Group G] [Nontrivial G] (g�
     obtain ⟨g, hg⟩ := exists_ne (1 : G)
     exact hg (Subgroup.mem_bot.mp (htop ▸ Subgroup.mem_top g))
   exact ⟨hne, fun hinj ↦ hne ((bigCellChart_injective_iff ⊤ ⊤ g₀).mp hinj)⟩
+
 /-- **Sharpness counterexample on `Multiplicative (ZMod 2)`**: when `U = P = ⊤`, `U ⊓ P ≠ ⊥` and
 `bigCellChart ⊤ ⊤ 1` is not injective. -/
 theorem not_injective_bigCellChart_top_zmod_two :

@@ -309,12 +309,16 @@ lemma naiveEnumStep_some (D : FinDigraph) (w : List Bool) :
 section PolyTimeCombinators
 
 private noncomputable abbrev eBoolList : List Bool → List Bool := id
+
 private noncomputable abbrev eDigBits : FinDigraph × List Bool → List (Bool ⊕ Bool) :=
   encodeProdList encodeFinDigraph eBoolList
+
 private noncomputable abbrev eDigBitsNat :
     (FinDigraph × List Bool) × ℕ → List ((Bool ⊕ Bool) ⊕ Unit) :=
   encodeProdList eDigBits unaryUnit
+
 private noncomputable abbrev StepEnv := ((FinDigraph × List Bool) × ℕ) × List Bool
+
 private noncomputable abbrev encStepEnv : StepEnv → List (((Bool ⊕ Bool) ⊕ Unit) ⊕ Bool) :=
   encodeProdList eDigBitsNat eBoolList
 
@@ -322,37 +326,46 @@ private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst :=
   computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd :=
   computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ] {ea : α → List αΓ} {eb : β → List βΓ}
     (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma psub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma plt {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma ple {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma peq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea eBoolList f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pappend {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea eBoolList f) (hg : ComputableInPolyTime ea eBoolList g) :
     ComputableInPolyTime ea eBoolList (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pcons {α αΓ : Type} {ea : α → List αΓ} {hb : α → Bool} {hl : α → List Bool}
     (hh : ComputableInPolyTime ea encodeBool hb) (ht : ComputableInPolyTime ea eBoolList hl) :
     ComputableInPolyTime ea eBoolList (fun x ↦ hb x :: hl x) :=

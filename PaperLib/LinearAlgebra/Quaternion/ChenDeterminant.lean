@@ -43,6 +43,7 @@ namespace Equiv.Perm
 section NormalCycles
 private noncomputable def orbitCycle {α : Type*} (σ : Equiv.Perm α) (m : α) : List α :=
   List.ofFn fun k : Fin (Function.minimalPeriod σ m) ↦ (σ^[k.1]) m
+
 private lemma minimalPeriod_perm_pos {α : Type*} [Finite α] (σ : Equiv.Perm α) (m : α) :
     0 < Function.minimalPeriod σ m := by
   refine Function.minimalPeriod_pos_of_mem_periodicPts ?_
@@ -51,12 +52,15 @@ private lemma minimalPeriod_perm_pos {α : Type*} [Finite α] (σ : Equiv.Perm �
   · exact this j i hij.symm heq.symm (lt_of_le_of_ne (le_of_not_gt hlt) hij.symm)
   refine ⟨j - i, Nat.sub_pos_of_lt hlt, σ.injective.iterate i ?_⟩
   rw [← Function.iterate_add_apply, Nat.add_sub_of_le hlt.le, heq]
+
 private lemma head_orbitCycle {α : Type*} [Finite α] (σ : Equiv.Perm α) (m : α) :
     (orbitCycle σ m).head? = some m := by
   rcases Nat.exists_eq_succ_of_ne_zero (minimalPeriod_perm_pos σ m).ne' with ⟨k, hk⟩
   simp [orbitCycle, hk]
+
 private lemma mem_orbitCycle_self {α : Type*} [Finite α] (σ : Equiv.Perm α) (m : α) :
     m ∈ orbitCycle σ m := List.mem_of_head? (head_orbitCycle σ m)
+
 private lemma nodup_orbitCycle {α : Type*} (σ : Equiv.Perm α) (m : α) :
     (orbitCycle σ m).Nodup := by
   rw [orbitCycle, List.nodup_ofFn]; intro ⟨i, hi⟩ ⟨j, hj⟩ hij; by_contra hne
@@ -67,17 +71,20 @@ private lemma nodup_orbitCycle {α : Type*} (σ : Equiv.Perm α) (m : α) :
   have hper : Function.IsPeriodicPt σ (j - i) m := σ.injective.iterate i (by
     rw [← Function.iterate_add_apply, Nat.add_sub_of_le hlt.le]; exact hij.symm)
   exact absurd (hper.minimalPeriod_le (Nat.sub_pos_of_lt hlt)) (by omega)
+
 private lemma iterate_mod_minimalPeriod {α : Type*} (σ : Equiv.Perm α) (m : α) (n : ℕ) :
     (σ^[n % Function.minimalPeriod σ m]) m = (σ^[n]) m := by
   conv_rhs => rw [← Nat.div_add_mod n (Function.minimalPeriod σ m), add_comm,
     Function.iterate_add_apply]
   rw [((Function.isPeriodicPt_minimalPeriod σ m).mul_const (n / Function.minimalPeriod σ m))]
+
 private lemma mem_orbitCycle_iff {α : Type*} [Finite α] (σ : Equiv.Perm α) (m x : α) :
     x ∈ orbitCycle σ m ↔ ∃ n : ℕ, (σ^[n]) m = x := by
   simp only [orbitCycle, List.mem_ofFn]
   exact ⟨fun ⟨k, hk⟩ ↦ ⟨k.1, hk⟩, fun ⟨n, hn⟩ ↦
     ⟨⟨n % Function.minimalPeriod σ m, Nat.mod_lt _ (minimalPeriod_perm_pos σ m)⟩,
       (iterate_mod_minimalPeriod σ m n).trans hn⟩⟩
+
 private lemma orbitCycle_subset_of_mapsTo {α : Type*} [Finite α] [DecidableEq α]
     {σ : Equiv.Perm α} {S : Finset α} (hS : ∀ x ∈ S, σ x ∈ S) {m : α} (hm : m ∈ S) :
     (orbitCycle σ m).toFinset ⊆ S := by
@@ -87,6 +94,7 @@ private lemma orbitCycle_subset_of_mapsTo {α : Type*} [Finite α] [DecidableEq 
   intro n; induction n with
   | zero => exact hm
   | succ n ih => rw [Function.iterate_succ_apply' σ]; exact hS _ ih
+
 private lemma sdiff_orbitCycle_mapsTo {α : Type*} [Finite α] [DecidableEq α]
     {σ : Equiv.Perm α} {S : Finset α} (hS : ∀ x ∈ S, σ x ∈ S) (m : α) :
     ∀ x ∈ S \ (orbitCycle σ m).toFinset, σ x ∈ S \ (orbitCycle σ m).toFinset := by
@@ -97,6 +105,7 @@ private lemma sdiff_orbitCycle_mapsTo {α : Type*} [Finite α] [DecidableEq α]
   rw [← Function.iterate_succ_apply' σ, ← hn,
     show (n + (Function.minimalPeriod σ m - 1)).succ = n + Function.minimalPeriod σ m by omega,
     Function.iterate_add_apply, (Function.isPeriodicPt_minimalPeriod σ m).eq]
+
 private lemma formPerm_orbitCycle_apply_of_mem {α : Type*} [DecidableEq α]
     (σ : Equiv.Perm α) (m x : α) (hx : x ∈ orbitCycle σ m) :
     (orbitCycle σ m).formPerm x = σ x := by
@@ -104,6 +113,7 @@ private lemma formPerm_orbitCycle_apply_of_mem {α : Type*} [DecidableEq α]
   rw [List.formPerm_apply_getElem _ (nodup_orbitCycle σ m) i hi]
   simp only [orbitCycle, List.length_ofFn, List.getElem_ofFn]
   rw [iterate_mod_minimalPeriod σ m (i + 1), Function.iterate_succ_apply' σ]
+
 private noncomputable def normalCyclesAux {α : Type*} [Finite α] [LinearOrder α]
     (σ : Equiv.Perm α) (S : Finset α) : List (List α) :=
   if hS : S.Nonempty then
@@ -115,8 +125,10 @@ decreasing_by
   refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.sdiff_subset, fun heq ↦ ?_⟩)
   have hm : S.max' hS ∈ S \ (orbitCycle σ (S.max' hS)).toFinset := heq.symm ▸ S.max'_mem hS
   exact (Finset.mem_sdiff.mp hm).2 (List.mem_toFinset.mpr (mem_orbitCycle_self σ _))
+
 private lemma normalCyclesAux_empty {α : Type*} [Finite α] [LinearOrder α] (σ : Equiv.Perm α) :
     normalCyclesAux σ ∅ = [] := by rw [normalCyclesAux]; simp
+
 private lemma normalCyclesAux_nonempty {α : Type*} [Finite α] [LinearOrder α]
     (σ : Equiv.Perm α) {S : Finset α} (hS : S.Nonempty) :
     normalCyclesAux σ S = orbitCycle σ (S.max' hS) ::
@@ -222,6 +234,7 @@ private lemma sign_formPerm_of_nodup {α : Type*} [Fintype α] [DecidableEq α] 
     have hxy : x ≠ y := fun h ↦ (List.nodup_cons.mp hnd).1 (h ▸ List.mem_cons_self)
     rw [List.formPerm_cons_cons, map_mul, Units.val_mul, Equiv.Perm.sign_swap hxy,
       sign_formPerm_of_nodup (List.cons_ne_nil y l) hnd.of_cons]; simp [pow_succ']
+
 private lemma sign_prod_formPerm {α : Type*} [Fintype α] [DecidableEq α] :
     ∀ {L : List (List α)}, (∀ c ∈ L, c ≠ [] ∧ c.Nodup) → L.length ≤ (L.map List.length).sum ∧
         (Equiv.Perm.sign (L.map List.formPerm).prod : ℤ) =
@@ -234,11 +247,13 @@ private lemma sign_prod_formPerm {α : Type*} [Fintype α] [DecidableEq α] :
     simp only [List.map_cons, List.prod_cons, List.length_cons, List.sum_cons, map_mul,
       Units.val_mul, sign_formPerm_of_nodup hc1 hc2, hsign, ← pow_add]
     exact ⟨by omega, congrArg ((-1 : ℤ) ^ ·) (by omega)⟩
+
 private lemma perm_flatten_normalCycles_univ {α : Type*} [Fintype α] [LinearOrder α]
     (σ : Equiv.Perm α) : σ.normalCycles.flatten.Perm Finset.univ.toList := by
   rw [List.perm_ext_iff_of_nodup (nodup_flatten_normalCycles σ) (Finset.nodup_toList _)]
   exact fun x ↦ ⟨fun _ ↦ Finset.mem_toList.mpr (Finset.mem_univ x),
     fun _ ↦ mem_flatten_normalCycles σ x⟩
+
 private lemma sum_length_normalCycles {α : Type*} [Fintype α] [LinearOrder α]
     (σ : Equiv.Perm α) : (σ.normalCycles.map List.length).sum = Fintype.card α := by
   rw [← List.length_flatten, (perm_flatten_normalCycles_univ σ).length_eq, Finset.length_toList,
@@ -250,6 +265,7 @@ theorem normalCycles_length_le_card {α : Type*} [Fintype α] [LinearOrder α] (
   have h := (sign_prod_formPerm fun c hc ↦
     ⟨(mem_normalCycles_head_max σ hc).1, (mem_normalCycles_head_max σ hc).2.1⟩).1
   rwa [sum_length_normalCycles σ] at h
+
 /-- The sign of `σ` equals `(-1) ^ (Fintype.card α - σ.normalCycles.length)`. -/
 theorem sign_eq_neg_one_pow_card_sub_normalCycles_length {α : Type*} [Fintype α] [LinearOrder α]
     (σ : Equiv.Perm α) :
@@ -273,6 +289,7 @@ private lemma orbitCycle_map_injective {α β : Type*} [Finite α] [Finite β] (
       change (τ^[Function.minimalPeriod σ (g y)]) y = y
       exact g.injective ((hiter _).symm.trans (Function.isPeriodicPt_minimalPeriod σ (g y)).eq)))
   simp [orbitCycle, List.map_ofFn, Function.comp_def, hiter, hper]
+
 private lemma normalCyclesAux_map_strictMono {α β : Type*} [Finite α] [LinearOrder α]
     [Finite β] [LinearOrder β] (g : β ↪ α) (hg : StrictMono g)
     (σ : Equiv.Perm α) (τ : Equiv.Perm β) (hστ : ∀ y : β, σ (g y) = g (τ y)) (T : Finset β) :
@@ -400,6 +417,7 @@ private noncomputable def maxTailProd {α : Type*} [Fintype α] [LinearOrder α]
     (A : Matrix α α R) (m : α) (σ : Equiv.Perm α) : R :=
   ((Equiv.Perm.orbitCycle σ m).tail.map fun x ↦ A x (σ x)).prod *
     (σ.normalCycles.tail.map fun c ↦ (c.map fun x ↦ A x (σ x)).prod).prod
+
 private lemma normalCycles_eq_cons_of_max {α : Type*} [Fintype α] [LinearOrder α]
     {m : α} (hm : ∀ x : α, x ≤ m) (σ : Equiv.Perm α) :
     σ.normalCycles = Equiv.Perm.orbitCycle σ m ::
@@ -408,12 +426,14 @@ private lemma normalCycles_eq_cons_of_max {α : Type*} [Fintype α] [LinearOrder
   have hmax : Finset.univ.max' hα = m :=
     le_antisymm (Finset.max'_le _ _ _ fun x _ ↦ hm x) (Finset.le_max' _ m (Finset.mem_univ m))
   rw [Equiv.Perm.normalCycles, Equiv.Perm.normalCyclesAux_nonempty σ hα, hmax]
+
 private lemma orbitCycle_eq_cons_tail {α : Type*} [Finite α] (σ : Equiv.Perm α) (m : α) :
     Equiv.Perm.orbitCycle σ m = m :: (Equiv.Perm.orbitCycle σ m).tail := by
   have hhead := Equiv.Perm.head_orbitCycle σ m
   rcases horb : Equiv.Perm.orbitCycle σ m with _ | ⟨x, xs⟩
   · simp [horb] at hhead
   · rw [horb, List.head?_cons, Option.some.injEq] at hhead; simp [hhead]
+
 private lemma prod_normalCycles_eq_mul_maxTailProd {α : Type*} [Fintype α] [LinearOrder α]
     {R : Type*} [Ring R] {m : α} (hm : ∀ x : α, x ≤ m) (A : Matrix α α R) (σ : Equiv.Perm α) :
     (σ.normalCycles.map fun c ↦ (c.map fun x ↦ A x (σ x)).prod).prod =
@@ -422,6 +442,7 @@ private lemma prod_normalCycles_eq_mul_maxTailProd {α : Type*} [Fintype α] [Li
     rw [normalCycles_eq_cons_of_max hm σ]; rfl
   conv_lhs => rw [hcons, orbitCycle_eq_cons_tail σ m]
   simp [maxTailProd, mul_assoc]
+
 private lemma maxTailProd_updateRow {α : Type*} [Fintype α] [LinearOrder α] [DecidableEq α]
     {R : Type*} [Ring R] {m : α} (hm : ∀ x : α, x ≤ m) (A : Matrix α α R) (u : α → R)
     (σ : Equiv.Perm α) : maxTailProd (A.updateRow m u) m σ = maxTailProd A m σ := by
@@ -477,36 +498,44 @@ private lemma map_formPerm_cons_eq_zipWith {α R : Type*} [DecidableEq α]
   · simp [Nat.mod_eq_of_lt (Nat.succ_lt_succ hj), List.getElem_append_left hj]
   · obtain rfl : j = l.length := by omega
     simp
+
 private abbrev maxCycleTuple (α : Type*) [Fintype α] (m : α) :=
   Σ (k : Fin (Fintype.card α)),
     Σ (f : {f : Fin k.1 → {x : α // x ≠ m} // Function.Injective f}),
       Equiv.Perm {x : α // x ≠ m ∧ ∀ i : Fin k.1, x ≠ (f.1 i).1}
+
 private def maxCycleList {α : Type*} {m : α} {n : ℕ}
     (f : {f : Fin n → {x : α // x ≠ m} // Function.Injective f}) : List α :=
   m :: List.ofFn fun i ↦ (f.1 i).1
+
 private lemma nodup_maxCycleList {α : Type*} {m : α} {n : ℕ}
     (f : {f : Fin n → {x : α // x ≠ m} // Function.Injective f}) : (maxCycleList f).Nodup :=
   List.nodup_cons.mpr ⟨fun hm_in ↦ by
       rcases List.mem_ofFn.mp hm_in with ⟨i, hi⟩; exact (f.1 i).2 hi,
     List.nodup_ofFn.mpr (Subtype.val_injective.comp f.2)⟩
+
 private lemma not_mem_maxCycleList_iff {α : Type*} {m : α} {n : ℕ}
     (f : {f : Fin n → {x : α // x ≠ m} // Function.Injective f}) (x : α) :
     x ∉ maxCycleList f ↔ x ≠ m ∧ ∀ i : Fin n, x ≠ (f.1 i).1 := by simp [maxCycleList, eq_comm]
+
 private def maxCyclePerm {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : maxCycleTuple α m) : Equiv.Perm α :=
   (maxCycleList w.2.1).formPerm * Equiv.Perm.ofSubtype w.2.2
+
 private lemma maxCyclePerm_apply_mem {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : maxCycleTuple α m) {x : α} (hx : x ∈ maxCycleList w.2.1) :
     maxCyclePerm w x = (maxCycleList w.2.1).formPerm x :=
   have hnp : ¬ (x ≠ m ∧ ∀ i : Fin w.1.1, x ≠ (w.2.1.1 i).1) :=
     fun hp ↦ (not_mem_maxCycleList_iff w.2.1 x).mpr hp hx
   by simp [maxCyclePerm, Equiv.Perm.ofSubtype_apply_of_not_mem w.2.2 hnp]
+
 private lemma maxCyclePerm_apply_compl {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : maxCycleTuple α m) (y : {x : α // x ≠ m ∧ ∀ i : Fin w.1.1, x ≠ (w.2.1.1 i).1}) :
     maxCyclePerm w y.1 = (w.2.2 y).1 := by
   have hnot := (not_mem_maxCycleList_iff w.2.1 (w.2.2 y).1).mpr (w.2.2 y).2
   simp [maxCyclePerm, Equiv.Perm.ofSubtype_apply_of_mem w.2.2 y.2,
     List.formPerm_apply_of_notMem hnot]
+
 private lemma maxCyclePerm_orbit {α : Type*} [Fintype α] [DecidableEq α] {m : α}
     (w : maxCycleTuple α m) :
     Function.minimalPeriod (maxCyclePerm w) m = w.1.1 + 1 ∧
@@ -536,6 +565,7 @@ private lemma maxCyclePerm_orbit {α : Type*} [Fintype α] [DecidableEq α] {m :
     exact hs_pos.ne' (((nodup_maxCycleList w.2.1).getElem_inj_iff).mp heq)
   exact ⟨hper, List.ext_getElem (by simp [Equiv.Perm.orbitCycle, hper, hlen])
     fun j _ hj2 ↦ by simp only [Equiv.Perm.orbitCycle, List.getElem_ofFn]; exact hiter j hj2⟩
+
 private lemma bijective_maxCyclePerm {α : Type*} [Fintype α] [DecidableEq α] (m : α) :
     Function.Bijective (maxCyclePerm (α := α) (m := m)) := by
   refine ⟨?_, ?_⟩
@@ -679,15 +709,18 @@ theorem chenDet_updateRow_last_add {n : ℕ} {R : Type*} [Ring R]
     (A.updateRow (Fin.last n) (u + v)).chenDet =
       (A.updateRow (Fin.last n) u).chenDet + (A.updateRow (Fin.last n) v).chenDet :=
   chenDet_updateRow_max_add Fin.le_last A u v
+
 /-- `Matrix.chenDet` on `Fin (n + 1)` is left `R`-homogeneous in the last row `Fin.last n`. -/
 theorem chenDet_updateRow_last_smul {n : ℕ} {R : Type*} [Ring R]
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (r : R) (u : Fin (n + 1) → R) :
     (A.updateRow (Fin.last n) (r • u)).chenDet = r * (A.updateRow (Fin.last n) u).chenDet :=
   chenDet_updateRow_max_smul Fin.le_last A r u
+
 /-- `Matrix.chenDet` on `Fin (n + 1)` vanishes when the last row is zero. -/
 theorem chenDet_of_row_last_zero {n : ℕ} {R : Type*} [Ring R]
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (h0 : A (Fin.last n) = 0) : A.chenDet = 0 :=
   chenDet_of_row_max_zero Fin.le_last A h0
+
 /-- Block reduction of `Matrix.chenDet` on `Fin (n + 1)` along the last row `Fin.last n`. -/
 theorem chenDet_of_row_last_eq_zero_of_ne {n : ℕ} {R : Type*} [Ring R]
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R)

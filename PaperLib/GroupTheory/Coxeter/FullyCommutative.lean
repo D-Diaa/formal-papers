@@ -44,10 +44,13 @@ namespace CoxeterMatrix
 /-- A Coxeter matrix `M` is *right-angled* if every off-diagonal entry equals `2` or `0` (`∞`). -/
 def IsRightAngled {B : Type*} (M : CoxeterMatrix B) : Prop :=
   ∀ i j : B, i ≠ j → M i j = 2 ∨ M i j = 0
+
 theorem isRightAngled_def {B : Type*} (M : CoxeterMatrix B) :
     M.IsRightAngled = (∀ i j : B, i ≠ j → M i j = 2 ∨ M i j = 0) := (rfl)
+
 @[grind =] theorem isRightAngled_iff {B : Type*} {M : CoxeterMatrix B} :
     M.IsRightAngled ↔ ∀ i j : B, i ≠ j → M i j = 2 ∨ M i j = 0 := Iff.rfl
+
 /-- Under `ℕ`-encoding (`0` for `∞`), `M` is right-angled iff every entry is at most `2`. -/
 theorem isRightAngled_iff_le_two {B : Type*} {M : CoxeterMatrix B} :
     M.IsRightAngled ↔ ∀ i j : B, M i j ≤ 2 := by
@@ -56,21 +59,26 @@ theorem isRightAngled_iff_le_two {B : Type*} {M : CoxeterMatrix B} :
     · subst hij; simp
     · rcases h i j hij with h2 | h0 <;> omega
   · have hne1 := M.off_diagonal i j hij; have hle := h i j; omega
+
 /-- In a right-angled Coxeter matrix, distinct indices with `M i j ≠ 2` satisfy `M i j = 0`. -/
 theorem IsRightAngled.eq_zero_of_ne_two {B : Type*} {M : CoxeterMatrix B}
     (hM : M.IsRightAngled) {i j : B} (hij : i ≠ j) (h2 : M i j ≠ 2) : M i j = 0 :=
   (hM i j hij).resolve_left h2
+
 /-- Pulling back a right-angled Coxeter matrix along an injective map preserves right-angledness. -/
 theorem IsRightAngled.comap {B B' : Type*} {M : CoxeterMatrix B} (hM : M.IsRightAngled)
     {f : B' → B} (hf : Function.Injective f) : (M.comap hf).IsRightAngled := fun i j hij ↦ by
   rw [comap_apply]; exact hM (f i) (f j) (hf.ne hij)
+
 /-- Reindexing a right-angled Coxeter matrix along an equivalence preserves right-angledness. -/
 theorem IsRightAngled.reindex {B B' : Type*} {M : CoxeterMatrix B} (hM : M.IsRightAngled)
     (e : B ≃ B') : (M.reindex e).IsRightAngled := fun i j hij ↦ by
   rw [reindex_apply]; exact hM (e.symm i) (e.symm j) (e.symm.injective.ne hij)
+
 /-- The dihedral Coxeter matrix `CoxeterMatrix.I 0` ($I_2(2)$) is right-angled. -/
 theorem isRightAngled_I_zero : (CoxeterMatrix.I 0).IsRightAngled := by
   intro i j hij; left; simp [CoxeterMatrix.I, hij]
+
 /-- For every `k : ℕ`, `CoxeterMatrix.I (k + 1)` ($I_2(k + 3)$) is not right-angled. -/
 theorem not_isRightAngled_I_succ (k : ℕ) : ¬ (CoxeterMatrix.I (k + 1)).IsRightAngled := by
   intro h; have h01 : (0 : Fin 2) ≠ 1 := by decide
@@ -95,6 +103,7 @@ attribute [instance] Heap.instPartialOrder
 universe v u in
 /-- Coercion from an `α`-heap to its underlying partially ordered vertex carrier. -/
 instance Heap.instCoeSort (α : Type u) : CoeSort (Heap.{v, u} α) (Type v) := ⟨Heap.Carrier⟩
+
 universe v₁ v₂ u in
 /-- A morphism of `α`-labeled heaps `φ : HeapHom H₁ H₂`, i.e., a monotone map preserving labels. -/
 structure HeapHom {α : Type u} (H₁ : Heap.{v₁, u} α) (H₂ : Heap.{v₂, u} α) where
@@ -113,26 +122,38 @@ variable {α : Type u} {H₁ : Heap.{v₁, u} α} {H₂ : Heap.{v₂, u} α} {H�
 instance instFunLike : FunLike (HeapHom H₁ H₂) H₁ H₂ where
   coe := toFun
   coe_injective φ ψ h := by cases φ; cases ψ; congr
+
 @[simp] theorem coe_mk (f : H₁ → H₂) (hm : Monotone f) (hl : ∀ x, H₂.label (f x) = H₁.label x) :
     ⇑(HeapHom.mk f hm hl) = f := (rfl)
+
 @[simp] theorem toFun_eq_coe (φ : HeapHom H₁ H₂) : φ.toFun = ⇑φ := (rfl)
+
 @[ext (iff := false)] theorem ext {φ ψ : HeapHom H₁ H₂} (h : ∀ x : H₁, φ x = ψ x) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 /-- Every morphism of `α`-heaps is monotone. -/
 theorem monotone (φ : HeapHom H₁ H₂) : Monotone φ := φ.monotone'
+
 @[simp, grind =] theorem label_apply (φ : HeapHom H₁ H₂) (x : H₁) : H₂.label (φ x) = H₁.label x :=
   φ.label_apply' x
+
 /-- The identity morphism on an `α`-heap `H`. -/
 protected def id (H : Heap.{v₁, u} α) : HeapHom H H := ⟨fun x ↦ x, monotone_id, fun _ ↦ rfl⟩
+
 @[simp] theorem id_apply (H : Heap.{v₁, u} α) (x : H) : HeapHom.id H x = x := (rfl)
+
 /-- Composition of morphisms of `α`-heaps. -/
 def comp (ψ : HeapHom H₂ H₃) (φ : HeapHom H₁ H₂) : HeapHom H₁ H₃ :=
   ⟨fun x ↦ ψ (φ x), ψ.monotone.comp φ.monotone,
     fun x ↦ (ψ.label_apply (φ x)).trans (φ.label_apply x)⟩
+
 @[simp] theorem comp_apply (ψ : HeapHom H₂ H₃) (φ : HeapHom H₁ H₂) (x : H₁) :
     ψ.comp φ x = ψ (φ x) := (rfl)
+
 @[simp] theorem id_comp (φ : HeapHom H₁ H₂) : (HeapHom.id H₂).comp φ = φ := by ext; rfl
+
 @[simp] theorem comp_id (φ : HeapHom H₁ H₂) : φ.comp (HeapHom.id H₁) = φ := by ext; rfl
+
 /-- Associativity of composition of `HeapHom`s. -/
 theorem comp_assoc {H₄ : Heap.{v₄, u} α} (χ : HeapHom H₃ H₄) (ψ : HeapHom H₂ H₃)
     (φ : HeapHom H₁ H₂) : (χ.comp ψ).comp φ = χ.comp (ψ.comp φ) := by ext; rfl
@@ -156,45 +177,66 @@ instance instEquivLike : EquivLike (HeapIso H₁ H₂) H₁ H₂ where
   left_inv e := e.toOrderIso.left_inv
   right_inv e := e.toOrderIso.right_inv
   coe_injective' e₁ e₂ h _ := by cases e₁; cases e₂; congr; exact DFunLike.coe_injective h
+
 @[simp] theorem coe_toOrderIso (e : HeapIso H₁ H₂) : ⇑e.toOrderIso = ⇑e := (rfl)
+
 @[simp] theorem apply_mk (f : H₁ ≃o H₂) (hl : ∀ x, H₂.label (f x) = H₁.label x) (x : H₁) :
     (HeapIso.mk f hl) x = f x := (rfl)
+
 @[ext (iff := false)] theorem ext {e₁ e₂ : HeapIso H₁ H₂} (h : ∀ x : H₁, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem label_apply (e : HeapIso H₁ H₂) (x : H₁) : H₂.label (e x) = H₁.label x :=
   e.label_apply' x
+
 /-- Identity isomorphism on an `α`-heap `H`. -/
 @[refl] protected def refl (H : Heap.{v₁, u} α) : HeapIso H H := ⟨OrderIso.refl H, fun _ ↦ rfl⟩
+
 @[simp] theorem refl_apply (H : Heap.{v₁, u} α) (x : H) : HeapIso.refl H x = x := (rfl)
+
 /-- Inverse of an isomorphism of `α`-heaps. -/
 @[symm] protected def symm (e : HeapIso H₁ H₂) : HeapIso H₂ H₁ where
   toOrderIso := e.toOrderIso.symm
   label_apply' y := by
     simpa only [OrderIso.apply_symm_apply] using (e.label_apply' (e.toOrderIso.symm y)).symm
+
 @[simp] theorem symm_toOrderIso (e : HeapIso H₁ H₂) : e.symm.toOrderIso = e.toOrderIso.symm := (rfl)
+
 @[simp] theorem symm_apply_apply (e : HeapIso H₁ H₂) (x : H₁) : e.symm (e x) = x :=
   e.toOrderIso.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : HeapIso H₁ H₂) (y : H₂) : e (e.symm y) = y :=
   e.toOrderIso.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : HeapIso H₁ H₂) : e.symm.symm = e := by ext; rfl
+
 /-- Label preservation along the inverse of a `HeapIso`. -/
 theorem symm_label_apply (e : HeapIso H₁ H₂) (y : H₂) : H₁.label (e.symm y) = H₂.label y :=
   e.symm.label_apply y
+
 /-- Composition of isomorphisms of `α`-heaps. -/
 @[trans] protected def trans (e₁ : HeapIso H₁ H₂) (e₂ : HeapIso H₂ H₃) : HeapIso H₁ H₃ :=
   ⟨e₁.toOrderIso.trans e₂.toOrderIso, fun x ↦ (e₂.label_apply (e₁ x)).trans (e₁.label_apply x)⟩
+
 @[simp] theorem trans_apply (e₁ : HeapIso H₁ H₂) (e₂ : HeapIso H₂ H₃) (x : H₁) :
     e₁.trans e₂ x = e₂ (e₁ x) := (rfl)
+
 /-- Underlying forward morphism `HeapHom H₁ H₂` of a `HeapIso`. -/
 def toHom (e : HeapIso H₁ H₂) : HeapHom H₁ H₂ := ⟨e, e.toOrderIso.monotone, e.label_apply⟩
+
 /-- Underlying inverse morphism `HeapHom H₂ H₁` of a `HeapIso`. -/
 def invHom (e : HeapIso H₁ H₂) : HeapHom H₂ H₁ := e.symm.toHom
+
 @[simp] theorem toHom_apply (e : HeapIso H₁ H₂) (x : H₁) : e.toHom x = e x := (rfl)
+
 @[simp] theorem invHom_apply (e : HeapIso H₁ H₂) (y : H₂) : e.invHom y = e.symm y := (rfl)
+
 @[simp] theorem invHom_comp_toHom (e : HeapIso H₁ H₂) :
     e.invHom.comp e.toHom = HeapHom.id H₁ := by ext x; simp
+
 @[simp] theorem toHom_comp_invHom (e : HeapIso H₁ H₂) :
     e.toHom.comp e.invHom = HeapHom.id H₂ := by ext y; simp
+
 /-- Construct an isomorphism of `α`-heaps from a pair of mutually inverse `HeapHom`s. -/
 def ofHomInv (φ : HeapHom H₁ H₂) (ψ : HeapHom H₂ H₁)
     (h₁ : ψ.comp φ = HeapHom.id H₁) (h₂ : φ.comp ψ = HeapHom.id H₂) : HeapIso H₁ H₂ where
@@ -207,14 +249,18 @@ def ofHomInv (φ : HeapHom H₁ H₂) (ψ : HeapHom H₂ H₁)
         have h : ψ (φ x) ≤ ψ (φ y) := ψ.monotone hle
         rwa [hx, hy] at h, fun hle ↦ φ.monotone hle⟩ }
   label_apply' := φ.label_apply
+
 @[simp] theorem ofHomInv_apply (φ : HeapHom H₁ H₂) (ψ : HeapHom H₂ H₁)
     (h₁ : ψ.comp φ = HeapHom.id H₁) (h₂ : φ.comp ψ = HeapHom.id H₂) (x : H₁) :
     ofHomInv φ ψ h₁ h₂ x = φ x := (rfl)
+
 @[simp] theorem toHom_ofHomInv (φ : HeapHom H₁ H₂) (ψ : HeapHom H₂ H₁)
     (h₁ : ψ.comp φ = HeapHom.id H₁) (h₂ : φ.comp ψ = HeapHom.id H₂) :
     (ofHomInv φ ψ h₁ h₂).toHom = φ := by ext; rfl
+
 @[simp, grind =] theorem le_iff_le (e : HeapIso H₁ H₂) {x y : H₁} : e x ≤ e y ↔ x ≤ y :=
   e.toOrderIso.le_iff_le
+
 @[simp, grind =] theorem lt_iff_lt (e : HeapIso H₁ H₂) {x y : H₁} : e x < e y ↔ x < y :=
   e.toOrderIso.lt_iff_lt
 
@@ -225,31 +271,38 @@ def ofHomInv (φ : HeapHom H₁ H₂) (ψ : HeapHom H₂ H₁)
       (fun heq ↦ EquivLike.injective e heq) (fun heq ↦ EquivLike.injective e heq)
   · rcases h (e.symm z) (by simpa using e.symm.le_iff_le.mpr hxz)
       (by simpa using e.symm.le_iff_le.mpr hzy) with heq | heq <;> [left; right] <;> simp [← heq]
+
 @[simp, grind =] theorem isMax_iff (e : HeapIso H₁ H₂) {x : H₁} : IsMax (e x) ↔ IsMax x := by
   refine ⟨fun h y hxy ↦ e.le_iff_le.mp (h (e.le_iff_le.mpr hxy)), fun h y hxy ↦ ?_⟩
   have hy : x ≤ e.symm y := by simpa using e.symm.le_iff_le.mpr hxy
   have hy' : e.symm y ≤ x := h hy; simpa using e.le_iff_le.mpr hy'
+
 @[simp, grind =] theorem isMin_iff (e : HeapIso H₁ H₂) {x : H₁} : IsMin (e x) ↔ IsMin x := by
   refine ⟨fun h y hyx ↦ e.le_iff_le.mp (h (e.le_iff_le.mpr hyx)), fun h y hyx ↦ ?_⟩
   have hy : e.symm y ≤ x := by simpa using e.symm.le_iff_le.mpr hyx
   have hy' : x ≤ e.symm y := h hy; simpa using e.le_iff_le.mpr hy'
+
 /-- Isomorphic finite `α`-heaps have equal `Fintype.card`. -/
 theorem card_eq [Fintype H₁] [Fintype H₂] (e : HeapIso H₁ H₂) :
     Fintype.card H₁ = Fintype.card H₂ := Fintype.card_congr e.toOrderIso.toEquiv
+
 /-- Isomorphic `α`-heaps have equal `Nat.card`. -/
 theorem natCard_eq (e : HeapIso H₁ H₂) : Nat.card H₁ = Nat.card H₂ :=
   Nat.card_congr e.toOrderIso.toEquiv
+
 @[simp] theorem isLowerSet_image (e : HeapIso H₁ H₂) {I : Set H₁} :
     IsLowerSet (e '' I) ↔ IsLowerSet I := by
   refine ⟨fun h x y hyx hx ↦ ?_, fun h x y hyx ⟨z, hz, heq⟩ ↦ ?_⟩
   · obtain ⟨z, hz, heq⟩ := h (e.le_iff_le.mpr hyx) ⟨x, hx, rfl⟩
     exact EquivLike.injective e heq ▸ hz
   · subst heq; exact ⟨e.symm y, h (by simpa using e.symm.le_iff_le.mpr hyx) hz, by simp⟩
+
 @[simp] theorem isLowerSet_preimage (e : HeapIso H₁ H₂) {J : Set H₂} :
     IsLowerSet (e ⁻¹' J) ↔ IsLowerSet J := by
   refine ⟨fun h x y hyx hx ↦ ?_, fun h x y hyx hx ↦ h (e.le_iff_le.mpr hyx) hx⟩
   have hx' : e.symm x ∈ e ⁻¹' J := by simp [hx]
   simpa using h (e.symm.le_iff_le.mpr hyx) hx'
+
 @[simp] theorem image_Iic (e : HeapIso H₁ H₂) (q : H₁) : e '' Set.Iic q = Set.Iic (e q) :=
   e.toOrderIso.image_Iic q
 end Basic
@@ -270,20 +323,27 @@ universe v u
 variable {α : Type u}
 /-- The induced subheap of `H` on a subset `S : Set H`, with subtype order and restricted labels. -/
 @[expose] def subheap (H : Heap.{v, u} α) (S : Set H) : Heap.{v, u} α := ⟨S, fun x ↦ H.label x.1⟩
+
 @[simp, grind =] theorem subheap_label (H : Heap.{v, u} α) (S : Set H) (x : H.subheap S) :
     (H.subheap S).label x = H.label x.1 := (rfl)
+
 @[simp] theorem subheap_le_iff {H : Heap.{v, u} α} {S : Set H} {x y : H.subheap S} :
     x ≤ y ↔ (x.1 : H) ≤ y.1 := Iff.rfl
+
 @[simp] theorem subheap_lt_iff {H : Heap.{v, u} α} {S : Set H} {x y : H.subheap S} :
     x < y ↔ (x.1 : H) < y.1 := Iff.rfl
+
 /-- Canonical isomorphism between `H.subheap Set.univ` and `H`. -/
 def subheapUnivIso (H : Heap.{v, u} α) : HeapIso (H.subheap Set.univ) H :=
   ⟨{ toFun := Subtype.val, invFun := fun x ↦ ⟨x, trivial⟩,
      left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }, fun _ ↦ rfl⟩
+
 @[simp] theorem subheapUnivIso_apply (H : Heap.{v, u} α) (x : H.subheap Set.univ) :
     H.subheapUnivIso x = x.1 := (rfl)
+
 @[simp] theorem subheapUnivIso_symm_apply (H : Heap.{v, u} α) (x : H) :
     H.subheapUnivIso.symm x = ⟨x, trivial⟩ := (rfl)
+
 /-- Transitivity isomorphism `((H.subheap S).subheap T)` to `H.subheap (Subtype.val '' T)`. -/
 def subheapSubheapIso (H : Heap.{v, u} α) (S : Set H) (T : Set (H.subheap S)) :
     HeapIso ((H.subheap S).subheap T) (H.subheap (Subtype.val '' T)) where
@@ -297,6 +357,7 @@ def subheapSubheapIso (H : Heap.{v, u} α) (S : Set H) (T : Set (H.subheap S)) :
       left_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl), right_inv := fun _ ↦ Subtype.ext rfl
       map_rel_iff' := Iff.rfl }
   label_apply' _ := rfl
+
 @[simp] theorem subheapSubheapIso_apply_coe (H : Heap.{v, u} α) (S : Set H)
     (T : Set (H.subheap S)) (x : (H.subheap S).subheap T) :
     ((H.subheapSubheapIso S T x).1 : H) = x.1.1 := (rfl)
@@ -312,8 +373,10 @@ def subheapCongr {H : Heap.{v, u} α} {S₁ S₂ : Set H} (h : S₁ = S₂) :
     HeapIso (H.subheap S₁) (H.subheap S₂) :=
   ⟨{ toFun := fun x ↦ ⟨x.1, h ▸ x.2⟩, invFun := fun y ↦ ⟨y.1, h.symm ▸ y.2⟩,
      left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }, fun _ ↦ rfl⟩
+
 @[simp] theorem subheapCongr_apply_coe {H : Heap.{v, u} α} {S₁ S₂ : Set H} (h : S₁ = S₂)
     (x : H.subheap S₁) : ((subheapCongr h x).1 : H) = x.1 := (rfl)
+
 /-- Restrict a `HeapIso H₁ H₂` to subheaps `S₁ : Set H₁` and `S₂ : Set H₂` matched by `e`. -/
 def restrictSubheap {H₁ : Heap.{v₁, u} α} {H₂ : Heap.{v₂, u} α} (e : HeapIso H₁ H₂)
     (S₁ : Set H₁) (S₂ : Set H₂) (h : ∀ x : H₁, x ∈ S₁ ↔ e x ∈ S₂) :
@@ -323,9 +386,11 @@ def restrictSubheap {H₁ : Heap.{v₁, u} α} {H₂ : Heap.{v₂, u} α} (e : H
      left_inv := fun x ↦ Subtype.ext (e.symm_apply_apply x.1),
      right_inv := fun y ↦ Subtype.ext (e.apply_symm_apply y.1),
      map_rel_iff' := @fun _ _ ↦ e.le_iff_le }, fun x ↦ e.label_apply x.1⟩
+
 @[simp] theorem restrictSubheap_apply_coe {H₁ : Heap.{v₁, u} α} {H₂ : Heap.{v₂, u} α}
     (e : HeapIso H₁ H₂) (S₁ : Set H₁) (S₂ : Set H₂) (h : ∀ x : H₁, x ∈ S₁ ↔ e x ∈ S₂)
     (x : H₁.subheap S₁) : ((e.restrictSubheap S₁ S₂ h x).1 : H₂) = e x.1 := (rfl)
+
 @[simp] theorem restrictSubheap_symm_apply_coe {H₁ : Heap.{v₁, u} α} {H₂ : Heap.{v₂, u} α}
     (e : HeapIso H₁ H₂) (S₁ : Set H₁) (S₂ : Set H₂) (h : ∀ x : H₁, x ∈ S₁ ↔ e x ∈ S₂)
     (y : H₂.subheap S₂) : ((e.restrictSubheap S₁ S₂ h).symm y).1 = e.symm y.1 := (rfl)
@@ -338,6 +403,7 @@ end LabeledHeap
 theorem IsMax.isLowerSet_compl_singleton {P : Type*} [PartialOrder P] {q : P} (hq : IsMax q) :
     IsLowerSet ({q}ᶜ : Set P) :=
   fun _ _ hyx hx hyq ↦ hx (le_antisymm (hq (hyq ▸ hyx)) (hyq ▸ hyx))
+
 universe v u in
 /-- Inside a lower set `I` of `H`, subheap covers coincide with ambient covers. -/
 theorem IsLowerSet.subheap_covBy_iff {α : Type u} {H : LabeledHeap.Heap.{v, u} α} {I : Set H}
@@ -346,6 +412,7 @@ theorem IsLowerSet.subheap_covBy_iff {α : Type u} {H : LabeledHeap.Heap.{v, u} 
   refine and_congr_right fun _ ↦ ⟨fun h z hxz hzy ↦ ?_, fun h z hxz hzy ↦ ?_⟩
   · exact (h ⟨z, hI hzy y.2⟩ hxz hzy).imp (congrArg Subtype.val) (congrArg Subtype.val)
   · exact (h z.1 hxz hzy).imp Subtype.ext Subtype.ext
+
 universe v u in
 /-- Inside a lower set `I` of `H`, `x` is minimal in `H.subheap I` iff `x.1` is minimal in `H`. -/
 theorem IsLowerSet.subheap_isMin_iff {α : Type u} {H : LabeledHeap.Heap.{v, u} α} {I : Set H}
@@ -361,16 +428,20 @@ variable {B : Type*}
 def IsCommMove (M : CoxeterMatrix B) (u v : List B) : Prop :=
   ∃ pre suf : List B, ∃ i j : B,
     M i j = 2 ∧ u = pre ++ [i, j] ++ suf ∧ v = pre ++ [j, i] ++ suf
+
 theorem isCommMove_def (M : CoxeterMatrix B) (u v : List B) :
     M.IsCommMove u v = (∃ pre suf : List B, ∃ i j : B,
       M i j = 2 ∧ u = pre ++ [i, j] ++ suf ∧ v = pre ++ [j, i] ++ suf) := (rfl)
+
 @[grind =] theorem isCommMove_iff {M : CoxeterMatrix B} {u v : List B} :
     M.IsCommMove u v ↔ ∃ pre suf : List B, ∃ i j : B,
       M i j = 2 ∧ u = pre ++ [i, j] ++ suf ∧ v = pre ++ [j, i] ++ suf := Iff.rfl
+
 private lemma leftBraidWord_eq_pair {M : CoxeterMatrix B} {i j : B} (hM : M i j = 2) :
     CoxeterSystem.leftBraidWord M i j = [i, j] := by
   rw [CoxeterSystem.leftBraidWord_def, hM, CoxeterSystem.leftAlternatingWord_succ,
     CoxeterSystem.leftAlternatingWord_succ, CoxeterSystem.leftAlternatingWord_zero]
+
 /-- Elementary commutation moves coincide with genuine braid moves of length `2`. -/
 theorem isCommMove_iff_isBraidMoveOfLen_two {M : CoxeterMatrix B} {u v : List B} :
     M.IsCommMove u v ↔ CoxeterSystem.IsBraidMoveOfLen M 2 u v := by
@@ -388,28 +459,35 @@ variable {M : CoxeterMatrix B} {u v : List B}
 /-- Symmetry of elementary commutation moves. -/
 theorem symm (h : M.IsCommMove u v) : M.IsCommMove v u :=
   isCommMove_iff_isBraidMoveOfLen_two.mpr (isCommMove_iff_isBraidMoveOfLen_two.mp h).symm
+
 /-- Elementary commutation moves connect distinct words. -/
 theorem ne (h : M.IsCommMove u v) : u ≠ v := (isCommMove_iff_isBraidMoveOfLen_two.mp h).ne
+
 /-- Every elementary commutation move is a braid move. -/
 theorem isBraidMove (h : M.IsCommMove u v) : CoxeterSystem.IsBraidMove M u v :=
   (isCommMove_iff_isBraidMoveOfLen_two.mp h).isBraidMove
+
 /-- Elementary commutation moves preserve word length. -/
 theorem length_eq (h : M.IsCommMove u v) : u.length = v.length := h.isBraidMove.length_eq
+
 /-- Prepending a prefix preserves an elementary commutation move. -/
 theorem append_left (pre₀ : List B) (h : M.IsCommMove u v) :
     M.IsCommMove (pre₀ ++ u) (pre₀ ++ v) :=
   isCommMove_iff_isBraidMoveOfLen_two.mpr
     ((isCommMove_iff_isBraidMoveOfLen_two.mp h).append_left pre₀)
+
 /-- Appending a suffix preserves an elementary commutation move. -/
 theorem append_right (h : M.IsCommMove u v) (suf₀ : List B) :
     M.IsCommMove (u ++ suf₀) (v ++ suf₀) :=
   isCommMove_iff_isBraidMoveOfLen_two.mpr
     ((isCommMove_iff_isBraidMoveOfLen_two.mp h).append_right suf₀)
+
 /-- Reversing words preserves an elementary commutation move. -/
 theorem reverse (h : M.IsCommMove u v) : M.IsCommMove u.reverse v.reverse := by
   obtain ⟨pre, suf, i, j, hM, rfl, rfl⟩ := h
   refine ⟨suf.reverse, pre.reverse, j, i, (M.symmetric j i).trans hM, ?_, ?_⟩ <;>
     simp [List.append_assoc]
+
 /-- Elementary commutation moves preserve the word product in any Coxeter system for `M`. -/
 theorem wordProd_eq {W : Type*} [Group W] (cs : CoxeterSystem M W) (h : M.IsCommMove u v) :
     cs.wordProd u = cs.wordProd v := h.isBraidMove.wordProd_eq cs
@@ -417,18 +495,23 @@ end IsCommMove
 
 /-- *Commutation equivalence* of words over `B` generated by `M.IsCommMove`. -/
 def CommEquivalent (M : CoxeterMatrix B) : List B → List B → Prop := Relation.EqvGen M.IsCommMove
+
 theorem commEquivalent_def (M : CoxeterMatrix B) :
     M.CommEquivalent = Relation.EqvGen M.IsCommMove := (rfl)
 namespace CommEquivalent
 variable {M : CoxeterMatrix B}
 @[refl] protected theorem refl (u : List B) : M.CommEquivalent u u := Relation.EqvGen.refl u
+
 @[symm] protected theorem symm {u v : List B} (h : M.CommEquivalent u v) : M.CommEquivalent v u :=
   Relation.EqvGen.symm _ _ h
+
 @[trans] protected theorem trans {u v w : List B} (h₁ : M.CommEquivalent u v)
     (h₂ : M.CommEquivalent v w) : M.CommEquivalent u w := Relation.EqvGen.trans _ _ _ h₁ h₂
+
 /-- A single elementary commutation move induces commutation equivalence. -/
 theorem of_isCommMove {u v : List B} (h : M.IsCommMove u v) : M.CommEquivalent u v :=
   Relation.EqvGen.rel _ _ h
+
 /-- Induction principle for `CoxeterMatrix.CommEquivalent`. -/
 protected theorem induction_on {P : List B → List B → Prop} {u v : List B}
     (h : M.CommEquivalent u v) (move : ∀ {x y}, M.IsCommMove x y → P x y) (refl : ∀ x, P x x)
@@ -438,39 +521,49 @@ protected theorem induction_on {P : List B → List B → Prop} {u v : List B}
   | refl x => exact refl x
   | symm _ _ _ ih => exact symm ih
   | trans _ _ _ _ _ ih₁ ih₂ => exact trans ih₁ ih₂
+
 /-- Prepending a common prefix preserves commutation equivalence. -/
 theorem append_left (pre : List B) {u v : List B} (h : M.CommEquivalent u v) :
     M.CommEquivalent (pre ++ u) (pre ++ v) :=
   h.induction_on (fun hm ↦ of_isCommMove (hm.append_left pre)) (fun _ ↦ .refl _) .symm .trans
+
 /-- Appending a common suffix preserves commutation equivalence. -/
 theorem append_right {u v : List B} (h : M.CommEquivalent u v) (suf : List B) :
     M.CommEquivalent (u ++ suf) (v ++ suf) :=
   h.induction_on (fun hm ↦ of_isCommMove (hm.append_right suf)) (fun _ ↦ .refl _) .symm .trans
+
 /-- Concatenating commutation-equivalent words preserves commutation equivalence. -/
 theorem append {u₁ u₂ v₁ v₂ : List B} (h₁ : M.CommEquivalent u₁ u₂)
     (h₂ : M.CommEquivalent v₁ v₂) : M.CommEquivalent (u₁ ++ v₁) (u₂ ++ v₂) :=
   (h₁.append_right v₁).trans (h₂.append_left u₂)
+
 /-- Consing a common head letter preserves commutation equivalence. -/
 theorem cons (s : B) {u v : List B} (h : M.CommEquivalent u v) :
     M.CommEquivalent (s :: u) (s :: v) := by simpa using h.append_left [s]
+
 /-- Reversing words preserves commutation equivalence. -/
 theorem reverse {u v : List B} (h : M.CommEquivalent u v) :
     M.CommEquivalent u.reverse v.reverse :=
   h.induction_on (fun hm ↦ of_isCommMove hm.reverse) (fun _ ↦ .refl _) .symm .trans
+
 /-- Commutation equivalence refines braid equivalence. -/
 theorem braidEquivalent {u v : List B} (h : M.CommEquivalent u v) :
     CoxeterSystem.BraidEquivalent M u v :=
   h.induction_on (fun hm ↦ .of_isBraidMove hm.isBraidMove) (fun _ ↦ .refl _) .symm .trans
+
 /-- Commutation-equivalent words have equal length. -/
 theorem length_eq {u v : List B} (h : M.CommEquivalent u v) : u.length = v.length :=
   h.braidEquivalent.length_eq
+
 /-- Commutation-equivalent words represent the same element in any Coxeter system for `M`. -/
 theorem wordProd_eq {W : Type*} [Group W] (cs : CoxeterSystem M W) {u v : List B}
     (h : M.CommEquivalent u v) : cs.wordProd u = cs.wordProd v := h.braidEquivalent.wordProd_eq cs
+
 /-- Commutation equivalence preserves reducedness in any Coxeter system for `M`. -/
 theorem isReduced_iff {W : Type*} [Group W] (cs : CoxeterSystem M W) {u v : List B}
     (h : M.CommEquivalent u v) : cs.IsReduced u ↔ cs.IsReduced v :=
   h.braidEquivalent.isReduced_iff cs
+
 /-- Bubbling `s` to the right past a suffix `suf` commuting with `s` in `M`. -/
 theorem bubble_right (pre suf : List B) (s : B) (hcomm : ∀ a ∈ suf, M s a = 2) :
     M.CommEquivalent (pre ++ [s] ++ suf) (pre ++ suf ++ [s]) := by
@@ -482,6 +575,7 @@ theorem bubble_right (pre suf : List B) (s : B) (hcomm : ∀ a ∈ suf, M s a = 
         by simp [List.append_assoc]⟩
     simpa [List.append_assoc] using
       (of_isCommMove hstep).trans (ih (pre ++ [a]) fun b hb ↦ hcomm b (List.mem_cons_of_mem a hb))
+
 /-- Bubbling `s` to the left past a prefix `pre` commuting with `s` in `M`. -/
 theorem bubble_left (pre suf : List B) (s : B) (hcomm : ∀ a ∈ pre, M a s = 2) :
     M.CommEquivalent (pre ++ [s] ++ suf) ([s] ++ pre ++ suf) := by
@@ -500,24 +594,29 @@ expressions for `w` are commutation-equivalent (`M.CommEquivalent`). -/
 def IsFullyCommutative (w : W) : Prop :=
   ∀ ω₁ ω₂ : List B, cs.IsReduced ω₁ → cs.IsReduced ω₂ →
     cs.wordProd ω₁ = w → cs.wordProd ω₂ = w → M.CommEquivalent ω₁ ω₂
+
 theorem isFullyCommutative_def (w : W) :
     cs.IsFullyCommutative w =
       (∀ ω₁ ω₂ : List B, cs.IsReduced ω₁ → cs.IsReduced ω₂ →
         cs.wordProd ω₁ = w → cs.wordProd ω₂ = w → M.CommEquivalent ω₁ ω₂) := (rfl)
+
 @[grind =] theorem isFullyCommutative_iff {w : W} :
     cs.IsFullyCommutative w ↔
       ∀ ω₁ ω₂ : List B, cs.IsReduced ω₁ → cs.IsReduced ω₂ →
         cs.wordProd ω₁ = w → cs.wordProd ω₂ = w → M.CommEquivalent ω₁ ω₂ := Iff.rfl
+
 @[simp] theorem isFullyCommutative_one : cs.IsFullyCommutative 1 := by
   intro ω₁ ω₂ h₁ h₂ hp₁ hp₂
   have hl₁ : ω₁ = [] := List.length_eq_zero_iff.mp (by rw [← h₁.eq, hp₁, cs.length_one])
   have hl₂ : ω₂ = [] := List.length_eq_zero_iff.mp (by rw [← h₂.eq, hp₂, cs.length_one])
   subst hl₁ hl₂; exact .refl []
+
 @[simp] theorem isFullyCommutative_simple (i : B) : cs.IsFullyCommutative (cs.simple i) := by
   intro ω₁ ω₂ h₁ h₂ hp₁ hp₂
   obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by rw [← h₁.eq, hp₁, cs.length_simple])
   obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp (by rw [← h₂.eq, hp₂, cs.length_simple])
   rw [cs.wordProd_singleton] at hp₁ hp₂; exact cs.simple_injective (hp₁.trans hp₂.symm) ▸ .refl [a]
+
 @[simp] theorem isFullyCommutative_inv_iff {w : W} :
     cs.IsFullyCommutative w⁻¹ ↔ cs.IsFullyCommutative w := by
   have aux : ∀ x : W, cs.IsFullyCommutative x → cs.IsFullyCommutative x⁻¹ := by
@@ -526,6 +625,7 @@ theorem isFullyCommutative_def (w : W) :
     have hpr₂ : cs.wordProd ω₂.reverse = x := by rw [cs.wordProd_reverse, hp₂, inv_inv]
     simpa using (hx ω₁.reverse ω₂.reverse h₁.reverse h₂.reverse hpr₁ hpr₂).reverse
   exact ⟨fun h ↦ inv_inv w ▸ aux w⁻¹ h, aux w⟩
+
 private lemma filter_pair_eq_of_commEquivalent {a b : B} (hab : M a b ≠ 2)
     (p : B → Bool) (hp : ∀ x : B, p x = true ↔ x = a ∨ x = b)
     {u v : List B} (h : M.CommEquivalent u v) : u.filter p = v.filter p := by
@@ -546,12 +646,14 @@ private lemma filter_pair_eq_of_commEquivalent {a b : B} (hab : M a b ≠ 2)
   · simp [hpi, hpj]
   · simp [hpi, hpj]
   · exact absurd ⟨hpi, hpj⟩ hnotboth
+
 private lemma filter_leftAlternatingWord_pair (a b : B) (p : B → Bool)
     (hpa : p a = true) (hpb : p b = true) (k : ℕ) :
     (leftAlternatingWord a b k).filter p = leftAlternatingWord a b k := by
   induction k generalizing a b with
   | zero => rw [leftAlternatingWord_zero]; rfl
   | succ k ih => rw [leftAlternatingWord_succ, List.filter_cons_of_pos hpa, ih b a hpb hpa]
+
 /-- **Stembridge's braid-avoidance characterization** (Stembridge 1996, Proposition 2.1): `w` is
 fully commutative iff no reduced word `ω` for `w` admits a genuine braid move of length `m ≠ 2`. -/
 theorem isFullyCommutative_iff_forall_not_isBraidMoveOfLen {w : W} :
@@ -622,11 +724,13 @@ theorem IsFullyCommutative.of_rightWeakLE {x w : W}
     rw [IsReduced, hprod, List.length_append, ← hω₁.eq, hp₁, ← hω₂.eq, ← hp₂]
     exact (cs.rightWeakLE_iff.mp hxw).symm
   exact hw (ω₁ ++ ω₂) hred hprod m (v ++ ω₂) hm2 (hmove.append_right ω₂)
+
 /-- **Stembridge's weak-order heredity (left weak order)** (Stembridge 1996, Proposition 2.4). -/
 theorem IsFullyCommutative.of_leftWeakLE {x w : W}
     (hw : cs.IsFullyCommutative w) (hxw : cs.LeftWeakLE x w) : cs.IsFullyCommutative x := by
   rw [← cs.isFullyCommutative_inv_iff] at hw ⊢
   exact hw.of_rightWeakLE (cs.leftWeakLE_iff_rightWeakLE_inv.mp hxw)
+
 /-- Combined weak-order heredity for fully commutative elements. -/
 theorem IsFullyCommutative.of_leftWeakLE_or_rightWeakLE {x w : W}
     (hw : cs.IsFullyCommutative w) (hxw : cs.LeftWeakLE x w ∨ cs.RightWeakLE x w) :
@@ -652,14 +756,19 @@ namespace WordPos
 variable {M : CoxeterMatrix B} {ω : List B}
 @[ext (iff := false)]
 theorem ext {p q : WordPos M ω} (h : p.pos = q.pos) : p = q := by cases p; cases q; congr
+
 /-- Canonical equivalence between `WordPos M ω` and `Fin ω.length`. -/
 def equivFin (M : CoxeterMatrix B) (ω : List B) : WordPos M ω ≃ Fin ω.length :=
   ⟨pos, ofFin, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp] theorem equivFin_apply (p : WordPos M ω) : equivFin M ω p = p.pos := (rfl)
+
 @[simp] theorem equivFin_symm_apply (i : Fin ω.length) : (equivFin M ω).symm i = ofFin i := (rfl)
+
 /-- `DecidableEq` instance on `WordPos M ω`. -/
 instance instDecidableEq (M : CoxeterMatrix B) (ω : List B) : DecidableEq (WordPos M ω) :=
   fun p q ↦ decidable_of_iff (p.pos = q.pos) ⟨WordPos.ext, congrArg WordPos.pos⟩
+
 /-- `Fintype` instance on `WordPos M ω`. -/
 instance instFintype (M : CoxeterMatrix B) (ω : List B) : Fintype (WordPos M ω) :=
   Fintype.ofEquiv (Fin ω.length) (WordPos.equivFin M ω).symm
@@ -668,6 +777,7 @@ end WordPos
 `M ω[p.pos] ω[q.pos] ≠ 2`. -/
 def WordHeapRel (M : CoxeterMatrix B) (ω : List B) (p q : WordPos M ω) : Prop :=
   (p.pos : ℕ) < (q.pos : ℕ) ∧ M ω[p.pos] ω[q.pos] ≠ 2
+
 /-- Along `Relation.ReflTransGen (M.WordHeapRel ω)`, underlying natural indices are monotone. -/
 theorem wordHeapRel_reflTransGen_val_le {M : CoxeterMatrix B} {ω : List B}
     {p q : WordPos M ω} (h : Relation.ReflTransGen (M.WordHeapRel ω) p q) :
@@ -675,6 +785,7 @@ theorem wordHeapRel_reflTransGen_val_le {M : CoxeterMatrix B} {ω : List B}
   induction h with
   | refl => exact le_rfl
   | tail _ hstep ih => exact ih.trans hstep.1.le
+
 /-- The word-heap partial order on `WordPos M ω`. -/
 instance instPartialOrderWordPos (M : CoxeterMatrix B) (ω : List B) :
     PartialOrder (WordPos M ω) where
@@ -683,37 +794,47 @@ instance instPartialOrderWordPos (M : CoxeterMatrix B) (ω : List B) :
   le_trans _ _ _ := Relation.ReflTransGen.trans
   le_antisymm _ _ h₁ h₂ := WordPos.ext <| Fin.ext <|
     Nat.le_antisymm (wordHeapRel_reflTransGen_val_le h₁) (wordHeapRel_reflTransGen_val_le h₂)
+
 /-- The `B`-labeled heap of a word `ω : List B` with respect to `M`. -/
 @[expose] def wordHeap (M : CoxeterMatrix B) (ω : List B) : Heap.{0, u} B :=
   ⟨WordPos M ω, fun p ↦ ω[p.pos]⟩
+
 /-- `Fintype` instance on `M.wordHeap ω`. -/
 instance instFintypeWordHeap (M : CoxeterMatrix B) (ω : List B) : Fintype (M.wordHeap ω) :=
   WordPos.instFintype M ω
+
 /-- `DecidableEq` instance on `M.wordHeap ω`. -/
 instance instDecidableEqWordHeap (M : CoxeterMatrix B) (ω : List B) :
     DecidableEq (M.wordHeap ω) := WordPos.instDecidableEq M ω
+
 @[simp, grind =] theorem wordHeap_label (M : CoxeterMatrix B) (ω : List B) (p : M.wordHeap ω) :
     (M.wordHeap ω).label p = ω[p.pos] := (rfl)
+
 @[simp] theorem card_wordHeap (M : CoxeterMatrix B) (ω : List B) :
     Fintype.card (M.wordHeap ω) = ω.length := by
   change Fintype.card (WordPos M ω) = ω.length
   simpa using Fintype.card_congr (WordPos.equivFin M ω)
+
 /-- The `Nat.card` of `M.wordHeap ω` equals `ω.length`. -/
 theorem natCard_wordHeap (M : CoxeterMatrix B) (ω : List B) :
     Nat.card (M.wordHeap ω) = ω.length := by rw [Nat.card_eq_fintype_card, card_wordHeap]
+
 /-- In `M.wordHeap ω`, `p ≤ q` implies `(p.pos : ℕ) ≤ (q.pos : ℕ)`. -/
 theorem wordHeap_le_imp_val_le {M : CoxeterMatrix B} {ω : List B} {p q : M.wordHeap ω}
     (h : p ≤ q) : (p.pos : ℕ) ≤ (q.pos : ℕ) := wordHeapRel_reflTransGen_val_le h
+
 /-- In `M.wordHeap ω`, `p < q` implies `(p.pos : ℕ) < (q.pos : ℕ)`. -/
 theorem wordHeap_lt_imp_val_lt {M : CoxeterMatrix B} {ω : List B} {p q : M.wordHeap ω}
     (h : p < q) : (p.pos : ℕ) < (q.pos : ℕ) :=
   lt_of_le_of_ne (wordHeap_le_imp_val_le h.le) fun heq ↦ h.ne (WordPos.ext (Fin.ext heq))
+
 /-- If `(p.pos : ℕ) < (q.pos : ℕ)` and `M label(p) label(q) ≠ 2`, then `p < q` in `M.wordHeap ω`. -/
 theorem wordHeap_lt_of_lt_of_ne_two {M : CoxeterMatrix B} {ω : List B} {p q : M.wordHeap ω}
     (hlt : (p.pos : ℕ) < (q.pos : ℕ))
     (hne2 : M ((M.wordHeap ω).label p) ((M.wordHeap ω).label q) ≠ 2) : p < q :=
   lt_of_le_of_ne (Relation.ReflTransGen.single ⟨hlt, hne2⟩)
     fun heq ↦ Nat.lt_irrefl _ (heq ▸ hlt)
+
 /-- Distinct vertices `p ≠ q` of `M.wordHeap ω` with `M label(p) label(q) ≠ 2` are comparable. -/
 theorem wordHeap_comparable_of_ne_two {M : CoxeterMatrix B} {ω : List B} {p q : M.wordHeap ω}
     (hpq : p ≠ q) (hne2 : M ((M.wordHeap ω).label p) ((M.wordHeap ω).label q) ≠ 2) :
@@ -722,16 +843,19 @@ theorem wordHeap_comparable_of_ne_two {M : CoxeterMatrix B} {ω : List B} {p q :
     hlt | hgt
   · exact Or.inl (wordHeap_lt_of_lt_of_ne_two hlt hne2)
   · exact Or.inr (wordHeap_lt_of_lt_of_ne_two hgt (M.symmetric _ _ ▸ hne2))
+
 /-- Distinct vertices `p ≠ q` of `M.wordHeap ω` with equal labels are strictly comparable. -/
 theorem wordHeap_comparable_of_label_eq {M : CoxeterMatrix B} {ω : List B} {p q : M.wordHeap ω}
     (hpq : p ≠ q) (hlab : (M.wordHeap ω).label p = (M.wordHeap ω).label q) : p < q ∨ q < p :=
   wordHeap_comparable_of_ne_two hpq (by rw [hlab, M.diagonal]; decide)
+
 /-- If `p ≠ q` in `M.wordHeap ω` are incomparable, then `M label(p) label(q) = 2`. -/
 theorem wordHeap_eq_two_of_incomparable {M : CoxeterMatrix B} {ω : List B} {p q : M.wordHeap ω}
     (hpq : p ≠ q) (h₁ : ¬ p ≤ q) (h₂ : ¬ q ≤ p) :
     M ((M.wordHeap ω).label p) ((M.wordHeap ω).label q) = 2 := by
   by_contra hne2
   exact (wordHeap_comparable_of_ne_two hpq hne2).elim (fun h ↦ h₁ h.le) (fun h ↦ h₂ h.le)
+
 /-- If every vertex of `M.wordHeap ω` is minimal, distinct vertices have commuting labels. -/
 theorem wordHeapPairwiseCommute_of_forall_isMin {M : CoxeterMatrix B} {ω : List B}
     (hmin : ∀ p : M.wordHeap ω, IsMin p) {p q : M.wordHeap ω} (hpq : p ≠ q) :
@@ -739,12 +863,14 @@ theorem wordHeapPairwiseCommute_of_forall_isMin {M : CoxeterMatrix B} {ω : List
   wordHeap_eq_two_of_incomparable hpq
     (fun hle ↦ hpq (le_antisymm hle (hmin q hle)))
     (fun hle ↦ hpq (le_antisymm (hmin p hle) hle))
+
 /-- A maximal vertex `q` of `M.wordHeap ω` commutes in `M` with every strictly later vertex `k`. -/
 theorem eq_two_of_isMax_of_pos_lt {M : CoxeterMatrix B} {ω : List B} {q k : M.wordHeap ω}
     (hq : IsMax q) (hlt : (q.pos : ℕ) < (k.pos : ℕ)) :
     M ((M.wordHeap ω).label q) ((M.wordHeap ω).label k) = 2 := by
   by_contra hne2; have hqk := wordHeap_lt_of_lt_of_ne_two hlt hne2
   exact hqk.ne (le_antisymm hqk.le (hq hqk.le))
+
 /-- A minimal vertex `p` of `M.wordHeap ω` commutes in `M` with earlier vertices `k`. -/
 theorem eq_two_of_isMin_of_pos_gt {M : CoxeterMatrix B} {ω : List B} {p k : M.wordHeap ω}
     (hp : IsMin p) (hlt : (k.pos : ℕ) < (p.pos : ℕ)) :
@@ -758,14 +884,18 @@ private lemma reflTransGen_map {α β : Type*} {r₁ : α → α → Prop} {r₂
   induction h with
   | refl => exact .refl
   | tail _ hstep ih => exact ih.tail (hf _ _ hstep)
+
 /-- The final vertex of `M.wordHeap (ω ++ [s])`, corresponding to index `ω.length`. -/
 def wordHeapSnocMax (M : CoxeterMatrix B) (ω : List B) (s : B) : M.wordHeap (ω ++ [s]) :=
   WordPos.ofFin ⟨ω.length, by simp⟩
+
 @[simp] theorem wordHeapSnocMax_pos_val (M : CoxeterMatrix B) (ω : List B) (s : B) :
     ((M.wordHeapSnocMax ω s).pos : ℕ) = ω.length := (rfl)
+
 /-- The label of `M.wordHeapSnocMax ω s` in `M.wordHeap (ω ++ [s])` is `s`. -/
 theorem wordHeapSnocMax_label (M : CoxeterMatrix B) (ω : List B) (s : B) :
     (M.wordHeap (ω ++ [s])).label (M.wordHeapSnocMax ω s) = s := by simp [wordHeap, wordHeapSnocMax]
+
 /-- The final vertex `M.wordHeapSnocMax ω s` is maximal in `M.wordHeap (ω ++ [s])`. -/
 theorem isMax_wordHeapSnocMax (M : CoxeterMatrix B) (ω : List B) (s : B) :
     IsMax (M.wordHeapSnocMax ω s) := by
@@ -775,14 +905,17 @@ theorem isMax_wordHeapSnocMax (M : CoxeterMatrix B) (ω : List B) (s : B) :
   have hq : q = M.wordHeapSnocMax ω s :=
     WordPos.ext (Fin.ext (by dsimp [wordHeapSnocMax]; omega))
   exact hq ▸ le_rfl
+
 private lemma snoc_pos_lt {M : CoxeterMatrix B} {ω : List B} {s : B}
     (p : (M.wordHeap (ω ++ [s])).subheap {M.wordHeapSnocMax ω s}ᶜ) : (p.1.pos : ℕ) < ω.length := by
   have hlt := p.1.pos.isLt
   have hne : (p.1.pos : ℕ) ≠ ω.length := fun h ↦ p.2 (WordPos.ext (Fin.ext h))
   simp only [List.length_append, List.length_singleton] at hlt; omega
+
 private lemma snoc_idx_lt {ω : List B} (s : B) (i : Fin ω.length) :
     (i : ℕ) < (ω ++ [s]).length := by
   rw [List.length_append, List.length_singleton]; exact Nat.lt_succ_of_lt i.isLt
+
 private lemma snoc_le_iff {M : CoxeterMatrix B} {ω : List B} {s : B}
     (p q : (M.wordHeap (ω ++ [s])).subheap {M.wordHeapSnocMax ω s}ᶜ) :
     (WordPos.ofFin ⟨p.1.pos.1, snoc_pos_lt p⟩ : M.wordHeap ω) ≤
@@ -808,6 +941,7 @@ private lemma snoc_le_iff {M : CoxeterMatrix B} {ω : List B} {s : B}
       exact (ih hx hb).tail
         ⟨hbc.1, by simpa [List.getElem_append_left hb, List.getElem_append_left hc] using hbc.2⟩
   exact H h (snoc_pos_lt p) (snoc_pos_lt q)
+
 /-- Removing `M.wordHeapSnocMax ω s` from `M.wordHeap (ω ++ [s])` recovers `M.wordHeap ω`. -/
 def wordHeapSnocSubheapIso (M : CoxeterMatrix B) (ω : List B) (s : B) :
     HeapIso ((M.wordHeap (ω ++ [s])).subheap {M.wordHeapSnocMax ω s}ᶜ) (M.wordHeap ω) :=
@@ -817,29 +951,37 @@ def wordHeapSnocSubheapIso (M : CoxeterMatrix B) (ω : List B) (s : B) :
      left_inv := fun _ ↦ Subtype.ext (WordPos.ext rfl), right_inv := fun _ ↦ WordPos.ext rfl,
      map_rel_iff' := @fun p q ↦ snoc_le_iff p q },
    fun p ↦ (List.getElem_append_left (snoc_pos_lt p)).symm⟩
+
 /-- The initial vertex of `M.wordHeap (s :: ω)`, corresponding to index `0`. -/
 def wordHeapConsMin (M : CoxeterMatrix B) (s : B) (ω : List B) : M.wordHeap (s :: ω) :=
   WordPos.ofFin ⟨0, by simp⟩
+
 @[simp] theorem wordHeapConsMin_pos_val (M : CoxeterMatrix B) (s : B) (ω : List B) :
     ((M.wordHeapConsMin s ω).pos : ℕ) = 0 := (rfl)
+
 /-- The label of `M.wordHeapConsMin s ω` in `M.wordHeap (s :: ω)` is `s`. -/
 theorem wordHeapConsMin_label (M : CoxeterMatrix B) (s : B) (ω : List B) :
     (M.wordHeap (s :: ω)).label (M.wordHeapConsMin s ω) = s := (rfl)
+
 /-- The initial vertex `M.wordHeapConsMin s ω` is minimal in `M.wordHeap (s :: ω)`. -/
 theorem isMin_wordHeapConsMin (M : CoxeterMatrix B) (s : B) (ω : List B) :
     IsMin (M.wordHeapConsMin s ω) := by
   intro q hle; have hval := wordHeap_le_imp_val_le hle; rw [wordHeapConsMin_pos_val] at hval
   have hq : q = M.wordHeapConsMin s ω := WordPos.ext (Fin.ext (Nat.eq_zero_of_le_zero hval))
   exact hq ▸ le_rfl
+
 private lemma cons_pos_pred_lt {s : B} {ω : List B} (i : Fin (s :: ω).length)
     (hi : (i : ℕ) ≠ 0) : i.1 - 1 < ω.length := by
   have hlt := i.isLt; simp only [List.length_cons] at hlt; omega
+
 private lemma getElem_cons_pred {s : B} {ω : List B} (i : Fin (s :: ω).length)
     (hi : (i : ℕ) ≠ 0) : (s :: ω)[i] = ω[i.1 - 1]'(cons_pos_pred_lt i hi) := by
   simp [List.getElem_cons, hi]
+
 private lemma cons_sub_ne_zero {M : CoxeterMatrix B} {s : B} {ω : List B}
     (p : (M.wordHeap (s :: ω)).subheap {M.wordHeapConsMin s ω}ᶜ) : (p.1.pos : ℕ) ≠ 0 :=
   fun h ↦ p.2 (WordPos.ext (Fin.ext h))
+
 private lemma cons_le_iff {M : CoxeterMatrix B} {s : B} {ω : List B}
     (p q : (M.wordHeap (s :: ω)).subheap {M.wordHeapConsMin s ω}ᶜ) :
     (WordPos.ofFin ⟨p.1.pos.1 - 1, cons_pos_pred_lt p.1.pos (cons_sub_ne_zero p)⟩ : M.wordHeap ω) ≤
@@ -875,6 +1017,7 @@ private lemma cons_le_iff {M : CoxeterMatrix B} {s : B} {ω : List B}
         exact (ih hx hb).tail ⟨hlt_bc,
           by simpa [getElem_cons_pred b.pos hb, getElem_cons_pred c.pos hc] using hbc.2⟩
     exact H h (cons_sub_ne_zero p) (lt_of_lt_of_le hp_pos (wordHeap_le_imp_val_le h)).ne'
+
 /-- Removing `M.wordHeapConsMin s ω` from `M.wordHeap (s :: ω)` recovers `M.wordHeap ω`. -/
 def wordHeapConsSubheapIso (M : CoxeterMatrix B) (s : B) (ω : List B) :
     HeapIso ((M.wordHeap (s :: ω)).subheap {M.wordHeapConsMin s ω}ᶜ) (M.wordHeap ω) :=
@@ -886,9 +1029,12 @@ def wordHeapConsSubheapIso (M : CoxeterMatrix B) (s : B) (ω : List B) :
        exact Subtype.ext (WordPos.ext (Fin.ext (by dsimp; omega))),
      right_inv := fun _ ↦ WordPos.ext rfl, map_rel_iff' := @fun p q ↦ cons_le_iff p q },
    fun p ↦ (getElem_cons_pred p.1.pos (cons_sub_ne_zero p)).symm⟩
+
 private def swapIdx (k m : ℕ) : ℕ := if m = k then k + 1 else if m = k + 1 then k else m
+
 private lemma swapIdx_involutive (k m : ℕ) : swapIdx k (swapIdx k m) = m := by
   dsimp [swapIdx]; split_ifs <;> omega
+
 private lemma getElem_commMove_swap (pre suf : List B) (i j : B) (m : ℕ)
     (hm : m < (pre ++ [i, j] ++ suf).length) :
     (pre ++ [j, i] ++ suf)[swapIdx pre.length m]'(by
@@ -906,6 +1052,7 @@ private lemma getElem_commMove_swap (pre suf : List B) (i j : B) (m : ℕ)
       · simp only [heq0, heq1, ↓reduceIte]
         rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega)]
         simp
+
 private lemma exists_commMove_heapHom (M : CoxeterMatrix B) (pre suf : List B) {i j : B}
     (hM : M i j = 2) :
     ∃ φ : HeapHom (M.wordHeap (pre ++ [i, j] ++ suf)) (M.wordHeap (pre ++ [j, i] ++ suf)),
@@ -929,6 +1076,7 @@ private lemma exists_commMove_heapHom (M : CoxeterMatrix B) (pre suf : List B) {
     have hlt := hbc.1; dsimp [f, swapIdx]; split_ifs <;> omega
   · dsimp [f]; rw [getElem_commMove_swap pre suf i j b.pos.1 b.pos.isLt,
       getElem_commMove_swap pre suf i j c.pos.1 c.pos.isLt]; exact hbc.2
+
 /-- An elementary commutation move induces an isomorphism of word heaps. -/
 theorem IsCommMove.heapIso {M : CoxeterMatrix B} {u v : List B} (h : M.IsCommMove u v) :
     Nonempty (HeapIso (M.wordHeap u) (M.wordHeap v)) := by
@@ -940,6 +1088,7 @@ theorem IsCommMove.heapIso {M : CoxeterMatrix B} {u v : List B} (h : M.IsCommMov
       (swapIdx_involutive pre.length p.pos.1))))
   · ext q; exact WordPos.ext (Fin.ext ((hφ (ψ q)).trans ((congrArg _ (hψ q)).trans
       (swapIdx_involutive pre.length q.pos.1))))
+
 /-- **Stembridge's heap invariance under commutation equivalence** (Stembridge 1996, Proposition
 2.2): any two commutation-equivalent words have isomorphic `B`-heaps. -/
 theorem CommEquivalent.heapIso {M : CoxeterMatrix B} {u v : List B} (h : M.CommEquivalent u v) :
@@ -961,24 +1110,30 @@ theorem IsFullyCommutative.wordHeap_iso {cs : CoxeterSystem M W} {w : W}
     (hω₁ : cs.IsReduced ω₁) (hω₂ : cs.IsReduced ω₂)
     (hp₁ : cs.wordProd ω₁ = w) (hp₂ : cs.wordProd ω₂ = w) :
     Nonempty (HeapIso (M.wordHeap ω₁) (M.wordHeap ω₂)) := (hw ω₁ ω₂ hω₁ hω₂ hp₁ hp₂).heapIso
+
 /-- Canonical `B`-heap representative `cs.heap w` of an element `w : W`. -/
 @[expose] noncomputable def heap (cs : CoxeterSystem M W) (w : W) : Heap.{0, u} B :=
   M.wordHeap (cs.exists_isReduced w).choose
+
 /-- `Fintype` instance on `cs.heap w`. -/
 noncomputable instance instFintypeHeap (cs : CoxeterSystem M W) (w : W) : Fintype (cs.heap w) :=
   CoxeterMatrix.instFintypeWordHeap M (cs.exists_isReduced w).choose
+
 /-- `DecidableEq` instance on `cs.heap w`. -/
 noncomputable instance instDecidableEqHeap (cs : CoxeterSystem M W) (w : W) :
     DecidableEq (cs.heap w) :=
   CoxeterMatrix.instDecidableEqWordHeap M (cs.exists_isReduced w).choose
+
 @[simp] theorem card_heap (cs : CoxeterSystem M W) (w : W) :
     Fintype.card (cs.heap w) = cs.length w := by
   have hspec := (cs.exists_isReduced w).choose_spec
   change Fintype.card (M.wordHeap (cs.exists_isReduced w).choose) = cs.length w
   rw [CoxeterMatrix.card_wordHeap, ← hspec.1.eq, ← hspec.2]
+
 /-- The `Nat.card` of `cs.heap w` equals `cs.length w`. -/
 theorem natCard_heap (cs : CoxeterSystem M W) (w : W) :
     Nat.card (cs.heap w) = cs.length w := by rw [Nat.card_eq_fintype_card, cs.card_heap]
+
 /-- For a fully commutative element `w` and reduced expression `ω` for `w`, `cs.heap w` is
 isomorphic to `M.wordHeap ω`. -/
 theorem IsFullyCommutative.heapIsoWordHeap {cs : CoxeterSystem M W} {w : W}
@@ -986,6 +1141,7 @@ theorem IsFullyCommutative.heapIsoWordHeap {cs : CoxeterSystem M W} {w : W}
     Nonempty (HeapIso (cs.heap w) (M.wordHeap ω)) :=
   hw.wordHeap_iso (cs.exists_isReduced w).choose_spec.1 hω
     (cs.exists_isReduced w).choose_spec.2.symm hp
+
 /-- Chosen `HeapIso (cs.heap w) (M.wordHeap ω)` for a fully commutative `w` and reduced word `ω`. -/
 noncomputable def IsFullyCommutative.heapIsoOfIsReduced {cs : CoxeterSystem M W} {w : W}
     (hw : cs.IsFullyCommutative w) {ω : List B} (hω : cs.IsReduced ω) (hp : cs.wordProd ω = w) :
@@ -999,17 +1155,21 @@ contains a unique nontrivial involution of maximal Coxeter length. -/
 def HasAncestorProperty (w : W) : Prop :=
   ∃! x : W, (cs.RightWeakLE x w ∧ x ≠ 1 ∧ x ^ 2 = 1) ∧
     ∀ y : W, cs.RightWeakLE y w → y ≠ 1 → y ^ 2 = 1 → cs.length y ≤ cs.length x
+
 theorem hasAncestorProperty_def (w : W) :
     cs.HasAncestorProperty w =
       (∃! x : W, (cs.RightWeakLE x w ∧ x ≠ 1 ∧ x ^ 2 = 1) ∧
         ∀ y : W, cs.RightWeakLE y w → y ≠ 1 → y ^ 2 = 1 → cs.length y ≤ cs.length x) := (rfl)
+
 @[grind =] theorem hasAncestorProperty_iff {w : W} :
     cs.HasAncestorProperty w ↔
       ∃! x : W, (cs.RightWeakLE x w ∧ x ≠ 1 ∧ x ^ 2 = 1) ∧
         ∀ y : W, cs.RightWeakLE y w → y ≠ 1 → y ^ 2 = 1 → cs.length y ≤ cs.length x := Iff.rfl
+
 /-- The identity element `1 : W` never has the ancestor property. -/
 @[simp] theorem not_hasAncestorProperty_one : ¬ cs.HasAncestorProperty 1 := by
   rintro ⟨x, ⟨⟨hx1, hne, -⟩, -⟩, -⟩; exact hne (cs.rightWeakLE_one_iff.mp hx1)
+
 /-- Every simple reflection `cs.simple i` has the ancestor property. -/
 theorem hasAncestorProperty_simple (i : B) : cs.HasAncestorProperty (cs.simple i) := by
   have hs_ne : cs.simple i ≠ 1 := fun h ↦ by have hlen := congrArg cs.length h; simp at hlen
@@ -1019,6 +1179,7 @@ theorem hasAncestorProperty_simple (i : B) : cs.HasAncestorProperty (cs.simple i
   have hsum := cs.rightWeakLE_iff.mp hy; rw [cs.length_simple] at hsum
   have hy_pos : cs.length y ≠ 0 := mt cs.length_eq_zero_iff.mp hy_ne
   exact inv_mul_eq_one.mp (cs.length_eq_zero_iff.mp (by omega))
+
 /-- Every `w ≠ 1` admits at least one maximal-length nontrivial involution in `[1, w]`. -/
 theorem exists_max_involution_rightWeakLE {w : W} (hw : w ≠ 1) :
     ∃ x : W, (cs.RightWeakLE x w ∧ x ≠ 1 ∧ x ^ 2 = 1) ∧
@@ -1034,6 +1195,7 @@ theorem exists_max_involution_rightWeakLE {w : W} (hw : w ≠ 1) :
   obtain ⟨x, hx, hmax⟩ := Finset.exists_max_image hfin.toFinset cs.length hne
   exact ⟨x, hfin.mem_toFinset.mp hx,
     fun y hyw hy1 hy2 ↦ hmax y (hfin.mem_toFinset.mpr ⟨hyw, hy1, hy2⟩)⟩
+
 /-- Uniqueness among maximal-length nontrivial involutions in `[1, w]` suffices for `w ≠ 1`. -/
 theorem hasAncestorProperty_of_unique_max_involution {w : W} (hw : w ≠ 1)
     (huniq : ∀ x y : W,
@@ -1052,14 +1214,17 @@ groups"*, 2025): in every finite Coxeter system, every `w ≠ 1` has the ancesto
 def HartRowleyConjecture : Prop :=
   ∀ (B : Type u) (W : Type v) [Group W] (M : CoxeterMatrix B) (cs : CoxeterSystem M W) [Finite W]
     (w : W), w ≠ 1 → cs.HasAncestorProperty w
+
 theorem hartRowleyConjecture_def :
     HartRowleyConjecture.{u, v} =
       (∀ (B : Type u) (W : Type v) [Group W] (M : CoxeterMatrix B) (cs : CoxeterSystem M W)
         [Finite W] (w : W), w ≠ 1 → cs.HasAncestorProperty w) := (rfl)
+
 @[grind =] theorem hartRowleyConjecture_iff :
     HartRowleyConjecture.{u, v} ↔
       ∀ (B : Type u) (W : Type v) [Group W] (M : CoxeterMatrix B) (cs : CoxeterSystem M W)
         [Finite W] (w : W), w ≠ 1 → cs.HasAncestorProperty w := Iff.rfl
+
 /-- Specialization of `CoxeterSystem.HartRowleyConjecture` to a finite Coxeter system. -/
 theorem HasAncestorProperty.of_hartRowleyConjecture (h : HartRowleyConjecture.{u, v})
     {B : Type u} {W : Type v} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W) [Finite W]
@@ -1092,6 +1257,7 @@ theorem IsRightAngled.simple_isConj_iff {B W : Type*} [Group W] {M : CoxeterMatr
   have hfi : f i = Multiplicative.ofAdd 1 := by simp [f]
   have hfj : f j = 1 := by simp [f, Ne.symm hne]
   rw [hfi, hfj] at himg; exact zero_ne_one (congrArg Multiplicative.toAdd himg)
+
 /-- In a right-angled Coxeter system, `u * cs.simple i * u⁻¹ = v * cs.simple j * v⁻¹ → i = j`. -/
 theorem IsRightAngled.eq_of_conj_simple_eq {B W : Type*} [Group W] {M : CoxeterMatrix B}
     (hM : M.IsRightAngled) (cs : CoxeterSystem M W) {u v : W} {i j : B}

@@ -135,6 +135,7 @@ variable (g : ContMDiffNondegenerateMetric (I := I) (M := M))
 $W_{u b m p} W_v{}^{b m p}$ for the Levi-Civita Weyl curvature tensor. -/
 def weylQuadContractBilin (x : M) : LinearMap.BilinForm ℝ (TangentSpace I x) :=
   (g x).toBilinForm.weylQuadContract (g.nondegenerate x) (g.weylTensor g.leviCivitaConnection x)
+
 theorem weylQuadContractBilin_def (x : M) :
     g.weylQuadContractBilin x =
       (g x).toBilinForm.weylQuadContract (g.nondegenerate x)
@@ -167,6 +168,7 @@ theorem weylQuadContractBilin_isSymm (x : M) : (g.weylQuadContractBilin x).IsSym
 $W_{a b m p} W^{a b m p}$ of the Levi-Civita Weyl tensor. -/
 def weylScalar (x : M) : ℝ :=
   (g x).toBilinForm.weylQuadScalar (g.nondegenerate x) (g.weylTensor g.leviCivitaConnection x)
+
 theorem weylScalar_def (x : M) :
     g.weylScalar x =
       (g x).toBilinForm.weylQuadScalar (g.nondegenerate x)

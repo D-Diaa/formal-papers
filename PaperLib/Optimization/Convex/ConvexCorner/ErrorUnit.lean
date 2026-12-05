@@ -98,23 +98,30 @@ section OrthantAndDownwardClosure
 
 /-- The nonnegative orthant $\{x \in \mathbb{R}^V \mid \forall i,\ 0 \le x_i\}$. -/
 @[expose] def nonnegOrthant (V : Type*) : Set (V → ℝ) := {x | ∀ i, 0 ≤ x i}
+
 theorem nonnegOrthant_def (V : Type*) : nonnegOrthant V = {x | ∀ i, 0 ≤ x i} := rfl
+
 @[grind =] theorem mem_nonnegOrthant_iff {V : Type*} {x : V → ℝ} :
     x ∈ nonnegOrthant V ↔ ∀ i, 0 ≤ x i := Iff.rfl
+
 /-- The nonnegative orthant is closed in `V → ℝ`. -/
 theorem isClosed_nonnegOrthant (V : Type*) : IsClosed (nonnegOrthant V) := by
   rw [show nonnegOrthant V = ⋂ i : V, {x : V → ℝ | 0 ≤ x i} by
     ext x; simp [mem_nonnegOrthant_iff]]
   exact isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)
+
 /-- The nonnegative orthant is convex over $\mathbb{R}$. -/
 theorem convex_nonnegOrthant (V : Type*) : Convex ℝ (nonnegOrthant V) :=
   fun _ hx _ hy _ _ ha hb _ i ↦ add_nonneg (mul_nonneg ha (hx i)) (mul_nonneg hb (hy i))
+
 /-- The zero vector belongs to `nonnegOrthant V`. -/
 theorem zero_mem_nonnegOrthant (V : Type*) : (0 : V → ℝ) ∈ nonnegOrthant V := fun _ ↦ le_rfl
+
 /-- `nonnegOrthant V` is closed under addition. -/
 theorem add_mem_nonnegOrthant {V : Type*} {x y : V → ℝ}
     (hx : x ∈ nonnegOrthant V) (hy : y ∈ nonnegOrthant V) : x + y ∈ nonnegOrthant V :=
   fun i ↦ add_nonneg (hx i) (hy i)
+
 /-- `nonnegOrthant V` is closed under nonnegative scaling. -/
 theorem smul_mem_nonnegOrthant {V : Type*} {c : ℝ} {x : V → ℝ}
     (hc : 0 ≤ c) (hx : x ∈ nonnegOrthant V) : c • x ∈ nonnegOrthant V :=
@@ -124,28 +131,36 @@ theorem smul_mem_nonnegOrthant {V : Type*} {c : ℝ} {x : V → ℝ}
 $X \subseteq \mathbb{R}_+^V$ and $x \in X$, $0 \le y \le x$ imply $y \in X$. -/
 @[expose] def IsDownwardClosedOnOrthant {V : Type*} (X : Set (V → ℝ)) : Prop :=
   X ⊆ nonnegOrthant V ∧ ∀ x ∈ X, ∀ y : V → ℝ, (∀ i, 0 ≤ y i ∧ y i ≤ x i) → y ∈ X
+
 theorem isDownwardClosedOnOrthant_def {V : Type*} (X : Set (V → ℝ)) :
     IsDownwardClosedOnOrthant X ↔
       X ⊆ nonnegOrthant V ∧ ∀ x ∈ X, ∀ y : V → ℝ, (∀ i, 0 ≤ y i ∧ y i ≤ x i) → y ∈ X := Iff.rfl
+
 @[grind =] theorem isDownwardClosedOnOrthant_iff {V : Type*} {X : Set (V → ℝ)} :
     IsDownwardClosedOnOrthant X ↔
       X ⊆ nonnegOrthant V ∧ ∀ x ∈ X, ∀ y : V → ℝ, (∀ i, 0 ≤ y i ∧ y i ≤ x i) → y ∈ X := Iff.rfl
+
 theorem IsDownwardClosedOnOrthant.subset_nonnegOrthant {V : Type*} {X : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) : X ⊆ nonnegOrthant V := hX.1
+
 theorem IsDownwardClosedOnOrthant.nonneg {V : Type*} {X : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) {x : V → ℝ} (hx : x ∈ X) : ∀ i, 0 ≤ x i := hX.1 hx
+
 theorem IsDownwardClosedOnOrthant.down_closed {V : Type*} {X : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) {x : V → ℝ} (hx : x ∈ X) {y : V → ℝ}
     (hy : ∀ i, 0 ≤ y i ∧ y i ≤ x i) : y ∈ X := hX.2 x hx y hy
+
 /-- Every nonempty downward-closed subset on the orthant contains `0`. -/
 theorem IsDownwardClosedOnOrthant.zero_mem {V : Type*} {X : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) (hne : X.Nonempty) : (0 : V → ℝ) ∈ X :=
   let ⟨_, hx⟩ := hne; hX.down_closed hx fun i ↦ ⟨le_rfl, hX.nonneg hx i⟩
+
 /-- Binary intersection preserves `IsDownwardClosedOnOrthant`. -/
 theorem IsDownwardClosedOnOrthant.inter {V : Type*} {X Y : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) (hY : IsDownwardClosedOnOrthant Y) :
     IsDownwardClosedOnOrthant (X ∩ Y) :=
   ⟨fun _ hx ↦ hX.1 hx.1, fun _ hx _ hy ↦ ⟨hX.down_closed hx.1 hy, hY.down_closed hx.2 hy⟩⟩
+
 /-- Downward-closedness on the orthant is preserved under Minkowski addition. -/
 theorem IsDownwardClosedOnOrthant.add {V : Type*} {X Y : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) (hY : IsDownwardClosedOnOrthant Y) :
@@ -159,6 +174,7 @@ theorem IsDownwardClosedOnOrthant.add {V : Type*} {X Y : Set (V → ℝ)}
   rcases le_total (w i) (x i) with hwx | hxw
   · simp [min_eq_left hwx, hY.nonneg hy i]
   · simp only [min_eq_right hxw]; have hle := (hw i).2; simp only [Pi.add_apply] at hle; linarith
+
 /-- Downward-closedness on the orthant is preserved under nonnegative scaling. -/
 theorem IsDownwardClosedOnOrthant.smul {V : Type*} {X : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) {c : ℝ} (hc : 0 ≤ c) :
@@ -173,15 +189,19 @@ theorem IsDownwardClosedOnOrthant.smul {V : Type*} {X : Set (V → ℝ)}
       (mul_le_mul_of_nonneg_left (hy i).2 (inv_nonneg.2 hc_pos.le)).trans_eq
         (inv_mul_cancel_left₀ hc_pos.ne' (x i))⟩,
       by ext i; simp [Pi.smul_apply, smul_eq_mul, mul_inv_cancel_left₀ hc_pos.ne']⟩
+
 /-- Every convex corner is downward-closed on the nonnegative orthant. -/
 theorem IsConvexCorner.isDownwardClosedOnOrthant {V : Type*} {C : Set (V → ℝ)}
     (hC : IsConvexCorner C) : IsDownwardClosedOnOrthant C := ⟨hC.nonneg, hC.down_closed⟩
+
 /-- The unit cube $[0, 1]^V$ is downward-closed on the nonnegative orthant. -/
 theorem isDownwardClosedOnOrthant_unitCube (V : Type*) :
     IsDownwardClosedOnOrthant (unitCube V) := (isConvexCorner_unitCube V).isDownwardClosedOnOrthant
+
 /-- Non-vacuity witness: `[0, 1]^2` is downward-closed on the nonnegative orthant. -/
 theorem isDownwardClosedOnOrthant_unitCube_fin_two :
     IsDownwardClosedOnOrthant (unitCube (Fin 2)) := isDownwardClosedOnOrthant_unitCube (Fin 2)
+
 /-- Non-tautology witness: `{(1, 1)}` in `Fin 2 → ℝ` is not downward-closed on the orthant. -/
 theorem not_isDownwardClosedOnOrthant_singleton_one :
     ¬ IsDownwardClosedOnOrthant ({(fun _ : Fin 2 ↦ (1 : ℝ))} : Set (Fin 2 → ℝ)) := fun h ↦ by
@@ -192,26 +212,33 @@ theorem not_isDownwardClosedOnOrthant_singleton_one :
 $\{y \in \mathbb{R}_+^V \mid \exists x \in X,\ \forall i,\ y_i \le x_i\}$. -/
 @[expose] def downwardClosure {V : Type*} (X : Set (V → ℝ)) : Set (V → ℝ) :=
   {y | (∀ i, 0 ≤ y i) ∧ ∃ x ∈ X, ∀ i, y i ≤ x i}
+
 theorem downwardClosure_def {V : Type*} (X : Set (V → ℝ)) :
     downwardClosure X = {y | (∀ i, 0 ≤ y i) ∧ ∃ x ∈ X, ∀ i, y i ≤ x i} := rfl
+
 @[grind =] theorem mem_downwardClosure_iff {V : Type*} {X : Set (V → ℝ)} {y : V → ℝ} :
     y ∈ downwardClosure X ↔ (∀ i, 0 ≤ y i) ∧ ∃ x ∈ X, ∀ i, y i ≤ x i := Iff.rfl
+
 /-- Every subset of `nonnegOrthant V` is contained in its downward closure. -/
 theorem subset_downwardClosure {V : Type*} {X : Set (V → ℝ)} (hX : X ⊆ nonnegOrthant V) :
     X ⊆ downwardClosure X := fun x hx ↦ ⟨hX hx, x, hx, fun _ ↦ le_rfl⟩
+
 /-- Monotonicity of `downwardClosure` with respect to set inclusion. -/
 theorem downwardClosure_mono {V : Type*} {X Y : Set (V → ℝ)} (h : X ⊆ Y) :
     downwardClosure X ⊆ downwardClosure Y := fun _ ⟨hy0, x, hx, hyx⟩ ↦ ⟨hy0, x, h hx, hyx⟩
+
 /-- `downwardClosure X` is always downward-closed on the nonnegative orthant. -/
 theorem isDownwardClosedOnOrthant_downwardClosure {V : Type*} (X : Set (V → ℝ)) :
     IsDownwardClosedOnOrthant (downwardClosure X) :=
   ⟨fun _ hy ↦ hy.1, fun _ ⟨_, x, hx, hyx⟩ _ hz ↦
     ⟨fun i ↦ (hz i).1, x, hx, fun i ↦ (hz i).2.trans (hyx i)⟩⟩
+
 /-- `downwardClosure` fixes every set satisfying `IsDownwardClosedOnOrthant`. -/
 theorem downwardClosure_eq_self_of_isDownwardClosedOnOrthant {V : Type*} {X : Set (V → ℝ)}
     (hX : IsDownwardClosedOnOrthant X) : downwardClosure X = X :=
   Subset.antisymm (fun _ ⟨hy0, _, hx, hyx⟩ ↦ hX.down_closed hx fun i ↦ ⟨hy0 i, hyx i⟩)
     (subset_downwardClosure hX.subset_nonnegOrthant)
+
 /-- **Galois connection**: for $X \subseteq \mathbb{R}_+^V$ and downward-closed
 $S \subseteq \mathbb{R}_+^V$, `downwardClosure X ⊆ S ↔ X ⊆ S`. -/
 theorem downwardClosure_subset_iff {V : Type*} {X S : Set (V → ℝ)}
@@ -219,6 +246,7 @@ theorem downwardClosure_subset_iff {V : Type*} {X S : Set (V → ℝ)}
     downwardClosure X ⊆ S ↔ X ⊆ S :=
   ⟨fun h ↦ (subset_downwardClosure hX).trans h, fun h ↦
     (downwardClosure_mono h).trans (downwardClosure_eq_self_of_isDownwardClosedOnOrthant hS).subset⟩
+
 /-- The downward closure of a convex set is convex. -/
 theorem convex_downwardClosure {V : Type*} {X : Set (V → ℝ)} (hX : Convex ℝ X) :
     Convex ℝ (downwardClosure X) := by
@@ -226,6 +254,7 @@ theorem convex_downwardClosure {V : Type*} {X : Set (V → ℝ)} (hX : Convex �
   exact ⟨fun i ↦ add_nonneg (mul_nonneg ha (hy₁ i)) (mul_nonneg hb (hy₂ i)),
     a • x₁ + b • x₂, hX hx₁ hx₂ ha hb hab, fun i ↦
       add_le_add (mul_le_mul_of_nonneg_left (hle₁ i) ha) (mul_le_mul_of_nonneg_left (hle₂ i) hb)⟩
+
 /-- The downward closure of a compact subset of $\mathbb{R}_+^V$ is compact. -/
 theorem isCompact_downwardClosure {V : Type*} {X : Set (V → ℝ)}
     (hX : IsCompact X) (hX_nn : X ⊆ nonnegOrthant V) : IsCompact (downwardClosure X) := by
@@ -332,6 +361,7 @@ section Simplices
 /-- The probability simplex $\triangle_V := \{w \in \mathbb{R}_+^V \mid \sum_i w_i = 1\}$. -/
 @[expose] def probSimplex (V : Type*) [Fintype V] : Set (V → ℝ) :=
   {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}
+
 /-- The subprobability simplex
 $\triangle_V^\le := \{p \in \mathbb{R}_+^V \mid \sum_i p_i \le 1\}$. -/
 @[expose] def subprobSimplex (V : Type*) [Fintype V] : Set (V → ℝ) :=
@@ -340,56 +370,72 @@ $\triangle_V^\le := \{p \in \mathbb{R}_+^V \mid \sum_i p_i \le 1\}$. -/
 variable {V : Type*} [Fintype V]
 
 theorem probSimplex_def : probSimplex V = {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := rfl
+
 @[grind =] theorem mem_probSimplex_iff {w : V → ℝ} :
     w ∈ probSimplex V ↔ (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 := Iff.rfl
+
 theorem subprobSimplex_def : subprobSimplex V = {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i ≤ 1} := rfl
+
 @[grind =] theorem mem_subprobSimplex_iff {p : V → ℝ} :
     p ∈ subprobSimplex V ↔ (∀ i, 0 ≤ p i) ∧ ∑ i, p i ≤ 1 := Iff.rfl
+
 /-- Bridge between `probSimplex V` and the weight vectors of `Convexity.StdSimplex ℝ V`. -/
 theorem probSimplex_eq_range_stdSimplex_weights :
     probSimplex V = Set.range (fun t : Convexity.StdSimplex ℝ V ↦ ⇑t.weights) := by
   ext w; rw [mem_probSimplex_iff, Convexity.StdSimplex.mem_range_toFun_comp_weights_iff]
+
 /-- The probability simplex $\triangle_V$ is compact. -/
 theorem isCompact_probSimplex : IsCompact (probSimplex V) := by
   rw [probSimplex_eq_range_stdSimplex_weights]
   exact isCompact_range (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ V).continuous
+
 /-- The probability simplex $\triangle_V$ is convex. -/
 theorem convex_probSimplex : Convex ℝ (probSimplex V) := by
   rw [probSimplex_eq_range_stdSimplex_weights]
   exact Convexity.StdSimplex.convex_range_toFun_comp_weights ℝ V
+
 /-- Standard basis vectors belong to `probSimplex V`. -/
 theorem single_mem_probSimplex [DecidableEq V] (i : V) : Pi.single i (1 : ℝ) ∈ probSimplex V :=
   ⟨fun j ↦ by rcases eq_or_ne j i with rfl | h <;> simp [*], by simp⟩
+
 /-- Standard basis vectors belong to `subprobSimplex V`. -/
 theorem single_mem_subprobSimplex [DecidableEq V] (i : V) :
     Pi.single i (1 : ℝ) ∈ subprobSimplex V :=
   ⟨(single_mem_probSimplex i).1, (single_mem_probSimplex i).2.le⟩
+
 /-- On a nonempty finite index type, `probSimplex V` is nonempty. -/
 theorem probSimplex_nonempty [Nonempty V] : (probSimplex V).Nonempty := by
   classical obtain ⟨i₀⟩ := ‹Nonempty V›; exact ⟨Pi.single i₀ (1 : ℝ), single_mem_probSimplex i₀⟩
+
 /-- `probSimplex V` is contained in `subprobSimplex V`. -/
 theorem probSimplex_subset_subprobSimplex : probSimplex V ⊆ subprobSimplex V :=
   fun _ hw ↦ ⟨hw.1, hw.2.le⟩
+
 /-- `subprobSimplex V` is contained in `unitCube V`. -/
 theorem subprobSimplex_subset_unitCube : subprobSimplex V ⊆ unitCube V := fun _ hp ↦
   mem_unitCube_iff.2 fun i ↦
     ⟨hp.1 i, (Finset.single_le_sum (fun j _ ↦ hp.1 j) (Finset.mem_univ i)).trans hp.2⟩
+
 /-- `probSimplex V` is contained in `unitCube V`. -/
 theorem probSimplex_subset_unitCube : probSimplex V ⊆ unitCube V :=
   probSimplex_subset_subprobSimplex.trans subprobSimplex_subset_unitCube
+
 /-- The zero vector belongs to `subprobSimplex V`. -/
 theorem zero_mem_subprobSimplex : (0 : V → ℝ) ∈ subprobSimplex V := ⟨fun _ ↦ le_rfl, by simp⟩
+
 /-- The subprobability simplex $\triangle_V^\le$ is compact. -/
 theorem isCompact_subprobSimplex : IsCompact (subprobSimplex V) :=
   (isCompact_unitCube V).of_isClosed_subset ((isClosed_nonnegOrthant V).inter
     (isClosed_le (continuous_finsetSum _ fun i _ ↦ continuous_apply i) continuous_const))
     subprobSimplex_subset_unitCube
+
 /-- The subprobability simplex $\triangle_V^\le$ is convex. -/
 theorem convex_subprobSimplex : Convex ℝ (subprobSimplex V) := fun p hp q hq a b ha hb hab ↦
   ⟨fun i ↦ add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i)), by
     have hsum : ∑ i, (a • p + b • q) i = a * ∑ i, p i + b * ∑ i, q i := by
       simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib, ← Finset.mul_sum]
     nlinarith [mul_le_mul_of_nonneg_left hp.2 ha, mul_le_mul_of_nonneg_left hq.2 hb]⟩
+
 /-- The subprobability simplex $\triangle_V^\le$ is downward-closed on $\mathbb{R}_+^V$. -/
 theorem isDownwardClosedOnOrthant_subprobSimplex :
     IsDownwardClosedOnOrthant (subprobSimplex V) :=
@@ -650,21 +696,30 @@ $E \subseteq \mathbb{R}_+^V$ with $\sigma_E(w) > 0$ for all $w \in \triangle_V$.
 @[expose] def IsErrorUnit (E : Set (V → ℝ)) : Prop :=
   E.Nonempty ∧ IsCompact E ∧ Convex ℝ E ∧ IsDownwardClosedOnOrthant E ∧
     ∀ w ∈ probSimplex V, 0 < cornerSupportFun E w
+
 theorem isErrorUnit_def (E : Set (V → ℝ)) :
     IsErrorUnit E ↔ E.Nonempty ∧ IsCompact E ∧ Convex ℝ E ∧ IsDownwardClosedOnOrthant E ∧
       ∀ w ∈ probSimplex V, 0 < cornerSupportFun E w := Iff.rfl
+
 @[grind =] theorem isErrorUnit_iff {E : Set (V → ℝ)} :
     IsErrorUnit E ↔ E.Nonempty ∧ IsCompact E ∧ Convex ℝ E ∧ IsDownwardClosedOnOrthant E ∧
       ∀ w ∈ probSimplex V, 0 < cornerSupportFun E w := Iff.rfl
+
 theorem IsErrorUnit.nonempty {E : Set (V → ℝ)} (hE : IsErrorUnit E) : E.Nonempty := hE.1
+
 theorem IsErrorUnit.isCompact {E : Set (V → ℝ)} (hE : IsErrorUnit E) : IsCompact E := hE.2.1
+
 theorem IsErrorUnit.convex {E : Set (V → ℝ)} (hE : IsErrorUnit E) : Convex ℝ E := hE.2.2.1
+
 theorem IsErrorUnit.isDownwardClosedOnOrthant {E : Set (V → ℝ)} (hE : IsErrorUnit E) :
     IsDownwardClosedOnOrthant E := hE.2.2.2.1
+
 theorem IsErrorUnit.cornerSupportFun_pos {E : Set (V → ℝ)} (hE : IsErrorUnit E) :
     ∀ w ∈ probSimplex V, 0 < cornerSupportFun E w := hE.2.2.2.2
+
 theorem IsErrorUnit.zero_mem {E : Set (V → ℝ)} (hE : IsErrorUnit E) : (0 : V → ℝ) ∈ E :=
   hE.isDownwardClosedOnOrthant.zero_mem hE.nonempty
+
 theorem IsErrorUnit.subset_nonnegOrthant {E : Set (V → ℝ)} (hE : IsErrorUnit E) :
     E ⊆ nonnegOrthant V := hE.isDownwardClosedOnOrthant.subset_nonnegOrthant
 
@@ -734,9 +789,11 @@ theorem not_isErrorUnit_singleton_zero : ¬ IsErrorUnit ({(0 : Fin 2 → ℝ)} :
 /-- The *direction score* $v_E(w) := (\sigma_U(w) - \sigma_S(w)) / \sigma_E(w)$. -/
 @[expose] noncomputable def directionScore (E U S : Set (V → ℝ)) (w : V → ℝ) : ℝ :=
   (cornerSupportFun U w - cornerSupportFun S w) / cornerSupportFun E w
+
 theorem directionScore_def (E U S : Set (V → ℝ)) (w : V → ℝ) :
     directionScore E U S w =
       (cornerSupportFun U w - cornerSupportFun S w) / cornerSupportFun E w := rfl
+
 @[simp, grind =] theorem directionScore_apply (E U S : Set (V → ℝ)) (w : V → ℝ) :
     directionScore E U S w =
       (cornerSupportFun U w - cornerSupportFun S w) / cornerSupportFun E w := rfl
@@ -754,8 +811,10 @@ theorem directionScore_smul_pos {E U S : Set (V → ℝ)}
 /-- The *support excess* $V_E(U, S) := \max(\sup_{w \in \triangle_V} v_E(w), 0)$. -/
 @[expose] noncomputable def supportExcess (E U S : Set (V → ℝ)) : ℝ :=
   max (sSup (directionScore E U S '' probSimplex V)) 0
+
 theorem supportExcess_def (E U S : Set (V → ℝ)) :
     supportExcess E U S = max (sSup (directionScore E U S '' probSimplex V)) 0 := rfl
+
 /-- `supportExcess E U S` is always nonnegative. -/
 theorem supportExcess_nonneg (E U S : Set (V → ℝ)) : 0 ≤ supportExcess E U S := le_max_right _ _
 
@@ -904,13 +963,16 @@ $d_E(x) := \max(\sup_{w \in \triangle_V} (\sum_i w_i x_i - \sigma_S(w)) / \sigma
 @[expose] noncomputable def errorUnitDist (E S : Set (V → ℝ)) (x : V → ℝ) : ℝ :=
   max (sSup ((fun w : V → ℝ ↦ ((∑ i, w i * x i) - cornerSupportFun S w) /
     cornerSupportFun E w) '' probSimplex V)) 0
+
 theorem errorUnitDist_def (E S : Set (V → ℝ)) (x : V → ℝ) :
     errorUnitDist E S x = max (sSup ((fun w : V → ℝ ↦ ((∑ i, w i * x i) - cornerSupportFun S w) /
       cornerSupportFun E w) '' probSimplex V)) 0 := rfl
+
 /-- `errorUnitDist E S x` coincides with `supportExcess E {x} S`. -/
 theorem errorUnitDist_eq_supportExcess_singleton (E S : Set (V → ℝ)) (x : V → ℝ) :
     errorUnitDist E S x = supportExcess E {x} S := by
   rw [errorUnitDist_def, supportExcess_def]; congr 2; ext r; simp
+
 /-- `errorUnitDist E S x` is always nonnegative. -/
 theorem errorUnitDist_nonneg (E S : Set (V → ℝ)) (x : V → ℝ) : 0 ≤ errorUnitDist E S x :=
   le_max_right _ _
@@ -1144,18 +1206,22 @@ $E_2 := \{z \in \mathbb{R}_+^V \mid \sum_i z_i^2 \le 1\}$. -/
 variable {V : Type*} [Fintype V]
 
 theorem l2ErrorUnit_def : l2ErrorUnit V = {z ∈ nonnegOrthant V | ∑ i, (z i) ^ 2 ≤ 1} := rfl
+
 @[grind =] theorem mem_l2ErrorUnit_iff {z : V → ℝ} :
     z ∈ l2ErrorUnit V ↔ (∀ i, 0 ≤ z i) ∧ ∑ i, (z i) ^ 2 ≤ 1 := Iff.rfl
+
 /-- `l2ErrorUnit V` is contained in `unitCube V`. -/
 theorem l2ErrorUnit_subset_unitCube : l2ErrorUnit V ⊆ unitCube V := fun z hz ↦
   mem_unitCube_iff.2 fun i ↦ ⟨hz.1 i, by
     nlinarith [hz.1 i, (Finset.single_le_sum (fun j _ ↦ sq_nonneg (z j))
       (Finset.mem_univ i)).trans hz.2]⟩
+
 /-- `l2ErrorUnit V` is compact. -/
 theorem isCompact_l2ErrorUnit : IsCompact (l2ErrorUnit V) :=
   (isCompact_unitCube V).of_isClosed_subset ((isClosed_nonnegOrthant V).inter
     (isClosed_le (continuous_finsetSum _ fun i _ ↦ (continuous_apply i).pow 2) continuous_const))
     l2ErrorUnit_subset_unitCube
+
 /-- `l2ErrorUnit V` is convex. -/
 theorem convex_l2ErrorUnit : Convex ℝ (l2ErrorUnit V) := fun x hx y hy a b ha hb hab ↦
   ⟨fun i ↦ add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i)), by
@@ -1166,6 +1232,7 @@ theorem convex_l2ErrorUnit : Convex ℝ (l2ErrorUnit V) := fun x hx y hy a b ha 
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
       _ ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left hx.2 ha,
           mul_le_mul_of_nonneg_left hy.2 hb]⟩
+
 /-- `l2ErrorUnit V` is downward-closed on $\mathbb{R}_+^V$. -/
 theorem isDownwardClosedOnOrthant_l2ErrorUnit : IsDownwardClosedOnOrthant (l2ErrorUnit V) :=
   ⟨fun _ hz ↦ hz.1, fun _ hz _ hy ↦ ⟨fun i ↦ (hy i).1,

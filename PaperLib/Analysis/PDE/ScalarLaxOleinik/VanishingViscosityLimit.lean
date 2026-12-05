@@ -115,30 +115,41 @@ theorem helly_selection_antitone
 /-! ### Section 2: Mollifiers, Spatial $W^{1,1}$ Estimates, and Time-Equicontinuity -/
 
 private lemma one_le_two_enat : (1 : WithTop ℕ∞) ≤ 2 := by norm_num
+
 private lemma two_le_infty_enat : (2 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by simp
+
 private lemma one_le_infty_enat : (1 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) := by simp
+
 private lemma one_ne_zero_enat : (1 : WithTop ℕ∞) ≠ 0 := by norm_num
+
 private lemma two_ne_zero_enat : (2 : WithTop ℕ∞) ≠ 0 := by norm_num
+
 private lemma infty_ne_zero_enat : (∞ : WithTop ℕ∞) ≠ 0 := by simp
+
 private lemma int_Icc_const {a b C : ℝ} : IntegrableOn (fun _ : ℝ ↦ C) (Icc a b) volume :=
   integrableOn_const (hs := isCompact_Icc.measure_lt_top.ne)
+
 private lemma int_Icc_of_cont {a b : ℝ} {g : ℝ → ℝ} (hg : Continuous g) :
     IntegrableOn g (Icc a b) volume := hg.continuousOn.integrableOn_compact isCompact_Icc
+
 private lemma int_prod_Icc_of_cont {a₁ b₁ a₂ b₂ : ℝ} {g : ℝ × ℝ → ℝ} (hg : Continuous g) :
     Integrable g ((volume.restrict (Icc a₁ b₁)).prod (volume.restrict (Icc a₂ b₂))) := by
   rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
   exact hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+
 private lemma exists_abs_bound_on_Icc {g : ℝ → ℝ} (hg : Continuous g) (M : ℝ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ x ∈ Icc (-M) M, |g x| ≤ B := by
   obtain ⟨B, hB⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn hg.continuousOn
   exact ⟨max 0 B, le_max_left _ _, fun x hx ↦
     (by simpa [Real.norm_eq_abs] using hB x hx : |g x| ≤ B).trans (le_max_right _ _)⟩
+
 private lemma integrableOn_of_ae_abs_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} {g : α → ℝ} {C : ℝ} (hs : μ s ≠ ⊤) (hC : 0 ≤ C)
     (hm : AEStronglyMeasurable g (μ.restrict s)) (hb : ∀ᵐ x ∂μ.restrict s, |g x| ≤ C) :
     IntegrableOn g s μ :=
   Integrable.mono (integrableOn_const (C := C) (s := s) (μ := μ) (hs := hs)) hm
     (hb.mono fun x hx ↦ by rwa [Real.norm_eq_abs, Real.norm_of_nonneg hC])
+
 private lemma integrable_of_bdd_zero_outside {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} (hs_m : MeasurableSet s) (hs : μ s ≠ ⊤) {g : α → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hm : AEStronglyMeasurable g μ) (hb : ∀ᵐ x ∂μ.restrict s, |g x| ≤ C)
@@ -146,17 +157,21 @@ private lemma integrable_of_bdd_zero_outside {α : Type*} [MeasurableSpace α] {
   ((integrable_indicator_iff hs_m).mpr (integrableOn_of_ae_abs_le hs hC hm.restrict hb)).congr
     (Eventually.of_forall fun x ↦ by
       by_cases hx : x ∈ s <;> [exact indicator_of_mem hx g; rw [indicator_of_notMem hx, hz x hx]])
+
 private lemma integral_eq_setIntegral_of_zero {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} (hs : MeasurableSet s) {g : α → ℝ} (hz : ∀ x, x ∉ s → g x = 0) :
     ∫ x, g x ∂μ = ∫ x in s, g x ∂μ := by
   rw [← integral_indicator hs]
   exact integral_congr_ae (Eventually.of_forall fun x ↦ by by_cases hx : x ∈ s <;> simp [hx, hz])
+
 private lemma abs_ge_of_notMem_Icc {r x : ℝ} (hx : x ∉ Icc (-r) r) : r ≤ |x| :=
   le_of_not_gt fun h ↦ hx (abs_le.mp h.le)
+
 private lemma abs_ge_of_sub_notMem_Icc {R δ x y : ℝ} (hδ1 : δ ≤ 1)
     (hx : x ∈ Icc (-R) R) (hy : y ∉ Icc (-R - 1) (R + 1)) : δ ≤ |x - y| :=
   le_of_not_gt fun h ↦ hy ⟨by linarith [hx.1, (abs_le.mp (h.le.trans hδ1)).2],
     by linarith [hx.2, (abs_le.mp (h.le.trans hδ1)).1]⟩
+
 private lemma integrableOn_abs_sub_mul {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} {M B : ℝ} {f g h : α → ℝ} (hs : μ s ≠ ⊤) (hM : 0 ≤ M) (hB : 0 ≤ B)
     (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
@@ -168,18 +183,28 @@ private lemma integrableOn_abs_sub_mul {α : Type*} [MeasurableSpace α] {μ : M
       rw [abs_mul, abs_abs, abs_of_nonneg (hhb x).1]
       exact mul_le_mul (by linarith [abs_sub (f x) (g x), hfb x, hgb x])
         (hhb x).2 (hhb x).1 (by positivity))
+
 private def unitBump : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def mollKernel (x : ℝ) : ℝ := unitBump.normed volume x
+
 private def mollScaled (δ x : ℝ) : ℝ := δ⁻¹ * mollKernel (x / δ)
+
 private lemma contDiff_mollKernel : ContDiff ℝ ∞ mollKernel := unitBump.contDiff_normed
+
 private lemma mollKernel_nonneg (x : ℝ) : 0 ≤ mollKernel x := unitBump.nonneg_normed x
+
 private lemma integral_mollKernel : ∫ x : ℝ, mollKernel x = 1 := unitBump.integral_normed
+
 private lemma contDiff_mollScaled {δ : ℝ} : ContDiff ℝ ∞ (mollScaled δ) :=
   contDiff_const.mul (contDiff_mollKernel.comp (contDiff_id.div_const δ))
+
 private lemma mollScaled_nonneg {δ : ℝ} (hδ : 0 < δ) (x : ℝ) : 0 ≤ mollScaled δ x :=
   mul_nonneg (inv_nonneg.mpr hδ.le) (mollKernel_nonneg _)
+
 private lemma mollScaled_neg (δ x : ℝ) : mollScaled δ (-x) = mollScaled δ x := by
   simp [mollScaled, mollKernel, ContDiffBump.normed_def, neg_div, unitBump.neg]
+
 private lemma mollScaled_zero_of_abs_ge {δ x : ℝ} (hδ : 0 < δ) (hx : δ ≤ |x|) :
     mollScaled δ x = 0 := by
   have hz : unitBump (x / δ) = 0 := Function.notMem_support.mp (by
@@ -187,18 +212,22 @@ private lemma mollScaled_zero_of_abs_ge {δ x : ℝ} (hδ : 0 < δ) (hx : δ ≤
       show unitBump.rOut = 1 from rfl]
     rwa [abs_div, abs_of_pos hδ, one_le_div hδ])
   rw [mollScaled, mollKernel, ContDiffBump.normed_def, hz, zero_div, mul_zero]
+
 private lemma hasCompactSupport_mollScaled {δ : ℝ} (hδ : 0 < δ) :
     HasCompactSupport (mollScaled δ) :=
   HasCompactSupport.of_support_subset_isCompact isCompact_Icc fun _ hx ↦ by
     by_contra hnot; exact hx (mollScaled_zero_of_abs_ge hδ (abs_ge_of_notMem_Icc hnot))
+
 private lemma integral_mollScaled {δ : ℝ} (hδ : 0 < δ) : ∫ x : ℝ, mollScaled δ x = 1 := by
   unfold mollScaled
   rw [integral_const_mul, Measure.integral_comp_div mollKernel δ, smul_eq_mul, abs_of_pos hδ,
     integral_mollKernel, mul_one, inv_mul_cancel₀ hδ.ne']
+
 private lemma setIntegral_Icc_mollScaled {δ : ℝ} (hδ : 0 < δ) :
     ∫ z in Icc (-δ) δ, mollScaled δ z = 1 := by
   rw [← integral_eq_setIntegral_of_zero measurableSet_Icc
     fun z hz ↦ mollScaled_zero_of_abs_ge hδ (abs_ge_of_notMem_Icc hz), integral_mollScaled hδ]
+
 private lemma integral_abs_deriv_mollScaled {δ : ℝ} (hδ : 0 < δ) :
     ∫ x : ℝ, |deriv (mollScaled δ) x| = δ⁻¹ * ∫ y : ℝ, |deriv mollKernel y| := by
   have hd : ∀ x, deriv (mollScaled δ) x = δ⁻¹ * (deriv mollKernel (x / δ) * δ⁻¹) := fun x ↦ by
@@ -212,6 +241,7 @@ private lemma integral_abs_deriv_mollScaled {δ : ℝ} (hδ : 0 < δ) :
     integral_const_mul, Measure.integral_comp_div (fun y ↦ |deriv mollKernel y|) δ,
     smul_eq_mul, abs_of_pos hδ]
   field_simp [hδ.ne']
+
 private lemma exists_abs_bound_of_compactSupport' {g : ℝ → ℝ} (hg : Continuous g)
     (hcs : HasCompactSupport g) : ∃ B : ℝ, 0 ≤ B ∧ ∀ x, |g x| ≤ B := by
   obtain ⟨B, hB⟩ := hcs.exists_bound_of_continuousOn hg.continuousOn
@@ -219,6 +249,7 @@ private lemma exists_abs_bound_of_compactSupport' {g : ℝ → ℝ} (hg : Contin
   by_cases hx : x ∈ tsupport g
   · exact (by simpa [Real.norm_eq_abs] using hB x hx : |g x| ≤ B).trans (le_max_right _ _)
   · rw [image_eq_zero_of_notMem_tsupport hx, abs_zero]; exact le_max_left _ _
+
 private lemma intervalIntegral_abs_deriv_le_of_oleinik {K₀ M a b : ℝ} {v : ℝ → ℝ}
     (hK₀ : 0 ≤ K₀) (hab : a ≤ b) (hv : ContDiff ℝ 1 v)
     (hbdd : ∀ x, |v x| ≤ M) (hol : HasLowerOleinikBound K₀ v 0) :
@@ -241,6 +272,7 @@ private lemma intervalIntegral_abs_deriv_le_of_oleinik {K₀ M a b : ℝ} {v : �
       (fun x _ ↦ (hv.differentiable one_ne_zero_enat x).hasDerivAt)
       (hcont.intervalIntegrable a b)] at hmono
   linarith [abs_le.mp (hbdd a), abs_le.mp (hbdd b)]
+
 private lemma setIntegral_abs_shift_sub_le_of_oleinik {K₀ M R h : ℝ} {v : ℝ → ℝ}
     (hK₀ : 0 ≤ K₀) (hR : 0 ≤ R) (hh : |h| ≤ 1) (hv : ContDiff ℝ 1 v)
     (hbdd : ∀ x, |v x| ≤ M) (hol : HasLowerOleinikBound K₀ v 0) :
@@ -293,7 +325,9 @@ private lemma setIntegral_abs_shift_sub_le_of_oleinik {K₀ M R h : ℝ} {v : �
                 intervalIntegral_abs_deriv_le_of_oleinik hK₀ (by linarith : -R - 1 ≤ R + 1)
                   hv hbdd hol
     _ = |h| * (2 * K₀ * (2 * R + 2) + 2 * M) := by simp
+
 private def mollConv (δ : ℝ) (χ : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y : ℝ, mollScaled δ (x - y) * χ y
+
 private lemma mollConv_properties {δ R : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     {χ : ℝ → ℝ} (hχ_meas : AEStronglyMeasurable χ volume)
     (hχ_bd : ∀ y, |χ y| ≤ 1) (hχ_zero : ∀ y, y ∉ Icc (-R) R → χ y = 0) :
@@ -361,6 +395,7 @@ private lemma mollConv_properties {δ R : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
         rw [abs_mul]; exact (mul_le_mul_of_nonneg_left (hχ_bd y) (abs_nonneg _)).trans (by simp)
     _ = ∫ z : ℝ, |deriv (mollScaled δ) z| :=
         integral_sub_left_eq_self (fun z ↦ |deriv (mollScaled δ) z|) volume x
+
 private lemma abs_integral_mul_sub_mollConv_le {δ R K₀ M : ℝ} {v χ : ℝ → ℝ}
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hR : 0 ≤ R) (hK₀ : 0 ≤ K₀)
     (hv : ContDiff ℝ 1 v) (hb : ∀ x, |v x| ≤ M) (hol : HasLowerOleinikBound K₀ v 0)
@@ -475,6 +510,7 @@ private lemma abs_integral_mul_sub_mollConv_le {δ R K₀ M : ℝ} {v χ : ℝ �
             (mollScaled_nonneg hδ z)
     _ = δ * (2 * K₀ * (2 * R + 2) + 2 * M) := by
         rw [integral_const_mul, setIntegral_Icc_mollScaled hδ, mul_one]
+
 private lemma integral_viscous_time_diff_mul_le
     {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {ε M K₀ F_M R B_g t₁ t₂ : ℝ}
     (hε : 0 < ε) (hε1 : ε ≤ 1) (hK₀ : 0 ≤ K₀) (hFM : 0 ≤ F_M) (hR : 0 ≤ R)
@@ -694,6 +730,7 @@ private lemma eLpNorm_one_eq_ofReal_integral_abs {α : Type*} [MeasurableSpace �
   rw [eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable,
     ← ofReal_integral_norm_eq_lintegral_eNorm hg]
   simp only [Real.norm_eq_abs]
+
 private lemma tendsto_eLpNorm_one_of_tendsto_integral_abs {α ι : Type*} [MeasurableSpace α]
     {μ : Measure α} {l : Filter ι} {g : ι → α → ℝ} (hg : ∀ᶠ i in l, Integrable (g i) μ)
     (hlim : Tendsto (fun i ↦ ∫ x, |g i x| ∂μ) l (𝓝 0)) :
@@ -702,6 +739,7 @@ private lemma tendsto_eLpNorm_one_of_tendsto_integral_abs {α ι : Type*} [Measu
     (ENNReal.continuous_ofReal.tendsto 0).comp hlim :
     Tendsto (fun i ↦ ENNReal.ofReal (∫ x, |g i x| ∂μ)) l (𝓝 0)).congr'
     (hg.mono fun _ hi ↦ (eLpNorm_one_eq_ofReal_integral_abs hi).symm)
+
 private lemma tendsto_setIntegral_abs_sub_zero_of_ae {s : Set ℝ} {M : ℝ}
     (hs : volume s ≠ ⊤) {u : ℕ → ℝ → ℝ} {w : ℝ → ℝ}
     (hu_m : ∀ k, AEStronglyMeasurable (u k) (volume.restrict s))
@@ -718,6 +756,7 @@ private lemma tendsto_setIntegral_abs_sub_zero_of_ae {s : Set ℝ} {M : ℝ}
       rw [Real.norm_eq_abs, abs_abs]; linarith [abs_sub (u k x) (w x), hu_bd k x])
     ((ae_restrict_of_ae hae).mono fun x hx ↦ by
       simpa using (hx.sub (tendsto_const_nhds (x := w x))).abs)
+
 private lemma ae_tendsto_limUnder_of_lintegral_le_geom {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {F : ℕ → α → ℝ} (hF_meas : ∀ k, AEMeasurable (F k) μ) {C : ℝ} (hC : 0 ≤ C)
     (hstep : ∀ j, ∫⁻ a, ENNReal.ofReal |F (j + 1) a - F j a| ∂μ ≤
@@ -740,6 +779,7 @@ private lemma ae_tendsto_limUnder_of_lintegral_le_geom {α : Type*} [MeasurableS
     rw [ENNReal.toReal_ofReal (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)] at htr
     simpa only [abs_sub_comm] using htr
   exact tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete (cauchySeq_of_summable_dist hsum))
+
 private lemma exists_fast_subseq_of_viscous_oleinik
     {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {M c : ℝ} (hM : 0 ≤ M) (hc : 0 < c)
     {u₀ : ℝ → ℝ} {uε : ℝ → ℝ → ℝ → ℝ}
@@ -964,6 +1004,7 @@ private lemma clamp_ae_measurable {M : ℝ} (hM : 0 ≤ M) {g : ℝ → ℝ}
     fun _ ↦ abs_le.mpr ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩, ?_⟩
   filter_upwards [hm.ae_eq_mk, hb] with x hx hbx
   rw [← hx, min_eq_right (abs_le.mp hbx).2, max_eq_right (abs_le.mp hbx).1]
+
 private lemma tendsto_initial_trace_of_const_ineq
     {M L R : ℝ} (hM : 0 ≤ M) (hL : 0 ≤ L) (hR : 0 ≤ R)
     {u₀ : ℝ → ℝ} (hu₀ : MemLp u₀ ∞ volume) (hu₀_bdd : ∀ᵐ x ∂volume, |u₀ x| ≤ M)

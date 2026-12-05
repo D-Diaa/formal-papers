@@ -81,6 +81,7 @@ private lemma mul_lt_one_of_lt_inv_add_one {a M : ℝ} (ha : 0 ≤ a) (hM : 0 �
     (h : a < (M + 1)⁻¹) : a * M < 1 :=
   ((mul_le_mul_of_nonneg_left (by linarith) ha).trans_lt
     (mul_lt_mul_of_pos_right h (by positivity))).trans_eq (inv_mul_cancel₀ (by positivity))
+
 private lemma mul_lt_of_lt_div_add_one {a b δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : a < δ / (b + 1)) : a * b < δ :=
   ((mul_le_mul_of_nonneg_left (by linarith) ha).trans_lt
@@ -770,10 +771,13 @@ def complexifyFunctional (ℓ : E →L[ℝ] ℝ) : Complexification E →L[ℂ] 
 /-- Unfolding lemma for `ContinuousLinearMap.complexifyFunctional`. -/
 theorem complexifyFunctional_def (ℓ : E →L[ℝ] ℝ) (z : Complexification E) :
     complexifyFunctional ℓ z = ⟨ℓ z.re, ℓ z.im⟩ := rfl
+
 @[simp] theorem complexifyFunctional_re (ℓ : E →L[ℝ] ℝ) (z : Complexification E) :
     (complexifyFunctional ℓ z).re = ℓ z.re := rfl
+
 @[simp] theorem complexifyFunctional_im (ℓ : E →L[ℝ] ℝ) (z : Complexification E) :
     (complexifyFunctional ℓ z).im = ℓ z.im := rfl
+
 @[simp] theorem complexifyFunctional_ofReal (ℓ : E →L[ℝ] ℝ) (x : E) :
     complexifyFunctional ℓ (ofReal x) = (ℓ x : ℂ) := Complex.ext (by simp) (by simp)
 
@@ -821,9 +825,11 @@ def complexificationKerEquiv (ℓ : E →L[ℝ] ℝ) :
 @[simp] theorem complexificationKerEquiv_apply_val (ℓ : E →L[ℝ] ℝ)
     (w : Complexification (LinearMap.ker ℓ.toLinearMap)) :
     (complexificationKerEquiv ℓ w : Complexification E) = ⟨w.re.1, w.im.1⟩ := rfl
+
 @[simp] theorem complexificationKerEquiv_symm_apply_re (ℓ : E →L[ℝ] ℝ)
     (z : LinearMap.ker (complexifyFunctional ℓ).toLinearMap) :
     (((complexificationKerEquiv ℓ).symm z).re : E) = z.1.re := rfl
+
 @[simp] theorem complexificationKerEquiv_symm_apply_im (ℓ : E →L[ℝ] ℝ)
     (z : LinearMap.ker (complexifyFunctional ℓ).toLinearMap) :
     (((complexificationKerEquiv ℓ).symm z).im : E) = z.1.im := rfl

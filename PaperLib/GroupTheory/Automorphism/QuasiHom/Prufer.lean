@@ -124,6 +124,7 @@ $J \subseteq \mathbb{N}$. -/
 @[expose]
 def LocalizedQuotient (J : Set ℕ) : Type :=
   addSubgroupInvPrimes J ⧸ intSubgroupInInvPrimes J
+
 /-- Definitional unfolding of `PaperLib.Rat.LocalizedQuotient`. -/
 theorem localizedQuotient_def (J : Set ℕ) :
     LocalizedQuotient J = (addSubgroupInvPrimes J ⧸ intSubgroupInInvPrimes J) := rfl
@@ -135,42 +136,56 @@ variable {J : Set ℕ}
 /-- Additive commutative group structure on `PaperLib.Rat.LocalizedQuotient J`. -/
 instance instAddCommGroup (J : Set ℕ) : AddCommGroup (LocalizedQuotient J) :=
   inferInstanceAs (AddCommGroup (addSubgroupInvPrimes J ⧸ intSubgroupInInvPrimes J))
+
 /-- Inhabited instance on `PaperLib.Rat.LocalizedQuotient J` via `0`. -/
 instance instInhabited (J : Set ℕ) : Inhabited (LocalizedQuotient J) := ⟨0⟩
+
 /-- The canonical quotient homomorphism $\mathbb{Z}[J^{-1}] \to^+ T_J$. -/
 @[expose]
 def mk (J : Set ℕ) : addSubgroupInvPrimes J →+ LocalizedQuotient J :=
   QuotientAddGroup.mk' (intSubgroupInInvPrimes J)
+
 /-- Definitional unfolding of `PaperLib.Rat.LocalizedQuotient.mk`. -/
 theorem mk_def (J : Set ℕ) : mk J = QuotientAddGroup.mk' (intSubgroupInInvPrimes J) := rfl
+
 /-- `PaperLib.Rat.LocalizedQuotient.mk J` is surjective. -/
 theorem mk_surjective (J : Set ℕ) : Function.Surjective (mk J) :=
   QuotientAddGroup.mk'_surjective (intSubgroupInInvPrimes J)
+
 /-- Induction principle for `PaperLib.Rat.LocalizedQuotient J` along `mk J`. -/
 @[elab_as_elim] theorem induction_on {P : LocalizedQuotient J → Prop} (x : LocalizedQuotient J)
     (h : ∀ q : addSubgroupInvPrimes J, P (mk J q)) : P x := QuotientAddGroup.induction_on x h
+
 @[simp, grind =] theorem mk_eq_zero_iff {q : addSubgroupInvPrimes J} :
     mk J q = 0 ↔ q ∈ intSubgroupInInvPrimes J := QuotientAddGroup.eq_zero_iff q
+
 /-- Two elements of $\mathbb{Z}[J^{-1}]$ have equal classes in `LocalizedQuotient J` iff their
 difference is an integer. -/
 theorem mk_eq_iff {q₁ q₂ : addSubgroupInvPrimes J} :
     mk J q₁ = mk J q₂ ↔ q₁ - q₂ ∈ intSubgroupInInvPrimes J := by
   rw [← sub_eq_zero, ← map_sub, mk_eq_zero_iff]
+
 @[simp, grind =] theorem ker_mk (J : Set ℕ) : (mk J).ker = intSubgroupInInvPrimes J :=
   QuotientAddGroup.ker_mk' (intSubgroupInInvPrimes J)
+
 /-- Canonical additive group isomorphism `LocalizedQuotient {p} ≃+ PruferGroup p`. -/
 @[expose]
 def pruferAddEquiv (p : ℕ) : LocalizedQuotient {p} ≃+ PruferGroup p := AddEquiv.refl _
+
 /-- Definitional unfolding of `PaperLib.Rat.LocalizedQuotient.pruferAddEquiv`. -/
 theorem pruferAddEquiv_def (p : ℕ) : pruferAddEquiv p = AddEquiv.refl _ := rfl
+
 @[simp] theorem pruferAddEquiv_mk (p : ℕ) (q : addSubgroupInvPrime p) :
     pruferAddEquiv p (mk {p} q) = pruferQuotientMk p q := rfl
+
 @[simp] theorem pruferAddEquiv_symm_mk (p : ℕ) (q : addSubgroupInvPrime p) :
     (pruferAddEquiv p).symm (pruferQuotientMk p q) = mk {p} q := rfl
+
 /-- Fractional parts preserve membership in `Rat.addSubgroupInvPrimes J`. -/
 theorem intFract_mem_addSubgroupInvPrimes {q : ℚ} (hq : q ∈ addSubgroupInvPrimes J) :
     Int.fract q ∈ addSubgroupInvPrimes J := by
   rw [mem_addSubgroupInvPrimes] at hq ⊢; rwa [_root_.Rat.den_intFract]
+
 /-- Reciprocals of elements in `Submonoid.closure J` lie in `Rat.addSubgroupInvPrimes J`. -/
 theorem inv_natCast_mem_addSubgroupInvPrimes {L : ℕ} (hJ : ∀ p ∈ J, p.Prime)
     (hL : L ∈ Submonoid.closure J) : (L : ℚ)⁻¹ ∈ addSubgroupInvPrimes J := by
@@ -179,6 +194,7 @@ theorem inv_natCast_mem_addSubgroupInvPrimes {L : ℕ} (hJ : ∀ p ∈ J, p.Prim
     rw [pow_one] at hmem; exact addSubgroupInvPrimes_mono (Set.singleton_subset_iff.mpr hp) hmem
   · rw [Nat.cast_one, inv_one]; exact (subringInvPrimes J).one_mem
   · rw [Nat.cast_mul, mul_inv]; exact (subringInvPrimes J).mul_mem ha hb
+
 /-- Dividing an element of `Rat.addSubgroupInvPrimes J` by `L ∈ Submonoid.closure J` stays in
 `Rat.addSubgroupInvPrimes J`. -/
 theorem div_natCast_mem_addSubgroupInvPrimes {q : ℚ} (hq : q ∈ addSubgroupInvPrimes J)
@@ -199,30 +215,38 @@ def fracPart (x : LocalizedQuotient J) : addSubgroupInvPrimes J :=
       rw [Int.fract_eq_fract]; refine ⟨-z, ?_⟩
       have hz' : (z : ℚ) = -(a : ℚ) + (b : ℚ) := by simpa [zsmul_one] using hz
       push_cast; linarith
+
 /-- Definitional unfolding of `Rat.LocalizedQuotient.fracPart` on `mk J q`. -/
 theorem fracPart_def (q : addSubgroupInvPrimes J) :
     fracPart (mk J q) = ⟨Int.fract (q : ℚ), intFract_mem_addSubgroupInvPrimes q.2⟩ := by rfl
+
 @[simp, grind =] theorem coe_fracPart_mk (q : addSubgroupInvPrimes J) :
     (fracPart (mk J q) : ℚ) = Int.fract (q : ℚ) := by rfl
+
 @[simp, grind =] theorem fracPart_zero : fracPart (0 : LocalizedQuotient J) = 0 := by
   ext; rw [← map_zero (mk J), coe_fracPart_mk]; simp
+
 /-- The fractional-part representative `fracPart x` lies in $[0, 1)$, nonnegativity part. -/
 theorem fracPart_nonneg (x : LocalizedQuotient J) : 0 ≤ (fracPart x : ℚ) := by
   induction x using induction_on with | _ q => exact Int.fract_nonneg (q : ℚ)
+
 /-- The fractional-part representative `fracPart x` lies strictly below $1$. -/
 theorem fracPart_lt_one (x : LocalizedQuotient J) : (fracPart x : ℚ) < 1 := by
   induction x using induction_on with | _ q => exact Int.fract_lt_one (q : ℚ)
+
 @[simp, grind =] theorem mk_fracPart (x : LocalizedQuotient J) : mk J (fracPart x) = x := by
   induction x using induction_on with | _ q =>
   rw [mk_eq_iff, mem_intSubgroupInInvPrimes, AddSubgroup.mem_zmultiples_iff]
   refine ⟨-⌊(q : ℚ)⌋, ?_⟩
   change (-⌊(q : ℚ)⌋ : ℚ) * 1 = Int.fract (q : ℚ) - (q : ℚ); rw [mul_one, Int.fract_sub_self]
+
 /-- Uniqueness characterization of `fracPart`: a representative $r \in \mathbb{Z}[J^{-1}]$ equals
 `fracPart x` iff $0 \le r < 1$ and `mk J r = x`. -/
 theorem fracPart_eq_iff {x : LocalizedQuotient J} {r : addSubgroupInvPrimes J} :
     fracPart x = r ↔ 0 ≤ (r : ℚ) ∧ (r : ℚ) < 1 ∧ mk J r = x :=
   ⟨fun h ↦ h ▸ ⟨fracPart_nonneg x, fracPart_lt_one x, mk_fracPart x⟩, fun ⟨hr0, hr1, hmk⟩ ↦ by
     subst hmk; ext; rw [coe_fracPart_mk, Int.fract_eq_self]; exact ⟨hr0, hr1⟩⟩
+
 /-- Fractional-part additivity dichotomy on `Rat.LocalizedQuotient J`. -/
 theorem fracPart_add_eq_or (x y : LocalizedQuotient J) :
     (fracPart (x + y) : ℚ) = (fracPart x : ℚ) + (fracPart y : ℚ) ∨
@@ -266,18 +290,22 @@ def divSection (hJ : ∀ p ∈ J, p.Prime) {L : ℕ} (hL : L ∈ Submonoid.closu
     rcases divSection_defect_mem hJ hL x y with h0 | h1
     · exact Set.mem_insert_of_mem _ h0
     · rw [Set.mem_singleton_iff] at h1; dsimp only; rw [h1]; exact Set.mem_insert _ _
+
 /-- Definitional unfolding of `Rat.LocalizedQuotient.divSection`. -/
 theorem divSection_def (hJ : ∀ p ∈ J, p.Prime) {L : ℕ} (hL : L ∈ Submonoid.closure J) :
     ⇑(divSection hJ hL) = fun x : LocalizedQuotient J ↦
       mk J ⟨(fracPart x : ℚ) / (L : ℚ),
         div_natCast_mem_addSubgroupInvPrimes (fracPart x).2 hJ hL⟩ := by rfl
+
 /-- Evaluation formula for `Rat.LocalizedQuotient.divSection`. -/
 theorem divSection_apply (hJ : ∀ p ∈ J, p.Prime) {L : ℕ} (hL : L ∈ Submonoid.closure J)
     (x : LocalizedQuotient J) :
     divSection hJ hL x = mk J ⟨(fracPart x : ℚ) / (L : ℚ),
       div_natCast_mem_addSubgroupInvPrimes (fracPart x).2 hJ hL⟩ := by rfl
+
 @[simp] theorem divSection_zero (hJ : ∀ p ∈ J, p.Prime) {L : ℕ} (hL : L ∈ Submonoid.closure J) :
     divSection hJ hL 0 = 0 := by rw [divSection_apply, fracPart_zero]; simp
+
 /-- The coboundary defect set of `divSection hJ hL` is contained in $\{0, [-1/L]\}$. -/
 theorem defectSet_divSection_subset (hJ : ∀ p ∈ J, p.Prime) {L : ℕ}
     (hL : L ∈ Submonoid.closure J) :
@@ -285,6 +313,7 @@ theorem defectSet_divSection_subset (hJ : ∀ p ∈ J, p.Prime) {L : ℕ}
       {0, mk J ⟨-(L : ℚ)⁻¹,
         (addSubgroupInvPrimes J).neg_mem (inv_natCast_mem_addSubgroupInvPrimes hJ hL)⟩} :=
   fun _ ⟨⟨x, y⟩, hx⟩ ↦ hx ▸ divSection_defect_mem hJ hL x y
+
 /-- Right-inverse identity on representatives: $(m_L \circ \sigma_L)(x) = x$. -/
 @[simp] theorem nsmul_divSection_apply (hJ : ∀ p ∈ J, p.Prime) {L : ℕ}
     (hL : L ∈ Submonoid.closure J) (x : LocalizedQuotient J) :
@@ -292,6 +321,7 @@ theorem defectSet_divSection_subset (hJ : ∀ p ∈ J, p.Prime) {L : ℕ}
   have hL0 : (L : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (submonoid_closure_pos hJ hL).ne'
   rw [divSection_apply, ← map_nsmul]; conv_rhs => rw [← mk_fracPart x]
   congr 1; ext; simp [nsmul_eq_mul, mul_div_cancel₀ _ hL0]
+
 /-- Right-inverse identity in `AlmostHom`:
 `(AddMonoidHom.toAlmostHom (nsmulAddMonoidHom L)).comp (divSection hJ hL) = AlmostHom.id`. -/
 @[simp] theorem nsmul_comp_divSection (hJ : ∀ p ∈ J, p.Prime) {L : ℕ}
@@ -333,6 +363,7 @@ theorem divSection_comp_nsmul_mem_almostZero (hJ : ∀ p ∈ J, p.Prime) {L : �
     (L : QuasiEnd (LocalizedQuotient J)) * QuasiHom.mk (divSection hJ hL) = 1 := by
   rw [← nsmul_one, smul_mul_assoc, one_mul, ← map_nsmul,
     show L • divSection hJ hL = AlmostHom.id _ from by ext x; simp]; rfl
+
 /-- Left-inverse identity in `QuasiEnd`: $[\sigma_L] \cdot (L \cdot 1) = 1$. -/
 @[simp] theorem mk_divSection_mul_nsmul (hJ : ∀ p ∈ J, p.Prime) {L : ℕ}
     (hL : L ∈ Submonoid.closure J) :
@@ -340,6 +371,7 @@ theorem divSection_comp_nsmul_mem_almostZero (hJ : ∀ p ∈ J, p.Prime) {L : �
       (L : QuasiEnd (LocalizedQuotient J)) = 1 := by
   rw [← nsmul_one, mul_smul_comm, mul_one, ← one_mul (QuasiHom.mk (divSection hJ hL)),
     ← smul_mul_assoc, nsmul_one, nsmul_mul_mk_divSection]
+
 /-- For every $L \in \langle J \rangle$, $L \cdot 1$ is a unit in `QuasiEnd (LocalizedQuotient J)`
 with explicit inverse `QuasiHom.mk (divSection hJ hL)`. -/
 theorem isUnit_nsmul_quasiEnd (hJ : ∀ p ∈ J, p.Prime) {L : ℕ} (hL : L ∈ Submonoid.closure J) :
@@ -400,19 +432,23 @@ theorem end_pruferGen_spec (φ : _root_.AddMonoid.End (PruferGroup p)) (k : ℕ)
   obtain ⟨r, hr⟩ := exists_nsmul_pruferGen_of_pow_nsmul_eq_zero' hk
   have : NeZero (p ^ k) := ⟨(pow_pos hp.out.pos k).ne'⟩
   refine ⟨(r.1 : ZMod (p ^ k)), ?_⟩; rwa [ZMod.val_natCast, Nat.mod_eq_of_lt r.2]
+
 /-- The residue modulo $p^k$ determined by `φ (Rat.pruferGen p k)`. -/
 noncomputable def endResidue (φ : _root_.AddMonoid.End (PruferGroup p)) (k : ℕ) :
     ZMod (p ^ k) :=
   (end_pruferGen_spec φ k).choose
+
 /-- Characterization of `endResidue`: `(endResidue φ k).val • pruferGen p k = φ (pruferGen p k)`. -/
 theorem end_pruferGen_eq_endResidue (φ : _root_.AddMonoid.End (PruferGroup p)) (k : ℕ) :
     φ (pruferGen p k) = (endResidue φ k).val • pruferGen p k := (end_pruferGen_spec φ k).choose_spec
+
 /-- Uniqueness of `endResidue φ k`. -/
 theorem endResidue_eq_of_eq {φ : _root_.AddMonoid.End (PruferGroup p)} {k : ℕ} {r : ZMod (p ^ k)}
     (hr : φ (pruferGen p k) = r.val • pruferGen p k) : endResidue φ k = r := by
   have : NeZero (p ^ k) := ⟨(pow_pos hp.out.pos k).ne'⟩
   simpa only [ZMod.natCast_zmod_val] using
     zmod_eq_of_nsmul_pruferGen_eq ((end_pruferGen_eq_endResidue φ k).symm.trans hr)
+
 /-- Transition compatibility of `endResidue φ` across levels $m \le n$. -/
 theorem endResidue_compat (φ : _root_.AddMonoid.End (PruferGroup p)) {m n : ℕ} (hmn : m ≤ n) :
     (ZMod.cast (endResidue φ n) : ZMod (p ^ m)) = endResidue φ m := by
@@ -498,12 +534,15 @@ noncomputable def endRingEquivInverseLimit :
   right_inv x := by
     ext k; change endResidue (inverseLimitToEnd x) k = x.1 k
     exact endResidue_eq_of_eq (p := p) (inverseLimitToEnd_pruferGen x k)
+
 /-- Definitional unfolding of `PaperLib.Rat.PruferGroup.endRingEquivInverseLimit`. -/
 theorem endRingEquivInverseLimit_def :
     (endRingEquivInverseLimit (p := p)).toRingHom = endToInverseLimit := by rfl
+
 @[simp] theorem endRingEquivInverseLimit_symm_pruferGen (x : PadicInt.inverseLimit p) (k : ℕ) :
     (endRingEquivInverseLimit (p := p)).symm x (pruferGen p k) = (x.1 k).val • pruferGen p k :=
   inverseLimitToEnd_pruferGen x k
+
 @[simp] theorem endRingEquivInverseLimit_pruferGen
     (φ : _root_.AddMonoid.End (PruferGroup p)) (k : ℕ) :
     ((endRingEquivInverseLimit (p := p) φ).1 k).val • pruferGen p k = φ (pruferGen p k) :=
@@ -513,16 +552,19 @@ theorem endRingEquivInverseLimit_def :
 identifying endomorphisms of the Prüfer $p$-group with the ring of $p$-adic integers. -/
 noncomputable def endRingEquivPadicInt : _root_.AddMonoid.End (PruferGroup p) ≃+* ℤ_[p] :=
   endRingEquivInverseLimit.trans (PadicInt.inverseLimitRingEquiv p).symm
+
 /-- Definitional unfolding of `PaperLib.Rat.PruferGroup.endRingEquivPadicInt`. -/
 theorem endRingEquivPadicInt_def :
     (endRingEquivPadicInt (p := p)) =
       endRingEquivInverseLimit.trans (PadicInt.inverseLimitRingEquiv p).symm := by rfl
+
 @[simp] theorem endRingEquivPadicInt_symm_pruferGen (α : ℤ_[p]) (k : ℕ) :
     (endRingEquivPadicInt (p := p)).symm α (pruferGen p k) =
       (PadicInt.toZModPow k α).val • pruferGen p k := by
   rw [endRingEquivPadicInt_def, RingEquiv.symm_trans_apply, RingEquiv.symm_symm,
     PadicInt.inverseLimitRingEquiv_apply, endRingEquivInverseLimit_symm_pruferGen,
     PadicInt.toInverseLimit_apply]
+
 @[simp] theorem toZModPow_endRingEquivPadicInt_pruferGen
     (φ : _root_.AddMonoid.End (PruferGroup p)) (k : ℕ) :
     (PadicInt.toZModPow k (endRingEquivPadicInt (p := p) φ)).val • pruferGen p k =
@@ -573,6 +615,7 @@ noncomputable def quasiDivP : QuasiEnd (PruferGroup p) :=
     (QuasiHom.mk (LocalizedQuotient.divSection
       (fun q hq ↦ by rw [Set.mem_singleton_iff] at hq; exact hq ▸ hp.out)
       (Submonoid.subset_closure (Set.mem_singleton p))))
+
 /-- Definitional unfolding of `PaperLib.Rat.PruferGroup.quasiDivP`. -/
 theorem quasiDivP_def :
     (quasiDivP (p := p)) =
@@ -580,14 +623,17 @@ theorem quasiDivP_def :
         (QuasiHom.mk (LocalizedQuotient.divSection
           (fun q hq ↦ by rw [Set.mem_singleton_iff] at hq; exact hq ▸ hp.out)
           (Submonoid.subset_closure (Set.mem_singleton p)))) := by rfl
+
 @[simp] theorem p_mul_quasiDivP : (p : QuasiEnd (PruferGroup p)) * quasiDivP = 1 := by
   rw [quasiDivP_def,
     ← map_natCast (AddEquiv.quasiEndRingEquiv (LocalizedQuotient.pruferAddEquiv p)) p,
     ← map_mul, LocalizedQuotient.nsmul_mul_mk_divSection, map_one]
+
 @[simp] theorem quasiDivP_mul_p : (quasiDivP (p := p)) * (p : QuasiEnd (PruferGroup p)) = 1 := by
   rw [quasiDivP_def,
     ← map_natCast (AddEquiv.quasiEndRingEquiv (LocalizedQuotient.pruferAddEquiv p)) p,
     ← map_mul, LocalizedQuotient.mk_divSection_mul_nsmul, map_one]
+
 /-- The natural scalar `p` is a unit in `PaperLib.QuasiEnd (Rat.PruferGroup p)`. -/
 theorem isUnit_p_quasiEnd : IsUnit (p : QuasiEnd (PruferGroup p)) :=
   ⟨⟨(p : QuasiEnd (PruferGroup p)), quasiDivP, p_mul_quasiDivP, quasiDivP_mul_p⟩, rfl⟩
@@ -596,14 +642,17 @@ theorem isUnit_p_quasiEnd : IsUnit (p : QuasiEnd (PruferGroup p)) :=
 sending $\alpha \in \mathbb{Z}_p$ to $[\varphi_\alpha]$. -/
 noncomputable def padicIntToQuasiEnd : ℤ_[p] →+* QuasiEnd (PruferGroup p) :=
   AddMonoid.End.toQuasiEnd.comp (endRingEquivPadicInt (p := p)).symm.toRingHom
+
 /-- Definitional unfolding of `PaperLib.Rat.PruferGroup.padicIntToQuasiEnd`. -/
 theorem padicIntToQuasiEnd_def (α : ℤ_[p]) :
     padicIntToQuasiEnd α = AddMonoid.End.toQuasiEnd ((endRingEquivPadicInt (p := p)).symm α) := by
   rfl
+
 @[simp] theorem padicIntToQuasiEnd_endRingEquivPadicInt
     (φ : _root_.AddMonoid.End (PruferGroup p)) :
     padicIntToQuasiEnd (endRingEquivPadicInt (p := p) φ) = AddMonoid.End.toQuasiEnd φ := by
   rw [padicIntToQuasiEnd_def, RingEquiv.symm_apply_apply]
+
 /-- `PaperLib.Rat.PruferGroup.padicIntToQuasiEnd` is injective. -/
 theorem padicIntToQuasiEnd_injective : Function.Injective (padicIntToQuasiEnd (p := p)) :=
   toQuasiEnd_injective.comp (endRingEquivPadicInt (p := p)).symm.injective
@@ -619,11 +668,13 @@ theorem commute_quasiDivP (y : QuasiEnd (PruferGroup p)) : Commute (quasiDivP (p
     _ = quasiDivP * (p : QuasiEnd (PruferGroup p)) * y * quasiDivP := by
           rw [← hp_comm]; simp only [mul_assoc]
     _ = y * quasiDivP := by rw [quasiDivP_mul_p, one_mul]
+
 /-- Power cancellation identity `quasiDivP ^ k * p ^ k = 1` in
 `PaperLib.QuasiEnd (Rat.PruferGroup p)`. -/
 theorem quasiDivP_pow_mul_p_pow (k : ℕ) :
     (quasiDivP (p := p)) ^ k * ((p : QuasiEnd (PruferGroup p)) ^ k) = 1 := by
   rw [← (commute_quasiDivP (p : QuasiEnd (PruferGroup p))).mul_pow, quasiDivP_mul_p, one_pow]
+
 private lemma quasiDivP_pow_add_mul_p_pow (a b : ℕ) (y : QuasiEnd (PruferGroup p)) :
     (quasiDivP (p := p)) ^ (a + b) * (y * (p : QuasiEnd (PruferGroup p)) ^ b) =
       (quasiDivP (p := p)) ^ a * y := by
@@ -633,6 +684,7 @@ private lemma quasiDivP_pow_add_mul_p_pow (a b : ℕ) (y : QuasiEnd (PruferGroup
 
 /-- Nonnegative exponent clearing the $p$-adic denominator of $x \in \mathbb{Q}_p$. -/
 noncomputable def padicDenExp (x : ℚ_[p]) : ℕ := (max (-x.valuation) 0).natAbs
+
 /-- Clearing the $p$-adic denominator by `p ^ padicDenExp x` produces a $p$-adic integer. -/
 theorem padicDenExp_spec (x : ℚ_[p]) : ‖x * (p : ℚ_[p]) ^ padicDenExp x‖ ≤ 1 := by
   by_cases hx : x = 0
@@ -643,9 +695,11 @@ theorem padicDenExp_spec (x : ℚ_[p]) : ‖x * (p : ℚ_[p]) ^ padicDenExp x‖
     have hcoe : (padicDenExp x : ℤ) = max (-x.valuation) 0 := by
       dsimp only [padicDenExp]; rw [Int.natCast_natAbs, abs_of_nonneg (le_max_right _ _)]
     linarith [le_max_left (-x.valuation) 0]
+
 /-- The $p$-adic integer numerator `x * p ^ padicDenExp x` of $x \in \mathbb{Q}_p$. -/
 noncomputable def padicNum (x : ℚ_[p]) : ℤ_[p] :=
   Padic.lift (x * (p : ℚ_[p]) ^ padicDenExp x) (padicDenExp_spec x)
+
 private lemma mul_pow_padicDenExp_eq_padicNum (x : ℚ_[p]) :
     x * (p : ℚ_[p]) ^ padicDenExp x = (padicNum x : ℚ_[p]) := rfl
 
@@ -699,15 +753,18 @@ noncomputable def padicToQuasiEnd : ℚ_[p] →+* QuasiEnd (PruferGroup p) where
 theorem padicToQuasiEnd_def (x : ℚ_[p]) :
     padicToQuasiEnd x =
       (quasiDivP (p := p)) ^ padicDenExp x * padicIntToQuasiEnd (padicNum x) := by rfl
+
 @[simp] theorem padicToQuasiEnd_padicInt (α : ℤ_[p]) :
     padicToQuasiEnd (α : ℚ_[p]) = padicIntToQuasiEnd α := by
   rw [padicToQuasiEnd_def]
   simpa using padicToQuasiEnd_well_defined (mul_pow_padicDenExp_eq_padicNum (α : ℚ_[p]))
     (show (α : ℚ_[p]) * (p : ℚ_[p]) ^ 0 = α by simp)
+
 /-- Evaluation of `padicToQuasiEnd` on `endRingEquivPadicInt φ`. -/
 theorem padicToQuasiEnd_endRingEquivPadicInt (φ : _root_.AddMonoid.End (PruferGroup p)) :
     padicToQuasiEnd ((endRingEquivPadicInt (p := p) φ : ℤ_[p]) : ℚ_[p]) =
       AddMonoid.End.toQuasiEnd φ := by simp
+
 @[simp] theorem padicToQuasiEnd_inv_p : padicToQuasiEnd ((p : ℚ_[p])⁻¹) = quasiDivP := by
   have hp0 : (p : ℚ_[p]) ≠ 0 := (Nat.cast_ne_zero (R := ℚ_[p])).mpr hp.out.ne_zero
   rw [padicToQuasiEnd_def]
@@ -753,17 +810,21 @@ $\mathbb{Q}_p$. -/
 noncomputable def quasiEndRingEquivPadic : QuasiEnd (PruferGroup p) ≃+* ℚ_[p] :=
   (RingEquiv.ofBijective padicToQuasiEnd
     ⟨RingHom.injective (padicToQuasiEnd (p := p)), padicToQuasiEnd_surjective⟩).symm
+
 /-- Definitional characterization of `PaperLib.Rat.PruferGroup.quasiEndRingEquivPadic.symm`. -/
 theorem quasiEndRingEquivPadic_symm_eq :
     (quasiEndRingEquivPadic (p := p)).symm.toRingHom = padicToQuasiEnd := by rfl
+
 @[simp] theorem quasiEndRingEquivPadic_symm_apply (x : ℚ_[p]) :
     (quasiEndRingEquivPadic (p := p)).symm x = padicToQuasiEnd x := by rfl
+
 @[simp] theorem quasiEndRingEquivPadic_toQuasiEnd (φ : _root_.AddMonoid.End (PruferGroup p)) :
     quasiEndRingEquivPadic (p := p) (AddMonoid.End.toQuasiEnd φ) =
       (endRingEquivPadicInt (p := p) φ : ℚ_[p]) := by
   have h := congrArg (quasiEndRingEquivPadic (p := p))
     (padicToQuasiEnd_endRingEquivPadicInt (p := p) φ).symm
   simpa only [← quasiEndRingEquivPadic_symm_apply, RingEquiv.apply_symm_apply] using h
+
 @[simp] theorem quasiEndRingEquivPadic_quasiDivP :
     quasiEndRingEquivPadic (p := p) quasiDivP = (p : ℚ_[p])⁻¹ := by
   simpa only [← quasiEndRingEquivPadic_symm_apply, RingEquiv.apply_symm_apply] using

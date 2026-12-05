@@ -103,13 +103,19 @@ namespace Signed
 @[expose] def pos {N : Type*} (n : N) : Signed N := ⟨n, true⟩
 
 @[simp] lemma neg_val {N : Type*} (n : N) : (neg n).val = n := rfl
+
 @[simp] lemma pos_val {N : Type*} (n : N) : (pos n).val = n := rfl
+
 @[simp] lemma neg_isPos {N : Type*} (n : N) : (neg n).isPos = false := rfl
+
 @[simp] lemma pos_isPos {N : Type*} (n : N) : (pos n).isPos = true := rfl
 
 @[simp] lemma neg_inj {N : Type*} {m n : N} : neg m = neg n ↔ m = n := by simp [Signed.ext_iff]
+
 @[simp] lemma pos_inj {N : Type*} {m n : N} : pos m = pos n ↔ m = n := by simp [Signed.ext_iff]
+
 @[simp] lemma neg_ne_pos {N : Type*} (m n : N) : neg m ≠ pos n := fun h ↦ by cases h
+
 @[simp] lemma pos_ne_neg {N : Type*} (m n : N) : pos m ≠ neg n := fun h ↦ by cases h
 
 /-- Canonical bijection between `Signed N` and `N × Bool`. -/

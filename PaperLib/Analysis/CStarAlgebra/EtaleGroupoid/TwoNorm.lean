@@ -523,22 +523,28 @@ namespace L2SectionSpace
 
 /-- Zero element of `L2SectionSpace E`. -/
 noncomputable instance instZero : Zero (L2SectionSpace E) := ⟨⟨0, (L2Section E).zero_mem⟩⟩
+
 /-- Addition on `L2SectionSpace E`. -/
 noncomputable instance instAdd : Add (L2SectionSpace E) :=
   ⟨fun u v ↦ ⟨u.toSection + v.toSection, (L2Section E).add_mem u.mem_l2Section v.mem_l2Section⟩⟩
+
 /-- Negation on `L2SectionSpace E`. -/
 noncomputable instance instNeg : Neg (L2SectionSpace E) :=
   ⟨fun u ↦ ⟨-u.toSection, (L2Section E).neg_mem u.mem_l2Section⟩⟩
+
 /-- Subtraction on `L2SectionSpace E`. -/
 noncomputable instance instSub : Sub (L2SectionSpace E) :=
   ⟨fun u v ↦ ⟨u.toSection - v.toSection, (L2Section E).sub_mem u.mem_l2Section v.mem_l2Section⟩⟩
+
 /-- Complex scalar multiplication on `L2SectionSpace E`. -/
 noncomputable instance instSMulComplex : SMul ℂ (L2SectionSpace E) :=
   ⟨fun c u ↦ ⟨c • u.toSection, (L2Section E).smul_mem c u.mem_l2Section⟩⟩
+
 /-- Natural-number scalar multiplication on `L2SectionSpace E`. -/
 noncomputable instance instSMulNat : SMul ℕ (L2SectionSpace E) :=
   ⟨fun n u ↦ ⟨n • u.toSection, by
     simpa [Nat.cast_smul_eq_nsmul ℂ] using (L2Section E).smul_mem (n : ℂ) u.mem_l2Section⟩⟩
+
 /-- Integer scalar multiplication on `L2SectionSpace E`. -/
 noncomputable instance instSMulInt : SMul ℤ (L2SectionSpace E) :=
   ⟨fun z u ↦ ⟨z • u.toSection, by
@@ -546,14 +552,18 @@ noncomputable instance instSMulInt : SMul ℤ (L2SectionSpace E) :=
 
 /-- Underlying section of `0 : L2SectionSpace E`. -/
 @[simp] theorem toSection_zero : (0 : L2SectionSpace E).toSection = 0 := by rfl
+
 /-- Underlying section of `u + v` in `L2SectionSpace E`. -/
 @[simp] theorem toSection_add (u v : L2SectionSpace E) :
     (u + v).toSection = u.toSection + v.toSection := by rfl
+
 /-- Underlying section of `-u` in `L2SectionSpace E`. -/
 @[simp] theorem toSection_neg (u : L2SectionSpace E) : (-u).toSection = -u.toSection := by rfl
+
 /-- Underlying section of `u - v` in `L2SectionSpace E`. -/
 @[simp] theorem toSection_sub (u v : L2SectionSpace E) :
     (u - v).toSection = u.toSection - v.toSection := by rfl
+
 /-- Underlying section of `c • u` in `L2SectionSpace E`. -/
 @[simp] theorem toSection_smul (c : ℂ) (u : L2SectionSpace E) :
     (c • u).toSection = c • u.toSection := by rfl

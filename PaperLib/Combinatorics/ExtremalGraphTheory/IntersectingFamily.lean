@@ -47,42 +47,52 @@ section SubgraphIntersecting
 `F₁, F₂ ∈ ℱ`, the edge-intersection graph `F₁ ⊓ F₂` contains a copy of `H` (`H ⊑ F₁ ⊓ F₂`). -/
 def IsSubgraphIntersecting {W V : Type*} (H : SimpleGraph W) (ℱ : Set (SimpleGraph V)) : Prop :=
   ∀ ⦃F₁ : SimpleGraph V⦄, F₁ ∈ ℱ → ∀ ⦃F₂ : SimpleGraph V⦄, F₂ ∈ ℱ → H ⊑ F₁ ⊓ F₂
+
 /-- Definitional unfolding of `SimpleGraph.IsSubgraphIntersecting`. -/
 lemma isSubgraphIntersecting_def {W V : Type*} (H : SimpleGraph W) (ℱ : Set (SimpleGraph V)) :
     H.IsSubgraphIntersecting ℱ =
       (∀ ⦃F₁ : SimpleGraph V⦄, F₁ ∈ ℱ → ∀ ⦃F₂ : SimpleGraph V⦄, F₂ ∈ ℱ → H ⊑ F₁ ⊓ F₂) := by rfl
+
 /-- Logical characterization of `SimpleGraph.IsSubgraphIntersecting`. -/
 @[grind =] theorem isSubgraphIntersecting_iff {W V : Type*} {H : SimpleGraph W}
     {ℱ : Set (SimpleGraph V)} : H.IsSubgraphIntersecting ℱ ↔
       ∀ ⦃F₁ : SimpleGraph V⦄, F₁ ∈ ℱ → ∀ ⦃F₂ : SimpleGraph V⦄, F₂ ∈ ℱ → H ⊑ F₁ ⊓ F₂ := by rfl
+
 /-- The empty family of graphs is vacuously `H`-intersecting. -/
 @[simp] theorem isSubgraphIntersecting_empty {W V : Type*} (H : SimpleGraph W) :
     H.IsSubgraphIntersecting (∅ : Set (SimpleGraph V)) := fun _ h ↦ False.elim h
+
 /-- A singleton family `{G}` is `H`-intersecting if and only if `H ⊑ G`. -/
 @[simp, grind =] theorem isSubgraphIntersecting_singleton {W V : Type*} {H : SimpleGraph W}
     {G : SimpleGraph V} : H.IsSubgraphIntersecting ({G} : Set (SimpleGraph V)) ↔ H ⊑ G := by
   simp [IsSubgraphIntersecting]
+
 /-- Subsets of an `H`-intersecting graph family are `H`-intersecting. -/
 theorem IsSubgraphIntersecting.mono {W V : Type*} {H : SimpleGraph W} {ℱ₁ ℱ₂ : Set (SimpleGraph V)}
     (hsub : ℱ₁ ⊆ ℱ₂) (h₂ : H.IsSubgraphIntersecting ℱ₂) : H.IsSubgraphIntersecting ℱ₁ :=
   fun _ hA _ hB ↦ h₂ (hsub hA) (hsub hB)
+
 /-- If `H₁ ⊑ H₂`, every `H₂`-intersecting graph family is also `H₁`-intersecting. -/
 theorem IsSubgraphIntersecting.of_isContained_left {W₁ W₂ V : Type*} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {ℱ : Set (SimpleGraph V)} (hH : H₁ ⊑ H₂)
     (hℱ : H₂.IsSubgraphIntersecting ℱ) : H₁.IsSubgraphIntersecting ℱ :=
   fun _ hA _ hB ↦ hH.trans (hℱ hA hB)
+
 /-- Every member `F` of an `H`-intersecting graph family contains a copy of `H`. -/
 theorem IsSubgraphIntersecting.isContained_of_mem {W V : Type*} {H : SimpleGraph W}
     {ℱ : Set (SimpleGraph V)} {F : SimpleGraph V} (hℱ : H.IsSubgraphIntersecting ℱ) (hF : F ∈ ℱ) :
     H ⊑ F := by simpa using hℱ hF hF
+
 /-- Isomorphic pattern graphs define the same `H`-intersecting graph families. -/
 theorem Iso.isSubgraphIntersecting_iff {W₁ W₂ V : Type*} {H₁ : SimpleGraph W₁}
     {H₂ : SimpleGraph W₂} {ℱ : Set (SimpleGraph V)} (e : H₁ ≃g H₂) :
     H₁.IsSubgraphIntersecting ℱ ↔ H₂.IsSubgraphIntersecting ℱ :=
   ⟨.of_isContained_left ⟨e.symm.toCopy⟩, .of_isContained_left ⟨e.toCopy⟩⟩
+
 private def equivSimpleGraphInfIso {V₁ V₂ : Type*} (σ : V₁ ≃ V₂) (F₁ F₂ : SimpleGraph V₁) :
     F₁ ⊓ F₂ ≃g Equiv.simpleGraph σ F₁ ⊓ Equiv.simpleGraph σ F₂ :=
   { toEquiv := σ, map_rel_iff' := by simp [Equiv.simpleGraph] }
+
 /-- Relabeling vertices along `σ : V₁ ≃ V₂` preserves and reflects `H`-intersection. -/
 theorem isSubgraphIntersecting_image_equiv_iff {W V₁ V₂ : Type*} {H : SimpleGraph W}
     {ℱ : Set (SimpleGraph V₁)} (σ : V₁ ≃ V₂) :
@@ -91,6 +101,7 @@ theorem isSubgraphIntersecting_image_equiv_iff {W V₁ V₂ : Type*} {H : Simple
     (h (Set.mem_image_of_mem _ h₁) (Set.mem_image_of_mem _ h₂)), ?_⟩
   rintro h _ ⟨F₁, h₁, rfl⟩ _ ⟨F₂, h₂, rfl⟩
   exact (isContained_congr_right (equivSimpleGraphInfIso σ F₁ F₂)).mp (h h₁ h₂)
+
 /-- If `¬ H ⊑ (⊤ : SimpleGraph V)`, every `H`-intersecting family on `V` is empty. -/
 theorem IsSubgraphIntersecting.eq_empty_of_not_isContained_top {W V : Type*} {H : SimpleGraph W}
     {ℱ : Set (SimpleGraph V)} (htop : ¬ H ⊑ (⊤ : SimpleGraph V))
@@ -108,16 +119,19 @@ graphs `F : SimpleGraph V` satisfying `F ⊓ G.map ι = F₀.map ι` for some `F
 noncomputable def hostSupergraphFamily {U V : Type*} [Fintype V] (G : SimpleGraph U) (ι : U ↪ V)
     (𝒢 : Finset (SimpleGraph U)) : Finset (SimpleGraph V) := by
   classical exact Finset.univ.filter fun F : SimpleGraph V ↦ ∃ F₀ ∈ 𝒢, F ⊓ G.map ι = F₀.map ι
+
 /-- Definitional unfolding of `SimpleGraph.hostSupergraphFamily`. -/
 lemma hostSupergraphFamily_def {U V : Type*} [Fintype V] (G : SimpleGraph U) (ι : U ↪ V)
     (𝒢 : Finset (SimpleGraph U)) : hostSupergraphFamily G ι 𝒢 =
       by classical exact Finset.univ.filter fun F : SimpleGraph V ↦
         ∃ F₀ ∈ 𝒢, F ⊓ G.map ι = F₀.map ι := by rfl
+
 /-- Membership characterization for `SimpleGraph.hostSupergraphFamily`. -/
 @[simp, grind =] theorem mem_hostSupergraphFamily {U V : Type*} [Fintype V] {G : SimpleGraph U}
     {ι : U ↪ V} {𝒢 : Finset (SimpleGraph U)} {F : SimpleGraph V} :
     F ∈ hostSupergraphFamily G ι 𝒢 ↔ ∃ F₀ ∈ 𝒢, F ⊓ G.map ι = F₀.map ι := by
   classical simp [hostSupergraphFamily_def]
+
 /-- When `𝒢` consists of subgraphs of `G` and is upward closed in `G`, membership in
 `hostSupergraphFamily G ι 𝒢` is equivalent to containing `F₀.map ι` for some `F₀ ∈ 𝒢`. -/
 theorem mem_hostSupergraphFamily_iff_exists_map_le {U V : Type*} [Fintype V] {G : SimpleGraph U}
@@ -131,6 +145,7 @@ theorem mem_hostSupergraphFamily_iff_exists_map_le {U V : Type*} [Fintype V] {G 
   constructor
   · rintro ⟨hF, u, v, hG, rfl, rfl⟩; exact ⟨u, v, ⟨hF, hG⟩, rfl, rfl⟩
   · rintro ⟨u, v, ⟨hF, hG⟩, rfl, rfl⟩; exact ⟨hF, u, v, hG, rfl, rfl⟩
+
 /-- Extending an `H`-intersecting family `𝒢` along `(G, ι)` preserves `H`-intersection. -/
 theorem IsSubgraphIntersecting.hostSupergraphFamily {W U V : Type*} [Fintype V]
     {H : SimpleGraph W} {G : SimpleGraph U} {ι : U ↪ V} {𝒢 : Finset (SimpleGraph U)}
@@ -198,6 +213,7 @@ theorem card_hostSupergraphFamily {U V : Type*} [Fintype U] [Fintype V]
     refine ⟨fun h ↦ h.elim And.left (And.left ∘ And.left), fun heF ↦ ?_⟩
     exact if heG : e ∈ (G.map ι).edgeSet then Or.inl ⟨heF, heG⟩
       else Or.inr ⟨⟨heF, heG⟩, not_isDiag_of_mem_edgeSet F heF⟩
+
 /-- Real-valued cardinality identity for `SimpleGraph.hostSupergraphFamily`. -/
 theorem card_hostSupergraphFamily_real {U V : Type*} [Fintype U] [Fintype V]
     {G : SimpleGraph U} [DecidableRel G.Adj] {ι : U ↪ V} {𝒢 : Finset (SimpleGraph U)}
@@ -211,6 +227,7 @@ theorem card_hostSupergraphFamily_real {U V : Type*} [Fintype U] [Fintype V]
   have hpow : (2 : ℝ) ^ ((Fintype.card V).choose 2 - #G.edgeFinset) * (2 : ℝ) ^ #G.edgeFinset =
       (2 : ℝ) ^ (Fintype.card V).choose 2 := by rw [← pow_add, Nat.sub_add_cancel hle]
   rw [div_mul_eq_mul_div, eq_div_iff (by positivity), mul_assoc, hpow]
+
 /-- Baseline lower-bound construction: whenever `ι : W ↪ V` embeds `W` into `V`, there exists an
 `H`-intersecting family on `V` of cardinality `2 ^ ((Fintype.card V).choose 2 - #H.edgeFinset)`. -/
 theorem exists_isSubgraphIntersecting_card_eq_two_pow_sub {W V : Type*} [Fintype W] [Fintype V]
@@ -222,6 +239,7 @@ theorem exists_isSubgraphIntersecting_card_eq_two_pow_sub {W V : Type*} [Fintype
   · rw [coe_singleton, isSubgraphIntersecting_singleton]; exact .rfl
   · simpa using card_hostSupergraphFamily (G := H) (ι := ι) (𝒢 := {H})
       (fun _ hA ↦ (Finset.mem_singleton.mp hA).le)
+
 /-- Density invariance when `G = ⊤`: extending `𝒢 : Finset (SimpleGraph U)` along `ι : U ↪ V`
 preserves normalized edge-cube density `#𝒢 / 2 ^ (Fintype.card U).choose 2`. -/
 theorem card_hostSupergraphFamily_top_div_two_pow {U V : Type*} [Fintype U] [Fintype V]
@@ -243,26 +261,32 @@ section StarForest
 graph `starGraph r` centered at some vertex `r : C`. -/
 def IsStarForest {V : Type*} (G : SimpleGraph V) : Prop :=
   ∀ C : G.ConnectedComponent, ∃ r : C, C.toSimpleGraph = starGraph r
+
 /-- Definitional unfolding of `SimpleGraph.IsStarForest`. -/
 lemma isStarForest_def {V : Type*} (G : SimpleGraph V) :
     G.IsStarForest = (∀ C : G.ConnectedComponent, ∃ r : C, C.toSimpleGraph = starGraph r) := by rfl
+
 /-- Logical characterization of `SimpleGraph.IsStarForest`. -/
 @[grind =] theorem isStarForest_iff {V : Type*} {G : SimpleGraph V} :
     G.IsStarForest ↔ ∀ C : G.ConnectedComponent, ∃ r : C, C.toSimpleGraph = starGraph r := by rfl
+
 private lemma bot_reachable_eq {V : Type*} {u v : V} (h : (⊥ : SimpleGraph V).Reachable u v) :
     u = v := by obtain ⟨p⟩ := h; cases p with | nil => rfl | cons hadj _ => exact False.elim hadj
+
 /-- The empty graph `⊥` on any vertex type is a star-forest. -/
 @[simp] theorem isStarForest_bot {V : Type*} : (⊥ : SimpleGraph V).IsStarForest := by
   intro C; obtain ⟨v, hv⟩ := C.nonempty_supp; refine ⟨⟨v, hv⟩, ?_⟩
   have _ : Subsingleton C :=
     ⟨fun x y ↦ Subtype.ext (bot_reachable_eq (C.reachable_of_mem_supp x.2 y.2))⟩
   ext x y; simp [Subsingleton.elim x y]
+
 /-- Every star graph `starGraph r` is a star-forest. -/
 theorem isStarForest_starGraph {V : Type*} (r : V) : (starGraph r).IsStarForest := by
   intro C; have _ := (connected_starGraph r).preconnected.subsingleton_connectedComponent
   refine ⟨⟨r, Subsingleton.elim ((starGraph r).connectedComponentMk r) C⟩, ?_⟩
   ext x y
   simp only [ConnectedComponent.toSimpleGraph, induce_adj, starGraph_adj, ne_eq, ← Subtype.coe_inj]
+
 private lemma isStarForest_of_iso {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (φ : G₁ ≃g G₂) (h₁ : G₁.IsStarForest) : G₂.IsStarForest := by
   intro C₂; let C₁ : G₁.ConnectedComponent := φ.symm.connectedComponentEquiv C₂
@@ -283,6 +307,7 @@ private lemma isStarForest_of_iso {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} 
   have hyr : y₁ = r₁ ↔ y = r₂ := by
     rw [← Subtype.coe_inj, ← Subtype.coe_inj, ← hy, ← φ.injective.eq_iff]; rfl
   rw [hadj, hr₁, starGraph_adj, starGraph_adj, hxy, hxr, hyr]
+
 /-- Being a star-forest is invariant under graph isomorphism. -/
 theorem Iso.isStarForest_iff {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) : G₁.IsStarForest ↔ G₂.IsStarForest :=
@@ -295,6 +320,7 @@ private lemma isContained_connectedComponent_of_connected {W V : Type*} {H : Sim
   exact ⟨G.connectedComponentMk (f w₀), ⟨⟨⟨fun w ↦ ⟨f w, ConnectedComponent.eq.mpr
     ((hconn.preconnected w₀ w).map f.toHom).symm⟩, fun hadj ↦ f.toHom.map_adj hadj⟩,
     fun _ _ h ↦ f.injective (congrArg Subtype.val h)⟩⟩⟩
+
 private lemma cliqueFree_three_of_not_top_fin_three_isContained {U : Type*} {H : SimpleGraph U}
     (hK3 : ¬ (⊤ : SimpleGraph (Fin 3)) ⊑ H) : H.CliqueFree 3 := by
   classical
@@ -303,6 +329,7 @@ private lemma cliqueFree_three_of_not_top_fin_three_isContained {U : Type*} {H :
   have hf_adj : ∀ {i j : Fin 3}, (⊤ : SimpleGraph (Fin 3)).Adj i j → H.Adj (f i) (f j) := by
     intro i j _; fin_cases i <;> fin_cases j <;> simp_all [f, hab.symm, hac.symm, hbc.symm]
   exact hK3 ⟨⟨⟨f, hf_adj⟩, Hom.injective_of_top_hom ⟨f, hf_adj⟩⟩⟩
+
 private lemma pathGraph_four_isContained_of_chain {U : Type*} {H : SimpleGraph U} {a b c d : U}
     (hab : H.Adj a b) (hbc : H.Adj b c) (hcd : H.Adj c d) (hac : a ≠ c) (had : a ≠ d)
     (hbd : b ≠ d) : pathGraph 4 ⊑ H := by
@@ -380,6 +407,7 @@ section TriangleIntersecting
 
 private def monoCutEdge {V : Type*} [DecidableEq V] (A : Finset V) : Sym2 V → Bool :=
   Sym2.lift ⟨fun u v ↦ decide (u ∈ A ↔ v ∈ A), fun u v ↦ by simp [iff_comm]⟩
+
 @[simp] private lemma monoCutEdge_mk {V : Type*} [DecidableEq V] (A : Finset V) (u v : V) :
     monoCutEdge A s(u, v) = decide (u ∈ A ↔ v ∈ A) := rfl
 
@@ -520,6 +548,7 @@ theorem card_le_of_isSubgraphIntersecting_top_fin_three {V : Type*} [Fintype V]
       _ = 2 ^ ((n.choose 2 - 2) * k) := by rw [Finset.prod_pow_eq_pow_sum, hsum_sub]
       _ = (2 ^ (n.choose 2 - 2)) ^ k := pow_mul 2 _ k
   exact (Nat.pow_le_pow_iff_left (by positivity : k ≠ 0)).mp hpow_le
+
 /-- **Unconditional Chung–Graham–Frankl–Shearer Bound**: for every finite vertex type `V`, every
 `K_3`-intersecting family `ℱ` on `V` satisfies `(#ℱ : ℝ) ≤ (1 / 4 : ℝ) * 2 ^ (card V).choose 2`. -/
 theorem card_le_quarter_two_pow_of_isSubgraphIntersecting_top_fin_three {V : Type*} [Fintype V]
@@ -556,17 +585,21 @@ def christofidesHostGraph : SimpleGraph (Fin 6) where
     ((u = 1 ∨ u = 2) ∧ (v = 3 ∨ v = 4 ∨ v = 5)) ∨ ((v = 1 ∨ v = 2) ∧ (u = 3 ∨ u = 4 ∨ u = 5))
   symm.symm _ _ h := by tauto
   loopless.irrefl u h := by fin_cases u <;> simp at h
+
 /-- Simp characterization of adjacency in `SimpleGraph.christofidesHostGraph`. -/
 @[simp, grind =] theorem christofidesHostGraph_adj (u v : Fin 6) :
     christofidesHostGraph.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨
       ((u = 1 ∨ u = 2) ∧ (v = 3 ∨ v = 4 ∨ v = 5)) ∨
         ((v = 1 ∨ v = 2) ∧ (u = 3 ∨ u = 4 ∨ u = 5)) := Iff.rfl
+
 /-- Computable decidability of adjacency in `SimpleGraph.christofidesHostGraph`. -/
 instance instDecidableRelChristofidesHostGraphAdj : DecidableRel christofidesHostGraph.Adj :=
   fun u v ↦ inferInstanceAs <| Decidable <| (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨
     ((u = 1 ∨ u = 2) ∧ (v = 3 ∨ v = 4 ∨ v = 5)) ∨ ((v = 1 ∨ v = 2) ∧ (u = 3 ∨ u = 4 ∨ u = 5))
+
 /-- The Christofides host graph has `7` edges (`1` pendant edge plus `6` bipartite edges). -/
 theorem card_edgeFinset_christofidesHostGraph : #christofidesHostGraph.edgeFinset = 7 := by decide
+
 /-- The Christofides host graph on `Fin 6` is connected. -/
 theorem connected_christofidesHostGraph : christofidesHostGraph.Connected where
   preconnected u v := by
@@ -581,8 +614,10 @@ theorem connected_christofidesHostGraph : christofidesHostGraph.Connected where
 private def isChristofidesEdgeSet (E : Finset (Sym2 (Fin 6))) : Bool :=
   decide <| 5 ≤ #(E.erase s(0, 1)) ∨ (s(0, 1) ∈ E ∧ ∃ w : Fin 6, (w = 3 ∨ w = 4 ∨ w = 5) ∧
     ∀ u : Fin 6, (u = 1 ∨ u = 2) → ∀ v : Fin 6, (v = 3 ∨ v = 4 ∨ v = 5) → v ≠ w → s(u, v) ∈ E)
+
 private def christofidesFilteredSubsets : Finset (Finset (Sym2 (Fin 6))) :=
   christofidesHostGraph.edgeFinset.powerset.filter fun E ↦ isChristofidesEdgeSet E = true
+
 private def christofidesFromEdgeSetEmb :
     {E // E ∈ christofidesFilteredSubsets} ↪ SimpleGraph (Fin 6) where
   toFun E := fromEdgeSet (E.1 : Set (Sym2 (Fin 6)))
@@ -599,6 +634,7 @@ private def christofidesFromEdgeSetEmb :
 /-- The 17-element Christofides host family of subgraphs of `christofidesHostGraph`. -/
 def christofidesHostFamily : Finset (SimpleGraph (Fin 6)) :=
   christofidesFilteredSubsets.attach.map christofidesFromEdgeSetEmb
+
 /-- Membership characterization for `SimpleGraph.christofidesHostFamily` without requiring
 decidability of `F.Adj`. -/
 @[simp, grind =] theorem mem_christofidesHostFamily {F : SimpleGraph (Fin 6)} :
@@ -633,6 +669,7 @@ decidability of `F.Adj`. -/
       exact Or.inl (by rwa [← Set.ncard_coe_finset, hcoe])
     · exact Or.inr ⟨mem_edgeFinset.mpr h01, w, hw,
         fun u hu v hv hvw ↦ mem_edgeFinset.mpr (hall u hu v hv hvw)⟩
+
 /-- Decidable `edgeFinset` membership characterization for `SimpleGraph.christofidesHostFamily`. -/
 theorem mem_christofidesHostFamily_edgeFinset {F : SimpleGraph (Fin 6)} [DecidableRel F.Adj] :
     F ∈ christofidesHostFamily ↔ F ≤ christofidesHostGraph ∧
@@ -641,6 +678,7 @@ theorem mem_christofidesHostFamily_edgeFinset {F : SimpleGraph (Fin 6)} [Decidab
           ∀ v : Fin 6, (v = 3 ∨ v = 4 ∨ v = 5) → v ≠ w → F.Adj u v)) := by
   rw [mem_christofidesHostFamily, ← Set.ncard_coe_finset (F.edgeFinset.erase s(0, 1))]
   simp [Finset.coe_erase]
+
 /-- The Christofides host family contains `17` subgraphs of `christofidesHostGraph`. -/
 theorem card_christofidesHostFamily : #christofidesHostFamily = 17 := by
   rw [christofidesHostFamily, Finset.card_map, Finset.card_attach]; decide
@@ -650,11 +688,13 @@ def SimonovitsSosPathFourConjecture : Prop :=
   ∀ (n : ℕ) (ℱ : Finset (SimpleGraph (Fin n))),
     (pathGraph 4).IsSubgraphIntersecting (ℱ : Set (SimpleGraph (Fin n))) →
       (#ℱ : ℝ) ≤ (1 / 8 : ℝ) * 2 ^ n.choose 2
+
 /-- Definitional unfolding of `SimpleGraph.SimonovitsSosPathFourConjecture`. -/
 lemma simonovitsSosPathFourConjecture_def : SimonovitsSosPathFourConjecture =
     (∀ (n : ℕ) (ℱ : Finset (SimpleGraph (Fin n))),
       (pathGraph 4).IsSubgraphIntersecting (ℱ : Set (SimpleGraph (Fin n))) →
         (#ℱ : ℝ) ≤ (1 / 8 : ℝ) * 2 ^ n.choose 2) := by rfl
+
 /-- Simp characterization of `SimpleGraph.SimonovitsSosPathFourConjecture`. -/
 @[simp, grind =] theorem simonovitsSosPathFourConjecture_iff : SimonovitsSosPathFourConjecture ↔
     ∀ (n : ℕ) (ℱ : Finset (SimpleGraph (Fin n))),
@@ -672,6 +712,7 @@ def PathFourIntersectingOptimalityConjecture : Prop :=
         (#ℱ : ℝ) = (17 / 128 : ℝ) * 2 ^ n.choose 2 → ∃ σ : Equiv.Perm (Fin n),
           ℱ = (hostSupergraphFamily christofidesHostGraph (Fin.castLEEmb hn)
             christofidesHostFamily).map (Equiv.simpleGraph σ).toEmbedding
+
 /-- Definitional unfolding of `SimpleGraph.PathFourIntersectingOptimalityConjecture`. -/
 lemma pathFourIntersectingOptimalityConjecture_def : PathFourIntersectingOptimalityConjecture =
     (∀ n : ℕ, (hn : 6 ≤ n) →
@@ -683,6 +724,7 @@ lemma pathFourIntersectingOptimalityConjecture_def : PathFourIntersectingOptimal
           (#ℱ : ℝ) = (17 / 128 : ℝ) * 2 ^ n.choose 2 → ∃ σ : Equiv.Perm (Fin n),
             ℱ = (hostSupergraphFamily christofidesHostGraph (Fin.castLEEmb hn)
               christofidesHostFamily).map (Equiv.simpleGraph σ).toEmbedding) := by rfl
+
 /-- Simp characterization of `SimpleGraph.PathFourIntersectingOptimalityConjecture`. -/
 @[simp, grind =] theorem pathFourIntersectingOptimalityConjecture_iff :
     PathFourIntersectingOptimalityConjecture ↔ ∀ n : ℕ, (hn : 6 ≤ n) →
@@ -701,12 +743,14 @@ def AlonSpencerIntersectingConjecture : Prop :=
     ∀ (t : ℕ) (ℱ : Finset (SimpleGraph (Fin t))),
       H.IsSubgraphIntersecting (ℱ : Set (SimpleGraph (Fin t))) →
         (#ℱ : ℝ) < (1 / 2 - ε) * 2 ^ t.choose 2
+
 /-- Definitional unfolding of `SimpleGraph.AlonSpencerIntersectingConjecture`. -/
 lemma alonSpencerIntersectingConjecture_def : AlonSpencerIntersectingConjecture =
     (∃ ε : ℝ, 0 < ε ∧ ∀ (m : ℕ) (H : SimpleGraph (Fin m)), ¬ H.IsStarForest →
       ∀ (t : ℕ) (ℱ : Finset (SimpleGraph (Fin t))),
         H.IsSubgraphIntersecting (ℱ : Set (SimpleGraph (Fin t))) →
           (#ℱ : ℝ) < (1 / 2 - ε) * 2 ^ t.choose 2) := by rfl
+
 /-- Simp characterization of `SimpleGraph.AlonSpencerIntersectingConjecture`. -/
 @[simp, grind =] theorem alonSpencerIntersectingConjecture_iff :
     AlonSpencerIntersectingConjecture ↔ ∃ ε : ℝ, 0 < ε ∧

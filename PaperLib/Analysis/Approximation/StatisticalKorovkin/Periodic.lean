@@ -142,19 +142,27 @@ instance instInf : Min (PeriodicContinuousMap T) where
     rw [f.periodic' x, g.periodic' x]⟩
 
 @[simp, grind =] theorem coe_zero (x : ℝ) : ((0 : PeriodicContinuousMap T) : ℝ → ℝ) x = 0 := rfl
+
 @[simp, grind =] theorem coe_one (x : ℝ) : ((1 : PeriodicContinuousMap T) : ℝ → ℝ) x = 1 := rfl
+
 @[simp, grind =] theorem coe_neg (f : PeriodicContinuousMap T) (x : ℝ) :
     (-f : PeriodicContinuousMap T) x = -f x := rfl
+
 @[simp, grind =] theorem coe_add (f g : PeriodicContinuousMap T) (x : ℝ) :
     (f + g : PeriodicContinuousMap T) x = f x + g x := rfl
+
 @[simp, grind =] theorem coe_sub (f g : PeriodicContinuousMap T) (x : ℝ) :
     (f - g : PeriodicContinuousMap T) x = f x - g x := rfl
+
 @[simp, grind =] theorem coe_smul (c : ℝ) (f : PeriodicContinuousMap T) (x : ℝ) :
     (c • f : PeriodicContinuousMap T) x = c * f x := rfl
+
 @[simp, grind =] theorem coe_mul (f g : PeriodicContinuousMap T) (x : ℝ) :
     (f * g : PeriodicContinuousMap T) x = f x * g x := rfl
+
 @[simp, grind =] theorem coe_sup (f g : PeriodicContinuousMap T) (x : ℝ) :
     (f ⊔ g : PeriodicContinuousMap T) x = f x ⊔ g x := rfl
+
 @[simp, grind =] theorem coe_inf (f g : PeriodicContinuousMap T) (x : ℝ) :
     (f ⊓ g : PeriodicContinuousMap T) x = f x ⊓ g x := rfl
 

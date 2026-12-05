@@ -269,12 +269,19 @@ private def checkOMEntry (k : ℕ) : Bool :=
       Nat.beq (omQ2 k) (actPartFast gc (mix0P2 t))
 
 private lemma checkOM_0 : checkPow2 checkOMEntry 8 0 = true := rfl
+
 private lemma checkOM_1 : checkPow2 checkOMEntry 8 256 = true := rfl
+
 private lemma checkOM_2 : checkPow2 checkOMEntry 8 512 = true := rfl
+
 private lemma checkOM_3 : checkPow2 checkOMEntry 8 768 = true := rfl
+
 private lemma checkOM_4 : checkPow2 checkOMEntry 8 1024 = true := rfl
+
 private lemma checkOM_5 : checkPow2 checkOMEntry 8 1280 = true := rfl
+
 private lemma checkOM_6 : checkPow2 checkOMEntry 8 1536 = true := rfl
+
 private lemma checkOM_7 : checkPow2 checkOMEntry 8 1792 = true := rfl
 
 private lemma omTable_spec (i : Fin 36) (t : Fin 54) :
@@ -423,10 +430,15 @@ private def checkGangEntry (k : ℕ) : Bool :=
     Nat.blt a 280 && Nat.blt b 280 && Nat.beq (bandWeight0Fast a b) (12 * w)
 
 private lemma checkGang_0 : checkPow2 checkGangEntry 3 0 = true := rfl
+
 private lemma checkGang_1 : checkPow2 checkGangEntry 3 8 = true := rfl
+
 private lemma checkGang_2 : checkPow2 checkGangEntry 3 16 = true := rfl
+
 private lemma checkGang_3 : checkPow2 checkGangEntry 3 24 = true := rfl
+
 private lemma checkGang_4 : checkPow2 checkGangEntry 3 32 = true := rfl
+
 private lemma checkGang_5 : checkPow2 checkGangEntry 3 40 = true := rfl
 
 /-- Bounds and exact band weight for every gangster representative `k : Fin 44`. -/
@@ -842,9 +854,13 @@ private def checkWrowEntry (c : Fin 5) (p : ℕ) : Bool :=
       Nat.beq (get8 (wrowTable c) p) (gangW k)
 
 private lemma checkWrow_0 : checkPow2 (checkWrowEntry 0) 9 0 = true := rfl
+
 private lemma checkWrow_1 : checkPow2 (checkWrowEntry 1) 9 0 = true := rfl
+
 private lemma checkWrow_2 : checkPow2 (checkWrowEntry 2) 9 0 = true := rfl
+
 private lemma checkWrow_3 : checkPow2 (checkWrowEntry 3) 9 0 = true := rfl
+
 private lemma checkWrow_4 : checkPow2 (checkWrowEntry 4) 9 0 = true := rfl
 
 /-- Exact band-weight table theorem: for every canonical pair representative `c : Fin 5` and every

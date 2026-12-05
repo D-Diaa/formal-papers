@@ -79,8 +79,10 @@ theorem hestenesStiefelInit_def (A : Matrix I I ℝ) (b x₀ : EuclideanSpace �
 
 @[simp, grind =] theorem hestenesStiefelInit_x (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) :
     (A.hestenesStiefelInit b x₀).x = x₀ := by rfl
+
 @[simp, grind =] theorem hestenesStiefelInit_r (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) :
     (A.hestenesStiefelInit b x₀).r = b - A.toEuclideanLin x₀ := by rfl
+
 @[simp, grind =] theorem hestenesStiefelInit_p (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) :
     (A.hestenesStiefelInit b x₀).p = b - A.toEuclideanLin x₀ := by rfl
 
@@ -104,9 +106,11 @@ theorem hestenesStiefelStep_def (A : Matrix I I ℝ) (it : HestenesStiefelIter I
 @[simp, grind =] theorem hestenesStiefelStep_x (A : Matrix I I ℝ) (it : HestenesStiefelIter I) :
     (A.hestenesStiefelStep it).x =
       it.x + (⟪it.r, it.r⟫_ℝ / ⟪it.p, A.toEuclideanLin it.p⟫_ℝ) • it.p := by rfl
+
 @[simp, grind =] theorem hestenesStiefelStep_r (A : Matrix I I ℝ) (it : HestenesStiefelIter I) :
     (A.hestenesStiefelStep it).r =
       it.r - (⟪it.r, it.r⟫_ℝ / ⟪it.p, A.toEuclideanLin it.p⟫_ℝ) • A.toEuclideanLin it.p := by rfl
+
 @[simp, grind =] theorem hestenesStiefelStep_p (A : Matrix I I ℝ) (it : HestenesStiefelIter I) :
     (A.hestenesStiefelStep it).p = (A.hestenesStiefelStep it).r +
       (⟪(A.hestenesStiefelStep it).r, (A.hestenesStiefelStep it).r⟫_ℝ / ⟪it.r, it.r⟫_ℝ) •
@@ -124,6 +128,7 @@ noncomputable def hestenesStiefelIter (A : Matrix I I ℝ) (b x₀ : EuclideanSp
 
 @[simp, grind =] theorem hestenesStiefelIter_zero (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) :
     A.hestenesStiefelIter b x₀ 0 = A.hestenesStiefelInit b x₀ := by rfl
+
 @[simp, grind =] theorem hestenesStiefelIter_succ (A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I)
     (k : ℕ) : A.hestenesStiefelIter b x₀ (k + 1) =
       A.hestenesStiefelStep (A.hestenesStiefelIter b x₀ k) := by rfl
@@ -576,9 +581,11 @@ theorem hestenesStiefelNegResInit_def (A : Matrix I I ℝ) (b x₀ : EuclideanSp
 
 @[simp, grind =] theorem hestenesStiefelNegResInit_x (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) : (A.hestenesStiefelNegResInit b x₀).x = x₀ := by rfl
+
 @[simp, grind =] theorem hestenesStiefelNegResInit_r (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) :
     (A.hestenesStiefelNegResInit b x₀).r = A.toEuclideanLin x₀ - b := by rfl
+
 @[simp, grind =] theorem hestenesStiefelNegResInit_p (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) :
     (A.hestenesStiefelNegResInit b x₀).p = -(A.toEuclideanLin x₀ - b) := by rfl
@@ -602,9 +609,11 @@ theorem hestenesStiefelNegResStep_def (A : Matrix I I ℝ) (it : HestenesStiefel
 @[simp, grind =] theorem hestenesStiefelNegResStep_x (A : Matrix I I ℝ)
     (it : HestenesStiefelIter I) : (A.hestenesStiefelNegResStep it).x =
       it.x + (⟪it.r, it.r⟫_ℝ / ⟪it.p, A.toEuclideanLin it.p⟫_ℝ) • it.p := by rfl
+
 @[simp, grind =] theorem hestenesStiefelNegResStep_r (A : Matrix I I ℝ)
     (it : HestenesStiefelIter I) : (A.hestenesStiefelNegResStep it).r =
       it.r + (⟪it.r, it.r⟫_ℝ / ⟪it.p, A.toEuclideanLin it.p⟫_ℝ) • A.toEuclideanLin it.p := by rfl
+
 @[simp, grind =] theorem hestenesStiefelNegResStep_p (A : Matrix I I ℝ)
     (it : HestenesStiefelIter I) : (A.hestenesStiefelNegResStep it).p =
       -(A.hestenesStiefelNegResStep it).r +
@@ -620,6 +629,7 @@ noncomputable def hestenesStiefelNegResIter (A : Matrix I I ℝ) (b x₀ : Eucli
 @[simp, grind =] theorem hestenesStiefelNegResIter_zero (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) :
     A.hestenesStiefelNegResIter b x₀ 0 = A.hestenesStiefelNegResInit b x₀ := by rfl
+
 @[simp, grind =] theorem hestenesStiefelNegResIter_succ (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) (k : ℕ) : A.hestenesStiefelNegResIter b x₀ (k + 1) =
       A.hestenesStiefelNegResStep (A.hestenesStiefelNegResIter b x₀ k) := by rfl
@@ -648,10 +658,12 @@ theorem hestenesStiefelNegResIter_eq (A : Matrix I I ℝ) (b x₀ : EuclideanSpa
     (b x₀ : EuclideanSpace ℝ I) (k : ℕ) :
     (A.hestenesStiefelNegResIter b x₀ k).x = (A.hestenesStiefelIter b x₀ k).x := by
   rw [hestenesStiefelNegResIter_eq]
+
 @[simp, grind =] theorem hestenesStiefelNegResIter_r (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) (k : ℕ) :
     (A.hestenesStiefelNegResIter b x₀ k).r = -(A.hestenesStiefelIter b x₀ k).r := by
   rw [hestenesStiefelNegResIter_eq]
+
 @[simp, grind =] theorem hestenesStiefelNegResIter_p (A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) (k : ℕ) :
     (A.hestenesStiefelNegResIter b x₀ k).p = (A.hestenesStiefelIter b x₀ k).p := by

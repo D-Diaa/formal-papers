@@ -396,12 +396,16 @@ instance instNormedSpace : NormedSpace ℝ (SpectralBarron d s) where
   norm_smul_le a u := norm_smul_le a u.toWeightedLp
 
 @[simp] lemma toWeightedLp_zero : (0 : SpectralBarron d s).toWeightedLp = 0 := rfl
+
 @[simp] lemma toWeightedLp_add (u v : SpectralBarron d s) :
     (u + v).toWeightedLp = u.toWeightedLp + v.toWeightedLp := rfl
+
 @[simp] lemma toWeightedLp_neg (u : SpectralBarron d s) :
     (-u).toWeightedLp = -u.toWeightedLp := rfl
+
 @[simp] lemma toWeightedLp_sub (u v : SpectralBarron d s) :
     (u - v).toWeightedLp = u.toWeightedLp - v.toWeightedLp := rfl
+
 @[simp] lemma toWeightedLp_smul (c : ℝ) (u : SpectralBarron d s) :
     (c • u).toWeightedLp = c • u.toWeightedLp := rfl
 

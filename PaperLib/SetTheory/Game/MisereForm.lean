@@ -601,13 +601,21 @@ noncomputable instance instZero : Zero AugGame := ⟨mk ∅ ∅ false false⟩
 theorem zero_def : (0 : AugGame) = mk ∅ ∅ false false := rfl
 
 @[simp] theorem leftOpts_zero : (0 : AugGame).leftOpts = ∅ := leftOpts_mk ∅ ∅ false false
+
 @[simp] theorem rightOpts_zero : (0 : AugGame).rightOpts = ∅ := rightOpts_mk ∅ ∅ false false
+
 @[simp] theorem hasLeftTomb_zero : (0 : AugGame).hasLeftTomb = false := by simp [zero_def]
+
 @[simp] theorem hasRightTomb_zero : (0 : AugGame).hasRightTomb = false := by simp [zero_def]
+
 @[simp] theorem formalBirthday_zero : formalBirthday 0 = 0 := by simp [zero_def]
+
 @[simp] theorem isLeftEnd_zero : (0 : AugGame).IsLeftEnd := leftOpts_zero
+
 @[simp] theorem isRightEnd_zero : (0 : AugGame).IsRightEnd := rightOpts_zero
+
 @[simp] theorem isLeftEndLike_zero : (0 : AugGame).IsLeftEndLike := Or.inl leftOpts_zero
+
 @[simp] theorem isRightEndLike_zero : (0 : AugGame).IsRightEndLike := Or.inl rightOpts_zero
 
 /-- Disjunctive sum `G + H` of augmented game forms (Siegel 2023, Definition 5.3):
@@ -1038,26 +1046,39 @@ theorem conj_add (G H : AugGame) : conj (G + H) = conj G + conj H := by
 @[expose] noncomputable def star : AugGame := mk {0} {0} false false
 
 theorem one_def : one = mk {0} ∅ false false := rfl
+
 theorem minusOne_def : minusOne = mk ∅ {0} false false := rfl
+
 theorem star_def : star = mk {0} {0} false false := rfl
 
 @[simp] theorem leftOpts_one : one.leftOpts = {0} := by simp [one]
+
 @[simp] theorem rightOpts_one : one.rightOpts = ∅ := by simp [one]
+
 @[simp] theorem hasLeftTomb_one : one.hasLeftTomb = false := by simp [one]
+
 @[simp] theorem hasRightTomb_one : one.hasRightTomb = false := by simp [one]
 
 @[simp] theorem leftOpts_minusOne : minusOne.leftOpts = ∅ := by simp [minusOne]
+
 @[simp] theorem rightOpts_minusOne : minusOne.rightOpts = {0} := by simp [minusOne]
+
 @[simp] theorem hasLeftTomb_minusOne : minusOne.hasLeftTomb = false := by simp [minusOne]
+
 @[simp] theorem hasRightTomb_minusOne : minusOne.hasRightTomb = false := by simp [minusOne]
 
 @[simp] theorem leftOpts_star : star.leftOpts = {0} := by simp [star]
+
 @[simp] theorem rightOpts_star : star.rightOpts = {0} := by simp [star]
+
 @[simp] theorem hasLeftTomb_star : star.hasLeftTomb = false := by simp [star]
+
 @[simp] theorem hasRightTomb_star : star.hasRightTomb = false := by simp [star]
 
 @[simp] theorem conj_one : conj one = minusOne := by simp [one, minusOne]
+
 @[simp] theorem conj_minusOne : conj minusOne = one := by simp [one, minusOne]
+
 @[simp] theorem conj_star : conj star = star := by simp [star]
 
 end AugGame

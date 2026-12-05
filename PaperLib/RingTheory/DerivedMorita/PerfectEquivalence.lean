@@ -82,22 +82,27 @@ noncomputable def boundedProjectiveToDerived :
       DerivedCategory (ModuleCat.{u} A) :=
   (finiteProjectiveModules A).ι.mapHomotopyCategoryBounded ⋙
     HomotopyCategory.Bounded.ι (ModuleCat.{u} A) ⋙ DerivedCategory.Qh
+
 theorem boundedProjectiveToDerived_def :
     boundedProjectiveToDerived A = (finiteProjectiveModules A).ι.mapHomotopyCategoryBounded ⋙
       HomotopyCategory.Bounded.ι (ModuleCat.{u} A) ⋙ DerivedCategory.Qh := rfl
+
 /-- `TauCeti.boundedProjectiveToDerived A` is an additive functor. -/
 instance instAdditiveBoundedProjectiveToDerived : (boundedProjectiveToDerived A).Additive := by
   rw [boundedProjectiveToDerived_def]; infer_instance
+
 /-- `TauCeti.boundedProjectiveToDerived A` commutes with `ℤ`-shifts. -/
 noncomputable instance instCommShiftBoundedProjectiveToDerived :
     (boundedProjectiveToDerived A).CommShift ℤ :=
   inferInstanceAs (((finiteProjectiveModules A).ι.mapHomotopyCategoryBounded ⋙
     HomotopyCategory.Bounded.ι (ModuleCat.{u} A) ⋙ DerivedCategory.Qh).CommShift ℤ)
+
 /-- `TauCeti.boundedProjectiveToDerived A` is a triangulated functor. -/
 instance instIsTriangulatedBoundedProjectiveToDerived :
     (boundedProjectiveToDerived A).IsTriangulated :=
   inferInstanceAs ((finiteProjectiveModules A).ι.mapHomotopyCategoryBounded ⋙
     HomotopyCategory.Bounded.ι (ModuleCat.{u} A) ⋙ DerivedCategory.Qh).IsTriangulated
+
 /-- `TauCeti.boundedProjectiveToDerived A` is `R`-linear over `[CommSemiring R]`. -/
 instance instLinearBoundedProjectiveToDerived (R : Type*) [CommSemiring R] [Algebra R A] :
     (boundedProjectiveToDerived A).Linear R := by
@@ -136,14 +141,18 @@ variable (A)
 /-- `TauCeti.boundedProjectiveToDerived A` is full. -/
 instance instFullBoundedProjectiveToDerived : (boundedProjectiveToDerived A).Full where
   map_surjective {K L} := (boundedProjectiveToDerived_map_bijective K L).surjective
+
 /-- `TauCeti.boundedProjectiveToDerived A` is faithful. -/
 instance instFaithfulBoundedProjectiveToDerived : (boundedProjectiveToDerived A).Faithful where
   map_injective {K L} := (boundedProjectiveToDerived_map_bijective K L).injective
+
 /-- Bundled full faithfulness of `TauCeti.boundedProjectiveToDerived A`. -/
 noncomputable def fullyFaithfulBoundedProjectiveToDerived :
     (boundedProjectiveToDerived A).FullyFaithful := .ofFullyFaithful _
+
 theorem fullyFaithfulBoundedProjectiveToDerived_def : fullyFaithfulBoundedProjectiveToDerived A =
     .ofFullyFaithful (boundedProjectiveToDerived A) := rfl
+
 /-- Every object in the image of `TauCeti.boundedProjectiveToDerived A` is perfect in `D(Mod-A)`. -/
 theorem boundedProjectiveToDerived_obj_mem_isPerfect
     (K : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :
@@ -161,6 +170,7 @@ theorem boundedProjectiveToDerived_obj_mem_isPerfect
         ((finiteProjectiveModules A).ι.mapHomotopyCategory (.up ℤ)).mapIso
           (eqToIso (HomotopyCategory.Bounded.quotient_obj_rep K)) ≪≫
         (finiteProjectiveModules A).ι.mapHomotopyCategoryBoundedCompι.symm.app K)⟩⟩
+
 /-- The essential image of `TauCeti.boundedProjectiveToDerived A` equals `IsPerfect A`. -/
 theorem essImage_boundedProjectiveToDerived :
     (boundedProjectiveToDerived A).essImage = DerivedDeRham.IsPerfect A := by
@@ -185,105 +195,134 @@ theorem essImage_boundedProjectiveToDerived :
         (eqToIso (HomotopyCategory.Bounded.quotient_obj_obj _ ⟨Q_complex, hQ_bdd⟩)) ≪≫
       (((finiteProjectiveModules A).ι.mapHomotopyCategoryFactors (.up ℤ)).app Q_complex)) ≪≫
     (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)).app P ≪≫ e⟩⟩
+
 /-- Comparison functor `Ῡ_A : K^b(proj-A) ⥤ Perf(A)` lifting `boundedProjectiveToDerived A`. -/
 noncomputable def boundedProjectiveToPerfect :
     HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory ⥤
       ObjectProperty.FullSubcategory (DerivedDeRham.IsPerfect A) :=
   ObjectProperty.lift (DerivedDeRham.IsPerfect A) (boundedProjectiveToDerived A)
     (boundedProjectiveToDerived_obj_mem_isPerfect A)
+
 theorem boundedProjectiveToPerfect_def :
     boundedProjectiveToPerfect A = ObjectProperty.lift (DerivedDeRham.IsPerfect A)
       (boundedProjectiveToDerived A) (boundedProjectiveToDerived_obj_mem_isPerfect A) := rfl
+
 /-- Natural isomorphism `boundedProjectiveToPerfect A ⋙ ι ≅ boundedProjectiveToDerived A`. -/
 noncomputable def boundedProjectiveToPerfectCompιIso :
     boundedProjectiveToPerfect A ⋙ ObjectProperty.ι (DerivedDeRham.IsPerfect A) ≅
       boundedProjectiveToDerived A := ObjectProperty.liftCompιIso _ _ _
+
 theorem boundedProjectiveToPerfectCompιIso_def :
     boundedProjectiveToPerfectCompιIso A = ObjectProperty.liftCompιIso (DerivedDeRham.IsPerfect A)
       (boundedProjectiveToDerived A) (boundedProjectiveToDerived_obj_mem_isPerfect A) := rfl
+
 @[simp, grind =] theorem boundedProjectiveToPerfect_obj_obj
     (K : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :
     ((boundedProjectiveToPerfect A).obj K).obj = (boundedProjectiveToDerived A).obj K := rfl
+
 @[simp, grind =] theorem boundedProjectiveToPerfect_map_hom
     {K L : HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory} (f : K ⟶ L) :
     ((boundedProjectiveToPerfect A).map f).hom = (boundedProjectiveToDerived A).map f := rfl
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is additive. -/
 instance instAdditiveBoundedProjectiveToPerfect : (boundedProjectiveToPerfect A).Additive :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).Additive)
+
 /-- `TauCeti.boundedProjectiveToPerfect A` commutes with `ℤ`-shifts. -/
 noncomputable instance instCommShiftBoundedProjectiveToPerfect :
     (boundedProjectiveToPerfect A).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
+
 /-- `(boundedProjectiveToPerfectCompιIso A).hom` commutes with `ℤ`-shifts. -/
 instance instCommShiftBoundedProjectiveToPerfectCompιIsoHom :
     NatTrans.CommShift (boundedProjectiveToPerfectCompιIso A).hom ℤ :=
   ObjectProperty.commShift_liftCompιIso_hom (DerivedDeRham.IsPerfect A)
     (boundedProjectiveToDerived A) (boundedProjectiveToDerived_obj_mem_isPerfect A)
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is a triangulated functor. -/
 instance instIsTriangulatedBoundedProjectiveToPerfect :
     (boundedProjectiveToPerfect A).IsTriangulated :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).IsTriangulated)
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is `R`-linear over `[CommSemiring R]`. -/
 instance instLinearBoundedProjectiveToPerfect (R : Type*) [CommSemiring R] [Algebra R A] :
     (boundedProjectiveToPerfect A).Linear R :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).Linear R)
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is full. -/
 instance instFullBoundedProjectiveToPerfect : (boundedProjectiveToPerfect A).Full :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).Full)
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is faithful. -/
 instance instFaithfulBoundedProjectiveToPerfect : (boundedProjectiveToPerfect A).Faithful :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).Faithful)
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is essentially surjective. -/
 instance instEssSurjBoundedProjectiveToPerfect : (boundedProjectiveToPerfect A).EssSurj :=
   (ObjectProperty.essSurj_lift_iff _ _ _).mpr (essImage_boundedProjectiveToDerived A).ge
+
 /-- `TauCeti.boundedProjectiveToPerfect A` is an equivalence of categories. -/
 instance instIsEquivalenceBoundedProjectiveToPerfect :
     (boundedProjectiveToPerfect A).IsEquivalence where
+
 /-- Triangulated equivalence `K^b(proj-A) ≌ Perf(A)` induced by `boundedProjectiveToPerfect A`. -/
 noncomputable def boundedProjectiveEquivPerfect :
     HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory ≌
       ObjectProperty.FullSubcategory (DerivedDeRham.IsPerfect A) :=
   (boundedProjectiveToPerfect A).asEquivalence
+
 theorem boundedProjectiveEquivPerfect_def :
     boundedProjectiveEquivPerfect A = (boundedProjectiveToPerfect A).asEquivalence := rfl
+
 @[simp, grind =] theorem boundedProjectiveEquivPerfect_functor :
     (boundedProjectiveEquivPerfect A).functor = boundedProjectiveToPerfect A := rfl
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).functor` is additive. -/
 instance instAdditiveBoundedProjectiveEquivPerfectFunctor :
     (boundedProjectiveEquivPerfect A).functor.Additive :=
   inferInstanceAs (boundedProjectiveToPerfect A).Additive
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).inverse` is additive. -/
 instance instAdditiveBoundedProjectiveEquivPerfectInverse :
     (boundedProjectiveEquivPerfect A).inverse.Additive :=
   (boundedProjectiveEquivPerfect A).inverse_additive
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).functor` commutes with `ℤ`-shifts. -/
 noncomputable instance instCommShiftBoundedProjectiveEquivPerfectFunctor :
     (boundedProjectiveEquivPerfect A).functor.CommShift ℤ :=
   inferInstanceAs ((boundedProjectiveToPerfect A).CommShift ℤ)
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).inverse` commutes with `ℤ`-shifts. -/
 noncomputable instance instCommShiftBoundedProjectiveEquivPerfectInverse :
     (boundedProjectiveEquivPerfect A).inverse.CommShift ℤ := (boundedProjectiveEquivPerfect
       A).commShiftInverse ℤ
+
 /-- `TauCeti.boundedProjectiveEquivPerfect A` commutes with `ℤ`-shifts as an equivalence. -/
 instance instCommShiftBoundedProjectiveEquivPerfect : (boundedProjectiveEquivPerfect A).CommShift
     ℤ := (boundedProjectiveEquivPerfect A).commShift_of_functor ℤ
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).functor` is triangulated. -/
 instance instIsTriangulatedBoundedProjectiveEquivPerfectFunctor :
     (boundedProjectiveEquivPerfect A).functor.IsTriangulated :=
   inferInstanceAs (boundedProjectiveToPerfect A).IsTriangulated
+
 /-- `TauCeti.boundedProjectiveEquivPerfect A` is a triangulated equivalence. -/
 instance instIsTriangulatedBoundedProjectiveEquivPerfect :
     (boundedProjectiveEquivPerfect A).IsTriangulated := .mk' _ inferInstance
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).inverse` is triangulated. -/
 instance instIsTriangulatedBoundedProjectiveEquivPerfectInverse :
     (boundedProjectiveEquivPerfect A).inverse.IsTriangulated := inferInstance
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).functor` is `R`-linear over `[CommSemiring R]`. -/
 instance instLinearBoundedProjectiveEquivPerfectFunctor (R : Type*) [CommSemiring R] [Algebra R A] :
     (boundedProjectiveEquivPerfect A).functor.Linear R :=
   inferInstanceAs ((boundedProjectiveToPerfect A).Linear R)
+
 /-- `(TauCeti.boundedProjectiveEquivPerfect A).inverse` is `R`-linear over `[CommSemiring R]`. -/
 instance instLinearBoundedProjectiveEquivPerfectInverse (R : Type*) [CommSemiring R] [Algebra R A] :
     (boundedProjectiveEquivPerfect A).inverse.Linear R := inferInstance
+
 /-- Natural isomorphism identifying `singleFunctor _ n ⋙ boundedProjectiveToDerived A` with
 `(finiteProjectiveModules A).ι ⋙ DerivedCategory.singleFunctor (ModuleCat A) n`. -/
 noncomputable def boundedProjectiveSingleToDerivedIso (n : ℤ) :
@@ -296,6 +335,7 @@ noncomputable def boundedProjectiveSingleToDerivedIso (n : ℤ) :
       ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
         (HomotopyCategory.Bounded.singleFunctorCompιIso (ModuleCat.{u} A) n) DerivedCategory.Qh ≪≫
         (DerivedCategory.singleFunctorIsoCompQh (ModuleCat.{u} A) n).symm)
+
 theorem boundedProjectiveSingleToDerivedIso_def (n : ℤ) :
     boundedProjectiveSingleToDerivedIso A n = (Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight
@@ -304,23 +344,28 @@ theorem boundedProjectiveSingleToDerivedIso_def (n : ℤ) :
         ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
           (HomotopyCategory.Bounded.singleFunctorCompιIso (ModuleCat.{u} A) n) DerivedCategory.Qh ≪≫
           (DerivedCategory.singleFunctorIsoCompQh (ModuleCat.{u} A) n).symm) := rfl
+
 /-- Functor `proj-A ⥤ Perf(A)` placing a finite projective `A`-module in degree `n : ℤ`. -/
 noncomputable def perfectSingleFunctor (n : ℤ) : (finiteProjectiveModules A).FullSubcategory ⥤
     ObjectProperty.FullSubcategory (DerivedDeRham.IsPerfect A) :=
   ObjectProperty.lift (DerivedDeRham.IsPerfect A)
     ((finiteProjectiveModules A).ι ⋙ DerivedCategory.singleFunctor (ModuleCat.{u} A) n)
     (fun P ↦ ModuleCat.isPerfect_single P.obj n)
+
 theorem perfectSingleFunctor_def (n : ℤ) :
     perfectSingleFunctor A n = ObjectProperty.lift (DerivedDeRham.IsPerfect A)
       ((finiteProjectiveModules A).ι ⋙ DerivedCategory.singleFunctor (ModuleCat.{u} A) n)
       (fun P ↦ ModuleCat.isPerfect_single P.obj n) := rfl
+
 @[simp, grind =] theorem perfectSingleFunctor_obj_obj (n : ℤ)
     (P : (finiteProjectiveModules A).FullSubcategory) : ((perfectSingleFunctor A n).obj P).obj =
       (DerivedCategory.singleFunctor (ModuleCat.{u} A) n).obj P.obj := rfl
+
 @[simp, grind =] theorem perfectSingleFunctor_map_hom (n : ℤ)
     {P Q : (finiteProjectiveModules A).FullSubcategory} (f : P ⟶ Q) :
     ((perfectSingleFunctor A n).map f).hom =
       (DerivedCategory.singleFunctor (ModuleCat.{u} A) n).map f.hom := rfl
+
 /-- Isomorphism `singleFunctor _ n ⋙ boundedProjectiveToPerfect A ≅ perfectSingleFunctor A n`. -/
 noncomputable def boundedProjectiveToPerfectSingleIso (n : ℤ) :
     HomotopyCategory.Bounded.singleFunctor (finiteProjectiveModules A).FullSubcategory n ⋙
@@ -328,6 +373,7 @@ noncomputable def boundedProjectiveToPerfectSingleIso (n : ℤ) :
   ((ObjectProperty.fullyFaithfulι (DerivedDeRham.IsPerfect A)).whiskeringRight _).preimageIso
     (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ (boundedProjectiveToPerfectCompιIso A) ≪≫
       boundedProjectiveSingleToDerivedIso A n ≪≫ (ObjectProperty.liftCompιIso _ _ _).symm)
+
 theorem boundedProjectiveToPerfectSingleIso_def (n : ℤ) : boundedProjectiveToPerfectSingleIso A n =
     ((ObjectProperty.fullyFaithfulι (DerivedDeRham.IsPerfect A)).whiskeringRight _).preimageIso
       (Functor.associator _ _ _ ≪≫
@@ -364,6 +410,7 @@ private lemma exists_homotopy_retract_of_kProjective {L P : CochainComplex (Modu
       DerivedCategory.Q.map_comp, hh, hg, r.retract, DerivedCategory.Q.map_id]
   exact ⟨h, g, ⟨HomotopyCategory.homotopyOfEq _ _
     ((CochainComplex.IsKProjective.Qh_map_bijective L _).injective hQh)⟩⟩
+
 private lemma exists_bounded_projective_of_retract_kProjective
     {P : CochainComplex (ModuleCat.{v} A) ℤ} {a b : ℤ} [P.IsStrictlyGE a] [P.IsStrictlyLE b]
     (hproj : ∀ n : ℤ, Module.Projective A (P.X n))
@@ -461,6 +508,7 @@ private lemma exists_bounded_projective_of_retract_kProjective
     (((CochainComplex.mappingCone φ_ch).shiftFunctorObjXIso (-1) n (n - 1) (by omega)) ≪≫
       HomologicalComplex.homotopyCofiber.XIsoBiprod φ_ch (n - 1) n (by simp) ≪≫
       ModuleCat.biprodIsoProd (S_ch.X n) (S_ch.X (n - 1))).toLinearEquiv.symm
+
 private lemma truncLE_cone_step {L : CochainComplex (ModuleCat.{v} A) ℤ} {a m : ℤ} (ham : a ≤ m)
     [L.IsStrictlyGE a] [L.IsStrictlyLE (m + 1)] (hL_proj : ∀ n : ℤ, Module.Projective A (L.X n))
     {M : ModuleCat.{v} A} [Module.Projective A M] (gb : M ⟶ L.X (m + 1)) (hb_sec : L.X (m + 1) ⟶ M)
@@ -543,6 +591,7 @@ private lemma truncLE_cone_step {L : CochainComplex (ModuleCat.{v} A) ℤ} {a m 
     exact Module.Projective.of_equiv (C.truncLEXIsoCycles n).toLinearEquiv.symm
   · have := ModuleCat.subsingleton_of_isZero ((C.truncLE m).isZero_of_isStrictlyLE m n hn)
     infer_instance
+
 private lemma biprod_cone_retract_isPerfect {X₁ X₂ X₃ R : DerivedCategory (ModuleCat.{v} A)}
     {u₁ : X₁ ⟶ X₂} {u₂ : X₂ ⟶ X₃} {u₃ : X₃ ⟶ X₁⟦(1 : ℤ)⟧}
     (hT : Triangle.mk u₁ u₂ u₃ ∈ distTriang (DerivedCategory (ModuleCat.{v} A)))
@@ -555,6 +604,7 @@ private lemma biprod_cone_retract_isPerfect {X₁ X₂ X₃ R : DerivedCategory 
   have : IsSplitMono oct.m₁ := isSplitMono_of_mono oct.m₁
   exact ⟨W, ObjectProperty.ext_of_isTriangulatedClosed₃ (IsPerfect A) _ hTW hX₁ hSum,
     ⟨⟨oct.m₁, retraction oct.m₁, IsSplitMono.id oct.m₁⟩⟩⟩
+
 private lemma exists_split_of_isPerfect_idem {X : DerivedCategory (ModuleCat.{v} A)}
     (hX : IsPerfect A X) {p : X ⟶ X} (hp : p ≫ p = p) :
     ∃ (R : DerivedCategory (ModuleCat.{v} A)) (i : R ⟶ X) (r : X ⟶ R),
@@ -575,6 +625,7 @@ private lemma exists_split_of_isPerfect_idem {X : DerivedCategory (ModuleCat.{v}
       = eX.inv ≫ (DerivedCategory.Qh.map r₀ ≫ DerivedCategory.Qh.map i₀) ≫ eX.hom := by simp
     _ = eX.inv ≫ DerivedCategory.Qh.map p₀ ≫ eX.hom := by rw [← DerivedCategory.Qh.map_comp, hr₀]
     _ = p := by rw [hp₀_map]; simp
+
 private lemma exists_complement_isPerfect_of_retract
     {K X : DerivedCategory (ModuleCat.{v} A)} (r : Retract K X) (hX : IsPerfect A X) :
     ∃ R : DerivedCategory (ModuleCat.{v} A), IsPerfect A (K ⊞ R) := by
@@ -595,6 +646,7 @@ private lemma exists_complement_isPerfect_of_retract
         apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp [r.retract, hiR, hKR, hRK]
       inv_hom_id := by simp [hrR, f] }
   exact ⟨R, hX.of_iso eSum.symm⟩
+
 private lemma isPerfect_of_bounded_projective_retract (a b : ℤ)
     (L : CochainComplex (ModuleCat.{v} A) ℤ) [L.IsStrictlyGE a] [L.IsStrictlyLE b]
     (hL_proj : ∀ n : ℤ, Module.Projective A (L.X n))
@@ -658,6 +710,7 @@ private lemma isPerfect_of_bounded_projective_retract (a b : ℤ)
     exact ObjectProperty.ext_of_isTriangulatedClosed₂ (IsPerfect A) _ hT_cone hSingle_perf
       ((ih ((CochainComplex.mappingCone u).truncLE m) hL'_GE hL'_LE hL'_proj hW'_perf
         (eL'.retract.trans r_cone)).of_iso eL')
+
 /-- `TauCeti.DerivedDeRham.IsPerfect A` is unconditionally stable under retracts in `D(Mod-A)`. -/
 instance instIsStableUnderRetractsIsPerfect :
     ObjectProperty.IsStableUnderRetracts (IsPerfect.{w, v, u} A) where
@@ -667,15 +720,19 @@ instance instIsStableUnderRetractsIsPerfect :
       (a := a) (b := b) hproj (r.trans eP.symm.retract)
     exact (isPerfect_of_bounded_projective_retract a b' L hL_proj hX
       (eL.retract.trans r)).of_iso eL
+
 /-- `TauCeti.DerivedDeRham.IsPerfect A` is closed under binary products in `D(Mod-A)`. -/
 theorem isClosedUnderBinaryProducts_isPerfect :
     ObjectProperty.IsClosedUnderBinaryProducts (IsPerfect.{w, v, u} A) := inferInstance
+
 /-- `TauCeti.DerivedDeRham.IsPerfect A` is closed under finite products in `D(Mod-A)`. -/
 theorem isClosedUnderFiniteProducts_isPerfect :
     ObjectProperty.IsClosedUnderFiniteProducts (IsPerfect.{w, v, u} A) := inferInstance
+
 /-- The full subcategory `Perf(A)` admits finite biproducts. -/
 theorem hasFiniteBiproducts_fullSubcategory_isPerfect :
     HasFiniteBiproducts (ObjectProperty.FullSubcategory (IsPerfect.{w, v, u} A)) := inferInstance
+
 /-- The full subcategory `Perf(A)` of perfect complexes is idempotent complete. -/
 instance instIsIdempotentCompleteFullSubcategoryIsPerfect :
     IsIdempotentComplete (ObjectProperty.FullSubcategory (IsPerfect.{w, v, u} A)) where
@@ -691,6 +748,7 @@ end DerivedDeRham
 theorem hasFiniteBiproducts_bounded_finiteProjectiveModules (A : Type u) [Ring A] :
     HasFiniteBiproducts
       (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) := inferInstance
+
 /-- `K^b(proj-A)` is idempotent complete for every associative unital ring `A`. -/
 instance instIsIdempotentCompleteBoundedFiniteProjectiveModules (A : Type u) [Ring A] :
     IsIdempotentComplete (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory) :=
@@ -705,8 +763,10 @@ variable (A : Type u) [Ring A]
 noncomputable def boundedProjectiveRegularGenerator :
     HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory :=
   (HomotopyCategory.Bounded.singleFunctor _ 0).obj (finiteProjectiveRegularObj A)
+
 theorem boundedProjectiveRegularGenerator_def : boundedProjectiveRegularGenerator A =
     (HomotopyCategory.Bounded.singleFunctor _ 0).obj (finiteProjectiveRegularObj A) := rfl
+
 private lemma additiveClosure_finiteProjectiveRegularObj
     (P : (finiteProjectiveModules A).FullSubcategory) :
     additiveClosure (finiteProjectiveRegularObj A) P := by
@@ -721,6 +781,7 @@ private lemma additiveClosure_finiteProjectiveRegularObj
     i := (finiteProjectiveModules A).fullyFaithfulι.preimage r_mod.i
     r := (finiteProjectiveModules A).fullyFaithfulι.preimage r_mod.r
     retract := (finiteProjectiveModules A).ι.map_injective (by simp [r_mod.retract]) }⟩⟩
+
 /-- `TauCeti.boundedProjectiveRegularGenerator A` (`A[0]`) is pretilting in `K^b(proj-A)`. -/
 theorem isPretilting_boundedProjectiveRegularGenerator :
     IsPretilting (boundedProjectiveRegularGenerator A) := by
@@ -729,6 +790,7 @@ theorem isPretilting_boundedProjectiveRegularGenerator :
   exact (isPretilting_iff_of_iso ((HomotopyCategory.Bounded.singleFunctorCompιIso
       (finiteProjectiveModules A).FullSubcategory 0).app (finiteProjectiveRegularObj A))).mpr
     (HomotopyCategory.isPretilting_singleFunctor_obj (finiteProjectiveRegularObj A) 0)
+
 /-- `boundedProjectiveRegularGenerator A` (`A[0]`) is a tilting generator of `K^b(proj-A)`. -/
 theorem isTilting_boundedProjectiveRegularGenerator :
     IsTilting (boundedProjectiveRegularGenerator A) := by
@@ -753,23 +815,29 @@ variable [HasDerivedCategory.{w} (ModuleCat.{u} A)]
 noncomputable def perfectRegularGenerator :
     ObjectProperty.FullSubcategory (DerivedDeRham.IsPerfect A) :=
   (perfectSingleFunctor A 0).obj (finiteProjectiveRegularObj A)
+
 theorem perfectRegularGenerator_def :
     perfectRegularGenerator A = (perfectSingleFunctor A 0).obj (finiteProjectiveRegularObj A) := rfl
+
 @[simp, grind =] theorem perfectRegularGenerator_obj : (perfectRegularGenerator A).obj =
     (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A) := rfl
+
 /-- Canonical isomorphism `(boundedProjectiveToPerfect A).obj (A[0]) ≅ perfectRegularGenerator`. -/
 noncomputable def boundedProjectiveToPerfectRegularGeneratorIso :
     (boundedProjectiveToPerfect A).obj (boundedProjectiveRegularGenerator A) ≅
       perfectRegularGenerator A :=
   (boundedProjectiveToPerfectSingleIso A 0).app (finiteProjectiveRegularObj A)
+
 theorem boundedProjectiveToPerfectRegularGeneratorIso_def :
     boundedProjectiveToPerfectRegularGeneratorIso A =
       (boundedProjectiveToPerfectSingleIso A 0).app (finiteProjectiveRegularObj A) := rfl
+
 /-- `TauCeti.perfectRegularGenerator A` (`A[0]`) is pretilting in `Perf(A)`. -/
 theorem isPretilting_perfectRegularGenerator : IsPretilting (perfectRegularGenerator A) := by
   refine (isPretilting_iff_of_iso (boundedProjectiveToPerfectRegularGeneratorIso A)).mp ?_
   rw [isPretilting_map_iff (boundedProjectiveToPerfect A)]
   exact isPretilting_boundedProjectiveRegularGenerator A
+
 /-- `TauCeti.perfectRegularGenerator A` (`A[0]`) is a classical tilting generator of `Perf(A)`. -/
 theorem isTilting_perfectRegularGenerator : IsTilting (perfectRegularGenerator A) := by
   refine (isTilting_iff_of_iso (boundedProjectiveToPerfectRegularGeneratorIso A)).mp ?_
@@ -787,6 +855,7 @@ theorem isTilting_perfectRegularGenerator : IsTilting (perfectRegularGenerator A
     exact G.le_triangEnvelope _ ((ObjectProperty.singleton_iff _ _).mpr rfl)
   exact G.triangEnvelope.prop_of_iso ((boundedProjectiveEquivPerfect A).counitIso.app X)
     (hTop ((boundedProjectiveEquivPerfect A).inverse.obj X) trivial)
+
 /-- Inside `D(Mod-A)`, `IsPerfect A` equals the thick triangulated envelope of `A[0]`. -/
 theorem isPerfect_eq_triangEnvelope_single_regular :
     (DerivedDeRham.IsPerfect A : ObjectProperty (DerivedCategory (ModuleCat.{u} A))) =
@@ -797,6 +866,7 @@ theorem isPerfect_eq_triangEnvelope_single_regular :
     (isTilting_perfectRegularGenerator A)).2) ?_
   rw [ObjectProperty.triangEnvelope_le_iff]; intro K hK; rw [ObjectProperty.singleton_iff] at hK
   subst hK; exact ModuleCat.isPerfect_single (ModuleCat.of A A) 0
+
 /-- Canonical `R`-algebra isomorphism `A ≃ₐ[R] (End (perfectRegularGenerator A))ᵐᵒᵖ` sending `a` to
 right multiplication by `a` in degree `0`, with inverse evaluating at `1 : A`. -/
 noncomputable def perfectRegularEndOpAlgEquiv (R : Type*) [CommSemiring R] [Algebra R A] :
@@ -808,6 +878,7 @@ noncomputable def perfectRegularEndOpAlgEquiv (R : Type*) [CommSemiring R] [Alge
         (D₀.mapEndAlgHom_bijective R _ ⟨D₀.map_injective, D₀.map_surjective⟩)).trans
       (AlgEquiv.ofBijective (ιPerf.mapEndAlgHom R (perfectRegularGenerator A))
         (ιPerf.mapEndAlgHom_bijective R _ ⟨ιPerf.map_injective, ιPerf.map_surjective⟩)).symm))
+
 theorem perfectRegularEndOpAlgEquiv_def (R : Type*) [CommSemiring R] [Algebra R A] :
     perfectRegularEndOpAlgEquiv A R =
       let D₀ := DerivedCategory.singleFunctor (ModuleCat.{u} A) 0
@@ -818,6 +889,7 @@ theorem perfectRegularEndOpAlgEquiv_def (R : Type*) [CommSemiring R] [Algebra R 
           (AlgEquiv.ofBijective (ιPerf.mapEndAlgHom R (perfectRegularGenerator A))
             (ιPerf.mapEndAlgHom_bijective R _
               ⟨ιPerf.map_injective, ιPerf.map_surjective⟩)).symm)) := rfl
+
 @[simp, grind =] theorem perfectRegularEndOpAlgEquiv_apply
     (R : Type*) [CommSemiring R] [Algebra R A] (a : A) :
     ((perfectRegularEndOpAlgEquiv A R a).unop.asHom).hom =
@@ -840,6 +912,7 @@ theorem perfectRegularEndOpAlgEquiv_def (R : Type*) [CommSemiring R] [Algebra R 
       ιPerf R (perfectRegularGenerator A) (.of (ObjectProperty.homMk φ))).symm))
   change ((ePerf.symm (eD ((ModuleCat.regularEndOpAlgEquiv R A a).unop))).asHom).hom = φ
   rw [heD, hePerf]; rfl
+
 @[simp, grind =] theorem perfectRegularEndOpAlgEquiv_symm_apply
     (R : Type*) [CommSemiring R] [Algebra R A] (g : (End (perfectRegularGenerator A))ᵐᵒᵖ) :
     (perfectRegularEndOpAlgEquiv A R).symm g =
@@ -865,6 +938,7 @@ noncomputable def boundedProjectiveRegularEndOpAlgEquiv (R : Type*) [CommSemirin
     (F.mapEndAlgHom_bijective R _ ⟨F.map_injective, F.map_surjective⟩)
   (perfectRegularEndOpAlgEquiv A R).trans
     (AlgEquiv.op (eF.trans ((boundedProjectiveToPerfectRegularGeneratorIso A).conjAlgEquiv R)).symm)
+
 theorem boundedProjectiveRegularEndOpAlgEquiv_def (R : Type*) [CommSemiring R] [Algebra R A] :
     boundedProjectiveRegularEndOpAlgEquiv A R =
       let := HasDerivedCategory.standard (ModuleCat.{u} A); let F := boundedProjectiveToPerfect A
@@ -872,6 +946,7 @@ theorem boundedProjectiveRegularEndOpAlgEquiv_def (R : Type*) [CommSemiring R] [
         (F.mapEndAlgHom_bijective R _ ⟨F.map_injective, F.map_surjective⟩)
       (perfectRegularEndOpAlgEquiv A R).trans (AlgEquiv.op (eF.trans
         ((boundedProjectiveToPerfectRegularGeneratorIso A).conjAlgEquiv R)).symm) := rfl
+
 @[simp, grind =] theorem boundedProjectiveRegularEndOpAlgEquiv_apply
     (R : Type*) [CommSemiring R] [Algebra R A] (a : A) :
     (boundedProjectiveRegularEndOpAlgEquiv A R a).unop.asHom =
@@ -897,6 +972,7 @@ theorem boundedProjectiveRegularEndOpAlgEquiv_def (R : Type*) [CommSemiring R] [
   have hsymm : (eF.trans eConj).symm ((perfectRegularEndOpAlgEquiv A R a).unop) = .of θ :=
     (eF.trans eConj).injective ((AlgEquiv.apply_symm_apply _ _).trans hkey.symm)
   change ((eF.trans eConj).symm ((perfectRegularEndOpAlgEquiv A R a).unop)).asHom = θ; rw [hsymm]
+
 @[simp, grind =] theorem boundedProjectiveRegularEndOpAlgEquiv_symm_apply
     (R : Type*) [CommSemiring R] [Algebra R A]
     (g : (End (boundedProjectiveRegularGenerator A))ᵐᵒᵖ) :
@@ -935,6 +1011,7 @@ theorem isPerfect_single_zmod_two_int [HasDerivedCategory.{w} (ModuleCat.{0} ℤ
   exact ObjectProperty.ext_of_isTriangulatedClosed₃ (DerivedDeRham.IsPerfect ℤ) hS.singleTriangle
     hS.singleTriangle_distinguished (ModuleCat.isPerfect_single (ModuleCat.of ℤ ℤ) 0)
     (ModuleCat.isPerfect_single (ModuleCat.of ℤ ℤ) 0)
+
 /-- Over `A = ℤ`, `(ℤ/2ℤ)[0]` in `D(Mod-ℤ)` is perfect even though `ZMod 2` is not projective over
 `ℤ`. -/
 theorem isPerfect_single_zmod_two_int_and_not_projective
@@ -950,6 +1027,7 @@ theorem isPerfect_single_zmod_two_int_and_not_projective
     rw [← map_add, show (1 : ZMod 2) + 1 = 0 by decide, map_zero]
   have hs0 : s 1 = 0 := by omega
   rw [hs0] at hs1; exact zero_ne_one hs1
+
 private lemma module_finite_homology_of_isPerfect_field
     {F : Type u} [Field F] [HasDerivedCategory.{w} (ModuleCat.{v} F)]
     {K : DerivedCategory (ModuleCat.{v} F)} (hK : DerivedDeRham.IsPerfect F K) (n : ℤ) :
@@ -968,8 +1046,10 @@ private lemma module_finite_homology_of_isPerfect_field
     ((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} F) n).symm.app P) ≪≫
       (DerivedCategory.homologyFunctor (ModuleCat.{v} F) n).mapIso e
   exact Module.Finite.equiv eH.toLinearEquiv
+
 /-- The countable direct sum `ℕ →₀ ℚ` is projective over `ℚ`. -/
 theorem projective_finsupp_rat : Module.Projective ℚ (ℕ →₀ ℚ) := inferInstance
+
 /-- Over `A = ℚ`, `(ℕ →₀ ℚ)[0]` in `D(Mod-ℚ)` is not perfect despite `ℕ →₀ ℚ` being projective. -/
 theorem not_isPerfect_single_finsupp_rat [HasDerivedCategory.{w} (ModuleCat.{0} ℚ)] :
     ¬ DerivedDeRham.IsPerfect ℚ

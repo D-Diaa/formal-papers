@@ -252,7 +252,9 @@ theorem revSet_def (A : Finset (Fin n)) : revSet A = A.image Fin.rev := rfl
   exact ⟨fun ⟨y, hy, hyx⟩ ↦ by rwa [← hyx, Fin.rev_rev], fun hx ↦ ⟨x.rev, hx, Fin.rev_rev x⟩⟩
 
 @[simp] theorem revSet_empty : revSet (∅ : Finset (Fin n)) = ∅ := by simp [revSet_def]
+
 @[simp] theorem revSet_univ : revSet (univ : Finset (Fin n)) = univ := by ext x; simp
+
 @[simp] theorem revSet_revSet (A : Finset (Fin n)) : revSet (revSet A) = A := by ext x; simp
 
 /-- Injectivity of `Finset.revSet`. -/
@@ -266,6 +268,7 @@ theorem revSet_injective : Function.Injective (@revSet n) :=
   card_image_of_injective A Fin.rev_injective
 
 @[simp] theorem revSet_compl (A : Finset (Fin n)) : revSet Aᶜ = (revSet A)ᶜ := by ext x; simp
+
 @[simp] theorem revSet_inter (A B : Finset (Fin n)) : revSet (A ∩ B) = revSet A ∩ revSet B := by
   ext x; simp
 
@@ -292,7 +295,9 @@ theorem revCompl_eq_compl_revSet (A : Finset (Fin n)) : revCompl A = (revSet A)�
   rw [revCompl_eq_compl_revSet, mem_compl, mem_revSet]
 
 @[simp] theorem revCompl_empty : revCompl (∅ : Finset (Fin n)) = univ := by ext x; simp
+
 @[simp] theorem revCompl_univ : revCompl (univ : Finset (Fin n)) = ∅ := by ext x; simp
+
 @[simp] theorem revCompl_revCompl (A : Finset (Fin n)) : revCompl (revCompl A) = A := by ext x; simp
 
 /-- Injectivity of `Finset.revCompl`. -/

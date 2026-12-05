@@ -997,51 +997,64 @@ variable {α αΓ : Type} {ea : α → List αΓ}
 
 private lemma pfst [Finite αΓ] {β βΓ : Type} [Finite βΓ] {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] {β βΓ : Type} [Finite βΓ] {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] {β βΓ : Type} {eb : β → List βΓ} (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pbne {f g : α → Bool} (hf : ComputableInPolyTime ea encodeBool f)
     (hg : ComputableInPolyTime ea encodeBool g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ f x != g x) :=
   (hf.beq_bool hg).not.of_eq fun x ↦ by cases f x <;> cases g x <;> rfl
+
 private lemma reencode_target_id {β βΓ : Type} {eb : β → List βΓ} {f : α → β}
     (hf : ComputableInPolyTime ea eb f) :
     ComputableInPolyTime ea (id : List βΓ → List βΓ) (eb ∘ f) := by
   rcases computableInPolyTime_iff.mp hf with ⟨M⟩
   exact computableInPolyTime_iff.mpr ⟨{ M with outputsFun := M.outputsFun }⟩
+
 private lemma reencode_target {β βΓ : Type} {eb : β → List βΓ} {f : α → β} {g : α → List βΓ}
     (hg : ComputableInPolyTime ea (id : List βΓ → List βΓ) g) (heq : ∀ x, eb (f x) = g x) :
     ComputableInPolyTime ea eb f := by
@@ -1208,26 +1221,33 @@ private def posXorBlock (Φ : ThreeSATInstance) (r c : ℕ) : Bool :=
 private lemma p3Φ :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       encodeThreeSAT Prod.fst := pfst
+
 private lemma p3r :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit (fun p ↦ p.2.1) := psnd.comp pfst
+
 private lemma p3c :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit (fun p ↦ p.2.2) := psnd.comp psnd
+
 private lemma p3n :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit (fun p ↦ p.1.numVars) := p3Φ.comp computableInPolyTime_numVars_threeSAT
+
 private lemma p3m :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit (fun p ↦ p.1.clauses.length) := p3Φ.comp computableInPolyTime_numClauses_threeSAT
+
 private lemma p3V :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit (fun p ↦ 3 + 12 * p.1.clauses.length) :=
   padd (pconst 3) (pmul (pconst 12) p3m)
+
 private lemma p3varEnd :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit (fun p ↦ p.1.numVars * (3 + 12 * p.1.clauses.length)) :=
   pmul p3n p3V
+
 private lemma p3clauseEnd :
     ComputableInPolyTime (encodeProdList encodeThreeSAT (encodeProdList unaryUnit unaryUnit))
       unaryUnit

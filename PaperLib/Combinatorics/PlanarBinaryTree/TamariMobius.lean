@@ -195,7 +195,9 @@ theorem intCast_tamariMu {𝕜 : Type*} [Ring 𝕜] (t : BinaryTree Unit) :
 theorem tamariMu_leftComb (n : ℕ) : tamariMu (leftComb n) = 1 := by
   rw [tamariMu_eq_palloMu, ← OrderIso.mu_map (PalloVec.cast (numNodes_leftComb n)),
     OrderIso.map_top, toPalloVec_leftComb, IncidenceAlgebra.mu_self]
+
 @[simp] theorem tamariMu_nil : tamariMu .nil = 1 := tamariMu_leftComb 0
+
 @[simp] theorem tamariMu_corolla : tamariMu corolla = 1 := tamariMu_leftComb 1
 
 end BinaryTree
@@ -248,25 +250,31 @@ def over {p q : ℕ} (u : PalloVec p) (v : PalloVec q) : PalloVec (p + q) :=
 theorem val_over_def {p q : ℕ} (u : PalloVec p) (v : PalloVec q) (idx : Fin (p + q)) :
     (over u v).1 idx = if hlt : idx.1 < p then u.1 ⟨idx.1, hlt⟩
       else let j : Fin q := ⟨idx.1 - p, by omega⟩; if v.1 j = j.1 then idx.1 else v.1 j := rfl
+
 @[simp, grind =] theorem val_over_left {p q : ℕ} (u : PalloVec p) (v : PalloVec q) (i : Fin p) :
     (over u v).1 ⟨i.1, by omega⟩ = u.1 i := by rw [val_over_def, dite_eq_left i.2]
+
 /-- Evaluation of `PalloVec.over u v` on prefix indices `idx < p`. -/
 theorem val_over_of_lt {p q : ℕ} (u : PalloVec p) (v : PalloVec q) {idx : Fin (p + q)}
     (hlt : idx.1 < p) : (over u v).1 idx = u.1 ⟨idx.1, hlt⟩ := by
   rw [val_over_def, dite_eq_left hlt]
+
 @[simp, grind =] theorem val_over_right {p q : ℕ} (u : PalloVec p) (v : PalloVec q) (j : Fin q) :
     (over u v).1 ⟨p + j.1, by omega⟩ = if v.1 j = j.1 then p + j.1 else v.1 j := by
   rw [val_over_def, dite_eq_right (by change ¬ p + j.1 < p; omega),
     show (⟨p + j.1 - p, by omega⟩ : Fin q) = j from Fin.ext (by change p + j.1 - p = j.1; omega)]
+
 /-- Evaluation of `PalloVec.over u v` on suffix indices `p ≤ idx`. -/
 theorem val_over_of_ge {p q : ℕ} (u : PalloVec p) (v : PalloVec q) {idx : Fin (p + q)}
     (hge : p ≤ idx.1) : (over u v).1 idx =
       if v.1 ⟨idx.1 - p, by omega⟩ = idx.1 - p then idx.1 else v.1 ⟨idx.1 - p, by omega⟩ := by
   rw [val_over_def, dite_eq_right (by omega)]
+
 @[simp] theorem val_over_split {p q : ℕ} (hq : 0 < q) (u : PalloVec p) (v : PalloVec q) :
     (over u v).1 ⟨p, by omega⟩ = p := by
   have hv0 : v.1 ⟨0, hq⟩ = 0 := Nat.eq_zero_of_le_zero (v.le_index ⟨0, hq⟩)
   simpa [hv0] using val_over_right u v ⟨0, hq⟩
+
 @[simp] theorem over_top_top (p q : ℕ) : over (⊤ : PalloVec p) (⊤ : PalloVec q) = ⊤ := by
   ext idx; rw [val_over_def, val_top]; split_ifs <;> simp
 
@@ -318,6 +326,7 @@ def overLeft {p q : ℕ} (z : PalloVec (p + q)) : PalloVec p :=
   mk (fun i ↦ z.1 ⟨i.1, by omega⟩)
     ⟨fun i ↦ z.le_index ⟨i.1, by omega⟩, fun i j hji hlj ↦
       z.bracket_le (i := ⟨i.1, by omega⟩) (j := ⟨j.1, by omega⟩) hji hlj⟩
+
 @[simp, grind =] theorem val_overLeft {p q : ℕ} (z : PalloVec (p + q)) (i : Fin p) :
     (overLeft z).1 i = z.1 ⟨i.1, by omega⟩ := rfl
 
@@ -339,6 +348,7 @@ theorem isPalloVec_overRight {p q : ℕ} {hq : 0 < q} (z : PalloVec (p + q))
 def overRight {p q : ℕ} {hq : 0 < q} (z : PalloVec (p + q))
     (hz : z.1 ⟨p, by omega⟩ = p) : PalloVec q :=
   mk (fun j ↦ min (z.1 ⟨p + j.1, by omega⟩) j.1) (isPalloVec_overRight (hq := hq) z hz)
+
 @[simp, grind =] theorem val_overRight {p q : ℕ} {hq : 0 < q} (z : PalloVec (p + q))
     (hz : z.1 ⟨p, by omega⟩ = p) (j : Fin q) :
     (overRight (hq := hq) z hz).1 j = min (z.1 ⟨p + j.1, by omega⟩) j.1 := rfl
@@ -357,6 +367,7 @@ theorem over_overLeft_overRight {p q : ℕ} {hq : 0 < q} (z : PalloVec (p + q))
 
 @[simp] theorem overLeft_over {p q : ℕ} (u : PalloVec p) (v : PalloVec q) :
     overLeft (over u v) = u := ext fun i ↦ val_over_left u v i
+
 @[simp] theorem overRight_over {p q : ℕ} (hq : 0 < q) (u : PalloVec p) (v : PalloVec q) :
     overRight (hq := hq) (over u v) (val_over_split hq u v) = v := by
   ext j; rw [val_overRight, val_over_right]; split_ifs with hv
@@ -580,16 +591,21 @@ theorem isPalloVec_of_zero_or_self {n : ℕ} {f : Fin n → ℕ}
 `t ↦ corolla.under t = .nil △ t`. -/
 def underCorolla {n : ℕ} (v : PalloVec n) : PalloVec (n + 1) :=
   cast (Nat.add_comm 1 n) (igraft (⊥ : PalloVec 0) v)
+
 @[grind =] theorem val_underCorolla_zero {n : ℕ} (v : PalloVec n) :
     (underCorolla v).1 0 = 0 := val_zero (underCorolla v)
+
 @[simp, grind =] theorem val_underCorolla_succ {n : ℕ} (v : PalloVec n) (j : Fin n) :
     (underCorolla v).1 j.succ = v.1 j := by
   rw [underCorolla, val_cast_apply]
   simpa [Fin.cast, Nat.add_comm] using val_igraft_right (⊥ : PalloVec 0) v j
+
 @[simp] theorem underCorolla_bot (n : ℕ) : underCorolla (⊥ : PalloVec n) = ⊥ := by
   ext i; refine Fin.cases ?_ ?_ i <;> simp
+
 theorem underCorolla_injective {n : ℕ} : Function.Injective (underCorolla (n := n)) :=
   fun _ _ huv ↦ ext fun j ↦ by simpa using congrArg (fun w : PalloVec (n + 1) ↦ w.1 j.succ) huv
+
 @[simp] theorem underCorolla_eq_bot_iff {n : ℕ} {v : PalloVec n} : underCorolla v = ⊥ ↔ v = ⊥ := by
   rw [← underCorolla_bot n, underCorolla_injective.eq_iff]
 
@@ -628,8 +644,10 @@ theorem exists_underCorolla_iff {n : ℕ} {x : PalloVec (n + 1)} :
 def coatom {n : ℕ} (k : Fin n) : PalloVec (n + 1) :=
   mk (fun i ↦ if i = k.succ then 0 else i.1)
     (isPalloVec_of_zero_or_self fun i ↦ by split_ifs <;> simp)
+
 @[simp, grind =] theorem val_coatom {n : ℕ} (k : Fin n) (i : Fin (n + 1)) :
     (coatom k).1 i = if i = k.succ then 0 else i.1 := rfl
+
 /-- Every `PalloVec.coatom k` lies strictly below `⊤`. -/
 theorem coatom_lt_top {n : ℕ} (k : Fin n) : coatom k < ⊤ :=
   lt_iff.mpr ⟨fun i ↦ (coatom k).le_index i, k.succ, by simp⟩
@@ -940,15 +958,19 @@ theorem sum_tamariMu_treesOfNumNodesEq (n : ℕ) (hn : 2 ≤ n) :
 /-- Low-rank witness (`n = 1`): `tamariMu (rightComb 1) = 1`. -/
 theorem tamariMu_rightComb_one : tamariMu (rightComb 1) = 1 := by
   simpa using tamariMu_rightComb 1 (by omega)
+
 /-- Low-rank witness (`n = 2`): `tamariMu (rightComb 2) = -1`. -/
 theorem tamariMu_rightComb_two : tamariMu (rightComb 2) = -1 := by
   simpa using tamariMu_rightComb 2 (by omega)
+
 /-- Low-rank witness (`n = 3`): `tamariMu (rightComb 3) = 1`. -/
 theorem tamariMu_rightComb_three : tamariMu (rightComb 3) = 1 := by
   simpa using tamariMu_rightComb 3 (by omega)
+
 /-- Low-rank vanishing witness (`n = 3`): `tamariMu (corolla.under (leftComb 2)) = 0`. -/
 theorem tamariMu_corolla_under_leftComb_two : tamariMu (corolla.under (leftComb 2)) = 0 := by
   rw [tamariMu_corolla_under, numNodes_leftComb, ite_eq_right (by decide)]
+
 /-- Low-rank multiplicative witness (`n = 3`): `tamariMu (corolla △ corolla) = -1`. -/
 theorem tamariMu_corolla_node_corolla : tamariMu (corolla △ corolla) = -1 := by
   rw [tamariMu_node, numNodes_corolla, ite_eq_left rightComb_one.symm, tamariMu_corolla]; norm_num

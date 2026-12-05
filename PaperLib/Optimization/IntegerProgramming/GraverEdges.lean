@@ -81,10 +81,12 @@ theorem fromCols_neg_one_isTotallyUnimodular_iff (A : Matrix m n R) :
     (fromCols A (-(1 : Matrix m m R))).IsTotallyUnimodular ↔ A.IsTotallyUnimodular := by
   rw [← transpose_isTotallyUnimodular_iff, transpose_fromCols, transpose_neg, transpose_one,
     fromRows_neg_one_isTotallyUnimodular_iff, transpose_isTotallyUnimodular_iff]
+
 /-- Appending `-(1 : Matrix m m R)` on the right preserves total unimodularity. -/
 theorem IsTotallyUnimodular.fromCols_neg_one {A : Matrix m n R} (hA : A.IsTotallyUnimodular) :
     (fromCols A (-(1 : Matrix m m R))).IsTotallyUnimodular :=
   (fromCols_neg_one_isTotallyUnimodular_iff A).mpr hA
+
 /-- Appending `-(1 : Matrix m m R)` on the left preserves and reflects total unimodularity. -/
 theorem neg_one_fromCols_isTotallyUnimodular_iff (A : Matrix m n R) :
     (fromCols (-(1 : Matrix m m R)) A).IsTotallyUnimodular ↔ A.IsTotallyUnimodular := by
@@ -92,6 +94,7 @@ theorem neg_one_fromCols_isTotallyUnimodular_iff (A : Matrix m n R) :
       (fromCols A (-(1 : Matrix m m R))).reindex (Equiv.refl m) (Equiv.sumComm n m) := by
     ext i j; cases j <;> rfl
   rw [hreindex, reindex_isTotallyUnimodular, fromCols_neg_one_isTotallyUnimodular_iff]
+
 /-- Appending `-(1 : Matrix m m R)` on the left preserves total unimodularity. -/
 theorem IsTotallyUnimodular.neg_one_fromCols {A : Matrix m n R} (hA : A.IsTotallyUnimodular) :
     (fromCols (-(1 : Matrix m m R)) A).IsTotallyUnimodular :=
@@ -107,6 +110,7 @@ private lemma intCast_mulVec_eq_zero_iff (A : Matrix m n ℤ) (x : n → ℤ) :
   exact forall_congr' fun i ↦ by
     rw [show ∑ j, (A i j : ℝ) * (x j : ℝ) = ((∑ j, A i j * x j : ℤ) : ℝ) by push_cast; rfl,
       Int.cast_eq_zero]
+
 private lemma exists_finite_rows_mulVec_eq_zero (A : Matrix m n ℝ) :
     ∃ (t : Set (n → ℝ)) (_ : Finite t) (a : t → m),
       ∀ x : n → ℝ, A *ᵥ x = 0 ↔ A.submatrix a id *ᵥ x = 0 := by
@@ -121,6 +125,7 @@ private lemma exists_finite_rows_mulVec_eq_zero (A : Matrix m n ℝ) :
       have hr : φ (A (a ⟨v, hv⟩)) = 0 := by rw [hdot]; simpa [mulVec] using congrFun hx ⟨v, hv⟩
       have hav : A (a ⟨v, hv⟩) = v := ha ⟨v, hv⟩; rwa [hav] at hr
     ext i; simpa [hdot, mulVec] using LinearMap.mem_ker.mp (hle (Submodule.subset_span ⟨i, rfl⟩))
+
 /-- No integer `k > 1` divides every coordinate of an element `g ∈ A.graverBasis`. -/
 theorem not_dvd_graverBasis_of_one_lt {A : Matrix m n ℤ} {g : n → ℤ}
     (hg : g ∈ A.graverBasis) {k : ℤ} (hk : 1 < k) : ¬ ∀ j, k ∣ g j := by
@@ -145,6 +150,7 @@ theorem not_dvd_graverBasis_of_one_lt {A : Matrix m n ℤ} {g : n → ℤ}
   rw [hhg] at h1
   exact hj₀ ((mul_eq_zero.mp (show (k - 1) * g j₀ = 0 by linear_combination -h1)).resolve_left
     (by omega))
+
 /-- Every element `g ∈ A.graverBasis` is primitive: `gcd_j |g j| = 1`. -/
 theorem gcd_natAbs_eq_one_of_mem_graverBasis {A : Matrix m n ℤ} {g : n → ℤ}
     (hg : g ∈ A.graverBasis) : Finset.univ.gcd (fun j ↦ (g j).natAbs) = 1 := by
@@ -156,6 +162,7 @@ theorem gcd_natAbs_eq_one_of_mem_graverBasis {A : Matrix m n ℤ} {g : n → ℤ
     not_dvd_graverBasis_of_one_lt hg (k := (d : ℤ)) (by exact_mod_cast hlt) fun j ↦
       Int.ofNat_dvd_left.mpr (Finset.gcd_dvd (Finset.mem_univ j))
   omega
+
 /-- Positive real proportionality `(↑g) = t • (↑d)` (`t > 0`) for `g ∈ A.graverBasis` and
 `d : n → ℤ` implies `d = (q : ℤ) • g` for some `q > 0`. -/
 theorem eq_zsmul_of_mem_graverBasis_of_smul_eq {A : Matrix m n ℤ} {g d : n → ℤ} {t : ℝ}
@@ -187,6 +194,7 @@ theorem eq_zsmul_of_mem_graverBasis_of_smul_eq {A : Matrix m n ℤ} {g d : n →
   refine ⟨b, r.den_pos, funext fun j ↦ ?_⟩
   have hj := hrel j; rw [Nat.dvd_one.mp ha_dvd, Nat.cast_one, one_mul] at hj
   simpa [Pi.smul_apply, zsmul_eq_mul] using hj.symm
+
 /-- Every Graver basis element of a totally unimodular integer matrix has entries in
 `{-1, 0, 1}`. -/
 theorem IsTotallyUnimodular.abs_le_one_of_mem_graverBasis {A : Matrix m n ℤ}
@@ -251,6 +259,7 @@ theorem IsTotallyUnimodular.abs_le_one_of_mem_graverBasis {A : Matrix m n ℤ}
   have hhg : h = g := hgMin h hhK (fun hh ↦ hx_ne (by simp [hh]))
     (conformalLe_iff.mpr fun j ↦ (hh_bounds j).2)
   exact fun j ↦ hhg ▸ (hh_bounds j).1
+
 /-- Unit-step (`λ = 1`) Graver optimality for separable convex objectives on
 `A.feasibleSet b l u`. -/
 theorem graverBasis_unit_step_isMinOn_separable_convex {A : Matrix m n ℤ} {b : m → ℤ}
@@ -307,17 +316,21 @@ section PolyhedralEdges
 and `segment ℝ u v` is an extreme subset of `P`. -/
 def IsPolyhedronEdge {E : Type*} [AddCommGroup E] [Module ℝ E] (P : Set E) (u v : E) : Prop :=
   u ∈ Set.extremePoints ℝ P ∧ v ∈ Set.extremePoints ℝ P ∧ u ≠ v ∧ IsExtreme ℝ P (segment ℝ u v)
+
 lemma isPolyhedronEdge_def {E : Type*} [AddCommGroup E] [Module ℝ E] (P : Set E) (u v : E) :
     IsPolyhedronEdge P u v = (u ∈ Set.extremePoints ℝ P ∧ v ∈ Set.extremePoints ℝ P ∧ u ≠ v ∧
       IsExtreme ℝ P (segment ℝ u v)) := rfl
+
 @[simp, grind =]
 lemma isPolyhedronEdge_iff {E : Type*} [AddCommGroup E] [Module ℝ E] {P : Set E} {u v : E} :
     IsPolyhedronEdge P u v ↔ u ∈ Set.extremePoints ℝ P ∧ v ∈ Set.extremePoints ℝ P ∧ u ≠ v ∧
       IsExtreme ℝ P (segment ℝ u v) := Iff.rfl
+
 /-- Symmetry of `IsPolyhedronEdge` in its two endpoints. -/
 theorem IsPolyhedronEdge.symm {E : Type*} [AddCommGroup E] [Module ℝ E] {P : Set E} {u v : E}
     (h : IsPolyhedronEdge P u v) : IsPolyhedronEdge P v u :=
   ⟨h.2.1, h.1, h.2.2.1.symm, segment_symm ℝ u v ▸ h.2.2.2⟩
+
 /-- `(u, v)` is an edge of `P` if and only if `(v, u)` is an edge of `P`. -/
 theorem isPolyhedronEdge_comm {E : Type*} [AddCommGroup E] [Module ℝ E] {P : Set E} {u v : E} :
     IsPolyhedronEdge P u v ↔ IsPolyhedronEdge P v u :=
@@ -329,16 +342,20 @@ section PolyhedraAndUnimodular
 /-- The standard-form polyhedron `{x : n → ℝ | A *ᵥ x = b ∧ 0 ≤ x}`. -/
 def standardPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) : Set (n → ℝ) :=
   {x | A *ᵥ x = b ∧ 0 ≤ x}
+
 lemma standardPolyhedron_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) :
     A.standardPolyhedron b = {x | A *ᵥ x = b ∧ 0 ≤ x} := rfl
+
 @[simp, grind =]
 lemma mem_standardPolyhedron_iff {m n : Type*} [Fintype n] {A : Matrix m n ℝ} {b : m → ℝ}
     {x : n → ℝ} : x ∈ A.standardPolyhedron b ↔ A *ᵥ x = b ∧ 0 ≤ x := Iff.rfl
+
 /-- Every standard-form polyhedron `A.standardPolyhedron b` is convex. -/
 theorem convex_standardPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) :
     Convex ℝ (A.standardPolyhedron b) := fun _ hx _ hy α β hα hβ hαβ ↦
   ⟨by rw [mulVec_add, mulVec_smul, mulVec_smul, hx.1, hy.1, ← add_smul, hαβ, one_smul],
     add_nonneg (smul_nonneg hα hx.2) (smul_nonneg hβ hy.2)⟩
+
 private lemma standardPolyhedron_eq_halfspacePolyhedron {m n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix m n ℝ) (b : m → ℝ) : A.standardPolyhedron b =
       (fromRows (fromRows A (-A)) (-(1 : Matrix n n ℝ))).halfspacePolyhedron
@@ -357,14 +374,18 @@ private lemma standardPolyhedron_eq_halfspacePolyhedron {m n : Type*} [Fintype n
     Pi.zero_apply, neg_le_neg_iff, neg_nonpos, funext_iff]
   exact ⟨fun ⟨heq, hnn⟩ ↦ ⟨⟨fun i ↦ (heq i).le, fun i ↦ (heq i).ge⟩, hnn⟩,
     fun ⟨⟨hle, hge⟩, hnn⟩ ↦ ⟨fun i ↦ le_antisymm (hle i) (hge i), hnn⟩⟩
+
 /-- The equality-and-box polyhedron `{x : n → ℝ | A *ᵥ x = b ∧ ℓ ≤ x ∧ x ≤ u}`. -/
 def eqBoxPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (ℓ u : n → ℝ) :
     Set (n → ℝ) := {x | A *ᵥ x = b ∧ ℓ ≤ x ∧ x ≤ u}
+
 lemma eqBoxPolyhedron_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (ℓ u : n → ℝ) : A.eqBoxPolyhedron b ℓ u = {x | A *ᵥ x = b ∧ ℓ ≤ x ∧ x ≤ u} := rfl
+
 @[simp, grind =]
 lemma mem_eqBoxPolyhedron_iff {m n : Type*} [Fintype n] {A : Matrix m n ℝ} {b : m → ℝ}
     {ℓ u x : n → ℝ} : x ∈ A.eqBoxPolyhedron b ℓ u ↔ A *ᵥ x = b ∧ ℓ ≤ x ∧ x ≤ u := Iff.rfl
+
 /-- Every equality-and-box polyhedron `A.eqBoxPolyhedron b ℓ u` is convex. -/
 theorem convex_eqBoxPolyhedron {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (ℓ u : n → ℝ) : Convex ℝ (A.eqBoxPolyhedron b ℓ u) := fun _ hx _ hy α β hα hβ hαβ ↦
@@ -433,6 +454,7 @@ theorem exists_graverBasis_zsmul_of_isExtreme_segment_eqBoxPolyhedron {m n : Typ
       exact Int.cast_eq_zero.mp hj
   obtain ⟨q, hq_pos, hq_eq⟩ := eq_zsmul_of_mem_graverBasis_of_smul_eq hg ht_pos hg_prop
   exact ⟨g, hg, q, hq_pos, hq_eq⟩
+
 /-- If distinct integer points `u, v` in `(A.map Int.cast).standardPolyhedron b` span an extreme
 segment, then `u - v` is a positive integer multiple of an element of `A.graverBasis`. -/
 theorem exists_graverBasis_zsmul_of_isExtreme_segment_standardPolyhedron {m n : Type*} [Fintype n]
@@ -449,23 +471,28 @@ theorem exists_graverBasis_zsmul_of_isExtreme_segment_standardPolyhedron {m n : 
   exact exists_graverBasis_zsmul_of_isExtreme_segment_eqBoxPolyhedron huB hvB hne
     (hext.mono (fun _ hx ↦ ⟨hx.1, hx.2.1⟩)
       ((convex_eqBoxPolyhedron _ b 0 w).segment_subset huB hvB))
+
 /-- An integer matrix `A : Matrix m n ℤ` over a finite row type `m` is *unimodular* when its rows
 are linearly independent over `ℝ` and every `m × m` minor lies in `{-1, 0, 1}`. -/
 def IsUnimodular {m n : Type*} [Fintype m] [DecidableEq m] (A : Matrix m n ℤ) : Prop :=
   LinearIndependent ℝ (fun i : m ↦ A.map (Int.cast : ℤ → ℝ) i) ∧
     ∀ g : m → n, (A.submatrix id g).det ∈ Set.range SignType.cast
+
 lemma isUnimodular_def {m n : Type*} [Fintype m] [DecidableEq m] (A : Matrix m n ℤ) :
     A.IsUnimodular = (LinearIndependent ℝ (fun i : m ↦ A.map (Int.cast : ℤ → ℝ) i) ∧
       ∀ g : m → n, (A.submatrix id g).det ∈ Set.range SignType.cast) := rfl
+
 @[simp, grind =]
 lemma isUnimodular_iff {m n : Type*} [Fintype m] [DecidableEq m] {A : Matrix m n ℤ} :
     A.IsUnimodular ↔ LinearIndependent ℝ (fun i : m ↦ A.map (Int.cast : ℤ → ℝ) i) ∧
       ∀ g : m → n, (A.submatrix id g).det ∈ Set.range SignType.cast := Iff.rfl
+
 /-- Every totally unimodular integer matrix with `ℝ`-linearly independent rows is unimodular. -/
 theorem IsTotallyUnimodular.isUnimodular_of_linearIndependent {m n : Type*} [Fintype m]
     [DecidableEq m] {A : Matrix m n ℤ} (hA : A.IsTotallyUnimodular)
     (hli : LinearIndependent ℝ (fun i : m ↦ A.map (Int.cast : ℤ → ℝ) i)) : A.IsUnimodular :=
   ⟨hli, fun g ↦ (isTotallyUnimodular_iff_fintype A).mp hA m id g⟩
+
 private lemma exists_finite_rows_affine_eq {m n : Type*} [Fintype n] (A : Matrix m n ℤ)
     (b : m → ℤ) {x₀ : n → ℝ} (hx₀ : A.map (Int.cast : ℤ → ℝ) *ᵥ x₀ = fun i ↦ (b i : ℝ)) :
     ∃ (t : Set (n → ℝ)) (_ : Finite t) (a : t → m),
@@ -483,6 +510,7 @@ private lemma exists_finite_rows_affine_eq {m n : Type*} [Fintype n] (A : Matrix
     rw [show (A.submatrix a id).map (Int.cast : ℤ → ℝ) = A_ℝ.submatrix a id from rfl,
       mulVec_sub, hx₀', sub_eq_zero]
   exact h1.trans ((hker_equiv (x - x₀)).trans h2.symm)
+
 private lemma lift_int_edge_graver {m n : Type*} [Fintype n] {A : Matrix m n ℤ} {P : Set (n → ℝ)}
     {x y : n → ℝ} (hext_int : Set.extremePoints ℝ P ⊆ intPoints n) (hedge : IsPolyhedronEdge P x y)
     (hseg_graver : ∀ u v : n → ℤ, (fun j ↦ (u j : ℝ)) ∈ P → (fun j ↦ (v j : ℝ)) ∈ P → u ≠ v →
@@ -598,6 +626,7 @@ theorem extremePoints_standardPolyhedron_subset_intPoints {m n : Type*} [Fintype
       rw [show g (e.symm ⟨j, hj⟩) = j by simp [g]] at hxk; simp [z, hj, hxk]
     · simp [z, hj, hx_out j hj]
   exact hx_z ▸ intCast_mem_intPoints z
+
 /-- Every edge of a unimodular standard-form polyhedron `(A.map Int.cast).standardPolyhedron ↑b`
 is a positive integer multiple of an element of `A.graverBasis`. -/
 theorem exists_graverBasis_zsmul_of_isPolyhedronEdge_standardPolyhedron {m n : Type*} [Fintype m]
@@ -637,6 +666,7 @@ theorem extremePoints_standardPolyhedron_subset_intPoints {m n : Type*} [Fintype
     exact (hA.submatrix a id).fromRows_neg_self.fromRows_neg_one
       |>.extremePoints_halfspacePolyhedron_subset_intPoints _
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, extremePoints_empty]; exact Set.empty_subset _
+
 /-- Every extreme point of a totally unimodular equality-and-box polyhedron
 `(A.map Int.cast).eqBoxPolyhedron ↑b ↑ℓ ↑u` belongs to `intPoints n`. -/
 theorem extremePoints_eqBoxPolyhedron_subset_intPoints {m n : Type*} [Fintype n]
@@ -655,6 +685,7 @@ theorem extremePoints_eqBoxPolyhedron_subset_intPoints {m n : Type*} [Fintype n]
       ext x; rw [mem_eqBoxPolyhedron_iff, Set.mem_ofPred_eq, haff x, ← le_antisymm_iff]; tauto
     rw [hpoly_eq]; exact (hA.submatrix a id).extremePoints_box_inter_subset_intPoints ℓ u b' b'
   · rw [Set.not_nonempty_iff_eq_empty.mp hne, extremePoints_empty]; exact Set.empty_subset _
+
 /-- Every edge of a totally unimodular standard-form polyhedron
 `(A.map Int.cast).standardPolyhedron ↑b` is a positive integer multiple of a Graver element. -/
 theorem exists_graverBasis_zsmul_of_isPolyhedronEdge_standardPolyhedron {m n : Type*} [Fintype n]
@@ -664,6 +695,7 @@ theorem exists_graverBasis_zsmul_of_isPolyhedronEdge_standardPolyhedron {m n : T
     ∃ g ∈ A.graverBasis, ∃ q : ℕ, 0 < q ∧ x - y = (q : ℤ) • (fun j ↦ (g j : ℝ)) :=
   lift_int_edge_graver (hA.extremePoints_standardPolyhedron_subset_intPoints b) hedge
     fun _ _ ↦ exists_graverBasis_zsmul_of_isExtreme_segment_standardPolyhedron
+
 /-- Every edge of a totally unimodular equality-and-box polyhedron
 `(A.map Int.cast).eqBoxPolyhedron ↑b ↑ℓ ↑u` is a positive integer multiple of a Graver element. -/
 theorem exists_graverBasis_zsmul_of_isPolyhedronEdge_eqBoxPolyhedron {m n : Type*} [Fintype n]
@@ -686,6 +718,7 @@ private lemma convexOn_le_of_mem_segment {h : ℝ → ℝ} (hh : ConvexOn ℝ Se
   calc h (α * a + β * b) ≤ α * h a + β * h b := hconv
     _ ≤ α * h b + β * h b := add_le_add_left (mul_le_mul_of_nonneg_left hab hα) _
     _ = h b := by rw [← add_mul, hαβ, one_mul]
+
 /-- Discrete conformal interval dominance from a box minimizer `x₀ ∈ Set.Icc l u`. -/
 theorem convexOn_int_le_of_min_on_Icc {h : ℝ → ℝ} (hh : ConvexOn ℝ Set.univ h)
     {l u x₀ xStar y : ℤ} (hx₀ : x₀ ∈ Set.Icc l u) (hxStar : xStar ∈ Set.Icc l u)
@@ -705,6 +738,7 @@ theorem convexOn_int_le_of_min_on_Icc {h : ℝ → ℝ} (hh : ConvexOn ℝ Set.u
     refine ⟨⟨by omega, by omega⟩, convexOn_le_of_mem_segment hh ?_ (hmin xStar ⟨hlS, huS⟩)⟩
     rw [segment_symm, segment_eq_Icc (by exact_mod_cast hge)]
     exact ⟨by exact_mod_cast (show xStar ≤ y by omega), by exact_mod_cast (show y ≤ x₀ by omega)⟩
+
 /-- **Monotone conformal Graver trajectory theorem (De Loera–Hemmecke–Köppe).** On any subset
 `F ⊆ A.feasibleSet b l u` closed under conformal intervals between `x₀` and a separable-convex
 minimizer `xStar`, there exists a conformal Graver trajectory in `F` from `x₀` to `xStar` with
@@ -814,6 +848,7 @@ theorem Matrix.exists_monotone_conformal_graver_trajectory {m n : Type*} [Fintyp
   exact ⟨r, g, α, seq, by simp [seq], hseq_last,
     fun k ↦ ⟨hg_grav k, hα_pos k, hg_conf k, hseq_step k⟩,
     fun _ ↦ hpartial_mem_F _ fun _ ↦ by split_ifs <;> omega, hanti⟩
+
 /-- One-dimensional convex integer-minimizer rounding on `[l, u]` (`l u : ℤ`). -/
 theorem convexOn_floor_le_or_ceil_le_of_int_min {h : ℝ → ℝ} (hh : ConvexOn ℝ Set.univ h)
     (hmin : ∃ m₀ : ℤ, ∀ s : ℝ, h (m₀ : ℝ) ≤ h s) {l u : ℤ} {t : ℝ}
@@ -826,6 +861,7 @@ theorem convexOn_floor_le_or_ceil_le_of_int_min {h : ℝ → ℝ} (hh : ConvexOn
   · refine Or.inr ⟨⟨Int.cast_le.mp (ht.1.trans (Int.le_ceil t)), Int.ceil_le.mpr ht.2⟩, ?_⟩
     exact convexOn_le_of_mem_segment hh (segment_symm ℝ (m₀ : ℝ) t ▸ segment_eq_Icc hm₀_gt.le ▸
       ⟨Int.le_ceil t, by exact_mod_cast Int.ceil_le.mpr hm₀_gt.le⟩) (hm₀ t)
+
 /-- Coordinatewise integer rounding for separable convex families with integer global minimizers. -/
 theorem exists_int_round_mem_Icc_sum_le {n : Type*} [Fintype n] {φ : n → ℝ → ℝ}
     (hφ : ∀ j, ConvexOn ℝ Set.univ (φ j))
@@ -851,6 +887,7 @@ theorem Matrix.not_isTotallyUnimodular_two_neg_one_fin_two :
   fun htu ↦ by
     obtain ⟨s, hs⟩ := htu.apply 0 0; have h2 : (s : ℤ) = 2 := by simpa using hs
     cases s <;> revert h2 <;> decide
+
 /-- For `A = (2  -1) : Matrix (Fin 1) (Fin 2) ℤ`, `![1, 2]` belongs to `A.graverBasis`. -/
 theorem Matrix.mem_graverBasis_two_neg_one_fin_two :
     (![1, 2] : Fin 2 → ℤ) ∈
@@ -870,6 +907,7 @@ theorem Matrix.mem_graverBasis_two_neg_one_fin_two :
     · exact h0
     · simp [hv_rel, h0])
   ext j; fin_cases j <;> [change v 0 = 1; change v 1 = 2] <;> omega
+
 /-- Sharpness of `Matrix.IsTotallyUnimodular` in `abs_le_one_of_mem_graverBasis` on `Fin 2`. -/
 theorem Matrix.exists_graverBasis_not_abs_le_one_fin_two :
     ∃ (A : Matrix (Fin 1) (Fin 2) ℤ) (g : Fin 2 → ℤ),
@@ -878,6 +916,7 @@ theorem Matrix.exists_graverBasis_not_abs_le_one_fin_two :
     Matrix.not_isTotallyUnimodular_two_neg_one_fin_two,
     Matrix.mem_graverBasis_two_neg_one_fin_two, fun h ↦ ?_⟩
   have h1 := h 1; norm_num at h1
+
 /-- Positive polyhedral-edge and edge-multiplicity witness on `Fin 2`: for `A = (1  1)` and
 `b = ![2]`, `![2, 0]` and `![0, 2]` form an edge with difference `2 • ![1, -1]`. -/
 theorem Matrix.isPolyhedronEdge_standardPolyhedron_one_one_fin_two :
@@ -938,6 +977,7 @@ theorem Matrix.isPolyhedronEdge_standardPolyhedron_one_one_fin_two :
     hext_pt ![0, 2] 0 (hP_eq ▸ right_mem_segment ℝ _ _) rfl,
     fun h ↦ by have := congrFun h 0; norm_num at this, hP_eq ▸ IsExtreme.refl ℝ P⟩,
     hg_grav, by ext j; fin_cases j <;> norm_num⟩
+
 /-- Sharpness of the integer global-minimizer hypothesis in
 `convexOn_floor_le_or_ceil_le_of_int_min`: `h(s) = (s - 1/2)^2` at `t = 1/2 ∈ [0, 1]`. -/
 theorem not_floor_le_or_ceil_le_sq_sub_half :

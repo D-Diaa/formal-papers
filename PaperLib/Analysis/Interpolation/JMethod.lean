@@ -36,14 +36,17 @@ namespace TauCeti.CompatibleCouple
 /-- Geometric kernel sum `S_θ = (1 - 2 ^ (-θ))⁻¹ + 2 ^ (θ - 1) * (1 - 2 ^ (θ - 1))⁻¹`. -/
 def jKernelSum (θ : ℝ) : ℝ :=
   (1 - (2 : ℝ) ^ (-θ))⁻¹ + (2 : ℝ) ^ (θ - 1) * (1 - (2 : ℝ) ^ (θ - 1))⁻¹
+
 /-- Definitional unfolding of `jKernelSum`. -/
 theorem jKernelSum_def (θ : ℝ) :
     jKernelSum θ = (1 - (2 : ℝ) ^ (-θ))⁻¹ + (2 : ℝ) ^ (θ - 1) * (1 - (2 : ℝ) ^ (θ - 1))⁻¹ := (rfl)
+
 /-- For `θ ∈ (0, 1)`, `jKernelSum θ > 0`. -/
 theorem jKernelSum_pos {θ : ℝ} (hθ : θ ∈ Ioo 0 1) : 0 < jKernelSum θ :=
   add_pos (inv_pos.2 (sub_pos.2 (Real.rpow_lt_one_of_one_lt_of_neg one_lt_two
     (neg_lt_zero.2 hθ.1)))) (mul_pos (by positivity) (inv_pos.2 (sub_pos.2
       (Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (sub_neg.2 hθ.2)))))
+
 private theorem hasSum_min_rpow_jKernelSum {θ : ℝ} (hθ : θ ∈ Ioo 0 1) :
     HasSum (fun k : ℤ ↦ min ((2 : ℝ) ^ (θ * (k : ℝ))) ((2 : ℝ) ^ ((θ - 1) * (k : ℝ))))
       (jKernelSum θ) := by
@@ -78,6 +81,7 @@ variable {𝕜 X₀ X₁ V : Type*} [NormedField 𝕜] [NormedAddCommGroup X₀]
 def jSeqENorm (θ : ℝ) (q : ℝ≥0∞) (v : ℤ → C.inter) : ℝ≥0∞ :=
   eLpNorm (fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) * C.jFunctional ((2 : ℝ) ^ (m : ℝ)) (v m))
     q Measure.count
+
 /-- Definitional unfolding of `jSeqENorm`. -/
 theorem jSeqENorm_def (θ : ℝ) (q : ℝ≥0∞) (v : ℤ → C.inter) : C.jSeqENorm θ q v =
     eLpNorm (fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) * C.jFunctional ((2 : ℝ) ^ (m : ℝ)) (v m))
@@ -85,6 +89,7 @@ theorem jSeqENorm_def (θ : ℝ) (q : ℝ≥0∞) (v : ℤ → C.inter) : C.jSeq
 variable {C}
 @[simp, grind =] theorem jSeqENorm_zero (θ : ℝ) (q : ℝ≥0∞) : C.jSeqENorm θ q 0 = 0 := by
   simp [jSeqENorm_def]
+
 /-- `jSeqENorm θ q (c • v) = ‖c‖ₑ * jSeqENorm θ q v`. -/
 theorem jSeqENorm_smul (θ : ℝ) (q : ℝ≥0∞) (c : 𝕜) (v : ℤ → C.inter) :
     C.jSeqENorm θ q (c • v) = ‖c‖ₑ * C.jSeqENorm θ q v := by
@@ -93,6 +98,7 @@ theorem jSeqENorm_smul (θ : ℝ) (q : ℝ≥0∞) (c : 𝕜) (v : ℤ → C.int
       ‖c‖ • fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) * C.jFunctional ((2 : ℝ) ^ (m : ℝ)) (v m) := by
     ext m; rw [Pi.smul_apply, Pi.smul_apply, jFunctional_smul, smul_eq_mul]; ring
   rw [jSeqENorm_def, heq, eLpNorm_const_smul, eNorm_norm, jSeqENorm_def]
+
 private theorem jSeqENorm_add_le_eLpNorm {θ : ℝ} {q : ℝ≥0∞} (v₁ v₂ : ℤ → C.inter) :
     C.jSeqENorm θ q (v₁ + v₂) ≤ eLpNorm
       ((fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) * C.jFunctional ((2 : ℝ) ^ (m : ℝ)) (v₁ m)) +
@@ -102,10 +108,12 @@ private theorem jSeqENorm_add_le_eLpNorm {θ : ℝ} {q : ℝ≥0∞} (v₁ v₂ 
     rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (jFunctional_nonneg _)), Pi.add_apply,
       Pi.add_apply, ← mul_add]
     exact mul_le_mul_of_nonneg_left (jFunctional_add_le (by positivity) _ _) (by positivity))
+
 /-- For `1 ≤ q`, `jSeqENorm` satisfies the triangle inequality. -/
 theorem jSeqENorm_add_le {θ : ℝ} {q : ℝ≥0∞} (hq : 1 ≤ q) (v₁ v₂ : ℤ → C.inter) :
     C.jSeqENorm θ q (v₁ + v₂) ≤ C.jSeqENorm θ q v₁ + C.jSeqENorm θ q v₂ :=
   (jSeqENorm_add_le_eLpNorm v₁ v₂).trans (eLpNorm_add_le hq)
+
 private theorem jSeqENorm_single {θ : ℝ} {q : ℝ≥0∞} (hq : q ≠ 0) (x : C.inter) :
     C.jSeqENorm θ q (fun m : ℤ ↦ if m = 0 then x else 0) = ‖x‖ₑ := by
   have heq : (fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) *
@@ -129,22 +137,27 @@ variable {𝕜 X₀ X₁ V : Type*} [NormedField 𝕜] [NormedAddCommGroup X₀]
 /-- Discrete `J`-representation: `v : ℤ → X₀ ∩ X₁` has unconditional sum `u` in `X₀ + X₁`. -/
 def IsJRep (u : C.SumSpace) (v : ℤ → C.inter) : Prop :=
   HasSum (fun m : ℤ ↦ C.fstToSum (C.interFst (v m))) u
+
 /-- Definitional unfolding of `IsJRep`. -/
 theorem isJRep_def (u : C.SumSpace) (v : ℤ → C.inter) :
     C.IsJRep u v = HasSum (fun m : ℤ ↦ C.fstToSum (C.interFst (v m))) u := (rfl)
+
 @[simp, grind =] theorem isJRep_iff {u : C.SumSpace} {v : ℤ → C.inter} :
     C.IsJRep u v ↔ HasSum (fun m : ℤ ↦ C.fstToSum (C.interFst (v m))) u := Iff.rfl
 variable {C}
 /-- Zero sequence represents `0`. -/
 theorem IsJRep.zero : C.IsJRep 0 0 := by simp [isJRep_iff]
+
 /-- Termwise addition of `J`-representations represents `u₁ + u₂`. -/
 theorem IsJRep.add {u₁ u₂ : C.SumSpace} {v₁ v₂ : ℤ → C.inter}
     (h₁ : C.IsJRep u₁ v₁) (h₂ : C.IsJRep u₂ v₂) : C.IsJRep (u₁ + u₂) (v₁ + v₂) := by
   rw [isJRep_iff] at h₁ h₂ ⊢; simpa only [Pi.add_apply, map_add] using HasSum.add h₁ h₂
+
 /-- Scalar multiple of a `J`-representation represents `c • u`. -/
 theorem IsJRep.smul (c : 𝕜) {u : C.SumSpace} {v : ℤ → C.inter} (hv : C.IsJRep u v) :
     C.IsJRep (c • u) (c • v) := by
   rw [isJRep_iff] at hv ⊢; simpa only [Pi.smul_apply, map_smul] using HasSum.const_smul c hv
+
 /-- Single-term sequence supported at `m₀` representing `ι_∩(x) ∈ X₀ + X₁`. -/
 theorem IsJRep.single (m₀ : ℤ) (x : C.inter) :
     C.IsJRep (C.fstToSum (C.interFst x)) (fun m : ℤ ↦ if m = m₀ then x else 0) := by
@@ -155,14 +168,18 @@ variable (C) in
 /-- Extended discrete `J`-method norm `‖u‖_{θ, q; J} ∈ [0, ∞]` on `X₀ + X₁`. -/
 def jMethodENorm (θ : ℝ) (q : ℝ≥0∞) (u : C.SumSpace) : ℝ≥0∞ :=
   ⨅ (v : ℤ → C.inter) (_ : C.IsJRep u v), C.jSeqENorm θ q v
+
 /-- Definitional unfolding of `jMethodENorm`. -/
 theorem jMethodENorm_def (θ : ℝ) (q : ℝ≥0∞) (u : C.SumSpace) :
     C.jMethodENorm θ q u = ⨅ (v : ℤ → C.inter) (_ : C.IsJRep u v), C.jSeqENorm θ q v := (rfl)
+
 /-- Any `J`-representation bounds `jMethodENorm` from above. -/
 theorem jMethodENorm_le_of_isJRep {θ : ℝ} {q : ℝ≥0∞} {u : C.SumSpace} {v : ℤ → C.inter}
     (hv : C.IsJRep u v) : C.jMethodENorm θ q u ≤ C.jSeqENorm θ q v := iInf₂_le v hv
+
 @[simp, grind =] theorem jMethodENorm_zero (θ : ℝ) (q : ℝ≥0∞) : C.jMethodENorm θ q 0 = 0 :=
   le_antisymm ((jMethodENorm_le_of_isJRep IsJRep.zero).trans_eq (jSeqENorm_zero θ q)) bot_le
+
 /-- `‖c • u‖_{θ, q; J} = ‖c‖ₑ * ‖u‖_{θ, q; J}`. -/
 theorem jMethodENorm_smul (θ : ℝ) (q : ℝ≥0∞) (c : 𝕜) (u : C.SumSpace) :
     C.jMethodENorm θ q (c • u) = ‖c‖ₑ * C.jMethodENorm θ q u := by
@@ -178,9 +195,11 @@ theorem jMethodENorm_smul (θ : ℝ) (q : ℝ≥0∞) (c : 𝕜) (u : C.SumSpace
     ‖c‖ₑ * C.jMethodENorm θ q (c⁻¹ • c • u)).le.trans <| (mul_le_mul_right
       (hle (inv_ne_zero hc) (c • u)) ‖c‖ₑ).trans_eq (by
         rw [← mul_assoc, ← eNorm_mul, mul_inv_cancel₀ hc, eNorm_one, one_mul])
+
 @[simp, grind =] theorem jMethodENorm_neg (θ : ℝ) (q : ℝ≥0∞) (u : C.SumSpace) :
     C.jMethodENorm θ q (-u) = C.jMethodENorm θ q u := by
   rw [← neg_one_smul 𝕜 u, jMethodENorm_smul, eNorm_neg, eNorm_one, one_mul]
+
 /-- For `1 ≤ q`, `jMethodENorm` satisfies the triangle inequality. -/
 theorem jMethodENorm_add_le {θ : ℝ} {q : ℝ≥0∞} (hq : 1 ≤ q) (u₁ u₂ : C.SumSpace) :
     C.jMethodENorm θ q (u₁ + u₂) ≤ C.jMethodENorm θ q u₁ + C.jMethodENorm θ q u₂ := by
@@ -195,6 +214,7 @@ theorem jMethodENorm_add_le {θ : ℝ} {q : ℝ≥0∞} (hq : 1 ≤ q) (u₁ u�
   obtain ⟨v₂, hv₂'⟩ := iInf_lt_iff.1 hlt₂; obtain ⟨hv₂, hv₂_le⟩ := iInf_lt_iff.1 hv₂'
   exact (jMethodENorm_le_of_isJRep (hv₁.add hv₂)).trans <| (jSeqENorm_add_le hq v₁ v₂).trans <|
     (add_le_add hv₁_le.le hv₂_le.le).trans_eq (by rw [add_add_add_comm, ENNReal.add_halves])
+
 /-- For `q ≠ 0` and `x ∈ X₀ ∩ X₁`, `‖ι_∩(x)‖_{θ, q; J} ≤ ‖x‖_{X₀ ∩ X₁}`. -/
 theorem jMethodENorm_fstToSum_interFst_le {θ : ℝ} {q : ℝ≥0∞} (hq : q ≠ 0) (x : C.inter) :
     C.jMethodENorm θ q (C.fstToSum (C.interFst x)) ≤ ‖x‖ₑ :=
@@ -328,8 +348,10 @@ def jMethod (θ : ℝ) (q : ℝ≥0∞) : Submodule 𝕜 C.SumSpace where
       ((jSeqENorm_add_le_eLpNorm v₁ v₂).trans_lt (eLpNorm_add_lt_top hv₁_fin hv₂_fin))
   smul_mem' c u hu := by
     simp only [mem_ofPred_eq, jMethodENorm_smul]; exact ENNReal.mul_lt_top eNorm_lt_top hu
+
 @[simp, grind =] theorem mem_jMethod_iff {θ : ℝ} {q : ℝ≥0∞} {u : C.SumSpace} :
     u ∈ C.jMethod θ q ↔ C.jMethodENorm θ q u < ∞ := Iff.rfl
+
 /-- Submodule inclusion `(X₀, X₁)_{θ, q; J} ≤ (X₀, X₁)_{θ, q}` for `θ ∈ (0, 1)` and `1 ≤ q`. -/
 theorem jMethod_le_kMethod {θ : ℝ} (hθ : θ ∈ Ioo 0 1) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     C.jMethod θ q ≤ C.kMethod θ q := fun u hu ↦
@@ -353,6 +375,7 @@ private theorem rpow_neg_mul_kFunctional_le_of_mem_kMethod {θ : ℝ} {q : ℝ�
       rw [← one_mul (ENNReal.ofReal _), ← ENNReal.inv_mul_cancel hc0 hctop, mul_assoc]; gcongr
     simpa only [ENNReal.toReal_ofReal (mul_nonneg (Real.rpow_nonneg ht.le _)
       (kFunctional_nonneg ht.le))] using ENNReal.toReal_mono hfin hle'
+
 /-- For `θ > 0`, `q ≠ 0`, and `u ∈ (X₀, X₁)_{θ, q}`, `K(t, u) → 0` as `t → 0⁺`. -/
 theorem tendsto_kFunctional_nhdsGT_zero {θ : ℝ} {q : ℝ≥0∞} (hθ : 0 < θ) (hq : q ≠ 0)
     {u : C.SumSpace} (hu : u ∈ C.kMethod θ q) :
@@ -368,6 +391,7 @@ theorem tendsto_kFunctional_nhdsGT_zero {θ : ℝ} {q : ℝ≥0∞} (hθ : 0 < �
     rw [← mul_assoc, ← Real.rpow_add ht, add_neg_cancel, Real.rpow_zero, one_mul]]
   exact mul_le_mul_of_nonneg_left (rpow_neg_mul_kFunctional_le_of_mem_kMethod hq hu ht)
     (Real.rpow_nonneg ht.le _)
+
 /-- For `θ < 1`, `q ≠ 0`, and `u ∈ (X₀, X₁)_{θ, q}`, `t⁻¹ * K(t, u) → 0` as `t → ∞`. -/
 theorem tendsto_inv_mul_kFunctional_atTop {θ : ℝ} {q : ℝ≥0∞} (hθ : θ < 1) (hq : q ≠ 0)
     {u : C.SumSpace} (hu : u ∈ C.kMethod θ q) :
@@ -575,20 +599,27 @@ variable {θ : ℝ} {q : ℝ≥0∞}
 /-- Additive commutative group structure on `(X₀, X₁)_{θ, q; J}`. -/
 instance instAddCommGroup : AddCommGroup (C.JMethodSpace θ q) :=
   inferInstanceAs (AddCommGroup ↥(C.jMethod θ q))
+
 /-- `𝕜`-module structure on `(X₀, X₁)_{θ, q; J}`. -/
 instance instModule : Module 𝕜 (C.JMethodSpace θ q) :=
   inferInstanceAs (Module 𝕜 ↥(C.jMethod θ q))
+
 /-- Constructs an element of `(X₀, X₁)_{θ, q; J}` from `u ∈ X₀ + X₁` with finite `J`-method norm. -/
 def mk (u : C.SumSpace) (hu : u ∈ C.jMethod θ q) : C.JMethodSpace θ q :=
   (⟨u, hu⟩ : ↥(C.jMethod θ q))
+
 /-- Linear inclusion of `(X₀, X₁)_{θ, q; J}` into `X₀ + X₁`. -/
 def toSumₗ : C.JMethodSpace θ q →ₗ[𝕜] C.SumSpace := (C.jMethod θ q).subtype
+
 @[simp, grind =] theorem toSumₗ_mk (u : C.SumSpace) (hu : u ∈ C.jMethod θ q) :
     toSumₗ (mk u hu) = u := (rfl)
+
 /-- Every element of `JMethodSpace θ q` maps into `C.jMethod θ q`. -/
 theorem toSumₗ_mem (u : C.JMethodSpace θ q) : toSumₗ u ∈ C.jMethod θ q := (C.jMethod θ q).coe_mem u
+
 @[simp] theorem ext_iff {u v : C.JMethodSpace θ q} : u = v ↔ toSumₗ u = toSumₗ v :=
   Subtype.ext_iff
+
 /-- Extensionality for `JMethodSpace` via `toSumₗ`. -/
 @[ext] theorem ext {u v : C.JMethodSpace θ q} (h : toSumₗ u = toSumₗ v) : u = v := ext_iff.2 h
 end Algebraic
@@ -597,7 +628,9 @@ section Normed
 variable {θ : ℝ} {q : ℝ≥0∞} [T1Space V] [hq : Fact (1 ≤ q)] [hθ0 : Fact (0 < θ)]
   [hθ1 : Fact (θ < 1)]
 private theorem theta_mem_Ioo : θ ∈ Ioo 0 1 := ⟨hθ0.out, hθ1.out⟩
+
 private theorem q_ne_zero : q ≠ 0 := (zero_lt_one.trans_le hq.out).ne'
+
 /-- Normed group structure on `(X₀, X₁)_{θ, q; J}` given by `‖u‖_{θ, q; J}`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (C.JMethodSpace θ q) :=
   AddGroupNorm.toNormedAddCommGroup
@@ -612,10 +645,13 @@ instance instNormedAddCommGroup : NormedAddCommGroup (C.JMethodSpace θ q) :=
         rw [ENNReal.toReal_eq_zero_iff, or_iff_left (toSumₗ_mem u).ne,
           jMethodENorm_eq_zero_iff theta_mem_Ioo hq.out] at hu
         exact ext (hu.trans (map_zero _).symm) }
+
 /-- Definitional formula for the norm on `JMethodSpace θ q`. -/
 theorem norm_def (u : C.JMethodSpace θ q) : ‖u‖ = (C.jMethodENorm θ q (toSumₗ u)).toReal := (rfl)
+
 @[simp, grind =] theorem norm_mk (u : C.SumSpace) (hu : u ∈ C.jMethod θ q) :
     ‖mk u hu‖ = (C.jMethodENorm θ q u).toReal := (rfl)
+
 /-- Normed `𝕜`-vector space structure on `(X₀, X₁)_{θ, q; J}`. -/
 instance instNormedSpace : NormedSpace 𝕜 (C.JMethodSpace θ q) where
   norm_smul_le c u := by
@@ -636,10 +672,13 @@ def toKMethod : C.JMethodSpace θ q →L[𝕜] C.KMethodSpace θ q :=
         ← ENNReal.toReal_ofReal hpos, ← ENNReal.toReal_mul]
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (toSumₗ_mem u).ne)
         (kMethodENorm_le_mul_jMethodENorm theta_mem_Ioo hq.out _)
+
 @[simp, grind =] theorem toSumₗ_toKMethod (u : C.JMethodSpace θ q) :
     KMethodSpace.toSumₗ (toKMethod u) = toSumₗ u := by simp [toKMethod]
+
 /-- Continuous linear inclusion of `(X₀, X₁)_{θ, q; J}` into `X₀ + X₁`. -/
 def toSum : C.JMethodSpace θ q →L[𝕜] C.SumSpace := KMethodSpace.toSum.comp toKMethod
+
 @[simp, grind =] theorem toSum_apply (u : C.JMethodSpace θ q) : toSum u = toSumₗ u := by
   simp [toSum]
 
@@ -647,6 +686,7 @@ private theorem norm_mk_fstToSum_interFst_le (x : C.inter) :
     ‖mk (θ := θ) (q := q) (C.fstToSum (C.interFst x))
       ((jMethodENorm_fstToSum_interFst_le q_ne_zero x).trans_lt eNorm_lt_top)‖ ≤ ‖x‖ :=
   toReal_eNorm x ▸ ENNReal.toReal_mono eNorm_ne_top (jMethodENorm_fstToSum_interFst_le q_ne_zero x)
+
 variable (C θ q) in
 /-- Continuous contractive linear inclusion `X₀ ∩ X₁ →L[𝕜] (X₀, X₁)_{θ, q; J}`. -/
 def ofInter : C.inter →L[𝕜] C.JMethodSpace θ q :=
@@ -657,8 +697,10 @@ def ofInter : C.inter →L[𝕜] C.JMethodSpace θ q :=
       map_smul' c x := by ext; simp }
     1 fun x ↦ by simpa only [LinearMap.coe_mk, AddHom.coe_mk, one_mul] using
       norm_mk_fstToSum_interFst_le x
+
 @[simp, grind =] theorem toSumₗ_ofInter (x : C.inter) :
     toSumₗ (ofInter C θ q x) = C.fstToSum (C.interFst x) := (rfl)
+
 /-- `‖ofInter C θ q x‖ ≤ ‖x‖`. -/
 theorem norm_ofInter_le (x : C.inter) : ‖ofInter C θ q x‖ ≤ ‖x‖ := norm_mk_fstToSum_interFst_le x
 
@@ -679,22 +721,28 @@ private def ofKMethod : C.KMethodSpace θ q →L[𝕜] C.JMethodSpace θ q :=
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
           (mem_kMethod_iff.1 (KMethodSpace.toSumₗ_mem u)).ne)
         (jMethodENorm_le_mul_kMethodENorm (theta_mem_Ioo (θ := θ)) (q_ne_zero (q := q)) _)
+
 /-- **Peetre's equivalence theorem (topological linear isomorphism).** For `θ ∈ (0, 1)` and
 `q ∈ [1, ∞]`, `(X₀, X₁)_{θ, q; J} ≃L[𝕜] (X₀, X₁)_{θ, q}` commuting with `toSum`. -/
 def equivKMethodSpace : C.JMethodSpace θ q ≃L[𝕜] C.KMethodSpace θ q :=
   ContinuousLinearEquiv.equivOfInverse toKMethod ofKMethod (fun u ↦ by ext; simp [ofKMethod])
     (fun u ↦ by ext; simp [ofKMethod])
+
 @[simp, grind =] theorem equivKMethodSpace_apply (u : C.JMethodSpace θ q) :
     equivKMethodSpace u = toKMethod u := (rfl)
+
 /-- `equivKMethodSpace` commutes with `toSum`. -/
 theorem toSum_equivKMethodSpace (u : C.JMethodSpace θ q) :
     KMethodSpace.toSum (equivKMethodSpace u) = toSum u := by simp [equivKMethodSpace]
+
 @[simp, grind =] theorem toSumₗ_equivKMethodSpace_symm (u : C.KMethodSpace θ q) :
     toSumₗ (equivKMethodSpace.symm u) = KMethodSpace.toSumₗ u := by
   simp [equivKMethodSpace, ofKMethod]
+
 /-- `equivKMethodSpace.symm` commutes with `toSum`. -/
 theorem toSum_equivKMethodSpace_symm (u : C.KMethodSpace θ q) :
     toSum (equivKMethodSpace.symm u) = KMethodSpace.toSum u := by simp
+
 /-- When `X₀` and `X₁` are Banach spaces, `(X₀, X₁)_{θ, q; J}` is a Banach space. -/
 instance instCompleteSpace [CompleteSpace X₀] [CompleteSpace X₁] :
     CompleteSpace (C.JMethodSpace θ q) := by
@@ -714,6 +762,7 @@ private theorem aestronglyMeasurable_rpow_neg_mul_min_exp (θ : ℝ) :
     AEStronglyMeasurable (fun t : ℝ ↦ t ^ (-θ) * min 1 t) (volume.map Real.exp) :=
   map_volume_exp ▸ ((continuousOn_id.rpow_const fun _ ht ↦ Or.inl (ne_of_gt ht)).mul
     (continuous_const.min continuous_id).continuousOn).aestronglyMeasurable_multHaar
+
 /-- Whenever `θ ∉ (0, 1)` and `0 < q < ∞`, `kMethodConst θ q = ∞`. -/
 theorem kMethodConst_eq_top_of_notMem_Ioo {θ : ℝ} (hθ : θ ∉ Ioo 0 1) {q : ℝ≥0∞}
     (hq0 : q ≠ 0) (hq : q ≠ ∞) : kMethodConst θ q = ∞ := by
@@ -740,6 +789,7 @@ theorem kMethodConst_eq_top_of_notMem_Ioo {θ : ℝ} (hθ : θ ∉ Ioo 0 1) {q :
       (setLIntegral_le_lintegral _ _))), one_div_pos.2 hr⟩
   rw [Function.comp_apply, Real.eNorm_of_nonneg (zero_le_one.trans (hS1 s hs)),
     ENNReal.one_le_ofReal]; exact hS1 s hs
+
 /-- Whenever `θ ∉ [0, 1]`, `kMethodConst θ ∞ = ∞`. -/
 theorem kMethodConst_top_eq_top_of_notMem_Icc {θ : ℝ} (hθ : θ ∉ Icc 0 1) :
     kMethodConst θ ∞ = ∞ := by
@@ -781,16 +831,19 @@ private theorem kMethod_refl_eq_bot_of_const_eq_top {𝕜 X : Type*} [NormedFiel
   have hne : ‖u‖ₑ ≠ 0 := fun h0 ↦
     hu0 (norm_eq_zero.1 (by rw [← toReal_eNorm, h0, ENNReal.toReal_zero]))
   rw [ENNReal.top_mul hne] at hu; exact lt_irrefl _ hu
+
 /-- For `0 < q < ∞` and `θ ∉ (0, 1)`, `(X, X)_{θ, q} = ⊥`. -/
 theorem kMethod_refl_eq_bot_of_notMem_Ioo {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] {θ : ℝ} (hθ : θ ∉ Ioo 0 1) {q : ℝ≥0∞} (hq0 : q ≠ 0) (hq : q ≠ ∞) :
     (refl 𝕜 X).kMethod θ q = ⊥ :=
   kMethod_refl_eq_bot_of_const_eq_top (kMethodConst_eq_top_of_notMem_Ioo hθ hq0 hq)
+
 /-- For `θ ∉ [0, 1]`, `(X, X)_{θ, ∞} = ⊥`. -/
 theorem kMethod_refl_top_eq_bot_of_notMem_Icc {𝕜 X : Type*} [NormedField 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {θ : ℝ} (hθ : θ ∉ Icc 0 1) :
     (refl 𝕜 X).kMethod θ ∞ = ⊥ :=
   kMethod_refl_eq_bot_of_const_eq_top (kMethodConst_top_eq_top_of_notMem_Icc hθ)
+
 /-- On a nontrivial normed space `X` with `0 < q < ∞`, `(X, X)_{θ, q} = ⊥ ↔ θ ∉ (0, 1)`. -/
 theorem kMethod_refl_eq_bot_iff {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] [Nontrivial X] {θ : ℝ} {q : ℝ≥0∞} (hq0 : q ≠ 0) (hq : q ≠ ∞) :
@@ -801,6 +854,7 @@ theorem kMethod_refl_eq_bot_iff {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCo
     rw [kMethod_refl_eq_top hθ]; exact Submodule.mem_top
   rw [hbot, Submodule.mem_bot] at hmem
   exact hx ((refl 𝕜 X).fstToSum_injective (hmem.trans (map_zero _).symm))
+
 /-- On a nontrivial normed space `X` with `0 < q < ∞`, `(X, X)_{θ, q} = ⊤ ↔ θ ∈ (0, 1)`. -/
 theorem kMethod_refl_eq_top_iff {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] [Nontrivial X] {θ : ℝ} {q : ℝ≥0∞} (hq0 : q ≠ 0) (hq : q ≠ ∞) :
@@ -810,10 +864,12 @@ theorem kMethod_refl_eq_top_iff {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCo
   have hbot : (refl 𝕜 X).fstToSum x ∈ (⊥ : Submodule 𝕜 (refl 𝕜 X).SumSpace) := by
     rw [← kMethod_refl_eq_bot_of_notMem_Ioo hθ hq0 hq, htop]; exact Submodule.mem_top
   exact hx ((refl 𝕜 X).fstToSum_injective ((Submodule.mem_bot _).1 hbot |>.trans (map_zero _).symm))
+
 /-- For `θ ∈ (0, 1)` and `1 ≤ q`, `(X, X)_{θ, q; J} = ⊤`. -/
 theorem jMethod_refl_eq_top {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     {θ : ℝ} (hθ : θ ∈ Ioo 0 1) {q : ℝ≥0∞} (hq : 1 ≤ q) : (refl 𝕜 X).jMethod θ q = ⊤ := by
   rw [jMethod_eq_kMethod hθ hq, kMethod_refl_eq_top hθ]
+
 /-- Nontriviality of `(X, X)_{θ, q; J}` for `[Nontrivial X]`, `θ ∈ (0, 1)`, and `1 ≤ q`. -/
 instance instNontrivialReflJMethodSpace {𝕜 X : Type*} [NormedField 𝕜] [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] [Nontrivial X] {θ : ℝ} {q : ℝ≥0∞} [hq : Fact (1 ≤ q)] [hθ0 : Fact (0 < θ)]
@@ -823,6 +879,7 @@ instance instNontrivialReflJMethodSpace {𝕜 X : Type*} [NormedField 𝕜] [Nor
     rw [jMethod_refl_eq_top ⟨hθ0.out, hθ1.out⟩ hq.out]; exact Submodule.mem_top
   exact ⟨⟨JMethodSpace.mk _ hmem, 0, fun h ↦
     hx ((refl 𝕜 X).fstToSum_injective ((congr_arg JMethodSpace.toSumₗ h).trans (map_zero _).symm))⟩⟩
+
 /-- Non-vacuity witness on `(ℝ, ℝ)`: exhibits `u ≠ 0` with both `IsJRep` and `¬ IsJRep` sequences,
 lying in `jMethod (1 / 2) 1` while `u ∉ kMethod 0 1`. -/
 theorem exists_nontrivial_jMethod_witness :

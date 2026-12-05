@@ -553,6 +553,7 @@ end LinearRepairMatrix
 section ConcreteWitnesses
 
 private local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 private local instance instFactPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 /-- Over $\mathbb{F}_9 / \mathbb{F}_3$ (`GaloisField 3 2` over `ZMod 3`), the subspace polynomial of

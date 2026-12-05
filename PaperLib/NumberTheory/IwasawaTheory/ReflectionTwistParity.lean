@@ -93,6 +93,7 @@ theorem neg_one_ne_one_units {l : ℕ} (hl : 3 ≤ l) : (-1 : (ZMod l)ˣ) ≠ 1 
       _ = 0 := neg_add_cancel 1
   have hle : l ≤ 2 := Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 l).mp htwo)
   omega
+
 /-- Hensel congruence for `l`-powerth powers modulo `l ^ (j + 1)`. -/
 private theorem hensel_pow_dvd {l : ℕ} (hl : 1 ≤ l) {a b : ℤ} (hab : (l : ℤ) ∣ a - b) :
     ∀ j : ℕ, ((l : ℤ) ^ (j + 1)) ∣ a ^ (l ^ j) - b ^ (l ^ j)
@@ -129,6 +130,7 @@ private theorem hensel_pow_dvd {l : ℕ} (hl : 1 ≤ l) {a b : ℤ} (hab : (l : 
       refine ⟨r * q, ?_⟩
       rw [pow_succ ((l : ℤ)) (j + 1)]
       ring
+
 /-- Independence of integer representative for the `l ^ (k - 1)`-th power in `ZMod (l ^ k)`. -/
 private theorem teich_int_congr {l k : ℕ} (hl : 1 ≤ l) (hk : 1 ≤ k) (u : (ZMod l)ˣ) (a : ℤ) (ha :
     (a : ZMod l) = u.val) : (a : ZMod (l ^ k)) ^ (l ^ (k - 1)) = (u.val.val : ZMod (l ^ k)) ^ (l ^
@@ -146,6 +148,7 @@ private theorem teich_int_congr {l k : ℕ} (hl : 1 ≤ l) (hk : 1 ≤ k) (u : (
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ (l ^ k)).mpr hdvd_lk
   rw [Int.cast_sub, Int.cast_pow, Int.cast_pow, Int.cast_natCast] at hmod
   exact sub_eq_zero.mp hmod
+
 /-- Multiplicativity of the `l ^ (k - 1)`-th power lift on `(ZMod l)ˣ`. -/
 private theorem teich_pow_mul {l k : ℕ} (hl : 1 ≤ l) (hk : 1 ≤ k) (u v : (ZMod l)ˣ) : (((u *
     v).val.val : ZMod (l ^ k)) ^ (l ^ (k - 1))) = ((u.val.val : ZMod (l ^ k)) ^ (l ^ (k - 1))) *
@@ -156,11 +159,13 @@ private theorem teich_pow_mul {l k : ℕ} (hl : 1 ≤ l) (hk : 1 ≤ k) (u v : (
     simp only [a, Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val, Units.val_mul]
   rw [← teich_int_congr hl hk (u * v) a ha]
   simp only [a, Int.cast_mul, Int.cast_natCast, mul_pow]
+
 /-- Identity preservation of the `l ^ (k - 1)`-th power lift on `(ZMod l)ˣ`. -/
 private theorem teich_pow_one {l k : ℕ} (hl : 1 ≤ l) (hk : 1 ≤ k) : (((1 : (ZMod l)ˣ).val.val :
     ZMod (l ^ k)) ^ (l ^ (k - 1))) = 1 := by
   rw [← teich_int_congr hl hk 1 1 (by simp)]
   simp
+
 /-- Canonical Hensel–Teichmüller multiplicative character lifting `(ZMod l)ˣ` into `(ZMod (l ^
 k))ˣ` for any prime `l` and level `k ≥ 1`. -/
 def teichLift (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) : (ZMod l)ˣ →* (ZMod (l ^ k))ˣ :=
@@ -177,19 +182,23 @@ def teichLift (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) : (ZMod l)ˣ →* (ZMod 
     map_one' := by exact Units.ext (teich_pow_one (Fact.out : l.Prime).one_lt.le hk)
     map_mul' := fun u v => by
       exact Units.ext (teich_pow_mul (Fact.out : l.Prime).one_lt.le hk u v) }
+
 /-- Underlying `ZMod (l ^ k)` value of `teichLift l k hk u`. -/
 @[scoped simp] theorem teichLift_val_def (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) (u : (ZMod l)ˣ) :
     (teichLift l k hk u).val = (u.val.val : ZMod (l ^ k)) ^ (l ^ (k - 1)) := rfl
+
 /-- Iterating the Frobenius `l`-th power on `ZMod l` fixes every element. -/
 private theorem zmod_pow_prime_pow (l : ℕ) [Fact l.Prime] (x : ZMod l) :
     ∀ j : ℕ, x ^ (l ^ j) = x
   | 0 => by simp
   | j + 1 => by rw [pow_succ, pow_mul, zmod_pow_prime_pow l x j, ZMod.pow_card]
+
 /-- Reducing `teichLift l k hk u` modulo `l` via `ZMod.castHom` recovers `u.val : ZMod l`. -/
 theorem teichLift_cast_mod (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) (u : (ZMod l)ˣ) : ZMod.castHom
     (dvd_pow_self l (Nat.ne_of_gt hk)) (ZMod l) (teichLift l k hk u).val = u.val := by
   rw [teichLift_val_def, map_pow, map_natCast, ZMod.natCast_zmod_val]
   exact zmod_pow_prime_pow l u.val (k - 1)
+
 /-- The Hensel–Teichmüller homomorphism `teichLift l k hk` is injective for every `k ≥ 1`. -/
 theorem teichLift_injective (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) : Function.Injective (teichLift
     l k hk) := by
@@ -198,6 +207,7 @@ theorem teichLift_injective (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) : Function
   have hmod := congrArg (ZMod.castHom (dvd_pow_self l (Nat.ne_of_gt hk)) (ZMod l))
     (congrArg Units.val huv)
   rwa [teichLift_cast_mod, teichLift_cast_mod] at hmod
+
 /-- Every value in the image of `teichLift l k hk` has multiplicative exponent dividing `l - 1`. -/
 theorem teichLift_pow_pred (l k : ℕ) [Fact l.Prime] (hl : 2 ≤ l) (hk : 1 ≤ k) (u : (ZMod l)ˣ) :
     (teichLift l k hk u) ^ (l - 1) = 1 := by
@@ -222,6 +232,7 @@ theorem teichLift_pow_pred (l k : ℕ) [Fact l.Prime] (hl : 2 ≤ l) (hk : 1 ≤
           rw [← pow_mul, mul_comm, pow_mul]
     _ = ((a ^ (l ^ (k - 1)) : ℤ) : ZMod (l ^ k)) := by simp [a]
     _ = 1 := sub_eq_zero.mp hmod_lk
+
 /-- For every odd prime `l ≥ 3` and `k ≥ 1`, `teichLift l k hk` maps `-1` to `-1`. -/
 theorem teichLift_neg_one (l k : ℕ) [Fact l.Prime] (hl : 3 ≤ l) (hk : 1 ≤ k) : teichLift l k hk
     (-1) = -1 := by
@@ -229,11 +240,14 @@ theorem teichLift_neg_one (l k : ℕ) [Fact l.Prime] (hl : 3 ≤ l) (hk : 1 ≤ 
   rw [teichLift_val_def, ← teich_int_congr (by omega) hk (-1) (-1) (by simp)]
   have hl_odd : Odd l := (Fact.out : l.Prime).eq_two_or_odd'.resolve_left (by omega)
   rw [Int.cast_neg, Int.cast_one, (Odd.pow hl_odd).neg_one_pow, Units.val_neg, Units.val_one]
+
 /-- Integer Kummer–Spiegelung dual exponent `i ↦ 1 - i`. -/
 def spiegelDual (i : ℤ) : ℤ := 1 - i
+
 /-- `spiegelDual` is an involution on `ℤ`. -/
 @[scoped simp]
 theorem spiegelDual_involutive (i : ℤ) : spiegelDual (spiegelDual i) = i := by simp [spiegelDual]
+
 /-- Kummer–Spiegelung duality reverses integer parity: `i` is even iff `spiegelDual i` is odd. -/
 theorem spiegelDual_even_iff_odd (i : ℤ) : Even i ↔ Odd (spiegelDual i) := by
   refine ⟨fun ⟨m, hm⟩ => ⟨-m, ?_⟩, fun ⟨m, hm⟩ => ⟨-m, ?_⟩⟩
@@ -242,10 +256,12 @@ theorem spiegelDual_even_iff_odd (i : ℤ) : Even i ↔ Odd (spiegelDual i) := b
   · have hi : i = 1 - spiegelDual i := by simp [spiegelDual]
     rw [hi, hm]
     ring
+
 /-- Complementary powers `u ^ i` and `u ^ spiegelDual i` multiply to `u` in a commutative group. -/
 theorem spiegelDual_zpow_mul {G : Type*} [CommGroup G] (u : G) (i : ℤ) : u ^ i * u ^ spiegelDual i
     = u := by
   rw [spiegelDual, ← zpow_add, add_sub_cancel, zpow_one]
+
 /-- If `u : Rˣ` satisfies `u.val = -1`, then every even power `u ^ (2 * m)` has value `1`. -/
 theorem neg_one_zpow_even_weight {R : Type*} [CommRing R] (u : Rˣ) (hu : u.val = -1) (m : ℤ) : (u
     ^ (2 * m)).val = 1 := by
@@ -253,6 +269,7 @@ theorem neg_one_zpow_even_weight {R : Type*} [CommRing R] (u : Rˣ) (hu : u.val 
     rw [zpow_two, Units.val_mul, hu, Units.val_one]
     ring)
   rw [zpow_mul, hsq, one_zpow, Units.val_one]
+
 /-- If `u : Rˣ` satisfies `u.val = -1`, then `u ^ spiegelDual (2 * m)` has value `-1`. -/
 theorem neg_one_zpow_spiegelDual {R : Type*} [CommRing R] (u : Rˣ) (hu : u.val = -1) (m : ℤ) : (u
     ^ spiegelDual (2 * m)).val = -1 := by
@@ -260,6 +277,7 @@ theorem neg_one_zpow_spiegelDual {R : Type*} [CommRing R] (u : Rˣ) (hu : u.val 
   have hev : u ^ (2 * m) = 1 := Units.ext (neg_one_zpow_even_weight u hu m)
   rw [hev, one_mul] at hprod
   rw [hprod, hu]
+
 /-- Kummer–Spiegelung parity split of `teichLift l k hk (-1)` for odd primes `l ≥ 3`. -/
 theorem teichLift_spiegel_parity (l k : ℕ) [Fact l.Prime] (hl : 3 ≤ l) (hk : 1 ≤ k) (m : ℤ) :
     ((teichLift l k hk (-1)) ^ (2 * m)).val = 1 ∧ ((teichLift l k hk (-1)) ^ spiegelDual (2 *
@@ -282,6 +300,7 @@ private theorem isUnit_of_castMod_ne_zero {l k : ℕ} [Fact l.Prime] (hk : 1 ≤
   have hndvd : ¬ (l ∣ z.val) := fun hd => hn_mod ((ZMod.natCast_eq_zero_iff z.val l).mpr hd)
   refine ⟨ZMod.unitOfCoprime z.val (((hp.coprime_iff_not_dvd.mpr hndvd).symm).pow_right k), ?_⟩
   rw [ZMod.coe_unitOfCoprime, ZMod.natCast_zmod_val]
+
 /-- Canonical unit in `(ZMod (l ^ k))ˣ` representing `(l - 1 : ℕ)` for `l ≥ 2` and `k ≥ 1`. -/
 def ordModUnit (l k : ℕ) (hl : 2 ≤ l) (hk : 1 ≤ k) : (ZMod (l ^ k))ˣ :=
   let _ := hk
@@ -291,11 +310,13 @@ def ordModUnit (l k : ℕ) (hl : 2 ≤ l) (hk : 1 ≤ k) : (ZMod (l ^ k))ˣ :=
       rw [hm, Nat.add_sub_cancel, Nat.coprime_self_add_right]
       exact Nat.coprime_one_right m
     exact hcop.pow_right k)
+
 /-- Underlying value of `ordModUnit l k hl hk` in `ZMod (l ^ k)`. -/
 @[scoped simp] theorem ordModUnit_val (l k : ℕ) (hl : 2 ≤ l) (hk : 1 ≤ k) : (ordModUnit l k hl
     hk).val = ((l - 1 : ℕ) : ZMod (l ^ k)) := by
   unfold ordModUnit
   exact ZMod.coe_unitOfCoprime _ _
+
 /-- Canonical unit in `(ZMod (l ^ k))ˣ` representing `2` for any odd prime `l ≥ 3` and `k ≥ 1`. -/
 def twoModUnit (l k : ℕ) [Fact l.Prime] (hl : 3 ≤ l) (hk : 1 ≤ k) : (ZMod (l ^ k))ˣ :=
   let _ := hk
@@ -304,6 +325,7 @@ def twoModUnit (l k : ℕ) [Fact l.Prime] (hl : 3 ≤ l) (hk : 1 ≤ k) : (ZMod 
       have hle : l ≤ 2 := Nat.le_of_dvd (by decide) hd
       omega
     exact (((Fact.out : l.Prime).coprime_iff_not_dvd.mpr hndvd).symm).pow_right k)
+
 /-- Underlying value of `twoModUnit l k hl hk` in `ZMod (l ^ k)`. -/
 @[scoped simp] theorem twoModUnit_val (l k : ℕ) [Fact l.Prime] (hl : 3 ≤ l) (hk : 1 ≤ k) :
     (twoModUnit l k hl hk).val = 2 := by
@@ -316,6 +338,7 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Predicate expressing that an `R`-linear endomorphism `J : A →ₗ[R] A` is an involution. -/
 def IsInvolutionEndo (J : A →ₗ[R] A) : Prop := J ∘ₗ J = LinearMap.id
+
 /-- Evaluating `ρ (-1)` for any `(ZMod l)ˣ`-representation yields an `R`-linear involution. -/
 theorem isInvolutionEndo_neg_one {l : ℕ} (ρ : (ZMod l)ˣ →* (A →ₗ[R] A)) : IsInvolutionEndo (ρ
     (-1)) := by
@@ -324,6 +347,7 @@ theorem isInvolutionEndo_neg_one {l : ℕ} (ρ : (ZMod l)ˣ →* (A →ₗ[R] A)
   change (ρ (-1) * ρ (-1)) x = x
   rw [← map_mul, ← sq, neg_one_sq_units, map_one]
   rfl
+
 /-- Plus-space linear projector `x ↦ u2⁻¹ • (x + J x)` associated to `J` and `u2 : Rˣ`. -/
 def plusProj (J : A →ₗ[R] A) (u2 : Rˣ) : A →ₗ[R] A where
   toFun x := u2.inv • (x + J x)
@@ -332,6 +356,7 @@ def plusProj (J : A →ₗ[R] A) (u2 : Rˣ) : A →ₗ[R] A where
     congr 1
     abel
   map_smul' r x := by simp only [map_smul, RingHom.id_apply, ← smul_add, smul_comm u2.inv r]
+
 /-- Minus-space linear projector `x ↦ u2⁻¹ • (x - J x)` associated to `J` and `u2 : Rˣ`. -/
 def minusProj (J : A →ₗ[R] A) (u2 : Rˣ) : A →ₗ[R] A where
   toFun x := u2.inv • (x - J x)
@@ -340,22 +365,29 @@ def minusProj (J : A →ₗ[R] A) (u2 : Rˣ) : A →ₗ[R] A where
     congr 1
     abel
   map_smul' r x := by simp only [map_smul, RingHom.id_apply, ← smul_sub, smul_comm u2.inv r]
+
 /-- Pointwise formula for `plusProj`. -/
 @[scoped simp] theorem plusProj_apply (J : A →ₗ[R] A) (u2 : Rˣ) (x : A) : plusProj J u2 x = u2.inv
     • (x + J x) := rfl
+
 /-- Pointwise formula for `minusProj`. -/
 @[scoped simp] theorem minusProj_apply (J : A →ₗ[R] A) (u2 : Rˣ) (x : A) : minusProj J u2 x =
     u2.inv • (x - J x) := rfl
+
 /-- The `+1`-eigenspace submodule `{ x : A | J x = x }` cut out as `ker (J - id)`. -/
 def plusSub (J : A →ₗ[R] A) : Submodule R A := LinearMap.ker (J - LinearMap.id)
+
 /-- The `-1`-eigenspace submodule `{ x : A | J x = -x }` cut out as `ker (J + id)`. -/
 def minusSub (J : A →ₗ[R] A) : Submodule R A := LinearMap.ker (J + LinearMap.id)
+
 /-- Membership in `plusSub J` holds if and only if `J x = x`. -/
 @[scoped simp] theorem mem_plusSub_iff (J : A →ₗ[R] A) (x : A) : x ∈ plusSub J ↔ J x = x := by
   simp [plusSub, sub_eq_zero]
+
 /-- Membership in `minusSub J` holds if and only if `J x = -x`. -/
 @[scoped simp] theorem mem_minusSub_iff (J : A →ₗ[R] A) (x : A) : x ∈ minusSub J ↔ J x = -x := by
   simp [minusSub, add_eq_zero_iff_eq_neg]
+
 /-- When `u2.val = 2`, `plusProj J u2` and `minusProj J u2` sum to `LinearMap.id`. -/
 theorem plusProj_add_minusProj (J : A →ₗ[R] A) (u2 : Rˣ) (hu2 : u2.val = 2) : plusProj J u2 +
     minusProj J u2 = LinearMap.id := by
@@ -365,9 +397,11 @@ theorem plusProj_add_minusProj (J : A →ₗ[R] A) (u2 : Rˣ) (hu2 : u2.val = 2)
     rw [two_smul]
     abel
   rw [hsum, ← hu2, smul_smul, u2.inv_val, one_smul]
+
 /-- Pointwise involution evaluation helper `J (J x) = x`. -/
 private theorem involution_apply_apply {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (x : A) : J (J x)
     = x := by simpa using LinearMap.congr_fun hJ x
+
 /-- Idempotency of `plusProj J u2` for any involution `J` and invertible `2`. -/
 theorem plusProj_idem {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) (hu2 : u2.val = 2) :
     plusProj J u2 ∘ₗ plusProj J u2 = plusProj J u2 := by
@@ -378,6 +412,7 @@ theorem plusProj_idem {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) (
     abel
   have hu_inv : u2.inv * u2.inv * u2.val = u2.inv := by rw [mul_assoc, u2.inv_val, mul_one]
   rw [← smul_add, htwice, ← hu2, smul_smul, smul_smul, hu_inv]
+
 /-- Idempotency of `minusProj J u2` for any involution `J` and invertible `2`. -/
 theorem minusProj_idem {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) (hu2 : u2.val = 2) :
     minusProj J u2 ∘ₗ minusProj J u2 = minusProj J u2 := by
@@ -388,6 +423,7 @@ theorem minusProj_idem {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) 
     abel
   have hu_inv : u2.inv * u2.inv * u2.val = u2.inv := by rw [mul_assoc, u2.inv_val, mul_one]
   rw [← smul_sub, htwice, ← hu2, smul_smul, smul_smul, hu_inv]
+
 /-- Orthogonality `plusProj ∘ₗ minusProj = 0` for any involution `J`. -/
 theorem plusProj_comp_minusProj {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) : plusProj J
     u2 ∘ₗ minusProj J u2 = 0 := by
@@ -396,6 +432,7 @@ theorem plusProj_comp_minusProj {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u
     involution_apply_apply hJ, ← smul_add]
   have hcancel : (x - J x) + (J x - x) = 0 := by abel
   rw [hcancel, smul_zero, smul_zero, LinearMap.zero_apply]
+
 /-- The image of `plusProj J u2` equals the `+1`-eigenspace `plusSub J`. -/
 theorem range_plusProj_eq_plusSub {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) (hu2 :
     u2.val = 2) : LinearMap.range (plusProj J u2) = plusSub J := by
@@ -404,6 +441,7 @@ theorem range_plusProj_eq_plusSub {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) 
     rw [mem_plusSub_iff, plusProj_apply, map_smul, map_add, involution_apply_apply hJ, add_comm]
   · rw [mem_plusSub_iff] at hx
     exact ⟨x, by rw [plusProj_apply, hx, ← two_smul R x, ← hu2, smul_smul, u2.inv_val, one_smul]⟩
+
 /-- The image of `minusProj J u2` equals the `-1`-eigenspace `minusSub J`. -/
 theorem range_minusProj_eq_minusSub {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) (hu2 :
     u2.val = 2) : LinearMap.range (minusProj J u2) = minusSub J := by
@@ -416,6 +454,7 @@ theorem range_minusProj_eq_minusSub {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J
       rw [two_smul]
       abel
     exact ⟨x, by rw [minusProj_apply, hx, hsub, ← hu2, smul_smul, u2.inv_val, one_smul]⟩
+
 /-- Whenever `J` is an involution and `2` is invertible in `R`, `plusSub J` and `minusSub J` are
 complementary submodules (`IsCompl (plusSub J) (minusSub J)`). -/
 theorem isCompl_plusSub_minusSub {J : A →ₗ[R] A} (hJ : IsInvolutionEndo J) (u2 : Rˣ) (hu2 : u2.val
@@ -454,6 +493,7 @@ def eigenSub {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
        map_smul' := fun r x => by
          dsimp only [RingHom.id_apply]
          rw [map_smul, smul_sub, smul_comm ((ω g) ^ j).val r] } : A →ₗ[R] A)
+
 /-- Membership in `eigenSub ρ ω j` holds iff every `g : (ZMod l)ˣ` acts by `((ω g) ^ j).val`. -/
 @[scoped simp]
 theorem mem_eigenSub_iff {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A] (ρ :
@@ -461,10 +501,12 @@ theorem mem_eigenSub_iff {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [
     (ZMod l)ˣ, ρ g x = ((ω g) ^ j).val • x := by
   simp only [eigenSub, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.coe_mk, AddHom.coe_mk,
     sub_eq_zero]
+
 /-- Predicate asserting that the entire module `A` transforms purely by the `j`-th power of `ω`. -/
 def HasEigenWeight {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
     (ρ : (ZMod l)ˣ →* (A →ₗ[R] A)) (ω : (ZMod l)ˣ →* Rˣ) (j : ℤ) : Prop :=
   ∀ (g : (ZMod l)ˣ) (x : A), ρ g x = ((ω g) ^ j).val • x
+
 /-- `eigenSub ρ ω j` equals `⊤` if and only if `HasEigenWeight ρ ω j` holds on `A`. -/
 theorem eigenSub_eq_top_iff {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A] (ρ :
     (ZMod l)ˣ →* (A →ₗ[R] A)) (ω : (ZMod l)ˣ →* Rˣ) (j : ℤ) : eigenSub ρ ω j = ⊤ ↔ HasEigenWeight
@@ -472,10 +514,12 @@ theorem eigenSub_eq_top_iff {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A
   rw [Submodule.eq_top_iff']
   exact ⟨fun h g x => (mem_eigenSub_iff ρ ω j x).mp (h x) g,
     fun h x => (mem_eigenSub_iff ρ ω j x).mpr fun g => h g x⟩
+
 /-- Group-ring `(ZMod l)ˣ`-isotypic projector `u_ord⁻¹ • ∑ g : (ZMod l)ˣ, (ω g) ^ (-j) • ρ g`. -/
 def isotypicEndo {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A] [NeZero l]
     (ρ : (ZMod l)ˣ →* (A →ₗ[R] A)) (ω : (ZMod l)ˣ →* Rˣ) (u_ord : Rˣ) (j : ℤ) : A →ₗ[R] A :=
   u_ord.inv • ∑ g : (ZMod l)ˣ, ((ω g) ^ (-j)).val • ρ g
+
 /-- `(ZMod l)ˣ`-equivariance of `isotypicEndo`. -/
 theorem isotypicEndo_equivariant {l : ℕ} {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
     [NeZero l] (ρ : (ZMod l)ˣ →* (A →ₗ[R] A)) (ω : (ZMod l)ˣ →* Rˣ) (u_ord : Rˣ) (j : ℤ) (h :
@@ -500,10 +544,12 @@ theorem isotypicEndo_equivariant {l : ℕ} {R A : Type*} [CommRing R] [AddCommGr
       = (((ω h) ^ j * (ω h) ^ (-j)) * (ω g) ^ (-j)).val := by
           rw [← Units.val_mul, map_mul, mul_zpow, mul_assoc]
     _ = ((ω g) ^ (-j)).val := by rw [← zpow_add, add_neg_cancel, zpow_zero, one_mul]
+
 /-- Cardinality of `(ZMod l)ˣ` for any prime `l` equals `l - 1`. -/
 private theorem card_units_zmod_prime (l : ℕ) [Fact l.Prime] : Fintype.card (ZMod l)ˣ = l - 1 :=
     by
   rw [ZMod.card_units_eq_totient l, Nat.totient_prime (Fact.out : l.Prime)]
+
 /-- Existence of a unit `γ : (ZMod l)ˣ` with `γ ^ d ≠ 1` whenever `¬ ((l - 1 : ℤ) ∣ d)`. -/
 private theorem exists_unit_zpow_ne_one {l : ℕ} [Fact l.Prime] {d : ℤ} (hd : ¬ (((l - 1 : ℕ) : ℤ)
     ∣ d)) : ∃ γ : (ZMod l)ˣ, γ ^ d ≠ 1 := by
@@ -512,6 +558,7 @@ private theorem exists_unit_zpow_ne_one {l : ℕ} [Fact l.Prime] {d : ℤ} (hd :
   have hord_dvd : ((orderOf γ : ℕ) : ℤ) ∣ d := orderOf_dvd_iff_zpow_eq_one.mpr hpow
   rwa [orderOf_eq_card_of_forall_mem_zpowers hγ, Nat.card_eq_fintype_card,
     card_units_zmod_prime l] at hord_dvd
+
 /-- Reduction of integer powers of `teichLift l k hk g` modulo `l`. -/
 private theorem teichLift_zpow_cast_mod (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k) (g : (ZMod l)ˣ) (d :
     ℤ) : ZMod.castHom (dvd_pow_self l (Nat.ne_of_gt hk)) (ZMod l) (((teichLift l k hk g) ^ d).val)
@@ -520,6 +567,7 @@ private theorem teichLift_zpow_cast_mod (l k : ℕ) [Fact l.Prime] (hk : 1 ≤ k
     Units.map (ZMod.castHom (dvd_pow_self l (Nat.ne_of_gt hk)) (ZMod l)).toMonoidHom
   have hbase : πu (teichLift l k hk g) = g := Units.ext (teichLift_cast_mod l k hk g)
   exact congrArg Units.val (by rw [map_zpow πu, hbase] : πu ((teichLift l k hk g) ^ d) = g ^ d)
+
 /-- Divisible character sum for `teichLift`: whenever `(l - 1 : ℤ) ∣ d`, summing `(teichLift l k
 hk g) ^ d` over `g : (ZMod l)ˣ` yields `(l - 1 : ZMod (l ^ k))`. -/
 theorem teichLift_char_sum_dvd (l k : ℕ) [Fact l.Prime] (hl : 2 ≤ l) (hk : 1 ≤ k) {d : ℤ} (hd :
@@ -531,6 +579,7 @@ theorem teichLift_char_sum_dvd (l k : ℕ) [Fact l.Prime] (hl : 2 ≤ l) (hk : 1
     rw [zpow_mul, zpow_natCast, teichLift_pow_pred l k hl hk g, one_zpow, Units.val_one]
   simp only [hterm, Finset.sum_const, Finset.card_univ, card_units_zmod_prime l, nsmul_eq_mul,
     mul_one]
+
 /-- Orthogonal character sum for `teichLift`: whenever `¬ ((l - 1 : ℤ) ∣ d)`, summing `(teichLift
 l k hk g) ^ d` over `g : (ZMod l)ˣ` vanishes in `ZMod (l ^ k)`. -/
 theorem teichLift_char_sum_eq_zero (l k : ℕ) [Fact l.Prime] (hl : 2 ≤ l) (hk : 1 ≤ k) {d : ℤ} (hd
@@ -597,6 +646,7 @@ private theorem isotypicEndo_comp_sum (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod 
             ring
   simp_rw [hterm, ← Finset.smul_sum, smul_smul]
   rw [← Finset.sum_smul, smul_smul]
+
 /-- Idempotency of the `(ZMod l)ˣ`-isotypic projector `isotypicEndo` over `ZMod (l ^ k)`. -/
 theorem isotypicEndo_idem (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* (A →ₗ[ZMod (l ^ k)] A)) (j :
     ℤ) : isotypicEndo ρ (teichLift l k hk) (ordModUnit l k hl hk) j ∘ₗ isotypicEndo ρ (teichLift l
@@ -610,6 +660,7 @@ theorem isotypicEndo_idem (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* (A
     rw [mul_assoc, (ordModUnit l k hl hk).inv_val, mul_one]
   rw [hunit]
   simp [isotypicEndo]
+
 /-- Pairwise orthogonality of `isotypicEndo` projectors when `j₁ ≢ j₂ (mod l - 1)`. -/
 theorem isotypicEndo_orthog (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* (A →ₗ[ZMod (l ^ k)] A))
     {j₁ j₂ : ℤ} (hne : ¬ (((l - 1 : ℕ) : ℤ) ∣ j₁ - j₂)) :
@@ -623,6 +674,7 @@ theorem isotypicEndo_orthog (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* 
       exact dvd_neg.mpr hd)
   rw [LinearMap.comp_apply, LinearMap.zero_apply, isotypicEndo_comp_sum l k hl hk ρ j₁ j₂ x,
     teichLift_char_sum_eq_zero l k hl hk hne_rev, mul_zero, zero_smul]
+
 /-- Dual character sum over `t ∈ Finset.range (l - 1)` for `g ≠ 1`. -/
 private theorem teichLift_dual_sum_ne_one (hl : 2 ≤ l) (hk : 1 ≤ k) {g : (ZMod l)ˣ} (hg : g ≠ 1) :
     (∑ t ∈ Finset.range (l - 1), ((teichLift l k hk g) ^ (-(t : ℤ))).val) = 0 := by
@@ -646,6 +698,7 @@ private theorem teichLift_dual_sum_ne_one (hl : 2 ≤ l) (hk : 1 ≤ k) {g : (ZM
       = ((∑ t ∈ Finset.range (l - 1), r ^ t) * u_r.val) * u_r.inv := by
           rw [mul_assoc, u_r.val_inv, mul_one]
     _ = 0 := by rw [hgeom_u, zero_mul]
+
 /-- Completeness of `(ZMod l)ˣ`-isotypic projectors over `t ∈ Finset.range (l - 1)`. -/
 theorem isotypicEndo_sum_range (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* (A →ₗ[ZMod (l ^ k)] A))
     : (∑ t ∈ Finset.range (l - 1), isotypicEndo ρ (teichLift l k hk) (ordModUnit l k hl hk) (t :
@@ -670,6 +723,7 @@ theorem isotypicEndo_sum_range (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ �
     · intro g hg
       rw [teichLift_dual_sum_ne_one l k hl hk hg, zero_smul]
   rw [hsplit, ← ordModUnit_val l k hl hk, smul_smul, (ordModUnit l k hl hk).inv_val, one_smul]
+
 /-- The image `LinearMap.range` of `isotypicEndo` at weight `j` equals `eigenSub`. -/
 theorem range_isotypicEndo_eq (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* (A →ₗ[ZMod (l ^ k)] A))
     (j : ℤ) : LinearMap.range (isotypicEndo ρ (teichLift l k hk) (ordModUnit l k hl hk) j) =
@@ -689,6 +743,7 @@ theorem range_isotypicEndo_eq (hl : 2 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →
     simp only [hterm, Finset.sum_const, Finset.card_univ, card_units_zmod_prime l]
     rw [← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)), ← ordModUnit_val l k hl hk, smul_smul,
       (ordModUnit l k hl hk).inv_val, one_smul]
+
 /-- For every odd prime `l ≥ 3`, the image of `isotypicEndo` at odd Spiegelung dual weight
 `spiegelDual (2 * m)` is contained in `minusSub (ρ (-1))`. -/
 theorem isotypicEndo_spiegel_minus (hl : 3 ≤ l) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ →* (A →ₗ[ZMod (l ^ k)]
@@ -726,12 +781,15 @@ variable {l : ℕ} {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 def IsSpiegelungEquiv (P : SpiegelungPairing l R M N) : Prop :=
   ∀ (g : (ZMod l)ˣ) (x : M) (y : N),
     P.pair (P.leftAct g x) (P.rightAct g y) = (P.cycChar g).val * P.pair x y
+
 /-- Left nondegeneracy of a `SpiegelungPairing`. -/
 def IsLeftNondegen (P : SpiegelungPairing l R M N) : Prop :=
   ∀ x : M, (∀ y : N, P.pair x y = 0) → x = 0
+
 /-- Perfect Kummer–Spiegelung pairing: equivariant, left-nondegenerate, and dual-surjective. -/
 def IsPerfectSpiegelung (P : SpiegelungPairing l R M N) : Prop :=
   IsSpiegelungEquiv P ∧ IsLeftNondegen P ∧ Function.Surjective P.pair
+
 /-- Kummer–Spiegelung twist orthogonality when `(P.cycChar g₀) ^ (i + j - 1) - 1` is a unit. -/
 theorem spiegelung_eigen_orthog {P : SpiegelungPairing l R M N} (hEq : IsSpiegelungEquiv P)
     {i j : ℤ} {x : M} {y : N} (hx : x ∈ eigenSub P.leftAct P.cycChar i)
@@ -761,6 +819,7 @@ theorem spiegelung_eigen_orthog {P : SpiegelungPairing l R M N} (hEq : IsSpiegel
   have hmul_u : u.val * P.pair x y = 0 := by rw [h_u, sub_mul, one_mul, hshift, sub_self]
   calc P.pair x y = u.inv * (u.val * P.pair x y) := by rw [← mul_assoc, u.inv_val, one_mul]
     _ = 0 := by rw [hmul_u, mul_zero]
+
 /-- Projection invariance: if `M` has pure weight `i`, pairing `x : M` against `y : N` equals
 pairing `x` against its `spiegelDual i`-isotypic projection. -/
 theorem spiegelung_pair_proj_eq [NeZero l] {P : SpiegelungPairing l R M N} (hEq :
@@ -795,22 +854,26 @@ theorem spiegelung_pair_proj_eq [NeZero l] {P : SpiegelungPairing l R M N} (hEq 
       _ = P.pair x y := by rw [hunit_one, Units.val_one, one_mul]
   simp only [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hu_ord, ← mul_assoc,
     u_ord.inv_val, one_mul]
+
 /-- Canonical `R`-linear Kummer–Spiegelung map into `Module.Dual R` of the `(1 - i)`-eigenspace. -/
 def spiegelDualMap (P : SpiegelungPairing l R M N) (i : ℤ) : M →ₗ[R] Module.Dual R (eigenSub
     P.rightAct P.cycChar (spiegelDual i)) where
   toFun x := (P.pair x).comp (eigenSub P.rightAct P.cycChar (spiegelDual i)).subtype
   map_add' _ _ := LinearMap.ext fun _ => by simp [LinearMap.comp_apply]
   map_smul' _ _ := LinearMap.ext fun _ => by simp [LinearMap.comp_apply]
+
 /-- Pointwise evaluation of `spiegelDualMap`. -/
 @[scoped simp] theorem spiegelDualMap_apply (P : SpiegelungPairing l R M N) (i : ℤ) (x : M) (y :
     eigenSub P.rightAct P.cycChar (spiegelDual i)) : spiegelDualMap P i x y = P.pair x y.val :=
     rfl
+
 /-- Under `IsPerfectSpiegelung P`, `P.pair` induces an `R`-linear equivalence `M ≃ₗ[R] Dual R N`. -/
 noncomputable def spiegelDualEquiv (P : SpiegelungPairing l R M N) (hP : IsPerfectSpiegelung P) :
     M ≃ₗ[R] Module.Dual R N :=
   LinearEquiv.ofBijective P.pair ⟨fun x₁ x₂ h_eq => by
     have hsub : P.pair (x₁ - x₂) = 0 := by rw [map_sub, h_eq, sub_self]
     exact sub_eq_zero.mp (hP.2.1 (x₁ - x₂) fun y => LinearMap.congr_fun hsub y), hP.2.2⟩
+
 /-- Pointwise evaluation of `spiegelDualEquiv` coincides with `P.pair`. -/
 @[scoped simp] theorem spiegelDualEquiv_apply (P : SpiegelungPairing l R M N)
     (hP : IsPerfectSpiegelung P) (x : M) (y : N) : spiegelDualEquiv P hP x y = P.pair x y := rfl
@@ -834,6 +897,7 @@ theorem spiegelung_teich_orthog (hl : 2 ≤ l) (hk : 1 ≤ k)
   apply isUnit_of_castMod_ne_zero hk
   rw [map_sub, map_one, teichLift_zpow_cast_mod l k hk γ (i + j - 1), sub_ne_zero]
   exact fun hval => hγ (Units.ext hval)
+
 /-- Kummer–Spiegelung dual embedding: `spiegelDualMap P i` is injective on pure weight `i`. -/
 theorem spiegelDualMap_injective (hl : 2 ≤ l) (hk : 1 ≤ k)
     {P : SpiegelungPairing l (ZMod (l ^ k)) M N} (hEq : IsSpiegelungEquiv P)
@@ -855,6 +919,7 @@ theorem spiegelDualMap_injective (hl : 2 ≤ l) (hk : 1 ≤ k)
     rw [hdiff]
     rfl
   exact heval
+
 /-- Vanishing reflection: if the `spiegelDual i`-eigenspace of `N` is `⊥`, `M` is `Subsingleton`. -/
 theorem subsingleton_of_spiegel_zero (hl : 2 ≤ l) (hk : 1 ≤ k)
     {P : SpiegelungPairing l (ZMod (l ^ k)) M N} (hEq : IsSpiegelungEquiv P)
@@ -867,6 +932,7 @@ theorem subsingleton_of_spiegel_zero (hl : 2 ≤ l) (hk : 1 ≤ k)
   have hy0 : y = 0 := (Submodule.mem_bot _).mp (hBot ▸ hy)
   subst hy0
   simp only [spiegelDualMap_apply, map_zero]
+
 /-- Finite cardinality reflection: if `eigenSub P.rightAct P.cycChar (spiegelDual i) = ⊥`, then
 `Nat.card M = 1`. -/
 theorem card_eq_one_of_spiegel_zero [Finite M] (hl : 2 ≤ l) (hk : 1 ≤ k)
@@ -892,6 +958,7 @@ private theorem zmod_char_symm {n : ℕ} [NeZero n] (x y : ZMod n) : (AddChar.zm
     ring_nf
   simp only [AddChar.zmodAddEquiv_apply, AddChar.circleEquivComplex]
   exact congrArg Subtype.val hcircle
+
 /-- Injectivity of the generating additive character `AddChar.zmodAddEquiv 1` on `ZMod n`. -/
 private theorem zmod_unit_char_injective {n : ℕ} [NeZero n] : Function.Injective
     (AddChar.zmodAddEquiv (n := n) 1) := by
@@ -900,6 +967,7 @@ private theorem zmod_unit_char_injective {n : ℕ} [NeZero n] : Function.Injecti
   obtain ⟨kz, rfl⟩ : ∃ k : ℕ, (k : ZMod n) = z := ⟨z.val, ZMod.natCast_zmod_val z⟩
   rw [← Nat.smul_one_eq_cast, AddChar.map_nsmul_eq_pow, AddChar.map_nsmul_eq_pow,
     zmod_char_symm a 1, zmod_char_symm b 1, hab]
+
 /-- Pontryagin duality for finite `ZMod n`-modules: `Nat.card (Dual (ZMod n) N) = Nat.card N`. -/
 theorem natCard_dual_zmod (n : ℕ) [NeZero n] (N : Type*) [AddCommGroup N] [Module (ZMod n) N]
     [Finite N] : Nat.card (Module.Dual (ZMod n) N) = Nat.card N := by
@@ -943,6 +1011,7 @@ theorem natCard_dual_zmod (n : ℕ) [NeZero n] (N : Type*) [AddCommGroup N] [Mod
         Nat.card_eq_of_bijective toChar h_bij
     _ = Fintype.card N := by rw [Nat.card_eq_fintype_card, AddChar.card_eq]
     _ = Nat.card N := Nat.card_eq_fintype_card.symm
+
 /-- Kummer–Leopoldt Spiegelungssatz cardinality divisibility over `ZMod (l ^ k)`. -/
 theorem card_dvd_spiegelDual_eigen (l k : ℕ) {M N : Type*}
     [AddCommGroup M] [Module (ZMod (l ^ k)) M] [Finite M]
@@ -960,6 +1029,7 @@ theorem card_dvd_spiegelDual_eigen (l k : ℕ) {M N : Type*}
       (spiegelDualMap_injective l k hl hk hEq hNondeg hChar hM)
   rw [Nat.card_eq_fintype_card]
   rwa [natCard_dual_zmod (l ^ k) S] at hdvd
+
 /-- Exact cardinality duality `Nat.card M = Nat.card N` for a perfect Spiegelung pairing. -/
 theorem card_eq_of_perfectSpiegelung (l k : ℕ) {M N : Type*}
     [AddCommGroup M] [Module (ZMod (l ^ k)) M] [Finite M]
@@ -980,6 +1050,7 @@ theorem card_eq_of_perfectSpiegelung (l k : ℕ) {M N : Type*}
 /-- Regularity predicate `3 ≤ l ∧ 1 ≤ m ∧ ¬ ((l : ℤ) ∣ (bernoulli (2 * m)).num)`. -/
 def IsRegularPair (l m : ℕ) : Prop :=
   3 ≤ l ∧ 1 ≤ m ∧ ¬ ((l : ℤ) ∣ (bernoulli (2 * m)).num)
+
 /-- Under `IsRegularPair l m`, `(bernoulli (2 * m)).num` projects to a unit in `(ZMod (l ^ k))ˣ`. -/
 noncomputable def regBernoulliUnit (l k m : ℕ) [Fact l.Prime] (hk : 1 ≤ k)
     (hReg : IsRegularPair l m) : (ZMod (l ^ k))ˣ :=
@@ -995,6 +1066,7 @@ noncomputable def regBernoulliUnit (l k m : ℕ) [Fact l.Prime] (hk : 1 ≤ k)
       exact hReg.2.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ l).mp hcast)
     have hndvd : ¬ (l ∣ z.val) := fun hd => hn_mod ((ZMod.natCast_eq_zero_iff z.val l).mpr hd)
     exact ((hp.coprime_iff_not_dvd.mpr hndvd).symm).pow_right k)
+
 /-- Underlying `ZMod (l ^ k)` value of `regBernoulliUnit`. -/
 @[scoped simp]
 theorem regBernoulliUnit_val (l k m : ℕ) [Fact l.Prime] (hk : 1 ≤ k) (hReg : IsRegularPair l m) :
@@ -1002,6 +1074,7 @@ theorem regBernoulliUnit_val (l k m : ℕ) [Fact l.Prime] (hk : 1 ≤ k) (hReg :
   have _ : NeZero (l ^ k) := ⟨pow_ne_zero k (Fact.out : l.Prime).ne_zero⟩
   unfold regBernoulliUnit
   rw [ZMod.coe_unitOfCoprime, ZMod.natCast_zmod_val]
+
 /-- Every modulus `l ≥ 3` is regular at `m = 1` (`bernoulli 2 = 1 / 6`, numerator `1`). -/
 theorem isRegularPair_one {l : ℕ} (hl : 3 ≤ l) : IsRegularPair l 1 := by
   refine ⟨hl, le_rfl, fun hdvd => ?_⟩
@@ -1012,6 +1085,7 @@ theorem isRegularPair_one {l : ℕ} (hl : 3 ≤ l) : IsRegularPair l 1 := by
   rw [hb2] at hdvd
   have hle : (l : ℤ) ≤ 1 := Int.le_of_dvd (by decide) hdvd
   omega
+
 /-- Every modulus `l ≥ 3` is regular at `m = 2` (`bernoulli 4 = -1 / 30`, numerator `-1`). -/
 theorem isRegularPair_two {l : ℕ} (hl : 3 ≤ l) : IsRegularPair l 2 := by
   refine ⟨hl, by decide, fun hdvd => ?_⟩
@@ -1039,6 +1113,7 @@ theorem eigenSub_bot_of_stickelberger (m : ℕ) (hk : 1 ≤ k) (ρ : (ZMod l)ˣ 
   have hann : uB.val • y = 0 := (regBernoulliUnit_val l k m hk hReg).symm ▸ hStick y hy
   calc y = uB.inv • (uB.val • y) := by rw [← mul_smul, uB.inv_val, one_smul]
     _ = 0 := by rw [hann, smul_zero]
+
 /-- Kummer–Spiegelung regular-index `Subsingleton` vanishing on pure even weight `2 * m`. -/
 theorem spiegel_subsingleton_of_reg (m : ℕ) (hk : 1 ≤ k)
     {P : SpiegelungPairing l (ZMod (l ^ k)) M N} (hEq : IsSpiegelungEquiv P)
@@ -1049,6 +1124,7 @@ theorem spiegel_subsingleton_of_reg (m : ℕ) (hk : 1 ≤ k)
   apply subsingleton_of_spiegel_zero l k (Nat.le_of_lt hReg.1) hk hEq hNondeg hChar hM
   rw [hChar] at hStick ⊢
   exact eigenSub_bot_of_stickelberger l k m hk P.rightAct hReg hStick
+
 /-- Kummer–Spiegelung regular-index finite cardinality vanishing `Nat.card M = 1`. -/
 theorem spiegel_card_eq_one_of_reg [Finite M] (m : ℕ) (hk : 1 ≤ k)
     {P : SpiegelungPairing l (ZMod (l ^ k)) M N} (hEq : IsSpiegelungEquiv P)
@@ -1059,6 +1135,7 @@ theorem spiegel_card_eq_one_of_reg [Finite M] (m : ℕ) (hk : 1 ≤ k)
   apply card_eq_one_of_spiegel_zero l k (Nat.le_of_lt hReg.1) hk hEq hNondeg hChar hM
   rw [hChar] at hStick ⊢
   exact eigenSub_bot_of_stickelberger l k m hk P.rightAct hReg hStick
+
 /-- Universal weight-`2` parity vanishing across all odd primes `l ≥ 3`. -/
 theorem spiegel_card_one_weight_two [Finite M] (hl : 3 ≤ l) (hk : 1 ≤ k)
     {P : SpiegelungPairing l (ZMod (l ^ k)) M N} (hEq : IsSpiegelungEquiv P)
@@ -1069,6 +1146,7 @@ theorem spiegel_card_one_weight_two [Finite M] (hl : 3 ≤ l) (hk : 1 ≤ k)
   apply spiegel_card_eq_one_of_reg l k 1 hk hEq hNondeg hChar (by simpa using hM)
     (isRegularPair_one hl)
   simpa [spiegelDual] using hStick
+
 /-- Universal weight-`4` parity vanishing across all odd primes `l ≥ 3`. -/
 theorem spiegel_card_one_weight_four [Finite M] (hl : 3 ≤ l) (hk : 1 ≤ k)
     {P : SpiegelungPairing l (ZMod (l ^ k)) M N} (hEq : IsSpiegelungEquiv P)
@@ -1097,6 +1175,7 @@ def scalarTwistAct {l : ℕ} {R : Type*} [CommRing R] (ω : (ZMod l)ˣ →* Rˣ)
   map_mul' g h := LinearMap.ext fun x => by
     change ((ω (g * h)) ^ j).val * x = ((ω g) ^ j).val * (((ω h) ^ j).val * x)
     rw [map_mul, mul_zpow, Units.val_mul, mul_assoc]
+
 /-- Pointwise evaluation of `scalarTwistAct` on `R`. -/
 @[scoped simp] theorem scalarTwistAct_apply {l : ℕ} {R : Type*} [CommRing R]
     (ω : (ZMod l)ˣ →* Rˣ) (j : ℤ) (g : (ZMod l)ˣ) (x : R) :
@@ -1123,6 +1202,7 @@ def prodTwistAct {l : ℕ} {R : Type*} [CommRing R] (ω : (ZMod l)ˣ →* Rˣ) (
     (by
       change ((ω (g * h)) ^ j₂).val * y.2 = ((ω g) ^ j₂).val * (((ω h) ^ j₂).val * y.2)
       rw [map_mul, mul_zpow, Units.val_mul, mul_assoc])
+
 /-- Pointwise evaluation of `prodTwistAct` on `R × R`. -/
 @[scoped simp] theorem prodTwistAct_apply {l : ℕ} {R : Type*} [CommRing R]
     (ω : (ZMod l)ˣ →* Rˣ) (j₁ j₂ : ℤ) (g : (ZMod l)ˣ) (y : R × R) :

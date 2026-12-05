@@ -59,6 +59,7 @@ def subtype (A : NonUnitalSubring R) : A →ₙ+* R := NonUnitalSubringClass.sub
 /-- Unfolding equation expressing `A.subtype` for a non-unital subring `A` of a non-associative
 non-unital ring `R` as `NonUnitalSubringClass.subtype A`. -/
 theorem subtype_def (A : NonUnitalSubring R) : A.subtype = NonUnitalSubringClass.subtype A := rfl
+
 /-- Evaluating `A.subtype` at `x : A` returns the underlying element `(x : R)`. -/
 @[simp, grind =]
 theorem subtype_apply {A : NonUnitalSubring R} (x : A) : A.subtype x = (x : R) := rfl
@@ -216,6 +217,7 @@ theorem op_def (A : NonUnitalSubring R) :
         add_mem' := fun hx hy ↦ A.add_mem hx hy
         zero_mem' := A.zero_mem
         neg_mem' := fun hx ↦ A.neg_mem hx } := rfl
+
 /-- The carrier set of `A.op` is the preimage of `(A : Set R)` under `MulOpposite.unop`. -/
 @[simp, norm_cast] theorem coe_op (A : NonUnitalSubring R) :
     ((A.op : NonUnitalSubring Rᵐᵒᵖ) : Set Rᵐᵒᵖ) = MulOpposite.unop ⁻¹' (A : Set R) := rfl
@@ -260,6 +262,7 @@ theorem mem_unop {B : NonUnitalSubring Rᵐᵒᵖ} {x : R} :
 /-- Adjunction rule `A.op ≤ B ↔ A ≤ B.unop` between `op` and `unop`. -/
 theorem op_le_iff {A : NonUnitalSubring R} {B : NonUnitalSubring Rᵐᵒᵖ} :
     A.op ≤ B ↔ A ≤ B.unop := MulOpposite.op_surjective.forall
+
 /-- Adjunction rule `B ≤ A.op ↔ B.unop ≤ A` between `unop` and `op`. -/
 theorem le_op_iff {B : NonUnitalSubring Rᵐᵒᵖ} {A : NonUnitalSubring R} :
     B ≤ A.op ↔ B.unop ≤ A := MulOpposite.op_surjective.forall
@@ -300,6 +303,7 @@ theorem opEquiv_def :
 
 /-- `NonUnitalSubring.op` is injective. -/
 theorem op_injective : Function.Injective (@NonUnitalSubring.op R _) := opEquiv.injective
+
 /-- `NonUnitalSubring.unop` is injective. -/
 theorem unop_injective : Function.Injective (@NonUnitalSubring.unop R _) := opEquiv.symm.injective
 
@@ -341,18 +345,21 @@ theorem unop_injective : Function.Injective (@NonUnitalSubring.unop R _) := opEq
 
 /-- `NonUnitalSubring.op` preserves binary joins. -/
 theorem op_sup (A₁ A₂ : NonUnitalSubring R) : (A₁ ⊔ A₂).op = A₁.op ⊔ A₂.op := opEquiv.map_sup _ _
+
 /-- `NonUnitalSubring.unop` preserves binary joins. -/
 theorem unop_sup (B₁ B₂ : NonUnitalSubring Rᵐᵒᵖ) :
     (B₁ ⊔ B₂).unop = B₁.unop ⊔ B₂.unop := opEquiv.symm.map_sup _ _
 
 /-- `NonUnitalSubring.op` preserves binary meets. -/
 theorem op_inf (A₁ A₂ : NonUnitalSubring R) : (A₁ ⊓ A₂).op = A₁.op ⊓ A₂.op := rfl
+
 /-- `NonUnitalSubring.unop` preserves binary meets. -/
 theorem unop_inf (B₁ B₂ : NonUnitalSubring Rᵐᵒᵖ) : (B₁ ⊓ B₂).unop = B₁.unop ⊓ B₂.unop := rfl
 
 /-- `NonUnitalSubring.op` commutes with arbitrary set suprema via preimage under `unop`. -/
 theorem op_sSup (S : Set (NonUnitalSubring R)) : (sSup S).op = sSup (.unop ⁻¹' S) :=
   opEquiv.map_sSup_eq_sSup_symm_preimage _
+
 /-- `NonUnitalSubring.unop` commutes with arbitrary set suprema via preimage under `op`. -/
 theorem unop_sSup (S : Set (NonUnitalSubring Rᵐᵒᵖ)) : (sSup S).unop = sSup (.op ⁻¹' S) :=
   opEquiv.symm.map_sSup_eq_sSup_symm_preimage _
@@ -360,18 +367,21 @@ theorem unop_sSup (S : Set (NonUnitalSubring Rᵐᵒᵖ)) : (sSup S).unop = sSup
 /-- `NonUnitalSubring.op` commutes with arbitrary set infima via preimage under `unop`. -/
 theorem op_sInf (S : Set (NonUnitalSubring R)) : (sInf S).op = sInf (.unop ⁻¹' S) :=
   opEquiv.map_sInf_eq_sInf_symm_preimage _
+
 /-- `NonUnitalSubring.unop` commutes with arbitrary set infima via preimage under `op`. -/
 theorem unop_sInf (S : Set (NonUnitalSubring Rᵐᵒᵖ)) : (sInf S).unop = sInf (.op ⁻¹' S) :=
   opEquiv.symm.map_sInf_eq_sInf_symm_preimage _
 
 /-- `NonUnitalSubring.op` preserves indexed suprema. -/
 theorem op_iSup (A : ι → NonUnitalSubring R) : (⨆ i, A i).op = ⨆ i, (A i).op := opEquiv.map_iSup _
+
 /-- `NonUnitalSubring.unop` preserves indexed suprema. -/
 theorem unop_iSup (B : ι → NonUnitalSubring Rᵐᵒᵖ) :
     (⨆ i, B i).unop = ⨆ i, (B i).unop := opEquiv.symm.map_iSup _
 
 /-- `NonUnitalSubring.op` preserves indexed infima. -/
 theorem op_iInf (A : ι → NonUnitalSubring R) : (⨅ i, A i).op = ⨅ i, (A i).op := opEquiv.map_iInf _
+
 /-- `NonUnitalSubring.unop` preserves indexed infima. -/
 theorem unop_iInf (B : ι → NonUnitalSubring Rᵐᵒᵖ) :
     (⨅ i, B i).unop = ⨅ i, (B i).unop := opEquiv.symm.map_iInf _
@@ -518,6 +528,7 @@ theorem pi_def (J : Set ι) (A : ∀ i, NonUnitalSubring (R i)) :
                zero_mem' := fun i _ ↦ (A i).zero_mem
                add_mem' := fun hf hg i hi ↦ (A i).add_mem (hf i hi) (hg i hi)
                neg_mem' := fun hf i hi ↦ (A i).neg_mem (hf i hi) } := rfl
+
 /-- The carrier set of `pi J A` is `Set.pi J fun i ↦ (A i : Set (R i))`. -/
 @[simp, norm_cast] theorem coe_pi (J : Set ι) (A : ∀ i, NonUnitalSubring (R i)) :
     (pi J A : Set (∀ i, R i)) = Set.pi J fun i ↦ (A i : Set (R i)) := rfl
@@ -810,6 +821,7 @@ def evenInt : NonUnitalSubring ℤ where
 
 /-- The nonzero integer `2` belongs to `NonUnitalSubring.evenInt`. -/
 theorem two_mem_evenInt : (2 : ℤ) ∈ evenInt := ⟨1, rfl⟩
+
 /-- `NonUnitalSubring.evenInt` is a nonzero non-unital subring of `ℤ`. -/
 theorem evenInt_ne_bot : evenInt ≠ ⊥ := by
   intro h
@@ -818,6 +830,7 @@ theorem evenInt_ne_bot : evenInt ≠ ⊥ := by
 
 /-- The multiplicative identity `1 : ℤ` does not belong to `NonUnitalSubring.evenInt`. -/
 theorem one_notMem_evenInt : (1 : ℤ) ∉ evenInt := by rintro ⟨k, hk⟩; omega
+
 /-- `NonUnitalSubring.evenInt` is a proper non-unital subring of `ℤ`. -/
 theorem evenInt_ne_top : evenInt ≠ ⊤ := fun h ↦ one_notMem_evenInt (h.symm ▸ mem_top 1)
 
@@ -858,6 +871,7 @@ theorem mem_zeroConstIntPoly_iff_coeff_zero {P : Polynomial ℤ} :
 /-- The indeterminate `Polynomial.X` belongs to `NonUnitalSubring.zeroConstIntPoly`. -/
 theorem X_mem_zeroConstIntPoly : (Polynomial.X : Polynomial ℤ) ∈ zeroConstIntPoly :=
   Polynomial.eval_X
+
 /-- `NonUnitalSubring.zeroConstIntPoly` is a nonzero non-unital subring of `Polynomial ℤ`. -/
 theorem zeroConstIntPoly_ne_bot : zeroConstIntPoly ≠ ⊥ :=
   fun h ↦ Polynomial.X_ne_zero (mem_bot.mp (h ▸ X_mem_zeroConstIntPoly))
@@ -870,6 +884,7 @@ theorem intCast_notMem_zeroConstIntPoly {n : ℤ} (hn : n ≠ 0) :
 
 /-- The identity `1 : Polynomial ℤ` does not belong to `zeroConstIntPoly`. -/
 theorem one_notMem_zeroConstIntPoly : (1 : Polynomial ℤ) ∉ zeroConstIntPoly := by simp
+
 /-- `NonUnitalSubring.zeroConstIntPoly` is a proper non-unital subring of `Polynomial ℤ`. -/
 theorem zeroConstIntPoly_ne_top : zeroConstIntPoly ≠ ⊤ :=
   fun h ↦ one_notMem_zeroConstIntPoly (h.symm ▸ mem_top 1)

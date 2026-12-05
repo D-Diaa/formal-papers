@@ -219,28 +219,37 @@ instance W1Phi.instSMul : SMul ℝ (W1Phi E Φ μ Ω) where
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.value_zero : (0 : W1Phi E Φ μ Ω).value = 0 := rfl
+
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.gradient_zero : (0 : W1Phi E Φ μ Ω).gradient = 0 := rfl
+
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.value_add (u v : W1Phi E Φ μ Ω) :
     (u + v).value = u.value + v.value := rfl
+
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.gradient_add (u v : W1Phi E Φ μ Ω) :
     (u + v).gradient = u.gradient + v.gradient := rfl
+
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.value_neg (u : W1Phi E Φ μ Ω) : (-u).value = -u.value := rfl
+
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.gradient_neg (u : W1Phi E Φ μ Ω) :
     (-u).gradient = -u.gradient := rfl
+
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.value_sub (u v : W1Phi E Φ μ Ω) :
     (u - v).value = u.value - v.value := rfl
+
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.gradient_sub (u v : W1Phi E Φ μ Ω) :
     (u - v).gradient = u.gradient - v.gradient := rfl
+
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.value_smul (c : ℝ) (u : W1Phi E Φ μ Ω) :
     (c • u).value = c • u.value := rfl
+
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 @[simp, grind =] theorem W1Phi.gradient_smul (c : ℝ) (u : W1Phi E Φ μ Ω) :
     (c • u).gradient = c • u.gradient := rfl

@@ -114,22 +114,28 @@ variable {W : Type a} {G : W → Type b} (B : BaseInterp L.withTypePreds M.toWit
 
 private lemma tupleVal_subsingleton_of_nil {τs : List (StarType W)} (h : τs = [])
     (x y : TupleVal G τs) : x = y := by subst h; cases x; cases y; rfl
+
 private lemma cast_punit_eq {τs : List (StarType W)} (h : τs = []) (x : TupleVal G τs) :
     x = cast (congrArg (TupleVal G) h.symm) (PUnit.unit : TupleVal G []) :=
   tupleVal_subsingleton_of_nil h x _
+
 private lemma splitRight_nil_heq {l τs : List (StarType W)} (hl : l = [])
     (u : TupleVal G (l ++ τs)) : HEq u.splitRight u := by subst hl; exact HEq.rfl
+
 private lemma tupleVal_heq_of_nil {l₁ l₂ : List (StarType W)} (hl₁ : l₁ = []) (hl₂ : l₂ = [])
     (u : TupleVal G l₁) (v : TupleVal G l₂) : HEq u v := by
   subst hl₁; subst hl₂; cases u; cases v; exact HEq.rfl
 
 @[simp] lemma typeCtxPosTypes_nil : B.typeCtxPosTypes [] = [] := rfl
+
 @[simp] lemma typeCtxNegTypes_nil : B.typeCtxNegTypes [] = [] := rfl
+
 @[simp] theorem typeCtxPosTypes_cons (σ : FiniteType L.Ground) (Δ : List (FiniteType L.Ground)) :
     B.typeCtxPosTypes (σ :: Δ) = B.typePosTypes σ ++ B.typeCtxPosTypes Δ := by
   change B.posTypes (.inr σ) ++ B.uCtxPosTypes ((SrcFormula.typePredCtx Δ).map SrcFormula.weaken) =
     _
   rw [B.uCtxPosTypes_map_weaken]; rfl
+
 @[simp] theorem typeCtxNegTypes_cons (σ : FiniteType L.Ground) (Δ : List (FiniteType L.Ground)) :
     B.typeCtxNegTypes (σ :: Δ) = B.typeNegTypes σ ++ B.typeCtxNegTypes Δ := by
   change B.negTypes (.inr σ) ++ B.uCtxNegTypes ((SrcFormula.typePredCtx Δ).map SrcFormula.weaken) =

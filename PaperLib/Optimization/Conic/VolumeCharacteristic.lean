@@ -696,6 +696,7 @@ lemma lorentzUnitApex_def (d : ℕ) :
     lorentzUnitApex d = WithLp.toLp 2 ((1 : ℝ), (0 : EuclideanSpace ℝ (Fin d))) := rfl
 
 @[simp, grind =] lemma lorentzUnitApex_fst (d : ℕ) : (lorentzUnitApex d).fst = 1 := rfl
+
 @[simp, grind =] lemma lorentzUnitApex_snd (d : ℕ) : (lorentzUnitApex d).snd = 0 := rfl
 
 /-- The unit apex `lorentzUnitApex d` belongs to `secondOrderCone (EuclideanSpace ℝ (Fin d))`. -/

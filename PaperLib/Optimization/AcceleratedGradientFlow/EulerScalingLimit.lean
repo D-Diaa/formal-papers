@@ -52,16 +52,21 @@ section ThetaMomentum
 
 /-- Classical Nesterov inverse weight parameter `θ_k = (TauCeti.nesterovWeight k)⁻¹`. -/
 def nesterovTheta (k : ℕ) : ℝ := (TauCeti.nesterovWeight k)⁻¹
+
 /-- Defining formula for `Optimization.nesterovTheta`. -/
 theorem nesterovTheta_def (k : ℕ) : nesterovTheta k = (TauCeti.nesterovWeight k)⁻¹ := rfl
+
 /-- Initial value `nesterovTheta 0 = 1`. -/
 @[simp] theorem nesterovTheta_zero : nesterovTheta 0 = 1 := by
   rw [nesterovTheta_def, TauCeti.nesterovWeight_zero, inv_one]
+
 /-- Strict positivity `0 < nesterovTheta k`. -/
 theorem nesterovTheta_pos (k : ℕ) : 0 < nesterovTheta k := inv_pos.2 (TauCeti.nesterovWeight_pos k)
+
 /-- Upper bound `nesterovTheta k ≤ 1`. -/
 theorem nesterovTheta_le_one (k : ℕ) : nesterovTheta k ≤ 1 :=
   inv_le_one_of_one_le₀ (TauCeti.one_le_nesterovWeight k)
+
 /-- Exact quartic algebraic recurrence for `Optimization.nesterovTheta`. -/
 theorem nesterovTheta_succ_eq (k : ℕ) : nesterovTheta (k + 1) = (Real.sqrt (nesterovTheta k ^ 4 + 4
     * nesterovTheta k ^ 2) - nesterovTheta k ^ 2) / 2 := by
@@ -73,27 +78,34 @@ theorem nesterovTheta_succ_eq (k : ℕ) : nesterovTheta (k + 1) = (Real.sqrt (ne
     rw [show (t⁻¹) ^ 4 + 4 * (t⁻¹) ^ 2 = (t ^ 2)⁻¹ ^ 2 * (1 + 4 * t ^ 2) by field_simp,
       Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
   rw [hsqrt]; field_simp [hs_pos.ne', ht.ne']; nlinarith [hs_sq]
+
 /-- Classical `θ_k` momentum sequence (`0` at `0`, `θ_k * (θ_{k-1}⁻¹ - 1)` for `k ≥ 1`). -/
 def nesterovThetaMomentum : ℕ → ℝ
   | 0 => 0
   | k + 1 => nesterovTheta (k + 1) * ((nesterovTheta k)⁻¹ - 1)
+
 /-- Recursive characterization of `Optimization.nesterovThetaMomentum`. -/
 theorem nesterovThetaMomentum_def (k : ℕ) : nesterovThetaMomentum k = Nat.casesOn k 0 fun m ↦
     nesterovTheta (m + 1) * ((nesterovTheta m)⁻¹ - 1) := by cases k <;> rfl
+
 /-- Initial value `nesterovThetaMomentum 0 = 0`. -/
 @[simp] theorem nesterovThetaMomentum_zero : nesterovThetaMomentum 0 = 0 := rfl
+
 /-- Successor formula for `nesterovThetaMomentum (k + 1)`. -/
 @[simp] theorem nesterovThetaMomentum_succ (k : ℕ) : nesterovThetaMomentum (k + 1) = nesterovTheta
     (k + 1) * ((nesterovTheta k)⁻¹ - 1) := rfl
+
 /-- Shifted index formula for `nesterovThetaMomentum k` when `1 ≤ k`. -/
 theorem nesterovThetaMomentum_of_pos {k : ℕ} (hk : 1 ≤ k) : nesterovThetaMomentum k = nesterovTheta
     k * ((nesterovTheta (k - 1))⁻¹ - 1) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; rfl
+
 /-- Weight-ratio representation `(nesterovWeight (k - 1) - 1) / nesterovWeight k` for `1 ≤ k`. -/
 theorem nesterovThetaMomentum_eq_nesterovWeight_ratio {k : ℕ} (hk : 1 ≤ k) : nesterovThetaMomentum k
     = (TauCeti.nesterovWeight (k - 1) - 1) / TauCeti.nesterovWeight k := by
   rw [nesterovThetaMomentum_of_pos hk, nesterovTheta_def, nesterovTheta_def,
     inv_inv, inv_mul_eq_div]
+
 /-- Every momentum coefficient `nesterovThetaMomentum k` lies in `[0, 1)`. -/
 theorem nesterovThetaMomentum_mem_Ico (k : ℕ) : nesterovThetaMomentum k ∈ Ico (0 : ℝ) 1 := by
   cases k with | zero => simp | succ m =>
@@ -101,6 +113,7 @@ theorem nesterovThetaMomentum_mem_Ico (k : ℕ) : nesterovThetaMomentum k ∈ Ic
     have hpos : 0 < TauCeti.nesterovWeight (m + 1) := TauCeti.nesterovWeight_pos (m + 1)
     exact ⟨div_nonneg (by linarith [TauCeti.one_le_nesterovWeight m]) hpos.le,
       (div_lt_one hpos).2 (by linarith [TauCeti.nesterovWeight_strictMono (Nat.lt_succ_self m)])⟩
+
 /-- Exact one-step increment identity for `TauCeti.nesterovWeight`. -/
 theorem nesterovWeight_succ_sub_eq (k : ℕ) : TauCeti.nesterovWeight (k + 1) - TauCeti.nesterovWeight
     k = 1 / 2 + 1 / (2 * (Real.sqrt (1 + 4 * TauCeti.nesterovWeight k ^ 2) + 2 *
@@ -110,6 +123,7 @@ theorem nesterovWeight_succ_sub_eq (k : ℕ) : TauCeti.nesterovWeight (k + 1) - 
   set s := Real.sqrt (1 + 4 * t ^ 2); have hs : 0 ≤ s := Real.sqrt_nonneg _
   have hs_sq : s ^ 2 = 1 + 4 * t ^ 2 := Real.sq_sqrt (by positivity)
   have hs2t : s + 2 * t ≠ 0 := (by positivity); field_simp [hs2t]; nlinarith [hs_sq]
+
 private lemma nesterovWeight_le_add_one (k : ℕ) : TauCeti.nesterovWeight k ≤ (k : ℝ) + 1 := by
   induction k with | zero => simp | succ m ih =>
     rw [TauCeti.nesterovWeight_succ, Nat.cast_add, Nat.cast_one]
@@ -117,6 +131,7 @@ private lemma nesterovWeight_le_add_one (k : ℕ) : TauCeti.nesterovWeight k ≤
     have hsq : 1 + 4 * TauCeti.nesterovWeight m ^ 2 ≤ (1 + 2 * TauCeti.nesterovWeight m) ^ 2 := by
       nlinarith
     linarith [(Real.sqrt_le_left (by positivity)).2 hsq]
+
 private lemma log_succ_sub_log_bounds (j : ℕ) : 1 / ((j : ℝ) + 2) ≤ Real.log ((j : ℝ) + 2) -
     Real.log ((j : ℝ) + 1) ∧ Real.log ((j : ℝ) + 2) - Real.log ((j : ℝ) + 1) ≤ 1 / ((j : ℝ) + 1) :=
     by
@@ -130,6 +145,7 @@ private lemma log_succ_sub_log_bounds (j : ℕ) : 1 / ((j : ℝ) + 2) ≤ Real.l
     rw [show 1 / ((j : ℝ) + 1) + 1 = ((j : ℝ) + 2) / ((j : ℝ) + 1) by field_simp; ring] at hexp
     have hlog := Real.log_le_log (by positivity) hexp
     rw [Real.log_div hj2.ne' hj1.ne', Real.log_exp] at hlog; linarith
+
 private lemma nesterovWeight_step_excess_bounds (j : ℕ) : 1 / (10 * ((j : ℝ) + 1)) ≤
     TauCeti.nesterovWeight (j + 1) - TauCeti.nesterovWeight j - 1 / 2 ∧ TauCeti.nesterovWeight (j +
     1) - TauCeti.nesterovWeight j - 1 / 2 ≤ 1 / (4 * ((j : ℝ) + 2)) := by
@@ -142,6 +158,7 @@ private lemma nesterovWeight_step_excess_bounds (j : ℕ) : 1 / (10 * ((j : ℝ)
     linarith [nesterovWeight_succ_sub_eq j]]
   exact ⟨one_div_le_one_div_of_le (by positivity) (by linarith [Nat.cast_nonneg (α := ℝ) j]),
     one_div_le_one_div_of_le (by positivity) (by linarith)⟩
+
 /-- Two-sided logarithmic second-order asymptotics of `TauCeti.nesterovWeight`. -/
 theorem nesterovWeight_sub_half_add_two_bounds (k : ℕ) : 1 / 10 * Real.log ((k : ℝ) + 1) ≤
     TauCeti.nesterovWeight k - ((k : ℝ) + 2) / 2 ∧ TauCeti.nesterovWeight k - ((k : ℝ) + 2) / 2 ≤ 1
@@ -156,6 +173,7 @@ theorem nesterovWeight_sub_half_add_two_bounds (k : ℕ) : 1 / 10 * Real.log ((k
         (TauCeti.nesterovWeight j - ((j : ℝ) + 2) / 2) +
           (TauCeti.nesterovWeight (j + 1) - TauCeti.nesterovWeight j - 1 / 2) by ring]
     exact ⟨by linarith [ih.1, hex.1, hlog.2, hdiv1], by linarith [ih.2, hex.2, hlog.1, hdiv2]⟩
+
 private lemma nesterovThetaMomentum_sub_formula (m : ℕ) : nesterovThetaMomentum (m + 1) - (1 - 3 /
     ((m + 1 : ℕ) : ℝ)) = (3 + 3 * (TauCeti.nesterovWeight (m + 1) - (((m + 1 : ℕ) : ℝ) + 2) / 2) -
     ((m + 1 : ℕ) : ℝ) * (TauCeti.nesterovWeight (m + 1) - TauCeti.nesterovWeight m - 1 / 2)) / (((m
@@ -164,10 +182,12 @@ private lemma nesterovThetaMomentum_sub_formula (m : ℕ) : nesterovThetaMomentu
   have hkm : ((m + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero m)
   have htk : TauCeti.nesterovWeight (m + 1) ≠ 0 := (TauCeti.nesterovWeight_pos (m + 1)).ne'
   field_simp; ring
+
 private lemma log_le_two_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ 2 * Real.sqrt x := by
   have hexp := Real.add_one_le_exp (Real.sqrt x - 1); rw [sub_add_cancel] at hexp
   have hlog := Real.log_le_log (Real.sqrt_pos.2 hx) hexp
   rw [Real.log_sqrt hx.le, Real.log_exp] at hlog; linarith
+
 /-- Explicit logarithmic second-order bound (`|β_k - (1 - 3 / k)| ≤ 15 * log k / k^2`). -/
 theorem abs_nesterovThetaMomentum_sub_le {k : ℕ} (hk : 2 ≤ k) : |nesterovThetaMomentum k - (1 - 3 /
     (k : ℝ))| ≤ 15 * Real.log (k : ℝ) / (k : ℝ) ^ 2 := by
@@ -200,10 +220,12 @@ theorem abs_nesterovThetaMomentum_sub_le {k : ℕ} (hk : 2 ≤ k) : |nesterovThe
   have hden_lo : kr ^ 2 / 2 ≤ kr * TauCeti.nesterovWeight (m + 1) := by
     nlinarith [TauCeti.half_add_two_le_nesterovWeight (m + 1)]
   exact (div_le_div₀ (by positivity) hnum_le (by positivity) hden_lo).trans_eq (by ring)
+
 /-- Logarithmic second-order momentum approximation (`O(log k / k^2)` remainder). -/
 theorem exists_abs_nesterovThetaMomentum_sub_le_log_div_sq : ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ, 2 ≤ k →
     |nesterovThetaMomentum k - (1 - 3 / (k : ℝ))| ≤ C * Real.log (k : ℝ) / (k : ℝ) ^ 2 :=
   ⟨15, by positivity, fun _ hk ↦ abs_nesterovThetaMomentum_sub_le hk⟩
+
 /-- First-order friction limit `k * (1 - nesterovThetaMomentum k) → 3` as `k → ∞`. -/
 theorem tendsto_mul_one_sub_nesterovThetaMomentum : Tendsto (fun k : ℕ ↦ (k : ℝ) * (1 -
     nesterovThetaMomentum k)) atTop (𝓝 3) := by
@@ -227,6 +249,7 @@ theorem tendsto_mul_one_sub_nesterovThetaMomentum : Tendsto (fun k : ℕ ↦ (k 
         field_simp [hkr_pos.ne', (Real.sqrt_pos.2 hkr_pos).ne']
         nlinarith [Real.mul_self_sqrt hkr_pos.le]
     _ < ε := (div_lt_iff₀ (Real.sqrt_pos.2 hkr_pos)).2 (by linarith [(div_lt_iff₀ hε).1 hsqrt_gt])
+
 /-- Summability of the second-order momentum remainder `|nesterovThetaMomentum k - (1 - 3 / k)|`. -/
 theorem summable_abs_nesterovThetaMomentum_sub : Summable fun k : ℕ ↦ |nesterovThetaMomentum k - (1
     - 3 / (k : ℝ))| := by
@@ -245,6 +268,7 @@ theorem summable_abs_nesterovThetaMomentum_sub : Summable fun k : ℕ ↦ |neste
             30 * ((k : ℝ) ^ (1 / 2 : ℝ) * (k : ℝ) ^ (-(2 : ℝ))) by ring,
           ← Real.rpow_add hkr_pos, show (1 / 2 : ℝ) + -2 = -(3 / 2 : ℝ) by norm_num,
           Real.rpow_neg hkr_pos.le, one_div]
+
 /-- **Refutation of naive `O(1 / k^2)` decay for `nesterovThetaMomentum`.** -/
 theorem not_bigO_inv_sq_nesterovThetaMomentum (C : ℝ) : ∃ k : ℕ, 1 ≤ k ∧ C / (k : ℝ) ^ 2 <
     |nesterovThetaMomentum k - (1 - 3 / (k : ℝ))| := by
@@ -292,28 +316,35 @@ def dampedNesterovState (r s : ℝ) (g : H → H) (x₀ : H) : ℕ → H × H
   | k + 1 =>
     let p := dampedNesterovState r s g x₀ k; let xNext := p.2 - s • g p.2
     (xNext, xNext + ((k : ℝ) / ((k : ℝ) + r)) • (xNext - p.1))
+
 /-- Recursive characterization of `Optimization.dampedNesterovState`. -/
 theorem dampedNesterovState_def (r s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     dampedNesterovState r s g x₀ k = Nat.casesOn k (x₀, x₀) fun m ↦
       let p := dampedNesterovState r s g x₀ m; let xNext := p.2 - s • g p.2
       (xNext, xNext + ((m : ℝ) / ((m : ℝ) + r)) • (xNext - p.1)) := by cases k <;> rfl
+
 /-- Initial state `dampedNesterovState r s g x₀ 0 = (x₀, x₀)`. -/
 @[simp] theorem dampedNesterovState_zero (r s : ℝ) (g : H → H) (x₀ : H) : dampedNesterovState r s g
     x₀ 0 = (x₀, x₀) := rfl
+
 /-- Successor formula for `dampedNesterovState r s g x₀ (k + 1)`. -/
 @[simp] theorem dampedNesterovState_succ (r s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     dampedNesterovState r s g x₀ (k + 1) =
       let p := dampedNesterovState r s g x₀ k; let xNext := p.2 - s • g p.2
       (xNext, xNext + ((k : ℝ) / ((k : ℝ) + r)) • (xNext - p.1)) := rfl
+
 /-- Primal iterate sequence `x_k` of the smooth generalized Nesterov scheme. -/
 def dampedNesterovIter (r s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : H :=
   (dampedNesterovState r s g x₀ k).1
+
 /-- Defining formula for `Optimization.dampedNesterovIter`. -/
 theorem dampedNesterovIter_def (r s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : dampedNesterovIter r s g x₀
     k = (dampedNesterovState r s g x₀ k).1 := rfl
+
 /-- Initial primal iterate `dampedNesterovIter r s g x₀ 0 = x₀`. -/
 @[simp] theorem dampedNesterovIter_zero (r s : ℝ) (g : H → H) (x₀ : H) : dampedNesterovIter r s g x₀
     0 = x₀ := rfl
+
 /-- Shifted extrapolation formula for `(dampedNesterovState r s g x₀ k).2` (`1 ≤ k`). -/
 theorem dampedNesterovState_snd_of_pos (r s : ℝ) (g : H → H) (x₀ : H) {k : ℕ} (hk : 1 ≤ k) :
     (dampedNesterovState r s g x₀ k).2 = dampedNesterovIter r s g x₀ k + (((k : ℝ) - 1) / ((k : ℝ) +
@@ -321,33 +352,41 @@ theorem dampedNesterovState_snd_of_pos (r s : ℝ) (g : H → H) (x₀ : H) {k :
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
   simp only [dampedNesterovState_succ, dampedNesterovIter_def, Nat.add_sub_cancel,
     Nat.cast_add, Nat.cast_one, add_sub_cancel_right]; congr 2; ring
+
 /-- Coupled state recursion `(x_k, y_k)` for the classical `θ_k`-momentum Nesterov scheme. -/
 def thetaNesterovState (s : ℝ) (g : H → H) (x₀ : H) : ℕ → H × H
   | 0 => (x₀, x₀)
   | k + 1 =>
     let p := thetaNesterovState s g x₀ k; let xNext := p.2 - s • g p.2
     (xNext, xNext + nesterovThetaMomentum (k + 1) • (xNext - p.1))
+
 /-- Recursive characterization of `Optimization.thetaNesterovState`. -/
 theorem thetaNesterovState_def (s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     thetaNesterovState s g x₀ k = Nat.casesOn k (x₀, x₀) fun m ↦
       let p := thetaNesterovState s g x₀ m; let xNext := p.2 - s • g p.2
       (xNext, xNext + nesterovThetaMomentum (m + 1) • (xNext - p.1)) := by cases k <;> rfl
+
 /-- Initial state `thetaNesterovState s g x₀ 0 = (x₀, x₀)`. -/
 @[simp] theorem thetaNesterovState_zero (s : ℝ) (g : H → H) (x₀ : H) : thetaNesterovState s g x₀ 0 =
     (x₀, x₀) := rfl
+
 /-- Successor formula for `thetaNesterovState s g x₀ (k + 1)`. -/
 @[simp] theorem thetaNesterovState_succ (s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     thetaNesterovState s g x₀ (k + 1) =
       let p := thetaNesterovState s g x₀ k; let xNext := p.2 - s • g p.2
       (xNext, xNext + nesterovThetaMomentum (k + 1) • (xNext - p.1)) := rfl
+
 /-- Primal iterate sequence `x_k` of the classical `θ_k`-momentum Nesterov scheme. -/
 def thetaNesterovIter (s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : H := (thetaNesterovState s g x₀ k).1
+
 /-- Defining formula for `Optimization.thetaNesterovIter`. -/
 theorem thetaNesterovIter_def (s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : thetaNesterovIter s g x₀ k =
     (thetaNesterovState s g x₀ k).1 := rfl
+
 /-- Initial primal iterate `thetaNesterovIter s g x₀ 0 = x₀`. -/
 @[simp] theorem thetaNesterovIter_zero (s : ℝ) (g : H → H) (x₀ : H) : thetaNesterovIter s g x₀ 0 =
     x₀ := rfl
+
 /-- Compatibility of `dampedNesterovIter` with `TauCeti.fistaX` at zero composite regularizer. -/
 theorem dampedNesterovIter_eq_fistaX {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {r : ℝ} (hr : 1 < r) {s : ℝ≥0} (hs : 0 < s) (g : E → E) (x₀ : E) (k : ℕ) :
@@ -360,6 +399,7 @@ theorem dampedNesterovIter_eq_fistaX {E : Type*} [NormedAddCommGroup E] [InnerPr
     rw [dampedNesterovState_succ, TauCeti.fistaState_succ, ih,
       TauCeti.proxGradStep_eq_sub_smul_gradMapping g 0 hs,
       TauCeti.gradMapping_zero_regularizer g hs, genNesterovWeight_momentum_ratio hr m]
+
 /-- Compatibility of `thetaNesterovIter` with `TauCeti.fistaX` at zero composite regularizer. -/
 theorem thetaNesterovIter_eq_fistaX {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {s : ℝ≥0} (hs : 0 < s) (g : E → E) (x₀ : E) (k : ℕ) : thetaNesterovIter (s :
@@ -371,46 +411,58 @@ theorem thetaNesterovIter_eq_fistaX {E : Type*} [NormedAddCommGroup E] [InnerPro
     rw [thetaNesterovState_succ, TauCeti.fistaState_succ, ih,
       TauCeti.proxGradStep_eq_sub_smul_gradMapping g 0 hs, TauCeti.gradMapping_zero_regularizer g
       hs, nesterovThetaMomentum_succ, nesterovTheta_def, nesterovTheta_def, inv_inv, inv_mul_eq_div]
+
 /-- Coupled state recursion `(X_k^δ, Z_k^δ)` for the smoothed forward-Euler scheme. -/
 def smoothedEulerState (r δ Δt : ℝ) (g : H → H) (x₀ : H) : ℕ → H × H
   | 0 => (x₀, 0)
   | k + 1 =>
     let p := smoothedEulerState r δ Δt g x₀ k
     (p.1 + Δt • p.2, (1 - r * Δt / max δ ((k : ℝ) * Δt)) • p.2 - Δt • g p.1)
+
 /-- Recursive characterization of `Optimization.smoothedEulerState`. -/
 theorem smoothedEulerState_def (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     smoothedEulerState r δ Δt g x₀ k = Nat.casesOn k (x₀, 0) fun m ↦
       let p := smoothedEulerState r δ Δt g x₀ m
       (p.1 + Δt • p.2, (1 - r * Δt / max δ ((m : ℝ) * Δt)) • p.2 - Δt • g p.1) := by cases k <;> rfl
+
 /-- Initial state `smoothedEulerState r δ Δt g x₀ 0 = (x₀, 0)`. -/
 @[simp] theorem smoothedEulerState_zero (r δ Δt : ℝ) (g : H → H) (x₀ : H) : smoothedEulerState r δ
     Δt g x₀ 0 = (x₀, 0) := rfl
+
 /-- Successor formula for `smoothedEulerState r δ Δt g x₀ (k + 1)`. -/
 @[simp] theorem smoothedEulerState_succ (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     smoothedEulerState r δ Δt g x₀ (k + 1) =
       let p := smoothedEulerState r δ Δt g x₀ k
       (p.1 + Δt • p.2, (1 - r * Δt / max δ ((k : ℝ) * Δt)) • p.2 - Δt • g p.1) := rfl
+
 /-- Position iterate `X_k^δ` of the smoothed forward-Euler scheme. -/
 def smoothedEulerPos (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : H :=
   (smoothedEulerState r δ Δt g x₀ k).1
+
 /-- Defining formula for `Optimization.smoothedEulerPos`. -/
 theorem smoothedEulerPos_def (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : smoothedEulerPos r δ Δt g
     x₀ k = (smoothedEulerState r δ Δt g x₀ k).1 := rfl
+
 /-- Velocity iterate `Z_k^δ` of the smoothed forward-Euler scheme. -/
 def smoothedEulerVel (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : H :=
   (smoothedEulerState r δ Δt g x₀ k).2
+
 /-- Defining formula for `Optimization.smoothedEulerVel`. -/
 theorem smoothedEulerVel_def (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : smoothedEulerVel r δ Δt g
     x₀ k = (smoothedEulerState r δ Δt g x₀ k).2 := rfl
+
 /-- Initial position `smoothedEulerPos r δ Δt g x₀ 0 = x₀`. -/
 @[simp] theorem smoothedEulerPos_zero (r δ Δt : ℝ) (g : H → H) (x₀ : H) : smoothedEulerPos r δ Δt g
     x₀ 0 = x₀ := rfl
+
 /-- Initial velocity `smoothedEulerVel r δ Δt g x₀ 0 = 0`. -/
 @[simp] theorem smoothedEulerVel_zero (r δ Δt : ℝ) (g : H → H) (x₀ : H) : smoothedEulerVel r δ Δt g
     x₀ 0 = 0 := rfl
+
 /-- Position step `X_{k + 1}^δ = X_k^δ + Δt • Z_k^δ`. -/
 @[simp] theorem smoothedEulerPos_succ (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : smoothedEulerPos r
     δ Δt g x₀ (k + 1) = smoothedEulerPos r δ Δt g x₀ k + Δt • smoothedEulerVel r δ Δt g x₀ k := rfl
+
 /-- Velocity step `Z_{k + 1}^δ = (1 - r * Δt / max δ (k * Δt)) • Z_k^δ - Δt • g(X_k^δ)`. -/
 @[simp] theorem smoothedEulerVel_succ (r δ Δt : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : smoothedEulerVel r
     δ Δt g x₀ (k + 1) = (1 - r * Δt / max δ ((k : ℝ) * Δt)) • smoothedEulerVel r δ Δt g x₀ k - Δt •
@@ -428,16 +480,21 @@ private def momGradState (β : ℕ → ℝ) (s : ℝ) (g : H → H) (x₀ : H) :
   | k + 1 =>
     let p := momGradState β s g x₀ k; let xNext := p.2 - s • g p.2
     (xNext, xNext + β k • (xNext - p.1))
+
 private def momGradVel (β : ℕ → ℝ) (h : ℝ) (g : H → H) (x₀ : H) (k : ℕ) : H :=
   h⁻¹ • ((momGradState β (h ^ 2) g x₀ (k + 1)).1 - (momGradState β (h ^ 2) g x₀ k).1)
+
 private lemma dampedNesterovState_eq_momGradState (r s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     dampedNesterovState r s g x₀ k = momGradState (fun m ↦ (m : ℝ) / ((m : ℝ) + r)) s g x₀ k := by
   induction k with | zero => rfl | succ m ih => simp [momGradState, ih]
+
 private lemma thetaNesterovState_eq_momGradState (s : ℝ) (g : H → H) (x₀ : H) (k : ℕ) :
     thetaNesterovState s g x₀ k = momGradState (fun m ↦ nesterovThetaMomentum (m + 1)) s g x₀ k :=
     by
   induction k with | zero => rfl | succ m ih => simp [momGradState, ih]
+
 private def discVelConst (L T g0 : ℝ) : ℝ := g0 * Real.exp (L * (T + 2) * T)
+
 omit [NormedSpace ℝ H] in
 private lemma vec_vel_envelope_le {L T h : ℝ} (hL : 0 ≤ L) (hT : 0 ≤ T) (hh0 : 0 < h) (hh1 : h ≤ 1)
     {g : H → H} (hg_lip : ∀ u w : H, ‖g u - g w‖ ≤ L * ‖u - w‖) (x₀ : H) {x y z : ℕ → H} (hx0 : x 0
@@ -508,6 +565,7 @@ private lemma vec_vel_envelope_le {L T h : ℝ} (hL : 0 ≤ L) (hT : 0 ≤ T) (h
     * (T + 2) * ((k : ℝ) * h)) * ((k : ℝ) + 1) * h).trans_le (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
     (mul_le_mul_of_nonneg_left hk (by positivity))) hg0) (by positivity)) hh0.le))
+
 private lemma momGrad_vel_recurrence {β : ℕ → ℝ} (hβ : ∀ k : ℕ, |β k| ≤ 1) {h : ℝ} (hh : 0 < h) (g :
     H → H) (x₀ : H) : momGradVel β h g x₀ 0 = -(h • g x₀) ∧ (∀ k : ℕ, (momGradState β (h ^ 2) g x₀
     (k + 1)).1 - (momGradState β (h ^ 2) g x₀ k).1 = h • momGradVel β h g x₀ k) ∧ (∀ k : ℕ,
@@ -529,6 +587,7 @@ private lemma momGrad_vel_recurrence {β : ℕ → ℝ} (hβ : ∀ k : ℕ, |β 
         β k • ((momGradState β (h ^ 2) g x₀ (k + 1)).1 - (momGradState β (h ^ 2) g x₀ k).1) -
           (h ^ 2) • g (momGradState β (h ^ 2) g x₀ (k + 1)).2 by simp only [momGradState]; abel,
       smul_sub, smul_comm h⁻¹ (β k), sq, mul_smul, inv_smul_smul₀ hh_ne]
+
 private lemma momGrad_vel_slope_le {β : ℕ → ℝ} (hβ : ∀ k : ℕ, |β k| ≤ 1) {L T h : ℝ} (hL : 0 ≤ L)
     (hT : 0 ≤ T) (hh0 : 0 < h) (hh1 : h ≤ 1) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x -
     y‖) (x₀ : H) : ∀ k : ℕ, (k : ℝ) * h ≤ T → ‖momGradVel β h g x₀ k‖ ≤ discVelConst L T ‖g x₀‖ *
@@ -544,6 +603,7 @@ private lemma momGrad_vel_slope_le {β : ℕ → ℝ} (hβ : ∀ k : ℕ, |β k|
     (h • g (momGradState β (h ^ 2) g x₀ (j + 1)).2)
   rw [norm_smul, Real.norm_eq_abs, norm_smul, Real.norm_of_nonneg hh0.le] at h1
   linarith [mul_le_of_le_one_left (norm_nonneg (momGradVel β h g x₀ j)) (hβ j)]
+
 /-- **Convexity-free discrete velocity slope bound.** -/
 theorem exists_norm_dampedNesterovIter_sub_le {r L T : ℝ} (hr : 0 ≤ r) (hL : 0 ≤ L) (hT : 0 ≤ T) {g
     : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x - y‖) (x₀ : H) : ∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ ⦃s :
@@ -561,6 +621,7 @@ theorem exists_norm_dampedNesterovIter_sub_le {r L T : ℝ} (hr : 0 ≤ r) (hL :
   rw [dampedNesterovIter_def, dampedNesterovIter_def, dampedNesterovState_eq_momGradState,
     dampedNesterovState_eq_momGradState, hs_sq]
   exact momGrad_vel_slope_le hβ hL hT hh0 hh1 hg_lip x₀ k hk
+
 private lemma smoothedEulerVel_slope_le {r δ L T h : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ) (hL : 0 ≤ L) (hT :
     0 ≤ T) (hh0 : 0 < h) (hh1 : h ≤ 1) (hrh : r * h ≤ δ) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g
     y‖ ≤ L * ‖x - y‖) (x₀ : H) : ∀ k : ℕ, (k : ℝ) * h ≤ T → ‖smoothedEulerVel r δ h g x₀ k‖ ≤
@@ -580,6 +641,7 @@ private lemma smoothedEulerVel_slope_le {r δ L T h : ℝ} (hr : 0 ≤ r) (hδ :
     (h • g (smoothedEulerPos r δ h g x₀ j))
   rw [norm_smul, Real.norm_eq_abs, norm_smul, Real.norm_of_nonneg hh0.le] at h1
   linarith [mul_le_of_le_one_left (norm_nonneg (smoothedEulerVel r δ h g x₀ j)) hα_abs]
+
 private lemma smoothedEulerState_succ_eq_field (r δ Δt : ℝ) (g : H → H) (x₀ : H) (j : ℕ) :
     smoothedEulerState r δ Δt g x₀ (j + 1) = smoothedEulerState r δ Δt g x₀ j + Δt •
     smoothedDampedField r δ g ((j : ℝ) * Δt) (smoothedEulerState r δ Δt g x₀ j) := by
@@ -589,6 +651,7 @@ private lemma smoothedEulerState_succ_eq_field (r δ Δt : ℝ) (g : H → H) (x
       max_comm ((j : ℝ) * Δt) δ]
     rw [sub_smul, one_smul, smul_sub, neg_smul, smul_neg, smul_smul,
       show Δt * (r / max δ ((j : ℝ) * Δt)) = r * Δt / max δ ((j : ℝ) * Δt) by ring]; abel
+
 /-- Uniform finite-horizon convergence of `smoothedEulerState` to `smoothedDampedState`. -/
 theorem eventually_norm_smoothedEulerState_sub_smoothedDampedState_lt [CompleteSpace H] {r δ L T :
     ℝ} (hδ : 0 < δ) (hL : 0 ≤ L) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x - y‖) (x₀ :
@@ -666,6 +729,7 @@ theorem eventually_norm_smoothedEulerState_sub_smoothedDampedState_lt [CompleteS
   have hhalf : ε₀ / K * Real.exp (K * T) = ε / 2 := by
     dsimp [ε₀]; field_simp [hK_pos.ne', (Real.exp_pos (K * T)).ne']
   linarith [half_lt_self hε, show 0 ≤ ε₀ / K by positivity]
+
 private lemma succ_rpow_mul_sub_div_le {r : ℝ} (hr : 0 < r) {k : ℕ} (hkr : r < (k : ℝ)) : ((k : ℝ) +
     1) ^ r * (((k : ℝ) - r) / (k : ℝ)) ≤ (k : ℝ) ^ r := by
   have hk : (0 : ℝ) < k := lt_trans hr hkr
@@ -682,6 +746,7 @@ private lemma succ_rpow_mul_sub_div_le {r : ℝ} (hr : 0 < r) {k : ℕ} (hkr : r
   rw [show ((k : ℝ) + 1) ^ r = (k : ℝ) ^ r * (1 + 1 / (k : ℝ)) ^ r by
     rw [← Real.mul_rpow hk.le (by positivity)]; congr 1; field_simp, mul_assoc]
   exact mul_le_of_le_one_right (by positivity) hprod
+
 private lemma sum_Ico_div_rpow_le_of_two_le {r : ℝ} (hr : 2 ≤ r) {k₀ : ℕ} (hk₀ : 2 ≤ k₀) (n : ℕ) : ∑
     k ∈ Finset.Ico k₀ n, ((k₀ : ℝ) / (k : ℝ)) ^ r ≤ 2 * (k₀ : ℝ) := by
   rcases le_or_gt n k₀ with hnk | hnk
@@ -715,6 +780,7 @@ private lemma sum_Ico_div_rpow_le_of_two_le {r : ℝ} (hr : 2 ≤ r) {k₀ : ℕ
     _ ≤ (k₀ : ℝ) ^ 2 / ((k₀ : ℝ) - 1) := by
         rw [mul_sub, mul_one_div]; linarith [mul_nonneg (sq_nonneg (k₀ : ℝ)) hn_inv]
     _ ≤ 2 * (k₀ : ℝ) := (div_le_iff₀ (by linarith)).2 (by nlinarith)
+
 private lemma momGrad_sub_smoothedEuler_step_le {β : ℕ → ℝ} (hβ : ∀ k : ℕ, |β k| ≤ 1) {r δ L h : ℝ}
     (hδ : 0 < δ) (hL : 0 ≤ L) (hh0 : 0 < h) (hrh : r * h ≤ δ) {g : H → H} (hg_lip : ∀ x y : H, ‖g x
     - g y‖ ≤ L * ‖x - y‖) (x₀ : H) : ‖smoothedEulerPos r δ h g x₀ 0 - (momGradState β (h ^ 2) g x₀
@@ -755,6 +821,7 @@ private lemma momGrad_sub_smoothedEuler_step_le {β : ℕ → ℝ} (hβ : ∀ k 
     have hg_bd : ‖g Xk - g yk1‖ ≤ L * ‖Xk - xk‖ + 2 * L * h * ‖zk‖ := by
       nlinarith [hg_lip Xk yk1, hy_bd k]
     rw [← show 1 - r / (k : ℝ) = ((k : ℝ) - r) / (k : ℝ) by field_simp [hk_pos.ne']]; nlinarith
+
 private lemma weighted_vel_err_bound {r L T h ε_h : ℝ} {k₀ : ℕ} {a b : ℕ → ℝ} (hr : 0 < r) (hL : 0 ≤
     L) (hh0 : 0 < h) (hε_nn : 0 ≤ ε_h) (hk₀_gt_r : r < (k₀ : ℝ)) (ha_nn : ∀ k : ℕ, 0 ≤ a k) (hb_nn :
     ∀ k : ℕ, 0 ≤ b k) (hb_step : ∀ k : ℕ, k₀ ≤ k → (k : ℝ) * h ≤ T → b (k + 1) ≤ ((k : ℝ) - r) / (k
@@ -795,6 +862,7 @@ private lemma weighted_vel_err_bound {r L T h ε_h : ℝ} {k₀ : ℕ} {a b : �
     rw [Nat.add_succ, Finset.sum_range_succ,
       show ((n + 1 : ℕ) : ℝ) * h * ε_h = (n : ℝ) * h * ε_h + ε_h * h by push_cast; ring]
     linarith
+
 private lemma disc_gronwall_sum {L T h Φ : ℝ} (hL : 0 ≤ L) (hT : 0 < T) (hh0 : 0 < h) (hΦ_nn : 0 ≤
     Φ) {a : ℕ → ℝ} (ha_nn : ∀ k : ℕ, 0 ≤ a k) (ha_le : ∀ m : ℕ, (m : ℝ) * h ≤ T → a m ≤ Φ + L * T *
     h * ∑ k ∈ Finset.range m, a k) : ∀ n : ℕ, (n : ℝ) * h ≤ T → a n ≤ Φ * Real.exp (L * T ^ 2) := by
@@ -815,6 +883,7 @@ private lemma disc_gronwall_sum {L T h Φ : ℝ} (hL : 0 ≤ L) (hT : 0 < T) (hh
     (mul_le_mul_of_nonneg_left hnT (by positivity)).trans_eq (by ring)
   exact ((ha_le n hnT).trans (hU_exp n hnT)).trans
     (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hLT) hΦ_nn)
+
 private lemma floor_div_succ_bounds {r δ h : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ) (hh0 : 0 < h) (hh_r : (r +
     3) * h ≤ δ) : δ < ((⌊δ / h⌋₊ + 1 : ℕ) : ℝ) * h ∧ ((⌊δ / h⌋₊ + 1 : ℕ) : ℝ) * h ≤ 2 * δ ∧ r + 3 <
     ((⌊δ / h⌋₊ + 1 : ℕ) : ℝ) ∧ 3 < ⌊δ / h⌋₊ + 1 := by
@@ -826,6 +895,7 @@ private lemma floor_div_succ_bounds {r δ h : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
     lt_of_mul_lt_mul_right (lt_of_le_of_lt hh_r hgt) hh0.le
   have h3 : (3 : ℝ) < ((⌊δ / h⌋₊ + 1 : ℕ) : ℝ) := (by linarith)
   exact ⟨hgt, by push_cast; linarith, hr3, by exact_mod_cast h3⟩
+
 private lemma momGrad_sub_smoothedEuler_master_le {β : ℕ → ℝ} (hβ : ∀ m : ℕ, |β m| ≤ 1) {r δ L T h
     ε_h S_bd : ℝ} (hr : 0 < r) (hδ0 : 0 < δ) (hL : 0 ≤ L) (hT : 0 < T) (hh0 : 0 < h) (hh1 : h ≤ 1)
     (hh_r : (r + 3) * h ≤ δ) (hε_nn : 0 ≤ ε_h) (hS_nn : 0 ≤ S_bd) {g : H → H} (hg_lip : ∀ x y : H,
@@ -903,6 +973,7 @@ private lemma momGrad_sub_smoothedEuler_master_le {β : ℕ → ℝ} (hβ : ∀ 
       (mul_le_mul_of_nonneg_right hd_le_T hnn).trans_eq (by ring)
     have hS6 := mul_le_mul_of_nonneg_left (hS_le (k₀ + d) hmT) (by positivity : 0 ≤ 6 * C₁ * δ)
     linarith [hd_ind d hmT, ha_short k₀ le_rfl hk₀T]
+
 private lemma eventually_momGrad_sub_smoothedEuler_le {β : ℕ → ℝ} (hβ : ∀ m : ℕ, |β m| ≤ 1) {r δ L T
     B_β q : ℝ} (S_bd ε' : ℝ) (hr : 0 < r) (hδ0 : 0 < δ) (hL : 0 ≤ L) (hT : 0 < T) (hB_nn : 0 ≤ B_β)
     (hq0 : 0 < q) (hq1 : q ≤ 1) (hS_nn : 0 ≤ S_bd) (hε' : 0 < ε') (hβ_diff : ∀ j : ℕ, 2 ≤ j → |(1 -
@@ -963,6 +1034,7 @@ private lemma eventually_momGrad_sub_smoothedEuler_le {β : ℕ → ℝ} (hβ : 
   linarith [hmaster, show (8 * C₁ * δ ^ 2 + 6 * C₁ * δ * S_bd + T ^ 2 * (M_δ * h ^ q)) *
     Real.exp (L * T ^ 2) = (8 * C₁ * δ ^ 2 + 6 * C₁ * δ * S_bd) * Real.exp (L * T ^ 2) +
       T ^ 2 * (M_δ * h ^ q) * Real.exp (L * T ^ 2) by ring]
+
 private lemma dampedNesterov_beta_pert {r : ℝ} (hr : 0 < r) : (∀ m : ℕ, |(m : ℝ) / ((m : ℝ) + r)| ≤
     1) ∧ ∀ j : ℕ, 2 ≤ j → |(1 - r / (j : ℝ)) - (j : ℝ) / ((j : ℝ) + r)| ≤ 2 * r ^ 2 / ((j : ℝ) ^ (1
     : ℝ) * ((j : ℝ) + 1)) := by
@@ -976,6 +1048,7 @@ private lemma dampedNesterov_beta_pert {r : ℝ} (hr : 0 < r) : (∀ m : ℕ, |(
       abs_of_nonneg (by positivity), show r ^ 2 / ((j : ℝ) * ((j : ℝ) + r)) =
         2 * r ^ 2 / (2 * (j : ℝ) * ((j : ℝ) + r)) by field_simp]
     exact div_le_div_of_nonneg_left (by positivity) (by positivity) (by nlinarith)
+
 private lemma thetaNesterov_beta_pert : (∀ m : ℕ, |nesterovThetaMomentum (m + 1)| ≤ 1) ∧ ∀ j : ℕ, 2
     ≤ j → |(1 - 3 / (j : ℝ)) - nesterovThetaMomentum (j + 1)| ≤ 33 / ((j : ℝ) ^ (1 / 2 : ℝ) * ((j :
     ℝ) + 1)) := by
@@ -1012,6 +1085,7 @@ private lemma thetaNesterov_beta_pert : (∀ m : ℕ, |nesterovThetaMomentum (m 
             (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (by rw [hjr1_eq]; linarith)) hjr1_pos.le)
   linarith [show 3 / (Real.sqrt (j : ℝ) * ((j : ℝ) + 1)) +
     30 / (Real.sqrt (j : ℝ) * ((j : ℝ) + 1)) = 33 / (Real.sqrt (j : ℝ) * ((j : ℝ) + 1)) by ring]
+
 /-- **Quantitative discrete-to-smoothed-Euler `O(δ^2) + o_s(1)` error bound (`2 ≤ r`).** -/
 theorem exists_eventually_norm_smoothedEulerPos_sub_dampedNesterovIter_le {r L T : ℝ} (hr : 2 ≤ r)
     (hL : 0 ≤ L) (hT : 0 < T) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x - y‖) (x₀ : H) :
@@ -1031,6 +1105,7 @@ theorem exists_eventually_norm_smoothedEulerPos_sub_dampedNesterovIter_le {r L T
   filter_upwards [hev] with s hs k hk
   simpa only [dampedNesterovIter_def, dampedNesterovState_eq_momGradState] using
     (hs k hk).trans_eq (by dsimp [C₁]; ring)
+
 private lemma momGrad_scaling_limit [CompleteSpace H] {β : ℕ → ℝ} (hβ : ∀ m : ℕ, |β m| ≤ 1) {r L T
     B_β q : ℝ} (hr : 0 < r) (hL : 0 ≤ L) (hT : 0 ≤ T) (hB_nn : 0 ≤ B_β) (hq0 : 0 < q) (hq1 : q ≤ 1)
     (hβ_diff : ∀ j : ℕ, 2 ≤ j → |(1 - r / (j : ℝ)) - β j| ≤ B_β / ((j : ℝ) ^ q * ((j : ℝ) + 1))) {g
@@ -1120,6 +1195,7 @@ private lemma momGrad_scaling_limit [CompleteSpace H] {β : ℕ → ℝ} (hβ : 
   refine (Finset.sup'_lt_iff Finset.nonempty_Iic).2 fun k hk_mem ↦ hs k ?_
   exact (le_div_iff₀ hh0).1 ((Nat.cast_le.2 (Finset.mem_Iic.1 hk_mem)).trans
     (Nat.floor_le (by positivity)))
+
 /-- **Uniform finite-horizon step-size scaling limit for generalized Nesterov acceleration.** -/
 theorem tendsto_max_norm_dampedNesterovIter_sub_singularDampedFlow [CompleteSpace H] {r L T : ℝ} (hr
     : 0 < r) (hL : 0 ≤ L) (hT : 0 ≤ T) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x - y‖)
@@ -1129,6 +1205,7 @@ theorem tendsto_max_norm_dampedNesterovIter_sub_singularDampedFlow [CompleteSpac
   obtain ⟨hβ, hdiff⟩ := dampedNesterov_beta_pert hr
   simpa only [dampedNesterovIter_def, dampedNesterovState_eq_momGradState] using
     momGrad_scaling_limit hβ hr hL hT (by positivity) zero_lt_one le_rfl hdiff hg_lip x₀
+
 /-- **Uniform finite-horizon step-size scaling limit for the classical `θ_k` Nesterov scheme.** -/
 theorem tendsto_max_norm_thetaNesterovIter_sub_singularDampedFlow [CompleteSpace H] {L T : ℝ} (hL :
     0 ≤ L) (hT : 0 ≤ T) {g : H → H} (hg_lip : ∀ x y : H, ‖g x - g y‖ ≤ L * ‖x - y‖) (x₀ : H) :
@@ -1157,12 +1234,14 @@ private lemma quad_complex_factorization_real {b c : ℝ} (hΔ : 4 * c ≤ b ^ 2
   refine ⟨Real.sqrt_nonneg _, hs_sq, hprod, hsum, fun z ↦ ?_⟩
   rw [show z ^ 2 - (b : ℂ) * z + (c : ℂ) = (z - (r₁ : ℂ)) * (z - (r₂ : ℂ)) by
     rw [← hsum, ← hprod]; push_cast; ring, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
 private lemma norm_sq_add_mul_I (x y : ℝ) : ‖(x : ℂ) + (y : ℂ) * Complex.I‖ ^ 2 = x ^ 2 + y ^ 2 :=
     by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
     Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.add_im, Complex.mul_im,
     zero_add]; ring
+
 private lemma quad_complex_factorization_conj {b c : ℝ} (hΔ : b ^ 2 < 4 * c) : 0 < c ∧ (∃ z₁ : ℂ, z₁
     ^ 2 - (b : ℂ) * z₁ + (c : ℂ) = 0 ∧ ‖z₁‖ ^ 2 = c) ∧ ∀ z : ℂ, z ^ 2 - (b : ℂ) * z + (c : ℂ) = 0 →
     ‖z‖ ^ 2 = c := by
@@ -1179,6 +1258,7 @@ private lemma quad_complex_factorization_conj {b c : ℝ} (hΔ : b ^ 2 < 4 * c) 
   have hnorm2 : ‖z₂‖ ^ 2 = c := (by dsimp [z₂]; rw [norm_sq_add_mul_I]; linarith [hs_sq])
   refine ⟨by nlinarith [sq_nonneg b], ⟨z₁, by rw [hfac]; simp, hnorm1⟩, fun z hz ↦ ?_⟩
   rw [hfac, mul_eq_zero, sub_eq_zero, sub_eq_zero] at hz; rcases hz with rfl | rfl <;> assumption
+
 private lemma quad_complex_roots_lt_one_iff (b c : ℝ) : (∀ z : ℂ, z ^ 2 - (b : ℂ) * z + (c : ℂ) = 0
     → ‖z‖ < 1) ↔ |c| < 1 ∧ |b| < 1 + c := by
   rcases le_or_gt (4 * c) (b ^ 2) with hΔ | hΔ
@@ -1209,6 +1289,7 @@ private lemma quad_complex_roots_lt_one_iff (b c : ℝ) : (∀ z : ℂ, z ^ 2 - 
     have hc_lt1 : c < 1 := (by nlinarith [h z₁ hz₁_root, hz₁_norm, norm_nonneg z₁])
     have hsq : |b| ^ 2 < (1 + c) ^ 2 := (by rw [sq_abs]; nlinarith [sq_nonneg (1 - c)])
     exact ⟨abs_lt.2 ⟨by linarith, hc_lt1⟩, by nlinarith [abs_nonneg b]⟩
+
 private lemma quad_complex_roots_le_one_iff (b c : ℝ) : (∀ z : ℂ, z ^ 2 - (b : ℂ) * z + (c : ℂ) = 0
     → ‖z‖ ≤ 1) ↔ |c| ≤ 1 ∧ |b| ≤ 1 + c := by
   rcases le_or_gt (4 * c) (b ^ 2) with hΔ | hΔ
@@ -1239,27 +1320,33 @@ private lemma quad_complex_roots_le_one_iff (b c : ℝ) : (∀ z : ℂ, z ^ 2 - 
     have hc_le1 : c ≤ 1 := (by nlinarith [h z₁ hz₁_root, hz₁_norm, norm_nonneg z₁])
     have hsq : |b| ^ 2 ≤ (1 + c) ^ 2 := (by rw [sq_abs]; nlinarith [sq_nonneg (1 - c)])
     exact ⟨abs_le.2 ⟨by linarith, hc_le1⟩, by nlinarith [abs_nonneg b]⟩
+
 /-- Quadratic characteristic polynomial `z^2 - (2 - Δt^2 * eig - damp) * z + (1 - damp)`. -/
 def eulerCharPoly (Δt damp eig : ℝ) (z : ℂ) : ℂ :=
   z ^ 2 - ((2 - Δt ^ 2 * eig - damp : ℝ) : ℂ) * z + ((1 - damp : ℝ) : ℂ)
+
 /-- Defining formula for `Optimization.eulerCharPoly`. -/
 theorem eulerCharPoly_def (Δt damp eig : ℝ) (z : ℂ) : eulerCharPoly Δt damp eig z = z ^ 2 - ((2 - Δt
     ^ 2 * eig - damp : ℝ) : ℂ) * z + ((1 - damp : ℝ) : ℂ) := rfl
+
 /-- Constant term evaluation `eulerCharPoly Δt damp eig 0 = (1 - damp : ℂ)`. -/
 @[simp] theorem eulerCharPoly_zero (Δt damp eig : ℝ) : eulerCharPoly Δt damp eig 0 = ((1 - damp : ℝ)
     : ℂ) := by simp [eulerCharPoly_def]
+
 /-- Exact open-unit-disk Schur–Jury root-locus stability criterion. -/
 theorem norm_root_eulerCharPoly_lt_one_iff {Δt damp eig : ℝ} : (∀ z : ℂ, eulerCharPoly Δt damp eig z
     = 0 → ‖z‖ < 1) ↔ 0 < damp ∧ 0 < Δt ^ 2 * eig ∧ Δt ^ 2 * eig < 4 - 2 * damp := by
   simp only [eulerCharPoly_def]; rw [quad_complex_roots_lt_one_iff, abs_lt, abs_lt]
   exact ⟨fun ⟨⟨h1, h2⟩, h3, h4⟩ ↦ ⟨by linarith, by linarith, by linarith⟩,
     fun ⟨h1, h2, h3⟩ ↦ ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩⟩
+
 /-- Exact closed-unit-disk Schur–Jury root-locus stability criterion. -/
 theorem norm_root_eulerCharPoly_le_one_iff {Δt damp eig : ℝ} : (∀ z : ℂ, eulerCharPoly Δt damp eig z
     = 0 → ‖z‖ ≤ 1) ↔ 0 ≤ damp ∧ 0 ≤ Δt ^ 2 * eig ∧ Δt ^ 2 * eig ≤ 4 - 2 * damp := by
   simp only [eulerCharPoly_def]; rw [quad_complex_roots_le_one_iff, abs_le, abs_le]
   exact ⟨fun ⟨⟨h1, h2⟩, h3, h4⟩ ↦ ⟨by linarith, by linarith, by linarith⟩,
     fun ⟨h1, h2, h3⟩ ↦ ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩⟩
+
 /-- Asymptotic root-locus stability below the `2 / √L` step-size threshold. -/
 theorem norm_root_eulerCharPoly_lt_one_of_lt_two_div_sqrt {Δt damp eig L : ℝ} (hL : 0 < L) (hΔt_pos
     : 0 < Δt) (hΔt : Δt < 2 / Real.sqrt L) (hdamp_pos : 0 < damp) (hdamp : damp < 2 - Δt ^ 2 * L /
@@ -1270,6 +1357,7 @@ theorem norm_root_eulerCharPoly_lt_one_of_lt_two_div_sqrt {Δt damp eig L : ℝ}
   rw [mul_pow, Real.sq_sqrt hL.le] at h1
   exact ⟨hdamp_pos, mul_pos (sq_pos_of_pos hΔt_pos) heig.1,
     by linarith [mul_le_mul_of_nonneg_left heig.2 (sq_nonneg Δt)]⟩
+
 /-- Root-locus numerical instability above the `2 / √L` step-size threshold. -/
 theorem exists_root_eulerCharPoly_gt_one_of_two_div_sqrt_lt {Δt damp L : ℝ} (hL : 0 < L) (hΔt : 2 /
     Real.sqrt L < Δt) (hdamp_nn : 0 ≤ damp) : ∃ r : ℝ, r < -1 ∧ eulerCharPoly Δt damp L (r : ℂ) = 0
@@ -1289,13 +1377,17 @@ theorem exists_root_eulerCharPoly_gt_one_of_two_div_sqrt_lt {Δt damp L : ℝ} (
       rw [show r ^ 2 - b * r + c = 0 by dsimp [r]; nlinarith [hs_sq], Complex.ofReal_zero]
     push_cast at hcast; exact hcast
   · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_neg (by linarith)]; linarith
+
 /-- One-step amplification multiplier `1 - Δt * eig` of forward-Euler gradient descent. -/
 def gradEulerMultiplier (Δt eig : ℝ) : ℝ := 1 - Δt * eig
+
 /-- Defining formula for `Optimization.gradEulerMultiplier`. -/
 theorem gradEulerMultiplier_def (Δt eig : ℝ) : gradEulerMultiplier Δt eig = 1 - Δt * eig := rfl
+
 /-- Zero-eigenvalue multiplier `gradEulerMultiplier Δt 0 = 1`. -/
 @[simp] theorem gradEulerMultiplier_zero_right (Δt : ℝ) : gradEulerMultiplier Δt 0 = 1 := by
   simp [gradEulerMultiplier_def]
+
 /-- Worst-case stability threshold for vanilla gradient-flow forward Euler: `Δt ≤ 2 / L`. -/
 theorem abs_gradEulerMultiplier_le_one_iff {Δt L : ℝ} (hΔt : 0 < Δt) (hL : 0 < L) : (∀ eig ∈ Icc 0
     L, |gradEulerMultiplier Δt eig| ≤ 1) ↔ Δt ≤ 2 / L := by
@@ -1304,12 +1396,14 @@ theorem abs_gradEulerMultiplier_le_one_iff {Δt L : ℝ} (hΔt : 0 < Δt) (hL : 
   · rw [gradEulerMultiplier_def, abs_le]
     have hp := (mul_le_mul_of_nonneg_left heig.2 hΔt.le).trans ((le_div_iff₀ hL).1 h)
     exact ⟨by linarith [mul_nonneg hΔt.le heig.1], by linarith [mul_nonneg hΔt.le heig.1]⟩
+
 /-- Strict separation of maximum stable Euler step sizes for `1 < L`: `2 / L < 2 / √L`. -/
 theorem two_div_lt_two_div_sqrt {L : ℝ} (hL : 1 < L) : 2 / L < 2 / Real.sqrt L := by
   have hL_pos : 0 < L := (by positivity)
   have h1 : 1 < Real.sqrt L := (by rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt zero_le_one hL)
   exact div_lt_div_of_pos_left (by positivity) (Real.sqrt_pos.2 hL_pos)
     (by nlinarith [Real.mul_self_sqrt hL_pos.le])
+
 /-- Concrete non-vacuity witness on any nontrivial complete real normed space `H`. -/
 theorem exists_nontrivial_dampedNesterovIter_scaling_limit {H : Type*} [NormedAddCommGroup H]
     [NormedSpace ℝ H] [CompleteSpace H] [Nontrivial H] : ∃ (g : H → H) (x₀ : H), (∀ x y : H, ‖g x -

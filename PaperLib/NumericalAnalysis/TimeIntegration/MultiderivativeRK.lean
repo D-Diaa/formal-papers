@@ -55,46 +55,61 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module 
 `Y₂ = y₀ + (c₂ * h) • L y₀ + (ahat₂₁ * h ^ 2) • G y₀` of a two-stage two-derivative scheme. -/
 def twoDerivStage (c₂ ahat₂₁ : ℝ) (L G : E → E) (h : ℝ) (y₀ : E) : E :=
   y₀ + (c₂ * h) • L y₀ + (ahat₂₁ * h ^ 2) • G y₀
+
 lemma twoDerivStage_def (c₂ ahat₂₁ : ℝ) (L G : E → E) (h : ℝ) (y₀ : E) :
     twoDerivStage c₂ ahat₂₁ L G h y₀ = y₀ + (c₂ * h) • L y₀ + (ahat₂₁ * h ^ 2) • G y₀ := rfl
+
 @[simp, grind =] lemma twoDerivStage_apply (c₂ ahat₂₁ : ℝ) (L G : E → E) (h : ℝ) (y₀ : E) :
     twoDerivStage c₂ ahat₂₁ L G h y₀ = y₀ + (c₂ * h) • L y₀ + (ahat₂₁ * h ^ 2) • G y₀ := rfl
+
 /-- Parametric explicit two-stage two-derivative one-step update
 `y₀ + (b₁ * h) • L y₀ + h ^ 2 • (bhat₁ • G y₀ + bhat₂ • G (twoDerivStage c₂ ahat₂₁ L G h y₀))`. -/
 def twoDerivStep (c₂ ahat₂₁ b₁ bhat₁ bhat₂ : ℝ) (L G : E → E) (h : ℝ) (y₀ : E) : E :=
   y₀ + (b₁ * h) • L y₀ + h ^ 2 • (bhat₁ • G y₀ + bhat₂ • G (twoDerivStage c₂ ahat₂₁ L G h y₀))
+
 lemma twoDerivStep_def (c₂ ahat₂₁ b₁ bhat₁ bhat₂ : ℝ) (L G : E → E) (h : ℝ) (y₀ : E) :
     twoDerivStep c₂ ahat₂₁ b₁ bhat₁ bhat₂ L G h y₀ = y₀ + (b₁ * h) • L y₀ +
       h ^ 2 • (bhat₁ • G y₀ + bhat₂ • G (twoDerivStage c₂ ahat₂₁ L G h y₀)) := rfl
+
 @[simp, grind =] lemma twoDerivStep_apply (c₂ ahat₂₁ b₁ bhat₁ bhat₂ : ℝ) (L G : E → E)
     (h : ℝ) (y₀ : E) : twoDerivStep c₂ ahat₂₁ b₁ bhat₁ bhat₂ L G h y₀ = y₀ + (b₁ * h) • L y₀ +
       h ^ 2 • (bhat₁ • G y₀ + bhat₂ • G (twoDerivStage c₂ ahat₂₁ L G h y₀)) := rfl
+
 /-- Canonical Li–Du (2016) / Seal–Güçlü–Christlieb (2014) internal stage at `(1/2, 1/8)`. -/
 noncomputable def liDuStage (L G : E → E) (h : ℝ) (y₀ : E) : E :=
   twoDerivStage (1 / 2) (1 / 8) L G h y₀
+
 lemma liDuStage_def (L G : E → E) (h : ℝ) (y₀ : E) :
     liDuStage L G h y₀ = twoDerivStage (1 / 2) (1 / 8) L G h y₀ := rfl
+
 @[simp, grind =] lemma liDuStage_apply (L G : E → E) (h : ℝ) (y₀ : E) :
     liDuStage L G h y₀ = y₀ + (h / 2) • L y₀ + (h ^ 2 / 8) • G y₀ := by
   simp [liDuStage, twoDerivStage, div_eq_inv_mul]
+
 /-- Zero-step identity for `liDuStage`. -/
 @[grind =] lemma liDuStage_zero_step (L G : E → E) (y₀ : E) : liDuStage L G 0 y₀ = y₀ := by simp
+
 /-- Canonical Li–Du (2016) / Seal–Güçlü–Christlieb (2014) fourth-order two-stage two-derivative
 step map with `(c₂, ahat₂₁, b₁, bhat₁, bhat₂) = (1/2, 1/8, 1, 1/6, 1/3)`. -/
 noncomputable def liDuStep (L G : E → E) (h : ℝ) (y₀ : E) : E :=
   twoDerivStep (1 / 2) (1 / 8) 1 (1 / 6) (1 / 3) L G h y₀
+
 lemma liDuStep_def (L G : E → E) (h : ℝ) (y₀ : E) :
     liDuStep L G h y₀ = twoDerivStep (1 / 2) (1 / 8) 1 (1 / 6) (1 / 3) L G h y₀ := rfl
+
 @[simp, grind =] lemma liDuStep_apply (L G : E → E) (h : ℝ) (y₀ : E) :
     liDuStep L G h y₀ =
       y₀ + h • L y₀ + h ^ 2 • ((1 / 6 : ℝ) • G y₀ + (1 / 3 : ℝ) • G (liDuStage L G h y₀)) := by
   simp [liDuStep, twoDerivStep, liDuStage]
+
 /-- Zero-step identity for `liDuStep`. -/
 @[grind =] lemma liDuStep_zero_step (L G : E → E) (y₀ : E) : liDuStep L G 0 y₀ = y₀ := by simp
+
 /-- Any `ℝ`-linear map `φ : E →ₗ[ℝ] F` annihilating `L` and `G` is preserved by `liDuStage`. -/
 theorem liDuStage_map_linear_eq (φ : E →ₗ[ℝ] F) {L G : E → E}
     (hL : ∀ u : E, φ (L u) = 0) (hG : ∀ u : E, φ (G u) = 0) (h : ℝ) (y₀ : E) :
     φ (liDuStage L G h y₀) = φ y₀ := by simp [liDuStage_apply, map_add, map_smul, hL, hG]
+
 /-- Any `ℝ`-linear map `φ : E →ₗ[ℝ] F` annihilating `L` and `G` is preserved by `liDuStep`. -/
 theorem liDuStep_map_linear_eq (φ : E →ₗ[ℝ] F) {L G : E → E}
     (hL : ∀ u : E, φ (L u) = 0) (hG : ∀ u : E, φ (G u) = 0) (h : ℝ) (y₀ : E) :
@@ -106,10 +121,12 @@ with parameters `(c₂, ahat₂₁, b₁, bhat₁, bhat₂)`. -/
 def IsTwoDerivOrderFour (c₂ ahat₂₁ b₁ bhat₁ bhat₂ : ℝ) : Prop :=
   b₁ = 1 ∧ bhat₁ + bhat₂ = 1 / 2 ∧ bhat₂ * c₂ = 1 / 6 ∧ bhat₂ * ahat₂₁ = 1 / 24 ∧
     (1 / 2) * bhat₂ * c₂ ^ 2 = 1 / 24
+
 lemma isTwoDerivOrderFour_def (c₂ ahat₂₁ b₁ bhat₁ bhat₂ : ℝ) :
     IsTwoDerivOrderFour c₂ ahat₂₁ b₁ bhat₁ bhat₂ =
       (b₁ = 1 ∧ bhat₁ + bhat₂ = 1 / 2 ∧ bhat₂ * c₂ = 1 / 6 ∧ bhat₂ * ahat₂₁ = 1 / 24 ∧
         (1 / 2) * bhat₂ * c₂ ^ 2 = 1 / 24) := rfl
+
 /-- **Sharp Algebraic Uniqueness Theorem** for two-stage fourth-order two-derivative schemes:
 the five fourth-order conditions hold if and only if
 `(c₂, ahat₂₁, b₁, bhat₁, bhat₂) = (1/2, 1/8, 1, 1/6, 1/3)`. -/
@@ -127,9 +144,11 @@ the five fourth-order conditions hold if and only if
     have hbhat₁_eq : bhat₁ = 1 / 6 := by rw [hbhat₂_eq] at hsum; linarith
     exact ⟨hc₂_eq, hahat_eq, hb₁, hbhat₁_eq, hbhat₂_eq⟩
   · rintro ⟨rfl, rfl, rfl, rfl, rfl⟩; norm_num [IsTwoDerivOrderFour]
+
 /-- Positive witness: the canonical Li–Du coefficients `(1/2, 1/8, 1, 1/6, 1/3)` satisfy
 `IsTwoDerivOrderFour`. -/
 theorem isTwoDerivOrderFour_liDu : IsTwoDerivOrderFour (1 / 2) (1 / 8) 1 (1 / 6) (1 / 3) := by simp
+
 /-- Negative witness: no parameter tuple with `ahat₂₁ = 0` satisfies `IsTwoDerivOrderFour`. -/
 theorem not_isTwoDerivOrderFour_of_ahat_zero (c₂ b₁ bhat₁ bhat₂ : ℝ) :
     ¬ IsTwoDerivOrderFour c₂ 0 b₁ bhat₁ bhat₂ := by
@@ -156,10 +175,13 @@ end LinearOperator
 /-- Fourth-order complex stability polynomial `R₄(z) = 1 + z + z^2 / 2 + z^3 / 6 + z^4 / 24` of
 the Li–Du two-stage fourth-order scheme. -/
 noncomputable def liDuStabilityPoly (z : ℂ) : ℂ := 1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24
+
 lemma liDuStabilityPoly_def (z : ℂ) :
     liDuStabilityPoly z = 1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 := rfl
+
 @[simp, grind =] lemma liDuStabilityPoly_apply (z : ℂ) :
     liDuStabilityPoly z = 1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 := rfl
+
 /-- Squared modulus of `liDuStabilityPoly` along the imaginary axis `z = i y`:
 `Complex.normSq (liDuStabilityPoly (Complex.I * y)) = 1 + y ^ 6 * (y ^ 2 - 8) / 576`. -/
 theorem normSq_liDuStabilityPoly_imag (y : ℝ) :
@@ -169,6 +191,7 @@ theorem normSq_liDuStabilityPoly_imag (y : ℝ) :
     · simp [pow_succ, mul_comm, mul_left_comm]; ring
     · simp [pow_succ, mul_comm, mul_left_comm]; ring
   rw [hz, Complex.normSq_apply]; ring
+
 /-- Exact imaginary-axis CFL stability threshold for `liDuStabilityPoly`:
 `‖liDuStabilityPoly (Complex.I * y)‖ ≤ 1 ↔ |y| ≤ 2 * Real.sqrt 2`. -/
 theorem norm_liDuStabilityPoly_imag_le_one_iff (y : ℝ) :
@@ -189,6 +212,7 @@ theorem norm_liDuStabilityPoly_imag_le_one_iff (y : ℝ) :
   · intro hy2; have h6 : 0 ≤ y ^ 6 := by positivity
     have hnum : y ^ 6 * (y ^ 2 - 8) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h6 (by linarith)
     linarith
+
 /-- Instability witness outside the imaginary-axis CFL interval: at `y = 3`,
 `1 < ‖liDuStabilityPoly (Complex.I * 3)‖`. -/
 theorem one_lt_norm_liDuStabilityPoly_imag_three :
@@ -223,6 +247,7 @@ theorem contDiff_autonomous_ode_solution {L G : E → E} {y : ℝ → E}
     exact ⟨hy_diff, by rw [hy_deriv]; exact hL.continuous.comp hy_diff.continuous⟩
   exact ⟨hG_cd, hstep 4 le_rfl (hstep 3 (by norm_num) (hstep 2 (by norm_num)
     (hstep 1 (by norm_num) hy1)))⟩
+
 /-- Second derivative identity `iteratedDeriv 2 y t = G (y t)` for an autonomous ODE solution. -/
 theorem iteratedDeriv_autonomous_ode_two {L G : E → E} {y : ℝ → E}
     (hL : ContDiff ℝ 4 L) (hG : ∀ u : E, G u = fderiv ℝ L u (L u))
@@ -232,6 +257,7 @@ theorem iteratedDeriv_autonomous_ode_two {L G : E → E} {y : ℝ → E}
   have hcomp : HasDerivAt (fun s ↦ L (y s)) (fderiv ℝ L (y t) (L (y t))) t :=
     ((hL.differentiable (by norm_num)) (y t)).hasFDerivAt.comp_hasDerivAt t (hy t)
   rw [iteratedDeriv_succ, iteratedDeriv_one, hy_deriv, hcomp.deriv, hG]
+
 /-- Third derivative identity `iteratedDeriv 3 y t = fderiv ℝ G (y t) (L (y t))` for an
 autonomous ODE solution. -/
 theorem iteratedDeriv_autonomous_ode_three {L G : E → E} {y : ℝ → E}
@@ -244,6 +270,7 @@ theorem iteratedDeriv_autonomous_ode_three {L G : E → E} {y : ℝ → E}
   have hcomp : HasDerivAt (fun s ↦ G (y s)) (fderiv ℝ G (y t) (L (y t))) t :=
     ((hG_cd.differentiable (by norm_num)) (y t)).hasFDerivAt.comp_hasDerivAt t (hy t)
   rw [iteratedDeriv_succ, hy2, hcomp.deriv]
+
 /-- Fourth derivative identity
 `iteratedDeriv 4 y t = fderiv ℝ (fderiv ℝ G) (y t) (L (y t)) (L (y t)) + fderiv ℝ G (y t) (G (y t))`
 for an autonomous ODE solution. -/
@@ -308,6 +335,7 @@ private lemma norm_sub_taylorWithinEval_le {f : ℝ → E} {a b C : ℝ} {n : �
   refine hres.trans_eq ?_
   simp only [B, sub_self, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false, not_false_eq_true,
     zero_pow, sub_zero]; ring
+
 private lemma norm_contDiff3_quadratic_taylor_sub_le_of_segment {G : E → E} {y₀ δ : E} {K₃ : ℝ}
     (hG : ContDiff ℝ 3 G)
     (hK₃ : ∀ s ∈ Set.Icc (0 : ℝ) 1, ‖iteratedFDeriv ℝ 3 G (y₀ + s • δ)‖ ≤ K₃) :
@@ -369,6 +397,7 @@ private lemma norm_contDiff3_quadratic_taylor_sub_le_of_segment {G : E → E} {y
     simp only [γ, one_smul]; abel] at htay
   have hf3 : ((Nat.factorial 3 : ℕ) : ℝ) = 6 := by norm_num [Nat.factorial]
   exact htay.trans_eq (by rw [hf3, sub_zero, one_pow, mul_one]; ring)
+
 /-- Quadratic Fréchet Taylor remainder bound for `ContDiff ℝ 3 G`:
 if `∀ u, ‖iteratedFDeriv ℝ 3 G u‖ ≤ K₃`, then for all `y₀ δ : E`,
 `‖G (y₀ + δ) - G y₀ - fderiv ℝ G y₀ δ - (1 / 2) • fderiv ℝ (fderiv ℝ G) y₀ δ δ‖ ≤`
@@ -378,6 +407,7 @@ theorem norm_contDiff3_quadratic_taylor_sub_le {G : E → E} {K₃ : ℝ}
     ‖G (y₀ + δ) - G y₀ - fderiv ℝ G y₀ δ - (1 / 2 : ℝ) • fderiv ℝ (fderiv ℝ G) y₀ δ δ‖ ≤
       K₃ / 6 * ‖δ‖ ^ 3 :=
   norm_contDiff3_quadratic_taylor_sub_le_of_segment hG (fun _ _ ↦ hK₃ _)
+
 private lemma norm_liDuStep_sub_exact_le_of_segment {L G : E → E} {y : ℝ → E} {t₀ h₀ h K₃ M₅ : ℝ}
     (hL : ContDiff ℝ 4 L) (hG : ∀ u : E, G u = fderiv ℝ L u (L u))
     (hy : ∀ t : ℝ, HasDerivAt y (L (y t)) t)
@@ -518,6 +548,7 @@ private lemma norm_liDuStep_sub_exact_le_of_segment {L G : E → E} {y : ℝ →
   linarith [show C * h ^ 5 = (M₅ / 120 + ‖fderiv ℝ (fderiv ℝ G) y₀‖ * ‖L y₀‖ * ‖G y₀‖ / 48 +
       h₀ * ‖fderiv ℝ (fderiv ℝ G) y₀‖ * ‖G y₀‖ ^ 2 / 384 +
       K₃ / 18 * (‖L y₀‖ / 2 + h₀ * ‖G y₀‖ / 8) ^ 3) * h ^ 5 from rfl]
+
 /-- **Genuine nonlinear fifth-order local truncation error bound** in any real normed space `E`:
 for `L` of class `C^4`, `G u = fderiv ℝ L u (L u)`, `∀ t, HasDerivAt y (L (y t)) t`,
 `∀ u, ‖iteratedFDeriv ℝ 3 G u‖ ≤ K₃`, and `∀ t ∈ [t₀, t₀ + h], ‖iteratedDeriv 5 y t‖ ≤ M₅`
@@ -532,6 +563,7 @@ theorem norm_liDuStep_sub_exact_le {L G : E → E} {y : ℝ → E} {t₀ h₀ h 
       K₃ / 18 * (‖L y₀‖ / 2 + h₀ * ‖G y₀‖ / 8) ^ 3
     ‖liDuStep L G h y₀ - y (t₀ + h)‖ ≤ C * h ^ 5 :=
   norm_liDuStep_sub_exact_le_of_segment hL hG hy (fun _ _ ↦ hK₃ _) hM₅ hh hh₀
+
 /-- **Lipschitz increment bound** for `liDuStep`: if `L` is `K_L`-Lipschitz and `G` is
 `K_G`-Lipschitz (`K_L, K_G ≥ 0`), then `liDuStep L G` has Lipschitz increment constant
 `K_L + h₀ / 2 * K_G + h₀ ^ 2 / 6 * K_G * K_L + h₀ ^ 3 / 24 * K_G ^ 2` on `(0, h₀]`. -/
@@ -580,6 +612,7 @@ theorem hasLipschitzIncrement_liDuStep {L G : E → E} {K_L K_G : ℝ}
         (L v + (h / 6) • G v + (h / 3) • G (liDuStage L G h v))‖ ≤
       (K_L + h / 2 * K_G + h ^ 2 / 6 * K_G * K_L + h ^ 3 / 24 * K_G ^ 2) * ‖u - v‖).trans
     (mul_le_mul_of_nonneg_right hpoly_le (norm_nonneg _))
+
 /-- **Fourth-order global convergence** of `liDuStep` along `TauCeti.flowOfLipschitz` on a real
 Banach space: for `L` globally `K_L`-Lipschitz and `C^4`, `G u = fderiv ℝ L u (L u)` globally
 `K_G`-Lipschitz (`K_G ≥ 0`), and any horizon `T`, there exists `C ≥ 0` such that
@@ -667,6 +700,7 @@ theorem norm_liDuStep_iterate_sub_flowOfLipschitz_le [CompleteSpace E]
       (hB_d2G t ht_mem).trans (le_max_left B_d2G 0)
     have hh₀_bd : h₀ ≤ h₀' := le_max_left h₀ 0
     dsimp only [C_loc]; gcongr
+
 /-- **Low-precision / perturbed operator sensitivity bound** for `liDuStep`: if `G` is
 `K_G`-Lipschitz (`K_G ≥ 0`), `‖LPert y₀ - L y₀‖ ≤ ε_L`, and `∀ u, ‖GPert u - G u‖ ≤ ε_G`, then
 `‖liDuStep LPert GPert h y₀ - liDuStep L G h y₀‖ ≤`
@@ -717,30 +751,38 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 and `0` at `h = 0`. -/
 noncomputable def reconstructFluxVal (h : ℝ) (Ihalf Ifull : E) : E :=
   if h = 0 then 0 else h⁻¹ • ((4 : ℝ) • Ihalf - Ifull)
+
 /-- Definitional unfolding of `reconstructFluxVal`. -/
 lemma reconstructFluxVal_def (h : ℝ) (Ihalf Ifull : E) :
     reconstructFluxVal h Ihalf Ifull = if h = 0 then 0 else h⁻¹ • ((4 : ℝ) • Ihalf - Ifull) := rfl
+
 /-- Totalized value of `reconstructFluxVal` at `h = 0`. -/
 @[simp, grind =] lemma reconstructFluxVal_zero (Ihalf Ifull : E) :
     reconstructFluxVal 0 Ihalf Ifull = 0 := by simp [reconstructFluxVal]
+
 /-- Evaluation of `reconstructFluxVal` at nonzero step `h ≠ 0`. -/
 @[simp, grind =] lemma reconstructFluxVal_of_ne_zero {h : ℝ} (hh : h ≠ 0) (Ihalf Ifull : E) :
     reconstructFluxVal h Ihalf Ifull = h⁻¹ • ((4 : ℝ) • Ihalf - Ifull) := ite_eq_right hh
+
 /-- Flux time-derivative reconstruction
 `R₁(h, I_half, I_full) = (h ^ 2)⁻¹ • (4 • I_full - 8 • I_half)` for `h ≠ 0`, and `0` at `h = 0`. -/
 noncomputable def reconstructFluxDeriv (h : ℝ) (Ihalf Ifull : E) : E :=
   if h = 0 then 0 else (h ^ 2)⁻¹ • ((4 : ℝ) • Ifull - (8 : ℝ) • Ihalf)
+
 /-- Definitional unfolding of `reconstructFluxDeriv`. -/
 lemma reconstructFluxDeriv_def (h : ℝ) (Ihalf Ifull : E) :
     reconstructFluxDeriv h Ihalf Ifull =
       if h = 0 then 0 else (h ^ 2)⁻¹ • ((4 : ℝ) • Ifull - (8 : ℝ) • Ihalf) := rfl
+
 /-- Totalized value of `reconstructFluxDeriv` at `h = 0`. -/
 @[simp, grind =] lemma reconstructFluxDeriv_zero (Ihalf Ifull : E) :
     reconstructFluxDeriv 0 Ihalf Ifull = 0 := by simp [reconstructFluxDeriv]
+
 /-- Evaluation of `reconstructFluxDeriv` at nonzero step `h ≠ 0`. -/
 @[simp, grind =] lemma reconstructFluxDeriv_of_ne_zero {h : ℝ} (hh : h ≠ 0) (Ihalf Ifull : E) :
     reconstructFluxDeriv h Ihalf Ifull = (h ^ 2)⁻¹ • ((4 : ℝ) • Ifull - (8 : ℝ) • Ihalf) :=
   ite_eq_right hh
+
 /-- Exact $2 \times 2$ linear-system equivalence for two-interval time-integral flux reconstruction:
 for `h ≠ 0`, `h • F₀ + (h ^ 2 / 2) • dF₀ = Ifull ∧ (h / 2) • F₀ + (h ^ 2 / 8) • dF₀ = Ihalf`
 if and only if
@@ -781,6 +823,7 @@ private lemma intervalIntegral_affine (a b : E) (t₀ τ : ℝ) :
     simpa [P] using h1.fun_add h2
   simpa [P] using intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hP t)
     ((by fun_prop : Continuous fun t : ℝ ↦ a + (t - t₀) • b).intervalIntegrable t₀ (t₀ + τ))
+
 /-- **Exact affine flux reproduction**: for `F t = a + (t - t₀) • b` and `h ≠ 0`, integrating over
 `t₀..(t₀ + h / 2)` and `t₀..(t₀ + h)` yields `reconstructFluxVal h I_half I_full = a = F t₀` and
 `reconstructFluxDeriv h I_half I_full = b = deriv F t₀`. -/
@@ -797,6 +840,7 @@ theorem reconstructFlux_affine_eq (a b : E) (t₀ : ℝ) {h : ℝ} (hh : h ≠ 0
   exact ⟨hsys.1.symm, hsys.2.symm, by simp [F], by
     simpa [F] using ((hasDerivAt_const t₀ a).fun_add
       (((hasDerivAt_id t₀).sub_const t₀).smul_const b)).deriv⟩
+
 omit [CompleteSpace E] in
 private lemma norm_taylor1_sub_le {F : ℝ → E} {t₀ t M₂ : ℝ} (hF : ContDiff ℝ 2 F)
     (hM₂ : ∀ s ∈ Set.uIcc t₀ t, ‖iteratedDeriv 2 F s‖ ≤ M₂) :
@@ -838,6 +882,7 @@ private lemma norm_taylor1_sub_le {F : ℝ → E} {t₀ t M₂ : ℝ} (hF : Cont
   have hbound : ‖g 1 - (F t₀ + (t - t₀) • deriv F t₀)‖ ≤ M₂ / 2 * |t - t₀| ^ 2 :=
     htay.trans_eq (by rw [hf2, sub_zero, one_pow, mul_one]; ring)
   simpa [g] using hbound
+
 private lemma norm_integral_taylor1_error_le {F : ℝ → E} {t₀ τ M₂ : ℝ} (hF : ContDiff ℝ 2 F)
     (hM₂ : ∀ s ∈ Set.uIcc t₀ (t₀ + τ), ‖iteratedDeriv 2 F s‖ ≤ M₂) :
     ‖(∫ t in t₀..(t₀ + τ), F t) - (τ • F t₀ + (τ ^ 2 / 2) • deriv F t₀)‖ ≤
@@ -878,6 +923,7 @@ private lemma norm_integral_taylor1_error_le {F : ℝ → E} {t₀ τ M₂ : ℝ
         fun t ht ↦ hR_bound t (by rw [Set.uIcc_of_ge hle]; exact ht))).trans_eq (by
       rw [← neg_neg (∫ t in (t₀ + τ)..t₀, M₂ / 2 * (t - t₀) ^ 2),
         intervalIntegral.integral_symm t₀ (t₀ + τ), hmaj_int, abs_of_neg hτ]; ring)
+
 private lemma two_interval_taylor_bounds {F : ℝ → E} {t₀ h M₂ : ℝ}
     (hF : ContDiff ℝ 2 F) (hM₂ : ∀ s ∈ Set.uIcc t₀ (t₀ + h), ‖iteratedDeriv 2 F s‖ ≤ M₂) :
     ‖(∫ t in t₀..(t₀ + h / 2), F t) - ((h / 2) • F t₀ + ((h / 2) ^ 2 / 2) • deriv F t₀)‖ ≤
@@ -891,6 +937,7 @@ private lemma two_interval_taylor_bounds {F : ℝ → E} {t₀ h M₂ : ℝ}
       · right; exact ⟨by linarith, by linarith⟩)
   exact ⟨(norm_integral_taylor1_error_le hF (fun s hs ↦ hM₂ s (hsub hs))).trans_eq
     (by rw [abs_div, abs_two, div_pow]; ring), norm_integral_taylor1_error_le hF hM₂⟩
+
 /-- **Quantitative $O(h^2)$ point-flux reconstruction error bound** for `ContDiff ℝ 2 F`:
 if `∀ s ∈ uIcc t₀ (t₀ + h), ‖iteratedDeriv 2 F s‖ ≤ M₂` and `h ≠ 0`, then
 `‖reconstructFluxVal h I_half I_full - F t₀‖ ≤ M₂ / 4 * h ^ 2`. -/
@@ -919,6 +966,7 @@ theorem norm_reconstructFluxVal_sub_le {F : ℝ → E} {t₀ h M₂ : ℝ}
   have hbound := mul_le_mul_of_nonneg_left (htri.trans (add_le_add
     (mul_le_mul_of_nonneg_left hE_half (by norm_num)) hE_full)) (by positivity : 0 ≤ |h|⁻¹)
   refine hbound.trans_eq ?_; have := abs_ne_zero.mpr hh; field_simp; rw [sq_abs]; ring
+
 /-- **Quantitative $O(|h|)$ flux time-derivative reconstruction error bound** for `ContDiff ℝ 2 F`:
 if `∀ s ∈ uIcc t₀ (t₀ + h), ‖iteratedDeriv 2 F s‖ ≤ M₂` and `h ≠ 0`, then
 `‖reconstructFluxDeriv h I_half I_full - deriv F t₀‖ ≤ 5 * M₂ / 6 * |h|`. -/
@@ -950,6 +998,7 @@ theorem norm_reconstructFluxDeriv_sub_le {F : ℝ → E} {t₀ h M₂ : ℝ}
     (mul_le_mul_of_nonneg_left hE_full (by norm_num))
     (mul_le_mul_of_nonneg_left hE_half (by norm_num)))) (by positivity : 0 ≤ (|h| ^ 2)⁻¹)
   refine hbound.trans_eq ?_; have := abs_ne_zero.mpr hh; field_simp; ring
+
 /-- Quadratic sharpness witness for two-interval flux reconstruction: integrating
 `F t = (t ^ 2 / 2) • v` over `0..(h / 2)` and `0..h` yields
 `reconstructFluxVal h I_half I_full = (-(h ^ 2 / 12)) • v` and

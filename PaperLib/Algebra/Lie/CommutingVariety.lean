@@ -570,6 +570,7 @@ private def mat2H : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.single 0 0 1 - Matrix.single 1 1 1
 
 private def mat2E : Matrix (Fin 2) (Fin 2) ℚ := Matrix.single 0 1 1
+
 private def mat2F : Matrix (Fin 2) (Fin 2) ℚ := Matrix.single 1 0 1
 
 private lemma mat2E_sq : mat2E ^ 2 = 0 := by

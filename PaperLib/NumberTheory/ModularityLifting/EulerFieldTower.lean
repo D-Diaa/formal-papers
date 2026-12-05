@@ -15,12 +15,12 @@ explicitly inside `ℂ`, avoiding dependent-type transport across varying conduc
 
 * `eulerFullField p S = ℚ(ζ_p · ∏_{ℓ ∈ S} ζ_ℓ)` (`L_S`),
 * `eulerRealField p S = ℚ(ζ_p + ζ_p⁻¹, {ζ_ℓ : ℓ ∈ S})` (`K_S = L_S^{⟨τ_p⟩}`),
-* `eulerAlphaUnit p hp3 a S hS : (𝓞 (eulerRealField p S))ˣ`,
-  matching `(cyclotomicUnit p hp3 a) ^ 2` at `S = ∅` via `eulerRealEquivEmpty`,
-* the norm relation `∏_{c ∈ (ZMod q)ˣ} σ_c(α_a(insert q S)) = Frob_q(α_a(S)) / α_a(S)`,
-* the congruence `α_a(insert q S) ≡ α_a(S) (mod Q)` for every prime `Q ∣ q`,
-* triviality of `p`-power roots of unity in `eulerRealField p S`,
-* ramification indices and uniformizer `ζ_q - 1` at primes above `q ∈ S`.
+  identified with `realCyclotomicField p` at `S = ∅` via `eulerRealEquivEmpty`,
+* relative Galois equivalences `eulerGalRelEquiv` (`(ZMod (eulerCond S))ˣ ≃* Gal(K_S / K_∅)`)
+  and `eulerGalInsertEquiv` (`(ZMod q)ˣ ≃* Gal(K_{insert q S} / K_S)`),
+* arithmetic Frobenius `eulerFrob` at primes `q ∉ insert p S` (`eulerFrob_spec_mod_prime`),
+* triviality of `p`-power roots of unity in `eulerRealField p S`
+  (`rootsOfUnity_eulerRealField_trivial`).
 -/
 
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum NumberField Polynomial

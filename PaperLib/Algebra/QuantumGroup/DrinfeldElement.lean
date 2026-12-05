@@ -62,24 +62,31 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [HopfAlgebra R H]
 universal $R$-matrix `𝓡`. -/
 def drinfeldElem (𝓡 : UniversalRMatrix R H) : H :=
   LinearMap.mul' R H ((HopfAlgebra.antipode R).rTensor H (_root_.TensorProduct.comm R H H 𝓡.rElem))
+
 /-- Equational definition of `Bialgebra.UniversalRMatrix.drinfeldElem`. -/
 theorem drinfeldElem_def (𝓡 : UniversalRMatrix R H) : 𝓡.drinfeldElem =
     LinearMap.mul' R H
       ((HopfAlgebra.antipode R).rTensor H (_root_.TensorProduct.comm R H H 𝓡.rElem)) := rfl
+
 /-- The explicit inverse candidate `v = m_H((id_H ⊗ S²)(τ(ℛ)))` of `𝓡.drinfeldElem`. -/
 def drinfeldInvElem (𝓡 : UniversalRMatrix R H) : H :=
   LinearMap.mul' R H (((HopfAlgebra.antipode R).comp (HopfAlgebra.antipode R)).lTensor H
     (_root_.TensorProduct.comm R H H 𝓡.rElem))
+
 /-- Equational definition of `Bialgebra.UniversalRMatrix.drinfeldInvElem`. -/
 theorem drinfeldInvElem_def (𝓡 : UniversalRMatrix R H) : 𝓡.drinfeldInvElem =
     LinearMap.mul' R H (((HopfAlgebra.antipode R).comp (HopfAlgebra.antipode R)).lTensor H
       (_root_.TensorProduct.comm R H H 𝓡.rElem)) := rfl
+
 private def psiMap : H ⊗[R] H →ₗ[R] H :=
   LinearMap.mul' R H ∘ₗ (HopfAlgebra.antipode R).rTensor H ∘ₗ
     (_root_.TensorProduct.comm R H H).toLinearMap
+
 private lemma psiMap_tmul (a b : H) : psiMap (R := R) (a ⊗ₜ[R] b) = HopfAlgebra.antipode R b * a :=
   rfl
+
 private lemma psiMap_rElem (𝓡 : UniversalRMatrix R H) : psiMap 𝓡.rElem = 𝓡.drinfeldElem := rfl
+
 private lemma psiMap_mul_tmul (w : H ⊗[R] H) (a b : H) :
     psiMap (w * (a ⊗ₜ[R] b)) = HopfAlgebra.antipode R b * psiMap w * a := by
   induction w using _root_.TensorProduct.inductionOn with
@@ -87,6 +94,7 @@ private lemma psiMap_mul_tmul (w : H ⊗[R] H) (a b : H) :
     rw [Algebra.TensorProduct.tmul_mul_tmul, psiMap_tmul, psiMap_tmul,
       HopfAlgebra.antipode_mul_antidistrib, mul_assoc, mul_assoc, mul_assoc]
   | add u v hu hv => rw [add_mul, map_add, map_add, mul_add, add_mul, hu, hv]
+
 /-- Sweedler contraction identity `∑_{(h)} S(h_{(2)}) * u * h_{(1)} = ε(h) • u` for the Drinfeld
 element `u = 𝓡.drinfeldElem`. -/
 theorem mul_antipode_drinfeldElem_comul (𝓡 : UniversalRMatrix R H) (h : H) :
@@ -121,6 +129,7 @@ theorem mul_antipode_drinfeldElem_comul (𝓡 : UniversalRMatrix R H) (h : H) :
     | add u v hu hv => rw [mul_add, map_add, map_add, map_add, map_add, hu, hv]
   have hcomm := congrArg psiMap (𝓡.comulOp_mul_rElem h).symm
   rwa [hL, psiMap_rElem, hR] at hcomm
+
 /-- Drinfeld's intertwining law `S(S(h)) * u = u * h` for every `h : H`. -/
 theorem antipode_antipode_mul_drinfeldElem (𝓡 : UniversalRMatrix R H) (h : H) :
     HopfAlgebra.antipode R (HopfAlgebra.antipode R h) * 𝓡.drinfeldElem = 𝓡.drinfeldElem * h := by
@@ -164,9 +173,11 @@ theorem antipode_antipode_mul_drinfeldElem (𝓡 : UniversalRMatrix R H) (h : H)
   rw [hR, hL, Coalgebra.lTensor_counit_comul, _root_.TensorProduct.rid_tmul, one_smul,
     Coalgebra.rTensor_counit_comul, _root_.TensorProduct.lid_tmul, one_smul] at hco
   exact hco.symm
+
 private def antipodeSqAlgHom : H →ₐ[R] H :=
   AlgHom.ofLinearMap ((HopfAlgebra.antipode R).comp (HopfAlgebra.antipode R)) (by simp)
     (fun a b ↦ by simp [HopfAlgebra.antipode_mul_antidistrib])
+
 /-- Left inverse law `v * u = 1` for `v = 𝓡.drinfeldInvElem` and `u = 𝓡.drinfeldElem`. -/
 @[simp, grind =] theorem drinfeldInvElem_mul_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     𝓡.drinfeldInvElem * 𝓡.drinfeldElem = 1 := by
@@ -188,6 +199,7 @@ private def antipodeSqAlgHom : H →ₐ[R] H :=
     | add u v hu hv => simp only [map_add, add_mul, mul_add, hu, hv]
   rw [drinfeldInvElem_def, hcomm, hv, 𝓡.rElem_mul_invElem, Algebra.TensorProduct.one_def,
     psiMap_tmul, HopfAlgebra.antipode_one, one_mul]
+
 /-- The inverse Drinfeld element `v = 𝓡.drinfeldInvElem` is fixed by `S²`. -/
 @[simp, grind =] theorem antipode_antipode_drinfeldInvElem (𝓡 : UniversalRMatrix R H) :
     HopfAlgebra.antipode R (HopfAlgebra.antipode R 𝓡.drinfeldInvElem) = 𝓡.drinfeldInvElem := by
@@ -209,36 +221,44 @@ private def antipodeSqAlgHom : H →ₐ[R] H :=
   change S2 𝓡.drinfeldInvElem = 𝓡.drinfeldInvElem
   rw [drinfeldInvElem_def]
   exact (hpush 𝓡.rElem).trans (by rw [hS2R]; rfl)
+
 /-- Right inverse law `u * v = 1` for `u = 𝓡.drinfeldElem` and `v = 𝓡.drinfeldInvElem`. -/
 @[simp, grind =] theorem drinfeldElem_mul_drinfeldInvElem (𝓡 : UniversalRMatrix R H) :
     𝓡.drinfeldElem * 𝓡.drinfeldInvElem = 1 := by
   rw [← 𝓡.antipode_antipode_mul_drinfeldElem 𝓡.drinfeldInvElem,
     𝓡.antipode_antipode_drinfeldInvElem, 𝓡.drinfeldInvElem_mul_drinfeldElem]
+
 /-- Bundled Drinfeld unit `u ∈ Hˣ` with `u⁻¹ = 𝓡.drinfeldInvElem`. -/
 def drinfeldUnit (𝓡 : UniversalRMatrix R H) : Hˣ :=
   ⟨𝓡.drinfeldElem, 𝓡.drinfeldInvElem, 𝓡.drinfeldElem_mul_drinfeldInvElem,
     𝓡.drinfeldInvElem_mul_drinfeldElem⟩
+
 /-- Coercion of `𝓡.drinfeldUnit` to `H` is `𝓡.drinfeldElem`. -/
 @[simp, grind =] theorem coe_drinfeldUnit (𝓡 : UniversalRMatrix R H) :
     (𝓡.drinfeldUnit : H) = 𝓡.drinfeldElem := rfl
+
 /-- Coercion of `𝓡.drinfeldUnit⁻¹` to `H` is `𝓡.drinfeldInvElem`. -/
 @[simp, grind =] theorem coe_inv_drinfeldUnit (𝓡 : UniversalRMatrix R H) :
     ((𝓡.drinfeldUnit⁻¹ : Hˣ) : H) = 𝓡.drinfeldInvElem := rfl
+
 /-- Drinfeld's inner-square theorem: `S(S(h)) = u * h * u⁻¹` for every `h : H`. -/
 theorem antipode_antipode_eq_conj (𝓡 : UniversalRMatrix R H) (h : H) :
     HopfAlgebra.antipode R (HopfAlgebra.antipode R h) =
       (𝓡.drinfeldUnit : H) * h * ((𝓡.drinfeldUnit⁻¹ : Hˣ) : H) := by
   rw [coe_drinfeldUnit, coe_inv_drinfeldUnit, ← 𝓡.antipode_antipode_mul_drinfeldElem h,
     mul_assoc, 𝓡.drinfeldElem_mul_drinfeldInvElem, mul_one]
+
 /-- The antipode `S : H →ₗ[R] H` of any quasitriangular `R`-Hopf algebra is bijective. -/
 theorem antipode_bijective (𝓡 : UniversalRMatrix R H) :
     Function.Bijective (HopfAlgebra.antipode R : H →ₗ[R] H) :=
   TauCeti.HopfAlgebra.antipode_bijective_of_antipode_antipode 𝓡.antipode_antipode_eq_conj
+
 /-- The Drinfeld element `u = 𝓡.drinfeldElem` is invariant under `S²`: `S(S(u)) = u`. -/
 @[simp, grind =] theorem antipode_antipode_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     HopfAlgebra.antipode R (HopfAlgebra.antipode R 𝓡.drinfeldElem) = 𝓡.drinfeldElem := by
   rw [𝓡.antipode_antipode_eq_conj, coe_drinfeldUnit, coe_inv_drinfeldUnit, mul_assoc,
     𝓡.drinfeldElem_mul_drinfeldInvElem, mul_one]
+
 /-- Counit normalization `ε(u) = 1` of the Drinfeld element `u = 𝓡.drinfeldElem`. -/
 @[simp, grind =] theorem counit_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     Coalgebra.counit (R := R) 𝓡.drinfeldElem = 1 := by
@@ -252,11 +272,13 @@ theorem antipode_bijective (𝓡 : UniversalRMatrix R H) :
   have h1 := LinearMap.congr_fun heq 𝓡.rElem
   simpa only [LinearMap.comp_apply, psiMap_rElem, LinearEquiv.coe_coe,
     𝓡.lid_rTensor_counit_rElem, Bialgebra.counit_one] using h1
+
 /-- Counit normalization `ε(u⁻¹) = 1` of the inverse Drinfeld element `v = 𝓡.drinfeldInvElem`. -/
 @[simp, grind =] theorem counit_drinfeldInvElem (𝓡 : UniversalRMatrix R H) :
     Coalgebra.counit (R := R) 𝓡.drinfeldInvElem = 1 := by
   have h := congrArg (Coalgebra.counit (R := R)) 𝓡.drinfeldElem_mul_drinfeldInvElem
   rwa [Bialgebra.counit_mul, Bialgebra.counit_one, 𝓡.counit_drinfeldElem, one_mul] at h
+
 /-- Coproduct formula `Δ(u) = (ℛ₂₁ * ℛ)⁻¹ * (u ⊗ u)` for the Drinfeld element `u`. -/
 theorem comul_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     Coalgebra.comul 𝓡.drinfeldElem =
@@ -395,11 +417,13 @@ theorem comul_drinfeldElem (𝓡 : UniversalRMatrix R H) :
   rw [hΘL, psiMap_rElem, hΘR, hEnd, hW_comm] at hmain; rw [coe_inv_monodromyUnit]
   exact hmain.trans
     (by simp only [mul_assoc, Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_one])
+
 /-- Monodromy coproduct law `(ℛ₂₁ * ℛ) * Δ(u) = u ⊗ u` for the Drinfeld element `u`. -/
 theorem monodromy_mul_comul_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     (𝓡.monodromyUnit : H ⊗[R] H) * Coalgebra.comul 𝓡.drinfeldElem =
       𝓡.drinfeldElem ⊗ₜ[R] 𝓡.drinfeldElem := by
   rw [𝓡.comul_drinfeldElem, ← mul_assoc, Units.mul_inv, one_mul]
+
 /-- Commuted coproduct formula `Δ(u) = (u ⊗ u) * (ℛ₂₁ * ℛ)⁻¹` for the Drinfeld element `u`. -/
 theorem comul_drinfeldElem_eq_mul_inv (𝓡 : UniversalRMatrix R H) :
     Coalgebra.comul 𝓡.drinfeldElem =
@@ -408,6 +432,7 @@ theorem comul_drinfeldElem_eq_mul_inv (𝓡 : UniversalRMatrix R H) :
   (Units.mul_left_inj 𝓡.monodromyUnit).mp <| by
     rw [mul_assoc, Units.inv_mul, mul_one, ← 𝓡.monodromy_mul_comul,
       𝓡.monodromy_mul_comul_drinfeldElem]
+
 /-- Bundled unit `S(u) ∈ Hˣ` with inverse `S(u⁻¹) = S(𝓡.drinfeldInvElem)`. -/
 def antipodeDrinfeldUnit (𝓡 : UniversalRMatrix R H) : Hˣ where
   val := HopfAlgebra.antipode R 𝓡.drinfeldElem
@@ -416,12 +441,15 @@ def antipodeDrinfeldUnit (𝓡 : UniversalRMatrix R H) : Hˣ where
     HopfAlgebra.antipode_one]
   inv_val := by rw [← HopfAlgebra.antipode_mul_antidistrib, 𝓡.drinfeldElem_mul_drinfeldInvElem,
     HopfAlgebra.antipode_one]
+
 /-- Coercion of `𝓡.antipodeDrinfeldUnit` to `H` is `S(u)`. -/
 @[simp, grind =] theorem coe_antipodeDrinfeldUnit (𝓡 : UniversalRMatrix R H) :
     (𝓡.antipodeDrinfeldUnit : H) = HopfAlgebra.antipode R 𝓡.drinfeldElem := rfl
+
 /-- Coercion of `𝓡.antipodeDrinfeldUnit⁻¹` to `H` is `S(u⁻¹)`. -/
 @[simp, grind =] theorem coe_inv_antipodeDrinfeldUnit (𝓡 : UniversalRMatrix R H) :
     ((𝓡.antipodeDrinfeldUnit⁻¹ : Hˣ) : H) = HopfAlgebra.antipode R 𝓡.drinfeldInvElem := rfl
+
 /-- Intertwining law `S(u) * S(S(y)) = y * S(u)` for `S(u)` against `S²`. -/
 theorem antipode_drinfeldElem_mul_antipode_sq (𝓡 : UniversalRMatrix R H) (y : H) :
     HopfAlgebra.antipode R 𝓡.drinfeldElem * HopfAlgebra.antipode R (HopfAlgebra.antipode R y) =
@@ -429,12 +457,14 @@ theorem antipode_drinfeldElem_mul_antipode_sq (𝓡 : UniversalRMatrix R H) (y :
   obtain ⟨z, rfl⟩ := 𝓡.antipode_bijective.surjective y
   have h := congrArg (HopfAlgebra.antipode R) (𝓡.antipode_antipode_mul_drinfeldElem z)
   rwa [HopfAlgebra.antipode_mul_antidistrib, HopfAlgebra.antipode_mul_antidistrib] at h
+
 /-- `u` and `S(u)` commute: `u * S(u) = S(u) * u`. -/
 theorem drinfeldElem_mul_antipode_comm (𝓡 : UniversalRMatrix R H) :
     𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem =
       HopfAlgebra.antipode R 𝓡.drinfeldElem * 𝓡.drinfeldElem := by
   have h := 𝓡.antipode_drinfeldElem_mul_antipode_sq 𝓡.drinfeldElem
   rwa [𝓡.antipode_antipode_drinfeldElem, eq_comm] at h
+
 /-- The Drinfeld Casimir product `u * S(u)` commutes with every element `h : H`. -/
 theorem commute_drinfeldElem_mul_antipode (𝓡 : UniversalRMatrix R H) (h : H) :
     Commute (𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem) h := by
@@ -446,14 +476,17 @@ theorem commute_drinfeldElem_mul_antipode (𝓡 : UniversalRMatrix R H) (h : H) 
       (𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem)
   rw [mul_assoc, 𝓡.antipode_drinfeldElem_mul_antipode_sq y, ← mul_assoc,
     ← 𝓡.antipode_antipode_mul_drinfeldElem y, mul_assoc]
+
 /-- The Drinfeld Casimir product `u * S(u)` lies in `Subsemiring.center H`. -/
 theorem drinfeldElem_mul_antipode_mem_center (𝓡 : UniversalRMatrix R H) :
     𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem ∈ Subsemiring.center H :=
   Subsemiring.mem_center_iff.mpr fun h ↦ (𝓡.commute_drinfeldElem_mul_antipode h).symm.eq
+
 /-- Counit normalization `ε(u * S(u)) = 1` of the Drinfeld Casimir product. -/
 theorem counit_drinfeldElem_mul_antipode (𝓡 : UniversalRMatrix R H) :
     Coalgebra.counit (R := R) (𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem) = 1 := by
   rw [Bialgebra.counit_mul, HopfAlgebra.counit_antipode, 𝓡.counit_drinfeldElem, mul_one]
+
 /-- Coproduct formula `Δ(S(u)) = (ℛ₂₁ * ℛ)⁻¹ * (S(u) ⊗ S(u))` for `S(u)`. -/
 theorem comul_antipode_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     Coalgebra.comul (HopfAlgebra.antipode R 𝓡.drinfeldElem) =
@@ -487,6 +520,7 @@ theorem comul_antipode_drinfeldElem (𝓡 : UniversalRMatrix R H) :
     rw [_root_.TensorProduct.comm_tmul, _root_.TensorProduct.comm_comm]
   change SS (_root_.TensorProduct.comm R H H _) = _
   rw [hswap, hanti, hanti, 𝓡.map_antipode_invElem, hcomm_SS]; rfl
+
 /-- Coproduct formula `Δ(u * S(u)) = ((ℛ₂₁ * ℛ)²)⁻¹ * (u * S(u) ⊗ u * S(u))`. -/
 theorem comul_drinfeldElem_mul_antipode (𝓡 : UniversalRMatrix R H) :
     Coalgebra.comul (𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem) =
@@ -519,6 +553,7 @@ def IsRibbonElement (𝓡 : UniversalRMatrix R H) (ν : Hˣ) : Prop :=
     (ν : H) ^ 2 = 𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem ∧
     (𝓡.monodromyUnit : H ⊗[R] H) * Coalgebra.comul (ν : H) = (ν : H) ⊗ₜ[R] (ν : H) ∧
     Coalgebra.counit (R := R) (ν : H) = 1 ∧ HopfAlgebra.antipode R (ν : H) = (ν : H)
+
 /-- Characterization of `Bialgebra.UniversalRMatrix.IsRibbonElement` by centrality, the Casimir
 square law, the monodromy coproduct law, counit normalization, and antipode invariance. -/
 @[simp, grind =] theorem isRibbonElement_iff (𝓡 : UniversalRMatrix R H) (ν : Hˣ) :
@@ -526,6 +561,7 @@ square law, the monodromy coproduct law, counit normalization, and antipode inva
       (ν : H) ^ 2 = 𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem ∧
       (𝓡.monodromyUnit : H ⊗[R] H) * Coalgebra.comul (ν : H) = (ν : H) ⊗ₜ[R] (ν : H) ∧
       Coalgebra.counit (R := R) (ν : H) = 1 ∧ HopfAlgebra.antipode R (ν : H) = (ν : H) := Iff.rfl
+
 /-- Equivalent characterization of `IsRibbonElement` phrased via `Subsemiring.center H`. -/
 theorem isRibbonElement_iff_mem_center (𝓡 : UniversalRMatrix R H) (ν : Hˣ) :
     𝓡.IsRibbonElement ν ↔ (ν : H) ∈ Subsemiring.center H ∧
@@ -534,6 +570,7 @@ theorem isRibbonElement_iff_mem_center (𝓡 : UniversalRMatrix R H) (ν : Hˣ) 
       Coalgebra.counit (R := R) (ν : H) = 1 ∧ HopfAlgebra.antipode R (ν : H) = (ν : H) := by
   rw [isRibbonElement_iff, Subsemiring.mem_center_iff]
   exact and_congr_left' ⟨fun h x ↦ (h x).symm, fun h x ↦ (h x).symm⟩
+
 /-- Equivalent characterization of `IsRibbonElement` with solved coproduct
 `Δ(ν) = (ℛ₂₁ * ℛ)⁻¹ * (ν ⊗ ν)`. -/
 theorem isRibbonElement_iff_comul_eq (𝓡 : UniversalRMatrix R H) (ν : Hˣ) :
@@ -551,27 +588,34 @@ namespace IsRibbonElement
 /-- A ribbon element `ν` commutes with every element `h : H`. -/
 theorem mul_comm {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) (h : H) :
     (ν : H) * h = h * (ν : H) := hν.1 h
+
 /-- Commutativity predicate `Commute (ν : H) h` for a ribbon element `ν`. -/
 theorem commute {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) (h : H) :
     Commute (ν : H) h := hν.1 h
+
 /-- A ribbon element `ν` lies in `Subsemiring.center H`. -/
 theorem mem_center {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) :
     (ν : H) ∈ Subsemiring.center H := Subsemiring.mem_center_iff.mpr fun h ↦ (hν.1 h).symm
+
 /-- Casimir square identity `ν² = u * S(u)` for a ribbon element `ν`. -/
 theorem sq_eq_drinfeld_mul_antipode {𝓡 : UniversalRMatrix R H} {ν : Hˣ}
     (hν : 𝓡.IsRibbonElement ν) :
     (ν : H) ^ 2 = 𝓡.drinfeldElem * HopfAlgebra.antipode R 𝓡.drinfeldElem := hν.2.1
+
 /-- Monodromy coproduct law `(ℛ₂₁ * ℛ) * Δ(ν) = ν ⊗ ν` for a ribbon element `ν`. -/
 theorem monodromy_mul_comul_eq {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) :
     (𝓡.monodromyUnit : H ⊗[R] H) * Coalgebra.comul (ν : H) = (ν : H) ⊗ₜ[R] (ν : H) := hν.2.2.1
+
 /-- Solved coproduct law `Δ(ν) = (ℛ₂₁ * ℛ)⁻¹ * (ν ⊗ ν)` for a ribbon element `ν`. -/
 theorem comul_eq {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) :
     Coalgebra.comul (ν : H) =
       ((𝓡.monodromyUnit⁻¹ : (H ⊗[R] H)ˣ) : H ⊗[R] H) * ((ν : H) ⊗ₜ[R] (ν : H)) :=
   ((𝓡.isRibbonElement_iff_comul_eq ν).mp hν).2.2.1
+
 /-- Counit normalization `ε(ν) = 1` for a ribbon element `ν`. -/
 theorem counit_eq_one {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) :
     Coalgebra.counit (R := R) (ν : H) = 1 := hν.2.2.2.1
+
 /-- Antipode invariance `S(ν) = ν` for a ribbon element `ν`. -/
 theorem antipode_eq_self {𝓡 : UniversalRMatrix R H} {ν : Hˣ} (hν : 𝓡.IsRibbonElement ν) :
     HopfAlgebra.antipode R (ν : H) = (ν : H) := hν.2.2.2.2
@@ -599,56 +643,72 @@ namespace RibbonElement
 /-- Construct a bundled `RibbonElement` from a unit satisfying `IsRibbonElement`. -/
 def ofIsRibbonElement {𝓡 : UniversalRMatrix R H} (ν : Hˣ) (hν : 𝓡.IsRibbonElement ν) :
     𝓡.RibbonElement := ⟨ν, hν.1, hν.2.1, hν.2.2.1, hν.2.2.2.1, hν.2.2.2.2⟩
+
 /-- The underlying unit of `ofIsRibbonElement ν hν` is `ν`. -/
 @[simp, grind =] theorem ofIsRibbonElement_ribbonUnit {𝓡 : UniversalRMatrix R H} (ν : Hˣ)
     (hν : 𝓡.IsRibbonElement ν) : (ofIsRibbonElement ν hν).ribbonUnit = ν := rfl
+
 /-- The underlying unit of any bundled `RibbonElement` satisfies `IsRibbonElement`. -/
 theorem isRibbonElement_ribbonUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     𝓡.IsRibbonElement ν.ribbonUnit :=
   ⟨ν.mul_comm, ν.sq_eq_drinfeld_mul_antipode, ν.monodromy_mul_comul_eq, ν.counit_eq_one,
     ν.antipode_eq_self⟩
+
 /-- Underlying element `ν ∈ H` of a bundled `RibbonElement`. -/
 def elem {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) : H := ν.ribbonUnit.val
+
 /-- Underlying inverse element `ν⁻¹ ∈ H` of a bundled `RibbonElement`. -/
 def invElem {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) : H := (ν.ribbonUnit⁻¹ : Hˣ).val
+
 /-- Equational definition of `RibbonElement.elem`. -/
 theorem elem_def {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) : ν.elem = ν.ribbonUnit.val :=
   rfl
+
 /-- Equational definition of `RibbonElement.invElem`. -/
 theorem invElem_def {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     ν.invElem = (ν.ribbonUnit⁻¹ : Hˣ).val := rfl
+
 /-- Underlying element of `ofIsRibbonElement ν hν`. -/
 @[simp, grind =] theorem elem_ofIsRibbonElement {𝓡 : UniversalRMatrix R H} (ν : Hˣ)
     (hν : 𝓡.IsRibbonElement ν) : (ofIsRibbonElement ν hν).elem = ν.val := rfl
+
 /-- Underlying inverse element of `ofIsRibbonElement ν hν`. -/
 @[simp, grind =] theorem invElem_ofIsRibbonElement {𝓡 : UniversalRMatrix R H} (ν : Hˣ)
     (hν : 𝓡.IsRibbonElement ν) : (ofIsRibbonElement ν hν).invElem = (ν⁻¹ : Hˣ).val := rfl
+
 /-- Right inverse identity `ν * ν⁻¹ = 1` for a bundled `RibbonElement`. -/
 @[simp, grind =] theorem elem_mul_invElem {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     ν.elem * ν.invElem = 1 := ν.ribbonUnit.val_inv
+
 /-- Left inverse identity `ν⁻¹ * ν = 1` for a bundled `RibbonElement`. -/
 @[simp, grind =] theorem invElem_mul_elem {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     ν.invElem * ν.elem = 1 := ν.ribbonUnit.inv_val
+
 /-- Commutativity `Commute (ν.ribbonUnit : H) h` of a bundled ribbon element. -/
 theorem commute {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) (h : H) :
     Commute (ν.ribbonUnit : H) h := ν.mul_comm h
+
 /-- Any bundled ribbon element lies in `Subsemiring.center H`. -/
 theorem mem_center {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     (ν.ribbonUnit : H) ∈ Subsemiring.center H := ν.isRibbonElement_ribbonUnit.mem_center
+
 /-- The inverse `ν⁻¹` of a bundled ribbon element commutes with every `h : H`. -/
 theorem inv_mul_comm {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) (h : H) :
     ((ν.ribbonUnit⁻¹ : Hˣ) : H) * h = h * ((ν.ribbonUnit⁻¹ : Hˣ) : H) :=
   (ν.commute h).units_inv_left.eq
+
 /-- Solved coproduct law `Δ(ν) = (ℛ₂₁ * ℛ)⁻¹ * (ν ⊗ ν)` for a bundled ribbon element. -/
 theorem comul_eq {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     Coalgebra.comul (ν.ribbonUnit : H) =
       ((𝓡.monodromyUnit⁻¹ : (H ⊗[R] H)ˣ) : H ⊗[R] H) *
         ((ν.ribbonUnit : H) ⊗ₜ[R] (ν.ribbonUnit : H)) := ν.isRibbonElement_ribbonUnit.comul_eq
+
 /-- Counit normalization `ε(ν⁻¹) = 1` for the inverse of a bundled ribbon element. -/
 theorem counit_inv {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     Coalgebra.counit (R := R) ((ν.ribbonUnit⁻¹ : Hˣ) : H) = 1 := by
   have h := congrArg (Coalgebra.counit (R := R)) ν.ribbonUnit.val_inv
   rwa [Bialgebra.counit_mul, Bialgebra.counit_one, ν.counit_eq_one, one_mul] at h
+
 /-- Antipode invariance `S(ν⁻¹) = ν⁻¹` for the inverse of a bundled ribbon element. -/
 theorem antipode_inv {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     HopfAlgebra.antipode R ((ν.ribbonUnit⁻¹ : Hˣ) : H) = ((ν.ribbonUnit⁻¹ : Hˣ) : H) :=
@@ -656,25 +716,31 @@ theorem antipode_inv {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     nth_rw 1 [← ν.antipode_eq_self]
     rw [← HopfAlgebra.antipode_mul_antidistrib, Units.inv_mul, HopfAlgebra.antipode_one,
       Units.mul_inv]
+
 /-- The charmed group-like pivot `g_ν = u * ν⁻¹ ∈ Hˣ` of a ribbon element `ν`. -/
 def charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) : Hˣ :=
   𝓡.drinfeldUnit * ν.ribbonUnit⁻¹
+
 /-- Equational definition of `Bialgebra.UniversalRMatrix.RibbonElement.charmedUnit`. -/
 theorem charmedUnit_def {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     ν.charmedUnit = 𝓡.drinfeldUnit * ν.ribbonUnit⁻¹ := rfl
+
 /-- Coercion of `ν.charmedUnit` to `H` is `u * ν⁻¹`. -/
 @[simp, grind =] theorem coe_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     (ν.charmedUnit : H) = 𝓡.drinfeldElem * ((ν.ribbonUnit⁻¹ : Hˣ) : H) := rfl
+
 /-- Coercion of `ν.charmedUnit⁻¹` to `H` is `ν * u⁻¹`. -/
 @[simp, grind =] theorem coe_inv_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     ((ν.charmedUnit⁻¹ : Hˣ) : H) = (ν.ribbonUnit : H) * 𝓡.drinfeldInvElem := by
   rw [charmedUnit_def, mul_inv_rev, inv_inv, Units.val_mul, coe_inv_drinfeldUnit]
+
 /-- Coproduct of `ν⁻¹` with left monodromy factor: `Δ(ν⁻¹) = (ℛ₂₁ * ℛ) * (ν⁻¹ ⊗ ν⁻¹)`. -/
 theorem comul_invElem_eq_monodromy_mul {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     Coalgebra.comul ((ν.ribbonUnit⁻¹ : Hˣ) : H) =
       (𝓡.monodromyUnit : H ⊗[R] H) *
         (((ν.ribbonUnit⁻¹ : Hˣ) : H) ⊗ₜ[R] ((ν.ribbonUnit⁻¹ : Hˣ) : H)) :=
   𝓡.comul_inv_eq_monodromy_mul ν.ribbonUnit ν.monodromy_mul_comul_eq
+
 /-- Coproduct of `ν⁻¹` with right monodromy factor: `Δ(ν⁻¹) = (ν⁻¹ ⊗ ν⁻¹) * (ℛ₂₁ * ℛ)`. -/
 theorem comul_invElem {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     Coalgebra.comul ((ν.ribbonUnit⁻¹ : Hˣ) : H) =
@@ -687,6 +753,7 @@ theorem comul_invElem {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     | tmul a b => simp only [Algebra.TensorProduct.tmul_mul_tmul, w, ν.inv_mul_comm]
     | add u v hu hv => rw [add_mul, mul_add, hu, hv]
   exact hcomm (𝓡.monodromyUnit : H ⊗[R] H)
+
 /-- The charmed unit `g_ν = u * ν⁻¹` satisfies `Δ(g_ν) = g_ν ⊗ g_ν`. -/
 theorem comul_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     Coalgebra.comul (ν.charmedUnit : H) = (ν.charmedUnit : H) ⊗ₜ[R] (ν.charmedUnit : H) := by
@@ -701,13 +768,16 @@ theorem comul_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement
     _ = (𝓡.drinfeldElem * ((ν.ribbonUnit⁻¹ : Hˣ) : H)) ⊗ₜ[R]
           (𝓡.drinfeldElem * ((ν.ribbonUnit⁻¹ : Hˣ) : H)) := by
           rw [Units.inv_mul, mul_one]; simp only [w, Algebra.TensorProduct.tmul_mul_tmul]
+
 /-- The charmed unit `g_ν = u * ν⁻¹` satisfies `ε(g_ν) = 1`. -/
 theorem counit_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     Coalgebra.counit (R := R) (ν.charmedUnit : H) = 1 := by
   rw [coe_charmedUnit, Bialgebra.counit_mul, 𝓡.counit_drinfeldElem, ν.counit_inv, mul_one]
+
 /-- The charmed pivot `g_ν = u * ν⁻¹` of a ribbon Hopf algebra is group-like. -/
 theorem isGroupLikeElem_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     IsGroupLikeElem R (ν.charmedUnit : H) := ⟨ν.counit_charmedUnit, ν.comul_charmedUnit⟩
+
 /-- Antipode inversion `S(g_ν) = g_ν⁻¹` of the charmed group-like pivot `g_ν`. -/
 theorem antipode_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement) :
     HopfAlgebra.antipode R (ν.charmedUnit : H) = ((ν.charmedUnit⁻¹ : Hˣ) : H) :=
@@ -715,6 +785,7 @@ theorem antipode_charmedUnit {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElem
     change (ν.charmedUnit : H) * HopfAlgebra.antipode R (ν.charmedUnit : H) =
       (ν.charmedUnit : H) * ((ν.charmedUnit⁻¹ : Hˣ) : H)
     rw [ν.isGroupLikeElem_charmedUnit.mul_antipode_cancel, Units.mul_inv]
+
 /-- The charmed group-like pivot `g_ν = u * ν⁻¹` implements `S²` by conjugation:
 `S(S(h)) = g_ν * h * g_ν⁻¹` for all `h : H`. -/
 theorem antipode_antipode_eq_charmedUnit_conj {𝓡 : UniversalRMatrix R H} (ν : 𝓡.RibbonElement)
@@ -740,6 +811,7 @@ theorem neg_one_mem_center :
     ((-1 : (SweedlerFour R)ˣ) : SweedlerFour R) ∈ Subsemiring.center (SweedlerFour R) := by
   rw [Units.val_neg, Units.val_one]
   exact Subsemiring.mem_center_iff.mpr fun h ↦ by rw [mul_neg_one, neg_one_mul]
+
 /-- The antipode on `HopfAlgebra.SweedlerFour R` fixes `-1`: `S(-1) = -1`. -/
 theorem antipode_neg_one :
     HopfAlgebra.antipode R ((-1 : (SweedlerFour R)ˣ) : SweedlerFour R) =
@@ -761,6 +833,7 @@ variable {R : Type*} [CommRing R] [Invertible (2 : R)]
     add_zero, smul_zero]
   rw [show (1 : SweedlerFour R) + g + g - 1 = (2 : R) • g by
     rw [two_smul]; abel, smul_smul, invOf_mul_self, one_smul]
+
 /-- On `(SweedlerFour R, radfordRMatrix μ)`, the inverse Drinfeld element equals `g`. -/
 @[simp, grind =] theorem radfordRMatrix_drinfeldInvElem (μ : R) :
     (radfordRMatrix μ).drinfeldInvElem = (g : SweedlerFour R) := by
@@ -770,6 +843,7 @@ variable {R : Type*} [CommRing R] [Invertible (2 : R)]
       = (radfordRMatrix μ).drinfeldInvElem * (g * g) := by rw [g_mul_g, mul_one]
     _ = ((radfordRMatrix μ).drinfeldInvElem * g) * g := by rw [mul_assoc]
     _ = g := by rw [h1, one_mul]
+
 /-- The identity unit `1 ∈ H₄(R)ˣ` is a ribbon element for `(SweedlerFour R, radfordRMatrix μ)`. -/
 theorem isRibbonElement_one_radfordRMatrix (μ : R) :
     (radfordRMatrix μ).IsRibbonElement 1 := by
@@ -780,17 +854,21 @@ theorem isRibbonElement_one_radfordRMatrix (μ : R) :
       one_mul, Bialgebra.comul_one, Algebra.TensorProduct.one_def]
   · rw [Units.val_one, Bialgebra.counit_one]
   · rw [Units.val_one, HopfAlgebra.antipode_one]
+
 /-- Bundled identity ribbon element `1` on `(SweedlerFour R, radfordRMatrix μ)`. -/
 noncomputable def radfordRibbonOne (μ : R) : (radfordRMatrix μ).RibbonElement :=
   UniversalRMatrix.RibbonElement.ofIsRibbonElement 1 (isRibbonElement_one_radfordRMatrix μ)
+
 /-- The underlying ribbon unit of `radfordRibbonOne μ` is `1`. -/
 @[simp, grind =] theorem radfordRibbonOne_ribbonUnit (μ : R) :
     (radfordRibbonOne μ).ribbonUnit = 1 := rfl
+
 /-- The charmed group-like pivot of `radfordRibbonOne μ` on `SweedlerFour R` is `g`. -/
 theorem radfordRibbonOne_charmedUnit (μ : R) :
     ((radfordRibbonOne μ).charmedUnit : SweedlerFour R) = g := by
   rw [UniversalRMatrix.RibbonElement.coe_charmedUnit, radfordRibbonOne_ribbonUnit, inv_one,
     Units.val_one, mul_one, radfordRMatrix_drinfeldElem]
+
 /-- The central involution `-1 ∈ H₄(R)ˣ` satisfies the Casimir square law `(-1)² = u * S(u)` for
 `radfordRMatrix μ`. -/
 theorem neg_one_sq_eq_radfordRMatrix_drinfeld_mul_antipode (μ : R) :
@@ -798,6 +876,7 @@ theorem neg_one_sq_eq_radfordRMatrix_drinfeld_mul_antipode (μ : R) :
       (radfordRMatrix μ).drinfeldElem *
         HopfAlgebra.antipode R (radfordRMatrix μ).drinfeldElem := by
   rw [Units.val_neg, Units.val_one, neg_one_sq, radfordRMatrix_drinfeldElem, antipode_g, g_mul_g]
+
 /-- Over any nontrivial commutative ring `R` with `2 ∈ Rˣ`, `-1 ∈ H₄(R)ˣ` is not a ribbon element
 for `radfordRMatrix μ` (since `ε(-1) = -1 ≠ 1`). -/
 theorem not_isRibbonElement_neg_one [Nontrivial R] (μ : R) :
@@ -821,6 +900,7 @@ theorem exists_isRibbonElement_sweedlerFour :
       𝓡.IsRibbonElement ν := by
   let _ : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
   exact ⟨radfordRMatrix (0 : ℚ), 1, isRibbonElement_one_radfordRMatrix 0⟩
+
 /-- Negative `[Nontrivial]` witness for `UniversalRMatrix.IsRibbonElement` on `SweedlerFour ℚ`. -/
 theorem exists_not_isRibbonElement_sweedlerFour :
     ∃ (𝓡 : UniversalRMatrix ℚ (SweedlerFour ℚ)) (ν : (SweedlerFour ℚ)ˣ),
@@ -837,6 +917,7 @@ section KleinFourRibbon
     HopfAlgebra.antipode R (kleinFourGenLeft R) = kleinFourGenLeft R := by
   rw [kleinFourGenLeft_def, MonoidAlgebra.antipode_single, CommSemiring.antipode_eq_id,
     LinearMap.id_apply, ← ofAdd_neg, show -((1 : ZMod 2), (0 : ZMod 2)) = (1, 0) by ext <;> decide]
+
 /-- The antipode on `R[C₂ × C₂]` fixes the second generator `g₂`. -/
 @[simp, grind =] theorem antipode_kleinFourGenRight {R : Type*} [CommSemiring R] :
     HopfAlgebra.antipode R (kleinFourGenRight R) = kleinFourGenRight R := by
@@ -854,6 +935,7 @@ namespace UniversalRMatrix
   simp only [map_smul, map_sub, map_add, _root_.TensorProduct.comm_tmul, LinearMap.rTensor_tmul,
     HopfAlgebra.antipode_one, antipode_kleinFourGenRight, LinearMap.mul'_apply, one_mul, mul_one]
   congr 1; ring
+
 /-- The Drinfeld element of `kleinFourRMatrix R` is involutive: `u² = 1`. -/
 theorem kleinFourRMatrix_drinfeldElem_sq (R : Type*) [CommRing R] [Invertible (2 : R)] :
     (kleinFourRMatrix R).drinfeldElem ^ 2 = 1 := by
@@ -872,6 +954,7 @@ theorem kleinFourRMatrix_drinfeldElem_sq (R : Type*) [CommRing R] [Invertible (2
   rw [hsq, smul_smul, show ⅟(2 : R) ^ 2 * 4 = 1 by
     calc ⅟(2 : R) ^ 2 * 4 = (⅟(2 : R) * 2) * (⅟(2 : R) * 2) := by ring
       _ = 1 := by rw [invOf_mul_self, mul_one], one_smul]
+
 /-- Antipode invariance `S(u) = u` of the Drinfeld element of `kleinFourRMatrix R`. -/
 theorem antipode_kleinFourRMatrix_drinfeldElem (R : Type*) [CommRing R]
     [Invertible (2 : R)] :
@@ -880,6 +963,7 @@ theorem antipode_kleinFourRMatrix_drinfeldElem (R : Type*) [CommRing R]
   rw [kleinFourRMatrix_drinfeldElem]
   simp only [map_smul, map_sub, map_add, HopfAlgebra.antipode_one, HopfAlgebra.antipode_mul_distrib,
     antipode_kleinFourGenLeft, antipode_kleinFourGenRight]
+
 /-- On `(R[C₂ × C₂], kleinFourRMatrix R)`, the Drinfeld unit `u` is itself a ribbon element. -/
 theorem isRibbonElement_kleinFourRMatrix_drinfeldUnit (R : Type*) [CommRing R]
     [Invertible (2 : R)] :
@@ -888,15 +972,18 @@ theorem isRibbonElement_kleinFourRMatrix_drinfeldUnit (R : Type*) [CommRing R]
   exact ⟨fun h ↦ mul_comm _ h, by rw [antipode_kleinFourRMatrix_drinfeldElem, sq],
     (kleinFourRMatrix R).monodromy_mul_comul_drinfeldElem,
     (kleinFourRMatrix R).counit_drinfeldElem, antipode_kleinFourRMatrix_drinfeldElem R⟩
+
 /-- Non-identity ribbon element `ν = u` on `(MonoidAlgebra R KleinFourGroup, kleinFourRMatrix R)`.
 -/
 noncomputable def kleinFourRibbon (R : Type*) [CommRing R] [Invertible (2 : R)] :
     (kleinFourRMatrix R).RibbonElement :=
   RibbonElement.ofIsRibbonElement (kleinFourRMatrix R).drinfeldUnit
     (isRibbonElement_kleinFourRMatrix_drinfeldUnit R)
+
 /-- The underlying ribbon unit of `kleinFourRibbon R` is `(kleinFourRMatrix R).drinfeldUnit`. -/
 @[simp, grind =] theorem kleinFourRibbon_ribbonUnit (R : Type*) [CommRing R] [Invertible (2 : R)] :
     (kleinFourRibbon R).ribbonUnit = (kleinFourRMatrix R).drinfeldUnit := rfl
+
 /-- Over any nontrivial commutative ring `R` (`2 ∈ Rˣ`), `(kleinFourRibbon R).ribbonUnit ≠ 1`. -/
 theorem kleinFourRibbon_ribbonUnit_ne_one {R : Type*} [CommRing R] [Invertible (2 : R)]
     [Nontrivial R] : (kleinFourRibbon R).ribbonUnit ≠ 1 := by
@@ -919,6 +1006,7 @@ theorem kleinFourRibbon_ribbonUnit_ne_one {R : Type*} [CommRing R] [Invertible (
   simp only [map_smul, map_sub, map_add, hc1, hcL, hcR, hcP, smul_eq_mul, zero_add, add_zero,
     sub_zero, mul_zero, mul_one, mul_invOf_self] at hc
   exact one_ne_zero hc
+
 /-- The charmed group-like pivot of `kleinFourRibbon R` is `1`. -/
 @[simp, grind =] theorem kleinFourRibbon_charmedUnit (R : Type*) [CommRing R] [Invertible (2 : R)] :
     (kleinFourRibbon R).charmedUnit = 1 := by

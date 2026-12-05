@@ -53,85 +53,110 @@ variable {D : Type u₁} [Category.{v₁} D] [MonoidalCategory D]
 class IsWeakIdempotent (E : D) : Prop where
   /-- Existence of a tensor-squaring isomorphism `E ⊗ E ≅ E`. -/
   nonempty_tensor_iso : Nonempty (E ⊗ E ≅ E)
+
 /-- Unfolding characterization of `IsWeakIdempotent`. -/
 @[simp, grind =] theorem isWeakIdempotent_iff (E : D) :
     IsWeakIdempotent E ↔ Nonempty (E ⊗ E ≅ E) :=
   ⟨fun h ↦ h.nonempty_tensor_iso, fun h ↦ ⟨h⟩⟩
+
 /-- The monoidal unit `𝟙_ D` is weakly idempotent. -/
 instance instIsWeakIdempotentTensorUnit : IsWeakIdempotent (𝟙_ D) := ⟨⟨λ_ (𝟙_ D)⟩⟩
+
 /-- The monoidal unit `𝟙_ D` is weakly idempotent. -/
 theorem isWeakIdempotent_tensorUnit : IsWeakIdempotent (𝟙_ D) := inferInstance
+
 /-- Weak idempotence is preserved under isomorphism. -/
 theorem IsWeakIdempotent.of_iso {E F : D} [hE : IsWeakIdempotent E] (e : E ≅ F) :
     IsWeakIdempotent F :=
   let ⟨φ⟩ := hE.nonempty_tensor_iso; ⟨⟨(e.symm ⊗ᵢ e.symm) ≪≫ φ ≪≫ e⟩⟩
+
 /-- Weak idempotence is invariant under isomorphism. -/
 theorem isWeakIdempotent_iff_of_iso {E F : D} (e : E ≅ F) :
     IsWeakIdempotent E ↔ IsWeakIdempotent F :=
   ⟨fun _ ↦ IsWeakIdempotent.of_iso e, fun _ ↦ IsWeakIdempotent.of_iso e.symm⟩
+
 /-- An idempotent unit arrow `e : 𝟙_ D ⟶ E` forces `E` to be weakly idempotent. -/
 theorem isWeakIdempotent_of_isIdempotentUnit {E : D} (e : 𝟙_ D ⟶ E) [IsIdempotentUnit e] :
     IsWeakIdempotent E := ⟨⟨(asIso (e ▷ E)).symm ≪≫ λ_ E⟩⟩
+
 /-- An idempotent counit arrow `c : E ⟶ 𝟙_ D` forces `E` to be weakly idempotent. -/
 theorem isWeakIdempotent_of_isIdempotentCounit {E : D} (c : E ⟶ 𝟙_ D) [IsIdempotentCounit c] :
     IsWeakIdempotent E := ⟨⟨asIso (c ▷ E) ≪≫ λ_ E⟩⟩
 namespace ObjectProperty
 /-- Left idempotent subcategory `E D` of objects `A : D` satisfying `E ⊗ A ≅ A`. -/
 def leftIdemSubcat (E : D) : ObjectProperty D := fun A ↦ Nonempty (E ⊗ A ≅ A)
+
 /-- Definitional unfolding of `leftIdemSubcat`. -/
 theorem leftIdemSubcat_def (E A : D) : leftIdemSubcat E A = Nonempty (E ⊗ A ≅ A) := rfl
+
 /-- Membership characterization for `leftIdemSubcat`. -/
 @[simp, grind =] theorem leftIdemSubcat_iff (E A : D) :
     leftIdemSubcat E A ↔ Nonempty (E ⊗ A ≅ A) := Iff.rfl
+
 /-- Right idempotent subcategory `D E` of objects `A : D` satisfying `A ⊗ E ≅ A`. -/
 def rightIdemSubcat (E : D) : ObjectProperty D := fun A ↦ Nonempty (A ⊗ E ≅ A)
+
 /-- Definitional unfolding of `rightIdemSubcat`. -/
 theorem rightIdemSubcat_def (E A : D) : rightIdemSubcat E A = Nonempty (A ⊗ E ≅ A) := rfl
+
 /-- Membership characterization for `rightIdemSubcat`. -/
 @[simp, grind =] theorem rightIdemSubcat_iff (E A : D) :
     rightIdemSubcat E A ↔ Nonempty (A ⊗ E ≅ A) := Iff.rfl
+
 /-- Two-sided idempotent subcategory `E D E` of objects `A : D` with `E ⊗ A ≅ A` and `A ⊗ E ≅ A`. -/
 def twoSidedIdemSubcat (E : D) : ObjectProperty D := leftIdemSubcat E ⊓ rightIdemSubcat E
+
 /-- Definitional unfolding of `twoSidedIdemSubcat`. -/
 theorem twoSidedIdemSubcat_def (E A : D) :
     twoSidedIdemSubcat E A = (Nonempty (E ⊗ A ≅ A) ∧ Nonempty (A ⊗ E ≅ A)) := rfl
+
 /-- Membership characterization for `twoSidedIdemSubcat`. -/
 @[simp, grind =] theorem twoSidedIdemSubcat_iff (E A : D) :
     twoSidedIdemSubcat E A ↔ Nonempty (E ⊗ A ≅ A) ∧ Nonempty (A ⊗ E ≅ A) := Iff.rfl
+
 /-- Left-absorption projection from `twoSidedIdemSubcat E A` to `leftIdemSubcat E A`. -/
 theorem twoSidedIdemSubcat_left {E A : D} (hA : twoSidedIdemSubcat E A) : leftIdemSubcat E A :=
   (leftIdemSubcat_iff E A).mpr ((twoSidedIdemSubcat_iff E A).mp hA).1
+
 /-- Right-absorption projection from `twoSidedIdemSubcat E A` to `rightIdemSubcat E A`. -/
 theorem twoSidedIdemSubcat_right {E A : D} (hA : twoSidedIdemSubcat E A) : rightIdemSubcat E A :=
   (rightIdemSubcat_iff E A).mpr ((twoSidedIdemSubcat_iff E A).mp hA).2
+
 /-- `leftIdemSubcat E` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsLeftIdemSubcat (E : D) :
     (leftIdemSubcat E).IsClosedUnderIsomorphisms where
   of_iso e hA := let ⟨φ⟩ := hA; ⟨(Iso.refl E ⊗ᵢ e.symm) ≪≫ φ ≪≫ e⟩
+
 /-- `rightIdemSubcat E` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsRightIdemSubcat (E : D) :
     (rightIdemSubcat E).IsClosedUnderIsomorphisms where
   of_iso e hA := let ⟨φ⟩ := hA; ⟨(e.symm ⊗ᵢ Iso.refl E) ≪≫ φ ≪≫ e⟩
+
 /-- `twoSidedIdemSubcat E` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsTwoSidedIdemSubcat (E : D) :
     (twoSidedIdemSubcat E).IsClosedUnderIsomorphisms :=
   inferInstanceAs (leftIdemSubcat E ⊓ rightIdemSubcat E).IsClosedUnderIsomorphisms
+
 /-- A weak idempotent `E` belongs to `twoSidedIdemSubcat E`. -/
 theorem twoSidedIdemSubcat_self_of_isWeakIdempotent (E : D) [hE : IsWeakIdempotent E] :
     twoSidedIdemSubcat E E := ⟨hE.nonempty_tensor_iso, hE.nonempty_tensor_iso⟩
+
 /-- For a unital idempotent `e : 𝟙_ D ⟶ E`, `E` belongs to `twoSidedIdemSubcat E`. -/
 theorem twoSidedIdemSubcat_self_of_isIdempotentUnit {E : D} (e : 𝟙_ D ⟶ E) [IsIdempotentUnit e] :
     twoSidedIdemSubcat E E :=
   @twoSidedIdemSubcat_self_of_isWeakIdempotent D _ _ E (isWeakIdempotent_of_isIdempotentUnit e)
+
 /-- For a counital idempotent `c : E ⟶ 𝟙_ D`, `E` belongs to `twoSidedIdemSubcat E`. -/
 theorem twoSidedIdemSubcat_self_of_isIdempotentCounit {E : D} (c : E ⟶ 𝟙_ D)
     [IsIdempotentCounit c] : twoSidedIdemSubcat E E :=
   @twoSidedIdemSubcat_self_of_isWeakIdempotent D _ _ E (isWeakIdempotent_of_isIdempotentCounit c)
+
 /-- `twoSidedIdemSubcat E` is closed under tensor product. -/
 theorem twoSidedIdemSubcat_prop_tensor {E A B : D} (hA : twoSidedIdemSubcat E A)
     (hB : twoSidedIdemSubcat E B) : twoSidedIdemSubcat E (A ⊗ B) :=
   let ⟨⟨φA⟩, _⟩ := hA; let ⟨_, ⟨ψB⟩⟩ := hB
   ⟨⟨(α_ E A B).symm ≪≫ (φA ⊗ᵢ Iso.refl B)⟩, ⟨α_ A B E ≪≫ (Iso.refl A ⊗ᵢ ψB)⟩⟩
+
 /-- When tensoring with `E` preserves zero morphisms, `twoSidedIdemSubcat E` contains zero. -/
 instance instContainsZeroTwoSidedIdemSubcat [HasZeroObject D] [HasZeroMorphisms D] (E : D)
     [(tensorLeft E).PreservesZeroMorphisms] [(tensorRight E).PreservesZeroMorphisms] :
@@ -157,12 +182,14 @@ class IsIdempotentTriangle (t : Triangle D) : Prop where
   isZero_tensor_right_left : IsZero (t.obj₃ ⊗ t.obj₁)
   /-- Left-right tensor orthogonality `IsZero (t.obj₁ ⊗ t.obj₃)`. -/
   isZero_tensor_left_right : IsZero (t.obj₁ ⊗ t.obj₃)
+
 /-- Unfolding characterization of `IsIdempotentTriangle`. -/
 @[simp, grind =] theorem isIdempotentTriangle_iff (t : Triangle D) :
     IsIdempotentTriangle t ↔
       t ∈ distTriang D ∧ t.obj₂ = 𝟙_ D ∧ IsZero (t.obj₃ ⊗ t.obj₁) ∧ IsZero (t.obj₁ ⊗ t.obj₃) :=
   ⟨fun h ↦ ⟨h.distinguished, h.obj₂_eq_tensorUnit, h.isZero_tensor_right_left,
       h.isZero_tensor_left_right⟩, fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
+
 /-- `(T, S)` is a **pair of complementary idempotents** in `D` if `IsZero (S ⊗ T)`,
 `IsZero (T ⊗ S)`, and there exists a distinguished triangle `T ⟶ 𝟙_ D ⟶ S ⟶ T⟦1⟧`. -/
 class IsComplementaryIdempotentPair (T S : D) : Prop where
@@ -173,6 +200,7 @@ class IsComplementaryIdempotentPair (T S : D) : Prop where
   /-- Existence of an idempotent distinguished triangle `T ⟶ 𝟙_ D ⟶ S ⟶ T⟦1⟧`. -/
   exists_distTriang :
     ∃ (eps : T ⟶ 𝟙_ D) (η : 𝟙_ D ⟶ S) (δ : S ⟶ T⟦(1 : ℤ)⟧), Triangle.mk eps η δ ∈ distTriang D
+
 /-- Unfolding characterization of `IsComplementaryIdempotentPair`. -/
 @[simp, grind =] theorem isComplementaryIdempotentPair_iff (T S : D) :
     IsComplementaryIdempotentPair T S ↔
@@ -181,6 +209,7 @@ class IsComplementaryIdempotentPair (T S : D) : Prop where
           Triangle.mk eps η δ ∈ distTriang D :=
   ⟨fun h ↦ ⟨h.isZero_right_tensor_left, h.isZero_left_tensor_right, h.exists_distTriang⟩,
     fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- An idempotent triangle `t` exhibits `(t.obj₁, t.obj₃)` as a complementary idempotent pair. -/
 theorem IsIdempotentTriangle.isComplementaryIdempotentPair {t : Triangle D}
     [ht : IsIdempotentTriangle t] : IsComplementaryIdempotentPair t.obj₁ t.obj₃ where
@@ -190,6 +219,7 @@ theorem IsIdempotentTriangle.isComplementaryIdempotentPair {t : Triangle D}
     eqToHom ht.obj₂_eq_tensorUnit.symm ≫ t.mor₂, t.mor₃, isomorphic_distinguished t
       ht.distinguished _ (Triangle.isoMk _ _ (Iso.refl _) (eqToIso ht.obj₂_eq_tensorUnit).symm
         (Iso.refl _) (by simp) (by simp) (by simp))⟩
+
 /-- A complementary idempotent pair `(T, S)` admits an idempotent triangle with `obj₁ = T` and
 `obj₃ = S`. -/
 theorem IsComplementaryIdempotentPair.exists_isIdempotentTriangle {T S : D}
@@ -198,6 +228,7 @@ theorem IsComplementaryIdempotentPair.exists_isIdempotentTriangle {T S : D}
   let ⟨eps, η, δ, ht⟩ := hTS.exists_distTriang
   ⟨Triangle.mk eps η δ, ⟨ht, rfl, hTS.isZero_right_tensor_left, hTS.isZero_left_tensor_right⟩,
     rfl, rfl⟩
+
 /-- Complementary idempotent pairs are invariant under isomorphisms in both components. -/
 theorem IsComplementaryIdempotentPair.of_iso {T₁ S₁ T₂ S₂ : D}
     [h : IsComplementaryIdempotentPair T₁ S₁] (eT : T₁ ≅ T₂) (eS : S₁ ≅ S₂) :
@@ -223,6 +254,7 @@ theorem isIdempotentCounit_of_distTriang {T S : D}
   isIso_whiskerLeft :=
     (Triangle.isZero₃_iff_isIso₁ ((tensorLeft T).mapTriangle.obj (Triangle.mk eps η δ))
       ((tensorLeft T).map_distinguished _ ht)).mp hTS
+
 /-- In an idempotent distinguished triangle `T --eps--> 𝟙_ D --η--> S --δ--> T⟦1⟧`, `η` is an
 idempotent unit arrow. -/
 theorem isIdempotentUnit_of_distTriang {T S : D}
@@ -235,6 +267,7 @@ theorem isIdempotentUnit_of_distTriang {T S : D}
   isIso_whiskerLeft :=
     (Triangle.isZero₁_iff_isIso₂ ((tensorLeft S).mapTriangle.obj (Triangle.mk eps η δ))
       ((tensorLeft S).map_distinguished _ ht)).mp hST
+
 /-- In an idempotent triangle `t`, `t.mor₁ ≫ eqToHom ht.obj₂_eq_tensorUnit` is an idempotent
 counit arrow. -/
 theorem IsIdempotentTriangle.isIdempotentCounit {t : Triangle D} [ht : IsIdempotentTriangle t] :
@@ -249,6 +282,7 @@ theorem IsIdempotentTriangle.isIdempotentCounit {t : Triangle D} [ht : IsIdempot
       (Triangle.isZero₃_iff_isIso₁ ((tensorLeft t.obj₁).mapTriangle.obj t)
         ((tensorLeft t.obj₁).map_distinguished t ht.distinguished)).mp ht.isZero_tensor_left_right
     rw [whiskerLeft_comp]; infer_instance
+
 /-- In an idempotent triangle `t`, `eqToHom ht.obj₂_eq_tensorUnit.symm ≫ t.mor₂` is an idempotent
 unit arrow. -/
 theorem IsIdempotentTriangle.isIdempotentUnit {t : Triangle D} [ht : IsIdempotentTriangle t] :
@@ -263,6 +297,7 @@ theorem IsIdempotentTriangle.isIdempotentUnit {t : Triangle D} [ht : IsIdempoten
       (Triangle.isZero₁_iff_isIso₂ ((tensorLeft t.obj₃).mapTriangle.obj t)
         ((tensorLeft t.obj₃).map_distinguished t ht.distinguished)).mp ht.isZero_tensor_right_left
     rw [whiskerLeft_comp]; infer_instance
+
 /-- In a complementary idempotent pair `(T, S)`, the left object `T` is weakly idempotent. -/
 theorem IsComplementaryIdempotentPair.isWeakIdempotent_left {T S : D}
     [hTS : IsComplementaryIdempotentPair T S] : IsWeakIdempotent T :=
@@ -270,6 +305,7 @@ theorem IsComplementaryIdempotentPair.isWeakIdempotent_left {T S : D}
   have := isIdempotentCounit_of_distTriang ht hTS.isZero_right_tensor_left
     hTS.isZero_left_tensor_right
   isWeakIdempotent_of_isIdempotentCounit eps
+
 /-- In a complementary idempotent pair `(T, S)`, the right object `S` is weakly idempotent. -/
 theorem IsComplementaryIdempotentPair.isWeakIdempotent_right {T S : D}
     [hTS : IsComplementaryIdempotentPair T S] : IsWeakIdempotent S :=
@@ -277,6 +313,7 @@ theorem IsComplementaryIdempotentPair.isWeakIdempotent_right {T S : D}
   have := isIdempotentUnit_of_distTriang ht hTS.isZero_right_tensor_left
     hTS.isZero_left_tensor_right
   isWeakIdempotent_of_isIdempotentUnit η
+
 /-- **Idempotent comonoid promotion** for `T --eps--> 𝟙_ D --η--> S`: `T` carries a canonical
 idempotent internal comonoid structure with counit `eps`. -/
 theorem isIdempotentComonObj_of_distTriang {T S : D}
@@ -285,6 +322,7 @@ theorem isIdempotentComonObj_of_distTriang {T S : D}
     @IsIdempotentComonObj D _ _ T
       (@IsIdempotentCounit.comonObj D _ _ T eps (isIdempotentCounit_of_distTriang ht hST hTS)) :=
   have := isIdempotentCounit_of_distTriang ht hST hTS; IsIdempotentCounit.isIdempotentComonObj eps
+
 /-- **Idempotent monoid promotion** for `T --eps--> 𝟙_ D --η--> S`: `S` carries a canonical
 idempotent internal monoid structure with unit `η`. -/
 theorem isIdempotentMonObj_of_distTriang {T S : D}
@@ -293,6 +331,7 @@ theorem isIdempotentMonObj_of_distTriang {T S : D}
     @IsIdempotentMonObj D _ _ S
       (@IsIdempotentUnit.monObj D _ _ S η (isIdempotentUnit_of_distTriang ht hST hTS)) :=
   have := isIdempotentUnit_of_distTriang ht hST hTS; IsIdempotentUnit.isIdempotentMonObj η
+
 /-- **Uniqueness of complement (right from left)**: if `(T₁, S₁)` and `(T₂, S₂)` are
 complementary idempotent pairs and `T₁ ≅ T₂`, then `S₁ ≅ S₂`. -/
 theorem IsComplementaryIdempotentPair.iso_right_of_iso_left {T₁ S₁ T₂ S₂ : D}
@@ -309,6 +348,7 @@ theorem IsComplementaryIdempotentPair.iso_right_of_iso_left {T₁ S₁ T₂ S₂
       ((tensorLeft S₁).map_distinguished _ ht₂)).mp
       (h₁.isZero_right_tensor_left.of_iso (Iso.refl S₁ ⊗ᵢ e.symm))
   exact ⟨(ρ_ S₁).symm ≪≫ asIso (S₁ ◁ η₂) ≪≫ (asIso (η₁ ▷ S₂)).symm ≪≫ λ_ S₂⟩
+
 /-- **Uniqueness of complement (left from right)**: if `(T₁, S₁)` and `(T₂, S₂)` are
 complementary idempotent pairs and `S₁ ≅ S₂`, then `T₁ ≅ T₂`. -/
 theorem IsComplementaryIdempotentPair.iso_left_of_iso_right {T₁ S₁ T₂ S₂ : D}
@@ -325,11 +365,13 @@ theorem IsComplementaryIdempotentPair.iso_left_of_iso_right {T₁ S₁ T₂ S₂
       ((tensorLeft T₁).map_distinguished _ ht₂)).mp
       (h₁.isZero_left_tensor_right.of_iso (Iso.refl T₁ ⊗ᵢ e.symm))
   exact ⟨(ρ_ T₁).symm ≪≫ (asIso (T₁ ◁ eps₂)).symm ≪≫ asIso (eps₁ ▷ T₂) ≪≫ λ_ T₂⟩
+
 private noncomputable def conjMiddleCancelIso (P Q X Y : D) (eQP : Q ⊗ P ≅ 𝟙_ D) :
     ((P ⊗ X) ⊗ Q) ⊗ ((P ⊗ Y) ⊗ Q) ≅ (P ⊗ (X ⊗ Y)) ⊗ Q :=
   (α_ ((P ⊗ X) ⊗ Q) (P ⊗ Y) Q).symm ≪≫ (α_ (P ⊗ X) Q (P ⊗ Y) ⊗ᵢ Iso.refl Q) ≪≫
     ((Iso.refl (P ⊗ X) ⊗ᵢ ((α_ Q P Y).symm ≪≫ (eQP ⊗ᵢ Iso.refl Y) ≪≫ λ_ Y)) ⊗ᵢ Iso.refl Q) ≪≫
     (α_ P X Y ⊗ᵢ Iso.refl Q)
+
 /-- **Conjugation invariance**: tensoring a complementary idempotent pair `(T, S)` on the left by
 `P` and on the right by `Q`, where `P ⊗ Q ≅ 𝟙_ D` and `Q ⊗ P ≅ 𝟙_ D`, yields a complementary
 idempotent pair `((P ⊗ T) ⊗ Q, (P ⊗ S) ⊗ Q)`. -/
@@ -370,6 +412,7 @@ theorem isIso_whiskerRight_of_mem_leftIdemSubcat {E : D} (e : 𝟙_ D ⟶ E) [Is
   rw [show e ▷ A = (𝟙_ D ◁ φ.inv) ≫ (e ▷ (E ⊗ A)) ≫ (E ◁ φ.hom) by
     rw [whisker_exchange_assoc, ← whiskerLeft_comp, φ.inv_hom_id, whiskerLeft_id, Category.comp_id]]
   infer_instance
+
 /-- If `e : 𝟙_ D ⟶ E` is an idempotent unit arrow and `rightIdemSubcat E A`, then
 `IsIso (A ◁ e)`. -/
 theorem isIso_whiskerLeft_of_mem_rightIdemSubcat {E : D} (e : 𝟙_ D ⟶ E) [IsIdempotentUnit e]
@@ -382,6 +425,7 @@ theorem isIso_whiskerLeft_of_mem_rightIdemSubcat {E : D} (e : 𝟙_ D ⟶ E) [Is
     rw [← whisker_exchange_assoc, ← comp_whiskerRight, φ.inv_hom_id, id_whiskerRight,
       Category.comp_id]]
   infer_instance
+
 /-- If `c : E ⟶ 𝟙_ D` is an idempotent counit arrow and `leftIdemSubcat E A`, then
 `IsIso (c ▷ A)`. -/
 theorem isIso_whiskerRight_counit_of_mem_leftIdemSubcat {E : D} (c : E ⟶ 𝟙_ D)
@@ -393,6 +437,7 @@ theorem isIso_whiskerRight_counit_of_mem_leftIdemSubcat {E : D} (c : E ⟶ 𝟙_
   rw [show c ▷ A = (E ◁ φ.inv) ≫ (c ▷ (E ⊗ A)) ≫ (𝟙_ D ◁ φ.hom) by
     rw [whisker_exchange_assoc, ← whiskerLeft_comp, φ.inv_hom_id, whiskerLeft_id, Category.comp_id]]
   infer_instance
+
 /-- If `c : E ⟶ 𝟙_ D` is an idempotent counit arrow and `rightIdemSubcat E A`, then
 `IsIso (A ◁ c)`. -/
 theorem isIso_whiskerLeft_counit_of_mem_rightIdemSubcat {E : D} (c : E ⟶ 𝟙_ D)
@@ -405,6 +450,7 @@ theorem isIso_whiskerLeft_counit_of_mem_rightIdemSubcat {E : D} (c : E ⟶ 𝟙_
     rw [← whisker_exchange_assoc, ← comp_whiskerRight, φ.inv_hom_id, id_whiskerRight,
       Category.comp_id]]
   infer_instance
+
 /-- **Boyarchenko–Drinfeld monoidal structure on `E D E` (unital case)**: for any idempotent unit
 arrow `e : 𝟙_ D ⟶ E`, `(twoSidedIdemSubcat E).FullSubcategory` carries a monoidal category
 structure with monoidal unit `E`. -/
@@ -453,6 +499,7 @@ noncomputable def twoSidedIdemMonoidalOfUnit {E : D} (e : 𝟙_ D ⟶ E) [IsIdem
     rw [← cancel_epi ((X.obj ◁ e) ▷ Y.obj), associator_naturality_middle_assoc,
       ← whiskerLeft_comp, IsIso.hom_inv_id_assoc, triangle, ← comp_whiskerRight,
       IsIso.hom_inv_id_assoc]
+
 /-- **Boyarchenko–Drinfeld monoidal structure on `E D E` (counital case)**: for any idempotent
 counit arrow `c : E ⟶ 𝟙_ D`, `(twoSidedIdemSubcat E).FullSubcategory` carries a monoidal category
 structure with monoidal unit `E`. -/
@@ -516,25 +563,30 @@ private lemma hom_shift_eq_zero_of_distTriang {T S : D}
   have h2 : (λ_ T).inv ≫ (𝟙_ D ◁ f) ≫ (λ_ (S⟦n⟧)).hom = f := by
     rw [leftUnitor_naturality, Iso.inv_hom_id_assoc]
   rw [← h2, h1, zero_comp, comp_zero]
+
 /-- **Hogancamp shifted orthogonality**: for any complementary idempotent pair `(T, S)` and any
 `n : ℤ`, every morphism `T ⟶ S⟦n⟧` vanishes. -/
 theorem IsComplementaryIdempotentPair.hom_shift_eq_zero {T S : D}
     [hTS : IsComplementaryIdempotentPair T S] (n : ℤ) (f : T ⟶ S⟦n⟧) : f = 0 :=
   let ⟨_, _, _, ht⟩ := hTS.exists_distTriang
   hom_shift_eq_zero_of_distTriang ht hTS.isZero_right_tensor_left hTS.isZero_left_tensor_right n f
+
 /-- For a complementary idempotent pair `(T, S)` and `n : ℤ`, `T ⟶ S⟦n⟧` is a subsingleton. -/
 instance IsComplementaryIdempotentPair.instSubsingletonHomShift {T S : D}
     [IsComplementaryIdempotentPair T S] (n : ℤ) : Subsingleton (T ⟶ S⟦n⟧) :=
   ⟨fun f g ↦ (hom_shift_eq_zero n f).trans (hom_shift_eq_zero n g).symm⟩
+
 /-- For a complementary idempotent pair `(T, S)`, every morphism `T ⟶ S` vanishes. -/
 theorem IsComplementaryIdempotentPair.hom_eq_zero {T S : D}
     [hTS : IsComplementaryIdempotentPair T S] (f : T ⟶ S) : f = 0 := by
   have h0 := hTS.hom_shift_eq_zero 0 (f ≫ (shiftFunctorZero D ℤ).inv.app S)
   rw [← cancel_mono ((shiftFunctorZero D ℤ).inv.app S), h0, zero_comp]
+
 /-- For a complementary idempotent pair `(T, S)`, `T ⟶ S` is a subsingleton. -/
 instance IsComplementaryIdempotentPair.instSubsingletonHom {T S : D}
     [IsComplementaryIdempotentPair T S] : Subsingleton (T ⟶ S) :=
   ⟨fun f g ↦ (hom_eq_zero f).trans (hom_eq_zero g).symm⟩
+
 /-- Postcomposition with `eps` is bijective on `(T ⟶ T)` for an idempotent triangle. -/
 theorem IsComplementaryIdempotentPair.homSelfHomUnit_bijective {T S : D}
     {eps : T ⟶ 𝟙_ D} {η : 𝟙_ D ⟶ S} {δ : S ⟶ T⟦(1 : ℤ)⟧}
@@ -552,6 +604,7 @@ theorem IsComplementaryIdempotentPair.homSelfHomUnit_bijective {T S : D}
         ((h0 0 ((h ≫ η) ≫ (shiftFunctorZero D ℤ).inv.app S)).trans zero_comp.symm)
     obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₂ _ ht h hzero
     exact ⟨g, hg.symm⟩
+
 /-- **Hogancamp left endomorphism cohomology**: postcomposition with `eps` defines an additive
 equivalence `(T ⟶ T) ≃+ (T ⟶ 𝟙_ D)`. -/
 noncomputable def IsComplementaryIdempotentPair.homSelfAddEquivHomUnit {T S : D}
@@ -561,6 +614,7 @@ noncomputable def IsComplementaryIdempotentPair.homSelfAddEquivHomUnit {T S : D}
   { Equiv.ofBijective (fun g : T ⟶ T ↦ g ≫ eps)
       (IsComplementaryIdempotentPair.homSelfHomUnit_bijective ht hST hTS) with
     map_add' := fun g₁ g₂ ↦ Preadditive.add_comp _ _ _ g₁ g₂ eps }
+
 /-- Precomposition with `η` is bijective on `(S ⟶ S)` for an idempotent triangle. -/
 theorem IsComplementaryIdempotentPair.homSelfUnitHom_bijective {T S : D}
     {eps : T ⟶ 𝟙_ D} {η : 𝟙_ D ⟶ S} {δ : S ⟶ T⟦(1 : ℤ)⟧}
@@ -582,6 +636,7 @@ theorem IsComplementaryIdempotentPair.homSelfUnitHom_bijective {T S : D}
         ((h0 0 ((eps ≫ h) ≫ (shiftFunctorZero D ℤ).inv.app S)).trans zero_comp.symm)
     obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ _ ht h hzero
     exact ⟨g, hg.symm⟩
+
 /-- **Hogancamp right endomorphism cohomology**: precomposition with `η` defines an additive
 equivalence `(S ⟶ S) ≃+ (𝟙_ D ⟶ S)`. -/
 noncomputable def IsComplementaryIdempotentPair.homSelfAddEquivUnitHom {T S : D}
@@ -591,12 +646,14 @@ noncomputable def IsComplementaryIdempotentPair.homSelfAddEquivUnitHom {T S : D}
   { Equiv.ofBijective (fun g : S ⟶ S ↦ η ≫ g)
       (IsComplementaryIdempotentPair.homSelfUnitHom_bijective ht hST hTS) with
     map_add' := fun g₁ g₂ ↦ Preadditive.comp_add _ _ _ η g₁ g₂ }
+
 /-- Evaluation of `homSelfAddEquivHomUnit` is postcomposition with `eps`. -/
 @[simp] theorem IsComplementaryIdempotentPair.homSelfAddEquivHomUnit_apply {T S : D}
     {eps : T ⟶ 𝟙_ D} {η : 𝟙_ D ⟶ S} {δ : S ⟶ T⟦(1 : ℤ)⟧}
     (ht : Triangle.mk eps η δ ∈ distTriang D) (hST : IsZero (S ⊗ T)) (hTS : IsZero (T ⊗ S))
     (g : T ⟶ T) : (homSelfAddEquivHomUnit ht hST hTS) g = g ≫ eps := by
   let _ := (inferInstance : ∀ X : D, (tensorRight X).IsTriangulated); rfl
+
 /-- Evaluation of `homSelfAddEquivUnitHom` is precomposition with `η`. -/
 @[simp] theorem IsComplementaryIdempotentPair.homSelfAddEquivUnitHom_apply {T S : D}
     {eps : T ⟶ 𝟙_ D} {η : 𝟙_ D ⟶ S} {δ : S ⟶ T⟦(1 : ℤ)⟧}
@@ -640,6 +697,7 @@ theorem isSemiorthogonalPair_essImage_of_endofunctor {T S : M ⥤ M}
         η.app (T.obj X₀) ≫ S.map (eX.hom ≫ f ≫ eY.inv) := η.naturality (eX.hom ≫ f ≫ eY.inv)
     rw [hST0.eq_of_tgt (η.app (T.obj X₀)) 0, zero_comp] at hnat
     exact (cancel_mono (η.app (S.obj Y₀))).mp (hnat.trans zero_comp.symm)
+
 /-- **Semiorthogonal decomposition from complementary endofunctors**: on a pretriangulated
 category `M`, endofunctors `T, S : M ⥤ M` with `IsZero (S ⊗ T)`, `IsZero (T ⊗ S)`, and a
 pointwise distinguished triangle `T.obj X ⟶ X ⟶ S.obj X ⟶ (T.obj X)⟦1⟧` induce
@@ -665,6 +723,7 @@ theorem isThick_essImage_left_of_endofunctor [Functor.CommShift T ℤ] : S.essIm
   have : S.essImage.IsTriangulated :=
     (eq_rightOrthogonal_of_isSemiorthogonalDecomposition S.essImage T.essImage).symm ▸ inferInstance
   exact isThick_left_of_isSemiorthogonalDecomposition S.essImage T.essImage
+
 /-- For shift-commuting complementary endofunctors `(T, S)` on `M`, the right SOD factor
 `T.essImage` is a thick triangulated subcategory of `M`. -/
 theorem isThick_essImage_right_of_endofunctor [Functor.CommShift S ℤ] [Functor.CommShift T ℤ] :
@@ -673,18 +732,21 @@ theorem isThick_essImage_right_of_endofunctor [Functor.CommShift S ℤ] [Functor
   have : T.essImage.IsTriangulated :=
     (eq_leftOrthogonal_of_isSemiorthogonalDecomposition S.essImage T.essImage).symm ▸ inferInstance
   exact isThick_right_of_isSemiorthogonalDecomposition S.essImage T.essImage
+
 /-- For complementary endofunctors `(T, S)` on `M` with `[Functor.CommShift T ℤ]`, `S.essImage`
 equals its own thick closure. -/
 theorem thickClosure_essImage_left_of_endofunctor [Functor.CommShift T ℤ] :
     S.essImage.thickClosure = S.essImage :=
   have := isThick_essImage_left_of_endofunctor hST hTS eps η δ hTri
   thickClosure_eq_self S.essImage
+
 /-- For shift-commuting complementary endofunctors `(T, S)` on `M`, `T.essImage` equals its own
 thick closure. -/
 theorem thickClosure_essImage_right_of_endofunctor [Functor.CommShift S ℤ] [Functor.CommShift T ℤ] :
     T.essImage.thickClosure = T.essImage :=
   have := isThick_essImage_right_of_endofunctor hST hTS eps η δ hTri
   thickClosure_eq_self T.essImage
+
 /-- **Thick-closure semiorthogonal decomposition from complementary endofunctors**: shift-commuting
 complementary endofunctors `(T, S)` on `M` induce
 `IsSemiorthogonalDecomposition S.essImage.thickClosure T.essImage.thickClosure`. -/
@@ -708,6 +770,7 @@ noncomputable def sodTriangleIsoOfEndofunctor (X : M) :
     (@sodRightObj_prop M _ _ _ _ _ _ S.essImage T.essImage hSOD X)
     (@sodLeftObj_prop M _ _ _ _ _ _ S.essImage T.essImage hSOD X)
     (T.obj_mem_essImage X) (S.obj_mem_essImage X) (Iso.refl X)
+
 private lemma sodTriangleMorphism_hom₁_eq_map {X Y : M} (f : X ⟶ Y) :
     ((@sodTriangleMorphism M _ _ _ _ _ _ S.essImage T.essImage
       (isSemiorthogonalPair_essImage_of_endofunctor hST hTS eps η δ hTri) _ _ _ _
@@ -730,6 +793,7 @@ private lemma sodTriangleMorphism_hom₁_eq_map {X Y : M} (f : X ⟶ Y) :
     ((S.essImage.prop_shift_iff_of_isStableUnderShift (S.obj Y) (-1 : ℤ)).mpr
       (S.obj_mem_essImage Y)) k
   exact sub_eq_zero.mp (hk.trans (hk0 ▸ zero_comp))
+
 private lemma sodTriangleMorphism_hom₃_eq_map {X Y : M} (f : X ⟶ Y) :
     ((@sodTriangleMorphism M _ _ _ _ _ _ S.essImage T.essImage
       (isSemiorthogonalPair_essImage_of_endofunctor hST hTS eps η δ hTri) _ _ _ _
@@ -753,6 +817,7 @@ private lemma sodTriangleMorphism_hom₃_eq_map {X Y : M} (f : X ⟶ Y) :
       (T.obj_mem_essImage X))
     (S.obj_mem_essImage Y) k
   exact sub_eq_zero.mp (hk.trans (hk0 ▸ comp_zero))
+
 private lemma sodTriangleIsoOfEndofunctor_comm {X Y : M} (f : X ⟶ Y) :
     let hSOD := isSemiorthogonalDecomposition_essImage_of_endofunctor hST hTS eps η δ hTri
     @sodTriangleMorphism M _ _ _ _ _ _ S.essImage T.essImage hSOD.toIsSemiorthogonalPair _ _ _ _
@@ -788,6 +853,7 @@ private lemma sodTriangleIsoOfEndofunctor_comm {X Y : M} (f : X ⟶ Y) :
     (S.obj_mem_essImage Y) (φ ≫ ΦY.hom) hL).trans
     (eq_sodTriangleMorphism S.essImage T.essImage hDX (hTri Y) (sodRightObj_prop _ _ X)
       (S.obj_mem_essImage Y) (ΦX.hom ≫ ψ) hR).symm
+
 /-- Naturality of the first vertex of `sodTriangleIsoOfEndofunctor` with respect to `T`. -/
 theorem sodTriangleIsoOfEndofunctor_hom₁_naturality {X Y : M} (f : X ⟶ Y) :
     ((@sodRightProj M _ _ _ _ _ _ S.essImage T.essImage
@@ -801,6 +867,7 @@ theorem sodTriangleIsoOfEndofunctor_hom₁_naturality {X Y : M} (f : X ⟶ Y) :
   (congrArg TriangleMorphism.hom₁
     (sodTriangleIsoOfEndofunctor_comm hST hTS eps η δ hTri f)).trans
     (congrArg _ (sodTriangleMorphism_hom₁_eq_map hST hTS eps η δ hTri f))
+
 /-- Naturality of the third vertex of `sodTriangleIsoOfEndofunctor` with respect to `S`. -/
 theorem sodTriangleIsoOfEndofunctor_hom₃_naturality {X Y : M} (f : X ⟶ Y) :
     ((@sodLeftProj M _ _ _ _ _ _ S.essImage T.essImage
@@ -814,6 +881,7 @@ theorem sodTriangleIsoOfEndofunctor_hom₃_naturality {X Y : M} (f : X ⟶ Y) :
   (congrArg TriangleMorphism.hom₃
     (sodTriangleIsoOfEndofunctor_comm hST hTS eps η δ hTri f)).trans
     (congrArg _ (sodTriangleMorphism_hom₃_eq_map hST hTS eps η δ hTri f))
+
 /-- **Right SOD projection isomorphism**: for shift-commuting complementary endofunctors `(T, S)`
 on `M`, `sodRightProj S.essImage T.essImage ⋙ T.essImage.ι` is canonically naturally isomorphic
 to `T`. -/
@@ -826,16 +894,19 @@ noncomputable def sodRightProjCompIotaIsoOfEndofunctor :
   NatIso.ofComponents
     (fun X ↦ Triangle.π₁.mapIso (sodTriangleIsoOfEndofunctor hST hTS eps η δ hTri X))
     (fun f ↦ sodTriangleIsoOfEndofunctor_hom₁_naturality hST hTS eps η δ hTri f)
+
 /-- Forward component of `sodRightProjCompIotaIsoOfEndofunctor` at `X`. -/
 @[simp, grind =] theorem sodRightProjCompIotaIsoOfEndofunctor_hom_app (X : M) :
     (sodRightProjCompIotaIsoOfEndofunctor hST hTS eps η δ hTri).hom.app X =
       (sodTriangleIsoOfEndofunctor hST hTS eps η δ hTri X).hom.hom₁ :=
   NatIso.ofComponents_hom_app _ _ X
+
 /-- Inverse component of `sodRightProjCompIotaIsoOfEndofunctor` at `X`. -/
 @[simp, grind =] theorem sodRightProjCompIotaIsoOfEndofunctor_inv_app (X : M) :
     (sodRightProjCompIotaIsoOfEndofunctor hST hTS eps η δ hTri).inv.app X =
       (sodTriangleIsoOfEndofunctor hST hTS eps η δ hTri X).inv.hom₁ :=
   NatIso.ofComponents_inv_app _ _ X
+
 /-- Compatibility of `sodRightProjCompIotaIsoOfEndofunctor` with `eps` and `sodCounitMor`. -/
 @[reassoc] theorem sodRightProjCompIotaIsoOfEndofunctor_hom_app_comp_counit (X : M) :
     (sodRightProjCompIotaIsoOfEndofunctor hST hTS eps η δ hTri).hom.app X ≫ eps.app X =
@@ -850,6 +921,7 @@ noncomputable def sodRightProjCompIotaIsoOfEndofunctor :
     sodUniqueTriangleIso_hom_hom₂ S.essImage T.essImage
       (sodTriangle_distinguished S.essImage T.essImage X) (hTri X) _ _ _ _ (Iso.refl X)
   exact hcomm₁.symm.trans ((congrArg (sodCounitMor _ _ X ≫ ·) hΦX₂).trans (Category.comp_id _))
+
 /-- **Left SOD projection isomorphism**: for shift-commuting complementary endofunctors `(T, S)`
 on `M`, `sodLeftProj S.essImage T.essImage ⋙ S.essImage.ι` is canonically naturally isomorphic
 to `S`. -/
@@ -862,16 +934,19 @@ noncomputable def sodLeftProjCompIotaIsoOfEndofunctor :
   NatIso.ofComponents
     (fun X ↦ Triangle.π₃.mapIso (sodTriangleIsoOfEndofunctor hST hTS eps η δ hTri X))
     (fun f ↦ sodTriangleIsoOfEndofunctor_hom₃_naturality hST hTS eps η δ hTri f)
+
 /-- Forward component of `sodLeftProjCompIotaIsoOfEndofunctor` at `X`. -/
 @[simp, grind =] theorem sodLeftProjCompIotaIsoOfEndofunctor_hom_app (X : M) :
     (sodLeftProjCompIotaIsoOfEndofunctor hST hTS eps η δ hTri).hom.app X =
       (sodTriangleIsoOfEndofunctor hST hTS eps η δ hTri X).hom.hom₃ :=
   NatIso.ofComponents_hom_app _ _ X
+
 /-- Inverse component of `sodLeftProjCompIotaIsoOfEndofunctor` at `X`. -/
 @[simp, grind =] theorem sodLeftProjCompIotaIsoOfEndofunctor_inv_app (X : M) :
     (sodLeftProjCompIotaIsoOfEndofunctor hST hTS eps η δ hTri).inv.app X =
       (sodTriangleIsoOfEndofunctor hST hTS eps η δ hTri X).inv.hom₃ :=
   NatIso.ofComponents_inv_app _ _ X
+
 /-- Compatibility of `sodLeftProjCompIotaIsoOfEndofunctor` with `sodUnitMor` and `η`. -/
 @[reassoc] theorem sodUnitMor_comp_sodLeftProjCompIotaIsoOfEndofunctor_hom_app (X : M) :
     @sodUnitMor M _ _ _ _ _ _ S.essImage T.essImage
@@ -905,6 +980,7 @@ theorem isZero_act_comp_right_left {T S : D} [hTS : IsComplementaryIdempotentPai
   ((Functor.isZero_iff _).mpr fun X ↦
     (act ⋙ (evaluation M M).obj X).map_isZero hTS.isZero_right_tensor_left).of_iso
     (Functor.Monoidal.μIso act S T)
+
 /-- For a strong monoidal triangulated action `act : D ⥤ (M ⥤ M)` and a complementary idempotent
 pair `(T, S)` in `D`, `(act.obj T) ⊗ (act.obj S)` is zero in `M ⥤ M`. -/
 theorem isZero_act_comp_left_right {T S : D} [hTS : IsComplementaryIdempotentPair T S] :
@@ -912,6 +988,7 @@ theorem isZero_act_comp_left_right {T S : D} [hTS : IsComplementaryIdempotentPai
   ((Functor.isZero_iff _).mpr fun X ↦
     (act ⋙ (evaluation M M).obj X).map_isZero hTS.isZero_left_tensor_right).of_iso
     (Functor.Monoidal.μIso act T S)
+
 /-- Under a strong monoidal objectwise-triangulated action `act`, any distinguished triangle
 `T ⟶ 𝟙_ D ⟶ S ⟶ T⟦1⟧` in `D` maps to a pointwise distinguished triangle in `M`. -/
 theorem act_triangle_distinguished {T S : D}
@@ -925,6 +1002,7 @@ theorem act_triangle_distinguished {T S : D}
     ((act ⋙ (evaluation M M).obj X).map_distinguished (Triangle.mk eps η δ) ht) _
     (Triangle.isoMk _ _ (Iso.refl _) ((Functor.Monoidal.εIso act).app X) (Iso.refl _)
       (by simp) (by simp) (by simp))
+
 /-- **Semiorthogonal decomposition from a triangulated monoidal action**: if `act : D ⥤ (M ⥤ M)`
 is strong monoidal and objectwise triangulated, then any complementary idempotent pair `(T, S)`
 in `D` induces `IsSemiorthogonalDecomposition (act.obj S).essImage (act.obj T).essImage` on `M`. -/
@@ -940,6 +1018,7 @@ theorem isSemiorthogonalDecomposition_essImage_of_act {T S : D}
     (fun X ↦ (act.map δ).app X ≫
       ((act ⋙ (evaluation M M).obj X).commShiftIso (1 : ℤ)).hom.app T)
     (act_triangle_distinguished act ht)
+
 /-- Under a strong monoidal triangulated action `act`, `(act.obj S).essImage` is a thick
 triangulated subcategory whenever `act.obj T` commutes with `ℤ`-shifts. -/
 theorem isThick_essImage_left_of_act {T S : D} [IsComplementaryIdempotentPair T S]
@@ -949,6 +1028,7 @@ theorem isThick_essImage_left_of_act {T S : D} [IsComplementaryIdempotentPair T 
     (eq_rightOrthogonal_of_isSemiorthogonalDecomposition
       (act.obj S).essImage (act.obj T).essImage).symm ▸ inferInstance
   exact isThick_left_of_isSemiorthogonalDecomposition (act.obj S).essImage (act.obj T).essImage
+
 /-- Under a strong monoidal triangulated action `act`, `(act.obj T).essImage` is a thick
 triangulated subcategory whenever `act.obj S` and `act.obj T` commute with `ℤ`-shifts. -/
 theorem isThick_essImage_right_of_act {T S : D} [IsComplementaryIdempotentPair T S]
@@ -959,12 +1039,14 @@ theorem isThick_essImage_right_of_act {T S : D} [IsComplementaryIdempotentPair T
     (eq_leftOrthogonal_of_isSemiorthogonalDecomposition
       (act.obj S).essImage (act.obj T).essImage).symm ▸ inferInstance
   exact isThick_right_of_isSemiorthogonalDecomposition (act.obj S).essImage (act.obj T).essImage
+
 /-- Under `act`, `(act.obj S).essImage` equals its own thick closure when `act.obj T` commutes
 with `ℤ`-shifts. -/
 theorem thickClosure_essImage_left_of_act {T S : D} [IsComplementaryIdempotentPair T S]
     [Functor.CommShift (act.obj T) ℤ] : (act.obj S).essImage.thickClosure = (act.obj S).essImage :=
   have := isThick_essImage_left_of_act act (T := T) (S := S)
   thickClosure_eq_self (act.obj S).essImage
+
 /-- Under `act`, `(act.obj T).essImage` equals its own thick closure when `act.obj S` and
 `act.obj T` commute with `ℤ`-shifts. -/
 theorem thickClosure_essImage_right_of_act {T S : D} [IsComplementaryIdempotentPair T S]
@@ -972,6 +1054,7 @@ theorem thickClosure_essImage_right_of_act {T S : D} [IsComplementaryIdempotentP
     (act.obj T).essImage.thickClosure = (act.obj T).essImage :=
   have := isThick_essImage_right_of_act act (T := T) (S := S)
   thickClosure_eq_self (act.obj T).essImage
+
 /-- **Thick-closure semiorthogonal decomposition from a triangulated monoidal action**: when
 `act.obj S` and `act.obj T` commute with `ℤ`-shifts, `(T, S)` induces
 `IsSemiorthogonalDecomposition (act.obj S).essImage.thickClosure (act.obj T).essImage.thickClosure`
@@ -984,6 +1067,7 @@ theorem isSemiorthogonalDecomposition_thickClosure_essImage_of_act {T S : D}
   rw [thickClosure_essImage_left_of_act act (T := T) (S := S),
     thickClosure_essImage_right_of_act act (T := T) (S := S)]
   exact isSemiorthogonalDecomposition_essImage_of_act act (T := T) (S := S)
+
 /-- **Right SOD projection isomorphism under a monoidal action**: when `act.obj S` and `act.obj T`
 commute with `ℤ`-shifts, `sodRightProj (act.obj S).essImage (act.obj T).essImage ⋙
 (act.obj T).essImage.ι` is naturally isomorphic to `act.obj T`. -/
@@ -1003,6 +1087,7 @@ noncomputable def sodRightProjCompIotaIsoOfAct {T S : D} [hTS : IsComplementaryI
     (fun X ↦ (act.map h.choose_spec.choose_spec.choose).app X ≫
       ((act ⋙ (evaluation M M).obj X).commShiftIso (1 : ℤ)).hom.app T)
     (act_triangle_distinguished act h.choose_spec.choose_spec.choose_spec)
+
 /-- **Left SOD projection isomorphism under a monoidal action**: when `act.obj S` and `act.obj T`
 commute with `ℤ`-shifts, `sodLeftProj (act.obj S).essImage (act.obj T).essImage ⋙
 (act.obj S).essImage.ι` is naturally isomorphic to `act.obj S`. -/
@@ -1022,12 +1107,14 @@ noncomputable def sodLeftProjCompIotaIsoOfAct {T S : D} [hTS : IsComplementaryId
     (fun X ↦ (act.map h.choose_spec.choose_spec.choose).app X ≫
       ((act ⋙ (evaluation M M).obj X).commShiftIso (1 : ℤ)).hom.app T)
     (act_triangle_distinguished act h.choose_spec.choose_spec.choose_spec)
+
 /-- Orthogonality between `(act.obj T).essImage` and `(act.obj S).essImage`. -/
 theorem hom_eq_zero_of_mem_essImage_act {T S : D} [IsComplementaryIdempotentPair T S]
     {A B : M} (hA : (act.obj T).essImage A) (hB : (act.obj S).essImage B) (f : A ⟶ B) :
     f = 0 :=
   have := isSemiorthogonalDecomposition_essImage_of_act act (T := T) (S := S)
   IsSemiorthogonalPair.eq_zero hA hB f
+
 /-- Under `act`, `(εIso act).hom ≫ act.map η` is an isomorphism at `X ∈ (act.obj S).essImage`. -/
 theorem isIso_act_unit_app_of_mem_essImage {T S : D}
     {eps : T ⟶ 𝟙_ D} {η : 𝟙_ D ⟶ S} {δ : S ⟶ T⟦(1 : ℤ)⟧}
@@ -1042,6 +1129,7 @@ theorem isIso_act_unit_app_of_mem_essImage {T S : D}
   have : IsIso ((act.map η).app X) := (Triangle.isZero₁_iff_isIso₂ _
     ((act ⋙ (evaluation M M).obj X).map_distinguished (Triangle.mk eps η δ) ht)).mp hT0
   rw [NatTrans.comp_app]; infer_instance
+
 /-- Under `act`, `act.map eps ≫ (εIso act).inv` is an isomorphism at `X ∈ (act.obj T).essImage`. -/
 theorem isIso_act_counit_app_of_mem_essImage {T S : D}
     {eps : T ⟶ 𝟙_ D} {η : 𝟙_ D ⟶ S} {δ : S ⟶ T⟦(1 : ℤ)⟧}
@@ -1085,6 +1173,7 @@ theorem isComplementaryIdempotentPair_prod
         (by change IsIso (𝟙 (𝟙_ C₁)); infer_instance),
        (Triangle.distinguished_iff_of_isZero₁ _ (isZero_zero C₂)).mpr
         (by change IsIso (𝟙 (𝟙_ C₂)); infer_instance)⟩⟩
+
 /-- **Negative non-example**: in any pretriangulated monoidal category `D` with `¬ IsZero (𝟙_ D)`,
 `(𝟙_ D, 𝟙_ D)` is never a complementary idempotent pair. -/
 theorem not_isComplementaryIdempotentPair_unit_self {D : Type u₁} [Category.{v₁} D]
@@ -1092,6 +1181,7 @@ theorem not_isComplementaryIdempotentPair_unit_self {D : Type u₁} [Category.{v
     [Pretriangulated D] [MonoidalCategory D] (hUnit : ¬ IsZero (𝟙_ D)) :
     ¬ IsComplementaryIdempotentPair (𝟙_ D) (𝟙_ D) := fun h ↦
   hUnit (h.isZero_right_tensor_left.of_iso (λ_ (𝟙_ D)).symm)
+
 /-- **Concrete `[Nontrivial]` `IsComplementaryIdempotentPair` positive and negative witnesses** on
 the tensor-triangulated category `PeriodicVectorCat ℚ × PeriodicVectorCat ℚ`. -/
 theorem exists_nontrivial_compIdemPair_periodicVector_rat :
@@ -1113,9 +1203,11 @@ attribute [local instance] endofunctorMonoidalCategory
 private noncomputable def ratSingleZeroObj :
     HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ) :=
   (HomotopyCategory.singleFunctor (ModuleCat.{0} ℚ) 0).obj (ModuleCat.of ℚ ℚ)
+
 private lemma not_isZero_ratSingleZeroObj : ¬ IsZero ratSingleZeroObj := fun h ↦
   not_subsingleton ℚ <| ModuleCat.isZero_of_iff_subsingleton.mp <|
     (HomotopyCategory.isZero_singleFunctor_obj_iff 0 (ModuleCat.of ℚ ℚ)).mp h
+
 /-- Left projection endofunctor `(X, Y) ↦ (X, 0)` on `K × K` (`K = K(Mod_ℚ)`). -/
 noncomputable def prodProjLeftEndo :
     (HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ) ×
@@ -1126,6 +1218,7 @@ noncomputable def prodProjLeftEndo :
   map f := (f.1, 0)
   map_id _ := Prod.hom_ext rfl ((isZero_zero _).eq_of_src _ _)
   map_comp _ _ := Prod.hom_ext rfl ((isZero_zero _).eq_of_src _ _)
+
 /-- Right projection endofunctor `(X, Y) ↦ (0, Y)` on `K × K` (`K = K(Mod_ℚ)`). -/
 noncomputable def prodProjRightEndo :
     (HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ) ×
@@ -1136,6 +1229,7 @@ noncomputable def prodProjRightEndo :
   map f := (0, f.2)
   map_id _ := Prod.hom_ext ((isZero_zero _).eq_of_src _ _) rfl
   map_comp _ _ := Prod.hom_ext ((isZero_zero _).eq_of_src _ _) rfl
+
 /-- Counit natural transformation `prodProjLeftEndo ⟶ 𝟭 (K × K)`. -/
 noncomputable def prodProjLeftCounit :
     let K := HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)
@@ -1143,6 +1237,7 @@ noncomputable def prodProjLeftCounit :
   app X := (𝟙 X.1, 0)
   naturality _ _ _ := Prod.hom_ext (by dsimp [prodProjLeftEndo]; simp)
     ((isZero_zero _).eq_of_src _ _)
+
 /-- Unit natural transformation `𝟭 (K × K) ⟶ prodProjRightEndo`. -/
 noncomputable def prodProjRightUnit :
     let K := HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)
@@ -1150,6 +1245,7 @@ noncomputable def prodProjRightUnit :
   app X := (0, 𝟙 X.2)
   naturality _ _ _ := Prod.hom_ext ((isZero_zero _).eq_of_tgt _ _)
     (by dsimp [prodProjRightEndo]; simp)
+
 /-- **Nontrivial homotopy-category positive and negative witnesses**: on `K × K` with
 `K = HomotopyCategory (ModuleCat.{0} ℚ) (ComplexShape.up ℤ)`, `(prodProjLeftEndo,
 prodProjRightEndo)` gives non-zero complementary weak idempotents with `IsIdempotentCounit

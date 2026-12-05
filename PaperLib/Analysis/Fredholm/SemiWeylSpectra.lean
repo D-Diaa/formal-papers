@@ -708,9 +708,11 @@ variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
 variable (𝕜) in
 /-- The **left spectrum** $\sigma_l(T) = \{\lambda \in \mathbb{K} : T - \lambda I \notin G_l\}$. -/
 def leftSpectrum (T : E →L[𝕜] E) : Set 𝕜 := {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsLeftInvertible}
+
 /-- Definitional unfolding of `ContinuousLinearMap.leftSpectrum`. -/
 theorem leftSpectrum_def (T : E →L[𝕜] E) :
     leftSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsLeftInvertible} := rfl
+
 /-- Membership characterization of `ContinuousLinearMap.leftSpectrum`. -/
 @[simp, grind =] theorem mem_leftSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ leftSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsLeftInvertible := Iff.rfl
@@ -719,9 +721,11 @@ variable (𝕜) in
 /-- The **right spectrum** $\sigma_r(T) = \{\lambda \in \mathbb{K} : T - \lambda I \notin G_r\}$. -/
 def rightSpectrum (T : E →L[𝕜] E) : Set 𝕜 :=
   {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsRightInvertible}
+
 /-- Definitional unfolding of `ContinuousLinearMap.rightSpectrum`. -/
 theorem rightSpectrum_def (T : E →L[𝕜] E) :
     rightSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsRightInvertible} := rfl
+
 /-- Membership characterization of `ContinuousLinearMap.rightSpectrum`. -/
 @[simp, grind =] theorem mem_rightSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ rightSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsRightInvertible := Iff.rfl
@@ -730,10 +734,12 @@ variable (𝕜) in
 /-- The **upper semi-Fredholm spectrum** $\sigma_{\mathrm{SF}+}(T)$. -/
 def upperSemiFredholmSpectrum (T : E →L[𝕜] E) : Set 𝕜 :=
   {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsUpperSemiFredholm}
+
 /-- Definitional unfolding of `ContinuousLinearMap.upperSemiFredholmSpectrum`. -/
 theorem upperSemiFredholmSpectrum_def (T : E →L[𝕜] E) :
     upperSemiFredholmSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsUpperSemiFredholm} :=
   rfl
+
 /-- Membership characterization of `ContinuousLinearMap.upperSemiFredholmSpectrum`. -/
 @[simp, grind =] theorem mem_upperSemiFredholmSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ upperSemiFredholmSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsUpperSemiFredholm := Iff.rfl
@@ -742,10 +748,12 @@ variable (𝕜) in
 /-- The **lower semi-Fredholm spectrum** $\sigma_{\mathrm{SF}-}(T)$. -/
 def lowerSemiFredholmSpectrum (T : E →L[𝕜] E) : Set 𝕜 :=
   {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsLowerSemiFredholm}
+
 /-- Definitional unfolding of `ContinuousLinearMap.lowerSemiFredholmSpectrum`. -/
 theorem lowerSemiFredholmSpectrum_def (T : E →L[𝕜] E) :
     lowerSemiFredholmSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsLowerSemiFredholm} :=
   rfl
+
 /-- Membership characterization of `ContinuousLinearMap.lowerSemiFredholmSpectrum`. -/
 @[simp, grind =] theorem mem_lowerSemiFredholmSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ lowerSemiFredholmSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsLowerSemiFredholm := Iff.rfl
@@ -754,9 +762,11 @@ variable (𝕜) in
 /-- The **upper semi-Weyl spectrum** $\sigma_{\mathrm{aw}}(T)$. -/
 def upperSemiWeylSpectrum (T : E →L[𝕜] E) : Set 𝕜 :=
   {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsUpperSemiWeyl}
+
 /-- Definitional unfolding of `ContinuousLinearMap.upperSemiWeylSpectrum`. -/
 theorem upperSemiWeylSpectrum_def (T : E →L[𝕜] E) :
     upperSemiWeylSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsUpperSemiWeyl} := rfl
+
 /-- Membership characterization of `ContinuousLinearMap.upperSemiWeylSpectrum`. -/
 @[simp, grind =] theorem mem_upperSemiWeylSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ upperSemiWeylSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsUpperSemiWeyl := Iff.rfl
@@ -765,9 +775,11 @@ variable (𝕜) in
 /-- The **lower semi-Weyl spectrum** $\sigma_{\mathrm{sw}}(T)$. -/
 def lowerSemiWeylSpectrum (T : E →L[𝕜] E) : Set 𝕜 :=
   {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsLowerSemiWeyl}
+
 /-- Definitional unfolding of `ContinuousLinearMap.lowerSemiWeylSpectrum`. -/
 theorem lowerSemiWeylSpectrum_def (T : E →L[𝕜] E) :
     lowerSemiWeylSpectrum 𝕜 T = {μ : 𝕜 | ¬ (T - μ • (1 : E →L[𝕜] E)).IsLowerSemiWeyl} := rfl
+
 /-- Membership characterization of `ContinuousLinearMap.lowerSemiWeylSpectrum`. -/
 @[simp, grind =] theorem mem_lowerSemiWeylSpectrum_iff {T : E →L[𝕜] E} {μ : 𝕜} :
     μ ∈ lowerSemiWeylSpectrum 𝕜 T ↔ ¬ (T - μ • (1 : E →L[𝕜] E)).IsLowerSemiWeyl := Iff.rfl

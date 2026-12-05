@@ -118,6 +118,7 @@ end SemilinearTransport
 section GaloisAndBasis
 private lemma star_ofReal_pi {ι : Type*} (a : ι → ℝ) :
     star (fun i ↦ (a i : ℂ)) = fun i ↦ (a i : ℂ) := by ext i; simp
+
 /-- Coordinatewise complex conjugation sends `𝓝 a_ℂ` to itself for any real point `a : ι → ℝ`. -/
 theorem tendsto_star_ofReal_pi {ι : Type*} (a : ι → ℝ) :
     Tendsto (star : (ι → ℂ) → (ι → ℂ)) (𝓝 (fun i ↦ (a i : ℂ))) (𝓝 (fun i ↦ (a i : ℂ))) := by
@@ -129,14 +130,17 @@ theorem analyticAt_conj_comp {a : ι → ℝ} {F : (ι → ℂ) → ℂ}
     (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) :
     AnalyticAt ℂ (fun z ↦ star (F (star z))) (fun i ↦ (a i : ℂ)) := by
   simpa only [Function.comp_def, star_ofReal_pi a] using hF.star_star
+
 private lemma analyticAt_clm_comp {a : ι → ℝ} (p : ℂ →L[ℝ] ℝ) {F : (ι → ℂ) → ℂ}
     (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) :
     AnalyticAt ℝ (fun x : ι → ℝ ↦ p (F fun i ↦ (x i : ℂ))) a :=
   let u : (ι → ℝ) →L[ℝ] (ι → ℂ) := ContinuousLinearMap.piMap fun _ ↦ Complex.ofRealCLM
   (p.analyticAt _).comp ((hF.restrictScalars (𝕜 := ℝ)).compContinuousLinearMap (u := u))
+
 /-- Restricting a holomorphic function at `a_ℂ` to `ℝ^ι` and taking real parts is real-analytic. -/
 theorem analyticAt_re_comp {a : ι → ℝ} {F : (ι → ℂ) → ℂ} (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) :
     AnalyticAt ℝ (fun x ↦ (F fun i ↦ (x i : ℂ)).re) a := analyticAt_clm_comp Complex.reCLM hF
+
 /-- Restricting a holomorphic function at `a_ℂ` to `ℝ^ι` and taking imaginary parts is analytic. -/
 theorem analyticAt_im_comp {a : ι → ℝ} {F : (ι → ℂ) → ℂ} (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) :
     AnalyticAt ℝ (fun x ↦ (F fun i ↦ (x i : ℂ)).im) a := analyticAt_clm_comp Complex.imCLM hF
@@ -152,32 +156,40 @@ noncomputable def conjAut (a : ι → ℝ) :
         (tendsto_star_ofReal_pi a)) = Germ.const (c : ℂ)
       rw [Germ.const_compTendsto, Germ.map_const]
       exact congrArg Germ.const (Complex.conj_ofReal c) }
+
 /-- Unfolding lemma for Schwarz conjugation `conjAut a` on underlying filter germs. -/
 theorem conjAut_def (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     (conjAut a ψ : Germ (𝓝 (fun i ↦ (a i : ℂ))) ℂ) = Germ.map star
       ((ψ : Germ (𝓝 (fun i ↦ (a i : ℂ))) ℂ).compTendsto star (tendsto_star_ofReal_pi a)) := by rfl
+
 @[simp, grind =] theorem conjAut_ofAnalyticAt {a : ι → ℝ} (F : (ι → ℂ) → ℂ)
     (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) : conjAut a (ofAnalyticAt F hF) =
       ofAnalyticAt (fun z ↦ star (F (star z))) (analyticAt_conj_comp hF) := Subtype.ext <| by
   rw [conjAut_def, coe_ofAnalyticAt, Germ.coe_compTendsto, Germ.map_coe, coe_ofAnalyticAt]; rfl
+
 /-- Schwarz conjugation `conjAut a` is involutive. -/
 @[simp] theorem conjAut_conjAut (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     conjAut a (conjAut a ψ) = ψ := by
   obtain ⟨F, hF, rfl⟩ := exists_ofAnalyticAt ψ; rw [conjAut_ofAnalyticAt, conjAut_ofAnalyticAt]
   exact ofAnalyticAt_congr (.of_forall fun _ ↦ by simp)
+
 @[simp] theorem conjAut_symm (a : ι → ℝ) : (conjAut a).symm = conjAut a :=
   AlgEquiv.ext fun ψ ↦ (conjAut a).injective (by rw [AlgEquiv.apply_symm_apply, conjAut_conjAut])
+
 /-- Bundled `Function.Involutive` form of Schwarz conjugation `conjAut a`. -/
 theorem conjAut_involutive (a : ι → ℝ) : Involutive (conjAut a) := conjAut_conjAut a
+
 @[simp] theorem conjAut_algebraMap_complex (a : ι → ℝ) (c : ℂ) :
     conjAut a (algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) c) =
       algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) (star c) := by
   rw [analyticGerms.algebraMap_apply, conjAut_ofAnalyticAt, analyticGerms.algebraMap_apply]
+
 /-- Schwarz conjugation negates `i · 1`. -/
 theorem conjAut_I (a : ι → ℝ) :
     conjAut a (algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I) =
       -algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I := by
   rw [conjAut_algebraMap_complex, Complex.star_def, Complex.conj_I, map_neg]
+
 /-- Canonical complexification lands inside the fixed subring of Schwarz conjugation. -/
 @[simp] theorem conjAut_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     conjAut a (complexify a φ) = complexify a φ := by
@@ -201,22 +213,27 @@ theorem conjAut_eq_self_iff_mem_range_complexify {a : ι → ℝ}
 /-- `analyticGerms ℝ a`-algebra structure on `analyticGerms ℂ a_ℂ` via `complexify a`. -/
 noncomputable instance instAlgebraComplexify (a : ι → ℝ) :
     Algebra (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) := (complexify a).toAlgebra
+
 @[simp] theorem algebraMap_complexify_apply (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     algebraMap (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) φ = complexify a φ := rfl
+
 @[simp] theorem complexify_algebraMap (a : ι → ℝ) (c : ℝ) :
     complexify a (algebraMap ℝ (analyticGerms ℝ a) c) =
       algebraMap ℝ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) c := by
   rw [analyticGerms.algebraMap_apply, IsScalarTower.algebraMap_apply ℝ ℂ,
     analyticGerms.algebraMap_apply]
   exact complexify_ofAnalyticAt _ _ _ _ (.of_forall fun _ ↦ rfl)
+
 /-- Real scalars act compatibly through `analyticGerms ℝ a` and `ℂ` on complexified germs. -/
 instance instIsScalarTowerComplexify (a : ι → ℝ) :
     IsScalarTower ℝ (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) :=
   IsScalarTower.of_algebraMap_eq fun c ↦ (complexify_algebraMap a c).symm
+
 /-- Scalar actions of `ℂ` and `analyticGerms ℝ a` commute on complexified germs. -/
 instance instSMulCommClassComplexComplexify (a : ι → ℝ) :
     SMulCommClass ℂ (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) where
   smul_comm _ _ _ := by simp only [Algebra.smul_def]; ring
+
 /-- Base-point evaluation of a complexified germ equals the real evaluation coerced to `ℂ`. -/
 @[simp] theorem eval_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     eval (fun i ↦ (a i : ℂ)) (complexify a φ) = (eval (𝕜 := ℝ) a φ : ℂ) := by
@@ -243,30 +260,38 @@ private noncomputable def projRealGerm (p : ℂ →L[ℝ] ℝ) (a : ι → ℝ) 
     rw [← ofAnalyticAt_smul, realRestriction_ofAnalyticAt, realRestriction_ofAnalyticAt,
       Germ.map_coe, Germ.map_coe, ← Germ.coe_smul]
     exact Germ.coe_eq.2 (.of_forall fun x ↦ by simpa using p.map_smul c (F fun i ↦ (x i : ℂ)))
+
 /-- **Real-part germ projection** `Re_a : 𝒪_{ℂ^I, a_ℂ}(ℂ) →ₗ[ℝ] 𝒪_{ℝ^I, a}(ℝ)`. -/
 noncomputable def reGerm (a : ι → ℝ) :
     analyticGerms ℂ (fun i ↦ (a i : ℂ)) →ₗ[ℝ] analyticGerms ℝ a := projRealGerm Complex.reCLM a
+
 /-- Unfolding lemma for the real-part germ projection `reGerm a` on underlying filter germs. -/
 theorem reGerm_def (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     (reGerm a ψ : Germ (𝓝 a) ℝ) = Germ.map Complex.re (realRestriction a ψ) := by rfl
+
 @[simp, grind =] theorem reGerm_ofAnalyticAt {a : ι → ℝ} (F : (ι → ℂ) → ℂ)
     (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) : reGerm a (ofAnalyticAt F hF) =
       ofAnalyticAt (fun x : ι → ℝ ↦ (F fun i ↦ (x i : ℂ)).re) (analyticAt_re_comp hF) := by
   ext1; rw [reGerm_def, realRestriction_ofAnalyticAt, Germ.map_coe, coe_ofAnalyticAt]; rfl
+
 /-- **Imaginary-part germ projection** `Im_a : 𝒪_{ℂ^I, a_ℂ}(ℂ) →ₗ[ℝ] 𝒪_{ℝ^I, a}(ℝ)`. -/
 noncomputable def imGerm (a : ι → ℝ) :
     analyticGerms ℂ (fun i ↦ (a i : ℂ)) →ₗ[ℝ] analyticGerms ℝ a := projRealGerm Complex.imCLM a
+
 /-- Unfolding lemma for the imaginary-part germ projection `imGerm a` on underlying filter germs. -/
 theorem imGerm_def (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     (imGerm a ψ : Germ (𝓝 a) ℝ) = Germ.map Complex.im (realRestriction a ψ) := by rfl
+
 @[simp, grind =] theorem imGerm_ofAnalyticAt {a : ι → ℝ} (F : (ι → ℂ) → ℂ)
     (hF : AnalyticAt ℂ F (fun i ↦ (a i : ℂ))) : imGerm a (ofAnalyticAt F hF) =
       ofAnalyticAt (fun x : ι → ℝ ↦ (F fun i ↦ (x i : ℂ)).im) (analyticAt_im_comp hF) := by
   ext1; rw [imGerm_def, realRestriction_ofAnalyticAt, Germ.map_coe, coe_ofAnalyticAt]; rfl
+
 @[simp] theorem eval_reGerm (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     eval a (reGerm a ψ) = (eval (fun i ↦ (a i : ℂ)) ψ).re := by
   obtain ⟨F, hF, rfl⟩ := exists_ofAnalyticAt ψ
   rw [reGerm_ofAnalyticAt, eval_ofAnalyticAt, eval_ofAnalyticAt]
+
 @[simp] theorem eval_imGerm (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     eval a (imGerm a ψ) = (eval (fun i ↦ (a i : ℂ)) ψ).im := by
   obtain ⟨F, hF, rfl⟩ := exists_ofAnalyticAt ψ
@@ -291,13 +316,17 @@ private lemma projRealGerm_complexify_and_I_mul (a : ι → ℝ) (φ : analyticG
   · rw [imGerm_def, map_mul, realRestriction_complexify, analyticGerms.algebraMap_apply,
       realRestriction_ofAnalyticAt, coe_ofAnalyticAt, Germ.map_coe, ← Germ.coe_mul, Germ.map_coe]
     exact Germ.coe_eq.2 (.of_forall fun _ ↦ by simp)
+
 @[simp] theorem reGerm_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     reGerm a (complexify a φ) = φ := (projRealGerm_complexify_and_I_mul a φ).1.1
+
 @[simp] theorem imGerm_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     imGerm a (complexify a φ) = 0 := (projRealGerm_complexify_and_I_mul a φ).1.2
+
 @[simp] theorem reGerm_I_mul_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     reGerm a (algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I * complexify a φ) =
       0 := (projRealGerm_complexify_and_I_mul a φ).2.1
+
 @[simp] theorem imGerm_I_mul_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     imGerm a (algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I * complexify a φ) =
       φ := (projRealGerm_complexify_and_I_mul a φ).2.2
@@ -316,6 +345,7 @@ theorem complexify_reGerm_add_I_mul_complexify_imGerm (a : ι → ℝ)
   exact Germ.coe_eq.2 (.of_forall fun x ↦ by
     change ((F fun i ↦ (x i : ℂ)).re : ℂ) + Complex.I * ((F fun i ↦ (x i : ℂ)).im : ℂ) = _
     rw [mul_comm Complex.I, Complex.re_add_im])
+
 /-- **Uniqueness of the `(1, i)` germ decomposition** over `analyticGerms ℝ a`. -/
 theorem eq_reGerm_and_imGerm_of_complexify_eq {a : ι → ℝ}
     {ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))} {φ₀ φ₁ : analyticGerms ℝ a}
@@ -326,11 +356,13 @@ theorem eq_reGerm_and_imGerm_of_complexify_eq {a : ι → ℝ}
       rwa [map_add, reGerm_complexify, reGerm_I_mul_complexify, add_zero] at hre,
    by have him := congrArg (imGerm a) h
       rwa [map_add, imGerm_complexify, imGerm_I_mul_complexify, zero_add] at him⟩
+
 /-- Symmetrization formula `2 * complexify a (reGerm a ψ) = ψ + conjAut a ψ`. -/
 theorem two_mul_complexify_reGerm (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     2 * complexify a (reGerm a ψ) = ψ + conjAut a ψ := by
   conv_rhs => rw [← complexify_reGerm_add_I_mul_complexify_imGerm a ψ]
   rw [map_add, map_mul, conjAut_complexify, conjAut_I, conjAut_complexify]; ring
+
 /-- Antisymmetrization formula `2 * i * complexify a (imGerm a ψ) = ψ - conjAut a ψ`. -/
 theorem two_mul_I_mul_complexify_imGerm (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     2 * algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I * complexify a (imGerm a ψ) =
@@ -359,29 +391,37 @@ noncomputable def complexifyBasis (a : ι → ℝ) :
         obtain ⟨h0, h1⟩ :=
           eq_reGerm_and_imGerm_of_complexify_eq (a := a) (φ₀ := c 0) (φ₁ := c 1) rfl
         ext j; fin_cases j <;> simp [← h0, ← h1] }
+
 /-- Explicit evaluation of `complexifyBasis a` as the two-element tuple `![1, i]`. -/
 theorem complexifyBasis_def (a : ι → ℝ) :
     ⇑(complexifyBasis a) = ![1, algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I] :=
   funext fun j ↦ (complexifyBasis a).repr.injective <| Finsupp.ext fun k ↦ by
     fin_cases j <;> fin_cases k <;> simp [complexifyBasis]
+
 @[simp] theorem complexifyBasis_zero (a : ι → ℝ) : complexifyBasis a 0 = 1 := by
   rw [complexifyBasis_def]; rfl
+
 @[simp] theorem complexifyBasis_one (a : ι → ℝ) :
     complexifyBasis a 1 = algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I := by
   rw [complexifyBasis_def]; rfl
+
 @[simp] theorem coe_complexifyBasis_repr (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     ⇑((complexifyBasis a).repr ψ) = ![reGerm a ψ, imGerm a ψ] := by ext j; simp [complexifyBasis]
+
 /-- `analyticGerms ℂ (fun i ↦ (a i : ℂ))` is a free module over `analyticGerms ℝ a`. -/
 instance instFreeComplexify (a : ι → ℝ) :
     Module.Free (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) :=
   .of_basis (complexifyBasis a)
+
 /-- `analyticGerms ℂ (fun i ↦ (a i : ℂ))` is a finite module over `analyticGerms ℝ a`. -/
 instance instFiniteComplexify (a : ι → ℝ) :
     Module.Finite (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) :=
   .of_basis (complexifyBasis a)
+
 /-- **Faithful flatness of analytic complexification.** -/
 instance instFaithfullyFlatComplexify (a : ι → ℝ) :
     Module.FaithfullyFlat (analyticGerms ℝ a) (analyticGerms ℂ (fun i ↦ (a i : ℂ))) := inferInstance
+
 /-- Canonical complexification `complexify a` is a local ring homomorphism. -/
 instance instIsLocalHomComplexify (a : ι → ℝ) : IsLocalHom (complexify a) where
   map_nonunit _ hφ := analyticGerms.isUnit_iff.2 <| by
@@ -403,6 +443,7 @@ theorem map_maximalIdeal_complexify (a : ι → ℝ) :
 noncomputable def complexifyAlgHom (a : ι → ℝ) :
     analyticGerms ℝ a →ₐ[ℝ] analyticGerms ℂ (fun i ↦ (a i : ℂ)) :=
   { complexify a with commutes' := complexify_algebraMap a }
+
 /-- **Universal base-change isomorphism:** `ℂ ⊗[ℝ] 𝒪_{ℝ^I, a}(ℝ) ≃ₐ[ℂ] 𝒪_{ℂ^I, a_ℂ}(ℂ)` sending
 `z ⊗ₜ φ` to `z • complexify a φ`. -/
 noncomputable def tensorComplexAlgEquiv (a : ι → ℝ) :
@@ -438,24 +479,29 @@ noncomputable def tensorComplexAlgEquiv (a : ι → ℝ) :
       change algebraMap ℂ _ 1 * complexify a (reGerm a ψ) +
         algebraMap ℂ _ Complex.I * complexify a (imGerm a ψ) = ψ
       rw [map_one, one_mul, complexify_reGerm_add_I_mul_complexify_imGerm]⟩
+
 /-- Unfolding lemma for `tensorComplexAlgEquiv a` via `Algebra.TensorProduct.lift`. -/
 theorem tensorComplexAlgEquiv_def (a : ι → ℝ) (t : ℂ ⊗[ℝ] analyticGerms ℝ a) :
     tensorComplexAlgEquiv a t = Algebra.TensorProduct.lift (Algebra.ofId ℂ _)
       (complexifyAlgHom a) (fun _ _ ↦ Commute.all _ _) t := by rfl
+
 @[simp, grind =] theorem tensorComplexAlgEquiv_tmul (a : ι → ℝ) (z : ℂ) (φ : analyticGerms ℝ a) :
     tensorComplexAlgEquiv a (z ⊗ₜ[ℝ] φ) = z • complexify a φ := by
   rw [tensorComplexAlgEquiv_def, Algebra.TensorProduct.lift_tmul, Algebra.ofId_apply,
     Algebra.smul_def]; rfl
+
 /-- Inverse of `tensorComplexAlgEquiv a` decomposes `ψ` into `1 ⊗ₜ reGerm a ψ + i ⊗ₜ imGerm a ψ`. -/
 theorem tensorComplexAlgEquiv_symm_apply (a : ι → ℝ) (ψ : analyticGerms ℂ (fun i ↦ (a i : ℂ))) :
     (tensorComplexAlgEquiv a).symm ψ = (1 : ℂ) ⊗ₜ[ℝ] reGerm a ψ + Complex.I ⊗ₜ[ℝ] imGerm a ψ :=
   (tensorComplexAlgEquiv a).injective <| by
     rw [AlgEquiv.apply_symm_apply, map_add, tensorComplexAlgEquiv_tmul, tensorComplexAlgEquiv_tmul,
       one_smul, Algebra.smul_def, complexify_reGerm_add_I_mul_complexify_imGerm]
+
 @[simp] theorem tensorComplexAlgEquiv_symm_complexify (a : ι → ℝ) (φ : analyticGerms ℝ a) :
     (tensorComplexAlgEquiv a).symm (complexify a φ) = (1 : ℂ) ⊗ₜ[ℝ] φ := by
   rw [tensorComplexAlgEquiv_symm_apply, reGerm_complexify, imGerm_complexify,
     TensorProduct.tmul_zero, add_zero]
+
 /-- Inverse of `tensorComplexAlgEquiv a` sends the constant germ `i · 1` to `i ⊗ₜ 1`. -/
 theorem tensorComplexAlgEquiv_symm_I (a : ι → ℝ) :
     (tensorComplexAlgEquiv a).symm (algebraMap ℂ (analyticGerms ℂ (fun i ↦ (a i : ℂ))) Complex.I) =
@@ -542,14 +588,17 @@ private def coordProd {𝕜 : Type*} [CommSemiring 𝕜] [TopologicalSpace 𝕜]
     (i j : Fin 2) : ContinuousMultilinearMap 𝕜 (fun _ : Fin 2 ↦ Fin 2 → 𝕜) 𝕜 :=
   (ContinuousMultilinearMap.mkPiAlgebra 𝕜 (Fin 2) 𝕜).compContinuousLinearMap
     ![ContinuousLinearMap.proj i, ContinuousLinearMap.proj j]
+
 @[simp] private lemma coordProd_apply {𝕜 : Type*} [CommSemiring 𝕜] [TopologicalSpace 𝕜]
     [IsTopologicalSemiring 𝕜] (i j : Fin 2) (u : Fin 2 → Fin 2 → 𝕜) :
     coordProd i j u = u 0 i * u 1 j := by simp [coordProd]
+
 /-- The **planar Hadamard bilinear form** `H : ℝ² × ℝ² → ℝ` given by
 `H(u, v) = (1 / 2) * (u₀ v₀ + u₀ v₁ + u₁ v₀ - u₁ v₁)`, witnessing strict norm growth
 `‖H‖ = 1 < √2 = ‖H_ℂ‖` under complexification on `(ℝ², ‖·‖_∞)`. -/
 noncomputable def hadamardBilinear : ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ Fin 2 → ℝ) ℝ :=
   (1 / 2 : ℝ) • (coordProd 0 0 + coordProd 0 1 + coordProd 1 0 - coordProd 1 1)
+
 @[simp, grind =] theorem hadamardBilinear_apply (u : Fin 2 → Fin 2 → ℝ) : hadamardBilinear u =
     (1 / 2 : ℝ) * (u 0 0 * u 1 0 + u 0 0 * u 1 1 + u 0 1 * u 1 0 - u 0 1 * u 1 1) := by
   simp [hadamardBilinear]
@@ -648,6 +697,7 @@ theorem radius_complexifyPi_le : p.complexifyPi.radius ≤ p.radius :=
   radius_le_of_le fun n ↦ by
     rw [complexifyPi_apply]
     exact PaperLib.ContinuousMultilinearMap.norm_le_norm_complexifyPi (p n)
+
 /-- Termwise complexification shrinks the radius of convergence by at most a factor of `2`:
 `(2 : ℝ≥0∞)⁻¹ * p.radius ≤ p.complexifyPi.radius`. -/
 theorem half_mul_radius_le_radius_complexifyPi :
@@ -659,6 +709,7 @@ theorem half_mul_radius_le_radius_complexifyPi :
   rw [show (r : ℝ≥0∞) = (2 : ℝ≥0∞) * ((r / 2 : ℝ≥0) : ℝ≥0∞) by
     rw [← ENNReal.coe_ofNat, ← ENNReal.coe_mul, mul_div_cancel₀ r two_ne_zero]]
   exact mul_le_mul_of_nonneg_left (p.le_radius_complexifyPi_two_mul hlt) zero_le_two
+
 /-- For `[Subsingleton ι]`, termwise complexification preserves exact convergence radius. -/
 @[simp] theorem radius_complexifyPi_of_subsingleton [Subsingleton ι] :
     p.complexifyPi.radius = p.radius :=
@@ -675,6 +726,7 @@ noncomputable def bilinearTensorPow {𝕜 E : Type*} [NontriviallyNormedField �
     ∀ k : ℕ, ContinuousMultilinearMap 𝕜 (fun _ : Fin (2 * k) ↦ E) 𝕜
   | 0 => ContinuousMultilinearMap.uncurry0 𝕜 E (1 : 𝕜)
   | k + 1 => (((bilinearTensorPow B k).smulRight B).uncurrySum).domDomCongr finSumFinEquiv
+
 private lemma norm_bilinearTensorPow {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (B : ContinuousMultilinearMap 𝕜 (fun _ : Fin 2 ↦ E) 𝕜) (k : ℕ) :
@@ -688,6 +740,7 @@ private lemma norm_bilinearTensorPow {𝕜 E : Type*} [NontriviallyNormedField �
       ((ContinuousMultilinearMap.currySumEquiv 𝕜 (Fin (2 * k)) (Fin 2) E 𝕜).symm _)‖ = ‖B‖ ^ (k + 1)
     rw [LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map,
       ContinuousMultilinearMap.norm_smulRight, ih, pow_succ]
+
 private lemma complexifyPi_bilinearTensorPow
     (B : ContinuousMultilinearMap ℝ (fun _ : Fin 2 ↦ Fin 2 → ℝ) ℝ) (k : ℕ) :
     (bilinearTensorPow B k).complexifyPi = bilinearTensorPow B.complexifyPi k := by
@@ -711,18 +764,22 @@ odd-degree terms vanish. -/
 noncomputable def hadamardPowerSeries : FormalMultilinearSeries ℝ (Fin 2 → ℝ) ℝ := fun n ↦
   if h : n % 2 = 0 then (bilinearTensorPow PaperLib.ContinuousMultilinearMap.hadamardBilinear
     (n / 2)).domDomCongr (finCongr (Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero h))) else 0
+
 /-- Unfolding lemma for the `n`-th term of `hadamardPowerSeries`. -/
 theorem hadamardPowerSeries_def (n : ℕ) : hadamardPowerSeries n = if h : n % 2 = 0 then
     (bilinearTensorPow PaperLib.ContinuousMultilinearMap.hadamardBilinear (n / 2)).domDomCongr
       (finCongr (Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero h))) else 0 := by rfl
+
 @[simp] theorem norm_hadamardPowerSeries_two_mul (k : ℕ) : ‖hadamardPowerSeries (2 * k)‖ = 1 := by
   have hmod : (2 * k) % 2 = 0 := Nat.mul_mod_right 2 k
   rw [hadamardPowerSeries_def, dite_eq_left_of_eq_true (eq_true hmod)]
   change ‖(ContinuousMultilinearMap.domDomCongrₗᵢ ℝ (Fin 2 → ℝ) ℝ _) _‖ = 1
   rw [LinearIsometryEquiv.norm_map, Nat.mul_div_right k two_pos, norm_bilinearTensorPow,
     PaperLib.ContinuousMultilinearMap.norm_hadamardBilinear, one_pow]
+
 @[simp] theorem hadamardPowerSeries_two_mul_add_one (k : ℕ) : hadamardPowerSeries (2 * k + 1) = 0 :=
   dite_eq_right_of_eq_false (eq_false (by omega : (2 * k + 1) % 2 ≠ 0))
+
 @[simp] theorem norm_complexifyPi_hadamardPowerSeries_two_mul (k : ℕ) :
     ‖(hadamardPowerSeries (2 * k)).complexifyPi‖ = (Real.sqrt 2) ^ k := by
   have hmod : (2 * k) % 2 = 0 := Nat.mul_mod_right 2 k
@@ -756,10 +813,12 @@ private lemma radius_eq_of_even_geometric {𝕜 E : Type*} [NontriviallyNormedFi
   · rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
     · rw [heven, pow_mul, ← mul_pow, hρ, one_pow]
     · simp [hodd]
+
 /-- The real Hadamard tensor-power series on `(ℝ², ‖·‖_∞)` has radius of convergence `1`. -/
 @[simp] theorem radius_hadamardPowerSeries : hadamardPowerSeries.radius = 1 := by
   simpa using radius_eq_of_even_geometric hadamardPowerSeries (ρ := 1) zero_lt_one (by norm_num)
     (fun k ↦ by simp) hadamardPowerSeries_two_mul_add_one
+
 /-- Complexified convergence radius of `hadamardPowerSeries` on `(ℂ², ‖·‖_∞)` equals `2^{-1/4}`. -/
 @[simp] theorem radius_complexifyPi_hadamardPowerSeries :
     hadamardPowerSeries.complexifyPi.radius = ENNReal.ofReal ((2 : ℝ) ^ (-(1 / 4 : ℝ))) := by
@@ -774,6 +833,7 @@ private lemma radius_eq_of_even_geometric {𝕜 E : Type*} [NontriviallyNormedFi
     (fun k ↦ by rw [complexifyPi_apply, norm_complexifyPi_hadamardPowerSeries_two_mul]) fun k ↦ by
       rw [complexifyPi_apply, hadamardPowerSeries_two_mul_add_one,
         ContinuousMultilinearMap.complexifyPi_zero]
+
 /-- **Strict convergence-radius contraction** on `(ℝ², ‖·‖_∞) ↪ (ℂ², ‖·‖_∞)`:
 `hadamardPowerSeries.complexifyPi.radius < hadamardPowerSeries.radius`. -/
 theorem radius_complexifyPi_hadamardPowerSeries_lt :
@@ -802,6 +862,7 @@ noncomputable instance holomorphicStructureSheaf.instAlgebraStalk (z : V) :
         simp only [TauCeti.holomorphicStructureSheaf.toFilterGerm_germOfContMDiff, map_add]; rfl
       map_mul' _ _ := TauCeti.holomorphicStructureSheaf.toFilterGerm_nhds_injective z <| by
         simp only [TauCeti.holomorphicStructureSheaf.toFilterGerm_germOfContMDiff, map_mul]; rfl }
+
 /-- The `ℂ`-algebra structure map on the holomorphic stalk sends `c` to the germ of `fun _ ↦ c`. -/
 theorem holomorphicStructureSheaf.algebraMap_stalk_apply (z : V) (c : ℂ) :
     algebraMap ℂ ((holomorphicStructureSheaf 𝓘(ℂ, V) V).presheaf.stalk z) c =
@@ -831,10 +892,12 @@ noncomputable def holomorphicStalkAlgEquiv (z : V) :
         obtain ⟨s, hs⟩ :=
           TauCeti.holomorphicStructureSheaf.exists_toFilterGerm_eq_of_analyticAt hf
         exact ⟨s, Subtype.ext ((hs (𝓝 z) le_rfl).trans (analyticGerms.coe_ofAnalyticAt f hf).symm)⟩⟩
+
 @[simp, grind =] theorem coe_holomorphicStalkAlgEquiv_apply (z : V)
     (s : (holomorphicStructureSheaf 𝓘(ℂ, V) V).presheaf.stalk z) :
     (holomorphicStalkAlgEquiv z s : Germ (𝓝 z) ℂ) =
       TauCeti.holomorphicStructureSheaf.toFilterGerm 𝓘(ℂ, V) V z (𝓝 z) le_rfl s := by rfl
+
 @[simp] theorem holomorphicStalkAlgEquiv_germOfContMDiff (z : V) (f : V → ℂ)
     (hf : ContMDiff 𝓘(ℂ, V) 𝓘(ℂ) ω f) (hfa : AnalyticAt ℂ f z) :
     holomorphicStalkAlgEquiv z (TauCeti.holomorphicStructureSheaf.germOfContMDiff f hf z) =
@@ -842,6 +905,7 @@ noncomputable def holomorphicStalkAlgEquiv (z : V) :
   rw [coe_holomorphicStalkAlgEquiv_apply,
     TauCeti.holomorphicStructureSheaf.toFilterGerm_germOfContMDiff,
     analyticGerms.coe_ofAnalyticAt]
+
 @[simp] theorem toFilterGerm_holomorphicStalkAlgEquiv_symm (z : V) (φ : analyticGerms ℂ z) :
     TauCeti.holomorphicStructureSheaf.toFilterGerm 𝓘(ℂ, V) V z (𝓝 z) le_rfl
         ((holomorphicStalkAlgEquiv z).symm φ) = (φ : Germ (𝓝 z) ℂ) := by
@@ -860,9 +924,11 @@ private lemma spanFinrank_maximalIdeal_le_finrank {𝕜 E : Type*} [RCLike 𝕜]
     coordGerm a (LinearMap.toContinuousLinearMap (b.coord i))
   refine (Submodule.spanFinrank_span_le_ncard_of_finite (Set.finite_range g)).trans ?_
   rw [← Set.image_univ]; exact (Set.ncard_image_le Set.finite_univ).trans_eq (by simp)
+
 private lemma isNoetherianRing_complex_fin (n : ℕ) (z : Fin n → ℂ) :
     IsNoetherianRing (analyticGerms ℂ z) :=
   isNoetherianRing_of_ringEquiv _ (holomorphicStalkAlgEquiv z).toRingEquiv
+
 private lemma ringKrullDim_complex_fin (n : ℕ) (z : Fin n → ℂ) :
     ringKrullDim (analyticGerms ℂ z) = n := by
   have := isNoetherianRing_complex_fin n z
@@ -872,10 +938,12 @@ private lemma ringKrullDim_complex_fin (n : ℕ) (z : Fin n → ℂ) :
   · rw [← (holomorphicStalkAlgEquiv z).toRingEquiv.ringKrullDim]
     simpa [Module.finrank_fin_fun] using
       holomorphicStructureSheaf.finrank_le_ringKrullDim_stalk_modelSpace z
+
 private lemma isNoetherianRing_real_fin (n : ℕ) (x : Fin n → ℝ) :
     IsNoetherianRing (analyticGerms ℝ x) := by
   have := isNoetherianRing_complex_fin n (fun i ↦ (x i : ℂ))
   exact IsNoetherianRing.of_faithfullyFlat (analyticGerms ℂ (fun i ↦ (x i : ℂ)))
+
 private lemma ringKrullDim_real_fin (n : ℕ) (x : Fin n → ℝ) :
     ringKrullDim (analyticGerms ℝ x) = n := by
   have := isNoetherianRing_complex_fin n (fun i ↦ (x i : ℂ)); have := isNoetherianRing_real_fin n x
@@ -921,6 +989,7 @@ instance instIsNoetherianRing (a : E) : IsNoetherianRing (analyticGerms 𝕜 a) 
   rcases exists_ringEquiv_modelFin 𝕜 a with ⟨x, ⟨eqv⟩⟩ | ⟨z, ⟨eqv⟩⟩
   · have := isNoetherianRing_real_fin _ x; exact isNoetherianRing_of_ringEquiv _ eqv
   · have := isNoetherianRing_complex_fin _ z; exact isNoetherianRing_of_ringEquiv _ eqv
+
 /-- **Exact Krull dimension of analytic germ rings:** over any `[RCLike 𝕜]` field (`ℝ` or `ℂ`) and
 finite-dimensional normed space `E`, `ringKrullDim (analyticGerms 𝕜 a) = Module.finrank 𝕜 E`. -/
 theorem ringKrullDim_eq_finrank (a : E) :
@@ -928,10 +997,12 @@ theorem ringKrullDim_eq_finrank (a : E) :
   rcases exists_ringEquiv_modelFin 𝕜 a with ⟨x, ⟨eqv⟩⟩ | ⟨z, ⟨eqv⟩⟩
   · rw [← eqv.ringKrullDim, ringKrullDim_real_fin]
   · rw [← eqv.ringKrullDim, ringKrullDim_complex_fin]
+
 /-- **Regularity of finite-dimensional analytic germ rings** over `[RCLike 𝕜]`. -/
 instance instIsRegularLocalRing (a : E) : IsRegularLocalRing (analyticGerms 𝕜 a) := by
   refine IsRegularLocalRing.of_spanFinrank_maximalIdeal_le _ ?_
   rw [ringKrullDim_eq_finrank]; exact_mod_cast spanFinrank_maximalIdeal_le_finrank a
+
 /-- **Auslander–Buchsbaum unique factorization for analytic germ rings.** Over any `[RCLike 𝕜]`
 field (`ℝ` or `ℂ`) and finite-dimensional normed vector space `E`, `analyticGerms 𝕜 a` is a unique
 factorization domain (`UniqueFactorizationMonoid`). -/
@@ -944,13 +1015,16 @@ section Witnesses
 theorem analyticAt_exp_coord0_complex :
     AnalyticAt ℂ (fun z : Fin 1 → ℂ ↦ Complex.exp (z 0)) (fun _ ↦ (0 : ℂ)) :=
   let p0 : (Fin 1 → ℂ) →L[ℂ] ℂ := ContinuousLinearMap.proj 0; analyticAt_cexp.comp (p0.analyticAt _)
+
 /-- `x ↦ Real.exp (x 0)` is real-analytic at `0 : Fin 1 → ℝ`. -/
 theorem analyticAt_exp_coord0_real : AnalyticAt ℝ (fun x : Fin 1 → ℝ ↦ Real.exp (x 0)) 0 :=
   let p0 : (Fin 1 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0; analyticAt_rexp.comp (p0.analyticAt _)
+
 /-- `z ↦ Complex.I + z 0` is complex-analytic at `0 : Fin 1 → ℂ`. -/
 theorem analyticAt_I_add_coord0_complex :
     AnalyticAt ℂ (fun z : Fin 1 → ℂ ↦ Complex.I + z 0) (fun _ ↦ (0 : ℂ)) :=
   let p0 : (Fin 1 → ℂ) →L[ℂ] ℂ := ContinuousLinearMap.proj 0; analyticAt_const.add (p0.analyticAt _)
+
 /-- At `0 : Fin 1 → ℝ`, the holomorphic exponential germ `[z ↦ exp(z 0)]_0` is fixed by Schwarz
 conjugation `conjAut 0` and equals `complexify 0 [x ↦ Real.exp (x 0)]_0`. -/
 theorem conjAut_exp_pi_zero_and_eq_complexify :
@@ -965,6 +1039,7 @@ theorem conjAut_exp_pi_zero_and_eq_complexify :
       ofAnalyticAt (fun z : Fin 1 → ℂ ↦ Complex.exp (z 0)) analyticAt_exp_coord0_complex :=
     complexify_ofAnalyticAt _ _ _ _ (.of_forall fun x ↦ (Complex.ofReal_exp (x 0)).symm)
   exact ⟨hc ▸ conjAut_complexify (0 : Fin 1 → ℝ) _, hc.symm⟩
+
 /-- At `0 : Fin 1 → ℝ`, the holomorphic germ `[z ↦ i + z 0]_0` is moved to `[z ↦ -i + z 0]_0 ≠
 [z ↦ i + z 0]_0` by `conjAut 0` and does not belong to `Set.range (complexify 0)`. -/
 theorem conjAut_I_add_coord_ne_self_and_notMem_range_complexify :

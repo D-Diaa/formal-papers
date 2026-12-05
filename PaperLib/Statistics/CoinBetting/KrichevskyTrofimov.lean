@@ -36,19 +36,24 @@ namespace ProbabilityTheory
 noncomputable def coinBetDomain (a b : ℝ) : Set EReal :=
   Icc (if b = 0 then (⊥ : EReal) else ((-(1 / b) : ℝ) : EReal))
     (if a = 0 then (⊤ : EReal) else ((1 / a : ℝ) : EReal))
+
 lemma coinBetDomain_def (a b : ℝ) : coinBetDomain a b =
     Icc (if b = 0 then (⊥ : EReal) else ((-(1 / b) : ℝ) : EReal))
       (if a = 0 then (⊤ : EReal) else ((1 / a : ℝ) : EReal)) := rfl
+
 lemma zero_mem_coinBetDomain {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (0 : EReal) ∈ coinBetDomain a b :=
   ⟨by by_cases h : b = 0; · simp [h]
       simp only [h, ↓reduceIte]; exact EReal.coe_le_coe_iff.mpr (by rw [neg_nonpos]; positivity),
    by by_cases h : a = 0; · simp [h]
       simp only [h, ↓reduceIte]; exact EReal.coe_le_coe_iff.mpr (by positivity)⟩
+
 lemma top_mem_coinBetDomain_of_zero_left (b : ℝ) :
     (⊤ : EReal) ∈ coinBetDomain 0 b := by simp [coinBetDomain]
+
 lemma bot_mem_coinBetDomain_of_zero_right (a : ℝ) :
     (⊥ : EReal) ∈ coinBetDomain a 0 := by simp [coinBetDomain]
+
 lemma mem_coinBetDomain_iff_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {α : EReal} :
     α ∈ coinBetDomain a b ↔ ∃ r : ℝ, α = (r : EReal) ∧ r ∈ Icc (-(1 / b)) (1 / a) := by
   simp only [coinBetDomain, ha.ne', hb.ne', ↓reduceIte, Set.mem_Icc]
@@ -58,70 +63,90 @@ lemma mem_coinBetDomain_iff_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {α : E
     EReal.coe_toReal (fun h ↦ by simp [h] at hhi) (fun h ↦ by simp [h] at hlo)
   exact ⟨α.toReal, hcoe.symm, by rwa [← EReal.coe_le_coe_iff, hcoe],
     by rwa [← EReal.coe_le_coe_iff, hcoe]⟩
+
 /-- Single-round wealth factor `1 + α * c` in `ℝ≥0∞` using `0 * ∞ = 0` so `c = 0` gives `1`. -/
 noncomputable def coinFactor (α : EReal) (c : ℝ) : ℝ≥0∞ :=
   if α = ⊤ then if 0 < c then ⊤ else if c = 0 then 1 else 0
   else if α = ⊥ then if c < 0 then ⊤ else if c = 0 then 1 else 0
   else ENNReal.ofReal (1 + α.toReal * c)
+
 lemma coinFactor_def (α : EReal) (c : ℝ) : coinFactor α c =
     if α = ⊤ then if 0 < c then ⊤ else if c = 0 then 1 else 0
     else if α = ⊥ then if c < 0 then ⊤ else if c = 0 then 1 else 0
     else ENNReal.ofReal (1 + α.toReal * c) := rfl
+
 @[simp, grind =] lemma coinFactor_coe (r c : ℝ) :
     coinFactor (r : EReal) c = ENNReal.ofReal (1 + r * c) := by simp [coinFactor]
+
 @[simp, grind =] lemma coinFactor_top (c : ℝ) :
     coinFactor ⊤ c = if 0 < c then ⊤ else if c = 0 then 1 else 0 := by simp [coinFactor]
+
 @[simp, grind =] lemma coinFactor_bot (c : ℝ) :
     coinFactor ⊥ c = if c < 0 then ⊤ else if c = 0 then 1 else 0 := by simp [coinFactor]
+
 @[simp, grind =] lemma coinFactor_zero_right (α : EReal) :
     coinFactor α 0 = 1 := by induction α using EReal.rec <;> simp
+
 @[simp, grind =] lemma coinFactor_zero_left (c : ℝ) :
     coinFactor 0 c = 1 := by simpa using coinFactor_coe 0 c
+
 /-- Cumulative wealth `∏ t ∈ range T, coinFactor (α t) (c t)` after `T` rounds. -/
 noncomputable def coinWealth (α : ℕ → EReal) (c : ℕ → ℝ) (T : ℕ) : ℝ≥0∞ :=
   ∏ t ∈ range T, coinFactor (α t) (c t)
 section
 variable (α : ℕ → EReal) (c : ℕ → ℝ) (T : ℕ)
 lemma coinWealth_def : coinWealth α c T = ∏ t ∈ range T, coinFactor (α t) (c t) := rfl
+
 @[simp, grind =] lemma coinWealth_zero : coinWealth α c 0 = 1 := by simp [coinWealth]
+
 @[simp, grind =] lemma coinWealth_succ :
     coinWealth α c (T + 1) = coinWealth α c T * coinFactor (α T) (c T) := by
   simp [coinWealth, prod_range_succ]
+
 @[simp, grind =] lemma coinWealth_const_zero :
     coinWealth (fun _ ↦ (0 : EReal)) c T = 1 := by simp [coinWealth]
+
 lemma coinWealth_eq_prod_fin : coinWealth α c T = ∏ t : Fin T, coinFactor (α t) (c t) :=
   (Fin.prod_univ_eq_prod_range (fun t ↦ coinFactor (α t) (c t)) T).symm
 end
 lemma coinWealth_eq_one_of_zero {α : ℕ → EReal} {c : ℕ → ℝ} {T : ℕ} (hc : ∀ t < T, c t = 0) :
     coinWealth α c T = 1 := prod_eq_one fun t ht ↦ by simp [hc t (mem_range.mp ht)]
+
 lemma coinWealth_congr {α₁ α₂ : ℕ → EReal} {c₁ c₂ : ℕ → ℝ} {T : ℕ}
     (hα : ∀ t < T, α₁ t = α₂ t) (hc : ∀ t < T, c₁ t = c₂ t) :
     coinWealth α₁ c₁ T = coinWealth α₂ c₂ T :=
   prod_congr rfl fun t ht ↦ by have h := mem_range.mp ht; rw [hα t h, hc t h]
+
 private lemma prod_range_eq_top_of_mem {f : ℕ → ℝ≥0∞} {T t₀ : ℕ} (ht₀ : t₀ < T)
     (htop : f t₀ = ⊤) (hne : ∀ t < T, f t ≠ 0) : ∏ t ∈ range T, f t = ⊤ := by
   rw [← mul_prod_erase _ _ (mem_range.mpr ht₀), htop, ENNReal.top_mul]
   exact prod_ne_zero_iff.mpr fun t ht ↦ hne t (mem_range.mp (mem_of_mem_erase ht))
+
 lemma coinWealth_const_top_eq_top {c : ℕ → ℝ} {T : ℕ} (hnn : ∀ t < T, 0 ≤ c t)
     (hpos : ∃ t < T, 0 < c t) : coinWealth (fun _ ↦ (⊤ : EReal)) c T = ⊤ :=
   let ⟨_, ht₀, hc₀⟩ := hpos; prod_range_eq_top_of_mem ht₀ (by simp [hc₀]) fun t ht ↦ by
     rcases lt_or_eq_of_le (hnn t ht) with h | h; · simp [h]
     simp [h.symm]
+
 lemma coinWealth_const_bot_eq_top {c : ℕ → ℝ} {T : ℕ} (hnp : ∀ t < T, c t ≤ 0)
     (hneg : ∃ t < T, c t < 0) : coinWealth (fun _ ↦ (⊥ : EReal)) c T = ⊤ :=
   let ⟨_, ht₀, hc₀⟩ := hneg; prod_range_eq_top_of_mem ht₀ (by simp [hc₀]) fun t ht ↦ by
     rcases lt_or_eq_of_le (hnp t ht) with h | h <;> simp [h]
+
 /-- Supremum wealth achievable by a constant fraction `α ∈ coinBetDomain a b` over `T` rounds. -/
 noncomputable def coinOptimalWealth (a b : ℝ) (c : ℕ → ℝ) (T : ℕ) : ℝ≥0∞ :=
   ⨆ α ∈ coinBetDomain a b, coinWealth (fun _ ↦ α) c T
+
 lemma coinOptimalWealth_def (a b : ℝ) (c : ℕ → ℝ) (T : ℕ) :
     coinOptimalWealth a b c T = ⨆ α ∈ coinBetDomain a b, coinWealth (fun _ ↦ α) c T := rfl
+
 /-- Multiplicative regret `coinOptimalWealth / coinWealth` after `T` rounds
 (`∞ / ∞ = 0 / 0 = 1`). -/
 noncomputable def coinRegret (a b : ℝ) (α : ℕ → EReal) (c : ℕ → ℝ) (T : ℕ) : ℝ≥0∞ :=
   if (coinOptimalWealth a b c T = ⊤ ∧ coinWealth α c T = ⊤) ∨
       (coinOptimalWealth a b c T = 0 ∧ coinWealth α c T = 0) then 1
   else coinOptimalWealth a b c T / coinWealth α c T
+
 lemma coinRegret_def (a b : ℝ) (α : ℕ → EReal) (c : ℕ → ℝ) (T : ℕ) : coinRegret a b α c T =
     if (coinOptimalWealth a b c T = ⊤ ∧ coinWealth α c T = ⊤) ∨
         (coinOptimalWealth a b c T = 0 ∧ coinWealth α c T = 0) then 1
@@ -131,29 +156,37 @@ variable {a b : ℝ} {α : ℕ → EReal} {c : ℕ → ℝ} {T : ℕ}
 lemma coinWealth_le_coinOptimalWealth {β : EReal} (hβ : β ∈ coinBetDomain a b)
     (c : ℕ → ℝ) (T : ℕ) : coinWealth (fun _ ↦ β) c T ≤ coinOptimalWealth a b c T :=
   le_iSup₂_of_le β hβ le_rfl
+
 lemma one_le_coinOptimalWealth (ha : 0 ≤ a) (hb : 0 ≤ b) (c : ℕ → ℝ) (T : ℕ) :
     1 ≤ coinOptimalWealth a b c T := by
   simpa using coinWealth_le_coinOptimalWealth (zero_mem_coinBetDomain ha hb) c T
+
 lemma coinOptimalWealth_eq_one_of_zero (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : ∀ t < T, c t = 0) :
     coinOptimalWealth a b c T = 1 :=
   le_antisymm (iSup₂_le fun _ _ ↦ le_of_eq (coinWealth_eq_one_of_zero hc))
     (one_le_coinOptimalWealth ha hb c T)
+
 lemma coinOptimalWealth_zero (ha : 0 ≤ a) (hb : 0 ≤ b) (c : ℕ → ℝ) :
     coinOptimalWealth a b c 0 = 1 :=
   coinOptimalWealth_eq_one_of_zero ha hb fun _ h ↦ (Nat.not_lt_zero _ h).elim
+
 lemma coinOptimalWealth_eq_top_of_zero_left (hnn : ∀ t < T, 0 ≤ c t) (hpos : ∃ t < T, 0 < c t) :
     coinOptimalWealth 0 b c T = ⊤ :=
   top_le_iff.mp <| (coinWealth_const_top_eq_top hnn hpos).symm ▸
     coinWealth_le_coinOptimalWealth (top_mem_coinBetDomain_of_zero_left b) c T
+
 lemma coinOptimalWealth_eq_top_of_zero_right (hnp : ∀ t < T, c t ≤ 0) (hneg : ∃ t < T, c t < 0) :
     coinOptimalWealth a 0 c T = ⊤ :=
   top_le_iff.mp <| (coinWealth_const_bot_eq_top hnp hneg).symm ▸
     coinWealth_le_coinOptimalWealth (bot_mem_coinBetDomain_of_zero_right a) c T
+
 lemma coinRegret_eq_one_of_top (hopt : coinOptimalWealth a b c T = ⊤) (hw : coinWealth α c T = ⊤) :
     coinRegret a b α c T = 1 := by simp [coinRegret, hopt, hw]
+
 lemma coinRegret_eq_div_of_ne (hw0 : coinWealth α c T ≠ 0) (hwtop : coinWealth α c T ≠ ⊤) :
     coinRegret a b α c T = coinOptimalWealth a b c T / coinWealth α c T := by
   simp [coinRegret, hw0, hwtop]
+
 lemma coinRegret_zero (ha : 0 ≤ a) (hb : 0 ≤ b) (α : ℕ → EReal) (c : ℕ → ℝ) :
     coinRegret a b α c 0 = 1 := by simp [coinRegret, coinOptimalWealth_zero ha hb]
 end
@@ -161,18 +194,23 @@ end
 /-! ### Section 2: `Beta(1/2, 1/2)` mixture weights and Wallis–KT monomial bound -/
 /-- Unnormalized `Beta(1/2, 1/2)` prior density `p ↦ (√(p (1 - p)))⁻¹` on `(0, 1)`. -/
 noncomputable def ktDensity (p : ℝ) : ℝ := (Real.sqrt (p * (1 - p)))⁻¹
+
 lemma ktDensity_def (p : ℝ) : ktDensity p = (Real.sqrt (p * (1 - p)))⁻¹ := rfl
+
 /-- Normalized KT `Beta(1/2, 1/2)` monomial weight
 `(1 / π) ∫ p in Ioo 0 1, p ^ k * (1 - p) ^ m * ktDensity p`. -/
 noncomputable def ktWeight (k m : ℕ) : ℝ :=
   (∫ p in Ioo (0 : ℝ) 1, p ^ k * (1 - p) ^ m * ktDensity p) / π
+
 lemma ktWeight_def (k m : ℕ) :
     ktWeight k m = (∫ p in Ioo (0 : ℝ) 1, p ^ k * (1 - p) ^ m * ktDensity p) / π := rfl
 
 private noncomputable def trigInt (k m : ℕ) : ℝ :=
   ∫ θ in (0 : ℝ)..(π / 2), sin θ ^ (2 * k) * cos θ ^ (2 * m)
+
 private lemma sinSq_mem_Icc (θ : ℝ) : sin θ ^ 2 ∈ Icc (0 : ℝ) 1 :=
   ⟨sq_nonneg _, by nlinarith [sin_sq_add_cos_sq θ, sq_nonneg (cos θ)]⟩
+
 private lemma sinSq_image_Ioo : (fun θ : ℝ ↦ sin θ ^ 2) '' Ioo 0 (π / 2) = Ioo (0 : ℝ) 1 := by
   ext p; simp only [mem_image, Set.mem_Ioo]
   refine ⟨fun ⟨θ, ⟨h0, hpi⟩, hp⟩ ↦ ?_, fun ⟨hp0, hp1⟩ ↦ ?_⟩
@@ -185,15 +223,18 @@ private lemma sinSq_image_Ioo : (fun θ : ℝ ↦ sin θ ^ 2) '' Ioo 0 (π / 2) 
   · have hlt : Real.sqrt p < 1 := sqrt_one ▸ sqrt_lt_sqrt hp0.le hp1
     exact ⟨arcsin (Real.sqrt p), ⟨arcsin_pos.mpr (sqrt_pos.mpr hp0), arcsin_lt_pi_div_two.mpr hlt⟩,
       by rw [sin_arcsin (by linarith [sqrt_nonneg p]) hlt.le, sq_sqrt hp0.le]⟩
+
 private lemma sinSq_injOn_Ioo : InjOn (fun θ : ℝ ↦ sin θ ^ 2) (Ioo 0 (π / 2)) := fun _ h₁ _ h₂ _ ↦
   have := (sin_pos_of_pos_of_lt_pi h₁.1 (by linarith [pi_pos, h₁.2])).le
   have := (sin_pos_of_pos_of_lt_pi h₂.1 (by linarith [pi_pos, h₂.2])).le
   strictMonoOn_sin.injOn ⟨by linarith [pi_pos, h₁.1], h₁.2.le⟩
     ⟨by linarith [pi_pos, h₂.1], h₂.2.le⟩ (by nlinarith)
+
 private lemma hasDerivWithinAt_sinSq (θ : ℝ) : HasDerivWithinAt (fun t : ℝ ↦ sin t ^ 2)
     (2 * sin θ * cos θ) (Ioo 0 (π / 2)) θ :=
   (by convert (hasDerivAt_sin θ).pow 2 using 1; ring :
     HasDerivAt (fun t : ℝ ↦ sin t ^ 2) (2 * sin θ * cos θ) θ).hasDerivWithinAt
+
 private lemma abs_deriv_sinSq_mul_ktDensity {θ : ℝ} (hθ : θ ∈ Ioo 0 (π / 2)) :
     |2 * sin θ * cos θ| * ktDensity (sin θ ^ 2) = 2 := by
   have hsin := sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [pi_pos, hθ.2])
@@ -201,6 +242,7 @@ private lemma abs_deriv_sinSq_mul_ktDensity {θ : ℝ} (hθ : θ ∈ Ioo 0 (π /
   rw [abs_of_pos (by positivity : 0 < 2 * sin θ * cos θ), ktDensity,
     show sin θ ^ 2 * (1 - sin θ ^ 2) = (sin θ * cos θ) ^ 2 by nlinarith [sin_sq_add_cos_sq θ],
     sqrt_sq (mul_pos hsin hcos).le]; field_simp
+
 private lemma integral_Ioo_zero_one_mul_ktDensity (f : ℝ → ℝ) :
     ∫ p in Ioo (0 : ℝ) 1, f p * ktDensity p = ∫ θ in (0 : ℝ)..(π / 2), 2 * f (sin θ ^ 2) := by
   rw [← sinSq_image_Ioo, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
@@ -210,6 +252,7 @@ private lemma integral_Ioo_zero_one_mul_ktDensity (f : ℝ → ℝ) :
       simp only [smul_eq_mul]; linear_combination abs_deriv_sinSq_mul_ktDensity hθ * f (sin θ ^ 2)
   rw [hcongr, ← integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ π / 2)]
+
 private lemma integrableOn_mul_ktDensity_of_continuousOn {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc 0 1)) : IntegrableOn (fun p ↦ f p * ktDensity p) (Ioo 0 1) := by
   rw [← sinSq_image_Ioo, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo
@@ -219,6 +262,7 @@ private lemma integrableOn_mul_ktDensity_of_continuousOn {f : ℝ → ℝ}
   exact (hcont.integrableOn_Icc.mono_set Ioo_subset_Icc_self).congr_fun (fun θ hθ ↦ by
     simp only [smul_eq_mul]
     linear_combination -(abs_deriv_sinSq_mul_ktDensity hθ) * f (sin θ ^ 2)) measurableSet_Ioo
+
 private lemma integral_mul_ktDensity_pos {f : ℝ → ℝ} (hf : Continuous f)
     (hnn : ∀ p ∈ Icc (0 : ℝ) 1, 0 ≤ f p) (hpos : 0 < f (1 / 2)) :
     0 < ∫ p in Ioo (0 : ℝ) 1, f p * ktDensity p := by
@@ -241,8 +285,10 @@ private lemma ktWeight_eq_trigInt (k m : ℕ) : ktWeight k m = (2 / π) * trigIn
       2 * (sin θ ^ (2 * k) * cos θ ^ (2 * m)) := fun θ ↦ by
     rw [show 1 - sin θ ^ 2 = cos θ ^ 2 by linarith [sin_sq_add_cos_sq θ], ← pow_mul, ← pow_mul]
   simp_rw [hcongr, intervalIntegral.integral_const_mul]; ring
+
 @[simp, grind =] lemma ktWeight_zero_zero :
     ktWeight 0 0 = 1 := by simp [ktWeight, integral_ktDensity_eq_pi]
+
 lemma ktWeight_comm (k m : ℕ) : ktWeight k m = ktWeight m k := by
   rw [ktWeight_eq_trigInt, ktWeight_eq_trigInt, trigInt, trigInt]; congr 1
   have h := intervalIntegral.integral_comp_sub_left
@@ -250,6 +296,7 @@ lemma ktWeight_comm (k m : ℕ) : ktWeight k m = ktWeight m k := by
   rw [sub_zero, sub_self] at h
   exact h.symm.trans <| intervalIntegral.integral_congr fun θ _ ↦ by
     rw [sin_pi_div_two_sub, cos_pi_div_two_sub, mul_comm]
+
 lemma ktWeight_pos (k m : ℕ) : 0 < ktWeight k m :=
   div_pos (integral_mul_ktDensity_pos (by fun_prop) (fun _ hp ↦
     mul_nonneg (pow_nonneg hp.1 _) (pow_nonneg (by linarith [hp.2]) _)) (by positivity)) pi_pos
@@ -276,6 +323,7 @@ private lemma trigInt_ibp (k m : ℕ) :
     simp only [u, v']; rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, pow_succ]; ring).trans
     (hibp.trans <| intervalIntegral.integral_congr fun θ _ ↦ by
       simp only [u', v]; rw [show 2 * (m + 1) = (2 * m + 1) + 1 by omega, pow_succ]; ring)
+
 /-- Exact left recurrence for the `Beta(1/2, 1/2)` monomial weight `ktWeight`. -/
 theorem ktWeight_succ_left (k m : ℕ) :
     ktWeight (k + 1) m = ((2 * k + 1 : ℝ) / (2 * (k + m + 1))) * ktWeight k m := by
@@ -291,14 +339,17 @@ theorem ktWeight_succ_left (k m : ℕ) :
   rw [ktWeight_eq_trigInt, ktWeight_eq_trigInt]
   have : (2 * ((k : ℝ) + m + 1)) ≠ 0 := by positivity
   field_simp [this, pi_ne_zero]; linarith
+
 /-- Exact right recurrence for the `Beta(1/2, 1/2)` monomial weight `ktWeight`. -/
 theorem ktWeight_succ_right (k m : ℕ) :
     ktWeight k (m + 1) = ((2 * m + 1 : ℝ) / (2 * (k + m + 1))) * ktWeight k m := by
   rw [ktWeight_comm k (m + 1), ktWeight_succ_left, ktWeight_comm m k]; ring_nf
+
 private lemma factorial_two_mul_succ (n : ℕ) :
     ((2 * (n + 1))! : ℝ) = (2 * (n : ℝ) + 2) * (2 * n + 1) * (2 * n)! := by
   rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
   push_cast; ring
+
 private lemma ktWeight_eq_factorial (k m : ℕ) : ktWeight k m =
     (((2 * k)! : ℝ) * (2 * m)!) / (4 ^ (k + m) * (k ! : ℝ) * (m ! : ℝ) * ((k + m)! : ℝ)) := by
   induction k with
@@ -309,6 +360,7 @@ private lemma ktWeight_eq_factorial (k m : ℕ) : ktWeight k m =
   | succ k ih => rw [ktWeight_succ_left, ih, factorial_two_mul_succ,
       show k + 1 + m = (k + m) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ, pow_succ]
                  push_cast; field_simp; ring
+
 private lemma factorial_le_stirling_upper {n : ℕ} (hn : n ≠ 0) :
     (n ! : ℝ) ≤ exp 1 * Real.sqrt n * ((n : ℝ) / exp 1) ^ n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
@@ -316,6 +368,7 @@ private lemma factorial_le_stirling_upper {n : ℕ} (hn : n ≠ 0) :
     simpa [Stirling.stirlingSeq_one] using Stirling.stirlingSeq'_antitone (Nat.zero_le m)
   rw [Stirling.stirlingSeq, div_le_iff₀ (by positivity)] at hle
   exact hle.trans_eq (by rw [← mul_assoc, sqrt_mul zero_le_two]; field_simp)
+
 private lemma one_div_two_sqrt_le_ktWeight_zero {T : ℕ} (hT : 1 ≤ T) :
     1 / (2 * Real.sqrt T) ≤ ktWeight T 0 := by
   induction T, hT using Nat.le_induction with
@@ -329,6 +382,7 @@ private lemma one_div_two_sqrt_le_ktWeight_zero {T : ℕ} (hT : 1 ≤ T) :
       ((2 * (T : ℝ) + 1) * Real.sqrt ((T : ℝ) + 1)) ^ 2 by
         rw [mul_pow, mul_pow, sq_sqrt hT_pos.le, sq_sqrt (by linarith)]; nlinarith) (by positivity)
     nlinarith
+
 private lemma monomial_le_pow_div {k m : ℕ} (hk : k ≠ 0) (hm : m ≠ 0) {q : ℝ}
     (hq : q ∈ Icc (0 : ℝ) 1) :
     q ^ k * (1 - q) ^ m ≤ ((k : ℝ) / ((k : ℝ) + m)) ^ k * ((m : ℝ) / ((k : ℝ) + m)) ^ m := by
@@ -349,6 +403,7 @@ private lemma monomial_le_pow_div {k m : ℕ} (hk : k ≠ 0) (hm : m ≠ 0) {q :
   rw [show q ^ k * (1 - q) ^ m = ((q / a) ^ k * ((1 - q) / b) ^ m) * (a ^ k * b ^ m) by
     simp only [div_pow]; field_simp [ha.ne', hb.ne']]
   exact mul_le_of_le_one_left (by positivity) hprod
+
 /-- Beta / Wallis monomial lower bound for `ktWeight`: for all `1 ≤ T`, `k ≤ T`, and
 `q ∈ [0, 1]`, `(1 / (2 * √T)) * (q ^ k * (1 - q) ^ (T - k)) ≤ ktWeight k (T - k)`. -/
 theorem one_div_two_sqrt_mul_le_ktWeight {T k : ℕ} (hT : 1 ≤ T) (hk : k ≤ T) {q : ℝ}
@@ -411,6 +466,7 @@ theorem one_div_two_sqrt_mul_le_ktWeight {T k : ℕ} (hT : 1 ≤ T) (hk : k ≤ 
           sqrt_ne_zero'.mpr hm_pos, sqrt_ne_zero'.mpr hT_pos]
     _ ≤ (((2 * k)! : ℝ) * (2 * m)!) / (4 ^ T * (k ! : ℝ) * (m ! : ℝ) * (T ! : ℝ)) :=
         div_le_div₀ (by positivity) hnum (by positivity) hden
+
 /-- Integral form of the Beta / Wallis monomial lower bound for `ktDensity`. -/
 theorem one_div_two_sqrt_mul_le_integral_ktDensity_div_pi {T k : ℕ} (hT : 1 ≤ T) (hk : k ≤ T)
     {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
@@ -422,29 +478,38 @@ theorem one_div_two_sqrt_mul_le_integral_ktDensity_div_pi {T k : ℕ} (hT : 1 �
 /-- Cumulative wealth polynomial `∏ i ∈ range t, (p * (1 + c i / a) + (1 - p) * (1 - c i / b))`. -/
 noncomputable def ktIntegrand (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) (p : ℝ) : ℝ :=
   ∏ i ∈ range t, (p * (1 + c i / a) + (1 - p) * (1 - c i / b))
+
 private lemma affine_bet_factor_eq (a b c p : ℝ) :
     1 + (-1 / b + (1 / a + 1 / b) * p) * c = p * (1 + c / a) + (1 - p) * (1 - c / b) := by ring
+
 private lemma one_add_div_nonneg {a c : ℝ} (ha : 0 < a) (hc : -a ≤ c) : 0 ≤ 1 + c / a := by
   have : -1 ≤ c / a := (le_div_iff₀ ha).mpr (by linarith); linarith
+
 private lemma one_sub_div_nonneg {b c : ℝ} (hb : 0 < b) (hc : c ≤ b) : 0 ≤ 1 - c / b := by
   have : c / b ≤ 1 := (div_le_iff₀ hb).mpr (by linarith); linarith
+
 /-- Denominator integral `∫ p in Ioo 0 1, ktIntegrand a b c t p * ktDensity p`. -/
 noncomputable def ktDenominator (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) : ℝ :=
   ∫ p in Ioo (0 : ℝ) 1, ktIntegrand a b c t p * ktDensity p
+
 /-- Numerator integral `∫ p in Ioo 0 1, p * ktIntegrand a b c t p * ktDensity p`. -/
 noncomputable def ktNumerator (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) : ℝ :=
   ∫ p in Ioo (0 : ℝ) 1, p * ktIntegrand a b c t p * ktDensity p
+
 /-- Posterior mean probability `ktNumerator / ktDenominator` of the KT mixture forecaster. -/
 noncomputable def ktMixtureProb (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) : ℝ :=
   ktNumerator a b c t / ktDenominator a b c t
+
 /-- Extended betting fraction of the KT `Beta(1/2, 1/2)` mixture forecaster at round `t`:
 `⊤` if `a = 0`, `⊥` if `a ≠ 0` and `b = 0`, else `-1 / b + (1 / a + 1 / b) * ktMixtureProb`. -/
 noncomputable def ktBetFraction (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) : EReal :=
   if a = 0 then ⊤ else if b = 0 then ⊥
   else ((-1 / b + (1 / a + 1 / b) * ktMixtureProb a b c t : ℝ) : EReal)
+
 /-- Cumulative wealth of the KT mixture forecaster after `T` rounds. -/
 noncomputable def ktWealth (a b : ℝ) (c : ℕ → ℝ) (T : ℕ) : ℝ≥0∞ :=
   coinWealth (ktBetFraction a b c) c T
+
 /-- Multiplicative regret of the KT mixture forecaster after `T` rounds. -/
 noncomputable def ktRegret (a b : ℝ) (c : ℕ → ℝ) (T : ℕ) : ℝ≥0∞ :=
   coinRegret a b (ktBetFraction a b c) c T
@@ -453,38 +518,54 @@ section KTSimp
 variable (a b : ℝ) (c : ℕ → ℝ) (t T : ℕ) (p : ℝ)
 lemma ktIntegrand_def : ktIntegrand a b c t p =
     ∏ i ∈ range t, (p * (1 + c i / a) + (1 - p) * (1 - c i / b)) := rfl
+
 @[simp, grind =] lemma ktIntegrand_zero : ktIntegrand a b c 0 p = 1 := by simp [ktIntegrand]
+
 @[simp, grind =] lemma ktIntegrand_succ : ktIntegrand a b c (t + 1) p =
     ktIntegrand a b c t p * (p * (1 + c t / a) + (1 - p) * (1 - c t / b)) := by
   simp [ktIntegrand, prod_range_succ]
+
 lemma continuous_ktIntegrand : Continuous (ktIntegrand a b c t) := by unfold ktIntegrand; fun_prop
+
 lemma ktDenominator_def :
     ktDenominator a b c t = ∫ p in Ioo (0 : ℝ) 1, ktIntegrand a b c t p * ktDensity p := rfl
+
 lemma ktNumerator_def :
     ktNumerator a b c t = ∫ p in Ioo (0 : ℝ) 1, p * ktIntegrand a b c t p * ktDensity p := rfl
+
 lemma ktMixtureProb_def :
     ktMixtureProb a b c t = ktNumerator a b c t / ktDenominator a b c t := rfl
+
 lemma ktBetFraction_def : ktBetFraction a b c t = if a = 0 then ⊤ else if b = 0 then ⊥
     else ((-1 / b + (1 / a + 1 / b) * ktMixtureProb a b c t : ℝ) : EReal) := rfl
+
 lemma ktWealth_def : ktWealth a b c T = coinWealth (ktBetFraction a b c) c T := rfl
+
 lemma ktRegret_def : ktRegret a b c T = coinRegret a b (ktBetFraction a b c) c T := rfl
+
 @[simp, grind =] lemma ktBetFraction_zero_left : ktBetFraction 0 b c t = ⊤ := by
   simp [ktBetFraction]
+
 @[simp, grind =] lemma ktWealth_zero : ktWealth a b c 0 = 1 := coinWealth_zero _ _
+
 @[simp, grind =] lemma ktWealth_succ :
     ktWealth a b c (T + 1) = ktWealth a b c T * coinFactor (ktBetFraction a b c T) (c T) :=
   coinWealth_succ _ _ _
+
 @[simp, grind =] lemma ktDenominator_zero : ktDenominator a b c 0 = π := by
   simp [ktDenominator, integral_ktDensity_eq_pi]
+
 @[simp, grind =] lemma ktNumerator_zero : ktNumerator a b c 0 = π / 2 := by
   have h1 : ktWeight 1 0 = 1 / 2 := by simpa using ktWeight_succ_left 0 0
   rw [ktWeight] at h1; simp only [pow_one, pow_zero, mul_one] at h1
   simpa [ktNumerator] using ((div_eq_iff pi_ne_zero).mp h1).trans (by ring)
+
 @[simp, grind =] lemma ktMixtureProb_zero : ktMixtureProb a b c 0 = 1 / 2 := by
   rw [ktMixtureProb, ktNumerator_zero, ktDenominator_zero]; field_simp [pi_ne_zero]
 end KTSimp
 lemma ktBetFraction_zero_right {a : ℝ} (ha : a ≠ 0) (c : ℕ → ℝ) (t : ℕ) :
     ktBetFraction a 0 c t = ⊥ := by simp [ktBetFraction, ha]
+
 lemma ktBetFraction_of_ne_zero {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (c : ℕ → ℝ) (t : ℕ) :
     ktBetFraction a b c t = ((-1 / b + (1 / a + 1 / b) * ktMixtureProb a b c t : ℝ) : EReal) := by
   simp [ktBetFraction, ha, hb]
@@ -527,10 +608,12 @@ lemma ktIntegrand_eq_sum_powerset (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) (p : �
 private lemma integrableOn_ktIntegrand (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) :
     IntegrableOn (fun p ↦ ktIntegrand a b c t p * ktDensity p) (Ioo 0 1) :=
   integrableOn_mul_ktDensity_of_continuousOn (continuous_ktIntegrand a b c t).continuousOn
+
 private lemma integrableOn_mul_ktIntegrand (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) :
     IntegrableOn (fun p ↦ p * ktIntegrand a b c t p * ktDensity p) (Ioo 0 1) :=
   integrableOn_mul_ktDensity_of_continuousOn
     (continuous_id.mul (continuous_ktIntegrand a b c t)).continuousOn
+
 private lemma integral_pow_mul_ktIntegrand_eq_sum (a b : ℝ) (c : ℕ → ℝ) (t d : ℕ) :
     ∫ p in Ioo (0 : ℝ) 1, p ^ d * ktIntegrand a b c t p * ktDensity p =
       π * ∑ s ∈ (range t).powerset, ((∏ i ∈ s, (1 + c i / a)) *
@@ -544,11 +627,13 @@ private lemma integral_pow_mul_ktIntegrand_eq_sum (a b : ℝ) (c : ℕ → ℝ) 
   rw [hrew, integral_finsetSum _ fun s _ ↦
     (integrableOn_mul_ktDensity_of_continuousOn (by fun_prop)).const_mul _, mul_sum]
   exact sum_congr rfl fun s _ ↦ by rw [integral_const_mul, ktWeight]; field_simp [pi_ne_zero]
+
 /-- Explicit finite-sum polynomial expansion of `ktDenominator` in terms of `ktWeight`. -/
 lemma ktDenominator_eq_sum_ktWeight (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) : ktDenominator a b c t =
     π * ∑ s ∈ (range t).powerset, ((∏ i ∈ s, (1 + c i / a)) *
       (∏ i ∈ range t \ s, (1 - c i / b))) * ktWeight s.card (t - s.card) := by
   simpa [ktDenominator] using integral_pow_mul_ktIntegrand_eq_sum a b c t 0
+
 /-- Explicit finite-sum polynomial expansion of `ktNumerator` in terms of `ktWeight`. -/
 lemma ktNumerator_eq_sum_ktWeight (a b : ℝ) (c : ℕ → ℝ) (t : ℕ) : ktNumerator a b c t =
     π * ∑ s ∈ (range t).powerset, ((∏ i ∈ s, (1 + c i / a)) *
@@ -562,6 +647,7 @@ lemma ktIntegrand_nonneg {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) : 0 ≤ ktIntegr
   prod_nonneg fun i hi ↦ add_nonneg
     (mul_nonneg hp.1 (one_add_div_nonneg ha (hc i (mem_range.mp hi)).1))
     (mul_nonneg (sub_nonneg.mpr hp.2) (one_sub_div_nonneg hb (hc i (mem_range.mp hi)).2))
+
 lemma ktIntegrand_pos {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) : 0 < ktIntegrand a b c t p := by
   refine prod_pos fun i hi ↦ ?_
   have hu := one_add_div_nonneg ha (hc i (mem_range.mp hi)).1
@@ -574,11 +660,13 @@ lemma ktIntegrand_pos {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) : 0 < ktIntegrand a
     (1 - p) * (1 - c i / b) = 0)).resolve_left h1p.ne'
   have hsum : a * (1 + c i / a) + b * (1 - c i / b) = a + b := by field_simp; ring
   rw [hu0, hv0] at hsum; linarith
+
 /-- Strict positivity of the KT mixture denominator for `0 < a`, `0 < b`, and bounded coins. -/
 theorem ktDenominator_pos : 0 < ktDenominator a b c t :=
   integral_mul_ktDensity_pos (continuous_ktIntegrand a b c t)
     (fun _ hp ↦ ktIntegrand_nonneg ha hb hc hp)
     (ktIntegrand_pos ha hb hc (p := 1 / 2) ⟨by norm_num, by norm_num⟩)
+
 /-- For `0 < a`, `0 < b`, and bounded coins `c i ∈ [-a, b]`, `ktMixtureProb ∈ (0, 1)`. -/
 theorem ktMixtureProb_mem_Ioo : ktMixtureProb a b c t ∈ Ioo (0 : ℝ) 1 := by
   have hden := ktDenominator_pos ha hb hc
@@ -595,6 +683,7 @@ theorem ktMixtureProb_mem_Ioo : ktMixtureProb a b c t ∈ Ioo (0 : ℝ) 1 := by
       (continuous_ktIntegrand a b c t)) (fun _ hp ↦ mul_nonneg (sub_nonneg.mpr hp.2)
       (ktIntegrand_nonneg ha hb hc hp)) (mul_pos (by norm_num) hmid)
   exact ⟨div_pos hnum hden, (div_lt_one hden).mpr (by linarith)⟩
+
 /-- For `0 < a` and `0 < b`, `ktBetFraction` lies strictly in the interior `(-1 / b, 1 / a)`. -/
 theorem ktBetFraction_mem_Ioo :
     ktBetFraction a b c t ∈ Ioo ((-(1 / b) : ℝ) : EReal) ((1 / a : ℝ) : EReal) := by
@@ -603,6 +692,7 @@ theorem ktBetFraction_mem_Ioo :
   rw [ktBetFraction_of_ne_zero ha.ne' hb.ne']
   exact ⟨EReal.coe_lt_coe_iff.mpr (by nlinarith [hp.1]),
     EReal.coe_lt_coe_iff.mpr (by nlinarith [hp.2])⟩
+
 private lemma ktStep_factor_eq_ratio :
     1 + (-1 / b + (1 / a + 1 / b) * ktMixtureProb a b c t) * c t =
       ktDenominator a b c (t + 1) / ktDenominator a b c t := by
@@ -632,6 +722,7 @@ theorem ktBetFraction_mem_coinBetDomain {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b
   simp only [coinBetDomain, ha0, hb0, ↓reduceIte]
   exact Ioo_subset_Icc_self <| ktBetFraction_mem_Ioo (lt_of_le_of_ne ha (Ne.symm ha0))
     (lt_of_le_of_ne hb (Ne.symm hb0)) hc
+
 /-- **Telescoping wealth identity**: for `0 < a`, `0 < b`, and bounded coins `c i ∈ [-a, b]`,
 `ktWealth a b c T = ENNReal.ofReal (ktDenominator a b c T / π)`. -/
 theorem ktWealth_eq_ofReal_ktDenominator_div_pi {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -645,13 +736,16 @@ theorem ktWealth_eq_ofReal_ktDenominator_div_pi {a b : ℝ} (ha : 0 < a) (hb : 0
     rw [ktWealth_succ, ih hcT, ktBetFraction_of_ne_zero ha.ne' hb.ne', coinFactor_coe,
       ktStep_factor_eq_ratio ha hb hcT, ← ENNReal.ofReal_mul (div_nonneg hdenT.le pi_pos.le)]
     congr 1; field_simp [hdenT.ne', pi_ne_zero]
+
 lemma ktWealth_ne_zero {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {c : ℕ → ℝ} {T : ℕ}
     (hc : ∀ i < T, c i ∈ Icc (-a) b) : ktWealth a b c T ≠ 0 :=
   ktWealth_eq_ofReal_ktDenominator_div_pi ha hb hc ▸
     (ENNReal.ofReal_pos.mpr (div_pos (ktDenominator_pos ha hb hc) pi_pos)).ne'
+
 lemma ktWealth_ne_top {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {c : ℕ → ℝ} {T : ℕ}
     (hc : ∀ i < T, c i ∈ Icc (-a) b) : ktWealth a b c T ≠ ⊤ :=
   ktWealth_eq_ofReal_ktDenominator_div_pi ha hb hc ▸ ENNReal.ofReal_ne_top
+
 private lemma ktBoundary_eq_one_or_top {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hzero : a = 0 ∨ b = 0) {c : ℕ → ℝ} {T : ℕ} (hc : ∀ t < T, c t ∈ Icc (-a) b) :
     (coinOptimalWealth a b c T = 1 ∧ ktWealth a b c T = 1) ∨
@@ -672,10 +766,12 @@ private lemma ktBoundary_eq_one_or_top {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     exact Or.inr ⟨coinOptimalWealth_eq_top_of_zero_right hnp hneg,
       (coinWealth_congr (fun _ _ ↦ ktBetFraction_zero_right ha0 _ _) fun _ _ ↦ rfl).trans
         (coinWealth_const_bot_eq_top hnp hneg)⟩
+
 private lemma one_le_ofReal_two_sqrt {T : ℕ} (hT : 1 ≤ T) :
     (1 : ℝ≥0∞) ≤ ENNReal.ofReal (2 * Real.sqrt T) := by
   have : (1 : ℝ) ≤ Real.sqrt T := sqrt_one ▸ sqrt_le_sqrt (by exact_mod_cast hT)
   simpa using ENNReal.ofReal_le_ofReal (show (1 : ℝ) ≤ 2 * Real.sqrt T by linarith)
+
 /-- Multiplicative form of the Krichevsky–Trofimov regret bound, holding for all `0 ≤ a`, `0 ≤ b`
 (including `a = 0` or `b = 0`) and all `1 ≤ T`. -/
 theorem coinOptimalWealth_le_two_mul_sqrt_mul_ktWealth {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -706,6 +802,7 @@ theorem coinOptimalWealth_le_two_mul_sqrt_mul_ktWealth {a b : ℝ} (ha : 0 ≤ a
   rw [← mul_assoc, mul_comm (1 / (2 * Real.sqrt T)) w, mul_assoc]
   exact mul_le_mul_of_nonneg_left
     (one_div_two_sqrt_mul_le_ktWeight hT (by simpa using Finset.card_le_card hsub) hq) hw_nn
+
 /-- **Main regret theorem**: for all `0 ≤ a`, `0 ≤ b`, all `1 ≤ T`, and any coin sequence
 `c t ∈ [-a, b]` (`t < T`), `ktRegret a b c T ≤ ENNReal.ofReal (2 * Real.sqrt T)`. -/
 theorem ktRegret_le_two_mul_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
@@ -719,12 +816,14 @@ theorem ktRegret_le_two_mul_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   have ha' := lt_of_le_of_ne ha (Ne.symm hz.1); have hb' := lt_of_le_of_ne hb (Ne.symm hz.2)
   rw [ktRegret, coinRegret_eq_div_of_ne (ktWealth_ne_zero ha' hb' hc) (ktWealth_ne_top ha' hb' hc)]
   exact ENNReal.div_le_of_le_mul (coinOptimalWealth_le_two_mul_sqrt_mul_ktWealth ha hb hT hc)
+
 /-- The KT regret is always finite across all `0 ≤ a`, `0 ≤ b` and all `T : ℕ`. -/
 theorem ktRegret_ne_top {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     {c : ℕ → ℝ} {T : ℕ} (hc : ∀ t < T, c t ∈ Icc (-a) b) : ktRegret a b c T ≠ ⊤ := by
   by_cases hT : T = 0; · subst hT; rw [ktRegret, coinRegret_zero ha hb]; exact ENNReal.one_ne_top
   exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
     (ktRegret_le_two_mul_sqrt ha hb (Nat.one_le_iff_ne_zero.mpr hT) hc)
+
 /-- Symmetric specialization of the KT regret bound to coins in `[-1, 1]`. -/
 theorem ktRegret_one_one_le_two_mul_sqrt {c : ℕ → ℝ} {T : ℕ} (hT : 1 ≤ T)
     (hc : ∀ t < T, c t ∈ Icc (-1 : ℝ) 1) :
@@ -744,6 +843,7 @@ theorem measurable_coinFactor {α : β → EReal} {c : β → ℝ}
       (Measurable.ite (measurableSet_lt hc measurable_const) measurable_const
         (Measurable.ite (hc (measurableSet_singleton 0)) measurable_const measurable_const))
       (ENNReal.measurable_ofReal.comp (measurable_const.add (hα.ereal_toReal.mul hc))))
+
 /-- Joint measurability of the cumulative wealth `coinWealth`. -/
 theorem measurable_coinWealth {α : ℕ → β → EReal} {c : ℕ → β → ℝ}
     (hα : ∀ t, Measurable (α t)) (hc : ∀ t, Measurable (c t)) (T : ℕ) :
@@ -760,18 +860,22 @@ private lemma measurable_ktPowersetSum (t d : ℕ) :
   measurable_const.mul <| measurable_sum _ fun s _ ↦
     ((measurable_prod s fun i _ ↦ measurable_const.add ((hc i).div ha)).mul
       (measurable_prod _ fun i _ ↦ measurable_const.sub ((hc i).div hb))).mul measurable_const
+
 /-- Joint measurability of `ktDenominator` from its finite polynomial expansion in `ktWeight`. -/
 theorem measurable_ktDenominator (t : ℕ) :
     Measurable fun y ↦ ktDenominator (a y) (b y) (fun i ↦ c i y) t := by
   simpa only [ktDenominator_eq_sum_ktWeight, add_zero] using measurable_ktPowersetSum ha hb hc t 0
+
 /-- Joint measurability of `ktNumerator` from its finite polynomial expansion in `ktWeight`. -/
 theorem measurable_ktNumerator (t : ℕ) :
     Measurable fun y ↦ ktNumerator (a y) (b y) (fun i ↦ c i y) t := by
   simpa only [ktNumerator_eq_sum_ktWeight] using measurable_ktPowersetSum ha hb hc t 1
+
 /-- Joint measurability of the KT mixture probability `ktMixtureProb`. -/
 theorem measurable_ktMixtureProb (t : ℕ) :
     Measurable fun y ↦ ktMixtureProb (a y) (b y) (fun i ↦ c i y) t :=
   (measurable_ktNumerator ha hb hc t).div (measurable_ktDenominator ha hb hc t)
+
 /-- Joint measurability of the KT betting fraction `ktBetFraction`. -/
 theorem measurable_ktBetFraction (t : ℕ) :
     Measurable fun y ↦ ktBetFraction (a y) (b y) (fun i ↦ c i y) t :=
@@ -780,6 +884,7 @@ theorem measurable_ktBetFraction (t : ℕ) :
       (measurable_coe_real_ereal.comp <| (measurable_const.div hb).add
         (((measurable_const.div ha).add (measurable_const.div hb)).mul
           (measurable_ktMixtureProb ha hb hc t))))
+
 /-- Joint measurability of the KT cumulative wealth `ktWealth`. -/
 theorem measurable_ktWealth (T : ℕ) :
     Measurable fun y ↦ ktWealth (a y) (b y) (fun i ↦ c i y) T :=
@@ -795,6 +900,7 @@ private lemma coinOptimalWealth_one_one_const_one :
     (le_iSup₂_of_le (1 : ℝ) ⟨zero_le_one, le_rfl⟩ (by simp [ktIntegrand]; norm_num))
   simp only [ktIntegrand, prod_range_one, div_one, sub_self, mul_zero, add_zero]
   simpa using ENNReal.ofReal_le_ofReal (show p * (1 + 1) ≤ 2 by linarith [hp.2])
+
 /-- **Sharp positive witness**: for `a = 1`, `b = 1`, `c = fun _ ↦ 1`, `T = 1`,
 `ktRegret` attains exact equality with the `2 * √T` upper bound. -/
 theorem ktRegret_one_one_const_one_eq :
@@ -806,17 +912,20 @@ theorem ktRegret_one_one_const_one_eq :
   rw [ktRegret, coinRegret_eq_div_of_ne (by rw [hw]; exact one_ne_zero)
     (by rw [hw]; exact ENNReal.one_ne_top), coinOptimalWealth_one_one_const_one, hw, div_one]
   norm_num
+
 /-- **Negative witness (ruin)**: the admissible constant strategy `α = -1 ∈ coinBetDomain 1 1`
 suffers total ruin `coinWealth = 0` on `c = fun _ ↦ 1`. -/
 theorem coinWealth_neg_one_const_one_eq_zero :
     coinWealth (fun _ ↦ (-1 : EReal)) (fun _ ↦ (1 : ℝ)) 1 = 0 := by
   rw [coinWealth, prod_range_one, show (-1 : EReal) = ((-1 : ℝ) : EReal) by norm_num,
     coinFactor_coe]; norm_num
+
 /-- **Negative witness (infinite regret)**: `α = -1` suffers infinite regret `coinRegret = ⊤`. -/
 theorem coinRegret_neg_one_const_one_eq_top :
     coinRegret 1 1 (fun _ ↦ (-1 : EReal)) (fun _ ↦ (1 : ℝ)) 1 = ⊤ := by
   rw [coinRegret, coinOptimalWealth_one_one_const_one, coinWealth_neg_one_const_one_eq_zero]
   simp [ENNReal.div_zero two_ne_zero]
+
 /-- **Horizon-sharpness witness (`T = 0`)**: `ktRegret = 1 > 0 = ENNReal.ofReal (2 * √0)`. -/
 theorem ktRegret_zero_eq_one {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (c : ℕ → ℝ) :
     ktRegret a b c 0 = 1 := coinRegret_zero ha hb _ _

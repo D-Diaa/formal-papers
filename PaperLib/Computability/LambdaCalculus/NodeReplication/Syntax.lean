@@ -51,6 +51,7 @@ def isES : CutKind → ℕ
   | .dist => 0
 
 @[simp] theorem isES_esub : CutKind.esub.isES = 1 := by rfl
+
 @[simp] theorem isES_dist : CutKind.dist.isES = 0 := by rfl
 
 end CutKind
@@ -85,8 +86,11 @@ def isLam : Term → Bool
   | _ => false
 
 @[simp] theorem isLam_var (x : ℕ) : (Term.var x).isLam = false := by rfl
+
 @[simp] theorem isLam_lam (x : ℕ) (t : Term) : (Term.lam x t).isLam = true := by rfl
+
 @[simp] theorem isLam_app (t u : Term) : (Term.app t u).isLam = false := by rfl
+
 @[simp] theorem isLam_cut (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).isLam = false := by rfl
 
@@ -111,17 +115,23 @@ def IsPure (t : Term) : Prop :=
 theorem isPure_def (t : Term) : t.IsPure ↔ t.isPure = true := Iff.rfl
 
 @[simp] theorem isPure_var (x : ℕ) : (Term.var x).isPure = true := by rfl
+
 @[simp] theorem isPure_lam (x : ℕ) (t : Term) : (Term.lam x t).isPure = t.isPure := by rfl
+
 @[simp] theorem isPure_app (t u : Term) :
     (Term.app t u).isPure = (t.isPure && u.isPure) := by rfl
+
 @[simp] theorem isPure_cut (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).isPure = false := by rfl
 
 @[simp] theorem isPure_var_iff (x : ℕ) : (Term.var x).IsPure ↔ True := by simp [isPure_def]
+
 @[simp] theorem isPure_lam_iff (x : ℕ) (t : Term) :
     (Term.lam x t).IsPure ↔ t.IsPure := by simp [isPure_def]
+
 @[simp] theorem isPure_app_iff (t u : Term) :
     (Term.app t u).IsPure ↔ t.IsPure ∧ u.IsPure := by simp [isPure_def]
+
 @[simp] theorem isPure_cut_iff (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).IsPure ↔ False := by simp [isPure_def]
 
@@ -141,21 +151,29 @@ def IsRTerm (t : Term) : Prop :=
 theorem isRTerm_def (t : Term) : t.IsRTerm ↔ t.isRTerm = true := Iff.rfl
 
 @[simp] theorem isRTerm_var (x : ℕ) : (Term.var x).isRTerm = true := by rfl
+
 @[simp] theorem isRTerm_lam (x : ℕ) (t : Term) : (Term.lam x t).isRTerm = t.isRTerm := by rfl
+
 @[simp] theorem isRTerm_app (t u : Term) :
     (Term.app t u).isRTerm = (t.isRTerm && u.isRTerm) := by rfl
+
 @[simp] theorem isRTerm_cut_esub (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .esub t x u).isRTerm = (t.isRTerm && u.isRTerm) := by rfl
+
 @[simp] theorem isRTerm_cut_dist (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .dist t x u).isRTerm = (t.isRTerm && u.isRTerm && u.isLam) := by rfl
 
 @[simp] theorem isRTerm_var_iff (x : ℕ) : (Term.var x).IsRTerm ↔ True := by simp [isRTerm_def]
+
 @[simp] theorem isRTerm_lam_iff (x : ℕ) (t : Term) :
     (Term.lam x t).IsRTerm ↔ t.IsRTerm := by simp [isRTerm_def]
+
 @[simp] theorem isRTerm_app_iff (t u : Term) :
     (Term.app t u).IsRTerm ↔ t.IsRTerm ∧ u.IsRTerm := by simp [isRTerm_def]
+
 @[simp] theorem isRTerm_esub_iff (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .esub t x u).IsRTerm ↔ t.IsRTerm ∧ u.IsRTerm := by simp [isRTerm_def]
+
 @[simp] theorem isRTerm_dist_iff (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .dist t x u).IsRTerm ↔ t.IsRTerm ∧ u.IsRTerm ∧ u.isLam = true := by
   simp [isRTerm_def, and_assoc]
@@ -183,8 +201,11 @@ def fv : Term → Finset ℕ
   | .cut _ t x u => t.fv.erase x ∪ u.fv
 
 @[simp] theorem fv_var (x : ℕ) : (Term.var x).fv = {x} := by rfl
+
 @[simp] theorem fv_lam (x : ℕ) (t : Term) : (Term.lam x t).fv = t.fv.erase x := by rfl
+
 @[simp] theorem fv_app (t u : Term) : (Term.app t u).fv = t.fv ∪ u.fv := by rfl
+
 @[simp] theorem fv_cut (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).fv = t.fv.erase x ∪ u.fv := by rfl
 
@@ -196,8 +217,11 @@ def bv : Term → Finset ℕ
   | .cut _ t x u => insert x (t.bv ∪ u.bv)
 
 @[simp] theorem bv_var (x : ℕ) : (Term.var x).bv = ∅ := by rfl
+
 @[simp] theorem bv_lam (x : ℕ) (t : Term) : (Term.lam x t).bv = insert x t.bv := by rfl
+
 @[simp] theorem bv_app (t u : Term) : (Term.app t u).bv = t.bv ∪ u.bv := by rfl
+
 @[simp] theorem bv_cut (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).bv = insert x (t.bv ∪ u.bv) := by rfl
 
@@ -210,10 +234,13 @@ def occCount (x : ℕ) : Term → ℕ
 
 @[simp] theorem occCount_var (x y : ℕ) :
     (Term.var y).occCount x = if y = x then 1 else 0 := by rfl
+
 @[simp] theorem occCount_lam (x y : ℕ) (t : Term) :
     (Term.lam y t).occCount x = if y = x then 0 else t.occCount x := by rfl
+
 @[simp] theorem occCount_app (x : ℕ) (t u : Term) :
     (Term.app t u).occCount x = t.occCount x + u.occCount x := by rfl
+
 @[simp] theorem occCount_cut (x : ℕ) (k : CutKind) (t : Term) (y : ℕ) (u : Term) :
     (Term.cut k t y u).occCount x = (if y = x then 0 else t.occCount x) + u.occCount x := by rfl
 
@@ -239,8 +266,11 @@ def size : Term → ℕ
   | .cut _ t _ u => t.size + u.size + 1
 
 @[simp] theorem size_var (x : ℕ) : (Term.var x).size = 1 := by rfl
+
 @[simp] theorem size_lam (x : ℕ) (t : Term) : (Term.lam x t).size = t.size + 1 := by rfl
+
 @[simp] theorem size_app (t u : Term) : (Term.app t u).size = t.size + u.size + 1 := by rfl
+
 @[simp] theorem size_cut (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).size = t.size + u.size + 1 := by rfl
 
@@ -258,10 +288,13 @@ def level (z : ℕ) : Term → ℕ
     else max (if z = x then 0 else t.level z) (t.level x + u.level z + k.isES)
 
 @[simp] theorem level_var (z x : ℕ) : (Term.var x).level z = 0 := by rfl
+
 @[simp] theorem level_app (z : ℕ) (t₁ t₂ : Term) :
     (Term.app t₁ t₂).level z = max (t₁.level z) (t₂.level z) := by rfl
+
 @[simp] theorem level_lam (z x : ℕ) (t : Term) :
     (Term.lam x t).level z = if z = x then 0 else t.level z := by rfl
+
 @[simp] theorem level_cut (z : ℕ) (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).level z =
       if z ∉ u.fv then (if z = x then 0 else t.level z)
@@ -336,10 +369,13 @@ def perm (π : Equiv.Perm ℕ) : Term → Term
 
 @[simp] theorem perm_var (π : Equiv.Perm ℕ) (x : ℕ) :
     (Term.var x).perm π = .var (π x) := by rfl
+
 @[simp] theorem perm_lam (π : Equiv.Perm ℕ) (x : ℕ) (t : Term) :
     (Term.lam x t).perm π = .lam (π x) (t.perm π) := by rfl
+
 @[simp] theorem perm_app (π : Equiv.Perm ℕ) (t u : Term) :
     (Term.app t u).perm π = .app (t.perm π) (u.perm π) := by rfl
+
 @[simp] theorem perm_cut (π : Equiv.Perm ℕ) (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).perm π = .cut k (t.perm π) (π x) (u.perm π) := by rfl
 
@@ -475,11 +511,15 @@ decreasing_by
 
 @[simp] theorem subst_var (x y : ℕ) (u : Term) :
     subst x u (.var y) = if y = x then u else .var y := by rw [subst]
+
 theorem subst_var_self (x : ℕ) (u : Term) : subst x u (.var x) = u := by simp
+
 theorem subst_var_ne {x y : ℕ} (h : y ≠ x) (u : Term) :
     subst x u (.var y) = .var y := by simp [h]
+
 @[simp] theorem subst_app (x : ℕ) (u t₁ t₂ : Term) :
     subst x u (.app t₁ t₂) = .app (subst x u t₁) (subst x u t₂) := by rw [subst]
+
 @[simp] theorem subst_lam_eq (x : ℕ) (u t : Term) :
     subst x u (.lam x t) = .lam x t := by rw [subst]; simp
 
@@ -550,10 +590,13 @@ def unfold : Term → Term
   | .cut _ t x u => subst x u.unfold t.unfold
 
 @[simp] theorem unfold_var (x : ℕ) : (Term.var x).unfold = .var x := by rfl
+
 @[simp] theorem unfold_lam (x : ℕ) (t : Term) :
     (Term.lam x t).unfold = .lam x t.unfold := by rfl
+
 @[simp] theorem unfold_app (t u : Term) :
     (Term.app t u).unfold = .app t.unfold u.unfold := by rfl
+
 @[simp] theorem unfold_cut (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     (Term.cut k t x u).unfold = subst x u.unfold t.unfold := by rfl
 
@@ -603,14 +646,19 @@ def apply : PreCtx → Term → Term
   | .cutR k t x C, s => .cut k t x (C.apply s)
 
 @[simp] theorem apply_hole (s : Term) : PreCtx.hole.apply s = s := by rfl
+
 @[simp] theorem apply_lam (x : ℕ) (C : PreCtx) (s : Term) :
     (PreCtx.lam x C).apply s = .lam x (C.apply s) := by rfl
+
 @[simp] theorem apply_appL (C : PreCtx) (u s : Term) :
     (PreCtx.appL C u).apply s = .app (C.apply s) u := by rfl
+
 @[simp] theorem apply_appR (t : Term) (C : PreCtx) (s : Term) :
     (PreCtx.appR t C).apply s = .app t (C.apply s) := by rfl
+
 @[simp] theorem apply_cutL (k : CutKind) (C : PreCtx) (x : ℕ) (u s : Term) :
     (PreCtx.cutL k C x u).apply s = .cut k (C.apply s) x u := by rfl
+
 @[simp] theorem apply_cutR (k : CutKind) (t : Term) (x : ℕ) (C : PreCtx) (s : Term) :
     (PreCtx.cutR k t x C).apply s = .cut k t x (C.apply s) := by rfl
 
@@ -624,14 +672,19 @@ def capturedVars : PreCtx → Finset ℕ
   | .cutR _ _ _ C => C.capturedVars
 
 @[simp] theorem capturedVars_hole : PreCtx.hole.capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_lam (x : ℕ) (C : PreCtx) :
     (PreCtx.lam x C).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appL (C : PreCtx) (u : Term) :
     (PreCtx.appL C u).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appR (t : Term) (C : PreCtx) :
     (PreCtx.appR t C).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_cutL (k : CutKind) (C : PreCtx) (x : ℕ) (u : Term) :
     (PreCtx.cutL k C x u).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_cutR (k : CutKind) (t : Term) (x : ℕ) (C : PreCtx) :
     (PreCtx.cutR k t x C).capturedVars = C.capturedVars := by rfl
 
@@ -652,14 +705,19 @@ def comp : PreCtx → PreCtx → PreCtx
   | .cutR k t x C₁, C₂ => .cutR k t x (C₁.comp C₂)
 
 @[simp] theorem comp_hole_left (C₂ : PreCtx) : PreCtx.hole.comp C₂ = C₂ := by rfl
+
 @[simp] theorem comp_lam (x : ℕ) (C₁ C₂ : PreCtx) :
     (PreCtx.lam x C₁).comp C₂ = .lam x (C₁.comp C₂) := by rfl
+
 @[simp] theorem comp_appL (C₁ : PreCtx) (u : Term) (C₂ : PreCtx) :
     (PreCtx.appL C₁ u).comp C₂ = .appL (C₁.comp C₂) u := by rfl
+
 @[simp] theorem comp_appR (t : Term) (C₁ C₂ : PreCtx) :
     (PreCtx.appR t C₁).comp C₂ = .appR t (C₁.comp C₂) := by rfl
+
 @[simp] theorem comp_cutL (k : CutKind) (C₁ : PreCtx) (x : ℕ) (u : Term) (C₂ : PreCtx) :
     (PreCtx.cutL k C₁ x u).comp C₂ = .cutL k (C₁.comp C₂) x u := by rfl
+
 @[simp] theorem comp_cutR (k : CutKind) (t : Term) (x : ℕ) (C₁ C₂ : PreCtx) :
     (PreCtx.cutR k t x C₁).comp C₂ = .cutR k t x (C₁.comp C₂) := by rfl
 
@@ -705,18 +763,25 @@ def apply : Ctx → Term → Term
   | .distR t x y C, s => .dist t x (.lam y (C.apply s))
 
 @[simp] theorem apply_hole (s : Term) : Ctx.hole.apply s = s := by rfl
+
 @[simp] theorem apply_lam (x : ℕ) (C : Ctx) (s : Term) :
     (Ctx.lam x C).apply s = .lam x (C.apply s) := by rfl
+
 @[simp] theorem apply_appL (C : Ctx) (t s : Term) :
     (Ctx.appL C t).apply s = .app (C.apply s) t := by rfl
+
 @[simp] theorem apply_appR (t : Term) (C : Ctx) (s : Term) :
     (Ctx.appR t C).apply s = .app t (C.apply s) := by rfl
+
 @[simp] theorem apply_esubL (C : Ctx) (x : ℕ) (t s : Term) :
     (Ctx.esubL C x t).apply s = .esub (C.apply s) x t := by rfl
+
 @[simp] theorem apply_distL (C : Ctx) (x y : ℕ) (u s : Term) :
     (Ctx.distL C x y u).apply s = .dist (C.apply s) x (.lam y u) := by rfl
+
 @[simp] theorem apply_esubR (t : Term) (x : ℕ) (C : Ctx) (s : Term) :
     (Ctx.esubR t x C).apply s = .esub t x (C.apply s) := by rfl
+
 @[simp] theorem apply_distR (t : Term) (x y : ℕ) (C : Ctx) (s : Term) :
     (Ctx.distR t x y C).apply s = .dist t x (.lam y (C.apply s)) := by rfl
 
@@ -732,18 +797,25 @@ def toPreCtx : Ctx → PreCtx
   | .distR t x y C => .cutR .dist t x (.lam y C.toPreCtx)
 
 @[simp] theorem toPreCtx_hole : Ctx.hole.toPreCtx = .hole := by rfl
+
 @[simp] theorem toPreCtx_lam (x : ℕ) (C : Ctx) :
     (Ctx.lam x C).toPreCtx = .lam x C.toPreCtx := by rfl
+
 @[simp] theorem toPreCtx_appL (C : Ctx) (t : Term) :
     (Ctx.appL C t).toPreCtx = .appL C.toPreCtx t := by rfl
+
 @[simp] theorem toPreCtx_appR (t : Term) (C : Ctx) :
     (Ctx.appR t C).toPreCtx = .appR t C.toPreCtx := by rfl
+
 @[simp] theorem toPreCtx_esubL (C : Ctx) (x : ℕ) (t : Term) :
     (Ctx.esubL C x t).toPreCtx = .cutL .esub C.toPreCtx x t := by rfl
+
 @[simp] theorem toPreCtx_distL (C : Ctx) (x y : ℕ) (u : Term) :
     (Ctx.distL C x y u).toPreCtx = .cutL .dist C.toPreCtx x (.lam y u) := by rfl
+
 @[simp] theorem toPreCtx_esubR (t : Term) (x : ℕ) (C : Ctx) :
     (Ctx.esubR t x C).toPreCtx = .cutR .esub t x C.toPreCtx := by rfl
+
 @[simp] theorem toPreCtx_distR (t : Term) (x y : ℕ) (C : Ctx) :
     (Ctx.distR t x y C).toPreCtx = .cutR .dist t x (.lam y C.toPreCtx) := by rfl
 
@@ -762,18 +834,25 @@ def capturedVars : Ctx → Finset ℕ
   | .distR _ _ y C => insert y C.capturedVars
 
 @[simp] theorem capturedVars_hole : Ctx.hole.capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_lam (x : ℕ) (C : Ctx) :
     (Ctx.lam x C).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appL (C : Ctx) (t : Term) :
     (Ctx.appL C t).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appR (t : Term) (C : Ctx) :
     (Ctx.appR t C).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubL (C : Ctx) (x : ℕ) (t : Term) :
     (Ctx.esubL C x t).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_distL (C : Ctx) (x y : ℕ) (u : Term) :
     (Ctx.distL C x y u).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubR (t : Term) (x : ℕ) (C : Ctx) :
     (Ctx.esubR t x C).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_distR (t : Term) (x y : ℕ) (C : Ctx) :
     (Ctx.distR t x y C).capturedVars = insert y C.capturedVars := by rfl
 
@@ -799,15 +878,22 @@ def fv : Ctx → Finset ℕ
   | .distR t x y C => t.fv.erase x ∪ C.fv.erase y
 
 @[simp] theorem fv_hole : Ctx.hole.fv = ∅ := by rfl
+
 @[simp] theorem fv_lam (x : ℕ) (C : Ctx) : (Ctx.lam x C).fv = C.fv.erase x := by rfl
+
 @[simp] theorem fv_appL (C : Ctx) (t : Term) : (Ctx.appL C t).fv = C.fv ∪ t.fv := by rfl
+
 @[simp] theorem fv_appR (t : Term) (C : Ctx) : (Ctx.appR t C).fv = t.fv ∪ C.fv := by rfl
+
 @[simp] theorem fv_esubL (C : Ctx) (x : ℕ) (t : Term) :
     (Ctx.esubL C x t).fv = C.fv.erase x ∪ t.fv := by rfl
+
 @[simp] theorem fv_distL (C : Ctx) (x y : ℕ) (u : Term) :
     (Ctx.distL C x y u).fv = C.fv.erase x ∪ u.fv.erase y := by rfl
+
 @[simp] theorem fv_esubR (t : Term) (x : ℕ) (C : Ctx) :
     (Ctx.esubR t x C).fv = t.fv.erase x ∪ C.fv := by rfl
+
 @[simp] theorem fv_distR (t : Term) (x y : ℕ) (C : Ctx) :
     (Ctx.distR t x y C).fv = t.fv.erase x ∪ C.fv.erase y := by rfl
 
@@ -823,15 +909,22 @@ def level : Ctx → ℕ
   | .distR t x _ C => t.level x + C.level
 
 @[simp] theorem level_hole : Ctx.hole.level = 0 := by rfl
+
 @[simp] theorem level_lam (x : ℕ) (C : Ctx) : (Ctx.lam x C).level = C.level := by rfl
+
 @[simp] theorem level_appL (C : Ctx) (t : Term) : (Ctx.appL C t).level = C.level := by rfl
+
 @[simp] theorem level_appR (t : Term) (C : Ctx) : (Ctx.appR t C).level = C.level := by rfl
+
 @[simp] theorem level_esubL (C : Ctx) (x : ℕ) (t : Term) :
     (Ctx.esubL C x t).level = C.level := by rfl
+
 @[simp] theorem level_distL (C : Ctx) (x y : ℕ) (u : Term) :
     (Ctx.distL C x y u).level = C.level := by rfl
+
 @[simp] theorem level_esubR (t : Term) (x : ℕ) (C : Ctx) :
     (Ctx.esubR t x C).level = t.level x + C.level + 1 := by rfl
+
 @[simp] theorem level_distR (t : Term) (x y : ℕ) (C : Ctx) :
     (Ctx.distR t x y C).level = t.level x + C.level := by rfl
 
@@ -920,17 +1013,24 @@ def IsRTerm : Ctx → Prop
   | .distR t _ _ C => t.IsRTerm ∧ C.IsRTerm
 
 @[simp] theorem isRTerm_hole : Ctx.hole.IsRTerm ↔ True := Iff.rfl
+
 @[simp] theorem isRTerm_lam (x : ℕ) (C : Ctx) : (Ctx.lam x C).IsRTerm ↔ C.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_appL (C : Ctx) (t : Term) :
     (Ctx.appL C t).IsRTerm ↔ C.IsRTerm ∧ t.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_appR (t : Term) (C : Ctx) :
     (Ctx.appR t C).IsRTerm ↔ t.IsRTerm ∧ C.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_esubL (C : Ctx) (x : ℕ) (t : Term) :
     (Ctx.esubL C x t).IsRTerm ↔ C.IsRTerm ∧ t.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_distL (C : Ctx) (x y : ℕ) (u : Term) :
     (Ctx.distL C x y u).IsRTerm ↔ C.IsRTerm ∧ u.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_esubR (t : Term) (x : ℕ) (C : Ctx) :
     (Ctx.esubR t x C).IsRTerm ↔ t.IsRTerm ∧ C.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_distR (t : Term) (x y : ℕ) (C : Ctx) :
     (Ctx.distR t x y C).IsRTerm ↔ t.IsRTerm ∧ C.IsRTerm := Iff.rfl
 
@@ -961,18 +1061,25 @@ def comp : Ctx → Ctx → Ctx
   | .distR t x y C₁, C₂ => .distR t x y (C₁.comp C₂)
 
 @[simp] theorem comp_hole_left (C₂ : Ctx) : Ctx.hole.comp C₂ = C₂ := by rfl
+
 @[simp] theorem comp_lam (x : ℕ) (C₁ C₂ : Ctx) :
     (Ctx.lam x C₁).comp C₂ = .lam x (C₁.comp C₂) := by rfl
+
 @[simp] theorem comp_appL (C₁ : Ctx) (t : Term) (C₂ : Ctx) :
     (Ctx.appL C₁ t).comp C₂ = .appL (C₁.comp C₂) t := by rfl
+
 @[simp] theorem comp_appR (t : Term) (C₁ C₂ : Ctx) :
     (Ctx.appR t C₁).comp C₂ = .appR t (C₁.comp C₂) := by rfl
+
 @[simp] theorem comp_esubL (C₁ : Ctx) (x : ℕ) (t : Term) (C₂ : Ctx) :
     (Ctx.esubL C₁ x t).comp C₂ = .esubL (C₁.comp C₂) x t := by rfl
+
 @[simp] theorem comp_distL (C₁ : Ctx) (x y : ℕ) (u : Term) (C₂ : Ctx) :
     (Ctx.distL C₁ x y u).comp C₂ = .distL (C₁.comp C₂) x y u := by rfl
+
 @[simp] theorem comp_esubR (t : Term) (x : ℕ) (C₁ C₂ : Ctx) :
     (Ctx.esubR t x C₁).comp C₂ = .esubR t x (C₁.comp C₂) := by rfl
+
 @[simp] theorem comp_distR (t : Term) (x y : ℕ) (C₁ C₂ : Ctx) :
     (Ctx.distR t x y C₁).comp C₂ = .distR t x y (C₁.comp C₂) := by rfl
 
@@ -1004,8 +1111,10 @@ def apply : ListCtx → Term → Term
   | .dist L x y u, t => .dist (L.apply t) x (.lam y u)
 
 @[simp] theorem apply_hole (t : Term) : ListCtx.hole.apply t = t := by rfl
+
 @[simp] theorem apply_esub (L : ListCtx) (x : ℕ) (u t : Term) :
     (ListCtx.esub L x u).apply t = .esub (L.apply t) x u := by rfl
+
 @[simp] theorem apply_dist (L : ListCtx) (x y : ℕ) (u t : Term) :
     (ListCtx.dist L x y u).apply t = .dist (L.apply t) x (.lam y u) := by rfl
 
@@ -1016,8 +1125,10 @@ def dom : ListCtx → Finset ℕ
   | .dist L x _ _ => insert x L.dom
 
 @[simp] theorem dom_hole : ListCtx.hole.dom = ∅ := by rfl
+
 @[simp] theorem dom_esub (L : ListCtx) (x : ℕ) (u : Term) :
     (ListCtx.esub L x u).dom = insert x L.dom := by rfl
+
 @[simp] theorem dom_dist (L : ListCtx) (x y : ℕ) (u : Term) :
     (ListCtx.dist L x y u).dom = insert x L.dom := by rfl
 
@@ -1028,8 +1139,10 @@ def fv : ListCtx → Finset ℕ
   | .dist L x y u => L.fv.erase x ∪ u.fv.erase y
 
 @[simp] theorem fv_hole : ListCtx.hole.fv = ∅ := by rfl
+
 @[simp] theorem fv_esub (L : ListCtx) (x : ℕ) (u : Term) :
     (ListCtx.esub L x u).fv = L.fv.erase x ∪ u.fv := by rfl
+
 @[simp] theorem fv_dist (L : ListCtx) (x y : ℕ) (u : Term) :
     (ListCtx.dist L x y u).fv = L.fv.erase x ∪ u.fv.erase y := by rfl
 
@@ -1040,8 +1153,10 @@ def toCtx : ListCtx → Ctx
   | .dist L x y u => .distL L.toCtx x y u
 
 @[simp] theorem toCtx_hole : ListCtx.hole.toCtx = .hole := by rfl
+
 @[simp] theorem toCtx_esub (L : ListCtx) (x : ℕ) (u : Term) :
     (ListCtx.esub L x u).toCtx = .esubL L.toCtx x u := by rfl
+
 @[simp] theorem toCtx_dist (L : ListCtx) (x y : ℕ) (u : Term) :
     (ListCtx.dist L x y u).toCtx = .distL L.toCtx x y u := by rfl
 
@@ -1055,8 +1170,10 @@ def toPreCtx : ListCtx → PreCtx
   | .dist L x y u => .cutL .dist L.toPreCtx x (.lam y u)
 
 @[simp] theorem toPreCtx_hole : ListCtx.hole.toPreCtx = .hole := by rfl
+
 @[simp] theorem toPreCtx_esub (L : ListCtx) (x : ℕ) (u : Term) :
     (ListCtx.esub L x u).toPreCtx = .cutL .esub L.toPreCtx x u := by rfl
+
 @[simp] theorem toPreCtx_dist (L : ListCtx) (x y : ℕ) (u : Term) :
     (ListCtx.dist L x y u).toPreCtx = .cutL .dist L.toPreCtx x (.lam y u) := by rfl
 
@@ -1070,8 +1187,10 @@ def append : ListCtx → ListCtx → ListCtx
   | .dist L₁ x y u, L₂ => .dist (L₁.append L₂) x y u
 
 @[simp] theorem append_hole_left (L₂ : ListCtx) : ListCtx.hole.append L₂ = L₂ := by rfl
+
 @[simp] theorem append_esub (L₁ : ListCtx) (x : ℕ) (u : Term) (L₂ : ListCtx) :
     (ListCtx.esub L₁ x u).append L₂ = .esub (L₁.append L₂) x u := by rfl
+
 @[simp] theorem append_dist (L₁ : ListCtx) (x y : ℕ) (u : Term) (L₂ : ListCtx) :
     (ListCtx.dist L₁ x y u).append L₂ = .dist (L₁.append L₂) x y u := by rfl
 
@@ -1093,8 +1212,10 @@ def IsRTerm : ListCtx → Prop
   | .dist L _ _ u => L.IsRTerm ∧ u.IsRTerm
 
 @[simp] theorem isRTerm_hole : ListCtx.hole.IsRTerm ↔ True := Iff.rfl
+
 @[simp] theorem isRTerm_esub (L : ListCtx) (x : ℕ) (u : Term) :
     (ListCtx.esub L x u).IsRTerm ↔ L.IsRTerm ∧ u.IsRTerm := Iff.rfl
+
 @[simp] theorem isRTerm_dist (L : ListCtx) (x y : ℕ) (u : Term) :
     (ListCtx.dist L x y u).IsRTerm ↔ L.IsRTerm ∧ u.IsRTerm := Iff.rfl
 
@@ -1116,8 +1237,10 @@ def unfoldApply : ListCtx → Term → Term
   | .dist L x y u, t => Term.subst x (.lam y u.unfold) (L.unfoldApply t)
 
 @[simp] theorem unfoldApply_hole (t : Term) : ListCtx.hole.unfoldApply t = t := by rfl
+
 @[simp] theorem unfoldApply_esub (L : ListCtx) (x : ℕ) (u t : Term) :
     (ListCtx.esub L x u).unfoldApply t = Term.subst x u.unfold (L.unfoldApply t) := by rfl
+
 @[simp] theorem unfoldApply_dist (L : ListCtx) (x y : ℕ) (u t : Term) :
     (ListCtx.dist L x y u).unfoldApply t =
       Term.subst x (.lam y u.unfold) (L.unfoldApply t) := by rfl
@@ -1150,10 +1273,13 @@ def apply : NeedCtx → Term → Term
   | .esubR N₁ x N₂, s => .esub (N₁.apply (.var x)) x (N₂.apply s)
 
 @[simp] theorem apply_hole (s : Term) : NeedCtx.hole.apply s = s := by rfl
+
 @[simp] theorem apply_appL (N : NeedCtx) (t s : Term) :
     (NeedCtx.appL N t).apply s = .app (N.apply s) t := by rfl
+
 @[simp] theorem apply_cutL (k : CutKind) (N : NeedCtx) (x : ℕ) (t s : Term) :
     (NeedCtx.cutL k N x t).apply s = .cut k (N.apply s) x t := by rfl
+
 @[simp] theorem apply_esubR (N₁ : NeedCtx) (x : ℕ) (N₂ : NeedCtx) (s : Term) :
     (NeedCtx.esubR N₁ x N₂).apply s = .esub (N₁.apply (.var x)) x (N₂.apply s) := by rfl
 
@@ -1165,10 +1291,13 @@ def capturedVars : NeedCtx → Finset ℕ
   | .esubR _ _ N₂ => N₂.capturedVars
 
 @[simp] theorem capturedVars_hole : NeedCtx.hole.capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_appL (N : NeedCtx) (t : Term) :
     (NeedCtx.appL N t).capturedVars = N.capturedVars := by rfl
+
 @[simp] theorem capturedVars_cutL (k : CutKind) (N : NeedCtx) (x : ℕ) (t : Term) :
     (NeedCtx.cutL k N x t).capturedVars = insert x N.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubR (N₁ : NeedCtx) (x : ℕ) (N₂ : NeedCtx) :
     (NeedCtx.esubR N₁ x N₂).capturedVars = N₂.capturedVars := by rfl
 
@@ -1192,10 +1321,13 @@ def WellFormed : NeedCtx → Prop
   | .esubR N₁ x N₂ => N₁.WellFormed ∧ N₂.WellFormed ∧ x ∉ N₁.capturedVars
 
 @[simp] theorem wellFormed_hole : NeedCtx.hole.WellFormed ↔ True := Iff.rfl
+
 @[simp] theorem wellFormed_appL (N : NeedCtx) (t : Term) :
     (NeedCtx.appL N t).WellFormed ↔ N.WellFormed := Iff.rfl
+
 @[simp] theorem wellFormed_cutL (k : CutKind) (N : NeedCtx) (x : ℕ) (t : Term) :
     (NeedCtx.cutL k N x t).WellFormed ↔ N.WellFormed := Iff.rfl
+
 @[simp] theorem wellFormed_esubR (N₁ : NeedCtx) (x : ℕ) (N₂ : NeedCtx) :
     (NeedCtx.esubR N₁ x N₂).WellFormed ↔
       N₁.WellFormed ∧ N₂.WellFormed ∧ x ∉ N₁.capturedVars := Iff.rfl
@@ -1208,10 +1340,13 @@ def toPreCtx : NeedCtx → PreCtx
   | .esubR N₁ x N₂ => .cutR .esub (N₁.apply (.var x)) x N₂.toPreCtx
 
 @[simp] theorem toPreCtx_hole : NeedCtx.hole.toPreCtx = .hole := by rfl
+
 @[simp] theorem toPreCtx_appL (N : NeedCtx) (t : Term) :
     (NeedCtx.appL N t).toPreCtx = .appL N.toPreCtx t := by rfl
+
 @[simp] theorem toPreCtx_cutL (k : CutKind) (N : NeedCtx) (x : ℕ) (t : Term) :
     (NeedCtx.cutL k N x t).toPreCtx = .cutL k N.toPreCtx x t := by rfl
+
 @[simp] theorem toPreCtx_esubR (N₁ : NeedCtx) (x : ℕ) (N₂ : NeedCtx) :
     (NeedCtx.esubR N₁ x N₂).toPreCtx = .cutR .esub (N₁.apply (.var x)) x N₂.toPreCtx := by rfl
 
@@ -1230,10 +1365,13 @@ def comp : NeedCtx → NeedCtx → NeedCtx
   | .esubR N₁ x N₂, N₃ => .esubR N₁ x (N₂.comp N₃)
 
 @[simp] theorem comp_hole_left (N₂ : NeedCtx) : NeedCtx.hole.comp N₂ = N₂ := by rfl
+
 @[simp] theorem comp_appL (N₁ : NeedCtx) (t : Term) (N₂ : NeedCtx) :
     (NeedCtx.appL N₁ t).comp N₂ = .appL (N₁.comp N₂) t := by rfl
+
 @[simp] theorem comp_cutL (k : CutKind) (N₁ : NeedCtx) (x : ℕ) (t : Term) (N₂ : NeedCtx) :
     (NeedCtx.cutL k N₁ x t).comp N₂ = .cutL k (N₁.comp N₂) x t := by rfl
+
 @[simp] theorem comp_esubR (N₁ : NeedCtx) (x : ℕ) (N₂ N₃ : NeedCtx) :
     (NeedCtx.esubR N₁ x N₂).comp N₃ = .esubR N₁ x (N₂.comp N₃) := by rfl
 

@@ -118,20 +118,30 @@ abbrev ofDirectSum (x : ⨁ n : ℕ, cotensorPower K S M n) : CotensorCoalgebra 
   cases x; rfl
 
 noncomputable instance instZero : Zero (CotensorCoalgebra K S M) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (CotensorCoalgebra K S M) := ⟨fun x y ↦ ⟨x.1 + y.1⟩⟩
+
 noncomputable instance instNeg : Neg (CotensorCoalgebra K S M) := ⟨fun x ↦ ⟨-x.1⟩⟩
+
 noncomputable instance instSub : Sub (CotensorCoalgebra K S M) := ⟨fun x y ↦ ⟨x.1 - y.1⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (CotensorCoalgebra K S M) := ⟨fun n x ↦ ⟨n • x.1⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (CotensorCoalgebra K S M) := ⟨fun n x ↦ ⟨n • x.1⟩⟩
+
 noncomputable instance instSMulK : SMul K (CotensorCoalgebra K S M) := ⟨fun r x ↦ ⟨r • x.1⟩⟩
 
 @[simp] theorem toDirectSum_zero : (0 : CotensorCoalgebra K S M).toDirectSum = 0 := (rfl)
+
 @[simp] theorem toDirectSum_add (x y : CotensorCoalgebra K S M) :
     (x + y).toDirectSum = x.toDirectSum + y.toDirectSum := (rfl)
+
 @[simp] theorem toDirectSum_neg (x : CotensorCoalgebra K S M) :
     (-x).toDirectSum = -x.toDirectSum := (rfl)
+
 @[simp] theorem toDirectSum_sub (x y : CotensorCoalgebra K S M) :
     (x - y).toDirectSum = x.toDirectSum - y.toDirectSum := (rfl)
+
 @[simp] theorem toDirectSum_smul (r : K) (x : CotensorCoalgebra K S M) :
     (r • x).toDirectSum = r • x.toDirectSum := (rfl)
 

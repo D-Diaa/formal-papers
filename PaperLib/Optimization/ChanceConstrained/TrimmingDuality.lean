@@ -221,20 +221,24 @@ variable {Z ι κ : Type*} [PseudoMetricSpace Z] [Fintype ι] {N : ℕ} {zStar :
 /-- Dual Wasserstein multiplier `lam` is nonnegative. -/
 theorem IsTrimmingsAffineDualFeasible.lam_nonneg
     (h : IsTrimmingsAffineDualFeasible zStar ξ l u a₁ a₂ lam θ μ γ v) : 0 ≤ lam := h.1
+
 /-- Dual trimming multipliers `μ i` are nonnegative. -/
 theorem IsTrimmingsAffineDualFeasible.mu_nonneg
     (h : IsTrimmingsAffineDualFeasible zStar ξ l u a₁ a₂ lam θ μ γ v) (i : Fin N) : 0 ≤ μ i :=
   h.2.1 i
+
 /-- Dual epigraph inequality for sample `i` and piece `k`. -/
 theorem IsTrimmingsAffineDualFeasible.epigraph_le
     (h : IsTrimmingsAffineDualFeasible zStar ξ l u a₁ a₂ lam θ μ γ v) (i : Fin N) (k : κ) :
     a₂ k + setSupportFun (Set.pi Set.univ fun m ↦ Set.Icc (l m) (u m)) (v i k) -
         dotProduct (γ i k) (WithLp.ofLp (ξ i).snd) ≤
       μ i + θ + lam * dist zStar (ξ i).fst := h.2.2.1 i k
+
 /-- Dual gradient balance `γ i k - v i k = -a₁ k`. -/
 theorem IsTrimmingsAffineDualFeasible.sub_eq
     (h : IsTrimmingsAffineDualFeasible zStar ξ l u a₁ a₂ lam θ μ γ v) (i : Fin N) (k : κ) :
     γ i k - v i k = -a₁ k := h.2.2.2.1 i k
+
 /-- Dual `ℓ∞` norm constraint `‖WithLp.toLp ⊤ (γ i k)‖ ≤ lam`. -/
 theorem IsTrimmingsAffineDualFeasible.norm_le
     (h : IsTrimmingsAffineDualFeasible zStar ξ l u a₁ a₂ lam θ μ γ v) (i : Fin N) (k : κ) :
@@ -674,6 +678,7 @@ private lemma integral_max_affine_le_trimmingsAffineDualObj {Z ι κ : Type*} [P
         rw [trimmingsAffineDualObj_apply]; exact add_le_add le_rfl hlam_δ
 
 private abbrev PerspRow (N : ℕ) (κ ι : Type*) := (Fin N × κ) ⊕ (Fin 2 × Fin N × κ × ι)
+
 private abbrev PerspCol (N : ℕ) (κ ι : Type*) := (Fin 3 ⊕ Fin N) ⊕ (Fin 3 × Fin N × κ × ι)
 
 section PerspLP

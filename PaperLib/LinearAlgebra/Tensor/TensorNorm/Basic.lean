@@ -145,6 +145,7 @@ def toMultilinearMap {m n : ℕ} {R : Type*} [CommSemiring R] (A : _root_.CubicT
 @[simp, grind =] theorem toMultilinearMap_apply {m n : ℕ} {R : Type*} [CommSemiring R]
     (A : _root_.CubicTensor m n R) (u : Fin m → Fin n → R) :
     toMultilinearMap A u = ∑ idx : Fin m → Fin n, A idx * ∏ k : Fin m, u k (idx k) := by rfl
+
 /-- Evaluating `toMultilinearMap A` on the constant tuple `fun _ ↦ x` yields `A.homogForm x`. -/
 theorem toMultilinearMap_diag {m n : ℕ} {R : Type*} [CommSemiring R]
     (A : _root_.CubicTensor m n R) (x : Fin n → R) :
@@ -200,6 +201,7 @@ variable {m : ℕ} {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 `B : E^m → F` over `ℝ`. -/
 noncomputable def opDiagNorm (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) : ℝ :=
   sSup { ‖B (fun _ ↦ x)‖ | (x : E) (_ : ‖x‖ ≤ 1) }
+
 /-- Definitional formula for `PaperLib.ContinuousMultilinearMap.opDiagNorm`. -/
 theorem opDiagNorm_def (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     opDiagNorm B = sSup { ‖B (fun _ ↦ x)‖ | (x : E) (_ : ‖x‖ ≤ 1) } := by rfl
@@ -237,6 +239,7 @@ private lemma exists_unit_norm_diag_eq
 /-- The induced diagonal operator norm is always nonnegative. -/
 theorem opDiagNorm_nonneg (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     0 ≤ opDiagNorm B := Real.sSup_nonneg <| by rintro - ⟨x, _, rfl⟩; exact norm_nonneg _
+
 /-- The induced diagonal operator norm is bounded above by the full multilinear operator norm. -/
 theorem opDiagNorm_le_opNorm (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     opDiagNorm B ≤ ‖B‖ :=
@@ -266,12 +269,14 @@ theorem opDiagNorm_le_of_unit_bound
     (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) {C : ℝ}
     (hB : ∀ x : E, ‖x‖ ≤ 1 → ‖B (fun _ ↦ x)‖ ≤ C) : opDiagNorm B ≤ C :=
   csSup_le (nonempty_diagUnitBall B) fun _ ⟨x, hx, hy⟩ ↦ hy ▸ hB x hx
+
 /-- If `‖B (x, …, x)‖ ≤ C * ‖x‖ ^ m` for all `x` with `0 ≤ C`, then `opDiagNorm B ≤ C`. -/
 theorem opDiagNorm_le_of_bound
     (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) {C : ℝ} (hC : 0 ≤ C)
     (hB : ∀ x : E, ‖B (fun _ ↦ x)‖ ≤ C * ‖x‖ ^ m) : opDiagNorm B ≤ C :=
   opDiagNorm_le_of_unit_bound B fun x hx ↦
     (hB x).trans (mul_le_of_le_one_right hC (pow_le_one₀ (norm_nonneg x) hx))
+
 /-- Characterization of `opDiagNorm B ≤ C` for `0 ≤ C`. -/
 theorem opDiagNorm_le_iff
     (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) {C : ℝ} (hC : 0 ≤ C) :
@@ -279,10 +284,12 @@ theorem opDiagNorm_le_iff
   ⟨fun h x ↦ (norm_diag_le_opDiagNorm_mul_pow B x).trans
       (mul_le_mul_of_nonneg_right h (pow_nonneg (norm_nonneg x) m)),
     opDiagNorm_le_of_bound B hC⟩
+
 /-- The induced diagonal operator norm of the zero multilinear map is zero. -/
 @[simp] theorem opDiagNorm_zero :
     opDiagNorm (0 : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) = 0 :=
   (opDiagNorm_nonneg _).antisymm' <| opDiagNorm_le_of_bound _ le_rfl fun x ↦ by simp
+
 /-- Subadditivity (triangle inequality) of `PaperLib.ContinuousMultilinearMap.opDiagNorm`. -/
 theorem opDiagNorm_add_le (B₁ B₂ : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     opDiagNorm (B₁ + B₂) ≤ opDiagNorm B₁ + opDiagNorm B₂ := by
@@ -291,6 +298,7 @@ theorem opDiagNorm_add_le (B₁ B₂ : _root_.ContinuousMultilinearMap ℝ (fun 
   rw [add_mul]
   exact norm_add_le_of_le (norm_diag_le_opDiagNorm_mul_pow B₁ x)
     (norm_diag_le_opDiagNorm_mul_pow B₂ x)
+
 /-- Positive homogeneity of `PaperLib.ContinuousMultilinearMap.opDiagNorm`. -/
 theorem opDiagNorm_smul (c : ℝ) (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     opDiagNorm (c • B) = ‖c‖ * opDiagNorm B := by
@@ -310,13 +318,16 @@ theorem opDiagNorm_smul (c : ℝ) (B : _root_.ContinuousMultilinearMap ℝ (fun 
               (norm_diag_le_opDiagNorm_mul_pow (c • B) x) (norm_nonneg c⁻¹)
         _ = opDiagNorm (c • B) := by
             rw [← mul_assoc, norm_inv, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hc), one_mul]
+
 /-- Negation invariance of `PaperLib.ContinuousMultilinearMap.opDiagNorm`. -/
 @[simp] theorem opDiagNorm_neg (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     opDiagNorm (-B) = opDiagNorm B := by simpa using opDiagNorm_smul (-1 : ℝ) B
+
 /-- Subadditivity of `opDiagNorm` on differences. -/
 theorem opDiagNorm_sub_le (B₁ B₂ : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     opDiagNorm (B₁ - B₂) ≤ opDiagNorm B₁ + opDiagNorm B₂ := by
   simpa [sub_eq_add_neg] using opDiagNorm_add_le B₁ (-B₂)
+
 /-- Reverse triangle inequality for `PaperLib.ContinuousMultilinearMap.opDiagNorm`. -/
 theorem abs_opDiagNorm_sub_opDiagNorm_le
     (B₁ B₂ : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
@@ -325,6 +336,7 @@ theorem abs_opDiagNorm_sub_opDiagNorm_le
   · have h := opDiagNorm_add_le (B₁ - B₂) B₂; rw [sub_add_cancel] at h; linarith
   · have h := opDiagNorm_add_le (B₂ - B₁) B₁
     rw [sub_add_cancel, ← neg_sub B₁ B₂, opDiagNorm_neg] at h; linarith
+
 /-- The diagonal map `x ↦ B (x, …, x)` of a continuous multilinear map is continuous. -/
 theorem continuous_diag (B : _root_.ContinuousMultilinearMap ℝ (fun _ : Fin m ↦ E) F) :
     Continuous fun x : E ↦ B (fun _ ↦ x) := B.cont.comp (continuous_pi fun _ ↦ continuous_id)
@@ -411,35 +423,44 @@ variable {d m n : ℕ} {R : Type*}
 /-- A `(1, m)`-tensor `B` is covariantly symmetric if each slice `B i` is a symmetric
 `CubicTensor`. -/
 def IsCovSymmetric (B : Tensor1M d m n R) : Prop := ∀ i : Fin d, (B i).IsSymmetric
+
 /-- Definitional formula for `Tensor1M.IsCovSymmetric`. -/
 theorem isCovSymmetric_def (B : Tensor1M d m n R) :
     B.IsCovSymmetric = ∀ i : Fin d, (B i).IsSymmetric := by rfl
+
 /-- Characterization of `Tensor1M.IsCovSymmetric`. -/
 @[grind =] theorem isCovSymmetric_iff (B : Tensor1M d m n R) :
     B.IsCovSymmetric ↔ ∀ i : Fin d, (B i).IsSymmetric := Iff.rfl
+
 /-- Entrywise permutation characterization of `Tensor1M.IsCovSymmetric`. -/
 theorem isCovSymmetric_iff_perm (B : Tensor1M d m n R) :
     B.IsCovSymmetric ↔
       ∀ (i : Fin d) (π : Equiv.Perm (Fin m)) (idx : Fin m → Fin n), B i (idx ∘ π) = B i idx := by
   rw [isCovSymmetric_iff]; simp [_root_.CubicTensor.isSymmetric_iff]
+
 /-- The zero `(1, m)`-tensor is covariantly symmetric. -/
 theorem isCovSymmetric_zero [Zero R] : (0 : Tensor1M d m n R).IsCovSymmetric :=
   fun _ ↦ _root_.CubicTensor.isSymmetric_zero
+
 /-- The sum of two covariantly symmetric `(1, m)`-tensors is covariantly symmetric. -/
 theorem isCovSymmetric_add [Add R] {B C : Tensor1M d m n R}
     (hB : B.IsCovSymmetric) (hC : C.IsCovSymmetric) : (B + C).IsCovSymmetric :=
   fun i ↦ _root_.CubicTensor.isSymmetric_add (hB i) (hC i)
+
 /-- Scalar multiples of covariantly symmetric `(1, m)`-tensors are covariantly symmetric. -/
 theorem isCovSymmetric_smul {S : Type*} [SMul S R] (c : S) {B : Tensor1M d m n R}
     (hB : B.IsCovSymmetric) : (c • B).IsCovSymmetric :=
   fun i ↦ CubicTensor.isSymmetric_smul c (hB i)
+
 /-- The negation of a covariantly symmetric `(1, m)`-tensor is covariantly symmetric. -/
 theorem isCovSymmetric_neg [Neg R] {B : Tensor1M d m n R}
     (hB : B.IsCovSymmetric) : (-B).IsCovSymmetric := fun i ↦ CubicTensor.isSymmetric_neg (hB i)
+
 /-- The difference of two covariantly symmetric `(1, m)`-tensors is covariantly symmetric. -/
 theorem isCovSymmetric_sub [Sub R] {B C : Tensor1M d m n R}
     (hB : B.IsCovSymmetric) (hC : C.IsCovSymmetric) : (B - C).IsCovSymmetric :=
   fun i ↦ CubicTensor.isSymmetric_sub (hB i) (hC i)
+
 /-- Finite sums of covariantly symmetric `(1, m)`-tensors are covariantly symmetric. -/
 theorem isCovSymmetric_sum [AddCommMonoid R] {ι : Type*} (s : Finset ι)
     (f : ι → Tensor1M d m n R) (hf : ∀ a ∈ s, (f a).IsCovSymmetric) :
@@ -461,31 +482,40 @@ variable {d m n : ℕ} {R : Type*}
 /-- Vector contraction `B x^m : Fin d → R` with `i`-th entry `(B i).homogForm x`. -/
 def contractVec [CommSemiring R] (B : Tensor1M d m n R) (x : Fin n → R) : Fin d → R :=
   fun i ↦ (B i).homogForm x
+
 /-- Definitional formula for `Tensor1M.contractVec`. -/
 theorem contractVec_def [CommSemiring R] (B : Tensor1M d m n R) (x : Fin n → R) :
     B.contractVec x = fun i ↦ (B i).homogForm x := by rfl
+
 /-- Entrywise formula for `Tensor1M.contractVec`. -/
 @[simp, grind =] theorem contractVec_apply [CommSemiring R] (B : Tensor1M d m n R)
     (x : Fin n → R) (i : Fin d) : B.contractVec x i = (B i).homogForm x := by rfl
+
 /-- Vector contraction of the zero `(1, m)`-tensor is zero. -/
 @[simp, grind =] theorem contractVec_zero_left [CommSemiring R] (x : Fin n → R) :
     (0 : Tensor1M d m n R).contractVec x = 0 := by funext i; simp
+
 /-- Vector contraction is additive in `B`. -/
 @[simp] theorem contractVec_add [CommSemiring R] (B C : Tensor1M d m n R) (x : Fin n → R) :
     (B + C).contractVec x = B.contractVec x + C.contractVec x := by funext i; simp
+
 /-- Vector contraction is homogeneous in `B`. -/
 @[simp] theorem contractVec_smul_left [CommSemiring R] (c : R) (B : Tensor1M d m n R)
     (x : Fin n → R) : (c • B).contractVec x = c • B.contractVec x := by funext i; simp
+
 /-- Vector contraction respects negation in `B`. -/
 @[simp] theorem contractVec_neg [CommRing R] (B : Tensor1M d m n R) (x : Fin n → R) :
     (-B).contractVec x = -B.contractVec x := by funext i; simp
+
 /-- Vector contraction respects subtraction in `B`. -/
 @[simp] theorem contractVec_sub [CommRing R] (B C : Tensor1M d m n R) (x : Fin n → R) :
     (B - C).contractVec x = B.contractVec x - C.contractVec x := by funext i; simp
+
 /-- Scaling homogeneity in the vector argument: `B.contractVec (t • x) = t^m • B.contractVec x`. -/
 theorem contractVec_smul_right [CommSemiring R] (B : Tensor1M d m n R) (t : R) (x : Fin n → R) :
     B.contractVec (t • x) = t ^ m • B.contractVec x := by
   funext i; simp [CubicTensor.homogForm_smul]
+
 /-- When `0 < m`, `B.contractVec 0 = 0`. -/
 theorem contractVec_zero_right [CommSemiring R] (hm : 0 < m) (B : Tensor1M d m n R) :
     B.contractVec 0 = 0 := by funext i; simp [CubicTensor.homogForm_zero hm]
@@ -494,12 +524,15 @@ theorem contractVec_zero_right [CommSemiring R] (hm : 0 < m) (B : Tensor1M d m n
 `(B i).vecContract x`. -/
 def contractMat [CommSemiring R] (B : Tensor1M d m n R) (x : Fin n → R) :
     Matrix (Fin d) (Fin n) R := Matrix.of fun i ↦ (B i).vecContract x
+
 /-- Definitional formula for `Tensor1M.contractMat`. -/
 theorem contractMat_def [CommSemiring R] (B : Tensor1M d m n R) (x : Fin n → R) :
     B.contractMat x = Matrix.of fun i ↦ (B i).vecContract x := by rfl
+
 /-- Entrywise formula for `Tensor1M.contractMat`. -/
 @[simp, grind =] theorem contractMat_apply [CommSemiring R] (B : Tensor1M d m n R)
     (x : Fin n → R) (i : Fin d) (j : Fin n) : B.contractMat x i j = (B i).vecContract x j := by rfl
+
 /-- Contraction chain for `Tensor1M`: `B.contractMat x *ᵥ x = B.contractVec x` when `0 < m`. -/
 theorem contractMat_mulVec [CommSemiring R] (hm : 0 < m) (B : Tensor1M d m n R)
     (x : Fin n → R) : B.contractMat x *ᵥ x = B.contractVec x := by
@@ -507,56 +540,69 @@ theorem contractMat_mulVec [CommSemiring R] (hm : 0 < m) (B : Tensor1M d m n R)
   rw [Matrix.mulVec, dotProduct, contractVec_apply, ← CubicTensor.dotProduct_vecContract hm,
     dotProduct_comm, dotProduct]
   rfl
+
 /-- Matrix contraction of the zero `(1, m)`-tensor is zero. -/
 @[simp, grind =] theorem contractMat_zero_left [CommSemiring R] (x : Fin n → R) :
     (0 : Tensor1M d m n R).contractMat x = 0 := by ext i j; simp
+
 /-- Matrix contraction is additive in `B`. -/
 @[simp] theorem contractMat_add [CommSemiring R] (B C : Tensor1M d m n R) (x : Fin n → R) :
     (B + C).contractMat x = B.contractMat x + C.contractMat x := by
   ext i j; rw [contractMat_apply, Pi.add_apply, CubicTensor.vecContract_add]; rfl
+
 /-- Matrix contraction is homogeneous in `B`. -/
 @[simp] theorem contractMat_smul_left [CommSemiring R] (c : R) (B : Tensor1M d m n R)
     (x : Fin n → R) : (c • B).contractMat x = c • B.contractMat x := by
   ext i j; rw [contractMat_apply, Pi.smul_apply, CubicTensor.vecContract_smul_left]; rfl
+
 /-- Matrix contraction respects negation in `B`. -/
 @[simp] theorem contractMat_neg [CommRing R] (B : Tensor1M d m n R) (x : Fin n → R) :
     (-B).contractMat x = -B.contractMat x := by
   ext i j; rw [contractMat_apply, Pi.neg_apply, CubicTensor.vecContract_neg]; rfl
+
 /-- Matrix contraction respects subtraction in `B`. -/
 @[simp] theorem contractMat_sub [CommRing R] (B C : Tensor1M d m n R) (x : Fin n → R) :
     (B - C).contractMat x = B.contractMat x - C.contractMat x := by
   ext i j; rw [contractMat_apply, Pi.sub_apply, CubicTensor.vecContract_sub]; rfl
+
 /-- Scaling homogeneity in the vector argument:
 `B.contractMat (t • x) = t^(m - 1) • B.contractMat x`. -/
 theorem contractMat_smul_right [CommSemiring R] (B : Tensor1M d m n R) (t : R) (x : Fin n → R) :
     B.contractMat (t • x) = t ^ (m - 1) • B.contractMat x := by
   ext i j; rw [contractMat_apply, CubicTensor.vecContract_smul]; rfl
+
 /-- When `2 ≤ m`, `B.contractMat 0 = 0`. -/
 theorem contractMat_zero_right [CommSemiring R] (hm : 2 ≤ m) (B : Tensor1M d m n R) :
     B.contractMat 0 = 0 := by ext i j; rw [contractMat_apply, CubicTensor.vecContract_zero hm]; rfl
 
 /-- View the `i`-th slice of a `(1, 2)`-tensor `B : Tensor1M d 2 n R` as an `n × n` matrix. -/
 def sliceMatrix (B : Tensor1M d 2 n R) (i : Fin d) : Matrix (Fin n) (Fin n) R := (B i).toMatrix
+
 /-- Definitional formula for `Tensor1M.sliceMatrix`. -/
 theorem sliceMatrix_def (B : Tensor1M d 2 n R) (i : Fin d) :
     B.sliceMatrix i = (B i).toMatrix := by rfl
+
 /-- Entrywise formula for `Tensor1M.sliceMatrix`. -/
 @[simp, grind =] theorem sliceMatrix_apply (B : Tensor1M d 2 n R) (i : Fin d) (j k : Fin n) :
     B.sliceMatrix i j k = B i ![j, k] := by rfl
+
 /-- For order `m = 2`, the `(i, j)`-entry of `B.contractMat x` is `(B.sliceMatrix i *ᵥ x) j`. -/
 theorem contractMat_two_apply [CommSemiring R] (B : Tensor1M d 2 n R) (x : Fin n → R)
     (i : Fin d) (j : Fin n) : B.contractMat x i j = (B.sliceMatrix i *ᵥ x) j := by
   rw [contractMat_apply, CubicTensor.vecContract_two_eq_mulVec, sliceMatrix_def]
+
 /-- For order `m = 2`, the `i`-th row of `B.contractMat x` is `B.sliceMatrix i *ᵥ x`. -/
 theorem contractMat_two_row [CommSemiring R] (B : Tensor1M d 2 n R) (x : Fin n → R)
     (i : Fin d) : B.contractMat x i = B.sliceMatrix i *ᵥ x := by
   ext j; exact B.contractMat_two_apply x i j
+
 /-- For order `m = 2`, the `i`-th entry of `B.contractVec x` is the quadratic form
 `x ⬝ᵥ (B.sliceMatrix i *ᵥ x)`. -/
 theorem contractVec_two_apply [CommSemiring R] (B : Tensor1M d 2 n R) (x : Fin n → R)
     (i : Fin d) : B.contractVec x i = x ⬝ᵥ (B.sliceMatrix i *ᵥ x) := by
   rw [contractVec_apply, ← CubicTensor.dotProduct_vecContract zero_lt_two,
     CubicTensor.vecContract_two_eq_mulVec, sliceMatrix_def]
+
 /-- A `(1, 2)`-tensor is covariantly symmetric if and only if each slice matrix `B.sliceMatrix i`
 is symmetric. -/
 theorem isCovSymmetric_two_iff (B : Tensor1M d 2 n R) :
@@ -569,28 +615,34 @@ theorem isCovSymmetric_two_iff (B : Tensor1M d 2 n R) :
 `m` covariant modes of each slice `B i`. -/
 def allModeCovProd [CommSemiring R] (B : Tensor1M d m n R)
     (M : Matrix (Fin n) (Fin n) R) : Tensor1M d m n R := fun i ↦ (B i).allModeMatrixProd M
+
 /-- Definitional formula for `Tensor1M.allModeCovProd`. -/
 theorem allModeCovProd_def [CommSemiring R] (B : Tensor1M d m n R)
     (M : Matrix (Fin n) (Fin n) R) :
     B.allModeCovProd M = fun i ↦ (B i).allModeMatrixProd M := by rfl
+
 /-- Slice-level formula for `Tensor1M.allModeCovProd`. -/
 theorem allModeCovProd_slice [CommSemiring R] (B : Tensor1M d m n R)
     (M : Matrix (Fin n) (Fin n) R) (i : Fin d) :
     B.allModeCovProd M i = (B i).allModeMatrixProd M := by rfl
+
 /-- Entrywise formula for `Tensor1M.allModeCovProd`. -/
 @[simp, grind =] theorem allModeCovProd_apply [CommSemiring R] (B : Tensor1M d m n R)
     (M : Matrix (Fin n) (Fin n) R) (i : Fin d) (idx : Fin m → Fin n) :
     B.allModeCovProd M i idx =
       ∑ jdx : Fin m → Fin n, B i jdx * ∏ k : Fin m, M (idx k) (jdx k) :=
   CubicTensor.allModeMatrixProd_apply (B i) M idx
+
 /-- Covariant-mode product with the identity matrix fixes `B`. -/
 @[simp, grind =] theorem allModeCovProd_one [CommSemiring R] (B : Tensor1M d m n R) :
     B.allModeCovProd 1 = B := by funext i; exact CubicTensor.allModeMatrixProd_one (B i)
+
 /-- Associativity of `allModeCovProd` under matrix multiplication. -/
 theorem allModeCovProd_allModeCovProd [CommSemiring R] (B : Tensor1M d m n R)
     (M N : Matrix (Fin n) (Fin n) R) :
     (B.allModeCovProd M).allModeCovProd N = B.allModeCovProd (N * M) := by
   funext i; exact CubicTensor.allModeMatrixProd_allModeMatrixProd (B i) M N
+
 /-- Contraction compatibility for `allModeCovProd`:
 `(B.allModeCovProd M).contractVec x = B.contractVec (Mᵀ *ᵥ x)`. -/
 theorem contractVec_allModeCovProd [CommSemiring R] (B : Tensor1M d m n R)
@@ -599,6 +651,7 @@ theorem contractVec_allModeCovProd [CommSemiring R] (B : Tensor1M d m n R)
   funext i
   rw [contractVec_apply, allModeCovProd_slice, CubicTensor.homogForm_allModeMatrixProd,
     contractVec_apply]
+
 /-- Matrix-contraction compatibility for `allModeCovProd` when `0 < m`:
 `(B.allModeCovProd M).contractMat x = B.contractMat (Mᵀ *ᵥ x) * Mᵀ`. -/
 theorem contractMat_allModeCovProd [CommSemiring R] (hm : 0 < m) (B : Tensor1M d m n R)
@@ -609,6 +662,7 @@ theorem contractMat_allModeCovProd [CommSemiring R] (hm : 0 < m) (B : Tensor1M d
     Matrix.mulVec, dotProduct, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Matrix.transpose_apply, contractMat_apply, mul_comm]
+
 /-- `allModeCovProd` preserves covariant symmetry. -/
 theorem IsCovSymmetric.allModeCovProd [CommSemiring R] {B : Tensor1M d m n R}
     (hB : B.IsCovSymmetric) (M : Matrix (Fin n) (Fin n) R) :
@@ -618,17 +672,21 @@ theorem IsCovSymmetric.allModeCovProd [CommSemiring R] {B : Tensor1M d m n R}
 def postMulMatrix [CommSemiring R] {d' : ℕ} (B : Tensor1M d m n R)
     (M : Matrix (Fin d') (Fin d) R) : Tensor1M d' m n R :=
   fun i idx ↦ ∑ l : Fin d, M i l * B l idx
+
 /-- Definitional formula for `Tensor1M.postMulMatrix`. -/
 theorem postMulMatrix_def [CommSemiring R] {d' : ℕ} (B : Tensor1M d m n R)
     (M : Matrix (Fin d') (Fin d) R) :
     B.postMulMatrix M = fun i idx ↦ ∑ l : Fin d, M i l * B l idx := by rfl
+
 /-- Entrywise formula for `Tensor1M.postMulMatrix`. -/
 @[simp, grind =] theorem postMulMatrix_apply [CommSemiring R] {d' : ℕ} (B : Tensor1M d m n R)
     (M : Matrix (Fin d') (Fin d) R) (i : Fin d') (idx : Fin m → Fin n) :
     B.postMulMatrix M i idx = ∑ l : Fin d, M i l * B l idx := by rfl
+
 /-- Contravariant multiplication by the identity matrix fixes `B`. -/
 @[simp, grind =] theorem postMulMatrix_one [CommSemiring R] (B : Tensor1M d m n R) :
     B.postMulMatrix (1 : Matrix (Fin d) (Fin d) R) = B := by ext i idx; simp [Matrix.one_apply]
+
 /-- Associativity of `postMulMatrix` under matrix multiplication. -/
 theorem postMulMatrix_postMulMatrix [CommSemiring R] {d' d'' : ℕ} (B : Tensor1M d m n R)
     (M : Matrix (Fin d') (Fin d) R) (N : Matrix (Fin d'') (Fin d') R) :
@@ -637,6 +695,7 @@ theorem postMulMatrix_postMulMatrix [CommSemiring R] {d' d'' : ℕ} (B : Tensor1
   simp only [postMulMatrix_apply, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun k _ ↦ (mul_assoc _ _ _).symm
+
 /-- Contraction compatibility for `postMulMatrix`:
 `(B.postMulMatrix M).contractVec x = M *ᵥ B.contractVec x`. -/
 theorem contractVec_postMulMatrix [CommSemiring R] {d' : ℕ} (B : Tensor1M d m n R)
@@ -647,6 +706,7 @@ theorem contractVec_postMulMatrix [CommSemiring R] {d' : ℕ} (B : Tensor1M d m 
     Matrix.mulVec, dotProduct, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun idx _ ↦ mul_assoc _ _ _
+
 /-- Matrix-contraction compatibility for `postMulMatrix`:
 `(B.postMulMatrix M).contractMat x = M * B.contractMat x`. -/
 theorem contractMat_postMulMatrix [CommSemiring R] {d' : ℕ} (B : Tensor1M d m n R)
@@ -665,6 +725,7 @@ theorem contractMat_postMulMatrix [CommSemiring R] {d' : ℕ} (B : Tensor1M d m 
     simp_rw [hterm]; rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun l _ ↦ (Finset.mul_sum _ _ _).symm
   · simp [contractMat_apply, CubicTensor.vecContract_apply, Matrix.mul_apply, hm]
+
 /-- `postMulMatrix` preserves covariant symmetry. -/
 theorem IsCovSymmetric.postMulMatrix [CommSemiring R] {d' : ℕ} {B : Tensor1M d m n R}
     (hB : B.IsCovSymmetric) (M : Matrix (Fin d') (Fin d) R) :
@@ -673,6 +734,7 @@ theorem IsCovSymmetric.postMulMatrix [CommSemiring R] {d' : ℕ} {B : Tensor1M d
   simp only [postMulMatrix_apply]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [(CubicTensor.isSymmetric_iff (B l)).mp (hB l) π idx]
+
 /-- Covariant and contravariant matrix products commute:
 `(B.allModeCovProd M₁).postMulMatrix M₂ = (B.postMulMatrix M₂).allModeCovProd M₁`. -/
 theorem postMulMatrix_allModeCovProd [CommSemiring R] {d' : ℕ} (B : Tensor1M d m n R)
@@ -700,14 +762,17 @@ def toMultilinearMap {d m n : ℕ} {R : Type*} [CommSemiring R] (B : Tensor1M d 
   map_update_smul' := @fun inst u k c x ↦ by
     obtain rfl : inst = instDecidableEqFin m := Subsingleton.elim _ _
     funext i; exact (PaperLib.CubicTensor.toMultilinearMap (B i)).map_update_smul u k c x
+
 /-- Entrywise coordinate expansion of `Tensor1M.toMultilinearMap`. -/
 @[simp, grind =] theorem toMultilinearMap_apply {d m n : ℕ} {R : Type*} [CommSemiring R]
     (B : Tensor1M d m n R) (u : Fin m → Fin n → R) (i : Fin d) :
     B.toMultilinearMap u i = ∑ idx : Fin m → Fin n, B i idx * ∏ k : Fin m, u k (idx k) := by rfl
+
 /-- Evaluating `B.toMultilinearMap` on `fun _ ↦ x` yields `B.contractVec x`. -/
 theorem toMultilinearMap_diag {d m n : ℕ} {R : Type*} [CommSemiring R]
     (B : Tensor1M d m n R) (x : Fin n → R) :
     B.toMultilinearMap (fun _ ↦ x) = B.contractVec x := by rfl
+
 /-- A covariantly symmetric `(1, m)`-tensor over a characteristic-zero field vanishes identically
 whenever `B.contractVec x = 0` for all `x`. -/
 theorem IsCovSymmetric.eq_zero_of_forall_contractVec_eq_zero {d m n : ℕ} {R : Type*}
@@ -740,22 +805,26 @@ noncomputable def toContinuousMultilinearMap (B : Tensor1M d m n ℝ)
       eAC (fun i ↦ ∑ idx : Fin m → Fin n, B i idx * ∏ k : Fin m, eBC.symm (u k) (idx k))
     fun_prop
   { ml with cont := hcont }
+
 /-- Entrywise evaluation formula for `Tensor1M.toContinuousMultilinearMap`. -/
 @[simp, grind =] theorem toContinuousMultilinearMap_apply (B : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) (u : Fin m → EB) :
     B.toContinuousMultilinearMap eA eB u =
       eA (fun i ↦ ∑ idx : Fin m → Fin n, B i idx * ∏ k : Fin m, eB.symm (u k) (idx k)) := by rfl
+
 /-- Diagonal evaluation bridge: `(B.toContinuousMultilinearMap eA eB) (fun _ ↦ x)` equals
 `eA (B.contractVec (eB.symm x))`. -/
 theorem toContinuousMultilinearMap_diag (B : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) (x : EB) :
     B.toContinuousMultilinearMap eA eB (fun _ ↦ x) = eA (B.contractVec (eB.symm x)) := by rfl
+
 /-- Diagonal evaluation bridge at `eB x`: `(B.toContinuousMultilinearMap eA eB) (fun _ ↦ eB x)`
 equals `eA (B.contractVec x)`. -/
 theorem toContinuousMultilinearMap_diag_apply (B : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) (x : Fin n → ℝ) :
     B.toContinuousMultilinearMap eA eB (fun _ ↦ eB x) = eA (B.contractVec x) := by
   rw [toContinuousMultilinearMap_diag, LinearEquiv.symm_apply_apply]
+
 /-- `toContinuousMultilinearMap` maps `0` to `0`. -/
 @[simp] theorem toContinuousMultilinearMap_zero
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
@@ -764,6 +833,7 @@ theorem toContinuousMultilinearMap_diag_apply (B : Tensor1M d m n ℝ)
   simp only [toContinuousMultilinearMap_apply, Pi.zero_apply, zero_mul, Finset.sum_const_zero,
     zero_apply]
   exact map_zero eA
+
 /-- `toContinuousMultilinearMap` is additive in `B`. -/
 @[simp] theorem toContinuousMultilinearMap_add (B C : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
@@ -773,6 +843,7 @@ theorem toContinuousMultilinearMap_diag_apply (B : Tensor1M d m n ℝ)
   simp only [toContinuousMultilinearMap_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib,
     _root_.add_apply]
   rw [← map_add]; rfl
+
 /-- `toContinuousMultilinearMap` is homogeneous in `B`. -/
 @[simp] theorem toContinuousMultilinearMap_smul (c : ℝ) (B : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
@@ -781,11 +852,13 @@ theorem toContinuousMultilinearMap_diag_apply (B : Tensor1M d m n ℝ)
   simp only [toContinuousMultilinearMap_apply, Pi.smul_apply, smul_eq_mul, mul_assoc,
     ← Finset.mul_sum, _root_.smul_apply]
   rw [← map_smul]; rfl
+
 /-- `toContinuousMultilinearMap` respects negation in `B`. -/
 @[simp] theorem toContinuousMultilinearMap_neg (B : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     (-B).toContinuousMultilinearMap eA eB = -B.toContinuousMultilinearMap eA eB := by
   simpa using toContinuousMultilinearMap_smul (-1 : ℝ) B eA eB
+
 /-- `toContinuousMultilinearMap` respects subtraction in `B`. -/
 @[simp] theorem toContinuousMultilinearMap_sub (B C : Tensor1M d m n ℝ)
     (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
@@ -793,6 +866,7 @@ theorem toContinuousMultilinearMap_diag_apply (B : Tensor1M d m n ℝ)
       B.toContinuousMultilinearMap eA eB - C.toContinuousMultilinearMap eA eB := by
   rw [sub_eq_add_neg, toContinuousMultilinearMap_add, toContinuousMultilinearMap_neg,
     ← sub_eq_add_neg]
+
 /-- Covariant symmetry of `B` transfers to permutation invariance of
 `B.toContinuousMultilinearMap eA eB`. -/
 theorem IsCovSymmetric.toContinuousMultilinearMap_perm {B : Tensor1M d m n ℝ}
@@ -803,6 +877,7 @@ theorem IsCovSymmetric.toContinuousMultilinearMap_perm {B : Tensor1M d m n ℝ}
   congr 1; funext i
   exact PaperLib.CubicTensor.IsSymmetric.toMultilinearMap_comp_perm (hB i) π
     (fun k ↦ eB.symm (u k))
+
 /-- Diagonal evaluation of `(B.allModeCovProd M).toContinuousMultilinearMap eA eB` at `eB x`. -/
 theorem toContinuousMultilinearMap_allModeCovProd_diag (B : Tensor1M d m n ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -810,6 +885,7 @@ theorem toContinuousMultilinearMap_allModeCovProd_diag (B : Tensor1M d m n ℝ)
     (B.allModeCovProd M).toContinuousMultilinearMap eA eB (fun _ ↦ eB x) =
       eA (B.contractVec (Mᵀ *ᵥ x)) := by
   rw [toContinuousMultilinearMap_diag_apply, contractVec_allModeCovProd]
+
 /-- Evaluation of `(B.postMulMatrix N).toContinuousMultilinearMap eA' eB` via `N *ᵥ ·`. -/
 theorem toContinuousMultilinearMap_postMulMatrix {d' : ℕ} {EA' : Type*}
     [NormedAddCommGroup EA'] [NormedSpace ℝ EA'] (B : Tensor1M d m n ℝ)
@@ -829,11 +905,13 @@ equivalences `eA : (Fin d → ℝ) ≃ₗ[ℝ] EA` and `eB : (Fin n → ℝ) ≃
 noncomputable def inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (B : Tensor1M d m n ℝ) : ℝ :=
   PaperLib.ContinuousMultilinearMap.opDiagNorm (B.toContinuousMultilinearMap eA eB)
+
 /-- Definitional formula for `Tensor1M.inducedNorm`. -/
 theorem inducedNorm_def (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (B : Tensor1M d m n ℝ) :
     inducedNorm eA eB B =
       PaperLib.ContinuousMultilinearMap.opDiagNorm (B.toContinuousMultilinearMap eA eB) := by rfl
+
 /-- Evaluation bound: `‖eA (B.contractVec x)‖ ≤ inducedNorm eA eB B * ‖eB x‖ ^ m`. -/
 theorem norm_contractVec_le_inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
     (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) (B : Tensor1M d m n ℝ) (x : Fin n → ℝ) :
@@ -841,6 +919,7 @@ theorem norm_contractVec_le_inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
   rw [inducedNorm_def, ← toContinuousMultilinearMap_diag_apply B eA eB x]
   exact PaperLib.ContinuousMultilinearMap.norm_diag_le_opDiagNorm_mul_pow
     (B.toContinuousMultilinearMap eA eB) (eB x)
+
 /-- Unit-ball evaluation bound: if `‖eB x‖ ≤ 1`, then
 `‖eA (B.contractVec x)‖ ≤ inducedNorm eA eB B`. -/
 theorem norm_contractVec_le_inducedNorm_of_norm_le_one (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -867,6 +946,7 @@ theorem inducedNorm_eq_sSup (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n �
     inducedNorm eA eB B = sSup { ‖eA (B.contractVec x)‖ | (x : Fin n → ℝ) (_ : ‖eB x‖ ≤ 1) } := by
   rw [inducedNorm_def, PaperLib.ContinuousMultilinearMap.opDiagNorm_def,
     image_diag_pred_eq_coord eA eB B (· ≤ 1)]
+
 /-- Coordinate unit-sphere supremum formula for `Tensor1M.inducedNorm` when `0 < m` and
 `0 < n`. -/
 theorem inducedNorm_eq_sSup_sphere (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -877,11 +957,13 @@ theorem inducedNorm_eq_sSup_sphere (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
     PaperLib.ContinuousMultilinearMap.opDiagNorm_eq_sSup_sphere
       (B.toContinuousMultilinearMap eA eB) hm,
     image_diag_pred_eq_coord eA eB B (· = 1)]
+
 /-- `Tensor1M.inducedNorm` is always nonnegative. -/
 theorem inducedNorm_nonneg (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (B : Tensor1M d m n ℝ) :
     0 ≤ inducedNorm eA eB B :=
   PaperLib.ContinuousMultilinearMap.opDiagNorm_nonneg (B.toContinuousMultilinearMap eA eB)
+
 /-- Upper bound on `inducedNorm` from a uniform bound on `{x | ‖eB x‖ ≤ 1}`. -/
 theorem inducedNorm_le_of_unit_bound (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
     (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) (B : Tensor1M d m n ℝ) {C : ℝ}
@@ -890,6 +972,7 @@ theorem inducedNorm_le_of_unit_bound (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
   refine PaperLib.ContinuousMultilinearMap.opDiagNorm_le_of_unit_bound
     (B.toContinuousMultilinearMap eA eB) fun y hy ↦ ?_
   rw [toContinuousMultilinearMap_diag]; exact hB (eB.symm y) (by simpa using hy)
+
 /-- Upper bound on `inducedNorm` from a homogeneous bound
 `‖eA (B.contractVec x)‖ ≤ C * ‖eB x‖ ^ m`. -/
 theorem inducedNorm_le_of_bound (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -899,37 +982,44 @@ theorem inducedNorm_le_of_bound (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
   refine PaperLib.ContinuousMultilinearMap.opDiagNorm_le_of_bound
     (B.toContinuousMultilinearMap eA eB) hC fun y ↦ ?_
   rw [toContinuousMultilinearMap_diag]; simpa using hB (eB.symm y)
+
 /-- The induced norm of the zero tensor is zero. -/
 @[simp] theorem inducedNorm_zero (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     inducedNorm eA eB (0 : Tensor1M d m n ℝ) = 0 := by simp [inducedNorm_def]
+
 /-- Triangle inequality for `Tensor1M.inducedNorm`. -/
 theorem inducedNorm_add_le (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (B C : Tensor1M d m n ℝ) :
     inducedNorm eA eB (B + C) ≤ inducedNorm eA eB B + inducedNorm eA eB C := by
   rw [inducedNorm_def, toContinuousMultilinearMap_add]
   exact PaperLib.ContinuousMultilinearMap.opDiagNorm_add_le _ _
+
 /-- Positive homogeneity of `Tensor1M.inducedNorm` under scalar multiplication. -/
 theorem inducedNorm_smul (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (c : ℝ) (B : Tensor1M d m n ℝ) :
     inducedNorm eA eB (c • B) = ‖c‖ * inducedNorm eA eB B := by
   rw [inducedNorm_def, toContinuousMultilinearMap_smul]
   exact PaperLib.ContinuousMultilinearMap.opDiagNorm_smul c _
+
 /-- Negation invariance of `Tensor1M.inducedNorm`. -/
 @[simp] theorem inducedNorm_neg (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (B : Tensor1M d m n ℝ) :
     inducedNorm eA eB (-B) = inducedNorm eA eB B := by simp [inducedNorm_def]
+
 /-- Subadditivity of `Tensor1M.inducedNorm` on differences. -/
 theorem inducedNorm_sub_le (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     (B C : Tensor1M d m n ℝ) :
     inducedNorm eA eB (B - C) ≤ inducedNorm eA eB B + inducedNorm eA eB C := by
   rw [inducedNorm_def, toContinuousMultilinearMap_sub]
   exact PaperLib.ContinuousMultilinearMap.opDiagNorm_sub_le _ _
+
 /-- Reverse triangle inequality for `Tensor1M.inducedNorm`. -/
 theorem abs_inducedNorm_sub_inducedNorm_le (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
     (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) (B C : Tensor1M d m n ℝ) :
     |inducedNorm eA eB B - inducedNorm eA eB C| ≤ inducedNorm eA eB (B - C) := by
   rw [inducedNorm_def, inducedNorm_def, inducedNorm_def, toContinuousMultilinearMap_sub]
   exact PaperLib.ContinuousMultilinearMap.abs_opDiagNorm_sub_opDiagNorm_le _ _
+
 /-- Sphere attainment in `EB`: when `0 < m` and `0 < n`, there exists `y : EB` with `‖y‖ = 1`
 attaining `‖(B.toContinuousMultilinearMap eA eB) (fun _ ↦ y)‖ = inducedNorm eA eB B`. -/
 theorem exists_norm_eq_one_inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -940,6 +1030,7 @@ theorem exists_norm_eq_one_inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
   have : Nontrivial EB := nontrivial_of_equiv_fin eB hn
   exact PaperLib.ContinuousMultilinearMap.exists_norm_diag_eq_opDiagNorm
     (B.toContinuousMultilinearMap eA eB) hm
+
 /-- Coordinate sphere attainment: when `0 < m` and `0 < n`, there exists `x : Fin n → ℝ` with
 `‖eB x‖ = 1` attaining `‖eA (B.contractVec x)‖ = inducedNorm eA eB B`. -/
 theorem exists_coord_norm_eq_one_inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -947,6 +1038,7 @@ theorem exists_coord_norm_eq_one_inducedNorm (eA : (Fin d → ℝ) ≃ₗ[ℝ] E
     ∃ x : Fin n → ℝ, ‖eB x‖ = 1 ∧ ‖eA (B.contractVec x)‖ = inducedNorm eA eB B := by
   obtain ⟨y, hy1, hy⟩ := exists_norm_eq_one_inducedNorm eA eB B hm hn
   refine ⟨eB.symm y, by simpa using hy1, ?_⟩; rw [← toContinuousMultilinearMap_diag]; exact hy
+
 /-- Definiteness of `Tensor1M.inducedNorm` under covariant symmetry: for `B.IsCovSymmetric`,
 `inducedNorm eA eB B = 0` if and only if `B = 0`. -/
 theorem inducedNorm_eq_zero_iff (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
@@ -959,6 +1051,7 @@ theorem inducedNorm_eq_zero_iff (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
     fun h ↦ by subst h; exact toContinuousMultilinearMap_zero eA eB⟩
   apply eA.injective
   rw [map_zero, ← toContinuousMultilinearMap_diag_apply B eA eB x, hml, zero_apply]
+
 /-- Positivity of `Tensor1M.inducedNorm` on nonzero covariantly symmetric `(1, m)`-tensors. -/
 theorem inducedNorm_pos_iff (eA : (Fin d → ℝ) ≃ₗ[ℝ] EA)
     (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) {B : Tensor1M d m n ℝ} (hB : B.IsCovSymmetric) :
@@ -989,9 +1082,11 @@ private lemma abs_mul_add_mul_le_two {a b c d : ℝ}
 /-- Covariantly symmetric `(1, 2)`-tensor on `Fin 2` with slices `I₂` and `[[0, 1], [1, 0]]`. -/
 def symmWitness : Tensor1M 2 2 2 ℝ :=
   ![CubicTensor.identity 2 2, CubicTensor.symmNonDiagWitness]
+
 /-- Definitional formula for `Tensor1M.symmWitness`. -/
 theorem symmWitness_def :
     symmWitness = ![CubicTensor.identity 2 2, CubicTensor.symmNonDiagWitness] := by rfl
+
 /-- Slice evaluation for `Tensor1M.symmWitness`. -/
 @[simp, grind =] theorem symmWitness_apply (i : Fin 2) :
     symmWitness i = (![CubicTensor.identity 2 2, CubicTensor.symmNonDiagWitness]) i := by rfl
@@ -1000,10 +1095,12 @@ theorem symmWitness_def :
 identically, demonstrating sharpness of `IsCovSymmetric` in `inducedNorm_eq_zero_iff`. -/
 def asymWitness : Tensor1M 2 2 2 ℝ :=
   fun _ idx ↦ if idx 0 = 0 ∧ idx 1 = 1 then 1 else if idx 0 = 1 ∧ idx 1 = 0 then -1 else 0
+
 /-- Definitional formula for `Tensor1M.asymWitness`. -/
 theorem asymWitness_def :
     asymWitness = fun _ idx ↦
       if idx 0 = 0 ∧ idx 1 = 1 then 1 else if idx 0 = 1 ∧ idx 1 = 0 then -1 else 0 := by rfl
+
 /-- Entrywise formula for `Tensor1M.asymWitness`. -/
 @[simp, grind =] theorem asymWitness_apply (i : Fin 2) (idx : Fin 2 → Fin 2) :
     asymWitness i idx =
@@ -1014,11 +1111,13 @@ theorem isCovSymmetric_symmWitness : symmWitness.IsCovSymmetric := by
   rw [isCovSymmetric_iff]; intro i; fin_cases i
   · exact (CubicTensor.isDiagonal_identity 2 2).isSymmetric
   · exact CubicTensor.isSymmetric_symmNonDiagWitness
+
 /-- `asymWitness` is not covariantly symmetric. -/
 theorem not_isCovSymmetric_asymWitness : ¬ asymWitness.IsCovSymmetric := by
   intro h
   have h01 := ((isCovSymmetric_iff_perm asymWitness).mp h 0) (Equiv.swap (0 : Fin 2) 1) ![1, 0]
   norm_num [asymWitness_apply] at h01
+
 /-- `asymWitness` is nonzero. -/
 theorem asymWitness_ne_zero : asymWitness ≠ 0 := by
   intro h; have h01 := congrFun (congrFun h 0) ![0, 1]; norm_num [asymWitness_apply] at h01
@@ -1071,15 +1170,18 @@ theorem inducedNorm_refl_asymWitness :
 /-- Positive non-vacuity witness for `Tensor1M.IsCovSymmetric` on `Fin 2`. -/
 theorem exists_isCovSymmetric_two : ∃ B : Tensor1M 2 2 2 ℝ, B.IsCovSymmetric :=
   ⟨symmWitness, isCovSymmetric_symmWitness⟩
+
 /-- Negative witness for `Tensor1M.IsCovSymmetric` on `Fin 2`. -/
 theorem exists_not_isCovSymmetric_two : ∃ B : Tensor1M 2 2 2 ℝ, ¬ B.IsCovSymmetric :=
   ⟨asymWitness, not_isCovSymmetric_asymWitness⟩
+
 /-- Non-vacuity witness of a covariantly symmetric `(1, 2)`-tensor on `Fin 2` with strictly
 positive induced norm. -/
 theorem exists_pos_inducedNorm_two :
     ∃ B : Tensor1M 2 2 2 ℝ, B.IsCovSymmetric ∧
       0 < inducedNorm (LinearEquiv.refl ℝ (Fin 2 → ℝ)) (LinearEquiv.refl ℝ (Fin 2 → ℝ)) B :=
   ⟨symmWitness, isCovSymmetric_symmWitness, by rw [inducedNorm_refl_symmWitness]; norm_num⟩
+
 /-- Sharpness witness: a nonzero non-symmetric `(1, 2)`-tensor on `Fin 2` with induced norm `0`. -/
 theorem exists_not_isCovSymmetric_inducedNorm_zero_two :
     ∃ B : Tensor1M 2 2 2 ℝ, ¬ B.IsCovSymmetric ∧ B ≠ 0 ∧

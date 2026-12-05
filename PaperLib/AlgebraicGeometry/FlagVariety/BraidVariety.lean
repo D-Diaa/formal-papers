@@ -36,24 +36,31 @@ def braidGeneratorMatrix (i : Fin (n - 1)) (z : R) : Matrix (Fin n) (Fin n) R :=
   Matrix.of fun r c ↦ if r = strand i ∧ c = strand i then z else
     if r = strand i ∧ c = strandSucc i then -1 else if r = strandSucc i ∧ c = strand i then 1
     else if r = strandSucc i ∧ c = strandSucc i then 0 else if r = c then 1 else 0
+
 theorem braidGeneratorMatrix_def (i : Fin (n - 1)) (z : R) : braidGeneratorMatrix i z =
     Matrix.of fun r c ↦ if r = strand i ∧ c = strand i then z else
       if r = strand i ∧ c = strandSucc i then -1 else if r = strandSucc i ∧ c = strand i then 1
       else if r = strandSucc i ∧ c = strandSucc i then 0 else if r = c then 1 else 0 := by rfl
+
 @[simp] theorem braidGeneratorMatrix_apply_strand_strand (i : Fin (n - 1)) (z : R) :
     braidGeneratorMatrix i z (strand i) (strand i) = z := by simp [braidGeneratorMatrix]
+
 @[simp] theorem braidGeneratorMatrix_apply_strand_strandSucc (i : Fin (n - 1)) (z : R) :
     braidGeneratorMatrix i z (strand i) (strandSucc i) = -1 := by
   simp [braidGeneratorMatrix, (strand_ne_strandSucc i).symm]
+
 @[simp] theorem braidGeneratorMatrix_apply_strandSucc_strand (i : Fin (n - 1)) (z : R) :
     braidGeneratorMatrix i z (strandSucc i) (strand i) = 1 := by
   simp [braidGeneratorMatrix, (strand_ne_strandSucc i).symm]
+
 @[simp] theorem braidGeneratorMatrix_apply_strandSucc_strandSucc (i : Fin (n - 1)) (z : R) :
     braidGeneratorMatrix i z (strandSucc i) (strandSucc i) = 0 := by
   simp [braidGeneratorMatrix, (strand_ne_strandSucc i).symm]
+
 theorem braidGeneratorMatrix_apply_of_ne {i : Fin (n - 1)} (z : R) {r c : Fin n}
     (hr₁ : r ≠ strand i) (hr₂ : r ≠ strandSucc i) : braidGeneratorMatrix i z r c =
       if r = c then 1 else 0 := by simp [braidGeneratorMatrix, hr₁, hr₂]
+
 @[simp] theorem map_braidGeneratorMatrix {S : Type*} [CommRing S] (f : R →+* S) (i : Fin (n - 1))
     (z : R) : (braidGeneratorMatrix i z).map f = braidGeneratorMatrix i (f z) := by
   ext r c; simp only [Matrix.map_apply, braidGeneratorMatrix, Matrix.of_apply]; split_ifs <;> simp
@@ -86,10 +93,12 @@ def braidGeneratorGL (i : Fin (n - 1)) (z : R) : GL (Fin n) R :=
   t (strand i) (strandSucc i) (strand_ne_strandSucc i) (z - 1) *
     t (strandSucc i) (strand i) (strand_ne_strandSucc i).symm 1 *
     t (strand i) (strandSucc i) (strand_ne_strandSucc i) (-1)
+
 @[simp] theorem coe_braidGeneratorGL (i : Fin (n - 1)) (z : R) :
     (braidGeneratorGL i z : Matrix (Fin n) (Fin n) R) = braidGeneratorMatrix i z := by
   rw [braidGeneratorGL, Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_mul]
   exact (braidGeneratorMatrix_eq_transvections i z).symm
+
 @[simp] theorem map_braidGeneratorGL {S : Type*} [CommRing S] (f : R →+* S) (i : Fin (n - 1))
     (z : R) : Matrix.GeneralLinearGroup.map f (braidGeneratorGL i z) =
       braidGeneratorGL i (f z) := by
@@ -99,15 +108,19 @@ def braidGeneratorGL (i : Fin (n - 1)) (z : R) : GL (Fin n) R :=
 /-- Braid word matrix $B_\beta(z) = \prod_p B_{\beta_p}(z_p)$ over `R`. -/
 def braidWordMatrix (β : List (Fin (n - 1))) (z : Fin β.length → R) : Matrix (Fin n) (Fin n) R :=
   (List.ofFn fun p : Fin β.length ↦ braidGeneratorMatrix β[p] (z p)).prod
+
 theorem braidWordMatrix_def (β : List (Fin (n - 1))) (z : Fin β.length → R) :
     braidWordMatrix β z =
       (List.ofFn fun p : Fin β.length ↦ braidGeneratorMatrix β[p] (z p)).prod := by rfl
+
 @[simp] theorem braidWordMatrix_nil (z : Fin ([] : List (Fin (n - 1))).length → R) :
     braidWordMatrix [] z = 1 := by simp [braidWordMatrix]
+
 theorem braidWordMatrix_cons (i : Fin (n - 1)) (β : List (Fin (n - 1)))
     (z : Fin (i :: β).length → R) : braidWordMatrix (i :: β) z = braidGeneratorMatrix i
       (z ⟨0, Nat.succ_pos _⟩) * braidWordMatrix β (fun p ↦ z p.succ) := by
   simp [braidWordMatrix, List.ofFn_succ]
+
 /-- Every braid word matrix $B_\beta(z)$ has determinant $1$. -/
 @[simp] theorem det_braidWordMatrix (β : List (Fin (n - 1))) (z : Fin β.length → R) :
     (braidWordMatrix β z).det = 1 := by
@@ -117,18 +130,23 @@ theorem braidWordMatrix_cons (i : Fin (n - 1)) (β : List (Fin (n - 1)))
 /-- Braid word matrix $B_\beta(z)$ as an element of $\mathrm{GL}_n(R)$. -/
 def braidWordGL (β : List (Fin (n - 1))) (z : Fin β.length → R) : GL (Fin n) R :=
   (List.ofFn fun p : Fin β.length ↦ braidGeneratorGL β[p] (z p)).prod
+
 theorem braidWordGL_def (β : List (Fin (n - 1))) (z : Fin β.length → R) :
     braidWordGL β z = (List.ofFn fun p : Fin β.length ↦ braidGeneratorGL β[p] (z p)).prod := by rfl
+
 @[simp] theorem coe_braidWordGL (β : List (Fin (n - 1))) (z : Fin β.length → R) :
     (braidWordGL β z : Matrix (Fin n) (Fin n) R) = braidWordMatrix β z := by
   rw [braidWordGL, braidWordMatrix, ← Units.coeHom_apply, map_list_prod, List.map_ofFn]
   exact congrArg List.prod (congrArg List.ofFn (funext fun _ ↦ coe_braidGeneratorGL _ _))
+
 @[simp] theorem braidWordGL_nil (z : Fin ([] : List (Fin (n - 1))).length → R) :
     braidWordGL [] z = 1 := by simp [braidWordGL]
+
 theorem braidWordGL_cons (i : Fin (n - 1)) (β : List (Fin (n - 1)))
     (z : Fin (i :: β).length → R) : braidWordGL (i :: β) z = braidGeneratorGL i
       (z ⟨0, Nat.succ_pos _⟩) * braidWordGL β (fun p ↦ z p.succ) := by
   simp [braidWordGL, List.ofFn_succ]
+
 @[simp] theorem map_braidWordGL {S : Type*} [CommRing S] (f : R →+* S) (β : List (Fin (n - 1)))
     (z : Fin β.length → R) :
     Matrix.GeneralLinearGroup.map f (braidWordGL β z) = braidWordGL β (f ∘ z) := by
@@ -142,9 +160,11 @@ section BraidVarietyDef
 /-- Reduced word predicate for `w : Equiv.Perm (Fin n)` in `TauCeti.permCoxeterSystem n`. -/
 def IsReducedWordFor {n : ℕ} (σ : List (Fin (n - 1))) (w : Equiv.Perm (Fin n)) : Prop :=
   (permCoxeterSystem n).IsReduced σ ∧ (permCoxeterSystem n).wordProd σ = w
+
 theorem isReducedWordFor_iff {n : ℕ} (σ : List (Fin (n - 1))) (w : Equiv.Perm (Fin n)) :
     IsReducedWordFor σ w ↔
       (permCoxeterSystem n).IsReduced σ ∧ (permCoxeterSystem n).wordProd σ = w := Iff.rfl
+
 /-- Every permutation `w : Equiv.Perm (Fin n)` admits a reduced simple-transposition word. -/
 theorem exists_reducedWordFor {n : ℕ} (w : Equiv.Perm (Fin n)) :
     ∃ σ : List (Fin (n - 1)), IsReducedWordFor σ w := by
@@ -155,10 +175,12 @@ def braidVarietyMatrix (n : ℕ) {R : Type*} [CommRing R] (β σ : List (Fin (n 
     (z : Fin (β.length + σ.length) → R) : GL (Fin n) R :=
   (permutationGL (k := R) Fin.revPerm)⁻¹ *
     braidWordGL (β ++ σ) (z ∘ Fin.cast List.length_append)
+
 theorem braidVarietyMatrix_def (n : ℕ) {R : Type*} [CommRing R] (β σ : List (Fin (n - 1)))
     (z : Fin (β.length + σ.length) → R) : braidVarietyMatrix n β σ z =
       (permutationGL (k := R) Fin.revPerm)⁻¹ *
         braidWordGL (β ++ σ) (z ∘ Fin.cast List.length_append) := by rfl
+
 @[simp] theorem map_braidVarietyMatrix {n : ℕ} {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (β σ : List (Fin (n - 1))) (z : Fin (β.length + σ.length) → R) :
     Matrix.GeneralLinearGroup.map f (braidVarietyMatrix n β σ z) =
@@ -170,6 +192,7 @@ noncomputable def braidVarietyIdeal (k : Type*) [CommRing k] {n : ℕ} (β σ : 
     Ideal (MvPolynomial (Fin (β.length + σ.length)) k) :=
   Ideal.span { p | ∃ (r c : Fin n), c < r ∧
     p = (braidVarietyMatrix n β σ (MvPolynomial.X (R := k)) : Matrix (Fin n) (Fin n) _) r c }
+
 theorem braidVarietyIdeal_def (k : Type*) [CommRing k] {n : ℕ} (β σ : List (Fin (n - 1))) :
     braidVarietyIdeal k β σ = Ideal.span { p | ∃ (r c : Fin n), c < r ∧
       p = (braidVarietyMatrix n β σ (MvPolynomial.X (R := k)) :
@@ -184,6 +207,7 @@ noncomputable abbrev braidVarietyCoordRing (k : Type*) [CommRing k] {n : ℕ}
 noncomputable def braidVarietyScheme (k : Type u) [CommRing k] {n : ℕ} (β σ : List (Fin (n - 1))) :
     AlgebraicGeometry.Scheme.{u} :=
   AlgebraicGeometry.Scheme.Spec.obj (Opposite.op (CommRingCat.of (braidVarietyCoordRing k β σ)))
+
 theorem braidVarietyScheme_def (k : Type u) [CommRing k] {n : ℕ} (β σ : List (Fin (n - 1))) :
     braidVarietyScheme k β σ = AlgebraicGeometry.Scheme.Spec.obj
       (Opposite.op (CommRingCat.of (braidVarietyCoordRing k β σ))) := by rfl
@@ -194,6 +218,7 @@ def braidVarietyPoints (k R : Type*) [CommRing k] [CommRing R] [Algebra k R] {n 
   { z | (Matrix.GeneralLinearGroup.map (algebraMap k R)
         (permutationGL (k := k) Fin.revPerm))⁻¹ *
       braidWordGL (β ++ σ) (z ∘ Fin.cast List.length_append) ∈ upperTriangularGroup (Fin n) R }
+
 @[simp] theorem mem_braidVarietyPoints_iff {k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
     {n : ℕ} {β σ : List (Fin (n - 1))} {z : Fin (β.length + σ.length) → R} :
     z ∈ braidVarietyPoints k R β σ ↔
@@ -233,10 +258,12 @@ noncomputable def braidVarietyPointsEquivAlgHom (k R : Type*) [CommRing k] [Comm
   left_inv z := Subtype.ext <| funext fun p ↦ by
     dsimp only; rw [← AlgHom.comp_apply, Ideal.Quotient.liftₐ_comp, MvPolynomial.aeval_X]
   right_inv φ := Ideal.Quotient.algHom_ext k <| by rw [Ideal.Quotient.liftₐ_comp]; ext p; simp
+
 @[simp] theorem braidVarietyPointsEquivAlgHom_apply_mk (k R : Type*) [CommRing k] [CommRing R]
     [Algebra k R] {n : ℕ} (β σ : List (Fin (n - 1))) (z : braidVarietyPoints k R β σ)
     (p : MvPolynomial (Fin (β.length + σ.length)) k) : braidVarietyPointsEquivAlgHom k R β σ z
       (Ideal.Quotient.mk _ p) = MvPolynomial.aeval z.1 p := by rfl
+
 @[simp] theorem braidVarietyPointsEquivAlgHom_symm_apply (k R : Type*) [CommRing k] [CommRing R]
     [Algebra k R] {n : ℕ} (β σ : List (Fin (n - 1))) (φ : braidVarietyCoordRing k β σ →ₐ[k] R)
     (p : Fin (β.length + σ.length)) : ((braidVarietyPointsEquivAlgHom k R β σ).symm φ).1 p =
@@ -251,20 +278,25 @@ variable {n : ℕ}
 /-- Right-hand downward Demazure step along simple index `i : Fin (n - 1)`. -/
 def demazureStepRight (v : Equiv.Perm (Fin n)) (i : Fin (n - 1)) : Equiv.Perm (Fin n) :=
   if v (strandSucc i) < v (strand i) then v * transposition i else v
+
 theorem demazureStepRight_def (v : Equiv.Perm (Fin n)) (i : Fin (n - 1)) : demazureStepRight v i =
     if v (strandSucc i) < v (strand i) then v * transposition i else v := by rfl
+
 /-- Coxeter-descent reformulation of `demazureStepRight`. -/
 theorem demazureStepRight_eq_coxeter (v : Equiv.Perm (Fin n)) (i : Fin (n - 1))
     [Decidable ((permCoxeterSystem n).IsRightDescent v i)] : demazureStepRight v i =
       if (permCoxeterSystem n).IsRightDescent v i then
         v * (permCoxeterSystem n).simple i else v := by
   simp only [demazureStepRight, isRightDescent_permCoxeterSystem_iff, permCoxeterSystem_simple]
+
 @[simp] theorem demazureStepRight_of_isRightDescent {v : Equiv.Perm (Fin n)} {i : Fin (n - 1)}
     (h : (permCoxeterSystem n).IsRightDescent v i) : demazureStepRight v i = v * transposition i :=
   by simp [demazureStepRight, isRightDescent_permCoxeterSystem_iff.mp h]
+
 @[simp] theorem demazureStepRight_of_not_isRightDescent {v : Equiv.Perm (Fin n)} {i : Fin (n - 1)}
     (h : ¬ (permCoxeterSystem n).IsRightDescent v i) : demazureStepRight v i = v := by
   simp [demazureStepRight, isRightDescent_permCoxeterSystem_iff.not.mp h]
+
 @[simp] theorem demazureStepRight_one (i : Fin (n - 1)) :
     demazureStepRight (1 : Equiv.Perm (Fin n)) i = 1 :=
   demazureStepRight_of_not_isRightDescent ((permCoxeterSystem n).not_isRightDescent_one i)
@@ -272,40 +304,53 @@ theorem demazureStepRight_eq_coxeter (v : Equiv.Perm (Fin n)) (i : Fin (n - 1))
 /-- Right-to-left PDS permutation sequence $(w_0, \dots, w_m)$ from $w_m = u$ along $\beta$. -/
 def pdsPerms (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) : List (Equiv.Perm (Fin n)) :=
   β.scanr (fun i v ↦ demazureStepRight v i) u
+
 theorem pdsPerms_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     pdsPerms u β = β.scanr (fun i v ↦ demazureStepRight v i) u := by rfl
+
 @[simp] theorem length_pdsPerms (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     (pdsPerms u β).length = β.length + 1 := List.length_scanr
+
 @[simp] theorem pdsPerms_nil (u : Equiv.Perm (Fin n)) : pdsPerms u [] = [u] := List.scanr_nil
+
 @[simp] theorem pdsPerms_ne_nil (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     pdsPerms u β ≠ [] := List.scanr_ne_nil
 
 /-- Final (leftmost) permutation $w_0$ of the right-to-left PDS sequence. -/
 def pdsHead (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) : Equiv.Perm (Fin n) :=
   (pdsPerms u β).head!
+
 theorem pdsHead_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     pdsHead u β = (pdsPerms u β).head! := by rfl
+
 theorem pdsHead_eq_foldr (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     pdsHead u β = β.foldr (fun i v ↦ demazureStepRight v i) u := by
   have h := List.head?_scanr (f := fun i v ↦ demazureStepRight v i) (b := u) (l := β)
   rw [pdsHead, pdsPerms]; cases hs : β.scanr (fun i v ↦ demazureStepRight v i) u with
   | nil => exact absurd hs List.scanr_ne_nil | cons _ _ => rw [hs] at h; injection h
+
 @[simp] theorem pdsHead_nil (u : Equiv.Perm (Fin n)) :
     pdsHead u [] = u := by simp [pdsHead_eq_foldr]
+
 @[simp] theorem pdsHead_cons (u : Equiv.Perm (Fin n)) (i : Fin (n - 1)) (β : List (Fin (n - 1))) :
     pdsHead u (i :: β) = demazureStepRight (pdsHead u β) i := by simp [pdsHead_eq_foldr]
+
 @[simp] theorem pdsPerms_cons (u : Equiv.Perm (Fin n)) (i : Fin (n - 1)) (β : List (Fin (n - 1))) :
     pdsPerms u (i :: β) = pdsHead u (i :: β) :: pdsPerms u β := by
   rw [pdsPerms, List.scanr_cons, ← pdsPerms, ← pdsHead_eq_foldr, pdsHead_cons]
+
 @[simp] theorem getElem_pdsPerms_zero (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (h : 0 < (pdsPerms u β).length := by simp) : (pdsPerms u β)[0]'h = pdsHead u β := by
   simp only [pdsPerms, List.getElem_scanr_zero, pdsHead_eq_foldr]
+
 @[simp] theorem getElem_pdsPerms_last (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (h : β.length < (pdsPerms u β).length := by simp) : (pdsPerms u β)[β.length]'h = u := by
   simp only [pdsPerms, List.getElem_scanr, List.drop_length, List.foldr_nil]
+
 theorem getElem_pdsPerms (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (k : ℕ)
     (hk : k < (pdsPerms u β).length) : (pdsPerms u β)[k]'hk = pdsHead u (β.drop k) := by
   simp only [pdsPerms, List.getElem_scanr, pdsHead_eq_foldr]
+
 theorem getElem_pdsPerms_succ (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (j : Fin β.length) :
     (pdsPerms u β)[j.val]'(by rw [length_pdsPerms]; omega) =
       demazureStepRight ((pdsPerms u β)[j.val + 1]'(by rw [length_pdsPerms]; omega)) β[j] := by
@@ -313,8 +358,10 @@ theorem getElem_pdsPerms_succ (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
 
 /-- `u` occurs as a subword of `β` iff the right-to-left PDS sequence reaches `1`. -/
 def IsSubword (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) : Prop := pdsHead u β = 1
+
 theorem isSubword_iff (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     IsSubword u β ↔ pdsHead u β = 1 := Iff.rfl
+
 /-- Decidability of `IsSubword` from equality in `Equiv.Perm (Fin n)`. -/
 instance instDecidableIsSubword (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) :
     Decidable (IsSubword u β) := inferInstanceAs (Decidable (pdsHead u β = 1))
@@ -323,12 +370,15 @@ instance instDecidableIsSubword (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)
 def isBridge (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.length) : Bool :=
   decide ((pdsPerms u β)[p.val]'(by rw [length_pdsPerms]; omega) =
     (pdsPerms u β)[p.val + 1]'(by rw [length_pdsPerms]; omega))
+
 theorem isBridge_def (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.length) :
     isBridge u β p = decide ((pdsPerms u β)[p.val]'(by rw [length_pdsPerms]; omega) =
       (pdsPerms u β)[p.val + 1]'(by rw [length_pdsPerms]; omega)) := by rfl
+
 theorem isBridge_iff_eq (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1))) (p : Fin β.length) :
     isBridge u β p = true ↔ (pdsPerms u β)[p.val]'(by rw [length_pdsPerms]; omega) =
       (pdsPerms u β)[p.val + 1]'(by rw [length_pdsPerms]; omega) := by simp [isBridge]
+
 /-- A position `p` is a bridge iff $\beta_p$ is not a right descent of $w_{p+1}$. -/
 theorem isBridge_iff_not_isRightDescent (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : isBridge u β p = true ↔ ¬ (permCoxeterSystem n).IsRightDescent
@@ -342,6 +392,7 @@ theorem isBridge_iff_not_isRightDescent (u : Equiv.Perm (Fin n)) (β : List (Fin
     rw [← permCoxeterSystem_simple, (permCoxeterSystem n).length_simple,
       (permCoxeterSystem n).length_one] at hl; omega
   · exact iff_of_true rfl h
+
 theorem isBridge_eq_false_iff_isRightDescent (u : Equiv.Perm (Fin n)) (β : List (Fin (n - 1)))
     (p : Fin β.length) : isBridge u β p = false ↔ (permCoxeterSystem n).IsRightDescent
       ((pdsPerms u β)[p.val + 1]'(by rw [length_pdsPerms]; omega)) β[p] := by
@@ -349,9 +400,11 @@ theorem isBridge_eq_false_iff_isRightDescent (u : Equiv.Perm (Fin n)) (β : List
 
 private theorem transposition_mul_cancel_left (i : Fin (n - 1)) (w : Equiv.Perm (Fin n)) :
     transposition i * (transposition i * w) = w := by simp [← mul_assoc]
+
 private theorem isLeftDescent_transposition (i : Fin (n - 1)) :
     (permCoxeterSystem n).IsLeftDescent (transposition i) i := by
   simp [(permCoxeterSystem n).isLeftDescent_iff, ← permCoxeterSystem_simple]
+
 private theorem not_isLeftDescent_simple_mul {w : Equiv.Perm (Fin n)} {i : Fin (n - 1)}
     (hw : (permCoxeterSystem n).IsLeftDescent w i) :
     ¬ (permCoxeterSystem n).IsLeftDescent (transposition i * w) i := by

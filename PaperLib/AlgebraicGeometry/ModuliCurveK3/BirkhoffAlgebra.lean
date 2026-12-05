@@ -447,25 +447,37 @@ theorem BirkhoffAlg.ext {x y : BirkhoffAlg hr c hc}
   cases x; cases y; congr; exact funext h
 
 noncomputable instance : Zero (BirkhoffAlg hr c hc) := ⟨⟨0⟩⟩
+
 noncomputable instance : One (BirkhoffAlg hr c hc) := ⟨⟨fun l ↦ if l.val = 0 then 1 else 0⟩⟩
+
 noncomputable instance : Add (BirkhoffAlg hr c hc) := ⟨fun x y ↦ ⟨x.coord + y.coord⟩⟩
+
 noncomputable instance : Neg (BirkhoffAlg hr c hc) := ⟨fun x ↦ ⟨-x.coord⟩⟩
+
 noncomputable instance : Sub (BirkhoffAlg hr c hc) := ⟨fun x y ↦ ⟨x.coord - y.coord⟩⟩
+
 noncomputable instance : Mul (BirkhoffAlg hr c hc) :=
   ⟨fun x y ↦ ⟨fun l ↦ ∑ i, ∑ j, x.coord i * y.coord j * c i j l⟩⟩
+
 noncomputable instance : SMul ℕ (BirkhoffAlg hr c hc) := ⟨fun n x ↦ ⟨n • x.coord⟩⟩
+
 noncomputable instance : SMul ℤ (BirkhoffAlg hr c hc) := ⟨fun n x ↦ ⟨n • x.coord⟩⟩
 
 @[simp] theorem BirkhoffAlg.zero_coord (l : Fin (khoslaDegree r s)) :
     (0 : BirkhoffAlg hr c hc).coord l = 0 := rfl
+
 @[simp] theorem BirkhoffAlg.one_coord (l : Fin (khoslaDegree r s)) :
     (1 : BirkhoffAlg hr c hc).coord l = if l.val = 0 then 1 else 0 := rfl
+
 @[simp] theorem BirkhoffAlg.add_coord (x y : BirkhoffAlg hr c hc) (l : Fin (khoslaDegree r s)) :
     (x + y).coord l = x.coord l + y.coord l := rfl
+
 @[simp] theorem BirkhoffAlg.neg_coord (x : BirkhoffAlg hr c hc) (l : Fin (khoslaDegree r s)) :
     (-x).coord l = -x.coord l := rfl
+
 @[simp] theorem BirkhoffAlg.sub_coord (x y : BirkhoffAlg hr c hc) (l : Fin (khoslaDegree r s)) :
     (x - y).coord l = x.coord l - y.coord l := rfl
+
 @[simp] theorem BirkhoffAlg.mul_coord (x y : BirkhoffAlg hr c hc) (l : Fin (khoslaDegree r s)) :
     (x * y).coord l = ∑ i, ∑ j, x.coord i * y.coord j * c i j l := rfl
 

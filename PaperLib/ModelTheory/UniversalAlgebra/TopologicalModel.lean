@@ -60,6 +60,7 @@ class IsTopologicalStructure (L : Language.{u, v}) (M : Type w) [L.Structure M]
   /-- Continuity of each `n`-ary function symbol interpretation. -/
   continuous_funMap : ∀ {n : ℕ} (f : L.Functions n),
     Continuous (fun x : Fin n → M ↦ Structure.funMap (L := L) f x)
+
 /-- Characterization of `IsTopologicalStructure L M` via continuity of every `funMap`. -/
 @[grind =] theorem isTopologicalStructure_iff (M : Type w) [L.Structure M] [TopologicalSpace M] :
     IsTopologicalStructure L M ↔
@@ -77,6 +78,7 @@ theorem Term.continuous_realize {α X : Type*} [TopologicalSpace X] {M : Type w}
   | var a => exact hv a
   | func f _ ih =>
     exact (IsTopologicalStructure.continuous_funMap (L := L) f).comp (continuous_pi ih)
+
 /-- Realizing a term `t : L.Term α` is continuous on `(α → M)` with the product topology. -/
 theorem Term.continuous_realize_pi {α : Type*} {M : Type w} [L.Structure M] [TopologicalSpace M]
     [IsTopologicalStructure L M] (t : L.Term α) : Continuous (fun v : α → M ↦ t.realize v) :=
@@ -86,18 +88,22 @@ theorem Term.continuous_realize_pi {α : Type*} {M : Type w} [L.Structure M] [To
 theorem isTopologicalStructure_of_discreteTopology (M : Type w) [L.Structure M]
     [TopologicalSpace M] [DiscreteTopology M] : IsTopologicalStructure L M :=
   ⟨fun _ ↦ continuous_of_discreteTopology⟩
+
 /-- Any `L`-structure with the discrete topology `⊥` is a topological `L`-structure. -/
 theorem isTopologicalStructure_bot (M : Type w) [L.Structure M] :
     @IsTopologicalStructure L M _ ⊥ := by
   let _ : TopologicalSpace M := ⊥; have : DiscreteTopology M := ⟨rfl⟩
   exact isTopologicalStructure_of_discreteTopology M
+
 /-- Any `L`-structure with the indiscrete topology `⊤` is a topological `L`-structure. -/
 theorem isTopologicalStructure_top (M : Type w) [L.Structure M] :
     @IsTopologicalStructure L M _ ⊤ := by
   let _ : TopologicalSpace M := ⊤; exact ⟨fun _ ↦ continuous_top⟩
+
 /-- The terminal one-element `L`-structure `PUnit` is a topological `L`-structure. -/
 instance isTopologicalStructure_punit : IsTopologicalStructure L PUnit.{w + 1} :=
   isTopologicalStructure_of_discreteTopology PUnit.{w + 1}
+
 /-- Indexed direct products of topological `L`-structures are topological `L`-structures. -/
 instance isTopologicalStructure_pi {ι : Type*} {F : ι → Type*} [∀ i, L.Structure (F i)]
     [∀ i, TopologicalSpace (F i)] [∀ i, IsTopologicalStructure L (F i)] :
@@ -118,6 +124,7 @@ instance isTopologicalStructure_prod [TopologicalSpace M] [TopologicalSpace N]
       (continuous_pi fun j ↦ continuous_fst.comp (continuous_apply j))).prodMk
     ((IsTopologicalStructure.continuous_funMap (L := L) (M := N) f).comp
       (continuous_pi fun j ↦ continuous_snd.comp (continuous_apply j)))
+
 /-- An inducing `L`-homomorphism pulls back `IsTopologicalStructure` from its codomain. -/
 theorem isTopologicalStructure_of_isInducing [TopologicalSpace N] [TopologicalSpace M]
     [IsTopologicalStructure L M] (φ : N →[L] M) (hφ : IsInducing φ) :
@@ -130,12 +137,14 @@ theorem isTopologicalStructure_of_isInducing [TopologicalSpace N] [TopologicalSp
     rw [hcomp]
     exact (IsTopologicalStructure.continuous_funMap (L := L) f).comp
       (Continuous.piMap fun _ ↦ hφ.continuous)
+
 /-- Equipping `N` with the topology induced by `φ : N →[L] M` yields a topological
 `L`-structure. -/
 theorem isTopologicalStructure_induced [tM : TopologicalSpace M] [IsTopologicalStructure L M]
     (φ : N →[L] M) : @IsTopologicalStructure L N _ (TopologicalSpace.induced φ tM) := by
   let _ : TopologicalSpace N := TopologicalSpace.induced φ tM
   exact isTopologicalStructure_of_isInducing φ ⟨rfl⟩
+
 /-- An open quotient `L`-homomorphism pushes `IsTopologicalStructure` forward to its codomain. -/
 theorem isTopologicalStructure_of_isOpenQuotientMap [TopologicalSpace M] [TopologicalSpace N]
     [IsTopologicalStructure L M] (φ : M →[L] N) (hφ : IsOpenQuotientMap φ) :
@@ -177,18 +186,22 @@ variable {ι : Type*} {X : ι → Type*} [∀ j, TopologicalSpace (X j)] {C : Ty
 def finestTopStruct (g : ∀ j, X j → C) : TopologicalSpace C :=
   sInf {τ : TopologicalSpace C |
     (∀ j, @Continuous (X j) C _ τ (g j)) ∧ @IsTopologicalStructure L C _ τ}
+
 /-- Definitional equality for `finestTopStruct`. -/
 theorem finestTopStruct_def (g : ∀ j, X j → C) :
     finestTopStruct (L := L) g = sInf {τ : TopologicalSpace C |
       (∀ j, @Continuous (X j) C _ τ (g j)) ∧ @IsTopologicalStructure L C _ τ} := rfl
+
 /-- `finestTopStruct g` satisfies `IsTopologicalStructure L C`. -/
 theorem isTopologicalStructure_finestTopStruct (g : ∀ j, X j → C) :
     @IsTopologicalStructure L C _ (finestTopStruct (L := L) g) :=
   isTopologicalStructure_sInf _ fun _ hτ ↦ hτ.2
+
 /-- Each generating map `g j` is continuous into `(C, finestTopStruct g)`. -/
 theorem continuous_finestTopStruct_map (g : ∀ j, X j → C) (j : ι) :
     @Continuous (X j) C _ (finestTopStruct (L := L) g) (g j) :=
   continuous_sInf_rng.mpr fun _ hτ ↦ hτ.1 j
+
 /-- Universal continuity property: `φ : C →[L] D` is continuous for `finestTopStruct g` whenever
 every `φ ∘ g j` is continuous. -/
 theorem continuous_of_finestTopStruct {D : Type w'} [L.Structure D] [tD : TopologicalSpace D]
@@ -196,6 +209,7 @@ theorem continuous_of_finestTopStruct {D : Type w'} [L.Structure D] [tD : Topolo
     (hφ : ∀ j, Continuous (⇑φ ∘ g j)) : @Continuous C D (finestTopStruct (L := L) g) tD φ :=
   (@continuous_iff_le_induced C D φ (finestTopStruct (L := L) g) tD).mpr <|
     sInf_le ⟨fun j ↦ continuous_induced_rng.mpr (hφ j), isTopologicalStructure_induced φ⟩
+
 /-- `finestTopStruct g ≤ τ` whenever `τ` makes `C` a topological `L`-structure and every `g j`
 continuous. -/
 theorem finestTopStruct_le (g : ∀ j, X j → C) {τ : TopologicalSpace C}
@@ -216,30 +230,37 @@ variable {M : Type w} [L.Structure M] [t : TopologicalSpace M]
 /-- Standard quotient (coinduced) topology on `c.Quotient` induced by `c.toQuotient`. -/
 instance instTopologicalSpaceQuotient (c : L.Congruence M) : TopologicalSpace c.Quotient :=
   TopologicalSpace.coinduced c.toQuotient t
+
 /-- The canonical projection `c.toQuotient : M → c.Quotient` is a quotient map. -/
 theorem isQuotientMap_toQuotient (c : L.Congruence M) : IsQuotientMap c.toQuotient :=
   ⟨⟨rfl⟩, c.toQuotient_surjective⟩
+
 /-- The canonical projection `c.toQuotient` is continuous. -/
 theorem continuous_toQuotient (c : L.Congruence M) : Continuous c.toQuotient :=
   c.isQuotientMap_toQuotient.continuous
+
 /-- A set in `c.Quotient` is open iff its preimage under `c.toQuotient` is open in `M`. -/
 @[simp, grind =] theorem isOpen_quotient_iff (c : L.Congruence M) {U : Set c.Quotient} :
     IsOpen U ↔ IsOpen (c.toQuotient ⁻¹' U) := Iff.rfl
+
 /-- `c.toQuotient` is an open quotient map iff it is an open map. -/
 @[grind =] theorem isOpenQuotientMap_toQuotient_iff (c : L.Congruence M) :
     IsOpenQuotientMap c.toQuotient ↔ IsOpenMap c.toQuotient :=
   ⟨fun h ↦ h.isOpenMap, fun h ↦
     IsOpenQuotientMap.of_isOpenMap_isQuotientMap h c.isQuotientMap_toQuotient⟩
+
 /-- A lifted homomorphism `c.lift φ h` is continuous iff `φ` is continuous. -/
 @[grind =] theorem continuous_lift_iff {N : Type w'} [L.Structure N] [TopologicalSpace N]
     {c : L.Congruence M} (φ : M →[L] N) (h : c ≤ Congruence.ker φ) :
     Continuous (c.lift φ h) ↔ Continuous φ := c.isQuotientMap_toQuotient.continuous_iff
+
 /-- If `c.toQuotient` is open, `c.Quotient` is a topological `L`-structure. -/
 theorem isTopologicalStructure_quotient_of_isOpenMap [IsTopologicalStructure L M]
     (c : L.Congruence M) (hopen : IsOpenMap c.toQuotient) :
     IsTopologicalStructure L c.Quotient :=
   isTopologicalStructure_of_isOpenQuotientMap c.quotMk
     (c.isOpenQuotientMap_toQuotient_iff.mpr hopen)
+
 /-- When the quotient topology makes `c.Quotient` a topological `L`-structure, it equals
 `finestTopStruct` generated by `c.toQuotient`. -/
 theorem finestTopStruct_eq_coinduced_of_isTopologicalStructure (c : L.Congruence M)
@@ -281,11 +302,13 @@ theorem isOpenMap_toQuotient_of_bournTerms [IsTopologicalStructure L M] {bt : L.
   refine ⟨φ ⁻¹' U, fun z hz ↦ ⟨φ z, hz, hφ_rel z⟩, hU.preimage hφ_cont, ?_⟩
   change bt.recon.realize (Fin.cons y fun k : Fin bt.arity ↦ (bt.bin k).realize ![y, x₀]) ∈ U
   rwa [hbt.recon_eq y x₀]
+
 /-- Under syntactic Bourn terms `bt.HoldsIn M`, `c.toQuotient` is an open quotient map. -/
 theorem isOpenQuotientMap_toQuotient_of_bournTerms [IsTopologicalStructure L M]
     {bt : L.BournTerms} (hbt : bt.HoldsIn M) (c : L.Congruence M) :
     IsOpenQuotientMap c.toQuotient :=
   c.isOpenQuotientMap_toQuotient_iff.mpr (c.isOpenMap_toQuotient_of_bournTerms hbt)
+
 /-- Under syntactic Bourn terms `bt.HoldsIn M`, `c.Quotient` is a topological `L`-structure. -/
 theorem isTopologicalStructure_quotient_of_bournTerms [IsTopologicalStructure L M]
     {bt : L.BournTerms} (hbt : bt.HoldsIn M) (c : L.Congruence M) :
@@ -306,6 +329,7 @@ theorem isOpenMap_of_isQuotientMap_of_bournTerms {M : Type w} {N : Type w'}
     ext y; simp only [Set.mem_preimage, Set.mem_image, Congruence.toQuotient_eq_iff,
       Congruence.ker_rel]
   rw [hsat]; exact (Congruence.ker φ).isOpenMap_toQuotient_of_bournTerms hbt U hU
+
 /-- Any quotient map that is a homomorphism out of a topological `L`-structure satisfying syntactic
 Bourn terms is automatically an open quotient map. -/
 theorem isOpenQuotientMap_of_isQuotientMap_of_bournTerms {M : Type w} {N : Type w'}
@@ -345,9 +369,11 @@ instance : CoeSort (TopModelCat.{u, v, w} V) (Type w) := ⟨TopModelCat.carrier�
 /-- Wrap a topological `L`-structure `M` satisfying `V.Models M` as an object of `TopModelCat V`. -/
 def of (V : L.Variety) (M : Type w) [L.Structure M] [TopologicalSpace M]
     [IsTopologicalStructure L M] (hM : V.Models M) : TopModelCat.{u, v, w} V := ⟨M, hM⟩
+
 /-- Definitional equality for `TopModelCat.of`. -/
 theorem of_def (M : Type w) [L.Structure M] [TopologicalSpace M] [IsTopologicalStructure L M]
     (hM : V.Models M) : of V M hM = ⟨M, hM⟩ := rfl
+
 /-- Carrier coercion of `TopModelCat.of`. -/
 @[simp, grind =] theorem coe_of (M : Type w) [L.Structure M] [TopologicalSpace M]
     [IsTopologicalStructure L M] (hM : V.Models M) : (of V M hM : Type w) = M := rfl
@@ -370,18 +396,24 @@ variable {A B C : TopModelCat.{u, v, w} V}
 
 /-- Wrap a continuous `L`-homomorphism as a morphism in `TopModelCat V`. -/
 def ofHom (f : A →[L] B) (hf : Continuous f) : A ⟶ B := ⟨f, hf⟩
+
 /-- Definitional equality for `TopModelCat.ofHom`. -/
 theorem ofHom_def (f : A →[L] B) (hf : Continuous f) : ofHom f hf = ⟨f, hf⟩ := rfl
+
 /-- Underlying homomorphism of `TopModelCat.ofHom`. -/
 @[simp, grind =] theorem ofHom_hom (f : A →[L] B) (hf : Continuous f) : (ofHom f hf).hom = f := rfl
+
 /-- Identity morphism in `TopModelCat V` has underlying homomorphism `Language.Hom.id`. -/
 @[simp, grind =] theorem id_hom (A : TopModelCat.{u, v, w} V) :
     (𝟙 A : A ⟶ A).hom = Language.Hom.id L A := rfl
+
 /-- Composition in `TopModelCat V` composes underlying `L`-homomorphisms. -/
 @[simp, grind =] theorem comp_hom (f : A ⟶ B) (g : B ⟶ C) : (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 /-- Extensionality for morphisms in `TopModelCat V`. -/
 @[ext] theorem hom_ext {f g : A ⟶ B} (h : ∀ x : A, f.hom x = g.hom x) : f = g := by
   cases f; cases g; congr 1; exact Language.Hom.ext h
+
 /-- Congruence of underlying functions for equal morphisms in `TopModelCat V`. -/
 theorem congr_hom {f g : A ⟶ B} (h : f = g) (x : A) : f.hom x = g.hom x := by subst h; rfl
 
@@ -389,17 +421,21 @@ theorem congr_hom {f g : A ⟶ B} (h : f = g) (x : A) : f.hom x = g.hom x := by 
 def forgetToModelCat (V : L.Variety) : TopModelCat.{u, v, w} V ⥤ Variety.ModelCat.{u, v, w} V where
   obj A := Variety.ModelCat.of V A A.models
   map f := Quasivariety.ModelCat.ofHom f.hom
+
 /-- Definitional equality for `forgetToModelCat`. -/
 theorem forgetToModelCat_def (V : L.Variety) :
     forgetToModelCat.{u, v, w} V =
       { obj := fun A ↦ Variety.ModelCat.of V A A.models
         map := fun f ↦ Quasivariety.ModelCat.ofHom f.hom } := rfl
+
 /-- Object action of `forgetToModelCat V`. -/
 @[simp, grind =] theorem forgetToModelCat_obj (A : TopModelCat.{u, v, w} V) :
     (forgetToModelCat V).obj A = Variety.ModelCat.of V A A.models := rfl
+
 /-- Morphism action of `forgetToModelCat V`. -/
 @[simp, grind =] theorem forgetToModelCat_map (f : A ⟶ B) :
     (forgetToModelCat V).map f = Quasivariety.ModelCat.ofHom f.hom := rfl
+
 /-- `forgetToModelCat V` is faithful. -/
 instance instFaithfulForgetToModelCat (V : L.Variety) :
     (forgetToModelCat.{u, v, w} V).Faithful where
@@ -408,24 +444,30 @@ instance instFaithfulForgetToModelCat (V : L.Variety) :
 /-- Convert a categorical isomorphism in `TopModelCat V` to an `L`-isomorphism `A ≃[L] B`. -/
 def equivOfIso (e : A ≅ B) : A ≃[L] B :=
   Quasivariety.ModelCat.equivOfIso ((forgetToModelCat V).mapIso e)
+
 /-- Definitional evaluation of `TopModelCat.equivOfIso`. -/
 @[simp, grind =] theorem equivOfIso_apply (e : A ≅ B) (x : A) : equivOfIso e x = e.hom.hom x := rfl
+
 /-- Convert a categorical isomorphism in `TopModelCat V` to a homeomorphism `A ≃ₜ B`. -/
 def homeomorphOfIso (e : A ≅ B) : A ≃ₜ B where
   toFun := e.hom.hom; invFun := e.inv.hom
   left_inv x := congr_hom e.hom_inv_id x; right_inv y := congr_hom e.inv_hom_id y
   continuous_toFun := e.hom.continuous_toFun; continuous_invFun := e.inv.continuous_toFun
+
 /-- Forward evaluation of `TopModelCat.homeomorphOfIso`. -/
 @[simp, grind =] theorem homeomorphOfIso_apply (e : A ≅ B) (x : A) :
     homeomorphOfIso e x = e.hom.hom x := rfl
+
 /-- Inverse evaluation of `TopModelCat.homeomorphOfIso`. -/
 @[simp, grind =] theorem homeomorphOfIso_symm_apply (e : A ≅ B) (y : B) :
     (homeomorphOfIso e).symm y = e.inv.hom y := rfl
+
 /-- Construct a categorical isomorphism in `TopModelCat V` from a bi-continuous `L`-isomorphism. -/
 def isoOfEquiv (e : A ≃[L] B) (hf : Continuous e) (hi : Continuous e.symm) : A ≅ B where
   hom := ofHom e.toHom hf; inv := ofHom e.symm.toHom hi
   hom_inv_id := hom_ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := hom_ext fun y ↦ e.apply_symm_apply y
+
 /-- Forward evaluation of `TopModelCat.isoOfEquiv`. -/
 @[simp, grind =] theorem isoOfEquiv_hom_apply (e : A ≃[L] B) (hf : Continuous e)
     (hi : Continuous e.symm) (x : A) : (isoOfEquiv e hf hi).hom.hom x = e x := rfl
@@ -446,12 +488,15 @@ theorem isIso_iff_isHomeomorph [L.IsAlgebraic] (f : A ⟶ B) :
 /-- Terminal one-element object `PUnit` in `TopModelCat V`. -/
 def punitObj (V : L.Variety) : TopModelCat.{u, v, w} V :=
   of V PUnit.{w + 1} (Variety.Models.punit V)
+
 /-- Definitional equality for `TopModelCat.punitObj`. -/
 theorem punitObj_def (V : L.Variety) :
     punitObj.{u, v, w} V = of V PUnit.{w + 1} (Variety.Models.punit V) := rfl
+
 /-- The carrier of `TopModelCat.punitObj V` is `PUnit`. -/
 @[simp, grind =] theorem coe_punitObj (V : L.Variety) :
     (punitObj.{u, v, w} V : Type w) = PUnit.{w + 1} := rfl
+
 /-- `TopModelCat.punitObj V` is a terminal object in `TopModelCat V`. -/
 def isTerminalPUnitObj (V : L.Variety) : IsTerminal (punitObj.{u, v, w} V) :=
   IsTerminal.ofUniqueHom (fun A ↦ ofHom (Language.Hom.terminal L A) continuous_const)
@@ -463,6 +508,7 @@ def isTerminalPUnitObj (V : L.Variety) : IsTerminal (punitObj.{u, v, w} V) :=
 abbrev sectionsSub {J : Type w'} [Category.{w''} J] (F : J ⥤ TopModelCat.{u, v, w} V) :
     L.Substructure (∀ j : J, F.obj j) :=
   Quasivariety.ModelCat.sectionsSub (F ⋙ forgetToModelCat V)
+
 /-- Membership characterization for `TopModelCat.sectionsSub`. -/
 @[simp, grind =] theorem mem_sectionsSub {J : Type w'} [Category.{w''} J]
     (F : J ⥤ TopModelCat.{u, v, w} V) {x : ∀ j, F.obj j} :
@@ -485,9 +531,11 @@ private def limitCone {J : Type w} [Category.{w'} J] (F : J ⥤ TopModelCat.{u, 
         ((continuous_pi fun j ↦ (c.π.app j).continuous_toFun).subtype_mk _)
       fac _ _ := hom_ext fun _ ↦ rfl
       uniq _ _ hm := hom_ext fun a ↦ Subtype.ext (funext fun j ↦ congr_hom (hm j) a) }
+
 /-- `TopModelCat.{u, v, w} V` has all limits of shape `J : Type w` with `Category.{w'} J`. -/
 instance hasLimitsOfSize : HasLimitsOfSize.{w', w} (TopModelCat.{u, v, w} V) where
   has_limits_of_shape _ _ := { has_limit := fun F ↦ ⟨⟨limitCone F⟩⟩ }
+
 /-- `TopModelCat.{u, v, w} V` has all finite limits. -/
 instance hasFiniteLimits : HasFiniteLimits (TopModelCat.{u, v, w} V) :=
   hasFiniteLimits_of_hasLimitsOfSize.{0, w} (TopModelCat.{u, v, w} V)
@@ -497,30 +545,38 @@ variable (f : A ⟶ C) (g : B ⟶ C)
 
 /-- Explicit pullback substructure `{(a, b) : A × B | f a = g b}` for a cospan. -/
 abbrev explicitPullbackSub : L.Substructure (A × B) := Hom.pullbackSub f.hom g.hom
+
 /-- Explicit pullback object in `TopModelCat V` with subspace topology from `A × B`. -/
 def explicitPullbackObj : TopModelCat.{u, v, w} V :=
   of V (explicitPullbackSub f g) ((A.models.prod B.models).substructure (explicitPullbackSub f g))
+
 /-- Definitional equality for `TopModelCat.explicitPullbackObj`. -/
 theorem explicitPullbackObj_def : explicitPullbackObj f g =
     of V (explicitPullbackSub f g)
       ((A.models.prod B.models).substructure (explicitPullbackSub f g)) := rfl
+
 /-- Explicit first projection from `explicitPullbackObj f g` to `A`. -/
 def explicitPullbackFst : explicitPullbackObj f g ⟶ A :=
   ofHom ((Language.Hom.fst L A B).comp (explicitPullbackSub f g).subtype.toHom)
     (continuous_fst.comp continuous_subtype_val)
+
 /-- Explicit second projection from `explicitPullbackObj f g` to `B`. -/
 def explicitPullbackSnd : explicitPullbackObj f g ⟶ B :=
   ofHom ((Language.Hom.snd L A B).comp (explicitPullbackSub f g).subtype.toHom)
     (continuous_snd.comp continuous_subtype_val)
+
 /-- Evaluating `explicitPullbackFst f g` yields the first coordinate. -/
 @[simp, grind =] theorem explicitPullbackFst_apply (p : explicitPullbackObj f g) :
     (explicitPullbackFst f g).hom p = p.1.1 := rfl
+
 /-- Evaluating `explicitPullbackSnd f g` yields the second coordinate. -/
 @[simp, grind =] theorem explicitPullbackSnd_apply (p : explicitPullbackObj f g) :
     (explicitPullbackSnd f g).hom p = p.1.2 := rfl
+
 /-- Explicit pullback cone on `explicitPullbackObj f g`. -/
 def explicitPullbackCone : PullbackCone f g :=
   PullbackCone.mk (explicitPullbackFst f g) (explicitPullbackSnd f g) (hom_ext fun p ↦ p.2)
+
 /-- Limit proof for `explicitPullbackCone f g`. -/
 def explicitPullbackIsLimit : IsLimit (explicitPullbackCone f g) :=
   PullbackCone.IsLimit.mk (W := explicitPullbackObj f g)
@@ -569,16 +625,19 @@ instance hasCoequalizers (V : L.Variety) : HasCoequalizers (TopModelCat.{u, v, w
 def freeEmptyObj (V : L.Variety) : TopModelCat.{u, v, max u w} V :=
   @TopModelCat.mk _ V (V.toQuasivariety.freeObj PEmpty.{w + 1}) _ ⊥ (isTopologicalStructure_bot _)
     ((V.toQuasivariety_models_iff _).mp (V.toQuasivariety.freeObj PEmpty.{w + 1}).models)
+
 /-- Definitional equality for `TopModelCat.freeEmptyObj`. -/
 theorem freeEmptyObj_def (V : L.Variety) : freeEmptyObj.{u, v, w} V =
     @TopModelCat.mk _ V (V.toQuasivariety.freeObj PEmpty.{w + 1}) _ ⊥ (isTopologicalStructure_bot _)
       ((V.toQuasivariety_models_iff _).mp (V.toQuasivariety.freeObj PEmpty.{w + 1}).models) := rfl
+
 /-- `freeEmptyObj V` is initial in `TopModelCat.{u, v, max u w} V`. -/
 def isInitialFreeEmpty (V : L.Variety) : IsInitial (freeEmptyObj.{u, v, w} V) :=
   IsInitial.ofUniqueHom
     (fun A ↦ ⟨Quasivariety.freeLift (B := (forgetToModelCat V).obj A) PEmpty.elim, continuous_bot⟩)
     (fun _ _ ↦ hom_ext fun q ↦ DFunLike.congr_fun
       (Quasivariety.freeObj_hom_ext fun a ↦ PEmpty.elim a) q)
+
 /-- `TopModelCat.{u, v, max u w} V` has an initial object. -/
 instance hasInitial (V : L.Variety) : HasInitial (TopModelCat.{u, v, max u w} V) :=
   (isInitialFreeEmpty V).hasInitial
@@ -592,6 +651,7 @@ abbrev coprodInlFun {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u w} 
       fun i ↦ (forgetToModelCat V).obj (A i)).Quotient :=
   fun x ↦ (Quasivariety.coprodInl V.toQuasivariety
     (fun i ↦ (forgetToModelCat V).obj (A i)) j).hom x
+
 /-- Explicit topological coproduct object equipping the algebraic coproduct with
 `finestTopStruct`. -/
 def coprodObj {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u w} V) :
@@ -601,6 +661,7 @@ def coprodObj {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u w} V) :
     (finestTopStruct (L := L) (X := fun j ↦ (A j : Type (max u w))) (coprodInlFun V A))
     (isTopologicalStructure_finestTopStruct _)
     ((V.toQuasivariety_models_iff _).mp (Quasivariety.qCong_models V.toQuasivariety _))
+
 /-- Definitional equality for `TopModelCat.coprodObj`. -/
 theorem coprodObj_def {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u w} V) :
     coprodObj V A = @TopModelCat.mk _ V
@@ -608,12 +669,14 @@ theorem coprodObj_def {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u w
       (finestTopStruct (L := L) (X := fun j ↦ (A j : Type (max u w))) (coprodInlFun V A))
       (isTopologicalStructure_finestTopStruct _)
       ((V.toQuasivariety_models_iff _).mp (Quasivariety.qCong_models V.toQuasivariety _)) := rfl
+
 /-- Canonical continuous coproduct injection `A j ⟶ coprodObj V A`. -/
 def coprodInl {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u w} V) (j : J) :
     A j ⟶ coprodObj V A :=
   ⟨(Quasivariety.coprodInl V.toQuasivariety (fun i ↦ (forgetToModelCat V).obj (A i)) j).hom,
     continuous_finestTopStruct_map (L := L) (X := fun i ↦ (A i : Type (max u w)))
       (coprodInlFun V A) j⟩
+
 /-- Evaluating `coprodInl V A j` inserts a generator variable in the coproduct quotient. -/
 @[simp, grind =] theorem coprodInl_apply {J : Type (max u w)}
     (A : J → TopModelCat.{u, v, max u w} V) (j : J) (x : A j) :
@@ -645,26 +708,32 @@ def coprodColimitCocone {J : Type (max u w)} (A : J → TopModelCat.{u, v, max u
         (Congruence.hom_ext (c := Quasivariety.coprodCong V.toQuasivariety
           fun i ↦ (forgetToModelCat V).obj (A i))
           (Term.hom_ext fun ⟨j, x⟩ ↦ congr_hom (hm j) x)) q)
+
 /-- `TopModelCat.{u, v, max u w} V` has all `(max u w)`-indexed coproducts. -/
 instance hasCoproducts : HasCoproducts.{max u w} (TopModelCat.{u, v, max u w} V) := fun _ ↦
   ⟨fun F ↦ by
     have : HasColimit (Discrete.functor fun j ↦ F.obj ⟨j⟩) := ⟨⟨coprodColimitCocone V _⟩⟩
     exact hasColimit_of_iso (F := Discrete.functor fun j ↦ F.obj ⟨j⟩) (G := F)
       (Discrete.natIso fun ⟨j⟩ ↦ Iso.refl (F.obj ⟨j⟩))⟩
+
 /-- `TopModelCat.{u, v, max u w} V` has coproducts of shape `J` for any `J : Type w`. -/
 instance hasCoproductsOfShape (J : Type w) :
     HasCoproductsOfShape J (TopModelCat.{u, v, max u w} V) :=
   hasColimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift.{u})
+
 /-- `TopModelCat.{u, v, max u w} V` has all `(max u w)`-small colimits. -/
 instance hasColimitsOfSize :
     HasColimitsOfSize.{max u w, max u w} (TopModelCat.{u, v, max u w} V) :=
   has_colimits_of_hasCoequalizers_and_coproducts
+
 /-- `TopModelCat.{u, v, max u w} V` has all finite colimits. -/
 instance hasFiniteColimits : HasFiniteColimits (TopModelCat.{u, v, max u w} V) :=
   hasFiniteColimits_of_hasColimitsOfSize (TopModelCat.{u, v, max u w} V)
+
 /-- `TopModelCat.{u, v, max u w} V` has finite coproducts. -/
 instance hasFiniteCoproducts : HasFiniteCoproducts (TopModelCat.{u, v, max u w} V) :=
   hasFiniteCoproducts_of_hasCoproducts.{max u w} (TopModelCat.{u, v, max u w} V)
+
 /-- `TopModelCat.{u, v, max u w} V` has binary coproducts. -/
 instance hasBinaryCoproducts : HasBinaryCoproducts (TopModelCat.{u, v, max u w} V) :=
   hasColimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift.{max u w})
@@ -681,12 +750,14 @@ theorem isOpenMap_quotMk_of_satisfiesBournTerms (hbt : SatisfiesBournTerms V.toQ
     (A : TopModelCat.{u, v, w} V) (c : L.Congruence A) : IsOpenMap c.toQuotient :=
   c.isOpenMap_toQuotient_of_bournTerms
     (hbt.holdsIn A ((V.toQuasivariety_models_iff A).mpr A.models))
+
 /-- Under `SatisfiesBournTerms V.toQuasivariety bt`, `c.toQuotient` is an open quotient map. -/
 theorem isOpenQuotientMap_quotMk_of_satisfiesBournTerms
     (hbt : SatisfiesBournTerms V.toQuasivariety bt) (A : TopModelCat.{u, v, w} V)
     (c : L.Congruence A) : IsOpenQuotientMap c.toQuotient :=
   c.isOpenQuotientMap_toQuotient_of_bournTerms
     (hbt.holdsIn A ((V.toQuasivariety_models_iff A).mpr A.models))
+
 /-- Under `SatisfiesBournTerms V.toQuasivariety bt`, `c.Quotient` is a topological `L`-structure. -/
 theorem isTopologicalStructure_quotient_of_satisfiesBournTerms
     (hbt : SatisfiesBournTerms V.toQuasivariety bt) (A : TopModelCat.{u, v, w} V)
@@ -699,19 +770,23 @@ def quotientObj (hbt : SatisfiesBournTerms V.toQuasivariety bt)
     (A : TopModelCat.{u, v, w} V) (c : L.Congruence A) : TopModelCat.{u, v, w} V :=
   @of _ V c.Quotient _ _ (isTopologicalStructure_quotient_of_satisfiesBournTerms hbt A c)
     (A.models.quotient c)
+
 /-- Definitional equality for `TopModelCat.quotientObj`. -/
 theorem quotientObj_def (hbt : SatisfiesBournTerms V.toQuasivariety bt)
     (A : TopModelCat.{u, v, w} V) (c : L.Congruence A) : quotientObj hbt A c =
       @of _ V c.Quotient _ _ (isTopologicalStructure_quotient_of_satisfiesBournTerms hbt A c)
         (A.models.quotient c) := rfl
+
 /-- Carrier coercion of `TopModelCat.quotientObj`. -/
 @[simp, grind =] theorem coe_quotientObj (hbt : SatisfiesBournTerms V.toQuasivariety bt)
     (A : TopModelCat.{u, v, w} V) (c : L.Congruence A) :
     (quotientObj hbt A c : Type w) = c.Quotient := rfl
+
 /-- Canonical quotient morphism `A ⟶ quotientObj hbt A c` in `TopModelCat V`. -/
 def quotientMk (hbt : SatisfiesBournTerms V.toQuasivariety bt)
     (A : TopModelCat.{u, v, w} V) (c : L.Congruence A) : A ⟶ quotientObj hbt A c :=
   ofHom c.quotMk c.continuous_toQuotient
+
 /-- Underlying homomorphism of `TopModelCat.quotientMk`. -/
 @[simp, grind =] theorem quotientMk_hom (hbt : SatisfiesBournTerms V.toQuasivariety bt)
     (A : TopModelCat.{u, v, w} V) (c : L.Congruence A) :
@@ -731,6 +806,7 @@ def quotientCoforkIsColimit (hbt : SatisfiesBournTerms V.toQuasivariety bt) (f :
       ((c.continuous_lift_iff s.π.hom (hle s)).mpr s.π.continuous_toFun))
     (fun _ ↦ hom_ext fun _ ↦ rfl)
     (fun _ _ hm ↦ hom_ext fun q ↦ Congruence.induction_on q fun x ↦ congr_hom hm x)
+
 /-- Propositional form of `quotientCoforkIsColimit`: under `SatisfiesBournTerms`, the kernel-pair
 coequalizer of `f` is realized by `(Congruence.ker f.hom).Quotient` with the quotient topology. -/
 theorem isColimit_quotientCofork_of_satisfiesBournTerms
@@ -969,6 +1045,7 @@ section PositiveWitnesses
 /-- Local `Language.ring`-structure instance on `ULift.{w} ℤ`. -/
 local instance instRingStructULiftIntTop : Language.ring.Structure (ULift.{w} ℤ) :=
   ringStructureOfRing (ULift.{w} ℤ)
+
 /-- Local `subZeroLanguage`-structure instance on `ULift.{w} ℤ`. -/
 local instance instSubZeroULiftIntTop : subZeroLanguage.Structure (ULift.{w} ℤ) :=
   subZeroStructureOfAddCommGroup (ULift.{w} ℤ)
@@ -980,10 +1057,12 @@ instance instNontrivialRingVarietyTopModelCat :
   have : IsTopologicalStructure Language.ring (ULift.{w} ℤ) :=
     isTopologicalStructure_of_discreteTopology (ULift.{w} ℤ)
   exact nontrivial_topModelCat_of_nontrivial_carrier (M := ULift.{w} ℤ) uliftInt_models_ringVariety
+
 /-- `Variety.TopModelCat.{0, 0, w} ringVariety` is regular in every universe `w`. -/
 theorem ringVariety_topModelCat_regular :
     Regular (Variety.TopModelCat.{0, 0, w} ringVariety) :=
   Variety.TopModelCat.regular_of_satisfiesBournTerms ringVariety_satisfiesBournTerms
+
 /-- `Variety.TopModelCat.{0, 0, w} ringVariety` is Bourn-protomodular in every universe `w`. -/
 theorem ringVariety_topModelCat_isBournProtomodular :
     IsBournProtomodular (Variety.TopModelCat.{0, 0, w} ringVariety) :=
@@ -997,10 +1076,12 @@ instance instNontrivialSubCancelVarietyTopModelCat :
     isTopologicalStructure_of_discreteTopology (ULift.{w} ℤ)
   exact nontrivial_topModelCat_of_nontrivial_carrier (M := ULift.{w} ℤ)
     models_subCancelVariety_uliftInt
+
 /-- `Variety.TopModelCat.{0, 0, w} subCancelVariety` is regular in every universe `w`. -/
 theorem subCancelVariety_topModelCat_regular :
     Regular (Variety.TopModelCat.{0, 0, w} subCancelVariety) :=
   Variety.TopModelCat.regular_of_satisfiesBournTerms subCancelVariety_satisfiesBournTerms
+
 /-- `Variety.TopModelCat.{0, 0, w} subCancelVariety` is Bourn-protomodular in every universe `w`. -/
 theorem subCancelVariety_topModelCat_isBournProtomodular :
     IsBournProtomodular (Variety.TopModelCat.{0, 0, w} subCancelVariety) :=

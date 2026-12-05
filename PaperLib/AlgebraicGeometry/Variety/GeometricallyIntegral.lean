@@ -76,6 +76,7 @@ variable {X : Scheme.{u}}
 integral structure morphism `X ↘ Spec (.of K)`. -/
 class IsGeometricallyIntegralVarietyOver (K : Type u) [Field K] [X.Over (Spec (.of K))] : Prop
     extends X.IsVarietyOver K, GeometricallyIntegral (X ↘ Spec (.of K))
+
 /-- A `K`-scheme `X` is a geometrically integral variety over `K` if and only if it is a variety
 over `K` and `X ↘ Spec (.of K)` is geometrically integral. -/
 @[grind =] theorem isGeometricallyIntegralVarietyOver_iff (K : Type u) [Field K]
@@ -97,6 +98,7 @@ instance instIsGeometricallyIntegralVarietyOverSpecSelf :
       rw [Algebra.algebraMap_self, CommRingCat.ofHom_id, Spec.map_id]; infer_instance
     exact TauCeti.AlgebraicGeometry.geometricallyIntegral_of_isIso _
   exact ⟨⟩
+
 /-- Being a geometrically integral variety over `K` is invariant under `K`-isomorphisms. -/
 theorem isGeometricallyIntegralVarietyOver_iff_of_iso {X' X : Scheme.{u}}
     [Scheme.Over X' (Spec (.of K))] [Scheme.Over X (Spec (.of K))] (e : X' ≅ X)

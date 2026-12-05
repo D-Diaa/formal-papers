@@ -47,22 +47,28 @@ variable {d : ℕ} {α β : Type*}
 
 /-- Spatial lattice shift by `h : Fin d → ℤ` on `(Fin d → ℤ) → α`. -/
 def latticeShift (h : Fin d → ℤ) (f : (Fin d → ℤ) → α) : (Fin d → ℤ) → α := fun x ↦ f (x + h)
+
 /-- Definitional expansion of `ProbabilityTheory.latticeShift`. -/
 theorem latticeShift_def (h : Fin d → ℤ) (f : (Fin d → ℤ) → α) :
     latticeShift h f = fun x ↦ f (x + h) := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.latticeShift`. -/
 @[simp, grind =] theorem latticeShift_apply (h : Fin d → ℤ) (f : (Fin d → ℤ) → α)
     (x : Fin d → ℤ) : latticeShift h f x = f (x + h) := rfl
+
 /-- Shifting by `0` is the identity on `(Fin d → ℤ) → α`. -/
 @[simp, grind =] theorem latticeShift_zero (f : (Fin d → ℤ) → α) :
     latticeShift (0 : Fin d → ℤ) f = f := by ext x; simp
+
 /-- Additive shift law `latticeShift (h₁ + h₂) f = latticeShift h₁ (latticeShift h₂ f)`. -/
 theorem latticeShift_add (h₁ h₂ : Fin d → ℤ) (f : (Fin d → ℤ) → α) :
     latticeShift (h₁ + h₂) f = latticeShift h₁ (latticeShift h₂ f) := by ext x; simp [add_assoc]
+
 /-- Composing two lattice shifts adds their offsets. -/
 @[simp, grind =] theorem latticeShift_latticeShift (h₁ h₂ : Fin d → ℤ) (f : (Fin d → ℤ) → α) :
     latticeShift h₁ (latticeShift h₂ f) = latticeShift (h₁ + h₂) f :=
   (latticeShift_add h₁ h₂ f).symm
+
 /-- Function-level composition law for `ProbabilityTheory.latticeShift`. -/
 @[simp, grind =] theorem latticeShift_comp_latticeShift (h₁ h₂ : Fin d → ℤ) :
     latticeShift (α := α) h₁ ∘ latticeShift h₂ = latticeShift (h₁ + h₂) := by
@@ -83,6 +89,7 @@ def latticeShiftMeasurableEquiv [MeasurableSpace α] (h : Fin d → ℤ) :
 /-- Forward evaluation of `ProbabilityTheory.latticeShiftMeasurableEquiv`. -/
 @[simp, grind =] theorem latticeShiftMeasurableEquiv_apply [MeasurableSpace α] (h : Fin d → ℤ)
     (f : (Fin d → ℤ) → α) : latticeShiftMeasurableEquiv h f = latticeShift h f := rfl
+
 /-- Inverse evaluation of `ProbabilityTheory.latticeShiftMeasurableEquiv`. -/
 @[simp, grind =] theorem latticeShiftMeasurableEquiv_symm_apply [MeasurableSpace α] (h : Fin d → ℤ)
     (f : (Fin d → ℤ) → α) : (latticeShiftMeasurableEquiv h).symm f = latticeShift (-h) f := rfl
@@ -90,15 +97,19 @@ def latticeShiftMeasurableEquiv [MeasurableSpace α] (h : Fin d → ℤ) :
 /-- Diagonal spatial lattice shift by `h` on `((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)`. -/
 def prodLatticeShift (h : Fin d → ℤ) (q : ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)) :
     ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β) := (latticeShift h q.1, latticeShift h q.2)
+
 /-- Definitional expansion of `ProbabilityTheory.prodLatticeShift`. -/
 theorem prodLatticeShift_def (h : Fin d → ℤ) (q : ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)) :
     prodLatticeShift h q = (latticeShift h q.1, latticeShift h q.2) := rfl
+
 /-- Componentwise evaluation of `ProbabilityTheory.prodLatticeShift`. -/
 @[simp, grind =] theorem prodLatticeShift_apply (h : Fin d → ℤ) (f : (Fin d → ℤ) → α)
     (g : (Fin d → ℤ) → β) : prodLatticeShift h (f, g) = (latticeShift h f, latticeShift h g) := rfl
+
 /-- Shifting a product configuration by `0` is the identity. -/
 @[simp, grind =] theorem prodLatticeShift_zero (q : ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)) :
     prodLatticeShift (0 : Fin d → ℤ) q = q := by rcases q with ⟨f, g⟩; simp
+
 /-- Composing two diagonal product shifts adds their offsets. -/
 @[simp, grind =] theorem prodLatticeShift_prodLatticeShift (h₁ h₂ : Fin d → ℤ)
     (q : ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)) :
@@ -124,6 +135,7 @@ def prodLatticeShiftMeasurableEquiv [MeasurableSpace α] [MeasurableSpace β] (h
 @[simp, grind =] theorem prodLatticeShiftMeasurableEquiv_apply [MeasurableSpace α]
     [MeasurableSpace β] (h : Fin d → ℤ) (q : ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)) :
     prodLatticeShiftMeasurableEquiv h q = prodLatticeShift h q := rfl
+
 /-- Inverse evaluation of `ProbabilityTheory.prodLatticeShiftMeasurableEquiv`. -/
 @[simp, grind =] theorem prodLatticeShiftMeasurableEquiv_symm_apply [MeasurableSpace α]
     [MeasurableSpace β] (h : Fin d → ℤ) (q : ((Fin d → ℤ) → α) × ((Fin d → ℤ) → β)) :
@@ -140,10 +152,12 @@ preserves `ν`. -/
 def IsLatticeShiftInvariant (d : ℕ) {α : Type*} [MeasurableSpace α]
     (ν : Measure ((Fin d → ℤ) → α)) : Prop :=
   ∀ h : Fin d → ℤ, MeasurePreserving (latticeShift h) ν ν
+
 /-- Definitional expansion of `ProbabilityTheory.IsLatticeShiftInvariant`. -/
 theorem isLatticeShiftInvariant_def (d : ℕ) {α : Type*} [MeasurableSpace α]
     (ν : Measure ((Fin d → ℤ) → α)) : IsLatticeShiftInvariant d ν =
       ∀ h : Fin d → ℤ, MeasurePreserving (latticeShift h) ν ν := rfl
+
 /-- Logical characterization of `ProbabilityTheory.IsLatticeShiftInvariant`. -/
 @[simp, grind =] theorem isLatticeShiftInvariant_iff (d : ℕ) {α : Type*} [MeasurableSpace α]
     {ν : Measure ((Fin d → ℤ) → α)} : IsLatticeShiftInvariant d ν ↔
@@ -156,12 +170,14 @@ def IsErgodicLatticeShift (d : ℕ) {α : Type*} [MeasurableSpace α]
   IsProbabilityMeasure ν ∧ IsLatticeShiftInvariant d ν ∧
     ∀ s : Set ((Fin d → ℤ) → α), MeasurableSet s →
       (∀ h : Fin d → ℤ, latticeShift h ⁻¹' s = s) → ν s = 0 ∨ ν s = 1
+
 /-- Definitional expansion of `ProbabilityTheory.IsErgodicLatticeShift`. -/
 theorem isErgodicLatticeShift_def (d : ℕ) {α : Type*} [MeasurableSpace α]
     (ν : Measure ((Fin d → ℤ) → α)) : IsErgodicLatticeShift d ν =
       (IsProbabilityMeasure ν ∧ IsLatticeShiftInvariant d ν ∧
         ∀ s : Set ((Fin d → ℤ) → α), MeasurableSet s →
           (∀ h : Fin d → ℤ, latticeShift h ⁻¹' s = s) → ν s = 0 ∨ ν s = 1) := rfl
+
 /-- Logical characterization of `ProbabilityTheory.IsErgodicLatticeShift`. -/
 @[simp, grind =] theorem isErgodicLatticeShift_iff (d : ℕ) {α : Type*} [MeasurableSpace α]
     {ν : Measure ((Fin d → ℤ) → α)} : IsErgodicLatticeShift d ν ↔
@@ -175,9 +191,11 @@ variable {d : ℕ} {α : Type*} [MeasurableSpace α]
 /-- Every lattice-shift-ergodic measure is a probability measure. -/
 theorem IsErgodicLatticeShift.isProbabilityMeasure {ν : Measure ((Fin d → ℤ) → α)}
     (hν : IsErgodicLatticeShift d ν) : IsProbabilityMeasure ν := hν.1
+
 /-- Every lattice-shift-ergodic measure is lattice-shift-invariant. -/
 theorem IsErgodicLatticeShift.isLatticeShiftInvariant {ν : Measure ((Fin d → ℤ) → α)}
     (hν : IsErgodicLatticeShift d ν) : IsLatticeShiftInvariant d ν := hν.2.1
+
 /-- Any measurable shift-invariant set has measure `0` or `1` under an ergodic law. -/
 theorem IsErgodicLatticeShift.measure_eq_zero_or_one {ν : Measure ((Fin d → ℤ) → α)}
     (hν : IsErgodicLatticeShift d ν) {s : Set ((Fin d → ℤ) → α)} (hs : MeasurableSet s)
@@ -322,22 +340,27 @@ private lemma integrable_of_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     Integrable f P :=
   Integrable.of_mem_Icc (-C) C hf.aemeasurable (Filter.Eventually.of_forall fun ω ↦
     abs_le.mp (hC ω))
+
 private lemma integrable_mul_of_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {f g : Ω → ℝ} (hf : Measurable f) (hg : Measurable g)
     {C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁) (hf_bd : ∀ ω, |f ω| ≤ C₁) (hg_bd : ∀ ω, |g ω| ≤ C₂) :
     Integrable (fun ω ↦ f ω * g ω) P :=
   integrable_of_abs_le (hf.mul hg) (C := C₁ * C₂) fun ω ↦ by
     rw [abs_mul]; exact mul_le_mul (hf_bd ω) (hg_bd ω) (abs_nonneg _) hC₁
+
 private lemma abs_ind_le {Ω : Type*} (s : Set Ω) (ω : Ω) :
     |s.indicator (fun _ ↦ (1 : ℝ)) ω| ≤ 1 := by by_cases h : ω ∈ s <;> simp [h]
+
 private lemma abs_ind_sub_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (s : Set Ω) (ω : Ω) :
     |s.indicator (fun _ ↦ (1 : ℝ)) ω - P.real s| ≤ 1 := by
   rw [abs_le]; have h01 : 0 ≤ P.real s ∧ P.real s ≤ 1 := ⟨measureReal_nonneg, measureReal_le_one⟩
   by_cases h : ω ∈ s <;> simp [h] <;> linarith
+
 private lemma integrable_ind {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
     {s : Set Ω} (hs : MeasurableSet s) : Integrable (s.indicator fun _ ↦ (1 : ℝ)) P :=
   integrable_of_abs_le ((measurable_const (a := (1 : ℝ))).indicator hs) (abs_ind_le s)
+
 private lemma integral_ind_sub_const {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {s : Set Ω} (hs : MeasurableSet s) (a : ℝ) :
     ∫ ω, (s.indicator (fun _ ↦ (1 : ℝ)) ω - a) ∂P = P.real s - a := by

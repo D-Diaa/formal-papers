@@ -598,10 +598,13 @@ theorem latticeDartPolygon_def :
 
 /-- Vertex `0` of `Polygon.latticeDartPolygon` is `(0, 0)`. -/
 @[simp, grind =] theorem latticeDartPolygon_zero : latticeDartPolygon 0 = !₂[0, 0] := by rfl
+
 /-- Vertex `1` of `Polygon.latticeDartPolygon` is `(4, 0)`. -/
 @[simp, grind =] theorem latticeDartPolygon_one : latticeDartPolygon 1 = !₂[4, 0] := by rfl
+
 /-- Vertex `2` of `Polygon.latticeDartPolygon` is `(1, 1)`. -/
 @[simp, grind =] theorem latticeDartPolygon_two : latticeDartPolygon 2 = !₂[1, 1] := by rfl
+
 /-- Vertex `3` of `Polygon.latticeDartPolygon` is `(0, 4)`. -/
 @[simp, grind =] theorem latticeDartPolygon_three : latticeDartPolygon 3 = !₂[0, 4] := by rfl
 

@@ -90,8 +90,11 @@ private def leg4 (i : Fin 4) : H →ₐ[R] (H ⊗[R] H) ⊗[R] (H ⊗[R] H) :=
   (block4 ⟨i.val / 2, by omega⟩).comp (inPair ⟨i.val % 2, by omega⟩)
 
 private lemma leg4_zero (a : H) : leg4 (R := R) 0 a = (a ⊗ₜ[R] 1) ⊗ₜ[R] (1 ⊗ₜ[R] 1) := rfl
+
 private lemma leg4_one (a : H) : leg4 (R := R) 1 a = (1 ⊗ₜ[R] a) ⊗ₜ[R] (1 ⊗ₜ[R] 1) := rfl
+
 private lemma leg4_two (a : H) : leg4 (R := R) 2 a = (1 ⊗ₜ[R] 1) ⊗ₜ[R] (a ⊗ₜ[R] 1) := rfl
+
 private lemma leg4_three (a : H) : leg4 (R := R) 3 a = (1 ⊗ₜ[R] 1) ⊗ₜ[R] (1 ⊗ₜ[R] a) := rfl
 
 private lemma commute_leg4 {i j : Fin 4} (hij : i ≠ j) (a b : H) :

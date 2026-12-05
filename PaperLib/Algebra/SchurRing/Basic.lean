@@ -336,29 +336,38 @@ theorem toSubring_injective :
 
 /-- Zero belongs to every Schur ring. -/
 theorem zero_mem (S : SchurRing Γ) : (0 : MonoidAlgebra ℤ Γ) ∈ S := S.toSubring.zero_mem
+
 /-- The multiplicative identity `1` belongs to every Schur ring. -/
 theorem one_mem (S : SchurRing Γ) : (1 : MonoidAlgebra ℤ Γ) ∈ S := S.toSubring.one_mem
+
 /-- Closure of a Schur ring under addition. -/
 theorem add_mem (S : SchurRing Γ) {x y : MonoidAlgebra ℤ Γ} (hx : x ∈ S) (hy : y ∈ S) :
     x + y ∈ S := S.toSubring.add_mem hx hy
+
 /-- Closure of a Schur ring under negation. -/
 theorem neg_mem (S : SchurRing Γ) {x : MonoidAlgebra ℤ Γ} (hx : x ∈ S) : -x ∈ S :=
   S.toSubring.neg_mem hx
+
 /-- Closure of a Schur ring under subtraction. -/
 theorem sub_mem (S : SchurRing Γ) {x y : MonoidAlgebra ℤ Γ} (hx : x ∈ S) (hy : y ∈ S) :
     x - y ∈ S := S.toSubring.sub_mem hx hy
+
 /-- Closure of a Schur ring under group-ring multiplication. -/
 theorem mul_mem (S : SchurRing Γ) {x y : MonoidAlgebra ℤ Γ} (hx : x ∈ S) (hy : y ∈ S) :
     x * y ∈ S := S.toSubring.mul_mem hx hy
+
 /-- Closure of a Schur ring under natural-number powers. -/
 theorem pow_mem (S : SchurRing Γ) {x : MonoidAlgebra ℤ Γ} (hx : x ∈ S) (n : ℕ) :
     x ^ n ∈ S := S.toSubring.pow_mem hx n
+
 /-- Closure of a Schur ring under `ℤ`-scalar multiplication. -/
 theorem zsmul_mem (S : SchurRing Γ) {x : MonoidAlgebra ℤ Γ} (hx : x ∈ S) (n : ℤ) :
     n • x ∈ S := S.toSubring.zsmul_mem hx n
+
 /-- Closure of a Schur ring under list sums. -/
 theorem list_sum_mem (S : SchurRing Γ) {l : List (MonoidAlgebra ℤ Γ)} (hl : ∀ x ∈ l, x ∈ S) :
     l.sum ∈ S := S.toSubring.list_sum_mem hl
+
 /-- Closure of a Schur ring under `Finset` sums. -/
 theorem finset_sum_mem (S : SchurRing Γ) {ι : Type*} (s : Finset ι) (f : ι → MonoidAlgebra ℤ Γ)
     (hf : ∀ i ∈ s, f i ∈ S) : ∑ i ∈ s, f i ∈ S := S.toSubring.sum_mem hf
@@ -474,19 +483,24 @@ theorem basicSets_eq_of_isPartition {S : SchurRing Γ} {P : Set (Set Γ)} (hP : 
 /-- The basic sets of a Schur ring `S` form a partition of `Γ`. -/
 theorem isPartition_basicSets (S : SchurRing Γ) : Setoid.IsPartition S.basicSets := by
   obtain ⟨P, hP, _, _, hspan⟩ := S.exists_partition'; rwa [basicSets_eq_of_isPartition hP hspan]
+
 /-- Every basic set of a Schur ring is nonempty. -/
 theorem nonempty_of_mem_basicSets {S : SchurRing Γ} {B : Set Γ} (hB : B ∈ S.basicSets) :
     B.Nonempty := hB.1
+
 /-- Every group element `g : Γ` belongs to a unique basic set of `S`. -/
 theorem existsUnique_mem_basicSets (S : SchurRing Γ) (g : Γ) : ∃! B ∈ S.basicSets, g ∈ B :=
   S.isPartition_basicSets.2 g
+
 /-- Two basic sets sharing an element are equal. -/
 theorem eq_of_mem_basicSets {S : SchurRing Γ} {B₁ B₂ : Set Γ} {g : Γ}
     (h₁ : B₁ ∈ S.basicSets) (h₂ : B₂ ∈ S.basicSets) (hg₁ : g ∈ B₁) (hg₂ : g ∈ B₂) : B₁ = B₂ :=
   (S.existsUnique_mem_basicSets g).unique ⟨h₁, hg₁⟩ ⟨h₂, hg₂⟩
+
 /-- Distinct basic sets of a Schur ring are disjoint. -/
 theorem pairwiseDisjoint_basicSets (S : SchurRing Γ) : S.basicSets.PairwiseDisjoint id :=
   S.isPartition_basicSets.pairwiseDisjoint
+
 /-- The basic sets of `S` cover `Γ`. -/
 @[simp] theorem sUnion_basicSets (S : SchurRing Γ) : ⋃₀ S.basicSets = Set.univ :=
   S.isPartition_basicSets.sUnion_eq_univ
@@ -533,21 +547,26 @@ theorem groupInv_mem (S : SchurRing Γ) {r : MonoidAlgebra ℤ Γ} (hr : r ∈ S
 /-- Two Schur rings with the same basic sets are equal. -/
 theorem ext_basicSets {S₁ S₂ : SchurRing Γ} (h : S₁.basicSets = S₂.basicSets) : S₁ = S₂ := by
   ext r; simp only [mem_toSubring, mem_iff_const_on_basicSets, h]
+
 /-- Equality of `basicSets` characterizes equality of Schur rings. -/
 @[simp] theorem basicSets_inj {S₁ S₂ : SchurRing Γ} : S₁.basicSets = S₂.basicSets ↔ S₁ = S₂ :=
   ⟨ext_basicSets, fun h ↦ h ▸ rfl⟩
 
 /-- The set of **basic elements** (basis `𝓑[S]`) of a Schur ring `S`. -/
 def basicElements (S : SchurRing Γ) : Set (MonoidAlgebra ℤ Γ) := simpleQuantity '' S.basicSets
+
 /-- Definitional unfolding of `SchurRing.basicElements`. -/
 theorem basicElements_def (S : SchurRing Γ) : S.basicElements = simpleQuantity '' S.basicSets :=
   rfl
+
 /-- Membership characterization for `SchurRing.basicElements`. -/
 @[simp, grind =] theorem mem_basicElements_iff {S : SchurRing Γ} {r : MonoidAlgebra ℤ Γ} :
     r ∈ S.basicElements ↔ ∃ B ∈ S.basicSets, simpleQuantity B = r := Iff.rfl
+
 /-- `simpleQuantity B` is a basic element of `S` iff `B ∈ S.basicSets`. -/
 theorem simpleQuantity_mem_basicElements_iff {S : SchurRing Γ} {B : Set Γ} :
     simpleQuantity B ∈ S.basicElements ↔ B ∈ S.basicSets := simpleQuantity_injective.mem_set_image
+
 /-- Every basic element of `S` belongs to `S`. -/
 theorem basicElements_subset (S : SchurRing Γ) :
     S.basicElements ⊆ (S : Set (MonoidAlgebra ℤ Γ)) := by
@@ -555,8 +574,10 @@ theorem basicElements_subset (S : SchurRing Γ) :
 
 /-- The **rank** of a Schur ring `S`, defined as `S.basicSets.ncard`. -/
 def rank (S : SchurRing Γ) : ℕ := S.basicSets.ncard
+
 /-- Definitional unfolding of `SchurRing.rank`. -/
 theorem rank_def (S : SchurRing Γ) : S.rank = S.basicSets.ncard := rfl
+
 /-- Every Schur ring over a finite group has positive rank. -/
 theorem rank_pos (S : SchurRing Γ) : 0 < S.rank :=
   (Set.ncard_pos (Set.toFinite _)).mpr ⟨{1}, S.singleton_one_mem_basicSets⟩
@@ -610,9 +631,11 @@ theorem subset_of_mem_basicSets_of_simpleQuantity_mem {S : SchurRing Γ} {B A : 
 
 /-- A group element `γ : Γ` is **isolated** in `S` if `single γ 1 ∈ S.basicElements`. -/
 def IsIsolated (S : SchurRing Γ) (γ : Γ) : Prop := MonoidAlgebra.single γ 1 ∈ S.basicElements
+
 /-- Definitional unfolding of `SchurRing.IsIsolated`. -/
 theorem isIsolated_def (S : SchurRing Γ) (γ : Γ) :
     S.IsIsolated γ = (MonoidAlgebra.single γ 1 ∈ S.basicElements) := rfl
+
 /-- `γ` is isolated in `S` iff `{γ} ∈ S.basicSets`. -/
 @[grind =] theorem isIsolated_iff_singleton_mem_basicSets {S : SchurRing Γ} {γ : Γ} :
     S.IsIsolated γ ↔ ({γ} : Set Γ) ∈ S.basicSets := by
@@ -651,17 +674,21 @@ def isolatedSubgroup (S : SchurRing Γ) : Subgroup Γ where
 /-- Membership in `SchurRing.isolatedSubgroup`. -/
 @[simp, grind =] theorem mem_isolatedSubgroup_iff {S : SchurRing Γ} {γ : Γ} :
     γ ∈ S.isolatedSubgroup ↔ S.IsIsolated γ := Iff.rfl
+
 /-- Natural-number powers of an isolated element in a Schur ring are isolated. -/
 theorem IsIsolated.pow {S : SchurRing Γ} {x : Γ} (hx : S.IsIsolated x) (n : ℕ) :
     S.IsIsolated (x ^ n) := S.isolatedSubgroup.pow_mem hx n
+
 /-- Integer powers of an isolated element in a Schur ring are isolated. -/
 theorem IsIsolated.zpow {S : SchurRing Γ} {x : Γ} (hx : S.IsIsolated x) (n : ℤ) :
     S.IsIsolated (x ^ n) := S.isolatedSubgroup.zpow_mem hx n
 
 /-- A Schur ring `S` is **trivial** if every element of `Γ` is isolated in `S`. -/
 def IsTrivial (S : SchurRing Γ) : Prop := ∀ γ : Γ, S.IsIsolated γ
+
 /-- Definitional unfolding of `SchurRing.IsTrivial`. -/
 theorem isTrivial_def (S : SchurRing Γ) : S.IsTrivial = ∀ γ : Γ, S.IsIsolated γ := rfl
+
 /-- Characterization of `SchurRing.IsTrivial`. -/
 @[grind =] theorem isTrivial_iff {S : SchurRing Γ} :
     S.IsTrivial ↔ ∀ γ : Γ, S.IsIsolated γ := Iff.rfl
@@ -922,11 +949,13 @@ def ofLevelSetClosed (R : Subring (MonoidAlgebra ℤ Γ))
     (huniv : simpleQuantity (Set.univ : Set Γ) ∈ R) (hinv : ∀ r ∈ R, groupInv r ∈ R)
     (hlevel : ∀ r ∈ R, ∀ k : ℤ, levelSet r k ∈ R) :
     (ofLevelSetClosed R huniv hinv hlevel).toSubring = R := rfl
+
 /-- Underlying carrier set of `SchurRing.ofLevelSetClosed`. -/
 @[simp] theorem coe_ofLevelSetClosed (R : Subring (MonoidAlgebra ℤ Γ))
     (huniv : simpleQuantity (Set.univ : Set Γ) ∈ R) (hinv : ∀ r ∈ R, groupInv r ∈ R)
     (hlevel : ∀ r ∈ R, ∀ k : ℤ, levelSet r k ∈ R) :
     (ofLevelSetClosed R huniv hinv hlevel : Set (MonoidAlgebra ℤ Γ)) = R := rfl
+
 /-- Membership in `SchurRing.ofLevelSetClosed`. -/
 @[simp, grind =] theorem mem_ofLevelSetClosed {R : Subring (MonoidAlgebra ℤ Γ)}
     {huniv : simpleQuantity (Set.univ : Set Γ) ∈ R} {hinv : ∀ r ∈ R, groupInv r ∈ R}
@@ -951,8 +980,10 @@ theorem le_iff_basicSets_refines {S₁ S₂ : SchurRing Γ} :
 instance instTop : Top (SchurRing Γ) where
   top := ofLevelSetClosed ⊤ (Subring.mem_top _) (fun _ _ ↦ Subring.mem_top _)
     (fun _ _ _ ↦ Subring.mem_top _)
+
 /-- Every element of `MonoidAlgebra ℤ Γ` belongs to `⊤ : SchurRing Γ`. -/
 @[simp] theorem mem_top (r : MonoidAlgebra ℤ Γ) : r ∈ (⊤ : SchurRing Γ) := Subring.mem_top r
+
 /-- Underlying subring of `⊤ : SchurRing Γ`. -/
 @[simp] theorem toSubring_top : (⊤ : SchurRing Γ).toSubring = ⊤ := rfl
 
@@ -961,6 +992,7 @@ instance instMin : Min (SchurRing Γ) where
   min S₁ S₂ := ofLevelSetClosed (S₁.toSubring ⊓ S₂.toSubring) ⟨S₁.univ_mem, S₂.univ_mem⟩
     (fun _ hr ↦ ⟨S₁.groupInv_mem hr.1, S₂.groupInv_mem hr.2⟩)
     (fun _ hr k ↦ ⟨S₁.levelSet_mem hr.1 k, S₂.levelSet_mem hr.2 k⟩)
+
 /-- Membership in `S₁ ⊓ S₂`. -/
 @[simp, grind =] theorem mem_inf {S₁ S₂ : SchurRing Γ} {r : MonoidAlgebra ℤ Γ} :
     r ∈ S₁ ⊓ S₂ ↔ r ∈ S₁ ∧ r ∈ S₂ := Iff.rfl
@@ -983,6 +1015,7 @@ instance instInfSet : InfSet (SchurRing Γ) where
 
 /-- Bottom element of `SchurRing Γ`, equal to the intersection of all Schur rings on `Γ`. -/
 instance instBot : Bot (SchurRing Γ) where bot := sInf Set.univ
+
 /-- `sInf 𝒜` is the greatest lower bound of `𝒜` in `SchurRing Γ`. -/
 theorem isGLB_sInf (𝒜 : Set (SchurRing Γ)) : IsGLB 𝒜 (sInf 𝒜) :=
   ⟨fun _ hS _ hr ↦ mem_sInf.mp hr _ hS, fun _ hB _ hr ↦ mem_sInf.mpr fun _ hS ↦ hB hS hr⟩
@@ -1107,12 +1140,15 @@ theorem basicSets_bot_of_nontrivial [Nontrivial Γ] :
 
 /-- The **Schur ring generated by a set of elements** `X : Set (MonoidAlgebra ℤ Γ)`. -/
 def closure (X : Set (MonoidAlgebra ℤ Γ)) : SchurRing Γ := sInf {S : SchurRing Γ | X ⊆ S}
+
 /-- Definitional unfolding of `SchurRing.closure`. -/
 theorem closure_def (X : Set (MonoidAlgebra ℤ Γ)) :
     closure X = sInf {S : SchurRing Γ | X ⊆ S} := rfl
+
 /-- Every generating set `X` is contained in `SchurRing.closure X`. -/
 theorem subset_closure (X : Set (MonoidAlgebra ℤ Γ)) :
     X ⊆ (closure X : Set (MonoidAlgebra ℤ Γ)) := fun _ hx ↦ mem_sInf.mpr fun _ hS ↦ hS hx
+
 /-- Universal property of `SchurRing.closure`. -/
 @[simp, grind =] theorem closure_le_iff {X : Set (MonoidAlgebra ℤ Γ)} {S : SchurRing Γ} :
     closure X ≤ S ↔ X ⊆ (S : Set (MonoidAlgebra ℤ Γ)) :=
@@ -1120,24 +1156,31 @@ theorem subset_closure (X : Set (MonoidAlgebra ℤ Γ)) :
 
 /-- The **Schur ring generated by a single group-ring element** `r : MonoidAlgebra ℤ Γ`. -/
 def ofElement (r : MonoidAlgebra ℤ Γ) : SchurRing Γ := closure {r}
+
 /-- Definitional unfolding of `SchurRing.ofElement`. -/
 theorem ofElement_def (r : MonoidAlgebra ℤ Γ) : ofElement r = closure {r} := rfl
+
 /-- `r` belongs to the Schur ring `ofElement r` it generates. -/
 theorem mem_ofElement (r : MonoidAlgebra ℤ Γ) : r ∈ ofElement r :=
   subset_closure {r} (Set.mem_singleton r)
+
 /-- Universal property of `SchurRing.ofElement`. -/
 @[simp, grind =] theorem ofElement_le_iff {r : MonoidAlgebra ℤ Γ} {S : SchurRing Γ} :
     ofElement r ≤ S ↔ r ∈ S := by rw [ofElement_def, closure_le_iff, Set.singleton_subset_iff]; rfl
 
 /-- The **Schur ring `⟨⟨C⟩⟩` generated by a subset** `C : Set Γ`. -/
 def ofSet (C : Set Γ) : SchurRing Γ := closure {simpleQuantity C}
+
 /-- Definitional unfolding of `SchurRing.ofSet`. -/
 theorem ofSet_def (C : Set Γ) : ofSet C = closure {simpleQuantity C} := rfl
+
 /-- `ofSet C` coincides with `ofElement (simpleQuantity C)`. -/
 theorem ofSet_eq_ofElement (C : Set Γ) : ofSet C = ofElement (simpleQuantity C) := rfl
+
 /-- The simple quantity `simpleQuantity C` belongs to `ofSet C`. -/
 theorem simpleQuantity_mem_ofSet (C : Set Γ) : simpleQuantity C ∈ ofSet C :=
   mem_ofElement (simpleQuantity C)
+
 /-- Universal property of `SchurRing.ofSet`: `ofSet C ≤ S ↔ simpleQuantity C ∈ S`. -/
 @[simp, grind =] theorem ofSet_le_iff {C : Set Γ} {S : SchurRing Γ} :
     ofSet C ≤ S ↔ simpleQuantity C ∈ S := ofElement_le_iff

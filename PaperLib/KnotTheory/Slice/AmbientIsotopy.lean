@@ -102,13 +102,16 @@ def addCircleDiffeomorphCircle (k : ℕ∞ω) :
 /-- The underlying equivalence of `addCircleDiffeomorphCircle` is `AddCircle.homeomorphCircle'`. -/
 theorem addCircleDiffeomorphCircle_def (k : ℕ∞ω) :
     (addCircleDiffeomorphCircle k).toEquiv = AddCircle.homeomorphCircle'.toEquiv := rfl
+
 /-- The underlying homeomorphism of `addCircleDiffeomorphCircle` is
 `AddCircle.homeomorphCircle'`. -/
 theorem toHomeomorph_addCircleDiffeomorphCircle (k : ℕ∞ω) :
     (addCircleDiffeomorphCircle k).toHomeomorph = AddCircle.homeomorphCircle' := rfl
+
 /-- The underlying function of `addCircleDiffeomorphCircle k` is `AddCircle.homeomorphCircle'`. -/
 @[simp, grind =] theorem coe_addCircleDiffeomorphCircle (k : ℕ∞ω) :
     ⇑(addCircleDiffeomorphCircle k) = AddCircle.homeomorphCircle' := rfl
+
 /-- The underlying function of `(addCircleDiffeomorphCircle k).symm` is
 `AddCircle.homeomorphCircle'.symm`. -/
 @[simp, grind =] theorem coe_addCircleDiffeomorphCircle_symm (k : ℕ∞ω) :
@@ -215,6 +218,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
       (fun t ↦ (hσ t).symm) (K.compDiffeomorph_apply σ)
   · exact isSmoothlySlice_congr_lift_of_deriv_neg (fun t ↦ (hneg t).1) hF (fun t ↦ (hneg t).2)
       (fun t ↦ (hσ t).symm) (K.compDiffeomorph_apply σ)
+
 /-- Topological sliceness is invariant under precomposing a knot with any smooth
 self-diffeomorphism of `Circle`. -/
 @[simp, grind =] theorem isTopologicallySlice_compDiffeomorph_iff
@@ -225,23 +229,27 @@ self-diffeomorphism of `Circle`. -/
       (fun t ↦ (hσ t).symm) (K.compDiffeomorph_apply σ)
   · exact isTopologicallySlice_congr_lift_of_deriv_neg (fun t ↦ (hneg t).1) hF (fun t ↦ (hneg t).2)
       (fun t ↦ (hσ t).symm) (K.compDiffeomorph_apply σ)
+
 /-- The smooth slice genus is invariant under precomposing a knot with any smooth
 self-diffeomorphism of `Circle`. -/
 @[simp, grind =] theorem sliceGenus_compDiffeomorph
     (K : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)) (σ : Circle ≃ₘ⟮𝓡 1, 𝓡 1⟯ Circle) :
     sliceGenus (K.compDiffeomorph σ) = sliceGenus K :=
   sliceGenus_congr_range (K.range_compDiffeomorph σ)
+
 /-- The topological slice genus is invariant under precomposing a knot with any smooth
 self-diffeomorphism of `Circle`. -/
 @[simp, grind =] theorem topologicalSliceGenus_compDiffeomorph
     (K : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)) (σ : Circle ≃ₘ⟮𝓡 1, 𝓡 1⟯ Circle) :
     topologicalSliceGenus (K.compDiffeomorph σ) = topologicalSliceGenus K :=
   topologicalSliceGenus_congr_range (K.range_compDiffeomorph σ)
+
 /-- Smooth knots in `Sⁿ` with the same image are smoothly slice together. -/
 theorem isSmoothlySlice_congr_range {K K' : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)}
     (h : Set.range K = Set.range K') : IsSmoothlySlice K ↔ IsSmoothlySlice K' := by
   obtain ⟨σ, rfl, -⟩ := SmoothCircleEmbedding.existsUnique_diffeomorph_of_range_eq h
   exact (isSmoothlySlice_compDiffeomorph_iff K σ).symm
+
 /-- Smooth knots in `Sⁿ` with the same image are topologically slice together. -/
 theorem isTopologicallySlice_congr_range {K K' : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)}
     (h : Set.range K = Set.range K') : IsTopologicallySlice K ↔ IsTopologicallySlice K' := by
@@ -431,6 +439,7 @@ theorem topologicalSliceGenus_congr_range
     u.topologicalSliceGenus = u'.topologicalSliceGenus :=
   iInf_forgetOrientation_congr_range TauCeti.topologicalSliceGenus
     TauCeti.topologicalSliceGenus_congr_range h
+
 /-- Every smoothly slice unoriented smooth knot is topologically slice. -/
 theorem IsSmoothlySlice.isTopologicallySlice
     {u : UnorientedSmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)} (h : u.IsSmoothlySlice) :
@@ -438,6 +447,7 @@ theorem IsSmoothlySlice.isTopologicallySlice
   revert h; refine u.inductionOn fun K ↦ ?_
   rw [isSmoothlySlice_forgetOrientation, isTopologicallySlice_forgetOrientation]
   exact TauCeti.IsSmoothlySlice.isTopologicallySlice
+
 /-- Every smoothly slice unoriented smooth knot has smooth slice genus `0`. -/
 theorem IsSmoothlySlice.sliceGenus_eq_zero
     {u : UnorientedSmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)} (h : u.IsSmoothlySlice) :
@@ -445,6 +455,7 @@ theorem IsSmoothlySlice.sliceGenus_eq_zero
   revert h; refine u.inductionOn fun K ↦ ?_
   rw [isSmoothlySlice_forgetOrientation, sliceGenus_forgetOrientation]
   exact TauCeti.IsSmoothlySlice.sliceGenus_eq_zero
+
 /-- Every topologically slice unoriented smooth knot has topological slice genus `0`. -/
 theorem IsTopologicallySlice.topologicalSliceGenus_eq_zero
     {u : UnorientedSmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)} (h : u.IsTopologicallySlice) :
@@ -452,6 +463,7 @@ theorem IsTopologicallySlice.topologicalSliceGenus_eq_zero
   revert h; refine u.inductionOn fun K ↦ ?_
   rw [isTopologicallySlice_forgetOrientation, topologicalSliceGenus_forgetOrientation]
   exact TauCeti.IsTopologicallySlice.topologicalSliceGenus_eq_zero
+
 /-- For every unoriented smooth knot, the topological slice genus is at most the smooth slice
 genus. -/
 theorem topologicalSliceGenus_le_sliceGenus
@@ -460,18 +472,22 @@ theorem topologicalSliceGenus_le_sliceGenus
   u.inductionOn fun K ↦ by
     rw [topologicalSliceGenus_forgetOrientation, sliceGenus_forgetOrientation]
     exact TauCeti.topologicalSliceGenus_le_sliceGenus
+
 /-- Every unoriented equatorial great circle in `Sⁿ` is smoothly slice. -/
 theorem isSmoothlySlice_greatCircle (ι : ℂ →ₗᵢ[ℝ] E) :
     (SmoothCircleEmbedding.greatCircle (n := n) ι).forgetOrientation.IsSmoothlySlice :=
   (isSmoothlySlice_forgetOrientation _).2 (TauCeti.isSmoothlySlice_greatCircle ι)
+
 /-- Every unoriented equatorial great circle in `Sⁿ` is topologically slice. -/
 theorem isTopologicallySlice_greatCircle (ι : ℂ →ₗᵢ[ℝ] E) :
     (SmoothCircleEmbedding.greatCircle (n := n) ι).forgetOrientation.IsTopologicallySlice :=
   (isSmoothlySlice_greatCircle ι).isTopologicallySlice
+
 /-- Every unoriented equatorial great circle in `Sⁿ` has smooth slice genus `0`. -/
 @[grind =] theorem sliceGenus_greatCircle (ι : ℂ →ₗᵢ[ℝ] E) :
     (SmoothCircleEmbedding.greatCircle (n := n) ι).forgetOrientation.sliceGenus = 0 :=
   (isSmoothlySlice_greatCircle ι).sliceGenus_eq_zero
+
 /-- Every unoriented equatorial great circle in `Sⁿ` has topological slice genus `0`. -/
 @[grind =] theorem topologicalSliceGenus_greatCircle (ι : ℂ →ₗᵢ[ℝ] E) :
     (SmoothCircleEmbedding.greatCircle (n := n) ι).forgetOrientation.topologicalSliceGenus = 0 :=
@@ -507,6 +523,7 @@ def ballCollarDiffeomorph (k : ℕ∞ω) :
 @[simp, grind =] theorem coe_ballCollarDiffeomorph_apply (k : ℕ∞ω)
     (q : sphere (0 : E) 1 × EuclideanHalfSpace 1) :
     (ballCollarDiffeomorph (n := n) k q : closedBall (0 : E) 1) = ballCollar q := rfl
+
 /-- Explicit characterization of the inverse map of `ballCollarDiffeomorph`. -/
 @[simp, grind =] theorem ballCollarDiffeomorph_symm_apply (k : ℕ∞ω) (y : puncturedClosedBall E) :
     (ballCollarDiffeomorph (n := n) k).symm y =
@@ -536,13 +553,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
 
 private def collarCutoff (s : ℝ) : unitInterval :=
   Set.projIcc 0 1 zero_le_one (Real.smoothTransition (2 - s))
+
 private theorem contMDiff_collarCutoff : ContMDiff 𝓘(ℝ) (𝓡∂ 1) ∞ collarCutoff :=
   contMDiffOn_projIcc.comp_contMDiff
     (Real.smoothTransition.contDiff.comp (contDiff_const.sub contDiff_id)).contMDiff
     fun _ ↦ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
+
 private theorem collarCutoff_eq_one_of_le {s : ℝ} (hs : s ≤ 1) : collarCutoff s = 1 :=
   Subtype.ext <| by
     rw [collarCutoff, Set.coe_projIcc, Real.smoothTransition.one_of_one_le (by linarith)]; simp
+
 private theorem collarCutoff_eq_zero_of_ge {s : ℝ} (hs : 2 ≤ s) : collarCutoff s = 0 :=
   Subtype.ext <| by
     rw [collarCutoff, Set.coe_projIcc, Real.smoothTransition.zero_of_nonpos (by linarith)]; simp
@@ -550,6 +570,7 @@ private theorem collarCutoff_eq_zero_of_ge {s : ℝ} (hs : 2 ≤ s) : collarCuto
 private def dampedCollar (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1))
     (q : sphere (0 : E) 1 × EuclideanHalfSpace 1) : sphere (0 : E) 1 × EuclideanHalfSpace 1 :=
   (Φ (collarCutoff (q.2.1 0), q.1), q.2)
+
 private theorem contMDiff_dampedCollar (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) :
     ContMDiff ((𝓡 n).prod (𝓡∂ 1)) ((𝓡 n).prod (𝓡∂ 1)) ∞ (dampedCollar Φ) := by
   have hs : ContMDiff ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ 1) ∞
@@ -557,6 +578,7 @@ private theorem contMDiff_dampedCollar (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 
     contMDiff_collarCutoff.comp ((EuclideanSpace.proj (0 : Fin 1)).contDiff.contMDiff.comp
       ((𝓡∂ 1).contMDiff.comp contMDiff_snd))
   exact (Φ.contMDiff.comp (hs.prodMk contMDiff_fst)).prodMk contMDiff_snd
+
 private theorem dampedCollar_symm_apply (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1))
     (q : sphere (0 : E) 1 × EuclideanHalfSpace 1) : dampedCollar Φ.symm (dampedCollar Φ q) = q := by
   refine Prod.ext ?_ rfl
@@ -566,8 +588,10 @@ private theorem dampedCollar_symm_apply (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0
 private def closedBallFun (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1))
     (y : closedBall (0 : E) 1) : closedBall (0 : E) 1 := by
   classical exact if hy : (y : E) = 0 then 0 else ballCollar (dampedCollar Φ (ballCollarInv y hy))
+
 private theorem closedBallFun_zero (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) :
     closedBallFun Φ 0 = 0 := by classical simp [closedBallFun]
+
 private theorem closedBallFun_of_ne_zero (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1))
     {y : closedBall (0 : E) 1} (hy : (y : E) ≠ 0) :
     closedBallFun Φ y = ballCollar (dampedCollar Φ (ballCollarInv y hy)) := by
@@ -642,9 +666,11 @@ def closedBallDiffeomorph (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) :
 /-- The damped ball extension `Φ.closedBallDiffeomorph` fixes the origin `0`. -/
 @[simp, grind =] theorem closedBallDiffeomorph_zero (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) :
     Φ.closedBallDiffeomorph 0 = 0 := closedBallFun_zero Φ
+
 /-- As a vector in `E`, `Φ.closedBallDiffeomorph 0` equals `0`. -/
 @[grind =] theorem coe_closedBallDiffeomorph_zero (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) :
     (Φ.closedBallDiffeomorph 0 : E) = 0 := congrArg Subtype.val (closedBallDiffeomorph_zero Φ)
+
 /-- The damped ball extension `Φ.closedBallDiffeomorph` preserves the ambient norm on
 `closedBall (0 : E) 1`. -/
 @[simp, grind =] theorem norm_closedBallDiffeomorph (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1))
@@ -760,6 +786,7 @@ theorem IsTopologicalSliceDisc.mapDiffeotopy {Ψ : closedBall (0 : ℂ) 1 → cl
 @[simp, grind =] theorem SliceSurfaceData.carrier_mapDiffeotopy (S : SliceSurfaceData K)
     (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) (hK' : ∀ z, Φ.final (K z) = K' z) :
     (S.mapDiffeotopy Φ hK').carrier = S.carrier := rfl
+
 /-- Transporting `SliceSurfaceData` along a sphere diffeotopy preserves its genus. -/
 @[simp, grind =] theorem SliceSurfaceData.genus_mapDiffeotopy (S : SliceSurfaceData K)
     (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) (hK' : ∀ z, Φ.final (K z) = K' z) :
@@ -780,6 +807,7 @@ theorem SmoothSliceSurface.toSliceSurfaceData_mapDiffeotopy (S : SmoothSliceSurf
     (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) (hK' : ∀ z, Φ.final (K z) = K' z) :
     (SmoothSliceSurface.mapDiffeotopy S Φ hK').toSliceSurfaceData =
       S.toSliceSurfaceData.mapDiffeotopy Φ hK' := rfl
+
 /-- Transporting a `SmoothSliceSurface` along a sphere diffeotopy preserves its genus. -/
 @[simp, grind =] theorem SmoothSliceSurface.genus_mapDiffeotopy (S : SmoothSliceSurface K)
     (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) (hK' : ∀ z, Φ.final (K z) = K' z) :
@@ -801,6 +829,7 @@ theorem TopologicalSliceSurface.toSliceSurfaceData_mapDiffeotopy (S : Topologica
     (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) (hK' : ∀ z, Φ.final (K z) = K' z) :
     (TopologicalSliceSurface.mapDiffeotopy S Φ hK').toSliceSurfaceData =
       S.toSliceSurfaceData.mapDiffeotopy Φ hK' := rfl
+
 /-- Transporting a `TopologicalSliceSurface` along a sphere diffeotopy preserves its genus. -/
 @[simp, grind =] theorem TopologicalSliceSurface.genus_mapDiffeotopy (S : TopologicalSliceSurface K)
     (Φ : Diffeotopy (𝓡 n) ∞ (sphere (0 : E) 1)) (hK' : ∀ z, Φ.final (K z) = K' z) :
@@ -858,16 +887,19 @@ end SmoothEmbedding.SmoothAmbientIsotopic
 theorem not_isSmoothSliceDisc_const_zero (K : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)) :
     ¬ IsSmoothSliceDisc K (fun _ ↦ 0) := fun h ↦ by
   have hnorm := congrArg norm (h.apply_inclusion 1); simp [norm_eq_of_mem_sphere] at hnorm
+
 /-- The constant origin map `fun _ ↦ 0` is never a locally flat topological slice disc for any
 smooth knot `K` in `Sⁿ`. -/
 theorem not_isTopologicalSliceDisc_const_zero
     (K : SmoothCircleEmbedding (𝓡 n) (sphere (0 : E) 1)) :
     ¬ IsTopologicalSliceDisc K (fun _ ↦ 0) := fun h ↦ by
   have hnorm := congrArg norm (h.apply_inclusion 1); simp [norm_eq_of_mem_sphere] at hnorm
+
 /-- Every equatorial great circle in `Sⁿ` has smooth slice genus `0`. -/
 @[simp, grind =] theorem sliceGenus_greatCircle (ι : ℂ →ₗᵢ[ℝ] E) :
     sliceGenus (SmoothCircleEmbedding.greatCircle (n := n) ι) = 0 :=
   (isSmoothlySlice_greatCircle ι).sliceGenus_eq_zero
+
 /-- Every equatorial great circle in `Sⁿ` has topological slice genus `0`. -/
 @[simp, grind =] theorem topologicalSliceGenus_greatCircle (ι : ℂ →ₗᵢ[ℝ] E) :
     topologicalSliceGenus (SmoothCircleEmbedding.greatCircle (n := n) ι) = 0 :=

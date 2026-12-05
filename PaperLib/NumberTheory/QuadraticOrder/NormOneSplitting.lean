@@ -709,25 +709,31 @@ noncomputable def splitPrimeIdeal (p : {p : ℕ // IsSplitOddPrime D p}) :
 theorem splitPrimeIdeal_isPrime (p : {p : ℕ // IsSplitOddPrime D p}) :
     (splitPrimeIdeal hsf hmod hCl p).IsPrime :=
   (Classical.choose_spec (exists_splitPrimeIdeal_data hsf hmod hCl p)).1
+
 theorem splitPrimeIdeal_ne_bot (p : {p : ℕ // IsSplitOddPrime D p}) :
     splitPrimeIdeal hsf hmod hCl p ≠ ⊥ :=
   (Classical.choose_spec (exists_splitPrimeIdeal_data hsf hmod hCl p)).2.1
+
 theorem splitPrimeIdeal_liesOver (p : {p : ℕ // IsSplitOddPrime D p}) :
     (splitPrimeIdeal hsf hmod hCl p).LiesOver (Ideal.span {(p.1 : ℤ)}) :=
   (Classical.choose_spec (exists_splitPrimeIdeal_data hsf hmod hCl p)).2.2.1
+
 @[simp] theorem absNorm_splitPrimeIdeal (p : {p : ℕ // IsSplitOddPrime D p}) :
     Ideal.absNorm (splitPrimeIdeal hsf hmod hCl p) = p.1 :=
   (Classical.choose_spec (exists_splitPrimeIdeal_data hsf hmod hCl p)).2.2.2.1
+
 theorem map_conj_splitPrimeIdeal_ne (p : {p : ℕ // IsSplitOddPrime D p}) :
     Ideal.map (ringOfIntegersQuadraticConj (minpoly_sqrtNegNat D) (adjoin_sqrtNegNat D))
       (splitPrimeIdeal hsf hmod hCl p) ≠ splitPrimeIdeal hsf hmod hCl p :=
   (Classical.choose_spec (exists_splitPrimeIdeal_data hsf hmod hCl p)).2.2.2.2.1
+
 theorem splitPrimeIdeal_mul_map_conj (p : {p : ℕ // IsSplitOddPrime D p}) :
     splitPrimeIdeal hsf hmod hCl p *
       Ideal.map (ringOfIntegersQuadraticConj (minpoly_sqrtNegNat D) (adjoin_sqrtNegNat D))
         (splitPrimeIdeal hsf hmod hCl p) =
       Ideal.span {(p.1 : 𝓞 (QuadraticAlgebra ℚ (-(D : ℚ)) 0))} :=
   (Classical.choose_spec (exists_splitPrimeIdeal_data hsf hmod hCl p)).2.2.2.2.2.1
+
 theorem span_canonPrimeSol_eq_sq (p : {p : ℕ // IsSplitOddPrime D p}) :
     Ideal.span (Set.singleton (intOfCoords D (canonPrimeSol hsf hmod hCl p).1
       (canonPrimeSol hsf hmod hCl p).2)) = (splitPrimeIdeal hsf hmod hCl p) ^ 2 :=

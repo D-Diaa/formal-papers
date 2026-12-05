@@ -36,24 +36,30 @@ private abbrev ESp (d : ℕ) := EuclideanSpace ℝ (Fin d)
 private lemma continuous_of_hasGradientAt {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) : Continuous U :=
   continuous_iff_continuousAt.mpr fun x ↦ (hgrad x).continuousAt
+
 private lemma norm_lipschitz_le {d : ℕ} {g : ESp d → ESp d} {K : ℝ≥0} (hg : LipschitzWith K g)
     (x : ESp d) : ‖g x‖ ≤ ‖g 0‖ + (K : ℝ) * ‖x‖ := by
   have := norm_add_le (g 0) (g x - g 0); rw [add_sub_cancel] at this
   linarith [show ‖g x - g 0‖ ≤ (K : ℝ) * ‖x‖ by simpa [dist_eq_norm] using hg.dist_le_mul x 0]
+
 private lemma norm_lip_sq_le {d : ℕ} {g : ESp d → ESp d} {K : ℝ≥0} (hg : LipschitzWith K g)
     (x : ESp d) : ‖g x‖ ^ 2 ≤ 2 * ‖g 0‖ ^ 2 + 2 * (K : ℝ) ^ 2 * ‖x‖ ^ 2 := by
   have := pow_le_pow_left₀ (norm_nonneg _) (norm_lipschitz_le hg x) 2
   nlinarith [sq_nonneg (‖g 0‖ - (K : ℝ) * ‖x‖)]
+
 private lemma norm_add_sq_le_gs {E : Type*} [SeminormedAddCommGroup E] (x y : E) :
     ‖x + y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 2 := by
   have := pow_le_pow_left₀ (norm_nonneg _) (norm_add_le x y) 2; nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
+
 private lemma integrable_of_abs_le {E : Type*} [MeasurableSpace E] {μ : Measure E} {f g : E → ℝ}
     (hg : Integrable g μ) (hf : AEStronglyMeasurable f μ) (hb : ∀ x, |f x| ≤ g x) : Integrable f μ
     := hg.mono' hf (Eventually.of_forall fun x ↦ (Real.norm_eq_abs _).trans_le (hb x))
+
 private lemma integrable_of_nonneg_lintegral {E : Type*} [MeasurableSpace E] [TopologicalSpace E]
     [BorelSpace E] {μ : Measure E} {f : E → ℝ} (hc : Continuous f) (hnn : ∀ x, 0 ≤ f x) (hlt : (∫⁻
     x, ENNReal.ofReal (f x) ∂μ) < ⊤) : Integrable f μ := ⟨hc.aestronglyMeasurable,
     hasFiniteIntegral_iff_eNorm.mpr (by simpa [Real.eNorm_eq_ofReal (hnn _)] using hlt)⟩
+
 private lemma poly_cube_dom {r : ℝ} (hr : 0 ≤ r) :
     r ≤ 1 + r ^ 3 ∧ r ^ 2 ≤ 1 + r ^ 3 ∧ (1 + r) ^ 3 ≤ 4 * (1 + r ^ 3) := by
   have := mul_nonneg (sq_nonneg (r - 1)) (by linarith : 0 ≤ r + 1)
@@ -117,6 +123,7 @@ private lemma quadratic_lower_bound_of_strongConvex {d : ℕ} {U : ESp d → ℝ
   have hid : (α / 4) * ‖y‖ ^ 2 - ‖gradU 0‖ * ‖y‖ + ‖gradU 0‖ ^ 2 / α =
       ((α / 2) * ‖y‖ - ‖gradU 0‖) ^ 2 / α := by field_simp [hα.ne']; ring
   linarith [show 0 ≤ ((α / 2) * ‖y‖ - ‖gradU 0‖) ^ 2 / α by positivity]
+
 private lemma lintegral_exp_neg_mul_norm_sq_lt_top (d : ℕ) {a : ℝ} (ha : 0 < a) :
     (∫⁻ y : ESp d, ENNReal.ofReal (Real.exp (-a * ‖y‖ ^ 2)) ∂volume) < ⊤ := by
   let h := 1 / (4 * a); let C := (4 * Real.pi * h) ^ ((d : ℝ) / 2)
@@ -130,9 +137,11 @@ private lemma lintegral_exp_neg_mul_norm_sq_lt_top (d : ℕ) {a : ℝ} (ha : 0 <
       show (d : ℝ) / 2 + -(d : ℝ) / 2 = 0 by ring, Real.rpow_zero, one_mul]
   simp_rw [hC, ENNReal.ofReal_mul (by dsimp [C]; positivity : 0 ≤ C),
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, h1, mul_one, ENNReal.ofReal_lt_top]
+
 private lemma integrable_exp_neg_mul_norm_sq (d : ℕ) {a : ℝ} (ha : 0 < a) : Integrable (fun y :
     ESp d ↦ Real.exp (-a * ‖y‖ ^ 2)) volume := integrable_of_nonneg_lintegral (by fun_prop) (fun _
     ↦ Real.exp_nonneg _) (lintegral_exp_neg_mul_norm_sq_lt_top d ha)
+
 private lemma norm_pow_mul_exp_neg_le {r a : ℝ} (hr : 0 ≤ r) (ha : 0 < a) (p : ℕ) :
     r ^ p * Real.exp (-(2 * a) * r ^ 2) ≤
       (1 + ((p + 1 : ℕ) / a) ^ (p + 1)) * Real.exp (-a * r ^ 2) := by
@@ -152,6 +161,7 @@ private lemma norm_pow_mul_exp_neg_le {r a : ℝ} (hr : 0 ≤ r) (ha : 0 < a) (p
   exact (mul_le_mul_of_nonneg_right (by nlinarith : r ^ p ≤ (1 + ((p + 1 : ℕ) / a) ^ (p + 1)) *
     Real.exp (a * r ^ 2)) (Real.exp_nonneg _)).trans_eq
     (by rw [mul_assoc, ← Real.exp_add, show a * r ^ 2 + -(2 * a) * r ^ 2 = -a * r ^ 2 by ring])
+
 private lemma lintegral_boltzmann_mul_pow_lt_top {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     {α : ℝ} (hα : 0 < α) (hconv : ∀ x y, U x + ⟪gradU x, y - x⟫ + (α / 2) * ‖y - x‖ ^ 2 ≤ U y)
     (p : ℕ) : (∫⁻ y, gibbsBoltzmannWeight U y * ENNReal.ofReal (‖y‖ ^ p) ∂volume) < ⊤ := by
@@ -259,6 +269,7 @@ private lemma potential_taylor_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp
     simpa [dist_eq_norm, norm_smul, Real.norm_of_nonneg hs.1] using hlip.dist_le_mul (x + s • v) x
   dsimp [g]; rw [← inner_sub_left]; exact ((abs_real_inner_le_norm _ _).trans
     (mul_le_mul_of_nonneg_right hdl (norm_nonneg v))).trans_eq (by ring)
+
 private lemma abs_potential_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d} {K : ℝ≥0}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU) (x z : ESp d) :
     |U (x - z) - U x| ≤ ‖gradU x‖ * ‖z‖ + ((K : ℝ) / 2) * ‖z‖ ^ 2 := by
@@ -271,21 +282,25 @@ private lemma abs_potential_sub_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d 
 private lemma integrable_of_abs_le_one {E : Type*} [MeasurableSpace E] (μ : Measure E)
     [IsProbabilityMeasure μ] {f : E → ℝ} (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) :
     Integrable f μ := integrable_of_abs_le (integrable_const 1) hf.aestronglyMeasurable hb
+
 private lemma abs_integral_le_one_of_abs_le_one {E : Type*} [MeasurableSpace E] (μ : Measure E)
     [IsProbabilityMeasure μ] {f : E → ℝ} (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) :
     |∫ x, f x ∂μ| ≤ 1 := abs_integral_le_integral_abs.trans
   ((integral_mono (integrable_of_abs_le_one μ hf hb).abs (integrable_const 1) hb).trans_eq
     (by simp [probReal_univ]))
+
 private lemma integrable_integral_kernel_of_abs_le_one {E : Type*} [MeasurableSpace E]
     (μ : Measure E) [IsProbabilityMeasure μ] (κ : Kernel E E) [IsMarkovKernel κ] {f : E → ℝ}
     (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) : Integrable (fun x ↦ ∫ y, f y ∂κ x) μ :=
   integrable_of_abs_le (integrable_const 1)
     hf.stronglyMeasurable.integral_kernel.aestronglyMeasurable
     fun x ↦ abs_integral_le_one_of_abs_le_one (κ x) hf hb
+
 private lemma abs_one_sub_malaAccept_le {d : ℕ} (U : ESp d → ℝ) (gradU : ESp d → ESp d)
     (h : ℝ) (x y : ESp d) : |1 - malaAccept U gradU h x y| ≤ 1 := by
   have hp := malaAccept_pos U gradU h x y
   rw [abs_of_nonneg (sub_nonneg.mpr hp.2)]; linarith [hp.1]
+
 private lemma measurable_malaAccept_pair {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     (hU : Measurable U) (hg : Measurable gradU) (h : ℝ) :
     Measurable (Function.uncurry (malaAccept U gradU h)) := by
@@ -294,10 +309,12 @@ private lemma measurable_malaAccept_pair {d : ℕ} {U : ESp d → ℝ} {gradU : 
     (((((measurable_snd.sub measurable_fst).add ((hg.comp measurable_fst).const_smul
       h)).norm.pow_const 2).sub (((measurable_fst.sub measurable_snd).add ((hg.comp
       measurable_snd).const_smul h)).norm.pow_const 2)).div_const (4 * h))).exp
+
 private lemma measurable_one_sub_malaAccept {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     (hU : Measurable U) (hg : Measurable gradU) (h : ℝ) (x : ESp d) :
     Measurable fun y ↦ 1 - malaAccept U gradU h x y := (measurable_const (a := (1 : ℝ))).sub
   ((measurable_malaAccept_pair hU hg h).comp (measurable_const.prodMk measurable_id))
+
 private lemma eq_measure_of_tendsto_unif_bound {d : ℕ} {μs : ℕ → Measure (ESp d)} [∀ n,
     IsProbabilityMeasure (μs n)] {μ₁ μ₂ : Measure (ESp d)} [IsProbabilityMeasure μ₁]
     [IsProbabilityMeasure μ₂] {E₁ E₂ : ℕ → ℝ} (hE₁ : Tendsto E₁ atTop (𝓝 0)) (hE₂ : Tendsto E₂
@@ -315,15 +332,18 @@ private lemma eq_measure_of_tendsto_unif_bound {d : ℕ} {μs : ℕ → Measure 
         iSup_le fun hfl ↦ iSup_le fun hfb ↦ ENNReal.ofReal_le_ofReal
           (hbd n f hfl fun x ↦ (Real.norm_eq_abs _).symm.trans_le (hfb x)))
   exact congrArg ProbabilityMeasure.toMeasure (tendsto_nhds_unique (ht hE₁ h₁) (ht hE₂ h₂))
+
 private lemma continuous_exp_neg_of_hasGradientAt {d : ℕ} {V : ESp d → ℝ} {gV : ESp d → ESp d}
     (hv : ∀ x, HasGradientAt V (gV x) x) : Continuous (fun x ↦ Real.exp (-V x)) :=
   Real.continuous_exp.comp (continuous_of_hasGradientAt hv).neg
+
 private lemma integrable_exp_neg_potential {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d} {α : ℝ}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hα : 0 < α) (hconv : ∀ x y, U x + ⟪gradU x, y - x⟫
     + (α / 2) * ‖y - x‖ ^ 2 ≤ U y) : Integrable (fun x ↦ Real.exp (-U x)) volume :=
     integrable_of_nonneg_lintegral (continuous_exp_neg_of_hasGradientAt hgrad) (fun _ ↦
     Real.exp_nonneg _) (by simpa [← gibbsBoltzmannWeight_apply, ← gibbsPartitionFunction_def] using
       (gibbsPartitionFunction_ne_top hα hconv).lt_top)
+
 private lemma integrable_exp_neg_mul {d : ℕ} {V : ESp d → ℝ} {gV : ESp d → ESp d} {α : ℝ}
     (hgv : ∀ x, HasGradientAt V (gV x) x) (hα : 0 < α) (hcv : ∀ x y, V x + ⟪gV x, y - x⟫ +
       (α / 2) * ‖y - x‖ ^ 2 ≤ V y) {g : ESp d → ℝ} (hgm : Measurable g) (hgb : ∀ x, |g x| ≤ 1) :
@@ -332,10 +352,12 @@ private lemma integrable_exp_neg_mul {d : ℕ} {V : ESp d → ℝ} {gV : ESp d �
     ((continuous_exp_neg_of_hasGradientAt hgv).measurable.mul hgm).aestronglyMeasurable fun y ↦ by
     rw [abs_mul, abs_of_nonneg (Real.exp_nonneg _)]; exact mul_le_of_le_one_right (by positivity)
       (hgb y)
+
 private lemma toReal_gibbsPartitionFunction_pos {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d} {α
     : ℝ} (hg : ∀ x, HasGradientAt U (gradU x) x) (hα : 0 < α) (hc : ∀ x y, U x + ⟪gradU x, y - x⟫
     + (α / 2) * ‖y - x‖ ^ 2 ≤ U y) : 0 < (gibbsPartitionFunction U).toReal := ENNReal.toReal_pos
     (gibbsPartitionFunction_pos hg).ne' (gibbsPartitionFunction_ne_top hα hc)
+
 private lemma integral_exp_neg_potential_eq {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     {α : ℝ} (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hα : 0 < α)
     (hconv : ∀ x y, U x + ⟪gradU x, y - x⟫ + (α / 2) * ‖y - x‖ ^ 2 ≤ U y) :
@@ -343,6 +365,7 @@ private lemma integral_exp_neg_potential_eq {d : ℕ} {U : ESp d → ℝ} {gradU
   rw [gibbsPartitionFunction_def, gibbsBoltzmannWeight_def, ← ofReal_integral_eq_lintegral_ofReal
     (integrable_exp_neg_potential hgrad hα hconv) (Eventually.of_forall fun _ ↦
       Real.exp_nonneg _), ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ Real.exp_nonneg _)]
+
 private lemma integral_gibbsMeasure_eq {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     (hgrad : ∀ x, HasGradientAt U (gradU x) x) (f : ESp d → ℝ) : (∫ x, f x ∂gibbsMeasure U) =
       (gibbsPartitionFunction U).toReal⁻¹ * ∫ x, Real.exp (-U x) * f x ∂volume := by
@@ -352,6 +375,7 @@ private lemma integral_gibbsMeasure_eq {d : ℕ} {U : ESp d → ℝ} {gradU : ES
       simp [gibbsBoltzmannWeight_apply]) f]
   congr 1; exact integral_congr_ae (Eventually.of_forall fun x ↦ by
     simp [gibbsBoltzmannWeight_apply, Real.exp_nonneg])
+
 private lemma integrable_malaLogRatio_ulaNoise {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     {K : ℝ≥0} (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU)
     {h : ℝ} (hh : 0 < h) (x : ESp d) : Integrable (fun z ↦ |malaLogRatio U gradU h x
@@ -392,6 +416,7 @@ private lemma integrable_malaLogRatio_ulaNoise {d : ℕ} {U : ESp d → ℝ} {gr
   refine (abs_add_le _ _).trans ?_; rw [abs_div, abs_of_pos (by positivity : 0 < 4 * h)]
   dsimp [Pi.add_apply, C, D]; linarith [show (‖z‖ ^ 2 + (c₂ * ‖Δ‖ ^ 2 + 2 * A ^ 2)) / (4 * h) =
     (c₂ / (4 * h)) * ‖Δ‖ ^ 2 + (1 / (4 * h)) * ‖z‖ ^ 2 + 2 * A ^ 2 / (4 * h) by ring]
+
 private lemma ula_one_step_gibbs_discrepancy {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d}
     {K : ℝ≥0} {α : ℝ} (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU)
     (hα : 0 < α) (hconv : ∀ x y, U x + ⟪gradU x, y - x⟫ + (α / 2) * ‖y - x‖ ^ 2 ≤ U y)
@@ -459,6 +484,7 @@ private lemma ula_one_step_gibbs_discrepancy {d : ℕ} {U : ESp d → ℝ} {grad
   rw [← hsymm, abs_sub_comm] at hsub2
   exact (mul_le_mul_of_nonneg_left ((abs_sub_le _ _ _).trans (add_le_add hsub1 hsub2))
     (inv_nonneg.mpr hZ.le)).trans_eq (by ring)
+
 private lemma integrable_emState_sq {d N : ℕ} {gradU : ESp d → ESp d} {K : ℝ≥0} (hlip :
     LipschitzWith K gradU) (x₀ : ESp d) (k : ℕ) : Measurable (fun w ↦ emState N gradU x₀ w k) ∧
       Integrable (fun w ↦ ‖emState N gradU x₀ w k‖ ^ 2) (euclideanWienerMeasure d) := by
@@ -495,9 +521,11 @@ private lemma integrable_emState_sq {d N : ℕ} {gradU : ESp d → ESp d} {K : �
     dsimp only [Pi.add_apply]; nlinarith [norm_add_sq_le_gs (emState N gradU x₀ w k -
       h • gradU (emState N gradU x₀ w k)) (Real.sqrt 2 • dW w),
       norm_lip_sq_le hlip (emState N gradU x₀ w k), sq_nonneg h]
+
 private lemma measurable_odStep {d : ℕ} {b : ESp d → ESp d} {K : ℝ≥0} (hb : LipschitzWith K b)
     (σ : ℝ) (x : ESp d) : Measurable (overdampedLangevinStep b σ x) :=
   (measurable_overdampedLangevinStep hb σ).comp (measurable_const.prodMk measurable_id)
+
 private lemma integrable_overdampedStep_sq {d : ℕ} {b : ESp d → ESp d} {K : ℝ≥0}
     (hb : LipschitzWith K b) (σ : ℝ) (x₀ : ESp d) :
     Integrable (fun w ↦ ‖overdampedLangevinStep b σ x₀ w‖ ^ 2) (euclideanWienerMeasure d) := by
@@ -582,6 +610,7 @@ private lemma integrable_overdampedStep_sq {d : ℕ} {b : ESp d → ESp d} {K : 
     ⟨zero_le_one, le_rfl⟩)] at hu1
   dsimp only [Pi.add_apply]; dsimp [I, W2] at hI1
   nlinarith [show 0 ≤ K' by dsimp [K']; positivity]
+
 private lemma abs_integral_map_sub_le_wiener {d : ℕ} {f : ESp d → ℝ}
     (hfl : LipschitzWith 1 f) (hfb : ∀ x, |f x| ≤ 1)
     {φ₁ φ₂ : (Fin d → C(unitInterval, ℝ)) → ESp d} (hm₁ : Measurable φ₁) (hm₂ : Measurable φ₂)
@@ -596,6 +625,7 @@ private lemma abs_integral_map_sub_le_wiener {d : ℕ} {f : ESp d → ℝ}
     fun w ↦ by
       have h1 := hfl.dist_le_mul (φ₁ w) (φ₂ w)
       rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm] at h1; exact h1.trans (hbd w))
+
 private lemma ula_c2_one_step_pt_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d → ESp d} {K : ℝ≥0}
     {M₃ : ℝ} (hgrad : ∀ x, HasGradientAt U (gradU x) x) (hlip : LipschitzWith K gradU)
     (hM₃ : 0 ≤ M₃) (hC2 : ∀ x Δ : ESp d, ∃ g' g'' : ℝ → ℝ, Continuous g'' ∧
@@ -658,6 +688,7 @@ private lemma ula_c2_one_step_pt_le {d : ℕ} {U : ESp d → ℝ} {gradU : ESp d
       (by positivity : 0 ≤ (K : ℝ) ^ 2 * d)]
   exact hmono_z.trans ((malaLogRatio_integral_le hgrad hlip hM₃ hC2 hh_pos x).trans
     ((add_le_add (add_le_add (add_le_add ht1 ht2) ht3) ht4).trans_eq (by dsimp [C_bd]; ring)))
+
 private lemma em_sde_one_pt_bound {d : ℕ} {gradU : ESp d → ESp d} {K : ℝ≥0}
     (hlip : LipschitzWith K gradU) : ∃ D₀ D₂ : ℝ, 0 ≤ D₀ ∧ 0 ≤ D₂ ∧ ∀ (N : ℕ) (f : ESp d → ℝ),
       LipschitzWith 1 f → (∀ x, |f x| ≤ 1) → ∀ x₀,
@@ -924,6 +955,7 @@ lemma preconditionedLangevinDrift_def {d : ℕ} (gradU : EuclideanSpace ℝ (Fin
 private lemma measurable_matLin {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) :
     Measurable (M.toEuclideanLin : ESp d → ESp d) :=
   (LinearMap.continuous_of_finiteDimensional M.toEuclideanLin).measurable
+
 private noncomputable def posDefCLE {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.PosDef) : ESp d
     ≃L[ℝ] ESp d := (LinearEquiv.ofLinearMap M.toEuclideanLin M⁻¹.toEuclideanLin
     (by change Matrix.toLpLin 2 2 M ∘ₗ Matrix.toLpLin 2 2 M⁻¹ = _
@@ -1044,6 +1076,7 @@ theorem invariant_preconditionedLangevinKernel_gibbsMeasure {d : ℕ} {U : Eucli
         (M.toEuclideanLin z)) = gibbsMeasure V from (congrArg (Measure.bind (gibbsMeasure V))
       (funext fun z ↦ by rw [Kernel.comap_apply]; change κV (L.symm (L z)) = κV z; simp)).trans
       hinvV, map_toEuclideanLin_gibbsMeasure_comp hM U]
+
 private lemma hasGradientAt_half_norm_sq {d : ℕ} (x : ESp d) : HasGradientAt (fun y : ESp d ↦ ‖y‖
     ^ 2 / 2) x x := hasGradientAt_iff_hasFDerivAt.mpr (hasFDerivAt_iff_isLittleO_nhds_zero.mpr
     (Asymptotics.isLittleO_iff.mpr fun c hc ↦ Metric.eventually_nhds_iff.mpr ⟨2 * c,
@@ -1052,6 +1085,7 @@ private lemma hasGradientAt_half_norm_sq {d : ℕ} (x : ESp d) : HasGradientAt (
         rw [show ‖x + v‖ ^ 2 / 2 - ‖x‖ ^ 2 / 2 - (InnerProductSpace.toDual ℝ (ESp d)) x v =
           ‖v‖ ^ 2 / 2 by rw [InnerProductSpace.toDual_apply_apply, norm_add_sq_real]; ring,
           Real.norm_of_nonneg (by positivity), sq]; nlinarith [norm_nonneg v]⟩))
+
 private lemma strongConvex_half_norm_sq {d : ℕ} (x y : ESp d) :
     ‖x‖ ^ 2 / 2 + ⟪x, y - x⟫_ℝ + (1 / 2 : ℝ) * ‖y - x‖ ^ 2 ≤ ‖y‖ ^ 2 / 2 := by
   rw [norm_sub_sq_real, inner_sub_right, real_inner_self_eq_norm_sq, real_inner_comm x y]

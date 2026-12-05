@@ -49,19 +49,24 @@ namespace MvPolynomial
 noncomputable def renegarDerivDeg {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) : MvPolynomial ι ℝ :=
     MvPolynomial.aeval (fun o : Option ι ↦ Option.elim o 1 X) (pderiv (none : Option ι)
     (homogenize d p))
+
 /-- Unfolded formula for `renegarDerivDeg`. -/
 theorem renegarDerivDeg_def {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) : renegarDerivDeg d p =
     MvPolynomial.aeval (fun o : Option ι ↦ Option.elim o 1 X)
       (pderiv (none : Option ι) (homogenize d p)) := by rfl
+
 /-- Renegar derivative `renegarDerivDeg p.totalDegree p` of `p : MvPolynomial ι ℝ`. -/
 noncomputable def renegarDeriv {ι : Type*} (p : MvPolynomial ι ℝ) : MvPolynomial ι ℝ :=
     renegarDerivDeg p.totalDegree p
+
 /-- Unfolded formula for `renegarDeriv`. -/
 theorem renegarDeriv_def {ι : Type*} (p : MvPolynomial ι ℝ) :
     renegarDeriv p = renegarDerivDeg p.totalDegree p := by rfl
+
 /-- When `p.totalDegree = d`, `renegarDeriv p` coincides with `renegarDerivDeg d p`. -/
 theorem renegarDeriv_eq_renegarDerivDeg {ι : Type*} {p : MvPolynomial ι ℝ} {d : ℕ} (hd :
     p.totalDegree = d) : renegarDeriv p = renegarDerivDeg d p := by rw [renegarDeriv_def, hd]
+
 private lemma pderiv_none_rename_some {ι : Type*} (q : MvPolynomial ι ℝ) : pderiv (none : Option
     ι) (rename some q) = 0 := by
   induction q using MvPolynomial.induction_on with
@@ -69,6 +74,7 @@ private lemma pderiv_none_rename_some {ι : Type*} (q : MvPolynomial ι ℝ) : p
   | add q₁ q₂ h₁ h₂ => simp [h₁, h₂]
   | mul_X q₁ i h₁ =>
     rw [map_mul, rename_X, pderiv_mul, h₁, pderiv_X_of_ne (Option.some_ne_none i)]; simp
+
 private lemma renegarDerivDeg_eq_sum_monomial {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) :
     renegarDerivDeg d p = ∑ m ∈ p.support, monomial m (((d - ∑ i ∈ m.support, m i : ℕ) : ℝ) *
     p.coeff m) := by
@@ -78,6 +84,7 @@ private lemma renegarDerivDeg_eq_sum_monomial {ι : Type*} (d : ℕ) (p : MvPoly
     map_mul, map_mul, map_natCast, map_pow, aeval_X, Option.elim_none, one_pow, mul_one,
     aeval_rename, Function.comp_def]
   simp only [Option.elim_some, aeval_X_left_apply, ← C_eq_natCast, C_mul_monomial]
+
 private lemma coeff_sum_monomial_support {ι : Type*} (p : MvPolynomial ι ℝ) (c : (ι →₀ ℕ) → ℝ)
     (m : ι →₀ ℕ) :
     (∑ m' ∈ p.support, monomial m' (c m' * p.coeff m')).coeff m = c m * p.coeff m := by
@@ -88,10 +95,12 @@ private lemma coeff_sum_monomial_support {ι : Type*} (p : MvPolynomial ι ℝ) 
   · rw [Finset.sum_eq_zero fun m' hm' ↦ by
       simp [coeff_monomial, show m' ≠ m from fun heq ↦ hm (heq ▸ hm')],
       notMem_support_iff.mp hm, mul_zero]
+
 /-- Coefficient of `m` in `renegarDerivDeg d p` equals `(d - |m|) * p.coeff m`. -/
 theorem coeff_renegarDerivDeg {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) (m : ι →₀ ℕ) :
     (renegarDerivDeg d p).coeff m = ((d - ∑ i ∈ m.support, m i : ℕ) : ℝ) * p.coeff m := by
   rw [renegarDerivDeg_eq_sum_monomial, coeff_sum_monomial_support]
+
 private lemma X_mul_pderiv_monomial_aux {ι : Type*} (i : ι) (m : ι →₀ ℕ) (c : ℝ) : (X i :
     MvPolynomial ι ℝ) * pderiv i (monomial m c) = monomial m ((m i : ℝ) * c) := by
   classical
@@ -99,6 +108,7 @@ private lemma X_mul_pderiv_monomial_aux {ι : Type*} (i : ι) (m : ι →₀ ℕ
   · simp [h0]
   · rw [add_tsub_cancel_of_le (Finsupp.single_le_iff.mpr (Nat.pos_of_ne_zero hpos)), one_mul,
       mul_comm]
+
 /-- Euler's differential identity for `renegarDerivDeg` when `p.totalDegree ≤ d`. -/
 theorem renegarDerivDeg_eq_sub_sum_X_mul_pderiv {ι : Type*} [Fintype ι] {d : ℕ} {p : MvPolynomial
     ι ℝ} (hd : p.totalDegree ≤ d) : renegarDerivDeg d p = (d : MvPolynomial ι ℝ) * p - ∑ i : ι, X
@@ -121,55 +131,69 @@ theorem renegarDerivDeg_eq_sub_sum_X_mul_pderiv {ι : Type*} [Fintype ι] {d : �
       e) hm).trans hd
     rw [Nat.cast_sub hle, Nat.cast_sum]; ring
   · rw [notMem_support_iff.mp hm]; ring
+
 /-- Euler identity: `renegarDeriv p = p.totalDegree * p - ∑ i, X i * pderiv i p`. -/
 theorem renegarDeriv_eq_sub_sum_X_mul_pderiv {ι : Type*} [Fintype ι] (p : MvPolynomial ι ℝ) :
     renegarDeriv p = (p.totalDegree : MvPolynomial ι ℝ) * p - ∑ i : ι, X i * pderiv i p :=
     renegarDerivDeg_eq_sub_sum_X_mul_pderiv le_rfl
+
 /-- Degree-`d` Nuij–Renegar smoothing `p + C ε * renegarDerivDeg d p`. -/
 noncomputable def renegarSmoothDeg {ι : Type*} (d : ℕ) (ε : ℝ) (p : MvPolynomial ι ℝ) :
     MvPolynomial ι ℝ := p + C ε * renegarDerivDeg d p
+
 /-- Unfolded formula for `renegarSmoothDeg`. -/
 theorem renegarSmoothDeg_def {ι : Type*} (d : ℕ) (ε : ℝ) (p : MvPolynomial ι ℝ) :
     renegarSmoothDeg d ε p = p + C ε * renegarDerivDeg d p := by rfl
+
 /-- Nuij–Renegar smoothing `renegarSmoothDeg p.totalDegree ε p` of `p : MvPolynomial ι ℝ`. -/
 noncomputable def renegarSmooth {ι : Type*} (ε : ℝ) (p : MvPolynomial ι ℝ) : MvPolynomial ι ℝ :=
     renegarSmoothDeg p.totalDegree ε p
+
 /-- Unfolded formula for `renegarSmooth`. -/
 theorem renegarSmooth_def {ι : Type*} (ε : ℝ) (p : MvPolynomial ι ℝ) :
     renegarSmooth ε p = renegarSmoothDeg p.totalDegree ε p := by rfl
+
 /-- At `ε = 0`, `renegarSmoothDeg d 0 p = p`. -/
 @[simp, grind =] theorem renegarSmoothDeg_zero {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) :
     renegarSmoothDeg d 0 p = p := by simp [renegarSmoothDeg]
+
 /-- At `ε = 0`, `renegarSmooth 0 p = p`. -/
 @[simp, grind =] theorem renegarSmooth_zero {ι : Type*} (p : MvPolynomial ι ℝ) :
     renegarSmooth 0 p = p := by simp [renegarSmooth]
+
 /-- When `p.totalDegree = d`, `renegarSmooth ε p = renegarSmoothDeg d ε p`. -/
 theorem renegarSmooth_eq_renegarSmoothDeg {ι : Type*} {p : MvPolynomial ι ℝ} {d : ℕ}
     (hd : p.totalDegree = d) (ε : ℝ) : renegarSmooth ε p = renegarSmoothDeg d ε p := by
   rw [renegarSmooth_def, hd]
+
 /-- Coefficient of `m` in `renegarSmoothDeg d ε p` equals `(1 + ε * (d - |m|)) * p.coeff m`. -/
 theorem coeff_renegarSmoothDeg {ι : Type*} (d : ℕ) (ε : ℝ) (p : MvPolynomial ι ℝ) (m : ι →₀ ℕ) :
     (renegarSmoothDeg d ε p).coeff m =
       (1 + ε * ((d - ∑ i ∈ m.support, m i : ℕ) : ℝ)) * p.coeff m := by
   rw [renegarSmoothDeg_def, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul,
     coeff_renegarDerivDeg]; ring
+
 private lemma support_renegarSmoothDeg_subset {ι : Type*} (d : ℕ) (ε : ℝ) (p : MvPolynomial ι ℝ) :
     (renegarSmoothDeg d ε p).support ⊆ p.support := fun m hm ↦ by
   rw [mem_support_iff, coeff_renegarSmoothDeg] at hm
   exact mem_support_iff.mpr (right_ne_zero_of_mul hm)
+
 private lemma support_renegarSmoothDeg_eq {ι : Type*} (d : ℕ) {ε : ℝ} (hε : 0 ≤ ε) (p :
     MvPolynomial ι ℝ) : (renegarSmoothDeg d ε p).support = p.support := by
   ext m; simp only [mem_support_iff, coeff_renegarSmoothDeg, mul_ne_zero_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨by positivity, h⟩⟩
+
 /-- Degree-`d` homogenized univariate slice polynomial `u ↦ (homogenize d p)(u, x)`. -/
 noncomputable def homogenizePoly {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     Polynomial ℝ := MvPolynomial.aeval (fun o : Option ι ↦ Option.elim o Polynomial.X (fun i ↦
     Polynomial.C (x i))) (homogenize d p)
+
 /-- Unfolded formula for `homogenizePoly`. -/
 theorem homogenizePoly_def {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     homogenizePoly d p x = MvPolynomial.aeval
       (fun o : Option ι ↦ Option.elim o Polynomial.X (fun i ↦ Polynomial.C (x i)))
       (homogenize d p) := by rfl
+
 /-- Evaluating `homogenizePoly d p x` at `u` gives `eval (Option.elim · u x) (homogenize d p)`. -/
 @[simp, grind =] theorem eval_homogenizePoly {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) (x : ι →
     ℝ) (u : ℝ) : Polynomial.eval u (homogenizePoly d p x) = eval (fun o ↦ Option.elim o u x)
@@ -183,11 +207,13 @@ theorem homogenizePoly_def {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) (x :
     | mul_X q₁ o h₁ =>
       simp only [map_mul, aeval_X, Polynomial.eval_mul, eval_X, h₁]; cases o <;> simp
   exact hgen (homogenize d p)
+
 private lemma homogenizePoly_eq_linePoly {ι : Type*} (d : ℕ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     homogenizePoly d p x = linePoly (homogenize d p) (fun o ↦ Option.elim o 1 0) (fun o ↦
     Option.elim o 0 (-x)) := Polynomial.funext fun u ↦ by
     rw [eval_homogenizePoly, eval_linePoly]
     exact congrArg (fun z ↦ eval z _) (by ext o; cases o <;> simp)
+
 /-- Homogenization radial bridge: `homogenizePoly d (renegarSmoothDeg d ε p) x` equals
 `Polynomial.radialSmooth ε (homogenizePoly d p x)`. -/
 theorem homogenizePoly_renegarSmoothDeg {ι : Type*} (d : ℕ) (ε : ℝ) (p : MvPolynomial ι ℝ) (x : ι
@@ -221,23 +247,28 @@ theorem homogenizePoly_renegarSmoothDeg {ι : Type*} (d : ℕ) (ε : ℝ) (p : M
 theorem totalDegree_renegarSmoothDeg {ι : Type*} (d : ℕ) {ε : ℝ} (hε : 0 ≤ ε) (p : MvPolynomial ι
     ℝ) : (renegarSmoothDeg d ε p).totalDegree = p.totalDegree := by
   simp only [totalDegree, support_renegarSmoothDeg_eq d hε p]
+
 /-- For `0 ≤ ε`, `(renegarSmooth ε p).totalDegree = p.totalDegree`. -/
 theorem totalDegree_renegarSmooth {ι : Type*} {ε : ℝ} (hε : 0 ≤ ε) (p : MvPolynomial ι ℝ) :
     (renegarSmooth ε p).totalDegree = p.totalDegree :=
   totalDegree_renegarSmoothDeg p.totalDegree hε p
+
 /-- Homogenization radial bridge specialized to `d = p.totalDegree`. -/
 theorem homogenizePoly_renegarSmooth {ι : Type*} (ε : ℝ) (p : MvPolynomial ι ℝ) (x : ι → ℝ) :
     homogenizePoly p.totalDegree (renegarSmooth ε p) x = Polynomial.radialSmooth ε (homogenizePoly
     p.totalDegree p x) := homogenizePoly_renegarSmoothDeg p.totalDegree ε p x
+
 /-- Value of `renegarSmoothDeg d ε p` at `0` equals `(1 + ε * d) * eval 0 p`. -/
 theorem eval_zero_renegarSmoothDeg {ι : Type*} (d : ℕ) (ε : ℝ) (p : MvPolynomial ι ℝ) :
     eval 0 (renegarSmoothDeg d ε p) = (1 + ε * (d : ℝ)) * eval 0 p := by
   simp only [eval_zero, constantCoeff_eq, coeff_renegarSmoothDeg, Finsupp.support_zero,
     Finset.sum_empty, tsub_zero]
+
 /-- Value of `renegarSmooth ε p` at `0` equals `(1 + ε * p.totalDegree) * eval 0 p`. -/
 theorem eval_zero_renegarSmooth {ι : Type*} (ε : ℝ) (p : MvPolynomial ι ℝ) :
     eval 0 (renegarSmooth ε p) = (1 + ε * (p.totalDegree : ℝ)) * eval 0 p :=
   eval_zero_renegarSmoothDeg p.totalDegree ε p
+
 private lemma splits_comp_X_add_C {f : Polynomial ℝ} (hf : f.Splits) (a : ℝ) :
     (f.comp (Polynomial.X + Polynomial.C a)).Splits := by
   rcases eq_or_ne f 0 with rfl | _; · simp [Polynomial.Splits.zero]
@@ -250,6 +281,7 @@ private lemma splits_comp_X_add_C {f : Polynomial ℝ} (hf : f.Splits) (a : ℝ)
         Polynomial.X - Polynomial.C (r - a) := by simp; ring
     rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.mul_comp, hlin]
     exact (Polynomial.Splits.X_sub_C _).mul ih
+
 /-- If `p.IsRealZero`, `p.totalDegree ≤ d`, and `0 < ε`, `renegarSmoothDeg d ε p` is real-zero. -/
 theorem isRealZero_renegarSmoothDeg {ι : Type*} {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsRealZero)
     (hd : p.totalDegree ≤ d) {ε : ℝ} (hε : 0 < ε) : (renegarSmoothDeg d ε p).IsRealZero := by
@@ -272,13 +304,16 @@ theorem isRealZero_renegarSmoothDeg {ι : Type*} {p : MvPolynomial ι ℝ} {d : 
         Polynomial.eval_C, eval_homogenizePoly]
       exact congrArg (fun z ↦ eval z _) (by ext o; cases o <;> simp [x])
   rw [hshift, sub_eq_add_neg, ← Polynomial.C_neg]; exact splits_comp_X_add_C hhq _
+
 /-- For `p.IsRealZero` and `0 < ε`, `renegarSmooth ε p` is a real-zero polynomial. -/
 theorem isRealZero_renegarSmooth {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) {ε : ℝ}
     (hε : 0 < ε) : (renegarSmooth ε p).IsRealZero := isRealZero_renegarSmoothDeg hp le_rfl hε
+
 /-- For `p.IsRealZero` and `0 < ε`, `rigidlyConvexSet (renegarSmooth ε p)` is convex. -/
 theorem convex_rigidlyConvexSet_renegarSmooth {ι : Type*} {p : MvPolynomial ι ℝ} (hp :
     p.IsRealZero) {ε : ℝ} (hε : 0 < ε) : Convex ℝ (rigidlyConvexSet (renegarSmooth ε p)) :=
     convex_rigidlyConvexSet (isRealZero_renegarSmooth hp hε)
+
 /-- Outer containment (`renegarSmoothDeg`): `rigidlyConvexSet p ⊆ rigidlyConvexSet ...`. -/
 theorem rigidlyConvexSet_subset_renegarSmoothDeg {ι : Type*} {p : MvPolynomial ι ℝ} {d : ℕ} (hp :
     p.IsRealZero) (hd : p.totalDegree ≤ d) {ε : ℝ} (hε : 0 < ε) : rigidlyConvexSet p ⊆
@@ -301,11 +336,13 @@ theorem rigidlyConvexSet_subset_renegarSmoothDeg {ι : Type*} {p : MvPolynomial 
     intro hzero; refine hrad s⁻¹ ((one_lt_inv₀ hs_pos).mpr hs.2) ?_
     rw [Polynomial.IsRoot, eval_homogenizePoly, eval_homogenize_of_ne_zero hqd (inv_ne_zero
       hs_pos.ne'), inv_inv, ← eval_rayPoly, hzero, mul_zero]
+
 /-- Outer containment (`renegarSmooth`): for `p.IsRealZero` and `0 < ε`, `rigidlyConvexSet p ⊆
 rigidlyConvexSet (renegarSmooth ε p)`. -/
 theorem rigidlyConvexSet_subset_renegarSmooth {ι : Type*} {p : MvPolynomial ι ℝ} (hp :
     p.IsRealZero) {ε : ℝ} (hε : 0 < ε) : rigidlyConvexSet p ⊆ rigidlyConvexSet (renegarSmooth ε p)
     := rigidlyConvexSet_subset_renegarSmoothDeg hp le_rfl hε
+
 /-- Boundedness preservation for `rigidlyConvexSet (renegarSmooth ε p)` when `ι` is finite. -/
 theorem isBounded_rigidlyConvexSet_renegarSmooth {ι : Type*} [Finite ι] {p : MvPolynomial ι ℝ} (hp
     : p.IsRealZero) {ε : ℝ} (hε : 0 < ε) (hb : Bornology.IsBounded (rigidlyConvexSet p)) :
@@ -318,8 +355,10 @@ theorem isBounded_rigidlyConvexSet_renegarSmooth {ι : Type*} [Finite ι] {p : M
       ⟨u, hu_pos, by rw [Polynomial.IsRoot, eval_homogenizePoly]; exact hu0⟩ with ⟨v, hv_pos, hv0⟩
   rw [← homogenizePoly_renegarSmooth, Polynomial.IsRoot, eval_homogenizePoly] at hv0
   exact ⟨v, hv_pos, hv0⟩
+
 private noncomputable def revPoly (n : ℕ) (f : Polynomial ℝ) : Polynomial ℝ := ∑ k ∈ Finset.range
     (n + 1), Polynomial.C (f.coeff k) * Polynomial.X ^ (n - k)
+
 private lemma eval_revPoly_of_ne_zero {n : ℕ} {f : Polynomial ℝ} (hf : f.natDegree ≤ n) {u : ℝ}
     (hu : u ≠ 0) : Polynomial.eval u (revPoly n f) = u ^ n * Polynomial.eval u⁻¹ f := by
   rw [revPoly, ← Polynomial.coe_evalRingHom, map_sum, Polynomial.eval_eq_sum_range'
@@ -330,9 +369,11 @@ private lemma eval_revPoly_of_ne_zero {n : ℕ} {f : Polynomial ℝ} (hf : f.nat
     Polynomial.eval_pow, Polynomial.eval_X]
   rw [show u ^ n = u ^ (n - k) * u ^ k by rw [← pow_add, Nat.sub_add_cancel hk_le], inv_pow]
   field_simp [hu]
+
 private lemma eq_of_eval_eq_on_ne_zero {f g : Polynomial ℝ} (h : ∀ u : ℝ, u ≠ 0 → Polynomial.eval
     u f = Polynomial.eval u g) : f = g := Polynomial.eq_of_infinite_eval_eq f g ((Set.Ioi_infinite
     (0 : ℝ)).mono fun u hu ↦ h u (Set.mem_Ioi.mp hu).ne')
+
 private lemma natDegree_aeval_linear_le {ι : Type*} (p : MvPolynomial ι ℝ) (L : ι → Polynomial ℝ)
     (hL : ∀ i, (L i).natDegree ≤ 1) : (MvPolynomial.aeval L p).natDegree ≤ p.totalDegree := by
   conv_lhs => rw [p.as_sum, map_sum]
@@ -342,21 +383,25 @@ private lemma natDegree_aeval_linear_le {ι : Type*} (p : MvPolynomial ι ℝ) (
   refine (Polynomial.natDegree_prod_le _ _).trans ((Finset.sum_le_sum fun i _ ↦
     (Polynomial.natDegree_pow_le.trans (Nat.mul_le_mul_left _ (hL i))).trans_eq (mul_one _)).trans
     (Finset.le_sup (f := fun s : ι →₀ ℕ ↦ s.sum fun _ e ↦ e) hm))
+
 private lemma natDegree_rayPoly_le {ι : Type*} (p : MvPolynomial ι ℝ) (x : ι → ℝ) : (rayPoly p
     x).natDegree ≤ p.totalDegree := by
   rw [rayPoly_def]; exact natDegree_aeval_linear_le p _ fun _ ↦
     (Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le
+
 private lemma homogenizePoly_eq_revPoly_rayPoly {ι : Type*} {d : ℕ} {p : MvPolynomial ι ℝ} (hd :
     p.totalDegree ≤ d) (x : ι → ℝ) : homogenizePoly d p x = revPoly d (rayPoly p x) :=
     eq_of_eval_eq_on_ne_zero fun u hu ↦ by
     rw [eval_homogenizePoly, eval_homogenize_of_ne_zero hd hu, ← eval_rayPoly,
       eval_revPoly_of_ne_zero ((natDegree_rayPoly_le p x).trans hd) hu]
+
 private lemma revPoly_mul {n₁ n₂ : ℕ} {f₁ f₂ : Polynomial ℝ} (h₁ : f₁.natDegree ≤ n₁) (h₂ :
     f₂.natDegree ≤ n₂) : revPoly (n₁ + n₂) (f₁ * f₂) = revPoly n₁ f₁ * revPoly n₂ f₂ :=
     eq_of_eval_eq_on_ne_zero fun u hu ↦ by
     rw [eval_revPoly_of_ne_zero (Polynomial.natDegree_mul_le.trans (add_le_add h₁ h₂)) hu,
       Polynomial.eval_mul, Polynomial.eval_mul, eval_revPoly_of_ne_zero h₁ hu,
       eval_revPoly_of_ne_zero h₂ hu, pow_add]; ring
+
 private lemma revPoly_pow_X_sub_C {lam : ℝ} (hlam : lam ≠ 0) (k : ℕ) :
     revPoly k ((Polynomial.X - Polynomial.C lam) ^ k) =
       Polynomial.C ((-lam) ^ k) * (Polynomial.X - Polynomial.C lam⁻¹) ^ k := by
@@ -371,6 +416,7 @@ private lemma revPoly_pow_X_sub_C {lam : ℝ} (hlam : lam ≠ 0) (k : ℕ) :
       Polynomial.C lam⁻¹) := eq_of_eval_eq_on_ne_zero fun u hu ↦ by
         rw [eval_revPoly_of_ne_zero hdeg1 hu]; simp; field_simp [hu, hlam]; ring
     rw [pow_succ, revPoly_mul hdegm hdeg1, ih, h1, pow_succ, Polynomial.C_mul]; ring
+
 private lemma rootMultiplicity_eq_of_pow_mul {p w : Polynomial ℝ} {r : ℝ} {m : ℕ}
     (hp : p = (Polynomial.X - Polynomial.C r) ^ m * w) (hw : Polynomial.eval r w ≠ 0) :
     p.rootMultiplicity r = m := by
@@ -381,6 +427,7 @@ private lemma rootMultiplicity_eq_of_pow_mul {p w : Polynomial ℝ} {r : ℝ} {m
   rw [hp, pow_succ] at hdvd
   exact Polynomial.dvd_iff_isRoot.mp ((mul_dvd_mul_iff_left (pow_ne_zero m
     (Polynomial.X_sub_C_ne_zero r))).mp hdvd)
+
 private lemma rootMultiplicity_homogenizePoly_inv {ι : Type*} {d : ℕ} {p : MvPolynomial ι ℝ} (hp0
     : eval 0 p ≠ 0) (hd : p.totalDegree ≤ d) (x : ι → ℝ) {lam : ℝ} (hlam : lam ≠ 0) :
     (homogenizePoly d p x).rootMultiplicity lam⁻¹ = (rayPoly p x).rootMultiplicity lam := by
@@ -407,6 +454,7 @@ private lemma rootMultiplicity_homogenizePoly_inv {ι : Type*} {d : ℕ} {p : Mv
     eval_revPoly_of_ne_zero (by omega) (inv_ne_zero hlam), inv_inv]
   exact mul_ne_zero (pow_ne_zero k (neg_ne_zero.mpr hlam)) (mul_ne_zero (pow_ne_zero _
     (inv_ne_zero hlam)) fun hw_ev ↦ hnd (Polynomial.dvd_iff_isRoot.mpr hw_ev))
+
 /-- For `0 ≤ ε`, `rayPoly (renegarSmooth ε p) x` has the same `natDegree` as `rayPoly p x`. -/
 theorem natDegree_rayPoly_renegarSmooth {ι : Type*} {ε : ℝ} (hε : 0 ≤ ε) (p : MvPolynomial ι ℝ) (x
     : ι → ℝ) : (rayPoly (renegarSmooth ε p) x).natDegree = (rayPoly p x).natDegree := by
@@ -442,6 +490,7 @@ theorem natDegree_rayPoly_renegarSmooth {ι : Type*} {ε : ℝ} (hε : 0 ≤ ε)
       rwa [← Polynomial.support_nonempty, hsup, Polynomial.support_nonempty]
     rw [Polynomial.natDegree_eq_support_max' hne', Polynomial.natDegree_eq_support_max' hne]
     simp_rw [hsup]
+
 /-- Ray-root multiplicity reduction: if `p.IsRealZero`, `0 < ε`, and `(rayPoly p x).IsRoot lam`,
 then `lam` has multiplicity `(rayPoly p x).rootMultiplicity lam - 1` in the smoothed ray poly. -/
 theorem rootMultiplicity_rayPoly_renegarSmooth_of_isRoot {ι : Type*} {p : MvPolynomial ι ℝ}
@@ -457,6 +506,7 @@ theorem rootMultiplicity_rayPoly_renegarSmooth_of_isRoot {ι : Type*} {p : MvPol
   refine Polynomial.rootMultiplicity_radialSmooth_of_isRoot hε (inv_ne_zero hlam0) ?_
   rw [Polynomial.IsRoot, eval_homogenizePoly, eval_homogenize_of_ne_zero le_rfl (inv_ne_zero
     hlam0), inv_inv, ← eval_rayPoly, hroot.eq_zero, mul_zero]
+
 /-- Newly created ray roots are simple when `¬ (rayPoly p x).IsRoot lam`. -/
 theorem rootMultiplicity_rayPoly_renegarSmooth_le_one_of_not_isRoot {ι : Type*} {p : MvPolynomial
     ι ℝ} (hp : p.IsRealZero) {ε : ℝ} (hε : 0 < ε) {x : ι → ℝ} {lam : ℝ} (hnot : ¬ (rayPoly p
@@ -474,6 +524,7 @@ theorem rootMultiplicity_rayPoly_renegarSmooth_le_one_of_not_isRoot {ι : Type*}
     rw [Polynomial.IsRoot, eval_homogenizePoly, eval_homogenize_of_ne_zero le_rfl (inv_ne_zero
       hlam0), inv_inv, ← eval_rayPoly] at hroot
     exact (mul_eq_zero.mp hroot).resolve_left (pow_ne_zero _ (inv_ne_zero hlam0))
+
 /-- Uniform multiplicity bound after one smoothing step (`max k 1` form, valid for all `k`). -/
 theorem rootMultiplicity_rayPoly_renegarSmooth_le_max {ι : Type*} {p : MvPolynomial ι ℝ} (hp :
     p.IsRealZero) {ε : ℝ} (hε : 0 < ε) {k : ℕ} (hmult : ∀ x : ι → ℝ, x ≠ 0 → ∀ lam : ℝ, (rayPoly p
@@ -484,6 +535,7 @@ theorem rootMultiplicity_rayPoly_renegarSmooth_le_max {ι : Type*} {p : MvPolyno
     exact (Nat.sub_le_sub_right (hmult x hx lam) 1).trans (le_max_left k 1)
   · exact (rootMultiplicity_rayPoly_renegarSmooth_le_one_of_not_isRoot hp hε hr).trans
       (le_max_right k 1)
+
 /-- Uniform multiplicity reduction from `k + 1` to `k` when `1 ≤ k`. -/
 theorem rootMultiplicity_rayPoly_renegarSmooth_le {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) {ε : ℝ} (hε : 0 < ε) {k : ℕ} (hk : 1 ≤ k)
@@ -492,12 +544,14 @@ theorem rootMultiplicity_rayPoly_renegarSmooth_le {ι : Type*} {p : MvPolynomial
   fun x hx lam ↦ by
     simpa [Nat.max_eq_left hk] using
       rootMultiplicity_rayPoly_renegarSmooth_le_max hp hε hmult x hx lam
+
 /-- If every ray polynomial `rayPoly p x` (`x ≠ 0`) has root multiplicities at most `2`, one
 Nuij–Renegar smoothing step produces a smooth real-zero polynomial. -/
 theorem isSmoothRealZero_renegarSmooth {ι : Type*} {p : MvPolynomial ι ℝ} (hp : p.IsRealZero) {ε :
     ℝ} (hε : 0 < ε) (hmult : ∀ x : ι → ℝ, x ≠ 0 → ∀ lam : ℝ, (rayPoly p x).rootMultiplicity lam ≤
     2) : (renegarSmooth ε p).IsSmoothRealZero := isSmoothRealZero_iff.mpr
     ⟨isRealZero_renegarSmooth hp hε, rootMultiplicity_rayPoly_renegarSmooth_le hp hε le_rfl hmult⟩
+
 /-- Iterated Nuij–Renegar smoothing: for `p.IsRealZero`, `0 < ε`, and `p.totalDegree ≤ m + 1`,
 `(renegarSmooth ε)^[m] p` is a smooth real-zero polynomial. -/
 theorem isSmoothRealZero_iterate_renegarSmooth {ι : Type*} {p : MvPolynomial ι ℝ} (hp :
@@ -555,21 +609,26 @@ theorem hessianMatrix_eval_ofLp_apply {ι : Type*} [Finite ι] [DecidableEq ι] 
     simp
   · change eval x.ofLp (pderiv j (pderiv i p)) * (EuclideanSpace.single k (1 : ℝ)).ofLp i = 0
     simp [hik]
+
 private noncomputable def lineEvalPoly {ι : Type*} (p : MvPolynomial ι ℝ) (x v : ι → ℝ) :
     Polynomial ℝ := MvPolynomial.aeval (fun i ↦ Polynomial.C (x i) + Polynomial.C (v i) *
     Polynomial.X) p
+
 private lemma lineEvalPoly_eq_linePoly {ι : Type*} (p : MvPolynomial ι ℝ) (x v : ι → ℝ) :
     lineEvalPoly p x v = linePoly p v (-x) := by
   simp [lineEvalPoly, linePoly_def, sub_eq_add_neg, add_comm]
+
 private lemma eval_lineEvalPoly {ι : Type*} (p : MvPolynomial ι ℝ) (x v : ι → ℝ) (t : ℝ) :
     Polynomial.eval t (lineEvalPoly p x v) = eval (x + t • v) p := by
   rw [lineEvalPoly_eq_linePoly, eval_linePoly]
   exact congrArg (fun y ↦ eval y p) (by ext i; simp [sub_eq_add_neg, add_comm])
+
 private lemma aeval_complex_lineEvalPoly {ι : Type*} (p : MvPolynomial ι ℝ) (x v : ι → ℝ)
     (z : ℂ) : Polynomial.aeval z (lineEvalPoly p x v) =
       MvPolynomial.aeval (fun i ↦ (x i : ℂ) + (v i : ℂ) * z) p := by
   rw [lineEvalPoly_eq_linePoly, aeval_complex_linePoly]
   exact congrArg (fun y ↦ MvPolynomial.aeval y p) (by ext i; simp [sub_eq_add_neg, add_comm])
+
 private lemma derivative_lineEvalPoly {ι : Type*} [Fintype ι] (p : MvPolynomial ι ℝ)
     (x v : ι → ℝ) : (lineEvalPoly p x v).derivative =
       ∑ i : ι, Polynomial.C (v i) * lineEvalPoly (pderiv i p) x v := by
@@ -598,6 +657,7 @@ private lemma derivative_lineEvalPoly {ι : Type*} [Fintype ι] (p : MvPolynomia
       · rw [pderiv_X_of_ne hij.symm,
           show lineEvalPoly (0 : MvPolynomial ι ℝ) x v = 0 by simp [lineEvalPoly],
           mul_zero, mul_zero]
+
 private lemma eval_zero_derivative_lineEvalPoly {ι : Type*} [Fintype ι] (p : MvPolynomial ι ℝ) (x
     v : EuclideanSpace ℝ ι) : Polynomial.eval 0 (lineEvalPoly p x.ofLp v.ofLp).derivative = inner
     ℝ v (gradient (fun y : EuclideanSpace ℝ ι ↦ eval y.ofLp p) x) := by
@@ -605,6 +665,7 @@ private lemma eval_zero_derivative_lineEvalPoly {ι : Type*} [Fintype ι] (p : M
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [Polynomial.coe_evalRingHom, Polynomial.eval_mul, Polynomial.eval_C, eval_lineEvalPoly,
       zero_smul, add_zero, RCLike.inner_apply, conj_trivial, gradient_eval_ofLp_apply, mul_comm]
+
 private lemma eval_zero_snd_derivative_lineEvalPoly {ι : Type*} [Fintype ι] [DecidableEq ι] (p :
     MvPolynomial ι ℝ) (x v : EuclideanSpace ℝ ι) : Polynomial.eval 0 (lineEvalPoly p x.ofLp
     v.ofLp).derivative.derivative = v.ofLp ⬝ᵥ (Optimization.hessianMatrix (fun y : EuclideanSpace
@@ -625,6 +686,7 @@ private lemma eval_zero_snd_derivative_lineEvalPoly {ι : Type*} [Fintype ι] [D
         zero_smul, add_zero]
   simp_rw [hinner, Finset.mul_sum]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma eval_pullback2 {ι : Type*} (p : MvPolynomial ι ℝ) (x v : ι → ℝ) (u : Fin 2 → ℝ) :
     eval u (MvPolynomial.aeval (fun i : ι ↦ C (x i) * X 0 + C (v i) * X 1) p) = eval (u 0 • x + u
     1 • v) p := by
@@ -634,6 +696,7 @@ private lemma eval_pullback2 {ι : Type*} (p : MvPolynomial ι ℝ) (x v : ι �
   | mul_X p₁ i h₁ =>
     simp only [map_mul, aeval_X, map_add, eval_C, eval_X, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul] at h₁ ⊢; rw [h₁]; ring
+
 private lemma deriv_sq_sub_deriv2_prod_linear (s : Multiset ℝ) (hs : ∀ a ∈ s, a ≠ 0) : ((s.map fun
     a : ℝ ↦ Polynomial.X - Polynomial.C a).prod.derivative.eval 0) ^ 2 - (s.map fun a : ℝ ↦
     Polynomial.X - Polynomial.C a).prod.derivative.derivative.eval 0 * (s.map fun a : ℝ ↦
@@ -658,6 +721,7 @@ private lemma deriv_sq_sub_deriv2_prod_linear (s : Multiset ℝ) (hs : ∀ a ∈
         P.derivative.derivative.eval 0) * (-a * P.eval 0) = (P.eval 0) ^ 2 + a ^ 2 *
         ((P.derivative.eval 0) ^ 2 - P.derivative.derivative.eval 0 * P.eval 0) by ring,
       ih fun b hb ↦ hs b (Multiset.mem_cons_of_mem hb)]; field_simp [ha0]; ring
+
 private lemma deriv_sq_sub_deriv2_of_splits {f : Polynomial ℝ} (hf : f.Splits) (hf0 : f.eval 0 ≠
     0) : (f.derivative.eval 0) ^ 2 - f.derivative.derivative.eval 0 * f.eval 0 = (f.eval 0) ^ 2 *
     (f.roots.map fun a : ℝ ↦ (a ^ 2)⁻¹).sum := by
@@ -677,6 +741,7 @@ private lemma deriv_sq_sub_deriv2_of_splits {f : Polynomial ℝ} (hf : f.Splits)
       f.leadingCoeff ^ 2 * ((P.derivative.eval 0) ^ 2 - P.derivative.derivative.eval 0 * P.eval 0)
       by ring, deriv_sq_sub_deriv2_prod_linear f.roots fun a ha h0 ↦
         hf0 (h0 ▸ ((Polynomial.mem_roots hne).mp ha).eq_zero)]; ring
+
 private lemma aeval_ne_zero_of_splits_im_pos {f : Polynomial ℝ} (hf0 : f ≠ 0) (hf : f.Splits)
     {z : ℂ} (hz : 0 < z.im) : Polynomial.aeval z f ≠ 0 := by
   rw [hf.eq_prod_roots, map_mul, map_multiset_prod, Polynomial.aeval_C]
@@ -685,6 +750,7 @@ private lemma aeval_ne_zero_of_splits_im_pos {f : Polynomial ℝ} (hf0 : f ≠ 0
   rcases Multiset.mem_map.mp h0 with ⟨_, hq, hq0⟩; rcases Multiset.mem_map.mp hq with ⟨_, _, rfl⟩
   simp only [map_sub, Polynomial.aeval_X, Polynomial.aeval_C] at hq0
   have him := congrArg Complex.im hq0; simp at him; linarith
+
 private lemma aeval_homogenize_cpx {ι : Type*} {d : ℕ} {p : MvPolynomial ι ℝ} (hd : p.totalDegree
     ≤ d) {z₀ : ℂ} (hz₀ : z₀ ≠ 0) (z : ι → ℂ) : MvPolynomial.aeval (fun o : Option ι ↦ Option.elim
     o z₀ z) (homogenize d p) = z₀ ^ d * MvPolynomial.aeval (fun i ↦ z₀⁻¹ * z i) p := by
@@ -702,6 +768,7 @@ private lemma aeval_homogenize_cpx {ι : Type*} {d : ℕ} {p : MvPolynomial ι �
       rw [← pow_add, Nat.sub_add_cancel hm_le], mul_assoc, ← mul_pow, mul_inv_cancel₀ hz₀,
       one_pow, mul_one]
   rw [hprod, hpow]; ring
+
 private lemma splits_lineEvalPoly_of_mem_openRigidlyConvexSet {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) {x : ι → ℝ} (hx : x ∈ openRigidlyConvexSet p) (v : ι → ℝ) : (lineEvalPoly
     p x v).Splits := by
@@ -729,6 +796,7 @@ private lemma splits_lineEvalPoly_of_mem_openRigidlyConvexSet {ι : Type*} {p : 
       fun i ↦ (x i : ℂ) + (v i : ℂ) * w := by ext i; dsimp [z]; field_simp [hw0, hz0]; ring
   rw [aeval_complex_linePoly, hfun, aeval_homogenize_cpx le_rfl hz0, hf_eq, ←
     aeval_complex_lineEvalPoly, hzero, mul_zero]
+
 private lemma mem_openRigidlyConvexSet_of_ray_eval_ne_zero {ι : Type*} {p : MvPolynomial ι ℝ}
     (hp : p.IsRealZero) {x₀ : ι → ℝ} (hx₀ : x₀ ∈ openRigidlyConvexSet p) (w : ι → ℝ)
     (hne : ∀ t : ℝ, 0 ≤ t → eval (x₀ + t • w) p ≠ 0) {T : ℝ} (hT : 0 ≤ T) :
@@ -750,6 +818,7 @@ private lemma mem_openRigidlyConvexSet_of_ray_eval_ne_zero {ι : Type*} {p : MvP
     ⟨0, ⟨le_rfl, hT⟩, by ext o; cases o <;> simp [γ]⟩ fun _ ⟨t, ht, hγt⟩ ↦ by
       rw [← hγt]; change eval (fun o ↦ Option.elim o 1 (x₀ + t • w)) H ≠ 0
       rw [eval_homogenize_one]; exact hne t ht.1) ⟨T, ⟨hT, le_rfl⟩, rfl⟩
+
 private lemma complex_root_real_of_splits {p : Polynomial ℝ} (hp0 : p ≠ 0) (hp : p.Splits) {z : ℂ}
     (hz : Polynomial.aeval z p = 0) : z.im = 0 ∧ z.re ∈ p.roots := by
   rw [hp.eq_prod_roots, map_mul, map_multiset_prod, Polynomial.aeval_C] at hz
@@ -758,6 +827,7 @@ private lemma complex_root_real_of_splits {p : Polynomial ℝ} (hp0 : p ≠ 0) (
   rcases Multiset.mem_map.mp h0 with ⟨_, hq, hq0⟩; rcases Multiset.mem_map.mp hq with ⟨a, ha, rfl⟩
   simp only [map_sub, Polynomial.aeval_X, Polynomial.aeval_C] at hq0
   rw [sub_eq_zero.mp hq0]; exact ⟨Complex.ofReal_im a, by simpa using ha⟩
+
 private lemma eventually_exists_root_ball_cpx {P : ℝ → Polynomial ℂ} {d : ℕ} (hdeg : ∀ δ, (P
     δ).natDegree ≤ d) (hcoeff : ∀ k, Continuous fun δ ↦ (P δ).coeff k) (hp0 : P 0 ≠ 0) (hw₀ :
     Polynomial.eval 0 (P 0) = 0) {ρ : ℝ} (hρ : 0 < ρ) : ∀ᶠ δ in nhds (0 : ℝ), ∃ w ∈ Metric.ball (0
@@ -792,6 +862,7 @@ private lemma eventually_exists_root_ball_cpx {P : ℝ → Polynomial ℂ} {d : 
       fun z hz ↦ by have := hδ z hz; dsimp only [g] at this; linarith).mp
       ⟨0, Metric.mem_ball_self hr_Ioo.1, hw₀⟩ with ⟨w, hw, hw0⟩
   exact ⟨w, Metric.ball_subset_ball hr_Ioo.2.le hw, hw0⟩
+
 private lemma bivariate_div_one_sub_X0 {r : MvPolynomial (Fin 2) ℝ} (hq0 : lineEvalPoly r ![1, 0]
     ![0, 1] = 0) : ∃ g : MvPolynomial (Fin 2) ℝ, r = (1 - X 0) * g := by
   have hcomp : ∀ p : MvPolynomial (Fin 2) ℝ, MvPolynomial.aeval (![1, X 1] :
@@ -820,6 +891,7 @@ private lemma bivariate_div_one_sub_X0 {r : MvPolynomial (Fin 2) ℝ} (hq0 : lin
     linear_combination C (r.coeff m) * X 1 ^ m 1 *
       geom_sum_mul_neg (X 0 : MvPolynomial (Fin 2) ℝ) (m 0)
   rw [hcomp, hq0, map_zero, sub_zero] at hdiff; exact hdiff
+
 private lemma bivariate_boundary_second_deriv_neg {r : MvPolynomial (Fin 2) ℝ} (hr :
     r.IsSmoothRealZero) (hb : Bornology.IsBounded (rigidlyConvexSet r)) (h10_mem : (![1, 0] : Fin
     2 → ℝ) ∈ rigidlyConvexSet r) (hr10 : eval (![1, 0] : Fin 2 → ℝ) r = 0) (hdr0 : eval (![1, 0] :
@@ -989,6 +1061,7 @@ private lemma bivariate_boundary_second_deriv_neg {r : MvPolynomial (Fin 2) ℝ}
     mul_left_cancel₀ (pow_ne_zero 2 hδ.1.ne') (by linear_combination hid)
   have htot := mul_le_mul (pow_le_pow_left₀ (half_pos hα₁_pos).le hA₁_gt.le 2) hle_sum
     (by positivity) (sq_nonneg (A₁.eval δ)); linarith
+
 /-- Netzer–Sanyal strict quasi-concavity theorem: if `p` is a smooth real-zero polynomial with
 bounded rigidly convex set, `x.ofLp ∈ rigidlyConvexSet p`, `v ≠ 0`, and `⟪v, ∇p(x)⟫ = 0`, then
 `vᵀ ∇²p(x) v < 0`. -/
@@ -1186,16 +1259,20 @@ private lemma splits_and_simple_one_sub_C_sq {a : ℝ} (ha : 0 ≤ a) :
     Polynomial.rootMultiplicity_X_sub_C]
   split_ifs with h1 h2; · linarith [h1.symm.trans h2, inv_pos.mpr hρ]
   all_goals simp
+
 /-- Euclidean unit-ball polynomial `1 - ∑ i : Fin n, X i ^ 2` on `Fin n → ℝ`. -/
 noncomputable def unitBallPoly (n : ℕ) : MvPolynomial (Fin n) ℝ := 1 - ∑ i : Fin n, X i ^ 2
+
 /-- Unfolded formula for `unitBallPoly`. -/
 theorem unitBallPoly_def (n : ℕ) : unitBallPoly n = 1 - ∑ i : Fin n, X i ^ 2 := by rfl
+
 private lemma rayPoly_unitBallPoly (n : ℕ) (x : Fin n → ℝ) : rayPoly (unitBallPoly n) x = 1 -
     Polynomial.C (∑ i : Fin n, x i ^ 2) * Polynomial.X ^ 2 := Polynomial.funext fun s ↦ by
     rw [eval_rayPoly, unitBallPoly_def, Polynomial.eval_sub, Polynomial.eval_one,
       Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, map_sub,
       map_one, map_sum, Finset.sum_mul]
     congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by simp; ring
+
 /-- For every `n : ℕ`, `unitBallPoly n` is a smooth real-zero polynomial. -/
 theorem isSmoothRealZero_unitBallPoly (n : ℕ) : (unitBallPoly n).IsSmoothRealZero := by
   have hnn (x : Fin n → ℝ) : 0 ≤ ∑ i : Fin n, x i ^ 2 :=
@@ -1203,6 +1280,7 @@ theorem isSmoothRealZero_unitBallPoly (n : ℕ) : (unitBallPoly n).IsSmoothRealZ
   exact isSmoothRealZero_iff.mpr ⟨isRealZero_iff.mpr ⟨by rw [unitBallPoly_def]; simp,
     fun x ↦ by rw [rayPoly_unitBallPoly]; exact (splits_and_simple_one_sub_C_sq (hnn x)).1⟩,
     fun x _ r ↦ by rw [rayPoly_unitBallPoly]; exact (splits_and_simple_one_sub_C_sq (hnn x)).2 r⟩
+
 /-- The rigidly convex set of `unitBallPoly n` is `{x : Fin n → ℝ | ∑ i, x i ^ 2 ≤ 1}`. -/
 theorem rigidlyConvexSet_unitBallPoly (n : ℕ) : rigidlyConvexSet (unitBallPoly n) = {x : Fin n → ℝ
     | ∑ i : Fin n, x i ^ 2 ≤ 1} := by
@@ -1220,6 +1298,7 @@ theorem rigidlyConvexSet_unitBallPoly (n : ℕ) : rigidlyConvexSet (unitBallPoly
     rw [hev, inv_pow, ← Real.sq_sqrt hpos.le,
       inv_mul_cancel₀ (pow_ne_zero 2 hρ_pos.ne'), sub_self]
   · rw [hev]; have := mul_le_mul_of_nonneg_left hle (sq_nonneg s); nlinarith [hs.1, hs.2]
+
 /-- The rigidly convex set of `unitBallPoly n` is bounded. -/
 theorem isBounded_rigidlyConvexSet_unitBallPoly (n : ℕ) : Bornology.IsBounded (rigidlyConvexSet
     (unitBallPoly n)) := by
@@ -1228,6 +1307,7 @@ theorem isBounded_rigidlyConvexSet_unitBallPoly (n : ℕ) : Bornology.IsBounded 
   rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one]; intro i
   have hi := (Finset.single_le_sum (fun j _ ↦ sq_nonneg (x j)) (Finset.mem_univ i)).trans hx
   dsimp; rwa [← sq_le_one_iff_abs_le_one]
+
 /-- Explicit Nuij–Renegar smoothing of `unitBallPoly (n + 1)`: `renegarSmooth ε (unitBallPoly (n +
 1)) = C (1 + 2 * ε) - ∑ i, X i ^ 2`. -/
 theorem renegarSmooth_unitBallPoly (n : ℕ) (ε : ℝ) : renegarSmooth ε (unitBallPoly (n + 1)) = C (1
@@ -1254,14 +1334,19 @@ theorem renegarSmooth_unitBallPoly (n : ℕ) (ε : ℝ) : renegarSmooth ε (unit
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring,
     show ((2 : ℕ) : MvPolynomial (Fin (n + 1)) ℝ) = 2 by norm_num, C_add, C_1, C_mul,
     show C (2 : ℝ) = (2 : MvPolynomial (Fin (n + 1)) ℝ) by rw [map_ofNat]]; ring
+
 /-- Unit-square polynomial `(1 - X 0 ^ 2) * (1 - X 1 ^ 2)` on `Fin 2 → ℝ`. -/
 noncomputable def unitSquarePoly : MvPolynomial (Fin 2) ℝ := (1 - X 0 ^ 2) * (1 - X 1 ^ 2)
+
 /-- Unfolded formula for `unitSquarePoly`. -/
 theorem unitSquarePoly_def : unitSquarePoly = (1 - X 0 ^ 2) * (1 - X 1 ^ 2) := by rfl
+
 /-- Unit-strip polynomial `1 - X 0 ^ 2` on `Fin 2 → ℝ`. -/
 noncomputable def unitStripPoly : MvPolynomial (Fin 2) ℝ := 1 - X 0 ^ 2
+
 /-- Unfolded formula for `unitStripPoly`. -/
 theorem unitStripPoly_def : unitStripPoly = 1 - X 0 ^ 2 := by rfl
+
 private lemma isSmoothRealZero_one_sub_X_sq (i : Fin 2) : (1 - (X i : MvPolynomial (Fin 2) ℝ) ^
     2).IsSmoothRealZero := by
   have hray (x : Fin 2 → ℝ) : rayPoly (1 - (X i : MvPolynomial (Fin 2) ℝ) ^ 2) x =
@@ -1270,12 +1355,15 @@ private lemma isSmoothRealZero_one_sub_X_sq (i : Fin 2) : (1 - (X i : MvPolynomi
   exact isSmoothRealZero_iff.mpr ⟨isRealZero_iff.mpr ⟨by simp,
     fun x ↦ by rw [hray]; exact (splits_and_simple_one_sub_C_sq (sq_nonneg (x i))).1⟩,
     fun x _ r ↦ by rw [hray]; exact (splits_and_simple_one_sub_C_sq (sq_nonneg (x i))).2 r⟩
+
 /-- `unitStripPoly` is a smooth real-zero polynomial on `Fin 2 → ℝ`. -/
 theorem isSmoothRealZero_unitStripPoly : unitStripPoly.IsSmoothRealZero :=
     isSmoothRealZero_one_sub_X_sq 0
+
 /-- `unitSquarePoly` is a real-zero polynomial on `Fin 2 → ℝ`. -/
 theorem isRealZero_unitSquarePoly : unitSquarePoly.IsRealZero := (isSmoothRealZero_one_sub_X_sq
     0).isRealZero.mul (isSmoothRealZero_one_sub_X_sq 1).isRealZero
+
 /-- `unitSquarePoly` is NOT a smooth real-zero polynomial (double root `1` along `![1, 1]`). -/
 theorem not_isSmoothRealZero_unitSquarePoly : ¬ unitSquarePoly.IsSmoothRealZero := by
   intro hs
@@ -1284,6 +1372,7 @@ theorem not_isSmoothRealZero_unitSquarePoly : ¬ unitSquarePoly.IsSmoothRealZero
       (Polynomial.X - Polynomial.C 1) ^ 2 * (Polynomial.X + 1) ^ 2 :=
     Polynomial.funext fun s ↦ by rw [eval_rayPoly, unitSquarePoly_def]; simp; ring
   have hrm := rootMultiplicity_eq_of_pow_mul hray (by norm_num); omega
+
 /-- Explicit Nuij–Renegar smoothing of `unitSquarePoly`. -/
 theorem renegarSmooth_unitSquarePoly (ε : ℝ) : renegarSmooth ε unitSquarePoly = C (1 + 4 * ε) - C
     (1 + 2 * ε) * (X 0 ^ 2 + X 1 ^ 2) + X 0 ^ 2 * X 1 ^ 2 := by
@@ -1308,6 +1397,7 @@ theorem renegarSmooth_unitSquarePoly (ε : ℝ) : renegarSmooth ε unitSquarePol
   rw [hd0, hd1, hexp, show ((4 : ℕ) : MvPolynomial (Fin 2) ℝ) = 4 by norm_num, C_add, C_1, C_mul,
     C_add, C_1, C_mul, show C (4 : ℝ) = (4 : MvPolynomial (Fin 2) ℝ) by rw [map_ofNat],
     show C (2 : ℝ) = (2 : MvPolynomial (Fin 2) ℝ) by rw [map_ofNat]]; ring
+
 /-- For every `0 < ε`, `renegarSmooth ε unitSquarePoly` is a smooth real-zero polynomial. -/
 theorem isSmoothRealZero_renegarSmooth_unitSquarePoly {ε : ℝ} (hε : 0 < ε) : (renegarSmooth ε
     unitSquarePoly).IsSmoothRealZero := by
@@ -1317,6 +1407,7 @@ theorem isSmoothRealZero_renegarSmooth_unitSquarePoly {ε : ℝ} (hε : 0 < ε) 
     (h0.isRealZero.rayPoly_ne_zero x) (h1.isRealZero.rayPoly_ne_zero x))]
   have hm0 := (isSmoothRealZero_iff.mp h0).2 x hx lam
   have hm1 := (isSmoothRealZero_iff.mp h1).2 x hx lam; omega
+
 /-- The rigidly convex set of `unitStripPoly` is unbounded in `Fin 2 → ℝ`. -/
 theorem not_isBounded_rigidlyConvexSet_unitStripPoly : ¬ Bornology.IsBounded (rigidlyConvexSet
     unitStripPoly) := by
@@ -1327,6 +1418,7 @@ theorem not_isBounded_rigidlyConvexSet_unitStripPoly : ¬ Bornology.IsBounded (r
   have hle := hR hy_mem; rw [Metric.mem_closedBall, dist_zero_right] at hle
   have hy1 : |max R 0 + 1| ≤ ‖y‖ := (by simpa [y, Real.norm_eq_abs] using norm_le_pi_norm y 1)
   rw [abs_of_pos (by positivity)] at hy1; linarith [le_max_left R 0]
+
 /-- Sharpness of boundedness in `strictlyQuasiConcave_of_isSmoothRealZero` via `unitStripPoly`. -/
 theorem unitStripPoly_boundedness_sharpness :
     let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]

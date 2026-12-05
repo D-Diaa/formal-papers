@@ -271,12 +271,16 @@ instance instCoeChabautyCloseds : Coe (NonemptyChabautyCloseds Y) (ChabautyClose
 
 @[simp, grind =] theorem coe_toChabautyCloseds (F : NonemptyChabautyCloseds Y) :
     (F.toChabautyCloseds : Set Y) = F := rfl
+
 @[simp, grind =] theorem coe_mk (C : ChabautyCloseds Y) (hC : (C : Set Y).Nonempty) :
     ((⟨C, hC⟩ : NonemptyChabautyCloseds Y) : Set Y) = C := rfl
+
 @[simp, grind =] theorem mem_mk {C : ChabautyCloseds Y} {hC : (C : Set Y).Nonempty} {y : Y} :
     y ∈ (⟨C, hC⟩ : NonemptyChabautyCloseds Y) ↔ y ∈ C := Iff.rfl
+
 @[simp, grind =] theorem mem_toChabautyCloseds {F : NonemptyChabautyCloseds Y} {y : Y} :
     y ∈ F.toChabautyCloseds ↔ y ∈ F := Iff.rfl
+
 /-- Definitional unfolding of `toChabautyCloseds` on `⟨C, hC⟩`. -/
 theorem toChabautyCloseds_mk (C : ChabautyCloseds Y) (hC : (C : Set Y).Nonempty) :
     (⟨C, hC⟩ : NonemptyChabautyCloseds Y).toChabautyCloseds = C := rfl
@@ -298,6 +302,7 @@ theorem toCloseds_def (F : NonemptyChabautyCloseds Y) :
 
 @[simp, grind =] theorem coe_toCloseds (F : NonemptyChabautyCloseds Y) :
     (F.toCloseds : Set Y) = F := rfl
+
 @[simp, grind =] theorem mem_toCloseds {F : NonemptyChabautyCloseds Y} {y : Y} :
     y ∈ F.toCloseds ↔ y ∈ F := Iff.rfl
 
@@ -319,8 +324,10 @@ theorem le_iff {F₁ F₂ : NonemptyChabautyCloseds Y} : F₁ ≤ F₂ ↔ (F₁
 
 @[simp, grind =] theorem toChabautyCloseds_le_iff {F₁ F₂ : NonemptyChabautyCloseds Y} :
     F₁.toChabautyCloseds ≤ F₂.toChabautyCloseds ↔ F₁ ≤ F₂ := Iff.rfl
+
 @[simp, grind =] theorem coe_sup (F₁ F₂ : NonemptyChabautyCloseds Y) :
     ((F₁ ⊔ F₂ : NonemptyChabautyCloseds Y) : Set Y) = (F₁ : Set Y) ∪ F₂ := rfl
+
 @[simp, grind =] theorem toChabautyCloseds_sup (F₁ F₂ : NonemptyChabautyCloseds Y) :
     (F₁ ⊔ F₂).toChabautyCloseds = F₁.toChabautyCloseds ⊔ F₂.toChabautyCloseds := rfl
 
@@ -341,8 +348,10 @@ instance instInhabited [Nonempty Y] : Inhabited (NonemptyChabautyCloseds Y) := �
 
 @[simp, grind =] theorem coe_top [Nonempty Y] :
     ((⊤ : NonemptyChabautyCloseds Y) : Set Y) = Set.univ := rfl
+
 @[simp, grind .] theorem mem_top [Nonempty Y] (y : Y) :
     y ∈ (⊤ : NonemptyChabautyCloseds Y) := trivial
+
 @[simp, grind =] theorem toChabautyCloseds_top [Nonempty Y] :
     (⊤ : NonemptyChabautyCloseds Y).toChabautyCloseds = ⊤ := rfl
 
@@ -433,8 +442,10 @@ theorem ofClosed_def (s : Set Y) (hs : IsClosed s) (hne : s.Nonempty) :
 
 @[simp, grind =] theorem coe_ofClosed (s : Set Y) (hs : IsClosed s) (hne : s.Nonempty) :
     (ofClosed s hs hne : Set Y) = s := rfl
+
 @[simp, grind =] theorem mem_ofClosed (s : Set Y) (hs : IsClosed s) (hne : s.Nonempty) {y : Y} :
     y ∈ ofClosed s hs hne ↔ y ∈ s := Iff.rfl
+
 @[simp, grind =] theorem toChabautyCloseds_ofClosed (s : Set Y) (hs : IsClosed s)
     (hne : s.Nonempty) :
     (ofClosed s hs hne).toChabautyCloseds = ⟨⟨s, hs⟩⟩ := rfl
@@ -469,8 +480,10 @@ theorem singleton_def [T1Space Y] (y : Y) :
 
 @[simp, grind =] theorem coe_singleton [T1Space Y] (y : Y) :
     ((singleton y : NonemptyChabautyCloseds Y) : Set Y) = {y} := rfl
+
 @[simp, grind =] theorem mem_singleton [T1Space Y] {x y : Y} :
     x ∈ singleton y ↔ x = y := Iff.rfl
+
 @[simp, grind =] theorem toChabautyCloseds_singleton [T1Space Y] (y : Y) :
     (singleton y).toChabautyCloseds = ChabautyCloseds.singleton y := rfl
 
@@ -530,11 +543,14 @@ theorem ofNonemptyCompacts_def [T2Space Y] (K : NonemptyCompacts Y) :
 
 @[simp, grind =] theorem coe_ofNonemptyCompacts [T2Space Y] (K : NonemptyCompacts Y) :
     (ofNonemptyCompacts K : Set Y) = K := rfl
+
 @[simp, grind =] theorem mem_ofNonemptyCompacts [T2Space Y] {K : NonemptyCompacts Y} {y : Y} :
     y ∈ ofNonemptyCompacts K ↔ y ∈ K := Iff.rfl
+
 @[simp, grind =] theorem toChabautyCloseds_ofNonemptyCompacts [T2Space Y]
     (K : NonemptyCompacts Y) :
     (ofNonemptyCompacts K).toChabautyCloseds = ⟨K.toCloseds⟩ := rfl
+
 @[simp, grind =] theorem toCloseds_ofNonemptyCompacts [T2Space Y] (K : NonemptyCompacts Y) :
     (ofNonemptyCompacts K).toCloseds = K.toCloseds := rfl
 
@@ -655,6 +671,7 @@ theorem chabautyHit_def (U : Set Y) :
 
 @[simp, grind =] theorem mem_chabautyMiss {K : Set Y} {F : NonemptyChabautyCloseds Y} :
     F ∈ chabautyMiss K ↔ Disjoint (F : Set Y) K := Iff.rfl
+
 @[simp, grind =] theorem mem_chabautyHit {U : Set Y} {F : NonemptyChabautyCloseds Y} :
     F ∈ chabautyHit U ↔ ((F : Set Y) ∩ U).Nonempty := Iff.rfl
 

@@ -770,6 +770,7 @@ theorem eveWinsPlay_of_finite_range_iff {G : ParityGame V} (hfin : (Set.range G.
   ⟨fun h ↦ h.2, fun h ↦ ⟨G.nonempty_infOftenPriorities hfin play, h⟩⟩
 
 private def evenConstBoolGame : ParityGame Bool := ⟨⟨fun _ ↦ .eve, fun b ↦ {!b}⟩, fun _ ↦ 0⟩
+
 private def oddConstBoolGame : ParityGame Bool := ⟨⟨fun _ ↦ .adam, fun b ↦ {!b}⟩, fun _ ↦ 1⟩
 
 private lemma eveWinsPlay_evenConstBoolGame (play : ℕ → Bool) :

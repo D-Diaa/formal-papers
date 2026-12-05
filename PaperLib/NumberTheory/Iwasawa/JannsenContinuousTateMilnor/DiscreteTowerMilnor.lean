@@ -96,13 +96,20 @@ variable {R : Type u} [Ring R] {G : Type v} [Group G] [TopologicalSpace G]
   (T : DiscreteGModuleTower.{u, v, w} R G)
 
 instance instAddCommGroupObj (n : ℕ) : AddCommGroup (T.obj n) := T.addCommGroup n
+
 instance instModuleObj (n : ℕ) : Module R (T.obj n) := T.module n
+
 instance instTopologicalSpaceObj (n : ℕ) : TopologicalSpace (T.obj n) := T.topologicalSpace n
+
 instance instDiscreteTopologyObj (n : ℕ) : DiscreteTopology (T.obj n) := T.discreteTopology n
+
 instance instContinuousConstSMulObj (n : ℕ) : ContinuousConstSMul R (T.obj n) :=
   ⟨fun _ ↦ continuous_of_discreteTopology⟩
+
 instance instDistribMulActionObj (n : ℕ) : DistribMulAction G (T.obj n) := T.distribMulAction n
+
 instance instSMulCommClassObj (n : ℕ) : SMulCommClass G R (T.obj n) := T.smulCommClass n
+
 instance instContinuousSMulObj (n : ℕ) : ContinuousSMul G (T.obj n) := T.continuousSMul n
 
 /-- The underlying `TauCeti.ModuleTower R` of a discrete `G`-module tower. -/

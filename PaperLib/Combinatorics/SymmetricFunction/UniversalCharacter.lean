@@ -122,13 +122,17 @@ variable {R}
 theorem hsymmZ_of_nonneg {m : ℤ} (hm : 0 ≤ m) :
     hsymmZ R m = DirectSum.of _ m.toNat (stableHsymm R m.toNat) := by
   rw [hsymmZ_def, ite_eq_left hm]
+
 @[simp, grind =] theorem hsymmZ_zero : hsymmZ R 0 = 1 := by
   rw [hsymmZ_def, ite_eq_left le_rfl, Int.toNat_zero, stableHsymm_zero, of_stableSymmetricOne]
+
 @[simp, grind =] theorem hsymmZ_of_neg {m : ℤ} (hm : m < 0) : hsymmZ R m = 0 := by
   rw [hsymmZ_def, ite_eq_right (not_le.mpr hm)]
+
 @[simp, grind =] theorem hsymmZ_natCast (n : ℕ) :
     hsymmZ R (n : ℤ) = DirectSum.of _ n (stableHsymm R n) := by
   rw [hsymmZ_def, ite_eq_left (Int.natCast_nonneg n), Int.toNat_natCast]
+
 /-- Specializing `hsymmZ R m` to $d$ variables yields `hsymmInt (Fin d) R m`. -/
 @[simp, grind =] theorem specialization_hsymmZ (d : ℕ) (m : ℤ) :
     specialization R d (hsymmZ R m) = hsymmInt (Fin d) R m := by
@@ -136,14 +140,18 @@ theorem hsymmZ_of_nonneg {m : ℤ} (hm : 0 ≤ m) :
   · rw [hsymmZ_of_nonneg hm, specialization_of, coe_stableSymmetricProj_stableHsymm,
       hsymmInt_of_nonneg hm]
   · rw [hsymmZ_of_neg (not_le.mp hm), map_zero, hsymmInt_of_neg (not_le.mp hm)]
+
 /-- For $0 \le m$, `esymmZ R m` is the homogeneous generator of degree `m.toNat`. -/
 theorem esymmZ_of_nonneg {m : ℤ} (hm : 0 ≤ m) :
     esymmZ R m = DirectSum.of _ m.toNat (stableEsymm R m.toNat) := by
   rw [esymmZ_def, ite_eq_left hm]
+
 @[simp, grind =] theorem esymmZ_zero : esymmZ R 0 = 1 := by
   rw [esymmZ_def, ite_eq_left le_rfl, Int.toNat_zero, stableEsymm_zero, of_stableSymmetricOne]
+
 @[simp, grind =] theorem esymmZ_of_neg {m : ℤ} (hm : m < 0) : esymmZ R m = 0 := by
   rw [esymmZ_def, ite_eq_right (not_le.mpr hm)]
+
 @[simp, grind =] theorem esymmZ_natCast (n : ℕ) :
     esymmZ R (n : ℤ) = DirectSum.of _ n (stableEsymm R n) := by
   rw [esymmZ_def, ite_eq_left (Int.natCast_nonneg n), Int.toNat_natCast]
@@ -384,23 +392,30 @@ variable {R}
 @[simp, grind =] theorem univOrthogonalMatrix_apply (lam : YoungDiagram) (n : ℕ) (i j : Fin n) :
     univOrthogonalMatrix R lam n i j =
       hsymmZ R ((lam.rowLen i : ℤ) - i + j) - hsymmZ R ((lam.rowLen i : ℤ) - i - j - 2) := (rfl)
+
 @[simp, grind =] theorem univSymplecticMatrix_apply (lam : YoungDiagram) (n : ℕ) (i j : Fin n) :
     univSymplecticMatrix R lam n i j =
       if (j : ℕ) = 0 then hsymmZ R ((lam.rowLen i : ℤ) - i)
       else hsymmZ R ((lam.rowLen i : ℤ) - i + j) + hsymmZ R ((lam.rowLen i : ℤ) - i - j) := (rfl)
+
 @[simp, grind =] theorem univOddOrthogonalMatrix_apply (lam : YoungDiagram) (n : ℕ) (i j : Fin n) :
     univOddOrthogonalMatrix R lam n i j =
       hsymmZ R ((lam.rowLen i : ℤ) - i + j) + hsymmZ R ((lam.rowLen i : ℤ) - i - j - 1) := (rfl)
+
 @[simp, grind =]
 theorem univOddOrthogonalMinusMatrix_apply (lam : YoungDiagram) (n : ℕ) (i j : Fin n) :
     univOddOrthogonalMinusMatrix R lam n i j =
       hsymmZ R ((lam.rowLen i : ℤ) - i + j) - hsymmZ R ((lam.rowLen i : ℤ) - i - j - 1) := (rfl)
+
 @[simp, grind =] theorem univOrthogonal_bot : univOrthogonal R ⊥ = 1 := by
   rw [univOrthogonal_def, YoungDiagram.colLen_bot]; exact Matrix.det_isEmpty
+
 @[simp, grind =] theorem univSymplectic_bot : univSymplectic R ⊥ = 1 := by
   rw [univSymplectic_def, YoungDiagram.colLen_bot]; exact Matrix.det_isEmpty
+
 @[simp, grind =] theorem univOddOrthogonal_bot : univOddOrthogonal R ⊥ = 1 := by
   rw [univOddOrthogonal_def, YoungDiagram.colLen_bot]; exact Matrix.det_isEmpty
+
 @[simp, grind =] theorem univOddOrthogonalMinus_bot : univOddOrthogonalMinus R ⊥ = 1 := by
   rw [univOddOrthogonalMinus_def, YoungDiagram.colLen_bot]; exact Matrix.det_isEmpty
 end Definitions
@@ -1052,21 +1067,25 @@ private def AgreeWithin (r D : ℕ) (x y : SymmetricFunction R) : Prop :=
 
 private lemma agreeWithin_zero (r D : ℕ) : AgreeWithin (R := R) r D 0 0 :=
   ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 private lemma agreeWithin_one (r : ℕ) : AgreeWithin (R := R) r 0 1 1 :=
   let h : ∀ k, 0 < k → (1 : SymmetricFunction R) k = 0 := fun k hk ↦ by
     rw [← of_stableSymmetricOne, DirectSum.of_eq_of_ne _ _ _ hk.ne']
   ⟨h, h, fun _ _ ↦ rfl⟩
+
 private lemma agreeWithin_add {r D : ℕ} {x₁ y₁ x₂ y₂ : SymmetricFunction R}
     (h₁ : AgreeWithin r D x₁ y₁) (h₂ : AgreeWithin r D x₂ y₂) :
     AgreeWithin r D (x₁ + x₂) (y₁ + y₂) :=
   ⟨fun k hk ↦ by rw [DirectSum.add_apply, h₁.1 k hk, h₂.1 k hk, add_zero],
     fun k hk ↦ by rw [DirectSum.add_apply, h₁.2.1 k hk, h₂.2.1 k hk, add_zero],
     fun k hk ↦ by rw [DirectSum.add_apply, DirectSum.add_apply, h₁.2.2 k hk, h₂.2.2 k hk]⟩
+
 private lemma agreeWithin_zsmul {r D : ℕ} (c : ℤ) {x y : SymmetricFunction R}
     (h : AgreeWithin r D x y) : AgreeWithin r D (c • x) (c • y) :=
   ⟨fun k hk ↦ by rw [DirectSum.smul_apply, h.1 k hk, smul_zero],
     fun k hk ↦ by rw [DirectSum.smul_apply, h.2.1 k hk, smul_zero],
     fun k hk ↦ by rw [DirectSum.smul_apply, DirectSum.smul_apply, h.2.2 k hk]⟩
+
 private lemma mul_apply_sum_range {A B : ℕ} {x y : SymmetricFunction R}
     (hx : ∀ k, A < k → x k = 0) (hy : ∀ k, B < k → y k = 0) (k : ℕ) :
     (x * y) k = ∑ i ∈ Finset.range (A + 1), ∑ j ∈ Finset.range (B + 1),
@@ -1075,6 +1094,7 @@ private lemma mul_apply_sum_range {A B : ℕ} {x y : SymmetricFunction R}
   conv_lhs => rw [eq_sum_range_of_supported_le hx, eq_sum_range_of_supported_le hy, Finset.sum_mul]
   simp only [Finset.mul_sum, DirectSum.of_mul_of, gMul_mul_stableSymmetricSubmodule,
     DirectSum.sum_apply]
+
 private lemma agreeWithin_mul {r A B : ℕ} {x x' y y' : SymmetricFunction R}
     (hx : AgreeWithin r A x x') (hy : AgreeWithin r B y y') :
     AgreeWithin r (A + B) (x * y) (x' * y') := by
@@ -1092,6 +1112,7 @@ private lemma agreeWithin_mul {r A B : ℕ} {x x' y y' : SymmetricFunction R}
     by_cases hij : i + j = k
     · rw [hx.2.2 i (by omega), hy.2.2 j (by omega)]
     · rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hij), DirectSum.of_eq_of_ne _ _ _ (Ne.symm hij)]
+
 private lemma agreeWithin_finset_prod {ι : Type*} (s : Finset ι) (r : ℕ) (d : ι → ℕ)
     (f g : ι → SymmetricFunction R) (h : ∀ i ∈ s, AgreeWithin r (d i) (f i) (g i)) :
     AgreeWithin r (∑ i ∈ s, d i) (∏ i ∈ s, f i) (∏ i ∈ s, g i) := by
@@ -1102,6 +1123,7 @@ private lemma agreeWithin_finset_prod {ι : Type*} (s : Finset ι) (r : ℕ) (d 
     rw [Finset.sum_insert ha, Finset.prod_insert ha, Finset.prod_insert ha]
     exact agreeWithin_mul (h a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
 private lemma agreeWithin_finset_sum {ι : Type*} (s : Finset ι) (r D : ℕ)
     (f g : ι → SymmetricFunction R) (h : ∀ i ∈ s, AgreeWithin r D (f i) (g i)) :
     AgreeWithin r D (∑ i ∈ s, f i) (∑ i ∈ s, g i) := by
@@ -1216,51 +1238,63 @@ private lemma agreeWithin_zero_univOddOrthogonalMinus (lam : YoungDiagram) :
 @[simp, grind =] theorem univOrthogonal_apply_card (lam : YoungDiagram) :
     univOrthogonal R lam lam.card = stableSchur R (shapePartition lam) := by
   rw [(agreeWithin_zero_univOrthogonal (R := R) lam).2.2 lam.card le_rfl, DirectSum.of_eq_same]
+
 /-- The top-degree ($|\lambda|$) homogeneous component of `univSymplectic R lam` is $s_\lambda$. -/
 @[simp, grind =] theorem univSymplectic_apply_card (lam : YoungDiagram) :
     univSymplectic R lam lam.card = stableSchur R (shapePartition lam) := by
   rw [(agreeWithin_zero_univSymplectic (R := R) lam).2.2 lam.card le_rfl, DirectSum.of_eq_same]
+
 /-- The top-degree ($|\lambda|$) homogeneous component of `univOddOrthogonal R lam` is
 $s_\lambda$. -/
 @[simp, grind =] theorem univOddOrthogonal_apply_card (lam : YoungDiagram) :
     univOddOrthogonal R lam lam.card = stableSchur R (shapePartition lam) := by
   rw [(agreeWithin_zero_univOddOrthogonal (R := R) lam).2.2 lam.card le_rfl, DirectSum.of_eq_same]
+
 /-- The top-degree ($|\lambda|$) homogeneous component of `univOddOrthogonalMinus R lam` is
 $s_\lambda$. -/
 @[simp, grind =] theorem univOddOrthogonalMinus_apply_card (lam : YoungDiagram) :
     univOddOrthogonalMinus R lam lam.card = stableSchur R (shapePartition lam) := by
   rw [(agreeWithin_zero_univOddOrthogonalMinus (R := R) lam).2.2 lam.card le_rfl,
     DirectSum.of_eq_same]
+
 /-- Every homogeneous component of `univOrthogonal R lam` in degree $d > |\lambda|$ vanishes. -/
 theorem univOrthogonal_apply_eq_zero_of_gt (lam : YoungDiagram) {d : ℕ} (hd : lam.card < d) :
     univOrthogonal R lam d = 0 := (agreeWithin_zero_univOrthogonal lam).1 d hd
+
 /-- Every homogeneous component of `univSymplectic R lam` in degree $d > |\lambda|$ vanishes. -/
 theorem univSymplectic_apply_eq_zero_of_gt (lam : YoungDiagram) {d : ℕ} (hd : lam.card < d) :
     univSymplectic R lam d = 0 := (agreeWithin_zero_univSymplectic lam).1 d hd
+
 /-- Every homogeneous component of `univOddOrthogonal R lam` in degree $d > |\lambda|$ vanishes. -/
 theorem univOddOrthogonal_apply_eq_zero_of_gt (lam : YoungDiagram) {d : ℕ} (hd : lam.card < d) :
     univOddOrthogonal R lam d = 0 := (agreeWithin_zero_univOddOrthogonal lam).1 d hd
+
 /-- Every homogeneous component of `univOddOrthogonalMinus R lam` in degree $d > |\lambda|$
 vanishes. -/
 theorem univOddOrthogonalMinus_apply_eq_zero_of_gt (lam : YoungDiagram) {d : ℕ}
     (hd : lam.card < d) :
     univOddOrthogonalMinus R lam d = 0 := (agreeWithin_zero_univOddOrthogonalMinus lam).1 d hd
+
 private lemma ne_zero_of_apply_card_eq_stableSchur [Nontrivial R] {x : SymmetricFunction R}
     {lam : YoungDiagram} (hx : x lam.card = stableSchur R (shapePartition lam)) : x ≠ 0 := by
   intro h0
   have hc := congrArg (fun y : SymmetricFunction R ↦
     (stableSchurBasis R lam.card).repr (y lam.card) (shapePartition lam)) h0
   simp [hx, ← stableSchurBasis_apply] at hc
+
 /-- Over any nontrivial commutative ring $R$, $\mathrm{o}_\lambda \ne 0$ for every $\lambda$. -/
 theorem univOrthogonal_ne_zero [Nontrivial R] (lam : YoungDiagram) : univOrthogonal R lam ≠ 0 :=
   ne_zero_of_apply_card_eq_stableSchur (univOrthogonal_apply_card lam)
+
 /-- Over any nontrivial commutative ring $R$, $\mathrm{sp}_\lambda \ne 0$ for every $\lambda$. -/
 theorem univSymplectic_ne_zero [Nontrivial R] (lam : YoungDiagram) : univSymplectic R lam ≠ 0 :=
   ne_zero_of_apply_card_eq_stableSchur (univSymplectic_apply_card lam)
+
 /-- Over any nontrivial commutative ring $R$, $\mathrm{so}_\lambda \ne 0$ for every $\lambda$. -/
 theorem univOddOrthogonal_ne_zero [Nontrivial R] (lam : YoungDiagram) :
     univOddOrthogonal R lam ≠ 0 :=
   ne_zero_of_apply_card_eq_stableSchur (univOddOrthogonal_apply_card lam)
+
 /-- Over any nontrivial commutative ring $R$, $\mathrm{so}^-_\lambda \ne 0$ for every $\lambda$. -/
 theorem univOddOrthogonalMinus_ne_zero [Nontrivial R] (lam : YoungDiagram) :
     univOddOrthogonalMinus R lam ≠ 0 :=

@@ -94,6 +94,7 @@ theorem gaffneyLaplacian_def (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ
 theorem gaffneyLaplacian_domain_le_left (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) :
     (gaffneyLaplacian S₀ d₁).domain ≤ S₀.domain :=
   fun _ hu ↦ S₀.adjointComp_domain_le ((mem_gaffneyLaplacian_domain S₀ d₁ _).mp hu).1
+
 /-- Every vector in `(gaffneyLaplacian S₀ d₁).domain` belongs to `d₁.domain`. -/
 theorem gaffneyLaplacian_domain_le_right (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) :
     (gaffneyLaplacian S₀ d₁).domain ≤ d₁.domain :=
@@ -134,24 +135,29 @@ theorem szegoProjection_def (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.
 theorem szegoProjection_apply_mem (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) (u : H₁) :
     szegoProjection S₀ d₁ u ∈ harmonicSubspace S₀ d₁ := by
   rw [szegoProjection_def]; exact Submodule.starProjection_apply_mem (harmonicSubspace S₀ d₁) u
+
 /-- Operator idempotence `Π_𝓗 ∘ Π_𝓗 = Π_𝓗` of `szegoProjection S₀ d₁`. -/
 @[simp, grind =] theorem szegoProjection_comp_self (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) :
     (szegoProjection S₀ d₁).comp (szegoProjection S₀ d₁) = szegoProjection S₀ d₁ := by
   rw [szegoProjection_def]; exact (harmonicSubspace S₀ d₁).isIdempotentElem_starProjection
+
 /-- Pointwise idempotence `Π_𝓗 (Π_𝓗 u) = Π_𝓗 u` of `szegoProjection S₀ d₁`. -/
 @[simp, grind =] theorem szegoProjection_idem (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) (u : H₁) :
     szegoProjection S₀ d₁ (szegoProjection S₀ d₁ u) = szegoProjection S₀ d₁ u :=
   DFunLike.congr_fun (szegoProjection_comp_self S₀ d₁) u
+
 /-- The Szegő projection `szegoProjection S₀ d₁` is self-adjoint. -/
 @[simp, grind =] theorem adjoint_szegoProjection (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) :
     (szegoProjection S₀ d₁).adjoint = szegoProjection S₀ d₁ := by
   rw [szegoProjection_def]
   refine ContinuousLinearMap.ext fun u ↦ ext_inner_left ℂ fun v ↦ ?_
   rw [ContinuousLinearMap.adjoint_inner_right, Submodule.inner_starProjection_left_eq_right]
+
 /-- Fixed-point characterization of `szegoProjection S₀ d₁`: `Π_𝓗 u = u ↔ u ∈ 𝓗`. -/
 @[simp] theorem szegoProjection_eq_self_iff (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) (u : H₁) :
     szegoProjection S₀ d₁ u = u ↔ u ∈ harmonicSubspace S₀ d₁ := by
   rw [szegoProjection_def]; exact Submodule.starProjection_eq_self_iff
+
 /-- Kernel characterization of `szegoProjection S₀ d₁`: `Π_𝓗 u = 0 ↔ u ∈ 𝓗ᗮ`. -/
 @[simp, grind =] theorem szegoProjection_eq_zero_iff (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂)
     (u : H₁) : szegoProjection S₀ d₁ u = 0 ↔ u ∈ (harmonicSubspace S₀ d₁)ᗮ := by
@@ -182,10 +188,12 @@ theorem toeplitzCompression_def (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →
 /-- Toeplitz compression of the zero operator vanishes. -/
 @[simp, grind =] theorem toeplitzCompression_zero (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) :
     toeplitzCompression S₀ d₁ 0 = 0 := by ext u; simp
+
 /-- Toeplitz compression of the identity operator equals `szegoProjection S₀ d₁`. -/
 @[simp, grind =] theorem toeplitzCompression_id (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →ₗ.[ℂ] H₂) :
     toeplitzCompression S₀ d₁ (ContinuousLinearMap.id ℂ H₁) = szegoProjection S₀ d₁ := by
   ext u; simp
+
 /-- Toeplitz compression of `szegoProjection S₀ d₁` equals `szegoProjection S₀ d₁`. -/
 @[simp, grind =] theorem toeplitzCompression_szegoProjection (S₀ : H₁ →ₗ.[ℂ] H₀)
     (d₁ : H₁ →ₗ.[ℂ] H₂) :
@@ -196,6 +204,7 @@ theorem toeplitzCompression_def (S₀ : H₁ →ₗ.[ℂ] H₀) (d₁ : H₁ →
     (d₁ : H₁ →ₗ.[ℂ] H₂) (P : H₁ →L[ℂ] H₁) :
     (szegoProjection S₀ d₁).comp (toeplitzCompression S₀ d₁ P) = toeplitzCompression S₀ d₁ P := by
   ext u; simp
+
 /-- Right composition with `szegoProjection S₀ d₁` leaves `toeplitzCompression S₀ d₁ P`
 invariant. -/
 @[simp, grind =] theorem toeplitzCompression_comp_szegoProjection (S₀ : H₁ →ₗ.[ℂ] H₀)
@@ -609,11 +618,13 @@ private lemma heisenbergSzegoPhase_eq_re_add_im {n : ℕ} (μ : Fin n → ℝ) (
 @[simp, grind =] theorem im_heisenbergSzegoPhase {n : ℕ} (μ : Fin n → ℝ) (p q : (Fin n → ℂ) × ℝ) :
     (heisenbergSzegoPhase μ p q).im = (1 / 2) * ∑ j : Fin n, μ j * ‖p.1 j - q.1 j‖ ^ 2 := by
   rw [heisenbergSzegoPhase_eq_re_add_im, add_im, ofReal_im, mul_I_im, ofReal_re, zero_add]
+
 /-- Real part of `Complex.heisenbergSzegoPhase μ p q`. -/
 @[simp, grind =] theorem re_heisenbergSzegoPhase {n : ℕ} (μ : Fin n → ℝ) (p q : (Fin n → ℂ) × ℝ) :
     (heisenbergSzegoPhase μ p q).re =
       q.2 - p.2 + ∑ j : Fin n, μ j * (p.1 j * conj (q.1 j)).im := by
   rw [heisenbergSzegoPhase_eq_re_add_im, add_re, ofReal_re, mul_I_re, ofReal_im, neg_zero, add_zero]
+
 /-- `Complex.heisenbergSzegoPhase` vanishes on the diagonal `p = q`. -/
 @[simp, grind =] theorem heisenbergSzegoPhase_self {n : ℕ} (μ : Fin n → ℝ) (p : (Fin n → ℂ) × ℝ) :
     heisenbergSzegoPhase μ p p = 0 := by apply Complex.ext <;> simp [mul_conj]
@@ -717,6 +728,7 @@ def rossiDiagSeq : ℓ^∞(ℕ, ℂ) :=
 
 /-- Zero-th entry of `rossiDiagSeq`. -/
 @[simp, grind =] theorem rossiDiagSeq_zero : rossiDiagSeq 0 = 0 := by rfl
+
 /-- `(k + 1)`-th entry of `rossiDiagSeq`. -/
 @[simp, grind =] theorem rossiDiagSeq_succ (k : ℕ) : rossiDiagSeq (k + 1) = 1 / ((k : ℂ) + 1) := by
   rfl
@@ -733,6 +745,7 @@ theorem rossiDiagOp_def : rossiDiagOp = lp.diagonalCLM rossiDiagSeq := by rfl
 @[simp, grind =] theorem rossiDiagOp_apply_zero (x : ℓ^2(ℕ, ℂ)) :
     rossiDiagOp x 0 = 0 := by
   rw [rossiDiagOp_def, lp.diagonalCLM_apply, rossiDiagSeq_zero, zero_mul]
+
 /-- `(k + 1)`-th coordinate of `rossiDiagOp x`. -/
 @[simp, grind =] theorem rossiDiagOp_apply_succ (x : ℓ^2(ℕ, ℂ)) (k : ℕ) :
     rossiDiagOp x (k + 1) = x (k + 1) / ((k : ℂ) + 1) := by
@@ -780,6 +793,7 @@ def rossiHarmonicSeq : ℓ^2(ℕ, ℂ) :=
 
 /-- Zero-th entry of `rossiHarmonicSeq`. -/
 @[simp, grind =] theorem rossiHarmonicSeq_zero : rossiHarmonicSeq 0 = 0 := by rfl
+
 /-- `(k + 1)`-th entry of `rossiHarmonicSeq`. -/
 @[simp, grind =] theorem rossiHarmonicSeq_succ (k : ℕ) :
     rossiHarmonicSeq (k + 1) = 1 / ((k : ℂ) + 1) := by rfl

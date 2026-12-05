@@ -52,25 +52,33 @@ $\alpha_1(0,1,1;\lambda) = \frac{2\lambda}{3}\omega_1(\lambda) -
 \frac{\lambda+1}{3}\Phi_1(\lambda)$. -/
 noncomputable def alpha1 (lam : ℂ) : ℂ :=
   (2 * lam / 3) * omega1 lam - ((lam + 1) / 3) * phi1 lam
+
 /-- The cohomologically reduced imaginary-cycle period
 $\alpha_2(0,1,1;\lambda) = \frac{2\lambda}{3}\omega_2(\lambda) -
 \frac{\lambda+1}{3}\Phi_2(\lambda)$. -/
 noncomputable def alpha2 (lam : ℂ) : ℂ :=
   (2 * lam / 3) * omega2 lam - ((lam + 1) / 3) * phi2 lam
+
 /-- The modular period quotient $\tau(\lambda) = \omega_2(\lambda) / \omega_1(\lambda)$. -/
 noncomputable def tauQuotient (lam : ℂ) : ℂ := omega2 lam / omega1 lam
+
 /-- The second-kind period quotient $\sigma(1,0,0;\lambda) = \Phi_2(\lambda) / \Phi_1(\lambda)$. -/
 noncomputable def sigma100 (lam : ℂ) : ℂ := phi2 lam / phi1 lam
+
 /-- The reduced period quotient
 $\sigma(0,1,1;\lambda) = \alpha_2(0,1,1;\lambda) / \alpha_1(0,1,1;\lambda)$. -/
 noncomputable def sigma011 (lam : ℂ) : ℂ := alpha2 lam / alpha1 lam
 
 lemma alpha1_def (lam : ℂ) :
     alpha1 lam = (2 * lam / 3) * omega1 lam - ((lam + 1) / 3) * phi1 lam := by rfl
+
 lemma alpha2_def (lam : ℂ) :
     alpha2 lam = (2 * lam / 3) * omega2 lam - ((lam + 1) / 3) * phi2 lam := by rfl
+
 lemma tauQuotient_def (lam : ℂ) : tauQuotient lam = omega2 lam / omega1 lam := by rfl
+
 lemma sigma100_def (lam : ℂ) : sigma100 lam = phi2 lam / phi1 lam := by rfl
+
 lemma sigma011_def (lam : ℂ) : sigma011 lam = alpha2 lam / alpha1 lam := by rfl
 
 /-- Schwarz reflection for `alpha1` on `slitCut`. -/
@@ -78,19 +86,23 @@ theorem alpha1_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     alpha1 (starRingEnd ℂ lam) = starRingEnd ℂ (alpha1 lam) := by
   rw [alpha1_def, alpha1_def, omega1_conj hlam, phi1_conj hlam]
   simp only [map_sub, map_mul, map_div₀, map_add, map_one, map_ofNat]
+
 /-- Schwarz reflection for `alpha2` on `slitCut`. -/
 theorem alpha2_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     alpha2 (starRingEnd ℂ lam) = -starRingEnd ℂ (alpha2 lam) := by
   rw [alpha2_def, alpha2_def, omega2_conj hlam, phi2_conj hlam]
   simp only [map_sub, map_mul, map_div₀, map_add, map_one, map_ofNat]; ring
+
 /-- Schwarz reflection for `tauQuotient` on `slitCut`. -/
 theorem tauQuotient_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     tauQuotient (starRingEnd ℂ lam) = -starRingEnd ℂ (tauQuotient lam) := by
   rw [tauQuotient_def, tauQuotient_def, omega1_conj hlam, omega2_conj hlam, map_div₀, neg_div]
+
 /-- Schwarz reflection for `sigma100` on `slitCut`. -/
 theorem sigma100_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     sigma100 (starRingEnd ℂ lam) = -starRingEnd ℂ (sigma100 lam) := by
   rw [sigma100_def, sigma100_def, phi1_conj hlam, phi2_conj hlam, map_div₀, neg_div]
+
 /-- Schwarz reflection for `sigma011` on `slitCut`. -/
 theorem sigma011_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     sigma011 (starRingEnd ℂ lam) = -starRingEnd ℂ (sigma011 lam) := by
@@ -98,17 +110,21 @@ theorem sigma011_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
 
 /-- Evaluation of `alpha1` at $\lambda = -1$. -/
 theorem alpha1_neg_one : alpha1 (-1) = -(2 / 3 : ℂ) * omega1 (-1) := by rw [alpha1_def]; ring
+
 /-- Evaluation of `alpha2` at $\lambda = -1$. -/
 theorem alpha2_neg_one : alpha2 (-1) = -(2 / 3 : ℂ) * omega2 (-1) := by rw [alpha2_def]; ring
+
 /-- At $\lambda = -1$, $\tau(-1) = \mathrm{i}$. -/
 @[simp] theorem tauQuotient_neg_one : tauQuotient (-1) = Complex.I := by
   rw [tauQuotient_def, omega2_neg_one, mul_div_cancel_right₀ _ omega1_neg_one_ne_zero]
+
 /-- At $\lambda = -1$, $\sigma(1,0,0;-1) = -\mathrm{i}$. -/
 @[simp] theorem sigma100_neg_one : sigma100 (-1) = -Complex.I := by
   have hphi : phi1 (-1) ≠ 0 := by
     rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, phi1_ofReal (by norm_num)]
     exact Complex.ofReal_ne_zero.mpr (phi1Real_neg (by norm_num)).ne
   rw [sigma100_def, phi2_neg_one, mul_div_cancel_right₀ _ hphi]
+
 /-- At $\lambda = -1$, $\sigma(0,1,1;-1) = \mathrm{i}$. -/
 @[simp] theorem sigma011_neg_one : sigma011 (-1) = Complex.I := by
   rw [sigma011_def, alpha1_neg_one, alpha2_neg_one, omega2_neg_one]
@@ -139,16 +155,19 @@ private lemma intervalIntegrable_wt_c {h : ℝ → ℂ} (hh : ContinuousOn h (Se
     ⟨Complex.ofRealCLM.integrable_comp intervalIntegrable_wt.1,
       Complex.ofRealCLM.integrable_comp intervalIntegrable_wt.2⟩
     (by rwa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)])
+
 private lemma contOn_cpow_affine {c d : ℂ}
     (hslit : ∀ t ∈ Set.Icc (0 : ℝ) 1, c + d * (t : ℂ) ∈ Complex.slitPlane) (s : ℂ) :
     ContinuousOn (fun t : ℝ ↦ (c + d * (t : ℂ)) ^ s) (Set.Icc 0 1) := fun _ ht ↦
   (ContinuousAt.cpow
     (continuousAt_const.add (continuousAt_const.mul Complex.continuous_ofReal.continuousAt))
     continuousAt_const (Complex.mem_slitPlane_iff.mp (hslit _ ht))).continuousWithinAt
+
 private lemma cpow_half_eq_mul {w : ℂ} (hw : w ∈ Complex.slitPlane) :
     w ^ (1 / 2 : ℂ) = w * w ^ (-(1 / 2 : ℂ)) := by
   conv_lhs => rw [show (1 / 2 : ℂ) = 1 + (-(1 / 2 : ℂ)) by ring]
   rw [Complex.cpow_add _ _ (Complex.slitPlane_ne_zero hw), Complex.cpow_one]
+
 private lemma wt_mul_one_sub_eq_rpow {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
     wt t * (1 - t) = ((1 - t) / t) ^ (1 / 2 : ℝ) := by
   have ht0 : 0 < t := ht.1; have ht1 : 0 < 1 - t := sub_pos.mpr ht.2
@@ -156,6 +175,7 @@ private lemma wt_mul_one_sub_eq_rpow {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) 
     div_eq_mul_inv ((1 - t) ^ (1 / 2 : ℝ)), mul_comm ((1 - t) ^ (1 / 2 : ℝ)), mul_assoc]
   congr 1; have h1 := (Real.rpow_add ht1 (-(1 / 2 : ℝ)) 1).symm
   rw [Real.rpow_one] at h1; rw [h1]; congr 1; norm_num
+
 private lemma integral_ibp_sqrt_pos_half {c d : ℂ}
     (hslit : ∀ t ∈ Set.Icc (0 : ℝ) 1, c + d * (t : ℂ) ∈ Complex.slitPlane) :
     ∫ t in (0 : ℝ)..1, (wt t : ℂ) * ((1 / 2 : ℂ) *
@@ -194,6 +214,7 @@ private lemma integral_ibp_sqrt_pos_half {c d : ℂ}
     hderiv (intervalIntegrable_wt_c ((by fun_prop : ContinuousOn (fun t : ℝ ↦ (1 / 2 : ℂ) *
       ((1 - 2 * (t : ℂ)) * (c + d * (t : ℂ)) + (t : ℂ) * (1 - (t : ℂ)) * d))
       (Set.Icc 0 1)).fun_mul (hcp (-(1 / 2 : ℂ)))))]; simp
+
 private lemma intervalIntegrable_wt_one_sub_cpow {c d : ℂ}
     (hslit : ∀ t ∈ Set.Icc (0 : ℝ) 1, c + d * (t : ℂ) ∈ Complex.slitPlane) :
     IntervalIntegrable (fun t : ℝ ↦ (wt t : ℂ) * (1 - (t : ℂ)) *
@@ -201,6 +222,7 @@ private lemma intervalIntegrable_wt_one_sub_cpow {c d : ℂ}
   simpa only [mul_assoc] using intervalIntegrable_wt_c
     ((by fun_prop : ContinuousOn (fun t : ℝ ↦ (1 : ℂ) - (t : ℂ)) _).fun_mul
       (contOn_cpow_affine hslit _))
+
 private lemma integral_wt_one_sub_eq_ratio {f : ℝ → ℂ} :
     ∫ t in (0 : ℝ)..1, (wt t : ℂ) * (1 - (t : ℂ)) * f t =
       ∫ t in (0 : ℝ)..1, ((((1 - t) / t) ^ (1 / 2 : ℝ) : ℝ) : ℂ) * f t := by
@@ -208,6 +230,7 @@ private lemma integral_wt_one_sub_eq_ratio {f : ℝ → ℂ} :
     integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
   refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
   rw [← wt_mul_one_sub_eq_rpow ht]; push_cast; ring
+
 private lemma integral_comb3_sub_eq_zero {f₁ f₂ f₃ g : ℝ → ℂ} {c₁ c₂ c₃ d : ℂ}
     (h₁ : IntervalIntegrable f₁ volume 0 1) (h₂ : IntervalIntegrable f₂ volume 0 1)
     (h₃ : IntervalIntegrable f₃ volume 0 1) (hg : ∫ t in (0 : ℝ)..1, g t = 0)
@@ -274,6 +297,7 @@ private lemma integral_pos_of_pos_Ioo {f : ℝ → ℝ}
   exact (intervalIntegral.integral_pos hab (hf_cont.mono hsub)
     (fun x hx ↦ hf_nn x (hsub (Set.Ioc_subset_Icc_self hx)))
     ⟨t₀, ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩, hpos⟩).trans_le hmono
+
 private lemma intervalIntegrable_congr_Ioo {f g : ℝ → ℝ} (hfg : ∀ t ∈ Set.Ioo (0 : ℝ) 1, f t = g t)
     (hf : IntervalIntegrable f volume 0 1) : IntervalIntegrable g volume 0 1 := by
   refine hf.congr_ae ?_; change ∀ᵐ t ∂volume.restrict (Set.uIoc 0 1), f t = g t
@@ -281,6 +305,7 @@ private lemma intervalIntegrable_congr_Ioo {f g : ℝ → ℝ} (hfg : ∀ t ∈ 
   have h1 : ({(1 : ℝ)} : Set ℝ)ᶜ ∈ ae volume := by
     rw [mem_ae_iff, compl_compl]; exact measure_singleton 1
   filter_upwards [h1] with t ht hmem using hfg t ⟨hmem.1, lt_of_le_of_ne hmem.2 ht⟩
+
 private lemma contOn_wt_Ioo : ContinuousOn wt (Set.Ioo 0 1) :=
   ContinuousOn.rpow_const (by fun_prop) fun _ ht ↦ Or.inl (mul_pos ht.1 (sub_pos.mpr ht.2)).ne'
 
@@ -552,6 +577,7 @@ private lemma integral_ne_zero_of_re_pos_congr {f g : ℝ → ℂ}
   have : ∫ t in (0 : ℝ)..1, f t = 0 :=
     h0 ▸ intervalIntegral.integral_congr_ae (Eventually.of_forall fun t _ ↦ heq t)
   rw [this] at hre; simp at hre
+
 private lemma ne_zero_of_im_pos_helpers {lam : ℂ} (him : 0 < lam.im) :
     omega1 lam ≠ 0 ∧ omega2 lam ≠ 0 ∧ phi1 lam ≠ 0 ∧ phi2 lam ≠ 0 ∧
       alpha1 lam ≠ 0 ∧ alpha2 lam ≠ 0 := by
@@ -583,6 +609,7 @@ private lemma ne_zero_of_im_pos_helpers {lam : ℂ} (him : 0 < lam.im) :
   · rw [alpha2_eq_integral hlam, ← integral_wt_one_sub_eq_ratio]
     exact mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero)
       (integral_ne_zero_of_re_pos_congr hK2 fun _ ↦ by ring_nf)
+
 private lemma integral_wt_one_sub_ofReal {q : ℝ → ℝ} (hq : ∀ t ∈ Set.Ioc (0 : ℝ) 1, 0 ≤ q t) :
     ∫ t in (0 : ℝ)..1, (wt t : ℂ) * (1 - (t : ℂ)) * ((q t : ℂ)) ^ (1 / 2 : ℂ) =
       ((∫ t in (0 : ℝ)..1, wt t * (1 - t) * (q t) ^ (1 / 2 : ℝ) : ℝ) : ℂ) := by
@@ -590,6 +617,7 @@ private lemma integral_wt_one_sub_ofReal {q : ℝ → ℝ} (hq : ∀ t ∈ Set.I
   refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht ↦ ?_)
   rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num,
     ← Complex.ofReal_cpow (hq t (Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1) ▸ ht))]; push_cast; ring
+
 private lemma alpha1_ofReal_neg {r : ℝ} (hr : r < 0) :
     alpha1 (r : ℂ) = ((2 * r * ∫ t in (0 : ℝ)..1, wt t * (1 - t) * (1 - t * r) ^ (1 / 2 : ℝ) :
       ℝ) : ℂ) := by
@@ -597,6 +625,7 @@ private lemma alpha1_ofReal_neg {r : ℝ} (hr : r < 0) :
     Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat]
   congr 1; simpa [Complex.ofReal_sub, Complex.ofReal_mul] using
     integral_wt_one_sub_ofReal (q := fun t ↦ 1 - t * r) fun _ ht ↦ by nlinarith [ht.1]
+
 private lemma alpha2_ofReal_neg {r : ℝ} (hr : r < 0) :
     alpha2 (r : ℂ) = Complex.I *
       ((-2 * ∫ x in (0 : ℝ)..1, wt x * (1 - x) * (x - r) ^ (1 / 2 : ℝ) : ℝ) : ℂ) := by
@@ -605,6 +634,7 @@ private lemma alpha2_ofReal_neg {r : ℝ} (hr : r < 0) :
     mul_comm Complex.I (-2 : ℂ)]
   congr 1; simpa [Complex.ofReal_sub] using
     integral_wt_one_sub_ofReal (q := fun x ↦ x - r) fun _ hx ↦ by linarith [hx.1]
+
 private lemma real_K_integral_pos {q : ℝ → ℝ} (hq_cont : ContinuousOn q (Set.Icc 0 1))
     (hq_pos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < q t) :
     0 < ∫ t in (0 : ℝ)..1, wt t * (1 - t) * (q t) ^ (1 / 2 : ℝ) := by
@@ -620,6 +650,7 @@ private lemma real_K_integral_pos {q : ℝ → ℝ} (hq_cont : ContinuousOn q (S
       (Real.rpow_nonneg (hq_pos t ⟨ht.1.le, ht.2.le⟩).le _)) (by norm_num)
     (mul_pos (mul_pos (Real.rpow_pos_of_pos (by norm_num) _) (by norm_num))
       (Real.rpow_pos_of_pos (hq_pos (1 / 2) (by norm_num)) _))
+
 private lemma ne_zero_of_slitCut_split {f : ℂ → ℂ} {lam : ℂ} (hlam : lam ∈ slitCut)
     (hpos : ∀ z : ℂ, 0 < z.im → f z ≠ 0) (hneg : ∀ r : ℝ, r < 0 → f (r : ℂ) ≠ 0)
     (hconj : ∀ z ∈ slitCut, f (starRingEnd ℂ z) = starRingEnd ℂ (f z) ∨
@@ -636,23 +667,27 @@ theorem omega1_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : ome
   ne_zero_of_slitCut_split hlam (fun _ h ↦ (ne_zero_of_im_pos_helpers h).1)
     (fun _ hr ↦ omega1_ofReal hr ▸ Complex.ofReal_ne_zero.mpr (omega1Real_pos hr).ne')
     (fun _ hz ↦ Or.inl (omega1_conj hz))
+
 /-- Non-vanishing of `omega2` everywhere on `slitCut`. -/
 theorem omega2_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : omega2 lam ≠ 0 :=
   ne_zero_of_slitCut_split hlam (fun _ h ↦ (ne_zero_of_im_pos_helpers h).2.1)
     (fun _ hr ↦ omega2_ofReal hr ▸
       mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr (omega2Imag_pos hr).ne'))
     (fun _ hz ↦ Or.inr (omega2_conj hz))
+
 /-- Non-vanishing of `phi1` everywhere on `slitCut`. -/
 theorem phi1_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : phi1 lam ≠ 0 :=
   ne_zero_of_slitCut_split hlam (fun _ h ↦ (ne_zero_of_im_pos_helpers h).2.2.1)
     (fun _ hr ↦ phi1_ofReal hr ▸ Complex.ofReal_ne_zero.mpr (phi1Real_neg hr).ne)
     (fun _ hz ↦ Or.inl (phi1_conj hz))
+
 /-- Non-vanishing of `phi2` everywhere on `slitCut`. -/
 theorem phi2_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : phi2 lam ≠ 0 :=
   ne_zero_of_slitCut_split hlam (fun _ h ↦ (ne_zero_of_im_pos_helpers h).2.2.2.1)
     (fun _ hr ↦ phi2_ofReal hr ▸
       mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr (phi2Imag_pos hr).ne'))
     (fun _ hz ↦ Or.inr (phi2_conj hz))
+
 /-- Non-vanishing of `alpha1` everywhere on `slitCut`. -/
 theorem alpha1_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : alpha1 lam ≠ 0 :=
   ne_zero_of_slitCut_split hlam (fun _ h ↦ (ne_zero_of_im_pos_helpers h).2.2.2.2.1)
@@ -660,6 +695,7 @@ theorem alpha1_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : alp
       (mul_ne_zero (by norm_num) hr.ne)
       (real_K_integral_pos (by fun_prop) (fun _ ht ↦ by nlinarith [ht.1])).ne'))
     (fun _ hz ↦ Or.inl (alpha1_conj hz))
+
 /-- Non-vanishing of `alpha2` everywhere on `slitCut`. -/
 theorem alpha2_ne_zero_of_mem_slitCut {lam : ℂ} (hlam : lam ∈ slitCut) : alpha2 lam ≠ 0 :=
   ne_zero_of_slitCut_split hlam (fun _ h ↦ (ne_zero_of_im_pos_helpers h).2.2.2.2.2)
@@ -980,9 +1016,11 @@ theorem conj_sigma100_eq_sigma011_iff {lam : ℂ} (hlam : lam ∈ slitCut) :
 
 /-- Non-vacuity witness: $\sigma(1,0,0;-1) \ne 0$. -/
 theorem sigma100_neg_one_ne_zero : sigma100 (-1) ≠ 0 := by simp
+
 /-- Non-vacuity positive witness: $\overline{\sigma(1,0,0;-1)} = \sigma(0,1,1;-1)$. -/
 theorem conj_sigma100_neg_one_eq_sigma011 : starRingEnd ℂ (sigma100 (-1)) = sigma011 (-1) :=
   (conj_sigma100_eq_sigma011_iff neg_one_mem_slitCut).mpr rfl
+
 /-- Non-vacuity negative witness:
 $\overline{\sigma(1,0,0;\mathrm{i})} \ne \sigma(0,1,1;\mathrm{i})$. -/
 theorem conj_sigma100_I_ne_sigma011 : starRingEnd ℂ (sigma100 Complex.I) ≠ sigma011 Complex.I :=

@@ -418,6 +418,7 @@ lemma misereEquiv_def (G : Digraph V) (hwf : WellFounded (flip G.Adj)) (M₁ M�
       ∀ Z : Multiset V,
         G.multisetSum.IsMiserePPosition (multisetSum_wellFounded_flip hwf) (M₁ + Z) ↔
           G.multisetSum.IsMiserePPosition (multisetSum_wellFounded_flip hwf) (M₂ + Z) := rfl
+
 /-- Characterization of `Digraph.misereEquiv`. -/
 @[simp, grind =] theorem misereEquiv_iff {G : Digraph V} {hwf : WellFounded (flip G.Adj)}
     {M₁ M₂ : Multiset V} :
@@ -425,16 +426,20 @@ lemma misereEquiv_def (G : Digraph V) (hwf : WellFounded (flip G.Adj)) (M₁ M�
       ∀ Z : Multiset V,
         G.multisetSum.IsMiserePPosition (multisetSum_wellFounded_flip hwf) (M₁ + Z) ↔
           G.multisetSum.IsMiserePPosition (multisetSum_wellFounded_flip hwf) (M₂ + Z) := .rfl
+
 /-- `Digraph.misereEquiv` is reflexive. -/
 theorem misereEquiv_refl {G : Digraph V} {hwf : WellFounded (flip G.Adj)} (M : Multiset V) :
     G.misereEquiv hwf M M := fun _ ↦ .rfl
+
 /-- `Digraph.misereEquiv` is symmetric. -/
 theorem misereEquiv_symm {G : Digraph V} {hwf : WellFounded (flip G.Adj)} {M₁ M₂ : Multiset V}
     (h : G.misereEquiv hwf M₁ M₂) : G.misereEquiv hwf M₂ M₁ := fun Z ↦ (h Z).symm
+
 /-- `Digraph.misereEquiv` is transitive. -/
 theorem misereEquiv_trans {G : Digraph V} {hwf : WellFounded (flip G.Adj)} {M₁ M₂ M₃ : Multiset V}
     (h₁₂ : G.misereEquiv hwf M₁ M₂) (h₂₃ : G.misereEquiv hwf M₂ M₃) :
     G.misereEquiv hwf M₁ M₃ := fun Z ↦ (h₁₂ Z).trans (h₂₃ Z)
+
 /-- `Digraph.misereEquiv` is compatible with multiset addition. -/
 theorem misereEquiv_add {G : Digraph V} {hwf : WellFounded (flip G.Adj)}
     {M₁ M₁' M₂ M₂' : Multiset V} (h₁ : G.misereEquiv hwf M₁ M₁') (h₂ : G.misereEquiv hwf M₂ M₂') :
@@ -446,6 +451,7 @@ def misereAddCon (G : Digraph V) (hwf : WellFounded (flip G.Adj)) : AddCon (Mult
   r := G.misereEquiv hwf
   iseqv := by exact ⟨misereEquiv_refl, misereEquiv_symm, misereEquiv_trans⟩
   add' := by intro _ _ _ _ h₁ h₂; exact misereEquiv_add h₁ h₂
+
 /-- Two multisets are related by `G.misereAddCon hwf` if and only if they satisfy `G.misereEquiv`.
 -/
 @[simp, grind =] theorem misereAddCon_rel {G : Digraph V} {hwf : WellFounded (flip G.Adj)}
@@ -455,6 +461,7 @@ def misereAddCon (G : Digraph V) (hwf : WellFounded (flip G.Adj)) : AddCon (Mult
 `G`, written multiplicatively as `Multiplicative (G.misereAddCon hwf).Quotient`. -/
 def MisereQuotient (G : Digraph V) (hwf : WellFounded (flip G.Adj)) : Type _ :=
   Multiplicative (G.misereAddCon hwf).Quotient
+
 /-- Commutative monoid structure on `G.MisereQuotient hwf`. -/
 instance instCommMonoidMisereQuotient (G : Digraph V) (hwf : WellFounded (flip G.Adj)) :
     CommMonoid (G.MisereQuotient hwf) :=
@@ -465,12 +472,15 @@ instance instCommMonoidMisereQuotient (G : Digraph V) (hwf : WellFounded (flip G
 def toMisereQuotient (G : Digraph V) (hwf : WellFounded (flip G.Adj)) :
     Multiplicative (Multiset V) →* G.MisereQuotient hwf :=
   AddMonoidHom.toMultiplicative (G.misereAddCon hwf).mk'
+
 /-- Image of a single position `v : V` in `G.MisereQuotient hwf`. -/
 def posToMisereQuotient (G : Digraph V) (hwf : WellFounded (flip G.Adj)) (v : V) :
     G.MisereQuotient hwf := G.toMisereQuotient hwf (Multiplicative.ofAdd {v})
+
 /-- `toMisereQuotient` maps `Multiplicative.ofAdd {v}` to `posToMisereQuotient v`. -/
 @[simp] theorem toMisereQuotient_ofAdd_singleton (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (v : V) : G.toMisereQuotient hwf (Multiplicative.ofAdd {v}) = G.posToMisereQuotient hwf v := rfl
+
 /-- `Digraph.toMisereQuotient` is surjective. -/
 theorem toMisereQuotient_surjective (G : Digraph V) (hwf : WellFounded (flip G.Adj)) :
     Function.Surjective (G.toMisereQuotient hwf) := by
@@ -479,6 +489,7 @@ theorem toMisereQuotient_surjective (G : Digraph V) (hwf : WellFounded (flip G.A
   refine ⟨Multiplicative.ofAdd M, ?_⟩
   change Multiplicative.ofAdd ((G.misereAddCon hwf).mk' M) = q
   rw [hM]; rfl
+
 /-- Two multisets map to the same element of `G.MisereQuotient hwf` if and only if they are
 misère-equivalent. -/
 theorem toMisereQuotient_ofAdd_eq_iff {G : Digraph V} {hwf : WellFounded (flip G.Adj)}
@@ -526,6 +537,7 @@ only if `M` is a misère P-position in `G.multisetSum`. -/
     {hwf : WellFounded (flip G.Adj)} {M : Multiset V} :
     G.toMisereQuotient hwf (Multiplicative.ofAdd M) ∈ G.misereLossSet hwf ↔
       G.multisetSum.IsMiserePPosition (multisetSum_wellFounded_flip hwf) M := .rfl
+
 /-- `G.posToMisereQuotient hwf v` belongs to `G.misereLossSet hwf` if and only if `v` is a misère
 P-position in `G`. -/
 @[simp, grind =] theorem posToMisereQuotient_mem_misereLossSet_iff {G : Digraph V}
@@ -533,6 +545,7 @@ P-position in `G`. -/
     G.posToMisereQuotient hwf v ∈ G.misereLossSet hwf ↔ G.IsMiserePPosition hwf v := by
   rw [← toMisereQuotient_ofAdd_singleton, toMisereQuotient_mem_misereLossSet_iff,
     multisetSum_isMiserePPosition_singleton_iff]
+
 /-- The identity `1` of `G.MisereQuotient hwf` never lies in `G.misereLossSet hwf`. -/
 @[simp] theorem one_notMem_misereLossSet {G : Digraph V} {hwf : WellFounded (flip G.Adj)} :
     (1 : G.MisereQuotient hwf) ∉ G.misereLossSet hwf :=
@@ -675,12 +688,14 @@ position of Grundy value `0` admits an option of Grundy value `1`. -/
 def IsMisereTame (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) : Prop :=
   ∀ ⦃s : V⦄, ¬ G.IsSink s → G.grundy hwf hfin s = 0 → ∃ t : V, G.Adj s t ∧ G.grundy hwf hfin t = 1
+
 /-- Definitional unfolding of `Digraph.IsMisereTame`. -/
 lemma isMisereTame_def (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) :
     G.IsMisereTame hwf hfin =
       ∀ ⦃s : V⦄, ¬ G.IsSink s → G.grundy hwf hfin s = 0 →
         ∃ t : V, G.Adj s t ∧ G.grundy hwf hfin t = 1 := rfl
+
 /-- Characterization of `Digraph.IsMisereTame`. -/
 @[simp, grind =] theorem isMisereTame_iff {G : Digraph V} {hwf : WellFounded (flip G.Adj)}
     {hfin : G.IsOutLocallyFinite} :
@@ -713,29 +728,35 @@ via `Multiset.fold` on `M.map (G.grundy hwf hfin)`. -/
 noncomputable def multisetGrundyXor (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) (M : Multiset V) : ℕ :=
   (M.map (G.grundy hwf hfin)).fold (· ^^^ · : ℕ → ℕ → ℕ) 0
+
 /-- Definitional unfolding of `Digraph.multisetGrundyXor`. -/
 lemma multisetGrundyXor_def (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) (M : Multiset V) :
     G.multisetGrundyXor hwf hfin M = (M.map (G.grundy hwf hfin)).fold (· ^^^ · : ℕ → ℕ → ℕ) 0 := rfl
+
 /-- The Grundy XOR of `0 : Multiset V` is `0`. -/
 @[simp, grind =] theorem multisetGrundyXor_zero (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) : G.multisetGrundyXor hwf hfin 0 = 0 := rfl
+
 /-- Prepending `u` via `::ₘ` XORs `G.grundy hwf hfin u` into `G.multisetGrundyXor`. -/
 @[simp, grind =] theorem multisetGrundyXor_cons (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) (u : V) (M : Multiset V) :
     G.multisetGrundyXor hwf hfin (u ::ₘ M) =
       G.grundy hwf hfin u ^^^ G.multisetGrundyXor hwf hfin M := by simp [multisetGrundyXor]
+
 /-- The Grundy XOR of `{u}` equals `G.grundy hwf hfin u`. -/
 @[simp, grind =] theorem multisetGrundyXor_singleton (G : Digraph V)
     (hwf : WellFounded (flip G.Adj)) (hfin : G.IsOutLocallyFinite) (u : V) :
     G.multisetGrundyXor hwf hfin {u} = G.grundy hwf hfin u := by
   rw [← Multiset.cons_zero u, multisetGrundyXor_cons, multisetGrundyXor_zero, Nat.xor_zero]
+
 /-- `Digraph.multisetGrundyXor` converts multiset addition into bitwise XOR. -/
 @[simp, grind =] theorem multisetGrundyXor_add (G : Digraph V) (hwf : WellFounded (flip G.Adj))
     (hfin : G.IsOutLocallyFinite) (M₁ M₂ : Multiset V) :
     G.multisetGrundyXor hwf hfin (M₁ + M₂) =
       G.multisetGrundyXor hwf hfin M₁ ^^^ G.multisetGrundyXor hwf hfin M₂ := by
   rw [multisetGrundyXor, Multiset.map_add, ← Nat.zero_xor 0, Multiset.fold_add]; rfl
+
 /-- `Digraph.multisetGrundyXor` on `tupleToMultiset r` agrees with the list XOR fold over `Fin k`.
 -/
 @[simp, grind =] theorem multisetGrundyXor_tupleToMultiset {k : ℕ} (G : Digraph V)

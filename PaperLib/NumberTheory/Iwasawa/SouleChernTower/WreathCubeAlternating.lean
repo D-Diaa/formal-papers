@@ -62,7 +62,9 @@ def v1 : NEFinset 1 := neSingleton (1 : Fin 2)
 def ve : NEFinset 1 := neUniv 1
 
 lemma v0_val : v0.1 = {(0 : Fin 2)} := by simp [v0]
+
 lemma v1_val : v1.1 = {(1 : Fin 2)} := by simp [v1]
+
 lemma ve_val : ve.1 = {(0 : Fin 2), 1} := by ext x; fin_cases x <;> simp [ve]
 
 lemma neFinset1_eq_cases (s : NEFinset 1) : s = v0 ∨ s = v1 ∨ s = ve := by
@@ -88,7 +90,9 @@ lemma v1_ne_ve : v1 ≠ ve := by
   exact absurd this (by decide)
 
 @[simp] lemma neDeg_v0 : neDeg v0 = 0 := by rw [neDeg_eq, v0_val]; decide
+
 @[simp] lemma neDeg_v1 : neDeg v1 = 0 := by rw [neDeg_eq, v1_val]; decide
+
 @[simp] lemma neDeg_ve : neDeg ve = 1 := by rw [neDeg_eq, ve_val]; decide
 
 /-- Number of edge entries `ve` in a `p`-cube basis tuple `w : CubeBasis 1 p`. -/

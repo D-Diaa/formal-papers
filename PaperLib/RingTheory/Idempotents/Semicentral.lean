@@ -86,27 +86,34 @@ section Mul
 variable {R : Type*} [Mul R]
 /-- An element `e : R` is *left semicentral* if `r * e = e * r * e` for all `r : R`. -/
 @[expose] def IsLeftSemicentralElem (e : R) : Prop := ∀ r : R, r * e = e * r * e
+
 /-- An element `e : R` is *right semicentral* if `e * r = e * r * e` for all `r : R`. -/
 @[expose] def IsRightSemicentralElem (e : R) : Prop := ∀ r : R, e * r = e * r * e
+
 /-- Definitional unfolding of `PaperLib.Ring.IsLeftSemicentralElem`. -/
 theorem isLeftSemicentralElem_def (e : R) :
     IsLeftSemicentralElem e = ∀ r : R, r * e = e * r * e := rfl
+
 /-- Definitional unfolding of `PaperLib.Ring.IsRightSemicentralElem`. -/
 theorem isRightSemicentralElem_def (e : R) :
     IsRightSemicentralElem e = ∀ r : R, e * r = e * r * e := rfl
+
 -- Untagged by `@[simp]` so the normal-form simp lemmas (`zero`, `one`, `op`, `Prod`) pass
 -- `simpNF`.
 /-- Characterization of `PaperLib.Ring.IsLeftSemicentralElem e`: `r * e = e * r * e` for every
 `r : R`. -/
 @[grind =] theorem isLeftSemicentralElem_iff {e : R} :
     IsLeftSemicentralElem e ↔ ∀ r : R, r * e = e * r * e := Iff.rfl
+
 /-- Characterization of `PaperLib.Ring.IsRightSemicentralElem e`: `e * r = e * r * e` for every
 `r : R`. -/
 @[grind =] theorem isRightSemicentralElem_iff {e : R} :
     IsRightSemicentralElem e ↔ ∀ r : R, e * r = e * r * e := Iff.rfl
+
 /-- Every left semicentral element satisfies `r * e = e * r * e`. -/
 theorem IsLeftSemicentralElem.mul_eq {e : R} (he : IsLeftSemicentralElem e) (r : R) :
     r * e = e * r * e := he r
+
 /-- Every right semicentral element satisfies `e * r = e * r * e`. -/
 theorem IsRightSemicentralElem.eq_mul {e : R} (he : IsRightSemicentralElem e) (r : R) :
     e * r = e * r * e := he r
@@ -116,19 +123,24 @@ section MulZeroOne
 /-- In any `MulZeroClass`, `0` is left semicentral. -/
 @[simp, grind =] theorem isLeftSemicentralElem_zero {R : Type*} [MulZeroClass R] :
     IsLeftSemicentralElem (0 : R) := fun r ↦ by simp
+
 /-- In any `MulZeroClass`, `0` is right semicentral. -/
 @[simp, grind =] theorem isRightSemicentralElem_zero {R : Type*} [MulZeroClass R] :
     IsRightSemicentralElem (0 : R) := fun r ↦ by simp
+
 /-- In any `MulOneClass`, `1` is left semicentral. -/
 @[simp, grind =] theorem isLeftSemicentralElem_one {R : Type*} [MulOneClass R] :
     IsLeftSemicentralElem (1 : R) := fun r ↦ by simp
+
 /-- In any `MulOneClass`, `1` is right semicentral. -/
 @[simp, grind =] theorem isRightSemicentralElem_one {R : Type*} [MulOneClass R] :
     IsRightSemicentralElem (1 : R) := fun r ↦ by simp
+
 /-- Any left semicentral element of a `MulOneClass` is idempotent. -/
 theorem IsLeftSemicentralElem.isIdempotentElem {R : Type*} [MulOneClass R] {e : R}
     (he : IsLeftSemicentralElem e) : IsIdempotentElem e := by
   rw [IsIdempotentElem]; simpa only [one_mul, mul_one] using (he 1).symm
+
 /-- Any right semicentral element of a `MulOneClass` is idempotent. -/
 theorem IsRightSemicentralElem.isIdempotentElem {R : Type*} [MulOneClass R] {e : R}
     (he : IsRightSemicentralElem e) : IsIdempotentElem e := by
@@ -144,6 +156,7 @@ variable {R : Type*} [Semigroup R]
   refine forall_congr' fun r ↦ ?_
   rw [← MulOpposite.op_mul, ← MulOpposite.op_mul, ← MulOpposite.op_mul,
     MulOpposite.op_inj, mul_assoc]
+
 /-- `MulOpposite.op e` is right semicentral in `Rᵐᵒᵖ` iff `e` is left semicentral in `R`. -/
 @[simp, grind =] theorem isRightSemicentralElem_op_iff {e : R} :
     IsRightSemicentralElem (MulOpposite.op e) ↔ IsLeftSemicentralElem e := by
@@ -163,6 +176,7 @@ theorem isLeftSemicentralElem_iff_isRightSemicentralElem_one_sub {e : R} :
   rw [← sub_eq_zero (a := r * e), ← sub_eq_zero (a := (1 - e) * r)]
   have hdiff : (1 - e) * r - (1 - e) * r * (1 - e) = r * e - e * r * e := by noncomm_ring
   rw [hdiff]
+
 /-- In an associative ring `R`, `e` is right semicentral iff `1 - e` is left semicentral. -/
 theorem isRightSemicentralElem_iff_isLeftSemicentralElem_one_sub {e : R} :
     IsRightSemicentralElem e ↔ IsLeftSemicentralElem (1 - e) := by
@@ -180,6 +194,7 @@ theorem MulEquiv.isLeftSemicentralElem_iff {R S : Type*} [Mul R] [Mul S] (σ : R
   refine ⟨fun h r ↦ σ.injective ?_, fun h s ↦ ?_⟩
   · simpa only [map_mul] using h (σ r)
   · simpa only [map_mul, σ.apply_symm_apply] using congrArg σ (h (σ.symm s))
+
 /-- Multiplicative equivalences preserve and reflect `PaperLib.Ring.IsRightSemicentralElem`. -/
 theorem MulEquiv.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Mul S] (σ : R ≃* S) {e : R} :
     Ring.IsRightSemicentralElem (σ e) ↔ Ring.IsRightSemicentralElem e := by
@@ -187,16 +202,19 @@ theorem MulEquiv.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Mul S] (σ : 
   refine ⟨fun h r ↦ σ.injective ?_, fun h s ↦ ?_⟩
   · simpa only [map_mul] using h (σ r)
   · simpa only [map_mul, σ.apply_symm_apply] using congrArg σ (h (σ.symm s))
+
 /-- Ring equivalences preserve and reflect `PaperLib.Ring.IsLeftSemicentralElem`. -/
 theorem RingEquiv.isLeftSemicentralElem_iff {R S : Type*} [Mul R] [Add R] [Mul S] [Add S]
     (σ : R ≃+* S) {e : R} :
     Ring.IsLeftSemicentralElem (σ e) ↔ Ring.IsLeftSemicentralElem e :=
   MulEquiv.isLeftSemicentralElem_iff σ.toMulEquiv
+
 /-- Ring equivalences preserve and reflect `PaperLib.Ring.IsRightSemicentralElem`. -/
 theorem RingEquiv.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Add R] [Mul S] [Add S]
     (σ : R ≃+* S) {e : R} :
     Ring.IsRightSemicentralElem (σ e) ↔ Ring.IsRightSemicentralElem e :=
   MulEquiv.isRightSemicentralElem_iff σ.toMulEquiv
+
 /-- An element `p : R × S` is left semicentral iff both coordinates are left semicentral. -/
 @[simp, grind =] theorem Prod.isLeftSemicentralElem_iff {R S : Type*} [Mul R] [Mul S]
     {p : R × S} : Ring.IsLeftSemicentralElem p ↔
@@ -206,6 +224,7 @@ theorem RingEquiv.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Add R] [Mul 
   refine ⟨fun h ↦ ⟨fun r₁ ↦ congrArg _root_.Prod.fst (h (r₁, p.2)),
     fun r₂ ↦ congrArg _root_.Prod.snd (h (p.1, r₂))⟩,
     fun ⟨h₁, h₂⟩ r ↦ _root_.Prod.ext (h₁ r.1) (h₂ r.2)⟩
+
 /-- An element `p : R × S` is right semicentral iff both coordinates are right semicentral. -/
 @[simp, grind =] theorem Prod.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Mul S]
     {p : R × S} : Ring.IsRightSemicentralElem p ↔
@@ -215,6 +234,7 @@ theorem RingEquiv.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Add R] [Mul 
   refine ⟨fun h ↦ ⟨fun r₁ ↦ congrArg _root_.Prod.fst (h (r₁, p.2)),
     fun r₂ ↦ congrArg _root_.Prod.snd (h (p.1, r₂))⟩,
     fun ⟨h₁, h₂⟩ r ↦ _root_.Prod.ext (h₁ r.1) (h₂ r.2)⟩
+
 /-- A tuple `f : ∀ i, A i` is left semicentral iff every coordinate `f i` is left semicentral. -/
 @[grind =] theorem Pi.isLeftSemicentralElem_iff {ι : Type*} {A : ι → Type*} [∀ i, Mul (A i)]
     {f : ∀ i, A i} :
@@ -223,6 +243,7 @@ theorem RingEquiv.isRightSemicentralElem_iff {R S : Type*} [Mul R] [Add R] [Mul 
   rw [Ring.isLeftSemicentralElem_iff]
   refine ⟨fun h i r ↦ ?_, fun h g ↦ funext fun i ↦ h i (g i)⟩
   simpa [Function.update_self] using congr_fun (h (Function.update f i r)) i
+
 /-- A tuple `f : ∀ i, A i` is right semicentral iff every coordinate `f i` is right semicentral. -/
 @[grind =] theorem Pi.isRightSemicentralElem_iff {ι : Type*} {A : ι → Type*} [∀ i, Mul (A i)]
     {f : ∀ i, A i} :
@@ -255,23 +276,28 @@ homomorphism `R →+* he.Corner`. -/
       _ = (e * a * e) * (e * b * e) := by simp only [mul_assoc]
   map_zero' := he.compress_zero
   map_add' := he.compress_add
+
 /-- Definitional unfolding of `PaperLib.IsIdempotentElem.leftSemicentralCornerHom`. -/
 theorem leftSemicentralCornerHom_def (he : IsIdempotentElem e)
     (hl : Ring.IsLeftSemicentralElem e) :
     (leftSemicentralCornerHom he hl : R → he.Corner) = he.compress := rfl
+
 /-- Evaluation formula for `PaperLib.IsIdempotentElem.leftSemicentralCornerHom`. -/
 @[simp, grind =] theorem leftSemicentralCornerHom_apply (he : IsIdempotentElem e)
     (hl : Ring.IsLeftSemicentralElem e) (r : R) :
     leftSemicentralCornerHom he hl r = he.compress r := rfl
+
 /-- Underlying ambient ring element of `PaperLib.IsIdempotentElem.leftSemicentralCornerHom`. -/
 @[grind =] theorem val_leftSemicentralCornerHom (he : IsIdempotentElem e)
     (hl : Ring.IsLeftSemicentralElem e) (r : R) :
     (leftSemicentralCornerHom he hl r).1 = e * r * e := he.val_compress r
+
 /-- The corner ring homomorphism `PaperLib.IsIdempotentElem.leftSemicentralCornerHom` is
 surjective. -/
 theorem leftSemicentralCornerHom_surjective (he : IsIdempotentElem e)
     (hl : Ring.IsLeftSemicentralElem e) :
     Function.Surjective (leftSemicentralCornerHom he hl) := fun x ↦ ⟨x.1, by simp⟩
+
 /-- The kernel of `PaperLib.IsIdempotentElem.leftSemicentralCornerHom` is `Ideal.span {1 - e}`. -/
 theorem ker_leftSemicentralCornerHom (he : IsIdempotentElem e)
     (hl : Ring.IsLeftSemicentralElem e) :
@@ -285,6 +311,7 @@ theorem ker_leftSemicentralCornerHom (he : IsIdempotentElem e)
     rw [← hl r] at hval; rw [mul_sub, mul_one, hval, sub_zero]
   · rw [_root_.IsIdempotentElem.Corner.val_zero, val_leftSemicentralCornerHom, ← hl r]
     simpa only [mul_sub, mul_one, sub_eq_self] using h
+
 /-- **Birkenmeier's Characterization of Left Semicentral Idempotents** in an associative
 ring `R`. -/
 theorem isLeftSemicentralElem_tfae (he : IsIdempotentElem e) :
@@ -325,14 +352,17 @@ theorem isLeftSemicentralElem_tfae (he : IsIdempotentElem e) :
       (TauCeti.mem_span_singleton_iff_mul_eq_self he.one_sub).mp hmem
     simpa only [mul_sub, mul_one, sub_eq_self] using hmul
   tfae_finish
+
 /-- An idempotent `e : R` is left semicentral iff `(1 - e) * r * e = 0` for all `r : R`. -/
 theorem isLeftSemicentralElem_iff_forall_one_sub_mul_mul (he : IsIdempotentElem e) :
     Ring.IsLeftSemicentralElem e ↔ ∀ r : R, (1 - e) * r * e = 0 :=
   isLeftSemicentralElem_tfae he |>.out 1 2
+
 /-- An idempotent `e : R` is left semicentral iff `Ideal.span ({1 - e} : Set R)` is two-sided. -/
 theorem isLeftSemicentralElem_iff_isTwoSided_span_one_sub (he : IsIdempotentElem e) :
     Ring.IsLeftSemicentralElem e ↔ (Ideal.span ({1 - e} : Set R) : Ideal R).IsTwoSided :=
   isLeftSemicentralElem_tfae he |>.out 1 3
+
 /-- An idempotent `e : R` is left semicentral iff there exists a surjective unital ring
 homomorphism `R →+* he.Corner` given by `r ↦ e * r * e` with kernel `Ideal.span {1 - e}`. -/
 theorem isLeftSemicentralElem_iff_exists_cornerHom (he : IsIdempotentElem e) :
@@ -341,6 +371,7 @@ theorem isLeftSemicentralElem_iff_exists_cornerHom (he : IsIdempotentElem e) :
         (∀ r : R, (φ r).1 = e * r * e) ∧
         RingHom.ker φ = Ideal.span ({1 - e} : Set R) :=
   isLeftSemicentralElem_tfae he |>.out 1 5
+
 /-- For an idempotent `e : R`, `(e * a * e) * (e * b * e) = e * (a * b) * e` for all `a, b` iff
 `e * a * (1 - e) * b * e = 0` for all `a, b`. -/
 theorem corner_mul_compress_eq_iff (he : IsIdempotentElem e) :
@@ -354,6 +385,7 @@ theorem corner_mul_compress_eq_iff (he : IsIdempotentElem e) :
       _ = e * a * b * e - e * a * e * b * e := by rw [he.eq]
       _ = e * a * (1 - e) * b * e := by noncomm_ring
   rw [hid]
+
 /-- An idempotent `e : R` lies in `Subring.center R` iff it is both left and right semicentral. -/
 theorem mem_center_iff_isLeftSemicentralElem_and_isRightSemicentralElem
     (he : IsIdempotentElem e) :
@@ -376,6 +408,7 @@ theorem IsIdempotentCentral.isLeftSemicentralElem {R : Type*} [Ring R]
     IsLeftSemicentralElem e :=
   (PaperLib.IsIdempotentElem.mem_center_iff_isLeftSemicentralElem_and_isRightSemicentralElem
     he |>.mp (_root_.Ring.IsIdempotentCentral.mem_subring_center he)).1
+
 /-- In an abelian ring `R`, every idempotent is right semicentral. -/
 theorem IsIdempotentCentral.isRightSemicentralElem {R : Type*} [Ring R]
     [_root_.Ring.IsIdempotentCentral R] {e : R} (he : IsIdempotentElem e) :
@@ -393,32 +426,41 @@ variable {R : Type*} [Semiring R]
 `Ideal.span ({e} : Set R)` is an atom in `Ideal R`. -/
 @[expose] def IsLeftMinimalIdempotent (e : R) : Prop :=
   IsIdempotentElem e ∧ IsAtom (Ideal.span ({e} : Set R))
+
 variable (R) in
 /-- The set `ME_l(R)` of all left minimal idempotents of `R`. -/
 @[expose] def leftMinimalIdempotents : Set R :=
   {e : R | IsLeftMinimalIdempotent e}
+
 /-- Definitional unfolding of `PaperLib.Ring.IsLeftMinimalIdempotent`. -/
 theorem isLeftMinimalIdempotent_def (e : R) :
     IsLeftMinimalIdempotent e = (IsIdempotentElem e ∧ IsAtom (Ideal.span ({e} : Set R))) := rfl
+
 /-- Characterization of `PaperLib.Ring.IsLeftMinimalIdempotent e`. -/
 @[grind =] theorem isLeftMinimalIdempotent_iff {e : R} :
     IsLeftMinimalIdempotent e ↔ IsIdempotentElem e ∧ IsAtom (Ideal.span ({e} : Set R)) := Iff.rfl
+
 variable (R) in
 /-- Definitional unfolding of `PaperLib.Ring.leftMinimalIdempotents`. -/
 theorem leftMinimalIdempotents_def :
     leftMinimalIdempotents R = {e : R | IsLeftMinimalIdempotent e} := rfl
+
 /-- Membership characterization for `PaperLib.Ring.leftMinimalIdempotents`. -/
 @[simp, grind =] theorem mem_leftMinimalIdempotents_iff {e : R} :
     e ∈ leftMinimalIdempotents R ↔ IsLeftMinimalIdempotent e := Iff.rfl
+
 /-- A left minimal idempotent is idempotent. -/
 theorem IsLeftMinimalIdempotent.isIdempotentElem {e : R} (h : IsLeftMinimalIdempotent e) :
     IsIdempotentElem e := h.1
+
 /-- The principal left ideal generated by a left minimal idempotent is an atom in `Ideal R`. -/
 theorem IsLeftMinimalIdempotent.isAtom {e : R} (h : IsLeftMinimalIdempotent e) :
     IsAtom (Ideal.span ({e} : Set R)) := h.2
+
 /-- Every left minimal idempotent is nonzero. -/
 theorem IsLeftMinimalIdempotent.ne_zero {e : R} (h : IsLeftMinimalIdempotent e) : e ≠ 0 := by
   rintro rfl; exact h.2.1 (by simp)
+
 /-- The corner `h.1.Corner` of a left minimal idempotent is nontrivial. -/
 theorem IsLeftMinimalIdempotent.nontrivial_corner {e : R} (h : IsLeftMinimalIdempotent e) :
     Nontrivial h.1.Corner := ⟨⟨1, 0, fun h10 ↦ h.ne_zero (congrArg Subtype.val h10)⟩⟩
@@ -457,10 +499,12 @@ theorem IsLeftMinimalIdempotent.nontrivial_and_forall_isUnit_corner {e : R}
     _ = (z * y) * x := (mul_assoc z y x).symm
     _ = x := by rw [hzy, one_mul]
   exact ⟨⟨x, y, hzx ▸ hzy, hyx⟩, rfl⟩
+
 /-- Every nonzero element in the corner ring of a left minimal idempotent is a unit. -/
 theorem IsLeftMinimalIdempotent.isUnit_corner {e : R} (h : IsLeftMinimalIdempotent e)
     {x : h.1.Corner} (hx : x ≠ 0) : IsUnit x :=
   h.nontrivial_and_forall_isUnit_corner.2 x hx
+
 /-- The corner ring of a left minimal idempotent has no zero divisors. -/
 theorem IsLeftMinimalIdempotent.noZeroDivisors_corner {e : R} (h : IsLeftMinimalIdempotent e) :
     NoZeroDivisors h.1.Corner where
@@ -468,10 +512,12 @@ theorem IsLeftMinimalIdempotent.noZeroDivisors_corner {e : R} (h : IsLeftMinimal
     by_cases ha : a = 0
     · exact Or.inl ha
     · exact Or.inr ((h.isUnit_corner ha).mul_right_eq_zero.mp hab)
+
 /-- The corner ring of a left minimal idempotent is a domain. -/
 theorem IsLeftMinimalIdempotent.isDomain_corner {e : R} (h : IsLeftMinimalIdempotent e) :
     IsDomain h.1.Corner :=
   @NoZeroDivisors.to_isDomain _ _ h.nontrivial_corner h.noZeroDivisors_corner
+
 /-- The corner ring of a left minimal idempotent is reduced. -/
 theorem IsLeftMinimalIdempotent.isReduced_corner {e : R} (h : IsLeftMinimalIdempotent e) :
     IsReduced h.1.Corner := by
@@ -482,10 +528,12 @@ theorem IsLeftMinimalIdempotent.isReduced_corner {e : R} (h : IsLeftMinimalIdemp
     have hnt := h.nontrivial_corner
     simp only [pow_zero] at hn; exact absurd hn one_ne_zero
   | succ n ih => rw [pow_succ] at hn; exact (mul_eq_zero.mp hn).elim ih id
+
 /-- The corner ring of a left minimal idempotent is symmetric. -/
 theorem IsLeftMinimalIdempotent.isSymmetric_corner {e : R} (h : IsLeftMinimalIdempotent e) :
     _root_.Ring.IsSymmetric h.1.Corner := by
   let _ := h.isReduced_corner; exact inferInstance
+
 /-- Every left minimal idempotent is primitive in the sense of `TauCeti.IsPrimitiveIdempotent`. -/
 theorem IsLeftMinimalIdempotent.isPrimitiveIdempotent {e : R} (h : IsLeftMinimalIdempotent e) :
     TauCeti.IsPrimitiveIdempotent e := by
@@ -533,12 +581,15 @@ local notation "U₂ℚ" => _root_.Matrix.blockTriangularSubalgebra ℤ ℚ (id 
 @[expose] def upperTriIntRatDiagSnd :
     _root_.Matrix.blockTriangularSubalgebra ℤ ℚ (id : Fin 2 → Fin 2) :=
   ⟨_root_.Matrix.single (1 : Fin 2) 1 1, _root_.Matrix.blockTriangular_single (by decide) 1⟩
+
 /-- Underlying matrix of `PaperLib.Matrix.upperTriIntRatDiagSnd`. -/
 @[simp, grind =] theorem coe_upperTriIntRatDiagSnd :
     (upperTriIntRatDiagSnd : _root_.Matrix (Fin 2) (Fin 2) ℚ) = _root_.Matrix.single 1 1 1 := rfl
+
 /-- `PaperLib.Matrix.upperTriIntRatDiagSnd` (`E_{2,2}`) is idempotent in `U_2(ℚ)`. -/
 theorem isIdempotentElem_upperTriIntRatDiagSnd : IsIdempotentElem upperTriIntRatDiagSnd := by
   apply Subtype.ext; simp [Subalgebra.coe_mul]
+
 /-- The corner ring of `E_{2,2}` inside `U_2(ℚ)` is canonically ring-isomorphic to `ℚ`. -/
 @[expose] def upperTriIntRatDiagSndCornerRingEquiv :
     isIdempotentElem_upperTriIntRatDiagSnd.Corner ≃+* ℚ where
@@ -570,15 +621,18 @@ theorem isIdempotentElem_upperTriIntRatDiagSnd : IsIdempotentElem upperTriIntRat
       A.1.2 (by decide : (0 : Fin 2) < 1)
     simp [Subalgebra.coe_mul, _root_.Matrix.mul_apply, Fin.sum_univ_two, hA10]
   map_add' A B := by simp
+
 /-- Evaluation formula for `PaperLib.Matrix.upperTriIntRatDiagSndCornerRingEquiv`. -/
 @[simp, grind =] theorem upperTriIntRatDiagSndCornerRingEquiv_apply
     (M : isIdempotentElem_upperTriIntRatDiagSnd.Corner) :
     upperTriIntRatDiagSndCornerRingEquiv M =
       (M.1 : _root_.Matrix (Fin 2) (Fin 2) ℚ) 1 1 := rfl
+
 /-- Inverse formula for `PaperLib.Matrix.upperTriIntRatDiagSndCornerRingEquiv`. -/
 @[simp, grind =] theorem coe_upperTriIntRatDiagSndCornerRingEquiv_symm_apply (q : ℚ) :
     ((upperTriIntRatDiagSndCornerRingEquiv.symm q).1 : _root_.Matrix (Fin 2) (Fin 2) ℚ) =
       _root_.Matrix.single 1 1 q := rfl
+
 /-- Sharpness witness (positive corner half): the corner ring of `E_{2,2}` in `U_2(ℚ)` is
 nontrivial and every nonzero element is a unit. -/
 theorem nontrivial_and_forall_isUnit_corner_upperTriIntRatDiagSnd :
@@ -588,6 +642,7 @@ theorem nontrivial_and_forall_isUnit_corner_upperTriIntRatDiagSnd :
   refine ⟨e.symm.injective.nontrivial, fun x hx ↦ ?_⟩
   have hqx : e x ≠ 0 := fun h0 ↦ hx (e.injective (h0.trans (map_zero e).symm))
   simpa using (IsUnit.mk0 (e x) hqx).map (e.symm.toRingHom)
+
 /-- Sharpness witness (negative minimal-ideal half): `Ideal.span {E_{2,2}}` in `U_2(ℚ)` is not an
 atom. -/
 theorem not_isAtom_span_upperTriIntRatDiagSnd :
@@ -611,10 +666,12 @@ theorem not_isAtom_span_upperTriIntRatDiagSnd :
   have hX10 : (X : _root_.Matrix (Fin 2) (Fin 2) ℚ) 1 0 = 0 := X.2 (by decide : (0 : Fin 2) < 1)
   have h11 := congrFun (congrFun (congrArg Subtype.val hX) 1) 1
   simp [E₁₂, Subalgebra.coe_mul, _root_.Matrix.mul_apply, Fin.sum_univ_two, hX10] at h11
+
 /-- `E_{2,2}` is not a left minimal idempotent of `U_2(ℚ)`. -/
 theorem not_isLeftMinimalIdempotent_upperTriIntRatDiagSnd :
     ¬ Ring.IsLeftMinimalIdempotent upperTriIntRatDiagSnd :=
   fun h ↦ not_isAtom_span_upperTriIntRatDiagSnd h.2
+
 /-- In `U_2(ℚ)`, `E_{2,2}` satisfies `(e * a * e) * (e * b * e) = e * (a * b) * e`. -/
 theorem corner_mul_compress_eq_upperTriIntRatDiagSnd :
     ∀ a b : U₂ℚ,
@@ -626,6 +683,7 @@ theorem corner_mul_compress_eq_upperTriIntRatDiagSnd :
   have hb10 : (b : _root_.Matrix (Fin 2) (Fin 2) ℚ) 1 0 = 0 := b.2 (by decide : (0 : Fin 2) < 1)
   fin_cases i <;> fin_cases j <;>
     simp [Subalgebra.coe_mul, _root_.Matrix.mul_apply, Fin.sum_univ_two, ha10, hb10]
+
 /-- In `U_2(ℚ)`, `E_{2,2}` is not left semicentral (`E_{1,2} * E_{2,2} = E_{1,2} ≠ 0`). -/
 theorem not_isLeftSemicentralElem_upperTriIntRatDiagSnd :
     ¬ Ring.IsLeftSemicentralElem upperTriIntRatDiagSnd := by
@@ -646,6 +704,7 @@ class IsLeftMinAbel : Prop where
   /-- Every left minimal idempotent of `R` is left semicentral. -/
   isLeftSemicentralElem_of_isLeftMinimalIdempotent :
     ∀ ⦃e : R⦄, IsLeftMinimalIdempotent e → IsLeftSemicentralElem e
+
 /-- A unital semiring `R` is *MELT* if every essential maximal left ideal is two-sided. -/
 class IsMELT : Prop where
   /-- Every essential maximal left ideal of `R` is a two-sided ideal. -/
@@ -659,14 +718,17 @@ variable {R : Type*} [Semiring R]
 @[grind =] theorem isLeftMinAbel_iff :
     IsLeftMinAbel R ↔ ∀ ⦃e : R⦄, IsLeftMinimalIdempotent e → IsLeftSemicentralElem e :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 /-- Unfolding characterization of `PaperLib.Ring.IsMELT R`. -/
 @[grind =] theorem isMELT_iff :
     IsMELT R ↔ ∀ ⦃M : Ideal R⦄, M.IsMaximal → TauCeti.IsEssential M → M.IsTwoSided :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
+
 /-- In a left min-abel semiring, every left minimal idempotent is left semicentral. -/
 theorem IsLeftMinAbel.isLeftSemicentralElem [IsLeftMinAbel R] {e : R}
     (he : IsLeftMinimalIdempotent e) : IsLeftSemicentralElem e :=
   IsLeftMinAbel.isLeftSemicentralElem_of_isLeftMinimalIdempotent he
+
 /-- In a MELT semiring, every essential maximal left ideal is two-sided. -/
 theorem IsMELT.isTwoSided [IsMELT R] {M : Ideal R} (hM : M.IsMaximal)
     (hess : TauCeti.IsEssential M) : M.IsTwoSided :=
@@ -691,6 +753,7 @@ private def idealOrderIsoOfRingEquiv (σ : R ≃+* S) : Ideal R ≃o Ideal S whe
     have hx' : σ x ∈ I₂.map (σ : R →+* S) := h (Ideal.mem_map_of_mem _ hx)
     obtain ⟨y, hy, hyx⟩ := (Ideal.mem_map_iff_of_surjective (σ : R →+* S) σ.surjective).mp hx'
     exact σ.injective hyx ▸ hy
+
 private theorem isLeftMinimalIdempotent_map_iff (σ : R ≃+* S) {e : R} :
     Ring.IsLeftMinimalIdempotent (σ e) ↔ Ring.IsLeftMinimalIdempotent e := by
   have hidem : IsIdempotentElem (σ e) ↔ IsIdempotentElem e := by
@@ -701,6 +764,7 @@ private theorem isLeftMinimalIdempotent_map_iff (σ : R ≃+* S) {e : R} :
     rw [Ideal.map_span, Set.image_singleton, _root_.RingEquiv.coe_toRingHom]
   rw [Ring.isLeftMinimalIdempotent_iff, Ring.isLeftMinimalIdempotent_iff, hidem, hspan,
     (idealOrderIsoOfRingEquiv σ).isAtom_iff]
+
 /-- Ring equivalences preserve and reflect `PaperLib.Ring.IsLeftMinAbel`. -/
 theorem RingEquiv.isLeftMinAbel_iff (σ : R ≃+* S) :
     Ring.IsLeftMinAbel R ↔ Ring.IsLeftMinAbel S := by
@@ -711,6 +775,7 @@ theorem RingEquiv.isLeftMinAbel_iff (σ : R ≃+* S) :
     simpa only [σ.apply_symm_apply] using (RingEquiv.isLeftSemicentralElem_iff σ).mpr (h hf')
   · exact (RingEquiv.isLeftSemicentralElem_iff σ).mp
       (h ((isLeftMinimalIdempotent_map_iff σ).mpr he))
+
 private theorem isEssential_comap_ringEquiv_iff (σ : R ≃+* S) {N : Ideal S} :
     TauCeti.IsEssential (N.comap (σ : R →+* S)) ↔ TauCeti.IsEssential N := by
   rw [TauCeti.isEssential_iff_forall_exists_smul, TauCeti.isEssential_iff_forall_exists_smul]
@@ -721,6 +786,7 @@ private theorem isEssential_comap_ringEquiv_iff (σ : R ≃+* S) {N : Ideal S} :
   · obtain ⟨s, hsN, hs0⟩ := h (σ x) fun h0 ↦ hx (σ.injective (by simpa using h0))
     refine ⟨σ.symm s, ?_, fun h0 ↦ hs0 (σ.symm.injective (by simpa [smul_eq_mul] using h0))⟩
     simpa [smul_eq_mul, Ideal.mem_comap] using hsN
+
 private theorem isTwoSided_comap_ringEquiv_iff (σ : R ≃+* S) {N : Ideal S} :
     (N.comap (σ : R →+* S)).IsTwoSided ↔ N.IsTwoSided := by
   rw [Ideal.isTwoSided_iff, Ideal.isTwoSided_iff]
@@ -732,6 +798,7 @@ private theorem isTwoSided_comap_ringEquiv_iff (σ : R ≃+* S) {N : Ideal S} :
       σ.apply_symm_apply] at hmem
     exact hmem
   · simpa [Ideal.mem_comap] using h (σ b) (by simpa [Ideal.mem_comap] using ha)
+
 /-- Ring equivalences preserve and reflect `PaperLib.Ring.IsMELT`. -/
 theorem RingEquiv.isMELT_iff (σ : R ≃+* S) : Ring.IsMELT R ↔ Ring.IsMELT S := by
   rw [Ring.isMELT_iff, Ring.isMELT_iff]
@@ -760,10 +827,12 @@ instance instIsLeftQuasiDuoOfDivisionSemiring (K : Type*) [DivisionSemiring K] :
   have hbot : M = ⊥ := eq_bot_iff.mpr fun x hx ↦ by_contra fun hx0 ↦
     hM.ne_top (M.eq_top_of_isUnit_mem hx (IsUnit.mk0 x hx0))
   rw [hbot]; exact inferInstance
+
 /-- Every left quasi-duo semiring is MELT. -/
 instance instIsMELTOfIsLeftQuasiDuo (R : Type*) [Semiring R] [_root_.Ring.IsLeftQuasiDuo R] :
     IsMELT R :=
   ⟨fun M _ _ ↦ _root_.Ring.IsLeftQuasiDuo.isTwoSided_of_isMaximal M⟩
+
 /-- Every abelian semiring is left min-abel. -/
 instance instIsLeftMinAbelOfIsIdempotentCentral (R : Type*) [Semiring R]
     [_root_.Ring.IsIdempotentCentral R] : IsLeftMinAbel R :=
@@ -771,6 +840,7 @@ instance instIsLeftMinAbelOfIsIdempotentCentral (R : Type*) [Semiring R]
     have hcomm : r * e = e * r :=
       (_root_.Ring.IsIdempotentCentral.commute_of_isIdempotentElem he.1 r).symm.eq
     rw [mul_assoc, hcomm, ← mul_assoc, he.1.eq]⟩
+
 /-- Every semisimple ring is vacuously MELT, since maximal left ideals are not essential. -/
 theorem isMELT_of_isSemisimpleRing (R : Type*) [Ring R] [IsSemisimpleRing R] : IsMELT R := by
   refine ⟨fun M hM hess ↦ False.elim ?_⟩
@@ -801,12 +871,14 @@ theorem IsLeftMinimalIdempotent.isMaximal_span_one_sub {e : R}
         hbe_ne (Ideal.mem_bot.mp (hbot ▸ hbe_mem))
     have heJ : e ∈ J := (hinf_eq ▸ Ideal.mem_span_singleton_self e).1
     simpa only [sub_add_cancel] using J.add_mem (hJ (Ideal.mem_span_singleton_self (1 - e))) heJ
+
 /-- Every left quasi-duo ring is left min-abel. -/
 instance (priority := 100) IsLeftQuasiDuo.toIsLeftMinAbel [_root_.Ring.IsLeftQuasiDuo R] :
     IsLeftMinAbel R :=
   ⟨fun {_} h ↦ (PaperLib.IsIdempotentElem.isLeftSemicentralElem_iff_isTwoSided_span_one_sub
     h.1).mpr (have :=
       h.isMaximal_span_one_sub; _root_.Ring.IsLeftQuasiDuo.isTwoSided_of_isMaximal _)⟩
+
 variable (R) in
 /-- **Wei--Meng Characterization of Left Quasi-Duo Rings**: an associative ring `R` is left
 quasi-duo iff `R` is both MELT and left min-abel. -/

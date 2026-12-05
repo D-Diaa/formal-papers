@@ -96,6 +96,7 @@ def IsAdditiveCocycle {K X : Type*} [Add K] [LE X] (τ : X → X → K) : Prop :
 
 theorem isAdditiveCocycle_def {K X : Type*} [Add K] [LE X] (τ : X → X → K) :
     IsAdditiveCocycle τ = ∀ ⦃x y z : X⦄, x ≤ y → y ≤ z → τ x z = τ x y + τ y z := (rfl)
+
 @[grind =] theorem isAdditiveCocycle_iff {K X : Type*} [Add K] [LE X] {τ : X → X → K} :
     IsAdditiveCocycle τ ↔ ∀ ⦃x y z : X⦄, x ≤ y → y ≤ z → τ x z = τ x y + τ y z := Iff.rfl
 
@@ -176,15 +177,19 @@ def additiveDerivation (τ : X → X → K) (hτ : IsAdditiveCocycle τ) :
 theorem additiveDerivation_def (τ : X → X → K) (hτ : IsAdditiveCocycle τ)
     (f : FinitaryIncidenceAlgebra K X) (x y : X) :
     additiveDerivation τ hτ f x y = τ x y * f x y := (rfl)
+
 @[simp, grind =] theorem additiveDerivation_apply (τ : X → X → K) (hτ : IsAdditiveCocycle τ)
     (f : FinitaryIncidenceAlgebra K X) (x y : X) :
     additiveDerivation τ hτ f x y = τ x y * f x y := (rfl)
+
 @[simp] theorem additiveDerivation_zero :
     additiveDerivation (0 : X → X → K) isAdditiveCocycle_zero = 0 := by ext f x y; simp
+
 theorem additiveDerivation_add {τ₁ τ₂ : X → X → K}
     (h₁ : IsAdditiveCocycle τ₁) (h₂ : IsAdditiveCocycle τ₂) :
     additiveDerivation (τ₁ + τ₂) (h₁.add h₂) =
       additiveDerivation τ₁ h₁ + additiveDerivation τ₂ h₂ := by ext f x y; simp [add_mul]
+
 theorem additiveDerivation_smul (c : K) {τ : X → X → K} (h : IsAdditiveCocycle τ) :
     additiveDerivation (c • τ) (h.smul c) = c • additiveDerivation τ h := by
   ext f x y; simp [mul_assoc]
@@ -229,6 +234,7 @@ variable {K X : Type*} [CommRing K] [PartialOrder X]
 
 theorem additiveDerivation_neg {τ : X → X → K} (h : IsAdditiveCocycle τ) :
     additiveDerivation (-τ) h.neg = -additiveDerivation τ h := by ext f x y; simp
+
 theorem additiveDerivation_sub {τ₁ τ₂ : X → X → K}
     (h₁ : IsAdditiveCocycle τ₁) (h₂ : IsAdditiveCocycle τ₂) :
     additiveDerivation (τ₁ - τ₂) (h₁.sub h₂) =
@@ -287,6 +293,7 @@ noncomputable def derivationInnerWitness
 theorem derivationInnerWitness_def
     (D : TauCeti.BimoduleDerivation K (FinitaryIncidenceAlgebra K X) (IncidenceAlgebra K X))
     (x y : X) : derivationInnerWitness D x y = D (vertexIdem x) x y := (rfl)
+
 @[simp, grind =] theorem derivationInnerWitness_apply
     (D : TauCeti.BimoduleDerivation K (FinitaryIncidenceAlgebra K X) (IncidenceAlgebra K X))
     (x y : X) : derivationInnerWitness D x y = D (vertexIdem x) x y := (rfl)
@@ -535,6 +542,7 @@ theorem val_bimoduleAutUnit_eq_diag (G : IncidenceAlgebra K X ≃ₗ[K] Incidenc
     (hG : Bimodule.IsSemilinear (RingHom.id (FinitaryIncidenceAlgebra K X)) G.toAddMonoidHom) :
     (bimoduleAutUnit G hG : FinitaryIncidenceAlgebra K X) =
       diag fun x ↦ G (IncidenceAlgebra.delta K X) x x := (rfl)
+
 @[simp, grind =] theorem val_bimoduleAutUnit_apply_self
     (G : IncidenceAlgebra K X ≃ₗ[K] IncidenceAlgebra K X)
     (hG : Bimodule.IsSemilinear (RingHom.id (FinitaryIncidenceAlgebra K X)) G.toAddMonoidHom)
@@ -667,16 +675,21 @@ def smulCentral (g : R) (hg : ∀ m : M, g • m = MulOpposite.op g • m)
 
 theorem smulCentral_def (g : R) (hg : ∀ m : M, g • m = MulOpposite.op g • m)
     (D : TauCeti.BimoduleDerivation K R M) (r : R) : smulCentral g hg D r = g • D r := (rfl)
+
 @[simp, grind =] theorem smulCentral_apply (g : R) (hg : ∀ m : M, g • m = MulOpposite.op g • m)
     (D : TauCeti.BimoduleDerivation K R M) (r : R) : smulCentral g hg D r = g • D r := (rfl)
+
 @[simp] theorem smulCentral_zero (g : R) (hg : ∀ m : M, g • m = MulOpposite.op g • m) :
     smulCentral g hg (0 : TauCeti.BimoduleDerivation K R M) = 0 := by ext r; simp
+
 theorem smulCentral_add (g : R) (hg : ∀ m : M, g • m = MulOpposite.op g • m)
     (D₁ D₂ : TauCeti.BimoduleDerivation K R M) :
     smulCentral g hg (D₁ + D₂) = smulCentral g hg D₁ + smulCentral g hg D₂ := by
   ext r; simp [smul_add]
+
 @[simp] theorem smulCentral_one (D : TauCeti.BimoduleDerivation K R M) :
     smulCentral (1 : R) (fun m ↦ by simp) D = D := by ext r; simp
+
 theorem smulCentral_mul {g₁ g₂ : R}
     (hg₁ : ∀ m : M, g₁ • m = MulOpposite.op g₁ • m)
     (hg₂ : ∀ m : M, g₂ • m = MulOpposite.op g₂ • m)
@@ -732,18 +745,22 @@ theorem conjSemilinear_def (η : R ≃ₐ[K] S) (T : M ≃ₗ[K] N)
     (hT : Bimodule.IsSemilinear η.toRingHom T.toAddMonoidHom)
     (D : TauCeti.BimoduleDerivation K R M) (s : S) :
     conjSemilinear η T hT D s = T (D (η.symm s)) := (rfl)
+
 @[simp, grind =] theorem conjSemilinear_apply (η : R ≃ₐ[K] S) (T : M ≃ₗ[K] N)
     (hT : Bimodule.IsSemilinear η.toRingHom T.toAddMonoidHom)
     (D : TauCeti.BimoduleDerivation K R M) (s : S) :
     conjSemilinear η T hT D s = T (D (η.symm s)) := (rfl)
+
 @[simp] theorem conjSemilinear_zero (η : R ≃ₐ[K] S) (T : M ≃ₗ[K] N)
     (hT : Bimodule.IsSemilinear η.toRingHom T.toAddMonoidHom) :
     conjSemilinear η T hT (0 : TauCeti.BimoduleDerivation K R M) = 0 := by ext s; simp
+
 theorem conjSemilinear_add (η : R ≃ₐ[K] S) (T : M ≃ₗ[K] N)
     (hT : Bimodule.IsSemilinear η.toRingHom T.toAddMonoidHom)
     (D₁ D₂ : TauCeti.BimoduleDerivation K R M) :
     conjSemilinear η T hT (D₁ + D₂) = conjSemilinear η T hT D₁ + conjSemilinear η T hT D₂ := by
   ext s; simp
+
 theorem conjSemilinear_smul [SMulCommClass K R M] [SMulCommClass K Rᵐᵒᵖ M]
     [SMulCommClass K S N] [SMulCommClass K Sᵐᵒᵖ N] (η : R ≃ₐ[K] S) (T : M ≃ₗ[K] N)
     (hT : Bimodule.IsSemilinear η.toRingHom T.toAddMonoidHom) (c : K)
@@ -773,18 +790,22 @@ theorem conjAntiSemilinear_def (ρ : R ≃ₐ[K] Sᵐᵒᵖ) (L : M ≃ₗ[K] N)
     (hL : Bimodule.IsAntiSemilinear ρ.toRingHom L.toAddMonoidHom)
     (D : TauCeti.BimoduleDerivation K R M) (s : S) :
     conjAntiSemilinear ρ L hL D s = L (D (ρ.symm (MulOpposite.op s))) := (rfl)
+
 @[simp, grind =] theorem conjAntiSemilinear_apply (ρ : R ≃ₐ[K] Sᵐᵒᵖ) (L : M ≃ₗ[K] N)
     (hL : Bimodule.IsAntiSemilinear ρ.toRingHom L.toAddMonoidHom)
     (D : TauCeti.BimoduleDerivation K R M) (s : S) :
     conjAntiSemilinear ρ L hL D s = L (D (ρ.symm (MulOpposite.op s))) := (rfl)
+
 @[simp] theorem conjAntiSemilinear_zero (ρ : R ≃ₐ[K] Sᵐᵒᵖ) (L : M ≃ₗ[K] N)
     (hL : Bimodule.IsAntiSemilinear ρ.toRingHom L.toAddMonoidHom) :
     conjAntiSemilinear ρ L hL (0 : TauCeti.BimoduleDerivation K R M) = 0 := by ext s; simp
+
 theorem conjAntiSemilinear_add (ρ : R ≃ₐ[K] Sᵐᵒᵖ) (L : M ≃ₗ[K] N)
     (hL : Bimodule.IsAntiSemilinear ρ.toRingHom L.toAddMonoidHom)
     (D₁ D₂ : TauCeti.BimoduleDerivation K R M) :
     conjAntiSemilinear ρ L hL (D₁ + D₂) =
       conjAntiSemilinear ρ L hL D₁ + conjAntiSemilinear ρ L hL D₂ := by ext s; simp
+
 theorem conjAntiSemilinear_smul [SMulCommClass K R M] [SMulCommClass K Rᵐᵒᵖ M]
     [SMulCommClass K S N] [SMulCommClass K Sᵐᵒᵖ N] (ρ : R ≃ₐ[K] Sᵐᵒᵖ) (L : M ≃ₗ[K] N)
     (hL : Bimodule.IsAntiSemilinear ρ.toRingHom L.toAddMonoidHom) (c : K)
@@ -879,29 +900,37 @@ def scaleUnitAut (g : Rˣ) (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : 
 theorem scaleUnitAut_def (g : Rˣ) (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m)
     (x : TrivSqZeroExt R M) : scaleUnitAut (K := K) g hg x = inl x.fst + inr ((g : R) • x.snd) :=
   (rfl)
+
 theorem scaleUnitAut_apply (g : Rˣ) (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m)
     (x : TrivSqZeroExt R M) : scaleUnitAut (K := K) g hg x = inl x.fst + inr ((g : R) • x.snd) :=
   (rfl)
+
 @[simp, grind =] theorem fst_scaleUnitAut (g : Rˣ)
     (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m) (x : TrivSqZeroExt R M) :
     (scaleUnitAut (K := K) g hg x).fst = x.fst := by simp [scaleUnitAut_def]
+
 @[simp, grind =] theorem snd_scaleUnitAut (g : Rˣ)
     (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m) (x : TrivSqZeroExt R M) :
     (scaleUnitAut (K := K) g hg x).snd = (g : R) • x.snd := by simp [scaleUnitAut_def]
+
 @[simp, grind =] theorem scaleUnitAut_inl (g : Rˣ)
     (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m) (r : R) :
     scaleUnitAut (K := K) g hg (inl r) = inl r := by ext <;> simp
+
 @[simp, grind =] theorem scaleUnitAut_inr (g : Rˣ)
     (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m) (m : M) :
     scaleUnitAut (K := K) g hg (inr m) = inr ((g : R) • m) := by ext <;> simp
+
 @[simp] theorem scaleUnitAut_one :
     scaleUnitAut (K := K) (M := M) (1 : Rˣ) (fun m ↦ by simp) = AlgEquiv.refl := by ext x <;> simp
+
 theorem scaleUnitAut_mul {g₁ g₂ : Rˣ}
     (hg₁ : ∀ m : M, (g₁ : R) • m = MulOpposite.op (g₁ : R) • m)
     (hg₂ : ∀ m : M, (g₂ : R) • m = MulOpposite.op (g₂ : R) • m)
     (hg₁₂ : ∀ m : M, (↑(g₁ * g₂) : R) • m = MulOpposite.op (↑(g₁ * g₂) : R) • m) :
     scaleUnitAut (K := K) (g₁ * g₂) hg₁₂ = (scaleUnitAut g₂ hg₂).trans (scaleUnitAut g₁ hg₁) := by
   ext x <;> simp [mul_smul]
+
 @[simp] theorem scaleUnitAut_symm (g : Rˣ)
     (hg : ∀ m : M, (g : R) • m = MulOpposite.op (g : R) • m) :
     (scaleUnitAut (K := K) g hg).symm =
@@ -937,22 +966,30 @@ def scaleScalarAut (k : Kˣ) : TrivSqZeroExt R M ≃ₐ[K] TrivSqZeroExt R M whe
 
 theorem scaleScalarAut_def (k : Kˣ) (x : TrivSqZeroExt R M) :
     scaleScalarAut R M k x = inl x.fst + inr ((k : K) • x.snd) := (rfl)
+
 theorem scaleScalarAut_apply (k : Kˣ) (x : TrivSqZeroExt R M) :
     scaleScalarAut R M k x = inl x.fst + inr ((k : K) • x.snd) := (rfl)
+
 @[simp, grind =] theorem fst_scaleScalarAut (k : Kˣ) (x : TrivSqZeroExt R M) :
     (scaleScalarAut R M k x).fst = x.fst := by simp [scaleScalarAut_def]
+
 @[simp, grind =] theorem snd_scaleScalarAut (k : Kˣ) (x : TrivSqZeroExt R M) :
     (scaleScalarAut R M k x).snd = (k : K) • x.snd := by simp [scaleScalarAut_def]
+
 @[simp, grind =] theorem scaleScalarAut_inl (k : Kˣ) (r : R) :
     scaleScalarAut R M k (inl r) = inl r := by ext <;> simp
+
 @[simp, grind =] theorem scaleScalarAut_inr (k : Kˣ) (m : M) :
     scaleScalarAut R M k (inr m) = inr ((k : K) • m) := by ext <;> simp
+
 @[simp] theorem scaleScalarAut_one : scaleScalarAut R M (1 : Kˣ) = AlgEquiv.refl := by
   ext x <;> simp
+
 theorem scaleScalarAut_mul (k₁ k₂ : Kˣ) :
     scaleScalarAut R M (k₁ * k₂) = (scaleScalarAut R M k₁).trans (scaleScalarAut R M k₂) := by
   ext x; · simp
   · simp [mul_smul, smul_comm (k₂ : K) (k₁ : K)]
+
 @[simp] theorem scaleScalarAut_symm (k : Kˣ) :
     (scaleScalarAut R M k).symm = scaleScalarAut R M k⁻¹ :=
   AlgEquiv.ext fun x ↦ (scaleScalarAut R M k).injective <| by ext <;> simp [← mul_smul]

@@ -61,34 +61,42 @@ def elekesSharirLine (p q : EuclideanSpace ℝ (Fin 2)) : AffineSubspace ℝ (Fi
     simp only [Set.mem_ofPred_eq, vsub_eq_sub, vadd_eq_add, Pi.add_apply, Pi.smul_apply,
       Pi.sub_apply, smul_eq_mul] at hx hy hw ⊢
     constructor <;> [rw [hx.1, hy.1, hw.1]; rw [hx.2, hy.2, hw.2]] <;> ring
+
 /-- Definitional expansion of `elekesSharirLine`. -/
 theorem elekesSharirLine_def (p q : EuclideanSpace ℝ (Fin 2)) :
     (elekesSharirLine p q : Set (Fin 3 → ℝ)) =
       {x : Fin 3 → ℝ | x 0 = (p 0 + q 0) / 2 - (x 2 / 2) * (q 1 - p 1) ∧
         x 1 = (p 1 + q 1) / 2 + (x 2 / 2) * (q 0 - p 0)} := by unfold elekesSharirLine; rfl
+
 /-- Membership characterization for `elekesSharirLine p q`. -/
 theorem mem_elekesSharirLine_iff {p q : EuclideanSpace ℝ (Fin 2)} {x : Fin 3 → ℝ} :
     x ∈ elekesSharirLine p q ↔
       x 0 = (p 0 + q 0) / 2 - (x 2 / 2) * (q 1 - p 1) ∧
         x 1 = (p 1 + q 1) / 2 + (x 2 / 2) * (q 0 - p 0) := by
   unfold elekesSharirLine; exact Iff.rfl
+
 private noncomputable def elekesSharirMidPt (p q : EuclideanSpace ℝ (Fin 2)) : Fin 3 → ℝ :=
   ![(p 0 + q 0) / 2, (p 1 + q 1) / 2, 0]
+
 private lemma elekesSharirMidPt_mem (p q : EuclideanSpace ℝ (Fin 2)) :
     elekesSharirMidPt p q ∈ elekesSharirLine p q := by
   simp [elekesSharirMidPt, mem_elekesSharirLine_iff]
+
 private lemma elekesSharirTwoPt_mem (p q : EuclideanSpace ℝ (Fin 2)) :
     (![(p 0 + q 0) / 2 - (q 1 - p 1), (p 1 + q 1) / 2 + (q 0 - p 0), 2] : Fin 3 → ℝ) ∈
       elekesSharirLine p q := by
   rw [mem_elekesSharirLine_iff]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; constructor <;> ring
+
 private lemma r2_ext_eq {u v : EuclideanSpace ℝ (Fin 2)} (h0 : u 0 = v 0) (h1 : u 1 = v 1) :
     u = v := PiLp.ext fun i ↦ by fin_cases i <;> assumption
+
 /-- Every Elekes–Sharir line `elekesSharirLine p q` is nonempty as a subset of `Fin 3 → ℝ`. -/
 @[simp]
 theorem elekesSharirLine_nonempty (p q : EuclideanSpace ℝ (Fin 2)) :
     (elekesSharirLine p q : Set (Fin 3 → ℝ)).Nonempty :=
   ⟨elekesSharirMidPt p q, elekesSharirMidPt_mem p q⟩
+
 /-- Every `elekesSharirLine p q` has one-dimensional direction in `Fin 3 → ℝ`. -/
 theorem finrank_direction_elekesSharirLine (p q : EuclideanSpace ℝ (Fin 2)) :
     Module.finrank ℝ (elekesSharirLine p q).direction = 1 := by
@@ -108,6 +116,7 @@ theorem finrank_direction_elekesSharirLine (p q : EuclideanSpace ℝ (Fin 2)) :
         Matrix.cons_val, mul_one] at h0 h1 h2
       rw [← h0, ← h1, ← h2]; constructor <;> ring
   rw [hdir, finrank_span_singleton (fun h ↦ by have h2 := congrFun h 2; simp [dir] at h2)]
+
 /-- The assignment `(p, q) ↦ elekesSharirLine p q` is injective on `ℝ² × ℝ²`. -/
 theorem elekesSharirLine_injective :
     Function.Injective (fun pq : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) ↦
@@ -122,26 +131,31 @@ theorem elekesSharirLine_injective :
     Matrix.cons_val] at hmid hpt1
   exact Prod.ext (r2_ext_eq (by linarith [hmid.1, hpt1.1]) (by linarith [hmid.2, hpt1.2]))
     (r2_ext_eq (by linarith [hmid.2, hpt1.2]) (by linarith [hmid.1, hpt1.1]))
+
 /-- The finite set of all `|P|^2` Elekes–Sharir lines determined by ordered pairs
 `(p, q) ∈ P ×ˢ P`. -/
 noncomputable def elekesSharirLines (P : Finset (EuclideanSpace ℝ (Fin 2))) :
     Finset (AffineSubspace ℝ (Fin 3 → ℝ)) := by
   classical exact (P ×ˢ P).image fun pq ↦ elekesSharirLine pq.1 pq.2
+
 /-- Definitional expansion of `elekesSharirLines`. -/
 theorem elekesSharirLines_def (P : Finset (EuclideanSpace ℝ (Fin 2)))
     [DecidableEq (AffineSubspace ℝ (Fin 3 → ℝ))] :
     elekesSharirLines P = (P ×ˢ P).image fun pq ↦ elekesSharirLine pq.1 pq.2 := by
   unfold elekesSharirLines; ext ℓ; simp
+
 /-- The empty planar point set determines no Elekes–Sharir lines. -/
 @[simp, grind =]
 theorem elekesSharirLines_empty :
     elekesSharirLines (∅ : Finset (EuclideanSpace ℝ (Fin 2))) = ∅ := by
   classical simp [elekesSharirLines_def]
+
 /-- A singleton planar point set `{p}` determines the singleton family `{elekesSharirLine p p}`. -/
 @[simp, grind =]
 theorem elekesSharirLines_singleton (p : EuclideanSpace ℝ (Fin 2)) :
     elekesSharirLines ({p} : Finset (EuclideanSpace ℝ (Fin 2))) = {elekesSharirLine p p} := by
   classical simp [elekesSharirLines_def]
+
 /-- Membership characterization for `elekesSharirLines P`. -/
 theorem mem_elekesSharirLines_iff {P : Finset (EuclideanSpace ℝ (Fin 2))}
     {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)} :
@@ -149,6 +163,7 @@ theorem mem_elekesSharirLines_iff {P : Finset (EuclideanSpace ℝ (Fin 2))}
   classical simp only [elekesSharirLines_def, mem_image, mem_product, Prod.exists]
   exact ⟨fun ⟨p, q, ⟨hp, hq⟩, hℓ⟩ ↦ ⟨p, hp, q, hq, hℓ⟩,
     fun ⟨p, hp, q, hq, hℓ⟩ ↦ ⟨p, q, ⟨hp, hq⟩, hℓ⟩⟩
+
 /-- Every `P` of cardinality `|P|` generates exactly `|P|^2` distinct Elekes–Sharir lines. -/
 theorem card_elekesSharirLines (P : Finset (EuclideanSpace ℝ (Fin 2))) :
     (elekesSharirLines P).card = P.card ^ 2 := by
@@ -160,6 +175,7 @@ section QuadrupleCorrespondence
 private lemma dist_sq_r2 (p q : EuclideanSpace ℝ (Fin 2)) :
     dist p q ^ 2 = (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 := by
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]; simp [Real.dist_eq]
+
 private lemma mem_inter_elekesSharirLine_iff (p₁ q₁ p₂ q₂ : EuclideanSpace ℝ (Fin 2))
     (x : Fin 3 → ℝ) :
     (x ∈ elekesSharirLine p₁ q₁ ∧ x ∈ elekesSharirLine p₂ q₂) ↔
@@ -171,6 +187,7 @@ private lemma mem_inter_elekesSharirLine_iff (p₁ q₁ p₂ q₂ : EuclideanSpa
   exact ⟨fun ⟨⟨a, b⟩, ⟨c, d⟩⟩ ↦ ⟨⟨a, b⟩, by linear_combination -2 * (b - d),
     by linear_combination 2 * (a - c)⟩, fun ⟨⟨a, b⟩, e1, e0⟩ ↦
       ⟨⟨a, b⟩, by linear_combination a - e0 / 2, by linear_combination b + e1 / 2⟩⟩
+
 private lemma elekesSharir_inter_implies_dist_eq {p₁ q₁ p₂ q₂ : EuclideanSpace ℝ (Fin 2)}
     {x : Fin 3 → ℝ} (hx₁ : x ∈ elekesSharirLine p₁ q₁) (hx₂ : x ∈ elekesSharirLine p₂ q₂) :
     dist p₁ p₂ = dist q₁ q₂ ∧ (p₂ - p₁ ≠ q₂ - q₁ ∨ (p₁ = p₂ ∧ q₁ = q₂)) := by
@@ -187,6 +204,7 @@ private lemma elekesSharir_inter_implies_dist_eq {p₁ q₁ p₂ q₂ : Euclidea
     exact ⟨r2_ext_eq (by linarith [hu0, heq0, hz0]) (by linarith [hu1, heq1, hz1]),
       r2_ext_eq (by linarith [hu0, heq0, hz0]) (by linarith [hu1, heq1, hz1])⟩
   · exact Or.inl huv
+
 /-- **Exact equivalence between planar distance quadruples and 3D line intersections**:
 `elekesSharirLine p₁ q₁` and `elekesSharirLine p₂ q₂` intersect in `Fin 3 → ℝ` if and only if
 `dist p₁ p₂ = dist q₁ q₂` and `(p₁, q₁) → (p₂, q₂)` is not a non-trivial translation
@@ -213,6 +231,7 @@ theorem inter_elekesSharirLine_nonempty_iff (p₁ q₁ p₂ q₂ : EuclideanSpac
     · change (u₁ - v₁) * z = -(u₀ + v₀)
       dsimp [z]; rw [mul_div_assoc', div_eq_iff hden]; linear_combination (u₀ - v₀) * hdist_sq
   · exact ⟨elekesSharirMidPt p₁ q₁, elekesSharirMidPt_mem p₁ q₁, elekesSharirMidPt_mem p₁ q₁⟩
+
 /-- **Unique 3D intersection of non-translation Elekes–Sharir pairs**: whenever
 `dist p₁ p₂ = dist q₁ q₂` and `p₂ - p₁ ≠ q₂ - q₁`, the lines `elekesSharirLine p₁ q₁` and
 `elekesSharirLine p₂ q₂` intersect in a unique point of `Fin 3 → ℝ`. -/
@@ -246,6 +265,7 @@ private lemma cramer_r2_unique {a₀₀ a₀₁ a₁₀ a₁₁ b₀ b₁ : ℝ}
     linear_combination a₀₀ * (hu1 - hv1) - a₁₀ * (hu0 - hv0)
   exact r2_ext_eq (sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left hdet))
     (sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left hdet))
+
 private lemma card_elekesSharir_le_mul {P : Finset (EuclideanSpace ℝ (Fin 2))}
     {L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))} (hLP : L ⊆ elekesSharirLines P) (m : ℕ)
     (swap : Bool) (R : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → Prop)
@@ -265,6 +285,7 @@ private lemma card_elekesSharir_le_mul {P : Finset (EuclideanSpace ℝ (Fin 2))}
     _ ≤ ∑ a ∈ P, ((P.filter (R a)).image (mk a)).card := card_biUnion_le
     _ ≤ ∑ _a ∈ P, m := sum_le_sum fun a ha ↦ card_image_le.trans (hle a ha)
     _ = m * P.card := by rw [sum_const, smul_eq_mul, mul_comm]
+
 private lemma card_elekesSharir_le_of_inj_left {P : Finset (EuclideanSpace ℝ (Fin 2))}
     {L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))} (hLP : L ⊆ elekesSharirLines P)
     (huniq : ∀ p q₁ q₂, elekesSharirLine p q₁ ∈ L → elekesSharirLine p q₂ ∈ L → q₁ = q₂) :
@@ -272,6 +293,7 @@ private lemma card_elekesSharir_le_of_inj_left {P : Finset (EuclideanSpace ℝ (
   (card_elekesSharir_le_mul hLP 1 false (fun p q ↦ elekesSharirLine p q ∈ L) (fun _ _ h ↦ h)
     fun p _ _ ↦ card_le_one.mpr fun q₁ h₁ q₂ h₂ ↦
       huniq p q₁ q₂ (mem_filter.mp h₁).2 (mem_filter.mp h₂).2).trans_eq (one_mul _)
+
 private lemma card_elekesSharir_le_of_inj_right {P : Finset (EuclideanSpace ℝ (Fin 2))}
     {L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))} (hLP : L ⊆ elekesSharirLines P)
     (huniq : ∀ p₁ p₂ q, elekesSharirLine p₁ q ∈ L → elekesSharirLine p₂ q ∈ L → p₁ = p₂) :
@@ -279,6 +301,7 @@ private lemma card_elekesSharir_le_of_inj_right {P : Finset (EuclideanSpace ℝ 
   (card_elekesSharir_le_mul hLP 1 true (fun q p ↦ elekesSharirLine p q ∈ L) (fun _ _ h ↦ h)
     fun q _ _ ↦ card_le_one.mpr fun p₁ h₁ p₂ h₂ ↦
       huniq p₁ p₂ q (mem_filter.mp h₁).2 (mem_filter.mp h₂).2).trans_eq (one_mul _)
+
 /-- For every point `x : Fin 3 → ℝ`, at most `|P|` lines of `elekesSharirLines P` pass through
 `x`. -/
 theorem card_elekesSharirLines_through_point_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
@@ -291,6 +314,7 @@ theorem card_elekesSharirLines_through_point_le (P : Finset (EuclideanSpace ℝ 
     (b₀ := 2 * x 0 - p 0 - x 2 * p 1) (b₁ := 2 * x 1 - p 1 + x 2 * p 0)
     (by linear_combination -2 * hx₁.1) (by linear_combination -2 * hx₁.2)
     (by linear_combination -2 * hx₂.1) (by linear_combination -2 * hx₂.2)
+
 /-- Every affine plane `H : AffineSubspace ℝ (Fin 3 → ℝ)` with `Module.finrank ℝ H.direction = 2`
 contains at most `|P|` lines of `elekesSharirLines P`. -/
 theorem card_elekesSharirLines_subset_plane_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
@@ -341,6 +365,7 @@ theorem card_elekesSharirLines_subset_plane_le (P : Finset (EuclideanSpace ℝ (
                            linarith : b * b - (-a) * a ≠ 0)
         (hcoeff p q₁ (mem_filter.mp h₁).2).1 (hcoeff p q₁ (mem_filter.mp h₁).2).2
         (hcoeff p q₂ (mem_filter.mp h₂).2).1 (hcoeff p q₂ (mem_filter.mp h₂).2).2
+
 private lemma line_inter_circle_at_most_two {u₀ u₁ γ : ℝ} (hu : u₀ ≠ 0 ∨ u₁ ≠ 0)
     (c : EuclideanSpace ℝ (Fin 2)) (r : ℝ) (S : Finset (EuclideanSpace ℝ (Fin 2)))
     (hS : ∀ x ∈ S, u₀ * x 0 + u₁ * x 1 = γ ∧ dist x c = r) : S.card ≤ 2 := by
@@ -381,6 +406,7 @@ private lemma line_inter_circle_at_most_two {u₀ u₁ γ : ℝ} (hu : u₀ ≠ 
     linear_combination hlin_t x₂ hx₂ (fun h0 ↦ h12 (hinj_t x₁ hx₁ x₂ hx₂ (ht1.trans h0.symm))) -
       hlin_t x₃ hx₃ (fun h0 ↦ h13.symm (hinj_t x₁ hx₁ x₃ hx₃ (ht1.trans h0.symm))) :
       (u₀ ^ 2 + u₁ ^ 2) * (tOf x₂ - tOf x₃) = 0)).resolve_left hu2_pos.ne')))
+
 private lemma two_circles_at_most_two {c₁ c₂ : EuclideanSpace ℝ (Fin 2)} (hc : c₁ ≠ c₂)
     (r₁ r₂ : ℝ) (S : Finset (EuclideanSpace ℝ (Fin 2)))
     (hS : ∀ x ∈ S, dist x c₁ = r₁ ∧ dist x c₂ = r₂) : S.card ≤ 2 := by
@@ -392,6 +418,7 @@ private lemma two_circles_at_most_two {c₁ c₂ : EuclideanSpace ℝ (Fin 2)} (
   have e1 : (x 0 - c₁ 0) ^ 2 + (x 1 - c₁ 1) ^ 2 = r₁ ^ 2 := by rw [← dist_sq_r2, (hS x hx).1]
   have e2 : (x 0 - c₂ 0) ^ 2 + (x 1 - c₂ 1) ^ 2 = r₂ ^ 2 := by rw [← dist_sq_r2, (hS x hx).2]
   linear_combination (e1 - e2) / 2
+
 private lemma affineLine_classify (ℓ : AffineSubspace ℝ (Fin 3 → ℝ))
     (hℓ : Module.finrank ℝ ℓ.direction = 1) :
     (∃ p q : EuclideanSpace ℝ (Fin 2), ℓ = elekesSharirLine p q) ∨
@@ -457,6 +484,7 @@ private lemma affineLine_classify (ℓ : AffineSubspace ℝ (Fin 3 → ℝ))
         rw [hd1]; field_simp [hd2]; dsimp [a₁] at hx1; linarith
       · change x 2 = x₀ 2 + (x 2 - x₀ 2) / (d : Fin 3 → ℝ) 2 * (d : Fin 3 → ℝ) 2
         rw [div_mul_cancel₀ _ hd2]; ring
+
 private lemma elekesSharir_inter_horiz_eq {p q : EuclideanSpace ℝ (Fin 2)} {z α β γ : ℝ}
     {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)}
     (hℓ : ∀ x : Fin 3 → ℝ, x ∈ ℓ ↔ x 2 = z ∧ α * x 0 + β * x 1 = γ)
@@ -465,6 +493,7 @@ private lemma elekesSharir_inter_horiz_eq {p q : EuclideanSpace ℝ (Fin 2)} {z 
   obtain ⟨y, hyp, hyℓ⟩ := hne; obtain ⟨hyz, hylin⟩ := (hℓ y).mp hyℓ
   rw [SetLike.mem_coe, mem_elekesSharirLine_iff] at hyp
   rw [hyp.1, hyp.2, hyz] at hylin; linear_combination 2 * hylin
+
 private lemma elekesSharir_meet_two_nonhoriz_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
     {p₁ q₁ p₂ q₂ : EuclideanSpace ℝ (Fin 2)}
     (h12 : Disjoint (elekesSharirLine p₁ q₁ : Set (Fin 3 → ℝ)) (elekesSharirLine p₂ q₂))
@@ -497,6 +526,7 @@ private lemma elekesSharir_meet_two_nonhoriz_le (P : Finset (EuclideanSpace ℝ 
       (fun p q ↦ dist q q₁ = dist p p₁ ∧ dist q q₂ = dist p p₂) hL_sub
       fun p _ _ ↦ two_circles_at_most_two hq_ne (dist p p₁) (dist p p₂) _ fun q hq ↦
         (mem_filter.mp hq).2
+
 private lemma elekesSharir_meet_nonhoriz_horiz_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
     {p₁ q₁ : EuclideanSpace ℝ (Fin 2)} {z₂ α₂ β₂ γ₂ : ℝ} (hαβ : α₂ ≠ 0 ∨ β₂ ≠ 0)
     {ℓ₂ : AffineSubspace ℝ (Fin 3 → ℝ)}
@@ -522,6 +552,7 @@ private lemma elekesSharir_meet_nonhoriz_horiz_le (P : Finset (EuclideanSpace �
       exact ⟨elekesSharir_inter_horiz_eq hℓ₂ hy,
         (elekesSharir_inter_implies_dist_eq hxp hx1).1.symm⟩)
     fun p _ _ ↦ line_inter_circle_at_most_two hu q₁ (dist p p₁) _ fun q hq ↦ (mem_filter.mp hq).2
+
 private lemma horiz_det_ne_zero {u₁₀ u₁₁ α₁ β₁ z₁ α₂ β₂ z₂ α₃ β₃ z₃ m₂ m₃ : ℝ}
     (hu10 : u₁₀ = α₁ + β₁ * z₁) (hu11 : u₁₁ = -α₁ * z₁ + β₁)
     (h1 : α₁ ≠ 0 ∨ β₁ ≠ 0) (h2 : α₂ ≠ 0 ∨ β₂ ≠ 0) (h3 : α₃ ≠ 0 ∨ β₃ ≠ 0)
@@ -559,6 +590,7 @@ private lemma horiz_det_ne_zero {u₁₀ u₁₁ α₁ β₁ z₁ α₂ β₂ z�
     linear_combination hcomb
   simp [hm_ne h2 hm2.1 hm2.2, hm_ne h3 hm3.1 hm3.2, hαβ1.ne', sub_ne_zero.mpr hz12.symm,
     sub_ne_zero.mpr hz13.symm, sub_ne_zero.mpr hz23.symm] at hprod
+
 private lemma elekesSharir_meet_three_horiz_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
     {z₁ α₁ β₁ γ₁ z₂ α₂ β₂ γ₂ z₃ α₃ β₃ γ₃ : ℝ}
     (h1 : α₁ ≠ 0 ∨ β₁ ≠ 0) (h2 : α₂ ≠ 0 ∨ β₂ ≠ 0) (h3 : α₃ ≠ 0 ∨ β₃ ≠ 0)
@@ -635,6 +667,7 @@ private lemma elekesSharir_meet_three_horiz_le (P : Finset (EuclideanSpace ℝ (
           (by linear_combination m₃ * e1₁ - e3₁ + q 0 * hm30 + q 1 * hm31)
           (by linear_combination m₂ * e1₂ - e2₂ + q 0 * hm20 + q 1 * hm21)
           (by linear_combination m₃ * e1₂ - e3₂ + q 0 * hm30 + q 1 * hm31)
+
 /-- Any three pairwise disjoint affine lines `ℓ₁, ℓ₂, ℓ₃ : AffineSubspace ℝ (Fin 3 → ℝ)`
 are intersected simultaneously by at most `2 * |P|` lines of `elekesSharirLines P`. -/
 theorem card_elekesSharirLines_meet_three_skew_le (P : Finset (EuclideanSpace ℝ (Fin 2)))
@@ -668,6 +701,7 @@ theorem card_elekesSharirLines_meet_three_skew_le (P : Finset (EuclideanSpace �
           obtain ⟨hL, ha, _, hc⟩ := mem_filter.mp hℓ; exact mem_filter.mpr ⟨hL, hc, ha⟩).trans
           (elekesSharir_meet_nonhoriz_horiz_le P (p₁ := p₃) (q₁ := q₃) h1 hℓ₁')
       · exact elekesSharir_meet_three_horiz_le P h1 h2 h3 hℓ₁' hℓ₂' hℓ₃' h12 h13 h23
+
 /-- Any doubly ruled surface `S : Set (Fin 3 → ℝ)` covered on `elekesSharirLines P` by two
 families `ℱ₁, ℱ₂` of pairwise disjoint affine lines (each having at least `3` lines) such that
 every `ℓ₁ ∈ ℱ₁` meets every `ℓ₂ ∈ ℱ₂` contains at most `4 * |P|` lines of `elekesSharirLines P`. -/
@@ -718,16 +752,19 @@ section EnergyReduction
 /-- Number of lines in a finite line family `L` passing through a point `x : Fin 3 → ℝ`. -/
 noncomputable def lineDegree (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) (x : Fin 3 → ℝ) : ℕ := by
   classical exact (L.filter fun ℓ ↦ x ∈ ℓ).card
+
 /-- Definitional expansion of `lineDegree`. -/
 theorem lineDegree_def (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) (x : Fin 3 → ℝ)
     [DecidablePred fun ℓ : AffineSubspace ℝ (Fin 3 → ℝ) ↦ x ∈ ℓ] :
     lineDegree L x = (L.filter fun ℓ ↦ x ∈ ℓ).card := by
   unfold lineDegree; congr 1; ext ℓ; simp
+
 /-- An empty line family has line degree `0` at every point. -/
 @[simp, grind =]
 theorem lineDegree_empty (x : Fin 3 → ℝ) :
     lineDegree (∅ : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) x = 0 := by
   classical simp [lineDegree_def]
+
 /-- A singleton line family `{ℓ}` has line degree `1` at every point `x ∈ ℓ`. -/
 @[simp]
 theorem lineDegree_singleton_of_mem {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)} {x : Fin 3 → ℝ}
@@ -736,6 +773,7 @@ theorem lineDegree_singleton_of_mem {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)} {
   classical
   rw [lineDegree_def, Finset.filter_eq_self.mpr (fun _ h ↦ (Finset.mem_singleton.mp h) ▸ hx),
     Finset.card_singleton]
+
 /-- A singleton line family `{ℓ}` has line degree `0` at every point `x ∉ ℓ`. -/
 @[simp]
 theorem lineDegree_singleton_of_notMem {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)} {x : Fin 3 → ℝ}
@@ -744,10 +782,12 @@ theorem lineDegree_singleton_of_notMem {ℓ : AffineSubspace ℝ (Fin 3 → ℝ)
   classical
   rw [lineDegree_def, Finset.filter_eq_empty_iff.mpr (fun _ h ↦ (Finset.mem_singleton.mp h) ▸ hx),
     Finset.card_empty]
+
 private noncomputable def linePairInterPoint (ℓ₁ ℓ₂ : AffineSubspace ℝ (Fin 3 → ℝ)) :
     Finset (Fin 3 → ℝ) := by
   classical
   exact if h : ℓ₁ ≠ ℓ₂ ∧ ((ℓ₁ : Set (Fin 3 → ℝ)) ∩ ℓ₂).Nonempty then {h.2.choose} else ∅
+
 private lemma mem_linePairInterPoint_iff {ℓ₁ ℓ₂ : AffineSubspace ℝ (Fin 3 → ℝ)}
     {x : Fin 3 → ℝ} (hdim₁ : Module.finrank ℝ ℓ₁.direction = 1)
     (hdim₂ : Module.finrank ℝ ℓ₂.direction = 1) :
@@ -769,20 +809,24 @@ private lemma mem_linePairInterPoint_iff {ℓ₁ ℓ₂ : AffineSubspace ℝ (Fi
     exact h.1 ((eq_of_le ℓ₁ hdim₁ hx1 ((Set.mem_inter_iff _ _ _).mp h.2.choose_spec).1).symm.trans
       (eq_of_le ℓ₂ hdim₂ hx2 ((Set.mem_inter_iff _ _ _).mp h.2.choose_spec).2))
   · simp only [notMem_empty, false_iff, not_and]; exact fun hne hx1 hx2 ↦ h ⟨hne, ⟨x, hx1, hx2⟩⟩
+
 /-- Finite set of all points in `Fin 3 → ℝ` lying on at least two distinct lines of `L`. -/
 noncomputable def intersectionPoints
     (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) : Finset (Fin 3 → ℝ) := by
   classical exact L.offDiag.biUnion fun ℓp ↦ linePairInterPoint ℓp.1 ℓp.2
+
 /-- An empty line family has no intersection points. -/
 @[simp, grind =]
 theorem intersectionPoints_empty :
     intersectionPoints (∅ : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) = ∅ := by
   classical simp [intersectionPoints]
+
 /-- A singleton line family `{ℓ}` has no intersection points. -/
 @[simp, grind =]
 theorem intersectionPoints_singleton (ℓ : AffineSubspace ℝ (Fin 3 → ℝ)) :
     intersectionPoints ({ℓ} : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) = ∅ := by
   classical simp [intersectionPoints]
+
 /-- Membership characterization for `intersectionPoints L` when all members of `L` are affine
 lines. -/
 theorem mem_intersectionPoints_iff {L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))}
@@ -802,65 +846,78 @@ theorem mem_intersectionPoints_iff {L : Finset (AffineSubspace ℝ (Fin 3 → �
     rw [mem_filter] at hℓ₁ hℓ₂
     exact ⟨(ℓ₁, ℓ₂), mem_offDiag.mpr ⟨hℓ₁.1, hℓ₂.1, hne⟩,
       (mem_linePairInterPoint_iff (hL ℓ₁ hℓ₁.1) (hL ℓ₂ hℓ₂.1)).mpr ⟨hne, hℓ₁.2, hℓ₂.2⟩⟩
+
 /-- Number of points in `Fin 3 → ℝ` lying on at least `k` lines of `L` (`k ≥ 2`). -/
 noncomputable def richPointCount (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) (k : ℕ) : ℕ := by
   classical
   exact if 2 ≤ k then ((intersectionPoints L).filter fun x ↦ k ≤ lineDegree L x).card else 0
+
 /-- Definitional expansion of `richPointCount`. -/
 theorem richPointCount_def (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) (k : ℕ) :
     richPointCount L k =
       ((intersectionPoints L).filter fun x ↦ 2 ≤ k ∧ k ≤ lineDegree L x).card := by
   classical unfold richPointCount; split_ifs with hk <;> simp [hk]
+
 /-- An empty line family has zero `k`-rich points. -/
 @[simp, grind =]
 theorem richPointCount_empty (k : ℕ) :
     richPointCount (∅ : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) k = 0 := by
   simp [richPointCount_def]
+
 /-- A singleton line family `{ℓ}` has zero `k`-rich points. -/
 @[simp, grind =]
 theorem richPointCount_singleton (ℓ : AffineSubspace ℝ (Fin 3 → ℝ)) (k : ℕ) :
     richPointCount ({ℓ} : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) k = 0 := by
   simp [richPointCount_def]
+
 /-- Rich-point count at threshold `0` is `0`. -/
 @[simp, grind =]
 theorem richPointCount_zero (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) :
     richPointCount L 0 = 0 := by
   simp [richPointCount_def]
+
 /-- Rich-point count at threshold `1` is `0`. -/
 @[simp, grind =]
 theorem richPointCount_one (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) :
     richPointCount L 1 = 0 := by
   simp [richPointCount_def]
+
 /-- Number of points in `Fin 3 → ℝ` lying on exactly `k` lines of `L` (`k ≥ 2`). -/
 noncomputable def exactRichPointCount
     (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) (k : ℕ) : ℕ := by
   classical
   exact if 2 ≤ k then ((intersectionPoints L).filter fun x ↦ lineDegree L x = k).card else 0
+
 /-- Definitional expansion of `exactRichPointCount`. -/
 theorem exactRichPointCount_def (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) (k : ℕ) :
     exactRichPointCount L k =
       ((intersectionPoints L).filter fun x ↦ 2 ≤ k ∧ lineDegree L x = k).card := by
   classical unfold exactRichPointCount; split_ifs with hk <;> simp [hk]
+
 /-- An empty line family has zero exact `k`-rich points. -/
 @[simp, grind =]
 theorem exactRichPointCount_empty (k : ℕ) :
     exactRichPointCount (∅ : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) k = 0 := by
   simp [exactRichPointCount_def]
+
 /-- A singleton line family `{ℓ}` has zero exact `k`-rich points. -/
 @[simp, grind =]
 theorem exactRichPointCount_singleton (ℓ : AffineSubspace ℝ (Fin 3 → ℝ)) (k : ℕ) :
     exactRichPointCount ({ℓ} : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) k = 0 := by
   simp [exactRichPointCount_def]
+
 /-- Exact rich-point count at multiplicity `0` is `0`. -/
 @[simp, grind =]
 theorem exactRichPointCount_zero (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) :
     exactRichPointCount L 0 = 0 := by
   simp [exactRichPointCount_def]
+
 /-- Exact rich-point count at multiplicity `1` is `0`. -/
 @[simp, grind =]
 theorem exactRichPointCount_one (L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))) :
     exactRichPointCount L 1 = 0 := by
   simp [exactRichPointCount_def]
+
 /-- Membership characterization for points counted by `richPointCount L k` (`2 ≤ k`). -/
 theorem richPointCount_eq_ncard {L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))}
     (hL : ∀ ℓ ∈ L, Module.finrank ℝ ℓ.direction = 1) {k : ℕ} (hk : 2 ≤ k) :
@@ -871,6 +928,7 @@ theorem richPointCount_eq_ncard {L : Finset (AffineSubspace ℝ (Fin 3 → ℝ))
     ext x; simp only [mem_coe, mem_filter, Set.mem_ofPred_eq, mem_intersectionPoints_iff hL]
     exact ⟨fun ⟨_, _, hkx⟩ ↦ hkx, fun hkx ↦ ⟨hk.trans hkx, hk, hkx⟩⟩
   rw [richPointCount_def, ← hset, Set.ncard_coe_finset]
+
 private lemma card_distanceEnergy_two_eq_filter (P : Finset (EuclideanSpace ℝ (Fin 2))) :
     P.distanceEnergy 2 = (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun q ↦
       q.1.1 ≠ q.1.2 ∧ q.2.1 ≠ q.2.2 ∧ dist q.1.1 q.1.2 = dist q.2.1 q.2.2).card := by
@@ -896,6 +954,7 @@ private lemma card_distanceEnergy_two_eq_filter (P : Finset (EuclideanSpace ℝ 
         mem_product.mpr ⟨(hf 1).1, (hf 1).2.1⟩⟩, (hf 0).2.2, (hf 1).2.2, hd 0 1⟩,
         funext fun i ↦ by fin_cases i <;> rfl⟩
   rw [← himg, Set.ncard_coe_finset, card_image_of_injective _ he_inj]
+
 /-- **Distance-energy reduction to 3D line-incidence richness**:
 `P.distanceEnergy 2 ≤ |P|^3 + ∑_{x ∈ intersectionPoints(L)} d_L(x)(d_L(x) - 1)` where
 `L = elekesSharirLines P`. -/
@@ -979,6 +1038,7 @@ theorem distanceEnergy_le_cube_add_richPoints (P : Finset (EuclideanSpace ℝ (F
             rcases (L.filter fun ℓ ↦ x ∈ ℓ).card with _ | n <;> simp [Nat.mul_succ, Nat.succ_mul]
   exact (card_distanceEnergy_two_eq_filter P).trans_le
     (hQ_part.trans (Nat.add_le_add htrans_le hrot_le))
+
 /-- **Cauchy–Schwarz distinct-distance reduction**: if `2 ≤ |P|`, `0 < C₀`, and
 `E₂(P) ≤ C₀ |P|³ log |P|`, then `1 / (4 C₀) · |P| / log |P| ≤ |P.distinctDistances|`. -/
 theorem card_distinctDistances_ge_of_energy_bound

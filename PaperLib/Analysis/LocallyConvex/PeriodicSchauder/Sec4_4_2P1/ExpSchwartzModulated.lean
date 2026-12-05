@@ -72,6 +72,7 @@ def fiberFourierMode (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥
     (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) : ℂ :=
   compactFourierCoeff (fun g : normOneSubgroup mod ↦
     φ ((g : G) * τ (posRealExpEquiv (Multiplicative.ofAdd u)))) ω
+
 /-- Definitional unfolding of `fiberFourierMode`. -/
 theorem fiberFourierMode_def (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G) (φ : G → ℂ)
     (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) :
@@ -79,9 +80,11 @@ theorem fiberFourierMode_def (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ 
       ∫ g : normOneSubgroup mod,
         φ ((g : G) * τ (posRealExpEquiv (Multiplicative.ofAdd u))) * star (ω g : ℂ)
         ∂(TauCeti.haarProb (normOneSubgroup mod)) := rfl
+
 @[simp] theorem fiberFourierMode_zero (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) :
     fiberFourierMode mod τ (0 : G → ℂ) ω u = 0 := compactFourierCoeff_zero ω
+
 /-- Additivity of `fiberFourierMode` on continuous functions. -/
 theorem fiberFourierMode_add (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     {φ ψ : G → ℂ} (hφ : Continuous φ) (hψ : Continuous ψ)
@@ -90,18 +93,21 @@ theorem fiberFourierMode_add (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ 
       fiberFourierMode mod τ φ ω u + fiberFourierMode mod τ ψ ω u :=
   compactFourierCoeff_add (hφ.comp (continuous_subtype_val.mul continuous_const))
     (hψ.comp (continuous_subtype_val.mul continuous_const)) ω
+
 /-- Negation formula for `fiberFourierMode`. -/
 theorem fiberFourierMode_neg (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (φ : G → ℂ) (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) :
     fiberFourierMode mod τ (-φ) ω u = -fiberFourierMode mod τ φ ω u := by
   rw [fiberFourierMode_def, fiberFourierMode_def]
   simp only [Pi.neg_apply, neg_mul, integral_neg]
+
 /-- Scalar multiplication linearity of `fiberFourierMode`. -/
 theorem fiberFourierMode_smul (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (c : ℂ) (φ : G → ℂ) (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) :
     fiberFourierMode mod τ (fun x ↦ c * φ x) ω u = c * fiberFourierMode mod τ φ ω u :=
   compactFourierCoeff_smul c (fun g : normOneSubgroup mod ↦
     φ ((g : G) * τ (posRealExpEquiv (Multiplicative.ofAdd u)))) ω
+
 /-- Left translation by `h : normOneSubgroup mod` multiplies the `ω`-mode by `ω h`. -/
 theorem fiberFourierMode_mul_normOne (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (φ : G → ℂ) (h : normOneSubgroup mod) (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) :
@@ -133,6 +139,7 @@ theorem fiberFourierMode_mul_normOne (mod : G →ₜ* ℝ≥0ˣ) [IsModulation m
           ∂(TauCeti.haarProb (normOneSubgroup mod)) :=
         MeasureTheory.integral_mul_left_eq_self
           (fun g : normOneSubgroup mod ↦ (ω h : ℂ) * (φ ((g : G) * t) * star (ω g : ℂ))) h
+
 /-- Left translation by any `a : G` multiplies the `ω`-mode by `ω (splittingEquiv a).1` and
 shifts the log-modulus argument by `Real.log (normVal mod a)`. -/
 theorem fiberFourierMode_mul_left (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
@@ -166,6 +173,7 @@ theorem fiberFourierMode_mul_left (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
       fiberFourierMode mod τ (fun x ↦ φ ((h : G) * x)) ω (v + u) :=
     MeasureTheory.integral_congr_ae (Eventually.of_forall fun g ↦ by dsimp only; rw [hshift g])
   rw [heq, fiberFourierMode_mul_normOne]
+
 /-- Fiberwise Fourier mode of a pure tensor `(ω₀, f)` selects `f u` at `ω = ω₀` and
 `0` elsewhere. -/
 theorem fiberFourierMode_pureTensor (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
@@ -213,6 +221,7 @@ def IsExpSchwartzStepOn (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ
     (∀ d N k : ℕ, ∃ C : ℝ, ∀ ω ∈ fgSubgroup S, ∀ u : ℝ,
       (1 + (wordLen S ω : ℝ)) ^ d * Real.exp ((N : ℝ) * |u|) *
         ‖iteratedDeriv k (fiberFourierMode mod τ φ ω) u‖ ≤ C)
+
 /-- Definitional unfolding of `IsExpSchwartzStepOn`. -/
 theorem isExpSchwartzStepOn_def (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (S : Finset (PontryaginDual (normOneSubgroup mod))) (φ : G → ℂ) :
@@ -360,16 +369,21 @@ variable {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod] {τ : ℝ≥0ˣ →ₜ* 
 /-- Coercion of `ExpSchwartzModulatedStep` to `G → ℂ`. -/
 instance instCoeFun : CoeFun (ExpSchwartzModulatedStep mod τ hτ S) (fun _ ↦ G → ℂ) :=
   ⟨ExpSchwartzModulatedStep.toFun⟩
+
 @[simp] theorem coe_mk (f : G → ℂ) (hf : IsExpSchwartzStepOn mod τ S f) :
     ⇑(ExpSchwartzModulatedStep.mk f hf : ExpSchwartzModulatedStep mod τ hτ S) = f := rfl
+
 /-- Pointwise extensionality for `ExpSchwartzModulatedStep`. -/
 theorem ext_of_forall {φ ψ : ExpSchwartzModulatedStep mod τ hτ S} (h : ∀ x : G, φ x = ψ x) :
     φ = ψ := ExpSchwartzModulatedStep.ext (funext h)
+
 /-- Continuity of every element of `ExpSchwartzModulatedStep`. -/
 theorem continuous (φ : ExpSchwartzModulatedStep mod τ hτ S) : Continuous φ := φ.isStep.1
+
 /-- Exponential decay of every element of `ExpSchwartzModulatedStep`. -/
 theorem hasExpDecay (φ : ExpSchwartzModulatedStep mod τ hτ S) : HasExpDecay mod φ :=
   φ.isStep.hasExpDecay hτ
+
 /-- The `ω`-th fiberwise Fourier mode of `φ : ExpSchwartzModulatedStep` as an `ExpSchwartzReal`. -/
 def mode (φ : ExpSchwartzModulatedStep mod τ hτ S)
     (ω : PontryaginDual (normOneSubgroup mod)) : ExpSchwartzReal where
@@ -385,9 +399,11 @@ def mode (φ : ExpSchwartzModulatedStep mod τ hτ S)
       exact ⟨C, fun u ↦ by simpa only [pow_zero, one_mul] using hC ω hω u⟩
     · exact ⟨0, fun u ↦ by
         simp [show fiberFourierMode mod τ φ ω = 0 from funext fun t ↦ φ.isStep.2.1 ω hω t]⟩
+
 @[simp] theorem mode_apply (φ : ExpSchwartzModulatedStep mod τ hτ S)
     (ω : PontryaginDual (normOneSubgroup mod)) (u : ℝ) :
     φ.mode ω u = fiberFourierMode mod τ φ ω u := rfl
+
 /-- Zero element of `ExpSchwartzModulatedStep`. -/
 instance instZero : Zero (ExpSchwartzModulatedStep mod τ hτ S) :=
   ⟨⟨0, continuous_const, fun ω _ u ↦ fiberFourierMode_zero mod τ ω u,
@@ -397,9 +413,12 @@ instance instZero : Zero (ExpSchwartzModulatedStep mod τ hτ S) :=
     fun _ _ _ ↦ ⟨0, fun ω _ u ↦ by
       rw [show fiberFourierMode mod τ (0 : G → ℂ) ω = 0 from funext (fiberFourierMode_zero mod τ ω)]
       simp⟩⟩⟩
+
 /-- Inhabited instance for `ExpSchwartzModulatedStep`. -/
 instance instInhabited : Inhabited (ExpSchwartzModulatedStep mod τ hτ S) := ⟨0⟩
+
 @[simp] theorem coe_zero (x : G) : (0 : ExpSchwartzModulatedStep mod τ hτ S) x = 0 := rfl
+
 /-- Pointwise addition on `ExpSchwartzModulatedStep`. -/
 instance instAdd : Add (ExpSchwartzModulatedStep mod τ hτ S) where
   add φ ψ := ⟨φ.toFun + ψ.toFun, φ.continuous.add ψ.continuous,
@@ -424,8 +443,10 @@ instance instAdd : Add (ExpSchwartzModulatedStep mod τ hτ S) where
         (iteratedDeriv k (fiberFourierMode mod τ ψ ω) u))
         (by positivity : 0 ≤ (1 + (wordLen S ω : ℝ)) ^ d * Real.exp ((N : ℝ) * |u|))
       linarith [hC₁ ω hω u, hC₂ ω hω u]⟩
+
 @[simp] theorem coe_add (φ ψ : ExpSchwartzModulatedStep mod τ hτ S) (x : G) :
     (φ + ψ) x = φ x + ψ x := rfl
+
 /-- Pointwise negation on `ExpSchwartzModulatedStep`. -/
 instance instNeg : Neg (ExpSchwartzModulatedStep mod τ hτ S) where
   neg φ := ⟨-φ.toFun, φ.continuous.neg,
@@ -439,12 +460,16 @@ instance instNeg : Neg (ExpSchwartzModulatedStep mod τ hτ S) where
       rw [show fiberFourierMode mod τ (-φ.toFun) ω = -fiberFourierMode mod τ φ ω from
         funext fun t ↦ fiberFourierMode_neg mod τ φ ω t, iteratedDeriv_neg, norm_neg]
       exact hC ω hω u⟩
+
 @[simp] theorem coe_neg (φ : ExpSchwartzModulatedStep mod τ hτ S) (x : G) : (-φ) x = -φ x := rfl
+
 /-- Pointwise subtraction on `ExpSchwartzModulatedStep`. -/
 instance instSub : Sub (ExpSchwartzModulatedStep mod τ hτ S) where
   sub φ ψ := ⟨φ.toFun - ψ.toFun, by rw [sub_eq_add_neg]; exact (φ + (-ψ)).isStep⟩
+
 @[simp] theorem coe_sub (φ ψ : ExpSchwartzModulatedStep mod τ hτ S) (x : G) :
     (φ - ψ) x = φ x - ψ x := rfl
+
 /-- Pointwise scalar multiplication on `ExpSchwartzModulatedStep`. -/
 instance instSMul {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ] :
     SMul R (ExpSchwartzModulatedStep mod τ hτ S) where
@@ -471,14 +496,17 @@ instance instSMul {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ �
                 ‖iteratedDeriv k (fiberFourierMode mod τ φ ω) u‖) := by ring
           _ ≤ ‖c‖ * max C 0 :=
               mul_le_mul_of_nonneg_left ((hC ω hω u).trans (le_max_left C 0)) (norm_nonneg _)⟩
+
 @[simp] theorem coe_smul {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
     (r : R) (φ : ExpSchwartzModulatedStep mod τ hτ S) (x : G) : (r • φ) x = r • φ x := rfl
+
 /-- Additive commutative group structure on `ExpSchwartzModulatedStep`. -/
 instance instAddCommGroup : AddCommGroup (ExpSchwartzModulatedStep mod τ hτ S) :=
   Function.Injective.addCommGroup
     (fun φ : ExpSchwartzModulatedStep mod τ hτ S ↦ (φ : G → ℂ))
     (fun _ _ h ↦ ExpSchwartzModulatedStep.ext h) rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Module structure on `ExpSchwartzModulatedStep` over any `R` acting compatibly on `ℂ`. -/
 instance instModule {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ] :
     Module R (ExpSchwartzModulatedStep mod τ hτ S) :=
@@ -486,12 +514,14 @@ instance instModule {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ
     { toFun := fun φ : ExpSchwartzModulatedStep mod τ hτ S ↦ (φ : G → ℂ),
       map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ h ↦ ExpSchwartzModulatedStep.ext h) (fun _ _ ↦ rfl)
+
 /-- Scalar tower instance on `ExpSchwartzModulatedStep`. -/
 instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [SMul R₁ R₂]
     [Module R₁ ℂ] [Module R₂ ℂ] [IsScalarTower R₁ ℂ ℂ] [IsScalarTower R₂ ℂ ℂ]
     [IsScalarTower R₁ R₂ ℂ] :
     IsScalarTower R₁ R₂ (ExpSchwartzModulatedStep mod τ hτ S) where
   smul_assoc r₁ r₂ φ := ext_of_forall fun x ↦ smul_assoc r₁ r₂ (φ x)
+
 /-- Boundedness of the weighted derivative family on `fgSubgroup S × ℝ`. -/
 theorem bddAbove_stepWeight (φ : ExpSchwartzModulatedStep mod τ hτ S) (d N k : ℕ) :
     BddAbove (Set.range fun p : fgSubgroup S × ℝ ↦
@@ -546,6 +576,7 @@ def expModStepSeminorm (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
         funext fun t ↦ fiberFourierMode_smul mod τ c φ p.1 t
       rw [hsm, iteratedDeriv_const_smul_field, norm_smul]; ring
     rw [hEq, ← Real.mul_iSup_of_nonneg (norm_nonneg c)]
+
 /-- Evaluation formula for `expModStepSeminorm`. -/
 theorem expModStepSeminorm_apply (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
     (τ : ℝ≥0ˣ →ₜ* G) (hτ : Function.RightInverse τ mod)
@@ -555,6 +586,7 @@ theorem expModStepSeminorm_apply (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
       ⨆ p : fgSubgroup S × ℝ,
         (1 + (wordLen S (p.1 : _) : ℝ)) ^ d * Real.exp ((N : ℝ) * |p.2|) *
           ‖iteratedDeriv k (fiberFourierMode mod τ φ p.1) p.2‖ := rfl
+
 /-- Pointwise bound by `expModStepSeminorm`. -/
 theorem weight_mul_norm_iteratedDeriv_le_expModStepSeminorm {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod]
     {τ : ℝ≥0ˣ →ₜ* G} {hτ : Function.RightInverse τ mod}
@@ -574,22 +606,28 @@ variable {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod] {τ : ℝ≥0ˣ →ₜ* 
 instance instUniformSpace : UniformSpace (ExpSchwartzModulatedStep mod τ hτ S) :=
   (SeminormFamily.moduleFilterBasis (fun i : ℕ × ℕ × ℕ ↦
     expModStepSeminorm mod τ hτ S i.1 i.2.1 i.2.2)).toAddGroupFilterBasis.uniformSpace
+
 /-- `ExpSchwartzModulatedStep` is a uniform additive group. -/
 instance instIsUniformAddGroup : IsUniformAddGroup (ExpSchwartzModulatedStep mod τ hτ S) :=
   (SeminormFamily.moduleFilterBasis (fun i : ℕ × ℕ × ℕ ↦
     expModStepSeminorm mod τ hτ S i.1 i.2.1 i.2.2)).toAddGroupFilterBasis.isUniformAddGroup
+
 /-- `WithSeminorms` characterization of `ExpSchwartzModulatedStep`. -/
 theorem withSeminorms_expModStepSeminorm :
     WithSeminorms (fun i : ℕ × ℕ × ℕ ↦ expModStepSeminorm mod τ hτ S i.1 i.2.1 i.2.2) := ⟨rfl⟩
+
 /-- Complex scalar multiplication is continuous on `ExpSchwartzModulatedStep`. -/
 instance instContinuousSMulComplex : ContinuousSMul ℂ (ExpSchwartzModulatedStep mod τ hτ S) :=
   (withSeminorms_expModStepSeminorm (mod := mod) (τ := τ) (hτ := hτ) (S := S)).continuousSMul
+
 /-- Real scalar multiplication is continuous on `ExpSchwartzModulatedStep`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (ExpSchwartzModulatedStep mod τ hτ S) :=
   IsScalarTower.continuousSMul ℂ
+
 /-- `ExpSchwartzModulatedStep` is locally convex over `ℝ`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (ExpSchwartzModulatedStep mod τ hτ S) :=
   (withSeminorms_expModStepSeminorm (mod := mod) (τ := τ) (hτ := hτ) (S := S)).toLocallyConvexSpace
+
 /-- `ExpSchwartzModulatedStep` is Hausdorff (`T2Space`). -/
 instance instT2Space : T2Space (ExpSchwartzModulatedStep mod τ hτ S) := by
   have : T1Space (ExpSchwartzModulatedStep mod τ hτ S) :=
@@ -689,6 +727,7 @@ def expModStepInclCLM {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod]
               funext fun t ↦ φ.isStep.2.1 ω.1 h1 t
             rw [hz, iteratedDeriv_const_zero, norm_zero, mul_zero]
             exact mul_nonneg (by positivity) (apply_nonneg _ _)⟩ }
+
 @[simp] theorem expModStepInclCLM_apply {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod]
     {τ : ℝ≥0ˣ →ₜ* G} {hτ : Function.RightInverse τ mod}
     {S₁ S₂ : Finset (PontryaginDual (normOneSubgroup mod))} (h : fgSubgroup S₁ ≤ fgSubgroup S₂)
@@ -715,6 +754,7 @@ def expModStepEvalCLM (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
               simpa only [iteratedDeriv_zero] using
                 weight_mul_norm_iteratedDeriv_le_expModStepSeminorm φ (S.card + 2) 0 0 ⟨ω, hω⟩ u) x
           simpa only [Nat.cast_zero, zero_mul, Real.exp_zero, one_mul, mul_comm K] using h⟩ }
+
 @[simp] theorem expModStepEvalCLM_apply (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
     (τ : ℝ≥0ˣ →ₜ* G) (hτ : Function.RightInverse τ mod)
     (S : Finset (PontryaginDual (normOneSubgroup mod))) (x : G)
@@ -1005,15 +1045,18 @@ variable {G : Type*} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
 def IsExpSchwartzModulated (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (φ : G → ℂ) : Prop :=
   ∃ S : Finset (PontryaginDual (normOneSubgroup mod)), IsExpSchwartzStepOn mod τ S φ
+
 /-- Definitional unfolding of `IsExpSchwartzModulated`. -/
 theorem isExpSchwartzModulated_def (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod] (τ : ℝ≥0ˣ →ₜ* G)
     (φ : G → ℂ) :
     IsExpSchwartzModulated mod τ φ =
       (∃ S : Finset (PontryaginDual (normOneSubgroup mod)), IsExpSchwartzStepOn mod τ S φ) := rfl
+
 @[simp] theorem isExpSchwartzModulated_iff {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod]
     {τ : ℝ≥0ˣ →ₜ* G} {φ : G → ℂ} :
     IsExpSchwartzModulated mod τ φ ↔
       ∃ S : Finset (PontryaginDual (normOneSubgroup mod)), IsExpSchwartzStepOn mod τ S φ := Iff.rfl
+
 /-- **Section independence of $S_E(G)$**: `IsExpSchwartzModulated` is independent
 of the choice of continuous homomorphic section `τ : ℝ≥0ˣ →ₜ* G`. -/
 theorem isExpSchwartzModulated_iff_of_section (mod : G →ₜ* ℝ≥0ˣ) [IsModulation mod]
@@ -1042,28 +1085,37 @@ variable {mod : G →ₜ* ℝ≥0ˣ} [IsModulation mod] {τ : ℝ≥0ˣ →ₜ* 
 /-- Coercion of `ExpSchwartzModulated` to `G → ℂ`. -/
 instance instCoeFun : CoeFun (ExpSchwartzModulated mod τ hτ) (fun _ ↦ G → ℂ) :=
   ⟨ExpSchwartzModulated.toFun⟩
+
 @[simp] theorem coe_mk (f : G → ℂ) (hf : IsExpSchwartzModulated mod τ f) :
     ⇑(ExpSchwartzModulated.mk f hf : ExpSchwartzModulated mod τ hτ) = f := rfl
+
 /-- Pointwise extensionality for `ExpSchwartzModulated`. -/
 theorem ext_of_forall {φ ψ : ExpSchwartzModulated mod τ hτ} (h : ∀ x : G, φ x = ψ x) :
     φ = ψ := ExpSchwartzModulated.ext (funext h)
+
 /-- Every element of `ExpSchwartzModulated` is continuous. -/
 theorem continuous (φ : ExpSchwartzModulated mod τ hτ) : Continuous φ :=
   let ⟨_, hS⟩ := φ.isExpSchwartz; hS.1
+
 /-- Every element of `ExpSchwartzModulated` satisfies `HasExpDecay mod`. -/
 theorem hasExpDecay (φ : ExpSchwartzModulated mod τ hτ) : HasExpDecay mod φ :=
   let ⟨_, hS⟩ := φ.isExpSchwartz; hS.hasExpDecay hτ
+
 /-- Every element of `ExpSchwartzModulated` is integrable against `modulatedHaarMeasure`. -/
 theorem integrable (φ : ExpSchwartzModulated mod τ hτ)
     (μ₁ : Measure (normOneSubgroup mod)) [μ₁.IsHaarMeasure] :
     Integrable φ (modulatedHaarMeasure mod τ hτ μ₁) :=
   φ.hasExpDecay.integrable τ hτ μ₁ φ.continuous
+
 /-- Zero element of `ExpSchwartzModulated`. -/
 instance instZero : Zero (ExpSchwartzModulated mod τ hτ) :=
   ⟨⟨0, ∅, (0 : ExpSchwartzModulatedStep mod τ hτ ∅).isStep⟩⟩
+
 /-- Inhabited instance for `ExpSchwartzModulated`. -/
 instance instInhabited : Inhabited (ExpSchwartzModulated mod τ hτ) := ⟨0⟩
+
 @[simp] theorem coe_zero (x : G) : (0 : ExpSchwartzModulated mod τ hτ) x = 0 := rfl
+
 /-- Pointwise addition on `ExpSchwartzModulated`. -/
 instance instAdd : Add (ExpSchwartzModulated mod τ hτ) where
   add φ ψ := ⟨φ.toFun + ψ.toFun, by
@@ -1074,30 +1126,39 @@ instance instAdd : Add (ExpSchwartzModulated mod τ hτ) where
     let ψ' : ExpSchwartzModulatedStep mod τ hτ (S₁ ∪ S₂) :=
       ⟨ψ.toFun, h₂.mono (fgSubgroup_mono Finset.subset_union_right)⟩
     exact ⟨S₁ ∪ S₂, (show (φ' + ψ').toFun = φ.toFun + ψ.toFun from rfl) ▸ (φ' + ψ').isStep⟩⟩
+
 @[simp] theorem coe_add (φ ψ : ExpSchwartzModulated mod τ hτ) (x : G) :
     (φ + ψ) x = φ x + ψ x := rfl
+
 /-- Pointwise negation on `ExpSchwartzModulated`. -/
 instance instNeg : Neg (ExpSchwartzModulated mod τ hτ) where
   neg φ := ⟨-φ.toFun, let ⟨S, hS⟩ := φ.isExpSchwartz
     ⟨S, (-(⟨φ.toFun, hS⟩ : ExpSchwartzModulatedStep mod τ hτ S)).isStep⟩⟩
+
 @[simp] theorem coe_neg (φ : ExpSchwartzModulated mod τ hτ) (x : G) : (-φ) x = -φ x := rfl
+
 /-- Pointwise subtraction on `ExpSchwartzModulated`. -/
 instance instSub : Sub (ExpSchwartzModulated mod τ hτ) where
   sub φ ψ := ⟨φ.toFun - ψ.toFun, by rw [sub_eq_add_neg]; exact (φ + (-ψ)).isExpSchwartz⟩
+
 @[simp] theorem coe_sub (φ ψ : ExpSchwartzModulated mod τ hτ) (x : G) :
     (φ - ψ) x = φ x - ψ x := rfl
+
 /-- Pointwise scalar multiplication on `ExpSchwartzModulated`. -/
 instance instSMul {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ] :
     SMul R (ExpSchwartzModulated mod τ hτ) where
   smul r φ := ⟨fun x ↦ r • φ.toFun x, let ⟨S, hS⟩ := φ.isExpSchwartz
     ⟨S, (r • (⟨φ.toFun, hS⟩ : ExpSchwartzModulatedStep mod τ hτ S)).isStep⟩⟩
+
 @[simp] theorem coe_smul {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
     (r : R) (φ : ExpSchwartzModulated mod τ hτ) (x : G) : (r • φ) x = r • φ x := rfl
+
 /-- Additive commutative group structure on `ExpSchwartzModulated`. -/
 instance instAddCommGroup : AddCommGroup (ExpSchwartzModulated mod τ hτ) :=
   Function.Injective.addCommGroup (fun φ : ExpSchwartzModulated mod τ hτ ↦ (φ : G → ℂ))
     (fun _ _ h ↦ ExpSchwartzModulated.ext h) rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Module structure on `ExpSchwartzModulated` over any `R` acting compatibly on `ℂ`. -/
 instance instModule {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ] :
     Module R (ExpSchwartzModulated mod τ hτ) :=
@@ -1105,55 +1166,67 @@ instance instModule {R : Type*} [Semiring R] [Module R ℂ] [IsScalarTower R ℂ
     { toFun := fun φ : ExpSchwartzModulated mod τ hτ ↦ (φ : G → ℂ),
       map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ h ↦ ExpSchwartzModulated.ext h) (fun _ _ ↦ rfl)
+
 /-- Scalar tower instance on `ExpSchwartzModulated`. -/
 instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [SMul R₁ R₂]
     [Module R₁ ℂ] [Module R₂ ℂ] [IsScalarTower R₁ ℂ ℂ] [IsScalarTower R₂ ℂ ℂ]
     [IsScalarTower R₁ R₂ ℂ] :
     IsScalarTower R₁ R₂ (ExpSchwartzModulated mod τ hτ) where
   smul_assoc r₁ r₂ φ := ext_of_forall fun x ↦ smul_assoc r₁ r₂ (φ x)
+
 /-- Canonical `ℂ`-linear inclusion of step space `S` into `ExpSchwartzModulated`. -/
 def ofStep (S : Finset (PontryaginDual (normOneSubgroup mod))) :
     ExpSchwartzModulatedStep mod τ hτ S →ₗ[ℂ] ExpSchwartzModulated mod τ hτ where
   toFun φ := ⟨φ.toFun, ⟨S, φ.isStep⟩⟩
   map_add' _ _ := rfl
   map_smul' _ _ := ext_of_forall fun _ ↦ rfl
+
 @[simp] theorem ofStep_apply (S : Finset (PontryaginDual (normOneSubgroup mod)))
     (φ : ExpSchwartzModulatedStep mod τ hτ S) (x : G) : ofStep S φ x = φ x := rfl
+
 /-- Final locally convex topology on `ExpSchwartzModulated mod τ hτ`. -/
 instance instTopologicalSpace : TopologicalSpace (ExpSchwartzModulated mod τ hτ) :=
   TauCeti.finalLocallyConvexTopology
     (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ)
+
 /-- `ExpSchwartzModulated` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (ExpSchwartzModulated mod τ hτ) :=
   inferInstanceAs (@IsTopologicalAddGroup (ExpSchwartzModulated mod τ hτ)
     (TauCeti.finalLocallyConvexTopology
       (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ)) _)
+
 /-- Scalar multiplication by `ℝ` is continuous on `ExpSchwartzModulated`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (ExpSchwartzModulated mod τ hτ) :=
   inferInstanceAs (@ContinuousSMul ℝ (ExpSchwartzModulated mod τ hτ) _ _
     (TauCeti.finalLocallyConvexTopology
       (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ)))
+
 /-- Scalar multiplication by `ℂ` is continuous on `ExpSchwartzModulated`. -/
 instance instContinuousSMulComplex : ContinuousSMul ℂ (ExpSchwartzModulated mod τ hτ) :=
   TauCeti.FinalLocallyConvexTopology.continuousSMul
     (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ ofStep S)
+
 /-- `ExpSchwartzModulated` is locally convex over `ℝ`. -/
 instance instLocallyConvexSpaceReal : LocallyConvexSpace ℝ (ExpSchwartzModulated mod τ hτ) :=
   inferInstanceAs (@LocallyConvexSpace ℝ (ExpSchwartzModulated mod τ hτ) _ _ _ _
     (TauCeti.finalLocallyConvexTopology
       (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ)))
+
 /-- `ExpSchwartzModulated` is polynormable over `ℝ`. -/
 instance instPolynormableSpaceReal : PolynormableSpace ℝ (ExpSchwartzModulated mod τ hτ) :=
   TauCeti.FinalLocallyConvexTopology.polynormableSpace
     (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ)
+
 /-- Continuous step inclusion `ofStepCLM S`. -/
 def ofStepCLM (S : Finset (PontryaginDual (normOneSubgroup mod))) :
     ExpSchwartzModulatedStep mod τ hτ S →L[ℂ] ExpSchwartzModulated mod τ hτ where
   __ := ofStep S
   cont := TauCeti.FinalLocallyConvexTopology.continuous
     (fun T : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep T).restrictScalars ℝ) S
+
 @[simp] theorem ofStepCLM_apply (S : Finset (PontryaginDual (normOneSubgroup mod)))
     (φ : ExpSchwartzModulatedStep mod τ hτ S) (x : G) : ofStepCLM S φ x = φ x := rfl
+
 /-- Point evaluation `φ ↦ φ x` as a continuous linear functional on `ExpSchwartzModulated`. -/
 def evalCLM (x : G) : ExpSchwartzModulated mod τ hτ →L[ℂ] ℂ :=
   let f : ExpSchwartzModulated mod τ hτ →ₗ[ℂ] ℂ :=
@@ -1163,8 +1236,10 @@ def evalCLM (x : G) : ExpSchwartzModulated mod τ hτ →L[ℂ] ℂ :=
       (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦ (ofStep S).restrictScalars ℝ) f).mpr
       fun S ↦ (expModStepEvalCLM mod τ hτ S x).continuous.congr fun φ ↦
         expModStepEvalCLM_apply mod τ hτ S x φ }
+
 @[simp] theorem evalCLM_apply (x : G) (φ : ExpSchwartzModulated mod τ hτ) :
     evalCLM x φ = φ x := rfl
+
 /-- `ExpSchwartzModulated` is Hausdorff (`T2Space`). -/
 instance instT2Space : T2Space (ExpSchwartzModulated mod τ hτ) where
   t2 φ ψ hne := by
@@ -1172,6 +1247,7 @@ instance instT2Space : T2Space (ExpSchwartzModulated mod τ hτ) where
     obtain ⟨x, hx⟩ := hex; obtain ⟨U, V, hUo, hVo, hφU, hψV, hdisj⟩ := t2_separation hx
     exact ⟨evalCLM x ⁻¹' U, evalCLM x ⁻¹' V, hUo.preimage (evalCLM x).continuous,
       hVo.preimage (evalCLM x).continuous, hφU, hψV, hdisj.preimage (evalCLM x)⟩
+
 /-- **Topological section independence**: changing the continuous homomorphic
 section from `τ₁` to `τ₂` induces a canonical topological linear isomorphism
 `ExpSchwartzModulated mod τ₁ hτ₁ ≃L[ℂ] ExpSchwartzModulated mod τ₂ hτ₂` equal to the identity on
@@ -1201,6 +1277,7 @@ def changeSectionCLE (τ₁ τ₂ : ℝ≥0ˣ →ₜ* G)
         (fun S : Finset (PontryaginDual (normOneSubgroup mod)) ↦
           (ofStep S).restrictScalars ℝ) g).mpr
         fun S ↦ ((ofStepCLM S).comp (stepChangeSectionCLM τ₂ τ₁ hτ₂ hτ₁ S)).continuous }
+
 @[simp] theorem changeSectionCLE_apply (τ₁ τ₂ : ℝ≥0ˣ →ₜ* G)
     (hτ₁ : Function.RightInverse τ₁ mod) (hτ₂ : Function.RightInverse τ₂ mod)
     (φ : ExpSchwartzModulated mod τ₁ hτ₁) (x : G) :

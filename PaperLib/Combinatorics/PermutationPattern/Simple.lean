@@ -62,27 +62,36 @@ section CanonicalSmallPatterns
 
 /-- The length-4 pattern `1342` (`0 ↦ 0, 1 ↦ 2, 2 ↦ 3, 3 ↦ 1`). -/
 @[expose] def perm1342 : PatternPerm := ofList [1, 3, 4, 2] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `3214` (`0 ↦ 2, 1 ↦ 1, 2 ↦ 0, 3 ↦ 3`). -/
 @[expose] def perm3214 : PatternPerm := ofList [3, 2, 1, 4] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `4231` (`0 ↦ 3, 1 ↦ 1, 2 ↦ 2, 3 ↦ 0`). -/
 @[expose] def perm4231 : PatternPerm := ofList [4, 2, 3, 1] (by decide) (by decide) (by decide)
+
 /-- The simple length-5 pattern `41352` (`0 ↦ 3, 1 ↦ 0, 2 ↦ 2, 3 ↦ 4, 4 ↦ 1`). -/
 @[expose] def perm41352 : PatternPerm := ofList [4, 1, 3, 5, 2] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm1342 : perm1342.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm3214 : perm3214.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm4231 : perm4231.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm41352 : perm41352.size = 5 := rfl
 
 /-- Entry values of the pattern `perm1342`. -/
 theorem val_perm_perm1342 (i : Fin 4) :
     (perm1342.perm i).val = ([0, 2, 3, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm3214`. -/
 theorem val_perm_perm3214 (i : Fin 4) :
     (perm3214.perm i).val = ([2, 1, 0, 3] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm4231`. -/
 theorem val_perm_perm4231 (i : Fin 4) :
     (perm4231.perm i).val = ([3, 1, 2, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm41352`. -/
 theorem val_perm_perm41352 (i : Fin 5) :
     (perm41352.perm i).val = ([3, 0, 2, 4, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
@@ -517,6 +526,7 @@ def IsInterval (π : PatternPerm) (a b : Fin π.size) : Prop := π.perm.IsInterv
 /-- Definitional unfolding of `PatternPerm.IsInterval` to `Equiv.Perm.IsInterval`. -/
 theorem isInterval_def (π : PatternPerm) (a b : Fin π.size) :
     π.IsInterval a b ↔ π.perm.IsInterval a b := by rfl
+
 /-- Equivalence between `PatternPerm.IsInterval` and `Equiv.Perm.IsInterval`. -/
 theorem isInterval_iff_perm (π : PatternPerm) (a b : Fin π.size) :
     π.IsInterval a b ↔ π.perm.IsInterval a b := by rfl
@@ -531,9 +541,11 @@ theorem isInterval_iff (π : PatternPerm) (a b : Fin π.size) :
 instance instDecidableIsInterval (π : PatternPerm) (a b : Fin π.size) :
     Decidable (π.IsInterval a b) :=
   decidable_of_iff (π.perm.IsInterval a b) (isInterval_iff_perm π a b).symm
+
 /-- Every interval `(a, b)` of `π` satisfies `a ≤ b`. -/
 theorem IsInterval.le {π : PatternPerm} {a b : Fin π.size} (h : π.IsInterval a b) : a ≤ b :=
   Equiv.Perm.IsInterval.le h
+
 /-- Every singleton `(a, a)` is a trivial interval of `π`. -/
 @[simp, grind .] theorem isInterval_refl (π : PatternPerm) (a : Fin π.size) : π.IsInterval a a :=
   Equiv.Perm.isInterval_refl π.perm a
@@ -552,6 +564,7 @@ theorem IsInterval.le {π : PatternPerm} {a b : Fin π.size} (h : π.IsInterval 
 theorem card_image_Icc_of_isInterval {π : PatternPerm} {a b : Fin π.size} (h : π.IsInterval a b) :
     ((Finset.Icc a b).image π.perm).card = b.val + 1 - a.val :=
   Equiv.Perm.card_image_Icc_of_isInterval h
+
 /-- Max-minus-min characterization of `PatternPerm.IsInterval`. -/
 theorem isInterval_iff_max'_sub_min' (π : PatternPerm) {a b : Fin π.size} (hab : a ≤ b) :
     π.IsInterval a b ↔
@@ -560,25 +573,30 @@ theorem isInterval_iff_max'_sub_min' (π : PatternPerm) {a b : Fin π.size} (hab
         ⟨π.perm a, Finset.mem_image_of_mem π.perm (Finset.left_mem_Icc.mpr hab)⟩
       (S.max' hS).val - (S.min' hS).val = b.val - a.val :=
   Equiv.Perm.isInterval_iff_max'_sub_min' π.perm hab
+
 /-- Value-span equivalence for `PatternPerm.IsInterval` over `ℕ`. -/
 theorem isInterval_iff_exists_nat_span (π : PatternPerm) (a b : Fin π.size) :
     π.IsInterval a b ↔
       a ≤ b ∧ ∃ c : ℕ, ∀ i : Fin π.size,
         a ≤ i ∧ i ≤ b ↔ c ≤ (π.perm i).val ∧ (π.perm i).val ≤ c + (b.val - a.val) :=
   Equiv.Perm.isInterval_iff_exists_nat_span π.perm a b
+
 /-- The intersection of two overlapping intervals of `π` is an interval of `π`. -/
 theorem IsInterval.inter {π : PatternPerm} {a₁ b₁ a₂ b₂ : Fin π.size}
     (h₁ : π.IsInterval a₁ b₁) (h₂ : π.IsInterval a₂ b₂) (hov : max a₁ a₂ ≤ min b₁ b₂) :
     π.IsInterval (max a₁ a₂) (min b₁ b₂) := Equiv.Perm.IsInterval.inter h₁ h₂ hov
+
 /-- The union of two overlapping intervals of `π` is an interval of `π`. -/
 theorem IsInterval.union {π : PatternPerm} {a₁ b₁ a₂ b₂ : Fin π.size}
     (h₁ : π.IsInterval a₁ b₁) (h₂ : π.IsInterval a₂ b₂) (hov : max a₁ a₂ ≤ min b₁ b₂) :
     π.IsInterval (min a₁ a₂) (max b₁ b₂) := Equiv.Perm.IsInterval.union h₁ h₂ hov
+
 /-- Left set difference `(a₁, a₂ - 1)` of properly overlapping intervals `a₁ < a₂ ≤ b₁ < b₂`. -/
 theorem IsInterval.sdiff_left {π : PatternPerm} {a₁ b₁ a₂ b₂ : Fin π.size}
     (h₁ : π.IsInterval a₁ b₁) (h₂ : π.IsInterval a₂ b₂)
     (ha : a₁ < a₂) (hab : a₂ ≤ b₁) (hb : b₁ < b₂) :
     π.IsInterval a₁ ⟨a₂.val - 1, by omega⟩ := Equiv.Perm.IsInterval.sdiff_left h₁ h₂ ha hab hb
+
 /-- Right set difference `(b₁ + 1, b₂)` of properly overlapping intervals `a₁ < a₂ ≤ b₁ < b₂`. -/
 theorem IsInterval.sdiff_right {π : PatternPerm} {a₁ b₁ a₂ b₂ : Fin π.size}
     (h₁ : π.IsInterval a₁ b₁) (h₂ : π.IsInterval a₂ b₂)
@@ -592,6 +610,7 @@ def IsSimplePerm (π : PatternPerm) : Prop := π.perm.IsSimplePerm
 
 /-- Definitional unfolding of `PatternPerm.IsSimplePerm`. -/
 theorem isSimplePerm_def (π : PatternPerm) : π.IsSimplePerm ↔ π.perm.IsSimplePerm := by rfl
+
 /-- Equivalence between `PatternPerm.IsSimplePerm` and `Equiv.Perm.IsSimplePerm`. -/
 theorem isSimplePerm_iff_perm (π : PatternPerm) : π.IsSimplePerm ↔ π.perm.IsSimplePerm := by rfl
 
@@ -607,13 +626,16 @@ instance instDecidableIsSimplePerm (π : PatternPerm) : Decidable π.IsSimplePer
 /-- Reversal preserves simplicity of permutations. -/
 @[simp, grind =] theorem isSimplePerm_reverse (π : PatternPerm) :
     π.reverse.IsSimplePerm ↔ π.IsSimplePerm := Equiv.Perm.isSimplePerm_revPerm_trans π.perm
+
 /-- Complement preserves simplicity of permutations. -/
 @[simp, grind =] theorem isSimplePerm_complement (π : PatternPerm) :
     π.complement.IsSimplePerm ↔ π.IsSimplePerm := Equiv.Perm.isSimplePerm_trans_revPerm π.perm
+
 /-- Reverse-complement preserves simplicity of permutations. -/
 @[simp, grind =] theorem isSimplePerm_revComplement (π : PatternPerm) :
     π.revComplement.IsSimplePerm ↔ π.IsSimplePerm := by
   rw [revComplement_def, isSimplePerm_complement, isSimplePerm_reverse]
+
 /-- Inversion preserves simplicity of permutations. -/
 @[simp, grind =] theorem isSimplePerm_inv (π : PatternPerm) :
     π.inv.IsSimplePerm ↔ π.IsSimplePerm := Equiv.Perm.isSimplePerm_symm π.perm
@@ -629,9 +651,11 @@ theorem isSimplePerm_of_size_le_two {π : PatternPerm} (h : π.size ≤ 2) : π.
 /-- The permutation `1` of size `1` is simple. -/
 @[simp, grind .] theorem isSimplePerm_perm1 : perm1.IsSimplePerm :=
   isSimplePerm_of_size_le_two (by decide)
+
 /-- The permutation `12` of size `2` is simple. -/
 @[simp, grind .] theorem isSimplePerm_perm12 : perm12.IsSimplePerm :=
   isSimplePerm_of_size_le_two (by decide)
+
 /-- The permutation `21` of size `2` is simple. -/
 @[simp, grind .] theorem isSimplePerm_perm21 : perm21.IsSimplePerm :=
   isSimplePerm_of_size_le_two (by decide)
@@ -643,8 +667,10 @@ theorem not_isSimplePerm_of_size_eq_three {π : PatternPerm} (h : π.size = 3) :
 
 /-- `2413` is simple. -/
 @[simp, grind .] theorem isSimplePerm_perm2413 : perm2413.IsSimplePerm := by decide
+
 /-- `3142` is simple. -/
 @[simp, grind .] theorem isSimplePerm_perm3142 : perm3142.IsSimplePerm := by decide
+
 /-- `41352` is simple. -/
 @[simp, grind .] theorem isSimplePerm_perm41352 : perm41352.IsSimplePerm := by decide
 
@@ -773,10 +799,13 @@ theorem IsSimplePerm.isSkewIrreducible {π : PatternPerm} (h : π.IsSimplePerm)
 
 /-- The decreasing permutation `21` is sum irreducible. -/
 @[simp, grind .] theorem isSumIrreducible_perm21 : perm21.IsSumIrreducible := by decide
+
 /-- The increasing permutation `12` is skew irreducible. -/
 @[simp, grind .] theorem isSkewIrreducible_perm12 : perm12.IsSkewIrreducible := by decide
+
 /-- The increasing permutation `12` is sum reducible (`1 ⊕ 1`). -/
 @[simp, grind .] theorem isSumReducible_perm12 : perm12.IsSumReducible := by decide
+
 /-- The decreasing permutation `21` is skew reducible (`1 ⊖ 1`). -/
 @[simp, grind .] theorem isSkewReducible_perm21 : perm21.IsSkewReducible := by decide
 

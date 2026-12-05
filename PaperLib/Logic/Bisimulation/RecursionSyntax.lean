@@ -96,11 +96,15 @@ theorem size_def (e : RecExpr A) :
   cases e <;> rfl
 
 @[simp, grind =] theorem size_nil : (RecExpr.nil : RecExpr A).size = 1 := rfl
+
 @[simp, grind =] theorem size_var (k : Nat) : (RecExpr.var k : RecExpr A).size = 1 := rfl
+
 @[simp, grind =] theorem size_pre (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).size = e.size + 1 := rfl
+
 @[simp, grind =] theorem size_sum (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).size = e₁.size + e₂.size + 1 := rfl
+
 @[simp, grind =] theorem size_mu (e : RecExpr A) :
     (RecExpr.mu e).size = e.size + 1 := rfl
 
@@ -126,12 +130,16 @@ theorem headHeight_def (e : RecExpr A) :
   cases e <;> rfl
 
 @[simp, grind =] theorem headHeight_nil : (RecExpr.nil : RecExpr A).headHeight = 0 := rfl
+
 @[simp, grind =] theorem headHeight_var (k : Nat) :
     (RecExpr.var k : RecExpr A).headHeight = 0 := rfl
+
 @[simp, grind =] theorem headHeight_pre (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).headHeight = 0 := rfl
+
 @[simp, grind =] theorem headHeight_sum (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).headHeight = max e₁.headHeight e₂.headHeight := rfl
+
 @[simp, grind =] theorem headHeight_mu (e : RecExpr A) :
     (RecExpr.mu e).headHeight = 1 + e.headHeight := rfl
 
@@ -149,6 +157,7 @@ theorem liftRen_def (ρ : Nat → Nat) (k : Nat) :
   cases k <;> rfl
 
 @[simp, grind =] theorem liftRen_zero (ρ : Nat → Nat) : liftRen ρ 0 = 0 := rfl
+
 @[simp, grind =] theorem liftRen_succ (ρ : Nat → Nat) (k : Nat) :
     liftRen ρ (k + 1) = ρ k + 1 := rfl
 
@@ -181,12 +190,16 @@ theorem rename_def (ρ : Nat → Nat) (e : RecExpr A) :
 
 @[simp, grind =] theorem rename_nil (ρ : Nat → Nat) : (RecExpr.nil : RecExpr A).rename ρ = .nil :=
   rfl
+
 @[simp, grind =] theorem rename_var (ρ : Nat → Nat) (k : Nat) :
     (RecExpr.var k : RecExpr A).rename ρ = .var (ρ k) := rfl
+
 @[simp, grind =] theorem rename_pre (ρ : Nat → Nat) (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).rename ρ = .pre a (e.rename ρ) := rfl
+
 @[simp, grind =] theorem rename_sum (ρ : Nat → Nat) (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).rename ρ = .sum (e₁.rename ρ) (e₂.rename ρ) := rfl
+
 @[simp, grind =] theorem rename_mu (ρ : Nat → Nat) (e : RecExpr A) :
     (RecExpr.mu e).rename ρ = .mu (e.rename (liftRen ρ)) := rfl
 
@@ -226,6 +239,7 @@ theorem liftSubst_def {A : Type u} (σ : Nat → RecExpr A) (k : Nat) :
 
 @[simp, grind =] theorem liftSubst_zero {A : Type u} (σ : Nat → RecExpr A) :
     liftSubst σ 0 = .var 0 := rfl
+
 @[simp, grind =] theorem liftSubst_succ {A : Type u} (σ : Nat → RecExpr A) (k : Nat) :
     liftSubst σ (k + 1) = (σ k).rename Nat.succ := rfl
 
@@ -256,12 +270,16 @@ theorem subst_def (σ : Nat → RecExpr A) (e : RecExpr A) :
 
 @[simp, grind =] theorem subst_nil (σ : Nat → RecExpr A) :
     (RecExpr.nil : RecExpr A).subst σ = .nil := rfl
+
 @[simp, grind =] theorem subst_var_apply (σ : Nat → RecExpr A) (k : Nat) :
     (RecExpr.var k).subst σ = σ k := rfl
+
 @[simp, grind =] theorem subst_pre (σ : Nat → RecExpr A) (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).subst σ = .pre a (e.subst σ) := rfl
+
 @[simp, grind =] theorem subst_sum (σ : Nat → RecExpr A) (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).subst σ = .sum (e₁.subst σ) (e₂.subst σ) := rfl
+
 @[simp, grind =] theorem subst_mu (σ : Nat → RecExpr A) (e : RecExpr A) :
     (RecExpr.mu e).subst σ = .mu (e.subst (liftSubst σ)) := rfl
 
@@ -328,11 +346,15 @@ theorem subst0_def (e g : RecExpr A) :
 
 @[simp, grind =] theorem subst0_nil (g : RecExpr A) :
     (RecExpr.nil : RecExpr A).subst0 g = .nil := rfl
+
 @[simp, grind =] theorem subst0_var_zero (g : RecExpr A) : (RecExpr.var 0).subst0 g = g := rfl
+
 @[simp, grind =] theorem subst0_var_succ (g : RecExpr A) (k : Nat) :
     (RecExpr.var (k + 1) : RecExpr A).subst0 g = .var k := rfl
+
 @[simp, grind =] theorem subst0_pre (g : RecExpr A) (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).subst0 g = .pre a (e.subst0 g) := rfl
+
 @[simp, grind =] theorem subst0_sum (g : RecExpr A) (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).subst0 g = .sum (e₁.subst0 g) (e₂.subst0 g) := rfl
 
@@ -373,12 +395,16 @@ theorem isClosedAt_def (n : Nat) (e : RecExpr A) :
 
 @[simp] theorem isClosedAt_nil (n : Nat) : (RecExpr.nil : RecExpr A).IsClosedAt n :=
   trivial
+
 @[simp, grind =] theorem isClosedAt_var (n k : Nat) :
     (RecExpr.var k : RecExpr A).IsClosedAt n ↔ k < n := Iff.rfl
+
 @[simp, grind =] theorem isClosedAt_pre (n : Nat) (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).IsClosedAt n ↔ e.IsClosedAt n := Iff.rfl
+
 @[grind =] theorem isClosedAt_sum (n : Nat) (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).IsClosedAt n ↔ e₁.IsClosedAt n ∧ e₂.IsClosedAt n := Iff.rfl
+
 @[simp, grind =] theorem isClosedAt_mu (n : Nat) (e : RecExpr A) :
     (RecExpr.mu e).IsClosedAt n ↔ e.IsClosedAt (n + 1) := Iff.rfl
 
@@ -401,12 +427,16 @@ instance instDecidableIsClosed (e : RecExpr A) : Decidable e.IsClosed :=
   instDecidableIsClosedAt 0 e
 
 @[simp] theorem isClosed_nil : (RecExpr.nil : RecExpr A).IsClosed := trivial
+
 @[simp] theorem not_isClosed_var (k : Nat) : ¬ (RecExpr.var k : RecExpr A).IsClosed := by
   simp [IsClosed]
+
 @[simp] theorem isClosed_pre_iff (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).IsClosed ↔ e.IsClosed := Iff.rfl
+
 theorem isClosed_sum_iff (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).IsClosed ↔ e₁.IsClosed ∧ e₂.IsClosed := Iff.rfl
+
 @[simp] theorem isClosed_mu_iff (e : RecExpr A) :
     (RecExpr.mu e).IsClosed ↔ e.IsClosedAt 1 := Iff.rfl
 
@@ -502,12 +532,16 @@ theorem isGuardedAt_def (k : Nat) (e : RecExpr A) :
 
 @[simp] theorem isGuardedAt_nil (k : Nat) : (RecExpr.nil : RecExpr A).IsGuardedAt k :=
   trivial
+
 @[simp, grind =] theorem isGuardedAt_var (k j : Nat) :
     (RecExpr.var j : RecExpr A).IsGuardedAt k ↔ j ≠ k := Iff.rfl
+
 @[simp] theorem isGuardedAt_pre (k : Nat) (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).IsGuardedAt k := trivial
+
 @[grind =] theorem isGuardedAt_sum (k : Nat) (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).IsGuardedAt k ↔ e₁.IsGuardedAt k ∧ e₂.IsGuardedAt k := Iff.rfl
+
 @[simp, grind =] theorem isGuardedAt_mu (k : Nat) (e : RecExpr A) :
     (RecExpr.mu e).IsGuardedAt k ↔ e.IsGuardedAt (k + 1) := Iff.rfl
 
@@ -537,11 +571,15 @@ theorem isGuarded_def (e : RecExpr A) :
   cases e <;> rfl
 
 @[simp] theorem isGuarded_nil : (RecExpr.nil : RecExpr A).IsGuarded := trivial
+
 @[simp] theorem isGuarded_var (k : Nat) : (RecExpr.var k : RecExpr A).IsGuarded := trivial
+
 @[simp, grind =] theorem isGuarded_pre (a : A) (e : RecExpr A) :
     (RecExpr.pre a e).IsGuarded ↔ e.IsGuarded := Iff.rfl
+
 @[grind =] theorem isGuarded_sum (e₁ e₂ : RecExpr A) :
     (RecExpr.sum e₁ e₂).IsGuarded ↔ e₁.IsGuarded ∧ e₂.IsGuarded := Iff.rfl
+
 @[grind =] theorem isGuarded_mu (e : RecExpr A) :
     (RecExpr.mu e).IsGuarded ↔ e.IsGuardedAt 0 ∧ e.IsGuarded := Iff.rfl
 

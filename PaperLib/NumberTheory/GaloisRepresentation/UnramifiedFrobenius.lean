@@ -370,11 +370,13 @@ section AbsoluteGaloisBridge
   invFun ρ := ρ.comp Field.absoluteGaloisGroup.toAlgEquiv.toMonoidHom
   left_inv ρ := by ext σ : 1; simp
   right_inv ρ := by ext σ : 1; simp
+
 /-- Evaluation of `ofAbsoluteGaloisGroupEquiv`. -/
 @[simp, grind =] theorem ofAbsoluteGaloisGroupEquiv_apply {K n A : Type*} [Field K] [DecidableEq n]
     [Fintype n] [CommRing A] (ρ : Field.absoluteGaloisGroup K →* GL n A)
     (σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K) :
     ofAbsoluteGaloisGroupEquiv ρ σ = ρ (Field.absoluteGaloisGroup.toAlgEquiv.symm σ) := rfl
+
 /-- Inverse evaluation of `ofAbsoluteGaloisGroupEquiv`. -/
 @[simp, grind =] theorem ofAbsoluteGaloisGroupEquiv_symm_apply {K n A : Type*} [Field K]
     [DecidableEq n] [Fintype n] [CommRing A]
@@ -391,11 +393,13 @@ is *unramified at $\ell$* if inertia at every prime $Q$ of $\mathcal{O}_{\overli
 above $(\ell)\mathbb{Z}$ lies in $\ker(\rho)$. -/
 @[expose] def IsUnramifiedAtRatPrime (ρ : G_ℚ →* GL (Fin 2) A) (ℓ : ℕ) : Prop :=
   ∀ (Q : Ideal 𝓞_ℚ̄) [Q.IsPrime] [Q.LiesOver (Ideal.span {(ℓ : ℤ)})], Q.inertia G_ℚ ≤ ρ.ker
+
 /-- Definitional unfolding of `IsUnramifiedAtRatPrime`. -/
 theorem isUnramifiedAtRatPrime_def (ρ : G_ℚ →* GL (Fin 2) A) (ℓ : ℕ) :
     IsUnramifiedAtRatPrime ρ ℓ =
       ∀ (Q : Ideal 𝓞_ℚ̄) [Q.IsPrime] [Q.LiesOver (Ideal.span {(ℓ : ℤ)})], Q.inertia G_ℚ ≤ ρ.ker :=
   rfl
+
 /-- Equivalence characterization of `IsUnramifiedAtRatPrime`. -/
 @[grind =] theorem isUnramifiedAtRatPrime_iff {ρ : G_ℚ →* GL (Fin 2) A} {ℓ : ℕ} :
     IsUnramifiedAtRatPrime ρ ℓ ↔
@@ -442,9 +446,11 @@ theorem IsUnramifiedAtRatPrime.map {ρ : G_ℚ →* GL (Fin 2) A} {ℓ : ℕ}
 is *unramified outside $M \in \mathbb{N}$* if it is unramified at every prime $\ell \nmid M$. -/
 @[expose] def IsUnramifiedOutsideNat (ρ : G_ℚ →* GL (Fin 2) A) (M : ℕ) : Prop :=
   ∀ ℓ : ℕ, ℓ.Prime → ¬ ℓ ∣ M → IsUnramifiedAtRatPrime ρ ℓ
+
 /-- Definitional unfolding of `IsUnramifiedOutsideNat`. -/
 theorem isUnramifiedOutsideNat_def (ρ : G_ℚ →* GL (Fin 2) A) (M : ℕ) :
     IsUnramifiedOutsideNat ρ M = ∀ ℓ : ℕ, ℓ.Prime → ¬ ℓ ∣ M → IsUnramifiedAtRatPrime ρ ℓ := rfl
+
 /-- Equivalence characterization of `IsUnramifiedOutsideNat`. -/
 @[grind =] theorem isUnramifiedOutsideNat_iff {ρ : G_ℚ →* GL (Fin 2) A} {M : ℕ} :
     IsUnramifiedOutsideNat ρ M ↔ ∀ ℓ : ℕ, ℓ.Prime → ¬ ℓ ∣ M → IsUnramifiedAtRatPrime ρ ℓ :=
@@ -467,11 +473,13 @@ theorem IsUnramifiedOutsideNat.finite_not_isUnramifiedAtRatPrime {ρ : G_ℚ →
 @[simp] theorem isUnramifiedOutsideNat_conjRep_iff (u : GL (Fin 2) A) (ρ : G_ℚ →* GL (Fin 2) A)
     (M : ℕ) : IsUnramifiedOutsideNat (conjRep u ρ) M ↔ IsUnramifiedOutsideNat ρ M := by
   simp only [isUnramifiedOutsideNat_iff, isUnramifiedAtRatPrime_conjRep_iff]
+
 /-- Matrix conjugation preserves `IsUnramifiedOutsideNat`. -/
 theorem IsUnramifiedOutsideNat.conjRep {ρ : G_ℚ →* GL (Fin 2) A} {M : ℕ}
     (hur : IsUnramifiedOutsideNat ρ M) (u : GL (Fin 2) A) :
     IsUnramifiedOutsideNat (Matrix.GeneralLinearGroup.conjRep u ρ) M :=
   (isUnramifiedOutsideNat_conjRep_iff u ρ M).mpr hur
+
 /-- Scalar extension along $\varphi : A \to B$ preserves `IsUnramifiedOutsideNat`. -/
 theorem IsUnramifiedOutsideNat.map {ρ : G_ℚ →* GL (Fin 2) A} {M : ℕ}
     (hur : IsUnramifiedOutsideNat ρ M) (φ : A →+* B) :
@@ -575,6 +583,7 @@ in $A$. -/
 @[expose] noncomputable def frobDiscr (ρ : G_ℚ →* GL (Fin 2) A) {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hur : IsUnramifiedAtRatPrime ρ ℓ) : A :=
   2 * frobSqTrace ρ hℓ hur - frobTrace ρ hℓ hur ^ 2
+
 /-- Definitional expansion of `frobDiscr`. -/
 theorem frobDiscr_def (ρ : G_ℚ →* GL (Fin 2) A) {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hur : IsUnramifiedAtRatPrime ρ ℓ) :
@@ -959,6 +968,7 @@ section TrivialWitness
 \mathrm{GL}_2(A)$ is unramified at every $\ell \in \mathbb{N}$. -/
 theorem isUnramifiedAtRatPrime_one {A : Type*} [CommRing A] (ℓ : ℕ) :
     IsUnramifiedAtRatPrime (1 : G_ℚ →* GL (Fin 2) A) ℓ := fun _ _ _ _ _ ↦ MonoidHom.mem_ker.mpr rfl
+
 /-- The trivial representation is unramified outside every modulus $M \in \mathbb{N}$. -/
 theorem isUnramifiedOutsideNat_one {A : Type*} [CommRing A] (M : ℕ) :
     IsUnramifiedOutsideNat (1 : G_ℚ →* GL (Fin 2) A) M := fun ℓ _ _ ↦ isUnramifiedAtRatPrime_one ℓ

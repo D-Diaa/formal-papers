@@ -36,23 +36,28 @@ section PositivePowers
 defined recursively by $x^1 = x$ and $x^{k + 1} = x^k \cdot x$. -/
 def ppow {S : Type*} [Semigroup S] (x : S) (n : ℕ+) : S :=
   Nat.rec x (fun _ acc ↦ acc * x) ((n : ℕ) - 1)
+
 /-- Definitional unfolding of `Semigroup.ppow`. -/
 lemma ppow_def {S : Type*} [Semigroup S] (x : S) (n : ℕ+) :
     ppow x n = Nat.rec x (fun _ acc ↦ acc * x) ((n : ℕ) - 1) := rfl
+
 /-- Base case $x^1 = x$ for positive semigroup powers. -/
 @[simp, grind =] theorem ppow_one {S : Type*} [Semigroup S] (x : S) : ppow x 1 = x := rfl
+
 /-- Successor law $x^{k + 1} = x^k \cdot x$ for positive semigroup powers. -/
 @[simp, grind =] theorem ppow_succ {S : Type*} [Semigroup S] (x : S) (k : ℕ+) :
     ppow x (k + 1) = ppow x k * x := by
   have hk := k.pos
   have h : ((k + 1 : ℕ+) : ℕ) - 1 = ((k : ℕ) - 1) + 1 := by rw [PNat.add_coe, PNat.one_coe]; omega
   rw [ppow_def, ppow_def, h]
+
 /-- Addition law $x^{m + n} = x^m \cdot x^n$ for positive semigroup powers. -/
 theorem ppow_add {S : Type*} [Semigroup S] (x : S) (m n : ℕ+) :
     ppow x (m + n) = ppow x m * ppow x n := by
   induction n using PNat.recOn with
   | one => exact ppow_succ x m
   | succ k ih => rw [← add_assoc, ppow_succ, ih, ppow_succ, mul_assoc]
+
 /-- Multiplication law $x^{m n} = (x^m)^n$ for positive semigroup powers. -/
 theorem ppow_mul {S : Type*} [Semigroup S] (x : S) (m n : ℕ+) :
     ppow x (m * n) = ppow (ppow x m) n := by
@@ -62,27 +67,32 @@ theorem ppow_mul {S : Type*} [Semigroup S] (x : S) (m n : ℕ+) :
     have hmul : m * (k + 1) = m * k + m := PNat.eq (by
       simp only [PNat.mul_coe, PNat.add_coe, PNat.one_coe, Nat.mul_add, Nat.mul_one])
     rw [hmul, ppow_add, ih, ppow_succ]
+
 /-- Positive powers of a single semigroup element commute: $x^m x^n = x^n x^m$. -/
 theorem ppow_comm {S : Type*} [Semigroup S] (x : S) (m n : ℕ+) :
     ppow x m * ppow x n = ppow x n * ppow x m := by rw [← ppow_add, add_comm, ppow_add]
+
 /-- Positive powers of an idempotent element equal the element itself. -/
 theorem IsIdempotentElem.ppow_eq {S : Type*} [Semigroup S] {e : S} (he : IsIdempotentElem e)
     (n : ℕ+) : ppow e n = e := by
   induction n using PNat.recOn with
   | one => rfl
   | succ k ih => rw [ppow_succ, ih, he.eq]
+
 /-- On any monoid $M$, `Semigroup.ppow` agrees with monoid exponentiation. -/
 @[simp, grind =] theorem ppow_eq_pow {M : Type*} [Monoid M] (x : M) (n : ℕ+) :
     ppow x n = x ^ (n : ℕ) := by
   induction n using PNat.recOn with
   | one => exact (pow_one x).symm
   | succ k ih => rw [ppow_succ, ih, PNat.add_coe, PNat.one_coe, pow_succ]
+
 /-- Multiplicative homomorphisms preserve `Semigroup.ppow`. -/
 theorem map_ppow {S T : Type*} [Semigroup S] [Semigroup T] (f : S →ₙ* T) (x : S) (n : ℕ+) :
     f (ppow x n) = ppow (f x) n := by
   induction n using PNat.recOn with
   | one => rfl
   | succ k ih => rw [ppow_succ, ppow_succ, map_mul, ih]
+
 /-- Coercion from a subsemigroup commutes with `Semigroup.ppow`. -/
 @[simp] theorem coe_ppow {S : Type*} [Semigroup S] (U : Subsemigroup S) (x : U) (n : ℕ+) :
     ((ppow x n : U) : S) = ppow (x : S) n := map_ppow ⟨Subtype.val, fun _ _ ↦ rfl⟩ x n
@@ -103,12 +113,15 @@ theorem mem_closure_singleton_iff_exists_ppow {S : Type*} [Semigroup S] {x y : S
 
 /-- A semigroup $S$ is *monogenic* if it is generated as a subsemigroup by a single element. -/
 def IsMonogenic (S : Type*) [Semigroup S] : Prop := ∃ x : S, Subsemigroup.closure ({x} : Set S) = ⊤
+
 /-- Definitional unfolding of `Semigroup.IsMonogenic`. -/
 lemma isMonogenic_def (S : Type*) [Semigroup S] :
     IsMonogenic S = (∃ x : S, Subsemigroup.closure ({x} : Set S) = ⊤) := rfl
+
 /-- Characterization of `Semigroup.IsMonogenic`. -/
 @[simp, grind =] theorem isMonogenic_iff {S : Type*} [Semigroup S] :
     IsMonogenic S ↔ ∃ x : S, Subsemigroup.closure ({x} : Set S) = ⊤ := Iff.rfl
+
 /-- Every monogenic semigroup is commutative. -/
 theorem IsMonogenic.mul_comm {S : Type*} [Semigroup S] (hS : IsMonogenic S) (a b : S) :
     a * b = b * a := by
@@ -116,6 +129,7 @@ theorem IsMonogenic.mul_comm {S : Type*} [Semigroup S] (hS : IsMonogenic S) (a b
   obtain ⟨m, rfl⟩ := mem_closure_singleton_iff_exists_ppow.mp (hx.symm ▸ Subsemigroup.mem_top a)
   obtain ⟨n, rfl⟩ := mem_closure_singleton_iff_exists_ppow.mp (hx.symm ▸ Subsemigroup.mem_top b)
   exact ppow_comm x m n
+
 private lemma ppow_add_eq_of_le {S : Type*} [Semigroup S] {x : S} {m r : ℕ+}
     (h : ppow x m = ppow x (m + r)) {k : ℕ+} (hk : m ≤ k) : ppow x (k + r) = ppow x k := by
   rcases eq_or_lt_of_le hk with rfl | hlt
@@ -154,11 +168,13 @@ noncomputable def closureSingletonMulEquivPNat {S : Type*} [Semigroup S] {x : S}
      by rintro ⟨y, hy⟩
         obtain ⟨n, hn⟩ := mem_closure_singleton_iff_exists_ppow.mp hy
         exact ⟨Multiplicative.ofAdd n, Subtype.ext hn⟩⟩
+
 /-- Forward evaluation of `Semigroup.closureSingletonMulEquivPNat`. -/
 @[simp] theorem coe_closureSingletonMulEquivPNat_apply {S : Type*} [Semigroup S] {x : S}
     (hinj : Function.Injective (ppow x)) (a : Multiplicative ℕ+) :
     ((closureSingletonMulEquivPNat hinj a : ↥(Subsemigroup.closure ({x} : Set S))) : S) =
       ppow x (Multiplicative.toAdd a) := rfl
+
 /-- Inverse evaluation of `Semigroup.closureSingletonMulEquivPNat` on positive powers. -/
 @[simp] theorem closureSingletonMulEquivPNat_symm_ppow {S : Type*} [Semigroup S] {x : S}
     (hinj : Function.Injective (ppow x)) (n : ℕ+) :
@@ -166,6 +182,7 @@ noncomputable def closureSingletonMulEquivPNat {S : Type*} [Semigroup S] {x : S}
       ⟨ppow x n, mem_closure_singleton_iff_exists_ppow.mpr ⟨n, rfl⟩⟩ =
       Multiplicative.ofAdd n :=
   (closureSingletonMulEquivPNat hinj).injective (by rw [MulEquiv.apply_symm_apply]; rfl)
+
 private lemma exists_ppow_eq_add_of_not_injective {S : Type*} [Semigroup S] {x : S}
     (h : ¬ Function.Injective (ppow x)) : ∃ m r : ℕ+, ppow x m = ppow x (m + r) := by
   obtain ⟨a, b, hab, hne⟩ := Function.not_injective_iff.mp h
@@ -215,6 +232,7 @@ theorem finite_closure_singleton_iff_not_injective_ppow {S : Type*} [Semigroup S
     change ppow x ⟨idx.1 + 1, Nat.succ_pos idx.1⟩ = ppow x n
     have hmk : m ≤ k := (PNat.coe_le_coe _ _).mp (by rw [PNat.mk_coe]; omega)
     rw [hidx, ← hkq, ppow_add_mul_eq_of_le hmr hmk q]
+
 /-- Monogenic finiteness dichotomy (infinite case): the monogenic subsemigroup generated by $x$ is
 infinite if and only if $n \mapsto x^n$ is injective on $\mathbb{N}_+$. -/
 theorem infinite_closure_singleton_iff_injective_ppow {S : Type*} [Semigroup S] {x : S} :
@@ -233,11 +251,13 @@ admitting a positive period, and $r$ is minimal among all positive periods at ex
 def HasIndexPeriod {S : Type*} [Semigroup S] (x : S) (m r : ℕ+) : Prop :=
   ppow x m = ppow x (m + r) ∧ (∀ m' r' : ℕ+, ppow x m' = ppow x (m' + r') → m ≤ m') ∧
     (∀ r' : ℕ+, ppow x m = ppow x (m + r') → r ≤ r')
+
 /-- Definitional unfolding of `Semigroup.HasIndexPeriod`. -/
 lemma hasIndexPeriod_def {S : Type*} [Semigroup S] (x : S) (m r : ℕ+) :
     HasIndexPeriod x m r = (ppow x m = ppow x (m + r) ∧
       (∀ m' r' : ℕ+, ppow x m' = ppow x (m' + r') → m ≤ m') ∧
       (∀ r' : ℕ+, ppow x m = ppow x (m + r') → r ≤ r')) := rfl
+
 /-- Characterization of `Semigroup.HasIndexPeriod`. -/
 @[simp, grind =] theorem hasIndexPeriod_iff {S : Type*} [Semigroup S] {x : S} {m r : ℕ+} :
     HasIndexPeriod x m r ↔ ppow x m = ppow x (m + r) ∧
@@ -262,6 +282,7 @@ theorem ppow_eq_of_ge_of_modEq {S : Type*} [Semigroup S] {x : S} {m r i j : ℕ+
   rcases le_total (i : ℕ) (j : ℕ) with hij | hji
   · exact aux hi hij hmod
   · exact (aux hj hji hmod.symm).symm
+
 /-- If $x^m = x^{m + r}$, then $x^d$ is idempotent whenever $m \le d$ and $r \mid d$. -/
 theorem isIdempotentElem_ppow_of_dvd {S : Type*} [Semigroup S] {x : S} {m r d : ℕ+}
     (h : ppow x m = ppow x (m + r)) (hd : m ≤ d) (hdvd : (r : ℕ) ∣ (d : ℕ)) :
@@ -273,12 +294,14 @@ theorem isIdempotentElem_ppow_of_dvd {S : Type*} [Semigroup S] {x : S} {m r d : 
     rw [Nat.modEq_iff_dvd' (by rw [PNat.add_coe]; omega), PNat.add_coe, Nat.add_sub_cancel]
     exact hdvd
   exact ppow_eq_of_ge_of_modEq h h2d_nat hd_nat hmod.symm
+
 /-- If $x^m = x^{m + r}$, then $x^{m r}$ is an idempotent element in $\langle x \rangle$. -/
 theorem isIdempotentElem_ppow_mul {S : Type*} [Semigroup S] {x : S} {m r : ℕ+}
     (h : ppow x m = ppow x (m + r)) : IsIdempotentElem (ppow x (m * r)) :=
   isIdempotentElem_ppow_of_dvd h
     ((PNat.coe_le_coe _ _).mp (by rw [PNat.mul_coe]; exact Nat.le_mul_of_pos_right _ r.pos))
     ⟨(m : ℕ), Nat.mul_comm _ _⟩
+
 /-- Any two idempotents in the monogenic subsemigroup $\langle x \rangle$ are equal. -/
 theorem isIdempotentElem_eq_of_mem_closure_singleton {S : Type*} [Semigroup S] {x e₁ e₂ : S}
     (he₁ : e₁ ∈ Subsemigroup.closure ({x} : Set S)) (hid₁ : IsIdempotentElem e₁)
@@ -288,6 +311,7 @@ theorem isIdempotentElem_eq_of_mem_closure_singleton {S : Type*} [Semigroup S] {
   calc ppow x n₁ = ppow (ppow x n₁) n₂ := (IsIdempotentElem.ppow_eq hid₁ n₂).symm
     _ = ppow x (n₂ * n₁) := by rw [← ppow_mul, mul_comm]
     _ = ppow x n₂ := by rw [ppow_mul, IsIdempotentElem.ppow_eq hid₂ n₁]
+
 /-- When $\langle x \rangle$ is finite, there exists a unique idempotent element in
 $\langle x \rangle$. -/
 theorem existsUnique_isIdempotentElem_mem_closure_singleton {S : Type*} [Semigroup S] {x : S}
@@ -299,11 +323,13 @@ theorem existsUnique_isIdempotentElem_mem_closure_singleton {S : Type*} [Semigro
     ⟨mem_closure_singleton_iff_exists_ppow.mpr ⟨m * r, rfl⟩, isIdempotentElem_ppow_mul hmr⟩,
     fun y ⟨hy_mem, hy_idem⟩ ↦ isIdempotentElem_eq_of_mem_closure_singleton hy_mem hy_idem
       (mem_closure_singleton_iff_exists_ppow.mpr ⟨m * r, rfl⟩) (isIdempotentElem_ppow_mul hmr)⟩
+
 /-- Uniqueness of the monogenic index and period of an element $x \in S$. -/
 theorem HasIndexPeriod.eq {S : Type*} [Semigroup S] {x : S} {m₁ r₁ m₂ r₂ : ℕ+}
     (h₁ : HasIndexPeriod x m₁ r₁) (h₂ : HasIndexPeriod x m₂ r₂) : m₁ = m₂ ∧ r₁ = r₂ := by
   have hm : m₁ = m₂ := le_antisymm (h₁.2.1 m₂ r₂ h₂.1) (h₂.2.1 m₁ r₁ h₁.1)
   subst hm; exact ⟨rfl, le_antisymm (h₁.2.2 r₂ h₂.1) (h₂.2.2 r₁ h₁.1)⟩
+
 /-- An element $x \in S$ admits a monogenic index and period if and only if the monogenic
 subsemigroup $\langle x \rangle$ is finite. -/
 theorem exists_hasIndexPeriod_iff_finite_closure_singleton {S : Type*} [Semigroup S] {x : S} :
@@ -329,12 +355,15 @@ theorem exists_hasIndexPeriod_iff_finite_closure_singleton {S : Type*} [Semigrou
 /-- Clamping-and-modular-reduction coordinate map on $\mathbb{N}$ for `Semigroup.FinMonogenic`. -/
 def finMonogenicClamp (m r : ℕ+) (n : ℕ) : ℕ :=
   if n < (m : ℕ) - 1 then n else ((m : ℕ) - 1) + (n - ((m : ℕ) - 1)) % (r : ℕ)
+
 /-- Definitional unfolding of `Semigroup.finMonogenicClamp`. -/
 lemma finMonogenicClamp_def (m r : ℕ+) (n : ℕ) :
     finMonogenicClamp m r n =
       if n < (m : ℕ) - 1 then n else ((m : ℕ) - 1) + (n - ((m : ℕ) - 1)) % (r : ℕ) := rfl
+
 private lemma finMonogenicClamp_of_lt {m r : ℕ+} {n : ℕ} (h : n < (m : ℕ) - 1) :
     finMonogenicClamp m r n = n := by rw [finMonogenicClamp_def]; split_ifs; rfl
+
 private lemma finMonogenicClamp_of_ge {m r : ℕ+} {n : ℕ} (h : ¬ n < (m : ℕ) - 1) :
     finMonogenicClamp m r n = ((m : ℕ) - 1) + (n - ((m : ℕ) - 1)) % (r : ℕ) := by
   rw [finMonogenicClamp_def]; split_ifs; rfl
@@ -346,12 +375,14 @@ theorem finMonogenicClamp_lt (m r : ℕ+) (n : ℕ) :
   split_ifs with hlt
   · omega
   · have hmod := Nat.mod_lt (n - ((m : ℕ) - 1)) hr; omega
+
 private lemma finMonogenicClamp_eq_self {m r : ℕ+} {a : ℕ} (ha : a < (m : ℕ) + (r : ℕ) - 1) :
     finMonogenicClamp m r a = a := by
   rw [finMonogenicClamp_def]; have hm := m.pos
   split_ifs with hlt
   · rfl
   · rw [Nat.mod_eq_of_lt (by omega)]; omega
+
 private lemma finMonogenicClamp_add (m r : ℕ+) (n c : ℕ) :
     finMonogenicClamp m r (finMonogenicClamp m r n + c) = finMonogenicClamp m r (n + c) := by
   by_cases hn : n < (m : ℕ) - 1
@@ -406,28 +437,36 @@ end FinMonogenic
 /-- Coordinate formula for multiplication in `Semigroup.FinMonogenic m r`. -/
 @[simp] theorem FinMonogenic.val_mul {m r : ℕ+} (a b : FinMonogenic m r) :
     (a * b).val.1 = finMonogenicClamp m r (a.val.1 + b.val.1 + 1) := rfl
+
 /-- Exact cardinality of `Semigroup.FinMonogenic m r`: $|M(m, r)| = m + r - 1$. -/
 @[simp] theorem card_finMonogenic (m r : ℕ+) :
     Fintype.card (FinMonogenic m r) = (m : ℕ) + (r : ℕ) - 1 := by
   rw [Fintype.card_congr (FinMonogenic.equivFin m r), Fintype.card_fin]
+
 /-- Unclamped cardinality identity $|M(m, r)| + 1 = m + r$ avoiding natural subtraction. -/
 theorem card_finMonogenic_add_one (m r : ℕ+) :
     Fintype.card (FinMonogenic m r) + 1 = (m : ℕ) + (r : ℕ) := by
   rw [card_finMonogenic]; have hm := m.pos; have hr := r.pos; omega
+
 /-- Canonical monogenic generator $g_{m, r}$ of `Semigroup.FinMonogenic m r` (coordinate $0$). -/
 def FinMonogenic.gen {m r : ℕ+} : FinMonogenic m r :=
   ⟨⟨0, by have hm := m.pos; have hr := r.pos; omega⟩⟩
+
 /-- Coordinate value of `Semigroup.FinMonogenic.gen`. -/
 @[simp] theorem FinMonogenic.val_gen {m r : ℕ+} :
     (FinMonogenic.gen (m := m) (r := r)).val.1 = 0 := rfl
+
 /-- Positive integer exponent `a.val.1 + 1 : ℕ+` corresponding to `a : FinMonogenic m r`. -/
 def FinMonogenic.toPNat {m r : ℕ+} (a : FinMonogenic m r) : ℕ+ := ⟨a.val.1 + 1, Nat.succ_pos _⟩
+
 /-- Coercion of `Semigroup.FinMonogenic.toPNat` to `ℕ`. -/
 @[simp] theorem FinMonogenic.coe_toPNat {m r : ℕ+} (a : FinMonogenic m r) :
     (a.toPNat : ℕ) = a.val.1 + 1 := rfl
+
 /-- Exponent of `Semigroup.FinMonogenic.gen` is `1`. -/
 @[simp] theorem FinMonogenic.toPNat_gen {m r : ℕ+} :
     (FinMonogenic.gen (m := m) (r := r)).toPNat = 1 := PNat.eq rfl
+
 private lemma FinMonogenic.val_ppow_gen (m r : ℕ+) (n : ℕ+) :
     (ppow (FinMonogenic.gen (m := m) (r := r)) n).val.1 = finMonogenicClamp m r ((n : ℕ) - 1) := by
   induction n using PNat.recOn with
@@ -438,15 +477,18 @@ private lemma FinMonogenic.val_ppow_gen (m r : ℕ+) (n : ℕ+) :
     rw [ppow_succ, FinMonogenic.val_mul, FinMonogenic.val_gen, ih, Nat.add_zero,
       finMonogenicClamp_add]
     congr 1; have hk := k.pos; rw [PNat.add_coe, PNat.one_coe]; omega
+
 private lemma FinMonogenic.ppow_gen_toPNat {m r : ℕ+} (a : FinMonogenic m r) :
     ppow (FinMonogenic.gen (m := m) (r := r)) a.toPNat = a := by
   ext
   rw [FinMonogenic.val_ppow_gen, FinMonogenic.coe_toPNat, Nat.add_sub_cancel,
     finMonogenicClamp_eq_self a.val.2]
+
 /-- Every `Semigroup.FinMonogenic m r` is monogenic, generated by `FinMonogenic.gen`. -/
 theorem isMonogenic_finMonogenic (m r : ℕ+) : IsMonogenic (FinMonogenic m r) :=
   ⟨FinMonogenic.gen, eq_top_iff.mpr fun a _ ↦
     mem_closure_singleton_iff_exists_ppow.mpr ⟨a.toPNat, FinMonogenic.ppow_gen_toPNat a⟩⟩
+
 /-- The canonical generator `FinMonogenic.gen` of `FinMonogenic m r` has monogenic index `m` and
 period `r`. -/
 theorem hasIndexPeriod_gen (m r : ℕ+) :
@@ -505,14 +547,17 @@ def FinMonogenic.lift {m r : ℕ+} {S : Type*} [Semigroup S] (x : S)
         change n + 1 = (m : ℕ) + (n - ((m : ℕ) - 1)); omega
       exact ppow_eq_of_ge_of_modEq hx hi hj
         (h1 ▸ h2 ▸ (Nat.mod_modEq (n - ((m : ℕ) - 1)) (r : ℕ)).add_left (m : ℕ))
+
 /-- Evaluation formula for `Semigroup.FinMonogenic.lift`. -/
 @[simp] theorem FinMonogenic.lift_apply {m r : ℕ+} {S : Type*} [Semigroup S] (x : S)
     (hx : ppow x m = ppow x (m + r)) (a : FinMonogenic m r) :
     FinMonogenic.lift x hx a = ppow x a.toPNat := rfl
+
 /-- `Semigroup.FinMonogenic.lift` sends `FinMonogenic.gen` to `x`. -/
 theorem FinMonogenic.lift_gen {m r : ℕ+} {S : Type*} [Semigroup S] (x : S)
     (hx : ppow x m = ppow x (m + r)) : FinMonogenic.lift x hx FinMonogenic.gen = x := by
   rw [FinMonogenic.lift_apply, FinMonogenic.toPNat_gen, ppow_one]
+
 /-- Universal bijection between elements $x \in S$ satisfying $x^m = x^{m + r}$ and semigroup
 homomorphisms `FinMonogenic m r →ₙ* S`. -/
 def FinMonogenic.liftEquiv (m r : ℕ+) (S : Type*) [Semigroup S] :
@@ -521,14 +566,17 @@ def FinMonogenic.liftEquiv (m r : ℕ+) (S : Type*) [Semigroup S] :
   invFun f := ⟨f FinMonogenic.gen, by rw [← map_ppow, ← map_ppow, (hasIndexPeriod_gen m r).1]⟩
   left_inv x := Subtype.ext (FinMonogenic.lift_gen x.1 x.2)
   right_inv f := by ext a; rw [FinMonogenic.lift_apply, ← map_ppow, FinMonogenic.ppow_gen_toPNat]
+
 /-- Evaluation of `Semigroup.FinMonogenic.liftEquiv` at any element `a`. -/
 @[simp] theorem FinMonogenic.liftEquiv_apply {m r : ℕ+} {S : Type*} [Semigroup S]
     (x : {x : S // ppow x m = ppow x (m + r)}) (a : FinMonogenic m r) :
     FinMonogenic.liftEquiv m r S x a = ppow x.1 a.toPNat := rfl
+
 /-- Evaluation of `Semigroup.FinMonogenic.liftEquiv` at `FinMonogenic.gen`. -/
 theorem FinMonogenic.liftEquiv_gen {m r : ℕ+} {S : Type*} [Semigroup S]
     (x : {x : S // ppow x m = ppow x (m + r)}) :
     FinMonogenic.liftEquiv m r S x FinMonogenic.gen = x.1 := FinMonogenic.lift_gen x.1 x.2
+
 /-- Inverse of `Semigroup.FinMonogenic.liftEquiv` evaluates a homomorphism on `FinMonogenic.gen`. -/
 @[simp] theorem FinMonogenic.coe_liftEquiv_symm {m r : ℕ+} {S : Type*} [Semigroup S]
     (f : FinMonogenic m r →ₙ* S) :
@@ -544,12 +592,15 @@ section PeriodicSubgroupAndAperiodic
 is finite. -/
 def IsPeriodic (S : Type*) [Semigroup S] : Prop :=
   ∀ x : S, Finite ↥(Subsemigroup.closure ({x} : Set S))
+
 /-- Definitional unfolding of `Semigroup.IsPeriodic`. -/
 lemma isPeriodic_def (S : Type*) [Semigroup S] :
     IsPeriodic S = ∀ x : S, Finite ↥(Subsemigroup.closure ({x} : Set S)) := rfl
+
 /-- Characterization of `Semigroup.IsPeriodic`. -/
 @[simp, grind =] theorem isPeriodic_iff {S : Type*} [Semigroup S] :
     IsPeriodic S ↔ ∀ x : S, Finite ↥(Subsemigroup.closure ({x} : Set S)) := Iff.rfl
+
 private lemma isPeriodic_iff_forall_exists_ppow_eq_add {S : Type*} [Semigroup S] :
     IsPeriodic S ↔ ∀ x : S, ∃ m r : ℕ+, ppow x m = ppow x (m + r) := by
   refine ⟨fun hS x ↦ exists_ppow_eq_add_of_not_injective
@@ -560,6 +611,7 @@ private lemma isPeriodic_iff_forall_exists_ppow_eq_add {S : Type*} [Semigroup S]
   have hval : (m : ℕ) = (m : ℕ) + (r : ℕ) := by
     simpa only [PNat.add_coe] using congrArg PNat.val (hinj hmr)
   have hr_pos := r.pos; omega
+
 private lemma isPeriodic_iff_forall_exists_hasIndexPeriod {S : Type*} [Semigroup S] :
     IsPeriodic S ↔ ∀ x : S, ∃ m r : ℕ+, HasIndexPeriod x m r :=
   forall_congr' fun _ ↦ exists_hasIndexPeriod_iff_finite_closure_singleton.symm
@@ -582,20 +634,24 @@ theorem IsPeriodic.exists_isIdempotentElem_ppow {S : Type*} [Semigroup S] (hS : 
     (x : S) : ∃ n : ℕ+, IsIdempotentElem (ppow x n) := by
   obtain ⟨m, r, hmr⟩ := isPeriodic_iff_forall_exists_ppow_eq_add.mp hS x
   exact ⟨m * r, isIdempotentElem_ppow_mul hmr⟩
+
 /-- Every finite semigroup is periodic. -/
 theorem IsPeriodic.of_finite (S : Type*) [Semigroup S] [Finite S] : IsPeriodic S :=
   fun _ ↦ Subtype.finite
+
 /-- Every band (semigroup of idempotents) is periodic. -/
 theorem IsPeriodic.of_forall_isIdempotentElem {S : Type*} [Semigroup S]
     (h : ∀ x : S, IsIdempotentElem x) : IsPeriodic S :=
   isPeriodic_iff_forall_exists_ppow_eq_add.mpr fun x ↦
     ⟨1, 1, by rw [ppow_one, IsIdempotentElem.ppow_eq (h x) (1 + 1)]⟩
+
 /-- Every subsemigroup of a periodic semigroup is periodic. -/
 theorem IsPeriodic.subsemigroup {S : Type*} [Semigroup S] (hS : IsPeriodic S)
     (U : Subsemigroup S) : IsPeriodic ↥U :=
   isPeriodic_iff_forall_exists_ppow_eq_add.mpr fun x ↦
     let ⟨m, r, hmr⟩ := isPeriodic_iff_forall_exists_ppow_eq_add.mp hS (x : S)
     ⟨m, r, Subtype.ext (by rw [coe_ppow, coe_ppow, hmr])⟩
+
 /-- Periodicity pushes forward along surjective multiplicative homomorphisms. -/
 theorem IsPeriodic.of_surjective {S T : Type*} [Semigroup S] [Semigroup T] (hS : IsPeriodic S)
     (f : S →ₙ* T) (hf : Function.Surjective f) : IsPeriodic T := by
@@ -603,6 +659,7 @@ theorem IsPeriodic.of_surjective {S T : Type*} [Semigroup S] [Semigroup T] (hS :
   obtain ⟨x, rfl⟩ := hf y
   obtain ⟨m, r, hmr⟩ := isPeriodic_iff_forall_exists_ppow_eq_add.mp hS x
   exact ⟨m, r, by rw [← map_ppow, ← map_ppow, hmr]⟩
+
 /-- Binary direct products of periodic semigroups are periodic. -/
 theorem IsPeriodic.prod {S T : Type*} [Semigroup S] [Semigroup T]
     (hS : IsPeriodic S) (hT : IsPeriodic T) : IsPeriodic (S × T) := by
@@ -621,10 +678,12 @@ admits two-sided inverses in $G$ relative to $e$. -/
 def IsSubgroupSet {S : Type*} [Semigroup S] (G : Set S) : Prop :=
   ∃ e ∈ G, IsIdempotentElem e ∧ (∀ g ∈ G, e * g = g ∧ g * e = g) ∧
     (∀ x ∈ G, ∀ y ∈ G, x * y ∈ G) ∧ (∀ g ∈ G, ∃ h ∈ G, g * h = e ∧ h * g = e)
+
 /-- Definitional unfolding of `Semigroup.IsSubgroupSet`. -/
 lemma isSubgroupSet_def {S : Type*} [Semigroup S] (G : Set S) :
     IsSubgroupSet G = (∃ e ∈ G, IsIdempotentElem e ∧ (∀ g ∈ G, e * g = g ∧ g * e = g) ∧
       (∀ x ∈ G, ∀ y ∈ G, x * y ∈ G) ∧ (∀ g ∈ G, ∃ h ∈ G, g * h = e ∧ h * g = e)) := rfl
+
 /-- Characterization of `Semigroup.IsSubgroupSet`. -/
 @[simp, grind =] theorem isSubgroupSet_iff {S : Type*} [Semigroup S] {G : Set S} :
     IsSubgroupSet G ↔ ∃ e ∈ G, IsIdempotentElem e ∧ (∀ g ∈ G, e * g = g ∧ g * e = g) ∧
@@ -658,6 +717,7 @@ theorem isSubgroupSet_range_mulHom {S H : Type*} [Semigroup S] [Group H] (f : H 
     fun g _ ↦ ⟨one_mul g, mul_one g⟩, fun _ _ _ _ ↦ trivial,
     fun g _ ↦ ⟨g⁻¹, trivial, mul_inv_cancel g, inv_mul_cancel g⟩⟩
   exact Set.image_univ ▸ huniv.image f
+
 private lemma HasIndexPeriod.isSubgroupSet_tail {S : Type*} [Semigroup S] {x : S} {m r : ℕ+}
     (h : HasIndexPeriod x m r) : IsSubgroupSet {y : S | ∃ k : ℕ+, m ≤ k ∧ ppow x k = y} := by
   have hmr_ge : m ≤ m * r :=
@@ -697,9 +757,11 @@ private lemma HasIndexPeriod.isSubgroupSet_tail {S : Type*} [Semigroup S] {x : S
 
 /-- A semigroup $S$ is *aperiodic* if every subgroup subset $G \subseteq S$ is subsingleton. -/
 def IsAperiodic (S : Type*) [Semigroup S] : Prop := ∀ ⦃G : Set S⦄, IsSubgroupSet G → G.Subsingleton
+
 /-- Definitional unfolding of `Semigroup.IsAperiodic`. -/
 lemma isAperiodic_def (S : Type*) [Semigroup S] :
     IsAperiodic S = ∀ ⦃G : Set S⦄, IsSubgroupSet G → G.Subsingleton := rfl
+
 /-- Characterization of `Semigroup.IsAperiodic`. -/
 @[simp, grind =] theorem isAperiodic_iff {S : Type*} [Semigroup S] :
     IsAperiodic S ↔ ∀ ⦃G : Set S⦄, IsSubgroupSet G → G.Subsingleton := Iff.rfl
@@ -767,6 +829,7 @@ theorem isAperiodic_of_forall_exists_ppow_succ_eq {S : Type*} [Semigroup S]
     _ = w * ppow x (n + 1) := by rw [← hwx, mul_assoc, ppow_succ]
     _ = e := by rw [hn, hwx]
   rwa [hxe]
+
 private lemma IsPeriodic.exists_hasIndexPeriod_one_of_isAperiodic {S : Type*} [Semigroup S]
     (hP : IsPeriodic S) (hA : IsAperiodic S) (x : S) : ∃ m : ℕ+, HasIndexPeriod x m 1 := by
   obtain ⟨m, r, hmr⟩ := isPeriodic_iff_forall_exists_hasIndexPeriod.mp hP x
@@ -804,10 +867,12 @@ theorem IsPeriodic.isAperiodic_tfae {S : Type*} [Semigroup S] (hP : IsPeriodic S
 theorem IsAperiodic.of_injective {S T : Type*} [Semigroup S] [Semigroup T]
     (hT : IsAperiodic T) (f : S →ₙ* T) (hf : Function.Injective f) : IsAperiodic S :=
   fun _ hG x hxG y hyG ↦ hf (hT (hG.image f) ⟨x, hxG, rfl⟩ ⟨y, hyG, rfl⟩)
+
 /-- Every subsemigroup of an aperiodic semigroup is aperiodic. -/
 theorem IsAperiodic.subsemigroup {S : Type*} [Semigroup S] (hS : IsAperiodic S)
     (U : Subsemigroup S) : IsAperiodic ↥U :=
   hS.of_injective ⟨Subtype.val, fun _ _ ↦ rfl⟩ Subtype.val_injective
+
 /-- Surjective multiplicative homomorphisms out of periodic aperiodic semigroups preserve
 aperiodicity. -/
 theorem IsPeriodic.isAperiodic_of_surjective {S T : Type*} [Semigroup S] [Semigroup T]
@@ -817,17 +882,20 @@ theorem IsPeriodic.isAperiodic_of_surjective {S T : Type*} [Semigroup S] [Semigr
   obtain ⟨x, rfl⟩ := hf y
   obtain ⟨n, hn⟩ := isPeriodic_and_isAperiodic_iff.mp ⟨hP, hA⟩ x
   exact ⟨n, by rw [← map_ppow, ← map_ppow, hn]⟩
+
 /-- Binary direct products of aperiodic semigroups are aperiodic. -/
 theorem IsAperiodic.prod {S T : Type*} [Semigroup S] [Semigroup T]
     (hS : IsAperiodic S) (hT : IsAperiodic T) : IsAperiodic (S × T) :=
   fun _ hG x hxG y hyG ↦ Prod.ext
     (hS (hG.image ⟨Prod.fst, fun _ _ ↦ rfl⟩) ⟨x, hxG, rfl⟩ ⟨y, hyG, rfl⟩)
     (hT (hG.image ⟨Prod.snd, fun _ _ ↦ rfl⟩) ⟨x, hxG, rfl⟩ ⟨y, hyG, rfl⟩)
+
 /-- Arbitrary indexed products of aperiodic semigroups are aperiodic. -/
 theorem IsAperiodic.pi {ι : Type*} {S : ι → Type*} [∀ i, Semigroup (S i)]
     (hS : ∀ i, IsAperiodic (S i)) : IsAperiodic (∀ i, S i) :=
   fun _ hG x hxG y hyG ↦ funext fun i ↦
     hS i (hG.image ⟨fun g ↦ g i, fun _ _ ↦ rfl⟩) ⟨x, hxG, rfl⟩ ⟨y, hyG, rfl⟩
+
 private lemma isSubgroupSet_op_image {S : Type*} [Semigroup S] {G : Set S}
     (hG : IsSubgroupSet G) : IsSubgroupSet (MulOpposite.op '' G) := by
   obtain ⟨e, heG, he_idem, hid, hmul, hinv⟩ := hG
@@ -849,6 +917,7 @@ theorem isAperiodic_mulOpposite_iff.{u} {S : Type u} [Semigroup S] :
       MulOpposite.op_injective (hOp (isSubgroupSet_op_image hG) ⟨x, hxG, rfl⟩ ⟨y, hyG, rfl⟩)
   ⟨aux, fun hS ↦ aux (T := Sᵐᵒᵖ) (hS.of_injective ⟨fun z : (Sᵐᵒᵖ)ᵐᵒᵖ ↦ z.unop.unop, fun _ _ ↦ rfl⟩
     fun _ _ h ↦ MulOpposite.unop_injective (MulOpposite.unop_injective h))⟩
+
 private lemma isSubgroupSet_preimage_of_subset_range {S W : Type*} [Semigroup S] [Semigroup W]
     (f : S →ₙ* W) (hf : Function.Injective f) {G : Set W} (hG : IsSubgroupSet G)
     (hsub : G ⊆ Set.range f) : IsSubgroupSet (f ⁻¹' G) := by
@@ -931,24 +1000,29 @@ theorem isAperiodic_multiplicative_nat : IsAperiodic (Multiplicative ℕ) := by
     have hx0 : Multiplicative.toAdd x = 0 := by omega
     rw [hx0, ofAdd_zero]
   rw [hx1, IsIdempotentElem, one_mul]
+
 /-- No nontrivial group is an aperiodic semigroup. -/
 theorem not_isAperiodic_of_group (H : Type*) [Group H] [Nontrivial H] : ¬ IsAperiodic H := by
   obtain ⟨x, y, hxy⟩ := exists_pair_ne H
   exact fun hA ↦ hxy (hA (Set.range_id (α := H) ▸ isSubgroupSet_range_mulHom (MulHom.id H))
     (Set.mem_univ x) (Set.mem_univ y))
+
 /-- `Multiplicative (ZMod 2)` is a finite nontrivial group and hence not aperiodic. -/
 theorem not_isAperiodic_multiplicative_zmod_two : ¬ IsAperiodic (Multiplicative (ZMod 2)) :=
   not_isAperiodic_of_group (Multiplicative (ZMod 2))
+
 /-- Non-vacuity witness: `Multiplicative ℕ` is a nontrivial aperiodic semigroup. -/
 theorem exists_nontrivial_isAperiodic :
     ∃ (S : Type) (_ : Semigroup S) (_ : Nontrivial S), IsAperiodic S :=
   ⟨Multiplicative ℕ, inferInstance, inferInstance, isAperiodic_multiplicative_nat⟩
+
 /-- Non-tautology witness: `Multiplicative (ZMod 2)` is a finite nontrivial non-aperiodic
 semigroup. -/
 theorem exists_nontrivial_not_isAperiodic :
     ∃ (S : Type) (_ : Semigroup S) (_ : Finite S) (_ : Nontrivial S), ¬ IsAperiodic S :=
   ⟨Multiplicative (ZMod 2), inferInstance, inferInstance, inferInstance,
     not_isAperiodic_multiplicative_zmod_two⟩
+
 /-- Sharpness witness for `Semigroup.IsPeriodic.isAperiodic_of_surjective`: without periodicity,
 there exists a surjective monoid homomorphism `Multiplicative ℕ →* Multiplicative (ZMod 2)` (and
 hence a surjective `MulHom`) from an aperiodic semigroup onto a non-aperiodic semigroup. -/

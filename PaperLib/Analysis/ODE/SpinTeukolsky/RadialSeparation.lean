@@ -67,36 +67,44 @@ namespace PaperLib.SpinTeukolsky
 
 /-- The Kerr metric horizon polynomial $\Delta_{M, a}(r) = r^2 - 2 M r + a^2$. -/
 noncomputable def kerrHorizonPoly (M a r : ℝ) : ℝ := r ^ 2 - 2 * M * r + a ^ 2
+
 /-- Function-level defining formula for `kerrHorizonPoly`. -/
 theorem kerrHorizonPoly_def (M a : ℝ) :
     kerrHorizonPoly M a = fun r ↦ r ^ 2 - 2 * M * r + a ^ 2 := by rfl
+
 /-- Pointwise evaluation of `kerrHorizonPoly M a` at $r$. -/
 @[grind =] theorem kerrHorizonPoly_apply (M a r : ℝ) :
     kerrHorizonPoly M a r = r ^ 2 - 2 * M * r + a ^ 2 := by rfl
 
 /-- The outer Kerr event horizon radius $r_+(M, a) = M + \sqrt{M^2 - a^2}$. -/
 noncomputable def outerHorizonRadius (M a : ℝ) : ℝ := M + Real.sqrt (M ^ 2 - a ^ 2)
+
 /-- Function-level defining formula for `outerHorizonRadius`. -/
 theorem outerHorizonRadius_def (M : ℝ) :
     outerHorizonRadius M = fun a ↦ M + Real.sqrt (M ^ 2 - a ^ 2) := by rfl
+
 /-- Evaluation of `outerHorizonRadius M a`. -/
 @[grind =] theorem outerHorizonRadius_apply (M a : ℝ) :
     outerHorizonRadius M a = M + Real.sqrt (M ^ 2 - a ^ 2) := by rfl
 
 /-- The inner Kerr Cauchy horizon radius $r_-(M, a) = M - \sqrt{M^2 - a^2}$. -/
 noncomputable def innerHorizonRadius (M a : ℝ) : ℝ := M - Real.sqrt (M ^ 2 - a ^ 2)
+
 /-- Function-level defining formula for `innerHorizonRadius`. -/
 theorem innerHorizonRadius_def (M : ℝ) :
     innerHorizonRadius M = fun a ↦ M - Real.sqrt (M ^ 2 - a ^ 2) := by rfl
+
 /-- Evaluation of `innerHorizonRadius M a`. -/
 @[grind =] theorem innerHorizonRadius_apply (M a : ℝ) :
     innerHorizonRadius M a = M - Real.sqrt (M ^ 2 - a ^ 2) := by rfl
 
 /-- The Kerr event horizon angular velocity $\Omega_{\mathrm{H}}(M, a) = a / (2 M r_+(M, a))$. -/
 noncomputable def horizonAngularVelocity (M a : ℝ) : ℝ := a / (2 * M * outerHorizonRadius M a)
+
 /-- Function-level defining formula for `horizonAngularVelocity`. -/
 theorem horizonAngularVelocity_def (M : ℝ) :
     horizonAngularVelocity M = fun a ↦ a / (2 * M * outerHorizonRadius M a) := by rfl
+
 /-- Evaluation of `horizonAngularVelocity M a`. -/
 @[grind =] theorem horizonAngularVelocity_apply (M a : ℝ) :
     horizonAngularVelocity M a = a / (2 * M * outerHorizonRadius M a) := by rfl
@@ -104,10 +112,12 @@ theorem horizonAngularVelocity_def (M : ℝ) :
 /-- The Kerr outer surface gravity $\kappa_+(M, a) = (r_+ - r_-) / (2 (r_+^2 + a^2))$. -/
 noncomputable def outerSurfaceGravity (M a : ℝ) : ℝ :=
   (outerHorizonRadius M a - innerHorizonRadius M a) / (2 * (outerHorizonRadius M a ^ 2 + a ^ 2))
+
 /-- Function-level defining formula for `outerSurfaceGravity`. -/
 theorem outerSurfaceGravity_def (M : ℝ) :
     outerSurfaceGravity M = fun a ↦ (outerHorizonRadius M a - innerHorizonRadius M a) /
       (2 * (outerHorizonRadius M a ^ 2 + a ^ 2)) := by rfl
+
 /-- Evaluation of `outerSurfaceGravity M a`. -/
 @[grind =] theorem outerSurfaceGravity_apply (M a : ℝ) :
     outerSurfaceGravity M a = (outerHorizonRadius M a - innerHorizonRadius M a) /
@@ -119,6 +129,7 @@ noncomputable def kerrTortoiseCoord (M a r : ℝ) : ℝ :=
       Real.log (r - outerHorizonRadius M a) -
     2 * M * innerHorizonRadius M a / (outerHorizonRadius M a - innerHorizonRadius M a) *
       Real.log (r - innerHorizonRadius M a)
+
 /-- Function-level defining formula for `kerrTortoiseCoord`. -/
 theorem kerrTortoiseCoord_def (M a : ℝ) :
     kerrTortoiseCoord M a = fun r ↦
@@ -126,6 +137,7 @@ theorem kerrTortoiseCoord_def (M a : ℝ) :
           Real.log (r - outerHorizonRadius M a) -
         2 * M * innerHorizonRadius M a / (outerHorizonRadius M a - innerHorizonRadius M a) *
           Real.log (r - innerHorizonRadius M a) := by rfl
+
 /-- Pointwise evaluation of `kerrTortoiseCoord M a` at $r$. -/
 @[grind =] theorem kerrTortoiseCoord_apply (M a r : ℝ) :
     kerrTortoiseCoord M a r =
@@ -136,18 +148,22 @@ theorem kerrTortoiseCoord_def (M a : ℝ) :
 
 /-- The tortoise metric ratio $f^{\mathrm{tort}}_{M, a}(r) = \Delta_{M, a}(r) / (r^2 + a^2)$. -/
 noncomputable def tortoiseMetricRatio (M a r : ℝ) : ℝ := kerrHorizonPoly M a r / (r ^ 2 + a ^ 2)
+
 /-- Function-level defining formula for `tortoiseMetricRatio`. -/
 theorem tortoiseMetricRatio_def (M a : ℝ) :
     tortoiseMetricRatio M a = fun r ↦ kerrHorizonPoly M a r / (r ^ 2 + a ^ 2) := by rfl
+
 /-- Pointwise evaluation of `tortoiseMetricRatio M a` at $r$. -/
 @[grind =] theorem tortoiseMetricRatio_apply (M a r : ℝ) :
     tortoiseMetricRatio M a r = kerrHorizonPoly M a r / (r ^ 2 + a ^ 2) := by rfl
 
 /-- The Kerr radial phase polynomial $K_{a, m, \omega}(r) = (r^2 + a^2)\omega - a m$. -/
 noncomputable def kerrRadialPhase (a m ω r : ℝ) : ℝ := (r ^ 2 + a ^ 2) * ω - a * m
+
 /-- Function-level defining formula for `kerrRadialPhase`. -/
 theorem kerrRadialPhase_def (a m ω : ℝ) :
     kerrRadialPhase a m ω = fun r ↦ (r ^ 2 + a ^ 2) * ω - a * m := by rfl
+
 /-- Pointwise evaluation of `kerrRadialPhase a m ω` at $r$. -/
 @[grind =] theorem kerrRadialPhase_apply (a m ω r : ℝ) :
     kerrRadialPhase a m ω r = (r ^ 2 + a ^ 2) * ω - a * m := by rfl
@@ -157,11 +173,13 @@ noncomputable def teukolskyRadialPotential (M a s m ω : ℝ) (lam : ℂ) (r : �
   (((kerrRadialPhase a m ω r : ℂ) ^ 2 -
       2 * Complex.I * s * (r - M) * (kerrRadialPhase a m ω r : ℂ)) /
     (kerrHorizonPoly M a r : ℂ)) + 4 * Complex.I * s * ω * r - lam
+
 /-- Function-level defining formula for `teukolskyRadialPotential`. -/
 theorem teukolskyRadialPotential_def (M a s m ω : ℝ) (lam : ℂ) :
     teukolskyRadialPotential M a s m ω lam = fun r ↦ (((kerrRadialPhase a m ω r : ℂ) ^ 2 -
       2 * Complex.I * s * (r - M) * (kerrRadialPhase a m ω r : ℂ)) /
       (kerrHorizonPoly M a r : ℂ)) + 4 * Complex.I * s * ω * r - lam := by rfl
+
 /-- Pointwise evaluation of `teukolskyRadialPotential M a s m ω lam` at $r$. -/
 @[grind =] theorem teukolskyRadialPotential_apply (M a s m ω : ℝ) (lam : ℂ) (r : ℝ) :
     teukolskyRadialPotential M a s m ω lam r = (((kerrRadialPhase a m ω r : ℂ) ^ 2 -
@@ -172,11 +190,13 @@ theorem teukolskyRadialPotential_def (M a s m ω : ℝ) (lam : ℂ) :
 noncomputable def teukolskyRadialOp (M a s m ω : ℝ) (lam : ℂ) (R : ℝ → ℂ) (r : ℝ) : ℂ :=
   (kerrHorizonPoly M a r : ℂ) * deriv (deriv R) r + (2 * (s + 1) * (r - M) : ℂ) * deriv R r +
     teukolskyRadialPotential M a s m ω lam r * R r
+
 /-- Function-level defining formula for `teukolskyRadialOp`. -/
 theorem teukolskyRadialOp_def (M a s m ω : ℝ) (lam : ℂ) (R : ℝ → ℂ) :
     teukolskyRadialOp M a s m ω lam R = fun r ↦ (kerrHorizonPoly M a r : ℂ) * deriv (deriv R) r +
       (2 * (s + 1) * (r - M) : ℂ) * deriv R r +
       teukolskyRadialPotential M a s m ω lam r * R r := by rfl
+
 /-- Pointwise evaluation of `teukolskyRadialOp M a s m ω lam R` at $r$. -/
 @[grind =] theorem teukolskyRadialOp_apply (M a s m ω : ℝ) (lam : ℂ) (R : ℝ → ℂ) (r : ℝ) :
     teukolskyRadialOp M a s m ω lam R r = (kerrHorizonPoly M a r : ℂ) * deriv (deriv R) r +
@@ -185,18 +205,22 @@ theorem teukolskyRadialOp_def (M a s m ω : ℝ) (lam : ℂ) (R : ℝ → ℂ) :
 
 /-- The bilinear complex Wronskian $\mathcal{W}(u, v)(x) = u(x) v'(x) - u'(x) v(x)$. -/
 noncomputable def complexWronskian (u v : ℝ → ℂ) (x : ℝ) : ℂ := u x * deriv v x - deriv u x * v x
+
 /-- Function-level defining formula for `complexWronskian`. -/
 theorem complexWronskian_def (u v : ℝ → ℂ) :
     complexWronskian u v = fun x ↦ u x * deriv v x - deriv u x * v x := by rfl
+
 /-- Pointwise evaluation of `complexWronskian u v` at $x$. -/
 @[grind =] theorem complexWronskian_apply (u v : ℝ → ℂ) (x : ℝ) :
     complexWronskian u v x = u x * deriv v x - deriv u x * v x := by rfl
 
 /-- The sesquilinear wave flux $\mathcal{J}[u](x) = \mathrm{Im}(\overline{u(x)}\, u'(x))$. -/
 noncomputable def waveFluxCurrent (u : ℝ → ℂ) (x : ℝ) : ℝ := (starRingEnd ℂ (u x) * deriv u x).im
+
 /-- Function-level defining formula for `waveFluxCurrent`. -/
 theorem waveFluxCurrent_def (u : ℝ → ℂ) :
     waveFluxCurrent u = fun x ↦ (starRingEnd ℂ (u x) * deriv u x).im := by rfl
+
 /-- Pointwise evaluation of `waveFluxCurrent u` at $x$. -/
 @[grind =] theorem waveFluxCurrent_apply (u : ℝ → ℂ) (x : ℝ) :
     waveFluxCurrent u x = (starRingEnd ℂ (u x) * deriv u x).im := by rfl
@@ -207,42 +231,51 @@ theorem waveFluxCurrent_def (u : ℝ → ℂ) :
 theorem outerHorizonRadius_add_innerHorizonRadius (M a : ℝ) :
     outerHorizonRadius M a + innerHorizonRadius M a = 2 * M := by
   simp only [outerHorizonRadius_apply, innerHorizonRadius_apply]; ring
+
 /-- The separation between outer and inner Kerr horizon radii equals $2 \sqrt{M^2 - a^2}$. -/
 theorem outerHorizonRadius_sub_innerHorizonRadius (M a : ℝ) :
     outerHorizonRadius M a - innerHorizonRadius M a = 2 * Real.sqrt (M ^ 2 - a ^ 2) := by
   simp only [outerHorizonRadius_apply, innerHorizonRadius_apply]; ring
+
 /-- The inner horizon radius never exceeds the outer horizon radius. -/
 theorem innerHorizonRadius_le_outerHorizonRadius (M a : ℝ) :
     innerHorizonRadius M a ≤ outerHorizonRadius M a := by
   simp only [outerHorizonRadius_apply, innerHorizonRadius_apply]
   linarith [Real.sqrt_nonneg (M ^ 2 - a ^ 2)]
+
 /-- Under $a^2 \le M^2$, the product of the outer and inner horizon radii equals $a^2$. -/
 theorem outerHorizonRadius_mul_innerHorizonRadius {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) :
     outerHorizonRadius M a * innerHorizonRadius M a = a ^ 2 := by
   simp only [outerHorizonRadius_apply, innerHorizonRadius_apply]
   linear_combination -Real.sq_sqrt (sub_nonneg.mpr ha)
+
 /-- Under $a^2 \le M^2$, $\Delta_{M, a}(r) = (r - r_+(M, a))(r - r_-(M, a))$ for all $r$. -/
 theorem kerrHorizonPoly_eq_mul_roots {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) (r : ℝ) :
     kerrHorizonPoly M a r = (r - outerHorizonRadius M a) * (r - innerHorizonRadius M a) := by
   rw [kerrHorizonPoly_apply]
   linear_combination r * outerHorizonRadius_add_innerHorizonRadius M a -
     outerHorizonRadius_mul_innerHorizonRadius ha
+
 /-- Under $a^2 \le M^2$, the outer horizon radius is a root of $\Delta_{M, a}$. -/
 theorem kerrHorizonPoly_outerHorizonRadius {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) :
     kerrHorizonPoly M a (outerHorizonRadius M a) = 0 := by
   rw [kerrHorizonPoly_eq_mul_roots ha, sub_self, zero_mul]
+
 /-- Under $a^2 \le M^2$, the inner horizon radius is a root of $\Delta_{M, a}$. -/
 theorem kerrHorizonPoly_innerHorizonRadius {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) :
     kerrHorizonPoly M a (innerHorizonRadius M a) = 0 := by
   rw [kerrHorizonPoly_eq_mul_roots ha, sub_self, mul_zero]
+
 /-- Under $a^2 \le M^2$, $r_+(M, a)^2 + a^2 = 2 M r_+(M, a)$. -/
 theorem outerHorizonRadius_sq_add_sq {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) :
     outerHorizonRadius M a ^ 2 + a ^ 2 = 2 * M * outerHorizonRadius M a := by
   have h := kerrHorizonPoly_outerHorizonRadius ha; rw [kerrHorizonPoly_apply] at h; linarith
+
 /-- Under $a^2 \le M^2$, $r_-(M, a)^2 + a^2 = 2 M r_-(M, a)$. -/
 theorem innerHorizonRadius_sq_add_sq {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) :
     innerHorizonRadius M a ^ 2 + a ^ 2 = 2 * M * innerHorizonRadius M a := by
   have h := kerrHorizonPoly_innerHorizonRadius ha; rw [kerrHorizonPoly_apply] at h; linarith
+
 /-- Under $a^2 \le M^2$, $\Delta_{M, a}(r) > 0$ at every exterior radius $r > r_+(M, a)$. -/
 theorem kerrHorizonPoly_pos_of_gt_outerHorizonRadius {M a r : ℝ}
     (ha : a ^ 2 ≤ M ^ 2) (hr : outerHorizonRadius M a < r) : 0 < kerrHorizonPoly M a r := by
@@ -253,31 +286,38 @@ theorem kerrHorizonPoly_pos_of_gt_outerHorizonRadius {M a r : ℝ}
 theorem innerHorizonRadius_nonneg {M : ℝ} (hM : 0 ≤ M) (a : ℝ) : 0 ≤ innerHorizonRadius M a := by
   rw [innerHorizonRadius_apply]; linarith [(Real.sqrt_le_sqrt
     (by linarith [sq_nonneg a] : M ^ 2 - a ^ 2 ≤ M ^ 2)).trans_eq (Real.sqrt_sq hM)]
+
 /-- Whenever $0 < M$, the outer Kerr horizon radius $r_+(M, a)$ is strictly positive. -/
 theorem outerHorizonRadius_pos {M : ℝ} (hM : 0 < M) (a : ℝ) : 0 < outerHorizonRadius M a := by
   rw [outerHorizonRadius_apply]; linarith [Real.sqrt_nonneg (M ^ 2 - a ^ 2)]
+
 private lemma sq_lt_sq_of_abs_lt_pos {M a : ℝ} (hM : 0 < M) (ha : |a| < M) : a ^ 2 < M ^ 2 :=
   sq_lt_sq.mpr (by rwa [abs_of_pos hM])
+
 /-- For $0 < M$ and $|a| < M$, the inner horizon radius satisfies $r_-(M, a) < M$. -/
 theorem innerHorizonRadius_lt_mass {M a : ℝ} (hM : 0 < M) (ha : |a| < M) :
     innerHorizonRadius M a < M := by
   rw [innerHorizonRadius_apply]
   linarith [Real.sqrt_pos.mpr (sub_pos.mpr (sq_lt_sq_of_abs_lt_pos hM ha))]
+
 /-- For $0 < M$ and $|a| < M$, the outer horizon radius satisfies $M < r_+(M, a)$. -/
 theorem mass_lt_outerHorizonRadius {M a : ℝ} (hM : 0 < M) (ha : |a| < M) :
     M < outerHorizonRadius M a := by
   rw [outerHorizonRadius_apply]
   linarith [Real.sqrt_pos.mpr (sub_pos.mpr (sq_lt_sq_of_abs_lt_pos hM ha))]
+
 /-- For $0 < M$ and $|a| < M$, $r_-(M, a) < r_+(M, a)$. -/
 theorem innerHorizonRadius_lt_outerHorizonRadius {M a : ℝ} (hM : 0 < M) (ha : |a| < M) :
     innerHorizonRadius M a < outerHorizonRadius M a :=
   (innerHorizonRadius_lt_mass hM ha).trans (mass_lt_outerHorizonRadius hM ha)
+
 /-- Under $a^2 \le M^2$, $\kappa_+(M, a) = \sqrt{M^2 - a^2} / (2 M r_+(M, a))$. -/
 theorem outerSurfaceGravity_eq {M a : ℝ} (ha : a ^ 2 ≤ M ^ 2) :
     outerSurfaceGravity M a = Real.sqrt (M ^ 2 - a ^ 2) / (2 * M * outerHorizonRadius M a) := by
   rw [outerSurfaceGravity_apply, outerHorizonRadius_sub_innerHorizonRadius,
     outerHorizonRadius_sq_add_sq ha]
   exact mul_div_mul_left _ _ two_ne_zero
+
 /-- For $0 < M$ and $|a| < M$, the outer horizon surface gravity $\kappa_+(M, a)$ is positive. -/
 theorem outerSurfaceGravity_pos {M a : ℝ} (hM : 0 < M) (ha : |a| < M) :
     0 < outerSurfaceGravity M a := by
@@ -291,6 +331,7 @@ theorem sq_add_sq_pos_of_kerrHorizonPoly_pos {M a y : ℝ} (hΔ : 0 < kerrHorizo
   by_contra hle; have hy : y = 0 := by nlinarith [sq_nonneg y, sq_nonneg a]
   have ha : a = 0 := by nlinarith [sq_nonneg y, sq_nonneg a]
   rw [kerrHorizonPoly_apply, hy, ha] at hΔ; norm_num at hΔ
+
 /-- Whenever $\Delta_{M, a}(y) > 0$, the tortoise metric ratio $f^{\mathrm{tort}}_{M, a}(y) >
 0$. -/
 theorem tortoiseMetricRatio_pos_of_kerrHorizonPoly_pos {M a y : ℝ}
@@ -410,10 +451,12 @@ theorem bijOn_kerrTortoiseCoord {M a : ℝ} (hM : 0 < M) (ha : |a| < M) :
 /-- The normal-form radial profile $Y(r) = \Delta_{M, a}(r)^{(s + 1)/2} R(r)$. -/
 noncomputable def radialNormalProfile (M a s : ℝ) (R : ℝ → ℂ) (r : ℝ) : ℂ :=
   ((kerrHorizonPoly M a r) ^ ((s + 1) / 2) : ℝ) * R r
+
 /-- Function-level defining formula for `radialNormalProfile`. -/
 theorem radialNormalProfile_def (M a s : ℝ) (R : ℝ → ℂ) :
     radialNormalProfile M a s R = fun r ↦ ((kerrHorizonPoly M a r) ^ ((s + 1) / 2) : ℝ) * R r := by
   rfl
+
 /-- Pointwise evaluation of `radialNormalProfile M a s R` at $r$. -/
 @[grind =] theorem radialNormalProfile_apply (M a s : ℝ) (R : ℝ → ℂ) (r : ℝ) :
     radialNormalProfile M a s R r = ((kerrHorizonPoly M a r) ^ ((s + 1) / 2) : ℝ) * R r := by rfl
@@ -422,27 +465,33 @@ theorem radialNormalProfile_def (M a s : ℝ) (R : ℝ → ℂ) :
 noncomputable def radialNormalPotential (M a s : ℝ) (V : ℝ → ℂ) (r : ℝ) : ℂ :=
   -V r / (kerrHorizonPoly M a r : ℂ) +
     ((s * (s + 1) * (r - M) ^ 2 - (s + 1) * (M ^ 2 - a ^ 2)) / kerrHorizonPoly M a r ^ 2 : ℝ)
+
 /-- Function-level defining formula for `radialNormalPotential`. -/
 theorem radialNormalPotential_def (M a s : ℝ) (V : ℝ → ℂ) :
     radialNormalPotential M a s V = fun r ↦ -V r / (kerrHorizonPoly M a r : ℂ) +
       ((s * (s + 1) * (r - M) ^ 2 - (s + 1) * (M ^ 2 - a ^ 2)) /
         kerrHorizonPoly M a r ^ 2 : ℝ) := by rfl
+
 /-- Pointwise evaluation of `radialNormalPotential M a s V` at $r$. -/
 @[grind =] theorem radialNormalPotential_apply (M a s : ℝ) (V : ℝ → ℂ) (r : ℝ) :
     radialNormalPotential M a s V r = -V r / (kerrHorizonPoly M a r : ℂ) +
       ((s * (s + 1) * (r - M) ^ 2 - (s + 1) * (M ^ 2 - a ^ 2)) /
         kerrHorizonPoly M a r ^ 2 : ℝ) := by rfl
+
 private lemma contDiff_kerrHorizonPoly (M a : ℝ) (n : WithTop ℕ∞) :
     ContDiff ℝ n (kerrHorizonPoly M a) :=
   ((contDiff_id.pow 2).sub (contDiff_const.mul contDiff_id)).add contDiff_const
+
 private lemma hasDerivAt_kerrHorizonPoly (M a y : ℝ) :
     HasDerivAt (kerrHorizonPoly M a) (2 * (y - M)) y :=
   (((hasDerivAt_pow 2 y).sub ((hasDerivAt_id y).const_mul (2 * M))).add
     (hasDerivAt_const y (a ^ 2))).congr_deriv (by ring)
+
 private lemma hasDerivAt_kerrHorizonPoly_rpow {M a y : ℝ} (q : ℝ) (hΔ : 0 < kerrHorizonPoly M a y) :
     HasDerivAt (fun t ↦ kerrHorizonPoly M a t ^ q)
       (2 * q * (y - M) * kerrHorizonPoly M a y ^ (q - 1)) y :=
   ((hasDerivAt_kerrHorizonPoly M a y).rpow_const (Or.inl hΔ.ne')).congr_deriv (by ring)
+
 private lemma deriv_deriv_ofReal_mul {φ : ℝ → ℝ} {R : ℝ → ℂ} {r : ℝ}
     (hφ : ContDiffAt ℝ 2 φ r) (hR : ContDiffAt ℝ 2 R r) :
     deriv (deriv (fun y ↦ ((φ y : ℝ) : ℂ) * R y)) r =
@@ -536,15 +585,18 @@ real and imaginary parts of $Y : \mathbb{R} \to \mathbb{C}$. -/
 noncomputable def complexLiouvilleTransform (z : ℝ → ℝ) (Y : ℝ → ℂ) (ξ : ℝ) : ℂ :=
   ⟨TauCeti.liouvilleTransform z (fun y ↦ (Y y).re) ξ,
     TauCeti.liouvilleTransform z (fun y ↦ (Y y).im) ξ⟩
+
 /-- Componentwise defining formula for `complexLiouvilleTransform`. -/
 theorem complexLiouvilleTransform_def (z : ℝ → ℝ) (Y : ℝ → ℂ) (ξ : ℝ) :
     complexLiouvilleTransform z Y ξ = ⟨TauCeti.liouvilleTransform z (fun y ↦ (Y y).re) ξ,
       TauCeti.liouvilleTransform z (fun y ↦ (Y y).im) ξ⟩ := by rfl
+
 /-- Pointwise evaluation of `complexLiouvilleTransform z Y` at $\xi$. -/
 @[grind =] theorem complexLiouvilleTransform_apply (z : ℝ → ℝ) (Y : ℝ → ℂ) (ξ : ℝ) :
     complexLiouvilleTransform z Y ξ = Y (z ξ) / (Real.sqrt (deriv z ξ) : ℂ) := by
   apply Complex.ext <;>
     simp [complexLiouvilleTransform_def, Complex.div_ofReal_re, Complex.div_ofReal_im]
+
 /-- The complex Liouville transformation along the identity coordinate change is the identity. -/
 @[simp] theorem complexLiouvilleTransform_id (Y : ℝ → ℂ) : complexLiouvilleTransform id Y = Y := by
   ext ξ; simp [complexLiouvilleTransform_apply]
@@ -569,24 +621,30 @@ theorem complexLiouvilleTransform_radialNormalProfile {M a s ξ : ℝ} {z : ℝ 
 \Delta_{M, a}(y)}{(y^2 + a^2)^2}$. -/
 noncomputable def teukolskyStretchingProfile (M a s y : ℝ) : ℝ :=
   s * (y - M) / (y ^ 2 + a ^ 2) + y * kerrHorizonPoly M a y / (y ^ 2 + a ^ 2) ^ 2
+
 /-- Function-level defining formula for `teukolskyStretchingProfile`. -/
 theorem teukolskyStretchingProfile_def (M a s : ℝ) : teukolskyStretchingProfile M a s = fun y ↦
       s * (y - M) / (y ^ 2 + a ^ 2) + y * kerrHorizonPoly M a y / (y ^ 2 + a ^ 2) ^ 2 := by rfl
+
 /-- Pointwise evaluation of `teukolskyStretchingProfile M a s` at $y$. -/
 @[grind =] theorem teukolskyStretchingProfile_apply (M a s y : ℝ) :
     teukolskyStretchingProfile M a s y =
       s * (y - M) / (y ^ 2 + a ^ 2) + y * kerrHorizonPoly M a y / (y ^ 2 + a ^ 2) ^ 2 := by rfl
+
 private lemma hasDerivAt_sq_add_sq (a y : ℝ) : HasDerivAt (fun t ↦ t ^ 2 + a ^ 2) (2 * y) y :=
   ((hasDerivAt_pow 2 y).add (hasDerivAt_const y (a ^ 2))).congr_deriv (by ring)
+
 private lemma hasDerivAt_sq_add_sq_sq (a y : ℝ) :
     HasDerivAt (fun t ↦ (t ^ 2 + a ^ 2) ^ 2) (2 * (y ^ 2 + a ^ 2) * (2 * y)) y :=
   (show HasDerivAt (fun t ↦ (t ^ 2 + a ^ 2) ^ 2) _ y from (hasDerivAt_sq_add_sq a y).pow 2)
     |>.congr_deriv (by ring)
+
 private lemma hasDerivAt_tortoiseMetricRatio {M a y : ℝ} (hS : y ^ 2 + a ^ 2 ≠ 0) :
     HasDerivAt (tortoiseMetricRatio M a) (2 * M * (y ^ 2 - a ^ 2) / (y ^ 2 + a ^ 2) ^ 2) y := by
   have hd := (hasDerivAt_kerrHorizonPoly M a y).div (hasDerivAt_sq_add_sq a y) hS
   refine (show HasDerivAt (tortoiseMetricRatio M a) _ y from hd).congr_deriv ?_
   rw [kerrHorizonPoly_apply]; field_simp [hS]; ring
+
 private lemma deriv_deriv_tortoiseMetricRatio {M a r : ℝ} (hS : 0 < r ^ 2 + a ^ 2) :
     deriv (deriv (tortoiseMetricRatio M a)) r =
       4 * M * r * (3 * a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 3 := by
@@ -602,6 +660,7 @@ private lemma deriv_deriv_tortoiseMetricRatio {M a r : ℝ} (hS : 0 < r ^ 2 + a 
   have hd_quot : HasDerivAt (fun y ↦ 2 * M * (y ^ 2 - a ^ 2) / (y ^ 2 + a ^ 2) ^ 2) _ r :=
     hd_num.div (hasDerivAt_sq_add_sq_sq a r) (pow_ne_zero 2 hS_ne)
   rw [hd_quot.deriv]; field_simp [hS_ne]; ring
+
 private lemma deriv_teukolskyStretchingProfile {M a s r : ℝ} (hS : r ^ 2 + a ^ 2 ≠ 0) :
     deriv (teukolskyStretchingProfile M a s) r =
       (s * (r ^ 2 + a ^ 2) - s * (r - M) * (2 * r)) / (r ^ 2 + a ^ 2) ^ 2 +
@@ -670,6 +729,7 @@ theorem teukolsky_schwarzian_stretching_eq {M a s ξ : ℝ} {z : ℝ → ℝ}
     teukolskyStretchingProfile_apply]
   dsimp only [f]; rw [tortoiseMetricRatio_apply, hS_def, hΔ_def]
   field_simp [hS_ne]; dsimp only [Δ, S]; rw [kerrHorizonPoly_apply]; ring
+
 private lemma hasDerivAt_complex_mk {u v : ℝ → ℝ} {u' v' x : ℝ}
     (hu : HasDerivAt u u' x) (hv : HasDerivAt v v' x) :
     HasDerivAt (fun t ↦ (⟨u t, v t⟩ : ℂ)) ⟨u', v'⟩ x := by
@@ -677,6 +737,7 @@ private lemma hasDerivAt_complex_mk {u v : ℝ → ℝ} {u' v' x : ℝ}
     ext t; apply Complex.ext <;> simp]
   exact (hu.ofReal_comp.add
     (hv.ofReal_comp.mul_const Complex.I)).congr_deriv (by apply Complex.ext <;> simp)
+
 private lemma deriv_deriv_complex_mk {u v : ℝ → ℝ} {x : ℝ}
     (hu : ContDiffAt ℝ 2 u x) (hv : ContDiffAt ℝ 2 v x) :
     deriv (deriv (fun t ↦ (⟨u t, v t⟩ : ℂ))) x = ⟨deriv (deriv u) x, deriv (deriv v) x⟩ := by
@@ -785,6 +846,7 @@ theorem complexWronskian_eq_on_convex {I : Set ℝ} (hI : Convex ℝ I) {V u u' 
   convex_const_of_hasDerivWithinAt_zero hI
     (fun t ht ↦ hasDerivWithinAt_complexWronskian_zero (hu t ht) (hu' t ht) (hv t ht) (hv' t ht))
     hx hy
+
 private lemma hasDerivWithinAt_univ_of_schrodinger {V u : ℝ → ℂ}
     (hu' : Differentiable ℝ (deriv u)) (hode : ∀ x, deriv (deriv u) x + V x * u x = 0)
     (t : ℝ) : HasDerivWithinAt (deriv u) (-V t * u t) Set.univ t := by
@@ -846,10 +908,12 @@ theorem waveFluxCurrent_eq_of_real_potential {V u : ℝ → ℂ}
 /-- Spatial-infinity wave $A_{\mathrm{in}} e^{-i \omega x} + A_{\mathrm{out}} e^{i \omega x}$. -/
 noncomputable def scatteringInfinityWave (ω : ℝ) (A_in A_out : ℂ) (x : ℝ) : ℂ :=
   A_in * Complex.exp (-Complex.I * ω * x) + A_out * Complex.exp (Complex.I * ω * x)
+
 /-- Function-level defining formula for `scatteringInfinityWave`. -/
 theorem scatteringInfinityWave_def (ω : ℝ) (A_in A_out : ℂ) :
     scatteringInfinityWave ω A_in A_out = fun (x : ℝ) ↦
       A_in * Complex.exp (-Complex.I * ω * x) + A_out * Complex.exp (Complex.I * ω * x) := by rfl
+
 /-- Pointwise evaluation of `scatteringInfinityWave ω A_in A_out` at $x$. -/
 @[grind =] theorem scatteringInfinityWave_apply (ω : ℝ) (A_in A_out : ℂ) (x : ℝ) :
     scatteringInfinityWave ω A_in A_out x =
@@ -858,12 +922,15 @@ theorem scatteringInfinityWave_def (ω : ℝ) (A_in A_out : ℂ) :
 /-- Future-horizon ingoing wave $u_{\mathrm{H}}(x) = B_{\mathrm{tr}} e^{-i k_{\mathrm{H}} x}$. -/
 noncomputable def ingoingHorizonWave (k_H : ℝ) (B_tr : ℂ) (x : ℝ) : ℂ :=
   B_tr * Complex.exp (-Complex.I * k_H * x)
+
 /-- Function-level defining formula for `ingoingHorizonWave`. -/
 theorem ingoingHorizonWave_def (k_H : ℝ) (B_tr : ℂ) :
     ingoingHorizonWave k_H B_tr = fun (x : ℝ) ↦ B_tr * Complex.exp (-Complex.I * k_H * x) := by rfl
+
 /-- Pointwise evaluation of `ingoingHorizonWave k_H B_tr` at $x$. -/
 @[grind =] theorem ingoingHorizonWave_apply (k_H : ℝ) (B_tr : ℂ) (x : ℝ) :
     ingoingHorizonWave k_H B_tr x = B_tr * Complex.exp (-Complex.I * k_H * x) := by rfl
+
 private lemma hasDerivAt_cexp_phase (c : ℂ) (x : ℝ) :
     HasDerivAt (fun t : ℝ ↦ Complex.exp (c * t)) (c * Complex.exp (c * x)) x := by
   have hlin := ((hasDerivAt_id x).ofReal_comp.const_mul c).congr_deriv (mul_one c)

@@ -78,6 +78,7 @@ def intervalFreq (a b : ℝ) (n : ℕ) : ℝ := ((n + 1 : ℕ) : ℝ) * Real.pi 
 
 theorem intervalFreq_def (a b : ℝ) :
     intervalFreq a b = fun n ↦ ((n + 1 : ℕ) : ℝ) * Real.pi / (b - a) := rfl
+
 @[simp, grind =] theorem intervalFreq_apply (a b : ℝ) (n : ℕ) :
     intervalFreq a b n = ((n + 1 : ℕ) : ℝ) * Real.pi / (b - a) := rfl
 
@@ -87,6 +88,7 @@ def intervalEigenvalue (a b : ℝ) (n : ℕ) : ℝ := intervalFreq a b n ^ 2
 
 theorem intervalEigenvalue_def (a b : ℝ) :
     intervalEigenvalue a b = fun n ↦ intervalFreq a b n ^ 2 := rfl
+
 @[simp, grind =] theorem intervalEigenvalue_apply (a b : ℝ) (n : ℕ) :
     intervalEigenvalue a b n = intervalFreq a b n ^ 2 := rfl
 
@@ -156,6 +158,7 @@ def intervalSineMode (a b : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
 
 theorem intervalSineMode_def (a b : ℝ) (n : ℕ) : intervalSineMode a b n = fun x ↦
     ((Real.sqrt (2 / (b - a)) * Real.sin (intervalFreq a b n * (x - a)) : ℝ) : ℂ) := rfl
+
 @[simp, grind =] theorem intervalSineMode_apply (a b : ℝ) (n : ℕ) (x : ℝ) :
     intervalSineMode a b n x =
       ((Real.sqrt (2 / (b - a)) * Real.sin (intervalFreq a b n * (x - a)) : ℝ) : ℂ) := rfl
@@ -363,6 +366,7 @@ def intervalCosineMode (a b : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
 
 theorem intervalCosineMode_def (a b : ℝ) (n : ℕ) : intervalCosineMode a b n = fun x ↦
     ((Real.sqrt (2 / (b - a)) * Real.cos (intervalFreq a b n * (x - a)) : ℝ) : ℂ) := rfl
+
 @[simp, grind =] theorem intervalCosineMode_apply (a b : ℝ) (n : ℕ) (x : ℝ) :
     intervalCosineMode a b n x =
       ((Real.sqrt (2 / (b - a)) * Real.cos (intervalFreq a b n * (x - a)) : ℝ) : ℂ) := rfl

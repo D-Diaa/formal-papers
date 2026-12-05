@@ -155,7 +155,9 @@ private def afeB01 : List (ℕ × ℕ × Bool × ℕ) := [
   (1184434, 15, false, 34415), (1185515, 18, true, 34431), (1186684, 15, false, 34448),
   (1188101, 15, true, 34468), (1189410, 15, false, 34487)
 ]
+
 private lemma afeB01_ok : checkAfeChunk afeB01 = true := rfl
+
 private lemma zB01 : HasHardyZZeros ((1158889 : ℕ) / 1000) ((1189410 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB01_ok
 
@@ -170,7 +172,9 @@ private def afeB02 : List (ℕ × ℕ × Bool × ℕ) := [
   (1214404, 15, true, 34848), (1215747, 18, false, 34867), (1216729, 18, true, 34881),
   (1218019, 15, false, 34900), (1219304, 22, true, 34918)
 ]
+
 private lemma afeB02_ok : checkAfeChunk afeB02 = true := rfl
+
 private lemma zB02 : HasHardyZZeros ((1189410 : ℕ) / 1000) ((1219304 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB02_ok
 
@@ -185,7 +189,9 @@ private def afeB03 : List (ℕ × ℕ × Bool × ℕ) := [
   (1244195, 18, false, 35273), (1245254, 20, true, 35288), (1246514, 15, false, 35306),
   (1247718, 22, true, 35323), (1248666, 18, false, 35336)
 ]
+
 private lemma afeB03_ok : checkAfeChunk afeB03 = true := rfl
+
 private lemma zB03 : HasHardyZZeros ((1219304 : ℕ) / 1000) ((1248666 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB03_ok
 
@@ -200,7 +206,9 @@ private def afeB04 : List (ℕ × ℕ × Bool × ℕ) := [
   (1273729, 20, true, 35689), (1274689, 20, false, 35702), (1276054, 15, true, 35721),
   (1277302, 18, false, 35739), (1278548, 15, true, 35756)
 ]
+
 private lemma afeB04_ok : checkAfeChunk afeB04 = true := rfl
+
 private lemma zB04 : HasHardyZZeros ((1248666 : ℕ) / 1000) ((1278548 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB04_ok
 
@@ -215,7 +223,9 @@ private def afeB05 : List (ℕ × ℕ × Bool × ℕ) := [
   (1302903, 18, false, 36095), (1304337, 15, true, 36115), (1305899, 15, false, 36137),
   (1306888, 20, true, 36150), (1308042, 15, false, 36166)
 ]
+
 private lemma afeB05_ok : checkAfeChunk afeB05 = true := rfl
+
 private lemma zB05 : HasHardyZZeros ((1278548 : ℕ) / 1000) ((1308042 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB05_ok
 
@@ -230,7 +240,9 @@ private def afeB06 : List (ℕ × ℕ × Bool × ℕ) := [
   (1332751, 15, true, 36506), (1334156, 18, false, 36526), (1335173, 20, true, 36540),
   (1336193, 20, false, 36553), (1337240, 20, true, 36568)
 ]
+
 private lemma afeB06_ok : checkAfeChunk afeB06 = true := rfl
+
 private lemma zB06 : HasHardyZZeros ((1308042 : ℕ) / 1000) ((1337240 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB06_ok
 
@@ -245,7 +257,9 @@ private def afeB07 : List (ℕ × ℕ × Bool × ℕ) := [
   (1362126, 15, false, 36906), (1363407, 22, true, 36924), (1364228, 25, false, 36935),
   (1365082, 20, true, 36947), (1366379, 15, false, 36964)
 ]
+
 private lemma afeB07_ok : checkAfeChunk afeB07 = true := rfl
+
 private lemma zB07 : HasHardyZZeros ((1337240 : ℕ) / 1000) ((1366379 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB07_ok
 
@@ -260,7 +274,9 @@ private def afeB08 : List (ℕ × ℕ × Bool × ℕ) := [
   (1391222, 20, true, 37299), (1392248, 25, false, 37312), (1393079, 22, true, 37323),
   (1394304, 15, false, 37340), (1395714, 15, true, 37359)
 ]
+
 private lemma afeB08_ok : checkAfeChunk afeB08 = true := rfl
+
 private lemma zB08 : HasHardyZZeros ((1366379 : ℕ) / 1000) ((1395714 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB08_ok
 
@@ -275,7 +291,9 @@ private def afeB09 : List (ℕ × ℕ × Bool × ℕ) := [
   (1419969, 20, false, 37682), (1421134, 18, true, 37697), (1422187, 22, false, 37711),
   (1423562, 15, true, 37730), (1425027, 15, false, 37749)
 ]
+
 private lemma afeB09_ok : checkAfeChunk afeB09 = true := rfl
+
 private lemma zB09 : HasHardyZZeros ((1395714 : ℕ) / 1000) ((1425027 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB09_ok
 
@@ -290,7 +308,9 @@ private def afeB10 : List (ℕ × ℕ × Bool × ℕ) := [
   (1448906, 18, true, 38064), (1450131, 15, false, 38080), (1451305, 18, true, 38095),
   (1452692, 15, false, 38114), (1453957, 30, true, 38130)
 ]
+
 private lemma afeB10_ok : checkAfeChunk afeB10 = true := rfl
+
 private lemma zB10 : HasHardyZZeros ((1425027 : ℕ) / 1000) ((1453957 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB10_ok
 
@@ -305,7 +325,9 @@ private def afeB11 : List (ℕ × ℕ × Bool × ℕ) := [
   (1477938, 18, false, 38443), (1479101, 18, true, 38459), (1480264, 18, false, 38474),
   (1481366, 18, true, 38488), (1482498, 20, false, 38503)
 ]
+
 private lemma afeB11_ok : checkAfeChunk afeB11 = true := rfl
+
 private lemma zB11 : HasHardyZZeros ((1453957 : ℕ) / 1000) ((1482498 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB11_ok
 
@@ -320,7 +342,9 @@ private def afeB12 : List (ℕ × ℕ × Bool × ℕ) := [
   (1506717, 18, true, 38816), (1507831, 22, false, 38830), (1508767, 22, true, 38842),
   (1509891, 18, false, 38857), (1511157, 15, true, 38873)
 ]
+
 private lemma afeB12_ok : checkAfeChunk afeB12 = true := rfl
+
 private lemma zB12 : HasHardyZZeros ((1482498 : ℕ) / 1000) ((1511157 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB12_ok
 
@@ -335,7 +359,9 @@ private def afeB13 : List (ℕ × ℕ × Bool × ℕ) := [
   (1535370, 28, false, 39183), (1536238, 25, true, 39194), (1537187, 20, false, 39206),
   (1538477, 15, true, 39223), (1539667, 20, false, 39238)
 ]
+
 private lemma afeB13_ok : checkAfeChunk afeB13 = true := rfl
+
 private lemma zB13 : HasHardyZZeros ((1511157 : ℕ) / 1000) ((1539667 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB13_ok
 
@@ -350,7 +376,9 @@ private def afeB14 : List (ℕ × ℕ × Bool × ℕ) := [
   (1563782, 28, true, 39544), (1564583, 28, false, 39554), (1565726, 18, true, 39569),
   (1567013, 15, false, 39585), (1568323, 15, true, 39602)
 ]
+
 private lemma afeB14_ok : checkAfeChunk afeB14 = true := rfl
+
 private lemma zB14 : HasHardyZZeros ((1539667 : ℕ) / 1000) ((1568323 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB14_ok
 
@@ -365,7 +393,9 @@ private def afeB15 : List (ℕ × ℕ × Bool × ℕ) := [
   (1592031, 20, false, 39900), (1593111, 22, true, 39913), (1594057, 20, false, 39925),
   (1595464, 15, true, 39943), (1596976, 18, false, 39962)
 ]
+
 private lemma afeB15_ok : checkAfeChunk afeB15 = true := rfl
+
 private lemma zB15 : HasHardyZZeros ((1568323 : ℕ) / 1000) ((1596976 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB15_ok
 
@@ -380,7 +410,9 @@ private def afeB16 : List (ℕ × ℕ × Bool × ℕ) := [
   (1620364, 22, true, 40253), (1621437, 18, false, 40267), (1622582, 18, true, 40281),
   (1623897, 15, false, 40297), (1625408, 22, true, 40316)
 ]
+
 private lemma afeB16_ok : checkAfeChunk afeB16 = true := rfl
+
 private lemma zB16 : HasHardyZZeros ((1596976 : ℕ) / 1000) ((1625408 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB16_ok
 
@@ -395,7 +427,9 @@ private def afeB17 : List (ℕ × ℕ × Bool × ℕ) := [
   (1648695, 20, false, 40604), (1649768, 18, true, 40617), (1651075, 18, false, 40633),
   (1652202, 18, true, 40647), (1653362, 18, false, 40661)
 ]
+
 private lemma afeB17_ok : checkAfeChunk afeB17 = true := rfl
+
 private lemma zB17 : HasHardyZZeros ((1625408 : ℕ) / 1000) ((1653362 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB17_ok
 
@@ -410,7 +444,9 @@ private def afeB18 : List (ℕ × ℕ × Bool × ℕ) := [
   (1676960, 15, true, 40950), (1678160, 20, false, 40965), (1679281, 18, true, 40979),
   (1680292, 35, false, 40991), (1681224, 20, true, 41002)
 ]
+
 private lemma afeB18_ok : checkAfeChunk afeB18 = true := rfl
+
 private lemma zB18 : HasHardyZZeros ((1653362 : ℕ) / 1000) ((1681224 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB18_ok
 
@@ -425,7 +461,9 @@ private def afeB19 : List (ℕ × ℕ × Bool × ℕ) := [
   (1705077, 15, false, 41292), (1706417, 35, true, 41308), (1707265, 22, false, 41319),
   (1708213, 28, true, 41330), (1709209, 20, false, 41342)
 ]
+
 private lemma afeB19_ok : checkAfeChunk afeB19 = true := rfl
+
 private lemma zB19 : HasHardyZZeros ((1681224 : ℕ) / 1000) ((1709209 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB19_ok
 
@@ -440,7 +478,9 @@ private def afeB20 : List (ℕ × ℕ × Bool × ℕ) := [
   (1733065, 15, true, 41630), (1734375, 18, false, 41645), (1735378, 40, true, 41657),
   (1735999, 30, false, 41665), (1737179, 18, true, 41679)
 ]
+
 private lemma afeB20_ok : checkAfeChunk afeB20 = true := rfl
+
 private lemma zB20 : HasHardyZZeros ((1709209 : ℕ) / 1000) ((1737179 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB20_ok
 
@@ -455,7 +495,9 @@ private def afeB21 : List (ℕ × ℕ × Bool × ℕ) := [
   (1760953, 18, false, 41963), (1762144, 28, true, 41977), (1763108, 22, false, 41989),
   (1764155, 25, true, 42001), (1765037, 25, false, 42012)
 ]
+
 private lemma afeB21_ok : checkAfeChunk afeB21 = true := rfl
+
 private lemma zB21 : HasHardyZZeros ((1737179 : ℕ) / 1000) ((1765037 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB21_ok
 
@@ -470,7 +512,9 @@ private def afeB22 : List (ℕ × ℕ × Bool × ℕ) := [
   (1788729, 20, true, 42293), (1789846, 20, false, 42306), (1790851, 22, true, 42318),
   (1791935, 18, false, 42331), (1793071, 25, true, 42344)
 ]
+
 private lemma afeB22_ok : checkAfeChunk afeB22 = true := rfl
+
 private lemma zB22 : HasHardyZZeros ((1765037 : ℕ) / 1000) ((1793071 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB22_ok
 
@@ -485,7 +529,9 @@ private def afeB23 : List (ℕ × ℕ × Bool × ℕ) := [
   (1816549, 40, false, 42620), (1817330, 25, true, 42630), (1818505, 18, false, 42643),
   (1819700, 20, true, 42657), (1820747, 20, false, 42670)
 ]
+
 private lemma afeB23_ok : checkAfeChunk afeB23 = true := rfl
+
 private lemma zB23 : HasHardyZZeros ((1793071 : ℕ) / 1000) ((1820747 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB23_ok
 
@@ -500,7 +546,9 @@ private def afeB24 : List (ℕ × ℕ × Bool × ℕ) := [
   (1844216, 25, true, 42944), (1845088, 30, false, 42954), (1845979, 22, true, 42964),
   (1847342, 15, false, 42980), (1848527, 28, true, 42994)
 ]
+
 private lemma afeB24_ok : checkAfeChunk afeB24 = true := rfl
+
 private lemma zB24 : HasHardyZZeros ((1820747 : ℕ) / 1000) ((1848527 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB24_ok
 
@@ -515,7 +563,9 @@ private def afeB25 : List (ℕ × ℕ × Bool × ℕ) := [
   (1871877, 25, false, 43265), (1872653, 40, true, 43274), (1873769, 20, false, 43287),
   (1874711, 30, true, 43297), (1876114, 15, false, 43314)
 ]
+
 private lemma afeB25_ok : checkAfeChunk afeB25 = true := rfl
+
 private lemma zB25 : HasHardyZZeros ((1848527 : ℕ) / 1000) ((1876114 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB25_ok
 
@@ -530,7 +580,9 @@ private def afeB26 : List (ℕ × ℕ × Bool × ℕ) := [
   (1899359, 22, true, 43581), (1900289, 28, false, 43592), (1901298, 20, true, 43603),
   (1902394, 22, false, 43616), (1903512, 18, true, 43629)
 ]
+
 private lemma afeB26_ok : checkAfeChunk afeB26 = true := rfl
+
 private lemma zB26 : HasHardyZZeros ((1876114 : ℕ) / 1000) ((1903512 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB26_ok
 
@@ -545,7 +597,9 @@ private def afeB27 : List (ℕ × ℕ × Bool × ℕ) := [
   (1926546, 30, false, 43892), (1927699, 18, true, 43905), (1928899, 20, false, 43919),
   (1929873, 25, true, 43930), (1931085, 18, false, 43944)
 ]
+
 private lemma afeB27_ok : checkAfeChunk afeB27 = true := rfl
+
 private lemma zB27 : HasHardyZZeros ((1903512 : ℕ) / 1000) ((1931085 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB27_ok
 
@@ -560,7 +614,9 @@ private def afeB28 : List (ℕ × ℕ × Bool × ℕ) := [
   (1953982, 28, true, 44203), (1954913, 25, false, 44214), (1956159, 18, true, 44228),
   (1957508, 18, false, 44243), (1958583, 28, true, 44255)
 ]
+
 private lemma afeB28_ok : checkAfeChunk afeB28 = true := rfl
+
 private lemma zB28 : HasHardyZZeros ((1931085 : ℕ) / 1000) ((1958583 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB28_ok
 
@@ -575,7 +631,9 @@ private def afeB29 : List (ℕ × ℕ × Bool × ℕ) := [
   (1981371, 30, false, 44512), (1982253, 25, true, 44522), (1983356, 18, false, 44534),
   (1984670, 15, true, 44549), (1986020, 18, false, 44564)
 ]
+
 private lemma afeB29_ok : checkAfeChunk afeB29 = true := rfl
+
 private lemma zB29 : HasHardyZZeros ((1958583 : ℕ) / 1000) ((1986020 : ℕ) / 1000) 25 :=
   zeros_of_afe_chunk rfl afeB29_ok
 
@@ -587,7 +645,9 @@ private def afeB30 : List (ℕ × ℕ × Bool × ℕ) := [
   (1998912, 22, false, 44709), (1999944, 28, true, 44720), (2000708, 35, false, 44729),
   (2002500, 18, true, 44749)
 ]
+
 private lemma afeB30_ok : checkAfeChunk afeB30 = true := rfl
+
 private lemma zB30 : HasHardyZZeros ((1986020 : ℕ) / 1000) ((2002500 : ℕ) / 1000) 15 :=
   zeros_of_afe_chunk rfl afeB30_ok
 

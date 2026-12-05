@@ -72,11 +72,17 @@ section Simp
 variable {ι : Type*} {η : ι → ℝ}
 
 @[simp] theorem ofPi_toPi (u : WeightedLinfty ι η) : ofPi u.toPi = u := rfl
+
 @[simp] theorem toPi_ofPi (u : ι → ℝ) : (ofPi u : WeightedLinfty ι η).toPi = u := rfl
+
 @[simp] theorem toPi_zero : (0 : WeightedLinfty ι η).toPi = 0 := by rfl
+
 @[simp] theorem toPi_add (u v : WeightedLinfty ι η) : (u + v).toPi = u.toPi + v.toPi := by rfl
+
 @[simp] theorem toPi_sub (u v : WeightedLinfty ι η) : (u - v).toPi = u.toPi - v.toPi := by rfl
+
 @[simp] theorem toPi_neg (u : WeightedLinfty ι η) : (-u).toPi = -u.toPi := by rfl
+
 @[simp] theorem toPi_smul (c : ℝ) (u : WeightedLinfty ι η) : (c • u).toPi = c • u.toPi := by rfl
 
 @[simp] theorem toPi_sum {α : Type*} (s : Finset α) (f : α → WeightedLinfty ι η) :

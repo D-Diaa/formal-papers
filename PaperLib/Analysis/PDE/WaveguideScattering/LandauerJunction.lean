@@ -67,6 +67,7 @@ private lemma unitary_adjoint_comp_blocks (hS : S ∈ unitary _) :
   have h : S.adjoint ∘L S = .id 𝕜 _ := (Unitary.mem_iff.mp hS).1
   conv_lhs at h => rw [← blockOp_blockEntries S, adjoint_blockOp, blockOp_comp_blockOp]
   rw [← blockOp_id, blockOp_eq_iff] at h; exact ⟨h.1, h.2.1, h.2.2.2⟩
+
 private lemma unitary_comp_adjoint_blocks (hS : S ∈ unitary _) :
     (S.blockEntry11 ∘L S.blockEntry11.adjoint + S.blockEntry12 ∘L S.blockEntry12.adjoint =
         .id 𝕜 H₁) ∧
@@ -81,22 +82,27 @@ private lemma unitary_comp_adjoint_blocks (hS : S ∈ unitary _) :
 theorem adjoint_blockEntry11_comp_add_adjoint_blockEntry21_comp (hS : S ∈ unitary _) :
     S.blockEntry11.adjoint ∘L S.blockEntry11 + S.blockEntry21.adjoint ∘L S.blockEntry21 =
       .id 𝕜 H₁ := (unitary_adjoint_comp_blocks hS).1
+
 /-- Incoming-lead `H₂` flux conservation `S₂₂† S₂₂ + S₁₂† S₁₂ = I_{H₂}` for unitary `S`. -/
 theorem adjoint_blockEntry22_comp_add_adjoint_blockEntry12_comp (hS : S ∈ unitary _) :
     S.blockEntry22.adjoint ∘L S.blockEntry22 + S.blockEntry12.adjoint ∘L S.blockEntry12 =
       .id 𝕜 H₂ := by rw [add_comm]; exact (unitary_adjoint_comp_blocks hS).2.2
+
 /-- Outgoing-lead `H₁` flux conservation `S₁₁ S₁₁† + S₁₂ S₁₂† = I_{H₁}` for unitary `S`. -/
 theorem blockEntry11_comp_adjoint_add_blockEntry12_comp_adjoint (hS : S ∈ unitary _) :
     S.blockEntry11 ∘L S.blockEntry11.adjoint + S.blockEntry12 ∘L S.blockEntry12.adjoint =
       .id 𝕜 H₁ := (unitary_comp_adjoint_blocks hS).1
+
 /-- Outgoing-lead `H₂` flux conservation `S₂₂ S₂₂† + S₂₁ S₂₁† = I_{H₂}` for unitary `S`. -/
 theorem blockEntry22_comp_adjoint_add_blockEntry21_comp_adjoint (hS : S ∈ unitary _) :
     S.blockEntry22 ∘L S.blockEntry22.adjoint + S.blockEntry21 ∘L S.blockEntry21.adjoint =
       .id 𝕜 H₂ := by rw [add_comm]; exact (unitary_comp_adjoint_blocks hS).2.2
+
 /-- Incoming-channel phase orthogonality `S₁₁† S₁₂ + S₂₁† S₂₂ = 0` for unitary `S`. -/
 theorem adjoint_blockEntry11_comp_blockEntry12_add (hS : S ∈ unitary _) :
     S.blockEntry11.adjoint ∘L S.blockEntry12 + S.blockEntry21.adjoint ∘L S.blockEntry22 = 0 :=
   (unitary_adjoint_comp_blocks hS).2.1
+
 /-- Outgoing-channel phase orthogonality `S₁₁ S₂₁† + S₁₂ S₂₂† = 0` for unitary `S`. -/
 theorem blockEntry11_comp_adjoint_blockEntry21_add (hS : S ∈ unitary _) :
     S.blockEntry11 ∘L S.blockEntry21.adjoint + S.blockEntry12 ∘L S.blockEntry22.adjoint = 0 :=
@@ -110,19 +116,23 @@ variable {𝕜 H₁ H₂ : Type*} [RCLike 𝕜]
 
 /-- Local completeness instance for the finite-dimensional lead space `H₁`. -/
 local instance instCompleteSpaceH₁ : CompleteSpace H₁ := FiniteDimensional.completeSpace 𝕜 H₁
+
 /-- Local completeness instance for the finite-dimensional lead space `H₂`. -/
 local instance instCompleteSpaceH₂ : CompleteSpace H₂ := FiniteDimensional.completeSpace 𝕜 H₂
 
 /-- Dimensionless left-to-right Landauer-Büttiker conductance `Re tr_{H₁}(S₂₁† S₂₁)`. -/
 @[expose] def landauerConductanceRL (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) : ℝ :=
   RCLike.re ((S.blockEntry21.adjoint ∘L S.blockEntry21).toLinearMap.trace 𝕜 H₁)
+
 /-- Dimensionless right-to-left Landauer-Büttiker conductance `Re tr_{H₂}(S₁₂† S₁₂)`. -/
 @[expose] def landauerConductanceLR (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) : ℝ :=
   RCLike.re ((S.blockEntry12.adjoint ∘L S.blockEntry12).toLinearMap.trace 𝕜 H₂)
+
 /-- Definitional trace formula for `landauerConductanceRL`. -/
 theorem landauerConductanceRL_def (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) :
     landauerConductanceRL S =
       RCLike.re ((S.blockEntry21.adjoint ∘L S.blockEntry21).toLinearMap.trace 𝕜 H₁) := rfl
+
 /-- Definitional trace formula for `landauerConductanceLR`. -/
 theorem landauerConductanceLR_def (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) :
     landauerConductanceLR S =
@@ -132,6 +142,7 @@ theorem landauerConductanceLR_def (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp
 theorem landauerConductanceRL_nonneg (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) :
     0 ≤ landauerConductanceRL S :=
   (RCLike.nonneg_iff.mp (isPositive_adjoint_comp_self S.blockEntry21).toLinearMap.trace_nonneg).1
+
 /-- `landauerConductanceLR` is nonnegative for every bounded two-port operator `S`. -/
 theorem landauerConductanceLR_nonneg (S : WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) :
     0 ≤ landauerConductanceLR S :=
@@ -208,16 +219,20 @@ section ChiralThreeLead
 @[expose] def chiralThreeLeadScattering :
     EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (Equiv.subRight (1 : Fin 3)).symm).toContinuousLinearMap
+
 /-- Definitional coordinate-permutation formula for `chiralThreeLeadScattering`. -/
 theorem chiralThreeLeadScattering_def : chiralThreeLeadScattering =
     (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
       (Equiv.subRight (1 : Fin 3)).symm).toContinuousLinearMap := rfl
+
 /-- Coordinate evaluation `(chiralThreeLeadScattering x) i = x (i - 1)`. -/
 @[simp, grind =] theorem chiralThreeLeadScattering_apply (x : EuclideanSpace ℂ (Fin 3))
     (i : Fin 3) : chiralThreeLeadScattering x i = x (i - 1) := rfl
+
 /-- Explicit action of `chiralThreeLeadScattering` on `3`-tuples `!₂[z₀, z₁, z₂]`. -/
 theorem chiralThreeLeadScattering_tuple (z₀ z₁ z₂ : ℂ) :
     chiralThreeLeadScattering !₂[z₀, z₁, z₂] = !₂[z₂, z₀, z₁] := by ext i; fin_cases i <;> rfl
+
 /-- `chiralThreeLeadScattering` is unitary on `EuclideanSpace ℂ (Fin 3)`. -/
 theorem chiralThreeLeadScattering_mem_unitary :
     chiralThreeLeadScattering ∈
@@ -236,12 +251,14 @@ theorem chiralThreeLeadScattering_prob_one_zero :
         chiralThreeLeadScattering (EuclideanSpace.single 0 1)⟫_ℂ‖ ^ 2 = 1 := by
   rw [EuclideanSpace.inner_single_left, map_one, one_mul, chiralThreeLeadScattering_apply,
     show (1 : Fin 3) - 1 = 0 by decide]; simp
+
 /-- Reverse chiral transmission probability `|⟨e₀, S_{cyc} e₁⟩|² = 0` from lead `1` to lead `0`. -/
 theorem chiralThreeLeadScattering_prob_zero_one :
     ‖⟪EuclideanSpace.single (0 : Fin 3) (1 : ℂ),
         chiralThreeLeadScattering (EuclideanSpace.single 1 1)⟫_ℂ‖ ^ 2 = 0 := by
   rw [EuclideanSpace.inner_single_left, map_one, one_mul, chiralThreeLeadScattering_apply,
     show (0 : Fin 3) - 1 = 2 by decide]; simp
+
 /-- Three-terminal chiral sharpness: `chiralThreeLeadScattering` is unitary on `ℂ³`, yet its
 pairwise transmission probabilities between leads `0` and `1` satisfy `1 ≠ 0`. -/
 theorem chiralThreeLeadScattering_asymmetry :
@@ -268,25 +285,32 @@ variable (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- Definitional `2 × 2` block formula for `fluxSignature`. -/
 theorem fluxSignature_def : fluxSignature 𝕜 H = blockOp (.id 𝕜 H) 0 0 (-.id 𝕜 H) := rfl
+
 /-- Pointwise action of `fluxSignature` on `WithLp.toLp 2 x`. -/
 @[simp, grind =] theorem fluxSignature_apply (x : H × H) :
     fluxSignature 𝕜 H (WithLp.toLp 2 x) = WithLp.toLp 2 (x.1, -x.2) :=
   WithLp.ofLp_injective 2 <| Prod.ext (add_zero x.1) (zero_add (-x.2))
+
 /-- First component of `fluxSignature 𝕜 H w`. -/
 @[simp, grind =] theorem fst_fluxSignature_apply (w : WithLp 2 (H × H)) :
     (fluxSignature 𝕜 H w).fst = w.fst := add_zero w.fst
+
 /-- Second component of `fluxSignature 𝕜 H w`. -/
 @[simp, grind =] theorem snd_fluxSignature_apply (w : WithLp 2 (H × H)) :
     (fluxSignature 𝕜 H w).snd = -w.snd := zero_add (-w.snd)
+
 /-- Top-left `(1, 1)` block entry of `fluxSignature`. -/
 @[simp, grind =] theorem blockEntry11_fluxSignature :
     (fluxSignature 𝕜 H).blockEntry11 = .id 𝕜 H := blockEntry11_blockOp _ _ _ _
+
 /-- Top-right `(1, 2)` block entry of `fluxSignature`. -/
 @[simp, grind =] theorem blockEntry12_fluxSignature :
     (fluxSignature 𝕜 H).blockEntry12 = 0 := blockEntry12_blockOp _ _ _ _
+
 /-- Bottom-left `(2, 1)` block entry of `fluxSignature`. -/
 @[simp, grind =] theorem blockEntry21_fluxSignature :
     (fluxSignature 𝕜 H).blockEntry21 = 0 := blockEntry21_blockOp _ _ _ _
+
 /-- Bottom-right `(2, 2)` block entry of `fluxSignature`. -/
 @[simp, grind =] theorem blockEntry22_fluxSignature :
     (fluxSignature 𝕜 H).blockEntry22 = -.id 𝕜 H := blockEntry22_blockOp _ _ _ _
@@ -295,13 +319,16 @@ theorem fluxSignature_def : fluxSignature 𝕜 H = blockOp (.id 𝕜 H) 0 0 (-.i
 @[simp] theorem adjoint_fluxSignature [CompleteSpace H] :
     (fluxSignature 𝕜 H).adjoint = fluxSignature 𝕜 H := by
   rw [fluxSignature_def, adjoint_blockOp, map_zero, map_neg, adjoint_id]
+
 /-- On a complete Hilbert space, `fluxSignature` is self-adjoint. -/
 theorem isSelfAdjoint_fluxSignature [CompleteSpace H] : IsSelfAdjoint (fluxSignature 𝕜 H) :=
   isSelfAdjoint_iff'.mpr (adjoint_fluxSignature 𝕜 H)
+
 /-- `fluxSignature` is an involution under operator composition. -/
 @[simp] theorem fluxSignature_comp_self :
     fluxSignature 𝕜 H ∘L fluxSignature 𝕜 H = .id 𝕜 (WithLp 2 (H × H)) := by
   rw [fluxSignature_def, blockOp_comp_blockOp]; simp
+
 /-- `Re ⟨w, J_H w⟩ = ‖w.fst‖² - ‖w.snd‖²` expresses net longitudinal power flux. -/
 theorem re_inner_fluxSignature_self (w : WithLp 2 (H × H)) :
     RCLike.re ⟪w, fluxSignature 𝕜 H w⟫_𝕜 = ‖w.fst‖ ^ 2 - ‖w.snd‖ ^ 2 := by
@@ -319,15 +346,19 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 `M† ∘L fluxSignature 𝕜 H ∘L M = fluxSignature 𝕜 H`. -/
 def IsFluxIsometric (M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) : Prop :=
   M.adjoint ∘L fluxSignature 𝕜 H ∘L M = fluxSignature 𝕜 H
+
 /-- Equivalence characterization of `IsFluxIsometric`. -/
 @[simp, grind =] theorem isFluxIsometric_iff (M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :
     IsFluxIsometric M ↔ M.adjoint ∘L fluxSignature 𝕜 H ∘L M = fluxSignature 𝕜 H := Iff.rfl
+
 /-- `.id 𝕜 (WithLp 2 (H × H))` is flux-isometric. -/
 theorem isFluxIsometric_id : IsFluxIsometric (ContinuousLinearMap.id 𝕜 (WithLp 2 (H × H))) := by
   rw [isFluxIsometric_iff, adjoint_id, id_comp, comp_id]
+
 /-- `1 : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)` is flux-isometric. -/
 theorem isFluxIsometric_one : IsFluxIsometric (1 : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :=
   isFluxIsometric_id
+
 /-- Flux-isometric transfer operators are closed under composition. -/
 theorem IsFluxIsometric.comp {M₁ M₂ : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)}
     (h₁ : IsFluxIsometric M₁) (h₂ : IsFluxIsometric M₂) : IsFluxIsometric (M₂ ∘L M₁) := by
@@ -336,6 +367,7 @@ theorem IsFluxIsometric.comp {M₁ M₂ : WithLp 2 (H × H) →L[𝕜] WithLp 2 
       M₁.adjoint ∘L (M₂.adjoint ∘L fluxSignature 𝕜 H ∘L M₂) ∘L M₁ := by
     rw [adjoint_comp]; ext x; simp
   rw [hassoc, h₂, h₁]
+
 /-- On any nontrivial Hilbert space `H`, `0` is not flux-isometric. -/
 theorem not_isFluxIsometric_zero [Nontrivial H] :
     ¬ IsFluxIsometric (0 : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) := by
@@ -354,6 +386,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
   blockOp (-(Ring.inverse M.blockEntry22 ∘L M.blockEntry21)) (Ring.inverse M.blockEntry22)
     (M.blockEntry11 - M.blockEntry12 ∘L Ring.inverse M.blockEntry22 ∘L M.blockEntry21)
     (M.blockEntry12 ∘L Ring.inverse M.blockEntry22)
+
 /-- Potapov-Redheffer scattering-to-transfer transform `ℳ(S)` on `WithLp 2 (H × H)`,
 `[[S₂₁ - S₂₂ S₁₂⁻¹ S₁₁, S₂₂ S₁₂⁻¹], [-S₁₂⁻¹ S₁₁, S₁₂⁻¹]]` via `Ring.inverse S.blockEntry12`. -/
 @[expose] def scatteringToTransfer (S : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :
@@ -361,12 +394,14 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
   blockOp (S.blockEntry21 - S.blockEntry22 ∘L Ring.inverse S.blockEntry12 ∘L S.blockEntry11)
     (S.blockEntry22 ∘L Ring.inverse S.blockEntry12)
     (-(Ring.inverse S.blockEntry12 ∘L S.blockEntry11)) (Ring.inverse S.blockEntry12)
+
 /-- Definitional `2 × 2` block formula for `transferToScattering`. -/
 theorem transferToScattering_def (M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :
     transferToScattering M =
       blockOp (-(Ring.inverse M.blockEntry22 ∘L M.blockEntry21)) (Ring.inverse M.blockEntry22)
         (M.blockEntry11 - M.blockEntry12 ∘L Ring.inverse M.blockEntry22 ∘L M.blockEntry21)
         (M.blockEntry12 ∘L Ring.inverse M.blockEntry22) := rfl
+
 /-- Definitional `2 × 2` block formula for `scatteringToTransfer`. -/
 theorem scatteringToTransfer_def (S : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) :
     scatteringToTransfer S =
@@ -380,30 +415,37 @@ variable (M S : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H))
 @[simp, grind =] theorem blockEntry11_transferToScattering :
     (transferToScattering M).blockEntry11 = -(Ring.inverse M.blockEntry22 ∘L M.blockEntry21) :=
   blockEntry11_blockOp _ _ _ _
+
 /-- Top-right `(1, 2)` block entry of `transferToScattering`. -/
 @[simp, grind =] theorem blockEntry12_transferToScattering :
     (transferToScattering M).blockEntry12 = Ring.inverse M.blockEntry22 :=
   blockEntry12_blockOp _ _ _ _
+
 /-- Bottom-left `(2, 1)` block entry of `transferToScattering`. -/
 @[simp, grind =] theorem blockEntry21_transferToScattering : (transferToScattering M).blockEntry21 =
     M.blockEntry11 - M.blockEntry12 ∘L Ring.inverse M.blockEntry22 ∘L M.blockEntry21 :=
   blockEntry21_blockOp _ _ _ _
+
 /-- Bottom-right `(2, 2)` block entry of `transferToScattering`. -/
 @[simp, grind =] theorem blockEntry22_transferToScattering :
     (transferToScattering M).blockEntry22 = M.blockEntry12 ∘L Ring.inverse M.blockEntry22 :=
   blockEntry22_blockOp _ _ _ _
+
 /-- Top-left `(1, 1)` block entry of `scatteringToTransfer`. -/
 @[simp, grind =] theorem blockEntry11_scatteringToTransfer : (scatteringToTransfer S).blockEntry11 =
     S.blockEntry21 - S.blockEntry22 ∘L Ring.inverse S.blockEntry12 ∘L S.blockEntry11 :=
   blockEntry11_blockOp _ _ _ _
+
 /-- Top-right `(1, 2)` block entry of `scatteringToTransfer`. -/
 @[simp, grind =] theorem blockEntry12_scatteringToTransfer :
     (scatteringToTransfer S).blockEntry12 = S.blockEntry22 ∘L Ring.inverse S.blockEntry12 :=
   blockEntry12_blockOp _ _ _ _
+
 /-- Bottom-left `(2, 1)` block entry of `scatteringToTransfer`. -/
 @[simp, grind =] theorem blockEntry21_scatteringToTransfer :
     (scatteringToTransfer S).blockEntry21 = -(Ring.inverse S.blockEntry12 ∘L S.blockEntry11) :=
   blockEntry21_blockOp _ _ _ _
+
 /-- Bottom-right `(2, 2)` block entry of `scatteringToTransfer`. -/
 @[simp, grind =] theorem blockEntry22_scatteringToTransfer :
     (scatteringToTransfer S).blockEntry22 = Ring.inverse S.blockEntry12 :=
@@ -422,10 +464,12 @@ end TransformEntries
     blockEntry22_blockOp, blockEntry11_transparentScattering, blockEntry12_transparentScattering,
     blockEntry21_transparentScattering, blockEntry22_transparentScattering, hinv, comp_zero,
     zero_comp, neg_zero, sub_zero, and_self]
+
 /-- Multiplicative-unit form `transferToScattering 1 = transparentScattering 𝕜 H`. -/
 theorem transferToScattering_one :
     transferToScattering (1 : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) =
       transparentScattering 𝕜 H := transferToScattering_id
+
 /-- If `M.blockEntry22` is invertible, then `(transferToScattering M).blockEntry12` is invertible.
 -/
 theorem isUnit_blockEntry12_transferToScattering
@@ -445,6 +489,7 @@ private lemma potapov_inv_blocks (A B C D : H →L[𝕜] H) (hD : IsUnit D) :
   · ext x
     simpa only [comp_apply, neg_apply, map_neg, neg_neg, one_apply_eq_self] using
       DFunLike.congr_fun hR (C x)
+
 /-- Left inverse law `ℳ(𝒮(M)) = M` when `IsUnit M.blockEntry22`. -/
 theorem scatteringToTransfer_transferToScattering
     {M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)} (hM : IsUnit M.blockEntry22) :
@@ -464,6 +509,7 @@ theorem isUnit_blockEntry22_scatteringToTransfer
     {S : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)} (hS : IsUnit S.blockEntry12) :
     IsUnit (scatteringToTransfer S).blockEntry22 :=
   blockEntry22_scatteringToTransfer S ▸ hS.ringInverse
+
 /-- Right inverse law `𝒮(ℳ(S)) = S` when `IsUnit S.blockEntry12`. -/
 theorem transferToScattering_scatteringToTransfer
     {S : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)} (hS : IsUnit S.blockEntry12) :
@@ -487,11 +533,13 @@ and scattering operators with `IsUnit S.blockEntry12`. -/
   invFun S := ⟨scatteringToTransfer S.1, isUnit_blockEntry22_scatteringToTransfer S.2⟩
   left_inv M := Subtype.ext (scatteringToTransfer_transferToScattering M.2)
   right_inv S := Subtype.ext (transferToScattering_scatteringToTransfer S.2)
+
 /-- Forward coercion of `transferScatteringEquiv` applies `transferToScattering`. -/
 @[simp] theorem coe_transferScatteringEquiv_apply
     (M : {M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H) // IsUnit M.blockEntry22}) :
     (transferScatteringEquiv 𝕜 H M : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H)) =
       transferToScattering M.1 := rfl
+
 /-- Inverse coercion of `transferScatteringEquiv` applies `scatteringToTransfer`. -/
 @[simp] theorem coe_transferScatteringEquiv_symm_apply
     (S : {S : WithLp 2 (H × H) →L[𝕜] WithLp 2 (H × H) // IsUnit S.blockEntry12}) :
@@ -661,8 +709,10 @@ section DemocraticOnesRaw
 variable (ι : Type*)
 /-- Democratic all-ones vector `1_ι = (1)_{j ∈ ι}` in `EuclideanSpace ℂ ι`. -/
 @[expose] def democraticOnes : EuclideanSpace ℂ ι := WithLp.toLp 2 (fun _ : ι ↦ (1 : ℂ))
+
 /-- Definitional coordinate representation of `democraticOnes`. -/
 theorem democraticOnes_def : democraticOnes ι = WithLp.toLp 2 (fun _ : ι ↦ (1 : ℂ)) := rfl
+
 /-- Coordinate evaluation `democraticOnes ι j = 1`. -/
 @[simp, grind =] theorem democraticOnes_apply (j : ι) : democraticOnes ι j = 1 := rfl
 
@@ -680,12 +730,15 @@ variable {ι : Type*} [Fintype ι]
 /-- Squared `L²` norm `‖democraticOnes ι‖ ^ 2 = Fintype.card ι`. -/
 @[simp, grind =] theorem norm_sq_democraticOnes :
     ‖democraticOnes ι‖ ^ 2 = (Fintype.card ι : ℝ) := by simp [EuclideanSpace.norm_sq_eq]
+
 /-- Inner product `⟨1_ι, 1_ι⟩ = |ι|` of `democraticOnes ι` with itself. -/
 @[grind =] theorem inner_democraticOnes_self :
     ⟪democraticOnes ι, democraticOnes ι⟫_ℂ = (Fintype.card ι : ℂ) := by rw [PiLp.inner_apply]; simp
+
 /-- The `L²` norm of `democraticOnes ι` is `√(Fintype.card ι)`. -/
 theorem norm_democraticOnes : ‖democraticOnes ι‖ = Real.sqrt (Fintype.card ι : ℝ) := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_sq_democraticOnes]
+
 /-- Inner product `⟪democraticOnes ι, EuclideanSpace.single l c⟫_ℂ = c`. -/
 @[simp] theorem inner_democraticOnes_single [DecidableEq ι] (l : ι) (c : ℂ) :
     ⟪democraticOnes ι, EuclideanSpace.single l c⟫_ℂ = c := by
@@ -700,12 +753,14 @@ variable (ι) in
   -ContinuousLinearMap.id ℂ (EuclideanSpace ℂ ι) +
     ((2 * (k : ℂ)) / ((Fintype.card ι : ℂ) * (k : ℂ) + Complex.I * α)) •
       InnerProductSpace.rankOne ℂ (democraticOnes ι) (democraticOnes ι)
+
 /-- Definitional rank-one perturbation formula for `starJunctionScattering`. -/
 theorem starJunctionScattering_def (k : ℝ) (α : ℂ) :
     starJunctionScattering ι k α =
       -ContinuousLinearMap.id ℂ (EuclideanSpace ℂ ι) +
         ((2 * (k : ℂ)) / ((Fintype.card ι : ℂ) * (k : ℂ) + Complex.I * α)) •
           InnerProductSpace.rankOne ℂ (democraticOnes ι) (democraticOnes ι) := rfl
+
 /-- Pointwise action of `starJunctionScattering` on `x : EuclideanSpace ℂ ι`. -/
 @[simp, grind =] theorem starJunctionScattering_apply (k : ℝ) (α : ℂ) (x : EuclideanSpace ℂ ι) :
     starJunctionScattering ι k α x =
@@ -720,15 +775,18 @@ theorem re_starJunctionDenom (k : ℝ) (α : ℂ) :
     ((Fintype.card ι : ℂ) * (k : ℂ) + Complex.I * α).re = (Fintype.card ι : ℝ) * k - α.im := by
   simp only [Complex.add_re, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+
 /-- The Kirchhoff-Robin denominator `|ι| k + i α` is nonzero whenever `Im α < |ι| k`. -/
 theorem starJunctionDenom_ne_zero {k : ℝ} {α : ℂ} (h : α.im < (Fintype.card ι : ℝ) * k) :
     (Fintype.card ι : ℂ) * (k : ℂ) + Complex.I * α ≠ 0 := by
   intro h0; have hre := congrArg Complex.re h0
   rw [re_starJunctionDenom, Complex.zero_re] at hre; linarith
+
 /-- On a nonempty finite lead set with `0 < k`, `Im α ≤ 0` implies `|ι| k + i α ≠ 0`. -/
 theorem starJunctionDenom_ne_zero_of_im_nonpos [Nonempty ι] {k : ℝ} (hk : 0 < k)
     {α : ℂ} (hα : α.im ≤ 0) : (Fintype.card ι : ℂ) * (k : ℂ) + Complex.I * α ≠ 0 :=
   starJunctionDenom_ne_zero (hα.trans_lt (mul_pos (Nat.cast_pos.mpr Fintype.card_pos) hk))
+
 /-- Symmetric-mode eigenvalue equation `S_{star}(k, α) 1_ι = ((|ι| k - i α) / (|ι| k + i α)) 1_ι`
 whenever `|ι| k + i α ≠ 0`. -/
 theorem starJunctionScattering_democraticOnes {k : ℝ} {α : ℂ}
@@ -750,6 +808,7 @@ theorem starJunctionScattering_apply_of_inner_eq_zero (k : ℝ) (α : ℂ)
     {w : EuclideanSpace ℂ ι} (hw : ⟪democraticOnes ι, w⟫_ℂ = 0) :
     starJunctionScattering ι k α w = -w := by
   rw [starJunctionScattering_apply, hw, zero_smul, smul_zero, add_zero]
+
 /-- Hilbert adjoint `(S_{star}(k, α))† = S_{star}(k, -conj α)`. -/
 @[simp] theorem adjoint_starJunctionScattering (k : ℝ) (α : ℂ) :
     (starJunctionScattering ι k α).adjoint = starJunctionScattering ι k (-star α) := by
@@ -761,11 +820,13 @@ theorem starJunctionScattering_apply_of_inner_eq_zero (k : ℝ) (α : ℂ)
   congr 2; rw [star_div₀, star_mul', star_add, star_mul', star_mul']
   simp only [Complex.star_def, Complex.conj_ofNat, Complex.conj_ofReal, Complex.conj_natCast,
     Complex.conj_I]; ring
+
 private lemma normSq_add_I_mul (r : ℝ) (α : ℂ) :
     Complex.normSq ((r : ℂ) + Complex.I * α) = (r - α.im) ^ 2 + α.re ^ 2 := by
   rw [Complex.normSq_apply]
   simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
+
 private lemma norm_sq_starJunctionEigenvalue (M k : ℝ) (α : ℂ) :
     ‖((M : ℂ) * (k : ℂ) + Complex.I * α)‖ ^ 2 -
       ‖((M : ℂ) * (k : ℂ) - Complex.I * α)‖ ^ 2 = -(4 * M * k * α.im) := by
@@ -839,6 +900,7 @@ private lemma norm_sq_cayley_ratio_iff [Nonempty ι] {k : ℝ} (hk : 0 < k)
   rw [norm_div, div_pow, div_le_one (sq_pos_of_pos hden_pos),
     div_eq_one_iff_eq (sq_pos_of_pos hden_pos).ne']
   exact ⟨⟨fun h ↦ by nlinarith, fun h ↦ by nlinarith⟩, ⟨fun h ↦ by nlinarith, fun h ↦ by nlinarith⟩⟩
+
 /-- Sharp passivity criterion for Kirchhoff-Robin star junctions: on a nonempty finite lead set
 with `0 < k` and `Im α < |ι| k`, `‖starJunctionScattering ι k α‖ ≤ 1 ↔ α.im ≤ 0`. -/
 theorem opNorm_starJunctionScattering_le_one_iff [Nonempty ι] {k : ℝ} (hk : 0 < k)
@@ -901,6 +963,7 @@ theorem inner_single_starJunctionScattering_zero (hk : 0 < k) (j l : ι) :
   have hsingle : (EuclideanSpace.single l (1 : ℂ)) j = if j = l then (1 : ℂ) else 0 := by
     by_cases hjl : j = l <;> simp [hjl]
   rw [hsingle]; congr 1; rw [mul_div_mul_right _ _ hk0]
+
 /-- Two-lead Kirchhoff transparency: when `Fintype.card ι = 2`, diagonal reflection vanishes. -/
 theorem inner_single_starJunctionScattering_zero_of_card_two (hcard : Fintype.card ι = 2)
     (hk : 0 < k) (j : ι) :
@@ -920,6 +983,7 @@ theorem norm_sq_inner_single_starJunctionScattering_zero [Nonempty ι] (hk : 0 <
     push_cast; field_simp [hM0]; ring
   rw [inner_single_starJunctionScattering_zero hk j j]
   simp only [↓reduceIte, hval, Complex.norm_real, Real.norm_eq_abs, sq_abs, neg_sq]
+
 /-- Topological multi-lead reflection: for `3 ≤ Fintype.card ι` and `0 < k`, every lead at `α = 0`
 has strictly positive reflection probability. -/
 theorem starJunctionScattering_zero_refl_prob_pos (hcard : 3 ≤ Fintype.card ι) (hk : 0 < k)
@@ -956,6 +1020,7 @@ theorem opNorm_starJunctionScattering_sub_neg_one_of_pos {k : ℝ} (hk : 0 < k) 
     ‖starJunctionScattering ι k (α : ℂ) - (-1)‖ =
       2 * (Fintype.card ι : ℝ) * k / Real.sqrt (((Fintype.card ι : ℝ) * k) ^ 2 + α ^ 2) := by
   rw [opNorm_starJunctionScattering_sub_neg_one k α, abs_of_pos hk]
+
 /-- Strong Dirichlet decoupling limit along `|α| → +∞` (`Filter.comap abs Filter.atTop`): as the
 real Robin coupling diverges in magnitude, `‖S_{star}(k, α) - (-1)‖ → 0`. -/
 theorem tendsto_opNorm_starJunctionScattering_cocompact (k : ℝ) :
@@ -977,6 +1042,7 @@ theorem tendsto_opNorm_starJunctionScattering_atTop (k : ℝ) :
       Filter.atTop (nhds 0) :=
   (tendsto_opNorm_starJunctionScattering_cocompact k).mono_left
     Filter.tendsto_abs_atTop_atTop.le_comap
+
 /-- Strong Dirichlet decoupling limit as `α → -∞`: `‖S_{star}(k, α) - (-1)‖ → 0`. -/
 theorem tendsto_opNorm_starJunctionScattering_atBot (k : ℝ) :
     Filter.Tendsto (fun α : ℝ ↦ ‖starJunctionScattering ι k (α : ℂ) - (-1)‖)

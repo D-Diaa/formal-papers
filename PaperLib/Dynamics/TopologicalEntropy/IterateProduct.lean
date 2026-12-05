@@ -571,10 +571,13 @@ private lemma expGrowthSup_poly_mul_pow_le {L s N : ℕ} {β : ℝ} (hN : 1 ≤ 
 
 private def isCoreSym {α β : Type*} : Option (α ⊕ β) → Bool
   | some (Sum.inl _) => true | _ => false
+
 @[simp] private lemma isCoreSym_none {α β : Type*} : isCoreSym (none : Option (α ⊕ β)) = false :=
   rfl
+
 @[simp] private lemma isCoreSym_inl {α β : Type*} (a : α) :
     isCoreSym (some (Sum.inl a) : Option (α ⊕ β)) = true := rfl
+
 @[simp] private lemma isCoreSym_inr {α β : Type*} (b : β) :
     isCoreSym (some (Sum.inr b) : Option (α ⊕ β)) = false := rfl
 

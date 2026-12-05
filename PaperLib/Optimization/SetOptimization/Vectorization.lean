@@ -26,31 +26,45 @@ section CoordExplicit
 variable {X ι : Type*} (Ω : Set X) (F : X → Set (ι → ℝ))
 /-- Product feasible set `{(x, y) | x ∈ Ω ∧ ∀ r : Fin p, y r ∈ F x}` of `(VP_p)`. -/
 def vpFeasibleSet (p : ℕ) : Set (X × (Fin p → ι → ℝ)) := {u | u.1 ∈ Ω ∧ ∀ r : Fin p, u.2 r ∈ F u.1}
+
 theorem vpFeasibleSet_def (p : ℕ) :
     vpFeasibleSet Ω F p = {xy | xy.1 ∈ Ω ∧ ∀ r : Fin p, xy.2 r ∈ F xy.1} := by rfl
+
 /-- Objective map `J_p(x, y)(r, i) = y r i` of the `p`-fold vectorization problem `(VP_p)`. -/
 def vpObj {X ι : Type*} {p : ℕ} (xy : X × (Fin p → ι → ℝ)) (ri : Fin p × ι) : ℝ := xy.2 ri.1 ri.2
+
 theorem vpObj_def {X ι : Type*} {p : ℕ} (u : X × (Fin p → ι → ℝ)) (j : Fin p × ι) :
     vpObj u j = u.2 j.1 j.2 := by rfl
+
 @[simp, grind =] theorem vpObj_apply {X ι : Type*} {p : ℕ} (u : X × (Fin p → ι → ℝ))
     (j : Fin p × ι) : vpObj u j = u.2 j.1 j.2 := by rfl
+
 /-- Set of Kutateladze `ε`-weakly efficient solutions of the `p`-fold vectorization `(VP_p)`. -/
 def vpEpsWargmin (ε : ℝ) (p : ℕ) : Set (X × (Fin p → ι → ℝ)) :=
   {xy | Multiobjective.IsEpsWeaklyEfficient ε (vpFeasibleSet Ω F p) vpObj xy}
+
 theorem vpEpsWargmin_def (ε : ℝ) (p : ℕ) : vpEpsWargmin Ω F ε p =
     {u | Multiobjective.IsEpsWeaklyEfficient ε (vpFeasibleSet Ω F p) vpObj u} := by rfl
+
 /-- Set of exact (`0`-weakly efficient) solutions of `(VP_p)`. -/
 def vpWargmin (p : ℕ) : Set (X × (Fin p → ι → ℝ)) := vpEpsWargmin Ω F 0 p
+
 theorem vpWargmin_def (p : ℕ) : vpWargmin Ω F p = vpEpsWargmin Ω F 0 p := by rfl
+
 /-- Decision-space projection `{xBar | ∃ yBar, (xBar, yBar) ∈ vpEpsWargmin Ω F ε p}` of `(VP_p)`. -/
 def vpEpsWargminProj (ε : ℝ) (p : ℕ) : Set X := {x | ∃ y, (x, y) ∈ vpEpsWargmin Ω F ε p}
+
 theorem vpEpsWargminProj_def (ε : ℝ) (p : ℕ) :
     vpEpsWargminProj Ω F ε p = {x | ∃ y, (x, y) ∈ vpEpsWargmin Ω F ε p} := by rfl
+
 theorem vpEpsWargminProj_subset (ε : ℝ) (p : ℕ) : vpEpsWargminProj Ω F ε p ⊆ Ω :=
   fun _ ⟨_, hy⟩ ↦ hy.mem.1
+
 /-- Decision-space projection of exact (`ε = 0`) weakly efficient solutions of `(VP_p)`. -/
 def vpWargminProj (p : ℕ) : Set X := vpEpsWargminProj Ω F 0 p
+
 theorem vpWargminProj_def (p : ℕ) : vpWargminProj Ω F p = vpEpsWargminProj Ω F 0 p := by rfl
+
 theorem vpWargminProj_subset (p : ℕ) : vpWargminProj Ω F p ⊆ Ω := vpEpsWargminProj_subset Ω F 0 p
 end CoordExplicit
 
@@ -58,9 +72,11 @@ section CoordImplicit
 variable {X ι : Type*} {Ω : Set X} {F : X → Set (ι → ℝ)}
 @[simp, grind =] theorem mem_vpFeasibleSet_iff {p : ℕ} {xy : X × (Fin p → ι → ℝ)} :
     xy ∈ vpFeasibleSet Ω F p ↔ xy.1 ∈ Ω ∧ ∀ r : Fin p, xy.2 r ∈ F xy.1 := by rfl
+
 @[simp, grind =] theorem mem_vpEpsWargmin_iff {ε : ℝ} {p : ℕ} {u : X × (Fin p → ι → ℝ)} :
     u ∈ vpEpsWargmin Ω F ε p ↔
       Multiobjective.IsEpsWeaklyEfficient ε (vpFeasibleSet Ω F p) vpObj u := by rfl
+
 /-- Set-relation characterization of `(xBar, yBar) ∈ vpEpsWargmin Ω F ε p` via `SetLowerLt`. -/
 theorem mem_vpEpsWargmin_iff_not_setLowerLt {ε : ℝ} {p : ℕ} {xBar : X} {yBar : Fin p → ι → ℝ} :
     (xBar, yBar) ∈ vpEpsWargmin Ω F ε p ↔ xBar ∈ Ω ∧ (∀ r, yBar r ∈ F xBar) ∧
@@ -72,26 +88,33 @@ theorem mem_vpEpsWargmin_iff_not_setLowerLt {ε : ℝ} {p : ℕ} {xBar : X} {yBa
       ⟨hxΩ, fun r ↦ (hlt r).choose_spec.1⟩ fun ⟨r, i⟩ ↦ (hlt r).choose_spec.2 i⟩,
     fun ⟨hx, hy, hnd⟩ ↦ ⟨⟨hx, hy⟩, fun ⟨x, y⟩ ⟨hxΩ, hyF⟩ hdom ↦
       hnd x hxΩ fun r ↦ ⟨y r, hyF r, fun i ↦ hdom (r, i)⟩⟩⟩
+
 @[simp, grind =] theorem mem_vpWargmin_iff {p : ℕ} {u : X × (Fin p → ι → ℝ)} :
     u ∈ vpWargmin Ω F p ↔ Multiobjective.IsWeaklyEfficient (vpFeasibleSet Ω F p) vpObj u := by
   rw [vpWargmin_def, mem_vpEpsWargmin_iff, Multiobjective.isEpsWeaklyEfficient_zero_iff]
+
 /-- Set-relation characterization of `(xBar, yBar) ∈ vpWargmin Ω F p` via `Set.range yBar`. -/
 theorem mem_vpWargmin_iff_not_setLowerLt {p : ℕ} {xBar : X} {yBar : Fin p → ι → ℝ} :
     (xBar, yBar) ∈ vpWargmin Ω F p ↔
       xBar ∈ Ω ∧ (∀ r, yBar r ∈ F xBar) ∧ ∀ x ∈ Ω, ¬ SetLowerLt (F x) (Set.range yBar) := by
   simpa only [vpWargmin_def, sub_zero] using
     mem_vpEpsWargmin_iff_not_setLowerLt (Ω := Ω) (F := F) (ε := 0) (p := p)
+
 @[simp, grind =] theorem mem_vpEpsWargminProj_iff {ε : ℝ} {p : ℕ} {xBar : X} :
     xBar ∈ vpEpsWargminProj Ω F ε p ↔ ∃ yBar, (xBar, yBar) ∈ vpEpsWargmin Ω F ε p := by rfl
+
 theorem vpEpsWargminProj_mono_eps {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (p : ℕ) :
     vpEpsWargminProj Ω F ε₁ p ⊆ vpEpsWargminProj Ω F ε₂ p := fun _ ⟨yBar, hy⟩ ↦ ⟨yBar, hy.mono hε⟩
+
 @[simp, grind =] theorem mem_vpWargminProj_iff {p : ℕ} {xBar : X} :
     xBar ∈ vpWargminProj Ω F p ↔ ∃ yBar : Fin p → ι → ℝ, (xBar, yBar) ∈ vpWargmin Ω F p := by rfl
+
 @[simp] theorem vpEpsWargminProj_zero_eq_empty (Ω : Set X) (F : X → Set (ι → ℝ)) (ε : ℝ) :
     vpEpsWargminProj Ω F ε 0 = ∅ := by
   ext x; simp only [mem_vpEpsWargminProj_iff, mem_vpEpsWargmin_iff_not_setLowerLt,
     Set.mem_empty_iff_false, iff_false, not_exists, not_and]
   exact fun _ hx _ hnd ↦ hnd x hx (by simp [setLowerLt_iff])
+
 @[simp] theorem vpWargminProj_zero_eq_empty (Ω : Set X) (F : X → Set (ι → ℝ)) :
     vpWargminProj Ω F 0 = ∅ := vpEpsWargminProj_zero_eq_empty Ω F 0
 end CoordImplicit
@@ -101,31 +124,43 @@ variable {X ι : Type*} (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι))
 /-- Euclidean product feasible set of `(VP_p)` for `F : X → Set (EuclideanSpace ℝ ι)`. -/
 def euclidVpFeasibleSet (p : ℕ) : Set (X × (Fin p → EuclideanSpace ℝ ι)) :=
   {xy | xy.1 ∈ Ω ∧ ∀ r : Fin p, xy.2 r ∈ F xy.1}
+
 theorem euclidVpFeasibleSet_def (p : ℕ) :
     euclidVpFeasibleSet Ω F p = {xy | xy.1 ∈ Ω ∧ ∀ r : Fin p, xy.2 r ∈ F xy.1} := by rfl
+
 /-- Euclidean objective map `euclidVpObj (x, y) (r, i) = (y r).ofLp i` of `(VP_p)`. -/
 def euclidVpObj {X ι : Type*} {p : ℕ} (u : X × (Fin p → EuclideanSpace ℝ ι)) (j : Fin p × ι) : ℝ :=
   (u.2 j.1).ofLp j.2
+
 theorem euclidVpObj_def {X ι : Type*} {p : ℕ} (u : X × (Fin p → EuclideanSpace ℝ ι))
     (j : Fin p × ι) : euclidVpObj u j = (u.2 j.1).ofLp j.2 := by rfl
+
 @[simp, grind =] theorem euclidVpObj_apply {X ι : Type*} {p : ℕ}
     (u : X × (Fin p → EuclideanSpace ℝ ι)) (j : Fin p × ι) : euclidVpObj u j = (u.2 j.1).ofLp j.2 :=
   by rfl
+
 /-- Set of Kutateladze `ε`-weakly efficient solutions of `(VP_p)` on `EuclideanSpace ℝ ι`. -/
 def euclidVpEpsWargmin (ε : ℝ) (p : ℕ) : Set (X × (Fin p → EuclideanSpace ℝ ι)) :=
   {u | Multiobjective.IsEpsWeaklyEfficient ε (euclidVpFeasibleSet Ω F p) euclidVpObj u}
+
 theorem euclidVpEpsWargmin_def (ε : ℝ) (p : ℕ) : euclidVpEpsWargmin Ω F ε p =
     {u | Multiobjective.IsEpsWeaklyEfficient ε (euclidVpFeasibleSet Ω F p) euclidVpObj u} := by rfl
+
 /-- Decision-space projection of `euclidVpEpsWargmin Ω F ε p`. -/
 def euclidVpEpsWargminProj (ε : ℝ) (p : ℕ) : Set X := {x | ∃ y, (x, y) ∈ euclidVpEpsWargmin Ω F ε p}
+
 theorem euclidVpEpsWargminProj_def (ε : ℝ) (p : ℕ) :
     euclidVpEpsWargminProj Ω F ε p = {x | ∃ y, (x, y) ∈ euclidVpEpsWargmin Ω F ε p} := by rfl
+
 theorem euclidVpEpsWargminProj_subset (ε : ℝ) (p : ℕ) : euclidVpEpsWargminProj Ω F ε p ⊆ Ω :=
   fun _ ⟨_, hy⟩ ↦ hy.mem.1
+
 /-- Decision-space projection of exact weakly efficient solutions of Euclidean `(VP_p)`. -/
 def euclidVpWargminProj (p : ℕ) : Set X := euclidVpEpsWargminProj Ω F 0 p
+
 theorem euclidVpWargminProj_def (p : ℕ) :
     euclidVpWargminProj Ω F p = euclidVpEpsWargminProj Ω F 0 p := by rfl
+
 theorem euclidVpWargminProj_subset (p : ℕ) : euclidVpWargminProj Ω F p ⊆ Ω :=
   euclidVpEpsWargminProj_subset Ω F 0 p
 end EuclidExplicit
@@ -134,9 +169,11 @@ variable {X ι : Type*} {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)}
 @[simp, grind =] theorem mem_euclidVpFeasibleSet_iff {p : ℕ}
     {u : X × (Fin p → EuclideanSpace ℝ ι)} :
     u ∈ euclidVpFeasibleSet Ω F p ↔ u.1 ∈ Ω ∧ ∀ r : Fin p, u.2 r ∈ F u.1 := by rfl
+
 @[simp, grind =] theorem mem_euclidVpEpsWargmin_iff {ε : ℝ} {p : ℕ}
     {u : X × (Fin p → EuclideanSpace ℝ ι)} : u ∈ euclidVpEpsWargmin Ω F ε p ↔
       Multiobjective.IsEpsWeaklyEfficient ε (euclidVpFeasibleSet Ω F p) euclidVpObj u := by rfl
+
 private lemma mem_euclidVpEpsWargmin_iff_vpEpsWargmin {ε : ℝ} {p : ℕ} {x : X}
     {y : Fin p → EuclideanSpace ℝ ι} : (x, y) ∈ euclidVpEpsWargmin Ω F ε p ↔
       (x, fun r ↦ (y r).ofLp) ∈ vpEpsWargmin Ω (fun u ↦ (WithLp.equiv 2 (ι → ℝ)) '' F u) ε p := by
@@ -151,8 +188,10 @@ private lemma mem_euclidVpEpsWargmin_iff_vpEpsWargmin {ε : ℝ} {p : ℕ} {x : 
     fun ⟨⟨hx, hy⟩, hnd⟩ ↦ ⟨⟨hx, fun r ↦ ?_⟩, fun ⟨u, w⟩ ⟨hu, hw⟩ hdom ↦
       hnd (u, fun r ↦ (w r).ofLp) ⟨hu, fun r ↦ ⟨w r, hw r, rfl⟩⟩ hdom⟩⟩
   obtain ⟨z, hz, hzeq⟩ := hy r; rwa [← (WithLp.equiv 2 (ι → ℝ)).injective hzeq]
+
 @[simp, grind =] theorem mem_euclidVpEpsWargminProj_iff {ε : ℝ} {p : ℕ} {x : X} :
     x ∈ euclidVpEpsWargminProj Ω F ε p ↔ ∃ y, (x, y) ∈ euclidVpEpsWargmin Ω F ε p := by rfl
+
 /-- Bridge identifying `euclidVpEpsWargminProj` with `vpEpsWargminProj` via `WithLp.equiv`. -/
 theorem euclidVpEpsWargminProj_eq_vpEpsWargminProj (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι))
     (ε : ℝ) (p : ℕ) : euclidVpEpsWargminProj Ω F ε p =
@@ -161,11 +200,13 @@ theorem euclidVpEpsWargminProj_eq_vpEpsWargminProj (Ω : Set X) (F : X → Set (
   exact ⟨fun ⟨y, hy⟩ ↦ ⟨fun r ↦ (y r).ofLp, mem_euclidVpEpsWargmin_iff_vpEpsWargmin.mp hy⟩,
     fun ⟨w, hw⟩ ↦ ⟨fun r ↦ (WithLp.equiv 2 (ι → ℝ)).symm (w r),
       mem_euclidVpEpsWargmin_iff_vpEpsWargmin.mpr hw⟩⟩
+
 @[simp, grind =] theorem mem_euclidVpWargminProj_iff {p : ℕ} {x : X} :
     x ∈ euclidVpWargminProj Ω F p ↔ ∃ y : Fin p → EuclideanSpace ℝ ι,
       Multiobjective.IsWeaklyEfficient (euclidVpFeasibleSet Ω F p) euclidVpObj (x, y) := by
   simp only [euclidVpWargminProj_def, mem_euclidVpEpsWargminProj_iff, mem_euclidVpEpsWargmin_iff,
     Multiobjective.isEpsWeaklyEfficient_zero_iff]
+
 /-- Bridge identifying `euclidVpWargminProj` with `vpWargminProj` via `WithLp.equiv`. -/
 theorem euclidVpWargminProj_eq_vpWargminProj (Ω : Set X) (F : X → Set (EuclideanSpace ℝ ι))
     (p : ℕ) : euclidVpWargminProj Ω F p =
@@ -186,6 +227,7 @@ private lemma exists_fin_linf_cover {ι : Type*} [Finite ι] {K : Set (ι → �
   refine ⟨t.card, ht_ne.card_pos, fun r ↦ (e r).1.1, fun r ↦ (e r).1.2, fun w hw ↦ ?_⟩
   obtain ⟨z, ⟨hz_t, hwz⟩⟩ := Set.mem_iUnion₂.mp (ht hw)
   exact ⟨e.symm ⟨z, hz_t⟩, by simpa [box, e] using hwz⟩
+
 private lemma mem_vpEpsWargminProj_of_cover {X ι : Type*} {Ω : Set X} {F : X → Set (ι → ℝ)} {x : X}
     {ε : ℝ} {p : ℕ} (hx : x ∈ wargminLower Ω F) (y : Fin p → ι → ℝ) (hy : ∀ r, y r ∈ F x)
     (hcov : ∀ z ∈ F x, ∃ r : Fin p, ∀ i : ι, |z i - y r i| < ε) : x ∈ vpEpsWargminProj Ω F ε p :=
@@ -193,6 +235,7 @@ private lemma mem_vpEpsWargminProj_of_cover {X ι : Type*} {Ω : Set X} {F : X �
     hx.not_setLowerLt hu fun z hz ↦ by
       obtain ⟨r, hr⟩ := hcov z hz; obtain ⟨v, hv, hdom⟩ := hlt (fun i ↦ y r i - ε) ⟨r, rfl⟩
       exact ⟨v, hv, fun i ↦ by linarith [neg_abs_le (z i - y r i), hr i, hdom i]⟩⟩⟩
+
 private lemma image_withLp_nonempty_compact {X ι : Type*} {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) :
     ∀ x ∈ Ω, ((WithLp.equiv 2 (ι → ℝ)) '' F x).Nonempty ∧
@@ -208,17 +251,21 @@ theorem vpEpsWargminProj_mono {ε : ℝ} {p₁ p₂ : ℕ} (hp₁ : 1 ≤ p₁) 
   refine ⟨yTilde, ⟨hxBar, fun r ↦ by dsimp only [yTilde]; split_ifs with h <;> exact hyBar_mem _⟩,
     fun ⟨x, y⟩ ⟨hx, hy⟩ hdom ↦ hnd ⟨x, fun r ↦ y ⟨r.1, lt_of_lt_of_le r.2 hp⟩⟩ ⟨hx, fun _ ↦ hy _⟩
       fun ⟨r, i⟩ ↦ by simpa [vpObj_apply, yTilde, r.2] using hdom (⟨r.1, lt_of_lt_of_le r.2 hp⟩, i)⟩
+
 theorem vpWargminProj_mono {p₁ p₂ : ℕ} (hp₁ : 1 ≤ p₁) (hp : p₁ ≤ p₂) :
     vpWargminProj Ω F p₁ ⊆ vpWargminProj Ω F p₂ := vpEpsWargminProj_mono hp₁ hp
+
 /-- **Inner approximation**: `vpWargminProj Ω F p ⊆ wargminLower Ω F` for every `p : ℕ`. -/
 theorem vpWargminProj_subset_wargminLower (Ω : Set X) (F : X → Set (ι → ℝ)) (p : ℕ) :
     vpWargminProj Ω F p ⊆ wargminLower Ω F := fun _ hxBar ↦ by
   obtain ⟨yBar, hyBar⟩ := mem_vpWargminProj_iff.mp hxBar
   rw [mem_vpWargmin_iff_not_setLowerLt] at hyBar; exact ⟨hyBar.1, fun x hx hlt ↦
     hyBar.2.2 x hx (hlt.trans_le fun _ ⟨r, hr⟩ ↦ ⟨yBar r, hyBar.2.1 r, hr ▸ le_rfl⟩)⟩
+
 theorem iUnion_vpWargminProj_subset_wargminLower (Ω : Set X) (F : X → Set (ι → ℝ)) :
     (⋃ (p : ℕ) (_ : 1 ≤ p), vpWargminProj Ω F p) ⊆ wargminLower Ω F :=
   Set.iUnion₂_subset fun p _ ↦ vpWargminProj_subset_wargminLower Ω F p
+
 /-- **Asymptotic approximation** of `wargminLower Ω F` via `vpEpsWargminProj`. -/
 theorem wargminLower_eq_iInter_iUnion_vpEpsWargminProj [Finite ι] [Nonempty ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) : wargminLower Ω F =
@@ -251,6 +298,7 @@ theorem wargminLower_eq_iInter_iUnion_vpEpsWargminProj [Finite ι] [Nonempty ι]
     refine hnd (x, fun r ↦ (yd r).1.1) ⟨hx, fun r ↦ (yd r).1.2⟩ fun ⟨r, i⟩ ↦ ?_
     have hV_ri : (yd r).1.1 i + (yd r).2.1 < yBar r i := Set.mem_iInter.mp (hyd_V r) i
     dsimp [vpObj]; linarith [Finset.inf'_le (fun u ↦ u.2.1) (hyd_t r)]
+
 /-- For finite `ι`, `Bornology.IsBounded` in `ι → ℝ` is equivalent to coordinatewise boundedness. -/
 theorem isBounded_iff_exists_forall_abs_le [Finite ι] {B : Set (ι → ℝ)} :
     Bornology.IsBounded B ↔ ∃ M : ℝ, ∀ y ∈ B, ∀ i : ι, |y i| ≤ M := by classical
@@ -264,6 +312,7 @@ theorem isBounded_iff_exists_forall_abs_le [Finite ι] {B : Set (ι → ℝ)} :
   · exact (Bornology.IsBounded.pi fun _ ↦
       (isCompact_Icc (a := -max 0 M) (b := max 0 M)).isBounded).subset
         fun y hy i _ ↦ abs_le.mp ((hM y hy i).trans (le_max_right 0 M))
+
 /-- **Uniform `p` approximation under bounded `wargminLower` image**. -/
 theorem exists_vpWargminProj_subset_and_wargminLower_subset_of_isBounded [Finite ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x))
@@ -290,6 +339,7 @@ theorem exists_vpWargminProj_subset_and_wargminLower_subset_of_isBounded [Finite
     have htri : |w i - yBar r i| ≤ |w i - z r i| + |yBar r i - z r i| := by
       simpa [abs_sub_comm (z r i) (yBar r i)] using abs_sub_le (w i) (z r i) (yBar r i)
     linarith [hr i]
+
 /-- Coordinatewise-bounded version of uniform `p` approximation on `wargminLower Ω F`. -/
 theorem exists_vpWargminProj_subset_and_wargminLower_subset_of_coord_bdd [Finite ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x))
@@ -299,6 +349,7 @@ theorem exists_vpWargminProj_subset_and_wargminLower_subset_of_coord_bdd [Finite
   obtain ⟨M, hM⟩ := hbdd; refine exists_vpWargminProj_subset_and_wargminLower_subset_of_isBounded hF
     (isBounded_iff_exists_forall_abs_le.mpr ⟨M, fun y hy i ↦ ?_⟩) hε
   obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.mp hy; exact hM x hx y hyx i
+
 /-- **Exactness for finite `Ω`**: `vpWargminProj Ω F (max 1 (Ω.ncard - 1)) = wargminLower Ω F`. -/
 theorem vpWargminProj_max_one_ncard_sub_one_eq_wargminLower [Finite ι] [Nonempty ι]
     (hΩ_fin : Ω.Finite) (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) :
@@ -330,6 +381,7 @@ theorem vpWargminProj_max_one_ncard_sub_one_eq_wargminLower [Finite ι] [Nonempt
     let r : Fin p := ⟨j.1, lt_of_lt_of_le j.2 hcard_le⟩; have her : (e j).1 = x := by simp [j]
     have hyr : yBar r = yMin j := by simp [yBar, r, j.2]
     exact hndMin j (y r) (her.symm ▸ hy r) fun i ↦ hyr ▸ hdom (r, i)
+
 /-- Specialization of finite-`Ω` exactness when `2 ≤ Ω.ncard` at `p = Ω.ncard - 1`. -/
 theorem vpWargminProj_ncard_sub_one_eq_wargminLower [Finite ι] [Nonempty ι] (hΩ_fin : Ω.Finite)
     (hcard : 2 ≤ Ω.ncard) (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) :
@@ -337,6 +389,7 @@ theorem vpWargminProj_ncard_sub_one_eq_wargminLower [Finite ι] [Nonempty ι] (h
   have hp : 1 ≤ Ω.ncard - 1 := Nat.le_sub_of_add_le hcard
   ⟨hp, by simpa only [max_eq_right hp] using
     vpWargminProj_max_one_ncard_sub_one_eq_wargminLower hΩ_fin hF⟩
+
 /-- **Exactness under uniformly bounded Pareto minimal cardinality**. -/
 theorem vpWargminProj_eq_wargminLower_of_paretoMinimalSet_ncard_le [Finite ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) {q : ℕ}
@@ -357,6 +410,7 @@ theorem vpWargminProj_eq_wargminLower_of_paretoMinimalSet_ncard_le [Finite ι]
       (fun z hz ↦ ?_) (setLowerLe_paretoMinimalSet_of_isCompact (hF xBar hxBar.mem).2))⟩⟩
   let idx : Fin t.card := e.symm ⟨z, hM_fin.mem_toFinset.mpr hz⟩
   exact hlt z ⟨⟨idx.1, lt_of_lt_of_le idx.2 ht_le⟩, by simp [yBar, idx.2, idx]⟩
+
 /-- **Supremum-cardinality exactness** for `paretoMinimalSet` cardinalities over `Ω`. -/
 theorem vpWargminProj_sSup_paretoMinimalSet_ncard_eq_wargminLower [Finite ι] (hΩ_ne : Ω.Nonempty)
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) (hbdd : ∃ M : ℕ, ∀ x ∈ Ω,
@@ -378,33 +432,40 @@ variable {X ι : Type*} {Ω : Set X} {F : X → Set (EuclideanSpace ℝ ι)}
 theorem euclidVpEpsWargminProj_mono {ε : ℝ} {p₁ p₂ : ℕ} (hp₁ : 1 ≤ p₁) (hp : p₁ ≤ p₂) :
     euclidVpEpsWargminProj Ω F ε p₁ ⊆ euclidVpEpsWargminProj Ω F ε p₂ := by
   simpa only [euclidVpEpsWargminProj_eq_vpEpsWargminProj] using vpEpsWargminProj_mono hp₁ hp
+
 theorem euclidVpWargminProj_mono {p₁ p₂ : ℕ} (hp₁ : 1 ≤ p₁) (hp : p₁ ≤ p₂) :
     euclidVpWargminProj Ω F p₁ ⊆ euclidVpWargminProj Ω F p₂ := euclidVpEpsWargminProj_mono hp₁ hp
+
 /-- Euclidean inner approximation: `euclidVpWargminProj Ω F p ⊆ euclidWargminLower Ω F`. -/
 theorem euclidVpWargminProj_subset_euclidWargminLower (Ω : Set X)
     (F : X → Set (EuclideanSpace ℝ ι)) (p : ℕ) :
     euclidVpWargminProj Ω F p ⊆ euclidWargminLower Ω F := by
   simpa only [euclidVpWargminProj_eq_vpWargminProj, euclidWargminLower_eq_wargminLower] using
     vpWargminProj_subset_wargminLower Ω _ p
+
 theorem iUnion_euclidVpWargminProj_subset_euclidWargminLower (Ω : Set X)
     (F : X → Set (EuclideanSpace ℝ ι)) :
     (⋃ (p : ℕ) (_ : 1 ≤ p), euclidVpWargminProj Ω F p) ⊆ euclidWargminLower Ω F :=
   Set.iUnion₂_subset fun p _ ↦ euclidVpWargminProj_subset_euclidWargminLower Ω F p
+
 /-- Euclidean asymptotic approximation characterization of `euclidWargminLower Ω F`. -/
 theorem euclidWargminLower_eq_iInter_iUnion_euclidVpEpsWargminProj [Finite ι] [Nonempty ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) : euclidWargminLower Ω F =
       ⋂ (ε : ℝ) (_ : 0 < ε), ⋃ (p : ℕ) (_ : 1 ≤ p), euclidVpEpsWargminProj Ω F ε p := by
   simp only [euclidWargminLower_eq_wargminLower, euclidVpEpsWargminProj_eq_vpEpsWargminProj,
     wargminLower_eq_iInter_iUnion_vpEpsWargminProj (image_withLp_nonempty_compact hF)]
+
 private lemma euclid_isBounded_iff_isBounded_image {B : Set (EuclideanSpace ℝ ι)} :
     Bornology.IsBounded B ↔ Bornology.IsBounded ((WithLp.equiv 2 (ι → ℝ)) '' B) :=
   Bornology.isBounded_induced
+
 /-- For finite `ι`, boundedness in `EuclideanSpace ℝ ι` equals coordinatewise boundedness. -/
 theorem euclid_isBounded_iff_exists_forall_abs_le [Finite ι] {B : Set (EuclideanSpace ℝ ι)} :
     Bornology.IsBounded B ↔ ∃ M : ℝ, ∀ y ∈ B, ∀ i : ι, |y.ofLp i| ≤ M := by
   rw [euclid_isBounded_iff_isBounded_image, isBounded_iff_exists_forall_abs_le]
   simp only [Set.mem_image, WithLp.equiv_apply, forall_exists_index, and_imp]
   exact exists_congr fun M ↦ ⟨fun h x hx ↦ h x.ofLp x hx rfl, fun h _ x hx hxy ↦ hxy ▸ h x hx⟩
+
 /-- Euclidean uniform `p` approximation under bounded `euclidWargminLower` image. -/
 theorem exists_euclidVpWargminProj_subset_and_euclidWargminLower_subset_of_isBounded [Finite ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x))
@@ -417,18 +478,21 @@ theorem exists_euclidVpWargminProj_subset_and_euclidWargminLower_subset_of_isBou
     (image_withLp_nonempty_compact hF) ?_ hε
   rwa [← Set.image_iUnion₂, ← euclidWargminLower_eq_wargminLower,
     ← euclid_isBounded_iff_isBounded_image]
+
 /-- Euclidean exactness for finite `Ω` at `p = max 1 (Ω.ncard - 1)`. -/
 theorem euclidVpWargminProj_max_one_ncard_sub_one_eq_euclidWargminLower [Finite ι] [Nonempty ι]
     (hΩ_fin : Ω.Finite) (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) :
     euclidVpWargminProj Ω F (max 1 (Ω.ncard - 1)) = euclidWargminLower Ω F := by
   simpa only [euclidVpWargminProj_eq_vpWargminProj, euclidWargminLower_eq_wargminLower] using
     vpWargminProj_max_one_ncard_sub_one_eq_wargminLower hΩ_fin (image_withLp_nonempty_compact hF)
+
 /-- Euclidean exactness for finite `Ω` with `2 ≤ Ω.ncard` at `p = Ω.ncard - 1`. -/
 theorem euclidVpWargminProj_ncard_sub_one_eq_euclidWargminLower [Finite ι] [Nonempty ι]
     (hΩ_fin : Ω.Finite) (hcard : 2 ≤ Ω.ncard) (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) :
     1 ≤ Ω.ncard - 1 ∧ euclidVpWargminProj Ω F (Ω.ncard - 1) = euclidWargminLower Ω F := by
   simpa only [euclidVpWargminProj_eq_vpWargminProj, euclidWargminLower_eq_wargminLower] using
     vpWargminProj_ncard_sub_one_eq_wargminLower hΩ_fin hcard (image_withLp_nonempty_compact hF)
+
 /-- Euclidean exactness under uniformly bounded `euclidParetoMinimalSet` cardinality `q`. -/
 theorem euclidVpWargminProj_eq_euclidWargminLower_of_euclidParetoMinimalSet_ncard_le [Finite ι]
     (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) {q : ℕ} (hcard : ∀ x ∈ Ω,
@@ -439,6 +503,7 @@ theorem euclidVpWargminProj_eq_euclidWargminLower_of_euclidParetoMinimalSet_ncar
     (image_withLp_nonempty_compact hF) fun x hx ↦
       ⟨image_euclidParetoMinimalSet (F x) ▸ (hcard x hx).1.image _,
         euclidParetoMinimalSet_ncard_eq (F x) ▸ (hcard x hx).2⟩
+
 /-- Euclidean supremum-cardinality exactness for `euclidParetoMinimalSet`. -/
 theorem euclidVpWargminProj_sSup_euclidParetoMinimalSet_ncard_eq_euclidWargminLower [Finite ι]
     (hΩ_ne : Ω.Nonempty) (hF : ∀ x ∈ Ω, (F x).Nonempty ∧ IsCompact (F x)) (hbdd : ∃ M : ℕ, ∀ x ∈ Ω,
@@ -524,6 +589,7 @@ private lemma exists_mem_closure_iUnion_vpWargminProj_setLowerLe_aux {Ω : Set X
     (Filter.Eventually.of_forall fun j ↦ ?_); dsimp only [Function.comp_apply]
   linarith [hyk_le (φ (ψ j)) (rm (ψ j)) i, hrm (ψ j) i,
     abs_sub_comm (z i) (zk (φ (ψ j)) (rm (ψ j)) i), le_abs_self (zk (φ (ψ j)) (rm (ψ j)) i - z i)]
+
 /-- **Sufficient vectorization and image-space closure property** (restricted-graph form). -/
 theorem exists_mem_closure_iUnion_vpWargminProj_setLowerLe {Ω : Set X} {F : X → Set (ι → ℝ)}
     (hΩ : IsCompact Ω) (hF : ∀ u ∈ Ω, (F u).Nonempty ∧ IsCompact (F u))
@@ -533,6 +599,7 @@ theorem exists_mem_closure_iUnion_vpWargminProj_setLowerLe {Ω : Set X} {F : X �
       xBar ∈ Ω ∧ SetLowerLe (F xBar) (F x) :=
   exists_mem_closure_iUnion_vpWargminProj_setLowerLe_aux hΩ hF hbdd hclosed
     fun _ hu _ ↦ ⟨fun h ↦ h.2, fun hy ↦ ⟨hu, hy⟩⟩
+
 /-- **Sufficient vectorization and image-space closure property** (full-graph form). -/
 theorem exists_mem_closure_iUnion_vpWargminProj_setLowerLe_of_isClosed_graph {Ω : Set X}
     {F : X → Set (ι → ℝ)} (hΩ : IsCompact Ω) (hF : ∀ u ∈ Ω, (F u).Nonempty ∧ IsCompact (F u))
@@ -541,6 +608,7 @@ theorem exists_mem_closure_iUnion_vpWargminProj_setLowerLe_of_isClosed_graph {Ω
     ∀ x ∈ Ω, ∃ xBar ∈ closure (⋃ (p : ℕ) (_ : 1 ≤ p), vpWargminProj Ω F p),
       xBar ∈ Ω ∧ SetLowerLe (F xBar) (F x) :=
   exists_mem_closure_iUnion_vpWargminProj_setLowerLe_aux hΩ hF hbdd hclosed fun _ _ _ ↦ Iff.rfl
+
 private lemma exists_mem_closure_iUnion_euclidVpWargminProj_aux {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} {C : Set (X × EuclideanSpace ℝ ι)} (hΩ : IsCompact Ω)
     (hF : ∀ u ∈ Ω, (F u).Nonempty ∧ IsCompact (F u)) (hbdd : Bornology.IsBounded (⋃ u ∈ Ω, F u))
@@ -555,6 +623,7 @@ private lemma exists_mem_closure_iUnion_euclidVpWargminProj_aux {Ω : Set X}
     (hC_closed.preimage (continuous_fst.prodMk (e.symm.continuous.comp continuous_snd)))
     fun u hu y ↦ ?_; simp only [Set.mem_preimage, hC_iff u hu, Set.mem_image]
   exact ⟨fun hy ↦ ⟨_, hy, e.apply_symm_apply y⟩, fun ⟨z, hz, hzy⟩ ↦ hzy ▸ e.symm_apply_apply z ▸ hz⟩
+
 /-- Euclidean sufficient vectorization and image-space closure property (restricted-graph form). -/
 theorem exists_mem_closure_iUnion_euclidVpWargminProj_euclidSetLowerLe {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} (hΩ : IsCompact Ω)
@@ -564,6 +633,7 @@ theorem exists_mem_closure_iUnion_euclidVpWargminProj_euclidSetLowerLe {Ω : Set
       xBar ∈ Ω ∧ euclidSetLowerLe (F xBar) (F x) :=
   exists_mem_closure_iUnion_euclidVpWargminProj_aux hΩ hF hbdd hclosed
     fun _ hu _ ↦ ⟨fun h ↦ h.2, fun hy ↦ ⟨hu, hy⟩⟩
+
 /-- Euclidean sufficient vectorization and image-space closure property (full-graph form). -/
 theorem exists_mem_closure_iUnion_euclidVpWargminProj_euclidSetLowerLe_of_isClosed_graph {Ω : Set X}
     {F : X → Set (EuclideanSpace ℝ ι)} (hΩ : IsCompact Ω)
@@ -634,6 +704,7 @@ theorem exists_vpWargminProj_one_ssubset_two_eq_wargminLower :
     h0_not_eps, h0_eps⟩
   · rcases hx with rfl | rfl <;> simp [Ω₁]
   · have h0 : (0 : ℝ) ∈ ({1, 2} : Set ℝ) := h (by simp [Ω₁]); norm_num at h0
+
 /-- **Infinite Pareto front strict inclusion**: on `Ω₂ = [0, 1]`, `(⋃ p ≥ 1, vpWargminProj Ω₂ F₂ p)`
 equals `(0, 1] ⊂ [0, 1] = wargminLower Ω₂ F₂ = closure (⋃ p ≥ 1, vpWargminProj Ω₂ F₂ p)`. -/
 theorem exists_iUnion_vpWargminProj_ssubset_wargminLower :

@@ -37,12 +37,11 @@ Series*, CBMS **93**, AMS, 1997, §17), and W. T. Gan, J. P. Hanke, and J.-K. Yu
 Hautes Études Sci.* **93** (2001), 149–196), this module proves under standard Lean axioms (`0`
 megatheorems):
 
-1. **Prime support of $t$, uniformizer factorization, and unit-norm orthogonal splitting**:
+1. **Inert DVR fiber counts**: `inertStratumEquiv`, `natCard_inertDVRFiber_even`, and
+   `natCard_inertDVRFiber_odd`.
+2. **Prime support of $t$, uniformizer factorization, and unit-norm orthogonal splitting**:
    `tPrimesFinset`, `tPrimeExp`, `extendAdicUnitary`, `adicBaseLattice_orthSplit_of_notMem`,
    and `mem_localHermitianDual_of_unramified`.
-2. **Dedekind divisor-sum factorization and local polynomial identities**:
-   `divisor_finsum_eq_prod_tPrimesFinset`, `localDivisorPoly_split`,
-   `localDivisorPoly_inert_even`, and `localDivisorPoly_inert_odd`.
 
 -/
 
@@ -836,12 +835,11 @@ theorem isFullOELattice_comap_orthComplement {F E V : Type*} [Field F] [NumberFi
   rw [orthComplementSpace_form_apply]
   exact hM_int hu w.1 hw
 
-/-- **Adic Orthogonal Splitting at Norm-One-Valuation Primes `t ∉ 𝔭`**: for any integral `𝓞
-  E`-lattice
-`M ⊆ V` containing `v₀` with `H.quadFForm v₀ = t`, at every prime `𝔭` with `t ∉ 𝔭.asIdeal`, both
-`adicBaseLattice F 𝔭 M` and `adicBaseLattice F 𝔭 (cmHermitianDual H M)` split as direct sums of
-`vecSpanLattice F E v₀ 𝔭` with the image of `M ∩ W` (resp. `(M ∩ W)^∨`), inducing an `R_𝔭`-linear
-isomorphism on local dual quotients. -/
+/-- **Adic Orthogonal Splitting at Norm-One-Valuation Primes `t ∉ 𝔭`**: for any integral
+`𝓞 E`-lattice `M ⊆ V` containing `v₀` with `H.quadFForm v₀ = t`, at every prime `𝔭` with
+`t ∉ 𝔭.asIdeal`, both `adicBaseLattice F 𝔭 M` and `adicBaseLattice F 𝔭 (cmHermitianDual H M)`
+split as direct sums of `vecSpanLattice F E v₀ 𝔭` with the image of `M ∩ W` (resp. `(M ∩ W)^∨`),
+inducing a bijection (`Equiv`) on local dual quotients. -/
 theorem adicBaseLattice_orthSplit_of_notMem {F E V : Type*} [Field F] [NumberField F]
     [Field E] [Algebra F E] [Algebra.IsQuadraticExtension F E]
     {σ : E ≃ₐ[F] E} (hσ : σ ≠ 1) [AddCommGroup V] [Module E V] [Module F V] [IsScalarTower F E V]

@@ -47,15 +47,19 @@ section OperatorHelpers
 
 private noncomputable def coordCLM (i : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℂ :=
   Complex.ofRealCLM.comp (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) i)
+
 private lemma norm_coordCLM_le (i : Fin 2) : ‖coordCLM i‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
     rw [one_mul]; change ‖(x i : ℂ)‖ ≤ ‖x‖; rw [Complex.norm_real]; exact PiLp.norm_apply_le x i
+
 private lemma norm_planarBasis (i : Fin 2) : ‖planarBasis i‖ = 1 := by
   have : ‖planarBasis i‖ ^ 2 = 1 := by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; fin_cases i <;> simp
   nlinarith [norm_nonneg (planarBasis i)]
+
 private lemma vec_decomp (x : EuclideanSpace ℝ (Fin 2)) :
     x = x 0 • planarBasis 0 + x 1 • planarBasis 1 := by apply euclideanRealFinTwo_ext <;> simp
+
 private lemma analyticOnNhd_planarVecMk {s : Set (EuclideanSpace ℝ (Fin 2))}
     {u₀ u₁ : EuclideanSpace ℝ (Fin 2) → ℂ} (h0 : AnalyticOnNhd ℝ u₀ s)
     (h1 : AnalyticOnNhd ℝ u₁ s) : AnalyticOnNhd ℝ (fun x ↦ planarVecMk (u₀ x) (u₁ x)) s := by
@@ -63,6 +67,7 @@ private lemma analyticOnNhd_planarVecMk {s : Set (EuclideanSpace ℝ (Fin 2))}
     (ContinuousLinearMap.toSpanSingleton ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ
   convert ((e 0).comp_analyticOnNhd h0).add ((e 1).comp_analyticOnNhd h1) using 1
   exact funext fun _ ↦ euclideanFinTwo_ext (by simp [e]) (by simp [e])
+
 private lemma analyticOnNhd_coord {s : Set (EuclideanSpace ℝ (Fin 2))}
     {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)} (hu : AnalyticOnNhd ℝ u s)
     (i : Fin 2) : AnalyticOnNhd ℝ (fun x ↦ u x i) s :=
@@ -190,12 +195,14 @@ private lemma lameNavierOp_congr_nhds (lam mu : ℝ)
   rw [planarPartial_congr_nhds 0 ((hc i).mono fun _ h ↦ planarPartial_congr_nhds 0 h),
     planarPartial_congr_nhds 1 ((hc i).mono fun _ h ↦ planarPartial_congr_nhds 1 h),
     planarPartial_congr_nhds i hdiv]
+
 private lemma planarPartial_eq_deriv_line {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     {x : EuclideanSpace ℝ (Fin 2)} (hf : DifferentiableAt ℝ f x) (j : Fin 2) :
     HasDerivAt (fun t : ℝ ↦ f (x + t • planarBasis j)) (planarPartial j f x) 0 :=
   (show HasFDerivAt f (fderiv ℝ f x) (x + (0 : ℝ) • planarBasis j) by
     simpa using hf.hasFDerivAt).comp_hasDerivAt 0 <| by
     simpa using (hasDerivAt_id (0 : ℝ)).smul_const (planarBasis j) |>.const_add x
+
 private lemma planarPartial_zero_eq_zero_of_eq_zero_on_line {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     {s : Set (EuclideanSpace ℝ (Fin 2))} (hs : IsOpen s) {x : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ s) (hx1 : x 1 = 0) (hf : DifferentiableAt ℝ f x)
@@ -255,10 +262,14 @@ section BivariateSeries
 
 private def bivarTerm (a : ℕ → ℕ → ℂ) (n : ℕ) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ∑ k ∈ Finset.range (n + 1), a (n - k) k * ((x 0 : ℂ) ^ (n - k) * (x 1 : ℂ) ^ k)
+
 private noncomputable def bivarVal (a : ℕ → ℕ → ℂ) (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ∑' n : ℕ, bivarTerm a n x
+
 private def diff0 (a : ℕ → ℕ → ℂ) (j k : ℕ) : ℂ := ((j + 1 : ℕ) : ℂ) * a (j + 1) k
+
 private def diff1 (a : ℕ → ℕ → ℂ) (j k : ℕ) : ℂ := ((k + 1 : ℕ) : ℂ) * a j (k + 1)
+
 private def HasSeriesBound (a : ℕ → ℕ → ℂ) (r : ℝ) : Prop :=
   ∃ C ≥ 0, ∃ B > 0, r * B < 1 ∧ ∀ n, ∑ k ∈ Finset.range (n + 1), ‖a (n - k) k‖ ≤ C * B ^ n
 
@@ -273,11 +284,13 @@ private lemma hsb_add (ha : HasSeriesBound a r) (hb : HasSeriesBound b r) :
   have h2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hB₂.le (le_max_right B₁ B₂) n) hC₂
   exact ((Finset.sum_le_sum fun _ _ ↦ norm_add_le _ _).trans_eq Finset.sum_add_distrib).trans
     (by linarith [hbd₁ n, hbd₂ n])
+
 private lemma hsb_mul (c : ℂ) (ha : HasSeriesBound a r) :
     HasSeriesBound (fun j k ↦ c * a j k) r := by
   rcases ha with ⟨C, hC, B, hB, hlt, hbd⟩
   refine ⟨‖c‖ * C, mul_nonneg (norm_nonneg c) hC, B, hB, hlt, fun n ↦ ?_⟩
   simpa [Finset.mul_sum, mul_assoc] using mul_le_mul_of_nonneg_left (hbd n) (norm_nonneg c)
+
 private lemma hsb_of_shift (hr : 0 < r) (ha : HasSeriesBound a r)
     (hstep : ∀ n, ∑ k ∈ Finset.range (n + 1), ‖b (n - k) k‖ ≤
       ((n + 1 : ℕ) : ℝ) * ∑ k ∈ Finset.range (n + 2), ‖a (n + 1 - k) k‖) :
@@ -299,6 +312,7 @@ private lemma hsb_of_shift (hr : 0 < r) (ha : HasSeriesBound a r)
       (by rw [div_pow, pow_succ B']; field_simp [hB.ne'])
   exact ((hstep n).trans (mul_le_mul_of_nonneg_left (hbd (n + 1)) (by positivity))).trans <| by
     have := mul_le_mul_of_nonneg_left hpow hC; linarith
+
 private lemma hsb_diff0 (hr : 0 < r) (ha : HasSeriesBound a r) : HasSeriesBound (diff0 a) r :=
   hsb_of_shift hr ha fun n ↦ (show _ ≤ ((n + 1 : ℕ) : ℝ) * ∑ k ∈ Finset.range (n + 1),
       ‖a (n + 1 - k) k‖ by
@@ -309,6 +323,7 @@ private lemma hsb_diff0 (hr : 0 < r) (ha : HasSeriesBound a r) : HasSeriesBound 
     (mul_le_mul_of_nonneg_left (by
       rw [Finset.sum_range_succ (n := n + 1)]; exact le_add_of_nonneg_right (norm_nonneg _))
       (by positivity))
+
 private lemma hsb_diff1 (hr : 0 < r) (ha : HasSeriesBound a r) : HasSeriesBound (diff1 a) r :=
   hsb_of_shift hr ha fun n ↦ (show _ ≤ ((n + 1 : ℕ) : ℝ) * ∑ k ∈ Finset.range (n + 1),
       ‖a (n - k) (k + 1)‖ by
@@ -319,6 +334,7 @@ private lemma hsb_diff1 (hr : 0 < r) (ha : HasSeriesBound a r) : HasSeriesBound 
     (mul_le_mul_of_nonneg_left (by
       rw [Finset.sum_range_succ' (n := n + 1)]; simp only [Nat.succ_sub_succ]
       exact le_add_of_nonneg_right (norm_nonneg _)) (by positivity))
+
 private lemma norm_bivarTerm_le (a : ℕ → ℕ → ℂ) (n : ℕ) (hr : 0 ≤ r) (hx : ‖x‖ ≤ r) :
     ‖bivarTerm a n x‖ ≤ (∑ k ∈ Finset.range (n + 1), ‖a (n - k) k‖) * r ^ n := by
   rw [Finset.sum_mul]; refine (norm_sum_le _ _).trans <| Finset.sum_le_sum fun k hk ↦ ?_
@@ -329,6 +345,7 @@ private lemma norm_bivarTerm_le (a : ℕ → ℕ → ℂ) (n : ℕ) (hr : 0 ≤ 
   exact mul_le_mul_of_nonneg_left ((mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hc 0) _)
     (pow_le_pow_left₀ (norm_nonneg _) (hc 1) _) (by positivity) (by positivity)).trans_eq
     (by rw [← pow_add, Nat.sub_add_cancel hkn])) (norm_nonneg _)
+
 private lemma hsb_summable (hr : 0 < r) (ha : HasSeriesBound a r) (hx : x ∈ Metric.ball 0 r) :
     Summable fun n ↦ bivarTerm a n x := by
   rcases ha with ⟨C, hC, B, hB, hlt, hbd⟩
@@ -336,20 +353,24 @@ private lemma hsb_summable (hr : 0 < r) (ha : HasSeriesBound a r) (hx : x ∈ Me
   refine Summable.of_norm_bounded ((summable_geometric_of_lt_one (by positivity) hlt).mul_left C)
     fun n ↦ ((norm_bivarTerm_le a n hr.le hn).trans
       (mul_le_mul_of_nonneg_right (hbd n) (by positivity))).trans_eq (by rw [mul_pow]; ring)
+
 private lemma bivarVal_add (hr : 0 < r) (ha : HasSeriesBound a r) (hb : HasSeriesBound b r)
     (hx : x ∈ Metric.ball 0 r) :
     bivarVal (fun j k ↦ a j k + b j k) x = bivarVal a x + bivarVal b x := by
   simpa only [bivarVal, bivarTerm, add_mul, Finset.sum_add_distrib] using
     (hsb_summable hr ha hx).tsum_add (hsb_summable hr hb hx)
+
 private lemma bivarVal_const_mul (c : ℂ) (hr : 0 < r) (ha : HasSeriesBound a r)
     (hx : x ∈ Metric.ball 0 r) : bivarVal (fun j k ↦ c * a j k) x = c * bivarVal a x := by
   have ht (n : ℕ) : bivarTerm (fun j k ↦ c * a j k) n x = c * bivarTerm a n x := by
     simp only [bivarTerm, mul_assoc, Finset.mul_sum]
   simp only [bivarVal, ht]; exact (hsb_summable hr ha hx).tsum_const_smul c
+
 private lemma bivarVal_zero_eval (a : ℕ → ℕ → ℂ) : bivarVal a 0 = a 0 0 := by
   rw [bivarVal, tsum_eq_single 0]
   · simp [bivarTerm]
   · exact fun _ hn ↦ Finset.sum_eq_zero fun k _ ↦ by by_cases hk : k = 0 <;> simp [hk, zero_pow, hn]
+
 private lemma bivarVal_eq_zero_on_line (ha0 : ∀ j, a j 0 = 0) (hx1 : x 1 = 0) :
     bivarVal a x = 0 := by
   have ht (n : ℕ) : bivarTerm a n x = 0 :=
@@ -360,11 +381,13 @@ private noncomputable def monoCMM (n k : ℕ) :
     ContinuousMultilinearMap ℝ (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin 2)) ℂ :=
   (ContinuousMultilinearMap.mkPiAlgebra ℝ (Fin n) ℂ).compContinuousLinearMap
     fun i : Fin n ↦ if i.1 < k then coordCLM 1 else coordCLM 0
+
 private lemma norm_monoCMM_le (n k : ℕ) : ‖monoCMM n k‖ ≤ 1 := by
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   rw [ContinuousMultilinearMap.norm_mkPiAlgebra, one_mul]
   simpa using (show ∏ i : Fin n, ‖if i.1 < k then coordCLM 1 else coordCLM 0‖ ≤
       ∏ _i : Fin n, (1 : ℝ) by gcongr with i; split_ifs <;> exact norm_coordCLM_le _)
+
 private lemma prod_ite_lt_eq (n k : ℕ) (hk : k ≤ n) (z₀ z₁ : ℂ) :
     (∏ i : Fin n, if i.1 < k then z₁ else z₀) = z₀ ^ (n - k) * z₁ ^ k := by
   induction n with
@@ -376,9 +399,11 @@ private lemma prod_ite_lt_eq (n k : ℕ) (hk : k ≤ n) (z₀ z₁ : ℂ) :
         show n + 1 - k = (n - k) + 1 by omega, pow_succ]; ring
     · have hkeq : k = n + 1 := by omega
       subst hkeq; simp [Finset.prod_const, pow_succ]
+
 private noncomputable def bivarFMS (a : ℕ → ℕ → ℂ) :
     FormalMultilinearSeries ℝ (EuclideanSpace ℝ (Fin 2)) ℂ :=
   fun n ↦ ∑ k ∈ Finset.range (n + 1), a (n - k) k • monoCMM n k
+
 private lemma bivarFMS_apply_diag (a : ℕ → ℕ → ℂ) (n : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
     bivarFMS a n (fun _ ↦ x) = bivarTerm a n x := by
   simp only [bivarFMS, bivarTerm, sum_apply, smul_apply, smul_eq_mul]
@@ -389,6 +414,7 @@ private lemma bivarFMS_apply_diag (a : ℕ → ℕ → ℂ) (n : ℕ) (x : Eucli
       fun i : Fin n ↦ if i.1 < k then (x 1 : ℂ) else (x 0 : ℂ) from
         funext fun i ↦ by split_ifs <;> rfl]
   exact prod_ite_lt_eq n k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) (x 0 : ℂ) (x 1 : ℂ)
+
 private lemma hsb_analyticOnNhd (hr : 0 < r) (ha : HasSeriesBound a r) :
     AnalyticOnNhd ℝ (bivarVal a) (Metric.ball 0 r) := by
   rcases ha with ⟨C, hC, B, hB, hlt, hbd⟩
@@ -438,6 +464,7 @@ private lemma hsb_partial_of_deriv {da : ℕ → ℕ → ℂ} (hr : 0 < r)
     Summable.of_norm_bounded hu fun n ↦ hbm n 0 (Metric.mem_ball_self hδ)
   exact ((planarPartial_eq_deriv_line (hsb_analyticOnNhd hr ha x hx).differentiableAt j).unique
     h1).trans (by rw [hsum.tsum_eq_zero_add]; simp [bivarVal])
+
 private lemma hasDerivAt_ofReal_add_pow (a₀ : ℝ) (m : ℕ) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ ((a₀ + s : ℝ) : ℂ) ^ m)
       (((m : ℕ) : ℂ) * ((a₀ + t : ℝ) : ℂ) ^ (m - 1)) t := by
@@ -445,6 +472,7 @@ private lemma hasDerivAt_ofReal_add_pow (a₀ : ℝ) (m : ℕ) (t : ℝ) :
     simpa [Function.comp_def] using (Complex.ofRealCLM.hasFDerivAt (x := a₀ + t)).comp_hasDerivAt t
       ((hasDerivAt_id t).const_add a₀)
   simpa [mul_one] using hbase.fun_pow m
+
 private lemma hsb_partial0 (hr : 0 < r) (ha : HasSeriesBound a r) (hx : x ∈ Metric.ball 0 r) :
     planarPartial 0 (bivarVal a) x = bivarVal (diff0 a) x := by
   refine hsb_partial_of_deriv hr ha (hsb_diff0 hr ha) 0 hx fun n t ↦ ?_
@@ -462,6 +490,7 @@ private lemma hsb_partial0 (hr : 0 < r) (ha : HasSeriesBound a r) (hx : x ∈ Me
     have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     rw [show n + 1 - k = (n - k) + 1 by omega, show (n - k) + 1 - 1 = n - k by omega]
     simp [diff0]; ring
+
 private lemma hsb_partial1 (hr : 0 < r) (ha : HasSeriesBound a r) (hx : x ∈ Metric.ball 0 r) :
     planarPartial 1 (bivarVal a) x = bivarVal (diff1 a) x := by
   refine hsb_partial_of_deriv hr ha (hsb_diff1 hr ha) 1 hx fun n t ↦ ?_
@@ -476,6 +505,7 @@ private lemma hsb_partial1 (hr : 0 < r) (ha : HasSeriesBound a r) (hx : x ∈ Me
     rw [Finset.sum_range_succ']; simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero, bivarTerm]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       rw [Nat.succ_sub_succ, Nat.add_one_sub_one]; simp [diff1]; ring
+
 private lemma hsb_coeff_zero_on_line (hr : 0 < r) (ha : HasSeriesBound a r)
     (hzero : ∀ y ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) r, y 1 = 0 → bivarVal a y = 0) :
     ∀ j : ℕ, a j 0 = 0 := fun j ↦ by
@@ -487,6 +517,7 @@ private lemma hsb_coeff_zero_on_line (hr : 0 < r) (ha : HasSeriesBound a r)
       exact planarPartial_zero_eq_zero_of_eq_zero_on_line Metric.isOpen_ball hy hy1
         (hsb_analyticOnNhd hr ha y hy).differentiableAt hzero
     exact (mul_eq_zero.mp hstep).resolve_left (by exact_mod_cast Nat.succ_ne_zero j)
+
 private lemma hsb_coeff_zero_ball (hr : 0 < r) (ha : HasSeriesBound a r)
     (hzero : ∀ y ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) r, bivarVal a y = 0) :
     ∀ j k : ℕ, a j k = 0 := fun j k ↦ by
@@ -502,6 +533,7 @@ private noncomputable def fmsBivarCoeff
     (p : FormalMultilinearSeries ℝ (EuclideanSpace ℝ (Fin 2)) ℂ) (j k : ℕ) : ℂ :=
   ∑ S ∈ Finset.powersetCard k (Finset.univ : Finset (Fin (j + k))),
     p (j + k) (fun i ↦ if i ∈ S then planarBasis 1 else planarBasis 0)
+
 private lemma multilin_diag_expand (n : ℕ)
     (m : ContinuousMultilinearMap ℝ (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin 2)) ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -538,6 +570,7 @@ private lemma multilin_diag_expand (n : ℕ)
       Finset.powersetCard k (Finset.univ : Finset (Fin n)) by ext; simp [Finset.mem_powersetCard],
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun S hS ↦ by rw [(Finset.mem_powersetCard.mp hS).2]
+
 private lemma exists_bivarCoeff_of_analyticAt {f : EuclideanSpace ℝ (Fin 2) → ℂ}
     (hf : AnalyticAt ℝ f 0) :
     ∃ (a : ℕ → ℕ → ℂ) (s M : ℝ), 0 < s ∧ 0 ≤ M ∧
@@ -573,6 +606,7 @@ private lemma exists_bivarCoeff_of_analyticAt {f : EuclideanSpace ℝ (Fin 2) �
       obtain ⟨j, rfl⟩ : ∃ j, n = j + k := ⟨n - k, (Nat.sub_add_cancel
         (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))).symm⟩
       rw [Nat.add_sub_cancel]; rfl
+
 private lemma hsb_of_binomial_bound {K α β : ℝ} (hK : 0 ≤ K) (hα : 0 < α) (hβ : 0 < β)
     (hbd : ∀ j k, ‖a j k‖ ≤ K * ((j + k).choose k : ℝ) * α ^ j * β ^ k)
     (hr : r * (α + β) < 1) : HasSeriesBound a r := ⟨K, hK, α + β, add_pos hα hβ, hr, fun n ↦
@@ -594,6 +628,7 @@ section MajorantRecursion
 private def lameCoeff0 (lam mu c : ℝ) (a₀ a₁ : ℕ → ℕ → ℂ) (j k : ℕ) : ℂ :=
   (mu : ℂ) * (diff0 (diff0 a₀) j k + diff1 (diff1 a₀) j k) +
     ((lam + mu : ℝ) : ℂ) * (diff0 (diff0 a₀) j k + diff0 (diff1 a₁) j k) + (c : ℂ) * a₀ j k
+
 private def lameCoeff1 (lam mu c : ℝ) (a₀ a₁ : ℕ → ℕ → ℂ) (j k : ℕ) : ℂ :=
   (mu : ℂ) * (diff0 (diff0 a₁) j k + diff1 (diff1 a₁) j k) +
     ((lam + mu : ℝ) : ℂ) * (diff1 (diff0 a₀) j k + diff1 (diff1 a₁) j k) + (c : ℂ) * a₁ j k
@@ -605,6 +640,7 @@ private lemma choose_ident_two (j k : ℕ) :
   rw [show j + k + 2 - (k + 1) = j + 1 by omega] at h
   rw [show j + 1 + (k + 1) = j + k + 2 by omega, show j + (k + 2) = j + k + 2 by omega]
   zify at h ⊢; linear_combination -(k + 1 : ℤ) * h
+
 private lemma choose_ident_one (j k : ℕ) :
     (j + 2) * (j + 1) * (j + 2 + k).choose k =
       (k + 2) * (k + 1) * (j + (k + 2)).choose (k + 2) := by
@@ -614,6 +650,7 @@ private lemma choose_ident_one (j k : ℕ) :
   rw [show j + 2 + k = j + k + 2 by omega, show j + (k + 2) = j + k + 2 by omega]
   rw [show j + 1 + (k + 1) = j + k + 2 by omega, show j + (k + 2) = j + k + 2 by omega] at h3
   zify at h2 h3 ⊢; linear_combination -(j + 1 : ℤ) * h2 + h3
+
 private lemma choose_le_add_two (j k : ℕ) : (j + k).choose k ≤ (j + (k + 2)).choose (k + 2) :=
   (((Nat.le_add_right _ _).trans_eq (Nat.choose_succ_succ (j + k) k).symm).trans
     ((Nat.le_add_right _ _).trans_eq (Nat.choose_succ_succ (j + k + 1) (k + 1)).symm)).trans_eq
@@ -630,8 +667,10 @@ private noncomputable def ckCoeffPair (lam mu c : ℝ) (F₀ F₁ : ℕ → ℕ 
         (p (j + 2)).1 - ((lam + mu : ℝ) : ℂ) * mfac * (q (j + 1)).2),
      (kfac * ((lam + 2 * mu : ℝ) : ℂ))⁻¹ * (F₁ j k - (c : ℂ) * (p j).2 -
         (mu : ℂ) * jfac * (p (j + 2)).2 - ((lam + mu : ℝ) : ℂ) * mfac * (q (j + 1)).1))
+
 private noncomputable def ckCoeff0 (lam mu c : ℝ) (F₀ F₁ : ℕ → ℕ → ℂ) (j k : ℕ) : ℂ :=
   (ckCoeffPair lam mu c F₀ F₁ k j).1
+
 private noncomputable def ckCoeff1 (lam mu c : ℝ) (F₀ F₁ : ℕ → ℕ → ℂ) (j k : ℕ) : ℂ :=
   (ckCoeffPair lam mu c F₀ F₁ k j).2
 
@@ -830,9 +869,11 @@ section MainTheorems
 private lemma mem_ball_add_shift {x₀ y : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
     (hy : y ∈ Metric.ball 0 r) : x₀ + y ∈ Metric.ball x₀ r := by
   simpa [Metric.mem_ball, dist_eq_norm] using hy
+
 private lemma mem_ball_sub_shift {x₀ x : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
     (hx : x ∈ Metric.ball x₀ r) : x - x₀ ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) r := by
   simpa [Metric.mem_ball, dist_eq_norm] using hx
+
 private lemma analyticOnNhd_shift_add {x₀ : EuclideanSpace ℝ (Fin 2)} {R : ℝ}
     {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
     (hf : AnalyticOnNhd ℝ f (Metric.ball x₀ R)) :
@@ -1174,12 +1215,14 @@ private lemma planarPartial_coord_one (j : Fin 2) (x : EuclideanSpace ℝ (Fin 2
   change planarPartial j (coordCLM 1) x = _
   rw [(coordCLM 1).hasFDerivAt.planarPartial j]; change ((planarBasis j) 1 : ℂ) = _
   fin_cases j <;> simp
+
 private lemma planarPartial_coord_one_sq (j : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
     planarPartial j (fun y : EuclideanSpace ℝ (Fin 2) ↦ (y 1 : ℂ) ^ 2) x =
       if j = 1 then 2 * (x 1 : ℂ) else 0 := by
   have h := ((coordCLM 1).hasFDerivAt (x := x)).fun_mul ((coordCLM 1).hasFDerivAt (x := x))
   rw [show (fun y : EuclideanSpace ℝ (Fin 2) ↦ (y 1 : ℂ) ^ 2) = fun y ↦ coordCLM 1 y * coordCLM 1 y
     from funext fun _ ↦ sq _, h.planarPartial j]; fin_cases j <;> simp [coordCLM]; ring
+
 private lemma quad_field_facts (lam mu : ℝ) (a b : ℂ) :
     let w := fun x : EuclideanSpace ℝ (Fin 2) ↦ planarVecMk (a * (x 1 : ℂ) ^ 2) (b * (x 1 : ℂ) ^ 2)
     AnalyticOnNhd ℝ w (Metric.ball 0 1) ∧
@@ -1206,6 +1249,7 @@ private lemma quad_field_facts (lam mu : ℝ) (a b : ℂ) :
   apply euclideanFinTwo_ext <;>
     simp [lameNavierOp_apply, planarScalarLaplacian_def, hc0, hc1, hdiv,
       planarPartial_coord_one] <;> ring
+
 private lemma mem_ball_half_basis1 :
     (1 / 2 : ℝ) • planarBasis 1 ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
   rw [Metric.mem_ball, dist_zero_right, norm_smul, norm_planarBasis, Real.norm_eq_abs]; norm_num

@@ -74,15 +74,19 @@ lemma isBetaSieveDivisor_iff {upper : Bool} {D β : ℝ} {d : ℕ} :
 noncomputable instance instDecidableIsBetaSieveDivisor (upper : Bool) (D β : ℝ) (d : ℕ) :
     Decidable (IsBetaSieveDivisor upper D β d) :=
   Classical.dec _
+
 /-- The unit divisor $1$ is always a beta-sieve divisor. -/
 lemma isBetaSieveDivisor_one (upper : Bool) (D β : ℝ) : IsBetaSieveDivisor upper D β 1 :=
   ⟨squarefree_one, by simp⟩
+
 /-- Zero is never a beta-sieve divisor. -/
 lemma not_isBetaSieveDivisor_zero (upper : Bool) (D β : ℝ) : ¬ IsBetaSieveDivisor upper D β 0 :=
   fun h ↦ not_squarefree_zero h.1
+
 /-- Satisfiability witness for `Nat.IsBetaSieveDivisor`. -/
 lemma exists_isBetaSieveDivisor (upper : Bool) (D β : ℝ) :
     ∃ d : ℕ, IsBetaSieveDivisor upper D β d := ⟨1, isBetaSieveDivisor_one upper D β⟩
+
 /-- Non-tautology witness for `Nat.IsBetaSieveDivisor`. -/
 lemma exists_not_isBetaSieveDivisor (upper : Bool) (D β : ℝ) :
     ∃ d : ℕ, ¬ IsBetaSieveDivisor upper D β d := ⟨0, not_isBetaSieveDivisor_zero upper D β⟩
@@ -382,15 +386,18 @@ lemma isBetaSieveStoppedPair_false_thirty_two : IsBetaSieveStoppedPair false 50 
       hp5.primeFactors, Nat.prime_three.primeFactors, Nat.prime_two.primeFactors]; rfl
   refine ⟨isBetaSieveDivisor_false_thirty, Nat.prime_two, ?_, by norm_num⟩
   rw [hpf]; decide
+
 /-- Satisfiability witness for `Nat.IsBetaSieveStoppedPair`. -/
 lemma exists_isBetaSieveStoppedPair (upper : Bool) :
     ∃ (D β : ℝ) (a p : ℕ), IsBetaSieveStoppedPair upper D β a p := by
   cases upper
   · exact ⟨50, 1, 30, 2, isBetaSieveStoppedPair_false_thirty_two⟩
   · exact ⟨10, 1, 6, 2, isBetaSieveStoppedPair_true_six_two⟩
+
 /-- Zero never forms a beta-sieve stopped pair. -/
 lemma not_isBetaSieveStoppedPair_zero (upper : Bool) (D β : ℝ) (p : ℕ) :
     ¬ IsBetaSieveStoppedPair upper D β 0 p := fun h ↦ not_isBetaSieveDivisor_zero upper D β h.1
+
 /-- Non-tautology witness for `Nat.IsBetaSieveStoppedPair`. -/
 lemma exists_not_isBetaSieveStoppedPair (upper : Bool) (D β : ℝ) :
     ∃ a p : ℕ, ¬ IsBetaSieveStoppedPair upper D β a p :=

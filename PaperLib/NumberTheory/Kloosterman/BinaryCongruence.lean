@@ -38,47 +38,58 @@ private lemma sq_inj_char2 {F : Type*} [CommRing F] [IsDomain F] [CharP F 2] :
     Function.Injective fun x : F ↦ x ^ 2 := fun x y hxy ↦ by
   dsimp only at hxy; have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   exact sub_eq_zero.mp (mul_self_eq_zero.mp (by linear_combination hxy + (y ^ 2 - x * y) * h2))
+
 private lemma pow4_inj_char2 {F : Type*} [CommRing F] [IsDomain F] [CharP F 2] :
     Function.Injective fun x : F ↦ x ^ 4 := fun x y hxy ↦
   sq_inj_char2 (sq_inj_char2 (by dsimp only at hxy ⊢; linear_combination hxy))
+
 private lemma sum_sq_char2 {ι F : Type*} [CommRing F] [CharP F 2] (s : Finset ι) (f : ι → F) :
     (∑ i ∈ s, f i) ^ 2 = ∑ i ∈ s, f i ^ 2 := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert x s hx ih => rw [Finset.sum_insert hx, Finset.sum_insert hx, add_pow_char, ih]
+
 private lemma sum_pow4_char2 {ι F : Type*} [CommRing F] [CharP F 2] (s : Finset ι) (f : ι → F) :
     (∑ i ∈ s, f i) ^ 4 = ∑ i ∈ s, f i ^ 4 := by
   rw [show (∑ i ∈ s, f i) ^ 4 = ((∑ i ∈ s, f i) ^ 2) ^ 2 by ring, sum_sq_char2, sum_sq_char2]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma pow_two_pow_deg {F : Type*} [Field F] [Finite F] [CharP F 2] (y : F) :
     y ^ 2 ^ binaryDegree F = y := by
   let _ := Fintype.ofFinite F; rw [← card_eq_two_pow_binaryDegree]; exact FiniteField.pow_card y
+
 private lemma half_frob_sq {F : Type*} [Field F] [Finite F] [CharP F 2] (y : F) :
     (y ^ 2 ^ (binaryDegree F - 1)) ^ 2 = y := by
   rw [← pow_mul, ← pow_succ, Nat.sub_add_cancel (binaryDegree_pos F), pow_two_pow_deg]
+
 private lemma card_sub_one_int {F : Type*} [Field F] [Fintype F] [CharP F 2] :
     (Fintype.card F - 1 : ℤ) = (2 : ℤ) ^ binaryDegree F - 1 := by
   rw [card_eq_two_pow_binaryDegree]; push_cast; rfl
+
 private lemma zpow_two_pow_eq {G : Type*} [DivInvMonoid G] (u : G) (n : ℕ) :
     u ^ ((2 : ℤ) ^ n) = u ^ (2 ^ n) := by
   rw [show ((2 : ℤ) ^ n) = ((2 ^ n : ℕ) : ℤ) by push_cast; rfl, zpow_natCast]
+
 private lemma natCast_two_pow_sub_one {F : Type*} [Field F] [Finite F] [CharP F 2] :
     ((2 ^ binaryDegree F - 1 : ℕ) : F) = 1 := by
   obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero (binaryDegree_pos F).ne'
   rw [show 2 ^ binaryDegree F - 1 = 2 * (2 ^ r - 1) + 1 by
     rw [hr, pow_succ']; have := Nat.one_le_two_pow (n := r); omega]; push_cast
   rw [show (2 : F) = 0 from CharP.cast_eq_zero F 2, zero_mul, zero_add]
+
 private lemma dvd_iff_eq_zero_of_abs_lt {d k : ℤ} (hlo : -d < k) (hhi : k < d) : d ∣ k ↔ k = 0 :=
   ⟨fun ⟨q, hq⟩ ↦ by
     have hd : 0 < d := by omega
     have hq0 : q = 0 := by have : -1 < q ∧ q < 1 := ⟨by nlinarith, by nlinarith⟩; omega
     rw [hq0, mul_zero] at hq; exact hq, fun hk ↦ hk ▸ dvd_zero d⟩
+
 private lemma two_pow_bounds {m i : ℕ} (hm : 2 ≤ m) (hi : i < m) : (0 : ℤ) < (2 : ℤ) ^ i ∧
     (2 : ℤ) ^ i ≤ (2 : ℤ) ^ (m - 1) ∧ 2 * (2 : ℤ) ^ (m - 1) = (2 : ℤ) ^ m := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm; refine ⟨by positivity,
     by exact_mod_cast Nat.pow_le_pow_right (n := 2) (by omega) (Nat.le_pred_of_lt hi),
     by rw [show 2 + d - 1 = 1 + d by omega]; ring⟩
+
 private lemma sum_units_teich_zpow {F : Type*} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
     (k : ℤ) : ∑ x : Fˣ, τ ((x : F) ^ k) =
       if (Fintype.card F - 1 : ℤ) ∣ k then ((Fintype.card F - 1 : ℕ) : WittVector 2 F) else 0 := by
@@ -104,6 +115,7 @@ private lemma sum_units_teich_zpow {F : Type*} [Field F] [Fintype F] [DecidableE
         fun x ↦ by rw [← map_mul, ← mul_zpow, Units.val_mul]
     exact (mul_eq_zero.mp (show (τ ((g : F) ^ k) - 1) * S = 0 by
       linear_combination hmul_S)).resolve_left hT_ne
+
 private lemma sum_units_zpow_field {F : Type*} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
     (k : ℤ) : ∑ x : Fˣ, (x : F) ^ k = if (Fintype.card F - 1 : ℤ) ∣ k then 1 else 0 := by
   have hc := congrArg (WittVector.constantCoeff (p := 2) (R := F)) (sum_units_teich_zpow (F := F) k)
@@ -112,6 +124,7 @@ private lemma sum_units_zpow_field {F : Type*} [Field F] [Fintype F] [DecidableE
   · rw [card_eq_two_pow_binaryDegree, ← WittVector.constantCoeff_apply, map_natCast]
     exact natCast_two_pow_sub_one
   · exact WittVector.zero_coeff 2 F 0
+
 private lemma witt_kloosterman_eq {F : Type*} [Field F] [Fintype F] [CharP F 2] (a : F) :
     let _ := Classical.decEq F
     (binaryKloostermanSum F a : WittVector 2 F) = (2 : WittVector 2 F) ^ binaryDegree F -
@@ -129,30 +142,40 @@ private lemma witt_kloosterman_eq {F : Type*} [Field F] [Fintype F] [CharP F 2] 
     have := Nat.one_le_two_pow (n := binaryDegree F); omega
   linear_combination (by simpa using congrArg (Nat.cast (R := WittVector 2 F)) hnat :
     1 + (Fintype.card Fˣ : WittVector 2 F) = (2 : WittVector 2 F) ^ binaryDegree F)
+
 private def klooCoeff {F : Type*} [Field F] (m : ℕ) (a : F) : Fin (m + m) → F :=
   Fin.addCases (fun _ ↦ 1) (fun i ↦ a ^ 2 ^ i.1)
+
 private def klooExp (m : ℕ) : Fin (m + m) → ℤ :=
   Fin.addCases (fun i ↦ -((2 : ℤ) ^ i.1)) (fun i ↦ (2 : ℤ) ^ i.1)
+
 private def klooTerm {F : Type*} [Field F] (m : ℕ) (a : F) (x : Fˣ) (r : Fin (m + m)) : F :=
   klooCoeff m a r * (x : F) ^ klooExp m r
+
 private lemma klooCoeff_castAdd {F : Type*} [Field F] (m : ℕ) (a : F) (i : Fin m) :
     klooCoeff m a (Fin.castAdd m i) = 1 := Fin.addCases_left i
+
 private lemma klooCoeff_natAdd {F : Type*} [Field F] (m : ℕ) (a : F) (i : Fin m) :
     klooCoeff m a (Fin.natAdd m i) = a ^ 2 ^ i.1 := Fin.addCases_right i
+
 private lemma klooExp_castAdd (m : ℕ) (i : Fin m) :
     klooExp m (Fin.castAdd m i) = -((2 : ℤ) ^ i.1) := Fin.addCases_left i
+
 private lemma klooExp_natAdd (m : ℕ) (i : Fin m) :
     klooExp m (Fin.natAdd m i) = (2 : ℤ) ^ i.1 := Fin.addCases_right i
+
 private lemma fin_add_eq (m : ℕ) (r : Fin (m + m)) :
     (∃ i : Fin m, r = Fin.castAdd m i) ∨ (∃ i : Fin m, r = Fin.natAdd m i) :=
   if h : r.1 < m then Or.inl ⟨⟨r.1, h⟩, Fin.ext rfl⟩
   else Or.inr ⟨⟨r.1 - m, by omega⟩, Fin.ext (by dsimp; omega)⟩
+
 private lemma sum_klooTerm_eq_absTrace {F : Type*} [Field F] [CharP F 2] (m : ℕ) (a : F) (x : Fˣ) :
     ∑ r : Fin (m + m), klooTerm m a x r = absTrace m ((x : F)⁻¹ + a * (x : F)) := by
   rw [Fin.sum_univ_add, absTrace_add, absTrace_def, absTrace_def, ← Fin.sum_univ_eq_sum_range,
     ← Fin.sum_univ_eq_sum_range]; congr 1 <;> refine Finset.sum_congr rfl fun i _ ↦ ?_
   · rw [klooTerm, klooCoeff_castAdd, klooExp_castAdd, one_mul, zpow_neg, zpow_two_pow_eq, inv_pow]
   · rw [klooTerm, klooCoeff_natAdd, klooExp_natAdd, zpow_two_pow_eq, mul_pow]
+
 private lemma sum_units_teich_klooTerm {F : Type*} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
     {m : ℕ} (hm : 2 ≤ m) {a : F} (ha : a ≠ 0) (hm_eq : m = binaryDegree F) :
     ∑ x : Fˣ, ∑ r : Fin (m + m), τ (klooTerm m a x r) = 0 := by
@@ -176,7 +199,9 @@ private lemma sum_units_teich_klooTerm {F : Type*} [Field F] [Fintype F] [Decida
     rw [Fintype.sum_bijective (ua * ·) (Group.mulLeft_bijective ua) _
       (fun y : Fˣ ↦ τ ((y : F) ^ ((2 : ℤ) ^ i.1))) fun _ ↦ rfl, sum_units_teich_zpow]
     exact ite_eq_right_iff.mpr fun hd ↦ (hnd i 1 (Or.inl rfl) (by simpa using hd)).elim
+
 private def finCycSucc {m : ℕ} (hm : 0 < m) (i : Fin m) : Fin m := ⟨(i.1 + 1) % m, Nat.mod_lt _ hm⟩
+
 private lemma pow_two_pow_finCycSucc {F : Type*} [Field F] [Finite F] [CharP F 2] {m : ℕ}
     (hm : m = binaryDegree F) (hm_pos : 0 < m) (a : F) (i : Fin m) :
     a ^ 2 ^ (finCycSucc hm_pos i).1 = (a ^ 2 ^ i.1) ^ 2 := by
@@ -185,6 +210,7 @@ private lemma pow_two_pow_finCycSucc {F : Type*} [Field F] [Finite F] [CharP F 2
   · have hi_eq : i.1 + 1 = m := by omega
     rw [show (finCycSucc hm_pos i).1 = 0 by dsimp only [finCycSucc]; rw [hi_eq, Nat.mod_self],
       pow_zero, pow_one, ← pow_mul, ← pow_succ, hi_eq, hm, pow_two_pow_deg]
+
 private lemma pair_exp_dvd_iff {m : ℕ} (hm : 3 ≤ m) {r s : Fin (m + m)} (hrs : r < s) :
     ((2 : ℤ) ^ m - 1) ∣ (klooExp m r + klooExp m s) ↔
       ∃ i : Fin m, r = Fin.castAdd m i ∧ s = Fin.natAdd m i := by
@@ -226,6 +252,7 @@ private lemma pair_exp_dvd_iff {m : ℕ} (hm : 3 ≤ m) {r s : Fin (m + m)} (hrs
       linarith
     rw [klooExp_natAdd, klooExp_natAdd, dvd_iff_eq_zero_of_abs_lt (by linarith) (by linarith)]
       at hdvd; linarith
+
 private lemma sum_pair_diag {M : Type*} [AddCommMonoid M] (m : ℕ)
     (Φ : Fin (m + m) → Fin (m + m) → M) : (∑ r : Fin (m + m), ∑ s : Fin (m + m),
       if ∃ i : Fin m, r = Fin.castAdd m i ∧ s = Fin.natAdd m i then Φ r s else 0) =
@@ -241,17 +268,21 @@ private lemma sum_pair_diag {M : Type*} [AddCommMonoid M] (m : ℕ)
       s = Fin.natAdd m k) ↔ s = Fin.natAdd m i from fun s ↦
     ⟨fun ⟨k, hk, hs⟩ ↦ hs.trans (congrArg (Fin.natAdd m) (Fin.castAdd_injective m m hk).symm),
       fun hs ↦ ⟨i, rfl, hs⟩⟩]; simp
+
 private abbrev quadIdx (F : Type*) [Field F] [CharP F 2] :=
   Fin ((binaryDegree F + binaryDegree F) * (binaryDegree F + binaryDegree F))
+
 private noncomputable def klooQuadRoot {F : Type*} [Field F] [CharP F 2] (a : F) (x : Fˣ)
     (α : quadIdx F) : F :=
   let m := binaryDegree F; let p := finProdFinEquiv.symm α
   if p.1 < p.2 then (klooTerm m a x p.1 * klooTerm m a x p.2) ^ 2 ^ (m - 1) else 0
+
 private lemma klooQuadRoot_sq {F : Type*} [Field F] [Finite F] [CharP F 2] (a : F) (x : Fˣ)
     (α : quadIdx F) : klooQuadRoot a x α ^ 2 = let m := binaryDegree F
       let p := finProdFinEquiv.symm α
       if p.1 < p.2 then klooTerm m a x p.1 * klooTerm m a x p.2 else 0 := by
   dsimp only [klooQuadRoot]; split_ifs <;> [exact half_frob_sq _; simp]
+
 private lemma sum_klooQuadRoot_eq {F : Type*} [Field F] [Finite F] [CharP F 2] (a : F) (x : Fˣ)
     {b : F} (hb : b ^ 2 = ∑ r : Fin (binaryDegree F + binaryDegree F),
       ∑ s : Fin (binaryDegree F + binaryDegree F),
@@ -259,6 +290,7 @@ private lemma sum_klooQuadRoot_eq {F : Type*} [Field F] [Finite F] [CharP F 2] (
     (∑ α, klooQuadRoot a x α) = b := by
   apply sq_inj_char2; dsimp only; rw [sum_sq_char2, hb]; simp_rw [klooQuadRoot_sq]
   rw [← finProdFinEquiv.sum_comp]; simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type]
+
 private lemma sum_units_teich_quadRoot {F : Type*} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
     (hm : 3 ≤ binaryDegree F) (a : F) : ∑ x : Fˣ, ∑ α, τ (klooQuadRoot a x α) =
       ((2 ^ binaryDegree F - 1 : ℕ) : WittVector 2 F) *
@@ -310,6 +342,7 @@ private lemma sum_units_teich_quadRoot {F : Type*} [Field F] [Fintype F] [Decida
   rw [← Fintype.sum_bijective (finCycSucc hm_pos) hcyc_bij _ _ fun _ ↦ rfl]
   refine Finset.sum_congr rfl fun k _ ↦ ?_; congr 1
   rw [pow_two_pow_finCycSucc rfl hm_pos, ← pow_mul, mul_comm 2, pow_mul, half_frob_sq]
+
 private lemma witt_eight_dvd_sub {F : Type*} [Field F] [Fintype F] [CharP F 2]
     (hm : 3 ≤ binaryDegree F) {a : F} (ha : a ≠ 0) :
     (8 : WittVector 2 F) ∣ (binaryKloostermanSum F a : WittVector 2 F) -
@@ -377,6 +410,7 @@ private lemma add_sum_teich_coeffs {F : Type*} [CommRing F] [CharP F 2] :
     have hY1 := WittVector.add_teichmuller_coeff_one Y a
     exact ⟨by linear_combination hX0 + ih0 - hY0,
       by linear_combination hX1 + ih1 + a * ih0 - hY1 - X.coeff 0 * hY0⟩
+
 private lemma sum_lt_succ {M : Type*} [AddCommMonoid M] (n : ℕ)
     (Φ : Fin (n + 1) → Fin (n + 1) → M) :
     (∑ r : Fin (n + 1), ∑ s : Fin (n + 1), if r < s then Φ r s else 0) =
@@ -387,8 +421,10 @@ private lemma sum_lt_succ {M : Type*} [AddCommMonoid M] (n : ℕ)
   simp_rw [show ∀ i : Fin n, (∑ s : Fin (n + 1), if i.castSucc < s then Φ i.castSucc s else 0) =
       (∑ j : Fin n, if i < j then Φ i.castSucc j.castSucc else 0) + Φ i.castSucc (Fin.last n) from
     fun i ↦ by rw [Fin.sum_univ_castSucc]; simp [Fin.castSucc_lt_last], Finset.sum_add_distrib]
+
 private noncomputable def pairWitt {F : Type*} [CommRing F] (n : ℕ) (h : Fin n → F) :
     WittVector 2 F := ∑ r : Fin n, ∑ s : Fin n, if r < s then τ (h r * h s) else 0
+
 private lemma pairWitt_coeffs {F : Type*} [CommRing F] [CharP F 2] : ∀ (n : ℕ) (h : Fin n → F),
     (pairWitt n h).coeff 0 = (∑ r : Fin n, ∑ s : Fin n, if r < s then h r * h s else 0) ∧
     (pairWitt n h).coeff 1 + (∑ r : Fin n, τ (h r)).coeff 2 =
@@ -418,6 +454,7 @@ private lemma pairWitt_coeffs {F : Type*} [CommRing F] [CharP F 2] : ∀ (n : �
     refine ⟨by rw [he2_step]; exact hu0, ?_⟩
     rw [Fin.sum_univ_castSucc h, he2_step]; dsimp only [e1, e2, z] at ih1 hu1 hw2 ⊢
     linear_combination hu1 + hw2 + ih1 - e1 ^ 2 * z ^ 2 * CharP.cast_eq_zero F 2
+
 private lemma sym2_finProd_add_c4_eq {F : Type*} [CommRing F] [CharP F 2] (n : ℕ) (h : Fin n → F) :
     let u : Fin (n * n) → F := fun α ↦
       let p := finProdFinEquiv.symm α; if p.1 < p.2 then h p.1 * h p.2 else 0
@@ -433,10 +470,13 @@ private lemma sym2_finProd_add_c4_eq {F : Type*} [CommRing F] [CharP F 2] (n : �
   have hc1 := (WittVector.sum_teichmuller_coeffs (n * n) u).2.1
   have hc2 := (WittVector.sum_teichmuller_coeffs n h).2.2
   rw [hu_witt] at hc1; rw [← hc1, ← hc2]; exact (pairWitt_coeffs n h).2
+
 private def signedPowEq (m a b c : ℕ) (s₁ s₂ s₃ : ℤ) : Prop :=
   a = b ∧ s₁ = s₂ ∧ s₃ = -s₁ ∧ c = (a + 1) % m
+
 private def signedPowGoal (m i j k : ℕ) (ε₁ ε₂ ε₃ : ℤ) : Prop :=
   signedPowEq m i j k ε₁ ε₂ ε₃ ∨ signedPowEq m i k j ε₁ ε₃ ε₂ ∨ signedPowEq m j k i ε₂ ε₃ ε₁
+
 private lemma signed_pow3_sorted {m i j k : ℕ} (hm : 4 ≤ m) (hij : i ≤ j) (hjk : j ≤ k)
     (hk : k < m) {ε₁ ε₂ ε₃ : ℤ} (h₁ : ε₁ = 1 ∨ ε₁ = -1) (h₂ : ε₂ = 1 ∨ ε₂ = -1)
     (h₃ : ε₃ = 1 ∨ ε₃ = -1) (hnn : 0 ≤ ε₁ * (2 : ℤ) ^ i + ε₂ * (2 : ℤ) ^ j + ε₃ * (2 : ℤ) ^ k)
@@ -493,6 +533,7 @@ private lemma signed_pow3_sorted {m i j k : ℕ} (hm : 4 ≤ m) (hij : i ≤ j) 
       rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl <;> rcases h₃ with rfl | rfl <;> omega
     exact Or.inr ⟨hjk_max.1.trans hjk_max.2.symm, hsigns.1.trans hsigns.2.1.symm, by omega,
       by rw [hjk_max.1, show m - 1 + 1 = m by omega, Nat.mod_self]⟩
+
 private lemma signed_pow3_dvd {m i j k : ℕ} (hm : 4 ≤ m) (hi : i < m) (hj : j < m) (hk : k < m)
     {ε₁ ε₂ ε₃ : ℤ} (h₁ : ε₁ = 1 ∨ ε₁ = -1) (h₂ : ε₂ = 1 ∨ ε₂ = -1) (h₃ : ε₃ = 1 ∨ ε₃ = -1)
     (hdvd : ((2 : ℤ) ^ m - 1) ∣ (ε₁ * (2 : ℤ) ^ i + ε₂ * (2 : ℤ) ^ j + ε₃ * (2 : ℤ) ^ k)) :
@@ -530,9 +571,11 @@ private lemma signed_pow3_dvd {m i j k : ℕ} (hm : 4 ≤ m) (hi : i < m) (hj : 
   · rcases le_total i j with hij | hji
     · exact h23 (hmax hij hkj hj h₁ h₃ h₂ (by convert hdvd using 1; ring))
     · exact h12 (h23 (hmax hji hki hi h₂ h₃ h₁ (by convert hdvd using 1; ring)))
+
 private def isTripleDiag {m : ℕ} (hm : 0 < m) (p r s : Fin (m + m)) : Prop :=
   (∃ i : Fin m, p = Fin.castAdd m i ∧ r = Fin.castAdd m i ∧ s = Fin.natAdd m (finCycSucc hm i)) ∨
   (∃ i : Fin m, p = Fin.natAdd m i ∧ r = Fin.castAdd m (finCycSucc hm i) ∧ s = Fin.natAdd m i)
+
 private lemma triple_exp_dvd_iff {m : ℕ} (hm : 4 ≤ m) {p r s : Fin (m + m)} (hrs : r < s) :
     ((2 : ℤ) ^ m - 1) ∣ (klooExp m p + klooExp m r + klooExp m s) ↔
       isTripleDiag (Nat.zero_lt_of_lt hm) p r s := by
@@ -583,6 +626,7 @@ private lemma triple_exp_dvd_iff {m : ℕ} (hm : 4 ≤ m) {p r s : Fin (m + m)} 
   · rintro (⟨i, rfl, rfl, rfl⟩ | ⟨i, rfl, rfl, rfl⟩) <;> rw [klooExp_castAdd, klooExp_natAdd]
     · convert hcyc_dvd i using 1; ring
     · convert (hcyc_dvd i).neg_right using 1; ring
+
 private lemma sum_units_triple_eq_zero {F : Type*} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
     (hm : 4 ≤ binaryDegree F) (a : F) :
     (∑ x : Fˣ, (∑ p : Fin (binaryDegree F + binaryDegree F), klooTerm (binaryDegree F) a x p) *
@@ -640,6 +684,7 @@ private lemma sum_units_triple_eq_zero {F : Type*} [Field F] [Fintype F] [Decida
       pow_two_pow_finCycSucc rfl hm_pos, sq]
   rw [Finset.sum_congr rfl fun i _ ↦ hleft i, Finset.sum_congr rfl fun i _ ↦ hright i]
   exact CharTwo.add_self_eq_zero _
+
 private lemma witt_sixteen_dvd_add {F : Type*} [Field F] [Fintype F] [CharP F 2]
     (hm : 4 ≤ binaryDegree F) {a : F} (ha : a ≠ 0) :
     (16 : WittVector 2 F) ∣ (binaryKloostermanSum F a : WittVector 2 F) +
@@ -782,6 +827,7 @@ private lemma exists_absTrace_ne_zero {F : Type*} [Field F] [Finite F] [CharP F 
         rw [ite_eq_right_iff.mpr fun h ↦ (hnd h).elim, mul_zero]
     rw [hleft, hright, add_zero]
   exact one_ne_zero (hone.symm.trans hzero)
+
 private lemma kloosterman_lt_card {F : Type*} [Field F] [Fintype F] [CharP F 2]
     (hm : 3 ≤ binaryDegree F) (a : F) : -((2 : ℤ) ^ binaryDegree F) < binaryKloostermanSum F a ∧
       binaryKloostermanSum F a < (2 : ℤ) ^ binaryDegree F := by

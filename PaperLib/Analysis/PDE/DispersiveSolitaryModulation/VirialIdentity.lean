@@ -108,17 +108,21 @@ def nlsStressDefect (G g : ℝ → ℝ) (s : ℝ) : ℝ := s * g s - G s
 
 /-- Definitional unfolding of `PaperLib.PDE.nlsStressDefect`. -/
 lemma nlsStressDefect_def (G g : ℝ → ℝ) (s : ℝ) : nlsStressDefect G g s = s * g s - G s := by rfl
+
 /-- Evaluation of `PaperLib.PDE.nlsStressDefect` at `s = 0`. -/
 @[simp, grind =] lemma nlsStressDefect_zero (G g : ℝ → ℝ) : nlsStressDefect G g 0 = -G 0 := by
   simp [nlsStressDefect_def]
+
 /-- Vanishing of `PaperLib.PDE.nlsStressDefect` at `0` whenever `G 0 = 0`. -/
 lemma nlsStressDefect_zero_of_map_zero {G : ℝ → ℝ} (hG : G 0 = 0) (g : ℝ → ℝ) :
     nlsStressDefect G g 0 = 0 := by simp [hG]
+
 /-- Additivity of `PaperLib.PDE.nlsStressDefect` in the nonlinearity pair `(G, g)`. -/
 lemma nlsStressDefect_add (G₁ G₂ g₁ g₂ : ℝ → ℝ) (s : ℝ) :
     nlsStressDefect (G₁ + G₂) (g₁ + g₂) s =
       nlsStressDefect G₁ g₁ s + nlsStressDefect G₂ g₂ s := by
   simp only [nlsStressDefect_def, Pi.add_apply]; ring
+
 /-- Scalar homogeneity of `PaperLib.PDE.nlsStressDefect` in the nonlinearity pair `(G, g)`. -/
 lemma nlsStressDefect_smul (c : ℝ) (G g : ℝ → ℝ) (s : ℝ) :
     nlsStressDefect (c • G) (c • g) s = c * nlsStressDefect G g s := by
@@ -140,8 +144,10 @@ def nlsMassDensity (z : ℂ) : ℝ := ‖z‖ ^ 2
 
 /-- Definitional unfolding of `PaperLib.PDE.nlsMassDensity`. -/
 lemma nlsMassDensity_def (z : ℂ) : nlsMassDensity z = ‖z‖ ^ 2 := by rfl
+
 /-- The Schrödinger mass density vanishes at `0`. -/
 @[simp, grind =] lemma nlsMassDensity_zero : nlsMassDensity 0 = 0 := by simp [nlsMassDensity_def]
+
 /-- Nonnegativity of `PaperLib.PDE.nlsMassDensity`. -/
 lemma nlsMassDensity_nonneg (z : ℂ) : 0 ≤ nlsMassDensity z := sq_nonneg ‖z‖
 
@@ -150,15 +156,19 @@ def nlsMomentumDensity (z w : ℂ) : ℝ := (starRingEnd ℂ z * w).im
 
 /-- Definitional unfolding of `PaperLib.PDE.nlsMomentumDensity`. -/
 lemma nlsMomentumDensity_def (z w : ℂ) : nlsMomentumDensity z w = (starRingEnd ℂ z * w).im := by rfl
+
 /-- Vanishing of `PaperLib.PDE.nlsMomentumDensity` when its first argument is `0`. -/
 @[simp, grind =] lemma nlsMomentumDensity_zero_left (w : ℂ) : nlsMomentumDensity 0 w = 0 := by
   simp [nlsMomentumDensity_def]
+
 /-- Vanishing of `PaperLib.PDE.nlsMomentumDensity` when its second argument is `0`. -/
 @[simp, grind =] lemma nlsMomentumDensity_zero_right (z : ℂ) : nlsMomentumDensity z 0 = 0 := by
   simp [nlsMomentumDensity_def]
+
 /-- Diagonal vanishing `PaperLib.PDE.nlsMomentumDensity z z = 0`. -/
 @[simp, grind =] lemma nlsMomentumDensity_self (z : ℂ) : nlsMomentumDensity z z = 0 := by
   simp only [nlsMomentumDensity_def, Complex.mul_im, Complex.conj_re, Complex.conj_im]; ring
+
 private lemma nlsMomentumDensity_eq_re_mul_im_sub (z w : ℂ) :
     nlsMomentumDensity z w = z.re * w.im - z.im * w.re := by
   simp only [nlsMomentumDensity_def, Complex.mul_im, Complex.conj_re, Complex.conj_im]; ring
@@ -173,12 +183,15 @@ def nlsWeightedMass (φ : ℝ → ℝ) (f : ℝ → ℂ) : ℝ := ∫ x : ℝ, �
 /-- Definitional unfolding of `PaperLib.PDE.nlsWeightedMass`. -/
 lemma nlsWeightedMass_def (φ : ℝ → ℝ) (f : ℝ → ℂ) :
     nlsWeightedMass φ f = ∫ x : ℝ, φ x * ‖f x‖ ^ 2 := by rfl
+
 /-- The weighted mass of the zero profile vanishes for every weight. -/
 @[simp, grind =] lemma nlsWeightedMass_zero (φ : ℝ → ℝ) : nlsWeightedMass φ 0 = 0 := by
   simp [nlsWeightedMass_def]
+
 /-- The weighted mass with identically zero weight vanishes for every profile. -/
 @[simp, grind =] lemma nlsWeightedMass_zero_weight (f : ℝ → ℂ) : nlsWeightedMass 0 f = 0 := by
   simp [nlsWeightedMass_def]
+
 /-- Nonnegativity of `PaperLib.PDE.nlsWeightedMass` for a pointwise nonnegative weight. -/
 lemma nlsWeightedMass_nonneg {φ : ℝ → ℝ} (hφ : ∀ x, 0 ≤ φ x) (f : ℝ → ℂ) :
     0 ≤ nlsWeightedMass φ f := integral_nonneg fun x ↦ mul_nonneg (hφ x) (sq_nonneg ‖f x‖)
@@ -186,12 +199,15 @@ lemma nlsWeightedMass_nonneg {φ : ℝ → ℝ} (hφ : ∀ x, 0 ≤ φ x) (f : �
 /-- Localized virial momentum $\mathcal{I}_\psi(f) = 2 \int \psi\,\mathrm{Im}(\bar{f}\,f')$. -/
 def nlsVirialMomentum (ψ : ℝ → ℝ) (f : ℝ → ℂ) : ℝ :=
   2 * ∫ x : ℝ, ψ x * (starRingEnd ℂ (f x) * deriv f x).im
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsVirialMomentum`. -/
 lemma nlsVirialMomentum_def (ψ : ℝ → ℝ) (f : ℝ → ℂ) :
     nlsVirialMomentum ψ f = 2 * ∫ x : ℝ, ψ x * (starRingEnd ℂ (f x) * deriv f x).im := by rfl
+
 /-- The localized virial momentum of the zero profile vanishes for every weight. -/
 @[simp, grind =] lemma nlsVirialMomentum_zero (ψ : ℝ → ℝ) : nlsVirialMomentum ψ 0 = 0 := by
   simp [nlsVirialMomentum_def]
+
 /-- The localized virial momentum with identically zero weight vanishes for every profile. -/
 @[simp, grind =] lemma nlsVirialMomentum_zero_weight (f : ℝ → ℂ) : nlsVirialMomentum 0 f = 0 := by
   simp [nlsVirialMomentum_def]
@@ -199,10 +215,12 @@ lemma nlsVirialMomentum_def (ψ : ℝ → ℝ) (f : ℝ → ℂ) :
 /-- NLS Hamiltonian energy $\mathcal{E}_{\mu, G}(f) = (1/2)\int |f'|^2 - (\mu/2)\int G(|f|^2)$. -/
 def nlsEnergy (μ : ℝ) (G : ℝ → ℝ) (f : ℝ → ℂ) : ℝ :=
   (1 / 2) * (∫ x : ℝ, ‖deriv f x‖ ^ 2) - (μ / 2) * ∫ x : ℝ, G (‖f x‖ ^ 2)
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsEnergy`. -/
 lemma nlsEnergy_def (μ : ℝ) (G : ℝ → ℝ) (f : ℝ → ℂ) :
     nlsEnergy μ G f = (1 / 2) * (∫ x : ℝ, ‖deriv f x‖ ^ 2) - (μ / 2) * ∫ x : ℝ, G (‖f x‖ ^ 2) := by
   rfl
+
 /-- Vanishing of `PaperLib.PDE.nlsEnergy` on the zero profile whenever `G 0 = 0`. -/
 lemma nlsEnergy_zero_of_map_zero (μ : ℝ) {G : ℝ → ℝ} (hG : G 0 = 0) : nlsEnergy μ G 0 = 0 := by
   simp [nlsEnergy_def, hG]
@@ -222,6 +240,7 @@ lemma isNLSSolution_def (μ : ℝ) (g : ℝ → ℝ) (u : ℝ → ℝ → ℂ) :
       ((∀ t x : ℝ, DifferentiableAt ℝ (fun s ↦ u s x) t) ∧ (∀ t : ℝ, ContDiff ℝ 2 (u t)) ∧
         ∀ t x : ℝ, Complex.I * deriv (fun s ↦ u s x) t + iteratedDeriv 2 (u t) x +
           (μ * g (‖u t x‖ ^ 2) : ℝ) * u t x = 0) := by rfl
+
 /-- Equivalence characterization of `PaperLib.PDE.IsNLSSolution`. -/
 @[grind =] lemma isNLSSolution_iff {μ : ℝ} {g : ℝ → ℝ} {u : ℝ → ℝ → ℂ} :
     IsNLSSolution μ g u ↔
@@ -251,14 +270,17 @@ theorem IsNLSSolution.hasDerivAt_time {μ : ℝ} {g : ℝ → ℝ} {u : ℝ → 
 
 private lemma hasDerivAt_re_comp {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (hf : HasDerivAt f f' x) :
     HasDerivAt (fun y ↦ (f y).re) f'.re x := Complex.reCLM.hasFDerivAt.comp_hasDerivAt x hf
+
 private lemma hasDerivAt_im_comp {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (hf : HasDerivAt f f' x) :
     HasDerivAt (fun y ↦ (f y).im) f'.im x := Complex.imCLM.hasFDerivAt.comp_hasDerivAt x hf
+
 private lemma hasDerivAt_iteratedDeriv_complex {n : WithTop ℕ∞} {k : ℕ} {f : ℝ → ℂ}
     (hf : ContDiff ℝ n f) (hk : ((k + 1 : ℕ) : WithTop ℕ∞) ≤ n) (x : ℝ) :
     HasDerivAt (iteratedDeriv k f) (iteratedDeriv (k + 1) f x) x := by
   rw [iteratedDeriv_succ]
   exact (hf.differentiable_iteratedDeriv k
     (lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self k) hk) x).hasDerivAt
+
 private lemma contDiff_deriv_uncurry_complex {n : ℕ} {u : ℝ → ℝ → ℂ}
     (hu : ContDiff ℝ (n + 1) (Function.uncurry u)) :
     ContDiff ℝ n (fun p : ℝ × ℝ ↦ deriv (u p.1) p.2) := by
@@ -270,10 +292,12 @@ private lemma contDiff_deriv_uncurry_complex {n : ℕ} {u : ℝ → ℝ → ℂ}
     (ContDiff.fderiv (f := fun (p : ℝ × ℝ) (y : ℝ) ↦ u p.1 y) h1 contDiff_snd le_rfl).clm_apply
       contDiff_const
   simpa only [fderiv_apply_one_eq_deriv] using h2
+
 private lemma hasDerivAt_norm_sq_comp {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (hf : HasDerivAt f f' x) :
     HasDerivAt (fun z ↦ ‖f z‖ ^ 2) (2 * (f x).re * f'.re + 2 * (f x).im * f'.im) x := by
   simp only [Complex.sq_norm, Complex.normSq_apply, ← sq]
   exact (((hasDerivAt_re_comp hf).pow 2).add ((hasDerivAt_im_comp hf).pow 2)).congr_deriv (by ring)
+
 private lemma hasDerivAt_nlsMomentumDensity_comp {f g : ℝ → ℂ} {f' g' : ℂ} {x : ℝ}
     (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
     HasDerivAt (fun y ↦ nlsMomentumDensity (f y) (g y))
@@ -392,6 +416,7 @@ private lemma hasCompactSupport_iteratedDeriv (k : ℕ) {φ : ℝ → ℝ} (hsup
   induction k with
   | zero => simpa using hsupp
   | succ k ih => rw [iteratedDeriv_succ]; exact ih.deriv (𝕜 := ℝ)
+
 private lemma integral_mul_deriv_eq_neg_of_compactSupport {φ ψ : ℝ → ℝ}
     (hφ : ContDiff ℝ 1 φ) (hsupp : HasCompactSupport φ) (hψ : ContDiff ℝ 1 ψ) :
     (∫ x : ℝ, φ x * deriv ψ x) = -∫ x : ℝ, deriv φ x * ψ x :=
@@ -403,15 +428,18 @@ private lemma integral_mul_deriv_eq_neg_of_compactSupport {φ ψ : ℝ → ℝ}
     (((hφ.continuous_deriv le_rfl).mul hψ.continuous).integrable_of_hasCompactSupport
       (hsupp.deriv (𝕜 := ℝ)).mul_right)
     ((hφ.continuous.mul hψ.continuous).integrable_of_hasCompactSupport hsupp.mul_right)
+
 private lemma norm_mul_le_of_tsupport {φ : ℝ → ℝ} {K : ℝ × ℝ → ℝ} {t₀ C s x : ℝ}
     (hC : ∀ p ∈ Metric.closedBall t₀ 1 ×ˢ tsupport φ, ‖K p‖ ≤ C)
     (hs : s ∈ Metric.closedBall t₀ 1) : ‖φ x * K (s, x)‖ ≤ ‖φ x‖ * C := by
   by_cases hx : x ∈ tsupport φ
   · rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hC (s, x) ⟨hs, hx⟩) (norm_nonneg _)
   · rw [image_eq_zero_of_notMem_tsupport hx]; simp
+
 private lemma integrable_norm_mul_const_of_compactSupport {φ : ℝ → ℝ}
     (hφ : Continuous φ) (hsupp : HasCompactSupport φ) (C : ℝ) : Integrable (fun x ↦ ‖φ x‖ * C) :=
   (hφ.norm.mul continuous_const).integrable_of_hasCompactSupport (hsupp.norm.mul_right)
+
 private lemma continuous_integral_mul_of_compactSupport {φ : ℝ → ℝ}
     (hφ : Continuous φ) (hsupp : HasCompactSupport φ)
     {H : ℝ → ℝ → ℝ} (hH : Continuous (Function.uncurry H)) :
@@ -427,11 +455,13 @@ private lemma continuous_integral_mul_of_compactSupport {φ : ℝ → ℝ}
       (continuous_const.mul (hH.comp (continuous_id.prodMk continuous_const))).continuousAt)
   filter_upwards [Metric.closedBall_mem_nhds t₀ zero_lt_one] with t ht
   exact ae_of_all _ fun x ↦ norm_mul_le_of_tsupport hC ht
+
 private lemma intervalIntegrable_integral_mul_of_compactSupport {φ : ℝ → ℝ}
     (hφ : Continuous φ) (hsupp : HasCompactSupport φ)
     {H : ℝ → ℝ → ℝ} (hH : Continuous (Function.uncurry H)) (t₁ t₂ : ℝ) :
     IntervalIntegrable (fun t ↦ ∫ x : ℝ, φ x * H t x) volume t₁ t₂ :=
   (continuous_integral_mul_of_compactSupport hφ hsupp hH).intervalIntegrable t₁ t₂
+
 private lemma hasDerivAt_integral_mul_of_compactSupport {φ : ℝ → ℝ}
     (hφ : Continuous φ) (hsupp : HasCompactSupport φ)
     {F : ℝ → ℝ → ℝ} (hF : ContDiff ℝ 1 (Function.uncurry F)) (t : ℝ) :
@@ -467,6 +497,7 @@ private lemma contDiff_norm_sq_comp {n : WithTop ℕ∞} {X : Type*} [NormedAddC
     [NormedSpace ℝ X] {f : X → ℂ} (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun x ↦ ‖f x‖ ^ 2) := by
   simp only [Complex.sq_norm, Complex.normSq_apply, ← sq]
   exact ((Complex.reCLM.contDiff.comp hf).pow 2).add ((Complex.imCLM.contDiff.comp hf).pow 2)
+
 private lemma contDiff_nlsMomentumDensity_comp {n : WithTop ℕ∞} {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] {f g : X → ℂ} (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) :
     ContDiff ℝ n (fun x ↦ nlsMomentumDensity (f x) (g x)) := by
@@ -591,12 +622,14 @@ private lemma inner_toLp_norm_eq {f g : ℝ → ℂ} (hf : MemLp f 2 volume) (hg
     filter_upwards [hf.norm.coeFn_toLp, hg.norm.coeFn_toLp] with x hfx hgx
     simp [hfx, hgx, mul_comm], ?_⟩
   rw [Lp.norm_toLp, Lp.norm_toLp, eLpNorm_norm f hf.aestronglyMeasurable]
+
 private lemma integral_norm_mul_le_toLp {f g : ℝ → ℂ}
     (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     ∫ x : ℝ, ‖f x‖ * ‖g x‖ ≤ ‖hf.toLp f‖ * ‖hg.toLp g‖ := by
   have hcs := real_inner_le_norm (hf.norm.toLp fun x ↦ ‖f x‖) (hg.norm.toLp fun x ↦ ‖g x‖)
   rwa [(inner_toLp_norm_eq hf hg).1, (inner_toLp_norm_eq hf hg).2,
     (inner_toLp_norm_eq hg hf).2] at hcs
+
 private lemma norm_toLp_two_sq {f : ℝ → ℂ} (hf : MemLp f 2 volume) :
     ‖hf.toLp f‖ ^ 2 = ∫ x : ℝ, ‖f x‖ ^ 2 := by
   have hsq := (real_inner_self_eq_norm_sq (hf.norm.toLp fun x ↦ ‖f x‖)).symm
@@ -719,6 +752,7 @@ lemma nlsPowerVirialAccel_def (μ p : ℝ) (f : ℝ → ℂ) :
     nlsPowerVirialAccel μ p f =
       8 * (∫ x : ℝ, ‖deriv f x‖ ^ 2) - (4 * μ * p / (p + 1)) * ∫ x : ℝ, ‖f x‖ ^ (2 * p + 2) := by
   rfl
+
 /-- Vanishing of `PaperLib.PDE.nlsPowerVirialAccel` on the zero profile whenever `2 * p + 2 ≠ 0`. -/
 lemma nlsPowerVirialAccel_zero (μ : ℝ) {p : ℝ} (hp : 2 * p + 2 ≠ 0) :
     nlsPowerVirialAccel μ p 0 = 0 := by simp [nlsPowerVirialAccel_def, Real.zero_rpow hp]
@@ -734,6 +768,7 @@ private lemma nlsEnergy_rpow_eq {μ p : ℝ} (hp1 : p + 1 ≠ 0) {f : ℝ → �
       (p + 1)⁻¹ * ∫ x : ℝ, ‖f x‖ ^ (2 * p + 2) := by
     simp_rw [hpow, div_eq_inv_mul]; exact integral_const_mul _ _
   rw [heq]; field_simp [hp1]
+
 /-- Single-integral representation of the Zakharov–Glassey quadratic virial acceleration when
 both the kinetic density `‖f'‖^2` and potential density `‖f‖^(2p+2)` are integrable on `ℝ`. -/
 theorem nlsPowerVirialAccel_eq_integral (μ p : ℝ) {f : ℝ → ℂ}
@@ -849,8 +884,10 @@ theorem not_glassey_concavity_on_Ici {t₀ α : ℝ} (hα : 0 < α) (V V' V'' : 
 
 /-- Free Gaussian second-moment dispersion curve $V_{\mathrm{free}}(t) = 1 + 4 t^2$. -/
 def nlsFreeGaussianMoment (t : ℝ) : ℝ := 1 + 4 * t ^ 2
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsFreeGaussianMoment`. -/
 lemma nlsFreeGaussianMoment_def : nlsFreeGaussianMoment = fun t ↦ 1 + 4 * t ^ 2 := by rfl
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsFreeGaussianMoment`. -/
 @[grind =] lemma nlsFreeGaussianMoment_apply (t : ℝ) :
     nlsFreeGaussianMoment t = 1 + 4 * t ^ 2 := by rfl
@@ -879,8 +916,10 @@ theorem iteratedDeriv_two_nlsFreeGaussianMoment (t : ℝ) :
 
 /-- Concave quadratic virial witness $V_{\mathrm{conc}}(t) = 1 - t^2$. -/
 def nlsConcaveBlowupMoment (t : ℝ) : ℝ := 1 - t ^ 2
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsConcaveBlowupMoment`. -/
 lemma nlsConcaveBlowupMoment_def : nlsConcaveBlowupMoment = fun t ↦ 1 - t ^ 2 := by rfl
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsConcaveBlowupMoment`. -/
 @[grind =] lemma nlsConcaveBlowupMoment_apply (t : ℝ) :
     nlsConcaveBlowupMoment t = 1 - t ^ 2 := by rfl
@@ -907,9 +946,11 @@ theorem nlsConcaveBlowupMoment_two_neg :
 /-- Plane-wave NLS profile $u(t, x) = \exp(i (k x + (\mu c - k^2) t))$. -/
 def nlsPlaneWave (μ c k t x : ℝ) : ℂ :=
   Complex.exp (Complex.I * ((k * x + (μ * c - k ^ 2) * t : ℝ) : ℂ))
+
 /-- Definitional unfolding of `PaperLib.PDE.nlsPlaneWave`. -/
 lemma nlsPlaneWave_def (μ c k : ℝ) : nlsPlaneWave μ c k =
     fun t x ↦ Complex.exp (Complex.I * ((k * x + (μ * c - k ^ 2) * t : ℝ) : ℂ)) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.PDE.nlsPlaneWave`. -/
 @[grind =] lemma nlsPlaneWave_apply (μ c k t x : ℝ) : nlsPlaneWave μ c k t x =
     Complex.exp (Complex.I * ((k * x + (μ * c - k ^ 2) * t : ℝ) : ℂ)) := by rfl

@@ -75,18 +75,22 @@ def torusLift {d : ℕ} {X : Type*} (L : ℝ) (f : UnitAddTorus (Fin d) → X) (
 /-- Definitional unfolding of `torusLift`. -/
 theorem torusLift_def {d : ℕ} {X : Type*} (L : ℝ) (f : UnitAddTorus (Fin d) → X) :
     torusLift L f = fun x : Fin d → ℝ ↦ f (fun i ↦ ((L⁻¹ * x i : ℝ) : UnitAddCircle)) := by rfl
+
 /-- Pointwise evaluation of `torusLift`. -/
 @[simp, grind =] theorem torusLift_apply {d : ℕ} {X : Type*} (L : ℝ)
     (f : UnitAddTorus (Fin d) → X) (x : Fin d → ℝ) :
     torusLift L f x = f (fun i ↦ ((L⁻¹ * x i : ℝ) : UnitAddCircle)) := by rfl
+
 /-- At `L = 1`, `torusLift 1 f x = f (fun i ↦ (x i : UnitAddCircle))`. -/
 theorem torusLift_one_apply {d : ℕ} {X : Type*} (f : UnitAddTorus (Fin d) → X)
     (x : Fin d → ℝ) : torusLift 1 f x = f (fun i ↦ (x i : UnitAddCircle)) := by
   simp [torusLift_apply]
+
 /-- Scaling relation `torusLift L f x = torusLift 1 f (L⁻¹ • x)`. -/
 theorem torusLift_eq_torusLift_one_smul {d : ℕ} {X : Type*} (L : ℝ)
     (f : UnitAddTorus (Fin d) → X) (x : Fin d → ℝ) :
     torusLift L f x = torusLift 1 f (L⁻¹ • x) := by simp [torusLift_apply]
+
 /-- Converse scaling relation `torusLift 1 f x = torusLift L f (L • x)` for `L ≠ 0`. -/
 theorem torusLift_one_eq_torusLift_smul {d : ℕ} {X : Type*} {L : ℝ} (hL : L ≠ 0)
     (f : UnitAddTorus (Fin d) → X) (x : Fin d → ℝ) :
@@ -104,12 +108,16 @@ theorem periodic_torusLift {d : ℕ} {X : Type*} {L : ℝ} (hL : L ≠ 0)
 
 @[simp] private theorem torusLift_zero {d : ℕ} {E : Type*} [Zero E] (L : ℝ) :
     torusLift L (0 : UnitAddTorus (Fin d) → E) = 0 := by ext; simp
+
 private theorem torusLift_add {d : ℕ} {E : Type*} [Add E] (L : ℝ) (f g : UnitAddTorus (Fin d) → E) :
     torusLift L (f + g) = torusLift L f + torusLift L g := by ext; simp
+
 private theorem torusLift_neg {d : ℕ} {E : Type*} [Neg E] (L : ℝ) (f : UnitAddTorus (Fin d) → E) :
     torusLift L (-f) = -torusLift L f := by ext; simp
+
 private theorem torusLift_sub {d : ℕ} {E : Type*} [Sub E] (L : ℝ) (f g : UnitAddTorus (Fin d) → E) :
     torusLift L (f - g) = torusLift L f - torusLift L g := by ext; simp
+
 private theorem torusLift_smul {d : ℕ} {𝕜 E : Type*} [SMul 𝕜 E] (L : ℝ) (c : 𝕜)
     (f : UnitAddTorus (Fin d) → E) : torusLift L (c • f) = c • torusLift L f := by ext; simp
 
@@ -137,15 +145,19 @@ instance instFunLike : FunLike (ContDiffTorus d L r E) (UnitAddTorus (Fin d)) E 
   coe_injective f g h := by cases f; cases g; congr
 
 @[simp] theorem toFun_eq_coe (f : ContDiffTorus d L r E) : f.toFun = ⇑f := by rfl
+
 /-- Evaluation of `ContDiffTorus.mk`. -/
 theorem coe_mk (f : UnitAddTorus (Fin d) → E) (hf : ContDiff ℝ r (torusLift L f)) :
     ⇑(mk f hf) = f := by rfl
+
 /-- Pointwise evaluation of `ContDiffTorus.mk`. -/
 @[simp] theorem mk_apply (f : UnitAddTorus (Fin d) → E) (hf : ContDiff ℝ r (torusLift L f))
     (z : UnitAddTorus (Fin d)) : (mk f hf) z = f z := by rfl
+
 /-- Pointwise extensionality for `ContDiffTorus`. -/
 @[ext] theorem ext {f g : ContDiffTorus d L r E} (h : ∀ z, f z = g z) : f = g :=
   DFunLike.ext f g h
+
 /-- Extensionality for `ContDiffTorus` via pointwise evaluation. -/
 theorem ext_iff' {f g : ContDiffTorus d L r E} : f = g ↔ ∀ z, f z = g z := DFunLike.ext_iff
 
@@ -175,36 +187,50 @@ theorem continuous [hL : Fact (0 < L)] (f : ContDiffTorus d L r E) : Continuous 
 /-- Zero element of `ContDiffTorus d L r E`. -/
 instance instZero : Zero (ContDiffTorus d L r E) :=
   ⟨⟨0, by rw [torusLift_zero]; exact contDiff_const⟩⟩
+
 /-- Addition on `ContDiffTorus d L r E`. -/
 instance instAdd : Add (ContDiffTorus d L r E) :=
   ⟨fun f g ↦ ⟨⇑f + ⇑g, by rw [torusLift_add]; exact f.contDiff_torusLift.add g.contDiff_torusLift⟩⟩
+
 /-- Negation on `ContDiffTorus d L r E`. -/
 instance instNeg : Neg (ContDiffTorus d L r E) :=
   ⟨fun f ↦ ⟨-⇑f, by rw [torusLift_neg]; exact f.contDiff_torusLift.neg⟩⟩
+
 /-- Subtraction on `ContDiffTorus d L r E`. -/
 instance instSub : Sub (ContDiffTorus d L r E) :=
   ⟨fun f g ↦ ⟨⇑f - ⇑g, by rw [torusLift_sub]; exact f.contDiff_torusLift.sub g.contDiff_torusLift⟩⟩
+
 /-- Real scalar multiplication on `ContDiffTorus d L r E`. -/
 instance instSMulReal : SMul ℝ (ContDiffTorus d L r E) :=
   ⟨fun c f ↦ ⟨c • ⇑f, by rw [torusLift_smul]; exact f.contDiff_torusLift.const_smul c⟩⟩
+
 /-- Natural-number scalar multiplication on `ContDiffTorus d L r E`. -/
 instance instSMulNat : SMul ℕ (ContDiffTorus d L r E) := ⟨fun n f ↦ (n : ℝ) • f⟩
+
 /-- Integer scalar multiplication on `ContDiffTorus d L r E`. -/
 instance instSMulInt : SMul ℤ (ContDiffTorus d L r E) := ⟨fun n f ↦ (n : ℝ) • f⟩
 
 theorem coe_zero : ⇑(0 : ContDiffTorus d L r E) = 0 := by rfl
+
 theorem coe_add (f g : ContDiffTorus d L r E) : ⇑(f + g) = ⇑f + ⇑g := by rfl
+
 theorem coe_neg (f : ContDiffTorus d L r E) : ⇑(-f) = -⇑f := by rfl
+
 theorem coe_sub (f g : ContDiffTorus d L r E) : ⇑(f - g) = ⇑f - ⇑g := by rfl
+
 theorem coe_smul (c : ℝ) (f : ContDiffTorus d L r E) : ⇑(c • f) = c • ⇑f := by rfl
 
 @[simp] theorem zero_apply (z : UnitAddTorus (Fin d)) : (0 : ContDiffTorus d L r E) z = 0 := by rfl
+
 @[simp] theorem add_apply (f g : ContDiffTorus d L r E) (z : UnitAddTorus (Fin d)) :
     (f + g) z = f z + g z := by rfl
+
 @[simp] theorem neg_apply (f : ContDiffTorus d L r E) (z : UnitAddTorus (Fin d)) :
     (-f) z = -f z := by rfl
+
 @[simp] theorem sub_apply (f g : ContDiffTorus d L r E) (z : UnitAddTorus (Fin d)) :
     (f - g) z = f z - g z := by rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : ContDiffTorus d L r E) (z : UnitAddTorus (Fin d)) :
     (c • f) z = c • f z := by rfl
 
@@ -221,6 +247,7 @@ instance instModuleReal : Module ℝ (ContDiffTorus d L r E) :=
 theorem coe_sum {ι : Type*} (s : Finset ι) (f : ι → ContDiffTorus d L r E) :
     ⇑(∑ i ∈ s, f i) = ∑ i ∈ s, ⇑(f i) :=
   map_sum (AddMonoidHom.mk' DFunLike.coe coe_add) f s
+
 @[simp] theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → ContDiffTorus d L r E)
     (z : UnitAddTorus (Fin d)) : (∑ i ∈ s, f i) z = ∑ i ∈ s, f i z := by
   rw [coe_sum, Finset.sum_apply]
@@ -235,6 +262,7 @@ instance instSMulComplex [NormedSpace ℂ E] : SMul ℂ (ContDiffTorus d L r E) 
 
 theorem coe_smul_complex [NormedSpace ℂ E] (c : ℂ) (f : ContDiffTorus d L r E) :
     ⇑(c • f) = c • ⇑f := by rfl
+
 @[simp] theorem smul_complex_apply [NormedSpace ℂ E] (c : ℂ) (f : ContDiffTorus d L r E)
     (z : UnitAddTorus (Fin d)) : (c • f) z = c • f z := by rfl
 
@@ -398,9 +426,11 @@ theorem norm_le_of_forall_le (f : ContDiffTorus d L r E) {M : ℝ}
 /-- Shortcut instance for bounded continuous multilinear jet fields in the completeness proof. -/
 local instance instNormedAddCommGroupBCFJet (j : ℕ) :
     NormedAddCommGroup ((Fin d → ℝ) →ᵇ ((Fin d → ℝ) [×j]→L[ℝ] E)) := inferInstance
+
 /-- Shortcut real normed space instance for bounded continuous multilinear jet fields. -/
 local instance instNormedSpaceBCFJet (j : ℕ) :
     NormedSpace ℝ ((Fin d → ℝ) →ᵇ ((Fin d → ℝ) [×j]→L[ℝ] E)) := inferInstance
+
 /-- Shortcut completeness instance for bounded continuous multilinear jet fields. -/
 local instance instCompleteSpaceBCFJet [CompleteSpace E] (j : ℕ) :
     CompleteSpace ((Fin d → ℝ) →ᵇ ((Fin d → ℝ) [×j]→L[ℝ] E)) := inferInstance
@@ -410,6 +440,7 @@ private def toBCFJet (f : ContDiffTorus d L r E) (j : Fin (r + 1)) :
   BoundedContinuousFunction.ofNormedAddCommGroup (iteratedFDeriv ℝ j (torusLift L f))
     (f.contDiff_torusLift.continuous_iteratedFDeriv (mod_cast Fin.is_le j))
     ‖f‖ (norm_iteratedFDeriv_torusLift_le f (Fin.is_le j))
+
 private theorem toBCFJet_apply (f : ContDiffTorus d L r E) (j : Fin (r + 1)) (x : Fin d → ℝ) :
     toBCFJet f j x = iteratedFDeriv ℝ j (torusLift L f) x := rfl
 
@@ -533,15 +564,20 @@ def const {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (c : 
 /-- Definitional unfolding of `ContDiffTorus.const`. -/
 theorem const_def {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (c : E) :
     const (d := d) (L := L) (r := r) c = ⟨fun _ ↦ c, contDiff_torusLift_const c⟩ := by rfl
+
 theorem coe_const {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (c : E) :
     ⇑(const (d := d) (L := L) (r := r) c) = Function.const (UnitAddTorus (Fin d)) c := by rfl
+
 @[simp, grind =] theorem const_apply {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : E) (z : UnitAddTorus (Fin d)) : const (d := d) (L := L) (r := r) c z = c := by rfl
+
 @[simp] theorem const_zero {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
     const (d := d) (L := L) (r := r) (0 : E) = 0 := by rfl
+
 theorem const_add {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a b : E) :
     const (d := d) (L := L) (r := r) (a + b) =
       const (d := d) (L := L) (r := r) a + const (d := d) (L := L) (r := r) b := by rfl
+
 theorem const_smul {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a : ℝ) (c : E) :
     const (d := d) (L := L) (r := r) (a • c) = a • const (d := d) (L := L) (r := r) c := by rfl
 
@@ -586,8 +622,10 @@ def mul {r : ℕ} {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A]
 theorem mul_def {r : ℕ} {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A]
     (f g : ContDiffTorus d L r A) :
     mul f g = ⟨fun z ↦ f z * g z, contDiff_torusLift_mul f g⟩ := by rfl
+
 theorem coe_mul {r : ℕ} {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A]
     (f g : ContDiffTorus d L r A) : ⇑(mul f g) = fun z ↦ f z * g z := by rfl
+
 @[simp, grind =] theorem mul_apply {r : ℕ} {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A]
     (f g : ContDiffTorus d L r A) (z : UnitAddTorus (Fin d)) : mul f g z = f z * g z := by rfl
 
@@ -604,11 +642,15 @@ def exp {r : ℕ} (φ : ContDiffTorus d L r ℂ) : ContDiffTorus d L r ℂ :=
 /-- Definitional unfolding of `ContDiffTorus.exp`. -/
 theorem exp_def {r : ℕ} (φ : ContDiffTorus d L r ℂ) :
     exp φ = ⟨fun z ↦ Complex.exp (φ z), contDiff_torusLift_exp φ⟩ := by rfl
+
 theorem coe_exp {r : ℕ} (φ : ContDiffTorus d L r ℂ) :
     ⇑(exp φ) = fun z ↦ Complex.exp (φ z) := by rfl
+
 @[simp, grind =] theorem exp_apply {r : ℕ} (φ : ContDiffTorus d L r ℂ) (z : UnitAddTorus (Fin d)) :
     exp φ z = Complex.exp (φ z) := by rfl
+
 @[simp] theorem exp_zero {r : ℕ} : exp (0 : ContDiffTorus d L r ℂ) = const 1 := by ext z; simp
+
 /-- Pointwise exponential converts sums into products in `ContDiffTorus d L r ℂ`. -/
 theorem exp_add {r : ℕ} (φ ψ : ContDiffTorus d L r ℂ) :
     exp (φ + ψ) = mul (exp φ) (exp ψ) := by ext z; simp [Complex.exp_add]
@@ -634,6 +676,7 @@ def toLower {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {E : Type*} [NormedAddCommGrou
 
 theorem coe_toLower {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : ContDiffTorus d L r₂ E) : ⇑(toLower h f) = ⇑f := by rfl
+
 @[simp, grind =] theorem toLower_apply {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (f : ContDiffTorus d L r₂ E)
     (z : UnitAddTorus (Fin d)) : toLower h f z = f z := by rfl
@@ -649,12 +692,15 @@ theorem norm_toLower_le {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {E : Type*} [Norme
 
 @[simp] theorem toLower_refl {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ContDiffTorus d L r E) : toLower le_rfl f = f := by rfl
+
 @[simp] theorem toLower_toLower {r₁ r₂ r₃ : ℕ} (h₁ : r₁ ≤ r₂) (h₂ : r₂ ≤ r₃)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : ContDiffTorus d L r₃ E) :
     toLower h₁ (toLower h₂ f) = toLower (h₁.trans h₂) f := by rfl
+
 @[simp] theorem toLower_smul_complex {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedSpace ℂ E] (c : ℂ) (f : ContDiffTorus d L r₂ E) :
     toLower h (c • f) = c • toLower h f := by rfl
+
 @[simp] theorem toLower_const {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (c : E) :
     toLower h (const (d := d) (L := L) (r := r₂) c) = const (d := d) (L := L) (r := r₁) c := by rfl
@@ -680,10 +726,13 @@ def ofReal {r : ℕ} : ContDiffTorus d L r ℝ →L[ℝ] ContDiffTorus d L r ℂ
 
 @[simp, grind =] theorem ofReal_apply {r : ℕ} (f : ContDiffTorus d L r ℝ)
     (z : UnitAddTorus (Fin d)) : ofReal f z = (f z : ℂ) := by rfl
+
 theorem coe_ofReal {r : ℕ} (f : ContDiffTorus d L r ℝ) :
     ⇑(ofReal f) = fun z ↦ (f z : ℂ) := by rfl
+
 @[simp] theorem toLower_ofReal {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) (f : ContDiffTorus d L r₂ ℝ) :
     toLower h (ofReal f) = ofReal (toLower h f) := by rfl
+
 @[simp] theorem ofReal_const {r : ℕ} (c : ℝ) :
     ofReal (const (d := d) (L := L) (r := r) c) =
       const (d := d) (L := L) (r := r) (c : ℂ) := by rfl
@@ -852,11 +901,14 @@ theorem laplacian_def {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 theorem laplacian_apply_eq_sum {r : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : ContDiffTorus d L (r + 2) E) :
     laplacian f = ∑ i : Fin d, coordDeriv i (coordDeriv i f) := by simp [laplacian_def]
+
 @[simp] theorem laplacian_smul_complex {r : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedSpace ℂ E] (c : ℂ) (f : ContDiffTorus d L (r + 2) E) :
     laplacian (c • f) = c • laplacian f := by simp [laplacian_apply_eq_sum, Finset.smul_sum]
+
 @[simp] theorem ofReal_laplacian {r : ℕ} (f : ContDiffTorus d L (r + 2) ℝ) :
     ofReal (laplacian f) = laplacian (ofReal f) := by simp [laplacian_apply_eq_sum, map_sum]
+
 @[simp] theorem laplacian_const {r : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : E) : laplacian (const (d := d) (L := L) (r := r + 2) c) = 0 := by
   simp [laplacian_apply_eq_sum]
@@ -902,6 +954,7 @@ theorem continuous_mul {r : ℕ} {A : Type*} [NormedCommRing A] [NormedAlgebra �
 @[simp] theorem toLower_mul {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) {A : Type*} [NormedCommRing A]
     [NormedAlgebra ℝ A] (f g : ContDiffTorus d L r₂ A) :
     toLower h (mul f g) = mul (toLower h f) (toLower h g) := by rfl
+
 @[simp] theorem ofReal_mul {r : ℕ} (f g : ContDiffTorus d L r ℝ) :
     ofReal (mul f g) = mul (ofReal f) (ofReal g) := by ext z; simp
 
@@ -929,9 +982,11 @@ def gradNormSq {r : ℕ} (φ : ContDiffTorus d L (r + 1) ℝ) : ContDiffTorus d 
 /-- Definitional unfolding of `ContDiffTorus.gradNormSq`. -/
 theorem gradNormSq_def {r : ℕ} (φ : ContDiffTorus d L (r + 1) ℝ) :
     gradNormSq φ = ∑ i : Fin d, mul (coordDeriv i φ) (coordDeriv i φ) := by rfl
+
 @[simp, grind =] theorem gradNormSq_apply {r : ℕ} (φ : ContDiffTorus d L (r + 1) ℝ)
     (z : UnitAddTorus (Fin d)) : gradNormSq φ z = ∑ i : Fin d, coordDeriv i φ z ^ 2 := by
   simp [gradNormSq_def, sq]
+
 @[simp] theorem gradNormSq_add_const {r : ℕ} (φ : ContDiffTorus d L (r + 1) ℝ) (c : ℝ) :
     gradNormSq (φ + const c) = gradNormSq φ := by ext z; simp [gradNormSq_apply]
 
@@ -950,6 +1005,7 @@ theorem continuous_gradNormSq {r : ℕ} : Continuous (gradNormSq (d := d) (L := 
 @[simp] theorem toLower_gradNormSq {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) (φ : ContDiffTorus d L (r₂ + 1) ℝ) :
     toLower h (gradNormSq φ) = gradNormSq (toLower (Nat.succ_le_succ h) φ) := by
   simp [gradNormSq_def, map_sum]
+
 @[simp] theorem toLower_exp {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) (φ : ContDiffTorus d L r₂ ℂ) :
     toLower h (exp φ) = exp (toLower h φ) := by rfl
 
@@ -1117,6 +1173,7 @@ def fourierMode {r : ℕ} (k : Fin d → ℤ) : ContDiffTorus d L r ℂ :=
 theorem fourierMode_def {r : ℕ} (k : Fin d → ℤ) :
     fourierMode (d := d) (L := L) (r := r) k =
       ⟨fun z ↦ mFourier k z, contDiff_torusLift_mFourier k⟩ := by rfl
+
 @[simp, grind =] theorem fourierMode_apply {r : ℕ} (k : Fin d → ℤ) (z : UnitAddTorus (Fin d)) :
     fourierMode (d := d) (L := L) (r := r) k z = mFourier k z := by rfl
 
@@ -1133,10 +1190,12 @@ theorem torusLift_fourierMode {r : ℕ} (k : Fin d → ℤ) (x : Fin d → ℝ) 
 
 @[simp] theorem fourierMode_zero {r : ℕ} :
     fourierMode (d := d) (L := L) (r := r) 0 = const 1 := by ext z; simp [mFourier_zero]
+
 /-- Addition of wavevectors corresponds to pointwise multiplication of `fourierMode`. -/
 theorem fourierMode_add {r : ℕ} (k m : Fin d → ℤ) :
     fourierMode (d := d) (L := L) (r := r) (k + m) = mul (fourierMode k) (fourierMode m) := by
   ext z; simp [mFourier_add]
+
 @[simp] theorem toLower_fourierMode [Fact (0 < L)] {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) (k : Fin d → ℤ) :
     toLower h (fourierMode (d := d) (L := L) (r := r₂) k) =
       fourierMode (d := d) (L := L) (r := r₁) k := by rfl
@@ -1154,6 +1213,7 @@ def cosMode {r : ℕ} (k : Fin d → ℤ) : ContDiffTorus d L r ℝ :=
 theorem cosMode_def {r : ℕ} (k : Fin d → ℤ) :
     cosMode (d := d) (L := L) (r := r) k =
       ⟨fun z ↦ (mFourier k z).re, contDiff_torusLift_cosMode k⟩ := by rfl
+
 @[simp, grind =] theorem cosMode_apply {r : ℕ} (k : Fin d → ℤ) (z : UnitAddTorus (Fin d)) :
     cosMode (d := d) (L := L) (r := r) k z = (mFourier k z).re := by rfl
 
@@ -1167,8 +1227,10 @@ theorem torusLift_cosMode {r : ℕ} (k : Fin d → ℤ) (x : Fin d → ℝ) :
 
 @[simp] theorem cosMode_zero {r : ℕ} :
     cosMode (d := d) (L := L) (r := r) 0 = const 1 := by ext z; simp [mFourier_zero]
+
 @[simp] theorem cosMode_neg {r : ℕ} (k : Fin d → ℤ) :
     cosMode (d := d) (L := L) (r := r) (-k) = cosMode k := by ext z; simp [mFourier_neg]
+
 @[simp] theorem toLower_cosMode [Fact (0 < L)] {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) (k : Fin d → ℤ) :
     toLower h (cosMode (d := d) (L := L) (r := r₂) k) =
       cosMode (d := d) (L := L) (r := r₁) k := by rfl
@@ -1186,6 +1248,7 @@ def sinMode {r : ℕ} (k : Fin d → ℤ) : ContDiffTorus d L r ℝ :=
 theorem sinMode_def {r : ℕ} (k : Fin d → ℤ) :
     sinMode (d := d) (L := L) (r := r) k =
       ⟨fun z ↦ (mFourier k z).im, contDiff_torusLift_sinMode k⟩ := by rfl
+
 @[simp, grind =] theorem sinMode_apply {r : ℕ} (k : Fin d → ℤ) (z : UnitAddTorus (Fin d)) :
     sinMode (d := d) (L := L) (r := r) k z = (mFourier k z).im := by rfl
 
@@ -1199,8 +1262,10 @@ theorem torusLift_sinMode {r : ℕ} (k : Fin d → ℤ) (x : Fin d → ℝ) :
 
 @[simp] theorem sinMode_zero {r : ℕ} :
     sinMode (d := d) (L := L) (r := r) 0 = 0 := by ext z; simp [mFourier_zero]
+
 @[simp] theorem sinMode_neg {r : ℕ} (k : Fin d → ℤ) :
     sinMode (d := d) (L := L) (r := r) (-k) = -sinMode k := by ext z; simp [mFourier_neg]
+
 @[simp] theorem toLower_sinMode [Fact (0 < L)] {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) (k : Fin d → ℤ) :
     toLower h (sinMode (d := d) (L := L) (r := r₂) k) =
       sinMode (d := d) (L := L) (r := r₁) k := by rfl
@@ -1216,8 +1281,10 @@ theorem fourierMode_eq_cosMode_add_sinMode [Fact (0 < L)] {r : ℕ} (k : Fin d �
 
 private def phaseCLM (L : ℝ) (k : Fin d → ℤ) : (Fin d → ℝ) →L[ℝ] ℝ :=
   (2 * Real.pi / L) • ∑ j : Fin d, (k j : ℝ) • ContinuousLinearMap.proj j
+
 private theorem phaseCLM_apply (L : ℝ) (k : Fin d → ℤ) (x : Fin d → ℝ) :
     phaseCLM L k x = (2 * Real.pi / L) * ∑ j : Fin d, (k j : ℝ) * x j := by simp [phaseCLM]
+
 private theorem phaseCLM_single (L : ℝ) (k : Fin d → ℤ) (i : Fin d) :
     phaseCLM L k (Pi.single i 1) = 2 * Real.pi * (k i : ℝ) / L := by
   rw [phaseCLM_apply, Finset.sum_eq_single i]

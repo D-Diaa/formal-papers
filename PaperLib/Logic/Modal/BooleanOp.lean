@@ -110,14 +110,20 @@ theorem finite_arity_le (k : ℕ) : {f : BooleanOp | f.arity ≤ k}.Finite := by
 
 /-- Nullary falsum operation `⊥` returning `false`. -/
 def falsum : BooleanOp := ⟨0, fun _ ↦ false⟩
+
 lemma falsum_def : falsum = ⟨0, fun _ ↦ false⟩ := rfl
+
 @[simp, grind =] lemma arity_falsum : falsum.arity = 0 := rfl
+
 @[simp, grind =] lemma falsum_apply (a : Fin 0 → Bool) : falsum a = false := rfl
 
 /-- Nullary verum operation `⊤` returning `true`. -/
 def verum : BooleanOp := ⟨0, fun _ ↦ true⟩
+
 lemma verum_def : verum = ⟨0, fun _ ↦ true⟩ := rfl
+
 @[simp, grind =] lemma arity_verum : verum.arity = 0 := rfl
+
 @[simp, grind =] lemma verum_apply (a : Fin 0 → Bool) : verum a = true := rfl
 
 private lemma ne_of_arity_ne {f g : BooleanOp} (h : f.arity ≠ g.arity) : f ≠ g :=
@@ -140,14 +146,20 @@ instance instNontrivial : Nontrivial BooleanOp := ⟨⟨verum, falsum, verum_ne_
 
 /-- Unary negation operation `¬`. -/
 def neg : BooleanOp := ⟨1, fun a ↦ !(a 0)⟩
+
 lemma neg_def : neg = ⟨1, fun a ↦ !(a 0)⟩ := rfl
+
 @[simp, grind =] lemma arity_neg : neg.arity = 1 := rfl
+
 @[simp, grind =] lemma neg_apply (a : Fin 1 → Bool) : neg a = !(a 0) := rfl
 
 /-- Binary disjunction operation `∨`. -/
 def disj : BooleanOp := ⟨2, fun a ↦ a 0 || a 1⟩
+
 lemma disj_def : disj = ⟨2, fun a ↦ a 0 || a 1⟩ := rfl
+
 @[simp, grind =] lemma arity_disj : disj.arity = 2 := rfl
+
 @[simp, grind =] lemma disj_apply (a : Fin 2 → Bool) : disj a = (a 0 || a 1) := rfl
 
 /-- Order characterization of `BooleanOp.disj` as `max (a 0) (a 1)`. -/
@@ -156,8 +168,11 @@ lemma disj_apply_eq_max (a : Fin 2 → Bool) : disj a = max (a 0) (a 1) := by
 
 /-- Binary conjunction operation `∧`. -/
 def conj : BooleanOp := ⟨2, fun a ↦ a 0 && a 1⟩
+
 lemma conj_def : conj = ⟨2, fun a ↦ a 0 && a 1⟩ := rfl
+
 @[simp, grind =] lemma arity_conj : conj.arity = 2 := rfl
+
 @[simp, grind =] lemma conj_apply (a : Fin 2 → Bool) : conj a = (a 0 && a 1) := rfl
 
 /-- Order characterization of `BooleanOp.conj` as `min (a 0) (a 1)`. -/
@@ -166,8 +181,11 @@ lemma conj_apply_eq_min (a : Fin 2 → Bool) : conj a = min (a 0) (a 1) := by
 
 /-- Binary material implication operation `→`. -/
 def imp : BooleanOp := ⟨2, fun a ↦ !(a 0) || a 1⟩
+
 lemma imp_def : imp = ⟨2, fun a ↦ !(a 0) || a 1⟩ := rfl
+
 @[simp, grind =] lemma arity_imp : imp.arity = 2 := rfl
+
 @[simp, grind =] lemma imp_apply (a : Fin 2 → Bool) : imp a = (!(a 0) || a 1) := rfl
 
 /-- Order characterization of `BooleanOp.imp` as `max (!(a 0)) (a 1)`. -/
@@ -176,8 +194,11 @@ lemma imp_apply_eq_max (a : Fin 2 → Bool) : imp a = max (!(a 0)) (a 1) := by
 
 /-- Binary bi-implication operation `↔`. -/
 def biimp : BooleanOp := ⟨2, fun a ↦ a 0 == a 1⟩
+
 lemma biimp_def : biimp = ⟨2, fun a ↦ a 0 == a 1⟩ := rfl
+
 @[simp, grind =] lemma arity_biimp : biimp.arity = 2 := rfl
+
 @[simp, grind =] lemma biimp_apply (a : Fin 2 → Bool) : biimp a = (a 0 == a 1) := rfl
 
 /-- Order characterization of `BooleanOp.biimp` via `max` and `min`. -/
@@ -187,8 +208,11 @@ lemma biimp_apply_eq_max_min (a : Fin 2 → Bool) :
 
 /-- Binary exclusive disjunction operation `XOR`. -/
 def xor : BooleanOp := ⟨2, fun a ↦ a 0 != a 1⟩
+
 lemma xor_def : xor = ⟨2, fun a ↦ a 0 != a 1⟩ := rfl
+
 @[simp, grind =] lemma arity_xor : xor.arity = 2 := rfl
+
 @[simp, grind =] lemma xor_apply (a : Fin 2 → Bool) : xor a = (a 0 != a 1) := rfl
 
 /-- `BooleanOp.xor` is the negation of `BooleanOp.biimp`. -/
@@ -197,8 +221,11 @@ lemma xor_apply_eq_not_biimp (a : Fin 2 → Bool) : xor a = !(biimp a) := by
 
 /-- Binary Sheffer stroke (`NAND`) operation. -/
 def nand : BooleanOp := ⟨2, fun a ↦ !(a 0 && a 1)⟩
+
 lemma nand_def : nand = ⟨2, fun a ↦ !(a 0 && a 1)⟩ := rfl
+
 @[simp, grind =] lemma arity_nand : nand.arity = 2 := rfl
+
 @[simp, grind =] lemma nand_apply (a : Fin 2 → Bool) : nand a = !(a 0 && a 1) := rfl
 
 /-- `BooleanOp.nand` is the negation of `BooleanOp.conj`. -/
@@ -206,8 +233,11 @@ lemma nand_apply_eq_not_conj (a : Fin 2 → Bool) : nand a = !(conj a) := rfl
 
 /-- Binary Peirce arrow (`NOR`) operation. -/
 def nor : BooleanOp := ⟨2, fun a ↦ !(a 0 || a 1)⟩
+
 lemma nor_def : nor = ⟨2, fun a ↦ !(a 0 || a 1)⟩ := rfl
+
 @[simp, grind =] lemma arity_nor : nor.arity = 2 := rfl
+
 @[simp, grind =] lemma nor_apply (a : Fin 2 → Bool) : nor a = !(a 0 || a 1) := rfl
 
 /-- `BooleanOp.nor` is the negation of `BooleanOp.disj`. -/
@@ -216,11 +246,14 @@ lemma nor_apply_eq_not_disj (a : Fin 2 → Bool) : nor a = !(disj a) := rfl
 /-- Ternary majority operation returning `true` iff at least two arguments are `true`. -/
 def maj : BooleanOp :=
   ⟨3, fun a ↦ decide (2 ≤ (if a 0 then 1 else 0) + (if a 1 then 1 else 0) + (if a 2 then 1 else 0))⟩
+
 lemma maj_def :
     maj = ⟨3, fun a ↦
       decide (2 ≤ (if a 0 then 1 else 0) + (if a 1 then 1 else 0) + (if a 2 then 1 else 0))⟩ :=
   rfl
+
 @[simp, grind =] lemma arity_maj : maj.arity = 3 := rfl
+
 @[simp, grind =]
 lemma maj_apply (a : Fin 3 → Bool) :
     maj a =
@@ -234,16 +267,22 @@ lemma maj_apply_eq_or (a : Fin 3 → Bool) :
 
 /-- `BooleanOp.conj` and `BooleanOp.disj` are distinct. -/
 theorem conj_ne_disj : conj ≠ disj := ne_of_eval_ne 2 rfl rfl (fun i ↦ decide (i = 0)) (by simp)
+
 /-- `BooleanOp.biimp` and `BooleanOp.xor` are distinct. -/
 theorem biimp_ne_xor : biimp ≠ xor := ne_of_eval_ne 2 rfl rfl (fun _ ↦ false) (by simp)
+
 /-- `BooleanOp.biimp` and `BooleanOp.conj` are distinct. -/
 theorem biimp_ne_conj : biimp ≠ conj := ne_of_eval_ne 2 rfl rfl (fun _ ↦ false) (by simp)
+
 /-- `BooleanOp.biimp` and `BooleanOp.disj` are distinct. -/
 theorem biimp_ne_disj : biimp ≠ disj := ne_of_eval_ne 2 rfl rfl (fun _ ↦ false) (by simp)
+
 /-- `BooleanOp.biimp` and `BooleanOp.neg` are distinct. -/
 theorem biimp_ne_neg : biimp ≠ neg := ne_of_arity_ne (by decide)
+
 /-- `BooleanOp.biimp` and `BooleanOp.verum` are distinct. -/
 theorem biimp_ne_verum : biimp ≠ verum := ne_of_arity_ne (by decide)
+
 /-- `BooleanOp.biimp` and `BooleanOp.falsum` are distinct. -/
 theorem biimp_ne_falsum : biimp ≠ falsum := ne_of_arity_ne (by decide)
 
@@ -282,13 +321,20 @@ theorem arity_pos_of_disjoint {F G : Set BooleanOp} (hdisj : Disjoint F G)
 
 /-- The standard De Morgan basis `{neg, conj, disj, verum, falsum}`. -/
 def deMorganBasis : Set BooleanOp := {neg, conj, disj, verum, falsum}
+
 lemma deMorganBasis_def : deMorganBasis = {neg, conj, disj, verum, falsum} := rfl
+
 lemma mem_deMorganBasis_iff {f : BooleanOp} :
     f ∈ deMorganBasis ↔ f = neg ∨ f = conj ∨ f = disj ∨ f = verum ∨ f = falsum := Iff.rfl
+
 @[simp] lemma neg_mem_deMorganBasis : neg ∈ deMorganBasis := by simp [deMorganBasis]
+
 @[simp] lemma conj_mem_deMorganBasis : conj ∈ deMorganBasis := by simp [deMorganBasis]
+
 @[simp] lemma disj_mem_deMorganBasis : disj ∈ deMorganBasis := by simp [deMorganBasis]
+
 @[simp] lemma verum_mem_deMorganBasis : verum ∈ deMorganBasis := by simp [deMorganBasis]
+
 @[simp] lemma falsum_mem_deMorganBasis : falsum ∈ deMorganBasis := by simp [deMorganBasis]
 
 /-- `BooleanOp.deMorganBasis` is finite. -/
@@ -304,7 +350,9 @@ theorem arity_le_two_of_mem_deMorganBasis {f : BooleanOp} (hf : f ∈ deMorganBa
 
 /-- The extended De Morgan basis `deMorganBasis ∪ {biimp}`. -/
 def extDeMorganBasis : Set BooleanOp := deMorganBasis ∪ {biimp}
+
 lemma extDeMorganBasis_def : extDeMorganBasis = deMorganBasis ∪ {biimp} := rfl
+
 lemma mem_extDeMorganBasis_iff {f : BooleanOp} :
     f ∈ extDeMorganBasis ↔ f ∈ deMorganBasis ∨ f = biimp := Iff.rfl
 
@@ -698,8 +746,10 @@ private lemma isAffine_mk_two (g : Bool → Bool → Bool)
 
 /-- `BooleanOp.verum` is $\mathbb{F}_2$-affine. -/
 theorem isAffine_verum : verum.IsAffine := isAffine_of_arity_le_one (by decide)
+
 /-- `BooleanOp.falsum` is $\mathbb{F}_2$-affine. -/
 theorem isAffine_falsum : falsum.IsAffine := isAffine_of_arity_le_one (by decide)
+
 /-- `BooleanOp.neg` is $\mathbb{F}_2$-affine. -/
 theorem isAffine_neg : neg.IsAffine := isAffine_of_arity_le_one (by decide)
 

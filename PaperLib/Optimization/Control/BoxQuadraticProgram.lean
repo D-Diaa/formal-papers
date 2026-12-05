@@ -64,18 +64,22 @@ variable {ι : Type*} [Fintype ι]
 `EuclideanSpace ℝ ι`. -/
 noncomputable def quadProgObjective (Q : Matrix ι ι ℝ) (g u : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * inner ℝ u (WithLp.toLp 2 (Q *ᵥ u.ofLp)) + inner ℝ g u
+
 /-- Unapplied definitional equality for `Optimization.quadProgObjective`. -/
 theorem quadProgObjective_def [DecidableEq ι] (Q : Matrix ι ι ℝ) (g : EuclideanSpace ℝ ι) :
     quadProgObjective Q g =
       fun u ↦ (1 / 2 : ℝ) * inner ℝ u (Q.toEuclideanLin u) + inner ℝ g u := by rfl
+
 /-- Pointwise evaluation of `Optimization.quadProgObjective`. -/
 @[simp, grind =] theorem quadProgObjective_apply [DecidableEq ι] (Q : Matrix ι ι ℝ)
     (g u : EuclideanSpace ℝ ι) :
     quadProgObjective Q g u =
       (1 / 2 : ℝ) * inner ℝ u (Q.toEuclideanLin u) + inner ℝ g u := by rfl
+
 /-- `Optimization.quadProgObjective` vanishes at the origin. -/
 @[simp] theorem quadProgObjective_zero (Q : Matrix ι ι ℝ) (g : EuclideanSpace ℝ ι) :
     quadProgObjective Q g 0 = 0 := by classical simp [quadProgObjective_apply]
+
 /-- `Optimization.quadProgObjective Q g` is continuous on `EuclideanSpace ℝ ι`. -/
 theorem continuous_quadProgObjective (Q : Matrix ι ι ℝ) (g : EuclideanSpace ℝ ι) :
     Continuous (quadProgObjective Q g) := by
@@ -94,6 +98,7 @@ private lemma inner_toEuclideanLin_eq_dotProduct [DecidableEq ι] (Q : Matrix ι
     inner ℝ x (Q.toEuclideanLin y) = x.ofLp ⬝ᵥ (Q *ᵥ y.ofLp) := by
   simp only [PiLp.inner_apply, Matrix.ofLp_toLpLin, Matrix.toLin'_apply, RCLike.inner_apply,
     conj_trivial, dotProduct, mul_comm]
+
 private lemma inner_toEuclideanLin_symm [DecidableEq ι] {Q : Matrix ι ι ℝ} (hQ : Q.IsSymm)
     (x y : EuclideanSpace ℝ ι) :
     inner ℝ x (Q.toEuclideanLin y) = inner ℝ (Q.toEuclideanLin x) y := by
@@ -114,6 +119,7 @@ theorem quadProgObjective_sub_eq [DecidableEq ι] {Q : Matrix ι ι ℝ} (hQ : Q
   rw [hv, quadProgObjective_apply, quadProgObjective_apply, map_add, inner_add_left,
     inner_add_right, inner_add_right, inner_add_right g u d, inner_add_left]
   linarith
+
 /-- Equivalence between weighted quadratic tracking `⟪u + d, Q (u + d)⟫` and
 `2 * quadProgObjective Q (Q.toEuclideanLin d) u + ⟪d, Q d⟫` for symmetric `Q`. -/
 theorem quadTracking_eq_two_mul_quadProgObjective_add [DecidableEq ι] {Q : Matrix ι ι ℝ}
@@ -124,6 +130,7 @@ theorem quadTracking_eq_two_mul_quadProgObjective_add [DecidableEq ι] {Q : Matr
   have h2 := inner_toEuclideanLin_symm hQ d u
   rw [map_add, inner_add_left, inner_add_right, inner_add_right, quadProgObjective_apply]
   linarith
+
 /-- Minimizing `u ↦ ⟪u + d, Q (u + d)⟫` on `s` is equivalent to minimizing
 `Optimization.quadProgObjective Q (Q.toEuclideanLin d)` on `s` when `Q` is symmetric. -/
 theorem isMinOn_quadTracking_iff [DecidableEq ι] {Q : Matrix ι ι ℝ} (hQ : Q.IsSymm)
@@ -138,10 +145,12 @@ theorem isMinOn_quadTracking_iff [DecidableEq ι] {Q : Matrix ι ι ℝ} (hQ : Q
 `PaperLib.Optimization.boxSet l b`. -/
 def IsBoxQPMinimizer (l b : ι → ℝ) (Q : Matrix ι ι ℝ) (g uStar : EuclideanSpace ℝ ι) : Prop :=
   uStar ∈ boxSet l b ∧ IsMinOn (quadProgObjective Q g) (boxSet l b) uStar
+
 /-- Definitional equality for `Optimization.IsBoxQPMinimizer`. -/
 theorem isBoxQPMinimizer_def (l b : ι → ℝ) (Q : Matrix ι ι ℝ) (g uStar : EuclideanSpace ℝ ι) :
     IsBoxQPMinimizer l b Q g uStar =
       (uStar ∈ boxSet l b ∧ IsMinOn (quadProgObjective Q g) (boxSet l b) uStar) := by rfl
+
 /-- Logical equivalence unfolding `Optimization.IsBoxQPMinimizer`. -/
 @[simp, grind =] theorem isBoxQPMinimizer_iff {l b : ι → ℝ} {Q : Matrix ι ι ℝ}
     {g uStar : EuclideanSpace ℝ ι} :
@@ -158,6 +167,7 @@ variable {ι : Type*} [Fintype ι]
 private lemma posSemidef_inner_nonneg [DecidableEq ι] {Q : Matrix ι ι ℝ} (hQ : Q.PosSemidef)
     (x : EuclideanSpace ℝ ι) : 0 ≤ inner ℝ x (Q.toEuclideanLin x) := by
   rw [inner_toEuclideanLin_eq_dotProduct]; simpa using hQ.dotProduct_mulVec_nonneg x.ofLp
+
 omit [Fintype ι] in
 private lemma posSemidef_isSymm {Q : Matrix ι ι ℝ} (hQ : Q.PosSemidef) : Q.IsSymm := by
   simpa [Matrix.IsHermitian, Matrix.IsSymm] using hQ.isHermitian
@@ -197,6 +207,7 @@ theorem isBoxQPMinimizer_iff_inner_nonneg [DecidableEq ι] {l b : ι → ℝ} {Q
   · have hsub := quadProgObjective_sub_eq hsym g uStar v
     change quadProgObjective Q g uStar ≤ quadProgObjective Q g v
     linarith [hvi v hv, posSemidef_inner_nonneg hQ (v - uStar)]
+
 /-- Equivalence between `Optimization.IsBoxQPMinimizer` and
 `GameTheory.IsVariationalInequalitySol` for positive-semidefinite `Q`. -/
 theorem isBoxQPMinimizer_iff_variational [DecidableEq ι] {l b : ι → ℝ} {Q : Matrix ι ι ℝ}
@@ -205,6 +216,7 @@ theorem isBoxQPMinimizer_iff_variational [DecidableEq ι] {l b : ι → ℝ} {Q 
       GameTheory.IsVariationalInequalitySol (boxSet l b)
         (fun u ↦ Q.toEuclideanLin u + g) uStar := by
   rw [isBoxQPMinimizer_iff_inner_nonneg hQ, GameTheory.isVariationalInequalitySol_iff]
+
 /-- Coordinatewise interval variational characterization of `Optimization.IsBoxQPMinimizer`. -/
 theorem isBoxQPMinimizer_iff_coord_mul_nonneg [DecidableEq ι] {l b : ι → ℝ} {Q : Matrix ι ι ℝ}
     (hQ : Q.PosSemidef) {g uStar : EuclideanSpace ℝ ι} :
@@ -230,6 +242,7 @@ theorem isBoxQPMinimizer_iff_coord_mul_nonneg [DecidableEq ι] {l b : ι → ℝ
   · rw [PiLp.inner_apply]
     exact Finset.sum_nonneg fun i _ ↦ by
       simpa [RCLike.inner_apply, mul_comm] using h i (v i) (hv i)
+
 /-- Coordinatewise KKT / normal-cone sign-saturation characterization of
 `Optimization.IsBoxQPMinimizer` for positive-semidefinite `Q`. -/
 theorem isBoxQPMinimizer_iff_coord [DecidableEq ι] {l b : ι → ℝ} {Q : Matrix ι ι ℝ}
@@ -263,6 +276,7 @@ theorem quadProgObjective_add_norm_sq_le [DecidableEq ι] [Nonempty ι] {l b : �
       hQ.isHermitian.minEigenvalue_mul_norm_sq_le_re_inner (v - uStar)
   linarith [((isBoxQPMinimizer_iff_inner_nonneg hQ).mp hmin).2 v hv,
     quadProgObjective_sub_eq (posSemidef_isSymm hQ) g uStar v, hray]
+
 /-- Unique existence of the box QP minimizer for positive-definite `Q` and `∀ i, l i ≤ b i`
 (covering both empty and nonempty finite index types `ι`). -/
 theorem existsUnique_isBoxQPMinimizer {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i)
@@ -296,28 +310,33 @@ noncomputable def boxQPMinimizer (l b : ι → ℝ) (Q : Matrix ι ι ℝ)
   @dite _ ((∀ i, l i ≤ b i) ∧ Q.PosDef) (Classical.propDecidable _)
     (fun h ↦ (existsUnique_isBoxQPMinimizer h.1 h.2 g).choose)
     (fun _ ↦ 0)
+
 /-- Definitional unfolding of `Optimization.boxQPMinimizer`. -/
 theorem boxQPMinimizer_def (l b : ι → ℝ) (Q : Matrix ι ι ℝ) (g : EuclideanSpace ℝ ι) :
     boxQPMinimizer l b Q g =
       @dite _ ((∀ i, l i ≤ b i) ∧ Q.PosDef) (Classical.propDecidable _)
         (fun h ↦ (existsUnique_isBoxQPMinimizer h.1 h.2 g).choose)
         (fun _ ↦ 0) := by rfl
+
 /-- `Optimization.boxQPMinimizer l b Q g` satisfies `Optimization.IsBoxQPMinimizer`. -/
 theorem isBoxQPMinimizer_boxQPMinimizer {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i)
     {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) (g : EuclideanSpace ℝ ι) :
     IsBoxQPMinimizer l b Q g (boxQPMinimizer l b Q g) := by
   rw [boxQPMinimizer_def]; have _ : (∀ i, l i ≤ b i) ∧ Q.PosDef := ⟨hlu, hQ⟩
   split_ifs; exact (existsUnique_isBoxQPMinimizer hlu hQ g).choose_spec.1
+
 /-- `Optimization.boxQPMinimizer l b Q g` belongs to `PaperLib.Optimization.boxSet l b`. -/
 theorem boxQPMinimizer_mem_boxSet {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ}
     (hQ : Q.PosDef) (g : EuclideanSpace ℝ ι) : boxQPMinimizer l b Q g ∈ boxSet l b :=
   (isBoxQPMinimizer_boxQPMinimizer hlu hQ g).1
+
 /-- `Optimization.boxQPMinimizer l b Q g` minimizes `Optimization.quadProgObjective Q g` on
 `PaperLib.Optimization.boxSet l b`. -/
 theorem isMinOn_boxQPMinimizer {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ}
     (hQ : Q.PosDef) (g : EuclideanSpace ℝ ι) :
     IsMinOn (quadProgObjective Q g) (boxSet l b) (boxQPMinimizer l b Q g) :=
   (isBoxQPMinimizer_boxQPMinimizer hlu hQ g).2
+
 /-- Characterization `uStar = boxQPMinimizer l b Q g ↔ IsBoxQPMinimizer l b Q g uStar`. -/
 theorem eq_boxQPMinimizer_iff {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ}
     (hQ : Q.PosDef) {g uStar : EuclideanSpace ℝ ι} :
@@ -370,6 +389,7 @@ theorem norm_boxQPMinimizer_sub_le {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i)
           rw [← mul_assoc, inv_mul_cancel₀ hlam.ne', one_mul]
       _ ≤ hQ.isHermitian.minEigenvalue⁻¹ * ‖g₁ - g₂‖ :=
           mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hlam.le)
+
 /-- Global `LipschitzWith` continuity of `Optimization.boxQPMinimizer l b Q`. -/
 theorem lipschitzWith_boxQPMinimizer {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ}
     (hQ : Q.PosDef) :
@@ -377,6 +397,7 @@ theorem lipschitzWith_boxQPMinimizer {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b 
   rw [lipschitzWith_iff_dist_le_mul]; intro g₁ g₂
   rw [Real.coe_toNNReal _ (inv_nonneg.mpr hQ.minEigenvalue_pos.le), dist_eq_norm, dist_eq_norm]
   exact norm_boxQPMinimizer_sub_le hlu hQ g₁ g₂
+
 /-- Pointwise Lipschitz bound for `x ↦ boxQPMinimizer l b Q (G x)` at `(x, x₀)`. -/
 theorem norm_boxQPMinimizer_comp_sub_le {E : Type*} [SeminormedAddCommGroup E] {l b : ι → ℝ}
     (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) {G : E → EuclideanSpace ℝ ι}
@@ -389,6 +410,7 @@ theorem norm_boxQPMinimizer_comp_sub_le {E : Type*} [SeminormedAddCommGroup E] {
     _ ≤ hQ.isHermitian.minEigenvalue⁻¹ * (L * ‖x - x₀‖) :=
         mul_le_mul_of_nonneg_left hG (inv_nonneg.mpr hQ.minEigenvalue_pos.le)
     _ = hQ.isHermitian.minEigenvalue⁻¹ * L * ‖x - x₀‖ := (mul_assoc _ _ _).symm
+
 /-- Set-wise pointwise Lipschitz bound at `x₀` for `x ↦ boxQPMinimizer l b Q (G x)` on `s`. -/
 theorem norm_boxQPMinimizer_comp_sub_le_on {E : Type*} [SeminormedAddCommGroup E] {l b : ι → ℝ}
     (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) {G : E → EuclideanSpace ℝ ι}
@@ -396,6 +418,7 @@ theorem norm_boxQPMinimizer_comp_sub_le_on {E : Type*} [SeminormedAddCommGroup E
     ∀ x ∈ s, ‖boxQPMinimizer l b Q (G x) - boxQPMinimizer l b Q (G x₀)‖ ≤
       hQ.isHermitian.minEigenvalue⁻¹ * L * ‖x - x₀‖ :=
   fun x hx ↦ norm_boxQPMinimizer_comp_sub_le hlu hQ (hG x hx)
+
 /-- Neighborhood pointwise Lipschitz bound near `x₀` for `x ↦ boxQPMinimizer l b Q (G x)`. -/
 theorem eventually_norm_boxQPMinimizer_comp_sub_le {E : Type*} [SeminormedAddCommGroup E]
     {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
@@ -404,6 +427,7 @@ theorem eventually_norm_boxQPMinimizer_comp_sub_le {E : Type*} [SeminormedAddCom
     ∀ᶠ x in 𝓝 x₀, ‖boxQPMinimizer l b Q (G x) - boxQPMinimizer l b Q (G x₀)‖ ≤
       hQ.isHermitian.minEigenvalue⁻¹ * L * ‖x - x₀‖ :=
   hG.mono fun _ hx ↦ norm_boxQPMinimizer_comp_sub_le hlu hQ hx
+
 /-- Local `LipschitzOnWith` composition bound for `x ↦ boxQPMinimizer l b Q (G x)` on `s`. -/
 theorem lipschitzOnWith_boxQPMinimizer_comp {X : Type*} [PseudoEMetricSpace X] {l b : ι → ℝ}
     (hlu : ∀ i, l i ≤ b i) {Q : Matrix ι ι ℝ} (hQ : Q.PosDef) {G : X → EuclideanSpace ℝ ι}
@@ -427,6 +451,7 @@ theorem boxQPMinimizer_eq_of_mem_of_eq_zero [DecidableEq ι] {l b : ι → ℝ} 
   have hlu : ∀ i, l i ≤ b i := fun i ↦ (hmem i).1.trans (hmem i).2
   symm; rw [eq_boxQPMinimizer_iff hlu hQ, isBoxQPMinimizer_iff_inner_nonneg hQ.posSemidef]
   exact ⟨hmem, fun v _ ↦ by rw [heq, inner_zero_left]⟩
+
 /-- Unconstrained interior recovery (`Q⁻¹` form): if `-(Q⁻¹).toEuclideanLin g ∈ boxSet l b` for
 positive-definite `Q`, then `boxQPMinimizer l b Q g = -(Q⁻¹).toEuclideanLin g`. -/
 theorem boxQPMinimizer_eq_neg_inv_of_mem [DecidableEq ι] {l b : ι → ℝ} {Q : Matrix ι ι ℝ}
@@ -437,12 +462,14 @@ theorem boxQPMinimizer_eq_neg_inv_of_mem [DecidableEq ι] {l b : ι → ℝ} {Q 
     simpa only [Matrix.toEuclideanCLM_apply] using
       Matrix.toEuclideanCLM_apply_toEuclideanCLM_nonsing_inv_apply (𝕜 := ℝ) hQ.det_pos.ne' g
   rw [map_neg, hinv, neg_add_cancel]
+
 /-- Stabilization on symmetric boxes `[-c, c]` whenever `Q.toEuclideanLin uUnc + g = 0` and
 `∀ i, |uUnc i| ≤ c i`. -/
 theorem boxQPMinimizer_symm_eq_of_abs_le [DecidableEq ι] {c : ι → ℝ} {Q : Matrix ι ι ℝ}
     (hQ : Q.PosDef) {g uUnc : EuclideanSpace ℝ ι} (heq : Q.toEuclideanLin uUnc + g = 0)
     (hc : ∀ i, |uUnc i| ≤ c i) : boxQPMinimizer (-c) c Q g = uUnc :=
   boxQPMinimizer_eq_of_mem_of_eq_zero hQ (fun i ↦ by simpa [← abs_le] using hc i) heq
+
 /-- Large-box limit: `boxQPMinimizer (fun _ ↦ -B) (fun _ ↦ B) Q g → uUnc` as `B → ∞`. -/
 theorem tendsto_boxQPMinimizer_symm_atTop [DecidableEq ι] {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
     {g uUnc : EuclideanSpace ℝ ι} (heq : Q.toEuclideanLin uUnc + g = 0) :
@@ -494,6 +521,7 @@ theorem boxQPMinimizer_diagonal_apply [DecidableEq ι] {l b d : ι → ℝ} (hlu
       Set.projIcc (l i) (b i) (hlu i) (-g i / d i) :=
   boxQPMinimizer_apply_of_coord_grad hlu hd (Matrix.posDef_diagonal_iff.mpr hd)
     (fun u j ↦ by simp [Matrix.mulVec_diagonal]) g i
+
 /-- Closed-form coordinatewise solution for any scalar-multiple operator `∀ x, Q *ᵥ x = α • x`
 (`0 < α`), requiring no `[DecidableEq ι]` instance. -/
 theorem boxQPMinimizer_of_toEuclideanLin_eq_smul_apply {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i)
@@ -517,6 +545,7 @@ theorem boxQPMinimizer_of_toEuclideanLin_eq_smul_apply {l b : ι → ℝ} (hlu :
         ⟨k, Finset.mem_univ k, mul_self_pos.mpr hxk⟩)
   exact boxQPMinimizer_apply_of_coord_grad (d := fun _ ↦ α) hlu (fun _ ↦ hα) hQ
     (fun u j ↦ by change (Q *ᵥ u.ofLp) j = _; rw [hQ_op]; rfl) g i
+
 /-- Closed-form coordinatewise solution for `Q = α • (1 : Matrix ι ι ℝ)` (`0 < α`). -/
 theorem boxQPMinimizer_smul_one_apply [DecidableEq ι] {l b : ι → ℝ} (hlu : ∀ i, l i ≤ b i)
     {α : ℝ} (hα : 0 < α) (g : EuclideanSpace ℝ ι) (i : ι) :
@@ -528,28 +557,34 @@ theorem boxQPMinimizer_smul_one_apply [DecidableEq ι] {l b : ι → ℝ} (hlu :
 /-- Symmetric box Slater / Chebyshev inscribed-width margin $\min_{i \in \iota} c_i$. -/
 def symmetricBoxSlaterMargin [Nonempty ι] (c : ι → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty c
+
 /-- Unapplied definitional equality for `Optimization.symmetricBoxSlaterMargin`. -/
 theorem symmetricBoxSlaterMargin_def [Nonempty ι] :
     symmetricBoxSlaterMargin (ι := ι) = fun c ↦ Finset.univ.inf' Finset.univ_nonempty c := by rfl
+
 /-- Evaluation formula for `Optimization.symmetricBoxSlaterMargin`. -/
 @[simp, grind =] theorem symmetricBoxSlaterMargin_apply [Nonempty ι] (c : ι → ℝ) :
     symmetricBoxSlaterMargin c = Finset.univ.inf' Finset.univ_nonempty c := by rfl
+
 /-- Upper bound `w ≤ symmetricBoxSlaterMargin c` for any feasible pair `(u, w)` satisfying
 `∀ i, u i + w ≤ c i ∧ -u i + w ≤ c i`. -/
 theorem le_symmetricBoxSlaterMargin_of_feasible [Nonempty ι] {c : ι → ℝ} {u : EuclideanSpace ℝ ι}
     {w : ℝ} (hfeas : ∀ i, u i + w ≤ c i ∧ -u i + w ≤ c i) : w ≤ symmetricBoxSlaterMargin c := by
   rw [symmetricBoxSlaterMargin_apply]
   exact Finset.le_inf' Finset.univ_nonempty _ fun i _ ↦ by linarith [(hfeas i).1, (hfeas i).2]
+
 /-- Feasibility of the centered pair `(0, symmetricBoxSlaterMargin c)`. -/
 theorem zero_feasible_symmetricBoxSlaterMargin [Nonempty ι] (c : ι → ℝ) :
     ∀ i, (0 : EuclideanSpace ℝ ι) i + symmetricBoxSlaterMargin c ≤ c i ∧
       -(0 : EuclideanSpace ℝ ι) i + symmetricBoxSlaterMargin c ≤ c i := fun i ↦ by
   have hle : symmetricBoxSlaterMargin c ≤ c i := Finset.inf'_le c (Finset.mem_univ i)
   simp only [PiLp.zero_apply, zero_add, neg_zero]; exact ⟨hle, hle⟩
+
 /-- Strict positivity `0 < symmetricBoxSlaterMargin c ↔ ∀ i, 0 < c i`. -/
 theorem symmetricBoxSlaterMargin_pos_iff [Nonempty ι] {c : ι → ℝ} :
     0 < symmetricBoxSlaterMargin c ↔ ∀ i, 0 < c i := by
   rw [symmetricBoxSlaterMargin_apply, Finset.lt_inf'_iff]; simp
+
 /-- `(0, symmetricBoxSlaterMargin c)` is the unique feasible pair `(u, w)` attaining
 `w = symmetricBoxSlaterMargin c` if and only if `∀ i j, c i = c j`. -/
 theorem unique_maximizer_symmetricBoxSlaterMargin_iff [Nonempty ι] {c : ι → ℝ} :
@@ -622,6 +657,7 @@ theorem boxQPMinimizer_coupled_fin2_witness :
     congrArg Subtype.val (Set.projIcc_of_le_left (by norm_num) (by simp [uUnc]))
   refine ⟨hQ, hunc, hmin, ?_⟩
   rw [hmin, hclip]; simp only [uStar]; norm_num
+
 /-- Sharpness witness when `Q.PosDef` is relaxed to `Q.PosSemidef`: `Q = 0, g = 0` on `[-1, 1]`
 admits distinct minimizers `-1` and `1`. -/
 theorem exists_ne_isBoxQPMinimizer_posSemidef_witness :

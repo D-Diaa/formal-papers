@@ -55,14 +55,17 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 its direction submodule has dimension `1` over `ℝ`. -/
 def IsAffineLine (ℓ : AffineSubspace ℝ E) : Prop :=
   (ℓ : Set E).Nonempty ∧ Module.finrank ℝ ℓ.direction = 1
+
 theorem isAffineLine_def (ℓ : AffineSubspace ℝ E) :
     IsAffineLine ℓ = ((ℓ : Set E).Nonempty ∧ Module.finrank ℝ ℓ.direction = 1) := by rfl
+
 @[simp, grind =] theorem isAffineLine_iff {ℓ : AffineSubspace ℝ E} :
     IsAffineLine ℓ ↔ (ℓ : Set E).Nonempty ∧ Module.finrank ℝ ℓ.direction = 1 := by rfl
 
 /-- Every affine line is nonempty as a subset of `E`. -/
 theorem IsAffineLine.nonempty {ℓ : AffineSubspace ℝ E} (hℓ : IsAffineLine ℓ) :
     (ℓ : Set E).Nonempty := hℓ.1
+
 /-- Every affine line has a `1`-dimensional direction submodule over `ℝ`. -/
 theorem IsAffineLine.finrank_direction {ℓ : AffineSubspace ℝ E} (hℓ : IsAffineLine ℓ) :
     Module.finrank ℝ ℓ.direction = 1 := hℓ.2
@@ -135,14 +138,17 @@ set `ℒ` of affine lines whose union meets every member of `ℱ`. -/
 def IsPiercedByLines (ℱ : Finset (Set E)) (k : ℕ) : Prop :=
   ∃ ℒ : Finset (AffineSubspace ℝ E), ℒ.card = k ∧ (∀ ℓ ∈ ℒ, IsAffineLine ℓ) ∧
     ∀ F ∈ ℱ, (F ∩ ⋃ ℓ ∈ ℒ, (ℓ : Set E)).Nonempty
+
 theorem isPiercedByLines_def (ℱ : Finset (Set E)) (k : ℕ) :
     IsPiercedByLines ℱ k =
       (∃ ℒ : Finset (AffineSubspace ℝ E), ℒ.card = k ∧ (∀ ℓ ∈ ℒ, IsAffineLine ℓ) ∧
         ∀ F ∈ ℱ, (F ∩ ⋃ ℓ ∈ ℒ, (ℓ : Set E)).Nonempty) := by rfl
+
 @[grind =] theorem isPiercedByLines_iff {ℱ : Finset (Set E)} {k : ℕ} :
     IsPiercedByLines ℱ k ↔
       ∃ ℒ : Finset (AffineSubspace ℝ E), ℒ.card = k ∧ (∀ ℓ ∈ ℒ, IsAffineLine ℓ) ∧
         ∀ F ∈ ℱ, (F ∩ ⋃ ℓ ∈ ℒ, (ℓ : Set E)).Nonempty := by rfl
+
 @[simp] theorem isPiercedByLines_zero_iff {ℱ : Finset (Set E)} :
     IsPiercedByLines ℱ 0 ↔ ℱ = ∅ := by
   rw [isPiercedByLines_iff]; refine ⟨?_, fun h ↦ h ▸ ⟨∅, Finset.card_empty, by simp, by simp⟩⟩
@@ -187,12 +193,14 @@ theorem isPiercedByLines_one_iff_hasLineTransversal {ℱ : Finset (Set E)} :
 /-- Extended *line-piercing number* of a finite set family `ℱ` in `E`. -/
 noncomputable def linePiercingNumber (ℱ : Finset (Set E)) : ℕ∞ :=
   sInf { n : ℕ∞ | ∃ k : ℕ, n = k ∧ IsPiercedByLines ℱ k }
+
 theorem linePiercingNumber_def (ℱ : Finset (Set E)) :
     linePiercingNumber ℱ = sInf { n : ℕ∞ | ∃ k : ℕ, n = k ∧ IsPiercedByLines ℱ k } := by rfl
 
 /-- Any `k`-line piercing bounds `linePiercingNumber ℱ` from above by `k`. -/
 theorem linePiercingNumber_le_of_isPiercedByLines {ℱ : Finset (Set E)} {k : ℕ}
     (h : IsPiercedByLines ℱ k) : linePiercingNumber ℱ ≤ k := sInf_le ⟨k, rfl, h⟩
+
 @[simp] theorem linePiercingNumber_empty : linePiercingNumber (∅ : Finset (Set E)) = 0 := by
   rw [← Nat.cast_zero]
   exact le_antisymm
@@ -236,10 +244,13 @@ theorem linePiercingNumber_ne_top_iff [Nontrivial E] {ℱ : Finset (Set E)} :
 every subfamily of `ℱ` of cardinality at most `r` is pierced by a single affine line. -/
 def HasLineTransversalProperty (r : ℕ) (ℱ : Finset (Set E)) : Prop :=
   ∀ 𝒢 ⊆ ℱ, 𝒢.card ≤ r → IsPiercedByLines 𝒢 1
+
 theorem hasLineTransversalProperty_def (r : ℕ) (ℱ : Finset (Set E)) :
     HasLineTransversalProperty r ℱ = (∀ 𝒢 ⊆ ℱ, 𝒢.card ≤ r → IsPiercedByLines 𝒢 1) := by rfl
+
 @[grind =] theorem hasLineTransversalProperty_iff {r : ℕ} {ℱ : Finset (Set E)} :
     HasLineTransversalProperty r ℱ ↔ ∀ 𝒢 ⊆ ℱ, 𝒢.card ≤ r → IsPiercedByLines 𝒢 1 := by rfl
+
 @[simp] theorem hasLineTransversalProperty_empty [Nontrivial E] (r : ℕ) :
     HasLineTransversalProperty r (∅ : Finset (Set E)) := by
   rw [hasLineTransversalProperty_iff]; intro 𝒢 h𝒢 _
@@ -250,6 +261,7 @@ theorem hasLineTransversalProperty_def (r : ℕ) (ℱ : Finset (Set E)) :
 theorem HasLineTransversalProperty.mono_family {r : ℕ} {ℱ₁ ℱ₂ : Finset (Set E)}
     (h : HasLineTransversalProperty r ℱ₂) (hsub : ℱ₁ ⊆ ℱ₂) : HasLineTransversalProperty r ℱ₁ :=
   fun 𝒢 h𝒢 hcard ↦ h 𝒢 (h𝒢.trans hsub) hcard
+
 /-- Property `T(r)` is antitone in the order parameter `r`. -/
 theorem HasLineTransversalProperty.anti_order {r₁ r₂ : ℕ} {ℱ : Finset (Set E)}
     (h : HasLineTransversalProperty r₂ ℱ) (hr : r₁ ≤ r₂) : HasLineTransversalProperty r₁ ℱ :=
@@ -533,20 +545,28 @@ theorem not_isPiercedByLines_singleton_empty (k : ℕ) :
 
 /-- First standard basis vector `(1, 0)` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarBasisZero : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+
 theorem planarBasisZero_def : planarBasisZero = EuclideanSpace.single 0 1 := by rfl
+
 @[simp, grind =] theorem planarBasisZero_zero : planarBasisZero 0 = 1 := by simp [planarBasisZero]
+
 @[simp, grind =] theorem planarBasisZero_one : planarBasisZero 1 = 0 := by simp [planarBasisZero]
 
 /-- Second standard basis vector `(0, 1)` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarBasisOne : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 1
+
 theorem planarBasisOne_def : planarBasisOne = EuclideanSpace.single 1 1 := by rfl
+
 @[simp, grind =] theorem planarBasisOne_zero : planarBasisOne 0 = 0 := by simp [planarBasisOne]
+
 @[simp, grind =] theorem planarBasisOne_one : planarBasisOne 1 = 1 := by simp [planarBasisOne]
 
 private lemma planarBasisZero_ne_zero : planarBasisZero ≠ 0 := fun h ↦ by
   have h0 := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x 0) h; simp at h0
+
 private lemma planarBasisOne_ne_zero : planarBasisOne ≠ 0 := fun h ↦ by
   have h1 := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x 1) h; simp at h1
+
 private lemma planarBasisZero_ne_planarBasisOne : planarBasisZero ≠ planarBasisOne := fun h ↦ by
   have h0 := congrArg (fun x : EuclideanSpace ℝ (Fin 2) ↦ x 0) h; simp at h0
 
@@ -554,9 +574,11 @@ private lemma planarBasisZero_ne_planarBasisOne : planarBasisZero ≠ planarBasi
 `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarTriangleVertices : Finset (Set (EuclideanSpace ℝ (Fin 2))) := by
   classical exact {{0}, {planarBasisZero}, {planarBasisOne}}
+
 theorem planarTriangleVertices_def [DecidableEq (Set (EuclideanSpace ℝ (Fin 2)))] :
     planarTriangleVertices = {{0}, {planarBasisZero}, {planarBasisOne}} := by
   classical ext S; simp [planarTriangleVertices]
+
 @[simp, grind =] theorem mem_planarTriangleVertices_iff {S : Set (EuclideanSpace ℝ (Fin 2))} :
     S ∈ planarTriangleVertices ↔ S = {0} ∨ S = {planarBasisZero} ∨ S = {planarBasisOne} := by
   classical simp [planarTriangleVertices]
@@ -566,10 +588,12 @@ theorem planarTriangleVertices_def [DecidableEq (Set (EuclideanSpace ℝ (Fin 2)
 noncomputable def planarTriangleEdges : Finset (Set (EuclideanSpace ℝ (Fin 2))) := by
   classical exact {segment ℝ 0 planarBasisZero, segment ℝ 0 planarBasisOne,
     segment ℝ planarBasisZero planarBasisOne}
+
 theorem planarTriangleEdges_def [DecidableEq (Set (EuclideanSpace ℝ (Fin 2)))] :
     planarTriangleEdges = {segment ℝ 0 planarBasisZero, segment ℝ 0 planarBasisOne,
       segment ℝ planarBasisZero planarBasisOne} := by
   classical ext S; simp [planarTriangleEdges]
+
 @[simp, grind =] theorem mem_planarTriangleEdges_iff {S : Set (EuclideanSpace ℝ (Fin 2))} :
     S ∈ planarTriangleEdges ↔
       S = segment ℝ 0 planarBasisZero ∨ S = segment ℝ 0 planarBasisOne ∨

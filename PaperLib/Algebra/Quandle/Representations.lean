@@ -335,12 +335,16 @@ instance : SMul ℤ (X ⟶ Y) where
 
 /-- Underlying morphism of `f + g` in `RackAction V R`. -/
 @[simp] lemma add_hom (f g : X ⟶ Y) : (f + g).hom = f.hom + g.hom := rfl
+
 /-- Underlying morphism of `-f` in `RackAction V R`. -/
 @[simp] lemma neg_hom (f : X ⟶ Y) : (-f).hom = -f.hom := rfl
+
 /-- Underlying morphism of `f - g` in `RackAction V R`. -/
 @[simp] lemma sub_hom (f g : X ⟶ Y) : (f - g).hom = f.hom - g.hom := rfl
+
 /-- Underlying morphism of `n • f` (`n : ℕ`) in `RackAction V R`. -/
 @[simp] lemma nsmul_hom (n : ℕ) (f : X ⟶ Y) : (n • f).hom = n • f.hom := rfl
+
 /-- Underlying morphism of `n • f` (`n : ℤ`) in `RackAction V R`. -/
 @[simp] lemma zsmul_hom (n : ℤ) (f : X ⟶ Y) : (n • f).hom = n • f.hom := rfl
 
@@ -725,17 +729,20 @@ def equivActionEnvelGroup : RackAction V R ≌ Action V (Rack.EnvelGroup R) wher
 
 /-- `RackAction.toActionEnvelGroup V R` preserves zero morphisms. -/
 instance [HasZeroMorphisms V] : (toActionEnvelGroup V R).PreservesZeroMorphisms where
+
 /-- `RackAction.ofActionEnvelGroup V R` preserves zero morphisms. -/
 instance [HasZeroMorphisms V] : (ofActionEnvelGroup V R).PreservesZeroMorphisms where
 
 /-- `RackAction.toActionEnvelGroup V R` is an additive functor. -/
 instance [Preadditive V] : (toActionEnvelGroup V R).Additive where
+
 /-- `RackAction.ofActionEnvelGroup V R` is an additive functor. -/
 instance [Preadditive V] : (ofActionEnvelGroup V R).Additive where
 
 /-- `RackAction.toActionEnvelGroup V R` is a `k`-linear functor. -/
 instance [Preadditive V] {k : Type*} [Semiring k] [CategoryTheory.Linear k V] :
     (toActionEnvelGroup V R).Linear k where
+
 /-- `RackAction.ofActionEnvelGroup V R` is a `k`-linear functor. -/
 instance [Preadditive V] {k : Type*} [Semiring k] [CategoryTheory.Linear k V] :
     (ofActionEnvelGroup V R).Linear k where

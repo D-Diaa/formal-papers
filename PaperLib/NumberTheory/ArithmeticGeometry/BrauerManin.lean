@@ -69,6 +69,7 @@ variable {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
 def baseChangeOfRingHom (φ : R →+* S) : AzumayaBrauerGroup R →* AzumayaBrauerGroup S :=
   let _ : Algebra R S := φ.toAlgebra
   baseChange R S
+
 /-- Definitional formula for `AzumayaBrauerGroup.baseChangeOfRingHom`. -/
 theorem baseChangeOfRingHom_def (φ : R →+* S) :
     baseChangeOfRingHom φ = @baseChange R S _ _ φ.toAlgebra := (rfl)
@@ -107,6 +108,7 @@ theorem baseChangeOfRingHom_algebraMap [Algebra R S] :
 def pullbackHom {X Y : Scheme.{u}} (f : X ⟶ Y) :
     AzumayaBrauerGroup Γ(Y, ⊤) →* AzumayaBrauerGroup Γ(X, ⊤) :=
   baseChangeOfRingHom f.appTop.hom
+
 /-- Definitional formula for `AzumayaBrauerGroup.pullbackHom`. -/
 theorem pullbackHom_def {X Y : Scheme.{u}} (f : X ⟶ Y) :
     pullbackHom f = baseChangeOfRingHom f.appTop.hom := (rfl)
@@ -139,6 +141,7 @@ variable {k : Type u} [CommRing k] {X Y : Scheme.{u}}
 /-- Pullback of constant Azumaya–Brauer classes from `k` to global sections `Γ(X, ⊤)`. -/
 def constBrauerHom (a : X ⟶ Spec (.of k)) : AzumayaBrauerGroup k →* AzumayaBrauerGroup Γ(X, ⊤) :=
   AzumayaBrauerGroup.baseChangeOfRingHom (a.appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom)
+
 /-- Definitional formula for `Scheme.Hom.constBrauerHom`. -/
 theorem constBrauerHom_def (a : X ⟶ Spec (.of k)) : a.constBrauerHom =
       AzumayaBrauerGroup.baseChangeOfRingHom
@@ -161,6 +164,7 @@ variable {L M : Type u} [Field L] [Algebra k L] [Field M] [Algebra k M]
 point `x : a.RationalPoint L`. -/
 def evalGlobalRingHom (x : a.RationalPoint L) : Γ(X, ⊤) →+* L :=
   (Scheme.ΓSpecIso (.of L)).hom.hom.comp x.hom.appTop.hom
+
 /-- Definitional formula for `RationalPoint.evalGlobalRingHom`. -/
 theorem evalGlobalRingHom_def (x : a.RationalPoint L) :
     x.evalGlobalRingHom = (Scheme.ΓSpecIso (.of L)).hom.hom.comp x.hom.appTop.hom := (rfl)
@@ -220,6 +224,7 @@ theorem evalGlobalRingHom_map {f : X ⟶ Y} (hf : f ≫ b = a) (x : a.RationalPo
 def brauerEval (x : a.RationalPoint L) : AzumayaBrauerGroup Γ(X, ⊤) →* BrauerGroup.{u, u} L :=
   (AzumayaBrauerGroup.equivBrauerGroup L).toMonoidHom.comp
     (AzumayaBrauerGroup.baseChangeOfRingHom x.evalGlobalRingHom)
+
 /-- Definitional formula for `RationalPoint.brauerEval`. -/
 theorem brauerEval_def (x : a.RationalPoint L) : x.brauerEval =
       (AzumayaBrauerGroup.equivBrauerGroup L).toMonoidHom.comp
@@ -305,6 +310,7 @@ completions of a number field `K`. -/
 @[expose] def LocalPointFamily (a : X ⟶ Spec (.of K)) : Type :=
   ((v : HeightOneSpectrum (𝓞 K)) → a.RationalPoint (v.adicCompletion K)) ×
     ((w : InfinitePlace K) → a.RationalPoint w.Completion)
+
 /-- Definitional characterization of `Scheme.Hom.LocalPointFamily`. -/
 theorem localPointFamily_def (a : X ⟶ Spec (.of K)) : a.LocalPointFamily =
       (((v : HeightOneSpectrum (𝓞 K)) → a.RationalPoint (v.adicCompletion K)) ×
@@ -320,15 +326,19 @@ namespace LocalPointFamily
 (`f ≫ b = a`). -/
 def map {f : X ⟶ Y} (hf : f ≫ b = a) (P : a.LocalPointFamily) : b.LocalPointFamily :=
   (fun v ↦ (P.1 v).map hf, fun w ↦ (P.2 w).map hf)
+
 /-- Definitional formula for `LocalPointFamily.map`. -/
 theorem map_def {f : X ⟶ Y} (hf : f ≫ b = a) (P : a.LocalPointFamily) :
     P.map hf = (fun v ↦ (P.1 v).map hf, fun w ↦ (P.2 w).map hf) := (rfl)
+
 /-- Finite-place projection of `LocalPointFamily.map`. -/
 @[simp, grind =] theorem map_fst {f : X ⟶ Y} (hf : f ≫ b = a) (P : a.LocalPointFamily)
     (v : HeightOneSpectrum (𝓞 K)) : (P.map hf).1 v = (P.1 v).map hf := (rfl)
+
 /-- Archimedean-place projection of `LocalPointFamily.map`. -/
 @[simp, grind =] theorem map_snd {f : X ⟶ Y} (hf : f ≫ b = a) (P : a.LocalPointFamily)
     (w : InfinitePlace K) : (P.map hf).2 w = (P.2 w).map hf := (rfl)
+
 /-- Pushing forward a local point family along the identity morphism is the identity. -/
 @[simp, grind =] theorem map_id (P : a.LocalPointFamily) : P.map (Category.id_comp a) = P := by
   ext <;> simp
@@ -339,15 +349,18 @@ family of completion points. -/
 def diagonalLocalPoint (a : X ⟶ Spec (.of K)) (x : a.RationalPoint K) : a.LocalPointFamily :=
   (fun v : HeightOneSpectrum (𝓞 K) ↦ x.extendScalars (Algebra.ofId K (v.adicCompletion K)),
    fun w : InfinitePlace K ↦ x.extendScalars (Algebra.ofId K w.Completion))
+
 /-- Definitional formula for `Scheme.Hom.diagonalLocalPoint`. -/
 theorem diagonalLocalPoint_def (a : X ⟶ Spec (.of K)) (x : a.RationalPoint K) :
     a.diagonalLocalPoint x =
       (fun v : HeightOneSpectrum (𝓞 K) ↦ x.extendScalars (Algebra.ofId K (v.adicCompletion K)),
        fun w : InfinitePlace K ↦ x.extendScalars (Algebra.ofId K w.Completion)) := (rfl)
+
 /-- Finite-place projection of `Scheme.Hom.diagonalLocalPoint`. -/
 @[simp, grind =] theorem diagonalLocalPoint_fst (x : a.RationalPoint K)
     (v : HeightOneSpectrum (𝓞 K)) :
     (a.diagonalLocalPoint x).1 v = x.extendScalars (Algebra.ofId K (v.adicCompletion K)) := (rfl)
+
 /-- Archimedean-place projection of `Scheme.Hom.diagonalLocalPoint`. -/
 @[simp, grind =] theorem diagonalLocalPoint_snd (x : a.RationalPoint K) (w : InfinitePlace K) :
     (a.diagonalLocalPoint x).2 w = x.extendScalars (Algebra.ofId K w.Completion) := (rfl)
@@ -361,21 +374,25 @@ theorem diagonalLocalPoint_def (a : X ⟶ Spec (.of K)) (x : a.RationalPoint K) 
 def localFiniteBrauerInv (P : a.LocalPointFamily) (α : AzumayaBrauerGroup Γ(X, ⊤))
     (v : HeightOneSpectrum (𝓞 K)) : AddCircle (1 : ℚ) :=
   TauCeti.BrauerGroup.localInv (v.adicCompletion K) (Additive.ofMul ((P.1 v).brauerEval α))
+
 /-- Definitional formula for `localFiniteBrauerInv`. -/
 theorem localFiniteBrauerInv_def (P : a.LocalPointFamily) (α : AzumayaBrauerGroup Γ(X, ⊤))
     (v : HeightOneSpectrum (𝓞 K)) :
     localFiniteBrauerInv P α v =
       TauCeti.BrauerGroup.localInv (v.adicCompletion K)
         (Additive.ofMul ((P.1 v).brauerEval α)) := (rfl)
+
 /-- The trivial Azumaya–Brauer class has zero local Hasse invariant at every finite place. -/
 @[simp, grind =] theorem localFiniteBrauerInv_one (P : a.LocalPointFamily)
     (v : HeightOneSpectrum (𝓞 K)) : localFiniteBrauerInv P 1 v = 0 := by
   simp [localFiniteBrauerInv_def]
+
 /-- Additivity of `localFiniteBrauerInv` in the Azumaya–Brauer class argument. -/
 @[simp, grind =] theorem localFiniteBrauerInv_mul (P : a.LocalPointFamily)
     (α β : AzumayaBrauerGroup Γ(X, ⊤)) (v : HeightOneSpectrum (𝓞 K)) :
     localFiniteBrauerInv P (α * β) v = localFiniteBrauerInv P α v + localFiniteBrauerInv P β v := by
   simp [localFiniteBrauerInv_def, ofMul_mul]
+
 /-- Inversion compatibility of `localFiniteBrauerInv` in the Azumaya–Brauer class argument. -/
 @[simp, grind =] theorem localFiniteBrauerInv_inv (P : a.LocalPointFamily)
     (α : AzumayaBrauerGroup Γ(X, ⊤)) (v : HeightOneSpectrum (𝓞 K)) :
@@ -386,20 +403,24 @@ theorem localFiniteBrauerInv_def (P : a.LocalPointFamily) (α : AzumayaBrauerGro
 def localInfiniteBrauerInv (P : a.LocalPointFamily) (α : AzumayaBrauerGroup Γ(X, ⊤))
     (w : InfinitePlace K) : AddCircle (1 : ℚ) :=
   TauCeti.BrauerGroup.archimedeanInv w (Additive.ofMul ((P.2 w).brauerEval α))
+
 /-- Definitional formula for `localInfiniteBrauerInv`. -/
 theorem localInfiniteBrauerInv_def (P : a.LocalPointFamily) (α : AzumayaBrauerGroup Γ(X, ⊤))
     (w : InfinitePlace K) :
     localInfiniteBrauerInv P α w =
       TauCeti.BrauerGroup.archimedeanInv w (Additive.ofMul ((P.2 w).brauerEval α)) := (rfl)
+
 /-- The trivial Azumaya–Brauer class has zero archimedean Hasse invariant at every place. -/
 @[simp, grind =] theorem localInfiniteBrauerInv_one (P : a.LocalPointFamily) (w : InfinitePlace K) :
     localInfiniteBrauerInv P 1 w = 0 := by simp [localInfiniteBrauerInv_def]
+
 /-- Additivity of `localInfiniteBrauerInv` in the Azumaya–Brauer class argument. -/
 @[simp, grind =] theorem localInfiniteBrauerInv_mul (P : a.LocalPointFamily)
     (α β : AzumayaBrauerGroup Γ(X, ⊤)) (w : InfinitePlace K) :
     localInfiniteBrauerInv P (α * β) w =
       localInfiniteBrauerInv P α w + localInfiniteBrauerInv P β w := by
   simp [localInfiniteBrauerInv_def, ofMul_mul]
+
 /-- Inversion compatibility of `localInfiniteBrauerInv` in the Azumaya–Brauer class argument. -/
 @[simp, grind =] theorem localInfiniteBrauerInv_inv (P : a.LocalPointFamily)
     (α : AzumayaBrauerGroup Γ(X, ⊤)) (w : InfinitePlace K) :
@@ -411,6 +432,7 @@ sum of all finite and archimedean local Hasse invariants vanishes in `ℚ/ℤ`. 
 def IsBrauerManinOrthogonal (P : a.LocalPointFamily) (α : AzumayaBrauerGroup Γ(X, ⊤)) : Prop :=
   (localFiniteBrauerInv P α).HasFiniteSupport ∧
     ∑ᶠ v, localFiniteBrauerInv P α v + ∑ w : InfinitePlace K, localInfiniteBrauerInv P α w = 0
+
 /-- Characterization of `IsBrauerManinOrthogonal`. -/
 @[simp, grind =]
 theorem isBrauerManinOrthogonal_iff {P : a.LocalPointFamily} {α : AzumayaBrauerGroup Γ(X, ⊤)} :
@@ -418,6 +440,7 @@ theorem isBrauerManinOrthogonal_iff {P : a.LocalPointFamily} {α : AzumayaBrauer
       (localFiniteBrauerInv P α).HasFiniteSupport ∧
         ∑ᶠ v, localFiniteBrauerInv P α v +
           ∑ w : InfinitePlace K, localInfiniteBrauerInv P α w = 0 := Iff.rfl
+
 /-- Characterization of `IsBrauerManinOrthogonal` via any `Finset` containing the finite support. -/
 theorem isBrauerManinOrthogonal_iff_exists_finset {P : a.LocalPointFamily}
     {α : AzumayaBrauerGroup Γ(X, ⊤)} :
@@ -486,6 +509,7 @@ def orthogonalBrauerSubgroup (P : a.LocalPointFamily) : Subgroup (AzumayaBrauerG
   one_mem' := isBrauerManinOrthogonal_one P
   mul_mem' hα hβ := hα.mul hβ
   inv_mem' hα := hα.inv
+
 /-- Membership characterization for `orthogonalBrauerSubgroup`. -/
 @[simp, grind =] theorem mem_orthogonalBrauerSubgroup_iff {P : a.LocalPointFamily}
     {α : AzumayaBrauerGroup Γ(X, ⊤)} :
@@ -522,9 +546,11 @@ Azumaya–Brauer classes. -/
 def brauerManinSetOf (a : X ⟶ Spec (.of K)) (B : Set (AzumayaBrauerGroup Γ(X, ⊤))) :
     Set a.LocalPointFamily :=
   {P | ∀ α ∈ B, IsBrauerManinOrthogonal P α}
+
 /-- Definitional formula for `Scheme.Hom.brauerManinSetOf`. -/
 theorem brauerManinSetOf_def (a : X ⟶ Spec (.of K)) (B : Set (AzumayaBrauerGroup Γ(X, ⊤))) :
     a.brauerManinSetOf B = {P | ∀ α ∈ B, IsBrauerManinOrthogonal P α} := (rfl)
+
 /-- Membership characterization for `Scheme.Hom.brauerManinSetOf`. -/
 @[simp, grind =]
 theorem mem_brauerManinSetOf_iff {B : Set (AzumayaBrauerGroup Γ(X, ⊤))} {P : a.LocalPointFamily} :
@@ -533,9 +559,11 @@ theorem mem_brauerManinSetOf_iff {B : Set (AzumayaBrauerGroup Γ(X, ⊤))} {P : 
 /-- The full global Azumaya **Brauer–Manin subset** `X(𝔸_K)^{Br_Az}`. -/
 def brauerManinSet (a : X ⟶ Spec (.of K)) : Set a.LocalPointFamily :=
   a.brauerManinSetOf Set.univ
+
 /-- Definitional formula for `Scheme.Hom.brauerManinSet`. -/
 theorem brauerManinSet_def (a : X ⟶ Spec (.of K)) :
     a.brauerManinSet = a.brauerManinSetOf Set.univ := (rfl)
+
 /-- Membership characterization for `Scheme.Hom.brauerManinSet`. -/
 @[simp, grind =] theorem mem_brauerManinSet_iff {P : a.LocalPointFamily} :
     P ∈ a.brauerManinSet ↔ ∀ α : AzumayaBrauerGroup Γ(X, ⊤), IsBrauerManinOrthogonal P α := by
@@ -760,6 +788,7 @@ def AzumayaAlg.quaternion {R : Type u} [CommRing R] [Invertible (2 : R)] (a b : 
     AzumayaAlg.{u, u} R :=
   let _ : IsAzumaya R ℍ[R,(a : R),(b : R)] := QuaternionAlgebra.isAzumaya_of_units a b
   AzumayaAlg.of R ℍ[R,(a : R),(b : R)]
+
 /-- Underlying carrier of `AzumayaAlg.quaternion a b` is `ℍ[R, a, b]`. -/
 theorem AzumayaAlg.coe_quaternion {R : Type u} [CommRing R] [Invertible (2 : R)] (a b : Rˣ) :
     (AzumayaAlg.quaternion a b : Type u) = ℍ[R,(a : R),(b : R)] := (rfl)
@@ -769,6 +798,7 @@ commutative ring `R` with `2` invertible. -/
 def AzumayaBrauerGroup.quaternionClass {R : Type u} [CommRing R] [Invertible (2 : R)] (a b : Rˣ) :
     AzumayaBrauerGroup R :=
   AzumayaBrauerGroup.mk (AzumayaAlg.quaternion a b)
+
 /-- Definitional formula for `AzumayaBrauerGroup.quaternionClass`. -/
 theorem AzumayaBrauerGroup.quaternionClass_def {R : Type u} [CommRing R] [Invertible (2 : R)]
     (a b : Rˣ) :
@@ -809,6 +839,7 @@ open Scheme.Hom
 /-- Structure morphism `𝔾_{m, ℚ} = Spec (.of ℚ[T; T⁻¹]) ⟶ Spec (.of ℚ)`. -/
 @[expose] def ratGmHom : Spec (.of ℚ[T;T⁻¹]) ⟶ Spec (.of ℚ) :=
   Spec.map (CommRingCat.ofHom (algebraMap ℚ ℚ[T;T⁻¹]))
+
 /-- Definitional formula for `AlgebraicGeometry.ratGmHom`. -/
 theorem ratGmHom_def : ratGmHom = Spec.map (CommRingCat.ofHom (algebraMap ℚ ℚ[T;T⁻¹])) := (rfl)
 
@@ -826,6 +857,7 @@ def ratGmPointOfUnit {L : Type} [Field L] (instAlg : Algebra ℚ L) (u : Lˣ) :
     @RationalPoint ℚ _ _ ratGmHom L _ instAlg :=
   (@rationalPointSpecEquivAlgHom ℚ _ ℚ[T;T⁻¹] L _ _ _ instAlg).symm
     (@TauCeti.laurentEval ℚ _ L _ instAlg u)
+
 /-- Definitional formula for `AlgebraicGeometry.ratGmPointOfUnit`. -/
 theorem ratGmPointOfUnit_def {L : Type} [Field L] (instAlg : Algebra ℚ L) (u : Lˣ) :
     ratGmPointOfUnit instAlg u =
@@ -853,6 +885,7 @@ def ratGmQuatClass : AzumayaBrauerGroup Γ(Spec (.of ℚ[T;T⁻¹]), ⊤) :=
   let _ : Invertible (2 : ℚ[T;T⁻¹]) := invertibleTwoLaurentRat
   AzumayaBrauerGroup.baseChangeOfRingHom (Scheme.ΓSpecIso (.of ℚ[T;T⁻¹])).inv.hom
     (AzumayaBrauerGroup.quaternionClass (-1 : ℚ[T;T⁻¹]ˣ) (LaurentPolynomial.genericUnit ℚ))
+
 /-- Definitional formula for `AlgebraicGeometry.ratGmQuatClass`. -/
 theorem ratGmQuatClass_def : ratGmQuatClass =
       let _ : Invertible (2 : ℚ[T;T⁻¹]) := invertibleTwoLaurentRat
@@ -906,6 +939,7 @@ def ratGmTwistedLocalPoint : ratGmHom.LocalPointFamily :=
     ratGmPointOfUnit (HeightOneSpectrum.instAlgebraAdicCompletion (𝓞 ℚ) ℚ v)
       (1 : (v.adicCompletion ℚ)ˣ),
    fun w : InfinitePlace ℚ ↦ ratGmPointOfUnit inferInstance (-1 : (w.Completion)ˣ))
+
 /-- Definitional formula for `AlgebraicGeometry.ratGmTwistedLocalPoint`. -/
 theorem ratGmTwistedLocalPoint_def : ratGmTwistedLocalPoint =
       (fun v : HeightOneSpectrum (𝓞 ℚ) ↦

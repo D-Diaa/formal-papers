@@ -100,19 +100,23 @@ section OrderedLpGambles
 /-- Coordinatewise order compatibility with addition on `ℓ^∞(Ω, ℝ)`. -/
 scoped instance instIsOrderedAddMonoidLpReal {Ω : Type*} : IsOrderedAddMonoid (ℓ^∞(Ω, ℝ)) where
   add_le_add_left _ _ hab c ω := add_le_add (hab ω) (le_refl (c ω))
+
 /-- Every bounded gamble `f : ℓ^∞(Ω, ℝ)` has range bounded below in `ℝ`. -/
 theorem bddBelow_range_lp {Ω : Type*} (f : ℓ^∞(Ω, ℝ)) : BddBelow (Set.range f) :=
   ⟨-‖f‖, by
     rintro _ ⟨ω, rfl⟩
     exact neg_le_of_abs_le (lp.norm_apply_le_norm ENNReal.top_ne_zero f ω)⟩
+
 /-- Every bounded gamble `f : ℓ^∞(Ω, ℝ)` has range bounded above in `ℝ`. -/
 theorem bddAbove_range_lp {Ω : Type*} (f : ℓ^∞(Ω, ℝ)) : BddAbove (Set.range f) :=
   ⟨‖f‖, by
     rintro _ ⟨ω, rfl⟩
     exact (le_abs_self _).trans (lp.norm_apply_le_norm ENNReal.top_ne_zero f ω)⟩
+
 /-- The range infimum of `f : ℓ^∞(Ω, ℝ)` bounds every coordinate `f ω` from below. -/
 theorem sInf_range_le_apply {Ω : Type*} (f : ℓ^∞(Ω, ℝ)) (ω : Ω) : sInf (Set.range f) ≤ f ω :=
   csInf_le (bddBelow_range_lp f) ⟨ω, rfl⟩
+
 /-- Every coordinate `f ω` of `f : ℓ^∞(Ω, ℝ)` bounds the range supremum from below. -/
 theorem apply_le_sSup_range {Ω : Type*} (f : ℓ^∞(Ω, ℝ)) (ω : Ω) : f ω ≤ sSup (Set.range f) :=
   le_csSup (bddAbove_range_lp f) ⟨ω, rfl⟩
@@ -123,14 +127,17 @@ variable {Ω : Type*} [Nonempty Ω]
 private theorem le_sInf_range {f : ℓ^∞(Ω, ℝ)} {c : ℝ} (h : ∀ ω, c ≤ f ω) :
     c ≤ sInf (Set.range f) :=
   le_csInf (Set.range_nonempty f) (Set.forall_mem_range.mpr h)
+
 private theorem range_smul_one_eq (c : ℝ) : Set.range (c • (1 : ℓ^∞(Ω, ℝ))) = {c} := by
   ext y
   simp only [Set.mem_range, lp.coeFn_smul, lp.infty_coeFn_one, Pi.smul_apply, Pi.one_apply,
     smul_eq_mul, mul_one, Set.mem_singleton_iff, exists_const]
   exact eq_comm
+
 /-- The range infimum of the constant gamble `c • 1` on a nonempty space `Ω` equals `c`. -/
 theorem sInf_range_smul_one (c : ℝ) : sInf (Set.range (c • (1 : ℓ^∞(Ω, ℝ)))) = c := by
   rw [range_smul_one_eq, csInf_singleton]
+
 /-- The range supremum of the constant gamble `c • 1` on a nonempty space `Ω` equals `c`. -/
 theorem sSup_range_smul_one (c : ℝ) : sSup (Set.range (c • (1 : ℓ^∞(Ω, ℝ)))) = c := by
   rw [range_smul_one_eq, csSup_singleton]
@@ -149,22 +156,28 @@ private theorem sInf_range_neg {Ω : Type*} (f : ℓ^∞(Ω, ℝ)) :
 noncomputable def indicatorGamble {Ω : Type*} (A : Set Ω) : ℓ^∞(Ω, ℝ) :=
   lp.ofForallNormLe (A.indicator (1 : Ω → ℝ)) 1 fun ω ↦ by
     classical by_cases hω : ω ∈ A <;> simp [hω]
+
 /-- Function-level unfolding of `indicatorGamble A`. -/
 theorem indicatorGamble_def {Ω : Type*} (A : Set Ω) :
     (indicatorGamble A : Ω → ℝ) = A.indicator (1 : Ω → ℝ) := lp.ofForallNormLe_def _ _ _
+
 /-- Pointwise evaluation of `indicatorGamble A` at `ω : Ω`. -/
 @[simp, grind =] theorem indicatorGamble_apply {Ω : Type*} (A : Set Ω) (ω : Ω) :
     indicatorGamble A ω = A.indicator (1 : Ω → ℝ) ω := lp.ofForallNormLe_apply _ _ _ ω
+
 /-- The indicator gamble of the empty event is `0`. -/
 @[simp] theorem indicatorGamble_empty {Ω : Type*} : indicatorGamble (∅ : Set Ω) = 0 :=
   lp.ext <| by ext ω; simp [indicatorGamble_apply]
+
 /-- The indicator gamble of `Set.univ` is the constant unit gamble `1`. -/
 @[simp] theorem indicatorGamble_univ {Ω : Type*} : indicatorGamble (Set.univ : Set Ω) = 1 :=
   lp.ext <| by ext ω; simp [indicatorGamble_apply]
+
 /-- Indicator gambles add on disjoint events `A` and `B`. -/
 theorem indicatorGamble_union_of_disjoint {Ω : Type*} {A B : Set Ω} (hAB : Disjoint A B) :
     indicatorGamble (A ∪ B) = indicatorGamble A + indicatorGamble B :=
   lp.ext <| by ext ω; simp [indicatorGamble_apply, Set.indicator_union_of_disjoint hAB]
+
 /-- Indicator gamble of the complement equals `1 - indicatorGamble A`. -/
 theorem indicatorGamble_compl {Ω : Type*} (A : Set Ω) :
     indicatorGamble Aᶜ = 1 - indicatorGamble A :=
@@ -173,11 +186,13 @@ theorem indicatorGamble_compl {Ω : Type*} (A : Set Ω) :
     rw [lp.coeFn_sub, lp.infty_coeFn_one, Pi.sub_apply, Pi.one_apply, indicatorGamble_apply,
       indicatorGamble_apply]
     by_cases hω : ω ∈ A <;> simp [hω]
+
 /-- Every indicator gamble is pointwise nonnegative. -/
 theorem indicatorGamble_nonneg {Ω : Type*} (A : Set Ω) : 0 ≤ indicatorGamble A := fun ω ↦ by
   change (0 : ℝ) ≤ indicatorGamble A ω
   rw [indicatorGamble_apply]
   exact Set.indicator_nonneg (fun _ _ ↦ zero_le_one) ω
+
 /-- Every indicator gamble is bounded pointwise above by `1`. -/
 theorem indicatorGamble_le_one {Ω : Type*} (A : Set Ω) : indicatorGamble A ≤ 1 := fun ω ↦ by
   change indicatorGamble A ω ≤ (1 : ℝ)
@@ -187,9 +202,11 @@ theorem indicatorGamble_le_one {Ω : Type*} (A : Set Ω) : indicatorGamble A ≤
 /-- Two-valued gamble `(a - b) • indicatorGamble A + b • 1` equal to `a` on `A` and `b` off `A`. -/
 noncomputable def twoValGamble {Ω : Type*} (A : Set Ω) (a b : ℝ) : ℓ^∞(Ω, ℝ) :=
   (a - b) • indicatorGamble A + b • 1
+
 /-- Algebraic unfolding of `twoValGamble A a b`. -/
 theorem twoValGamble_def {Ω : Type*} (A : Set Ω) (a b : ℝ) :
     twoValGamble A a b = (a - b) • indicatorGamble A + b • 1 := by rfl
+
 /-- Pointwise evaluation of `twoValGamble A a b` at `ω : Ω`. -/
 @[simp, grind =] theorem twoValGamble_apply {Ω : Type*} (A : Set Ω) (a b : ℝ) (ω : Ω)
     [Decidable (ω ∈ A)] :
@@ -221,36 +238,45 @@ theorem isWalleyLinearPrevision_def (P : ℓ^∞(Ω, ℝ) → ℝ) :
       ((∀ g : ℓ^∞(Ω, ℝ), sInf (Set.range g) ≤ P g) ∧
         (∀ (c : ℝ) (g : ℓ^∞(Ω, ℝ)), P (c • g) = c * P g) ∧
         (∀ g h : ℓ^∞(Ω, ℝ), P (g + h) = P g + P h)) := by rfl
+
 /-- Characterization of `IsWalleyLinearPrevision P` by positivity, homogeneity, and additivity. -/
 @[grind =] theorem isWalleyLinearPrevision_iff {P : ℓ^∞(Ω, ℝ) → ℝ} :
     IsWalleyLinearPrevision P ↔
       (∀ g : ℓ^∞(Ω, ℝ), sInf (Set.range g) ≤ P g) ∧
         (∀ (c : ℝ) (g : ℓ^∞(Ω, ℝ)), P (c • g) = c * P g) ∧
         (∀ g h : ℓ^∞(Ω, ℝ), P (g + h) = P g + P h) := Iff.rfl
+
 /-- Positivity projection `sInf (Set.range g) ≤ P g` for a Walley linear prevision. -/
 theorem IsWalleyLinearPrevision.positivity {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (g : ℓ^∞(Ω, ℝ)) : sInf (Set.range g) ≤ P g := hP.1 g
+
 /-- Real scalar homogeneity `P (c • g) = c * P g` for a Walley linear prevision. -/
 theorem IsWalleyLinearPrevision.map_smul {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (c : ℝ) (g : ℓ^∞(Ω, ℝ)) : P (c • g) = c * P g := hP.2.1 c g
+
 /-- Additivity `P (g + h) = P g + P h` for a Walley linear prevision. -/
 theorem IsWalleyLinearPrevision.map_add {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (g h : ℓ^∞(Ω, ℝ)) : P (g + h) = P g + P h := hP.2.2 g h
+
 /-- Every Walley linear prevision maps `0` to `0`. -/
 theorem IsWalleyLinearPrevision.map_zero {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : P 0 = 0 := by simpa using hP.map_smul 0 0
+
 /-- Every Walley linear prevision satisfies `P (-g) = -P g`. -/
 theorem IsWalleyLinearPrevision.map_neg {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (g : ℓ^∞(Ω, ℝ)) : P (-g) = -P g := by
   simpa using hP.map_smul (-1) g
+
 /-- Every Walley linear prevision maps `g - h` to `P g - P h`. -/
 theorem IsWalleyLinearPrevision.map_sub {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (g h : ℓ^∞(Ω, ℝ)) : P (g - h) = P g - P h := by
   rw [sub_eq_add_neg, hP.map_add, hP.map_neg, sub_eq_add_neg]
+
 /-- Upper range bound `P g ≤ sSup (Set.range g)` for a Walley linear prevision. -/
 theorem IsWalleyLinearPrevision.apply_le_sSup {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (g : ℓ^∞(Ω, ℝ)) : P g ≤ sSup (Set.range g) := by
   have h := hP.positivity (-g); rw [sInf_range_neg, hP.map_neg] at h; linarith
+
 /-- Every Walley linear prevision is self-conjugate: `lowerExpectation P = P`. -/
 theorem IsWalleyLinearPrevision.lowerExpectation_eq {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : lowerExpectation P = P := by
@@ -265,20 +291,24 @@ variable {Ω : Type*} [Nonempty Ω]
 theorem IsWalleyLinearPrevision.map_nonneg {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) {g : ℓ^∞(Ω, ℝ)} (hg : 0 ≤ g) : 0 ≤ P g :=
   (le_sInf_range fun ω ↦ hg ω).trans (hP.positivity g)
+
 /-- Constant-preservation `P (c • 1) = c` for a Walley linear prevision. -/
 theorem IsWalleyLinearPrevision.apply_smul_one {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (c : ℝ) : P (c • 1) = c := by
   have hlow := hP.positivity (c • (1 : ℓ^∞(Ω, ℝ)))
   have hup := hP.apply_le_sSup (c • (1 : ℓ^∞(Ω, ℝ)))
   rw [sInf_range_smul_one] at hlow; rw [sSup_range_smul_one] at hup; linarith
+
 /-- Unit normalization `P 1 = 1` for a Walley linear prevision. -/
 theorem IsWalleyLinearPrevision.apply_one {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : P 1 = 1 := by simpa using hP.apply_smul_one 1
+
 /-- Every Walley linear prevision is order-monotone on `ℓ^∞(Ω, ℝ)`. -/
 theorem IsWalleyLinearPrevision.monotone {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : Monotone P := fun g h hgh ↦ by
   have hnonneg : 0 ≤ P (h - g) := hP.map_nonneg fun ω ↦ sub_nonneg.mpr (hgh ω)
   rw [hP.map_sub] at hnonneg; linarith
+
 /-- Every Walley linear prevision is a sublinear expectation on `ℓ^∞(Ω, ℝ)` relative to `1`. -/
 theorem IsWalleyLinearPrevision.isSublinearExpectation {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : IsSublinearExpectation (1 : ℓ^∞(Ω, ℝ)) P :=
@@ -310,15 +340,19 @@ end
 
 /-- Induced event probability `probOf P A := P (indicatorGamble A)` for `P : ℓ^∞(Ω, ℝ) → ℝ`. -/
 noncomputable def probOf {Ω : Type*} (P : ℓ^∞(Ω, ℝ) → ℝ) (A : Set Ω) : ℝ := P (indicatorGamble A)
+
 /-- Function-level unfolding of `probOf P`. -/
 theorem probOf_def {Ω : Type*} (P : ℓ^∞(Ω, ℝ) → ℝ) :
     probOf P = fun A ↦ P (indicatorGamble A) := by rfl
+
 /-- Pointwise evaluation `probOf P A = P (indicatorGamble A)`. -/
 @[simp, grind =] theorem probOf_apply {Ω : Type*} (P : ℓ^∞(Ω, ℝ) → ℝ) (A : Set Ω) :
     probOf P A = P (indicatorGamble A) := by rfl
+
 /-- Empty-set vanishing `probOf P ∅ = 0` for a Walley linear prevision `P`. -/
 theorem probOf_empty {Ω : Type*} {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P) :
     probOf P ∅ = 0 := by rw [probOf_apply, indicatorGamble_empty, hP.map_zero]
+
 /-- Finite additivity of `probOf P` on disjoint events. -/
 theorem probOf_union_of_disjoint {Ω : Type*} {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P)
     {A B : Set Ω} (hAB : Disjoint A B) :
@@ -330,6 +364,7 @@ noncomputable def toProbContent {Ω : Type*} {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : AddContent ℝ (Set.univ : Set (Set Ω)) :=
   isSetRing_univ.addContent_of_union (probOf P) (probOf_empty hP)
     fun _ _ hAB ↦ probOf_union_of_disjoint hP hAB
+
 /-- Evaluation of `toProbContent hP` on any event `A : Set Ω`. -/
 @[simp, grind =] theorem toProbContent_apply {Ω : Type*} {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) (A : Set Ω) : toProbContent hP A = probOf P A := by rfl
@@ -339,20 +374,25 @@ variable {Ω : Type*} [Nonempty Ω]
 /-- Nonnegativity of `probOf P A` for a Walley linear prevision `P`. -/
 theorem probOf_nonneg {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P) (A : Set Ω) :
     0 ≤ probOf P A := by rw [probOf_apply]; exact hP.map_nonneg (indicatorGamble_nonneg A)
+
 /-- Unit mass `probOf P Set.univ = 1` for a Walley linear prevision `P`. -/
 theorem probOf_univ {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P) :
     probOf P Set.univ = 1 := by rw [probOf_apply, indicatorGamble_univ, hP.apply_one]
+
 /-- Upper unit bound `probOf P A ≤ 1` for a Walley linear prevision `P`. -/
 theorem probOf_le_one {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P) (A : Set Ω) :
     probOf P A ≤ 1 := by
   rw [probOf_apply, ← hP.apply_one]; exact hP.monotone (indicatorGamble_le_one A)
+
 /-- Complement identity `probOf P Aᶜ = 1 - probOf P A` for a Walley linear prevision `P`. -/
 theorem probOf_compl {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P) (A : Set Ω) :
     probOf P Aᶜ = 1 - probOf P A := by
   rw [probOf_apply, indicatorGamble_compl, hP.map_sub, hP.apply_one, probOf_apply]
+
 /-- Nonnegativity of `toProbContent hP` on all events. -/
 theorem toProbContent_nonneg {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P)
     (A : Set Ω) : 0 ≤ toProbContent hP A := probOf_nonneg hP A
+
 /-- Normalization `toProbContent hP Set.univ = 1`. -/
 theorem toProbContent_univ {P : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P) :
     toProbContent hP Set.univ = 1 := probOf_univ hP
@@ -426,6 +466,7 @@ noncomputable def walleyLinearPrevisionEquivProbContent :
 @[simp] theorem coe_walleyLinearPrevisionEquivProbContent_apply
     (P : {P : ℓ^∞(Ω, ℝ) → ℝ // IsWalleyLinearPrevision P}) :
     (walleyLinearPrevisionEquivProbContent P).1 = toProbContent P.2 := by rfl
+
 /-- Evaluating `walleyLinearPrevisionEquivProbContent.symm ν` on `indicatorGamble A` recovers
 the content value `ν.1 A`. -/
 @[simp] theorem walleyLinearPrevisionEquivProbContent_symm_apply_indicatorGamble
@@ -435,6 +476,7 @@ the content value `ν.1 A`. -/
   have h := congrArg (fun x ↦ x.1 A) (walleyLinearPrevisionEquivProbContent.apply_symm_apply ν)
   simpa only [coe_walleyLinearPrevisionEquivProbContent_apply, toProbContent_apply,
     probOf_apply] using h
+
 /-- Two Walley linear previsions agreeing on all event indicators `indicatorGamble A` coincide
 everywhere on `ℓ^∞(Ω, ℝ)`. -/
 theorem eq_of_probOf_eq {P Q : ℓ^∞(Ω, ℝ) → ℝ} (hP : IsWalleyLinearPrevision P)
@@ -466,24 +508,29 @@ theorem isWalleyCoherentLowerPrevision_def (P_low : ℓ^∞(Ω, ℝ) → ℝ) :
       ((∀ g : ℓ^∞(Ω, ℝ), sInf (Set.range g) ≤ P_low g) ∧
         (∀ (c : ℝ), 0 < c → ∀ g : ℓ^∞(Ω, ℝ), P_low (c • g) = c * P_low g) ∧
         (∀ g h : ℓ^∞(Ω, ℝ), P_low g + P_low h ≤ P_low (g + h))) := by rfl
+
 /-- Equivalence characterization of `IsWalleyCoherentLowerPrevision P_low`. -/
 @[grind =] theorem isWalleyCoherentLowerPrevision_iff {P_low : ℓ^∞(Ω, ℝ) → ℝ} :
     IsWalleyCoherentLowerPrevision P_low ↔
       (∀ g : ℓ^∞(Ω, ℝ), sInf (Set.range g) ≤ P_low g) ∧
         (∀ (c : ℝ), 0 < c → ∀ g : ℓ^∞(Ω, ℝ), P_low (c • g) = c * P_low g) ∧
         (∀ g h : ℓ^∞(Ω, ℝ), P_low g + P_low h ≤ P_low (g + h)) := Iff.rfl
+
 /-- Positivity projection `sInf (Set.range g) ≤ P_low g` for a coherent lower prevision. -/
 theorem IsWalleyCoherentLowerPrevision.positivity {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) (g : ℓ^∞(Ω, ℝ)) :
     sInf (Set.range g) ≤ P_low g := hP.1 g
+
 /-- Positive homogeneity `P_low (c • g) = c * P_low g` for `0 < c`. -/
 theorem IsWalleyCoherentLowerPrevision.map_smul_pos {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) {c : ℝ} (hc : 0 < c) (g : ℓ^∞(Ω, ℝ)) :
     P_low (c • g) = c * P_low g := hP.2.1 c hc g
+
 /-- Superadditivity `P_low g + P_low h ≤ P_low (g + h)` for a coherent lower prevision. -/
 theorem IsWalleyCoherentLowerPrevision.superadditive {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) (g h : ℓ^∞(Ω, ℝ)) :
     P_low g + P_low h ≤ P_low (g + h) := hP.2.2 g h
+
 /-- Every Walley linear prevision is in particular a coherent lower prevision. -/
 theorem IsWalleyLinearPrevision.isWalleyCoherentLowerPrevision {P : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyLinearPrevision P) : IsWalleyCoherentLowerPrevision P :=
@@ -498,12 +545,15 @@ section ConjugateUpperDefs
 /-- **Conjugate upper prevision** `P_up g := -P_low (-g)` associated to `P_low : ℓ^∞(Ω, ℝ) → ℝ`. -/
 noncomputable def conjugateUpper {Ω : Type*} (P_low : ℓ^∞(Ω, ℝ) → ℝ) (g : ℓ^∞(Ω, ℝ)) : ℝ :=
   -P_low (-g)
+
 /-- Function-level unfolding of `conjugateUpper P_low`. -/
 theorem conjugateUpper_def {Ω : Type*} (P_low : ℓ^∞(Ω, ℝ) → ℝ) :
     conjugateUpper P_low = fun g ↦ -P_low (-g) := by rfl
+
 /-- Pointwise evaluation `conjugateUpper P_low g = -P_low (-g)`. -/
 @[simp, grind =] theorem conjugateUpper_apply {Ω : Type*} (P_low : ℓ^∞(Ω, ℝ) → ℝ)
     (g : ℓ^∞(Ω, ℝ)) : conjugateUpper P_low g = -P_low (-g) := by rfl
+
 /-- Peng's conjugate lower expectation of `conjugateUpper P_low` recovers `P_low`. -/
 theorem lowerExpectation_conjugateUpper {Ω : Type*} (P_low : ℓ^∞(Ω, ℝ) → ℝ) :
     lowerExpectation (conjugateUpper P_low) = P_low := by
@@ -578,6 +628,7 @@ theorem isWalleyCoherentLowerPrevision_iff_isSublinearExpectation (P_low : ℓ^�
 /-- Monotonicity of a Walley coherent lower prevision on `ℓ^∞(Ω, ℝ)`. -/
 theorem IsWalleyCoherentLowerPrevision.monotone {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) : Monotone P_low := monotone_of_walleyCoherent hP
+
 /-- Positive homogeneity for all nonnegative scalars `0 ≤ c` (`c = 0` included). -/
 theorem IsWalleyCoherentLowerPrevision.apply_smul_of_nonneg {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) {c : ℝ} (hc : 0 ≤ c) (g : ℓ^∞(Ω, ℝ)) :
@@ -585,6 +636,7 @@ theorem IsWalleyCoherentLowerPrevision.apply_smul_of_nonneg {P_low : ℓ^∞(Ω,
   have h := ((isWalleyCoherentLowerPrevision_iff_isSublinearExpectation P_low).mp
     hP).lowerExpectation_smul_of_nonneg hc g
   rwa [lowerExpectation_conjugateUpper] at h
+
 /-- Constant additivity `P_low (g + μ • 1) = P_low g + μ` for a coherent lower prevision. -/
 theorem IsWalleyCoherentLowerPrevision.apply_add_smul_one {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) (g : ℓ^∞(Ω, ℝ)) (μ : ℝ) :
@@ -592,6 +644,7 @@ theorem IsWalleyCoherentLowerPrevision.apply_add_smul_one {P_low : ℓ^∞(Ω, �
   have h := ((isWalleyCoherentLowerPrevision_iff_isSublinearExpectation P_low).mp
     hP).lowerExpectation_add_smul g μ
   rwa [lowerExpectation_conjugateUpper] at h
+
 /-- Mixed superadditivity `P_low g + conjugateUpper P_low h ≤ conjugateUpper P_low (g + h)`. -/
 theorem IsWalleyCoherentLowerPrevision.add_conjugateUpper_le {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) (g h : ℓ^∞(Ω, ℝ)) :
@@ -599,6 +652,7 @@ theorem IsWalleyCoherentLowerPrevision.add_conjugateUpper_le {P_low : ℓ^∞(Ω
   have hle := ((isWalleyCoherentLowerPrevision_iff_isSublinearExpectation P_low).mp
     hP).lowerExpectation_add_le g h
   rwa [lowerExpectation_conjugateUpper] at hle
+
 /-- Fundamental lower-upper ordering `P_low g ≤ conjugateUpper P_low g`. -/
 theorem IsWalleyCoherentLowerPrevision.apply_le_conjugateUpper {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) (g : ℓ^∞(Ω, ℝ)) :
@@ -606,15 +660,18 @@ theorem IsWalleyCoherentLowerPrevision.apply_le_conjugateUpper {P_low : ℓ^∞(
   have hle := ((isWalleyCoherentLowerPrevision_iff_isSublinearExpectation P_low).mp
     hP).lowerExpectation_le g
   rwa [lowerExpectation_conjugateUpper] at hle
+
 /-- Every coherent lower prevision maps `0` to `0`. -/
 theorem IsWalleyCoherentLowerPrevision.apply_zero {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) : P_low 0 = 0 := by
   have h := hP.apply_smul_of_nonneg le_rfl (0 : ℓ^∞(Ω, ℝ))
   rwa [zero_smul, zero_mul] at h
+
 /-- Every coherent lower prevision maps `c • 1` to `c`. -/
 theorem IsWalleyCoherentLowerPrevision.apply_smul_one {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) (c : ℝ) : P_low (c • 1) = c := by
   simpa [hP.apply_zero] using hP.apply_add_smul_one 0 c
+
 /-- Every coherent lower prevision maps `1` to `1`. -/
 theorem IsWalleyCoherentLowerPrevision.apply_one {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     (hP : IsWalleyCoherentLowerPrevision P_low) : P_low 1 = 1 := by
@@ -655,10 +712,12 @@ section CredalDuality
 on `ℓ^∞(Ω, ℝ)`. -/
 def credalSet {Ω : Type*} (P_low : ℓ^∞(Ω, ℝ) → ℝ) : Set (ℓ^∞(Ω, ℝ) →ₚ[ℝ] ℝ) :=
   {φ : ℓ^∞(Ω, ℝ) →ₚ[ℝ] ℝ | φ 1 = 1 ∧ ∀ g : ℓ^∞(Ω, ℝ), P_low g ≤ φ g}
+
 /-- Definitional unfolding of `credalSet P_low`. -/
 theorem credalSet_def {Ω : Type*} (P_low : ℓ^∞(Ω, ℝ) → ℝ) :
     credalSet P_low =
       {φ : ℓ^∞(Ω, ℝ) →ₚ[ℝ] ℝ | φ 1 = 1 ∧ ∀ g : ℓ^∞(Ω, ℝ), P_low g ≤ φ g} := by rfl
+
 /-- Membership characterization for `credalSet P_low`. -/
 @[grind =] theorem mem_credalSet_iff {Ω : Type*} {P_low : ℓ^∞(Ω, ℝ) → ℝ}
     {φ : ℓ^∞(Ω, ℝ) →ₚ[ℝ] ℝ} :
@@ -755,9 +814,11 @@ section VacuousPrevisions
 /-- **Vacuous lower prevision** on `A : Set Ω`: `vacuousLowerPrevision A g := sInf (g '' A)`. -/
 noncomputable def vacuousLowerPrevision {Ω : Type*} (A : Set Ω) (g : ℓ^∞(Ω, ℝ)) : ℝ :=
   sInf (g '' A)
+
 /-- Function-level unfolding of `vacuousLowerPrevision A`. -/
 theorem vacuousLowerPrevision_def {Ω : Type*} (A : Set Ω) :
     vacuousLowerPrevision A = fun g : ℓ^∞(Ω, ℝ) ↦ sInf (g '' A) := by rfl
+
 /-- Pointwise evaluation `vacuousLowerPrevision A g = sInf (g '' A)`. -/
 @[simp, grind =] theorem vacuousLowerPrevision_apply {Ω : Type*} (A : Set Ω)
     (g : ℓ^∞(Ω, ℝ)) : vacuousLowerPrevision A g = sInf (g '' A) := by rfl
@@ -765,9 +826,11 @@ theorem vacuousLowerPrevision_def {Ω : Type*} (A : Set Ω) :
 /-- **Vacuous upper prevision** on `A : Set Ω`: `vacuousUpperPrevision A g := sSup (g '' A)`. -/
 noncomputable def vacuousUpperPrevision {Ω : Type*} (A : Set Ω) (g : ℓ^∞(Ω, ℝ)) : ℝ :=
   sSup (g '' A)
+
 /-- Function-level unfolding of `vacuousUpperPrevision A`. -/
 theorem vacuousUpperPrevision_def {Ω : Type*} (A : Set Ω) :
     vacuousUpperPrevision A = fun g : ℓ^∞(Ω, ℝ) ↦ sSup (g '' A) := by rfl
+
 /-- Pointwise evaluation `vacuousUpperPrevision A g = sSup (g '' A)`. -/
 @[simp, grind =] theorem vacuousUpperPrevision_apply {Ω : Type*} (A : Set Ω)
     (g : ℓ^∞(Ω, ℝ)) : vacuousUpperPrevision A g = sSup (g '' A) := by rfl
@@ -911,17 +974,20 @@ theorem isWalleyLinearPrevision_eval_bool :
     IsWalleyLinearPrevision (fun g : ℓ^∞(Bool, ℝ) ↦ g true) :=
   isWalleyLinearPrevision_iff.mpr
     ⟨fun g ↦ sInf_range_le_apply g true, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 /-- Vacuous lower prevision on `Bool` assigns `0` to `indicatorGamble {true}`. -/
 theorem vacuousLowerPrevision_univ_bool_indicator_true :
     vacuousLowerPrevision (Set.univ : Set Bool) (indicatorGamble {true}) = 0 := by
   refine (vacuousLowerPrevision_indicatorGamble_eq_zero_iff Set.univ_nonempty {true}).mpr ?_
   intro hsub; have hfalse : (false : Bool) ∈ ({true} : Set Bool) := hsub (Set.mem_univ false)
   simp at hfalse
+
 /-- Vacuous upper prevision on `Bool` assigns `1` to `indicatorGamble {true}`. -/
 theorem vacuousUpperPrevision_univ_bool_indicator_true :
     vacuousUpperPrevision (Set.univ : Set Bool) (indicatorGamble {true}) = 1 :=
   (vacuousUpperPrevision_indicatorGamble_eq_one_iff Set.univ {true}).mpr
     ⟨true, Set.mem_univ true, Set.mem_singleton true⟩
+
 /-- Strict gap `0 = P_low (I_{true}) < P_up (I_{true}) = 1` for the vacuous model on `Bool`. -/
 theorem vacuousLowerPrevision_lt_vacuousUpperPrevision_bool :
     vacuousLowerPrevision (Set.univ : Set Bool) (indicatorGamble {true}) <
@@ -929,6 +995,7 @@ theorem vacuousLowerPrevision_lt_vacuousUpperPrevision_bool :
   rw [vacuousLowerPrevision_univ_bool_indicator_true,
     vacuousUpperPrevision_univ_bool_indicator_true]
   exact zero_lt_one
+
 /-- Separation witness: the vacuous coherent lower prevision on `Bool` is not a Walley linear
 prevision. -/
 theorem not_isWalleyLinearPrevision_vacuousLowerPrevision_bool :

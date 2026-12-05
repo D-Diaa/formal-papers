@@ -117,10 +117,13 @@ theorem LeftIdealFilter.ext {𝓛₁ 𝓛₂ : LeftIdealFilter R} (h : ∀ I, I 
   SetLike.ext h
 
 theorem LeftIdealFilter.top_mem (𝓛 : LeftIdealFilter R) : (⊤ : Ideal R) ∈ 𝓛 := 𝓛.top_mem'
+
 theorem LeftIdealFilter.le_mem (𝓛 : LeftIdealFilter R) {I J : Ideal R}
     (hI : I ∈ 𝓛) (h : I ≤ J) : J ∈ 𝓛 := 𝓛.le_mem' hI h
+
 theorem LeftIdealFilter.inf_mem (𝓛 : LeftIdealFilter R) {I J : Ideal R}
     (hI : I ∈ 𝓛) (hJ : J ∈ 𝓛) : I ⊓ J ∈ 𝓛 := 𝓛.inf_mem' hI hJ
+
 theorem LeftIdealFilter.leftResidual_mem (𝓛 : LeftIdealFilter R) {I : Ideal R}
     (hI : I ∈ 𝓛) (a : R) : leftResidual I a ∈ 𝓛 := 𝓛.leftResidual_mem' hI a
 
@@ -218,19 +221,26 @@ theorem GabrielTopology.ext {𝓛₁ 𝓛₂ : GabrielTopology R} (h : ∀ I, I 
 
 theorem GabrielTopology.top_mem (𝓛 : GabrielTopology R) : (⊤ : Ideal R) ∈ 𝓛 :=
   𝓛.toLeftIdealFilter.top_mem
+
 theorem GabrielTopology.le_mem (𝓛 : GabrielTopology R) {I J : Ideal R}
     (hI : I ∈ 𝓛) (h : I ≤ J) : J ∈ 𝓛 := 𝓛.toLeftIdealFilter.le_mem hI h
+
 theorem GabrielTopology.inf_mem (𝓛 : GabrielTopology R) {I J : Ideal R}
     (hI : I ∈ 𝓛) (hJ : J ∈ 𝓛) : I ⊓ J ∈ 𝓛 := 𝓛.toLeftIdealFilter.inf_mem hI hJ
+
 theorem GabrielTopology.leftResidual_mem (𝓛 : GabrielTopology R) {I : Ideal R}
     (hI : I ∈ 𝓛) (a : R) : leftResidual I a ∈ 𝓛 := 𝓛.toLeftIdealFilter.leftResidual_mem hI a
+
 theorem GabrielTopology.biInf_mem (𝓛 : GabrielTopology R) {ι : Type*} (s : Finset ι)
     {f : ι → Ideal R} (hf : ∀ i ∈ s, f i ∈ 𝓛) : (⨅ i ∈ s, f i) ∈ 𝓛 :=
   𝓛.toLeftIdealFilter.biInf_mem s hf
+
 theorem GabrielTopology.idempotent (𝓛 : GabrielTopology R) {I : Ideal R}
     (h : ∃ J ∈ 𝓛, ∀ a ∈ J, leftResidual I a ∈ 𝓛) : I ∈ 𝓛 := 𝓛.idempotent' I h
+
 theorem GabrielTopology.mul_mem (𝓛 : GabrielTopology R) {I J : Ideal R}
     (hI : I ∈ 𝓛) (hJ : J ∈ 𝓛) : I * J ∈ 𝓛 := 𝓛.idempotent'.mul_mem hI hJ
+
 theorem GabrielTopology.preimage_mem (𝓛 : GabrielTopology R) {I J : Ideal R}
     (hI : I ∈ 𝓛) (hJ : J ∈ 𝓛) (f : I →ₗ[R] R) : (J.comap f).map I.subtype ∈ 𝓛 :=
   𝓛.idempotent'.comap_mem hI hJ f

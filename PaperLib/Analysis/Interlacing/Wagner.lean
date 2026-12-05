@@ -123,7 +123,9 @@ private lemma aeval_complex_conj (p : ℝ[X]) (z : ℂ) :
   | monomial _ _ => simp
 
 private lemma ofReal_mul_im (c : ℝ) (z : ℂ) : ((c : ℂ) * z).im = c * z.im := by simp
+
 private lemma ofReal_mul_re (c : ℝ) (z : ℂ) : ((c : ℂ) * z).re = c * z.re := by simp
+
 private lemma algebraMap_real_complex (r : ℝ) : (algebraMap ℝ ℂ) r = (r : ℂ) := rfl
 
 private lemma analyticOnNhd_aeval_complex (p : ℝ[X]) :

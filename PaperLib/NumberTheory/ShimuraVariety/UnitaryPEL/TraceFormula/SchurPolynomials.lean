@@ -10,30 +10,33 @@ public import Mathlib
 public section
 
 /-!
-# Algebraic weight representations, multivariate Schur polynomials, and safe-`α` grid extraction
+# Vandermonde scaling identities and safe-`α` grid extraction
 
-This file provides the representation-theoretic and multivariate polynomial algebra underlying
+This file provides multivariate polynomial and Vandermonde determinant identities used in
 `PaperLib.NumberTheory.ShimuraVariety.UnitaryPEL.TraceFormula.SchurLocalTerm`:
 
-* `PaperLib.ArithmeticGeometry.weylRepOfWeight`: the algebraic representation of `GL_a(E)` attached
-  to a CM type `Φ_orig` and weight `κ : Weight E`, together with its trace formula and its
-  identification with `(stdSpace E (Fin a)).weightRep` on rational unitary matrices.
-* `PaperLib.ArithmeticGeometry.schurMvPoly` and
-  `PaperLib.ArithmeticGeometry.exists_esymm_poly_eq_schurMvPoly`: multivariate Schur polynomials
-  in `a` variables, their symmetry, and their universal representation as polynomials in the
-  elementary symmetric polynomials.
-* `PaperLib.ArithmeticGeometry.sum_lagrangeBasis_mul_schur_scaled`: the Leibniz–Vandermonde
-  identity expressing a Lagrange-weighted sum of single-variable scaled Schur polynomials in terms
-  of the unscaled Schur polynomial and the power-sum generating polynomial of the shifted partition.
+* `PaperLib.ArithmeticGeometry.schurWeight`: the total degree `∑_{h < a} k(h) · h` attached to
+  column counts `k : ℕ → ℕ`.
+* `PaperLib.ArithmeticGeometry.det_vandermonde_single_scale`: scaling the `j`-th entry of
+  `r : Fin a ↪ ℂ` by `X` multiplies the Vandermonde determinant by the Lagrange basis polynomial
+  `(Lagrange.basis Finset.univ r j).comp (X * C (r j))`.
+* `PaperLib.ArithmeticGeometry.sum_det_single_scale`: the Leibniz–Vandermonde sum identity pulling
+  out the power-sum generating polynomial `∑ m, X ^ t m` from the sum of single-variable
+  `X`-scalings of an alternating determinant.
+* `PaperLib.ArithmeticGeometry.exists_safe_monomial_dual` and
+  `PaperLib.ArithmeticGeometry.prod_one_sub_C_mul_eq_sum_esymm`: existence of a dual basis on
+  monomial evaluations at safe algebraic integers (`∀ σ, 1 < ‖σ(β_r)‖`) and expansion of
+  `∏_{η ∈ M} (1 - C u * η)` in terms of elementary symmetric polynomials `M.esymm`.
 * `PaperLib.ArithmeticGeometry.exists_safe_alpha_extraction`: extracts any multivariate polynomial
   in the elementary symmetric polynomials of `a`-element multisets at all complex embeddings of `E`
-  as a finite linear combination of `ν`-fold products `∏ i, ∏ σ, ∏_{η ∈ M σ} (1 - σ(α_i) η)`
-  using safe algebraic integers `α_i` (`α_i = 0` or `∀ σ, 1 < ‖σ(α_i)‖`).
+  as a finite linear combination of `ν`-fold products
+  `∏ i, ∏ σ, ∏_{η ∈ M σ} (1 - C (σ (α r i)) * η)` using safe algebraic integers `α r i`
+  (`α r i = 0` or `∀ σ, 1 < ‖σ (α r i)‖`).
 
 ## Relation to the literature
 
-This algebraic reduction of Schur-module characters to products of characteristic polynomials of
-scaled Frobenius/Hecke endomorphisms on abelian fibre powers follows Kottwitz (1992),
+This algebraic reduction of elementary symmetric polynomials to products of characteristic-style
+factors at scaled algebraic integers supports the trace-formula methods of Kottwitz (1992),
 Harris–Taylor (2001, §III.2), Shin (2011), and Caraiani (2012).
 -/
 
@@ -44,10 +47,10 @@ namespace PaperLib.ArithmeticGeometry
 open scoped Matrix Polynomial
 open NumberField Matrix Polynomial Finset
 
-/-! ## Algebraic weight representations of `GL_a(E)` -/
+/-! ## Algebraic preliminaries -/
 
 
-/-! ## Universal multivariate Schur polynomials and the Leibniz–Vandermonde identity -/
+/-! ### Schur weights and Vandermonde scaling identities -/
 
 section SchurPolynomials
 

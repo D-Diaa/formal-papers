@@ -66,22 +66,27 @@ def IsInvariantHomBilinForm (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End
     (B : LinearMap.BilinForm R A) : Prop :=
   (∀ x y z : A, B (μ x y) (α z) = B (α x) (μ y z)) ∧
     (∀ x y z : A, B (br x y) (α z) = B (α x) (br y z))
+
 theorem isInvariantHomBilinForm_def (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) :
     IsInvariantHomBilinForm μ br α B = ((∀ x y z : A, B (μ x y) (α z) = B (α x) (μ y z)) ∧
       (∀ x y z : A, B (br x y) (α z) = B (α x) (br y z))) := rfl
+
 @[simp, grind =] theorem isInvariantHomBilinForm_iff {μ br : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} {B : LinearMap.BilinForm R A} :
     IsInvariantHomBilinForm μ br α B ↔ (∀ x y z : A, B (μ x y) (α z) = B (α x) (μ y z)) ∧
       (∀ x y z : A, B (br x y) (α z) = B (α x) (br y z)) := Iff.rfl
+
 /-- Associative multiplication invariance of `B`. -/
 theorem IsInvariantHomBilinForm.mul_apply {μ br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {B : LinearMap.BilinForm R A} (hB : IsInvariantHomBilinForm μ br α B) (x y z : A) :
     B (μ x y) (α z) = B (α x) (μ y z) := hB.1 x y z
+
 /-- Lie bracket invariance of `B`. -/
 theorem IsInvariantHomBilinForm.br_apply {μ br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {B : LinearMap.BilinForm R A} (hB : IsInvariantHomBilinForm μ br α B) (x y z : A) :
     B (br x y) (α z) = B (α x) (br y z) := hB.2 x y z
+
 /-- The zero bilinear form is invariant. -/
 theorem isInvariantHomBilinForm_zero (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsInvariantHomBilinForm μ br α (0 : LinearMap.BilinForm R A) :=
@@ -94,12 +99,14 @@ def IsHomManinTriple (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     IsInvariantHomBilinForm μ br α B ∧ Submodule.IsHomSubalgebra μ br α A₁ ∧
     Submodule.IsHomSubalgebra μ br α A₂ ∧ IsCompl A₁ A₂ ∧
     (∀ x ∈ A₁, ∀ y ∈ A₁, B x y = 0) ∧ (∀ x ∈ A₂, ∀ y ∈ A₂, B x y = 0)
+
 theorem isHomManinTriple_def (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (A₁ A₂ : Submodule R A) (B : LinearMap.BilinForm R A) :
     IsHomManinTriple μ br α A₁ A₂ B = (IsTransposedHomPoisson μ br α ∧ B.IsSymm ∧ B.Nondegenerate ∧
       IsInvariantHomBilinForm μ br α B ∧ Submodule.IsHomSubalgebra μ br α A₁ ∧
       Submodule.IsHomSubalgebra μ br α A₂ ∧ IsCompl A₁ A₂ ∧
       (∀ x ∈ A₁, ∀ y ∈ A₁, B x y = 0) ∧ (∀ x ∈ A₂, ∀ y ∈ A₂, B x y = 0)) := rfl
+
 @[simp, grind =] theorem isHomManinTriple_iff {μ br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {A₁ A₂ : Submodule R A} {B : LinearMap.BilinForm R A} :
     IsHomManinTriple μ br α A₁ A₂ B ↔ IsTransposedHomPoisson μ br α ∧ B.IsSymm ∧ B.Nondegenerate ∧
@@ -118,8 +125,10 @@ def stdManinBilinForm : LinearMap.BilinForm R (A × Module.Dual R A) :=
       simp only [Prod.fst_add, Prod.snd_add, map_add, LinearMap.add_apply]; abel)
     (fun _ _ _ ↦ by
       simp only [Prod.smul_fst, Prod.smul_snd, map_smul, LinearMap.smul_apply, smul_eq_mul]; ring)
+
 theorem stdManinBilinForm_def (p q : A × Module.Dual R A) :
     stdManinBilinForm R A p q = p.2 q.1 + q.2 p.1 := rfl
+
 @[simp, grind =] theorem stdManinBilinForm_apply (p q : A × Module.Dual R A) :
     stdManinBilinForm R A p q = p.2 q.1 + q.2 p.1 := rfl
 
@@ -156,6 +165,7 @@ def IsStdHomManinTriple (μA brA : A →ₗ[R] A →ₗ[R] A)
       (homSemidirectAlpha α (Module.Dual.transpose α)) (LinearMap.inr R A (Module.Dual R A)) ∧
     IsInvariantHomBilinForm μD brD (homSemidirectAlpha α (Module.Dual.transpose α))
       (stdManinBilinForm R A)
+
 theorem isStdHomManinTriple_def (μA brA : A →ₗ[R] A →ₗ[R] A)
     (μB brB : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A) (α : Module.End R A)
     (μD brD : (A × Module.Dual R A) →ₗ[R] (A × Module.Dual R A) →ₗ[R] (A × Module.Dual R A)) :
@@ -167,6 +177,7 @@ theorem isStdHomManinTriple_def (μA brA : A →ₗ[R] A →ₗ[R] A)
           (homSemidirectAlpha α (Module.Dual.transpose α)) (LinearMap.inr R A (Module.Dual R A)) ∧
         IsInvariantHomBilinForm μD brD (homSemidirectAlpha α (Module.Dual.transpose α))
           (stdManinBilinForm R A)) := rfl
+
 @[simp, grind =] theorem isStdHomManinTriple_iff {μA brA : A →ₗ[R] A →ₗ[R] A}
     {μB brB : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A} {α : Module.End R A}
     {μD brD : (A × Module.Dual R A) →ₗ[R] (A × Module.Dual R A) →ₗ[R] (A × Module.Dual R A)} :
@@ -313,16 +324,19 @@ def IsHomLieBialgebra (br : A →ₗ[R] A →ₗ[R] A) (δ : A →ₗ[R] A ⊗[R
   IsHomLieBracket br α ∧ IsHomCoLie δ α ∧ ∀ x y : A, δ (br x y) =
     (TensorProduct.map (br x) α + TensorProduct.map α (br x)) (δ y) -
       (TensorProduct.map (br y) α + TensorProduct.map α (br y)) (δ x)
+
 theorem isHomLieBialgebra_def (br : A →ₗ[R] A →ₗ[R] A) (δ : A →ₗ[R] A ⊗[R] A)
     (α : Module.End R A) :
     IsHomLieBialgebra br δ α = (IsHomLieBracket br α ∧ IsHomCoLie δ α ∧ ∀ x y : A, δ (br x y) =
       (TensorProduct.map (br x) α + TensorProduct.map α (br x)) (δ y) -
         (TensorProduct.map (br y) α + TensorProduct.map α (br y)) (δ x)) := rfl
+
 @[simp, grind =] theorem isHomLieBialgebra_iff {br : A →ₗ[R] A →ₗ[R] A} {δ : A →ₗ[R] A ⊗[R] A}
     {α : Module.End R A} :
     IsHomLieBialgebra br δ α ↔ IsHomLieBracket br α ∧ IsHomCoLie δ α ∧ ∀ x y : A, δ (br x y) =
       (TensorProduct.map (br x) α + TensorProduct.map α (br x)) (δ y) -
         (TensorProduct.map (br y) α + TensorProduct.map α (br y)) (δ x) := Iff.rfl
+
 /-- Zero cobracket on a Hom-Lie algebra defines a Hom-Lie bialgebra. -/
 theorem isHomLieBialgebra_zero {br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (hbr : IsHomLieBracket br α) : IsHomLieBialgebra br 0 α :=
@@ -333,16 +347,19 @@ def IsCoboundaryHomLieBialgebra (br : A →ₗ[R] A →ₗ[R] A) (δ : A →ₗ[
     (α : Module.End R A) : Prop :=
   IsHomLieBialgebra br δ α ∧ ∃ r : A ⊗[R] A, TensorProduct.map α α r = r ∧
     ∀ x : A, δ x = (TensorProduct.map (br x) α + TensorProduct.map α (br x)) r
+
 theorem isCoboundaryHomLieBialgebra_def (br : A →ₗ[R] A →ₗ[R] A) (δ : A →ₗ[R] A ⊗[R] A)
     (α : Module.End R A) :
     IsCoboundaryHomLieBialgebra br δ α = (IsHomLieBialgebra br δ α ∧
       ∃ r : A ⊗[R] A, TensorProduct.map α α r = r ∧
         ∀ x : A, δ x = (TensorProduct.map (br x) α + TensorProduct.map α (br x)) r) := rfl
+
 @[simp, grind =] theorem isCoboundaryHomLieBialgebra_iff {br : A →ₗ[R] A →ₗ[R] A}
     {δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} :
     IsCoboundaryHomLieBialgebra br δ α ↔ IsHomLieBialgebra br δ α ∧
       ∃ r : A ⊗[R] A, TensorProduct.map α α r = r ∧
         ∀ x : A, δ x = (TensorProduct.map (br x) α + TensorProduct.map α (br x)) r := Iff.rfl
+
 /-- Zero cobracket on a Hom-Lie algebra is coboundary (with `r = 0`). -/
 theorem isCoboundaryHomLieBialgebra_zero {br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (hbr : IsHomLieBracket br α) : IsCoboundaryHomLieBialgebra br 0 α :=
@@ -353,16 +370,19 @@ def IsInfinitesimalHomBialgebra (μ : A →ₗ[R] A →ₗ[R] A) (Δ : A →ₗ[
     (α : Module.End R A) : Prop :=
   IsCommHomAssociative μ α ∧ IsHomCoassociative Δ α ∧ ∀ x y : A,
     Δ (μ x y) = TensorProduct.map (μ (α x)) α (Δ y) + TensorProduct.map α (μ (α y)) (Δ x)
+
 theorem isInfinitesimalHomBialgebra_def (μ : A →ₗ[R] A →ₗ[R] A) (Δ : A →ₗ[R] A ⊗[R] A)
     (α : Module.End R A) :
     IsInfinitesimalHomBialgebra μ Δ α = (IsCommHomAssociative μ α ∧ IsHomCoassociative Δ α ∧
       ∀ x y : A, Δ (μ x y) =
         TensorProduct.map (μ (α x)) α (Δ y) + TensorProduct.map α (μ (α y)) (Δ x)) := rfl
+
 @[simp, grind =] theorem isInfinitesimalHomBialgebra_iff {μ : A →ₗ[R] A →ₗ[R] A}
     {Δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} :
     IsInfinitesimalHomBialgebra μ Δ α ↔ IsCommHomAssociative μ α ∧ IsHomCoassociative Δ α ∧
       ∀ x y : A, Δ (μ x y) =
         TensorProduct.map (μ (α x)) α (Δ y) + TensorProduct.map α (μ (α y)) (Δ x) := Iff.rfl
+
 /-- Zero coproduct on a commutative Hom-associative algebra defines an infinitesimal Hom-bialgebra.
 -/
 theorem isInfinitesimalHomBialgebra_zero {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
@@ -374,16 +394,19 @@ def IsCoboundaryInfinitesimalHomBialgebra (μ : A →ₗ[R] A →ₗ[R] A) (Δ :
     (α : Module.End R A) : Prop :=
   IsInfinitesimalHomBialgebra μ Δ α ∧ ∃ r : A ⊗[R] A, TensorProduct.map α α r = r ∧
     ∀ x : A, Δ x = (TensorProduct.map (μ x) α - TensorProduct.map α (μ x)) r
+
 theorem isCoboundaryInfinitesimalHomBialgebra_def (μ : A →ₗ[R] A →ₗ[R] A)
     (Δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) :
     IsCoboundaryInfinitesimalHomBialgebra μ Δ α = (IsInfinitesimalHomBialgebra μ Δ α ∧
       ∃ r : A ⊗[R] A, TensorProduct.map α α r = r ∧
         ∀ x : A, Δ x = (TensorProduct.map (μ x) α - TensorProduct.map α (μ x)) r) := rfl
+
 @[simp, grind =] theorem isCoboundaryInfinitesimalHomBialgebra_iff {μ : A →ₗ[R] A →ₗ[R] A}
     {Δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} :
     IsCoboundaryInfinitesimalHomBialgebra μ Δ α ↔ IsInfinitesimalHomBialgebra μ Δ α ∧
       ∃ r : A ⊗[R] A, TensorProduct.map α α r = r ∧
         ∀ x : A, Δ x = (TensorProduct.map (μ x) α - TensorProduct.map α (μ x)) r := Iff.rfl
+
 /-- Zero coproduct on a commutative Hom-associative algebra is coboundary (with `r = 0`). -/
 theorem isCoboundaryInfinitesimalHomBialgebra_zero {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     (hμ : IsCommHomAssociative μ α) : IsCoboundaryInfinitesimalHomBialgebra μ 0 α :=
@@ -580,8 +603,10 @@ def bialgWitness0Mul : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 �
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem bialgWitness0Mul_def (x y : Fin 3 → R) :
     bialgWitness0Mul R x y = fun i ↦ match i with | 0 => 0 | 1 => x 0 * y 0 | 2 => 0 := rfl
+
 @[simp, grind =] theorem bialgWitness0Mul_apply (x y : Fin 3 → R) (i : Fin 3) :
     bialgWitness0Mul R x y i = match i with | 0 => 0 | 1 => x 0 * y 0 | 2 => 0 := rfl
 
@@ -592,9 +617,11 @@ def bialgWitness0Br : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 →
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
+
 theorem bialgWitness0Br_def (x y : Fin 3 → R) :
     bialgWitness0Br R x y = fun i ↦ match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 2 - x 2 * y 0 := rfl
+
 @[simp, grind =] theorem bialgWitness0Br_apply (x y : Fin 3 → R) (i : Fin 3) :
     bialgWitness0Br R x y i = match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 2 - x 2 * y 0 := rfl
@@ -603,9 +630,11 @@ theorem bialgWitness0Br_def (x y : Fin 3 → R) :
 noncomputable def bialgWitness0Delta : (Fin 3 → R) →ₗ[R] (Fin 3 → R) ⊗[R] (Fin 3 → R) :=
   (LinearMap.proj 0 : (Fin 3 → R) →ₗ[R] R).smulRight
     ((Pi.single (1 : Fin 3) (1 : R)) ⊗ₜ[R] (Pi.single (1 : Fin 3) (1 : R)))
+
 theorem bialgWitness0Delta_def (x : Fin 3 → R) :
     bialgWitness0Delta R x = x 0 • ((Pi.single (1 : Fin 3) (1 : R)) ⊗ₜ[R]
       (Pi.single (1 : Fin 3) (1 : R))) := rfl
+
 @[simp, grind =] theorem bialgWitness0Delta_apply (x : Fin 3 → R) :
     bialgWitness0Delta R x = x 0 • ((Pi.single (1 : Fin 3) (1 : R)) ⊗ₜ[R]
       (Pi.single (1 : Fin 3) (1 : R))) := rfl
@@ -615,10 +644,12 @@ noncomputable def bialgWitness0DeltaLie : (Fin 3 → R) →ₗ[R] (Fin 3 → R) 
   (LinearMap.proj 2 : (Fin 3 → R) →ₗ[R] R).smulRight
     ((Pi.single (1 : Fin 3) (1 : R)) ⊗ₜ[R] (Pi.single (2 : Fin 3) (1 : R)) -
       (Pi.single (2 : Fin 3) (1 : R)) ⊗ₜ[R] (Pi.single (1 : Fin 3) (1 : R)))
+
 theorem bialgWitness0DeltaLie_def (x : Fin 3 → R) :
     bialgWitness0DeltaLie R x = x 2 • ((Pi.single (1 : Fin 3) (1 : R)) ⊗ₜ[R]
       (Pi.single (2 : Fin 3) (1 : R)) - (Pi.single (2 : Fin 3) (1 : R)) ⊗ₜ[R]
       (Pi.single (1 : Fin 3) (1 : R))) := rfl
+
 @[simp, grind =] theorem bialgWitness0DeltaLie_apply (x : Fin 3 → R) :
     bialgWitness0DeltaLie R x = x 2 • ((Pi.single (1 : Fin 3) (1 : R)) ⊗ₜ[R]
       (Pi.single (2 : Fin 3) (1 : R)) - (Pi.single (2 : Fin 3) (1 : R)) ⊗ₜ[R]
@@ -741,9 +772,11 @@ def bialgWitnessTwistedMul : (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fi
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem bialgWitnessTwistedMul_def (x y : Fin 4 → R) :
     bialgWitnessTwistedMul R x y = fun i ↦ match i with
       | 0 => 0 | 1 => x 0 * y 0 | 2 => 0 | 3 => 0 := rfl
+
 @[simp, grind =] theorem bialgWitnessTwistedMul_apply (x y : Fin 4 → R) (i : Fin 4) :
     bialgWitnessTwistedMul R x y i = match i with
       | 0 => 0 | 1 => x 0 * y 0 | 2 => 0 | 3 => 0 := rfl
@@ -756,9 +789,11 @@ def bialgWitnessTwistedBr : (Fin 4 → R) →ₗ[R] (Fin 4 → R) →ₗ[R] (Fin
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
+
 theorem bialgWitnessTwistedBr_def (x y : Fin 4 → R) :
     bialgWitnessTwistedBr R x y = fun i ↦ match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 2 - x 2 * y 0 | 3 => 0 := rfl
+
 @[simp, grind =] theorem bialgWitnessTwistedBr_apply (x y : Fin 4 → R) (i : Fin 4) :
     bialgWitnessTwistedBr R x y i = match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 2 - x 2 * y 0 | 3 => 0 := rfl
@@ -767,9 +802,11 @@ theorem bialgWitnessTwistedBr_def (x y : Fin 4 → R) :
 noncomputable def bialgWitnessTwistedDelta : (Fin 4 → R) →ₗ[R] (Fin 4 → R) ⊗[R] (Fin 4 → R) :=
   (LinearMap.proj 0 : (Fin 4 → R) →ₗ[R] R).smulRight
     ((Pi.single (1 : Fin 4) (1 : R)) ⊗ₜ[R] (Pi.single (1 : Fin 4) (1 : R)))
+
 theorem bialgWitnessTwistedDelta_def (x : Fin 4 → R) :
     bialgWitnessTwistedDelta R x = x 0 • ((Pi.single (1 : Fin 4) (1 : R)) ⊗ₜ[R]
       (Pi.single (1 : Fin 4) (1 : R))) := rfl
+
 @[simp, grind =] theorem bialgWitnessTwistedDelta_apply (x : Fin 4 → R) :
     bialgWitnessTwistedDelta R x = x 0 • ((Pi.single (1 : Fin 4) (1 : R)) ⊗ₜ[R]
       (Pi.single (1 : Fin 4) (1 : R))) := rfl
@@ -779,10 +816,12 @@ noncomputable def bialgWitnessTwistedDeltaLie : (Fin 4 → R) →ₗ[R] (Fin 4 �
   (LinearMap.proj 2 : (Fin 4 → R) →ₗ[R] R).smulRight
     ((Pi.single (1 : Fin 4) (1 : R)) ⊗ₜ[R] (Pi.single (2 : Fin 4) (1 : R)) -
       (Pi.single (2 : Fin 4) (1 : R)) ⊗ₜ[R] (Pi.single (1 : Fin 4) (1 : R)))
+
 theorem bialgWitnessTwistedDeltaLie_def (x : Fin 4 → R) :
     bialgWitnessTwistedDeltaLie R x = x 2 • ((Pi.single (1 : Fin 4) (1 : R)) ⊗ₜ[R]
       (Pi.single (2 : Fin 4) (1 : R)) - (Pi.single (2 : Fin 4) (1 : R)) ⊗ₜ[R]
       (Pi.single (1 : Fin 4) (1 : R))) := rfl
+
 @[simp, grind =] theorem bialgWitnessTwistedDeltaLie_apply (x : Fin 4 → R) :
     bialgWitnessTwistedDeltaLie R x = x 2 • ((Pi.single (1 : Fin 4) (1 : R)) ⊗ₜ[R]
       (Pi.single (2 : Fin 4) (1 : R)) - (Pi.single (2 : Fin 4) (1 : R)) ⊗ₜ[R]
@@ -793,9 +832,11 @@ def bialgWitnessTwistedAlpha : Module.End R (Fin 4 → R) where
   toFun x i := match i with | 0 => x 0 | 1 => x 1 | 2 => x 2 | 3 => -x 3
   map_add' _ _ := by ext i; fin_cases i <;> first | (simp; done) | (simp; ring)
   map_smul' _ _ := by ext i; fin_cases i <;> simp
+
 theorem bialgWitnessTwistedAlpha_def (x : Fin 4 → R) :
     bialgWitnessTwistedAlpha R x = fun i ↦ match i with
       | 0 => x 0 | 1 => x 1 | 2 => x 2 | 3 => -x 3 := rfl
+
 @[simp, grind =] theorem bialgWitnessTwistedAlpha_apply (x : Fin 4 → R) (i : Fin 4) :
     bialgWitnessTwistedAlpha R x i = match i with
       | 0 => x 0 | 1 => x 1 | 2 => x 2 | 3 => -x 3 := rfl
@@ -953,8 +994,10 @@ def bialgWitness3Mul : (Fin 3 → ZMod 3) →ₗ[ZMod 3] (Fin 3 → ZMod 3) →�
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem bialgWitness3Mul_def (x y : Fin 3 → ZMod 3) :
     bialgWitness3Mul x y = fun i ↦ match i with | 0 => 0 | 1 => x 0 * y 0 | 2 => 0 := rfl
+
 @[simp, grind =] theorem bialgWitness3Mul_apply (x y : Fin 3 → ZMod 3) (i : Fin 3) :
     bialgWitness3Mul x y i = match i with | 0 => 0 | 1 => x 0 * y 0 | 2 => 0 := rfl
 
@@ -965,9 +1008,11 @@ def bialgWitness3Br : (Fin 3 → ZMod 3) →ₗ[ZMod 3] (Fin 3 → ZMod 3) →�
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
     (fun _ _ _ ↦ by ext i; fin_cases i <;> first | (simp; done) | (simp; ring))
+
 theorem bialgWitness3Br_def (x y : Fin 3 → ZMod 3) :
     bialgWitness3Br x y = fun i ↦ match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 - x 1 * y 0 := rfl
+
 @[simp, grind =] theorem bialgWitness3Br_apply (x y : Fin 3 → ZMod 3) (i : Fin 3) :
     bialgWitness3Br x y i = match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 - x 1 * y 0 := rfl
@@ -977,9 +1022,11 @@ noncomputable def bialgWitness3Delta :
     (Fin 3 → ZMod 3) →ₗ[ZMod 3] (Fin 3 → ZMod 3) ⊗[ZMod 3] (Fin 3 → ZMod 3) :=
   (LinearMap.proj 0 : (Fin 3 → ZMod 3) →ₗ[ZMod 3] ZMod 3).smulRight
     ((Pi.single (2 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3] (Pi.single (2 : Fin 3) (1 : ZMod 3)))
+
 theorem bialgWitness3Delta_def (x : Fin 3 → ZMod 3) :
     bialgWitness3Delta x = x 0 • ((Pi.single (2 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3]
       (Pi.single (2 : Fin 3) (1 : ZMod 3))) := rfl
+
 @[simp, grind =] theorem bialgWitness3Delta_apply (x : Fin 3 → ZMod 3) :
     bialgWitness3Delta x = x 0 • ((Pi.single (2 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3]
       (Pi.single (2 : Fin 3) (1 : ZMod 3))) := rfl
@@ -990,10 +1037,12 @@ noncomputable def bialgWitness3DeltaLie :
   (LinearMap.proj 0 : (Fin 3 → ZMod 3) →ₗ[ZMod 3] ZMod 3).smulRight
     ((Pi.single (2 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3] (Pi.single (1 : Fin 3) (1 : ZMod 3)) -
       (Pi.single (1 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3] (Pi.single (2 : Fin 3) (1 : ZMod 3)))
+
 theorem bialgWitness3DeltaLie_def (x : Fin 3 → ZMod 3) :
     bialgWitness3DeltaLie x = x 0 • ((Pi.single (2 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3]
       (Pi.single (1 : Fin 3) (1 : ZMod 3)) - (Pi.single (1 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3]
       (Pi.single (2 : Fin 3) (1 : ZMod 3))) := rfl
+
 @[simp, grind =] theorem bialgWitness3DeltaLie_apply (x : Fin 3 → ZMod 3) :
     bialgWitness3DeltaLie x = x 0 • ((Pi.single (2 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3]
       (Pi.single (1 : Fin 3) (1 : ZMod 3)) - (Pi.single (1 : Fin 3) (1 : ZMod 3)) ⊗ₜ[ZMod 3]

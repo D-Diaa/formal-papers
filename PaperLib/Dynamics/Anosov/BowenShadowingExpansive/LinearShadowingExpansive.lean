@@ -271,11 +271,15 @@ theorem norm_symm_pow_le_of_mem_unstableSubspace (A : HyperbolicSplittingOp E) (
 
 lemma projBound_def (A : HyperbolicSplittingOp E) :
     A.projBound = max 1 (max ‖A.stableProj‖ ‖1 - A.stableProj‖) := rfl
+
 lemma one_le_projBound (A : HyperbolicSplittingOp E) : 1 ≤ A.projBound := le_max_left _ _
+
 lemma projBound_pos (A : HyperbolicSplittingOp E) : 0 < A.projBound :=
   zero_lt_one.trans_le A.one_le_projBound
+
 lemma norm_stableProj_le_projBound (A : HyperbolicSplittingOp E) :
     ‖A.stableProj‖ ≤ A.projBound := (le_max_left _ _).trans (le_max_right _ _)
+
 lemma norm_one_sub_stableProj_le_projBound (A : HyperbolicSplittingOp E) :
     ‖1 - A.stableProj‖ ≤ A.projBound := (le_max_right _ _).trans (le_max_right _ _)
 
@@ -339,9 +343,12 @@ private lemma toDichotomy (A : HyperbolicSplittingOp E) :
     exact A.norm_stable_le v
 
 @[simp] lemma symm_toEquiv (A : HyperbolicSplittingOp E) : A.symm.toEquiv = A.toEquiv.symm := rfl
+
 @[simp] lemma symm_stableProj_eq (A : HyperbolicSplittingOp E) :
     A.symm.stableProj = 1 - A.stableProj := rfl
+
 @[simp] lemma symm_rate (A : HyperbolicSplittingOp E) : A.symm.rate = A.rate := rfl
+
 @[simp] lemma symm_symm (A : HyperbolicSplittingOp E) : A.symm.symm = A := by ext <;> simp [symm]
 
 @[simp] lemma symm_stableSubspace (A : HyperbolicSplittingOp E) :
@@ -397,8 +404,10 @@ private lemma toDichotomy (A : HyperbolicSplittingOp E) :
 
 @[simp] lemma prod_toEquiv (A : HyperbolicSplittingOp E) (B : HyperbolicSplittingOp F) :
     (A.prod B).toEquiv = A.toEquiv.prodCongr B.toEquiv := rfl
+
 @[simp] lemma prod_stableProj (A : HyperbolicSplittingOp E) (B : HyperbolicSplittingOp F) :
     (A.prod B).stableProj = A.stableProj.prodMap B.stableProj := rfl
+
 @[simp] lemma prod_rate (A : HyperbolicSplittingOp E) (B : HyperbolicSplittingOp F) :
     (A.prod B).rate = max A.rate B.rate := rfl
 
@@ -436,10 +445,13 @@ private lemma toDichotomy (A : HyperbolicSplittingOp E) :
 
 @[simp] lemma conj_toEquiv (A : HyperbolicSplittingOp E) (e : E ≃ₗᵢ[ℝ] F) (w : F) :
     (A.conj e).toEquiv w = e (A.toEquiv (e.symm w)) := rfl
+
 @[simp] lemma conj_toEquiv_symm (A : HyperbolicSplittingOp E) (e : E ≃ₗᵢ[ℝ] F) (w : F) :
     (A.conj e).toEquiv.symm w = e (A.toEquiv.symm (e.symm w)) := rfl
+
 @[simp] lemma conj_stableProj (A : HyperbolicSplittingOp E) (e : E ≃ₗᵢ[ℝ] F) (w : F) :
     (A.conj e).stableProj w = e (A.stableProj (e.symm w)) := rfl
+
 @[simp] lemma conj_rate (A : HyperbolicSplittingOp E) (e : E ≃ₗᵢ[ℝ] F) :
     (A.conj e).rate = A.rate := rfl
 
@@ -985,6 +997,7 @@ section ToralAutomorphismsAndWitnesses
 /-- Integer `2 × 2` matrix `![![a, b], ![c, d]]` defining a toral endomorphism on `ℝ²` and `𝕋²`. -/
 @[expose] def hyperbolicToralMatrix (a b c d : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of ![![a, b], ![c, d]]
+
 lemma hyperbolicToralMatrix_def (a b c d : ℤ) :
     hyperbolicToralMatrix a b c d = Matrix.of ![![a, b], ![c, d]] := rfl
 

@@ -67,13 +67,19 @@ def mlOut (K : ℕ) : Fin (K + 5) := ⟨2, by omega⟩
 def mlReg {K : ℕ} (r : Fin (K + 2)) : Fin (K + 5) := ⟨3 + r.val, by omega⟩
 
 lemma mlX_def (K : ℕ) : mlX K = ⟨0, by omega⟩ := rfl
+
 lemma mlT_def (K : ℕ) : mlT K = ⟨1, by omega⟩ := rfl
+
 lemma mlOut_def (K : ℕ) : mlOut K = ⟨2, by omega⟩ := rfl
+
 lemma mlReg_def {K : ℕ} (r : Fin (K + 2)) : mlReg r = ⟨3 + r.val, by omega⟩ := rfl
 
 @[simp, grind =] lemma mlX_val (K : ℕ) : (mlX K).val = 0 := rfl
+
 @[simp, grind =] lemma mlT_val (K : ℕ) : (mlT K).val = 1 := rfl
+
 @[simp, grind =] lemma mlOut_val (K : ℕ) : (mlOut K).val = 2 := rfl
+
 @[simp, grind =] lemma mlReg_val {K : ℕ} (r : Fin (K + 2)) : (mlReg r).val = 3 + r.val := rfl
 
 /-- `mlReg` embeds `Fin (K + 2)` injectively into `Fin (K + 5)`. -/
@@ -85,14 +91,19 @@ theorem mlReg_injective (K : ℕ) : Function.Injective (mlReg (K := K)) := fun _
 
 @[simp] lemma mlX_ne_mlT (K : ℕ) : mlX K ≠ mlT K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 @[simp] lemma mlX_ne_mlOut (K : ℕ) : mlX K ≠ mlOut K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 @[simp] lemma mlT_ne_mlOut (K : ℕ) : mlT K ≠ mlOut K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 @[simp] lemma mlReg_ne_mlX {K : ℕ} (r : Fin (K + 2)) : mlReg r ≠ mlX K := fun h ↦ by
   have := congrArg Fin.val h; simp at this
+
 @[simp] lemma mlReg_ne_mlT {K : ℕ} (r : Fin (K + 2)) : mlReg r ≠ mlT K := fun h ↦ by
   have := congrArg Fin.val h; simp only [mlReg_val, mlT_val] at this; omega
+
 @[simp] lemma mlReg_ne_mlOut {K : ℕ} (r : Fin (K + 2)) : mlReg r ≠ mlOut K := fun h ↦ by
   have := congrArg Fin.val h; simp only [mlReg_val, mlOut_val] at this; omega
 
@@ -209,44 +220,55 @@ lemma monotoneLimitTCM_def {K : ℕ} (p : RegProg (K + 2)) (outReg : Fin (K + 2)
 
 @[simp, grind =] lemma monotoneLimitTCM_init {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) : (monotoneLimitTCM p outReg).init = .copyXRead := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_copyXRead {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .copyXRead =
       .readBit (mlX K) (mlReg ⟨0, by omega⟩) .copyXInc .copyTRead := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_copyXInc {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .copyXInc = .inc (mlReg ⟨0, by omega⟩) .copyXRead := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_copyTRead {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .copyTRead =
       .readBit (mlT K) (mlReg ⟨1, by omega⟩) .copyTInc
         (RegProg.entryTarget .writeOutDec p MonotoneLimitQ.progState) := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_copyTInc {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .copyTInc = .inc (mlReg ⟨1, by omega⟩) .copyTRead := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_progState {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) (s : p.State) :
     (monotoneLimitTCM p outReg).prog (.progState s) =
       RegProg.compileInstr mlReg .writeOutDec p MonotoneLimitQ.progState s := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_writeOutDec {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .writeOutDec =
       .dec (mlReg outReg) .writeOutBit (.clearReg ⟨0, by omega⟩) := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_writeOutBit {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .writeOutBit =
       .writeBit (mlOut K) (mlReg outReg) true .writeOutDec := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_clearReg {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) (r : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog (.clearReg r) =
       .dec (mlReg r) (.clearReg r)
         (if h : r.val + 1 < K + 2 then .clearReg ⟨r.val + 1, h⟩ else .incT) := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_incT {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .incT = .inc (mlT K) .copyXRead := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_prog_doHalt {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) :
     (monotoneLimitTCM p outReg).prog .doHalt = .halt (mlOut K) := rfl
+
 @[simp, grind =] lemma monotoneLimitTCM_limDispatch {K : ℕ} (p : RegProg (K + 2))
     (outReg : Fin (K + 2)) (flags : Fin 0 → Bool) :
     (monotoneLimitTCM p outReg).limDispatch flags = .doHalt := rfl
@@ -747,8 +769,11 @@ private def iterTracks (K x t m : ℕ) : Fin (K + 5) → ℕ → Bool := fun tra
   else unaryTape 0
 
 private lemma iterTracks_mlX (K x t m : ℕ) : iterTracks K x t m (mlX K) = unaryTape x := rfl
+
 private lemma iterTracks_mlT (K x t m : ℕ) : iterTracks K x t m (mlT K) = unaryTape t := rfl
+
 private lemma iterTracks_mlOut (K x t m : ℕ) : iterTracks K x t m (mlOut K) = unaryTape m := rfl
+
 private lemma iterTracks_mlReg {K : ℕ} (x t m : ℕ) (r : Fin (K + 2)) :
     iterTracks K x t m (mlReg r) = unaryTape 0 := by
   have h1 : 3 + r.val ≠ 1 := by omega

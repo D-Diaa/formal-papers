@@ -145,33 +145,42 @@ theorem bilinInner_comm (x : M) (B₁ B₂ : LinearMap.BilinForm ℝ (TangentSpa
 
 @[simp] theorem bilinInner_zero_left (x : M) (B : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x 0 B = 0 := by simp [bilinInner_def]
+
 @[simp] theorem bilinInner_zero_right (x : M) (B : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x B 0 = 0 := by rw [bilinInner_comm, bilinInner_zero_left]
+
 @[simp] theorem bilinInner_add_left (x : M)
     (B₁ B₂ B₃ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x (B₁ + B₂) B₃ = bilinInner g x B₁ B₃ + bilinInner g x B₂ B₃ := by
   simp [bilinInner_def, LinearMap.add_comp]
+
 @[simp] theorem bilinInner_add_right (x : M)
     (B₁ B₂ B₃ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x B₁ (B₂ + B₃) = bilinInner g x B₁ B₂ + bilinInner g x B₁ B₃ := by
   rw [bilinInner_comm, bilinInner_add_left, bilinInner_comm g x B₂, bilinInner_comm g x B₃]
+
 @[simp] theorem bilinInner_neg_left (x : M) (B₁ B₂ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x (-B₁) B₂ = -bilinInner g x B₁ B₂ := by simp [bilinInner_def]
+
 @[simp] theorem bilinInner_neg_right (x : M) (B₁ B₂ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x B₁ (-B₂) = -bilinInner g x B₁ B₂ := by
   rw [bilinInner_comm, bilinInner_neg_left, bilinInner_comm]
+
 @[simp] theorem bilinInner_sub_left (x : M)
     (B₁ B₂ B₃ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x (B₁ - B₂) B₃ = bilinInner g x B₁ B₃ - bilinInner g x B₂ B₃ := by
   simp [bilinInner_def, LinearMap.sub_comp]
+
 @[simp] theorem bilinInner_sub_right (x : M)
     (B₁ B₂ B₃ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x B₁ (B₂ - B₃) = bilinInner g x B₁ B₂ - bilinInner g x B₁ B₃ := by
   rw [bilinInner_comm, bilinInner_sub_left, bilinInner_comm g x B₂, bilinInner_comm g x B₃]
+
 @[simp] theorem bilinInner_smul_left (x : M) (c : ℝ)
     (B₁ B₂ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x (c • B₁) B₂ = c * bilinInner g x B₁ B₂ := by
   simp [bilinInner_def, LinearMap.smul_comp]
+
 @[simp] theorem bilinInner_smul_right (x : M) (c : ℝ)
     (B₁ B₂ : LinearMap.BilinForm ℝ (TangentSpace I x)) :
     bilinInner g x B₁ (c • B₂) = c * bilinInner g x B₁ B₂ := by

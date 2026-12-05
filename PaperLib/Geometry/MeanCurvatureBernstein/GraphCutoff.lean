@@ -84,9 +84,13 @@ def cInvMetricForm (u : ℂ → ℝ) (z : ℂ) (a b : ℝ) : ℝ :=
     (1 + cDerivX u z ^ 2) * b ^ 2) / cAreaElem u z ^ 2
 
 theorem cDerivX_apply (u : ℂ → ℝ) (z : ℂ) : cDerivX u z = fderiv ℝ u z 1 := by rfl
+
 theorem cDerivY_apply (u : ℂ → ℝ) (z : ℂ) : cDerivY u z = fderiv ℝ u z I := by rfl
+
 theorem cDerivXX_apply (u : ℂ → ℝ) (z : ℂ) : cDerivXX u z = fderiv ℝ (cDerivX u) z 1 := by rfl
+
 theorem cDerivXY_apply (u : ℂ → ℝ) (z : ℂ) : cDerivXY u z = fderiv ℝ (cDerivX u) z I := by rfl
+
 theorem cDerivYY_apply (u : ℂ → ℝ) (z : ℂ) : cDerivYY u z = fderiv ℝ (cDerivY u) z I := by rfl
 
 theorem cAreaElem_apply (u : ℂ → ℝ) (z : ℂ) :
@@ -105,6 +109,7 @@ theorem cEnergy_apply (u : ℂ → ℝ) (z : ℂ) :
     cEnergy u z = cMeanCurv u z ^ 2 - 2 * cGaussCurv u z := by rfl
 
 theorem cSqDist_apply (u : ℂ → ℝ) (z : ℂ) : cSqDist u z = ‖z‖ ^ 2 + u z ^ 2 := by rfl
+
 theorem cDist_apply (u : ℂ → ℝ) (z : ℂ) : cDist u z = √(cSqDist u z) := by rfl
 
 theorem cOriginComp_def (u : ℂ → ℝ) (r : ℝ) :

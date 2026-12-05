@@ -51,6 +51,7 @@ local infix:50 " ≾ₘ " => MurrayVonNeumannSubequiv
 local infix:50 " ~ₘ " => MurrayVonNeumannEquiv
 
 private abbrev IsP {M : VonNeumannAlgebra H} (p : M) := IsStarProjection p
+
 private abbrev IsCP {M : VonNeumannAlgebra H} (z : M) := IsCentralStarProjection z
 
 /-! ### Section 1: Projection, Central, Corner, and Spectral Helpers -/
@@ -59,75 +60,105 @@ section Helpers
 
 variable {M : VonNeumannAlgebra H}
 private lemma pIdem {p : M} (hp : IsP p) : p * p = p := hp.isIdempotentElem.eq
+
 private lemma pStar {p : M} (hp : IsP p) : star p = p := hp.isSelfAdjoint.star_eq
+
 private lemma supP {ι : Type*} (p : ι → M) : IsP (projSupFamily p) :=
   isStarProjection_projSupFamily p
+
 private lemma leSup {ι : Type*} (p : ι → M) (hp : ∀ i, IsP (p i)) (i : ι) :
     p i ≤ₚ projSupFamily p := projLe_projSupFamily p hp i
+
 private lemma supLe {ι : Type*} {p : ι → M} {q : M} (hp : ∀ i, IsP (p i))
     (hq : IsP q) (h : ∀ i, p i ≤ₚ q) : projSupFamily p ≤ₚ q :=
   projSupFamily_projLe hp hq h
+
 private lemma pLeOne {p : M} : p ≤ₚ (1 : M) := projLe_iff.mpr (mul_one p)
+
 private lemma pLeZero {p : M} : p ≤ₚ (0 : M) ↔ p = 0 := by rw [projLe_iff, mul_zero]; exact eq_comm
+
 private lemma orthSymm {p q : M} (hp : IsP p) (hq : IsP q)
     (h : p * q = 0) : q * p = 0 := mul_eq_zero_symm_of_isStarProjection hp hq h
+
 private lemma pAddL {p q : M} (hp : IsP p) (h : p * q = 0) : p ≤ₚ p + q :=
   projLe_iff.mpr <| by rw [mul_add, pIdem hp, h, add_zero]
+
 private lemma pAddR {p q : M} (hp : IsP p) (hq : IsP q) (h : p * q = 0) : q ≤ₚ p + q :=
   projLe_iff.mpr <| by rw [mul_add, orthSymm hp hq h, pIdem hq, zero_add]
+
 private lemma pSubS {p q : M} (hq : IsP q) (h : p ≤ₚ q) : q - p ≤ₚ q :=
   projLe_iff.mpr <| by rw [sub_mul, pIdem hq, h.mul_eq]
+
 private lemma pSubP {p q : M} (hp : IsP p) (hq : IsP q) (h : p ≤ₚ q) :
     IsP (q - p) := h.isStarProjection_sub hp hq
+
 private lemma pAddLe {p q r : M} (hp : p ≤ₚ r) (hq : q ≤ₚ r) : p + q ≤ₚ r :=
   projLe_iff.mpr <| by rw [add_mul, hp.mul_eq, hq.mul_eq]
+
 private lemma pSubLe {p q r : M} (hp : IsP p) (hq : IsP q)
     (hr : IsP r) (hpq : p ≤ₚ q) (hqr : q ≤ₚ r) : r - q ≤ₚ r - p := by
   rw [projLe_iff, mul_sub, sub_mul, sub_mul, pIdem hr, hqr.mul_eq,
     (hpq.trans hqr).mul_eq_right hp hr, hpq.mul_eq_right hp hq]; abel
+
 private lemma orthLe {p q r s : M} (hq : IsP q) (hs : IsP s)
     (hpr : p ≤ₚ r) (hqs : q ≤ₚ s) (hrs : r * s = 0) : p * q = 0 := by
   rw [← hpr.mul_eq, ← hqs.mul_eq_right hq hs, mul_assoc p r, ← mul_assoc r, hrs]; simp
+
 private lemma cOne : IsCP (1 : M) := isCentralStarProjection_one
+
 private lemma c1Sub {z : M} (hz : IsCP z) : IsCP (1 - z) :=
   ⟨pSubP hz.1 (.one M) pLeOne, fun x ↦ by rw [mul_sub, sub_mul, mul_one, one_mul, hz.2 x]⟩
+
 private lemma cMul {z w : M} (hz : IsCP z) (hw : IsCP w) : IsCP (z * w) :=
   ⟨hz.isStarProjection_mul hw.1,
    fun x ↦ by rw [← mul_assoc, hz.2 x, mul_assoc, hw.2 x, ← mul_assoc]⟩
+
 private lemma cSub {z w : M} (hz : IsCP z) (hw : IsCP w) (hwz : w ≤ₚ z) : IsCP (z - w) :=
   ⟨pSubP hw.1 hz.1 hwz, fun x ↦ by rw [mul_sub, sub_mul, hz.2 x, hw.2 x]⟩
+
 private lemma cAdd {z w : M} (hz : IsCP z) (hw : IsCP w) (hzw : z * w = 0) : IsCP (z + w) :=
   ⟨hz.1.add hw.1 hzw, fun x ↦ by rw [mul_add, add_mul, hz.2 x, hw.2 x]⟩
+
 private lemma cMulP {z p : M} (hz : IsCP z) (hp : IsP p) :
     IsP (z * p) := hz.isStarProjection_mul hp
+
 private lemma cMulLeR {z p : M} (_hz : IsCP z) (hp : IsP p) :
     z * p ≤ₚ p := projLe_iff.mpr <| by rw [mul_assoc, pIdem hp]
+
 private lemma cMulLeL {z p : M} (hz : IsCP z) : z * p ≤ₚ z :=
   projLe_iff.mpr <| by rw [mul_assoc, hz.2 p, ← mul_assoc, pIdem hz.1]
+
 private lemma cMulLe {z p q : M} (hz : IsCP z) (hpq : p ≤ₚ q) :
     z * p ≤ₚ z * q := projLe_iff.mpr <| by
   rw [← mul_assoc (z * p) z q, mul_assoc z p z, hz.2 p, ← mul_assoc z z p, pIdem hz.1,
     mul_assoc, hpq.mul_eq]
+
 private lemma cMulMul {z : M} (hz : IsCP z) (a b : M) : (z * a) * (z * b) = z * (a * b) := by
   rw [mul_assoc z, ← mul_assoc a, hz.2 a, mul_assoc z, ← mul_assoc z, pIdem hz.1]
+
 private lemma cOrth {c₁ c₂ a b : M} (hc₂ : IsCP c₂) (h12 : c₁ * c₂ = 0) :
     (c₁ * a) * (c₂ * b) = 0 := by
   rw [mul_assoc c₁, ← mul_assoc a, hc₂.2 a, mul_assoc c₂, ← mul_assoc c₁, h12, zero_mul]
+
 private lemma cMulO {c₁ c₂ a b : M} (hc₂ : IsCP c₂) (hab : a * b = 0) :
     (c₁ * a) * (c₂ * b) = 0 := by
   rw [mul_assoc c₁, ← mul_assoc a, hc₂.2 a, mul_assoc c₂, ← mul_assoc c₁, hab, mul_zero]
+
 private lemma commStar {U x : M} (hU : U ∈ unitary M) (h : Commute U x) : Commute (star U) x := by
   rw [Unitary.mem_iff] at hU; change star U * x = x * star U
   calc star U * x = star U * (x * U) * star U := by
         rw [mul_assoc (star U), mul_assoc, hU.2, mul_one]
     _ = (star U * U) * x * star U := by rw [← h.eq]; simp only [mul_assoc]
     _ = x * star U := by rw [hU.1, one_mul]
+
 private lemma subOfLeSubLe {a b c d : M} (ha : IsP a) (hb : IsP b)
     (hc : IsP c) (hab : a ≤ₚ b) (hbc : b ≾ₘ c) (hcd : c ≤ₚ d) : a ≾ₘ d :=
   ((hab.murrayVonNeumannSubequiv ha).trans ha hb hbc).trans ha hc (hcd.murrayVonNeumannSubequiv hc)
+
 private lemma eqOfLeEq {a b z : M} (ha : IsP a) (hb : IsP b)
     (hz : IsP z) (haz : a ≤ₚ z) (hba : b ≤ₚ a) (hbz : b ~ₘ z) : a ~ₘ z :=
   (murrayVonNeumannEquiv_of_projLe_of_projLe hz ha hb hba haz hbz.symm).symm
+
 private lemma conjSubOfEq {p q r : M} (hp : IsP p) (hq : IsP q)
     (hr : IsP r) (hrp : r ≤ₚ p) (h : p ~ₘ q) :
     ∃ r' : M, IsP r' ∧ r' ≤ₚ q ∧ r ~ₘ r' ∧ p - r ~ₘ q - r' := by
@@ -138,12 +169,14 @@ private lemma conjSubOfEq {p q r : M} (hp : IsP p) (hq : IsP q)
   exact ⟨v * r * star v, isStarProjection_conj_of_projLe hr hrw,
     hg ▸ projLe_conj_mul_star_self (hs.symm ▸ hp), murrayVonNeumannEquiv_conj_of_projLe hr hrw,
     heq ▸ murrayVonNeumannEquiv_conj_of_projLe (pSubP hr hp hrp) (hs.symm ▸ pSubS hp hrp)⟩
+
 private lemma finOfEq {p q : M} (hp : IsFiniteProjection p) (hq : IsP q) (h : p ~ₘ q) :
     IsFiniteProjection q := ⟨hq, fun r hr hrq hqr ↦ by
   obtain ⟨r', hr', hr'p, hrr', hsub⟩ := conjSubOfEq hq hp.1 hr hrq h.symm
   rw [hp.eq_of_projLe_of_equiv hr' hr'p ((h.trans hp.1 hq hr hqr).trans hp.1 hr hr' hrr'),
     sub_self] at hsub
   exact (sub_eq_zero.mp ((murrayVonNeumannEquiv_zero_right_iff (pSubP hr hq hrq)).mp hsub)).symm⟩
+
 private lemma finOfSub {p q : M} (hq : IsFiniteProjection q) (hp : IsP p)
     (h : p ≾ₘ q) : IsFiniteProjection p :=
   finOfEq ⟨h.isStarProjection_subproj, fun r hr hrp hpr ↦ by
@@ -155,6 +188,7 @@ private lemma finOfSub {p q : M} (hq : IsFiniteProjection q) (hp : IsP p)
     exact add_right_cancel ((hq.eq_of_projLe_of_equiv (hr.add hc hro)
       (pAddLe (hrp.trans hsq) (pSubS hq.1 hsq)) hsum).trans (by abel))⟩
     hp h.murrayVonNeumannEquiv_subproj.symm
+
 private lemma commSup {ι : Type*} {p : ι → M} {x : M} (hx : ∀ i, Commute x (p i))
     (hxs : ∀ i, Commute (star x) (p i)) : Commute x (projSupFamily p) := by
   let U : Submodule ℂ H := (⨆ i, (p i : H →L[ℂ] H).range.topologicalClosure).topologicalClosure
@@ -181,8 +215,10 @@ private lemma commSup {ι : Type*} {p : ι → M} {x : M} (hx : ∀ i, Commute x
   apply Subtype.ext
   change x.1 * (projSupFamily p : H →L[ℂ] H) = (projSupFamily p : H →L[ℂ] H) * x.1
   rw [hPeq, ← hP_mul x.1 fun i ↦ congrArg Subtype.val (hx i), hPx']
+
 private lemma cSup {ι : Type*} {c : ι → M} (hc : ∀ i, IsCP (c i)) : IsCP (projSupFamily c) :=
   ⟨supP c, fun x ↦ commSup (fun i ↦ (hc i).2 x) (fun i ↦ (hc i).2 (star x))⟩
+
 private lemma cMulSup {ι : Type*} {z : M} (hz : IsCP z) {p : ι → M}
     (hp : ∀ i, IsP (p i)) : z * projSupFamily p = projSupFamily (fun i ↦ z * p i) := by
   have h1z := c1Sub hz; have hzp (i : ι) := cMulP hz (hp i)
@@ -199,6 +235,7 @@ private lemma cMulSup {ι : Type*} {z : M} (hz : IsCP z) {p : ι → M}
       dsimp only [B]; rw [← mul_assoc, pLeOne.mul_sub hz.1, zero_mul], add_zero] at h
   exact hle2.antisymm (cMulP hz (supP p)) hA
     (supLe hzp (cMulP hz (supP p)) fun i ↦ cMulLe hz (leSup p hp i))
+
 private lemma supCMulOrth {ι : Type*} {c : ι → M} (hc : ∀ i, IsCP (c i))
     (ho : ∀ i j, i ≠ j → c i * c j = 0) {p : M} (hp : IsP p) :
     projSupFamily c * p = projSupFamily (fun i ↦ c i * p) := by
@@ -206,6 +243,7 @@ private lemma supCMulOrth {ι : Type*} {c : ι → M} (hc : ∀ i, IsCP (c i))
   exact (projSupFamily_hasSum_of_pairwise_mul_eq_zero c (fun i ↦ (hc i).1) ho (p.1 x)).unique
     (projSupFamily_hasSum_of_pairwise_mul_eq_zero (fun i ↦ c i * p) (fun i ↦ cMulP (hc i) hp)
       (fun i j hne ↦ cOrth (hc j) (ho i j hne)) x)
+
 private lemma supAddEq {ι : Type*} {a b : ι → M} (ha : ∀ i, IsP (a i))
     (hb : ∀ i, IsP (b i)) (hab : ∀ i j, a i * b j = 0) : projSupFamily a * projSupFamily b = 0 ∧
     projSupFamily a + projSupFamily b = projSupFamily (fun i ↦ a i + b i) := by
@@ -218,6 +256,7 @@ private lemma supAddEq {ι : Type*} {a b : ι → M} (ha : ∀ i, IsP (a i))
     (supLe hb (supP _) fun i ↦ (pAddR (ha i) (hb i) (hab i i)).trans (leSup _ hab_p i))).antisymm
     (hA.add hB ho) (supP _) (supLe hab_p (hA.add hB ho) fun i ↦
       pAddLe ((leSup a ha i).trans (pAddL hA ho)) ((leSup b hb i).trans (pAddR hA hB ho)))⟩
+
 private lemma subSup {ι : Type*} {p q : ι → M} (hp : ∀ i, IsP (p i))
     (hq : ∀ i, IsP (q i)) (hpo : ∀ i j, i ≠ j → p i * p j = 0)
     (hqo : ∀ i j, i ≠ j → q i * q j = 0) (hsub : ∀ i, p i ≾ₘ q i) :
@@ -230,6 +269,7 @@ private lemma subSup {ι : Type*} {p q : ι → M} (hp : ∀ i, IsP (p i))
       (fun i j h ↦ orthLe (hsub j).isStarProjection_subproj (hq j)
         (hsub i).projLe_subproj (hsub j).projLe_subproj (hqo i j h))
       (fun i ↦ (hsub i).murrayVonNeumannEquiv_subproj)⟩
+
 private lemma subOfCentralCover {ι : Type*} {u : ι → M} {z p q : M}
     (hu : ∀ i, IsCP (u i)) (huo : ∀ i j, i ≠ j → u i * u j = 0)
     (hsup : projSupFamily u = z) (hp : IsP p) (hq : IsP q)
@@ -237,6 +277,7 @@ private lemma subOfCentralCover {ι : Type*} {u : ι → M} {z p q : M}
   rw [← hsup, supCMulOrth hu huo hp, supCMulOrth hu huo hq]
   exact subSup (fun i ↦ cMulP (hu i) hp) (fun i ↦ cMulP (hu i) hq)
     (fun i j h ↦ cOrth (hu j) (huo i j h)) (fun i j h ↦ cOrth (hu j) (huo i j h)) hsub
+
 private lemma supMonoDiffs {B : ℕ → M} (hB : ∀ m, IsP (B m)) (hmono : ∀ m, B m ≤ₚ B (m + 1)) :
     let dB : ℕ → M := fun m ↦ match m with | 0 => B 0 | k + 1 => B (k + 1) - B k
     (∀ m, IsP (dB m)) ∧ (∀ i j, i ≠ j → dB i * dB j = 0) ∧
@@ -262,6 +303,7 @@ private lemma supMonoDiffs {B : ℕ → M} (hB : ∀ m, IsP (B m)) (hmono : ∀ 
       (supLe hB (supP dB) fun n ↦ by
         rw [← hsum n, projLe_iff, Finset.sum_mul]
         exact Finset.sum_congr rfl fun k _ ↦ (leSup dB hp k).mul_eq)⟩
+
 private lemma existsMaxOrthCentral (P : M → Prop) : ∃ Z : Set M, (∀ c ∈ Z, IsCP c ∧ c ≠ 0 ∧ P c) ∧
     (Z.Pairwise fun c₁ c₂ ↦ c₁ * c₂ = 0) ∧ IsCP (projSupFamily (fun c : Z ↦ (c : M))) ∧
     ∀ c : M, IsCP c → c ≠ 0 → c ≤ₚ 1 - projSupFamily (fun d : Z ↦ (d : M)) → ¬ P c := by
@@ -287,28 +329,39 @@ private lemma existsMaxOrthCentral (P : M → Prop) : ∃ Z : Set M, (∀ c ∈ 
     · exact hZQ.2 h₁ h₂ hne⟩
   exact (fun hm ↦ hc0 (by have h := (ho c hm).1; rwa [pIdem hc.1] at h))
     (hZmax hins (Set.subset_insert c Z) (Set.mem_insert c Z))
+
 private noncomputable abbrev cAlg {p : M} (hp : IsP p) :=
   cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp)
+
 private noncomputable abbrev cEmb {p : M} (hp : IsP p) :=
   cornerEmbed M p.2 (isStarProjection_coe hp)
+
 private lemma cEmb0 {p : M} (hp : IsP p) : cEmb hp 0 = 0 := Subtype.ext (liftCornerOp_zero p.1)
+
 private lemma cEmb1 {p : M} (hp : IsP p) : cEmb hp 1 = p :=
   Subtype.ext (liftCornerOp_one (isStarProjection_coe hp))
+
 private lemma cEmbAdd {p : M} (hp : IsP p) (x y : cAlg hp) :
     cEmb hp (x + y) = cEmb hp x + cEmb hp y := Subtype.ext (liftCornerOp_add p.1 x.1 y.1)
+
 private lemma cEmbMul {p : M} (hp : IsP p) (x y : cAlg hp) :
     cEmb hp (x * y) = cEmb hp x * cEmb hp y := Subtype.ext (liftCornerOp_mul p.1 x.1 y.1)
+
 private lemma cEmbStar {p : M} (hp : IsP p) (x : cAlg hp) :
     cEmb hp (star x) = star (cEmb hp x) := Subtype.ext (liftCornerOp_star p.1 x.1)
+
 private lemma cEmbSub {p : M} (hp : IsP p) (x y : cAlg hp) :
     cEmb hp (x - y) = cEmb hp x - cEmb hp y :=
   eq_sub_of_add_eq (by rw [← cEmbAdd hp, sub_add_cancel])
+
 private lemma cEmbProj {p : M} (hp : IsP p) {e : cAlg hp} (he : IsP e) : IsP (cEmb hp e) :=
   ⟨by change _ * _ = _; rw [← cEmbMul hp, pIdem he],
    by change star _ = _; rw [← cEmbStar hp, pStar he]⟩
+
 private lemma cEmbLe {p : M} (hp : IsP p) (x : cAlg hp) : cEmb hp x ≤ₚ p := projLe_iff.mpr <| by
     calc cEmb hp x * p = cEmb hp x * cEmb hp 1 := by rw [cEmb1 hp]
       _ = cEmb hp x := by rw [← cEmbMul hp, mul_one]
+
 private lemma cEmbCent {z : M} (hz : IsCP z) {w : cAlg hz.1}
     (hw : IsCP w) : IsCP (cEmb hz.1 w) := by
   have hle := cEmbLe hz.1 w; refine ⟨cEmbProj hz.1 hw.1, fun x ↦ ?_⟩
@@ -322,6 +375,7 @@ private lemma cEmbCent {z : M} (hz : IsCP z) {w : cAlg hz.1}
     _ = cEmb hz.1 (xc * w) := (cEmbMul hz.1 xc w).symm
     _ = cEmb hz.1 (w * xc) := congrArg (cEmb hz.1) (hw.2 xc)
     _ = cEmb hz.1 w * x := by rw [cEmbMul hz.1, hιxc, ← mul_assoc, hle.mul_eq]
+
 private lemma cornerPropInf {p : M} (hp : IsP p) (hp0 : p ≠ 0)
     (hinf : ∀ c : M, IsCP c → c * p ≠ 0 → IsInfiniteProjection (c * p)) :
     (cAlg hp).IsProperlyInfinite := by
@@ -369,6 +423,7 @@ private lemma cornerPropInf {p : M} (hp : IsP p) (hp0 : p ≠ 0)
       hinj (by rw [cEmbMul hp, cEmbStar hp, hιvc, hιw'];
                exact hqq'.normalizedWitness_mul_star_self hq hq')⟩,
     fun h ↦ hq'ne (hιw'.symm.trans (congrArg (cEmb hp) h))⟩
+
 private lemma cornerHalving {p : M} (hp : IsP p) (hp0 : p ≠ 0)
     (hinf : ∀ c : M, IsCP c → c * p ≠ 0 → IsInfiniteProjection (c * p)) :
     ∃ p₁ p₂ : M, IsP p₁ ∧ IsP p₂ ∧ p₁ * p₂ = 0 ∧ p₁ + p₂ = p ∧ p₁ ~ₘ p₂ ∧ p₁ ~ₘ p := by
@@ -378,6 +433,7 @@ private lemma cornerHalving {p : M} (hp : IsP p) (hp0 : p ≠ 0)
   exact ⟨cEmb hp e₁, cEmb hp e₂, cEmbProj hp he₁, cEmbProj hp he₂,
     by rw [← cEmbMul hp, h12, cEmb0 hp], by rw [← cEmbAdd hp, hadd, cEmb1 hp],
     h12e.map (cEmb hp), h1e'⟩
+
 private lemma cornerCountable {p : M} (hp : IsP p) (hp0 : p ≠ 0)
     (hinf : ∀ c : M, IsCP c → c * p ≠ 0 → IsInfiniteProjection (c * p)) :
     ∃ f : ℕ → M, (∀ n, IsP (f n)) ∧ (∀ i j, i ≠ j → f i * f j = 0) ∧
@@ -394,6 +450,7 @@ private lemma cornerCountable {p : M} (hp : IsP p) (hp0 : p ≠ 0)
     (cornerSubspace p.1).subtypeL.toAddMonoidHom (cornerSubspace p.1).subtypeL.continuous).unique
     (projSupFamily_hasSum_of_pairwise_mul_eq_zero (fun i ↦ cEmb hp (g i))
       (fun i ↦ cEmbProj hp (hg i)) (fun i j h ↦ by rw [← cEmbMul hp, hgo i j h, cEmb0 hp]) x)).symm
+
 private lemma cornerCompressU {p U : M} (hp : IsP p) (hU : U ∈ unitary M) (hUp : Commute U p) :
     ∃ Up : cAlg hp, Up ∈ unitary (cAlg hp) ∧ cEmb hp Up = p * U ∧
     ∀ E : cAlg hp, IsP E → Commute Up E → Commute U (cEmb hp E) := by
@@ -421,18 +478,21 @@ private lemma cornerCompressU {p U : M} (hp : IsP p) (hU : U ∈ unitary M) (hUp
     _ = cEmb hp (E * Up) := congrArg (cEmb hp) hUpE.eq
     _ = cEmb hp E * cEmb hp Up := cEmbMul hp E Up
     _ = cEmb hp E * U := by rw [hιUp, ← mul_assoc, hEp.mul_eq]
+
 private lemma spLeConj {x r : M} (hx : 0 ≤ x) (hr : IsP r) {t : ℝ}
     (hle : r ≤ₚ spectralProjLe x hx t) : r * x * r ≤ (t : ℂ) • r := by
   have h := star_right_conjugate_le_of_le (u := r) (spectralProjLe_mul_le x hx t)
   rwa [pStar hr, ← mul_assoc, ← mul_assoc, hle.mul_eq, mul_assoc (r * x),
     hle.mul_eq_right hr (isStarProjection_spectralProjLe x hx t),
     mul_smul_comm, smul_mul_assoc, hle.mul_eq, pIdem hr] at h
+
 private lemma spGtConj {x r : M} (hx : 0 ≤ x) (hr : IsP r) {t : ℝ}
     (hle : r ≤ₚ spectralProjGt x hx t) : (t : ℂ) • r ≤ r * x * r := by
   have h := star_right_conjugate_le_of_le (u := r) (le_spectralProjGt_mul x hx t)
   rwa [pStar hr, ← mul_assoc, ← mul_assoc, hle.mul_eq, mul_assoc (r * x),
     hle.mul_eq_right hr (isStarProjection_spectralProjGt x hx t),
     mul_smul_comm, smul_mul_assoc, hle.mul_eq, pIdem hr] at h
+
 private lemma le1SubSpLe {x : M} (hx : 0 ≤ x) {s t : ℝ} (hst : s ≤ t) :
     1 - spectralProjLe x hx t ≤ₚ 1 - spectralProjLe x hx s := by
   simpa only [spectralProjGt_def] using projLe_spectralProjGt hx hst
@@ -559,6 +619,7 @@ private lemma eqCentralOfAddSub (hM : M.IsProperlyInfinite) {z p q : M} (hz : Is
   rw [hsum, hadd] at h1
   exact murrayVonNeumannEquiv_of_subequiv_of_subequiv hq hz.1
     ((hsum ▸ pAddR hp hq hpq).murrayVonNeumannSubequiv hq) h1
+
 private lemma propInfDichotomy (hM : M.IsProperlyInfinite) {z p q : M} (hz : IsCP z) (hp : IsP p)
     (hq : IsP q) (hpq : p * q = 0) (hsum : p + q = z) :
     ∃ c : M, IsCP c ∧ c * q ~ₘ c * z ∧ (1 - c) * p ~ₘ (1 - c) * z := by
@@ -567,12 +628,14 @@ private lemma propInfDichotomy (hM : M.IsProperlyInfinite) {z p q : M} (hz : IsC
       (by rw [cMulMul hc, hpq, mul_zero]) (by rw [← mul_add, hsum]) h1,
     eqCentralOfAddSub hM (cMul h1c hz) (cMulP h1c hq) (cMulP h1c hp)
       (by rw [cMulMul h1c, orthSymm hp hq hpq, mul_zero]) (by rw [← mul_add, add_comm, hsum]) h2⟩
+
 private lemma conjSplit {z p q : M} (hz : IsP z) (hp : IsP p) (hq : IsP q) (hpq : p * q = 0)
     (hsum : p + q ~ₘ z) :
     ∃ p' q' : M, IsP p' ∧ IsP q' ∧ p' * q' = 0 ∧ p' + q' = z ∧ p ~ₘ p' ∧ q ~ₘ q' := by
   obtain ⟨p', hp', hp'z, hpp', hsub⟩ := conjSubOfEq (hp.add hq hpq) hz hp (pAddL hp hpq) hsum
   exact ⟨p', z - p', hp', pSubP hp' hz hp'z, hp'z.mul_sub hp', by abel, hpp',
     by simpa only [add_sub_cancel_left] using hsub⟩
+
 private lemma eqCentralOfNotRight (hM : M.IsProperlyInfinite) {z p q : M} (hz : IsCP z)
     (hp : IsP p) (hq : IsP q) (hpq : p * q = 0) (hsum : p + q ~ₘ z)
     (hno : ∀ z' : M, IsCP z' → z' ≠ 0 → z' ≤ₚ z → ¬ (z' * q ~ₘ z')) : p ~ₘ z := by
@@ -588,6 +651,7 @@ private lemma eqCentralOfNotRight (hM : M.IsProperlyInfinite) {z p q : M} (hz : 
   rw [show (1 - c) * z = z by rw [sub_mul, one_mul, hcz0, sub_zero],
     show (1 - c) * p' = p' by rw [sub_mul, one_mul, hcp'0, sub_zero]] at h1cp'
   exact hpp'.trans hp hp' hz.1 h1cp'
+
 private lemma greedyBalanceOneSide {z : M} (hz : IsCP z) {R c : ℕ → M} (hR : ∀ k, IsP (R k))
     (hRo : ∀ i j, i ≠ j → R i * R j = 0) (hRle : ∀ k, R k ≤ₚ z) (hc : ∀ k, IsCP (c k))
     (htail : ∀ k, projSupFamily (fun m ↦ R (k + m)) ~ₘ z)
@@ -707,6 +771,7 @@ private lemma greedyBalanceOneSide {z : M} (hz : IsCP z) {R c : ℕ → M} (hR :
     (cOrth hec (hd_inf_le.mul_sub hd_inf_c.1)) (cOrth hec (hd_inf_le.mul_sub hd_inf_c.1)) he_sub
   rwa [← add_mul, ← add_mul, show d_inf + e = z by dsimp only [e]; abel,
     hBz.mul_eq_right hB hz.1, hAz.mul_eq_right hA hz.1] at hsum
+
 private lemma existsGreedyBalance (hM : M.IsProperlyInfinite) {z U : M} (hz : IsCP z)
     (hU : U ∈ unitary M) {R : ℕ → M} (hR : ∀ k, IsP (R k)) (hRo : ∀ i j, i ≠ j → R i * R j = 0)
     (hRle : ∀ k, R k ≤ₚ z) (hRc : ∀ k, Commute U (R k)) (hRsup : projSupFamily R ~ₘ z)
@@ -797,6 +862,7 @@ private lemma existsMaxCentralSub {p : M} (hp : IsP p) : ∃ z : M, IsCP z ∧ z
     rwa [hd_le.mul_eq] at h
   exact ⟨z, hz, hzp, by rwa [← mul_assoc, ← mul_assoc,
     show (1 - d) * (1 - z) = 1 - z by rw [sub_mul, one_mul, hd1z0, sub_zero]] at h2, hmax⟩
+
 private lemma spectralMedianComm {H_op : M} (hHsa : IsSelfAdjoint H_op) (hH0 : 0 ≤ H_op)
     {w : ℕ → ℕ → M} (hwc : ∀ n k, IsCP (w n k)) (hwo : ∀ n i j, i ≠ j → w n i * w n j = 0)
     (hws : ∀ n, ∑ k ∈ Finset.range (2 ^ (n + 1)), w n k = 1)
@@ -907,6 +973,7 @@ private lemma spectralMedianComm {H_op : M} (hHsa : IsSelfAdjoint H_op) (hH0 : 0
   exact sub_eq_zero.mp <| norm_le_zero_iff.mp <| ge_of_tendsto (by simpa only [mul_zero] using
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by norm_num)).const_mul (4 * ‖r‖))
     (Filter.Eventually.of_forall hbound)
+
 private lemma existsSpectralMedianSplit {U : M} (hU : U ∈ unitary M) :
     ∃ F_lt F_gt : ℕ → M, (∀ n, IsP (F_lt n)) ∧ (∀ n, IsP (F_gt n)) ∧
     (∀ n, F_lt n ≤ₚ F_lt (n + 1)) ∧ (∀ n, F_gt n ≤ₚ F_gt (n + 1)) ∧
@@ -1061,6 +1128,7 @@ private lemma existsSpectralMedianSplit {U : M} (hU : U ∈ unitary M) :
     hHexp ▸ ((spectralMedianComm hHsa hH0 hwc hwo hws hFlt hFgt
       (fun n k hk ↦ hwk (fun j ↦ P (a n j)) n k hk)
       (fun n k hk ↦ hwk (fun j ↦ 1 - P (b n j)) n k hk) hHL hHG hQlg hr hrQ).smul_left _).exp_left⟩
+
 private lemma reducingHalvingOfTail (hM : M.IsProperlyInfinite) {z₁ U : M}
     (hz₁ : IsCP z₁) (hU : U ∈ unitary M) {F : ℕ → M}
     (hF : ∀ k, IsP (F k)) (hFle : ∀ k, F k ≤ₚ z₁) (hFm : ∀ k, F k ≤ₚ F (k + 1))
@@ -1108,6 +1176,7 @@ private lemma reducingHalvingOfTail (hM : M.IsProperlyInfinite) {z₁ U : M}
     hRo (fun k ↦ (hRleF k).trans (hFle k)) hRc (hRsup.symm ▸ hQeq) htail
   have hBle : B ≤ₚ z₁ - A := by rw [projLe_iff, mul_sub, hBz₁.mul_eq, orthSymm hA hB hAB, sub_zero]
   exact ⟨A, hA, hAz₁, hUA, hAz, eqOfLeEq (pSubP hA hz₁.1 hAz₁) hB hz₁.1 (pSubS hz₁.1 hAz₁) hBle hBz⟩
+
 private lemma existsLocalHalving (hM : M.IsProperlyInfinite) {U : M} (hU : U ∈ unitary M) :
     ∃ z E : M, IsCP z ∧ z ≠ 0 ∧ IsP E ∧ E ≤ₚ z ∧ Commute U E ∧ E ~ₘ z ∧ z - E ~ₘ z := by
   obtain ⟨F_lt, F_gt, hFlt, hFgt, hFltm, hFgtm, hUL, hUG, hFltS, hFgtS, hQlg, hQeqC⟩ :=
@@ -1192,6 +1261,7 @@ private lemma existsLocalHalving (hM : M.IsProperlyInfinite) {U : M} (hU : U ∈
       (fun z' hz' hz'0 _ heq ↦ hC1 ⟨z', hz', hz'0, heq⟩),
     (show (1 : M) - Q_gt = Q_lt + Q_eq by
       change 1 - Q_gt = Q_lt + (1 - (Q_lt + Q_gt)); abel).symm ▸ hR2⟩
+
 private lemma existsLocalHalvingCorner (hM : M.IsProperlyInfinite) {r U : M}
     (hr : IsCP r) (hr0 : r ≠ 0) (hU : U ∈ unitary M) :
     ∃ z E : M, IsCP z ∧ z ≠ 0 ∧ z ≤ₚ r ∧ IsP E ∧ E ≤ₚ z ∧ Commute U E ∧ E ~ₘ z ∧ z - E ~ₘ z := by
@@ -1241,6 +1311,7 @@ theorem exists_reducing_halving_of_isProperlyInfinite (hM : M.IsProperlyInfinite
         (pSubS (hZ w.1 w.2).1.1 (hEz_le w)) (hZo' z w h)) hZo' hcomp_eq
   exact ⟨projSupFamily Ez, supP Ez, commSup hUEz (fun z ↦ commStar hU (hUEz z)),
     hE_eq.trans (supP Ez) (.one M) (pSubP (supP Ez) (.one M) pLeOne) hE'_eq1.symm, hE_eq⟩
+
 /-- Every unitary `U` in a properly infinite concrete von Neumann algebra `M` commutes with a
 countable pairwise orthogonal partition of unity `(f n)` satisfying `f n ~ 1` for every `n`. -/
 theorem exists_countable_reducing_partition_of_isProperlyInfinite (hM : M.IsProperlyInfinite)

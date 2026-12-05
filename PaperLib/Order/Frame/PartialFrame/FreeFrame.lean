@@ -199,14 +199,21 @@ instance instInfSet : InfSet (SIdeal S L) where
         I.sJoin_mem (fun _ hx ↦ Set.mem_iInter₂.mp (hX hx) I hI) hXsel }
 
 @[simp, norm_cast] lemma coe_bot : ((⊥ : SIdeal S L) : Set L) = {⊥} := rfl
+
 @[simp] lemma mem_bot {a : L} : a ∈ (⊥ : SIdeal S L) ↔ a = ⊥ := Iff.rfl
+
 @[simp, norm_cast] lemma coe_top : ((⊤ : SIdeal S L) : Set L) = Set.univ := rfl
+
 @[simp] lemma mem_top (a : L) : a ∈ (⊤ : SIdeal S L) := trivial
+
 @[simp, norm_cast] lemma coe_inf (I J : SIdeal S L) :
     ((I ⊓ J : SIdeal S L) : Set L) = (I : Set L) ∩ J := rfl
+
 @[simp, grind =] lemma mem_inf {I J : SIdeal S L} {a : L} : a ∈ I ⊓ J ↔ a ∈ I ∧ a ∈ J := Iff.rfl
+
 @[simp, norm_cast] lemma coe_sInf (T : Set (SIdeal S L)) :
     ((sInf T : SIdeal S L) : Set L) = ⋂ I ∈ T, (I : Set L) := rfl
+
 @[simp, grind =] lemma mem_sInf {T : Set (SIdeal S L)} {a : L} :
     a ∈ sInf T ↔ ∀ I ∈ T, a ∈ I := Set.mem_iInter₂
 
@@ -434,7 +441,9 @@ theorem principal_def (x : L) :
         (fun hX hXsel ↦ PartialFrame.sJoin_le hXsel hX) := rfl
 
 @[simp, norm_cast] lemma coe_principal (x : L) : (principal S x : Set L) = Set.Iic x := rfl
+
 @[simp, grind =] lemma mem_principal {x t : L} : t ∈ principal S x ↔ t ≤ x := Iff.rfl
+
 lemma mem_principal_self (x : L) : x ∈ principal S x := le_rfl
 
 @[simp, grind =] lemma principal_le_iff {x : L} {I : SIdeal S L} :

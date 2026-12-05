@@ -179,14 +179,17 @@ theorem irrationalityMeasureFun_anti (α : ℝ) {x y : ℝ} (hx : 1 ≤ x) (hxy 
     rw [show (q : ℝ) * (α + z) = (q : ℝ) * α + ((q * z : ℤ) : ℝ) by push_cast; ring,
       distInt_add_intCast]
   · rfl
+
 /-- Left integer-shift invariance `ψ_{z + α}(x) = ψ_α(x)`. -/
 @[simp, grind =] theorem irrationalityMeasureFun_intCast_add (z : ℤ) (α x : ℝ) :
     ((z : ℝ) + α).irrationalityMeasureFun x = α.irrationalityMeasureFun x := by
   rw [add_comm, irrationalityMeasureFun_add_intCast]
+
 /-- Integer-subtraction invariance `ψ_{α - z}(x) = ψ_α(x)`. -/
 @[simp, grind =] theorem irrationalityMeasureFun_sub_intCast (α : ℝ) (z : ℤ) (x : ℝ) :
     (α - z).irrationalityMeasureFun x = α.irrationalityMeasureFun x := by
   simpa [sub_eq_add_neg] using irrationalityMeasureFun_add_intCast α (-z) x
+
 /-- Evenness `ψ_{-α}(x) = ψ_α(x)` in the real parameter `α`. -/
 @[simp, grind =] theorem irrationalityMeasureFun_neg (α x : ℝ) :
     (-α).irrationalityMeasureFun x = α.irrationalityMeasureFun x := by
@@ -247,14 +250,17 @@ private lemma cfPartQuotNat_succ_cast_real {α : ℝ} (hα : Irrational α) (k :
     ((cfPartQuotNat α (k + 1) : ℕ) : ℝ) = (cfPartQuot α (k + 1) : ℝ) := by
   rw [cfPartQuotNat_def, ← Int.cast_natCast,
     Int.toNat_of_nonneg (by linarith [one_le_cfPartQuot_succ hα k])]
+
 private lemma fract_cfIter_ne_zero {α : ℝ} (hα : Irrational α) (k : ℕ) :
     Int.fract (cfIter α k) ≠ 0 := fun h0 ↦ by
   obtain ⟨m, hm⟩ := Int.fract_eq_zero_iff.mp h0
   exact irrational_cfIter hα k ⟨m, by simpa using hm⟩
+
 private lemma cfIter_succ_eq_cfPartQuotNat_add_one_div {α : ℝ} (hα : Irrational α) (k : ℕ) :
     cfIter α (k + 1) = (cfPartQuotNat α (k + 1) : ℝ) + 1 / cfIter α (k + 2) := by
   rw [cfPartQuotNat_succ_cast_real hα k, cfPartQuot_def, cfIter_succ α (k + 1), one_div, inv_inv,
     Int.floor_add_fract]
+
 /-- Shifted exact reciprocal formula `D_k(α) = 1 / (q_{k+1}(α) + q_k(α) / α_{k+2})` for irrational
 `α` and every `k : ℕ`. -/
 theorem cfApproxDist_eq_one_div_convDen_succ_add {α : ℝ} (hα : Irrational α) (k : ℕ) :
@@ -275,6 +281,7 @@ theorem _root_.Irrational.irrationalityMeasureFun_eq_distInt_convDen {α : ℝ} 
   refine le_antisymm (irrationalityMeasureFun_le_distInt α hqn1 hnx)
     ((le_irrationalityMeasureFun_iff hx1).mpr fun q hq1 hqx ↦ ?_)
   exact PaperLib.Dynamics.distInt_convDen_le_of_lt hα n hq1 (by exact_mod_cast hqx.trans_lt hxn)
+
 /-- Convergent plateau law (`PaperLib.Dynamics.cfApproxDist` form): for irrational `α` and
 `q_n(α) ≤ x < q_{n+1}(α)`, `α.irrationalityMeasureFun x = PaperLib.Dynamics.cfApproxDist α n`. -/
 theorem _root_.Irrational.irrationalityMeasureFun_eq_cfApproxDist {α : ℝ} (hα : Irrational α)
@@ -294,15 +301,19 @@ open PaperLib.Dynamics
 `(convDen α r : ℝ) ≤ x` (`0` when `α` is rational or `x < 1`). -/
 noncomputable def lastConvDenIdx (α x : ℝ) : ℕ :=
   sSup {r : ℕ | Irrational α ∧ 1 ≤ x ∧ (convDen α r : ℝ) ≤ x}
+
 /-- Definitional formula for `Dynamics.lastConvDenIdx`. -/
 theorem lastConvDenIdx_def (α x : ℝ) :
     lastConvDenIdx α x = sSup {r : ℕ | Irrational α ∧ 1 ≤ x ∧ (convDen α r : ℝ) ≤ x} := by rfl
+
 /-- Below threshold `1`, `lastConvDenIdx α x = 0`. -/
 @[simp, grind =] theorem lastConvDenIdx_of_lt_one {α x : ℝ} (hx : x < 1) :
     lastConvDenIdx α x = 0 := by simp [lastConvDenIdx_def, hx.not_ge]
+
 /-- For non-irrational `α`, `lastConvDenIdx α x = 0`. -/
 @[simp, grind =] theorem lastConvDenIdx_of_not_irrational {α : ℝ} (hα : ¬ Irrational α) (x : ℝ) :
     lastConvDenIdx α x = 0 := by simp [lastConvDenIdx_def, hα]
+
 private lemma bddAbove_convDen_le_set (α x : ℝ) :
     BddAbove {r : ℕ | Irrational α ∧ 1 ≤ x ∧ (convDen α r : ℝ) ≤ x} := by
   refine ⟨2 * (⌊x⌋₊ + 1), fun r ⟨hα, _, hrx⟩ ↦ ?_⟩
@@ -315,15 +326,18 @@ private lemma bddAbove_convDen_le_set (α x : ℝ) :
       _ ≤ convDen α r := hmon (by omega)
   have hle : (⌊x⌋₊ + 1 : ℝ) ≤ (convDen α r : ℝ) := mod_cast hpow.trans hconv
   linarith [Nat.lt_floor_add_one x]
+
 private lemma nonempty_convDen_le_set {α : ℝ} (hα : Irrational α) {x : ℝ} (hx : 1 ≤ x) :
     {r : ℕ | Irrational α ∧ 1 ≤ x ∧ (convDen α r : ℝ) ≤ x}.Nonempty :=
   ⟨0, hα, hx, by simpa using hx⟩
+
 /-- Lower plateau bound `(convDen α (lastConvDenIdx α x) : ℝ) ≤ x` for irrational `α` and
 `1 ≤ x`. -/
 theorem convDen_lastConvDenIdx_le {α : ℝ} (hα : Irrational α) {x : ℝ} (hx : 1 ≤ x) :
     (convDen α (lastConvDenIdx α x) : ℝ) ≤ x := by
   rw [lastConvDenIdx_def]
   exact (Nat.sSup_mem (nonempty_convDen_le_set hα hx) (bddAbove_convDen_le_set α x)).2.2
+
 /-- Maximality of `lastConvDenIdx α x`: for irrational `α`, if `(convDen α n : ℝ) ≤ x`, then
 `n ≤ lastConvDenIdx α x`. -/
 theorem le_lastConvDenIdx_of_convDen_le {α : ℝ} (hα : Irrational α) {n : ℕ} {x : ℝ}
@@ -331,12 +345,14 @@ theorem le_lastConvDenIdx_of_convDen_le {α : ℝ} (hα : Irrational α) {n : �
   have hx : 1 ≤ x := (show (1 : ℝ) ≤ convDen α n from mod_cast one_le_convDen hα n).trans hnx
   rw [lastConvDenIdx_def]
   exact le_csSup (bddAbove_convDen_le_set α x) ⟨hα, hx, hnx⟩
+
 /-- Upper plateau bound `x < (convDen α (lastConvDenIdx α x + 1) : ℝ)` for irrational `α` and
 every `x : ℝ`. -/
 theorem lt_convDen_lastConvDenIdx_succ {α : ℝ} (hα : Irrational α) (x : ℝ) :
     x < (convDen α (lastConvDenIdx α x + 1) : ℝ) := by
   by_contra! hle
   exact (Nat.lt_succ_self (lastConvDenIdx α x)).not_ge (le_lastConvDenIdx_of_convDen_le hα hle)
+
 /-- For irrational `α` and `1 ≤ x`, `2 ≤ convDen α (lastConvDenIdx α x + 1)`. -/
 theorem two_le_convDen_lastConvDenIdx_succ {α : ℝ} (hα : Irrational α) {x : ℝ} (hx : 1 ≤ x) :
     2 ≤ convDen α (lastConvDenIdx α x + 1) := by
@@ -344,6 +360,7 @@ theorem two_le_convDen_lastConvDenIdx_succ {α : ℝ} (hα : Irrational α) {x :
     mod_cast (convDen_lastConvDenIdx_le hα hx).trans_lt (lt_convDen_lastConvDenIdx_succ hα x)
   have h1 := one_le_convDen hα (lastConvDenIdx α x)
   omega
+
 /-- Uniqueness characterization of `lastConvDenIdx α x` for irrational `α` and `1 ≤ x`. -/
 theorem lastConvDenIdx_eq_iff {α : ℝ} (hα : Irrational α) {x : ℝ} (hx : 1 ≤ x) {n : ℕ} :
     lastConvDenIdx α x = n ↔ (convDen α n : ℝ) ≤ x ∧ x < (convDen α (n + 1) : ℝ) := by
@@ -353,6 +370,7 @@ theorem lastConvDenIdx_eq_iff {α : ℝ} (hα : Irrational α) {x : ℝ} (hx : 1
   have hmon : Monotone (convDen α) := monotone_nat_of_le_succ (convDen_le_succ hα)
   have hle : (convDen α (n + 1) : ℝ) ≤ (convDen α (lastConvDenIdx α x) : ℝ) := mod_cast hmon hlt
   exact hxn.not_ge (hle.trans (convDen_lastConvDenIdx_le hα hx))
+
 /-- If `(convDen α n : ℝ) ≤ x < (convDen α (n + 1) : ℝ)` for irrational `α`, then
 `lastConvDenIdx α x = n`. -/
 theorem lastConvDenIdx_eq_of_mem_Ico {α : ℝ} (hα : Irrational α) {n : ℕ} {x : ℝ}
@@ -567,14 +585,17 @@ namespace Real
 which the complete quotients `Dynamics.cfIter α n` and `Dynamics.cfIter β m` agree. -/
 def IsCFEquiv (α β : ℝ) : Prop :=
   ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ Dynamics.cfIter α n = Dynamics.cfIter β m
+
 /-- Definitional equality for `Real.IsCFEquiv`. -/
 theorem isCFEquiv_def (α β : ℝ) :
     IsCFEquiv α β = (∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ Dynamics.cfIter α n = Dynamics.cfIter β m) := by
   rfl
+
 /-- Unfolding equivalence for `Real.IsCFEquiv`. -/
 @[grind =] theorem isCFEquiv_iff {α β : ℝ} :
     IsCFEquiv α β ↔ ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ Dynamics.cfIter α n = Dynamics.cfIter β m := by
   rfl
+
 /-- `IsCFEquiv α β` holds if and only if some complete quotients `Dynamics.cfIter α n` and
 `Dynamics.cfIter β m` (allowing `n = 0` or `m = 0`) are equal. -/
 theorem isCFEquiv_iff_exists_cfIter_eq {α β : ℝ} :
@@ -582,12 +603,15 @@ theorem isCFEquiv_iff_exists_cfIter_eq {α β : ℝ} :
   ⟨fun h ↦ let ⟨n, m, _, _, heq⟩ := isCFEquiv_iff.mp h; ⟨n, m, heq⟩,
     fun ⟨n, m, h⟩ ↦ isCFEquiv_iff.mpr ⟨n + 1, m + 1, Nat.le_add_left 1 n, Nat.le_add_left 1 m,
       by rw [Dynamics.cfIter_succ, Dynamics.cfIter_succ, h]⟩⟩
+
 /-- Reflexivity of `Real.IsCFEquiv`. -/
 @[refl] theorem IsCFEquiv.refl (α : ℝ) : IsCFEquiv α α :=
   isCFEquiv_iff.mpr ⟨1, 1, le_rfl, le_rfl, rfl⟩
+
 /-- Symmetry of `Real.IsCFEquiv`. -/
 @[symm] theorem IsCFEquiv.symm {α β : ℝ} (h : IsCFEquiv α β) : IsCFEquiv β α := by
   obtain ⟨n, m, hn, hm, heq⟩ := isCFEquiv_iff.mp h; exact isCFEquiv_iff.mpr ⟨m, n, hm, hn, heq.symm⟩
+
 /-- Transitivity of `Real.IsCFEquiv`. -/
 @[trans] theorem IsCFEquiv.trans {α β γ : ℝ} (h₁ : IsCFEquiv α β) (h₂ : IsCFEquiv β γ) :
     IsCFEquiv α γ := by
@@ -600,19 +624,24 @@ theorem isCFEquiv_iff_exists_cfIter_eq {α β : ℝ} :
   · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
     refine isCFEquiv_iff.mpr ⟨n₁, m₂ + d, hn₁, by omega, ?_⟩
     rw [heq₁, Dynamics.cfIter_add β n₂ d, heq₂, ← Dynamics.cfIter_add γ m₂ d]
+
 /-- `Real.IsCFEquiv` is an equivalence relation on `ℝ`. -/
 theorem equivalence_isCFEquiv : Equivalence IsCFEquiv :=
   ⟨IsCFEquiv.refl, IsCFEquiv.symm, IsCFEquiv.trans⟩
+
 /-- Continued-fraction tail equivalence preserves irrationality. -/
 theorem IsCFEquiv.irrational_iff {α β : ℝ} (h : IsCFEquiv α β) : Irrational α ↔ Irrational β := by
   obtain ⟨n, m, _, _, heq⟩ := isCFEquiv_iff.mp h
   rw [← Dynamics.irrational_cfIter_iff (n := n), heq, Dynamics.irrational_cfIter_iff]
+
 /-- Right integer translation preserves `IsCFEquiv`. -/
 theorem isCFEquiv_add_intCast (α : ℝ) (z : ℤ) : IsCFEquiv (α + z) α :=
   isCFEquiv_iff.mpr ⟨1, 1, le_rfl, le_rfl, by simp [Int.fract_add_intCast]⟩
+
 /-- Left integer translation preserves `IsCFEquiv`. -/
 theorem isCFEquiv_intCast_add (z : ℤ) (α : ℝ) : IsCFEquiv (z + α) α := by
   rw [add_comm]; exact isCFEquiv_add_intCast α z
+
 /-- Integer subtraction preserves `IsCFEquiv`. -/
 theorem isCFEquiv_sub_intCast (α : ℝ) (z : ℤ) : IsCFEquiv (α - z) α := by
   simpa [sub_eq_add_neg] using isCFEquiv_add_intCast α (-z)
@@ -704,6 +733,7 @@ private lemma fract_goldenRatio : Int.fract Real.goldenRatio = Real.goldenRatio 
     ⟨by push_cast; exact Real.one_lt_goldenRatio.le,
       by push_cast; linarith [Real.goldenRatio_lt_two]⟩
   rw [Int.fract, hfloor, Int.cast_one]
+
 /-- Every complete quotient of `Real.goldenRatio` equals `Real.goldenRatio`. -/
 @[grind =] theorem cfIter_goldenRatio (n : ℕ) : cfIter Real.goldenRatio n = Real.goldenRatio := by
   induction n with
@@ -711,22 +741,28 @@ private lemma fract_goldenRatio : Int.fract Real.goldenRatio = Real.goldenRatio 
   | succ n ih =>
     rw [cfIter_succ, ih, fract_goldenRatio]
     exact inv_eq_of_mul_eq_one_right (by linear_combination Real.goldenRatio_sq)
+
 /-- Every integer partial quotient of `Real.goldenRatio` equals `1`. -/
 @[grind =] theorem cfPartQuot_goldenRatio (n : ℕ) : cfPartQuot Real.goldenRatio n = 1 := by
   rw [cfPartQuot_def, cfIter_goldenRatio]
   exact Int.floor_eq_iff.mpr ⟨by push_cast; exact Real.one_lt_goldenRatio.le,
     by push_cast; linarith [Real.goldenRatio_lt_two]⟩
+
 /-- Every natural partial quotient of `Real.goldenRatio` equals `1`. -/
 @[grind =] theorem cfPartQuotNat_goldenRatio (n : ℕ) : cfPartQuotNat Real.goldenRatio n = 1 := by
   rw [cfPartQuotNat_def, cfPartQuot_goldenRatio]; rfl
+
 private lemma one_lt_sqrt_two : (1 : ℝ) < √2 :=
   Real.sqrt_one ▸ Real.sqrt_lt_sqrt zero_le_one (by norm_num)
+
 private lemma sqrt_two_lt_two : √2 < (2 : ℝ) :=
   Real.sqrt_sq zero_le_two ▸ Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+
 private lemma fract_sqrt_two_add_one : Int.fract (√2 + 1) = √2 - 1 := by
   have hfloor : ⌊√2 + 1⌋ = 2 := Int.floor_eq_iff.mpr
     ⟨by push_cast; linarith [one_lt_sqrt_two], by push_cast; linarith [sqrt_two_lt_two]⟩
   rw [Int.fract, hfloor, Int.cast_ofNat]; ring
+
 /-- Every complete quotient of `√2 + 1` equals `√2 + 1`. -/
 @[grind =] theorem cfIter_sqrt_two_add_one (n : ℕ) : cfIter (√2 + 1) n = √2 + 1 := by
   induction n with
@@ -735,11 +771,13 @@ private lemma fract_sqrt_two_add_one : Int.fract (√2 + 1) = √2 - 1 := by
     rw [cfIter_succ, ih, fract_sqrt_two_add_one]
     have hsq : √2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
     exact inv_eq_of_mul_eq_one_right (by linear_combination hsq)
+
 /-- Every integer partial quotient of `√2 + 1` equals `2`. -/
 @[grind =] theorem cfPartQuot_sqrt_two_add_one (n : ℕ) : cfPartQuot (√2 + 1) n = 2 := by
   rw [cfPartQuot_def, cfIter_sqrt_two_add_one]
   exact Int.floor_eq_iff.mpr
     ⟨by push_cast; linarith [one_lt_sqrt_two], by push_cast; linarith [sqrt_two_lt_two]⟩
+
 /-- Every natural partial quotient of `√2 + 1` equals `2`. -/
 @[grind =] theorem cfPartQuotNat_sqrt_two_add_one (n : ℕ) : cfPartQuotNat (√2 + 1) n = 2 := by
   rw [cfPartQuotNat_def, cfPartQuot_sqrt_two_add_one]; rfl
@@ -796,6 +834,7 @@ theorem isCFEquiv_goldenRatio_iff {α : ℝ} :
     IsCFEquiv α goldenRatio ↔ Irrational α ∧ ∀ᶠ k in atTop, Dynamics.cfPartQuot α k = 1 :=
   isCFEquiv_of_fixed_cfIter goldenRatio_irrational Dynamics.cfIter_goldenRatio
     Dynamics.cfPartQuot_goldenRatio
+
 /-- Characterization of tail equivalence to `Real.goldenRatio` via eventual natural partial
 quotients `cfPartQuotNat α k = 1`. -/
 theorem isCFEquiv_goldenRatio_iff_cfPartQuotNat {α : ℝ} :
@@ -803,6 +842,7 @@ theorem isCFEquiv_goldenRatio_iff_cfPartQuotNat {α : ℝ} :
   rw [isCFEquiv_goldenRatio_iff]
   refine and_congr_right fun _ ↦ eventually_congr (Eventually.of_forall fun k ↦ ?_)
   rw [Dynamics.cfPartQuotNat_def]; omega
+
 /-- Characterization of tail equivalence to `√2` via eventual integer partial quotients
 `cfPartQuot α k = 2`. -/
 theorem isCFEquiv_sqrt_two_iff {α : ℝ} :
@@ -812,6 +852,7 @@ theorem isCFEquiv_sqrt_two_iff {α : ℝ} :
       Dynamics.cfPartQuot_sqrt_two_add_one).mp (h.trans isCFEquiv_sqrt_two_add_one_sqrt_two.symm),
     fun h ↦ ((isCFEquiv_of_fixed_cfIter hirr2 Dynamics.cfIter_sqrt_two_add_one
       Dynamics.cfPartQuot_sqrt_two_add_one).mpr h).trans isCFEquiv_sqrt_two_add_one_sqrt_two⟩
+
 /-- Characterization of tail equivalence to `√2` via eventual natural partial quotients
 `cfPartQuotNat α k = 2`. -/
 theorem isCFEquiv_sqrt_two_iff_cfPartQuotNat {α : ℝ} :
@@ -819,6 +860,7 @@ theorem isCFEquiv_sqrt_two_iff_cfPartQuotNat {α : ℝ} :
   rw [isCFEquiv_sqrt_two_iff]
   refine and_congr_right fun _ ↦ eventually_congr (Eventually.of_forall fun k ↦ ?_)
   rw [Dynamics.cfPartQuotNat_def]; omega
+
 private lemma rat_add_mul_eq_zero {γ : ℝ} (hγ : Irrational γ) {a b : ℚ}
     (h : (a : ℝ) + (b : ℝ) * γ = 0) : a = 0 ∧ b = 0 := by
   by_cases hb : b = 0
@@ -826,6 +868,7 @@ private lemma rat_add_mul_eq_zero {γ : ℝ} (hγ : Irrational γ) {a b : ℚ}
   · exfalso
     have hbR : (b : ℝ) ≠ 0 := Rat.cast_ne_zero.mpr hb
     exact hγ.ne_rat (-a / b) (by push_cast; field_simp; linarith)
+
 private lemma exists_rat_inv_add_mul_sqrt {d : ℕ} (hd : Irrational √(d : ℝ)) (p q : ℚ) :
     ∃ p' q' : ℚ, ((p : ℝ) + (q : ℝ) * √(d : ℝ))⁻¹ = (p' : ℝ) + (q' : ℝ) * √(d : ℝ) := by
   by_cases hpq : p = 0 ∧ q = 0
@@ -852,6 +895,7 @@ private lemma exists_rat_inv_add_mul_sqrt {d : ℕ} (hd : Irrational √(d : ℝ
           ((p : ℝ) - (q : ℝ) * √(d : ℝ)) / (N : ℝ) by push_cast; ring,
         ← mul_div_assoc, hnum, div_self hNR]
     exact inv_eq_of_mul_eq_one_right hprod
+
 private lemma exists_rat_of_cfIter_eq_add_mul_sqrt {d : ℕ} (hd : Irrational √(d : ℝ)) :
     ∀ (n : ℕ) {α : ℝ}, Irrational α →
       (∃ p q : ℚ, Dynamics.cfIter α n = (p : ℝ) + (q : ℝ) * √(d : ℝ)) →
@@ -866,8 +910,10 @@ private lemma exists_rat_of_cfIter_eq_add_mul_sqrt {d : ℕ} (hd : Irrational �
       rw [← inv_inv (Int.fract α), h₁, h₂]
     refine ⟨⌊α⌋ + p₂, q₂, ?_⟩
     have := Int.floor_add_fract α; push_cast; linarith
+
 private lemma irrational_sqrt_five : Irrational √(5 : ℝ) := by
   simpa using Nat.Prime.irrational_sqrt (by decide : Nat.Prime 5)
+
 private lemma irrational_sqrt_ten : Irrational √(10 : ℝ) := by
   rw [irrational_sqrt_ofNat_iff]
   rintro ⟨k, hk⟩

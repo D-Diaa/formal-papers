@@ -48,14 +48,18 @@ section ZygmundQuasicircle
 /-- Compactly supported even `C²` polynomial mollifier kernel on `[-1, 1]`. -/
 private noncomputable def mollK (t : ℝ) : ℝ :=
   if |t| ≤ 1 then (35 / 32 : ℝ) * (1 - t ^ 2) ^ 3 else 0
+
 /-- First derivative of `mollK`. -/
 private noncomputable def mollK1 (t : ℝ) : ℝ :=
   if |t| ≤ 1 then (-105 / 16 : ℝ) * t * (1 - t ^ 2) ^ 2 else 0
+
 /-- Second derivative of `mollK`. -/
 private noncomputable def mollK2 (t : ℝ) : ℝ :=
   if |t| ≤ 1 then (-105 / 16 : ℝ) * (1 - 5 * t ^ 2) * (1 - t ^ 2) else 0
+
 /-- Scale-derivative kernel `-mollK t - t * mollK1 t`. -/
 private noncomputable def mollKS (t : ℝ) : ℝ := -mollK t - t * mollK1 t
+
 /-- Mixed spatial-scale derivative kernel `-2 * mollK1 t - t * mollK2 t`. -/
 private noncomputable def mollKXS (t : ℝ) : ℝ := -2 * mollK1 t - t * mollK2 t
 
@@ -102,16 +106,20 @@ private lemma hasDerivAt_mollK1 (t : ℝ) : HasDerivAt mollK1 (mollK2 t) t := by
 
 @[fun_prop] private lemma continuous_mollK : Continuous mollK :=
   continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_mollK t).continuousAt
+
 @[fun_prop] private lemma continuous_mollK1 : Continuous mollK1 :=
   continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_mollK1 t).continuousAt
+
 @[fun_prop] private lemma continuous_mollK2 : Continuous mollK2 := by
   rw [show mollK2 = fun t ↦ (-105 / 16 : ℝ) * (1 - 5 * t ^ 2) * max (1 - t ^ 2) 0 by
     ext t; unfold mollK2; split_ifs with h
     · rw [max_eq_left (by nlinarith [sq_abs t, abs_nonneg t])]
     · rw [max_eq_right (by nlinarith [sq_abs t, not_le.mp h]), mul_zero]]
   fun_prop
+
 @[fun_prop] private lemma continuous_mollKS : Continuous mollKS :=
   continuous_mollK.neg.sub (continuous_id.mul continuous_mollK1)
+
 @[fun_prop] private lemma continuous_mollKXS : Continuous mollKXS :=
   (continuous_const.mul continuous_mollK1).sub (continuous_id.mul continuous_mollK2)
 
@@ -192,12 +200,16 @@ private lemma mollK_bounds {t : ℝ} (ht : |t| ≤ 1) :
 
 private noncomputable def mollU (f : ℝ → ℝ) (x s : ℝ) : ℝ :=
   ∫ t in (-1 : ℝ)..1, f (x - s * t) * mollK t
+
 private noncomputable def mollUx (f : ℝ → ℝ) (x s : ℝ) : ℝ :=
   s⁻¹ * ∫ t in (-1 : ℝ)..1, f (x - s * t) * mollK1 t
+
 private noncomputable def mollUs (f : ℝ → ℝ) (x s : ℝ) : ℝ :=
   s⁻¹ * ∫ t in (-1 : ℝ)..1, f (x - s * t) * mollKS t
+
 private noncomputable def mollUxx (f : ℝ → ℝ) (x s : ℝ) : ℝ :=
   s⁻¹ ^ 2 * ∫ t in (-1 : ℝ)..1, f (x - s * t) * mollK2 t
+
 private noncomputable def mollUxs (f : ℝ → ℝ) (x s : ℝ) : ℝ :=
   s⁻¹ ^ 2 * ∫ t in (-1 : ℝ)..1, f (x - s * t) * mollKXS t
 

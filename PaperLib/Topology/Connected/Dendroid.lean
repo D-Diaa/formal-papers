@@ -279,7 +279,9 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- Basic projections for `IsMetricContinuum`. -/
 lemma IsMetricContinuum.compactSpace (hX : IsMetricContinuum X) : CompactSpace X := hX.1
+
 lemma IsMetricContinuum.connectedSpace (hX : IsMetricContinuum X) : ConnectedSpace X := hX.2.1
+
 lemma IsMetricContinuum.metrizableSpace (hX : IsMetricContinuum X) : MetrizableSpace X := hX.2.2
 
 /-- Any subset of a hereditarily unicoherent space is hereditarily unicoherent. -/

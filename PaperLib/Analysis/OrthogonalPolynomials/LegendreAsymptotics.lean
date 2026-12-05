@@ -84,14 +84,18 @@ private lemma abs_pow_mul_div_sin_le {θ s f : ℝ} (hsin : 0 < Real.sin θ) (k 
     (abs_nonneg _) zero_le_one).trans_eq (mul_one _)) hsin.le
 
 private def mehlerPhi (θ u : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, Real.sin (θ - s * u) / Real.sin θ
+
 private def mehlerPhi1 (θ u : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, (-s * Real.cos (θ - s * u)) / Real.sin θ
+
 private def mehlerPhi2 (θ u : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, (-s ^ 2 * Real.sin (θ - s * u)) / Real.sin θ
+
 private def mehlerPhi3 (θ u : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, (s ^ 3 * Real.cos (θ - s * u)) / Real.sin θ
 
 private lemma mehlerPhi_zero {θ : ℝ} (hsin : Real.sin θ ≠ 0) : mehlerPhi θ 0 = 1 := by
   simp [mehlerPhi, div_self hsin]
+
 private lemma mehlerPhi_mul_eq (θ u : ℝ) (hsin : Real.sin θ ≠ 0) :
     u * Real.sin θ * mehlerPhi θ u = Real.cos (θ - u) - Real.cos θ := by
   rw [mehlerPhi, ← intervalIntegral.integral_const_mul]
@@ -122,6 +126,7 @@ private lemma abs_mehlerPhi_sub_le {θ : ℝ} (hsin : 0 < Real.sin θ) (u v : �
       show θ - s * u - (θ - s * v) = s * (v - u) by ring, abs_mul, abs_of_nonneg hs.1,
       abs_sub_comm]; ring
   exact (h1.trans_eq h2).trans (mul_le_of_le_one_left (abs_nonneg _) hs.2)
+
 private lemma one_div_pi_le_mehlerPhi {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ ≤ Real.pi / 2)
     (hu0 : 0 ≤ u) (huθ : u ≤ θ) : 1 / Real.pi ≤ mehlerPhi θ u := by
   have hsin_pos := Real.sin_pos_of_pos_of_lt_pi hθ0 (hθpi.trans_lt (half_lt_self Real.pi_pos))
@@ -150,6 +155,7 @@ private lemma one_div_pi_le_mehlerPhi {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ �
             (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])))
     rw [← hcos, ← mehlerPhi_mul_eq θ u hsin_pos.ne'] at hprod
     exact le_of_mul_le_mul_left hprod (mul_pos hu_pos hsin_pos)
+
 private lemma one_div_two_pi_lt_mehlerPhi {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ ≤ Real.pi / 2)
     (hu : u ∈ Set.Ioo (-(Real.sin θ / (4 * Real.pi))) (θ + Real.sin θ / (4 * Real.pi))) :
     1 / (2 * Real.pi) < mehlerPhi θ u := by
@@ -178,6 +184,7 @@ private lemma one_div_two_pi_lt_mehlerPhi {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : 
         rw [show 1 / (2 * Real.pi) + 1 / (4 * Real.pi) = (3 / 4 : ℝ) * (1 / Real.pi) by ring]
         linarith [div_pos one_pos Real.pi_pos]
       linarith [one_div_pi_le_mehlerPhi hθ0 hθpi hθ0.le le_rfl]
+
 private lemma abs_mehlerPhi_deriv_le {θ : ℝ} (hsin : 0 < Real.sin θ) (u : ℝ) :
     |mehlerPhi1 θ u| ≤ 1 / Real.sin θ ∧ |mehlerPhi2 θ u| ≤ 1 / Real.sin θ ∧
       |mehlerPhi3 θ u| ≤ 1 / Real.sin θ :=
@@ -191,6 +198,7 @@ private lemma abs_mehlerPhi_deriv_le {θ : ℝ} (hsin : 0 < Real.sin θ) (u : �
       exact abs_pow_mul_div_sin_le hsin 2 hs (Real.abs_sin_le_one _),
     abs_integral_zero_one_le (by fun_prop : Continuous fun s ↦ _).continuousOn fun s hs ↦
       abs_pow_mul_div_sin_le hsin 3 hs (Real.abs_cos_le_one _)⟩
+
 private lemma hasDerivAt_mehlerPhi {θ : ℝ} (hsin : 0 < Real.sin θ) (u : ℝ) :
     HasDerivAt (mehlerPhi θ) (mehlerPhi1 θ u) u ∧ HasDerivAt (mehlerPhi1 θ) (mehlerPhi2 θ u) u ∧
       HasDerivAt (mehlerPhi2 θ) (mehlerPhi3 θ u) u :=
@@ -219,17 +227,23 @@ private lemma hasDerivAt_mehlerPhi {θ : ℝ} (hsin : 0 < Real.sin θ) (u : ℝ)
         abs_pow_mul_div_sin_le hsin 3 hs (Real.abs_cos_le_one _)⟩
       (fun s _ v _ ↦ ((((((hasDerivAt_id' v).const_mul s).const_sub θ).sin).const_mul
         (-s ^ 2)).div_const _).congr_deriv (by ring))⟩
+
 private def mehlerPhiSafe (θ u : ℝ) : ℝ := max (1 / (2 * Real.pi)) (mehlerPhi θ u)
+
 private def mehlerPsi (θ u : ℝ) : ℝ := (mehlerPhiSafe θ u) ^ (-(1 / 2 : ℝ))
+
 private def mehlerPsi1 (θ u : ℝ) : ℝ :=
   -(1 / 2 : ℝ) * (mehlerPhiSafe θ u) ^ (-(3 / 2 : ℝ)) * mehlerPhi1 θ u
+
 private def mehlerPsi2 (θ u : ℝ) : ℝ :=
   (3 / 4 : ℝ) * (mehlerPhiSafe θ u) ^ (-(5 / 2 : ℝ)) * (mehlerPhi1 θ u) ^ 2 -
     (1 / 2 : ℝ) * (mehlerPhiSafe θ u) ^ (-(3 / 2 : ℝ)) * mehlerPhi2 θ u
+
 private def mehlerPsi3 (θ u : ℝ) : ℝ :=
   -(15 / 8 : ℝ) * (mehlerPhiSafe θ u) ^ (-(7 / 2 : ℝ)) * (mehlerPhi1 θ u) ^ 3 +
     (9 / 4 : ℝ) * (mehlerPhiSafe θ u) ^ (-(5 / 2 : ℝ)) * mehlerPhi1 θ u * mehlerPhi2 θ u -
     (1 / 2 : ℝ) * (mehlerPhiSafe θ u) ^ (-(3 / 2 : ℝ)) * mehlerPhi3 θ u
+
 private lemma continuous_mehlerPsi_all (θ : ℝ) :
     Continuous (mehlerPsi θ) ∧ Continuous (mehlerPsi1 θ) ∧
       Continuous (mehlerPsi2 θ) ∧ Continuous (mehlerPsi3 θ) := by
@@ -254,6 +268,7 @@ private lemma continuous_mehlerPsi_all (θ : ℝ) :
     (((continuous_const.mul (hr _)).mul (hc1.pow 3)).add
       (((continuous_const.mul (hr _)).mul hc1).mul hc2)).sub
       ((continuous_const.mul (hr _)).mul hc3)⟩
+
 private lemma hasDerivAt_mehlerPsi {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ ≤ Real.pi / 2)
     (hu : u ∈ Set.Ioo (-(Real.sin θ / (4 * Real.pi))) (θ + Real.sin θ / (4 * Real.pi))) :
     HasDerivAt (mehlerPsi θ) (mehlerPsi1 θ u) u ∧
@@ -280,6 +295,7 @@ private lemma hasDerivAt_mehlerPsi {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ ≤ 
     (((hr5.const_mul (3 / 4 : ℝ)).mul (hd0.2.1.fun_pow 2)).sub
       ((hr3.const_mul (1 / 2 : ℝ)).mul hd0.2.2)).congr_deriv
       (by simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mehlerPsi3]; ring)⟩
+
 private lemma mehlerPsi_bounds {θ u a S : ℝ} (hsin : 0 < Real.sin θ)
     (ha : 0 < a) (hax : a ≤ mehlerPhiSafe θ u) (hS : 1 / Real.sin θ ≤ S) :
     |mehlerPsi1 θ u| ≤ (1 / 2 : ℝ) * a ^ (-(3 / 2 : ℝ)) * S ∧
@@ -318,9 +334,13 @@ private lemma mehlerPsi_bounds {θ u a S : ℝ} (hsin : 0 < Real.sin θ)
     rw [sq, ← mul_assoc _ S S]
     exact mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hp5 (by norm_num)) h1
       (abs_nonneg _) (by positivity)) h2 (abs_nonneg _) (by positivity)
+
 private def mehlerRemKernel (θ u : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, mehlerPsi1 θ (s * u)
+
 private def mehlerRemKernel1 (θ u : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, s * mehlerPsi2 θ (s * u)
+
 private def mehlerRemKernel2 (θ u : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, s ^ 2 * mehlerPsi3 θ (s * u)
+
 private lemma mul_mehlerRemKernel_eq {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ ≤ Real.pi / 2)
     (hu : u ∈ Set.Icc (0 : ℝ) θ) :
     u * mehlerRemKernel θ u = (mehlerPhi θ u) ^ (-(1 / 2 : ℝ)) - 1 := by
@@ -344,6 +364,7 @@ private lemma mul_mehlerRemKernel_eq {θ u : ℝ} (hθ0 : 0 < θ) (hθpi : θ �
     rw [mehlerPhiSafe, mehlerPhi_zero hsin_pos.ne']
     exact max_eq_right (div_le_one_of_le₀ (by linarith [Real.two_le_pi]) (by positivity))
   simp [mehlerPsi, hsafe_u, hsafe_0]
+
 private lemma mehlerRemKernel_regularity {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ ≤ Real.pi / 2) :
     (∀ u ∈ Set.Icc (0 : ℝ) θ,
       HasDerivAt (mehlerRemKernel θ) (mehlerRemKernel1 θ u) u ∧
@@ -394,6 +415,7 @@ private lemma mehlerRemKernel_regularity {θ : ℝ} (hθ0 : 0 < θ) (hθpi : θ 
       (fun s hs v hv ↦ (((hasDerivAt_mehlerPsi hθ0 hθpi (hsu_mem v hv s hs)).2.2.comp v
         (((hasDerivAt_id' v).const_mul s).congr_deriv (mul_one s))).const_mul s).congr_deriv
         (by ring))⟩
+
 private lemma mehlerRemKernel_uniform_bounds {θ₀ : ℝ} (hθ₀_pos : 0 < θ₀)
     (hθ₀_le : θ₀ ≤ Real.pi / 2) :
     ∃ M₁ M₂ M₃ : ℝ, 0 ≤ M₁ ∧ 0 ≤ M₂ ∧ 0 ≤ M₃ ∧
@@ -1193,6 +1215,7 @@ private lemma legendre_eq_jacobiPoly (k : ℕ) : legendre k = jacobiPoly ℝ 0 0
   simp only [eval_mul, eval_C, legendre_eval_one, eval_one_jacobiPoly, zero_add,
     Ring.choose_natCast, Nat.choose_self, Nat.cast_one, mul_one] at hev
   rw [huniq, ← hev, map_one, one_mul]
+
 private lemma legendre_eq_gegenbauerPoly (k : ℕ) : legendre k = gegenbauerPoly ℝ (1 / 2) k := by
   have hgeg := gegenbauerPoly_eq_C_mul_jacobiPoly (by norm_num : (0 : ℝ) < 1 / 2) k
   rw [show (1 / 2 : ℝ) - 1 / 2 = 0 by norm_num,
@@ -1200,15 +1223,18 @@ private lemma legendre_eq_gegenbauerPoly (k : ℕ) : legendre k = gegenbauerPoly
     show (k : ℝ) + (1 / 2 : ℝ) - 1 / 2 = (k : ℝ) by ring,
     div_self (by rw [Ring.choose_natCast, Nat.choose_self]; norm_num), map_one, one_mul] at hgeg
   exact (legendre_eq_jacobiPoly k).trans hgeg.symm
+
 private lemma ascPochhammer_eval_half_pos : ∀ ℓ : ℕ, 0 < (ascPochhammer ℝ ℓ).eval (1 / 2 : ℝ)
   | 0 => by simp
   | ℓ + 1 => by
       rw [ascPochhammer_succ_eval]; exact mul_pos (ascPochhammer_eval_half_pos ℓ) (by positivity)
+
 private lemma nat_choose_le_pow (a m : ℕ) : a.choose m ≤ a ^ m := by
   have h1 := (Nat.descFactorial_eq_factorial_mul_choose a m).symm
   have h2 := Nat.descFactorial_le_pow a m
   have h3 := Nat.mul_le_mul_right (a.choose m) (Nat.factorial_pos m)
   linarith
+
 /-- **Szegő Weighted Iterated-Derivative Bound for Legendre Polynomials**: for every `ℓ : ℕ`,
 there exists `C > 0` such that for all `k ≥ 1` and all `x ∈ [-1, 1]`,
 `(1 - x ^ 2) ^ (ℓ / 2 + 1 / 4) * |(Polynomial.derivative^[ℓ] (legendre k)).eval x| ≤`
@@ -1319,6 +1345,7 @@ private lemma iteratedDeriv_poly_eval (ℓ : ℕ) (p : ℝ[X]) :
       have hd : deriv (fun x ↦ p.eval x) = fun x ↦ p.derivative.eval x := by ext x; simp
       rw [hd, ih p.derivative]; funext x
       rw [← Function.iterate_succ_apply Polynomial.derivative ℓ p]
+
 private lemma contDiff_poly_eval (ℓ : ℕ) (p : ℝ[X]) : ContDiff ℝ ℓ fun x : ℝ ↦ p.eval x := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simpa only [eval_add] using hp.add hq
@@ -1326,6 +1353,7 @@ private lemma contDiff_poly_eval (ℓ : ℕ) (p : ℝ[X]) : ContDiff ℝ ℓ fun
       have h : ContDiff ℝ ℓ fun x : ℝ ↦ a * x ^ n :=
         (contDiff_const (𝕜 := ℝ)).mul ((contDiff_id (𝕜 := ℝ)).pow n)
       simpa only [eval_monomial, mul_comm] using h
+
 private lemma iteratedDeriv_shiftedLegendreOrthonormal (ℓ k : ℕ) (q : ℝ) :
     iteratedDeriv ℓ (shiftedLegendreOrthonormal k) q =
       Real.sqrt (2 * (k : ℝ) + 1) * (2 : ℝ) ^ ℓ *
@@ -1338,6 +1366,7 @@ private lemma iteratedDeriv_shiftedLegendreOrthonormal (ℓ k : ℕ) (q : ℝ) :
   change Real.sqrt (2 * (k : ℝ) + 1) *
       iteratedDeriv ℓ (fun x : ℝ ↦ (legendre k).eval (2 * x - 1)) q = _
   rw [hc2, hsub, iteratedDeriv_poly_eval]; ring
+
 /-- **Weighted Iterated-Derivative Bound for Orthonormal Shifted Legendre Polynomials**: for every
 `ℓ : ℕ`, there exists `C > 0` such that for all `k ≥ 1` and all `q ∈ [0, 1]`,
 `(q * (1 - q)) ^ (ℓ / 2 + 1 / 4) * |iteratedDeriv ℓ (shiftedLegendreOrthonormal k) q| ≤`

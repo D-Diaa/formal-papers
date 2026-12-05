@@ -53,6 +53,7 @@ variable {K : Type*} [Field K] [NumberField K]
 /-- Finite cardinality $N^0_{\mathrm{Ar}}(D) := \lvert H^0_{\mathrm{Ar}}(D) \rvert$ of small global
 sections of an Arakelov divisor $D$. -/
 noncomputable def nfSmallSectionCount (D : ArakelovDivisor K) : ℕ := Nat.card D.globalSections
+
 /-- Definitional unfolding of `nfSmallSectionCount D` as `Nat.card D.globalSections`. -/
 @[simp] lemma nfSmallSectionCount_def (D : ArakelovDivisor K) :
     nfSmallSectionCount D = Nat.card D.globalSections := rfl
@@ -60,18 +61,22 @@ noncomputable def nfSmallSectionCount (D : ArakelovDivisor K) : ℕ := Nat.card 
 /-- Effective Arakelov $h^0$ invariant $\log \lvert H^0_{\mathrm{Ar}}(D) \rvert$. -/
 noncomputable def nfEffectiveH0 (D : ArakelovDivisor K) : ℝ :=
   Real.log (nfSmallSectionCount D : ℝ)
+
 /-- Definitional unfolding of `nfEffectiveH0 D` via `nfSmallSectionCount D`. -/
 lemma nfEffectiveH0_def (D : ArakelovDivisor K) :
     nfEffectiveH0 D = Real.log (nfSmallSectionCount D : ℝ) := rfl
+
 /-- Simp unfolding of `nfEffectiveH0 D` as $\log \lvert H^0_{\mathrm{Ar}}(D) \rvert$. -/
 @[simp] lemma nfEffectiveH0_apply (D : ArakelovDivisor K) :
     nfEffectiveH0 D = Real.log (Nat.card D.globalSections : ℝ) := rfl
 
 /-- An Arakelov divisor $D$ is *nef* if $\widehat{\deg}(D) \ge 0$. -/
 def IsNefArakelovDivisor (D : ArakelovDivisor K) : Prop := 0 ≤ D.degree
+
 /-- Definitional equality `IsNefArakelovDivisor D = (0 ≤ D.degree)`. -/
 lemma isNefArakelovDivisor_def (D : ArakelovDivisor K) :
     IsNefArakelovDivisor D = (0 ≤ D.degree) := rfl
+
 /-- Characterization `IsNefArakelovDivisor D ↔ 0 ≤ D.degree`. -/
 @[simp] lemma isNefArakelovDivisor_iff (D : ArakelovDivisor K) :
     IsNefArakelovDivisor D ↔ 0 ≤ D.degree := Iff.rfl
@@ -80,9 +85,11 @@ lemma isNefArakelovDivisor_def (D : ArakelovDivisor K) :
 theorem one_le_nfSmallSectionCount (D : ArakelovDivisor K) : 1 ≤ nfSmallSectionCount D := by
   rw [nfSmallSectionCount_def]
   exact ArakelovDivisor.one_le_natCard_globalSections D
+
 /-- Strict positivity $N^0_{\mathrm{Ar}}(D) > 0$ of the small-section count. -/
 theorem nfSmallSectionCount_pos (D : ArakelovDivisor K) : 0 < nfSmallSectionCount D :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_nfSmallSectionCount D)
+
 /-- Nonnegativity $\widehat{h}^0_{\mathrm{eff}}(D) \ge 0$ of effective $\widehat{h}^0$. -/
 theorem nfEffectiveH0_nonneg (D : ArakelovDivisor K) : 0 ≤ nfEffectiveH0 D := by
   rw [nfEffectiveH0_def]
@@ -95,23 +102,27 @@ theorem nfSmallSectionCount_mono {D E : ArakelovDivisor K} (h : D ≤ E) :
   rw [nfSmallSectionCount_def, nfSmallSectionCount_def]
   exact Nat.card_le_card_of_injective
     (Set.inclusion (ArakelovDivisor.globalSections_mono h)) (Set.inclusion_injective _)
+
 /-- Monotonicity of `nfEffectiveH0` with respect to the order on Arakelov divisors. -/
 theorem nfEffectiveH0_mono {D E : ArakelovDivisor K} (h : D ≤ E) :
     nfEffectiveH0 D ≤ nfEffectiveH0 E := by
   rw [nfEffectiveH0_def, nfEffectiveH0_def]
   exact Real.log_le_log (by exact_mod_cast nfSmallSectionCount_pos D)
     (by exact_mod_cast nfSmallSectionCount_mono h)
+
 /-- Every effective Arakelov divisor ($0 \le D$) is nef. -/
 theorem isNefArakelovDivisor_of_isEffective {D : ArakelovDivisor K} (hD : D.IsEffective) :
     IsNefArakelovDivisor D := by
   rw [isNefArakelovDivisor_iff, ← map_zero (ArakelovDivisor.degree (K := K))]
   exact ArakelovDivisor.degree_mono ((ArakelovDivisor.isEffective_iff_nonneg D).mp hD)
+
 /-- Nef Arakelov divisors are closed under addition. -/
 theorem IsNefArakelovDivisor.add {D E : ArakelovDivisor K}
     (hD : IsNefArakelovDivisor D) (hE : IsNefArakelovDivisor E) :
     IsNefArakelovDivisor (D + E) := by
   rw [isNefArakelovDivisor_iff, map_add]
   exact add_nonneg ((isNefArakelovDivisor_iff D).mp hD) ((isNefArakelovDivisor_iff E).mp hE)
+
 /-- Nef Arakelov divisors are closed under natural-number scalar multiples. -/
 theorem IsNefArakelovDivisor.nsmul {D : ArakelovDivisor K}
     (hD : IsNefArakelovDivisor D) (m : ℕ) : IsNefArakelovDivisor (m • D) := by
@@ -148,10 +159,12 @@ theorem nfSmallSectionCount_principalDivisor_add (f : Kˣ) (D : ArakelovDivisor 
     nfSmallSectionCount (ArakelovDivisor.principalDivisor f + D) = nfSmallSectionCount D := by
   rw [nfSmallSectionCount_def, nfSmallSectionCount_def]
   exact (Nat.card_congr (globalSectionsPrincipalAddEquiv f D)).symm
+
 /-- Linear-equivalence invariance of `nfSmallSectionCount` under right principal shift. -/
 theorem nfSmallSectionCount_add_principalDivisor (D : ArakelovDivisor K) (f : Kˣ) :
     nfSmallSectionCount (D + ArakelovDivisor.principalDivisor f) = nfSmallSectionCount D := by
   rw [add_comm, nfSmallSectionCount_principalDivisor_add]
+
 /-- Linearly equivalent Arakelov divisors have equal small-section counts. -/
 theorem nfSmallSectionCount_eq_of_linearlyEquivalent {D E : ArakelovDivisor K}
     (h : D.LinearlyEquivalent E) : nfSmallSectionCount D = nfSmallSectionCount E := by
@@ -163,10 +176,12 @@ theorem nfSmallSectionCount_eq_of_linearlyEquivalent {D E : ArakelovDivisor K}
 theorem nfEffectiveH0_principalDivisor_add (f : Kˣ) (D : ArakelovDivisor K) :
     nfEffectiveH0 (ArakelovDivisor.principalDivisor f + D) = nfEffectiveH0 D := by
   rw [nfEffectiveH0_def, nfEffectiveH0_def, nfSmallSectionCount_principalDivisor_add]
+
 /-- Linear-equivalence invariance of `nfEffectiveH0` under right principal shift. -/
 theorem nfEffectiveH0_add_principalDivisor (D : ArakelovDivisor K) (f : Kˣ) :
     nfEffectiveH0 (D + ArakelovDivisor.principalDivisor f) = nfEffectiveH0 D := by
   rw [add_comm, nfEffectiveH0_principalDivisor_add]
+
 /-- Linearly equivalent Arakelov divisors have equal effective $\widehat{h}^0$. -/
 theorem nfEffectiveH0_eq_of_linearlyEquivalent {D E : ArakelovDivisor K}
     (h : D.LinearlyEquivalent E) : nfEffectiveH0 D = nfEffectiveH0 E := by
@@ -185,12 +200,14 @@ theorem nfSmallSectionCount_le_add_left_of_unit_mem {D : ArakelovDivisor K}
       (mul_right_injective₀ f₀.ne_zero (congrArg (fun x : (D + E).globalSections ↦ x.1) heq))
   rw [nfSmallSectionCount_def, nfSmallSectionCount_def]
   exact Nat.card_le_card_of_injective mulMap hmul_inj
+
 /-- Symmetric section-multiplication bound when $E$ admits a nonzero global section. -/
 theorem nfSmallSectionCount_le_add_right_of_unit_mem (D : ArakelovDivisor K)
     {E : ArakelovDivisor K} {g₀ : Kˣ} (hg₀ : (g₀ : K) ∈ E.globalSections) :
     nfSmallSectionCount D ≤ nfSmallSectionCount (D + E) := by
   rw [add_comm]
   exact nfSmallSectionCount_le_add_left_of_unit_mem D hg₀
+
 /-- Logarithmic section-multiplication bound when $D$ admits a nonzero global section. -/
 theorem nfEffectiveH0_le_add_left_of_unit_mem {D : ArakelovDivisor K}
     (E : ArakelovDivisor K) {f₀ : Kˣ} (hf₀ : (f₀ : K) ∈ D.globalSections) :
@@ -198,17 +215,20 @@ theorem nfEffectiveH0_le_add_left_of_unit_mem {D : ArakelovDivisor K}
   rw [nfEffectiveH0_def, nfEffectiveH0_def]
   exact Real.log_le_log (by exact_mod_cast nfSmallSectionCount_pos E)
     (by exact_mod_cast nfSmallSectionCount_le_add_left_of_unit_mem E hf₀)
+
 /-- Symmetric logarithmic section-multiplication bound when $E$ admits a nonzero section. -/
 theorem nfEffectiveH0_le_add_right_of_unit_mem (D : ArakelovDivisor K)
     {E : ArakelovDivisor K} {g₀ : Kˣ} (hg₀ : (g₀ : K) ∈ E.globalSections) :
     nfEffectiveH0 D ≤ nfEffectiveH0 (D + E) := by
   rw [add_comm]
   exact nfEffectiveH0_le_add_left_of_unit_mem D hg₀
+
 /-- Negative-degree vanishing: if $\widehat{\deg}(D) < 0$, then $N^0_{\mathrm{Ar}}(D) = 1$. -/
 theorem nfSmallSectionCount_eq_one_of_degree_neg {D : ArakelovDivisor K} (h : D.degree < 0) :
     nfSmallSectionCount D = 1 := by
   rw [nfSmallSectionCount_def, ArakelovDivisor.globalSections_eq_singleton_zero_of_degree_neg h,
     Nat.card_coe_set_eq, Set.ncard_singleton]
+
 /-- Negative-degree vanishing of effective $\widehat{h}^0$. -/
 theorem nfEffectiveH0_eq_zero_of_degree_neg {D : ArakelovDivisor K} (h : D.degree < 0) :
     nfEffectiveH0 D = 0 := by
@@ -220,6 +240,7 @@ variable (K : Type*) [Field K] [NumberField K]
 /-- The zero Arakelov divisor on $\overline{\mathrm{Spec}(\mathcal{O}_K)}$ is nef. -/
 theorem isNefArakelovDivisor_zero : IsNefArakelovDivisor (0 : ArakelovDivisor K) := by
   rw [isNefArakelovDivisor_iff, map_zero]
+
 /-- The canonical Arakelov divisor $K_{\mathrm{Ar}}$ is nef over every number field $K$. -/
 theorem isNefArakelovDivisor_canonicalDivisor :
     IsNefArakelovDivisor (ArakelovDivisor.canonicalDivisor K) :=
@@ -258,6 +279,7 @@ theorem nfSmallSectionCount_nsmul_le_zero_of_degree_eq_zero {D : ArakelovDivisor
     nfSmallSectionCount (m • D) ≤ nfSmallSectionCount (0 : ArakelovDivisor K) := by
   apply nfSmallSectionCount_le_zero_of_degree_eq_zero
   rw [map_nsmul, hdeg, smul_zero]
+
 /-- Uniform logarithmic degree-zero bound for all multiples $m D$. -/
 theorem nfEffectiveH0_nsmul_le_zero_of_degree_eq_zero {D : ArakelovDivisor K}
     (hdeg : D.degree = 0) (m : ℕ) :
@@ -265,6 +287,7 @@ theorem nfEffectiveH0_nsmul_le_zero_of_degree_eq_zero {D : ArakelovDivisor K}
   rw [nfEffectiveH0_def, nfEffectiveH0_def]
   exact Real.log_le_log (by exact_mod_cast nfSmallSectionCount_pos (m • D))
     (by exact_mod_cast nfSmallSectionCount_nsmul_le_zero_of_degree_eq_zero hdeg m)
+
 /-- Sublinear asymptotic vanishing for degree-zero Arakelov divisors. -/
 theorem tendsto_nfEffectiveH0_div_of_degree_eq_zero {D : ArakelovDivisor K}
     (hdeg : D.degree = 0) :
@@ -274,6 +297,7 @@ theorem tendsto_nfEffectiveH0_div_of_degree_eq_zero {D : ArakelovDivisor K}
     (fun m ↦ div_nonneg (nfEffectiveH0_nonneg (m • D)) (Nat.cast_nonneg m))
     (fun m ↦ div_le_div_of_nonneg_right
       (nfEffectiveH0_nsmul_le_zero_of_degree_eq_zero hdeg m) (Nat.cast_nonneg m))
+
 /-- Asymptotic vanishing for negative-degree Arakelov divisors. -/
 theorem tendsto_nfEffectiveH0_div_of_degree_neg {D : ArakelovDivisor K} (hdeg : D.degree < 0) :
     Filter.Tendsto (fun m : ℕ ↦ nfEffectiveH0 (m • D) / (m : ℝ)) Filter.atTop (nhds 0) := by
@@ -295,30 +319,38 @@ variable (K : Type*) [Field K] [NumberField K]
 private noncomputable def minkowskiThreshold : ℝ :=
   (1 / 2 : ℝ) * Real.log |(NumberField.discr K : ℝ)| +
     (InfinitePlace.nrComplexPlaces K : ℝ) * Real.log (2 / Real.pi)
+
 private lemma abs_discr_real_pos : 0 < |(NumberField.discr K : ℝ)| := by
   have hone : (1 : ℝ) ≤ |(NumberField.discr K : ℝ)| := by
     exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero K)
   linarith
+
 private noncomputable def upperSectionConst : ℝ :=
   Real.exp (Real.pi * (Module.finrank ℚ K : ℝ)) *
     (ArakelovDivisor.canonicalDivisor K).thetaCount / Real.sqrt |(NumberField.discr K : ℝ)|
+
 private lemma upperSectionConst_pos : 0 < upperSectionConst K :=
   div_pos (mul_pos (Real.exp_pos _)
     (ArakelovDivisor.thetaCount_pos (ArakelovDivisor.canonicalDivisor K)))
     (Real.sqrt_pos.mpr (abs_discr_real_pos K))
+
 private noncomputable def ringOfIntegersBasisBound : ℝ :=
   1 + ∑ w : InfinitePlace K, ∑ i : Module.Free.ChooseBasisIndex ℤ (𝓞 K),
     w (algebraMap (𝓞 K) K (RingOfIntegers.basis K i))
+
 private lemma one_le_ringOfIntegersBasisBound : 1 ≤ ringOfIntegersBasisBound K := by
   dsimp only [ringOfIntegersBasisBound]
   have hnn : 0 ≤ ∑ w : InfinitePlace K, ∑ i : Module.Free.ChooseBasisIndex ℤ (𝓞 K),
       w (algebraMap (𝓞 K) K (RingOfIntegers.basis K i)) :=
     Finset.sum_nonneg fun w _ ↦ Finset.sum_nonneg fun _ _ ↦ apply_nonneg w _
   linarith
+
 private lemma ringOfIntegersBasisBound_pos : 0 < ringOfIntegersBasisBound K :=
   zero_lt_one.trans_le (one_le_ringOfIntegersBasisBound K)
+
 private noncomputable def lowerSectionConst : ℝ :=
   (ringOfIntegersBasisBound K)⁻¹ ^ Module.finrank ℚ K * Real.exp (-minkowskiThreshold K)
+
 private lemma lowerSectionConst_pos : 0 < lowerSectionConst K :=
   mul_pos (pow_pos (inv_pos.mpr (ringOfIntegersBasisBound_pos K)) _) (Real.exp_pos _)
 end FieldSectionConstants
@@ -537,6 +569,7 @@ theorem exists_pos_mul_exp_degree_le_nfSmallSectionCount :
     ∃ c_lo > 0, ∀ E : ArakelovDivisor K,
       c_lo * Real.exp E.degree ≤ (nfSmallSectionCount E : ℝ) :=
   ⟨lowerSectionConst K, lowerSectionConst_pos K, lowerSectionConst_mul_exp_le_nfSmallSectionCount⟩
+
 /-- **Asymptotic Exponential Lower Bound on Small Sections** along `atTop`. -/
 theorem exists_lower_bound_nfSmallSectionCount_nsmul (D : ArakelovDivisor K) :
     ∃ c_lo > 0, ∀ᶠ m : ℕ in Filter.atTop,
@@ -544,6 +577,7 @@ theorem exists_lower_bound_nfSmallSectionCount_nsmul (D : ArakelovDivisor K) :
   refine ⟨lowerSectionConst K, lowerSectionConst_pos K, Filter.Eventually.of_forall fun m ↦ ?_⟩
   have h := lowerSectionConst_mul_exp_le_nfSmallSectionCount (m • D)
   rwa [map_nsmul, nsmul_eq_mul] at h
+
 /-- **Quantitative Quasi-Superadditivity of Effective $\widehat{h}^0$**. -/
 theorem exists_const_nfEffectiveH0_add_le_of_unit_mem :
     ∃ A_K ≥ 0, ∀ (D E : ArakelovDivisor K) (f₀ g₀ : Kˣ),
@@ -613,37 +647,46 @@ variable {K : Type*} [Field K] [NumberField K]
 
 /-- One-dimensional arithmetic volume $\widehat{\mathrm{vol}}(D) := \max(\widehat{\deg}(D), 0)$. -/
 noncomputable def nfArithVol (D : ArakelovDivisor K) : ℝ := max D.degree 0
+
 /-- Definitional unfolding of `nfArithVol D` as `max D.degree 0`. -/
 @[simp] lemma nfArithVol_def (D : ArakelovDivisor K) : nfArithVol D = max D.degree 0 := rfl
+
 /-- Nonnegativity $\widehat{\mathrm{vol}}(D) \ge 0$ of arithmetic volume. -/
 theorem nfArithVol_nonneg (D : ArakelovDivisor K) : 0 ≤ nfArithVol D := by
   rw [nfArithVol_def]
   exact le_max_right _ _
+
 /-- The zero Arakelov divisor has arithmetic volume `0`. -/
 theorem nfArithVol_zero : nfArithVol (0 : ArakelovDivisor K) = 0 := by simp
+
 /-- Monotonicity of arithmetic volume: $D \le E \implies \widehat{\mathrm{vol}}(D) \le
 \widehat{\mathrm{vol}}(E)$. -/
 theorem nfArithVol_mono {D E : ArakelovDivisor K} (h : D ≤ E) : nfArithVol D ≤ nfArithVol E := by
   rw [nfArithVol_def, nfArithVol_def]
   exact max_le_max_right 0 (ArakelovDivisor.degree_mono h)
+
 /-- Positive homogeneity: $\widehat{\mathrm{vol}}(m D) = m \widehat{\mathrm{vol}}(D)$ for $m \in
 \mathbb{N}$. -/
 theorem nfArithVol_nsmul (D : ArakelovDivisor K) (m : ℕ) :
     nfArithVol (m • D) = (m : ℝ) * nfArithVol D := by
   rw [nfArithVol_def, nfArithVol_def, map_nsmul, nsmul_eq_mul,
     mul_max_of_nonneg D.degree 0 (Nat.cast_nonneg m), mul_zero]
+
 /-- Invariance of arithmetic volume under left addition of a principal Arakelov divisor. -/
 theorem nfArithVol_principalDivisor_add (f : Kˣ) (D : ArakelovDivisor K) :
     nfArithVol (ArakelovDivisor.principalDivisor f + D) = nfArithVol D := by
   rw [nfArithVol_def, nfArithVol_def, map_add, ArakelovDivisor.degree_principalDivisor, zero_add]
+
 /-- Invariance of arithmetic volume under right addition of a principal Arakelov divisor. -/
 theorem nfArithVol_add_principalDivisor (D : ArakelovDivisor K) (f : Kˣ) :
     nfArithVol (D + ArakelovDivisor.principalDivisor f) = nfArithVol D := by
   rw [add_comm, nfArithVol_principalDivisor_add]
+
 /-- Linearly equivalent Arakelov divisors have equal arithmetic volume. -/
 theorem nfArithVol_eq_of_linearlyEquivalent {D E : ArakelovDivisor K}
     (h : D.LinearlyEquivalent E) : nfArithVol D = nfArithVol E := by
   rw [nfArithVol_def, nfArithVol_def, h.degree_eq]
+
 /-- Continuity of arithmetic volume on `ArakelovDivisor K` (1D Moriwaki–Yuan continuity). -/
 theorem continuous_nfArithVol : Continuous (nfArithVol (K := K)) :=
   ArakelovDivisor.continuous_degree.max continuous_const
@@ -657,6 +700,7 @@ noncomputable def nfClassArithVol (x : ArakelovClassGroup K) : ℝ :=
       rw [hf]
       abel
     rw [hE, nfArithVol_principalDivisor_add]
+
 /-- Definitional unfolding of `nfClassArithVol` via `Quotient.liftOn'`. -/
 lemma nfClassArithVol_def (x : ArakelovClassGroup K) :
     nfClassArithVol x = Quotient.liftOn' x nfArithVol (fun D E hDE ↦ by
@@ -666,14 +710,17 @@ lemma nfClassArithVol_def (x : ArakelovClassGroup K) :
         rw [hf]
         abel
       rw [hE, nfArithVol_principalDivisor_add]) := rfl
+
 /-- Evaluation of `nfClassArithVol` on the class of an Arakelov divisor $D$. -/
 lemma nfClassArithVol_mk (D : ArakelovDivisor K) :
     nfClassArithVol (ArakelovClassGroup.mk D) = nfArithVol D := rfl
+
 /-- Explicit degree formula `nfClassArithVol x = max x.degree 0` on `ArakelovClassGroup K`. -/
 @[simp] theorem nfClassArithVol_apply (x : ArakelovClassGroup K) :
     nfClassArithVol x = max x.degree 0 :=
   ArakelovClassGroup.induction_on x fun D ↦ by
     rw [nfClassArithVol_mk, nfArithVol_def, ArakelovClassGroup.degree_mk]
+
 /-- Continuity of the descended arithmetic volume on $\widehat{\mathrm{Pic}}(\mathcal{O}_K)$. -/
 theorem continuous_nfClassArithVol : Continuous (nfClassArithVol (K := K)) :=
   ArakelovClassGroup.isOpenQuotientMap_mk.isQuotientMap.continuous_iff.mpr continuous_nfArithVol
@@ -691,28 +738,33 @@ theorem tendsto_nfEffectiveH0_div (D : ArakelovDivisor K) :
     exact tendsto_nfEffectiveH0_div_of_degree_eq_zero hzero
   · rw [max_eq_left hpos.le]
     exact tendsto_nfEffectiveH0_div_of_degree_pos hpos
+
 /-- Convergence of $\widehat{h}^0_{\mathrm{eff}}(m D) / m$ to `nfArithVol D`. -/
 theorem tendsto_nfEffectiveH0_div_nfArithVol (D : ArakelovDivisor K) :
     Filter.Tendsto (fun m : ℕ ↦ nfEffectiveH0 (m • D) / (m : ℝ))
       Filter.atTop (nhds (nfArithVol D)) := by
   rw [nfArithVol_def]
   exact tendsto_nfEffectiveH0_div D
+
 /-- Identification of `nfArithVol D` with $\limsup_{m \to \infty}
 \widehat{h}^0_{\mathrm{eff}}(m D) / m$. -/
 theorem nfArithVol_eq_limsup (D : ArakelovDivisor K) :
     nfArithVol D = Filter.limsup (fun m : ℕ ↦ nfEffectiveH0 (m • D) / (m : ℝ)) Filter.atTop :=
   (tendsto_nfEffectiveH0_div_nfArithVol D).limsup_eq.symm
+
 /-- **One-Dimensional Arithmetic Hilbert–Samuel Formula**: if $D$ is nef, then
 $\widehat{\mathrm{vol}}(D) = \widehat{\deg}(D)$. -/
 theorem nfArithVol_eq_degree_of_isNef {D : ArakelovDivisor K} (hD : IsNefArakelovDivisor D) :
     nfArithVol D = D.degree := by
   rw [nfArithVol_def]
   exact max_eq_left ((isNefArakelovDivisor_iff D).mp hD)
+
 /-- Equivalence characterization: $\widehat{\mathrm{vol}}(D) = \widehat{\deg}(D)$ iff $D$ is nef. -/
 theorem nfArithVol_eq_degree_iff_isNef (D : ArakelovDivisor K) :
     nfArithVol D = D.degree ↔ IsNefArakelovDivisor D := by
   rw [nfArithVol_def, isNefArakelovDivisor_iff]
   exact max_eq_left_iff
+
 /-- Limit form of 1D arithmetic Hilbert–Samuel for nef Arakelov divisors. -/
 theorem tendsto_nfEffectiveH0_div_of_isNef {D : ArakelovDivisor K}
     (hD : IsNefArakelovDivisor D) :
@@ -732,6 +784,7 @@ variable {K : Type*} [Field K] [NumberField K]
 theorem nfArithVol_pos_iff (D : ArakelovDivisor K) : 0 < nfArithVol D ↔ 0 < D.degree := by
   rw [nfArithVol_def]
   exact ⟨fun h ↦ (lt_max_iff.mp h).resolve_right (lt_irrefl 0), fun h ↦ lt_max_of_lt_left h⟩
+
 /-- **Intrinsic Section-Growth Bigness Criterion**: $\widehat{\mathrm{vol}}(D) > 0$ iff
 $N^0_{\mathrm{Ar}}(m D)$ grows exponentially in $m$. -/
 theorem nfArithVol_pos_iff_exists_exp_growth (D : ArakelovDivisor K) :
@@ -756,12 +809,14 @@ theorem nfArithVol_pos_iff_exists_exp_growth (D : ArakelovDivisor K) :
       rwa [add_div, mul_div_cancel_left₀ α hm_pos.ne'] at hdiv
     exact lt_of_lt_of_le hα_pos (le_of_tendsto_of_tendsto hlow_lim
       (tendsto_nfEffectiveH0_div_nfArithVol D) hev_log)
+
 /-- **Yuan's $d = 0$ Arithmetic Siu Inequality** (divisor form):
 $\widehat{\mathrm{vol}}(L - M) \ge \widehat{\deg}(L) - \widehat{\deg}(M)$. -/
 theorem arithmetic_siu_inequality (L M : ArakelovDivisor K) :
     L.degree - M.degree ≤ nfArithVol (L - M) := by
   rw [nfArithVol_def, map_sub]
   exact le_max_left _ _
+
 /-- **Yuan's $d = 0$ Arithmetic Siu Inequality** (nef-volume form): if $L$ is nef, then
 $\widehat{\mathrm{vol}}(L - M) \ge \widehat{\mathrm{vol}}(L) - \widehat{\deg}(M)$. -/
 theorem arithmetic_siu_inequality_of_isNef {L : ArakelovDivisor K}
@@ -769,6 +824,7 @@ theorem arithmetic_siu_inequality_of_isNef {L : ArakelovDivisor K}
     nfArithVol L - M.degree ≤ nfArithVol (L - M) := by
   rw [nfArithVol_eq_degree_of_isNef hL]
   exact arithmetic_siu_inequality L M
+
 /-- **Yuan's $d = 0$ Arithmetic Siu Inequality for Nef Pairs**: if $L$ and $M$ are nef, then
 $\widehat{\mathrm{vol}}(L) - \widehat{\mathrm{vol}}(M) \le \widehat{\mathrm{vol}}(L - M)$. -/
 theorem nfArithVol_sub_of_isNef {L M : ArakelovDivisor K}
@@ -776,6 +832,7 @@ theorem nfArithVol_sub_of_isNef {L M : ArakelovDivisor K}
     nfArithVol L - nfArithVol M ≤ nfArithVol (L - M) := by
   rw [nfArithVol_eq_degree_of_isNef hL, nfArithVol_eq_degree_of_isNef hM]
   exact arithmetic_siu_inequality L M
+
 /-- Strict positivity of $\widehat{\mathrm{vol}}(L - M)$ when $\widehat{\deg}(L) >
 \widehat{\deg}(M)$. -/
 theorem nfArithVol_sub_pos_of_degree_lt {L M : ArakelovDivisor K} (h : M.degree < L.degree) :
@@ -792,11 +849,13 @@ theorem exists_exp_globalSections_sub_of_degree_lt {L M : ArakelovDivisor K}
   refine ⟨c, hc_pos, L.degree - M.degree, le_rfl, sub_pos.mpr h, ?_⟩
   filter_upwards [h_lo] with m hm
   rwa [map_sub] at hm
+
 /-- **Yuan's $d = 0$ Arithmetic Siu Inequality on $\widehat{\mathrm{Pic}}(\mathcal{O}_K)$**. -/
 theorem class_arithmetic_siu_inequality (x y : ArakelovClassGroup K) :
     x.degree - y.degree ≤ nfClassArithVol (x - y) := by
   rw [nfClassArithVol_apply, map_sub]
   exact le_max_left _ _
+
 /-- Strict bigness of $x - y \in \widehat{\mathrm{Pic}}(\mathcal{O}_K)$ when
 $\widehat{\deg}(x) > \widehat{\deg}(y)$. -/
 theorem nfClassArithVol_sub_pos_of_degree_lt {x y : ArakelovClassGroup K}
@@ -812,19 +871,23 @@ theorem degree_ofInfinite_rat (c : ℝ) :
     (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ c).degree = c := by
   rw [ArakelovDivisor.degree_ofInfinite, ← Finset.sum_mul, ← Nat.cast_sum,
     InfinitePlace.sum_mult_eq, Module.finrank_self, Nat.cast_one, one_mul]
+
 /-- Concrete nef producer 1 over $\mathbb{Q}$: $0$ on $\overline{\mathrm{Spec}(\mathbb{Z})}$. -/
 theorem isNefArakelovDivisor_zero_rat : IsNefArakelovDivisor (0 : ArakelovDivisor ℚ) :=
   isNefArakelovDivisor_zero ℚ
+
 /-- Concrete nef producer 2 over $\mathbb{Q}$: $D_1 = (0, w_\infty \mapsto 1)$ is nef. -/
 theorem isNefArakelovDivisor_ofInfinite_one_rat :
     IsNefArakelovDivisor (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (1 : ℝ)) := by
   rw [isNefArakelovDivisor_iff, degree_ofInfinite_rat]
   norm_num
+
 /-- Parameterized concrete nef family over $\mathbb{Q}$: $D_c$ is nef for every $c \ge 0$. -/
 theorem isNefArakelovDivisor_ofInfinite_rat {c : ℝ} (hc : 0 ≤ c) :
     IsNefArakelovDivisor (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ c) := by
   rw [isNefArakelovDivisor_iff, degree_ofInfinite_rat]
   exact hc
+
 /-- Concrete non-nef witness over $\mathbb{Q}$: $D_{-1} = (0, w_\infty \mapsto -1)$ is not nef. -/
 theorem not_isNefArakelovDivisor_ofInfinite_neg_one_rat :
     ¬ IsNefArakelovDivisor (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (-1 : ℝ)) := by
@@ -909,17 +972,20 @@ theorem nfSmallSectionCount_zero_rat : nfSmallSectionCount (0 : ArakelovDivisor 
       0 • ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (0 : ℝ) := (zero_smul _ _).symm
   rw [h0, nfSmallSectionCount_nsmul_ofInfinite_rat]
   norm_num
+
 /-- Arithmetic volume of $D_{-1}$ over $\mathbb{Q}$ vanishes. -/
 theorem nfArithVol_ofInfinite_neg_one_rat :
     nfArithVol (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (-1 : ℝ)) = 0 := by
   rw [nfArithVol_def, degree_ofInfinite_rat]
   norm_num
+
 /-- **Sharpness of Nefness in 1D Arithmetic Hilbert–Samuel** (explicit witness $D_{-1}$). -/
 theorem nfArithVol_ne_degree_ofInfinite_neg_one_rat :
     nfArithVol (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (-1 : ℝ)) ≠
       (ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (-1 : ℝ)).degree := by
   rw [nfArithVol_ofInfinite_neg_one_rat, degree_ofInfinite_rat]
   norm_num
+
 /-- **Sharpness Counterexample for Arithmetic Hilbert–Samuel**: non-nef divisor on
 $\overline{\mathrm{Spec}(\mathbb{Z})}$ with $\widehat{\deg}(D) = -1$ and
 $\widehat{\mathrm{vol}}(D) = 0 \ne \widehat{\deg}(D)$. -/
@@ -929,6 +995,7 @@ theorem exists_not_isNef_nfArithVol_ne_degree_rat :
   ⟨ArakelovDivisor.ofInfinite fun _ : InfinitePlace ℚ ↦ (-1 : ℝ),
     not_isNefArakelovDivisor_ofInfinite_neg_one_rat, degree_ofInfinite_rat (-1),
     nfArithVol_ofInfinite_neg_one_rat, nfArithVol_ne_degree_ofInfinite_neg_one_rat⟩
+
 /-- **Sharpness Counterexample for Nefness in Yuan's Arithmetic Siu Inequality** over
 $\mathbb{Q}$. -/
 theorem exists_not_isNef_siu_strict_failure_rat :

@@ -67,26 +67,35 @@ variable {n : ℕ}
 
 /-- Relational left-to-right multiplication `(α * β).toPEquiv = α.toPEquiv.trans β.toPEquiv`. -/
 instance instMul : Mul (SymmetricInverseMonoid n) := ⟨fun α β ↦ ⟨α.toPEquiv.trans β.toPEquiv⟩⟩
+
 @[simp, grind =] lemma toPEquiv_mul (α β : SymmetricInverseMonoid n) :
     (α * β).toPEquiv = α.toPEquiv.trans β.toPEquiv := rfl
+
 @[grind =] theorem mem_toPEquiv_mul_iff {α β : SymmetricInverseMonoid n} {x z : Fin n} :
     z ∈ (α * β).toPEquiv x ↔ ∃ y : Fin n, y ∈ α.toPEquiv x ∧ z ∈ β.toPEquiv y :=
   PEquiv.mem_trans α.toPEquiv β.toPEquiv x z
+
 /-- Identity partial bijection `PEquiv.refl (Fin n)` on `Fin n`. -/
 instance instOne : One (SymmetricInverseMonoid n) := ⟨⟨PEquiv.refl (Fin n)⟩⟩
+
 @[simp, grind =] lemma toPEquiv_one : (1 : SymmetricInverseMonoid n).toPEquiv = .refl (Fin n) := rfl
+
 /-- Inverse partial bijection `(star α).toPEquiv = α.toPEquiv.symm`. -/
 instance instStar : Star (SymmetricInverseMonoid n) := ⟨fun α ↦ ⟨α.toPEquiv.symm⟩⟩
+
 @[simp, grind =] lemma toPEquiv_star (α : SymmetricInverseMonoid n) :
     (star α).toPEquiv = α.toPEquiv.symm := rfl
+
 /-- Monoid structure on `SymmetricInverseMonoid n` under left-to-right composition. -/
 instance instMonoid : Monoid (SymmetricInverseMonoid n) where
   mul_assoc _ _ _ := SymmetricInverseMonoid.ext (PEquiv.trans_assoc _ _ _)
   one_mul _ := SymmetricInverseMonoid.ext (PEquiv.refl_trans _)
   mul_one _ := SymmetricInverseMonoid.ext (PEquiv.trans_refl _)
+
 /-- Involutivity of partial bijection inversion on `SymmetricInverseMonoid n`. -/
 instance instInvolutiveStar : InvolutiveStar (SymmetricInverseMonoid n) :=
   ⟨fun _ ↦ SymmetricInverseMonoid.ext (PEquiv.symm_symm _)⟩
+
 /-- Contravariance of partial bijection inversion over left-to-right multiplication. -/
 instance instStarMul : StarMul (SymmetricInverseMonoid n) :=
   ⟨fun _ _ ↦ SymmetricInverseMonoid.ext (PEquiv.symm_trans_rev _ _)⟩
@@ -95,10 +104,12 @@ instance instStarMul : StarMul (SymmetricInverseMonoid n) :=
 lemma ext_mem_iff {α β : SymmetricInverseMonoid n}
     (h : ∀ x y : Fin n, y ∈ α.toPEquiv x ↔ y ∈ β.toPEquiv x) : α = β :=
   SymmetricInverseMonoid.ext (PEquiv.ext fun x ↦ Option.ext fun y ↦ h x y)
+
 /-- Decidable equality on `SymmetricInverseMonoid n` via pointwise evaluation on `Fin n`. -/
 instance instDecidableEq : DecidableEq (SymmetricInverseMonoid n) := fun α β ↦
   decidable_of_iff (∀ x : Fin n, α.toPEquiv x = β.toPEquiv x)
     ⟨fun h ↦ SymmetricInverseMonoid.ext (PEquiv.ext h), fun h x ↦ congrArg (·.toPEquiv x) h⟩
+
 /-- Finite type structure on `SymmetricInverseMonoid n`. -/
 instance instFintype : Fintype (SymmetricInverseMonoid n) :=
   Fintype.ofEquiv {p : (Fin n → Option (Fin n)) × (Fin n → Option (Fin n)) //
@@ -110,6 +121,7 @@ private lemma idempotent_mul_sub {e g : SymmetricInverseMonoid n}
     (he : ∀ x y, y ∈ e.toPEquiv x → y = x) (hg : ∀ x y, y ∈ g.toPEquiv x → y = x) {x y : Fin n} :
     (∃ z, z ∈ e.toPEquiv x ∧ y ∈ g.toPEquiv z) → ∃ z, z ∈ g.toPEquiv x ∧ y ∈ e.toPEquiv z := by
   rintro ⟨z, hze, hzg⟩; obtain rfl := he x z hze; obtain rfl := hg _ y hzg; exact ⟨_, hzg, hze⟩
+
 private lemma eq_of_idempotent {e : SymmetricInverseMonoid n}
     (he : e ∈ InverseSemigroup.idempotents (SymmetricInverseMonoid n)) {x y : Fin n}
     (hy : y ∈ e.toPEquiv x) : y = x := by
@@ -129,14 +141,18 @@ instance instInverseSemigroup : InverseSemigroup (SymmetricInverseMonoid n) wher
 
 /-- Domain $\mathrm{dom}(\alpha) = \{x \in \mathrm{Fin}\,n \mid \alpha(x) \text{ is defined}\}$. -/
 @[expose] def dom (α : SymmetricInverseMonoid n) : Set (Fin n) := {x | (α.toPEquiv x).isSome}
+
 lemma dom_def (α : SymmetricInverseMonoid n) : α.dom = {x | (α.toPEquiv x).isSome} := rfl
+
 @[grind =] theorem mem_dom_iff {α : SymmetricInverseMonoid n} {x : Fin n} :
     x ∈ α.dom ↔ ∃ y : Fin n, y ∈ α.toPEquiv x := by
   rw [dom_def, Set.mem_ofPred_eq, Option.isSome_iff_exists]; rfl
 
 /-- Range of a partial bijection $\alpha \in \mathcal{I}_n$. -/
 @[expose] def ran (α : SymmetricInverseMonoid n) : Set (Fin n) := {y | (α.toPEquiv.symm y).isSome}
+
 lemma ran_def (α : SymmetricInverseMonoid n) : α.ran = {y | (α.toPEquiv.symm y).isSome} := rfl
+
 @[grind =] theorem mem_ran_iff {α : SymmetricInverseMonoid n} {y : Fin n} :
     y ∈ α.ran ↔ ∃ x : Fin n, y ∈ α.toPEquiv x := by
   rw [ran_def, Set.mem_ofPred_eq, Option.isSome_iff_exists]
@@ -144,16 +160,21 @@ lemma ran_def (α : SymmetricInverseMonoid n) : α.ran = {y | (α.toPEquiv.symm 
 
 @[simp, grind =] theorem dom_one : (1 : SymmetricInverseMonoid n).dom = Set.univ :=
   Set.eq_univ_of_forall fun x ↦ mem_dom_iff.mpr ⟨x, rfl⟩
+
 @[simp, grind =] theorem ran_one : (1 : SymmetricInverseMonoid n).ran = Set.univ :=
   Set.eq_univ_of_forall fun y ↦ mem_ran_iff.mpr ⟨y, rfl⟩
+
 @[simp, grind =] theorem dom_star (α : SymmetricInverseMonoid n) : (star α).dom = α.ran :=
   Set.ext fun _ ↦ by simp only [mem_dom_iff, mem_ran_iff, toPEquiv_star, PEquiv.mem_iff_mem]
+
 @[simp, grind =] theorem ran_star (α : SymmetricInverseMonoid n) : (star α).ran = α.dom := by
   rw [← dom_star, star_star]
+
 /-- The domain of a product is contained in the domain of the left factor. -/
 theorem dom_mul_subset (α β : SymmetricInverseMonoid n) : (α * β).dom ⊆ α.dom := fun _ hx ↦
   let ⟨_, hz⟩ := mem_dom_iff.mp hx; let ⟨y, hy, _⟩ := mem_toPEquiv_mul_iff.mp hz
   mem_dom_iff.mpr ⟨y, hy⟩
+
 /-- The range of a product is contained in the range of the right factor. -/
 theorem ran_mul_subset (α β : SymmetricInverseMonoid n) : (α * β).ran ⊆ β.ran := fun _ hz ↦
   let ⟨_, hx⟩ := mem_ran_iff.mp hz; let ⟨y, _, hyz⟩ := mem_toPEquiv_mul_iff.mp hx
@@ -162,78 +183,105 @@ theorem ran_mul_subset (α β : SymmetricInverseMonoid n) : (α * β).ran ⊆ β
 /-- Partial identity $\mathrm{id}_A$ supported on $A \subseteq \mathrm{Fin}\,n$. -/
 @[expose] noncomputable def partialId (A : Set (Fin n)) : SymmetricInverseMonoid n :=
   ⟨@PEquiv.ofSet (Fin n) A (Classical.decPred _)⟩
+
 lemma partialId_def (A : Set (Fin n)) :
     partialId A = ⟨@PEquiv.ofSet (Fin n) A (Classical.decPred _)⟩ := rfl
+
 @[grind =] theorem mem_toPEquiv_partialId_iff {A : Set (Fin n)} {x y : Fin n} :
     y ∈ (partialId A).toPEquiv x ↔ x ∈ A ∧ x = y := by
   rw [partialId_def, @PEquiv.mem_ofSet_iff (Fin n) A (Classical.decPred _)]
   exact ⟨fun ⟨hxy, hyA⟩ ↦ ⟨hxy ▸ hyA, hxy.symm⟩, fun ⟨hxA, hxy⟩ ↦ ⟨hxy.symm, hxy ▸ hxA⟩⟩
+
 @[simp, grind =] theorem dom_partialId (A : Set (Fin n)) : (partialId A).dom = A :=
   Set.ext fun _ ↦ by simp only [mem_dom_iff, mem_toPEquiv_partialId_iff, exists_eq_right']
+
 @[simp, grind =] theorem ran_partialId (A : Set (Fin n)) : (partialId A).ran = A :=
   Set.ext fun _ ↦ by simp only [mem_ran_iff, mem_toPEquiv_partialId_iff, exists_eq_right]
+
 @[simp, grind =] theorem partialId_univ : partialId (Set.univ : Set (Fin n)) = 1 :=
   ext_mem_iff fun _ _ ↦ by rw [mem_toPEquiv_partialId_iff]; simp [Option.mem_def]
+
 @[simp, grind =] theorem partialId_mul_partialId (A B : Set (Fin n)) :
     partialId A * partialId B = partialId (A ∩ B) := ext_mem_iff fun _ _ ↦ by
   simp only [mem_toPEquiv_mul_iff, mem_toPEquiv_partialId_iff, Set.mem_inter_iff]
   exact ⟨fun ⟨_, ⟨hxA, hxz⟩, hzB, hzy⟩ ↦ ⟨⟨hxA, hxz ▸ hzB⟩, hxz.trans hzy⟩,
     fun ⟨⟨hxA, hxB⟩, hxy⟩ ↦ ⟨_, ⟨hxA, rfl⟩, hxB, hxy⟩⟩
+
 @[simp, grind =] theorem star_partialId (A : Set (Fin n)) : star (partialId A) = partialId A :=
   ext_mem_iff fun _ _ ↦ by
     simp only [toPEquiv_star, PEquiv.mem_iff_mem, mem_toPEquiv_partialId_iff]
     exact ⟨fun ⟨hyA, hyx⟩ ↦ ⟨hyx ▸ hyA, hyx.symm⟩, fun ⟨hxA, hxy⟩ ↦ ⟨hxy ▸ hxA, hxy.symm⟩⟩
+
 @[simp, grind =] theorem mul_star_self_eq_partialId_dom (α : SymmetricInverseMonoid n) :
     α * star α = partialId α.dom := ext_mem_iff fun _ _ ↦ by
   simp only [mem_toPEquiv_mul_iff, toPEquiv_star, PEquiv.mem_iff_mem,
     mem_toPEquiv_partialId_iff, mem_dom_iff]
   exact ⟨fun ⟨z, hzx, hzy⟩ ↦ ⟨⟨z, hzx⟩, α.toPEquiv.inj hzx hzy⟩,
     fun ⟨⟨z, hzx⟩, hxy⟩ ↦ ⟨z, hzx, hxy ▸ hzx⟩⟩
+
 @[simp, grind =] theorem star_mul_self_eq_partialId_ran (α : SymmetricInverseMonoid n) :
     star α * α = partialId α.ran := by
   simpa only [star_star, dom_star] using mul_star_self_eq_partialId_dom (star α)
 
 /-- Canonical embedding of permutations into $\mathcal{I}_n$ (reversing multiplication order). -/
 @[expose] def ofPerm (σ : Equiv.Perm (Fin n)) : SymmetricInverseMonoid n := ⟨σ.toPEquiv⟩
+
 lemma ofPerm_def (σ : Equiv.Perm (Fin n)) : ofPerm σ = ⟨σ.toPEquiv⟩ := rfl
+
 @[simp, grind =] lemma toPEquiv_ofPerm (σ : Equiv.Perm (Fin n)) :
     (ofPerm σ).toPEquiv = σ.toPEquiv := rfl
+
 @[grind =] theorem mem_toPEquiv_ofPerm_iff {σ : Equiv.Perm (Fin n)} {x y : Fin n} :
     y ∈ (ofPerm σ).toPEquiv x ↔ y = σ x := by simp [Option.mem_def, eq_comm]
+
 @[simp, grind =] theorem ofPerm_one : ofPerm (1 : Equiv.Perm (Fin n)) = 1 := rfl
+
 /-- Contravariance of `ofPerm` with respect to left-to-right composition in $\mathcal{I}_n$. -/
 theorem ofPerm_mul (σ τ : Equiv.Perm (Fin n)) : ofPerm (σ * τ) = ofPerm τ * ofPerm σ := rfl
+
 @[simp, grind =] theorem ofPerm_inv (σ : Equiv.Perm (Fin n)) : ofPerm σ⁻¹ = star (ofPerm σ) := rfl
+
 /-- Injectivity of the permutation embedding `ofPerm` into $\mathcal{I}_n$. -/
 theorem ofPerm_injective : Function.Injective (@ofPerm n) := fun σ τ h ↦ Equiv.ext fun x ↦
   (mem_toPEquiv_ofPerm_iff (σ := τ)).mp (h ▸ (mem_toPEquiv_ofPerm_iff (σ := σ) (x := x)).mpr rfl)
+
 @[simp, grind =] theorem dom_ofPerm (σ : Equiv.Perm (Fin n)) : (ofPerm σ).dom = Set.univ :=
   Set.eq_univ_of_forall fun x ↦ mem_dom_iff.mpr ⟨σ x, rfl⟩
 
 /-- The adjacent transposition generator $s_i = (i, i + 1) \in \mathcal{I}_n$. -/
 @[expose] def sGen (i : Fin (n - 1)) : SymmetricInverseMonoid n := ofPerm (transposition i)
+
 lemma sGen_def (i : Fin (n - 1)) : sGen i = ofPerm (transposition i) := rfl
+
 @[simp, grind =] lemma toPEquiv_sGen_apply (i : Fin (n - 1)) (x : Fin n) :
     (sGen i).toPEquiv x = some (transposition i x) := rfl
+
 @[grind =] theorem mem_toPEquiv_sGen_iff {i : Fin (n - 1)} {x y : Fin n} :
     y ∈ (sGen i).toPEquiv x ↔ y = transposition i x := mem_toPEquiv_ofPerm_iff
+
 @[simp, grind =] theorem sGen_mul_sGen (i : Fin (n - 1)) : sGen i * sGen i = 1 := by
   rw [sGen_def, ← ofPerm_mul, transposition_mul_self, ofPerm_one]
 
 /-- The co-singleton partial identity $e_i = \mathrm{id}_{\{i\}^c} \in \mathcal{I}_n$. -/
 @[expose] def eGen (i : Fin n) : SymmetricInverseMonoid n :=
   ⟨@PEquiv.ofSet (Fin n) ({i}ᶜ) (fun x ↦ inferInstanceAs (Decidable (x ≠ i)))⟩
+
 lemma eGen_eq_partialId (i : Fin n) : eGen i = partialId ({i}ᶜ) := ext_mem_iff fun _ _ ↦ by
   simp [eGen, partialId_def]
+
 @[grind =] theorem mem_toPEquiv_eGen_iff {i x y : Fin n} :
     y ∈ (eGen i).toPEquiv x ↔ x ≠ i ∧ x = y := by
   rw [eGen_eq_partialId, mem_toPEquiv_partialId_iff]; rfl
+
 @[simp, grind =] theorem dom_eGen (i : Fin n) : (eGen i).dom = {i}ᶜ := by
   rw [eGen_eq_partialId, dom_partialId]
+
 @[simp, grind =] theorem ran_eGen (i : Fin n) : (eGen i).ran = {i}ᶜ := by
   rw [eGen_eq_partialId, ran_partialId]
+
 @[simp, grind =] theorem eGen_mul_eGen (i : Fin n) : eGen i * eGen i = eGen i := by
   rw [eGen_eq_partialId, partialId_mul_partialId, Set.inter_self]
+
 /-- Co-singleton partial identities commute in $\mathcal{I}_n$. -/
 theorem eGen_comm (i j : Fin n) : eGen i * eGen j = eGen j * eGen i := by
   rw [eGen_eq_partialId, eGen_eq_partialId, partialId_mul_partialId, Set.inter_comm,
@@ -268,14 +316,17 @@ theorem isUnit_iff_exists_ofPerm {α : SymmetricInverseMonoid n} :
     IsUnit α ↔ ∃ σ : Equiv.Perm (Fin n), α = ofPerm σ :=
   ⟨fun hu ↦ permOfDomUniv (isUnit_iff_dom_eq_univ.mp hu),
     fun ⟨σ, hσ⟩ ↦ isUnit_iff_dom_eq_univ.mpr (hσ ▸ dom_ofPerm σ)⟩
+
 /-- At $n = 0$, $\mathcal{I}_0$ has a unique element (the empty partial bijection). -/
 instance instUniqueZero : Unique (SymmetricInverseMonoid 0) :=
   ⟨⟨1⟩, fun _ ↦ ext_mem_iff fun x _ ↦ x.elim0⟩
+
 /-- For $n \ge 1$, $\mathcal{I}_n$ is nontrivial ($1 \ne e_0$). -/
 theorem nontrivial_of_one_le (hn : 1 ≤ n) : Nontrivial (SymmetricInverseMonoid n) := by
   refine ⟨⟨1, eGen ⟨0, hn⟩, fun h ↦ ?_⟩⟩
   have hd := congrArg dom h; rw [dom_one, dom_eGen] at hd
   exact (hd ▸ Set.mem_univ _ : (⟨0, hn⟩ : Fin n) ∈ ({(⟨0, hn⟩ : Fin n)}ᶜ : Set (Fin n))) rfl
+
 /-- Typeclass nontriviality of $\mathcal{I}_n$ for nonzero $n$. -/
 instance instNontrivial [NeZero n] : Nontrivial (SymmetricInverseMonoid n) :=
   nontrivial_of_one_le (Nat.pos_of_ne_zero (NeZero.ne n))
@@ -288,13 +339,17 @@ end SymmetricInverseMonoid
 /-- Generating alphabet $X_{\mathcal{I}_n} = \{s_0, \dots, s_{n-2}\} \sqcup \{e_0, \dots, e_{n-1}\}$
 for the Gilbert–East presentation of $\mathcal{I}_n$. -/
 abbrev SymmInvGen (n : ℕ) : Type := Fin (n - 1) ⊕ Fin n
+
 /-- Evaluation of generators `SymmInvGen n` in `SymmetricInverseMonoid n`. -/
 @[expose] def symmInvEval (n : ℕ) : SymmInvGen n → SymmetricInverseMonoid n :=
   Sum.elim SymmetricInverseMonoid.sGen SymmetricInverseMonoid.eGen
+
 lemma symmInvEval_def (n : ℕ) :
     symmInvEval n = Sum.elim SymmetricInverseMonoid.sGen SymmetricInverseMonoid.eGen := rfl
+
 @[simp, grind =] lemma symmInvEval_inl (n : ℕ) (i : Fin (n - 1)) :
     symmInvEval n (Sum.inl i) = SymmetricInverseMonoid.sGen i := rfl
+
 @[simp, grind =] lemma symmInvEval_inr (n : ℕ) (i : Fin n) :
     symmInvEval n (Sum.inr i) = SymmetricInverseMonoid.eGen i := rfl
 
@@ -315,9 +370,11 @@ inductive SymmInvRel (n : ℕ) : FreeMonoid (SymmInvGen n) → FreeMonoid (SymmI
   | in8 (i : Fin (n - 1)) :
       SymmInvRel n (.of (.inr (strand i)) * .of (.inr (strandSucc i)) * .of (.inl i))
         (.of (.inr (strand i)) * .of (.inr (strandSucc i)))
+
 /-- Defining relation predicate `symmInvRels n` on `FreeMonoid (SymmInvGen n)`. -/
 @[expose] def symmInvRels (n : ℕ) :
     FreeMonoid (SymmInvGen n) → FreeMonoid (SymmInvGen n) → Prop := SymmInvRel n
+
 lemma symmInvRels_def (n : ℕ) : symmInvRels n = SymmInvRel n := rfl
 
 namespace SymmetricInverseMonoid
@@ -344,6 +401,7 @@ private lemma coxeterLiftable {n : ℕ} {M : Type*} [Monoid M] (f : Fin (n - 1) 
         refine congrArg MulOpposite.op ?_
         rw [pow_two, mul_assoc (f j) (f i), ← mul_assoc (f i) (f j), h2 hfar]
         simp only [← mul_assoc, h1, one_mul]
+
 private lemma symmInvRels_sound (n : ℕ) (a b : FreeMonoid (SymmInvGen n)) (h : symmInvRels n a b) :
     FreeMonoid.lift (symmInvEval n) a = FreeMonoid.lift (symmInvEval n) b := by
   have hse {i : Fin (n - 1)} {j k : Fin n} (hjk : transposition i k = j) :
@@ -379,46 +437,62 @@ private noncomputable def evalHom (n : ℕ) :
   PresentedMonoid.lift (symmInvEval n) (symmInvRels_sound n)
 
 private def sBar {n : ℕ} (i : Fin (n - 1)) : PresentedMonoid (symmInvRels n) := .of _ (Sum.inl i)
+
 private def eBar {n : ℕ} (i : Fin n) : PresentedMonoid (symmInvRels n) := .of _ (Sum.inr i)
+
 private lemma sBar_mul_sBar {n : ℕ} (i : Fin (n - 1)) : sBar i * sBar i = 1 :=
   PresentedMonoid.mk_eq_mk_of_rel (.in1 i)
+
 private lemma sBar_comm {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) :
     sBar i * sBar j = sBar j * sBar i := PresentedMonoid.mk_eq_mk_of_rel (.in2 h)
+
 private lemma sBar_braid {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     sBar i * sBar j * sBar i = sBar j * sBar i * sBar j := PresentedMonoid.mk_eq_mk_of_rel (.in3 h)
+
 private lemma eBar_mul_eBar {n : ℕ} (i : Fin n) : eBar i * eBar i = eBar i :=
   PresentedMonoid.mk_eq_mk_of_rel (.in4 i)
+
 private lemma eBar_comm {n : ℕ} (i j : Fin n) : eBar i * eBar j = eBar j * eBar i :=
   PresentedMonoid.mk_eq_mk_of_rel (.in5 i j)
+
 private lemma sBar_mul_eBar_of_ne {n : ℕ} {i : Fin (n - 1)} {j : Fin n}
     (h1 : j ≠ strand i) (h2 : j ≠ strandSucc i) : sBar i * eBar j = eBar j * sBar i :=
   PresentedMonoid.mk_eq_mk_of_rel (.in6 h1 h2)
+
 private lemma sBar_mul_eBar_strand {n : ℕ} (i : Fin (n - 1)) :
     sBar i * eBar (strand i) = eBar (strandSucc i) * sBar i :=
   PresentedMonoid.mk_eq_mk_of_rel (.in7 i)
+
 private lemma sBar_mul_eBar_strandSucc {n : ℕ} (i : Fin (n - 1)) :
     sBar i * eBar (strandSucc i) = eBar (strand i) * sBar i := by
   rw [← mul_one (sBar i * eBar (strandSucc i)), ← sBar_mul_sBar i, ← mul_assoc (sBar i * eBar _),
     mul_assoc (sBar i) (eBar _) (sBar i), ← sBar_mul_eBar_strand, ← mul_assoc (sBar i),
     sBar_mul_sBar, one_mul]
+
 private lemma eBar_strand_mul_eBar_strandSucc_mul_sBar {n : ℕ} (i : Fin (n - 1)) :
     eBar (strand i) * eBar (strandSucc i) * sBar i = eBar (strand i) * eBar (strandSucc i) :=
   PresentedMonoid.mk_eq_mk_of_rel (.in8 i)
+
 private lemma sBar_mul_eBar {n : ℕ} (i : Fin (n - 1)) (j : Fin n) :
     sBar i * eBar j = eBar (transposition i j) * sBar i := by
   by_cases h1 : j = strand i; · subst h1; rw [transposition_apply_strand, sBar_mul_eBar_strand]
   by_cases h2 : j = strandSucc i
   · subst h2; rw [transposition_apply_strandSucc, sBar_mul_eBar_strandSucc]
   · rw [transposition_eq_swap, Equiv.swap_apply_of_ne_of_ne h1 h2, sBar_mul_eBar_of_ne h1 h2]
+
 private noncomputable def permLift {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     PresentedMonoid (symmInvRels n) :=
   MulOpposite.unop ((permCoxeterSystem n).lift ⟨fun i ↦ MulOpposite.op (sBar i),
     coxeterLiftable sBar sBar_mul_sBar sBar_comm sBar_braid⟩ σ)
+
 private lemma permLift_one {n : ℕ} : permLift (1 : Equiv.Perm (Fin n)) = 1 := by simp [permLift]
+
 private lemma permLift_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     permLift (σ * τ) = permLift τ * permLift σ := by simp [permLift]
+
 private lemma permLift_transposition {n : ℕ} (i : Fin (n - 1)) :
     permLift (transposition i) = sBar i := by simp [permLift, ← permCoxeterSystem_simple]
+
 private lemma evalHom_permLift {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     evalHom n (permLift σ) = ofPerm σ := by
   obtain ⟨ω, rfl⟩ := (permCoxeterSystem n).wordProd_surjective σ
@@ -427,6 +501,7 @@ private lemma evalHom_permLift {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   | cons i ω ih =>
     rw [List.map_cons, List.prod_cons, permLift_mul, map_mul, permLift_transposition, ih,
       ofPerm_mul]; rfl
+
 private lemma permLift_mul_eBar {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) :
     permLift σ * eBar j = eBar (σ⁻¹ j) * permLift σ := by
   obtain ⟨ω, rfl⟩ := (permCoxeterSystem n).wordProd_surjective σ
@@ -437,15 +512,19 @@ private lemma permLift_mul_eBar {n : ℕ} (σ : Equiv.Perm (Fin n)) (j : Fin n) 
       sBar_mul_eBar, ← mul_assoc, ih, mul_inv_rev, Equiv.Perm.mul_apply,
       show (transposition i)⁻¹ = transposition i from
         inv_eq_of_mul_eq_one_right (transposition_mul_self i), mul_assoc]
+
 private noncomputable def eProd {n : ℕ} (S : Finset (Fin n)) : PresentedMonoid (symmInvRels n) :=
   (S.toList.map eBar).prod
+
 private lemma eProd_empty {n : ℕ} : eProd (∅ : Finset (Fin n)) = 1 := by simp [eProd]
+
 private lemma listEBar_comm {n : ℕ} (l : List (Fin n)) (j : Fin n) :
     (l.map eBar).prod * eBar j = eBar j * (l.map eBar).prod := by
   induction l with
   | nil => simp
   | cons a l ih => simp only [List.map_cons, List.prod_cons, mul_assoc, ih, ← mul_assoc (eBar a),
       eBar_comm a j]
+
 private lemma listEBar_perm {n : ℕ} {l₁ l₂ : List (Fin n)} (hp : l₁.Perm l₂) :
     (l₁.map (eBar (n := n))).prod = (l₂.map eBar).prod := by
   induction hp with
@@ -453,6 +532,7 @@ private lemma listEBar_perm {n : ℕ} {l₁ l₂ : List (Fin n)} (hp : l₁.Perm
   | cons _ _ ih => simp [ih]
   | swap a b l => simp only [List.map_cons, List.prod_cons, ← mul_assoc, eBar_comm b a]
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 private lemma eProd_mul_eBar {n : ℕ} (S : Finset (Fin n)) (j : Fin n) :
     eProd S * eBar j = eProd (insert j S) := by
   by_cases hj : j ∈ S
@@ -468,8 +548,10 @@ private lemma eProd_mul_eBar {n : ℕ} (S : Finset (Fin n)) (j : Fin n) :
     exact hl S.toList (Finset.mem_toList.mpr hj)
   · rw [eProd, eProd, listEBar_perm (Finset.toList_insert hj), List.map_cons, List.prod_cons,
       listEBar_comm]
+
 private lemma eProd_mul_eBar_of_mem {n : ℕ} {S : Finset (Fin n)} {a : Fin n} (ha : a ∈ S) :
     eProd S * eBar a = eProd S := by rw [eProd_mul_eBar, Finset.insert_eq_of_mem ha]
+
 private lemma evalHom_eProd {n : ℕ} (S : Finset (Fin n)) :
     evalHom n (eProd S) = partialId ((S : Set (Fin n))ᶜ) := by
   have hl : ∀ l : List (Fin n), evalHom n (l.map eBar).prod = partialId {x | x ∉ l} := fun l ↦ by
@@ -479,6 +561,7 @@ private lemma evalHom_eProd {n : ℕ} (S : Finset (Fin n)) :
       rw [List.map_cons, List.prod_cons, map_mul, ih, show evalHom n (eBar a) = eGen a from rfl,
         eGen_eq_partialId, partialId_mul_partialId]; congr 1; ext x; simp [not_or]
   rw [eProd, hl]; congr 1; ext x; simp
+
 private lemma exists_eProd_mul_permLift {n : ℕ} (q : PresentedMonoid (symmInvRels n)) :
     ∃ (S : Finset (Fin n)) (σ : Equiv.Perm (Fin n)), q = eProd S * permLift σ := by
   induction q using PresentedMonoid.inductionOn with | h w =>
@@ -496,6 +579,7 @@ private lemma exists_eProd_mul_permLift {n : ℕ} (q : PresentedMonoid (symmInvR
       rw [mul_assoc, permLift_mul_eBar, ← mul_assoc, eProd_mul_eBar]
   | mul u v ihu ihv =>
     intro S σ; obtain ⟨S₁, σ₁, h₁⟩ := ihu S σ; rw [map_mul, ← mul_assoc, h₁]; exact ihv S₁ σ₁
+
 private lemma exists_conj_strand {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
     ∃ (hk : 0 < n - 1) (σ : Equiv.Perm (Fin n)), σ (strand ⟨0, hk⟩) = a ∧
       σ (strandSucc ⟨0, hk⟩) = b ∧ Equiv.swap a b = σ * transposition ⟨0, hk⟩ * σ⁻¹ := by
@@ -524,10 +608,12 @@ private lemma exists_conj_strand {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
       have h2 : σ.symm x ≠ strandSucc i₀ := fun h ↦ hxb (by rw [← hb, ← h, σ.apply_symm_apply])
       rw [Equiv.swap_apply_of_ne_of_ne hxa hxb, Equiv.swap_apply_of_ne_of_ne h1 h2,
         σ.apply_symm_apply]
+
 private lemma conj_pair {M : Type*} [Monoid M] {u v a b x y : M} (huv : u * v = 1)
     (ha : u * x = a * u) (hb : u * y = b * u) : a * b = u * (x * y) * v := by
   calc a * b = (a * (b * u)) * v := by simp only [mul_assoc, huv, mul_one]
     _ = u * (x * y) * v := by rw [← hb, ← mul_assoc a, ← ha]; simp only [mul_assoc]
+
 private lemma conj_absorb {M : Type*} [Monoid M] {u v a b w x y z : M} (huv : u * v = 1)
     (hvu : v * u = 1) (ha : u * x = a * u) (hb : u * y = b * u) (hw : w = u * z * v)
     (hxyz : x * y * z = x * y) : a * b * w = a * b := by
@@ -535,6 +621,7 @@ private lemma conj_absorb {M : Type*} [Monoid M] {u v a b w x y z : M} (huv : u 
         rw [conj_pair huv ha hb, hw]; simp only [mul_assoc]
     _ = u * (x * y * z) * v := by rw [hvu, mul_one]; simp only [mul_assoc]
     _ = a * b := by rw [hxyz, ← conj_pair huv ha hb]
+
 private lemma eProd_pair_mul_swap {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
     eBar a * eBar b * permLift (Equiv.swap a b) = eBar a * eBar b := by
   obtain ⟨hk, σ, hσa, hσb, hconj⟩ := exists_conj_strand hab
@@ -543,6 +630,7 @@ private lemma eProd_pair_mul_swap {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
     (by rw [permLift_mul_eBar, inv_inv, hσa]) (by rw [permLift_mul_eBar, inv_inv, hσb])
     (by rw [hconj, permLift_mul, permLift_mul, permLift_transposition, ← mul_assoc])
     (eBar_strand_mul_eBar_strandSucc_mul_sBar ⟨0, hk⟩)
+
 private lemma perm_induction_on_support {n : ℕ} {P : Equiv.Perm (Fin n) → Prop} (h1 : P 1)
     (hstep : ∀ {a b : Fin n} {τ : Equiv.Perm (Fin n)}, a ≠ b → a ∈ (Equiv.swap a b * τ).support →
       b ∈ (Equiv.swap a b * τ).support → τ.support ⊆ (Equiv.swap a b * τ).support →
@@ -566,6 +654,7 @@ private lemma perm_induction_on_support {n : ℕ} {P : Equiv.Perm (Fin n) → Pr
   have hsub' : τ.support ⊆ (Equiv.swap a b * τ).support :=
     hσ ▸ hsub.trans (Finset.erase_subset a σ.support)
   rw [hσ]; exact hstep hab (hσ ▸ ha) (hσ ▸ hb) hsub' (ih _ hlt τ rfl)
+
 private lemma eProd_mul_permLift_of_support_subset {n : ℕ} {S : Finset (Fin n)}
     {τ : Equiv.Perm (Fin n)} (hτ : τ.support ⊆ S) : eProd S * permLift τ = eProd S := by
   refine perm_induction_on_support (P := fun σ ↦ σ.support ⊆ S → eProd S * permLift σ = eProd S)
@@ -579,6 +668,7 @@ private lemma eProd_mul_permLift_of_support_subset {n : ℕ} {S : Finset (Fin n)
     _ = eProd S := by
         rw [eProd_pair_mul_swap hab, ← mul_assoc, eProd_mul_eBar_of_mem (hsub ha),
           eProd_mul_eBar_of_mem (hsub hb)]
+
 private lemma evalHom_injective (n : ℕ) : Function.Injective (evalHom n) := fun q₁ q₂ hq ↦ by
   obtain ⟨S₁, σ₁, rfl⟩ := exists_eProd_mul_permLift q₁
   obtain ⟨S₂, σ₂, rfl⟩ := exists_eProd_mul_permLift q₂
@@ -601,6 +691,7 @@ private lemma evalHom_injective (n : ℕ) : Function.Injective (evalHom n) := fu
     rw [hval] at hm1; rcases mem_toPEquiv_mul_iff.mp hm1 with ⟨z, hz1, hz2⟩
     exact hx (by simp [τ, ← (mem_toPEquiv_partialId_iff.mp hz1).2, mem_toPEquiv_ofPerm_iff.mp hz2])
   rw [hσ₁, permLift_mul, ← mul_assoc, eProd_mul_permLift_of_support_subset hsupp]
+
 private lemma evalHom_surjective (n : ℕ) : Function.Surjective (evalHom n) := fun α ↦ by
   classical
   have hbij : {x : Fin n // x ∈ α.dom} ≃ {y : Fin n // y ∈ α.ran} :=
@@ -643,10 +734,12 @@ private lemma evalHom_surjective (n : ℕ) : Function.Surjective (evalHom n) := 
   have hx : x ∈ α.dom := mem_dom_iff.mpr ⟨y, hy⟩
   exact ⟨x, ⟨by simpa [S] using hx, rfl⟩,
     (hσ x hx).symm ▸ (Option.some.inj ((Option.some_get hx).trans hy)).symm⟩
+
 /-- Canonical monoid isomorphism between `PresentedMonoid (symmInvRels n)` and $\mathcal{I}_n$. -/
 noncomputable def presentedMulEquiv (n : ℕ) :
     PresentedMonoid (symmInvRels n) ≃* SymmetricInverseMonoid n :=
   MulEquiv.ofBijective (evalHom n) ⟨evalHom_injective n, evalHom_surjective n⟩
+
 @[simp, grind =] lemma presentedMulEquiv_of (n : ℕ) (g : SymmInvGen n) :
     presentedMulEquiv n (PresentedMonoid.of (symmInvRels n) g) = symmInvEval n g := by
   simp [presentedMulEquiv, evalHom]
@@ -680,16 +773,21 @@ end SymmetricInverseMonoid
 /-- Generating alphabet $X_{\mathcal{I}_n}' = \{s_0, \dots, s_{n-2}\} \sqcup \{e\}$ for Popova's
 presentation of $\mathcal{I}_n$ ($n \ge 1$). -/
 abbrev PopovaGen (n : ℕ) : Type := Fin (n - 1) ⊕ Unit
+
 /-- Evaluation of Popova's generators `PopovaGen n` in `SymmetricInverseMonoid n` ($n \ge 1$). -/
 @[expose] def popovaEval (n : ℕ) (hn : 1 ≤ n) : PopovaGen n → SymmetricInverseMonoid n :=
   Sum.elim SymmetricInverseMonoid.sGen (fun _ ↦ SymmetricInverseMonoid.eGen ⟨0, hn⟩)
+
 lemma popovaEval_def (n : ℕ) (hn : 1 ≤ n) :
     popovaEval n hn =
       Sum.elim SymmetricInverseMonoid.sGen (fun _ ↦ SymmetricInverseMonoid.eGen ⟨0, hn⟩) := rfl
+
 @[simp, grind =] lemma popovaEval_inl (n : ℕ) (hn : 1 ≤ n) (i : Fin (n - 1)) :
     popovaEval n hn (Sum.inl i) = SymmetricInverseMonoid.sGen i := rfl
+
 @[simp, grind =] lemma popovaEval_inr (n : ℕ) (hn : 1 ≤ n) :
     popovaEval n hn (Sum.inr ()) = SymmetricInverseMonoid.eGen ⟨0, hn⟩ := rfl
+
 /-- Defining relations `(In1)`–`(In3)` and `(In9)`–`(In11)` for Popova's presentation of
 $\mathcal{I}_n$. -/
 inductive PopovaRel (n : ℕ) : FreeMonoid (PopovaGen n) → FreeMonoid (PopovaGen n) → Prop
@@ -708,9 +806,11 @@ inductive PopovaRel (n : ℕ) : FreeMonoid (PopovaGen n) → FreeMonoid (PopovaG
       (.of (.inl ⟨0, h⟩) * .of (.inr ()) * .of (.inl ⟨0, h⟩) * .of (.inr ()))
   | in11 {i : Fin (n - 1)} (hi : 1 ≤ (i : ℕ)) :
       PopovaRel n (.of (.inr ()) * .of (.inl i)) (.of (.inl i) * .of (.inr ()))
+
 /-- Defining relation predicate `popovaRels n` on `FreeMonoid (PopovaGen n)` for $\mathcal{I}_n$. -/
 @[expose] def popovaRels (n : ℕ) : FreeMonoid (PopovaGen n) → FreeMonoid (PopovaGen n) → Prop :=
   PopovaRel n
+
 lemma popovaRels_def (n : ℕ) : popovaRels n = PopovaRel n := rfl
 
 namespace SymmetricInverseMonoid
@@ -718,6 +818,7 @@ section PopovaPresentation
 
 private def popovaToSymmInvGen (n : ℕ) (hn : 1 ≤ n) :
     PopovaGen n → PresentedMonoid (symmInvRels n) := Sum.elim sBar (fun _ ↦ eBar ⟨0, hn⟩)
+
 private lemma popovaToSymmInv_rel {n : ℕ} (hn : 1 ≤ n) {a b : FreeMonoid (PopovaGen n)}
     (h : popovaRels n a b) :
     FreeMonoid.lift (popovaToSymmInvGen n hn) a = FreeMonoid.lift (popovaToSymmInvGen n hn) b := by
@@ -745,34 +846,49 @@ private lemma popovaToSymmInv_rel {n : ℕ} (hn : 1 ≤ n) {a b : FreeMonoid (Po
   | @in11 i hi =>
     exact (sBar_mul_eBar_of_ne (fun h ↦ by have := congrArg Fin.val h; simp at this; omega)
       (fun h ↦ by have := congrArg Fin.val h; simp at this)).symm
+
 private noncomputable def popovaToSymmInv (n : ℕ) (hn : 1 ≤ n) :
     PresentedMonoid (popovaRels n) →* PresentedMonoid (symmInvRels n) :=
   PresentedMonoid.lift (popovaToSymmInvGen n hn) (fun _ _ h ↦ popovaToSymmInv_rel hn h)
+
 private def sP {n : ℕ} (i : Fin (n - 1)) : PresentedMonoid (popovaRels n) := .of _ (Sum.inl i)
+
 private def eP {n : ℕ} : PresentedMonoid (popovaRels n) := .of _ (Sum.inr ())
+
 private lemma sP_mul_sP {n : ℕ} (i : Fin (n - 1)) : sP i * sP i = 1 :=
   PresentedMonoid.mk_eq_mk_of_rel (.in1 i)
+
 private lemma sP_comm {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) :
     sP i * sP j = sP j * sP i := PresentedMonoid.mk_eq_mk_of_rel (.in2 h)
+
 private lemma sP_braid {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     sP i * sP j * sP i = sP j * sP i * sP j := PresentedMonoid.mk_eq_mk_of_rel (.in3 h)
+
 private lemma eP_mul_eP {n : ℕ} : (eP (n := n)) * eP = eP := PresentedMonoid.mk_eq_mk_of_rel .in9
+
 private lemma eP_in10a {n : ℕ} (hk : 0 < n - 1) :
     eP * sP ⟨0, hk⟩ * eP * sP ⟨0, hk⟩ = eP * sP ⟨0, hk⟩ * eP :=
   PresentedMonoid.mk_eq_mk_of_rel (.in10a hk)
+
 private lemma eP_in10b {n : ℕ} (hk : 0 < n - 1) :
     eP * sP ⟨0, hk⟩ * eP = sP ⟨0, hk⟩ * eP * sP ⟨0, hk⟩ * eP :=
   PresentedMonoid.mk_eq_mk_of_rel (.in10b hk)
+
 private lemma eP_comm_sP {n : ℕ} {i : Fin (n - 1)} (hi : 1 ≤ (i : ℕ)) :
     eP * sP i = sP i * eP := PresentedMonoid.mk_eq_mk_of_rel (.in11 hi)
+
 private noncomputable def permP {n : ℕ} (σ : Equiv.Perm (Fin n)) : PresentedMonoid (popovaRels n) :=
   MulOpposite.unop ((permCoxeterSystem n).lift ⟨fun i ↦ MulOpposite.op (sP i),
     coxeterLiftable sP sP_mul_sP sP_comm sP_braid⟩ σ)
+
 private lemma permP_one {n : ℕ} : permP (1 : Equiv.Perm (Fin n)) = 1 := by simp [permP]
+
 private lemma permP_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     permP (σ * τ) = permP τ * permP σ := by simp [permP]
+
 private lemma permP_transposition {n : ℕ} (i : Fin (n - 1)) : permP (transposition i) = sP i := by
   simp [permP, ← permCoxeterSystem_simple]
+
 private lemma permP_comm_eP {n : ℕ} (hn : 1 ≤ n) {σ : Equiv.Perm (Fin n)}
     (hfix : σ ⟨0, hn⟩ = ⟨0, hn⟩) : permP σ * eP = eP * permP σ := by
   have hswap : ∀ {a b : Fin n}, a ≠ ⟨0, hn⟩ → b ≠ ⟨0, hn⟩ → a < b →
@@ -815,10 +931,13 @@ private lemma permP_comm_eP {n : ℕ} (hn : 1 ≤ n) {σ : Equiv.Perm (Fin n)}
     rwa [← Equiv.Perm.mul_apply, ← mul_assoc, Equiv.swap_mul_self, one_mul,
       Equiv.swap_apply_of_ne_of_ne ha0.symm hb0.symm] at this
   rw [permP_mul, mul_assoc, hsw, ← mul_assoc, ih hf', mul_assoc]
+
 private noncomputable def eHat {n : ℕ} (hn : 1 ≤ n) (j : Fin n) : PresentedMonoid (popovaRels n) :=
   permP (Equiv.swap ⟨0, hn⟩ j) * eP * permP (Equiv.swap ⟨0, hn⟩ j)
+
 private lemma eHat_zero {n : ℕ} (hn : 1 ≤ n) : eHat hn ⟨0, hn⟩ = eP := by
   rw [eHat, Equiv.swap_self, show Equiv.refl (Fin n) = 1 from rfl, permP_one, one_mul, mul_one]
+
 private lemma permP_mul_eHat {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n)) (j : Fin n) :
     permP σ * eHat hn j = eHat hn (σ⁻¹ j) * permP σ := by
   let τ := Equiv.swap ⟨0, hn⟩ j * σ * Equiv.swap ⟨0, hn⟩ (σ⁻¹ j)
@@ -844,6 +963,7 @@ private lemma permP_mul_eHat {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n)) 
     _ = eHat hn (σ⁻¹ j) * permP σ := by
         rw [permP_comm_eP hn hfix]
         simp only [eHat, mul_assoc, ← mul_assoc (permP τ) (permP τ⁻¹), hinv, one_mul]
+
 private lemma eHat_mul_self {n : ℕ} (hn : 1 ≤ n) (j : Fin n) :
     eHat hn j * eHat hn j = eHat hn j := by
   have hinv : permP (Equiv.swap ⟨0, hn⟩ j) * permP (Equiv.swap ⟨0, hn⟩ j) = 1 := by
@@ -853,12 +973,14 @@ private lemma eHat_mul_self {n : ℕ} (hn : 1 ≤ n) (j : Fin n) :
           permP (Equiv.swap ⟨0, hn⟩ j)) * eP * permP (Equiv.swap ⟨0, hn⟩ j) := by
         simp only [eHat, mul_assoc]
     _ = eHat hn j := by rw [hinv, mul_one, mul_assoc _ eP eP, eP_mul_eP]; rfl
+
 private lemma eHat_base_pair {n : ℕ} (hn : 1 ≤ n) (hk : 0 < n - 1) :
     eHat hn (strand ⟨0, hk⟩) * eHat hn (strandSucc ⟨0, hk⟩) =
       eP * sP ⟨0, hk⟩ * eP * sP ⟨0, hk⟩ := by
   have h0 : strand ⟨0, hk⟩ = ⟨0, hn⟩ := Fin.ext (by simp)
   rw [h0, eHat_zero, eHat, show Equiv.swap ⟨0, hn⟩ (strandSucc ⟨0, hk⟩) = transposition ⟨0, hk⟩ by
     rw [transposition_eq_swap, h0], permP_transposition, ← mul_assoc, ← mul_assoc]
+
 private lemma eHat_comm {n : ℕ} (hn : 1 ≤ n) (i j : Fin n) :
     eHat hn i * eHat hn j = eHat hn j * eHat hn i := by
   rcases eq_or_ne i j with rfl | hij; · rfl
@@ -875,6 +997,7 @@ private lemma eHat_comm {n : ℕ} (hn : 1 ≤ n) (i j : Fin n) :
   have htj : permP σ⁻¹ * eHat hn (strandSucc ⟨0, hk⟩) = eHat hn j * permP σ⁻¹ := by
     rw [permP_mul_eHat, inv_inv, hσj]
   rw [conj_pair hinv hti htj, hbase, ← conj_pair hinv htj hti]
+
 private lemma symmInvToPopova_rel {n : ℕ} (hn : 1 ≤ n) {a b : FreeMonoid (SymmInvGen n)}
     (h : symmInvRels n a b) :
     FreeMonoid.lift (Sum.elim sP (eHat hn)) a = FreeMonoid.lift (Sum.elim sP (eHat hn)) b := by
@@ -911,9 +1034,11 @@ private lemma symmInvToPopova_rel {n : ℕ} (hn : 1 ≤ n) {a b : FreeMonoid (Sy
     simp only [map_mul, FreeMonoid.lift_eval_of, Sum.elim_inr, Sum.elim_inl]
     exact conj_absorb (by rw [← permP_mul, mul_inv_cancel, permP_one])
       (by rw [← permP_mul, inv_mul_cancel, permP_one]) hta htb hs hbase
+
 private noncomputable def symmInvToPopova (n : ℕ) (hn : 1 ≤ n) :
     PresentedMonoid (symmInvRels n) →* PresentedMonoid (popovaRels n) :=
   PresentedMonoid.lift (Sum.elim sP (eHat hn)) (fun _ _ h ↦ symmInvToPopova_rel hn h)
+
 private lemma popovaToSymmInv_permP {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n)) :
     popovaToSymmInv n hn (permP σ) = permLift σ := by
   obtain ⟨ω, rfl⟩ := (permCoxeterSystem n).wordProd_surjective σ
@@ -922,10 +1047,12 @@ private lemma popovaToSymmInv_permP {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (F
   | cons i ω ih =>
     rw [List.map_cons, List.prod_cons, permP_mul, permLift_mul, map_mul, ih, permP_transposition,
       permLift_transposition]; rfl
+
 private lemma popova_roundtrip {n : ℕ} (hn : 1 ≤ n) :
     (symmInvToPopova n hn).comp (popovaToSymmInv n hn) = MonoidHom.id _ := by
   ext g; rcases g with i | ⟨⟩; · rfl
   · simp [symmInvToPopova, popovaToSymmInv, popovaToSymmInvGen, eBar, eP, eHat_zero]
+
 private lemma symmInv_roundtrip {n : ℕ} (hn : 1 ≤ n) :
     (popovaToSymmInv n hn).comp (symmInvToPopova n hn) = MonoidHom.id _ := by
   ext g; rcases g with i | j; · rfl
@@ -939,11 +1066,13 @@ noncomputable def popovaMulEquiv (n : ℕ) (hn : 1 ≤ n) :
     PresentedMonoid (popovaRels n) ≃* SymmetricInverseMonoid n :=
   (MonoidHom.toMulEquiv (popovaToSymmInv n hn) (symmInvToPopova n hn)
     (popova_roundtrip hn) (symmInv_roundtrip hn)).trans (presentedMulEquiv n)
+
 @[simp, grind =] lemma popovaMulEquiv_of (n : ℕ) (hn : 1 ≤ n) (g : PopovaGen n) :
     popovaMulEquiv n hn (PresentedMonoid.of (popovaRels n) g) = popovaEval n hn g := by
   rcases g with i | u
   · simp [popovaMulEquiv, popovaToSymmInv, popovaToSymmInvGen, sBar]
   · cases u; simp [popovaMulEquiv, popovaToSymmInv, popovaToSymmInvGen, eBar]
+
 private lemma lift_popovaEval_eq_comp {n : ℕ} (hn : 1 ≤ n) (w : FreeMonoid (PopovaGen n)) :
     FreeMonoid.lift (popovaEval n hn) w =
       popovaMulEquiv n hn (PresentedMonoid.mk (popovaRels n) w) := by

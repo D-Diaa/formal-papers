@@ -111,11 +111,17 @@ theorem mem_topologicalClosure_ofRatFunc_iff (x : AmiceRing K) :
       ((mem_topologicalClosure_ofRatFunc_iff _).mpr f.2) c⟩
 
 @[simp] theorem val_zero : (0 : AnalyticElement K).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : AnalyticElement K).val = 1 := rfl
+
 @[simp] theorem val_add (f g : AnalyticElement K) : (f + g).val = f.val + g.val := rfl
+
 @[simp] theorem val_neg (f : AnalyticElement K) : (-f).val = -f.val := rfl
+
 @[simp] theorem val_sub (f g : AnalyticElement K) : (f - g).val = f.val - g.val := rfl
+
 @[simp] theorem val_mul (f g : AnalyticElement K) : (f * g).val = f.val * g.val := rfl
+
 @[simp] theorem val_smul (c : K) (f : AnalyticElement K) : (c • f).val = c • f.val := rfl
 
 @[instance_reducible] noncomputable instance instAddCommGroup : AddCommGroup (AnalyticElement K) :=
@@ -288,9 +294,11 @@ noncomputable def toAmice : AnalyticElement K →ₐ[K] AmiceRing K :=
     map_zero' := rfl, map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl }
 
 @[simp] theorem toAmice_apply (f : AnalyticElement K) : toAmice f = f.val := rfl
+
 @[simp] theorem norm_toAmice (f : AnalyticElement K) : ‖toAmice f‖ = ‖f‖ := rfl
 
 theorem isometry_toAmice : Isometry (toAmice (K := K)) := Isometry.of_dist_eq dist_val
+
 theorem toAmice_injective : Function.Injective (toAmice (K := K)) := fun _ _ ↦ ext
 
 /-- Canonical dense $K$-algebra embedding $\mathrm{RatFunc}\,K \hookrightarrow E_K$. -/

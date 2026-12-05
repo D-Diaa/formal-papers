@@ -56,6 +56,7 @@ namespace NatCat
   /-- Underlying natural-number object. -/
   as : ℕ
   deriving Inhabited
+
 /-- The endomorphism monoid of `n : ℕ` in a `NatCat` under left-to-right composition. -/
 @[expose] def EndMonoid (C : Type u) [NatCat C] (n : ℕ) : Type u :=
   { a : C // dom a = n ∧ cod a = n }
@@ -63,6 +64,7 @@ section
 variable {C : Type u} [NatCat C]
 theorem comp_congr {a a' b b' : C} (ha : a = a') (hb : b = b') (h : cod a = dom b)
     (h' : cod a' = dom b') : comp a b h = comp a' b' h' := by subst ha hb; rfl
+
 instance : Category (NatCatObj C) where
   Hom m n := { a : C // dom a = m.as ∧ cod a = n.as }
   id m := ⟨idMor m.as, dom_idMor m.as, cod_idMor m.as⟩
@@ -71,7 +73,9 @@ instance : Category (NatCatObj C) where
   id_comp f := Subtype.ext <| (comp_congr (congrArg idMor f.2.1.symm) rfl _ _).trans (idMor_comp _)
   comp_id f := Subtype.ext <| (comp_congr rfl (congrArg idMor f.2.2.symm) _ _).trans (comp_idMor _)
   assoc _ _ _ := Subtype.ext (comp_assoc _ _)
+
 @[ext] theorem EndMonoid.ext {n : ℕ} {a b : EndMonoid C n} (h : a.1 = b.1) : a = b := Subtype.ext h
+
 instance (n : ℕ) : Monoid (EndMonoid C n) where
   one := ⟨idMor n, dom_idMor n, cod_idMor n⟩
   mul a b := ⟨comp a.1 b.1 (a.2.2.trans b.2.1.symm),
@@ -81,10 +85,14 @@ instance (n : ℕ) : Monoid (EndMonoid C n) where
   mul_one a := EndMonoid.ext <|
     (comp_congr rfl (congrArg idMor a.2.2.symm) _ _).trans (comp_idMor _)
   mul_assoc _ _ _ := EndMonoid.ext (comp_assoc _ _)
+
 @[simp] theorem EndMonoid.coe_one (n : ℕ) : (1 : EndMonoid C n).1 = idMor n := rfl
+
 @[simp] theorem EndMonoid.coe_mul {n : ℕ} (a b : EndMonoid C n) :
     (a * b : EndMonoid C n).1 = comp a.1 b.1 (a.2.2.trans b.2.1.symm) := rfl
+
 @[simp] theorem EndMonoid.dom_coe {n : ℕ} (a : EndMonoid C n) : dom a.1 = n := a.2.1
+
 @[simp] theorem EndMonoid.cod_coe {n : ℕ} (a : EndMonoid C n) : cod a.1 = n := a.2.2
 end
 end NatCat
@@ -115,8 +123,11 @@ instance : Monoid (WithTensor C) where
   one_mul a := WithTensor.ext (idMor_zero_tensor a.val)
   mul_one a := WithTensor.ext (tensor_idMor_zero a.val)
   mul_assoc a b c := WithTensor.ext (tensor_assoc a.val b.val c.val)
+
 @[simp] theorem WithTensor.val_one : (1 : WithTensor C).val = NatCat.idMor 0 := rfl
+
 @[simp] theorem WithTensor.val_mul (a b : WithTensor C) : (a * b).val = tensor a.val b.val := rfl
+
 /-- Whenever `cod a = 0` and `dom b = 0`, `tensor a b` coincides with `comp a b`. -/
 theorem tensor_eq_comp_of_cod_zero_dom_zero {a b : C}
     (hcod : NatCat.cod a = 0) (hdom : NatCat.dom b = 0) :
@@ -146,30 +157,40 @@ section
 variable {C : Type u} {D : Type v} {E : Type w} [NatCat C] [NatCat D] [NatCat E]
 instance : FunLike (NatCatHom C D) C D :=
   ⟨toFun, fun f g h ↦ by cases f; cases g; congr⟩
+
 @[ext] theorem ext {f g : NatCatHom C D} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem map_dom (f : NatCatHom C D) (a : C) : NatCat.dom (f a) = NatCat.dom a :=
   f.map_dom' a
+
 @[simp, grind =] theorem map_cod (f : NatCatHom C D) (a : C) : NatCat.cod (f a) = NatCat.cod a :=
   f.map_cod' a
+
 @[simp, grind =] theorem map_idMor (f : NatCatHom C D) (n : ℕ) :
     f (NatCat.idMor n) = NatCat.idMor n := f.map_idMor' n
+
 @[simp, grind =] theorem map_comp (f : NatCatHom C D) {a b : C} (h : NatCat.cod a = NatCat.dom b) :
     f (NatCat.comp a b h) = NatCat.comp (f a) (f b) (by rw [f.map_cod, f.map_dom, h]) :=
   f.map_comp' h
+
 @[simp, grind =] theorem id_apply (a : C) : id C a = a := rfl
+
 /-- Composition of `NatCatHom`s. -/
 @[expose] def comp (g : NatCatHom D E) (f : NatCatHom C D) : NatCatHom C E :=
   ⟨fun a ↦ g (f a), fun a ↦ (g.map_dom _).trans (f.map_dom a),
     fun a ↦ (g.map_cod _).trans (f.map_cod a),
     fun n ↦ (congrArg g (f.map_idMor n)).trans (g.map_idMor n),
     fun h ↦ (congrArg g (f.map_comp h)).trans (g.map_comp _)⟩
+
 @[simp, grind =] theorem comp_apply (g : NatCatHom D E) (f : NatCatHom C D) (a : C) :
     g.comp f a = g (f a) := rfl
+
 /-- Induced monoid homomorphism on endomorphism monoids at `n`. -/
 @[expose] def toEndMonoidHom (f : NatCatHom C D) (n : ℕ) :
     NatCat.EndMonoid C n →* NatCat.EndMonoid D n :=
   ⟨⟨fun a ↦ ⟨f a.1, by simp [a.2.1], by simp [a.2.2]⟩, NatCat.EndMonoid.ext (f.map_idMor n)⟩,
     fun _ _ ↦ NatCat.EndMonoid.ext (f.map_comp _)⟩
+
 @[simp] theorem toEndMonoidHom_apply (f : NatCatHom C D) (n : ℕ) (a : NatCat.EndMonoid C n) :
     (f.toEndMonoidHom n a).1 = f a.1 := rfl
 end
@@ -191,19 +212,27 @@ variable {C : Type u} {D : Type v} {E : Type w} [NatCat C] [NatCat D] [NatCat E]
 instance : EquivLike (NatCatEquiv C D) C D :=
   ⟨fun f ↦ f.toNatCatHom, invFun, left_inv, right_inv, fun f g h1 h2 ↦ by
     cases f; cases g; simp only [mk.injEq]; exact ⟨NatCatHom.ext (congrFun h1), h2⟩⟩
+
 @[ext] theorem ext {f g : NatCatEquiv C D} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 @[simp] theorem coe_invFun (e : NatCatEquiv C D) (b : D) : e (e.invFun b) = b := e.right_inv b
+
 @[simp] theorem invFun_coe (e : NatCatEquiv C D) (a : C) : e.invFun (e a) = a := e.left_inv a
+
 @[simp, grind =] theorem map_dom (e : NatCatEquiv C D) (a : C) : NatCat.dom (e a) = NatCat.dom a :=
   e.toNatCatHom.map_dom a
+
 @[simp, grind =] theorem map_cod (e : NatCatEquiv C D) (a : C) : NatCat.cod (e a) = NatCat.cod a :=
   e.toNatCatHom.map_cod a
+
 @[simp, grind =] theorem map_idMor (e : NatCatEquiv C D) (n : ℕ) :
     e (NatCat.idMor n) = NatCat.idMor n := e.toNatCatHom.map_idMor n
+
 @[simp, grind =] theorem map_comp (e : NatCatEquiv C D) {a b : C}
     (h : NatCat.cod a = NatCat.dom b) :
     e (NatCat.comp a b h) = NatCat.comp (e a) (e b) (by rw [e.map_cod, e.map_dom, h]) :=
   e.toNatCatHom.map_comp h
+
 /-- Inverse of a `NatCatEquiv`. -/
 @[expose] def symm (e : NatCatEquiv C D) : NatCatEquiv D C :=
   ⟨⟨e.invFun, fun d ↦ (e.map_dom _).symm.trans (congrArg NatCat.dom (coe_invFun e d)),
@@ -212,8 +241,11 @@ instance : EquivLike (NatCatEquiv C D) C D :=
       fun {d₁ d₂} h ↦ EquivLike.injective e <| (coe_invFun e _).trans <|
         (NatCat.comp_congr (coe_invFun e d₁) (coe_invFun e d₂) _ h).symm.trans
           (e.map_comp _).symm⟩, e, e.right_inv, e.left_inv⟩
+
 @[simp] theorem symm_apply_apply (e : NatCatEquiv C D) (a : C) : e.symm (e a) = a := e.left_inv a
+
 @[simp] theorem apply_symm_apply (e : NatCatEquiv C D) (b : D) : e (e.symm b) = b := e.right_inv b
+
 /-- Composition of `NatCatEquiv`s. -/
 @[expose] def trans (e₁ : NatCatEquiv C D) (e₂ : NatCatEquiv D E) : NatCatEquiv C E :=
   ⟨e₂.toNatCatHom.comp e₁.toNatCatHom, fun b ↦ e₁.invFun (e₂.invFun b),
@@ -235,25 +267,34 @@ variable {C : Type u} {D : Type v} {E : Type w}
   [StrictNatTensorCat C] [StrictNatTensorCat D] [StrictNatTensorCat E]
 instance : FunLike (StrictNatTensorHom C D) C D :=
   ⟨fun f ↦ f.toFun, fun f g h ↦ by cases f; cases g; congr 1; exact NatCatHom.ext (congrFun h)⟩
+
 @[ext] theorem ext {f g : StrictNatTensorHom C D} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 @[simp, grind =] theorem map_dom (f : StrictNatTensorHom C D) (a : C) :
     NatCat.dom (f a) = NatCat.dom a := f.toNatCatHom.map_dom a
+
 @[simp, grind =] theorem map_cod (f : StrictNatTensorHom C D) (a : C) :
     NatCat.cod (f a) = NatCat.cod a := f.toNatCatHom.map_cod a
+
 @[simp, grind =] theorem map_idMor (f : StrictNatTensorHom C D) (n : ℕ) :
     f (NatCat.idMor n) = NatCat.idMor n := f.toNatCatHom.map_idMor n
+
 @[simp, grind =] theorem map_comp (f : StrictNatTensorHom C D) {a b : C}
     (h : NatCat.cod a = NatCat.dom b) :
     f (NatCat.comp a b h) = NatCat.comp (f a) (f b) (by rw [f.map_cod, f.map_dom, h]) :=
   f.toNatCatHom.map_comp h
+
 @[simp, grind =] theorem map_tensor (f : StrictNatTensorHom C D) (a b : C) :
     f (StrictNatTensorCat.tensor a b) = StrictNatTensorCat.tensor (f a) (f b) := f.map_tensor' a b
+
 @[simp, grind =] theorem id_apply (a : C) : id C a = a := rfl
+
 /-- Composition of `StrictNatTensorHom`s. -/
 @[expose] def comp (g : StrictNatTensorHom D E) (f : StrictNatTensorHom C D) :
     StrictNatTensorHom C E :=
   ⟨g.toNatCatHom.comp f.toNatCatHom,
     fun a b ↦ (congrArg g (f.map_tensor a b)).trans (g.map_tensor (f a) (f b))⟩
+
 @[simp, grind =] theorem comp_apply (g : StrictNatTensorHom D E) (f : StrictNatTensorHom C D)
     (a : C) : g.comp f a = g (f a) := rfl
 end
@@ -272,24 +313,31 @@ variable {C : Type u} {D : Type v} [StrictNatTensorCat C] [StrictNatTensorCat D]
 instance : EquivLike (StrictNatTensorEquiv C D) C D :=
   ⟨fun f ↦ f.toStrictNatTensorHom, invFun, left_inv, right_inv, fun f g h1 h2 ↦ by
     cases f; cases g; simp only [mk.injEq]; exact ⟨StrictNatTensorHom.ext (congrFun h1), h2⟩⟩
+
 @[ext] theorem ext {f g : StrictNatTensorEquiv C D} (h : ∀ a, f a = g a) : f = g :=
   DFunLike.ext f g h
+
 @[simp] theorem coe_invFun (e : StrictNatTensorEquiv C D) (b : D) : e (e.invFun b) = b :=
   e.right_inv b
+
 @[simp, grind =] theorem map_tensor (e : StrictNatTensorEquiv C D) (a b : C) :
     e (StrictNatTensorCat.tensor a b) = StrictNatTensorCat.tensor (e a) (e b) :=
   e.toStrictNatTensorHom.map_tensor a b
+
 /-- Underlying `NatCatEquiv` of a `StrictNatTensorEquiv`. -/
 @[expose] def toNatCatEquiv (e : StrictNatTensorEquiv C D) : NatCatEquiv C D :=
   ⟨e.toStrictNatTensorHom.toNatCatHom, e.invFun, e.left_inv, e.right_inv⟩
+
 /-- Inverse of a `StrictNatTensorEquiv`. -/
 @[expose] def symm (e : StrictNatTensorEquiv C D) : StrictNatTensorEquiv D C :=
   ⟨⟨e.toNatCatEquiv.symm.toNatCatHom, fun d₁ d₂ ↦ EquivLike.injective e <| by
       change e (e.invFun (StrictNatTensorCat.tensor d₁ d₂)) =
         e (StrictNatTensorCat.tensor (e.invFun d₁) (e.invFun d₂))
       rw [coe_invFun, e.map_tensor, coe_invFun, coe_invFun]⟩, e, e.right_inv, e.left_inv⟩
+
 @[simp] theorem symm_apply_apply (e : StrictNatTensorEquiv C D) (a : C) : e.symm (e a) = a :=
   e.left_inv a
+
 @[simp] theorem apply_symm_apply (e : StrictNatTensorEquiv C D) (b : D) : e (e.symm b) = b :=
   e.right_inv b
 end StrictNatTensorEquiv
@@ -300,6 +348,7 @@ end StrictNatTensorEquiv
       r b c → r (NatCat.comp a b hb) (NatCat.comp a c hc)) ∧
     (∀ ⦃a b c⦄ (ha : NatCat.cod a = NatCat.dom c) (hb : NatCat.cod b = NatCat.dom c),
       r a b → r (NatCat.comp a c ha) (NatCat.comp b c hb))
+
 /-- The congruence on `C` generated by a relation set `Ω ⊆ C × C`. -/
 inductive natCatConGen {C : Type u} [NatCat C] (Ω : Set (C × C)) : C → C → Prop
   | of {a b} : (a, b) ∈ Ω → natCatConGen Ω a b | refl (a) : natCatConGen Ω a a
@@ -309,9 +358,11 @@ inductive natCatConGen {C : Type u} [NatCat C] (Ω : Set (C × C)) : C → C →
       natCatConGen Ω b c → natCatConGen Ω (NatCat.comp a b hb) (NatCat.comp a c hc)
   | comp_right {a b c} (ha : NatCat.cod a = NatCat.dom c) (hb : NatCat.cod b = NatCat.dom c) :
       natCatConGen Ω a b → natCatConGen Ω (NatCat.comp a c ha) (NatCat.comp b c hb)
+
 /-- Setoid associated to a `NatCat` congruence. -/
 @[expose] def NatCatQuotient.setoid {C : Type u} [NatCat C] {r : C → C → Prop}
     (hr : IsNatCatCon C r) : Setoid C := ⟨r, hr.1⟩
+
 /-- Quotient of a `NatCat` by a congruence `r`. -/
 @[expose] def NatCatQuotient {C : Type u} [NatCat C] {r : C → C → Prop} (hr : IsNatCatCon C r) :
     Type u := @Quotient C (NatCatQuotient.setoid hr)
@@ -323,6 +374,7 @@ theorem isNatCatCon_def (r : C → C → Prop) : IsNatCatCon C r = (Equivalence 
       r b c → r (NatCat.comp a b hb) (NatCat.comp a c hc)) ∧
     (∀ ⦃a b c⦄ (ha : NatCat.cod a = NatCat.dom c) (hb : NatCat.cod b = NatCat.dom c),
       r a b → r (NatCat.comp a c ha) (NatCat.comp b c hb))) := rfl
+
 theorem natCatConGen.dom_cod_eq {Ω : Set (C × C)}
     (hΩ : ∀ p ∈ Ω, NatCat.dom p.1 = NatCat.dom p.2 ∧ NatCat.cod p.1 = NatCat.cod p.2) {a b : C}
     (h : natCatConGen Ω a b) : NatCat.dom a = NatCat.dom b ∧ NatCat.cod a = NatCat.cod b := by
@@ -330,12 +382,14 @@ theorem natCatConGen.dom_cod_eq {Ω : Set (C × C)}
   | of hp => exact hΩ _ hp | refl _ => exact ⟨rfl, rfl⟩ | symm _ ih => exact ⟨ih.1.symm, ih.2.symm⟩
   | trans _ _ ih₁ ih₂ => exact ⟨ih₁.1.trans ih₂.1, ih₁.2.trans ih₂.2⟩
   | comp_left _ _ _ ih => simp [ih.2] | comp_right _ _ _ ih => simp [ih.1]
+
 theorem natCatConGen_isNatCatCon {Ω : Set (C × C)}
     (hΩ : ∀ p ∈ Ω, NatCat.dom p.1 = NatCat.dom p.2 ∧ NatCat.cod p.1 = NatCat.cod p.2) :
     IsNatCatCon C (natCatConGen Ω) :=
   ⟨⟨natCatConGen.refl, natCatConGen.symm, natCatConGen.trans⟩,
     fun _ _ ↦ natCatConGen.dom_cod_eq hΩ, fun _ _ _ ↦ natCatConGen.comp_left,
     fun _ _ _ ↦ natCatConGen.comp_right⟩
+
 theorem natCatConGen_le {Ω : Set (C × C)} {r : C → C → Prop} (hr : IsNatCatCon C r)
     (hΩ : ∀ p ∈ Ω, r p.1 p.2) {a b : C} (h : natCatConGen Ω a b) : r a b := by
   induction h with
@@ -346,10 +400,14 @@ namespace NatCatQuotient
 variable {r : C → C → Prop} (hr : IsNatCatCon C r)
 /-- Quotient projection `C → NatCatQuotient hr`. -/
 @[expose] def mk (a : C) : NatCatQuotient hr := @Quotient.mk C (setoid hr) a
+
 @[elab_as_elim] theorem ind {P : NatCatQuotient hr → Prop} (h : ∀ a, P (mk hr a))
     (x : NatCatQuotient hr) : P x := @Quotient.ind C (setoid hr) P h x
+
 theorem sound {a b : C} (h : r a b) : mk hr a = mk hr b := @Quotient.sound C (setoid hr) a b h
+
 theorem eq_iff {a b : C} : mk hr a = mk hr b ↔ r a b := @Quotient.eq C (setoid hr) a b
+
 /-- Induced composition on `NatCatQuotient hr`. -/
 noncomputable def qcomp (x y : NatCatQuotient hr)
     (h : @Quotient.lift C ℕ (setoid hr) NatCat.cod (fun _ _ h ↦ (hr.2.1 h).2) x =
@@ -359,12 +417,14 @@ noncomputable def qcomp (x y : NatCatQuotient hr)
   mk hr <| NatCat.comp (@Quotient.out C (setoid hr) x) (@Quotient.out C (setoid hr) y) <|
     (congrArg qc (@Quotient.out_eq C (setoid hr) x)).trans
       (h.trans (congrArg qd (@Quotient.out_eq C (setoid hr) y).symm))
+
 theorem qcomp_mk {a b : C} (h : NatCat.cod a = NatCat.dom b) :
     qcomp hr (mk hr a) (mk hr b) h = mk hr (NatCat.comp a b h) := by
   have ha := @Quotient.exact C (setoid hr) _ _ (@Quotient.out_eq C (setoid hr) (mk hr a))
   have hb := @Quotient.exact C (setoid hr) _ _ (@Quotient.out_eq C (setoid hr) (mk hr b))
   have h2 := (hr.2.1 ha).2.trans h
   exact sound hr (hr.1.trans (hr.2.2.1 (h2.trans (hr.2.1 hb).1.symm) h2 hb) (hr.2.2.2 h2 h ha))
+
 noncomputable instance : NatCat (NatCatQuotient hr) where
   dom := @Quotient.lift C ℕ (setoid hr) NatCat.dom fun _ _ h ↦ (hr.2.1 h).1
   cod := @Quotient.lift C ℕ (setoid hr) NatCat.cod fun _ _ h ↦ (hr.2.1 h).2
@@ -389,15 +449,21 @@ noncomputable instance : NatCat (NatCatQuotient hr) where
     exact (hcongr (qcomp_mk hr hxy) rfl).trans ((qcomp_mk hr _).trans
       ((congrArg (mk hr) (NatCat.comp_assoc hxy hyz)).trans
       ((qcomp_mk hr _).symm.trans (hcongr rfl (qcomp_mk hr hyz).symm))))
+
 @[simp] theorem dom_mk (a : C) : NatCat.dom (mk hr a) = NatCat.dom a := rfl
+
 @[simp] theorem cod_mk (a : C) : NatCat.cod (mk hr a) = NatCat.cod a := rfl
+
 @[simp] theorem idMor_eq (n : ℕ) :
     (NatCat.idMor n : NatCatQuotient hr) = mk hr (NatCat.idMor n) := rfl
+
 @[simp] theorem comp_mk {a b : C} (h : NatCat.cod a = NatCat.dom b) :
     NatCat.comp (mk hr a) (mk hr b) h = mk hr (NatCat.comp a b h) := qcomp_mk hr h
+
 /-- Canonical quotient `NatCatHom` `C → NatCatQuotient hr`. -/
 @[expose] noncomputable def hom : NatCatHom C (NatCatQuotient hr) :=
   ⟨mk hr, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun h ↦ (comp_mk hr h).symm⟩
+
 /-- Universal descent of a `NatCatHom` respecting `r` to `NatCatQuotient hr`. -/
 @[expose] def lift {D : Type v} [NatCat D] (f : NatCatHom C D)
     (hf : ∀ ⦃a b : C⦄, r a b → f a = f b) : NatCatHom (NatCatQuotient hr) D :=
@@ -405,6 +471,7 @@ noncomputable instance : NatCat (NatCatQuotient hr) where
     f.map_idMor, fun {x y} h ↦ by
       induction x using ind with | _ a => induction y using ind with | _ b =>
       rw [comp_mk (hr := hr) (a := a) (b := b) h]; exact f.map_comp _⟩
+
 @[simp] theorem lift_mk {D : Type v} [NatCat D] (f : NatCatHom C D)
     (hf : ∀ ⦃a b : C⦄, r a b → f a = f b) (a : C) : lift hr f hf (mk hr a) = f a := rfl
 end NatCatQuotient
@@ -412,16 +479,21 @@ namespace NatCatHom
 variable {D : Type v} [NatCat D] (φ : NatCatHom C D)
 /-- Kernel congruence `φ a = φ b` of a `NatCatHom`. -/
 @[expose] def ker : C → C → Prop := fun a b ↦ φ a = φ b
+
 theorem ker_def : φ.ker = fun a b ↦ φ a = φ b := rfl
+
 @[simp, grind =] theorem ker_iff (a b : C) : φ.ker a b ↔ φ a = φ b := Iff.rfl
+
 theorem ker_isNatCatCon : IsNatCatCon C φ.ker := ⟨⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩,
     fun a b h ↦ ⟨by rw [← φ.map_dom a, ← φ.map_dom b, h], by rw [← φ.map_cod a, ← φ.map_cod b, h]⟩,
     fun _ _ _ hb hc h ↦ (φ.map_comp hb).trans
       ((NatCat.comp_congr rfl h _ _).trans (φ.map_comp hc).symm),
     fun _ _ _ ha hb h ↦ (φ.map_comp ha).trans
       ((NatCat.comp_congr h rfl _ _).trans (φ.map_comp hb).symm)⟩
+
 /-- Image subcategory of a `NatCatHom`. -/
 abbrev range : Type v := { d : D // ∃ c : C, φ c = d }
+
 instance : NatCat φ.range where
   dom d := NatCat.dom d.1; cod d := NatCat.cod d.1
   idMor n := ⟨NatCat.idMor n, NatCat.idMor n, φ.map_idMor n⟩
@@ -434,9 +506,11 @@ instance : NatCat φ.range where
   idMor_comp d := Subtype.ext (NatCat.idMor_comp d.1)
   comp_idMor d := Subtype.ext (NatCat.comp_idMor d.1)
   comp_assoc hab hbc := Subtype.ext (NatCat.comp_assoc hab hbc)
+
 /-- Corestriction of `φ` onto `φ.range`. -/
 @[expose] def toRange : NatCatHom C φ.range := ⟨fun c ↦ ⟨φ c, c, rfl⟩, φ.map_dom, φ.map_cod,
     fun n ↦ Subtype.ext (φ.map_idMor n), fun h ↦ Subtype.ext (φ.map_comp h)⟩
+
 /-- First isomorphism equivalence `C / ker φ ≃ im φ` for `NatCatHom`. -/
 noncomputable def firstIsoEquiv : NatCatEquiv (NatCatQuotient φ.ker_isNatCatCon) φ.range :=
   ⟨NatCatQuotient.lift φ.ker_isNatCatCon φ.toRange (fun _ _ h ↦ Subtype.ext h),
@@ -451,6 +525,7 @@ end Congruences
   IsNatCatCon C r ∧
     (∀ ⦃a b c⦄, r b c → r (StrictNatTensorCat.tensor a b) (StrictNatTensorCat.tensor a c)) ∧
     (∀ ⦃a b c⦄, r a b → r (StrictNatTensorCat.tensor a c) (StrictNatTensorCat.tensor b c))
+
 /-- The tensor congruence on `C` generated by `Ξ ⊆ C × C`. -/
 inductive tensorConGen {C : Type u} [StrictNatTensorCat C] (Ξ : Set (C × C)) : C → C → Prop
   | of {a b} : (a, b) ∈ Ξ → tensorConGen Ξ a b | refl (a) : tensorConGen Ξ a a
@@ -464,6 +539,7 @@ inductive tensorConGen {C : Type u} [StrictNatTensorCat C] (Ξ : Set (C × C)) :
       tensorConGen Ξ (StrictNatTensorCat.tensor a b) (StrictNatTensorCat.tensor a c)
   | tensor_right {a b} (c) : tensorConGen Ξ a b →
       tensorConGen Ξ (StrictNatTensorCat.tensor a c) (StrictNatTensorCat.tensor b c)
+
 /-- Quotient of a `StrictNatTensorCat` by a tensor congruence `r`. -/
 @[expose] def StrictNatTensorQuotient {C : Type u} [StrictNatTensorCat C] {r : C → C → Prop}
     (hr : IsStrictNatTensorCon C r) : Type u := NatCatQuotient hr.1
@@ -472,6 +548,7 @@ variable {C : Type u} [StrictNatTensorCat C]
 theorem isStrictNatTensorCon_def (r : C → C → Prop) : IsStrictNatTensorCon C r = (IsNatCatCon C r ∧
     (∀ ⦃a b c⦄, r b c → r (StrictNatTensorCat.tensor a b) (StrictNatTensorCat.tensor a c)) ∧
     (∀ ⦃a b c⦄, r a b → r (StrictNatTensorCat.tensor a c) (StrictNatTensorCat.tensor b c))) := rfl
+
 theorem tensorConGen.dom_cod_eq {Ξ : Set (C × C)}
     (hΞ : ∀ p ∈ Ξ, NatCat.dom p.1 = NatCat.dom p.2 ∧ NatCat.cod p.1 = NatCat.cod p.2) {a b : C}
     (h : tensorConGen Ξ a b) : NatCat.dom a = NatCat.dom b ∧ NatCat.cod a = NatCat.cod b := by
@@ -480,6 +557,7 @@ theorem tensorConGen.dom_cod_eq {Ξ : Set (C × C)}
   | trans _ _ ih₁ ih₂ => exact ⟨ih₁.1.trans ih₂.1, ih₁.2.trans ih₂.2⟩
   | comp_left _ _ _ ih => simp [ih.2] | comp_right _ _ _ ih => simp [ih.1]
   | tensor_left _ _ ih | tensor_right _ _ ih => simp [ih.1, ih.2]
+
 theorem tensorConGen_isStrictNatTensorCon {Ξ : Set (C × C)}
     (hΞ : ∀ p ∈ Ξ, NatCat.dom p.1 = NatCat.dom p.2 ∧ NatCat.cod p.1 = NatCat.cod p.2) :
     IsStrictNatTensorCon C (tensorConGen Ξ) :=
@@ -487,6 +565,7 @@ theorem tensorConGen_isStrictNatTensorCon {Ξ : Set (C × C)}
       fun _ _ ↦ tensorConGen.dom_cod_eq hΞ, fun _ _ _ ↦ tensorConGen.comp_left,
       fun _ _ _ ↦ tensorConGen.comp_right⟩,
     fun a _ _ ↦ tensorConGen.tensor_left a, fun _ _ c ↦ tensorConGen.tensor_right c⟩
+
 theorem tensorConGen_le {Ξ : Set (C × C)} {r : C → C → Prop} (hr : IsStrictNatTensorCon C r)
     (hΞ : ∀ p ∈ Ξ, r p.1 p.2) {a b : C} (h : tensorConGen Ξ a b) : r a b := by
   induction h with
@@ -495,6 +574,7 @@ theorem tensorConGen_le {Ξ : Set (C × C)} {r : C → C → Prop} (hr : IsStric
   | comp_left hb hc _ ih => exact hr.1.2.2.1 hb hc ih
   | comp_right ha hb _ ih => exact hr.1.2.2.2 ha hb ih
   | tensor_left _ _ ih => exact hr.2.1 ih | tensor_right _ _ ih => exact hr.2.2 ih
+
 theorem natCatConGen_le_tensorConGen {Ω : Set (C × C)} {a b : C} (h : natCatConGen Ω a b) :
     tensorConGen Ω a b := by
   induction h with
@@ -506,12 +586,17 @@ namespace StrictNatTensorQuotient
 variable {r : C → C → Prop} (hr : IsStrictNatTensorCon C r)
 /-- Quotient projection `C → StrictNatTensorQuotient hr`. -/
 @[expose] def mk (a : C) : StrictNatTensorQuotient hr := NatCatQuotient.mk hr.1 a
+
 @[elab_as_elim] theorem ind {P : StrictNatTensorQuotient hr → Prop} (h : ∀ a, P (mk hr a))
     (x : StrictNatTensorQuotient hr) : P x := NatCatQuotient.ind hr.1 h x
+
 theorem sound {a b : C} (h : r a b) : mk hr a = mk hr b := NatCatQuotient.sound hr.1 h
+
 theorem eq_iff {a b : C} : mk hr a = mk hr b ↔ r a b := NatCatQuotient.eq_iff hr.1
+
 noncomputable instance : NatCat (StrictNatTensorQuotient hr) :=
   NatCatQuotient.instNatCat hr.1
+
 noncomputable instance : StrictNatTensorCat (StrictNatTensorQuotient hr) where
   toNatCat := instNatCat hr
   tensor := @Quotient.lift₂ C C (StrictNatTensorQuotient hr) (NatCatQuotient.setoid hr.1)
@@ -531,22 +616,30 @@ noncomputable instance : StrictNatTensorCat (StrictNatTensorQuotient hr) where
     exact (congrArg₂ _ (NatCatQuotient.comp_mk hr.1 hxy) (NatCatQuotient.comp_mk hr.1 hzw)).trans
       ((congrArg (mk hr) (StrictNatTensorCat.tensor_comp hxy hzw)).trans
       (NatCatQuotient.comp_mk hr.1 _).symm)
+
 @[simp] theorem dom_mk (a : C) : NatCat.dom (mk hr a) = NatCat.dom a := rfl
+
 @[simp] theorem cod_mk (a : C) : NatCat.cod (mk hr a) = NatCat.cod a := rfl
+
 @[simp] theorem idMor_eq (n : ℕ) :
     (NatCat.idMor n : StrictNatTensorQuotient hr) = mk hr (NatCat.idMor n) := rfl
+
 @[simp] theorem comp_mk {a b : C} (h : NatCat.cod a = NatCat.dom b) :
     NatCat.comp (mk hr a) (mk hr b) h = mk hr (NatCat.comp a b h) := NatCatQuotient.comp_mk hr.1 h
+
 @[simp] theorem tensor_mk (a b : C) :
     StrictNatTensorCat.tensor (mk hr a) (mk hr b) = mk hr (StrictNatTensorCat.tensor a b) := rfl
+
 /-- Canonical quotient `StrictNatTensorHom` `C → StrictNatTensorQuotient hr`. -/
 @[expose] noncomputable def hom : StrictNatTensorHom C (StrictNatTensorQuotient hr) :=
   ⟨NatCatQuotient.hom hr.1, fun _ _ ↦ rfl⟩
+
 /-- Universal descent of a `StrictNatTensorHom` respecting `r`. -/
 @[expose] def lift {D : Type v} [StrictNatTensorCat D] (f : StrictNatTensorHom C D)
     (hf : ∀ ⦃a b : C⦄, r a b → f a = f b) : StrictNatTensorHom (StrictNatTensorQuotient hr) D :=
   ⟨NatCatQuotient.lift hr.1 f.toNatCatHom hf,
     fun x y ↦ ind hr (fun a ↦ ind hr (fun b ↦ f.map_tensor a b) y) x⟩
+
 @[simp] theorem lift_mk {D : Type v} [StrictNatTensorCat D] (f : StrictNatTensorHom C D)
     (hf : ∀ ⦃a b : C⦄, r a b → f a = f b) (a : C) : lift hr f hf (mk hr a) = f a := rfl
 end StrictNatTensorQuotient
@@ -557,6 +650,7 @@ theorem ker_isStrictNatTensorCon : IsStrictNatTensorCon C Φ.toNatCatHom.ker :=
       ((congrArg (StrictNatTensorCat.tensor (Φ a)) h).trans (Φ.map_tensor a _).symm),
     fun _ _ c h ↦ (Φ.map_tensor _ c).trans
       ((congrArg (fun d ↦ StrictNatTensorCat.tensor d (Φ c)) h).trans (Φ.map_tensor _ c).symm)⟩
+
 instance : StrictNatTensorCat Φ.toNatCatHom.range where
   toNatCat := NatCatHom.instNatCatRange Φ.toNatCatHom
   tensor d₁ d₂ := ⟨StrictNatTensorCat.tensor d₁.1 d₂.1, by
@@ -569,6 +663,7 @@ instance : StrictNatTensorCat Φ.toNatCatHom.range where
   cod_tensor d₁ d₂ := StrictNatTensorCat.cod_tensor d₁.1 d₂.1
   idMor_tensor_idMor m n := Subtype.ext (StrictNatTensorCat.idMor_tensor_idMor m n)
   tensor_comp h₁ h₂ := Subtype.ext (StrictNatTensorCat.tensor_comp h₁ h₂)
+
 /-- First isomorphism equivalence `C / ker Φ ≃ im Φ` for `StrictNatTensorHom`. -/
 noncomputable def firstIsoEquiv :
     StrictNatTensorEquiv (StrictNatTensorQuotient Φ.ker_isStrictNatTensorCon)
@@ -588,15 +683,19 @@ deriving DecidableEq
 namespace DiagBoolCat
 /-- Domain of a morphism in `DiagBoolCat`. -/
 @[expose] def dom : DiagBoolCat → ℕ | .diag n _ => n | .off d _ => d
+
 /-- Codomain of a morphism in `DiagBoolCat`. -/
 @[expose] def cod : DiagBoolCat → ℕ | .diag n _ => n | .off _ c => c
+
 /-- Composition in `DiagBoolCat`. -/
 @[expose] def comp : DiagBoolCat → DiagBoolCat → DiagBoolCat
   | .diag m b₁, .diag _ b₂ => .diag m (b₁ && b₂) | a, b => .off (dom a) (cod b)
+
 /-- Tensor product in `DiagBoolCat`. -/
 @[expose] def tensor : DiagBoolCat → DiagBoolCat → DiagBoolCat
   | .diag m b₁, .diag n b₂ => .diag (m + n) (b₁ && b₂)
   | a, b => .off (dom a + dom b) (cod a + cod b)
+
 instance : StrictNatTensorCat DiagBoolCat where
   dom := dom; cod := cod; idMor n := .diag n true; comp a b _ := comp a b; tensor := tensor
   dom_idMor _ := rfl; cod_idMor _ := rfl; dom_comp {a b} _ := by cases a <;> cases b <;> rfl
@@ -615,9 +714,12 @@ instance : StrictNatTensorCat DiagBoolCat where
   tensor_comp {a b c d} hab hcd := by
     cases a <;> cases b <;> cases c <;> cases d <;>
       simp_all [dom, cod, comp, tensor, Bool.and_assoc, Bool.and_left_comm]
+
 instance : Nontrivial DiagBoolCat := ⟨⟨.diag 0 true, .diag 1 true, by decide⟩⟩
+
 /-- Endomorphism collapsing `diag 1 false` to `diag 1 true` while preserving category structure. -/
 def collapseOne : DiagBoolCat → DiagBoolCat | .diag 1 _ => .diag 1 true | x => x
+
 /-- In `DiagBoolCat`, `natCatConGen Ω ⊂ tensorConGen Ω` for `Ω = {(diag 1 false, diag 1 true)}`. -/
 theorem natCatConGen_strict_subset_tensorConGen :
     let Ω : Set (DiagBoolCat × DiagBoolCat) := {(.diag 1 false, .diag 1 true)}
@@ -647,19 +749,25 @@ variable {E : Type u} {src tgt : E → ℕ}
 /-- Formal domain of a raw tensor expression. -/
 @[expose] def dom : RawTensorExpr src tgt → ℕ
   | .idMor n => n | .of e => src e | .comp s _ => s.dom | .tensor s t => s.dom + t.dom
+
 /-- Formal codomain of a raw tensor expression. -/
 @[expose] def cod : RawTensorExpr src tgt → ℕ
   | .idMor n => n | .of e => tgt e | .comp _ t => t.cod | .tensor s t => s.cod + t.cod
+
 /-- Well-formedness predicate ensuring composability at every `comp` node. -/
 @[expose] def wf : RawTensorExpr src tgt → Prop
   | .idMor _ | .of _ => True | .comp s t => s.wf ∧ t.wf ∧ s.cod = t.dom | .tensor s t => s.wf ∧ t.wf
+
 /-- Subtype of well-formed raw tensor expressions. -/
 abbrev WFExpr (src tgt : E → ℕ) : Type u := { a : RawTensorExpr src tgt // a.wf }
+
 /-- Composition of well-formed raw tensor expressions. -/
 @[expose] def wfComp (a b : WFExpr src tgt) (h : a.1.cod = b.1.dom) : WFExpr src tgt :=
   ⟨.comp a.1 b.1, a.2, b.2, h⟩
+
 /-- Tensor product of well-formed raw tensor expressions. -/
 @[expose] def wfTensor (a b : WFExpr src tgt) : WFExpr src tgt := ⟨.tensor a.1 b.1, a.2, b.2⟩
+
 /-- Congruence generated by the strict tensor category axioms on well-formed raw terms. -/
 inductive TensorAxRel : WFExpr src tgt → WFExpr src tgt → Prop
   | refl (a) : TensorAxRel a a | symm {a b} : TensorAxRel a b → TensorAxRel b a
@@ -682,6 +790,7 @@ inductive TensorAxRel : WFExpr src tgt → WFExpr src tgt → Prop
   | tensor_comp {a b c d} (hab : a.1.cod = b.1.dom) (hcd : c.1.cod = d.1.dom) :
       TensorAxRel (wfTensor (wfComp a b hab) (wfComp c d hcd))
         (wfComp (wfTensor a c) (wfTensor b d) (by simp [wfTensor, dom, cod, hab, hcd]))
+
 theorem TensorAxRel.dom_cod_eq {a b : WFExpr src tgt} (h : TensorAxRel a b) :
     a.1.dom = b.1.dom ∧ a.1.cod = b.1.cod := by
   induction h with
@@ -694,6 +803,7 @@ theorem TensorAxRel.dom_cod_eq {a b : WFExpr src tgt} (h : TensorAxRel a b) :
   | tensor_assoc _ _ _ => exact ⟨Nat.add_assoc _ _ _, Nat.add_assoc _ _ _⟩
   | idMor_zero_tensor _ => exact ⟨Nat.zero_add _, Nat.zero_add _⟩
   | tensor_idMor_zero _ => exact ⟨Nat.add_zero _, Nat.add_zero _⟩
+
 /-- Setoid on well-formed raw tensor expressions induced by `TensorAxRel`. -/
 @[expose] def setoid (E : Type u) (src tgt : E → ℕ) : Setoid (WFExpr src tgt) :=
   ⟨TensorAxRel, ⟨TensorAxRel.refl, TensorAxRel.symm, TensorAxRel.trans⟩⟩
@@ -706,11 +816,14 @@ variable {E : Type u} {src tgt : E → ℕ}
 /-- Quotient class of a well-formed raw tensor expression. -/
 @[expose] def mk (a : RawTensorExpr.WFExpr src tgt) : FreeStrictTensorCat src tgt :=
   @Quotient.mk _ (RawTensorExpr.setoid E src tgt) a
+
 @[elab_as_elim] theorem ind {P : FreeStrictTensorCat src tgt → Prop} (h : ∀ a, P (mk a))
     (x : FreeStrictTensorCat src tgt) : P x :=
   @Quotient.ind _ (RawTensorExpr.setoid E src tgt) P h x
+
 theorem sound {a b : RawTensorExpr.WFExpr src tgt} (h : RawTensorExpr.TensorAxRel a b) :
     mk a = mk b := @Quotient.sound _ (RawTensorExpr.setoid E src tgt) _ _ h
+
 /-- Induced composition on `FreeStrictTensorCat`. -/
 noncomputable def qcomp (x y : FreeStrictTensorCat src tgt)
     (h : @Quotient.lift _ ℕ (RawTensorExpr.setoid E src tgt) (fun a ↦ a.1.cod)
@@ -723,6 +836,7 @@ noncomputable def qcomp (x y : FreeStrictTensorCat src tgt)
   mk <| RawTensorExpr.wfComp (@Quotient.out _ s x) (@Quotient.out _ s y) <|
     (congrArg qc (@Quotient.out_eq _ s x)).trans
       (h.trans (congrArg qd (@Quotient.out_eq _ s y).symm))
+
 theorem qcomp_mk {a b : RawTensorExpr.WFExpr src tgt} (h : a.1.cod = b.1.dom) :
     qcomp (mk a) (mk b) h = mk (RawTensorExpr.wfComp a b h) := by
   let s := RawTensorExpr.setoid E src tgt
@@ -730,6 +844,7 @@ theorem qcomp_mk {a b : RawTensorExpr.WFExpr src tgt} (h : a.1.cod = b.1.dom) :
   have hb := @Quotient.exact _ s _ _ (@Quotient.out_eq _ s (mk b))
   have h2 := ha.dom_cod_eq.2.trans h
   exact sound (.trans (.comp_left _ (h2.trans hb.dom_cod_eq.1.symm) h2 hb) (.comp_right b h2 h ha))
+
 noncomputable instance : StrictNatTensorCat (FreeStrictTensorCat src tgt) where
   dom := @Quotient.lift _ ℕ (RawTensorExpr.setoid E src tgt) (fun a ↦ a.1.dom)
     fun _ _ h ↦ h.dom_cod_eq.1
@@ -768,14 +883,20 @@ noncomputable instance : StrictNatTensorCat (FreeStrictTensorCat src tgt) where
     change a.1.cod = b.1.dom at hxy; change c.1.cod = d.1.dom at hzw
     exact (congrArg₂ _ (qcomp_mk hxy) (qcomp_mk hzw)).trans
       ((sound (.tensor_comp hxy hzw)).trans (qcomp_mk _).symm)
+
 /-- Generator morphism in `FreeStrictTensorCat` associated to an edge `e : E`. -/
 @[expose] def of (e : E) : FreeStrictTensorCat src tgt := mk ⟨.of e, trivial⟩
+
 @[simp] theorem dom_of (e : E) : NatCat.dom (of (src := src) (tgt := tgt) e) = src e := rfl
+
 @[simp] theorem cod_of (e : E) : NatCat.cod (of (src := src) (tgt := tgt) e) = tgt e := rfl
+
 @[simp] theorem comp_mk {a b : RawTensorExpr.WFExpr src tgt} (h : a.1.cod = b.1.dom) :
     NatCat.comp (mk a) (mk b) h = mk (RawTensorExpr.wfComp a b h) := qcomp_mk h
+
 @[simp] theorem tensor_mk (a b : RawTensorExpr.WFExpr src tgt) :
     StrictNatTensorCat.tensor (mk a) (mk b) = mk (RawTensorExpr.wfTensor a b) := rfl
+
 @[elab_as_elim] theorem term_induction {P : FreeStrictTensorCat src tgt → Prop}
     (idMor : ∀ n, P (NatCat.idMor n)) (of : ∀ e, P (of e))
     (comp : ∀ {x y} (h : NatCat.cod x = NatCat.dom y), P x → P y → P (NatCat.comp x y h))
@@ -786,6 +907,7 @@ noncomputable instance : StrictNatTensorCat (FreeStrictTensorCat src tgt) where
   | comp s t ihs iht =>
     exact (comp_mk (a := ⟨s, ht.1⟩) (b := ⟨t, ht.2.1⟩) ht.2.2) ▸ comp ht.2.2 (ihs ht.1) (iht ht.2.1)
   | tensor s t ihs iht => exact tensor (mk ⟨s, ht.1⟩) (mk ⟨t, ht.2⟩) (ihs ht.1) (iht ht.2)) x
+
 /-- Recursive evaluator of well-formed raw tensor expressions into any `StrictNatTensorCat`. -/
 @[expose] def evalRaw {C : Type v} [StrictNatTensorCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e) :
@@ -799,6 +921,7 @@ noncomputable instance : StrictNatTensorCat (FreeStrictTensorCat src tgt) where
   | .tensor s t, ⟨hs, ht⟩ => let rs := evalRaw f hdom hcod s hs; let rt := evalRaw f hdom hcod t ht
     ⟨StrictNatTensorCat.tensor rs.1 rt.1, by simp [RawTensorExpr.dom, rs.2.1, rt.2.1],
       by simp [RawTensorExpr.cod, rs.2.2, rt.2.2]⟩
+
 theorem evalRaw_rel {C : Type v} [StrictNatTensorCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e)
     {a b : RawTensorExpr.WFExpr src tgt} (h : RawTensorExpr.TensorAxRel a b) :
@@ -818,6 +941,7 @@ theorem evalRaw_rel {C : Type v} [StrictNatTensorCat C] (f : E → C)
   | tensor_idMor_zero _ => exact StrictNatTensorCat.tensor_idMor_zero _
   | idMor_tensor_idMor m n => exact StrictNatTensorCat.idMor_tensor_idMor m n
   | tensor_comp _ _ => exact StrictNatTensorCat.tensor_comp _ _
+
 /-- Universal lift of an edge interpretation `f : E → C` to a `StrictNatTensorHom`. -/
 @[expose] def lift {C : Type v} [StrictNatTensorCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e) :
@@ -829,9 +953,11 @@ theorem evalRaw_rel {C : Type v} [StrictNatTensorCat C] (f : E → C)
       induction x using ind with | _ a => induction y using ind with | _ b =>
       change a.1.cod = b.1.dom at h; rw [comp_mk h]; rfl⟩,
     fun x y ↦ ind (fun _ ↦ ind (fun _ ↦ rfl) y) x⟩
+
 @[simp] theorem lift_of {C : Type v} [StrictNatTensorCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e) (e : E) :
     lift f hdom hcod (of e) = f e := rfl
+
 theorem lift_unique {C : Type v} [StrictNatTensorCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e)
     (Φ : StrictNatTensorHom (FreeStrictTensorCat src tgt) C) (hΦ : ∀ e, Φ (of e) = f e) :
@@ -848,11 +974,13 @@ end FreeStrictTensorCat
     (src tgt : E → ℕ) (Ξ : Set (FreeStrictTensorCat src tgt × FreeStrictTensorCat src tgt))
     (Φ : StrictNatTensorHom (FreeStrictTensorCat src tgt) C) : Prop :=
   Function.Surjective Φ ∧ ∀ u v : FreeStrictTensorCat src tgt, Φ u = Φ v ↔ tensorConGen Ξ u v
+
 theorem hasTensorCatPresentation_def {E : Type u} {C : Type v} [StrictNatTensorCat C]
     (src tgt : E → ℕ) (Ξ : Set (FreeStrictTensorCat src tgt × FreeStrictTensorCat src tgt))
     (Φ : StrictNatTensorHom (FreeStrictTensorCat src tgt) C) :
     HasTensorCatPresentation src tgt Ξ Φ = (Function.Surjective Φ ∧
       ∀ u v : FreeStrictTensorCat src tgt, Φ u = Φ v ↔ tensorConGen Ξ u v) := rfl
+
 theorem HasTensorCatPresentation.wf {E : Type u} {C : Type v} [StrictNatTensorCat C]
     {src tgt : E → ℕ} {Ξ : Set (FreeStrictTensorCat src tgt × FreeStrictTensorCat src tgt)}
     {Φ : StrictNatTensorHom (FreeStrictTensorCat src tgt) C}
@@ -861,6 +989,7 @@ theorem HasTensorCatPresentation.wf {E : Type u} {C : Type v} [StrictNatTensorCa
   have heq := (hΦ.2 p.1 p.2).mpr (tensorConGen.of hp)
   exact ⟨by rw [← Φ.map_dom p.1, ← Φ.map_dom p.2, heq],
     by rw [← Φ.map_cod p.1, ← Φ.map_cod p.2, heq]⟩
+
 /-- Equivalence `StrictNatTensorQuotient (tensorConGen Ξ) ≃ C` induced by a presentation. -/
 noncomputable def HasTensorCatPresentation.quotientEquiv {E : Type u} {C : Type v}
     [StrictNatTensorCat C] {src tgt : E → ℕ}
@@ -873,10 +1002,12 @@ noncomputable def HasTensorCatPresentation.quotientEquiv {E : Type u} {C : Type 
     fun c ↦ StrictNatTensorQuotient.mk hr (hΦ.1 c).choose, StrictNatTensorQuotient.ind hr fun u ↦
       (StrictNatTensorQuotient.eq_iff hr).mpr ((hΦ.2 _ _).mp (hΦ.1 (Φ u)).choose_spec),
     fun c ↦ (hΦ.1 c).choose_spec⟩
+
 /-- Paths from `m` to `n` in a digraph with vertex set `ℕ` and edge type `E`. -/
 inductive FreeNatPath {E : Type u} (src tgt : E → ℕ) : ℕ → ℕ → Type u
   | nil (n : ℕ) : FreeNatPath src tgt n n
   | cons {m : ℕ} (e : E) (p : FreeNatPath src tgt m (src e)) : FreeNatPath src tgt m (tgt e)
+
 /-- The free `ℕ`-object category `Γ*` generated by a digraph `(E, src, tgt)`. -/
 @[ext] structure FreeNatCat {E : Type u} (src tgt : E → ℕ) : Type u where
   /-- Source object of the path. -/
@@ -891,6 +1022,7 @@ variable {E : Type u} {src tgt : E → ℕ}
 @[expose] def pathComp {m k : ℕ} (p : FreeNatPath src tgt m k) :
     ∀ {n : ℕ}, FreeNatPath src tgt k n → FreeNatPath src tgt m n
   | _, .nil _ => p | _, .cons e q => .cons e (pathComp p q)
+
 instance : NatCat (FreeNatCat src tgt) where
   dom := FreeNatCat.dom; cod := FreeNatCat.cod; idMor n := ⟨n, n, .nil n⟩
   comp a b h := ⟨a.dom, b.cod, pathComp a.path (h.symm ▸ b.path)⟩
@@ -902,12 +1034,17 @@ instance : NatCat (FreeNatCat src tgt) where
     rcases a with ⟨ad, ac, ap⟩; rcases b with ⟨bd, bc, bp⟩; rcases c with ⟨cd, cc, cp⟩
     dsimp at hab hbc; subst hab hbc; congr 1
     induction cp with | nil => rfl | cons _ _ ih => exact congrArg (FreeNatPath.cons _) ih
+
 /-- Single-edge morphism in `FreeNatCat` associated to `e : E`. -/
 @[expose] def of (e : E) : FreeNatCat src tgt := ⟨src e, tgt e, .cons e (.nil (src e))⟩
+
 @[simp] theorem dom_of (e : E) : NatCat.dom (of (src := src) (tgt := tgt) e) = src e := rfl
+
 @[simp] theorem cod_of (e : E) : NatCat.cod (of (src := src) (tgt := tgt) e) = tgt e := rfl
+
 @[simp] theorem comp_of {m : ℕ} {e : E} (p : FreeNatPath src tgt m (src e)) :
     NatCat.comp ⟨m, src e, p⟩ (of e) rfl = ⟨m, tgt e, .cons e p⟩ := rfl
+
 /-- Recursive evaluator of directed paths into any `NatCat`. -/
 @[expose] def liftGo {C : Type v} [NatCat C] (f : E → C) (hdom : ∀ e, NatCat.dom (f e) = src e)
     (hcod : ∀ e, NatCat.cod (f e) = tgt e) {m : ℕ} :
@@ -916,6 +1053,7 @@ instance : NatCat (FreeNatCat src tgt) where
   | _, .cons e p => let r := liftGo f hdom hcod p
     ⟨NatCat.comp r.1 (f e) (r.2.2.trans (hdom e).symm),
       (NatCat.dom_comp _).trans r.2.1, (NatCat.cod_comp _).trans (hcod e)⟩
+
 /-- Universal lift of an edge interpretation `f : E → C` to a `NatCatHom` out of `FreeNatCat`. -/
 @[expose] def lift {C : Type v} [NatCat C] (f : E → C) (hdom : ∀ e, NatCat.dom (f e) = src e)
     (hcod : ∀ e, NatCat.cod (f e) = tgt e) : NatCatHom (FreeNatCat src tgt) C :=
@@ -928,10 +1066,12 @@ instance : NatCat (FreeNatCat src tgt) where
           (liftGo f hdom hcod ap).2.2.symm) _ _).trans (NatCat.comp_idMor _)).symm
       | cons e q ih =>
         simp only [liftGo]; rw [← NatCat.comp_assoc]; exact NatCat.comp_congr ih rfl _ _⟩
+
 @[simp] theorem lift_of {C : Type v} [NatCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e) (e : E) :
     lift f hdom hcod (of e) = f e :=
   (NatCat.comp_congr (congrArg NatCat.idMor (hdom e).symm) rfl _ _).trans (NatCat.idMor_comp _)
+
 theorem lift_unique {C : Type v} [NatCat C] (f : E → C)
     (hdom : ∀ e, NatCat.dom (f e) = src e) (hcod : ∀ e, NatCat.cod (f e) = tgt e)
     (φ : NatCatHom (FreeNatCat src tgt) C) (hφ : ∀ e, φ (of e) = f e) : φ = lift f hdom hcod := by
@@ -945,10 +1085,12 @@ end FreeNatCat
     (Ω : Set (FreeNatCat src tgt × FreeNatCat src tgt))
     (φ : NatCatHom (FreeNatCat src tgt) C) : Prop :=
   Function.Surjective φ ∧ ∀ u v : FreeNatCat src tgt, φ u = φ v ↔ natCatConGen Ω u v
+
 theorem hasNatCatPresentation_def {E : Type u} {C : Type v} [NatCat C] (src tgt : E → ℕ)
     (Ω : Set (FreeNatCat src tgt × FreeNatCat src tgt)) (φ : NatCatHom (FreeNatCat src tgt) C) :
     HasNatCatPresentation src tgt Ω φ =
       (Function.Surjective φ ∧ ∀ u v : FreeNatCat src tgt, φ u = φ v ↔ natCatConGen Ω u v) := rfl
+
 theorem HasNatCatPresentation.wf {E : Type u} {C : Type v} [NatCat C] {src tgt : E → ℕ}
     {Ω : Set (FreeNatCat src tgt × FreeNatCat src tgt)} {φ : NatCatHom (FreeNatCat src tgt) C}
     (hφ : HasNatCatPresentation src tgt Ω φ) :
@@ -956,6 +1098,7 @@ theorem HasNatCatPresentation.wf {E : Type u} {C : Type v} [NatCat C] {src tgt :
   have heq := (hφ.2 p.1 p.2).mpr (natCatConGen.of hp)
   exact ⟨by rw [← φ.map_dom p.1, ← φ.map_dom p.2, heq],
     by rw [← φ.map_cod p.1, ← φ.map_cod p.2, heq]⟩
+
 /-- Equivalence `NatCatQuotient (natCatConGen Ω) ≃ C` induced by a presentation. -/
 noncomputable def HasNatCatPresentation.quotientEquiv {E : Type u} {C : Type v} [NatCat C]
     {src tgt : E → ℕ} {Ω : Set (FreeNatCat src tgt × FreeNatCat src tgt)}

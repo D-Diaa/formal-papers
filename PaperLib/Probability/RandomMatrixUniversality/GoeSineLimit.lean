@@ -9,17 +9,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Ladder
 
 /-!
-# GOE Bulk Matrix Kernel Convergence to the GOE Dyson Sine Kernel
+# Bulk Hermite Bounds and the Limiting GOE Dyson Sine Kernel
 
-This module establishes the bulk asymptotics of the finite-`N` GOE `2 × 2` block kernel
-`(S_N, D_N, I_N)` (for both even `N = 2(m+1)` and odd `N = 2m + 1`):
+This module develops two ingredients for bulk GOE asymptotics:
 1. Uniform bulk bounds for `TauCeti.hermiteFunction`, its derivative, and `hermiteEps`
    (including the exact odd-parity telescoping bound `|hermiteEps (2m + 1) 0| ≤ C (m+1)^{-1/4}`
    and Hermite-ODE integration by parts).
 2. The limiting GOE Dyson sine `2 × 2` matrix kernel `(goeSineS, goeSineD, goeSineI)` and its
-   antisymmetry and continuity properties.
-3. Locally uniform convergence on compact bulk subsets `u ∈ Icc a₀ b₀ ⊂ (-2, 2)` and
-   `s, t ∈ Icc (-R) R` of the rescaled GOE `(S_N, D_N, I_N^{\text{smooth}})` entries.
+   antisymmetry, derivative, and continuity properties.
 -/
 
 @[expose] public section

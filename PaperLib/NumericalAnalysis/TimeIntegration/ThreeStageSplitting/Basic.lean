@@ -171,8 +171,10 @@ noncomputable def threeStageFusedWeights (a b : ℝ) : ℕ → List (ℝ ⊕ ℝ
 
 @[simp, grind =] lemma threeStageFusedWeights_zero (a b : ℝ) :
     threeStageFusedWeights a b 0 = [] := by simp only [threeStageFusedWeights]
+
 @[simp, grind =] lemma threeStageFusedWeights_one (a b : ℝ) :
     threeStageFusedWeights a b 1 = threeStageWeights a b := by simp only [threeStageFusedWeights]
+
 @[simp, grind =] lemma threeStageFusedWeights_succ_succ (a b : ℝ) (n : ℕ) :
     threeStageFusedWeights a b (n + 2) =
       (threeStageFusedWeights a b (n + 1)).dropLast ++
@@ -298,8 +300,10 @@ lemma threeStageOscC_def (h a b : ℝ) :
 
 @[simp, grind =] lemma threeStageOscA_zero (a b : ℝ) : threeStageOscA 0 a b = 1 := by
   rw [threeStageOscA_def]; norm_num
+
 @[simp, grind =] lemma threeStageOscB_zero (a b : ℝ) : threeStageOscB 0 a b = 0 := by
   rw [threeStageOscB_def]; norm_num
+
 @[simp, grind =] lemma threeStageOscC_zero (a b : ℝ) : threeStageOscC 0 a b = 0 := by
   rw [threeStageOscC_def]; norm_num
 
@@ -320,12 +324,15 @@ lemma threeStageOscillatorMatrix_def (h a b : ℝ) :
 @[simp, grind =] lemma threeStageOscillatorMatrix_00 (h a b : ℝ) :
     threeStageOscillatorMatrix h a b 0 0 = threeStageOscA h a b := by
   unfold threeStageOscillatorMatrix; rfl
+
 @[simp, grind =] lemma threeStageOscillatorMatrix_01 (h a b : ℝ) :
     threeStageOscillatorMatrix h a b 0 1 = threeStageOscB h a b := by
   unfold threeStageOscillatorMatrix; rfl
+
 @[simp, grind =] lemma threeStageOscillatorMatrix_10 (h a b : ℝ) :
     threeStageOscillatorMatrix h a b 1 0 = threeStageOscC h a b := by
   unfold threeStageOscillatorMatrix; rfl
+
 @[simp, grind =] lemma threeStageOscillatorMatrix_11 (h a b : ℝ) :
     threeStageOscillatorMatrix h a b 1 1 = threeStageOscA h a b := by
   unfold threeStageOscillatorMatrix; rfl
@@ -350,6 +357,7 @@ lemma threeStageOscillatorStep_def (h a b : ℝ) (z : ℝ × ℝ) :
     (threeStageOscillatorStep h a b z).1 =
       threeStageOscA h a b * z.1 + threeStageOscB h a b * z.2 := by
   unfold threeStageOscillatorStep; rfl
+
 @[simp, grind =] lemma threeStageOscillatorStep_snd (h a b : ℝ) (z : ℝ × ℝ) :
     (threeStageOscillatorStep h a b z).2 =
       threeStageOscC h a b * z.1 + threeStageOscA h a b * z.2 := by

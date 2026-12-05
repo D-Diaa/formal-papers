@@ -390,16 +390,19 @@ private theorem trivial_le_evalTrivial (a : K) (f : Polynomial K) :
     trivial (Polynomial K) Λ f ≤ evalTrivial Λ a f := by
   classical rw [trivial_apply, evalTrivial_apply]; split_ifs with hf hfa
   exacts [le_rfl, absurd (by simp [hf] : f.eval a = 0) hfa, le_top, le_rfl]
+
 private theorem not_forall_evalTrivial_le_trivial (a : K) :
     ¬ ∀ f : Polynomial K, evalTrivial Λ a f ≤ trivial (Polynomial K) Λ f := fun h ↦ by
   have hle := h (Polynomial.X - Polynomial.C a)
   rw [evalTrivial_X_sub_C, trivial_of_ne_zero (Polynomial.X_sub_C_ne_zero a)] at hle
   exact WithTop.zero_ne_top (top_le_iff.mp hle)
+
 private theorem not_forall_evalTrivial_le_of_ne {a b : K} (hab : a ≠ b) :
     ¬ ∀ f : Polynomial K, evalTrivial Λ a f ≤ evalTrivial Λ b f := fun h ↦ by
   have hle := h (Polynomial.X - Polynomial.C a)
   rw [evalTrivial_X_sub_C, evalTrivial_X_sub_C_of_ne hab.symm] at hle
   exact WithTop.zero_ne_top (top_le_iff.mp hle)
+
 private theorem not_isEquiv_trivial_evalTrivial (a : K) :
     ¬ (trivial (Polynomial K) Λ).IsEquiv (evalTrivial Λ a) := fun h ↦
   WithTop.zero_ne_top ((trivial_of_ne_zero (Polynomial.X_sub_C_ne_zero a)).symm.trans

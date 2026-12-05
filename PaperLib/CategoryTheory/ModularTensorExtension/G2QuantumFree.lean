@@ -47,12 +47,14 @@ lemma g2WeightForm3_eq (u v : ℤ × ℤ) :
 def g2Deg (i : Fin 2) : ℕ := if i = 0 then 1 else 3
 
 @[simp] lemma g2Deg_zero : g2Deg 0 = 1 := rfl
+
 @[simp] lemma g2Deg_one : g2Deg 1 = 3 := rfl
 
 /-- Unit multidegree $e_i \in \mathbb{N}^2$ for $i \in \mathrm{Fin}\,2$. -/
 def g2UnitDeg (i : Fin 2) : ℕ × ℕ := if i = 0 then (1, 0) else (0, 1)
 
 @[simp] lemma g2UnitDeg_zero : g2UnitDeg 0 = (1, 0) := rfl
+
 @[simp] lemma g2UnitDeg_one : g2UnitDeg 1 = (0, 1) := rfl
 
 /-- Symmetrized Cartan pairing $i \cdot j$ for $G_2$: $0 \cdot 0 = 2$, $0 \cdot 1 = -3$,
@@ -65,8 +67,11 @@ def g2CartanDot (i j : Fin 2) : ℤ :=
   | _, _ => 6
 
 @[simp] lemma g2CartanDot_00 : g2CartanDot 0 0 = 2 := rfl
+
 @[simp] lemma g2CartanDot_01 : g2CartanDot 0 1 = -3 := rfl
+
 @[simp] lemma g2CartanDot_10 : g2CartanDot 1 0 = -3 := rfl
+
 @[simp] lemma g2CartanDot_11 : g2CartanDot 1 1 = 6 := rfl
 
 lemma g2CartanDot_symm (i j : Fin 2) : g2CartanDot i j = g2CartanDot j i := by
@@ -103,6 +108,7 @@ $\alpha_0 = (2, -1)$ and $\alpha_1 = (-3, 2)$. -/
 def g2SimpleRoot (i : Fin 2) : ℤ × ℤ := if i = 0 then (2, -1) else (-3, 2)
 
 @[simp] lemma g2SimpleRoot_zero : g2SimpleRoot 0 = (2, -1) := rfl
+
 @[simp] lemma g2SimpleRoot_one : g2SimpleRoot 1 = (-3, 2) := rfl
 
 /-- Embed a multidegree $\nu \in \mathbb{N}^2$ into the weight lattice as

@@ -56,6 +56,7 @@ private lemma mem_eval_app₂ {n : ℕ} {t₀ t₁ t₂ : PCATerm A n} {env : Fi
     (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hc : c ∈ papp₂ f a b) :
     c ∈ ((t₀.app t₁).app t₂).eval env :=
   let ⟨_, hu, huc⟩ := mem_papp₂_iff.mp hc; mem_eval_app (mem_eval_app hf ha hu) hb huc
+
 private lemma mem_eval_app₃ {n : ℕ} {t₀ t₁ t₂ t₃ : PCATerm A n} {env : Fin n → A}
     {f a b c d : A} (hf : f ∈ t₀.eval env) (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env)
     (hc : c ∈ t₃.eval env) (hd : d ∈ papp₃ f a b c) :
@@ -70,10 +71,12 @@ private lemma mem_eval_pair_term {n : ℕ} {t₁ t₂ : PCATerm A n} {env : Fin 
 private lemma mem_eval_capp {n : ℕ} (c : A) {t : PCATerm A n} {env : Fin n → A} {a b : A}
     (ha : a ∈ t.eval env) (hb : b ∈ papp c a) : b ∈ ((PCATerm.const c).app t).eval env :=
   mem_eval_app (Part.mem_some c) ha hb
+
 private lemma mem_eval_capp₂ {n : ℕ} (c : A) {t₁ t₂ : PCATerm A n} {env : Fin n → A} {a b d : A}
     (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (hd : d ∈ papp₂ c a b) :
     d ∈ (((PCATerm.const c).app t₁).app t₂).eval env :=
   mem_eval_app₂ (Part.mem_some c) ha hb hd
+
 private lemma mem_eval_capp₃ {n : ℕ} (c : A) {t₁ t₂ t₃ : PCATerm A n} {env : Fin n → A}
     {a b e d : A} (ha : a ∈ t₁.eval env) (hb : b ∈ t₂.eval env) (he : e ∈ t₃.eval env)
     (hd : d ∈ papp₃ c a b e) :
@@ -81,19 +84,26 @@ private lemma mem_eval_capp₃ {n : ℕ} (c : A) {t₁ t₂ t₃ : PCATerm A n} 
   mem_eval_app₃ (Part.mem_some c) ha hb he hd
 
 private lemma mem_ev₁_0 (x : A) : x ∈ (PCATerm.var (0 : Fin 1)).eval ![x] := Part.mem_some x
+
 private lemma mem_ev₂_0 (x y : A) : x ∈ (PCATerm.var (0 : Fin 2)).eval ![x, y] := Part.mem_some x
+
 private lemma mem_ev₂_1 (x y : A) : y ∈ (PCATerm.var (1 : Fin 2)).eval ![x, y] := Part.mem_some y
+
 private lemma mem_ev₃_0 (x y z : A) : x ∈ (PCATerm.var (0 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some x
+
 private lemma mem_ev₃_1 (x y z : A) : y ∈ (PCATerm.var (1 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some y
+
 private lemma mem_ev₃_2 (x y z : A) : z ∈ (PCATerm.var (2 : Fin 3)).eval ![x, y, z] :=
   Part.mem_some z
 
 private def pairSplitComb (f g : A) : A :=
   abst₁ (.app (.app (.const pairComb) (.app (.const f) (.var 0))) (.app (.const g) (.var 0)))
+
 private lemma pairSplitComb_mem {f g : A} (hf : f ∈ A') (hg : g ∈ A') : pairSplitComb f g ∈ A' :=
   abst₁_mem ⟨⟨pairComb_mem A', hf, trivial⟩, hg, trivial⟩
+
 private lemma mem_papp_pairSplitComb {f g x a b : A} (ha : a ∈ papp f x) (hb : b ∈ papp g x) :
     pair a b ∈ papp (pairSplitComb f g) x :=
   mem_papp_abst₁ (mem_eval_pair_term (mem_eval_capp _ (mem_ev₁_0 x) ha)
@@ -102,9 +112,11 @@ private lemma mem_papp_pairSplitComb {f g x a b : A} (ha : a ∈ papp f x) (hb :
 private def sndTransSymmComb (symm tr : A) : A :=
   abst₂ (.app (.app (.const tr) (.app (.const symm) (.app (.const sndComb) (.var 0))))
     (.app (.const sndComb) (.var 1)))
+
 private lemma sndTransSymmComb_mem {symm tr : A} (hs : symm ∈ A') (ht : tr ∈ A') :
     sndTransSymmComb symm tr ∈ A' :=
   abst₂_mem ⟨⟨ht, hs, sndComb_mem A', trivial⟩, sndComb_mem A', trivial⟩
+
 private lemma mem_papp₂_sndTransSymmComb {symm tr u₁ u₂ q₁ q₁' q₂ d : A}
     (hq₁ : q₁ ∈ papp sndComb u₁) (hq₂ : q₂ ∈ papp sndComb u₂)
     (hq₁' : q₁' ∈ papp symm q₁) (hd : d ∈ papp₂ tr q₁' q₂) :
@@ -188,6 +200,7 @@ def toRTFuncRel (f : AssemblyHom A' S T) : RTFuncRel (S.toRTObj A') (T.toRTObj A
 /-- Embeds an assembly morphism `f : AssemblyHom A' S T` as a morphism in $\mathsf{RT}(A, A')$. -/
 def toRTHom (f : AssemblyHom A' S T) : RTHom A' (S.toRTObj A') (T.toRTObj A') :=
   RTHom.mk f.toRTFuncRel
+
 lemma toRTHom_def (f : AssemblyHom A' S T) : f.toRTHom = RTHom.mk f.toRTFuncRel := by rfl
 
 @[simp] theorem toRTHom_id (A' : ElementarySubPCA A) (S : Assembly.{u, v} A) :
@@ -288,6 +301,7 @@ noncomputable def toRTHomEquiv (A' : ElementarySubPCA A) (S : Assembly.{u, v} A)
 
 @[simp, grind =] lemma toRTHomEquiv_apply (f : AssemblyHom A' S T) :
     toRTHomEquiv A' S T f = f.toRTHom := by rfl
+
 @[simp, grind =] lemma toRTHomEquiv_symm_apply (f : RTHom A' (S.toRTObj A') (T.toRTObj A')) :
     (toRTHomEquiv A' S T).symm f = ofRTHom f := by rfl
 
@@ -722,6 +736,7 @@ private def partCoverFuncRel (X : RTObj.{u, v} A') :
 /-- Canonical morphism $\varepsilon_X : \iota(\widehat{X}) \to X$ in $\mathsf{RT}(A, A')$. -/
 def partCoverHom (X : RTObj.{u, v} A') : RTHom A' (X.partCoverAsm.toRTObj A') X :=
   RTHom.mk X.partCoverFuncRel
+
 private lemma partCoverHom_def (X : RTObj.{u, v} A') :
     X.partCoverHom = RTHom.mk X.partCoverFuncRel := by rfl
 

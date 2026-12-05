@@ -45,7 +45,9 @@ section SignedWitnessSat
 universe u v w w'
 
 private def ltArith : Language.arithmetic.BoundedFormula Empty 2 := Term.lt (&0) (&1)
+
 private def leArith : Language.arithmetic.BoundedFormula Empty 2 := Term.le (&0) (&1)
+
 private def leNumArith (n : ℕ) : Language.arithmetic.BoundedFormula Empty 1 :=
   Term.le (L := Language.arithmetic) (&0) (n : Language.arithmetic.Term (Empty ⊕ Fin 1))
 

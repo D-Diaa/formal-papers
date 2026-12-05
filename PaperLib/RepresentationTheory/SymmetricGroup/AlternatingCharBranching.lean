@@ -9,10 +9,12 @@ import TauCeti.RepresentationTheory.Symmetric.Specht.Extremes
 /-!
 # Alternating Character Difference Branching on $A_a \times A_b$
 
-Proves the Littlewood–Richardson-bounded sign-odd restriction expansions of
-`SymmetricGroup.altCharDiff` along `A_a × A_b → A_{a+b}`
-(`SymmetricGroup.exists_altCharDiff_finSumPerm_expansion`) and along `A_a → A_{a+1}`
-(`SymmetricGroup.exists_altCharDiff_finSumPerm_one_expansion`).
+Proves sign-odd restriction expansions of `SymmetricGroup.altCharDiff`:
+- along `A_a × A_b → A_{a+b}` (`SymmetricGroup.exists_altCharDiff_finSumPerm_expansion`), with
+  integer coefficients bounded in absolute value by Littlewood–Richardson coefficients and
+  squaring to `1` when the Littlewood–Richardson coefficient is `1`;
+- along `A_a → A_{a+1}` (`SymmetricGroup.exists_altCharDiff_finSumPerm_one_expansion`), with
+  integer coefficients squaring to `1` when `c^lam_{α,(1)} = 1`.
 
 ## Main declarations
 
@@ -411,9 +413,9 @@ theorem exists_altCharDiff_finSumPerm_expansion {a b : ℕ} (ha : 2 ≤ a) (hb :
     · simp
 
 /-- Single-factor restriction expansion (`b = 1`): for `2 ≤ a` and self-conjugate
-`lam : (a + 1).Partition`, there exist integers `ε1 α : ℤ` with `|(ε1 α : ℝ)| ≤ c^lam_{α,(1)}`,
-`(ε1 α)^2 = 1` when `α = α'` and `c^lam_{α,(1)} = 1`, and for all `σ ∈ A_a`,
-`altCharDiff lam (finSumPerm σ 1) = ∑ α=α', ε1 α * altCharDiff α σ`. -/
+`lam : (a + 1).Partition`, there exist integers `ε1 α : ℤ` such that `(ε1 α)^2 = 1` when
+`α = α'` and `littlewoodRichardsonCoeff α (Nat.Partition.indiscrete 1) lam = 1`, and for all
+`σ ∈ A_a`, `altCharDiff lam (finSumPerm σ 1) = ∑ α=α', ε1 α * altCharDiff α σ`. -/
 theorem exists_altCharDiff_finSumPerm_one_expansion {a : ℕ} (ha : 2 ≤ a)
     (lam : (a + 1).Partition) (hlam : lam.conjugate = lam) :
     ∃ ε1 : a.Partition → ℤ,

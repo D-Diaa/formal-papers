@@ -57,26 +57,33 @@ real-valued plurisubharmonic function on `Ω` inherits every real upper bound ho
 def pshHull (Ω K : Set V) : Set V :=
   {z ∈ Ω | ∀ u : V → ℝ, ContinuousOn u Ω →
     IsPlurisubharmonicOn (fun w ↦ (u w : EReal)) Ω → ∀ c : ℝ, (∀ w ∈ K, u w ≤ c) → u z ≤ c}
+
 /-- Explicit unfolding of `Complex.pshHull`. -/
 theorem pshHull_def (Ω K : Set V) : pshHull Ω K = {z ∈ Ω | ∀ u : V → ℝ, ContinuousOn u Ω →
     IsPlurisubharmonicOn (fun w ↦ (u w : EReal)) Ω → ∀ c : ℝ, (∀ w ∈ K, u w ≤ c) → u z ≤ c} := rfl
+
 /-- Membership characterization for the plurisubharmonic hull `Complex.pshHull`. -/
 @[simp, grind =] theorem mem_pshHull_iff {Ω K : Set V} {z : V} : z ∈ pshHull Ω K ↔ z ∈ Ω ∧
     ∀ u : V → ℝ, ContinuousOn u Ω → IsPlurisubharmonicOn (fun w ↦ (u w : EReal)) Ω →
       ∀ c : ℝ, (∀ w ∈ K, u w ≤ c) → u z ≤ c := Iff.rfl
+
 /-- `pshHull Ω K` is contained in `Ω`. -/
 theorem pshHull_subset (Ω K : Set V) : pshHull Ω K ⊆ Ω := fun _ hz ↦ hz.1
+
 /-- When `K ⊆ Ω`, `K` is contained in `pshHull Ω K`. -/
 theorem subset_pshHull {Ω K : Set V} (hK : K ⊆ Ω) : K ⊆ pshHull Ω K :=
   fun z hzK ↦ ⟨hK hzK, fun _ _ _ _ hc ↦ hc z hzK⟩
+
 /-- The plurisubharmonic hull of the empty set is empty. -/
 @[simp, grind =] theorem pshHull_empty (Ω : Set V) : pshHull Ω (∅ : Set V) = ∅ :=
   eq_empty_of_forall_notMem fun _ hz ↦
     (hz.2 (fun _ ↦ 1) continuousOn_const (isPlurisubharmonicOn_coe_const 1 Ω) 0 (by simp)).not_gt
       zero_lt_one
+
 /-- The plurisubharmonic hull in the empty ambient set is empty. -/
 @[simp, grind =] theorem empty_pshHull (K : Set V) : pshHull (∅ : Set V) K = ∅ :=
   subset_empty_iff.mp (pshHull_subset ∅ K)
+
 /-- Monotonicity of `pshHull Ω K` in `K`. -/
 @[gcongr] theorem pshHull_mono_right {Ω K₁ K₂ : Set V} (hK : K₁ ⊆ K₂) :
     pshHull Ω K₁ ⊆ pshHull Ω K₂ :=
@@ -118,12 +125,15 @@ theorem pshHull_subset_holomorphicHull {Ω : Set V} (hΩ : IsOpen Ω) (K : Set V
 compact subset `K ⊆ Ω`. -/
 def IsPshConvex (Ω : Set V) : Prop :=
   ∀ ⦃K : Set V⦄, K ⊆ Ω → IsCompact K → IsCompact (pshHull Ω K)
+
 /-- Explicit unfolding of `Complex.IsPshConvex`. -/
 theorem isPshConvex_def (Ω : Set V) :
     IsPshConvex Ω = ∀ ⦃K : Set V⦄, K ⊆ Ω → IsCompact K → IsCompact (pshHull Ω K) := rfl
+
 /-- Characterization of `Complex.IsPshConvex` via compactness of plurisubharmonic hulls. -/
 @[simp, grind =] theorem isPshConvex_iff {Ω : Set V} :
     IsPshConvex Ω ↔ ∀ ⦃K : Set V⦄, K ⊆ Ω → IsCompact K → IsCompact (pshHull Ω K) := Iff.rfl
+
 /-- The empty set is plurisubharmonically convex. -/
 theorem isPshConvex_empty : IsPshConvex (∅ : Set V) := fun _ _ _ ↦ by
   rw [empty_pshHull]; exact isCompact_empty
@@ -214,16 +224,20 @@ compact for every `c : ℝ`. -/
 def IsPseudoconvex (Ω : Set V) : Prop :=
   IsOpen Ω ∧ ∃ ψ : V → ℝ, ContinuousOn ψ Ω ∧ IsPlurisubharmonicOn (fun z ↦ (ψ z : EReal)) Ω ∧
     ∀ c : ℝ, IsCompact {z ∈ Ω | ψ z ≤ c}
+
 /-- Explicit unfolding of `Complex.IsPseudoconvex`. -/
 theorem isPseudoconvex_def (Ω : Set V) : IsPseudoconvex Ω = (IsOpen Ω ∧ ∃ ψ : V → ℝ,
     ContinuousOn ψ Ω ∧ IsPlurisubharmonicOn (fun z ↦ (ψ z : EReal)) Ω ∧
       ∀ c : ℝ, IsCompact {z ∈ Ω | ψ z ≤ c}) := rfl
+
 /-- Characterization of `Complex.IsPseudoconvex` via continuous plurisubharmonic exhaustions. -/
 @[simp, grind =] theorem isPseudoconvex_iff {Ω : Set V} : IsPseudoconvex Ω ↔ IsOpen Ω ∧
     ∃ ψ : V → ℝ, ContinuousOn ψ Ω ∧ IsPlurisubharmonicOn (fun z ↦ (ψ z : EReal)) Ω ∧
       ∀ c : ℝ, IsCompact {z ∈ Ω | ψ z ≤ c} := Iff.rfl
+
 /-- Every pseudoconvex set is open. -/
 theorem IsPseudoconvex.isOpen {Ω : Set V} (hΩ : IsPseudoconvex Ω) : IsOpen Ω := hΩ.1
+
 /-- The empty set is pseudoconvex. -/
 theorem isPseudoconvex_empty : IsPseudoconvex (∅ : Set V) :=
   ⟨isOpen_empty, fun _ ↦ 0, continuousOn_empty _, isPlurisubharmonicOn_empty _, fun _ ↦ by simp⟩
@@ -262,20 +276,24 @@ admits a `C^∞` function `ψ : V → ℝ` on `Ω` that is strictly plurisubharm
 def HasSmoothStrictlyPshExhaustion (Ω : Set V) : Prop :=
   IsOpen Ω ∧ ∃ ψ : V → ℝ, ContDiffOn ℝ ∞ ψ Ω ∧
     (∀ z ∈ Ω, TauCeti.IsStrictlyPlurisubharmonicAt ψ z) ∧ ∀ c : ℝ, IsCompact {z ∈ Ω | ψ z ≤ c}
+
 /-- Explicit unfolding of `Complex.HasSmoothStrictlyPshExhaustion`. -/
 theorem hasSmoothStrictlyPshExhaustion_def (Ω : Set V) : HasSmoothStrictlyPshExhaustion Ω =
     (IsOpen Ω ∧ ∃ ψ : V → ℝ, ContDiffOn ℝ ∞ ψ Ω ∧
       (∀ z ∈ Ω, TauCeti.IsStrictlyPlurisubharmonicAt ψ z) ∧
       ∀ c : ℝ, IsCompact {z ∈ Ω | ψ z ≤ c}) := rfl
+
 /-- Characterization of `Complex.HasSmoothStrictlyPshExhaustion` via `C^∞` strictly
 plurisubharmonic exhaustions. -/
 @[simp, grind =] theorem hasSmoothStrictlyPshExhaustion_iff {Ω : Set V} :
     HasSmoothStrictlyPshExhaustion Ω ↔ IsOpen Ω ∧ ∃ ψ : V → ℝ, ContDiffOn ℝ ∞ ψ Ω ∧
       (∀ z ∈ Ω, TauCeti.IsStrictlyPlurisubharmonicAt ψ z) ∧
       ∀ c : ℝ, IsCompact {z ∈ Ω | ψ z ≤ c} := Iff.rfl
+
 /-- Every set admitting a smooth strictly plurisubharmonic exhaustion is open. -/
 theorem HasSmoothStrictlyPshExhaustion.isOpen {Ω : Set V}
     (hΩ : HasSmoothStrictlyPshExhaustion Ω) : IsOpen Ω := hΩ.1
+
 /-- Every open set admitting a smooth strictly plurisubharmonic exhaustion is pseudoconvex. -/
 theorem HasSmoothStrictlyPshExhaustion.isPseudoconvex {Ω : Set V}
     (hΩ : HasSmoothStrictlyPshExhaustion Ω) : IsPseudoconvex Ω := by
@@ -283,6 +301,7 @@ theorem HasSmoothStrictlyPshExhaustion.isPseudoconvex {Ω : Set V}
   exact ⟨hopen, ψ, hψ_smooth.continuousOn,
     isPlurisubharmonicOn_coe_of_isStrictlyPlurisubharmonicAt hopen (hψ_smooth.of_le (by simp))
       hψ_strict, hψ_exh⟩
+
 /-- The empty set admits a smooth strictly plurisubharmonic exhaustion. -/
 theorem hasSmoothStrictlyPshExhaustion_empty : HasSmoothStrictlyPshExhaustion (∅ : Set V) :=
   ⟨isOpen_empty, fun _ ↦ 0, contDiffOn_empty, fun _ hz ↦ False.elim hz, fun _ ↦ by simp⟩
@@ -352,22 +371,27 @@ def IsDomainOfHolomorphy (Ω : Set V) : Prop :=
   IsOpen Ω ∧ ∀ U₁ U₂ : Set V, IsOpen U₁ → IsOpen U₂ → U₁.Nonempty → U₁ ⊆ Ω ∩ U₂ →
     IsConnected U₂ → ¬ U₂ ⊆ Ω →
     ∃ f : V → ℂ, DifferentiableOn ℂ f Ω ∧ ∀ g : V → ℂ, DifferentiableOn ℂ g U₂ → ¬ EqOn f g U₁
+
 /-- Explicit unfolding of `Complex.IsDomainOfHolomorphy`. -/
 theorem isDomainOfHolomorphy_def (Ω : Set V) : IsDomainOfHolomorphy Ω = (IsOpen Ω ∧
     ∀ U₁ U₂ : Set V, IsOpen U₁ → IsOpen U₂ → U₁.Nonempty → U₁ ⊆ Ω ∩ U₂ → IsConnected U₂ →
       ¬ U₂ ⊆ Ω → ∃ f : V → ℂ, DifferentiableOn ℂ f Ω ∧
         ∀ g : V → ℂ, DifferentiableOn ℂ g U₂ → ¬ EqOn f g U₁) := rfl
+
 /-- Characterization of `Complex.IsDomainOfHolomorphy` via non-extendability across every
 protruding connected open set. -/
 @[simp, grind =] theorem isDomainOfHolomorphy_iff {Ω : Set V} : IsDomainOfHolomorphy Ω ↔
     IsOpen Ω ∧ ∀ U₁ U₂ : Set V, IsOpen U₁ → IsOpen U₂ → U₁.Nonempty → U₁ ⊆ Ω ∩ U₂ →
       IsConnected U₂ → ¬ U₂ ⊆ Ω → ∃ f : V → ℂ, DifferentiableOn ℂ f Ω ∧
         ∀ g : V → ℂ, DifferentiableOn ℂ g U₂ → ¬ EqOn f g U₁ := Iff.rfl
+
 /-- Every domain of holomorphy is open. -/
 theorem IsDomainOfHolomorphy.isOpen {Ω : Set V} (hΩ : IsDomainOfHolomorphy Ω) : IsOpen Ω := hΩ.1
+
 /-- The empty set is vacuously a domain of holomorphy. -/
 theorem isDomainOfHolomorphy_empty : IsDomainOfHolomorphy (∅ : Set V) :=
   ⟨isOpen_empty, fun _ _ _ _ ⟨_, hz⟩ hsub _ _ ↦ False.elim (hsub hz).1⟩
+
 /-- The full ambient space `Set.univ` is a domain of holomorphy. -/
 theorem isDomainOfHolomorphy_univ : IsDomainOfHolomorphy (univ : Set V) :=
   ⟨isOpen_univ, fun _ U₂ _ _ _ _ _ hnot ↦ False.elim (hnot (subset_univ U₂))⟩
@@ -482,9 +506,11 @@ private lemma neg_log_one_sub_sq_le_iff {t c : ℝ} (ht0 : 0 ≤ t) :
 /-- The open **Euclidean ball** `{z | ∑ j, ‖z j - c j‖ ^ 2 < R ^ 2}` in `ι → ℂ`. -/
 def euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) (R : ℝ) : Set (ι → ℂ) :=
   {z | ∑ j : ι, ‖z j - c j‖ ^ 2 < R ^ 2}
+
 /-- Explicit unfolding of `Complex.euclideanBall`. -/
 theorem euclideanBall_def {ι : Type*} [Fintype ι] (c : ι → ℂ) (R : ℝ) :
     euclideanBall c R = {z | ∑ j : ι, ‖z j - c j‖ ^ 2 < R ^ 2} := rfl
+
 /-- Membership characterization for `Complex.euclideanBall`. -/
 @[simp, grind =] theorem mem_euclideanBall_iff {ι : Type*} [Fintype ι] {c : ι → ℂ} {R : ℝ}
     {z : ι → ℂ} : z ∈ euclideanBall c R ↔ ∑ j : ι, ‖z j - c j‖ ^ 2 < R ^ 2 := Iff.rfl
@@ -506,15 +532,18 @@ private lemma euclideanBall_eq_image_ball {ι : Type*} [Fintype ι] (c : ι → 
 theorem isOpen_euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) (R : ℝ) :
     IsOpen (euclideanBall c R) :=
   euclideanBall_eq_image_ball c R ▸ (EuclideanSpace.equiv ι ℂ).toHomeomorph.isOpenMap _ isOpen_ball
+
 /-- Every Euclidean ball `euclideanBall c R` is `ℝ`-convex. -/
 theorem convex_euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) (R : ℝ) :
     Convex ℝ (euclideanBall c R) :=
   euclideanBall_eq_image_ball c R ▸
     (convex_ball _ _).linear_image ((EuclideanSpace.equiv ι ℂ).toLinearMap.restrictScalars ℝ)
+
 /-- Every Euclidean ball `euclideanBall c R` of positive radius `0 < R` is connected. -/
 theorem isConnected_euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) {R : ℝ} (hR : 0 < R) :
     IsConnected (euclideanBall c R) :=
   (convex_euclideanBall c R).isConnected ⟨c, by simp [euclideanBall_def, pow_pos hR 2]⟩
+
 /-- Every Euclidean ball `euclideanBall c R` is bounded in `ι → ℂ`. -/
 theorem isBounded_euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) (R : ℝ) :
     IsBounded (euclideanBall c R) :=
@@ -551,6 +580,7 @@ theorem hasSmoothStrictlyPshExhaustion_univ {V : Type*} [NormedAddCommGroup V] [
   rw [← hasSmoothStrictlyPshExhaustion_image_continuousLinearEquiv e,
     image_univ_of_surjective e.surjective]
   exact hasSmoothStrictlyPshExhaustion_univ_pi
+
 /-- `Set.univ` in any finite-dimensional complex normed space (including `ι → ℂ`, `ℂ`, and
 `EuclideanSpace ℂ (Fin n)`) is pseudoconvex. -/
 theorem isPseudoconvex_univ {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
@@ -663,6 +693,7 @@ theorem isPseudoconvex_of_isOpen_complex {Ω : Set ℂ} (hΩ : IsOpen Ω) : IsPs
       (e.toHomeomorph.isOpenMap Ω hΩ) hne' (hpull.congr fun w _ ↦ by
         have hcompl : (e '' Ω)ᶜ = e '' Ωᶜ := (e.toEquiv.image_compl Ω).symm
         dsimp only; rw [hcompl, ← e.apply_symm_apply w, infDist_image hiso, e.symm_apply_apply])
+
 /-- **Under standard Lean axioms, dimension-one base case**: every open subset of `Fin 1 → ℂ` is
 pseudoconvex. -/
 theorem isPseudoconvex_of_isOpen_fin_one {Ω : Set (Fin 1 → ℂ)} (hΩ : IsOpen Ω) :
@@ -697,6 +728,7 @@ theorem isDomainOfHolomorphy_of_isOpen_complex {Ω : Set ℂ} (hΩ : IsOpen Ω) 
     IsDomainOfHolomorphy Ω :=
   isDomainOfHolomorphy_of_exists_sep hΩ fun p hp ↦
     ⟨ContinuousLinearMap.id ℂ ℂ, fun z hz h0 ↦ hp ((show z = p from sub_eq_zero.mp h0) ▸ hz)⟩
+
 /-- **Under standard Lean axioms, dimension-one base case**: every open subset of `Fin 1 → ℂ` is a
 domain of
 holomorphy. -/
@@ -758,10 +790,12 @@ theorem hasSmoothStrictlyPshExhaustion_ball_euclideanSpace {n : ℕ}
     (c : EuclideanSpace ℂ (Fin n)) {R : ℝ} (hR : 0 < R) :
     HasSmoothStrictlyPshExhaustion (ball c R) :=
   hasSmoothStrictlyPshExhaustion_ball_innerProduct c hR
+
 /-- Every open ball `Metric.ball c R` (`0 < R`) in `EuclideanSpace ℂ (Fin n)` is pseudoconvex. -/
 theorem isPseudoconvex_ball_euclideanSpace {n : ℕ} (c : EuclideanSpace ℂ (Fin n)) {R : ℝ}
     (hR : 0 < R) : IsPseudoconvex (ball c R) :=
   (hasSmoothStrictlyPshExhaustion_ball_euclideanSpace c hR).isPseudoconvex
+
 /-- Every open ball `Metric.ball c R` in `EuclideanSpace ℂ (Fin n)` is a domain of holomorphy. -/
 theorem isDomainOfHolomorphy_ball_euclideanSpace {n : ℕ} (c : EuclideanSpace ℂ (Fin n)) (R : ℝ) :
     IsDomainOfHolomorphy (ball c R) :=
@@ -774,10 +808,12 @@ theorem hasSmoothStrictlyPshExhaustion_euclideanBall {ι : Type*} [Fintype ι] (
   rw [euclideanBall_eq_image_ball, abs_of_pos hR,
     hasSmoothStrictlyPshExhaustion_image_continuousLinearEquiv]
   exact hasSmoothStrictlyPshExhaustion_ball_innerProduct ((EuclideanSpace.equiv ι ℂ).symm c) hR
+
 /-- Every open Euclidean ball `euclideanBall c R` (`0 < R`) in `ι → ℂ` is pseudoconvex. -/
 theorem isPseudoconvex_euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) {R : ℝ} (hR : 0 < R) :
     IsPseudoconvex (euclideanBall c R) :=
   (hasSmoothStrictlyPshExhaustion_euclideanBall c hR).isPseudoconvex
+
 /-- Every open Euclidean ball `euclideanBall c R` in `ι → ℂ` is a domain of holomorphy. -/
 theorem isDomainOfHolomorphy_euclideanBall {ι : Type*} [Fintype ι] (c : ι → ℂ) (R : ℝ) :
     IsDomainOfHolomorphy (euclideanBall c R) :=

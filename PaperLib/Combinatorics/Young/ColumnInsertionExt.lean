@@ -67,18 +67,24 @@ theorem colPieriRows_def (col : List α) (cols : List (List α)) :
   cases col <;> rfl
 
 @[simp] theorem colPieri_nil (cols : List (List α)) : colPieri [] cols = cols := (rfl)
+
 @[simp] theorem colPieri_cons_left (x : α) (xs : List α) (cols : List (List α)) :
     colPieri (x :: xs) cols = colPieri xs (colInsertCols x cols) := (rfl)
+
 theorem colPieri_append (xs₁ xs₂ : List α) (cols : List (List α)) :
     colPieri (xs₁ ++ xs₂) cols = colPieri xs₂ (colPieri xs₁ cols) := by simp [colPieri]
+
 @[simp] theorem colPieriRows_nil (cols : List (List α)) : colPieriRows ([] : List α) cols = [] :=
   (rfl)
+
 @[simp] theorem colPieriRows_cons (x : α) (xs : List α) (cols : List (List α)) :
     colPieriRows (x :: xs) cols = colInsertRow x cols :: colPieriRows xs (colInsertCols x cols) :=
   (rfl)
+
 @[simp] theorem length_colPieriRows (col : List α) (cols : List (List α)) :
     (colPieriRows col cols).length = col.length := by
   induction col generalizing cols with | nil => simp | cons _ _ ih => simp [ih]
+
 theorem colPieriRows_append (xs₁ xs₂ : List α) (cols : List (List α)) :
     colPieriRows (xs₁ ++ xs₂) cols =
       colPieriRows xs₁ cols ++ colPieriRows xs₂ (colPieri xs₁ cols) := by
@@ -240,6 +246,7 @@ theorem reverseColPieri_def (rs : List ℕ) (cols : List (List α)) :
 
 @[simp] theorem reverseColPieri_nil (cols : List (List α)) :
     reverseColPieri ([] : List ℕ) cols = ([], cols) := (rfl)
+
 @[simp] theorem reverseColPieri_cons (r : ℕ) (rs : List ℕ) (cols : List (List α)) :
     reverseColPieri (r :: rs) cols =
       let rest := reverseColPieri rs cols
@@ -676,8 +683,10 @@ def toCols {μ : YoungDiagram} (T : SemistandardYoungTableau μ) : List (List �
 theorem toCols_def {μ : YoungDiagram} (T : SemistandardYoungTableau μ) :
     T.toCols =
       (List.range (μ.rowLen 0)).map fun j ↦ (List.range (μ.colLen j)).map fun i ↦ T i j := (rfl)
+
 @[simp] theorem length_toCols {μ : YoungDiagram} (T : SemistandardYoungTableau μ) :
     T.toCols.length = μ.rowLen 0 := by simp [toCols]
+
 theorem getD_toCols {μ : YoungDiagram} (T : SemistandardYoungTableau μ) (j : ℕ) :
     T.toCols.getD j [] = (List.range (μ.colLen j)).map fun i ↦ T i j := by
   by_cases hj : j < μ.rowLen 0
@@ -685,6 +694,7 @@ theorem getD_toCols {μ : YoungDiagram} (T : SemistandardYoungTableau μ) (j : �
   · have h0 : μ.colLen j = 0 := Nat.eq_zero_of_not_pos fun hpos ↦
       hj (YoungDiagram.mem_iff_lt_rowLen.mp (YoungDiagram.mem_iff_lt_colLen.mpr hpos))
     rw [List.getD_eq_default _ _ (by simpa using not_lt.mp hj), h0]; rfl
+
 theorem length_getD_toCols {μ : YoungDiagram} (T : SemistandardYoungTableau μ) (j : ℕ) :
     (T.toCols.getD j []).length = μ.colLen j := by rw [getD_toCols]; simp
 
@@ -744,6 +754,7 @@ def ofCols {μ : YoungDiagram} (cols : List (List ℕ)) (h : cols.IsTableauCols)
 @[simp] theorem ofCols_apply {μ : YoungDiagram} (cols : List (List ℕ)) (h : cols.IsTableauCols)
     (hsh : ∀ j, (cols.getD j []).length = μ.colLen j) (i j : ℕ) :
     ofCols cols h hsh i j = (cols.getD j []).getD i 0 := (rfl)
+
 @[simp] theorem ofCols_toCols {μ : YoungDiagram} (T : SemistandardYoungTableau μ) :
     ofCols T.toCols T.isTableauCols_toCols T.length_getD_toCols = T := by
   ext i j; simp only [ofCols_apply, getD_toCols]
@@ -792,6 +803,7 @@ def colEquiv (μ : YoungDiagram) :
 
 @[simp] theorem colEquiv_apply_coe {μ : YoungDiagram} (T : SemistandardYoungTableau μ) :
     (colEquiv μ T : List (List ℕ)) = T.toCols := (rfl)
+
 @[simp] theorem colEquiv_symm_apply {μ : YoungDiagram}
     (c : {cols : List (List ℕ) // cols.IsTableauCols ∧
       ∀ j, (cols.getD j []).length = μ.colLen j}) :

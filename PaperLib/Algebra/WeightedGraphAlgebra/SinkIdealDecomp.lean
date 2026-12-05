@@ -134,6 +134,7 @@ namespace SinkTargetPath
 @[expose] def nil (s : SinkVertex V) : SinkTargetPath s := ⟨s.val, Path.nil⟩
 
 @[simp, grind =] theorem nil_source (s : SinkVertex V) : (nil s).source = s.val := rfl
+
 @[simp, grind =] theorem nil_path (s : SinkVertex V) : (nil s).path = Path.nil := rfl
 
 /-- Prepending an arrow `e : a ⟶ p.source` onto a sink-target path `p : SinkTargetPath s`. -/

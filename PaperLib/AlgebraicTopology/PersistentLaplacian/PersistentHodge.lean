@@ -91,18 +91,22 @@ instance instNormedAddCommGroupPrevChain (A : FiniteHilbertComplex.{u}) :
     ∀ n, NormedAddCommGroup (A.PrevChain n)
   | 0 => inferInstanceAs (NormedAddCommGroup (EuclideanSpace ℝ PEmpty.{u + 1}))
   | n + 1 => A.normedAddCommGroup n
+
 instance instInnerProductSpacePrevChain (A : FiniteHilbertComplex.{u}) :
     ∀ n, InnerProductSpace ℝ (A.PrevChain n)
   | 0 => inferInstanceAs (InnerProductSpace ℝ (EuclideanSpace ℝ PEmpty.{u + 1}))
   | n + 1 => A.innerProductSpace n
+
 instance instCompleteSpacePrevChain (A : FiniteHilbertComplex.{u}) :
     ∀ n, CompleteSpace (A.PrevChain n)
   | 0 => inferInstanceAs (CompleteSpace (EuclideanSpace ℝ PEmpty.{u + 1}))
   | n + 1 => A.completeSpace n
+
 instance instFiniteDimensionalPrevChain (A : FiniteHilbertComplex.{u}) :
     ∀ n, FiniteDimensional ℝ (A.PrevChain n)
   | 0 => inferInstanceAs (FiniteDimensional ℝ (EuclideanSpace ℝ PEmpty.{u + 1}))
   | n + 1 => A.finiteDimensional n
+
 instance instSubsingletonPrevChainZero (A : FiniteHilbertComplex.{u}) :
     Subsingleton (A.PrevChain 0) :=
   inferInstanceAs (Subsingleton (EuclideanSpace ℝ PEmpty.{u + 1}))
@@ -110,12 +114,16 @@ instance instSubsingletonPrevChainZero (A : FiniteHilbertComplex.{u}) :
 /-- Outgoing boundary operator `d_n^{\mathrm{out}} : C_n →L[ℝ] C_n^{\mathrm{prev}}`. -/
 def outBoundary (A : FiniteHilbertComplex.{u}) : (n : ℕ) → A.chain n →L[ℝ] A.PrevChain n
   | 0 => 0 | n + 1 => A.d n
+
 theorem outBoundary_def (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     A.outBoundary n = match n with | 0 => 0 | m + 1 => A.d m := rfl
+
 @[simp, grind =] theorem outBoundary_zero (A : FiniteHilbertComplex.{u}) :
     A.outBoundary 0 = 0 := rfl
+
 @[simp, grind =] theorem outBoundary_succ (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     A.outBoundary (n + 1) = A.d n := rfl
+
 @[simp, grind =] theorem outBoundary_comp_d (A : FiniteHilbertComplex.{u}) :
     (n : ℕ) → (A.outBoundary n).comp (A.d n) = 0
   | 0 => ContinuousLinearMap.zero_comp _ | n + 1 => A.d_comp n
@@ -135,6 +143,7 @@ abbrev Homology (A : FiniteHilbertComplex.{u}) (n : ℕ) : Type u :=
 
 /-- The `n`-th Betti number `β_n(A) = \dim_ℝ H_n(A)`. -/
 def bettiNumber (A : FiniteHilbertComplex.{u}) (n : ℕ) : ℕ := Module.finrank ℝ (A.Homology n)
+
 theorem bettiNumber_def (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     A.bettiNumber n = Module.finrank ℝ (A.Homology n) := rfl
 
@@ -145,6 +154,7 @@ def ofSubmoduleFamily (X : FiniteHilbertComplex.{u}) (S : ∀ n, Submodule ℝ (
   completeSpace n := (Submodule.isClosed_of_finiteDimensional (S n)).completeSpace_coe
   finiteDimensional _ := inferInstance; d n := (X.d n).restrict (hS n)
   d_comp n := by ext x; exact X.d_comp_apply n x.1
+
 @[simp, grind =] theorem coe_ofSubmoduleFamily_d (X : FiniteHilbertComplex.{u})
     (S : ∀ n, Submodule ℝ (X.chain n)) (hS : ∀ n, ∀ x ∈ S (n + 1), X.d n x ∈ S n)
     (n : ℕ) (x : S (n + 1)) : (((X.ofSubmoduleFamily S hS).d n x : S n).1) = X.d n x.1 := rfl
@@ -173,20 +183,25 @@ variable {A : FiniteHilbertComplex.{u}} {B : FiniteHilbertComplex.{v}}
 /-- The identity isometric chain homomorphism on `A`. -/
 def id (A : FiniteHilbertComplex.{u}) : IsometricChainHom A A where
   map _ := LinearIsometry.id; comm _ := rfl
+
 @[simp, grind =] theorem id_map (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     (id A).map n = LinearIsometry.id := rfl
+
 /-- Composition of two isometric chain homomorphisms. -/
 def comp {C : FiniteHilbertComplex.{w}} (g : IsometricChainHom B C) (f : IsometricChainHom A B) :
     IsometricChainHom A C where
   map n := (g.map n).comp (f.map n); comm n := by ext x; simp
+
 @[simp, grind =] theorem comp_map {C : FiniteHilbertComplex.{w}} (g : IsometricChainHom B C)
     (f : IsometricChainHom A B) (n : ℕ) : (g.comp f).map n = (g.map n).comp (f.map n) := rfl
+
 /-- Canonical inclusion isometric chain homomorphism between nested submodule subcomplexes. -/
 def ofSubmoduleLE {X : FiniteHilbertComplex.{u}} {S T : ∀ n, Submodule ℝ (X.chain n)}
     (hS : ∀ n, ∀ x ∈ S (n + 1), X.d n x ∈ S n) (hT : ∀ n, ∀ x ∈ T (n + 1), X.d n x ∈ T n)
     (hST : ∀ n, S n ≤ T n) :
     IsometricChainHom (X.ofSubmoduleFamily S hS) (X.ofSubmoduleFamily T hT) where
   map n := ⟨Submodule.inclusion (hST n), fun _ ↦ rfl⟩; comm _ := rfl
+
 @[simp, grind =] theorem coe_ofSubmoduleLE_map {X : FiniteHilbertComplex.{u}}
     {S T : ∀ n, Submodule ℝ (X.chain n)} (hS : ∀ n, ∀ x ∈ S (n + 1), X.d n x ∈ S n)
     (hT : ∀ n, ∀ x ∈ T (n + 1), X.d n x ∈ T n) (hST : ∀ n, S n ≤ T n) (n : ℕ) (x : S n) :
@@ -213,12 +228,15 @@ def homologyMap (j : IsometricChainHom A B) (n : ℕ) : A.Homology n →ₗ[ℝ]
     (fun _ hx ↦ by
       rw [Submodule.mem_comap] at hx ⊢; obtain ⟨u, hu⟩ := hx; change A.d n u = _ at hu
       refine ⟨j.map (n + 1) u, ?_⟩; change B.d n (j.map (n + 1) u) = j.map n _; rw [j.map_d, hu])
+
 @[simp, grind =] theorem homologyMap_mk (j : IsometricChainHom A B) (n : ℕ)
     (x : LinearMap.ker (A.outBoundary n).toLinearMap) :
     j.homologyMap n (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨j.map n x.1, j.map_mem_ker_outBoundary n x.2⟩ := rfl
+
 @[simp, grind =] theorem homologyMap_id (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     (id A).homologyMap n = LinearMap.id := by ext ⟨x, hx⟩; rfl
+
 @[simp, grind =] theorem homologyMap_comp {C : FiniteHilbertComplex.{w}}
     (g : IsometricChainHom B C) (f : IsometricChainHom A B) (n : ℕ) :
     (g.comp f).homologyMap n = (g.homologyMap n).comp (f.homologyMap n) := by ext ⟨x, hx⟩; rfl
@@ -226,16 +244,21 @@ def homologyMap (j : IsometricChainHom A B) (n : ℕ) : A.Homology n →ₗ[ℝ]
 /-- The `n`-th persistent homology submodule `H_n^{A, B} = \mathrm{im} H_n(j) ≤ H_n(B)`. -/
 def persistentHomology (j : IsometricChainHom A B) (n : ℕ) : Submodule ℝ (B.Homology n) :=
   LinearMap.range (j.homologyMap n)
+
 theorem persistentHomology_def (j : IsometricChainHom A B) (n : ℕ) :
     j.persistentHomology n = LinearMap.range (j.homologyMap n) := rfl
+
 @[simp, grind =] theorem persistentHomology_id (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     (id A).persistentHomology n = ⊤ := by
   rw [persistentHomology_def, homologyMap_id, LinearMap.range_id]
+
 /-- The `n`-th persistent Betti number `β_n^{A, B} = \dim_ℝ H_n^{A, B}`. -/
 def persistentBetti (j : IsometricChainHom A B) (n : ℕ) : ℕ :=
   Module.finrank ℝ (j.persistentHomology n)
+
 theorem persistentBetti_def (j : IsometricChainHom A B) (n : ℕ) :
     j.persistentBetti n = Module.finrank ℝ (j.persistentHomology n) := rfl
+
 @[simp, grind =] theorem persistentBetti_id (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     (id A).persistentBetti n = A.bettiNumber n := by
   rw [persistentBetti_def, persistentHomology_id, finrank_top, FiniteHilbertComplex.bettiNumber_def]
@@ -252,11 +275,14 @@ variable {A : FiniteHilbertComplex.{u}} {B : FiniteHilbertComplex.{v}}
 /-- The persistent `(n + 1)`-chain domain `C_{n + 1}^{A, B} = (d_n^B)^{-1}(\mathrm{im} j_n)`. -/
 def persistentDomain (j : IsometricChainHom A B) (n : ℕ) : Submodule ℝ (B.chain (n + 1)) :=
   (LinearMap.range (j.map n).toLinearMap).comap (B.d n).toLinearMap
+
 theorem persistentDomain_def (j : IsometricChainHom A B) (n : ℕ) :
     persistentDomain j n = (LinearMap.range (j.map n).toLinearMap).comap (B.d n).toLinearMap := rfl
+
 @[simp, grind =] theorem mem_persistentDomain_iff (j : IsometricChainHom A B) (n : ℕ)
     {x : B.chain (n + 1)} :
     x ∈ persistentDomain j n ↔ B.d n x ∈ LinearMap.range (j.map n).toLinearMap := Iff.rfl
+
 instance instCompleteSpacePersistentDomain (j : IsometricChainHom A B) (n : ℕ) :
     CompleteSpace (persistentDomain j n) :=
   (Submodule.isClosed_of_finiteDimensional (persistentDomain j n)).completeSpace_coe
@@ -266,9 +292,11 @@ instance instCompleteSpacePersistentDomain (j : IsometricChainHom A B) (n : ℕ)
 def persistentBoundary (j : IsometricChainHom A B) (n : ℕ) :
     persistentDomain j n →L[ℝ] A.chain n :=
   (j.map n).toContinuousLinearMap.adjoint.comp ((B.d n).comp (persistentDomain j n).subtypeL)
+
 theorem persistentBoundary_def (j : IsometricChainHom A B) (n : ℕ) :
     persistentBoundary j n = (j.map n).toContinuousLinearMap.adjoint.comp
       ((B.d n).comp (persistentDomain j n).subtypeL) := rfl
+
 @[simp, grind =] theorem map_persistentBoundary (j : IsometricChainHom A B) (n : ℕ)
     (x : persistentDomain j n) : j.map n (persistentBoundary j n x) = B.d n x.1 := by
   obtain ⟨u, hu⟩ := x.2; change j.map n u = B.d n x.1 at hu
@@ -285,6 +313,7 @@ theorem mem_range_persistentBoundary_iff (j : IsometricChainHom A B) (n : ℕ) {
     have hz_mem : z ∈ persistentDomain j n := by rw [mem_persistentDomain_iff, hz]; exact ⟨y, rfl⟩
     refine ⟨⟨z, hz_mem⟩, (j.map n).injective ?_⟩
     rw [ContinuousLinearMap.coe_coe, map_persistentBoundary, hz]
+
 @[simp, grind =] theorem outBoundary_comp_persistentBoundary (j : IsometricChainHom A B) :
     (n : ℕ) → (A.outBoundary n).comp (persistentBoundary j n) = 0
   | 0 => ContinuousLinearMap.zero_comp _
@@ -292,6 +321,7 @@ theorem mem_range_persistentBoundary_iff (j : IsometricChainHom A B) (n : ℕ) {
     ext x; apply (j.map n).injective
     rw [ContinuousLinearMap.comp_apply, FiniteHilbertComplex.outBoundary_succ, ← j.map_d n,
       map_persistentBoundary, B.d_comp_apply, zero_apply, map_zero]
+
 /-- Every persistent `n`-boundary lies in `\ker d_n^{\mathrm{out}, A}`. -/
 theorem range_persistentBoundary_le_ker_outBoundary (j : IsometricChainHom A B) (n : ℕ) :
     LinearMap.range (persistentBoundary j n).toLinearMap ≤
@@ -309,34 +339,42 @@ section
 variable (j : IsometricChainHom A B) (n : ℕ)
 theorem persistentLaplacian_def :
     persistentLaplacian j n = (persistentBoundary j n).hodgeLaplacian (A.outBoundary n) := rfl
+
 @[simp, grind =] theorem persistentLaplacian_zero : persistentLaplacian j 0 =
     persistentBoundary j 0 ∘L ContinuousLinearMap.adjoint (persistentBoundary j 0) := by
   rw [persistentLaplacian_def, ContinuousLinearMap.hodgeLaplacian_def,
     FiniteHilbertComplex.outBoundary_zero, map_zero, ContinuousLinearMap.zero_comp, add_zero]
+
 @[simp, grind =] theorem persistentLaplacian_succ :
     persistentLaplacian j (n + 1) =
       persistentBoundary j (n + 1) ∘L ContinuousLinearMap.adjoint (persistentBoundary j (n + 1)) +
         ContinuousLinearMap.adjoint (A.d n) ∘L A.d n := by
   rw [persistentLaplacian_def, ContinuousLinearMap.hodgeLaplacian_def]; rfl
+
 /-- The persistent Hodge Laplacian `Δ_n^{A, B}` is positive. -/
 theorem isPositive_persistentLaplacian : (persistentLaplacian j n).IsPositive :=
   (persistentBoundary j n).isPositive_hodgeLaplacian (A.outBoundary n)
+
 /-- The persistent Hodge Laplacian `Δ_n^{A, B}` is self-adjoint. -/
 theorem isSelfAdjoint_persistentLaplacian : IsSelfAdjoint (persistentLaplacian j n) :=
   (persistentBoundary j n).isSelfAdjoint_hodgeLaplacian (A.outBoundary n)
+
 /-- As a linear endomorphism, `Δ_n^{A, B}` is symmetric. -/
 theorem isSymmetric_persistentLaplacian : (persistentLaplacian j n).toLinearMap.IsSymmetric :=
   (isSelfAdjoint_persistentLaplacian j n).isSymmetric
+
 /-- Quadratic form of `Δ_n^{A, B}`. -/
 theorem inner_persistentLaplacian_self (x : A.chain n) : ⟪persistentLaplacian j n x, x⟫_ℝ =
     ‖ContinuousLinearMap.adjoint (persistentBoundary j n) x‖ ^ 2 + ‖A.outBoundary n x‖ ^ 2 := by
   simpa [persistentLaplacian_def] using
     (persistentBoundary j n).inner_hodgeLaplacian_apply_self (A.outBoundary n) x
+
 /-- Kernel equality `\ker Δ_n^{A, B} = \ker (d_{n + 1}^{A, B})^* ⊓ \ker d_n^{\mathrm{out}, A}`. -/
 theorem ker_persistentLaplacian : LinearMap.ker (persistentLaplacian j n).toLinearMap =
     LinearMap.ker (ContinuousLinearMap.adjoint (persistentBoundary j n)).toLinearMap ⊓
       LinearMap.ker (A.outBoundary n).toLinearMap :=
   (persistentBoundary j n).ker_hodgeLaplacian (A.outBoundary n)
+
 /-- Kernel equality
 `\ker Δ_n^{A, B} = (\mathrm{im} d_{n + 1}^{A, B})ᗮ ⊓ \ker d_n^{\mathrm{out}, A}`. -/
 theorem ker_persistentLaplacian_eq_orthogonal_inf_ker :
@@ -344,6 +382,7 @@ theorem ker_persistentLaplacian_eq_orthogonal_inf_ker :
       (LinearMap.range (persistentBoundary j n).toLinearMap)ᗮ ⊓
         LinearMap.ker (A.outBoundary n).toLinearMap := by
   rw [ker_persistentLaplacian, ← ContinuousLinearMap.orthogonal_range]
+
 private theorem orthogonal_ker_outBoundary (A : FiniteHilbertComplex.{u}) (n : ℕ) :
     (LinearMap.ker (A.outBoundary n).toLinearMap)ᗮ =
       LinearMap.range (ContinuousLinearMap.adjoint (A.outBoundary n)).toLinearMap := by
@@ -356,23 +395,27 @@ theorem isOrtho_range_persistentBoundary_ker_persistentLaplacian :
       LinearMap.ker (persistentLaplacian j n).toLinearMap := by
   rw [Submodule.isOrtho_comm, Submodule.isOrtho_iff_le,
     ker_persistentLaplacian_eq_orthogonal_inf_ker]; exact inf_le_left
+
 /-- `\ker Δ_n^{A, B}` is orthogonal to coboundaries `\mathrm{im} (d_n^{\mathrm{out}, A})^*`. -/
 theorem isOrtho_ker_persistentLaplacian_range_adjoint_outBoundary :
     LinearMap.ker (persistentLaplacian j n).toLinearMap ⟂
       LinearMap.range (ContinuousLinearMap.adjoint (A.outBoundary n)).toLinearMap := by
   rw [Submodule.isOrtho_iff_le, ← orthogonal_ker_outBoundary A n, Submodule.orthogonal_orthogonal,
     ker_persistentLaplacian_eq_orthogonal_inf_ker]; exact inf_le_right
+
 /-- Persistent boundaries are orthogonal to coboundaries `\mathrm{im} (d_n^{\mathrm{out}, A})^*`. -/
 theorem isOrtho_range_persistentBoundary_range_adjoint_outBoundary :
     LinearMap.range (persistentBoundary j n).toLinearMap ⟂
       LinearMap.range (ContinuousLinearMap.adjoint (A.outBoundary n)).toLinearMap := by
   rw [Submodule.isOrtho_iff_le, ← orthogonal_ker_outBoundary A n, Submodule.orthogonal_orthogonal]
   exact range_persistentBoundary_le_ker_outBoundary j n
+
 /-- Persistent boundaries and `\ker Δ_n^{A, B}` intersect trivially. -/
 theorem disjoint_range_persistentBoundary_ker_persistentLaplacian :
     Disjoint (LinearMap.range (persistentBoundary j n).toLinearMap)
       (LinearMap.ker (persistentLaplacian j n).toLinearMap) :=
   (isOrtho_range_persistentBoundary_ker_persistentLaplacian j n).disjoint
+
 /-- Cycle splitting `\ker d_n^{\mathrm{out}, A} = \mathrm{im} d_{n + 1}^{A, B} ⊔ \ker Δ_n^{A, B}`.
 -/
 theorem ker_outBoundary_eq_sup_persistent : LinearMap.ker (A.outBoundary n).toLinearMap =
@@ -381,11 +424,13 @@ theorem ker_outBoundary_eq_sup_persistent : LinearMap.ker (A.outBoundary n).toLi
   rw [ker_persistentLaplacian_eq_orthogonal_inf_ker]
   exact (Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection
     (range_persistentBoundary_le_ker_outBoundary j n)).symm
+
 /-- Every chain in `\ker Δ_n^{A, B}` is an `n`-cycle of `A`. -/
 theorem ker_persistentLaplacian_le_ker_outBoundary :
     LinearMap.ker (persistentLaplacian j n).toLinearMap ≤
       LinearMap.ker (A.outBoundary n).toLinearMap := by
   rw [ker_persistentLaplacian_eq_orthogonal_inf_ker]; exact inf_le_right
+
 /-- Three-way orthogonal persistent Hodge span:
 `\mathrm{im} d_{n + 1}^{A, B} ⊔ \ker Δ_n^{A, B} ⊔ \mathrm{im} (d_n^{\mathrm{out}, A})^* = ⊤`. -/
 theorem sup_persistentHodge_subspaces_eq_top :
@@ -519,23 +564,30 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Number of zero eigenvalues (with multiplicity) of a finite-dimensional symmetric operator. -/
 def zeroEigenvalueCount : ℕ :=
   Finset.card {i : Fin (Module.finrank ℝ E) | hT.eigenvalues rfl i = 0}
+
 theorem zeroEigenvalueCount_def : zeroEigenvalueCount T hT =
     Finset.card {i : Fin (Module.finrank ℝ E) | hT.eigenvalues rfl i = 0} := rfl
+
 /-- The zero-eigenvalue count of a symmetric operator equals `\dim_ℝ \ker T`. -/
 theorem zeroEigenvalueCount_eq_finrank_ker :
     zeroEigenvalueCount T hT = Module.finrank ℝ (LinearMap.ker T.toLinearMap) := by
   have h := hT.card_filter_eigenvalues_eq rfl (0 : ℝ)
   rw [Module.End.eigenspace_zero] at h; simpa [zeroEigenvalueCount_def] using h
+
 /-- Eigenvalues of `T : E →L[ℝ] E` in ascending order `λ_0 ≤ λ_1 ≤ ⋯`. -/
 def ascEigenvalue (k : Fin (Module.finrank ℝ E)) : ℝ := hT.eigenvalues rfl k.rev
+
 theorem ascEigenvalue_def (k : Fin (Module.finrank ℝ E)) :
     ascEigenvalue T hT k = hT.eigenvalues rfl k.rev := rfl
+
 /-- `ascEigenvalue T hT` is monotone nondecreasing in `k`. -/
 theorem monotone_ascEigenvalue : Monotone (ascEigenvalue T hT) := fun _ _ hij ↦
   hT.eigenvalues_antitone rfl (Fin.rev_le_rev.mpr hij)
+
 /-- Every ascending eigenvalue of a positive operator is nonnegative. -/
 theorem ascEigenvalue_nonneg (hpos : T.IsPositive) (k : Fin (Module.finrank ℝ E)) :
     0 ≤ ascEigenvalue T hT k := hpos.toLinearMap.nonneg_eigenvalues rfl k.rev
+
 /-- For a positive operator `T`, `ascEigenvalue T hT k = 0` iff `k < \dim_ℝ \ker T`. -/
 theorem ascEigenvalue_eq_zero_iff (hpos : T.IsPositive) (k : Fin (Module.finrank ℝ E)) :
     ascEigenvalue T hT k = 0 ↔ (k : ℕ) < Module.finrank ℝ (LinearMap.ker T.toLinearMap) := by
@@ -558,12 +610,14 @@ theorem ascEigenvalue_eq_zero_iff (hpos : T.IsPositive) (k : Fin (Module.finrank
       dsimp only [S] at hj; rw [Finset.mem_filter] at hj; rw [Finset.mem_Iio]
       by_contra hge; linarith [monotone_ascEigenvalue T hT (not_lt.mp hge), hj.2]
     have hle := Finset.card_le_card hsub; rw [Fin.card_Iio] at hle; omega
+
 /-- If a positive operator `T` has nontrivial kernel, its smallest eigenvalue vanishes. -/
 theorem ascEigenvalue_zero_eq_zero_of_ker_ne_bot (hpos : T.IsPositive)
     (hker : LinearMap.ker T.toLinearMap ≠ ⊥) (hdim : 0 < Module.finrank ℝ E) :
     ascEigenvalue T hT ⟨0, hdim⟩ = 0 := by
   rw [ascEigenvalue_eq_zero_iff T hT hpos, Nat.pos_iff_ne_zero, ne_eq, Submodule.finrank_eq_zero]
   exact hker
+
 /-- On a space of dimension `≥ 2`, the second smallest eigenvalue of a positive operator `T` is
 strictly positive iff `\dim_ℝ \ker T ≤ 1`. -/
 theorem zero_lt_ascEigenvalue_one_iff_finrank_ker_le_one (hpos : T.IsPositive)
@@ -572,6 +626,7 @@ theorem zero_lt_ascEigenvalue_one_iff_finrank_ker_le_one (hpos : T.IsPositive)
   have hne : 0 < ascEigenvalue T hT ⟨1, hdim⟩ ↔ ascEigenvalue T hT ⟨1, hdim⟩ ≠ 0 :=
     (ascEigenvalue_nonneg T hT hpos ⟨1, hdim⟩).lt_iff_ne'
   rw [hne, ne_eq, ascEigenvalue_eq_zero_iff T hT hpos]; exact not_lt
+
 /-- On a space of dimension `≥ 2`, if a positive operator `T` has nontrivial kernel, then its
 second smallest eigenvalue is strictly positive iff `\dim_ℝ \ker T = 1`. -/
 theorem zero_lt_ascEigenvalue_one_iff_finrank_ker_eq_one (hpos : T.IsPositive)
@@ -590,6 +645,7 @@ theorem zeroEigenvalueCount_persistentLaplacian_eq_persistentBetti :
     zeroEigenvalueCount (persistentLaplacian j n) (isSymmetric_persistentLaplacian j n) =
       j.persistentBetti n := by
   rw [zeroEigenvalueCount_eq_finrank_ker, finrank_ker_persistentLaplacian_eq_persistentBetti]
+
 /-- If `0 < β_n^{A, B}`, then the smallest eigenvalue of `Δ_n^{A, B}` is `0`. -/
 theorem ascEigenvalue_persistentLaplacian_zero_eq_zero (hbetti : 0 < j.persistentBetti n)
     (hdim : 0 < Module.finrank ℝ (A.chain n)) : ascEigenvalue (persistentLaplacian j n)
@@ -597,6 +653,7 @@ theorem ascEigenvalue_persistentLaplacian_zero_eq_zero (hbetti : 0 < j.persisten
   apply ascEigenvalue_zero_eq_zero_of_ker_ne_bot _ _ (isPositive_persistentLaplacian j n) _ hdim
   rw [ne_eq, ← Submodule.finrank_eq_zero, finrank_ker_persistentLaplacian_eq_persistentBetti]
   exact hbetti.ne'
+
 /-- When `\dim_ℝ A_n > 1`, the second smallest eigenvalue of `Δ_n^{A, B}` is positive iff
 `β_n^{A, B} ≤ 1`. -/
 theorem zero_lt_ascEigenvalue_persistentLaplacian_one_iff_persistentBetti_le_one
@@ -605,6 +662,7 @@ theorem zero_lt_ascEigenvalue_persistentLaplacian_one_iff_persistentBetti_le_one
         ⟨1, hdim⟩ ↔ j.persistentBetti n ≤ 1 := by
   rw [zero_lt_ascEigenvalue_one_iff_finrank_ker_le_one _ _ (isPositive_persistentLaplacian j n)
     hdim, finrank_ker_persistentLaplacian_eq_persistentBetti]
+
 /-- When `\dim_ℝ A_n > 1` and `0 < β_n^{A, B}`, the second smallest eigenvalue of `Δ_n^{A, B}` is
 positive iff `β_n^{A, B} = 1`. -/
 theorem zero_lt_ascEigenvalue_persistentLaplacian_one_iff_persistentBetti_eq_one
@@ -627,12 +685,15 @@ variable {U V W ιU ιV ιW : Type*}
 `⟪f (bu i), bv k⟫_ℝ`. -/
 def leftBoundaryMatrix (f : U →L[ℝ] V) (bu : OrthonormalBasis ιU ℝ U)
     (bv : OrthonormalBasis ιV ℝ V) : Matrix ιU ιV ℝ := Matrix.of fun i k ↦ ⟪f (bu i), bv k⟫_ℝ
+
 theorem leftBoundaryMatrix_def (f : U →L[ℝ] V) (bu : OrthonormalBasis ιU ℝ U)
     (bv : OrthonormalBasis ιV ℝ V) :
     leftBoundaryMatrix f bu bv = Matrix.of fun i k ↦ ⟪f (bu i), bv k⟫_ℝ := rfl
+
 @[simp, grind =] theorem leftBoundaryMatrix_apply (f : U →L[ℝ] V) (bu : OrthonormalBasis ιU ℝ U)
     (bv : OrthonormalBasis ιV ℝ V) (i : ιU) (k : ιV) :
     leftBoundaryMatrix f bu bv i k = ⟪f (bu i), bv k⟫_ℝ := rfl
+
 @[simp, grind =] theorem leftBoundaryMatrix_adjoint [CompleteSpace U] [CompleteSpace V]
     (f : U →L[ℝ] V) (bu : OrthonormalBasis ιU ℝ U) (bv : OrthonormalBasis ιV ℝ V) :
     leftBoundaryMatrix (ContinuousLinearMap.adjoint f) bv bu = (leftBoundaryMatrix f bu bv)ᵀ := by
@@ -649,6 +710,7 @@ theorem leftBoundaryMatrix_comp (g : V →L[ℝ] W) (f : U →L[ℝ] V) (bu : Or
       = ⟪g (∑ k : ιV, ⟪bv k, f (bu i)⟫_ℝ • bv k), bw l⟫_ℝ := by rw [bv.sum_repr' (f (bu i))]
     _ = ∑ k : ιV, ⟪f (bu i), bv k⟫_ℝ * ⟪g (bv k), bw l⟫_ℝ := by
         simp_rw [map_sum, map_smul, sum_inner, real_inner_smul_left, real_inner_comm (bv _)]
+
 /-- Basis matrix `f.toMatrix bu.toBasis bv.toBasis` equals `(leftBoundaryMatrix f bu bv)ᵀ`. -/
 theorem toMatrix_eq_leftBoundaryMatrix_transpose [DecidableEq ιU] (f : U →L[ℝ] V)
     (bu : OrthonormalBasis ιU ℝ U) (bv : OrthonormalBasis ιV ℝ V) :
@@ -656,10 +718,12 @@ theorem toMatrix_eq_leftBoundaryMatrix_transpose [DecidableEq ιU] (f : U →L[�
   ext k i; rw [LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis,
     OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply,
     Matrix.transpose_apply, leftBoundaryMatrix_apply, ContinuousLinearMap.coe_coe, real_inner_comm]
+
 @[simp, grind =] theorem leftBoundaryMatrix_add (f g : U →L[ℝ] V) (bu : OrthonormalBasis ιU ℝ U)
     (bv : OrthonormalBasis ιV ℝ V) :
     leftBoundaryMatrix (f + g) bu bv = leftBoundaryMatrix f bu bv + leftBoundaryMatrix g bu bv := by
   ext i k; simp [inner_add_left]
+
 /-- Orthonormal-basis matrix formula for a general Hodge Laplacian `f ∘ f^* + g^* ∘ g`. -/
 theorem toMatrix_hodgeLaplacian [CompleteSpace U] [CompleteSpace V] [CompleteSpace W]
     [DecidableEq ιV] (f : U →L[ℝ] V) (g : V →L[ℝ] W) (bu : OrthonormalBasis ιU ℝ U)
@@ -688,6 +752,7 @@ theorem toMatrix_persistentLaplacian {ι₀ ι₁ ι₂ : Type*} [Fintype ι₀]
         leftBoundaryMatrix (A.outBoundary n) b₁ b₂ *
           (leftBoundaryMatrix (A.outBoundary n) b₁ b₂)ᵀ :=
   toMatrix_hodgeLaplacian (persistentBoundary j n) (A.outBoundary n) b₀ b₁ b₂
+
 /-- The matrix of `Δ_n^{A, B}` in any orthonormal basis is positive semidefinite. -/
 theorem posSemidef_persistentLaplacianMatrix {ι₁ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (j : IsometricChainHom A B) (n : ℕ) (b₁ : OrthonormalBasis ι₁ ℝ (A.chain n)) :
@@ -696,6 +761,7 @@ theorem posSemidef_persistentLaplacianMatrix {ι₁ : Type*} [Fintype ι₁] [De
     (stdOrthonormalBasis ℝ (A.PrevChain n))]
   exact (Matrix.posSemidef_conjTranspose_mul_self _).add
     (Matrix.posSemidef_self_mul_conjTranspose _)
+
 /-- The matrix of `Δ_n^{A, B}` in any orthonormal basis is Hermitian (symmetric over `ℝ`). -/
 theorem isHermitian_persistentLaplacianMatrix {ι₁ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (j : IsometricChainHom A B) (n : ℕ) (b₁ : OrthonormalBasis ι₁ ℝ (A.chain n)) :
@@ -736,18 +802,25 @@ variable (A : FiniteHilbertComplex.{u}) (n : ℕ)
 
 /-- The `n`-th Hodge Laplacian `Δ_n^A = Δ_n^{A, A}` of `A`. -/
 def hodgeLaplacian : A.chain n →L[ℝ] A.chain n := persistentLaplacian (IsometricChainHom.id A) n
+
 theorem hodgeLaplacian_def : A.hodgeLaplacian n = persistentLaplacian (IsometricChainHom.id A) n :=
   rfl
+
 /-- The `n`-th harmonic subspace `ℋ_n(A) = \ker Δ_n^A ≤ A_n`. -/
 def harmonicSubspace : Submodule ℝ (A.chain n) := LinearMap.ker (A.hodgeLaplacian n).toLinearMap
+
 theorem harmonicSubspace_def :
     A.harmonicSubspace n = LinearMap.ker (A.hodgeLaplacian n).toLinearMap := rfl
+
 @[simp, grind =] theorem mem_harmonicSubspace_iff {x : A.chain n} :
     x ∈ A.harmonicSubspace n ↔ A.hodgeLaplacian n x = 0 := LinearMap.mem_ker
+
 /-- Orthogonal projection `π_n^A : A_n →L[ℝ] A_n` onto `A.harmonicSubspace n`. -/
 def harmonicProjection : A.chain n →L[ℝ] A.chain n := (A.harmonicSubspace n).starProjection
+
 theorem harmonicProjection_def :
     A.harmonicProjection n = (A.harmonicSubspace n).starProjection := rfl
+
 /-- Every vector in `A.harmonicSubspace n` is an `n`-cycle of `A`. -/
 theorem harmonicSubspace_le_ker_outBoundary :
     A.harmonicSubspace n ≤ LinearMap.ker (A.outBoundary n).toLinearMap :=
@@ -757,9 +830,11 @@ theorem harmonicSubspace_le_ker_outBoundary :
 def harmonicHomologyEquiv : A.harmonicSubspace n ≃ₗ[ℝ] A.Homology n :=
   (kerPersistentLaplacianHomologyEquiv (IsometricChainHom.id A) n).trans
     (LinearEquiv.ofTop _ (IsometricChainHom.persistentHomology_id A n))
+
 @[simp, grind =] theorem harmonicHomologyEquiv_apply (h : A.harmonicSubspace n) :
     A.harmonicHomologyEquiv n h =
       Submodule.Quotient.mk ⟨h.1, A.harmonicSubspace_le_ker_outBoundary n h.2⟩ := rfl
+
 @[simp, grind =] theorem harmonicHomologyEquiv_symm_apply_mk
     (z : LinearMap.ker (A.outBoundary n).toLinearMap) :
     ((A.harmonicHomologyEquiv n).symm (Submodule.Quotient.mk z) : A.chain n) =
@@ -770,6 +845,7 @@ def harmonicHomologyEquiv : A.harmonicSubspace n ≃ₗ[ℝ] A.Homology n :=
       ⟨Submodule.Quotient.mk z, (IsometricChainHom.persistentHomology_id A n).symm ▸
         Submodule.mem_top⟩ := Subtype.ext (by simp)
   rw [hmk] at h; exact h
+
 /-- The dimension of `A.harmonicSubspace n` equals `A.bettiNumber n`. -/
 theorem finrank_harmonicSubspace : Module.finrank ℝ (A.harmonicSubspace n) = A.bettiNumber n :=
   (A.harmonicHomologyEquiv n).finrank_eq
@@ -785,6 +861,7 @@ variable {A : FiniteHilbertComplex.{u}} {B : FiniteHilbertComplex.{v}}
 def persistentHarmonicSpace : Submodule ℝ (B.harmonicSubspace n) :=
   LinearMap.range (((B.harmonicSubspace n).orthogonalProjectionOnto.toLinearMap.comp
     (j.map n).toLinearMap).comp (A.harmonicSubspace n).subtype)
+
 theorem persistentHarmonicSpace_def : persistentHarmonicSpace j n = LinearMap.range
     (((B.harmonicSubspace n).orthogonalProjectionOnto.toLinearMap.comp
       (j.map n).toLinearMap).comp (A.harmonicSubspace n).subtype) := rfl
@@ -835,8 +912,10 @@ def persistentHarmonicSpaceEquiv : persistentHarmonicSpace j n ≃ₗ[ℝ] j.per
         rw [persistentHarmonicSpace_eq_comap, Submodule.mem_comap, LinearEquiv.coe_coe,
           LinearEquiv.apply_symm_apply]; exact hy⟩,
         Subtype.ext ((B.harmonicHomologyEquiv n).apply_symm_apply y)⟩⟩
+
 @[simp, grind =] theorem persistentHarmonicSpaceEquiv_apply (h' : persistentHarmonicSpace j n) :
     ((persistentHarmonicSpaceEquiv j n h' : B.Homology n)) = B.harmonicHomologyEquiv n h'.1 := rfl
+
 @[simp, grind =] theorem persistentHarmonicSpaceEquiv_symm_apply (y : j.persistentHomology n) :
     (((persistentHarmonicSpaceEquiv j n).symm y : B.harmonicSubspace n)) =
       (B.harmonicHomologyEquiv n).symm y.1 := by
@@ -845,10 +924,12 @@ def persistentHarmonicSpaceEquiv : persistentHarmonicSpace j n ≃ₗ[ℝ] j.per
       ((persistentHarmonicSpaceEquiv j n).symm y) : B.Homology n)) = y.1 :=
     congrArg Subtype.val ((persistentHarmonicSpaceEquiv j n).apply_symm_apply y)
   rw [persistentHarmonicSpaceEquiv_apply] at h; rw [h, LinearEquiv.apply_symm_apply]
+
 /-- Dimension equality `\dim_ℝ ℋ_n^{A, B} = β_n^{A, B}`. -/
 theorem finrank_persistentHarmonicSpace_eq_persistentBetti :
     Module.finrank ℝ (persistentHarmonicSpace j n) = j.persistentBetti n :=
   (persistentHarmonicSpaceEquiv j n).finrank_eq
+
 /-- Canonical linear isomorphism `\ker Δ_n^{A, B} ≃ₗ[ℝ] ℋ_n^{A, B}`. -/
 def kerPersistentLaplacianEquivPersistentHarmonicSpace :
     LinearMap.ker (persistentLaplacian j n).toLinearMap ≃ₗ[ℝ] persistentHarmonicSpace j n :=
@@ -879,6 +960,7 @@ section ConcreteWitness
   d_comp := fun
     | 0 => ContinuousLinearMap.comp_zero _
     | 1 => ContinuousLinearMap.zero_comp _ | _ + 2 => ContinuousLinearMap.zero_comp _
+
 /-- Concrete filled-triangle Hilbert chain complex on `EuclideanSpace ℝ (Fin 3)` and
 `EuclideanSpace ℝ (Fin 1)`. -/
 @[reducible] def witnessTriangleComplex : FiniteHilbertComplex.{0} where
@@ -907,6 +989,7 @@ section ConcreteWitness
     | 0 => by ext x i; fin_cases i <;> simp
     | 1 => ContinuousLinearMap.comp_zero _
     | 2 => ContinuousLinearMap.zero_comp _ | _ + 3 => ContinuousLinearMap.zero_comp _
+
 /-- Isometric chain inclusion of `witnessEdgeComplex` into `witnessTriangleComplex`. -/
 def witnessInclusion : IsometricChainHom witnessEdgeComplex witnessTriangleComplex where
   map := fun
@@ -927,6 +1010,7 @@ def witnessInclusion : IsometricChainHom witnessEdgeComplex witnessTriangleCompl
   comm := fun
     | 0 => by ext x i; fin_cases i <;> simp
     | 1 => by ext x i; fin_cases i <;> simp | 2 => by ext x i; simp | _ + 3 => by ext x i; simp
+
 /-- Non-vacuity witness: the `0`-th persistent Betti number of `witnessInclusion` is `1`. -/
 theorem persistentBetti_witnessInclusion_zero : witnessInclusion.persistentBetti 0 = 1 := by
   rw [← finrank_ker_persistentLaplacian_eq_persistentBetti]
@@ -959,6 +1043,7 @@ theorem persistentBetti_witnessInclusion_zero : witnessInclusion.persistentBetti
       simp only [witnessInclusion, PiLp.inner_apply, Fin.sum_univ_three, v₀]; simp
       linear_combination -c * hx12
   rw [hker_eq, finrank_span_singleton hv₀_ne]
+
 /-- Non-vacuity witness: the zero-eigenvalue count of `persistentLaplacian witnessInclusion 0` is
 `1`. -/
 theorem zeroEigenvalueCount_witnessInclusion_zero :
@@ -966,6 +1051,7 @@ theorem zeroEigenvalueCount_witnessInclusion_zero :
       (isSymmetric_persistentLaplacian witnessInclusion 0) = 1 := by
   rw [zeroEigenvalueCount_persistentLaplacian_eq_persistentBetti,
     persistentBetti_witnessInclusion_zero]
+
 /-- Intended-domain non-vacuity theorem: there exist finite-dimensional real Hilbert chain
 complexes with nontrivial differentials and an isometric chain map whose `0`-th persistent Betti
 number and persistent Hodge Laplacian zero-eigenvalue count are both `1`. -/

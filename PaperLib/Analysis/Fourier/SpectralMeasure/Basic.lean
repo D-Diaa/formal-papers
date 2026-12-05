@@ -79,8 +79,11 @@ lemma expChar_def :
     Complex.norm_exp_ofReal_mul_I]
 
 @[simp] lemma expChar_ne_zero : expChar ξ x ≠ 0 := Complex.exp_ne_zero _
+
 @[simp] lemma expChar_zero_left : expChar 0 x = 1 := by simp [expChar_def]
+
 @[simp] lemma expChar_zero_right : expChar ξ 0 = 1 := by simp [expChar_def]
+
 lemma expChar_comm : expChar ξ x = expChar x ξ := by simp [expChar_def, real_inner_comm]
 
 @[simp] lemma star_expChar : star (expChar ξ x) = expChar (-ξ) x := by
@@ -89,6 +92,7 @@ lemma expChar_comm : expChar ξ x = expChar x ξ := by simp [expChar_def, real_i
     Complex.conj_I]; ring
 
 lemma expChar_neg_left : expChar (-ξ) x = star (expChar ξ x) := (star_expChar ξ x).symm
+
 lemma expChar_neg_right : expChar ξ (-x) = star (expChar ξ x) := by
   rw [expChar_comm, expChar_neg_left, expChar_comm]
 end Pair
@@ -96,18 +100,22 @@ end Pair
 lemma expChar_add_left (ξ₁ ξ₂ x : EuclideanSpace ℝ (Fin d)) :
     expChar (ξ₁ + ξ₂) x = expChar ξ₁ x * expChar ξ₂ x := by
   simp only [expChar_def, inner_add_left, Complex.ofReal_add, mul_add, Complex.exp_add]
+
 lemma expChar_add_right (ξ x₁ x₂ : EuclideanSpace ℝ (Fin d)) :
     expChar ξ (x₁ + x₂) = expChar ξ x₁ * expChar ξ x₂ := by
   simp only [expChar_def, inner_add_right, Complex.ofReal_add, mul_add, Complex.exp_add]
+
 lemma star_mul_expChar (ξ₁ ξ₂ x : EuclideanSpace ℝ (Fin d)) :
     star (expChar ξ₁ x) * expChar ξ₂ x = expChar (ξ₂ - ξ₁) x := by
   rw [star_expChar, ← expChar_add_left, neg_add_eq_sub]
+
 lemma expChar_sub_left (ξ₁ ξ₂ x : EuclideanSpace ℝ (Fin d)) :
     expChar (ξ₁ - ξ₂) x = expChar ξ₁ x * star (expChar ξ₂ x) := by
   rw [star_expChar, ← expChar_add_left, sub_eq_add_neg]
 
 @[fun_prop] lemma continuous_expChar (ξ : EuclideanSpace ℝ (Fin d)) : Continuous (expChar ξ) := by
   unfold expChar; fun_prop
+
 @[fun_prop] lemma measurable_expChar (ξ : EuclideanSpace ℝ (Fin d)) : Measurable (expChar ξ) :=
   (continuous_expChar ξ).measurable
 
@@ -134,21 +142,28 @@ section BasicAPI
 variable (μ : Measure (EuclideanSpace ℝ (Fin d)))
 lemma fourierMeasure_def (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure μ ξ = ∫ x, expChar ξ x ∂μ := rfl
+
 /-- Bridge between `fourierMeasure` and Mathlib's `charFun`. -/
 @[simp] lemma fourierMeasure_eq_charFun (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure μ ξ = charFun μ (-(2 * Real.pi) • ξ) := by
   rw [fourierMeasure_def, charFun_apply]; congr 1; ext x
   rw [expChar_def, neg_smul, inner_neg_right, inner_smul_right, real_inner_comm]
   congr 1; push_cast; ring
+
 lemma fourierMeasure_zero : fourierMeasure μ 0 = (μ.real Set.univ : ℂ) := by simp
+
 lemma fourierMeasure_zero_eq_one [IsProbabilityMeasure μ] : fourierMeasure μ 0 = 1 := by simp
+
 lemma norm_fourierMeasure_le (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖fourierMeasure μ ξ‖ ≤ μ.real Set.univ := by
   rw [fourierMeasure_eq_charFun]; exact norm_charFun_le _
+
 lemma norm_fourierMeasure_le_one [IsProbabilityMeasure μ] (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖fourierMeasure μ ξ‖ ≤ 1 := by rw [fourierMeasure_eq_charFun]; exact norm_charFun_le_one _
+
 lemma fourierMeasure_neg (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure μ (-ξ) = star (fourierMeasure μ ξ) := by simp
+
 /-- Translating a measure by `a` multiplies its Fourier transform by `expChar ξ a`. -/
 lemma fourierMeasure_map_add_const (a ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure (μ.map (· + a)) ξ = expChar ξ a * fourierMeasure μ ξ := by
@@ -156,6 +171,7 @@ lemma fourierMeasure_map_add_const (a ξ : EuclideanSpace ℝ (Fin d)) :
     integral_map (measurable_add_const a).aemeasurable (measurable_expChar ξ).aestronglyMeasurable,
     ← integral_const_mul]
   congr 1; ext x; rw [expChar_add_right, mul_comm]
+
 /-- The Fourier transform of a finite Borel measure is continuous. -/
 @[fun_prop] lemma continuous_fourierMeasure [IsFiniteMeasure μ] :
     Continuous (fourierMeasure μ) := by
@@ -168,12 +184,15 @@ end BasicAPI
 
 lemma fourierMeasure_zero_measure (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure (0 : Measure (EuclideanSpace ℝ (Fin d))) ξ = 0 := by simp
+
 lemma fourierMeasure_dirac (x ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure (Measure.dirac x) ξ = expChar ξ x := by rw [fourierMeasure_def, integral_dirac]
+
 lemma fourierMeasure_add {μ ν : Measure (EuclideanSpace ℝ (Fin d))}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure (μ + ν) ξ = fourierMeasure μ ξ + fourierMeasure ν ξ :=
   integral_add_measure (integrable_expChar ξ) (integrable_expChar ξ)
+
 lemma fourierMeasure_smul (c : ℝ≥0∞) (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure (c • μ) ξ = (c.toReal : ℂ) * fourierMeasure μ ξ := by
@@ -321,11 +340,14 @@ exponent `p : ℝ≥0∞`. -/
 lemma memLp_expChar [IsFiniteMeasure μ] (p : ℝ≥0∞) (ξ : EuclideanSpace ℝ (Fin d)) :
     MemLp (expChar ξ) p μ :=
   MemLp.of_bound (measurable_expChar ξ).aestronglyMeasurable 1 (ae_of_all μ fun _ ↦ by simp)
+
 /-- The `L^2(μ)` equivalence class of the exponential character `expChar ξ`. -/
 def expCharLp [IsFiniteMeasure μ] (ξ : EuclideanSpace ℝ (Fin d)) : Lp ℂ 2 μ :=
   (memLp_expChar μ 2 ξ).toLp (expChar ξ)
+
 lemma expCharLp_ae_eq [IsFiniteMeasure μ] (ξ : EuclideanSpace ℝ (Fin d)) :
     (expCharLp μ ξ : EuclideanSpace ℝ (Fin d) → ℂ) =ᵐ[μ] expChar ξ := MemLp.coeFn_toLp _
+
 /-- The `L^2(μ)` inner product of two exponential classes equals the Fourier transform at their
 difference `ξ₂ - ξ₁` (since Lean's inner product is conjugate-linear in the first argument). -/
 lemma inner_expCharLp [IsFiniteMeasure μ] (ξ₁ ξ₂ : EuclideanSpace ℝ (Fin d)) :
@@ -333,15 +355,18 @@ lemma inner_expCharLp [IsFiniteMeasure μ] (ξ₁ ξ₂ : EuclideanSpace ℝ (Fi
   rw [L2.inner_def, fourierMeasure_def]; refine integral_congr_ae ?_
   filter_upwards [expCharLp_ae_eq μ ξ₁, expCharLp_ae_eq μ ξ₂] with x h₁ h₂
   rw [h₁, h₂, RCLike.inner_apply, mul_comm, ← Complex.star_def, star_mul_expChar]
+
 lemma norm_expCharLp_sq [IsFiniteMeasure μ] (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖expCharLp μ ξ‖ ^ 2 = μ.real Set.univ := by
   have h : ⟪expCharLp μ ξ, expCharLp μ ξ⟫_ℂ = (μ.real Set.univ : ℂ) := by
     rw [inner_expCharLp, sub_self, fourierMeasure_zero]
   have hre := congrArg (RCLike.re (K := ℂ)) h
   rw [← InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ)] at hre; simpa using hre
+
 lemma norm_expCharLp [IsFiniteMeasure μ] (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖expCharLp μ ξ‖ = (μ.real Set.univ).sqrt := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_expCharLp_sq]
+
 @[simp] lemma norm_expCharLp_eq_one [IsProbabilityMeasure μ] (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖expCharLp μ ξ‖ = 1 := by simp [norm_expCharLp]
 
@@ -419,17 +444,22 @@ theorem isSpectralPair_iff_exists_hilbertBasis [IsProbabilityMeasure μ]
 /-- A Borel measure `μ` on `EuclideanSpace ℝ (Fin d)` is a spectral measure if it admits at least
 one spectrum `Λ` making `(μ, Λ)` a spectral pair. -/
 @[expose] def IsSpectralMeasure : Prop := ∃ Λ, IsSpectralPair μ Λ
+
 lemma isSpectralMeasure_iff : IsSpectralMeasure μ ↔ ∃ Λ, IsSpectralPair μ Λ := Iff.rfl
 
 section Projections
 variable {μ} {Λ : Set (EuclideanSpace ℝ (Fin d))}
 lemma IsSpectralPair.isProbabilityMeasure (h : IsSpectralPair μ Λ) : IsProbabilityMeasure μ := h.1
+
 lemma IsSpectralPair.countable (h : IsSpectralPair μ Λ) : Λ.Countable := h.2.1
+
 lemma IsSpectralPair.orthonormal [IsProbabilityMeasure μ] (h : IsSpectralPair μ Λ) :
     Orthonormal ℂ (fun l : Λ ↦ expCharLp μ l.1) := ((isSpectralPair_iff μ Λ).mp h).2.1
+
 lemma IsSpectralPair.dense_span [IsProbabilityMeasure μ] (h : IsSpectralPair μ Λ) :
     (Submodule.span ℂ (Set.range fun l : Λ ↦ expCharLp μ l.1)).topologicalClosure = ⊤ :=
   ((isSpectralPair_iff μ Λ).mp h).2.2
+
 lemma IsSpectralMeasure.isProbabilityMeasure (h : IsSpectralMeasure μ) :
     IsProbabilityMeasure μ := let ⟨_, hΛ⟩ := h; hΛ.isProbabilityMeasure
 end Projections
@@ -447,26 +477,33 @@ variable (μ : Measure (EuclideanSpace ℝ (Fin d)))
 /-- The spectral (Parseval) sum `Q_{μ,Λ}(ξ) = ∑' l : Λ, ‖fourierMeasure μ (ξ + l)‖ ^ 2`. -/
 @[expose] def spectralSum (Λ : Set (EuclideanSpace ℝ (Fin d)))
     (ξ : EuclideanSpace ℝ (Fin d)) : ℝ := ∑' l : Λ, ‖fourierMeasure μ (ξ + l.1)‖ ^ 2
+
 lemma spectralSum_def (Λ : Set (EuclideanSpace ℝ (Fin d))) (ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ Λ ξ = ∑' l : Λ, ‖fourierMeasure μ (ξ + l.1)‖ ^ 2 := rfl
+
 @[simp] lemma spectralSum_empty (ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ ∅ ξ = 0 := by simp [spectralSum_def]
+
 lemma spectralSum_nonneg (Λ : Set (EuclideanSpace ℝ (Fin d))) (ξ : EuclideanSpace ℝ (Fin d)) :
     0 ≤ spectralSum μ Λ ξ := tsum_nonneg fun _ ↦ sq_nonneg _
+
 lemma spectralSum_singleton (l ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ {l} ξ = ‖fourierMeasure μ (ξ + l)‖ ^ 2 := by
   rw [spectralSum_def, tsum_fintype, Fintype.sum_unique]; rfl
+
 lemma spectralSum_eq_sum_of_finset (A : Finset (EuclideanSpace ℝ (Fin d)))
     (ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ (A : Set (EuclideanSpace ℝ (Fin d))) ξ =
       ∑ a ∈ A, ‖fourierMeasure μ (ξ + a)‖ ^ 2 := by
   rw [spectralSum_def, tsum_fintype]
   exact Finset.sum_coe_sort A (fun a ↦ ‖fourierMeasure μ (ξ + a)‖ ^ 2)
+
 lemma spectralSum_eq_sum_of_finite {Λ : Set (EuclideanSpace ℝ (Fin d))} (hΛ : Λ.Finite)
     (ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ Λ ξ = ∑ a ∈ hΛ.toFinset, ‖fourierMeasure μ (ξ + a)‖ ^ 2 := by
   conv_lhs => rw [← hΛ.coe_toFinset]
   exact spectralSum_eq_sum_of_finset μ hΛ.toFinset ξ
+
 lemma spectralSum_image_add_right (Λ : Set (EuclideanSpace ℝ (Fin d)))
     (l₀ ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ ((· + l₀) '' Λ) ξ = spectralSum μ Λ (ξ + l₀) := by
@@ -475,6 +512,7 @@ lemma spectralSum_image_add_right (Λ : Set (EuclideanSpace ℝ (Fin d)))
   rw [← e.tsum_eq]; congr 1; ext l
   change ‖fourierMeasure μ (ξ + (l.1 + l₀))‖ ^ 2 = ‖fourierMeasure μ (ξ + l₀ + l.1)‖ ^ 2
   rw [show ξ + (l.1 + l₀) = ξ + l₀ + l.1 by abel]
+
 lemma spectralSum_image_add_left (Λ : Set (EuclideanSpace ℝ (Fin d)))
     (l₀ ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ ((l₀ + ·) '' Λ) ξ = spectralSum μ Λ (ξ + l₀) := by
@@ -486,6 +524,7 @@ private lemma norm_inner_expCharLp_neg (μ : Measure (EuclideanSpace ℝ (Fin d)
     [IsFiniteMeasure μ] (l ξ : EuclideanSpace ℝ (Fin d)) :
     ‖⟪expCharLp μ l, expCharLp μ (-ξ)⟫_ℂ‖ = ‖fourierMeasure μ (ξ + l)‖ := by
   rw [inner_expCharLp, show -ξ - l = -(ξ + l) by abel, fourierMeasure_neg, norm_star]
+
 /-- Bessel summability for an orthonormal exponential family in `L^2(μ)`. -/
 lemma summable_norm_fourierMeasure_sq_of_orthonormal
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsFiniteMeasure μ]
@@ -493,6 +532,7 @@ lemma summable_norm_fourierMeasure_sq_of_orthonormal
     (h : Orthonormal ℂ (fun l : Λ ↦ expCharLp μ l.1)) (ξ : EuclideanSpace ℝ (Fin d)) :
     Summable fun l : Λ ↦ ‖fourierMeasure μ (ξ + l.1)‖ ^ 2 := by
   simpa only [norm_inner_expCharLp_neg] using h.inner_products_summable (expCharLp μ (-ξ))
+
 /-- Bessel's inequality for an orthonormal exponential family in `L^2(μ)` for a finite measure. -/
 lemma spectralSum_le_measureReal_of_orthonormal
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsFiniteMeasure μ]
@@ -502,6 +542,7 @@ lemma spectralSum_le_measureReal_of_orthonormal
   rw [spectralSum_def]
   simpa only [norm_inner_expCharLp_neg, norm_expCharLp_sq] using
     h.tsum_inner_products_le (expCharLp μ (-ξ))
+
 /-- Bessel's inequality for an orthonormal exponential family in `L^2(μ)` for a probability
 measure. -/
 lemma spectralSum_le_one_of_orthonormal
@@ -509,12 +550,14 @@ lemma spectralSum_le_one_of_orthonormal
     {Λ : Set (EuclideanSpace ℝ (Fin d))}
     (h : Orthonormal ℂ (fun l : Λ ↦ expCharLp μ l.1)) (ξ : EuclideanSpace ℝ (Fin d)) :
     spectralSum μ Λ ξ ≤ 1 := by simpa using spectralSum_le_measureReal_of_orthonormal h ξ
+
 /-- Whenever `spectralSum μ Λ ξ = 1`, the underlying series is necessarily summable (preventing
 totalized `tsum` vanishing). -/
 lemma summable_of_spectralSum_eq_one {μ : Measure (EuclideanSpace ℝ (Fin d))}
     {Λ : Set (EuclideanSpace ℝ (Fin d))} {ξ : EuclideanSpace ℝ (Fin d)}
     (h : spectralSum μ Λ ξ = 1) : Summable fun l : Λ ↦ ‖fourierMeasure μ (ξ + l.1)‖ ^ 2 := by
   by_contra hns; rw [spectralSum_def, tsum_eq_zero_of_not_summable hns] at h; norm_num at h
+
 /-- If `spectralSum μ Λ ξ = 1` for every `ξ`, then `{expCharLp μ l : l ∈ Λ}` is orthonormal in
 `L^2(μ)`. -/
 lemma orthonormal_of_spectralSum_eq_one {μ : Measure (EuclideanSpace ℝ (Fin d))}

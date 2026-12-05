@@ -89,28 +89,36 @@ private lemma sum_range_pow_div_factorial_pos (m : ℕ) {R : ℝ} (hR : 0 ≤ R)
 for an $M/M/m/m$ loss system with $m$ servers and offered traffic $R$. -/
 noncomputable def erlangB (m : ℕ) (R : ℝ) : ℝ :=
   (R ^ m / (m.factorial : ℝ)) / ∑ k ∈ Finset.range (m + 1), R ^ k / (k.factorial : ℝ)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.erlangB`. -/
 theorem erlangB_def (m : ℕ) (R : ℝ) : erlangB m R =
     (R ^ m / (m.factorial : ℝ)) / ∑ k ∈ Finset.range (m + 1), R ^ k / (k.factorial : ℝ) := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.erlangB`. -/
 @[grind =] theorem erlangB_apply (m : ℕ) (R : ℝ) : erlangB m R =
     (R ^ m / (m.factorial : ℝ)) / ∑ k ∈ Finset.range (m + 1), R ^ k / (k.factorial : ℝ) := by rfl
+
 /-- With `0` servers, every arrival is blocked: `erlangB 0 R = 1`. -/
 theorem erlangB_zero (R : ℝ) : erlangB 0 R = 1 := by simp [erlangB_apply]
+
 /-- For a single server, `erlangB 1 R = R / (1 + R)`. -/
 theorem erlangB_one (R : ℝ) : erlangB 1 R = R / (1 + R) := by
   simp [erlangB_apply, Finset.sum_range_succ]
+
 /-- Under zero offered traffic and at least one server, blocking vanishes: `erlangB m 0 = 0`. -/
 theorem erlangB_zero_right {m : ℕ} (hm : 1 ≤ m) : erlangB m 0 = 0 := by
   simp [erlangB_apply, Nat.ne_of_gt hm]
+
 /-- Nonnegativity of `PaperLib.ProbabilityTheory.erlangB` for `0 ≤ R`. -/
 theorem erlangB_nonneg (m : ℕ) {R : ℝ} (hR : 0 ≤ R) : 0 ≤ erlangB m R :=
   div_nonneg (div_nonneg (pow_nonneg hR m) (Nat.cast_nonneg _))
     (sum_range_pow_div_factorial_pos m hR).le
+
 /-- Strict positivity of `PaperLib.ProbabilityTheory.erlangB` for `0 < R`. -/
 theorem erlangB_pos (m : ℕ) {R : ℝ} (hR : 0 < R) : 0 < erlangB m R :=
   div_pos (div_pos (pow_pos hR m) (Nat.cast_pos.mpr m.factorial_pos))
     (sum_range_pow_div_factorial_pos m hR.le)
+
 /-- For `1 ≤ m` and `0 ≤ R`, the Erlang-B blocking probability is strictly less than `1`. -/
 theorem erlangB_lt_one {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR : 0 ≤ R) : erlangB m R < 1 := by
   rw [erlangB_apply, div_lt_one (sum_range_pow_div_factorial_pos m hR), Finset.sum_range_succ]
@@ -119,6 +127,7 @@ theorem erlangB_lt_one {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR : 0 ≤ R) : erlan
     rw [← h0]; exact Finset.single_le_sum (f := fun k : ℕ ↦ R ^ k / (k.factorial : ℝ))
       (fun k _ ↦ div_nonneg (pow_nonneg hR k) (Nat.cast_nonneg _)) (Finset.mem_range.mpr hm)
   linarith
+
 /-- Upper bound `erlangB m R ≤ 1` for all `m : ℕ` and `0 ≤ R`. -/
 theorem erlangB_le_one (m : ℕ) {R : ℝ} (hR : 0 ≤ R) : erlangB m R ≤ 1 :=
   (Nat.eq_zero_or_pos m).elim (fun h ↦ h ▸ (erlangB_zero R).le) fun hm ↦ (erlangB_lt_one hm hR).le
@@ -178,19 +187,23 @@ noncomputable def erlangC (m : ℕ) (R : ℝ) : ℝ :=
   (m * R) ^ m /
     ((m.factorial : ℝ) * (1 - R) * ∑ k ∈ Finset.range m, (m * R) ^ k / (k.factorial : ℝ) +
       (m * R) ^ m)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.erlangC`. -/
 theorem erlangC_def (m : ℕ) (R : ℝ) : erlangC m R =
     (m * R) ^ m /
       ((m.factorial : ℝ) * (1 - R) * ∑ k ∈ Finset.range m, (m * R) ^ k / (k.factorial : ℝ) +
         (m * R) ^ m) := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.erlangC`. -/
 @[grind =] theorem erlangC_apply (m : ℕ) (R : ℝ) : erlangC m R =
     (m * R) ^ m /
       ((m.factorial : ℝ) * (1 - R) * ∑ k ∈ Finset.range m, (m * R) ^ k / (k.factorial : ℝ) +
         (m * R) ^ m) := by rfl
+
 /-- Under zero load and at least one server, `erlangC m 0 = 0`. -/
 theorem erlangC_zero_right {m : ℕ} (hm : 1 ≤ m) : erlangC m 0 = 0 := by
   simp [erlangC_apply, Nat.ne_of_gt hm]
+
 /-- For a single server, Erlang-C simplifies to `erlangC 1 R = R`. -/
 theorem erlangC_one_left (R : ℝ) : erlangC 1 R = R := by
   simp only [erlangC_apply, Nat.cast_one, one_mul, pow_one, Nat.factorial_one, Finset.range_one,
@@ -235,6 +248,7 @@ theorem erlangC_denom_eq {m : ℕ} (hm : 1 ≤ m) (R : ℝ) :
   have hclear : ((m' + 1).factorial : ℝ) * (a ^ (m' + 1) / ((m' + 1).factorial : ℝ)) =
       a ^ (m' + 1) := by field_simp [Nat.cast_ne_zero.mpr (m' + 1).factorial_ne_zero]
   linear_combination -hclear
+
 /-- For `1 ≤ m` and `0 ≤ R`, the cleared Erlang-C denominator is strictly positive. -/
 theorem erlangC_denom_pos {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR : 0 ≤ R) :
     0 < (m.factorial : ℝ) * (1 - R) * ∑ k ∈ Finset.range m, (m * R) ^ k / (k.factorial : ℝ) +
@@ -252,10 +266,12 @@ theorem erlangC_denom_pos {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR : 0 ≤ R) :
         (div_nonneg (pow_nonneg (mul_nonneg (Nat.cast_nonneg m) hR) k) (Nat.cast_nonneg _)))
       (Finset.mem_range.mpr hm)
   linarith
+
 /-- Strict positivity of `PaperLib.ProbabilityTheory.erlangC` for `1 ≤ m` and `0 < R`. -/
 theorem erlangC_pos {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR0 : 0 < R) : 0 < erlangC m R := by
   rw [erlangC_apply]
   exact div_pos (pow_pos (mul_pos (Nat.cast_pos.mpr hm) hR0) m) (erlangC_denom_pos hm hR0.le)
+
 /-- Strict upper bound `erlangC m R < 1` for `1 ≤ m` and `0 ≤ R < 1`. -/
 theorem erlangC_lt_one {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR0 : 0 ≤ R) (hR1 : R < 1) :
     erlangC m R < 1 := by
@@ -267,10 +283,12 @@ theorem erlangC_lt_one {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR0 : 0 ≤ R) (hR1 :
         (Nat.cast_nonneg _)) (Finset.mem_range.mpr hm)
   linarith [mul_pos (mul_pos (Nat.cast_pos.mpr m.factorial_pos) (sub_pos.mpr hR1))
     (zero_lt_one.trans_le hsum)]
+
 /-- At full utilization `R = 1` with `1 ≤ m`, `erlangC m 1 = 1`. -/
 theorem erlangC_one {m : ℕ} (hm : 1 ≤ m) : erlangC m 1 = 1 := by
   have hm_ne : ((m : ℝ) * 1) ^ m ≠ 0 := by positivity
   simp only [erlangC_apply, sub_self, mul_zero, zero_mul, zero_add]; exact div_self hm_ne
+
 /-- Away from `R = 1`, `erlangC m R` agrees with the textbook un-cleared division expression. -/
 theorem erlangC_eq_div_one_sub {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR0 : 0 ≤ R) (hR1 : R ≠ 1) :
     erlangC m R = ((m * R) ^ m / ((m.factorial : ℝ) * (1 - R))) /
@@ -281,6 +299,7 @@ theorem erlangC_eq_div_one_sub {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR0 : 0 ≤ R
   have hden2 : (m.factorial : ℝ) * (1 - R) * ∑ k ∈ Finset.range m, (m * R) ^ k / (k.factorial : ℝ) +
       (m * R) ^ m ≠ 0 := (erlangC_denom_pos hm hR0).ne'
   rw [erlangC_apply]; field_simp [hden1, hden2]
+
 /-- Explicit denominator-vanishing witness at `R = 1`: the naive un-cleared `(1 - R)` divisor
 vanishes at `R = 1` so totalized real division returns `0`, whereas `erlangC m 1 = 1` for
 `1 ≤ m`. -/
@@ -291,6 +310,7 @@ theorem erlangC_unscaled_at_one_eq_zero {m : ℕ} (hm : 1 ≤ m) :
             (m * (1 : ℝ)) ^ m / ((m.factorial : ℝ) * (1 - 1))) = 0 ∧
         erlangC m 1 = 1 := by
   refine ⟨by ring, ?_, erlangC_one hm⟩; simp
+
 /-- Classical relation expressing Erlang-C in terms of Erlang-B:
 $C(m, R) = \frac{B(m, m R)}{1 - R + R \, B(m, m R)}$ for $0 \le R$. -/
 theorem erlangC_eq_erlangB_div (m : ℕ) {R : ℝ} (hR : 0 ≤ R) :
@@ -326,15 +346,19 @@ section ErlangLossChain
 /-- Unnormalized stationary weight $R^k / k!$ at occupancy $k \in \mathrm{Fin}\,(m + 1)$. -/
 noncomputable def erlangLossWeight {m : ℕ} (R : ℝ) (k : Fin (m + 1)) : ℝ :=
   R ^ k.1 / (k.1.factorial : ℝ)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.erlangLossWeight`. -/
 theorem erlangLossWeight_def {m : ℕ} (R : ℝ) (k : Fin (m + 1)) :
     erlangLossWeight R k = R ^ k.1 / (k.1.factorial : ℝ) := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.erlangLossWeight`. -/
 @[grind =] theorem erlangLossWeight_apply {m : ℕ} (R : ℝ) (k : Fin (m + 1)) :
     erlangLossWeight R k = R ^ k.1 / (k.1.factorial : ℝ) := by rfl
+
 /-- Nonnegativity of `PaperLib.ProbabilityTheory.erlangLossWeight` for `0 ≤ R`. -/
 theorem erlangLossWeight_nonneg {m : ℕ} {R : ℝ} (hR : 0 ≤ R) (k : Fin (m + 1)) :
     0 ≤ erlangLossWeight R k := div_nonneg (pow_nonneg hR k.1) (Nat.cast_nonneg _)
+
 /-- Strict positivity of `PaperLib.ProbabilityTheory.erlangLossWeight` for `0 < R`. -/
 theorem erlangLossWeight_pos {m : ℕ} {R : ℝ} (hR : 0 < R) (k : Fin (m + 1)) :
     0 < erlangLossWeight R k := div_pos (pow_pos hR k.1) (Nat.cast_pos.mpr k.1.factorial_pos)
@@ -342,21 +366,26 @@ theorem erlangLossWeight_pos {m : ℕ} {R : ℝ} (hR : 0 < R) (k : Fin (m + 1)) 
 /-- Normalization constant $\sum_{k=0}^m R^k / k!$ of the $M/M/m/m$ Erlang loss chain. -/
 noncomputable def erlangLossNorm (m : ℕ) (R : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (m + 1), R ^ k / (k.factorial : ℝ)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.erlangLossNorm`. -/
 theorem erlangLossNorm_def (m : ℕ) (R : ℝ) :
     erlangLossNorm m R = ∑ k ∈ Finset.range (m + 1), R ^ k / (k.factorial : ℝ) := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.erlangLossNorm`. -/
 @[grind =] theorem erlangLossNorm_apply (m : ℕ) (R : ℝ) :
     erlangLossNorm m R = ∑ k ∈ Finset.range (m + 1), R ^ k / (k.factorial : ℝ) := by rfl
+
 /-- Sum of `PaperLib.ProbabilityTheory.erlangLossWeight` over `Fin (m + 1)` equals
 `erlangLossNorm`. -/
 theorem erlangLossNorm_eq_sum_erlangLossWeight (m : ℕ) (R : ℝ) :
     erlangLossNorm m R = ∑ k : Fin (m + 1), erlangLossWeight R k := by
   simpa [erlangLossNorm_apply, erlangLossWeight_apply] using
     (Fin.sum_univ_eq_sum_range (fun k : ℕ ↦ R ^ k / (k.factorial : ℝ)) (m + 1)).symm
+
 /-- Lower bound `1 ≤ erlangLossNorm m R` for `0 ≤ R`. -/
 theorem one_le_erlangLossNorm (m : ℕ) {R : ℝ} (hR : 0 ≤ R) : 1 ≤ erlangLossNorm m R :=
   one_le_sum_range_pow_div_factorial m hR
+
 /-- Strict positivity `0 < erlangLossNorm m R` for `0 ≤ R`. -/
 theorem erlangLossNorm_pos (m : ℕ) {R : ℝ} (hR : 0 ≤ R) : 0 < erlangLossNorm m R :=
   zero_lt_one.trans_le (one_le_erlangLossNorm m hR)
@@ -365,23 +394,29 @@ theorem erlangLossNorm_pos (m : ℕ) {R : ℝ} (hR : 0 ≤ R) : 0 < erlangLossNo
 on `Fin (m + 1)`. -/
 noncomputable def erlangLossDist (m : ℕ) (R : ℝ) (k : Fin (m + 1)) : ℝ :=
   erlangLossWeight R k / erlangLossNorm m R
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.erlangLossDist`. -/
 theorem erlangLossDist_def (m : ℕ) (R : ℝ) (k : Fin (m + 1)) :
     erlangLossDist m R k = erlangLossWeight R k / erlangLossNorm m R := by rfl
+
 /-- Evaluation of `PaperLib.ProbabilityTheory.erlangLossDist`. -/
 @[grind =] theorem erlangLossDist_apply (m : ℕ) (R : ℝ) (k : Fin (m + 1)) :
     erlangLossDist m R k = erlangLossWeight R k / erlangLossNorm m R := by rfl
+
 /-- The stationary probabilities `erlangLossDist m R` sum to `1` for `0 ≤ R`. -/
 theorem sum_erlangLossDist (m : ℕ) {R : ℝ} (hR : 0 ≤ R) : ∑ k, erlangLossDist m R k = 1 := by
   simp_rw [erlangLossDist_apply, ← Finset.sum_div, ← erlangLossNorm_eq_sum_erlangLossWeight]
   exact div_self (erlangLossNorm_pos m hR).ne'
+
 /-- Nonnegativity of `PaperLib.ProbabilityTheory.erlangLossDist` for `0 ≤ R`. -/
 theorem erlangLossDist_nonneg (m : ℕ) {R : ℝ} (hR : 0 ≤ R) (k : Fin (m + 1)) :
     0 ≤ erlangLossDist m R k :=
   div_nonneg (erlangLossWeight_nonneg hR k) (erlangLossNorm_pos m hR).le
+
 /-- Strict positivity of `PaperLib.ProbabilityTheory.erlangLossDist` for `0 < R`. -/
 theorem erlangLossDist_pos (m : ℕ) {R : ℝ} (hR : 0 < R) (k : Fin (m + 1)) :
     0 < erlangLossDist m R k := div_pos (erlangLossWeight_pos hR k) (erlangLossNorm_pos m hR.le)
+
 /-- The top-occupancy probability `erlangLossDist m R (Fin.last m)` equals `erlangB m R`. -/
 theorem erlangLossDist_last_eq_erlangB (m : ℕ) (R : ℝ) :
     erlangLossDist m R (Fin.last m) = erlangB m R := by
@@ -393,11 +428,13 @@ def erlangLossGen (m : ℕ) (lam μ : ℝ) : Matrix (Fin (m + 1)) (Fin (m + 1)) 
   Matrix.of fun i j ↦
     if i = j then -((if i.1 < m then lam else 0) + (i.1 : ℝ) * μ)
     else if j.1 = i.1 + 1 then lam else if i.1 = j.1 + 1 then (i.1 : ℝ) * μ else 0
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.erlangLossGen`. -/
 theorem erlangLossGen_def (m : ℕ) (lam μ : ℝ) :
     erlangLossGen m lam μ = Matrix.of fun i j ↦
       if i = j then -((if i.1 < m then lam else 0) + (i.1 : ℝ) * μ)
       else if j.1 = i.1 + 1 then lam else if i.1 = j.1 + 1 then (i.1 : ℝ) * μ else 0 := by rfl
+
 /-- Entrywise evaluation of `PaperLib.ProbabilityTheory.erlangLossGen`. -/
 @[grind =] theorem erlangLossGen_apply (m : ℕ) (lam μ : ℝ) (i j : Fin (m + 1)) :
     erlangLossGen m lam μ i j =
@@ -417,6 +454,7 @@ private lemma erlangLossGen_eq_add (m : ℕ) (lam μ : ℝ) (i j : Fin (m + 1)) 
       · simp only [erlangLossGen_apply, ite_eq_right hij, ite_eq_right hup, ite_eq_left hdn,
           zero_add]
       · simp [erlangLossGen_apply, hij, hup, hdn]
+
 /-- Every row of `PaperLib.ProbabilityTheory.erlangLossGen` sums to `0`. -/
 theorem sum_erlangLossGen_row (m : ℕ) (lam μ : ℝ) (i : Fin (m + 1)) :
     ∑ j : Fin (m + 1), erlangLossGen m lam μ i j = 0 := by
@@ -442,6 +480,7 @@ theorem sum_erlangLossGen_row (m : ℕ) (lam μ : ℝ) (i : Fin (m + 1)) :
     · have hi0 : i.1 = 0 := Nat.eq_zero_of_not_pos hi
       rw [hi0, Nat.cast_zero, zero_mul]; exact Finset.sum_eq_zero fun j _ ↦ by simp
   rw [hdiag, hbirth, hdeath]; ring
+
 /-- For nonnegative arrival and service rates `0 ≤ lam` and `0 ≤ μ`, `erlangLossGen m lam μ` is
 a finite-state Markov generator (`Matrix.IsMarkovGenerator`). -/
 theorem isMarkovGenerator_erlangLossGen (m : ℕ) {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
@@ -450,6 +489,7 @@ theorem isMarkovGenerator_erlangLossGen (m : ℕ) {lam μ : ℝ} (hlam : 0 ≤ l
   refine ⟨fun i j hij ↦ ?_, sum_erlangLossGen_row m lam μ⟩
   rw [erlangLossGen_apply, ite_eq_right hij]
   split_ifs <;> [exact hlam; exact mul_nonneg (Nat.cast_nonneg _) hμ; exact le_rfl]
+
 private lemma erlangLossWeight_step_balance (m : ℕ) (lam : ℝ) {μ : ℝ} (hμ : μ ≠ 0)
     {i j : Fin (m + 1)} (hup : j.1 = i.1 + 1) :
     erlangLossWeight (lam / μ) i * erlangLossGen m lam μ i j =
@@ -462,6 +502,7 @@ private lemma erlangLossWeight_step_balance (m : ℕ) (lam : ℝ) {μ : ℝ} (h�
   simp only [erlangLossWeight_apply, erlangLossGen_apply, ite_eq_right hij,
     ite_eq_right hij.symm, ite_eq_left hup, ite_eq_right (show i.1 ≠ j.1 + 1 by omega)]
   rw [hj_fac, hup, pow_succ]; field_simp [hμ, hi1, hif]
+
 /-- Detailed balance for the stationary product-form distribution `erlangLossDist m (lam / μ)`
 under `erlangLossGen m lam μ` (`μ ≠ 0`). -/
 theorem erlangLossDist_detailed_balance (m : ℕ) (lam : ℝ) {μ : ℝ} (hμ : μ ≠ 0)
@@ -479,6 +520,7 @@ theorem erlangLossDist_detailed_balance (m : ℕ) (lam : ℝ) {μ : ℝ} (hμ : 
         · simp only [erlangLossGen_apply, ite_eq_right hij, ite_eq_right (Ne.symm hij),
             ite_eq_right hup, ite_eq_right hdn, mul_zero]
   simp only [erlangLossDist_apply]; rw [div_mul_eq_mul_div, hwt, ← div_mul_eq_mul_div]
+
 /-- The product-form distribution `erlangLossDist m (lam / μ)` is left-annihilated by
 `erlangLossGen m lam μ` for `0 ≤ lam` and `0 < μ`. -/
 theorem vecMul_erlangLossGen_eq_zero (m : ℕ) {lam μ : ℝ} (_hlam : 0 ≤ lam) (hμ : 0 < μ) :
@@ -490,6 +532,7 @@ theorem vecMul_erlangLossGen_eq_zero (m : ℕ) {lam μ : ℝ} (_hlam : 0 ≤ lam
     _ = erlangLossDist m (lam / μ) j * ∑ i : Fin (m + 1), erlangLossGen m lam μ j i :=
           (Finset.mul_sum _ _ _).symm
     _ = 0 := by rw [sum_erlangLossGen_row, mul_zero]
+
 /-- The Erlang-loss probability measure on `Fin (m + 1)` defined by `erlangLossDist m (lam / μ)`
 is jump-invariant for `erlangLossGen m lam μ` (`0 ≤ lam`, `0 < μ`). -/
 theorem isJumpInvariant_erlangLossMeasure (m : ℕ) {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 < μ) :
@@ -512,6 +555,7 @@ theorem isJumpInvariant_erlangLossMeasure (m : ℕ) {lam μ : ℝ} (hlam : 0 ≤
       ENNReal.toReal_ofReal (erlangLossDist_nonneg m hR x)]
   refine isJumpInvariant_of_detailed_balance fun x y _ ↦ ?_
   rw [hreal x, hreal y]; exact erlangLossDist_detailed_balance m lam hμ.ne' x y
+
 private lemma vecMul_erlangLossGen_apply (m : ℕ) (lam μ : ℝ) (π : Fin (m + 1) → ℝ)
     (j : Fin (m + 1)) :
     (π ᵥ* erlangLossGen m lam μ) j =
@@ -555,6 +599,7 @@ private lemma vecMul_erlangLossGen_apply (m : ℕ) (lam μ : ℝ) (π : Fin (m +
     · rw [dite_eq_right hj]; exact Finset.sum_eq_zero fun i _ ↦ by
         simp only [ite_eq_right (show i.1 ≠ j.1 + 1 by omega), mul_zero]
   rw [hsplit, ht1, ht2, ht3]; ring
+
 /-- Uniqueness of the stationary distribution of `erlangLossGen m lam μ` for `0 < lam` and
 `0 < μ`: any normalized left-annihilated vector `π` equals `erlangLossDist m (lam / μ)`. -/
 theorem eq_erlangLossDist_of_vecMul_eq_zero {m : ℕ} {lam μ : ℝ} (hlam : 0 < lam) (hμ : 0 < μ)
@@ -618,12 +663,15 @@ private lemma ae_nonneg_of_measure_Iio_eq_zero {μ : Measure ℝ} (hμ0 : μ (Se
 /-- Laplace-Stieltjes transform $\mathcal{L}_\mu(s) = \int_{\mathbb{R}} e^{-s x}\,\mu(\mathrm{d}x)$
 of a real measure $\mu$ at parameter $s \in \mathbb{R}$. -/
 noncomputable def laplaceStieltjes (μ : Measure ℝ) (s : ℝ) : ℝ := ∫ x, Real.exp (-s * x) ∂μ
+
 /-- Definitional expansion of `PaperLib.MeasureTheory.Measure.laplaceStieltjes`. -/
 theorem laplaceStieltjes_def (μ : Measure ℝ) (s : ℝ) :
     laplaceStieltjes μ s = ∫ x, Real.exp (-s * x) ∂μ := by rfl
+
 /-- Evaluation of `PaperLib.MeasureTheory.Measure.laplaceStieltjes`. -/
 @[grind =] theorem laplaceStieltjes_apply (μ : Measure ℝ) (s : ℝ) :
     laplaceStieltjes μ s = ∫ x, Real.exp (-s * x) ∂μ := by rfl
+
 /-- Nonnegativity of `PaperLib.MeasureTheory.Measure.laplaceStieltjes` for every measure `μ`
 and `s : ℝ`. -/
 theorem laplaceStieltjes_nonneg (μ : Measure ℝ) (s : ℝ) : 0 ≤ laplaceStieltjes μ s :=
@@ -649,6 +697,7 @@ theorem laplaceStieltjes_pos (μ : Measure ℝ) [IsProbabilityMeasure μ]
   have hsup : Function.support (fun x : ℝ ↦ Real.exp (-s * x)) = Set.univ :=
     Set.eq_univ_of_forall fun x ↦ (Real.exp_pos (-s * x)).ne'
   rw [hsup, measure_univ]; exact zero_lt_one
+
 /-- Upper bound `laplaceStieltjes μ s ≤ 1` for a probability measure concentrated on `[0, ∞)`
 and `0 ≤ s`. -/
 theorem laplaceStieltjes_le_one (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -660,6 +709,7 @@ theorem laplaceStieltjes_le_one (μ : Measure ℝ) [IsProbabilityMeasure μ]
   calc laplaceStieltjes μ s = ∫ x, Real.exp (-s * x) ∂μ := rfl
     _ ≤ ∫ _ : ℝ, (1 : ℝ) ∂μ := integral_mono_ae hint (integrable_const 1) hae
     _ = 1 := by simp
+
 /-- For a probability measure concentrated on `[0, ∞)` not equal to `δ₀` (`μ {0} < 1`),
 `laplaceStieltjes μ s < 1` whenever `0 < s`. -/
 theorem laplaceStieltjes_lt_one_of_pos (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -691,11 +741,13 @@ theorem laplaceStieltjes_expMeasure {r s : ℝ} (hr : 0 < r) (hs : 0 ≤ s) :
   have hmgf := TauCeti.Probability.mgf_id_expMeasure hr (t := -s) (by linarith)
   rw [mgf] at hmgf
   simpa only [laplaceStieltjes_apply, id_eq, sub_neg_eq_add] using hmgf
+
 /-- Laplace-Stieltjes transform of a Dirac measure:
 `laplaceStieltjes (Measure.dirac a) s = Real.exp (-s * a)`. -/
 theorem laplaceStieltjes_dirac (a s : ℝ) :
     laplaceStieltjes (Measure.dirac a) s = Real.exp (-s * a) := by
   rw [laplaceStieltjes_apply, integral_dirac' _ a (by fun_prop)]
+
 /-- Scaling property under division by `c : ℝ`:
 `laplaceStieltjes (μ.map (· / c)) s = laplaceStieltjes μ (s / c)`. -/
 theorem laplaceStieltjes_map_div (μ : Measure ℝ) (c s : ℝ) :
@@ -705,6 +757,7 @@ theorem laplaceStieltjes_map_div (μ : Measure ℝ) (c s : ℝ) :
     laplaceStieltjes_apply]
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   dsimp only; rw [show -s * (x / c) = -(s / c) * x by ring]
+
 /-- Pushing forward a measure concentrated on `[0, ∞)` by `(· / c)` (`0 < c`) preserves
 concentration on `[0, ∞)`. -/
 theorem map_div_measure_Iio_eq_zero (μ : Measure ℝ) (hμ0 : μ (Set.Iio 0) = 0) {c : ℝ}
@@ -799,6 +852,7 @@ theorem integral_sub_eval_zero_eq_setIntegral_Ioi_deriv_mul_measureReal_Ioi
       ext y; by_cases hxy : x < y <;> simp [H, hxy]
     rw [hslice, integral_indicator_const _ measurableSet_Ioi, smul_eq_mul, mul_comm]
   exact (hlhs.symm.trans hfub).trans hrhs
+
 /-- Specialization of Fubini–FTC integration by parts to `laplaceStieltjes`:
 $1 - \mathcal{L}_\mu(s) = s \int_0^\infty e^{-s x}\,\mu((x, \infty))\,\mathrm{d}x$ for $s \ge 0$. -/
 theorem one_sub_laplaceStieltjes_eq_mul_integral_Ioi (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -817,6 +871,7 @@ theorem one_sub_laplaceStieltjes_eq_mul_integral_Ioi (μ : Measure ℝ) [IsProba
       (-s) * ∫ x in Set.Ioi (0 : ℝ), Real.exp (-s * x) * μ.real (Set.Ioi x) := by
     simp_rw [mul_assoc, integral_const_mul]
   rw [hpull] at hibp; linarith
+
 /-- Specialization of Fubini–FTC integration by parts to the identity map (`f(x) = x`):
 $\mathbb{E}[\mu] = \int_0^\infty \mu((x, \infty))\,\mathrm{d}x$. -/
 theorem integral_id_eq_setIntegral_Ioi_measureReal_Ioi (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -838,12 +893,15 @@ section ErlangWitnesses
 /-- Concrete Erlang-B witness at `m = 2, R = 1`: `erlangB 2 1 = 1 / 5`. -/
 theorem erlangB_two_one : erlangB 2 1 = 1 / 5 := by
   simp only [erlangB_apply, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]; norm_num
+
 /-- Concrete Erlang-C witness at `m = 2, R = 1 / 2`: `erlangC 2 (1 / 2) = 1 / 3`. -/
 theorem erlangC_two_half : erlangC 2 (1 / 2) = 1 / 3 := by
   simp only [erlangC_apply, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]; norm_num
+
 /-- Concrete Erlang-C witness at `m = 2, R = 1`: `erlangC 2 1 = 1` despite `(1 - R)` vanishing
 in the un-cleared formula. -/
 theorem erlangC_two_one : erlangC 2 1 = 1 := erlangC_one (by decide)
+
 /-- Non-vacuity and invariance witness for `m = 2, lam = 1, μ = 1` (`R = 1`):
 `erlangLossGen 2 1 1` is a nonzero Markov generator on `Fin 3`, its stationary distribution
 `erlangLossDist 2 1` sums to `1` with blocking `erlangLossDist 2 1 2 = 1 / 5`, left-annihilates
@@ -861,6 +919,7 @@ theorem isJumpInvariant_erlangLossMeasure_two :
   · intro h; have h01 := congr_fun (congr_fun h 0) 1; norm_num [erlangLossGen_apply] at h01
   · rw [erlangLossDist_last_eq_erlangB, erlangB_two_one]
   · simpa using vecMul_erlangLossGen_eq_zero 2 zero_le_one zero_lt_one
+
 /-- Sharpness witness (negative arrival rate): for any `1 ≤ m` and `lam < 0`,
 `erlangLossGen m lam μ` fails `Matrix.IsMarkovGenerator`. -/
 theorem not_isMarkovGenerator_erlangLossGen_of_neg_arrival {m : ℕ} (hm : 1 ≤ m)
@@ -872,10 +931,12 @@ theorem not_isMarkovGenerator_erlangLossGen_of_neg_arrival {m : ℕ} (hm : 1 ≤
   have hoff := hgen.offDiag hij
   have hj1 : j.1 = (0 : Fin (m + 1)).1 + 1 := rfl
   simp only [erlangLossGen_apply, ite_eq_right hij, ite_eq_left hj1] at hoff; linarith
+
 /-- Concrete negative witness: `erlangLossGen 2 (-1) 1` is not a Markov generator. -/
 theorem not_isMarkovGenerator_erlangLossGen_neg_lam :
     ¬ (erlangLossGen 2 (-1) 1).IsMarkovGenerator :=
   not_isMarkovGenerator_erlangLossGen_of_neg_arrival (by decide) (by norm_num) 1
+
 /-- Sharpness witness (negative service rate): for any `1 ≤ m` and `μ < 0`,
 `erlangLossGen m lam μ` fails `Matrix.IsMarkovGenerator`. -/
 theorem not_isMarkovGenerator_erlangLossGen_of_neg_service {m : ℕ} (hm : 1 ≤ m)

@@ -536,6 +536,7 @@ theorem exists_isRatKernelCert (d N : ℕ) (M : List (List ℚ)) :
   exact ⟨hr, hUV, hker, hleft⟩
 
 private abbrev RatKernelCert := ℕ × RatMat × RatMat × RatMat
+
 private abbrev CertInput := (ℕ × ℕ) × RatMat
 
 private lemma computable_u2Mat :

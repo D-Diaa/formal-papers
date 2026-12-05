@@ -80,11 +80,14 @@ theorem unitNormal_def (γ : CurvatureElement) : γ.unitNormal = rot90 γ.unitTa
 
 @[simp, grind =] theorem unitTangent_apply_zero (γ : CurvatureElement) :
     γ.unitTangent 0 = Real.cos γ.angle := by rfl
+
 @[simp, grind =] theorem unitTangent_apply_one (γ : CurvatureElement) :
     γ.unitTangent 1 = Real.sin γ.angle := by rfl
+
 @[simp, grind =] theorem unitNormal_apply_zero (γ : CurvatureElement) :
     γ.unitNormal 0 = -Real.sin γ.angle := by
   rw [unitNormal_def, rot90_apply_zero, unitTangent_apply_one]
+
 @[simp, grind =] theorem unitNormal_apply_one (γ : CurvatureElement) :
     γ.unitNormal 1 = Real.cos γ.angle := by
   rw [unitNormal_def, rot90_apply_one, unitTangent_apply_zero]
@@ -113,8 +116,10 @@ theorem reverse_def (γ : CurvatureElement) :
     γ.reverse = ⟨γ.base, γ.angle + π, -γ.curvature⟩ := by rfl
 
 @[simp, grind =] theorem reverse_base (γ : CurvatureElement) : γ.reverse.base = γ.base := by rfl
+
 @[simp, grind =] theorem reverse_angle (γ : CurvatureElement) :
     γ.reverse.angle = γ.angle + π := by rfl
+
 @[simp, grind =] theorem reverse_curvature (γ : CurvatureElement) :
     γ.reverse.curvature = -γ.curvature := by rfl
 
@@ -212,10 +217,13 @@ def ofCenterCurvature (f : EuclideanSpace ℝ (Fin 2)) (k : ℝ) (hk : k ≠ 0) 
 
 @[simp, grind =] theorem ofCenterCurvature_a (f : EuclideanSpace ℝ (Fin 2)) {k : ℝ} (hk : k ≠ 0) :
     (ofCenterCurvature f k hk).a = k := mkCoeffs_a ..
+
 @[simp, grind =] theorem ofCenterCurvature_b (f : EuclideanSpace ℝ (Fin 2)) {k : ℝ} (hk : k ≠ 0) :
     (ofCenterCurvature f k hk).b = -k * f 0 := mkCoeffs_b ..
+
 @[simp, grind =] theorem ofCenterCurvature_c (f : EuclideanSpace ℝ (Fin 2)) {k : ℝ} (hk : k ≠ 0) :
     (ofCenterCurvature f k hk).c = -k * f 1 := mkCoeffs_c ..
+
 @[simp, grind =] theorem ofCenterCurvature_d (f : EuclideanSpace ℝ (Fin 2)) {k : ℝ} (hk : k ≠ 0) :
     (ofCenterCurvature f k hk).d = k * (f 0 ^ 2 + f 1 ^ 2) - 1 / k := mkCoeffs_d ..
 
@@ -243,10 +251,13 @@ theorem ofLinePointAngle_def (p : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
 
 @[simp, grind =] theorem ofLinePointAngle_a (p : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
     (ofLinePointAngle p τ).a = 0 := CurvatureElement.toOrientedCircle_a _
+
 @[simp, grind =] theorem ofLinePointAngle_b (p : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
     (ofLinePointAngle p τ).b = Real.sin τ := by simp [ofLinePointAngle_def]
+
 @[simp, grind =] theorem ofLinePointAngle_c (p : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
     (ofLinePointAngle p τ).c = -Real.cos τ := by simp [ofLinePointAngle_def]
+
 @[simp, grind =] theorem ofLinePointAngle_d (p : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) :
     (ofLinePointAngle p τ).d = 2 * p 1 * Real.cos τ - 2 * p 0 * Real.sin τ := by
   simp [ofLinePointAngle_def]; ring

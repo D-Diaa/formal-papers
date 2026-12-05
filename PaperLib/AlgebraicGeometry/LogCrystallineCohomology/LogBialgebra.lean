@@ -52,17 +52,20 @@ variable {A B C₀ P Q : Type*} [CommRing A] {I : Ideal A} (hI : DividedPowers I
     (β₀ : Q →* B) (hq₀ : β₀.comp f = q₀.toRingHom.toMonoidHom.comp α₀) :
     Ideal (α₀.exactifiedChartAlgebra f) :=
   RingHom.ker (α₀.exactifiedChartAugmentation f q₀ β₀ hq₀).toRingHom
+
 /-- Definitional equation for `DividedPowers.exactifiedChartKer` as the kernel of
 `exactifiedChartAugmentation`. -/
 theorem exactifiedChartKer_def (α₀ : P →* C₀) (f : P →* Q) (q₀ : C₀ →ₐ[A] B) (β₀ : Q →* B)
     (hq₀ : β₀.comp f = q₀.toRingHom.toMonoidHom.comp α₀) : exactifiedChartKer α₀ f q₀ β₀ hq₀ =
       RingHom.ker (α₀.exactifiedChartAugmentation f q₀ β₀ hq₀).toRingHom := rfl
+
 /-- Membership in `exactifiedChartKer α₀ f q₀ β₀ hq₀` is vanishing under
 `exactifiedChartAugmentation`. -/
 @[simp, grind =] theorem mem_exactifiedChartKer_iff {α₀ : P →* C₀} {f : P →* Q} {q₀ : C₀ →ₐ[A] B}
     {β₀ : Q →* B} {hq₀ : β₀.comp f = q₀.toRingHom.toMonoidHom.comp α₀}
     {z : α₀.exactifiedChartAlgebra f} : z ∈ exactifiedChartKer α₀ f q₀ β₀ hq₀ ↔
       α₀.exactifiedChartAugmentation f q₀ β₀ hq₀ z = 0 := Iff.rfl
+
 /-- **Kato's charted logarithmic divided-power envelope** `D^log_{C₀, γ_A}(q₀, f)`. -/
 @[expose] noncomputable def LogDPEnvelope (α₀ : P →* C₀) (f : P →* Q) (q₀ : C₀ →ₐ[A] B)
     (β₀ : Q →* B) (hq₀ : β₀.comp f = q₀.toRingHom.toMonoidHom.comp α₀) : Type _ :=
@@ -73,12 +76,14 @@ variable (α₀ : P →* C₀) (f : P →* Q) (q₀ : C₀ →ₐ[A] B) (β₀ :
 /-- Commutative ring structure on `LogDPEnvelope hI α₀ f q₀ β₀ hq₀`. -/
 noncomputable instance instCommRing : CommRing (LogDPEnvelope hI α₀ f q₀ β₀ hq₀) :=
   inferInstanceAs (CommRing (DPEnvelope hI (exactifiedChartKer α₀ f q₀ β₀ hq₀)))
+
 /-- Scalar algebra structure on `LogDPEnvelope hI α₀ f q₀ β₀ hq₀` inherited from `DPEnvelope`. -/
 noncomputable instance instAlgebra {R₀ : Type*} [CommSemiring R₀]
     [Algebra R₀ (DividedPowerAlgebra (α₀.exactifiedChartAlgebra f)
       (exactifiedChartKer α₀ f q₀ β₀ hq₀))] :
     Algebra R₀ (LogDPEnvelope hI α₀ f q₀ β₀ hq₀) :=
   inferInstanceAs (Algebra R₀ (DPEnvelope hI (exactifiedChartKer α₀ f q₀ β₀ hq₀)))
+
 /-- Scalar tower compatibility on `LogDPEnvelope hI α₀ f q₀ β₀ hq₀`. -/
 instance instIsScalarTower {R₀ S₀ : Type*} [CommSemiring R₀] [CommSemiring S₀] [SMul R₀ S₀]
     [Algebra R₀ (DividedPowerAlgebra (α₀.exactifiedChartAlgebra f)
@@ -89,35 +94,43 @@ instance instIsScalarTower {R₀ S₀ : Type*} [CommSemiring R₀] [CommSemiring
       (exactifiedChartKer α₀ f q₀ β₀ hq₀))] :
     IsScalarTower R₀ S₀ (LogDPEnvelope hI α₀ f q₀ β₀ hq₀) :=
   inferInstanceAs (IsScalarTower R₀ S₀ (DPEnvelope hI (exactifiedChartKer α₀ f q₀ β₀ hq₀)))
+
 /-- Canonical divided-power ideal `J̄^ex` inside `LogDPEnvelope hI α₀ f q₀ β₀ hq₀`. -/
 @[expose] noncomputable def dpIdeal : Ideal (LogDPEnvelope hI α₀ f q₀ β₀ hq₀) :=
   DPEnvelope.dpIdeal hI (exactifiedChartKer α₀ f q₀ β₀ hq₀)
+
 /-- Definitional equation for `LogDPEnvelope.dpIdeal` as `DPEnvelope.dpIdeal` of
 `exactifiedChartKer`. -/
 theorem dpIdeal_def :
     dpIdeal hI α₀ f q₀ β₀ hq₀ = DPEnvelope.dpIdeal hI (exactifiedChartKer α₀ f q₀ β₀ hq₀) := rfl
+
 /-- Canonical divided-power structure `δ̄` on `LogDPEnvelope.dpIdeal`. -/
 @[expose] noncomputable def dividedPowers : DividedPowers (dpIdeal hI α₀ f q₀ β₀ hq₀) :=
   DPEnvelope.dividedPowers hI (exactifiedChartKer α₀ f q₀ β₀ hq₀)
+
 /-- Definitional equation for `LogDPEnvelope.dividedPowers` as `DPEnvelope.dividedPowers` of
 `exactifiedChartKer`. -/
 theorem dividedPowers_def : dividedPowers hI α₀ f q₀ β₀ hq₀ =
     DPEnvelope.dividedPowers hI (exactifiedChartKer α₀ f q₀ β₀ hq₀) := rfl
+
 /-- Canonical logarithmic monoid chart `α_log : f.exactification →* LogDPEnvelope ...`. -/
 @[expose] noncomputable def chart : f.exactification →* LogDPEnvelope hI α₀ f q₀ β₀ hq₀ :=
   (algebraMap (α₀.exactifiedChartAlgebra f) (LogDPEnvelope hI α₀ f q₀ β₀ hq₀)).toMonoidHom.comp
     (α₀.exactifiedChart f)
+
 /-- Definitional evaluation of `LogDPEnvelope.chart` via `algebraMap` and
 `exactifiedChart`. -/
 theorem chart_def (x : f.exactification) : chart hI α₀ f q₀ β₀ hq₀ x =
     algebraMap (α₀.exactifiedChartAlgebra f) (LogDPEnvelope hI α₀ f q₀ β₀ hq₀)
       (α₀.exactifiedChart f x) := rfl
+
 /-- Compatibility of `LogDPEnvelope.chart` with `toExactification` and `α₀`. -/
 @[simp, grind =] theorem chart_toExactification (p : P) :
     chart hI α₀ f q₀ β₀ hq₀ (f.toExactification p) =
       algebraMap C₀ (LogDPEnvelope hI α₀ f q₀ β₀ hq₀) (α₀ p) := by
   rw [chart_def, α₀.exactifiedChart_toExactification,
     ← IsScalarTower.algebraMap_apply C₀ (α₀.exactifiedChartAlgebra f)]
+
 private lemma isDPMorphism_dividedPowersBot_of_le_ker {R S : Type*} [CommRing R] [CommRing S]
     {J : Ideal R} (hJ : DividedPowers J) {g : R →+* S} (hker : J ≤ RingHom.ker g) :
     hJ.IsDPMorphism (dividedPowersBot S) g := by
@@ -126,6 +139,7 @@ private lemma isDPMorphism_dividedPowersBot_of_le_ker {R S : Type*} [CommRing R]
     Ideal.mem_bot.mpr (hker hr), fun n hn r hr ↦ ?_⟩
   rw [show g r = 0 from hker hr, show g (hJ.dpow n r) = 0 from hker (hJ.dpow_mem hn hr),
     (dividedPowersBot S).dpow_eval_zero hn]
+
 variable {hI q₀} in
 private lemma isDPMorphism_algebraMap_B
     (hI_ker : I.map (algebraMap A C₀) ≤ RingHom.ker q₀.toRingHom) :
@@ -133,6 +147,7 @@ private lemma isDPMorphism_algebraMap_B
   isDPMorphism_dividedPowersBot_of_le_ker hI fun a ha ↦ by
     have ha0 : q₀ (algebraMap A C₀ a) = 0 := hI_ker (Ideal.mem_map_of_mem _ ha)
     rwa [q₀.commutes] at ha0
+
 /-- Canonical augmentation `LogDPEnvelope hI α₀ f q₀ β₀ hq₀ →ₐ[A] B` induced by `q₀^ex`. -/
 noncomputable def augmentation
     (hI_ker : I.map (algebraMap A C₀) ≤ RingHom.ker q₀.toRingHom) :
@@ -140,6 +155,7 @@ noncomputable def augmentation
   DPEnvelope.lift (dividedPowersBot B) (isDPMorphism_algebraMap_B hI_ker)
     (α₀.exactifiedChartAugmentation f q₀ β₀ hq₀)
     (Ideal.map_le_iff_le_comap.mpr fun _ hx ↦ Ideal.mem_bot.mpr hx)
+
 /-- Evaluating `LogDPEnvelope.augmentation` on `algebraMap C₀ _ c₀` yields `q₀ c₀`. -/
 @[simp, grind =] theorem augmentation_algebraMap_C₀
     (hI_ker : I.map (algebraMap A C₀) ≤ RingHom.ker q₀.toRingHom) (c₀ : C₀) :
@@ -148,6 +164,7 @@ noncomputable def augmentation
   change DPEnvelope.lift (dividedPowersBot B) _ _ _
     (algebraMap (α₀.exactifiedChartAlgebra f) (DPEnvelope hI _) (algebraMap C₀ _ c₀)) = q₀ c₀
   rw [DPEnvelope.lift_algebraMap, α₀.exactifiedChartAugmentation_algebraMap]
+
 /-- Evaluating `LogDPEnvelope.augmentation` on `chart ... x` yields `β₀ (f.exactify x)`. -/
 @[simp, grind =] theorem augmentation_chart
     (hI_ker : I.map (algebraMap A C₀) ≤ RingHom.ker q₀.toRingHom) (x : f.exactification) :
@@ -155,11 +172,13 @@ noncomputable def augmentation
   change DPEnvelope.lift (dividedPowersBot B) _ _ _
     (algebraMap (α₀.exactifiedChartAlgebra f) (DPEnvelope hI _) (α₀.exactifiedChart f x)) = _
   rw [DPEnvelope.lift_algebraMap, α₀.exactifiedChartAugmentation_exactifiedChart]
+
 /-- `LogDPEnvelope.augmentation` is a divided-power morphism into `(B, ⊥, dividedPowersBot B)`. -/
 theorem isDPMorphism_augmentation (hI_ker : I.map (algebraMap A C₀) ≤ RingHom.ker q₀.toRingHom) :
     (dividedPowers hI α₀ f q₀ β₀ hq₀).IsDPMorphism (dividedPowersBot B)
       (augmentation hI α₀ f q₀ β₀ hq₀ hI_ker).toRingHom :=
   DPEnvelope.isDPMorphism_lift (dividedPowersBot B) _ _ _
+
 /-- `LogDPEnvelope.augmentation` annihilates `LogDPEnvelope.dpIdeal`. -/
 theorem dpIdeal_le_ker_augmentation (hI_ker : I.map (algebraMap A C₀) ≤ RingHom.ker q₀.toRingHom) :
     dpIdeal hI α₀ f q₀ β₀ hq₀ ≤ RingHom.ker (augmentation hI α₀ f q₀ β₀ hq₀ hI_ker).toRingHom :=
@@ -174,6 +193,7 @@ theorem augmentation_surjective (hI : DividedPowers I) (α₀ : P →* C₀) (f 
     Function.Surjective (augmentation hI α₀ f q₀ β₀ hq₀ hI_ker) := fun b ↦
   let ⟨c₀, hc₀⟩ := hq₀_surj b
   ⟨algebraMap C₀ _ c₀, (augmentation_algebraMap_C₀ hI α₀ f q₀ β₀ hq₀ hI_ker c₀).trans hc₀⟩
+
 /-- When `B` is nontrivial and `q₀ : C₀ →ₐ[A] B` is surjective, `LogDPEnvelope` is nontrivial. -/
 theorem nontrivial_of_surjective [Nontrivial B] (hI : DividedPowers I) (α₀ : P →* C₀) (f : P →* Q)
     {q₀ : C₀ →ₐ[A] B} (hq₀_surj : Function.Surjective q₀) (β₀ : Q →* B)
@@ -190,6 +210,7 @@ private noncomputable def exactifyHom (α_C : M →* C) {u : M →* Q} (hu : u.I
     (hαw₀ : α_C.comp w₀ = h₀.toRingHom.toMonoidHom.comp α₀) : α₀.exactifiedChartAlgebra f →ₐ[A] C :=
   α₀.exactifiedChartLift f h₀ (α_C.comp (f.exactifyLift w₀ hu huw₀))
     (by rw [MonoidHom.comp_assoc, f.exactifyLift_comp_toExactification, hαw₀])
+
 private lemma map_ker_exactifyHom_le {q : C →ₐ[A] B} (hqK : RingHom.ker q.toRingHom ≤ K)
     (α_C : M →* C) {u : M →* Q} (hu : u.IsExactHom)
     (hq : β₀.comp u = q.toRingHom.toMonoidHom.comp α_C) (h₀ : C₀ →ₐ[A] C) (hh₀ : q.comp h₀ = q₀)
@@ -214,10 +235,12 @@ variable (hI) (hq₀) (hK : DividedPowers K) (hAC : hI.IsDPMorphism hK (algebraM
 noncomputable def lift : LogDPEnvelope hI α₀ f q₀ β₀ hq₀ →ₐ[A] C :=
   DPEnvelope.lift hK hAC (exactifyHom α_C hu h₀ w₀ huw₀ hαw₀)
     (map_ker_exactifyHom_le hqK α_C hu hq h₀ hh₀ w₀ huw₀ hαw₀)
+
 /-- `LogDPEnvelope.lift` is a divided-power morphism. -/
 theorem isDPMorphism_lift : (dividedPowers hI α₀ f q₀ β₀ hq₀).IsDPMorphism hK
     (lift hI hq₀ hK hAC hqK α_C hu hq h₀ hh₀ w₀ huw₀ hαw₀).toRingHom :=
   DPEnvelope.isDPMorphism_lift hK hAC _ _
+
 /-- Evaluating `LogDPEnvelope.lift` on `algebraMap C₀ _ c₀` yields `h₀ c₀`. -/
 @[simp, grind =] theorem lift_algebraMap_C₀ (c₀ : C₀) :
     lift hI hq₀ hK hAC hqK α_C hu hq h₀ hh₀ w₀ huw₀ hαw₀
@@ -225,6 +248,7 @@ theorem isDPMorphism_lift : (dividedPowers hI α₀ f q₀ β₀ hq₀).IsDPMorp
   change DPEnvelope.lift hK hAC (exactifyHom α_C hu h₀ w₀ huw₀ hαw₀) _
     (algebraMap (α₀.exactifiedChartAlgebra f) (DPEnvelope hI _) (algebraMap C₀ _ c₀)) = h₀ c₀
   rw [DPEnvelope.lift_algebraMap, exactifyHom, MonoidHom.exactifiedChartLift_algebraMap]
+
 /-- Evaluating `LogDPEnvelope.lift` on `chart ... x` yields
 `α_C (f.exactifyLift w₀ hu huw₀ x)`. -/
 @[simp, grind =] theorem lift_chart (x : f.exactification) :
@@ -234,6 +258,7 @@ theorem isDPMorphism_lift : (dividedPowers hI α₀ f q₀ β₀ hq₀).IsDPMorp
     (algebraMap (α₀.exactifiedChartAlgebra f) (DPEnvelope hI _) (α₀.exactifiedChart f x)) = _
   rw [DPEnvelope.lift_algebraMap, exactifyHom, MonoidHom.exactifiedChartLift_exactifiedChart,
     MonoidHom.comp_apply]
+
 /-- Uniqueness of `(h̃, w̃)` in the universal property of `LogDPEnvelope`. -/
 theorem lift_unique {h : LogDPEnvelope hI α₀ f q₀ β₀ hq₀ →ₐ[A] C}
     (hh_dp : (dividedPowers hI α₀ f q₀ β₀ hq₀).IsDPMorphism hK h.toRingHom)
@@ -299,15 +324,18 @@ variable {hK : DividedPowers K} {hAC : hI.IsDPMorphism hK (algebraMap A C)} {q :
 @[simp, grind =] theorem universalEquiv_apply_fst_coe (pair) :
     (universalEquiv hI α₀ f q₀ β₀ hq₀ hK hAC q hqK α_C hu hq pair).1.1 =
       pair.1.1.1.comp (IsScalarTower.toAlgHom A C₀ _) := by rfl
+
 /-- Second component of `LogDPEnvelope.universalEquiv pair`, restricting the monoid map to `P`. -/
 @[simp, grind =] theorem universalEquiv_apply_snd (pair) :
     (universalEquiv hI α₀ f q₀ β₀ hq₀ hK hAC q hqK α_C hu hq pair).1.2 =
       pair.1.2.comp f.toExactification := by rfl
+
 /-- Underlying `A`-algebra homomorphism in the first component of
 `(LogDPEnvelope.universalEquiv ...).symm p₀`. -/
 @[simp, grind =] theorem universalEquiv_symm_apply_fst_coe (p₀) :
     ((universalEquiv hI α₀ f q₀ β₀ hq₀ hK hAC q hqK α_C hu hq).symm p₀).1.1.1 =
       lift hI hq₀ hK hAC hqK α_C hu hq p₀.1.1 p₀.2.1 p₀.1.2 p₀.2.2.1 p₀.2.2.2 := by rfl
+
 /-- Second component of `(LogDPEnvelope.universalEquiv ...).symm pair₀`, given by
 `exactifyLift`. -/
 @[simp, grind =] theorem universalEquiv_symm_apply_snd (pair₀) :
@@ -383,26 +411,33 @@ namespace Nat
 /-- Logarithmic HPD structure constant `s_{a,b,n}` for `max a b ≤ n ≤ a + b` (`0` otherwise). -/
 def logHPDConst (a b n : ℕ) : ℕ :=
   if max a b ≤ n ∧ n ≤ a + b then (a + b - n)! * a.choose (a + b - n) * b.choose (a + b - n) else 0
+
 /-- Definitional piecewise formula for `Nat.logHPDConst a b n`. -/
 theorem logHPDConst_def (a b n : ℕ) : logHPDConst a b n = if max a b ≤ n ∧ n ≤ a + b then
     (a + b - n)! * a.choose (a + b - n) * b.choose (a + b - n) else 0 := by rfl
+
 /-- Symmetry `s_{b, a, n} = s_{a, b, n}` of `Nat.logHPDConst`. -/
 theorem logHPDConst_comm (a b n : ℕ) : logHPDConst b a n = logHPDConst a b n := by
   simp only [logHPDConst_def, max_comm b a, add_comm b a]; split_ifs <;> [ring; rfl]
+
 /-- Vanishing of `Nat.logHPDConst a b n` for `n < max a b`. -/
 theorem logHPDConst_eq_zero_of_lt_max {a b n : ℕ} (h : n < max a b) : logHPDConst a b n = 0 := by
   simp [logHPDConst_def, Nat.not_le_of_gt h]
+
 /-- Vanishing of `Nat.logHPDConst a b n` for `a + b < n`. -/
 theorem logHPDConst_eq_zero_of_add_lt {a b n : ℕ} (h : a + b < n) : logHPDConst a b n = 0 := by
   simp [logHPDConst_def, Nat.not_le_of_gt h]
+
 /-- Evaluation `Nat.logHPDConst 0 b n = if n = b then 1 else 0`. -/
 @[simp, grind =] theorem logHPDConst_zero_left (b n : ℕ) :
     logHPDConst 0 b n = if n = b then 1 else 0 := by
   rw [logHPDConst_def, zero_add, Nat.zero_max]
   split_ifs with h1 h2 <;> [(subst h2; simp); omega; omega; rfl]
+
 /-- Evaluation `Nat.logHPDConst a 0 n = if n = a then 1 else 0`. -/
 @[simp, grind =] theorem logHPDConst_zero_right (a n : ℕ) :
     logHPDConst a 0 n = if n = a then 1 else 0 := by rw [logHPDConst_comm, logHPDConst_zero_left]
+
 /-- Evaluation `Nat.logHPDConst a b 0 = if a = 0 ∧ b = 0 then 1 else 0`. -/
 @[simp, grind =] theorem logHPDConst_zero_eq (a b : ℕ) :
     logHPDConst a b 0 = if a = 0 ∧ b = 0 then 1 else 0 := by
@@ -410,6 +445,7 @@ theorem logHPDConst_eq_zero_of_add_lt {a b n : ℕ} (h : a + b < n) : logHPDCons
   · simp [eq_comm (a := 0)]
   · simp [logHPDConst_eq_zero_of_lt_max (lt_of_lt_of_le (Nat.pos_of_ne_zero ha) (le_max_left a b)),
       ha]
+
 /-- Evaluation of `Nat.logHPDConst 1 k n` at weight `1`. -/
 theorem logHPDConst_one_left (k n : ℕ) : logHPDConst 1 k n = if k = 0 then (if n = 1 then 1 else 0)
     else if n = k then k else if n = k + 1 then 1 else 0 := by
@@ -437,6 +473,7 @@ theorem descPochhammer_succ_comp_X_add_one {R : Type*} [Ring R] (k : ℕ) :
     rw [descPochhammer_succ_left, mul_comp, X_comp, comp_assoc, sub_comp, X_comp, one_comp,
       add_sub_cancel_right, comp_X]
   rw [hcomp, descPochhammer_succ_right, nsmul_eq_mul]; push_cast; ring
+
 /-- Universal falling-factorial product expansion indexed by `k ∈ Finset.range (min a b + 1)`. -/
 theorem descPochhammer_mul_descPochhammer_range {R : Type*} [Ring R] (a b : ℕ) :
     descPochhammer R a * descPochhammer R b = ∑ k ∈ Finset.range (min a b + 1),
@@ -481,6 +518,7 @@ theorem descPochhammer_mul_descPochhammer_range {R : Type*} [Ring R] (a b : ℕ)
     rw [add_right_comm, ← Finset.sum_add_distrib]; congr 1; refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [show a + 1 + b₀ - (k + 1) = a + b₀ - k by omega, ← add_smul, Nat.choose_succ_succ]
     congr 1; ring
+
 /-- Universal falling-factorial product expansion in terms of `Nat.logHPDConst`. -/
 theorem descPochhammer_mul_descPochhammer {R : Type*} [Ring R] (a b : ℕ) :
     descPochhammer R a * descPochhammer R b =
@@ -505,6 +543,7 @@ theorem descPochhammer_mul_descPochhammer {R : Type*} [Ring R] (a b : ℕ) :
       ⟨max_le (by omega) (by omega), Nat.sub_le _ _⟩
     simp only [Nat.logHPDConst_def, ite_eq_left_iff.mpr fun h ↦ (h hcond).elim,
       show a + b - (a + b - k) = k by omega]
+
 /-- Full-range form of `descPochhammer_mul_descPochhammer` over `Finset.range (N + 1)`. -/
 theorem descPochhammer_mul_descPochhammer_sum_range {R : Type*} [Ring R] (a b : ℕ) {N : ℕ}
     (hN : a + b ≤ N) : descPochhammer R a * descPochhammer R b =
@@ -514,6 +553,7 @@ theorem descPochhammer_mul_descPochhammer_sum_range {R : Type*} [Ring R] (a b : 
     have := (Finset.mem_Icc.mp hn).2; omega)) fun n _ hnot ↦ ?_
   rw [Nat.logHPDConst_def, ite_eq_right_iff.mpr fun hcond ↦ (hnot (Finset.mem_Icc.mpr hcond)).elim,
     zero_smul]
+
 private lemma eq_of_sum_nsmul_descPochhammer_eq : ∀ (M : ℕ) {u v : ℕ → ℕ},
     ∑ k ∈ Finset.range M, u k • descPochhammer ℤ k =
       ∑ k ∈ Finset.range M, v k • descPochhammer ℤ k → ∀ k < M, u k = v k
@@ -534,6 +574,7 @@ private lemma eq_of_sum_nsmul_descPochhammer_eq : ∀ (M : ℕ) {u v : ℕ → �
     · rw [Finset.sum_range_succ, Finset.sum_range_succ, hM] at h
       exact eq_of_sum_nsmul_descPochhammer_eq M (add_right_cancel h) k hlt
     · exact hM
+
 /-- Coassociativity convolution identity for `Nat.logHPDConst`. -/
 theorem Nat.logHPDConst_coassoc (a b c n : ℕ) :
     ∑ m ∈ Finset.range (n + 1), Nat.logHPDConst a b m * Nat.logHPDConst m c n =
@@ -573,6 +614,7 @@ theorem Nat.logHPDConst_coassoc (a b c n : ℕ) :
       rw [Nat.logHPDConst_eq_zero_of_lt_max
         (lt_of_lt_of_le (by rw [Finset.mem_range] at hnot; omega) (le_max_right a m)), zero_mul]
   exact htrimL.trans (heq.trans htrimR.symm)
+
 /-- **Artin--Schreier reduction of falling factorials**: `descPochhammer (ZMod p) p = X ^ p - X`. -/
 theorem descPochhammer_zmod_prime (p : ℕ) [hp : Fact p.Prime] :
     descPochhammer (ZMod p) p = X ^ p - X := by
@@ -600,19 +642,24 @@ variable {R E : Type*} [CommRing R] [AddCommGroup E] [Module R E]
 /-- Falling-factorial endomorphism `(F)_n = aeval F (descPochhammer ℤ n)` in `Module.End R E`. -/
 noncomputable def descPochhammerEndo (F : Module.End R E) (n : ℕ) : Module.End R E :=
   aeval F (descPochhammer ℤ n)
+
 /-- Definitional evaluation formula for `descPochhammerEndo F n`. -/
 theorem descPochhammerEndo_def (F : Module.End R E) (n : ℕ) :
     descPochhammerEndo F n = aeval F (descPochhammer ℤ n) := by rfl
+
 /-- The zeroth falling-factorial endomorphism `(F)_0` is `1`. -/
 @[simp, grind =] theorem descPochhammerEndo_zero (F : Module.End R E) :
     descPochhammerEndo F 0 = 1 := by simp [descPochhammerEndo_def]
+
 /-- The first falling-factorial endomorphism `(F)_1` is `F`. -/
 @[simp, grind =] theorem descPochhammerEndo_one (F : Module.End R E) :
     descPochhammerEndo F 1 = F := by simp [descPochhammerEndo_def]
+
 /-- Right step identity `(F)_{n + 1} = (F)_n * (F - n)` in `Module.End R E`. -/
 theorem descPochhammerEndo_succ_right (F : Module.End R E) (n : ℕ) :
     descPochhammerEndo F (n + 1) = descPochhammerEndo F n * (F - (n : Module.End R E)) := by
   simp [descPochhammerEndo_def, descPochhammer_succ_right]
+
 /-- Commuted step identity `(F)_{n + 1} = (F - n) * (F)_n` in `Module.End R E`. -/
 theorem descPochhammerEndo_succ_left_comm (F : Module.End R E) (n : ℕ) :
     descPochhammerEndo F (n + 1) = (F - (n : Module.End R E)) * descPochhammerEndo F n := by
@@ -622,6 +669,7 @@ theorem descPochhammerEndo_succ_left_comm (F : Module.End R E) (n : ℕ) :
       (F - (n : Module.End R E)) * descPochhammerEndo F n := by
     simpa [descPochhammerEndo_def] using congrArg (aeval F) hc
   exact (descPochhammerEndo_succ_right F n).trans hmap
+
 /-- Explicit product representation `(F)_n = ∏_{j=0}^{n-1} (F - j)`. -/
 theorem descPochhammerEndo_eq_list_prod (F : Module.End R E) (n : ℕ) : descPochhammerEndo F n =
     (List.map (fun j : ℕ ↦ F - (j : Module.End R E)) (List.range n)).prod := by
@@ -629,6 +677,7 @@ theorem descPochhammerEndo_eq_list_prod (F : Module.End R E) (n : ℕ) : descPoc
   | zero => simp
   | succ n ih => rw [descPochhammerEndo_succ_right, ih, List.range_succ, List.map_append,
       List.map_singleton, List.prod_append, List.prod_singleton]
+
 /-- If `(F)_N y = 0` and `N ≤ n`, then `(F)_n y = 0`. -/
 theorem descPochhammerEndo_apply_eq_zero_of_le {F : Module.End R E} {y : E} {N n : ℕ}
     (hy : descPochhammerEndo F N y = 0) (hNn : N ≤ n) : descPochhammerEndo F n y = 0 := by
@@ -636,6 +685,7 @@ theorem descPochhammerEndo_apply_eq_zero_of_le {F : Module.End R E} {y : E} {N n
   | zero => simpa using hy
   | succ d ih => rw [Nat.add_succ, descPochhammerEndo_succ_left_comm, mul_apply_eq_comp,
       ih (Nat.le_add_right N d), map_zero]
+
 /-- Shift identity `(F + 1)_{k + 1} = (F)_{k + 1} + (k + 1) • (F)_k` in `Module.End R E`. -/
 theorem descPochhammerEndo_add_one_succ (F : Module.End R E) (k : ℕ) :
     descPochhammerEndo (F + 1) (k + 1) =
@@ -644,12 +694,14 @@ theorem descPochhammerEndo_add_one_succ (F : Module.End R E) (k : ℕ) :
       aeval (F + 1) (descPochhammer ℤ (k + 1)) := by rw [aeval_comp, map_add, aeval_X, map_one]
   simpa [descPochhammerEndo_def, hcomp] using
     congrArg (aeval F) (descPochhammer_succ_comp_X_add_one (R := ℤ) k)
+
 /-- Product expansion `(F)_a * (F)_b = ∑ n ∈ range (N + 1), logHPDConst a b n • (F)_n`. -/
 theorem descPochhammerEndo_mul (F : Module.End R E) (a b : ℕ) {N : ℕ} (hN : a + b ≤ N) :
     descPochhammerEndo F a * descPochhammerEndo F b =
       ∑ n ∈ Finset.range (N + 1), Nat.logHPDConst a b n • descPochhammerEndo F n := by
   simpa [descPochhammerEndo_def, map_sum] using
     congrArg (aeval F) (descPochhammer_mul_descPochhammer_sum_range (R := ℤ) a b hN)
+
 private lemma aeval_int_intertwine {E' : Type*} [AddCommGroup E'] [Module R E']
     {F : Module.End R E} {G : Module.End R E'} {L : E →ₗ[R] E'}
     (h : L.comp F = G.comp L) (p : ℤ[X]) : L.comp (aeval F p) = (aeval G p).comp L := by
@@ -665,21 +717,26 @@ private lemma aeval_int_intertwine {E' : Type*} [AddCommGroup E'] [Module R E']
     rw [aeval_monomial, aeval_monomial, Algebra.algebraMap_eq_smul_one,
       Algebra.algebraMap_eq_smul_one, smul_one_mul, smul_one_mul, LinearMap.comp_smul,
       hpow n, LinearMap.smul_comp]
+
 /-- Linear maps intertwining `F` and `G` intertwine their falling-factorial operators. -/
 theorem descPochhammerEndo_comp_eq {E' : Type*} [AddCommGroup E'] [Module R E']
     {F : Module.End R E} {G : Module.End R E'} {L : E →ₗ[R] E'} (h : L.comp F = G.comp L) (n : ℕ) :
     L.comp (descPochhammerEndo F n) = (descPochhammerEndo G n).comp L := aeval_int_intertwine h _
+
 /-- Commuting endomorphisms `F` and `G` have commuting falling-factorial powers. -/
 theorem commute_descPochhammerEndo {F G : Module.End R E} (hFG : Commute F G) (m n : ℕ) :
     Commute (descPochhammerEndo F m) (descPochhammerEndo G n) :=
   aeval_int_intertwine (aeval_int_intertwine hFG.symm.eq _).symm _
+
 /-- Multi-index falling-factorial operator `(∇)_ν = ∏_{i=0}^{r-1} (∇_i)_{ν_i}` on `E`. -/
 noncomputable def multiDescPochhammerEndo {r : ℕ} (ops : Fin r → Module.End R E) (ν : Fin r → ℕ) :
     Module.End R E := ((List.finRange r).map fun i ↦ descPochhammerEndo (ops i) (ν i)).prod
+
 /-- Definitional ordered-product formula for `multiDescPochhammerEndo ops ν`. -/
 theorem multiDescPochhammerEndo_def {r : ℕ} (ops : Fin r → Module.End R E) (ν : Fin r → ℕ) :
     multiDescPochhammerEndo ops ν =
       ((List.finRange r).map fun i ↦ descPochhammerEndo (ops i) (ν i)).prod := by rfl
+
 /-- The multi-index falling-factorial operator at multi-index `0` is `1`. -/
 @[simp, grind =] theorem multiDescPochhammerEndo_zero {r : ℕ} (ops : Fin r → Module.End R E) :
     multiDescPochhammerEndo ops 0 = 1 := by
@@ -687,6 +744,7 @@ theorem multiDescPochhammerEndo_def {r : ℕ} (ops : Fin r → Module.End R E) (
   change (List.map (fun i : Fin r ↦ descPochhammerEndo (ops i) 0) (List.finRange r)).prod = 1
   rw [show List.map (fun i : Fin r ↦ descPochhammerEndo (ops i) 0) (List.finRange r) =
       List.replicate r 1 by simp [List.map_const'], List.prod_replicate, one_pow]
+
 /-- Evaluating `multiDescPochhammerEndo ops` on `Pi.single i k` yields
 `descPochhammerEndo (ops i) k`. -/
 @[simp, grind =] theorem multiDescPochhammerEndo_single {r : ℕ} (ops : Fin r → Module.End R E)
@@ -703,6 +761,7 @@ theorem multiDescPochhammerEndo_def {r : ℕ} (ops : Fin r → Module.End R E) (
       rcases eq_or_ne i a with rfl | hne <;> simp [*, Ne.symm]
   rw [multiDescPochhammerEndo_def, haux (List.finRange r) (List.nodup_finRange r),
     ite_eq_left_iff.mpr fun h ↦ (h (List.mem_finRange i)).elim]
+
 /-- Linear maps intertwining each `ops i` with `ops' i` intertwine `multiDescPochhammerEndo`. -/
 theorem multiDescPochhammerEndo_comp_eq {E' : Type*} [AddCommGroup E'] [Module R E'] {r : ℕ}
     {ops : Fin r → Module.End R E} {ops' : Fin r → Module.End R E'} {L : E →ₗ[R] E'}
@@ -718,6 +777,7 @@ theorem multiDescPochhammerEndo_comp_eq {E' : Type*} [AddCommGroup E'] [Module R
       ((descPochhammerEndo (ops' a) (ν a)).comp _).comp L
     rw [← LinearMap.comp_assoc, descPochhammerEndo_comp_eq (h a) (ν a),
       LinearMap.comp_assoc, ih, ← LinearMap.comp_assoc]
+
 private lemma list_prod_mul_of_commute {M : Type*} [Monoid M] {ι : Type*} (l : List ι)
     (f g : ι → M) (hcomm : ∀ i ∈ l, ∀ j ∈ l, Commute (f i) (g j)) :
     (l.map f).prod * (l.map g).prod = (l.map fun i ↦ f i * g i).prod := by
@@ -731,6 +791,7 @@ private lemma list_prod_mul_of_commute {M : Type*} [Monoid M] {ι : Type*} (l : 
     rw [mul_assoc, ← mul_assoc (t.map f).prod, hgt.eq, mul_assoc,
       ih (fun i hi j hj ↦ hcomm i (List.mem_cons_of_mem _ hi) j (List.mem_cons_of_mem _ hj)),
       ← mul_assoc]
+
 private lemma prod_finRange_sum_eq {M : Type*} [Semiring M] :
     ∀ (r : ℕ) (S : Fin r → Finset ℕ) (T : Fin r → ℕ → M),
       ((List.finRange r).map fun i ↦ ∑ n ∈ S i, T i n).prod =
@@ -753,11 +814,13 @@ private lemma prod_finRange_sum_eq {M : Type*} [Semiring M] :
         Finset.mem_product.mpr ⟨hν 0, Fintype.mem_piFinset.mpr fun i ↦ hν i.succ⟩,
         Fin.cons_self_tail ν⟩
     · rintro ⟨a, g⟩ _; rw [List.map_cons, List.prod_cons, Fin.cons_zero, List.map_map]; rfl
+
 private lemma list_prod_nsmul {M : Type*} [Semiring M] {ι : Type*} (l : List ι)
     (c : ι → ℕ) (f : ι → M) : (l.map fun i ↦ c i • f i).prod = (l.map c).prod • (l.map f).prod := by
   induction l with
   | nil => simp
   | cons a t ih => simp only [List.map_cons, List.prod_cons, ih]; rw [smul_mul_smul_comm]
+
 /-- Product expansion of multi-index falling-factorial operators for commuting endomorphisms. -/
 theorem multiDescPochhammerEndo_mul {r : ℕ} {ops : Fin r → Module.End R E}
     (hcomm : ∀ i j, Commute (ops i) (ops j)) (μ ν : Fin r → ℕ) :
@@ -773,6 +836,7 @@ theorem multiDescPochhammerEndo_mul {r : ℕ} {ops : Fin r → Module.End R E}
   rw [multiDescPochhammerEndo_def, multiDescPochhammerEndo_def, list_prod_mul_of_commute _ _ _
     (fun i _ j _ ↦ commute_descPochhammerEndo (hcomm i j) (μ i) (ν j)), h1, prod_finRange_sum_eq]
   refine Finset.sum_congr rfl fun lam _ ↦ ?_; rw [list_prod_nsmul, Fin.prod_univ_def]; rfl
+
 /-- If `(ops i₀)_{ν i₀} y = 0` and `ops` pairwise commute, then `(ops)_ν y = 0`. -/
 theorem multiDescPochhammerEndo_apply_eq_zero_of_coord {r : ℕ} {ops : Fin r → Module.End R E}
     (hcomm : ∀ i j, Commute (ops i) (ops j)) {ν : Fin r → ℕ} {y : E} {i₀ : Fin r}
@@ -805,10 +869,12 @@ variable (R M₁ M₂ : Type*) [CommRing R] [AddCommGroup M₁] [Module R M₁]
     Ideal (DividedPowerAlgebra R M₁ ⊗[R] DividedPowerAlgebra R M₂) :=
   (augmentationIdeal R M₁).map Algebra.TensorProduct.includeLeftRingHom ⊔
     (augmentationIdeal R M₂).map Algebra.TensorProduct.includeRight.toRingHom
+
 /-- Definitional join formula for `DividedPowerAlgebra.tensorAugIdeal R M₁ M₂`. -/
 theorem tensorAugIdeal_def : tensorAugIdeal R M₁ M₂ =
     (augmentationIdeal R M₁).map Algebra.TensorProduct.includeLeftRingHom ⊔
       (augmentationIdeal R M₂).map Algebra.TensorProduct.includeRight.toRingHom := rfl
+
 /-- `prodEquiv R M₁ M₂` maps `augmentationIdeal R (M₁ × M₂)` onto `tensorAugIdeal R M₁ M₂`. -/
 theorem map_prodEquiv_augmentationIdeal :
     (augmentationIdeal R (M₁ × M₂)).map (prodEquiv R M₁ M₂).toRingEquiv =
@@ -836,6 +902,7 @@ theorem map_prodEquiv_augmentationIdeal :
     have hinr : (prodEquiv R M₁ M₂).toRingEquiv (dp R n (0, m₂)) = 1 ⊗ₜ[R] dp R n m₂ :=
       prodEquiv_dp_inr n m₂
     rw [← hinr]; exact Ideal.mem_map_of_mem _ (dp_mem_augmentationIdeal hn _)
+
 /-- Canonical divided-power structure on `tensorAugIdeal R M₁ M₂`. -/
 noncomputable def tensorDividedPowers :
     DividedPowers (A := DividedPowerAlgebra R M₁ ⊗[R] DividedPowerAlgebra R M₂)
@@ -844,6 +911,7 @@ noncomputable def tensorDividedPowers :
     (B := DividedPowerAlgebra R M₁ ⊗[R] DividedPowerAlgebra R M₂)
     (e := (prodEquiv R M₁ M₂).toRingEquiv) (map_prodEquiv_augmentationIdeal R M₁ M₂)
     (augmentationDividedPowers R (M₁ × M₂))
+
 /-- Divided powers on left tensor generators `dp R 1 m₁ ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem dpow_tensorDividedPowers_dp_one_tmul_one (n : ℕ) (m₁ : M₁) :
     (tensorDividedPowers R M₁ M₂).dpow n (dp R 1 m₁ ⊗ₜ[R] 1) = dp R n m₁ ⊗ₜ[R] 1 := by
@@ -855,6 +923,7 @@ noncomputable def tensorDividedPowers :
     DividedPowers.ofRingEquiv_dpow_apply (A := DividedPowerAlgebra R (M₁ × M₂))
       (B := DividedPowerAlgebra R M₁ ⊗[R] DividedPowerAlgebra R M₂),
     augmentationDividedPowers_dp_one]
+
 /-- Divided powers on right tensor generators `1 ⊗ₜ[R] dp R 1 m₂`. -/
 @[simp, grind =] theorem dpow_tensorDividedPowers_one_tmul_dp_one (n : ℕ) (m₂ : M₂) :
     (tensorDividedPowers R M₁ M₂).dpow n (1 ⊗ₜ[R] dp R 1 m₂) = 1 ⊗ₜ[R] dp R n m₂ := by
@@ -918,17 +987,21 @@ variable (B : Type*) [CommRing B]
 /-- Divided-power monomial `e^[ν] = ∏_{i=0}^{r-1} dp B (ν i) (Pi.single i 1)` in `Γ_B(B^r)`. -/
 @[expose] noncomputable def coordDpMonomial (r : ℕ) (ν : Fin r → ℕ) :
     DividedPowerAlgebra B (Fin r → B) := ∏ i : Fin r, dp B (ν i) (Pi.single i 1)
+
 /-- Definitional product formula for `coordDpMonomial B r ν`. -/
 theorem coordDpMonomial_def (r : ℕ) (ν : Fin r → ℕ) :
     coordDpMonomial B r ν = ∏ i : Fin r, dp B (ν i) (Pi.single i 1) := rfl
+
 /-- The divided-power monomial at multi-index `0` is `1`. -/
 @[simp, grind =] theorem coordDpMonomial_zero (r : ℕ) : coordDpMonomial B r 0 = 1 := by
   simp [coordDpMonomial_def, dp_zero]
+
 /-- A single-coordinate divided-power monomial equals `dp B n (Pi.single i 1)`. -/
 @[simp, grind =] theorem coordDpMonomial_single (r : ℕ) (i : Fin r) (n : ℕ) :
     coordDpMonomial B r (Pi.single i n) = dp B n (Pi.single i 1) := by
   rw [coordDpMonomial_def, Finset.prod_eq_single i] <;>
     [simp; (intro j _ hne; simp [Pi.single_eq_of_ne hne, dp_zero]); simp]
+
 /-- Augmentation of `coordDpMonomial B r ν` is `1` at `ν = 0` and `0` otherwise. -/
 @[simp, grind =] theorem augmentation_dpMonomial (r : ℕ) (ν : Fin r → ℕ) :
     augmentation B (Fin r → B) (coordDpMonomial B r ν) = if ν = 0 then 1 else 0 := by
@@ -936,11 +1009,13 @@ theorem coordDpMonomial_def (r : ℕ) (ν : Fin r → ℕ) :
   · subst h0; simp
   · have ⟨i, hi⟩ : ∃ i, ν i ≠ 0 := by by_contra! hall; exact h0 (funext hall)
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
+
 private noncomputable def finZeroEquiv : DividedPowerAlgebra B (Fin 0 → B) ≃ₐ[B] B :=
   AlgEquiv.ofAlgHom (augmentation B (Fin 0 → B)) (Algebra.ofId B _)
     (AlgHom.ext (augmentation B (Fin 0 → B)).commutes) (algHom_ext fun n m ↦ by
       have hm : m = 0 := Subsingleton.elim m 0; subst hm; rcases eq_or_ne n 0 with rfl | hn <;>
         [simp [dp_zero]; rw [dp_null_of_ne_zero hn, map_zero, map_zero]])
+
 /-- Free `B`-module basis `{e^[ν]}_{ν : Fin r → ℕ}` of `DividedPowerAlgebra B (Fin r → B)`. -/
 noncomputable def dpMonomialBasis : (r : ℕ) →
     Module.Basis (Fin r → ℕ) B (DividedPowerAlgebra B (Fin r → B))
@@ -949,6 +1024,7 @@ noncomputable def dpMonomialBasis : (r : ℕ) →
       (Fin.consLinearEquiv B (fun _ : Fin (r + 1) ↦ B)).symm
     (((rankOneBasis B).tensorProduct (dpMonomialBasis r)).reindex (Fin.consEquiv fun _ ↦ ℕ)).map
         ((mapEquiv splitLin).trans (prodEquiv B B (Fin r → B))).symm.toLinearEquiv
+
 /-- Evaluating `dpMonomialBasis B r` at `ν` yields `coordDpMonomial B r ν`. -/
 @[simp, grind =] theorem dpMonomialBasis_apply (r : ℕ) (ν : Fin r → ℕ) :
     dpMonomialBasis B r ν = coordDpMonomial B r ν := by
@@ -968,10 +1044,12 @@ noncomputable def dpMonomialBasis : (r : ℕ) →
     · congr 1; ext j; exact Fin.cases (by simp) (fun _ ↦ by simp) j
     · refine Finset.prod_congr rfl fun i _ ↦ ?_; rw [map_apply_dp, map_apply_dp]; congr 1
       ext j; exact Fin.cases (by simp) (fun _ ↦ by simp [Pi.single_apply, Fin.succ_inj]) j
+
 /-- Basis coordinates of `coordDpMonomial B r ν` in `dpMonomialBasis B r`. -/
 @[simp, grind =] theorem dpMonomialBasis_repr_dpMonomial (r : ℕ) (ν : Fin r → ℕ) :
     (dpMonomialBasis B r).repr (coordDpMonomial B r ν) = Finsupp.single ν 1 := by
   rw [← dpMonomialBasis_apply, Module.Basis.repr_self]
+
 /-- Product of `dp B 1 (Pi.single i 1)` with `coordDpMonomial B r μ`. -/
 theorem dp_one_single_mul_dpMonomial (r : ℕ) (i : Fin r) (μ : Fin r → ℕ) :
     dp B 1 (Pi.single i 1) * coordDpMonomial B r μ =
@@ -982,6 +1060,7 @@ theorem dp_one_single_mul_dpMonomial (r : ℕ) (i : Fin r) (μ : Fin r → ℕ) 
   congr 1; conv_rhs => rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
   simp only [Pi.add_apply, Pi.single_eq_same]; congr 1; exact Finset.prod_congr rfl fun j hj ↦ by
     rw [Pi.single_eq_of_ne (Finset.ne_of_mem_erase hj), add_zero]
+
 /-- Two `B`-algebra homomorphisms out of `Γ_B(B^r)` agreeing on `dp B n (Pi.single i 1)` agree. -/
 theorem algHom_ext_dp_single {A : Type*} [CommSemiring A] [Algebra B A] {r : ℕ}
     {f g : DividedPowerAlgebra B (Fin r → B) →ₐ[B] A}
@@ -991,15 +1070,18 @@ theorem algHom_ext_dp_single {A : Type*} [CommSemiring A] [Algebra B A] {r : ℕ
   change f (dpMonomialBasis B r ν) = g (dpMonomialBasis B r ν)
   rw [dpMonomialBasis_apply, coordDpMonomial_def, map_prod, map_prod]
   exact Finset.prod_congr rfl fun i _ ↦ h (ν i) i
+
 /-- Coordinate logarithmic generator `η_{i, 1} + η_{i, 2} + η_{i, 1} η_{i, 2}`. -/
 noncomputable def logComulGen (r : ℕ) (i : Fin r) :
     DividedPowerAlgebra B (Fin r → B) ⊗[B] DividedPowerAlgebra B (Fin r → B) :=
   (dp B 1 (Pi.single i 1) ⊗ₜ[B] 1) + (1 ⊗ₜ[B] dp B 1 (Pi.single i 1)) +
     (dp B 1 (Pi.single i 1) ⊗ₜ[B] 1) * (1 ⊗ₜ[B] dp B 1 (Pi.single i 1))
+
 /-- Definitional expansion of `logComulGen B r i`. -/
 theorem logComulGen_def (r : ℕ) (i : Fin r) : logComulGen B r i =
     (dp B 1 (Pi.single i 1) ⊗ₜ[B] 1) + (1 ⊗ₜ[B] dp B 1 (Pi.single i 1)) +
       (dp B 1 (Pi.single i 1) ⊗ₜ[B] 1) * (1 ⊗ₜ[B] dp B 1 (Pi.single i 1)) := by rfl
+
 /-- `logComulGen B r i` lies in the tensor-product augmentation ideal. -/
 theorem logComulGen_mem_tensorAugIdeal (r : ℕ) (i : Fin r) :
     logComulGen B r i ∈ tensorAugIdeal B (Fin r → B) (Fin r → B) := by
@@ -1009,11 +1091,13 @@ theorem logComulGen_mem_tensorAugIdeal (r : ℕ) (i : Fin r) :
   have h2 : ((1 : DividedPowerAlgebra B (Fin r → B)) ⊗ₜ[B] dp B 1 (Pi.single i 1)) ∈ J :=
     Ideal.mem_sup_right (Ideal.mem_map_of_mem _ (dp_mem_augmentationIdeal one_ne_zero _))
   exact J.add_mem (J.add_mem h1 h2) (J.mul_mem_left _ h2)
+
 private noncomputable def logComulLinear (r : ℕ) : (Fin r → B) →ₗ[B]
     DividedPowerAlgebra B (Fin r → B) ⊗[B] DividedPowerAlgebra B (Fin r → B) where
   toFun v := ∑ i : Fin r, v i • logComulGen B r i
   map_add' _ _ := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' _ _ := by simp [Finset.smul_sum, mul_smul]
+
 /-- **Logarithmic HPD comultiplication** `Δ_log : Γ_B(B^r) →ₐ[B] Γ_B(B^r) ⊗[B] Γ_B(B^r)`. -/
 noncomputable def logComul (r : ℕ) : DividedPowerAlgebra B (Fin r → B) →ₐ[B]
     DividedPowerAlgebra B (Fin r → B) ⊗[B] DividedPowerAlgebra B (Fin r → B) :=
@@ -1022,17 +1106,20 @@ noncomputable def logComul (r : ℕ) : DividedPowerAlgebra B (Fin r → B) →�
       change ∑ i : Fin r, v i • logComulGen B r i ∈ tensorAugIdeal B (Fin r → B) (Fin r → B)
       exact Ideal.sum_mem _ fun i _ ↦
         Submodule.smul_of_tower_mem _ (v i) (logComulGen_mem_tensorAugIdeal B r i))
+
 /-- `logComul B r` is a divided-power morphism into `tensorDividedPowers B (Fin r → B) _`. -/
 theorem isDPMorphism_logComul (r : ℕ) : (augmentationDividedPowers B (Fin r → B)).IsDPMorphism
       (tensorDividedPowers B (Fin r → B) (Fin r → B)) (logComul B r).toRingHom :=
   isDPMorphism_lift (C := DividedPowerAlgebra B (Fin r → B) ⊗[B] DividedPowerAlgebra B (Fin r → B))
     (tensorDividedPowers B (Fin r → B) (Fin r → B)) (logComulLinear B r) _
+
 /-- Divided-power generator formula `Δ_log(dp B n (Pi.single i 1)) = (logComulGen B r i)^[n]`. -/
 theorem logComul_dp_single_eq_dpow (r : ℕ) (n : ℕ) (i : Fin r) :
     logComul B r (dp B n (Pi.single i 1)) =
       (tensorDividedPowers B (Fin r → B) (Fin r → B)).dpow n (logComulGen B r i) := by
   rw [logComul, lift_apply_dp, show logComulLinear B r (Pi.single i 1) = logComulGen B r i by
     simp [logComulLinear, Pi.single_apply]]
+
 /-- Explicit expansion of `logComul B r` on coordinate divided powers via `Nat.logHPDConst`. -/
 @[simp, grind =] theorem logComul_dp_single (r : ℕ) (n : ℕ) (i : Fin r) :
     logComul B r (dp B n (Pi.single i 1)) = ∑ a ∈ Finset.range (n + 1), ∑ b ∈ Finset.range (n + 1),
@@ -1049,6 +1136,7 @@ theorem logComul_dp_single_eq_dpow (r : ℕ) (n : ℕ) (i : Fin r) :
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   rw [dpow_tensorDividedPowers_dp_one_tmul_one, dpow_tensorDividedPowers_one_tmul_dp_one,
     Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+
 /-- Expansion of `logComul B r` on monomial basis elements `coordDpMonomial B r lam`. -/
 theorem logComul_dpMonomial (r : ℕ) (lam : Fin r → ℕ) :
     logComul B r (coordDpMonomial B r lam) =
@@ -1092,6 +1180,7 @@ theorem logComul_dpMonomial (r : ℕ) (lam : Fin r → ℕ) :
         Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
     simp_rw [hsmul]
     rw [Finset.prod_mul_distrib, ← Nat.cast_prod (R := T), ← nsmul_eq_mul, hpt]; rfl
+
 /-- Left counit law `(augmentation ⊗ id) ∘ Δ_log = lid⁻¹` for `logComul B r`. -/
 theorem logComul_counit_left (r : ℕ) :
     (Algebra.TensorProduct.map (augmentation B (Fin r → B)) (.id B _)).comp (logComul B r) =
@@ -1104,6 +1193,7 @@ theorem logComul_counit_left (r : ℕ) :
     [(simp only [↓reduceIte, Nat.logHPDConst_zero_left]; rw [Finset.sum_eq_single n] <;>
       [simp; (intro b _ hbn; simp [Ne.symm hbn]); simp]);
      (intro a _ ha0; simp [ha0]); simp]
+
 /-- Right counit law `(id ⊗ augmentation) ∘ Δ_log = rid⁻¹` for `logComul B r`. -/
 theorem logComul_counit_right (r : ℕ) :
     (Algebra.TensorProduct.map (.id B _) (augmentation B (Fin r → B))).comp (logComul B r) =
@@ -1116,6 +1206,7 @@ theorem logComul_counit_right (r : ℕ) :
     [(rw [Finset.sum_eq_single 0] <;> [simp; (intro b _ hb0; simp [hb0]); simp]);
      (intro a _ han; rw [Finset.sum_eq_single 0] <;>
       [simp [Ne.symm han]; (intro b _ hb0; simp [hb0]); simp]); simp]
+
 /-- Cocommutativity `comm ∘ Δ_log = Δ_log` of `logComul B r`. -/
 theorem logComul_cocomm (r : ℕ) : (Algebra.TensorProduct.comm B (DividedPowerAlgebra B (Fin r → B))
       (DividedPowerAlgebra B (Fin r → B))).toAlgHom.comp (logComul B r) = logComul B r := by
@@ -1124,6 +1215,7 @@ theorem logComul_cocomm (r : ℕ) : (Algebra.TensorProduct.comm B (DividedPowerA
   simp only [AlgHom.comp_apply, logComul_dp_single, map_sum, map_nsmul, AlgEquiv.toAlgHom_apply,
     Algebra.TensorProduct.comm_tmul]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by rw [Nat.logHPDConst_comm]
+
 /-- Coassociativity `assoc ∘ (Δ_log ⊗ id) ∘ Δ_log = (id ⊗ Δ_log) ∘ Δ_log` of `logComul B r`. -/
 theorem logComul_coassoc (r : ℕ) :
     (Algebra.TensorProduct.assoc B B B (DividedPowerAlgebra B (Fin r → B))
@@ -1188,6 +1280,7 @@ theorem logComul_coassoc (r : ℕ) :
     refine Finset.sum_congr rfl fun a _ ↦ ?_; rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ ↦ ?_; rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun c _ ↦ ?_; rw [← Finset.sum_smul, Nat.logHPDConst_coassoc]
+
 /-- Coassociative, counital `B`-bialgebra package on `DividedPowerAlgebra B (Fin r → B)`. -/
 @[instance_reducible]
 noncomputable def logBialgebra (r : ℕ) : Bialgebra B (DividedPowerAlgebra B (Fin r → B)) :=

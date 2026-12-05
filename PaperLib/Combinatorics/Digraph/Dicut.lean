@@ -1095,6 +1095,7 @@ def finThreeDicutWeight : Fin 3 × Fin 3 → ℕ
   | _ => 0
 
 @[simp] theorem finThreeDicutWeight_zero_one : finThreeDicutWeight (0, 1) = 2 := rfl
+
 @[simp] theorem finThreeDicutWeight_one_two : finThreeDicutWeight (1, 2) = 3 := rfl
 
 /-- Joint non-vacuity witness on `Fin 3`: `finThreeDicutDigraph` is acyclic, `{0}` is a dicut shore

@@ -126,17 +126,22 @@ section LevyExponent1D
 $K_{1\mathrm{D}}(t, x) = e^{i t x} - 1 - \frac{i t x}{1 + x^2}$. -/
 def levyKernel1D (t x : ℝ) : ℂ := Complex.exp (((t * x : ℝ) : ℂ) * Complex.I) - 1 -
     (((t * x / (1 + x ^ 2) : ℝ) : ℂ) * Complex.I)
+
 /-- Defining equation for `ProbabilityTheory.levyKernel1D`. -/
 theorem levyKernel1D_def (t x : ℝ) : levyKernel1D t x =
     Complex.exp (((t * x : ℝ) : ℂ) * Complex.I) - 1 -
       (((t * x / (1 + x ^ 2) : ℝ) : ℂ) * Complex.I) := by rw [levyKernel1D]
+
 @[simp, grind =] theorem levyKernel1D_zero_left (x : ℝ) : levyKernel1D 0 x = 0 := by
   simp [levyKernel1D_def]
+
 @[simp, grind =] theorem levyKernel1D_zero_right (t : ℝ) : levyKernel1D t 0 = 0 := by
   simp [levyKernel1D_def]
+
 /-- Continuity of `levyKernel1D t` in `x : ℝ`. -/
 theorem continuous_levyKernel1D (t : ℝ) : Continuous (levyKernel1D t) := by
   unfold levyKernel1D; fun_prop (disch := intro x; positivity)
+
 /-- Embedding equivalence between `levyKernel1D` and `levyKhintchineKernel` on `ℝ^1`. -/
 theorem levyKernel1D_eq_levyKhintchineKernel (t x : ℝ) : levyKernel1D t x =
     levyKhintchineKernel (EuclideanSpace.single (0 : Fin 1) t)
@@ -144,41 +149,50 @@ theorem levyKernel1D_eq_levyKhintchineKernel (t x : ℝ) : levyKernel1D t x =
   have hin : ⟪EuclideanSpace.single (0 : Fin 1) x, EuclideanSpace.single (0 : Fin 1) t⟫ = t * x :=
     by simp [EuclideanSpace.inner_single_left, mul_comm]
   rw [levyKernel1D_def, levyKhintchineKernel_def, hin, PiLp.norm_single, Real.norm_eq_abs, sq_abs]
+
 /-- Uniform domination bound `‖levyKernel1D t x‖ ≤ (2 + |t| + 3 * t ^ 2) * min 1 (x ^ 2)`. -/
 theorem norm_levyKernel1D_le (t x : ℝ) :
     ‖levyKernel1D t x‖ ≤ (2 + |t| + 3 * t ^ 2) * min (1 : ℝ) (x ^ 2) := by
   rw [levyKernel1D_eq_levyKhintchineKernel]
   simpa [PiLp.norm_single, Real.norm_eq_abs, sq_abs] using norm_levyKhintchineKernel_le
     (EuclideanSpace.single (0 : Fin 1) t) (EuclideanSpace.single (0 : Fin 1) x)
+
 /-- Every real Lévy measure integrates `levyKernel1D t`. -/
 theorem integrable_levyKernel1D {ν : Measure ℝ} (hν : IsLevyMeasure ν) (t : ℝ) :
     Integrable (levyKernel1D t) ν :=
   ((by simpa [Real.norm_eq_abs, sq_abs] using hν.integrable_min_one_norm_sq :
     Integrable (fun x : ℝ ↦ min (1 : ℝ) (x ^ 2)) ν).const_mul (2 + |t| + 3 * t ^ 2)).mono'
     (continuous_levyKernel1D t).aestronglyMeasurable (ae_of_all _ (norm_levyKernel1D_le t))
+
 /-- Complex 1D Lévy-type characteristic exponent associated with complex drift `γ`, complex
 quadratic coefficient `σSq`, and four real Lévy measures `(νp, νm, νip, νim)`. -/
 def levyExponent1D (γ σSq : ℂ) (νp νm νip νim : Measure ℝ) (t : ℝ) : ℂ :=
   γ * (t : ℂ) * Complex.I - (1 / 2 : ℂ) * σSq * (t : ℂ) ^ 2 +
     ((∫ x, levyKernel1D t x ∂νp - ∫ x, levyKernel1D t x ∂νm) +
       Complex.I * (∫ x, levyKernel1D t x ∂νip - ∫ x, levyKernel1D t x ∂νim))
+
 /-- Defining equation for `ProbabilityTheory.levyExponent1D`. -/
 theorem levyExponent1D_def (γ σSq : ℂ) (νp νm νip νim : Measure ℝ) (t : ℝ) :
     levyExponent1D γ σSq νp νm νip νim t = γ * (t : ℂ) * Complex.I -
       (1 / 2 : ℂ) * σSq * (t : ℂ) ^ 2 + ((∫ x, levyKernel1D t x ∂νp - ∫ x, levyKernel1D t x ∂νm) +
         Complex.I * (∫ x, levyKernel1D t x ∂νip - ∫ x, levyKernel1D t x ∂νim)) := by
   rw [levyExponent1D]
+
 @[simp, grind =] theorem levyExponent1D_zero (γ σSq : ℂ) (νp νm νip νim : Measure ℝ) :
     levyExponent1D γ σSq νp νm νip νim 0 = 0 := by simp [levyExponent1D_def]
+
 /-- Real 1D Lévy–Khintchine characteristic exponent associated with `(γ, σSq, ν)`. -/
 def levyExponentReal (γ σSq : ℝ) (ν : Measure ℝ) (t : ℝ) : ℂ :=
   levyExponent1D (γ : ℂ) (σSq : ℂ) ν 0 0 0 t
+
 /-- Defining equation for `ProbabilityTheory.levyExponentReal`. -/
 theorem levyExponentReal_def (γ σSq : ℝ) (ν : Measure ℝ) (t : ℝ) : levyExponentReal γ σSq ν t =
     (γ : ℂ) * (t : ℂ) * Complex.I - (1 / 2 : ℂ) * (σSq : ℂ) * (t : ℂ) ^ 2 +
       ∫ x, levyKernel1D t x ∂ν := by simp [levyExponentReal, levyExponent1D_def]
+
 @[simp, grind =] theorem levyExponentReal_zero (γ σSq : ℝ) (ν : Measure ℝ) :
     levyExponentReal γ σSq ν 0 = 0 := by simp [levyExponentReal_def]
+
 private theorem continuous_integral_levyKernel1D {ν : Measure ℝ} (hν : IsLevyMeasure ν) :
     Continuous fun t : ℝ ↦ ∫ x, levyKernel1D t x ∂ν := by
   have hmin : Integrable (fun x : ℝ ↦ min (1 : ℝ) (x ^ 2)) ν := by
@@ -197,6 +211,7 @@ private theorem continuous_integral_levyKernel1D {ν : Measure ℝ} (hν : IsLev
     (hmin.const_mul C) (ae_of_all _ fun x ↦ (by
       unfold levyKernel1D; fun_prop (disch := intro _; positivity) :
         Continuous fun t : ℝ ↦ levyKernel1D t x).continuousAt)
+
 /-- Continuity of the complex 1D Lévy exponent `levyExponent1D`. -/
 theorem continuous_levyExponent1D (γ σSq : ℂ) {νp νm νip νim : Measure ℝ}
     (hνp : IsLevyMeasure νp) (hνm : IsLevyMeasure νm) (hνip : IsLevyMeasure νip)
@@ -205,10 +220,12 @@ theorem continuous_levyExponent1D (γ σSq : ℂ) {νp νm νip νim : Measure �
   have := continuous_integral_levyKernel1D hνp; have := continuous_integral_levyKernel1D hνm
   have := continuous_integral_levyKernel1D hνip; have := continuous_integral_levyKernel1D hνim
   fun_prop
+
 /-- Continuity of the real 1D Lévy–Khintchine exponent `levyExponentReal`. -/
 theorem continuous_levyExponentReal (γ σSq : ℝ) {ν : Measure ℝ} (hν : IsLevyMeasure ν) :
     Continuous (levyExponentReal γ σSq ν) :=
   continuous_levyExponent1D _ _ hν isLevyMeasure_zero isLevyMeasure_zero isLevyMeasure_zero
+
 /-- Hermitian symmetry of the real 1D Lévy–Khintchine exponent. -/
 theorem levyExponentReal_conj_neg (γ σSq : ℝ) (ν : Measure ℝ) (t : ℝ) :
     levyExponentReal γ σSq ν (-t) = star (levyExponentReal γ σSq ν t) := by
@@ -226,27 +243,33 @@ section WeightedMeasureBridge
 /-- The finite measure `(min 1 (x ^ 2)) • ν` obtained by weighting a real Lévy measure `ν`. -/
 def levyWeightMeasure (ν : Measure ℝ) : Measure ℝ :=
   ν.withDensity (fun x : ℝ ↦ ENNReal.ofReal (min (1 : ℝ) (x ^ 2)))
+
 /-- Defining equation for `ProbabilityTheory.levyWeightMeasure`. -/
 theorem levyWeightMeasure_def (ν : Measure ℝ) :
     levyWeightMeasure ν = ν.withDensity (fun x : ℝ ↦ ENNReal.ofReal (min (1 : ℝ) (x ^ 2))) := by
   rw [levyWeightMeasure]
+
 /-- Inverting `levyWeightMeasure`: weighting a measure `M` off `{0}` by `(min 1 (x ^ 2))⁻¹`. -/
 def ofLevyWeightMeasure (M : Measure ℝ) : Measure ℝ :=
   (M.restrict ({0} : Set ℝ)ᶜ).withDensity (fun x : ℝ ↦ ENNReal.ofReal (min (1 : ℝ) (x ^ 2))⁻¹)
+
 /-- Defining equation for `ProbabilityTheory.ofLevyWeightMeasure`. -/
 theorem ofLevyWeightMeasure_def (M : Measure ℝ) : ofLevyWeightMeasure M =
     (M.restrict ({0} : Set ℝ)ᶜ).withDensity
       (fun x : ℝ ↦ ENNReal.ofReal (min (1 : ℝ) (x ^ 2))⁻¹) := by
   rw [ofLevyWeightMeasure]
+
 /-- `levyWeightMeasure ν` assigns zero mass to `{0}`. -/
 theorem levyWeightMeasure_singleton_zero (ν : Measure ℝ) : levyWeightMeasure ν {0} = 0 := by
   rw [levyWeightMeasure_def, withDensity_apply _ (measurableSet_singleton 0),
     Measure.restrict_singleton, lintegral_smul_measure, lintegral_dirac]; simp
+
 /-- `levyWeightMeasure ν` is a finite measure whenever `IsLevyMeasure ν`. -/
 theorem isFiniteMeasure_levyWeightMeasure {ν : Measure ℝ} (hν : IsLevyMeasure ν) :
     IsFiniteMeasure (levyWeightMeasure ν) :=
   ⟨by rw [levyWeightMeasure_def, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
       simpa [Real.norm_eq_abs, sq_abs, min_comm] using hν.2⟩
+
 /-- Every finite measure `M` induces a Lévy measure `ofLevyWeightMeasure M` on `ℝ`. -/
 theorem isLevyMeasure_ofLevyWeightMeasure (M : Measure ℝ) [IsFiniteMeasure M] :
     IsLevyMeasure (ofLevyWeightMeasure M) := by
@@ -259,6 +282,7 @@ theorem isLevyMeasure_ofLevyWeightMeasure (M : Measure ℝ) [IsFiniteMeasure M] 
   have hpos : 0 < min (1 : ℝ) (x ^ 2) := lt_min zero_lt_one (sq_pos_of_ne_zero hx)
   dsimp only [Pi.mul_apply]; rw [Real.norm_eq_abs, sq_abs, min_comm (x ^ 2) 1,
     ← ENNReal.ofReal_mul (inv_nonneg.mpr hpos.le), inv_mul_cancel₀ hpos.ne', ENNReal.ofReal_one]
+
 private lemma withDensity_mul_inv_self {μ : Measure ℝ} (h0 : μ {0} = 0) {w : ℝ → ℝ}
     (hw : Measurable w) (hw_pos : ∀ x : ℝ, x ≠ 0 → 0 < w x) :
     (μ.withDensity fun x ↦ ENNReal.ofReal (w x)).withDensity
@@ -271,6 +295,7 @@ private lemma withDensity_mul_inv_self {μ : Measure ℝ} (h0 : μ {0} = 0) {w :
   by_contra hne; have hpos := hw_pos x hne; apply hx
   dsimp only [Pi.mul_apply, Pi.one_apply, Pi.inv_apply]
   rw [← ENNReal.ofReal_mul hpos.le, mul_inv_cancel₀ hpos.ne', ENNReal.ofReal_one]
+
 /-- `levyWeightMeasure` is a left-inverse to `ofLevyWeightMeasure` when `M {0} = 0`. -/
 theorem levyWeightMeasure_ofLevyWeightMeasure {M : Measure ℝ} (h0 : M {0} = 0) :
     levyWeightMeasure (ofLevyWeightMeasure M) = M := by
@@ -278,6 +303,7 @@ theorem levyWeightMeasure_ofLevyWeightMeasure {M : Measure ℝ} (h0 : M {0} = 0)
     Measure.restrict_eq_self_of_ae_mem (by rw [ae_iff]; simpa)]
   simpa only [inv_inv] using withDensity_mul_inv_self h0 (w := fun x : ℝ ↦ (min (1 : ℝ) (x ^ 2))⁻¹)
     (by fun_prop) fun _ hx ↦ inv_pos.mpr (lt_min zero_lt_one (sq_pos_of_ne_zero hx))
+
 /-- `ofLevyWeightMeasure` is a left-inverse to `levyWeightMeasure` on real Lévy measures. -/
 theorem ofLevyWeightMeasure_levyWeightMeasure {ν : Measure ℝ} (hν : IsLevyMeasure ν) :
     ofLevyWeightMeasure (levyWeightMeasure ν) = ν := by
@@ -285,11 +311,13 @@ theorem ofLevyWeightMeasure_levyWeightMeasure {ν : Measure ℝ} (hν : IsLevyMe
     (by rw [ae_iff]; simpa using levyWeightMeasure_singleton_zero ν), levyWeightMeasure_def]
   exact withDensity_mul_inv_self hν.measure_singleton_zero (by fun_prop)
     fun _ hx ↦ lt_min zero_lt_one (sq_pos_of_ne_zero hx)
+
 /-- The `(min 1 x²)`-weighted finite `SignedMeasure ℝ` associated with `νp - νm`. -/
 def levyWeightedSignedMeasure (νp νm : Measure ℝ) (hνp : IsLevyMeasure νp)
     (hνm : IsLevyMeasure νm) : SignedMeasure ℝ :=
   have := isFiniteMeasure_levyWeightMeasure hνp; have := isFiniteMeasure_levyWeightMeasure hνm
   (levyWeightMeasure νp).toSignedMeasure - (levyWeightMeasure νm).toSignedMeasure
+
 /-- Defining equation for `ProbabilityTheory.levyWeightedSignedMeasure`. -/
 theorem levyWeightedSignedMeasure_def (νp νm : Measure ℝ) (hνp : IsLevyMeasure νp)
     (hνm : IsLevyMeasure νm) :
@@ -298,11 +326,13 @@ theorem levyWeightedSignedMeasure_def (νp νm : Measure ℝ) (hνp : IsLevyMeas
       have := isFiniteMeasure_levyWeightMeasure hνm
       (levyWeightMeasure νp).toSignedMeasure - (levyWeightMeasure νm).toSignedMeasure := by
   rw [levyWeightedSignedMeasure]
+
 /-- The `(min 1 x²)`-weighted finite `ComplexMeasure ℝ` associated with `(νp, νm, νip, νim)`. -/
 def levyWeightedComplexMeasure (νp νm νip νim : Measure ℝ) (hνp : IsLevyMeasure νp)
     (hνm : IsLevyMeasure νm) (hνip : IsLevyMeasure νip) (hνim : IsLevyMeasure νim) :
     ComplexMeasure ℝ := (levyWeightedSignedMeasure νp νm hνp hνm).toComplexMeasure
     (levyWeightedSignedMeasure νip νim hνip hνim)
+
 /-- Defining equation for `ProbabilityTheory.levyWeightedComplexMeasure`. -/
 theorem levyWeightedComplexMeasure_def (νp νm νip νim : Measure ℝ) (hνp : IsLevyMeasure νp)
     (hνm : IsLevyMeasure νm) (hνip : IsLevyMeasure νip) (hνim : IsLevyMeasure νim) :
@@ -310,6 +340,7 @@ theorem levyWeightedComplexMeasure_def (νp νm νip νim : Measure ℝ) (hνp :
       (levyWeightedSignedMeasure νp νm hνp hνm).toComplexMeasure
         (levyWeightedSignedMeasure νip νim hνip hνim) := by
   rw [levyWeightedComplexMeasure]
+
 /-- Equality of `levyWeightedSignedMeasure` is equivalent to `νp₁ + νm₂ = νm₁ + νp₂`. -/
 theorem levyWeightedSignedMeasure_eq_iff {νp₁ νm₁ νp₂ νm₂ : Measure ℝ}
     (hp₁ : IsLevyMeasure νp₁) (hm₁ : IsLevyMeasure νm₁) (hp₂ : IsLevyMeasure νp₂)
@@ -327,6 +358,7 @@ theorem levyWeightedSignedMeasure_eq_iff {νp₁ νm₁ νp₂ νm₂ : Measure 
   have h1 := congrArg ofLevyWeightMeasure h
   rwa [ofLevyWeightMeasure_levyWeightMeasure (hp₁.add hm₂),
     ofLevyWeightMeasure_levyWeightMeasure (hp₂.add hm₁), add_comm νp₂ νm₁] at h1
+
 /-- Equality of `levyWeightedComplexMeasure` is equivalent to balanced component equalities. -/
 theorem levyWeightedComplexMeasure_eq_iff {νp₁ νm₁ νip₁ νim₁ νp₂ νm₂ νip₂ νim₂ : Measure ℝ}
     (hp₁ : IsLevyMeasure νp₁) (hm₁ : IsLevyMeasure νm₁) (hip₁ : IsLevyMeasure νip₁)
@@ -339,6 +371,7 @@ theorem levyWeightedComplexMeasure_eq_iff {νp₁ νm₁ νip₁ νim₁ νp₂ 
   simp only [levyWeightedComplexMeasure_def, ComplexMeasure.equivSignedMeasure_apply,
     SignedMeasure.re_toComplexMeasure, SignedMeasure.im_toComplexMeasure, Prod.mk.injEq,
     levyWeightedSignedMeasure_eq_iff]
+
 private lemma jordan_pos_neg_zero_of_apply_zero (s : SignedMeasure ℝ) (h0 : s {0} = 0) :
     s.toJordanDecomposition.posPart {0} = 0 ∧ s.toJordanDecomposition.negPart {0} = 0 := by
   obtain ⟨S, -, -, -, hpos, hneg⟩ := s.toJordanDecomposition.exists_compl_positive_negative
@@ -357,6 +390,7 @@ private lemma jordan_pos_neg_zero_of_apply_zero (s : SignedMeasure ℝ) (h0 : s 
     rw [measureReal_def, measureReal_def, hn0, ENNReal.toReal_zero,
       ENNReal.toReal_eq_zero_iff] at hre
     exact ⟨hre.resolve_right (measure_ne_top _ _), hn0⟩
+
 /-- Every `ComplexMeasure ℝ` with zero mass at `{0}` is represented via `(min 1 x²)` weighting by
 a 4-tuple of real Lévy measures. -/
 theorem exists_isLevyMeasure_levyWeightedComplexMeasure_eq (C : ComplexMeasure ℝ)
@@ -401,6 +435,7 @@ theorem norm_levyKernel1D_le_two_add (t x : ℝ) : ‖levyKernel1D t x‖ ≤ 2 
     exact mul_le_mul_of_nonneg_left hxle (abs_nonneg t)
   exact ((norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
     (by rw [Complex.norm_exp_ofReal_mul_I, norm_one])) h2)).trans_eq (by ring)
+
 private lemma tendsto_integral_levyKernel1D_div_sq {ν : Measure ℝ} (hν : IsLevyMeasure ν) :
     Tendsto (fun t : ℝ ↦ (∫ x, levyKernel1D t x ∂ν) / ((t : ℂ) ^ 2)) atTop (𝓝 0) := by
   have hmin : Integrable (fun x : ℝ ↦ min (1 : ℝ) (x ^ 2)) ν := by
@@ -428,6 +463,7 @@ private lemma tendsto_integral_levyKernel1D_div_sq {ν : Measure ℝ} (hν : IsL
     exact (div_le_div_of_nonneg_right
       (by simpa [abs_of_nonneg ht0.le] using norm_levyKernel1D_le_two_add t x)
       (sq_nonneg t)).trans (by rw [div_le_iff₀ (sq_pos_of_pos ht0)]; field_simp [ht0.ne']; linarith)
+
 /-- Asymptotic extraction of `σSq`: `levyExponent1D ... t / t² → -σSq / 2` as `t → ∞`. -/
 theorem tendsto_levyExponent1D_div_sq (γ σSq : ℂ) {νp νm νip νim : Measure ℝ}
     (hνp : IsLevyMeasure νp) (hνm : IsLevyMeasure νm) (hνip : IsLevyMeasure νip)
@@ -447,13 +483,16 @@ theorem tendsto_levyExponent1D_div_sq (γ σSq : ℂ) {νp νm νip νim : Measu
       (tendsto_integral_levyKernel1D_div_sq hνm)).add ((tendsto_const_nhds (x := Complex.I)).mul
       ((tendsto_integral_levyKernel1D_div_sq hνip).sub (tendsto_integral_levyKernel1D_div_sq hνim)))
   simpa using ((h1.add h2).add h3).congr (fun t ↦ by dsimp only [levyExponent1D]; ring)
+
 /-- The finite measure `(4 * sin²(h x / 2)) • ν` appearing in the second difference `Δ_h²`. -/
 def secondDiffMeasure (ν : Measure ℝ) (h : ℝ) : Measure ℝ :=
   ν.withDensity (fun x : ℝ ↦ ENNReal.ofReal (4 * Real.sin (h * x / 2) ^ 2))
+
 /-- Defining equation for `ProbabilityTheory.secondDiffMeasure`. -/
 theorem secondDiffMeasure_def (ν : Measure ℝ) (h : ℝ) : secondDiffMeasure ν h =
     ν.withDensity (fun x : ℝ ↦ ENNReal.ofReal (4 * Real.sin (h * x / 2) ^ 2)) := by
   rw [secondDiffMeasure]
+
 /-- `secondDiffMeasure ν h` is a finite measure whenever `IsLevyMeasure ν`. -/
 theorem isFiniteMeasure_secondDiffMeasure {ν : Measure ℝ} (hν : IsLevyMeasure ν) (h : ℝ) :
     IsFiniteMeasure (secondDiffMeasure ν h) := by
@@ -473,6 +512,7 @@ theorem isFiniteMeasure_secondDiffMeasure {ν : Measure ℝ} (hν : IsLevyMeasur
   refine (lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal (hle x)).trans_lt ?_
   rwa [lintegral_congr_ae (ae_of_all _ fun x ↦ (Real.eNorm_eq_ofReal (mul_nonneg
     (le_trans zero_le_four (le_max_left _ _)) (le_min zero_le_one (sq_nonneg x)))).symm)]
+
 private lemma secondDiff_levyKernel1D (t h x : ℝ) :
     levyKernel1D (t + h) x - 2 * levyKernel1D t x + levyKernel1D (t - h) x =
       -(((4 * Real.sin (h * x / 2) ^ 2 : ℝ) : ℂ)) *
@@ -496,6 +536,7 @@ private lemma secondDiff_levyKernel1D (t h x : ℝ) :
           (Complex.exp (((h * x : ℝ) : ℂ) * Complex.I) +
             Complex.exp (((-(h * x) : ℝ) : ℂ) * Complex.I) - 2) := by push_cast; ring
     _ = _ := by rw [hcos, hsin]; push_cast; ring
+
 private lemma integral_secondDiff_levyKernel1D {ν : Measure ℝ} (hν : IsLevyMeasure ν) (t h : ℝ) :
     (∫ x, levyKernel1D (t + h) x ∂ν) - 2 * (∫ x, levyKernel1D t x ∂ν) +
         (∫ x, levyKernel1D (t - h) x ∂ν) = -charFun (secondDiffMeasure ν h) t := by
@@ -510,6 +551,7 @@ private lemma integral_secondDiff_levyKernel1D {ν : Measure ℝ} (hν : IsLevyM
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   congr 1; refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   dsimp only; rw [ENNReal.toReal_ofReal (by positivity), Complex.real_smul]; push_cast; ring
+
 /-- **Second-difference formula** for `levyExponent1D`. -/
 theorem secondDiff_levyExponent1D (γ σSq : ℂ) {νp νm νip νim : Measure ℝ}
     (hνp : IsLevyMeasure νp) (hνm : IsLevyMeasure νm) (hνip : IsLevyMeasure νip)
@@ -523,12 +565,14 @@ theorem secondDiff_levyExponent1D (γ σSq : ℂ) {νp νm νip νim : Measure �
     integral_secondDiff_levyKernel1D hνm t h +
     Complex.I * (integral_secondDiff_levyKernel1D hνip t h -
       integral_secondDiff_levyKernel1D hνim t h)
+
 private lemma charFun_add_finite (μ₁ μ₂ : Measure ℝ) [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     (t : ℝ) : charFun (μ₁ + μ₂) t = charFun μ₁ t + charFun μ₂ t := by
   have hi (m : Measure ℝ) [IsFiniteMeasure m] :
       Integrable (fun x : ℝ ↦ Complex.exp ((t : ℂ) * (x : ℂ) * Complex.I)) m := by
     simpa [mul_assoc] using integrable_exp_mul_I m t
   simpa only [charFun_apply_real] using integral_add_measure (hi μ₁) (hi μ₂)
+
 private lemma eq_of_secondDiff_charFun_eq {μp₁ μm₁ μip₁ μim₁ μp₂ μm₂ μip₂ μim₂ : Measure ℝ}
     [IsFiniteMeasure μp₁] [IsFiniteMeasure μm₁] [IsFiniteMeasure μip₁] [IsFiniteMeasure μim₁]
     [IsFiniteMeasure μp₂] [IsFiniteMeasure μm₂] [IsFiniteMeasure μip₂] [IsFiniteMeasure μim₂]
@@ -551,6 +595,7 @@ private lemma eq_of_secondDiff_charFun_eq {μp₁ μm₁ μip₁ μim₁ μp₂ 
       change J t = 0
       exact (mul_eq_zero.mp (by linear_combination (hRJ t - hRJ_conj t) / 2)).resolve_left
         Complex.I_ne_zero))⟩
+
 private lemma eq_of_secondDiffMeasure_eq {ν₁ ν₂ : Measure ℝ} (hν₁ : IsLevyMeasure ν₁)
     (hν₂ : IsLevyMeasure ν₂) (h1 : secondDiffMeasure ν₁ 1 = secondDiffMeasure ν₂ 1)
     (h2 : secondDiffMeasure ν₁ (Real.sqrt 2) = secondDiffMeasure ν₂ (Real.sqrt 2)) :
@@ -582,6 +627,7 @@ private lemma eq_of_secondDiffMeasure_eq {ν₁ ν₂ : Measure ℝ} (hν₁ : I
   have hinv := congrArg (fun m : Measure ℝ ↦ m.withDensity fun x ↦ ENNReal.ofReal (w x)⁻¹) hsum
   rwa [withDensity_mul_inv_self hν₁.measure_singleton_zero (by fun_prop) hw_pos,
     withDensity_mul_inv_self hν₂.measure_singleton_zero (by fun_prop) hw_pos] at hinv
+
 /-- **Uniqueness of complex 1D Lévy-type representations**: if two complex 1D Lévy exponents
 agree pointwise on `ℝ`, drifts, quadratic coefficients, and balanced spectral measures agree. -/
 theorem eq_of_levyExponent1D_eq {γ₁ γ₂ σSq₁ σSq₂ : ℂ}
@@ -632,6 +678,7 @@ theorem eq_of_levyExponent1D_eq {γ₁ γ₂ σSq₁ σSq₂ : ℂ}
       linear_combination h1 - hint_diff hp₁ hm₁ hp₂ hm₂ hre_ν -
         Complex.I * hint_diff hip₁ him₁ hip₂ him₂ him_ν)).resolve_right Complex.I_ne_zero)
   exact ⟨hγ, hσ, hre_ν, him_ν⟩
+
 /-- Corollary of `eq_of_levyExponent1D_eq` in terms of `levyWeightedComplexMeasure`. -/
 theorem eq_weightedComplexMeasure_of_levyExponent1D_eq {γ₁ γ₂ σSq₁ σSq₂ : ℂ}
     {νp₁ νm₁ νip₁ νim₁ νp₂ νm₂ νip₂ νim₂ : Measure ℝ}
@@ -644,6 +691,7 @@ theorem eq_weightedComplexMeasure_of_levyExponent1D_eq {γ₁ γ₂ σSq₁ σSq
   obtain ⟨hγ, hσ, hre, him⟩ := eq_of_levyExponent1D_eq hp₁ hm₁ hip₁ him₁ hp₂ hm₂ hip₂ him₂ heq
   exact ⟨hγ, hσ, (levyWeightedComplexMeasure_eq_iff hp₁ hm₁ hip₁ him₁ hp₂ hm₂ hip₂ him₂).mpr
     ⟨hre, him⟩⟩
+
 /-- **Uniqueness of real 1D Lévy–Khintchine exponents**: equality of `levyExponentReal` forces
 `(γ₁, σSq₁, ν₁) = (γ₂, σSq₂, ν₂)`. -/
 theorem eq_of_levyExponentReal_eq {γ₁ γ₂ σSq₁ σSq₂ : ℝ} {ν₁ ν₂ : Measure ℝ}

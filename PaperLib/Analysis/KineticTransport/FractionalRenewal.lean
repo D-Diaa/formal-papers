@@ -83,6 +83,7 @@ theorem gamma_three_sub_eq {α : ℝ} (h1 : 1 < α) (h2 : α < 2) :
 
 private theorem mem_Ioo_one_two_nhdsWithin : Set.Ioo (1 : ℝ) 2 ∈ 𝓝[<] (2 : ℝ) :=
   inter_mem (nhdsWithin_le_nhds (Ioi_mem_nhds (by norm_num : (1 : ℝ) < 2))) self_mem_nhdsWithin
+
 private theorem tendsto_const_sub_nhdsWithin_two (c : ℝ) :
     Tendsto (fun α : ℝ ↦ c - α) (𝓝[<] (2 : ℝ)) (𝓝 (c - 2)) :=
   (tendsto_const_nhds (x := c)).sub (tendsto_id.mono_left nhdsWithin_le_nhds)
@@ -127,27 +128,35 @@ section ParetoRenewal
 
 /-- Pareto run-time survival function $(\tau_0 / (\tau_0 + \tau))^\alpha$. -/
 def paretoSurvival (τ₀ α τ : ℝ) : ℝ := (τ₀ / (τ₀ + τ)) ^ α
+
 /-- Pareto run-time density $\alpha \tau_0^\alpha / (\tau_0 + \tau)^{\alpha + 1}$. -/
 def paretoDensity (τ₀ α τ : ℝ) : ℝ := α * τ₀ ^ α / (τ₀ + τ) ^ (α + 1)
+
 /-- Laplace transform of the Pareto survival function on $(0, \infty)$. -/
 def paretoSurvivalLaplace (τ₀ α lam : ℝ) : ℝ :=
   ∫ τ in Set.Ioi (0 : ℝ), Real.exp (-lam * τ) * paretoSurvival τ₀ α τ
+
 /-- Laplace transform of the Pareto run-time density on $(0, \infty)$. -/
 def paretoDensityLaplace (τ₀ α lam : ℝ) : ℝ :=
   ∫ τ in Set.Ioi (0 : ℝ), Real.exp (-lam * τ) * paretoDensity τ₀ α τ
+
 /-- Renewal collision-rate Laplace symbol $\widehat{\beta} = \widehat{\psi} / \widehat{\Psi}$. -/
 def renewalRateSymbol (τ₀ α lam : ℝ) : ℝ :=
   paretoDensityLaplace τ₀ α lam / paretoSurvivalLaplace τ₀ α lam
 
 theorem paretoSurvival_def (τ₀ α τ : ℝ) : paretoSurvival τ₀ α τ = (τ₀ / (τ₀ + τ)) ^ α := rfl
+
 theorem paretoDensity_def (τ₀ α τ : ℝ) :
     paretoDensity τ₀ α τ = α * τ₀ ^ α / (τ₀ + τ) ^ (α + 1) := rfl
+
 theorem paretoSurvivalLaplace_def (τ₀ α lam : ℝ) :
     paretoSurvivalLaplace τ₀ α lam =
       ∫ τ in Set.Ioi (0 : ℝ), Real.exp (-lam * τ) * paretoSurvival τ₀ α τ := rfl
+
 theorem paretoDensityLaplace_def (τ₀ α lam : ℝ) :
     paretoDensityLaplace τ₀ α lam =
       ∫ τ in Set.Ioi (0 : ℝ), Real.exp (-lam * τ) * paretoDensity τ₀ α τ := rfl
+
 theorem renewalRateSymbol_def (τ₀ α lam : ℝ) :
     renewalRateSymbol τ₀ α lam =
       paretoDensityLaplace τ₀ α lam / paretoSurvivalLaplace τ₀ α lam := rfl
@@ -155,14 +164,17 @@ theorem renewalRateSymbol_def (τ₀ α lam : ℝ) :
 @[simp, grind =]
 theorem paretoSurvival_zero {τ₀ : ℝ} (hτ₀ : 0 < τ₀) (α : ℝ) : paretoSurvival τ₀ α 0 = 1 := by
   simp [paretoSurvival_def, hτ₀.ne']
+
 /-- Positivity of the Pareto survival function for $\tau_0 > 0$ and $\tau \ge 0$. -/
 theorem paretoSurvival_pos {τ₀ α τ : ℝ} (hτ₀ : 0 < τ₀) (hτ : 0 ≤ τ) :
     0 < paretoSurvival τ₀ α τ := Real.rpow_pos_of_pos (div_pos hτ₀ (by linarith)) α
+
 /-- Upper bound $\Psi_{\tau_0, \alpha}(\tau) \le 1$ for $\tau_0 > 0, \alpha \ge 0, \tau \ge 0$. -/
 theorem paretoSurvival_le_one {τ₀ α τ : ℝ} (hτ₀ : 0 < τ₀) (hα : 0 ≤ α) (hτ : 0 ≤ τ) :
     paretoSurvival τ₀ α τ ≤ 1 :=
   Real.rpow_le_one (div_nonneg hτ₀.le (by linarith)) ((div_le_one (by linarith)).mpr (by linarith))
     hα
+
 /-- Positivity of the Pareto density for $\tau_0 > 0$, $\alpha > 0$, and $\tau \ge 0$. -/
 theorem paretoDensity_pos {τ₀ α τ : ℝ} (hτ₀ : 0 < τ₀) (hα : 0 < α) (hτ : 0 ≤ τ) :
     0 < paretoDensity τ₀ α τ :=
@@ -172,6 +184,7 @@ private theorem paretoSurvival_eq_mul_rpow_neg {τ₀ α τ : ℝ} (hτ₀ : 0 <
     paretoSurvival τ₀ α τ = τ₀ ^ α * (τ₀ + τ) ^ (-α) := by
   rw [paretoSurvival_def, Real.div_rpow hτ₀.le (by linarith), div_eq_mul_inv,
     Real.rpow_neg (by linarith)]
+
 private theorem hasDerivAt_add_rpow_div (c p : ℝ) (hp : p ≠ 0) {x : ℝ} (hx : c + x ≠ 0) :
     HasDerivAt (fun t : ℝ ↦ (c + t) ^ p / p) ((c + x) ^ (p - 1)) x := by
   have h1 : HasDerivAt (fun t : ℝ ↦ c + t) 1 x := by simpa using (hasDerivAt_id' x).const_add c
@@ -195,6 +208,7 @@ private theorem tendsto_add_rpow_sub_atTop (c : ℝ) {α : ℝ} (hα : 1 < α) :
   have h := (tendsto_rpow_neg_atTop (by linarith : 0 < α - 1)).comp
     (tendsto_atTop_add_const_left atTop c tendsto_id)
   rwa [show -(α - 1) = 1 - α by ring] at h
+
 private theorem tendsto_paretoSurvival_atTop {τ₀ α : ℝ} (hτ₀ : 0 < τ₀) (hα : 0 < α) :
     Tendsto (paretoSurvival τ₀ α) atTop (𝓝 0) := by
   have h := (tendsto_add_rpow_sub_atTop τ₀ (by linarith : 1 < α + 1)).const_mul (τ₀ ^ α)
@@ -224,6 +238,7 @@ private theorem hasDerivAt_paretoSurvival_antideriv {τ₀ α τ : ℝ}
   refine ((hasDerivAt_add_rpow_div τ₀ (1 - α) (by linarith) (by linarith)).const_mul
     (τ₀ ^ α)).congr_deriv ?_
   rw [paretoSurvival_eq_mul_rpow_neg hτ₀ hτ, show (1 : ℝ) - α - 1 = -α by ring]
+
 private theorem tendsto_paretoSurvival_antideriv_atTop {τ₀ α : ℝ} (hα : 1 < α) :
     Tendsto (fun t : ℝ ↦ τ₀ ^ α * ((τ₀ + t) ^ (1 - α) / (1 - α))) atTop (𝓝 0) := by
   have h := ((tendsto_add_rpow_sub_atTop τ₀ hα).div_const (1 - α)).const_mul (τ₀ ^ α)
@@ -250,6 +265,7 @@ private theorem continuousOn_paretoSurvival {τ₀ α : ℝ} (hτ₀ : 0 < τ₀
   (continuousOn_const.div (continuous_const.add continuous_id).continuousOn
     fun _ hτ ↦ by dsimp; linarith [hτ.out]).rpow_const
     fun _ hτ ↦ Or.inl (div_pos hτ₀ (by dsimp; linarith [hτ.out])).ne'
+
 private theorem integrableOn_exp_neg_mul_of_nonneg {f : ℝ → ℝ} {lam : ℝ} (hlam : 0 ≤ lam)
     (hf_int : IntegrableOn f (Set.Ioi (0 : ℝ))) (hf_cont : ContinuousOn f (Set.Ioi (0 : ℝ)))
     (hf_nn : ∀ τ ∈ Set.Ioi (0 : ℝ), 0 ≤ f τ) :
@@ -325,10 +341,12 @@ theorem renewalRateSymbol_eq_inv_sub {τ₀ α lam : ℝ} (hτ₀ : 0 < τ₀) (
 theorem paretoSurvivalLaplace_zero {τ₀ α : ℝ} (hτ₀ : 0 < τ₀) (hα : 1 < α) :
     paretoSurvivalLaplace τ₀ α 0 = τ₀ / (α - 1) := by
   simp [paretoSurvivalLaplace_def, integral_Ioi_paretoSurvival hτ₀ hα]
+
 @[simp, grind =]
 theorem paretoDensityLaplace_zero {τ₀ α : ℝ} (hτ₀ : 0 < τ₀) (hα : 0 < α) :
     paretoDensityLaplace τ₀ α 0 = 1 := by
   simp [paretoDensityLaplace_def, integral_Ioi_paretoDensity hτ₀ hα]
+
 @[simp, grind =]
 theorem renewalRateSymbol_zero {τ₀ α : ℝ} (hτ₀ : 0 < τ₀) (hα : 1 < α) :
     renewalRateSymbol τ₀ α 0 = (α - 1) / τ₀ := by
@@ -346,19 +364,24 @@ private theorem tendsto_rpow_zero_within {s : Set ℝ} {p : ℝ} (hp : 0 < p) :
   have hc : ContinuousWithinAt (fun t : ℝ ↦ t ^ p) s 0 :=
     (Real.continuous_rpow_const hp.le).continuousWithinAt
   rwa [ContinuousWithinAt, Real.zero_rpow hp.ne'] at hc
+
 private theorem tendsto_zero_of_norm_le {l : Filter ℝ} {f g : ℝ → ℝ}
     (h : ∀ᶠ x in l, ‖f x‖ ≤ g x) (hg : Tendsto g l (𝓝 0)) : Tendsto f l (𝓝 0) :=
   tendsto_zero_iff_norm_tendsto_zero.mpr
     (squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) h hg)
+
 private theorem abs_exp_neg_sub_one_le {x : ℝ} (hx : 0 ≤ x) : |Real.exp (-x) - 1| ≤ x := by
   rw [abs_of_nonpos (sub_nonpos.mpr (Real.exp_le_one_iff.mpr (by linarith)))]
   linarith [Real.add_one_le_exp (-x)]
+
 private theorem abs_exp_neg_sub_one_le_one {x : ℝ} (hx : 0 ≤ x) : |Real.exp (-x) - 1| ≤ 1 := by
   rw [abs_of_nonpos (sub_nonpos.mpr (Real.exp_le_one_iff.mpr (by linarith)))]
   linarith [Real.exp_pos (-x)]
+
 private theorem mul_rpow_neg_eq {x p : ℝ} (hx : 0 < x) (hp : 1 - p ≠ 0) :
     x * x ^ (-p) = x ^ (1 - p) := by
   rw [← Real.rpow_one_add' hx.le (sub_eq_add_neg 1 p ▸ hp), sub_eq_add_neg]
+
 private theorem paretoSurvival_le_rpow_div {τ₀ α τ : ℝ} (hτ₀ : 0 < τ₀) (hα : 0 ≤ α) (hτ : 0 < τ) :
     paretoSurvival τ₀ α τ ≤ (τ₀ / τ) ^ α :=
   Real.rpow_le_rpow (div_nonneg hτ₀.le (by linarith))
@@ -711,17 +734,20 @@ section MeerschaertSymbol
 $(2 \pi i \langle v, \xi \rangle)^{\alpha - 1}$ in direction $v$ at frequency $\xi$. -/
 def directionalFracSymbol {n : ℕ} (α : ℝ) (v ξ : EuclideanSpace ℝ (Fin n)) : ℂ :=
   ((2 * Real.pi : ℂ) * Complex.I * (⟪v, ξ⟫ : ℂ)) ^ (α - 1 : ℂ)
+
 /-- Isotropic Meerschaert fractional gradient Fourier symbol on $\mathbb{R}^n$. -/
 def meerschaertGradSymbol (n : ℕ) (α : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) (j : Fin n) : ℂ :=
   ∫ v : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     (v.1.ofLp j : ℂ) * directionalFracSymbol α v.1 ξ
     ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
+
 /-- First-coordinate absolute moment $\int_{S^{n-1}} |v_0|^\alpha \, d\sigma(v)$ ($0$ if $n=0$). -/
 def sphereAbsCoordIntegral (n : ℕ) (α : ℝ) : ℝ :=
   if hn : 0 < n then
     ∫ v : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1, |v.1.ofLp ⟨0, hn⟩| ^ α
       ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
   else 0
+
 /-- Isotropic Meerschaert divergence constant
 $c_{n, \alpha} = \cos(\pi \alpha / 2) \int_{S^{n-1}} |v_0|^\alpha \, d\sigma(v)$. -/
 def meerschaertDivergenceConst (n : ℕ) (α : ℝ) : ℝ :=
@@ -730,17 +756,20 @@ def meerschaertDivergenceConst (n : ℕ) (α : ℝ) : ℝ :=
 theorem directionalFracSymbol_def {n : ℕ} (α : ℝ) (v ξ : EuclideanSpace ℝ (Fin n)) :
     directionalFracSymbol α v ξ =
       ((2 * Real.pi : ℂ) * Complex.I * (⟪v, ξ⟫ : ℂ)) ^ (α - 1 : ℂ) := rfl
+
 theorem meerschaertGradSymbol_def (n : ℕ) (α : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
     meerschaertGradSymbol n α ξ j =
       ∫ v : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         (v.1.ofLp j : ℂ) * directionalFracSymbol α v.1 ξ
         ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := rfl
+
 theorem sphereAbsCoordIntegral_def (n : ℕ) (α : ℝ) :
     sphereAbsCoordIntegral n α =
       if hn : 0 < n then
         ∫ v : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1, |v.1.ofLp ⟨0, hn⟩| ^ α
           ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
       else 0 := rfl
+
 theorem meerschaertDivergenceConst_def (n : ℕ) (α : ℝ) :
     meerschaertDivergenceConst n α = Real.cos (Real.pi * α / 2) * sphereAbsCoordIntegral n α := rfl
 
@@ -827,10 +856,12 @@ private theorem continuous_directionalFracSymbol_left {n : ℕ} {α : ℝ} (h1 :
       (Complex.continuousAt_cpow_const_of_re_pos (Or.inl (by simp [mul_assoc])) (by simp [h1]))
       (continuous_const.mul (Complex.continuous_ofReal.comp
         (continuous_id.inner continuous_const))).continuousAt
+
 private theorem integrable_toSphere_of_continuous {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → E} (hf : Continuous f) :
     Integrable f (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
+
 private theorem integral_toSphere_linearIsometryEquiv {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → E) :
@@ -975,17 +1006,21 @@ theorem gamma_one_sub_three_halves : Real.Gamma (1 - (3 / 2 : ℝ)) = -2 * Real.
   have hrec := Real.Gamma_add_one (by norm_num : -(1 / 2 : ℝ) ≠ 0)
   rw [show -(1 / 2 : ℝ) + 1 = 1 / 2 by norm_num, Real.Gamma_one_half_eq] at hrec
   rw [show (1 : ℝ) - 3 / 2 = -(1 / 2) by norm_num]; linarith
+
 /-- Concrete mean run-time witness at $\tau_0 = 1$, $\alpha = 3 / 2$. -/
 theorem integral_Ioi_paretoSurvival_one_three_halves :
     ∫ τ in Set.Ioi (0 : ℝ), paretoSurvival 1 (3 / 2) τ = 2 := by
   rw [integral_Ioi_paretoSurvival zero_lt_one (by norm_num)]; norm_num
+
 /-- Concrete renewal collision-rate witness at $\tau_0 = 1$, $\alpha = 3 / 2$, $\lambda = 0$. -/
 theorem renewalRateSymbol_zero_one_three_halves : renewalRateSymbol 1 (3 / 2) 0 = 1 / 2 := by
   rw [renewalRateSymbol_zero zero_lt_one (by norm_num)]; norm_num
+
 /-- Planar Meerschaert divergence-constant negativity witness at $n = 2$, $\alpha = 3 / 2$. -/
 theorem meerschaertDivergenceConst_two_three_halves_neg :
     meerschaertDivergenceConst 2 (3 / 2) < 0 :=
   meerschaertDivergenceConst_neg (by norm_num) (by norm_num) (by norm_num)
+
 /-- Concrete positive spherical moment witness at $n = 2$, $\alpha = 3 / 2$. -/
 theorem sphereAbsCoordIntegral_two_three_halves_pos : 0 < sphereAbsCoordIntegral 2 (3 / 2) :=
   sphereAbsCoordIntegral_pos (by norm_num) (by norm_num)

@@ -55,10 +55,13 @@ namespace BSpline
 /-- Centered Marsden polynomial `∏_{r=1}^p ((r - (p + 1) / 2) - X)`. -/
 noncomputable def centeredMarsdenPoly (p : ℕ) : ℝ[X] :=
   ∏ r ∈ Finset.Icc 1 p, (C ((r : ℝ) - ((p : ℝ) + 1) / 2) - X)
+
 theorem centeredMarsdenPoly_def (p : ℕ) :
     centeredMarsdenPoly p = ∏ r ∈ Finset.Icc 1 p, (C ((r : ℝ) - ((p : ℝ) + 1) / 2) - X) := rfl
+
 @[simp, grind =] theorem centeredMarsdenPoly_zero : centeredMarsdenPoly 0 = 1 := by
   simp [centeredMarsdenPoly_def]
+
 theorem centeredMarsdenPoly_eval (p : ℕ) (y : ℝ) :
     (centeredMarsdenPoly p).eval y = ∏ r ∈ Finset.Icc 1 p, ((r : ℝ) - ((p : ℝ) + 1) / 2 - y) := by
   rw [centeredMarsdenPoly_def, eval_prod]; exact Finset.prod_congr rfl fun _ _ ↦ by simp
@@ -142,18 +145,23 @@ theorem iterate_derivative_centeredMarsdenPoly_eval_zero_eq_zero {p m : ℕ}
 noncomputable def centeredDeBoorFix (p : ℕ) (f : ℝ[X]) : ℝ :=
   ∑ ν ∈ Finset.range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
     ((derivative^[p - ν] (centeredMarsdenPoly p)).eval 0) * ((derivative^[ν] f).eval 0)
+
 theorem centeredDeBoorFix_def (p : ℕ) (f : ℝ[X]) :
     centeredDeBoorFix p f = ∑ ν ∈ Finset.range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
       ((derivative^[p - ν] (centeredMarsdenPoly p)).eval 0) * ((derivative^[ν] f).eval 0) := rfl
+
 @[simp, grind =] theorem centeredDeBoorFix_zero (p : ℕ) : centeredDeBoorFix p 0 = 0 := by
   simp [centeredDeBoorFix_def]
+
 theorem centeredDeBoorFix_add (p : ℕ) (f g : ℝ[X]) :
     centeredDeBoorFix p (f + g) = centeredDeBoorFix p f + centeredDeBoorFix p g := by
   simp only [centeredDeBoorFix_def, iterate_map_add, eval_add, mul_add, Finset.sum_add_distrib]
+
 theorem centeredDeBoorFix_smul (p : ℕ) (c : ℝ) (f : ℝ[X]) :
     centeredDeBoorFix p (c • f) = c * centeredDeBoorFix p f := by
   simp only [centeredDeBoorFix_def, iterate_derivative_smul, eval_smul, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem centeredDeBoorFix_sum {ι : Type*} (s : Finset ι) (p : ℕ) (g : ι → ℝ[X]) :
     centeredDeBoorFix p (∑ a ∈ s, g a) = ∑ a ∈ s, centeredDeBoorFix p (g a) := by
   classical
@@ -202,12 +210,16 @@ theorem centeredDeBoorFix_eq_zero_of_odd (p : ℕ) {f : ℝ[X]} (hodd : f.comp (
 
 /-- Symmetric integer interpolation stencil `{-⌊p/2⌋, ..., ⌊p/2⌋}`. -/
 def speleersNodes (p : ℕ) : Finset ℤ := Finset.Icc (-((p / 2 : ℕ) : ℤ)) ((p / 2 : ℕ) : ℤ)
+
 theorem speleersNodes_def (p : ℕ) :
     speleersNodes p = Finset.Icc (-((p / 2 : ℕ) : ℤ)) ((p / 2 : ℕ) : ℤ) := rfl
+
 @[simp, grind =] theorem mem_speleersNodes (p : ℕ) (j : ℤ) :
     j ∈ speleersNodes p ↔ -((p / 2 : ℕ) : ℤ) ≤ j ∧ j ≤ ((p / 2 : ℕ) : ℤ) := Finset.mem_Icc
+
 theorem neg_mem_speleersNodes_iff (p : ℕ) (j : ℤ) :
     -j ∈ speleersNodes p ↔ j ∈ speleersNodes p := by simp only [mem_speleersNodes]; omega
+
 theorem card_speleersNodes (p : ℕ) : (speleersNodes p).card = 2 * (p / 2) + 1 := by
   rw [speleersNodes_def, Int.card_Icc]; omega
 
@@ -216,9 +228,11 @@ noncomputable def speleersWeight (p : ℕ) (j : ℤ) : ℝ :=
   if j ∈ speleersNodes p then
     centeredDeBoorFix p (Lagrange.basis (speleersNodes p) (Int.cast : ℤ → ℝ) j)
   else 0
+
 theorem speleersWeight_def (p : ℕ) :
     speleersWeight p = fun j ↦ if j ∈ speleersNodes p then
       centeredDeBoorFix p (Lagrange.basis (speleersNodes p) (Int.cast : ℤ → ℝ) j) else 0 := rfl
+
 @[simp, grind =] theorem speleersWeight_apply (p : ℕ) (j : ℤ) :
     speleersWeight p j = if j ∈ speleersNodes p then
       centeredDeBoorFix p (Lagrange.basis (speleersNodes p) (Int.cast : ℤ → ℝ) j) else 0 := rfl
@@ -251,17 +265,22 @@ theorem speleersWeight_neg (p : ℕ) (j : ℤ) : speleersWeight p (-j) = speleer
 /-- Linear Speleers stencil functional `L_p(v) = ∑_{j ∈ speleersNodes p} c_{p, j} v(j)`. -/
 noncomputable def speleersLinear (p : ℕ) (v : ℤ → ℝ) : ℝ :=
   ∑ j ∈ speleersNodes p, speleersWeight p j * v j
+
 theorem speleersLinear_def (p : ℕ) :
     speleersLinear p = fun v ↦ ∑ j ∈ speleersNodes p, speleersWeight p j * v j := rfl
+
 @[simp, grind =] theorem speleersLinear_apply (p : ℕ) (v : ℤ → ℝ) :
     speleersLinear p v = ∑ j ∈ speleersNodes p, speleersWeight p j * v j := rfl
+
 theorem speleersLinear_add (p : ℕ) (v w : ℤ → ℝ) :
     speleersLinear p (v + w) = speleersLinear p v + speleersLinear p w := by
   simp only [speleersLinear_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
 theorem speleersLinear_smul (p : ℕ) (c : ℝ) (v : ℤ → ℝ) :
     speleersLinear p (c • v) = c * speleersLinear p v := by
   simp only [speleersLinear_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem speleersLinear_eq_centeredDeBoorFix_interpolate (p : ℕ) (v : ℤ → ℝ) :
     speleersLinear p v =
       centeredDeBoorFix p (Lagrange.interpolate (speleersNodes p) Int.cast v) := by
@@ -406,13 +425,17 @@ theorem speleersWeight_deg_four_five :
 /-- Point-sampled Speleers coefficient functional `L_p(f((n + ·) h))`. -/
 noncomputable def speleersFunctional (p : ℕ) (f : ℝ → ℝ) (h : ℝ) (n : ℤ) : ℝ :=
   speleersLinear p (fun j ↦ f (((n + j : ℤ) : ℝ) * h))
+
 theorem speleersFunctional_def (p : ℕ) (f : ℝ → ℝ) (h : ℝ) :
     speleersFunctional p f h = fun n ↦ speleersLinear p (fun j ↦ f (((n + j : ℤ) : ℝ) * h)) := rfl
+
 @[simp, grind =] theorem speleersFunctional_apply (p : ℕ) (f : ℝ → ℝ) (h : ℝ) (n : ℤ) :
     speleersFunctional p f h n = speleersLinear p (fun j ↦ f (((n + j : ℤ) : ℝ) * h)) := rfl
+
 theorem speleersFunctional_add (p : ℕ) (f g : ℝ → ℝ) (h : ℝ) (n : ℤ) :
     speleersFunctional p (f + g) h n = speleersFunctional p f h n + speleersFunctional p g h n := by
   simpa [speleersFunctional_apply] using speleersLinear_add p _ _
+
 theorem speleersFunctional_smul (p : ℕ) (c : ℝ) (f : ℝ → ℝ) (h : ℝ) (n : ℤ) :
     speleersFunctional p (c • f) h n = c * speleersFunctional p f h n := by
   simpa [speleersFunctional_apply] using speleersLinear_smul p c _
@@ -420,9 +443,11 @@ theorem speleersFunctional_smul (p : ℕ) (c : ℝ) (f : ℝ → ℝ) (h : ℝ) 
 /-- Speleers centered cardinal B-spline quasi-interpolant `Q_p(f)(x)`. -/
 noncomputable def speleersQuasiInterp (p : ℕ) (f : ℝ → ℝ) (h x : ℝ) : ℝ :=
   ∑' n : ℤ, speleersFunctional p f h n * cardinalBasis p (x / h - (n : ℝ))
+
 theorem speleersQuasiInterp_def (p : ℕ) (f : ℝ → ℝ) (h : ℝ) :
     speleersQuasiInterp p f h = fun x ↦
       ∑' n : ℤ, speleersFunctional p f h n * cardinalBasis p (x / h - (n : ℝ)) := rfl
+
 @[simp, grind =] theorem speleersQuasiInterp_apply (p : ℕ) (f : ℝ → ℝ) (h x : ℝ) :
     speleersQuasiInterp p f h x =
       ∑' n : ℤ, speleersFunctional p f h n * cardinalBasis p (x / h - (n : ℝ)) := rfl
@@ -640,8 +665,10 @@ theorem exists_not_speleersQuasiInterp_poly_eq_of_odd :
 /-- Cell average of `f : ℝ → ℝ` over `[x - h / 2, x + h / 2]`. -/
 noncomputable def cellAverage (f : ℝ → ℝ) (h x : ℝ) : ℝ :=
   h⁻¹ * ∫ t in (x - h / 2)..(x + h / 2), f t
+
 theorem cellAverage_def (f : ℝ → ℝ) (h : ℝ) :
     cellAverage f h = fun x ↦ h⁻¹ * ∫ t in (x - h / 2)..(x + h / 2), f t := rfl
+
 @[simp, grind =] theorem cellAverage_apply (f : ℝ → ℝ) (h x : ℝ) :
     cellAverage f h x = h⁻¹ * ∫ t in (x - h / 2)..(x + h / 2), f t := rfl
 
@@ -662,6 +689,7 @@ noncomputable def cellAveragePoly (P : ℝ[X]) (h : ℝ) : ℝ[X] :=
     if Even (d - k) then
       C (((((d + 1).choose k : ℕ) : ℝ) / ((d : ℝ) + 1)) * (h / 2) ^ (d - k)) * X ^ k
     else 0
+
 theorem cellAveragePoly_def (P : ℝ[X]) (h : ℝ) :
     cellAveragePoly P h = ∑ d ∈ P.support, C (P.coeff d) * ∑ k ∈ Finset.range (d + 1),
       if Even (d - k) then

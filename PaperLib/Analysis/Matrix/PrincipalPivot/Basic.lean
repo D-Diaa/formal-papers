@@ -181,10 +181,13 @@ theorem principalPivot_def (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
 
 @[simp, grind =] theorem toBlocks₁₁_principalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivot.toBlocks₁₁ = A.schurComplement₂₂ := rfl
+
 @[simp, grind =] theorem toBlocks₁₂_principalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivot.toBlocks₁₂ = A.toBlocks₁₂ * A.toBlocks₂₂.pinv := rfl
+
 @[simp, grind =] theorem toBlocks₂₁_principalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivot.toBlocks₂₁ = -(A.toBlocks₂₂.pinv * A.toBlocks₂₁) := rfl
+
 @[simp, grind =] theorem toBlocks₂₂_principalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivot.toBlocks₂₂ = A.toBlocks₂₂.pinv := rfl
 
@@ -247,10 +250,13 @@ theorem signedPrincipalPivot_def (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
 
 @[simp, grind =] theorem toBlocks₁₁_signedPrincipalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.signedPrincipalPivot.toBlocks₁₁ = A.schurComplement₂₂ := rfl
+
 @[simp, grind =] theorem toBlocks₁₂_signedPrincipalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.signedPrincipalPivot.toBlocks₁₂ = A.toBlocks₁₂ * A.toBlocks₂₂.pinv := rfl
+
 @[simp, grind =] theorem toBlocks₂₁_signedPrincipalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.signedPrincipalPivot.toBlocks₂₁ = A.toBlocks₂₂.pinv * A.toBlocks₂₁ := rfl
+
 @[simp, grind =] theorem toBlocks₂₂_signedPrincipalPivot (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.signedPrincipalPivot.toBlocks₂₂ = -A.toBlocks₂₂.pinv := rfl
 
@@ -410,12 +416,15 @@ theorem principalPivotLift_def (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
 
 @[simp, grind =] theorem principalPivotLift_toBlocks₁₁ (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivotLift.toBlocks₁₁ = fromBlocks A.toBlocks₁₁ 0 0 0 := rfl
+
 @[simp, grind =] theorem principalPivotLift_toBlocks₁₂ (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivotLift.toBlocks₁₂ =
       fromRows A.toBlocks₁₂ (-(A.toBlocks₂₂.pinv * A.toBlocks₂₂)) := rfl
+
 @[simp, grind =] theorem principalPivotLift_toBlocks₂₁ (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivotLift.toBlocks₂₁ =
       fromCols A.toBlocks₂₁ (-(A.toBlocks₂₂ * A.toBlocks₂₂.pinv)) := rfl
+
 @[simp, grind =] theorem principalPivotLift_toBlocks₂₂ (A : Matrix (m ⊕ n) (m ⊕ n) 𝕜) :
     A.principalPivotLift.toBlocks₂₂ = A.toBlocks₂₂ := rfl
 

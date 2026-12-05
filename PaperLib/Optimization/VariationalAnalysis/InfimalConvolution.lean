@@ -512,6 +512,7 @@ theorem infConv_assoc_of_nonneg {f g h : E → EReal}
     (hf : ∀ z, 0 ≤ f z) (hg : ∀ z, 0 ≤ g z) (hh : ∀ z, 0 ≤ h z) :
     infConv (infConv f g) h = infConv f (infConv g h) :=
   infConv_assoc_of_bddBelow ⟨0, hf⟩ ⟨0, hg⟩ ⟨0, hh⟩
+
 /-- Associativity of infimal convolution when $f, g, h > -\infty$ and $f, h < +\infty$. -/
 theorem infConv_assoc_of_ne_top {f g h : E → EReal}
     (hf : ∀ z, f z ≠ ⊥) (hg : ∀ z, g z ≠ ⊥) (hh : ∀ z, h z ≠ ⊥)
@@ -889,11 +890,13 @@ theorem isInfConvExactAt_abs_sq_div_huberMinimizer {γ : ℝ} (hγ : 0 < γ) (x 
     IsInfConvExactAt (fun t : ℝ ↦ ((|t| : ℝ) : EReal))
       (fun t : ℝ ↦ ((t ^ 2 / (2 * γ) : ℝ) : EReal)) x (huberMinimizer γ x) :=
   (isInfConvExactAt_abs_sq_div_iff hγ x (huberMinimizer γ x)).2 rfl
+
 /-- For $\gamma > 0$ and $x \in \mathbb{R}$, the Huber infimal convolution is exact. -/
 theorem exists_isInfConvExactAt_abs_sq_div {γ : ℝ} (hγ : 0 < γ) (x : ℝ) :
     ∃ z : ℝ, IsInfConvExactAt (fun t : ℝ ↦ ((|t| : ℝ) : EReal))
       (fun t : ℝ ↦ ((t ^ 2 / (2 * γ) : ℝ) : EReal)) x z :=
   ⟨huberMinimizer γ x, isInfConvExactAt_abs_sq_div_huberMinimizer hγ x⟩
+
 /-- Uniqueness of the Huber infimal convolution minimizer ($\gamma > 0$). -/
 theorem existsUnique_isInfConvExactAt_abs_sq_div {γ : ℝ} (hγ : 0 < γ) (x : ℝ) :
     ∃! z : ℝ, IsInfConvExactAt (fun t : ℝ ↦ ((|t| : ℝ) : EReal))

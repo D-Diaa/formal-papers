@@ -671,18 +671,22 @@ private lemma dd_uu (A : Matrix n n ℂ) (u v w : ℝ) :
     deriv (fun r ↦ deriv (fun s ↦ kippenhahnPolyEval A s v w) r) u = MvPolynomial.eval ![u, v, w]
       (MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 (kippenhahnPoly A))) := by
   simp_rw [deriv_kippenhahnPolyEval_u]; exact (hasDerivAt_eval_u _ u v w).deriv
+
 private lemma dd_uv (A : Matrix n n ℂ) (u v w : ℝ) :
     deriv (fun r ↦ deriv (fun s ↦ kippenhahnPolyEval A r s w) v) u = MvPolynomial.eval ![u, v, w]
       (MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 (kippenhahnPoly A))) := by
   simp_rw [deriv_kippenhahnPolyEval_v]; exact (hasDerivAt_eval_u _ u v w).deriv
+
 private lemma dd_vv (A : Matrix n n ℂ) (u v w : ℝ) :
     deriv (fun r ↦ deriv (fun s ↦ kippenhahnPolyEval A u s w) r) v = MvPolynomial.eval ![u, v, w]
       (MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 (kippenhahnPoly A))) := by
   simp_rw [deriv_kippenhahnPolyEval_v]; exact (hasDerivAt_eval_v _ u v w).deriv
+
 private lemma dd_uw (A : Matrix n n ℂ) (u v w : ℝ) :
     deriv (fun r ↦ deriv (fun s ↦ kippenhahnPolyEval A r v s) w) u = MvPolynomial.eval ![u, v, w]
       (MvPolynomial.pderiv 0 (MvPolynomial.pderiv 2 (kippenhahnPoly A))) := by
   simp_rw [deriv_kippenhahnPolyEval_w]; exact (hasDerivAt_eval_u _ u v w).deriv
+
 private lemma dd_vw (A : Matrix n n ℂ) (u v w : ℝ) :
     deriv (fun r ↦ deriv (fun s ↦ kippenhahnPolyEval A u r s) w) v = MvPolynomial.eval ![u, v, w]
       (MvPolynomial.pderiv 1 (MvPolynomial.pderiv 2 (kippenhahnPoly A))) := by

@@ -68,8 +68,10 @@ variable {α β : Type*} {G H : Graph α β}
 /-- A multigraph `G` has no `3`- or `4`-cycles (permitting `2`-cycles from parallel edges). -/
 def NoCycleOfLengthThreeOrFour (G : Graph α β) : Prop :=
   ∀ ⦃u : α⦄ (p : G.Walk u u), p.IsCycle → p.length ≠ 3 ∧ p.length ≠ 4
+
 lemma noCycleOfLengthThreeOrFour_def (G : Graph α β) : G.NoCycleOfLengthThreeOrFour =
     ∀ ⦃u : α⦄ (p : G.Walk u u), p.IsCycle → p.length ≠ 3 ∧ p.length ≠ 4 := rfl
+
 @[simp, grind =] theorem noCycleOfLengthThreeOrFour_iff {G : Graph α β} :
     G.NoCycleOfLengthThreeOrFour ↔
       ∀ ⦃u : α⦄ (p : G.Walk u u), p.IsCycle → p.length ≠ 3 ∧ p.length ≠ 4 := .rfl
@@ -255,9 +257,11 @@ private lemma exists_coloring_avoid_inc [G.Loopless] [Finite V(G)] [Finite E(G)]
 linking `u` and `v` has `σ u = τ e` and `σ v = τ e`. -/
 def IsProperAdaptable (G : Graph α β) (τ : E(G) → ℕ) (σ : V(G) → ℕ) : Prop :=
   ∀ e : E(G), ∀ u v : V(G), G.IsLink e.1 u.1 v.1 → ¬ (σ u = τ e ∧ σ v = τ e)
+
 lemma isProperAdaptable_def (G : Graph α β) (τ : E(G) → ℕ) (σ : V(G) → ℕ) :
     G.IsProperAdaptable τ σ =
       ∀ e : E(G), ∀ u v : V(G), G.IsLink e.1 u.1 v.1 → ¬ (σ u = τ e ∧ σ v = τ e) := rfl
+
 @[simp, grind =] theorem isProperAdaptable_iff {G : Graph α β} {τ : E(G) → ℕ} {σ : V(G) → ℕ} :
     G.IsProperAdaptable τ σ ↔
       ∀ e : E(G), ∀ u v : V(G), G.IsLink e.1 u.1 v.1 → ¬ (σ u = τ e ∧ σ v = τ e) := .rfl
@@ -266,9 +270,11 @@ lemma isProperAdaptable_def (G : Graph α β) (τ : E(G) → ℕ) (σ : V(G) →
 def IsAdaptableListColoring (G : Graph α β) (τ : E(G) → ℕ)
     (L : V(G) → Finset ℕ) (σ : V(G) → ℕ) : Prop :=
   (∀ v : V(G), σ v ∈ L v) ∧ G.IsProperAdaptable τ σ
+
 lemma isAdaptableListColoring_def (G : Graph α β) (τ : E(G) → ℕ)
     (L : V(G) → Finset ℕ) (σ : V(G) → ℕ) :
     G.IsAdaptableListColoring τ L σ = ((∀ v : V(G), σ v ∈ L v) ∧ G.IsProperAdaptable τ σ) := rfl
+
 @[simp, grind =] theorem isAdaptableListColoring_iff {G : Graph α β} {τ : E(G) → ℕ}
     {L : V(G) → Finset ℕ} {σ : V(G) → ℕ} :
     G.IsAdaptableListColoring τ L σ ↔ (∀ v : V(G), σ v ∈ L v) ∧ G.IsProperAdaptable τ σ := .rfl
@@ -278,9 +284,11 @@ permit a proper adaptable list coloring. -/
 def IsAdaptableListColorable (G : Graph α β) (k : ℕ) : Prop :=
   ∀ (τ : E(G) → ℕ) (L : V(G) → Finset ℕ),
     (∀ v, #(L v) = k) → ∃ σ : V(G) → ℕ, G.IsAdaptableListColoring τ L σ
+
 lemma isAdaptableListColorable_def (G : Graph α β) (k : ℕ) : G.IsAdaptableListColorable k =
     ∀ (τ : E(G) → ℕ) (L : V(G) → Finset ℕ),
       (∀ v, #(L v) = k) → ∃ σ : V(G) → ℕ, G.IsAdaptableListColoring τ L σ := rfl
+
 @[simp, grind =] theorem isAdaptableListColorable_iff {G : Graph α β} {k : ℕ} :
     G.IsAdaptableListColorable k ↔ ∀ (τ : E(G) → ℕ) (L : V(G) → Finset ℕ),
       (∀ v, #(L v) = k) → ∃ σ : V(G) → ℕ, G.IsAdaptableListColoring τ L σ := .rfl
@@ -302,6 +310,7 @@ theorem IsAdaptableListColorable.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
 /-- The adaptable choosability `ch_a(G)` in `ℕ∞`. -/
 noncomputable def adaptableChoosability (G : Graph α β) : ℕ∞ :=
   ⨅ (k : ℕ) (_ : G.IsAdaptableListColorable k), (k : ℕ∞)
+
 lemma adaptableChoosability_def (G : Graph α β) :
     G.adaptableChoosability = ⨅ (k : ℕ) (_ : G.IsAdaptableListColorable k), (k : ℕ∞) := rfl
 
@@ -313,8 +322,10 @@ theorem adaptableChoosability_le_of_isAdaptableListColorable {k : ℕ}
 coloring using colors in `Finset.range k`. -/
 def IsAdaptableColorable (G : Graph α β) (k : ℕ) : Prop :=
   ∀ τ : E(G) → ℕ, ∃ σ : V(G) → ℕ, G.IsAdaptableListColoring τ (fun _ ↦ Finset.range k) σ
+
 lemma isAdaptableColorable_def (G : Graph α β) (k : ℕ) : G.IsAdaptableColorable k =
     ∀ τ : E(G) → ℕ, ∃ σ : V(G) → ℕ, G.IsAdaptableListColoring τ (fun _ ↦ Finset.range k) σ := rfl
+
 @[simp, grind =] theorem isAdaptableColorable_iff {G : Graph α β} {k : ℕ} :
     G.IsAdaptableColorable k ↔ ∀ τ : E(G) → ℕ,
       ∃ σ : V(G) → ℕ, G.IsAdaptableListColoring τ (fun _ ↦ Finset.range k) σ := .rfl
@@ -333,6 +344,7 @@ theorem IsAdaptableColorable.mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (h : G.
 /-- The adaptable chromatic number `χ_a(G)` in `ℕ∞`. -/
 noncomputable def adaptableChromaticNumber (G : Graph α β) : ℕ∞ :=
   ⨅ (k : ℕ) (_ : G.IsAdaptableColorable k), (k : ℕ∞)
+
 lemma adaptableChromaticNumber_def (G : Graph α β) :
     G.adaptableChromaticNumber = ⨅ (k : ℕ) (_ : G.IsAdaptableColorable k), (k : ℕ∞) := rfl
 
@@ -366,8 +378,10 @@ namespace Orientation
 satisfies `τ e = (σ (o.tail e), σ (o.head e))`. -/
 def IsProperConflict (o : G.Orientation) (τ : E(G) → ℕ × ℕ) (σ : V(G) → ℕ) : Prop :=
   ∀ e : E(G), τ e ≠ (σ (o.tail e), σ (o.head e))
+
 lemma isProperConflict_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ) (σ : V(G) → ℕ) :
     o.IsProperConflict τ σ = ∀ e : E(G), τ e ≠ (σ (o.tail e), σ (o.head e)) := rfl
+
 @[simp, grind =] theorem isProperConflict_iff {o : G.Orientation} {τ : E(G) → ℕ × ℕ}
     {σ : V(G) → ℕ} :
     o.IsProperConflict τ σ ↔ ∀ e : E(G), τ e ≠ (σ (o.tail e), σ (o.head e)) := .rfl
@@ -376,9 +390,11 @@ lemma isProperConflict_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ) (σ : 
 def IsConflictListColoring (o : G.Orientation) (τ : E(G) → ℕ × ℕ)
     (L : V(G) → Finset ℕ) (σ : V(G) → ℕ) : Prop :=
   (∀ v : V(G), σ v ∈ L v) ∧ o.IsProperConflict τ σ
+
 lemma isConflictListColoring_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ)
     (L : V(G) → Finset ℕ) (σ : V(G) → ℕ) :
     o.IsConflictListColoring τ L σ = ((∀ v : V(G), σ v ∈ L v) ∧ o.IsProperConflict τ σ) := rfl
+
 @[simp, grind =] theorem isConflictListColoring_iff {o : G.Orientation} {τ : E(G) → ℕ × ℕ}
     {L : V(G) → Finset ℕ} {σ : V(G) → ℕ} :
     o.IsConflictListColoring τ L σ ↔ (∀ v : V(G), σ v ∈ L v) ∧ o.IsProperConflict τ σ := .rfl
@@ -388,9 +404,11 @@ lemma isConflictListColoring_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ)
 def IsConflictListColorable (o : G.Orientation) (k : ℕ) : Prop :=
   ∀ (τ : E(G) → ℕ × ℕ) (L : V(G) → Finset ℕ),
     (∀ v, #(L v) = k) → ∃ σ : V(G) → ℕ, o.IsConflictListColoring τ L σ
+
 lemma isConflictListColorable_def (o : G.Orientation) (k : ℕ) : o.IsConflictListColorable k =
     ∀ (τ : E(G) → ℕ × ℕ) (L : V(G) → Finset ℕ),
       (∀ v, #(L v) = k) → ∃ σ : V(G) → ℕ, o.IsConflictListColoring τ L σ := rfl
+
 @[simp, grind =] theorem isConflictListColorable_iff {o : G.Orientation} {k : ℕ} :
     o.IsConflictListColorable k ↔ ∀ (τ : E(G) → ℕ × ℕ) (L : V(G) → Finset ℕ),
       (∀ v, #(L v) = k) → ∃ σ : V(G) → ℕ, o.IsConflictListColoring τ L σ := .rfl
@@ -436,8 +454,10 @@ end Orientation
 orientation `o` of `G`. -/
 def IsConflictListColorable (G : Graph α β) (k : ℕ) : Prop :=
   ∀ o : G.Orientation, o.IsConflictListColorable k
+
 lemma isConflictListColorable_def (G : Graph α β) (k : ℕ) :
     G.IsConflictListColorable k = ∀ o : G.Orientation, o.IsConflictListColorable k := rfl
+
 @[simp, grind =] theorem isConflictListColorable_iff {G : Graph α β} {k : ℕ} :
     G.IsConflictListColorable k ↔ ∀ o : G.Orientation, o.IsConflictListColorable k := .rfl
 
@@ -458,6 +478,7 @@ theorem IsConflictListColorable.isAdaptableListColorable {k : ℕ}
 /-- The conflict choosability `ch_↮(G)` in `ℕ∞`. -/
 noncomputable def conflictChoosability (G : Graph α β) : ℕ∞ :=
   ⨅ (k : ℕ) (_ : G.IsConflictListColorable k), (k : ℕ∞)
+
 lemma conflictChoosability_def (G : Graph α β) :
     G.conflictChoosability = ⨅ (k : ℕ) (_ : G.IsConflictListColorable k), (k : ℕ∞) := rfl
 
@@ -490,6 +511,7 @@ noncomputable def pairConflictDegree (o : G.Orientation) (τ : E(G) → ℕ × �
     (c : ℕ) (u v : V(G)) : ℕ :=
   ({e : E(G) | (o.tail e = u ∧ o.head e = v ∧ (τ e).1 = c) ∨
     (o.tail e = v ∧ o.head e = u ∧ (τ e).2 = c)} : Set E(G)).ncard
+
 lemma pairConflictDegree_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ) (c : ℕ) (u v : V(G)) :
     o.pairConflictDegree τ c u v =
       ({e : E(G) | (o.tail e = u ∧ o.head e = v ∧ (τ e).1 = c) ∨
@@ -498,6 +520,7 @@ lemma pairConflictDegree_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ) (c :
 /-- The conflict degree `D(τ)` of `(o, τ)`, the supremum of `o.pairConflictDegree τ c u v`. -/
 noncomputable def conflictDegree (o : G.Orientation) (τ : E(G) → ℕ × ℕ) : ℕ :=
   ⨆ (c : ℕ) (u : V(G)) (v : V(G)), o.pairConflictDegree τ c u v
+
 lemma conflictDegree_def (o : G.Orientation) (τ : E(G) → ℕ × ℕ) :
     o.conflictDegree τ = ⨆ (c : ℕ) (u : V(G)) (v : V(G)), o.pairConflictDegree τ c u v := rfl
 

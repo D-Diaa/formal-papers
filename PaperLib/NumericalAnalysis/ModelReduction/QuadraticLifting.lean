@@ -154,20 +154,25 @@ variable {K M N N₁ N₂ : Type*}
 `MvPolynomial M ℝ`. -/
 def IsPolyVectorMap (F : (M → ℝ) → (N → ℝ)) : Prop :=
   ∃ P : N → MvPolynomial M ℝ, ∀ (x : M → ℝ) (j : N), F x j = MvPolynomial.eval x (P j)
+
 /-- Definitional expansion of `PaperLib.Dynamics.IsPolyVectorMap`. -/
 theorem isPolyVectorMap_def (F : (M → ℝ) → (N → ℝ)) : IsPolyVectorMap F =
     (∃ P : N → MvPolynomial M ℝ, ∀ (x : M → ℝ) (j : N), F x j = MvPolynomial.eval x (P j)) := by rfl
+
 theorem isPolyVectorMap_iff {F : (M → ℝ) → (N → ℝ)} : IsPolyVectorMap F ↔
     ∃ P : N → MvPolynomial M ℝ, ∀ (x : M → ℝ) (j : N), F x j = MvPolynomial.eval x (P j) := by rfl
+
 /-- Predicate that `F : (M → ℝ) → (N → ℝ)` is evaluated coordinatewise by polynomials of total
 degree at most `d`. -/
 def IsPolyVectorMapOfDegreeLE (d : ℕ) (F : (M → ℝ) → (N → ℝ)) : Prop :=
   ∃ P : N → MvPolynomial M ℝ,
     (∀ j : N, (P j).totalDegree ≤ d) ∧ ∀ (x : M → ℝ) (j : N), F x j = MvPolynomial.eval x (P j)
+
 /-- Definitional expansion of `PaperLib.Dynamics.IsPolyVectorMapOfDegreeLE`. -/
 theorem isPolyVectorMapOfDegreeLE_def (d : ℕ) (F : (M → ℝ) → (N → ℝ)) :
     IsPolyVectorMapOfDegreeLE d F = (∃ P : N → MvPolynomial M ℝ, (∀ j : N, (P j).totalDegree ≤ d) ∧
       ∀ (x : M → ℝ) (j : N), F x j = MvPolynomial.eval x (P j)) := by rfl
+
 theorem isPolyVectorMapOfDegreeLE_iff {d : ℕ} {F : (M → ℝ) → (N → ℝ)} :
     IsPolyVectorMapOfDegreeLE d F ↔ ∃ P : N → MvPolynomial M ℝ, (∀ j : N, (P j).totalDegree ≤ d) ∧
       ∀ (x : M → ℝ) (j : N), F x j = MvPolynomial.eval x (P j) := by rfl
@@ -175,21 +180,26 @@ theorem isPolyVectorMapOfDegreeLE_iff {d : ℕ} {F : (M → ℝ) → (N → ℝ)
 /-- Any bounded-degree polynomial vector map is a polynomial vector map. -/
 theorem IsPolyVectorMapOfDegreeLE.isPolyVectorMap {d : ℕ} {F : (M → ℝ) → (N → ℝ)}
     (h : IsPolyVectorMapOfDegreeLE d F) : IsPolyVectorMap F := let ⟨P, _, hP⟩ := h; ⟨P, hP⟩
+
 /-- Monotonicity of `IsPolyVectorMapOfDegreeLE` in the degree bound `d`. -/
 theorem IsPolyVectorMapOfDegreeLE.mono {d₁ d₂ : ℕ} {F : (M → ℝ) → (N → ℝ)}
     (h : IsPolyVectorMapOfDegreeLE d₁ F) (hd : d₁ ≤ d₂) : IsPolyVectorMapOfDegreeLE d₂ F :=
   let ⟨P, hdeg, hP⟩ := h; ⟨P, fun j ↦ (hdeg j).trans hd, hP⟩
+
 /-- Constant vector maps have total degree `0`. -/
 theorem isPolyVectorMapOfDegreeLE_const (b : N → ℝ) :
     IsPolyVectorMapOfDegreeLE 0 (fun _ : M → ℝ ↦ b) :=
   ⟨fun j ↦ MvPolynomial.C (b j), fun j ↦ (MvPolynomial.totalDegree_C (b j)).le, fun _ _ ↦ by simp⟩
+
 /-- Coordinate reindexing `x ↦ x ∘ φ` has total degree at most `1`. -/
 theorem isPolyVectorMapOfDegreeLE_coord_comp (φ : N → M) :
     IsPolyVectorMapOfDegreeLE 1 (fun (x : M → ℝ) (j : N) ↦ x (φ j)) :=
   ⟨fun j ↦ MvPolynomial.X (φ j), fun j ↦ (MvPolynomial.totalDegree_X (φ j)).le, fun _ _ ↦ by simp⟩
+
 /-- The identity map `x ↦ x` on `M → ℝ` has total degree at most `1`. -/
 theorem isPolyVectorMapOfDegreeLE_id : IsPolyVectorMapOfDegreeLE 1 (fun x : M → ℝ ↦ x) :=
   isPolyVectorMapOfDegreeLE_coord_comp id
+
 /-- Matrix-vector multiplication `x ↦ A *ᵥ x` has total degree at most `1`. -/
 theorem isPolyVectorMapOfDegreeLE_mulVec [Fintype M] (A : Matrix N M ℝ) :
     IsPolyVectorMapOfDegreeLE 1 (fun x : M → ℝ ↦ A *ᵥ x) :=
@@ -198,6 +208,7 @@ theorem isPolyVectorMapOfDegreeLE_mulVec [Fintype M] (A : Matrix N M ℝ) :
       (by simp only [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X, zero_add, le_rfl]),
     fun _ _ ↦ by simp only [mulVec, dotProduct, map_sum, map_mul, MvPolynomial.eval_C,
       MvPolynomial.eval_X]⟩
+
 /-- Pointwise sum of two polynomial vector maps of degree at most `d` has degree at most `d`. -/
 theorem IsPolyVectorMapOfDegreeLE.add {d : ℕ} {F₁ F₂ : (M → ℝ) → (N → ℝ)}
     (h₁ : IsPolyVectorMapOfDegreeLE d F₁) (h₂ : IsPolyVectorMapOfDegreeLE d F₂) :
@@ -206,16 +217,19 @@ theorem IsPolyVectorMapOfDegreeLE.add {d : ℕ} {F₁ F₂ : (M → ℝ) → (N 
   exact ⟨fun j ↦ P₁ j + P₂ j,
     fun j ↦ (MvPolynomial.totalDegree_add _ _).trans (max_le (hdeg₁ j) (hdeg₂ j)),
     fun x j ↦ by simp only [Pi.add_apply, hP₁ x j, hP₂ x j, map_add]⟩
+
 /-- Pointwise sum of two polynomial vector maps is a polynomial vector map. -/
 theorem IsPolyVectorMap.add {F₁ F₂ : (M → ℝ) → (N → ℝ)}
     (h₁ : IsPolyVectorMap F₁) (h₂ : IsPolyVectorMap F₂) :
     IsPolyVectorMap (fun x ↦ F₁ x + F₂ x) := by
   obtain ⟨P₁, hP₁⟩ := h₁; obtain ⟨P₂, hP₂⟩ := h₂
   exact ⟨fun j ↦ P₁ j + P₂ j, fun x j ↦ by simp only [Pi.add_apply, hP₁ x j, hP₂ x j, map_add]⟩
+
 /-- Affine vector maps `x ↦ A *ᵥ x + b` have total degree at most `1`. -/
 theorem isPolyVectorMapOfDegreeLE_affine [Fintype M] (A : Matrix N M ℝ) (b : N → ℝ) :
     IsPolyVectorMapOfDegreeLE 1 (fun x : M → ℝ ↦ A *ᵥ x + b) :=
   (isPolyVectorMapOfDegreeLE_mulVec A).add ((isPolyVectorMapOfDegreeLE_const b).mono zero_le_one)
+
 /-- Scalar multiplication `x ↦ c • F x` preserves `IsPolyVectorMapOfDegreeLE d`. -/
 theorem IsPolyVectorMapOfDegreeLE.smul {d : ℕ} (c : ℝ) {F : (M → ℝ) → (N → ℝ)}
     (h : IsPolyVectorMapOfDegreeLE d F) : IsPolyVectorMapOfDegreeLE d (fun x ↦ c • F x) := by
@@ -225,15 +239,18 @@ theorem IsPolyVectorMapOfDegreeLE.smul {d : ℕ} (c : ℝ) {F : (M → ℝ) → 
   dsimp only
   rw [Pi.smul_apply, hP x j, Algebra.smul_def c (P j), MvPolynomial.algebraMap_eq, map_mul,
     MvPolynomial.eval_C, smul_eq_mul]
+
 /-- Negation `x ↦ -F x` preserves `IsPolyVectorMapOfDegreeLE d`. -/
 theorem IsPolyVectorMapOfDegreeLE.neg {d : ℕ} {F : (M → ℝ) → (N → ℝ)}
     (h : IsPolyVectorMapOfDegreeLE d F) : IsPolyVectorMapOfDegreeLE d (fun x ↦ -F x) := by
   simpa only [neg_one_smul] using h.smul (-1 : ℝ)
+
 /-- Subtraction `x ↦ F₁ x - F₂ x` preserves `IsPolyVectorMapOfDegreeLE d`. -/
 theorem IsPolyVectorMapOfDegreeLE.sub {d : ℕ} {F₁ F₂ : (M → ℝ) → (N → ℝ)}
     (h₁ : IsPolyVectorMapOfDegreeLE d F₁) (h₂ : IsPolyVectorMapOfDegreeLE d F₂) :
     IsPolyVectorMapOfDegreeLE d (fun x ↦ F₁ x - F₂ x) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Pairing two polynomial maps of degree at most `d` via `Sum.elim` has degree at most `d`. -/
 theorem IsPolyVectorMapOfDegreeLE.sum_elim {d : ℕ}
     {F₁ : (M → ℝ) → (N₁ → ℝ)} {F₂ : (M → ℝ) → (N₂ → ℝ)}
@@ -243,6 +260,7 @@ theorem IsPolyVectorMapOfDegreeLE.sum_elim {d : ℕ}
   refine ⟨Sum.elim P₁ P₂, fun j ↦ ?_, fun x j ↦ ?_⟩
   · cases j with | inl j₁ => exact hdeg₁ j₁ | inr j₂ => exact hdeg₂ j₂
   · cases j with | inl j₁ => exact hP₁ x j₁ | inr j₂ => exact hP₂ x j₂
+
 /-- Entrywise Hadamard product `x ↦ F₁ x * F₂ x` adds total degree bounds `d₁ + d₂`. -/
 theorem IsPolyVectorMapOfDegreeLE.mul {d₁ d₂ : ℕ} {F₁ F₂ : (M → ℝ) → (N → ℝ)}
     (h₁ : IsPolyVectorMapOfDegreeLE d₁ F₁) (h₂ : IsPolyVectorMapOfDegreeLE d₂ F₂) :
@@ -251,6 +269,7 @@ theorem IsPolyVectorMapOfDegreeLE.mul {d₁ d₂ : ℕ} {F₁ F₂ : (M → ℝ)
   exact ⟨fun j ↦ P₁ j * P₂ j,
     fun j ↦ (MvPolynomial.totalDegree_mul _ _).trans (add_le_add (hdeg₁ j) (hdeg₂ j)),
     fun x j ↦ by simp only [Pi.mul_apply, hP₁ x j, hP₂ x j, map_mul]⟩
+
 /-- Entrywise Hadamard product of two degree-`≤ 1` polynomial vector maps has degree at most `2`. -/
 theorem IsPolyVectorMapOfDegreeLE.mul_of_le_one {F₁ F₂ : (M → ℝ) → (N → ℝ)}
     (h₁ : IsPolyVectorMapOfDegreeLE 1 F₁) (h₂ : IsPolyVectorMapOfDegreeLE 1 F₂) :
@@ -272,6 +291,7 @@ private lemma totalDegree_bind₁_le {σ τ : Type*} (g : σ → MvPolynomial τ
           (MvPolynomial.totalDegree_pow _ _).trans (Nat.mul_le_mul_left (s i) (hg i))
     _ = (s.sum fun _ e ↦ e) * d := by rw [Finsupp.sum, Finset.sum_mul]
     _ ≤ p.totalDegree * d := Nat.mul_le_mul_right d (MvPolynomial.le_totalDegree hs)
+
 /-- Composition `x ↦ F (G x)` of polynomial vector maps multiplies total degree bounds `d₁ * d₂`. -/
 theorem IsPolyVectorMapOfDegreeLE.comp {d₁ d₂ : ℕ}
     {F : (M → ℝ) → (N → ℝ)} {G : (K → ℝ) → (M → ℝ)}
@@ -284,11 +304,13 @@ theorem IsPolyVectorMapOfDegreeLE.comp {d₁ d₂ : ℕ}
   dsimp only
   rw [hP (G x) j, show G x = fun m ↦ MvPolynomial.eval x (Q m) from funext fun m ↦ hQ x m]
   exact (MvPolynomial.eval₂Hom_bind₁ (RingHom.id ℝ) x Q (P j)).symm
+
 /-- Precomposing a degree-`≤ d` polynomial map with a degree-`≤ 1` map preserves degree `≤ d`. -/
 theorem IsPolyVectorMapOfDegreeLE.comp_of_degreeLE_one {d : ℕ}
     {F : (M → ℝ) → (N → ℝ)} {G : (K → ℝ) → (M → ℝ)}
     (hF : IsPolyVectorMapOfDegreeLE d F) (hG : IsPolyVectorMapOfDegreeLE 1 G) :
     IsPolyVectorMapOfDegreeLE d (fun x ↦ F (G x)) := by simpa only [mul_one] using hF.comp hG
+
 /-- Precomposing a degree-`≤ d` polynomial vector map with `x ↦ A *ᵥ x` preserves degree `≤ d`. -/
 theorem IsPolyVectorMapOfDegreeLE.comp_mulVec [Fintype K] {d : ℕ}
     {F : (M → ℝ) → (N → ℝ)} (hF : IsPolyVectorMapOfDegreeLE d F) (A : Matrix M K ℝ) :
@@ -308,6 +330,7 @@ def IsTrajectoryPolynomialization (f : (I → ℝ) → (I → ℝ)) (w : (I → 
     ∀ y : ℝ → I → ℝ, (∀ t, HasDerivAt y (f (y t)) t) → ∀ t,
       HasDerivAt y (fBar (Sum.elim (y t) (w (y t)))) t ∧
       HasDerivAt (w ∘ y) (fAux (Sum.elim (y t) (w (y t)))) t
+
 /-- Definitional expansion of `PaperLib.Dynamics.IsTrajectoryPolynomialization`. -/
 theorem isTrajectoryPolynomialization_def (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ) → (L → ℝ)) :
     IsTrajectoryPolynomialization f w =
@@ -316,6 +339,7 @@ theorem isTrajectoryPolynomialization_def (f : (I → ℝ) → (I → ℝ)) (w :
         ∀ y : ℝ → I → ℝ, (∀ t, HasDerivAt y (f (y t)) t) → ∀ t,
           HasDerivAt y (fBar (Sum.elim (y t) (w (y t)))) t ∧
           HasDerivAt (w ∘ y) (fAux (Sum.elim (y t) (w (y t)))) t) := by rfl
+
 theorem isTrajectoryPolynomialization_iff
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} : IsTrajectoryPolynomialization f w ↔
     ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
@@ -332,6 +356,7 @@ def IsTrajectoryQuadratization (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ
     ∀ y : ℝ → I → ℝ, (∀ t, HasDerivAt y (f (y t)) t) → ∀ t,
       HasDerivAt y (fBar (Sum.elim (y t) (w (y t)))) t ∧
       HasDerivAt (w ∘ y) (fAux (Sum.elim (y t) (w (y t)))) t
+
 /-- Definitional expansion of `PaperLib.Dynamics.IsTrajectoryQuadratization`. -/
 theorem isTrajectoryQuadratization_def (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ) → (L → ℝ)) :
     IsTrajectoryQuadratization f w =
@@ -340,6 +365,7 @@ theorem isTrajectoryQuadratization_def (f : (I → ℝ) → (I → ℝ)) (w : (I
         ∀ y : ℝ → I → ℝ, (∀ t, HasDerivAt y (f (y t)) t) → ∀ t,
           HasDerivAt y (fBar (Sum.elim (y t) (w (y t)))) t ∧
           HasDerivAt (w ∘ y) (fAux (Sum.elim (y t) (w (y t)))) t) := by rfl
+
 theorem isTrajectoryQuadratization_iff
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} : IsTrajectoryQuadratization f w ↔
     ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
@@ -347,6 +373,7 @@ theorem isTrajectoryQuadratization_iff
       ∀ y : ℝ → I → ℝ, (∀ t, HasDerivAt y (f (y t)) t) → ∀ t,
         HasDerivAt y (fBar (Sum.elim (y t) (w (y t)))) t ∧
         HasDerivAt (w ∘ y) (fAux (Sum.elim (y t) (w (y t)))) t := by rfl
+
 /-- Every trajectory quadratization is a trajectory polynomialization. -/
 theorem IsTrajectoryQuadratization.isTrajectoryPolynomialization
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} (h : IsTrajectoryQuadratization f w) :
@@ -360,12 +387,14 @@ def IsDiffPolynomialization (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ) �
   Differentiable ℝ w ∧ ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
     IsPolyVectorMap fBar ∧ IsPolyVectorMap fAux ∧
     ∀ y : I → ℝ, f y = fBar (Sum.elim y (w y)) ∧ fderiv ℝ w y (f y) = fAux (Sum.elim y (w y))
+
 /-- Definitional expansion of `PaperLib.Dynamics.IsDiffPolynomialization`. -/
 theorem isDiffPolynomialization_def (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ) → (L → ℝ)) :
     IsDiffPolynomialization f w = (Differentiable ℝ w ∧
       ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
         IsPolyVectorMap fBar ∧ IsPolyVectorMap fAux ∧ ∀ y : I → ℝ,
           f y = fBar (Sum.elim y (w y)) ∧ fderiv ℝ w y (f y) = fAux (Sum.elim y (w y))) := by rfl
+
 theorem isDiffPolynomialization_iff
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} : IsDiffPolynomialization f w ↔
     Differentiable ℝ w ∧ ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
@@ -379,23 +408,27 @@ def IsDiffQuadratization (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ) → 
   Differentiable ℝ w ∧ ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
     IsPolyVectorMapOfDegreeLE 2 fBar ∧ IsPolyVectorMapOfDegreeLE 2 fAux ∧
     ∀ y : I → ℝ, f y = fBar (Sum.elim y (w y)) ∧ fderiv ℝ w y (f y) = fAux (Sum.elim y (w y))
+
 /-- Definitional expansion of `PaperLib.Dynamics.IsDiffQuadratization`. -/
 theorem isDiffQuadratization_def (f : (I → ℝ) → (I → ℝ)) (w : (I → ℝ) → (L → ℝ)) :
     IsDiffQuadratization f w = (Differentiable ℝ w ∧
       ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
         IsPolyVectorMapOfDegreeLE 2 fBar ∧ IsPolyVectorMapOfDegreeLE 2 fAux ∧ ∀ y : I → ℝ,
           f y = fBar (Sum.elim y (w y)) ∧ fderiv ℝ w y (f y) = fAux (Sum.elim y (w y))) := by rfl
+
 theorem isDiffQuadratization_iff
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} : IsDiffQuadratization f w ↔
     Differentiable ℝ w ∧ ∃ (fBar : (I ⊕ L → ℝ) → (I → ℝ)) (fAux : (I ⊕ L → ℝ) → (L → ℝ)),
       IsPolyVectorMapOfDegreeLE 2 fBar ∧ IsPolyVectorMapOfDegreeLE 2 fAux ∧ ∀ y : I → ℝ,
         f y = fBar (Sum.elim y (w y)) ∧ fderiv ℝ w y (f y) = fAux (Sum.elim y (w y)) := by rfl
+
 /-- Every differential quadratization is a differential polynomialization. -/
 theorem IsDiffQuadratization.isDiffPolynomialization
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} (h : IsDiffQuadratization f w) :
     IsDiffPolynomialization f w :=
   let ⟨hw, fBar, fAux, hfBar, hfAux, hEq⟩ := h
   ⟨hw, fBar, fAux, hfBar.isPolyVectorMap, hfAux.isPolyVectorMap, hEq⟩
+
 /-- Constructor for `IsDiffPolynomialization` from explicit pointwise `HasFDerivAt` witnesses. -/
 theorem IsDiffPolynomialization.of_hasFDerivAt
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} {dw : (I → ℝ) → (I → ℝ) →L[ℝ] (L → ℝ)}
@@ -405,6 +438,7 @@ theorem IsDiffPolynomialization.of_hasFDerivAt
     (hdw : ∀ y, dw y (f y) = fAux (Sum.elim y (w y))) : IsDiffPolynomialization f w :=
   ⟨fun y ↦ (hw y).differentiableAt, fBar, fAux, hfBar, hfAux, fun y ↦
     ⟨hf y, by rw [(hw y).fderiv, hdw y]⟩⟩
+
 /-- Constructor for `IsDiffQuadratization` from explicit pointwise `HasFDerivAt` witnesses. -/
 theorem IsDiffQuadratization.of_hasFDerivAt
     {f : (I → ℝ) → (I → ℝ)} {w : (I → ℝ) → (L → ℝ)} {dw : (I → ℝ) → (I → ℝ) →L[ℝ] (L → ℝ)}
@@ -427,6 +461,7 @@ theorem IsDiffPolynomialization.isTrajectoryPolynomialization (h : IsDiffPolynom
   obtain ⟨hw, fBar, fAux, hfBar, hfAux, hEq⟩ := h
   exact ⟨fBar, fAux, hfBar, hfAux, fun y hy t ↦
     ⟨(hEq (y t)).1 ▸ hy t, (hEq (y t)).2 ▸ (hw (y t)).hasFDerivAt.comp_hasDerivAt t (hy t)⟩⟩
+
 /-- Every differential quadratization is a trajectory quadratization via the chain rule. -/
 theorem IsDiffQuadratization.isTrajectoryQuadratization (h : IsDiffQuadratization f w) :
     IsTrajectoryQuadratization f w := by
@@ -447,6 +482,7 @@ private lemma eq_and_fderiv_eq_of_trajectory
   have hf_eq := (hγ 0).unique h1
   have hdw_eq := ((hw (γ 0)).hasFDerivAt.comp_hasDerivAt 0 (hγ 0)).unique h2
   rw [hγ0] at hf_eq hdw_eq; exact ⟨hf_eq, hdw_eq⟩
+
 /-- Converse: when trajectories exist through every initial state, any differentiable trajectory
 polynomialization is a differential polynomialization. -/
 theorem IsTrajectoryPolynomialization.isDiffPolynomialization
@@ -455,6 +491,7 @@ theorem IsTrajectoryPolynomialization.isDiffPolynomialization
     IsDiffPolynomialization f w :=
   let ⟨fBar, fAux, hfBar, hfAux, hEq⟩ := htraj
   ⟨hw, fBar, fAux, hfBar, hfAux, eq_and_fderiv_eq_of_trajectory hw hsol hEq⟩
+
 /-- Converse: when trajectories exist through every initial state, any differentiable trajectory
 quadratization is a differential quadratization. -/
 theorem IsTrajectoryQuadratization.isDiffQuadratization
@@ -483,9 +520,11 @@ private lemma finsupp_sum_le_two_cases {σ : Type*} {s : σ →₀ ℕ} (hs : (s
     refine .inr (.inr ⟨a, b, (hinj ?_).symm⟩)
     rw [map_add, Finsupp.toMultiset_single, Finsupp.toMultiset_single, one_nsmul, one_nsmul, hab]
     exact Multiset.singleton_add a {b}
+
 private lemma eval_monomial_single_one {σ : Type*} (z : σ → ℝ) (a : σ) (c : ℝ) :
     MvPolynomial.eval z (MvPolynomial.monomial (Finsupp.single a 1) c) = c * z a := by
   rw [← MvPolynomial.C_mul_X_eq_monomial, map_mul, MvPolynomial.eval_C, MvPolynomial.eval_X]
+
 private lemma eval_monomial_single_add_single {σ : Type*} (z : σ → ℝ) (a b : σ) (c : ℝ) :
     MvPolynomial.eval z (MvPolynomial.monomial (Finsupp.single a 1 + Finsupp.single b 1) c) =
       c * z a * z b := by
@@ -541,6 +580,7 @@ private lemma exists_affine_ray_extractor {M N : Type*} [Fintype M]
     ← Finset.sum_attach P.support]
   rw [Finset.sum_congr rfl fun s _ ↦ hb s.1 s.2 x, Finset.sum_add_distrib]
   congr 1; simp_rw [Finset.sum_mul]; exact Finset.sum_comm
+
 /-- **Degree-two factorization of velocity-linear polynomials**: if `P : MvPolynomial (M ⊕ N) ℝ`
 has total degree at most `2` and `ψ(x) * v n₀ = P(x, v)` for all `x, v`, then `ψ` is affine-linear.
 -/
@@ -555,6 +595,7 @@ theorem exists_affine_of_mul_coord_eq_eval_degreeLE_two {M N : Type*} [Fintype M
   have h1 := hP x d₀; simp only [d₀, ↓reduceIte, mul_one] at h1
   have h2 := hP x (-d₀); simp only [d₀, Pi.neg_apply, ↓reduceIte, mul_neg, mul_one] at h2
   exact hc x (ψ x) d₀ ⟨by simp [d₀], fun n hn ↦ by simp [d₀, hn]⟩ h1 h2
+
 /-- **Position-only second-order lifting directional-derivative structure**: if
 `fderiv ℝ τ q p ℓ = P ℓ ((q, τ q), p)` with `(P ℓ).totalDegree ≤ 2`, then
 `fderiv ℝ τ q (Pi.single i 1) ℓ` is an affine-linear combination of `(q, τ q)`. -/
@@ -576,6 +617,7 @@ theorem exists_affine_fderiv_of_eval_degreeLE_two {I L : Type*} [Fintype I] [Dec
   have haff := hc (Sum.elim q (τ q)) (fderiv ℝ τ q d₀ ℓ) d₀
     ⟨by simp [d₀], fun j hj ↦ Pi.single_eq_of_ne hj 1⟩ (hP q d₀ ℓ) haNeg
   rw [haff, Fintype.sum_sum_type, add_assoc]; rfl
+
 /-- **Second-order ODE position-only differential quadratization corollary**: if `w(q, p) = τ(q)`
 (`Differentiable ℝ τ`) differentially quadratizes `q̇ = p, ṗ = F(q)`, then every
 `fderiv ℝ τ q (Pi.single i 1) ℓ` is affine-linear in `(q, τ q)`. -/

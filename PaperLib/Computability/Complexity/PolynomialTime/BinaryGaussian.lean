@@ -597,8 +597,10 @@ theorem binaryGaussJordanConsistent_eq_true_iff (rows cols : ℕ)
 
 private abbrev CU {α αΓ : Type} (ea : α → List αΓ) (f : α → ℕ) :=
   ComputableInPolyTime ea unaryUnit f
+
 private abbrev CB {α αΓ : Type} (ea : α → List αΓ) (f : α → Bool) :=
   ComputableInPolyTime ea encodeBool f
+
 private abbrev CL {α αΓ : Type} (ea : α → List αΓ) (f : α → List Bool) :=
   ComputableInPolyTime ea (id : List Bool → List Bool) f
 
@@ -606,31 +608,44 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pfstU [Finite αΓ] :
     ComputableInPolyTime (encodeProdList ea unaryUnit) ea Prod.fst :=
   computableInPolyTime_fst ea unaryUnit
+
 private lemma psndU [Finite αΓ] : CU (encodeProdList ea unaryUnit) Prod.snd :=
   computableInPolyTime_snd ea unaryUnit
+
 private lemma psucc {f : α → ℕ} (hf : CU ea f) : CU ea (fun x ↦ f x + 1) :=
   (hf.comp computableInPolyTime_succ_unary).of_eq fun _ ↦ rfl
+
 private lemma padd {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) : CU ea (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) : CU ea (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) : CU ea (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) : CU ea (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) : CU ea (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma plt {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) :
     CB ea (fun x ↦ decide (f x < g x)) := (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : CU ea f) (hg : CU ea g) :
     CB ea (fun x ↦ decide (f x = g x)) := (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : CL ea f) (hg : CU ea g) :
     CB ea (fun x ↦ (f x).getD (g x) false) := (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pxor {f g : α → Bool} (hf : CB ea f) (hg : CB ea g) :
     CB ea (fun x ↦ xor (f x) (g x)) :=
   (hf.beq_bool hg).not.of_eq fun x ↦ by cases f x <;> cases g x <;> rfl

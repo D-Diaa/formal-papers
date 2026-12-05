@@ -14,12 +14,23 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# Short-Range Local Energy Shift Invariance (`Step C1`)
+# Local Energy Shift Map and Pushforward Density
 
-Proves `O(1 / √(log N))` local energy shift invariance of the conditional GOE block Gibbs
-expectation `𝔼_{σ_y}[blockResProd(E)]` when `|E_sh - E₀| ≤ C₁ / N`, using the `C¹` log-cutoff
-pushforward `Φ(t) = t + (E_sh - E₀) * logCutoff E₀ d₁ d₂ t` with `d₁ = N^{-5/6}`, `d₂ = N^{-4/5}`,
-the `L²`-Pinsker inequality, integration by parts via `BlockIBP`, and elementary log-growth bounds.
+Constructs the `C¹` log-cutoff local shift diffeomorphism
+`localShiftMap E₀ d₁ d₂ δ₁ t = t + δ₁ * logCutoff E₀ d₁ d₂ t` and develops its analytical
+properties for conditional GOE block Gibbs measures `goeCondBlockMeasure`:
+
+1. Continuity of `logCutoffDeriv` and the clamped `log`-Lipschitz bound
+   `abs_logCutoff_sub_le_clamped`.
+2. Derivative bounds, strict monotonicity, surjectivity, and the continuous global inverse
+   `localShiftInv`.
+3. Deterministic shift comparison bounds `abs_imResBlk_localShiftMap_sub_le` and
+   `abs_blockResProd_localShiftMap_sub_le` on `rigidBlockBox`.
+4. The pushforward Radon--Nikodym density `localShiftDensity` with respect to
+   `goeCondBlockMeasure`, uniform `log`-density bounds (`abs_log_localShiftDensity_le`),
+   change-of-variables (`integral_mul_localShiftDensity_eq`), normalization
+   (`integral_localShiftDensity_eq_one`), and the KL-divergence pull-back identity
+   `kl_localShiftDensity_eq`.
 -/
 
 public section

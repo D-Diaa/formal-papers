@@ -47,21 +47,27 @@ section OrderKernelDef
 and integrates to $1$. -/
 def IsMvKernel (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   Measurable K ∧ Integrable K volume ∧ ∫ ν, K ν = 1
+
 /-- Definitional equality for `ProbabilityTheory.IsMvKernel`. -/
 theorem isMvKernel_def (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsMvKernel K = (Measurable K ∧ Integrable K volume ∧ ∫ ν, K ν = 1) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsMvKernel`. -/
 @[simp, grind =] theorem isMvKernel_iff {K : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsMvKernel K ↔ Measurable K ∧ Integrable K volume ∧ ∫ ν, K ν = 1 := by rfl
+
 /-- Every multivariate smoothing kernel is Borel measurable. -/
 theorem IsMvKernel.measurable {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMvKernel K) :
     Measurable K := hK.1
+
 /-- Every multivariate smoothing kernel is Lebesgue integrable. -/
 theorem IsMvKernel.integrable {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMvKernel K) :
     Integrable K volume := hK.2.1
+
 /-- Every multivariate smoothing kernel has total Lebesgue integral $1$. -/
 theorem IsMvKernel.integral_eq_one {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMvKernel K) :
     ∫ ν, K ν = 1 := hK.2.2
+
 /-- Reflecting a multivariate smoothing kernel across the origin preserves `IsMvKernel`. -/
 theorem IsMvKernel.comp_neg {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMvKernel K) :
     IsMvKernel (fun ν ↦ K (-ν)) :=
@@ -74,11 +80,13 @@ def IsOrderKernel (ℓ : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   IsMvKernel K ∧ ∀ α : MultiIndex d, 1 ≤ α.degree → α.degree + 1 ≤ ℓ →
     Integrable (fun ν ↦ K ν * MultiIndex.monomial ν.ofLp α) volume ∧
       ∫ ν, K ν * MultiIndex.monomial ν.ofLp α = 0
+
 /-- Definitional equality for `ProbabilityTheory.IsOrderKernel`. -/
 theorem isOrderKernel_def (ℓ : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsOrderKernel ℓ K = (IsMvKernel K ∧ ∀ α : MultiIndex d, 1 ≤ α.degree → α.degree + 1 ≤ ℓ →
       Integrable (fun ν ↦ K ν * MultiIndex.monomial ν.ofLp α) volume ∧
         ∫ ν, K ν * MultiIndex.monomial ν.ofLp α = 0) := by rfl
+
 /-- Characterization of `ProbabilityTheory.IsOrderKernel`. -/
 @[simp, grind =] theorem isOrderKernel_iff {ℓ : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsOrderKernel ℓ K ↔ (Measurable K ∧ Integrable K volume ∧ ∫ ν, K ν = 1) ∧
@@ -86,20 +94,25 @@ theorem isOrderKernel_def (ℓ : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
         Integrable (fun ν ↦ K ν * MultiIndex.monomial ν.ofLp α) volume ∧
           ∫ ν, K ν * MultiIndex.monomial ν.ofLp α = 0 := by
   rw [isOrderKernel_def, isMvKernel_def]
+
 /-- At order $\ell = 1$, `IsOrderKernel 1 K` is equivalent to `IsMvKernel K`. -/
 theorem isOrderKernel_one_iff {K : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsOrderKernel 1 K ↔ IsMvKernel K := ⟨And.left, fun hK ↦ ⟨hK, fun _ _ hle ↦ by omega⟩⟩
+
 /-- Extracting `IsMvKernel` from `IsOrderKernel`. -/
 theorem IsOrderKernel.isMvKernel {ℓ : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsOrderKernel ℓ K) : IsMvKernel K := hK.1
+
 /-- Extracting integrability of monomial moments of degree $1 \le |\alpha| \le \ell - 1$. -/
 theorem IsOrderKernel.integrable_mul_monomial {ℓ : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsOrderKernel ℓ K) {α : MultiIndex d} (h1 : 1 ≤ α.degree) (hle : α.degree + 1 ≤ ℓ) :
     Integrable (fun ν ↦ K ν * MultiIndex.monomial ν.ofLp α) volume := (hK.2 α h1 hle).1
+
 /-- Extracting vanishing of monomial moments of degree $1 \le |\alpha| \le \ell - 1$. -/
 theorem IsOrderKernel.integral_mul_monomial_eq_zero {ℓ : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsOrderKernel ℓ K) {α : MultiIndex d} (h1 : 1 ≤ α.degree) (hle : α.degree + 1 ≤ ℓ) :
     ∫ ν, K ν * MultiIndex.monomial ν.ofLp α = 0 := (hK.2 α h1 hle).2
+
 /-- Monotonicity of `IsOrderKernel` in the kernel order $\ell$. -/
 theorem IsOrderKernel.mono {ℓ₁ ℓ₂ : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hℓ : ℓ₁ ≤ ℓ₂) (hK : IsOrderKernel ℓ₂ K) : IsOrderKernel ℓ₁ K :=
@@ -127,6 +140,7 @@ theorem IsOrderKernel.integrable_mul_taylorBasis_apply {p ℓ : ℕ}
   · subst hm; simpa only [MultiIndex.taylorBasis_apply_zero, mul_one] using hK.1.integrable
   · exact mul_taylorBasis_eq_div K m ▸ (hK.integrable_mul_monomial (nonzero_degree_of_ne_zero hm)
       ((Nat.add_le_add_right (MultiIndex.equivLexDegreeLe d p m).2 1).trans hpℓ)).div_const _
+
 /-- Coordinatewise moment integral of `K ν * MultiIndex.taylorBasis p ν m` for
 $\ell \ge p + 1$. -/
 theorem IsOrderKernel.integral_mul_taylorBasis_apply {p ℓ : ℕ}
@@ -154,6 +168,7 @@ theorem IsOrderKernel.integrable_smul_taylorBasis {p ℓ : ℕ}
     Integrable (fun ν ↦ K ν • MultiIndex.taylorBasis p ν) volume :=
   (funext (smul_taylorBasis_eq_sum K)) ▸ integrable_finsetSum _ fun m _ ↦
     (hK.integrable_mul_taylorBasis_apply hpℓ m).smul_const _
+
 /-- For a kernel $K$ of order $\ell \ge p + 1$, $\int K(\nu) Q_p(\nu)\,d\nu = e_0$. -/
 theorem IsOrderKernel.integral_taylorBasis {p ℓ : ℕ}
     {K : EuclideanSpace ℝ (Fin d) → ℝ} (hpℓ : p + 1 ≤ ℓ) (hK : IsOrderKernel ℓ K) :
@@ -164,6 +179,7 @@ theorem IsOrderKernel.integral_taylorBasis {p ℓ : ℕ}
   simp_rw [integral_smul_const, hK.integral_mul_taylorBasis_apply hpℓ]
   rw [Finset.sum_eq_single ⟨0, Nat.choose_pos (Nat.le_add_left p d)⟩
     (fun _ _ hm ↦ by simp [hm]) (by simp)]; simp
+
 /-- Any origin-symmetric (`K (-ν) = K ν`) multivariate kernel with integrable degree-$1$ monomial
 moments is a kernel of order $2$. -/
 theorem isOrderKernel_two_of_even {K : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -187,26 +203,33 @@ section KernelMomentsAndRescaling
 /-- The $L^t$-type integral $R_t(K) := \int_{\mathbb{R}^d} |K(\nu)|^t\, d\nu$. -/
 noncomputable def kernelAbsPowIntegral (t : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ ν, |K ν| ^ t
+
 /-- Definitional equality for `ProbabilityTheory.kernelAbsPowIntegral`. -/
 theorem kernelAbsPowIntegral_def (t : ℝ) :
     kernelAbsPowIntegral (d := d) t = fun K ↦ ∫ ν, |K ν| ^ t := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelAbsPowIntegral`. -/
 @[simp, grind =] theorem kernelAbsPowIntegral_apply (t : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     kernelAbsPowIntegral t K = ∫ ν, |K ν| ^ t := by rfl
+
 /-- `ProbabilityTheory.kernelAbsPowIntegral` is everywhere nonnegative. -/
 theorem kernelAbsPowIntegral_nonneg (t : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     0 ≤ kernelAbsPowIntegral t K := integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) t
 
 /-- The squared $L^2$ norm $R_2(K) := \int_{\mathbb{R}^d} K(\nu)^2\, d\nu$ of a kernel $K$. -/
 noncomputable def kernelSqNorm (K : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := ∫ ν, K ν ^ 2
+
 /-- Definitional equality for `ProbabilityTheory.kernelSqNorm`. -/
 theorem kernelSqNorm_def : kernelSqNorm (d := d) = fun K ↦ ∫ ν, K ν ^ 2 := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelSqNorm`. -/
 @[simp, grind =] theorem kernelSqNorm_apply (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     kernelSqNorm K = ∫ ν, K ν ^ 2 := by rfl
+
 /-- `ProbabilityTheory.kernelSqNorm` is everywhere nonnegative. -/
 theorem kernelSqNorm_nonneg (K : EuclideanSpace ℝ (Fin d) → ℝ) : 0 ≤ kernelSqNorm K :=
   integral_nonneg fun ν ↦ sq_nonneg (K ν)
+
 /-- At $t = 2$, `ProbabilityTheory.kernelAbsPowIntegral 2 K` equals `kernelSqNorm K`. -/
 theorem kernelAbsPowIntegral_two_eq_kernelSqNorm (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     kernelAbsPowIntegral 2 K = kernelSqNorm K := by simp
@@ -214,18 +237,22 @@ theorem kernelAbsPowIntegral_two_eq_kernelSqNorm (K : EuclideanSpace ℝ (Fin d)
 /-- The kernel Taylor moment vector $u(K) := \int_{\mathbb{R}^d} K(\nu) Q_p(\nu)\, d\nu$. -/
 noncomputable def kernelMomentVec (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     EuclideanSpace ℝ (Fin (Nat.choose (d + p) p)) := ∫ ν, K ν • MultiIndex.taylorBasis p ν
+
 /-- Definitional equality for `ProbabilityTheory.kernelMomentVec`. -/
 theorem kernelMomentVec_def (p : ℕ) : kernelMomentVec (d := d) p =
     fun K ↦ ∫ ν, K ν • MultiIndex.taylorBasis p ν := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelMomentVec`. -/
 @[simp, grind =] theorem kernelMomentVec_apply (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     kernelMomentVec p K = ∫ ν, K ν • MultiIndex.taylorBasis p ν := by rfl
+
 /-- Coordinatewise integral identity for `ProbabilityTheory.kernelMomentVec`. -/
 theorem kernelMomentVec_apply_coord (p : ℕ) {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : Integrable (fun ν ↦ K ν • MultiIndex.taylorBasis p ν) volume)
     (m : Fin (Nat.choose (d + p) p)) :
     kernelMomentVec p K m = ∫ ν, K ν * MultiIndex.taylorBasis p ν m := by
   simpa [kernelMomentVec_apply] using ((PiLp.proj (𝕜 := ℝ) 2 _ m).integral_comp_comm hK).symm
+
 /-- For a kernel $K$ of order $\ell \ge p + 1$, `kernelMomentVec p K` equals $e_0$. -/
 theorem IsOrderKernel.kernelMomentVec_eq_single_zero {p ℓ : ℕ}
     {K : EuclideanSpace ℝ (Fin d) → ℝ} (hpℓ : p + 1 ≤ ℓ) (hK : IsOrderKernel ℓ K) :
@@ -236,14 +263,17 @@ theorem IsOrderKernel.kernelMomentVec_eq_single_zero {p ℓ : ℕ}
 noncomputable def orderKernelGramMatrix (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     Matrix (Fin (Nat.choose (d + p) p)) (Fin (Nat.choose (d + p) p)) ℝ :=
   Matrix.of fun i j ↦ ∫ ν, K ν ^ t * MultiIndex.taylorBasis p ν i * MultiIndex.taylorBasis p ν j
+
 /-- Definitional equality for `ProbabilityTheory.orderKernelGramMatrix`. -/
 theorem orderKernelGramMatrix_def (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     orderKernelGramMatrix p t K = Matrix.of fun i j ↦
       ∫ ν, K ν ^ t * MultiIndex.taylorBasis p ν i * MultiIndex.taylorBasis p ν j := by rfl
+
 /-- Entrywise evaluation formula for `ProbabilityTheory.orderKernelGramMatrix`. -/
 @[grind =] theorem orderKernelGramMatrix_apply (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     (i j : Fin (Nat.choose (d + p) p)) : orderKernelGramMatrix p t K i j =
       ∫ ν, K ν ^ t * MultiIndex.taylorBasis p ν i * MultiIndex.taylorBasis p ν j := by rfl
+
 /-- Symmetry of `ProbabilityTheory.orderKernelGramMatrix`. -/
 theorem orderKernelGramMatrix_symm (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     (orderKernelGramMatrix p t K).IsSymm := by
@@ -275,6 +305,7 @@ theorem orderKernelGramMatrix_posSemidef (p t : ℕ) {K : EuclideanSpace ℝ (Fi
   refine integral_nonneg fun ν ↦ ?_
   rw [sum_mul_basis_sq (K ν ^ t) x (fun i ↦ MultiIndex.taylorBasis p ν i)]
   exact mul_nonneg (hKt ν) (sq_nonneg _)
+
 /-- Positive semidefiniteness of `orderKernelGramMatrix p t K` for nonnegative kernels
 $K \ge 0$. -/
 theorem orderKernelGramMatrix_posSemidef_of_nonneg (p t : ℕ) {K : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -282,6 +313,7 @@ theorem orderKernelGramMatrix_posSemidef_of_nonneg (p t : ℕ) {K : EuclideanSpa
       MultiIndex.taylorBasis p ν i * MultiIndex.taylorBasis p ν j) volume)
     (hK : ∀ ν, 0 ≤ K ν) : (orderKernelGramMatrix p t K).PosSemidef :=
   orderKernelGramMatrix_posSemidef p t hInt fun ν ↦ pow_nonneg (hK ν) t
+
 /-- Positive semidefiniteness of `orderKernelGramMatrix p t K` for even exponents $t$. -/
 theorem orderKernelGramMatrix_posSemidef_of_even {p t : ℕ} (ht : Even t)
     {K : EuclideanSpace ℝ (Fin d) → ℝ} (hInt : ∀ i j : Fin (Nat.choose (d + p) p), Integrable
@@ -292,9 +324,11 @@ theorem orderKernelGramMatrix_posSemidef_of_even {p t : ℕ} (ht : Even t)
 /-- The $\ell_q$ radial moment $\int_{\mathbb{R}^d} K(\nu) \|\nu\|_q^\beta\, d\nu$. -/
 noncomputable def kernelLpMoment (β : ℝ) (q : ℝ≥0∞) (K : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ ν, K ν * Convex.lpNorm q ν ^ β
+
 /-- Definitional equality for `ProbabilityTheory.kernelLpMoment`. -/
 theorem kernelLpMoment_def (β : ℝ) (q : ℝ≥0∞) :
     kernelLpMoment (d := d) β q = fun K ↦ ∫ ν, K ν * Convex.lpNorm q ν ^ β := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelLpMoment`. -/
 @[simp, grind =] theorem kernelLpMoment_apply (β : ℝ) (q : ℝ≥0∞)
     (K : EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -303,9 +337,11 @@ theorem kernelLpMoment_def (β : ℝ) (q : ℝ≥0∞) :
 /-- The coordinatewise power moment $\int K(\nu) \sum_r |\nu_r|^\beta\, d\nu$. -/
 noncomputable def kernelCoordPowMoment (β : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ ν, K ν * ∑ r : Fin d, |ν r| ^ β
+
 /-- Definitional equality for `ProbabilityTheory.kernelCoordPowMoment`. -/
 theorem kernelCoordPowMoment_def (β : ℝ) :
     kernelCoordPowMoment (d := d) β = fun K ↦ ∫ ν, K ν * ∑ r : Fin d, |ν r| ^ β := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelCoordPowMoment`. -/
 @[simp, grind =] theorem kernelCoordPowMoment_apply (β : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     kernelCoordPowMoment β K = ∫ ν, K ν * ∑ r : Fin d, |ν r| ^ β := by rfl
@@ -315,16 +351,19 @@ with $k = \lceil \beta \rceil - 1$. -/
 noncomputable def kernelAbsLpMoment (β : ℝ) (q : ℝ≥0∞) (K : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ ν, |K ν| * Convex.lpNorm 1 ν ^ Real.holderOrder β *
     Convex.lpNorm q ν ^ (β - (Real.holderOrder β : ℝ))
+
 /-- Definitional equality for `ProbabilityTheory.kernelAbsLpMoment`. -/
 theorem kernelAbsLpMoment_def (β : ℝ) (q : ℝ≥0∞) : kernelAbsLpMoment (d := d) β q =
     fun K ↦ ∫ ν, |K ν| * Convex.lpNorm 1 ν ^ Real.holderOrder β *
       Convex.lpNorm q ν ^ (β - (Real.holderOrder β : ℝ)) := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelAbsLpMoment`. -/
 @[simp, grind =] theorem kernelAbsLpMoment_apply (β : ℝ) (q : ℝ≥0∞)
     (K : EuclideanSpace ℝ (Fin d) → ℝ) : kernelAbsLpMoment β q K =
       ∫ ν, |K ν| * (∑ r : Fin d, |ν.ofLp r|) ^ Real.holderOrder β *
         Convex.lpNorm q ν ^ (β - (Real.holderOrder β : ℝ)) := by
   simp only [kernelAbsLpMoment_def, Convex.lpNorm_one_eq]
+
 /-- `ProbabilityTheory.kernelAbsLpMoment` is everywhere nonnegative. -/
 theorem kernelAbsLpMoment_nonneg (β : ℝ) (q : ℝ≥0∞) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     0 ≤ kernelAbsLpMoment β q K := integral_nonneg fun ν ↦ mul_nonneg (mul_nonneg (abs_nonneg _)
@@ -333,13 +372,16 @@ theorem kernelAbsLpMoment_nonneg (β : ℝ) (q : ℝ≥0∞) (K : EuclideanSpace
 /-- The absolute radial $\ell_q$-norm moment $\int |K(\nu)| \|\nu\|_q^\beta\, d\nu$. -/
 noncomputable def kernelRadialNormMoment (β : ℝ) (q : ℝ≥0∞)
     (K : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := ∫ ν, |K ν| * Convex.lpNorm q ν ^ β
+
 /-- Definitional equality for `ProbabilityTheory.kernelRadialNormMoment`. -/
 theorem kernelRadialNormMoment_def (β : ℝ) (q : ℝ≥0∞) :
     kernelRadialNormMoment (d := d) β q = fun K ↦ ∫ ν, |K ν| * Convex.lpNorm q ν ^ β := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.kernelRadialNormMoment`. -/
 @[simp, grind =] theorem kernelRadialNormMoment_apply (β : ℝ) (q : ℝ≥0∞)
     (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     kernelRadialNormMoment β q K = ∫ ν, |K ν| * Convex.lpNorm q ν ^ β := by rfl
+
 /-- `ProbabilityTheory.kernelRadialNormMoment` is everywhere nonnegative. -/
 theorem kernelRadialNormMoment_nonneg (β : ℝ) (q : ℝ≥0∞) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     0 ≤ kernelRadialNormMoment β q K := integral_nonneg fun ν ↦
@@ -348,17 +390,21 @@ theorem kernelRadialNormMoment_nonneg (β : ℝ) (q : ℝ≥0∞) (K : Euclidean
 /-- Bandwidth-rescaled multivariate kernel $K_h(u) := h^{-d} K(h^{-1} u)$. -/
 noncomputable def scaledMvKernel (h : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ := h ^ (-(d : ℤ)) * K (h⁻¹ • u)
+
 /-- Definitional equality for `ProbabilityTheory.scaledMvKernel`. -/
 theorem scaledMvKernel_def (h : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ) :
     scaledMvKernel h K = fun u ↦ h ^ (-(d : ℤ)) * K (h⁻¹ • u) := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.scaledMvKernel`. -/
 @[simp, grind =] theorem scaledMvKernel_apply (h : ℝ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : scaledMvKernel h K u = (h ^ d)⁻¹ * K (h⁻¹ • u) := by
   simp [scaledMvKernel_def]
+
 /-- Borel measurability of `scaledMvKernel h K` for measurable $K$. -/
 theorem measurable_scaledMvKernel {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : Measurable K)
     (h : ℝ) : Measurable (scaledMvKernel h K) :=
   measurable_const.mul (hK.comp (measurable_id.const_smul h⁻¹))
+
 /-- Lebesgue integrability of `scaledMvKernel h K` for integrable $K$ and $h \ne 0$. -/
 theorem integrable_scaledMvKernel {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : Integrable K volume)
     {h : ℝ} (hh : h ≠ 0) : Integrable (scaledMvKernel h K) volume :=
@@ -375,6 +421,7 @@ theorem integral_scaledMvKernel (K : EuclideanSpace ℝ (Fin d) → ℝ) {h : �
   rw [Measure.integral_comp_smul_of_nonneg volume K h⁻¹ (hR := inv_nonneg.mpr hh.le),
     finrank_euclideanSpace_fin, smul_eq_mul, ← mul_assoc,
     zpow_neg_natCast_mul_pow_eq_one d hh.ne', one_mul]
+
 /-- Change-of-variables identity for `scaledMvKernel` against a vector-valued function $g$. -/
 theorem integral_scaledMvKernel_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (K : EuclideanSpace ℝ (Fin d) → ℝ) (g : EuclideanSpace ℝ (Fin d) → F)
@@ -385,15 +432,18 @@ theorem integral_scaledMvKernel_smul {F : Type*} [NormedAddCommGroup F] [NormedS
     Measure.integral_comp_smul_of_nonneg volume (fun ν ↦ K ν • g (h • ν)) h⁻¹
       (hR := inv_nonneg.mpr hh.le),
     finrank_euclideanSpace_fin, smul_smul, zpow_neg_natCast_mul_pow_eq_one d hh.ne', one_smul]
+
 /-- Change-of-variables identity for `scaledMvKernel` against a real-valued function $g$. -/
 theorem integral_scaledMvKernel_mul (K g : EuclideanSpace ℝ (Fin d) → ℝ) {h : ℝ} (hh : 0 < h) :
     ∫ u, scaledMvKernel h K u * g u = ∫ ν, K ν * g (h • ν) := by
   simpa only [smul_eq_mul] using integral_scaledMvKernel_smul K g hh
+
 /-- Bandwidth rescaling with $h > 0$ preserves `IsMvKernel`. -/
 theorem IsMvKernel.scaledMvKernel {K : EuclideanSpace ℝ (Fin d) → ℝ} (hK : IsMvKernel K)
     {h : ℝ} (hh : 0 < h) : IsMvKernel (ProbabilityTheory.scaledMvKernel h K) :=
   ⟨measurable_scaledMvKernel hK.measurable h, integrable_scaledMvKernel hK.integrable hh.ne',
     (integral_scaledMvKernel K hh).trans hK.integral_eq_one⟩
+
 /-- Bandwidth rescaling with $h > 0$ preserves `IsOrderKernel ℓ`. -/
 theorem IsOrderKernel.scaledMvKernel {ℓ : ℕ} {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : IsOrderKernel ℓ K) {h : ℝ} (hh : 0 < h) :
@@ -410,6 +460,7 @@ theorem IsOrderKernel.scaledMvKernel {ℓ : ℕ} {K : EuclideanSpace ℝ (Fin d)
         (K ν * MultiIndex.monomial ν.ofLp α) from funext fun ν ↦ by
         rw [WithLp.ofLp_smul, MultiIndex.monomial_smul]; ring,
       integral_const_mul, hK.integral_mul_monomial_eq_zero h1 hle, mul_zero]
+
 /-- Rescaling identity for the squared $L^2$ norm: $R_2(K_h) = h^{-d} R_2(K)$ for $h > 0$. -/
 theorem kernelSqNorm_scaledMvKernel (K : EuclideanSpace ℝ (Fin d) → ℝ) {h : ℝ} (hh : 0 < h) :
     kernelSqNorm (scaledMvKernel h K) = h ^ (-(d : ℤ)) * kernelSqNorm K := by
@@ -423,9 +474,11 @@ theorem kernelSqNorm_scaledMvKernel (K : EuclideanSpace ℝ (Fin d) → ℝ) {h 
 /-- Bandwidth-rescaled Taylor basis vector $Q_h(u) := Q_p(h^{-1} u)$. -/
 noncomputable def scaledTaylorBasis (p : ℕ) (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin (Nat.choose (d + p) p)) := MultiIndex.taylorBasis p (h⁻¹ • u)
+
 /-- Definitional equality for `ProbabilityTheory.scaledTaylorBasis`. -/
 theorem scaledTaylorBasis_def (p : ℕ) (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     scaledTaylorBasis p h u = MultiIndex.taylorBasis p (h⁻¹ • u) := by rfl
+
 /-- Coordinate evaluation formula for `ProbabilityTheory.scaledTaylorBasis`. -/
 @[grind =] theorem scaledTaylorBasis_apply (p : ℕ) (h : ℝ) (u : EuclideanSpace ℝ (Fin d))
     (m : Fin (Nat.choose (d + p) p)) :
@@ -435,14 +488,17 @@ theorem scaledTaylorBasis_def (p : ℕ) (h : ℝ) (u : EuclideanSpace ℝ (Fin d
 noncomputable def kernelWeightedBasis (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin (Nat.choose (d + p) p)) :=
   scaledMvKernel h K u • scaledTaylorBasis p h u
+
 /-- Definitional equality for `ProbabilityTheory.kernelWeightedBasis`. -/
 theorem kernelWeightedBasis_def (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (u : EuclideanSpace ℝ (Fin d)) :
     kernelWeightedBasis p K h u = scaledMvKernel h K u • scaledTaylorBasis p h u := by rfl
+
 /-- Coordinate evaluation formula for `ProbabilityTheory.kernelWeightedBasis`. -/
 @[grind =] theorem kernelWeightedBasis_apply (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) (m : Fin (Nat.choose (d + p) p)) :
     kernelWeightedBasis p K h u m = scaledMvKernel h K u * scaledTaylorBasis p h u m := by rfl
+
 /-- Change-of-variables identity: $\int \iota_h(u)\, du = u(K)$ for $h > 0$. -/
 theorem integral_kernelWeightedBasis (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     {h : ℝ} (hh : 0 < h) : ∫ u, kernelWeightedBasis p K h u = kernelMomentVec p K := by
@@ -457,19 +513,23 @@ noncomputable def kernelWeightedGram (p t : ℕ) (K : EuclideanSpace ℝ (Fin d)
     Matrix (Fin (Nat.choose (d + p) p)) (Fin (Nat.choose (d + p) p)) ℝ :=
   scaledMvKernel h K u ^ t •
     Matrix.of fun i j ↦ scaledTaylorBasis p h u i * scaledTaylorBasis p h u j
+
 /-- Definitional equality for `ProbabilityTheory.kernelWeightedGram`. -/
 theorem kernelWeightedGram_def (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : kernelWeightedGram p t K h u = scaledMvKernel h K u ^ t •
       Matrix.of fun i j ↦ scaledTaylorBasis p h u i * scaledTaylorBasis p h u j := by rfl
+
 /-- Entrywise evaluation formula for `ProbabilityTheory.kernelWeightedGram`. -/
 @[grind =] theorem kernelWeightedGram_apply (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) (i j : Fin (Nat.choose (d + p) p)) :
     kernelWeightedGram p t K h u i j =
       scaledMvKernel h K u ^ t * (scaledTaylorBasis p h u i * scaledTaylorBasis p h u j) := by rfl
+
 /-- Symmetry of `ProbabilityTheory.kernelWeightedGram`. -/
 theorem kernelWeightedGram_symm (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : (kernelWeightedGram p t K h u).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, kernelWeightedGram_apply, mul_comm]
+
 /-- Positive semidefiniteness of `kernelWeightedGram` whenever `0 ≤ scaledMvKernel h K u ^ t`. -/
 theorem kernelWeightedGram_posSemidef (p t : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) (hKt : 0 ≤ scaledMvKernel h K u ^ t) :
@@ -479,16 +539,19 @@ theorem kernelWeightedGram_posSemidef (p t : ℕ) (K : EuclideanSpace ℝ (Fin d
   simp only [star_trivial, dotProduct, Matrix.mulVec, kernelWeightedGram_apply, Finset.mul_sum]
   simp_rw [← mul_assoc (scaledMvKernel h K u ^ t), sum_mul_basis_sq]
   exact mul_nonneg hKt (sq_nonneg _)
+
 /-- Positive semidefiniteness of `kernelWeightedGram p t K h u` for $K \ge 0$ and $h \ge 0$. -/
 theorem kernelWeightedGram_posSemidef_of_nonneg (p t : ℕ) {K : EuclideanSpace ℝ (Fin d) → ℝ}
     (hK : ∀ ν, 0 ≤ K ν) {h : ℝ} (hh : 0 ≤ h) (u : EuclideanSpace ℝ (Fin d)) :
     (kernelWeightedGram p t K h u).PosSemidef := kernelWeightedGram_posSemidef p t K h u
   (pow_nonneg (by rw [scaledMvKernel_def]; exact mul_nonneg (zpow_nonneg hh _) (hK _)) t)
+
 /-- Positive semidefiniteness of `kernelWeightedGram p t K h u` for even exponents $t$. -/
 theorem kernelWeightedGram_posSemidef_of_even {p t : ℕ} (ht : Even t)
     (K : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     (kernelWeightedGram p t K h u).PosSemidef :=
   kernelWeightedGram_posSemidef p t K h u (ht.pow_nonneg _)
+
 /-- Entrywise integral of `kernelWeightedGram p 1 K h u` equals `orderKernelGramMatrix p 1 K`. -/
 theorem integral_kernelWeightedGram_one_apply (p : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ)
     {h : ℝ} (hh : 0 < h) (i j : Fin (Nat.choose (d + p) p)) :
@@ -513,6 +576,7 @@ noncomputable def localPolyBias (f : EuclideanSpace ℝ (Fin d) → ℝ)
         ∫ ν, K ν * MultiIndex.monomial ν.ofLp α * ∫ t in (0 : ℝ)..1,
           (1 - t) ^ (Real.holderOrder βstar - 1) * (MultiIndex.partialDerivAlpha α f
             (x₀ + (t * h) • ν) - MultiIndex.partialDerivAlpha α f x₀)
+
 /-- Definitional equality for `ProbabilityTheory.localPolyBias`. -/
 theorem localPolyBias_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (x₀ : EuclideanSpace ℝ (Fin d))
     (K : EuclideanSpace ℝ (Fin d) → ℝ) (h βstar : ℝ) : localPolyBias f x₀ K h βstar =
@@ -522,6 +586,7 @@ theorem localPolyBias_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (x₀ : Eucli
           K ν * MultiIndex.monomial ν.ofLp α * ∫ t in (0 : ℝ)..1, (1 - t) ^
             (Real.holderOrder βstar - 1) * (MultiIndex.partialDerivAlpha α f (x₀ + (t * h) • ν) -
               MultiIndex.partialDerivAlpha α f x₀) := by rfl
+
 /-- Evaluation formula for `ProbabilityTheory.localPolyBias`. -/
 @[simp, grind =] theorem localPolyBias_apply (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) (K : EuclideanSpace ℝ (Fin d) → ℝ) (h βstar : ℝ) :
@@ -532,11 +597,13 @@ theorem localPolyBias_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (x₀ : Eucli
           K ν * MultiIndex.monomial ν.ofLp α * ∫ t in (0 : ℝ)..1, (1 - t) ^
             (Real.holderOrder βstar - 1) * (MultiIndex.partialDerivAlpha α f (x₀ + (t * h) • ν) -
               MultiIndex.partialDerivAlpha α f x₀) := by rfl
+
 /-- Evaluation of `localPolyBias` when `Real.holderOrder βstar = 0`. -/
 theorem localPolyBias_of_holderOrder_eq_zero (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) (K : EuclideanSpace ℝ (Fin d) → ℝ) {h βstar : ℝ}
     (hk : Real.holderOrder βstar = 0) : localPolyBias f x₀ K h βstar =
       h ^ (-βstar) * ∫ ν, K ν * (f (x₀ + h • ν) - f x₀) := by simp [localPolyBias_apply, hk]
+
 /-- Evaluation of `localPolyBias` when `Real.holderOrder βstar ≠ 0`. -/
 theorem localPolyBias_of_holderOrder_ne_zero (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) (K : EuclideanSpace ℝ (Fin d) → ℝ) {h βstar : ℝ}
@@ -786,9 +853,11 @@ end LocalPolyBias
 section Witness2D
 
 private noncomputable def epan1D (u : ℝ) : ℝ := if |u| ≤ 1 then (3 / 4 : ℝ) * (1 - u ^ 2) else 0
+
 private lemma epan1D_eq_indicator (u : ℝ) : epan1D u =
     (Set.Icc (-1 : ℝ) 1).indicator (fun s : ℝ ↦ (3 / 4 : ℝ) * (1 - s ^ 2)) u := by
   simp only [epan1D, Set.indicator_apply, Set.mem_Icc, abs_le]
+
 private lemma integrable_epan1D_mul_pow (m : ℕ) :
     Integrable (fun u : ℝ ↦ epan1D u * u ^ m) volume :=
   (show (fun u : ℝ ↦ epan1D u * u ^ m) = (Set.Icc (-1 : ℝ) 1).indicator (fun s : ℝ ↦
@@ -796,16 +865,20 @@ private lemma integrable_epan1D_mul_pow (m : ℕ) :
       rw [epan1D_eq_indicator]; by_cases hu : u ∈ Set.Icc (-1 : ℝ) 1 <;> simp [hu]) ▸
     (by fun_prop : Continuous fun s : ℝ ↦
       (3 / 4 : ℝ) * (1 - s ^ 2) * s ^ m).integrableOn_Icc.integrable_indicator measurableSet_Icc
+
 private lemma integral_Icc_neg_one_one (g : ℝ → ℝ) :
     ∫ u : ℝ, (Set.Icc (-1 : ℝ) 1).indicator g u = ∫ t in (-1 : ℝ)..1, g t := by
   rw [integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+
 private lemma ci_Icc {g : ℝ → ℝ} (hg : Continuous g := by fun_prop) :
     IntervalIntegrable g volume (-1) 1 := hg.intervalIntegrable (-1) 1
+
 private lemma integral_epan1D : ∫ u : ℝ, epan1D u = 1 := by
   rw [funext epan1D_eq_indicator, integral_Icc_neg_one_one, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_sub (ci_Icc) (ci_Icc), intervalIntegral.integral_const,
     integral_pow]; norm_num
+
 private lemma integral_epan1D_sq : ∫ u : ℝ, epan1D u ^ 2 = 3 / 5 := by
   rw [show (fun u : ℝ ↦ epan1D u ^ 2) = (Set.Icc (-1 : ℝ) 1).indicator (fun s : ℝ ↦
       ((9 / 16 : ℝ) - (9 / 8 : ℝ) * s ^ 2) + (9 / 16 : ℝ) * s ^ 4) from funext fun u ↦ by
@@ -814,19 +887,23 @@ private lemma integral_epan1D_sq : ∫ u : ℝ, epan1D u ^ 2 = 3 / 5 := by
     intervalIntegral.integral_sub (ci_Icc) (ci_Icc), intervalIntegral.integral_const,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, integral_pow,
     integral_pow]; norm_num
+
 private noncomputable def equivEucTwoProd : EuclideanSpace ℝ (Fin 2) ≃ᵐ ℝ × ℝ :=
   (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm.trans (MeasurableEquiv.piFinTwo (fun _ : Fin 2 ↦ ℝ))
+
 private lemma measurePreserving_equivEucTwoProd :
     MeasurePreserving equivEucTwoProd volume ((volume : Measure ℝ).prod volume) :=
   have h1 : MeasurePreserving (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm volume volume :=
     PiLp.volume_preserving_ofLp (Fin 2)
   by simpa only [Measure.volume_eq_prod, equivEucTwoProd, MeasurableEquiv.coe_trans] using
     (MeasureTheory.volume_preserving_piFinTwo (fun _ : Fin 2 ↦ ℝ)).comp h1
+
 private lemma integrable_prod2D {g₁ g₂ : ℝ → ℝ} (h₁ : Integrable g₁ volume)
     (h₂ : Integrable g₂ volume) :
     Integrable (fun ν : EuclideanSpace ℝ (Fin 2) ↦ g₁ (ν 0) * g₂ (ν 1)) volume :=
   (measurePreserving_equivEucTwoProd.integrable_comp
     (h₁.mul_prod h₂).aestronglyMeasurable).mpr (h₁.mul_prod h₂)
+
 private lemma integral_prod2D (g₁ g₂ : ℝ → ℝ) :
     ∫ ν : EuclideanSpace ℝ (Fin 2), g₁ (ν 0) * g₂ (ν 1) = (∫ u : ℝ, g₁ u) * (∫ v : ℝ, g₂ v) := by
   change ∫ ν : EuclideanSpace ℝ (Fin 2), (fun p : ℝ × ℝ ↦ g₁ p.1 * g₂ p.2) (equivEucTwoProd ν) = _
@@ -837,14 +914,17 @@ private lemma integral_prod2D (g₁ g₂ : ℝ → ℝ) :
 noncomputable def prodEpanechnikov2D (ν : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (if |ν 0| ≤ 1 then (3 / 4 : ℝ) * (1 - (ν 0) ^ 2) else 0) *
     (if |ν 1| ≤ 1 then (3 / 4 : ℝ) * (1 - (ν 1) ^ 2) else 0)
+
 /-- Definitional equality for `ProbabilityTheory.prodEpanechnikov2D`. -/
 theorem prodEpanechnikov2D_def : prodEpanechnikov2D = fun ν : EuclideanSpace ℝ (Fin 2) ↦
     (if |ν 0| ≤ 1 then (3 / 4 : ℝ) * (1 - (ν 0) ^ 2) else 0) *
       (if |ν 1| ≤ 1 then (3 / 4 : ℝ) * (1 - (ν 1) ^ 2) else 0) := by rfl
+
 /-- Pointwise evaluation formula for `ProbabilityTheory.prodEpanechnikov2D`. -/
 @[simp, grind =] theorem prodEpanechnikov2D_apply (ν : EuclideanSpace ℝ (Fin 2)) :
     prodEpanechnikov2D ν = (if |ν 0| ≤ 1 then (3 / 4 : ℝ) * (1 - (ν 0) ^ 2) else 0) *
       (if |ν 1| ≤ 1 then (3 / 4 : ℝ) * (1 - (ν 1) ^ 2) else 0) := by rfl
+
 /-- Borel measurability of `ProbabilityTheory.prodEpanechnikov2D`. -/
 theorem measurable_prodEpanechnikov2D : Measurable prodEpanechnikov2D := by
   have hm : Measurable epan1D := (funext epan1D_eq_indicator) ▸
@@ -852,17 +932,20 @@ theorem measurable_prodEpanechnikov2D : Measurable prodEpanechnikov2D := by
       measurableSet_Icc
   exact (hm.comp (PiLp.continuous_apply 2 _ 0).measurable).mul
     (hm.comp (PiLp.continuous_apply 2 _ 1).measurable)
+
 /-- Nonnegativity of `ProbabilityTheory.prodEpanechnikov2D`. -/
 theorem prodEpanechnikov2D_nonneg (ν : EuclideanSpace ℝ (Fin 2)) : 0 ≤ prodEpanechnikov2D ν :=
   have hn (u : ℝ) : 0 ≤ epan1D u := by
     rw [epan1D]; split_ifs with hu; exacts [by nlinarith [abs_le.mp hu], le_rfl]
   mul_nonneg (hn (ν 0)) (hn (ν 1))
+
 /-- Compact unit $\ell_\infty$-ball support property of `ProbabilityTheory.prodEpanechnikov2D`. -/
 theorem prodEpanechnikov2D_eq_zero_of_lpNorm_top_gt {ν : EuclideanSpace ℝ (Fin 2)}
     (hν : ¬ Convex.lpNorm ⊤ ν ≤ 1) : prodEpanechnikov2D ν = 0 := by
   rw [Convex.lpNorm_top_eq] at hν
   obtain ⟨i, hi⟩ : ∃ i : Fin 2, 1 < |ν i| := by by_contra! hall; exact hν (ciSup_le hall)
   fin_cases i <;> simp [(by simpa using hi : 1 < |ν _|).not_ge]
+
 /-- The 2D product Epanechnikov kernel is a multivariate kernel of order $2$. -/
 theorem isOrderKernel_prodEpanechnikov2D : IsOrderKernel 2 prodEpanechnikov2D := by
   have h0 : Integrable epan1D volume := by simpa using integrable_epan1D_mul_pow 0
@@ -875,14 +958,17 @@ theorem isOrderKernel_prodEpanechnikov2D : IsOrderKernel 2 prodEpanechnikov2D :=
     rw [MultiIndex.monomial_def, Fin.prod_univ_two]
     change (epan1D (ν 0) * epan1D (ν 1)) * (ν 0 ^ α 0 * ν 1 ^ α 1) = _; ring]
   exact integrable_prod2D (integrable_epan1D_mul_pow (α 0)) (integrable_epan1D_mul_pow (α 1))
+
 /-- Exact squared $L^2$ norm of `prodEpanechnikov2D`: $R_2(K) = (3/5)^2$. -/
 theorem kernelSqNorm_prodEpanechnikov2D : kernelSqNorm prodEpanechnikov2D = (3 / 5 : ℝ) ^ 2 := by
   rw [kernelSqNorm_apply, show (fun ν : EuclideanSpace ℝ (Fin 2) ↦ prodEpanechnikov2D ν ^ 2) =
       fun ν ↦ epan1D (ν 0) ^ 2 * epan1D (ν 1) ^ 2 from funext fun ν ↦ mul_pow _ _ _,
     integral_prod2D (fun u ↦ epan1D u ^ 2) (fun v ↦ epan1D v ^ 2), integral_epan1D_sq, sq]
+
 /-- Positivity of `kernelSqNorm prodEpanechnikov2D`. -/
 theorem kernelSqNorm_prodEpanechnikov2D_pos : 0 < kernelSqNorm prodEpanechnikov2D := by
   rw [kernelSqNorm_prodEpanechnikov2D]; norm_num
+
 /-- At polynomial degree $p = 1$, `kernelMomentVec 1 prodEpanechnikov2D` equals $e_0$. -/
 theorem kernelMomentVec_prodEpanechnikov2D : kernelMomentVec 1 prodEpanechnikov2D =
     EuclideanSpace.single ⟨0, Nat.choose_pos (Nat.le_add_left 1 2)⟩ 1 :=

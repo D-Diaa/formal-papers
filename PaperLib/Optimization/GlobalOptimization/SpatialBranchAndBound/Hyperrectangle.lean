@@ -108,19 +108,25 @@ variable {D : ℕ}
 `B`. -/
 def toSet (B : Hyperrectangle D) : Set (EuclideanSpace ℝ (Fin D)) :=
   {x | ∀ j, B.lower j ≤ x j ∧ x j ≤ B.upper j}
+
 theorem toSet_def (B : Hyperrectangle D) :
     B.toSet = {x | ∀ j, B.lower j ≤ x j ∧ x j ≤ B.upper j} := by rfl
+
 @[grind =]
 theorem mem_toSet_iff {B : Hyperrectangle D} {x : EuclideanSpace ℝ (Fin D)} :
     x ∈ B.toSet ↔ ∀ j, B.lower j ≤ x j ∧ x j ≤ B.upper j := by rfl
+
 /-- The lower corner of a hyperrectangle belongs to `B.toSet`. -/
 theorem lower_mem_toSet (B : Hyperrectangle D) : B.lower ∈ B.toSet :=
   fun j ↦ ⟨le_rfl, B.lower_le j⟩
+
 /-- The upper corner of a hyperrectangle belongs to `B.toSet`. -/
 theorem upper_mem_toSet (B : Hyperrectangle D) : B.upper ∈ B.toSet :=
   fun j ↦ ⟨B.lower_le j, le_rfl⟩
+
 /-- Every hyperrectangle represents a nonempty subset of `EuclideanSpace ℝ (Fin D)`. -/
 theorem nonempty_toSet (B : Hyperrectangle D) : B.toSet.Nonempty := ⟨B.lower, B.lower_mem_toSet⟩
+
 /-- The set `B.toSet` of a hyperrectangle is closed in `EuclideanSpace ℝ (Fin D)`. -/
 theorem isClosed_toSet (B : Hyperrectangle D) : IsClosed B.toSet := by
   have heq : B.toSet =
@@ -131,6 +137,7 @@ theorem isClosed_toSet (B : Hyperrectangle D) : IsClosed B.toSet := by
   exact isClosed_iInter fun j ↦
     (isClosed_le continuous_const (PiLp.continuous_apply 2 _ j)).inter
       (isClosed_le (PiLp.continuous_apply 2 _ j) continuous_const)
+
 /-- The set `B.toSet` of a hyperrectangle is convex in `EuclideanSpace ℝ (Fin D)`. -/
 theorem convex_toSet (B : Hyperrectangle D) : Convex ℝ B.toSet := by
   intro x hx y hy a b ha hb hab j
@@ -138,6 +145,7 @@ theorem convex_toSet (B : Hyperrectangle D) : Convex ℝ B.toSet := by
   have hl : a * B.lower j + b * B.lower j = B.lower j := by rw [← add_mul, hab, one_mul]
   have hu : a * B.upper j + b * B.upper j = B.upper j := by rw [← add_mul, hab, one_mul]
   exact ⟨by nlinarith [(hx j).1, (hy j).1], by nlinarith [(hx j).2, (hy j).2]⟩
+
 /-- The set `B.toSet` of a hyperrectangle is bounded in `EuclideanSpace ℝ (Fin D)`. -/
 theorem isBounded_toSet (B : Hyperrectangle D) : Bornology.IsBounded B.toSet := by
   have hb : Bornology.IsBounded (Metric.closedBall B.lower ‖B.upper - B.lower‖) :=
@@ -150,9 +158,11 @@ theorem isBounded_toSet (B : Hyperrectangle D) : Bornology.IsBounded B.toSet := 
   have hx0 : 0 ≤ x j - B.lower j := sub_nonneg.mpr (hx j).1
   have hxu : x j - B.lower j ≤ B.upper j - B.lower j := sub_le_sub_right (hx j).2 _
   simpa only [PiLp.sub_apply] using pow_le_pow_left₀ hx0 hxu 2
+
 /-- The set `B.toSet` of a hyperrectangle is compact in `EuclideanSpace ℝ (Fin D)`. -/
 theorem isCompact_toSet (B : Hyperrectangle D) : IsCompact B.toSet :=
   Metric.isCompact_of_isClosed_isBounded B.isClosed_toSet B.isBounded_toSet
+
 /-- Set inclusion between two hyperrectangles holds iff their corner bounds are nested. -/
 theorem toSet_subset_toSet_iff {B₁ B₂ : Hyperrectangle D} :
     B₁.toSet ⊆ B₂.toSet ↔ ∀ j, B₂.lower j ≤ B₁.lower j ∧ B₁.upper j ≤ B₂.upper j :=
@@ -161,17 +171,22 @@ theorem toSet_subset_toSet_iff {B₁ B₂ : Hyperrectangle D} :
 
 /-- Strict non-degeneracy predicate: every coordinate interval has positive length. -/
 def IsStrict (B : Hyperrectangle D) : Prop := ∀ j, B.lower j < B.upper j
+
 theorem isStrict_def (B : Hyperrectangle D) : B.IsStrict ↔ ∀ j, B.lower j < B.upper j := by rfl
+
 @[grind =]
 theorem isStrict_iff {B : Hyperrectangle D} : B.IsStrict ↔ ∀ j, B.lower j < B.upper j := by rfl
 
 /-- Coordinate side length `B.upper j - B.lower j` along axis `j`. -/
 def sideLength (B : Hyperrectangle D) (j : Fin D) : ℝ := B.upper j - B.lower j
+
 theorem sideLength_def (B : Hyperrectangle D) (j : Fin D) :
     B.sideLength j = B.upper j - B.lower j := by rfl
+
 /-- Every coordinate side length of a hyperrectangle is nonnegative. -/
 theorem sideLength_nonneg (B : Hyperrectangle D) (j : Fin D) : 0 ≤ B.sideLength j :=
   sub_nonneg.mpr (B.lower_le j)
+
 /-- Every coordinate side length of a strict hyperrectangle is strictly positive. -/
 theorem sideLength_pos_of_isStrict {B : Hyperrectangle D} (hB : B.IsStrict) (j : Fin D) :
     0 < B.sideLength j := sub_pos.mpr (hB j)
@@ -179,9 +194,11 @@ theorem sideLength_pos_of_isStrict {B : Hyperrectangle D} (hB : B.IsStrict) (j :
 /-- Maximum coordinate side length of `B`, or `0` when `D = 0`. -/
 def maxSideLength (B : Hyperrectangle D) : ℝ :=
   if h : 0 < D then Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ B.sideLength else 0
+
 theorem maxSideLength_def (B : Hyperrectangle D) :
     B.maxSideLength =
       if h : 0 < D then Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ B.sideLength else 0 := by rfl
+
 /-- The maximum side length of any hyperrectangle is nonnegative. -/
 theorem maxSideLength_nonneg (B : Hyperrectangle D) : 0 ≤ B.maxSideLength := by
   rw [maxSideLength_def]
@@ -189,12 +206,14 @@ theorem maxSideLength_nonneg (B : Hyperrectangle D) : 0 ≤ B.maxSideLength := b
   · exact (B.sideLength_nonneg ⟨0, h⟩).trans
       (Finset.le_sup' (f := B.sideLength) (Finset.mem_univ ⟨0, h⟩))
   · exact le_rfl
+
 /-- Every coordinate side length is bounded above by `B.maxSideLength`. -/
 theorem sideLength_le_maxSideLength (B : Hyperrectangle D) (j : Fin D) :
     B.sideLength j ≤ B.maxSideLength := by
   have hD : 0 < D := Fin.pos j
   rw [maxSideLength_def]; simp only [hD, ↓reduceDIte]
   exact Finset.le_sup' (f := B.sideLength) (Finset.mem_univ j)
+
 /-- In positive dimension `0 < D`, some coordinate attains `B.maxSideLength`. -/
 theorem exists_sideLength_eq_maxSideLength (B : Hyperrectangle D) (hD : 0 < D) :
     ∃ j : Fin D, B.sideLength j = B.maxSideLength := by
@@ -202,6 +221,7 @@ theorem exists_sideLength_eq_maxSideLength (B : Hyperrectangle D) (hD : 0 < D) :
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup'
     (s := Finset.univ) ⟨⟨0, hD⟩, Finset.mem_univ _⟩ B.sideLength
   exact ⟨j, hj.symm⟩
+
 /-- Maximum side length is monotone under hyperrectangle inclusion. -/
 theorem maxSideLength_mono {B₁ B₂ : Hyperrectangle D} (h : B₁.toSet ⊆ B₂.toSet) :
     B₁.maxSideLength ≤ B₂.maxSideLength := by
@@ -228,6 +248,7 @@ theorem diam_toSet_eq_norm (B : Hyperrectangle D) :
     simpa only [PiLp.sub_apply, sq_abs] using pow_le_pow_left₀ (abs_nonneg _) habs 2
   · rw [← dist_eq_norm]
     exact Metric.dist_le_diam_of_mem B.isBounded_toSet B.upper_mem_toSet B.lower_mem_toSet
+
 /-- The Euclidean diameter of `B.toSet` is at most `√D * B.maxSideLength`. -/
 theorem diam_toSet_le_sqrt_mul_maxSideLength (B : Hyperrectangle D) :
     Metric.diam B.toSet ≤ Real.sqrt D * B.maxSideLength := by
@@ -252,11 +273,14 @@ section WeightedDistance
 /-- Minimum distance from a scalar `c` to the closed interval `[lo, hi]`. -/
 noncomputable def nearCoordGap (lo hi c : ℝ) : ℝ :=
   if c < lo then lo - c else if hi < c then c - hi else 0
+
 theorem nearCoordGap_def (lo hi c : ℝ) :
     nearCoordGap lo hi c = if c < lo then lo - c else if hi < c then c - hi else 0 := by rfl
+
 /-- The scalar nearest-coordinate gap `nearCoordGap lo hi c` is nonnegative. -/
 theorem nearCoordGap_nonneg (lo hi c : ℝ) : 0 ≤ nearCoordGap lo hi c := by
   rw [nearCoordGap_def]; split_ifs <;> linarith
+
 /-- Every point `x ∈ [lo, hi]` lies at distance at least `nearCoordGap lo hi c` from `c`. -/
 theorem nearCoordGap_le_abs_sub {lo hi c x : ℝ} (hx : x ∈ Set.Icc lo hi) :
     nearCoordGap lo hi c ≤ |x - c| := by
@@ -268,21 +292,26 @@ theorem nearCoordGap_le_abs_sub {lo hi c x : ℝ} (hx : x ∈ Set.Icc lo hi) :
 
 /-- Maximum distance from a scalar `c` to the closed interval `[lo, hi]`. -/
 def farCoordGap (lo hi c : ℝ) : ℝ := max |lo - c| |hi - c|
+
 theorem farCoordGap_def (lo hi c : ℝ) : farCoordGap lo hi c = max |lo - c| |hi - c| := by rfl
+
 /-- The scalar farthest-coordinate gap `farCoordGap lo hi c` is nonnegative. -/
 theorem farCoordGap_nonneg (lo hi c : ℝ) : 0 ≤ farCoordGap lo hi c :=
   le_trans (abs_nonneg _) (le_max_left _ _)
+
 /-- Every point `x ∈ [lo, hi]` lies at distance at most `farCoordGap lo hi c` from `c`. -/
 theorem abs_sub_le_farCoordGap {lo hi c x : ℝ} (hx : x ∈ Set.Icc lo hi) :
     |x - c| ≤ farCoordGap lo hi c := by
   rw [farCoordGap_def, abs_le]
   exact ⟨by linarith [hx.1, neg_le_abs (lo - c), le_max_left |lo - c| |hi - c|],
     by linarith [hx.2, le_abs_self (hi - c), le_max_right |lo - c| |hi - c|]⟩
+
 /-- For a valid interval `lo ≤ hi`, `nearCoordGap lo hi c ≤ farCoordGap lo hi c`. -/
 theorem nearCoordGap_le_farCoordGap {lo hi : ℝ} (h : lo ≤ hi) (c : ℝ) :
     nearCoordGap lo hi c ≤ farCoordGap lo hi c :=
   (nearCoordGap_le_abs_sub (Set.left_mem_Icc.mpr h)).trans
     (abs_sub_le_farCoordGap (Set.left_mem_Icc.mpr h))
+
 /-- On a non-degenerate interval `lo < hi`, `nearCoordGap lo hi c < farCoordGap lo hi c`. -/
 theorem nearCoordGap_lt_farCoordGap {lo hi : ℝ} (h : lo < hi) (c : ℝ) :
     nearCoordGap lo hi c < farCoordGap lo hi c := by
@@ -305,17 +334,21 @@ variable {D : ℕ}
 def Hyperrectangle.nearestPoint (B : Hyperrectangle D) (c : EuclideanSpace ℝ (Fin D)) :
     EuclideanSpace ℝ (Fin D) :=
   WithLp.toLp 2 fun j ↦ max (B.lower j) (min (B.upper j) (c j))
+
 theorem Hyperrectangle.nearestPoint_def (B : Hyperrectangle D) (c : EuclideanSpace ℝ (Fin D)) :
     B.nearestPoint c = WithLp.toLp 2 fun j ↦ max (B.lower j) (min (B.upper j) (c j)) := by rfl
+
 @[simp, grind =]
 theorem Hyperrectangle.nearestPoint_apply (B : Hyperrectangle D) (c : EuclideanSpace ℝ (Fin D))
     (j : Fin D) :
     B.nearestPoint c j = max (B.lower j) (min (B.upper j) (c j)) := by rfl
+
 /-- The coordinatewise projection `B.nearestPoint c` belongs to `B.toSet`. -/
 theorem Hyperrectangle.nearestPoint_mem_toSet (B : Hyperrectangle D)
     (c : EuclideanSpace ℝ (Fin D)) : B.nearestPoint c ∈ B.toSet := fun j ↦ by
   simp only [nearestPoint_apply]
   exact ⟨le_max_left _ _, max_le (B.lower_le j) (min_le_left _ _)⟩
+
 /-- Along each axis `j`, `|B.nearestPoint c j - c j|` equals `nearCoordGap`. -/
 theorem Hyperrectangle.abs_nearestPoint_sub_eq_nearCoordGap (B : Hyperrectangle D)
     (c : EuclideanSpace ℝ (Fin D)) (j : Fin D) :
@@ -332,15 +365,18 @@ theorem Hyperrectangle.abs_nearestPoint_sub_eq_nearCoordGap (B : Hyperrectangle 
 noncomputable def Hyperrectangle.farthestVertex (B : Hyperrectangle D)
     (c : EuclideanSpace ℝ (Fin D)) : EuclideanSpace ℝ (Fin D) :=
   WithLp.toLp 2 fun j ↦ if |B.upper j - c j| ≤ |B.lower j - c j| then B.lower j else B.upper j
+
 theorem Hyperrectangle.farthestVertex_def (B : Hyperrectangle D) (c : EuclideanSpace ℝ (Fin D)) :
     B.farthestVertex c =
       WithLp.toLp 2 fun j ↦
         if |B.upper j - c j| ≤ |B.lower j - c j| then B.lower j else B.upper j := by rfl
+
 @[simp, grind =]
 theorem Hyperrectangle.farthestVertex_apply (B : Hyperrectangle D) (c : EuclideanSpace ℝ (Fin D))
     (j : Fin D) :
     B.farthestVertex c j =
       if |B.upper j - c j| ≤ |B.lower j - c j| then B.lower j else B.upper j := by rfl
+
 /-- The farthest vertex `B.farthestVertex c` belongs to `B.toSet`. -/
 theorem Hyperrectangle.farthestVertex_mem_toSet (B : Hyperrectangle D)
     (c : EuclideanSpace ℝ (Fin D)) : B.farthestVertex c ∈ B.toSet := fun j ↦ by
@@ -348,6 +384,7 @@ theorem Hyperrectangle.farthestVertex_mem_toSet (B : Hyperrectangle D)
   split_ifs
   · exact ⟨le_rfl, B.lower_le j⟩
   · exact ⟨B.lower_le j, le_rfl⟩
+
 /-- Along each axis `j`, `|B.farthestVertex c j - c j|` equals `farCoordGap`. -/
 theorem Hyperrectangle.abs_farthestVertex_sub_eq_farCoordGap (B : Hyperrectangle D)
     (c : EuclideanSpace ℝ (Fin D)) (j : Fin D) :
@@ -360,8 +397,10 @@ theorem Hyperrectangle.abs_farthestVertex_sub_eq_farCoordGap (B : Hyperrectangle
 /-- Coordinatewise inverse scaling `v j / ℓ j` in `EuclideanSpace ℝ (Fin D)`. -/
 noncomputable def diagInvScale (ℓ : Fin D → ℝ) (v : EuclideanSpace ℝ (Fin D)) :
     EuclideanSpace ℝ (Fin D) := WithLp.toLp 2 fun j ↦ v j / ℓ j
+
 theorem diagInvScale_def (ℓ : Fin D → ℝ) (v : EuclideanSpace ℝ (Fin D)) :
     diagInvScale ℓ v = WithLp.toLp 2 fun j ↦ v j / ℓ j := by rfl
+
 @[simp, grind =]
 theorem diagInvScale_apply (ℓ : Fin D → ℝ) (v : EuclideanSpace ℝ (Fin D)) (j : Fin D) :
     diagInvScale ℓ v j = v j / ℓ j := by rfl
@@ -373,23 +412,30 @@ private lemma diagInvScale_sub (ℓ : Fin D → ℝ) (x y : EuclideanSpace ℝ (
 /-- Weighted diagonal squared Euclidean (ARD) distance `∑ j, ((x j - c j) / ℓ j) ^ 2`. -/
 noncomputable def diagScaledDistSq (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) : ℝ :=
   ∑ j, ((x j - c j) / ℓ j) ^ 2
+
 theorem diagScaledDistSq_def (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) :
     diagScaledDistSq ℓ c x = ∑ j, ((x j - c j) / ℓ j) ^ 2 := by rfl
+
 /-- Weighted diagonal Euclidean (ARD) distance `√(diagScaledDistSq ℓ c x)`. -/
 noncomputable def diagScaledDist (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) : ℝ :=
   Real.sqrt (diagScaledDistSq ℓ c x)
+
 theorem diagScaledDist_def (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) :
     diagScaledDist ℓ c x = Real.sqrt (diagScaledDistSq ℓ c x) := by rfl
+
 /-- `diagScaledDistSq ℓ c x` is nonnegative. -/
 theorem diagScaledDistSq_nonneg (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) :
     0 ≤ diagScaledDistSq ℓ c x := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- `diagScaledDist ℓ c x` is nonnegative. -/
 theorem diagScaledDist_nonneg (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) :
     0 ≤ diagScaledDist ℓ c x := Real.sqrt_nonneg _
+
 /-- Squaring `diagScaledDist ℓ c x` recovers `diagScaledDistSq ℓ c x`. -/
 theorem diagScaledDist_sq (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) :
     diagScaledDist ℓ c x ^ 2 = diagScaledDistSq ℓ c x :=
   Real.sq_sqrt (diagScaledDistSq_nonneg ℓ c x)
+
 /-- `diagScaledDist ℓ c x` equals the Euclidean norm of `diagInvScale ℓ (x - c)`. -/
 theorem diagScaledDist_eq_norm (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (Fin D)) :
     diagScaledDist ℓ c x = ‖diagInvScale ℓ (x - c)‖ := by
@@ -397,6 +443,7 @@ theorem diagScaledDist_eq_norm (ℓ : Fin D → ℝ) (c x : EuclideanSpace ℝ (
   congr 1
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [diagInvScale_apply, PiLp.sub_apply, Real.norm_eq_abs, sq_abs]
+
 /-- Continuity of `x ↦ diagScaledDistSq ℓ c x` on `EuclideanSpace ℝ (Fin D)`. -/
 theorem continuous_diagScaledDistSq (ℓ : Fin D → ℝ) (c : EuclideanSpace ℝ (Fin D)) :
     Continuous (diagScaledDistSq ℓ c) := by
@@ -404,10 +451,12 @@ theorem continuous_diagScaledDistSq (ℓ : Fin D → ℝ) (c : EuclideanSpace �
   refine continuous_finsetSum _ fun j _ ↦ ?_
   exact (((PiLp.continuous_apply 2 (fun _ : Fin D ↦ ℝ) j).sub continuous_const).div_const
     (ℓ j)).pow 2
+
 /-- Continuity of `x ↦ diagScaledDist ℓ c x` on `EuclideanSpace ℝ (Fin D)`. -/
 theorem continuous_diagScaledDist (ℓ : Fin D → ℝ) (c : EuclideanSpace ℝ (Fin D)) :
     Continuous (diagScaledDist ℓ c) :=
   Real.continuous_sqrt.comp (continuous_diagScaledDistSq ℓ c)
+
 /-- Reverse triangle inequality for the weighted diagonal Euclidean distance `diagScaledDist`. -/
 theorem abs_diagScaledDist_sub_le (ℓ : Fin D → ℝ) (c x y : EuclideanSpace ℝ (Fin D)) :
     |diagScaledDist ℓ c x - diagScaledDist ℓ c y| ≤ diagScaledDist ℓ x y := by
@@ -430,26 +479,33 @@ namespace Hyperrectangle
 noncomputable def minScaledDistSq (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) : ℝ :=
   ∑ j, (nearCoordGap (B.lower j) (B.upper j) (c j) / ℓ j) ^ 2
+
 theorem minScaledDistSq_def (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
     B.minScaledDistSq ℓ c = ∑ j, (nearCoordGap (B.lower j) (B.upper j) (c j) / ℓ j) ^ 2 := by
   rfl
+
 /-- Exact maximum weighted squared distance from `c` to the hyperrectangle `B`. -/
 noncomputable def maxScaledDistSq (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) : ℝ :=
   ∑ j, (farCoordGap (B.lower j) (B.upper j) (c j) / ℓ j) ^ 2
+
 theorem maxScaledDistSq_def (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
     B.maxScaledDistSq ℓ c = ∑ j, (farCoordGap (B.lower j) (B.upper j) (c j) / ℓ j) ^ 2 := by rfl
+
 /-- Exact minimum weighted Euclidean distance from `c` to the hyperrectangle `B`. -/
 noncomputable def minScaledDist (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) : ℝ := Real.sqrt (B.minScaledDistSq ℓ c)
+
 theorem minScaledDist_def (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
     B.minScaledDist ℓ c = Real.sqrt (B.minScaledDistSq ℓ c) := by rfl
+
 /-- Exact maximum weighted Euclidean distance from `c` to the hyperrectangle `B`. -/
 noncomputable def maxScaledDist (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) : ℝ := Real.sqrt (B.maxScaledDistSq ℓ c)
+
 theorem maxScaledDist_def (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
     B.maxScaledDist ℓ c = Real.sqrt (B.maxScaledDistSq ℓ c) := by rfl
@@ -461,6 +517,7 @@ theorem minScaledDistSq_eq_nearestPoint (B : Hyperrectangle D) (ℓ : Fin D → 
   rw [minScaledDistSq_def, diagScaledDistSq_def]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [← B.abs_nearestPoint_sub_eq_nearCoordGap c j, div_pow, div_pow, sq_abs]
+
 /-- `B.maxScaledDistSq ℓ c` is attained at `B.farthestVertex c`. -/
 theorem maxScaledDistSq_eq_farthestVertex (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
@@ -468,11 +525,13 @@ theorem maxScaledDistSq_eq_farthestVertex (B : Hyperrectangle D) (ℓ : Fin D �
   rw [maxScaledDistSq_def, diagScaledDistSq_def]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [← B.abs_farthestVertex_sub_eq_farCoordGap c j, div_pow, div_pow, sq_abs]
+
 /-- `B.minScaledDist ℓ c` is attained at `B.nearestPoint c`. -/
 theorem minScaledDist_eq_nearestPoint (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
     B.minScaledDist ℓ c = diagScaledDist ℓ c (B.nearestPoint c) := by
   rw [minScaledDist_def, diagScaledDist_def, B.minScaledDistSq_eq_nearestPoint]
+
 /-- `B.maxScaledDist ℓ c` is attained at `B.farthestVertex c`. -/
 theorem maxScaledDist_eq_farthestVertex (B : Hyperrectangle D) (ℓ : Fin D → ℝ)
     (c : EuclideanSpace ℝ (Fin D)) :
@@ -489,6 +548,7 @@ theorem minScaledDistSq_le {B : Hyperrectangle D} {ℓ : Fin D → ℝ}
   refine div_le_div_of_nonneg_right ?_ (sq_nonneg _)
   simpa only [sq_abs] using pow_le_pow_left₀ (nearCoordGap_nonneg _ _ _)
     (nearCoordGap_le_abs_sub (hx j)) 2
+
 /-- Upper bound: `diagScaledDistSq ℓ c x ≤ B.maxScaledDistSq ℓ c` for every `x ∈ B.toSet`. -/
 theorem le_maxScaledDistSq {B : Hyperrectangle D} {ℓ : Fin D → ℝ}
     {c x : EuclideanSpace ℝ (Fin D)} (hx : x ∈ B.toSet) :
@@ -498,11 +558,13 @@ theorem le_maxScaledDistSq {B : Hyperrectangle D} {ℓ : Fin D → ℝ}
   rw [div_pow, div_pow]
   refine div_le_div_of_nonneg_right ?_ (sq_nonneg _)
   simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) (abs_sub_le_farCoordGap (hx j)) 2
+
 /-- Lower bound: `B.minScaledDist ℓ c ≤ diagScaledDist ℓ c x` for every `x ∈ B.toSet`. -/
 theorem minScaledDist_le {B : Hyperrectangle D} {ℓ : Fin D → ℝ}
     {c x : EuclideanSpace ℝ (Fin D)} (hx : x ∈ B.toSet) :
     B.minScaledDist ℓ c ≤ diagScaledDist ℓ c x :=
   Real.sqrt_le_sqrt (B.minScaledDistSq_le hx)
+
 /-- Upper bound: `diagScaledDist ℓ c x ≤ B.maxScaledDist ℓ c` for every `x ∈ B.toSet`. -/
 theorem le_maxScaledDist {B : Hyperrectangle D} {ℓ : Fin D → ℝ}
     {c x : EuclideanSpace ℝ (Fin D)} (hx : x ∈ B.toSet) :
@@ -525,6 +587,7 @@ theorem minScaledDistSq_lt_maxScaledDistSq {B : Hyperrectangle D} {ℓ : Fin D �
       div_lt_div_of_pos_right (nearCoordGap_lt_farCoordGap (hB ⟨0, hD⟩) (c ⟨0, hD⟩)) (hℓ ⟨0, hD⟩)
     exact pow_lt_pow_left₀ hlt
       (div_nonneg (nearCoordGap_nonneg _ _ _) (hℓ ⟨0, hD⟩).le) (by decide)
+
 /-- Strict separation of minimum and maximum weighted distances on a strict box in positive
 dimension with positive coordinate scales. -/
 theorem minScaledDist_lt_maxScaledDist {B : Hyperrectangle D} {ℓ : Fin D → ℝ}
@@ -540,17 +603,20 @@ theorem minScaledDistSq_anti_subset {B₁ B₂ : Hyperrectangle D} (h : B₁.toS
     B₂.minScaledDistSq ℓ c ≤ B₁.minScaledDistSq ℓ c := by
   rw [B₁.minScaledDistSq_eq_nearestPoint]
   exact B₂.minScaledDistSq_le (h (B₁.nearestPoint_mem_toSet c))
+
 /-- Maximum weighted squared distance is monotone under hyperrectangle inclusion. -/
 theorem maxScaledDistSq_mono_subset {B₁ B₂ : Hyperrectangle D} (h : B₁.toSet ⊆ B₂.toSet)
     (ℓ : Fin D → ℝ) (c : EuclideanSpace ℝ (Fin D)) :
     B₁.maxScaledDistSq ℓ c ≤ B₂.maxScaledDistSq ℓ c := by
   rw [B₁.maxScaledDistSq_eq_farthestVertex]
   exact B₂.le_maxScaledDistSq (h (B₁.farthestVertex_mem_toSet c))
+
 /-- Minimum weighted distance is antitone under hyperrectangle inclusion. -/
 theorem minScaledDist_anti_subset {B₁ B₂ : Hyperrectangle D} (h : B₁.toSet ⊆ B₂.toSet)
     (ℓ : Fin D → ℝ) (c : EuclideanSpace ℝ (Fin D)) :
     B₂.minScaledDist ℓ c ≤ B₁.minScaledDist ℓ c :=
   Real.sqrt_le_sqrt (minScaledDistSq_anti_subset h ℓ c)
+
 /-- Maximum weighted distance is monotone under hyperrectangle inclusion. -/
 theorem maxScaledDist_mono_subset {B₁ B₂ : Hyperrectangle D} (h : B₁.toSet ⊆ B₂.toSet)
     (ℓ : Fin D → ℝ) (c : EuclideanSpace ℝ (Fin D)) :
@@ -636,6 +702,7 @@ noncomputable def bisectAt (B : Hyperrectangle D) (j : Fin D) :
         dsimp; split_ifs with hij
         · subst hij; linarith [B.lower_le i]
         · exact B.lower_le i } )
+
 theorem bisectAt_def (B : Hyperrectangle D) (j : Fin D) :
     B.bisectAt j =
       ( { lower := B.lower
@@ -650,17 +717,21 @@ theorem bisectAt_def (B : Hyperrectangle D) (j : Fin D) :
             dsimp; split_ifs with hij
             · subst hij; linarith [B.lower_le i]
             · exact B.lower_le i } ) := by rfl
+
 @[simp, grind =]
 theorem bisectAt_fst_lower (B : Hyperrectangle D) (j : Fin D) :
     (B.bisectAt j).1.lower = B.lower := by rfl
+
 @[simp, grind =]
 theorem bisectAt_fst_upper_apply (B : Hyperrectangle D) (j i : Fin D) :
     (B.bisectAt j).1.upper i =
       if i = j then (B.lower j + B.upper j) / 2 else B.upper i := by rfl
+
 @[simp, grind =]
 theorem bisectAt_snd_lower_apply (B : Hyperrectangle D) (j i : Fin D) :
     (B.bisectAt j).2.lower i =
       if i = j then (B.lower j + B.upper j) / 2 else B.lower i := by rfl
+
 @[simp, grind =]
 theorem bisectAt_snd_upper (B : Hyperrectangle D) (j : Fin D) :
     (B.bisectAt j).2.upper = B.upper := by rfl
@@ -674,6 +745,7 @@ theorem bisectAt_fst_subset (B : Hyperrectangle D) (j : Fin D) :
   split_ifs with hij
   · subst hij; linarith [B.lower_le i]
   · exact le_rfl
+
 /-- The upper child of `B.bisectAt j` is contained in `B.toSet`. -/
 theorem bisectAt_snd_subset (B : Hyperrectangle D) (j : Fin D) :
     (B.bisectAt j).2.toSet ⊆ B.toSet := by
@@ -683,6 +755,7 @@ theorem bisectAt_snd_subset (B : Hyperrectangle D) (j : Fin D) :
   split_ifs with hij
   · subst hij; linarith [B.lower_le i]
   · exact le_rfl
+
 /-- The two children of `B.bisectAt j` cover `B.toSet` exactly. -/
 theorem bisectAt_union_eq (B : Hyperrectangle D) (j : Fin D) :
     (B.bisectAt j).1.toSet ∪ (B.bisectAt j).2.toSet = B.toSet := by
@@ -707,6 +780,7 @@ theorem bisectAt_fst_isStrict {B : Hyperrectangle D} (hB : B.IsStrict) (j : Fin 
   split_ifs with hij
   · subst hij; linarith [hB i]
   · exact hB i
+
 /-- Strictness is preserved by the upper child of `B.bisectAt j`. -/
 theorem bisectAt_snd_isStrict {B : Hyperrectangle D} (hB : B.IsStrict) (j : Fin D) :
     (B.bisectAt j).2.IsStrict := by
@@ -724,6 +798,7 @@ theorem bisectAt_fst_sideLength (B : Hyperrectangle D) (j i : Fin D) :
   split_ifs with hij
   · subst hij; ring
   · rfl
+
 /-- Side lengths of the upper child of `B.bisectAt j`: coordinate `j` halves and all other
 coordinates are unchanged. -/
 theorem bisectAt_snd_sideLength (B : Hyperrectangle D) (j i : Fin D) :
@@ -737,6 +812,7 @@ theorem bisectAt_snd_sideLength (B : Hyperrectangle D) (j i : Fin D) :
 /-- A coordinate index attaining `B.maxSideLength` when `0 < D`. -/
 noncomputable def longestEdgeIndex (B : Hyperrectangle D) (hD : 0 < D) : Fin D :=
   (B.exists_sideLength_eq_maxSideLength hD).choose
+
 /-- `B.longestEdgeIndex hD` attains `B.maxSideLength`. -/
 theorem sideLength_longestEdgeIndex (B : Hyperrectangle D) (hD : 0 < D) :
     B.sideLength (B.longestEdgeIndex hD) = B.maxSideLength :=
@@ -746,24 +822,30 @@ theorem sideLength_longestEdgeIndex (B : Hyperrectangle D) (hD : 0 < D) :
 noncomputable def longestEdgeBisect (B : Hyperrectangle D) (hD : 0 < D) :
     Hyperrectangle D × Hyperrectangle D :=
   B.bisectAt (B.longestEdgeIndex hD)
+
 theorem longestEdgeBisect_def (B : Hyperrectangle D) (hD : 0 < D) :
     B.longestEdgeBisect hD = B.bisectAt (B.longestEdgeIndex hD) := by rfl
+
 /-- The two children of `B.longestEdgeBisect hD` cover `B.toSet` exactly. -/
 theorem longestEdgeBisect_union_eq (B : Hyperrectangle D) (hD : 0 < D) :
     (B.longestEdgeBisect hD).1.toSet ∪ (B.longestEdgeBisect hD).2.toSet = B.toSet :=
   B.bisectAt_union_eq (B.longestEdgeIndex hD)
+
 /-- The lower child of `B.longestEdgeBisect hD` is contained in `B.toSet`. -/
 theorem longestEdgeBisect_fst_subset (B : Hyperrectangle D) (hD : 0 < D) :
     (B.longestEdgeBisect hD).1.toSet ⊆ B.toSet :=
   B.bisectAt_fst_subset (B.longestEdgeIndex hD)
+
 /-- The upper child of `B.longestEdgeBisect hD` is contained in `B.toSet`. -/
 theorem longestEdgeBisect_snd_subset (B : Hyperrectangle D) (hD : 0 < D) :
     (B.longestEdgeBisect hD).2.toSet ⊆ B.toSet :=
   B.bisectAt_snd_subset (B.longestEdgeIndex hD)
+
 /-- Strictness is preserved by the lower child of `B.longestEdgeBisect hD`. -/
 theorem longestEdgeBisect_fst_isStrict {B : Hyperrectangle D} (hB : B.IsStrict) (hD : 0 < D) :
     (B.longestEdgeBisect hD).1.IsStrict :=
   B.bisectAt_fst_isStrict hB (B.longestEdgeIndex hD)
+
 /-- Strictness is preserved by the upper child of `B.longestEdgeBisect hD`. -/
 theorem longestEdgeBisect_snd_isStrict {B : Hyperrectangle D} (hB : B.IsStrict) (hD : 0 < D) :
     (B.longestEdgeBisect hD).2.IsStrict :=

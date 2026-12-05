@@ -155,23 +155,29 @@ noncomputable def prod : RootPairing (ι₁ ⊕ ι₂) R (M₁ × M₂) (N₁ ×
 -/
 @[simp, grind =] lemma prod_toLinearMap :
     (P₁.prod P₂).toLinearMap = P₁.toLinearMap.prodPairing P₂.toLinearMap := (rfl)
+
 /-- Left-summand roots of `P₁.prod P₂` embed into `M₁ × M₂` as `(P₁.root i₁, 0)`. -/
 @[simp, grind =] lemma prod_root_inl (i₁ : ι₁) :
     (P₁.prod P₂).root (Sum.inl i₁) = (P₁.root i₁, 0) := (rfl)
+
 /-- Right-summand roots of `P₁.prod P₂` embed into `M₁ × M₂` as `(0, P₂.root i₂)`. -/
 @[simp, grind =] lemma prod_root_inr (i₂ : ι₂) :
     (P₁.prod P₂).root (Sum.inr i₂) = (0, P₂.root i₂) := (rfl)
+
 /-- Left-summand coroots of `P₁.prod P₂` embed into `N₁ × N₂` as `(P₁.coroot i₁, 0)`. -/
 @[simp, grind =] lemma prod_coroot_inl (i₁ : ι₁) :
     (P₁.prod P₂).coroot (Sum.inl i₁) = (P₁.coroot i₁, 0) := (rfl)
+
 /-- Right-summand coroots of `P₁.prod P₂` embed into `N₁ × N₂` as `(0, P₂.coroot i₂)`. -/
 @[simp, grind =] lemma prod_coroot_inr (i₂ : ι₂) :
     (P₁.prod P₂).coroot (Sum.inr i₂) = (0, P₂.coroot i₂) := (rfl)
+
 /-- Reflection permutations at left-summand roots act on `ι₁` via `P₁.reflectionPerm` and fix `ι₂`.
 -/
 @[simp, grind =] lemma prod_reflectionPerm_inl (i₁ : ι₁) :
     (P₁.prod P₂).reflectionPerm (Sum.inl i₁) =
       Equiv.sumCongr (P₁.reflectionPerm i₁) (Equiv.refl ι₂) := (rfl)
+
 /-- Reflection permutations at right-summand roots fix `ι₁` and act on `ι₂` via `P₂.reflectionPerm`.
 -/
 @[simp, grind =] lemma prod_reflectionPerm_inr (i₂ : ι₂) :
@@ -525,6 +531,7 @@ def prodSupportEquiv (b₁ : P₁.Base) (b₂ : P₂.Base) :
 /-- Coercing `b₁.prodSupportEquiv b₂ (Sum.inl i₁)` to `ι₁ ⊕ ι₂` yields `Sum.inl i₁`. -/
 @[simp, grind =] lemma coe_prodSupportEquiv_inl (b₁ : P₁.Base) (b₂ : P₂.Base) (i₁ : b₁.support) :
     ((b₁.prodSupportEquiv b₂ (Sum.inl i₁)) : ι₁ ⊕ ι₂) = Sum.inl (i₁ : ι₁) := (rfl)
+
 /-- Coercing `b₁.prodSupportEquiv b₂ (Sum.inr i₂)` to `ι₁ ⊕ ι₂` yields `Sum.inr i₂`. -/
 @[simp, grind =] lemma coe_prodSupportEquiv_inr (b₁ : P₁.Base) (b₂ : P₂.Base) (i₂ : b₂.support) :
     ((b₁.prodSupportEquiv b₂ (Sum.inr i₂)) : ι₁ ⊕ ι₂) = Sum.inr (i₂ : ι₂) := (rfl)
@@ -647,9 +654,11 @@ noncomputable def prod (f₁ : Hom P₁ Q₁) (f₂ : Hom P₂ Q₂) : Hom (P₁
 /-- The weight map of `f₁.prod f₂` is `f₁.weightMap.prodMap f₂.weightMap`. -/
 @[simp, grind =] lemma prod_weightMap (f₁ : Hom P₁ Q₁) (f₂ : Hom P₂ Q₂) :
     (f₁.prod f₂).weightMap = f₁.weightMap.prodMap f₂.weightMap := (rfl)
+
 /-- The coweight map of `f₁.prod f₂` is `f₁.coweightMap.prodMap f₂.coweightMap`. -/
 @[simp, grind =] lemma prod_coweightMap (f₁ : Hom P₁ Q₁) (f₂ : Hom P₂ Q₂) :
     (f₁.prod f₂).coweightMap = f₁.coweightMap.prodMap f₂.coweightMap := (rfl)
+
 /-- The root-index bijection of `f₁.prod f₂` is `Equiv.sumCongr f₁.indexEquiv f₂.indexEquiv`. -/
 @[simp, grind =] lemma prod_indexEquiv (f₁ : Hom P₁ Q₁) (f₂ : Hom P₂ Q₂) :
     (f₁.prod f₂).indexEquiv = Equiv.sumCongr f₁.indexEquiv f₂.indexEquiv := (rfl)
@@ -683,9 +692,11 @@ noncomputable def Equiv.prod (e₁ : P₁.Equiv Q₁) (e₂ : P₂.Equiv Q₂) :
 /-- The underlying morphism of `e₁.prod e₂` is `e₁.toHom.prod e₂.toHom`. -/
 @[simp, grind =] lemma Equiv.prod_toHom (e₁ : P₁.Equiv Q₁) (e₂ : P₂.Equiv Q₂) :
     (e₁.prod e₂).toHom = e₁.toHom.prod e₂.toHom := (rfl)
+
 /-- The weight-space equivalence of `e₁.prod e₂` is `e₁.weightEquiv.prodCongr e₂.weightEquiv`. -/
 @[simp, grind =] lemma Equiv.prod_weightEquiv (e₁ : P₁.Equiv Q₁) (e₂ : P₂.Equiv Q₂) :
     (e₁.prod e₂).weightEquiv = e₁.weightEquiv.prodCongr e₂.weightEquiv := by ext <;> rfl
+
 /-- The coweight-space equivalence of `e₁.prod e₂` is
 `e₁.coweightEquiv.prodCongr e₂.coweightEquiv`. -/
 @[simp, grind =] lemma Equiv.prod_coweightEquiv (e₁ : P₁.Equiv Q₁) (e₂ : P₂.Equiv Q₂) :
@@ -741,9 +752,11 @@ noncomputable def autProdHom : P₁.Aut × P₂.Aut →* (P₁.prod P₂).Aut wh
 
 /-- Definitional expansion of `RootPairing.autProdHom` as a componentwise product equivalence. -/
 lemma autProdHom_def (g : P₁.Aut × P₂.Aut) : autProdHom P₁ P₂ g = g.1.prod g.2 := (rfl)
+
 /-- `RootPairing.autProdHom` acts componentwise on the product weight space `M₁ × M₂`. -/
 @[simp, grind =] lemma autProdHom_smul (g : P₁.Aut × P₂.Aut) (x : M₁ × M₂) :
     autProdHom P₁ P₂ g • x = (g.1 • x.1, g.2 • x.2) := (rfl)
+
 /-- The root-index bijection of `autProdHom P₁ P₂ g` is
 `Equiv.sumCongr g.1.indexEquiv g.2.indexEquiv`. -/
 @[simp, grind =] lemma autProdHom_indexEquiv (g : P₁.Aut × P₂.Aut) :

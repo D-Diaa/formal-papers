@@ -90,8 +90,10 @@ lemma relSet_def (n : ℕ) :
 
 /-- The normal closure of the self-virtualization relators `relSet n` in `WeldedBraidGroup n`. -/
 def relNormal (n : ℕ) : Subgroup (WeldedBraidGroup n) := Subgroup.normalClosure (relSet n)
+
 /-- Definitional formula for `relNormal n`. -/
 lemma relNormal_def (n : ℕ) : relNormal n = Subgroup.normalClosure (relSet n) := (rfl)
+
 /-- Normality of `relNormal n` in `WeldedBraidGroup n`. -/
 instance instNormalRelNormal (n : ℕ) : (relNormal n).Normal := Subgroup.normalClosure_normal
 
@@ -111,11 +113,14 @@ section Basic
 /-- The canonical quotient homomorphism `WeldedBraidGroup n →* HomotopyWeldedBraidGroup n`. -/
 def mk (n : ℕ) : WeldedBraidGroup n →* HomotopyWeldedBraidGroup n :=
   QuotientGroup.mk' (relNormal n)
+
 /-- Definitional formula for `mk n`. -/
 lemma mk_def (n : ℕ) : mk n = QuotientGroup.mk' (relNormal n) := (rfl)
+
 /-- The quotient projection `mk n` is surjective. -/
 theorem mk_surjective (n : ℕ) : Function.Surjective (mk n) :=
   QuotientGroup.mk'_surjective (relNormal n)
+
 /-- A welded braid vanishes in `HomotopyWeldedBraidGroup n` iff it belongs to `relNormal n`. -/
 theorem mk_eq_one_iff {n : ℕ} {w : WeldedBraidGroup n} : mk n w = 1 ↔ w ∈ relNormal n :=
   QuotientGroup.eq_one_iff w
@@ -129,18 +134,21 @@ theorem induction_on {n : ℕ} {P : HomotopyWeldedBraidGroup n → Prop}
 /-- The `i`-th classical Artin crossing generator $\sigma_i \in hWB_n$. -/
 def sigma {n : ℕ} (i : Fin (n - 1)) : HomotopyWeldedBraidGroup n :=
   mk n (WeldedBraidGroup.sigma i)
+
 /-- Definitional formula for `sigma i`. -/
 lemma sigma_def {n : ℕ} (i : Fin (n - 1)) : sigma i = mk n (WeldedBraidGroup.sigma i) := (rfl)
 
 /-- The `i`-th virtual (permutation) crossing generator $\rho_i \in hWB_n$. -/
 def rho {n : ℕ} (i : Fin (n - 1)) : HomotopyWeldedBraidGroup n :=
   mk n (WeldedBraidGroup.rho i)
+
 /-- Definitional formula for `rho i`. -/
 lemma rho_def {n : ℕ} (i : Fin (n - 1)) : rho i = mk n (WeldedBraidGroup.rho i) := (rfl)
 
 /-- The elementary pure homotopy welded braid generator $\chi_{i,j} \in hWB_n$. -/
 def chi {n : ℕ} (i j : Fin n) (hij : i ≠ j) : HomotopyWeldedBraidGroup n :=
   mk n (WeldedBraidGroup.chi i j hij)
+
 /-- Definitional formula for `chi i j hij`. -/
 lemma chi_def {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     chi i j hij = mk n (WeldedBraidGroup.chi i j hij) := (rfl)
@@ -148,8 +156,10 @@ lemma chi_def {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
 /-- Canonical virtual permutation section `Equiv.Perm (Fin n) →* HomotopyWeldedBraidGroup n`. -/
 noncomputable def ofPerm (n : ℕ) : Equiv.Perm (Fin n) →* HomotopyWeldedBraidGroup n :=
   (mk n).comp (WeldedBraidGroup.ofPerm n)
+
 /-- Definitional formula for `ofPerm n`. -/
 lemma ofPerm_def (n : ℕ) : ofPerm n = (mk n).comp (WeldedBraidGroup.ofPerm n) := (rfl)
+
 /-- Evaluating `ofPerm n` on an adjacent transposition gives `rho i`. -/
 @[simp, grind =] theorem ofPerm_transposition {n : ℕ} (i : Fin (n - 1)) :
     ofPerm n (TauCeti.BraidGroup.transposition i) = rho i := by
@@ -157,8 +167,10 @@ lemma ofPerm_def (n : ℕ) : ofPerm n = (mk n).comp (WeldedBraidGroup.ofPerm n) 
 
 /-- The cyclic virtual homotopy welded braid $\lambda_n = \rho_0 \cdots \rho_{n-2} \in hWB_n$. -/
 def lambda (n : ℕ) : HomotopyWeldedBraidGroup n := mk n (WeldedBraidGroup.lambda n)
+
 /-- Definitional formula for `lambda n`. -/
 lemma lambda_def (n : ℕ) : lambda n = mk n (WeldedBraidGroup.lambda n) := (rfl)
+
 /-- The virtual permutation embedding sends `TauCeti.BraidGroup.cyclicShiftPerm n` to `lambda n`. -/
 theorem ofPerm_cyclicShiftPerm (n : ℕ) :
     ofPerm n (TauCeti.BraidGroup.cyclicShiftPerm n) = lambda n := by
@@ -169,6 +181,7 @@ theorem subsingleton_zero : Subsingleton (HomotopyWeldedBraidGroup 0) :=
   ⟨fun a b ↦ by
     induction a with | h x => induction b with | h y =>
     exact congrArg (mk 0) (WeldedBraidGroup.subsingleton_zero.elim x y)⟩
+
 /-- On one strand, `HomotopyWeldedBraidGroup 1` is a subsingleton. -/
 theorem subsingleton_one : Subsingleton (HomotopyWeldedBraidGroup 1) :=
   ⟨fun a b ↦ by
@@ -198,39 +211,48 @@ def permHom (n : ℕ) : HomotopyWeldedBraidGroup n →* Equiv.Perm (Fin n) :=
 /-- Evaluating `permHom n` on `mk n w` recovers `WeldedBraidGroup.permHom n w`. -/
 @[simp, grind =] theorem permHom_mk (n : ℕ) (w : WeldedBraidGroup n) :
     permHom n (mk n w) = WeldedBraidGroup.permHom n w := by rfl
+
 /-- Evaluating `permHom n` on `sigma i` gives `TauCeti.BraidGroup.transposition i`. -/
 @[simp, grind =] theorem permHom_sigma {n : ℕ} (i : Fin (n - 1)) :
     permHom n (sigma i) = TauCeti.BraidGroup.transposition i := by
   rw [sigma_def, permHom_mk, WeldedBraidGroup.permHom_sigma]
+
 /-- Evaluating `permHom n` on `rho i` gives `TauCeti.BraidGroup.transposition i`. -/
 @[simp, grind =] theorem permHom_rho {n : ℕ} (i : Fin (n - 1)) :
     permHom n (rho i) = TauCeti.BraidGroup.transposition i := by
   rw [rho_def, permHom_mk, WeldedBraidGroup.permHom_rho]
+
 /-- Evaluating `permHom n (ofPerm n π)` returns `π`. -/
 @[simp, grind =] theorem permHom_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) :
     permHom n (ofPerm n π) = π := by
   rw [ofPerm_def, MonoidHom.comp_apply, permHom_mk, WeldedBraidGroup.permHom_ofPerm]
+
 /-- The strand permutation of `lambda n` is `TauCeti.BraidGroup.cyclicShiftPerm n`. -/
 @[simp, grind =] theorem permHom_lambda (n : ℕ) :
     permHom n (lambda n) = TauCeti.BraidGroup.cyclicShiftPerm n := by
   rw [lambda_def, permHom_mk, WeldedBraidGroup.permHom_lambda]
+
 /-- The virtual permutation section `ofPerm n` is injective. -/
 theorem ofPerm_injective (n : ℕ) : Function.Injective (ofPerm n) :=
   Function.LeftInverse.injective (permHom_ofPerm (n := n))
+
 /-- The strand-permutation homomorphism `permHom n` is surjective. -/
 theorem permHom_surjective (n : ℕ) : Function.Surjective (permHom n) :=
   Function.RightInverse.surjective (permHom_ofPerm (n := n))
 
 /-- The pure homotopy welded braid group $hWPB_n = \ker(\bar{\pi}_n^W)$. -/
 def pureSubgroup (n : ℕ) : Subgroup (HomotopyWeldedBraidGroup n) := (permHom n).ker
+
 /-- Membership in `pureSubgroup n` is triviality of `permHom n`. -/
 @[simp, grind =] theorem mem_pureSubgroup_iff {n : ℕ} {b : HomotopyWeldedBraidGroup n} :
     b ∈ pureSubgroup n ↔ permHom n b = 1 := MonoidHom.mem_ker
+
 /-- A welded braid projects into `pureSubgroup n` iff it lies in `WeldedBraidGroup.pureSubgroup n`.
 -/
 theorem mk_mem_pureSubgroup_iff {n : ℕ} {w : WeldedBraidGroup n} :
     mk n w ∈ pureSubgroup n ↔ w ∈ WeldedBraidGroup.pureSubgroup n := by
   rw [mem_pureSubgroup_iff, permHom_mk, WeldedBraidGroup.mem_pureSubgroup_iff]
+
 /-- Every elementary generator `chi i j hij` lies in `pureSubgroup n`. -/
 theorem chi_mem_pureSubgroup {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     chi i j hij ∈ pureSubgroup n :=
@@ -257,15 +279,18 @@ theorem ofPerm_mul_chi_mul_ofPerm_inv {n : ℕ} (π : Equiv.Perm (Fin n)) (i j :
     ofPerm n π * chi i j hij * (ofPerm n π)⁻¹ = chi (π i) (π j) (π.injective.ne hij) := by
   rw [ofPerm_def, MonoidHom.comp_apply, chi_def, chi_def, ← map_inv, ← map_mul, ← map_mul,
     WeldedBraidGroup.ofPerm_mul_chi_mul_ofPerm_inv]
+
 /-- Conjugating `chi i j hij` by `lambda n` shifts both indices cyclically. -/
 theorem lambda_mul_chi_mul_lambda_inv {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     lambda n * chi i j hij * (lambda n)⁻¹ =
       chi (TauCeti.BraidGroup.cyclicShiftPerm n i) (TauCeti.BraidGroup.cyclicShiftPerm n j)
         ((TauCeti.BraidGroup.cyclicShiftPerm n).injective.ne hij) := by
   rw [← ofPerm_cyclicShiftPerm, ofPerm_mul_chi_mul_ofPerm_inv]
+
 /-- The $n$-th power of `lambda n` is `1` in `HomotopyWeldedBraidGroup n`. -/
 @[simp, grind =] theorem lambda_pow_self (n : ℕ) : lambda n ^ n = 1 := by
   rw [lambda_def, ← map_pow, WeldedBraidGroup.lambda_pow_self, map_one]
+
 /-- For every `1 ≤ n`, the cyclic virtual braid `lambda n` has exact order `n`. -/
 theorem orderOf_lambda {n : ℕ} (hn : 1 ≤ n) : orderOf (lambda n) = n := by
   rw [← ofPerm_cyclicShiftPerm, orderOf_injective (ofPerm n) (ofPerm_injective n),
@@ -277,10 +302,12 @@ theorem commute_chi_of_disjoint {n : ℕ} {i j k l : Fin n} (hij : i ≠ j) (hkl
     (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) :
     Commute (chi i j hij) (chi k l hkl) :=
   (WeldedBraidGroup.commute_chi_of_disjoint hij hkl hik hil hjk hjl).map (mk n)
+
 /-- Second McCool relation in `HomotopyWeldedBraidGroup n`: generators with equal tail commute. -/
 theorem commute_chi_same_tail {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hkj : k ≠ j) (hik : i ≠ k) :
     Commute (chi i j hij) (chi k j hkj) :=
   (WeldedBraidGroup.commute_chi_same_tail hij hkj hik).map (mk n)
+
 /-- Third McCool relation in `HomotopyWeldedBraidGroup n`: `chi i k * chi j k` commutes with
 `chi i j` for distinct `i, j, k`. -/
 theorem commute_chi_mul_chi {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
@@ -500,18 +527,22 @@ def artinRep (n : ℕ) : HomotopyWeldedBraidGroup n →* MulAut (ReducedFreeGrou
 /-- Evaluating `artinRep n` on `mk n w` recovers `WeldedBraidGroup.artinRep n w`. -/
 @[simp, grind =] theorem artinRep_mk (n : ℕ) (w : WeldedBraidGroup n) :
     artinRep n (mk n w) = WeldedBraidGroup.artinRep n w := by rfl
+
 /-- Under `artinRep n`, `sigma i` acts by `ReducedFreeGroup.graffArtinAut i`. -/
 @[simp, grind =] theorem artinRep_sigma {n : ℕ} (i : Fin (n - 1)) :
     artinRep n (sigma i) = ReducedFreeGroup.graffArtinAut i := by
   rw [sigma_def, artinRep_mk, WeldedBraidGroup.artinRep_sigma]
+
 /-- Under `artinRep n`, `rho i` acts by `ReducedFreeGroup.permAut (transposition i)`. -/
 @[simp, grind =] theorem artinRep_rho {n : ℕ} (i : Fin (n - 1)) :
     artinRep n (rho i) = ReducedFreeGroup.permAut (TauCeti.BraidGroup.transposition i) := by
   rw [rho_def, artinRep_mk, WeldedBraidGroup.artinRep_rho]
+
 /-- Under `artinRep n`, `ofPerm n π` acts by `ReducedFreeGroup.permAut π`. -/
 @[simp, grind =] theorem artinRep_ofPerm {n : ℕ} (π : Equiv.Perm (Fin n)) :
     artinRep n (ofPerm n π) = ReducedFreeGroup.permAut π := by
   rw [ofPerm_def, MonoidHom.comp_apply, artinRep_mk, WeldedBraidGroup.artinRep_ofPerm]
+
 /-- Action of `chi i j hij` under `artinRep n`: conjugates `of i` by `of j` and fixes `of k`
 for $k \neq i$. -/
 theorem artinRep_chi {n : ℕ} (i j : Fin n) (hij : i ≠ j) (k : Fin n) :
@@ -519,6 +550,7 @@ theorem artinRep_chi {n : ℕ} (i j : Fin n) (hij : i ≠ j) (k : Fin n) :
       if k = i then (ReducedFreeGroup.of j)⁻¹ * ReducedFreeGroup.of i * ReducedFreeGroup.of j
       else ReducedFreeGroup.of k := by
   rw [chi_def, artinRep_mk, WeldedBraidGroup.artinRep_chi]
+
 /-- Under `artinRep n`, `lambda n` acts as the cyclic generator permutation automorphism. -/
 @[simp, grind =] theorem artinRep_lambda (n : ℕ) :
     artinRep n (lambda n) = ReducedFreeGroup.permAut (TauCeti.BraidGroup.cyclicShiftPerm n) := by
@@ -570,9 +602,11 @@ open ReducedFreeGroup ReducedMagnusAlg
 /-- The `i`-th head subgroup $\bar{U}_i = \langle \chi_{i,j} \mid j \neq i \rangle \le hWB_n$. -/
 def headSubgroup (n : ℕ) (i : Fin n) : Subgroup (HomotopyWeldedBraidGroup n) :=
   Subgroup.closure { x | ∃ (j : Fin n) (hij : i ≠ j), x = chi i j hij }
+
 /-- Every generator `chi i j hij` belongs to `headSubgroup n i`. -/
 theorem chi_mem_headSubgroup {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     chi i j hij ∈ headSubgroup n i := Subgroup.subset_closure ⟨j, hij, rfl⟩
+
 /-- Every head subgroup `headSubgroup n i` is contained in `pureSubgroup n`. -/
 theorem headSubgroup_le_pureSubgroup (n : ℕ) (i : Fin n) :
     headSubgroup n i ≤ pureSubgroup n := by
@@ -907,9 +941,11 @@ theorem headSubgroup_mul_comm_set {n : ℕ} {i k : Fin n} (hik : i ≠ k)
 /-- Subgroup of `HomotopyWeldedBraidGroup n` generated by all `headSubgroup n i` with `P i`. -/
 def headRangeSubgroup {n : ℕ} (P : Fin n → Prop) : Subgroup (HomotopyWeldedBraidGroup n) :=
   Subgroup.closure { x | ∃ i : Fin n, P i ∧ x ∈ headSubgroup n i }
+
 /-- Each head subgroup `headSubgroup n i` with `P i` is contained in `headRangeSubgroup P`. -/
 theorem headSubgroup_le_headRangeSubgroup {n : ℕ} {P : Fin n → Prop} {i : Fin n} (hi : P i) :
     headSubgroup n i ≤ headRangeSubgroup P := fun _ hx ↦ Subgroup.subset_closure ⟨i, hi, hx⟩
+
 /-- Monotonicity of `headRangeSubgroup` in the head-index predicate. -/
 theorem headRangeSubgroup_mono {n : ℕ} {P Q : Fin n → Prop} (h : ∀ i, P i → Q i) :
     headRangeSubgroup P ≤ headRangeSubgroup Q :=

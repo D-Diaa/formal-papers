@@ -68,13 +68,16 @@ open scoped ENNReal FourierTransform
 
 private def sobWeight (L s : ℝ) (k : ℤ) : ℝ :=
   (2 * Real.pi * posScale L) ^ (-(1 / 2 : ℝ)) * scaledFreqWeight L s k
+
 private theorem sobWeight_pos (L s : ℝ) (k : ℤ) : 0 < sobWeight L s k :=
   mul_pos (Real.rpow_pos_of_pos (by positivity [posScale_pos L]) _) (scaledFreqWeight_pos L s k)
+
 private theorem sobWeight_nonneg (L s : ℝ) (k : ℤ) : 0 ≤ sobWeight L s k :=
   (sobWeight_pos L s k).le
 
 private theorem norm_cexp_I_ofReal (x : ℝ) : ‖Complex.exp (Complex.I * (x : ℂ))‖ = 1 := by
   rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I x
+
 private theorem norm_cexp_neg_I_ofReal (x : ℝ) : ‖Complex.exp (-Complex.I * (x : ℂ))‖ = 1 := by
   rw [show -Complex.I * (x : ℂ) = ((-x : ℝ) : ℂ) * Complex.I by push_cast; ring]
   exact Complex.norm_exp_ofReal_mul_I (-x)
@@ -234,6 +237,7 @@ section AiryGroup
 
 private def airyPhase (α L : ℝ) (k : ℤ) (t : ℝ) : ℂ :=
   Complex.exp (Complex.I * ((α * scaledFreq L k ^ 3 * t : ℝ) : ℂ))
+
 private theorem norm_airyPhase (α L : ℝ) (k : ℤ) (t : ℝ) : ‖airyPhase α L k t‖ = 1 :=
   norm_cexp_I_ofReal _
 
@@ -607,6 +611,7 @@ theorem continuous_fourierTime_etaCutoff :
   continuous_fourierTime_of_integrable integrable_ofReal_etaCutoff
 
 private def etaDecayConst : ℝ := (∫ t : ℝ, ‖etaC t‖) + (∫ t : ℝ, ‖deriv (deriv etaC) t‖) + 1
+
 private theorem etaDecayConst_pos : 0 < etaDecayConst := by
   have h1 : 0 ≤ ∫ t : ℝ, ‖etaC t‖ := integral_nonneg fun _ ↦ norm_nonneg _
   have h2 : 0 ≤ ∫ t : ℝ, ‖deriv (deriv etaC) t‖ := integral_nonneg fun _ ↦ norm_nonneg _
@@ -644,6 +649,7 @@ private theorem integrable_japBracket_fourierTime_etaC_sq :
 private def etaYConst : ℝ :=
   Real.sqrt (∫ σ : ℝ, (japBracket σ ^ (1 / 2 : ℝ) * ‖fourierTime etaC σ‖) ^ 2) +
     ∫ σ : ℝ, ‖fourierTime etaC σ‖
+
 private theorem etaYConst_nonneg : 0 ≤ etaYConst :=
   add_nonneg (Real.sqrt_nonneg _) (integral_nonneg fun _ ↦ norm_nonneg _)
 
@@ -670,6 +676,7 @@ theorem continuous_fourierTime_pow_mul_etaCutoff (n : ℕ) :
 
 private def etaPowBaseConst : ℝ :=
   2 * (∫ t : ℝ, ‖etaC t‖) + 2 * (∫ t : ℝ, ‖deriv etaC t‖) + (∫ t : ℝ, ‖deriv (deriv etaC) t‖) + 1
+
 private theorem etaPowBaseConst_pos : 0 < etaPowBaseConst := by
   have h0 : 0 ≤ ∫ t : ℝ, ‖etaC t‖ := integral_nonneg fun _ ↦ norm_nonneg _
   have h1 : 0 ≤ ∫ t : ℝ, ‖deriv etaC t‖ := integral_nonneg fun _ ↦ norm_nonneg _

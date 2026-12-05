@@ -19,19 +19,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Tricomi Kernel Derivative Bounds, Far-Field Profile, and Fractional Barrier
+# Tricomi Kernel Derivative Bounds, Window-Shift Identity, and Quotient Estimates
 
-Constructs the two analytic ingredients for the block-comparison argument on `[s_L, s_R]`:
+Analytic ingredients for the block-comparison argument on `[s_L, s_R]`:
 1. Third derivative `tricomiKernelDeriv3` of `tricomiKernel` and the sharp logarithmic ratio
-   bounds `|k'| ≤ 2k/d`, `|k''| ≤ 5k/d²`, `|k'''| ≤ 18k/d³`, `d = min(t-w_L, w_R-t)`.
+   bounds `|k'| ≤ 2k/d`, `|k''| ≤ 5k/d²`, `|k'''| ≤ 18k/d³`, `d = min(t - s_L, s_R - t)`
+   (`tricomiKernel_log_ratio_bounds`).
 2. The `arctan` integral lemma `integral_sqrt_div_sqrt_mul_add_le` (`≤ π`) and the exact
-   window-shift identity `regHilbertDeriv_sub_of_subset` for `regHilbertDeriv`.
-3. General `C³` quotient-by-`stdSemicircleDensity` derivative formulas and bounds.
-4. The far-field Tricomi profile `farG` / `farPhi`, its uniform `C³` derivative estimates, and
-   its exact `continuumOp` identity via `regHilbertDeriv_tricomiKernel`.
-5. The fractional barrier `barrG` / `barrierFn`, its `C³` derivative estimates, positivity,
-   `Δ₀ * |b'| ≤ (1/2) * b`, center upper bound, and exact `continuumOp` lower bound
-   `≥ c_b * (π / 4) * ((x - y_*)^(-5/4) + (y^* - x)^(-5/4))`.
+   window-shift identity `regHilbertDeriv_window_shift` for `regHilbertDeriv`.
+3. General `C³` quotient-by-`stdSemicircleDensity` derivative formulas (`divRhoDeriv`,
+   `divRhoDeriv2`, `divRhoDeriv3`, `hasDerivAt_divRho_chain`) and uniform derivative bounds
+   (`divRho_deriv_bounds`).
 -/
 
 public section

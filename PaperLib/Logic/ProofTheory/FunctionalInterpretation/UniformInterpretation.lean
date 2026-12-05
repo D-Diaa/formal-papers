@@ -117,8 +117,10 @@ def restrict (B : BaseInterp L.withTypePreds M.toWithTypePreds W G) : BaseInterp
 
 @[simp] lemma restrict_posTypes (B : BaseInterp L.withTypePreds M.toWithTypePreds W G) (r : L.Rel) :
     B.restrict.posTypes r = B.posTypes (.inl r) := rfl
+
 @[simp] lemma restrict_negTypes (B : BaseInterp L.withTypePreds M.toWithTypePreds W G) (r : L.Rel) :
     B.restrict.negTypes r = B.negTypes (.inl r) := rfl
+
 @[simp] lemma restrict_relInterp (B : BaseInterp L.withTypePreds M.toWithTypePreds W G)
     (r : L.Rel) (xs : SrcTupleVal M.carrier (L.relArity r))
     (p : TupleVal G (B.posTypes (.inl r))) (q : TupleVal G (B.negTypes (.inl r))) :
@@ -157,33 +159,47 @@ abbrev negTypesF (B : BaseInterp L M W G) {Δ : List (FiniteType L.Ground)}
 variable (B : BaseInterp L M W G) {Γ Δ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground}
 
 @[simp] lemma posTypesF_bot : B.posTypesF (.bot : SrcFormula L Δ) = [] := rfl
+
 @[simp] lemma posTypesF_eq (t u : SrcTerm L Δ σ) : B.posTypesF (.eq t u) = [] := rfl
+
 @[simp] lemma posTypesF_rel (r : L.Rel) (args : SrcTermTuple L Δ (L.relArity r)) :
     B.posTypesF (.rel r args) = B.posTypes r := rfl
+
 @[simp] lemma posTypesF_and (φ ψ : SrcFormula L Δ) :
     B.posTypesF (.and φ ψ) = B.posTypesF φ ++ B.posTypesF ψ := rfl
+
 @[simp] lemma posTypesF_imp (φ ψ : SrcFormula L Δ) :
     B.posTypesF (.imp φ ψ) =
       funTuple (B.posTypesF φ) (B.posTypesF ψ) ++
         funTuple (B.posTypesF φ ++ B.negTypesF ψ) (starTuple (B.negTypesF φ)) := rfl
+
 @[simp] lemma posTypesF_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.posTypesF (.all σ φ) = B.posTypesF φ := rfl
+
 @[simp] lemma posTypesF_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.posTypesF (.ex σ φ) = B.posTypesF φ := rfl
+
 @[simp] lemma posTypesF_top : B.posTypesF (SrcFormula.top : SrcFormula L Δ) = [] := rfl
 
 @[simp] lemma negTypesF_bot : B.negTypesF (.bot : SrcFormula L Δ) = [] := rfl
+
 @[simp] lemma negTypesF_eq (t u : SrcTerm L Δ σ) : B.negTypesF (.eq t u) = [] := rfl
+
 @[simp] lemma negTypesF_rel (r : L.Rel) (args : SrcTermTuple L Δ (L.relArity r)) :
     B.negTypesF (.rel r args) = B.negTypes r := rfl
+
 @[simp] lemma negTypesF_and (φ ψ : SrcFormula L Δ) :
     B.negTypesF (.and φ ψ) = B.negTypesF φ ++ B.negTypesF ψ := rfl
+
 @[simp] lemma negTypesF_imp (φ ψ : SrcFormula L Δ) :
     B.negTypesF (.imp φ ψ) = B.posTypesF φ ++ B.negTypesF ψ := rfl
+
 @[simp] lemma negTypesF_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.negTypesF (.all σ φ) = B.negTypesF φ := rfl
+
 @[simp] lemma negTypesF_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.negTypesF (.ex σ φ) = starTuple (B.negTypesF φ) := rfl
+
 @[simp] lemma negTypesF_top : B.negTypesF (SrcFormula.top : SrcFormula L Δ) = [] := rfl
 
 private theorem posNegTypesF_rename (ρ : SrcRen Γ Δ) (φ : SrcFormula L Γ) :
@@ -616,12 +632,15 @@ def IsUWitFree (φ : SrcFormula L Δ) : Prop := B.HasNoPosUWit φ ∧ B.HasNoNeg
 
 @[simp] lemma hasNoPosUWit_iff (φ : SrcFormula L Δ) :
     B.HasNoPosUWit φ ↔ B.posTypesF φ = [] := Iff.rfl
+
 @[simp] lemma hasNoNegUWit_iff (φ : SrcFormula L Δ) :
     B.HasNoNegUWit φ ↔ B.negTypesF φ = [] := Iff.rfl
+
 @[simp] lemma isUWitFree_iff (φ : SrcFormula L Δ) :
     B.IsUWitFree φ ↔ B.posTypesF φ = [] ∧ B.negTypesF φ = [] := Iff.rfl
 
 lemma isUWitFree_bot : B.IsUWitFree (.bot : SrcFormula L Δ) := ⟨rfl, rfl⟩
+
 lemma isUWitFree_eq (t u : SrcTerm L Δ σ) : B.IsUWitFree (.eq t u) := ⟨rfl, rfl⟩
 
 /-- Concatenated positive $\mathcal{U}$-witnessing type tuple for an antecedent list `Γ`. -/
@@ -635,9 +654,12 @@ def uCtxNegTypes (B : BaseInterp L M W G) : List (SrcFormula L Δ) → List (Sta
   | φ :: Γ => B.negTypesF φ ++ B.uCtxNegTypes Γ
 
 @[simp] lemma uCtxPosTypes_nil : B.uCtxPosTypes ([] : List (SrcFormula L Δ)) = [] := rfl
+
 @[simp] lemma uCtxPosTypes_cons (φ : SrcFormula L Δ) (Γ : List (SrcFormula L Δ)) :
     B.uCtxPosTypes (φ :: Γ) = B.posTypesF φ ++ B.uCtxPosTypes Γ := rfl
+
 @[simp] lemma uCtxNegTypes_nil : B.uCtxNegTypes ([] : List (SrcFormula L Δ)) = [] := rfl
+
 @[simp] lemma uCtxNegTypes_cons (φ : SrcFormula L Δ) (Γ : List (SrcFormula L Δ)) :
     B.uCtxNegTypes (φ :: Γ) = B.negTypesF φ ++ B.uCtxNegTypes Γ := rfl
 
@@ -968,6 +990,7 @@ def andList : List (SrcFormula L Δ) → SrcFormula L Δ
   | φ :: rest => .and φ (andList rest)
 
 @[simp] lemma andList_nil : (SrcFormula.andList [] : SrcFormula L Δ) = .top := rfl
+
 @[simp] lemma andList_cons (φ : SrcFormula L Δ) (rest : List (SrcFormula L Δ)) :
     SrcFormula.andList (φ :: rest) = .and φ (SrcFormula.andList rest) := rfl
 
@@ -984,17 +1007,23 @@ def relativize : {Δ : List (FiniteType L.Ground)} →
   | _, .ex σ φ => .ex σ (.and (.typePred σ (.var .here)) φ.relativize)
 
 @[simp] lemma relativize_bot : (SrcFormula.bot : SrcFormula L Δ).relativize = .bot := rfl
+
 @[simp] lemma relativize_eq (t u : SrcTerm L Δ σ) :
     (SrcFormula.eq t u).relativize = .eq t.toWithTypePreds u.toWithTypePreds := rfl
+
 @[simp] lemma relativize_rel (r : L.Rel) (args : SrcTermTuple L Δ (L.relArity r)) :
     (SrcFormula.rel r args).relativize = .rel (.inl r) args.toWithTypePreds := rfl
+
 @[simp] lemma relativize_and (φ ψ : SrcFormula L Δ) :
     (φ.and ψ).relativize = φ.relativize.and ψ.relativize := rfl
+
 @[simp] lemma relativize_imp (φ ψ : SrcFormula L Δ) :
     (φ.imp ψ).relativize = φ.relativize.imp ψ.relativize := rfl
+
 @[simp] lemma relativize_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     (SrcFormula.all σ φ).relativize =
       .all σ (.imp (.typePred σ (.var .here)) φ.relativize) := rfl
+
 @[simp] lemma relativize_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     (SrcFormula.ex σ φ).relativize =
       .ex σ (.and (.typePred σ (.var .here)) φ.relativize) := rfl
@@ -1109,8 +1138,10 @@ def typeRel (σ : FiniteType L.Ground) (x : M.carrier σ)
 
 @[simp] lemma typePosTypes_def (σ : FiniteType L.Ground) :
     B.typePosTypes σ = B.posTypes (.inr σ) := rfl
+
 @[simp] lemma typeNegTypes_def (σ : FiniteType L.Ground) :
     B.typeNegTypes σ = B.negTypes (.inr σ) := rfl
+
 @[simp] lemma typeRel_def (σ : FiniteType L.Ground) (x : M.carrier σ)
     (p : TupleVal G (B.typePosTypes σ)) (q : TupleVal G (B.typeNegTypes σ)) :
     B.typeRel σ x p q = B.relInterp (.inr σ) (x, PUnit.unit) p q := rfl
@@ -1127,8 +1158,10 @@ def TypeIsWitFree (σ : FiniteType L.Ground) : Prop :=
 
 @[simp] lemma typeHasNoPosWit_iff (σ : FiniteType L.Ground) :
     B.TypeHasNoPosWit σ ↔ B.typePosTypes σ = [] := Iff.rfl
+
 @[simp] lemma typeHasNoNegWit_iff (σ : FiniteType L.Ground) :
     B.TypeHasNoNegWit σ ↔ B.typeNegTypes σ = [] := Iff.rfl
+
 @[simp] lemma typeIsWitFree_iff (σ : FiniteType L.Ground) :
     B.TypeIsWitFree σ ↔ B.typePosTypes σ = [] ∧ B.typeNegTypes σ = [] := Iff.rfl
 
@@ -1149,8 +1182,10 @@ def iInterp {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) (env : SrcE
 
 @[simp] lemma iPosTypes_def {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) :
     B.iPosTypes φ = B.posTypesF φ.relativize := rfl
+
 @[simp] lemma iNegTypes_def {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) :
     B.iNegTypes φ = B.negTypesF φ.relativize := rfl
+
 @[simp] lemma iInterp_def {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ)
     (env : SrcEnv M Δ) (p : TupleVal G (B.iPosTypes φ)) (q : TupleVal G (B.iNegTypes φ)) :
     B.iInterp φ env p q = B.uInterp φ.relativize env p q := rfl
@@ -1170,8 +1205,10 @@ def IsIWitFree {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) : Prop :
 
 @[simp] lemma hasNoPosIWit_iff {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) :
     B.HasNoPosIWit φ ↔ B.iPosTypes φ = [] := Iff.rfl
+
 @[simp] lemma hasNoNegIWit_iff {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) :
     B.HasNoNegIWit φ ↔ B.iNegTypes φ = [] := Iff.rfl
+
 @[simp] lemma isIWitFree_iff {Δ : List (FiniteType L.Ground)} (φ : SrcFormula L Δ) :
     B.IsIWitFree φ ↔ B.iPosTypes φ = [] ∧ B.iNegTypes φ = [] := Iff.rfl
 

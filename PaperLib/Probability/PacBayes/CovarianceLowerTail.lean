@@ -997,6 +997,7 @@ private def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x, y]
 
 private lemma vec2_ofLp_zero (x y : ℝ) : (vec2 x y).ofLp 0 = x := rfl
+
 private lemma vec2_ofLp_one (x y : ℝ) : (vec2 x y).ofLp 1 = y := rfl
 
 private lemma inner_vec2 (x y : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :

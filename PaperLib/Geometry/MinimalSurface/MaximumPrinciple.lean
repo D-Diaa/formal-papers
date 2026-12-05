@@ -53,12 +53,14 @@ theorem fderiv_fderiv_apply_eq_partials {v : ℝ² → ℝ} {x₀ : ℝ²} (hv :
   simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul]
   rw [← partialXX_eq_fderiv_fderiv hv, ← partialXY_eq_fderiv_fderiv hv,
     ← partialXY_eq_fderiv_fderiv_swap hv, ← partialYY_eq_fderiv_fderiv hv]; ring
+
 /-- Quadratic-form expansion of `D²v(x₀)(w, w)` in terms of second planar partials. -/
 theorem fderiv_fderiv_self_eq_partials {v : ℝ² → ℝ} {x₀ : ℝ²} (hv : ContDiffAt ℝ 2 v x₀)
     (w : ℝ²) :
     fderiv ℝ (fderiv ℝ v) x₀ w w =
       w 0 ^ 2 * partialXX v x₀ + 2 * w 0 * w 1 * partialXY v x₀ + w 1 ^ 2 * partialYY v x₀ := by
   rw [fderiv_fderiv_apply_eq_partials hv w w]; ring
+
 /-- If `u` is `C²` on an open set `Ω ⊆ ℝ²`, all five first and second partials are continuous. -/
 theorem continuousOn_partials_of_contDiffOn {u : ℝ² → ℝ} {Ω : Set ℝ²} (hΩ : IsOpen Ω)
     (hu : ContDiffOn ℝ 2 u Ω) :
@@ -81,34 +83,42 @@ private theorem eventuallyEq_partialX_add :
     partialX (fun y ↦ u y + v y) =ᶠ[𝓝 x] fun y ↦ partialX u y + partialX v y := by
   filter_upwards [hu.eventually (by simp), hv.eventually (by simp)] with y huy hvy
   exact partialX_add (huy.differentiableAt (by norm_num)) (hvy.differentiableAt (by norm_num))
+
 private theorem eventuallyEq_partialY_add :
     partialY (fun y ↦ u y + v y) =ᶠ[𝓝 x] fun y ↦ partialY u y + partialY v y := by
   filter_upwards [hu.eventually (by simp), hv.eventually (by simp)] with y huy hvy
   exact partialY_add (huy.differentiableAt (by norm_num)) (hvy.differentiableAt (by norm_num))
+
 /-- Additivity of `partialXX` at a `C²` point `x`. -/
 theorem partialXX_add : partialXX (fun y ↦ u y + v y) x = partialXX u x + partialXX v x := by
   rw [partialXX_def, partialX_congr_nhds (eventuallyEq_partialX_add hu hv),
     partialX_add (differentiableAt_partials_of_contDiffAt hu).1
       (differentiableAt_partials_of_contDiffAt hv).1, ← partialXX_def, ← partialXX_def]
+
 /-- Additivity of `partialXY` at a `C²` point `x`. -/
 theorem partialXY_add : partialXY (fun y ↦ u y + v y) x = partialXY u x + partialXY v x := by
   rw [partialXY_def, partialY_congr_nhds (eventuallyEq_partialX_add hu hv),
     partialY_add (differentiableAt_partials_of_contDiffAt hu).1
       (differentiableAt_partials_of_contDiffAt hv).1, ← partialXY_def, ← partialXY_def]
+
 /-- Additivity of `partialYY` at a `C²` point `x`. -/
 theorem partialYY_add : partialYY (fun y ↦ u y + v y) x = partialYY u x + partialYY v x := by
   rw [partialYY_def, partialY_congr_nhds (eventuallyEq_partialY_add hu hv),
     partialY_add (differentiableAt_partials_of_contDiffAt hu).2
       (differentiableAt_partials_of_contDiffAt hv).2, ← partialYY_def, ← partialYY_def]
+
 /-- Subtractivity of `partialXX` at a `C²` point `x`. -/
 theorem partialXX_sub : partialXX (fun y ↦ u y - v y) x = partialXX u x - partialXX v x := by
   simpa only [sub_eq_add_neg, Pi.neg_apply, partialXX_neg] using partialXX_add (v := -v) hu hv.neg
+
 /-- Subtractivity of `partialXY` at a `C²` point `x`. -/
 theorem partialXY_sub : partialXY (fun y ↦ u y - v y) x = partialXY u x - partialXY v x := by
   simpa only [sub_eq_add_neg, Pi.neg_apply, partialXY_neg] using partialXY_add (v := -v) hu hv.neg
+
 /-- Subtractivity of `partialYY` at a `C²` point `x`. -/
 theorem partialYY_sub : partialYY (fun y ↦ u y - v y) x = partialYY u x - partialYY v x := by
   simpa only [sub_eq_add_neg, Pi.neg_apply, partialYY_neg] using partialYY_add (v := -v) hu hv.neg
+
 /-- Bundled additivity of all first and second planar partials at a `C²` point `x`. -/
 theorem partials_add_at :
     partialX (fun y ↦ u y + v y) x = partialX u x + partialX v x ∧
@@ -119,6 +129,7 @@ theorem partials_add_at :
   ⟨partialX_add (hu.differentiableAt (by norm_num)) (hv.differentiableAt (by norm_num)),
     partialY_add (hu.differentiableAt (by norm_num)) (hv.differentiableAt (by norm_num)),
     partialXX_add hu hv, partialXY_add hu hv, partialYY_add hu hv⟩
+
 /-- Bundled subtractivity of all first and second planar partials at a `C²` point `x`. -/
 theorem partials_sub_at :
     partialX (fun y ↦ u y - v y) x = partialX u x - partialX v x ∧
@@ -135,12 +146,15 @@ variable {v : ℝ² → ℝ} {x₀ : ℝ²}
 /-- At any local minimum `x₀`, `partialX v x₀ = 0` unconditionally. -/
 theorem isLocalMin_partialX_eq_zero (hmin : IsLocalMin v x₀) : partialX v x₀ = 0 := by
   rw [partialX_def, hmin.fderiv_eq_zero, zero_apply]
+
 /-- At any local minimum `x₀`, `partialY v x₀ = 0` unconditionally. -/
 theorem isLocalMin_partialY_eq_zero (hmin : IsLocalMin v x₀) : partialY v x₀ = 0 := by
   rw [partialY_def, hmin.fderiv_eq_zero, zero_apply]
+
 /-- At any local maximum `x₀`, `partialX v x₀ = 0` unconditionally. -/
 theorem isLocalMax_partialX_eq_zero (hmax : IsLocalMax v x₀) : partialX v x₀ = 0 := by
   rw [partialX_def, hmax.fderiv_eq_zero, zero_apply]
+
 /-- At any local maximum `x₀`, `partialY v x₀ = 0` unconditionally. -/
 theorem isLocalMax_partialY_eq_zero (hmax : IsLocalMax v x₀) : partialY v x₀ = 0 := by
   rw [partialY_def, hmax.fderiv_eq_zero, zero_apply]
@@ -173,15 +187,19 @@ theorem isLocalMin_hessian_nonneg :
   rw [← fderiv_fderiv_self_eq_partials hv w]
   exact TauCeti.fderiv_fderiv_self_nonneg_of_isLocalMin
     ((hv.eventually (by simp)).mono fun _ hy ↦ hy.differentiableAt (by norm_num)) hmin w
+
 /-- At a `C²` local minimum `x₀`, `0 ≤ partialXX v x₀`. -/
 theorem isLocalMin_partialXX_nonneg : 0 ≤ partialXX v x₀ := by
   simpa using (isLocalMin_hessian_nonneg hv hmin).2.2 (EuclideanSpace.single 0 1)
+
 /-- At a `C²` local minimum `x₀`, `0 ≤ partialYY v x₀`. -/
 theorem isLocalMin_partialYY_nonneg : 0 ≤ partialYY v x₀ := by
   simpa using (isLocalMin_hessian_nonneg hv hmin).2.2 (EuclideanSpace.single 1 1)
+
 /-- At a `C²` local minimum `x₀`, the Laplacian `partialXX v x₀ + partialYY v x₀` is nonnegative. -/
 theorem isLocalMin_hessian_trace_nonneg : 0 ≤ partialXX v x₀ + partialYY v x₀ :=
   add_nonneg (isLocalMin_partialXX_nonneg hv hmin) (isLocalMin_partialYY_nonneg hv hmin)
+
 /-- At a `C²` local minimum `x₀`, `partialXY v x₀ ^ 2 ≤ partialXX v x₀ * partialYY v x₀`. -/
 theorem isLocalMin_hessian_det_nonneg : partialXY v x₀ ^ 2 ≤ partialXX v x₀ * partialYY v x₀ :=
   sq_le_mul_of_quadForm_nonneg (isLocalMin_hessian_nonneg hv hmin).2.2
@@ -201,15 +219,19 @@ theorem isLocalMax_hessian_nonpos :
   rw [partialX_neg, neg_eq_zero] at hx; rw [partialY_neg, neg_eq_zero] at hy
   exact ⟨hx, hy, fun w ↦ by
     have hw := hq w; rw [partialXX_neg, partialXY_neg, partialYY_neg] at hw; linarith⟩
+
 /-- At a `C²` local maximum `x₀`, `partialXX v x₀ ≤ 0`. -/
 theorem isLocalMax_partialXX_nonpos : partialXX v x₀ ≤ 0 := by
   have h := isLocalMin_partialXX_nonneg (v := -v) hv.neg hmax.neg; rw [partialXX_neg] at h; linarith
+
 /-- At a `C²` local maximum `x₀`, `partialYY v x₀ ≤ 0`. -/
 theorem isLocalMax_partialYY_nonpos : partialYY v x₀ ≤ 0 := by
   have h := isLocalMin_partialYY_nonneg (v := -v) hv.neg hmax.neg; rw [partialYY_neg] at h; linarith
+
 /-- At a `C²` local maximum `x₀`, the Laplacian `partialXX v x₀ + partialYY v x₀` is nonpositive. -/
 theorem isLocalMax_hessian_trace_nonpos : partialXX v x₀ + partialYY v x₀ ≤ 0 :=
   add_nonpos (isLocalMax_partialXX_nonpos hv hmax) (isLocalMax_partialYY_nonpos hv hmax)
+
 /-- At a `C²` local maximum `x₀`, `partialXY v x₀ ^ 2 ≤ partialXX v x₀ * partialYY v x₀`. -/
 theorem isLocalMax_hessian_det_nonneg : partialXY v x₀ ^ 2 ≤ partialXX v x₀ * partialYY v x₀ := by
   have h := isLocalMin_hessian_det_nonneg (v := -v) hv.neg hmax.neg
@@ -375,6 +397,7 @@ theorem minimalGraph_comparison_principle (hbdry : ∀ x ∈ frontier Ω, u₁ x
     ∀ x ∈ closure Ω, u₁ x ≤ u₂ x :=
   minimalGraphOp_comparison_principle hu₁.isOpen_domain hΩ_bdd hu₁.contDiffOn hu₂.contDiffOn
     hc₁ hc₂ (fun x hx ↦ by rw [hu₁.minimal_pde x hx, hu₂.minimal_pde x hx]) hbdry
+
 /-- Vertical-offset comparison: if `u₁ x - u₂ x ≤ C` on `frontier Ω`, then `u₁ x - u₂ x ≤ C`
 everywhere on `closure Ω`. -/
 theorem minimalGraph_sub_le_of_frontier_sub_le {C : ℝ}
@@ -382,6 +405,7 @@ theorem minimalGraph_sub_le_of_frontier_sub_le {C : ℝ}
   have h := minimalGraph_comparison_principle hΩ_bdd hu₁ (hu₂.add_const C) hc₁
     (hc₂.add continuousOn_const) (fun y hy ↦ sub_le_iff_le_add'.mp (hbdry y hy)) x hx
   linarith
+
 /-- **`L∞`-Contraction Stability for Minimal Graphs**: if `|u₁ x - u₂ x| ≤ C` on `frontier Ω`,
 then `|u₁ x - u₂ x| ≤ C` everywhere on `closure Ω`. -/
 theorem minimalGraph_abs_sub_le_of_frontier_abs_sub_le {C : ℝ}
@@ -404,6 +428,7 @@ theorem subsolution_le_of_frontier_le {M : ℝ} (hsub : ∀ x ∈ Ω, 0 ≤ mini
     (hbdry : ∀ x ∈ frontier Ω, u x ≤ M) : ∀ x ∈ closure Ω, u x ≤ M :=
   minimalGraphOp_comparison_principle hΩ_open hΩ_bdd hu contDiffOn_const hc continuousOn_const
     (fun x hx ↦ by rw [minimalGraphOp_const]; exact hsub x hx) hbdry
+
 /-- Constant minimum principle for `C²` supersolutions (`minimalGraphOp u ≤ 0`). -/
 theorem le_supersolution_of_le_frontier {m : ℝ} (hsup : ∀ x ∈ Ω, minimalGraphOp u x ≤ 0)
     (hbdry : ∀ x ∈ frontier Ω, m ≤ u x) : ∀ x ∈ closure Ω, m ≤ u x :=
@@ -429,6 +454,7 @@ private theorem continuousOn_of_isAffineGraphFunOn {s : Set ℝ²} {v : ℝ² �
     (hv : TauCeti.IsAffineGraphFunOn s v) : ContinuousOn v s := by
   rcases TauCeti.isAffineGraphFunOn_iff.mp hv with ⟨a, c, heq⟩
   exact (continuous_const.add (continuous_const.inner continuous_id)).continuousOn.congr heq
+
 private theorem continuous_affine (a b c : ℝ) :
     Continuous (fun x : ℝ² ↦ a * x 0 + b * x 1 + c) :=
   ((continuous_const.mul (PiLp.continuous_apply 2 _ 0)).add
@@ -446,6 +472,7 @@ theorem minimalGraph_le_of_isAffineGraphFunOn {v : ℝ² → ℝ}
   minimalGraph_comparison_principle hΩ_bdd hu
     (isMinimalGraphOn_of_isAffineGraphFunOn hu.isOpen_domain (hv.mono_set subset_closure))
     hc (continuousOn_of_isAffineGraphFunOn hv) hbdry
+
 /-- Lower affine barrier for `TauCeti.IsAffineGraphFunOn (closure Ω) v`. -/
 theorem isAffineGraphFunOn_le_minimalGraph {v : ℝ² → ℝ}
     (hv : TauCeti.IsAffineGraphFunOn (closure Ω) v) (hbdry : ∀ x ∈ frontier Ω, v x ≤ u x) :
@@ -453,6 +480,7 @@ theorem isAffineGraphFunOn_le_minimalGraph {v : ℝ² → ℝ}
   minimalGraph_comparison_principle hΩ_bdd
     (isMinimalGraphOn_of_isAffineGraphFunOn hu.isOpen_domain (hv.mono_set subset_closure))
     hu (continuousOn_of_isAffineGraphFunOn hv) hc hbdry
+
 /-- Minimal graph agreeing on `frontier Ω` with an affine function `v` coincides with `v`. -/
 theorem minimalGraph_eq_of_isAffineGraphFunOn {v : ℝ² → ℝ}
     (hv : TauCeti.IsAffineGraphFunOn (closure Ω) v) (hbdry : ∀ x ∈ frontier Ω, u x = v x) :
@@ -460,28 +488,33 @@ theorem minimalGraph_eq_of_isAffineGraphFunOn {v : ℝ² → ℝ}
   minimalGraph_eq_of_eq_on_frontier hΩ_bdd hu
     (isMinimalGraphOn_of_isAffineGraphFunOn hu.isOpen_domain (hv.mono_set subset_closure))
     hc (continuousOn_of_isAffineGraphFunOn hv) hbdry
+
 /-- Upper affine-plane barrier bound for a globally affine function `TauCeti.IsAffineGraphFun v`. -/
 theorem minimalGraph_le_of_isAffineGraphFun {v : ℝ² → ℝ}
     (hv : TauCeti.IsAffineGraphFun v) (hbdry : ∀ x ∈ frontier Ω, u x ≤ v x) :
     ∀ x ∈ closure Ω, u x ≤ v x :=
   minimalGraph_le_of_isAffineGraphFunOn hΩ_bdd hu hc (hv.isAffineGraphFunOn (closure Ω)) hbdry
+
 /-- Lower affine-plane barrier bound for a globally affine function `TauCeti.IsAffineGraphFun v`. -/
 theorem isAffineGraphFun_le_minimalGraph {v : ℝ² → ℝ}
     (hv : TauCeti.IsAffineGraphFun v) (hbdry : ∀ x ∈ frontier Ω, v x ≤ u x) :
     ∀ x ∈ closure Ω, v x ≤ u x :=
   isAffineGraphFunOn_le_minimalGraph hΩ_bdd hu hc (hv.isAffineGraphFunOn (closure Ω)) hbdry
+
 /-- Upper tilted-plane barrier: `u x ≤ a * x 0 + b * x 1 + c` extends to `closure Ω`. -/
 theorem minimalGraph_le_affine_of_frontier_le {a b c : ℝ}
     (hbdry : ∀ x ∈ frontier Ω, u x ≤ a * x 0 + b * x 1 + c) :
     ∀ x ∈ closure Ω, u x ≤ a * x 0 + b * x 1 + c :=
   minimalGraph_comparison_principle hΩ_bdd hu (isMinimalGraphOn_affine a b c Ω hu.isOpen_domain)
     hc (continuous_affine a b c).continuousOn hbdry
+
 /-- Lower tilted-plane barrier: `a * x 0 + b * x 1 + c ≤ u x` extends to `closure Ω`. -/
 theorem affine_le_minimalGraph_of_le_frontier {a b c : ℝ}
     (hbdry : ∀ x ∈ frontier Ω, a * x 0 + b * x 1 + c ≤ u x) :
     ∀ x ∈ closure Ω, a * x 0 + b * x 1 + c ≤ u x :=
   minimalGraph_comparison_principle hΩ_bdd (isMinimalGraphOn_affine a b c Ω hu.isOpen_domain) hu
     (continuous_affine a b c).continuousOn hc hbdry
+
 /-- Tilted-plane uniqueness: if `u x = a * x 0 + b * x 1 + c` on `frontier Ω`, then
 `u x = a * x 0 + b * x 1 + c` on `closure Ω`. -/
 theorem minimalGraph_eq_affine_of_eq_on_frontier {a b c : ℝ}
@@ -489,22 +522,26 @@ theorem minimalGraph_eq_affine_of_eq_on_frontier {a b c : ℝ}
     ∀ x ∈ closure Ω, u x = a * x 0 + b * x 1 + c :=
   minimalGraph_eq_of_eq_on_frontier hΩ_bdd hu (isMinimalGraphOn_affine a b c Ω hu.isOpen_domain)
     hc (continuous_affine a b c).continuousOn hbdry
+
 /-- **Boundary Maximum Principle**: if `u ≤ M` on `frontier Ω`, then `u ≤ M` on `closure Ω`. -/
 theorem minimalGraph_le_of_frontier_le {M : ℝ} (hbdry : ∀ x ∈ frontier Ω, u x ≤ M) :
     ∀ x ∈ closure Ω, u x ≤ M :=
   subsolution_le_of_frontier_le hu.isOpen_domain hΩ_bdd hu.contDiffOn hc
     (fun x hx ↦ (hu.minimal_pde x hx).ge) hbdry
+
 /-- **Boundary Minimum Principle**: if `m ≤ u` on `frontier Ω`, then `m ≤ u` on `closure Ω`. -/
 theorem le_minimalGraph_of_le_frontier {m : ℝ} (hbdry : ∀ x ∈ frontier Ω, m ≤ u x) :
     ∀ x ∈ closure Ω, m ≤ u x :=
   le_supersolution_of_le_frontier hu.isOpen_domain hΩ_bdd hu.contDiffOn hc
     (fun x hx ↦ (hu.minimal_pde x hx).le) hbdry
+
 /-- Two-sided boundary slab enclosure: `u x ∈ Set.Icc m M` extends to `closure Ω`. -/
 theorem minimalGraph_mem_Icc_of_frontier_mem_Icc {m M : ℝ}
     (hbdry : ∀ x ∈ frontier Ω, u x ∈ Set.Icc m M) :
     ∀ x ∈ closure Ω, u x ∈ Set.Icc m M := fun x hx ↦
   ⟨le_minimalGraph_of_le_frontier hΩ_bdd hu hc (fun y hy ↦ (hbdry y hy).1) x hx,
     minimalGraph_le_of_frontier_le hΩ_bdd hu hc (fun y hy ↦ (hbdry y hy).2) x hx⟩
+
 /-- Symmetric boundary supremum bound: `|u x| ≤ M` extends to `closure Ω` (for all `M : ℝ`). -/
 theorem minimalGraph_abs_le_of_frontier_abs_le {M : ℝ} (hbdry : ∀ x ∈ frontier Ω, |u x| ≤ M) :
     ∀ x ∈ closure Ω, |u x| ≤ M := fun x hx ↦
@@ -530,6 +567,7 @@ theorem witness_scherk_saddle_at_zero :
     TauCeti.contDiffAt_scherkSurfaceFun TauCeti.zero_mem_scherkSquare
   exact ⟨hpx, hpy, hcurv, fun hmin ↦ by linarith [isLocalMin_partialXX_nonneg hc2 hmin],
     fun hmax ↦ by linarith [isLocalMax_partialYY_nonpos hc2 hmax]⟩
+
 /-- **Positive witness for `isLocalMin_hessian_nonneg`**: the paraboloid `v(x) = x₀² + x₁²`
 attains a global (hence local) minimum at `0` with vanishing gradient and Hessian `diag(2, 2)`. -/
 theorem witness_paraboloid_localMin :
@@ -549,6 +587,7 @@ private theorem coord_le_pi_div_four {x : ℝ²}
     (hx : x ∈ Metric.closedBall (0 : ℝ²) (Real.pi / 4)) (i : Fin 2) : |x i| ≤ Real.pi / 4 :=
   (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x i : |x i| ≤ ‖x‖).trans
     (by simpa [Metric.mem_closedBall, dist_zero_right] using hx)
+
 private theorem closedBall_pi_div_four_scherk {x : ℝ²}
     (hx : x ∈ Metric.closedBall (0 : ℝ²) (Real.pi / 4)) :
     x ∈ TauCeti.scherkSquare ∧

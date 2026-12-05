@@ -13,12 +13,12 @@ import PaperLib.Probability.RandomMatrixUniversality.BGG.SemicircleCells
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Total-Variation Block-Shift Equivalence for Conditional GOE Gibbs Measures
+# Shifted Block Potential and Quantile-Shift Estimates
 
-Proves Link 2 (`exists_N0_goeCondBlock_shiftTV_le`) comparing
-`𝔼_{σ_{y₁}^{(a',K)}}[blockResProd(E₁)]` and
-`𝔼_{σ_{y₀}^{(a,K)}}[blockResProd(E₁ - Δ)]` for rigid quantile anchors `y₀, y₁` shifted by
-`m = a' - a = O(N^{4τ})` with `Δ = m / (N ρ₀)`.
+Provides translation invariance of `blockResProd`, semicircle quantile-shift error bounds,
+elementary logarithm comparison inequalities, and shifted block exterior potential decompositions
+and edge bounds (`shiftPotConst`, `extShiftFinset0`, `shiftBlockExt`, `extSum_split_shift`,
+`abs_farEdge_shift_le`).
 -/
 
 public section

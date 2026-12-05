@@ -54,8 +54,10 @@ private lemma zmod2_eq_one_or_gen (z : Multiplicative (ZMod 2)) :
   rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) z.toAdd with h | h
   · exact Or.inl (Multiplicative.toAdd.injective h)
   · exact Or.inr (Multiplicative.toAdd.injective h)
+
 private lemma ofAdd_one_zmod2_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := fun h ↦ by
   have : (1 : ZMod 2) = 0 := Multiplicative.ofAdd.injective h; revert this; decide
+
 private lemma ofAdd_one_mul_self :
     Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
   rw [← ofAdd_add]; decide
@@ -75,13 +77,17 @@ variable {I : Type u}
 /-- Extensionality on `UniversalCoxeterWord`: equal underlying lists imply equal words. -/
 @[ext] theorem ext {u w : UniversalCoxeterWord I} (h : u.toList = w.toList) : u = w := by
   cases u; cases w; simp only [mk.injEq]; exact h
+
 /-- Injectivity of `UniversalCoxeterWord.toList`. -/
 theorem toList_injective : Function.Injective (UniversalCoxeterWord.toList (I := I)) :=
   fun _ _ h ↦ ext h
+
 /-- Word length of a reduced word in `UniversalCoxeterWord I`. -/
 @[expose] def length (w : UniversalCoxeterWord I) : ℕ := w.toList.length
+
 /-- Definitional equation for `UniversalCoxeterWord.length`. -/
 theorem length_def (w : UniversalCoxeterWord I) : w.length = w.toList.length := rfl
+
 private lemma coxeterReduce_congr_dec {α : Type u} (d₁ d₂ : DecidableEq α) (ω : List α) :
     @List.coxeterReduce α d₁ ω = @List.coxeterReduce α d₂ ω := by
   induction ω with
@@ -91,6 +97,7 @@ private lemma coxeterReduce_congr_dec {α : Type u} (d₁ d₂ : DecidableEq α)
     cases @List.coxeterReduce α d₂ l with
     | nil => rfl
     | cons b tl => dsimp only; by_cases hab : a = b <;> simp [hab]
+
 private lemma coxeterReduce_append_reverse_self [DecidableEq I] (ω : List I) :
     (ω.reverse ++ ω).coxeterReduce = [] := by
   induction ω with
@@ -99,6 +106,7 @@ private lemma coxeterReduce_append_reverse_self [DecidableEq I] (ω : List I) :
     rw [List.reverse_cons, List.append_assoc, List.singleton_append,
       ← List.coxeterReduce_append_coxeterReduce_right tl.reverse (a :: a :: tl),
       List.coxeterReduce_cons_cons_self a tl, List.coxeterReduce_append_coxeterReduce_right, ih]
+
 /-- Group structure on `UniversalCoxeterWord I` with multiplication by Coxeter reduction and
 inverse by reversal. -/
 noncomputable instance instGroup : Group (UniversalCoxeterWord I) where
@@ -119,46 +127,62 @@ noncomputable instance instGroup : Group (UniversalCoxeterWord I) where
     rw [List.append_nil]; exact List.coxeterReduce_eq_self_of_isChain_ne a.isChain
   inv_mul_cancel a := by
     let _ := Classical.decEq I; exact ext (coxeterReduce_append_reverse_self a.toList)
+
 /-- The identity word has empty underlying list. -/
 @[simp, grind =] theorem toList_one : (1 : UniversalCoxeterWord I).toList = [] := rfl
+
 /-- The identity word has length `0`. -/
 @[simp, grind =] theorem length_one : (1 : UniversalCoxeterWord I).length = 0 := rfl
+
 /-- A reduced involution word has length `0` if and only if it is the identity. -/
 @[simp, grind =] theorem length_eq_zero_iff {w : UniversalCoxeterWord I} :
     w.length = 0 ↔ w = 1 := by
   rw [length_def, List.length_eq_zero_iff, ← toList_one, toList_injective.eq_iff]
+
 /-- Inversion reverses the underlying reduced list. -/
 @[simp, grind =] theorem toList_inv (w : UniversalCoxeterWord I) :
     w⁻¹.toList = w.toList.reverse := rfl
+
 /-- Inversion preserves reduced word length. -/
 @[simp, grind =] theorem length_inv (w : UniversalCoxeterWord I) : w⁻¹.length = w.length := by
   simp [length_def]
+
 /-- The underlying list of a product is the Coxeter reduction of the concatenation. -/
 @[simp, grind =] theorem toList_mul [DecidableEq I] (u w : UniversalCoxeterWord I) :
     (u * w).toList = (u.toList ++ w.toList).coxeterReduce :=
   coxeterReduce_congr_dec (Classical.decEq I) _ _
+
 /-- Canonical involution generator `s_i` of `UniversalCoxeterWord I`. -/
 @[expose] def of (i : I) : UniversalCoxeterWord I := ⟨[i], List.isChain_singleton i⟩
+
 /-- The underlying list of generator `of i` is `[i]`. -/
 @[simp, grind =] theorem toList_of (i : I) : (of i).toList = [i] := rfl
+
 /-- Every generator `of i` has reduced length `1`. -/
 @[simp, grind =] theorem length_of (i : I) : (of i).length = 1 := rfl
+
 /-- Every generator `of i` is distinct from `1`. -/
 @[simp] theorem of_ne_one (i : I) : of i ≠ 1 := fun h ↦ by simpa using congrArg toList h
+
 /-- The generator map `of : I → UniversalCoxeterWord I` is injective. -/
 theorem of_injective : Function.Injective (of (I := I)) :=
   fun _ _ h ↦ by simpa using congrArg toList h
+
 /-- Generator embedding `of` is injective as an equivalence. -/
 @[simp] theorem of_inj {i j : I} : of i = of j ↔ i = j := of_injective.eq_iff
+
 /-- Every generator `of i` squares to `1`. -/
 @[simp, grind =] theorem of_mul_self (i : I) : of i * of i = 1 := by
   let _ := Classical.decEq I; apply ext
   rw [toList_mul, toList_of, toList_one]; exact List.coxeterReduce_cons_cons_self i []
+
 /-- Every generator `of i` satisfies `of i ^ 2 = 1`. -/
 @[simp, grind =] theorem of_sq (i : I) : of i ^ 2 = 1 := by rw [sq, of_mul_self]
+
 /-- Every generator `of i` is self-inverse. -/
 @[simp, grind =] theorem inv_of (i : I) : (of i)⁻¹ = of i :=
   inv_eq_of_mul_eq_one_left (of_mul_self i)
+
 /-- Every reduced word equals the product of generators along its `toList`. -/
 theorem prod_map_of_toList (w : UniversalCoxeterWord I) : (w.toList.map of).prod = w := by
   let _ := Classical.decEq I; rcases w with ⟨ω, hω⟩; induction ω with
@@ -168,38 +192,48 @@ theorem prod_map_of_toList (w : UniversalCoxeterWord I) : (w.toList.map of).prod
       apply ext; rw [toList_mul, toList_of, List.singleton_append]
       exact (List.coxeterReduce_eq_self_of_isChain_ne hω).symm
     rw [List.map_cons, List.prod_cons, ih hω.tail, hmul]
+
 /-- Computable reduction from `List I` into `UniversalCoxeterWord I`. -/
 @[expose] def ofList [DecidableEq I] (ω : List I) : UniversalCoxeterWord I :=
   ⟨ω.coxeterReduce, List.isChain_ne_coxeterReduce ω⟩
+
 /-- The underlying list of `ofList ω` is `ω.coxeterReduce`. -/
 @[simp, grind =] theorem toList_ofList [DecidableEq I] (ω : List I) :
     (ofList ω).toList = ω.coxeterReduce := rfl
+
 /-- Evaluating `ofList` on `w.toList` recovers `w`. -/
 @[simp, grind =] theorem ofList_toList [DecidableEq I] (w : UniversalCoxeterWord I) :
     ofList w.toList = w := ext (List.coxeterReduce_eq_self_of_isChain_ne w.isChain)
+
 /-- Evaluating `ofList` on the empty list gives `1`. -/
 @[simp, grind =] theorem ofList_nil [DecidableEq I] : ofList ([] : List I) = 1 := rfl
+
 /-- Evaluating `ofList` on a singleton list `[i]` gives `of i`. -/
 @[simp, grind =] theorem ofList_singleton [DecidableEq I] (i : I) : ofList [i] = of i := rfl
+
 /-- Evaluating `ofList` on `a :: ω` multiplies `of a` on the left. -/
 @[simp, grind =] theorem ofList_cons [DecidableEq I] (a : I) (ω : List I) :
     ofList (a :: ω) = of a * ofList ω := by
   apply ext; rw [toList_mul, toList_of, toList_ofList, toList_ofList, List.singleton_append]
   exact (List.coxeterReduce_append_coxeterReduce_right [a] ω).symm
+
 /-- `ofList` sends list concatenation to multiplication in `UniversalCoxeterWord I`. -/
 @[simp, grind =] theorem ofList_append [DecidableEq I] (ω₁ ω₂ : List I) :
     ofList (ω₁ ++ ω₂) = ofList ω₁ * ofList ω₂ := by
   apply ext; rw [toList_mul, toList_ofList, toList_ofList, toList_ofList]
   exact (List.coxeterReduce_append_coxeterReduce ω₁ ω₂).symm
+
 /-- Subadditivity of reduced word length under multiplication. -/
 theorem length_mul_le (u w : UniversalCoxeterWord I) : (u * w).length ≤ u.length + w.length := by
   classical
   simpa [length_def, List.length_append] using List.length_coxeterReduce_le (u.toList ++ w.toList)
+
 /-- Multiplication preserves total word length modulo `2`. -/
 theorem length_mul_mod_two (u w : UniversalCoxeterWord I) :
     (u * w).length % 2 = (u.length + w.length) % 2 := by
   classical
   simp [length_def, List.length_append, List.length_coxeterReduce_mod_two]
+
 /-- Left-multiplying by `of i` prepends `i` when `i` differs from the first letter. -/
 theorem toList_of_mul_of_head?_ne {i : I} {w : UniversalCoxeterWord I}
     (h : w.toList.head? ≠ some i) : (of i * w).toList = i :: w.toList := by
@@ -210,6 +244,7 @@ theorem toList_of_mul_of_head?_ne {i : I} {w : UniversalCoxeterWord I}
   | nil => exact List.isChain_singleton i
   | cons j tl =>
     exact List.isChain_cons_cons.mpr ⟨fun heq ↦ h (by simp [hw, heq]), hw ▸ w.isChain⟩
+
 /-- Right-multiplying by `of i` appends `i` when `i` differs from the last letter. -/
 theorem toList_mul_of_of_getLast?_ne {w : UniversalCoxeterWord I} {i : I}
     (h : w.toList.getLast? ≠ some i) : (w * of i).toList = w.toList ++ [i] := by
@@ -219,6 +254,7 @@ theorem toList_mul_of_of_getLast?_ne {w : UniversalCoxeterWord I} {i : I}
   refine List.isChain_append.mpr ⟨w.isChain, List.isChain_singleton i, fun a ha b hb ↦ ?_⟩
   simp only [List.head?_cons, Option.mem_some_iff] at hb; subst hb
   exact fun hab ↦ h (by simpa [hab] using ha)
+
 /-- Right-multiplying by `of i` drops the last letter when it equals `i`. -/
 theorem toList_mul_of_of_getLast?_eq {w : UniversalCoxeterWord I} {i : I}
     (h : w.toList.getLast? = some i) : (w * of i).toList = w.toList.dropLast := by
@@ -235,12 +271,14 @@ theorem toList_mul_of_of_getLast?_eq {w : UniversalCoxeterWord I} {i : I}
   rw [← List.coxeterReduce_append_coxeterReduce_right w.toList.dropLast [i, i],
     List.coxeterReduce_cons_cons_self i [], List.coxeterReduce_nil, List.append_nil,
     List.coxeterReduce_eq_self_of_isChain_ne hchain]
+
 /-- Multiplying two adjacent-distinct words whose concatenation stays adjacent-distinct
 concatenates their lists. -/
 theorem prod_append_of_isChain_ne {ω₁ ω₂ : List I} (h : (ω₁ ++ ω₂).IsChain (· ≠ ·)) :
     ∀ h₁ h₂, (⟨ω₁, h₁⟩ : UniversalCoxeterWord I) * ⟨ω₂, h₂⟩ = ⟨ω₁ ++ ω₂, h⟩ := fun _ _ ↦ by
   classical
   apply ext; rw [toList_mul]; exact List.coxeterReduce_eq_self_of_isChain_ne h
+
 private lemma prod_map_coxeterReduce {G : Type*} [Monoid G] [DecidableEq I] (f : I → G)
     (hf : ∀ i : I, f i * f i = 1) (ω : List I) :
     (ω.coxeterReduce.map f).prod = (ω.map f).prod := by
@@ -254,6 +292,7 @@ private lemma prod_map_coxeterReduce {G : Type*} [Monoid G] [DecidableEq I] (f :
       dsimp only; split_ifs with hab
       · subst hab; simp only [List.map_cons, List.prod_cons, ← mul_assoc, hf a, one_mul]
       · simp
+
 /-- Universal property of `UniversalCoxeterWord I`: any map `f : I → G` with `f i * f i = 1` lifts
 uniquely to `UniversalCoxeterWord I →* G`. -/
 def lift {G : Type*} [Monoid G] (f : I → G) (hf : ∀ i : I, f i * f i = 1) :
@@ -263,20 +302,24 @@ def lift {G : Type*} [Monoid G] (f : I → G) (hf : ∀ i : I, f i * f i = 1) :
   map_mul' u w := by
     classical
     rw [toList_mul, prod_map_coxeterReduce f hf, List.map_append, List.prod_append]
+
 /-- Formula evaluating `UniversalCoxeterWord.lift f hf` on a reduced word. -/
 theorem lift_apply {G : Type*} [Monoid G] (f : I → G)
     (hf : ∀ i : I, f i * f i = 1) (w : UniversalCoxeterWord I) :
     lift f hf w = (w.toList.map f).prod := by rfl
+
 /-- `UniversalCoxeterWord.lift f hf` sends generator `of i` to `f i`. -/
 @[simp, grind =] theorem lift_of {G : Type*} [Monoid G] (f : I → G)
     (hf : ∀ i : I, f i * f i = 1) (i : I) : lift f hf (of i) = f i := by
   simp [lift_apply]
+
 /-- Two homomorphisms out of `UniversalCoxeterWord I` agree iff they agree on all generators
 `of i`. -/
 theorem hom_ext {G : Type*} [Monoid G] {φ ψ : UniversalCoxeterWord I →* G}
     (h : ∀ i : I, φ (of i) = ψ (of i)) : φ = ψ := by
   ext w; rw [← w.prod_map_of_toList]; simp only [map_list_prod, List.map_map, Function.comp_def]
   congr 1; exact List.map_congr_left fun i _ ↦ h i
+
 /-- Bijection between involutive generator families `I → G` and `UniversalCoxeterWord I →* G`. -/
 def liftEquiv (G : Type*) [Monoid G] :
     {f : I → G // ∀ i : I, f i * f i = 1} ≃ (UniversalCoxeterWord I →* G) where
@@ -284,9 +327,11 @@ def liftEquiv (G : Type*) [Monoid G] :
   invFun φ := ⟨fun i ↦ φ (of i), fun i ↦ by rw [← map_mul, of_mul_self, map_one]⟩
   left_inv f := Subtype.ext <| funext fun i ↦ lift_of f.1 f.2 i
   right_inv φ := hom_ext fun i ↦ lift_of _ _ i
+
 /-- Forward evaluation of `UniversalCoxeterWord.liftEquiv`. -/
 @[simp, grind =] theorem liftEquiv_apply {G : Type*} [Monoid G]
     (f : {f : I → G // ∀ i : I, f i * f i = 1}) : liftEquiv G f = lift f.1 f.2 := by rfl
+
 /-- Inverse evaluation of `UniversalCoxeterWord.liftEquiv` on a generator `of i`. -/
 @[simp, grind =] theorem liftEquiv_symm_apply {G : Type*} [Monoid G]
     (φ : UniversalCoxeterWord I →* G) (i : I) : ((liftEquiv G).symm φ).1 i = φ (of i) := by rfl
@@ -299,13 +344,16 @@ open UniversalCoxeterWord
 @[expose] def involutionGen {I : Type u} (i : I) :
     Monoid.CoprodI (fun _ : I ↦ Multiplicative (ZMod 2)) :=
   Monoid.CoprodI.of (i := i) (Multiplicative.ofAdd (1 : ZMod 2))
+
 /-- Every canonical coproduct generator `involutionGen i` satisfies `s_i * s_i = 1`. -/
 @[simp, grind =] theorem involutionGen_sq {I : Type u} (i : I) :
     involutionGen i * involutionGen i = 1 := by
   rw [involutionGen, ← map_mul, ofAdd_one_mul_self, map_one]
+
 /-- Every canonical coproduct generator `involutionGen i` is nontrivial. -/
 @[simp] theorem involutionGen_ne_one {I : Type u} (i : I) : involutionGen i ≠ 1 := fun h ↦
   ofAdd_one_zmod2_ne_one (Monoid.CoprodI.of_injective i (h.trans (map_one _).symm))
+
 private noncomputable def zmod2ToWordHom {G : Type*} [Monoid G] (g : G) (hg : g * g = 1) :
     Multiplicative (ZMod 2) →* G where
   toFun x := if x = 1 then 1 else g
@@ -316,6 +364,7 @@ private noncomputable def zmod2ToWordHom {G : Type*} [Monoid G] (g : G) (hg : g 
     · simp
     · simp
     · simp [ofAdd_one_mul_self, hg]
+
 /-- Canonical group isomorphism identifying `UniversalCoxeterWord I` with
 `Monoid.CoprodI (fun _ : I ↦ Multiplicative (ZMod 2))`. -/
 @[nolint defsWithUnderscore]
@@ -329,23 +378,27 @@ noncomputable def alternatingWord_reducedNormalForm_equiv (I : Type u) :
       rcases zmod2_eq_one_or_gen x with rfl | rfl
       · simp [fwd, bwd]
       · simp [fwd, bwd, zmod2ToWordHom, involutionGen])
+
 /-- `alternatingWord_reducedNormalForm_equiv` sends `of i` to `involutionGen i`. -/
 @[simp, grind =] theorem alternatingWord_reducedNormalForm_equiv_of {I : Type u} (i : I) :
     alternatingWord_reducedNormalForm_equiv I (UniversalCoxeterWord.of i) = involutionGen i := by
   change UniversalCoxeterWord.lift involutionGen involutionGen_sq (UniversalCoxeterWord.of i) = _
   exact UniversalCoxeterWord.lift_of _ _ i
+
 /-- Definitional unfolding of `alternatingWord_reducedNormalForm_equiv` on generators. -/
 theorem alternatingWord_reducedNormalForm_equiv_def (I : Type u) :
     (alternatingWord_reducedNormalForm_equiv I : UniversalCoxeterWord I →*
         Monoid.CoprodI (fun _ : I ↦ Multiplicative (ZMod 2))) =
       UniversalCoxeterWord.lift involutionGen involutionGen_sq :=
   UniversalCoxeterWord.hom_ext fun i ↦ by simp
+
 /-- The inverse of `alternatingWord_reducedNormalForm_equiv` sends `involutionGen i` to `of i`. -/
 @[simp, grind =] theorem alternatingWord_reducedNormalForm_equiv_symm_involutionGen {I : Type u}
     (i : I) : (alternatingWord_reducedNormalForm_equiv I).symm (involutionGen i) =
       UniversalCoxeterWord.of i :=
   (alternatingWord_reducedNormalForm_equiv I).symm_apply_eq.mpr
     (alternatingWord_reducedNormalForm_equiv_of i).symm
+
 private lemma isChain_map_sigma {I : Type u} {ω : List I} (h : ω.IsChain (· ≠ ·)) :
     (ω.map fun i ↦ (⟨i, Multiplicative.ofAdd (1 : ZMod 2)⟩ :
       Σ _ : I, Multiplicative (ZMod 2))).IsChain (fun a b ↦ a.1 ≠ b.1) := by
@@ -357,12 +410,14 @@ private lemma isChain_map_sigma {I : Type u} {ω : List I} (h : ω.IsChain (· �
     | cons b bs =>
       obtain ⟨hab, htl⟩ := List.isChain_cons_cons.mp h
       exact List.isChain_cons_cons.mpr ⟨hab, ih htl⟩
+
 private def toCoprodIWord {I : Type u} (w : UniversalCoxeterWord I) :
     Monoid.CoprodI.Word (fun _ : I ↦ Multiplicative (ZMod 2)) where
   toList := w.toList.map fun i ↦ ⟨i, Multiplicative.ofAdd 1⟩
   ne_one := by
     rintro ⟨i, x⟩ hx; obtain ⟨j, _, h⟩ := List.mem_map.mp hx; cases h; exact ofAdd_one_zmod2_ne_one
   chain_ne := isChain_map_sigma w.isChain
+
 /-- The coproduct normal-form list matches `w.toList` letter by letter. -/
 @[simp] theorem coprodIWord_equiv_alternatingWord_toList {I : Type u} [DecidableEq I]
     (w : UniversalCoxeterWord I) :
@@ -377,24 +432,28 @@ private def toCoprodIWord {I : Type u} (w : UniversalCoxeterWord I) :
   rw [← hprod, show (toCoprodIWord w).prod =
     Monoid.CoprodI.Word.equiv.symm (toCoprodIWord w) from rfl,
     Monoid.CoprodI.Word.equiv.apply_symm_apply]; rfl
+
 /-- Reduced length equals the coproduct normal-form length. -/
 theorem length_eq_wordLen_alternatingWord {I : Type u} [DecidableEq I]
     (w : UniversalCoxeterWord I) :
     w.length =
       (Monoid.CoprodI.Word.equiv (alternatingWord_reducedNormalForm_equiv I w)).toList.length := by
   simp [UniversalCoxeterWord.length_def]
+
 /-- Canonical group isomorphism `W ≃* UniversalCoxeterWord I` for any universal Coxeter system
 `cs : CoxeterSystem M W` (`hM : M.IsUniversal`). -/
 noncomputable def universalCoxeterNormalFormEquiv {I : Type u} {W : Type v} [Group W]
     {M : CoxeterMatrix I} (cs : CoxeterSystem M W) (hM : M.IsUniversal) :
     W ≃* UniversalCoxeterWord I :=
   (cs.universalCoprodIEquiv hM).trans (alternatingWord_reducedNormalForm_equiv I).symm
+
 /-- `universalCoxeterNormalFormEquiv` sends simple reflections `cs.simple i` to `of i`. -/
 @[simp, grind =] theorem universalCoxeterNormalFormEquiv_simple {I : Type u} {W : Type v} [Group W]
     {M : CoxeterMatrix I} (cs : CoxeterSystem M W) (hM : M.IsUniversal) (i : I) :
     universalCoxeterNormalFormEquiv cs hM (cs.simple i) = UniversalCoxeterWord.of i := by
   rw [universalCoxeterNormalFormEquiv, MulEquiv.trans_apply, cs.universalCoprodIEquiv_simple hM i]
   exact alternatingWord_reducedNormalForm_equiv_symm_involutionGen i
+
 /-- `universalCoxeterNormalFormEquiv` matches `cs.universalWord hM w`. -/
 @[simp, grind =] theorem toList_universalCoxeterNormalFormEquiv {I : Type u} {W : Type v} [Group W]
     {M : CoxeterMatrix I} (cs : CoxeterSystem M W) (hM : M.IsUniversal) (w : W) :
@@ -410,6 +469,7 @@ noncomputable def universalCoxeterNormalFormEquiv {I : Type u} {W : Type v} [Gro
     simpa [e] using hmap (e w)
   exact cs.eq_universalWord_of_isReduced hM
     ((cs.isReduced_iff_isChain_ne hM).mpr (e w).isChain) hprod
+
 /-- `universalCoxeterNormalFormEquiv` preserves Coxeter word length. -/
 @[simp, grind =] theorem length_universalCoxeterNormalFormEquiv {I : Type u} {W : Type v} [Group W]
     {M : CoxeterMatrix I} (cs : CoxeterSystem M W) (hM : M.IsUniversal) (w : W) :
@@ -429,21 +489,26 @@ noncomputable def subsetParityHom {I : Type u} (S : Set I) :
   classical
   exact lift (fun i ↦ if i ∈ S then Multiplicative.ofAdd (1 : ZMod 2) else 1) fun i ↦ by
     by_cases hi : i ∈ S <;> simp [hi, ofAdd_one_mul_self]
+
 /-- Evaluation of `subsetParityHom S` on a generator `of i`. -/
 @[simp, grind =] theorem subsetParityHom_of {I : Type u} (S : Set I) (i : I) [Decidable (i ∈ S)] :
     subsetParityHom S (of i) = if i ∈ S then Multiplicative.ofAdd (1 : ZMod 2) else 1 := by
   classical
   simp only [subsetParityHom, lift_of]; by_cases hi : i ∈ S <;> simp [hi]
+
 /-- Exact word-length parity homomorphism `UniversalCoxeterWord I →* Multiplicative (ZMod 2)`. -/
 def parityHom (I : Type u) : UniversalCoxeterWord I →* Multiplicative (ZMod 2) :=
   lift (fun _ ↦ Multiplicative.ofAdd (1 : ZMod 2)) fun _ ↦ by rw [← ofAdd_add]; decide
+
 /-- Definitional unfolding of `parityHom I`. -/
 theorem parityHom_def (I : Type u) :
     parityHom I = lift (fun _ ↦ Multiplicative.ofAdd (1 : ZMod 2))
       fun _ ↦ by rw [← ofAdd_add]; decide := by rfl
+
 /-- Every generator `of i` has odd parity under `parityHom I`. -/
 @[simp, grind =] theorem parityHom_of {I : Type u} (i : I) :
     parityHom I (of i) = Multiplicative.ofAdd (1 : ZMod 2) := lift_of _ _ i
+
 private lemma zmod2_natCast_eq_zero_iff (n : ℕ) : (n : ZMod 2) = 0 ↔ Even n := by
   rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · exact ⟨fun _ ↦ ⟨k, rfl⟩, fun _ ↦ by
@@ -453,6 +518,7 @@ private lemma zmod2_natCast_eq_zero_iff (n : ℕ) : (n : ZMod 2) = 0 ↔ Even n 
       have h2 : (2 : ZMod 2) = 0 := by decide
       push_cast at h; rw [h2, zero_mul, zero_add] at h; exact absurd h (by decide),
       fun h ↦ absurd h (by simp)⟩
+
 /-- `parityHom I w` equals the parity of the reduced length `w.length`. -/
 theorem parityHom_eq_ofAdd_length {I : Type u} (w : UniversalCoxeterWord I) :
     parityHom I w = Multiplicative.ofAdd ((w.length : ℕ) : ZMod 2) := by
@@ -464,16 +530,20 @@ theorem parityHom_eq_ofAdd_length {I : Type u} (w : UniversalCoxeterWord I) :
     conv_lhs => rw [hsplit]
     rw [map_mul, parityHom_of, ih hω.tail, ← ofAdd_add, length_def, length_def, List.length_cons,
       Nat.cast_add, Nat.cast_one, add_comm]
+
 /-- Kernel subgroup of even-length reduced words in `UniversalCoxeterWord I`. -/
 noncomputable def parityKer (I : Type u) : Subgroup (UniversalCoxeterWord I) := (parityHom I).ker
+
 /-- Definitional unfolding of `parityKer I` as `(parityHom I).ker`. -/
 theorem parityKer_def (I : Type u) : parityKer I = (parityHom I).ker := by rfl
+
 /-- A reduced word lies in `parityKer I` if and only if its length is even. -/
 @[simp, grind =] theorem mem_parityKer_iff_even_length {I : Type u} {w : UniversalCoxeterWord I} :
     w ∈ parityKer I ↔ Even w.length := by
   change parityHom I w = 1 ↔ Even w.length
   rw [parityHom_eq_ofAdd_length, ← ofAdd_zero, Multiplicative.ofAdd.injective.eq_iff,
     zmod2_natCast_eq_zero_iff]
+
 /-- `parityHom I` is surjective whenever `I` is nonempty. -/
 theorem parityHom_surjective_of_nonempty {I : Type u} (hI : Nonempty I) :
     Function.Surjective (parityHom I) := by
@@ -481,28 +551,35 @@ theorem parityHom_surjective_of_nonempty {I : Type u} (hI : Nonempty I) :
   rcases zmod2_eq_one_or_gen y with rfl | rfl
   · exact ⟨1, map_one _⟩
   · exact ⟨of i₀, parityHom_of i₀⟩
+
 /-- For nonempty `I`, the even-length kernel `parityKer I` has index `2`. -/
 theorem index_parityKer_of_nonempty {I : Type u} (hI : Nonempty I) : (parityKer I).index = 2 := by
   rw [parityKer_def, Subgroup.index_eq_card,
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective (parityHom I)
       (parityHom_surjective_of_nonempty hI)).toEquiv,
     Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card, ZMod.card]
+
 /-- For empty `I`, the parity kernel `parityKer I` is the whole trivial group. -/
 theorem parityKer_eq_top_of_isEmpty {I : Type u} [IsEmpty I] : parityKer I = ⊤ :=
   eq_top_iff.mpr fun w _ ↦ mem_parityKer_iff_even_length.mpr <| match hw : w.toList with
     | [] => by simp [length_def, hw]
     | a :: _ => isEmptyElim a
+
 /-- Canonical pair generator `of i₀ * of j` of `parityKer I`. -/
 noncomputable def evenPairGen {I : Type u} (i₀ : I) (j : {i : I // i ≠ i₀}) : parityKer I :=
   ⟨of i₀ * of j.1, by
     change parityHom I (of i₀ * of j.1) = 1; rw [map_mul, parityHom_of, parityHom_of]; decide⟩
+
 /-- Underlying word of the pair generator `evenPairGen i₀ j`. -/
 @[simp, grind =] theorem coe_evenPairGen {I : Type u} (i₀ : I) (j : {i : I // i ≠ i₀}) :
     (evenPairGen i₀ j : UniversalCoxeterWord I) = of i₀ * of j.1 := by rfl
+
 private def freePairExpand {I : Type u} (i₀ : I) : {i : I // i ≠ i₀} × Bool → List I
   | (j, true) => [i₀, j.1] | (j, false) => [j.1, i₀]
+
 private def freeWordExpand {I : Type u} (i₀ : I) (L : List ({i : I // i ≠ i₀} × Bool)) : List I :=
   (L.map (freePairExpand i₀)).flatten
+
 private lemma isReduced_freeWordExpand_aux {I : Type u} [DecidableEq I] (i₀ : I) :
     ∀ L : List ({i : I // i ≠ i₀} × Bool), FreeGroup.IsReduced L →
       match L with
@@ -552,6 +629,7 @@ private lemma isReduced_freeWordExpand_aux {I : Type u} [DecidableEq I] (i₀ : 
       · obtain ⟨r, hr⟩ := ihtl; refine ⟨i₀ :: j₁.1 :: r, ?_⟩; rw [happ, hr]
         exact List.coxeterReduce_eq_self_of_isChain_ne (List.isChain_cons_cons.mpr
           ⟨j.2.symm, List.isChain_cons_cons.mpr ⟨j.2, hr ▸ List.isChain_ne_coxeterReduce _⟩⟩)
+
 /-- Explicit isomorphism identifying `UniversalCoxeterWord.parityKer I` with
 `FreeGroup {i : I // i ≠ i₀}` via `j ↦ of i₀ * of j`. -/
 noncomputable def parityKerFreeGroupEquiv {I : Type u} (i₀ : I) :
@@ -617,6 +695,7 @@ noncomputable def parityKerFreeGroupEquiv {I : Type u} (i₀ : I) :
     rw [FreeGroup.mk_toWord, congrArg Subtype.val hx] at hmk_x
     exact hexp_ne (congrArg toList hmk_x.symm)
   exact (MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).symm
+
 /-- The inverse of `parityKerFreeGroupEquiv i₀` sends `FreeGroup.of j` to `evenPairGen i₀ j`. -/
 @[simp, grind =] theorem parityKerFreeGroupEquiv_symm_of {I : Type u} (i₀ : I)
     (j : {i : I // i ≠ i₀}) :
@@ -624,6 +703,7 @@ noncomputable def parityKerFreeGroupEquiv {I : Type u} (i₀ : I) :
   classical
   change FreeGroup.lift (evenPairGen i₀) (FreeGroup.of j) = evenPairGen i₀ j
   exact FreeGroup.lift_apply_of
+
 /-- For `I = Fin (n + 1)`, `parityKer` is isomorphic to `FreeGroup (Fin n)`. -/
 theorem parityKer_fin_succ_mulEquiv_freeGroup (n : ℕ) :
     Nonempty (parityKer (Fin (n + 1)) ≃* FreeGroup (Fin n)) := by
@@ -632,6 +712,7 @@ theorem parityKer_fin_succ_mulEquiv_freeGroup (n : ℕ) :
       left_inv := fun i ↦ Subtype.ext (Fin.succ_pred i.1 i.2),
       right_inv := fun k ↦ Fin.pred_succ k }
   exact ⟨(parityKerFreeGroupEquiv (0 : Fin (n + 1))).trans (FreeGroup.freeGroupCongr eIdx)⟩
+
 /-- For `I = Fin (n + 1)`, `parityKer` is finitely generated of group rank `n`. -/
 theorem rank_parityKer_fin_succ (n : ℕ) :
     ∃ hFG : Group.FG (parityKer (Fin (n + 1))), @Group.rank _ _ hFG = n := by
@@ -651,17 +732,22 @@ variable {I : Type u}
 `w.toList` remains stutter-free (`IsChain (· ≠ ·)`). -/
 def IsCyclicallyReduced (w : UniversalCoxeterWord I) : Prop :=
   ∀ t : ℕ, (w.toList.rotate t).IsChain (· ≠ ·)
+
 /-- Definitional unfolding of `IsCyclicallyReduced`. -/
 theorem isCyclicallyReduced_def (w : UniversalCoxeterWord I) :
     w.IsCyclicallyReduced = ∀ t : ℕ, (w.toList.rotate t).IsChain (· ≠ ·) := by rfl
+
 /-- Characterization of cyclic reduction via head/last distinctness for length `≥ 2`. -/
 @[simp, grind =] theorem isCyclicallyReduced_iff {w : UniversalCoxeterWord I} :
     w.IsCyclicallyReduced ↔ ∀ t : ℕ, (w.toList.rotate t).IsChain (· ≠ ·) := Iff.rfl
+
 /-- The identity word `1` is cyclically reduced. -/
 theorem isCyclicallyReduced_one : (1 : UniversalCoxeterWord I).IsCyclicallyReduced :=
   fun _ ↦ by simp
+
 /-- Every single generator `of i` is cyclically reduced. -/
 theorem isCyclicallyReduced_of (i : I) : (of i).IsCyclicallyReduced := fun _ ↦ by simp
+
 /-- A cyclically reduced word of length `≥ 2` has distinct first and last letters. -/
 theorem head_ne_getLast_of_isCyclicallyReduced {w : UniversalCoxeterWord I}
     (hc : w.IsCyclicallyReduced) (h2 : 2 ≤ w.length) :
@@ -683,6 +769,7 @@ theorem head_ne_getLast_of_isCyclicallyReduced {w : UniversalCoxeterWord I}
     have hlast : (a :: tl).getLast (List.cons_ne_nil a tl) = b := by
       simpa [b] using List.getLast_cons htl_ne
     exact hlast ▸ hba.symm
+
 /-- A reduced word whose first and last letters differ is cyclically reduced. -/
 theorem isCyclicallyReduced_of_head_ne_getLast {w : UniversalCoxeterWord I}
     (hne : w.toList ≠ []) (h : w.toList.head hne ≠ w.toList.getLast hne) :
@@ -711,6 +798,7 @@ theorem isCyclicallyReduced_of_head_ne_getLast {w : UniversalCoxeterWord I}
       rw [List.getLast?_eq_some_getLast (List.cons_ne_nil x xs), Option.mem_some_iff] at ha
       rw [List.head?_cons, Option.mem_some_iff] at hb
       subst ha; subst hb; rw [hx_last, hy_head]; exact h.symm
+
 /-- Every `w : UniversalCoxeterWord I` admits `w = u * c * u⁻¹` with `c` cyclically reduced and
 `w.toList = u.toList ++ c.toList ++ u.toList.reverse`. -/
 theorem exists_conj_isCyclicallyReduced (w : UniversalCoxeterWord I) :
@@ -778,6 +866,7 @@ theorem exists_conj_isCyclicallyReduced (w : UniversalCoxeterWord I) :
           rw [hu_list, List.reverse_cons, hw_split]
           have hmid_eq : mid = u'.toList ++ c.toList ++ u'.toList.reverse := hw'_list
           rw [hmid_eq]; simp [List.append_assoc]
+
 private lemma isChain_replicate_flatten {ω : List I} (hω : ω.IsChain (· ≠ ·)) (hne : ω ≠ [])
     (hhl : ω.head hne ≠ ω.getLast hne) :
     ∀ n : ℕ, ((List.replicate n ω).flatten).IsChain (· ≠ ·)
@@ -794,6 +883,7 @@ private lemma isChain_replicate_flatten {ω : List I} (hω : ω.IsChain (· ≠ 
       have hhead : (ω ++ (List.replicate m ω).flatten).head? = some (ω.head hne) := by
         cases ω with | nil => exact absurd rfl hne | cons _ _ => rfl
       rw [hhead, Option.mem_some_iff] at hb; subst ha; subst hb; exact hhl.symm
+
 /-- Powers of a cyclically reduced word of length `≥ 2` have linear length `k * c.length`. -/
 theorem length_pow_of_isCyclicallyReduced {c : UniversalCoxeterWord I}
     (hc : c.IsCyclicallyReduced) (h2 : 2 ≤ c.length) (k : ℕ) : (c ^ k).length = k * c.length := by
@@ -811,6 +901,7 @@ theorem length_pow_of_isCyclicallyReduced {c : UniversalCoxeterWord I}
         List.replicate_succ, List.flatten_cons]
   rw [length_def, hpow k, List.length_flatten, List.map_replicate, List.sum_replicate, smul_eq_mul,
     length_def]
+
 /-- Every cyclically reduced word of length `≥ 2` has infinite order. -/
 theorem not_isOfFinOrder_of_isCyclicallyReduced_two_le {c : UniversalCoxeterWord I}
     (hc : c.IsCyclicallyReduced) (h2 : 2 ≤ c.length) : ¬ IsOfFinOrder c := by
@@ -820,6 +911,7 @@ theorem not_isOfFinOrder_of_isCyclicallyReduced_two_le {c : UniversalCoxeterWord
   rcases Nat.mul_eq_zero.mp hlen with rfl | hc0
   · exact Nat.lt_irrefl 0 hk_pos
   · omega
+
 /-- An element of `UniversalCoxeterWord I` has finite order iff its square is `1`. -/
 theorem isOfFinOrder_iff_sq_eq_one (w : UniversalCoxeterWord I) : IsOfFinOrder w ↔ w ^ 2 = 1 := by
   refine ⟨fun hw ↦ ?_, fun hsq ↦ isOfFinOrder_iff_pow_eq_one.mpr ⟨2, by decide, hsq⟩⟩
@@ -836,6 +928,7 @@ theorem isOfFinOrder_iff_sq_eq_one (w : UniversalCoxeterWord I) : IsOfFinOrder w
         have hca : (⟨[a], hω⟩ : UniversalCoxeterWord I) = of a := rfl
         rw [hca, conj_pow, of_sq, mul_one, mul_inv_cancel]
       | cons b bs => simp [length_def] at h2
+
 /-- The centralizer of a simple reflection `of i` in `UniversalCoxeterWord I` is `⟨of i⟩`. -/
 theorem centralizer_of_eq_zpowers (i : I) :
     Subgroup.centralizer {of i} = Subgroup.zpowers (of i) := by
@@ -877,6 +970,7 @@ theorem centralizer_of_eq_zpowers (i : I) :
         have heq :=
           hl.symm.trans ((congrArg toList hc).trans (toList_mul_of_of_getLast?_ne hlast_ne))
         exact hai (List.cons.inj heq).1.symm
+
 /-- The centralizer of any conjugate `u * of i * u⁻¹` is the cyclic subgroup it generates. -/
 theorem centralizer_conj_of_eq_zpowers (u : UniversalCoxeterWord I) (i : I) :
     Subgroup.centralizer {u * of i * u⁻¹} = Subgroup.zpowers (u * of i * u⁻¹) := by

@@ -661,23 +661,33 @@ variable {n : Type*}
 
 /-- Zero symmetric matrix. -/
 instance instZero : Zero (SymmMatrix n) := ⟨⟨0, Matrix.isSymm_zero⟩⟩
+
 /-- Entrywise addition of symmetric matrices. -/
 instance instAdd : Add (SymmMatrix n) := ⟨fun A B ↦ ⟨A.val + B.val, A.isSymm.add B.isSymm⟩⟩
+
 /-- Entrywise negation of symmetric matrices. -/
 instance instNeg : Neg (SymmMatrix n) := ⟨fun A ↦ ⟨-A.val, A.isSymm.neg⟩⟩
+
 /-- Entrywise subtraction of symmetric matrices. -/
 instance instSub : Sub (SymmMatrix n) := ⟨fun A B ↦ ⟨A.val - B.val, A.isSymm.sub B.isSymm⟩⟩
+
 /-- Natural scalar multiplication on `SymmMatrix n`. -/
 instance instSMulNat : SMul ℕ (SymmMatrix n) := ⟨fun k A ↦ ⟨k • A.val, A.isSymm.smul k⟩⟩
+
 /-- Integer scalar multiplication on `SymmMatrix n`. -/
 instance instSMulInt : SMul ℤ (SymmMatrix n) := ⟨fun k A ↦ ⟨k • A.val, A.isSymm.smul k⟩⟩
+
 /-- Real scalar multiplication on `SymmMatrix n`. -/
 instance instSMulReal : SMul ℝ (SymmMatrix n) := ⟨fun c A ↦ ⟨c • A.val, A.isSymm.smul c⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : SymmMatrix n).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (A B : SymmMatrix n) : (A + B).val = A.val + B.val := rfl
+
 @[simp, grind =] theorem neg_val (A : SymmMatrix n) : (-A).val = -A.val := rfl
+
 @[simp, grind =] theorem sub_val (A B : SymmMatrix n) : (A - B).val = A.val - B.val := rfl
+
 @[simp, grind =] theorem smul_val (c : ℝ) (A : SymmMatrix n) : (c • A).val = c • A.val := rfl
 
 /-- Additive commutative group structure on `SymmMatrix n`. -/

@@ -199,8 +199,11 @@ private lemma hasDerivAt_piecewise_unit {f p p' : ℝ → ℝ} {c₀ c₁ : ℝ}
       exact (hasDerivAt_const x c₁).congr_of_eventuallyEq hev
 
 private def smoothRampD1 (x : ℝ) : ℝ := if 0 < x ∧ x < 1 then rampP1 x else 0
+
 private def smoothRampD2 (x : ℝ) : ℝ := if 0 < x ∧ x < 1 then rampP2 x else 0
+
 private def smoothRampD3 (x : ℝ) : ℝ := if 0 < x ∧ x < 1 then rampP3 x else 0
+
 private def smoothRampD4 (x : ℝ) : ℝ := if 0 < x ∧ x < 1 then rampP4 x else 0
 
 private lemma hasDerivAt_smoothRamp (x : ℝ) : HasDerivAt smoothRamp (smoothRampD1 x) x :=

@@ -50,6 +50,7 @@ private lemma mem_annihilator_restrictScalars_span_singleton (x : R)
       ((ModuleCat.restrictScalars.{v, u, u} (Ideal.Quotient.mk (Ideal.span {x}))).obj X) := by
   rw [Module.mem_annihilator]; intro m; rw [ModuleCat.restrictScalars.smul_def,
     Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self x), zero_smul]; rfl
+
 private noncomputable def homQuotientEquiv {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) :
     (X ⟶ ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) ≃+
@@ -76,12 +77,14 @@ private noncomputable def homQuotientEquiv {x : R} {M : Type v} [AddCommGroup M]
       (R := R) (S := R ⧸ Ideal.span {x}) (QuotSMulTop x M) _).trans
       (restrictScalars.map_apply _ (inv v) m)),
     map_add' _ _ := by rw [Functor.map_add, Preadditive.add_comp] }
+
 private lemma homQuotientEquiv_apply {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x}))
     (u : X ⟶ ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) : homQuotientEquiv X u =
       (ModuleCat.restrictScalars.{v, u, u} (Ideal.Quotient.mk (Ideal.span {x}))).map u ≫
         (ModuleCat.restrictScalarsAlgebraMapIso
           (R := R) (S := R ⧸ Ideal.span {x}) (QuotSMulTop x M)).hom := rfl
+
 private lemma homQuotientEquiv_smul {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) (r : R)
     (u : X ⟶ ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) :
@@ -100,9 +103,11 @@ variable [Small.{v} R]
 /-- Canonical `R`-module structure on `Ext X Y i` for `(R ⧸ I)`-modules `X, Y`. -/
 noncomputable instance instModuleQuotientExt {I : Ideal R} (X Y : ModuleCat.{v} (R ⧸ I)) (i : ℕ) :
     Module R (Ext X Y i) := Module.compHom (Ext X Y i) (algebraMap R (R ⧸ I))
+
 /-- Scalar tower `R → R ⧸ I → Ext X Y i` for `(R ⧸ I)`-modules `X, Y`. -/
 instance instIsScalarTowerQuotientExt {I : Ideal R} (X Y : ModuleCat.{v} (R ⧸ I)) (i : ℕ) :
     IsScalarTower R (R ⧸ I) (Ext X Y i) := ⟨fun r s z ↦ mul_smul (algebraMap R (R ⧸ I) r) s z⟩
+
 private lemma extZeroQuotientAddEquiv_smul {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) (r : R)
     (α : Ext X (ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) 0) :
@@ -116,6 +121,7 @@ private lemma extZeroQuotientAddEquiv_smul {x : R} {M : Type v} [AddCommGroup M]
   dsimp only [AddEquiv.trans_apply]
   rw [hr, ← Ext.mk₀_smul, hlin, hlin, homQuotientEquiv_smul]
   exact Ext.mk₀_smul r (homQuotientEquiv X u)
+
 private noncomputable def extZeroQuotientEquiv {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) :
     Ext X (ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) 0 ≃ₗ[R]
@@ -123,12 +129,14 @@ private noncomputable def extZeroQuotientEquiv {x : R} {M : Type v} [AddCommGrou
         (ModuleCat.of R (QuotSMulTop x M)) 0 :=
   { Ext.addEquiv₀.trans ((homQuotientEquiv X).trans Ext.addEquiv₀.symm) with
     map_smul' := extZeroQuotientAddEquiv_smul X }
+
 private lemma extZeroQuotientEquiv_mk₀ {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x}))
     (u : X ⟶ ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) :
     extZeroQuotientEquiv X (Ext.mk₀ u) = Ext.mk₀ (homQuotientEquiv X u) :=
   congrArg (fun w ↦ Ext.mk₀ (homQuotientEquiv X w))
     ((Ext.mk₀_bijective X _).1 (Ext.mk₀_addEquiv₀_apply (Ext.mk₀ u)))
+
 private noncomputable def reesPhiZero {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (hxM : IsSMulRegular M x) (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) :
     Ext X (ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) 0 →ₗ[R]
@@ -137,6 +145,7 @@ private noncomputable def reesPhiZero {x : R} {M : Type v} [AddCommGroup M] [Mod
   (Ext.postcompOfLinear (hxM.smulShortComplex_shortExact (M := ModuleCat.of R M)).extClass R
     ((ModuleCat.restrictScalars.{v, u, u} (Ideal.Quotient.mk (Ideal.span {x}))).obj X)
     (zero_add 1)).comp (extZeroQuotientEquiv X).toLinearMap
+
 private lemma reesPhiZero_bijective {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (hxM : IsSMulRegular M x) (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) :
     Function.Bijective (reesPhiZero hxM X) := by
@@ -166,6 +175,7 @@ private lemma reesPhiZero_bijective {x : R} {M : Type v} [AddCommGroup M] [Modul
     exact Ext.covariant_sequence_exact₁ (F.obj X) hSE w (by
       simpa only [LinearMap.flip_apply, Ext.bilinearCompOfLinear_apply_apply, LinearMap.zero_apply]
         using LinearMap.congr_fun hkill w) (zero_add 1)
+
 private lemma reesPhiZero_naturality {x : R} {M : Type v} [AddCommGroup M] [Module R M]
     (hxM : IsSMulRegular M x) {X Y : ModuleCat.{v} (R ⧸ Ideal.span {x})} (u : X ⟶ Y)
     (α : Ext Y (ModuleCat.of (R ⧸ Ideal.span {x}) (QuotSMulTop x M)) 0) :
@@ -185,6 +195,7 @@ private lemma reesPhiZero_naturality {x : R} {M : Type v} [AddCommGroup M] [Modu
   exact (Ext.mk₀_comp_mk₀_assoc
     ((ModuleCat.restrictScalars.{v, u, u} (Ideal.Quotient.mk (Ideal.span {x}))).map u)
     (homQuotientEquiv Y v : _ ⟶ ((ModuleCat.of R M).smulShortComplex x).X₃) hSE.extClass).symm
+
 private lemma subsingleton_ext_restrictScalars_of_projective {x : R} (hxR : IsSMulRegular R x)
     (M : ModuleCat.{v} R) (P : ModuleCat.{v} (R ⧸ Ideal.span {x})) [Projective P] (j : ℕ) :
     Subsingleton (Ext ((ModuleCat.restrictScalars.{v, u, u}
@@ -193,6 +204,7 @@ private lemma subsingleton_ext_restrictScalars_of_projective {x : R} (hxR : IsSM
     hxR (by change x * z = x * 0; rw [hz, mul_zero])
   have := ModuleCat.hasProjectiveDimensionLT_restrictScalars_of_projective hx_nzd P
   exact HasProjectiveDimensionLT.subsingleton _ 2 (j + 2) (by omega) M
+
 private noncomputable def reesEquivOne {x : R} (hxR : IsSMulRegular R x)
     {M : Type v} [AddCommGroup M] [Module R M] (hxM : IsSMulRegular M x)
     (X : ModuleCat.{v} (R ⧸ Ideal.span {x})) :
@@ -226,6 +238,7 @@ private noncomputable def reesEquivOne {x : R} (hxR : IsSMulRegular R x)
   exact (β₁.quotKerEquivOfSurjective (precomp_extClass_surjective_of_projective_X₂ Qbar hT 0)).symm
     |>.trans ((Submodule.Quotient.equiv _ _ eK hmap_ker).trans <| β₂.quotKerEquivOfSurjective
       fun y ↦ Ext.contravariant_sequence_exact₃ hTR M₀ y (hP₂_sub.elim _ _) (add_comm 1 1))
+
 /-- **Rees's change-of-rings isomorphism** on `ModuleCat.restrictScalars`:
 `Ext_{R/(x)}^i(X, M / x M) ≃ₗ[R] Ext_R^{i+1}(X, M)` for `x` regular on `R` and `M`. -/
 noncomputable def reesExtRestrictLinearEquiv {x : R} (hxR : IsSMulRegular R x)
@@ -258,6 +271,7 @@ noncomputable def reesExtRestrictLinearEquiv {x : R} (hxR : IsSMulRegular R x)
       fun y ↦ Ext.contravariant_sequence_exact₃ hTR M₀ y (hP_m3.elim _ _) (add_comm 1 (m + 2))⟩
     (LinearEquiv.ofBijective δ₁ hδ₁_bij).symm.trans
       ((reesExtRestrictLinearEquiv hxR hxM T.X₁ (m + 1)).trans (LinearEquiv.ofBijective δ₂ hδ₂_bij))
+
 /-- Action of `reesExtRestrictLinearEquiv` in degree `0` on `Ext.mk₀ u`. -/
 @[simp] theorem reesExtRestrictLinearEquiv_zero_mk₀ {x : R} (hxR : IsSMulRegular R x)
     {M : Type v} [AddCommGroup M] [Module R M] (hxM : IsSMulRegular M x)
@@ -270,6 +284,7 @@ noncomputable def reesExtRestrictLinearEquiv {x : R} (hxR : IsSMulRegular R x)
         (hxM.smulShortComplex_shortExact (M := ModuleCat.of R M)).extClass (zero_add 1) := by
   change Ext.postcompOfLinear _ R _ (zero_add 1) (extZeroQuotientEquiv X (Ext.mk₀ u)) = _
   rw [extZeroQuotientEquiv_mk₀]; rfl
+
 /-- **Rees's change-of-rings isomorphism for `Ext`.** Over any commutative ring `R`, for `x : R`
 regular on `R` and `M` and any `(R ⧸ Ideal.span {x})`-module `L`,
 `Ext_{R/(x)}^i(L, QuotSMulTop x M) ≃ₗ[R] Ext_R^{i+1}(L, M)`. -/
@@ -284,6 +299,7 @@ noncomputable def reesExtLinearEquiv {x : R} (hxR : IsSMulRegular R x)
     (((linearExtFunctor R (ModuleCat.{v} R) (i + 1)).mapIso
       (ModuleCat.restrictScalarsAlgebraMapIso
         (R := R) (S := R ⧸ Ideal.span {x}) L).symm.op).app (ModuleCat.of R M)).toLinearEquiv
+
 /-- Definitional unfolding of `ModuleCat.reesExtLinearEquiv` via `reesExtRestrictLinearEquiv` and
 `ModuleCat.restrictScalarsAlgebraMapIso`. -/
 theorem reesExtLinearEquiv_def {x : R} (hxR : IsSMulRegular R x)
@@ -295,6 +311,7 @@ theorem reesExtLinearEquiv_def {x : R} (hxR : IsSMulRegular R x)
         (((linearExtFunctor R (ModuleCat.{v} R) (i + 1)).mapIso
           (ModuleCat.restrictScalarsAlgebraMapIso (R := R) (S := R ⧸ Ideal.span {x}) L).symm.op).app
           (ModuleCat.of R M)).toLinearEquiv := by ext; rfl
+
 /-- Action of `reesExtLinearEquiv` in degree `0` on `Ext.mk₀ u`. -/
 @[simp] theorem reesExtLinearEquiv_zero_mk₀ {x : R} (hxR : IsSMulRegular R x)
     {M : Type v} [AddCommGroup M] [Module R M] (hxM : IsSMulRegular M x)
@@ -319,6 +336,7 @@ theorem reesExtLinearEquiv_def {x : R} (hxR : IsSMulRegular R x)
         (R := R) (S := R ⧸ Ideal.span {x}) (QuotSMulTop x M)).hom
   rw [reesExtLinearEquiv_def, LinearEquiv.trans_apply, reesExtRestrictLinearEquiv_zero_mk₀]
   exact Ext.mk₀_comp_mk₀_assoc f₁ f₂ hSE.extClass
+
 /-- Over a commutative ring `R`, for `R`-regular and `M`-regular `x` and an
 `(R ⧸ Ideal.span {x})`-module `L`, `Ext_{R/(x)}^i(L, M ⧸ x M)` vanishes if and only if
 `Ext_R^{i+1}(L, M)` vanishes. -/
@@ -345,17 +363,20 @@ def selfQuotientLinearEquiv {R : Type u} [CommRing R] (x : R) :
       induction q using Submodule.Quotient.induction_on with | H a => ?_
       rw [RingHom.id_apply, ← Ideal.Quotient.algebraMap_eq, algebraMap_smul, algebraMap_smul]
       exact (Submodule.quotEquivOfEq _ _ hsmul).map_smul r (Submodule.Quotient.mk a) }
+
 /-- Underlying `R`-linear equivalence of `QuotSMulTop.selfQuotientLinearEquiv`. -/
 theorem selfQuotientLinearEquiv_def {R : Type u} [CommRing R] (x : R) :
     (selfQuotientLinearEquiv x).restrictScalars R =
       Submodule.quotEquivOfEq (x • (⊤ : Submodule R R)) (Ideal.span {x}) (by
         rw [← Submodule.ideal_span_singleton_smul, Ideal.smul_eq_mul, Ideal.mul_top]) := by
   ext; rfl
+
 /-- `selfQuotientLinearEquiv x` sends the class of `r` in `R ⧸ x • ⊤` to its class in
 `R ⧸ Ideal.span {x}`. -/
 @[simp, grind =] theorem selfQuotientLinearEquiv_apply_mk {R : Type u} [CommRing R] (x r : R) :
     selfQuotientLinearEquiv x (Ideal.Quotient.mk (x • ⊤) r) =
       Ideal.Quotient.mk (Ideal.span {x}) r := by rw [selfQuotientLinearEquiv]; rfl
+
 /-- `(selfQuotientLinearEquiv x).symm` sends the class of `r` in `R ⧸ Ideal.span {x}` to its
 class in `R ⧸ x • ⊤`. -/
 @[simp, grind =] theorem selfQuotientLinearEquiv_symm_apply_mk {R : Type u} [CommRing R] (x r : R) :
@@ -378,6 +399,7 @@ noncomputable def reesExtQuotientRingLinearEquiv {x : R} (hxR : IsSMulRegular R 
     (((linearExtFunctorObj (R ⧸ Ideal.span {x}) (ModuleCat.of (R ⧸ Ideal.span {x}) L) i).mapIso
       (QuotSMulTop.selfQuotientLinearEquiv x).symm.toModuleIso).toLinearEquiv)).trans
     (reesExtLinearEquiv hxR hxR L i)
+
 /-- Definitional unfolding of `ModuleCat.reesExtQuotientRingLinearEquiv` via
 `QuotSMulTop.selfQuotientLinearEquiv` and `ModuleCat.reesExtLinearEquiv`. -/
 theorem reesExtQuotientRingLinearEquiv_def {x : R} (hxR : IsSMulRegular R x)
@@ -388,6 +410,7 @@ theorem reesExtQuotientRingLinearEquiv_def {x : R} (hxR : IsSMulRegular R x)
         (((linearExtFunctorObj (R ⧸ Ideal.span {x}) (ModuleCat.of (R ⧸ Ideal.span {x}) L) i).mapIso
           (QuotSMulTop.selfQuotientLinearEquiv x).symm.toModuleIso).toLinearEquiv)).trans
         (reesExtLinearEquiv hxR hxR L i) := by ext; rfl
+
 /-- Action of `reesExtQuotientRingLinearEquiv` in degree `0` on `Ext.mk₀ u`. -/
 @[simp] theorem reesExtQuotientRingLinearEquiv_zero_mk₀ {x : R} (hxR : IsSMulRegular R x)
     (L : Type u) [AddCommGroup L] [Module R L] [Module (R ⧸ Ideal.span {x}) L]
@@ -484,6 +507,7 @@ theorem bassNumber_quotSMulTop_quotient {x : R} [IsLocalRing (R ⧸ Ideal.span {
   have hrank := lift_rank_eq_of_equiv_equiv eRes eExtR.symm.toAddEquiv eRes.bijective fun c v ↦ by
     obtain ⟨r, rfl⟩ := residue_surjective c; exact eExtR.symm.map_smul r v
   simpa [bassNumber_def, Module.finrank] using (congrArg Cardinal.toNat hrank).symm
+
 /-- **Rees shift for injective dimension**: over Noetherian local `(R, 𝔪)` with `x ∈ 𝔪` regular on
 `R` and finite `M`, `injectiveDimension (QuotSMulTop x M) + 1 = injectiveDimension M`. -/
 theorem injectiveDimension_quotSMulTop_quotient_add_one {x : R} (hx : x ∈ maximalIdeal R)
@@ -546,6 +570,7 @@ theorem bassNumber_quotient_span_singleton {x : R} [IsLocalRing (R ⧸ Ideal.spa
       bassNumber (i + 1) (ModuleCat.of R R) := by
   rw [← bassNumber_eq_of_linearEquiv i (QuotSMulTop.selfQuotientLinearEquiv x),
     bassNumber_quotSMulTop_quotient hxR hxR i]
+
 /-- Ring specialization of `IsLocalRing.injectiveDimension_quotSMulTop_quotient_add_one`. -/
 theorem injectiveDimension_quotient_span_singleton_add_one {x : R} (hx : x ∈ maximalIdeal R)
     (hxR : IsSMulRegular R x) :
@@ -583,6 +608,7 @@ variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 theorem exists_ringKrullDim_eq_natCast : ∃ d : ℕ, ringKrullDim R = d := by
   obtain ⟨d, hd⟩ := Module.exists_supportDim_eq_natCast (R := R) (M := R)
   exact ⟨d, (Module.supportDim_self_eq_ringKrullDim R).symm.trans hd⟩
+
 private noncomputable def localizedQuotientMaximalEquiv {A : Type u} [CommRing A] (p : Ideal A)
     [p.IsPrime] : LocalizedModule p.primeCompl (A ⧸ p) ≃ₗ[Localization.AtPrime p]
       (Localization.AtPrime p ⧸ maximalIdeal (Localization.AtPrime p)) := by
@@ -603,6 +629,7 @@ private noncomputable def localizedQuotientMaximalEquiv {A : Type u} [CommRing A
     rw [LocalizedModule.equivLocalization_mk, Localization.mk_eq_mk',
       IsLocalization.mk'_eq_iff_eq_mul]; exact hz_eq.symm
   exact (localizedQuotientEquiv p.primeCompl p).symm.trans (Submodule.Quotient.equiv _ _ eR hmap)
+
 /-- Over a Noetherian local ring `(R, 𝔪)` of finite self-injective dimension, every `p < 𝔪`
 satisfies `injectiveDimension (Localization.AtPrime p) + 1 ≤ injectiveDimension R`. -/
 theorem injectiveDimension_localization_add_one_le
@@ -651,6 +678,7 @@ theorem injectiveDimension_localization_add_one_le
   have hs_le : s ≤ r - t := le_of_not_gt fun hgt ↦ by
     have := hvan s hgt; exact false_of_nontrivial_of_subsingleton (Ext N R₀ s)
   rw [hs, hr]; change ((s + 1 : ℕ) : WithBot ℕ∞) ≤ ((r : ℕ) : WithBot ℕ∞); norm_cast; omega
+
 /-- Over any Noetherian local ring `R`, `ringKrullDim R ≤ injectiveDimension (ModuleCat.of R R)`. -/
 theorem ringKrullDim_le_injectiveDimension_self :
     ringKrullDim R ≤ injectiveDimension (ModuleCat.of R R) := by
@@ -687,6 +715,7 @@ theorem ringKrullDim_le_injectiveDimension_self :
         step j := oiso.symm.lt_iff_lt.mpr
           (c.step ⟨j.1, by omega⟩ : qA (Fin.castSucc j) < qA j.succ) }
     exact (ENat.WithBot.add_le_add_one_right_iff.mpr (ih hfinAp cAp rfl)).trans hdrop
+
 private lemma bassNumber_self_eq_one_of_injectiveDimension_eq_zero {A : Type u} [CommRing A]
     [IsLocalRing A] [IsNoetherianRing A] (h0 : injectiveDimension (ModuleCat.of A A) = (0 : ℕ)) :
     bassNumber 0 (ModuleCat.of A A) = 1 := by
@@ -729,6 +758,7 @@ private lemma bassNumber_self_eq_one_of_injectiveDimension_eq_zero {A : Type u} 
   rw [bassNumber_zero_eq_finrank_socle]; change Module.finrank (ResidueField A) _ = 1
   rw [← (Submodule.topEquiv (R := ResidueField A) (M := TauCeti.socle A A)).finrank_eq, ← hspan,
     finrank_span_singleton hx_ne]
+
 private lemma bassNumber_self_eq_one_of_injectiveDimension_eq_natCast :
     ∀ (k : ℕ) {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A],
       injectiveDimension (ModuleCat.of A A) = k → bassNumber k (ModuleCat.of A A) = 1
@@ -750,6 +780,7 @@ private lemma bassNumber_self_eq_one_of_injectiveDimension_eq_natCast :
     rw [← bassNumber_quotient_span_singleton hxA k]
     exact bassNumber_self_eq_one_of_injectiveDimension_eq_natCast k
       (ENat.WithBot.add_one_cancel.mp hshift)
+
 private lemma isIwanagaGorenstein_of_krullDim_zero_of_type_one {A : Type u} [CommRing A]
     [IsLocalRing A] [IsNoetherianRing A] (hd0 : ringKrullDim A = (0 : ℕ))
     (htype : moduleType (ModuleCat.of A A) = 1) : TauCeti.IsIwanagaGorenstein A := by
@@ -784,6 +815,7 @@ private lemma isIwanagaGorenstein_of_krullDim_zero_of_type_one {A : Type u} [Com
   rw [CommRing.isIwanagaGorenstein_iff_injectiveDimension_ne_top]
   exact ne_of_lt (lt_of_le_of_lt (Injective.injectiveDimension_le_zero (ModuleCat.of A A))
     (WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top 0)))
+
 private lemma isIwanagaGorenstein_of_cm_and_type_one :
     ∀ (d : ℕ) {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A],
       ringKrullDim A = d → Module.IsCohenMacaulay A A →
@@ -830,6 +862,7 @@ private lemma isIwanagaGorenstein_of_cm_and_type_one :
       cases e with
       | top => exact hfin_bar hid
       | coe m => rw [hid] at htop; exact ENat.natCast_ne_top (m + 1) (WithBot.coe_eq_coe.mp htop)
+
 /-- **Bass's characterization of Iwanaga–Gorenstein local rings.** Over a Noetherian local ring `R`
 of Krull dimension `ringKrullDim R = (d : ℕ)`, the following four conditions are equivalent:
 1. `TauCeti.IsIwanagaGorenstein R`; 2. `injectiveDimension (ModuleCat.of R R) = d`;
@@ -866,12 +899,14 @@ theorem isIwanagaGorenstein_tfae {d : ℕ} (hd : ringKrullDim R = d) :
     rw [hdepth, Module.supportDim_self_eq_ringKrullDim, hd]; rfl
   tfae_have 3 → 1 := fun ⟨hcm, htype⟩ ↦ isIwanagaGorenstein_of_cm_and_type_one d hd hcm htype
   tfae_finish
+
 /-- A Noetherian local ring `R` is Iwanaga–Gorenstein iff
 `injectiveDimension (ModuleCat.of R R) = ringKrullDim R`. -/
 theorem isIwanagaGorenstein_iff_injectiveDimension_eq_ringKrullDim :
     TauCeti.IsIwanagaGorenstein R ↔ injectiveDimension (ModuleCat.of R R) = ringKrullDim R := by
   obtain ⟨d, hd⟩ := exists_ringKrullDim_eq_natCast (R := R)
   rw [hd]; exact (isIwanagaGorenstein_tfae hd).out 1 2
+
 /-- A Noetherian local ring `R` is Iwanaga–Gorenstein iff it is Cohen–Macaulay of type `1`. -/
 theorem isIwanagaGorenstein_iff_isCohenMacaulay_and_moduleType_eq_one :
     TauCeti.IsIwanagaGorenstein R ↔
@@ -885,8 +920,10 @@ namespace ZMod
 theorem isLocalRing_of_isPrimePow {n : ℕ} (hn : IsPrimePow n) : IsLocalRing (ZMod n) := by
   obtain ⟨p, k, hp, hk, rfl⟩ := hn
   have : Fact p.Prime := ⟨hp.nat_prime⟩; have : NeZero k := ⟨hk.ne'⟩; infer_instance
+
 /-- `ZMod 4` is an Artinian ring. -/
 theorem isArtinianRing_four : IsArtinianRing (ZMod 4) := inferInstance
+
 /-- `ZMod 4` is an Iwanaga–Gorenstein ring. -/
 theorem isIwanagaGorenstein_four : TauCeti.IsIwanagaGorenstein (ZMod 4) := by
   have _ : Injective (ModuleCat.of (ZMod 4) (ZMod 4)) :=
@@ -895,18 +932,22 @@ theorem isIwanagaGorenstein_four : TauCeti.IsIwanagaGorenstein (ZMod 4) := by
   rw [CommRing.isIwanagaGorenstein_iff_injectiveDimension_ne_top]
   exact ne_of_lt (lt_of_le_of_lt (Injective.injectiveDimension_le_zero
     (ModuleCat.of (ZMod 4) (ZMod 4))) (WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top 0)))
+
 /-- `ZMod 4` is an Iwanaga–Gorenstein local ring that is not reduced (`2 ≠ 0` and `2 ^ 2 = 0`). -/
 theorem isIwanagaGorenstein_and_not_isReduced_four :
     TauCeti.IsIwanagaGorenstein (ZMod 4) ∧ ¬ IsReduced (ZMod 4) :=
   ⟨isIwanagaGorenstein_four, fun h ↦ absurd (h.eq_zero 2 ⟨2, by decide⟩) (by decide)⟩
+
 /-- `ZMod 4` has Krull dimension `0`. -/
 theorem ringKrullDim_four : ringKrullDim (ZMod 4) = 0 :=
   ringKrullDimZero_iff_ringKrullDim_eq_zero.mp inferInstance
+
 /-- `ZMod 4` has local depth `0`. -/
 theorem depth_four : IsLocalRing.depth (ModuleCat.of (ZMod 4) (ZMod 4)) = 0 :=
   le_antisymm (WithBot.coe_le_coe.mp ((IsLocalRing.depth_le_supportDim (R := ZMod 4)
     (M := ZMod 4)).trans_eq ((Module.supportDim_self_eq_ringKrullDim (ZMod 4)).trans
       ringKrullDim_four))) zero_le
+
 /-- `ZMod 4` has local module type `1`. -/
 theorem moduleType_four : IsLocalRing.moduleType (ModuleCat.of (ZMod 4) (ZMod 4)) = 1 :=
   (IsLocalRing.isIwanagaGorenstein_iff_isCohenMacaulay_and_moduleType_eq_one.mp
@@ -952,11 +993,13 @@ theorem moduleType_self_rat_fin_two : IsLocalRing.moduleType
     simpa [Module.finrank] using
       congrArg Cardinal.toNat (lift_rank_eq_of_equiv_equiv eK eSocQ eK.bijective hsmul)
   exact hfin.trans (Module.finrank_fin_fun ℚ)
+
 /-- `TrivSqZeroExt ℚ (Fin 2 → ℚ)` is Cohen–Macaulay local yet **not** Iwanaga–Gorenstein. -/
 theorem not_isIwanagaGorenstein_rat_fin_two :
     ¬ TauCeti.IsIwanagaGorenstein (TrivSqZeroExt ℚ (Fin 2 → ℚ)) := fun h ↦ by
   have h1 := (IsLocalRing.isIwanagaGorenstein_iff_isCohenMacaulay_and_moduleType_eq_one.mp h).2
   rw [moduleType_self_rat_fin_two] at h1; exact absurd h1 (by decide)
+
 /-- The self-injective dimension of `TrivSqZeroExt ℚ (Fin 2 → ℚ)` equals `⊤`. -/
 theorem injectiveDimension_self_rat_fin_two : injectiveDimension
       (ModuleCat.of (TrivSqZeroExt ℚ (Fin 2 → ℚ)) (TrivSqZeroExt ℚ (Fin 2 → ℚ))) = ⊤ :=

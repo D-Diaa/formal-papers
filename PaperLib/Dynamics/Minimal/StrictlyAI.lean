@@ -351,8 +351,10 @@ theorem isFactorMap_iff {π : X → Y} :
 
 theorem IsFactorMap.continuous {π : X → Y} (hπ : IsFactorMap M π) : Continuous π :=
   (isFactorMap_iff.mp hπ).1
+
 theorem IsFactorMap.surjective {π : X → Y} (hπ : IsFactorMap M π) : Surjective π :=
   (isFactorMap_iff.mp hπ).2.1
+
 theorem IsFactorMap.map_smul {π : X → Y} (hπ : IsFactorMap M π) (m : M) (x : X) :
     π (m • x) = m • π x := (isFactorMap_iff.mp hπ).2.2 m x
 
@@ -747,16 +749,21 @@ variable {G : Type*} {X : Type u} [Group G] [UniformSpace X] [MulAction G X]
 
 /-- Uniform space instance on each stage of a `StrictlyAITower`. -/
 instance StrictlyAITower.instUniformSpaceStage : UniformSpace (T.space i) := T.instUniform i
+
 /-- Compact space instance on each stage of a `StrictlyAITower`. -/
 instance StrictlyAITower.instCompactSpaceStage : CompactSpace (T.space i) := T.instCompact i
+
 /-- Metrizability instance on each stage of a `StrictlyAITower`. -/
 instance StrictlyAITower.instMetrizableSpaceStage : MetrizableSpace (T.space i) :=
   T.instMetrizable i
+
 /-- Group action instance on each stage of a `StrictlyAITower`. -/
 instance StrictlyAITower.instMulActionStage : MulAction G (T.space i) := T.instAction i
+
 /-- Continuous constant scalar multiplication on each stage of a `StrictlyAITower`. -/
 instance StrictlyAITower.instContinuousConstSMulStage : ContinuousConstSMul G (T.space i) :=
   T.instContSMul i
+
 /-- Minimality instance on each stage of a `StrictlyAITower`. -/
 instance StrictlyAITower.instIsMinimalStage : MulAction.IsMinimal G (T.space i) := T.instMinimal i
 

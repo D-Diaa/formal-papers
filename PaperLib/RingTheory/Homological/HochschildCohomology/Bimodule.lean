@@ -368,6 +368,7 @@ variable {R A M : Type*} [CommRing R] [Semiring A] [Algebra R A] [AddCommGroup M
 /-- The class of a bimodule derivation `D` in the first Hochschild cohomology `H¹(A, M)`. -/
 def toHochschildCohomology (D : BimoduleDerivation R A M) : hochschildBimoduleCohomology R A M 1 :=
   hochschildBimoduleCohomology.mk (R := R) (A := A) (M := M) D.toHochschildCocycle
+
 /-- Explicit definition of `TauCeti.BimoduleDerivation.toHochschildCohomology`. -/
 theorem toHochschildCohomology_def (D : BimoduleDerivation R A M) :
     D.toHochschildCohomology =
@@ -384,16 +385,19 @@ private lemma update_castAdd_of_lt {A : Type*} {i j : ℕ} [DecidableEq (Fin (i 
       Function.update (fun k : Fin i ↦ a (Fin.castAdd j k)) ⟨p.1, hp⟩ z := by
   funext k; simp only [Function.update_apply]
   split_ifs <;> simp only [Fin.ext_iff, Fin.val_castAdd] at * <;> omega
+
 private lemma update_natAdd_of_lt {A : Type*} {i j : ℕ} [DecidableEq (Fin (i + j))]
     (a : Fin (i + j) → A) {p : Fin (i + j)} (hp : p.1 < i) (z : A) :
     (fun l : Fin j ↦ Function.update a p z (Fin.natAdd i l)) = fun l ↦ a (Fin.natAdd i l) :=
   funext fun _ ↦ Function.update_of_ne
     (fun h ↦ by have := congrArg Fin.val h; simp at this; omega) _ _
+
 private lemma update_castAdd_of_not_lt {A : Type*} {i j : ℕ} [DecidableEq (Fin (i + j))]
     (a : Fin (i + j) → A) {p : Fin (i + j)} (hp : ¬ p.1 < i) (z : A) :
     (fun k : Fin i ↦ Function.update a p z (Fin.castAdd j k)) = fun k ↦ a (Fin.castAdd j k) :=
   funext fun _ ↦ Function.update_of_ne
     (fun h ↦ by have := congrArg Fin.val h; simp at this; omega) _ _
+
 private lemma update_natAdd_of_not_lt {A : Type*} {i j : ℕ} [DecidableEq (Fin (i + j))]
     (a : Fin (i + j) → A) {p : Fin (i + j)} (hp : ¬ p.1 < i) (z : A) :
     (fun l : Fin j ↦ Function.update a p z (Fin.natAdd i l)) =
@@ -944,10 +948,12 @@ theorem gerstenhaberCircle_apply (i j : ℕ)
 private def gerstLeft {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     (ψ : (Fin (j + 1) → A) →ₘₗ[R] A) (a : Fin ((i + 1) + (j + 1)) → A) : A :=
   ∑ r : Fin (i + 1), (-1 : ℤ) ^ ((r : ℕ) * j) • (a 0 * gerstenhaberCompSlot i j r φ ψ (Fin.tail a))
+
 private def gerstRight {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     (ψ : (Fin (j + 1) → A) →ₘₗ[R] A) (a : Fin ((i + 1) + (j + 1)) → A) : A :=
   ∑ r : Fin (i + 1), (-1 : ℤ) ^ ((r : ℕ) * j + (i + 1) + j + 1) •
     (gerstenhaberCompSlot i j r φ ψ (Fin.init a) * a (Fin.last ((i + 1) + j)))
+
 private def gerstOffdiag {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     (ψ : (Fin (j + 1) → A) →ₘₗ[R] A) (a : Fin ((i + 1) + (j + 1)) → A) : A :=
   ∑ p : Fin (i + 1) × Fin i, (-1 : ℤ) ^ ((p.1 : ℕ) * j +
@@ -955,15 +961,18 @@ private def gerstOffdiag {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     gerstenhaberCompSlot i j p.1 φ ψ (Fin.contractNth
       (if (p.2 : ℕ) < (p.1 : ℕ) then ⟨(p.2 : ℕ), by omega⟩
         else ⟨(p.2 : ℕ) + j + 1, by omega⟩ : Fin ((i + 1) + j)).castSucc (· * ·) a)
+
 private def gerstInnerSum {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     (ψ : (Fin (j + 1) → A) →ₘₗ[R] A) (a : Fin ((i + 1) + (j + 1)) → A) : A :=
   ∑ r : Fin (i + 1), ∑ s : Fin (j + 1), (-1 : ℤ) ^ ((r : ℕ) * (j + 1) + ((s : ℕ) + 1)) •
     φ (gerstenhaberOuter (j := j + 1) r a
       (ψ (Fin.contractNth s.castSucc (· * ·) (gerstenhaberInner (j := j + 1) r a))))
+
 private def gerstEdgeL {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     (ψ : (Fin (j + 1) → A) →ₘₗ[R] A) (a : Fin ((i + 1) + (j + 1)) → A) : A :=
   ∑ r : Fin (i + 1), (-1 : ℤ) ^ ((r : ℕ) * (j + 1)) • φ (gerstenhaberOuter (j := j + 1) r a
     (gerstenhaberInner (j := j + 1) r a 0 * ψ (Fin.tail (gerstenhaberInner (j := j + 1) r a))))
+
 private def gerstEdgeR {i j : ℕ} (φ : (Fin (i + 1) → A) →ₘₗ[R] A)
     (ψ : (Fin (j + 1) → A) →ₘₗ[R] A) (a : Fin ((i + 1) + (j + 1)) → A) : A :=
   ∑ r : Fin (i + 1), (-1 : ℤ) ^ ((r : ℕ) * (j + 1) + (j + 2)) •

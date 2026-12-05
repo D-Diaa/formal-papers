@@ -123,6 +123,7 @@ theorem gamma0Psi_def (N : ℕ) : gamma0Psi N =
     if N = 0 then 0 else ∏ p ∈ N.primeFactors, (p + 1) * p ^ (N.factorization p - 1) := rfl
 
 @[simp, grind =] theorem gamma0Psi_zero : gamma0Psi 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0Psi_one : gamma0Psi 1 = 1 := by simp [gamma0Psi]
 
 /-- Prime-power evaluation of `PaperLib.ModularForm.gamma0Psi`. -/
@@ -148,6 +149,7 @@ theorem gamma0CuspCount_def (N : ℕ) : gamma0CuspCount N =
       if r % 2 = 1 then 2 * p ^ ((r - 1) / 2) else (p + 1) * p ^ (r / 2 - 1) := rfl
 
 @[simp, grind =] theorem gamma0CuspCount_zero : gamma0CuspCount 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0CuspCount_one : gamma0CuspCount 1 = 1 := by simp [gamma0CuspCount]
 
 /-- Prime-power evaluation of `PaperLib.ModularForm.gamma0CuspCount`. -/
@@ -193,6 +195,7 @@ private lemma gamma0Elliptic3Count_eq_eulerProd (N : ℕ) : gamma0Elliptic3Count
   ellipticCount_eq_eulerProd Nat.prime_three N
 
 @[simp, grind =] theorem gamma0Elliptic2Count_zero : gamma0Elliptic2Count 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0Elliptic2Count_one : gamma0Elliptic2Count 1 = 1 := by
   rw [gamma0Elliptic2Count_eq_eulerProd]; simp
 
@@ -210,6 +213,7 @@ theorem gamma0Elliptic2Count_mul_of_coprime {a b : ℕ} (hab : Nat.Coprime a b) 
   exact primeFactors_prod_mul_of_coprime (ellLoc 2 4) hab
 
 @[simp, grind =] theorem gamma0Elliptic3Count_zero : gamma0Elliptic3Count 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0Elliptic3Count_one : gamma0Elliptic3Count 1 = 1 := by
   rw [gamma0Elliptic3Count_eq_eulerProd]; simp
 
@@ -228,12 +232,14 @@ theorem gamma0Elliptic3Count_mul_of_coprime {a b : ℕ} (hab : Nat.Coprime a b) 
 
 /-- Order-$2$ elliptic coefficient $c_2(k) = \lfloor 2k / 4 \rfloor - (2k - 1) / 4$. -/
 @[expose] def cuspDimCoeff2 (k : ℕ) : ℚ := ((2 * k / 4 : ℕ) : ℚ) - (2 * (k : ℚ) - 1) / 4
+
 /-- Defining formula for `PaperLib.ModularForm.cuspDimCoeff2`. -/
 theorem cuspDimCoeff2_def (k : ℕ) :
     cuspDimCoeff2 k = ((2 * k / 4 : ℕ) : ℚ) - (2 * (k : ℚ) - 1) / 4 := rfl
 
 /-- Order-$3$ elliptic coefficient $c_3(k) = \lfloor 2k / 3 \rfloor - (2k - 1) / 3$. -/
 @[expose] def cuspDimCoeff3 (k : ℕ) : ℚ := ((2 * k / 3 : ℕ) : ℚ) - (2 * (k : ℚ) - 1) / 3
+
 /-- Defining formula for `PaperLib.ModularForm.cuspDimCoeff3`. -/
 theorem cuspDimCoeff3_def (k : ℕ) :
     cuspDimCoeff3 k = ((2 * k / 3 : ℕ) : ℚ) - (2 * (k : ℚ) - 1) / 3 := rfl
@@ -410,6 +416,7 @@ theorem gamma0PsiNew_def (N : ℕ) : gamma0PsiNew N =
       else (p ^ 2 - 1) * (p - 1) * p ^ (r - 3) := rfl
 
 @[simp, grind =] theorem gamma0PsiNew_zero : gamma0PsiNew 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0PsiNew_one : gamma0PsiNew 1 = 1 := by simp [gamma0PsiNew]
 
 /-- Prime-power evaluation of `PaperLib.ModularForm.gamma0PsiNew`. -/
@@ -438,6 +445,7 @@ theorem gamma0CuspNew_def (N : ℕ) : gamma0CuspNew N =
       if r % 2 = 1 then 0 else if r = 2 then p - 2 else (p - 1) ^ 2 * p ^ (r / 2 - 2) := rfl
 
 @[simp, grind =] theorem gamma0CuspNew_zero : gamma0CuspNew 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0CuspNew_one : gamma0CuspNew 1 = 1 := by simp [gamma0CuspNew]
 
 /-- Prime-power evaluation of `PaperLib.ModularForm.gamma0CuspNew`. -/
@@ -471,6 +479,7 @@ theorem gamma0Elliptic2New_def (N : ℕ) : gamma0Elliptic2New N =
       else (if r = 1 then -2 else if r = 2 then 1 else 0) := rfl
 
 @[simp, grind =] theorem gamma0Elliptic2New_zero : gamma0Elliptic2New 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0Elliptic2New_one : gamma0Elliptic2New 1 = 1 := by
   simp [gamma0Elliptic2New]
 
@@ -510,6 +519,7 @@ theorem gamma0Elliptic3New_def (N : ℕ) : gamma0Elliptic3New N =
       else (if r = 1 then -2 else if r = 2 then 1 else 0) := rfl
 
 @[simp, grind =] theorem gamma0Elliptic3New_zero : gamma0Elliptic3New 0 = 0 := rfl
+
 @[simp, grind =] theorem gamma0Elliptic3New_one : gamma0Elliptic3New 1 = 1 := by
   simp [gamma0Elliptic3New]
 

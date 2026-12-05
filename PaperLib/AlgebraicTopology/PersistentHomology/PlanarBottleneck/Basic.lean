@@ -214,6 +214,7 @@ lemma mem_yAxisFeasibleRegion_iff {s : ℝ} {z : ℝ × ℝ} :
     z ∈ yAxisFeasibleRegion s ↔ 0 ≤ z.1 ∧ z.1 ≤ z.2 ∧ s ≤ z.2 ∧ z.2 ≤ z.1 + s := Iff.rfl
 
 example : ∃ z : ℝ × ℝ, z ∈ yAxisFeasibleRegion 2 := ⟨(1, 3), by norm_num⟩
+
 example : ∃ z : ℝ × ℝ, z ∉ yAxisFeasibleRegion 2 := ⟨(-1, 3), by norm_num⟩
 
 /-- Every $y$-axis feasible region $F_{\overline{s}}$ is closed in $\mathbb{R}^2$. -/

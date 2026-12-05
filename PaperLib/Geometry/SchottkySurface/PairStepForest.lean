@@ -63,6 +63,7 @@ lemma letterCountB_def (w : List (Fin 2 × Bool)) :
     letterCountB w = w.countP (fun x ↦ x.1 == 1) := rfl
 
 @[simp, grind =] lemma letterCountA_nil : letterCountA [] = 0 := rfl
+
 @[simp, grind =] lemma letterCountB_nil : letterCountB [] = 0 := rfl
 
 @[simp, grind =] lemma letterCountA_cons (x : Fin 2 × Bool) (w : List (Fin 2 × Bool)) :
@@ -124,12 +125,19 @@ lemma letterCountB_perm {u v : List (Fin 2 × Bool)} (h : u.Perm v) :
   simp [letterCountB, invWord_def, Function.comp_def]
 
 lemma letterCountA_genA : letterCountA [genA] = 1 := rfl
+
 lemma letterCountA_genABar : letterCountA [genABar] = 1 := rfl
+
 lemma letterCountA_genB : letterCountA [genB] = 0 := rfl
+
 lemma letterCountA_genBBar : letterCountA [genBBar] = 0 := rfl
+
 lemma letterCountB_genA : letterCountB [genA] = 0 := rfl
+
 lemma letterCountB_genABar : letterCountB [genABar] = 0 := rfl
+
 lemma letterCountB_genB : letterCountB [genB] = 1 := rfl
+
 lemma letterCountB_genBBar : letterCountB [genBBar] = 1 := rfl
 
 /-- Partition of word length into generator-`0` and generator-`1` letter counts. -/
@@ -319,8 +327,11 @@ def SameGenPair {α : Type*} (w : List (α × Bool)) : Type :=
 instance {α : Type*} (w : List (α × Bool)) : Finite (SameGenPair w) := Subtype.finite
 
 private def finGet {β : Type*} (w : List β) (i : Fin w.length) : β := w[i.val]
+
 private lemma finGet_eq {β : Type*} (w : List β) (i : Fin w.length) : finGet w i = w[i.val] := rfl
+
 private abbrev dpVal {L : ℕ} (p : DistinctPair L) : Sym2 (Fin L) := p.val
+
 private lemma dpVal_injective {L : ℕ} : Function.Injective (dpVal (L := L)) := fun _ _ ↦ Subtype.ext
 
 private noncomputable def rawEdgeSym2 {α : Type*} (w : List (α × Bool)) :

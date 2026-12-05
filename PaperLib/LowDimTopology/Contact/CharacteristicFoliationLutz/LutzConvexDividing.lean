@@ -318,14 +318,19 @@ theorem isContactForm_verticallyInvariantForm {u β₁ β₂ : ℝ × ℝ → �
 
 /-- The Giroux dividing set `Γ = {q | u q = 0}`. -/
 def dividingSet (u : ℝ × ℝ → ℝ) : Set (ℝ × ℝ) := {q | u q = 0}
+
 /-- The positive region `Σ_+ = {q | 0 < u q}`. -/
 def posRegion (u : ℝ × ℝ → ℝ) : Set (ℝ × ℝ) := {q | 0 < u q}
+
 /-- The negative region `Σ_- = {q | u q < 0}`. -/
 def negRegion (u : ℝ × ℝ → ℝ) : Set (ℝ × ℝ) := {q | u q < 0}
+
 /-- Membership in `dividingSet`. -/
 @[simp] theorem mem_dividingSet {u : ℝ × ℝ → ℝ} {q : ℝ × ℝ} : q ∈ dividingSet u ↔ u q = 0 := by rfl
+
 /-- Membership in `posRegion`. -/
 @[simp] theorem mem_posRegion {u : ℝ × ℝ → ℝ} {q : ℝ × ℝ} : q ∈ posRegion u ↔ 0 < u q := by rfl
+
 /-- Membership in `negRegion`. -/
 @[simp] theorem mem_negRegion {u : ℝ × ℝ → ℝ} {q : ℝ × ℝ} : q ∈ negRegion u ↔ u q < 0 := by rfl
 
@@ -361,12 +366,15 @@ theorem dividingSet_regular_value {u β₁ β₂ : ℝ × ℝ → ℝ} {q : ℝ 
 /-- Desingularized radial contact density `f(s)(g(s) + s g'(s)) - s f'(s) g(s)` at `s = r²`. -/
 def radialContactDensity (f g : ℝ → ℝ) (s : ℝ) : ℝ :=
   f s * (g s + s * deriv g s) - s * deriv f s * g s
+
 /-- Pointwise evaluation of `radialContactDensity`. -/
 theorem radialContactDensity_apply (f g : ℝ → ℝ) (s : ℝ) :
     radialContactDensity f g s = f s * (g s + s * deriv g s) - s * deriv f s * g s := by rfl
+
 /-- At `s = 0`, `radialContactDensity f g 0 = f 0 * g 0`. -/
 theorem radialContactDensity_zero (f g : ℝ → ℝ) : radialContactDensity f g 0 = f 0 * g 0 :=
   by simp [radialContactDensity_apply]
+
 /-- Scaling both profiles by `c` scales `radialContactDensity` by `c²`. -/
 theorem radialContactDensity_const_mul (c : ℝ) (f g : ℝ → ℝ) (s : ℝ) :
     radialContactDensity (fun t ↦ c * f t) (fun t ↦ c * g t) s =
@@ -375,9 +383,11 @@ theorem radialContactDensity_const_mul (c : ℝ) (f g : ℝ → ℝ) (s : ℝ) :
 
 /-- The polar Wronskian `h₁(r) h₂'(r) - h₁'(r) h₂(r)`. -/
 def polarWronskian (h₁ h₂ : ℝ → ℝ) (r : ℝ) : ℝ := h₁ r * deriv h₂ r - deriv h₁ r * h₂ r
+
 /-- Pointwise evaluation of `polarWronskian`. -/
 theorem polarWronskian_apply (h₁ h₂ : ℝ → ℝ) (r : ℝ) :
     polarWronskian h₁ h₂ r = h₁ r * deriv h₂ r - deriv h₁ r * h₂ r := by rfl
+
 /-- Antisymmetry of the polar Wronskian. -/
 theorem polarWronskian_swap (h₁ h₂ : ℝ → ℝ) (r : ℝ) :
     polarWronskian h₂ h₁ r = -polarWronskian h₁ h₂ r := by simp only [polarWronskian_apply]; ring
@@ -405,6 +415,7 @@ theorem polarWronskian_pos_of_radialContactDensity_pos {f g : ℝ → ℝ} {r : 
   rw [polarWronskian_of_radialProfile hf hg]; positivity
 
 private def radSq : ℝ × ℝ → ℝ := fun q ↦ q.1 ^ 2 + q.2 ^ 2
+
 private theorem contDiff_radSq : ContDiff ℝ ∞ radSq := (contDiff_fst.pow 2).add (contDiff_snd.pow 2)
 
 private theorem hasFDerivAt_radSq (q : ℝ × ℝ) :
@@ -511,15 +522,20 @@ theorem isContactForm_lutzContactForm {f g : ℝ → ℝ} (hf : ContDiff ℝ ∞
 
 /-- Radial profile `f_half(s) = 1 - 2s` of the half Lutz twist. -/
 def halfLutzF (s : ℝ) : ℝ := 1 - 2 * s
+
 /-- Radial profile `g_half(s) = 1 - s` of the half Lutz twist. -/
 def halfLutzG (s : ℝ) : ℝ := 1 - s
+
 /-- Evaluation of `halfLutzF`. -/
 theorem halfLutzF_apply (s : ℝ) : halfLutzF s = 1 - 2 * s := by rfl
+
 /-- Evaluation of `halfLutzG`. -/
 theorem halfLutzG_apply (s : ℝ) : halfLutzG s = 1 - s := by rfl
+
 /-- Smoothness of `halfLutzF`. -/
 theorem contDiff_halfLutzF : ContDiff ℝ ∞ halfLutzF :=
   contDiff_const.sub (contDiff_const.mul contDiff_id)
+
 /-- Smoothness of `halfLutzG`. -/
 theorem contDiff_halfLutzG : ContDiff ℝ ∞ halfLutzG := contDiff_const.sub contDiff_id
 
@@ -544,6 +560,7 @@ theorem halfLutz_radialContactDensity_ge (s : ℝ) :
 /-- Explicit smooth half Lutz-twist contact 1-form on `ℝ³`. -/
 def halfLutzContactForm : SmoothForm 𝓘(ℝ, ℝ × ℝ × ℝ) (ℝ × ℝ × ℝ) ℝ 1 :=
   lutzContactForm halfLutzF halfLutzG contDiff_halfLutzF contDiff_halfLutzG
+
 /-- The half Lutz-twist 1-form is a contact form. -/
 theorem isContactForm_halfLutzContactForm : halfLutzContactForm.IsContactForm :=
   isContactForm_lutzContactForm contDiff_halfLutzF contDiff_halfLutzG fun s _ ↦
@@ -551,15 +568,20 @@ theorem isContactForm_halfLutzContactForm : halfLutzContactForm.IsContactForm :=
 
 /-- Radial profile `f_full(s) = 2 s² - 5 s + 2` of the full Lutz twist. -/
 def fullLutzF (s : ℝ) : ℝ := 2 * s ^ 2 - 5 * s + 2
+
 /-- Radial profile `g_full(s) = s² - 4 s + 3` of the full Lutz twist. -/
 def fullLutzG (s : ℝ) : ℝ := s ^ 2 - 4 * s + 3
+
 /-- Evaluation of `fullLutzF`. -/
 theorem fullLutzF_apply (s : ℝ) : fullLutzF s = 2 * s ^ 2 - 5 * s + 2 := by rfl
+
 /-- Evaluation of `fullLutzG`. -/
 theorem fullLutzG_apply (s : ℝ) : fullLutzG s = s ^ 2 - 4 * s + 3 := by rfl
+
 /-- Smoothness of `fullLutzF`. -/
 theorem contDiff_fullLutzF : ContDiff ℝ ∞ fullLutzF :=
   ((contDiff_const.mul (contDiff_id.pow 2)).sub (contDiff_const.mul contDiff_id)).add contDiff_const
+
 /-- Smoothness of `fullLutzG`. -/
 theorem contDiff_fullLutzG : ContDiff ℝ ∞ fullLutzG :=
   ((contDiff_id.pow 2).sub (contDiff_const.mul contDiff_id)).add contDiff_const

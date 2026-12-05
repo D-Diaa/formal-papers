@@ -74,10 +74,12 @@ variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpa
 theorem W1p0.ext_value {u v : W1p0 mu Omega p}
     (h : W1p.value (u : W1p mu Omega p) = W1p.value (v : W1p mu Omega p)) : u = v :=
   Subtype.ext (W1p.ext_value h)
+
 /-- The canonical value map `W^{1,p}_0(Ω) → L^p(Ω)` is injective. -/
 theorem W1p0.valueL_injective :
     Function.Injective (W1p0.valueL (mu := mu) (Omega := Omega) (p := p)) :=
   fun _ _ h ↦ W1p0.ext_value (by simpa only [W1p0.valueL_apply] using h)
+
 /-- Indicator formula for the value component of `W1p0.extendByZeroL le_top u`. -/
 theorem W1p0.value_extendByZeroL_top_ae (u : W1p0 mu Omega p) :
     (W1p.value (W1p0.extendByZeroL (le_top : Omega ≤ (⊤ : Opens E)) u : W1p mu ⊤ p) : E → ℝ)
@@ -86,6 +88,7 @@ theorem W1p0.value_extendByZeroL_top_ae (u : W1p0 mu Omega p) :
   simpa only [Opens.coe_top, Measure.restrict_univ] using
     coeFn_extendByZeroLpₗᵢ ℝ Omega.isOpen.measurableSet.nullMeasurableSet
       (SetLike.coe_subset_coe.mpr (le_top : Omega ≤ ⊤)) (W1p.value (u : W1p mu Omega p))
+
 /-- Indicator formula for the weak gradient component of `W1p0.extendByZeroL le_top u`. -/
 theorem W1p0.gradient_extendByZeroL_top_ae (u : W1p0 mu Omega p) :
     (W1p.gradient (W1p0.extendByZeroL (le_top : Omega ≤ (⊤ : Opens E)) u : W1p mu ⊤ p) : E → E)
@@ -105,10 +108,13 @@ end BridgesAndExtension
 
 private def subRightAIE {N : ℕ} (y : ℝ^[N]) : ℝ^[N] ≃ᵃⁱ[ℝ] ℝ^[N] :=
   AffineIsometryEquiv.vaddConst ℝ (-y)
+
 private lemma subRightAIE_symm {N : ℕ} (y : ℝ^[N]) : (subRightAIE y).symm = subRightAIE (-y) := by
   ext x; simp [subRightAIE, vadd_eq_add]
+
 private lemma subRightAIE_apply {N : ℕ} (y x : ℝ^[N]) : subRightAIE y x = x - y := by
   simp [subRightAIE, vadd_eq_add, sub_eq_add_neg]
+
 private lemma preimage_subRightAIE {N : ℕ} (y : ℝ^[N]) :
     (⊤Ω[N] : Set ℝ^[N]) = subRightAIE y ⁻¹' (⊤Ω[N] : Set ℝ^[N]) := rfl
 
@@ -116,12 +122,15 @@ private def translateUnivCLM {N : ℕ} (y : ℝ^[N]) : H₀¹(⊤Ω[N]) →L[ℝ
   (W1p.compAffineIsometryEquivL (subRightAIE y) (preimage_subRightAIE y)).restrict
     (fun _ hu ↦
       W1p.compAffineIsometryEquivL_mem_w1p0Submodule (subRightAIE y) (preimage_subRightAIE y) hu)
+
 private lemma coe_translateUnivCLM {N : ℕ} (y : ℝ^[N]) (u : H₀¹(⊤Ω[N])) :
     (translateUnivCLM y u : H¹(⊤Ω[N])) =
       W1p.compAffineIsometryEquivL (subRightAIE y) (preimage_subRightAIE y) (u : H¹(⊤Ω[N])) := rfl
+
 private lemma norm_translateUnivCLM_le {N : ℕ} (y : ℝ^[N]) (u : H₀¹(⊤Ω[N])) :
     ‖translateUnivCLM y u‖ ≤ ‖u‖ :=
   W1p.norm_compAffineIsometryEquivL_le (subRightAIE y) (preimage_subRightAIE y) (u : H¹(⊤Ω[N]))
+
 private lemma translateUnivCLM_comp_neg {N : ℕ} (y : ℝ^[N]) (u : H₀¹(⊤Ω[N])) :
     translateUnivCLM (-y) (translateUnivCLM y u) = u := by
   refine Subtype.ext ?_
@@ -219,6 +228,7 @@ theorem W1p0.norm_value_translateUniv {N : ℕ} (y : ℝ^[N]) (u : H₀¹(⊤Ω[
     ‖W1p.value (W1p0.translateUniv y u : H¹(⊤Ω[N]))‖ = ‖W1p.value (u : H¹(⊤Ω[N]))‖ :=
   norm_l2_eq_of_ae_sub y (W1p.value (W1p0.translateUniv y u : H¹(⊤Ω[N])))
     (W1p.value (u : H¹(⊤Ω[N]))) (W1p0.value_translateUniv_ae y u)
+
 /-- Translation invariance of the $L^2(\mathbb{R}^N)$ weak-gradient norm. -/
 theorem W1p0.norm_gradient_translateUniv {N : ℕ} (y : ℝ^[N]) (u : H₀¹(⊤Ω[N])) :
     ‖W1p.gradient (W1p0.translateUniv y u : H¹(⊤Ω[N]))‖ = ‖W1p.gradient (u : H¹(⊤Ω[N]))‖ :=
@@ -235,22 +245,28 @@ theorem W1p0.integral_abs_rpow_translateUniv {N : ℕ} (y : ℝ^[N]) (p : ℝ) (
     (Homeomorph.subRight y).measurableEmbedding (fun x ↦ |W1p.value (u : H¹(⊤Ω[N])) x| ^ p)
 
 private lemma two_ne_top : (2 : ℝ≥0∞) ≠ ⊤ := by norm_num
+
 private lemma diffOn_smul_univ {N : ℕ} (t : ℝ) :
     DifferentiableOn ℝ (fun x : ℝ^[N] ↦ t • x) ⊤Ω[N] :=
   (differentiable_id.const_smul t).differentiableOn
+
 private lemma injOn_smul_univ {N : ℕ} {t : ℝ} (ht : 0 < t) :
     InjOn (fun x : ℝ^[N] ↦ t • x) ⊤Ω[N] := fun _ _ _ _ h ↦ smul_right_injective _ ht.ne' h
+
 private lemma mapsTo_smul_univ {N : ℕ} (t : ℝ) :
     MapsTo (fun x : ℝ^[N] ↦ t • x) ⊤Ω[N] ⊤Ω[N] := fun _ _ ↦ trivial
+
 private lemma fderiv_smul_univ {N : ℕ} (t : ℝ) (x : ℝ^[N]) :
     fderiv ℝ (fun y : ℝ^[N] ↦ t • y) x = t • ContinuousLinearMap.id ℝ ℝ^[N] := by
   have h := fderiv_const_smul (𝕜 := ℝ) (R := ℝ)
     (f := fun y : ℝ^[N] ↦ y) (x := x) differentiableAt_id t
   rwa [fderiv_fun_id] at h
+
 private lemma norm_fderiv_smul_le {N : ℕ} {t : ℝ} (ht : 0 < t) :
     ∀ x ∈ (⊤Ω[N] : Set ℝ^[N]), ‖fderiv ℝ (fun y : ℝ^[N] ↦ t • y) x‖ ≤ t := by
   intro x _; rw [fderiv_smul_univ, norm_smul, Real.norm_of_nonneg ht.le]
   exact mul_le_of_le_one_right ht.le ContinuousLinearMap.norm_id_le
+
 private lemma det_fderiv_smul_ge {N : ℕ} {t : ℝ} (ht : 0 < t) :
     ∀ x ∈ (⊤Ω[N] : Set ℝ^[N]), t ^ N ≤ |(fderiv ℝ (fun y : ℝ^[N] ↦ t • y) x).det| := by
   intro x _; rw [fderiv_smul_univ, ContinuousLinearMap.det]
@@ -267,11 +283,13 @@ private def dilateUnivCLM {N : ℕ} (t : ℝ) (ht : 0 < t) : H₀¹(⊤Ω[N]) �
       (mapsTo_smul_univ t) (norm_fderiv_smul_le ht) (pow_pos ht N) (det_fderiv_smul_ge ht)
       (continuous_id.const_smul t⁻¹).continuousOn
       (mapsTo_smul_univ t⁻¹) (fun x _ ↦ inv_smul_smul₀ ht.ne' x) hu)
+
 private lemma coe_dilateUnivCLM {N : ℕ} (t : ℝ) (ht : 0 < t) (u : H₀¹(⊤Ω[N])) :
     (dilateUnivCLM (N := N) t ht u : H¹(⊤Ω[N])) =
       W1p.compL (fun x : ℝ^[N] ↦ t • x) two_ne_top (diffOn_smul_univ t) (injOn_smul_univ ht)
         (mapsTo_smul_univ t) (norm_fderiv_smul_le ht) (pow_pos ht N) (det_fderiv_smul_ge ht)
         (u : H¹(⊤Ω[N])) := rfl
+
 private lemma dilateUnivCLM_comp_inv {N : ℕ} (t : ℝ) (ht : 0 < t) (u : H₀¹(⊤Ω[N])) :
     dilateUnivCLM (N := N) t⁻¹ (inv_pos.mpr ht) (dilateUnivCLM (N := N) t ht u) = u :=
   Subtype.ext <| W1p.compL_compL_of_leftInvOn (fun x : ℝ^[N] ↦ t⁻¹ • x) two_ne_top
@@ -433,6 +451,7 @@ theorem W1p0.integral_abs_rpow_dilateUniv {N : ℕ} (t : ℝ) (ht : 0 < t) (p : 
 /-- **$L^2$-norm-preserving fiber dilation** $u_t = t^{N/2} D_t u \in H^1(\mathbb{R}^N)$. -/
 def W1p0.fiberDilateUniv {N : ℕ} (t : ℝ) (ht : 0 < t) (u : H₀¹(⊤Ω[N])) : H₀¹(⊤Ω[N]) :=
   (t ^ ((N : ℝ) / 2)) • W1p0.dilateUniv (N := N) t ht u
+
 /-- Definitional equality for `TauCeti.W1p0.fiberDilateUniv`. -/
 theorem W1p0.fiberDilateUniv_def {N : ℕ} (t : ℝ) (ht : 0 < t) (u : H₀¹(⊤Ω[N])) :
     W1p0.fiberDilateUniv t ht u = (t ^ ((N : ℝ) / 2)) • W1p0.dilateUniv (N := N) t ht u := by rfl

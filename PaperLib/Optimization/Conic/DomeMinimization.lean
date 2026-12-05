@@ -73,7 +73,9 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 /-- The closed ball defined by a squared-norm bound `{x | ‖x - c‖ ^ 2 ≤ ρ}`. -/
 def sqClosedBall (c : H) (ρ : ℝ) : Set H := {x | ‖x - c‖ ^ 2 ≤ ρ}
+
 lemma sqClosedBall_def (c : H) (ρ : ℝ) : sqClosedBall c ρ = {x | ‖x - c‖ ^ 2 ≤ ρ} := rfl
+
 @[simp, grind =] lemma mem_sqClosedBall_iff {c x : H} {ρ : ℝ} :
     x ∈ sqClosedBall c ρ ↔ ‖x - c‖ ^ 2 ≤ ρ := .rfl
 
@@ -91,12 +93,16 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Closed-form minimum value `⟪a, c⟫_ℝ - r * ‖a‖` of the linear functional `x ↦ ⟪a, x⟫_ℝ` over
 the closed Euclidean ball `Metric.closedBall c r` when `0 ≤ r`. -/
 noncomputable def ballLinearMinVal (a c : H) (r : ℝ) : ℝ := ⟪a, c⟫_ℝ - r * ‖a‖
+
 lemma ballLinearMinVal_def (a c : H) (r : ℝ) :
     ballLinearMinVal a c r = ⟪a, c⟫_ℝ - r * ‖a‖ := rfl
+
 @[simp, grind =] lemma ballLinearMinVal_zero_left (c : H) (r : ℝ) :
     ballLinearMinVal (0 : H) c r = 0 := by simp [ballLinearMinVal_def]
+
 @[simp, grind =] lemma ballLinearMinVal_zero_right (a c : H) :
     ballLinearMinVal a c 0 = ⟪a, c⟫_ℝ := by simp [ballLinearMinVal_def]
+
 @[simp, grind =] lemma ballLinearMinVal_zero_center (a : H) (r : ℝ) :
     ballLinearMinVal a (0 : H) r = -(r * ‖a‖) := by simp [ballLinearMinVal_def]
 
@@ -113,10 +119,13 @@ theorem continuous_ballLinearMinVal :
 /-- Explicit minimizer `c - (r / ‖a‖) • a` of `x ↦ ⟪a, x⟫_ℝ` on `Metric.closedBall c r` for
 `0 ≤ r` (evaluating to `c` when `a = 0`). -/
 noncomputable def ballLinearMinimizer (a c : H) (r : ℝ) : H := c - (r / ‖a‖) • a
+
 lemma ballLinearMinimizer_def (a c : H) (r : ℝ) :
     ballLinearMinimizer a c r = c - (r / ‖a‖) • a := rfl
+
 @[simp, grind =] lemma ballLinearMinimizer_zero_left (c : H) (r : ℝ) :
     ballLinearMinimizer (0 : H) c r = c := by simp [ballLinearMinimizer_def]
+
 @[simp, grind =] lemma ballLinearMinimizer_zero_right (a c : H) :
     ballLinearMinimizer a c 0 = c := by simp [ballLinearMinimizer_def]
 
@@ -183,8 +192,10 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The single-halfspace homogeneous spherical-cap dome
 `Metric.closedBall c r ∩ {x | 0 ≤ ⟪d, x⟫_ℝ}`. -/
 def homDomeSet (c : H) (r : ℝ) (d : H) : Set H := Metric.closedBall c r ∩ {x | 0 ≤ ⟪d, x⟫_ℝ}
+
 lemma homDomeSet_def (c : H) (r : ℝ) (d : H) :
     homDomeSet c r d = Metric.closedBall c r ∩ {x | 0 ≤ ⟪d, x⟫_ℝ} := rfl
+
 @[simp, grind =] lemma mem_homDomeSet_iff {c d x : H} {r : ℝ} :
     x ∈ homDomeSet c r d ↔ x ∈ Metric.closedBall c r ∧ 0 ≤ ⟪d, x⟫_ℝ := .rfl
 
@@ -210,8 +221,10 @@ theorem isCompact_homDomeSet [FiniteDimensional ℝ H] (c : H) (r : ℝ) (d : H)
 `homDomeSet c r d` with multiplier `μ ≥ 0`. -/
 noncomputable def homDomeDualObj (a c : H) (r : ℝ) (d : H) (μ : ℝ) : ℝ :=
   ballLinearMinVal (a - μ • d) c r
+
 lemma homDomeDualObj_def (a c : H) (r : ℝ) (d : H) (μ : ℝ) :
     homDomeDualObj a c r d μ = ballLinearMinVal (a - μ • d) c r := rfl
+
 @[simp, grind =] lemma homDomeDualObj_zero (a c : H) (r : ℝ) (d : H) :
     homDomeDualObj a c r d 0 = ballLinearMinVal a c r := by simp [homDomeDualObj_def]
 
@@ -227,6 +240,7 @@ theorem homDomeDualObj_le_inner (a c : H) {r : ℝ} (d : H) {μ : ℝ} (hμ : 0 
 single-halfspace homogeneous spherical-cap dome. -/
 noncomputable def homDomeMinVal (a c : H) (r : ℝ) (d : H) : ℝ :=
   sInf ((fun x ↦ ⟪a, x⟫_ℝ) '' homDomeSet c r d)
+
 lemma homDomeMinVal_def (a c : H) (r : ℝ) (d : H) :
     homDomeMinVal a c r d = sInf ((fun x ↦ ⟪a, x⟫_ℝ) '' homDomeSet c r d) := rfl
 
@@ -253,6 +267,7 @@ theorem homDomeDualObj_le_homDomeMinVal (a c : H) {r : ℝ} (d : H) {μ : ℝ} (
 spherical-cap dome. -/
 noncomputable def homDomeDualMaxVal (a c : H) (r : ℝ) (d : H) : ℝ :=
   sSup (homDomeDualObj a c r d '' Set.Ici (0 : ℝ))
+
 lemma homDomeDualMaxVal_def (a c : H) (r : ℝ) (d : H) :
     homDomeDualMaxVal a c r d = sSup (homDomeDualObj a c r d '' Set.Ici (0 : ℝ)) := rfl
 
@@ -419,8 +434,10 @@ variable {H J : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The multi-halfspace hybrid dome `Metric.closedBall c r ∩ {x | ∀ j, 0 ≤ ⟪D j, x⟫_ℝ}`. -/
 def hybridDomeSet (c : H) (r : ℝ) (D : J → H) : Set H :=
   Metric.closedBall c r ∩ {x | ∀ j, 0 ≤ ⟪D j, x⟫_ℝ}
+
 lemma hybridDomeSet_def (c : H) (r : ℝ) (D : J → H) :
     hybridDomeSet c r D = Metric.closedBall c r ∩ {x | ∀ j, 0 ≤ ⟪D j, x⟫_ℝ} := rfl
+
 @[simp, grind =] lemma mem_hybridDomeSet_iff {c x : H} {r : ℝ} {D : J → H} :
     x ∈ hybridDomeSet c r D ↔ x ∈ Metric.closedBall c r ∧ ∀ j, 0 ≤ ⟪D j, x⟫_ℝ := .rfl
 
@@ -447,6 +464,7 @@ theorem isCompact_hybridDomeSet [FiniteDimensional ℝ H] (c : H) (r : ℝ) (D :
 a multi-halfspace hybrid dome. -/
 noncomputable def hybridDomePrimalMinVal (a c : H) (r : ℝ) (D : J → H) : ℝ :=
   sInf ((fun x ↦ ⟪a, x⟫_ℝ) '' hybridDomeSet c r D)
+
 lemma hybridDomePrimalMinVal_def (a c : H) (r : ℝ) (D : J → H) :
     hybridDomePrimalMinVal a c r D = sInf ((fun x ↦ ⟪a, x⟫_ℝ) '' hybridDomeSet c r D) := rfl
 
@@ -484,8 +502,10 @@ variable {H J : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Fintype
 hybrid dome minimization problem. -/
 noncomputable def hybridDomeDualObj (a c : H) (r : ℝ) (D : J → H) (μ : J → ℝ) : ℝ :=
   ballLinearMinVal (a - ∑ j, μ j • D j) c r
+
 lemma hybridDomeDualObj_def (a c : H) (r : ℝ) (D : J → H) (μ : J → ℝ) :
     hybridDomeDualObj a c r D μ = ballLinearMinVal (a - ∑ j, μ j • D j) c r := rfl
+
 @[simp, grind =] lemma hybridDomeDualObj_zero (a c : H) (r : ℝ) (D : J → H) :
     hybridDomeDualObj a c r D 0 = ballLinearMinVal a c r := by simp [hybridDomeDualObj_def]
 
@@ -493,6 +513,7 @@ lemma hybridDomeDualObj_def (a c : H) (r : ℝ) (D : J → H) (μ : J → ℝ) :
 hybrid dome problem. -/
 noncomputable def hybridDomeDualMaxVal (a c : H) (r : ℝ) (D : J → H) : ℝ :=
   sSup (hybridDomeDualObj a c r D '' {μ | ∀ j, 0 ≤ μ j})
+
 lemma hybridDomeDualMaxVal_def (a c : H) (r : ℝ) (D : J → H) :
     hybridDomeDualMaxVal a c r D = sSup (hybridDomeDualObj a c r D '' {μ | ∀ j, 0 ≤ μ j}) := rfl
 
@@ -726,9 +747,11 @@ homDomeMinVal a c r (D j)))`, maximizing the ball bound and all single-halfspace
 Inserting `ballLinearMinVal a c r` handles empty `J` cleanly without degenerate `sSup ∅ = 0`. -/
 noncomputable def pairwiseDomeMinVal (a c : H) (r : ℝ) (D : J → H) : ℝ :=
   sSup (insert (ballLinearMinVal a c r) (Set.range fun j ↦ homDomeMinVal a c r (D j)))
+
 lemma pairwiseDomeMinVal_def (a c : H) (r : ℝ) (D : J → H) :
     pairwiseDomeMinVal a c r D =
       sSup (insert (ballLinearMinVal a c r) (Set.range fun j ↦ homDomeMinVal a c r (D j))) := rfl
+
 @[simp, grind =] lemma pairwiseDomeMinVal_of_isEmpty [IsEmpty J] (a c : H) (r : ℝ) (D : J → H) :
     pairwiseDomeMinVal a c r D = ballLinearMinVal a c r := by
   simp [pairwiseDomeMinVal_def, Set.range_eq_empty]

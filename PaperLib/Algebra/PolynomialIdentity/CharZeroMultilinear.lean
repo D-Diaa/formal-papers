@@ -112,8 +112,10 @@ theorem isMultilinear_def (f : FreeAlgebra R X) :
 
 @[simp] theorem isMultilinear_zero : IsMultilinear (0 : FreeAlgebra R X) :=
   ⟨∅, isMultilinearOn_zero ∅⟩
+
 @[simp] theorem isMultilinear_one : IsMultilinear (1 : FreeAlgebra R X) :=
   ⟨∅, isMultilinearOn_one_empty⟩
+
 @[simp] theorem isMultilinear_ι (x : X) : IsMultilinear (ι R x) :=
   ⟨{x}, isMultilinearOn_ι_singleton x⟩
 

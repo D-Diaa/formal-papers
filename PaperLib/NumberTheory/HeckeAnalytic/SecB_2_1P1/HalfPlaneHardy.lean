@@ -417,11 +417,15 @@ instance instSMul : SMul ℂ (LeftHalfPlaneHardySpace a p) where
       eq_zero_of_notMem' := fun z hz ↦ by simp [Φ.eq_zero_of_notMem hz] }
 
 @[simp] theorem zero_apply (z : ℂ) : (0 : LeftHalfPlaneHardySpace a p) z = 0 := rfl
+
 @[simp] theorem neg_apply (Φ : LeftHalfPlaneHardySpace a p) (z : ℂ) : (-Φ) z = -Φ z := rfl
+
 @[simp] theorem add_apply (Φ Ψ : LeftHalfPlaneHardySpace a p) (z : ℂ) :
     (Φ + Ψ) z = Φ z + Ψ z := rfl
+
 @[simp] theorem sub_apply (Φ Ψ : LeftHalfPlaneHardySpace a p) (z : ℂ) :
     (Φ - Ψ) z = Φ z - Ψ z := rfl
+
 @[simp] theorem smul_apply (c : ℂ) (Φ : LeftHalfPlaneHardySpace a p) (z : ℂ) :
     (c • Φ) z = c * Φ z := rfl
 

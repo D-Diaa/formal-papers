@@ -89,10 +89,13 @@ theorem oddMul_comm (x y : ↥(𝒮 1)) : oddMul 𝒮 x y = oddMul 𝒮 y x :=
 
 theorem oddMul_add_left (x₁ x₂ y : ↥(𝒮 1)) :
     oddMul 𝒮 (x₁ + x₂) y = oddMul 𝒮 x₁ y + oddMul 𝒮 x₂ y := by rw [map_add, LinearMap.add_apply]
+
 theorem oddMul_add_right (x y₁ y₂ : ↥(𝒮 1)) :
     oddMul 𝒮 x (y₁ + y₂) = oddMul 𝒮 x y₁ + oddMul 𝒮 x y₂ := map_add (oddMul 𝒮 x) y₁ y₂
+
 theorem oddMul_smul_left (r : R) (x y : ↥(𝒮 1)) :
     oddMul 𝒮 (r • x) y = r • oddMul 𝒮 x y := by rw [map_smul, LinearMap.smul_apply]
+
 theorem oddMul_smul_right (r : R) (x y : ↥(𝒮 1)) :
     oddMul 𝒮 x (r • y) = r • oddMul 𝒮 x y := map_smul (oddMul 𝒮 x) r y
 
@@ -133,6 +136,7 @@ def hVec (lam : ↥(𝒮 0) →ₗ[R] R) (u : ↥(𝒮 1)) (a : ↥(𝒮 0)) : �
 
 theorem hVec_def (lam : ↥(𝒮 0) →ₗ[R] R) (u : ↥(𝒮 1)) (a : ↥(𝒮 0)) :
     hVec 𝒮 lam u a = evenAct 𝒮 a u - lam a • u := rfl
+
 /-- The defect vector `hVec 𝒮 lam u a` lies in `ker phi` whenever `phi u = 1`. -/
 theorem hVec_mem_ker {lam : ↥(𝒮 0) →ₗ[R] R} {phi : ↥(𝒮 1) →ₗ[R] R}
     (hw : IsWeightFunctional 𝒮 lam phi) {u : ↥(𝒮 1)} (hu : phi u = 1) (a : ↥(𝒮 0)) :
@@ -369,6 +373,7 @@ noncomputable def psiSeries (phi : ↥(𝒮 1) →ₗ[K] K) (u : ↥(𝒮 1)) :
 @[simp, grind =] theorem coeff_psiSeries (phi : ↥(𝒮 1) →ₗ[K] K) (u z : ↥(𝒮 1)) (n : ℕ) :
     PowerSeries.coeff n (psiSeries 𝒮 phi u z) =
       phi (((thetaOp 𝒮 u : Module.End K ↥(𝒮 1)) ^ n) z) / (n.factorial : K) := by simp [psiSeries]
+
 @[simp] theorem constantCoeff_psiSeries (phi : ↥(𝒮 1) →ₗ[K] K) (u z : ↥(𝒮 1)) :
     PowerSeries.constantCoeff (psiSeries 𝒮 phi u z) = phi z := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_psiSeries]; simp
@@ -382,6 +387,7 @@ noncomputable def phiSeries (phi : ↥(𝒮 1) →ₗ[K] K) (u : ↥(𝒮 1)) :
 
 @[simp, grind =] theorem phiSeries_apply (phi : ↥(𝒮 1) →ₗ[K] K) (u z : ↥(𝒮 1)) :
     phiSeries 𝒮 phi u z = (psiSeries 𝒮 phi u u)⁻¹ * psiSeries 𝒮 phi u z := rfl
+
 /-- Normalization of the deformed functional `phiSeries`: `Φ(u) = 1` whenever `phi u = 1`. -/
 theorem phiSeries_u {phi : ↥(𝒮 1) →ₗ[K] K} {u : ↥(𝒮 1)} (hu : phi u = 1) :
     phiSeries 𝒮 phi u u = 1 := by
@@ -757,12 +763,14 @@ section WitnessB2
 /-- Canonical even weight functional `a ↦ a.fst` on `SuperalgebraB2 R` (sending `e ↦ 1`). -/
 def b2Lam (R : Type*) [CommRing R] : ↥(b2Grading R 0) →ₗ[R] R :=
   ⟨⟨fun a ↦ a.1.fst, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem b2Lam_apply {R : Type*} [CommRing R] (a : ↥(b2Grading R 0)) :
     b2Lam R a = a.1.fst := rfl
 
 /-- Canonical odd weight functional `y ↦ y.snd` on `SuperalgebraB2 R` (sending `x ↦ 1`). -/
 def b2Phi (R : Type*) [CommRing R] : ↥(b2Grading R 1) →ₗ[R] R :=
   ⟨⟨fun y ↦ y.1.snd, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem b2Phi_apply {R : Type*} [CommRing R] (y : ↥(b2Grading R 1)) :
     b2Phi R y = y.1.snd := rfl
 

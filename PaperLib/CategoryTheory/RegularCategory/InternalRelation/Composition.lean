@@ -361,21 +361,26 @@ variable {A : C} (R S : EqRel A)
 `R, S : EqRel A` satisfying `relComp R.rel S.rel = relComp S.rel R.rel`. -/
 noncomputable def EqRel.ofRelCompComm (h : relComp R.rel S.rel = relComp S.rel R.rel) : EqRel A :=
   ⟨relComp R.rel S.rel, (isEquivRel_relComp_iff_comm R S).mpr h⟩
+
 /-- Definitional unfolding of `CategoryTheory.EqRel.ofRelCompComm`. -/
 lemma EqRel.ofRelCompComm_def (h : relComp R.rel S.rel = relComp S.rel R.rel) :
     EqRel.ofRelCompComm R S h =
       ⟨relComp R.rel S.rel, (isEquivRel_relComp_iff_comm R S).mpr h⟩ := rfl
+
 /-- The underlying binary relation of `EqRel.ofRelCompComm R S h` is `relComp R.rel S.rel`. -/
 @[simp, grind =] lemma EqRel.ofRelCompComm_rel (h : relComp R.rel S.rel = relComp S.rel R.rel) :
     (EqRel.ofRelCompComm R S h).rel = relComp R.rel S.rel := rfl
+
 /-- `R` is bounded above by `EqRel.ofRelCompComm R S h`. -/
 lemma EqRel.le_ofRelCompComm_left (h : relComp R.rel S.rel = relComp S.rel R.rel) :
     R ≤ EqRel.ofRelCompComm R S h :=
   EqRel.le_def.mpr (le_relComp_of_isReflRel_right R.rel S.isRefl)
+
 /-- `S` is bounded above by `EqRel.ofRelCompComm R S h`. -/
 lemma EqRel.le_ofRelCompComm_right (h : relComp R.rel S.rel = relComp S.rel R.rel) :
     S ≤ EqRel.ofRelCompComm R S h :=
   EqRel.le_def.mpr (le_relComp_of_isReflRel_left R.isRefl S.rel)
+
 /-- `EqRel.ofRelCompComm R S h` is the least upper bound of `R` and `S` in `EqRel A`. -/
 lemma EqRel.ofRelCompComm_le_iff (h : relComp R.rel S.rel = relComp S.rel R.rel) (T : EqRel A) :
     EqRel.ofRelCompComm R S h ≤ T ↔ R ≤ T ∧ S ≤ T :=
@@ -742,23 +747,31 @@ variable {A : C} [HasBinaryProduct A A] [HasPullbacks C] [HasPullbacks E]
 functor `F : C ⥤ E`. -/
 noncomputable def EqRel.map (R : EqRel A) : EqRel (F.obj A) :=
   ⟨F.mapRel R.rel, R.isEquiv.mapRel F⟩
+
 /-- Definitional unfolding of `CategoryTheory.EqRel.map`. -/
 lemma EqRel.map_def (R : EqRel A) : EqRel.map F R = ⟨F.mapRel R.rel, R.isEquiv.mapRel F⟩ := rfl
+
 /-- The underlying binary relation of `EqRel.map F R` is `F.mapRel R.rel`. -/
 @[simp, grind =] lemma EqRel.map_rel (R : EqRel A) : (EqRel.map F R).rel = F.mapRel R.rel := rfl
+
 /-- Monotonicity of `EqRel.map F` with respect to equivalence-relation inclusion. -/
 lemma EqRel.map_mono {R S : EqRel A} (h : R ≤ S) : EqRel.map F R ≤ EqRel.map F S :=
   F.mapRel_mono h
+
 /-- `EqRel.map F` preserves `⊥`. -/
 @[simp] lemma EqRel.map_bot : EqRel.map F (⊥ : EqRel A) = ⊥ := by ext : 1; simp
+
 /-- `EqRel.map F` preserves `⊤`. -/
 @[simp] lemma EqRel.map_top : EqRel.map F (⊤ : EqRel A) = ⊤ := by ext : 1; simp
+
 /-- `EqRel.map F` preserves binary meets `⊓`. -/
 @[simp] lemma EqRel.map_inf (R S : EqRel A) :
     EqRel.map F (R ⊓ S) = EqRel.map F R ⊓ EqRel.map F S := by ext : 1; simp
+
 /-- `EqRel.map F` preserves bundled kernel pairs `EqRel.kerPair`. -/
 @[simp] lemma EqRel.map_kerPair {B : C} [HasEqualizers C] [HasEqualizers E] (f : A ⟶ B) :
     EqRel.map F (EqRel.kerPair f) = EqRel.kerPair (F.map f) := by ext : 1; simp
+
 /-- `EqRel.map F` commutes with `EqRel.pullback`. -/
 @[simp] lemma EqRel.map_pullback {B : C} [HasBinaryProduct B B] (g : B ⟶ A) (R : EqRel A) :
     EqRel.map F (EqRel.pullback g R) = EqRel.pullback (F.map g) (EqRel.map F R) := by

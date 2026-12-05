@@ -1155,8 +1155,11 @@ end CanonicalShortestPaths
 section Witnesses
 
 private lemma cycleGraph4_adj_01 : (cycleGraph 4).Adj 0 1 := by decide
+
 private lemma cycleGraph4_adj_12 : (cycleGraph 4).Adj 1 2 := by decide
+
 private lemma cycleGraph4_adj_03 : (cycleGraph 4).Adj 0 3 := by decide
+
 private lemma cycleGraph4_adj_32 : (cycleGraph 4).Adj 3 2 := by decide
 
 private def c4TopPath : (cycleGraph 4).Walk 0 2 :=

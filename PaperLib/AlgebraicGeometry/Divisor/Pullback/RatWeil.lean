@@ -76,6 +76,7 @@ noncomputable def toRatWeilDivisor : WeilDivisor P →+ RatWeilDivisor P :=
 lemma toRatWeilDivisor_def :
     (toRatWeilDivisor : WeilDivisor P →+ RatWeilDivisor P) =
       Finsupp.mapRange.addMonoidHom (Int.castAddHom ℚ) := by rfl
+
 /-- Coefficientwise evaluation of `WeilDivisor.toRatWeilDivisor`. -/
 @[simp, grind =]
 lemma toRatWeilDivisor_apply (D : WeilDivisor P) (x : P) :
@@ -177,6 +178,7 @@ noncomputable def toRealWeilDivisor : RatWeilDivisor P →ₗ[ℚ] RealWeilDivis
 lemma toRealWeilDivisor_def :
     (toRealWeilDivisor : RatWeilDivisor P →ₗ[ℚ] RealWeilDivisor P) =
       Finsupp.mapRange.linearMap (Algebra.linearMap ℚ ℝ) := by rfl
+
 /-- Coefficientwise evaluation of `RatWeilDivisor.toRealWeilDivisor`. -/
 @[simp, grind =]
 lemma toRealWeilDivisor_apply (D : RatWeilDivisor P) (x : P) :

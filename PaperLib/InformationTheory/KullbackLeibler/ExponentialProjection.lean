@@ -79,58 +79,74 @@ variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [NormedAddCommGroup E] [I
 /-- The log-partition (cumulant generating) function `A(η) = log ∫ exp ⟪η, Φ ω⟫_ℝ dQ`. -/
 def expFamilyLogPartition (Q : Measure Ω) (Φ : Ω → E) (η : E) : ℝ :=
   Real.log (∫ ω, Real.exp ⟪η, Φ ω⟫_ℝ ∂Q)
+
 /-- Definitional unfolding of `InformationTheory.expFamilyLogPartition`. -/
 theorem expFamilyLogPartition_def (Q : Measure Ω) (Φ : Ω → E) (η : E) :
     expFamilyLogPartition Q Φ η = Real.log (∫ ω, Real.exp ⟪η, Φ ω⟫_ℝ ∂Q) := rfl
+
 /-- At `η = 0`, the log-partition function of a probability measure vanishes. -/
 @[simp] theorem expFamilyLogPartition_zero (Q : Measure Ω) [IsProbabilityMeasure Q] (Φ : Ω → E) :
     expFamilyLogPartition Q Φ 0 = 0 := by simp [expFamilyLogPartition_def]
+
 /-- The natural exponential-family tilted measure `P_η = Q.tilted (ω ↦ ⟪η, Φ ω⟫_ℝ)`. -/
 def expFamilyTilt (Q : Measure Ω) (Φ : Ω → E) (η : E) : Measure Ω := Q.tilted (fun ω ↦ ⟪η, Φ ω⟫_ℝ)
+
 /-- Definitional unfolding of `InformationTheory.expFamilyTilt`. -/
 theorem expFamilyTilt_def (Q : Measure Ω) (Φ : Ω → E) (η : E) :
     expFamilyTilt Q Φ η = Q.tilted (fun ω ↦ ⟪η, Φ ω⟫_ℝ) := rfl
+
 /-- At `η = 0`, exponential tilting of a probability measure reproduces `Q`. -/
 @[simp] theorem expFamilyTilt_zero (Q : Measure Ω) [IsProbabilityMeasure Q] (Φ : Ω → E) :
     expFamilyTilt Q Φ 0 = Q := by simp [expFamilyTilt_def]
+
 /-- When `ω ↦ exp ⟪η, Φ ω⟫_ℝ` is `Q`-integrable for nonzero `Q`, `P_η` is a probability measure. -/
 theorem isProbabilityMeasure_expFamilyTilt {Q : Measure Ω} [NeZero Q] {Φ : Ω → E} {η : E}
     (hη : Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q) :
     IsProbabilityMeasure (expFamilyTilt Q Φ η) := isProbabilityMeasure_tilted hη
+
 /-- `expFamilyTilt Q Φ η` is always absolutely continuous with respect to `Q`. -/
 theorem expFamilyTilt_absolutelyContinuous (Q : Measure Ω) (Φ : Ω → E) (η : E) :
     expFamilyTilt Q Φ η ≪ Q := tilted_absolutelyContinuous Q _
+
 /-- When `ω ↦ exp ⟪η, Φ ω⟫_ℝ` is `Q`-integrable, `Q ≪ expFamilyTilt Q Φ η`. -/
 theorem absolutelyContinuous_expFamilyTilt {Q : Measure Ω} {Φ : Ω → E} {η : E}
     (hη : Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q) :
     Q ≪ expFamilyTilt Q Φ η := absolutelyContinuous_tilted hη
+
 /-- Iterated exponential tilting adds natural parameters. -/
 theorem expFamilyTilt_tilted {Q : Measure Ω} {Φ : Ω → E} {η₁ : E}
     (hη₁ : Integrable (fun ω ↦ Real.exp ⟪η₁, Φ ω⟫_ℝ) Q) (η₂ : E) :
     expFamilyTilt (expFamilyTilt Q Φ η₁) Φ η₂ = expFamilyTilt Q Φ (η₁ + η₂) := by
   rw [expFamilyTilt_def, expFamilyTilt_def, tilted_tilted hη₁, expFamilyTilt_def]
   congr with ω; simp [inner_add_left]
+
 private lemma integrable_exp_expFamilyTilt {Q : Measure Ω} {Φ : Ω → E}
     (h_exp : ∀ η : E, Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q) (η θ : E) :
     Integrable (fun ω ↦ Real.exp ⟪θ, Φ ω⟫_ℝ) (expFamilyTilt Q Φ η) := by
   rw [expFamilyTilt_def, integrable_tilted_iff (h_exp η)]
   exact (h_exp (η + θ)).congr
     (ae_of_all Q fun _ ↦ by simp [smul_eq_mul, ← Real.exp_add, ← inner_add_left])
+
 /-- The mean-parameter map `μ(η) = ∫ Φ dP_η` of the natural exponential family. -/
 def meanParam (Q : Measure Ω) (Φ : Ω → E) (η : E) : E := ∫ ω, Φ ω ∂expFamilyTilt Q Φ η
+
 /-- Definitional unfolding of `InformationTheory.meanParam`. -/
 theorem meanParam_def (Q : Measure Ω) (Φ : Ω → E) (η : E) :
     meanParam Q Φ η = ∫ ω, Φ ω ∂expFamilyTilt Q Φ η := rfl
+
 /-- At `η = 0`, the mean parameter of a probability measure `Q` equals `∫ Φ dQ`. -/
 @[simp] theorem meanParam_zero (Q : Measure Ω) [IsProbabilityMeasure Q] (Φ : Ω → E) :
     meanParam Q Φ 0 = ∫ ω, Φ ω ∂Q := by simp [meanParam_def]
+
 /-- The covariance operator `Σ(η) : E →L[ℝ] E` of `Φ` under `expFamilyTilt Q Φ η`. -/
 def covOperator (Q : Measure Ω) (Φ : Ω → E) (η : E) : E →L[ℝ] E :=
   ∫ ω, (innerSL ℝ (Φ ω - meanParam Q Φ η)).smulRight (Φ ω - meanParam Q Φ η) ∂expFamilyTilt Q Φ η
+
 /-- Definitional unfolding of `InformationTheory.covOperator`. -/
 theorem covOperator_def (Q : Measure Ω) (Φ : Ω → E) (η : E) :
     covOperator Q Φ η = ∫ ω, (innerSL ℝ (Φ ω - meanParam Q Φ η)).smulRight (Φ ω - meanParam Q Φ η)
       ∂expFamilyTilt Q Φ η := rfl
+
 /-- The covariance operator is symmetric in its inner-product pairing on complete `E`. -/
 theorem inner_covOperator_comm [CompleteSpace E] (Q : Measure Ω) (Φ : Ω → E) (η v u : E) :
     ⟪v, covOperator Q Φ η u⟫_ℝ = ⟪u, covOperator Q Φ η v⟫_ℝ := by
@@ -149,10 +165,12 @@ theorem inner_covOperator_comm [CompleteSpace E] (Q : Measure Ω) (Φ : Ω → E
       simp only [F, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, inner_smul_right,
         real_inner_comm]; ring)
   · rw [covOperator_def, integral_undef hInt]; simp
+
 /-- Self-adjointness identity `⟪covOperator Q Φ η v, u⟫_ℝ = ⟪v, covOperator Q Φ η u⟫_ℝ`. -/
 theorem covOperator_symm [CompleteSpace E] (Q : Measure Ω) (Φ : Ω → E) (η v u : E) :
     ⟪covOperator Q Φ η v, u⟫_ℝ = ⟪v, covOperator Q Φ η u⟫_ℝ := by
   rw [real_inner_comm, inner_covOperator_comm]
+
 /-- Quadratic forms of `covOperator Q Φ η` are nonnegative everywhere. -/
 theorem inner_covOperator_self_nonneg [CompleteSpace E] (Q : Measure Ω) (Φ : Ω → E) (η u : E) :
     0 ≤ ⟪u, covOperator Q Φ η u⟫_ℝ := by
@@ -175,18 +193,22 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 def convexSupport {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
     (Q : Measure Ω) (Φ : Ω → E) : Set E :=
   closure (convexHull ℝ (Measure.support (Q.map Φ)))
+
 /-- Definitional unfolding of `InformationTheory.convexSupport`. -/
 theorem convexSupport_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
     (Q : Measure Ω) (Φ : Ω → E) :
     convexSupport Q Φ = closure (convexHull ℝ (Measure.support (Q.map Φ))) := rfl
+
 /-- `convexSupport Q Φ` is closed. -/
 theorem isClosed_convexSupport {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] (Q : Measure Ω) (Φ : Ω → E) :
     IsClosed (convexSupport Q Φ) := isClosed_closure
+
 /-- `convexSupport Q Φ` is convex. -/
 theorem convex_convexSupport {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] (Q : Measure Ω) (Φ : Ω → E) :
     Convex ℝ (convexSupport Q Φ) := (convex_convexHull ℝ _).closure
+
 /-- On a compact Borel space `Ω` whose support carries full `Q`-measure, a continuous map
 `Φ : Ω → E` into a Hausdorff Borel space satisfies `supp (Q.map Φ) = Φ '' supp Q`. -/
 theorem support_map_eq_of_support_mem_ae [TopologicalSpace Ω] [CompactSpace Ω] [BorelSpace Ω]
@@ -195,6 +217,7 @@ theorem support_map_eq_of_support_mem_ae [TopologicalSpace Ω] [CompactSpace Ω]
     Measure.support (Q.map Φ) = Φ '' Measure.support Q := by
   rw [Measure.support_map_eq_closure_image Q hQ hΦ]
   exact (Measure.isClosed_support.isCompact.image hΦ).isClosed.closure_eq
+
 /-- On a compact second-countable Borel space `Ω`, a continuous map `Φ : Ω → E` into a Hausdorff
 Borel space satisfies `Measure.support (Q.map Φ) = Φ '' Measure.support Q`. -/
 theorem support_map_eq [TopologicalSpace Ω] [CompactSpace Ω] [SecondCountableTopology Ω]
@@ -1114,16 +1137,19 @@ def meanParamOpenPartialHomeomorph {Q : Measure Ω} [IsProbabilityMeasure Q] {Φ
     {Φ : Ω → E} (hΦ : Measurable Φ) (h_exp : ∀ η : E, Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q)
     (h_min : ∀ u : E, u ≠ 0 → ¬ ∃ a : ℝ, ∀ᵐ ω ∂Q, ⟪u, Φ ω⟫_ℝ = a) :
     ⇑(meanParamOpenPartialHomeomorph hΦ h_exp h_min) = meanParam Q Φ := rfl
+
 /-- The source of `meanParamOpenPartialHomeomorph` is `Set.univ`. -/
 @[simp] theorem meanParamOpenPartialHomeomorph_source {Q : Measure Ω} [IsProbabilityMeasure Q]
     {Φ : Ω → E} (hΦ : Measurable Φ) (h_exp : ∀ η : E, Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q)
     (h_min : ∀ u : E, u ≠ 0 → ¬ ∃ a : ℝ, ∀ᵐ ω ∂Q, ⟪u, Φ ω⟫_ℝ = a) :
     (meanParamOpenPartialHomeomorph hΦ h_exp h_min).source = Set.univ := rfl
+
 /-- The target of `meanParamOpenPartialHomeomorph` is `interior (convexSupport Q Φ)`. -/
 @[simp] theorem meanParamOpenPartialHomeomorph_target {Q : Measure Ω} [IsProbabilityMeasure Q]
     {Φ : Ω → E} (hΦ : Measurable Φ) (h_exp : ∀ η : E, Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q)
     (h_min : ∀ u : E, u ≠ 0 → ¬ ∃ a : ℝ, ∀ᵐ ω ∂Q, ⟪u, Φ ω⟫_ℝ = a) :
     (meanParamOpenPartialHomeomorph hΦ h_exp h_min).target = interior (convexSupport Q Φ) := rfl
+
 /-- Left-inverse identity for `(meanParamOpenPartialHomeomorph ...).symm`. -/
 @[simp] theorem meanParamOpenPartialHomeomorph_symm_apply_meanParam {Q : Measure Ω}
     [IsProbabilityMeasure Q] {Φ : Ω → E} (hΦ : Measurable Φ)
@@ -1131,6 +1157,7 @@ def meanParamOpenPartialHomeomorph {Q : Measure Ω} [IsProbabilityMeasure Q] {Φ
     (h_min : ∀ u : E, u ≠ 0 → ¬ ∃ a : ℝ, ∀ᵐ ω ∂Q, ⟪u, Φ ω⟫_ℝ = a) (η : E) :
     (meanParamOpenPartialHomeomorph hΦ h_exp h_min).symm (meanParam Q Φ η) = η :=
   (meanParamOpenPartialHomeomorph hΦ h_exp h_min).left_inv trivial
+
 /-- Right-inverse identity on `interior (convexSupport Q Φ)`. -/
 @[simp] theorem meanParam_apply_meanParamOpenPartialHomeomorph_symm {Q : Measure Ω}
     [IsProbabilityMeasure Q] {Φ : Ω → E} (hΦ : Measurable Φ)
@@ -1139,12 +1166,14 @@ def meanParamOpenPartialHomeomorph {Q : Measure Ω} [IsProbabilityMeasure Q] {Φ
     {c : E} (hc : c ∈ interior (convexSupport Q Φ)) :
     meanParam Q Φ ((meanParamOpenPartialHomeomorph hΦ h_exp h_min).symm c) = c :=
   (meanParamOpenPartialHomeomorph hΦ h_exp h_min).right_inv hc
+
 /-- Forward real-analyticity of `meanParamOpenPartialHomeomorph` on `Set.univ`. -/
 theorem analyticOnNhd_meanParamOpenPartialHomeomorph {Q : Measure Ω} [IsProbabilityMeasure Q]
     {Φ : Ω → E} (hΦ : Measurable Φ) (h_exp : ∀ η : E, Integrable (fun ω ↦ Real.exp ⟪η, Φ ω⟫_ℝ) Q)
     (h_min : ∀ u : E, u ≠ 0 → ¬ ∃ a : ℝ, ∀ᵐ ω ∂Q, ⟪u, Φ ω⟫_ℝ = a) :
     AnalyticOnNhd ℝ (meanParamOpenPartialHomeomorph hΦ h_exp h_min) Set.univ :=
   analyticOnNhd_meanParam hΦ h_exp
+
 /-- Inverse real-analyticity of `(meanParamOpenPartialHomeomorph ...).symm` on
 `interior (convexSupport Q Φ)`. -/
 theorem analyticOnNhd_meanParamOpenPartialHomeomorph_symm {Q : Measure Ω} [IsProbabilityMeasure Q]

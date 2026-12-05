@@ -55,9 +55,11 @@ section Liouville
 
 private noncomputable def christoffelVec {m : ℕ} (ε : Fin m → ℝ) (g a b : Fin m → ℝ) : Fin m → ℝ :=
   signedInner ε a b • g - signedInner ε g a • b - signedInner ε g b • a
+
 private lemma christoffelVec_add_left {m : ℕ} (ε : Fin m → ℝ) (g₁ g₂ a b : Fin m → ℝ) :
     christoffelVec ε (g₁ + g₂) a b = christoffelVec ε g₁ a b + christoffelVec ε g₂ a b := by
   simp only [christoffelVec, signedInner_add_left, smul_add, add_smul]; abel
+
 private lemma christoffelVec_smul_left {m : ℕ} (ε : Fin m → ℝ) (c : ℝ) (g a b : Fin m → ℝ) :
     christoffelVec ε (c • g) a b = c • christoffelVec ε g a b := by
   simp only [christoffelVec, signedInner_smul_left, smul_sub, smul_smul]
@@ -1236,11 +1238,14 @@ section Witnesses
 
 /-- Ultrahyperbolic inversion `x ↦ (e42NormSq x)⁻¹ • x` on `Fin 4 → ℝ`. -/
 noncomputable def e42Inversion (x : Fin 4 → ℝ) : Fin 4 → ℝ := (e42NormSq x)⁻¹ • x
+
 /-- Definitional unfolding of `PseudoEuclidean.e42Inversion`. -/
 theorem e42Inversion_def (x : Fin 4 → ℝ) : e42Inversion x = (e42NormSq x)⁻¹ • x := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.e42Inversion`. -/
 @[simp, grind =] theorem e42Inversion_apply (x : Fin 4 → ℝ) (i : Fin 4) :
     e42Inversion x i = (e42NormSq x)⁻¹ * x i := rfl
+
 /-- Smoothness (`C³`) of `e42Inversion` away from the null cone `{x | ‖x‖² ≠ 0}`. -/
 theorem contDiffOn_e42Inversion :
     ContDiffOn ℝ 3 e42Inversion {x : Fin 4 → ℝ | e42NormSq x ≠ 0} :=

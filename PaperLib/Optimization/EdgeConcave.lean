@@ -78,9 +78,11 @@ variable {n : ℕ}
 /-- Axis-aligned closed Euclidean hyperbox `{x | ∀ i, x i ∈ Set.Icc (l i) (u i)}`. -/
 def closedBox (l u : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, x i ∈ Icc (l i) (u i)}
+
 /-- Definitional unfolding of `Optimization.closedBox`. -/
 theorem closedBox_def (l u : Fin n → ℝ) :
     closedBox l u = {x | ∀ i, x i ∈ Icc (l i) (u i)} := rfl
+
 @[simp, grind =] theorem mem_closedBox_iff {l u : Fin n → ℝ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ closedBox l u ↔ ∀ i, x i ∈ Icc (l i) (u i) := Iff.rfl
 
@@ -115,12 +117,15 @@ theorem isBounded_closedBox (l u : Fin n → ℝ) : Bornology.IsBounded (closedB
 /-- Every `Optimization.closedBox` is compact in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isCompact_closedBox (l u : Fin n → ℝ) : IsCompact (closedBox l u) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_closedBox l u) (isBounded_closedBox l u)
+
 /-- Nonemptiness characterization of `Optimization.closedBox`. -/
 theorem nonempty_closedBox_iff {l u : Fin n → ℝ} : (closedBox l u).Nonempty ↔ ∀ i, l i ≤ u i :=
   ⟨fun ⟨_, hx⟩ i ↦ (hx i).1.trans (hx i).2, fun h ↦ ⟨WithLp.toLp 2 l, fun i ↦ ⟨le_rfl, h i⟩⟩⟩
+
 /-- If `∀ i, l i ≤ u i`, then `Optimization.closedBox l u` is nonempty. -/
 theorem nonempty_closedBox {l u : Fin n → ℝ} (hlu : ∀ i, l i ≤ u i) : (closedBox l u).Nonempty :=
   nonempty_closedBox_iff.mpr hlu
+
 /-- The coordinate midpoint belongs to `Optimization.closedBox l u` when `∀ i, l i ≤ u i`. -/
 theorem midpoint_mem_closedBox {l u : Fin n → ℝ} (hlu : ∀ i, l i ≤ u i) :
     WithLp.toLp 2 (fun i ↦ (l i + u i) / 2) ∈ closedBox l u := fun i ↦
@@ -247,38 +252,47 @@ instance : SetLike (Hyperbox n) (EuclideanSpace ℝ (Fin n)) where
 /-- Identification of `(B : Set (EuclideanSpace ℝ (Fin n)))` with `closedBox B.lower B.upper`. -/
 theorem coe_eq_closedBox (B : Hyperbox n) :
     (B : Set (EuclideanSpace ℝ (Fin n))) = closedBox B.lower B.upper := rfl
+
 @[simp, grind =]
 theorem _root_.Optimization.mem_hyperbox_iff {B : Hyperbox n} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ B ↔ ∀ i, x i ∈ Icc (B.lower i) (B.upper i) := Iff.rfl
 
 /-- Strict positivity of every side length of a hyperbox. -/
 def IsStrict (B : Hyperbox n) : Prop := ∀ i, B.lower i < B.upper i
+
 /-- Definitional unfolding of `Hyperbox.IsStrict`. -/
 theorem isStrict_def (B : Hyperbox n) : B.IsStrict = ∀ i, B.lower i < B.upper i := rfl
+
 @[simp, grind =]
 theorem isStrict_iff {B : Hyperbox n} : B.IsStrict ↔ ∀ i, B.lower i < B.upper i := Iff.rfl
 
 /-- Coordinate midpoint `WithLp.toLp 2 (fun i ↦ (B.lower i + B.upper i) / 2)` of a hyperbox. -/
 noncomputable def midpoint (B : Hyperbox n) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ (B.lower i + B.upper i) / 2)
+
 /-- Definitional unfolding of `Hyperbox.midpoint`. -/
 theorem midpoint_def (B : Hyperbox n) :
     B.midpoint = WithLp.toLp 2 (fun i ↦ (B.lower i + B.upper i) / 2) := rfl
+
 @[simp, grind =]
 theorem midpoint_apply (B : Hyperbox n) (i : Fin n) :
     B.midpoint i = (B.lower i + B.upper i) / 2 := rfl
+
 /-- The midpoint of a hyperbox belongs to the hyperbox. -/
 theorem midpoint_mem (B : Hyperbox n) : B.midpoint ∈ B := midpoint_mem_closedBox B.lower_le
 
 /-- Corner vertex of `B` indexed by `S : Finset (Fin n)`. -/
 def vertex (B : Hyperbox n) (S : Finset (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ if i ∈ S then B.lower i else B.upper i)
+
 /-- Definitional unfolding of `Hyperbox.vertex`. -/
 theorem vertex_def (B : Hyperbox n) (S : Finset (Fin n)) :
     B.vertex S = WithLp.toLp 2 (fun i ↦ if i ∈ S then B.lower i else B.upper i) := rfl
+
 @[simp, grind =]
 theorem vertex_apply (B : Hyperbox n) (S : Finset (Fin n)) (i : Fin n) :
     B.vertex S i = if i ∈ S then B.lower i else B.upper i := rfl
+
 /-- Every corner vertex belongs to the hyperbox. -/
 theorem vertex_mem (B : Hyperbox n) (S : Finset (Fin n)) : B.vertex S ∈ B := fun i ↦ by
   rw [vertex_apply]; split_ifs <;> [exact ⟨le_rfl, B.lower_le i⟩; exact ⟨B.lower_le i, le_rfl⟩]
@@ -286,15 +300,18 @@ theorem vertex_mem (B : Hyperbox n) (S : Finset (Fin n)) : B.vertex S ∈ B := f
 /-- Finite set of all corner vertices of a hyperbox. -/
 noncomputable def vertexFinset (B : Hyperbox n) : Finset (EuclideanSpace ℝ (Fin n)) :=
   by classical exact Finset.univ.image B.vertex
+
 /-- Definitional unfolding of `Hyperbox.vertexFinset`. -/
 theorem vertexFinset_def (B : Hyperbox n) :
     B.vertexFinset = by classical exact Finset.univ.image B.vertex := rfl
+
 /-- Every `B.vertex S` belongs to `B.vertexFinset`. -/
 theorem vertex_mem_vertexFinset (B : Hyperbox n) (S : Finset (Fin n)) :
     B.vertex S ∈ B.vertexFinset := by
   classical
   rw [vertexFinset_def]
   exact Finset.mem_image_of_mem B.vertex (Finset.mem_univ S)
+
 /-- Every hyperbox has a nonempty vertex finset. -/
 theorem vertexFinset_nonempty (B : Hyperbox n) : B.vertexFinset.Nonempty :=
   ⟨B.vertex ∅, B.vertex_mem_vertexFinset ∅⟩
@@ -324,13 +341,16 @@ theorem vertexFinset_subset (B : Hyperbox n) :
 /-- Set of all corner vertices of a hyperbox. -/
 noncomputable def vertexSet (B : Hyperbox n) : Set (EuclideanSpace ℝ (Fin n)) :=
   (B.vertexFinset : Set (EuclideanSpace ℝ (Fin n)))
+
 /-- Definitional unfolding of `Hyperbox.vertexSet`. -/
 theorem vertexSet_def (B : Hyperbox n) :
     B.vertexSet = (B.vertexFinset : Set (EuclideanSpace ℝ (Fin n))) := rfl
+
 /-- Characterization of `Hyperbox.vertexSet` as `{v | ∀ i, v i = B.lower i ∨ v i = B.upper i}`. -/
 theorem vertexSet_eq (B : Hyperbox n) :
     B.vertexSet = {v | ∀ i, v i = B.lower i ∨ v i = B.upper i} := by
   ext v; simp [vertexSet_def]
+
 @[simp, grind =]
 theorem mem_vertexSet_iff {B : Hyperbox n} {v : EuclideanSpace ℝ (Fin n)} :
     v ∈ B.vertexSet ↔ ∀ i, v i = B.lower i ∨ v i = B.upper i := by
@@ -354,29 +374,37 @@ theorem card_vertexFinset_eq_two_pow (B : Hyperbox n) (hB : ∀ i, B.lower i < B
 /-- Convexity of a hyperbox as a subset of `EuclideanSpace ℝ (Fin n)`. -/
 theorem convex (B : Hyperbox n) : Convex ℝ (B : Set (EuclideanSpace ℝ (Fin n))) :=
   convex_closedBox B.lower B.upper
+
 /-- Closedness of a hyperbox as a subset of `EuclideanSpace ℝ (Fin n)`. -/
 theorem isClosed (B : Hyperbox n) : IsClosed (B : Set (EuclideanSpace ℝ (Fin n))) :=
   isClosed_closedBox B.lower B.upper
+
 /-- Boundedness of a hyperbox as a subset of `EuclideanSpace ℝ (Fin n)`. -/
 theorem isBounded (B : Hyperbox n) : Bornology.IsBounded (B : Set (EuclideanSpace ℝ (Fin n))) :=
   isBounded_closedBox B.lower B.upper
+
 /-- Compactness of a hyperbox as a subset of `EuclideanSpace ℝ (Fin n)`. -/
 theorem isCompact (B : Hyperbox n) : IsCompact (B : Set (EuclideanSpace ℝ (Fin n))) :=
   isCompact_closedBox B.lower B.upper
+
 /-- Nonemptiness of a hyperbox as a subset of `EuclideanSpace ℝ (Fin n)`. -/
 theorem nonempty (B : Hyperbox n) : (B : Set (EuclideanSpace ℝ (Fin n))).Nonempty :=
   nonempty_closedBox B.lower_le
+
 /-- `UniqueDiffOn ℝ` regularity of a strict hyperbox. -/
 theorem uniqueDiffOn {B : Hyperbox n} (hB : B.IsStrict) :
     UniqueDiffOn ℝ (B : Set (EuclideanSpace ℝ (Fin n))) := uniqueDiffOn_closedBox hB
+
 /-- Euclidean diameter formula for a hyperbox. -/
 theorem diam_eq (B : Hyperbox n) :
     Metric.diam (B : Set (EuclideanSpace ℝ (Fin n))) = ‖WithLp.toLp 2 (B.upper - B.lower)‖ :=
   diam_closedBox_eq B.lower_le
+
 /-- Square-root coordinate sum formula for the Euclidean diameter of a hyperbox. -/
 theorem diam_eq_sqrt (B : Hyperbox n) :
     Metric.diam (B : Set (EuclideanSpace ℝ (Fin n))) =
       Real.sqrt (∑ i : Fin n, (B.upper i - B.lower i) ^ 2) := diam_closedBox_eq_sqrt B.lower_le
+
 /-- Positivity of the diameter of a strict hyperbox in positive dimension. -/
 theorem diam_pos [NeZero n] {B : Hyperbox n} (hB : B.IsStrict) :
     0 < Metric.diam (B : Set (EuclideanSpace ℝ (Fin n))) := diam_closedBox_pos hB
@@ -430,6 +458,7 @@ noncomputable def bisectRight [NeZero n] (B : Hyperbox n) : Hyperbox n where
 
 @[simp, grind =] theorem bisectLeft_lower_apply [NeZero n] (B : Hyperbox n) (i : Fin n) :
     B.bisectLeft.lower i = B.lower i := rfl
+
 @[simp, grind =] theorem bisectLeft_upper_apply [NeZero n] (B : Hyperbox n) (i : Fin n) :
     B.bisectLeft.upper i =
       if i = B.longestEdge then (B.lower B.longestEdge + B.upper B.longestEdge) / 2
@@ -437,6 +466,7 @@ noncomputable def bisectRight [NeZero n] (B : Hyperbox n) : Hyperbox n where
   classical
   change Function.update B.upper B.longestEdge _ i = _
   by_cases hi : i = B.longestEdge <;> simp [hi]
+
 @[simp, grind =] theorem bisectRight_lower_apply [NeZero n] (B : Hyperbox n) (i : Fin n) :
     B.bisectRight.lower i =
       if i = B.longestEdge then (B.lower B.longestEdge + B.upper B.longestEdge) / 2
@@ -444,6 +474,7 @@ noncomputable def bisectRight [NeZero n] (B : Hyperbox n) : Hyperbox n where
   classical
   change Function.update B.lower B.longestEdge _ i = _
   by_cases hi : i = B.longestEdge <;> simp [hi]
+
 @[simp, grind =] theorem bisectRight_upper_apply [NeZero n] (B : Hyperbox n) (i : Fin n) :
     B.bisectRight.upper i = B.upper i := rfl
 
@@ -454,6 +485,7 @@ theorem bisectLeft_subset [NeZero n] (B : Hyperbox n) :
   split_ifs at hxi with hi
   · rw [hi] at hxi ⊢; exact ⟨hxi.1, hxi.2.trans (by linarith [B.lower_le B.longestEdge])⟩
   · exact hxi
+
 /-- Inclusion of `B.bisectRight` inside `B`. -/
 theorem bisectRight_subset [NeZero n] (B : Hyperbox n) :
     (B.bisectRight : Set (EuclideanSpace ℝ (Fin n))) ⊆ B := fun _ hx i ↦ by
@@ -462,6 +494,7 @@ theorem bisectRight_subset [NeZero n] (B : Hyperbox n) :
   · rw [hi] at hxi ⊢; exact ⟨(by linarith [B.lower_le B.longestEdge] :
       B.lower B.longestEdge ≤ _).trans hxi.1, hxi.2⟩
   · exact hxi
+
 /-- Longest-edge bisection partitions `B` into two closed sub-boxes whose union is `B`. -/
 theorem bisect_union_eq [NeZero n] (B : Hyperbox n) :
     (B.bisectLeft : Set (EuclideanSpace ℝ (Fin n))) ∪ B.bisectRight = B := by
@@ -477,6 +510,7 @@ theorem bisect_union_eq [NeZero n] (B : Hyperbox n) :
     split_ifs with hi
     · rw [hi]; exact ⟨hge, hxk.2⟩
     · exact hx i
+
 /-- Strictness is preserved by `Hyperbox.bisectLeft`. -/
 theorem IsStrict.bisectLeft [NeZero n] {B : Hyperbox n} (hB : B.IsStrict) :
     B.bisectLeft.IsStrict := fun i ↦ by
@@ -484,6 +518,7 @@ theorem IsStrict.bisectLeft [NeZero n] {B : Hyperbox n} (hB : B.IsStrict) :
   split_ifs with hi
   · rw [hi]; linarith [hB B.longestEdge]
   · exact hB i
+
 /-- Strictness is preserved by `Hyperbox.bisectRight`. -/
 theorem IsStrict.bisectRight [NeZero n] {B : Hyperbox n} (hB : B.IsStrict) :
     B.bisectRight.IsStrict := fun i ↦ by
@@ -531,6 +566,7 @@ theorem diam_bisectLeft_sq_le [NeZero n] (B : Hyperbox n) :
   refine diam_bisection_sq_le_aux B B.bisectLeft fun i ↦ ?_
   simp only [bisectLeft_upper_apply, bisectLeft_lower_apply]
   split_ifs with hi <;> [rw [hi]; rfl]; ring
+
 /-- Longest-edge bisection contracts squared Euclidean diameter of `B.bisectRight`. -/
 theorem diam_bisectRight_sq_le [NeZero n] (B : Hyperbox n) :
     Metric.diam (B.bisectRight : Set (EuclideanSpace ℝ (Fin n))) ^ 2 ≤
@@ -633,6 +669,7 @@ theorem isEdgeConcaveOn_iff_line {l u : Fin n → ℝ} {g : EuclideanSpace ℝ (
 /-- Constant functions are edge-concave on every box. -/
 theorem isEdgeConcaveOn_const (l u : Fin n → ℝ) (c : ℝ) : IsEdgeConcaveOn l u (fun _ ↦ c) :=
   fun _ _ _ ↦ concaveOn_const c (convex_Icc _ _)
+
 /-- Affine functionals `y ↦ c + ⟪a, y⟫_ℝ` are edge-concave on every box. -/
 theorem isEdgeConcaveOn_affine (l u : Fin n → ℝ) (c : ℝ) (a : EuclideanSpace ℝ (Fin n)) :
     IsEdgeConcaveOn l u (fun y ↦ c + ⟪a, y⟫_ℝ) := fun y _ i ↦
@@ -643,14 +680,17 @@ theorem isEdgeConcaveOn_affine (l u : Fin n → ℝ) (c : ℝ) (a : EuclideanSpa
       rw [toLp_update_combo y i hαβ, inner_add_right, real_inner_smul_right, real_inner_smul_right]
       linear_combination -c * hαβ
     simpa [smul_eq_mul] using hlin.ge⟩
+
 /-- Sums of edge-concave functions on the same box are edge-concave. -/
 theorem IsEdgeConcaveOn.add {l u : Fin n → ℝ} {g₁ g₂ : EuclideanSpace ℝ (Fin n) → ℝ}
     (h₁ : IsEdgeConcaveOn l u g₁) (h₂ : IsEdgeConcaveOn l u g₂) :
     IsEdgeConcaveOn l u (fun y ↦ g₁ y + g₂ y) := fun y hy i ↦ (h₁ y hy i).add (h₂ y hy i)
+
 /-- Nonnegative scalar multiples of edge-concave functions are edge-concave. -/
 theorem IsEdgeConcaveOn.smul_nonneg {l u : Fin n → ℝ} {g : EuclideanSpace ℝ (Fin n) → ℝ}
     (hg : IsEdgeConcaveOn l u g) {c : ℝ} (hc : 0 ≤ c) :
     IsEdgeConcaveOn l u (fun y ↦ c * g y) := fun y hy i ↦ (hg y hy i).smul hc
+
 /-- Every concave function on `Optimization.closedBox l u` is edge-concave on `closedBox l u`. -/
 theorem _root_.ConcaveOn.isEdgeConcaveOn {l u : Fin n → ℝ} {g : EuclideanSpace ℝ (Fin n) → ℝ}
     (hg : ConcaveOn ℝ (closedBox l u) g) : IsEdgeConcaveOn l u g := fun y hy i ↦
@@ -726,6 +766,7 @@ theorem IsEdgeConcaveOn.exists_vertex_le {l u : Fin n → ℝ}
   have _ := hlu
   obtain ⟨v, hv_mem, hv_vert, hv_le⟩ := hprefix n le_rfl
   exact ⟨v, hv_mem, fun i ↦ hv_vert i i.isLt, hv_le⟩
+
 /-- **Tardella's vertex-minimum theorem** (bundled hyperbox form): for any `y ∈ B`, some vertex in
 `B.vertexFinset` has objective value at most `g y`. -/
 theorem Hyperbox.exists_vertex_le (B : Hyperbox n) {g : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -733,6 +774,7 @@ theorem Hyperbox.exists_vertex_le (B : Hyperbox n) {g : EuclideanSpace ℝ (Fin 
     ∃ v ∈ B.vertexFinset, g v ≤ g y := by
   obtain ⟨v, _, hv_vert, hv_le⟩ := hg.exists_vertex_le B.lower_le hy
   exact ⟨v, Hyperbox.mem_vertexFinset_iff.mpr hv_vert, hv_le⟩
+
 /-- **Tardella's global vertex-minimum theorem**: every edge-concave function on a hyperbox `B`
 attains its global minimum on `B` at a vertex in `B.vertexFinset` (without continuity). -/
 theorem IsEdgeConcaveOn.exists_isMinOn_vertex {B : Hyperbox n}
@@ -741,6 +783,7 @@ theorem IsEdgeConcaveOn.exists_isMinOn_vertex {B : Hyperbox n}
   obtain ⟨v, hv, hv_min⟩ := Finset.exists_min_image B.vertexFinset g B.vertexFinset_nonempty
   exact ⟨v, hv, fun y hy ↦ by
     obtain ⟨w, hw, hw_le⟩ := B.exists_vertex_le hg hy; exact (hv_min w hw).trans hw_le⟩
+
 /-- The infimum of an edge-concave function over a hyperbox `B` equals the finite minimum over its
 corner vertices `B.vertexFinset`. -/
 theorem IsEdgeConcaveOn.sInf_eq_inf'_vertex {B : Hyperbox n}
@@ -771,6 +814,7 @@ private lemma le_hausdorffDist_Icc_left {a₁ a₂ b₁ b₂ : ℝ} (ha : a₁ �
     exact ((le_infDist ⟨a₁, left_mem_Icc.mpr ha⟩).mpr fun x hx ↦ by
       rw [Real.dist_eq]; linarith [hx.1, neg_le_abs (b₁ - x)]).trans
       (infDist_le_hausdorffDist_of_mem (left_mem_Icc.mpr hb) hfin)
+
 private lemma le_hausdorffDist_Icc_right {a₁ a₂ b₁ b₂ : ℝ} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂)
     (hfin : hausdorffEDist (Icc a₁ a₂) (Icc b₁ b₂) ≠ ⊤) :
     |a₂ - b₂| ≤ hausdorffDist (Icc a₁ a₂) (Icc b₁ b₂) := by
@@ -784,6 +828,7 @@ private lemma le_hausdorffDist_Icc_right {a₁ a₂ b₁ b₂ : ℝ} (ha : a₁ 
     exact ((le_infDist ⟨b₂, right_mem_Icc.mpr hb⟩).mpr fun y hy ↦ by
       rw [Real.dist_eq]; linarith [hy.2, le_abs_self (a₂ - y)]).trans
       (infDist_le_hausdorffDist_of_mem (right_mem_Icc.mpr ha) hfin)
+
 private lemma exists_mem_Icc_dist_le {a₁ a₂ b₁ b₂ x : ℝ} (hx : x ∈ Icc a₁ a₂) (hb : b₁ ≤ b₂) :
     ∃ y ∈ Icc b₁ b₂, dist x y ≤ max |a₁ - b₁| |a₂ - b₂| := by
   rcases lt_or_ge x b₁ with hxb1 | hb1x
@@ -810,6 +855,7 @@ theorem hausdorffDist_Icc {a₁ a₂ b₁ b₂ : ℝ} (ha : a₁ ≤ a₂) (hb :
     (fun x hx ↦ exists_mem_Icc_dist_le hx hb) fun x hx ↦ ?_
   simpa [max_comm, abs_sub_comm] using
     exists_mem_Icc_dist_le (a₁ := b₁) (a₂ := b₂) (b₁ := a₁) (b₂ := a₂) hx ha
+
 /-- Exact Hausdorff distance between nested nonempty compact real intervals
 `[a₁, a₂] ⊆ [b₁, b₂]`. -/
 theorem hausdorffDist_Icc_of_subset {a₁ a₂ b₁ b₂ : ℝ} (ha : a₁ ≤ a₂) (hba : b₁ ≤ a₁)
@@ -845,6 +891,7 @@ theorem isEdgeConcaveOn_bilinear_fin_two :
         show y 0 * (a * s + b * t) = a * (y 0 * s) + b * (y 0 * t) by ring]
   · rw [mem_unitSquare_iff] at hx; change (-1 : ℝ) * 1 ≤ x 0 * x 1
     nlinarith [hx.1.1, hx.1.2, hx.2.1, hx.2.2]
+
 /-- Edge-concavity is strictly weaker than global concavity: `(x ↦ x 0 * x 1)` is not concave on
 `[-1, 1]^2`. -/
 theorem not_concaveOn_bilinear_fin_two :
@@ -862,6 +909,7 @@ theorem not_concaveOn_bilinear_fin_two :
   have hval : (1 / 2 : ℝ) • (x 0 * x 1) + (1 / 2 : ℝ) • (y 0 * y 1) = 1 := by
     simp [x, y]; norm_num
   linarith
+
 /-- Negative witness: `(x ↦ (x 0) ^ 2)` is not edge-concave on `[-1, 1]^2`. -/
 theorem not_isEdgeConcaveOn_sq_fin_two :
     ¬ IsEdgeConcaveOn (fun _ : Fin 2 ↦ (-1 : ℝ)) (fun _ : Fin 2 ↦ (1 : ℝ))
@@ -872,6 +920,7 @@ theorem not_isEdgeConcaveOn_sq_fin_two :
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
   simp only [Function.update_self, smul_eq_mul] at hconc; norm_num at hconc
+
 /-- Explicit witness for compact interval Hausdorff distance:
 `Metric.hausdorffDist (Set.Icc (0 : ℝ) 1) (Set.Icc (-1) 3) = 2`. -/
 theorem hausdorffDist_Icc_witness :

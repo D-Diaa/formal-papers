@@ -95,22 +95,27 @@ theorem compl_ne_self [Nontrivial α] (x : α) : xᶜ ≠ x := fun h ↦
   (bot_ne_top : (⊥ : α) ≠ ⊤) <| by
     have hx : x = ⊥ := le_compl_self_iff.mp h.symm.le
     simpa [hx] using h.symm
+
 /-- Top `⊤` is orthogonal on the left to `x` if and only if `x = ⊥`. -/
 @[grind =] theorem orthogonal_top_left_iff {x : α} : Orthogonal (⊤ : α) x ↔ x = ⊥ := by
   rw [orthogonal_iff, top_le_iff, Orthoposet.compl_eq_top]
+
 /-- Top `⊤` is orthogonal on the right to `x` if and only if `x = ⊥`. -/
 @[grind =] theorem orthogonal_top_right_iff {x : α} : Orthogonal x (⊤ : α) ↔ x = ⊥ := by
   rw [orthogonal_iff, Orthoposet.compl_top, le_bot_iff]
+
 /-- Orthogonality is downward closed in both arguments. -/
 theorem Orthogonal.mono {x x' y y' : α} (hx : x' ≤ x) (hy : y' ≤ y) (h : Orthogonal x y) :
     Orthogonal x' y' :=
   (orthogonal_iff x' y').mpr (hx.trans (((orthogonal_iff x y).mp h).trans (compl_anti hy)))
+
 /-- Every orthogonal pair `{x, y}` in an orthoposet has `⊥` as greatest lower bound. -/
 theorem Orthogonal.isGLB_bot {x y : α} (h : Orthogonal x y) : IsGLB {x, y} ⊥ := by
   refine ⟨fun _ _ ↦ bot_le, fun z hz ↦ (isGLB_compl y).2 ?_⟩
   simp only [lowerBounds, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
     forall_eq, Set.mem_ofPred_eq] at hz ⊢
   exact ⟨hz.2, hz.1.trans ((orthogonal_iff x y).mp h)⟩
+
 /-- Any orthoposet in which every pair of elements admits a least upper bound upgrades canonically
 to an `Ortholattice`, with binary meets constructed by De Morgan duality `x ⊓ y = (xᶜ ⊔ yᶜ)ᶜ`. -/
 @[instance_reducible, expose]
@@ -130,11 +135,13 @@ noncomputable def toOrtholatticeOfExistsIsLUB
     compl_compl := Orthoposet.compl_compl, compl_anti := compl_anti
     inf_compl_eq_bot := fun x ↦ (hinf_glb x xᶜ).unique (isGLB_compl x)
     sup_compl_eq_top := fun x ↦ (hsup_lub x xᶜ).unique (isLUB_compl x) }
+
 /-- If `z` is the least upper bound of `t` and every element of `t` is orthogonal to `w`, then `z`
 is orthogonal to `w`. -/
 theorem orthogonal_of_isLUB_of_forall_orthogonal {t : Set α} {z w : α}
     (hz : IsLUB t z) (hw : ∀ x ∈ t, Orthogonal x w) : Orthogonal z w :=
   (orthogonal_iff z w).mpr (hz.2 fun x hx ↦ (orthogonal_iff x w).mp (hw x hx))
+
 private lemma isLUB_insert_iff_isLUB_pair {a u z : α} {t : Set α} (hu : IsLUB t u) :
     IsLUB (insert a t) z ↔ IsLUB {a, u} z := by
   simp only [IsLUB, IsLeast, upperBounds, lowerBounds, Set.mem_insert_iff, Set.mem_singleton_iff,
@@ -143,6 +150,7 @@ private lemma isLUB_insert_iff_isLUB_pair {a u z : α} {t : Set α} (hu : IsLUB 
       hmin ⟨hab, fun x hx ↦ (hu.1 hx).trans hub⟩⟩,
     fun ⟨⟨haz, huz⟩, hmin⟩ ↦ ⟨⟨haz, fun x hx ↦ (hu.1 hx).trans huz⟩,
       fun b ⟨hab, htb⟩ ↦ hmin ⟨hab, hu.2 htb⟩⟩⟩
+
 /-- In any orthoposet satisfying orthogonal binary join completeness, every finite
 pairwise-orthogonal subset `s : Finset α` admits a least upper bound. -/
 theorem exists_isLUB_finset_of_pairwise_orthogonal
@@ -165,6 +173,7 @@ section CancellationAndFinsetJoins
 variable {α : Type*} [OrthomodularPoset α]
 private lemma isLUB_pair_bot_right (x : α) : IsLUB {x, ⊥} x := by
   simp [IsLUB, IsLeast, upperBounds, lowerBounds]
+
 /-- Universal lower-bound characterization of the relative orthogonal difference `orthDiff h`. -/
 @[simp, grind =] theorem le_orthDiff_iff {x y z : α} (h : x ≤ y) :
     z ≤ orthDiff h ↔ z ≤ y ∧ z ≤ xᶜ := by
@@ -173,13 +182,16 @@ private lemma isLUB_pair_bot_right (x : α) : IsLUB {x, ⊥} x := by
     fun ⟨hzy, hzxc⟩ ↦ (isGLB_orthDiff h).2 fun u hu ↦ ?_⟩
   rcases Set.mem_insert_iff.mp hu with huy | hu
   exacts [huy ▸ hzy, Set.mem_singleton_iff.mp hu ▸ hzxc]
+
 /-- Double relative orthogonal difference law: `y ⊖ (y ⊖ x) = x` for `h : x ≤ y`. -/
 @[simp, grind =] theorem orthDiff_orthDiff {x y : α} (h : x ≤ y) : orthDiff (orthDiff_le h) = x :=
   (eq_orthDiff_of_orthogonal_isLUB (orthDiff_le h) (orthogonal_orthDiff h).symm
     (Set.pair_comm x (orthDiff h) ▸ isLUB_orthDiff h)).symm
+
 /-- Orthomodular cancellation law (infimum form): if `x ≤ y` and `IsGLB {y, xᶜ} ⊥`, then `x = y`. -/
 theorem eq_of_le_of_isGLB_compl_bot {x y : α} (h : x ≤ y) (hbot : IsGLB {y, xᶜ} ⊥) : x = y :=
   (isLUB_pair_bot_right x).unique (((isGLB_orthDiff h).unique hbot) ▸ isLUB_orthDiff h)
+
 /-- Orthomodular cancellation law (supremum form): if `x ≤ y` and `IsLUB {x, yᶜ} ⊤`, then
 `x = y`. -/
 theorem eq_of_le_of_isLUB_compl_top {x y : α} (h : x ≤ y) (htop : IsLUB {x, yᶜ} ⊤) : x = y := by
@@ -187,35 +199,43 @@ theorem eq_of_le_of_isLUB_compl_top {x y : α} (h : x ≤ y) (htop : IsLUB {x, y
     isGLB_pair_compl_iff_isLUB.mpr (by simpa only [Orthoposet.compl_bot] using htop)
   rw [Orthoposet.compl_compl, Set.pair_comm xᶜ y] at hglb
   exact eq_of_le_of_isGLB_compl_bot h hglb
+
 /-- The least upper bound in an orthomodular poset of a finite pairwise-orthogonal subset `s`. -/
 noncomputable def finsetOrthJoin (s : Finset α) (hs : (s : Set α).Pairwise Orthogonal) : α :=
   (exists_isLUB_finset_of_pairwise_orthogonal exists_isLUB_of_orthogonal hs).choose
+
 /-- `finsetOrthJoin s hs` is the least upper bound of `(s : Set α)`. -/
 theorem isLUB_finsetOrthJoin {s : Finset α} (hs : (s : Set α).Pairwise Orthogonal) :
     IsLUB (s : Set α) (finsetOrthJoin s hs) :=
   (exists_isLUB_finset_of_pairwise_orthogonal exists_isLUB_of_orthogonal hs).choose_spec
+
 /-- Every member of `s` lies below `finsetOrthJoin s hs`. -/
 theorem le_finsetOrthJoin {s : Finset α} (hs : (s : Set α).Pairwise Orthogonal) {x : α}
     (hx : x ∈ s) : x ≤ finsetOrthJoin s hs := (isLUB_finsetOrthJoin hs).1 hx
+
 /-- Order characterization of upper bounds of `finsetOrthJoin s hs`. -/
 @[grind =] theorem finsetOrthJoin_le_iff {s : Finset α}
     (hs : (s : Set α).Pairwise Orthogonal) {z : α} :
     finsetOrthJoin s hs ≤ z ↔ ∀ x ∈ s, x ≤ z :=
   ⟨fun hz _ hx ↦ (le_finsetOrthJoin hs hx).trans hz,
     fun hz ↦ (isLUB_finsetOrthJoin hs).2 fun x hx ↦ hz x hx⟩
+
 /-- The finite orthogonal join of the empty finset is `⊥`. -/
 @[simp, grind =] theorem finsetOrthJoin_empty
     (hs : ((∅ : Finset α) : Set α).Pairwise Orthogonal) : finsetOrthJoin ∅ hs = ⊥ :=
   (isLUB_finsetOrthJoin hs).unique (by simp)
+
 /-- The finite orthogonal join of a singleton `{x}` is `x`. -/
 @[simp, grind =] theorem finsetOrthJoin_singleton {x : α}
     (hs : (({x} : Finset α) : Set α).Pairwise Orthogonal) : finsetOrthJoin {x} hs = x :=
   (isLUB_finsetOrthJoin hs).unique (by simp)
+
 /-- If every element of `s` is orthogonal to `w`, then `finsetOrthJoin s hs` is orthogonal to
 `w`. -/
 theorem orthogonal_finsetOrthJoin_left {s : Finset α} (hs : (s : Set α).Pairwise Orthogonal)
     {w : α} (hw : ∀ x ∈ s, Orthogonal x w) : Orthogonal (finsetOrthJoin s hs) w :=
   orthogonal_of_isLUB_of_forall_orthogonal (isLUB_finsetOrthJoin hs) fun x hx ↦ hw x hx
+
 private lemma insert_finsetOrthJoin_aux {a z : α} {r : Finset α} (har : a ∉ r)
     (ht : (insert a (r : Set α)).Pairwise Orthogonal) (hz : IsLUB (insert a (r : Set α)) z) :
     ∃ (hr : (r : Set α).Pairwise Orthogonal),
@@ -232,9 +252,11 @@ variable {α : Type*} [OrthomodularPoset α] {a : α}
 /-- Relative orthocomplementation `x^{\perp_a} = a ⊖ x` on `Set.Iic a`. -/
 noncomputable instance instCompl : Compl (Set.Iic a) where
   compl x := ⟨OrthomodularPoset.orthDiff x.2, OrthomodularPoset.orthDiff_le x.2⟩
+
 /-- Coercion to `α` of the relative orthocomplement on `Set.Iic a`. -/
 @[simp, grind =] theorem coe_compl_orthDiff (x : Set.Iic a) :
     ((xᶜ : Set.Iic a) : α) = OrthomodularPoset.orthDiff (Set.mem_Iic.mp x.2) := by rfl
+
 /-- Every principal lower interval `Set.Iic a` of an orthomodular poset is an orthoposet under
 relative orthocomplementation `xᶜ = ⟨orthDiff x.2, orthDiff_le x.2⟩`. -/
 noncomputable instance instOrthoposet : Orthoposet (Set.Iic a) where
@@ -260,6 +282,7 @@ noncomputable instance instOrthoposet : Orthoposet (Set.Iic a) where
     simp only [upperBounds, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
       forall_eq, Set.mem_ofPred_eq]
     exact ⟨hw (Set.mem_insert x {xᶜ}), hw (Set.mem_insert_of_mem x rfl)⟩
+
 /-- Relative orthogonality in `Set.Iic a` coincides with orthogonality in `α`. -/
 @[grind =] theorem orthogonal_iff {x y : Set.Iic a} :
     Orthogonal x y ↔ Orthogonal (x : α) (y : α) := by
@@ -296,6 +319,7 @@ noncomputable instance instOrthomodularPoset : OrthomodularPoset (Set.Iic a) :=
         orthogonal_iff.mpr (OrthomodularPoset.orthogonal_orthDiff hxy'),
         isLUB_mk_of_isLUB (x := x) (y := ⟨OrthomodularPoset.orthDiff hxy', hd_le⟩)
           (Set.mem_Iic.mp y.2) (OrthomodularPoset.isLUB_orthDiff hxy')⟩)
+
 /-- Coercion to `α` commutes with orthogonal joins `orthJoin` on `Set.Iic a`. -/
 @[simp, grind =] theorem coe_orthJoin {x y : Set.Iic a} (h : Orthogonal x y) :
     ((OrthomodularPoset.orthJoin h : Set.Iic a) : α) =
@@ -304,6 +328,7 @@ noncomputable instance instOrthomodularPoset : OrthomodularPoset (Set.Iic a) :=
   exact (congrArg Subtype.val <| OrthomodularPoset.eq_orthJoin_of_isLUB h
     (isLUB_mk_of_isLUB (OrthomodularPoset.orthJoin_le h' (Set.mem_Iic.mp x.2) (Set.mem_Iic.mp y.2))
       (OrthomodularPoset.isLUB_orthJoin h'))).symm
+
 /-- Coercion to `α` commutes with relative orthogonal differences `orthDiff` on `Set.Iic a`. -/
 @[simp, grind =] theorem coe_orthDiff {x y : Set.Iic a} (h : x ≤ y) :
     ((OrthomodularPoset.orthDiff h : Set.Iic a) : α) =
@@ -344,6 +369,7 @@ instance instOrthoposet : Orthoposet (α × β) where
       simp only [upperBounds, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
         forall_eq, Set.mem_ofPred_eq]
     exacts [⟨hw.1.1, hw.2.1⟩, ⟨hw.1.2, hw.2.2⟩]
+
 /-- Coordinatewise characterization of orthogonality in `α × β`. -/
 @[grind =] theorem orthogonal_iff {p q : α × β} :
     Orthogonal p q ↔ Orthogonal p.1 q.1 ∧ Orthogonal p.2 q.2 := Iff.rfl
@@ -377,18 +403,21 @@ noncomputable instance instOrthomodularPoset : OrthomodularPoset (α × β) :=
           OrthomodularPoset.orthogonal_orthDiff h₂⟩,
         isLUB_prod_pair (OrthomodularPoset.isLUB_orthDiff h₁)
           (OrthomodularPoset.isLUB_orthDiff h₂)⟩)
+
 /-- First coordinate of an orthogonal join in `α × β`. -/
 @[simp, grind =] theorem fst_orthJoin {p q : α × β} (h : Orthogonal p q) :
     (OrthomodularPoset.orthJoin h).1 = OrthomodularPoset.orthJoin h.1 :=
   (congrArg Prod.fst <| OrthomodularPoset.eq_orthJoin_of_isLUB h
     (isLUB_prod_pair (OrthomodularPoset.isLUB_orthJoin h.1)
       (OrthomodularPoset.isLUB_orthJoin h.2))).symm
+
 /-- Second coordinate of an orthogonal join in `α × β`. -/
 @[simp, grind =] theorem snd_orthJoin {p q : α × β} (h : Orthogonal p q) :
     (OrthomodularPoset.orthJoin h).2 = OrthomodularPoset.orthJoin h.2 :=
   (congrArg Prod.snd <| OrthomodularPoset.eq_orthJoin_of_isLUB h
     (isLUB_prod_pair (OrthomodularPoset.isLUB_orthJoin h.1)
       (OrthomodularPoset.isLUB_orthJoin h.2))).symm
+
 /-- First coordinate of a relative orthogonal difference in `α × β`. -/
 @[simp, grind =] theorem fst_orthDiff {p q : α × β} (h : p ≤ q) :
     (OrthomodularPoset.orthDiff h).1 = OrthomodularPoset.orthDiff h.1 :=
@@ -398,6 +427,7 @@ noncomputable instance instOrthomodularPoset : OrthomodularPoset (α × β) :=
       OrthomodularPoset.orthogonal_orthDiff h.2⟩)
     (isLUB_prod_pair (OrthomodularPoset.isLUB_orthDiff h.1)
       (OrthomodularPoset.isLUB_orthDiff h.2))).symm
+
 /-- Second coordinate of a relative orthogonal difference in `α × β`. -/
 @[simp, grind =] theorem snd_orthDiff {p q : α × β} (h : p ≤ q) :
     (OrthomodularPoset.orthDiff h).2 = OrthomodularPoset.orthDiff h.2 :=
@@ -417,16 +447,21 @@ variable {κ : Type*}
 
 /-- Canonical pair-swapping orthocomplementation on `ModularM (κ ⊕ κ)`. -/
 instance instComplSum : Compl (_root_.ModularM (κ ⊕ κ)) where compl := pairInv
+
 /-- Orthocomplement of `ModularM.bot` in `ModularM (κ ⊕ κ)`. -/
 @[simp, grind =] lemma compl_bot_sum : (bot : _root_.ModularM (κ ⊕ κ))ᶜ = top := by rfl
+
 /-- Orthocomplement of `ModularM.top` in `ModularM (κ ⊕ κ)`. -/
 @[simp, grind =] lemma compl_top_sum : (top : _root_.ModularM (κ ⊕ κ))ᶜ = bot := by rfl
+
 /-- Orthocomplement of `atom (Sum.inl i)` in `ModularM (κ ⊕ κ)`. -/
 @[simp, grind =] lemma compl_atom_inl (i : κ) :
     (atom (Sum.inl i) : _root_.ModularM (κ ⊕ κ))ᶜ = atom (Sum.inr i) := by rfl
+
 /-- Orthocomplement of `atom (Sum.inr i)` in `ModularM (κ ⊕ κ)`. -/
 @[simp, grind =] lemma compl_atom_inr (i : κ) :
     (atom (Sum.inr i) : _root_.ModularM (κ ⊕ κ))ᶜ = atom (Sum.inl i) := by rfl
+
 /-- `ModularM (κ ⊕ κ)` equipped with pair-swapping orthocomplementation is an `Ortholattice`. -/
 noncomputable instance instOrtholatticeSum : _root_.Ortholattice (_root_.ModularM (κ ⊕ κ)) where
   compl_compl := pairInv_pairInv
@@ -439,6 +474,7 @@ noncomputable instance instOrtholatticeSum : _root_.Ortholattice (_root_.Modular
     rcases x with _ | (i | i) | _
     exacts [bot_sup top, atom_sup_atom_of_ne Sum.inl_ne_inr,
       atom_sup_atom_of_ne Sum.inr_ne_inl, top_sup bot]
+
 /-- `ModularM (κ ⊕ κ)` is a `ComplOrthomodularLattice` (the horizontal sum `MO_k`). -/
 noncomputable instance instComplOrthomodularLatticeSum :
     ComplOrthomodularLattice (_root_.ModularM (κ ⊕ κ)) where
@@ -470,6 +506,7 @@ theorem distrib_of_subsingleton [Subsingleton κ] (x y z : _root_.ModularM (κ �
     x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z) :=
   _root_.Ortholattice.inf_sup_eq_of_commutes
     (commutes_of_subsingleton x y) (commutes_of_subsingleton x z)
+
 /-- Whenever `[Subsingleton κ]` (in particular `[Unique κ]`), `ModularM (κ ⊕ κ)` is Boolean. -/
 noncomputable instance instBooleanAlgebraSum [Subsingleton κ] :
     BooleanAlgebra (_root_.ModularM (κ ⊕ κ)) where
@@ -481,6 +518,7 @@ noncomputable instance instBooleanAlgebraSum [Subsingleton κ] :
       _root_.Ortholattice.compl_compl] using hc.ge
   inf_compl_le_bot x := (_root_.Ortholattice.inf_compl_eq_bot x).le
   top_le_sup_compl x := (_root_.Ortholattice.sup_compl_eq_top x).ge
+
 /-- Whenever `[Nontrivial κ]` (`MO_k` for `k ≥ 2`), `ModularM (κ ⊕ κ)` is non-distributive. -/
 theorem not_distrib_of_nontrivial [Nontrivial κ] :
     ¬ ∀ x y z : _root_.ModularM (κ ⊕ κ), x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z) := by
@@ -512,18 +550,23 @@ def inlTwoValuedState : Orthoposet.TwoValuedState (_root_.ModularM (κ ⊕ κ)) 
     · rw [sup_bot]; rfl
     · rw [atom_sup_atom_of_ne Sum.inl_ne_inr]; rfl
     · rw [atom_sup_atom_of_ne Sum.inr_ne_inl]; rfl
+
 /-- `ModularM.inlTwoValuedState` sends `bot` to `0`. -/
 @[simp, grind =] lemma inlTwoValuedState_bot :
     inlTwoValuedState (bot : _root_.ModularM (κ ⊕ κ)) = 0 := by rfl
+
 /-- `ModularM.inlTwoValuedState` sends `top` to `1`. -/
 @[simp, grind =] lemma inlTwoValuedState_top :
     inlTwoValuedState (top : _root_.ModularM (κ ⊕ κ)) = 1 := by rfl
+
 /-- `ModularM.inlTwoValuedState` sends `atom (Sum.inl i)` to `1`. -/
 @[simp, grind =] lemma inlTwoValuedState_atom_inl (i : κ) :
     inlTwoValuedState (atom (Sum.inl i) : _root_.ModularM (κ ⊕ κ)) = 1 := by rfl
+
 /-- `ModularM.inlTwoValuedState` sends `atom (Sum.inr i)` to `0`. -/
 @[simp, grind =] lemma inlTwoValuedState_atom_inr (i : κ) :
     inlTwoValuedState (atom (Sum.inr i) : _root_.ModularM (κ ⊕ κ)) = 0 := by rfl
+
 /-- No horizontal sum `ModularM (κ ⊕ κ)` with `[Nontrivial κ]` is orthoposet-isomorphic to any
 Boolean algebra `B`. -/
 theorem isEmpty_orthoposetIso_of_booleanAlgebra {B : Type*} [Nontrivial κ] [BooleanAlgebra B] :
@@ -539,9 +582,11 @@ open _root_.BenzeneO6
 
 /-- In the benzene orthoposet `BenzeneO6`, `a` and `b` are orthogonal (`a ≤ bᶜ`). -/
 theorem orthogonal_a_b : Orthogonal _root_.BenzeneO6.a _root_.BenzeneO6.b := by rfl
+
 /-- In `BenzeneO6`, the orthogonal pair `{a, b}` has least upper bound `⊤`. -/
 theorem isLUB_a_b_top : IsLUB {_root_.BenzeneO6.a, _root_.BenzeneO6.b} (⊤ : _root_.BenzeneO6) :=
   (show _root_.BenzeneO6.a ⊔ _root_.BenzeneO6.b = ⊤ from rfl) ▸ isLUB_pair
+
 /-- Non-uniqueness of orthogonal relative complements in `BenzeneO6` witnessed by `b ≠ aᶜ`. -/
 theorem exists_ne_orthogonal_isLUB_top :
     ∃ d₁ d₂ : _root_.BenzeneO6, d₁ ≠ d₂ ∧
@@ -566,6 +611,7 @@ theorem map_compl_orthogonal_isGLB (f : OrthoposetHom α β) {x y w : α}
   have hflub : IsLUB {(f x)ᶜ, (f y)ᶜ} (f w)ᶜ := by
     simpa only [f.map_compl] using f.map_orthogonal_isLUB hxy hlub
   simpa only [Orthoposet.compl_compl] using Orthoposet.isLUB_pair_compl_iff_isGLB.mp hflub
+
 /-- Composition of general orthoposet morphisms when `g` explicitly preserves orthogonality. -/
 def compOfMapOrthogonal (f : OrthoposetHom β γ) (g : OrthoposetHom α β)
     (hg : ∀ {x y : α}, Orthogonal x y → Orthogonal (g x) (g y)) :
@@ -574,6 +620,7 @@ def compOfMapOrthogonal (f : OrthoposetHom β γ) (g : OrthoposetHom α β)
   map_top' := by rw [g.map_top, f.map_top]
   map_compl' x := by rw [g.map_compl, f.map_compl]
   map_orthogonal_isLUB' hxy hz := f.map_orthogonal_isLUB (hg hxy) (g.map_orthogonal_isLUB hxy hz)
+
 /-- Pointwise evaluation of `OrthoposetHom.compOfMapOrthogonal`. -/
 @[simp, grind =] theorem compOfMapOrthogonal_apply (f : OrthoposetHom β γ) (g : OrthoposetHom α β)
     (hg : ∀ {x y : α}, Orthogonal x y → Orthogonal (g x) (g y)) (x : α) :
@@ -594,6 +641,7 @@ theorem isGLB_map_orthDiff (f : OrthoposetHom α β) {x y : α} (h : x ≤ y) :
     exact h
   simpa only [f.map_compl] using
     f.map_compl_orthogonal_isGLB horth (OrthomodularPoset.isGLB_orthDiff h)
+
 /-- An orthoposet morphism out of an orthomodular poset preserves least upper bounds of finite
 pairwise-orthogonal subsets. -/
 theorem map_finset_pairwise_orthogonal_isLUB (f : OrthoposetHom α β) {t : Finset α} {z : α}
@@ -625,10 +673,12 @@ def comapOfMapOrthogonal (g : OrthoposetHom α β)
   map_top' := by rw [g.map_top, s.map_top]
   map_orthogonal_isLUB' hxy hz :=
     s.map_orthogonal_isLUB (hg hxy) (g.map_orthogonal_isLUB hxy hz)
+
 /-- Pointwise evaluation of `TwoValuedState.comapOfMapOrthogonal`. -/
 @[simp, grind =] theorem comapOfMapOrthogonal_apply (g : OrthoposetHom α β)
     (hg : ∀ {x y : α}, Orthogonal x y → Orthogonal (g x) (g y))
     (s : TwoValuedState β) (x : α) : s.comapOfMapOrthogonal g hg x = s (g x) := by rfl
+
 /-- Every two-valued state on an orthoposet induces a `Bool`-valued orthoposet morphism. -/
 def toOrthoposetHomBool (s : TwoValuedState α) : OrthoposetHom α Bool where
   toFun x := decide (s x = 1)
@@ -663,11 +713,13 @@ theorem map_finset_pairwise_orthogonal_isLUB (s : TwoValuedState α) {t : Finset
     obtain ⟨hr, hau, hzu⟩ := OrthomodularPoset.insert_finsetOrthJoin_aux har ht hz
     rw [s.map_orthogonal_isLUB hau hzu, ih hr (OrthomodularPoset.isLUB_finsetOrthJoin hr),
       Finset.sum_insert har]
+
 /-- Additivity of a two-valued state on `OrthomodularPoset.finsetOrthJoin`. -/
 theorem map_finsetOrthJoin (s : TwoValuedState α) (t : Finset α)
     (ht : (t : Set α).Pairwise Orthogonal) :
     s (OrthomodularPoset.finsetOrthJoin t ht) = ∑ x ∈ t, s x :=
   s.map_finset_pairwise_orthogonal_isLUB ht (OrthomodularPoset.isLUB_finsetOrthJoin ht)
+
 /-- Every `Bool`-valued orthoposet morphism on an orthomodular poset defines a two-valued state. -/
 def ofOrthoposetHomBool (f : OrthoposetHom α Bool) : TwoValuedState α where
   toFun x := if f x then 1 else 0
@@ -679,6 +731,7 @@ def ofOrthoposetHomBool (f : OrthoposetHom α Bool) : TwoValuedState α where
     rw [(f.map_orthogonal_isLUB hxy hz).unique isLUB_pair]
     cases hfx : f x <;> cases hfy : f y <;>
       first | rfl | (rw [hfx, hfy] at horth; exact absurd horth (by decide))
+
 /-- Canonical equivalence `TwoValuedState α ≃ OrthoposetHom α Bool` on an orthomodular poset. -/
 def equivOrthoposetHomBool : TwoValuedState α ≃ OrthoposetHom α Bool where
   toFun := toOrthoposetHomBool
@@ -689,9 +742,11 @@ def equivOrthoposetHomBool : TwoValuedState α ≃ OrthoposetHom α Bool where
   right_inv f := by
     ext x; change decide ((if f x = true then 1 else 0) = 1) = f x
     rcases Bool.eq_false_or_eq_true (f x) with hfx | hfx <;> simp [hfx]
+
 /-- Pointwise evaluation of `TwoValuedState.equivOrthoposetHomBool`. -/
 @[simp, grind =] theorem equivOrthoposetHomBool_apply (s : TwoValuedState α) (x : α) :
     equivOrthoposetHomBool s x = decide (s x = 1) := by rfl
+
 /-- Pointwise evaluation of `TwoValuedState.equivOrthoposetHomBool.symm`. -/
 @[simp, grind =] theorem equivOrthoposetHomBool_symm_apply (f : OrthoposetHom α Bool) (x : α) :
     equivOrthoposetHomBool.symm f x = if f x then 1 else 0 := by rfl
@@ -706,6 +761,7 @@ section SharpnessCounterexamples
 def benzeneToMO2 : _root_.BenzeneO6 → _root_.ModularM (Fin 2 ⊕ Fin 2)
   | .bot => .bot | .a => .atom (.inl 0) | .aCompl => .atom (.inr 0)
   | .b => .atom (.inl 1) | .bCompl => .atom (.inr 1) | .top => .top
+
 /-- Explicit bijective orthoposet morphism `BenzeneO6 → ModularM (Fin 2 ⊕ Fin 2)` witnessing that
 morphisms out of non-orthomodular orthoposets need be neither monotone nor
 orthogonality-preserving. -/
@@ -729,22 +785,28 @@ def benzeneToMO2Hom : OrthoposetHom _root_.BenzeneO6 (_root_.ModularM (Fin 2 ⊕
       | exact (_root_.ModularM.atom_sup_atom_of_ne h01).symm
       | exact (_root_.ModularM.atom_sup_atom_of_ne h10).symm
       | nomatch hxy
+
 /-- Definitional equality identifying coercion of `benzeneToMO2Hom` with `benzeneToMO2`. -/
 lemma benzeneToMO2Hom_def :
     (benzeneToMO2Hom : _root_.BenzeneO6 → _root_.ModularM (Fin 2 ⊕ Fin 2)) =
       benzeneToMO2 := by rfl
+
 /-- Evaluation of `benzeneToMO2Hom` at `BenzeneO6.a`. -/
 @[simp, grind =] lemma benzeneToMO2Hom_a :
     benzeneToMO2Hom .a = _root_.ModularM.atom (.inl 0) := by rfl
+
 /-- Evaluation of `benzeneToMO2Hom` at `BenzeneO6.aCompl`. -/
 @[simp, grind =] lemma benzeneToMO2Hom_aCompl :
     benzeneToMO2Hom .aCompl = _root_.ModularM.atom (.inr 0) := by rfl
+
 /-- Evaluation of `benzeneToMO2Hom` at `BenzeneO6.b`. -/
 @[simp, grind =] lemma benzeneToMO2Hom_b :
     benzeneToMO2Hom .b = _root_.ModularM.atom (.inl 1) := by rfl
+
 /-- Evaluation of `benzeneToMO2Hom` at `BenzeneO6.bCompl`. -/
 @[simp, grind =] lemma benzeneToMO2Hom_bCompl :
     benzeneToMO2Hom .bCompl = _root_.ModularM.atom (.inr 1) := by rfl
+
 /-- The orthoposet morphism `benzeneToMO2Hom` is bijective. -/
 theorem bijective_benzeneToMO2Hom : Function.Bijective benzeneToMO2Hom := by
   let inv : _root_.ModularM (Fin 2 ⊕ Fin 2) → _root_.BenzeneO6 := fun
@@ -754,12 +816,14 @@ theorem bijective_benzeneToMO2Hom : Function.Bijective benzeneToMO2Hom := by
   have hright : Function.RightInverse inv benzeneToMO2Hom := fun y ↦ by
     rcases y with _ | (i | i) | _ <;> (try fin_cases i) <;> rfl
   exact ⟨hleft.injective, hright.surjective⟩
+
 /-- The bijective orthoposet morphism `benzeneToMO2Hom` is not monotone. -/
 theorem not_monotone_benzeneToMO2Hom : ¬ Monotone benzeneToMO2Hom := by
   intro hmono
   have hle := hmono (show _root_.BenzeneO6.a ≤ _root_.BenzeneO6.bCompl from rfl)
   rw [benzeneToMO2Hom_a, benzeneToMO2Hom_bCompl, _root_.ModularM.le_def] at hle
   rcases hle with h | h | h <;> nomatch h
+
 /-- There exist orthogonal elements of `BenzeneO6` whose images under `benzeneToMO2Hom` are not
 orthogonal in `MO_2`. -/
 theorem exists_orthogonal_not_map_orthogonal_benzeneToMO2Hom :
@@ -769,6 +833,7 @@ theorem exists_orthogonal_not_map_orthogonal_benzeneToMO2Hom :
   rw [Orthoposet.orthogonal_iff, benzeneToMO2Hom_a, benzeneToMO2Hom_b,
     ModularM.compl_atom_inl, _root_.ModularM.le_def] at horth
   rcases horth with h | h | h <;> nomatch h
+
 /-- Composing `ModularM.inlTwoValuedState` with `benzeneToMO2Hom` violates orthogonal additivity on
 `BenzeneO6.a, BenzeneO6.b`. -/
 theorem comp_benzeneToMO2Hom_not_orthogonal_additive :
@@ -785,6 +850,7 @@ theorem comp_benzeneToMO2Hom_not_orthogonal_additive :
 /-- Underlying bijection from `MO_3` (`ModularM (Fin 3 ⊕ Fin 3)`) to `Set (Fin 3)`. -/
 def mo3ToPowersetFin3 : _root_.ModularM (Fin 3 ⊕ Fin 3) → Set (Fin 3)
   | .bot => ∅ | .atom (.inl i) => {i} | .atom (.inr i) => ({i} : Set (Fin 3))ᶜ | .top => Set.univ
+
 /-- Explicit bijective orthoposet morphism `ModularM (Fin 3 ⊕ Fin 3) → Set (Fin 3)` sending
 `atom (Sum.inl i)` to `{i}` and `atom (Sum.inr i)` to `{i}ᶜ`. -/
 def mo3ToPowersetFin3Hom : OrthoposetHom (_root_.ModularM (Fin 3 ⊕ Fin 3)) (Set (Fin 3)) where
@@ -800,18 +866,23 @@ def mo3ToPowersetFin3Hom : OrthoposetHom (_root_.ModularM (Fin 3 ⊕ Fin 3)) (Se
     · rw [_root_.ModularM.sup_bot]; simp [mo3ToPowersetFin3]
     · rw [_root_.ModularM.atom_sup_atom_of_ne Sum.inl_ne_inr]; simp [mo3ToPowersetFin3]
     · rw [_root_.ModularM.atom_sup_atom_of_ne Sum.inr_ne_inl]; simp [mo3ToPowersetFin3]
+
 /-- Definitional equality identifying coercion of `mo3ToPowersetFin3Hom` with
 `mo3ToPowersetFin3`. -/
 lemma mo3ToPowersetFin3Hom_def :
     (mo3ToPowersetFin3Hom : _root_.ModularM (Fin 3 ⊕ Fin 3) → Set (Fin 3)) =
       mo3ToPowersetFin3 := by rfl
+
 /-- Evaluation of `mo3ToPowersetFin3Hom` at `ModularM.bot`. -/
 @[simp, grind =] lemma mo3ToPowersetFin3Hom_bot : mo3ToPowersetFin3Hom .bot = ∅ := by rfl
+
 /-- Evaluation of `mo3ToPowersetFin3Hom` at `ModularM.top`. -/
 @[simp, grind =] lemma mo3ToPowersetFin3Hom_top : mo3ToPowersetFin3Hom .top = Set.univ := by rfl
+
 /-- Evaluation of `mo3ToPowersetFin3Hom` at `atom (Sum.inl i)`. -/
 @[simp, grind =] lemma mo3ToPowersetFin3Hom_atom_inl (i : Fin 3) :
     mo3ToPowersetFin3Hom (.atom (.inl i)) = {i} := by rfl
+
 /-- Evaluation of `mo3ToPowersetFin3Hom` at `atom (Sum.inr i)`. -/
 @[simp, grind =] lemma mo3ToPowersetFin3Hom_atom_inr (i : Fin 3) :
     mo3ToPowersetFin3Hom (.atom (.inr i)) = ({i} : Set (Fin 3))ᶜ := by rfl
@@ -837,6 +908,7 @@ theorem bijective_mo3ToPowersetFin3Hom : Function.Bijective mo3ToPowersetFin3Hom
       (simp only [powersetFin3ToMO3, h0, h1, h2, ite_true, ite_false];
         ext k; fin_cases k <;> simp [h0, h1, h2])
   exact ⟨hleft.injective, hright.surjective⟩
+
 /-- The set-theoretic inverse of `mo3ToPowersetFin3Hom` is not monotone. -/
 theorem not_monotone_symm_mo3ToPowersetFin3Hom :
     ¬ Monotone (Equiv.ofBijective mo3ToPowersetFin3Hom bijective_mo3ToPowersetFin3Hom).symm := by
@@ -851,6 +923,7 @@ theorem not_monotone_symm_mo3ToPowersetFin3Hom :
   have hle : e.symm {0} ≤ e.symm ({1} : Set (Fin 3))ᶜ := hmono hsub
   rw [he0, he1, _root_.ModularM.le_def] at hle
   rcases hle with h | h | h <;> nomatch h
+
 /-- The set-theoretic inverse of `mo3ToPowersetFin3Hom` is not an orthoposet morphism. -/
 theorem not_exists_orthoposetHom_symm_mo3ToPowersetFin3Hom :
     ¬ ∃ g : OrthoposetHom (Set (Fin 3)) (_root_.ModularM (Fin 3 ⊕ Fin 3)),
@@ -859,6 +932,7 @@ theorem not_exists_orthoposetHom_symm_mo3ToPowersetFin3Hom :
   rintro ⟨g, hg⟩
   refine not_monotone_symm_mo3ToPowersetFin3Hom fun a b hab ↦ ?_
   rw [← hg a, ← hg b]; exact g.mono hab
+
 /-- There is no orthoposet isomorphism between `ModularM (Fin 3 ⊕ Fin 3)` and `Set (Fin 3)`. -/
 theorem isEmpty_orthoposetIso_mo3_powersetFin3 :
     IsEmpty (OrthoposetIso (_root_.ModularM (Fin 3 ⊕ Fin 3)) (Set (Fin 3))) :=

@@ -120,15 +120,19 @@ lemma hasHybridLyapunovBound_def (E : Set (ℝ × ℕ)) (φ : ℝ × ℕ → X) 
 
 lemma HasHybridLyapunovBound.isHybridTimeDomain (h : HasHybridLyapunovBound E φ V r_c μ) :
     IsHybridTimeDomain E := h.1
+
 lemma HasHybridLyapunovBound.jump_mul_nonneg (h : HasHybridLyapunovBound E φ V r_c μ) :
     0 ≤ μ := h.2.1
+
 lemma HasHybridLyapunovBound.continuousOn_slice (h : HasHybridLyapunovBound E φ V r_c μ) (j : ℕ) :
     ContinuousOn (fun t ↦ V (φ (t, j))) (hybridTimeSlice E j) := h.2.2.1 j
+
 lemma HasHybridLyapunovBound.exists_hasDerivAt_of_mem_interior
     (h : HasHybridLyapunovBound E φ V r_c μ) {j : ℕ} (hnt : (hybridTimeSlice E j).Nontrivial)
     {t : ℝ} (ht : t ∈ interior (hybridTimeSlice E j)) :
     ∃ v' : ℝ, HasDerivAt (fun s ↦ V (φ (s, j))) v' t ∧ v' ≤ -r_c * V (φ (t, j)) :=
   h.2.2.2.1 j hnt t ht
+
 lemma HasHybridLyapunovBound.jump_le (h : HasHybridLyapunovBound E φ V r_c μ) {t : ℝ} {j : ℕ}
     (ht : (t, j) ∈ E) (ht1 : (t, j + 1) ∈ E) : V (φ (t, j + 1)) ≤ μ * V (φ (t, j)) :=
   h.2.2.2.2 ht ht1
@@ -427,12 +431,16 @@ variable {τ : ℕ → ℝ} {τ_max : ℝ}
 lemma hasReverseDwellTime_def (τ : ℕ → ℝ) (τ_max : ℝ) :
     HasReverseDwellTime τ τ_max =
       (IsEventSchedule τ ∧ 0 < τ_max ∧ ∀ k : ℕ, τ (k + 1) - τ k ≤ τ_max) := rfl
+
 @[simp, grind =] lemma hasReverseDwellTime_iff :
     HasReverseDwellTime τ τ_max ↔
       IsEventSchedule τ ∧ 0 < τ_max ∧ ∀ k : ℕ, τ (k + 1) - τ k ≤ τ_max := Iff.rfl
+
 lemma HasReverseDwellTime.isEventSchedule (h : HasReverseDwellTime τ τ_max) :
     IsEventSchedule τ := h.1
+
 lemma HasReverseDwellTime.pos (h : HasReverseDwellTime τ τ_max) : 0 < τ_max := h.2.1
+
 lemma HasReverseDwellTime.step_le (h : HasReverseDwellTime τ τ_max) (k : ℕ) :
     τ (k + 1) - τ k ≤ τ_max := h.2.2 k
 
@@ -675,12 +683,15 @@ lemma switchedSpiralMap_def (a t : ℝ) (z : ℝ × ℝ) :
       (Real.exp (-t) * (z.1 * Real.cos (Real.pi * t) + a * z.2 * Real.sin (Real.pi * t)),
         Real.exp (-t) * (-a⁻¹ * z.1 * Real.sin (Real.pi * t) + z.2 * Real.cos (Real.pi * t))) :=
   rfl
+
 @[simp, grind =] lemma switchedSpiralMap_fst (a t : ℝ) (z : ℝ × ℝ) :
     (switchedSpiralMap a t z).1 =
       Real.exp (-t) * (z.1 * Real.cos (Real.pi * t) + a * z.2 * Real.sin (Real.pi * t)) := rfl
+
 @[simp, grind =] lemma switchedSpiralMap_snd (a t : ℝ) (z : ℝ × ℝ) :
     (switchedSpiralMap a t z).2 =
       Real.exp (-t) * (-a⁻¹ * z.1 * Real.sin (Real.pi * t) + z.2 * Real.cos (Real.pi * t)) := rfl
+
 @[simp] lemma switchedSpiralMap_zero (a : ℝ) (z : ℝ × ℝ) : switchedSpiralMap a 0 z = z := by
   ext <;> simp
 
@@ -710,6 +721,7 @@ noncomputable def switchedSpiralFlow (a : ℝ) (ha : 0 < a) : Flow ℝ (ℝ × �
 
 lemma switchedSpiralFlow_toFun (a : ℝ) (ha : 0 < a) :
     (switchedSpiralFlow a ha).toFun = switchedSpiralMap a := rfl
+
 @[simp, grind =] lemma switchedSpiralFlow_apply (a : ℝ) (ha : 0 < a) (t : ℝ) (z : ℝ × ℝ) :
     switchedSpiralFlow a ha t z = switchedSpiralMap a t z := rfl
 
@@ -719,6 +731,7 @@ def switchedSpiralLyapunov (a : ℝ) (z : ℝ × ℝ) : ℝ := z.1 ^ 2 + a ^ 2 *
 
 @[simp, grind =] lemma switchedSpiralLyapunov_apply (a : ℝ) (z : ℝ × ℝ) :
     switchedSpiralLyapunov a z = z.1 ^ 2 + a ^ 2 * z.2 ^ 2 := rfl
+
 lemma switchedSpiralLyapunov_nonneg (a : ℝ) (z : ℝ × ℝ) : 0 ≤ switchedSpiralLyapunov a z := by
   rw [switchedSpiralLyapunov_apply]; positivity
 
@@ -808,7 +821,9 @@ lemma divergentSwitchedEntry_def (k : ℕ) :
       | m + 1 =>
         switchedSpiralMap (if m % 2 = 0 then 4 else 1 / 4) (1 / 2) (divergentSwitchedEntry m) := by
   cases k <;> rfl
+
 @[simp, grind =] lemma divergentSwitchedEntry_zero : divergentSwitchedEntry 0 = (0, 1) := rfl
+
 @[simp, grind =] lemma divergentSwitchedEntry_succ (k : ℕ) :
     divergentSwitchedEntry (k + 1) =
       switchedSpiralMap (if k % 2 = 0 then 4 else 1 / 4) (1 / 2) (divergentSwitchedEntry k) := rfl
@@ -848,6 +863,7 @@ lemma divergentSwitchedArc_def (p : ℝ × ℕ) :
     divergentSwitchedArc p =
       switchedSpiralMap (if p.2 % 2 = 0 then 4 else 1 / 4)
         (p.1 - quarterPeriodSchedule p.2) (divergentSwitchedEntry p.2) := rfl
+
 @[simp, grind =] lemma divergentSwitchedArc_apply (t : ℝ) (k : ℕ) :
     divergentSwitchedArc (t, k) =
       switchedSpiralMap (if k % 2 = 0 then 4 else 1 / 4)

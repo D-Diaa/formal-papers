@@ -88,12 +88,15 @@ lemma normGaudronConstant_eq_inv_mul (K : Type*) [Field K] [NumberField K] (r : 
     normGaudronConstant K r = (1 / (Module.finrank ℚ K : ℝ)) * gaudronConstant K r := by
   have hd : (Module.finrank ℚ K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Module.finrank_pos.ne'
   rw [normGaudronConstant, gaudronConstant, Nat.cast_mul]; field_simp [hd]
+
 /-- At rank `0`, `bombieriVaalerConstant K 0 = 0`. -/
 @[simp] lemma bombieriVaalerConstant_zero (K : Type*) [Field K] [NumberField K] :
     bombieriVaalerConstant K 0 = 0 := by simp [bombieriVaalerConstant]
+
 /-- At rank `0`, `normBombieriVaalerConstant K 0 = 0`. -/
 @[simp] lemma normBombieriVaalerConstant_zero (K : Type*) [Field K] [NumberField K] :
     normBombieriVaalerConstant K 0 = 0 := by simp [normBombieriVaalerConstant]
+
 /-- Exponential identity for `bombieriVaalerConstant K r`. -/
 lemma exp_bombieriVaalerConstant (K : Type*) [Field K] [NumberField K] (r : ℕ) :
     Real.exp (bombieriVaalerConstant K r) =
@@ -106,6 +109,7 @@ lemma exp_bombieriVaalerConstant (K : Type*) [Field K] [NumberField K] (r : ℕ)
     show (r : ℝ) * ((1 / 2 : ℝ) * Real.log |(NumberField.discr K : ℝ)|) =
       Real.log |(NumberField.discr K : ℝ)| * ((r : ℝ) / 2) by ring,
     ← Real.rpow_def_of_pos hΔ]; ring
+
 private lemma factorial_le_pow_self : ∀ n : ℕ, n.factorial ≤ n ^ n
   | 0 => by simp
   | n + 1 => by
@@ -198,15 +202,18 @@ variable [AddCommGroup W] [Module K W] [Module (𝓞 K) W] [IsScalarTower (𝓞 
 lemma placeNorm_le_supPlaceNorm (E : HermitianLattice K V) (w : InfinitePlace K) (v : V) :
     E.placeNorm w v ≤ E.supPlaceNorm v :=
   Finset.le_sup' (fun u : InfinitePlace K ↦ E.placeNorm u v) (Finset.mem_univ w)
+
 /-- Nonnegativity of `supPlaceNorm`. -/
 lemma supPlaceNorm_nonneg (E : HermitianLattice K V) (v : V) : 0 ≤ E.supPlaceNorm v :=
   let ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
   (E.placeNorm_nonneg w v).trans (E.placeNorm_le_supPlaceNorm w v)
+
 /-- Upper-bound characterization of `supPlaceNorm`. -/
 lemma supPlaceNorm_le_iff (E : HermitianLattice K V) (v : V) {t : ℝ} :
     E.supPlaceNorm v ≤ t ↔ ∀ w : InfinitePlace K, E.placeNorm w v ≤ t := by
   rw [supPlaceNorm, Finset.sup'_le_iff]
   exact ⟨fun h w ↦ h w (Finset.mem_univ w), fun h w _ ↦ h w⟩
+
 /-- `supPlaceNorm v = 0 ↔ v = 0`. -/
 @[simp] lemma supPlaceNorm_eq_zero_iff (E : HermitianLattice K V) (v : V) :
     E.supPlaceNorm v = 0 ↔ v = 0 :=
@@ -215,10 +222,12 @@ lemma supPlaceNorm_le_iff (E : HermitianLattice K V) (v : V) {t : ℝ} :
         (le_antisymm ((E.placeNorm_le_supPlaceNorm w v).trans_eq h) (E.placeNorm_nonneg w v)),
    fun h ↦ le_antisymm
      ((E.supPlaceNorm_le_iff v).mpr fun _ ↦ by simp [h]) (E.supPlaceNorm_nonneg v)⟩
+
 /-- Strict positivity of `supPlaceNorm v` for nonzero `v`. -/
 lemma supPlaceNorm_pos_of_ne_zero (E : HermitianLattice K V) {v : V} (hv : v ≠ 0) :
     0 < E.supPlaceNorm v :=
   lt_of_le_of_ne (E.supPlaceNorm_nonneg v) (Ne.symm ((E.supPlaceNorm_eq_zero_iff v).ne.mpr hv))
+
 /-- Scalar multiplication bound for `supPlaceNorm`. -/
 lemma supPlaceNorm_smul_le (E : HermitianLattice K V) (a : K) (v : V) :
     E.supPlaceNorm (a • v) ≤
@@ -228,6 +237,7 @@ lemma supPlaceNorm_smul_le (E : HermitianLattice K V) (a : K) (v : V) :
     rw [E.placeNorm_smul]
     exact mul_le_mul hle (E.placeNorm_le_supPlaceNorm w v) (E.placeNorm_nonneg w v)
       ((apply_nonneg w a).trans hle)
+
 /-- Uniform metric scaling multiplies `supPlaceNorm` by `c`. -/
 @[simp] lemma supPlaceNorm_scaleMetric_const (E : HermitianLattice K V) {c : ℝ} (hc : 0 < c)
     (v : V) : (E.scaleMetric (fun _ ↦ c) (fun _ ↦ hc)).supPlaceNorm v = c * E.supPlaceNorm v :=
@@ -237,14 +247,17 @@ lemma supPlaceNorm_smul_le (E : HermitianLattice K V) (a : K) (v : V) :
     ((le_div_iff₀' hc).mp <| (E.supPlaceNorm_le_iff v).mpr fun w ↦ (le_div_iff₀' hc).mpr <| by
       simpa only [placeNorm_scaleMetric] using
         (E.scaleMetric (fun _ ↦ c) (fun _ ↦ hc)).placeNorm_le_supPlaceNorm w v)
+
 /-- Pullback along a `K`-linear equivalence preserves `supPlaceNorm`. -/
 @[simp] lemma supPlaceNorm_comapEquiv (E : HermitianLattice K V) (e : W ≃ₗ[K] V) (x : W) :
     (E.comapEquiv e).supPlaceNorm x = E.supPlaceNorm (e x) := by
   simp only [supPlaceNorm, placeNorm_comapEquiv]
+
 /-- Restriction to a `K`-subspace preserves `supPlaceNorm`. -/
 @[simp] lemma supPlaceNorm_subspace (E : HermitianLattice K V) (U : Submodule K V) (u : U) :
     (E.subspace U).supPlaceNorm u = E.supPlaceNorm (u : V) := by
   simp only [supPlaceNorm, placeNorm_subspace]
+
 /-- Passing to a quotient contracts `supPlaceNorm`. -/
 lemma supPlaceNorm_quotient_le (E : HermitianLattice K V) (U : Submodule K V) (v : V) :
     (E.quotient U).supPlaceNorm (U.mkQ v) ≤ E.supPlaceNorm v :=
@@ -626,15 +639,19 @@ variable [AddCommGroup W] [Module K W] [Module (𝓞 K) W] [IsScalarTower (𝓞 
 /-- Field-normalized Arakelov degree $[K:\mathbb{Q}]^{-1} \widehat{\deg}(\overline{E})$. -/
 @[expose] def normArakelovDeg (E : HermitianLattice K V) : ℝ :=
   (1 / (Module.finrank ℚ K : ℝ)) * E.arakelovDeg
+
 /-- Sum of logarithms of the adelic successive minima $\sum_i \log \lambda_i(\overline{E})$. -/
 @[expose] def logMinimaSum (E : HermitianLattice K V) : ℝ :=
   ∑ i : Fin (Module.finrank K V), Real.log (E.adelicSuccessiveMin i)
+
 /-- Unnormalized Minkowski defect $[K:\mathbb{Q}] \sum_i \log \lambda_i + \widehat{\deg}$. -/
 @[expose] def minkowskiDefect (E : HermitianLattice K V) : ℝ :=
   (Module.finrank ℚ K : ℝ) * E.logMinimaSum + E.arakelovDeg
+
 /-- Field-normalized Minkowski defect $\sum_i \log \lambda_i + \widehat{\deg}_K$. -/
 @[expose] def normMinkowskiDefect (E : HermitianLattice K V) : ℝ :=
   E.logMinimaSum + E.normArakelovDeg
+
 /-- Exact scaling relation between `normMinkowskiDefect` and `minkowskiDefect`. -/
 lemma normMinkowskiDefect_eq_inv_mul (E : HermitianLattice K V) :
     E.normMinkowskiDefect = (1 / (Module.finrank ℚ K : ℝ)) * E.minkowskiDefect := by
@@ -786,11 +803,13 @@ theorem minkowskiDefect_scaleMetric_const (E : HermitianLattice K V) {c : ℝ} (
       (Module.finrank ℚ K : ℝ) * Real.log c := by
     rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
   rw [hsum, hmult]; ring
+
 /-- Scaling invariance of `normMinkowskiDefect` under uniform positive metric dilation. -/
 theorem normMinkowskiDefect_scaleMetric_const (E : HermitianLattice K V) {c : ℝ} (hc : 0 < c) :
     (E.scaleMetric (fun _ ↦ c) (fun _ ↦ hc)).normMinkowskiDefect = E.normMinkowskiDefect := by
   rw [normMinkowskiDefect_eq_inv_mul, normMinkowskiDefect_eq_inv_mul,
     minkowskiDefect_scaleMetric_const]
+
 /-- Equivalence invariance of `minkowskiDefect` along `e : W ≃ₗ[K] V`. -/
 theorem minkowskiDefect_comapEquiv (E : HermitianLattice K V) (e : W ≃ₗ[K] V) :
     (E.comapEquiv e).minkowskiDefect = E.minkowskiDefect := by
@@ -798,6 +817,7 @@ theorem minkowskiDefect_comapEquiv (E : HermitianLattice K V) (e : W ≃ₗ[K] V
   congr 2
   exact Fintype.sum_equiv (finCongr e.finrank_eq) _ _ fun j ↦ by
     rw [E.adelicSuccessiveMin_comapEquiv e (i := finCongr e.finrank_eq j) (j := j) rfl]
+
 /-- Equivalence invariance of `normMinkowskiDefect` along `e : W ≃ₗ[K] V`. -/
 theorem normMinkowskiDefect_comapEquiv (E : HermitianLattice K V) (e : W ≃ₗ[K] V) :
     (E.comapEquiv e).normMinkowskiDefect = E.normMinkowskiDefect := by
@@ -886,6 +906,7 @@ private lemma one_mem_trivial_lattice (K : Type*) [Field K] [NumberField K] :
           rw [HermitianLattice.placeNorm_standardLattice_sq]
           exact Finset.single_le_sum (f := fun j : Fin n ↦ w (v j) ^ 2) (fun _ _ ↦ sq_nonneg _)
             (Finset.mem_univ j₀)).trans (S.placeNorm_le_supPlaceNorm w v)).trans hvn)
+
 /-- Nonnegativity of `bombieriVaalerConstant K r` for every number field `K` and rank `r`. -/
 theorem bombieriVaalerConstant_nonneg (K : Type*) [Field K] [NumberField K] (r : ℕ) :
     0 ≤ bombieriVaalerConstant K r := by
@@ -893,6 +914,7 @@ theorem bombieriVaalerConstant_nonneg (K : Type*) [Field K] [NumberField K] (r :
   rw [show (HermitianLattice.standardLattice K r).rank = r by
     rw [HermitianLattice.rank_def, Module.finrank_fin_fun]] at hhi
   exact hlo.trans hhi
+
 /-- Exact adelic successive minimum of `ozBundle lambda` equals `Real.exp (-lambda)`. -/
 @[simp] theorem adelicSuccessiveMin_ozBundle (lambda : ℝ) (i : Fin (Module.finrank ℚ ℚ)) :
     (ozBundle lambda).adelicSuccessiveMin i = Real.exp (-lambda) := by
@@ -921,12 +943,14 @@ private lemma diagRankTwo_placeNorm_sq (K : Type*) [Field K] [NumberField K]
     HermitianLattice.trivial_def, HermitianLattice.placeNorm_ofArakelovDivisor,
     ArakelovDivisor.zero_archNormAt, HermitianLattice.placeNorm_ofArakelovDivisor,
     ArakelovDivisor.zero_archNormAt]
+
 private lemma mem_diagRankTwo_lattice (K : Type*) [Field K] [NumberField K]
     {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (p : K × K) :
     p ∈ (diagRankTwo K r₁ r₂ hr₁ hr₂).lattice ↔
       p.1 ∈ (HermitianLattice.trivial K).lattice ∧ p.2 ∈ (HermitianLattice.trivial K).lattice := by
   rw [diagRankTwo_def, HermitianLattice.orthSum_lattice, Submodule.mem_prod,
     HermitianLattice.scaleMetric_lattice, HermitianLattice.scaleMetric_lattice]
+
 private lemma diagRankTwo_coord_le_sup {K : Type*} [Field K] [NumberField K]
     {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (p : K × K) :
     r₁ * (Finset.univ.sup' Finset.univ_nonempty fun w : InfinitePlace K ↦ w p.1) ≤
@@ -944,6 +968,7 @@ private lemma diagRankTwo_coord_le_sup {K : Type*} [Field K] [NumberField K]
         nlinarith [diagRankTwo_placeNorm_sq K hr₁ hr₂ w p.1 p.2, sq_nonneg (r₁ * w p.1),
           E.placeNorm_nonneg w p, mul_nonneg hr₂.le (apply_nonneg w p.2)]).trans
         (E.placeNorm_le_supPlaceNorm w p))⟩
+
 /-- Exact first adelic successive minimum of `diagRankTwo K r₁ r₂ hr₁ hr₂` (`r₁ ≤ r₂`):
 $\lambda_0 = r_1$. -/
 theorem adelicSuccessiveMin_diagRankTwo_zero (K : Type*) [Field K] [NumberField K]
@@ -970,6 +995,7 @@ theorem adelicSuccessiveMin_diagRankTwo_zero (K : Type*) [Field K] [NumberField 
           ((diagRankTwo_coord_le_sup hr₁ hr₂ p).2.trans hpn)
     · exact (le_mul_of_one_le_right hr₁.le (one_le_sup_place_of_mem_trivial hp1 hx)).trans
         ((diagRankTwo_coord_le_sup hr₁ hr₂ p).1.trans hpn)
+
 /-- Exact second adelic successive minimum of `diagRankTwo K r₁ r₂ hr₁ hr₂` (`r₁ ≤ r₂`):
 $\lambda_1 = r_2$. -/
 theorem adelicSuccessiveMin_diagRankTwo_one (K : Type*) [Field K] [NumberField K]
@@ -1014,6 +1040,7 @@ theorem adelicSuccessiveMin_diagRankTwo_one (K : Type*) [Field K] [NumberField K
     have hp2 := ((mem_diagRankTwo_lattice K hr₁ hr₂ (v j₀ : K × K)).mp (v j₀).2).2
     exact (le_mul_of_one_le_right hr₂.le (one_le_sup_place_of_mem_trivial hp2 hj₀)).trans
       ((diagRankTwo_coord_le_sup hr₁ hr₂ (v j₀ : K × K)).2.trans (hvn j₀))
+
 /-- Exact vanishing of `minkowskiDefect` on every `diagRankTwo K r₁ r₂ hr₁ hr₂` (`r₁ ≤ r₂`). -/
 theorem minkowskiDefect_diagRankTwo (K : Type*) [Field K] [NumberField K]
     {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hle : r₁ ≤ r₂) :
@@ -1028,19 +1055,23 @@ theorem minkowskiDefect_diagRankTwo (K : Type*) [Field K] [NumberField K]
       adelicSuccessiveMin_diagRankTwo_zero K hr₁ hr₂ hle,
       adelicSuccessiveMin_diagRankTwo_one K hr₁ hr₂ hle]
   rw [HermitianLattice.minkowskiDefect, hsum, arakelovDeg_diagRankTwo]; ring
+
 private lemma rat_nrPlaces : nrRealPlaces ℚ = 1 ∧ nrComplexPlaces ℚ = 0 := by
   have hsum := InfinitePlace.card_add_two_mul_card_eq_rank (K := ℚ)
   rw [Module.finrank_self] at hsum; omega
+
 private lemma rat_not_isComplex (w : {w : InfinitePlace ℚ // w.IsComplex}) : False := by
   have hsum : ∑ u : InfinitePlace ℚ, u.mult = 1 := by
     rw [InfinitePlace.sum_mult_eq, Module.finrank_self]
   have hw_le := Finset.single_le_sum (f := fun u : InfinitePlace ℚ ↦ u.mult)
     (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ w.1)
   have hm : w.1.mult = 2 := InfinitePlace.mult_isComplex w; omega
+
 private def hexCoord (w : {w : InfinitePlace ℚ // w.IsReal})
     (x : PlaceFiber (w.1.embedding_of_isReal w.2) (ℚ × ℚ)) : ℝ × ℝ :=
   (placeFiberSelf (w.1.embedding_of_isReal w.2) (placeFiberProd _ x).1,
    placeFiberSelf (w.1.embedding_of_isReal w.2) (placeFiberProd _ x).2)
+
 private lemma hexCoord_tmul (w : {w : InfinitePlace ℚ // w.IsReal}) (p : ℚ × ℚ) :
     hexCoord w ((1 : _) ⊗ₜ[ℚ] p) = ((p.1 : ℝ), (p.2 : ℝ)) := by
   rcases p with ⟨x, y⟩
@@ -1082,6 +1113,7 @@ def hexagonalRatRankTwo : HermitianLattice ℚ (ℚ × ℚ) where
 /-- Rank of `hexagonalRatRankTwo` is `2`. -/
 @[simp] theorem rank_hexagonalRatRankTwo : hexagonalRatRankTwo.rank = 2 := by
   rw [HermitianLattice.rank_def, Module.finrank_prod, Module.finrank_self]
+
 /-- Underlying `ℤ`-lattice membership for `hexagonalRatRankTwo`. -/
 theorem mem_hexagonalRatRankTwo_lattice (p : ℚ × ℚ) :
     p ∈ hexagonalRatRankTwo.lattice ↔ (∃ a : ℤ, (a : ℚ) = p.1) ∧ (∃ b : ℤ, (b : ℚ) = p.2) := by
@@ -1095,6 +1127,7 @@ theorem mem_hexagonalRatRankTwo_lattice (p : ℚ × ℚ) :
         fun ⟨a, ha⟩ ↦ ⟨(a : 𝓞 ℚ), (map_intCast _ a).trans ha⟩⟩
   change p ∈ ((HermitianLattice.trivial ℚ).orthSum (HermitianLattice.trivial ℚ)).lattice ↔ _
   rw [HermitianLattice.orthSum_lattice, Submodule.mem_prod, htriv, htriv]
+
 /-- Exact squared archimedean norm on `hexagonalRatRankTwo`: `‖(x, y)‖_w² = x² + xy + y²`. -/
 theorem placeNorm_hexagonalRatRankTwo_sq (w : InfinitePlace ℚ) (p : ℚ × ℚ) :
     hexagonalRatRankTwo.placeNorm w p ^ 2 =
@@ -1106,6 +1139,7 @@ theorem placeNorm_hexagonalRatRankTwo_sq (w : InfinitePlace ℚ) (p : ℚ × ℚ
   change let a := hexCoord ⟨w, hw⟩ ((1 : _) ⊗ₜ[ℚ] p)
     a.1 * a.1 + (1 / 2 : ℝ) * (a.1 * a.2 + a.2 * a.1) + a.2 * a.2 = _
   dsimp only; rw [hexCoord_tmul]; ring
+
 /-- Exact ambient inner product on `hexagonalRatRankTwo`. -/
 lemma inner_archEmbed_hexagonalRatRankTwo (p q : ℚ × ℚ) :
     inner ℝ (hexagonalRatRankTwo.archEmbed p) (hexagonalRatRankTwo.archEmbed q) =
@@ -1130,6 +1164,7 @@ lemma inner_archEmbed_hexagonalRatRankTwo (p q : ℚ × ℚ) :
   change let a := hexCoord w₀ ((1 : _) ⊗ₜ[ℚ] p); let b := hexCoord w₀ ((1 : _) ⊗ₜ[ℚ] q)
     a.1 * b.1 + (1 / 2 : ℝ) * (a.1 * b.2 + a.2 * b.1) + a.2 * b.2 = _
   dsimp only; rw [hexCoord_tmul, hexCoord_tmul]
+
 /-- Exact covolume of `hexagonalRatRankTwo` equals `√3 / 2`. -/
 @[simp] theorem covolume_hexagonalRatRankTwo : hexagonalRatRankTwo.covolume = Real.sqrt 3 / 2 := by
   let f : (Fin 2 → ℤ) →ₗ[ℤ] hexagonalRatRankTwo.lattice :=
@@ -1155,6 +1190,7 @@ lemma inner_archEmbed_hexagonalRatRankTwo (p q : ℚ × ℚ) :
     norm_num
   nlinarith [hsq, Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num), hexagonalRatRankTwo.covolume_pos,
     Real.sqrt_nonneg 3]
+
 /-- Exact Arakelov degree of `hexagonalRatRankTwo`: $\frac{1}{2} \log(4/3) > 0$. -/
 @[simp] theorem arakelovDeg_hexagonalRatRankTwo :
     hexagonalRatRankTwo.arakelovDeg = (1 / 2 : ℝ) * Real.log (4 / 3) := by
@@ -1239,6 +1275,7 @@ local instance instMinkowskiExtThree : IsCyclotomicExtension {3} ℚ (Cyclotomic
   rw [bombieriVaalerConstant, Module.finrank_self, mul_one, Nat.cast_one, one_mul,
     NumberField.discr_rat, Int.cast_one, abs_one, Real.log_one, mul_zero, mul_zero, add_zero,
     hP, sub_self]
+
 /-- **Diagonal Integer Lattice Ground Realization over $\mathbb{Q}$**:
 exact minima `1/2, 2`, defect `0 ∈ [0, log(4/π)]`, and scaling invariance at `c = 3`. -/
 theorem diagRatRankTwo_minkowski_sharpness :
@@ -1263,6 +1300,7 @@ theorem diagRatRankTwo_minkowski_sharpness :
       Int.cast_one, abs_one, Real.log_one, mul_zero, mul_zero, add_zero, hP2,
       Real.log_div (by norm_num) Real.pi_ne_zero, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow],
     hmem, E.minkowskiDefect_scaleMetric_const (by norm_num)⟩
+
 /-- **Imaginary Quadratic Ground Realization over $\mathbb{Q}(i)$**:
 exact minima `1/2, 2`, vanishing defect, and Gaudron bound `2 log 2`. -/
 theorem gaussianUnstableRankTwo_adelicSuccessiveMinima :
@@ -1289,6 +1327,7 @@ theorem gaussianUnstableRankTwo_adelicSuccessiveMinima :
     exact adelicSuccessiveMin_diagRankTwo_zero _ _ _ (by norm_num)
   · rw [gaussianUnstableRankTwo_def]
     exact adelicSuccessiveMin_diagRankTwo_one _ _ _ (by norm_num)
+
 /-- **Eisenstein Ground Realization over $\mathbb{Q}(\zeta_3)$**:
 exact minima `1/2, 2`, vanishing defect, and Gaudron bound `log 2 + (1/2) log 3`. -/
 theorem eisensteinUnstableRankTwo_adelicSuccessiveMinima :
@@ -1310,6 +1349,7 @@ theorem eisensteinUnstableRankTwo_adelicSuccessiveMinima :
     exact adelicSuccessiveMin_diagRankTwo_zero _ _ _ (by norm_num)
   · rw [eisensteinUnstableRankTwo_def]
     exact adelicSuccessiveMin_diagRankTwo_one _ _ _ (by norm_num)
+
 /-- **Rank-1 Endpoint Sharpness**: `ozBundle (Real.log 2)` attains both endpoints of
 `[0, bombieriVaalerConstant ℚ 1] = [0, 0]`. -/
 theorem ozBundle_minkowski_endpoint_sharpness :
@@ -1326,6 +1366,7 @@ theorem ozBundle_minkowski_endpoint_sharpness :
       show e1 0 = ⟨0, by rw [Module.finrank_self]; decide⟩ from Fin.ext rfl,
       hmin, Module.finrank_self, Nat.cast_one, one_mul, one_div, Real.log_inv, neg_add_cancel]
   exact ⟨hmin, hdef, hdef.trans bombieriVaalerConstant_rat_one.symm⟩
+
 /-- **Rank-2 Positive-Defect Sharpness ($A_2$ Lattice)**: `hexagonalRatRankTwo` attains exact
 minima `1, 1`, covolume `√3 / 2`, and strictly positive defect `(1 / 2) * log (4 / 3) > 0`. -/
 theorem hexagonalRatRankTwo_strict_pos_minkowskiDefect :

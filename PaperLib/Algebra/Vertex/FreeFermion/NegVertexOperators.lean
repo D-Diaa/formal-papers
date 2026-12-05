@@ -58,25 +58,33 @@ variable {R : Type*} [CommRing R]
 /-- Formal power-series vacuum expectation value `⟨w | Φ | v⟩ ∈ R⟦X⟧`. -/
 def vevSeries (w : DualFockSpace R) (Φ : PowerSeries (Module.End R (FockSpace R)))
     (v : FockSpace R) : PowerSeries R := mk fun d ↦ vev w (coeff d Φ v)
+
 theorem vevSeries_def (w : DualFockSpace R) (Φ : PowerSeries (Module.End R (FockSpace R)))
     (v : FockSpace R) : vevSeries w Φ v = mk fun d ↦ vev w (coeff d Φ v) := by rfl
+
 @[simp] theorem coeff_vevSeries (w : DualFockSpace R)
     (Φ : PowerSeries (Module.End R (FockSpace R))) (v : FockSpace R) (d : ℕ) :
     coeff d (vevSeries w Φ v) = vev w (coeff d Φ v) := coeff_mk d _
+
 @[simp] theorem vevSeries_zero (w : DualFockSpace R) (v : FockSpace R) :
     vevSeries w 0 v = 0 := by ext d; simp
+
 @[simp] theorem vevSeries_add (w : DualFockSpace R)
     (Φ Ψ : PowerSeries (Module.End R (FockSpace R))) (v : FockSpace R) :
     vevSeries w (Φ + Ψ) v = vevSeries w Φ v + vevSeries w Ψ v := by ext d; simp [map_add]
+
 @[simp] theorem vevSeries_neg (w : DualFockSpace R)
     (Φ : PowerSeries (Module.End R (FockSpace R))) (v : FockSpace R) :
     vevSeries w (-Φ) v = -vevSeries w Φ v := by ext d; simp
+
 @[simp] theorem vevSeries_sub (w : DualFockSpace R)
     (Φ Ψ : PowerSeries (Module.End R (FockSpace R))) (v : FockSpace R) :
     vevSeries w (Φ - Ψ) v = vevSeries w Φ v - vevSeries w Ψ v := by ext d; simp [map_sub]
+
 @[simp] theorem vevSeries_C (w : DualFockSpace R) (f : Module.End R (FockSpace R))
     (v : FockSpace R) : vevSeries w (C f) v = C (vev w (f v)) := by
   ext d; cases d <;> simp
+
 @[simp] theorem vevSeries_centralSeries_mul (w : DualFockSpace R) (f : PowerSeries R)
     (Φ : PowerSeries (Module.End R (FockSpace R))) (v : FockSpace R) :
     vevSeries w (centralSeries f * Φ) v = f * vevSeries w Φ v := by
@@ -86,9 +94,11 @@ theorem vevSeries_def (w : DualFockSpace R) (Φ : PowerSeries (Module.End R (Foc
 def negPsiShiftSeries (F : PowerSeries (PowerSeries R)) (m : ℤ) :
     PowerSeries (Module.End R (FockSpace R)) :=
   mk fun d ↦ ∑ N ∈ Finset.range (d + 1), coeff d (coeff N F) • psiEnd (m + (N : ℤ))
+
 theorem negPsiShiftSeries_def (F : PowerSeries (PowerSeries R)) (m : ℤ) :
     negPsiShiftSeries F m = mk fun d ↦
       ∑ N ∈ Finset.range (d + 1), coeff d (coeff N F) • psiEnd (m + (N : ℤ)) := by rfl
+
 @[simp] theorem coeff_negPsiShiftSeries (F : PowerSeries (PowerSeries R)) (m : ℤ) (d : ℕ) :
     coeff d (negPsiShiftSeries F m) =
       ∑ N ∈ Finset.range (d + 1), coeff d (coeff N F) • psiEnd (m + (N : ℤ)) := coeff_mk d _
@@ -97,17 +107,21 @@ theorem negPsiShiftSeries_def (F : PowerSeries (PowerSeries R)) (m : ℤ) :
 def negPsiStarShiftSeries (F : PowerSeries (PowerSeries R)) (m : ℤ) :
     PowerSeries (Module.End R (FockSpace R)) :=
   mk fun d ↦ ∑ N ∈ Finset.range (d + 1), coeff d (coeff N F) • psiStarEnd (m - (N : ℤ))
+
 theorem negPsiStarShiftSeries_def (F : PowerSeries (PowerSeries R)) (m : ℤ) :
     negPsiStarShiftSeries F m = mk fun d ↦
       ∑ N ∈ Finset.range (d + 1), coeff d (coeff N F) • psiStarEnd (m - (N : ℤ)) := by rfl
+
 @[simp] theorem coeff_negPsiStarShiftSeries (F : PowerSeries (PowerSeries R)) (m : ℤ) (d : ℕ) :
     coeff d (negPsiStarShiftSeries F m) =
       ∑ N ∈ Finset.range (d + 1), coeff d (coeff N F) • psiStarEnd (m - (N : ℤ)) := coeff_mk d _
 
 private def IsSubdiag (F : PowerSeries (PowerSeries R)) : Prop :=
   ∀ ⦃d N : ℕ⦄, d < N → coeff d (coeff N F) = 0
+
 private theorem isSubdiag_one : IsSubdiag (1 : PowerSeries (PowerSeries R)) := fun _ N h ↦ by
   rw [coeff_one, ite_eq_right_iff.mpr fun h0 ↦ by omega, map_zero]
+
 private theorem isSubdiag_mul {F G : PowerSeries (PowerSeries R)}
     (hF : IsSubdiag F) (hG : IsSubdiag G) : IsSubdiag (F * G) := fun d N h ↦ by
   rw [coeff_mul, map_sum]; refine Finset.sum_eq_zero fun p hp ↦ ?_
@@ -116,6 +130,7 @@ private theorem isSubdiag_mul {F G : PowerSeries (PowerSeries R)}
   by_cases h1 : q.1 < p.1
   · rw [hF h1, zero_mul]
   · rw [hG (by omega), mul_zero]
+
 private theorem isSubdiag_prod {ι : Type*} (s : Finset ι) (f : ι → PowerSeries (PowerSeries R))
     (hf : ∀ i ∈ s, IsSubdiag (f i)) : IsSubdiag (∏ i ∈ s, f i) := by
   classical
@@ -135,22 +150,27 @@ with the full sum whenever `constantCoeff y = 0`). -/
 def negSingleHamiltonian (y : PowerSeries R) : PowerSeries (Module.End R (FockSpace R)) :=
   mk fun d ↦ ∑ n ∈ Finset.Icc 1 d,
     (algebraMap ℚ R (1 / (n : ℚ)) * coeff d (y ^ n)) • currentOp (R := R) (-(n : ℤ))
+
 theorem negSingleHamiltonian_def (y : PowerSeries R) : negSingleHamiltonian y =
     mk fun d ↦ ∑ n ∈ Finset.Icc 1 d,
       (algebraMap ℚ R (1 / (n : ℚ)) * coeff d (y ^ n)) • currentOp (R := R) (-(n : ℤ)) := by rfl
+
 @[simp] theorem coeff_negSingleHamiltonian (y : PowerSeries R) (d : ℕ) :
     coeff d (negSingleHamiltonian y) = ∑ n ∈ Finset.Icc 1 d,
       (algebraMap ℚ R (1 / (n : ℚ)) * coeff d (y ^ n)) • currentOp (R := R) (-(n : ℤ)) :=
   coeff_mk d _
+
 @[simp] theorem constantCoeff_negSingleHamiltonian (y : PowerSeries R) :
     constantCoeff (negSingleHamiltonian y) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_negSingleHamiltonian]; simp
+
 @[simp] theorem negSingleHamiltonian_zero : negSingleHamiltonian (0 : PowerSeries R) = 0 := by
   refine PowerSeries.ext fun d ↦ ?_
   rw [coeff_negSingleHamiltonian, map_zero]
   exact Finset.sum_eq_zero fun n hn ↦ by
     have hn0 : n ≠ 0 := by have := (Finset.mem_Icc.mp hn).1; omega
     simp [zero_pow hn0]
+
 /-- Negative bosonic Hamiltonians `H_-(y₁)` and `H_-(y₂)` commute in
 `PowerSeries (Module.End R (FockSpace R))`. -/
 theorem commute_negSingleHamiltonian (y₁ y₂ : PowerSeries R) :
@@ -169,14 +189,18 @@ theorem commute_negSingleHamiltonian (y₁ y₂ : PowerSeries R) :
 /-- Multi-variable negative bosonic Hamiltonian `H_-(Y) = ∑_j H_-(Y_j)` for a finite alphabet. -/
 def negAlphabetHamiltonian {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     PowerSeries (Module.End R (FockSpace R)) := ∑ j : κ, negSingleHamiltonian (Y j)
+
 theorem negAlphabetHamiltonian_def {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     negAlphabetHamiltonian Y = ∑ j : κ, negSingleHamiltonian (Y j) := by rfl
+
 @[simp] theorem coeff_negAlphabetHamiltonian {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R)
     (d : ℕ) : coeff d (negAlphabetHamiltonian Y) = ∑ j : κ, coeff d (negSingleHamiltonian (Y j)) :=
   by simp [negAlphabetHamiltonian]
+
 @[simp] theorem constantCoeff_negAlphabetHamiltonian {κ : Type*} [Fintype κ]
     (Y : κ → PowerSeries R) : constantCoeff (negAlphabetHamiltonian Y) = 0 := by
   simp [negAlphabetHamiltonian]
+
 /-- Multi-variable negative bosonic Hamiltonians `H_-(Y₁)` and `H_-(Y₂)` commute. -/
 theorem commute_negAlphabetHamiltonian {κ₁ κ₂ : Type*} [Fintype κ₁] [Fintype κ₂]
     (Y₁ : κ₁ → PowerSeries R) (Y₂ : κ₂ → PowerSeries R) :
@@ -187,18 +211,23 @@ theorem commute_negAlphabetHamiltonian {κ₁ κ₂ : Type*} [Fintype κ₁] [Fi
 /-- Single-variable negative bosonic vertex operator `e^{H_-(y)}` as a formal power series. -/
 def expNegSingle (y : PowerSeries R) : PowerSeries (Module.End R (FockSpace R)) :=
   expSeries (negSingleHamiltonian y)
+
 theorem expNegSingle_def (y : PowerSeries R) :
     expNegSingle y = expSeries (negSingleHamiltonian y) := by rfl
+
 /-- Invertible single-variable negative bosonic vertex operator in
 `(PowerSeries (Module.End R (FockSpace R)))ˣ`. -/
 def expNegSingleUnit (y : PowerSeries R) : (PowerSeries (Module.End R (FockSpace R)))ˣ :=
   expSeriesUnit (negSingleHamiltonian y) (constantCoeff_negSingleHamiltonian y)
+
 theorem expNegSingleUnit_def (y : PowerSeries R) : expNegSingleUnit y =
     expSeriesUnit (negSingleHamiltonian y) (constantCoeff_negSingleHamiltonian y) := by rfl
+
 @[simp] theorem val_expNegSingleUnit (y : PowerSeries R) :
     ((expNegSingleUnit y : (PowerSeries (Module.End R (FockSpace R)))ˣ) :
       PowerSeries (Module.End R (FockSpace R))) = expNegSingle y := by
   rw [expNegSingleUnit_def, val_expSeriesUnit, expNegSingle_def]
+
 /-- Underlying power series of `(expNegSingleUnit y)⁻¹`, namely `e^{-H_-(y)}`. -/
 theorem val_inv_expNegSingleUnit (y : PowerSeries R) :
     (((expNegSingleUnit y)⁻¹ : (PowerSeries (Module.End R (FockSpace R)))ˣ) :
@@ -208,20 +237,25 @@ theorem val_inv_expNegSingleUnit (y : PowerSeries R) :
 /-- Multi-variable negative bosonic vertex operator `e^{H_-(Y)}` as a formal power series. -/
 def expNegAlphabet {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     PowerSeries (Module.End R (FockSpace R)) := expSeries (negAlphabetHamiltonian Y)
+
 theorem expNegAlphabet_def {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     expNegAlphabet Y = expSeries (negAlphabetHamiltonian Y) := by rfl
+
 /-- Invertible multi-variable negative bosonic vertex operator in
 `(PowerSeries (Module.End R (FockSpace R)))ˣ`. -/
 def expNegAlphabetUnit {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     (PowerSeries (Module.End R (FockSpace R)))ˣ :=
   expSeriesUnit (negAlphabetHamiltonian Y) (constantCoeff_negAlphabetHamiltonian Y)
+
 theorem expNegAlphabetUnit_def {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     expNegAlphabetUnit Y =
       expSeriesUnit (negAlphabetHamiltonian Y) (constantCoeff_negAlphabetHamiltonian Y) := by rfl
+
 @[simp] theorem val_expNegAlphabetUnit {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     ((expNegAlphabetUnit Y : (PowerSeries (Module.End R (FockSpace R)))ˣ) :
       PowerSeries (Module.End R (FockSpace R))) = expNegAlphabet Y := by
   rw [expNegAlphabetUnit_def, val_expSeriesUnit, expNegAlphabet_def]
+
 /-- Underlying power series of `(expNegAlphabetUnit Y)⁻¹`, namely `e^{-H_-(Y)}`. -/
 theorem val_inv_expNegAlphabetUnit {κ : Type*} [Fintype κ] (Y : κ → PowerSeries R) :
     (((expNegAlphabetUnit Y)⁻¹ : (PowerSeries (Module.End R (FockSpace R)))ˣ) :

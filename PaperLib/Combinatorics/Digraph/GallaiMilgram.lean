@@ -48,19 +48,26 @@ def DirPath.vertexList {D : DirectedMultigraph V E} (p : D.DirPath) : List V :=
 
 theorem DirPath.vertexList_def {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList = TauCeti.ArrowWalk.vertices p.walk := by rfl
+
 @[simp] theorem DirPath.nodup_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList.Nodup := (TauCeti.ArrowWalk.isPath_def p.walk).mp p.isPath
+
 @[simp] theorem DirPath.head?_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList.head? = some p.startPt :=
   @Quiver.Path.vertices_head? V ⟨D.Arrow⟩ p.startPt p.endPt p.walk
+
 @[simp] theorem DirPath.getLast?_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList.getLast? = some p.endPt := TauCeti.ArrowWalk.vertices_getLast? p.walk
+
 theorem DirPath.vertexList_ne_nil {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList ≠ [] := fun h ↦ by simpa [h] using p.head?_vertexList
+
 theorem DirPath.startPt_mem_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.startPt ∈ p.vertexList := @Quiver.Path.start_mem_vertices V ⟨D.Arrow⟩ p.startPt p.endPt p.walk
+
 theorem DirPath.endPt_mem_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.endPt ∈ p.vertexList := @Quiver.Path.end_mem_vertices V ⟨D.Arrow⟩ p.startPt p.endPt p.walk
+
 theorem DirPath.isChain_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList.IsChain (fun u v ↦ Nonempty (D.Arrow u v)) :=
   TauCeti.ArrowWalk.isChain_vertices p.walk
@@ -71,10 +78,13 @@ def DirPath.vertices [DecidableEq V] {D : DirectedMultigraph V E} (p : D.DirPath
 
 theorem DirPath.vertices_def [DecidableEq V] {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertices = p.vertexList.toFinset := by rfl
+
 @[simp] theorem DirPath.mem_vertices [DecidableEq V] {D : DirectedMultigraph V E}
     {p : D.DirPath} {v : V} : v ∈ p.vertices ↔ v ∈ p.vertexList := by simp [vertices_def]
+
 theorem DirPath.startPt_mem_vertices [DecidableEq V] {D : DirectedMultigraph V E}
     (p : D.DirPath) : p.startPt ∈ p.vertices := p.mem_vertices.mpr p.startPt_mem_vertexList
+
 theorem DirPath.endPt_mem_vertices [DecidableEq V] {D : DirectedMultigraph V E}
     (p : D.DirPath) : p.endPt ∈ p.vertices := p.mem_vertices.mpr p.endPt_mem_vertexList
 
@@ -83,9 +93,11 @@ def DirPath.length {D : DirectedMultigraph V E} (p : D.DirPath) : ℕ := p.walk.
 
 theorem DirPath.length_def {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.length = p.walk.length := by rfl
+
 theorem DirPath.length_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertexList.length = p.length + 1 :=
   @Quiver.Path.vertices_length V ⟨D.Arrow⟩ p.startPt p.endPt p.walk
+
 theorem DirPath.card_vertices [DecidableEq V] {D : DirectedMultigraph V E} (p : D.DirPath) :
     p.vertices.card = p.length + 1 := by
   rw [vertices_def, List.toFinset_card_of_nodup p.nodup_vertexList, p.length_vertexList]
@@ -97,15 +109,20 @@ def DirPath.singleton (D : DirectedMultigraph V E) (v : V) : D.DirPath where
 
 theorem DirPath.singleton_def (D : DirectedMultigraph V E) (v : V) : DirPath.singleton D v =
     ⟨v, v, TauCeti.ArrowWalk.nil v, TauCeti.ArrowWalk.isPath_nil v⟩ := by rfl
+
 @[simp] theorem DirPath.singleton_startPt (D : DirectedMultigraph V E) (v : V) :
     (DirPath.singleton D v).startPt = v := by rfl
+
 @[simp] theorem DirPath.singleton_endPt (D : DirectedMultigraph V E) (v : V) :
     (DirPath.singleton D v).endPt = v := by rfl
+
 @[simp] theorem DirPath.singleton_vertexList (D : DirectedMultigraph V E) (v : V) :
     (DirPath.singleton D v).vertexList = [v] := by
   rw [vertexList_def, singleton_def]; exact TauCeti.ArrowWalk.vertices_nil v
+
 @[simp] theorem DirPath.singleton_vertices [DecidableEq V] (D : DirectedMultigraph V E) (v : V) :
     (DirPath.singleton D v).vertices = {v} := by simp [vertices_def]
+
 @[simp] theorem DirPath.singleton_length (D : DirectedMultigraph V E) (v : V) :
     (DirPath.singleton D v).length = 0 := by rfl
 
@@ -137,19 +154,24 @@ theorem DirPath.snoc_def {D : DirectedMultigraph V E} (p : D.DirPath) {v : V} (e
       (p.snoc e hs ht hv).vertexList = p.vertexList ++ [v] :=
   ⟨rfl, rfl, by
     simp [vertexList_def, snoc, List.concat_eq_append]⟩
+
 @[simp] theorem DirPath.snoc_startPt {D : DirectedMultigraph V E} (p : D.DirPath) {v : V} (e : E)
     (hs : D.src e = p.endPt) (ht : D.tgt e = v) (hv : v ∉ p.vertexList) :
     (p.snoc e hs ht hv).startPt = p.startPt := by rfl
+
 @[simp] theorem DirPath.snoc_endPt {D : DirectedMultigraph V E} (p : D.DirPath) {v : V} (e : E)
     (hs : D.src e = p.endPt) (ht : D.tgt e = v) (hv : v ∉ p.vertexList) :
     (p.snoc e hs ht hv).endPt = v := by rfl
+
 @[simp] theorem DirPath.snoc_vertexList {D : DirectedMultigraph V E} (p : D.DirPath) {v : V}
     (e : E) (hs : D.src e = p.endPt) (ht : D.tgt e = v) (hv : v ∉ p.vertexList) :
     (p.snoc e hs ht hv).vertexList = p.vertexList ++ [v] := (p.snoc_def e hs ht hv).2.2
+
 @[simp] theorem DirPath.snoc_vertices [DecidableEq V] {D : DirectedMultigraph V E}
     (p : D.DirPath) {v : V} (e : E) (hs : D.src e = p.endPt) (ht : D.tgt e = v)
     (hv : v ∉ p.vertexList) : (p.snoc e hs ht hv).vertices = insert v p.vertices := by
   ext x; simp [Finset.mem_insert, or_comm]
+
 @[simp] theorem DirPath.snoc_length {D : DirectedMultigraph V E} (p : D.DirPath) {v : V} (e : E)
     (hs : D.src e = p.endPt) (ht : D.tgt e = v) (hv : v ∉ p.vertexList) :
     (p.snoc e hs ht hv).length = p.length + 1 := by rfl
@@ -166,20 +188,24 @@ theorem DirPath.dropLast_def {D : DirectedMultigraph V E} {s b t : V}
     (hp : 0 < (⟨s, t, TauCeti.ArrowWalk.cons q a, hw⟩ : D.DirPath).length) :
     (⟨s, t, TauCeti.ArrowWalk.cons q a, hw⟩ : D.DirPath).dropLast hp =
       ⟨s, b, q, TauCeti.ArrowWalk.IsPath.of_cons hw⟩ := by rfl
+
 @[simp] theorem DirPath.dropLast_startPt {D : DirectedMultigraph V E} (p : D.DirPath)
     (hp : 0 < p.length) : (p.dropLast hp).startPt = p.startPt := by
   rcases p with ⟨_, _, w, _⟩; let : Quiver V := ⟨D.Arrow⟩
   cases w <;> first | exact absurd hp (Nat.lt_irrefl 0) | rfl
+
 @[simp] theorem DirPath.dropLast_length {D : DirectedMultigraph V E} (p : D.DirPath)
     (hp : 0 < p.length) : (p.dropLast hp).length = p.length - 1 := by
   rcases p with ⟨_, _, w, _⟩; let : Quiver V := ⟨D.Arrow⟩
   cases w <;> first | exact absurd hp (Nat.lt_irrefl 0) | rfl
+
 theorem DirPath.endPt_notMem_dropLast_vertexList {D : DirectedMultigraph V E} (p : D.DirPath)
     (hp : 0 < p.length) : p.endPt ∉ (p.dropLast hp).vertexList := by
   rcases p with ⟨_, _, w, hw⟩; let : Quiver V := ⟨D.Arrow⟩
   cases w with
   | nil => exact absurd hp (Nat.lt_irrefl 0)
   | cons _ _ => exact TauCeti.ArrowWalk.IsPath.target_notMem_vertices_of_cons hw
+
 @[simp] theorem DirPath.mem_dropLast_vertexList {D : DirectedMultigraph V E} {p : D.DirPath}
     {hp : 0 < p.length} {v : V} :
     v ∈ (p.dropLast hp).vertexList ↔ v ∈ p.vertexList ∧ v ≠ p.endPt := by
@@ -192,6 +218,7 @@ theorem DirPath.endPt_notMem_dropLast_vertexList {D : DirectedMultigraph V E} (p
       v ∈ TauCeti.ArrowWalk.vertices (TauCeti.ArrowWalk.cons q a) ∧ v ≠ t
     rw [TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append, List.mem_append, List.mem_singleton]
     exact ⟨fun hv ↦ ⟨.inl hv, fun h ↦ hnot (h ▸ hv)⟩, fun ⟨hv, hne⟩ ↦ hv.resolve_right hne⟩
+
 theorem DirPath.exists_edge_dropLast_endPt {D : DirectedMultigraph V E} (p : D.DirPath)
     (hp : 0 < p.length) :
     ∃ e : E, D.src e = (p.dropLast hp).endPt ∧ D.tgt e = p.endPt := by
@@ -213,13 +240,17 @@ def IsIndepSet (D : DirectedMultigraph V E) (S : Set V) : Prop :=
 theorem isIndepSet_def (D : DirectedMultigraph V E) (S : Set V) :
     D.IsIndepSet S =
       (∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → ∀ e : E, ¬ (D.src e = u ∧ D.tgt e = v)) := by rfl
+
 theorem isIndepSet_iff {D : DirectedMultigraph V E} {S : Set V} :
     D.IsIndepSet S ↔
       ∀ ⦃u : V⦄, u ∈ S → ∀ ⦃v : V⦄, v ∈ S → ∀ e : E, ¬ (D.src e = u ∧ D.tgt e = v) := Iff.rfl
+
 @[simp] theorem isIndepSet_empty (D : DirectedMultigraph V E) : D.IsIndepSet ∅ :=
   fun _ hu ↦ False.elim hu
+
 theorem IsIndepSet.mono {D : DirectedMultigraph V E} {S₁ S₂ : Set V} (hsub : S₁ ⊆ S₂)
     (h : D.IsIndepSet S₂) : D.IsIndepSet S₁ := fun _ hu _ hv e ↦ h (hsub hu) (hsub hv) e
+
 theorem isIndepSet_induce_iff {D : DirectedMultigraph V E} {X : Set V} {S : Set X} :
     (D.induce X).IsIndepSet S ↔ D.IsIndepSet (Subtype.val '' S) := by
   refine ⟨?_, ?_⟩
@@ -227,6 +258,7 @@ theorem isIndepSet_induce_iff {D : DirectedMultigraph V E} {X : Set V} {S : Set 
     exact h hu hv ⟨e, hs ▸ u.2, ht ▸ v.2⟩ ⟨Subtype.ext hs, Subtype.ext ht⟩
   · rintro h _ hu _ hv ⟨e, _, _⟩ ⟨hs, ht⟩
     exact h ⟨_, hu, rfl⟩ ⟨_, hv, rfl⟩ e ⟨congrArg Subtype.val hs, congrArg Subtype.val ht⟩
+
 @[simp] theorem isIndepSet_ofDigraph_iff (D : Digraph V) (S : Set V) :
     (ofDigraph D).IsIndepSet S ↔ D.IsIndepSet S :=
   ⟨fun h u hu v hv hadj ↦ h hu hv ⟨(u, v), hadj⟩ ⟨rfl, rfl⟩,
@@ -239,6 +271,7 @@ def IsPathCover (D : DirectedMultigraph V E) (P : Finset D.DirPath) : Prop :=
 
 theorem isPathCover_def (D : DirectedMultigraph V E) (P : Finset D.DirPath) :
     D.IsPathCover P = (∀ v : V, ∃! p ∈ P, v ∈ p.vertexList) := by rfl
+
 theorem isPathCover_iff {D : DirectedMultigraph V E} {P : Finset D.DirPath} :
     D.IsPathCover P ↔ (∀ v : V, ∃ p ∈ P, v ∈ p.vertexList) ∧
       ∀ p ∈ P, ∀ q ∈ P, p ≠ q → ∀ v : V, v ∈ p.vertexList → v ∉ q.vertexList :=
@@ -246,19 +279,23 @@ theorem isPathCover_iff {D : DirectedMultigraph V E} {P : Finset D.DirPath} :
       hpq ((hP _).unique ⟨hp, hvp⟩ ⟨hq, hvq⟩)⟩,
    fun ⟨hcov, hdisj⟩ v ↦ let ⟨p, hp, hvp⟩ := hcov v; ⟨p, ⟨hp, hvp⟩, fun q ⟨hq, hvq⟩ ↦
       by_contra fun hne ↦ hdisj q hq p hp hne v hvq hvp⟩⟩
+
 theorem isPathCover_iff_disjoint [DecidableEq V] {D : DirectedMultigraph V E}
     {P : Finset D.DirPath} :
     D.IsPathCover P ↔ (∀ v : V, ∃ p ∈ P, v ∈ p.vertices) ∧
       ∀ p ∈ P, ∀ q ∈ P, p ≠ q → Disjoint p.vertices q.vertices := by
   rw [isPathCover_iff]; simp only [DirPath.mem_vertices, Finset.disjoint_left]
+
 theorem IsPathCover.disjoint_vertexList {D : DirectedMultigraph V E} {P : Finset D.DirPath}
     (hP : D.IsPathCover P) {p q : D.DirPath} (hp : p ∈ P) (hq : q ∈ P) (hpq : p ≠ q)
     {v : V} (hvp : v ∈ p.vertexList) : v ∉ q.vertexList :=
   (isPathCover_iff.mp hP).2 p hp q hq hpq v hvp
+
 theorem IsPathCover.endPt_injOn {D : DirectedMultigraph V E} {P : Finset D.DirPath}
     (hP : D.IsPathCover P) : Set.InjOn DirPath.endPt (P : Set D.DirPath) := fun p hp q hq hend ↦
   by_contra fun hne ↦
     hP.disjoint_vertexList hp hq hne p.endPt_mem_vertexList (hend ▸ q.endPt_mem_vertexList)
+
 theorem isPathCover_image_singleton [Fintype V] (D : DirectedMultigraph V E) :
     D.IsPathCover (by classical exact Finset.univ.image (DirPath.singleton D)) := by
   classical
@@ -272,9 +309,11 @@ def pathCoverEnds [DecidableEq V] {D : DirectedMultigraph V E} (P : Finset D.Dir
 
 theorem pathCoverEnds_def [DecidableEq V] {D : DirectedMultigraph V E} (P : Finset D.DirPath) :
     pathCoverEnds P = P.image DirPath.endPt := by rfl
+
 @[simp] theorem mem_pathCoverEnds [DecidableEq V] {D : DirectedMultigraph V E}
     {P : Finset D.DirPath} {v : V} : v ∈ pathCoverEnds P ↔ ∃ p ∈ P, p.endPt = v := by
   simp [pathCoverEnds_def]
+
 theorem IsPathCover.card_pathCoverEnds [DecidableEq V] {D : DirectedMultigraph V E}
     {P : Finset D.DirPath} (hP : D.IsPathCover P) : (pathCoverEnds P).card = P.card :=
   Finset.card_image_of_injOn hP.endPt_injOn
@@ -288,10 +327,12 @@ theorem isEndMinimalPathCover_def [DecidableEq V] (D : DirectedMultigraph V E)
     (P : Finset D.DirPath) :
     D.IsEndMinimalPathCover P = (D.IsPathCover P ∧
       ∀ Q : Finset D.DirPath, D.IsPathCover Q → ¬ (pathCoverEnds Q ⊂ pathCoverEnds P)) := by rfl
+
 theorem isEndMinimalPathCover_iff [DecidableEq V] {D : DirectedMultigraph V E}
     {P : Finset D.DirPath} :
     D.IsEndMinimalPathCover P ↔ D.IsPathCover P ∧
       ∀ Q : Finset D.DirPath, D.IsPathCover Q → ¬ (pathCoverEnds Q ⊂ pathCoverEnds P) := Iff.rfl
+
 theorem IsPathCover.isEndMinimal_of_card_le [DecidableEq V] {D : DirectedMultigraph V E}
     {P : Finset D.DirPath} (hP : D.IsPathCover P)
     (hmin : ∀ Q : Finset D.DirPath, D.IsPathCover Q → P.card ≤ Q.card) :
@@ -307,9 +348,11 @@ def IsCrossCut {D : DirectedMultigraph V E} (P : Finset D.DirPath) (S : Finset V
 theorem isCrossCut_def {D : DirectedMultigraph V E} (P : Finset D.DirPath) (S : Finset V) :
     IsCrossCut P S =
       ((∀ p ∈ P, ∃! v ∈ S, v ∈ p.vertexList) ∧ ∀ v ∈ S, ∃ p ∈ P, v ∈ p.vertexList) := by rfl
+
 theorem isCrossCut_iff {D : DirectedMultigraph V E} {P : Finset D.DirPath} {S : Finset V} :
     IsCrossCut P S ↔
       (∀ p ∈ P, ∃! v ∈ S, v ∈ p.vertexList) ∧ ∀ v ∈ S, ∃ p ∈ P, v ∈ p.vertexList := Iff.rfl
+
 theorem IsPathCover.card_eq_of_isCrossCut {D : DirectedMultigraph V E} {P : Finset D.DirPath}
     (hP : D.IsPathCover P) {S : Finset V} (hS : IsCrossCut P S) : S.card = P.card := by
   classical
@@ -319,6 +362,7 @@ theorem IsPathCover.card_eq_of_isCrossCut {D : DirectedMultigraph V E} {P : Fins
     exact (hS.1 _ hpu.1).unique ⟨hu, hpu.2⟩ ⟨hv, heq ▸ hpv.2⟩
   · obtain ⟨v, ⟨hvS, hvp⟩, -⟩ := hS.1 p hp
     exact ⟨v, hvS, (hP v).unique (Classical.choose_spec (hS.2 v hvS)) ⟨hp, hvp⟩⟩
+
 theorem IsPathCover.isCrossCut_pathCoverEnds [DecidableEq V] {D : DirectedMultigraph V E}
     {P : Finset D.DirPath} (hP : D.IsPathCover P) : IsCrossCut P (pathCoverEnds P) :=
   ⟨fun p hp ↦ ⟨p.endPt, ⟨mem_pathCoverEnds.mpr ⟨p, hp, rfl⟩, p.endPt_mem_vertexList⟩,
@@ -738,6 +782,7 @@ def IsPathCover (D : Digraph V) (P : Finset (List V)) : Prop :=
 theorem isPathCover_def (D : Digraph V) (P : Finset (List V)) :
     D.IsPathCover P =
       ((∀ L ∈ P, L ≠ [] ∧ L.Nodup ∧ L.IsChain D.Adj) ∧ ∀ v : V, ∃! L ∈ P, v ∈ L) := by rfl
+
 theorem isPathCover_iff {D : Digraph V} {P : Finset (List V)} :
     D.IsPathCover P ↔
       (∀ L ∈ P, L ≠ [] ∧ L.Nodup ∧ L.IsChain D.Adj) ∧ ∀ v : V, ∃! L ∈ P, v ∈ L := Iff.rfl
@@ -749,6 +794,7 @@ def IsCrossCut (P : Finset (List V)) (S : Finset V) : Prop :=
 
 theorem isCrossCut_def (P : Finset (List V)) (S : Finset V) :
     IsCrossCut P S = ((∀ L ∈ P, ∃! v ∈ S, v ∈ L) ∧ ∀ v ∈ S, ∃ L ∈ P, v ∈ L) := by rfl
+
 theorem isCrossCut_iff {P : Finset (List V)} {S : Finset V} :
     IsCrossCut P S ↔ (∀ L ∈ P, ∃! v ∈ S, v ∈ L) ∧ ∀ v ∈ S, ∃ L ∈ P, v ∈ L := Iff.rfl
 

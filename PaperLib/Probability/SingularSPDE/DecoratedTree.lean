@@ -237,9 +237,11 @@ private lemma node_cons (d : D) (p : E × DecoratedTree D E)
     (B : Multiset (E × DecoratedTree D E)) : node d (p ::ₘ B) = consBranch p (node d B) := by
   have : LeftCommutative (consBranch (D := D) (E := E)) := ⟨consBranch_left_comm⟩
   exact Multiset.foldr_cons _ _ _ _
+
 private lemma rootDec_consBranch (p : E × DecoratedTree D E) (acc : DecoratedTree D E) :
     (consBranch p acc).rootDec = acc.rootDec := by
   rcases p with ⟨_, τ⟩; refine Quotient.inductionOn₂ τ acc fun _ a ↦ ?_; cases a; rfl
+
 private lemma branches_consBranch (p : E × DecoratedTree D E) (acc : DecoratedTree D E) :
     (consBranch p acc).branches = p ::ₘ acc.branches := by
   rcases p with ⟨_, τ⟩; refine Quotient.inductionOn₂ τ acc fun _ a ↦ ?_; cases a; rfl
@@ -248,6 +250,7 @@ private lemma branches_consBranch (p : E × DecoratedTree D E) (acc : DecoratedT
     (node d B).rootDec = d := by
   induction B using Multiset.induction_on with
   | empty => rfl | cons p B ih => rw [node_cons, rootDec_consBranch, ih]
+
 @[simp] theorem branches_node (d : D) (B : Multiset (E × DecoratedTree D E)) :
     (node d B).branches = B := by
   induction B using Multiset.induction_on with
@@ -353,6 +356,7 @@ def decoratedTreeEquiv (D : Type u) (E : Type v) :
 @[simp] theorem decoratedTreeEquiv_apply {D : Type u} {E : Type v}
     (x : D × Multiset (E × DecoratedTree D E)) :
     decoratedTreeEquiv D E x = DecoratedTree.node x.1 x.2 := by rfl
+
 @[simp] theorem decoratedTreeEquiv_symm_apply {D : Type u} {E : Type v} (τ : DecoratedTree D E) :
     (decoratedTreeEquiv D E).symm τ = (τ.rootDec, τ.branches) := by rfl
 
@@ -382,19 +386,27 @@ namespace DecoratedTree
 section MonoidAPI
 variable {D : Type u} {E : Type v} [AddCommMonoid D]
 theorem one_def : (1 : DecoratedTree D E) = node 0 0 := by rfl
+
 @[simp] theorem rootDec_one : (1 : DecoratedTree D E).rootDec = 0 := rootDec_node 0 0
+
 @[simp] theorem branches_one : (1 : DecoratedTree D E).branches = 0 := branches_node 0 0
+
 theorem mul_def (τ₁ τ₂ : DecoratedTree D E) :
     τ₁ * τ₂ = node (τ₁.rootDec + τ₂.rootDec) (τ₁.branches + τ₂.branches) := by rfl
+
 @[simp] theorem rootDec_mul (τ₁ τ₂ : DecoratedTree D E) :
     (τ₁ * τ₂).rootDec = τ₁.rootDec + τ₂.rootDec := rootDec_node _ _
+
 @[simp] theorem branches_mul (τ₁ τ₂ : DecoratedTree D E) :
     (τ₁ * τ₂).branches = τ₁.branches + τ₂.branches := branches_node _ _
+
 @[simp] theorem node_mul_node (d₁ d₂ : D) (B₁ B₂ : Multiset (E × DecoratedTree D E)) :
     node d₁ B₁ * node d₂ B₂ = node (d₁ + d₂) (B₁ + B₂) := by apply ext <;> simp
+
 @[simp] theorem rootDec_multiset_prod (s : Multiset (DecoratedTree D E)) :
     s.prod.rootDec = (s.map rootDec).sum := by
   induction s using Multiset.induction_on with | empty => simp | cons _ _ ih => simp [ih]
+
 @[simp] theorem branches_multiset_prod (s : Multiset (DecoratedTree D E)) :
     s.prod.branches = (s.map branches).sum := by
   induction s using Multiset.induction_on with | empty => simp | cons _ _ ih => simp [ih]
@@ -406,13 +418,18 @@ variable {D : Type u} {E : Type v}
 
 /-- Single-vertex tree $X^d$ with root decoration `d` and no outgoing branches. -/
 def pureRoot (d : D) : DecoratedTree D E := DecoratedTree.node d 0
+
 theorem pureRoot_def (d : D) : (pureRoot d : DecoratedTree D E) = DecoratedTree.node d 0 := by rfl
+
 @[simp] theorem rootDec_pureRoot (d : D) : (pureRoot d : DecoratedTree D E).rootDec = d :=
   DecoratedTree.rootDec_node d 0
+
 @[simp] theorem branches_pureRoot (d : D) : (pureRoot d : DecoratedTree D E).branches = 0 :=
   DecoratedTree.branches_node d 0
+
 @[simp] theorem vertexCount_pureRoot (d : D) : (pureRoot d : DecoratedTree D E).vertexCount = 1 :=
   by simp [pureRoot_def]
+
 @[simp] theorem pureRoot_zero [AddCommMonoid D] : (pureRoot (0 : D) : DecoratedTree D E) = 1 := by
   rfl
 
@@ -425,14 +442,19 @@ theorem pureRoot_add [AddCommMonoid D] (d₁ d₂ : D) :
 edge decorated by `a : E`. -/
 def plant [Zero D] (a : E) (τ : DecoratedTree D E) : DecoratedTree D E :=
   DecoratedTree.node 0 {(a, τ)}
+
 theorem plant_def [Zero D] (a : E) (τ : DecoratedTree D E) :
     plant a τ = DecoratedTree.node 0 {(a, τ)} := by rfl
+
 @[simp] theorem rootDec_plant [Zero D] (a : E) (τ : DecoratedTree D E) :
     (plant a τ).rootDec = 0 := DecoratedTree.rootDec_node 0 {(a, τ)}
+
 @[simp] theorem branches_plant [Zero D] (a : E) (τ : DecoratedTree D E) :
     (plant a τ).branches = {(a, τ)} := DecoratedTree.branches_node 0 {(a, τ)}
+
 @[simp] theorem vertexCount_plant [Zero D] (a : E) (τ : DecoratedTree D E) :
     (plant a τ).vertexCount = 1 + τ.vertexCount := by simp [plant_def]
+
 @[simp] theorem plant_inj [Zero D] {a₁ a₂ : E} {τ₁ τ₂ : DecoratedTree D E} :
     plant a₁ τ₁ = plant a₂ τ₂ ↔ a₁ = a₂ ∧ τ₁ = τ₂ := by
   refine ⟨fun h ↦ ?_, fun ⟨ha, hτ⟩ ↦ ha ▸ hτ ▸ rfl⟩
@@ -448,6 +470,7 @@ theorem plant_injective [Zero D] (a : E) :
 /-- A decorated tree is planted if it equals $\mathcal{I}_a(\sigma)$ for some `a` and `σ`. -/
 def IsPlanted [Zero D] (τ : DecoratedTree D E) : Prop :=
   ∃ (a : E) (σ : DecoratedTree D E), τ = plant a σ
+
 theorem isPlanted_def [Zero D] (τ : DecoratedTree D E) :
     IsPlanted τ ↔ ∃ (a : E) (σ : DecoratedTree D E), τ = plant a σ := by rfl
 
@@ -457,8 +480,10 @@ theorem isPlanted_iff [Zero D] (τ : DecoratedTree D E) :
   refine ⟨fun ⟨a, σ, h⟩ ↦ by subst h; simp, fun ⟨hd, hc⟩ ↦ ?_⟩
   rcases Multiset.card_eq_one.mp hc with ⟨⟨a, σ⟩, hb⟩
   exact ⟨a, σ, DecoratedTree.ext (by simp [hd]) (by simp [hb])⟩
+
 @[simp] theorem isPlanted_plant [Zero D] (a : E) (τ : DecoratedTree D E) :
     IsPlanted (plant a τ) := ⟨a, τ, rfl⟩
+
 @[simp] theorem not_isPlanted_one [AddCommMonoid D] : ¬ IsPlanted (1 : DecoratedTree D E) := by
   rw [isPlanted_iff]; simp
 
@@ -516,13 +541,17 @@ private lemma treeDeg_consBranch (wD : D → M) (wE : E → M) (p : E × Decorat
   | cons p B ih =>
     rw [DecoratedTree.node_cons, treeDeg_consBranch, ih, Multiset.map_cons, Multiset.sum_cons]
     abel
+
 @[simp] theorem treeDeg_pureRoot (wD : D → M) (wE : E → M) (d : D) :
     treeDeg wD wE (pureRoot d : DecoratedTree D E) = wD d := by simp [pureRoot_def]
+
 @[simp] theorem treeDeg_one [AddCommMonoid D] (wD : D →+ M) (wE : E → M) :
     treeDeg wD wE (1 : DecoratedTree D E) = 0 := by simp [DecoratedTree.one_def]
+
 @[simp] theorem treeDeg_plant [AddCommMonoid D] (wD : D →+ M) (wE : E → M)
     (a : E) (τ : DecoratedTree D E) :
     treeDeg wD wE (plant a τ) = wE a + treeDeg wD wE τ := by simp [plant_def]
+
 @[simp] theorem treeDeg_mul [AddCommMonoid D] (wD : D →+ M) (wE : E → M)
     (τ₁ τ₂ : DecoratedTree D E) :
     treeDeg wD wE (τ₁ * τ₂) = treeDeg wD wE τ₁ + treeDeg wD wE τ₂ := by
@@ -569,12 +598,16 @@ theorem symmFactor_pos {rootSymm : D → ℕ} (hpos : ∀ d, 0 < rootSymm d)
 
 @[simp] theorem symmFactor_pureRoot (rootSymm : D → ℕ) (d : D) :
     symmFactor rootSymm (pureRoot d : DecoratedTree D E) = rootSymm d := by simp [pureRoot_def]
+
 theorem symmFactor_one_eq [AddCommMonoid D] (rootSymm : D → ℕ) :
     symmFactor rootSymm (1 : DecoratedTree D E) = rootSymm 0 := by simp [DecoratedTree.one_def]
+
 @[simp] theorem symmFactor_one [AddCommMonoid D] {rootSymm : D → ℕ} (h0 : rootSymm 0 = 1) :
     symmFactor rootSymm (1 : DecoratedTree D E) = 1 := by simp [symmFactor_one_eq, h0]
+
 theorem symmFactor_plant_eq [Zero D] (rootSymm : D → ℕ) (a : E) (τ : DecoratedTree D E) :
     symmFactor rootSymm (plant a τ) = rootSymm 0 * symmFactor rootSymm τ := by simp [plant_def]
+
 @[simp] theorem symmFactor_plant [Zero D] {rootSymm : D → ℕ} (h0 : rootSymm 0 = 1)
     (a : E) (τ : DecoratedTree D E) :
     symmFactor rootSymm (plant a τ) = symmFactor rootSymm τ := by simp [symmFactor_plant_eq, h0]
@@ -625,17 +658,23 @@ variable (R : Type w) (D : Type u) (E : Type v) [CommSemiring R] [AddCommMonoid 
 /-- Canonical basis element $\mathbf{1}_\tau$ of `τ` in `MonoidAlgebra R (DecoratedTree D E)`. -/
 noncomputable def treeBasis (τ : DecoratedTree D E) : MonoidAlgebra R (DecoratedTree D E) :=
   MonoidAlgebra.of R (DecoratedTree D E) τ
+
 theorem treeBasis_def (τ : DecoratedTree D E) :
     treeBasis R D E τ = MonoidAlgebra.of R (DecoratedTree D E) τ := by rfl
+
 theorem treeBasis_eq_single (τ : DecoratedTree D E) :
     treeBasis R D E τ = MonoidAlgebra.single τ 1 := by simp [treeBasis_def]
+
 theorem coeff_treeBasis (τ : DecoratedTree D E) :
     (treeBasis R D E τ).coeff = Finsupp.single τ 1 := by simp [treeBasis_eq_single]
+
 @[simp] theorem treeBasis_one : treeBasis R D E 1 = 1 :=
   map_one (MonoidAlgebra.of R (DecoratedTree D E))
+
 @[simp] theorem treeBasis_mul (τ₁ τ₂ : DecoratedTree D E) :
     treeBasis R D E (τ₁ * τ₂) = treeBasis R D E τ₁ * treeBasis R D E τ₂ :=
   map_mul (MonoidAlgebra.of R (DecoratedTree D E)) τ₁ τ₂
+
 theorem smul_treeBasis (r : R) (τ : DecoratedTree D E) :
     r • treeBasis R D E τ = MonoidAlgebra.single τ r := by simp [treeBasis_def]
 
@@ -667,11 +706,14 @@ variable (fRoot : D → A) (hf0 : fRoot 0 = 1)
 theorem evalTreeMul_apply (τ : DecoratedTree D E) :
     evalTreeMul fRoot hf0 hfadd fBranch τ =
       fRoot τ.rootDec * (τ.branches.map fun p ↦ fBranch p.1 p.2).prod := by rfl
+
 @[simp] theorem evalTreeMul_node (d : D) (B : Multiset (E × DecoratedTree D E)) :
     evalTreeMul fRoot hf0 hfadd fBranch (DecoratedTree.node d B) =
       fRoot d * (B.map fun p ↦ fBranch p.1 p.2).prod := by simp [evalTreeMul_apply]
+
 @[simp] theorem evalTreeMul_pureRoot (d : D) :
     evalTreeMul fRoot hf0 hfadd fBranch (pureRoot d) = fRoot d := by simp [evalTreeMul_apply]
+
 @[simp] theorem evalTreeMul_plant (a : E) (τ : DecoratedTree D E) :
     evalTreeMul fRoot hf0 hfadd fBranch (plant a τ) = fBranch a τ := by
   simp [evalTreeMul_apply, hf0]
@@ -706,6 +748,7 @@ variable (fRoot : D → A) (hf0 : fRoot 0 = 1)
 @[simp] theorem liftTreeAlgHom_single (τ : DecoratedTree D E) (r : R) :
     liftTreeAlgHom R fRoot hf0 hfadd fBranch (MonoidAlgebra.single τ r) =
       r • evalTreeMul fRoot hf0 hfadd fBranch τ := MonoidAlgebra.lift_single _ τ r
+
 @[simp] theorem liftTreeAlgHom_treeBasis (τ : DecoratedTree D E) :
     liftTreeAlgHom R fRoot hf0 hfadd fBranch (treeBasis R D E τ) =
       evalTreeMul fRoot hf0 hfadd fBranch τ := by simp [treeBasis_eq_single]

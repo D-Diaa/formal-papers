@@ -3,21 +3,20 @@ module
 public import PaperLib.Probability.ParabolicSPDE.PathRiemann
 
 /-!
-# Martingale and Quadratic-Variation Limit Estimates on `PathSpace d`
+# Martingale Limit Estimates on `PathSpace d`
 
-This module transfers the discrete martingale and predictable quadratic-variation identities of the
-approximating lattice branching chains (`LatticeMartingale.lean`) along any weak-limit probability
-measure `P` on `PathSpace d` (`PathSpaceLimit.lean`):
+This module transfers the discrete martingale identity of the approximating lattice branching
+chains along any weak-limit probability measure `P` on `PathSpace d`.
 
-* **Uniform `L²` martingale discrepancy bound**: `exists_approxMart_sub_bound` bounds
-  `|∫ Φ * (pathApproxMart c_f c_Δ t - pathApproxMart c_f c_Δ s) ∂P|` linearly in the uniform
-  Laplacian approximation error `ε`.
-* **Uniform quadratic-variation martingale discrepancy bound**: `exists_approxMart_sq_sub_qv_bound`
-  bounds `|∫ Φ * (((M_t)^2 - Q_t) - ((M_s)^2 - Q_s)) ∂P|` linearly in the uniform approximation
-  tolerance `ε`, with a constant independent of the mode cutoff `N` and approximating codes.
-* **Global covariance mode tail bound**: `exists_cov_mode_tail_bound` upgrades compact uniform
-  convergence of covariance modes `∑ h_m(x) h_m(y) → g(x, y)` to a global weighted bound against
-  any rational Gaussian combination `gaussianCombEval l`.
+## Main results
+
+* `integral_approxMart_sub_chainMart_sq_lim`: eventually bounds the `L²` discrepancy between
+  `pathApproxMart c_f c_Δ t` (along `chainToPath`) and the discrete martingale `chainMart` at
+  step `⌈t / δ⌉` in terms of the uniform Laplacian approximation error `ε`.
+* `exists_approxMart_sub_bound`: bounds
+  `|∫ ω, Φ.eval ω * (pathApproxMart c_f c_Δ t ω - pathApproxMart c_f c_Δ s ω) ∂P|` linearly in
+  `‖Φ.ψ‖ * ε` for any past cylinder `Φ : PastCylinder d s`, with a constant independent of `Φ`,
+  `c_Δ`, and `ε`.
 -/
 
 @[expose] public section

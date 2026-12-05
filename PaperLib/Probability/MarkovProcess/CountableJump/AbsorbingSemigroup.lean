@@ -317,9 +317,11 @@ transient semigroups (where $P_t(\mathrm{some}\,i, \mathrm{some}\,j) > 0$ for al
 avoiding the convention $\log 0 = 0$). -/
 def HasDecayParameter (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) : Prop :=
   0 ≤ lam ∧ ∀ i j : C, Tendsto (fun t ↦ Real.log (P t (some i) (some j)) / t) atTop (𝓝 (-lam))
+
 lemma hasDecayParameter_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) :
     HasDecayParameter P lam = (0 ≤ lam ∧
       ∀ i j : C, Tendsto (fun t ↦ Real.log (P t (some i) (some j)) / t) atTop (𝓝 (-lam))) := rfl
+
 lemma hasDecayParameter_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ} :
     HasDecayParameter P lam ↔ 0 ≤ lam ∧
       ∀ i j : C, Tendsto (fun t ↦ Real.log (P t (some i) (some j)) / t) atTop (𝓝 (-lam)) := Iff.rfl
@@ -328,9 +330,11 @@ lemma hasDecayParameter_iff {P : ℝ → Option C → Option C → ℝ} {lam : �
 $(0, \infty)$. -/
 def IsLambdaTransient (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) : Prop :=
   ∀ i j : C, IntegrableOn (fun t ↦ Real.exp (lam * t) * P t (some i) (some j)) (Ioi 0) volume
+
 lemma isLambdaTransient_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) :
     IsLambdaTransient P lam = ∀ i j : C,
       IntegrableOn (fun t ↦ Real.exp (lam * t) * P t (some i) (some j)) (Ioi 0) volume := rfl
+
 lemma isLambdaTransient_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ} :
     IsLambdaTransient P lam ↔ ∀ i j : C,
       IntegrableOn (fun t ↦ Real.exp (lam * t) * P t (some i) (some j)) (Ioi 0) volume := Iff.rfl
@@ -340,9 +344,11 @@ $(0, \infty)$ (equivalently, divergence of the tilted Green integral when $t \ma
 is measurable and nonnegative). -/
 def IsLambdaRecurrent (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) : Prop :=
   ∀ i j : C, ¬ IntegrableOn (fun t ↦ Real.exp (lam * t) * P t (some i) (some j)) (Ioi 0) volume
+
 lemma isLambdaRecurrent_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) :
     IsLambdaRecurrent P lam = ∀ i j : C,
       ¬ IntegrableOn (fun t ↦ Real.exp (lam * t) * P t (some i) (some j)) (Ioi 0) volume := rfl
+
 lemma isLambdaRecurrent_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ} :
     IsLambdaRecurrent P lam ↔ ∀ i j : C,
       ¬ IntegrableOn (fun t ↦ Real.exp (lam * t) * P t (some i) (some j)) (Ioi 0) volume := Iff.rfl
@@ -351,9 +357,11 @@ lemma isLambdaRecurrent_iff {P : ℝ → Option C → Option C → ℝ} {lam : �
 def IsLambdaInvariantMeasure (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) : Prop :=
   (∀ i, 0 < m i) ∧
     ∀ t ≥ 0, ∀ j : C, HasSum (fun i ↦ m i * P t (some i) (some j)) (Real.exp (-lam * t) * m j)
+
 lemma isLambdaInvariantMeasure_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) :
     IsLambdaInvariantMeasure P lam m = ((∀ i, 0 < m i) ∧ ∀ t ≥ 0, ∀ j : C,
       HasSum (fun i ↦ m i * P t (some i) (some j)) (Real.exp (-lam * t) * m j)) := rfl
+
 lemma isLambdaInvariantMeasure_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ}
     {m : C → ℝ} : IsLambdaInvariantMeasure P lam m ↔ (∀ i, 0 < m i) ∧ ∀ t ≥ 0, ∀ j : C,
       HasSum (fun i ↦ m i * P t (some i) (some j)) (Real.exp (-lam * t) * m j) := Iff.rfl
@@ -362,9 +370,11 @@ lemma isLambdaInvariantMeasure_iff {P : ℝ → Option C → Option C → ℝ} {
 def IsLambdaInvariantVector (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) : Prop :=
   (∀ i, 0 < x i) ∧
     ∀ t ≥ 0, ∀ i : C, HasSum (fun j ↦ P t (some i) (some j) * x j) (Real.exp (-lam * t) * x i)
+
 lemma isLambdaInvariantVector_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) :
     IsLambdaInvariantVector P lam x = ((∀ i, 0 < x i) ∧ ∀ t ≥ 0, ∀ i : C,
       HasSum (fun j ↦ P t (some i) (some j) * x j) (Real.exp (-lam * t) * x i)) := rfl
+
 lemma isLambdaInvariantVector_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ}
     {x : C → ℝ} : IsLambdaInvariantVector P lam x ↔ (∀ i, 0 < x i) ∧ ∀ t ≥ 0, ∀ i : C,
       HasSum (fun j ↦ P t (some i) (some j) * x j) (Real.exp (-lam * t) * x i) := Iff.rfl
@@ -374,10 +384,12 @@ def IsLambdaSubinvariantMeasure (P : ℝ → Option C → Option C → ℝ) (lam
   (∀ i, 0 < m i) ∧ ∀ t ≥ 0, ∀ j : C,
     Summable (fun i ↦ m i * P t (some i) (some j)) ∧
       (∑' i, m i * P t (some i) (some j)) ≤ Real.exp (-lam * t) * m j
+
 lemma isLambdaSubinvariantMeasure_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) :
     IsLambdaSubinvariantMeasure P lam m = ((∀ i, 0 < m i) ∧ ∀ t ≥ 0, ∀ j : C,
       Summable (fun i ↦ m i * P t (some i) (some j)) ∧
         (∑' i, m i * P t (some i) (some j)) ≤ Real.exp (-lam * t) * m j) := rfl
+
 lemma isLambdaSubinvariantMeasure_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ}
     {m : C → ℝ} : IsLambdaSubinvariantMeasure P lam m ↔ (∀ i, 0 < m i) ∧ ∀ t ≥ 0, ∀ j : C,
       Summable (fun i ↦ m i * P t (some i) (some j)) ∧
@@ -388,10 +400,12 @@ def IsLambdaSubinvariantVector (P : ℝ → Option C → Option C → ℝ) (lam 
   (∀ i, 0 < x i) ∧ ∀ t ≥ 0, ∀ i : C,
     Summable (fun j ↦ P t (some i) (some j) * x j) ∧
       (∑' j, P t (some i) (some j) * x j) ≤ Real.exp (-lam * t) * x i
+
 lemma isLambdaSubinvariantVector_def (P : ℝ → Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) :
     IsLambdaSubinvariantVector P lam x = ((∀ i, 0 < x i) ∧ ∀ t ≥ 0, ∀ i : C,
       Summable (fun j ↦ P t (some i) (some j) * x j) ∧
         (∑' j, P t (some i) (some j) * x j) ≤ Real.exp (-lam * t) * x i) := rfl
+
 lemma isLambdaSubinvariantVector_iff {P : ℝ → Option C → Option C → ℝ} {lam : ℝ}
     {x : C → ℝ} : IsLambdaSubinvariantVector P lam x ↔ (∀ i, 0 < x i) ∧ ∀ t ≥ 0, ∀ i : C,
       Summable (fun j ↦ P t (some i) (some j) * x j) ∧
@@ -412,9 +426,11 @@ theorem IsLambdaInvariantVector.isLambdaSubinvariantVector {P : ℝ → Option C
 /-- Reversibility (detailed balance) of the transient semigroup with respect to $m > 0$. -/
 def IsReversibleTransient (P : ℝ → Option C → Option C → ℝ) (m : C → ℝ) : Prop :=
   (∀ i, 0 < m i) ∧ ∀ t ≥ 0, ∀ i j : C, m i * P t (some i) (some j) = m j * P t (some j) (some i)
+
 lemma isReversibleTransient_def (P : ℝ → Option C → Option C → ℝ) (m : C → ℝ) :
     IsReversibleTransient P m = ((∀ i, 0 < m i) ∧
       ∀ t ≥ 0, ∀ i j : C, m i * P t (some i) (some j) = m j * P t (some j) (some i)) := rfl
+
 lemma isReversibleTransient_iff {P : ℝ → Option C → Option C → ℝ} {m : C → ℝ} :
     IsReversibleTransient P m ↔ (∀ i, 0 < m i) ∧
       ∀ t ≥ 0, ∀ i j : C, m i * P t (some i) (some j) = m j * P t (some j) (some i) := Iff.rfl
@@ -423,10 +439,12 @@ lemma isReversibleTransient_iff {P : ℝ → Option C → Option C → ℝ} {m :
 def IsAbsorbingQMatrix (Q : Option C → Option C → ℝ) : Prop :=
   (∀ x y, x ≠ y → 0 ≤ Q x y) ∧ (∀ x, HasSum (({x}ᶜ : Set (Option C)).indicator (Q x)) (-Q x x)) ∧
     (∀ y, Q none y = 0)
+
 lemma isAbsorbingQMatrix_def (Q : Option C → Option C → ℝ) :
     IsAbsorbingQMatrix Q = ((∀ x y, x ≠ y → 0 ≤ Q x y) ∧
       (∀ x, HasSum (({x}ᶜ : Set (Option C)).indicator (Q x)) (-Q x x)) ∧
       (∀ y, Q none y = 0)) := rfl
+
 lemma isAbsorbingQMatrix_iff {Q : Option C → Option C → ℝ} :
     IsAbsorbingQMatrix Q ↔ (∀ x y, x ≠ y → 0 ≤ Q x y) ∧
       (∀ x, HasSum (({x}ᶜ : Set (Option C)).indicator (Q x)) (-Q x x)) ∧
@@ -436,10 +454,12 @@ lemma isAbsorbingQMatrix_iff {Q : Option C → Option C → ℝ} :
 def IsQSubinvariantMeasure (Q : Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) : Prop :=
   (∀ i, 0 < m i) ∧ ∀ j : C,
     Summable (fun i ↦ m i * Q (some i) (some j)) ∧ (∑' i, m i * Q (some i) (some j)) ≤ -lam * m j
+
 lemma isQSubinvariantMeasure_def (Q : Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) :
     IsQSubinvariantMeasure Q lam m = ((∀ i, 0 < m i) ∧ ∀ j : C,
       Summable (fun i ↦ m i * Q (some i) (some j)) ∧
         (∑' i, m i * Q (some i) (some j)) ≤ -lam * m j) := rfl
+
 lemma isQSubinvariantMeasure_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
     {m : C → ℝ} : IsQSubinvariantMeasure Q lam m ↔ (∀ i, 0 < m i) ∧ ∀ j : C,
       Summable (fun i ↦ m i * Q (some i) (some j)) ∧
@@ -449,10 +469,12 @@ lemma isQSubinvariantMeasure_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
 def IsQSubinvariantVector (Q : Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) : Prop :=
   (∀ i, 0 < x i) ∧ ∀ i : C,
     Summable (fun j ↦ Q (some i) (some j) * x j) ∧ (∑' j, Q (some i) (some j) * x j) ≤ -lam * x i
+
 lemma isQSubinvariantVector_def (Q : Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) :
     IsQSubinvariantVector Q lam x = ((∀ i, 0 < x i) ∧ ∀ i : C,
       Summable (fun j ↦ Q (some i) (some j) * x j) ∧
         (∑' j, Q (some i) (some j) * x j) ≤ -lam * x i) := rfl
+
 lemma isQSubinvariantVector_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
     {x : C → ℝ} : IsQSubinvariantVector Q lam x ↔ (∀ i, 0 < x i) ∧ ∀ i : C,
       Summable (fun j ↦ Q (some i) (some j) * x j) ∧
@@ -461,9 +483,11 @@ lemma isQSubinvariantVector_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
 /-- Strictly positive $\lambda$-invariant measure for the generator $Q$ on `C`. -/
 def IsQInvariantMeasure (Q : Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) : Prop :=
   (∀ i, 0 < m i) ∧ ∀ j : C, HasSum (fun i ↦ m i * Q (some i) (some j)) (-lam * m j)
+
 lemma isQInvariantMeasure_def (Q : Option C → Option C → ℝ) (lam : ℝ) (m : C → ℝ) :
     IsQInvariantMeasure Q lam m =
       ((∀ i, 0 < m i) ∧ ∀ j : C, HasSum (fun i ↦ m i * Q (some i) (some j)) (-lam * m j)) := rfl
+
 lemma isQInvariantMeasure_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
     {m : C → ℝ} : IsQInvariantMeasure Q lam m ↔
       (∀ i, 0 < m i) ∧ ∀ j : C, HasSum (fun i ↦ m i * Q (some i) (some j)) (-lam * m j) := Iff.rfl
@@ -471,9 +495,11 @@ lemma isQInvariantMeasure_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
 /-- Strictly positive $\lambda$-invariant right vector for the generator $Q$ on `C`. -/
 def IsQInvariantVector (Q : Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) : Prop :=
   (∀ i, 0 < x i) ∧ ∀ i : C, HasSum (fun j ↦ Q (some i) (some j) * x j) (-lam * x i)
+
 lemma isQInvariantVector_def (Q : Option C → Option C → ℝ) (lam : ℝ) (x : C → ℝ) :
     IsQInvariantVector Q lam x =
       ((∀ i, 0 < x i) ∧ ∀ i : C, HasSum (fun j ↦ Q (some i) (some j) * x j) (-lam * x i)) := rfl
+
 lemma isQInvariantVector_iff {Q : Option C → Option C → ℝ} {lam : ℝ}
     {x : C → ℝ} : IsQInvariantVector Q lam x ↔
       (∀ i, 0 < x i) ∧ ∀ i : C, HasSum (fun j ↦ Q (some i) (some j) * x j) (-lam * x i) := Iff.rfl
@@ -1358,7 +1384,9 @@ lemma pureKillingQ_def (δ : ℝ) :
 
 @[simp, grind =] lemma pureKillingQ_none (δ : ℝ) (y : Option Unit) :
     pureKillingQ δ none y = 0 := rfl
+
 @[simp, grind =] lemma pureKillingQ_some_none (δ : ℝ) : pureKillingQ δ (some ()) none = δ := rfl
+
 @[simp, grind =] lemma pureKillingQ_some_some (δ : ℝ) :
     pureKillingQ δ (some ()) (some ()) = -δ := rfl
 
@@ -1390,6 +1418,7 @@ theorem isAbsorbingQMatrix_pureKillingQ {δ : ℝ} (hδ : 0 ≤ δ) :
   · intro x; cases x with
     | none => simp only [pureKillingQ_none, neg_zero, hδ]
     | some u => obtain rfl : u = () := rfl; simp only [pureKillingQ_some_some, neg_neg, le_rfl]
+
 /-- Exact transient transition probability $e^{-\delta t}$ for the pure-killing CTMC on `Unit`. -/
 theorem ctmcOfBoundedQ_pureKillingQ_some_some {δ : ℝ} (hδ : 0 < δ) {t : ℝ} (ht : 0 ≤ t) :
     ctmcOfBoundedQ (pureKillingQ δ) δ t (some ()) (some ()) = Real.exp (-δ * t) := by
@@ -1431,6 +1460,7 @@ theorem ctmcOfBoundedQ_pureKillingQ_some_none {δ : ℝ} (hδ : 0 < δ) {t : ℝ
     Finset.sum_singleton, PUnit.default_eq_unit,
     ctmcOfBoundedQ_pureKillingQ_some_some hδ ht] at hsum
   linarith
+
 /-- Joint non-vacuity witness: for $\delta > 0$, `ctmcOfBoundedQ (pureKillingQ δ) δ` is honest,
 irreducible on `Unit`, almost surely absorbed, and has Kingman decay parameter $\delta$. -/
 theorem isHonest_irreducible_absorbed_decay_pureKillingQ {δ : ℝ} (hδ : 0 < δ) :

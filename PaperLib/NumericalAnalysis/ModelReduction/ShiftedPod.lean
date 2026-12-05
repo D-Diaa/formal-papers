@@ -226,6 +226,7 @@ variable {m ι : Type*} [Fintype m] [Fintype ι]
 noncomputable def discreteKolmogorovWidth (U : ι → EuclideanSpace ℝ m) (R : ℕ) : ℝ :=
   sInf {r : ℝ | ∃ W : Submodule ℝ (EuclideanSpace ℝ m),
     Module.finrank ℝ W ≤ R ∧ r = Real.sqrt (discreteSubspaceResidualSq U W)}
+
 /-- Definitional formula for `PaperLib.ReducedOrder.discreteKolmogorovWidth`. -/
 theorem discreteKolmogorovWidth_def (U : ι → EuclideanSpace ℝ m) (R : ℕ) :
     discreteKolmogorovWidth U R = sInf {r : ℝ | ∃ W : Submodule ℝ (EuclideanSpace ℝ m),
@@ -234,6 +235,7 @@ theorem discreteKolmogorovWidth_def (U : ι → EuclideanSpace ℝ m) (R : ℕ) 
 /-- Relative discrete Kolmogorov $R$-width `discreteKolmogorovWidth U R / √(∑ k, ‖U k‖ ^ 2)`. -/
 noncomputable def relativeDiscreteKolmogorovWidth (U : ι → EuclideanSpace ℝ m) (R : ℕ) : ℝ :=
   discreteKolmogorovWidth U R / Real.sqrt (∑ k, ‖U k‖ ^ 2)
+
 /-- Definitional formula for `PaperLib.ReducedOrder.relativeDiscreteKolmogorovWidth`. -/
 theorem relativeDiscreteKolmogorovWidth_def (U : ι → EuclideanSpace ℝ m) (R : ℕ) :
     relativeDiscreteKolmogorovWidth U R =
@@ -247,10 +249,12 @@ private lemma bddBelow_widthSet (U : ι → EuclideanSpace ℝ m) (R : ℕ) :
 /-- Nonnegativity of `PaperLib.ReducedOrder.discreteKolmogorovWidth`. -/
 theorem discreteKolmogorovWidth_nonneg (U : ι → EuclideanSpace ℝ m) (R : ℕ) :
     0 ≤ discreteKolmogorovWidth U R := Real.sInf_nonneg <| by rintro _ ⟨_, -, rfl⟩; positivity
+
 /-- Nonnegativity of `PaperLib.ReducedOrder.relativeDiscreteKolmogorovWidth`. -/
 theorem relativeDiscreteKolmogorovWidth_nonneg (U : ι → EuclideanSpace ℝ m) (R : ℕ) :
     0 ≤ relativeDiscreteKolmogorovWidth U R :=
   div_nonneg (discreteKolmogorovWidth_nonneg U R) (Real.sqrt_nonneg _)
+
 /-- Every subspace `W` with `Module.finrank ℝ W ≤ R` bounds `discreteKolmogorovWidth U R` above. -/
 theorem discreteKolmogorovWidth_le_of_finrank_le (U : ι → EuclideanSpace ℝ m) {R : ℕ}
     {W : Submodule ℝ (EuclideanSpace ℝ m)} (hW : Module.finrank ℝ W ≤ R) :
@@ -269,6 +273,7 @@ theorem le_discreteKolmogorovWidth_iff (U : ι → EuclideanSpace ℝ m) {R : �
 theorem discreteKolmogorovWidth_anti (U : ι → EuclideanSpace ℝ m) :
     Antitone (discreteKolmogorovWidth U) := fun _ _ hle ↦ (le_discreteKolmogorovWidth_iff U).mpr
   fun _ hW ↦ discreteKolmogorovWidth_le_of_finrank_le U (hW.trans hle)
+
 /-- `relativeDiscreteKolmogorovWidth U` is antitone in `R`. -/
 theorem relativeDiscreteKolmogorovWidth_anti (U : ι → EuclideanSpace ℝ m) :
     Antitone (relativeDiscreteKolmogorovWidth U) := fun _ _ hle ↦
@@ -293,6 +298,7 @@ theorem relativeDiscreteKolmogorovWidth_zero {U : ι → EuclideanSpace ℝ m} (
     relativeDiscreteKolmogorovWidth U 0 = 1 := by
   rw [relativeDiscreteKolmogorovWidth_def, discreteKolmogorovWidth_zero,
     div_self (Real.sqrt_pos.mpr (sum_norm_sq_pos_of_exists_ne_zero hU)).ne']
+
 /-- For every `R`, `relativeDiscreteKolmogorovWidth U R ≤ 1`. -/
 theorem relativeDiscreteKolmogorovWidth_le_one (U : ι → EuclideanSpace ℝ m) (R : ℕ) :
     relativeDiscreteKolmogorovWidth U R ≤ 1 := by
@@ -539,6 +545,7 @@ theorem relativeDiscreteKolmogorovWidth_sq_le_one_sub_podEnergyRatio
   simpa [snapshotSingularValues_def] using tail_sq_div_le_one_sub_podEnergyRatio
     (fun j ↦ (Matrix.toEuclideanLin (snapshotMatrix U)).singularValues_nonneg j)
     (fun _ _ hij ↦ (Matrix.toEuclideanLin (snapshotMatrix U)).singularValues_antitone hij) hex R
+
 /-- Threshold corollary: if `1 - podEnergyRatio (snapshotSingularValues U) R ≤ ε` for a nonzero
 snapshot ensemble `U`, then `relativeDiscreteKolmogorovWidth U R ≤ √ε`. -/
 theorem relativeDiscreteKolmogorovWidth_le_sqrt_of_one_sub_podEnergyRatio_le
@@ -578,6 +585,7 @@ theorem card_le_of_pairwise_ortho_eq_norm {M : ℕ} {U : Fin M → EuclideanSpac
     exact norm_eq_zero.mp ((mul_eq_zero.mp h.symm).resolve_left hc.ne')
   simpa [finrank_euclideanSpace_fin, finrank_euclideanSpace] using
     LinearMap.finrank_le_finrank_of_injective hinj
+
 /-- For pairwise orthogonal snapshots `U : Fin M → EuclideanSpace ℝ m` of norm `c > 0`, all `M`
 singular values of `snapshotMatrix U` equal `c`. -/
 theorem singularValues_snapshotMatrix_of_pairwise_ortho_eq_norm
@@ -616,6 +624,7 @@ theorem discreteKolmogorovWidth_of_pairwise_ortho_eq_norm
     (mul_nonneg hc.le (Real.sqrt_nonneg _))).mp ?_
   rw [discreteKolmogorovWidth_sq_eq_sum_sq_singularValues, hconst, Finset.sum_const, hcard_tail,
     nsmul_eq_mul, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _), mul_comm]
+
 /-- **Orthogonal-pulse slow-decay barrier (relative width)**: if `0 < M`, `0 < c`, and `U` consists
 of pairwise orthogonal snapshots of norm `c`, then
 `relativeDiscreteKolmogorovWidth U R = √(1 - R / M)` for all `R ≤ M`. -/

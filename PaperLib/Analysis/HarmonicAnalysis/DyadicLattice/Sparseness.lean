@@ -69,9 +69,11 @@ variable {ι : Type*}
 `0 ≤ ξ`, `S ⊆ 𝒟`, and `∑' Q : ↑{Q ∈ S | Q ⊆ R}, μ Q.1 ≤ ENNReal.ofReal ξ * μ R` for all `R ∈ 𝒟`. -/
 def IsMeasureDyadicCarlesonWith (𝒟 S : Set (Set (ι → ℝ))) (μ : Measure (ι → ℝ)) (ξ : ℝ) : Prop :=
   0 ≤ ξ ∧ S ⊆ 𝒟 ∧ ∀ ⦃R⦄, R ∈ 𝒟 → (∑' Q : ↑{Q ∈ S | Q ⊆ R}, μ Q.1) ≤ ENNReal.ofReal ξ * μ R
+
 lemma isMeasureDyadicCarlesonWith_def (𝒟 S : Set (Set (ι → ℝ))) (μ : Measure (ι → ℝ)) (ξ : ℝ) :
     IsMeasureDyadicCarlesonWith 𝒟 S μ ξ = (0 ≤ ξ ∧ S ⊆ 𝒟 ∧
       ∀ ⦃R⦄, R ∈ 𝒟 → (∑' Q : ↑{Q ∈ S | Q ⊆ R}, μ Q.1) ≤ ENNReal.ofReal ξ * μ R) := rfl
+
 @[simp low, grind =] theorem isMeasureDyadicCarlesonWith_iff {𝒟 S : Set (Set (ι → ℝ))}
     {μ : Measure (ι → ℝ)} {ξ : ℝ} : IsMeasureDyadicCarlesonWith 𝒟 S μ ξ ↔ 0 ≤ ξ ∧ S ⊆ 𝒟 ∧
       ∀ ⦃R⦄, R ∈ 𝒟 → (∑' Q : ↑{Q ∈ S | Q ⊆ R}, μ Q.1) ≤ ENNReal.ofReal ξ * μ R := Iff.rfl
@@ -80,8 +82,10 @@ lemma isMeasureDyadicCarlesonWith_def (𝒟 S : Set (Set (ι → ℝ))) (μ : Me
 holds for some positive constant `ξ > 0`. -/
 def IsMeasureDyadicCarleson (𝒟 S : Set (Set (ι → ℝ))) (μ : Measure (ι → ℝ)) : Prop :=
   ∃ ξ > 0, IsMeasureDyadicCarlesonWith 𝒟 S μ ξ
+
 lemma isMeasureDyadicCarleson_def (𝒟 S : Set (Set (ι → ℝ))) (μ : Measure (ι → ℝ)) :
     IsMeasureDyadicCarleson 𝒟 S μ = (∃ ξ > 0, IsMeasureDyadicCarlesonWith 𝒟 S μ ξ) := rfl
+
 @[simp low, grind =] theorem isMeasureDyadicCarleson_iff {𝒟 S : Set (Set (ι → ℝ))}
     {μ : Measure (ι → ℝ)} :
     IsMeasureDyadicCarleson 𝒟 S μ ↔ ∃ ξ > 0, IsMeasureDyadicCarlesonWith 𝒟 S μ ξ := Iff.rfl
@@ -89,13 +93,16 @@ lemma isMeasureDyadicCarleson_def (𝒟 S : Set (Set (ι → ℝ))) (μ : Measur
 /-- Nonnegativity of the Carleson constant `ξ` in `IsMeasureDyadicCarlesonWith`. -/
 theorem IsMeasureDyadicCarlesonWith.nonneg {𝒟 S : Set (Set (ι → ℝ))} {μ : Measure (ι → ℝ)} {ξ : ℝ}
     (h : IsMeasureDyadicCarlesonWith 𝒟 S μ ξ) : 0 ≤ ξ := h.1
+
 /-- Inclusion `S ⊆ 𝒟` from `IsMeasureDyadicCarlesonWith`. -/
 theorem IsMeasureDyadicCarlesonWith.subset {𝒟 S : Set (Set (ι → ℝ))} {μ : Measure (ι → ℝ)} {ξ : ℝ}
     (h : IsMeasureDyadicCarlesonWith 𝒟 S μ ξ) : S ⊆ 𝒟 := h.2.1
+
 /-- Packing estimate at `R ∈ 𝒟` from `IsMeasureDyadicCarlesonWith`. -/
 theorem IsMeasureDyadicCarlesonWith.tsum_le {𝒟 S : Set (Set (ι → ℝ))} {μ : Measure (ι → ℝ)} {ξ : ℝ}
     (h : IsMeasureDyadicCarlesonWith 𝒟 S μ ξ) {R : Set (ι → ℝ)} (hR : R ∈ 𝒟) :
     (∑' Q : ↑{Q ∈ S | Q ⊆ R}, μ Q.1) ≤ ENNReal.ofReal ξ * μ R := h.2.2 hR
+
 /-- Inclusion `S ⊆ 𝒟` from `IsMeasureDyadicCarleson`. -/
 theorem IsMeasureDyadicCarleson.subset {𝒟 S : Set (Set (ι → ℝ))} {μ : Measure (ι → ℝ)}
     (h : IsMeasureDyadicCarleson 𝒟 S μ) : S ⊆ 𝒟 :=
@@ -142,9 +149,11 @@ variable {ι : Type*} [Fintype ι]
 def IsDyadicCarlesonWith (𝒟 S : Set (Set (ι → ℝ))) (ξ : ℝ) : Prop :=
   0 ≤ ξ ∧ S ⊆ 𝒟 ∧
     ∀ ⦃R⦄, R ∈ 𝒟 → (∑' Q : ↑{Q ∈ S | Q ⊆ R}, volume Q.1) ≤ ENNReal.ofReal ξ * volume R
+
 lemma isDyadicCarlesonWith_def (𝒟 S : Set (Set (ι → ℝ))) (ξ : ℝ) :
     IsDyadicCarlesonWith 𝒟 S ξ = (0 ≤ ξ ∧ S ⊆ 𝒟 ∧
       ∀ ⦃R⦄, R ∈ 𝒟 → (∑' Q : ↑{Q ∈ S | Q ⊆ R}, volume Q.1) ≤ ENNReal.ofReal ξ * volume R) := rfl
+
 @[simp, grind =] theorem isDyadicCarlesonWith_iff {𝒟 S : Set (Set (ι → ℝ))} {ξ : ℝ} :
     IsDyadicCarlesonWith 𝒟 S ξ ↔ 0 ≤ ξ ∧ S ⊆ 𝒟 ∧
       ∀ ⦃R⦄, R ∈ 𝒟 → (∑' Q : ↑{Q ∈ S | Q ⊆ R}, volume Q.1) ≤ ENNReal.ofReal ξ * volume R := Iff.rfl
@@ -152,45 +161,56 @@ lemma isDyadicCarlesonWith_def (𝒟 S : Set (Set (ι → ℝ))) (ξ : ℝ) :
 /-- Qualitative Lebesgue Carleson packing condition for `S ⊆ 𝒟`: `IsDyadicCarlesonWith 𝒟 S ξ` holds
 for some positive constant `ξ > 0`. -/
 def IsDyadicCarleson (𝒟 S : Set (Set (ι → ℝ))) : Prop := ∃ ξ > 0, IsDyadicCarlesonWith 𝒟 S ξ
+
 lemma isDyadicCarleson_def (𝒟 S : Set (Set (ι → ℝ))) :
     IsDyadicCarleson 𝒟 S = (∃ ξ > 0, IsDyadicCarlesonWith 𝒟 S ξ) := rfl
+
 @[simp, grind =] theorem isDyadicCarleson_iff {𝒟 S : Set (Set (ι → ℝ))} :
     IsDyadicCarleson 𝒟 S ↔ ∃ ξ > 0, IsDyadicCarlesonWith 𝒟 S ξ := Iff.rfl
 
 @[simp] theorem isMeasureDyadicCarlesonWith_volume {𝒟 S : Set (Set (ι → ℝ))} {ξ : ℝ} :
     IsMeasureDyadicCarlesonWith 𝒟 S volume ξ ↔ IsDyadicCarlesonWith 𝒟 S ξ := Iff.rfl
+
 @[simp] theorem isMeasureDyadicCarleson_volume {𝒟 S : Set (Set (ι → ℝ))} :
     IsMeasureDyadicCarleson 𝒟 S volume ↔ IsDyadicCarleson 𝒟 S := Iff.rfl
 
 /-- Nonnegativity of the Carleson constant `ξ` in `IsDyadicCarlesonWith`. -/
 theorem IsDyadicCarlesonWith.nonneg {𝒟 S : Set (Set (ι → ℝ))} {ξ : ℝ}
     (h : IsDyadicCarlesonWith 𝒟 S ξ) : 0 ≤ ξ := h.1
+
 /-- Inclusion `S ⊆ 𝒟` from `IsDyadicCarlesonWith`. -/
 theorem IsDyadicCarlesonWith.subset {𝒟 S : Set (Set (ι → ℝ))} {ξ : ℝ}
     (h : IsDyadicCarlesonWith 𝒟 S ξ) : S ⊆ 𝒟 := h.2.1
+
 /-- Lebesgue packing estimate at `R ∈ 𝒟` from `IsDyadicCarlesonWith`. -/
 theorem IsDyadicCarlesonWith.tsum_le {𝒟 S : Set (Set (ι → ℝ))} {ξ : ℝ}
     (h : IsDyadicCarlesonWith 𝒟 S ξ) {R : Set (ι → ℝ)} (hR : R ∈ 𝒟) :
     (∑' Q : ↑{Q ∈ S | Q ⊆ R}, volume Q.1) ≤ ENNReal.ofReal ξ * volume R := h.2.2 hR
+
 /-- Inclusion `S ⊆ 𝒟` from `IsDyadicCarleson`. -/
 theorem IsDyadicCarleson.subset {𝒟 S : Set (Set (ι → ℝ))} (h : IsDyadicCarleson 𝒟 S) : S ⊆ 𝒟 :=
   let ⟨_, _, hC⟩ := h; hC.subset
+
 /-- Monotonicity of `IsDyadicCarlesonWith` in the packing constant `ξ`. -/
 theorem IsDyadicCarlesonWith.mono_const {𝒟 S : Set (Set (ι → ℝ))} {ξ₁ ξ₂ : ℝ}
     (h : IsDyadicCarlesonWith 𝒟 S ξ₁) (hle : ξ₁ ≤ ξ₂) : IsDyadicCarlesonWith 𝒟 S ξ₂ :=
   IsMeasureDyadicCarlesonWith.mono_const h hle
+
 /-- Every `ξ`-Carleson family (`ξ ≥ 0`) is qualitatively Carleson. -/
 theorem IsDyadicCarlesonWith.isDyadicCarleson {𝒟 S : Set (Set (ι → ℝ))} {ξ : ℝ}
     (h : IsDyadicCarlesonWith 𝒟 S ξ) : IsDyadicCarleson 𝒟 S :=
   IsMeasureDyadicCarlesonWith.isMeasureDyadicCarleson h
+
 /-- Equivalence between `ξ > 0` and `ξ ≥ 0` in the qualitative Lebesgue Carleson condition. -/
 theorem isDyadicCarleson_iff_exists_nonneg {𝒟 S : Set (Set (ι → ℝ))} :
     IsDyadicCarleson 𝒟 S ↔ ∃ ξ ≥ 0, IsDyadicCarlesonWith 𝒟 S ξ :=
   isMeasureDyadicCarleson_iff_exists_nonneg
+
 /-- The empty cube collection satisfies `IsDyadicCarlesonWith 𝒟 ∅ ξ` for every `ξ ≥ 0`. -/
 theorem isDyadicCarlesonWith_empty (𝒟 : Set (Set (ι → ℝ))) {ξ : ℝ} (hξ : 0 ≤ ξ) :
     IsDyadicCarlesonWith 𝒟 ∅ ξ :=
   isMeasureDyadicCarlesonWith_empty 𝒟 volume hξ
+
 /-- The empty cube collection is Carleson on any collection `𝒟`. -/
 theorem isDyadicCarleson_empty (𝒟 : Set (Set (ι → ℝ))) : IsDyadicCarleson 𝒟 ∅ :=
   isMeasureDyadicCarleson_empty 𝒟 volume
@@ -210,11 +230,13 @@ def IsDyadicSparseWith (𝒟 S : Set (Set (ι → ℝ))) (lam : ℝ) : Prop :=
   1 < lam ∧ S ⊆ 𝒟 ∧ ∃ major : Set (ι → ℝ) → Set (ι → ℝ), S.PairwiseDisjoint major ∧
     ∀ ⦃Q⦄, Q ∈ S → MeasurableSet (major Q) ∧ major Q ⊆ Q ∧
       volume Q ≤ ENNReal.ofReal lam * volume (major Q)
+
 lemma isDyadicSparseWith_def (𝒟 S : Set (Set (ι → ℝ))) (lam : ℝ) :
     IsDyadicSparseWith 𝒟 S lam = (1 < lam ∧ S ⊆ 𝒟 ∧
       ∃ major : Set (ι → ℝ) → Set (ι → ℝ), S.PairwiseDisjoint major ∧ ∀ ⦃Q⦄, Q ∈ S →
         MeasurableSet (major Q) ∧ major Q ⊆ Q ∧
           volume Q ≤ ENNReal.ofReal lam * volume (major Q)) := rfl
+
 @[simp, grind =] theorem isDyadicSparseWith_iff {𝒟 S : Set (Set (ι → ℝ))} {lam : ℝ} :
     IsDyadicSparseWith 𝒟 S lam ↔ 1 < lam ∧ S ⊆ 𝒟 ∧
       ∃ major : Set (ι → ℝ) → Set (ι → ℝ), S.PairwiseDisjoint major ∧ ∀ ⦃Q⦄, Q ∈ S →
@@ -223,8 +245,10 @@ lemma isDyadicSparseWith_def (𝒟 S : Set (Set (ι → ℝ))) (lam : ℝ) :
 
 /-- Qualitative sparseness for `S ⊆ 𝒟`: `IsDyadicSparseWith 𝒟 S lam` holds for some `lam > 1`. -/
 def IsDyadicSparse (𝒟 S : Set (Set (ι → ℝ))) : Prop := ∃ lam > 1, IsDyadicSparseWith 𝒟 S lam
+
 lemma isDyadicSparse_def (𝒟 S : Set (Set (ι → ℝ))) :
     IsDyadicSparse 𝒟 S = (∃ lam > 1, IsDyadicSparseWith 𝒟 S lam) := rfl
+
 @[simp, grind =] theorem isDyadicSparse_iff {𝒟 S : Set (Set (ι → ℝ))} :
     IsDyadicSparse 𝒟 S ↔ ∃ lam > 1, IsDyadicSparseWith 𝒟 S lam := Iff.rfl
 
@@ -305,24 +329,29 @@ theorem IsMeasureDyadicCarlesonWith.mono_subset {ι : Type*} {𝒟 S S' : Set (S
   ⟨h.1, hsub.trans h.2.1, fun R hR ↦
     (tsum_measure_subtype_mono (A := {Q ∈ S' | Q ⊆ R}) (B := {Q ∈ S | Q ⊆ R}) μ
       fun _ hQ ↦ ⟨hsub hQ.1, hQ.2⟩).trans (h.2.2 hR)⟩
+
 /-- Subset heredity (`S' ⊆ S`) for `IsMeasureDyadicCarleson`. -/
 theorem IsMeasureDyadicCarleson.mono_subset {ι : Type*} {𝒟 S S' : Set (Set (ι → ℝ))}
     {μ : Measure (ι → ℝ)} (h : IsMeasureDyadicCarleson 𝒟 S μ) (hsub : S' ⊆ S) :
     IsMeasureDyadicCarleson 𝒟 S' μ :=
   let ⟨ξ, hξ, hC⟩ := h; ⟨ξ, hξ, hC.mono_subset hsub⟩
+
 /-- Subset heredity (`S' ⊆ S`) for `IsDyadicCarlesonWith`. -/
 theorem IsDyadicCarlesonWith.mono_subset {ι : Type*} [Fintype ι] {𝒟 S S' : Set (Set (ι → ℝ))}
     {ξ : ℝ} (h : IsDyadicCarlesonWith 𝒟 S ξ) (hsub : S' ⊆ S) : IsDyadicCarlesonWith 𝒟 S' ξ :=
   IsMeasureDyadicCarlesonWith.mono_subset h hsub
+
 /-- Subset heredity (`S' ⊆ S`) for `IsDyadicCarleson`. -/
 theorem IsDyadicCarleson.mono_subset {ι : Type*} [Fintype ι] {𝒟 S S' : Set (Set (ι → ℝ))}
     (h : IsDyadicCarleson 𝒟 S) (hsub : S' ⊆ S) : IsDyadicCarleson 𝒟 S' :=
   IsMeasureDyadicCarleson.mono_subset h hsub
+
 /-- Subset heredity (`S' ⊆ S`) for `IsDyadicSparseWith`. -/
 theorem IsDyadicSparseWith.mono_subset {ι : Type*} [Fintype ι] {𝒟 S S' : Set (Set (ι → ℝ))}
     {lam : ℝ} (h : IsDyadicSparseWith 𝒟 S lam) (hsub : S' ⊆ S) : IsDyadicSparseWith 𝒟 S' lam :=
   let ⟨hlam, hS, major, hdisj, hmaj⟩ := h
   ⟨hlam, hsub.trans hS, major, hdisj.subset hsub, fun _ hQ ↦ hmaj (hsub hQ)⟩
+
 /-- Subset heredity (`S' ⊆ S`) for `IsDyadicSparse`. -/
 theorem IsDyadicSparse.mono_subset {ι : Type*} [Fintype ι] {𝒟 S S' : Set (Set (ι → ℝ))}
     (h : IsDyadicSparse 𝒟 S) (hsub : S' ⊆ S) : IsDyadicSparse 𝒟 S' :=

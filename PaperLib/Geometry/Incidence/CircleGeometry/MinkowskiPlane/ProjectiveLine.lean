@@ -50,6 +50,7 @@ variable {F : Type*} [CommRing F]
 variable (F) in
 /-- The subgroup of squares in $F^\times$. -/
 def sqUnitsSubgroup : Subgroup Fˣ := (powMonoidHom 2 : Fˣ →* Fˣ).range
+
 variable (F) in lemma sqUnitsSubgroup_def :
     sqUnitsSubgroup F = (powMonoidHom 2 : Fˣ →* Fˣ).range := rfl
 
@@ -60,6 +61,7 @@ variable (F) in
 /-- The projective special linear subgroup $\mathrm{PSL}(2, F) \le \mathrm{PGL}(2, F)$. -/
 def pslSubgroup : Subgroup PGL(2, F) :=
   (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range
+
 variable (F) in lemma pslSubgroup_def :
     pslSubgroup F = (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := rfl
 
@@ -87,6 +89,7 @@ def detModSqHom : PGL(2, F) →* Fˣ ⧸ sqUnitsSubgroup F :=
     ((QuotientGroup.mk' (sqUnitsSubgroup F)).comp Matrix.GeneralLinearGroup.det) <|
     MonoidHom.ext fun u ↦ (QuotientGroup.eq_one_iff _).mpr <|
       mem_sqUnitsSubgroup_iff.mpr ⟨u, by simp [sq]⟩
+
 variable (F) in lemma detModSqHom_def : detModSqHom F = Matrix.ProjGenLinGroup.lift
     ((QuotientGroup.mk' (sqUnitsSubgroup F)).comp Matrix.GeneralLinearGroup.det)
     (MonoidHom.ext fun u ↦ (QuotientGroup.eq_one_iff _).mpr <|
@@ -164,6 +167,7 @@ lemma mem_pslSubgroup_iff_of_mul_inv_mem {M N : PGL(2, F)} (h : M * N⁻¹ ∈ p
 noncomputable def diagPGL (u : Fˣ) : PGL(2, F) :=
   Matrix.ProjGenLinGroup.mk <| Matrix.GeneralLinearGroup.mk'' (Matrix.diagonal ![u.1, 1])
     (by simp [Matrix.det_diagonal, Fin.prod_univ_two])
+
 lemma diagPGL_def (u : Fˣ) : diagPGL u = Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.mk''
     (Matrix.diagonal ![u.1, 1]) (by simp [Matrix.det_diagonal, Fin.prod_univ_two])) := rfl
 
@@ -186,6 +190,7 @@ variable (F) in
 /-- The point $[1 : 0]$ at infinity on $\mathbb{P}_F(F^2)$. -/
 def projInfty : ℙ F (Fin 2 → F) :=
   Projectivization.mk F ![(1 : F), 0] (fun h ↦ one_ne_zero (congrFun h (0 : Fin 2)))
+
 variable (F) in lemma projInfty_def : projInfty F =
     Projectivization.mk F ![(1 : F), 0] (fun h ↦ one_ne_zero (congrFun h (0 : Fin 2))) := rfl
 
@@ -193,6 +198,7 @@ variable (F) in
 /-- The origin $[0 : 1]$ on $\mathbb{P}_F(F^2)$. -/
 def projZero : ℙ F (Fin 2 → F) :=
   Projectivization.mk F ![(0 : F), 1] (fun h ↦ one_ne_zero (congrFun h (1 : Fin 2)))
+
 variable (F) in lemma projZero_def : projZero F =
     Projectivization.mk F ![(0 : F), 1] (fun h ↦ one_ne_zero (congrFun h (1 : Fin 2))) := rfl
 
@@ -200,12 +206,14 @@ variable (F) in
 /-- The unit point $[1 : 1]$ on $\mathbb{P}_F(F^2)$. -/
 def projOne : ℙ F (Fin 2 → F) :=
   Projectivization.mk F ![(1 : F), 1] (fun h ↦ one_ne_zero (congrFun h (0 : Fin 2)))
+
 variable (F) in lemma projOne_def : projOne F =
     Projectivization.mk F ![(1 : F), 1] (fun h ↦ one_ne_zero (congrFun h (0 : Fin 2))) := rfl
 
 /-- Affine chart embedding $x \mapsto [x : 1]$ into $\mathbb{P}_F(F^2)$. -/
 def projChart (x : F) : ℙ F (Fin 2 → F) :=
   Projectivization.mk F ![x, (1 : F)] (fun h ↦ one_ne_zero (congrFun h (1 : Fin 2)))
+
 lemma projChart_def (x : F) : projChart x =
     Projectivization.mk F ![x, (1 : F)] (fun h ↦ one_ne_zero (congrFun h (1 : Fin 2))) := rfl
 
@@ -231,8 +239,10 @@ lemma projChart_one : projChart (1 : F) = projOne F := rfl
 @[simp] lemma projInfty_ne_projZero : projInfty F ≠ projZero F := fun h ↦ by
   rw [projInfty_def, projZero_def, Projectivization.mk_eq_mk_iff'] at h; obtain ⟨c, hc⟩ := h
   simpa using congrFun hc 0
+
 @[simp] lemma projInfty_ne_projOne : projInfty F ≠ projOne F :=
   (projChart_one (F := F) ▸ projChart_ne_projInfty (1 : F)).symm
+
 @[simp] lemma projZero_ne_projOne : projZero F ≠ projOne F := fun h ↦
   zero_ne_one <| projChart_injective (by rw [projChart_zero (F := F), projChart_one (F := F), h])
 
@@ -484,9 +494,11 @@ theorem card_fixedPoints_toPerm_ne_one_of_notMem_pslSubgroup {M : PGL(2, F)}
 every two elements $M, N \in H$ agree at some point of $\mathbb{P}_F(F^2)$. -/
 def IsIntersectingPGLFamily (H : Set PGL(2, F)) : Prop :=
   ∀ ⦃M : PGL(2, F)⦄, M ∈ H → ∀ ⦃N : PGL(2, F)⦄, N ∈ H → ∃ p : ℙ F (Fin 2 → F), M • p = N • p
+
 lemma isIntersectingPGLFamily_def (H : Set PGL(2, F)) :
     IsIntersectingPGLFamily H = (∀ ⦃M : PGL(2, F)⦄, M ∈ H → ∀ ⦃N : PGL(2, F)⦄, N ∈ H →
       ∃ p : ℙ F (Fin 2 → F), M • p = N • p) := rfl
+
 /-- Characterization of `CircleGeometry.IsIntersectingPGLFamily`. -/
 @[grind =] lemma isIntersectingPGLFamily_iff {H : Set PGL(2, F)} :
     IsIntersectingPGLFamily H ↔ ∀ ⦃M : PGL(2, F)⦄, M ∈ H → ∀ ⦃N : PGL(2, F)⦄, N ∈ H →
@@ -497,7 +509,9 @@ def vecSemilinearMap (φ : F →+* F) : (Fin 2 → F) →ₛₗ[φ] (Fin 2 → F
   toFun v := φ ∘ v
   map_add' _ _ := funext fun _ ↦ map_add φ _ _
   map_smul' _ _ := funext fun _ ↦ map_mul φ _ _
+
 lemma vecSemilinearMap_def (φ : F →+* F) (v : Fin 2 → F) : vecSemilinearMap φ v = φ ∘ v := rfl
+
 @[simp, grind =] lemma vecSemilinearMap_apply (φ : F →+* F) (v : Fin 2 → F) (i : Fin 2) :
     vecSemilinearMap φ v i = φ (v i) := rfl
 
@@ -518,16 +532,20 @@ def projSemilinearPerm (φ : F ≃+* F) : Equiv.Perm (ℙ F (Fin 2 → F)) where
   right_inv p := by
     induction p using Projectivization.ind with | h v _ =>
     simp only [Projectivization.map_mk]; congr 1; ext i; exact φ.apply_symm_apply (v i)
+
 lemma projSemilinearPerm_def (φ : F ≃+* F) (p : ℙ F (Fin 2 → F)) : projSemilinearPerm φ p =
     Projectivization.map (vecSemilinearMap φ.toRingHom) (vecSemilinearMap_injective φ) p := rfl
 
 @[simp, grind =] lemma projSemilinearPerm_mk (φ : F ≃+* F) {v : Fin 2 → F} (hv : v ≠ 0) :
     projSemilinearPerm φ (Projectivization.mk F v hv) = Projectivization.mk F (φ ∘ v)
       (map_zero (vecSemilinearMap φ.toRingHom) ▸ (vecSemilinearMap_injective φ).ne hv) := rfl
+
 @[simp, grind =] lemma projSemilinearPerm_symm (φ : F ≃+* F) :
     (projSemilinearPerm φ).symm = projSemilinearPerm φ.symm := Equiv.ext fun _ ↦ rfl
+
 @[simp, grind =] lemma projSemilinearPerm_refl : projSemilinearPerm (RingEquiv.refl F) = 1 := by
   ext p; induction p using Projectivization.ind with | h _ _ => rfl
+
 @[simp, grind =] lemma projSemilinearPerm_trans (φ ψ : F ≃+* F) :
     (projSemilinearPerm φ).trans (projSemilinearPerm ψ) = projSemilinearPerm (φ.trans ψ) := by
   ext p; induction p using Projectivization.ind with | h _ _ => rfl
@@ -536,14 +554,17 @@ lemma projSemilinearPerm_def (φ : F ≃+* F) (p : ℙ F (Fin 2 → F)) : projSe
     projSemilinearPerm φ (projInfty F) = projInfty F := by
   rw [projInfty_def, projSemilinearPerm_mk, Projectivization.mk_eq_mk_iff']
   exact ⟨1, funext <| Fin.forall_fin_two.mpr ⟨by simp, by simp⟩⟩
+
 @[simp, grind =] lemma projSemilinearPerm_projZero (φ : F ≃+* F) :
     projSemilinearPerm φ (projZero F) = projZero F := by
   rw [projZero_def, projSemilinearPerm_mk, Projectivization.mk_eq_mk_iff']
   exact ⟨1, funext <| Fin.forall_fin_two.mpr ⟨by simp, by simp⟩⟩
+
 @[simp, grind =] lemma projSemilinearPerm_projChart (φ : F ≃+* F) (x : F) :
     projSemilinearPerm φ (projChart x) = projChart (φ x) := by
   rw [projChart_def, projChart_def, projSemilinearPerm_mk, Projectivization.mk_eq_mk_iff']
   exact ⟨1, funext <| Fin.forall_fin_two.mpr ⟨by simp, by simp⟩⟩
+
 @[simp, grind =] lemma projSemilinearPerm_projOne (φ : F ≃+* F) :
     projSemilinearPerm φ (projOne F) = projOne F := by
   rw [← projChart_one, projSemilinearPerm_projChart, map_one]
@@ -567,6 +588,7 @@ $M \circ \widehat{\varphi}$ when $M \notin \mathrm{PSL}(2, F)$. -/
 noncomputable def twistedPGLPerm (φ : F ≃+* F) (M : PGL(2, F)) : Equiv.Perm (ℙ F (Fin 2 → F)) := by
   classical exact if M ∈ pslSubgroup F then MulAction.toPerm M
     else MulAction.toPerm M * projSemilinearPerm φ
+
 lemma twistedPGLPerm_def (φ : F ≃+* F) (M : PGL(2, F)) [Decidable (M ∈ pslSubgroup F)] :
     twistedPGLPerm φ M = if M ∈ pslSubgroup F then MulAction.toPerm M
       else MulAction.toPerm M * projSemilinearPerm φ := by
@@ -581,6 +603,7 @@ lemma twistedPGLPerm_of_mem (φ : F ≃+* F) {M : PGL(2, F)} (hM : M ∈ pslSubg
 lemma twistedPGLPerm_of_notMem (φ : F ≃+* F) {M : PGL(2, F)} (hM : M ∉ pslSubgroup F) :
     twistedPGLPerm φ M = MulAction.toPerm M * projSemilinearPerm φ := by
   classical simp [twistedPGLPerm_def, hM]
+
 @[simp, grind =] lemma twistedPGLPerm_one (φ : F ≃+* F) : twistedPGLPerm φ (1 : PGL(2, F)) = 1 := by
   rw [twistedPGLPerm_of_mem φ (pslSubgroup F).one_mem]; ext p; simp
 
@@ -636,6 +659,7 @@ variable (F) in
 /-- The $\varphi$-twisted permutation set $S_{F, \varphi}$ on $\mathbb{P}_F(F^2)$. -/
 noncomputable def twistedPermSet (φ : F ≃+* F) : Set (Equiv.Perm (ℙ F (Fin 2 → F))) :=
   Set.range (twistedPGLPerm φ)
+
 variable (F) in lemma twistedPermSet_def (φ : F ≃+* F) :
     twistedPermSet F φ = Set.range (twistedPGLPerm φ) := rfl
 
@@ -663,15 +687,18 @@ variable (F) in
 /-- Canonical equivalence between $\mathrm{PGL}(2, F)$ and `CircleGeometry.twistedPermSet`. -/
 noncomputable def pglEquivTwistedPermSet (φ : F ≃+* F) : PGL(2, F) ≃ twistedPermSet F φ :=
   Equiv.ofInjective (twistedPGLPerm φ) (twistedPGLPerm_injective φ)
+
 variable (F) in lemma pglEquivTwistedPermSet_def (φ : F ≃+* F) : pglEquivTwistedPermSet F φ =
     Equiv.ofInjective (twistedPGLPerm φ) (twistedPGLPerm_injective φ) := rfl
 
 @[simp, grind =] lemma coe_pglEquivTwistedPermSet_apply (φ : F ≃+* F) (M : PGL(2, F)) :
     (pglEquivTwistedPermSet F φ M).1 = twistedPGLPerm φ M := rfl
+
 @[simp, grind =] lemma pglEquivTwistedPermSet_symm_apply (φ : F ≃+* F) (M : PGL(2, F))
     (h : twistedPGLPerm φ M ∈ twistedPermSet F φ) :
     (pglEquivTwistedPermSet F φ).symm ⟨twistedPGLPerm φ M, h⟩ = M :=
   (pglEquivTwistedPermSet F φ).symm_apply_eq.mpr (Subtype.ext rfl)
+
 @[simp, grind =] lemma twistedPGLPerm_pglEquivTwistedPermSet_symm (φ : F ≃+* F)
     (c : twistedPermSet F φ) :
     twistedPGLPerm φ ((pglEquivTwistedPermSet F φ).symm c) = c.1 :=
@@ -681,8 +708,10 @@ variable (F) in lemma pglEquivTwistedPermSet_def (φ : F ≃+* F) : pglEquivTwis
 permutation of some $M \in \mathrm{PSL}(2, F)$. -/
 def IsTwistedSquareType {φ : F ≃+* F} (c : twistedPermSet F φ) : Prop :=
   ∃ M ∈ pslSubgroup F, twistedPGLPerm φ M = c.1
+
 lemma isTwistedSquareType_def {φ : F ≃+* F} (c : twistedPermSet F φ) :
     IsTwistedSquareType c = (∃ M ∈ pslSubgroup F, twistedPGLPerm φ M = c.1) := rfl
+
 /-- Characterization of `CircleGeometry.IsTwistedSquareType`. -/
 @[grind =] lemma isTwistedSquareType_iff {φ : F ≃+* F} {c : twistedPermSet F φ} :
     IsTwistedSquareType c ↔ ∃ M ∈ pslSubgroup F, twistedPGLPerm φ M = c.1 := Iff.rfl
@@ -699,16 +728,19 @@ variable (F) in
 noncomputable def pglEquivTwistedPermSetRefl :
     PGL(2, F) ≃ twistedPermSet F (RingEquiv.refl F) :=
   pglEquivTwistedPermSet F (RingEquiv.refl F)
+
 variable (F) in lemma pglEquivTwistedPermSetRefl_def :
     pglEquivTwistedPermSetRefl F = pglEquivTwistedPermSet F (RingEquiv.refl F) := rfl
 
 @[simp, grind =] lemma coe_pglEquivTwistedPermSetRefl_apply (M : PGL(2, F)) :
     (pglEquivTwistedPermSetRefl F M).1 = MulAction.toPerm M := twistedPGLPerm_refl M
+
 @[simp, grind =] lemma pglEquivTwistedPermSetRefl_symm_apply (M : PGL(2, F))
     (h : (MulAction.toPerm M : Equiv.Perm (ℙ F (Fin 2 → F))) ∈
       twistedPermSet F (RingEquiv.refl F)) :
     (pglEquivTwistedPermSetRefl F).symm ⟨MulAction.toPerm M, h⟩ = M :=
   (pglEquivTwistedPermSetRefl F).symm_apply_eq.mpr (Subtype.ext (twistedPGLPerm_refl M).symm)
+
 @[simp, grind =] lemma toPerm_pglEquivTwistedPermSetRefl_symm
     (c : twistedPermSet F (RingEquiv.refl F)) :
     (MulAction.toPerm ((pglEquivTwistedPermSetRefl F).symm c) :
@@ -978,11 +1010,13 @@ noncomputable def frobeniusGF9 :
   RingEquiv.ofBijective (frobenius (@GaloisField 3 h3 2) 3)
     ⟨frobenius_inj (@GaloisField 3 h3 2) 3,
      Finite.surjective_of_injective (frobenius_inj (@GaloisField 3 h3 2) 3)⟩
+
 lemma frobeniusGF9_def : frobeniusGF9 =
     let h3 : Fact (Nat.Prime 3) := ⟨by decide⟩
     RingEquiv.ofBijective (frobenius (@GaloisField 3 h3 2) 3)
       ⟨frobenius_inj (@GaloisField 3 h3 2) 3,
        Finite.surjective_of_injective (frobenius_inj (@GaloisField 3 h3 2) 3)⟩ := rfl
+
 @[simp, grind =] lemma frobeniusGF9_apply (x : @GaloisField 3 ⟨by decide⟩ 2) :
     frobeniusGF9 x = x ^ 3 := rfl
 

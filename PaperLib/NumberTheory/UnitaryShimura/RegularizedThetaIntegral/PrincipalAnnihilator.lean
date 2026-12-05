@@ -197,18 +197,22 @@ private lemma eulerDerivOp_congr_Ioi {a : ℝ} {F G : ℝ → ℂ}
     eulerDerivOp F t = eulerDerivOp G t := by
   have hev : F =ᶠ[𝓝 t] G := Filter.eventually_of_mem (Ioi_mem_nhds ht) fun u hu => hFG u hu
   rw [eulerDerivOp, eulerDerivOp, hev.deriv_eq]
+
 private lemma shiftEulerOp_congr_Ioi (α : ℂ) {a : ℝ} {F G : ℝ → ℂ}
     (hFG : ∀ u : ℝ, a < u → F u = G u) {t : ℝ} (ht : a < t) :
     shiftEulerOp α F t = shiftEulerOp α G t := by
   rw [shiftEulerOp, shiftEulerOp, eulerDerivOp_congr_Ioi hFG ht, hFG t ht]
+
 private lemma eulerDerivOp_const_mul (c : ℂ) (F : ℝ → ℂ) (t : ℝ) :
     eulerDerivOp (fun u => c * F u) t = c * eulerDerivOp F t := by
   rw [eulerDerivOp, eulerDerivOp, deriv_const_mul_field]
   ring
+
 private lemma shiftEulerOp_const_mul (α c : ℂ) (F : ℝ → ℂ) (t : ℝ) :
     shiftEulerOp α (fun u => c * F u) t = c * shiftEulerOp α F t := by
   rw [shiftEulerOp, shiftEulerOp, eulerDerivOp_const_mul]
   ring
+
 private lemma annihilatorChain_const_mul (badExps : List ℂ) (c : ℂ) (F : ℝ → ℂ) :
     annihilatorChain badExps (fun u => c * F u) = fun u => c * annihilatorChain badExps F u := by
   induction badExps with
@@ -217,42 +221,50 @@ private lemma annihilatorChain_const_mul (badExps : List ℂ) (c : ℂ) (F : ℝ
       ext t
       dsimp [annihilatorChain]
       rw [ih, shiftEulerOp_const_mul]
+
 private lemma contDiffOn_ofReal_Ioi (a : ℝ) :
     ContDiffOn ℝ ∞ (fun u : ℝ => (u : ℂ)) (Set.Ioi a) :=
   Complex.ofRealCLM.contDiff.contDiffOn
+
 private lemma contDiffOn_eulerDerivOp {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) :
     ContDiffOn ℝ ∞ (eulerDerivOp F) (Set.Ioi a) := by
   have hderiv : ContDiffOn ℝ ∞ (deriv F) (Set.Ioi a) :=
     (contDiffOn_infty_iff_deriv_of_isOpen isOpen_Ioi).mp hF |>.2
   exact (contDiffOn_ofReal_Ioi a).mul hderiv
+
 private lemma contDiffOn_shiftEulerOp (α : ℂ) {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) :
     ContDiffOn ℝ ∞ (shiftEulerOp α F) (Set.Ioi a) :=
   (contDiffOn_eulerDerivOp hF).sub (contDiffOn_const.mul hF)
+
 private lemma contDiffOn_iterEulerDerivOp (k : ℕ) {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) :
     ContDiffOn ℝ ∞ (iterEulerDerivOp k F) (Set.Ioi a) := by
   induction k with
   | zero => exact hF
   | succ m ih => exact contDiffOn_eulerDerivOp ih
+
 private lemma contDiffOn_annihilatorChain (badExps : List ℂ) {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) :
     ContDiffOn ℝ ∞ (annihilatorChain badExps F) (Set.Ioi a) := by
   induction badExps with
   | nil => exact hF
   | cons α tail ih => exact contDiffOn_shiftEulerOp α ih
+
 private lemma differentiableAt_of_contDiffOn_Ioi {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) {t : ℝ} (ht : a < t) :
     DifferentiableAt ℝ F t := by
   have hd : DifferentiableOn ℝ F (Set.Ioi a) :=
     (contDiffOn_infty_iff_deriv_of_isOpen isOpen_Ioi).mp hF |>.1
   exact (hd t ht).differentiableAt (Ioi_mem_nhds ht)
+
 private lemma eulerDerivOp_add {F G : ℝ → ℂ} {t : ℝ}
     (hF : DifferentiableAt ℝ F t) (hG : DifferentiableAt ℝ G t) :
     eulerDerivOp (fun u => F u + G u) t = eulerDerivOp F t + eulerDerivOp G t := by
   have hsum : deriv (fun u => F u + G u) t = deriv F t + deriv G t := deriv_add hF hG
   rw [eulerDerivOp, eulerDerivOp, eulerDerivOp, hsum, mul_add]
+
 private lemma shiftEulerOp_add (α : ℂ) {F G : ℝ → ℂ} {t : ℝ}
     (hF : DifferentiableAt ℝ F t) (hG : DifferentiableAt ℝ G t) :
     shiftEulerOp α (fun u => F u + G u) t = shiftEulerOp α F t + shiftEulerOp α G t := by
@@ -278,6 +290,7 @@ private lemma annihilatorChain_add_Ioi (badExps : List ℂ) {a : ℝ} {F G : ℝ
       have hdG : DifferentiableAt ℝ (annihilatorChain tail G) t :=
         differentiableAt_of_contDiffOn_Ioi (contDiffOn_annihilatorChain tail hG) ht
       exact shiftEulerOp_add α hdF hdG
+
 private lemma contDiffOn_cpow_Ioi (lam : ℂ) :
     ContDiffOn ℝ ∞ (fun u : ℝ => (u : ℂ) ^ lam) (Set.Ioi 0) := by
   have hlog : ContDiffOn ℝ ∞ Real.log (Set.Ioi 0) :=
@@ -287,13 +300,16 @@ private lemma contDiffOn_cpow_Ioi (lam : ℂ) :
   refine hclog.cexp.congr fun u hu => ?_
   have hne : (u : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hu)
   rw [Complex.cpow_def_of_ne_zero hne, ← Complex.ofReal_log (le_of_lt hu)]
+
 private lemma evalEulerPoly_monomial (k : ℕ) (c : ℂ) (F : ℝ → ℂ) (t : ℝ) :
     evalEulerPoly (Polynomial.monomial k c) F t = c * iterEulerDerivOp k F t := by
   rw [evalEulerPoly, Polynomial.sum_monomial_index c _ (by simp)]
+
 private lemma evalEulerPoly_add (P Q : Polynomial ℂ) (F : ℝ → ℂ) (t : ℝ) :
     evalEulerPoly (P + Q) F t = evalEulerPoly P F t + evalEulerPoly Q F t := by
   rw [evalEulerPoly, evalEulerPoly, evalEulerPoly]
   exact Polynomial.sum_add_index P Q _ (fun _ => by simp) (fun _ _ _ => add_mul _ _ _)
+
 private lemma evalEulerPoly_sub (P Q : Polynomial ℂ) (F : ℝ → ℂ) (t : ℝ) :
     evalEulerPoly (P - Q) F t = evalEulerPoly P F t - evalEulerPoly Q F t := by
   have hneg : ∀ R : Polynomial ℂ, evalEulerPoly (-R) F t = -evalEulerPoly R F t := by
@@ -304,6 +320,7 @@ private lemma evalEulerPoly_sub (P Q : Polynomial ℂ) (F : ℝ → ℂ) (t : �
     · intro k c
       rw [← map_neg, evalEulerPoly_monomial, evalEulerPoly_monomial, neg_mul]
   rw [sub_eq_add_neg, evalEulerPoly_add, hneg, ← sub_eq_add_neg]
+
 private lemma contDiffOn_evalEulerPoly (P : Polynomial ℂ) {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) :
     ContDiffOn ℝ ∞ (evalEulerPoly P F) (Set.Ioi a) := by
@@ -319,6 +336,7 @@ private lemma contDiffOn_evalEulerPoly (P : Polynomial ℂ) {a : ℝ} {F : ℝ �
       funext fun u => evalEulerPoly_monomial k c F u
     rw [heq]
     exact contDiffOn_const.mul (contDiffOn_iterEulerDerivOp k hF)
+
 private lemma eulerDerivOp_evalEulerPoly (Q : Polynomial ℂ) {a : ℝ} {F : ℝ → ℂ}
     (hF : ContDiffOn ℝ ∞ F (Set.Ioi a)) {t : ℝ} (ht : a < t) :
     eulerDerivOp (evalEulerPoly Q F) t = evalEulerPoly (Polynomial.X * Q) F t := by
@@ -338,6 +356,7 @@ private lemma eulerDerivOp_evalEulerPoly (Q : Polynomial ℂ) {a : ℝ} {F : ℝ
       funext fun u => evalEulerPoly_monomial k c F u
     rw [heq, eulerDerivOp_const_mul, Polynomial.X_mul_monomial, evalEulerPoly_monomial]
     rfl
+
 private lemma evalEulerPoly_C_mul (α : ℂ) (Q : Polynomial ℂ) (F : ℝ → ℂ) (t : ℝ) :
     evalEulerPoly (Polynomial.C α * Q) F t = α * evalEulerPoly Q F t := by
   refine Polynomial.induction_on' Q ?_ ?_

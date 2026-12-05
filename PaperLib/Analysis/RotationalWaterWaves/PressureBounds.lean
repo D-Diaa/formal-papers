@@ -604,9 +604,11 @@ section Witnesses
 `EuclideanSpace ℝ (Fin 2)` for a periodic uniform flow over $d = 1$ with flat surface
 $\eta \equiv 0$. -/
 def uniformEuclidStream (z : EuclideanSpace ℝ (Fin 2)) : ℝ := -z 1
+
 /-- Definitional function formula for `uniformEuclidStream`. -/
 lemma uniformEuclidStream_def :
     uniformEuclidStream = fun z : EuclideanSpace ℝ (Fin 2) ↦ -z 1 := rfl
+
 /-- Pointwise evaluation of `uniformEuclidStream`. -/
 @[simp, grind =] lemma uniformEuclidStream_apply (z : EuclideanSpace ℝ (Fin 2)) :
     uniformEuclidStream z = -z 1 := rfl

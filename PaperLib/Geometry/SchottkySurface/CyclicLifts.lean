@@ -55,24 +55,32 @@ lemma isCircleCCW_def (u v w : Circle) :
       0 < ((u : ℂ).re * (v : ℂ).im - (u : ℂ).im * (v : ℂ).re) +
           ((v : ℂ).re * (w : ℂ).im - (v : ℂ).im * (w : ℂ).re) +
           ((w : ℂ).re * (u : ℂ).im - (w : ℂ).im * (u : ℂ).re) := Iff.rfl
+
 private def signedArea2 (u v w : ℂ) : ℝ :=
   (u.re * v.im - u.im * v.re) + (v.re * w.im - v.im * w.re) + (w.re * u.im - w.im * u.re)
+
 private lemma isCircleCCW_iff_signedArea2 (u v w : Circle) :
     IsCircleCCW u v w ↔ 0 < signedArea2 (u : ℂ) (v : ℂ) (w : ℂ) := Iff.rfl
+
 private lemma signedArea2_eq_im (u v w : ℂ) : signedArea2 u v w = (conj (v - u) * (w - u)).im := by
   dsimp only [signedArea2]; simp only [mul_im, sub_re, sub_im, conj_re, conj_im]; ring
+
 private lemma signedArea2_cyclic (u v w : ℂ) : signedArea2 u v w = signedArea2 v w u := by
   dsimp only [signedArea2]; ring
+
 private lemma signedArea2_swap (u v w : ℂ) : signedArea2 u w v = -signedArea2 u v w := by
   dsimp only [signedArea2]; ring
+
 private lemma circle_re_sq_add_im_sq' (u : Circle) : (u : ℂ).re ^ 2 + (u : ℂ).im ^ 2 = 1 := by
   simpa [normSq_apply, sq] using
     (normSq_eq_norm_sq (u : ℂ)).trans (by rw [Circle.norm_coe]; norm_num)
+
 private lemma signedArea2_mul_circle (r : Circle) (u v w : ℂ) :
     signedArea2 ((r : ℂ) * u) ((r : ℂ) * v) ((r : ℂ) * w) = signedArea2 u v w := by
   simp only [signedArea2, mul_re, mul_im]
   linear_combination (u.re * v.im - u.im * v.re + (v.re * w.im - v.im * w.re) +
     (w.re * u.im - w.im * u.re)) * circle_re_sq_add_im_sq' r
+
 private lemma norm_affine_circle_sq (u v : Circle) (t : ℝ) :
     ‖((1 - t : ℝ) : ℂ) * (u : ℂ) + (t : ℂ) * (v : ℂ)‖ ^ 2 =
       1 - t * (1 - t) * ‖(v : ℂ) - (u : ℂ)‖ ^ 2 := by
@@ -80,6 +88,7 @@ private lemma norm_affine_circle_sq (u v : Circle) (t : ℝ) :
     ofReal_re, ofReal_im]
   linear_combination ((1 - t) ^ 2 + t * (1 - t)) * circle_re_sq_add_im_sq' u +
     (t ^ 2 + t * (1 - t)) * circle_re_sq_add_im_sq' v
+
 private lemma circle_signedArea2_ne_zero_of_pairwise_ne {u v w : Circle}
     (huv : u ≠ v) (hvw : v ≠ w) (hwu : w ≠ u) : signedArea2 (u : ℂ) (v : ℂ) (w : ℂ) ≠ 0 := by
   intro h0; rw [signedArea2_eq_im] at h0
@@ -110,20 +119,26 @@ private lemma circle_signedArea2_ne_zero_of_pairwise_ne {u v w : Circle}
 /-- Cyclic invariance of `IsCircleCCW`. -/
 lemma isCircleCCW_cyclic (u v w : Circle) : IsCircleCCW u v w ↔ IsCircleCCW v w u := by
   rw [isCircleCCW_iff_signedArea2, isCircleCCW_iff_signedArea2, signedArea2_cyclic]
+
 /-- Asymmetry of `IsCircleCCW`: swapping two points negates the orientation. -/
 lemma isCircleCCW_asymm {u v w : Circle} (h : IsCircleCCW u v w) : ¬ IsCircleCCW u w v := by
   rw [isCircleCCW_iff_signedArea2, signedArea2_swap]; linarith [show 0 < signedArea2 _ _ _ from h]
+
 lemma isCircleCCW_ne_left {u v w : Circle} (h : IsCircleCCW u v w) : u ≠ v := by
   rintro rfl; rw [isCircleCCW_iff_signedArea2, signedArea2_eq_im] at h; simp at h
+
 lemma isCircleCCW_ne_right {u v w : Circle} (h : IsCircleCCW u v w) : v ≠ w :=
   isCircleCCW_ne_left ((isCircleCCW_cyclic u v w).mp h)
+
 lemma isCircleCCW_ne_outer {u v w : Circle} (h : IsCircleCCW u v w) : w ≠ u :=
   isCircleCCW_ne_left ((isCircleCCW_cyclic v w u).mp ((isCircleCCW_cyclic u v w).mp h))
+
 /-- Trichotomy of `IsCircleCCW` on pairwise distinct points of `Circle`. -/
 lemma isCircleCCW_or_swap_of_pairwise_ne {u v w : Circle}
     (huv : u ≠ v) (hvw : v ≠ w) (hwu : w ≠ u) : IsCircleCCW u v w ∨ IsCircleCCW u w v :=
   (lt_or_gt_of_ne (circle_signedArea2_ne_zero_of_pairwise_ne huv hvw hwu)).elim
     (fun h ↦ Or.inr (by rw [isCircleCCW_iff_signedArea2, signedArea2_swap]; linarith)) Or.inl
+
 private lemma isCircleCCW_interleave_right {x₁ y₁ x₂ y₂ : Circle}
     (ha : IsCircleCCW x₁ x₂ y₁) (hb : IsCircleCCW y₁ y₂ x₁) : IsCircleCCW x₂ y₁ y₂ := by
   let rot (z : Circle) : Circle := x₁⁻¹ * z
@@ -333,6 +348,7 @@ end CircleCCW
 counterclockwise order around `ℤ/4ℤ`. -/
 def IsFin4CCW (i j k : Fin 4) : Prop :=
   ((j.val + 4 - i.val) % 4 < (k.val + 4 - i.val) % 4) ∧ i ≠ j ∧ j ≠ k ∧ k ≠ i
+
 /-- A pair `(a, b)` of Poincaré isometries realizes the cyclic half-edge boundary order
 `ord : Fin 2 × Bool ≃ Fin 4` when the four Ford boundary arcs `fordBoundaryArc (genEquiv a b e)`
 appear in strict counterclockwise order matching `ord` on `Circle`. -/
@@ -346,33 +362,40 @@ section BoundaryOrder
 lemma isFin4CCW_def (i j k : Fin 4) :
     IsFin4CCW i j k ↔
       ((j.val + 4 - i.val) % 4 < (k.val + 4 - i.val) % 4) ∧ i ≠ j ∧ j ≠ k ∧ k ≠ i := Iff.rfl
+
 instance (i j k : Fin 4) : Decidable (IsFin4CCW i j k) :=
   inferInstanceAs (Decidable
     (((j.val + 4 - i.val) % 4 < (k.val + 4 - i.val) % 4) ∧ i ≠ j ∧ j ≠ k ∧ k ≠ i))
+
 lemma isBoundaryOrder_def (a b : PoincareDisc ≃ᵢ PoincareDisc) (ord : Fin 2 × Bool ≃ Fin 4) :
     IsBoundaryOrder a b ord ↔
       ∀ {e₁ e₂ e₃ : Fin 2 × Bool}, IsFin4CCW (ord e₁) (ord e₂) (ord e₃) →
         ∀ {u₁ u₂ u₃ : Circle}, u₁ ∈ fordBoundaryArc (genEquiv a b e₁) →
           u₂ ∈ fordBoundaryArc (genEquiv a b e₂) → u₃ ∈ fordBoundaryArc (genEquiv a b e₃) →
           IsCircleCCW u₁ u₂ u₃ := Iff.rfl
+
 private lemma isFin4CCW_cyclic (i j k : Fin 4) : IsFin4CCW i j k ↔ IsFin4CCW j k i := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> decide
+
 private lemma isFin4CCW_iff_cyclicRank_lt (ord : Fin 2 × Bool ≃ Fin 4) {c e₁ e₂ : Fin 2 × Bool}
     (h1 : e₁ ≠ c) (h2 : e₂ ≠ c) :
     IsFin4CCW (ord e₁) (ord e₂) (ord c) ↔ cyclicRank ord c e₁ < cyclicRank ord c e₂ := by
   rw [isFin4CCW_cyclic, isFin4CCW_cyclic, isFin4CCW_def, cyclicRank_def, cyclicRank_def]
   exact ⟨(·.1), fun hlt ↦ ⟨hlt, ord.injective.ne h1.symm, fun h ↦ lt_irrefl _ (h ▸ hlt),
     ord.injective.ne h2⟩⟩
+
 lemma isBoundaryOrder_rotOrder {a b : PoincareDisc ≃ᵢ PoincareDisc} {ord : Fin 2 × Bool ≃ Fin 4}
     (hord : IsBoundaryOrder a b ord) (c : Fin 4) : IsBoundaryOrder a b (rotOrder c ord) := by
   intro _ _ _ hccw _ _ _ hu₁ hu₂ hu₃
   exact hord ((show ∀ x y z d : Fin 4, IsFin4CCW (x + d) (y + d) (z + d) → IsFin4CCW x y z by
     decide) _ _ _ c hccw) hu₁ hu₂ hu₃
+
 private noncomputable def ccwCardinal : Fin 4 → Circle
   | 0 => 1
   | 1 => ⟨I, mem_sphere_zero_iff_norm.mpr norm_I⟩
   | 2 => ⟨-1, mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, norm_one])⟩
   | 3 => ⟨-I, mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, norm_I])⟩
+
 private lemma isCircleCCW_of_ccwCardinal_shift (d : Fin 4) {x y z : Circle}
     (hx : (4 / 5 : ℝ) ≤ (conj (ccwCardinal d : ℂ) * (x : ℂ)).re)
     (hy : (4 / 5 : ℝ) ≤ (conj (ccwCardinal (d + 1) : ℂ) * (y : ℂ)).re)
@@ -407,9 +430,11 @@ private lemma isCircleCCW_of_ccwCardinal_shift (d : Fin 4) {x y z : Circle}
     rw [show signedArea2 (u : ℂ) (v : ℂ) (w : ℂ) = (v : ℂ).im * ((u : ℂ).re - (w : ℂ).re) -
       (u : ℂ).im * ((v : ℂ).re - (w : ℂ).re) - (w : ℂ).im * ((u : ℂ).re - (v : ℂ).re) by
         dsimp only [signedArea2]; ring]; nlinarith
+
 private lemma norm_four_fifths_ccwCardinal_eq (k : Fin 4) :
     ‖(4 / 5 : ℂ) * (ccwCardinal k : ℂ)‖ = 4 / 5 := by
   rw [norm_mul, Circle.norm_coe, mul_one]; norm_num
+
 private lemma isBoundaryOrder_of_ccwCardinal {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (ord : Fin 2 × Bool ≃ Fin 4) (hcoe : ∀ e, ((genEquiv a b e origin).toUnitDisc : ℂ) =
       (4 / 5 : ℂ) * (ccwCardinal (ord e) : ℂ)) : IsBoundaryOrder a b ord := by
@@ -445,6 +470,7 @@ private lemma isBoundaryOrder_of_ccwCardinal {a b : PoincareDisc ≃ᵢ Poincare
       (isCircleCCW_of_ccwCardinal_shift d (hj ▸ h2) (hk ▸ h3) (hi ▸ h1))
   · exact (isCircleCCW_cyclic _ _ _).mpr ((isCircleCCW_cyclic _ _ _).mpr
       (isCircleCCW_of_ccwCardinal_shift d (hk ▸ h3) (hi ▸ h1) (hj ▸ h2)))
+
 private lemma isSchottkyPair_of_ccwCardinal {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (ha : IsHolomorphicAuto a) (hb : IsHolomorphicAuto b) (ord : Fin 2 × Bool ≃ Fin 4)
     (hcoe : ∀ e, ((genEquiv a b e origin).toUnitDisc : ℂ) =
@@ -476,20 +502,25 @@ private lemma isSchottkyPair_of_ccwCardinal {a b : PoincareDisc ≃ᵢ PoincareD
   fin_cases i <;> fin_cases j <;>
     first | exact hne' rfl | (simp [ccwCardinal, normSq_apply, mul_re, mul_im] at hnsq
                               norm_num at hnsq)
+
 private noncomputable def stdGen (r : Circle) (k : Fin 4) : PoincareDisc ≃ᵢ PoincareDisc :=
   unitDiscStandardAutomorphismIsometryEquiv r (Complex.UnitDisc.mk
     ((4 / 5 : ℂ) * (ccwCardinal k : ℂ)) (by rw [norm_four_fifths_ccwCardinal_eq]; norm_num))
+
 private lemma stdGen_symm_origin (r : Circle) (k : Fin 4) :
     (((stdGen r k).symm origin).toUnitDisc : ℂ) = (4 / 5 : ℂ) * (ccwCardinal k : ℂ) := by
   simp [stdGen]
+
 private lemma stdGen_origin (r : Circle) (k : Fin 4) :
     ((stdGen r k origin).toUnitDisc : ℂ) = (r : ℂ) * -((4 / 5 : ℂ) * (ccwCardinal k : ℂ)) := by
   simp [stdGen]
 
 /-- Concrete generator `a` for a pair-of-pants Schottky pair realizing `pantsOrder`. -/
 noncomputable def orderedPantsA : PoincareDisc ≃ᵢ PoincareDisc := stdGen (ccwCardinal 3) 3
+
 /-- Concrete generator `b` for a pair-of-pants Schottky pair realizing `pantsOrder`. -/
 noncomputable def orderedPantsB : PoincareDisc ≃ᵢ PoincareDisc := stdGen (ccwCardinal 3) 1
+
 private lemma orderedPants_coe : ∀ e : Fin 2 × Bool,
     ((genEquiv orderedPantsA orderedPantsB e origin).toUnitDisc : ℂ) =
       (4 / 5 : ℂ) * (ccwCardinal (pantsOrder e) : ℂ)
@@ -505,10 +536,12 @@ private lemma orderedPants_coe : ∀ e : Fin 2 × Bool,
     rw [show ((⟨1, by decide⟩ : Fin 2), true) = (1, true) from rfl, genEquiv_one_true,
       orderedPantsB, stdGen_origin, show pantsOrder (1, true) = 2 from rfl]
     simp only [ccwCardinal]; linear_combination (4 / 5 : ℂ) * I_sq
+
 /-- `(orderedPantsA, orderedPantsB)` is a rank-2 Schottky pair. -/
 theorem isSchottkyPair_orderedPants : IsSchottkyPair orderedPantsA orderedPantsB :=
   isSchottkyPair_of_ccwCardinal ((isHolomorphicAuto_def _).mpr ⟨ccwCardinal 3, _, rfl⟩)
     ((isHolomorphicAuto_def _).mpr ⟨ccwCardinal 3, _, rfl⟩) pantsOrder orderedPants_coe
+
 /-- Concrete pants boundary-order witness: `(orderedPantsA, orderedPantsB)` realizes
 `pantsOrder`. -/
 theorem isBoundaryOrder_orderedPants : IsBoundaryOrder orderedPantsA orderedPantsB pantsOrder :=
@@ -516,8 +549,10 @@ theorem isBoundaryOrder_orderedPants : IsBoundaryOrder orderedPantsA orderedPant
 
 /-- Concrete generator `a` for a punctured-torus Schottky pair realizing `torusOrder`. -/
 noncomputable def orderedTorusA : PoincareDisc ≃ᵢ PoincareDisc := stdGen 1 2
+
 /-- Concrete generator `b` for a punctured-torus Schottky pair realizing `torusOrder`. -/
 noncomputable def orderedTorusB : PoincareDisc ≃ᵢ PoincareDisc := stdGen 1 1
+
 private lemma orderedTorus_coe : ∀ e : Fin 2 × Bool,
     ((genEquiv orderedTorusA orderedTorusB e origin).toUnitDisc : ℂ) =
       (4 / 5 : ℂ) * (ccwCardinal (torusOrder e) : ℂ)
@@ -531,10 +566,12 @@ private lemma orderedTorus_coe : ∀ e : Fin 2 × Bool,
   | (⟨1, _⟩, true) => by
     rw [show ((⟨1, by decide⟩ : Fin 2), true) = (1, true) from rfl, genEquiv_one_true,
       orderedTorusB, stdGen_origin, show torusOrder (1, true) = 3 from rfl]; simp [ccwCardinal]
+
 /-- `(orderedTorusA, orderedTorusB)` is a rank-2 Schottky pair. -/
 theorem isSchottkyPair_orderedTorus : IsSchottkyPair orderedTorusA orderedTorusB :=
   isSchottkyPair_of_ccwCardinal ((isHolomorphicAuto_def _).mpr ⟨1, _, rfl⟩)
     ((isHolomorphicAuto_def _).mpr ⟨1, _, rfl⟩) torusOrder orderedTorus_coe
+
 /-- Concrete punctured-torus boundary-order witness: `(orderedTorusA, orderedTorusB)` realizes
 `torusOrder`. -/
 theorem isBoundaryOrder_orderedTorus : IsBoundaryOrder orderedTorusA orderedTorusB torusOrder :=
@@ -582,17 +619,21 @@ theorem not_isBoundaryOrder_torus_of_pants {a b : PoincareDisc ≃ᵢ PoincareDi
 
 private def tailRay (w : InfiniteReducedWord (Fin 2)) : InfiniteReducedWord (Fin 2) :=
   ⟨fun n ↦ w (n + 1), fun n ↦ w.reduced (n + 1)⟩
+
 private lemma tailRay_zero_ne {e : Fin 2 × Bool} {w : InfiniteReducedWord (Fin 2)} (hw : w 0 = e) :
     tailRay w 0 ≠ FreeGroup.SignedGen.bar e := hw ▸ w.reduced 0
+
 private lemma consWord_tailRay_eq {e : Fin 2 × Bool} {w : InfiniteReducedWord (Fin 2)}
     (hw : w 0 = e) : consWord e (tailRay w) (tailRay_zero_ne hw) = w :=
   InfiniteReducedWord.ext fun | 0 => hw.symm | _ + 1 => rfl
+
 private lemma bowenSeriesMap_eq_cons_tail {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {e : Fin 2 × Bool} {w : InfiniteReducedWord (Fin 2)} (hw : w 0 = e) :
     h.bowenSeriesMap w = boundaryMap (genEquiv a b e) (h.isHolomorphicAuto_genEquiv e)
       (h.bowenSeriesMap (tailRay w)) := by
   have hcw := h.bowenSeriesMap_consWord e (tailRay w) (tailRay_zero_ne hw)
   rwa [consWord_tailRay_eq hw] at hcw
+
 private lemma isCircleCCW_bowenSeriesMap_anchor_iff {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {ord : Fin 2 × Bool ≃ Fin 4} (hord : IsBoundaryOrder a b ord) :
     ∀ (n : ℕ) (x y : InfiniteReducedWord (Fin 2)) (c : Fin 2 × Bool) (ζ : Circle),
@@ -633,6 +674,7 @@ private lemma isCircleCCW_bowenSeriesMap_anchor_iff {a b : PoincareDisc ≃ᵢ P
       have hbc := (birmanSeriesLt_consWord ord c e (tailRay_zero_ne hx0) (tailRay_zero_ne hy0)).symm
       rwa [consWord_tailRay_eq hx0, consWord_tailRay_eq hy0] at hbc
     · exact isCircleCCW_bowenSeriesMap_anchor_iff h hord 0 x y c ζ hζ hx hy h0
+
 private lemma isCircleCCW_bowenSeriesMap_of_distinct_third {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {ord : Fin 2 × Bool ≃ Fin 4} (hord : IsBoundaryOrder a b ord)
     {p q r : InfiniteReducedWord (Fin 2)} (hpq : p ≠ q) (hpr : p 0 ≠ r 0) (hqr : q 0 ≠ r 0) :
@@ -744,12 +786,14 @@ section CyclicLifts
 private lemma liftWord_eq {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) (i : Fin w.length) :
     liftWord w hne hcr i = shiftInt (i.val : ℤ) (periodicBiWord w hne hcr) := rfl
+
 private lemma liftWord_shift_sub {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) (i j : Fin w.length) (p : ℤ) :
     shiftInt (p + ((i.val : ℤ) - j.val)) (liftWord w hne hcr j) =
       shiftInt p (liftWord w hne hcr i) := by
   rw [liftWord_eq, liftWord_eq, shiftInt_add, shiftInt_add,
     show p + ((i.val : ℤ) - j.val) + j.val = p + i.val by ring]
+
 private lemma boundaryMap_inv_tilePrefixElem_posRay' {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) (W : BiInfiniteReducedWord (Fin 2)) (n : ℤ) :
     boundaryMap (schottkyHom a b (tilePrefixElem W n)⁻¹) (h.isHolomorphicAuto_schottkyHom _)
@@ -798,6 +842,7 @@ private lemma boundaryMap_inv_tilePrefixElem_posRay' {a b : PoincareDisc ≃ᵢ 
       ← h.bowenSeriesMap_consWord (W (-↑m - 1)) (posRay (shiftInt (-↑m) W)) hne]
     exact congrArg h.bowenSeriesMap <| InfiniteReducedWord.ext fun k ↦ by
       cases k with | zero => simp | succ j => exact congrArg W (by omega)
+
 private lemma image_inv_tilePrefixElem_poincareGeodesic' {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) (W : BiInfiniteReducedWord (Fin 2)) (n : ℤ) :
     schottkyHom a b (tilePrefixElem W n)⁻¹ ''
@@ -821,19 +866,23 @@ noncomputable def cyclicLiftGeodesic {a b : PoincareDisc ≃ᵢ PoincareDisc} (h
     (i : Fin w.length) : Set PoincareDisc :=
   poincareGeodesic (h.bowenSeriesMap (negRay (liftWord w hne hcr i)))
     (h.bowenSeriesMap (posRay (liftWord w hne hcr i)))
+
 /-- The set of cyclic lift geodesics of `w` crossing `fundamentalDomain a b`. -/
 noncomputable def cyclicLiftAxes {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w) :
     Set (Set PoincareDisc) := range (cyclicLiftGeodesic h w hne hcr)
+
 lemma cyclicLiftGeodesic_def {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w)
     (i : Fin w.length) :
     cyclicLiftGeodesic h w hne hcr i =
       poincareGeodesic (h.bowenSeriesMap (negRay (liftWord w hne hcr i)))
         (h.bowenSeriesMap (posRay (liftWord w hne hcr i))) := by rfl
+
 lemma cyclicLiftAxes_def {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w) :
     cyclicLiftAxes h w hne hcr = range (cyclicLiftGeodesic h w hne hcr) := by rfl
+
 @[simp, grind =] lemma mem_cyclicLiftAxes_iff {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) {L : Set PoincareDisc} :
@@ -849,6 +898,7 @@ theorem cyclicLiftGeodesic_inter_fundamentalDomain_nonempty {a b : PoincareDisc 
   simpa [cyclicLiftGeodesic_def, W] using (h.poincareGeodesic_inter_fundamentalDomain_nonempty_iff
     (u := h.bowenSeriesEquiv (negRay W)) (v := h.bowenSeriesEquiv (posRay W))
     (fun e ↦ h0 (congrArg (· 0) (h.bowenSeriesEquiv.injective e)))).mpr (by simpa using h0)
+
 private lemma liftWord_cross {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     {w : List (Fin 2 × Bool)} (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w)
     (i : Fin w.length) :
@@ -857,6 +907,7 @@ private lemma liftWord_cross {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSch
         fundamentalDomain a b).Nonempty := by
   simpa [cyclicLiftGeodesic_def] using
     cyclicLiftGeodesic_inter_fundamentalDomain_nonempty h hne hcr i
+
 private lemma geodesicCoding_liftWord {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     {w : List (Fin 2 × Bool)} (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w)
     (i : Fin w.length) (huv : h.bowenSeriesEquiv (negRay (liftWord w hne hcr i)) ≠
@@ -866,6 +917,7 @@ private lemma geodesicCoding_liftWord {a b : PoincareDisc ≃ᵢ PoincareDisc} (
   rw [← splice_negRay_posRay G, ← splice_negRay_posRay (liftWord w hne hcr i)]
   simp only [show negRay G = negRay (liftWord w hne hcr i) by simp [G],
     show posRay G = posRay (liftWord w hne hcr i) by simp [G]]
+
 private lemma image_tilePrefixElem_cyclicLiftGeodesic {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) (i : Fin w.length) (p : ℤ) :
@@ -971,37 +1023,45 @@ def cyclicLiftIntersections {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsScho
     Set (Sym2 (Set PoincareDisc)) :=
   {p | ∃ L₁ ∈ cyclicLiftAxes h w hne hcr, ∃ L₂ ∈ cyclicLiftAxes h w hne hcr,
     L₁ ≠ L₂ ∧ (L₁ ∩ L₂).Nonempty ∧ p = s(L₁, L₂)}
+
 lemma cyclicLiftIntersections_def {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w) :
     cyclicLiftIntersections h w hne hcr =
       {p | ∃ L₁ ∈ cyclicLiftAxes h w hne hcr, ∃ L₂ ∈ cyclicLiftAxes h w hne hcr,
         L₁ ≠ L₂ ∧ (L₁ ∩ L₂).Nonempty ∧ p = s(L₁, L₂)} := by rfl
+
 @[simp, grind =] lemma mem_cyclicLiftIntersections_iff {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) {p : Sym2 (Set PoincareDisc)} :
     p ∈ cyclicLiftIntersections h w hne hcr ↔
       ∃ L₁ ∈ cyclicLiftAxes h w hne hcr, ∃ L₂ ∈ cyclicLiftAxes h w hne hcr,
         L₁ ≠ L₂ ∧ (L₁ ∩ L₂).Nonempty ∧ p = s(L₁, L₂) := Iff.rfl
+
 /-- The deck-group orbit equivalence relation `~` on `cyclicLiftIntersections h w hne hcr`. -/
 def cyclicLiftOrbitRel {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w)
     (p q : cyclicLiftIntersections h w hne hcr) : Prop :=
   ∃ g : FreeGroup (Fin 2), Sym2.map (fun L ↦ schottkyHom a b g '' L) p.val = q.val
+
 lemma cyclicLiftOrbitRel_def {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     {w : List (Fin 2 × Bool)} (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w)
     (p q : cyclicLiftIntersections h w hne hcr) :
     cyclicLiftOrbitRel h w hne hcr p q ↔
       ∃ g : FreeGroup (Fin 2), Sym2.map (fun L ↦ schottkyHom a b g '' L) p.val = q.val := Iff.rfl
+
 private lemma schottkyHom_image_mul {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (g₁ g₂ : FreeGroup (Fin 2)) (S : Set PoincareDisc) :
     schottkyHom a b g₁ '' (schottkyHom a b g₂ '' S) = schottkyHom a b (g₁ * g₂) '' S := by
   ext z; simp [image_image, map_mul, IsometryEquiv.mul_apply]
+
 private lemma schottkyHom_image_one {a b : PoincareDisc ≃ᵢ PoincareDisc} (S : Set PoincareDisc) :
     schottkyHom a b 1 '' S = S := by ext z; simp [map_one]
+
 private lemma sym2_map_schottkyHom_one {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (s : Sym2 (Set PoincareDisc)) : Sym2.map (fun L ↦ schottkyHom a b 1 '' L) s = s := by
   rw [show (fun L : Set PoincareDisc ↦ schottkyHom a b 1 '' L) = id from
     funext (schottkyHom_image_one (a := a) (b := b)), Sym2.map_id, id_eq]
+
 private lemma sym2_map_schottkyHom_mul {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (g₁ g₂ : FreeGroup (Fin 2)) (s : Sym2 (Set PoincareDisc)) :
     Sym2.map (fun L ↦ schottkyHom a b g₁ '' L) (Sym2.map (fun L ↦ schottkyHom a b g₂ '' L) s) =
@@ -1009,6 +1069,7 @@ private lemma sym2_map_schottkyHom_mul {a b : PoincareDisc ≃ᵢ PoincareDisc}
   rw [Sym2.map_map, show ((fun L : Set PoincareDisc ↦ schottkyHom a b g₁ '' L) ∘
     (fun L ↦ schottkyHom a b g₂ '' L)) = fun L ↦ schottkyHom a b (g₁ * g₂) '' L from
       funext (schottkyHom_image_mul g₁ g₂)]
+
 /-- Setoid on `cyclicLiftIntersections h w hne hcr` given by `cyclicLiftOrbitRel`. -/
 def cyclicLiftOrbitSetoid {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w) :
@@ -1064,10 +1125,12 @@ noncomputable def schottkySelfIntersection {a b : PoincareDisc ≃ᵢ PoincareDi
     (h : IsSchottkyPair a b) (w : List (Fin 2 × Bool)) (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) : ℕ :=
   Nat.card (Quotient (cyclicLiftOrbitSetoid h w hne hcr))
+
 lemma schottkySelfIntersection_def {a b : PoincareDisc ≃ᵢ PoincareDisc} (h : IsSchottkyPair a b)
     (w : List (Fin 2 × Bool)) (hne : w ≠ []) (hcr : FreeGroup.IsCyclicallyReduced w) :
     schottkySelfIntersection h w hne hcr =
       Nat.card (Quotient (cyclicLiftOrbitSetoid h w hne hcr)) := by rfl
+
 private lemma shiftInt_liftWord_pos {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) (i : Fin w.length) :
     ∀ m : ℕ, shiftInt (m : ℤ) (liftWord w hne hcr i) = liftWord w hne hcr (finNext^[m] i)
@@ -1075,6 +1138,7 @@ private lemma shiftInt_liftWord_pos {w : List (Fin 2 × Bool)} (hne : w ≠ [])
   | k + 1 => by
     rw [Nat.cast_add, Nat.cast_one, add_comm, ← shiftInt_add, shiftInt_liftWord_pos hne hcr i k,
       ← shift_def, shift_liftWord, Function.iterate_succ_apply']
+
 private lemma shiftInt_liftWord_neg {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) (i : Fin w.length) :
     ∀ m : ℕ, shiftInt (-(m : ℤ)) (liftWord w hne hcr i) = liftWord w hne hcr (finPrev^[m] i)
@@ -1082,10 +1146,12 @@ private lemma shiftInt_liftWord_neg {w : List (Fin 2 × Bool)} (hne : w ≠ [])
   | k + 1 => by
     rw [show -(((k + 1 : ℕ) : ℤ)) = (-1 : ℤ) + -(k : ℤ) by omega, ← shiftInt_add,
       shiftInt_liftWord_neg hne hcr i k, shiftInt_neg_one_liftWord, Function.iterate_succ_apply']
+
 private lemma eq_of_prefixWord_eq {u v : InfiniteReducedWord (Fin 2)} {m : ℕ}
     (heq : prefixWord u m = prefixWord v m) {t : ℕ} (ht : t < m) : u t = v t := by
   simpa [prefixWord_def] using show (prefixWord u m)[t]'(by rw [length_prefixWord]; exact ht) =
     (prefixWord v m)[t]'(by rw [length_prefixWord]; exact ht) by simp [heq]
+
 private lemma image_pairStep_cyclicLiftGeodesic {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) {p q : DistinctPair w.length} (hstep : pairStep w p q) :
@@ -1120,6 +1186,7 @@ private lemma image_pairStep_cyclicLiftGeodesic {a b : PoincareDisc ≃ᵢ Poinc
           (((finNext m).val + (w.length - 1) : ℕ) : ℤ) by omega,
         ← Int.natCast_emod, Int.toNat_natCast, ← finPrev_val, finPrev_finNext]
     rw [hnext_img k, hm1]
+
 private lemma pairEquiv_of_chain {w : List (Fin 2 × Bool)} (f₁ f₂ : Fin w.length → Fin w.length)
     (m : ℕ) {i₁ i₂ : Fin w.length} (hne : ∀ t ≤ m, f₁^[t] i₁ ≠ f₂^[t] i₂)
     (hstep : ∀ t (ht : t < m), pairEquiv w (mkPair (hne t ht.le)) (mkPair (hne (t + 1) ht))) :
@@ -1129,6 +1196,7 @@ private lemma pairEquiv_of_chain {w : List (Fin 2 × Bool)} (f₁ f₂ : Fin w.l
   | succ k ih =>
     exact Relation.EqvGen.trans _ _ _ (ih (fun t ht ↦ hne t (ht.trans (Nat.le_succ k)))
       (fun t ht ↦ hstep t (Nat.lt_succ_of_lt ht))) (hstep k (Nat.lt_succ_self k))
+
 private lemma pairEquiv_of_cyclicLiftOrbitRel {a b : PoincareDisc ≃ᵢ PoincareDisc}
     (h : IsSchottkyPair a b) {w : List (Fin 2 × Bool)} (hne : w ≠ [])
     (hcr : FreeGroup.IsCyclicallyReduced w) (hprim : ¬ Group.IsProperPower (FreeGroup.mk w))
@@ -1323,6 +1391,7 @@ theorem schottkySelfIntersection_eq_wordSelfIntersection {a b : PoincareDisc ≃
       exact ⟨⟨Quotient.mk (pairEquivSetoid w) (mkPair hij), (hlink_iff hij).mp hinter⟩,
         congrArg (Quotient.mk _) (Subtype.ext rfl)⟩⟩
   exact (Nat.card_congr (Equiv.ofBijective toQuot hbij)).symm
+
 /-- Curve-level self-intersection identity: `#(I_γ / ~) = curveSelfIntersection ord γ` for the
 unoriented primitive curve `γ = mkCurve (FreeGroup.mk w)`. -/
 theorem schottkySelfIntersection_eq_curveSelfIntersection {a b : PoincareDisc ≃ᵢ PoincareDisc}

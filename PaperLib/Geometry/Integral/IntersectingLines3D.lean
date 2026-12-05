@@ -49,33 +49,52 @@ open Real (two_pi_pos cos sin cos_add sin_add cos_add_pi_div_two sin_add_pi_div_
 /-! ### Section 1: Planar Unoriented Line Kinematic Integral in a 2D Affine Plane -/
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev S2m := (volume : Measure E3).toSphere
+
 private abbrev A3 := AffineSubspace ℝ E3
+
 private abbrev I2π : Set ℝ := Ioo 0 (2 * Real.pi)
+
 private abbrev hitSet (K : ConvexBody E3) : Set A3 := {G | ((G : Set E3) ∩ K).Nonempty}
+
 private abbrev mC {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] (a : β) :
     Measurable (fun _ : α ↦ a) := measurable_const
+
 private abbrev mF := @measurable_fst
+
 private abbrev mS := @measurable_snd
+
 private abbrev uV := polarUnitVec
+
 private abbrev hP : ℝ := Real.pi / 2
+
 private abbrev P3 := planeSubspace3D
+
 private abbrev L3 := lineSubspace3D
+
 private lemma finS2 : IsFiniteMeasure S2m :=
   ⟨by rw [InnerProductGeometry.toSphere_volume_univ_fin3]; exact ENNReal.ofReal_lt_top⟩
+
 private lemma one_fourth_enn : (1 / 4 : ℝ≥0∞) = (1 / 2 : ℝ≥0∞) ^ 2 := by
   rw [one_div, show (1 / 2 : ℝ≥0∞) = 2⁻¹ from one_div _, ← ENNReal.inv_pow]; norm_num
+
 private lemma oR_ind_hit (K : ConvexBody E3) :
     (fun G ↦ ENNReal.ofReal (indicator (hitSet K) (1 : A3 → ℝ) G)) = indicator (hitSet K) 1 := by
   funext G; by_cases hG : G ∈ hitSet K <;> simp [hG]
+
 private def chartDir {W : Submodule ℝ E3} (e : R2 ≃ₗᵢ[ℝ] W) (θ : ℝ) : S2 :=
   ⟨(e (uV θ) : E3), mem_sphere_zero_iff_norm.mpr ((e.norm_map _).trans (norm_polarUnitVec θ))⟩
+
 private def pLine (p₀ : E3) {W : Submodule ℝ E3} (e : R2 ≃ₗᵢ[ℝ] W) (θ p : ℝ) : A3 :=
   L3 (chartDir e θ) (p₀ + p • (e (uV (θ + hP)) : E3))
+
 private def cP (E : A3) (h : finrank ℝ E.direction = 2) : R2 ≃ₗᵢ[ℝ] E.direction :=
   ((stdOrthonormalBasis ℝ E.direction).reindex (finCongr h)).repr.symm
+
 private lemma uPol_orth (θ : ℝ) : ⟪uV (θ + hP), uV θ⟫_ℝ = 0 := by
   dsimp [uV, hP]; rw [← polarOrthVec_eq_polarUnitVec]; exact inner_polarOrthVec_polarUnitVec θ
+
 private lemma uPol_expand (α : ℝ) (q : R2) :
     q = ⟪uV α, q⟫_ℝ • uV α + ⟪uV (α + hP), q⟫_ℝ • uV (α + hP) := by
   have hid (β : ℝ) : ⟪uV β, q⟫_ℝ = q 0 * cos β + q 1 * sin β := by
@@ -85,6 +104,7 @@ private lemma uPol_expand (α : ℝ) (q : R2) :
     PiLp.smul_apply, smul_eq_mul, uV, hP, polarUnitVec_apply_zero, polarUnitVec_apply_one, hid α,
     hid (α + Real.pi / 2), cos_add_pi_div_two, sin_add_pi_div_two] <;>
     linear_combination -q _ * cos_sq_add_sin_sq α
+
 private lemma lintegral_Ioo_2pi_add {h : ℝ → ℝ≥0∞} (hh : ∀ t, h (t + 2 * Real.pi) = h t) (c : ℝ) :
     ∫⁻ t in I2π, h (c + t) ∂volume = ∫⁻ t in I2π, h t ∂volume := by
   rw [setLIntegral_congr Ioo_ae_eq_Ioc, setLIntegral_congr Ioo_ae_eq_Ioc]
@@ -95,6 +115,7 @@ private lemma lintegral_Ioo_2pi_add {h : ℝ → ℝ≥0∞} (hh : ∀ t, h (t +
   have hf := (isAddFundamentalDomain_Ioc two_pi_pos c).setLIntegral_eq
     (isAddFundamentalDomain_Ioc two_pi_pos 0) h (Function.Periodic.map_vadd_zmultiples hh)
   rw [zero_add] at hf; exact hs.trans hf
+
 private lemma lintegral_Ioo_2pi_neg {h : ℝ → ℝ≥0∞} (hh : ∀ t, h (t + 2 * Real.pi) = h t) :
     ∫⁻ t in I2π, h (-t) ∂volume = ∫⁻ t in I2π, h t ∂volume := by
   have hi (t : ℝ) : I2π.indicator (fun s ↦ h (2 * Real.pi - s)) t =
@@ -108,6 +129,7 @@ private lemma lintegral_Ioo_2pi_neg {h : ℝ → ℝ≥0∞} (hh : ∀ t, h (t +
       by rw [← hh (-t), add_comm (-t), ← sub_eq_add_neg], ← lintegral_indicator measurableSet_Ioo,
     lintegral_congr hi, lintegral_neg_eq_self (fun s ↦ I2π.indicator h (2 * Real.pi + s)),
     lintegral_add_left_eq_self _ (2 * Real.pi), lintegral_indicator measurableSet_Ioo]
+
 private lemma exists_angle_of_iso2 (L : R2 ≃ₗᵢ[ℝ] R2) : ∃ (φ s : ℝ), s ^ 2 = 1 ∧
     (∀ θ, L (uV θ) = uV (φ + s * θ)) ∧ (∀ θ, L (uV (θ + hP)) = s • uV (φ + s * θ + hP)) := by
   let a₀ := L (uV 0) 0; let c₀ := L (uV 0) 1; let a₁ := L (uV hP) 0; let c₁ := L (uV hP) 1
@@ -140,6 +162,7 @@ private lemma exists_angle_of_iso2 (L : R2 ≃ₗᵢ[ℝ] R2) : ∃ (φ s : ℝ)
   refine ⟨φ, s, hs_sq, hL_pol, fun θ ↦ ?_⟩; rw [hL_pol (θ + hP)]; ext i
   rcases eq_or_eq_neg_of_sq_eq_sq s 1 (by linarith) with hs1 | hs1 <;> fin_cases i <;>
     simp [uV, hP, polarUnitVec_apply_zero, polarUnitVec_apply_one, hs1, cos_add, sin_add] <;> ring
+
 private lemma lintegral_pLine_eq_of_chart {E : A3} {p₀ p₁ : E3} (hp₀ : p₀ ∈ E) (hp₁ : p₁ ∈ E)
     (e₀ e₁ : R2 ≃ₗᵢ[ℝ] E.direction) (f : A3 → ℝ≥0∞) :
     ∫⁻ θ in I2π, ∫⁻ p : ℝ, f (pLine p₀ e₀ θ p) ∂volume ∂volume =
@@ -223,6 +246,7 @@ theorem planeLineIntegral2D_def (E : AffineSubspace ℝ E3) (f : AffineSubspace 
   unfold planeLineIntegral2D; rfl
 
 private abbrev p2L := planeLineLIntegral2D
+
 private abbrev p2I := planeLineIntegral2D
 
 @[simp] theorem planeLineLIntegral2D_zero (E : AffineSubspace ℝ E3) :
@@ -276,6 +300,7 @@ private lemma chart_slice_compact_convex (p₀ : E3) {W : Submodule ℝ E3} (e :
   refine ⟨((isometry_add_left p₀).comp (isometry_subtype_coe.comp e.isometry)).isClosedEmbedding
     |>.isCompact_preimage K.isCompact, fun x hx y hy a b ha hb hab ↦ ?_⟩
   simpa [smul_add, add_add_add_comm, ← add_smul, hab] using K.convex hx hy ha hb hab
+
 private lemma lineHit_iff_mem_lineProjCoord (p₀ : E3) {W : Submodule ℝ E3} (e : R2 ≃ₗᵢ[ℝ] W)
     (K : ConvexBody E3) (θ p : ℝ) : ((pLine p₀ e θ p : Set E3) ∩ K).Nonempty ↔ p ∈ lineProjCoord
       (θ + hP) '' (complexEuclideanEquiv.symm '' {x : R2 | p₀ + (e x : E3) ∈ (K : Set E3)}) := by
@@ -291,6 +316,7 @@ private lemma lineHit_iff_mem_lineProjCoord (p₀ : E3) {W : Submodule ℝ E3} (
     change p₀ + p • (e (uV (θ + hP)) : E3) + ⟪uV θ, q⟫_ℝ • (e (uV θ) : E3) ∈ (K : Set E3)
     rw [add_assoc, ← Submodule.coe_smul, ← Submodule.coe_smul, ← Submodule.coe_add, ← map_smul,
       ← map_smul, ← map_add, add_comm (p • _), ← hq]; exact hqC
+
 private lemma hit_chart_bound (p₀ : E3) {W : Submodule ℝ E3} (e : R2 ≃ₗᵢ[ℝ] W)
     (K : ConvexBody E3) : ∃ R : ℝ, 0 < R ∧ ∀ θ p y : ℝ,
       p₀ + p • (e (uV (θ + hP)) : E3) + y • (e (uV θ) : E3) ∈ (K : Set E3) → |p| ≤ R := by
@@ -347,10 +373,12 @@ theorem planeLineIntegral2D_hit_eq_croftonPerimeter2D (v : S2) (t : ℝ) (K : Co
     (hii (hP + Real.pi)), hw_per.intervalIntegral_add_eq hP 0, hw_per.intervalIntegral_add_eq
     (hP + Real.pi) 0, zero_add, intervalIntegral.integral_of_le Real.pi_pos.le,
     integral_Ioc_eq_integral_Ioo]; ring
+
 private lemma int_toReal_ne_top {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
     {g : α → ℝ≥0∞} (hg_m : Measurable g) (hg_f : ∫⁻ x, g x ∂μ ≠ ⊤)
     (hf_eq : ∀ᵐ x ∂μ, f x = (g x).toReal) : ∫ x, f x ∂μ = (∫⁻ x, g x ∂μ).toReal := by
   rw [integral_congr_ae hf_eq, integral_toReal hg_m.aemeasurable (ae_lt_top hg_m hg_f)]
+
 private lemma p2I_eq_toReal {v : S2} {t : ℝ} {ψ : A3 → ℝ} (hψ_nn : ∀ G, 0 ≤ ψ G)
     (hψ_meas : Measurable fun p : S2 × E3 ↦ ψ (L3 p.1 p.2))
     (ht_ne : p2L (P3 v t) (fun G ↦ ENNReal.ofReal (ψ G)) ≠ ⊤) :
@@ -370,6 +398,7 @@ private lemma p2I_eq_toReal {v : S2} {t : ℝ} {ψ : A3 → ℝ} (hψ_nn : ∀ G
     rw [p2L, planeLineLIntegral2D, dite_eq_left_of_eq_true (eq_true h), htop,
       ENNReal.mul_top (by norm_num)]) (ae_of_all _ fun θ ↦ integral_eq_lintegral_of_nonneg_ae
     (ae_of_all _ fun _ ↦ hψ_nn _) (hm_θp.comp ((mC θ).prodMk measurable_id)).aestronglyMeasurable)
+
 private lemma measurable_line_hit_indicator (K : ConvexBody E3) :
     Measurable fun p : S2 × E3 ↦ indicator (hitSet K) (1 : A3 → ℝ) (L3 p.1 p.2) := by
   let C (n : ℕ) : Set ((S2 × E3) × Icc (-(n : ℝ)) n) :=
@@ -422,6 +451,7 @@ theorem planeLineLIntegral2D_hit_eq_ofReal_croftonPerimeter2D (v : S2) (t : ℝ)
 
 private abbrev eqLine (v : S2) (t θ p : ℝ) : A3 :=
   L3 (equatorVec v θ) (t • (v : E3) + p • (equatorVec v (θ + hP) : E3))
+
 private lemma measurable_eqLine_pair : Measurable fun r : ((S2 × ℝ) × ℝ) × ℝ ↦
     (equatorVec r.1.1.1 r.1.2, r.1.1.2 • (r.1.1.1 : E3) +
       r.2 • (equatorVec r.1.1.1 (r.1.2 + hP) : E3)) :=
@@ -429,6 +459,7 @@ private lemma measurable_eqLine_pair : Measurable fun r : ((S2 × ℝ) × ℝ) �
     (continuous_subtype_val.measurable.comp mF.fst.fst)).add (mS.smul
     (continuous_subtype_val.measurable.comp (equatorVec_measurable.comp
       (mF.fst.fst.prodMk (mF.snd.add measurable_const))))))
+
 private lemma ob_inner_eqV (v : S2) (z : Fin 2 → ℝ) (θ : ℝ) :
     ⟪((orthBasisFrame v).repr.symm (WithLp.toLp 2 z) : E3), (equatorVec v θ : E3)⟫_ℝ =
       cos θ * z 0 + sin θ * z 1 := by
@@ -437,8 +468,10 @@ private lemma ob_inner_eqV (v : S2) (z : Fin 2 → ℝ) (θ : ℝ) :
   rw [(orthBasisFrame v).repr.symm.inner_map_map, EuclideanSpace.inner_eq_star_dotProduct,
     dotProduct, Fin.sum_univ_two]
   simp [uV, polarUnitVec_apply_zero, polarUnitVec_apply_one, mul_comm]
+
 private lemma finI2π : IsFiniteMeasure (volume.restrict I2π) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioo_lt_top⟩
+
 private lemma lintegral_plane_2d_jacobian (v : S2) {θ₁ θ₂ : ℝ} (hsin : sin (θ₂ - θ₁) ≠ 0)
     {g : ℝ → ℝ → ℝ≥0∞} (hg : Measurable (Function.uncurry g)) :
     ENNReal.ofReal |sin (θ₂ - θ₁)| * ∫⁻ x : (ℝ ∙ (v : E3))ᗮ,
@@ -476,6 +509,7 @@ private lemma lintegral_plane_2d_jacobian (v : S2) {θ₁ θ₂ : ℝ} (hsin : s
       (PiLp.volume_preserving_toLp (Fin 2))).lintegral_comp hxm]
   exact congrArg (ENNReal.ofReal |sin (θ₂ - θ₁)| * ·)
     (lintegral_congr fun z ↦ by dsimp [G]; rw [hLa z]; rfl)
+
 private lemma intersecting_lines_step1_abstract (w : ℝ → ℝ → ℝ≥0∞) (hw_top : ∀ a b, w a b ≠ ⊤)
     (G : E3 → S2 → ℝ → ℝ → ℝ≥0∞)
     (hG : Measurable fun q : (E3 × S2) × (ℝ × ℝ) ↦ w q.2.1 q.2.2 * G q.1.1 q.1.2 q.2.1 q.2.2) :
@@ -511,6 +545,7 @@ private lemma intersecting_lines_step1_abstract (w : ℝ → ℝ → ℝ≥0∞)
         K ((x : E3) + t • (v : E3)) v θ₁ θ₂) from
       hm_xθ1.comp ((mF.prodMk (mC θ₁)).prodMk mS)).aemeasurable).trans
     (setLIntegral_congr_fun measurableSet_Ioo fun θ₂ _ ↦ lintegral_const_mul' _ _ (hw_top θ₁ θ₂))
+
 private lemma intersecting_lines_step2 {Φ : A3 → A3 → ℝ≥0∞}
     (hΦ : Measurable fun p : (S2 × E3) × (S2 × E3) ↦ Φ (L3 p.1.1 p.1.2) (L3 p.2.1 p.2.2))
     (v : S2) (t : ℝ) :
@@ -664,6 +699,7 @@ private lemma norm_sq_plane_chart_add (v : S2) (t : ℝ) (e : R2 ≃ₗᵢ[ℝ] 
       (direction_planeSubspace3D v t ▸ (e x).2), mul_zero]
   simpa [← sq, norm_smul, mem_sphere_zero_iff_norm.mp v.2, show ‖(e x : E3)‖ = ‖x‖ from
     e.norm_map x] using norm_add_sq_eq_norm_sq_add_norm_sq_real horth
+
 private lemma plane_slice_empty_of_closedBall {R : ℝ} {S : Set E3} (hS : S ⊆ closedBall 0 R)
     {v : S2} {t : ℝ} (ht : t ∉ Icc (-R) R) : (S ∩ P3 v t) = ∅ := by
   ext x; simp only [mem_inter_iff, SetLike.mem_coe, mem_planeSubspace3D_iff, mem_empty_iff_false,

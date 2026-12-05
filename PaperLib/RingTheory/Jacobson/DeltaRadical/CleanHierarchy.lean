@@ -158,6 +158,7 @@ theorem isStronglyJCleanElem_iff_commute_self {a : R} : IsStronglyJCleanElem a �
   · have hj_eq : a - e = j := (eq_sub_of_add_eq' hsum.symm).symm
     exact ⟨e, he, hj_eq.symm ▸ hj, hsum ▸ (Commute.refl e).add_right hcomm⟩
   · exact ⟨e, a - e, he, hj, hcomm.sub_right (Commute.refl e), (add_sub_cancel e a).symm⟩
+
 /-- In `a = e + d` (`d ∈ deltaRadical R`), `e` commutes with `d` iff `e` commutes with `a`. -/
 theorem isStronglyDeltaCleanElem_iff_commute_self {a : R} : IsStronglyDeltaCleanElem a ↔
       ∃ e : R, IsIdempotentElem e ∧ a - e ∈ deltaRadical R ∧ Commute e a := by
@@ -166,40 +167,48 @@ theorem isStronglyDeltaCleanElem_iff_commute_self {a : R} : IsStronglyDeltaClean
   · have hd_eq : a - e = d := (eq_sub_of_add_eq' hsum.symm).symm
     exact ⟨e, he, hd_eq.symm ▸ hd, hsum ▸ (Commute.refl e).add_right hcomm⟩
   · exact ⟨e, a - e, he, hd, hcomm.sub_right (Commute.refl e), (add_sub_cancel e a).symm⟩
+
 /-- Every strongly $J$-clean element of a ring `R` is $J$-clean. -/
 theorem IsStronglyJCleanElem.isJCleanElem {a : R} (ha : IsStronglyJCleanElem a) :
     IsJCleanElem a := by
   rcases isStronglyJCleanElem_iff.mp ha with ⟨e, j, he, hj, _, hsum⟩
   exact isJCleanElem_iff.mpr ⟨e, j, he, hj, hsum⟩
+
 /-- Every $J$-clean element of a ring `R` is $\Delta$-clean. -/
 theorem IsJCleanElem.isDeltaCleanElem {a : R} (ha : IsJCleanElem a) : IsDeltaCleanElem a := by
   rcases isJCleanElem_iff.mp ha with ⟨e, j, he, hj, hsum⟩
   exact isDeltaCleanElem_iff.mpr ⟨e, j, he, mem_deltaRadical_of_mem_jacobson hj, hsum⟩
+
 /-- Every strongly $J$-clean element of a ring `R` is strongly $\Delta$-clean. -/
 theorem IsStronglyJCleanElem.isStronglyDeltaCleanElem {a : R} (ha : IsStronglyJCleanElem a) :
     IsStronglyDeltaCleanElem a := by
   rcases isStronglyJCleanElem_iff.mp ha with ⟨e, j, he, hj, hcomm, hsum⟩
   exact isStronglyDeltaCleanElem_iff.mpr
     ⟨e, j, he, mem_deltaRadical_of_mem_jacobson hj, hcomm, hsum⟩
+
 /-- Every strongly $\Delta$-clean element of a ring `R` is $\Delta$-clean. -/
 theorem IsStronglyDeltaCleanElem.isDeltaCleanElem {a : R} (ha : IsStronglyDeltaCleanElem a) :
     IsDeltaCleanElem a := by
   rcases isStronglyDeltaCleanElem_iff.mp ha with ⟨e, d, he, hd, _, hsum⟩
   exact isDeltaCleanElem_iff.mpr ⟨e, d, he, hd, hsum⟩
+
 /-- Every uniquely clean element of a ring `R` is clean. -/
 theorem IsUniqueCleanElem.isCleanElem {a : R} (ha : IsUniqueCleanElem a) : IsCleanElem a := by
   obtain ⟨e, ⟨he, hu⟩, _⟩ := isUniqueCleanElem_iff.mp ha
   exact isCleanElem_iff.mpr ⟨e, a - e, he, hu, (add_sub_cancel e a).symm⟩
+
 /-- Every uniquely $\Delta$-clean element of a ring `R` is $\Delta$-clean. -/
 theorem IsUniquelyDeltaCleanElem.isDeltaCleanElem {a : R} (ha : IsUniquelyDeltaCleanElem a) :
     IsDeltaCleanElem a := by
   obtain ⟨e, ⟨he, hd⟩, _⟩ := isUniquelyDeltaCleanElem_iff.mp ha
   exact isDeltaCleanElem_iff.mpr ⟨e, a - e, he, hd, (add_sub_cancel e a).symm⟩
+
 /-- Every $\Delta$-clean element `a = e + d` is clean via `a = (1 - e) + (d + 2e - 1)`. -/
 theorem IsDeltaCleanElem.isCleanElem {a : R} (ha : IsDeltaCleanElem a) : IsCleanElem a := by
   rcases isDeltaCleanElem_iff.mp ha with ⟨e, d, he, hd, rfl⟩
   have hu := mem_deltaRadical_iff.mp hd (2 * e - 1) (isUnit_two_mul_sub_one_of_isIdempotentElem he)
   exact isCleanElem_iff.mpr ⟨1 - e, d + (2 * e - 1), he.one_sub, hu, by noncomm_ring⟩
+
 /-- Every strongly $\Delta$-clean element `a = e + d` is strongly clean via
 `a = (1 - e) + (d + 2e - 1)`. -/
 theorem IsStronglyDeltaCleanElem.isStronglyCleanElem {a : R} (ha : IsStronglyDeltaCleanElem a) :
@@ -210,12 +219,15 @@ theorem IsStronglyDeltaCleanElem.isStronglyCleanElem {a : R} (ha : IsStronglyDel
     ((Commute.one_left d).sub_left hcomm).add_right
       (commute_one_sub_two_mul_sub_one_of_isIdempotentElem he)
   exact isStronglyCleanElem_iff.mpr ⟨1 - e, d + (2 * e - 1), he.one_sub, hu, hc, by noncomm_ring⟩
+
 /-- Every $J$-clean element of a ring `R` is clean. -/
 theorem IsJCleanElem.isCleanElem {a : R} (ha : IsJCleanElem a) : IsCleanElem a :=
   ha.isDeltaCleanElem.isCleanElem
+
 /-- Every strongly $J$-clean element of a ring `R` is strongly clean. -/
 theorem IsStronglyJCleanElem.isStronglyCleanElem {a : R} (ha : IsStronglyJCleanElem a) :
     IsStronglyCleanElem a := ha.isStronglyDeltaCleanElem.isStronglyCleanElem
+
 /-- Over any ring `R`, an element `a : R` admits at most one $\Delta$-spectral idempotent. -/
 theorem IsDeltaSpectralIdempotent.eq {a p q : R} (hp : IsDeltaSpectralIdempotent a p)
     (hq : IsDeltaSpectralIdempotent a q) : p = q := by
@@ -225,16 +237,19 @@ theorem IsDeltaSpectralIdempotent.eq {a p q : R} (hp : IsDeltaSpectralIdempotent
     (show (a + p) - (a + q) = p - q by abel) ▸ (deltaRadical R).sub_mem hp_mem hq_mem
   exact eq_of_isIdempotentElem_of_commute_of_sub_mem_deltaRadical hp_idem hq_idem
     (mul_comm_of_mem_doubleCommutant hp_comm hq_comm) hsub
+
 /-- Every $J$-spectral idempotent of `a : R` is a $\Delta$-spectral idempotent of `a`. -/
 theorem IsJSpectralIdempotent.isDeltaSpectralIdempotent {a p : R}
     (hp : IsJSpectralIdempotent a p) : IsDeltaSpectralIdempotent a p := by
   rcases isJSpectralIdempotent_iff.mp hp with ⟨hp_idem, hp_comm, hp_mem⟩
   exact isDeltaSpectralIdempotent_iff.mpr
     ⟨hp_idem, hp_comm, mem_deltaRadical_of_mem_jacobson hp_mem⟩
+
 /-- Over any ring `R`, an element `a : R` admits at most one $J$-spectral idempotent. -/
 theorem IsJSpectralIdempotent.eq {a p q : R} (hp : IsJSpectralIdempotent a p)
     (hq : IsJSpectralIdempotent a q) : p = q :=
   hp.isDeltaSpectralIdempotent.eq hq.isDeltaSpectralIdempotent
+
 /-- If `p` is a $J$-spectral idempotent of `a : R`, then `1 - p` is a Koliha–Patrício spectral
 idempotent of `a` (`IsSpectralIdempotent a (1 - p)`). -/
 theorem IsJSpectralIdempotent.isSpectralIdempotent_one_sub {a p : R}
@@ -252,55 +267,67 @@ theorem IsJSpectralIdempotent.isSpectralIdempotent_one_sub {a p : R}
   have hqnil : IsQuasinilpotent (a * (1 - p)) :=
     hprod ▸ isQuasinilpotent_of_mem_jacobson (Ideal.mul_mem_right (1 - p) (Ring.jacobson R) hp_mem)
   exact isSpectralIdempotent_iff.mpr ⟨hp_idem.one_sub, hq_comm, hu, hqnil⟩
+
 /-- Every $J$-quasipolar element of a ring `R` is $\Delta$-quasipolar. -/
 theorem IsJQuasipolarElem.isDeltaQuasipolarElem {a : R} (ha : IsJQuasipolarElem a) :
     IsDeltaQuasipolarElem a := by
   rcases isJQuasipolarElem_iff.mp ha with ⟨p, hp⟩
   exact isDeltaQuasipolarElem_iff.mpr ⟨p, hp.isDeltaSpectralIdempotent⟩
+
 /-- Every $J$-quasipolar element of a ring `R` is quasipolar. -/
 theorem IsJQuasipolarElem.isQuasipolarElem {a : R} (ha : IsJQuasipolarElem a) :
     IsQuasipolarElem a := by
   rcases isJQuasipolarElem_iff.mp ha with ⟨p, hp⟩
   exact isQuasipolarElem_iff.mpr ⟨1 - p, hp.isSpectralIdempotent_one_sub⟩
+
 /-- Every strongly $J$-clean ring is a $J$-clean ring. -/
 instance (priority := 100) IsStronglyJCleanRing.toIsJCleanRing [IsStronglyJCleanRing R] :
     IsJCleanRing R :=
   isJCleanRing_iff.mpr fun a ↦ (IsStronglyJCleanRing.isStronglyJCleanElem a).isJCleanElem
+
 /-- Every $J$-clean ring is a $\Delta$-clean ring. -/
 instance (priority := 100) IsJCleanRing.toIsDeltaCleanRing [IsJCleanRing R] :
     IsDeltaCleanRing R :=
   isDeltaCleanRing_iff.mpr fun a ↦ (IsJCleanRing.isJCleanElem a).isDeltaCleanElem
+
 /-- Every strongly $J$-clean ring is a strongly $\Delta$-clean ring. -/
 instance (priority := 100) IsStronglyJCleanRing.toIsStronglyDeltaCleanRing
     [IsStronglyJCleanRing R] : IsStronglyDeltaCleanRing R :=
   isStronglyDeltaCleanRing_iff.mpr fun a ↦
     (IsStronglyJCleanRing.isStronglyJCleanElem a).isStronglyDeltaCleanElem
+
 /-- Every strongly $\Delta$-clean ring is a $\Delta$-clean ring. -/
 instance (priority := 100) IsStronglyDeltaCleanRing.toIsDeltaCleanRing
     [IsStronglyDeltaCleanRing R] : IsDeltaCleanRing R :=
   isDeltaCleanRing_iff.mpr fun a ↦
     (IsStronglyDeltaCleanRing.isStronglyDeltaCleanElem a).isDeltaCleanElem
+
 /-- Every $\Delta$-clean ring is a clean ring. -/
 instance (priority := 100) IsDeltaCleanRing.toIsCleanRing [IsDeltaCleanRing R] : IsCleanRing R :=
   isCleanRing_iff.mpr fun a ↦ (IsDeltaCleanRing.isDeltaCleanElem a).isCleanElem
+
 /-- Every strongly $\Delta$-clean ring is a strongly clean ring. -/
 instance (priority := 100) IsStronglyDeltaCleanRing.toIsStronglyCleanRing
     [IsStronglyDeltaCleanRing R] : IsStronglyCleanRing R :=
   isStronglyCleanRing_iff.mpr fun a ↦
     (IsStronglyDeltaCleanRing.isStronglyDeltaCleanElem a).isStronglyCleanElem
+
 /-- Every uniquely clean ring is a clean ring. -/
 instance (priority := 100) IsUniqueCleanRing.toIsCleanRing [IsUniqueCleanRing R] :
     IsCleanRing R :=
   isCleanRing_iff.mpr fun a ↦ (IsUniqueCleanRing.isUniqueCleanElem a).isCleanElem
+
 /-- Every $J$-quasipolar ring is a $\Delta$-quasipolar ring. -/
 instance (priority := 100) IsJQuasipolarRing.toIsDeltaQuasipolarRing [IsJQuasipolarRing R] :
     IsDeltaQuasipolarRing R :=
   isDeltaQuasipolarRing_iff.mpr fun a ↦
     (IsJQuasipolarRing.isJQuasipolarElem a).isDeltaQuasipolarElem
+
 /-- Every $J$-quasipolar ring is a quasipolar ring. -/
 instance (priority := 100) IsJQuasipolarRing.toIsQuasipolarRing [IsJQuasipolarRing R] :
     IsQuasipolarRing R :=
   isQuasipolarRing_iff.mpr fun a ↦ (IsJQuasipolarRing.isJQuasipolarElem a).isQuasipolarElem
+
 /-- Every $J$-quasipolar ring is strongly $J$-clean via $J$-quasipolarity of `a - 1`. -/
 instance (priority := 100) IsJQuasipolarRing.toIsStronglyJCleanRing [IsJQuasipolarRing R] :
     IsStronglyJCleanRing R := by
@@ -313,6 +340,7 @@ instance (priority := 100) IsJQuasipolarRing.toIsStronglyJCleanRing [IsJQuasipol
   exact isStronglyJCleanElem_iff_commute_self.mpr
     ⟨1 - p, hp_idem.one_sub, (show a - (1 - p) = a - 1 + p by abel) ▸ hp_mem,
       (mem_commutant_iff_commute.mp he_comm).symm⟩
+
 /-- Every $\Delta$-quasipolar ring is strongly $\Delta$-clean via $\Delta$-quasipolarity of
 `a - 1`. -/
 instance (priority := 100) IsDeltaQuasipolarRing.toIsStronglyDeltaCleanRing
@@ -327,22 +355,26 @@ instance (priority := 100) IsDeltaQuasipolarRing.toIsStronglyDeltaCleanRing
   exact isStronglyDeltaCleanElem_iff_commute_self.mpr
     ⟨1 - p, hp_idem.one_sub, (show a - (1 - p) = a - 1 + p by abel) ▸ hp_mem,
       (mem_commutant_iff_commute.mp he_comm).symm⟩
+
 variable (R) in
 /-- Over any $\Delta$-clean ring `R`,
 `deltaRadical R = Ideal.asNonUnitalSubring (Ring.jacobson R)`. -/
 theorem deltaRadical_eq_jacobson_of_isDeltaCleanRing [IsDeltaCleanRing R] :
     deltaRadical R = Ideal.asNonUnitalSubring (Ring.jacobson R) :=
   deltaRadical_eq_jacobson_of_isCleanRing R
+
 /-- Over any $\Delta$-clean ring `R`, `x ∈ deltaRadical R ↔ x ∈ Ring.jacobson R`. -/
 theorem mem_deltaRadical_iff_mem_jacobson_of_isDeltaCleanRing [IsDeltaCleanRing R] {x : R} :
     x ∈ deltaRadical R ↔ x ∈ Ring.jacobson R := by
   rw [deltaRadical_eq_jacobson_of_isDeltaCleanRing R, Ideal.mem_asNonUnitalSubring]
+
 /-- A ring `R` is $\Delta$-clean if and only if `R` is $J$-clean. -/
 theorem isDeltaCleanRing_iff_isJCleanRing : IsDeltaCleanRing R ↔ IsJCleanRing R := by
   refine ⟨fun h ↦ isJCleanRing_iff.mpr fun a ↦ ?_, fun _ ↦ inferInstance⟩
   obtain ⟨e, d, he, hd, rfl⟩ := isDeltaCleanElem_iff.mp (@IsDeltaCleanRing.isDeltaCleanElem R _ h a)
   exact isJCleanElem_iff.mpr ⟨e, d, he,
     (@mem_deltaRadical_iff_mem_jacobson_of_isDeltaCleanRing R _ h d).mp hd, rfl⟩
+
 /-- A ring `R` is strongly $\Delta$-clean if and only if `R` is strongly $J$-clean. -/
 theorem isStronglyDeltaCleanRing_iff_isStronglyJCleanRing :
     IsStronglyDeltaCleanRing R ↔ IsStronglyJCleanRing R := by
@@ -352,6 +384,7 @@ theorem isStronglyDeltaCleanRing_iff_isStronglyJCleanRing :
     (@IsStronglyDeltaCleanRing.isStronglyDeltaCleanElem R _ h a)
   exact isStronglyJCleanElem_iff.mpr ⟨e, d, he,
     (@mem_deltaRadical_iff_mem_jacobson_of_isDeltaCleanRing R _ hD d).mp hd, hc, rfl⟩
+
 /-- A ring `R` is $\Delta$-quasipolar if and only if `R` is $J$-quasipolar. -/
 theorem isDeltaQuasipolarRing_iff_isJQuasipolarRing :
     IsDeltaQuasipolarRing R ↔ IsJQuasipolarRing R := by
@@ -550,6 +583,7 @@ theorem sub_one_mem_jacobson_of_isUnit_of_isUniqueCleanRing [IsUniqueCleanRing R
       congrArg Subtype.val h10
   rw [he0, zero_add] at hsum
   exact hsum.symm ▸ hw
+
 /-- Every uniquely clean ring is $J$-quasipolar (hence quasipolar, $\Delta$-quasipolar, strongly
 $J$-clean, and strongly $\Delta$-clean). -/
 instance (priority := 100) IsUniqueCleanRing.isJQuasipolarRing [IsUniqueCleanRing R] :
@@ -562,6 +596,7 @@ instance (priority := 100) IsUniqueCleanRing.isJQuasipolarRing [IsUniqueCleanRin
   exact isJQuasipolarElem_iff.mpr ⟨1 - e, isJSpectralIdempotent_iff.mpr ⟨he.one_sub, hp_comm,
     hsum ▸ (Ring.jacobson R).add_mem (two_mem_jacobson_of_isUniqueCleanRing R)
       (sub_one_mem_jacobson_of_isUnit_of_isUniqueCleanRing hu)⟩⟩
+
 /-- **Cui–Chen local residue sufficiency (localness)**: if `(R ⧸ Ring.jacobson R) ≃+* ZMod 2`, then
 `R` is a local ring. -/
 theorem isLocalRing_of_quotient_jacobson_equiv_zmod_two
@@ -577,6 +612,7 @@ theorem isLocalRing_of_quotient_jacobson_equiv_zmod_two
   rw [hunit a, hunit b]
   have hφab : φ a + φ b = 1 := by rw [← map_add, hab, map_one]
   exact (by decide : ∀ x y : ZMod 2, x + y = 1 → IsUnit x ∨ IsUnit y) (φ a) (φ b) hφab
+
 /-- **Cui–Chen local residue sufficiency (unique cleanness)**: if
 `(R ⧸ Ring.jacobson R) ≃+* ZMod 2`, then `R` is uniquely clean. -/
 theorem isUniqueCleanRing_of_quotient_jacobson_equiv_zmod_two
@@ -605,6 +641,7 @@ theorem isUniqueCleanRing_of_quotient_jacobson_equiv_zmod_two
       have h := (hunit (a - 1)).mp hue
       rw [map_sub, h1, map_one, sub_self] at h
       exact zero_ne_one h
+
 /-- **Cui–Chen local residue necessity**: if `R` is a local $\Delta$-clean ring, then
 `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)`. -/
 theorem nonempty_quotient_jacobson_equiv_zmod_two_of_isLocalRing_of_isDeltaCleanRing
@@ -636,6 +673,7 @@ theorem nonempty_quotient_jacobson_equiv_zmod_two_of_isLocalRing_of_isDeltaClean
       map_add' := fun x y ↦ by
         rcases hz01 x with rfl | rfl <;> rcases hz01 y with rfl | rfl <;>
           simp only [add_zero, zero_add, h11, h11Z, ↓reduceIte, h10Z] }⟩
+
 /-- **Cui–Chen residue-field characterization**: `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)` iff
 `R` is both local and uniquely clean. -/
 theorem nonempty_quotient_jacobson_equiv_zmod_two_iff :
@@ -647,6 +685,7 @@ theorem nonempty_quotient_jacobson_equiv_zmod_two_iff :
       (@IsJCleanRing.toIsDeltaCleanRing R _ (@IsStronglyJCleanRing.toIsJCleanRing R _
         (@IsJQuasipolarRing.toIsStronglyJCleanRing R _
           (@IsUniqueCleanRing.isJQuasipolarRing R _ h2))))⟩
+
 /-- Seven-way Cui–Chen equivalence for local clean/quasipolar rings via `R ⧸ J(R) ≃+* ZMod 2`. -/
 theorem local_deltaClean_tfae :
     List.TFAE
@@ -681,6 +720,7 @@ theorem isStronglyDeltaCleanElem_iff_isDeltaCleanElem_of_isIdempotentCentral
     obtain ⟨e, d, he, hd, rfl⟩ := isDeltaCleanElem_iff.mp ha
     exact isStronglyDeltaCleanElem_iff.mpr
       ⟨e, d, he, hd, IsIdempotentCentral.commute_of_isIdempotentElem he d, rfl⟩⟩
+
 /-- Over `[IsIdempotentCentral R]`, strongly $J$-clean and $J$-clean coincide elementwise. -/
 theorem isStronglyJCleanElem_iff_isJCleanElem_of_isIdempotentCentral [IsIdempotentCentral R]
     {a : R} : IsStronglyJCleanElem a ↔ IsJCleanElem a :=
@@ -688,6 +728,7 @@ theorem isStronglyJCleanElem_iff_isJCleanElem_of_isIdempotentCentral [IsIdempote
     obtain ⟨e, j, he, hj, rfl⟩ := isJCleanElem_iff.mp ha
     exact isStronglyJCleanElem_iff.mpr
       ⟨e, j, he, hj, IsIdempotentCentral.commute_of_isIdempotentElem he j, rfl⟩⟩
+
 /-- Every abelian $\Delta$-clean ring is uniquely clean. -/
 theorem isUniqueCleanRing_of_isIdempotentCentral_of_isDeltaCleanRing [IsIdempotentCentral R]
     [IsDeltaCleanRing R] : IsUniqueCleanRing R := by
@@ -716,6 +757,7 @@ theorem isUniqueCleanRing_of_isIdempotentCentral_of_isDeltaCleanRing [IsIdempote
       (deltaRadical R).sub_mem (hu_sub_one (a - e) (hae.symm ▸ hu)) (hu_sub_one (a - f) huf)
   exact eq_of_isIdempotentElem_of_commute_of_sub_mem_deltaRadical hf he
     (IsIdempotentCentral.commute_of_isIdempotentElem hf e) hdiff
+
 /-- **Moussavi–Danchev–Javan–Hasanzadeh abelian equivalence**: over any abelian ring `R`
 (`[IsIdempotentCentral R]`), $\Delta$-quasipolar, strongly $\Delta$-clean, $\Delta$-clean,
 uniquely clean, $J$-quasipolar, strongly $J$-clean, and $J$-clean coincide. -/
@@ -732,30 +774,37 @@ theorem abelian_deltaClean_tfae [IsIdempotentCentral R] :
   tfae_have 7 → 3 := fun h ↦ @IsJCleanRing.toIsDeltaCleanRing R _ h
   tfae_have 3 → 4 := fun h ↦ @isUniqueCleanRing_of_isIdempotentCentral_of_isDeltaCleanRing R _ _ h
   tfae_finish
+
 /-- Over an abelian ring `R`, `IsDeltaQuasipolarRing R ↔ IsUniqueCleanRing R`. -/
 theorem isDeltaQuasipolarRing_iff_isUniqueCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsDeltaQuasipolarRing R ↔ IsUniqueCleanRing R :=
   (abelian_deltaClean_tfae (R := R)).out 1 4
+
 /-- Over an abelian ring `R`, `IsStronglyDeltaCleanRing R ↔ IsDeltaCleanRing R`. -/
 theorem isStronglyDeltaCleanRing_iff_isDeltaCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsStronglyDeltaCleanRing R ↔ IsDeltaCleanRing R :=
   (abelian_deltaClean_tfae (R := R)).out 2 3
+
 /-- Over an abelian ring `R`, `IsStronglyDeltaCleanRing R ↔ IsUniqueCleanRing R`. -/
 theorem isStronglyDeltaCleanRing_iff_isUniqueCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsStronglyDeltaCleanRing R ↔ IsUniqueCleanRing R :=
   (abelian_deltaClean_tfae (R := R)).out 2 4
+
 /-- Over an abelian ring `R`, `IsDeltaCleanRing R ↔ IsUniqueCleanRing R`. -/
 theorem isDeltaCleanRing_iff_isUniqueCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsDeltaCleanRing R ↔ IsUniqueCleanRing R :=
   (abelian_deltaClean_tfae (R := R)).out 3 4
+
 /-- Over an abelian ring `R`, `IsJQuasipolarRing R ↔ IsUniqueCleanRing R`. -/
 theorem isJQuasipolarRing_iff_isUniqueCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsJQuasipolarRing R ↔ IsUniqueCleanRing R :=
   (abelian_deltaClean_tfae (R := R)).out 5 4
+
 /-- Over an abelian ring `R`, `IsStronglyJCleanRing R ↔ IsJCleanRing R`. -/
 theorem isStronglyJCleanRing_iff_isJCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsStronglyJCleanRing R ↔ IsJCleanRing R :=
   (abelian_deltaClean_tfae (R := R)).out 6 7
+
 /-- Over an abelian ring `R`, `IsJCleanRing R ↔ IsUniqueCleanRing R`. -/
 theorem isJCleanRing_iff_isUniqueCleanRing_of_isIdempotentCentral
     [IsIdempotentCentral R] : IsJCleanRing R ↔ IsUniqueCleanRing R :=
@@ -783,11 +832,13 @@ theorem two_mem_deltaRadical_of_isDeltaCleanRing [IsDeltaCleanRing R] :
     rw [one_add_one_eq_two] at key
     rw [key, ← hsum, sub_self])
   exact h2d.symm ▸ (deltaRadical R).neg_mem hd
+
 variable (R) in
 /-- Over any $\Delta$-clean ring `R`, `(2 : R)` belongs to `Ring.jacobson R`. -/
 theorem two_mem_jacobson_of_isDeltaCleanRing [IsDeltaCleanRing R] : (2 : R) ∈ Ring.jacobson R :=
   mem_deltaRadical_iff_mem_jacobson_of_isDeltaCleanRing.mp
     (two_mem_deltaRadical_of_isDeltaCleanRing R)
+
 /-- **Unit-conjugation invariance in commutants**: if `a = e + (a - e)` is the unique $\Delta$-clean
 decomposition of `a : R`, then every unit `u ∈ commutant a` commutes with `e`. -/
 theorem commute_of_isUniquelyDeltaCleanElem_of_isUnit {a e u : R}
@@ -812,6 +863,7 @@ theorem commute_of_isUniquelyDeltaCleanElem_of_isUnit {a e u : R}
   change (v : R) * e = e * v
   calc (v : R) * e = ((v : R) * e * ↑v⁻¹) * v := by rw [mul_assoc, v.inv_mul, mul_one]
     _ = e * v := by rw [heq]
+
 /-- Every uniquely $\Delta$-clean square-zero element `x : R` (`x ^ 2 = 0`) belongs to
 `deltaRadical R`. -/
 theorem mem_deltaRadical_of_sq_eq_zero_of_isUniquelyDeltaCleanElem {x : R}
@@ -841,12 +893,14 @@ theorem mem_deltaRadical_of_sq_eq_zero_of_isUniquelyDeltaCleanElem {x : R}
     ((deltaRadical R).add_mem h2ed_mem ((deltaRadical R).mul_mem hd hd))
   have he0 : e = 0 := eq_zero_of_mem_deltaRadical_of_isIdempotentElem he_mem he
   simpa only [he0, sub_zero] using hd
+
 /-- Over any uniquely $\Delta$-clean ring `R`, every square-zero element (`x ^ 2 = 0`) belongs to
 `deltaRadical R`. -/
 theorem mem_deltaRadical_of_sq_eq_zero_of_isUniquelyDeltaCleanRing [IsUniquelyDeltaCleanRing R]
     {x : R} (hx : x ^ 2 = 0) : x ∈ deltaRadical R :=
   mem_deltaRadical_of_sq_eq_zero_of_isUniquelyDeltaCleanElem
     (IsUniquelyDeltaCleanRing.isUniquelyDeltaCleanElem x) hx
+
 /-- Every uniquely $\Delta$-clean ring is abelian (`IsIdempotentCentral R`). -/
 theorem IsUniquelyDeltaCleanRing.isIdempotentCentral [IsUniquelyDeltaCleanRing R] :
     IsIdempotentCentral R := by
@@ -865,6 +919,7 @@ theorem IsUniquelyDeltaCleanRing.isIdempotentCentral [IsUniquelyDeltaCleanRing R
       ⟨he, by rw [sub_self]; exact (deltaRadical R).zero_mem⟩
   rw [IsIdempotentElem.leftShear_def] at hfeq
   exact add_left_cancel (hfeq.trans (add_zero e).symm)
+
 /-- Every uniquely $\Delta$-clean ring is uniquely clean. -/
 instance (priority := 100) IsUniquelyDeltaCleanRing.toIsUniqueCleanRing
     [IsUniquelyDeltaCleanRing R] : IsUniqueCleanRing R :=
@@ -872,6 +927,7 @@ instance (priority := 100) IsUniquelyDeltaCleanRing.toIsUniqueCleanRing
     IsUniquelyDeltaCleanRing.isIdempotentCentral
     (isDeltaCleanRing_iff.mpr fun a ↦
       (IsUniquelyDeltaCleanRing.isUniquelyDeltaCleanElem a).isDeltaCleanElem)
+
 /-- Every uniquely clean ring is uniquely $\Delta$-clean. -/
 theorem isUniquelyDeltaCleanRing_of_isUniqueCleanRing [IsUniqueCleanRing R] :
     IsUniquelyDeltaCleanRing R := by
@@ -891,24 +947,29 @@ theorem isUniquelyDeltaCleanRing_of_isUniqueCleanRing [IsUniqueCleanRing R] :
       ⟨hf.one_sub, hu_f⟩ ⟨he.one_sub, hu_e⟩
   have key : f - e = (1 - e) - (1 - f) := by abel
   exact sub_eq_zero.mp (by rw [key, h1eq, sub_self])
+
 /-- A ring `R` is uniquely $\Delta$-clean if and only if `R` is uniquely clean. -/
 theorem isUniquelyDeltaCleanRing_iff_isUniqueCleanRing :
     IsUniquelyDeltaCleanRing R ↔ IsUniqueCleanRing R :=
   ⟨fun _ ↦ inferInstance, fun h ↦ @isUniquelyDeltaCleanRing_of_isUniqueCleanRing R _ h⟩
+
 /-- Every subsingleton ring is uniquely $\Delta$-clean. -/
 theorem isUniquelyDeltaCleanRing_of_subsingleton [Subsingleton R] : IsUniquelyDeltaCleanRing R :=
   isUniquelyDeltaCleanRing_iff.mpr fun a ↦ isUniquelyDeltaCleanElem_iff.mpr
     ⟨0, ⟨IsIdempotentElem.zero, by
       have h0 : a - 0 = 0 := Subsingleton.elim _ _
       rw [h0]; exact (deltaRadical R).zero_mem⟩, fun e _ ↦ Subsingleton.elim e 0⟩
+
 /-- Every subsingleton ring is an instance of `IsUniquelyDeltaCleanRing`. -/
 instance (priority := 100) IsUniquelyDeltaCleanRing.ofSubsingleton [Subsingleton R] :
     IsUniquelyDeltaCleanRing R :=
   isUniquelyDeltaCleanRing_of_subsingleton
+
 /-- Every subsingleton ring is an instance of `IsUniqueCleanRing`. -/
 instance (priority := 100) IsUniqueCleanRing.ofSubsingleton [Subsingleton R] :
     IsUniqueCleanRing R :=
   @IsUniquelyDeltaCleanRing.toIsUniqueCleanRing R _ IsUniquelyDeltaCleanRing.ofSubsingleton
+
 /-- Every subsingleton ring is $\Delta$-quasipolar. -/
 theorem isDeltaQuasipolarRing_of_subsingleton [Subsingleton R] : IsDeltaQuasipolarRing R :=
   @IsJQuasipolarRing.toIsDeltaQuasipolarRing R _
@@ -928,6 +989,7 @@ private lemma isJCleanRing_of_ringEquiv {A B : Type*} [Ring A] [Ring B] (τ : A 
     obtain ⟨e, j, he, hj, hsum⟩ := Ring.isJCleanElem_iff.mp (h.isJCleanElem (τ.symm b))
     exact Ring.isJCleanElem_iff.mpr ⟨τ e, τ j, he.map τ, (mem_jacobson_iff τ).mpr hj,
       by rw [← map_add, ← hsum, τ.apply_symm_apply]⟩
+
 /-- Isomorphism invariance of `Ring.IsJCleanRing`. -/
 theorem isJCleanRing_iff (σ : R ≃+* S) : Ring.IsJCleanRing R ↔ Ring.IsJCleanRing S :=
   ⟨isJCleanRing_of_ringEquiv σ, isJCleanRing_of_ringEquiv σ.symm⟩
@@ -939,14 +1001,17 @@ private lemma isStronglyJCleanRing_of_ringEquiv {A B : Type*} [Ring A] [Ring B] 
       Ring.isStronglyJCleanElem_iff.mp (h.isStronglyJCleanElem (τ.symm b))
     exact Ring.isStronglyJCleanElem_iff.mpr ⟨τ e, τ j, he.map τ, (mem_jacobson_iff τ).mpr hj,
       hc.map τ, by rw [← map_add, ← hsum, τ.apply_symm_apply]⟩
+
 /-- Isomorphism invariance of `Ring.IsStronglyJCleanRing`. -/
 theorem isStronglyJCleanRing_iff (σ : R ≃+* S) :
     Ring.IsStronglyJCleanRing R ↔ Ring.IsStronglyJCleanRing S :=
   ⟨isStronglyJCleanRing_of_ringEquiv σ, isStronglyJCleanRing_of_ringEquiv σ.symm⟩
+
 /-- Isomorphism invariance of `Ring.IsDeltaCleanRing`. -/
 theorem isDeltaCleanRing_iff (σ : R ≃+* S) : Ring.IsDeltaCleanRing R ↔ Ring.IsDeltaCleanRing S :=
   Ring.isDeltaCleanRing_iff_isJCleanRing.trans
     ((isJCleanRing_iff σ).trans Ring.isDeltaCleanRing_iff_isJCleanRing.symm)
+
 /-- Isomorphism invariance of `Ring.IsStronglyDeltaCleanRing`. -/
 theorem isStronglyDeltaCleanRing_iff (σ : R ≃+* S) :
     Ring.IsStronglyDeltaCleanRing R ↔ Ring.IsStronglyDeltaCleanRing S :=
@@ -963,10 +1028,12 @@ private lemma isUniqueCleanRing_of_ringEquiv {A B : Type*} [Ring A] [Ring B] (τ
         fun f ⟨hf, huf⟩ ↦ ?_⟩
     have hfeq := huniq (τ.symm f) ⟨hf.map τ.symm, by simpa only [map_sub] using huf.map τ.symm⟩
     simpa only [τ.apply_symm_apply] using congrArg τ hfeq
+
 /-- Isomorphism invariance of `Ring.IsUniqueCleanRing`. -/
 theorem isUniqueCleanRing_iff (σ : R ≃+* S) :
     Ring.IsUniqueCleanRing R ↔ Ring.IsUniqueCleanRing S :=
   ⟨isUniqueCleanRing_of_ringEquiv σ, isUniqueCleanRing_of_ringEquiv σ.symm⟩
+
 /-- Isomorphism invariance of `Ring.IsUniquelyDeltaCleanRing`. -/
 theorem isUniquelyDeltaCleanRing_iff (σ : R ≃+* S) :
     Ring.IsUniquelyDeltaCleanRing R ↔ Ring.IsUniquelyDeltaCleanRing S :=
@@ -984,10 +1051,12 @@ private lemma isJQuasipolarRing_of_ringEquiv {A B : Type*} [Ring A] [Ring B] (τ
         (mem_doubleCommutant_iff τ (a := τ.symm b) (y := p)).mpr hp_comm
     · simpa only [map_add, τ.apply_symm_apply] using
         (mem_jacobson_iff τ (x := τ.symm b + p)).mpr hp_mem
+
 /-- Isomorphism invariance of `Ring.IsJQuasipolarRing`. -/
 theorem isJQuasipolarRing_iff (σ : R ≃+* S) :
     Ring.IsJQuasipolarRing R ↔ Ring.IsJQuasipolarRing S :=
   ⟨isJQuasipolarRing_of_ringEquiv σ, isJQuasipolarRing_of_ringEquiv σ.symm⟩
+
 /-- Isomorphism invariance of `Ring.IsDeltaQuasipolarRing`. -/
 theorem isDeltaQuasipolarRing_iff (σ : R ≃+* S) :
     Ring.IsDeltaQuasipolarRing R ↔ Ring.IsDeltaQuasipolarRing S :=
@@ -1006,6 +1075,7 @@ private lemma isQuasipolarRing_of_ringEquiv {A B : Type*} [Ring A] [Ring B] (τ 
     · simpa only [map_add, τ.apply_symm_apply] using hu.map τ
     · simpa only [map_mul, τ.apply_symm_apply] using
         (isQuasinilpotent_iff τ (a := τ.symm b * p)).mpr hqnil
+
 /-- Isomorphism invariance of `Ring.IsQuasipolarRing`. -/
 theorem isQuasipolarRing_iff (σ : R ≃+* S) :
     Ring.IsQuasipolarRing R ↔ Ring.IsQuasipolarRing S :=
@@ -1028,6 +1098,7 @@ theorem sq_sub_self_mem_jacobson_of_isDeltaCleanRing [IsDeltaCleanRing R] (x : R
   exact (Ring.jacobson R).sub_mem ((Ring.jacobson R).add_mem ((Ring.jacobson R).add_mem
     ((Ring.jacobson R).mul_mem_left e hj) (Ideal.mul_mem_right e (Ring.jacobson R) hj))
     ((Ring.jacobson R).mul_mem_left j hj)) hj
+
 /-- Over any $\Delta$-clean ring `R`, `x ^ 2 - x ∈ deltaRadical R` for every `x : R`. -/
 theorem sq_sub_self_mem_deltaRadical_of_isDeltaCleanRing [IsDeltaCleanRing R] (x : R) :
     x ^ 2 - x ∈ deltaRadical R :=
@@ -1073,27 +1144,35 @@ theorem not_isDeltaCleanRing [Nontrivial R] : ¬ Ring.IsDeltaCleanRing R[X] := b
   have hvanish : p.coeff (3 * (p.natDegree + 1)) = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
   exact ((isUnit_one.neg : IsUnit (-1 : R)).pow (p.natDegree + 1)).ne_zero
     ((hcoeff (p.natDegree + 1)).symm.trans hvanish)
+
 /-- For every nontrivial ring `R`, `R[X]` is not strongly $\Delta$-clean. -/
 theorem not_isStronglyDeltaCleanRing [Nontrivial R] : ¬ Ring.IsStronglyDeltaCleanRing R[X] :=
   fun h ↦ not_isDeltaCleanRing h.toIsDeltaCleanRing
+
 /-- For every nontrivial ring `R`, `R[X]` is not $\Delta$-quasipolar. -/
 theorem not_isDeltaQuasipolarRing [Nontrivial R] : ¬ Ring.IsDeltaQuasipolarRing R[X] :=
   fun h ↦ not_isStronglyDeltaCleanRing h.toIsStronglyDeltaCleanRing
+
 /-- For every nontrivial ring `R`, `R[X]` is not $J$-clean. -/
 theorem not_isJCleanRing [Nontrivial R] : ¬ Ring.IsJCleanRing R[X] :=
   fun h ↦ not_isDeltaCleanRing h.toIsDeltaCleanRing
+
 /-- For every nontrivial ring `R`, `R[X]` is not strongly $J$-clean. -/
 theorem not_isStronglyJCleanRing [Nontrivial R] : ¬ Ring.IsStronglyJCleanRing R[X] :=
   fun h ↦ not_isJCleanRing h.toIsJCleanRing
+
 /-- For every nontrivial ring `R`, `R[X]` is not $J$-quasipolar. -/
 theorem not_isJQuasipolarRing [Nontrivial R] : ¬ Ring.IsJQuasipolarRing R[X] :=
   fun h ↦ not_isDeltaQuasipolarRing h.toIsDeltaQuasipolarRing
+
 /-- For every nontrivial ring `R`, `R[X]` is not uniquely clean. -/
 theorem not_isUniqueCleanRing [Nontrivial R] : ¬ Ring.IsUniqueCleanRing R[X] :=
   fun h ↦ not_isJQuasipolarRing h.isJQuasipolarRing
+
 /-- For every nontrivial ring `R`, `R[X]` is not uniquely $\Delta$-clean. -/
 theorem not_isUniquelyDeltaCleanRing [Nontrivial R] : ¬ Ring.IsUniquelyDeltaCleanRing R[X] :=
   fun h ↦ not_isUniqueCleanRing h.toIsUniqueCleanRing
+
 /-- Sharpness of `[Nontrivial R]`: when `[Subsingleton R]`, `R[X]` is $\Delta$-quasipolar. -/
 theorem isDeltaQuasipolarRing_of_subsingleton [Subsingleton R] :
     Ring.IsDeltaQuasipolarRing R[X] := Ring.isDeltaQuasipolarRing_of_subsingleton
@@ -1138,34 +1217,42 @@ theorem not_isDeltaCleanRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivi
       _ = 0 := by rw [hann, mul_zero]
   exact one_ne_zero
     (by simpa only [single_apply_same, Matrix.zero_apply] using congrFun (congrFun hEjj j) j)
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not strongly $\Delta$-clean. -/
 theorem not_isStronglyDeltaCleanRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsStronglyDeltaCleanRing (Matrix n n R) :=
   fun h ↦ not_isDeltaCleanRing h.toIsDeltaCleanRing
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not $\Delta$-quasipolar. -/
 theorem not_isDeltaQuasipolarRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsDeltaQuasipolarRing (Matrix n n R) :=
   fun h ↦ not_isStronglyDeltaCleanRing h.toIsStronglyDeltaCleanRing
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not $J$-clean. -/
 theorem not_isJCleanRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsJCleanRing (Matrix n n R) :=
   fun h ↦ not_isDeltaCleanRing h.toIsDeltaCleanRing
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not strongly $J$-clean. -/
 theorem not_isStronglyJCleanRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsStronglyJCleanRing (Matrix n n R) :=
   fun h ↦ not_isJCleanRing h.toIsJCleanRing
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not $J$-quasipolar. -/
 theorem not_isJQuasipolarRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsJQuasipolarRing (Matrix n n R) :=
   fun h ↦ not_isDeltaQuasipolarRing h.toIsDeltaQuasipolarRing
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not uniquely clean. -/
 theorem not_isUniqueCleanRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsUniqueCleanRing (Matrix n n R) :=
   fun h ↦ not_isJQuasipolarRing h.isJQuasipolarRing
+
 /-- For `[Nontrivial n]` and `[Nontrivial R]`, `Matrix n n R` is not uniquely $\Delta$-clean. -/
 theorem not_isUniquelyDeltaCleanRing {n R : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     [Ring R] [Nontrivial R] : ¬ Ring.IsUniquelyDeltaCleanRing (Matrix n n R) :=
   fun h ↦ not_isUniqueCleanRing h.toIsUniqueCleanRing
+
 /-- Sharpness of `[Nontrivial R]`: when `[Subsingleton R]`, `Matrix n n R` is
 $\Delta$-quasipolar. -/
 theorem isDeltaQuasipolarRing_of_subsingleton {n R : Type*} [Fintype n] [DecidableEq n] [Ring R]
@@ -1203,6 +1290,7 @@ theorem isUnit_upperTriangularSubring_fin_two_zmod_two_iff
       rw [Matrix.mul_apply, Fin.sum_univ_two]
       fin_cases i <;> fin_cases j <;> simp [h00, h11, h10, CharTwo.add_self_eq_zero]
     exact isUnit_iff_exists.mpr ⟨A, hAA, hAA⟩
+
 /-- An element `A` of `upperTriangularSubring (Fin 2) (ZMod 2)` belongs to `Ring.jacobson` iff both
 main diagonal entries vanish (`A ∈ strictUpperIdeal2 (ZMod 2)`). -/
 theorem mem_jacobson_upperTriangularSubring_fin_two_zmod_two_iff
@@ -1266,11 +1354,13 @@ instance instIsJQuasipolarRingUpperTriangularFinTwoZModTwo :
       rw [Matrix.add_apply, h00, one_apply_eq]; decide
     · change (A.1 + (1 : Matrix (Fin 2) (Fin 2) (ZMod 2))) 1 1 = 0
       rw [Matrix.add_apply, h11, one_apply_eq]; decide
+
 /-- `upperTriangularSubring (Fin 2) (ZMod 2)` has equal $\Delta$-radical and Jacobson radical. -/
 theorem deltaRadical_upperTriangularSubring_fin_two_zmod_two :
     Ring.deltaRadical (upperTriangularSubring (Fin 2) (ZMod 2)) =
       Ideal.asNonUnitalSubring (Ring.jacobson (upperTriangularSubring (Fin 2) (ZMod 2))) :=
   Ring.deltaRadical_eq_jacobson_of_isDeltaCleanRing _
+
 /-- Membership in `Ring.deltaRadical (upperTriangularSubring (Fin 2) (ZMod 2))` holds iff both main
 diagonal entries vanish. -/
 theorem mem_deltaRadical_upperTriangularSubring_fin_two_zmod_two_iff
@@ -1279,6 +1369,7 @@ theorem mem_deltaRadical_upperTriangularSubring_fin_two_zmod_two_iff
       A.1 0 0 = 0 ∧ A.1 1 1 = 0 := by
   rw [deltaRadical_upperTriangularSubring_fin_two_zmod_two, Ideal.mem_asNonUnitalSubring,
     mem_jacobson_upperTriangularSubring_fin_two_zmod_two_iff]
+
 /-- `upperTriangularSubring (Fin 2) (ZMod 2)` is not abelian (`¬ Ring.IsIdempotentCentral`). -/
 theorem not_isIdempotentCentral_upperTriangularSubring_fin_two_zmod_two :
     ¬ Ring.IsIdempotentCentral (upperTriangularSubring (Fin 2) (ZMod 2)) := by
@@ -1297,14 +1388,17 @@ theorem not_isIdempotentCentral_upperTriangularSubring_fin_two_zmod_two :
   rw [single_mul_single_same, one_mul, single_apply_same,
     single_mul_single_of_ne (h := (by decide : (1 : Fin 2) ≠ 0)), Matrix.zero_apply] at h01
   exact one_ne_zero h01
+
 /-- `upperTriangularSubring (Fin 2) (ZMod 2)` is not uniquely clean. -/
 theorem not_isUniqueCleanRing_upperTriangularSubring_fin_two_zmod_two :
     ¬ Ring.IsUniqueCleanRing (upperTriangularSubring (Fin 2) (ZMod 2)) :=
   fun h ↦ not_isIdempotentCentral_upperTriangularSubring_fin_two_zmod_two h.isIdempotentCentral
+
 /-- `upperTriangularSubring (Fin 2) (ZMod 2)` is not uniquely $\Delta$-clean. -/
 theorem not_isUniquelyDeltaCleanRing_upperTriangularSubring_fin_two_zmod_two :
     ¬ Ring.IsUniquelyDeltaCleanRing (upperTriangularSubring (Fin 2) (ZMod 2)) :=
   fun h ↦ not_isUniqueCleanRing_upperTriangularSubring_fin_two_zmod_two h.toIsUniqueCleanRing
+
 /-- Explicit non-uniqueness of $\Delta$-clean decompositions in
 `upperTriangularSubring (Fin 2) (ZMod 2)`: `A = E₀₀ + E₀₁` has two distinct $\Delta$-clean
 idempotents `A` and `E₀₀`, while `A` is its unique $\Delta$-spectral idempotent. -/

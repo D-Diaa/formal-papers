@@ -629,6 +629,7 @@ endomorphism `Action.leftRegularHom g.unop`. -/
 theorem endLeftRegularMulEquiv_symm_apply_asHom (g : Gᵐᵒᵖ) :
     ((endLeftRegularMulEquiv G).symm g).asHom =
       Action.leftRegularHom (A := Action.leftRegular G) g.unop := by rfl
+
 variable {G} in
 /-- Applying `(PaperLib.Action.endLeftRegularMulEquiv G).symm (MulOpposite.op g)` at `a : G`
 multiplies on the right by `g`. -/

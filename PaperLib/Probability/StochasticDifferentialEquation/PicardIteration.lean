@@ -275,6 +275,7 @@ private lemma sum_integral_sq_indepMultiIto_le {Ω ι κ : Type*} [Fintype ι] [
   rw [← integral_finsetSum Finset.univ fun i _ ↦ hG2_ω i, ← integral_const_mul]
   exact integral_mono_ae (integrable_finsetSum Finset.univ fun i _ ↦ hG2_ω i)
     ((hZ_eval s).const_mul c) (hpt.mono fun ω hω ↦ hω s k)
+
 private lemma isStronglyPredictable_toLp {Ω ι : Type*} [Finite ι] {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {f : ι → ℝ≥0 → Ω → ℝ} (hf : ∀ i, IsStronglyPredictable ℱ (f i)) :
     IsStronglyPredictable ℱ (fun t ω ↦ WithLp.toLp 2 fun i ↦ f i t ω) := by

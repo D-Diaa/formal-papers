@@ -440,6 +440,7 @@ section Algebraic
 variable {p : ℝ≥0∞} {A B : ℝ} [Fact (0 < p)] [Fact (A < B)]
 
 private lemma hAB_lt : A < B := Fact.out
+
 private lemma hp_pos : (0 : ℝ≥0∞) < p := Fact.out
 
 /-- Zero element of `LocalizedHardySpace p A B`. -/

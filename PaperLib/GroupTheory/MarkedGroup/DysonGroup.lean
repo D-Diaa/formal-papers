@@ -86,6 +86,7 @@ theorem modIntHom_def (k : ℕ) :
     modIntHom (A := A) k =
       lift (fun i : Multiplicative ℤ ↦ single (Multiplicative.ofAdd (i.toAdd : ZMod k)))
         fun _ _ _ _ _ ↦ Commute.all _ _ := by rfl
+
 /-- On a single-site element `single i a`, `modIntHom k` reduces the site index modulo `k`. -/
 @[simp, grind =]
 theorem modIntHom_single (k : ℕ) (i : Multiplicative ℤ) (a : A) :
@@ -157,11 +158,13 @@ theorem modIntQuotientHom_def (k : ℕ) :
       SemidirectProduct.map (RestrictedBase.modIntHom k)
         (AddMonoidHom.toMultiplicative (Int.castAddHom (ZMod k)))
         (fun γ ↦ MonoidHom.ext fun f ↦ RestrictedBase.modIntHom_shiftHom k γ f) := by rfl
+
 /-- The base component of `modIntQuotientHom k x` is `RestrictedBase.modIntHom k x.left`. -/
 @[simp, grind =]
 theorem left_modIntQuotientHom (k : ℕ)
     (x : StandardRestrictedWreathProduct A (Multiplicative ℤ)) :
     (modIntQuotientHom k x).left = RestrictedBase.modIntHom k x.left := by rfl
+
 /-- The top component of `modIntQuotientHom k x` reduces `x.right` modulo `k`. -/
 @[simp, grind =]
 theorem right_modIntQuotientHom (k : ℕ)
@@ -271,11 +274,13 @@ noncomputable def lampAt (i : ℤ) :
 /-- Definitional unfolding of `StandardRestrictedWreathProduct.lampGen`. -/
 theorem lampGen_def :
     lampGen = RestrictedWreathProduct.single 1 (Multiplicative.ofAdd (1 : ZMod 2)) := by rfl
+
 /-- Definitional unfolding of `StandardRestrictedWreathProduct.shiftGen`. -/
 theorem shiftGen_def :
     shiftGen =
       (SemidirectProduct.inr (Multiplicative.ofAdd 1) :
         StandardRestrictedWreathProduct (Multiplicative (ZMod 2)) (Multiplicative ℤ)) := by rfl
+
 /-- Definitional unfolding of `StandardRestrictedWreathProduct.lampAt`. -/
 theorem lampAt_def (i : ℤ) :
     lampAt i =
@@ -356,18 +361,25 @@ def equivFinFour : DysonGen ≃ Fin 4 where
 
 /-- `DysonGen.equivFinFour` maps `.a` to `0`. -/
 @[simp, grind =] theorem equivFinFour_a : equivFinFour .a = 0 := by rfl
+
 /-- `DysonGen.equivFinFour` maps `.aHat` to `1`. -/
 @[simp, grind =] theorem equivFinFour_aHat : equivFinFour .aHat = 1 := by rfl
+
 /-- `DysonGen.equivFinFour` maps `.t` to `2`. -/
 @[simp, grind =] theorem equivFinFour_t : equivFinFour .t = 2 := by rfl
+
 /-- `DysonGen.equivFinFour` maps `.tHat` to `3`. -/
 @[simp, grind =] theorem equivFinFour_tHat : equivFinFour .tHat = 3 := by rfl
+
 /-- `DysonGen.equivFinFour.symm` maps `0` to `.a`. -/
 @[simp, grind =] theorem equivFinFour_symm_zero : equivFinFour.symm 0 = .a := by rfl
+
 /-- `DysonGen.equivFinFour.symm` maps `1` to `.aHat`. -/
 @[simp, grind =] theorem equivFinFour_symm_one : equivFinFour.symm 1 = .aHat := by rfl
+
 /-- `DysonGen.equivFinFour.symm` maps `2` to `.t`. -/
 @[simp, grind =] theorem equivFinFour_symm_two : equivFinFour.symm 2 = .t := by rfl
+
 /-- `DysonGen.equivFinFour.symm` maps `3` to `.tHat`. -/
 @[simp, grind =] theorem equivFinFour_symm_three : equivFinFour.symm 3 = .tHat := by rfl
 
@@ -376,14 +388,19 @@ instance instFintype : Fintype DysonGen := Fintype.ofEquiv (Fin 4) equivFinFour.
 
 /-- Free generator `a` in `FreeGroup DysonGen`. -/
 def freeA : FreeGroup DysonGen := FreeGroup.of .a
+
 /-- Free generator `aHat` in `FreeGroup DysonGen`. -/
 def freeAHat : FreeGroup DysonGen := FreeGroup.of .aHat
+
 /-- Free generator `t` in `FreeGroup DysonGen`. -/
 def freeT : FreeGroup DysonGen := FreeGroup.of .t
+
 /-- Free generator `tHat` in `FreeGroup DysonGen`. -/
 def freeTHat : FreeGroup DysonGen := FreeGroup.of .tHat
+
 /-- Free lamp word `u_i = t^i a t^{-i}` in `FreeGroup DysonGen`. -/
 def freeU (i : ℤ) : FreeGroup DysonGen := freeT ^ i * freeA * freeT ^ (-i)
+
 /-- Dual free lamp word `uHat_i = tHat^i aHat tHat^{-i}` in `FreeGroup DysonGen`. -/
 def freeUHat (i : ℤ) : FreeGroup DysonGen := freeTHat ^ i * freeAHat * freeTHat ^ (-i)
 
@@ -437,32 +454,44 @@ theorem ker_mk (A : Set ℤ) : (mk A).ker = dysonNormalSubgroup A := by
 
 /-- First lamp generator `a` of `DysonGroup A`. -/
 def a (A : Set ℤ) : DysonGroup A := PresentedGroup.of .a
+
 /-- Second lamp generator `aHat` of `DysonGroup A`. -/
 def aHat (A : Set ℤ) : DysonGroup A := PresentedGroup.of .aHat
+
 /-- First shift generator `t` of `DysonGroup A`. -/
 def t (A : Set ℤ) : DysonGroup A := PresentedGroup.of .t
+
 /-- Second shift generator `tHat` of `DysonGroup A`. -/
 def tHat (A : Set ℤ) : DysonGroup A := PresentedGroup.of .tHat
+
 /-- The `i`-th lamp element `u_i = t^i a t^{-i}` in `DysonGroup A`. -/
 def u (A : Set ℤ) (i : ℤ) : DysonGroup A := t A ^ i * a A * t A ^ (-i)
+
 /-- The `i`-th dual lamp element `uHat_i = tHat^i aHat tHat^{-i}` in `DysonGroup A`. -/
 def uHat (A : Set ℤ) (i : ℤ) : DysonGroup A := tHat A ^ i * aHat A * tHat A ^ (-i)
 
 /-- Definitional unfolding of `DysonGroup.u`. -/
 theorem u_def (A : Set ℤ) (i : ℤ) : u A i = t A ^ i * a A * t A ^ (-i) := by rfl
+
 /-- Definitional unfolding of `DysonGroup.uHat`. -/
 theorem uHat_def (A : Set ℤ) (i : ℤ) : uHat A i = tHat A ^ i * aHat A * tHat A ^ (-i) := by rfl
+
 /-- The quotient map `DysonGroup.mk A` sends `DysonGen.freeA` to `a A`. -/
 @[simp] theorem mk_freeA (A : Set ℤ) : mk A DysonGen.freeA = a A := by rfl
+
 /-- The quotient map `DysonGroup.mk A` sends `DysonGen.freeAHat` to `aHat A`. -/
 @[simp] theorem mk_freeAHat (A : Set ℤ) : mk A DysonGen.freeAHat = aHat A := by rfl
+
 /-- The quotient map `DysonGroup.mk A` sends `DysonGen.freeT` to `t A`. -/
 @[simp] theorem mk_freeT (A : Set ℤ) : mk A DysonGen.freeT = t A := by rfl
+
 /-- The quotient map `DysonGroup.mk A` sends `DysonGen.freeTHat` to `tHat A`. -/
 @[simp] theorem mk_freeTHat (A : Set ℤ) : mk A DysonGen.freeTHat = tHat A := by rfl
+
 /-- The quotient map `DysonGroup.mk A` sends `DysonGen.freeU i` to `u A i`. -/
 @[simp] theorem mk_freeU (A : Set ℤ) (i : ℤ) : mk A (DysonGen.freeU i) = u A i := by
   simp [DysonGen.freeU, u]
+
 /-- The quotient map `DysonGroup.mk A` sends `DysonGen.freeUHat i` to `uHat A i`. -/
 @[simp] theorem mk_freeUHat (A : Set ℤ) (i : ℤ) : mk A (DysonGen.freeUHat i) = uHat A i := by
   simp [DysonGen.freeUHat, uHat]
@@ -525,21 +554,26 @@ def lift : DysonGroup A →* G :=
 /-- `DysonGroup.lift` sends the first lamp generator `a A` to `ga`. -/
 @[simp] theorem lift_a : lift ga gaHat gt gtHat ha haHat hcomm hcommHat hamalg (a A) = ga :=
   PresentedGroup.toGroup.of _
+
 /-- `DysonGroup.lift` sends the second lamp generator `aHat A` to `gaHat`. -/
 @[simp] theorem lift_aHat :
     lift ga gaHat gt gtHat ha haHat hcomm hcommHat hamalg (aHat A) = gaHat :=
   PresentedGroup.toGroup.of _
+
 /-- `DysonGroup.lift` sends the first shift generator `t A` to `gt`. -/
 @[simp] theorem lift_t : lift ga gaHat gt gtHat ha haHat hcomm hcommHat hamalg (t A) = gt :=
   PresentedGroup.toGroup.of _
+
 /-- `DysonGroup.lift` sends the second shift generator `tHat A` to `gtHat`. -/
 @[simp] theorem lift_tHat :
     lift ga gaHat gt gtHat ha haHat hcomm hcommHat hamalg (tHat A) = gtHat :=
   PresentedGroup.toGroup.of _
+
 /-- `DysonGroup.lift` sends the `i`-th lamp element `u A i` to `gt ^ i * ga * gt ^ (-i)`. -/
 @[simp] theorem lift_u (i : ℤ) :
     lift ga gaHat gt gtHat ha haHat hcomm hcommHat hamalg (u A i) = gt ^ i * ga * gt ^ (-i) := by
   simp [u, lift_a, lift_t]
+
 /-- `DysonGroup.lift` sends `uHat A i` to `gtHat ^ i * gaHat * gtHat ^ (-i)`. -/
 @[simp] theorem lift_uHat (i : ℤ) :
     lift ga gaHat gt gtHat ha haHat hcomm hcommHat hamalg (uHat A i) =
@@ -567,18 +601,23 @@ def mapOfSubset {A B : Set ℤ} (h : A ⊆ B) : DysonGroup A →* DysonGroup B :
 /-- `DysonGroup.mapOfSubset h` sends `a A` to `a B`. -/
 @[simp] theorem mapOfSubset_a {A B : Set ℤ} (h : A ⊆ B) : mapOfSubset h (a A) = a B :=
   lift_a _ _ _ _ _ _ _ _ _
+
 /-- `DysonGroup.mapOfSubset h` sends `aHat A` to `aHat B`. -/
 @[simp] theorem mapOfSubset_aHat {A B : Set ℤ} (h : A ⊆ B) : mapOfSubset h (aHat A) = aHat B :=
   lift_aHat _ _ _ _ _ _ _ _ _
+
 /-- `DysonGroup.mapOfSubset h` sends `t A` to `t B`. -/
 @[simp] theorem mapOfSubset_t {A B : Set ℤ} (h : A ⊆ B) : mapOfSubset h (t A) = t B :=
   lift_t _ _ _ _ _ _ _ _ _
+
 /-- `DysonGroup.mapOfSubset h` sends `tHat A` to `tHat B`. -/
 @[simp] theorem mapOfSubset_tHat {A B : Set ℤ} (h : A ⊆ B) : mapOfSubset h (tHat A) = tHat B :=
   lift_tHat _ _ _ _ _ _ _ _ _
+
 /-- `DysonGroup.mapOfSubset h` sends `u A i` to `u B i`. -/
 @[simp] theorem mapOfSubset_u {A B : Set ℤ} (h : A ⊆ B) (i : ℤ) :
     mapOfSubset h (u A i) = u B i := by simp [u]
+
 /-- `DysonGroup.mapOfSubset h` sends `uHat A i` to `uHat B i`. -/
 @[simp] theorem mapOfSubset_uHat {A B : Set ℤ} (h : A ⊆ B) (i : ℤ) :
     mapOfSubset h (uHat A i) = uHat B i := by simp [uHat]
@@ -603,12 +642,16 @@ def genFamily (A : Set ℤ) : Fin 4 → DysonGroup A :=
 /-- Definitional unfolding of `DysonGroup.genFamily`. -/
 theorem genFamily_def (A : Set ℤ) :
     genFamily A = fun i ↦ PresentedGroup.of (DysonGen.equivFinFour.symm i) := by rfl
+
 /-- The `0`-th generator in `DysonGroup.genFamily A` is `a A`. -/
 @[simp] theorem genFamily_zero (A : Set ℤ) : genFamily A 0 = a A := by rfl
+
 /-- The `1`-st generator in `DysonGroup.genFamily A` is `aHat A`. -/
 @[simp] theorem genFamily_one (A : Set ℤ) : genFamily A 1 = aHat A := by rfl
+
 /-- The `2`-nd generator in `DysonGroup.genFamily A` is `t A`. -/
 @[simp] theorem genFamily_two (A : Set ℤ) : genFamily A 2 = t A := by rfl
+
 /-- The `3`-rd generator in `DysonGroup.genFamily A` is `tHat A`. -/
 @[simp] theorem genFamily_three (A : Set ℤ) : genFamily A 3 = tHat A := by rfl
 
@@ -637,18 +680,22 @@ private def flipAtPerm {X : Type*} [DecidableEq X] (x : X) : Equiv.Perm (X × Bo
   invFun p := if p.1 = x then (p.1, !p.2) else p
   left_inv := fun ⟨_, _⟩ ↦ by dsimp only; split_ifs <;> simp
   right_inv := fun ⟨_, _⟩ ↦ by dsimp only; split_ifs <;> simp
+
 @[simp] private lemma flipAtPerm_apply {X : Type*} [DecidableEq X] (x : X) (p : X × Bool) :
     flipAtPerm x p = if p.1 = x then (p.1, !p.2) else p := by rfl
+
 @[simp] private lemma flipAtPerm_sq {X : Type*} [DecidableEq X] (x : X) : flipAtPerm x ^ 2 = 1 := by
   ext ⟨y, b⟩ : 1
   simp only [sq, Equiv.Perm.coe_mul, Function.comp_apply, flipAtPerm_apply, Equiv.Perm.coe_one,
     id_eq]; split_ifs <;> simp
+
 @[simp] private lemma commutatorElement_flipAtPerm {X : Type*} [DecidableEq X] (x y : X) :
     ⁅flipAtPerm x, flipAtPerm y⁆ = 1 := by
   rw [commutatorElement_eq_one_iff_commute, Commute, SemiconjBy]; ext ⟨z, b⟩ : 1
   simp only [Equiv.Perm.coe_mul, Function.comp_apply, flipAtPerm_apply]
   by_cases hxy : x = y <;> by_cases hzx : z = x <;> by_cases hzy : z = y <;>
     simp [hxy, hzx, hzy, eq_comm]
+
 private def liftFirstPerm {X : Type*} : Equiv.Perm X →* Equiv.Perm (X × Bool) where
   toFun τ := Equiv.prodCongr τ (Equiv.refl Bool)
   map_one' := by ext p : 1; rfl
@@ -666,24 +713,29 @@ private lemma liftFirstPerm_zpow_conj_flipAtPerm {X : Type*} [DecidableEq X] (τ
   · exact False.elim (h2 (h_iff.mp h1))
   · exact False.elim (h1 (h_iff.mpr h2))
   · simp
+
 @[simp] private lemma flipAtPerm_eq_iff {X : Type*} [DecidableEq X] (x y : X) :
     flipAtPerm x = flipAtPerm y ↔ x = y := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
   have h1 := congrArg (fun σ : Equiv.Perm (X × Bool) ↦ (σ (x, false)).2) h
   simp only [flipAtPerm_apply, ↓reduceIte, Bool.not_false] at h1
   split_ifs at h1 with hxy; exact hxy
+
 private noncomputable def switchOutsidePerm {X : Type*} (S : Set X) : Equiv.Perm (X × Bool) where
   toFun p := by classical exact if p.1 ∈ S then p else (p.1, !p.2)
   invFun p := by classical exact if p.1 ∈ S then p else (p.1, !p.2)
   left_inv p := by classical dsimp only; split_ifs <;> simp
   right_inv p := by classical dsimp only; split_ifs <;> simp
+
 @[simp] private lemma switchOutsidePerm_apply {X : Type*} (S : Set X) [DecidablePred (· ∈ S)]
     (p : X × Bool) : switchOutsidePerm S p = if p.1 ∈ S then p else (p.1, !p.2) := by
   simp only [switchOutsidePerm, Equiv.coe_fn_mk]; congr
+
 private lemma conj_zpow_apply {X : Type*} (π τ : Equiv.Perm X) (j : ℤ) (x : X) :
     ((π * τ * π⁻¹) ^ j) (π x) = π ((τ ^ j) x) := by
   have h : (π * τ * π⁻¹) ^ j = π * τ ^ j * π⁻¹ := (map_zpow (MulAut.conj π) τ j).symm
   rw [h, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.Perm.inv_def, Equiv.symm_apply_apply]
+
 private def shiftZModBoolPerm (n : ℕ) : Equiv.Perm (ZMod n × Bool) :=
   Equiv.prodCongr (Equiv.addRight (1 : ZMod n)) (Equiv.refl Bool)
 

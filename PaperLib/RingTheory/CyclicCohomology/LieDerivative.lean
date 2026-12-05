@@ -440,7 +440,9 @@ section NatTuple
 variable {B : Type*}
 private def nIns (p : ℕ) (z : B) (b : ℕ → B) (k : ℕ) : B :=
   if k < p then b k else if k = p then z else b (k - 1)
+
 private def nRot (n : ℕ) (b : ℕ → B) (k : ℕ) : B := if k = 0 then b n else b (k - 1)
+
 private def nCon [Mul B] (i : ℕ) (b : ℕ → B) (k : ℕ) : B :=
   if k < i then b k else if k = i then b k * b (k + 1) else b (k + 1)
 

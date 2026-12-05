@@ -52,6 +52,7 @@ variable {R : Type*} [CommRing R]
 /-- The polynomial Weyl eigenvalue discriminant $D_{\mathrm{Weyl}}(\alpha, \beta) = (\alpha -
 \beta)^2$ of a pair of torus parameters $\alpha, \beta \in R$ over a commutative ring $R$. -/
 def weylDisc (α β : R) : R := (α - β) ^ 2
+
 /-- Unfolding formula `Matrix.weylDisc α β = (α - β) ^ 2`. -/
 @[simp, grind =] lemma weylDisc_apply (α β : R) : weylDisc α β = (α - β) ^ 2 := rfl
 
@@ -130,9 +131,11 @@ theorem discr_fin_two_eq_weylDisc_of_one_zero_eq_zero {A : Matrix (Fin 2) (Fin 2
 
 /-- Predicate asserting that $A \in M_2(R)$ has non-square discriminant $\Delta(A)$ in $R$. -/
 def HasNonSquareDiscr (A : Matrix (Fin 2) (Fin 2) R) : Prop := ¬ IsSquare A.discr
+
 /-- Definitional equation for `Matrix.HasNonSquareDiscr`. -/
 lemma hasNonSquareDiscr_def (A : Matrix (Fin 2) (Fin 2) R) :
     A.HasNonSquareDiscr = ¬ IsSquare A.discr := rfl
+
 /-- Characterization of `Matrix.HasNonSquareDiscr` as `¬ IsSquare A.discr`. -/
 @[simp, grind =] lemma hasNonSquareDiscr_iff (A : Matrix (Fin 2) (Fin 2) R) :
     A.HasNonSquareDiscr ↔ ¬ IsSquare A.discr := Iff.rfl
@@ -227,6 +230,7 @@ theorem discr_fin_two_eq_add_sq_of_isSymm {A : Matrix (Fin 2) (Fin 2) R} (hA : A
     A.discr = (A 0 0 - A 1 1) ^ 2 + (2 * A 0 1) ^ 2 := by
   have h10 : A 1 0 = A 0 1 := by simpa [transpose_apply] using congr_fun (congr_fun hA 0) 1
   rw [discr_fin_two_eq_sub_sq_add, h10]; ring
+
 /-- Over any commutative ring, a symmetric $2 \times 2$ matrix $A$ is central if and only if
 $A_{0,0} = A_{1,1}$ and $A_{0,1} = 0$. -/
 theorem mem_range_scalar_iff_of_isSymm {A : Matrix (Fin 2) (Fin 2) R} (hA : A.IsSymm) :
@@ -393,15 +397,18 @@ variable {R M : Type*} [CommRing R] [AddCommMonoid M]
 noncomputable def orbSumScal (S : Finset (Matrix (Fin 2) (Fin 2) R))
     (w : Matrix (Fin 2) (Fin 2) R → M) : M := by
   classical exact ∑ A ∈ S with A ∈ Set.range (scalar (Fin 2)), w A
+
 /-- Definitional formula for `Matrix.orbSumScal` with any `DecidablePred` instance. -/
 lemma orbSumScal_def (S : Finset (Matrix (Fin 2) (Fin 2) R)) (w : Matrix (Fin 2) (Fin 2) R → M)
     [DecidablePred fun A : Matrix (Fin 2) (Fin 2) R ↦ A ∈ Set.range (scalar (Fin 2))] :
     orbSumScal S w = ∑ A ∈ S with A ∈ Set.range (scalar (Fin 2)), w A := by
   dsimp only [orbSumScal]; congr
+
 /-- The scalar orbital sum over the empty finset vanishes. -/
 @[simp, grind =] lemma orbSumScal_empty (w : Matrix (Fin 2) (Fin 2) R → M) :
     orbSumScal (∅ : Finset (Matrix (Fin 2) (Fin 2) R)) w = 0 := by
   classical rw [orbSumScal_def, Finset.filter_empty, Finset.sum_empty]
+
 /-- The scalar orbital sum of the zero weight vanishes. -/
 @[simp, grind =] lemma orbSumScal_zero (S : Finset (Matrix (Fin 2) (Fin 2) R)) :
     orbSumScal S (0 : Matrix (Fin 2) (Fin 2) R → M) = 0 := by classical simp [orbSumScal_def]
@@ -416,14 +423,17 @@ theorem orbSumScal_add (S : Finset (Matrix (Fin 2) (Fin 2) R))
 \subseteq M_2(R)$ of orbital representatives. -/
 noncomputable def orbSumPar (S : Finset (Matrix (Fin 2) (Fin 2) R))
     (w : Matrix (Fin 2) (Fin 2) R → M) : M := by classical exact ∑ A ∈ S with A.IsParabolic, w A
+
 /-- Definitional formula for `Matrix.orbSumPar` with any `DecidablePred` instance. -/
 lemma orbSumPar_def (S : Finset (Matrix (Fin 2) (Fin 2) R)) (w : Matrix (Fin 2) (Fin 2) R → M)
     [DecidablePred fun A : Matrix (Fin 2) (Fin 2) R ↦ A.IsParabolic] :
     orbSumPar S w = ∑ A ∈ S with A.IsParabolic, w A := by dsimp only [orbSumPar]; congr
+
 /-- The parabolic orbital sum over the empty finset vanishes. -/
 @[simp, grind =] lemma orbSumPar_empty (w : Matrix (Fin 2) (Fin 2) R → M) :
     orbSumPar (∅ : Finset (Matrix (Fin 2) (Fin 2) R)) w = 0 := by
   classical rw [orbSumPar_def, Finset.filter_empty, Finset.sum_empty]
+
 /-- The parabolic orbital sum of the zero weight vanishes. -/
 @[simp, grind =] lemma orbSumPar_zero (S : Finset (Matrix (Fin 2) (Fin 2) R)) :
     orbSumPar S (0 : Matrix (Fin 2) (Fin 2) R → M) = 0 := by classical simp [orbSumPar_def]
@@ -443,14 +453,17 @@ variable {R M : Type*} [CommRing R] [Preorder R] [AddCommMonoid M]
 \subseteq M_2(R)$ of orbital representatives. -/
 noncomputable def orbSumEll (S : Finset (Matrix (Fin 2) (Fin 2) R))
     (w : Matrix (Fin 2) (Fin 2) R → M) : M := by classical exact ∑ A ∈ S with A.IsElliptic, w A
+
 /-- Definitional formula for `Matrix.orbSumEll` with any `DecidablePred` instance. -/
 lemma orbSumEll_def (S : Finset (Matrix (Fin 2) (Fin 2) R)) (w : Matrix (Fin 2) (Fin 2) R → M)
     [DecidablePred fun A : Matrix (Fin 2) (Fin 2) R ↦ A.IsElliptic] :
     orbSumEll S w = ∑ A ∈ S with A.IsElliptic, w A := by dsimp only [orbSumEll]; congr
+
 /-- The elliptic orbital sum over the empty finset vanishes. -/
 @[simp, grind =] lemma orbSumEll_empty (w : Matrix (Fin 2) (Fin 2) R → M) :
     orbSumEll (∅ : Finset (Matrix (Fin 2) (Fin 2) R)) w = 0 := by
   classical rw [orbSumEll_def, Finset.filter_empty, Finset.sum_empty]
+
 /-- The elliptic orbital sum of the zero weight vanishes. -/
 @[simp, grind =] lemma orbSumEll_zero (S : Finset (Matrix (Fin 2) (Fin 2) R)) :
     orbSumEll S (0 : Matrix (Fin 2) (Fin 2) R → M) = 0 := by classical simp [orbSumEll_def]
@@ -465,14 +478,17 @@ theorem orbSumEll_add (S : Finset (Matrix (Fin 2) (Fin 2) R))
 $S \subseteq M_2(R)$ of orbital representatives. -/
 noncomputable def orbSumHyp (S : Finset (Matrix (Fin 2) (Fin 2) R))
     (w : Matrix (Fin 2) (Fin 2) R → M) : M := by classical exact ∑ A ∈ S with A.IsHyperbolic, w A
+
 /-- Definitional formula for `Matrix.orbSumHyp` with any `DecidablePred` instance. -/
 lemma orbSumHyp_def (S : Finset (Matrix (Fin 2) (Fin 2) R)) (w : Matrix (Fin 2) (Fin 2) R → M)
     [DecidablePred fun A : Matrix (Fin 2) (Fin 2) R ↦ A.IsHyperbolic] :
     orbSumHyp S w = ∑ A ∈ S with A.IsHyperbolic, w A := by dsimp only [orbSumHyp]; congr
+
 /-- The hyperbolic orbital sum over the empty finset vanishes. -/
 @[simp, grind =] lemma orbSumHyp_empty (w : Matrix (Fin 2) (Fin 2) R → M) :
     orbSumHyp (∅ : Finset (Matrix (Fin 2) (Fin 2) R)) w = 0 := by
   classical rw [orbSumHyp_def, Finset.filter_empty, Finset.sum_empty]
+
 /-- The hyperbolic orbital sum of the zero weight vanishes. -/
 @[simp, grind =] lemma orbSumHyp_zero (S : Finset (Matrix (Fin 2) (Fin 2) R)) :
     orbSumHyp S (0 : Matrix (Fin 2) (Fin 2) R → M) = 0 := by classical simp [orbSumHyp_def]
@@ -518,6 +534,7 @@ def IsArthurSelbergBalanced (S_disc : Finset ι) (w_disc : ι → M) (w_cont : M
     (S_orb : Finset (Matrix (Fin 2) (Fin 2) R)) (w_orb : Matrix (Fin 2) (Fin 2) R → M) : Prop :=
   (∑ π ∈ S_disc, w_disc π) + w_cont =
     orbSumScal S_orb w_orb + orbSumPar S_orb w_orb + orbSumEll S_orb w_orb + orbSumHyp S_orb w_orb
+
 /-- Definitional equation for `Matrix.IsArthurSelbergBalanced`. -/
 lemma isArthurSelbergBalanced_def (S_disc : Finset ι) (w_disc : ι → M) (w_cont : M)
     (S_orb : Finset (Matrix (Fin 2) (Fin 2) R)) (w_orb : Matrix (Fin 2) (Fin 2) R → M) :
@@ -525,6 +542,7 @@ lemma isArthurSelbergBalanced_def (S_disc : Finset ι) (w_disc : ι → M) (w_co
       ((∑ π ∈ S_disc, w_disc π) + w_cont =
         orbSumScal S_orb w_orb + orbSumPar S_orb w_orb + orbSumEll S_orb w_orb +
           orbSumHyp S_orb w_orb) := rfl
+
 /-- Logical characterization of `Matrix.IsArthurSelbergBalanced`. -/
 @[simp, grind =] lemma isArthurSelbergBalanced_iff (S_disc : Finset ι) (w_disc : ι → M) (w_cont : M)
     (S_orb : Finset (Matrix (Fin 2) (Fin 2) R)) (w_orb : Matrix (Fin 2) (Fin 2) R → M) :
@@ -652,19 +670,24 @@ theorem discr_fin_two_of_mem_sl {X : Matrix (Fin 2) (Fin 2) R}
 
 /-- The level-$N$ determinant quadratic form $Q_N(X) = -N\det(X)$ on $M_2(R)$. -/
 def tracelessQuad (N : R) (X : Matrix (Fin 2) (Fin 2) R) : R := -N * X.det
+
 /-- Definitional equation for `Matrix.tracelessQuad`. -/
 lemma tracelessQuad_def (N : R) (X : Matrix (Fin 2) (Fin 2) R) : tracelessQuad N X = -N * X.det :=
   rfl
+
 /-- `Matrix.tracelessQuad` vanishes at the zero matrix. -/
 @[simp, grind =] lemma tracelessQuad_zero (N : R) :
     tracelessQuad N (0 : Matrix (Fin 2) (Fin 2) R) = 0 := by simp [tracelessQuad_def]
+
 /-- `Matrix.tracelessQuad` vanishes at level $N = 0$. -/
 @[simp, grind =] lemma tracelessQuad_zero_left (X : Matrix (Fin 2) (Fin 2) R) :
     tracelessQuad 0 X = 0 := by simp [tracelessQuad_def]
+
 /-- Evenness $Q_N(-X) = Q_N(X)$ of `Matrix.tracelessQuad`. -/
 @[simp, grind =] lemma tracelessQuad_neg (N : R) (X : Matrix (Fin 2) (Fin 2) R) :
     tracelessQuad N (-X) = tracelessQuad N X := by
   rw [tracelessQuad_def, tracelessQuad_def, det_neg, Fintype.card_fin]; ring
+
 /-- Quadratic scalar homogeneity $Q_N(c X) = c^2 Q_N(X)$ of `Matrix.tracelessQuad`. -/
 @[simp, grind =] lemma tracelessQuad_smul (N c : R) (X : Matrix (Fin 2) (Fin 2) R) :
     tracelessQuad N (c • X) = c ^ 2 * tracelessQuad N X := by
@@ -672,6 +695,7 @@ lemma tracelessQuad_def (N : R) (X : Matrix (Fin 2) (Fin 2) R) : tracelessQuad N
 
 /-- The level-$N$ symmetric trace bilinear form $B_N(X, Y) = N\,\mathrm{tr}(X Y)$ on $M_2(R)$. -/
 def tracelessBilin (N : R) (X Y : Matrix (Fin 2) (Fin 2) R) : R := N * (X * Y).trace
+
 /-- Definitional equation for `Matrix.tracelessBilin`. -/
 lemma tracelessBilin_def (N : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N X Y = N * (X * Y).trace := rfl
@@ -680,35 +704,44 @@ lemma tracelessBilin_def (N : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
 theorem tracelessBilin_comm (N : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N X Y = tracelessBilin N Y X := by
   rw [tracelessBilin_def, tracelessBilin_def, trace_mul_comm]
+
 /-- `Matrix.tracelessBilin` vanishes when its first matrix argument is zero. -/
 @[simp, grind =] lemma tracelessBilin_zero_left (N : R) (Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N 0 Y = 0 := by simp [tracelessBilin_def]
+
 /-- `Matrix.tracelessBilin` vanishes when its second matrix argument is zero. -/
 @[simp, grind =] lemma tracelessBilin_zero_right (N : R) (X : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N X 0 = 0 := by simp [tracelessBilin_def]
+
 /-- `Matrix.tracelessBilin` vanishes at level $N = 0$. -/
 @[simp, grind =] lemma tracelessBilin_zero_level (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin 0 X Y = 0 := by simp [tracelessBilin_def]
+
 /-- Left negation linearity $B_N(-X, Y) = -B_N(X, Y)$ of `Matrix.tracelessBilin`. -/
 @[simp, grind =] lemma tracelessBilin_neg_left (N : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N (-X) Y = -tracelessBilin N X Y := by
   rw [tracelessBilin_def, tracelessBilin_def, neg_mul, trace_neg, mul_neg]
+
 /-- Right negation linearity $B_N(X, -Y) = -B_N(X, Y)$ of `Matrix.tracelessBilin`. -/
 @[simp, grind =] lemma tracelessBilin_neg_right (N : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N X (-Y) = -tracelessBilin N X Y := by
   rw [tracelessBilin_def, tracelessBilin_def, mul_neg, trace_neg, mul_neg]
+
 /-- Left additivity of `Matrix.tracelessBilin`. -/
 theorem tracelessBilin_add_left (N : R) (X₁ X₂ Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N (X₁ + X₂) Y = tracelessBilin N X₁ Y + tracelessBilin N X₂ Y := by
   rw [tracelessBilin_def, tracelessBilin_def, tracelessBilin_def, add_mul, trace_add, mul_add]
+
 /-- Right additivity of `Matrix.tracelessBilin`. -/
 theorem tracelessBilin_add_right (N : R) (X Y₁ Y₂ : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N X (Y₁ + Y₂) = tracelessBilin N X Y₁ + tracelessBilin N X Y₂ := by
   rw [tracelessBilin_def, tracelessBilin_def, tracelessBilin_def, mul_add, trace_add, mul_add]
+
 /-- Left scalar linearity of `Matrix.tracelessBilin`. -/
 theorem tracelessBilin_smul_left (N c : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N (c • X) Y = c * tracelessBilin N X Y := by
   rw [tracelessBilin_def, tracelessBilin_def, smul_mul, trace_smul, smul_eq_mul]; ring
+
 /-- Right scalar linearity of `Matrix.tracelessBilin`. -/
 theorem tracelessBilin_smul_right (N c : R) (X Y : Matrix (Fin 2) (Fin 2) R) :
     tracelessBilin N X (c • Y) = c * tracelessBilin N X Y := by
@@ -773,18 +806,23 @@ theorem tracelessBilin_self_of_mem_sl (N : R) {X : Matrix (Fin 2) (Fin 2) R}
 -b \end{pmatrix} \in M_2(R)$ to $(a, b, c)$ over $R$. -/
 def bqfTracelessMatrix (a b c : R) : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of ![![b, 2 * c], ![-2 * a, -b]]
+
 /-- Definitional equation for `Matrix.bqfTracelessMatrix`. -/
 lemma bqfTracelessMatrix_def (a b c : R) :
     bqfTracelessMatrix a b c = Matrix.of ![![b, 2 * c], ![-2 * a, -b]] := rfl
+
 /-- The $(0, 0)$ entry of `Matrix.bqfTracelessMatrix a b c` is $b$. -/
 @[simp, grind =]
 lemma bqfTracelessMatrix_zero_zero (a b c : R) : bqfTracelessMatrix a b c 0 0 = b := rfl
+
 /-- The $(0, 1)$ entry of `Matrix.bqfTracelessMatrix a b c` is $2c$. -/
 @[simp, grind =]
 lemma bqfTracelessMatrix_zero_one (a b c : R) : bqfTracelessMatrix a b c 0 1 = 2 * c := rfl
+
 /-- The $(1, 0)$ entry of `Matrix.bqfTracelessMatrix a b c` is $-2a$. -/
 @[simp, grind =]
 lemma bqfTracelessMatrix_one_zero (a b c : R) : bqfTracelessMatrix a b c 1 0 = -2 * a := rfl
+
 /-- The $(1, 1)$ entry of `Matrix.bqfTracelessMatrix a b c` is $-b$. -/
 @[simp, grind =]
 lemma bqfTracelessMatrix_one_one (a b c : R) : bqfTracelessMatrix a b c 1 1 = -b := rfl
@@ -819,6 +857,7 @@ theorem discr_bqfTracelessMatrix (a b c : R) :
 /-- Adjoint spin conjugation $g \cdot X = g X g^{-1}$ of $g \in \mathrm{SL}_2(R)$ on $M_2(R)$. -/
 def sl2Conj (g : SL(2, R)) (X : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 2) (Fin 2) R :=
   g.1 * X * (g⁻¹).1
+
 /-- Definitional equation for `Matrix.sl2Conj`. -/
 lemma sl2Conj_def (g : SL(2, R)) (X : Matrix (Fin 2) (Fin 2) R) :
     sl2Conj g X = g.1 * X * (g⁻¹).1 := rfl
@@ -842,6 +881,7 @@ theorem sl2Conj_mul (g₁ g₂ : SL(2, R)) (X : Matrix (Fin 2) (Fin 2) R) :
     apply mul_left_cancel (a := -g); rw [mul_inv_cancel, neg_mul_neg, mul_inv_cancel]
   rw [sl2Conj_def, sl2Conj_def, hneg, SpecialLinearGroup.coe_neg, SpecialLinearGroup.coe_neg]
   simp
+
 /-- `Matrix.sl2Conj` fixes the zero matrix. -/
 @[simp, grind =] lemma sl2Conj_zero (g : SL(2, R)) :
     sl2Conj g (0 : Matrix (Fin 2) (Fin 2) R) = 0 := by simp [sl2Conj_def]
@@ -850,6 +890,7 @@ theorem sl2Conj_mul (g₁ g₂ : SL(2, R)) (X : Matrix (Fin 2) (Fin 2) R) :
 theorem sl2Conj_add (g : SL(2, R)) (X Y : Matrix (Fin 2) (Fin 2) R) :
     sl2Conj g (X + Y) = sl2Conj g X + sl2Conj g Y := by
   rw [sl2Conj_def, sl2Conj_def, sl2Conj_def, mul_add, add_mul]
+
 /-- `Matrix.sl2Conj` commutes with matrix negation. -/
 @[simp, grind =] lemma sl2Conj_neg (g : SL(2, R)) (X : Matrix (Fin 2) (Fin 2) R) :
     sl2Conj g (-X) = -sl2Conj g X := by rw [sl2Conj_def, sl2Conj_def, mul_neg, neg_mul]
@@ -920,11 +961,13 @@ def sl2ConjSlLinearEquiv (g : SL(2, R)) :
   right_inv X := Subtype.ext (by dsimp only; rw [← sl2Conj_mul, mul_inv_cancel, sl2Conj_one])
   map_add' X Y := Subtype.ext (sl2Conj_add g X.1 Y.1)
   map_smul' c X := Subtype.ext (sl2Conj_smul g c X.1)
+
 /-- Underlying matrix formula for `Matrix.sl2ConjSlLinearEquiv g`. -/
 @[simp, grind =] lemma coe_sl2ConjSlLinearEquiv_apply (g : SL(2, R))
     (X : LieAlgebra.SpecialLinear.sl (Fin 2) R) :
     ((sl2ConjSlLinearEquiv g X : LieAlgebra.SpecialLinear.sl (Fin 2) R) :
         Matrix (Fin 2) (Fin 2) R) = sl2Conj g X.1 := rfl
+
 /-- Underlying matrix formula for `(Matrix.sl2ConjSlLinearEquiv g).symm`. -/
 @[simp, grind =] lemma coe_sl2ConjSlLinearEquiv_symm_apply (g : SL(2, R))
     (X : LieAlgebra.SpecialLinear.sl (Fin 2) R) :

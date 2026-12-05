@@ -18,346 +18,423 @@ public section
 
 private def wits17_6_110 : List ℕ :=
   [6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 2, 2]
+
 private theorem ref17_6_110 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 1, 4, 8, 8, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_110) (by decide)
+
 private def wits17_6_111 : List ℕ :=
   [2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2]
+
 private theorem ref17_6_111 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 1, 8, 8, 2, 8, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_111) (by decide)
+
 private def wits17_6_112 : List ℕ :=
   [2, 2, 2, 8, 2, 2, 0xac7290d30de982c4101c8017, 2, 2, 2, 2, 8, 8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 6, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 4]
+
 private theorem ref17_6_112 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 1, 8, 8, 4, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_112) (by decide)
+
 private def wits17_6_113 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 0x1a7299c84a843091f00316017, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 12, 4, 2, 2, 4, 2, 2, 2, 4, 2, 4, 2, 4, 4, 2, 6, 4, 2, 2, 2, 4, 30, 10, 4, 2, 2, 4]
+
 private theorem ref17_6_113 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 1, 8, 4, 8, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_113) (by decide)
+
 private def wits17_6_114 : List ℕ :=
   [4, 2, 2, 4, 2, 2, 4, 4, 4, 4, 2, 2, 4, 4]
+
 private theorem ref17_6_114 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 1, 8, 8, 8, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_114) (by decide)
+
 private def wits17_6_115 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 2, 2,
    28, 2, 6, 4, 4, 2, 2, 2, 8, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 2, 2, 2, 2, 4, 4, 4]
+
 private theorem ref17_6_115 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 4, 8, 1, 8, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_115) (by decide)
+
 private def wits17_6_116 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4]
+
 private theorem ref17_6_116 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 4, 8, 4, 8, 1, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_116) (by decide)
+
 private def wits17_6_117 : List ℕ :=
   [4, 6, 4, 2, 4, 2, 2, 4, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2,
    6, 2]
+
 private theorem ref17_6_117 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 4, 8, 8, 8, 1, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_117) (by decide)
+
 private def wits17_6_118 : List ℕ :=
   [2, 2, 4, 6, 2, 2, 4, 2, 8, 4, 2, 4, 4, 4, 2, 2, 2, 2, 4, 2, 4, 4, 4]
+
 private theorem ref17_6_118 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 8, 8, 1, 8, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_118) (by decide)
+
 private def wits17_6_119 : List ℕ :=
   [0x149801e35b88c104c83b4a017, 12, 2, 2, 4, 4, 4, 2, 26, 2, 2, 4, 4, 10, 2, 2, 4, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 8, 2, 2, 4, 4, 4, 4, 4, 2, 2, 4, 2, 2, 2, 4, 4, 2, 2]
+
 private theorem ref17_6_119 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 2, 8, 8, 4, 8, 1, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_119) (by decide)
+
 private def wits17_6_120 : List ℕ :=
   [8, 2, 4, 8, 2, 2, 4, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 4, 6, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 4, 2, 4, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 10, 4, 2, 2, 6, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2,
    2, 2, 2, 2, 2, 2, 4]
+
 private theorem ref17_6_120 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 1, 8, 2, 8, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 1) (F2 := 2) (F3 := 0)
     (wits := wits17_6_120) (by decide)
+
 private def wits17_6_121 : List ℕ :=
   [2, 2, 2, 2, 6, 4, 2, 4, 4, 2, 8, 2, 2, 4, 4, 4, 4, 2, 4, 6, 2, 2, 2, 6, 2, 2, 4, 4, 4, 4, 6,
    4, 6, 2, 4, 6, 2, 4, 2, 4, 2, 2, 2, 4, 2, 4, 4, 2, 10, 6, 2, 4, 4, 8,
    0x1e938406140882b96c1b54017, 2, 4, 2, 2, 2, 4, 2, 2, 4, 2, 4, 4, 4]
+
 private theorem ref17_6_121 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 1, 8, 4, 8, 2, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_121) (by decide)
+
 private def wits17_6_122 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 4, 2, 4, 4, 4, 4, 4, 2, 4, 2, 2, 2, 4, 2, 2]
+
 private theorem ref17_6_122 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 1, 8, 8, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_122) (by decide)
+
 private def wits17_6_123 : List ℕ :=
   [2, 4, 4, 2, 6, 4, 4, 8, 8, 6, 2, 2, 2, 2, 6, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 10, 2, 2, 2, 16, 4, 4, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 8, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 6, 6, 2, 2,
    2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 10, 2, 10, 2, 6, 2]
+
 private theorem ref17_6_123 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 2, 8, 1, 8, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 1) (F2 := 2) (F3 := 0)
     (wits := wits17_6_123) (by decide)
+
 private def wits17_6_124 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 10, 2, 2, 2, 2, 0x14969dee4148b30181140621b, 2, 2,
    0xa2c041625a35bc87720c21d, 2, 4, 2, 2, 2, 2, 2, 4, 2, 6, 4, 2, 2, 2, 2, 4, 6, 4, 4, 2, 2,
    0x88634ab7095079c693002017, 2, 2, 2, 2, 4, 2, 12, 2, 2, 2, 4, 4, 2, 4, 2, 2, 2, 2, 4, 2, 4, 2]
+
 private theorem ref17_6_124 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 2, 8, 4, 8, 1, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_124) (by decide)
+
 private def wits17_6_125 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 4, 2,
    2, 2, 2]
+
 private theorem ref17_6_125 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 2, 8, 8, 8, 1, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_125) (by decide)
+
 private def wits17_6_126 : List ℕ :=
   [2, 4, 2, 6, 4, 2, 4, 2, 2, 4, 2, 4, 2, 2, 4, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2,
    0xc3004822ad4983d0d61dc21b, 6, 2, 2, 2, 2, 2, 8, 2, 4, 2, 6, 2, 6, 4, 2, 10, 8, 2, 2, 4, 2, 2,
    2, 2, 2, 10, 2, 4, 4, 6, 6, 4, 4, 4, 4, 4, 2, 4, 4]
+
 private theorem ref17_6_126 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 4, 8, 1, 8, 2, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_126) (by decide)
+
 private def wits17_6_127 : List ℕ :=
   [4, 2, 2, 4, 2, 6, 2, 8, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 4, 2, 2,
    8, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 2, 4, 4, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_127 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 4, 8, 2, 8, 1, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_127) (by decide)
+
 private def wits17_6_128 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_128 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 4, 8, 8, 8, 1, 2, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_128) (by decide)
+
 private def wits17_6_129 : List ℕ :=
   [2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 8, 2, 2, 4, 4, 2, 4, 2, 4, 2, 2, 4, 4, 4, 2, 4, 2,
    2, 4, 2, 2, 2, 2, 2, 10, 2, 2, 4, 2, 6, 2, 4, 4]
+
 private theorem ref17_6_129 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 8, 8, 1, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 1) (F2 := 2) (F3 := 0)
     (wits := wits17_6_129) (by decide)
+
 private def wits17_6_130 : List ℕ :=
   [2, 2, 4, 4, 2, 2, 2, 4, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 2]
+
 private theorem ref17_6_130 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 8, 8, 2, 8, 1, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 1) (F2 := 2) (F3 := 0)
     (wits := wits17_6_130) (by decide)
+
 private def wits17_6_131 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 10, 2, 2, 6, 2, 4, 2, 4, 2, 4, 4, 4, 2, 2]
+
 private theorem ref17_6_131 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 4, 8, 8, 4, 8, 1, 2, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_131) (by decide)
+
 private def wits17_6_132 : List ℕ :=
   [10, 0xad62e0a08ce47a1c0309221b, 2, 2, 2, 2, 2, 2, 4, 4, 8, 4, 2, 4, 4]
+
 private theorem ref17_6_132 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 1, 8, 2, 8, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_132) (by decide)
+
 private def wits17_6_133 : List ℕ :=
   [2, 2, 2, 6, 0x1a4418e972c2f0144a1b2021b, 4, 4, 6, 2, 2, 2, 6, 4, 2, 4, 6, 2, 4, 2, 2, 2, 2, 4]
+
 private theorem ref17_6_133 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 1, 8, 4, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_133) (by decide)
+
 private def wits17_6_134 : List ℕ :=
   [10, 8, 2, 4, 2, 6, 2, 2, 4, 0x4c1c004485a55b9477990017]
+
 private theorem ref17_6_134 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 2, 8, 1, 8, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 0) (F3 := 1)
     (wits := wits17_6_134) (by decide)
+
 private def wits17_6_135 : List ℕ :=
   [2, 12, 10, 4, 2, 6, 2, 4, 4, 2, 2, 0x1a33a1267b04e0148a0ae021d, 2, 0xa2c023125a45bd86720e21b,
    4, 2, 2, 2, 4, 6, 2, 4, 4, 2, 2, 22, 4, 6, 2, 2, 2, 2, 4, 2, 2]
+
 private theorem ref17_6_135 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 2, 8, 4, 8, 1, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_135) (by decide)
+
 private def wits17_6_136 : List ℕ :=
   [2, 2, 2, 2, 2, 8, 4, 4, 4, 6, 2, 2, 4, 2, 2, 2, 4, 6, 2, 2, 4]
+
 private theorem ref17_6_136 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 4, 8, 1, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 1) (F2 := 2) (F3 := 0)
     (wits := wits17_6_136) (by decide)
+
 private def wits17_6_137 : List ℕ :=
   [2, 2, 2, 2, 4, 4, 2, 2, 4, 2, 0x1488002f5b44620d893b8a025, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 6, 2,
    2, 2, 2, 2, 2, 2, 6, 2, 6, 2, 2, 8, 4, 2, 2, 2, 2, 2, 6, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_137 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 4, 8, 2, 8, 1, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 1) (F2 := 2) (F3 := 0)
     (wits := wits17_6_137) (by decide)
+
 private def wits17_6_138 : List ℕ :=
   [6, 2, 2, 2, 2, 0xc3081225156783c8e621a017, 2, 2, 2, 2, 2, 6, 0x6b53590201c6415e23a42017, 2, 2,
    2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_138 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 7, 8, 4, 8, 4, 8, 1, 2, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_138) (by decide)
+
 private def wits17_6_139 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 2, 2, 2]
+
 private theorem ref17_6_139 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 2, 4, 2, 4, 8, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 1) (F1 := 3) (F2 := 2) (F3 := 0)
     (wits := wits17_6_139) (by decide)
+
 private def wits17_6_140 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 14, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_140 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 2, 4, 2, 8, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_140) (by decide)
+
 private def wits17_6_141 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 8, 8, 2, 2, 2, 4, 2, 2, 2, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_141 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 2, 8, 2, 4, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 1) (F1 := 3) (F2 := 2) (F3 := 0)
     (wits := wits17_6_141) (by decide)
+
 private def wits17_6_142 : List ℕ :=
   [2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2,
    2, 2]
+
 private theorem ref17_6_142 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 2, 8, 2, 8, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_142) (by decide)
+
 private def wits17_6_143 : List ℕ :=
   [4, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_143 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 4, 4, 2, 2, 8, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 1) (F1 := 3) (F2 := 2) (F3 := 0)
     (wits := wits17_6_143) (by decide)
+
 private def wits17_6_144 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 12, 2, 2]
+
 private theorem ref17_6_144 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 4, 4, 2, 8, 2, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 1) (F1 := 3) (F2 := 2) (F3 := 0)
     (wits := wits17_6_144) (by decide)
+
 private def wits17_6_145 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 8, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 4, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2]
+
 private theorem ref17_6_145 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 4, 8, 2, 2, 4, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 3) (F1 := 2) (F2 := 1) (F3 := 0)
     (wits := wits17_6_145) (by decide)
+
 private def wits17_6_146 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_146 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 4, 8, 2, 4, 2, 8, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 2) (F1 := 3) (F2 := 1) (F3 := 0)
     (wits := wits17_6_146) (by decide)
+
 private def wits17_6_147 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_147 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 4, 8, 2, 8, 2, 4, 0, 0] → ¬ DecompGood (by omega) d :=
   not_decompGood_of_checkM17 cat17_safe
     (F0 := 2) (F1 := 3) (F2 := 1) (F3 := 0)
     (wits := wits17_6_147) (by decide)
+
 private def wits17_6_148 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem ref17_6_148 :
     ∀ d : Decomp 13 4, List.ofFn d.em = em17T6 →
       List.ofFn d.pm = [3, 5, 10, 13, 1, 8, 8, 2, 2, 4, 4, 0, 0] → ¬ DecompGood (by omega) d :=

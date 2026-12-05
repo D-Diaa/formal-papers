@@ -645,10 +645,15 @@ theorem contDiff_rankTwoLinearConeFlow :
   contDiff_uncurry_rankTwoDiagLin
 
 private lemma rankTwoCone_val_zero : (![(-1 : ℝ), -1, 1] : Fin 3 → ℝ) 0 = -1 := rfl
+
 private lemma rankTwoCone_val_one : (![(-1 : ℝ), -1, 1] : Fin 3 → ℝ) 1 = -1 := rfl
+
 private lemma rankTwoCone_val_two : (![(-1 : ℝ), -1, 1] : Fin 3 → ℝ) 2 = 1 := rfl
+
 private lemma rankTwoRate_val_zero : (![(-1 : ℝ), -1, -2] : Fin 3 → ℝ) 0 = -1 := rfl
+
 private lemma rankTwoRate_val_one : (![(-1 : ℝ), -1, -2] : Fin 3 → ℝ) 1 = -1 := rfl
+
 private lemma rankTwoRate_val_two : (![(-1 : ℝ), -1, -2] : Fin 3 → ℝ) 2 = -2 := rfl
 
 private lemma rankTwoLinearConeFlow_mem_interior {t : ℝ} (ht : 0 < t)

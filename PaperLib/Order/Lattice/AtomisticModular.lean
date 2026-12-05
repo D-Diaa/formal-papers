@@ -222,17 +222,22 @@ instance instPartialOrder : PartialOrder (Subspace G) := .ofSetLike (Subspace G)
 
 /-- Membership in `U.carrier` agrees with `p ∈ U`. -/
 @[simp] theorem mem_carrier {U : Subspace G} {p : P} : p ∈ U.carrier ↔ p ∈ U := Iff.rfl
+
 /-- Coercion of `Subspace.mk` to `Set P`. -/
 @[simp, norm_cast] theorem coe_mk (s : Set P)
     (hs : ∀ ⦃p q : P⦄, p ∈ s → q ∈ s → G.line p q ⊆ s) : ((⟨s, hs⟩ : Subspace G) : Set P) = s :=
   rfl
+
 /-- Membership in `Subspace.mk`. -/
 @[simp] theorem mem_mk (s : Set P) (hs : ∀ ⦃p q : P⦄, p ∈ s → q ∈ s → G.line p q ⊆ s) (p : P) :
     p ∈ (⟨s, hs⟩ : Subspace G) ↔ p ∈ s := Iff.rfl
+
 /-- Extensionality for `Subspace G`. -/
 @[ext] theorem ext {U V : Subspace G} (h : ∀ p, p ∈ U ↔ p ∈ V) : U = V := SetLike.ext h
+
 /-- Order characterization `U ≤ V ↔ (U : Set P) ⊆ V`. -/
 theorem le_def {U V : Subspace G} : U ≤ V ↔ (U : Set P) ⊆ V := Iff.rfl
+
 /-- Line closure inside a subspace. -/
 theorem line_mem {U : Subspace G} {p q r : P} (hp : p ∈ U) (hq : q ∈ U)
     (hr : r ∈ G.line p q) : r ∈ U := U.line_subset hp hq hr
@@ -291,26 +296,35 @@ instance instCompleteLattice : CompleteLattice (Subspace G) where
 
 /-- Coercion of `⊥ : Subspace G` to `Set P`. -/
 @[simp, grind =, norm_cast] theorem coe_bot : ((⊥ : Subspace G) : Set P) = ∅ := rfl
+
 /-- No point belongs to `⊥ : Subspace G`. -/
 @[simp] theorem mem_bot (p : P) : p ∉ (⊥ : Subspace G) := Set.notMem_empty p
+
 /-- Coercion of `⊤ : Subspace G` to `Set P`. -/
 @[simp, grind =, norm_cast] theorem coe_top : ((⊤ : Subspace G) : Set P) = Set.univ := rfl
+
 /-- Every point belongs to `⊤ : Subspace G`. -/
 @[simp] theorem mem_top (p : P) : p ∈ (⊤ : Subspace G) := trivial
+
 /-- Coercion of `U ⊓ V : Subspace G` to `Set P`. -/
 @[simp, grind =, norm_cast]
 theorem coe_inf (U V : Subspace G) : ((U ⊓ V : Subspace G) : Set P) = (U : Set P) ∩ V := rfl
+
 /-- Membership in `U ⊓ V : Subspace G`. -/
 @[simp, grind =] theorem mem_inf (U V : Subspace G) (p : P) : p ∈ U ⊓ V ↔ p ∈ U ∧ p ∈ V := Iff.rfl
+
 /-- Coercion of `sInf S : Subspace G` to `Set P`. -/
 @[simp, grind =, norm_cast] theorem coe_sInf (S : Set (Subspace G)) :
     ((sInf S : Subspace G) : Set P) = ⋂ U ∈ S, (U : Set P) := rfl
+
 /-- Membership in `sInf S : Subspace G`. -/
 @[simp, grind =] theorem mem_sInf (S : Set (Subspace G)) (p : P) :
     p ∈ sInf S ↔ ∀ U ∈ S, p ∈ U := Set.mem_iInter₂
+
 /-- Membership in `⨅ i, U i : Subspace G`. -/
 @[simp, grind =] theorem mem_iInf {ι : Sort*} (U : ι → Subspace G) (p : P) :
     p ∈ (⨅ i, U i) ↔ ∀ i, p ∈ U i := by rw [iInf, mem_sInf]; simp
+
 /-- Membership characterization for `U ⊔ V : Subspace G`. -/
 @[simp, grind =] theorem mem_sup_iff (U V : Subspace G) (r : P) :
     r ∈ U ⊔ V ↔ r ∈ U ∨ r ∈ V ∨ ∃ u ∈ U, ∃ v ∈ V, r ∈ G.line u v := Iff.rfl
@@ -340,14 +354,18 @@ def atomOfPoint (p : P) : Subspace G where
 
 /-- Definitional characterization of `atomOfPoint`. -/
 lemma atomOfPoint_def (p : P) : (atomOfPoint (G := G) p : Set P) = {p} := by rfl
+
 /-- Membership in `atomOfPoint p`. -/
 @[simp, grind =] theorem mem_atomOfPoint (p r : P) : r ∈ atomOfPoint (G := G) p ↔ r = p := by rfl
+
 /-- Coercion of `atomOfPoint p` to `Set P`. -/
 @[simp, grind =, norm_cast]
 theorem coe_atomOfPoint (p : P) : (atomOfPoint (G := G) p : Set P) = {p} := by rfl
+
 /-- `atomOfPoint` is injective. -/
 theorem atomOfPoint_injective : Function.Injective (atomOfPoint (G := G)) := fun p q h ↦
   (mem_atomOfPoint q p).mp (h ▸ (mem_atomOfPoint p p).mpr rfl)
+
 /-- `atomOfPoint p ≤ U ↔ p ∈ U`. -/
 @[simp, grind =] theorem atomOfPoint_le_iff (p : P) (U : Subspace G) :
     atomOfPoint (G := G) p ≤ U ↔ p ∈ U :=
@@ -388,6 +406,7 @@ noncomputable def atomEquiv : P ≃ {U : Subspace G // IsAtom U} where
 /-- `atomEquiv G` maps `p` to `atomOfPoint p`. -/
 @[simp, grind =] theorem atomEquiv_apply (p : P) :
     ((atomEquiv G p : {U : Subspace G // IsAtom U}) : Subspace G) = atomOfPoint p := by rfl
+
 /-- `(atomEquiv G).symm` sends `atomOfPoint p` back to `p`. -/
 @[simp, grind =] theorem atomEquiv_symm_apply (p : P) :
     (atomEquiv G).symm ⟨atomOfPoint p, isAtom_atomOfPoint p⟩ = p := (atomEquiv G).left_inv p
@@ -465,6 +484,7 @@ def ofLattice (L : Type u) [Lattice L] [BoundedOrder L] [IsModularLattice L] [Is
 lemma ofLattice_line_def {L : Type u} [Lattice L] [BoundedOrder L] [IsModularLattice L]
     [IsAtomistic L] (p q : {a : L // IsAtom a}) :
     (ofLattice L).line p q = {r | r.1 ≤ p.1 ⊔ q.1} := by rfl
+
 /-- Membership characterization for lines in `ProjectiveGeometry.ofLattice L`. -/
 @[simp, grind =] theorem mem_ofLattice_line {L : Type u} [Lattice L] [BoundedOrder L]
     [IsModularLattice L] [IsAtomistic L] (p q r : {a : L // IsAtom a}) :
@@ -542,9 +562,11 @@ variable (G : ProjectiveGeometry P)
 
 /-- `G` is irreducible if `P` is nonempty and every line on distinct points has a 3rd point. -/
 def IsIrreducible : Prop := Nonempty P ∧ ∀ p q : P, p ≠ q → ∃ r ∈ G.line p q, r ≠ p ∧ r ≠ q
+
 /-- Definitional formula for `ProjectiveGeometry.IsIrreducible`. -/
 lemma isIrreducible_def :
     G.IsIrreducible ↔ Nonempty P ∧ ∀ p q : P, p ≠ q → ∃ r ∈ G.line p q, r ≠ p ∧ r ≠ q := by rfl
+
 /-- Unfolding characterization of `ProjectiveGeometry.IsIrreducible`. -/
 @[simp, grind =] theorem isIrreducible_iff :
     G.IsIrreducible ↔ Nonempty P ∧ ∀ p q : P, p ≠ q → ∃ r ∈ G.line p q, r ≠ p ∧ r ≠ q := by rfl
@@ -588,6 +610,7 @@ def collinearRel : Setoid P where
 /-- Definitional formula for `ProjectiveGeometry.collinearRel`. -/
 lemma collinearRel_def (p q : P) :
     G.collinearRel p q ↔ p = q ∨ ∃ r ∈ G.line p q, r ≠ p ∧ r ≠ q := by rfl
+
 /-- Characterization of `ProjectiveGeometry.collinearRel`. -/
 @[simp] theorem collinearRel_iff (p q : P) :
     G.collinearRel p q ↔ p = q ∨ ∃ r ∈ G.line p q, r ≠ p ∧ r ≠ q := by rfl
@@ -659,6 +682,7 @@ def subspaceProdOrderIso :
 @[simp, grind =] theorem mem_subspaceProdOrderIso (U : Subspace G) (c : Quotient (G.collinearRel))
     (p : {p : P // Quotient.mk (G.collinearRel) p = c}) :
     p ∈ subspaceProdOrderIso G U c ↔ p.1 ∈ U := by rfl
+
 /-- Membership characterization of `(ProjectiveGeometry.subspaceProdOrderIso G).symm`. -/
 @[simp, grind =] theorem mem_subspaceProdOrderIso_symm
     (F : ∀ c : Quotient (G.collinearRel), Subspace (G.component c)) (p : P) :

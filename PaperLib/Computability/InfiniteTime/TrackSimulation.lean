@@ -358,12 +358,17 @@ section TapeEncodingsAndHelpers
 
 private abbrev stWork {C n : ℕ} (s : Fin (n / 2) ⊕ DoubleSimAuxState C) :
     ITTMState (n / 2 + doubleSimOverhead C) := .work (doubleSimStateEquiv C n s)
+
 private abbrev stQ {C n : ℕ} (j : Fin (n / 2)) := @stWork C n (Sum.inl j)
+
 private abbrev stAux {C n : ℕ} (a : DoubleSimAuxState C) := @stWork C n (Sum.inr a)
+
 private abbrev stFix {C n : ℕ} (f : DoubleSimFixedState) := @stAux C n (.fixed f)
 
 private def wallTape : ℕ → Bool := fun p ↦ decide (p = 0)
+
 private def scrPrefixTape (m : ℕ) : ℕ → Bool := fun p ↦ decide (1 ≤ p ∧ p ≤ m)
+
 private def oddUnaryTape (a : ℕ) : ℕ → Bool := fun p ↦ decide (p % 2 = 1 ∧ p / 2 < a)
 
 private def encScratchTape (scrT outT : ℕ → Bool) : ℕ → Bool

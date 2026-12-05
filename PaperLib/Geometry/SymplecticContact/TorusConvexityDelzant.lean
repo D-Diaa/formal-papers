@@ -374,28 +374,36 @@ def SymplecticSphere2 : Type := WeightedSphere 1
 /-- Topological space structure on `Symplectic.SymplecticSphere2`. -/
 instance instTopologicalSpaceSymplecticSphere2 : TopologicalSpace SymplecticSphere2 :=
   inferInstanceAs (TopologicalSpace (WeightedSphere 1))
+
 /-- Compactness of `Symplectic.SymplecticSphere2`. -/
 instance instCompactSpaceSymplecticSphere2 : CompactSpace SymplecticSphere2 :=
   inferInstanceAs (CompactSpace (WeightedSphere 1))
+
 /-- Hausdorff separation on `Symplectic.SymplecticSphere2`. -/
 instance instT2SpaceSymplecticSphere2 : T2Space SymplecticSphere2 :=
   inferInstanceAs (T2Space (WeightedSphere 1))
+
 /-- Connectedness of `Symplectic.SymplecticSphere2`. -/
 instance instConnectedSpaceSymplecticSphere2 : ConnectedSpace SymplecticSphere2 :=
   inferInstanceAs (ConnectedSpace (WeightedSphere 1))
+
 /-- Nonemptiness of `Symplectic.SymplecticSphere2`. -/
 instance instNonemptySymplecticSphere2 : Nonempty SymplecticSphere2 :=
   inferInstanceAs (Nonempty (WeightedSphere 1))
+
 /-- Smooth $2$-sphere chart structure on `Symplectic.SymplecticSphere2`. -/
 instance instChartedSpaceSymplecticSphere2 :
     ChartedSpace (EuclideanSpace ℝ (Fin 2)) SymplecticSphere2 :=
   inferInstanceAs (ChartedSpace (EuclideanSpace ℝ (Fin 2)) (WeightedSphere 1))
+
 /-- Smooth ($C^\infty$) manifold structure on `Symplectic.SymplecticSphere2`. -/
 instance instIsManifoldSymplecticSphere2 : IsManifold (𝓡 2) ∞ SymplecticSphere2 :=
   inferInstanceAs (IsManifold (𝓡 2) ∞ (WeightedSphere 1))
+
 /-- Weight-$1$ `Circle`-action on `Symplectic.SymplecticSphere2`. -/
 instance instMulActionCircleSymplecticSphere2 : MulAction Circle SymplecticSphere2 :=
   inferInstanceAs (MulAction Circle (WeightedSphere 1))
+
 /-- Smoothness of the `Circle`-action on `Symplectic.SymplecticSphere2`. -/
 instance instContMDiffSMulCircleSymplecticSphere2 :
     ContMDiffSMul (𝓡 1) (𝓡 2) ∞ Circle SymplecticSphere2 :=
@@ -774,9 +782,11 @@ def HarmonicOscillatorPlane : Type := ℝ × ℝ
 /-- Normed additive commutative group structure on `Symplectic.HarmonicOscillatorPlane`. -/
 instance instNormedAddCommGroupHarmonicOscillatorPlane :
     NormedAddCommGroup HarmonicOscillatorPlane := inferInstanceAs (NormedAddCommGroup (ℝ × ℝ))
+
 /-- Real normed vector space structure on `Symplectic.HarmonicOscillatorPlane`. -/
 instance instNormedSpaceHarmonicOscillatorPlane :
     NormedSpace ℝ HarmonicOscillatorPlane := inferInstanceAs (NormedSpace ℝ (ℝ × ℝ))
+
 /-- Finite-dimensionality of `Symplectic.HarmonicOscillatorPlane` over $\mathbb{R}$. -/
 instance instFiniteDimensionalHarmonicOscillatorPlane :
     FiniteDimensional ℝ HarmonicOscillatorPlane := inferInstanceAs (Module.Finite ℝ (ℝ × ℝ))

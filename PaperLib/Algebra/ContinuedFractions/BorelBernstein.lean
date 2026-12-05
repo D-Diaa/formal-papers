@@ -77,24 +77,30 @@ private abbrev unitIrr : Set ℝ := {x ∈ Ico (0 : ℝ) 1 | Irrational x}
 partial quotients satisfy `φ n ≤ cfDigit x n` for infinitely many `n`. -/
 def borelBernsteinSet (φ : ℕ → ℝ) : Set ℝ :=
   {x ∈ Ico (0 : ℝ) 1 | Irrational x ∧ ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)}
+
 /-- Definitional unfolding of `GenContFract.borelBernsteinSet`. -/
 theorem borelBernsteinSet_def (φ : ℕ → ℝ) :
     borelBernsteinSet φ =
       {x ∈ Ico (0 : ℝ) 1 | Irrational x ∧ ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)} := by rfl
+
 @[simp, grind =]
 theorem mem_borelBernsteinSet_iff {φ : ℕ → ℝ} {x : ℝ} :
     x ∈ borelBernsteinSet φ ↔
       x ∈ Ico (0 : ℝ) 1 ∧ Irrational x ∧ ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ) := Iff.rfl
+
 /-- Inclusion `borelBernsteinSet φ ⊆ [0, 1)`. -/
 theorem borelBernsteinSet_subset_Ico (φ : ℕ → ℝ) : borelBernsteinSet φ ⊆ Ico (0 : ℝ) 1 :=
   fun _ hx ↦ hx.1
+
 /-- Pointwise antitonicity: larger growth thresholds yield smaller Borel–Bernstein sets. -/
 theorem borelBernsteinSet_antitone : Antitone borelBernsteinSet :=
   fun _ _ hle _ ⟨hx, hirr, hfreq⟩ ↦ ⟨hx, hirr, hfreq.mono fun n hn ↦ (hle n).trans hn⟩
+
 /-- Eventual inequality `φ ≤ᶠ[atTop] ψ` reverses inclusion of Borel–Bernstein sets. -/
 theorem borelBernsteinSet_mono_of_eventually_le {φ ψ : ℕ → ℝ} (hle : φ ≤ᶠ[atTop] ψ) :
     borelBernsteinSet ψ ⊆ borelBernsteinSet φ :=
   fun _ ⟨hx, hirr, hfreq⟩ ↦ ⟨hx, hirr, (hfreq.and_eventually hle).mono fun _ ⟨h1, h2⟩ ↦ h2.trans h1⟩
+
 /-- Eventual equality `φ =ᶠ[atTop] ψ` preserves `borelBernsteinSet`. -/
 theorem borelBernsteinSet_congr_eventuallyEq {φ ψ : ℕ → ℝ} (heq : φ =ᶠ[atTop] ψ) :
     borelBernsteinSet φ = borelBernsteinSet ψ :=
@@ -103,8 +109,10 @@ theorem borelBernsteinSet_congr_eventuallyEq {φ ψ : ℕ → ℝ} (heq : φ =�
 
 private lemma measurable_gaussMap_real : Measurable (gaussMap : ℝ → ℝ) := by
   rw [funext gaussMap_eq_fract_inv]; exact measurable_id.inv.fract
+
 private lemma measurable_gaussDigit_real : Measurable (gaussDigit : ℝ → ℤ) := by
   rw [funext gaussDigit_eq_floor_inv]; exact measurable_id.inv.floor
+
 /-- Global Borel measurability of `x ↦ cfDigit x n`. -/
 theorem measurable_cfDigit (n : ℕ) : Measurable fun x : ℝ ↦ cfDigit x n := by
   cases n with
@@ -114,12 +122,15 @@ theorem measurable_cfDigit (n : ℕ) : Measurable fun x : ℝ ↦ cfDigit x n :=
         Int.toNat ∘ gaussDigit ∘ (gaussMap : ℝ → ℝ)^[k] := funext fun x ↦ cfDigit_succ x k
     rw [heq]; exact (measurable_of_countable Int.toNat).comp
       (measurable_gaussDigit_real.comp (measurable_gaussMap_real.iterate k))
+
 private lemma measurableSet_unitIrrationals : MeasurableSet unitIrr := by
   have heq : {x : ℝ | Irrational x} = (Set.range (Rat.cast : ℚ → ℝ))ᶜ := by
     ext x; exact ⟨fun hx hm ↦ hx hm, fun hx hm ↦ hx hm⟩
   exact measurableSet_Ico.inter (heq ▸ (countable_range _).measurableSet.compl)
+
 private lemma volume_ratCast_eq_zero : volume (Set.range (Rat.cast : ℚ → ℝ)) = 0 :=
   (countable_range _).measure_zero volume
+
 private lemma measure_eq_of_subset_of_diff_null {s t : Set ℝ} (hst : s ⊆ t)
     (hd : volume (t \ s) = 0) : volume s = volume t := by
   refine le_antisymm (measure_mono hst) ?_
@@ -127,12 +138,14 @@ private lemma measure_eq_of_subset_of_diff_null {s t : Set ℝ} (hst : s ⊆ t)
           rw [Set.union_sdiff_self, union_eq_self_of_subset_left hst]
     _ ≤ volume s + volume (t \ s) := measure_union_le s (t \ s)
     _ = volume s := by rw [hd, add_zero]
+
 private lemma volume_unitIrrationals : volume unitIrr = 1 := by
   have hsub : unitIrr ⊆ Ico (0 : ℝ) 1 := fun _ hx ↦ hx.1
   have hdiff : Ico (0 : ℝ) 1 \ unitIrr ⊆ Set.range (Rat.cast : ℚ → ℝ) :=
     fun x ⟨hx, hnot⟩ ↦ by by_contra hnr; exact hnot ⟨hx, hnr⟩
   rw [measure_eq_of_subset_of_diff_null hsub (measure_mono_null hdiff volume_ratCast_eq_zero),
     Real.volume_Ico]; norm_num
+
 /-- Global Borel measurability of `borelBernsteinSet φ` for every threshold function `φ : ℕ → ℝ`. -/
 theorem measurableSet_borelBernsteinSet (φ : ℕ → ℝ) : MeasurableSet (borelBernsteinSet φ) := by
   have heq : {x : ℝ | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)} =
@@ -146,6 +159,7 @@ theorem measurableSet_borelBernsteinSet (φ : ℕ → ℝ) : MeasurableSet (bore
       unitIrr ∩ {x : ℝ | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)} := by
     ext x; simp only [mem_borelBernsteinSet_iff, unitIrr, mem_inter_iff, mem_ofPred_eq, and_assoc]
   rw [hset]; exact measurableSet_unitIrrationals.inter hfreq
+
 /-- Every rational `x ∈ [0, 1)` has eventually vanishing partial quotients `cfDigit x n = 0`. -/
 theorem eventually_cfDigit_eq_zero_of_not_irrational {x : ℝ} (hx : x ∈ Ico (0 : ℝ) 1)
     (hrat : ¬ Irrational x) : ∀ᶠ n in atTop, cfDigit x n = 0 := by
@@ -162,6 +176,7 @@ theorem eventually_cfDigit_eq_zero_of_not_irrational {x : ℝ} (hx : x ∈ Ico (
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hn
   have hadd : k + 1 + d = (k + d) + 1 := by omega
   rw [hadd, cfDigit_succ, hiter0 d, gaussDigit_zero]; rfl
+
 /-- On `[0, 1)`, `Irrational x` holds iff `1 ≤ cfDigit x n` for infinitely many `n`. -/
 theorem irrational_iff_frequently_one_le_cfDigit {x : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) :
     Irrational x ↔ ∃ᶠ n in atTop, 1 ≤ cfDigit x n := by
@@ -171,6 +186,7 @@ theorem irrational_iff_frequently_one_le_cfDigit {x : ℝ} (hx : x ∈ Ico (0 : 
   obtain ⟨n, h1, h0⟩ :=
     (hfreq.and_eventually (eventually_cfDigit_eq_zero_of_not_irrational hx hrat)).exists
   omega
+
 /-- The symmetric difference with `{x ∈ [0, 1) | ∃ᶠ n, φ n ≤ cfDigit x n}` lies in `ℚ`. -/
 theorem borelBernsteinSet_symmDiff_subset_ratCast (φ : ℕ → ℝ) :
     symmDiff (borelBernsteinSet φ)
@@ -179,11 +195,13 @@ theorem borelBernsteinSet_symmDiff_subset_ratCast (φ : ℕ → ℝ) :
   rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact absurd ⟨h1.1, h1.2.2⟩ h2
   · by_contra hnr; exact h2 ⟨h1.1, hnr, h1.2⟩
+
 /-- Zero Lebesgue measure of the symmetric difference with the unrestricted `[0, 1)` limsup set. -/
 theorem volume_symmDiff_borelBernsteinSet (φ : ℕ → ℝ) :
     volume (symmDiff (borelBernsteinSet φ)
       {x ∈ Ico (0 : ℝ) 1 | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)}) = 0 :=
   measure_mono_null (borelBernsteinSet_symmDiff_subset_ratCast φ) volume_ratCast_eq_zero
+
 /-- Unconditional almost-everywhere equality with `{x ∈ [0, 1) | ∃ᶠ n, φ n ≤ cfDigit x n}`. -/
 theorem borelBernsteinSet_ae_eq (φ : ℕ → ℝ) :
     borelBernsteinSet φ =ᵐ[volume]
@@ -191,11 +209,13 @@ theorem borelBernsteinSet_ae_eq (φ : ℕ → ℝ) :
   MeasureTheory.ae_eq_set.mpr
     ⟨measure_mono_null subset_union_left (volume_symmDiff_borelBernsteinSet φ),
       measure_mono_null subset_union_right (volume_symmDiff_borelBernsteinSet φ)⟩
+
 /-- Unconditional Lebesgue measure equality with `{x ∈ [0, 1) | ∃ᶠ n, φ n ≤ cfDigit x n}`. -/
 theorem volume_borelBernsteinSet_eq_setOf_frequently (φ : ℕ → ℝ) :
     volume (borelBernsteinSet φ) =
       volume {x ∈ Ico (0 : ℝ) 1 | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)} :=
   measure_congr (borelBernsteinSet_ae_eq φ)
+
 /-- Exact set equality with `{x ∈ [0, 1) | ∃ᶠ n, φ n ≤ cfDigit x n}` when `∀ᶠ n, 0 < φ n`. -/
 theorem borelBernsteinSet_eq_of_eventually_pos {φ : ℕ → ℝ} (hφ : ∀ᶠ n in atTop, 0 < φ n) :
     borelBernsteinSet φ = {x ∈ Ico (0 : ℝ) 1 | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)} := by
@@ -204,6 +224,7 @@ theorem borelBernsteinSet_eq_of_eventually_pos {φ : ℕ → ℝ} (hφ : ∀ᶠ 
   rw [irrational_iff_frequently_one_le_cfDigit hx]
   exact (hfreq.and_eventually hφ).mono fun _ ⟨hle, hpos⟩ ↦
     Nat.succ_le_of_lt (Nat.cast_pos.mp (lt_of_lt_of_le hpos hle))
+
 /-- Exact set equality with `{x ∈ [0, 1) | ∃ᶠ n, φ n ≤ cfDigit x n}` when `0 < φ n` for `1 ≤ n`. -/
 theorem borelBernsteinSet_eq_of_pos {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n) :
     borelBernsteinSet φ = {x ∈ Ico (0 : ℝ) 1 | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)} :=
@@ -214,13 +235,17 @@ end BasicAPI
 
 section CylinderPartitionAndTailBounds
 private abbrev PosDigit := {m : ℕ // 1 ≤ m}
+
 private def wordSeq {d : ℕ} (w : Fin d → PosDigit) (j : ℕ) : ℕ :=
   if h : 1 ≤ j ∧ j ≤ d then (w ⟨j - 1, by omega⟩).1 else 1
+
 private lemma one_le_wordSeq {d : ℕ} (w : Fin d → PosDigit) (j : ℕ) : 1 ≤ wordSeq w j := by
   unfold wordSeq; split_ifs with h <;> [exact (w ⟨j - 1, by omega⟩).2; exact le_rfl]
+
 private lemma wordSeq_apply {d : ℕ} (w : Fin d → PosDigit) {j : ℕ} (hj1 : 1 ≤ j) (hjd : j ≤ d) :
     wordSeq w j = (w ⟨j - 1, by omega⟩).1 := by
   unfold wordSeq; exact dite_eq_left_of_eq_true (eq_true ⟨hj1, hjd⟩)
+
 private lemma one_le_update_wordSeq {d m : ℕ} (w : Fin d → PosDigit) (hm : 1 ≤ m) :
     ∀ j, 1 ≤ j → j ≤ d + 1 → 1 ≤ Function.update (wordSeq w) (d + 1) m j := fun j _ _ ↦ by
   by_cases hj : j = d + 1 <;> [subst hj; skip]
@@ -229,9 +254,12 @@ private lemma one_le_update_wordSeq {d m : ℕ} (w : Fin d → PosDigit) (hm : 1
 
 private noncomputable def cylIrr {d : ℕ} (w : Fin d → PosDigit) : Set ℝ :=
   cylinder (wordSeq w) d ∩ unitIrr
+
 private lemma measurableSet_cylIrr {d : ℕ} (w : Fin d → PosDigit) : MeasurableSet (cylIrr w) :=
   (measurableSet_cylinder (wordSeq w) d).inter measurableSet_unitIrrationals
+
 private lemma not_irrational_one : ¬ Irrational (1 : ℝ) := fun h ↦ h ⟨1, Rat.cast_one⟩
+
 private lemma pairwise_disjoint_cylIrr (d : ℕ) :
     Pairwise fun w₁ w₂ : Fin d → PosDigit ↦ Disjoint (cylIrr w₁) (cylIrr w₂) := fun w₁ w₂ hne ↦ by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
@@ -248,9 +276,11 @@ private lemma volume_cylIrr {d : ℕ} (w : Fin d → PosDigit) :
   have hIcc := cylinder_subset_Icc_zero_one (fun j _ _ ↦ one_le_wordSeq w j) hx
   by_contra hnr
   exact hnot ⟨hx, ⟨hIcc.1, lt_of_le_of_ne hIcc.2 fun h1 ↦ not_irrational_one (h1 ▸ hnr)⟩, hnr⟩
+
 private lemma volume_cylIrr_ne_top {d : ℕ} (w : Fin d → PosDigit) : volume (cylIrr w) ≠ ⊤ :=
   ne_top_of_le_ne_top (b := volume (Ico (0 : ℝ) 1))
     (by rw [Real.volume_Ico]; exact ENNReal.ofReal_ne_top) (measure_mono fun _ hx ↦ hx.2.1)
+
 private lemma iUnion_cylIrr_eq (d : ℕ) : (⋃ w : Fin d → PosDigit, cylIrr w) = unitIrr := by
   ext x; simp only [mem_iUnion, cylIrr, unitIrr, mem_inter_iff, mem_ofPred_eq]
   refine ⟨fun ⟨_, _, hx⟩ ↦ hx, fun ⟨hx, hirr⟩ ↦ ?_⟩
@@ -259,6 +289,7 @@ private lemma iUnion_cylIrr_eq (d : ℕ) : (⋃ w : Fin d → PosDigit, cylIrr w
   refine ⟨w, ?_, hx, hirr⟩
   rw [mem_cylinder_iff_of_irrational hx hirr (fun j _ _ ↦ one_le_wordSeq w j)]
   intro k hk1 hkd; rw [wordSeq_apply w hk1 hkd]; dsimp only [w]; congr 2; omega
+
 private lemma tsum_volume_cylIrr (d : ℕ) : (∑' w : Fin d → PosDigit, volume (cylIrr w)) = 1 := by
   rw [← measure_iUnion (pairwise_disjoint_cylIrr d) measurableSet_cylIrr, iUnion_cylIrr_eq,
     volume_unitIrrationals]
@@ -390,15 +421,18 @@ theorem volume_cfDigit_ge_bounds {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M) :
 theorem one_div_le_volume_cfDigit_ge {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M) :
     ENNReal.ofReal (1 / (M : ℝ)) ≤ volume {x ∈ Ico (0 : ℝ) 1 | M ≤ cfDigit x n} :=
   (volume_cfDigit_ge_bounds hn hM).1
+
 /-- Upper bound `volume {x ∈ [0, 1) | M ≤ cfDigit x n} ≤ 2 / (M + 1)` for `1 ≤ n` and `1 ≤ M`. -/
 theorem volume_cfDigit_ge_le_two_div_add_one {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M) :
     volume {x ∈ Ico (0 : ℝ) 1 | M ≤ cfDigit x n} ≤ ENNReal.ofReal (2 / ((M : ℝ) + 1)) :=
   (volume_cfDigit_ge_bounds hn hM).2
+
 /-- Reciprocal upper bound `volume {x ∈ [0, 1) | M ≤ cfDigit x n} ≤ 2 / M` (`1 ≤ n`, `1 ≤ M`). -/
 theorem volume_cfDigit_ge_le_two_div {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M) :
     volume {x ∈ Ico (0 : ℝ) 1 | M ≤ cfDigit x n} ≤ ENNReal.ofReal (2 / (M : ℝ)) :=
   (volume_cfDigit_ge_le_two_div_add_one hn hM).trans <| ENNReal.ofReal_le_ofReal <|
     div_le_div_of_nonneg_left (by norm_num) (Nat.cast_pos.mpr hM) (by linarith)
+
 /-- Real-threshold tail upper bound `volume {x ∈ [0, 1) | r ≤ cfDigit x n} ≤ 2 / r` (`0 < r`). -/
 theorem volume_real_le_cfDigit_le_two_div {n : ℕ} {r : ℝ} (hn : 1 ≤ n) (hr : 0 < r) :
     volume {x ∈ Ico (0 : ℝ) 1 | r ≤ (cfDigit x n : ℝ)} ≤ ENNReal.ofReal (2 / r) := by
@@ -448,6 +482,7 @@ summability of `1 / φ n` implies `volume (borelBernsteinSet φ) = 0`. -/
 theorem volume_borelBernsteinSet_eq_zero {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n)
     (hs : Summable fun n : ℕ ↦ 1 / φ n) : volume (borelBernsteinSet φ) = 0 :=
   volume_borelBernsteinSet_eq_zero_of_eventually_pos (Filter.eventually_atTop.mpr ⟨1, hφ⟩) hs
+
 /-- Convergent half for `{x ∈ [0, 1) | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)}`. -/
 theorem volume_setOf_frequently_cfDigit_ge_eq_zero {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n)
     (hs : Summable fun n : ℕ ↦ 1 / φ n) :
@@ -456,6 +491,7 @@ theorem volume_setOf_frequently_cfDigit_ge_eq_zero {φ : ℕ → ℝ} (hφ : ∀
 
 private noncomputable def boundedTailSet (M : ℕ → ℕ) (m₀ K : ℕ) : Set ℝ :=
   {x ∈ Ico (0 : ℝ) 1 | Irrational x ∧ ∀ n, m₀ + 1 ≤ n → n ≤ m₀ + K → cfDigit x n < M n}
+
 private lemma boundedTailSet_eq_iUnion (M : ℕ → ℕ) (m₀ K : ℕ) :
     boundedTailSet M m₀ K =
       ⋃ w : {w : Fin (m₀ + K) → PosDigit //
@@ -602,15 +638,18 @@ theorem volume_borelBernsteinSet_eq_one_of_eventually_pos {φ : ℕ → ℝ}
   rw [measure_eq_of_subset_of_diff_null (borelBernsteinSet_subset_Ico φ)
     (volume_diff_borelBernsteinSet_eq_zero_of_eventually_pos hφ hns), Real.volume_Ico]
   norm_num
+
 /-- **Divergent half of the Borel–Bernstein theorem** (complement nullity). -/
 theorem volume_diff_borelBernsteinSet_eq_zero {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n)
     (hns : ¬ Summable fun n : ℕ ↦ 1 / φ n) :
     volume (Ico (0 : ℝ) 1 \ borelBernsteinSet φ) = 0 :=
   volume_diff_borelBernsteinSet_eq_zero_of_eventually_pos (Filter.eventually_atTop.mpr ⟨1, hφ⟩) hns
+
 /-- **Divergent half of the Borel–Bernstein theorem**: `volume (borelBernsteinSet φ) = 1`. -/
 theorem volume_borelBernsteinSet_eq_one {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n)
     (hns : ¬ Summable fun n : ℕ ↦ 1 / φ n) : volume (borelBernsteinSet φ) = 1 :=
   volume_borelBernsteinSet_eq_one_of_eventually_pos (Filter.eventually_atTop.mpr ⟨1, hφ⟩) hns
+
 /-- Divergent half for `{x ∈ [0, 1) | ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ)}`. -/
 theorem volume_setOf_frequently_cfDigit_ge_eq_one {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n)
     (hns : ¬ Summable fun n : ℕ ↦ 1 / φ n) :
@@ -623,12 +662,14 @@ theorem volume_borelBernsteinSet_eq_zero_iff_of_eventually_pos {φ : ℕ → ℝ
     volume (borelBernsteinSet φ) = 0 ↔ Summable fun n : ℕ ↦ 1 / φ n := by
   refine ⟨fun h0 ↦ ?_, volume_borelBernsteinSet_eq_zero_of_eventually_pos hφ⟩
   by_contra hns; exact zero_ne_one (h0 ▸ volume_borelBernsteinSet_eq_one_of_eventually_pos hφ hns)
+
 /-- **Borel–Bernstein full-measure criterion** (eventually-positive form). -/
 theorem volume_borelBernsteinSet_eq_one_iff_of_eventually_pos {φ : ℕ → ℝ}
     (hφ : ∀ᶠ n in atTop, 0 < φ n) :
     volume (borelBernsteinSet φ) = 1 ↔ ¬ Summable fun n : ℕ ↦ 1 / φ n :=
   ⟨fun h1 hs ↦ zero_ne_one (volume_borelBernsteinSet_eq_zero_of_eventually_pos hφ hs ▸ h1),
     volume_borelBernsteinSet_eq_one_of_eventually_pos hφ⟩
+
 /-- **Borel–Bernstein zero–one dichotomy** (eventually-positive form). -/
 theorem volume_borelBernsteinSet_dichotomy_of_eventually_pos {φ : ℕ → ℝ}
     (hφ : ∀ᶠ n in atTop, 0 < φ n) :
@@ -636,22 +677,27 @@ theorem volume_borelBernsteinSet_dichotomy_of_eventually_pos {φ : ℕ → ℝ}
   by_cases hs : Summable fun n : ℕ ↦ 1 / φ n
   · exact Or.inl (volume_borelBernsteinSet_eq_zero_of_eventually_pos hφ hs)
   · exact Or.inr (volume_borelBernsteinSet_eq_one_of_eventually_pos hφ hs)
+
 /-- **Borel–Bernstein nullity criterion** for `φ : ℕ → ℝ` with `0 < φ n` (`1 ≤ n`). -/
 theorem volume_borelBernsteinSet_eq_zero_iff {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n) :
     volume (borelBernsteinSet φ) = 0 ↔ Summable fun n : ℕ ↦ 1 / φ n :=
   volume_borelBernsteinSet_eq_zero_iff_of_eventually_pos (Filter.eventually_atTop.mpr ⟨1, hφ⟩)
+
 /-- `1`-indexed summability variant of `volume_borelBernsteinSet_eq_zero_iff` (`1 / φ (n + 1)`). -/
 theorem volume_borelBernsteinSet_eq_zero_iff_succ {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n) :
     volume (borelBernsteinSet φ) = 0 ↔ Summable fun n : ℕ ↦ 1 / φ (n + 1) := by
   rw [volume_borelBernsteinSet_eq_zero_iff hφ, ← _root_.summable_nat_add_iff 1]
+
 /-- **Borel–Bernstein full-measure criterion** for `φ : ℕ → ℝ` with `0 < φ n` (`1 ≤ n`). -/
 theorem volume_borelBernsteinSet_eq_one_iff {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n) :
     volume (borelBernsteinSet φ) = 1 ↔ ¬ Summable fun n : ℕ ↦ 1 / φ n :=
   volume_borelBernsteinSet_eq_one_iff_of_eventually_pos (Filter.eventually_atTop.mpr ⟨1, hφ⟩)
+
 /-- `1`-indexed summability variant of `volume_borelBernsteinSet_eq_one_iff` (`1 / φ (n + 1)`). -/
 theorem volume_borelBernsteinSet_eq_one_iff_succ {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n) :
     volume (borelBernsteinSet φ) = 1 ↔ ¬ Summable fun n : ℕ ↦ 1 / φ (n + 1) := by
   rw [volume_borelBernsteinSet_eq_one_iff hφ, ← _root_.summable_nat_add_iff 1]
+
 /-- **Borel–Bernstein zero–one dichotomy**: `volume (borelBernsteinSet φ)` is `0` or `1`. -/
 theorem volume_borelBernsteinSet_dichotomy {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n) :
     volume (borelBernsteinSet φ) = 0 ∨ volume (borelBernsteinSet φ) = 1 :=
@@ -669,6 +715,7 @@ theorem ae_eventually_cfDigit_lt_of_summable {φ : ℕ → ℝ} (hφ : ∀ n, 1 
   · simp only [mem_compl_iff, mem_union] at hx; push Not at hx
     have hnf : ¬ ∃ᶠ n in atTop, φ n ≤ (cfDigit x n : ℝ) := fun hf ↦ hx.2 ⟨hIco, hx.1, hf⟩
     rw [Filter.not_frequently] at hnf; exact ⟨hx.1, hnf.mono fun _ h ↦ lt_of_not_ge h⟩
+
 /-- Almost-everywhere infinitely-often lower bound on `[0, 1)` when `∑ 1 / φ n = ∞`. -/
 theorem ae_frequently_cfDigit_ge_of_not_summable {φ : ℕ → ℝ} (hφ : ∀ n, 1 ≤ n → 0 < φ n)
     (hns : ¬ Summable fun n : ℕ ↦ 1 / φ n) :
@@ -693,11 +740,13 @@ theorem ae_frequently_le_cfDigit (M : ℕ) :
       (tendsto_nhds_unique hs.tendsto_atTop_zero (tendsto_const_nhds (x := 1 / c))).symm
   refine (ae_frequently_cfDigit_ge_of_not_summable (fun _ _ ↦ hc) hns).mono fun _ ⟨_, hfreq⟩ ↦ ?_
   exact hfreq.mono fun _ hn ↦ Nat.cast_le.mp ((Nat.cast_le.mpr (le_max_right 1 M)).trans hn)
+
 /-- For Lebesgue-almost every `x ∈ [0, 1)`, the partial quotients `cfDigit x` are unbounded. -/
 theorem ae_not_bddAbove_range_cfDigit :
     ∀ᵐ x ∂volume.restrict (Ico (0 : ℝ) 1), ¬ BddAbove (Set.range (cfDigit x)) := by
   refine (eventually_countable_forall.mpr ae_frequently_le_cfDigit).mono fun x hx ⟨B, hB⟩ ↦ ?_
   obtain ⟨n, hn⟩ := (hx (B + 1)).exists; have hle : cfDigit x n ≤ B := hB ⟨n, rfl⟩; omega
+
 /-- The set of numbers in `[0, 1)` with bounded partial quotients has Lebesgue measure `0`. -/
 theorem volume_setOf_bddAbove_cfDigit_eq_zero :
     volume {x ∈ Ico (0 : ℝ) 1 | BddAbove (Set.range (cfDigit x))} = 0 := by
@@ -711,17 +760,20 @@ theorem volume_borelBernsteinSet_rpow_eq_zero_iff (p : ℝ) :
     volume (borelBernsteinSet fun n : ℕ ↦ (n : ℝ) ^ p) = 0 ↔ 1 < p := by
   rw [volume_borelBernsteinSet_eq_zero_iff
     (fun _ hn ↦ Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) p), Real.summable_one_div_nat_rpow]
+
 /-- Real `p`-series Borel–Bernstein full-measure criterion: `volume = 1 ↔ p ≤ 1`. -/
 theorem volume_borelBernsteinSet_rpow_eq_one_iff (p : ℝ) :
     volume (borelBernsteinSet fun n : ℕ ↦ (n : ℝ) ^ p) = 1 ↔ p ≤ 1 := by
   rw [volume_borelBernsteinSet_eq_one_iff
     (fun _ hn ↦ Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) p),
     Real.summable_one_div_nat_rpow, not_lt]
+
 /-- Natural-exponent `p`-series Borel–Bernstein nullity criterion: `volume = 0 ↔ 1 < p`. -/
 theorem volume_borelBernsteinSet_pow_eq_zero_iff (p : ℕ) :
     volume (borelBernsteinSet fun n : ℕ ↦ (n : ℝ) ^ p) = 0 ↔ 1 < p := by
   rw [volume_borelBernsteinSet_eq_zero_iff (fun _ hn ↦ pow_pos (Nat.cast_pos.mpr hn) p),
     Real.summable_one_div_nat_pow]
+
 /-- Natural-exponent `p`-series Borel–Bernstein full-measure criterion: `volume = 1 ↔ p ≤ 1`. -/
 theorem volume_borelBernsteinSet_pow_eq_one_iff (p : ℕ) :
     volume (borelBernsteinSet fun n : ℕ ↦ (n : ℝ) ^ p) = 1 ↔ p ≤ 1 := by
@@ -739,6 +791,7 @@ theorem borelBernstein_harmonic_witness :
   refine ⟨hv1, volume_borelBernsteinSet_eq_setOf_frequently _ ▸ hv1, ?_⟩
   exact (ae_frequently_cfDigit_ge_of_not_summable hpos Real.not_summable_one_div_natCast).mono
     fun _ ⟨_, hfreq⟩ ↦ hfreq.mono fun _ hn ↦ Nat.cast_le.mp hn
+
 /-- **Quadratic convergence witness** (`φ n = n ^ 2`): Lebesgue measure `0`. -/
 theorem borelBernstein_sq_witness :
     volume (borelBernsteinSet fun n : ℕ ↦ (n : ℝ) ^ 2) = 0 ∧
@@ -751,6 +804,7 @@ theorem borelBernstein_sq_witness :
   refine ⟨hv0, volume_borelBernsteinSet_eq_setOf_frequently _ ▸ hv0, ?_⟩
   exact (ae_eventually_cfDigit_lt_of_summable hpos hs).mono fun _ ⟨_, hev⟩ ↦
     hev.mono fun _ hn ↦ by exact_mod_cast hn
+
 /-- **Pointwise golden-ratio membership & non-membership witness**: `(√5 - 1) / 2` lies in
 `borelBernsteinSet (fun _ ↦ 1)` but outside `borelBernsteinSet (fun n ↦ (n : ℝ))`. -/
 theorem borelBernstein_golden_ratio_witness :
@@ -764,6 +818,7 @@ theorem borelBernstein_golden_ratio_witness :
       rw [eventually_atTop]; refine ⟨2, fun n hn ↦ ?_⟩
       rw [hdig n (by omega), Nat.cast_le]; omega
     obtain ⟨n, h1, h2⟩ := (hfreq.and_eventually hev).exists; exact h2 h1
+
 /-- **Positivity-hypothesis sharpness witness against totalized division `1 / 0 = 0`**:
 for `φ = 0`, `Summable (fun n ↦ 1 / φ n)` holds (`1 / 0 = 0`), yet `borelBernsteinSet φ` has
 measure `1`. -/

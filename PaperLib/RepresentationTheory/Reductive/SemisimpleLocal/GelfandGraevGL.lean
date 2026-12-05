@@ -54,6 +54,7 @@ open scoped MonoidAlgebra Pointwise
 open TauCeti
 
 private abbrev Mat (n : ℕ) (R : Type*) := Matrix (Fin n) (Fin n) R
+
 private abbrev UGL (n : ℕ) (R : Type*) [CommRing R] := upperUnitriangularGroup (Fin n) R
 
 /-! ### Part 1: Abstract Gelfand--Graev Representation and Anti-Involution Criterion -/
@@ -64,10 +65,12 @@ open Representation MonoidAlgebra
 noncomputable abbrev gelfandGraevRep {G : Type*} [Group G] (U : Subgroup G)
     (ψ : U →* ℂˣ) : Representation ℂ G (IndV U.subtype (ofLinearCharacter ψ)) :=
   (ofLinearCharacter ψ).ind U.subtype
+
 /-- The character averaging idempotent `e_ψ = |U|⁻¹ ∑_{u ∈ U} ψ(u)⁻¹ [u]` in `ℂ[G]`. -/
 @[expose] noncomputable def gelfandGraevIdempotent {G : Type*} [Group G] (U : Subgroup G)
     [Fintype U] (ψ : U →* ℂˣ) : ℂ[G] :=
   ((Fintype.card U : ℂ)⁻¹) • ∑ u : U, single (u : G) ((ψ u)⁻¹ : ℂ)
+
 /-- The `(U, ψ)`-isotypic (Whittaker) subspace `{v ∈ V | ∀ u ∈ U, π u v = ψ u • v}`. -/
 @[expose] def whittakerSubmodule {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
     (U : Subgroup G) (ψ : U →* ℂˣ) (π : Representation ℂ G V) : Submodule ℂ V where
@@ -82,6 +85,7 @@ private theorem ggIdem_eq_map {G : Type*} [Group G] (U : Subgroup G) [Fintype U]
     Nat.card_eq_fintype_card, Ring.inverse_eq_inv']
   exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ by
     simp [mapDomainAlgHom_apply, mapDomain_single])
+
 /-- Left and right absorption of elements `u₀ ∈ U` into the character idempotent `e_ψ`. -/
 theorem single_mul_gelfandGraevIdempotent {G : Type*} [Group G] (U : Subgroup G) [Fintype U]
     (ψ : U →* ℂˣ) (u₀ : U) :
@@ -93,11 +97,13 @@ theorem single_mul_gelfandGraevIdempotent {G : Type*} [Group G] (U : Subgroup G)
     simp [mapDomainAlgHom_apply, mapDomain_single]
   rw [ggIdem_eq_map, hs, ← map_mul, ← map_mul]
   exact ⟨by rw [single_mul_charIdempotent, map_smul], by rw [charIdempotent_mul_single, map_smul]⟩
+
 /-- The character averaging element `e_ψ` is an idempotent in `ℂ[G]`. -/
 theorem isIdempotentElem_gelfandGraevIdempotent {G : Type*} [Group G] (U : Subgroup G) [Fintype U]
     (ψ : U →* ℂˣ) : IsIdempotentElem (gelfandGraevIdempotent U ψ) := by
   rw [ggIdem_eq_map]
   exact (isIdempotentElem_charIdempotent ψ).map (mapDomainAlgHom ℂ ℂ U.subtype)
+
 /-- Action of `u ∈ U` on the canonical cyclic generator `1 ⊗ 1` of `Γ_ψ`. -/
 theorem gelfandGraevRep_apply_generator {G : Type*} [Group G] (U : Subgroup G) (ψ : U →* ℂˣ)
     (u : U) :
@@ -115,6 +121,7 @@ theorem gelfandGraevRep_apply_generator {G : Type*} [Group G] (U : Subgroup G) (
     show IndV.mk U.subtype (ofLinearCharacter ψ) (u : G)⁻¹ 1 =
       IndV.mk U.subtype (ofLinearCharacter ψ) 1 (ψ u : ℂ) from hrel, ← map_smul]
   simp
+
 /-- **Frobenius reciprocity** for `Γ_ψ`: evaluation at the cyclic generator identifies
 `Hom_G(Γ_ψ, π)` with `whittakerSubmodule U ψ π`. -/
 @[expose] noncomputable def intertwiningMapGelfandGraevEquivWhittaker {G V : Type*} [Group G]
@@ -140,6 +147,7 @@ theorem gelfandGraevRep_apply_generator {G : Type*} [Group G] (U : Subgroup G) (
         π h⁻¹ (f (IndV.mk U.subtype (ofLinearCharacter ψ) 1 1)) := by rw [← f.isIntertwining]
     simpa [gelfandGraevRep] using h1.symm
   right_inv _ := Subtype.ext (by simp)
+
 /-- **Hecke corner isomorphism**: `(e_ψ ℂ[G] e_ψ)ᵐᵒᵖ ≃ₐ[ℂ] End_G(Γ_ψ)`. -/
 @[expose] noncomputable def heckeCornerAlgEquivEndGelfandGraev {G : Type*} [Group G]
     (U : Subgroup G) [Fintype U] (ψ : U →* ℂˣ) :
@@ -217,6 +225,7 @@ theorem gelfandGraevRep_apply_generator {G : Type*} [Group G] (U : Subgroup G) (
       obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.mp a.2; rw [← hr, mul_assoc, he.eq]
     simp [eRing, Algebra.algebraMap_eq_smul_one, ha]).trans
     ((eIdeal.symm.conjAlgEquiv ℂ).trans (IntertwiningMap.equivAlgEnd (gelfandGraevRep U ψ)).symm)
+
 /-- **Anti-involution criterion for commutativity of twisted Hecke algebras**. -/
 theorem commute_endGelfandGraev_of_antiInvolution {G : Type*} [Group G] [Finite G]
     (U : Subgroup G) (ψ : U →* ℂˣ) (τ : G → G)
@@ -325,6 +334,7 @@ private theorem gg_finrank_eq.{u, v} {G : Type u} [Group G] [Finite G] {U : Subg
   rw [(IntertwiningMap.equivLinearMapAsModule (gelfandGraevRep U ψ) π).finrank_eq,
     finrank_linearMap_comm_of_isSemisimpleModule (k := ℂ) (A := ℂ[G]) _ π.asModule,
     finrank_linearMap_eq_natCard_of_linearEquiv_pi eD]
+
 /-- Commutativity of `End_G(Γ_ψ)` implies multiplicity one `dim_ℂ Hom_G(Γ_ψ, π) ≤ 1` for every
 irreducible complex representation `π` in an arbitrary universe. -/
 theorem finrank_intertwiningMap_gelfandGraev_le_one_of_commute.{u, v} {G : Type u} [Group G]
@@ -355,6 +365,7 @@ theorem finrank_intertwiningMap_gelfandGraev_le_one_of_commute.{u, v} {G : Type 
   simp only [mul_apply_eq_comp, φ₁, φ₂, LinearMap.comp_apply, LinearMap.single_apply,
     LinearMap.proj_apply, Pi.single_eq_same, Pi.single_eq_of_ne hi01.symm, map_zero] at hval
   exact hz0 (e10.map_eq_zero_iff.mp hval)
+
 /-- **Equivalence between Hecke commutativity and multiplicity one**. -/
 theorem gelfandGraev_multiplicity_one_iff_commute_end.{u} {G : Type u} [Group G] [Finite G]
     (U : Subgroup G) (ψ : U →* ℂˣ) :
@@ -394,6 +405,7 @@ theorem gelfandGraev_multiplicity_one_iff_commute_end.{u} {G : Type u} [Group G]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   obtain ⟨c₁, hc₁⟩ := hdiag (eEnd f₁) i; obtain ⟨c₂, hc₂⟩ := hdiag (eEnd f₂) i
   rw [hc₂ (x i), hc₁ (x i), hc₁ (c₂ • x i), hc₂ (c₁ • x i), smul_smul, smul_smul, mul_comm]
+
 /-- Conjugating an anti-involution by an element `t ∈ N_G(U)` transfers Hecke commutativity from
 a standard character `ψ'` to `ψ(u) = ψ'(t u t⁻¹)`. -/
 theorem commute_endGelfandGraev_of_conj_antiInvolution {G : Type*} [Group G] [Finite G]
@@ -423,6 +435,7 @@ theorem commute_endGelfandGraev_of_conj_antiInvolution {G : Type*} [Group G] [Fi
       by simpa [mul_assoc] using congrArg (fun x ↦ t⁻¹ * x * t) heq, by rwa [hback, hback]⟩
   · exact Or.inr ⟨⟨t⁻¹ * u₁ * t, ht_U_inv _ u₁.2⟩, ⟨t⁻¹ * u₂ * t, ht_U_inv _ u₂.2⟩,
       by simp only [τ', hτg]; group, by rwa [hback, hback]⟩
+
 /-- Double-coset reduction: if every `ψ`-compatible representative `m` of `U m U` is fixed by `τ`,
 then every element `g = u₁ m u₂` satisfies the anti-involution support dichotomy. -/
 theorem doubleCoset_support_of_fixed_rep {G : Type*} [Group G] (U : Subgroup G) (ψ : U →* ℂˣ)
@@ -446,6 +459,7 @@ theorem doubleCoset_support_of_fixed_rep {G : Type*} [Group G] (U : Subgroup G) 
       by simp only [Subgroup.coe_mul, Subgroup.coe_inv, hτ_mul, hm hbad]; group,
       by simp only [map_mul, map_inv, hτ_ψ]
          rw [mul_assoc, mul_left_comm (ψ u₁)⁻¹, ← mul_assoc]; simp⟩
+
 /-- A nontrivial character `ψ` of `U` admits no nonzero `G`-intertwining map from `Γ_ψ` to the
 trivial representation `1_G`. -/
 theorem finrank_intertwiningMap_gelfandGraev_trivial_eq_zero {G : Type*} [Group G]
@@ -479,15 +493,18 @@ theorem transvectionUnit_mem_upperUnitriangular [CommRing F] {i j : Fin n} (hij 
     simp [ne_of_gt hrs', h2], fun r ↦ by
     have h2 : ¬(i = r ∧ j = r) := by rintro ⟨rfl, h⟩; exact absurd h.symm (Fin.ne_of_lt hij)
     simp [h2]⟩
+
 /-- Upper-unitriangular transvection `I + x E_{i,j}` (`i < j`) as an element of `U_n(F)`. -/
 abbrev transvectionUpper [CommRing F] {i j : Fin n} (hij : i < j) (x : F) :
     upperUnitriangularGroup (Fin n) F :=
   ⟨transvectionUnit (Fin.ne_of_lt hij) x, transvectionUnit_mem_upperUnitriangular hij x⟩
+
 /-- Proof-irrelevant equality of transvection units with equal indices and entries. -/
 theorem transvectionUnit_eq_of_eq [CommRing F] {a b a' b' : Fin n} (h1 : a ≠ b) (h2 : a' ≠ b')
     {x y : F} (ha : a = a') (hb : b = b') (hxy : x = y) :
     transvectionUnit h1 x = transvectionUnit h2 y :=
   Units.ext <| by ext r s; simp [coe_transvectionUnit_eq_one_add_single, ha, hb, hxy]
+
 /-- Two transvection units with disjoint middle indices commute. -/
 theorem transvectionUnit_comm [CommRing F] {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d)
     (hbc : b ≠ c) (hda : d ≠ a) (x y : F) :
@@ -503,6 +520,7 @@ theorem transvectionUnit_comm [CommRing F] {a b c d : Fin n} (hab : a ≠ b) (hc
     Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, h0 a b c d hbc, h0 c d a b hda,
     add_zero]
   abel
+
 /-- Conjugation of a transvection unit by a monomial matrix `diagGL d * permutationGL w`. -/
 theorem conj_monomial_transvectionUnit [Field F] (d : Fin n → Fˣ) (w : Equiv.Perm (Fin n))
     {i j : Fin n} (hij : i ≠ j) (x : F) :
@@ -516,11 +534,13 @@ theorem conj_monomial_transvectionUnit [Field F] (d : Fin n → Fˣ) (w : Equiv.
         diagGL d * (permutationGL w * transvectionUnit hij x * (permutationGL w)⁻¹) *
           (diagGL d)⁻¹ := by group
     _ = _ := by rw [hp, diagGL_mul_transvectionUnit_mul_inv]
+
 /-- A character `ψ` of `U_n(F)` is generic (nondegenerate) if its restriction to every simple
 root subgroup `{I + x E_{i,i+1}}` is nontrivial. -/
 @[expose] def IsGenericGLChar [CommRing F] (ψ : upperUnitriangularGroup (Fin n) F →* ℂˣ) : Prop :=
   ∀ (i : Fin n) (hi : i.1 + 1 < n),
     ∃ x : F, ψ (transvectionUpper (show i < ⟨i.1 + 1, hi⟩ from Nat.lt_succ_self i.1) x) ≠ 1
+
 /-- The antidiagonal-transpose anti-involution `τ(g) = w₀ gᵀ w₀⁻¹` on `GL_n(F)`. -/
 @[expose] def glAntiInvolution [CommRing F] (g : GL (Fin n) F) : GL (Fin n) F where
   val := (g : Matrix (Fin n) (Fin n) F).antitranspose
@@ -529,23 +549,28 @@ root subgroup `{I + x E_{i,i+1}}` is nontrivial. -/
     Matrix.antitranspose_one]
   inv_val := by rw [← Matrix.antitranspose_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
     Matrix.antitranspose_one]
+
 /-- `glAntiInvolution` fixes the identity matrix in `GL_n(F)`. -/
 @[simp] theorem glAntiInvolution_one [CommRing F] :
     glAntiInvolution (1 : GL (Fin n) F) = 1 :=
   Units.ext Matrix.antitranspose_one
+
 /-- Matrix entries of `glAntiInvolution g` are reversed transposed entries of `g`. -/
 theorem glAntiInvolution_apply [CommRing F] (g : GL (Fin n) F) (i j : Fin n) :
     ((glAntiInvolution g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) i j =
       (g : Matrix (Fin n) (Fin n) F) j.rev i.rev :=
   Matrix.antitranspose_apply _ i j
+
 /-- `glAntiInvolution` reverses multiplication in `GL_n(F)`. -/
 theorem glAntiInvolution_mul [CommRing F] (g h : GL (Fin n) F) :
     glAntiInvolution (g * h) = glAntiInvolution h * glAntiInvolution g :=
   Units.ext (Matrix.antitranspose_mul _ _)
+
 /-- `glAntiInvolution` is an involution on `GL_n(F)`. -/
 @[simp] theorem glAntiInvolution_involutive [CommRing F] (g : GL (Fin n) F) :
     glAntiInvolution (glAntiInvolution g) = g :=
   Units.ext (Matrix.antitranspose_antitranspose _)
+
 /-- `glAntiInvolution` stabilizes `U_n(F)`. -/
 theorem glAntiInvolution_mem_upperUnitriangular [CommRing F] {g : GL (Fin n) F}
     (hg : g ∈ upperUnitriangularGroup (Fin n) F) :
@@ -561,6 +586,7 @@ private theorem diagGL_conj_apply [CommRing F] (t : Fin n → Fˣ) (u : GL (Fin 
       Matrix.diagonal fun a ↦ (((t a)⁻¹ : Fˣ) : F) := by
     rw [← map_inv diagGL t, diagGL_coe]; simp
   simp [Units.val_mul, diagGL_coe, hinv, Matrix.diagonal_mul, Matrix.mul_diagonal]
+
 /-- Diagonal matrices normalize `U_n(F)`. -/
 theorem diagGL_conj_mem_upperUnitriangular [CommRing F] (t : Fin n → Fˣ) {u : GL (Fin n) F}
     (hu : u ∈ upperUnitriangularGroup (Fin n) F) :
@@ -568,6 +594,7 @@ theorem diagGL_conj_mem_upperUnitriangular [CommRing F] (t : Fin n → Fˣ) {u :
   rw [UpperUnitriangularGroup.mem_iff, Matrix.isUpperUnitriangular_def] at hu ⊢
   exact ⟨fun i j hji ↦ by rw [diagGL_conj_apply, hu.1 hji, mul_zero, zero_mul],
     fun i ↦ by rw [diagGL_conj_apply, hu.2 i, mul_one]; exact (t i).mul_inv⟩
+
 /-- Monomial fixed-point criterion for `glAntiInvolution`: if every adjacent rise `w i < w (i+1)`
 is an adjacent step with equal diagonal entries, then `τ(diag(d) w) = diag(d) w`. -/
 theorem glAntiInvolution_monomial_eq_self [Field F] (d : Fin n → Fˣ) (w : Equiv.Perm (Fin n))
@@ -672,6 +699,7 @@ theorem glAntiInvolution_monomial_eq_self [Field F] (d : Fin n → Fˣ) (w : Equ
   · have hne : j.rev ≠ w i.rev := fun heq ↦ hij <| by
       have hp := (hpair i.rev).1; rw [← heq, Fin.rev_rev, Fin.rev_rev] at hp; exact hp.symm
     simp [hij, hne]
+
 /-- Additivity of entries on superdiagonals up to distance `d` when the left factor vanishes on
 strictly lower superdiagonals `< d`. -/
 theorem upperUnitriangular_mul_apply_of_vanish_lt [CommRing F]
@@ -690,6 +718,7 @@ theorem upperUnitriangular_mul_apply_of_vanish_lt [CommRing F]
     · by_cases h2 : j < k
       · rw [UpperUnitriangularGroup.isUpperTriangular v h2, mul_zero]
       · rw [hu i k (lt_of_le_of_ne (not_lt.mp h1) (Ne.symm hki)) (by omega), zero_mul]
+
 /-- Superdiagonal entries of `U_n(F)` are additive under multiplication. -/
 theorem superDiagEntry_mul [CommRing F] (u v : upperUnitriangularGroup (Fin n) F) (i : Fin n)
     (hi : i.1 + 1 < n) :
@@ -698,19 +727,23 @@ theorem superDiagEntry_mul [CommRing F] (u v : upperUnitriangularGroup (Fin n) F
         (v.1 : Matrix (Fin n) (Fin n) F) i ⟨i.1 + 1, hi⟩ :=
   upperUnitriangular_mul_apply_of_vanish_lt (d := 1) (fun _ _ _ h2 ↦ by omega)
     (Nat.lt_succ_self i.1) (by simp)
+
 /-- Sum of superdiagonal entries `∑_{i+1 < n} u_{i,i+1}` on `U_n(F)`. -/
 @[expose] def superDiagSum [CommRing F] (u : upperUnitriangularGroup (Fin n) F) : F :=
   ∑ i : {i : Fin n // i.1 + 1 < n}, (u.1 : Matrix (Fin n) (Fin n) F) i.1 ⟨i.1.1 + 1, i.2⟩
+
 /-- Explicit sum expansion of `superDiagSum`. -/
 theorem superDiagSum_eq_sum [CommRing F] (u : upperUnitriangularGroup (Fin n) F) :
     superDiagSum u =
       ∑ i : {i : Fin n // i.1 + 1 < n}, (u.1 : Matrix (Fin n) (Fin n) F) i.1 ⟨i.1.1 + 1, i.2⟩ :=
   rfl
+
 /-- `superDiagSum` is a homomorphism `U_n(F) →+ F`. -/
 @[simp] theorem superDiagSum_mul [CommRing F] (u v : upperUnitriangularGroup (Fin n) F) :
     superDiagSum (u * v) = superDiagSum u + superDiagSum v := by
   simp only [superDiagSum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ superDiagEntry_mul u v i.1 i.2
+
 /-- Evaluation of `superDiagSum` on a strict upper-triangular transvection. -/
 theorem superDiagSum_transvectionUpper [CommRing F] {i j : Fin n} (hij : i < j) (x : F) :
     superDiagSum (transvectionUpper hij x) = if j.1 = i.1 + 1 then x else 0 := by
@@ -729,16 +762,19 @@ theorem superDiagSum_transvectionUpper [CommRing F] {i j : Fin n} (hij : i < j) 
       have h2 : ¬(i = k.1 ∧ j = ⟨k.1.1 + 1, k.2⟩) := by
         rintro ⟨rfl, h⟩; exact heq (congrArg Fin.val h)
       simp [coe_transvectionUnit_eq_one_add_single, h1, h2]
+
 /-- Order-reversing involution `i ↦ (i + 1).rev` on superdiagonal indices `{i // i + 1 < n}`. -/
 @[expose] def revShiftEquiv (n : ℕ) : {i : Fin n // i.1 + 1 < n} ≃ {i : Fin n // i.1 + 1 < n} where
   toFun i := ⟨(⟨i.1.1 + 1, i.2⟩ : Fin n).rev, by rw [Fin.val_rev]; dsimp; omega⟩
   invFun i := ⟨(⟨i.1.1 + 1, i.2⟩ : Fin n).rev, by rw [Fin.val_rev]; dsimp; omega⟩
   left_inv i := Subtype.ext (Fin.ext (by simp; omega))
   right_inv i := Subtype.ext (Fin.ext (by simp; omega))
+
 /-- Underlying `Fin n` index of `revShiftEquiv n i`. -/
 @[simp] theorem revShiftEquiv_coe (n : ℕ) (i : {i : Fin n // i.1 + 1 < n}) :
     (revShiftEquiv n i).1 = (⟨i.1.1 + 1, i.2⟩ : Fin n).rev :=
   rfl
+
 /-- `superDiagSum` is invariant under the antidiagonal-transpose anti-involution. -/
 theorem superDiagSum_glAntiInvolution [CommRing F] (u : upperUnitriangularGroup (Fin n) F) :
     superDiagSum ⟨glAntiInvolution u.1, glAntiInvolution_mem_upperUnitriangular u.2⟩ =
@@ -748,6 +784,7 @@ theorem superDiagSum_glAntiInvolution [CommRing F] (u : upperUnitriangularGroup 
     show i.1.rev = ⟨(revShiftEquiv n i).1.1 + 1, (revShiftEquiv n i).2⟩ from
       Fin.ext (by simp [revShiftEquiv]; omega)]
   rfl
+
 /-- Leading superdiagonal formula for commutators `[a, b]` in `U_n(F)` when `b` vanishes on all
 superdiagonals `< d - 1` (`2 ≤ d`). -/
 theorem commutator_upperUnitriangular_vanish_and_entry [CommRing F]
@@ -827,6 +864,7 @@ theorem commutator_upperUnitriangular_vanish_and_entry [CommRing F]
     calc _ = (c.1 : Mat n F) i j + ((b.1 : Mat n F) i j + (a.1 : Mat n F) i j +
           (b.1 : Mat n F) i j1 * (a.1 : Mat n F) j1 j) := by abel
       _ = _ := hcm.trans (by abel)))
+
 /-- Superdiagonal-peeling principle for proving a character `φ : G →* ℂˣ` trivial on elements of a
 subgroup embedded in `U_n(R)`. -/
 theorem hom_eq_one_of_diag_peel {R G : Type*} [CommRing R] [Group G]
@@ -885,26 +923,31 @@ theorem hom_eq_one_of_diag_peel {R G : Type*} [CommRing R] [Group G]
         rw [map_one]; exact UpperUnitriangularGroup.ext fun r s hrs ↦ by
           rw [hv r s hrs (by have := s.2; omega)]; simp [Fin.ne_of_lt hrs])
       rw [hv1, map_one]
+
 /-- Every finite field admits a nontrivial complex additive character. -/
 theorem exists_ne_one_addChar (K : Type*) [Field K] [Finite K] : ∃ χ : AddChar K ℂ, χ ≠ 1 := by
   let _ := Fintype.ofFinite K
   have : Nontrivial (AddChar K ℂ) :=
     Fintype.one_lt_card_iff_nontrivial.mp (by rw [AddChar.card_eq]; exact Fintype.one_lt_card)
   exact exists_ne 1
+
 /-- Values of a complex additive character viewed in `ℂˣ`. -/
 @[expose] def addCharToUnits [AddGroup F] (χ : AddChar F ℂ) (x : F) : ℂˣ :=
   ⟨χ x, χ (-x), by rw [← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one],
     by rw [← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]⟩
+
 /-- `addCharToUnits` turns addition into multiplication in `ℂˣ`. -/
 @[simp] theorem addCharToUnits_add [AddGroup F] (χ : AddChar F ℂ) (x y : F) :
     addCharToUnits χ (x + y) = addCharToUnits χ x * addCharToUnits χ y :=
   Units.ext (AddChar.map_add_eq_mul χ x y)
+
 /-- A nontrivial additive character on a finite field has trivial multiplicative stabilizer. -/
 theorem eq_one_of_addChar_mul_eq [Field F] [Finite F] {χ : AddChar F ℂ} (hχ : χ ≠ 1)
     {a : F} (h : ∀ x : F, χ (a * x) = χ x) : a = 1 := by
   let _ := Fintype.ofFinite F
   exact (AddChar.to_mulShift_inj_of_isPrimitive (AddChar.IsPrimitive.of_ne_one hχ))
     (DFunLike.ext _ _ fun x ↦ by simpa [AddChar.mulShift_apply, mul_comm] using h x)
+
 /-- Transitivity of `Fˣ` on nontrivial complex additive characters of a finite field `F`. -/
 theorem exists_mul_eq_addChar [Field F] [Finite F] {χ₁ χ₂ : AddChar F ℂ}
     (hχ₁ : χ₁ ≠ 1) (hχ₂ : χ₂ ≠ 1) : ∃ a : Fˣ, ∀ x : F, χ₂ x = χ₁ ((a : F) * x) := by
@@ -917,6 +960,7 @@ theorem exists_mul_eq_addChar [Field F] [Finite F] {χ₁ χ₂ : AddChar F ℂ}
   have ha0 : a ≠ 0 := by rintro rfl; exact hχ₂ (by rw [← ha]; ext x; simp)
   exact ⟨Units.mk0 a ha0, fun x ↦ by
     simpa [AddChar.mulShift_apply, mul_comm] using DFunLike.congr_fun ha.symm x⟩
+
 /-- The standard generic character `u ↦ χ(∑_i u_{i,i+1})` on `U_n(F)`. -/
 @[expose] def glStandardChar [CommRing F] (χ : AddChar F ℂ) :
     upperUnitriangularGroup (Fin n) F →* ℂˣ :=
@@ -976,6 +1020,7 @@ private theorem gl_bruhat_support [Field F] [Finite F] {χ : AddChar F ℂ} (hχ
     exact ⟨hstep, mul_inv_eq_one.mp (Units.ext
       (eq_one_of_addChar_mul_eq hχ fun x ↦ by simpa [hstep] using hχeq x))⟩
   · exact Or.inl hgt
+
 /-- **Commutativity of the Gelfand--Graev Hecke algebra for `GL_n(𝔽_q)`**. -/
 theorem commute_endGelfandGraev_gl [Field F] [Finite F]
     (ψ : upperUnitriangularGroup (Fin n) F →* ℂˣ) (hψ : IsGenericGLChar ψ) :
@@ -1056,6 +1101,7 @@ theorem commute_endGelfandGraev_gl [Field F] [Finite F]
   · have hne : ¬(i = r ∧ j = s) := by rintro ⟨rfl, rfl⟩; exact hnz h0
     simp [coe_transvectionUnit_eq_one_add_single, Fin.ne_of_lt hrs, hne]
   · simp [coe_transvectionUnit_eq_one_add_single, Fin.ne_of_lt hij]
+
 /-- **Gelfand--Graev multiplicity one for `GL_n(𝔽_q)`**: every irreducible complex representation
 `π` satisfies `dim_ℂ Hom_G(Γ_ψ, π) ≤ 1` for every generic unipotent character `ψ`. -/
 theorem gelfandGraev_multiplicity_one_gl.{u, v} {n : ℕ} {F : Type u} [Field F] [Finite F]
@@ -1240,6 +1286,7 @@ private theorem gelfandGraev_gl_f2_aux (n : ℕ) (hn : 2 ≤ n) :
     fun V _ _ π _ ↦ gelfandGraev_multiplicity_one_gl (glStandardChar χ) hgen V π,
     finrank_intertwiningMap_gelfandGraev_trivial_eq_zero _ _ ?_⟩
   obtain ⟨y, hy⟩ := hgen ⟨0, by omega⟩ (by dsimp; omega); exact ⟨_, hy⟩
+
 /-- Concrete ground evaluation for `GL_2(𝔽_2)`: exhibits a generic unipotent character `ψ`,
 verifies multiplicity one for all irreducibles, and shows Whittaker dimension `0` on `1_G`. -/
 theorem gelfandGraev_gl2_f2 :
@@ -1252,6 +1299,7 @@ theorem gelfandGraev_gl2_f2 :
         (gelfandGraevRep (upperUnitriangularGroup (Fin 2) (ZMod 2)) ψ)
         (Representation.trivial ℂ (GL (Fin 2) (ZMod 2)) ℂ)) = 0 :=
   gelfandGraev_gl_f2_aux 2 le_rfl
+
 /-- Concrete ground evaluation for `GL_3(𝔽_2)`: exhibits a generic unipotent character `ψ`,
 verifies multiplicity one for all irreducibles, and shows Whittaker dimension `0` on `1_G`. -/
 theorem gelfandGraev_gl3_f2 :
@@ -1264,6 +1312,7 @@ theorem gelfandGraev_gl3_f2 :
         (gelfandGraevRep (upperUnitriangularGroup (Fin 3) (ZMod 2)) ψ)
         (Representation.trivial ℂ (GL (Fin 3) (ZMod 2)) ℂ)) = 0 :=
   gelfandGraev_gl_f2_aux 3 (by decide)
+
 private theorem zmod3_one_ne_neg_one : (1 : ZMod 3) ≠ -1 := by decide
 
 /-- Drop-one sharpness for `GL_2(𝔽_3)`: dropping genericity (`ψ = 1`) breaks multiplicity one. -/
@@ -1279,6 +1328,7 @@ theorem not_gelfandGraev_multiplicity_one_gl2_f3_trivial :
     (diagGL d) (permutationGL Fin.revPerm) d rfl rfl
     (fun _ hu ↦ diagGL_conj_mem_upperUnitriangular d hu) (fun _ ↦ rfl)
     (fun h ↦ zmod3_one_ne_neg_one (by simpa [d] using congrArg Units.val h))
+
 /-- Drop-one sharpness for `GL_3(𝔽_3)`: even a partially degenerate character nontrivial on the
 first simple root and trivial on the second simple root fails multiplicity one. -/
 theorem not_gelfandGraev_multiplicity_one_gl3_f3_partial :

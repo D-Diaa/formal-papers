@@ -38,10 +38,13 @@ def involutionNormOne (τ : A ≃+* A) : Subgroup Aˣ where
     simp only [Set.mem_ofPred_eq, map_mul] at ha hb ⊢; rw [mul_mul_mul_comm, ha, hb, mul_one]
   inv_mem' {a} ha := by
     simp only [Set.mem_ofPred_eq, map_inv] at ha ⊢; rw [← mul_inv, ha, inv_one]
+
 theorem involutionNormOne_def (τ : A ≃+* A) :
     (involutionNormOne τ : Set Aˣ) = {a : Aˣ | Units.map τ.toMonoidHom a * a = 1} := by rfl
+
 @[simp] theorem mem_involutionNormOne_iff {τ : A ≃+* A} {a : Aˣ} :
     a ∈ involutionNormOne τ ↔ Units.map τ.toMonoidHom a * a = 1 := by rfl
+
 theorem mem_involutionNormOne_val_iff {τ : A ≃+* A} {a : Aˣ} :
     a ∈ involutionNormOne τ ↔ τ (a : A) * (a : A) = 1 := by
   rw [mem_involutionNormOne_iff, Units.ext_iff]; rfl
@@ -58,6 +61,7 @@ def involutionNormOneCongr {τA : A ≃+* A} {τB : B ≃+* B} (e : A ≃+* B)
   left_inv a := by ext; exact e.symm_apply_apply (a.1 : A)
   right_inv b := by ext; exact e.apply_symm_apply (b.1 : B)
   map_mul' a b := by ext; exact map_mul e (a.1 : A) (b.1 : A)
+
 @[simp] theorem coe_involutionNormOneCongr_apply {τA : A ≃+* A} {τB : B ≃+* B} (e : A ≃+* B)
     (he : ∀ x : A, e (τA x) = τB (e x)) (a : involutionNormOne τA) :
     ((involutionNormOneCongr e he a : Bˣ) : B) = e (a.1 : A) := by rfl
@@ -85,6 +89,7 @@ def involutionNormOneProdEquiv (τA : A ≃+* A) (τB : B ≃+* B) :
   right_inv f := funext fun i ↦ (τ i).apply_symm_apply (f i)
   map_mul' f g := funext fun i ↦ map_mul (τ i) (f i) (g i)
   map_add' f g := funext fun i ↦ map_add (τ i) (f i) (g i)
+
 @[simp] theorem piRingEquiv_apply {I : Type*} {R : I → Type*} [∀ i, CommRing (R i)]
     (τ : ∀ i, R i ≃+* R i) (f : ∀ i, R i) (i : I) : piRingEquiv τ f i = τ i (f i) := by rfl
 
@@ -102,8 +107,10 @@ def involutionNormOnePiEquiv {I : Type*} {R : I → Type*} [∀ i, CommRing (R i
 
 /-- The swap ring involution `(x, y) ↦ (y, x)` on `L × L`. -/
 @[expose] def swapRingEquiv (L : Type*) [CommRing L] : L × L ≃+* L × L := RingEquiv.prodComm
+
 @[simp] theorem swapRingEquiv_apply (L : Type*) [CommRing L] (p : L × L) :
     swapRingEquiv L p = (p.2, p.1) := by rfl
+
 theorem swapRingEquiv_involutive (L : Type*) [CommRing L] :
     Function.Involutive (swapRingEquiv L) := fun ⟨_, _⟩ ↦ rfl
 
@@ -127,6 +134,7 @@ def involutionNormOneSwapEquiv (L : Type*) [CommRing L] :
         _ = (u.1 : L × L).2 := by rw [← mul_assoc, hinv, one_mul]
   right_inv _ := rfl
   map_mul' _ _ := rfl
+
 @[simp] theorem coe_involutionNormOneSwapEquiv_apply (L : Type*) [CommRing L]
     (u : involutionNormOne (swapRingEquiv L)) :
     (involutionNormOneSwapEquiv L u : L) = (u.1 : L × L).1 := by rfl
@@ -136,6 +144,7 @@ def involutionNormOneSwapEquiv (L : Type*) [CommRing L] :
     [∀ i, CommRing (E i)] [∀ j, CommRing (L j)] (τ : ∀ i, E i ≃+* E i) :
     ((∀ i, E i) × (∀ j, L j × L j)) ≃+* ((∀ i, E i) × (∀ j, L j × L j)) :=
   RingEquiv.prodCongr (piRingEquiv τ) (piRingEquiv fun j ↦ swapRingEquiv (L j))
+
 theorem productAlgebraInvolution_involutive {I J : Type*} {E : I → Type*} {L : J → Type*}
     [∀ i, CommRing (E i)] [∀ j, CommRing (L j)] {τ : ∀ i, E i ≃+* E i}
     (hτ : ∀ i, Function.Involutive (τ i)) :
@@ -164,16 +173,20 @@ def twoOrbitSetoid (hι : Function.Involutive ι) : Setoid {k : K // ι k ≠ k}
       rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;>
         [exact Or.inl (h1.trans h2); exact Or.inr (h1.trans h2);
          exact Or.inr (by rw [h1, h2]); exact Or.inl (by rw [h1, h2, hι])]⟩
+
 /-- The type of 2-orbits of an involution `ι : Equiv.Perm K`. -/
 abbrev TwoOrbit (hι : Function.Involutive ι) : Type _ := Quotient (twoOrbitSetoid hι)
+
 /-- Canonical representative in `K` for a 2-orbit of `ι`. -/
 noncomputable def twoOrbitRep {hι : Function.Involutive ι} (j : TwoOrbit hι) : K :=
   (Quotient.out j).1
+
 theorem twoOrbitRep_ne {hι : Function.Involutive ι} (j : TwoOrbit hι) :
     ι (twoOrbitRep j) ≠ twoOrbitRep j := (Quotient.out j).2
 
 private def familyCastEquiv {F : K → Type*} [∀ k, CommRing (F k)] {k₁ k₂ : K} (h : k₁ = k₂) :
     F k₁ ≃+* F k₂ := by subst h; exact RingEquiv.refl (F k₁)
+
 /-- Induced ring involution on a fixed factor `F k` (`ι k = k`). -/
 def fixedFactorInvolution {F : K → Type*} [∀ k, CommRing (F k)]
     (φ : ∀ k, F (ι k) ≃+* F k) (i : {k : K // ι k = k}) : F i.1 ≃+* F i.1 :=
@@ -239,9 +252,11 @@ noncomputable def orbitProductRingEquiv {F : K → Type*} [∀ k, CommRing (F k)
         (@Quotient.exact _ (twoOrbitSetoid hι) ⟨k, hk⟩ (Quotient.out j)
           (Quotient.out_eq j).symm).resolve_left hkr
       rw [hkr', hirep, (φ _).symm_apply_apply]
+
 @[simp] theorem orbitProductRingEquiv_apply_fst {F : K → Type*} [∀ k, CommRing (F k)]
     (hι : Function.Involutive ι) (φ : ∀ k, F (ι k) ≃+* F k) (x : ∀ k, F k)
     (i : {k : K // ι k = k}) : (orbitProductRingEquiv hι φ x).1 i = x i.1 := by rfl
+
 @[simp] theorem orbitProductRingEquiv_apply_snd {F : K → Type*} [∀ k, CommRing (F k)]
     (hι : Function.Involutive ι) (φ : ∀ k, F (ι k) ≃+* F k) (x : ∀ k, F k) (j : TwoOrbit hι) :
     (orbitProductRingEquiv hι φ x).2 j =
@@ -284,9 +299,11 @@ private theorem map_diag_tr_hom (σ : E →+* E) (d : Fin n → E) :
   ext i j; by_cases h : i = j
   · subst h; simp
   · simp [h, Ne.symm h]
+
 private theorem map_diag_tr (σ : E ≃+* E) (d : Fin n → E) :
     ((Matrix.diagonal d).map σ)ᵀ = Matrix.diagonal (fun i ↦ σ (d i)) :=
   map_diag_tr_hom (σ : E →+* E) d
+
 private theorem map_one_tr (σ : E ≃+* E) : ((1 : Mat).map σ)ᵀ = 1 := by
   ext i j; by_cases h : i = j
   · subst h; simp
@@ -295,16 +312,20 @@ private theorem map_one_tr (σ : E ≃+* E) : ((1 : Mat).map σ)ᵀ = 1 := by
 /-- The **Hermitian adjoint involution** `α_H(X) = H⁻¹ (σ X)ᵀ H` on `Matrix (Fin n) (Fin n) E`. -/
 def hermitianAdjoint (σ : E ≃+* E) (H : GL (Fin n) E) (X : Mat) : Mat :=
   (H⁻¹ : GL (Fin n) E).1 * (X.map σ)ᵀ * H.1
+
 theorem hermitianAdjoint_def (σ : E ≃+* E) (H : GL (Fin n) E) (X : Mat) :
     hermitianAdjoint σ H X = (H⁻¹ : GL (Fin n) E).1 * (X.map σ)ᵀ * H.1 := by rfl
+
 @[simp] theorem hermitianAdjoint_one (σ : E ≃+* E) (H : GL (Fin n) E) :
     hermitianAdjoint σ H 1 = 1 := by
   rw [hermitianAdjoint_def, map_one_tr, Matrix.mul_one]; exact Units.inv_mul H
+
 @[simp] theorem hermitianAdjoint_add (σ : E ≃+* E) (H : GL (Fin n) E) (X Y : Mat) :
     hermitianAdjoint σ H (X + Y) = hermitianAdjoint σ H X + hermitianAdjoint σ H Y := by
   have hadd : (X + Y).map σ = X.map σ + Y.map σ := by ext i j; simp
   rw [hermitianAdjoint_def, hermitianAdjoint_def, hermitianAdjoint_def, hadd,
     Matrix.transpose_add, Matrix.mul_add, Matrix.add_mul]
+
 @[simp] theorem hermitianAdjoint_mul (σ : E ≃+* E) (H : GL (Fin n) E) (X Y : Mat) :
     hermitianAdjoint σ H (X * Y) = hermitianAdjoint σ H Y * hermitianAdjoint σ H X := by
   rw [hermitianAdjoint_def, hermitianAdjoint_def, hermitianAdjoint_def, Matrix.map_mul,
@@ -314,6 +335,7 @@ theorem hermitianAdjoint_def (σ : E ≃+* E) (H : GL (Fin n) E) (X : Mat) :
         by rw [show H.1 * (H⁻¹ : GL (Fin n) E).1 = 1 from Units.mul_inv H, Matrix.mul_one]
            simp only [Matrix.mul_assoc]
     _ = _ := by simp only [Matrix.mul_assoc]
+
 @[simp] theorem hermitianAdjoint_smul (σ : E ≃+* E) (H : GL (Fin n) E) (c : E) (X : Mat) :
     hermitianAdjoint σ H (c • X) = σ c • hermitianAdjoint σ H X := by
   have hsm : (c • X).map σ = σ c • X.map σ := by ext i j; simp [map_mul]
@@ -358,8 +380,10 @@ theorem mem_unitaryGroup_iff_hermitianAdjoint (σ : E ≃+* E) (H : GL (Fin n) E
 /-- The centralizer subgroup of `γ` inside `unitaryGroup σ H`. -/
 def unitaryCentralizer (σ : E →+* E) (H : Mat) (γ : unitaryGroup σ H) :
     Subgroup (unitaryGroup σ H) := Subgroup.centralizer {γ}
+
 theorem unitaryCentralizer_def (σ : E →+* E) (H : Mat) (γ : unitaryGroup σ H) :
     unitaryCentralizer σ H γ = Subgroup.centralizer {γ} := by rfl
+
 @[simp] theorem mem_unitaryCentralizer_iff {σ : E →+* E} {H : Mat} {γ g : unitaryGroup σ H} :
     g ∈ unitaryCentralizer σ H γ ↔ g * γ = γ * g := by
   rw [unitaryCentralizer_def, Subgroup.mem_centralizer_iff]
@@ -437,10 +461,12 @@ structure AdjoinMatrix (γ : Mat) where
 namespace AdjoinMatrix
 @[ext] theorem ext {γ : Mat} {a b : AdjoinMatrix γ} (h : a.val = b.val) : a = b := by
   cases a; cases b; congr
+
 theorem commute_of_mem_adjoin {γ X Y : Mat} (hX : X ∈ Algebra.adjoin E ({γ} : Set Mat))
     (hY : Y ∈ Algebra.adjoin E ({γ} : Set Mat)) : X * Y = Y * X := by
   rw [Algebra.adjoin_singleton_eq_range_aeval] at hX hY
   obtain ⟨p, rfl⟩ := hX; obtain ⟨q, rfl⟩ := hY; rw [← map_mul, mul_comm, map_mul]
+
 instance instCommRing (γ : Mat) : CommRing (AdjoinMatrix γ) where
   zero := ⟨0, Subalgebra.zero_mem _⟩
   one := ⟨1, Subalgebra.one_mem _⟩
@@ -580,13 +606,17 @@ def unitaryCentralizerEquivProductAlgebra {I J : Type*} {Ei : I → Type*} {Lj :
   inv_val := by rw [Matrix.diagonal_mul_diagonal]; ext i j; by_cases h : i = j
                 · subst h; simp [inv_mul_cancel₀ (hd i)]
                 · simp [h]
+
 @[simp] theorem coe_diagonalGL (d : Fin n → E) (hd : ∀ i, d i ≠ 0) :
     (diagonalGL d hd : Mat) = Matrix.diagonal d := by rfl
+
 theorem coe_diagonalGL_inv (d : Fin n → E) (hd : ∀ i, d i ≠ 0) :
     ((diagonalGL d hd)⁻¹ : GL (Fin n) E).1 = Matrix.diagonal fun i ↦ (d i)⁻¹ := by rfl
+
 theorem diagonalGL_hermitian (σ : E ≃+* E) (h : Fin n → E) (hh_ne : ∀ i, h i ≠ 0)
     (hh_fix : ∀ i, σ (h i) = h i) : ((diagonalGL h hh_ne).1.map σ)ᵀ = (diagonalGL h hh_ne).1 := by
   rw [coe_diagonalGL, map_diag_tr]; congr 1; exact funext hh_fix
+
 theorem diagonalGL_mem_unitaryGroup (σ : E ≃+* E) (h : Fin n → E) (u : Fin n → E)
     (hu_ne : ∀ i, u i ≠ 0) (hu_norm : ∀ i, σ (u i) * u i = 1) :
     diagonalGL u hu_ne ∈ unitaryGroup (σ : E →+* E) (Matrix.diagonal h) := by

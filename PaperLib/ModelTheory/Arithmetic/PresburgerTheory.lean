@@ -128,9 +128,11 @@ open Language Structure BoundedFormula
 /-- The nullary constant symbol `0` in `Language.orderedPresburger`. -/
 abbrev zeroFunc : Language.orderedPresburger.Functions 0 :=
   Sum.inl (presburgerFunc.zero : Language.presburger.Functions 0)
+
 /-- The nullary constant symbol `1` in `Language.orderedPresburger`. -/
 abbrev oneFunc : Language.orderedPresburger.Functions 0 :=
   Sum.inl (presburgerFunc.one : Language.presburger.Functions 0)
+
 /-- The binary function symbol `+` in `Language.orderedPresburger`. -/
 abbrev addFunc : Language.orderedPresburger.Functions 2 :=
   Sum.inl (presburgerFunc.add : Language.presburger.Functions 2)
@@ -138,6 +140,7 @@ abbrev addFunc : Language.orderedPresburger.Functions 2 :=
 /-- Zero term `0` in `Language.orderedPresburger.Term α`. -/
 instance instZeroTerm {α : Type*} : Zero (Language.orderedPresburger.Term α) :=
   ⟨Constants.term zeroFunc⟩
+
 /-- Definitional equation for the zero term in `Language.orderedPresburger.Term α`. -/
 theorem zero_def (α : Type*) :
     (0 : Language.orderedPresburger.Term α) = Constants.term zeroFunc := rfl
@@ -145,12 +148,14 @@ theorem zero_def (α : Type*) :
 /-- Unit term `1` in `Language.orderedPresburger.Term α`. -/
 instance instOneTerm {α : Type*} : One (Language.orderedPresburger.Term α) :=
   ⟨Constants.term oneFunc⟩
+
 /-- Definitional equation for the unit term in `Language.orderedPresburger.Term α`. -/
 theorem one_def (α : Type*) :
     (1 : Language.orderedPresburger.Term α) = Constants.term oneFunc := rfl
 
 /-- Binary addition of terms in `Language.orderedPresburger.Term α`. -/
 instance instAddTerm {α : Type*} : Add (Language.orderedPresburger.Term α) := ⟨addFunc.apply₂⟩
+
 /-- Definitional equation for addition of `Language.orderedPresburger`-terms. -/
 theorem add_def {α : Type*} (t₁ t₂ : Language.orderedPresburger.Term α) :
     t₁ + t₂ = addFunc.apply₂ t₁ t₂ := rfl
@@ -158,6 +163,7 @@ theorem add_def {α : Type*} (t₁ t₂ : Language.orderedPresburger.Term α) :
 /-- Unary natural-number numeral terms in `Language.orderedPresburger.Term α`. -/
 instance instNatCastTerm {α : Type*} : NatCast (Language.orderedPresburger.Term α) :=
   ⟨Nat.unaryCast⟩
+
 /-- Definitional equation for natural-number numeral casts in
 `Language.orderedPresburger.Term α`. -/
 theorem natCast_def {α : Type*} (n : ℕ) :
@@ -174,12 +180,15 @@ theorem natCast_def {α : Type*} (n : ℕ) :
 
 /-- Iterated addition `n • t` of a term in `Language.orderedPresburger.Term α`. -/
 instance instSMulNatTerm {α : Type*} : SMul ℕ (Language.orderedPresburger.Term α) := ⟨nsmulRec⟩
+
 /-- Definitional equation for `ℕ`-scalar multiplication of `Language.orderedPresburger`-terms. -/
 theorem nsmul_def {α : Type*} (n : ℕ) (t : Language.orderedPresburger.Term α) :
     n • t = nsmulRec n t := rfl
+
 /-- Scalar multiplication by `0` sends any `Language.orderedPresburger`-term to `0`. -/
 @[simp, grind =] theorem zero_nsmul {α : Type*} (t : Language.orderedPresburger.Term α) :
     (0 : ℕ) • t = 0 := rfl
+
 /-- Recursive step for `ℕ`-scalar multiplication of `Language.orderedPresburger`-terms. -/
 @[simp, grind =] theorem succ_nsmul {α : Type*} (n : ℕ) (t : Language.orderedPresburger.Term α) :
     (n + 1) • t = n • t + t := rfl
@@ -653,23 +662,27 @@ theorem existsUnique_div_mod (d : ℕ) [NeZero d] (x : M) :
 /-- Euclidean quotient-and-remainder pair `(q, r) : M × Fin d` of `x : M` modulo `d`. -/
 noncomputable def divMod (d : ℕ) [NeZero d] (x : M) : M × Fin d :=
   (existsUnique_div_mod d x).choose
+
 /-- Definitional equation unfolding `divMod`. -/
 theorem divMod_def (d : ℕ) [NeZero d] (x : M) :
     divMod d x = (existsUnique_div_mod d x).choose := rfl
 
 /-- Euclidean quotient of `x : M` upon division by `d` (`[NeZero d]`). -/
 noncomputable def quotient (d : ℕ) [NeZero d] (x : M) : M := (divMod d x).1
+
 /-- Definitional equation unfolding `quotient`. -/
 theorem quotient_def (d : ℕ) [NeZero d] (x : M) : quotient d x = (divMod d x).1 := rfl
 
 /-- Euclidean remainder in `Fin d` of `x : M` upon division by `d` (`[NeZero d]`). -/
 noncomputable def remainder (d : ℕ) [NeZero d] (x : M) : Fin d := (divMod d x).2
+
 /-- Definitional equation unfolding `remainder`. -/
 theorem remainder_def (d : ℕ) [NeZero d] (x : M) : remainder d x = (divMod d x).2 := rfl
 
 /-- The first component of `divMod d x` is `quotient d x`. -/
 @[simp, grind =] theorem divMod_fst (d : ℕ) [NeZero d] (x : M) :
     (divMod d x).1 = quotient d x := rfl
+
 /-- The second component of `divMod d x` is `remainder d x`. -/
 @[simp, grind =] theorem divMod_snd (d : ℕ) [NeZero d] (x : M) :
     (divMod d x).2 = remainder d x := rfl
@@ -865,15 +878,18 @@ def elimOrderBoundedFormula {A : Set ℕ} {α : Type*} :
 @[simp, grind =] theorem elimOrderBoundedFormula_falsum {A : Set ℕ} {α : Type*} {n : ℕ} :
     elimOrderBoundedFormula (BoundedFormula.falsum :
       Language.orderedPresburger[[A]].BoundedFormula α n) = BoundedFormula.falsum := rfl
+
 /-- `elimOrderBoundedFormula` preserves term equations while translating their terms. -/
 @[simp, grind =] theorem elimOrderBoundedFormula_equal {A : Set ℕ} {α : Type*} {n : ℕ}
     (t₁ t₂ : Language.orderedPresburger[[A]].Term (α ⊕ Fin n)) :
     elimOrderBoundedFormula (.equal t₁ t₂) = .equal (elimOrderTerm t₁) (elimOrderTerm t₂) := rfl
+
 /-- `elimOrderBoundedFormula` preserves implication. -/
 @[simp, grind =] theorem elimOrderBoundedFormula_imp {A : Set ℕ} {α : Type*} {n : ℕ}
     (φ₁ φ₂ : Language.orderedPresburger[[A]].BoundedFormula α n) :
     elimOrderBoundedFormula (φ₁.imp φ₂) =
       (elimOrderBoundedFormula φ₁).imp (elimOrderBoundedFormula φ₂) := rfl
+
 /-- `elimOrderBoundedFormula` commutes with universal quantification. -/
 @[simp, grind =] theorem elimOrderBoundedFormula_all {A : Set ℕ} {α : Type*} {n : ℕ}
     (φ : Language.orderedPresburger[[A]].BoundedFormula α (n + 1)) :

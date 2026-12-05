@@ -287,6 +287,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 private lemma bot_colon_univ_eq_annihilator :
     (⊥ : Submodule R M).colon Set.univ = Module.annihilator R M := by
   ext r; simp only [mem_colon_univ_iff, mem_bot, Module.mem_annihilator]
+
 private lemma annihilator_smul_top : Module.annihilator R M • (⊤ : Submodule R M) = ⊥ :=
   eq_bot_iff.mpr (smul_le.mpr fun _ hr x _ ↦ (mem_bot R).mpr (Module.mem_annihilator.mp hr x))
 
@@ -855,6 +856,7 @@ namespace Submodule.IntTwoPrime
 /-- Scoped primality instance on $2\mathbb{Z}$. -/
 scoped instance instIsPrimeSpanTwoInt : (Ideal.span {(2 : ℤ)}).IsPrime :=
   (PrincipalIdealRing.isMaximal_of_irreducible Int.prime_two.irreducible).isPrime
+
 /-- Scoped domain instance on $\mathbb{Z}_{(2)}$. -/
 scoped instance instIsDomainLocalizationSpanTwoInt :
     IsDomain (Localization.AtPrime (Ideal.span {(2 : ℤ)})) :=

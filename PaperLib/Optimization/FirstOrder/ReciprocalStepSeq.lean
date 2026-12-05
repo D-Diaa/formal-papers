@@ -95,6 +95,7 @@ public theorem recipStepSeq_def (α : ℝ) (k : ℕ) :
   | 0 | 1 | _ + 2 => simp [recipStepSeq]
 
 @[simp, grind =] public theorem recipStepSeq_zero (α : ℝ) : recipStepSeq α 0 = α := rfl
+
 @[simp, grind =] public theorem recipStepSeq_one (α : ℝ) : recipStepSeq α 1 = α := rfl
 
 @[simp, grind =]
@@ -114,6 +115,7 @@ public theorem recipStepSeq_succ {α : ℝ} {k : ℕ} (hk : 1 ≤ k) :
 public theorem stdRecipStepSeq_def (k : ℕ) : stdRecipStepSeq k = recipStepSeq 1 k := rfl
 
 @[simp, grind =] public theorem stdRecipStepSeq_zero : stdRecipStepSeq 0 = 1 := rfl
+
 @[simp, grind =] public theorem stdRecipStepSeq_one : stdRecipStepSeq 1 = 1 := rfl
 
 @[simp, grind =]

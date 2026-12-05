@@ -56,36 +56,45 @@ and $\gamma_{n+1}(G) = (\top : \mathrm{Subgroup}\ G).\mathrm{lowerCentralSeries}
 def lowerCentralSeriesOne (G : Type*) [Group G] : ℕ → Subgroup G
   | 0 => ⊤
   | n + 1 => (⊤ : Subgroup G).lowerCentralSeries n
+
 /-- Definitional unfolding of `Group.lowerCentralSeriesOne`. -/
 theorem lowerCentralSeriesOne_def (G : Type*) [Group G] (n : ℕ) :
     lowerCentralSeriesOne G n =
       match n with | 0 => ⊤ | m + 1 => (⊤ : Subgroup G).lowerCentralSeries m := by cases n <;> rfl
+
 /-- The $0$-th term of `Group.lowerCentralSeriesOne` is `⊤`. -/
 @[simp, grind =] theorem lowerCentralSeriesOne_zero (G : Type*) [Group G] :
     lowerCentralSeriesOne G 0 = ⊤ := rfl
+
 /-- The $(n + 1)$-th term of `Group.lowerCentralSeriesOne` agrees with Mathlib's $0$-indexed
 `Subgroup.lowerCentralSeries` at `n`. -/
 @[simp, grind =] theorem lowerCentralSeriesOne_succ (G : Type*) [Group G] (n : ℕ) :
     lowerCentralSeriesOne G (n + 1) = (⊤ : Subgroup G).lowerCentralSeries n := rfl
+
 /-- The first term of `Group.lowerCentralSeriesOne` is `⊤`. -/
 @[simp] theorem lowerCentralSeriesOne_one (G : Type*) [Group G] :
     lowerCentralSeriesOne G 1 = ⊤ := rfl
+
 /-- Every element of `G` belongs to $\gamma_1(G) = \top$. -/
 theorem mem_lowerCentralSeriesOne_one {G : Type*} [Group G] (g : G) :
     g ∈ lowerCentralSeriesOne G 1 := Subgroup.mem_top g
+
 /-- For $n \ge 1$, $\gamma_{n+1}(G) = [\gamma_n(G), \top]$. -/
 theorem lowerCentralSeriesOne_succ_eq_commutator (G : Type*) [Group G] {n : ℕ} (hn : 1 ≤ n) :
     lowerCentralSeriesOne G (n + 1) = ⁅lowerCentralSeriesOne G n, ⊤⁆ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn; rfl
+
 /-- Every term of `Group.lowerCentralSeriesOne` is normal in `G`. -/
 instance instNormalLowerCentralSeriesOne (G : Type*) [Group G] (n : ℕ) :
     (lowerCentralSeriesOne G n).Normal := by
   cases n with
   | zero => rw [lowerCentralSeriesOne_zero]; infer_instance
   | succ n => exact Subgroup.lowerCentralSeries_normal ⊤ n
+
 /-- The second term $\gamma_2(G)$ equals the commutator subgroup `_root_.commutator G`. -/
 theorem lowerCentralSeriesOne_two_eq_commutator (G : Type*) [Group G] :
     lowerCentralSeriesOne G 2 = _root_.commutator G := rfl
+
 /-- Antitonicity of `Group.lowerCentralSeriesOne`. -/
 theorem lowerCentralSeriesOne_antitone (G : Type*) [Group G] :
     Antitone (lowerCentralSeriesOne G) := by
@@ -98,6 +107,7 @@ theorem lowerCentralSeriesOne_antitone (G : Type*) [Group G] :
     | succ n =>
       simpa only [lowerCentralSeriesOne_succ] using
         (⊤ : Subgroup G).lowerCentralSeries_antitone (Nat.succ_le_succ_iff.mp hmn)
+
 /-- Three-subgroups commutator filtration $[\gamma_i(G), \gamma_j(G)] \le \gamma_{i + j}(G)$. -/
 theorem commutator_lowerCentralSeriesOne_le (G : Type*) [Group G] (i j : ℕ) :
     ⁅lowerCentralSeriesOne G i, lowerCentralSeriesOne G j⁆ ≤ lowerCentralSeriesOne G (i + j) := by
@@ -118,6 +128,7 @@ theorem commutator_lowerCentralSeriesOne_le (G : Type*) [Group G] (i j : ℕ) :
     | succ b =>
       rw [show a + 1 + (b + 1) = (a + b + 1) + 1 by omega]
       exact Subgroup.commutator_lowerCentralSeries_le a b
+
 /-- Every group homomorphism $f : G \to^* H$ maps $\gamma_n(G)$ into $\gamma_n(H)$. -/
 theorem map_lowerCentralSeriesOne_le {G H : Type*} [Group G] [Group H] (f : G →* H) (n : ℕ) :
     (lowerCentralSeriesOne G n).map f ≤ lowerCentralSeriesOne H n := by
@@ -126,6 +137,7 @@ theorem map_lowerCentralSeriesOne_le {G H : Type*} [Group G] [Group H] (f : G �
   | succ n =>
     simp only [lowerCentralSeriesOne_succ, Subgroup.map_lowerCentralSeries]
     exact Subgroup.lowerCentralSeries_mono n le_top
+
 /-- Every surjective group homomorphism $f : G \to^* H$ maps $\gamma_n(G)$ onto $\gamma_n(H)$. -/
 theorem map_lowerCentralSeriesOne_eq_of_surjective {G H : Type*} [Group G] [Group H] {f : G →* H}
     (hf : Function.Surjective f) (n : ℕ) :
@@ -134,27 +146,33 @@ theorem map_lowerCentralSeriesOne_eq_of_surjective {G H : Type*} [Group G] [Grou
 
 /-- A group `G` is nilpotent of step at most $s \in \mathbb{N}$ if $\gamma_{s+1}(G) = \bot$. -/
 def IsNilpotentOfStep (G : Type*) [Group G] (s : ℕ) : Prop := lowerCentralSeriesOne G (s + 1) = ⊥
+
 /-- Unfolding characterization of `Group.IsNilpotentOfStep`. -/
 @[simp, grind =] theorem isNilpotentOfStep_iff {G : Type*} [Group G] {s : ℕ} :
     IsNilpotentOfStep G s ↔ lowerCentralSeriesOne G (s + 1) = ⊥ := Iff.rfl
+
 /-- Bridge between `Group.IsNilpotentOfStep` and `Subgroup.lowerCentralSeries`. -/
 theorem isNilpotentOfStep_iff_lowerCentralSeries_eq_bot (G : Type*) [Group G] (s : ℕ) :
     IsNilpotentOfStep G s ↔ (⊤ : Subgroup G).lowerCentralSeries s = ⊥ := Iff.rfl
+
 /-- Monotonicity of `Group.IsNilpotentOfStep` in the step bound $s \le t$. -/
 theorem IsNilpotentOfStep.mono {G : Type*} [Group G] {s t : ℕ} (hst : s ≤ t)
     (h : IsNilpotentOfStep G s) : IsNilpotentOfStep G t :=
   eq_bot_iff.mpr ((lowerCentralSeriesOne_antitone G (Nat.add_le_add_right hst 1)).trans h.le)
+
 /-- Surjective homomorphic images preserve `Group.IsNilpotentOfStep`. -/
 theorem IsNilpotentOfStep.of_surjective {G Q : Type*} [Group G] [Group Q] {s : ℕ}
     (h : IsNilpotentOfStep G s) {f : G →* Q} (hf : Function.Surjective f) :
     IsNilpotentOfStep Q s := by
   rw [isNilpotentOfStep_iff, ← map_lowerCentralSeriesOne_eq_of_surjective hf (s + 1),
     isNilpotentOfStep_iff.mp h, Subgroup.map_bot]
+
 /-- Invariance of `Group.IsNilpotentOfStep` under group isomorphism. -/
 theorem isNilpotentOfStep_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) {s : ℕ} :
     IsNilpotentOfStep G s ↔ IsNilpotentOfStep H s :=
   ⟨fun h ↦ h.of_surjective (f := e.toMonoidHom) e.surjective,
     fun h ↦ h.of_surjective (f := e.symm.toMonoidHom) e.symm.surjective⟩
+
 /-- Subgroups of a step-$s$ nilpotent group are step-$s$ nilpotent. -/
 theorem IsNilpotentOfStep.subgroup {G : Type*} [Group G] {s : ℕ} (h : IsNilpotentOfStep G s)
     (H : Subgroup G) : IsNilpotentOfStep H s := by
@@ -162,25 +180,30 @@ theorem IsNilpotentOfStep.subgroup {G : Type*} [Group G] {s : ℕ} (h : IsNilpot
     Subgroup.map_bot, Subgroup.top_subtype_lowerCentralSeries, eq_bot_iff]
   exact (Subgroup.lowerCentralSeries_mono s le_top).trans
     ((isNilpotentOfStep_iff_lowerCentralSeries_eq_bot G s).mp h).le
+
 /-- Every commutative group is nilpotent of step at most $1$. -/
 theorem isNilpotentOfStep_one_of_commGroup (G : Type*) [CommGroup G] : IsNilpotentOfStep G 1 := by
   rw [isNilpotentOfStep_iff, lowerCentralSeriesOne_two_eq_commutator, eq_bot_iff,
     commutator_def, Subgroup.commutator_le]
   rintro x - y -; rw [Subgroup.mem_bot, commutatorElement_def, mul_comm x y]; group
+
 /-- Every group satisfying `Group.IsNilpotentOfStep` is nilpotent (`Group.IsNilpotent`). -/
 theorem IsNilpotentOfStep.isNilpotent {G : Type*} [Group G] {s : ℕ} (h : IsNilpotentOfStep G s) :
     IsNilpotent G :=
   Subgroup.nilpotent_iff_lowerCentralSeries.mpr
     ⟨s, (isNilpotentOfStep_iff_lowerCentralSeries_eq_bot G s).mp h⟩
+
 /-- If `G` is nilpotent of step at most $s$, then `Group.nilpotencyClass G ≤ s`. -/
 theorem IsNilpotentOfStep.nilpotencyClass_le {G : Type*} [Group G] {s : ℕ}
     (h : IsNilpotentOfStep G s) : Group.nilpotencyClass G ≤ s := by
   have : IsNilpotent G := h.isNilpotent
   exact Subgroup.lowerCentralSeries_eq_bot_iff_nilpotencyClass_le.mp
     ((isNilpotentOfStep_iff_lowerCentralSeries_eq_bot G s).mp h)
+
 /-- A group `G` is nilpotent iff it is nilpotent of step at most $s$ for some $s \in \mathbb{N}$. -/
 theorem isNilpotent_iff_exists_isNilpotentOfStep (G : Type*) [Group G] :
     IsNilpotent G ↔ ∃ s : ℕ, IsNilpotentOfStep G s := Subgroup.nilpotent_iff_lowerCentralSeries
+
 /-- `Group.IsVirtuallyNilpotent G` holds iff `G` has a finite-index step-$s$ nilpotent subgroup. -/
 theorem isVirtuallyNilpotent_iff_exists_isNilpotentOfStep (G : Type*) [Group G] :
     IsVirtuallyNilpotent G ↔ ∃ (Γ : Subgroup G) (s : ℕ), Γ.FiniteIndex ∧ IsNilpotentOfStep Γ s :=
@@ -195,6 +218,7 @@ theorem isNilpotentOfStep_two_heisenbergGroup (R : Type*) [Ring R] :
   refine Subgroup.lowerCentralSeries_succ_eq_bot ⊤ ?_
   rw [Subgroup.top_lowerCentralSeries_one, TauCeti.HeisenbergGroup.commutator_eq_zAxis]
   exact TauCeti.HeisenbergGroup.zAxis_le_center
+
 /-- Step-$1$ negative witness: `TauCeti.HeisenbergGroup ℤ` is not nilpotent of step at most $1$. -/
 theorem not_isNilpotentOfStep_one_heisenbergGroup_int :
     ¬ IsNilpotentOfStep (TauCeti.HeisenbergGroup ℤ) 1 := by
@@ -205,9 +229,11 @@ theorem not_isNilpotentOfStep_one_heisenbergGroup_int :
     hbot ▸ TauCeti.HeisenbergGroup.mem_zAxis_iff.mpr ⟨rfl, rfl⟩
   have hz : (1 : ℤ) = 0 := congrArg TauCeti.HeisenbergGroup.z (Subgroup.mem_bot.mp hmem)
   omega
+
 /-- Finite non-nilpotent virtually nilpotent witness: $\mathrm{Perm}(\mathrm{Fin}\ 3)$. -/
 theorem isVirtuallyNilpotent_perm_fin_three : IsVirtuallyNilpotent (Equiv.Perm (Fin 3)) :=
   ⟨⊥, inferInstance, inferInstance⟩
+
 /-- Non-amenable negative witness: `FreeGroup (Fin 2)` is not virtually nilpotent. -/
 theorem not_isVirtuallyNilpotent_freeGroup_fin_two :
     ¬ IsVirtuallyNilpotent (FreeGroup (Fin 2)) :=
@@ -229,6 +255,7 @@ theorem isApproximateSubgroup_iff_exists_finset {K : ℝ} {A : Set G} :
     ⟨h1, hinv, X, hXcard, by simpa only [sq, smul_eq_mul] using hXcov⟩,
    fun ⟨h1, hinv, X, hXcard, hXcov⟩ ↦
     ⟨h1, hinv, X, hXcard, by simpa only [sq, smul_eq_mul] using hXcov⟩⟩
+
 /-- Set-level characterization of `IsApproximateSubgroup`: $A$ is nonempty, $1 \in A$, $A^{-1} = A$,
 and there exists a finite subset $X \subseteq G$ with $|X| \le K$ and $A \cdot A \subseteq X A$. -/
 theorem isApproximateSubgroup_iff_exists_finite {K : ℝ} {A : Set G} :
@@ -242,12 +269,14 @@ theorem isApproximateSubgroup_iff_exists_finite {K : ℝ} {A : Set G} :
   rintro ⟨-, h1, hinv, X, hXfin, hXcard, hXcov⟩
   refine ⟨h1, hinv, hXfin.toFinset, ?_, by simpa only [Finite.coe_toFinset] using hXcov⟩
   rwa [← Set.ncard_coe_finset, hXfin.coe_toFinset]
+
 /-- Iterated product inclusion: if $A \cdot A \subseteq X \cdot A$, then
 $A^m \subseteq X^{m-1} \cdot A$ for every $m \ge 1$. -/
 theorem pow_subset_pow_mul_of_mul_self_subset {A X : Set G} (hAX : A * A ⊆ X * A) {m : ℕ}
     (hm : 1 ≤ m) : A ^ m ⊆ X ^ (m - 1) * A :=
   Set.pow_subset_pow_mul_of_sq_subset_mul (by simpa only [sq] using hAX)
     (Nat.one_le_iff_ne_zero.mp hm)
+
 /-- Iterated product cardinality bound $|A^m| \le K^{m-1} |A|$ for finite $K$-approximate
 subgroups. -/
 theorem IsApproximateSubgroup.ncard_pow_le {K : ℝ} {A : Set G} (hA : IsApproximateSubgroup K A)
@@ -309,6 +338,7 @@ theorem IsApproximateSubgroup.preimage_subtype_sq {K : ℝ} {A : Set G}
       exact ⟨pick z₀, Finset.mem_coe.mpr (Finset.mem_image_of_mem pick
         (Finset.mem_filter.mpr ⟨Finset.mem_univ z₀, hzP⟩)),
         (pick z₀)⁻¹ * (u * v), hdiff, mul_inv_cancel_left (pick z₀) (u * v)⟩
+
 /-- Tao's subgroup intersection lemma (ambient form in $G$): $A^2 \cap H$ is a $K^3$-approximate
 subgroup of $G$. -/
 theorem IsApproximateSubgroup.sq_inter_subgroup {K : ℝ} {A : Set G}
@@ -318,6 +348,7 @@ theorem IsApproximateSubgroup.sq_inter_subgroup {K : ℝ} {A : Set G}
   have heq : (H.subtype : H → G) '' ((Subtype.val : H → G) ⁻¹' (A ^ 2)) = A ^ 2 ∩ (H : Set G) := by
     rw [Subgroup.coe_subtype, Set.image_preimage_eq_inter_range, Subtype.range_coe]
   rwa [heq] at himg
+
 /-- Left-coset dichotomy for $K$-approximate subgroups: $(z H) \cap A = \emptyset$ or
 $(z H) \cap A \subseteq g \cdot (A^2 \cap H)$ for some $g \in (z H) \cap A$. -/
 theorem IsApproximateSubgroup.smul_subgroup_inter_eq_empty_or_subset {K : ℝ} {A : Set G}
@@ -343,17 +374,22 @@ section SignedWords
 
 /-- Signed power $g^{\pm 1}$ of an element $g \in G$ indexed by `b : Bool`. -/
 def signedGen {G : Type*} [Inv G] (g : G) (b : Bool) : G := if b then g else g⁻¹
+
 /-- Definitional unfolding of `Group.signedGen`. -/
 theorem signedGen_def {G : Type*} [Inv G] (g : G) (b : Bool) :
     signedGen g b = if b then g else g⁻¹ := rfl
+
 /-- Evaluating `Group.signedGen` at `true` returns `g`. -/
 @[simp, grind =] theorem signedGen_true {G : Type*} [Inv G] (g : G) : signedGen g true = g := rfl
+
 /-- Evaluating `Group.signedGen` at `false` returns `g⁻¹`. -/
 @[simp, grind =] theorem signedGen_false {G : Type*} [Inv G] (g : G) :
     signedGen g false = g⁻¹ := rfl
+
 /-- Negating the sign bit inverts `Group.signedGen`. -/
 @[simp, grind =] theorem signedGen_not {G : Type*} [InvolutiveInv G] (g : G) (b : Bool) :
     signedGen g (!b) = (signedGen g b)⁻¹ := by cases b <;> simp
+
 /-- Group homomorphisms commute with `Group.signedGen`. -/
 @[simp, grind =] theorem map_signedGen {G Q : Type*} [Group G] [Group Q] (f : G →* Q) (g : G)
     (b : Bool) : f (signedGen g b) = signedGen (f g) b := by cases b <;> simp
@@ -363,15 +399,19 @@ variable {G : Type*} [Group G]
 /-- Evaluation of a formal signed generator word `w : List (Fin r × Bool)` on `u : Fin r → G`. -/
 def evalSignedWord {r : ℕ} (u : Fin r → G) (w : List (Fin r × Bool)) : G :=
   (w.map fun p ↦ signedGen (u p.1) p.2).prod
+
 /-- Definitional unfolding of `Group.evalSignedWord`. -/
 theorem evalSignedWord_def {r : ℕ} (u : Fin r → G) (w : List (Fin r × Bool)) :
     evalSignedWord u w = (w.map fun p ↦ signedGen (u p.1) p.2).prod := rfl
+
 /-- The empty signed word evaluates to `1`. -/
 @[simp, grind =] theorem evalSignedWord_nil {r : ℕ} (u : Fin r → G) : evalSignedWord u [] = 1 := rfl
+
 /-- Evaluation of `Group.evalSignedWord` on a cons word. -/
 @[simp, grind =] theorem evalSignedWord_cons {r : ℕ} (u : Fin r → G) (p : Fin r × Bool)
     (w : List (Fin r × Bool)) :
     evalSignedWord u (p :: w) = signedGen (u p.1) p.2 * evalSignedWord u w := rfl
+
 /-- Evaluation of `Group.evalSignedWord` on concatenated words. -/
 @[simp, grind =] theorem evalSignedWord_append {r : ℕ} (u : Fin r → G)
     (w₁ w₂ : List (Fin r × Bool)) :
@@ -384,25 +424,30 @@ $\lfloor N_i \rfloor$ times. -/
 def noncommProgression {r : ℕ} (u : Fin r → G) (N : Fin r → ℝ) : Set G :=
   evalSignedWord u ''
     {w : List (Fin r × Bool) | ∀ i : Fin r, ((w.countP fun p ↦ p.1 == i) : ℤ) ≤ ⌊N i⌋}
+
 /-- Definitional unfolding of `Group.noncommProgression`. -/
 theorem noncommProgression_def {r : ℕ} (u : Fin r → G) (N : Fin r → ℝ) :
     noncommProgression u N = evalSignedWord u ''
       {w : List (Fin r × Bool) | ∀ i : Fin r, ((w.countP fun p ↦ p.1 == i) : ℤ) ≤ ⌊N i⌋} := rfl
+
 /-- Membership characterization for `Group.noncommProgression`. -/
 @[simp, grind =] theorem mem_noncommProgression_iff {r : ℕ} {u : Fin r → G} {N : Fin r → ℝ}
     {g : G} : g ∈ noncommProgression u N ↔ ∃ w : List (Fin r × Bool),
       (∀ i : Fin r, ((w.countP fun p ↦ p.1 == i) : ℤ) ≤ ⌊N i⌋) ∧ evalSignedWord u w = g := Iff.rfl
+
 /-- A rank-$0$ noncommutative progression equals $\{1\}$. -/
 @[simp, grind =] theorem noncommProgression_zero (u : Fin 0 → G) (N : Fin 0 → ℝ) :
     noncommProgression u N = {1} := by
   ext g; simp only [mem_noncommProgression_iff, Set.mem_singleton_iff]
   refine ⟨?_, fun hg ↦ ⟨[], fun i ↦ Fin.elim0 i, hg.symm⟩⟩
   rintro ⟨w, -, rfl⟩; cases w with | nil => rfl | cons hd _ => exact Fin.elim0 hd.1
+
 /-- For nonnegative scales $N_i \ge 0$, $1 \in P(u; N)$. -/
 theorem one_mem_noncommProgression {r : ℕ} (u : Fin r → G) {N : Fin r → ℝ}
     (hN : ∀ i : Fin r, 0 ≤ N i) : (1 : G) ∈ noncommProgression u N :=
   ⟨[], fun i ↦ by
     simpa only [List.countP_nil, CharP.cast_eq_zero] using Int.floor_nonneg.mpr (hN i), rfl⟩
+
 /-- When $N_i \ge 1$ for all $i$, each generator $u_i$ belongs to $P(u; N)$. -/
 theorem gen_mem_noncommProgression {r : ℕ} {u : Fin r → G} {N : Fin r → ℝ}
     (hN : ∀ i : Fin r, 1 ≤ N i) (i : Fin r) : u i ∈ noncommProgression u N := by
@@ -413,6 +458,7 @@ theorem gen_mem_noncommProgression {r : ℕ} {u : Fin r → G} {N : Fin r → �
     exact Int.le_floor.mpr (by simpa only [Int.cast_one] using hN i)
   · simp only [beq_false_of_ne hij, Bool.false_eq_true, ↓reduceIte, CharP.cast_eq_zero]
     exact Int.floor_nonneg.mpr (zero_le_one.trans (hN j))
+
 /-- A noncommutative progression $P(u; N)$ lies in any subgroup containing all generators $u_i$. -/
 theorem noncommProgression_subset_subgroup {r : ℕ} {u : Fin r → G} (N : Fin r → ℝ) {K : Subgroup G}
     (hu : ∀ i : Fin r, u i ∈ K) : noncommProgression u N ⊆ (K : Set G) := by
@@ -421,6 +467,7 @@ theorem noncommProgression_subset_subgroup {r : ℕ} {u : Fin r → G} (N : Fin 
   | cons hd tl ih =>
     rw [evalSignedWord_cons]
     exact K.mul_mem (by cases hd.2; exacts [K.inv_mem (hu hd.1), hu hd.1]) ih
+
 /-- Every noncommutative progression $P(u; N)$ is symmetric ($P(u; N)^{-1} = P(u; N)$). -/
 @[simp, grind =] theorem inv_noncommProgression {r : ℕ} (u : Fin r → G) (N : Fin r → ℝ) :
     (noncommProgression u N)⁻¹ = noncommProgression u N := by
@@ -437,6 +484,7 @@ theorem noncommProgression_subset_subgroup {r : ℕ} {u : Fin r → G} (N : Fin 
     exact hcnt ▸ hw i
   exact Set.Subset.antisymm hsub fun x hx ↦
     Set.mem_inv.mpr (inv_inv x ▸ Set.inv_mem_inv.mpr (hsub (Set.inv_mem_inv.mpr hx)))
+
 /-- Every noncommutative progression $P(u; N)$ is finite. -/
 theorem finite_noncommProgression {r : ℕ} (u : Fin r → G) (N : Fin r → ℝ) :
     (noncommProgression u N).Finite := by
@@ -470,6 +518,7 @@ theorem map_evalSignedWord {G Q : Type*} [Group G] [Group Q] (f : G →* Q) {r :
     (w : List (Fin r × Bool)) : f (evalSignedWord u w) = evalSignedWord (f ∘ u) w := by
   rw [evalSignedWord, evalSignedWord, map_list_prod, List.map_map]
   congr 2; ext p; exact map_signedGen f (u p.1) p.2
+
 /-- Homomorphism functoriality $f(P(u; N)) = P(f \circ u; N)$ of noncommutative progressions. -/
 theorem image_noncommProgression {G Q : Type*} [Group G] [Group Q] (f : G →* Q) {r : ℕ}
     (u : Fin r → G) (N : Fin r → ℝ) :
@@ -478,27 +527,35 @@ theorem image_noncommProgression {G Q : Type*} [Group G] [Group Q] (f : G →* Q
 
 /-- Index shift $(j + 1 + k)$ into `Fin r` for the tail generators $u_{j+1}, \dots, u_r$. -/
 def tailIdx {r : ℕ} (j : Fin r) (k : Fin (r - (j.1 + 1))) : Fin r := ⟨j.1 + 1 + k.1, by omega⟩
+
 /-- Definitional unfolding of `Group.tailIdx`. -/
 theorem tailIdx_def {r : ℕ} (j : Fin r) (k : Fin (r - (j.1 + 1))) :
     tailIdx j k = ⟨j.1 + 1 + k.1, by omega⟩ := rfl
+
 /-- Underlying natural-number value of `Group.tailIdx`. -/
 @[simp, grind =] theorem val_tailIdx {r : ℕ} (j : Fin r) (k : Fin (r - (j.1 + 1))) :
     (tailIdx j k).1 = j.1 + 1 + k.1 := rfl
+
 /-- Tail generator tuple $(u_{j+1}, \dots, u_r)$ for upper-triangular commutator relations. -/
 def tailGen {G : Type*} {r : ℕ} (u : Fin r → G) (j : Fin r) : Fin (r - (j.1 + 1)) → G :=
   fun k ↦ u (tailIdx j k)
+
 /-- Definitional unfolding of `Group.tailGen`. -/
 theorem tailGen_def {G : Type*} {r : ℕ} (u : Fin r → G) (j : Fin r) :
     tailGen u j = fun k ↦ u (tailIdx j k) := rfl
+
 /-- Evaluation of `Group.tailGen` at a tail index `k`. -/
 @[simp, grind =] theorem tailGen_apply {G : Type*} {r : ℕ} (u : Fin r → G) (j : Fin r)
     (k : Fin (r - (j.1 + 1))) : tailGen u j k = u (tailIdx j k) := rfl
+
 /-- Tail scale tuple $(C N_{j+1} / (N_i N_j), \dots, C N_r / (N_i N_j))$. -/
 noncomputable def tailScale {r : ℕ} (N : Fin r → ℝ) (C : ℝ) (i j : Fin r) :
     Fin (r - (j.1 + 1)) → ℝ := fun k ↦ C * N (tailIdx j k) / (N i * N j)
+
 /-- Definitional unfolding of `Group.tailScale`. -/
 theorem tailScale_def {r : ℕ} (N : Fin r → ℝ) (C : ℝ) (i j : Fin r) :
     tailScale N C i j = fun k ↦ C * N (tailIdx j k) / (N i * N j) := rfl
+
 /-- Evaluation of `Group.tailScale` at a tail index `k`. -/
 @[simp, grind =] theorem tailScale_apply {r : ℕ} (N : Fin r → ℝ) (C : ℝ) (i j : Fin r)
     (k : Fin (r - (j.1 + 1))) : tailScale N C i j k = C * N (tailIdx j k) / (N i * N j) := rfl
@@ -506,27 +563,34 @@ theorem tailScale_def {r : ℕ} (N : Fin r → ℝ) (C : ℝ) (i j : Fin r) :
 /-- The integer coordinate box $\prod_{i=1}^r (\mathbb{Z} \cap [-N_i / C, N_i / C])$. -/
 def orderedBox (r : ℕ) (N : Fin r → ℝ) (C : ℝ) : Set (Fin r → ℤ) :=
   {n : Fin r → ℤ | ∀ i : Fin r, -(N i / C) ≤ (n i : ℝ) ∧ (n i : ℝ) ≤ N i / C}
+
 /-- Definitional unfolding of `Group.orderedBox`. -/
 theorem orderedBox_def (r : ℕ) (N : Fin r → ℝ) (C : ℝ) :
     orderedBox r N C =
       {n : Fin r → ℤ | ∀ i : Fin r, -(N i / C) ≤ (n i : ℝ) ∧ (n i : ℝ) ≤ N i / C} := rfl
+
 /-- Membership characterization for `Group.orderedBox`. -/
 @[simp, grind =] theorem mem_orderedBox_iff {r : ℕ} {N : Fin r → ℝ} {C : ℝ} {n : Fin r → ℤ} :
     n ∈ orderedBox r N C ↔ ∀ i : Fin r, -(N i / C) ≤ (n i : ℝ) ∧ (n i : ℝ) ≤ N i / C := Iff.rfl
+
 /-- Division-free characterization of `Group.orderedBox` when $C > 0$. -/
 theorem mem_orderedBox_iff_mul_le {r : ℕ} {N : Fin r → ℝ} {C : ℝ} (hC : 0 < C) {n : Fin r → ℤ} :
     n ∈ orderedBox r N C ↔ ∀ i : Fin r, -N i ≤ C * (n i : ℝ) ∧ C * (n i : ℝ) ≤ N i := by
   rw [mem_orderedBox_iff]
   exact forall_congr' fun i ↦ by
     rw [← neg_div, div_le_iff₀ hC, le_div_iff₀ hC, mul_comm (n i : ℝ) C]
+
 /-- Signed word representing $u_i^m$ via $|m|$ copies of $u_i^{\mathrm{sgn}(m)}$. -/
 def zpowSignedWord {r : ℕ} (i : Fin r) (m : ℤ) : List (Fin r × Bool) :=
   List.replicate m.natAbs (i, decide (0 ≤ m))
+
 /-- Definitional unfolding of `Group.zpowSignedWord`. -/
 theorem zpowSignedWord_def {r : ℕ} (i : Fin r) (m : ℤ) :
     zpowSignedWord i m = List.replicate m.natAbs (i, decide (0 ≤ m)) := rfl
+
 /-- The signed power word for exponent `0` is empty. -/
 @[simp, grind =] theorem zpowSignedWord_zero {r : ℕ} (i : Fin r) : zpowSignedWord i 0 = [] := rfl
+
 /-- The length of `Group.zpowSignedWord i m` equals `m.natAbs`. -/
 @[simp, grind =] theorem length_zpowSignedWord {r : ℕ} (i : Fin r) (m : ℤ) :
     (zpowSignedWord i m).length = m.natAbs := by simp [zpowSignedWord]
@@ -536,15 +600,19 @@ variable {G : Type*} [Group G]
 /-- Ordered product map $(n_1, \dots, n_r) \mapsto u_1^{n_1} \cdots u_r^{n_r}$. -/
 def evalOrderedBox {r : ℕ} (u : Fin r → G) (n : Fin r → ℤ) : G :=
   (List.ofFn fun i : Fin r ↦ u i ^ n i).prod
+
 /-- Definitional unfolding of `Group.evalOrderedBox`. -/
 theorem evalOrderedBox_def {r : ℕ} (u : Fin r → G) (n : Fin r → ℤ) :
     evalOrderedBox u n = (List.ofFn fun i : Fin r ↦ u i ^ n i).prod := rfl
+
 /-- Evaluating `Group.evalOrderedBox` at the zero coordinate tuple returns `1`. -/
 @[simp, grind =] theorem evalOrderedBox_zero {r : ℕ} (u : Fin r → G) :
     evalOrderedBox u 0 = 1 := by simp [evalOrderedBox]
+
 /-- Evaluating `Group.evalOrderedBox` at rank `0` returns `1`. -/
 @[simp, grind =] theorem evalOrderedBox_fin_zero (u : Fin 0 → G) (n : Fin 0 → ℤ) :
     evalOrderedBox u n = 1 := by simp [evalOrderedBox]
+
 /-- Evaluating `Group.evalSignedWord` on `Group.zpowSignedWord i m` yields `u i ^ m`. -/
 @[simp, grind =] theorem evalSignedWord_zpowSignedWord {r : ℕ} (u : Fin r → G) (i : Fin r)
     (m : ℤ) : evalSignedWord u (zpowSignedWord i m) = u i ^ m := by
@@ -556,6 +624,7 @@ theorem evalOrderedBox_def {r : ℕ} (u : Fin r → G) (n : Fin r → ℤ) :
       signedGen_false, List.prod_replicate, inv_pow]
     have hneg : m = -(m.natAbs : ℤ) := by omega
     conv_rhs => rw [hneg, zpow_neg, zpow_natCast]
+
 /-- For $C \ge 1$ and $N_i \ge 0$, `evalOrderedBox u` maps `orderedBox r N C` into
 `noncommProgression u N`. -/
 theorem mapsTo_evalOrderedBox {r : ℕ} (u : Fin r → G) {N : Fin r → ℝ} {C : ℝ} (hC : 1 ≤ C)
@@ -615,60 +684,76 @@ variable {G : Type*} [Group G]
 /-- Underlying subset $P(u_1, \dots, u_r; N_1, \dots, N_r) \subseteq G$ of `P₀`. -/
 def Nilprogression.progression {r : ℕ} (P₀ : Nilprogression G r) : Set G :=
   noncommProgression P₀.gen P₀.scale
+
 /-- Definitional unfolding of `Group.Nilprogression.progression`. -/
 theorem Nilprogression.progression_def {r : ℕ} (P₀ : Nilprogression G r) :
     P₀.progression = noncommProgression P₀.gen P₀.scale := rfl
+
 /-- Underlying progression of `Group.Nilprogression.mk u N`. -/
 @[simp, grind =] theorem Nilprogression.progression_mk {r : ℕ} (u : Fin r → G) (N : Fin r → ℝ) :
     (Nilprogression.mk u N).progression = noncommProgression u N := rfl
+
 /-- Every `Group.Nilprogression.progression` is symmetric. -/
 @[simp, grind =] theorem Nilprogression.inv_progression {r : ℕ} (P₀ : Nilprogression G r) :
     P₀.progression⁻¹ = P₀.progression := inv_noncommProgression P₀.gen P₀.scale
+
 /-- A rank-$0$ `Group.Nilprogression` has underlying progression `{1}`. -/
 @[simp, grind =] theorem Nilprogression.progression_zero (P₀ : Nilprogression G 0) :
     P₀.progression = {1} := noncommProgression_zero P₀.gen P₀.scale
+
 /-- The underlying subset `P₀.progression` of any `Group.Nilprogression` is finite. -/
 theorem Nilprogression.finite_progression {r : ℕ} (P₀ : Nilprogression G r) :
     P₀.progression.Finite := finite_noncommProgression P₀.gen P₀.scale
+
 /-- Subgroup $\langle u_1, \dots, u_r \rangle \le G$ generated by `P₀.gen`. -/
 def Nilprogression.subgroup {r : ℕ} (P₀ : Nilprogression G r) : Subgroup G :=
   Subgroup.closure (Set.range P₀.gen)
+
 /-- Definitional unfolding of `Group.Nilprogression.subgroup`. -/
 theorem Nilprogression.subgroup_def {r : ℕ} (P₀ : Nilprogression G r) :
     P₀.subgroup = Subgroup.closure (Set.range P₀.gen) := rfl
+
 /-- Generated subgroup of `Group.Nilprogression.mk u N`. -/
 @[simp, grind =] theorem Nilprogression.subgroup_mk {r : ℕ} (u : Fin r → G) (N : Fin r → ℝ) :
     (Nilprogression.mk u N).subgroup = Subgroup.closure (Set.range u) := rfl
+
 /-- A rank-$0$ `Group.Nilprogression` generates the trivial subgroup `⊥`. -/
 @[simp, grind =] theorem Nilprogression.subgroup_zero (P₀ : Nilprogression G 0) :
     P₀.subgroup = ⊥ := by simp [subgroup]
+
 /-- Each generator `P₀.gen i` belongs to `P₀.subgroup`. -/
 @[simp] theorem Nilprogression.gen_mem_subgroup {r : ℕ} (P₀ : Nilprogression G r) (i : Fin r) :
     P₀.gen i ∈ P₀.subgroup := Subgroup.subset_closure (Set.mem_range_self i)
+
 /-- `P₀` is a nilprogression of step at most $s$ if $N_i \ge 1$ and `P₀.subgroup` is step-$s$
 nilpotent. -/
 def Nilprogression.IsStepNilprogression {r : ℕ} (P₀ : Nilprogression G r) (s : ℕ) : Prop :=
   (∀ i : Fin r, 1 ≤ P₀.scale i) ∧ IsNilpotentOfStep P₀.subgroup s
+
 /-- Unfolding characterization of `Group.Nilprogression.IsStepNilprogression`. -/
 @[simp, grind =] theorem Nilprogression.isStepNilprogression_iff {r : ℕ} (P₀ : Nilprogression G r)
     (s : ℕ) : P₀.IsStepNilprogression s ↔
       (∀ i : Fin r, 1 ≤ P₀.scale i) ∧ IsNilpotentOfStep P₀.subgroup s := Iff.rfl
+
 /-- Upper-triangular commutator condition for `Group.Nilprogression` at parameter $C$. -/
 def Nilprogression.IsUpperTriangular {r : ℕ} (P₀ : Nilprogression G r) (C : ℝ) : Prop :=
   ∀ i j : Fin r, i < j → ∀ b₁ b₂ : Bool,
     ⁅signedGen (P₀.gen i) b₁, signedGen (P₀.gen j) b₂⁆ ∈
       noncommProgression (tailGen P₀.gen j) (tailScale P₀.scale C i j)
+
 /-- Unfolding characterization of `Group.Nilprogression.IsUpperTriangular`. -/
 @[simp, grind =] theorem Nilprogression.isUpperTriangular_iff {r : ℕ} (P₀ : Nilprogression G r)
     (C : ℝ) : P₀.IsUpperTriangular C ↔ ∀ i j : Fin r, i < j → ∀ b₁ b₂ : Bool,
       ⁅signedGen (P₀.gen i) b₁, signedGen (P₀.gen j) b₂⁆ ∈
         noncommProgression (tailGen P₀.gen j) (tailScale P₀.scale C i j) := Iff.rfl
+
 /-- `P₀` is a step-$s$ nilprogression in $C$-normal form ($C \ge 1$): step-$s$ nilpotent,
 upper-triangular, injective on `orderedBox r P₀.scale C`, with bounded volume $|P_0|$. -/
 def Nilprogression.IsInNormalForm {r : ℕ} (P₀ : Nilprogression G r) (s : ℕ) (C : ℝ) : Prop :=
   1 ≤ C ∧ P₀.IsStepNilprogression s ∧ P₀.IsUpperTriangular C ∧
     Set.InjOn (evalOrderedBox P₀.gen) (orderedBox r P₀.scale C) ∧
     (P₀.progression.ncard : ℝ) ≤ C * ∏ i : Fin r, (2 * (⌊P₀.scale i⌋ : ℝ) + 1)
+
 /-- Unfolding characterization of `Group.Nilprogression.IsInNormalForm`. -/
 @[simp, grind =] theorem Nilprogression.isInNormalForm_iff {r : ℕ} (P₀ : Nilprogression G r)
     (s : ℕ) (C : ℝ) :
@@ -699,38 +784,48 @@ end CosetNilprogression
 /-- Ambient generators $u_1, \dots, u_r \in G$ of a `Group.CosetNilprogression`. -/
 def CosetNilprogression.ambientGen {r : ℕ} (D : CosetNilprogression G r) : Fin r → G :=
   fun i ↦ (D.normalizerGen i : G)
+
 /-- Definitional unfolding of `Group.CosetNilprogression.ambientGen`. -/
 theorem CosetNilprogression.ambientGen_def {r : ℕ} (D : CosetNilprogression G r) :
     D.ambientGen = fun i ↦ (D.normalizerGen i : G) := rfl
+
 /-- Evaluation of `Group.CosetNilprogression.ambientGen` at index `i`. -/
 @[simp, grind =] theorem CosetNilprogression.ambientGen_apply {r : ℕ} (D : CosetNilprogression G r)
     (i : Fin r) : D.ambientGen i = (D.normalizerGen i : G) := rfl
+
 /-- Projected nilprogression $\overline{P}_0 = P(u_1 H, \dots, u_r H; N_1, \dots, N_r)$ in
 $N_G(H) / H$. -/
 def CosetNilprogression.quotientProgression {r : ℕ} (D : CosetNilprogression G r) :
     Nilprogression D.finitePart.normalizerQuotient r where
   gen i := D.finitePart.normalizerQuotientMk (D.normalizerGen i)
   scale := D.scale
+
 /-- Definitional unfolding of `Group.CosetNilprogression.quotientProgression`. -/
 theorem CosetNilprogression.quotientProgression_def {r : ℕ} (D : CosetNilprogression G r) :
     D.quotientProgression =
       ⟨fun i ↦ D.finitePart.normalizerQuotientMk (D.normalizerGen i), D.scale⟩ := rfl
+
 /-- Generators of `Group.CosetNilprogression.quotientProgression`. -/
 @[simp, grind =] theorem CosetNilprogression.quotientProgression_gen {r : ℕ}
     (D : CosetNilprogression G r) (i : Fin r) :
     D.quotientProgression.gen i = D.finitePart.normalizerQuotientMk (D.normalizerGen i) := rfl
+
 /-- Scale tuple of `Group.CosetNilprogression.quotientProgression`. -/
 @[simp, grind =] theorem CosetNilprogression.quotientProgression_scale {r : ℕ}
     (D : CosetNilprogression G r) : D.quotientProgression.scale = D.scale := rfl
+
 /-- Ambient subset $P = H \cdot P(u_1, \dots, u_r; N_1, \dots, N_r) \subseteq G$ of `D`. -/
 def CosetNilprogression.carrier {r : ℕ} (D : CosetNilprogression G r) : Set G :=
   (D.finitePart : Set G) * noncommProgression D.ambientGen D.scale
+
 /-- Definitional unfolding of `Group.CosetNilprogression.carrier`. -/
 theorem CosetNilprogression.carrier_def {r : ℕ} (D : CosetNilprogression G r) :
     D.carrier = (D.finitePart : Set G) * noncommProgression D.ambientGen D.scale := rfl
+
 /-- A rank-$0$ `Group.CosetNilprogression` has carrier equal to `D.finitePart`. -/
 @[simp, grind =] theorem CosetNilprogression.carrier_zero (D : CosetNilprogression G 0) :
     D.carrier = (D.finitePart : Set G) := by simp [carrier, noncommProgression_zero]
+
 /-- Quotient preimage identity $\pi_H^{-1}(\overline{P}_0) = H \cdot P(u; N)$ inside $N_G(H)$. -/
 theorem CosetNilprogression.image_preimage_quotientProgression_eq_carrier {r : ℕ}
     (D : CosetNilprogression G r) :
@@ -755,6 +850,7 @@ theorem CosetNilprogression.image_preimage_quotientProgression_eq_carrier {r : �
   · rintro ⟨h, hh, _, ⟨y, hy, rfl⟩, rfl⟩
     let h' : Subgroup.normalizer (D.finitePart : Set G) := ⟨h, Subgroup.le_normalizer hh⟩
     exact ⟨h' * y, ⟨y, hy, by simpa [h', Subgroup.mem_subgroupOf] using hh⟩, rfl⟩
+
 /-- Symmetry of the ambient carrier $H \cdot P(u; N)$ of a `Group.CosetNilprogression`. -/
 @[simp, grind =] theorem CosetNilprogression.inv_carrier {r : ℕ} (D : CosetNilprogression G r) :
     D.carrier⁻¹ = D.carrier := by
@@ -763,37 +859,45 @@ theorem CosetNilprogression.image_preimage_quotientProgression_eq_carrier {r : �
   refine ⟨fun ⟨x, hx, hgx⟩ ↦ ⟨x⁻¹, ?_, by rw [Subgroup.coe_inv, hgx, inv_inv]⟩,
     fun ⟨x, hx, hgx⟩ ↦ ⟨x⁻¹, ?_, hgx ▸ (Subgroup.normalizer (D.finitePart : Set G)).coe_inv x⟩⟩ <;>
     rwa [map_inv, ← Set.mem_inv, D.quotientProgression.inv_progression]
+
 /-- `D` is a coset nilprogression of rank $r$ and step $s$ in $C$-normal form if $H$ is finite and
 `D.quotientProgression` is in $C$-normal form. -/
 def CosetNilprogression.IsInNormalForm {r : ℕ} (D : CosetNilprogression G r) (s : ℕ) (C : ℝ) :
     Prop := (D.finitePart : Set G).Finite ∧ D.quotientProgression.IsInNormalForm s C
+
 /-- Unfolding characterization of `Group.CosetNilprogression.IsInNormalForm`. -/
 @[simp, grind =] theorem CosetNilprogression.isInNormalForm_iff {r : ℕ}
     (D : CosetNilprogression G r) (s : ℕ) (C : ℝ) :
     D.IsInNormalForm s C ↔
       (D.finitePart : Set G).Finite ∧ D.quotientProgression.IsInNormalForm s C := Iff.rfl
+
 /-- Every `Group.CosetNilprogression` in $C$-normal form has a finite ambient carrier. -/
 theorem CosetNilprogression.finite_carrier {r : ℕ} {D : CosetNilprogression G r} {s : ℕ} {C : ℝ}
     (hD : D.IsInNormalForm s C) : D.carrier.Finite :=
   hD.1.mul (finite_noncommProgression D.ambientGen D.scale)
+
 /-- Set-level predicate: $P \subseteq G$ is a coset nilprogression of rank $r$ and step $s$ in
 $C$-normal form. -/
 def IsCosetNilprogressionInNormalForm (P : Set G) (r s : ℕ) (C : ℝ) : Prop :=
   ∃ D : CosetNilprogression G r, D.IsInNormalForm s C ∧ P = D.carrier
+
 /-- Unfolding characterization of `Group.IsCosetNilprogressionInNormalForm`. -/
 @[simp, grind =] theorem isCosetNilprogressionInNormalForm_iff (P : Set G) (r s : ℕ) (C : ℝ) :
     IsCosetNilprogressionInNormalForm P r s C ↔
       ∃ D : CosetNilprogression G r, D.IsInNormalForm s C ∧ P = D.carrier := Iff.rfl
+
 /-- Every coset nilprogression in $C$-normal form is a finite subset of `G`. -/
 theorem IsCosetNilprogressionInNormalForm.finite {P : Set G} {r s : ℕ} {C : ℝ}
     (hP : IsCosetNilprogressionInNormalForm P r s C) : P.Finite := by
   obtain ⟨D, hD, rfl⟩ := hP; exact D.finite_carrier hD
+
 /-- Every coset nilprogression in $C$-normal form contains $1 \in G$. -/
 theorem IsCosetNilprogressionInNormalForm.one_mem {P : Set G} {r s : ℕ} {C : ℝ}
     (hP : IsCosetNilprogressionInNormalForm P r s C) : (1 : G) ∈ P := by
   rcases hP with ⟨D, hD, rfl⟩
   exact ⟨1, D.finitePart.one_mem, 1,
     one_mem_noncommProgression D.ambientGen fun i ↦ zero_le_one.trans (hD.2.2.1.1 i), mul_one 1⟩
+
 /-- Every coset nilprogression in $C$-normal form is symmetric ($P^{-1} = P$). -/
 theorem IsCosetNilprogressionInNormalForm.inv_eq_self {P : Set G} {r s : ℕ} {C : ℝ}
     (hP : IsCosetNilprogressionInNormalForm P r s C) : P⁻¹ = P := by
@@ -811,12 +915,15 @@ def intCosetNilprogressionWitness : CosetNilprogression (Multiplicative ℤ) 1 w
   finitePart := ⊥
   normalizerGen _ := ⟨Multiplicative.ofAdd 1, Subgroup.mem_normalizer_iff.mpr (by simp)⟩
   scale _ := 1
+
 /-- The finite part of `Group.intCosetNilprogressionWitness` is `⊥`. -/
 @[simp, grind =] theorem intCosetNilprogressionWitness_finitePart :
     intCosetNilprogressionWitness.finitePart = ⊥ := rfl
+
 /-- The scale of `Group.intCosetNilprogressionWitness` equals `1`. -/
 @[simp, grind =] theorem intCosetNilprogressionWitness_scale_apply (i : Fin 1) :
     intCosetNilprogressionWitness.scale i = 1 := rfl
+
 /-- Positive `[Nontrivial]` witness: `Group.intCosetNilprogressionWitness` is in $1$-normal form. -/
 theorem isInNormalForm_intCosetNilprogressionWitness :
     intCosetNilprogressionWitness.IsInNormalForm 1 1 := by
@@ -858,18 +965,22 @@ theorem isInNormalForm_intCosetNilprogressionWitness :
       intCosetNilprogressionWitness]
     have hrhs : (1 : ℝ) * ∏ _ : Fin 1, (2 * (⌊(1 : ℝ)⌋ : ℝ) + 1) = 3 := by norm_num
     rw [hrhs]; exact_mod_cast hncard
+
 /-- Positive `[Nontrivial]` witness for `Group.Nilprogression.IsInNormalForm`. -/
 theorem isInNormalForm_quotientProgression_intCosetNilprogressionWitness :
     intCosetNilprogressionWitness.quotientProgression.IsInNormalForm 1 1 :=
   isInNormalForm_intCosetNilprogressionWitness.2
+
 /-- Set-level positive `[Nontrivial]` witness for `Group.IsCosetNilprogressionInNormalForm`. -/
 theorem isCosetNilprogressionInNormalForm_intWitness :
     IsCosetNilprogressionInNormalForm intCosetNilprogressionWitness.carrier 1 1 1 :=
   ⟨intCosetNilprogressionWitness, isInNormalForm_intCosetNilprogressionWitness, rfl⟩
+
 /-- Negative `[Nontrivial]` witness: `Set.univ : Set (Multiplicative ℤ)` is not in normal form. -/
 theorem not_isCosetNilprogressionInNormalForm_univ_int (r s : ℕ) (C : ℝ) :
     ¬ IsCosetNilprogressionInNormalForm (Set.univ : Set (Multiplicative ℤ)) r s C :=
   fun h ↦ Set.infinite_univ h.finite
+
 /-- The empty subset of `G` is never a coset nilprogression in $C$-normal form. -/
 theorem not_isCosetNilprogressionInNormalForm_empty (G : Type*) [Group G] (r s : ℕ) (C : ℝ) :
     ¬ IsCosetNilprogressionInNormalForm (∅ : Set G) r s C :=
@@ -880,16 +991,20 @@ def topCosetNilprogressionWitness : CosetNilprogression (Multiplicative ℤ) 1 w
   finitePart := ⊤
   normalizerGen _ := ⟨1, Subgroup.le_normalizer (Subgroup.mem_top 1)⟩
   scale _ := 1
+
 /-- The finite part of `Group.topCosetNilprogressionWitness` is `⊤`. -/
 @[simp, grind =] theorem topCosetNilprogressionWitness_finitePart :
     topCosetNilprogressionWitness.finitePart = ⊤ := rfl
+
 /-- The scale of `Group.topCosetNilprogressionWitness` equals `1`. -/
 @[simp, grind =] theorem topCosetNilprogressionWitness_scale_apply (i : Fin 1) :
     topCosetNilprogressionWitness.scale i = 1 := rfl
+
 /-- Negative `[Nontrivial]` witness for `Group.CosetNilprogression.IsInNormalForm` at $H = \top$. -/
 theorem not_isInNormalForm_topCosetNilprogressionWitness (s : ℕ) (C : ℝ) :
     ¬ topCosetNilprogressionWitness.IsInNormalForm s C := fun h ↦
   Set.infinite_univ (by simpa [topCosetNilprogressionWitness_finitePart] using h.1)
+
 /-- Negative `[Nontrivial]` witness for `Group.Nilprogression.IsStepNilprogression` at $N_0 = 0$. -/
 theorem not_isStepNilprogression_zero_scale :
     ¬ (⟨fun _ ↦ (1 : Multiplicative ℤ), fun _ ↦ 0⟩ :
@@ -901,13 +1016,16 @@ def intRankTwoNilprogressionWitness :
     Nilprogression (Multiplicative ℤ × Multiplicative ℤ) 2 where
   gen i := if i = 0 then (Multiplicative.ofAdd 1, 1) else (1, Multiplicative.ofAdd 1)
   scale _ := 1
+
 /-- The scale of `Group.intRankTwoNilprogressionWitness` equals `1`. -/
 @[simp, grind =] theorem intRankTwoNilprogressionWitness_scale_apply (i : Fin 2) :
     intRankTwoNilprogressionWitness.scale i = 1 := rfl
+
 /-- Positive `[Nontrivial]` witness for `Group.Nilprogression.IsStepNilprogression` at rank $2$. -/
 theorem isStepNilprogression_intRankTwoNilprogressionWitness :
     intRankTwoNilprogressionWitness.IsStepNilprogression 1 :=
   ⟨fun _ ↦ le_rfl, isNilpotentOfStep_one_of_commGroup _⟩
+
 /-- Positive `[Nontrivial]` witness for `Group.Nilprogression.IsUpperTriangular` at rank $2$. -/
 theorem isUpperTriangular_intRankTwoNilprogressionWitness :
     intRankTwoNilprogressionWitness.IsUpperTriangular 1 := by
@@ -921,12 +1039,15 @@ theorem isUpperTriangular_intRankTwoNilprogressionWitness :
 def freeGroupRankTwoNilprogressionWitness : Nilprogression (FreeGroup (Fin 2)) 2 where
   gen i := FreeGroup.of i
   scale _ := 1
+
 /-- The `i`-th generator of `Group.freeGroupRankTwoNilprogressionWitness` is `FreeGroup.of i`. -/
 @[simp, grind =] theorem freeGroupRankTwoNilprogressionWitness_gen (i : Fin 2) :
     freeGroupRankTwoNilprogressionWitness.gen i = FreeGroup.of i := rfl
+
 /-- The scale of `Group.freeGroupRankTwoNilprogressionWitness` equals `1`. -/
 @[simp, grind =] theorem freeGroupRankTwoNilprogressionWitness_scale_apply (i : Fin 2) :
     freeGroupRankTwoNilprogressionWitness.scale i = 1 := rfl
+
 private lemma freeGroup_of_zero_mul_of_one_ne :
     FreeGroup.of (0 : Fin 2) * FreeGroup.of 1 ≠ FreeGroup.of 1 * FreeGroup.of 0 := by
   intro heq
@@ -935,6 +1056,7 @@ private lemma freeGroup_of_zero_mul_of_one_ne :
   have hφ := Equiv.Perm.ext_iff.mp (congrArg φ heq) 0
   simp only [φ, map_mul, FreeGroup.lift_apply_of] at hφ
   revert hφ; decide
+
 /-- Negative `[Nontrivial]` witness: free generators of `FreeGroup (Fin 2)` fail
 `Group.Nilprogression.IsStepNilprogression` for every step $s \in \mathbb{N}$. -/
 theorem not_isStepNilprogression_freeGroupRankTwoNilprogressionWitness (s : ℕ) :
@@ -945,6 +1067,7 @@ theorem not_isStepNilprogression_freeGroupRankTwoNilprogressionWitness (s : ℕ)
   let eG := (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
   have hnilG : IsNilpotentOfStep (FreeGroup (Fin 2)) s := (isNilpotentOfStep_congr eG).mp h.2
   exact not_isVirtuallyNilpotent_freeGroup_fin_two hnilG.isNilpotent.isVirtuallyNilpotent
+
 /-- Negative `[Nontrivial]` witness: free generators of `FreeGroup (Fin 2)` fail
 `Group.Nilprogression.IsUpperTriangular`. -/
 theorem not_isUpperTriangular_freeGroupRankTwoNilprogressionWitness :
@@ -953,6 +1076,7 @@ theorem not_isUpperTriangular_freeGroupRankTwoNilprogressionWitness :
   have hnil : w = [] := by cases w with | nil => rfl | cons hd _ => exact Fin.elim0 hd.1
   rw [hnil] at hw
   exact freeGroup_of_zero_mul_of_one_ne (commutatorElement_eq_one_iff_mul_comm.mp hw.symm)
+
 /-- Negative `[Nontrivial]` witness: `Group.freeGroupRankTwoNilprogressionWitness` is not in
 $1$-normal form for any step $s \in \mathbb{N}$. -/
 theorem not_isInNormalForm_freeGroupRankTwoNilprogressionWitness (s : ℕ) :

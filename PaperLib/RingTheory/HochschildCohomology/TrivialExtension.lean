@@ -71,27 +71,38 @@ instance : FunLike (TrivialExtensionDual R Λ) Λ R where
 
 /-- Zero dual functional. -/
 instance : Zero (TrivialExtensionDual R Λ) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition of dual functionals. -/
 instance : Add (TrivialExtensionDual R Λ) := ⟨fun f g ↦ ⟨f.toLinearMap + g.toLinearMap⟩⟩
+
 /-- Default inhabitant of `TrivialExtensionDual R Λ` is `0`. -/
 instance : Inhabited (TrivialExtensionDual R Λ) := ⟨0⟩
+
 /-- Right-regular action `(a • f) x = f (x * a)` of `Λ` on `TrivialExtensionDual R Λ`. -/
 instance instSMul : SMul Λ (TrivialExtensionDual R Λ) :=
   ⟨fun a f ↦ ⟨f.toLinearMap ∘ₗ LinearMap.mulRight R a⟩⟩
+
 /-- Left-regular action `(op b • f) x = f (b * x)` of `Λᵐᵒᵖ` on `TrivialExtensionDual R Λ`. -/
 instance instSMulOp : SMul Λᵐᵒᵖ (TrivialExtensionDual R Λ) :=
   ⟨fun b f ↦ ⟨f.toLinearMap ∘ₗ LinearMap.mulLeft R b.unop⟩⟩
+
 /-- Base-ring scalar action `r • f` on `TrivialExtensionDual R Λ` via `algebraMap R Λ`. -/
 instance instSMulScalar : SMul R (TrivialExtensionDual R Λ) := ⟨fun r f ↦ algebraMap R Λ r • f⟩
 
 @[simp] theorem coe_mk (f : Λ →ₗ[R] R) : ⇑(mk f : TrivialExtensionDual R Λ) = f := rfl
+
 @[simp] theorem toLinearMap_mk (f : Λ →ₗ[R] R) :
     (mk f : TrivialExtensionDual R Λ).toLinearMap = f := rfl
+
 @[simp] theorem coe_toLinearMap (f : TrivialExtensionDual R Λ) : ⇑f.toLinearMap = f := rfl
+
 @[simp] theorem zero_apply (x : Λ) : (0 : TrivialExtensionDual R Λ) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : TrivialExtensionDual R Λ) (x : Λ) : (f + g) x = f x + g x := rfl
+
 @[simp] theorem smul_apply (a : Λ) (f : TrivialExtensionDual R Λ) (x : Λ) :
     (a • f) x = f (x * a) := rfl
+
 @[simp] theorem op_smul_apply (b : Λᵐᵒᵖ) (f : TrivialExtensionDual R Λ) (x : Λ) :
     (b • f) x = f (b.unop * x) := rfl
 
@@ -169,6 +180,7 @@ variable (R Λ) in
 
 @[simp] theorem linearEquivDual_apply (f : TrivialExtensionDual R Λ) :
     linearEquivDual R Λ f = f.toLinearMap := rfl
+
 @[simp] theorem linearEquivDual_symm_apply (f : Module.Dual R Λ) :
     (linearEquivDual R Λ).symm f = mk f := rfl
 
@@ -186,10 +198,12 @@ variable {R Λ : Type*} [CommRing R] [Semiring Λ] [Algebra R Λ]
 
 /-- Pointwise negation of dual functionals. -/
 instance : Neg (TrivialExtensionDual R Λ) := ⟨fun f ↦ ⟨-f.toLinearMap⟩⟩
+
 /-- Pointwise subtraction of dual functionals. -/
 instance : Sub (TrivialExtensionDual R Λ) := ⟨fun f g ↦ ⟨f.toLinearMap - g.toLinearMap⟩⟩
 
 @[simp] theorem neg_apply (f : TrivialExtensionDual R Λ) (x : Λ) : (-f) x = -f x := rfl
+
 @[simp] theorem sub_apply (f g : TrivialExtensionDual R Λ) (x : Λ) :
     (f - g) x = f x - g x := rfl
 
@@ -243,6 +257,7 @@ variable (R Λ) in
 
 /-- Definitional unfolding of `TrivialExtension.fstHom`. -/
 theorem fstHom_def : fstHom R Λ = TrivSqZeroExt.fstHom R Λ (TrivialExtensionDual R Λ) := rfl
+
 @[simp] theorem fstHom_apply (x : TrivialExtension R Λ) : fstHom R Λ x = x.fst := rfl
 
 variable (R Λ) in
@@ -253,6 +268,7 @@ variable (R Λ) in
 /-- Definitional unfolding of `TrivialExtension.inlAlgHom`. -/
 theorem inlAlgHom_def :
     inlAlgHom R Λ = TrivSqZeroExt.inlAlgHom R Λ (TrivialExtensionDual R Λ) := rfl
+
 @[simp] theorem inlAlgHom_apply (a : Λ) : inlAlgHom R Λ a = TrivSqZeroExt.inl a := rfl
 
 variable (R Λ) in

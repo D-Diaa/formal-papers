@@ -65,21 +65,27 @@ lemma circleArc_subset_iff_of_lt_one {a len b l : ℝ} (hl : 0 < l) (hlen : len 
 /-- Normalized circle turn distance in `[0, 1 / 2]` between `argProj z` and `argProj ζ`. -/
 noncomputable def turnDist (z ζ : ℂ) : ℝ :=
   min |argTurn z - argTurn ζ| (1 - |argTurn z - argTurn ζ|)
+
 lemma turnDist_def (z ζ : ℂ) :
     turnDist z ζ = min |argTurn z - argTurn ζ| (1 - |argTurn z - argTurn ζ|) := rfl
+
 @[simp, grind =] lemma turnDist_self (z : ℂ) : turnDist z z = 0 := by simp [turnDist_def]
+
 lemma turnDist_comm (z ζ : ℂ) : turnDist z ζ = turnDist ζ z := by
   rw [turnDist_def, turnDist_def, abs_sub_comm]
+
 lemma turnDist_nonneg (z ζ : ℂ) : 0 ≤ turnDist z ζ := by
   obtain ⟨_, _⟩ := argTurn_mem_Ico z; obtain ⟨_, _⟩ := argTurn_mem_Ico ζ
   exact le_min (abs_nonneg _)
     (by linarith [(abs_le.mpr ⟨by linarith, by linarith⟩ : |argTurn z - argTurn ζ| ≤ 1)])
+
 lemma turnDist_le_half (z ζ : ℂ) : turnDist z ζ ≤ 1 / 2 := by
   rcases le_total |argTurn z - argTurn ζ| (1 / 2) with h | h <;>
     [exact (min_le_left _ _).trans h; exact (min_le_right _ _).trans (by linarith)]
 
 private noncomputable def shiftedTurnShift (z ζ : ℂ) : ℤ :=
   if 1 / 2 < argTurn z - argTurn ζ then 1 else if 1 / 2 < argTurn ζ - argTurn z then -1 else 0
+
 private noncomputable def shiftedTurn (z ζ : ℂ) : ℝ := argTurn ζ + shiftedTurnShift z ζ
 
 private lemma abs_argTurn_sub_shiftedTurn (z ζ : ℂ) :
@@ -108,6 +114,7 @@ private lemma turnDist_le_abs_sub_add_int (z ζ : ℂ) (k : ℤ) :
 noncomputable def minSpanningArcLen (z ζ : ℂ) : ℝ :=
   min 1 (max (max (1 - ‖z‖) (1 - ‖ζ‖))
     (turnDist z ζ + (1 - ‖z‖) / 2 + (1 - ‖ζ‖) / 2))
+
 lemma minSpanningArcLen_def (z ζ : ℂ) : minSpanningArcLen z ζ =
     min 1 (max (max (1 - ‖z‖) (1 - ‖ζ‖))
       (turnDist z ζ + (1 - ‖z‖) / 2 + (1 - ‖ζ‖) / 2)) := rfl
@@ -118,6 +125,7 @@ noncomputable def minSpanningArcStart (z ζ : ℂ) : ℝ :=
   min (argTurn z - (1 - ‖z‖) / 2)
     (argTurn ζ + ((if 1 / 2 < argTurn z - argTurn ζ then (1 : ℤ)
       else if 1 / 2 < argTurn ζ - argTurn z then -1 else 0 : ℤ) : ℝ) - (1 - ‖ζ‖) / 2)
+
 lemma minSpanningArcStart_def (z ζ : ℂ) : minSpanningArcStart z ζ =
     min (argTurn z - (1 - ‖z‖) / 2)
       (argTurn ζ + ((if 1 / 2 < argTurn z - argTurn ζ then (1 : ℤ)
@@ -127,16 +135,20 @@ lemma minSpanningArcStart_def (z ζ : ℂ) : minSpanningArcStart z ζ =
 lemma minSpanningArcLen_comm (z ζ : ℂ) : minSpanningArcLen z ζ = minSpanningArcLen ζ z := by
   rw [minSpanningArcLen_def, minSpanningArcLen_def, max_comm (1 - ‖z‖), turnDist_comm z ζ]
   congr 2; ring
+
 @[simp, grind =] lemma minSpanningArcLen_self (z : ℂ) : minSpanningArcLen z z = 1 - ‖z‖ := by
   rw [minSpanningArcLen_def, turnDist_self, max_self, zero_add, add_halves, max_self,
     min_eq_right (by linarith [norm_nonneg z])]
+
 lemma max_one_sub_norm_le_minSpanningArcLen {z ζ : ℂ} :
     max (1 - ‖z‖) (1 - ‖ζ‖) ≤ minSpanningArcLen z ζ :=
   le_min (max_le (by linarith [norm_nonneg z]) (by linarith [norm_nonneg ζ])) (le_max_left _ _)
+
 lemma minSpanningArcLen_pos {z ζ : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
     0 < minSpanningArcLen z ζ :=
   lt_of_lt_of_le (sub_pos.mpr (mem_ball_zero_iff.mp hz))
     ((le_max_left _ _).trans max_one_sub_norm_le_minSpanningArcLen)
+
 lemma minSpanningArcLen_le_one (z ζ : ℂ) : minSpanningArcLen z ζ ≤ 1 := min_le_left _ _
 
 private lemma pointArc_subset_minSpanningArc_aux {a L : ℝ} {w : ℂ} (s : ℝ)
@@ -337,9 +349,11 @@ theorem log_minSpanningArcLen_div_min_le_hyperbolicDist {z ζ : ℂ}
 noncomputable def quadraticHyperbolicDist (z ζ : ℂ) : ℝ :=
   1 / 2 * Real.log ((1 + TauCeti.pseudoHyperbolicExpr z ζ ^ 2) /
     (1 - TauCeti.pseudoHyperbolicExpr z ζ ^ 2))
+
 lemma quadraticHyperbolicDist_def (z ζ : ℂ) :
     quadraticHyperbolicDist z ζ = 1 / 2 * Real.log ((1 + TauCeti.pseudoHyperbolicExpr z ζ ^ 2) /
       (1 - TauCeti.pseudoHyperbolicExpr z ζ ^ 2)) := rfl
+
 @[simp, grind =] lemma quadraticHyperbolicDist_self (z : ℂ) :
     quadraticHyperbolicDist z z = 0 := by simp [quadraticHyperbolicDist_def]
 
@@ -540,6 +554,7 @@ containing `circleArc a len` (equal to `0` when `len ≤ 0`). -/
 noncomputable def enclosingDyadicGen (α a len : ℝ) : ℕ := by
   classical exact Finset.sup (Finset.filter (fun m ↦ ∃ j < 2 ^ m,
     circleArc a len ⊆ dyadicArc α m j) (Finset.Iic ⌊len⁻¹⌋₊)) id
+
 lemma enclosingDyadicGen_def (α a len : ℝ) : enclosingDyadicGen α a len = by
     classical exact Finset.sup (Finset.filter (fun m ↦ ∃ j < 2 ^ m,
       circleArc a len ⊆ dyadicArc α m j) (Finset.Iic ⌊len⁻¹⌋₊)) id := rfl
@@ -548,12 +563,14 @@ lemma enclosingDyadicGen_def (α a len : ℝ) : enclosingDyadicGen α a len = by
 `circleArc a len`. -/
 noncomputable def enclosingDyadicIdx (α a len : ℝ) : ℕ :=
   ⌊(a - α - ⌊a - α⌋) * (2 : ℝ) ^ enclosingDyadicGen α a len⌋₊
+
 lemma enclosingDyadicIdx_def (α a len : ℝ) : enclosingDyadicIdx α a len =
     ⌊(a - α - ⌊a - α⌋) * (2 : ℝ) ^ enclosingDyadicGen α a len⌋₊ := rfl
 
 /-- Normalized length `2⁻¹ ^ enclosingDyadicGen α a len` of $P_{\mathcal{D}(\alpha)}(I)$. -/
 noncomputable def enclosingDyadicLen (α a len : ℝ) : ℝ :=
   (2 : ℝ)⁻¹ ^ enclosingDyadicGen α a len
+
 lemma enclosingDyadicLen_def (α a len : ℝ) :
     enclosingDyadicLen α a len = (2 : ℝ)⁻¹ ^ enclosingDyadicGen α a len := rfl
 
@@ -582,8 +599,10 @@ lemma floor_turn_idx_lt_and_mem (α a : ℝ) (m : ℕ) :
 lemma enclosingDyadicIdx_lt_two_pow (α a len : ℝ) :
     enclosingDyadicIdx α a len < 2 ^ enclosingDyadicGen α a len :=
   (floor_turn_idx_lt_and_mem α a (enclosingDyadicGen α a len)).1
+
 lemma enclosingDyadicLen_pos (α a len : ℝ) : 0 < enclosingDyadicLen α a len := by
   rw [enclosingDyadicLen_def]; positivity
+
 lemma enclosingDyadicLen_le_one (α a len : ℝ) : enclosingDyadicLen α a len ≤ 1 := by
   rw [enclosingDyadicLen_def]; exact pow_le_one₀ (by positivity) (by norm_num)
 

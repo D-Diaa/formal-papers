@@ -207,12 +207,15 @@ private lemma coeff_mul_dz_eq_zero_of_bounds {a b : K⸨X⸩} (c d : ℤ) {j : �
 
 private lemma dzLinearMap_iterate_zero (k : ℕ) : (dzLinearMap K)^[k] 0 = 0 := by
   simp only [← pow_apply_eq_iterate (dzLinearMap K), map_zero]
+
 private lemma dzLinearMap_iterate_add (k : ℕ) (f g : K⸨X⸩) :
     (dzLinearMap K)^[k] (f + g) = (dzLinearMap K)^[k] f + (dzLinearMap K)^[k] g := by
   simp only [← pow_apply_eq_iterate (dzLinearMap K), map_add]
+
 private lemma dzLinearMap_iterate_smul (k : ℕ) (c : K) (f : K⸨X⸩) :
     (dzLinearMap K)^[k] (c • f) = c • (dzLinearMap K)^[k] f := by
   simp only [← pow_apply_eq_iterate (dzLinearMap K), map_smul]
+
 private lemma dzLinearMap_iterate_sum {ι : Type*} (k : ℕ) (s : Finset ι) (f : ι → K⸨X⸩) :
     (dzLinearMap K)^[k] (∑ i ∈ s, f i) = ∑ i ∈ s, (dzLinearMap K)^[k] (f i) := by
   simp only [← pow_apply_eq_iterate (dzLinearMap K), map_sum]

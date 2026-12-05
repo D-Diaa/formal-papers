@@ -100,12 +100,16 @@ def ofForm (α : BundleDolbeaultForm L ⊤ p q) : KahlerBundleForm h hσ p q := 
 
 /-- Zero element of `KahlerBundleForm h hσ p q`. -/
 instance instZero : Zero (KahlerBundleForm h hσ p q) := ⟨⟨0⟩⟩
+
 /-- Addition on `KahlerBundleForm h hσ p q`. -/
 instance instAdd : Add (KahlerBundleForm h hσ p q) := ⟨fun u v ↦ ⟨u.toForm + v.toForm⟩⟩
+
 /-- Negation on `KahlerBundleForm h hσ p q`. -/
 instance instNeg : Neg (KahlerBundleForm h hσ p q) := ⟨fun u ↦ ⟨-u.toForm⟩⟩
+
 /-- Subtraction on `KahlerBundleForm h hσ p q`. -/
 instance instSub : Sub (KahlerBundleForm h hσ p q) := ⟨fun u v ↦ ⟨u.toForm - v.toForm⟩⟩
+
 /-- Scalar multiplication on `KahlerBundleForm h hσ p q`. -/
 instance instSMul {R : Type*} [SMul R (BundleDolbeaultForm L ⊤ p q)] :
     SMul R (KahlerBundleForm h hσ p q) := ⟨fun c u ↦ ⟨c • u.toForm⟩⟩
@@ -140,14 +144,18 @@ instance instModule : Module ℂ (KahlerBundleForm h hσ p q) where
 
 /-- `toForm` maps `0` to `0`. -/
 @[simp] theorem toForm_zero : (0 : KahlerBundleForm h hσ p q).toForm = 0 := rfl
+
 /-- `toForm` preserves addition. -/
 @[simp] theorem toForm_add (u v : KahlerBundleForm h hσ p q) :
     (u + v).toForm = u.toForm + v.toForm := rfl
+
 /-- `toForm` preserves negation. -/
 @[simp] theorem toForm_neg (u : KahlerBundleForm h hσ p q) : (-u).toForm = -u.toForm := rfl
+
 /-- `toForm` preserves subtraction. -/
 @[simp] theorem toForm_sub (u v : KahlerBundleForm h hσ p q) :
     (u - v).toForm = u.toForm - v.toForm := rfl
+
 /-- `toForm` preserves complex scalar multiplication. -/
 @[simp] theorem toForm_smul (c : ℂ) (u : KahlerBundleForm h hσ p q) :
     (c • u).toForm = c • u.toForm := rfl

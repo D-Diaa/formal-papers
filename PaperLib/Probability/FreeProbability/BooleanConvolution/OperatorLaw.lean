@@ -920,8 +920,11 @@ section ConcreteWitness
 private abbrev Mat3C := Matrix (Fin 3) (Fin 3) ℂ
 
 private def matSwap01 : Mat3C := Matrix.single 0 1 1 + Matrix.single 1 0 1
+
 private def matSwap02 : Mat3C := Matrix.single 0 2 1 + Matrix.single 2 0 1
+
 private def matProj01 : Mat3C := Matrix.single 0 0 1 + Matrix.single 1 1 1
+
 private def matProj02 : Mat3C := Matrix.single 0 0 1 + Matrix.single 2 2 1
 
 private def stateZeroZeroC : Mat3C →ₗ[ℂ] ℂ where

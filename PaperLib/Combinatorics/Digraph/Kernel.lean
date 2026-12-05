@@ -39,36 +39,49 @@ section StableSet
 variable {V W : Type*}
 /-- `X : Set V` is a stable set of `D` if no directed arc of `D` has both endpoints in `X`. -/
 def IsStableSet (D : Digraph V) (X : Set V) : Prop := ∀ ⦃u⦄, u ∈ X → ∀ ⦃v⦄, v ∈ X → ¬ D.Adj u v
+
 lemma isStableSet_def (D : Digraph V) (X : Set V) :
     D.IsStableSet X = ∀ ⦃u⦄, u ∈ X → ∀ ⦃v⦄, v ∈ X → ¬ D.Adj u v := rfl
+
 @[grind =] theorem isStableSet_iff {D : Digraph V} {X : Set V} :
     D.IsStableSet X ↔ ∀ ⦃u⦄, u ∈ X → ∀ ⦃v⦄, v ∈ X → ¬ D.Adj u v := .rfl
+
 theorem IsStableSet.not_adj {D : Digraph V} {X : Set V} (h : D.IsStableSet X) {u v : V}
     (hu : u ∈ X) (hv : v ∈ X) : ¬ D.Adj u v := h hu hv
+
 @[simp] theorem isStableSet_empty (D : Digraph V) : D.IsStableSet ∅ := fun _ hu ↦ hu.elim
+
 @[simp] theorem isStableSet_singleton_iff {D : Digraph V} {v : V} :
     D.IsStableSet {v} ↔ ¬ D.Adj v v := by simp [isStableSet_iff]
+
 @[simp] theorem isStableSet_bot (X : Set V) : (⊥ : Digraph V).IsStableSet X := fun _ _ _ _ h ↦ h
+
 theorem IsLoopless.isStableSet_singleton {D : Digraph V} (hD : D.IsLoopless) (v : V) :
     D.IsStableSet {v} := isStableSet_singleton_iff.mpr (hD v)
+
 theorem IsStableSet.subset {D : Digraph V} {X Y : Set V} (hY : D.IsStableSet Y) (hXY : X ⊆ Y) :
     D.IsStableSet X := fun _ hu _ hv ↦ hY (hXY hu) (hXY hv)
+
 theorem IsStableSet.anti {D₁ D₂ : Digraph V} {X : Set V} (hle : D₁ ≤ D₂) (h : D₂.IsStableSet X) :
     D₁.IsStableSet X := fun _ hu _ hv hadj ↦ h hu hv (hle hadj)
+
 @[simp] theorem isStableSet_reverse_iff {D : Digraph V} {X : Set V} :
     D.reverse.IsStableSet X ↔ D.IsStableSet X :=
   ⟨fun h _ hu _ hv huv ↦ h hv hu huv, fun h _ hu _ hv huv ↦ h hv hu huv⟩
+
 /-- In a loopless digraph `D`, `X` is stable iff independent in `D.toSimpleGraphInclusive`. -/
 theorem IsLoopless.isStableSet_iff_isIndepSet_toSimpleGraphInclusive {D : Digraph V}
     (hD : D.IsLoopless) {X : Set V} : D.IsStableSet X ↔ D.toSimpleGraphInclusive.IsIndepSet X := by
   rw [SimpleGraph.isIndepSet_iff, isStableSet_iff]
   exact ⟨fun h u hu v hv _ ⟨_, hor⟩ ↦ hor.elim (h hu hv) (h hv hu),
     fun h u hu v hv huv ↦ h hu hv (hD.ne_of_adj huv) ⟨hD.ne_of_adj huv, .inl huv⟩⟩
+
 /-- `Y : Set S` is stable in `D.induce S` iff `(↑) '' Y` is stable in `D`. -/
 theorem isStableSet_induce_iff {D : Digraph V} {S : Set V} {Y : Set S} :
     (D.induce S).IsStableSet Y ↔ D.IsStableSet ((↑) '' Y) :=
   ⟨by rintro h _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ hab; exact h ha hb (induce_adj.mpr hab),
    fun h a ha b hb hab ↦ h ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩ (induce_adj.mp hab)⟩
+
 /-- Digraph isomorphisms preserve and reflect stable sets under set image. -/
 theorem Iso.isStableSet_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {X : Set V} :
     E.IsStableSet (φ '' X) ↔ D.IsStableSet X :=
@@ -81,37 +94,53 @@ section ClosedOutNeighborhood
 variable {V W : Type*}
 /-- The closed out-neighborhood `{w | w = v ∨ D.Adj v w}` of a vertex `v` in `D`. -/
 def closedOutNeighborhood (D : Digraph V) (v : V) : Set V := insert v (D.outNeighborSet v)
+
 lemma closedOutNeighborhood_def (D : Digraph V) (v : V) :
     D.closedOutNeighborhood v = insert v (D.outNeighborSet v) := rfl
+
 @[simp, grind =] theorem mem_closedOutNeighborhood_iff {D : Digraph V} {v w : V} :
     w ∈ D.closedOutNeighborhood v ↔ w = v ∨ D.Adj v w := .rfl
+
 theorem self_mem_closedOutNeighborhood (D : Digraph V) (v : V) :
     v ∈ D.closedOutNeighborhood v := .inl rfl
+
 theorem mem_closedOutNeighborhood_of_adj {D : Digraph V} {v w : V} (h : D.Adj v w) :
     w ∈ D.closedOutNeighborhood v := .inr h
+
 @[simp] theorem closedOutNeighborhood_bot (v : V) :
     (⊥ : Digraph V).closedOutNeighborhood v = {v} := by ext w; simp
+
 @[simp] theorem closedOutNeighborhood_top (v : V) :
     (⊤ : Digraph V).closedOutNeighborhood v = Set.univ := by ext w; simp
+
 @[simp] theorem closedOutNeighborhood_reverse (D : Digraph V) (v : V) :
     D.reverse.closedOutNeighborhood v = D.closedInNeighborhood v := rfl
+
 @[gcongr, mono] theorem closedOutNeighborhood_mono {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (v : V) :
     D₁.closedOutNeighborhood v ⊆ D₂.closedOutNeighborhood v :=
   fun _ hw ↦ hw.elim .inl fun hadj ↦ .inr (h hadj)
+
 /-- The closed out-image `X ∪ D.outImage X` ($N^+_D[X]$) of a vertex subset `X` in `D`. -/
 def closedOutImage (D : Digraph V) (X : Set V) : Set V := X ∪ D.outImage X
+
 lemma closedOutImage_def (D : Digraph V) (X : Set V) : D.closedOutImage X = X ∪ D.outImage X := rfl
+
 @[simp, grind =] theorem mem_closedOutImage_iff {D : Digraph V} {X : Set V} {y : V} :
     y ∈ D.closedOutImage X ↔ y ∈ X ∨ ∃ x ∈ X, D.Adj x y := .rfl
+
 theorem subset_closedOutImage (D : Digraph V) (X : Set V) :
     X ⊆ D.closedOutImage X := Set.subset_union_left
+
 theorem outImage_subset_closedOutImage (D : Digraph V) (X : Set V) :
     D.outImage X ⊆ D.closedOutImage X := Set.subset_union_right
+
 @[simp] theorem closedOutImage_empty (D : Digraph V) :
     D.closedOutImage ∅ = ∅ := by simp [closedOutImage_def]
+
 @[simp] theorem closedOutImage_singleton (D : Digraph V) (v : V) :
     D.closedOutImage {v} = D.closedOutNeighborhood v := by
   ext w; simp [closedOutImage_def, closedOutNeighborhood_def]
+
 /-- `D.closedOutImage X` is the indexed union of `D.closedOutNeighborhood x` over `x ∈ X`. -/
 theorem closedOutImage_eq_biUnion (D : Digraph V) (X : Set V) :
     D.closedOutImage X = ⋃ x ∈ X, D.closedOutNeighborhood x := by
@@ -119,17 +148,21 @@ theorem closedOutImage_eq_biUnion (D : Digraph V) (X : Set V) :
     exists_prop]
   exact ⟨fun h ↦ h.elim (fun hy ↦ ⟨y, hy, .inl rfl⟩) (fun ⟨x, hx, hxy⟩ ↦ ⟨x, hx, .inr hxy⟩),
     fun ⟨x, hx, h⟩ ↦ h.elim (fun hy ↦ .inl (hy ▸ hx)) (fun hxy ↦ .inr ⟨x, hx, hxy⟩)⟩
+
 /-- `Digraph.closedOutImage` distributes over binary unions. -/
 theorem closedOutImage_union (D : Digraph V) (X Y : Set V) :
     D.closedOutImage (X ∪ Y) = D.closedOutImage X ∪ D.closedOutImage Y := by
   rw [closedOutImage_def, outImage_union, closedOutImage_def, closedOutImage_def,
     Set.union_union_union_comm]
+
 theorem closedOutImage_mono_left {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (X : Set V) :
     D₁.closedOutImage X ⊆ D₂.closedOutImage X :=
   fun _ hy ↦ hy.elim .inl fun ⟨x, hx, hxy⟩ ↦ .inr ⟨x, hx, h hxy⟩
+
 theorem closedOutImage_mono_right (D : Digraph V) {X Y : Set V} (h : X ⊆ Y) :
     D.closedOutImage X ⊆ D.closedOutImage Y :=
   fun _ hy ↦ hy.elim (fun hx ↦ .inl (h hx)) fun ⟨x, hx, hxy⟩ ↦ .inr ⟨x, h hx, hxy⟩
+
 /-- Digraph isomorphisms intertwine `Digraph.closedOutImage` with set image. -/
 theorem Iso.image_closedOutImage {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (X : Set V) :
     φ '' D.closedOutImage X = E.closedOutImage (φ '' X) := by
@@ -142,23 +175,29 @@ variable {V W : Type*}
 /-- `X` `k`-step covers `Y` in `D` if every `y ∈ Y` satisfies `∃ x ∈ X, D.edist x y ≤ k`. -/
 def StepCovers (D : Digraph V) (k : ℕ) (X Y : Set V) : Prop :=
   ∀ ⦃y⦄, y ∈ Y → ∃ x ∈ X, D.edist x y ≤ (k : ℕ∞)
+
 lemma stepCovers_def (D : Digraph V) (k : ℕ) (X Y : Set V) :
     D.StepCovers k X Y = ∀ ⦃y⦄, y ∈ Y → ∃ x ∈ X, D.edist x y ≤ (k : ℕ∞) := rfl
+
 @[grind =] theorem stepCovers_iff {D : Digraph V} {k : ℕ} {X Y : Set V} :
     D.StepCovers k X Y ↔ ∀ ⦃y⦄, y ∈ Y → ∃ x ∈ X, D.edist x y ≤ (k : ℕ∞) := .rfl
+
 /-- `D.StepCovers k X Y` via simple directed paths of length at most `k`. -/
 theorem stepCovers_iff_exists_isPath {D : Digraph V} {k : ℕ} {X Y : Set V} : D.StepCovers k X Y ↔
     ∀ ⦃y⦄, y ∈ Y → ∃ x ∈ X, ∃ p : TauCeti.ArrowWalk D.AdjHom x y, p.IsPath ∧ p.length ≤ k := by
   simp_rw [stepCovers_iff, edist_le_iff_exists_isPath]
+
 /-- `D.StepCovers k X Y` via directed walks of length at most `k`. -/
 theorem stepCovers_iff_exists_arrowWalk {D : Digraph V} {k : ℕ} {X Y : Set V} :
     D.StepCovers k X Y ↔
       ∀ ⦃y⦄, y ∈ Y → ∃ x ∈ X, ∃ p : TauCeti.ArrowWalk D.AdjHom x y, p.length ≤ k := by
   simp_rw [stepCovers_iff, edist_le_iff_exists_arrowWalk]
+
 @[simp] theorem stepCovers_zero_iff {D : Digraph V} {X Y : Set V} : D.StepCovers 0 X Y ↔ Y ⊆ X := by
   refine ⟨fun h y hy ↦ ?_, fun h y hy ↦ ⟨y, h hy, by simp⟩⟩; obtain ⟨x, hx, hle⟩ := h hy
   have h0 : D.edist x y = 0 := nonpos_iff_eq_zero.mp (by simpa using hle)
   exact (edist_eq_zero_iff.mp h0) ▸ hx
+
 /-- `X` `1`-step covers `Y` in `D` iff `Y ⊆ D.closedOutImage X`. -/
 theorem stepCovers_one_iff {D : Digraph V} {X Y : Set V} :
     D.StepCovers 1 X Y ↔ Y ⊆ D.closedOutImage X := by
@@ -172,6 +211,7 @@ theorem stepCovers_one_iff {D : Digraph V} {X Y : Set V} :
   · rcases h hy with hyX | ⟨x, hx, hxy⟩
     exacts [⟨y, hyX, TauCeti.ArrowWalk.nil y, Nat.zero_le 1⟩,
       ⟨x, hx, (TauCeti.ArrowWalk.nil x).cons ⟨hxy⟩, le_rfl⟩]
+
 /-- `X` `2`-step covers `Y` in `D` iff every `y ∈ Y` is in `X`, has an in-neighbor in `X`, or is
 reached from `X` in two directed arcs. -/
 theorem stepCovers_two_iff {D : Digraph V} {X Y : Set V} : D.StepCovers 2 X Y ↔
@@ -190,33 +230,43 @@ theorem stepCovers_two_iff {D : Digraph V} {X Y : Set V} : D.StepCovers 2 X Y �
     exacts [⟨y, hyX, TauCeti.ArrowWalk.nil y, Nat.zero_le 2⟩,
       ⟨x, hx, (TauCeti.ArrowWalk.nil x).cons ⟨hxy⟩, Nat.one_le_ofNat⟩,
       ⟨x, hx, ((TauCeti.ArrowWalk.nil x).cons ⟨hxu⟩).cons ⟨huy⟩, le_rfl⟩]
+
 @[simp] theorem stepCovers_empty_right (D : Digraph V) (k : ℕ) (X : Set V) :
     D.StepCovers k X ∅ := fun _ hy ↦ hy.elim
+
 theorem stepCovers_self (D : Digraph V) (k : ℕ) (X : Set V) :
     D.StepCovers k X X := fun x hx ↦ ⟨x, hx, by simp⟩
+
 @[simp] theorem stepCovers_empty_left_iff {D : Digraph V} {k : ℕ} {Y : Set V} :
     D.StepCovers k ∅ Y ↔ Y = ∅ :=
   ⟨fun h ↦ Set.eq_empty_iff_forall_notMem.mpr fun _ hy ↦ (h hy).choose_spec.1,
    fun h ↦ h ▸ stepCovers_empty_right D k ∅⟩
+
 theorem StepCovers.mono_deg {D : Digraph V} {k₁ k₂ : ℕ} {X Y : Set V} (hk : k₁ ≤ k₂)
     (h : D.StepCovers k₁ X Y) : D.StepCovers k₂ X Y :=
   fun _ hy ↦ let ⟨x, hx, hle⟩ := h hy; ⟨x, hx, hle.trans (Nat.cast_le.mpr hk)⟩
+
 theorem StepCovers.mono_left {D : Digraph V} {k : ℕ} {X₁ X₂ Y : Set V} (hX : X₁ ⊆ X₂)
     (h : D.StepCovers k X₁ Y) : D.StepCovers k X₂ Y :=
   fun _ hy ↦ let ⟨x, hx, hle⟩ := h hy; ⟨x, hX hx, hle⟩
+
 theorem StepCovers.mono_right {D : Digraph V} {k : ℕ} {X Y₁ Y₂ : Set V} (hY : Y₂ ⊆ Y₁)
     (h : D.StepCovers k X Y₁) : D.StepCovers k X Y₂ := fun _ hy ↦ h (hY hy)
+
 theorem StepCovers.mono_digraph {D₁ D₂ : Digraph V} {k : ℕ} {X Y : Set V} (hD : D₁ ≤ D₂)
     (h : D₁.StepCovers k X Y) : D₂.StepCovers k X Y :=
   fun y hy ↦ let ⟨x, hx, hle⟩ := h hy; ⟨x, hx, (edist_anti hD x y).trans hle⟩
+
 theorem StepCovers.union {D : Digraph V} {k : ℕ} {X Y₁ Y₂ : Set V}
     (h₁ : D.StepCovers k X Y₁) (h₂ : D.StepCovers k X Y₂) : D.StepCovers k X (Y₁ ∪ Y₂) :=
   fun _ hy ↦ hy.elim (fun h ↦ h₁ h) (fun h ↦ h₂ h)
+
 /-- Transitivity of step covering via the directed triangle inequality. -/
 theorem StepCovers.trans {D : Digraph V} {k₁ k₂ : ℕ} {X Y Z : Set V}
     (h₁ : D.StepCovers k₁ X Y) (h₂ : D.StepCovers k₂ Y Z) : D.StepCovers (k₁ + k₂) X Z :=
   fun z hz ↦ let ⟨y, hy, hyz⟩ := h₂ hz; let ⟨x, hx, hxy⟩ := h₁ hy
     ⟨x, hx, (D.edist_triangle x y z).trans (Nat.cast_add (R := ℕ∞) k₁ k₂ ▸ add_le_add hxy hyz)⟩
+
 /-- Lifting `StepCovers` from `D.induce S` to the ambient digraph `D`. -/
 theorem StepCovers.image_val_of_induce {D : Digraph V} {S : Set V} {k : ℕ} {X Y : Set S}
     (h : (D.induce S).StepCovers k X Y) : D.StepCovers k ((↑) '' X) ((↑) '' Y) := by
@@ -227,44 +277,55 @@ theorem StepCovers.image_val_of_induce {D : Digraph V} {S : Set V} {k : ℕ} {X 
 /-- `K` is a `k`-kernel of `D` if `K` is stable in `D` and `k`-step covers `Set.univ` in `D`. -/
 def IsStepKernel (D : Digraph V) (k : ℕ) (K : Set V) : Prop :=
   D.IsStableSet K ∧ D.StepCovers k K Set.univ
+
 lemma isStepKernel_def (D : Digraph V) (k : ℕ) (K : Set V) :
     D.IsStepKernel k K = (D.IsStableSet K ∧ D.StepCovers k K Set.univ) := rfl
+
 @[grind =] theorem isStepKernel_iff {D : Digraph V} {k : ℕ} {K : Set V} :
     D.IsStepKernel k K ↔ D.IsStableSet K ∧ D.StepCovers k K Set.univ := .rfl
+
 theorem IsStepKernel.isStableSet {D : Digraph V} {k : ℕ} {K : Set V}
     (h : D.IsStepKernel k K) : D.IsStableSet K := h.1
+
 theorem IsStepKernel.stepCovers {D : Digraph V} {k : ℕ} {K : Set V}
     (h : D.IsStepKernel k K) : D.StepCovers k K Set.univ := h.2
+
 theorem IsStepKernel.mono_deg {D : Digraph V} {k₁ k₂ : ℕ} {K : Set V} (hk : k₁ ≤ k₂)
     (h : D.IsStepKernel k₁ K) : D.IsStepKernel k₂ K := ⟨h.1, h.2.mono_deg hk⟩
+
 /-- Every source of `D` belongs to every `k`-kernel of `D`. -/
 theorem IsStepKernel.mem_of_isSource {D : Digraph V} {k : ℕ} {K : Set V}
     (hK : D.IsStepKernel k K) {v : V} (hv : D.IsSource v) : v ∈ K := by
   obtain ⟨x, hx, hle⟩ := hK.stepCovers (Set.mem_univ v)
   exact (hv.eq_of_reflTransGen
     (edist_ne_top_iff_reflTransGen.mp (ne_top_of_le_ne_top (ENat.natCast_ne_top k) hle))) ▸ hx
+
 /-- Lifting a `k`-kernel `Y` of `D.induce S` gives a stable set `k`-step covering `S` in `D`. -/
 theorem IsStepKernel.image_val_of_induce {D : Digraph V} {S : Set V} {k : ℕ} {Y : Set S}
     (h : (D.induce S).IsStepKernel k Y) :
     D.IsStableSet ((↑) '' Y) ∧ D.StepCovers k ((↑) '' Y) S :=
   ⟨isStableSet_induce_iff.mp h.isStableSet,
     by simpa only [Subtype.coe_image_univ] using h.stepCovers.image_val_of_induce⟩
+
 /-- `K` is a `0`-kernel of `D` iff `K = Set.univ` and `D = ⊥`. -/
 theorem isStepKernel_zero_iff {D : Digraph V} {K : Set V} :
     D.IsStepKernel 0 K ↔ K = Set.univ ∧ D = ⊥ := by
   rw [isStepKernel_iff, stepCovers_zero_iff, Set.univ_subset_iff]
   refine ⟨fun ⟨hst, hK⟩ ↦ ⟨hK, ?_⟩, fun ⟨hK, hD⟩ ↦ ⟨hD ▸ isStableSet_bot K, hK⟩⟩
   ext u v; simp only [bot_adj, iff_false]; exact hst (hK ▸ Set.mem_univ u) (hK ▸ Set.mem_univ v)
+
 /-- `K` is a `1`-kernel of `D` iff `K` is stable in `D` and `D.closedOutImage K = Set.univ`. -/
 theorem isStepKernel_one_iff {D : Digraph V} {K : Set V} :
     D.IsStepKernel 1 K ↔ D.IsStableSet K ∧ D.closedOutImage K = Set.univ := by
   rw [isStepKernel_iff, stepCovers_one_iff, Set.univ_subset_iff]
+
 /-- Any `1`-kernel `K` satisfies `x ∈ K ↔ ∀ u, D.Adj u x → u ∉ K`. -/
 theorem IsStepKernel.mem_iff_of_one {D : Digraph V} {K : Set V} (hK : D.IsStepKernel 1 K)
     {x : V} : x ∈ K ↔ ∀ u : V, D.Adj u x → u ∉ K := by
   refine ⟨fun hx u hux hu ↦ hK.isStableSet hu hx hux, fun hall ↦ ?_⟩
   rcases (isStepKernel_one_iff.mp hK).2 ▸ Set.mem_univ x with hx | ⟨u, hu, hux⟩
   exacts [hx, (hall u hux hu).elim]
+
 /-- Digraph isomorphisms preserve and reflect `k`-kernels under set image. -/
 theorem Iso.isStepKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {k : ℕ}
     {K : Set V} : E.IsStepKernel k (φ '' K) ↔ D.IsStepKernel k K := by
@@ -310,25 +371,31 @@ theorem IsAcyclic.existsUnique_isStepKernel_one [Finite V] {D : Digraph V} (hD :
 noncomputable def acyclicKernel [Finite V] (D : Digraph V) : Set V :=
   @dite (Set V) D.IsAcyclic (Classical.dec _)
     (fun hD ↦ hD.existsUnique_isStepKernel_one.choose) (fun _ ↦ ∅)
+
 lemma acyclicKernel_def [Finite V] (D : Digraph V) :
     D.acyclicKernel = @dite (Set V) D.IsAcyclic (Classical.dec _)
       (fun hD ↦ hD.existsUnique_isStepKernel_one.choose) (fun _ ↦ ∅) := rfl
+
 /-- For a finite acyclic digraph `D`, `D.acyclicKernel` is a `1`-kernel of `D`. -/
 theorem IsAcyclic.isStepKernel_one_acyclicKernel [Finite V] {D : Digraph V} (hD : D.IsAcyclic) :
     D.IsStepKernel 1 D.acyclicKernel := by
   rw [acyclicKernel_def, dite_eq_left hD]; exact hD.existsUnique_isStepKernel_one.choose_spec.1
+
 /-- Any `1`-kernel of a finite acyclic digraph `D` equals `D.acyclicKernel`. -/
 theorem IsAcyclic.eq_acyclicKernel_of_isStepKernel_one [Finite V] {D : Digraph V}
     (hD : D.IsAcyclic) {K : Set V} (hK : D.IsStepKernel 1 K) : K = D.acyclicKernel := by
   rw [acyclicKernel_def, dite_eq_left hD]; exact hD.existsUnique_isStepKernel_one.choose_spec.2 K hK
+
 /-- On a finite acyclic digraph `D`, `K` is a `1`-kernel iff `K = D.acyclicKernel`. -/
 theorem IsAcyclic.isStepKernel_one_iff_eq_acyclicKernel [Finite V] {D : Digraph V}
     (hD : D.IsAcyclic) {K : Set V} : D.IsStepKernel 1 K ↔ K = D.acyclicKernel :=
   ⟨hD.eq_acyclicKernel_of_isStepKernel_one, fun h ↦ h ▸ hD.isStepKernel_one_acyclicKernel⟩
+
 /-- Recursive membership characterization of `D.acyclicKernel` on a finite acyclic digraph. -/
 theorem IsAcyclic.mem_acyclicKernel_iff [Finite V] {D : Digraph V} (hD : D.IsAcyclic) {x : V} :
     x ∈ D.acyclicKernel ↔ ∀ u : V, D.Adj u x → u ∉ D.acyclicKernel :=
   hD.isStepKernel_one_acyclicKernel.mem_iff_of_one
+
 /-- Every source of a finite acyclic digraph `D` belongs to `D.acyclicKernel`. -/
 theorem IsAcyclic.mem_acyclicKernel_of_isSource [Finite V] {D : Digraph V} (hD : D.IsAcyclic)
     {v : V} (hv : D.IsSource v) : v ∈ D.acyclicKernel :=
@@ -394,6 +461,7 @@ theorem isRootedTree_iff_isOrientedTree_and_exists_forall_reflTransGen [Finite V
       Finset.sum_lt_sum hdeg_pos ⟨v, Finset.mem_erase.mpr ⟨hvr, Finset.mem_univ v⟩, by omega⟩
     simp only [Finset.sum_const, smul_eq_mul, mul_one] at hlt; omega
   exact ⟨hOT, (isRootedForest_iff_inDegree_le_one.mpr ⟨hOT.isOrientedForest, hin_le⟩).2⟩
+
 /-- **Shortest-path spanning arborescence theorem**: if `r` reaches all of `V` in `D`, then `D`
 contains a spanning rooted tree `T ≤ D` with source `r`. -/
 theorem exists_isRootedTree_le_of_forall_reflTransGen {D : Digraph V} {r : V}
@@ -425,6 +493,7 @@ theorem exists_isRootedTree_le_of_forall_reflTransGen {D : Digraph V} {r : V}
   exact ⟨T, fun _ _ ⟨hv, h⟩ ↦ h ▸ (hex_par _ hv).choose_spec.1,
     ⟨⟨hT_OF.isOriented, ⟨⟨hT_qsc.preconnected⟩, hT_OF.isAcyclic_toSimpleGraphInclusive⟩⟩,
       hT_OF.inNeighborSet_subsingleton⟩, fun _ ⟨hrr, _⟩ ↦ hrr rfl⟩
+
 /-- `D` on a finite nonempty type `V` is quasi-strongly connected iff it contains a spanning
 `IsRootedTree`. -/
 theorem isQuasiStronglyConnected_iff_exists_isRootedTree_le [Finite V] [Nonempty V]
@@ -432,6 +501,7 @@ theorem isQuasiStronglyConnected_iff_exists_isRootedTree_le [Finite V] [Nonempty
   ⟨fun ⟨_, hr⟩ ↦ let ⟨T, hTD, hT, _⟩ := exists_isRootedTree_le_of_forall_reflTransGen hr
     ⟨T, hTD, hT⟩, fun ⟨_, hTD, hT⟩ ↦ let ⟨r, ⟨_, hreach⟩, _⟩ := hT.existsUnique_root
     ⟨r, fun v ↦ ReflTransGen.mono hTD r v (hreach v)⟩⟩
+
 /-- Every strongly connected digraph on a finite nonempty type contains a spanning rooted tree. -/
 theorem IsStronglyConnected.exists_isRootedTree_le [Finite V] [Nonempty V] {D : Digraph V}
     (hD : D.IsStronglyConnected) : ∃ T : Digraph V, T ≤ D ∧ T.IsRootedTree :=
@@ -442,16 +512,19 @@ end SpanningArborescences
 section QuasiKernelConjectures
 private noncomputable def equivFinNatCard (V : Type*) [Finite V] : V ≃ Fin (Nat.card V) :=
   let _ : Fintype V := Fintype.ofFinite V; Fintype.equivFinOfCardEq Nat.card_eq_fintype_card.symm
+
 private lemma forall_not_isSource_mapEquiv {V W : Type*} {D : Digraph V} (e : V ≃ W)
     (h : ∀ v : V, ¬ D.IsSource v) : ∀ w : W, ¬ (D.mapEquiv e).IsSource w := fun w hw ↦ by
   let φ := D.isoMapEquiv e; have hw' : (D.mapEquiv e).IsSource (φ (e.symm w)) := by
     change (D.mapEquiv e).IsSource (e (e.symm w)); rwa [e.apply_symm_apply]
   exact h (e.symm w) (φ.isSource_iff.mp hw')
+
 private lemma isStepKernel_symm_image_of_mapEquiv {V W : Type*} {D : Digraph V} (e : V ≃ W)
     {k : ℕ} {K' : Set W} (h : (D.mapEquiv e).IsStepKernel k K') :
     D.IsStepKernel k (e.symm '' K') := by
   have hcoe : ((D.isoMapEquiv e).symm : W → V) = e.symm := rfl
   rw [← hcoe]; exact (Iso.isStepKernel_image_iff (D.isoMapEquiv e).symm).mpr h
+
 private lemma closedOutImage_symm_image_mapEquiv {V W : Type*} {D : Digraph V} (e : V ≃ W)
     (K' : Set W) :
     D.closedOutImage (e.symm '' K') = e.symm '' ((D.mapEquiv e).closedOutImage K') := by
@@ -463,12 +536,15 @@ digraph `D` on `Fin n` with no source admits a `2`-kernel `K` of cardinality at 
 def SmallQuasiKernelConjecture : Prop :=
   ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → (∀ v, ¬ D.IsSource v) →
     ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / 2
+
 lemma smallQuasiKernelConjecture_def : SmallQuasiKernelConjecture =
     ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → (∀ v, ¬ D.IsSource v) →
       ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / 2 := rfl
+
 @[grind =] theorem smallQuasiKernelConjecture_iff : SmallQuasiKernelConjecture ↔
     ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → (∀ v, ¬ D.IsSource v) →
       ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / 2 := .rfl
+
 /-- Universe-polymorphic `[Finite V]` equivalence for `SmallQuasiKernelConjecture`. -/
 theorem smallQuasiKernelConjecture_iff_finite.{u} : SmallQuasiKernelConjecture ↔
     ∀ (V : Type u) [Finite V] (D : Digraph V), D.IsLoopless → (∀ v, ¬ D.IsSource v) →
@@ -482,6 +558,7 @@ theorem smallQuasiKernelConjecture_iff_finite.{u} : SmallQuasiKernelConjecture �
       ((D.isoMapEquiv e).isLoopless_iff.mp hl) (forall_not_isSource_mapEquiv e hn)
     exact ⟨e.symm '' K', isStepKernel_symm_image_of_mapEquiv e hK',
       by simpa [Set.ncard_image_of_injective _ e.symm.injective] using hc⟩
+
 /-- Universe-polymorphic `[Fintype V]` equivalence for `SmallQuasiKernelConjecture`. -/
 theorem smallQuasiKernelConjecture_iff_fintype.{u} : SmallQuasiKernelConjecture ↔
     ∀ (V : Type u) [Fintype V] (D : Digraph V), D.IsLoopless → (∀ v, ¬ D.IsSource v) →
@@ -493,6 +570,7 @@ theorem smallQuasiKernelConjecture_iff_fintype.{u} : SmallQuasiKernelConjecture 
 
 private def symmArcPairs {V : Type*} (D : Digraph V) : Set (V × V) :=
   {p : V × V | D.Adj p.1 p.2 ∧ D.Adj p.2 p.1}
+
 private lemma deleteArc_reduction_step {V : Type} [Finite V] {D : Digraph V}
     (hloop : D.IsLoopless) (hnsrc : ∀ x, ¬ D.IsSource x) {u v w : V}
     (huv : D.Adj u v) (hvu : D.Adj v u) (hwu : w ≠ u) (hwv : D.Adj w v)
@@ -513,10 +591,12 @@ private lemma deleteArc_reduction_step {V : Type} [Finite V] {D : Digraph V}
   by_cases hpair : x = u ∧ y = v
   · rcases hpair with ⟨rfl, rfl⟩; exact hK'.isStableSet hy hx ⟨hvu, fun ⟨heq, _⟩ ↦ hne heq.symm⟩
   · exact hK'.isStableSet hx hy ⟨hxy, hpair⟩
+
 private def c4Gadget {V : Type*} (D : Digraph V) (u v : V) :
     Digraph ({x : V // x ≠ u ∧ x ≠ v} ⊕ Fin 4) where
   Adj | .inl x, .inl y => D.Adj x.1 y.1 | .inl _, .inr _ => False | .inr i, .inr j => j = i + 1
       | .inr i, .inl y => if i = 0 ∨ i = 2 then D.Adj u y.1 else D.Adj v y.1
+
 private def c4GadgetSwapIso {V : Type*} (D : Digraph V) (u v : V) :
     (c4Gadget D u v).Iso (c4Gadget D v u) where
   toFun | .inl x => .inl ⟨x.1, x.2.2, x.2.1⟩ | .inr i => .inr (i - 1)
@@ -533,6 +613,7 @@ private def c4GadgetSwapIso {V : Type*} (D : Digraph V) (u v : V) :
         | rw [ite_eq_right (by decide), ite_eq_left (by decide)]
         | rw [ite_eq_left (by decide), ite_eq_right (by decide)]
     · change j - 1 = (i - 1) + 1 ↔ j = i + 1; fin_cases i <;> fin_cases j <;> decide
+
 private lemma c4_subset_classification {C : Set (Fin 4)}
     (hst : ∀ i ∈ C, ∀ j ∈ C, j ≠ i + 1) (hcov : ∀ j : Fin 4, j ∈ C ∨ j - 1 ∈ C ∨ j - 2 ∈ C) :
     C = {0, 2} ∨ C = {1, 3} := by
@@ -551,6 +632,7 @@ private lemma c4_subset_classification {C : Set (Fin 4)}
         rcases hcov 1 with h | h | h; exacts [(h1 h).elim, (h0 h).elim, h]
       have h2 : (2 : Fin 4) ∉ C := fun h ↦ hst 2 h 3 h3 rfl
       rcases hcov 2 with h | h | h; exacts [(h2 h).elim, (h1 h).elim, (h0 h).elim]
+
 private lemma c4Gadget_extract_of_zero_two {V : Type} [Finite V] {D : Digraph V}
     (hloop : D.IsLoopless) {u v : V} (huv : D.Adj u v) (hex_u : ∀ w : V, w ≠ v → ¬ D.Adj w u)
     {K' : Set ({x : V // x ≠ u ∧ x ≠ v} ⊕ Fin 4)} (hK' : (c4Gadget D u v).IsStepKernel 2 K')
@@ -698,14 +780,17 @@ in `D.closedOutImage K`. -/
 def WeightedLargeQuasiKernelConjecture : Prop :=
   ∀ (n : ℕ) (D : Digraph (Fin n)) (f : Fin n → ℕ), D.IsLoopless → ∃ K : Set (Fin n),
     D.IsStepKernel 2 K ∧ ((∑ᶠ v, f v : ℕ) : ℝ) / 2 ≤ ((∑ᶠ v ∈ D.closedOutImage K, f v : ℕ) : ℝ)
+
 lemma weightedLargeQuasiKernelConjecture_def : WeightedLargeQuasiKernelConjecture =
     ∀ (n : ℕ) (D : Digraph (Fin n)) (f : Fin n → ℕ), D.IsLoopless → ∃ K : Set (Fin n),
       D.IsStepKernel 2 K ∧
         ((∑ᶠ v, f v : ℕ) : ℝ) / 2 ≤ ((∑ᶠ v ∈ D.closedOutImage K, f v : ℕ) : ℝ) := rfl
+
 @[grind =] theorem weightedLargeQuasiKernelConjecture_iff : WeightedLargeQuasiKernelConjecture ↔
     ∀ (n : ℕ) (D : Digraph (Fin n)) (f : Fin n → ℕ), D.IsLoopless → ∃ K : Set (Fin n),
       D.IsStepKernel 2 K ∧
         ((∑ᶠ v, f v : ℕ) : ℝ) / 2 ≤ ((∑ᶠ v ∈ D.closedOutImage K, f v : ℕ) : ℝ) := .rfl
+
 private lemma transport_weighted_quasi_kernel {A B : Type*} {D : Digraph A} {f : A → ℕ}
     (e : A ≃ B) {K' : Set B} (hK' : (D.mapEquiv e).IsStepKernel 2 K')
     (hw : ((∑ᶠ w, f (e.symm w) : ℕ) : ℝ) / 2 ≤
@@ -717,6 +802,7 @@ private lemma transport_weighted_quasi_kernel {A B : Type*} {D : Digraph A} {f :
       ∑ᶠ v ∈ D.closedOutImage (e.symm '' K'), f v := by
     rw [closedOutImage_symm_image_mapEquiv e K', finsum_mem_image e.symm.injective.injOn]
   rw [htot, hsub] at hw; exact ⟨isStepKernel_symm_image_of_mapEquiv e hK', hw⟩
+
 /-- Universe-polymorphic `[Finite V]` equivalence for `WeightedLargeQuasiKernelConjecture`. -/
 theorem weightedLargeQuasiKernelConjecture_iff_finite.{u} : WeightedLargeQuasiKernelConjecture ↔
     ∀ (V : Type u) [Finite V] (D : Digraph V) (f : V → ℕ), D.IsLoopless → ∃ K : Set V,
@@ -734,16 +820,20 @@ theorem weightedLargeQuasiKernelConjecture_iff_finite.{u} : WeightedLargeQuasiKe
 `2`-kernel `K` satisfying `n / 2 ≤ (D.closedOutImage K).ncard`. -/
 def LargeClosedQuasiKernelConjecture : Prop := ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless →
   ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (n : ℝ) / 2 ≤ ((D.closedOutImage K).ncard : ℝ)
+
 lemma largeClosedQuasiKernelConjecture_def : LargeClosedQuasiKernelConjecture =
     ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless →
       ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (n : ℝ) / 2 ≤ ((D.closedOutImage K).ncard : ℝ) := rfl
+
 @[grind =] theorem largeClosedQuasiKernelConjecture_iff : LargeClosedQuasiKernelConjecture ↔
     ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless →
       ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (n : ℝ) / 2 ≤ ((D.closedOutImage K).ncard : ℝ) := .rfl
+
 private lemma ncard_closedOutImage_symm_image_mapEquiv {A B : Type*} {D : Digraph A}
     (e : A ≃ B) (K' : Set B) :
     (D.closedOutImage (e.symm '' K')).ncard = ((D.mapEquiv e).closedOutImage K').ncard := by
   rw [closedOutImage_symm_image_mapEquiv e K', Set.ncard_image_of_injective _ e.symm.injective]
+
 /-- Universe-polymorphic `[Finite V]` equivalence for `LargeClosedQuasiKernelConjecture`. -/
 theorem largeClosedQuasiKernelConjecture_iff_finite.{u} : LargeClosedQuasiKernelConjecture ↔
     ∀ (V : Type u) [Finite V] (D : Digraph V), D.IsLoopless → ∃ K : Set V,
@@ -869,6 +959,7 @@ theorem WeightedLargeQuasiKernelConjecture.largeClosedQuasiKernelConjecture
   have hsub : (∑ᶠ _ ∈ D.closedOutImage K, (1 : ℕ)) = (D.closedOutImage K).ncard := by
     rw [finsum_mem_eq_finite_toFinset_sum _ hfin, Set.ncard_eq_toFinset_card _ hfin]; simp
   rw [htot, hsub] at hw; exact ⟨K, hK, hw⟩
+
 /-- `SmallQuasiKernelConjecture` implies `LargeClosedQuasiKernelConjecture` under standard Lean
   axioms. -/
 theorem SmallQuasiKernelConjecture.largeClosedQuasiKernelConjecture
@@ -880,12 +971,15 @@ every loopless strongly connected digraph `D` on `Fin n` by `n / (k + 1) + C`. -
 def SpiroStrongKernelConjectureAt (k : ℕ) : Prop :=
   ∃ C : ℝ, ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → D.IsStronglyConnected →
     ∃ K : Set (Fin n), D.IsStepKernel k K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / ((k : ℝ) + 1) + C
+
 lemma spiroStrongKernelConjectureAt_def (k : ℕ) : SpiroStrongKernelConjectureAt k =
     ∃ C : ℝ, ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → D.IsStronglyConnected →
       ∃ K : Set (Fin n), D.IsStepKernel k K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / ((k : ℝ) + 1) + C := rfl
+
 @[grind =] theorem spiroStrongKernelConjectureAt_iff {k : ℕ} : SpiroStrongKernelConjectureAt k ↔
     ∃ C : ℝ, ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → D.IsStronglyConnected →
       ∃ K : Set (Fin n), D.IsStepKernel k K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / ((k : ℝ) + 1) + C := .rfl
+
 /-- Universe-polymorphic `[Finite V]` equivalence for `SpiroStrongKernelConjectureAt`. -/
 theorem spiroStrongKernelConjectureAt_iff_finite.{u} {k : ℕ} : SpiroStrongKernelConjectureAt k ↔
     ∃ C : ℝ, ∀ (V : Type u) [Finite V] (D : Digraph V), D.IsLoopless → D.IsStronglyConnected →
@@ -899,11 +993,14 @@ theorem spiroStrongKernelConjectureAt_iff_finite.{u} {k : ℕ} : SpiroStrongKern
       ((D.isoMapEquiv e).isLoopless_iff.mp hl) (isStronglyConnected_mapEquiv_iff.mpr hsc)
     exact ⟨e.symm '' K', isStepKernel_symm_image_of_mapEquiv e hK',
       by simpa [Set.ncard_image_of_injective _ e.symm.injective] using hnc⟩
+
 /-- **Spiro's Strong `k`-Kernel Conjecture** (2022): `SpiroStrongKernelConjectureAt k` holds for
 every `3 ≤ k`. -/
 def SpiroStrongKernelConjecture : Prop := ∀ k : ℕ, 3 ≤ k → SpiroStrongKernelConjectureAt k
+
 lemma spiroStrongKernelConjecture_def :
     SpiroStrongKernelConjecture = ∀ k : ℕ, 3 ≤ k → SpiroStrongKernelConjectureAt k := rfl
+
 @[grind =] theorem spiroStrongKernelConjecture_iff :
     SpiroStrongKernelConjecture ↔ ∀ k : ℕ, 3 ≤ k → SpiroStrongKernelConjectureAt k := .rfl
 end QuasiKernelConjectures
@@ -914,6 +1011,7 @@ section Witnesses
 /-- The directed `3`-cycle `cycleFinThree` is loopless. -/
 theorem isLoopless_cycleFinThree : cycleFinThree.IsLoopless := by
   intro v hv; fin_cases v <;> simp at hv
+
 /-- **Sharpness of `IsAcyclic`**: `cycleFinThree` admits no `1`-kernel. -/
 theorem not_exists_isStepKernel_one_cycleFinThree :
     ¬ ∃ K : Set (Fin 3), cycleFinThree.IsStepKernel 1 K := by
@@ -929,29 +1027,34 @@ theorem not_exists_isStepKernel_one_cycleFinThree :
       (hK.mem_iff_of_one (x := 1)).mpr fun u hu1 ↦ by fin_cases u <;> simp_all
     have h2 : (2 : Fin 3) ∉ K := fun h2 ↦ hK.isStableSet h1 h2 h12
     exact h0 ((hK.mem_iff_of_one (x := 0)).mpr fun u hu0 ↦ by fin_cases u <;> simp_all)
+
 /-- `SpiroStrongKernelConjectureAt 0` is false (refuted by `cycleFinThree`). -/
 theorem not_spiroStrongKernelConjectureAt_zero : ¬ SpiroStrongKernelConjectureAt 0 := by
   rintro ⟨C, hC⟩; obtain ⟨K, hK, -⟩ :=
     hC 3 cycleFinThree isLoopless_cycleFinThree isStronglyConnected_cycleFinThree
   have h01 : cycleFinThree.Adj 0 1 := by simp
   rw [(isStepKernel_zero_iff.mp hK).2] at h01; exact h01
+
 /-- `SpiroStrongKernelConjectureAt 1` is false (refuted by `cycleFinThree`). -/
 theorem not_spiroStrongKernelConjectureAt_one : ¬ SpiroStrongKernelConjectureAt 1 := by
   rintro ⟨C, hC⟩; obtain ⟨K, hK, -⟩ :=
     hC 3 cycleFinThree isLoopless_cycleFinThree isStronglyConnected_cycleFinThree
   exact not_exists_isStepKernel_one_cycleFinThree ⟨K, hK⟩
+
 /-- On `cycleFinThree`, the singleton `{0}` is a `2`-kernel. -/
 theorem isStepKernel_two_cycleFinThree_singleton_zero :
     cycleFinThree.IsStepKernel 2 ({0} : Set (Fin 3)) := by
   refine ⟨isLoopless_cycleFinThree.isStableSet_singleton 0, stepCovers_two_iff.mpr fun y _ ↦ ?_⟩
   fin_cases y; exacts [.inl rfl, .inr (.inl ⟨0, rfl, by simp⟩),
     .inr (.inr ⟨0, rfl, 1, by simp, by simp⟩)]
+
 /-- On `cycleFinThree`, `{0}.ncard = 1` and `(cycleFinThree.closedOutImage {0}).ncard = 2`. -/
 theorem ncard_closedOutImage_cycleFinThree_singleton_zero :
     ({0} : Set (Fin 3)).ncard = 1 ∧ (cycleFinThree.closedOutImage {0}).ncard = 2 := by
   refine ⟨Set.ncard_singleton 0, ?_⟩
   have heq : cycleFinThree.closedOutImage {0} = {0, 1} := by ext v; fin_cases v <;> simp
   rw [heq]; exact Set.ncard_pair (by decide)
+
 /-- **Sharpness of the sourceless hypothesis in `SmallQuasiKernelConjecture`**: on `Fin 1`, `0` is
 a source of `⊥`, and every `2`-kernel `K` of `⊥` satisfies `(1 : ℝ) / 2 < (K.ncard : ℝ)`. -/
 theorem half_lt_ncard_of_isStepKernel_two_bot_fin_one :

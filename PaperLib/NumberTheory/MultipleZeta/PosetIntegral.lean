@@ -546,14 +546,19 @@ def optionMinOrder {X : Type*} [PartialOrder X] (u : X) : PartialOrder (Option X
 
 lemma optionMinOrder_le_none_none {X : Type*} [PartialOrder X] (u : X) :
     @LE.le (Option X) (optionMinOrder u).toLE none none := trivial
+
 @[simp] lemma optionMinOrder_le_none_some {X : Type*} [PartialOrder X] (u x : X) :
     @LE.le (Option X) (optionMinOrder u).toLE none (some x) ↔ u ≤ x := Iff.rfl
+
 @[simp] lemma optionMinOrder_not_le_some_none {X : Type*} [PartialOrder X] (u x : X) :
     ¬ @LE.le (Option X) (optionMinOrder u).toLE (some x) none := id
+
 @[simp] lemma optionMinOrder_le_some_some {X : Type*} [PartialOrder X] (u x y : X) :
     @LE.le (Option X) (optionMinOrder u).toLE (some x) (some y) ↔ x ≤ y := Iff.rfl
+
 @[simp] lemma optionMinOrder_lt_none_some {X : Type*} [PartialOrder X] (u x : X) :
     @LT.lt (Option X) (optionMinOrder u).toLT none (some x) ↔ u ≤ x := Iff.rfl
+
 @[simp] lemma optionMinOrder_lt_some_some {X : Type*} [PartialOrder X] (u x y : X) :
     @LT.lt (Option X) (optionMinOrder u).toLT (some x) (some y) ↔ x < y := Iff.rfl
 
@@ -620,14 +625,19 @@ def optionMaxOrder {X : Type*} [PartialOrder X] (u : X) : PartialOrder (Option X
 
 lemma optionMaxOrder_le_none_none {X : Type*} [PartialOrder X] (u : X) :
     @LE.le (Option X) (optionMaxOrder u).toLE none none := trivial
+
 @[simp] lemma optionMaxOrder_not_le_none_some {X : Type*} [PartialOrder X] (u x : X) :
     ¬ @LE.le (Option X) (optionMaxOrder u).toLE none (some x) := id
+
 @[simp] lemma optionMaxOrder_le_some_none {X : Type*} [PartialOrder X] (u x : X) :
     @LE.le (Option X) (optionMaxOrder u).toLE (some x) none ↔ x ≤ u := Iff.rfl
+
 @[simp] lemma optionMaxOrder_le_some_some {X : Type*} [PartialOrder X] (u x y : X) :
     @LE.le (Option X) (optionMaxOrder u).toLE (some x) (some y) ↔ x ≤ y := Iff.rfl
+
 @[simp] lemma optionMaxOrder_lt_some_none {X : Type*} [PartialOrder X] (u x : X) :
     @LT.lt (Option X) (optionMaxOrder u).toLT (some x) none ↔ x ≤ u := Iff.rfl
+
 @[simp] lemma optionMaxOrder_lt_some_some {X : Type*} [PartialOrder X] (u x y : X) :
     @LT.lt (Option X) (optionMaxOrder u).toLT (some x) (some y) ↔ x < y := Iff.rfl
 

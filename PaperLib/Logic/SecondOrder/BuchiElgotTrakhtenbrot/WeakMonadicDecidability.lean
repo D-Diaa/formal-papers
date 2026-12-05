@@ -67,16 +67,22 @@ namespace WS1SFormula
 
 /-- Negation `¬φ`. -/
 def not {n m : ℕ} (φ : WS1SFormula n m) : WS1SFormula n m := .imp φ .bot
+
 /-- Truth `⊤`. -/
 def top {n m : ℕ} : WS1SFormula n m := not .bot
+
 /-- Disjunction `φ ∨ ψ`. -/
 def or {n m : ℕ} (φ ψ : WS1SFormula n m) : WS1SFormula n m := .imp (not φ) ψ
+
 /-- Conjunction `φ ∧ ψ`. -/
 def and {n m : ℕ} (φ ψ : WS1SFormula n m) : WS1SFormula n m := not (.imp φ (not ψ))
+
 /-- Bi-implication `φ ↔ ψ`. -/
 def iff {n m : ℕ} (φ ψ : WS1SFormula n m) : WS1SFormula n m := and (.imp φ ψ) (.imp ψ φ)
+
 /-- Universal first-order quantifier `∀ x : ℕ, φ`. -/
 def allFO {n m : ℕ} (φ : WS1SFormula (n + 1) m) : WS1SFormula n m := not (.exFO (not φ))
+
 /-- Universal weak second-order quantifier `∀ X : Finset ℕ, φ`. -/
 def allSO {n m : ℕ} (φ : WS1SFormula n (m + 1)) : WS1SFormula n m := not (.exSO (not φ))
 
@@ -96,27 +102,42 @@ def Sat : ∀ {n m : ℕ}, (Fin n → ℕ) → (Fin m → Finset ℕ) → WS1SFo
 section SimpLemmas
 variable {n m : ℕ} (ρv : Fin n → ℕ) (ρs : Fin m → Finset ℕ)
 @[simp] theorem sat_lt (i j) : Sat ρv ρs (.lt i j) ↔ ρv i < ρv j := Iff.rfl
+
 @[simp] theorem sat_eq (i j) : Sat ρv ρs (.eq i j) ↔ ρv i = ρv j := Iff.rfl
+
 @[simp] theorem sat_succ (i j) : Sat ρv ρs (.succ i j) ↔ ρv j = ρv i + 1 := Iff.rfl
+
 @[simp] theorem sat_zero (i) : Sat ρv ρs (.zero i) ↔ ρv i = 0 := Iff.rfl
+
 @[simp] theorem sat_mem (i X) : Sat ρv ρs (.mem i X) ↔ ρv i ∈ ρs X := Iff.rfl
+
 @[simp] theorem sat_bot : Sat ρv ρs .bot ↔ False := Iff.rfl
+
 @[simp] theorem sat_imp (φ ψ : WS1SFormula n m) :
     Sat ρv ρs (.imp φ ψ) ↔ (Sat ρv ρs φ → Sat ρv ρs ψ) := Iff.rfl
+
 @[simp] theorem sat_exFO (φ : WS1SFormula (n + 1) m) :
     Sat ρv ρs (.exFO φ) ↔ ∃ p : ℕ, Sat (Fin.cons p ρv) ρs φ := Iff.rfl
+
 @[simp] theorem sat_exSO (φ : WS1SFormula n (m + 1)) :
     Sat ρv ρs (.exSO φ) ↔ ∃ S : Finset ℕ, Sat ρv (Fin.cons S ρs) φ := Iff.rfl
+
 @[simp] theorem sat_not (φ : WS1SFormula n m) : Sat ρv ρs (not φ) ↔ ¬Sat ρv ρs φ := Iff.rfl
+
 @[simp] theorem sat_top : Sat ρv ρs top ↔ True := by simp [top]
+
 @[simp] theorem sat_or (φ ψ : WS1SFormula n m) :
     Sat ρv ρs (or φ ψ) ↔ (Sat ρv ρs φ ∨ Sat ρv ρs ψ) := by simp [or]; tauto
+
 @[simp] theorem sat_and (φ ψ : WS1SFormula n m) :
     Sat ρv ρs (and φ ψ) ↔ (Sat ρv ρs φ ∧ Sat ρv ρs ψ) := by simp [and]
+
 @[simp] theorem sat_iff (φ ψ : WS1SFormula n m) :
     Sat ρv ρs (iff φ ψ) ↔ (Sat ρv ρs φ ↔ Sat ρv ρs ψ) := by simp [iff]; tauto
+
 @[simp] theorem sat_allFO (φ : WS1SFormula (n + 1) m) :
     Sat ρv ρs (allFO φ) ↔ ∀ p : ℕ, Sat (Fin.cons p ρv) ρs φ := by simp [allFO]
+
 @[simp] theorem sat_allSO (φ : WS1SFormula n (m + 1)) :
     Sat ρv ρs (allSO φ) ↔ ∀ S : Finset ℕ, Sat ρv (Fin.cons S ρs) φ := by simp [allSO]
 end SimpLemmas
@@ -292,12 +313,14 @@ private lemma CompDFA.mem_accepts {α : Type u} (M : CompDFA α) (w : List α) :
 
 private def compPred {α : Type u} (P : α → Bool) : CompDFA α :=
   ⟨Bool, allPredDFA P, inferInstance, inferInstance, id, rfl⟩
+
 private lemma compPred_accepts {α : Type u} (P : α → Bool) (w : List α) :
     w ∈ (compPred P).dfa.accepts ↔ ∀ c ∈ w, P c = true := allPredDFA_accepts P w
 
 private def compBot {α : Type u} : CompDFA α :=
   ⟨Unit, ⟨fun _ _ => (), (), {s | (fun _ : Unit => false) s = true}⟩,
     inferInstance, inferInstance, fun _ => false, rfl⟩
+
 private lemma compBot_accepts {α : Type u} (w : List α) :
     w ∈ (compBot : CompDFA α).dfa.accepts ↔ False := by
   change (false = true) ↔ False; simp
@@ -552,6 +575,7 @@ private lemma validWS1SDFA_accepts (n m : ℕ) (w : List (WS1SCol n m)) :
 private def compValidWS1S (n m : ℕ) : CompDFA (WS1SCol n m) :=
   ⟨Fin n → Fin 3, validWS1SDFA n m, inferInstance, inferInstance,
     fun f => (List.finRange n).all fun i => decide (f i = 1), rfl⟩
+
 private lemma compValidWS1S_accepts (n m : ℕ) (w : List (WS1SCol n m)) :
     w ∈ (compValidWS1S n m).dfa.accepts ↔ w ∈ ws1sValidLang n m := validWS1SDFA_accepts n m w
 
@@ -595,6 +619,7 @@ private lemma ltWS1SDFA_accepts (n m : ℕ) (i j : Fin n) (w : List (WS1SCol n m
 
 private def compLtWS1S (n m : ℕ) (i j : Fin n) : CompDFA (WS1SCol n m) :=
   ⟨Fin 3, ltWS1SDFA n m i j, inferInstance, inferInstance, fun s => decide (s = 1), rfl⟩
+
 private lemma compLtWS1S_accepts (n m : ℕ) (i j : Fin n) (w : List (WS1SCol n m)) :
     w ∈ (compLtWS1S n m i j).dfa.accepts ↔ ∃ p : Fin w.length,
       (w[p.1]).1 i = true ∧ ∀ q : Fin w.length, q ≤ p → (w[q.1]).1 j = false :=
@@ -624,6 +649,7 @@ private lemma zeroWS1SDFA_accepts (n m : ℕ) (i : Fin n) (w : List (WS1SCol n m
 
 private def compZeroWS1S (n m : ℕ) (i : Fin n) : CompDFA (WS1SCol n m) :=
   ⟨Fin 3, zeroWS1SDFA n m i, inferInstance, inferInstance, fun s => decide (s = 1), rfl⟩
+
 private lemma compZeroWS1S_accepts (n m : ℕ) (i : Fin n) (w : List (WS1SCol n m)) :
     w ∈ (compZeroWS1S n m i).dfa.accepts ↔ ∃ c w', w = c :: w' ∧ c.1 i = true :=
   zeroWS1SDFA_accepts n m i w
@@ -693,6 +719,7 @@ private lemma succWS1SDFA_accepts (n m : ℕ) (i j : Fin n) (w : List (WS1SCol n
 
 private def compSuccWS1S (n m : ℕ) (i j : Fin n) : CompDFA (WS1SCol n m) :=
   ⟨Fin 4, succWS1SDFA n m i j, inferInstance, inferInstance, fun s => decide (s = 2), rfl⟩
+
 private lemma compSuccWS1S_accepts (n m : ℕ) (i j : Fin n) (w : List (WS1SCol n m))
     (ρv : Fin n → ℕ) (ρs : Fin m → Finset ℕ) (henc : WS1SFormula.Encodes w ρv ρs) :
     w ∈ (compSuccWS1S n m i j).dfa.accepts ↔ ρv j = ρv i + 1 :=

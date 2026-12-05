@@ -364,35 +364,47 @@ variable {K : Matrix m n ℝ} {L : Matrix p n ℝ}
 
 /-- Zero vector in `Matrix.GramRangeSpace K L`. -/
 instance instZero : Zero (GramRangeSpace K L) := ⟨⟨0, Submodule.zero_mem _⟩⟩
+
 /-- Vector addition in `Matrix.GramRangeSpace K L`. -/
 instance instAdd : Add (GramRangeSpace K L) :=
   ⟨fun u v ↦ ⟨u.val + v.val, Submodule.add_mem _ u.property v.property⟩⟩
+
 /-- Vector negation in `Matrix.GramRangeSpace K L`. -/
 instance instNeg : Neg (GramRangeSpace K L) :=
   ⟨fun u ↦ ⟨-u.val, Submodule.neg_mem _ u.property⟩⟩
+
 /-- Vector subtraction in `Matrix.GramRangeSpace K L`. -/
 instance instSub : Sub (GramRangeSpace K L) :=
   ⟨fun u v ↦ ⟨u.val - v.val, Submodule.sub_mem _ u.property v.property⟩⟩
+
 /-- Natural-number scalar multiplication on `Matrix.GramRangeSpace K L`. -/
 instance instSMulNat : SMul ℕ (GramRangeSpace K L) :=
   ⟨fun k u ↦ ⟨k • u.val, by
     simpa only [Nat.cast_smul_eq_nsmul] using Submodule.smul_mem _ (k : ℝ) u.property⟩⟩
+
 /-- Integer scalar multiplication on `Matrix.GramRangeSpace K L`. -/
 instance instSMulInt : SMul ℤ (GramRangeSpace K L) :=
   ⟨fun k u ↦ ⟨k • u.val, by
     simpa only [Int.cast_smul_eq_zsmul] using Submodule.smul_mem _ (k : ℝ) u.property⟩⟩
+
 /-- Real scalar multiplication on `Matrix.GramRangeSpace K L`. -/
 instance instSMulReal : SMul ℝ (GramRangeSpace K L) :=
   ⟨fun r u ↦ ⟨r • u.val, Submodule.smul_mem _ r u.property⟩⟩
 
 @[simp, grind =] theorem val_zero : (0 : GramRangeSpace K L).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (u v : GramRangeSpace K L) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_neg (u : GramRangeSpace K L) : (-u).val = -u.val := rfl
+
 @[simp, grind =] theorem val_sub (u v : GramRangeSpace K L) : (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] theorem val_nsmul (k : ℕ) (u : GramRangeSpace K L) :
     (k • u).val = k • u.val := rfl
+
 @[simp, grind =] theorem val_zsmul (k : ℤ) (u : GramRangeSpace K L) :
     (k • u).val = k • u.val := rfl
+
 @[simp, grind =] theorem val_smul (r : ℝ) (u : GramRangeSpace K L) :
     (r • u).val = r • u.val := rfl
 
@@ -423,6 +435,7 @@ def equivRange (K : Matrix m n ℝ) (L : Matrix p n ℝ) :
     (u : GramRangeSpace K L) :
     ((equivRange K L u : LinearMap.range (K.jointGram L).toEuclideanLin) :
       EuclideanSpace ℝ n) = u.val := by rfl
+
 @[simp, grind =] theorem val_equivRange_symm_apply {K : Matrix m n ℝ} {L : Matrix p n ℝ}
     (w : LinearMap.range (K.jointGram L).toEuclideanLin) :
     ((equivRange K L).symm w).val = (w : EuclideanSpace ℝ n) := by rfl
@@ -502,9 +515,11 @@ noncomputable def gramRangeOp (K : Matrix m n ℝ) (L : Matrix p n ℝ) :
   toFun v := K.toEuclideanLin v.val
   map_add' u v := by rw [GramRangeSpace.val_add, map_add]
   map_smul' r u := by rw [GramRangeSpace.val_smul, map_smul, RingHom.id_apply]
+
 /-- Definitional formula for `Matrix.gramRangeOp`. -/
 theorem gramRangeOp_def (K : Matrix m n ℝ) (L : Matrix p n ℝ) (v : GramRangeSpace K L) :
     gramRangeOp K L v = K.toEuclideanLin v.val := by rfl
+
 @[simp, grind =] theorem gramRangeOp_apply (K : Matrix m n ℝ) (L : Matrix p n ℝ)
     (v : GramRangeSpace K L) : gramRangeOp K L v = K.toEuclideanLin v.val := by rfl
 

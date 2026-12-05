@@ -449,24 +449,29 @@ theorem isMorseFutureTimelikePieceOn_def (f : M → ℝ) (ζ : ℝ) (γ : ℝ �
     IsMorseFutureTimelikePieceOn I f ζ γ a b ↔ ∃ (k : ℕ) (p : Fin (k + 2) → ℝ), p 0 = a ∧
       p (Fin.last (k + 1)) = b ∧ (∀ i : Fin (k + 1), p i.castSucc < p i.succ) ∧
       ∀ i : Fin (k + 1), IsMorseFutureArcOn I f ζ γ (p i.castSucc) (p i.succ) := Iff.rfl
+
 theorem isMorsePastTimelikePieceOn_def (f : M → ℝ) (ζ : ℝ) (γ : ℝ → M) (a b : ℝ) :
     IsMorsePastTimelikePieceOn I f ζ γ a b ↔ ∃ (k : ℕ) (p : Fin (k + 2) → ℝ), p 0 = a ∧
       p (Fin.last (k + 1)) = b ∧ (∀ i : Fin (k + 1), p i.castSucc < p i.succ) ∧
       ∀ i : Fin (k + 1), IsMorsePastArcOn I f ζ γ (p i.castSucc) (p i.succ) := Iff.rfl
+
 theorem isMorseFutureTimelikePieceOn_iff (f : M → ℝ) (ζ : ℝ) (γ : ℝ → M) (a b : ℝ) :
     IsMorseFutureTimelikePieceOn I f ζ γ a b ↔ ∃ (k : ℕ) (p : Fin (k + 2) → ℝ), p 0 = a ∧
       p (Fin.last (k + 1)) = b ∧ (∀ i : Fin (k + 1), p i.castSucc < p i.succ) ∧
       ∀ i : Fin (k + 1), IsMorseFutureArcOn I f ζ γ (p i.castSucc) (p i.succ) :=
   isMorseFutureTimelikePieceOn_def f ζ γ a b
+
 theorem isMorsePastTimelikePieceOn_iff (f : M → ℝ) (ζ : ℝ) (γ : ℝ → M) (a b : ℝ) :
     IsMorsePastTimelikePieceOn I f ζ γ a b ↔ ∃ (k : ℕ) (p : Fin (k + 2) → ℝ), p 0 = a ∧
       p (Fin.last (k + 1)) = b ∧ (∀ i : Fin (k + 1), p i.castSucc < p i.succ) ∧
       ∀ i : Fin (k + 1), IsMorsePastArcOn I f ζ γ (p i.castSucc) (p i.succ) :=
   isMorsePastTimelikePieceOn_def f ζ γ a b
+
 theorem IsMorseFutureTimelikePieceOn.of_arc {f : M → ℝ} {ζ : ℝ} {γ : ℝ → M} {a b : ℝ}
     (h : IsMorseFutureArcOn I f ζ γ a b) : IsMorseFutureTimelikePieceOn I f ζ γ a b :=
   (isMorseFutureTimelikePieceOn_iff f ζ γ a b).2
     ⟨0, ![a, b], rfl, rfl, Fin.forall_fin_one.2 h.lt, Fin.forall_fin_one.2 h⟩
+
 theorem IsMorsePastTimelikePieceOn.of_arc {f : M → ℝ} {ζ : ℝ} {γ : ℝ → M} {a b : ℝ}
     (h : IsMorsePastArcOn I f ζ γ a b) : IsMorsePastTimelikePieceOn I f ζ γ a b :=
   (isMorsePastTimelikePieceOn_iff f ζ γ a b).2

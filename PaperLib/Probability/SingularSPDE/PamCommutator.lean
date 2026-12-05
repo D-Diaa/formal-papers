@@ -527,9 +527,9 @@ private lemma torusProduct_highFreq_blockMul {χ ϱ : EuclideanSpace ℝ (Fin 2)
         exact torusBlockMulHat_para_eq_zero_of_norm_lt hLP hl.1 hl.2 v f_hi (by linarith)
     simp only [hzero, tsum_zero]
 
-/-- **standard Lean axioms Gubinelli–Imkeller–Perkowski three-term commutator theorem** on
-$\mathbb{T}^2$:
-for $0 < \alpha < 1$, $\beta + \gamma < 0$, $\alpha + \beta + \gamma > 0$,
+/-- **Gubinelli–Imkeller–Perkowski three-term commutator theorem** on $\mathbb{T}^2$:
+for $0 < \alpha < 1$, $\beta + \gamma < 0$, and $\alpha + \beta + \gamma > 0$, the commutator
+$\mathcal{C}_{\chi,\varrho}(f, g, h)$ converges in $\mathcal{C}^{\alpha+\beta+\gamma}$ and obeys
 $\|\mathcal{C}_{\chi,\varrho}(f, g, h)\|_{\mathcal{C}^{\alpha+\beta+\gamma}} \le
 C \|f\|_{\mathcal{C}^\alpha} \|g\|_{\mathcal{C}^\beta} \|h\|_{\mathcal{C}^\gamma}$. -/
 theorem exists_gip_commutator_const {χ ϱ : EuclideanSpace ℝ (Fin 2) → ℝ}

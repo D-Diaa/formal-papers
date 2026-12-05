@@ -297,6 +297,7 @@ private theorem projMinSet_mem_of_convex_invariant (hS_conv : T.IsConvex S)
     (T.convexSubtree hS_ne hS_conv hS_inv).IsElliptic g ↔ T.IsElliptic g := by
   rw [← translationLength_eq_zero_iff, ← translationLength_eq_zero_iff,
     convexSubtree_translationLength]
+
 /-- An element is hyperbolic on `T.convexSubtree` if and only if it is hyperbolic on `T`. -/
 @[simp, grind =] theorem convexSubtree_isHyperbolic_iff (hS_ne : S.Nonempty)
     (hS_conv : T.IsConvex S) (hS_inv : ∀ g : G, ∀ v ∈ S, g • v ∈ S) (g : G) :
@@ -702,6 +703,7 @@ theorem exists_nontrivial_minimal_and_finite_quotientGraph :
   rev_ne e := by rcases e with ⟨_, _, false | true⟩ <;> simp
 
 private def combVertEquiv : combSerreGraph.V ≃ ℤ × Bool := Equiv.refl (ℤ × Bool)
+
 private def combDartEquiv : combSerreGraph.E ≃ ℤ × Bool × Bool := Equiv.refl (ℤ × Bool × Bool)
 
 private theorem combSerreGraph_src_equiv (e : combSerreGraph.E) :

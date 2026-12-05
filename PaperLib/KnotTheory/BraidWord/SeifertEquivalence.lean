@@ -59,6 +59,7 @@ private theorem sEquivalent_submatrix_perm {N : ℕ} (V : Matrix (Fin N) (Fin N)
     rw [hPt, Matrix.submatrix_one_mul_mul_submatrix_one]
   rw [← hmul]
   exact (IntegralSquareMatrix.sEquivalent_congr V P hP).symm
+
 private theorem submatrix_mul_mul_transpose_equiv {ι κ : Type*} [Fintype ι] [Fintype κ]
     (V : Matrix ι ι ℤ) (P : Matrix ι ι ℤ) (e : κ ≃ ι) :
     (P * V * Pᵀ).submatrix e e = P.submatrix e e * V.submatrix e e * (P.submatrix e e)ᵀ := by
@@ -82,6 +83,7 @@ theorem strictMono_toLex_seifertLoopsFinEquiv {n : ℕ} (w : BraidWord n) :
     StrictMono (fun k : Fin #w.seifertLoops ↦ toLex (w.seifertLoopsFinEquiv k).1) :=
   fun _ _ hab ↦
     ((w.seifertLoops.map toLex.toEmbedding).orderIsoOfFin (Finset.card_map _)).strictMono hab
+
 /-- Order-preserving strict comparison for `w.seifertLoopsFinEquiv` under `toLex`. -/
 @[simp, grind =] theorem toLex_seifertLoopsFinEquiv_lt_iff {n : ℕ} (w : BraidWord n)
     {a b : Fin #w.seifertLoops} :
@@ -150,6 +152,7 @@ theorem sEquivalent_integralSeifertMatrix_of_congr {n m : ℕ} {w : BraidWord n}
   rw [integralSeifertMatrix_def, hsub]
   exact (sEquivalent_submatrix_perm _ σ).trans
     (IntegralSquareMatrix.sEquivalent_congr V₀ Q hQ).symm
+
 private theorem sEquivalent_integralSeifertMatrix_of_congr_submatrix {n m : ℕ}
     {w : BraidWord n} {w' : BraidWord m} (ι : w.seifertLoops ⊕ Fin 2 ≃ w'.seifertLoops)
     (P : Matrix (w.seifertLoops ⊕ Fin 2) (w.seifertLoops ⊕ Fin 2) ℤ)
@@ -380,6 +383,7 @@ theorem FreeCancelStep.sEquivalent_integralSeifertMatrix_of_usedLevels_eq {n : �
 theorem toBraid_nil_eq_canceling_pair_two :
     toBraid ([] : BraidWord 2) = toBraid ([(0, 1), (0, -1)] : BraidWord 2) := by
   rw [toBraid_nil, toBraid_cons, toBraid_cons, toBraid_nil, mul_one]; simp
+
 /-- The empty braid word has no Seifert basis loops. -/
 @[simp] theorem seifertLoops_nil (n : ℕ) : seifertLoops ([] : BraidWord n) = ∅ := by
   ext p; simp [isSeifertLoop_iff]
@@ -433,6 +437,7 @@ theorem levelPad_def (n : ℕ) :
       rw [List.flatMap_cons, toBraid_append, ih, mul_one, toBraid_cons, toBraid_cons, toBraid_nil,
         mul_one]; simp
   exact haux (List.finRange (n - 1))
+
 private theorem mem_usedLevels_levelPad {n : ℕ} (i : Fin (n - 1)) :
     i ∈ (levelPad n).usedLevels := by
   rw [mem_usedLevels_iff_exists_sign]
@@ -680,6 +685,7 @@ theorem isHomogeneous_flip_iff (w : BraidWord n) : w.flip.IsHomogeneous ↔ w.Is
 /-- Strand-order flip preserves homogeneity. -/
 theorem IsHomogeneous.flip {w : BraidWord n} (hw : w.IsHomogeneous) : w.flip.IsHomogeneous :=
   (isHomogeneous_flip_iff w).mpr hw
+
 private theorem neg_one_pow_rev (i : Fin (n - 1)) :
     (-1 : ℤˣ) ^ (i.rev : ℕ) * (-1 : ℤˣ) ^ (n - 2) = (-1 : ℤˣ) ^ (i : ℕ) := by
   have hi := i.isLt

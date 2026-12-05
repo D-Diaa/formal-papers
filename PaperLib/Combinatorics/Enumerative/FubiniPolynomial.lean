@@ -62,37 +62,48 @@ variable {A : Type*} [CommRing A]
 $F_n(x) = \sum_{k=0}^{n} k!\, \genfrac{\{}{\}}{0pt}{}{n}{k} x^k$ in a commutative ring $A$. -/
 def fubiniPoly (x : A) (n : ℕ) : A :=
   ∑ k ∈ Finset.range (n + 1), (k.factorial : A) * (n.stirlingSecond k : A) * x ^ k
+
 /-- Unfolding identity for `fubiniPoly`. -/
 theorem fubiniPoly_def (x : A) (n : ℕ) : fubiniPoly x n =
     ∑ k ∈ Finset.range (n + 1), (k.factorial : A) * (n.stirlingSecond k : A) * x ^ k := rfl
+
 variable (A) in
 /-- Classical Fubini polynomial $F_n(X) \in A[X]$ over a commutative ring $A$. -/
 noncomputable def _root_.Polynomial.fubini (n : ℕ) : A[X] :=
   ∑ k ∈ Finset.range (n + 1), C ((k.factorial : A) * (n.stirlingSecond k : A)) * X ^ k
+
 variable (A) in
 /-- Unfolding identity for `Polynomial.fubini`. -/
 theorem _root_.Polynomial.fubini_def (n : ℕ) : Polynomial.fubini A n =
     ∑ k ∈ Finset.range (n + 1), C ((k.factorial : A) * (n.stirlingSecond k : A)) * X ^ k := rfl
+
 @[simp, grind =] theorem _root_.Polynomial.eval_fubini (x : A) (n : ℕ) :
     (Polynomial.fubini A n).eval x = fubiniPoly x n := by
   simp [Polynomial.fubini_def, fubiniPoly_def, Polynomial.eval_finsetSum]
+
 @[simp, grind =] theorem _root_.Polynomial.coeff_fubini (n k : ℕ) :
     (Polynomial.fubini A n).coeff k = (k.factorial : A) * (n.stirlingSecond k : A) :=
   coeff_sum_C_mul_X_pow (fun j ↦ (j.factorial : A) * (n.stirlingSecond j : A)) n k
     fun h ↦ by simp [Nat.stirlingSecond_eq_zero_of_lt h]
+
 @[simp, grind =] theorem fubiniPoly_zero (x : A) : fubiniPoly x 0 = 1 := by simp [fubiniPoly_def]
+
 /-- Linear evaluation $F_1(x) = x$. -/
 theorem fubiniPoly_one (x : A) : fubiniPoly x 1 = x := by
   simp [fubiniPoly_def, Finset.sum_range_succ, Nat.stirlingSecond_self]
+
 /-- Quadratic evaluation $F_2(x) = x + 2 x^2$. -/
 theorem fubiniPoly_two (x : A) : fubiniPoly x 2 = x + 2 * x ^ 2 := by
   simp [fubiniPoly_def, Finset.sum_range_succ, Nat.stirlingSecond, Nat.factorial]
+
 @[simp, grind =] theorem fubiniPoly_zero_right (n : ℕ) :
     fubiniPoly (0 : A) n = if n = 0 then 1 else 0 := by
   cases n with | zero => simp | succ n => rw [fubiniPoly_def, Finset.sum_range_succ']; simp
+
 /-- Evaluation at $x = 1$ recovers `Nat.orderedBell n`. -/
 theorem fubiniPoly_one_right (n : ℕ) : fubiniPoly (1 : A) n = (Nat.orderedBell n : A) := by
   rw [fubiniPoly_def, Nat.orderedBell_eq_sum_factorial_mul_stirlingSecond, Nat.cast_sum]; simp
+
 /-- Ring homomorphisms preserve classical Fubini polynomials. -/
 theorem RingHom.map_fubiniPoly {B : Type*} [CommRing B] (f : A →+* B) (x : A) (n : ℕ) :
     f (fubiniPoly x n) = fubiniPoly (f x) n := by simp [fubiniPoly_def]
@@ -109,42 +120,53 @@ variable {A : Type*} [CommRing A]
 $F_{n, \lambda}(x) = \sum_{k=0}^{n} k!\, S_{2, \lambda}(n, k)\, x^k$ in a commutative ring $A$. -/
 def degenerateFubiniPoly (lam x : A) (n : ℕ) : A :=
   ∑ k ∈ Finset.range (n + 1), (k.factorial : A) * degenerateStirlingSecond lam n k * x ^ k
+
 /-- Unfolding identity for `degenerateFubiniPoly`. -/
 theorem degenerateFubiniPoly_def (lam x : A) (n : ℕ) : degenerateFubiniPoly lam x n =
     ∑ k ∈ Finset.range (n + 1), (k.factorial : A) * degenerateStirlingSecond lam n k * x ^ k := rfl
+
 variable (A) in
 /-- Degenerate Fubini polynomial $F_{n, \lambda}(X) \in A[X]$ over a commutative ring $A$. -/
 noncomputable def _root_.Polynomial.degenerateFubini (lam : A) (n : ℕ) : A[X] :=
   ∑ k ∈ Finset.range (n + 1), C ((k.factorial : A) * degenerateStirlingSecond lam n k) * X ^ k
+
 variable (A) in
 /-- Unfolding identity for `Polynomial.degenerateFubini`. -/
 theorem _root_.Polynomial.degenerateFubini_def (lam : A) (n : ℕ) :
     Polynomial.degenerateFubini A lam n = ∑ k ∈ Finset.range (n + 1),
       C ((k.factorial : A) * degenerateStirlingSecond lam n k) * X ^ k := rfl
+
 @[simp, grind =] theorem _root_.Polynomial.eval_degenerateFubini (lam x : A) (n : ℕ) :
     (Polynomial.degenerateFubini A lam n).eval x = degenerateFubiniPoly lam x n := by
   simp [Polynomial.degenerateFubini_def, degenerateFubiniPoly_def, Polynomial.eval_finsetSum]
+
 @[simp, grind =] theorem _root_.Polynomial.coeff_degenerateFubini (lam : A) (n k : ℕ) :
     (Polynomial.degenerateFubini A lam n).coeff k =
       (k.factorial : A) * degenerateStirlingSecond lam n k :=
   coeff_sum_C_mul_X_pow (fun j ↦ (j.factorial : A) * degenerateStirlingSecond lam n j) n k
     fun h ↦ by simp [degenerateStirlingSecond_eq_zero_of_lt lam h]
+
 @[simp, grind =] theorem degenerateFubiniPoly_zero (lam x : A) :
     degenerateFubiniPoly lam x 0 = 1 := by simp [degenerateFubiniPoly_def]
+
 /-- Linear evaluation $F_{1, \lambda}(x) = x$. -/
 theorem degenerateFubiniPoly_one (lam x : A) : degenerateFubiniPoly lam x 1 = x := by
   simp [degenerateFubiniPoly_def, Finset.sum_range_succ]
+
 @[simp, grind =] theorem degenerateFubiniPoly_zero_right (lam : A) (n : ℕ) :
     degenerateFubiniPoly lam (0 : A) n = if n = 0 then 1 else 0 := by
   cases n with
   | zero => simp | succ n => rw [degenerateFubiniPoly_def, Finset.sum_range_succ']; simp
+
 @[simp, grind =] theorem degenerateFubiniPoly_zero_left (x : A) (n : ℕ) :
     degenerateFubiniPoly (0 : A) x n = fubiniPoly x n := by
   simp [degenerateFubiniPoly_def, fubiniPoly_def]
+
 /-- At $\lambda = 1$, $F_{n, 1}(x) = n!\, x^n$. -/
 theorem degenerateFubiniPoly_one_left (x : A) (n : ℕ) :
     degenerateFubiniPoly (1 : A) x n = (n.factorial : A) * x ^ n := by
   simp [degenerateFubiniPoly_def]
+
 /-- Ring homomorphisms preserve degenerate Fubini polynomials. -/
 theorem RingHom.map_degenerateFubiniPoly {B : Type*} [CommRing B] (f : A →+* B)
     (lam x : A) (n : ℕ) :
@@ -165,17 +187,20 @@ $F_{n, \lambda}^{(r)}(y) =
 def degenerateFubiniPolyOrder (r : ℕ) (lam y : A) (n : ℕ) : A :=
   ∑ k ∈ Finset.range (n + 1),
     ((k + r - 1).choose k : A) * (k.factorial : A) * degenerateStirlingSecond lam n k * y ^ k
+
 /-- Unfolding identity for `degenerateFubiniPolyOrder`. -/
 theorem degenerateFubiniPolyOrder_def (r : ℕ) (lam y : A) (n : ℕ) :
     degenerateFubiniPolyOrder r lam y n = ∑ k ∈ Finset.range (n + 1),
       ((k + r - 1).choose k : A) * (k.factorial : A) * degenerateStirlingSecond lam n k * y ^ k :=
   rfl
+
 variable (A) in
 /-- Order-$r$ degenerate Fubini polynomial $F_{n, \lambda}^{(r)}(X) \in A[X]$. -/
 noncomputable def _root_.Polynomial.degenerateFubiniOrder (r : ℕ) (lam : A) (n : ℕ) : A[X] :=
   ∑ k ∈ Finset.range (n + 1),
     C (((k + r - 1).choose k : A) * (k.factorial : A) * degenerateStirlingSecond lam n k) *
       X ^ k
+
 variable (A) in
 /-- Unfolding identity for `Polynomial.degenerateFubiniOrder`. -/
 theorem _root_.Polynomial.degenerateFubiniOrder_def (r : ℕ) (lam : A) (n : ℕ) :
@@ -188,6 +213,7 @@ theorem _root_.Polynomial.degenerateFubiniOrder_def (r : ℕ) (lam : A) (n : ℕ
     (Polynomial.degenerateFubiniOrder A r lam n).eval y = degenerateFubiniPolyOrder r lam y n := by
   simp [Polynomial.degenerateFubiniOrder_def, degenerateFubiniPolyOrder_def,
     Polynomial.eval_finsetSum]
+
 @[simp, grind =] theorem _root_.Polynomial.coeff_degenerateFubiniOrder (r : ℕ) (lam : A)
     (n k : ℕ) :
     (Polynomial.degenerateFubiniOrder A r lam n).coeff k =
@@ -195,6 +221,7 @@ theorem _root_.Polynomial.degenerateFubiniOrder_def (r : ℕ) (lam : A) (n : ℕ
   coeff_sum_C_mul_X_pow
     (fun j ↦ ((j + r - 1).choose j : A) * (j.factorial : A) * degenerateStirlingSecond lam n j)
     n k fun h ↦ by simp [degenerateStirlingSecond_eq_zero_of_lt lam h]
+
 @[simp, grind =] theorem degenerateFubiniPolyOrder_zero_order (lam y : A) (n : ℕ) :
     degenerateFubiniPolyOrder 0 lam y n = if n = 0 then 1 else 0 := by
   rw [degenerateFubiniPolyOrder_def, Finset.sum_range_succ']
@@ -202,19 +229,24 @@ theorem _root_.Polynomial.degenerateFubiniOrder_def (r : ℕ) (lam : A) (n : ℕ
       ((k + 1).factorial : A) * degenerateStirlingSecond lam n (k + 1) * y ^ (k + 1) = 0 :=
     Finset.sum_eq_zero fun k _ ↦ by simp
   rw [htail, zero_add]; cases n <;> simp
+
 @[simp, grind =] theorem degenerateFubiniPolyOrder_one_order (lam y : A) (n : ℕ) :
     degenerateFubiniPolyOrder 1 lam y n = degenerateFubiniPoly lam y n := by
   simp [degenerateFubiniPolyOrder_def, degenerateFubiniPoly_def]
+
 @[simp, grind =] theorem degenerateFubiniPolyOrder_zero (r : ℕ) (lam y : A) :
     degenerateFubiniPolyOrder r lam y 0 = 1 := by simp [degenerateFubiniPolyOrder_def]
+
 @[simp, grind =] theorem degenerateFubiniPolyOrder_zero_right (r : ℕ) (lam : A) (n : ℕ) :
     degenerateFubiniPolyOrder r lam (0 : A) n = if n = 0 then 1 else 0 := by
   cases n with
   | zero => simp | succ n => rw [degenerateFubiniPolyOrder_def, Finset.sum_range_succ']; simp
+
 @[simp, grind =] theorem degenerateFubiniPolyOrder_zero_left (r : ℕ) (y : A) (n : ℕ) :
     degenerateFubiniPolyOrder r (0 : A) y n = ∑ k ∈ Finset.range (n + 1),
       ((k + r - 1).choose k : A) * (k.factorial : A) * (n.stirlingSecond k : A) * y ^ k := by
   simp [degenerateFubiniPolyOrder_def]
+
 /-- Ring homomorphisms preserve degenerate Fubini polynomials of order $r$. -/
 theorem RingHom.map_degenerateFubiniPolyOrder {B : Type*} [CommRing B] (f : A →+* B)
     (r : ℕ) (lam y : A) (n : ℕ) :
@@ -827,24 +859,28 @@ theorem tsum_degenerateFubiniPolyOrder (r : ℕ) (lam y : ℝ) {t : ℝ} (ht : |
     (1 - y * (Real.degenerateExp lam 1 t - 1))⁻¹ ^ r =
       ∑' n : ℕ, degenerateFubiniPolyOrder r lam y n * (t ^ n / (n.factorial : ℝ)) :=
   (hasSum_degenerateFubiniPolyOrder r lam y ht hy).tsum_eq.symm
+
 /-- Convergent real EGF for degenerate Fubini polynomials ($r = 1$). -/
 theorem hasSum_degenerateFubiniPoly (lam x : ℝ) {t : ℝ} (ht : |lam * t| < 1)
     (hx : |x| * (Real.degenerateExp (-|lam|) 1 |t| - 1) < 1) :
     HasSum (fun n : ℕ ↦ degenerateFubiniPoly lam x n * (t ^ n / (n.factorial : ℝ)))
       ((1 - x * (Real.degenerateExp lam 1 t - 1))⁻¹) := by
   simpa using hasSum_degenerateFubiniPolyOrder 1 lam x ht hx
+
 /-- `tsum` form of `Real.hasSum_degenerateFubiniPoly`. -/
 theorem tsum_degenerateFubiniPoly (lam x : ℝ) {t : ℝ} (ht : |lam * t| < 1)
     (hx : |x| * (Real.degenerateExp (-|lam|) 1 |t| - 1) < 1) :
     (1 - x * (Real.degenerateExp lam 1 t - 1))⁻¹ =
       ∑' n : ℕ, degenerateFubiniPoly lam x n * (t ^ n / (n.factorial : ℝ)) :=
   (hasSum_degenerateFubiniPoly lam x ht hx).tsum_eq.symm
+
 /-- Convergent real EGF for classical Fubini polynomials ($|x| (e^{|t|} - 1) < 1$). -/
 theorem hasSum_fubiniPoly {x t : ℝ} (hxt : |x| * (Real.exp |t| - 1) < 1) :
     HasSum (fun n : ℕ ↦ fubiniPoly x n * (t ^ n / (n.factorial : ℝ)))
       ((1 - x * (Real.exp t - 1))⁻¹) := by
   simpa [Real.degenerateExp_zero_left] using hasSum_degenerateFubiniPoly (0 : ℝ) x
     (by norm_num : |(0 : ℝ) * t| < 1) (by simpa [Real.degenerateExp_zero_left] using hxt)
+
 /-- `tsum` form of `Real.hasSum_fubiniPoly`. -/
 theorem tsum_fubiniPoly {x t : ℝ} (hxt : |x| * (Real.exp |t| - 1) < 1) :
     (1 - x * (Real.exp t - 1))⁻¹ = ∑' n : ℕ, fubiniPoly x n * (t ^ n / (n.factorial : ℝ)) :=

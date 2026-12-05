@@ -90,6 +90,7 @@ variable {N S : ℕ}
 /-- Edge fourth-moment concentration sum $\sum_{i=1}^N \bigl(\sum_{j=1}^N W_{ij}^2\bigr)^2$. -/
 def graphEdgeFourthMomentSum (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ∑ i : Fin N, (∑ j : Fin N, (W i j) ^ 2) ^ 2
+
 /-- Definitional unfolding of `graphEdgeFourthMomentSum`. -/
 theorem graphEdgeFourthMomentSum_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphEdgeFourthMomentSum W = ∑ i : Fin N, (∑ j : Fin N, (W i j) ^ 2) ^ 2 := rfl
@@ -103,6 +104,7 @@ theorem graphEdgeFourthMomentSum_nonneg (W : Matrix (Fin N) (Fin N) ℝ) :
 sums. -/
 def graphLyapunovThirdMomentSum (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ∑ i : Fin N, |graphCenteredRowVec W i| ^ 3
+
 /-- Definitional unfolding of `graphLyapunovThirdMomentSum`. -/
 theorem graphLyapunovThirdMomentSum_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphLyapunovThirdMomentSum W = ∑ i : Fin N, |graphCenteredRowVec W i| ^ 3 := rfl
@@ -116,6 +118,7 @@ theorem graphLyapunovThirdMomentSum_nonneg (W : Matrix (Fin N) (Fin N) ℝ) :
 $\bigl(\sum_{i=1}^N |\widetilde{W}_{i\cdot}|^3\bigr) / (\widetilde{W}_3)^{3/2}$. -/
 def graphLyapunovThirdMomentRatio (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphLyapunovThirdMomentSum W / (graphCenteredWeight3 W W) ^ ((3 : ℝ) / 2)
+
 /-- Definitional unfolding of `graphLyapunovThirdMomentRatio`. -/
 theorem graphLyapunovThirdMomentRatio_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphLyapunovThirdMomentRatio W =
@@ -125,6 +128,7 @@ theorem graphLyapunovThirdMomentRatio_def (W : Matrix (Fin N) (Fin N) ℝ) :
 $N = 0$). -/
 def graphMaxAbsRowSum (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ((Finset.univ.sup fun i : Fin N ↦ ‖graphRowSum W i‖₊ : ℝ≥0) : ℝ)
+
 /-- Definitional unfolding of `graphMaxAbsRowSum`. -/
 theorem graphMaxAbsRowSum_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMaxAbsRowSum W = ((Finset.univ.sup fun i : Fin N ↦ ‖graphRowSum W i‖₊ : ℝ≥0) : ℝ) := rfl
@@ -153,6 +157,7 @@ theorem graphMaxAbsRowSum_le_iff (W : Matrix (Fin N) (Fin N) ℝ) {M : ℝ} (hM 
 /-- Maximum vertex degree ratio $\bigl(\max_{1 \le i \le N} |W_{i\cdot}|\bigr) / \sqrt{W_2}$. -/
 def graphMaxDegreeRatio (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphMaxAbsRowSum W / √(graphWeightSum2 W W)
+
 /-- Definitional unfolding of `graphMaxDegreeRatio`. -/
 theorem graphMaxDegreeRatio_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMaxDegreeRatio W = graphMaxAbsRowSum W / √(graphWeightSum2 W W) := rfl
@@ -165,6 +170,7 @@ theorem graphMaxDegreeRatio_nonneg (W : Matrix (Fin N) (Fin N) ℝ) :
 /-- Maximum absolute centered vertex row sum $\max_{1 \le i \le N} |\widetilde{W}_{i\cdot}|$. -/
 def graphMaxAbsCenteredRowSum (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ((Finset.univ.sup fun i : Fin N ↦ ‖graphCenteredRowVec W i‖₊ : ℝ≥0) : ℝ)
+
 /-- Definitional unfolding of `graphMaxAbsCenteredRowSum`. -/
 theorem graphMaxAbsCenteredRowSum_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMaxAbsCenteredRowSum W =
@@ -189,6 +195,7 @@ theorem abs_graphCenteredRowVec_le_graphMaxAbsCenteredRowSum (W : Matrix (Fin N)
 $\bigl(\max_{1 \le i \le N} |\widetilde{W}_{i\cdot}|\bigr) / \sqrt{\widetilde{W}_3}$. -/
 def graphMaxHubRatio (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   graphMaxAbsCenteredRowSum W / √(graphCenteredWeight3 W W)
+
 /-- Definitional unfolding of `graphMaxHubRatio`. -/
 theorem graphMaxHubRatio_def (W : Matrix (Fin N) (Fin N) ℝ) :
     graphMaxHubRatio W = graphMaxAbsCenteredRowSum W / √(graphCenteredWeight3 W W) := rfl
@@ -202,9 +209,11 @@ theorem graphMaxHubRatio_nonneg (W : Matrix (Fin N) (Fin N) ℝ) :
 def graphAggregatedMatrix (b : Fin S → ℝ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   ∑ s : Fin S, b s • W s
+
 /-- Definitional unfolding of `graphAggregatedMatrix`. -/
 theorem graphAggregatedMatrix_def (b : Fin S → ℝ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
     graphAggregatedMatrix b W = ∑ s : Fin S, b s • W s := rfl
+
 /-- Entrywise evaluation of `graphAggregatedMatrix`. -/
 @[simp, grind =]
 theorem graphAggregatedMatrix_apply (b : Fin S → ℝ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
@@ -216,6 +225,7 @@ theorem graphAggregatedMatrix_apply (b : Fin S → ℝ) (W : Fin S → Matrix (F
 $\sum_{s=1}^S |\widetilde{W}_{i\cdot}^{(s)}| / \sqrt{\widetilde{W}_3^{(s,s)}}$ at vertex `i`. -/
 def graphVertexHubFactor (W : Fin S → Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ :=
   ∑ s : Fin S, |graphCenteredRowVec (W s) i| / √(graphCenteredWeight3 (W s) (W s))
+
 /-- Definitional unfolding of `graphVertexHubFactor`. -/
 theorem graphVertexHubFactor_def (W : Fin S → Matrix (Fin N) (Fin N) ℝ) (i : Fin N) :
     graphVertexHubFactor W i =
@@ -242,6 +252,7 @@ def graphTwoPathHubSum (W_agg : Matrix (Fin N) (Fin N) ℝ)
     (W : Fin S → Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ∑ l : Fin N, ∑ i : Fin N, ∑ j ∈ Finset.univ.erase i,
     W_agg i l * W_agg j l * graphVertexHubFactor W i * graphVertexHubFactor W j
+
 /-- Definitional unfolding of `graphTwoPathHubSum`. -/
 theorem graphTwoPathHubSum_def (W_agg : Matrix (Fin N) (Fin N) ℝ)
     (W : Fin S → Matrix (Fin N) (Fin N) ℝ) :
@@ -255,6 +266,7 @@ def graphFourCycleSum (W_agg : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ∑ i : Fin N, ∑ j : Fin N,
     ∑ r ∈ (Finset.univ.erase i).erase j, ∑ l ∈ (Finset.univ.erase i).erase j,
       W_agg j i * W_agg i r * W_agg j l * W_agg r l
+
 /-- Definitional unfolding of `graphFourCycleSum`. -/
 theorem graphFourCycleSum_def (W_agg : Matrix (Fin N) (Fin N) ℝ) :
     graphFourCycleSum W_agg =
@@ -268,6 +280,7 @@ def graphFourCycleCount (W_agg : Matrix (Fin N) (Fin N) ℝ) : ℕ :=
   ∑ i : Fin N, ∑ j : Fin N,
     ∑ r ∈ (Finset.univ.erase i).erase j, ∑ l ∈ (Finset.univ.erase i).erase j,
       if W_agg j i * W_agg i r * W_agg j l * W_agg r l ≠ 0 then 1 else 0
+
 /-- Definitional unfolding of `graphFourCycleCount`. -/
 theorem graphFourCycleCount_def (W_agg : Matrix (Fin N) (Fin N) ℝ) :
     graphFourCycleCount W_agg =
@@ -279,9 +292,11 @@ theorem graphFourCycleCount_def (W_agg : Matrix (Fin N) (Fin N) ℝ) :
 \mathrm{diag}(\mathbf{M})^{-1/2}$ of a covariance matrix `M : Matrix (Fin S) (Fin S) ℝ`. -/
 def covToCorrMatrix (M : Matrix (Fin S) (Fin S) ℝ) : Matrix (Fin S) (Fin S) ℝ :=
   Matrix.of fun s t : Fin S ↦ M s t / (√(M s s) * √(M t t))
+
 /-- Definitional unfolding of `covToCorrMatrix`. -/
 theorem covToCorrMatrix_def (M : Matrix (Fin S) (Fin S) ℝ) :
     covToCorrMatrix M = Matrix.of fun s t : Fin S ↦ M s t / (√(M s s) * √(M t t)) := rfl
+
 /-- Entrywise evaluation of `covToCorrMatrix`. -/
 @[simp, grind =]
 theorem covToCorrMatrix_apply (M : Matrix (Fin S) (Fin S) ℝ) (s t : Fin S) :
@@ -298,6 +313,7 @@ $\boldsymbol{\Sigma}_w^{-1/2} \mathbf{v}_w \in \mathbb{R}^S$. -/
 def multiViewWhitenedW (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) : EuclideanSpace ℝ (Fin S) :=
   ((CFC.sqrt (multiViewCovW N m n W))⁻¹).toEuclideanLin (multiViewCenteredW N m n W σ)
+
 /-- Definitional unfolding of `multiViewWhitenedW`. -/
 theorem multiViewWhitenedW_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
@@ -309,6 +325,7 @@ $\boldsymbol{\Sigma}_{\mathrm{diff}}^{-1/2} \mathbf{v}_{\mathrm{diff}} \in \math
 def multiViewWhitenedDiff (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) : EuclideanSpace ℝ (Fin S) :=
   ((CFC.sqrt (multiViewCovDiff N m n W))⁻¹).toEuclideanLin (multiViewCenteredDiff N m n W σ)
+
 /-- Definitional unfolding of `multiViewWhitenedDiff`. -/
 theorem multiViewWhitenedDiff_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
@@ -323,6 +340,7 @@ $\mathbf{Z}_S = (\boldsymbol{\Sigma}_w^{-1/2}\mathbf{v}_w,
 def multiViewWhitenedVec (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) : EuclideanSpace ℝ (Fin S ⊕ Fin S) :=
   toLp 2 (Sum.elim (multiViewWhitenedW N m n W σ).ofLp (multiViewWhitenedDiff N m n W σ).ofLp)
+
 /-- Definitional unfolding of `multiViewWhitenedVec`. -/
 theorem multiViewWhitenedVec_def (N m n : ℕ) (W : Fin S → Matrix (Fin N) (Fin N) ℝ)
     (σ : Equiv.Perm (Fin N)) :
@@ -741,11 +759,13 @@ variable {N : ℕ}
 $W_{ij} = 1$ if $i \neq j$ and ($i = 0$ or $j = 0$), and $0$ otherwise. -/
 def starGraphWeightMatrix (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j : Fin N ↦ if i = j then 0 else if i.val = 0 ∨ j.val = 0 then 1 else 0
+
 /-- Definitional unfolding of `starGraphWeightMatrix`. -/
 theorem starGraphWeightMatrix_def (N : ℕ) :
     starGraphWeightMatrix N =
       Matrix.of fun i j : Fin N ↦
         if i = j then 0 else if i.val = 0 ∨ j.val = 0 then 1 else 0 := rfl
+
 /-- Entrywise evaluation of `starGraphWeightMatrix`. -/
 @[simp, grind =]
 theorem starGraphWeightMatrix_apply (N : ℕ) (i j : Fin N) :

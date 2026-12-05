@@ -295,11 +295,14 @@ theorem continuous (f : HolderPath T θ E) (hθ : 0 < θ) : Continuous f :=
 
 /-- Zero path in `HolderPath T θ E`. -/
 instance instZero : Zero (HolderPath T θ E) := ⟨⟨0, memHolderPath_zero T θ⟩⟩
+
 /-- Pointwise addition on `HolderPath T θ E`. -/
 instance instAdd : Add (HolderPath T θ E) :=
   ⟨fun f g ↦ ⟨f + g, f.memHolderPath.add g.memHolderPath⟩⟩
+
 /-- Pointwise negation on `HolderPath T θ E`. -/
 instance instNeg : Neg (HolderPath T θ E) := ⟨fun f ↦ ⟨-f, f.memHolderPath.neg⟩⟩
+
 /-- Pointwise subtraction on `HolderPath T θ E`. -/
 instance instSub : Sub (HolderPath T θ E) :=
   ⟨fun f g ↦ ⟨f - g, f.memHolderPath.sub g.memHolderPath⟩⟩
@@ -325,21 +328,30 @@ instance instSMulInt : SMul ℤ (HolderPath T θ E) where
           ext t; simp [negSucc_zsmul]; rfl) ▸ ((m + 1) • f).memHolderPath.neg⟩
 
 @[simp, grind =] theorem coe_zero : ((0 : HolderPath T θ E) : Icc (0 : ℝ) T → E) = 0 := rfl
+
 @[simp, grind =] theorem coe_add (f g : HolderPath T θ E) :
     ((f + g : HolderPath T θ E) : Icc (0 : ℝ) T → E) = (f : Icc (0 : ℝ) T → E) + g := rfl
+
 @[simp, grind =] theorem coe_neg (f : HolderPath T θ E) :
     ((-f : HolderPath T θ E) : Icc (0 : ℝ) T → E) = -(f : Icc (0 : ℝ) T → E) := rfl
+
 @[simp, grind =] theorem coe_sub (f g : HolderPath T θ E) :
     ((f - g : HolderPath T θ E) : Icc (0 : ℝ) T → E) = (f : Icc (0 : ℝ) T → E) - g := rfl
+
 @[simp, grind =] theorem coe_nsmul (n : ℕ) (f : HolderPath T θ E) :
     ((n • f : HolderPath T θ E) : Icc (0 : ℝ) T → E) = n • (f : Icc (0 : ℝ) T → E) := rfl
+
 @[simp, grind =] theorem coe_zsmul (n : ℤ) (f : HolderPath T θ E) :
     ((n • f : HolderPath T θ E) : Icc (0 : ℝ) T → E) = n • (f : Icc (0 : ℝ) T → E) := rfl
+
 @[simp, grind =] theorem zero_apply (t : Icc (0 : ℝ) T) : (0 : HolderPath T θ E) t = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : HolderPath T θ E) (t : Icc (0 : ℝ) T) :
     (f + g) t = f t + g t := rfl
+
 @[simp, grind =] theorem neg_apply (f : HolderPath T θ E) (t : Icc (0 : ℝ) T) :
     (-f) t = -f t := rfl
+
 @[simp, grind =] theorem sub_apply (f g : HolderPath T θ E) (t : Icc (0 : ℝ) T) :
     (f - g) t = f t - g t := rfl
 
@@ -380,6 +392,7 @@ instance instSMulReal : SMul ℝ (HolderPath T θ E) :=
 
 @[simp, grind =] theorem coe_smul (c : ℝ) (f : HolderPath T θ E) :
     ((c • f : HolderPath T θ E) : Icc (0 : ℝ) T → E) = c • (f : Icc (0 : ℝ) T → E) := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℝ) (f : HolderPath T θ E) (t : Icc (0 : ℝ) T) :
     (c • f) t = c • f t := rfl
 

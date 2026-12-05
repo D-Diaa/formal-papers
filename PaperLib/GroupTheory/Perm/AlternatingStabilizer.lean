@@ -26,7 +26,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Stabilizers, Large Subgroups, and Depth in Alternating and Symmetric Groups
+# Stabilizers and Large Subgroups in Alternating and Symmetric Groups
 
 This module provides canonical carriers and elementary (axiom-free) structural theorems for
 pointwise and setwise stabilizers in alternating and symmetric groups:
@@ -40,9 +40,7 @@ pointwise and setwise stabilizers in alternating and symmetric groups:
 - Proof that `generatesAltOnLargeSubset k π σ` (`5 ≤ n - k`, `2 k < n`) implies
   `alternatingGroupOfSubset s ≤ ⟨π, σ⟩` for the large invariant subset `s`;
 - Orbit-enlargement theorem: if `A_s ≤ M ≤ S_n` with `5 ≤ |s|` and `n < 2 |s|`, and `t` is the
-  `M`-orbit of an element of `s`, then `A_t ≤ M`;
-- Exact subgroup-depth bounds `depth_{A_n}(A_{n-1}) = 1` and `depth_{S_n}(A_{n-1}) = 2`, plus
-  sharpness witnesses (`A_n` blowup constructions at `λ = 1/n` and `λ = 1/choose n 2`).
+  `M`-orbit of an element of `s`, then `A_t ≤ M`.
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).

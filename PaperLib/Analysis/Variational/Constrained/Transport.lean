@@ -51,8 +51,10 @@ namespace ConstrainedVariational
 section RadiiScalar
 /-- Basic transport radius $\delta_0(\mu) = \min(1, \sqrt{\mu})$. -/
 noncomputable def delta0 (μ : ℝ) : ℝ := min 1 (Real.sqrt μ)
+
 /-- Definitional equality expanding `ConstrainedVariational.delta0`. -/
 theorem delta0_def (μ : ℝ) : delta0 μ = min 1 (Real.sqrt μ) := rfl
+
 /-- Positivity of `ConstrainedVariational.delta0` when $\mu > 0$. -/
 theorem delta0_pos {μ : ℝ} (hμ : 0 < μ) : 0 < delta0 μ :=
   lt_min zero_lt_one (Real.sqrt_pos.mpr hμ)
@@ -76,9 +78,11 @@ private lemma maxTravelTime_unit_le_div_four (R μ δ : ℝ) :
 /-- Parallel-transport deviation constant
 $C(R, \mu) = \frac{1}{\mu}\bigl(R + \frac{R - 1}{\sqrt{\mu}}\bigr)$. -/
 noncomputable def transportConst (R μ : ℝ) : ℝ := (1 / μ) * (R + (R - 1) / Real.sqrt μ)
+
 /-- Definitional equality expanding `ConstrainedVariational.transportConst`. -/
 theorem transportConst_def (R μ : ℝ) :
     transportConst R μ = (1 / μ) * (R + (R - 1) / Real.sqrt μ) := rfl
+
 /-- Positivity of `ConstrainedVariational.transportConst` when $R > 1$ and $\mu > 0$. -/
 theorem transportConst_pos {R μ : ℝ} (hR : 1 < R) (hμ : 0 < μ) : 0 < transportConst R μ :=
   mul_pos (div_pos zero_lt_one hμ)
@@ -122,6 +126,7 @@ noncomputable def delta2 (φ : E → ℝ) (R μ α β M K : ℝ) : ℝ :=
     min (Real.sqrt μ * (1 - Real.cos (β / (8 * Real.sqrt μ * K * transportConst R μ))))
       (min (covariantHessianRadius φ 1 μ R α M M (β / 4) 1) (delta0 μ))
   else min (covariantHessianRadius φ 1 μ R α M M (β / 4) 1) (delta0 μ)
+
 /-- Definitional equality expanding `ConstrainedVariational.delta2`. -/
 theorem delta2_def (φ : E → ℝ) (R μ α β M K : ℝ) :
     delta2 φ R μ α β M K =
@@ -129,6 +134,7 @@ theorem delta2_def (φ : E → ℝ) (R μ α β M K : ℝ) :
         min (Real.sqrt μ * (1 - Real.cos (β / (8 * Real.sqrt μ * K * transportConst R μ))))
           (min (covariantHessianRadius φ 1 μ R α M M (β / 4) 1) (delta0 μ))
       else min (covariantHessianRadius φ 1 μ R α M M (β / 4) 1) (delta0 μ) := rfl
+
 /-- Positivity of `ConstrainedVariational.delta2` under standard parameter assumptions. -/
 theorem delta2_pos (φ : E → ℝ) {R μ α β M K : ℝ}
     (hR : 1 < R) (hμ : 0 < μ) (hβ : 0 < β) (hM : 0 < M) (hK : 0 < K) :
@@ -138,10 +144,12 @@ theorem delta2_pos (φ : E → ℝ) {R μ α β M K : ℝ}
     lt_min (covariantHessianRadius_quarter_pos φ hμ (by linarith) hM hβ) (delta0_pos hμ)
   exact pos_ite_cos_min hμ (div_pos hβ (mul_pos (mul_pos (mul_pos (by norm_num)
     (Real.sqrt_pos.mpr hμ)) hK) (transportConst_pos hR hμ))) hmin
+
 /-- Upper bound `delta2 φ R μ α β M K ≤ covariantHessianRadius φ 1 μ R α M M (β / 4) 1`. -/
 theorem delta2_le_delta1 (φ : E → ℝ) (R μ α β M K : ℝ) :
     delta2 φ R μ α β M K ≤ covariantHessianRadius φ 1 μ R α M M (β / 4) 1 := by
   rw [delta2_def]; split_ifs; exacts [(min_le_right _ _).trans (min_le_left _ _), min_le_left _ _]
+
 /-- Upper bound `delta2 φ R μ α β M K ≤ delta0 μ`. -/
 theorem delta2_le_delta0 (φ : E → ℝ) (R μ α β M K : ℝ) :
     delta2 φ R μ α β M K ≤ delta0 μ := by
@@ -155,6 +163,7 @@ noncomputable def delta3 (φ : E → ℝ) (n : ℕ) (R μ α β M K : ℝ) : ℝ
         (96 * Real.sqrt μ * K * (3 + Real.sqrt (n + 1 : ℝ)) * transportConst R μ))))
       (min (β * μ / (12 * K * R * (1 + Real.sqrt (n + 1 : ℝ)))) (delta2 φ R μ α β M K))
   else min (β * μ / (12 * K * R * (1 + Real.sqrt (n + 1 : ℝ)))) (delta2 φ R μ α β M K)
+
 /-- Definitional equality expanding `ConstrainedVariational.delta3`. -/
 theorem delta3_def (φ : E → ℝ) (n : ℕ) (R μ α β M K : ℝ) :
     delta3 φ n R μ α β M K =
@@ -164,6 +173,7 @@ theorem delta3_def (φ : E → ℝ) (n : ℕ) (R μ α β M K : ℝ) :
             (96 * Real.sqrt μ * K * (3 + Real.sqrt (n + 1 : ℝ)) * transportConst R μ))))
           (min (β * μ / (12 * K * R * (1 + Real.sqrt (n + 1 : ℝ)))) (delta2 φ R μ α β M K))
       else min (β * μ / (12 * K * R * (1 + Real.sqrt (n + 1 : ℝ)))) (delta2 φ R μ α β M K) := rfl
+
 /-- Positivity of `ConstrainedVariational.delta3` under standard parameter assumptions. -/
 theorem delta3_pos (φ : E → ℝ) (n : ℕ) {R μ α β M K : ℝ}
     (hR : 1 < R) (hμ : 0 < μ) (hβ : 0 < β) (hM : 0 < M) (hK : 0 < K) :
@@ -173,10 +183,12 @@ theorem delta3_pos (φ : E → ℝ) (n : ℕ) {R μ α β M K : ℝ}
   have hC := transportConst_pos hR hμ
   exact pos_ite_cos_min hμ (div_pos hβ (by positivity))
     (lt_min (div_pos (mul_pos hβ hμ) (by positivity)) (delta2_pos φ hR hμ hβ hM hK))
+
 /-- Upper bound `delta3 φ n R μ α β M K ≤ delta2 φ R μ α β M K`. -/
 theorem delta3_le_delta2 (φ : E → ℝ) (n : ℕ) (R μ α β M K : ℝ) :
     delta3 φ n R μ α β M K ≤ delta2 φ R μ α β M K := by
   rw [delta3_def]; split_ifs; exacts [(min_le_right _ _).trans (min_le_right _ _), min_le_right _ _]
+
 private lemma delta3_le_linear_term (φ : E → ℝ) (n : ℕ) (R μ α β M K : ℝ) :
     delta3 φ n R μ α β M K ≤ β * μ / (12 * K * R * (1 + Real.sqrt (n + 1 : ℝ))) := by
   rw [delta3_def]; split_ifs; exacts [(min_le_right _ _).trans (min_le_left _ _), min_le_left _ _]
@@ -208,6 +220,7 @@ private lemma continuous_geodesic_time (ι : E →L[ℝ] H) (μ : ℝ) (u v : E)
   have h : Continuous (fun t : ℝ ↦ ‖ι v‖ / Real.sqrt μ * t) := by fun_prop
   exact ((Real.continuous_cos.comp h).smul continuous_const).add
     ((continuous_id.mul (Real.continuous_sinc.comp h)).smul continuous_const)
+
 private lemma continuous_geodesicDeriv_time (ι : E →L[ℝ] H) (μ : ℝ) (u v : E) :
     Continuous (fun t : ℝ ↦ geodesicDeriv ι μ t u v) := by
   rw [show (fun t : ℝ ↦ geodesicDeriv ι μ t u v) =
@@ -217,6 +230,7 @@ private lemma continuous_geodesicDeriv_time (ι : E →L[ℝ] H) (μ : ℝ) (u v
   have h : Continuous (fun t : ℝ ↦ ‖ι v‖ / Real.sqrt μ * t) := by fun_prop
   exact (((continuous_const.mul (Real.continuous_sin.comp h)).neg).smul continuous_const).add
     ((Real.continuous_cos.comp h).smul continuous_const)
+
 private lemma eq_of_arccos_inner_div_mu_eq_zero {ι : E →L[ℝ] H} (hι_inj : Function.Injective ι)
     {μ : ℝ} (hμ : 0 < μ) {u₀ u : E}
     (hu₀ : u₀ ∈ constraintManifold ι μ) (hu : u ∈ constraintManifold ι μ)
@@ -230,6 +244,7 @@ private lemma eq_of_arccos_inner_div_mu_eq_zero {ι : E →L[ℝ] H} (hι_inj : 
       (mem_constraintManifold_iff ι μ u₀).mp hu₀, (div_eq_one_iff_eq hμ.ne').mp hc1]; ring
   exact sub_eq_zero.mp
     (hι_inj ((norm_eq_zero.mp (sq_eq_zero_iff.mp hsq)).trans (map_zero ι).symm))
+
 private lemma one_sub_div_sqrt_le_inner_div_mu {ι : E →L[ℝ] H} (hι_norm : ‖ι‖ ≤ 1)
     {μ δ : ℝ} (hμ : 0 < μ) {u₀ u : E}
     (hu₀ : u₀ ∈ constraintManifold ι μ) (hu : u ∈ Metric.ball u₀ δ ∩ constraintManifold ι μ) :
@@ -248,6 +263,7 @@ private lemma one_sub_div_sqrt_le_inner_div_mu {ι : E →L[ℝ] H} (hι_norm : 
     rw [neg_div]; congr 1; rw [div_eq_div_iff hμ.ne' hsqrt.ne', mul_assoc, Real.mul_self_sqrt hμ.le]
   rw [hadd, add_div, div_self hμ.ne']
   linarith [div_le_div_of_nonneg_right (abs_le.mp hdiff).1 hμ.le]
+
 private lemma ne_neg_of_mem_ball_delta0 {ι : E →L[ℝ] H} (hι_norm : ‖ι‖ ≤ 1)
     {μ : ℝ} (hμ : 0 < μ) {u₀ u : E} (hu₀ : u₀ ∈ constraintManifold ι μ)
     (hu : u ∈ Metric.ball u₀ (delta0 μ) ∩ constraintManifold ι μ) :
@@ -274,6 +290,7 @@ theorem norm_image_expInv_le_sqrt_mul_arccos {ι : E →L[ℝ] H} (hι_inj : Fun
   rw [norm_image_expInv hι_inj hμ hu₀ hu.2 hne]
   exact ⟨mul_le_mul_of_nonneg_left
     (Real.arccos_le_arccos (one_sub_div_sqrt_le_inner_div_mu hι_norm hμ hu₀ hu)) hsqrt.le, hnn⟩
+
 private lemma norm_geodesic_expInv_le {ι : E →L[ℝ] H} (hι_inj : Function.Injective ι)
     (hι_norm : ‖ι‖ ≤ 1) {R μ : ℝ} (hμ : 0 < μ) {u₀ u : E}
     (hu₀ : u₀ ∈ Metric.ball 0 (R - 1) ∩ constraintManifold ι μ)
@@ -402,6 +419,7 @@ private lemma geodesic_rev_eq {ι : E →L[ℝ] H} (hι_inj : Function.Injective
           = (Real.sin θ ^ 2 + Real.cos θ ^ 2) * Real.sin (θ * t) := by ring
         _ = Real.sin (θ * t) := by rw [Real.sin_sq_add_cos_sq, one_mul]
     rw [hcu, hcu₀]
+
 private lemma geodesicDeriv_rev_eq {ι : E →L[ℝ] H} (hι_inj : Function.Injective ι)
     {μ : ℝ} (hμ : 0 < μ) {u₀ u : E}
     (hu₀ : u₀ ∈ constraintManifold ι μ) (hu : u ∈ constraintManifold ι μ) (hne : u ≠ -u₀)
@@ -416,6 +434,7 @@ private lemma geodesicDeriv_rev_eq {ι : E →L[ℝ] H} (hι_inj : Function.Inje
     rw [funext (geodesic_rev_eq hι_inj hμ hu₀ hu hne)]
     exact hasDerivAt_geodesic ι μ t u (expInv ι μ u u₀)
   exact h1.unique h2
+
 private lemma abs_covariantHessian_sub_le {ι : E →L[ℝ] H} {φ : E → ℝ}
     (hφ : ContDiff ℝ 2 φ) {u x y : E} {K : ℝ} (hK : ‖covariantHessian ι φ u‖ ≤ K) :
     |covariantHessian ι φ u x x - covariantHessian ι φ u y y| ≤ K * ‖x - y‖ * ‖x + y‖ := by
@@ -437,11 +456,13 @@ $A(t) x = -(\langle \iota x, \iota(\sigma'(t)) \rangle_H / \|G(\sigma(t))\|_E^2)
 noncomputable def parallelTransportGen (ι : E →L[ℝ] H) (σ σ' : ℝ → E) (t : ℝ) : E →L[ℝ] E :=
   -((innerSL ℝ (riemannianOperator ι (σ' t))).smulRight
     ((‖riemannianOperator ι (σ t)‖ ^ 2)⁻¹ • riemannianOperator ι (σ t)))
+
 /-- Definitional equality expanding `ConstrainedVariational.parallelTransportGen`. -/
 theorem parallelTransportGen_def (ι : E →L[ℝ] H) (σ σ' : ℝ → E) (t : ℝ) :
     parallelTransportGen ι σ σ' t =
       -((innerSL ℝ (riemannianOperator ι (σ' t))).smulRight
         ((‖riemannianOperator ι (σ t)‖ ^ 2)⁻¹ • riemannianOperator ι (σ t))) := rfl
+
 /-- Pointwise evaluation formula for `ConstrainedVariational.parallelTransportGen`. -/
 @[simp, grind =]
 theorem parallelTransportGen_apply (ι : E →L[ℝ] H) (σ σ' : ℝ → E) (t : ℝ) (x : E) :
@@ -455,10 +476,12 @@ theorem parallelTransportGen_apply (ι : E →L[ℝ] H) (σ σ' : ℝ → E) (t 
 `TauCeti.dysonSeriesLeft`. -/
 noncomputable def parallelTransportAlong (ι : E →L[ℝ] H) (σ σ' : ℝ → E) (t : ℝ) : E →L[ℝ] E :=
   TauCeti.dysonSeriesLeft (parallelTransportGen ι σ σ') t
+
 /-- Definitional equality expanding `ConstrainedVariational.parallelTransportAlong`. -/
 theorem parallelTransportAlong_def (ι : E →L[ℝ] H) (σ σ' : ℝ → E) (t : ℝ) :
     parallelTransportAlong ι σ σ' t =
       TauCeti.dysonSeriesLeft (parallelTransportGen ι σ σ') t := rfl
+
 /-- At $t = 0$, parallel transport along any curve is the identity operator. -/
 @[simp, grind =]
 theorem parallelTransportAlong_zero (ι : E →L[ℝ] H) (σ σ' : ℝ → E) :
@@ -470,6 +493,7 @@ $t \mapsto \sigma(t, u_0, \exp_{u_0}^{-1}(u))$ for $t \in [0, 1]$. -/
 noncomputable def radialParallelTransport (ι : E →L[ℝ] H) (μ : ℝ) (u₀ u : E) : E →L[ℝ] E :=
   parallelTransportAlong ι (fun t ↦ geodesic ι μ t u₀ (expInv ι μ u₀ u))
     (fun t ↦ geodesicDeriv ι μ t u₀ (expInv ι μ u₀ u)) 1
+
 /-- Definitional equality expanding `ConstrainedVariational.radialParallelTransport`. -/
 theorem radialParallelTransport_def (ι : E →L[ℝ] H) (μ : ℝ) (u₀ u : E) :
     radialParallelTransport ι μ u₀ u = parallelTransportAlong ι
@@ -480,9 +504,11 @@ theorem radialParallelTransport_def (ι : E →L[ℝ] H) (μ : ℝ) (u₀ u : E)
 noncomputable def transportedSubspace (ι : E →L[ℝ] H) (μ : ℝ) (u₀ u : E)
     (W : Submodule ℝ E) : Submodule ℝ E :=
   W.map (radialParallelTransport ι μ u₀ u).toLinearMap
+
 /-- Definitional equality expanding `ConstrainedVariational.transportedSubspace`. -/
 theorem transportedSubspace_def (ι : E →L[ℝ] H) (μ : ℝ) (u₀ u : E) (W : Submodule ℝ E) :
     transportedSubspace ι μ u₀ u W = W.map (radialParallelTransport ι μ u₀ u).toLinearMap := rfl
+
 /-- Membership characterization for `ConstrainedVariational.transportedSubspace`. -/
 @[simp, grind =]
 theorem mem_transportedSubspace_iff (ι : E →L[ℝ] H) (μ : ℝ) (u₀ u : E) (W : Submodule ℝ E)
@@ -559,6 +585,7 @@ theorem inner_parallelTransportAlong {ι : E →L[ℝ] H} {σ σ' : ℝ → E}
   calc ⟪φ t, ψ t⟫_ℝ = ⟪φ 0, ψ 0⟫_ℝ := is_const_of_deriv_eq_zero
         (fun s ↦ (hd_zero s).differentiableAt) (fun s ↦ (hd_zero s).deriv) t 0
     _ = ⟪w₀, z₀⟫_ℝ := by simp [φ, ψ]
+
 /-- Parallel transport along a $C^1$ curve preserves the $E$-norm of tangent vectors. -/
 theorem norm_parallelTransportAlong {ι : E →L[ℝ] H} {σ σ' : ℝ → E}
     (hσ' : ∀ t, HasDerivAt σ (σ' t) t) (hσ'_cont : Continuous σ')
@@ -569,10 +596,12 @@ theorem norm_parallelTransportAlong {ι : E →L[ℝ] H} {σ σ' : ℝ → E}
     rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]
     exact inner_parallelTransportAlong hσ' hσ'_cont hG hw₀ hw₀ t
   rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq (norm_nonneg _)]
+
 private lemma riemannianOperator_geodesic_ne_zero {ι : E →L[ℝ] H} {μ : ℝ} (hμ : 0 < μ)
     {u v : E} (hu : u ∈ constraintManifold ι μ) (hv : v ∈ tangentSubspace ι u) (t : ℝ) :
     riemannianOperator ι (geodesic ι μ t u v) ≠ 0 :=
   riemannianOperator_ne_zero_of_mem hμ (geodesic_mem_constraintManifold hμ hu hv t)
+
 /-- Radial parallel transport maps $T_{u_0} S_\mu$ into $T_u S_\mu$ for $u_0, u \in S_\mu$ with
 $u \neq -u_0$. -/
 theorem radialParallelTransport_mem_tangentSubspace {ι : E →L[ℝ] H}
@@ -588,6 +617,7 @@ theorem radialParallelTransport_mem_tangentSubspace {ι : E →L[ℝ] H}
   have hend : geodesic ι μ 1 u₀ (expInv ι μ u₀ u) = u := by
     rw [← expMap_def]; exact expMap_expInv hι_inj hμ hu₀ hu hne
   simpa [radialParallelTransport_def, hend] using hmem
+
 /-- Radial parallel transport $T_u$ preserves the $E$-inner product on $T_{u_0} S_\mu$. -/
 theorem inner_radialParallelTransport {ι : E →L[ℝ] H} {μ : ℝ} (hμ : 0 < μ) {u₀ : E}
     (hu₀ : u₀ ∈ constraintManifold ι μ) (u : E) {w₀ z₀ : E}
@@ -597,6 +627,7 @@ theorem inner_radialParallelTransport {ι : E →L[ℝ] H} {μ : ℝ} (hμ : 0 <
     (continuous_geodesicDeriv_time ι μ u₀ (expInv ι μ u₀ u))
     (riemannianOperator_geodesic_ne_zero hμ hu₀ (expInv_mem_tangentSubspace hμ hu₀ u))
     (by simpa using hw₀) (by simpa using hz₀) 1
+
 /-- Radial parallel transport $T_u$ preserves the $E$-norm on $T_{u_0} S_\mu$. -/
 theorem norm_radialParallelTransport {ι : E →L[ℝ] H} {μ : ℝ} (hμ : 0 < μ) {u₀ : E}
     (hu₀ : u₀ ∈ constraintManifold ι μ) (u : E) {w₀ : E} (hw₀ : w₀ ∈ tangentSubspace ι u₀) :
@@ -634,6 +665,7 @@ theorem radialParallelTransport_inv {ι : E →L[ℝ] H} (hι_inj : Function.Inj
     (continuous_geodesicDeriv_time ι μ u (expInv ι μ u u₀)) hG₂
   simpa [ψ, φ, radialParallelTransport_def, parallelTransportAlong_def, σ₂, σ₂'] using
     (TauCeti.eq_dysonSeriesLeft_apply hM₂ hψ_ode 1).symm
+
 /-- Radial parallel transport from $u_0$ to itself is the identity operator on $E$. -/
 @[simp, grind =]
 theorem radialParallelTransport_self {ι : E →L[ℝ] H} {μ : ℝ} (hμ : 0 < μ) {u₀ : E}
@@ -690,6 +722,7 @@ theorem transportedSubspace_le_tangentSubspace {ι : E →L[ℝ] H} (hι_inj : F
     transportedSubspace ι μ u₀ u W ≤ tangentSubspace ι u := by
   rintro _ ⟨w₀, hw₀, rfl⟩
   exact radialParallelTransport_mem_tangentSubspace hι_inj hμ hu₀ hu hne (hW hw₀)
+
 /-- Radial parallel transport preserves the dimension of any subspace $W \le E$ for
 $u_0, u \in S_\mu$ with $u \neq -u_0$. -/
 theorem finrank_transportedSubspace {ι : E →L[ℝ] H} (hι_inj : Function.Injective ι)
@@ -1075,6 +1108,7 @@ noncomputable def transportedGradProj (ι : E →L[ℝ] H) (μ : ℝ) (φ : E �
   let _ : (transportedSubspace ι μ u₀ u W).HasOrthogonalProjection :=
     Submodule.HasOrthogonalProjection.ofCompleteSpace _
   (transportedSubspace ι μ u₀ u W).starProjection (constrainedGrad ι φ u)
+
 /-- Definitional equality expanding `ConstrainedVariational.transportedGradProj`. -/
 theorem transportedGradProj_def (ι : E →L[ℝ] H) (μ : ℝ) (φ : E → ℝ) (u₀ : E)
     (W : Submodule ℝ E) [FiniteDimensional ℝ W] (u : E) :
@@ -1100,12 +1134,14 @@ noncomputable def projectedNegUnitGrad (ι : E →L[ℝ] H) (μ : ℝ) (φ : E �
     (W : Submodule ℝ E) [FiniteDimensional ℝ W] (u : E) : E :=
   @ite E (transportedGradProj ι μ φ u₀ W u = 0) (Classical.propDecidable _) 0
     (-(‖transportedGradProj ι μ φ u₀ W u‖⁻¹ • transportedGradProj ι μ φ u₀ W u))
+
 /-- Definitional equality expanding `ConstrainedVariational.projectedNegUnitGrad`. -/
 theorem projectedNegUnitGrad_def (ι : E →L[ℝ] H) (μ : ℝ) (φ : E → ℝ) (u₀ : E)
     (W : Submodule ℝ E) [FiniteDimensional ℝ W] (u : E) :
     projectedNegUnitGrad ι μ φ u₀ W u =
       @ite E (transportedGradProj ι μ φ u₀ W u = 0) (Classical.propDecidable _) 0
         (-(‖transportedGradProj ι μ φ u₀ W u‖⁻¹ • transportedGradProj ι μ φ u₀ W u)) := rfl
+
 /-- `ConstrainedVariational.projectedNegUnitGrad` always belongs to
 `transportedSubspace ι μ u₀ u W`. -/
 theorem projectedNegUnitGrad_mem_transportedSubspace (ι : E →L[ℝ] H) (μ : ℝ) (φ : E → ℝ) (u₀ : E)
@@ -1114,6 +1150,7 @@ theorem projectedNegUnitGrad_mem_transportedSubspace (ι : E →L[ℝ] H) (μ : 
   rw [projectedNegUnitGrad_def]; split_ifs
   exacts [Submodule.zero_mem _, Submodule.neg_mem _
     (Submodule.smul_mem _ _ (transportedGradProj_mem ι μ φ u₀ W u))]
+
 /-- Whenever `projectedNegUnitGrad ι μ φ u₀ W u ≠ 0`, it has unit norm. -/
 theorem norm_projectedNegUnitGrad_of_ne_zero {ι : E →L[ℝ] H} {μ : ℝ} {φ : E → ℝ} {u₀ : E}
     {W : Submodule ℝ E} [FiniteDimensional ℝ W] {u : E}
@@ -1122,6 +1159,7 @@ theorem norm_projectedNegUnitGrad_of_ne_zero {ι : E →L[ℝ] H} {μ : ℝ} {φ
   · exact absurd (by simp [hg]) h
   · rw [norm_neg, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (norm_pos_iff.mpr hg)),
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hg)]
+
 private lemma projectedNegUnitGrad_eq_zero_iff_gradProj (ι : E →L[ℝ] H) (μ : ℝ) (φ : E → ℝ)
     (u₀ : E) (W : Submodule ℝ E) [FiniteDimensional ℝ W] (u : E) :
     projectedNegUnitGrad ι μ φ u₀ W u = 0 ↔ transportedGradProj ι μ φ u₀ W u = 0 := by
@@ -1134,6 +1172,7 @@ private lemma projectedNegUnitGrad_eq_zero_iff_gradProj (ι : E →L[ℝ] H) (μ
       rw [norm_neg, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos),
         inv_mul_cancel₀ hpos.ne']
     rw [heq, norm_zero] at hnorm; norm_num at hnorm
+
 /-- `ConstrainedVariational.projectedNegUnitGrad` vanishes iff `fderiv ℝ φ u` vanishes on
 `transportedSubspace ι μ u₀ u W` (when $u_0, u \in S_\mu$, $u \neq -u_0$,
 $W \le T_{u_0} S_\mu$). -/
@@ -1156,6 +1195,7 @@ theorem projectedNegUnitGrad_eq_zero_iff {ι : E →L[ℝ] H} (hι_inj : Functio
     exact h w hw
   · rw [real_inner_comm, inner_constrainedGrad_eq_fderiv ι φ
       (transportedSubspace_le_tangentSubspace hι_inj hμ hu₀ hu hne hW_le hw)]; exact h w hw
+
 private lemma fderiv_projectedNegUnitGrad_eq_neg_norm {ι : E →L[ℝ] H}
     (hι_inj : Function.Injective ι) {μ : ℝ} (hμ : 0 < μ) {φ : E → ℝ} {u₀ u : E}
     (hu₀ : u₀ ∈ constraintManifold ι μ) (hu : u ∈ constraintManifold ι μ) (hne : u ≠ -u₀)

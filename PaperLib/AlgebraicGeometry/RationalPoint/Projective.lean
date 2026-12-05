@@ -104,6 +104,7 @@ noncomputable def projPointOfLinearMap (v : M →ₗ[R] L) (hv : v ≠ 0) :
   Proj.fromOfGlobalSections (homogeneousSubmodule R M)
     (((Scheme.ΓSpecIso (.of L)).inv.hom).comp (_root_.SymmetricAlgebra.lift v).toRingHom)
     (by rw [← Ideal.map_map, map_irrelevant_lift_eq_top hv, Ideal.map_top])
+
 theorem projPointOfLinearMap_def (v : M →ₗ[R] L) (hv : v ≠ 0) :
     projPointOfLinearMap v hv =
       Proj.fromOfGlobalSections (homogeneousSubmodule R M)
@@ -144,6 +145,7 @@ theorem projPointOfLinearMap_projToSpec (v : M →ₗ[R] L) (hv : v ≠ 0) :
   rw [projPointOfLinearMap_eq_awayLift hv hm, Category.assoc, awayι_projToSpec,
     ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 2; ext r; simp [← HomogeneousLocalization.algebraMap_eq]
+
 @[reassoc (attr := simp)]
 theorem projPointOfLinearMap_over (v : M →ₗ[R] L) (hv : v ≠ 0) :
     projPointOfLinearMap v hv ≫ (Proj (homogeneousSubmodule R M) ↘ Spec (.of R)) =
@@ -238,6 +240,7 @@ noncomputable def projPointOfProjectivization :
       ⟨projPointOfLinearMap v.1 v.2, projPointOfLinearMap_projToSpec v.1 v.2⟩)
     (by rintro ⟨_, ha⟩ ⟨b, hb⟩ t rfl; ext1
         exact projPointOfLinearMap_smul hb (by rintro rfl; simp at ha))
+
 theorem projPointOfProjectivization_def (p : Projectivization L (M →ₗ[R] L)) :
     projPointOfProjectivization R M L p =
       Projectivization.lift
@@ -245,6 +248,7 @@ theorem projPointOfProjectivization_def (p : Projectivization L (M →ₗ[R] L))
           ⟨projPointOfLinearMap v.1 v.2, projPointOfLinearMap_projToSpec v.1 v.2⟩)
         (by rintro ⟨_, ha⟩ ⟨b, hb⟩ t rfl; ext1
             exact projPointOfLinearMap_smul hb (by rintro rfl; simp at ha)) p := by rfl
+
 @[simp, grind =]
 theorem projPointOfProjectivization_mk (v : M →ₗ[R] L) (hv : v ≠ 0) :
     projPointOfProjectivization R M L (Projectivization.mk L v hv) =
@@ -321,14 +325,17 @@ noncomputable def projPointsEquivProjectivization :
       Projectivization L (M →ₗ[R] L) :=
   (Equiv.ofBijective (projPointOfProjectivization R M L)
     projPointOfProjectivization_bijective).symm
+
 theorem projPointsEquivProjectivization_def :
     projPointsEquivProjectivization R M L =
       (Equiv.ofBijective (projPointOfProjectivization R M L)
         projPointOfProjectivization_bijective).symm := by rfl
+
 @[simp, grind =]
 theorem projPointsEquivProjectivization_symm_mk (v : M →ₗ[R] L) (hv : v ≠ 0) :
     (projPointsEquivProjectivization R M L).symm (Projectivization.mk L v hv) =
       ⟨projPointOfLinearMap v hv, projPointOfLinearMap_projToSpec v hv⟩ := by rfl
+
 @[simp, grind =]
 theorem projPointsEquivProjectivization_mk (v : M →ₗ[R] L) (hv : v ≠ 0)
     {h : projPointOfLinearMap v hv ≫ projToSpec R M =
@@ -370,16 +377,19 @@ standard coordinate vectors gives $\mathrm{Hom}_R(\iota \to R, L) \simeq_L (\iot
 noncomputable def piLinearMapEquiv (R : Type*) [Semiring R] (L : Type*) [Semiring L]
     [Module R L] [SMulCommClass R L L] (ι : Type*) [Finite ι] : ((ι → R) →ₗ[R] L) ≃ₗ[L] (ι → L) :=
   let _ := Fintype.ofFinite ι; have := Classical.decEq ι; LinearEquiv.piRing R L ι L
+
 theorem piLinearMapEquiv_def (R : Type*) [Semiring R] (L : Type*) [Semiring L]
     [Module R L] [SMulCommClass R L L] (ι : Type*) [Finite ι] :
     piLinearMapEquiv R L ι =
       (let _ := Fintype.ofFinite ι; have := Classical.decEq ι; LinearEquiv.piRing R L ι L) := by rfl
+
 @[simp, grind =]
 theorem piLinearMapEquiv_apply {R L ι : Type*} [Semiring R] [Semiring L] [Module R L]
     [SMulCommClass R L L] [Finite ι] [DecidableEq ι] (v : (ι → R) →ₗ[R] L) (i : ι) :
     piLinearMapEquiv R L ι v i = v (Pi.single i 1) := by
   rw [piLinearMapEquiv_def]; simp only [LinearEquiv.piRing_apply]
   congr 1; ext j; simp [Pi.single_apply]
+
 @[simp, grind =]
 theorem piLinearMapEquiv_symm_apply {R L ι : Type*} [Semiring R] [Semiring L] [Module R L]
     [SMulCommClass R L L] [Fintype ι] (c : ι → L) (m : ι → R) :
@@ -403,12 +413,14 @@ noncomputable def projPiPointsEquivProjectivization :
       Projectivization L (ι → L) :=
   (projPointsEquivProjectivization R (ι → R) L).trans
     (projectivizationMapEquiv (piLinearMapEquiv R L ι))
+
 theorem projPiPointsEquivProjectivization_def
     (x : {x : Spec (.of L) ⟶ Proj (homogeneousSubmodule R (ι → R)) //
       x ≫ projToSpec R (ι → R) = Spec.map (CommRingCat.ofHom (algebraMap R L))}) :
     projPiPointsEquivProjectivization R L ι x =
       Projectivization.map (piLinearMapEquiv R L ι).toLinearMap
         (piLinearMapEquiv R L ι).injective (projPointsEquivProjectivization R (ι → R) L x) := by rfl
+
 @[simp, grind =]
 theorem projPiPointsEquivProjectivization_symm_mk (c : ι → L) (hc : c ≠ 0) :
     (projPiPointsEquivProjectivization R L ι).symm (Projectivization.mk L c hc) =
@@ -497,6 +509,7 @@ noncomputable def pointsEquivOnePoint :
   (Equiv.subtypeEquivRight (fun x ↦ by rw [SymmetricAlgebra.over_eq_projToSpec])).trans
     ((SymmetricAlgebra.projPiPointsEquivProjectivization R L (Fin 2)).trans
       (finTwoProjectivizationEquivOnePoint L))
+
 theorem pointsEquivOnePoint_symm_def (p : OnePoint L) :
     (pointsEquivOnePoint R L).symm p =
       (Equiv.subtypeEquivRight (fun x ↦ by rw [SymmetricAlgebra.over_eq_projToSpec])).symm
@@ -592,6 +605,7 @@ noncomputable def restrictToFractionRing (K : Type u) [CommRing K] [Algebra R K]
       {x : Spec (.of K) ⟶ X // x ≫ f = Spec.map (CommRingCat.ofHom (algebraMap R K))} :=
   fun s ↦ ⟨Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ s.1, by
     rw [Category.assoc, s.2, Category.comp_id]⟩
+
 theorem restrictToFractionRing_def (K : Type u) [CommRing K] [Algebra R K]
     (s : {s : Spec (.of R) ⟶ X // s ≫ f = 𝟙 (Spec (.of R))}) :
     f.restrictToFractionRing K s =
@@ -673,6 +687,7 @@ theorem valuativeSectionEquivOfValuativeCriterion_def (hf : ValuativeCriterion f
       Equiv.ofBijective (f.restrictToFractionRing K)
         ⟨f.restrictToFractionRing_injective_of_uniqueness hf.uniqueness,
           f.restrictToFractionRing_surjective_of_existence hf.existence⟩ := by rfl
+
 @[simp, grind =]
 theorem valuativeSectionEquivOfValuativeCriterion_apply (hf : ValuativeCriterion f)
     (s : {s : Spec (.of R) ⟶ X // s ≫ f = 𝟙 (Spec (.of R))}) :
@@ -699,6 +714,7 @@ theorem valuativeSectionEquiv_def [hp : IsProper f] :
     f.valuativeSectionEquiv K =
       f.valuativeSectionEquivOfValuativeCriterion K
         ((IsProper.eq_valuativeCriterion ▸ hp).1.1.1) := by rfl
+
 @[simp, grind =]
 theorem valuativeSectionEquiv_apply [IsProper f]
     (s : {s : Spec (.of R) ⟶ X // s ≫ f = 𝟙 (Spec (.of R))}) :
@@ -739,6 +755,7 @@ noncomputable def valuativeSectionEquivOfIsPullback [IsProper f] {X_K : Scheme.{
     {s : Spec (.of R) ⟶ X // s ≫ f = 𝟙 (Spec (.of R))} ≃
       {p : Spec (.of K) ⟶ X_K // p ≫ f_K = 𝟙 (Spec (.of K))} :=
   (f.valuativeSectionEquiv K).trans (pullbackGenericSectionEquiv hP).symm
+
 theorem valuativeSectionEquivOfIsPullback_def [IsProper f] {X_K : Scheme.{u}}
     {g : X_K ⟶ X} {f_K : X_K ⟶ Spec (.of K)}
     (hP : IsPullback g f_K f (Spec.map (CommRingCat.ofHom (algebraMap R K))))
@@ -746,6 +763,7 @@ theorem valuativeSectionEquivOfIsPullback_def [IsProper f] {X_K : Scheme.{u}}
     (f.valuativeSectionEquivOfIsPullback hP s).1 =
       hP.lift (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ s.1) (𝟙 _)
         (by rw [Category.assoc, s.2, Category.comp_id, Category.id_comp]) := by rfl
+
 @[simp, grind =]
 theorem valuativeSectionEquivOfIsPullback_comp [IsProper f] {X_K : Scheme.{u}}
     {g : X_K ⟶ X} {f_K : X_K ⟶ Spec (.of K)}
@@ -782,16 +800,19 @@ noncomputable def projSectionsEquivProjectivization :
     {s : Spec (.of R) ⟶ Proj (homogeneousSubmodule R M) //
       s ≫ projToSpec R M = 𝟙 (Spec (.of R))} ≃ Projectivization K (M →ₗ[R] K) :=
   ((projToSpec R M).valuativeSectionEquiv K).trans (projPointsEquivProjectivization R M K)
+
 theorem projSectionsEquivProjectivization_def :
     projSectionsEquivProjectivization R M K =
       ((projToSpec R M).valuativeSectionEquiv K).trans
         (projPointsEquivProjectivization R M K) := by rfl
+
 @[simp, grind =]
 theorem projSectionsEquivProjectivization_apply
     (s : {s : Spec (.of R) ⟶ Proj (homogeneousSubmodule R M) //
       s ≫ projToSpec R M = 𝟙 (Spec (.of R))}) :
     projSectionsEquivProjectivization R M K s =
       projPointsEquivProjectivization R M K ((projToSpec R M).restrictToFractionRing K s) := by rfl
+
 @[simp, grind =]
 theorem specMap_comp_projSectionsEquivProjectivization_symm_mk (v : M →ₗ[R] K) (hv : v ≠ 0) :
     Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
@@ -815,10 +836,12 @@ noncomputable def sectionsEquivOnePoint :
     {s : Spec (.of R) ⟶ projectiveLine R //
       s ≫ (projectiveLine R ↘ Spec (.of R)) = 𝟙 (Spec (.of R))} ≃ OnePoint K :=
   ((projectiveLine R ↘ Spec (.of R)).valuativeSectionEquiv K).trans (pointsEquivOnePoint R K)
+
 theorem sectionsEquivOnePoint_def :
     sectionsEquivOnePoint R K =
       ((projectiveLine R ↘ Spec (.of R)).valuativeSectionEquiv K).trans
         (pointsEquivOnePoint R K) := by rfl
+
 @[simp, grind =]
 theorem coe_sectionsEquivOnePoint_symm_infty :
     ((sectionsEquivOnePoint R K).symm ∞).1 = infinitySection R :=
@@ -826,6 +849,7 @@ theorem coe_sectionsEquivOnePoint_symm_infty :
     rw [sectionsEquivOnePoint_def, Equiv.symm_trans_apply,
       Scheme.Hom.valuativeSectionEquiv_symm_eq_iff, coe_pointsEquivOnePoint_symm_infty] :
     (sectionsEquivOnePoint R K).symm ∞ = ⟨infinitySection R, infinitySection_over R⟩)
+
 @[simp, grind =]
 theorem specMap_comp_sectionsEquivOnePoint_symm_coe (t : K) :
     Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
@@ -862,6 +886,7 @@ noncomputable def intLocTwoRatAlgebra :
   (Localization.mapToFractionRing ℚ (Ideal.span {(2 : ℤ)}).primeCompl
     (Localization.AtPrime (Ideal.span {(2 : ℤ)}))
     (Ideal.span {(2 : ℤ)}).primeCompl_le_nonZeroDivisors).toRingHom.toAlgebra
+
 theorem intLocTwoRatAlgebra_def :
     intLocTwoRatAlgebra =
       (Localization.mapToFractionRing ℚ (Ideal.span {(2 : ℤ)}).primeCompl

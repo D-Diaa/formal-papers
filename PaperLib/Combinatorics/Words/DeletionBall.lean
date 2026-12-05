@@ -210,11 +210,15 @@ lemma runCount_def (x : List α) :
   cases x with | nil => rfl | cons _ tl => cases tl <;> rfl
 
 @[simp, grind =] theorem runCount_nil : runCount ([] : List α) = 0 := rfl
+
 @[simp, grind =] theorem runCount_singleton (a : α) : runCount [a] = 1 := rfl
+
 @[simp, grind =] theorem runCount_cons_cons (a b : α) (xs : List α) :
     runCount (a :: b :: xs) = runCount (b :: xs) + if a = b then 0 else 1 := rfl
+
 theorem runCount_cons_cons_self (a : α) (xs : List α) :
     runCount (a :: a :: xs) = runCount (a :: xs) := by simp
+
 theorem runCount_cons_cons_of_ne {a b : α} (hab : a ≠ b) (xs : List α) :
     runCount (a :: b :: xs) = runCount (b :: xs) + 1 := by simp [hab]
 

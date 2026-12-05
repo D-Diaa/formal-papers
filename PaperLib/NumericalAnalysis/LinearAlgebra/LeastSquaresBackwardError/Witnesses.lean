@@ -8,42 +8,30 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Concrete `Fin 2` Evaluations and Sharpness Witnesses for Least-Squares Backward Error
+# Concrete `Fin 2` Sharpness Witnesses for Least-Squares Backward Error
 
-Explicit `2 × 2` evaluations and sharpness witnesses over `ℝ` (`Matrix (Fin 2) (Fin 2) ℝ`)
-across the variational, spectral, and Karlson–Waldén backward-error theory:
+Existential `2 × 2` witnesses over `ℝ` (`Matrix (Fin 2) (Fin 2) ℝ`) across the variational,
+spectral, and Karlson–Waldén backward-error theory:
 
-1. `Matrix.lsBackwardErrorSq_one_two_smul_one_fin_two`: explicit evaluation
-   `lsBackwardErrorSq 1 (2 • 1) 1 1 = 1` via Sun's variational equivalence.
-2. `Matrix.lsBackwardErrorInftySq_one_one_zero_fin_two` and
-   `Matrix.exists_lsBackwardErrorInftySq_range_gap_fin_two`: sharpness of the range hypothesis in
-   Sun's `θ = ∞` theorem (`lsBackwardErrorInftySq 1 1 0 = 2 > 0` while
-   `lsBinaryBackwardError 1 (lsConsistentR 1 1 0 0) ^ 2 = 0`).
-3. `Matrix.lsBinaryBackwardError_diagonal_fin_two_sq` and
-   `Matrix.lsBinaryBackwardError_diagonal_fin_two_negEig`: explicit negative-eigenvalue evaluation
-   on `diagonal ![2, 1]` and `diagonal ![1, 3]`, where `A * Aᵀ - R * Rᵀ = diagonal ![3, -8]`
-   gives `lsBinaryBackwardError A R ^ 2 = 2 < 10 = ‖R‖ ^ 2`.
-4. `Matrix.lsBinaryBackwardError_one_two_smul_one_fin_two_sq` and
-   `Matrix.exists_not_lsBinaryBackwardError_le_compl_pinv_fin_two`: necessity of the `‖A‖ ^ 2`
+1. `Matrix.exists_lsConsistentR_and_lsBackwardError_fin_two`: non-vacuity and strict positivity of
+   `lsBackwardErrorSq A B X 1 = lsBinaryBackwardError A (lsConsistentR A B X 1) ^ 2`.
+2. `Matrix.exists_lsBackwardErrorInftySq_range_gap_fin_two`: sharpness of the range hypothesis in
+   Sun's `θ = ∞` theorem, exhibiting `A, B, X` where the range condition fails while
+   `lsBackwardErrorInftySq A B X = 2` and
+   `lsBinaryBackwardError A (lsConsistentR A B X 0) ^ 2 = 0`.
+3. `Matrix.exists_lsBinaryBackwardError_negEig_fin_two`: existence of `A, R` with
+   `lsBinaryBackwardError A R ^ 2 = 2` and `lsBinaryBackwardError A R = Real.sqrt 2`.
+4. `Matrix.exists_not_lsBinaryBackwardError_le_compl_pinv_fin_two`: necessity of the `‖A‖ ^ 2`
    term in `lsBinaryBackwardError_le_sqrt_frobenius_sq_add_compl_pinv`.
-5. `Matrix.karlsonWalden_one_one_fin_two`, `Matrix.lsBinaryBackwardError_one_one_fin_two`, and
-   `Matrix.exists_karlsonWalden_lt_lsBinaryBackwardError_fin_two`: strict `1 < √2` separation
+5. `Matrix.exists_karlsonWalden_lt_lsBinaryBackwardError_fin_two`: strict `1 < √2` separation
    attaining equality in `lsBinaryBackwardError_le_sqrt_two_mul_karlsonWalden`.
 
 ## Main declarations
 
-- `Matrix.lsBackwardErrorSq_one_two_smul_one_fin_two`
 - `Matrix.exists_lsConsistentR_and_lsBackwardError_fin_two`
-- `Matrix.lsBackwardErrorInftySq_one_one_zero_fin_two`
-- `Matrix.lsBinaryBackwardError_lsConsistentR_one_one_zero_fin_two`
 - `Matrix.exists_lsBackwardErrorInftySq_range_gap_fin_two`
-- `Matrix.lsBinaryBackwardError_diagonal_fin_two_sq`
-- `Matrix.lsBinaryBackwardError_diagonal_fin_two_negEig`
 - `Matrix.exists_lsBinaryBackwardError_negEig_fin_two`
-- `Matrix.lsBinaryBackwardError_one_two_smul_one_fin_two_sq`
 - `Matrix.exists_not_lsBinaryBackwardError_le_compl_pinv_fin_two`
-- `Matrix.karlsonWalden_one_one_fin_two`
-- `Matrix.lsBinaryBackwardError_one_one_fin_two`
 - `Matrix.exists_karlsonWalden_lt_lsBinaryBackwardError_fin_two`
 -/
 
@@ -200,9 +188,8 @@ theorem exists_lsBackwardErrorInftySq_range_gap_fin_two :
       rw [lsConsistentR_def, hC, pinv_zero, Matrix.mul_zero]
     rw [hR, lsBinaryBackwardError_zero_right, sq, zero_mul]
 
-/-- Concrete `Fin 2` witness evaluating the spectral trace-negative formula on
-`A = diagonal ![2, 1]` and `R = diagonal ![1, 3]`, where `A * Aᵀ - R * Rᵀ = diagonal ![3, -8]`
-and `lsBinaryBackwardError A R ^ 2 = 2`. -/
+/-- Existential `Fin 2` witness establishing `lsBinaryBackwardError A R ^ 2 = 2` and
+`lsBinaryBackwardError A R = Real.sqrt 2` for some `A, R : Matrix (Fin 2) (Fin 2) ℝ`. -/
 theorem exists_lsBinaryBackwardError_negEig_fin_two :
     ∃ (A R : Matrix (Fin 2) (Fin 2) ℝ),
       lsBinaryBackwardError A R ^ 2 = 2 ∧ lsBinaryBackwardError A R = Real.sqrt 2 := by

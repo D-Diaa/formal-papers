@@ -241,11 +241,17 @@ instance instCoeOut (Φ : X → H) : CoeOut (FeatureRKHS Φ) H :=
   ⟨fun f ↦ (f.toSubmodule : H)⟩
 
 instance instZero (Φ : X → H) : Zero (FeatureRKHS Φ) := ⟨⟨0⟩⟩
+
 instance instAdd (Φ : X → H) : Add (FeatureRKHS Φ) := ⟨fun f g ↦ ⟨f.toSubmodule + g.toSubmodule⟩⟩
+
 instance instNeg (Φ : X → H) : Neg (FeatureRKHS Φ) := ⟨fun f ↦ ⟨-f.toSubmodule⟩⟩
+
 instance instSub (Φ : X → H) : Sub (FeatureRKHS Φ) := ⟨fun f g ↦ ⟨f.toSubmodule - g.toSubmodule⟩⟩
+
 instance instSMulNat (Φ : X → H) : SMul ℕ (FeatureRKHS Φ) := ⟨fun n f ↦ ⟨n • f.toSubmodule⟩⟩
+
 instance instSMulInt (Φ : X → H) : SMul ℤ (FeatureRKHS Φ) := ⟨fun z f ↦ ⟨z • f.toSubmodule⟩⟩
+
 instance instSMulReal (Φ : X → H) : SMul ℝ (FeatureRKHS Φ) := ⟨fun c f ↦ ⟨c • f.toSubmodule⟩⟩
 
 instance instAddCommGroup (Φ : X → H) : AddCommGroup (FeatureRKHS Φ) :=

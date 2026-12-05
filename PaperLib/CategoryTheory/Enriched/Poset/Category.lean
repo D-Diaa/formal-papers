@@ -110,6 +110,7 @@ theorem toPreorder_le_iff (A : PCat.{u, v} S) (a b : A.Ob) :
   { Hom := A.hom, id := fun a ↦ homOfLE (A.id_le a), comp := fun a b c ↦ homOfLE (A.comp_le a b c)
     id_comp := fun _ _ ↦ Subsingleton.elim _ _, comp_id := fun _ _ ↦ Subsingleton.elim _ _
     assoc := fun _ _ _ _ ↦ Subsingleton.elim _ _ }
+
 /-- The enriched hom-object in `A.toEnrichedCategory` agrees with `A.hom`. -/
 theorem toEnrichedCategory_Hom (A : PCat.{u, v} S) (a b : A.Ob) :
     let _ := S.toMonoidalCategory; let _ := A.toEnrichedCategory; (a ⟶[V] b) = A.hom a b := rfl
@@ -118,17 +119,21 @@ theorem toEnrichedCategory_Hom (A : PCat.{u, v} S) (a b : A.Ob) :
 def ofEnrichedCategory (S : SymMonPoset V) (α : Type v)
     (E : let _ := S.toMonoidalCategory; EnrichedCategory V α) : PCat.{u, v} S where
   Ob := α; hom := E.Hom; comp_le a b c := (E.comp a b c).le; id_le a := (E.id a).le
+
 /-- The object type of `PCat.ofEnrichedCategory S α E` is `α`. -/
 @[simp] theorem ofEnrichedCategory_Ob (S : SymMonPoset V) (α : Type v)
     (E : let _ := S.toMonoidalCategory; EnrichedCategory V α) :
     (ofEnrichedCategory S α E).Ob = α := rfl
+
 /-- The hom-object of `PCat.ofEnrichedCategory S α E` agrees with `E.Hom`. -/
 @[simp] theorem ofEnrichedCategory_hom (S : SymMonPoset V) (α : Type v)
     (E : let _ := S.toMonoidalCategory; EnrichedCategory V α) (a b : α) :
     (ofEnrichedCategory S α E).hom a b = E.Hom a b := rfl
+
 /-- Converting a `PCat S` to `EnrichedCategory` and back recovers the original `PCat S`. -/
 @[simp] theorem ofEnrichedCategory_toEnrichedCategory (A : PCat.{u, v} S) :
     ofEnrichedCategory S A.Ob A.toEnrichedCategory = A := by cases A; rfl
+
 /-- Converting an `EnrichedCategory V α` to `PCat S` and back recovers the original structure. -/
 @[simp] theorem toEnrichedCategory_ofEnrichedCategory (S : SymMonPoset V) (α : Type v)
     (E : let _ := S.toMonoidalCategory; EnrichedCategory V α) :
@@ -151,10 +156,12 @@ def enrichedCategoryEquiv (S : SymMonPoset V) (α : Type v) :
       id_comp := fun _ _ ↦ Subsingleton.elim _ _, comp_id := fun _ _ ↦ Subsingleton.elim _ _
       assoc := fun _ _ _ _ ↦ Subsingleton.elim _ _ }
   left_inv E := PCat.toEnrichedCategory_ofEnrichedCategory S α E; right_inv h := by cases h; rfl
+
 /-- Evaluation of `enrichedCategoryEquiv` on the underlying hom assignment. -/
 @[simp] theorem enrichedCategoryEquiv_apply (S : SymMonPoset V) (α : Type v)
     (E : let _ := S.toMonoidalCategory; EnrichedCategory V α) :
     (enrichedCategoryEquiv S α E).1 = E.Hom := rfl
+
 /-- Evaluation of the inverse of `enrichedCategoryEquiv` on hom-objects. -/
 @[simp] theorem enrichedCategoryEquiv_symm_apply_Hom (S : SymMonPoset V) (α : Type v)
     (h : { hom : α → α → V //
@@ -180,17 +187,21 @@ namespace PFunctor
 
 /-- The identity poset-enriched functor `PFunctor.id A : PFunctor A A`. -/
 def id (A : PCat.{u, v₁} S) : PFunctor A A where obj a := a; map_le _ _ := le_rfl
+
 /-- Composition of poset-enriched functors in diagrammatic (Mathlib categorical) order:
 `(F.comp G).obj a = G.obj (F.obj a)`. -/
 def comp {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
     (F : PFunctor A B) (G : PFunctor B C) : PFunctor A C where
   obj a := G.obj (F.obj a)
   map_le a a' := (F.map_le a a').trans (G.map_le (F.obj a) (F.obj a'))
+
 /-- The identity `PFunctor` fixes every object. -/
 @[simp] theorem id_obj (A : PCat.{u, v₁} S) (a : A.Ob) : (PFunctor.id A).obj a = a := rfl
+
 /-- Composition of `PFunctor`s acts on objects by `(F.comp G).obj a = G.obj (F.obj a)`. -/
 @[simp] theorem comp_obj {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
     (F : PFunctor A B) (G : PFunctor B C) (a : A.Ob) : (F.comp G).obj a = G.obj (F.obj a) := rfl
+
 /-- Associativity of `PFunctor` composition. -/
 @[simp] theorem comp_assoc {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S}
     {C : PCat.{u, v₃} S} {D : PCat.{u, v₄} S}
@@ -203,13 +214,17 @@ variable {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S}
 /-- Function coercion (`FunLike`) instance for poset-enriched functors. -/
 instance : FunLike (PFunctor A B) A.Ob B.Ob where
   coe F := F.obj; coe_injective _ _ h := PFunctor.ext h
+
 /-- Coercing a `PFunctor` to a function agrees with its `obj` field. -/
 @[simp] theorem coe_apply (F : PFunctor A B) (a : A.Ob) : F a = F.obj a := rfl
+
 /-- Projection `.obj` on `PFunctor.mk`. -/
 @[simp] theorem mk_obj (f : A.Ob → B.Ob) (h : ∀ a a' : A.Ob, A.hom a a' ≤ B.hom (f a) (f a')) :
     (PFunctor.mk f h).obj = f := rfl
+
 /-- Left unit law for `PFunctor` composition. -/
 @[simp] theorem id_comp (F : PFunctor A B) : (PFunctor.id A).comp F = F := rfl
+
 /-- Right unit law for `PFunctor` composition. -/
 @[simp] theorem comp_id (F : PFunctor A B) : F.comp (PFunctor.id B) = F := rfl
 
@@ -220,6 +235,7 @@ def toEnrichedFunctor (F : PFunctor A B) :
   let _ := S.toMonoidalCategory; let _ := A.toEnrichedCategory; let _ := B.toEnrichedCategory
   { obj := F.obj, map := fun a a' ↦ homOfLE (F.map_le a a')
     map_id := fun _ ↦ Subsingleton.elim _ _, map_comp := fun _ _ _ ↦ Subsingleton.elim _ _ }
+
 /-- Recover a `PFunctor A B` from a Mathlib `EnrichedFunctor V A.Ob B.Ob`. -/
 def ofEnrichedFunctor
     (F : let _ := S.toMonoidalCategory; let _ := A.toEnrichedCategory
@@ -238,11 +254,13 @@ def pfunctorEquivEnrichedFunctor (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) :
   right_inv F := by
     let _ := S.toMonoidalCategory; let _ := A.toEnrichedCategory; let _ := B.toEnrichedCategory
     exact EnrichedFunctor.ext V (fun _ ↦ rfl) (fun _ _ ↦ Subsingleton.elim _ _)
+
 /-- Evaluation of `pfunctorEquivEnrichedFunctor` on objects. -/
 @[simp] theorem pfunctorEquivEnrichedFunctor_apply_obj {A : PCat.{u, v₁} S}
     {B : PCat.{u, v₂} S} (F : PFunctor A B) (a : A.Ob) :
     let _ := S.toMonoidalCategory; let _ := A.toEnrichedCategory; let _ := B.toEnrichedCategory
     (pfunctorEquivEnrichedFunctor A B F).obj a = F.obj a := rfl
+
 /-- Evaluation of the inverse of `pfunctorEquivEnrichedFunctor` on objects. -/
 @[simp] theorem pfunctorEquivEnrichedFunctor_symm_apply_obj {A : PCat.{u, v₁} S}
     {B : PCat.{u, v₂} S} (F : let _ := S.toMonoidalCategory; let _ := A.toEnrichedCategory
@@ -259,9 +277,11 @@ instance instCategoryPCat (S : SymMonPoset V) :
 namespace PCat
 /-- The identity morphism in `Category (PCat.{u, v} S)` acts as the identity on objects. -/
 @[simp] theorem id_obj {A : PCat.{u, v} S} (a : A.Ob) : (𝟙 A : A ⟶ A).obj a = a := rfl
+
 /-- Composition in `Category (PCat.{u, v} S)` acts by `(F ≫ G).obj a = G.obj (F.obj a)`. -/
 @[simp] theorem comp_obj {A B C : PCat.{u, v} S} (F : A ⟶ B) (G : B ⟶ C) (a : A.Ob) :
     (F ≫ G).obj a = G.obj (F.obj a) := rfl
+
 /-- Two morphisms in `Category (PCat.{u, v} S)` are equal iff they agree on all objects. -/
 @[ext] theorem hom_ext {A B : PCat.{u, v} S} {F G : A ⟶ B}
     (h : ∀ a : A.Ob, F.obj a = G.obj a) : F = G := PFunctor.ext (funext h)
@@ -272,20 +292,25 @@ namespace PFunctor
 `A.hom a a' = B.hom (F.obj a) (F.obj a')` for all `a, a' : A.Ob`. -/
 def IsFullyFaithful {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} (F : PFunctor A B) : Prop :=
   ∀ a a' : A.Ob, A.hom a a' = B.hom (F.obj a) (F.obj a')
+
 /-- Unfolding lemma for `PFunctor.IsFullyFaithful`. -/
 theorem isFullyFaithful_def {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} (F : PFunctor A B) :
     F.IsFullyFaithful = ∀ a a' : A.Ob, A.hom a a' = B.hom (F.obj a) (F.obj a') := rfl
+
 /-- Characterization of `PFunctor.IsFullyFaithful`. -/
 theorem isFullyFaithful_iff {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S}
     (F : PFunctor A B) :
     F.IsFullyFaithful ↔ ∀ a a' : A.Ob, A.hom a a' = B.hom (F.obj a) (F.obj a') := Iff.rfl
+
 /-- Hom-object equality `B.hom (F.obj a) (F.obj a') = A.hom a a'` for fully faithful `F`. -/
 theorem IsFullyFaithful.hom_eq {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {F : PFunctor A B}
     (hF : F.IsFullyFaithful) (a a' : A.Ob) : B.hom (F.obj a) (F.obj a') = A.hom a a' :=
   (hF a a').symm
+
 /-- The identity poset-enriched functor is fully faithful. -/
 theorem IsFullyFaithful.id (A : PCat.{u, v₁} S) : (PFunctor.id A).IsFullyFaithful :=
   fun _ _ ↦ rfl
+
 /-- The composition of two fully faithful poset-enriched functors is fully faithful. -/
 theorem IsFullyFaithful.comp {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
     {F : PFunctor A B} {G : PFunctor B C}
@@ -310,6 +335,7 @@ namespace PIso
 /-- Reflexive poset-enriched isomorphism `PIso A A`. -/
 @[simps] def refl (A : PCat.{u, v₁} S) : PIso A A where
   hom := PFunctor.id A; inv := PFunctor.id A; hom_inv_id := rfl; inv_hom_id := rfl
+
 /-- Transitivity of poset-enriched isomorphisms. -/
 @[simps] def trans {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
     (e₁ : PIso A B) (e₂ : PIso B C) : PIso A C where
@@ -331,25 +357,31 @@ theorem ext_hom {e₁ e₂ : PIso A B} (h : e₁.hom = e₂.hom) : e₁ = e₂ :
     _ = (e₂.inv.comp e₂.hom).comp e₁.inv := by rw [e₂.inv_hom_id]
     _ = e₂.inv.comp (e₁.hom.comp e₁.inv) := by rw [PFunctor.comp_assoc, h]
     _ = e₂.inv := by rw [e₁.hom_inv_id]; rfl
+
 /-- Pointwise left inverse evaluation `(e.inv.obj (e.hom.obj a)) = a`. -/
 @[simp] theorem hom_inv_id_obj (e : PIso A B) (a : A.Ob) : e.inv.obj (e.hom.obj a) = a :=
   congrArg (fun F : PFunctor A A ↦ F.obj a) e.hom_inv_id
+
 /-- Pointwise right inverse evaluation `(e.hom.obj (e.inv.obj b)) = b`. -/
 @[simp] theorem inv_hom_id_obj (e : PIso A B) (b : B.Ob) : e.hom.obj (e.inv.obj b) = b :=
   congrArg (fun F : PFunctor B B ↦ F.obj b) e.inv_hom_id
+
 /-- Symmetry of poset-enriched isomorphisms. -/
 @[simps] def symm (e : PIso A B) : PIso B A where
   hom := e.inv; inv := e.hom; hom_inv_id := e.inv_hom_id; inv_hom_id := e.hom_inv_id
+
 /-- The underlying bijection on object types induced by a `PIso A B`. -/
 @[simps] def toEquiv (e : PIso A B) : A.Ob ≃ B.Ob where
   toFun := e.hom.obj; invFun := e.inv.obj
   left_inv := e.hom_inv_id_obj; right_inv := e.inv_hom_id_obj
+
 /-- The forward functor of a `PIso` is fully faithful. -/
 theorem hom_isFullyFaithful (e : PIso A B) : e.hom.IsFullyFaithful := fun a a' ↦ by
   refine le_antisymm (e.hom.map_le a a') ?_
   calc B.hom (e.hom.obj a) (e.hom.obj a')
     _ ≤ A.hom (e.inv.obj (e.hom.obj a)) (e.inv.obj (e.hom.obj a')) := e.inv.map_le _ _
     _ = A.hom a a' := by rw [e.hom_inv_id_obj a, e.hom_inv_id_obj a']
+
 /-- The inverse functor of a `PIso` is fully faithful. -/
 theorem inv_isFullyFaithful (e : PIso A B) : e.inv.IsFullyFaithful := e.symm.hom_isFullyFaithful
 end
@@ -367,14 +399,18 @@ namespace PFunctor
 inverse `G : PFunctor B A` satisfying `F.comp G = PFunctor.id A` and `G.comp F = PFunctor.id B`. -/
 def IsIso {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} (F : PFunctor A B) : Prop :=
   ∃ G : PFunctor B A, F.comp G = PFunctor.id A ∧ G.comp F = PFunctor.id B
+
 /-- Unfolding lemma for `PFunctor.IsIso`. -/
 theorem isIso_def {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} (F : PFunctor A B) :
     F.IsIso = (∃ G : PFunctor B A, F.comp G = PFunctor.id A ∧ G.comp F = PFunctor.id B) := rfl
+
 /-- Characterization of `PFunctor.IsIso`. -/
 theorem isIso_iff {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} (F : PFunctor A B) :
     F.IsIso ↔ ∃ G : PFunctor B A, F.comp G = PFunctor.id A ∧ G.comp F = PFunctor.id B := Iff.rfl
+
 /-- The identity poset-enriched functor is an isomorphism. -/
 theorem IsIso.id (A : PCat.{u, v₁} S) : (PFunctor.id A).IsIso := ⟨PFunctor.id A, rfl, rfl⟩
+
 /-- The composition of two poset-enriched isomorphisms is an isomorphism. -/
 theorem IsIso.comp {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
     {F : PFunctor A B} {G : PFunctor B C} (hF : F.IsIso) (hG : G.IsIso) : (F.comp G).IsIso := by
@@ -408,8 +444,10 @@ section
 variable {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S}
 /-- Forward functor of a `PIso` satisfies `PFunctor.IsIso`. -/
 theorem isIso_hom (e : PIso A B) : e.hom.IsIso := ⟨e.inv, e.hom_inv_id, e.inv_hom_id⟩
+
 /-- Inverse functor of a `PIso` satisfies `PFunctor.IsIso`. -/
 theorem isIso_inv (e : PIso A B) : e.inv.IsIso := e.symm.isIso_hom
+
 /-- Construct an explicit `PIso A B` from a fully faithful `PFunctor A B` and an equivalence
 `e : A.Ob ≃ B.Ob` agreeing pointwise with `F.obj`. -/
 def ofFullyFaithfulEquiv (F : PFunctor A B) (hff : F.IsFullyFaithful) (e : A.Ob ≃ B.Ob)
@@ -423,14 +461,17 @@ def ofFullyFaithfulEquiv (F : PFunctor A B) (hff : F.IsFullyFaithful) (e : A.Ob 
         rw [h1, hff.hom_eq] }
   hom_inv_id := by ext a; change e.symm (F.obj a) = a; rw [← he a, e.symm_apply_apply]
   inv_hom_id := by ext b; change F.obj (e.symm b) = b; rw [← he (e.symm b), e.apply_symm_apply]
+
 /-- The forward functor of `PIso.ofFullyFaithfulEquiv` is `F`. -/
 @[simp] theorem ofFullyFaithfulEquiv_hom (F : PFunctor A B) (hff : F.IsFullyFaithful)
     (e : A.Ob ≃ B.Ob) (he : ∀ a : A.Ob, e a = F.obj a) :
     (ofFullyFaithfulEquiv F hff e he).hom = F := rfl
+
 /-- The inverse object map of `PIso.ofFullyFaithfulEquiv` is `e.symm`. -/
 @[simp] theorem ofFullyFaithfulEquiv_inv_obj (F : PFunctor A B) (hff : F.IsFullyFaithful)
     (e : A.Ob ≃ B.Ob) (he : ∀ a : A.Ob, e a = F.obj a) (b : B.Ob) :
     (ofFullyFaithfulEquiv F hff e he).inv.obj b = e.symm b := rfl
+
 /-- The underlying equivalence of `PIso.ofFullyFaithfulEquiv` agrees with `e`. -/
 @[simp] theorem ofFullyFaithfulEquiv_toEquiv (F : PFunctor A B) (hff : F.IsFullyFaithful)
     (e : A.Ob ≃ B.Ob) (he : ∀ a : A.Ob, e a = F.obj a) :
@@ -441,6 +482,7 @@ end PIso
 /-- Categorical isomorphism in `Category (PCat.{u, v} S)` coincides with `PFunctor.IsIso`. -/
 theorem PCat.isIso_iff_pFunctor_isIso {A B : PCat.{u, v} S} (F : A ⟶ B) :
     CategoryTheory.IsIso F ↔ PFunctor.IsIso F := ⟨fun h ↦ h.out, fun h ↦ ⟨h⟩⟩
+
 /-- In `Category (PCat.{u, v} S)`, a morphism `F : A ⟶ B` is a categorical isomorphism if and
 only if it is fully faithful and bijective on objects. -/
 theorem PCat.isIso_iff_isFullyFaithful_and_bijective {A B : PCat.{u, v} S} (F : A ⟶ B) :
@@ -460,22 +502,29 @@ variable {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S}
 /-- The canonical $2$-categorical ordering `F ⇒ G` on parallel poset-enriched functors
 `F, G : PFunctor A B`, defined by `∀ a : A.Ob, S.unit ≤ B.hom (F.obj a) (G.obj a)`. -/
 def CanLe (F G : PFunctor A B) : Prop := ∀ a : A.Ob, S.unit ≤ B.hom (F.obj a) (G.obj a)
+
 /-- Unfolding lemma for `PFunctor.CanLe`. -/
 theorem canLe_def (F G : PFunctor A B) :
     F.CanLe G = ∀ a : A.Ob, S.unit ≤ B.hom (F.obj a) (G.obj a) := rfl
+
 /-- Characterization of `PFunctor.CanLe`. -/
 theorem canLe_iff (F G : PFunctor A B) :
     F.CanLe G ↔ ∀ a : A.Ob, S.unit ≤ B.hom (F.obj a) (G.obj a) := Iff.rfl
+
 /-- Reflexivity of `PFunctor.CanLe`. -/
 theorem CanLe.refl (F : PFunctor A B) : F.CanLe F := fun a ↦ B.id_le (F.obj a)
+
 /-- Transitivity of `PFunctor.CanLe`. -/
 theorem CanLe.trans {F G H : PFunctor A B} (hFG : F.CanLe G) (hGH : G.CanLe H) : F.CanLe H :=
   fun a ↦ B.unit_le_trans (hFG a) (hGH a)
+
 /-- The canonical preorder on parallel poset-enriched functors `PFunctor A B`. -/
 instance instPreorder : Preorder (PFunctor A B) where
   le := CanLe; le_refl := CanLe.refl; le_trans _ _ _ := CanLe.trans
+
 /-- Equivalence between `F ≤ G` in `Preorder (PFunctor A B)` and `F.CanLe G`. -/
 theorem le_iff_canLe (F G : PFunctor A B) : F ≤ G ↔ F.CanLe G := Iff.rfl
+
 /-- Pointwise characterization of `F ≤ G` in `Preorder (PFunctor A B)`. -/
 theorem le_iff (F G : PFunctor A B) :
     F ≤ G ↔ ∀ a : A.Ob, S.unit ≤ B.hom (F.obj a) (G.obj a) := Iff.rfl
@@ -487,18 +536,23 @@ variable {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
 theorem CanLe.comp {F G : PFunctor A B} {H K : PFunctor B C}
     (hFG : F.CanLe G) (hHK : H.CanLe K) : (F.comp H).CanLe (G.comp K) := fun a ↦
   C.unit_le_trans ((hFG a).trans (H.map_le (F.obj a) (G.obj a))) (hHK (G.obj a))
+
 /-- Left whiskering preserves `CanLe`. -/
 theorem CanLe.whiskerLeft (F : PFunctor A B) {H K : PFunctor B C} (hHK : H.CanLe K) :
     (F.comp H).CanLe (F.comp K) := (CanLe.refl F).comp hHK
+
 /-- Right whiskering preserves `CanLe`. -/
 theorem CanLe.whiskerRight {F G : PFunctor A B} (hFG : F.CanLe G) (H : PFunctor B C) :
     (F.comp H).CanLe (G.comp H) := hFG.comp (CanLe.refl H)
+
 /-- Horizontal composition monotonicity for `≤` on `PFunctor`. -/
 theorem comp_mono {F G : PFunctor A B} {H K : PFunctor B C} (hFG : F ≤ G) (hHK : H ≤ K) :
     F.comp H ≤ G.comp K := hFG.comp hHK
+
 /-- Left whiskering monotonicity for `≤` on `PFunctor`. -/
 theorem whiskerLeft_le (F : PFunctor A B) {H K : PFunctor B C} (hHK : H ≤ K) :
     F.comp H ≤ F.comp K := CanLe.whiskerLeft F hHK
+
 /-- Right whiskering monotonicity for `≤` on `PFunctor`. -/
 theorem whiskerRight_le {F G : PFunctor A B} (hFG : F ≤ G) (H : PFunctor B C) :
     F.comp H ≤ G.comp H := CanLe.whiskerRight hFG H
@@ -597,10 +651,13 @@ def op (A : PCat.{u, v} S) : PCat.{u, v} S where
   Ob := A.Ob; hom a b := A.hom b a
   comp_le a b c := by rw [S.tensor_comm]; exact A.comp_le c b a
   id_le := A.id_le
+
 /-- The object type of `A.op` is `A.Ob`. -/
 @[simp] theorem op_Ob (A : PCat.{u, v} S) : A.op.Ob = A.Ob := rfl
+
 /-- The hom-objects of `A.op` are reversed: `A.op.hom a b = A.hom b a`. -/
 @[simp] theorem op_hom (A : PCat.{u, v} S) (a b : A.Ob) : A.op.hom a b = A.hom b a := rfl
+
 /-- Taking the opposite `V`-category twice is the identity on the nose. -/
 @[simp] theorem op_op (A : PCat.{u, v} S) : A.op.op = A := by cases A; rfl
 end PCat
@@ -610,8 +667,10 @@ namespace PFunctor
 @[simps] def op {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} (F : PFunctor A B) :
     PFunctor A.op B.op where
   obj := F.obj; map_le a a' := F.map_le a' a
+
 /-- Opposite of the identity `PFunctor`. -/
 @[simp] theorem op_id (A : PCat.{u, v₁} S) : (PFunctor.id A).op = PFunctor.id A.op := rfl
+
 /-- Opposite of a composite `PFunctor`. -/
 @[simp] theorem op_comp {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S} {C : PCat.{u, v₃} S}
     (F : PFunctor A B) (G : PFunctor B C) : (F.comp G).op = F.op.comp G.op := rfl
@@ -619,12 +678,15 @@ section
 variable {A : PCat.{u, v₁} S} {B : PCat.{u, v₂} S}
 /-- Taking the opposite of a `PFunctor` twice recovers `F`. -/
 theorem op_op (F : PFunctor A B) : F.op.op = F := rfl
+
 /-- Opposite preserves full faithfulness of `PFunctor`s. -/
 theorem op_isFullyFaithful_iff (F : PFunctor A B) : F.op.IsFullyFaithful ↔ F.IsFullyFaithful :=
   ⟨fun h a a' ↦ h a' a, fun h a a' ↦ h a' a⟩
+
 /-- Opposite preserves `PFunctor.IsIso`. -/
 theorem op_isIso_iff (F : PFunctor A B) : F.op.IsIso ↔ F.IsIso := by
   simp only [isIso_iff_isFullyFaithful_and_bijective, op_isFullyFaithful_iff]; rfl
+
 /-- Taking opposite `V`-functors reverses `CanLe`: `G.op.CanLe F.op ↔ F.CanLe G`. -/
 theorem op_canLe_iff (F G : PFunctor A B) : G.op.CanLe F.op ↔ F.CanLe G := Iff.rfl
 end
@@ -650,19 +712,24 @@ def SymMonClosedPoset.selfCat (S : SymMonClosedPoset V) : PCat.{u, u} S.toSymMon
   Ob := V; hom x y := S.ihom x y
   comp_le x y z := by rw [S.tensor_comm, S.tensor_le_iff_le_ihom]; exact S.comp_le x y z
   id_le x := S.unit_le_ihom_self x
+
 /-- The object type of `S.selfCat` is `V`. -/
 @[simp] theorem selfCat_Ob (S : SymMonClosedPoset V) : S.selfCat.Ob = V := rfl
+
 /-- The hom-object of `S.selfCat` from `x` to `y` is `S.ihom x y`. -/
 @[simp] theorem selfCat_hom (S : SymMonClosedPoset V) (x y : V) :
     S.selfCat.hom x y = S.ihom x y := rfl
+
 /-- The underlying preorder of `S.selfCat` coincides with the partial order on `V`. -/
 theorem selfCat_unit_le_hom_iff (S : SymMonClosedPoset V) (x y : V) :
     S.unit ≤ S.selfCat.hom x y ↔ x ≤ y := S.toSymClosedPoset.unit_le_ihom_iff
+
 /-- For parallel `V`-functors `F, G : PFunctor A S.selfCat`, `F.CanLe G` is pointwise `≤`. -/
 theorem selfCat_canLe_iff (S : SymMonClosedPoset V) {A : PCat.{u, v} S.toSymMonPoset}
     (F G : PFunctor A S.selfCat) : F.CanLe G ↔ ∀ a : A.Ob, @LE.le V _ (F.obj a) (G.obj a) := by
   simp only [PFunctor.canLe_iff]
   exact forall_congr' fun a ↦ selfCat_unit_le_hom_iff S (F.obj a) (G.obj a)
+
 /-- For parallel `V`-functors `F, G : PFunctor A S.selfCat`, `F ≤ G` is pointwise `≤`. -/
 theorem selfCat_le_iff (S : SymMonClosedPoset V) {A : PCat.{u, v} S.toSymMonPoset}
     (F G : PFunctor A S.selfCat) : F ≤ G ↔ ∀ a : A.Ob, @LE.le V _ (F.obj a) (G.obj a) :=
@@ -671,14 +738,17 @@ theorem selfCat_le_iff (S : SymMonClosedPoset V) {A : PCat.{u, v} S.toSymMonPose
 /-- A presheaf on `A : PCat S.toSymMonPoset` is a `V`-functor `A.op → S.selfCat`. -/
 abbrev Presheaf (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset) : Type (max v u) :=
   PFunctor A.op S.selfCat
+
 /-- A copresheaf on `A : PCat S.toSymMonPoset` is a `V`-functor `A → S.selfCat`. -/
 abbrev Copresheaf (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset) : Type (max v u) :=
   PFunctor A S.selfCat
+
 /-- Characterization of presheaf functoriality via `S.tensor (A.hom a' a) (P.obj a) ≤ P.obj a'`. -/
 theorem presheaf_map_le_iff (S : SymMonClosedPoset V) {A : PCat.{u, v} S.toSymMonPoset}
     (P : Presheaf S A) (a a' : A.Ob) :
     (A.hom a' a ≤ S.ihom (P.obj a) (P.obj a')) ↔ S.tensor (A.hom a' a) (P.obj a) ≤ P.obj a' :=
   (S.tensor_le_iff_le_ihom _ _ _).symm
+
 /-- Characterization of copresheaf functoriality via
 `S.tensor (Q.obj a) (A.hom a a') ≤ Q.obj a'`. -/
 theorem copresheaf_map_le_iff (S : SymMonClosedPoset V) {A : PCat.{u, v} S.toSymMonPoset}
@@ -693,6 +763,7 @@ def yonedaObj (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset) (b : A
   map_le a a' := by
     change A.hom a' a ≤ S.ihom (A.hom a b) (A.hom a' b)
     rw [← S.tensor_le_iff_le_ihom]; exact A.comp_le a' a b
+
 /-- Evaluation of the representable presheaf `yonedaObj S A b` on an object `a : A.Ob`. -/
 @[simp] theorem yonedaObj_obj (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset)
     (b a : A.Ob) : ((yonedaObj S A b).obj a : V) = A.hom a b := rfl
@@ -704,6 +775,7 @@ def coYonedaObj (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset) (a :
   map_le b b' := by
     change A.hom b b' ≤ S.ihom (A.hom a b) (A.hom a b')
     rw [← S.tensor_le_iff_le_ihom, S.tensor_comm]; exact A.comp_le a b b'
+
 /-- Evaluation of the representable copresheaf `coYonedaObj S A a` on an object `b : A.Ob`. -/
 @[simp] theorem coYonedaObj_obj (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset)
     (a b : A.Ob) : ((coYonedaObj S A a).obj b : V) = A.hom a b := rfl
@@ -726,12 +798,15 @@ def funCat (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) : PCat.{u, max v₁ v�
     (S.tensor_mono (iInf_le (fun x ↦ B.hom (F.obj x) (G.obj x)) a)
       (iInf_le (fun x ↦ B.hom (G.obj x) (H.obj x)) a)).trans (B.comp_le _ _ _)
   id_le F := le_iInf fun a ↦ B.id_le (F.obj a)
+
 /-- The object type of `A.funCat B` is `PFunctor A B`. -/
 @[simp] theorem funCat_Ob (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) :
     (A.funCat B).Ob = PFunctor A B := rfl
+
 /-- The hom-object in `A.funCat B` from `F` to `G` is `⨅ a : A.Ob, B.hom (F.obj a) (G.obj a)`. -/
 @[simp] theorem funCat_hom (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) (F G : PFunctor A B) :
     (A.funCat B).hom F G = ⨅ a : A.Ob, B.hom (F.obj a) (G.obj a) := rfl
+
 /-- The underlying preorder of `A.funCat B` coincides with `PFunctor.CanLe`. -/
 theorem funCat_unit_le_hom_iff (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) (F G : PFunctor A B) :
     S.unit ≤ (A.funCat B).hom F G ↔ F.CanLe G := by
@@ -748,16 +823,20 @@ def precompFunctor {A' : PCat.{u, v₁} S} {A : PCat.{u, v₂} S} (F : PFunctor 
   map_le G H := by
     simp only [PCat.funCat_hom]
     exact le_iInf fun a' ↦ iInf_le (fun a ↦ B.hom (G.obj a) (H.obj a)) (F.obj a')
+
 /-- Evaluation of `precompFunctor F B` on `G`. -/
 @[simp] theorem precompFunctor_obj {A' : PCat.{u, v₁} S} {A : PCat.{u, v₂} S} (F : PFunctor A' A)
     (B : PCat.{u, v₃} S) (G : PFunctor A B) : (precompFunctor F B).obj G = F.comp G := rfl
+
 /-- Precomposition by the identity is the identity on `A.funCat B`. -/
 @[simp] theorem precompFunctor_id (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) :
     precompFunctor (PFunctor.id A) B = PFunctor.id (A.funCat B) := rfl
+
 /-- Contravariant functoriality of `precompFunctor`. -/
 @[simp] theorem precompFunctor_comp {A'' : PCat.{u, v₁} S} {A' : PCat.{u, v₂} S}
     {A : PCat.{u, v₃} S} (F : PFunctor A'' A') (G : PFunctor A' A) (B : PCat.{u, v₄} S) :
     precompFunctor (F.comp G) B = (precompFunctor G B).comp (precompFunctor F B) := rfl
+
 /-- Precomposition along a functor surjective on objects is fully faithful. -/
 theorem precompFunctor_isFullyFaithful_of_surjective {A' : PCat.{u, v₁} S}
     {A : PCat.{u, v₂} S} {F : PFunctor A' A} (hsurj : Function.Surjective F.obj)
@@ -767,6 +846,7 @@ theorem precompFunctor_isFullyFaithful_of_surjective {A' : PCat.{u, v₁} S}
     ⨅ a : A.Ob, B.hom (G.obj a) (H.obj a)
   refine le_iInf fun a ↦ ?_; obtain ⟨a', rfl⟩ := hsurj a
   exact iInf_le (fun x ↦ B.hom (G.obj (F.obj x)) (H.obj (F.obj x))) a'
+
 /-- Monotonicity of `precompFunctor` with respect to `CanLe`. -/
 theorem precompFunctor_mono {A' : PCat.{u, v₁} S} {A : PCat.{u, v₂} S} {F F' : PFunctor A' A}
     (hFF' : F.CanLe F') (B : PCat.{u, v₃} S) :
@@ -782,17 +862,21 @@ def postcompFunctor (A : PCat.{u, v₁} S) {B : PCat.{u, v₂} S} {B' : PCat.{u,
     simp only [PCat.funCat_hom]
     exact le_iInf fun a ↦
       (iInf_le (fun x ↦ B.hom (F.obj x) (H.obj x)) a).trans (G.map_le (F.obj a) (H.obj a))
+
 /-- Evaluation of `postcompFunctor A G` on `F`. -/
 @[simp] theorem postcompFunctor_obj (A : PCat.{u, v₁} S) {B : PCat.{u, v₂} S}
     {B' : PCat.{u, v₃} S} (G : PFunctor B B') (F : PFunctor A B) :
     (postcompFunctor A G).obj F = F.comp G := rfl
+
 /-- Postcomposition by the identity is the identity on `A.funCat B`. -/
 @[simp] theorem postcompFunctor_id (A : PCat.{u, v₁} S) (B : PCat.{u, v₂} S) :
     postcompFunctor A (PFunctor.id B) = PFunctor.id (A.funCat B) := rfl
+
 /-- Functoriality of `postcompFunctor`. -/
 @[simp] theorem postcompFunctor_comp (A : PCat.{u, v₁} S) {B : PCat.{u, v₂} S}
     {B' : PCat.{u, v₃} S} {B'' : PCat.{u, v₄} S} (G : PFunctor B B') (H : PFunctor B' B'') :
     postcompFunctor A (G.comp H) = (postcompFunctor A G).comp (postcompFunctor A H) := rfl
+
 /-- Postcomposition along a fully faithful functor is fully faithful. -/
 theorem postcompFunctor_isFullyFaithful (A : PCat.{u, v₁} S) {B : PCat.{u, v₂} S}
     {B' : PCat.{u, v₃} S} {G : PFunctor B B'} (hG : G.IsFullyFaithful) :
@@ -800,6 +884,7 @@ theorem postcompFunctor_isFullyFaithful (A : PCat.{u, v₁} S) {B : PCat.{u, v�
   change ⨅ a : A.Ob, B.hom (F.obj a) (H.obj a) =
     ⨅ a : A.Ob, B'.hom (G.obj (F.obj a)) (G.obj (H.obj a))
   exact iInf_congr fun a ↦ hG (F.obj a) (H.obj a)
+
 /-- Monotonicity of `postcompFunctor` with respect to `CanLe`. -/
 theorem postcompFunctor_mono (A : PCat.{u, v₁} S) {B : PCat.{u, v₂} S} {B' : PCat.{u, v₃} S}
     {G G' : PFunctor B B'} (hGG' : G.CanLe G') :
@@ -823,11 +908,13 @@ def PIso.funCatCongr {S : SymMonPoset V} {A : PCat.{u, v₁} S} {A' : PCat.{u, v
     ext G; refine PFunctor.ext (funext fun a' ↦ ?_)
     change e₂.hom.obj (e₂.inv.obj (G.obj (e₁.hom.obj (e₁.inv.obj a')))) = G.obj a'
     rw [e₁.inv_hom_id_obj, e₂.inv_hom_id_obj]
+
 /-- Evaluation of `(PIso.funCatCongr e₁ e₂).hom` on `F : PFunctor A B`. -/
 @[simp] theorem PIso.funCatCongr_hom_obj {S : SymMonPoset V} {A : PCat.{u, v₁} S}
     {A' : PCat.{u, v₂} S} {B : PCat.{u, v₃} S} {B' : PCat.{u, v₄} S}
     (e₁ : PIso A A') (e₂ : PIso B B') (F : PFunctor A B) :
     (PIso.funCatCongr e₁ e₂).hom.obj F = (e₁.inv.comp F).comp e₂.hom := rfl
+
 /-- Evaluation of `(PIso.funCatCongr e₁ e₂).inv` on `G : PFunctor A' B'`. -/
 @[simp] theorem PIso.funCatCongr_inv_obj {S : SymMonPoset V} {A : PCat.{u, v₁} S}
     {A' : PCat.{u, v₂} S} {B : PCat.{u, v₃} S} {B' : PCat.{u, v₄} S}
@@ -837,6 +924,7 @@ def PIso.funCatCongr {S : SymMonPoset V} {A : PCat.{u, v₁} S} {A' : PCat.{u, v
 /-- The presheaf `V`-category `Fun(A.op, S.selfCat)` on `A`. -/
 abbrev presheafCat (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset) :
     PCat.{u, max v u} S.toSymMonPoset := A.op.funCat S.selfCat
+
 /-- The op-copresheaf `V`-category `(Fun(A, S.selfCat)).op` on `A`. -/
 abbrev opCopresheafCat (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset) :
     PCat.{u, max v u} S.toSymMonPoset := (A.funCat S.selfCat).op
@@ -847,6 +935,7 @@ variable (S : SymMonClosedPoset V) (A : PCat.{u, v} S.toSymMonPoset)
 /-- Explicit infimum formula for hom-objects in `presheafCat S A`. -/
 theorem presheafCat_hom (P Q : Presheaf S A) :
     (presheafCat S A).hom P Q = ⨅ a : A.Ob, S.ihom (P.obj a) (Q.obj a) := rfl
+
 /-- Explicit infimum formula for hom-objects in `opCopresheafCat S A`. -/
 theorem opCopresheafCat_hom (Q R : Copresheaf S A) :
     (opCopresheafCat S A).hom Q R = ⨅ a : A.Ob, S.ihom (R.obj a) (Q.obj a) := rfl
@@ -875,8 +964,10 @@ theorem coYoneda_hom_eq (a : A.Ob) (Q : Copresheaf S A) :
 `b : A.Ob` to `yonedaObj S A b`. -/
 def yoneda : PFunctor A (presheafCat S A) where
   obj := yonedaObj S A; map_le a b := (yoneda_hom_eq S A a (yonedaObj S A b)).ge
+
 /-- Evaluation of `yoneda S A` on objects. -/
 @[simp] theorem yoneda_obj (b : A.Ob) : (yoneda S A).obj b = yonedaObj S A b := rfl
+
 /-- The enriched Yoneda embedding `yoneda S A` is fully faithful. -/
 theorem yoneda_isFullyFaithful : (yoneda S A).IsFullyFaithful :=
   fun a b ↦ (yoneda_hom_eq S A a (yonedaObj S A b)).symm
@@ -885,8 +976,10 @@ theorem yoneda_isFullyFaithful : (yoneda S A).IsFullyFaithful :=
 `a : A.Ob` to `coYonedaObj S A a`. -/
 def coYoneda : PFunctor A (opCopresheafCat S A) where
   obj := coYonedaObj S A; map_le a b := (coYoneda_hom_eq S A b (coYonedaObj S A a)).ge
+
 /-- Evaluation of `coYoneda S A` on objects. -/
 @[simp] theorem coYoneda_obj (a : A.Ob) : (coYoneda S A).obj a = coYonedaObj S A a := rfl
+
 /-- The enriched co-Yoneda embedding `coYoneda S A` is fully faithful. -/
 theorem coYoneda_isFullyFaithful : (coYoneda S A).IsFullyFaithful :=
   fun a b ↦ (coYoneda_hom_eq S A b (coYonedaObj S A a)).symm

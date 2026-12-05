@@ -422,6 +422,7 @@ private lemma liftIoc_eval_Icc {T : ℝ} [Fact (0 < T)] {a : ℝ} {f : ℝ → �
   · exact AddCircle.liftIoc_coe_apply ⟨hgt, hs.2⟩
 
 private instance fact_two_pi_pos : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
+
 private instance fact_four_pi_pos : Fact (0 < 4 * Real.pi) := ⟨by positivity⟩
 
 private lemma fourierCoeff_cosFunc {μ : ℝ} (hμ : |μ| < 1) (k : ℤ) :

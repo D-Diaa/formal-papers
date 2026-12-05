@@ -102,7 +102,9 @@ namespace Shelf
 
 /-- Predicate that a shelf `S` is a spindle (`∀ x : S, x ◃ x = x`). -/
 @[expose] def IsSpindle (S : Type*) [Shelf S] : Prop := ∀ x : S, x ◃ x = x
+
 theorem isSpindle_def (S : Type*) [Shelf S] : IsSpindle S = ∀ x : S, x ◃ x = x := rfl
+
 @[grind =] theorem isSpindle_iff (S : Type*) [Shelf S] :
     IsSpindle S ↔ ∀ x : S, x ◃ x = x := Iff.rfl
 
@@ -117,7 +119,9 @@ namespace LeftProj
 
 /-- Canonical bijection between `Shelf.LeftProj X` and `X`. -/
 @[expose] def equiv (X : Type*) : LeftProj X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply {X : Type*} (x : LeftProj X) : equiv X x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply {X : Type*} (x : X) : (equiv X).symm x = ofVal x := rfl
 
 /-- Left-projection shelf structure on `Shelf.LeftProj X` defined by `x ◃ y = x`. -/
@@ -127,6 +131,7 @@ instance instShelf (X : Type*) : Shelf (LeftProj X) where
 /-- Left-projection spindle structure on `Shelf.LeftProj X` defined by `x ◃ y = x`. -/
 instance instSpindle (X : Type*) : Spindle (LeftProj X) where
   act_self _ := rfl
+
 @[simp, grind =] theorem act_eq {X : Type*} (x y : LeftProj X) : x ◃ y = x := rfl
 
 /-- `Shelf.LeftProj X` is nontrivial whenever `X` is nontrivial. -/
@@ -246,8 +251,10 @@ variable {X : Type*} [Shelf X]
 /-- Bundled shelf-automorphism formulation of a twist `ψ : X → (X ≃◃ X)` on a shelf `X`. -/
 @[expose] def IsTwistAut (ψ : X → (X ≃◃ X)) : Prop :=
   ∀ a b : X, ψ a * ψ b = ψ (ψ a b) * ψ ((ψ (ψ a b))⁻¹ (ψ a b ◃ a))
+
 theorem isTwistAut_def (ψ : X → (X ≃◃ X)) :
     IsTwistAut ψ = ∀ a b : X, ψ a * ψ b = ψ (ψ a b) * ψ ((ψ (ψ a b))⁻¹ (ψ a b ◃ a)) := rfl
+
 @[grind =] theorem isTwistAut_iff (ψ : X → (X ≃◃ X)) :
     IsTwistAut ψ ↔ ∀ a b : X, ψ a * ψ b = ψ (ψ a b) * ψ ((ψ (ψ a b))⁻¹ (ψ a b ◃ a)) := Iff.rfl
 
@@ -268,8 +275,10 @@ theorem twistConjEquiv_def (φ : X → Equiv.Perm X) :
       ⟨fun p ↦ (p.1, φ p.1 p.2), fun p ↦ (p.1, (φ p.1).symm p.2),
         fun ⟨a, b⟩ ↦ Prod.ext rfl ((φ a).symm_apply_apply b),
         fun ⟨a, u⟩ ↦ Prod.ext rfl ((φ a).apply_symm_apply u)⟩ := rfl
+
 @[simp, grind =] theorem twistConjEquiv_apply (φ : X → Equiv.Perm X) (a b : X) :
     twistConjEquiv X φ (a, b) = (a, φ a b) := rfl
+
 @[simp, grind =] theorem twistConjEquiv_symm_apply (φ : X → Equiv.Perm X) (a u : X) :
     (twistConjEquiv X φ).symm (a, u) = (a, (φ a).symm u) := rfl
 
@@ -281,16 +290,20 @@ variable (X : Type*) [Shelf X]
 /-- Twisted right component `ρ^φ_b(a) = (φ_{φ_a(b)})⁻¹(φ_a(b) ◃ a)` associated to a shelf `X`
 and a family of permutations `φ : X → Equiv.Perm X`. -/
 @[expose] def twistRight (φ : X → Equiv.Perm X) (b a : X) : X := (φ (φ a b)).symm (φ a b ◃ a)
+
 theorem twistRight_def (φ : X → Equiv.Perm X) :
     twistRight X φ = fun b a ↦ (φ (φ a b)).symm (φ a b ◃ a) := rfl
+
 @[simp, grind =] theorem twistRight_apply (φ : X → Equiv.Perm X) (b a : X) :
     twistRight X φ b a = (φ (φ a b)).symm (φ a b ◃ a) := rfl
 
 /-- Twist braiding `r_φ(a, b) = (φ_a(b), (φ_{φ_a(b)})⁻¹(φ_a(b) ◃ a))` on `X × X`. -/
 @[expose] def twistBraiding (φ : X → Equiv.Perm X) (p : X × X) : X × X :=
   (φ p.1 p.2, twistRight X φ p.2 p.1)
+
 theorem twistBraiding_def (φ : X → Equiv.Perm X) (p : X × X) :
     twistBraiding X φ p = (φ p.1 p.2, twistRight X φ p.2 p.1) := rfl
+
 @[simp, grind =] theorem twistBraiding_apply (φ : X → Equiv.Perm X) (a b : X) :
     twistBraiding X φ (a, b) = (φ a b, twistRight X φ b a) := rfl
 
@@ -316,9 +329,11 @@ shelf `X` if every `φ x` preserves `◃` and `φ a * φ b = φ (φ a b) * φ (t
 @[expose] def IsTwist (φ : X → Equiv.Perm X) : Prop :=
   (∀ x y z : X, φ x (y ◃ z) = φ x y ◃ φ x z) ∧
     ∀ a b : X, φ a * φ b = φ (φ a b) * φ (twistRight X φ b a)
+
 theorem isTwist_def (φ : X → Equiv.Perm X) :
     IsTwist X φ = ((∀ x y z : X, φ x (y ◃ z) = φ x y ◃ φ x z) ∧
       ∀ a b : X, φ a * φ b = φ (φ a b) * φ (twistRight X φ b a)) := rfl
+
 @[grind =] theorem isTwist_iff (φ : X → Equiv.Perm X) :
     IsTwist X φ ↔ (∀ x y z : X, φ x (y ◃ z) = φ x y ◃ φ x z) ∧
       ∀ a b : X, φ a * φ b = φ (φ a b) * φ (twistRight X φ b a) := Iff.rfl
@@ -362,7 +377,9 @@ theorem isLeftNondegenerate_and_isYBESolution_twistBraiding_iff (φ : X → Equi
 
 /-- Untwisted derived shelf braiding `r_◃(a, b) = (b, b ◃ a)` on `X × X`. -/
 @[expose] def derivedBraiding (p : X × X) : X × X := (p.2, p.2 ◃ p.1)
+
 theorem derivedBraiding_def (p : X × X) : derivedBraiding X p = (p.2, p.2 ◃ p.1) := rfl
+
 @[simp, grind =] theorem derivedBraiding_apply (a b : X) :
     derivedBraiding X (a, b) = (b, b ◃ a) := rfl
 
@@ -437,9 +454,11 @@ variable {X : Type*} {r : X × X → X × X}
 @[expose] noncomputable def IsLeftNondegenerate.derivedAct
     (hL : IsLeftNondegenerate r) (u a : X) : X :=
   ybeLeft r u (ybeRight r ((hL.leftPerm a).symm u) a)
+
 theorem IsLeftNondegenerate.derivedAct_def (hL : IsLeftNondegenerate r) (u a : X) :
     IsLeftNondegenerate.derivedAct hL u a =
       ybeLeft r u (ybeRight r ((hL.leftPerm a).symm u) a) := rfl
+
 @[simp, grind =] theorem IsLeftNondegenerate.derivedAct_apply (hL : IsLeftNondegenerate r)
     (u a : X) :
     IsLeftNondegenerate.derivedAct hL u a =
@@ -515,8 +534,10 @@ private lemma iterate_eq_id_of_iterate_add_eq {α : Type*} {f : α → α} (hf :
 exist `j : ℕ` and `l ≥ 1` with `j ≠ l` and `r^[j] = r^[l]`. -/
 @[expose] def HasFiniteIndexPeriod (r : X × X → X × X) : Prop :=
   ∃ j : ℕ, ∃ l : ℕ, 0 < l ∧ r^[j] = r^[l] ∧ j ≠ l
+
 theorem hasFiniteIndexPeriod_def (r : X × X → X × X) :
     HasFiniteIndexPeriod r = (∃ j : ℕ, ∃ l : ℕ, 0 < l ∧ r^[j] = r^[l] ∧ j ≠ l) := rfl
+
 @[grind =] theorem hasFiniteIndexPeriod_iff (r : X × X → X × X) :
     HasFiniteIndexPeriod r ↔ ∃ j : ℕ, ∃ l : ℕ, 0 < l ∧ r^[j] = r^[l] ∧ j ≠ l := Iff.rfl
 
@@ -532,6 +553,7 @@ theorem hasFiniteIndexPeriod_iff_exists_lt (r : X × X → X × X) :
 and `j ≠ l`, or `0` if no such pair exists. -/
 noncomputable def solIndex (r : X × X → X × X) : ℕ := by
   classical exact if h : HasFiniteIndexPeriod r then Nat.find h else 0
+
 theorem solIndex_def (r : X × X → X × X) :
     solIndex r = (by classical exact if h : HasFiniteIndexPeriod r then Nat.find h else 0) :=
   by rfl
@@ -540,6 +562,7 @@ theorem solIndex_def (r : X × X → X × X) :
 `r^[solIndex r + k] = r^[solIndex r]`, or `0` if no such `k` exists. -/
 noncomputable def solPeriod (r : X × X → X × X) : ℕ := by
   classical exact if h : ∃ k : ℕ, 0 < k ∧ r^[solIndex r + k] = r^[solIndex r] then Nat.find h else 0
+
 theorem solPeriod_def (r : X × X → X × X) :
     solPeriod r = (by classical
       exact if h : ∃ k : ℕ, 0 < k ∧ r^[solIndex r + k] = r^[solIndex r] then Nat.find h else 0) :=
@@ -547,6 +570,7 @@ theorem solPeriod_def (r : X × X → X × X) :
 
 /-- Monoid order `o(r) = i(r) + p(r)` of `r : X × X → X × X` in `(X × X) → (X × X)`. -/
 @[expose] noncomputable def solOrder (r : X × X → X × X) : ℕ := solIndex r + solPeriod r
+
 theorem solOrder_def (r : X × X → X × X) : solOrder r = solIndex r + solPeriod r := rfl
 
 section GuardedAPI
@@ -814,7 +838,9 @@ section RightZeroBraiding
 
 /-- Right-zero braiding `r_E(e₁, e₂) = (e₂, e₂)` on `E × E`. -/
 @[expose] def rightZeroBraiding (E : Type*) (p : E × E) : E × E := (p.2, p.2)
+
 theorem rightZeroBraiding_def (E : Type*) (p : E × E) : rightZeroBraiding E p = (p.2, p.2) := rfl
+
 @[simp, grind =] theorem rightZeroBraiding_apply (E : Type*) (e₁ e₂ : E) :
     rightZeroBraiding E (e₁, e₂) = (e₂, e₂) := rfl
 
@@ -864,7 +890,9 @@ variable (G : Type*) [AddGroup G]
 
 /-- Additive conjugation braiding `r_G(x, y) = (y, -y + x + y)` on `G × G`. -/
 @[expose] def addConjBraiding (p : G × G) : G × G := (p.2, -p.2 + p.1 + p.2)
+
 theorem addConjBraiding_def (p : G × G) : addConjBraiding G p = (p.2, -p.2 + p.1 + p.2) := rfl
+
 @[simp, grind =] theorem addConjBraiding_apply (x y : G) :
     addConjBraiding G (x, y) = (y, -y + x + y) := rfl
 
@@ -882,8 +910,10 @@ theorem addConjBraiding_def (p : G × G) : addConjBraiding G p = (p.2, -p.2 + p.
 
 theorem addConjBraidingEquiv_def :
     (addConjBraidingEquiv G : G × G → G × G) = addConjBraiding G := rfl
+
 @[simp, grind =] theorem addConjBraidingEquiv_apply (x y : G) :
     addConjBraidingEquiv G (x, y) = (y, -y + x + y) := rfl
+
 @[simp, grind =] theorem addConjBraidingEquiv_symm_apply (u v : G) :
     (addConjBraidingEquiv G).symm (u, v) = (u + v - u, u) := rfl
 

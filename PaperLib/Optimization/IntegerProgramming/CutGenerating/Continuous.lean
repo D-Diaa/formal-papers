@@ -66,8 +66,10 @@ $C_S(r^1,\dots,r^k) = \{s \in \mathbb{R}_+^k \mid \sum_{i=1}^k s_i r^i \in S\}$.
 def continuousFeasibleSet (S : Set (ι → ℝ)) {k : ℕ} (r : Fin k → ι → ℝ) :
     Set (Fin k → ℝ) :=
   {s | (∀ i, 0 ≤ s i) ∧ (∑ i, s i • r i) ∈ S}
+
 theorem continuousFeasibleSet_def (S : Set (ι → ℝ)) {k : ℕ} (r : Fin k → ι → ℝ) :
     continuousFeasibleSet S r = {s | (∀ i, 0 ≤ s i) ∧ (∑ i, s i • r i) ∈ S} := by rfl
+
 @[grind =] theorem mem_continuousFeasibleSet_iff {S : Set (ι → ℝ)} {k : ℕ}
     {r : Fin k → ι → ℝ} {s : Fin k → ℝ} :
     s ∈ continuousFeasibleSet S r ↔ (∀ i, 0 ≤ s i) ∧ (∑ i, s i • r i) ∈ S := Iff.rfl
@@ -77,6 +79,7 @@ feasible set for $S \subseteq \mathbb{R}^n$ and $R \in M_{n \times k}(\mathbb{R}
 def continuousMatrixFeasibleSet {n k : ℕ} (S : Set (Fin n → ℝ))
     (R : Matrix (Fin n) (Fin k) ℝ) : Set (Fin k → ℝ) :=
   continuousFeasibleSet S (fun j i ↦ R i j)
+
 theorem continuousMatrixFeasibleSet_def {n k : ℕ} (S : Set (Fin n → ℝ))
     (R : Matrix (Fin n) (Fin k) ℝ) :
     continuousMatrixFeasibleSet S R = continuousFeasibleSet S (fun j i ↦ R i j) := by rfl
@@ -98,10 +101,12 @@ family $r : \mathrm{Fin}\,k \to \mathbb{R}^\iota$ and every $s \in C_S(r)$. -/
 def IsContinuousCGF (S : Set (ι → ℝ)) (ψ : (ι → ℝ) → ℝ) : Prop :=
   ∀ (k : ℕ) (r : Fin k → ι → ℝ) (s : Fin k → ℝ),
     s ∈ continuousFeasibleSet S r → 1 ≤ ∑ i, ψ (r i) * s i
+
 theorem isContinuousCGF_def (S : Set (ι → ℝ)) (ψ : (ι → ℝ) → ℝ) :
     IsContinuousCGF S ψ =
       ∀ (k : ℕ) (r : Fin k → ι → ℝ) (s : Fin k → ℝ),
         s ∈ continuousFeasibleSet S r → 1 ≤ ∑ i, ψ (r i) * s i := by rfl
+
 @[grind =] theorem isContinuousCGF_iff {S : Set (ι → ℝ)} {ψ : (ι → ℝ) → ℝ} :
     IsContinuousCGF S ψ ↔
       ∀ (k : ℕ) (r : Fin k → ι → ℝ) (s : Fin k → ℝ),
@@ -155,14 +160,17 @@ theorem convex_setOf_isContinuousCGF (S : Set (ι → ℝ)) :
 /-- A CCGF $\psi$ for $S$ is minimal if no CCGF $\psi' \le \psi$ differs from $\psi$. -/
 def IsMinimalCCGF (S : Set (ι → ℝ)) (ψ : (ι → ℝ) → ℝ) : Prop :=
   IsContinuousCGF S ψ ∧ ∀ ψ', IsContinuousCGF S ψ' → (∀ r, ψ' r ≤ ψ r) → ψ' = ψ
+
 theorem isMinimalCCGF_def (S : Set (ι → ℝ)) (ψ : (ι → ℝ) → ℝ) :
     IsMinimalCCGF S ψ =
       (IsContinuousCGF S ψ ∧
         ∀ ψ', IsContinuousCGF S ψ' → (∀ r, ψ' r ≤ ψ r) → ψ' = ψ) := by rfl
+
 @[grind =] theorem isMinimalCCGF_iff {S : Set (ι → ℝ)} {ψ : (ι → ℝ) → ℝ} :
     IsMinimalCCGF S ψ ↔
       IsContinuousCGF S ψ ∧
         ∀ ψ', IsContinuousCGF S ψ' → (∀ r, ψ' r ≤ ψ r) → ψ' = ψ := Iff.rfl
+
 theorem IsMinimalCCGF.isContinuousCGF {S : Set (ι → ℝ)} {ψ : (ι → ℝ) → ℝ}
     (hψ : IsMinimalCCGF S ψ) : IsContinuousCGF S ψ := hψ.1
 
@@ -171,16 +179,19 @@ def IsExtremeCCGF (S : Set (ι → ℝ)) (ψ : (ι → ℝ) → ℝ) : Prop :=
   IsContinuousCGF S ψ ∧
     ∀ ψ₁ ψ₂, IsContinuousCGF S ψ₁ → IsContinuousCGF S ψ₂ →
       (∀ r, ψ r = (ψ₁ r + ψ₂ r) / 2) → ψ₁ = ψ₂
+
 theorem isExtremeCCGF_def (S : Set (ι → ℝ)) (ψ : (ι → ℝ) → ℝ) :
     IsExtremeCCGF S ψ =
       (IsContinuousCGF S ψ ∧
         ∀ ψ₁ ψ₂, IsContinuousCGF S ψ₁ → IsContinuousCGF S ψ₂ →
           (∀ r, ψ r = (ψ₁ r + ψ₂ r) / 2) → ψ₁ = ψ₂) := by rfl
+
 @[grind =] theorem isExtremeCCGF_iff {S : Set (ι → ℝ)} {ψ : (ι → ℝ) → ℝ} :
     IsExtremeCCGF S ψ ↔
       IsContinuousCGF S ψ ∧
         ∀ ψ₁ ψ₂, IsContinuousCGF S ψ₁ → IsContinuousCGF S ψ₂ →
           (∀ r, ψ r = (ψ₁ r + ψ₂ r) / 2) → ψ₁ = ψ₂ := Iff.rfl
+
 theorem IsExtremeCCGF.isContinuousCGF {S : Set (ι → ℝ)} {ψ : (ι → ℝ) → ℝ}
     (hψ : IsExtremeCCGF S ψ) : IsContinuousCGF S ψ := hψ.1
 
@@ -381,17 +392,25 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Coordinate $\ell_1$-norm $\|r\|_1 = \sum_{i \in \iota} |r_i|$ on $\mathbb{R}^\iota$. -/
 def l1Norm (r : ι → ℝ) : ℝ := ∑ i, |r i|
+
 theorem l1Norm_def (r : ι → ℝ) : l1Norm r = ∑ i, |r i| := by rfl
+
 @[simp, grind =] theorem l1Norm_zero : l1Norm (0 : ι → ℝ) = 0 := by simp [l1Norm_def]
+
 theorem l1Norm_nonneg (r : ι → ℝ) : 0 ≤ l1Norm r := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 theorem l1Norm_eq_zero {r : ι → ℝ} : l1Norm r = 0 ↔ r = 0 := by
   rw [l1Norm_def, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ abs_nonneg _)]; simp [funext_iff]
+
 @[simp, grind =] theorem l1Norm_neg (r : ι → ℝ) : l1Norm (-r) = l1Norm r := by simp [l1Norm_def]
+
 theorem l1Norm_smul (c : ℝ) (r : ι → ℝ) : l1Norm (c • r) = |c| * l1Norm r := by
   simp only [l1Norm_def, Pi.smul_apply, smul_eq_mul, abs_mul, Finset.mul_sum]
+
 theorem l1Norm_add_le (r₁ r₂ : ι → ℝ) : l1Norm (r₁ + r₂) ≤ l1Norm r₁ + l1Norm r₂ := by
   simpa only [l1Norm_def, Pi.add_apply, ← Finset.sum_add_distrib] using
     Finset.sum_le_sum fun i _ ↦ abs_add_le (r₁ i) (r₂ i)
+
 @[simp] theorem l1Norm_single [DecidableEq ι] (i : ι) (c : ℝ) :
     l1Norm (Pi.single i c) = |c| := by
   rw [l1Norm_def, Finset.sum_eq_single i]
@@ -444,8 +463,11 @@ theorem exists_l1Norm_eq_one_dotProduct_eq_norm [Nonempty ι] (a : ι → ℝ) :
 
 /-- The coordinate $\ell_1$ unit sphere $\{r \in \mathbb{R}^\iota \mid \|r\|_1 = 1\}$. -/
 def l1Sphere : Set (ι → ℝ) := {r | l1Norm r = 1}
+
 theorem l1Sphere_def : (l1Sphere : Set (ι → ℝ)) = {r | l1Norm r = 1} := by rfl
+
 @[simp, grind =] theorem mem_l1Sphere_iff {r : ι → ℝ} : r ∈ l1Sphere ↔ l1Norm r = 1 := Iff.rfl
+
 theorem neg_mem_l1Sphere {r : ι → ℝ} (hr : r ∈ l1Sphere) : -r ∈ l1Sphere := by
   simpa only [mem_l1Sphere_iff, l1Norm_neg] using hr
 
@@ -468,9 +490,12 @@ private lemma inv_l1Norm_smul_mem_l1Sphere {r : ι → ℝ} (hr : r ≠ 0) :
 
 /-- One-sided $\ell_1$-sphere supremum $\sup_{\|r\|_1 = 1} \psi(r)$ on $\mathbb{R}^\iota$. -/
 noncomputable def l1SphereSup (ψ : (ι → ℝ) → ℝ) : ℝ := sSup (ψ '' l1Sphere)
+
 theorem l1SphereSup_def (ψ : (ι → ℝ) → ℝ) : l1SphereSup ψ = sSup (ψ '' l1Sphere) := by rfl
+
 theorem le_l1SphereSup_of_mem {ψ : (ι → ℝ) → ℝ} (hbdd : BddAbove (ψ '' l1Sphere))
     {r : ι → ℝ} (hr : r ∈ l1Sphere) : ψ r ≤ l1SphereSup ψ := le_csSup hbdd ⟨r, hr, rfl⟩
+
 theorem l1SphereSup_le_iff [Nonempty ι] {ψ : (ι → ℝ) → ℝ}
     (hbdd : BddAbove (ψ '' l1Sphere)) {M : ℝ} :
     l1SphereSup ψ ≤ M ↔ ∀ r ∈ l1Sphere, ψ r ≤ M := by
@@ -496,17 +521,22 @@ theorem apply_le_l1SphereSup_mul_l1Norm {ψ : (ι → ℝ) → ℝ}
 /-- Two-sided $\ell_1$-sphere norm $\sup_{\|r\|_1 = 1} |\psi(r)|$ on $\mathbb{R}^\iota$. -/
 noncomputable def l1SphereNorm (ψ : (ι → ℝ) → ℝ) : ℝ :=
   sSup ((fun r ↦ |ψ r|) '' l1Sphere)
+
 theorem l1SphereNorm_def (ψ : (ι → ℝ) → ℝ) :
     l1SphereNorm ψ = sSup ((fun r ↦ |ψ r|) '' l1Sphere) := by rfl
+
 theorem abs_le_l1SphereNorm_of_mem {ψ : (ι → ℝ) → ℝ}
     (hbdd : BddAbove ((fun r ↦ |ψ r|) '' l1Sphere)) {r : ι → ℝ} (hr : r ∈ l1Sphere) :
     |ψ r| ≤ l1SphereNorm ψ := le_csSup hbdd ⟨r, hr, rfl⟩
+
 theorem l1SphereNorm_le_iff [Nonempty ι] {ψ : (ι → ℝ) → ℝ}
     (hbdd : BddAbove ((fun r ↦ |ψ r|) '' l1Sphere)) {M : ℝ} :
     l1SphereNorm ψ ≤ M ↔ ∀ r ∈ l1Sphere, |ψ r| ≤ M := by
   rw [l1SphereNorm_def, csSup_le_iff hbdd (nonempty_l1Sphere.image _), forall_mem_image]
+
 theorem l1SphereNorm_nonneg (ψ : (ι → ℝ) → ℝ) : 0 ≤ l1SphereNorm ψ :=
   Real.sSup_nonneg fun _ ⟨_, _, hy⟩ ↦ hy ▸ abs_nonneg _
+
 theorem l1SphereNorm_sub_le_of_forall {ψ₁ ψ₂ : (ι → ℝ) → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (h : ∀ r ∈ l1Sphere, |ψ₁ r - ψ₂ r| ≤ M) : l1SphereNorm (ψ₁ - ψ₂) ≤ M :=
   Real.sSup_le (forall_mem_image.mpr fun r hr ↦ h r hr) hM
@@ -687,8 +717,10 @@ variable {k : ℕ}
 $P \subseteq \mathbb{R}^k$. -/
 def IsCutIneq (P : Set (Fin k → ℝ)) (c : Fin k → ℝ) : Prop :=
   ∀ s ∈ P, 1 ≤ dotProduct c s
+
 theorem isCutIneq_def (P : Set (Fin k → ℝ)) (c : Fin k → ℝ) :
     IsCutIneq P c = ∀ s ∈ P, 1 ≤ dotProduct c s := by rfl
+
 @[grind =] theorem isCutIneq_iff {P : Set (Fin k → ℝ)} {c : Fin k → ℝ} :
     IsCutIneq P c ↔ ∀ s ∈ P, 1 ≤ dotProduct c s := Iff.rfl
 
@@ -709,16 +741,19 @@ def IsExtremeCutIneq (P : Set (Fin k → ℝ)) (c : Fin k → ℝ) : Prop :=
   IsCutIneq P c ∧
     ∀ c₁ c₂, IsCutIneq P c₁ → IsCutIneq P c₂ →
       (∀ i, c i = (c₁ i + c₂ i) / 2) → c₁ = c₂
+
 theorem isExtremeCutIneq_def (P : Set (Fin k → ℝ)) (c : Fin k → ℝ) :
     IsExtremeCutIneq P c =
       (IsCutIneq P c ∧
         ∀ c₁ c₂, IsCutIneq P c₁ → IsCutIneq P c₂ →
           (∀ i, c i = (c₁ i + c₂ i) / 2) → c₁ = c₂) := by rfl
+
 @[grind =] theorem isExtremeCutIneq_iff {P : Set (Fin k → ℝ)} {c : Fin k → ℝ} :
     IsExtremeCutIneq P c ↔
       IsCutIneq P c ∧
         ∀ c₁ c₂, IsCutIneq P c₁ → IsCutIneq P c₂ →
           (∀ i, c i = (c₁ i + c₂ i) / 2) → c₁ = c₂ := Iff.rfl
+
 theorem IsExtremeCutIneq.isCutIneq {P : Set (Fin k → ℝ)} {c : Fin k → ℝ}
     (hc : IsExtremeCutIneq P c) : IsCutIneq P c := hc.1
 
@@ -733,16 +768,19 @@ def IsCutFacet (P : Set (Fin k → ℝ)) (c : Fin k → ℝ) : Prop :=
   IsCutIneq P c ∧
     ∃ s : Fin k → Fin k → ℝ,
       (∀ j, s j ∈ P ∧ dotProduct c (s j) = 1) ∧ LinearIndependent ℝ s
+
 theorem isCutFacet_def (P : Set (Fin k → ℝ)) (c : Fin k → ℝ) :
     IsCutFacet P c =
       (IsCutIneq P c ∧
         ∃ s : Fin k → Fin k → ℝ,
           (∀ j, s j ∈ P ∧ dotProduct c (s j) = 1) ∧ LinearIndependent ℝ s) := by rfl
+
 @[grind =] theorem isCutFacet_iff {P : Set (Fin k → ℝ)} {c : Fin k → ℝ} :
     IsCutFacet P c ↔
       IsCutIneq P c ∧
         ∃ s : Fin k → Fin k → ℝ,
           (∀ j, s j ∈ P ∧ dotProduct c (s j) = 1) ∧ LinearIndependent ℝ s := Iff.rfl
+
 theorem IsCutFacet.isCutIneq {P : Set (Fin k → ℝ)} {c : Fin k → ℝ} (hc : IsCutFacet P c) :
     IsCutIneq P c := hc.1
 

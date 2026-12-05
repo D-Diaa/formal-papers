@@ -53,6 +53,7 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 end vertices from `p.support`. -/
 def Walk.internalVertices {u v : V} (p : G.Walk u v) : List V :=
   p.support.tail.dropLast
+
 /-- Definitional expansion of `SimpleGraph.Walk.internalVertices`. -/
 lemma Walk.internalVertices_def {u v : V} (p : G.Walk u v) :
     p.internalVertices = p.support.tail.dropLast := rfl
@@ -137,6 +138,7 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 whose internal vertices all avoid `S`. -/
 def IsMutualVisible (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
   ∃ p : G.Walk u v, (p.length : ℕ∞) = G.edist u v ∧ ∀ x ∈ p.internalVertices, x ∉ S
+
 /-- Definitional expansion of `SimpleGraph.IsMutualVisible`. -/
 lemma isMutualVisible_def (G : SimpleGraph V) (S : Set V) (u v : V) :
     G.IsMutualVisible S u v ↔
@@ -200,6 +202,7 @@ theorem Iso.isMutualVisible_image_iff (e : G ≃g H) {S : Set V} {u v : V} :
 `S`-mutually visible in `G`. -/
 def IsMutualVisibilitySet (G : SimpleGraph V) (S : Set V) : Prop :=
   ∀ ⦃u v : V⦄, u ∈ S → v ∈ S → G.IsMutualVisible S u v
+
 /-- Definitional expansion of `SimpleGraph.IsMutualVisibilitySet`. -/
 lemma isMutualVisibilitySet_def (G : SimpleGraph V) (S : Set V) :
     G.IsMutualVisibilitySet S ↔ ∀ ⦃u v : V⦄, u ∈ S → v ∈ S → G.IsMutualVisible S u v := Iff.rfl
@@ -293,6 +296,7 @@ variable {V W α β : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 `{v : V | c v = a}` is a mutual-visibility set of `G`. -/
 def IsMutualVisibilityColoring (G : SimpleGraph V) (c : V → α) : Prop :=
   ∀ a : α, G.IsMutualVisibilitySet {v : V | c v = a}
+
 /-- Definitional expansion of `SimpleGraph.IsMutualVisibilityColoring`. -/
 lemma isMutualVisibilityColoring_def (G : SimpleGraph V) (c : V → α) :
     G.IsMutualVisibilityColoring c ↔ ∀ a : α, G.IsMutualVisibilitySet {v : V | c v = a} := Iff.rfl
@@ -329,6 +333,7 @@ theorem Iso.isMutualVisibilityColoring_comp_iff (e : G ≃g H) {c : W → α} :
 coloring with `Fin n`. -/
 def MVColorable (G : SimpleGraph V) (n : ℕ) : Prop :=
   ∃ c : V → Fin n, G.IsMutualVisibilityColoring c
+
 /-- Definitional expansion of `SimpleGraph.MVColorable`. -/
 lemma mvColorable_def (G : SimpleGraph V) (n : ℕ) :
     G.MVColorable n ↔ ∃ c : V → Fin n, G.IsMutualVisibilityColoring c := Iff.rfl
@@ -419,6 +424,7 @@ the minimum number of mutual-visibility sets partitioning `V`, or `⊤` if no fi
 exists. -/
 noncomputable def mutualVisibilityChromaticNumber (G : SimpleGraph V) : ℕ∞ :=
   ⨅ n ∈ Set.ofPred G.MVColorable, (n : ℕ∞)
+
 /-- Definitional expansion of `SimpleGraph.mutualVisibilityChromaticNumber`. -/
 lemma mutualVisibilityChromaticNumber_def (G : SimpleGraph V) :
     G.mutualVisibilityChromaticNumber = ⨅ n ∈ Set.ofPred G.MVColorable, (n : ℕ∞) := rfl
@@ -486,8 +492,10 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- `G` is *`n`-colorable with defect `d`* if it admits a `d`-improper `Fin n`-coloring. -/
 def ImproperColorable (G : SimpleGraph V) (d n : ℕ) : Prop :=
   ∃ c : V → Fin n, G.IsImproperColoring d c
+
 lemma improperColorable_def (G : SimpleGraph V) (d n : ℕ) :
     G.ImproperColorable d n ↔ ∃ c : V → Fin n, G.IsImproperColoring d c := Iff.rfl
+
 @[simp, grind =] theorem improperColorable_iff {d n : ℕ} :
     G.ImproperColorable d n ↔ ∃ c : V → Fin n, G.IsImproperColoring d c := Iff.rfl
 
@@ -516,6 +524,7 @@ theorem Iso.improperColorable_iff (e : G ≃g H) {d n : ℕ} :
 /-- The *`d`-defective chromatic number* $\chi_d(G)$: least `n` with `G.ImproperColorable d n`. -/
 noncomputable def improperChromaticNumber (G : SimpleGraph V) (d : ℕ) : ℕ∞ :=
   ⨅ n ∈ Set.ofPred (G.ImproperColorable d), (n : ℕ∞)
+
 lemma improperChromaticNumber_def (G : SimpleGraph V) (d : ℕ) :
     G.improperChromaticNumber d = ⨅ n ∈ Set.ofPred (G.ImproperColorable d), (n : ℕ∞) := rfl
 
@@ -604,10 +613,12 @@ theorem isMutualVisibilitySet_iff_of_ediam_le_two (hdiam : G.ediam ≤ 2) {S : S
 monochromatic vertices has a common neighbor of the opposite color. -/
 def IsDiamTwoMVTwoColoring (G : SimpleGraph V) (φ : V → Bool) : Prop :=
   ∀ ⦃u w : V⦄, u ≠ w → ¬ G.Adj u w → φ u = φ w → ∃ x ∈ G.commonNeighbors u w, φ x ≠ φ u
+
 lemma isDiamTwoMVTwoColoring_def (G : SimpleGraph V) (φ : V → Bool) :
     G.IsDiamTwoMVTwoColoring φ ↔
       ∀ ⦃u w : V⦄, u ≠ w → ¬ G.Adj u w → φ u = φ w →
         ∃ x ∈ G.commonNeighbors u w, φ x ≠ φ u := Iff.rfl
+
 @[simp, grind =] theorem isDiamTwoMVTwoColoring_iff {φ : V → Bool} :
     G.IsDiamTwoMVTwoColoring φ ↔
       ∀ ⦃u w : V⦄, u ≠ w → ¬ G.Adj u w → φ u = φ w →

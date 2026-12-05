@@ -254,12 +254,16 @@ instance instModule [Fact (IsNormalSeqSpace ι)] : Module 𝕜 (StrongSeqSpace �
 
 @[simp] theorem toSeq_zero [Fact (IsNormalSeqSpace ι)] :
     (0 : StrongSeqSpace ι X).toSeq = 0 := (rfl)
+
 @[simp] theorem toSeq_add [Fact (IsNormalSeqSpace ι)] (x y : StrongSeqSpace ι X) :
     (x + y).toSeq = x.toSeq + y.toSeq := (rfl)
+
 @[simp] theorem toSeq_neg [Fact (IsNormalSeqSpace ι)] (x : StrongSeqSpace ι X) :
     (-x).toSeq = -x.toSeq := (rfl)
+
 @[simp] theorem toSeq_sub [Fact (IsNormalSeqSpace ι)] (x y : StrongSeqSpace ι X) :
     (x - y).toSeq = x.toSeq - y.toSeq := (rfl)
+
 @[simp] theorem toSeq_smul [Fact (IsNormalSeqSpace ι)] (c : 𝕜) (x : StrongSeqSpace ι X) :
     (c • x).toSeq = c • x.toSeq := (rfl)
 
@@ -557,9 +561,13 @@ instance instModule : Module 𝕜 (WeakSeqSpace ι X) where
   add_smul _ _ _ := ext (add_smul _ _ _); zero_smul x := ext (zero_smul 𝕜 x.toSeq)
 
 @[simp] theorem toSeq_zero : (0 : WeakSeqSpace ι X).toSeq = 0 := (rfl)
+
 @[simp] theorem toSeq_add (x y : WeakSeqSpace ι X) : (x + y).toSeq = x.toSeq + y.toSeq := (rfl)
+
 @[simp] theorem toSeq_neg (x : WeakSeqSpace ι X) : (-x).toSeq = -x.toSeq := (rfl)
+
 @[simp] theorem toSeq_sub (x y : WeakSeqSpace ι X) : (x - y).toSeq = x.toSeq - y.toSeq := (rfl)
+
 @[simp] theorem toSeq_smul (c : 𝕜) (x : WeakSeqSpace ι X) : (c • x).toSeq = c • x.toSeq := (rfl)
 
 end BasicAndAlgebra
@@ -751,11 +759,15 @@ instance instModule : Module 𝕜 (WeakStarSeqSpace ι X) where
   add_smul _ _ _ := ext (add_smul _ _ _); zero_smul F := ext (zero_smul 𝕜 F.toSeq)
 
 @[simp] theorem toSeq_zero : (0 : WeakStarSeqSpace ι X).toSeq = 0 := (rfl)
+
 @[simp] theorem toSeq_add (F G : WeakStarSeqSpace ι X) :
     (F + G).toSeq = F.toSeq + G.toSeq := (rfl)
+
 @[simp] theorem toSeq_neg (F : WeakStarSeqSpace ι X) : (-F).toSeq = -F.toSeq := (rfl)
+
 @[simp] theorem toSeq_sub (F G : WeakStarSeqSpace ι X) :
     (F - G).toSeq = F.toSeq - G.toSeq := (rfl)
+
 @[simp] theorem toSeq_smul (c : 𝕜) (F : WeakStarSeqSpace ι X) :
     (c • F).toSeq = c • F.toSeq := (rfl)
 

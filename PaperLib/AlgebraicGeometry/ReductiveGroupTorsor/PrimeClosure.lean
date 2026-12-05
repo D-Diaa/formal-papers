@@ -36,6 +36,7 @@ section IsPClosed
 /-- The field $\mathbb{R}$ is not $3$-closed. -/
 theorem _root_.Real.not_isPClosed_three : ¬ IsPClosed 3 ℝ :=
   Real.not_isPClosed_of_ne_two (by decide)
+
 /-- For every prime $p$, the field $\mathbb{Q}$ of rational numbers is not $p$-closed. -/
 theorem _root_.Rat.not_isPClosed (p : ℕ) [Fact p.Prime] : ¬ IsPClosed p ℚ := fun h ↦ by
   obtain ⟨q, hqp, hq⟩ := Nat.exists_infinite_primes (p + 1)
@@ -61,6 +62,7 @@ theorem _root_.Rat.not_isPClosed (p : ℕ) [Fact p.Prime] : ¬ IsPClosed p ℚ :
     rcases hq.eq_one_or_self_of_dvd p ⟨p ^ k, by rw [hk, pow_succ']⟩ with hp1 | hpq
     · exact (Fact.out : p.Prime).ne_one hp1
     · omega
+
 /-- If $p$ is prime and every finite intermediate field $M$ of $\overline{K} / K$ of degree not
 divisible by $p$ has degree $1$, then $K$ is $p$-closed. -/
 theorem IsPClosed.of_forall_finrank_not_dvd {p : ℕ} [Fact p.Prime] {K : Type u} [Field K]
@@ -77,6 +79,7 @@ theorem IsPClosed.of_forall_finrank_not_dvd {p : ℕ} [Fact p.Prime] {K : Type u
     obtain ⟨c, hc⟩ := LinearMap.mem_range.mp
       (htop.symm ▸ Submodule.mem_top : (⟨γ, mem_adjoin_simple_self K γ⟩ : K⟮γ⟯) ∈ _)
     exact IntermediateField.mem_bot.mpr ⟨c, congr_arg Subtype.val hc⟩
+
 /-- Three-way characterization of $p$-closed fields ($p$ prime): `Field.IsPClosed p K`, prime-power
 degrees of finite extensions, and triviality of finite extensions of degree coprime to $p$. -/
 theorem isPClosed_tfae (p : ℕ) [Fact p.Prime] (K : Type u) [Field K] : List.TFAE [IsPClosed p K,
@@ -218,6 +221,7 @@ entry of `Algebra.leftMulMatrix b (P.coeff k)`. -/
     simp
   · rw [Finset.sum_eq_zero fun m hm ↦ by simp [show m ≠ k from fun h ↦ hk (h ▸ hm)],
       Polynomial.notMem_support_iff.mp hk, map_zero, Matrix.zero_apply]
+
 private lemma det_polyLeftMulMatrix_aux {F L : Type*} [Field F] [Field L] [Algebra F L] {n : ℕ}
     (b : Module.Basis (Fin n) F L) {P : L[X]} (hP : P ≠ 0) : (polyLeftMulMatrix b P).det ≠ 0 ∧
     (polyLeftMulMatrix b P).det.natDegree = n * P.natDegree := by
@@ -461,17 +465,21 @@ private lemma monic_X_pow_sub_X_sub_C {K : Type*} [Field K] {p : ℕ} [Fact p.Pr
   have h : (X + C u : K[X]).degree < p := by
     rw [degree_X_add_C]; exact_mod_cast (Fact.out : p.Prime).one_lt
   convert monic_X_pow_sub h using 1; ring
+
 private lemma natDegree_X_pow_sub_X_sub_C {K : Type*} [Field K] {p : ℕ} [Fact p.Prime] (u : K) :
     (X ^ p - X - C u : K[X]).natDegree = p := by
   rw [natDegree_sub_C, natDegree_X_pow_sub_X (Fact.out : p.Prime).one_lt]
+
 private lemma isIntegral_of_pow_sub_eq {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω] {p : ℕ}
     [Fact p.Prime] {a : K} {θ : Ω} (hθ : θ ^ p - θ = algebraMap K Ω a) : IsIntegral K θ :=
   ⟨X ^ p - X - C a, monic_X_pow_sub_X_sub_C a, by simp [hθ]⟩
+
 private lemma minpoly_eq_X_pow_sub_X_sub_C {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω] {p : ℕ}
     [Fact p.Prime] [CharP K p] {a : K} {θ : Ω} (ha : ∀ w : K, w ^ p - w ≠ a)
     (hθ : θ ^ p - θ = algebraMap K Ω a) : minpoly K θ = X ^ p - X - C a :=
   (minpoly.eq_of_irreducible_of_monic (TauCeti.ArtinSchreier.irreducible_X_pow_sub_X_sub_C p ha)
     (by simp [hθ]) (monic_X_pow_sub_X_sub_C a)).symm
+
 private lemma forall_pow_sub_ne_C_ratFunc {F₁ : Type u} [Field F₁] [Infinite F₁] {p : ℕ}
     (hp1 : 1 ≤ p) (c : F₁) (hc : ∀ x : F₁, x ^ p - x ≠ c) (z : RatFunc F₁) : z ^ p - z ≠ algebraMap
     F₁ (RatFunc F₁) c := fun hz ↦ by
@@ -491,11 +499,13 @@ private lemma forall_pow_sub_ne_C_ratFunc {F₁ : Type u} [Field F₁] [Infinite
   have hmid : z.num.eval t₀ / z.denom.eval t₀ * z.denom.eval t₀ ^ p =
       z.num.eval t₀ * z.denom.eval t₀ ^ (p - 1) := by rw [hqp]; field_simp [hq0]
   rw [hmid, heval]
+
 private lemma aeval_mem_adjoin_simple {M Ω : Type u} [Field M] [Field Ω] [Algebra M Ω] {θ : Ω}
     (hint : IsIntegral M θ) (P : M[X]) : aeval θ P ∈ M⟮θ⟯ := by
   change aeval θ P ∈ (M⟮θ⟯).toSubalgebra
   rw [adjoin_simple_toSubalgebra_of_isAlgebraic hint.isAlgebraic,
     Algebra.adjoin_singleton_eq_range_aeval]; exact ⟨P, rfl⟩
+
 private lemma pow_sub_ne_pClosure {E : Type u} [Field E] {p : ℕ} [Fact p.Prime] [CharP E p] {xE : E}
     (hxE : ∀ z : E, z ^ p - z ≠ xE) (w : pClosure p E) : w ^ p - w ≠ algebraMap E (pClosure p E) xE
     := fun hw ↦ by
@@ -505,6 +515,7 @@ private lemma pow_sub_ne_pClosure {E : Type u} [Field E] {p : ℕ} [Fact p.Prime
     rw [IntermediateField.adjoin.finrank hintw, minpoly_eq_X_pow_sub_X_sub_C hxE hw,
       natDegree_X_pow_sub_X_sub_C]
   exact not_dvd_finrank_of_le_pClosure p E⟮w⟯ ⟨1, by rw [hdegM, mul_one]⟩
+
 private lemma norm_adjoin_artinSchreier_eq {p : ℕ} [Fact p.Prime] {M K Ω : Type u} [Field M]
     [Field K] [Field Ω] [CharP M p] [Algebra M K] [Algebra M Ω] [Algebra K Ω] [IsScalarTower M K Ω]
     {a : M} {θ : Ω} (hθM : θ ^ p - θ = algebraMap M Ω a)

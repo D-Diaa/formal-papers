@@ -102,14 +102,22 @@ instance instGroup : Group (HeisenbergLattice d) where
     · change (d : ℤ) * a.x * a.y - a.z + a.z + (d : ℤ) * (-a.y) * a.x = 0; ring
 
 @[simp] theorem mul_x (g h : HeisenbergLattice d) : (g * h).x = g.x + h.x := rfl
+
 @[simp] theorem mul_y (g h : HeisenbergLattice d) : (g * h).y = g.y + h.y := rfl
+
 @[simp] theorem mul_z (g h : HeisenbergLattice d) :
     (g * h).z = g.z + h.z + (d : ℤ) * g.y * h.x := rfl
+
 @[simp] theorem one_x : (1 : HeisenbergLattice d).x = 0 := rfl
+
 @[simp] theorem one_y : (1 : HeisenbergLattice d).y = 0 := rfl
+
 @[simp] theorem one_z : (1 : HeisenbergLattice d).z = 0 := rfl
+
 @[simp] theorem inv_x (g : HeisenbergLattice d) : g⁻¹.x = -g.x := rfl
+
 @[simp] theorem inv_y (g : HeisenbergLattice d) : g⁻¹.y = -g.y := rfl
+
 @[simp] theorem inv_z (g : HeisenbergLattice d) : g⁻¹.z = (d : ℤ) * g.x * g.y - g.z := rfl
 
 /-- Anti-automorphism `H_d ≃* H_dᵐᵒᵖ` sending `(x, y, z) ↦ (x, y, d * x * y - z)`. -/

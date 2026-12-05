@@ -379,12 +379,16 @@ variable {p q : ℕ}
 
 /-- Zero multi-component PDE point vector field. -/
 instance instZero : Zero (SystemPdeVectorField p q) := ⟨⟨0, 0⟩⟩
+
 /-- Pointwise addition of multi-component PDE point vector fields. -/
 instance instAdd : Add (SystemPdeVectorField p q) := ⟨fun X Y ↦ ⟨X.xi + Y.xi, X.eta + Y.eta⟩⟩
+
 /-- Pointwise negation of a multi-component PDE point vector field. -/
 instance instNeg : Neg (SystemPdeVectorField p q) := ⟨fun X ↦ ⟨-X.xi, -X.eta⟩⟩
+
 /-- Pointwise subtraction of multi-component PDE point vector fields. -/
 instance instSub : Sub (SystemPdeVectorField p q) := ⟨fun X Y ↦ ⟨X.xi - Y.xi, X.eta - Y.eta⟩⟩
+
 /-- Pointwise real scalar multiplication on multi-component PDE point vector fields. -/
 instance instSMul : SMul ℝ (SystemPdeVectorField p q) := ⟨fun c X ↦ ⟨c • X.xi, c • X.eta⟩⟩
 
@@ -393,22 +397,31 @@ variable (c : ℝ) (X Y : SystemPdeVectorField p q) (z : Fin p → ℝ) (w : Fin
 
 /-- Independent component of `0`. -/
 @[simp] lemma zero_xi : (0 : SystemPdeVectorField p q).xi z w = 0 := by rfl
+
 /-- Dependent component of `0`. -/
 @[simp] lemma zero_eta : (0 : SystemPdeVectorField p q).eta z w = 0 := by rfl
+
 /-- Independent component of `X + Y`. -/
 @[simp] lemma add_xi : (X + Y).xi z w = X.xi z w + Y.xi z w := by rfl
+
 /-- Dependent component of `X + Y`. -/
 @[simp] lemma add_eta : (X + Y).eta z w = X.eta z w + Y.eta z w := by rfl
+
 /-- Independent component of `-X`. -/
 @[simp] lemma neg_xi : (-X).xi z w = -X.xi z w := by rfl
+
 /-- Dependent component of `-X`. -/
 @[simp] lemma neg_eta : (-X).eta z w = -X.eta z w := by rfl
+
 /-- Independent component of `X - Y`. -/
 @[simp] lemma sub_xi : (X - Y).xi z w = X.xi z w - Y.xi z w := by rfl
+
 /-- Dependent component of `X - Y`. -/
 @[simp] lemma sub_eta : (X - Y).eta z w = X.eta z w - Y.eta z w := by rfl
+
 /-- Independent component of `c • X`. -/
 @[simp] lemma smul_xi : (c • X).xi z w = c • X.xi z w := by rfl
+
 /-- Dependent component of `c • X`. -/
 @[simp] lemma smul_eta : (c • X).eta z w = c • X.eta z w := by rfl
 
@@ -468,27 +481,37 @@ variable (i : Fin p) (α : Fin q) (g : (Fin p → ℝ) → (Fin q → ℝ)) (z :
 
 /-- Definitional unfolding of `indepTrans`. -/
 lemma indepTrans_def : indepTrans q i = ⟨fun _ _ ↦ Pi.single i 1, fun _ _ ↦ 0⟩ := by rfl
+
 /-- Definitional unfolding of `depTrans`. -/
 lemma depTrans_def : depTrans p α = ⟨fun _ _ ↦ 0, fun _ _ ↦ Pi.single α 1⟩ := by rfl
+
 /-- Definitional unfolding of `depScale`. -/
 lemma depScale_def : depScale p α = ⟨fun _ _ ↦ 0, fun _ w ↦ w α • Pi.single α 1⟩ := by rfl
+
 /-- Definitional unfolding of `fiberShift`. -/
 lemma fiberShift_def : fiberShift g = ⟨fun _ _ ↦ 0, fun z _ ↦ g z⟩ := by rfl
 
 /-- Independent component of `indepTrans`. -/
 @[simp] lemma indepTrans_xi : (indepTrans q i).xi z w = Pi.single i 1 := by rfl
+
 /-- Dependent component of `indepTrans`. -/
 @[simp] lemma indepTrans_eta : (indepTrans q i).eta z w = 0 := by rfl
+
 /-- Independent component of `depTrans`. -/
 @[simp] lemma depTrans_xi : (depTrans p α).xi z w = 0 := by rfl
+
 /-- Dependent component of `depTrans`. -/
 @[simp] lemma depTrans_eta : (depTrans p α).eta z w = Pi.single α 1 := by rfl
+
 /-- Independent component of `depScale`. -/
 @[simp] lemma depScale_xi : (depScale p α).xi z w = 0 := by rfl
+
 /-- Dependent component of `depScale`. -/
 @[simp] lemma depScale_eta : (depScale p α).eta z w = w α • Pi.single α 1 := by rfl
+
 /-- Independent component of `fiberShift`. -/
 @[simp] lemma fiberShift_xi : (fiberShift g).xi z w = 0 := by rfl
+
 /-- Dependent component of `fiberShift`. -/
 @[simp] lemma fiberShift_eta : (fiberShift g).eta z w = g z := by rfl
 
@@ -888,18 +911,23 @@ lemma isSmooth (X : SmoothSystemPdeVectorField p q) : X.toVectorField.IsSmooth :
 /-- Zero smooth point vector field. -/
 instance instZero : Zero (SmoothSystemPdeVectorField p q) :=
   ⟨⟨0, SystemPdeVectorField.isSmooth_zero⟩⟩
+
 /-- Addition of smooth point vector fields. -/
 instance instAdd : Add (SmoothSystemPdeVectorField p q) :=
   ⟨fun X Y ↦ ⟨X.toVectorField + Y.toVectorField, X.isSmooth'.add Y.isSmooth'⟩⟩
+
 /-- Negation of a smooth point vector field. -/
 instance instNeg : Neg (SmoothSystemPdeVectorField p q) :=
   ⟨fun X ↦ ⟨-X.toVectorField, X.isSmooth'.neg⟩⟩
+
 /-- Subtraction of smooth point vector fields. -/
 instance instSub : Sub (SmoothSystemPdeVectorField p q) :=
   ⟨fun X Y ↦ ⟨X.toVectorField - Y.toVectorField, X.isSmooth'.sub Y.isSmooth'⟩⟩
+
 /-- Real scalar multiplication on smooth point vector fields. -/
 instance instSMul : SMul ℝ (SmoothSystemPdeVectorField p q) :=
   ⟨fun c X ↦ ⟨c • X.toVectorField, X.isSmooth'.smul c⟩⟩
+
 /-- Lie bracket on smooth point vector fields. -/
 noncomputable instance instBracket :
     Bracket (SmoothSystemPdeVectorField p q) (SmoothSystemPdeVectorField p q) :=
@@ -910,16 +938,21 @@ variable (c : ℝ) (X Y : SmoothSystemPdeVectorField p q)
 
 /-- Underlying vector field of `0`. -/
 @[simp] lemma toVectorField_zero : (0 : SmoothSystemPdeVectorField p q).toVectorField = 0 := by rfl
+
 /-- Underlying vector field of `X + Y`. -/
 @[simp] lemma toVectorField_add :
     (X + Y).toVectorField = X.toVectorField + Y.toVectorField := by rfl
+
 /-- Underlying vector field of `-X`. -/
 @[simp] lemma toVectorField_neg : (-X).toVectorField = -X.toVectorField := by rfl
+
 /-- Underlying vector field of `X - Y`. -/
 @[simp] lemma toVectorField_sub :
     (X - Y).toVectorField = X.toVectorField - Y.toVectorField := by rfl
+
 /-- Underlying vector field of `c • X`. -/
 @[simp] lemma toVectorField_smul : (c • X).toVectorField = c • X.toVectorField := by rfl
+
 /-- Underlying vector field of `⁅X, Y⁆`. -/
 @[simp] lemma toVectorField_bracket :
     ⁅X, Y⁆.toVectorField = X.toVectorField.lieBracket Y.toVectorField := by rfl

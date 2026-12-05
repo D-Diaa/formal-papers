@@ -16,15 +16,20 @@ import PaperLib.Probability.RandomMatrixUniversality.BGG.WeylLocalized
 import PaperLib.Probability.RandomMatrixUniversality.BlockShiftPot
 
 /-!
-# Localized Fixed-Energy Comparison via Superblock Disintegration
+# Superblock Disintegration and Rigidity Transfer for Localized Comparison
 
-Proves:
-1. Subblock disintegration for `goeCondBlockMeasure` on `[A, A + L)` into interior subblock
-   `[A + off, A + off + K)` and local exterior `BlockExt L off K`.
-2. Rigidity transfer (`τ / 2 ↦ τ`) and exact `farPhiInd = 0` vanishing for `subExtMerge`.
-3. `exists_N0_goeCondBlock_localizedFixedCmp_le`: for shifted blocks `[a, a+K)` and
-   `[a', a'+K)` with `|a' - a| ≤ C_m N^{4τ}` and `|E₁ - E| ≤ C_E N^{-1+4τ}`,
-   `|𝔼_{σ_{y₁}}[blockResProd(E₁)] - 𝔼_{σ_{y₀}}[blockResProd(E₁)]| ≤ ε`.
+Supporting lemmas for localized fixed-energy comparison via superblock disintegration:
+
+## Main definitions and results
+- `subExtMerge`: merges a superblock exterior `BlockExt N A L → ℝ` with a local subblock
+  exterior `BlockExt L off K → ℝ` into `BlockExt N (A + off) K → ℝ`.
+- `integral_goeCondBlock_subblock_disintegration`: subblock disintegration for
+  `goeCondBlockMeasure` on `[A, A + L)` into interior subblock `[A + off, A + off + K)` and
+  local exterior `BlockExt L off K`.
+- `abs_blockResProd_sub_energy_sharp_le`: sharp energy-Lipschitz estimate for `blockResProd`.
+- `rigidity_tau_half_le_rigidityTol`, `subExtMerge_mem_extRigidEvent_of_rig`: rigidity transfer
+  (`τ / 2 ↦ τ`) for `subExtMerge`.
+- `farPhiInd_subExtMerge_abs_le`: quantitative `C_far` bound on `farPhiInd` for `subExtMerge`.
 -/
 
 public section

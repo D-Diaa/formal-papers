@@ -204,8 +204,8 @@ private lemma exists_medianIdx1 (u : UnconditionalSchauderBasis ℕ 𝕜 (Tsirel
   obtain ⟨k, hk⟩ := (hev.and (eventually_ge_atTop 1)).exists
   exact ⟨k - 1, by rw [Nat.sub_add_cancel hk.2]; exact hk.1.le⟩
 
-/-- The real-part median coordinate `medianIdx1 u n`: the least `k` such that
-`∑ j ∈ Finset.range (k + 1), biorthRe u n j ≥ 1 / 2`. -/
+/-- The real-part median coordinate `medianIdx1 u n : ℕ`: the least `k` such that
+`(1 / 2 : ℝ) ≤ ∑ j ∈ Finset.range (k + 1), biorthRe u n j`. -/
 noncomputable def medianIdx1 (u : UnconditionalSchauderBasis ℕ 𝕜 (TsirelsonSpace 𝕜)) (n : ℕ) : ℕ :=
   Nat.find (exists_medianIdx1 u n)
 
@@ -402,8 +402,9 @@ private lemma lexRank1_surjective {m : ℕ → ℕ} (hm : ∀ M, {k : ℕ | m k 
     simpa [lexRank1] using hcard
   exact ⟨nstar, le_antisymm hle hnstar.1⟩
 
-/-- The lexicographic-rank permutation `π : ℕ ≃ ℕ` ordering `u n` by nondecreasing
-`medianIdx1 u n` (breaking ties by `n`). -/
+/-- The lexicographic-rank bijection `permEquiv1 u : ℕ ≃ ℕ` sending each index `n` to its rank
+under the lexicographic order on `(medianIdx1 u n, n)`, so `(permEquiv1 u).symm` lists indices by
+nondecreasing `medianIdx1 u` (breaking ties by index). -/
 noncomputable def permEquiv1 (u : UnconditionalSchauderBasis ℕ 𝕜 (TsirelsonSpace 𝕜)) : ℕ ≃ ℕ :=
   Equiv.ofBijective (lexRank1 (medianIdx1 u) (finite_medianIdx1_le u))
     ⟨lexRank1_injective (finite_medianIdx1_le u), lexRank1_surjective (finite_medianIdx1_le u)⟩

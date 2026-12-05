@@ -72,13 +72,18 @@ variable {R : Type*} [CommRing R]
 
 /-- Construct an element of `Witt R` from its coordinate function `ℤ →₀ R`. -/
 def ofFinsupp (f : ℤ →₀ R) : Witt R := ⟨f⟩
+
 /-- Definitional unfolding of `LieAlgebra.Witt.ofFinsupp`. -/
 theorem ofFinsupp_def (f : ℤ →₀ R) : ofFinsupp f = ⟨f⟩ := rfl
+
 @[simp, grind =] theorem toFinsupp_ofFinsupp (f : ℤ →₀ R) : (ofFinsupp f).toFinsupp = f := rfl
+
 @[simp, grind =] theorem ofFinsupp_toFinsupp (x : Witt R) : ofFinsupp x.toFinsupp = x := rfl
+
 /-- `ofFinsupp` is injective. -/
 theorem ofFinsupp_injective : Function.Injective (ofFinsupp (R := R)) :=
   fun _ _ h ↦ congrArg toFinsupp h
+
 /-- `toFinsupp` is injective. -/
 theorem toFinsupp_injective : Function.Injective (toFinsupp (R := R)) :=
   fun _ _ h ↦ Witt.ext h
@@ -107,15 +112,21 @@ noncomputable instance instModule : Module R (Witt R) where
   add_smul _ _ _ := Witt.ext (add_smul _ _ _); zero_smul _ := Witt.ext (zero_smul _ _)
 
 @[simp, grind =] theorem zero_toFinsupp : (0 : Witt R).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem add_toFinsupp (x y : Witt R) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp, grind =] theorem neg_toFinsupp (x : Witt R) : (-x).toFinsupp = -x.toFinsupp := rfl
+
 @[simp, grind =] theorem sub_toFinsupp (x y : Witt R) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 @[simp, grind =] theorem nsmul_toFinsupp (n : ℕ) (x : Witt R) :
     (n • x).toFinsupp = n • x.toFinsupp := rfl
+
 @[simp, grind =] theorem zsmul_toFinsupp (n : ℤ) (x : Witt R) :
     (n • x).toFinsupp = n • x.toFinsupp := rfl
+
 @[simp, grind =] theorem smul_toFinsupp (r : R) (x : Witt R) :
     (r • x).toFinsupp = r • x.toFinsupp := rfl
 
@@ -127,31 +138,41 @@ noncomputable def toFinsuppEquiv : Witt R ≃ₗ[R] (ℤ →₀ R) where
 
 @[simp, grind =] theorem toFinsuppEquiv_apply (x : Witt R) :
     toFinsuppEquiv R x = x.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsuppEquiv_symm_apply (f : ℤ →₀ R) :
     (toFinsuppEquiv R).symm f = ofFinsupp f := rfl
 
 /-- `Witt R` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (Witt R) := Module.Free.of_equiv (toFinsuppEquiv R).symm
+
 /-- `Witt R` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (Witt R) :=
   (toFinsuppEquiv R).symm.injective.nontrivial
+
 variable (R) in
 /-- Canonical `R`-basis `{L n | n ∈ ℤ}` of `Witt R`. -/
 noncomputable def basis : Module.Basis ℤ R (Witt R) := Module.Basis.ofRepr (toFinsuppEquiv R)
+
 /-- The `n`-th standard basis generator `L n` of `Witt R`. -/
 noncomputable def L (n : ℤ) : Witt R := ofFinsupp (Finsupp.single n 1)
+
 /-- Definitional unfolding of `LieAlgebra.Witt.L`. -/
 theorem L_def (n : ℤ) : (L n : Witt R) = ofFinsupp (Finsupp.single n 1) := rfl
+
 @[simp, grind =] theorem toFinsupp_L (n : ℤ) : (L n : Witt R).toFinsupp = Finsupp.single n 1 := rfl
+
 @[simp, grind =] theorem basis_apply (n : ℤ) : basis R n = L n := rfl
+
 @[simp, grind =] theorem basis_repr_apply (x : Witt R) (n : ℤ) :
     (basis R).repr x n = x.toFinsupp n := rfl
+
 /-- Every element of `Witt R` expands as the finite sum of its coordinates times `L n`. -/
 theorem sum_L_eq (x : Witt R) : x.toFinsupp.sum (fun n c ↦ c • (L n : Witt R)) = x := by
   have h : ((basis R).repr x).sum (fun n c ↦ c • (L n : Witt R)) = x := by
     simpa only [Finsupp.linearCombination_apply, basis_apply] using
       (basis R).linearCombination_repr x
   exact h
+
 /-- Two `R`-linear maps out of `Witt R` agree as soon as they agree on every generator `L n`. -/
 theorem linearMap_ext {M : Type*} [AddCommMonoid M] [Module R M] {f g : Witt R →ₗ[R] M}
     (h : ∀ n : ℤ, f (L n) = g (L n)) : f = g :=
@@ -169,8 +190,10 @@ noncomputable def bracketMap : Witt R →ₗ[R] Witt R →ₗ[R] Witt R :=
 
 /-- Lie bracket on `LieAlgebra.Witt R`. -/
 noncomputable instance instBracket : Bracket (Witt R) (Witt R) := ⟨fun x y ↦ bracketMap R x y⟩
+
 /-- Evaluation of `bracketMap` agrees with the Lie bracket `⁅x, y⁆`. -/
 theorem bracketMap_apply (x y : Witt R) : bracketMap R x y = ⁅x, y⁆ := rfl
+
 @[simp, grind =] theorem lie_L_L (m n : ℤ) :
     ⁅(L m : Witt R), (L n : Witt R)⁆ = ((m - n : ℤ) : R) • L (m + n) := by
   change bracketMap R (L m) (L n) = _
@@ -250,11 +273,14 @@ variable {R : Type*} [CommRing R]
 variable (R) in
 /-- The degree-`n` homogeneous submodule `R ∙ L n` of the Witt Lie algebra `Witt R`. -/
 noncomputable def grading (n : ℤ) : Submodule R (Witt R) := Submodule.span R {L n}
+
 /-- Definitional unfolding of `LieAlgebra.Witt.grading`. -/
 theorem grading_def (n : ℤ) : grading R n = Submodule.span R {L n} := rfl
+
 /-- The generator `L n` lies in degree `n`. -/
 theorem L_mem_grading (n : ℤ) : (L n : Witt R) ∈ grading R n :=
   Submodule.subset_span (Set.mem_singleton _)
+
 /-- An element of `Witt R` lies in degree `n` if and only if it is an `R`-multiple of `L n`. -/
 theorem mem_grading_iff {n : ℤ} {x : Witt R} :
     x ∈ grading R n ↔ ∃ r : R, r • (L n : Witt R) = x :=
@@ -292,13 +318,16 @@ variable (R) in
 /-- The canonical `TauCeti.InternalGrading R (Witt R) ℤ` with degree-`n` piece `grading R n`. -/
 noncomputable def internalGrading : TauCeti.InternalGrading R (Witt R) ℤ where
   piece := grading R; isInternal := isInternal_grading R
+
 /-- The degree-`n` piece of `internalGrading R` is `grading R n`. -/
 @[simp, grind =] theorem internalGrading_piece (n : ℤ) :
     (internalGrading R).piece n = grading R n := rfl
+
 /-- `DirectSum.Decomposition` instance for `Witt.grading R`, definitionally compatible with
 `Witt.internalGrading R`. -/
 noncomputable instance instDecompositionGrading : DirectSum.Decomposition (grading R) :=
   inferInstanceAs (DirectSum.Decomposition (internalGrading R).piece)
+
 /-- The Witt bracket respects the `ℤ`-grading `Witt.grading R`. -/
 instance instGradedBracket : SetLike.GradedBracket (grading R) (grading R) where
   bracket_mem := by
@@ -307,14 +336,18 @@ instance instGradedBracket : SetLike.GradedBracket (grading R) (grading R) where
     obtain ⟨a, rfl⟩ := hgi; obtain ⟨b, rfl⟩ := hhj
     refine ⟨a * b * ((i - j : ℤ) : R), ?_⟩
     simp only [smul_lie, lie_smul, lie_L_L, smul_smul, vadd_eq_add]; congr 1; ring
+
 /-- `GradedLieAlgebra` instance on `Witt R` for the `ℤ`-grading `Witt.grading R`. -/
 noncomputable instance instGradedLieAlgebra : GradedLieAlgebra (grading R) where
   toGradedBracket := instGradedBracket; toDecomposition := instDecompositionGrading
+
 /-- Action of `L 0` on the basis generator `L n`: `⁅L 0, L n⁆ = (-n : R) • L n`. -/
 theorem lie_L_zero (n : ℤ) : ⁅(L 0 : Witt R), (L n : Witt R)⁆ = (-(n : R)) • L n := by simp
+
 /-- Action of the Euler element `-L 0` on `L n`: `⁅-L 0, L n⁆ = (n : R) • L n`. -/
 theorem lie_neg_L_zero_L (n : ℤ) : ⁅-(L 0 : Witt R), (L n : Witt R)⁆ = (n : R) • L n := by
   simp [neg_lie]
+
 /-- **Euler identity on `Witt R`**: for every homogeneous element `x` of degree `n`,
 `⁅-L 0, x⁆ = (n : R) • x`. -/
 theorem euler_grading (n : ℤ) {x : Witt R} (hx : x ∈ grading R n) :
@@ -418,15 +451,20 @@ variable {R : Type*} [CommRing R] {α : R}
 
 /-- Construct an element of `TensorDensity R α` from its coordinate function `ℤ →₀ R`. -/
 def ofFinsupp (f : ℤ →₀ R) : TensorDensity R α := ⟨f⟩
+
 /-- Definitional unfolding of `LieAlgebra.Witt.TensorDensity.ofFinsupp`. -/
 theorem ofFinsupp_def (f : ℤ →₀ R) : (ofFinsupp f : TensorDensity R α) = ⟨f⟩ := rfl
+
 @[simp, grind =] theorem toFinsupp_ofFinsupp (f : ℤ →₀ R) :
     (ofFinsupp f : TensorDensity R α).toFinsupp = f := rfl
+
 @[simp, grind =] theorem ofFinsupp_toFinsupp (u : TensorDensity R α) :
     ofFinsupp u.toFinsupp = u := rfl
+
 /-- `ofFinsupp` on `TensorDensity R α` is injective. -/
 theorem ofFinsupp_injective : Function.Injective (ofFinsupp (R := R) (α := α)) :=
   fun _ _ h ↦ congrArg toFinsupp h
+
 /-- `toFinsupp` on `TensorDensity R α` is injective. -/
 theorem toFinsupp_injective : Function.Injective (toFinsupp (R := R) (α := α)) :=
   fun _ _ h ↦ TensorDensity.ext h
@@ -443,8 +481,10 @@ noncomputable instance instAddCommGroup : AddCommGroup (TensorDensity R α) wher
   zsmul_neg' _ _ := congrArg mk (SubNegMonoid.zsmul_neg' _ _)
   neg_add_cancel _ := congrArg mk (neg_add_cancel _); add_comm _ _ := congrArg mk (add_comm _ _)
   sub_eq_add_neg _ _ := congrArg mk (sub_eq_add_neg _ _)
+
 /-- Inhabited instance on `TensorDensity R α`. -/
 noncomputable instance instInhabited : Inhabited (TensorDensity R α) := ⟨0⟩
+
 /-- `R`-module structure on `TensorDensity R α`. -/
 noncomputable instance instModule : Module R (TensorDensity R α) where
   smul r u := ⟨r • u.toFinsupp⟩
@@ -453,16 +493,22 @@ noncomputable instance instModule : Module R (TensorDensity R α) where
   add_smul _ _ _ := congrArg mk (add_smul _ _ _); zero_smul _ := congrArg mk (zero_smul _ _)
 
 @[simp, grind =] theorem zero_toFinsupp : (0 : TensorDensity R α).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem add_toFinsupp (u w : TensorDensity R α) :
     (u + w).toFinsupp = u.toFinsupp + w.toFinsupp := rfl
+
 @[simp, grind =] theorem neg_toFinsupp (u : TensorDensity R α) :
     (-u).toFinsupp = -u.toFinsupp := rfl
+
 @[simp, grind =] theorem sub_toFinsupp (u w : TensorDensity R α) :
     (u - w).toFinsupp = u.toFinsupp - w.toFinsupp := rfl
+
 @[simp, grind =] theorem nsmul_toFinsupp (n : ℕ) (u : TensorDensity R α) :
     (n • u).toFinsupp = n • u.toFinsupp := rfl
+
 @[simp, grind =] theorem zsmul_toFinsupp (n : ℤ) (u : TensorDensity R α) :
     (n • u).toFinsupp = n • u.toFinsupp := rfl
+
 @[simp, grind =] theorem smul_toFinsupp (r : R) (u : TensorDensity R α) :
     (r • u).toFinsupp = r • u.toFinsupp := rfl
 
@@ -474,28 +520,37 @@ noncomputable def toFinsuppEquiv : TensorDensity R α ≃ₗ[R] (ℤ →₀ R) w
 
 @[simp, grind =] theorem toFinsuppEquiv_apply (u : TensorDensity R α) :
     toFinsuppEquiv R α u = u.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsuppEquiv_symm_apply (f : ℤ →₀ R) :
     (toFinsuppEquiv R α).symm f = ofFinsupp f := rfl
 
 /-- `TensorDensity R α` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (TensorDensity R α) :=
   Module.Free.of_equiv (toFinsuppEquiv R α).symm
+
 /-- `TensorDensity R α` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (TensorDensity R α) :=
   (toFinsuppEquiv R α).symm.injective.nontrivial
+
 variable (R α) in
 /-- Canonical `R`-basis `{v n | n ∈ ℤ}` of `TensorDensity R α`. -/
 noncomputable def basis : Module.Basis ℤ R (TensorDensity R α) :=
   Module.Basis.ofRepr (toFinsuppEquiv R α)
+
 /-- The `n`-th standard basis vector `v n` of `TensorDensity R α`. -/
 noncomputable def v (n : ℤ) : TensorDensity R α := ofFinsupp (Finsupp.single n 1)
+
 /-- Definitional unfolding of `LieAlgebra.Witt.TensorDensity.v`. -/
 theorem v_def (n : ℤ) : (v n : TensorDensity R α) = ofFinsupp (Finsupp.single n 1) := rfl
+
 @[simp, grind =] theorem toFinsupp_v (n : ℤ) :
     (v n : TensorDensity R α).toFinsupp = Finsupp.single n 1 := rfl
+
 @[simp, grind =] theorem basis_apply (n : ℤ) : basis R α n = v n := rfl
+
 @[simp, grind =] theorem basis_repr_apply (u : TensorDensity R α) (n : ℤ) :
     (basis R α).repr u n = u.toFinsupp n := rfl
+
 /-- Every element of `TensorDensity R α` expands as the finite sum of its coordinates times
 `v n`. -/
 theorem sum_v_eq (u : TensorDensity R α) :
@@ -504,6 +559,7 @@ theorem sum_v_eq (u : TensorDensity R α) :
     simpa only [Finsupp.linearCombination_apply, basis_apply] using
       (basis R α).linearCombination_repr u
   exact h
+
 /-- Two `R`-linear maps out of `TensorDensity R α` agree as soon as they agree on every basis
 vector `v n`. -/
 theorem linearMap_ext {M : Type*} [AddCommMonoid M] [Module R M]
@@ -525,8 +581,10 @@ noncomputable def actionMap : Witt R →ₗ[R] TensorDensity R α →ₗ[R] Tens
 /-- Lie action bracket of `Witt R` on `TensorDensity R α`. -/
 noncomputable instance instBracket : Bracket (Witt R) (TensorDensity R α) :=
   ⟨fun x u ↦ actionMap R α x u⟩
+
 /-- Evaluation of `actionMap` agrees with the Lie module bracket `⁅x, u⁆`. -/
 theorem actionMap_apply (x : Witt R) (u : TensorDensity R α) : actionMap R α x u = ⁅x, u⁆ := rfl
+
 @[simp, grind =] theorem lie_L_v (m n : ℤ) :
     ⁅(L m : Witt R), (v n : TensorDensity R α)⁆ = -(α * (m : R) + (n : R)) • v (m + n) := by
   change actionMap R α (L m) (v n) = _
@@ -580,11 +638,14 @@ variable {R : Type*} [CommRing R] {α : R}
 variable (R α) in
 /-- The degree-`n` homogeneous submodule `R ∙ v n` of `TensorDensity R α`. -/
 noncomputable def grading (n : ℤ) : Submodule R (TensorDensity R α) := Submodule.span R {v n}
+
 /-- Definitional unfolding of `LieAlgebra.Witt.TensorDensity.grading`. -/
 theorem grading_def (n : ℤ) : grading R α n = Submodule.span R {v n} := rfl
+
 /-- The basis vector `v n` lies in degree `n`. -/
 theorem v_mem_grading (n : ℤ) : (v n : TensorDensity R α) ∈ grading R α n :=
   Submodule.subset_span (Set.mem_singleton _)
+
 /-- An element of `TensorDensity R α` lies in degree `n` if and only if it is an `R`-multiple of
 `v n`. -/
 theorem mem_grading_iff {n : ℤ} {u : TensorDensity R α} :
@@ -626,13 +687,16 @@ variable (R α) in
 `Submodule.span R {v n}`. -/
 noncomputable def internalGrading : TauCeti.InternalGrading R (TensorDensity R α) ℤ where
   piece := grading R α; isInternal := isInternal_grading R α
+
 /-- The degree-`n` piece of `TensorDensity.internalGrading R α` is `grading R α n`. -/
 @[simp, grind =] theorem internalGrading_piece (n : ℤ) :
     (internalGrading R α).piece n = grading R α n := rfl
+
 /-- `DirectSum.Decomposition` instance for `TensorDensity.grading R α`, definitionally
 compatible with `TensorDensity.internalGrading R α`. -/
 noncomputable instance instDecompositionGrading : DirectSum.Decomposition (grading R α) :=
   inferInstanceAs (DirectSum.Decomposition (internalGrading R α).piece)
+
 /-- The `Witt R` action on `TensorDensity R α` respects the `ℤ`-gradings. -/
 instance instGradedBracket :
     SetLike.GradedBracket (Witt.grading R) (internalGrading R α).piece where
@@ -642,16 +706,20 @@ instance instGradedBracket :
     obtain ⟨a, rfl⟩ := hgi; obtain ⟨b, rfl⟩ := hhj
     refine ⟨a * b * -(α * (i : R) + (j : R)), ?_⟩
     simp only [smul_lie, lie_smul, lie_L_v, smul_smul, vadd_eq_add]; congr 1; ring
+
 /-- `GradedLieModule` instance for `TensorDensity R α` over `Witt R`. -/
 noncomputable instance instGradedLieModule :
     GradedLieModule (Witt.grading R) (internalGrading R α).piece where
   toGradedBracket := instGradedBracket
+
 /-- Action of `L 0` on `v n`: `⁅L 0, v n⁆ = -(n : R) • v n`. -/
 theorem lie_L_zero_v (n : ℤ) :
     ⁅(L 0 : Witt R), (v n : TensorDensity R α)⁆ = (-(n : R)) • v n := by simp
+
 /-- Action of the Euler element `-L 0` on `v n`: `⁅-L 0, v n⁆ = (n : R) • v n`. -/
 theorem lie_neg_L_zero_v (n : ℤ) :
     ⁅-(L 0 : Witt R), (v n : TensorDensity R α)⁆ = (n : R) • v n := by simp [neg_lie]
+
 /-- **Euler identity on `TensorDensity R α`**: for every homogeneous element `u` of degree `n`,
 `⁅-L 0, u⁆ = (n : R) • u`. -/
 theorem euler_internalGrading (n : ℤ) {u : TensorDensity R α}
@@ -698,13 +766,17 @@ def adjointEquivTensorDensityNegOne : Witt R ≃ₗ⁅R, Witt R⁆ TensorDensity
 /-- Definitional unfolding of `adjointEquivTensorDensityNegOne`. -/
 theorem adjointEquivTensorDensityNegOne_def (x : Witt R) :
     adjointEquivTensorDensityNegOne R x = TensorDensity.ofFinsupp x.toFinsupp := rfl
+
 @[simp, grind =] theorem adjointEquivTensorDensityNegOne_apply_toFinsupp (x : Witt R) :
     (adjointEquivTensorDensityNegOne R x).toFinsupp = x.toFinsupp := rfl
+
 @[simp, grind =] theorem adjointEquivTensorDensityNegOne_symm_apply_toFinsupp
     (u : TensorDensity R (-1)) :
     ((adjointEquivTensorDensityNegOne R).symm u).toFinsupp = u.toFinsupp := rfl
+
 @[simp, grind =] theorem adjointEquivTensorDensityNegOne_L (n : ℤ) :
     adjointEquivTensorDensityNegOne R (L n) = TensorDensity.v n := rfl
+
 @[simp, grind =] theorem adjointEquivTensorDensityNegOne_symm_v (n : ℤ) :
     (adjointEquivTensorDensityNegOne R).symm (TensorDensity.v n) = L n := rfl
 
@@ -728,6 +800,7 @@ noncomputable def tensorBasis (α β : R) :
 /-- Definitional unfolding of `tensorBasis`. -/
 theorem tensorBasis_def (α β : R) :
     tensorBasis R α β = (TensorDensity.basis R α).tensorProduct (TensorDensity.basis R β) := rfl
+
 @[simp, grind =] theorem tensorBasis_apply (α β : R) (i j : ℤ) :
     tensorBasis R α β (i, j) = (v i : TensorDensity R α) ⊗ₜ[R] (v j : TensorDensity R β) := by
   simp [tensorBasis]
@@ -741,10 +814,12 @@ noncomputable def tensorCoord (α β : R) (i j : ℤ) :
 /-- Definitional unfolding of `tensorCoord`. -/
 theorem tensorCoord_def (α β : R) (i j : ℤ) :
     tensorCoord α β i j = (tensorBasis R α β).coord (i, j) := rfl
+
 /-- Evaluation of `tensorCoord` agrees with `(tensorBasis R α β).repr`. -/
 theorem tensorCoord_eq_repr (α β : R) (i j : ℤ)
     (t : TensorDensity R α ⊗[R] TensorDensity R β) :
     tensorCoord α β i j t = (tensorBasis R α β).repr t (i, j) := rfl
+
 /-- Evaluation of `tensorCoord` on a pure tensor `u ⊗ₜ[R] w`. -/
 theorem tensorCoord_tmul (α β : R) (i j : ℤ) (u : TensorDensity R α) (w : TensorDensity R β) :
     tensorCoord α β i j (u ⊗ₜ[R] w) = u.toFinsupp i * w.toFinsupp j := by
@@ -771,6 +846,7 @@ theorem tensor_ext_coord {α β : R} {t₁ t₂ : TensorDensity R α ⊗[R] Tens
   constructor
   · rintro rfl _ _; rfl
   · intro h; apply (tensorBasis R α β).repr.injective; ext ⟨i, j⟩; exact h i j
+
 /-- Every element of `TensorDensity R α ⊗[R] TensorDensity R β` has only finitely many nonzero
 coordinates. -/
 theorem finite_support_tensorCoord {α β : R} (t : TensorDensity R α ⊗[R] TensorDensity R β) :
@@ -779,6 +855,7 @@ theorem finite_support_tensorCoord {α β : R} (t : TensorDensity R α ⊗[R] Te
       (((tensorBasis R α β).repr t).support : Set (ℤ × ℤ)) := by
     ext ⟨i, j⟩; simp [tensorCoord_eq_repr]
   rw [heq]; exact Finset.finite_toSet _
+
 /-- Every element of `TensorDensity R α ⊗[R] TensorDensity R β` equals the finite sum of its
 coordinates times `v i ⊗ₜ[R] v j` over any `Finset` containing its coordinate support. -/
 theorem tensor_eq_sum_coord_of_subset {α β : R}
@@ -801,6 +878,7 @@ theorem tensor_eq_sum_coord_of_subset {α β : R}
       have hne : ¬(i = p.1 ∧ j = p.2) := by
         rintro ⟨h1, h2⟩; have hp' : (i, j) = p := Prod.ext h1 h2; exact hij (hp' ▸ hp)
       simp [hne]
+
 /-- Every element of `TensorDensity R α ⊗[R] TensorDensity R β` equals the finite sum over its
 coordinate support of `tensorCoord α β p.1 p.2 t • (v p.1 ⊗ₜ[R] v p.2)`. -/
 theorem tensor_eq_sum_coord {α β : R} (t : TensorDensity R α ⊗[R] TensorDensity R β) :
@@ -882,6 +960,7 @@ theorem lie_L_mem_tensorGrading {α β : R} (m k : ℤ)
           (TensorDensity.internalGrading R β)).piece (m + k) := by
   rw [mem_tensorGrading_iff] at ht ⊢; intro i j hij
   rw [tensorCoord_lie_L, ht (i - m) j (by omega), ht i (j - m) (by omega)]; ring
+
 /-- **Euler identity on `TensorDensity R α ⊗[R] TensorDensity R β`**: on the degree-`k` piece of
 the total-degree grading, the Euler element `-L 0` acts as multiplication by `k`. -/
 theorem euler_tensorGrading {α β : R} (k : ℤ)
@@ -908,8 +987,10 @@ theorem L_ne_zero [Nontrivial R] (n : ℤ) : (L n : Witt R) ≠ 0 := by
   intro h; have h1 : (1 : R) = 0 := by
     have := congrArg (fun x : Witt R ↦ x.toFinsupp n) h; simp at this
   exact one_ne_zero h1
+
 /-- Explicit non-commuting bracket witness: `⁅L 1, L 0⁆ = L 1`. -/
 theorem lie_L_one_L_zero : ⁅(L 1 : Witt R), (L 0 : Witt R)⁆ = L 1 := by simp
+
 /-- The Witt Lie algebra `Witt R` is non-abelian over every nontrivial commutative ring `R`. -/
 theorem not_isLieAbelian [Nontrivial R] : ¬ IsLieAbelian (Witt R) := by
   intro h; have h0 : ⁅(L 1 : Witt R), (L 0 : Witt R)⁆ = 0 := h.trivial (L 1) (L 0)
@@ -921,9 +1002,11 @@ theorem v_ne_zero [Nontrivial R] {α : R} (n : ℤ) : (v n : TensorDensity R α)
   intro h; have h1 : (1 : R) = 0 := by
     have := congrArg (fun u : TensorDensity R α ↦ u.toFinsupp n) h; simp at this
   exact one_ne_zero h1
+
 /-- Explicit action witness on `TensorDensity R α`: `⁅L 1, v 0⁆ = -α • v 1`. -/
 theorem lie_L_one_v_zero {α : R} :
     ⁅(L 1 : Witt R), (v 0 : TensorDensity R α)⁆ = (-α) • v 1 := by simp
+
 /-- Every basis pure tensor `v i ⊗ₜ[R] v j` in `TensorDensity R α ⊗[R] TensorDensity R β` is
 nonzero whenever `R` is nontrivial. -/
 theorem tmul_v_ne_zero [Nontrivial R] {α β : R} (i j : ℤ) :

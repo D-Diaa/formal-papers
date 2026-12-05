@@ -81,6 +81,7 @@ variable {E : Type*}
 /-- Truncated windowed objective maximum `max_{0 ≤ j ≤ min k M} f (x (k - j))`. -/
 @[expose] noncomputable def windowMax (f : E → ℝ) (x : ℕ → E) (M k : ℕ) : ℝ :=
   (Finset.range (min k M + 1)).sup' Finset.nonempty_range_add_one (fun j ↦ f (x (k - j)))
+
 theorem windowMax_def (f : E → ℝ) (x : ℕ → E) (M k : ℕ) :
     windowMax f x M k =
       (Finset.range (min k M + 1)).sup' Finset.nonempty_range_add_one (fun j ↦ f (x (k - j))) :=
@@ -89,6 +90,7 @@ theorem windowMax_def (f : E → ℝ) (x : ℕ → E) (M k : ℕ) :
 /-- Fixed-width `(M + 1)`-term objective maximum `max_{0 ≤ j ≤ M} f (x (k - j))`. -/
 @[expose] noncomputable def fullWindowMax (f : E → ℝ) (x : ℕ → E) (M k : ℕ) : ℝ :=
   (Finset.range (M + 1)).sup' Finset.nonempty_range_add_one (fun j ↦ f (x (k - j)))
+
 theorem fullWindowMax_def (f : E → ℝ) (x : ℕ → E) (M k : ℕ) :
     fullWindowMax f x M k =
       (Finset.range (M + 1)).sup' Finset.nonempty_range_add_one (fun j ↦ f (x (k - j))) := rfl
@@ -134,10 +136,12 @@ theorem le_fullWindowMax_self (f : E → ℝ) (x : ℕ → E) (M k : ℕ) :
     windowMax f x 0 k = f (x k) :=
   le_antisymm (windowMax_le_iff.mpr fun j hj ↦ by obtain rfl : j = 0 := by omega
                                                   simp) (le_windowMax_self f x 0 k)
+
 @[simp, grind =] theorem windowMax_zero_right (f : E → ℝ) (x : ℕ → E) (M : ℕ) :
     windowMax f x M 0 = f (x 0) :=
   le_antisymm (windowMax_le_iff.mpr fun j hj ↦ by obtain rfl : j = 0 := by omega
                                                   simp) (le_windowMax_self f x M 0)
+
 @[simp, grind =] theorem fullWindowMax_zero_left (f : E → ℝ) (x : ℕ → E) (k : ℕ) :
     fullWindowMax f x 0 k = f (x k) :=
   le_antisymm (fullWindowMax_le_iff.mpr fun j hj ↦ by obtain rfl : j = 0 := by omega
@@ -215,7 +219,9 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 
 /-- One-dimensional affine slice `t ↦ f (x + t • p)` of `f` along direction `p` from `x`. -/
 @[expose] def lineSlice (f : E → ℝ) (x p : E) (t : ℝ) : ℝ := f (x + t • p)
+
 theorem lineSlice_def (f : E → ℝ) (x p : E) (t : ℝ) : lineSlice f x p t = f (x + t • p) := rfl
+
 @[grind =] theorem lineSlice_apply (f : E → ℝ) (x p : E) (t : ℝ) :
     lineSlice f x p t = f (x + t • p) := rfl
 
@@ -269,10 +275,12 @@ theorem eq_of_mem_hilbertSubdiff_of_hasGradientAt [CompleteSpace E] {f : E → �
 @[expose] def HasLipschitzSubdiffOn (L : ℝ) (Ω : Set E) (f : E → ℝ) : Prop :=
   0 ≤ L ∧ ∀ x ∈ Ω, ∀ gx ∈ hilbertSubdiff f x, ∀ y ∈ Ω, ∀ gy ∈ hilbertSubdiff f y,
     ‖gx - gy‖ ≤ L * ‖x - y‖
+
 theorem hasLipschitzSubdiffOn_def (L : ℝ) (Ω : Set E) (f : E → ℝ) :
     HasLipschitzSubdiffOn L Ω f =
       (0 ≤ L ∧ ∀ x ∈ Ω, ∀ gx ∈ hilbertSubdiff f x, ∀ y ∈ Ω, ∀ gy ∈ hilbertSubdiff f y,
         ‖gx - gy‖ ≤ L * ‖x - y‖) := rfl
+
 @[grind =] theorem hasLipschitzSubdiffOn_iff {L : ℝ} {Ω : Set E} {f : E → ℝ} :
     HasLipschitzSubdiffOn L Ω f ↔
       0 ≤ L ∧ ∀ x ∈ Ω, ∀ gx ∈ hilbertSubdiff f x, ∀ y ∈ Ω, ∀ gy ∈ hilbertSubdiff f y,
@@ -318,8 +326,10 @@ theorem HasLipschitzSubdiffOn.exists_pos_hasBoundedSubgradOn_of_isCompact
 
 /-- Global `L`-Lipschitz Hilbert subdifferential predicate `HasLipschitzSubdiffOn L Set.univ f`. -/
 @[expose] def HasLipschitzSubdiff (L : ℝ) (f : E → ℝ) : Prop := HasLipschitzSubdiffOn L Set.univ f
+
 theorem hasLipschitzSubdiff_def (L : ℝ) (f : E → ℝ) :
     HasLipschitzSubdiff L f = HasLipschitzSubdiffOn L Set.univ f := rfl
+
 @[grind =] theorem hasLipschitzSubdiff_iff {L : ℝ} {f : E → ℝ} :
     HasLipschitzSubdiff L f ↔
       0 ≤ L ∧ ∀ x, ∀ gx ∈ hilbertSubdiff f x, ∀ y, ∀ gy ∈ hilbertSubdiff f y,
@@ -438,9 +448,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 `0 < α ∧ f (x + α • d) ≤ W + γ * α * ⟪g, d⟫_ℝ + η`. -/
 @[expose] def SatisfiesNonmonotoneStep (f : E → ℝ) (W γ η : ℝ) (x g d : E) (α : ℝ) : Prop :=
   0 < α ∧ f (x + α • d) ≤ W + γ * α * ⟪g, d⟫_ℝ + η
+
 theorem satisfiesNonmonotoneStep_def (f : E → ℝ) (W γ η : ℝ) (x g d : E) (α : ℝ) :
     SatisfiesNonmonotoneStep f W γ η x g d α =
       (0 < α ∧ f (x + α • d) ≤ W + γ * α * ⟪g, d⟫_ℝ + η) := rfl
+
 @[grind =] theorem satisfiesNonmonotoneStep_iff {f : E → ℝ} {W γ η : ℝ} {x g d : E} {α : ℝ} :
     SatisfiesNonmonotoneStep f W γ η x g d α ↔
       0 < α ∧ f (x + α • d) ≤ W + γ * α * ⟪g, d⟫_ℝ + η := Iff.rfl
@@ -449,10 +461,12 @@ theorem satisfiesNonmonotoneStep_def (f : E → ℝ) (W γ η : ℝ) (x g d : E)
 @[expose] def SatisfiesNonmonotoneArmijo (f : E → ℝ) (x : ℕ → E) (M : ℕ) (γ : ℝ) (η : ℕ → ℝ)
     (g d : ℕ → E) (k : ℕ) (α : ℝ) : Prop :=
   SatisfiesNonmonotoneStep f (windowMax f x M k) γ (η k) (x k) (g k) (d k) α
+
 theorem satisfiesNonmonotoneArmijo_def (f : E → ℝ) (x : ℕ → E) (M : ℕ) (γ : ℝ) (η : ℕ → ℝ)
     (g d : ℕ → E) (k : ℕ) (α : ℝ) :
     SatisfiesNonmonotoneArmijo f x M γ η g d k α =
       SatisfiesNonmonotoneStep f (windowMax f x M k) γ (η k) (x k) (g k) (d k) α := rfl
+
 @[grind =] theorem satisfiesNonmonotoneArmijo_iff {f : E → ℝ} {x : ℕ → E} {M : ℕ} {γ : ℝ}
     {η : ℕ → ℝ} {g d : ℕ → E} {k : ℕ} {α : ℝ} :
     SatisfiesNonmonotoneArmijo f x M γ η g d k α ↔
@@ -510,10 +524,12 @@ theorem exists_pow_satisfiesNonmonotoneStep {f : E → ℝ} {W L σ γ η : ℝ}
 @[expose] def IsMinimalBacktrackExp (f : E → ℝ) (W σ γ η : ℝ) (x g d : E) (h : ℕ) : Prop :=
   f (x + (σ ^ h) • d) ≤ W + γ * (σ ^ h) * ⟪g, d⟫_ℝ + η ∧
     ∀ m < h, W + γ * (σ ^ m) * ⟪g, d⟫_ℝ + η < f (x + (σ ^ m) • d)
+
 theorem isMinimalBacktrackExp_def (f : E → ℝ) (W σ γ η : ℝ) (x g d : E) (h : ℕ) :
     IsMinimalBacktrackExp f W σ γ η x g d h =
       (f (x + (σ ^ h) • d) ≤ W + γ * (σ ^ h) * ⟪g, d⟫_ℝ + η ∧
         ∀ m < h, W + γ * (σ ^ m) * ⟪g, d⟫_ℝ + η < f (x + (σ ^ m) • d)) := rfl
+
 @[grind =] theorem isMinimalBacktrackExp_iff {f : E → ℝ} {W σ γ η : ℝ} {x g d : E} {h : ℕ} :
     IsMinimalBacktrackExp f W σ γ η x g d h ↔
       f (x + (σ ^ h) • d) ≤ W + γ * (σ ^ h) * ⟪g, d⟫_ℝ + η ∧
@@ -538,6 +554,7 @@ theorem IsMinimalBacktrackExp.satisfiesNonmonotoneStep {f : E → ℝ} {W σ γ 
   classical
   exact if hex : ∃ h : ℕ, f (x + (σ ^ h) • d) ≤ W + γ * (σ ^ h) * ⟪g, d⟫_ℝ + η
     then Nat.find hex else 0
+
 theorem nonmonotoneBacktrackExp_def (f : E → ℝ) (W σ γ η : ℝ) (x g d : E) :
     nonmonotoneBacktrackExp f W σ γ η x g d = by
       classical
@@ -563,6 +580,7 @@ theorem nonmonotoneBacktrackExp_of_not_exists {f : E → ℝ} {W σ γ η : ℝ}
 /-- Canonical accepted stepsize `σ ^ nonmonotoneBacktrackExp` (defaulting to `1`). -/
 @[expose] noncomputable def nonmonotoneBacktrackStep (f : E → ℝ) (W σ γ η : ℝ) (x g d : E) : ℝ :=
   σ ^ nonmonotoneBacktrackExp f W σ γ η x g d
+
 theorem nonmonotoneBacktrackStep_def (f : E → ℝ) (W σ γ η : ℝ) (x g d : E) :
     nonmonotoneBacktrackStep f W σ γ η x g d = σ ^ nonmonotoneBacktrackExp f W σ γ η x g d := rfl
 
@@ -867,7 +885,9 @@ end WindowConvergence
 section SharpnessCounterexample
 
 private noncomputable def quadLevelSeq (m : ℕ) : ℝ := 1 / 4 + 1 / (4 * ((m : ℝ) + 1))
+
 private noncomputable def quadValleySeq (m : ℕ) : ℝ := 1 / (16 * ((m : ℝ) + 1) * ((m : ℝ) + 2))
+
 private noncomputable def quadScalarSeq (k : ℕ) : ℝ :=
   if k % 2 = 0 then (-1 : ℝ) ^ (k / 2) * Real.sqrt (2 * quadLevelSeq (k / 2))
   else (-1 : ℝ) ^ (k / 2) * quadValleySeq (k / 2)

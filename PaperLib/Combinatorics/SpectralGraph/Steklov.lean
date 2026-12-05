@@ -44,26 +44,33 @@ variable {V : Type*}
 
 /-- Squared boundary `L²` norm `∑ x ∈ B, (f x) ^ 2` on `B`. -/
 def boundaryNormSq (B : Finset V) (f : V → ℝ) : ℝ := ∑ x ∈ B, (f x) ^ 2
+
 theorem boundaryNormSq_def (B : Finset V) (f : V → ℝ) :
     boundaryNormSq B f = ∑ x ∈ B, (f x) ^ 2 := rfl
+
 theorem boundaryNormSq_nonneg (B : Finset V) (f : V → ℝ) : 0 ≤ boundaryNormSq B f :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 @[simp, grind =]
 theorem boundaryNormSq_zero (B : Finset V) : boundaryNormSq B 0 = 0 := by simp [boundaryNormSq_def]
+
 @[simp, grind =]
 theorem boundaryNormSq_smul (B : Finset V) (c : ℝ) (f : V → ℝ) :
     boundaryNormSq B (c • f) = c ^ 2 * boundaryNormSq B f := by
   simp only [boundaryNormSq_def, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
+
 @[simp, grind =]
 theorem boundaryNormSq_eq_zero_iff (B : Finset V) (f : V → ℝ) :
     boundaryNormSq B f = 0 ↔ ∀ x ∈ B, f x = 0 := by
   simp only [boundaryNormSq_def, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _,
     sq_eq_zero_iff]
+
 @[simp, grind =]
 theorem boundaryNormSq_pos_iff (B : Finset V) (f : V → ℝ) :
     0 < boundaryNormSq B f ↔ ∃ x ∈ B, f x ≠ 0 := by
   rw [lt_iff_le_and_ne, and_iff_right (boundaryNormSq_nonneg B f), ne_comm, ne_eq,
     boundaryNormSq_eq_zero_iff]; push Not; rfl
+
 theorem boundaryNormSq_univ_eq_dotProduct [Fintype V] (f : V → ℝ) :
     boundaryNormSq Finset.univ f = f ⬝ᵥ f := by simp only [boundaryNormSq_def, dotProduct, sq]
 
@@ -127,13 +134,16 @@ variable {V : Type*} [Fintype V]
 /-- Edge Dirichlet energy `(1 / 2) * ∑ x, ∑ y, if G.Adj x y then (f x - f y) ^ 2 else 0`. -/
 noncomputable def edgeDirichletEnergy (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ x : V, ∑ y : V, if G.Adj x y then (f x - f y) ^ 2 else 0
+
 theorem edgeDirichletEnergy_def (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) :
     G.edgeDirichletEnergy f =
       (1 / 2 : ℝ) * ∑ x : V, ∑ y : V, if G.Adj x y then (f x - f y) ^ 2 else 0 := rfl
+
 theorem edgeDirichletEnergy_nonneg (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) :
     0 ≤ G.edgeDirichletEnergy f :=
   mul_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> positivity)
+
 @[simp, grind =]
 theorem edgeDirichletEnergy_smul (G : SimpleGraph V) [DecidableRel G.Adj] (c : ℝ) (f : V → ℝ) :
     G.edgeDirichletEnergy (c • f) = c ^ 2 * G.edgeDirichletEnergy f := by
@@ -141,33 +151,40 @@ theorem edgeDirichletEnergy_smul (G : SimpleGraph V) [DecidableRel G.Adj] (c : �
   have h : ∀ x y : V, (if G.Adj x y then (c * f x - c * f y) ^ 2 else 0) =
       c ^ 2 * (if G.Adj x y then (f x - f y) ^ 2 else 0) := fun _ _ ↦ by split_ifs <;> ring
   simp_rw [h, ← Finset.mul_sum]; ring
+
 @[simp, grind =]
 theorem edgeDirichletEnergy_zero (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.edgeDirichletEnergy 0 = 0 := by simp [edgeDirichletEnergy_def]
+
 @[simp]
 theorem edgeDirichletEnergy_const (G : SimpleGraph V) [DecidableRel G.Adj] (c : ℝ) :
     G.edgeDirichletEnergy (fun _ ↦ c) = 0 := by simp [edgeDirichletEnergy_def]
+
 @[simp]
 theorem edgeDirichletEnergy_add_const (G : SimpleGraph V) [DecidableRel G.Adj]
     (f : V → ℝ) (c : ℝ) : G.edgeDirichletEnergy (fun x ↦ f x + c) = G.edgeDirichletEnergy f := by
   simp only [edgeDirichletEnergy_def]; congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> ring
+
 @[simp]
 theorem edgeDirichletEnergy_sub_const (G : SimpleGraph V) [DecidableRel G.Adj]
     (f : V → ℝ) (c : ℝ) : G.edgeDirichletEnergy (fun x ↦ f x - c) = G.edgeDirichletEnergy f := by
   simpa only [sub_eq_add_neg] using G.edgeDirichletEnergy_add_const f (-c)
+
 /-- Edge Dirichlet energy is monotone under spanning subgraphs `H ≤ G`. -/
 theorem edgeDirichletEnergy_mono {H G : SimpleGraph V} [DecidableRel H.Adj] [DecidableRel G.Adj]
     (hHG : H ≤ G) (f : V → ℝ) : H.edgeDirichletEnergy f ≤ G.edgeDirichletEnergy f :=
   mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ by
     by_cases hxy : H.Adj x y <;> [simp [hxy, hHG hxy]; (simp only [hxy, ↓reduceIte]; positivity)])
     (by positivity)
+
 /-- Edge Dirichlet energy equals the Laplacian quadratic form `f ⬝ᵥ (G.lapMatrix ℝ *ᵥ f)`. -/
 theorem edgeDirichletEnergy_eq_dotProduct_lapMatrix [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) :
     G.edgeDirichletEnergy f = f ⬝ᵥ (G.lapMatrix ℝ *ᵥ f) := by
   have h := G.lapMatrix_toLinearMap₂' ℝ f
   rw [Matrix.toLinearMap₂'_apply'] at h; rw [edgeDirichletEnergy_def, h, one_div, inv_mul_eq_div]
+
 /-- Edge Dirichlet energy equals the sum of `(f u - f v) ^ 2` over `G.edgeFinset`. -/
 theorem edgeDirichletEnergy_eq_sum_edgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) :
     G.edgeDirichletEnergy f =
@@ -188,6 +205,7 @@ theorem edgeDirichletEnergy_eq_sum_edgeFinset (G : SimpleGraph V) [DecidableRel 
         Finset.sum_const, G.dart_edge_fiber_card e (G.mem_edgeFinset.mp he), nsmul_eq_mul,
         Nat.cast_ofNat],
     ← Finset.mul_sum]; ring
+
 /-- Edge Dirichlet energy vanishes if and only if `f` is constant on connected components. -/
 theorem edgeDirichletEnergy_eq_zero_iff_forall_reachable (G : SimpleGraph V) [DecidableRel G.Adj]
     (f : V → ℝ) : G.edgeDirichletEnergy f = 0 ↔ ∀ x y : V, G.Reachable x y → f x = f y := by
@@ -198,16 +216,20 @@ theorem edgeDirichletEnergy_eq_zero_iff_forall_reachable (G : SimpleGraph V) [De
 /-- Steklov Rayleigh quotient `ℰ_G(f) / ∑_{x ∈ B} f(x)²` (`0` when `f` vanishes on `B`). -/
 noncomputable def steklovRayleigh (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (f : V → ℝ) : ℝ := G.edgeDirichletEnergy f / boundaryNormSq B f
+
 theorem steklovRayleigh_def (G : SimpleGraph V) [DecidableRel G.Adj] (B : Finset V) (f : V → ℝ) :
     G.steklovRayleigh B f = G.edgeDirichletEnergy f / boundaryNormSq B f := rfl
+
 theorem steklovRayleigh_nonneg (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (f : V → ℝ) : 0 ≤ G.steklovRayleigh B f :=
   div_nonneg (G.edgeDirichletEnergy_nonneg f) (boundaryNormSq_nonneg B f)
+
 theorem steklovRayleigh_smul (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) {c : ℝ} (hc : c ≠ 0) (f : V → ℝ) :
     G.steklovRayleigh B (c • f) = G.steklovRayleigh B f := by
   rw [steklovRayleigh_def, steklovRayleigh_def, edgeDirichletEnergy_smul, boundaryNormSq_smul,
     mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
+
 theorem steklovRayleigh_univ_eq_rayleighQuotient [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) :
     G.steklovRayleigh Finset.univ f = Matrix.rayleighQuotient (G.lapMatrix ℝ) f := by
@@ -222,26 +244,33 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- Discrete combinatorial Laplacian `(Δ f)(x) = (G.lapMatrix ℝ *ᵥ f) x`. -/
 def discreteLaplacian (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) : V → ℝ :=
   G.lapMatrix ℝ *ᵥ f
+
 theorem discreteLaplacian_def (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) :
     G.discreteLaplacian f = G.lapMatrix ℝ *ᵥ f := rfl
+
 @[simp, grind =]
 theorem discreteLaplacian_apply (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) (x : V) :
     G.discreteLaplacian f x = (G.lapMatrix ℝ *ᵥ f) x := rfl
+
 theorem discreteLaplacian_apply_eq_sum (G : SimpleGraph V) [DecidableRel G.Adj]
     (f : V → ℝ) (x : V) :
     G.discreteLaplacian f x = ∑ y : V, if G.Adj x y then f x - f y else 0 := by
   rw [discreteLaplacian_apply, G.lapMatrix_mulVec_apply' x f, ← Finset.sum_filter]
   exact Finset.sum_congr (by ext y; simp [G.mem_neighborFinset]) fun _ _ ↦ rfl
+
 @[simp, grind =]
 theorem discreteLaplacian_smul (G : SimpleGraph V) [DecidableRel G.Adj] (c : ℝ) (f : V → ℝ) :
     G.discreteLaplacian (c • f) = c • G.discreteLaplacian f :=
   Matrix.mulVec_smul (G.lapMatrix ℝ) c f
+
 @[simp]
 theorem discreteLaplacian_const (G : SimpleGraph V) [DecidableRel G.Adj] (c : ℝ) :
     G.discreteLaplacian (fun _ ↦ c) = 0 := by ext x; rw [discreteLaplacian_apply_eq_sum]; simp
+
 theorem dotProduct_discreteLaplacian_eq_edgeDirichletEnergy (G : SimpleGraph V)
     [DecidableRel G.Adj] (f : V → ℝ) : f ⬝ᵥ G.discreteLaplacian f = G.edgeDirichletEnergy f :=
   (G.edgeDirichletEnergy_eq_dotProduct_lapMatrix f).symm
+
 theorem sum_mul_discreteLaplacian_eq_edgeDirichletEnergy (G : SimpleGraph V)
     [DecidableRel G.Adj] (f : V → ℝ) :
     ∑ x : V, f x * G.discreteLaplacian f x = G.edgeDirichletEnergy f :=
@@ -250,8 +279,10 @@ theorem sum_mul_discreteLaplacian_eq_edgeDirichletEnergy (G : SimpleGraph V)
 /-- Discrete outward normal derivative `∂_n f(x) = (Δ f)(x)` at vertex `x`. -/
 def normalDerivative (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) (x : V) : ℝ :=
   G.discreteLaplacian f x
+
 theorem normalDerivative_def (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) (x : V) :
     G.normalDerivative f x = G.discreteLaplacian f x := rfl
+
 @[simp, grind =]
 theorem normalDerivative_apply (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → ℝ) (x : V) :
     G.normalDerivative f x = G.discreteLaplacian f x := rfl
@@ -262,15 +293,18 @@ def IsSteklovEigenfunction (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (σ : ℝ) (f : V → ℝ) : Prop :=
   (∃ x ∈ B, f x ≠ 0) ∧ (∀ x, x ∉ B → G.discreteLaplacian f x = 0) ∧
     (∀ x ∈ B, G.discreteLaplacian f x = σ * f x)
+
 theorem isSteklovEigenfunction_def (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (σ : ℝ) (f : V → ℝ) : G.IsSteklovEigenfunction B σ f =
       ((∃ x ∈ B, f x ≠ 0) ∧ (∀ x, x ∉ B → G.discreteLaplacian f x = 0) ∧
         (∀ x ∈ B, G.discreteLaplacian f x = σ * f x)) := rfl
+
 @[simp, grind =]
 theorem isSteklovEigenfunction_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (σ : ℝ) (f : V → ℝ) : G.IsSteklovEigenfunction B σ f ↔
       (∃ x ∈ B, f x ≠ 0) ∧ (∀ x, x ∉ B → G.discreteLaplacian f x = 0) ∧
         (∀ x ∈ B, G.discreteLaplacian f x = σ * f x) := Iff.rfl
+
 /-- Every Steklov eigenfunction with eigenvalue `σ` has Rayleigh quotient equal to `σ`. -/
 theorem IsSteklovEigenfunction.steklovRayleigh_eq {G : SimpleGraph V} [DecidableRel G.Adj]
     {B : Finset V} {σ : ℝ} {f : V → ℝ} (hf : G.IsSteklovEigenfunction B σ f) :
@@ -295,10 +329,12 @@ def steklovUpperBounds (G : SimpleGraph V) [DecidableRel G.Adj] (B : Finset V) (
   {r : ℝ | ∃ W : Submodule ℝ (V → ℝ), Module.finrank ℝ W = k ∧
     (∀ f ∈ W, (∀ x ∈ B, f x = 0) → f = 0) ∧
     ∀ f ∈ W, G.edgeDirichletEnergy f ≤ r * boundaryNormSq B f}
+
 theorem steklovUpperBounds_def (G : SimpleGraph V) [DecidableRel G.Adj] (B : Finset V) (k : ℕ) :
     G.steklovUpperBounds B k = {r : ℝ | ∃ W : Submodule ℝ (V → ℝ), Module.finrank ℝ W = k ∧
       (∀ f ∈ W, (∀ x ∈ B, f x = 0) → f = 0) ∧
       ∀ f ∈ W, G.edgeDirichletEnergy f ≤ r * boundaryNormSq B f} := rfl
+
 @[simp, grind =]
 theorem mem_steklovUpperBounds_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (k : ℕ) (r : ℝ) : r ∈ G.steklovUpperBounds B k ↔
@@ -313,11 +349,13 @@ def steklovOrthogonalUpperBounds (G : SimpleGraph V) [DecidableRel G.Adj]
   {r : ℝ | ∃ W : Submodule ℝ (V → ℝ), Module.finrank ℝ W = k - 1 ∧
     (∀ f ∈ W, (∀ x ∈ B, f x = 0) → f = 0) ∧ (∀ f ∈ W, ∑ x ∈ B, f x = 0) ∧
     ∀ f ∈ W, G.edgeDirichletEnergy f ≤ r * boundaryNormSq B f}
+
 theorem steklovOrthogonalUpperBounds_def (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (k : ℕ) : G.steklovOrthogonalUpperBounds B k =
       {r : ℝ | ∃ W : Submodule ℝ (V → ℝ), Module.finrank ℝ W = k - 1 ∧
         (∀ f ∈ W, (∀ x ∈ B, f x = 0) → f = 0) ∧ (∀ f ∈ W, ∑ x ∈ B, f x = 0) ∧
         ∀ f ∈ W, G.edgeDirichletEnergy f ≤ r * boundaryNormSq B f} := rfl
+
 @[simp, grind =]
 theorem mem_steklovOrthogonalUpperBounds_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (k : ℕ) (r : ℝ) : r ∈ G.steklovOrthogonalUpperBounds B k ↔
@@ -328,6 +366,7 @@ theorem mem_steklovOrthogonalUpperBounds_iff (G : SimpleGraph V) [DecidableRel G
 /-- The `k`-th variational Steklov eigenvalue `σ_k(G, B)` (`1 ≤ k ≤ #B`) of `(G, B)`. -/
 noncomputable def steklovEigenvalue (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) (k : ℕ) : ℝ := sInf (G.steklovUpperBounds B k)
+
 theorem steklovEigenvalue_def (G : SimpleGraph V) [DecidableRel G.Adj] (B : Finset V) (k : ℕ) :
     G.steklovEigenvalue B k = sInf (G.steklovUpperBounds B k) := rfl
 
@@ -378,13 +417,16 @@ theorem steklovUpperBounds_nonempty (G : SimpleGraph V) [DecidableRel G.Adj]
       (Finset.sum_subset (Finset.subset_univ B) fun x _ hxB ↦ by simp [extB, hxB]).symm
     simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
       ← Finset.mul_sum, hsum_all]; ring
+
 theorem bddBelow_steklovUpperBounds (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) {k : ℕ} (hk : 1 ≤ k) : BddBelow (G.steklovUpperBounds B k) :=
   ⟨0, fun _ ⟨_, hWdim, hWinj, hWbd⟩ ↦ nonneg_of_mem_subspace_bound G (hWdim ▸ hk) hWinj hWbd⟩
+
 theorem steklovEigenvalue_nonneg (G : SimpleGraph V) [DecidableRel G.Adj]
     (B : Finset V) {k : ℕ} (hk : 1 ≤ k) : 0 ≤ G.steklovEigenvalue B k :=
   Real.sInf_nonneg fun _ ⟨_, hWdim, hWinj, hWbd⟩ ↦
     nonneg_of_mem_subspace_bound G (hWdim ▸ hk) hWinj hWbd
+
 /-- The first Steklov eigenvalue of any graph with nonempty boundary vanishes: `σ_1(G, B) = 0`. -/
 theorem steklovEigenvalue_one_eq_zero (G : SimpleGraph V) [DecidableRel G.Adj]
     {B : Finset V} (hB : B.Nonempty) : G.steklovEigenvalue B 1 = 0 :=
@@ -392,6 +434,7 @@ theorem steklovEigenvalue_one_eq_zero (G : SimpleGraph V) [DecidableRel G.Adj]
   le_antisymm (csInf_le (G.bddBelow_steklovUpperBounds B le_rfl) ⟨_,
     span_singleton_subspace_props G (f := fun _ ↦ 1) ⟨x₀, hx₀, one_ne_zero⟩ (by simp)⟩)
     (G.steklovEigenvalue_nonneg B le_rfl)
+
 /-- Monotonicity of `σ_k(G, B)` in `k` (`1 ≤ k₁ ≤ k₂ ≤ #B`). -/
 theorem steklovEigenvalue_mono (G : SimpleGraph V) [DecidableRel G.Adj]
     {B : Finset V} {k₁ k₂ : ℕ} (hk₁ : 1 ≤ k₁) (hk₁₂ : k₁ ≤ k₂) (hk₂ : k₂ ≤ #B) :
@@ -400,6 +443,7 @@ theorem steklovEigenvalue_mono (G : SimpleGraph V) [DecidableRel G.Adj]
     (G.steklovUpperBounds_nonempty hk₂) fun _ ⟨W, hWdim, hWinj, hWbd⟩ ↦
       let ⟨W₁, hW₁le, hW₁dim⟩ := exists_submodule_le_finrank_eq_local W k₁ (hWdim ▸ hk₁₂)
       ⟨W₁, hW₁dim, fun f hf ↦ hWinj f (hW₁le hf), fun f hf ↦ hWbd f (hW₁le hf)⟩
+
 /-- Monotonicity of `σ_k(G, B)` under spanning subgraphs `H ≤ G` (`1 ≤ k ≤ #B`). -/
 theorem steklovEigenvalue_mono_graph {H G : SimpleGraph V} [DecidableRel H.Adj] [DecidableRel G.Adj]
     (hHG : H ≤ G) {B : Finset V} {k : ℕ} (hk₁ : 1 ≤ k) (hk₂ : k ≤ #B) :
@@ -613,16 +657,20 @@ variable {V : Type*}
 /-- Vector boundary squared norm `∑ x ∈ B, ‖v x‖ ^ 2` for `v : V → EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def vectorBoundaryNormSq {d : ℕ} (B : Finset V)
     (v : V → EuclideanSpace ℝ (Fin d)) : ℝ := ∑ x ∈ B, ‖v x‖ ^ 2
+
 theorem vectorBoundaryNormSq_def {d : ℕ} (B : Finset V) (v : V → EuclideanSpace ℝ (Fin d)) :
     vectorBoundaryNormSq B v = ∑ x ∈ B, ‖v x‖ ^ 2 := rfl
+
 theorem vectorBoundaryNormSq_nonneg {d : ℕ} (B : Finset V) (v : V → EuclideanSpace ℝ (Fin d)) :
     0 ≤ vectorBoundaryNormSq B v := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 @[simp, grind =]
 theorem vectorBoundaryNormSq_pos_iff {d : ℕ} (B : Finset V) (v : V → EuclideanSpace ℝ (Fin d)) :
     0 < vectorBoundaryNormSq B v ↔ ∃ x ∈ B, v x ≠ 0 := by
   rw [lt_iff_le_and_ne, and_iff_right (vectorBoundaryNormSq_nonneg B v), ne_comm, ne_eq,
     vectorBoundaryNormSq_def, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
   simp only [sq_eq_zero_iff, norm_eq_zero]; push Not; rfl
+
 theorem vectorBoundaryNormSq_eq_sum_coords {d : ℕ} (B : Finset V)
     (v : V → EuclideanSpace ℝ (Fin d)) :
     vectorBoundaryNormSq B v = ∑ i : Fin d, boundaryNormSq B (fun x ↦ v x i) := by
@@ -638,13 +686,16 @@ variable [Fintype V]
 noncomputable def vectorEdgeDirichletEnergy (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
     (v : V → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ∑ x : V, ∑ y : V, if G.Adj x y then ‖v x - v y‖ ^ 2 else 0
+
 theorem vectorEdgeDirichletEnergy_def (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
     (v : V → EuclideanSpace ℝ (Fin d)) : G.vectorEdgeDirichletEnergy v =
       (1 / 2 : ℝ) * ∑ x : V, ∑ y : V, if G.Adj x y then ‖v x - v y‖ ^ 2 else 0 := rfl
+
 theorem vectorEdgeDirichletEnergy_nonneg (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
     (v : V → EuclideanSpace ℝ (Fin d)) : 0 ≤ G.vectorEdgeDirichletEnergy v :=
   mul_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> positivity)
+
 theorem vectorEdgeDirichletEnergy_eq_sum_coords (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
     (v : V → EuclideanSpace ℝ (Fin d)) :
     G.vectorEdgeDirichletEnergy v = ∑ i : Fin d, G.edgeDirichletEnergy (fun x ↦ v x i) := by

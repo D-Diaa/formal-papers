@@ -65,7 +65,9 @@ def size : LatticeTerm α → ℕ
   | inf s t => s.size + t.size + 1
 
 @[simp, grind =] lemma size_var (a : α) : (var a).size = 1 := rfl
+
 @[simp, grind =] lemma size_sup (s t : LatticeTerm α) : (sup s t).size = s.size + t.size + 1 := rfl
+
 @[simp, grind =] lemma size_inf (s t : LatticeTerm α) : (inf s t).size = s.size + t.size + 1 := rfl
 
 lemma size_pos (t : LatticeTerm α) : 0 < t.size := by cases t <;> simp [size]
@@ -77,8 +79,10 @@ def vars [DecidableEq α] : LatticeTerm α → Finset α
   | inf s t => s.vars ∪ t.vars
 
 @[simp, grind =] lemma vars_var [DecidableEq α] (a : α) : (var a).vars = {a} := rfl
+
 @[simp, grind =] lemma vars_sup [DecidableEq α] (s t : LatticeTerm α) :
     (sup s t).vars = s.vars ∪ t.vars := rfl
+
 @[simp, grind =] lemma vars_inf [DecidableEq α] (s t : LatticeTerm α) :
     (inf s t).vars = s.vars ∪ t.vars := rfl
 
@@ -96,8 +100,10 @@ def eval {L : Type*} [Lattice L] (f : α → L) : LatticeTerm α → L
 
 @[simp, grind =] lemma eval_var {L : Type*} [Lattice L] (f : α → L) (a : α) :
     (var a).eval f = f a := rfl
+
 @[simp, grind =] lemma eval_sup {L : Type*} [Lattice L] (f : α → L) (s t : LatticeTerm α) :
     (sup s t).eval f = s.eval f ⊔ t.eval f := rfl
+
 @[simp, grind =] lemma eval_inf {L : Type*} [Lattice L] (f : α → L) (s t : LatticeTerm α) :
     (inf s t).eval f = s.eval f ⊓ t.eval f := rfl
 
@@ -469,7 +475,9 @@ instance instLattice : Lattice (FreeLattice α) where
     ind (fun r ↦ ind (fun s ↦ ind (fun t h₁ h₂ ↦ (LatticeTerm.wLe_inf r s t).mpr ⟨h₁, h₂⟩) z) y) x
 
 @[simp, grind =] lemma mk_sup (s t : LatticeTerm α) : mk (s.sup t) = mk s ⊔ mk t := rfl
+
 @[simp, grind =] lemma mk_inf (s t : LatticeTerm α) : mk (s.inf t) = mk s ⊓ mk t := rfl
+
 @[simp, grind =] lemma mk_le_mk_iff {s t : LatticeTerm α} : mk s ≤ mk t ↔ s.wLe t := Iff.rfl
 
 @[simp, grind =]
@@ -560,8 +568,10 @@ lemma lift_def {L : Type*} [Lattice L] (f : α → L) :
 
 @[simp, grind =] lemma lift_mk {L : Type*} [Lattice L] (f : α → L) (t : LatticeTerm α) :
     lift f (mk t) = t.eval f := rfl
+
 @[simp, grind =] lemma lift_of {L : Type*} [Lattice L] (f : α → L) (a : α) :
     lift f (of a) = f a := rfl
+
 @[simp, grind =] lemma lift_symm_apply {L : Type*} [Lattice L] (φ : LatticeHom (FreeLattice α) L)
     (a : α) : lift.symm φ a = φ (of a) := rfl
 
@@ -576,8 +586,11 @@ def map (f : α → β) : LatticeHom (FreeLattice α) (FreeLattice β) :=
   lift (of ∘ f)
 
 lemma map_def (f : α → β) : map f = lift (of ∘ f) := rfl
+
 @[simp, grind =] lemma map_of (f : α → β) (a : α) : map f (of a) = of (f a) := rfl
+
 @[simp, grind =] lemma map_id : map (id : α → α) = LatticeHom.id (FreeLattice α) := by ext; rfl
+
 lemma map_comp {γ : Type*} (g : β → γ) (f : α → β) : map (g ∘ f) = (map g).comp (map f) := by
   ext; rfl
 
@@ -1121,6 +1134,7 @@ def whitmanSeq : ℕ → FreeLattice (Fin 3)
   | k + 1 => whitmanShift (whitmanSeq k)
 
 @[simp, grind =] lemma whitmanSeq_zero : whitmanSeq 0 = whitmanGen 0 := rfl
+
 @[simp, grind =] lemma whitmanSeq_succ (k : ℕ) :
     whitmanSeq (k + 1) = whitmanShift (whitmanSeq k) := rfl
 
@@ -1262,6 +1276,7 @@ def natToFinThree : LatticeHom (FreeLattice ℕ) (FreeLattice (Fin 3)) :=
   lift whitmanSeq
 
 lemma natToFinThree_def : natToFinThree = lift whitmanSeq := rfl
+
 @[simp, grind =] lemma natToFinThree_of (n : ℕ) : natToFinThree (of n) = whitmanSeq n := rfl
 
 /-- `FreeLattice.natToFinThree` preserves and reflects the lattice order. -/

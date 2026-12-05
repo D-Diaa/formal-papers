@@ -68,10 +68,13 @@ lemma mdArc_eq_iff (a b : MDArc L K) :
 
 @[simp] lemma mdArc_src_mk (s t : ℕ) (l : L) (k : K) :
     (MDArc.mk s t l k).src = s := rfl
+
 @[simp] lemma mdArc_dst_mk (s t : ℕ) (l : L) (k : K) :
     (MDArc.mk s t l k).dst = t := rfl
+
 @[simp] lemma mdArc_label_mk (s t : ℕ) (l : L) (k : K) :
     (MDArc.mk s t l k).label = l := rfl
+
 @[simp] lemma mdArc_val_mk (s t : ℕ) (l : L) (k : K) :
     (MDArc.mk s t l k).val = k := rfl
 end MDArcAPI
@@ -140,7 +143,9 @@ lemma isFull_def (M : MDD n L K) :
   Iff.rfl
 
 lemma IsFull.isWellFormed {M : MDD n L K} (h : M.IsFull) : M.IsWellFormed := h.1
+
 lemma IsFull.rootLayer_eq {M : MDD n L K} (h : M.IsFull) : M.rootLayer = 0 := h.2.1
+
 lemma IsFull.termLayer_eq {M : MDD n L K} (h : M.IsFull) :
     M.termLayer = ⟨n, Nat.lt_succ_self n⟩ := h.2.2
 
@@ -312,12 +317,16 @@ def arcWeight (M : MDD n L K) {u v : M.Vertex} (e : u ⟶ v) : K := e.1.2.1.val
 
 lemma arrowStep_def {M : MDD n L K} {u v : M.Vertex} (e : u ⟶ v) :
     M.arrowStep e = e.1.1 := rfl
+
 lemma arrowArc_def {M : MDD n L K} {u v : M.Vertex} (e : u ⟶ v) :
     M.arrowArc e = e.1.2.1 := rfl
+
 lemma arrowLabel_def {M : MDD n L K} {u v : M.Vertex} (e : u ⟶ v) :
     M.arrowLabel e = e.1.2.1.label := rfl
+
 lemma arrowVal_def {M : MDD n L K} {u v : M.Vertex} (e : u ⟶ v) :
     M.arrowVal e = e.1.2.1.val := rfl
+
 lemma arcWeight_def {M : MDD n L K} {u v : M.Vertex} (e : u ⟶ v) :
     M.arcWeight e = e.1.2.1.val := rfl
 

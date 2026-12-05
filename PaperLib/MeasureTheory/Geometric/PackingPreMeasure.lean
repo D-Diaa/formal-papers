@@ -85,12 +85,15 @@ theorem isClosedBallPacking_zero (δ : ℝ) (E : Set X) (x : Fin 0 → X) (r : F
 /-- Every center of a closed-ball packing of $E$ belongs to $E$. -/
 theorem IsClosedBallPacking.center_mem {δ : ℝ} {E : Set X} {n : ℕ} {x : Fin n → X}
     {r : Fin n → ℝ} (h : IsClosedBallPacking δ E x r) (i : Fin n) : x i ∈ E := h.1 i
+
 /-- Every radius in a closed-ball packing is strictly positive. -/
 theorem IsClosedBallPacking.radius_pos {δ : ℝ} {E : Set X} {n : ℕ} {x : Fin n → X}
     {r : Fin n → ℝ} (h : IsClosedBallPacking δ E x r) (i : Fin n) : 0 < r i := (h.2.1 i).1
+
 /-- Every radius in a $\delta$-closed-ball packing is at most $\delta$. -/
 theorem IsClosedBallPacking.radius_le {δ : ℝ} {E : Set X} {n : ℕ} {x : Fin n → X}
     {r : Fin n → ℝ} (h : IsClosedBallPacking δ E x r) (i : Fin n) : r i ≤ δ := (h.2.1 i).2
+
 /-- The closed balls of a closed-ball packing are pairwise disjoint. -/
 theorem IsClosedBallPacking.pairwise_disjoint {δ : ℝ} {E : Set X} {n : ℕ} {x : Fin n → X}
     {r : Fin n → ℝ} (h : IsClosedBallPacking δ E x r) :
@@ -114,6 +117,7 @@ theorem IsClosedBallPacking.mono {δ₁ δ₂ : ℝ} {E F : Set X} {n : ℕ} {x 
     IsClosedBallPacking δ₂ F x r :=
   ⟨fun i ↦ hEF (h.center_mem i), fun i ↦ ⟨h.radius_pos i, (h.radius_le i).trans hδ⟩,
     h.pairwise_disjoint⟩
+
 /-- Reindexing a $\delta$-closed-ball packing along an injection whose selected centers lie in $A$
 yields a $\delta$-closed-ball packing of $A$. -/
 theorem IsClosedBallPacking.comp_injective {δ : ℝ} {E A : Set X} {m n : ℕ} {x : Fin n → X}
@@ -246,6 +250,7 @@ theorem packingPreMeasureAux_empty (s δ : ℝ) : packingPreMeasureAux s δ (∅
 theorem packingPreMeasure_empty (s : ℝ) : packingPreMeasure s (∅ : Set X) = 0 :=
   le_antisymm ((packingPreMeasure_le_packingPreMeasureAux zero_lt_one _).trans_eq
     (packingPreMeasureAux_empty s 1)) zero_le
+
 /-- For any nonpositive scale $\delta \le 0$, $P^s_\delta(E) = 0$. -/
 theorem packingPreMeasureAux_of_nonpos {s δ : ℝ} (hδ : δ ≤ 0) (E : Set X) :
     packingPreMeasureAux s δ E = 0 := by
@@ -258,10 +263,12 @@ theorem packingPreMeasureAux_of_nonpos {s δ : ℝ} (hδ : δ ≤ 0) (E : Set X)
 @[gcongr] theorem packingPreMeasureAux_mono_set {s δ : ℝ} {E F : Set X} (hEF : E ⊆ F) :
     packingPreMeasureAux s δ E ≤ packingPreMeasureAux s δ F :=
   iSup₂_mono fun _ _ ↦ iSup_mono fun _ ↦ iSup_mono' fun hp ↦ ⟨hp.mono le_rfl hEF, le_rfl⟩
+
 /-- Set monotonicity of $P^s_0$: $E \subseteq F$ implies $P^s_0(E) \le P^s_0(F)$. -/
 @[gcongr] theorem packingPreMeasure_mono {s : ℝ} {E F : Set X} (hEF : E ⊆ F) :
     packingPreMeasure s E ≤ packingPreMeasure s F :=
   iInf₂_mono fun _ _ ↦ packingPreMeasureAux_mono_set hEF
+
 /-- Scale monotonicity of $P^s_\delta$: $\delta_1 \le \delta_2$ implies
 $P^s_{\delta_1}(E) \le P^s_{\delta_2}(E)$. -/
 @[gcongr] theorem packingPreMeasureAux_mono_scale {s δ₁ δ₂ : ℝ} (hδ : δ₁ ≤ δ₂) (E : Set X) :
@@ -438,6 +445,7 @@ theorem packingPreMeasureAux_anti_exp {s₁ s₂ δ : ℝ} (hs : s₁ ≤ s₂) 
   rw [ENNReal.ofReal_rpow_of_pos hpos, ENNReal.ofReal_rpow_of_pos hpos]
   exact ENNReal.ofReal_le_ofReal
     (Real.rpow_le_rpow_of_exponent_ge hpos (by linarith [hp.radius_le i]) hs)
+
 /-- Antitonicity of `MeasureTheory.packingPreMeasure` in the exponent: $s_1 \le s_2$ implies
 $P^{s_2}_0(E) \le P^{s_1}_0(E)$. -/
 theorem packingPreMeasure_anti_exp {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) (E : Set X) :

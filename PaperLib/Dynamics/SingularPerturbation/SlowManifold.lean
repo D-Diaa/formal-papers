@@ -43,10 +43,7 @@ $G_{\mathrm{fast}}$ are globally bounded and globally Lipschitz.
    `Dynamics.slowManifoldRemainder`, `Dynamics.abs_slowManifoldRemainder_le`,
    `Dynamics.abs_slowManifoldRemainder_le_mul_norm`)**: equilibrium preservation `h u* = 0`, plus
    uniform and equilibrium-weighted `O(ε²)` bounds on `r u = h u - (ε / lam) * G_fast (u, 0)`.
-5. **Parameter-Lipschitz sensitivity (`Dynamics.abs_slowManifoldGraph_sub_slowManifoldGraph_le`,
-   `Dynamics.abs_slowManifoldRemainder_sub_slowManifoldRemainder_le`)**: uniform `O(ε)` manifold
-   sensitivity and `O(ε²)` remainder sensitivity with respect to `(λ, F_slow, G_fast)`.
-6. **Curved `[Nontrivial]` witness on `ℝ × ℝ`**: non-affine curved slow manifold for an
+5. **Curved `[Nontrivial]` witness on `ℝ × ℝ`**: non-affine curved slow manifold for an
    `ε`-independent bounded Lipschitz slow-fast system on `ℝ × ℝ`.
 
 ## Main declarations
@@ -62,8 +59,6 @@ $G_{\mathrm{fast}}$ are globally bounded and globally Lipschitz.
   `Dynamics.isLocallyInvariantFor_graphManifold_slowManifoldGraph`.
 * `Dynamics.slowManifoldGraph_eq_zero_of_eq_zero`, `Dynamics.slowManifoldRemainder`,
   `Dynamics.abs_slowManifoldRemainder_le`, `Dynamics.abs_slowManifoldRemainder_le_mul_norm`.
-* `Dynamics.abs_slowManifoldGraph_sub_slowManifoldGraph_le`,
-  `Dynamics.abs_slowManifoldRemainder_sub_slowManifoldRemainder_le`.
 
 ## References
 

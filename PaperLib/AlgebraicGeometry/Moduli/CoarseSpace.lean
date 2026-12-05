@@ -74,10 +74,12 @@ variable {C : Type u} [Category.{v} C]
 @[expose]
 def IsCategoricalModuli (F : Cᵒᵖ ⥤ Type v) {M : C} (φ : F ⟶ yoneda.obj M) : Prop :=
   ∀ ⦃N : C⦄ (ψ : F ⟶ yoneda.obj N), ∃! g : M ⟶ N, φ ≫ yoneda.map g = ψ
+
 /-- Definitional equation for `IsCategoricalModuli`. -/
 lemma isCategoricalModuli_def (F : Cᵒᵖ ⥤ Type v) {M : C} (φ : F ⟶ yoneda.obj M) :
     IsCategoricalModuli F φ = ∀ ⦃N⦄ (ψ : F ⟶ yoneda.obj N), ∃! g : M ⟶ N, φ ≫ yoneda.map g = ψ :=
   rfl
+
 /-- Characterization of `IsCategoricalModuli F φ` via unique factorization through `φ`. -/
 @[grind =] theorem isCategoricalModuli_iff (F : Cᵒᵖ ⥤ Type v) {M : C}
     (φ : F ⟶ yoneda.obj M) : IsCategoricalModuli F φ ↔
@@ -90,9 +92,11 @@ variable {F F' : Cᵒᵖ ⥤ Type v} {M M' N : C} {φ : F ⟶ yoneda.obj M} {φ'
 @[expose]
 noncomputable def desc (hφ : IsCategoricalModuli F φ) (ψ : F ⟶ yoneda.obj N) : M ⟶ N :=
   (hφ ψ).choose
+
 /-- Universal factorization `φ ≫ yoneda.map (hφ.desc ψ) = ψ` of `IsCategoricalModuli.desc`. -/
 @[reassoc (attr := simp)] theorem comp_yoneda_map_desc (hφ : IsCategoricalModuli F φ)
     (ψ : F ⟶ yoneda.obj N) : φ ≫ yoneda.map (hφ.desc ψ) = ψ := (hφ ψ).choose_spec.1
+
 /-- Pointwise factorization `φ.app X x ≫ hφ.desc ψ = ψ.app X x` of `IsCategoricalModuli.desc`. -/
 @[reassoc (attr := simp)] theorem app_desc (hφ : IsCategoricalModuli F φ) (ψ : F ⟶ yoneda.obj N)
     (X : Cᵒᵖ) (x : F.obj X) : φ.app X x ≫ hφ.desc ψ = ψ.app X x :=
@@ -102,13 +106,16 @@ noncomputable def desc (hφ : IsCategoricalModuli F φ) (ψ : F ⟶ yoneda.obj N
 /-- Uniqueness of the descended morphism `M ⟶ N` factoring `ψ : F ⟶ yoneda.obj N` through `φ`. -/
 theorem desc_unique (hφ : IsCategoricalModuli F φ) (ψ : F ⟶ yoneda.obj N) {g : M ⟶ N}
     (hg : φ ≫ yoneda.map g = ψ) : g = hφ.desc ψ := (hφ ψ).choose_spec.2 g hg
+
 /-- Morphisms out of `M` are uniquely determined by their induced transformations out of `F`. -/
 theorem hom_ext (hφ : IsCategoricalModuli F φ) {g₁ g₂ : M ⟶ N}
     (h : φ ≫ yoneda.map g₁ = φ ≫ yoneda.map g₂) : g₁ = g₂ :=
   (hφ.desc_unique (φ ≫ yoneda.map g₂) h).trans (hφ.desc_unique (φ ≫ yoneda.map g₂) rfl).symm
+
 /-- Descending the presentation `φ` along itself yields `𝟙 M`. -/
 @[simp] theorem desc_self (hφ : IsCategoricalModuli F φ) : hφ.desc φ = 𝟙 M :=
   (hφ.desc_unique φ (by rw [yoneda.map_id, Category.comp_id])).symm
+
 /-- Descending `φ ≫ yoneda.map g` along `φ` recovers `g`. -/
 @[simp] theorem desc_comp_yoneda_map (hφ : IsCategoricalModuli F φ) (g : M ⟶ N) :
     hφ.desc (φ ≫ yoneda.map g) = g := (hφ.desc_unique (φ ≫ yoneda.map g) rfl).symm
@@ -118,9 +125,11 @@ theorem hom_ext (hφ : IsCategoricalModuli F φ) {g₁ g₂ : M ⟶ N}
 noncomputable def homEquiv (hφ : IsCategoricalModuli F φ) (N : C) :
     (M ⟶ N) ≃ (F ⟶ yoneda.obj N) :=
   ⟨fun g ↦ φ ≫ yoneda.map g, hφ.desc, hφ.desc_comp_yoneda_map, hφ.comp_yoneda_map_desc⟩
+
 /-- Forward formula `hφ.homEquiv N g = φ ≫ yoneda.map g`. -/
 @[simp, grind =] lemma homEquiv_apply (hφ : IsCategoricalModuli F φ) (N : C) (g : M ⟶ N) :
     hφ.homEquiv N g = φ ≫ yoneda.map g := rfl
+
 /-- Inverse formula `(hφ.homEquiv N).symm ψ = hφ.desc ψ`. -/
 @[simp, grind =] lemma homEquiv_symm_apply (hφ : IsCategoricalModuli F φ) (N : C)
     (ψ : F ⟶ yoneda.obj N) : (hφ.homEquiv N).symm ψ = hφ.desc ψ := rfl
@@ -134,9 +143,11 @@ noncomputable def isoOfIsCategoricalModuli (hφ : IsCategoricalModuli F φ)
       hφ'.comp_yoneda_map_desc, yoneda.map_id, Category.comp_id]),
     hφ'.hom_ext (by rw [yoneda.map_comp, ← Category.assoc, hφ'.comp_yoneda_map_desc,
       hφ.comp_yoneda_map_desc, yoneda.map_id, Category.comp_id])⟩
+
 /-- The forward morphism of `isoOfIsCategoricalModuli` is `hφ.desc φ'`. -/
 @[simp, grind =] theorem isoOfIsCategoricalModuli_hom (hφ : IsCategoricalModuli F φ)
     (hφ' : IsCategoricalModuli F φ') : (hφ.isoOfIsCategoricalModuli hφ').hom = hφ.desc φ' := rfl
+
 /-- The inverse morphism of `isoOfIsCategoricalModuli` is `hφ'.desc φ`. -/
 @[simp, grind =] theorem isoOfIsCategoricalModuli_inv (hφ : IsCategoricalModuli F φ)
     (hφ' : IsCategoricalModuli F φ') : (hφ.isoOfIsCategoricalModuli hφ').inv = hφ'.desc φ := rfl
@@ -145,16 +156,19 @@ noncomputable def isoOfIsCategoricalModuli (hφ : IsCategoricalModuli F φ)
 theorem comp_yoneda_map_isoOfIsCategoricalModuli_hom (hφ : IsCategoricalModuli F φ)
     (hφ' : IsCategoricalModuli F φ') :
     φ ≫ yoneda.map (hφ.isoOfIsCategoricalModuli hφ').hom = φ' := hφ.comp_yoneda_map_desc φ'
+
 /-- Uniqueness of the isomorphism `e : M ≅ M'` intertwining `(M, φ)` and `(M', φ')`. -/
 theorem isoOfIsCategoricalModuli_unique (hφ : IsCategoricalModuli F φ)
     (hφ' : IsCategoricalModuli F φ') {e : M ≅ M'} (he : φ ≫ yoneda.map e.hom = φ') :
     e = hφ.isoOfIsCategoricalModuli hφ' := Iso.ext (hφ.desc_unique φ' he)
+
 /-- Stability of `IsCategoricalModuli` under postcomposition with target isomorphisms `M ≅ M'`. -/
 theorem of_iso (hφ : IsCategoricalModuli F φ) (e : M ≅ M') :
     IsCategoricalModuli F (φ ≫ yoneda.map e.hom) := fun _ ψ ↦
   ⟨e.inv ≫ hφ.desc ψ, by dsimp only; rw [Category.assoc, ← yoneda.map_comp, Iso.hom_inv_id_assoc,
     hφ.comp_yoneda_map_desc], fun _ hg ↦ Iso.eq_inv_comp e |>.mpr <| hφ.desc_unique ψ <| by
       simpa only [Category.assoc, yoneda.map_comp] using hg⟩
+
 /-- Stability of `IsCategoricalModuli` under precomposition with natural isomorphisms `F' ≅ F`. -/
 theorem of_natIso (hφ : IsCategoricalModuli F φ) (α : F' ≅ F) :
     IsCategoricalModuli F' (α.hom ≫ φ) := fun _ ψ ↦
@@ -169,6 +183,7 @@ theorem isCategoricalModuli_comp_yoneda_map_iso_iff (F : Cᵒᵖ ⥤ Type v) {M 
     IsCategoricalModuli F (φ ≫ yoneda.map e.hom) ↔ IsCategoricalModuli F φ :=
   ⟨fun h ↦ by simpa only [Category.assoc, ← yoneda.map_comp, Iso.symm_hom, Iso.hom_inv_id,
     yoneda.map_id, Category.comp_id] using h.of_iso e.symm, fun h ↦ h.of_iso e⟩
+
 /-- Equivalence invariance of `IsCategoricalModuli` along natural isomorphisms `α : F' ≅ F`. -/
 theorem isCategoricalModuli_natIso_hom_comp_iff {F F' : Cᵒᵖ ⥤ Type v} (α : F' ≅ F) {M : C}
     (φ : F ⟶ yoneda.obj M) : IsCategoricalModuli F' (α.hom ≫ φ) ↔ IsCategoricalModuli F φ :=
@@ -180,10 +195,12 @@ theorem isCategoricalModuli_natIso_hom_comp_iff {F F' : Cᵒᵖ ⥤ Type v} (α 
 def IsCoarseModuli (𝒢 : ObjectProperty C) (F : Cᵒᵖ ⥤ Type v) {M : C}
     (φ : F ⟶ yoneda.obj M) : Prop :=
   IsCategoricalModuli F φ ∧ ∀ ⦃Ω : C⦄, 𝒢 Ω → Function.Bijective (φ.app (op Ω))
+
 /-- Definitional equation for `IsCoarseModuli`. -/
 lemma isCoarseModuli_def (𝒢 : ObjectProperty C) (F : Cᵒᵖ ⥤ Type v) {M : C}
     (φ : F ⟶ yoneda.obj M) : IsCoarseModuli 𝒢 F φ =
       (IsCategoricalModuli F φ ∧ ∀ ⦃Ω : C⦄, 𝒢 Ω → Function.Bijective (φ.app (op Ω))) := rfl
+
 /-- Characterization of `IsCoarseModuli 𝒢 F φ` as categorical moduli plus `𝒢`-bijectivity. -/
 @[grind =] theorem isCoarseModuli_iff (𝒢 : ObjectProperty C) (F : Cᵒᵖ ⥤ Type v) {M : C}
     (φ : F ⟶ yoneda.obj M) : IsCoarseModuli 𝒢 F φ ↔
@@ -194,18 +211,22 @@ variable {𝒢 𝒢₁ 𝒢₂ : ObjectProperty C} {F F' : Cᵒᵖ ⥤ Type v} {
 
 /-- Every `𝒢`-coarse moduli presentation is a categorical moduli presentation. -/
 theorem isCategoricalModuli (hφ : IsCoarseModuli 𝒢 F φ) : IsCategoricalModuli F φ := hφ.1
+
 /-- Pointwise bijectivity of a `𝒢`-coarse moduli presentation at any `Ω` satisfying `𝒢 Ω`. -/
 theorem bijective_app (hφ : IsCoarseModuli 𝒢 F φ) {Ω : C} (hΩ : 𝒢 Ω) :
     Function.Bijective (φ.app (op Ω)) := hφ.2 hΩ
+
 /-- Antitonicity of `IsCoarseModuli` in the geometric-point class `𝒢`. -/
 theorem anti (h𝒢 : 𝒢₁ ≤ 𝒢₂) (hφ : IsCoarseModuli 𝒢₂ F φ) : IsCoarseModuli 𝒢₁ F φ :=
   ⟨hφ.1, fun _ hΩ ↦ hφ.2 (h𝒢 _ hΩ)⟩
+
 /-- Stability of `IsCoarseModuli` under postcomposition with target isomorphisms `e : M ≅ M'`. -/
 theorem of_iso (hφ : IsCoarseModuli 𝒢 F φ) (e : M ≅ M') :
     IsCoarseModuli 𝒢 F (φ ≫ yoneda.map e.hom) :=
   ⟨hφ.isCategoricalModuli.of_iso e, fun Ω hΩ ↦
     ((isIso_iff_bijective ((yoneda.mapIso e).app (op Ω)).hom).mp inferInstance).comp
       (hφ.bijective_app hΩ)⟩
+
 /-- Stability of `IsCoarseModuli` under precomposition with natural isomorphisms `α : F' ≅ F`. -/
 theorem of_natIso (hφ : IsCoarseModuli 𝒢 F φ) (α : F' ≅ F) :
     IsCoarseModuli 𝒢 F' (α.hom ≫ φ) :=
@@ -224,6 +245,7 @@ theorem isCoarseModuli_comp_yoneda_map_iso_iff (𝒢 : ObjectProperty C) (F : C�
     IsCoarseModuli 𝒢 F (φ ≫ yoneda.map e.hom) ↔ IsCoarseModuli 𝒢 F φ :=
   ⟨fun h ↦ by simpa only [Category.assoc, ← yoneda.map_comp, Iso.symm_hom, Iso.hom_inv_id,
     yoneda.map_id, Category.comp_id] using h.of_iso e.symm, fun h ↦ h.of_iso e⟩
+
 /-- Equivalence invariance of `IsCoarseModuli` along natural isomorphisms `α : F' ≅ F`. -/
 theorem isCoarseModuli_natIso_hom_comp_iff (𝒢 : ObjectProperty C) {F F' : Cᵒᵖ ⥤ Type v}
     (α : F' ≅ F) {M : C} (φ : F ⟶ yoneda.obj M) :
@@ -234,9 +256,11 @@ theorem isCoarseModuli_natIso_hom_comp_iff (𝒢 : ObjectProperty C) {F F' : C�
 /-- `φ : F ⟶ yoneda.obj M` is a fine moduli presentation of `F` if `φ` is an isomorphism. -/
 @[expose]
 def IsFineModuli (F : Cᵒᵖ ⥤ Type v) {M : C} (φ : F ⟶ yoneda.obj M) : Prop := IsIso φ
+
 /-- Definitional equation for `IsFineModuli`. -/
 lemma isFineModuli_def (F : Cᵒᵖ ⥤ Type v) {M : C} (φ : F ⟶ yoneda.obj M) :
     IsFineModuli F φ = IsIso φ := rfl
+
 /-- Equivalence between `IsFineModuli F φ` and `IsIso φ`. -/
 @[grind =] theorem isFineModuli_iff (F : Cᵒᵖ ⥤ Type v) {M : C} (φ : F ⟶ yoneda.obj M) :
     IsFineModuli F φ ↔ IsIso φ := Iff.rfl
@@ -256,6 +280,7 @@ variable {F F' : Cᵒᵖ ⥤ Type v} {M M' : C} {φ : F ⟶ yoneda.obj M}
 noncomputable def representableBy (hφ : IsFineModuli F φ) : F.RepresentableBy M :=
   have : IsIso φ := hφ
   Functor.representableByEquiv.symm (asIso φ).symm
+
 /-- Inverse bijection of `hφ.representableBy.homEquiv` evaluates via `φ.app (op X)`. -/
 @[simp, grind =] lemma representableBy_homEquiv_symm_apply (hφ : IsFineModuli F φ) {X : C}
     (x : F.obj (op X)) : hφ.representableBy.homEquiv.symm x = φ.app (op X) x := by
@@ -267,6 +292,7 @@ noncomputable def representableBy (hφ : IsFineModuli F φ) : F.RepresentableBy 
 /-- Every functor admitting a fine moduli presentation satisfies `Functor.IsRepresentable`. -/
 theorem isRepresentable (hφ : IsFineModuli F φ) : F.IsRepresentable :=
   hφ.representableBy.isRepresentable
+
 /-- Every fine moduli presentation is a categorical moduli presentation. -/
 theorem isCategoricalModuli (hφ : IsFineModuli F φ) : IsCategoricalModuli F φ := by
   have : IsIso φ := hφ
@@ -274,12 +300,15 @@ theorem isCategoricalModuli (hφ : IsFineModuli F φ) : IsCategoricalModuli F φ
   · dsimp only; rw [Yoneda.fullyFaithful.map_preimage (inv φ ≫ ψ), IsIso.hom_inv_id_assoc]
   · dsimp only at hg; exact Yoneda.fullyFaithful.map_injective <| by
       rw [← cancel_epi φ, hg, Yoneda.fullyFaithful.map_preimage (inv φ ≫ ψ), IsIso.hom_inv_id_assoc]
+
 /-- Every fine moduli presentation is a `𝒢`-coarse moduli presentation for every `𝒢`. -/
 theorem isCoarseModuli (hφ : IsFineModuli F φ) (𝒢 : ObjectProperty C) : IsCoarseModuli 𝒢 F φ :=
   ⟨hφ.isCategoricalModuli, fun Ω _ ↦ (isFineModuli_iff_bijective_app F φ).mp hφ Ω⟩
+
 /-- Stability of `IsFineModuli` under postcomposition with target isomorphisms `e : M ≅ M'`. -/
 theorem of_iso (hφ : IsFineModuli F φ) (e : M ≅ M') : IsFineModuli F (φ ≫ yoneda.map e.hom) := by
   have : IsIso φ := hφ; change IsIso (φ ≫ (yoneda.mapIso e).hom); infer_instance
+
 /-- Stability of `IsFineModuli` under precomposition with natural isomorphisms `α : F' ≅ F`. -/
 theorem of_natIso (hφ : IsFineModuli F φ) (α : F' ≅ F) : IsFineModuli F' (α.hom ≫ φ) := by
   have : IsIso φ := hφ; exact inferInstanceAs (IsIso (α.hom ≫ φ))
@@ -296,23 +325,28 @@ theorem isCoarseModuli_top_iff (F : Cᵒᵖ ⥤ Type v) {M : C} (φ : F ⟶ yone
     IsCoarseModuli ⊤ F φ ↔ IsFineModuli F φ :=
   ⟨fun h ↦ (isFineModuli_iff_bijective_app F φ).mpr fun _ ↦ h.bijective_app trivial,
    fun h ↦ h.isCoarseModuli ⊤⟩
+
 /-- The identity on `yoneda.obj M` is a fine moduli presentation. -/
 theorem isFineModuli_id_yoneda (M : C) : IsFineModuli (yoneda.obj M) (𝟙 (yoneda.obj M)) :=
   inferInstanceAs (IsIso (𝟙 (yoneda.obj M)))
+
 /-- The identity on `yoneda.obj M` is a categorical moduli presentation. -/
 theorem isCategoricalModuli_id_yoneda (M : C) :
     IsCategoricalModuli (yoneda.obj M) (𝟙 (yoneda.obj M)) :=
   (isFineModuli_id_yoneda M).isCategoricalModuli
+
 /-- The identity on `yoneda.obj M` is a `𝒢`-coarse moduli presentation for any `𝒢`. -/
 theorem isCoarseModuli_id_yoneda (𝒢 : ObjectProperty C) (M : C) :
     IsCoarseModuli 𝒢 (yoneda.obj M) (𝟙 (yoneda.obj M)) :=
   (isFineModuli_id_yoneda M).isCoarseModuli 𝒢
+
 /-- Equivalence invariance of `IsFineModuli` along target isomorphisms `e : M ≅ M'`. -/
 theorem isFineModuli_comp_yoneda_map_iso_iff (F : Cᵒᵖ ⥤ Type v) {M M' : C}
     (φ : F ⟶ yoneda.obj M) (e : M ≅ M') :
     IsFineModuli F (φ ≫ yoneda.map e.hom) ↔ IsFineModuli F φ :=
   ⟨fun h ↦ by simpa only [Category.assoc, ← yoneda.map_comp, Iso.symm_hom, Iso.hom_inv_id,
     yoneda.map_id, Category.comp_id] using h.of_iso e.symm, fun h ↦ h.of_iso e⟩
+
 /-- Equivalence invariance of `IsFineModuli` along natural isomorphisms `α : F' ≅ F`. -/
 theorem isFineModuli_natIso_hom_comp_iff {F F' : Cᵒᵖ ⥤ Type v} (α : F' ≅ F) {M : C}
     (φ : F ⟶ yoneda.obj M) : IsFineModuli F' (α.hom ≫ φ) ↔ IsFineModuli F φ :=
@@ -357,6 +391,7 @@ theorem IsCategoricalModuli.isFineModuli_iff_exists_id_and_injective {F : Cᵒ�
     {φ : F ⟶ yoneda.obj M} (hφ : IsCategoricalModuli F φ) :
     IsFineModuli F φ ↔ (∃ ξ : F.obj (op M), φ.app (op M) ξ = 𝟙 M) ∧
       ∀ X : C, Function.Injective (φ.app (op X)) := hφ.isFineModuli_tfae.out 1 2
+
 /-- Equivalence between `IsFineModuli F φ` and existence of a Yoneda left inverse. -/
 theorem IsCategoricalModuli.isFineModuli_iff_exists_comp_yonedaEquiv_symm_eq_id {F : Cᵒᵖ ⥤ Type v}
     {M : C} {φ : F ⟶ yoneda.obj M} (hφ : IsCategoricalModuli F φ) :
@@ -378,6 +413,7 @@ variable {C : Type u} [Category.{v} C]
 def isoSetoid (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : C) : Setoid (ℱ.obj (.mk (op X))) :=
   ⟨fun x y ↦ Nonempty (x ≅ y), fun x ↦ ⟨Iso.refl x⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩,
     fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁ ≪≫ e₂⟩⟩
+
 /-- Two fiber objects are equivalent under `isoSetoid ℱ X` iff they are isomorphic. -/
 @[simp, grind =] theorem isoSetoid_rel_iff (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : C)
     (x y : ℱ.obj (.mk (op X))) : (isoSetoid ℱ X).r x y ↔ Nonempty (x ≅ y) := Iff.rfl
@@ -386,16 +422,20 @@ def isoSetoid (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : C) : Seto
 @[expose]
 def IsoClass (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : C) : Type u' :=
   _root_.Quotient (isoSetoid ℱ X)
+
 /-- Definitional equation for `IsoClass ℱ X`. -/
 lemma isoClass_def (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : C) :
     IsoClass ℱ X = _root_.Quotient (isoSetoid ℱ X) := rfl
+
 /-- The isomorphism class `[x] : IsoClass ℱ X` of an object `x : ℱ.obj (.mk (op X))`. -/
 @[expose]
 def IsoClass.mk {ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}} {X : C}
     (x : ℱ.obj (.mk (op X))) : IsoClass ℱ X := _root_.Quotient.mk (isoSetoid ℱ X) x
+
 /-- Definitional equation for `IsoClass.mk`. -/
 lemma IsoClass.mk_def {ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}} {X : C}
     (x : ℱ.obj (.mk (op X))) : IsoClass.mk x = _root_.Quotient.mk (isoSetoid ℱ X) x := rfl
+
 /-- Two isomorphism classes in `IsoClass ℱ X` agree iff their representatives are isomorphic. -/
 @[simp, grind =] theorem IsoClass.mk_eq_mk_iff {ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}} {X : C}
     {x y : ℱ.obj (.mk (op X))} : IsoClass.mk x = IsoClass.mk y ↔ Nonempty (x ≅ y) :=
@@ -405,6 +445,7 @@ lemma IsoClass.mk_def {ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}} {X : C
 @[elab_as_elim] theorem IsoClass.ind {ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}} {X : C}
     {motive : IsoClass ℱ X → Prop} (h : ∀ x : ℱ.obj (.mk (op X)), motive (IsoClass.mk x))
     (c : IsoClass ℱ X) : motive c := _root_.Quotient.ind h c
+
 /-- Contravariant pullback map `IsoClass ℱ X → IsoClass ℱ Y` along `f : Y ⟶ X` in `C`. -/
 @[expose]
 def IsoClass.map (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) {X Y : C} (f : Y ⟶ X) :
@@ -412,15 +453,18 @@ def IsoClass.map (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) {X Y : C} (
   _root_.Quotient.lift (s := isoSetoid ℱ X)
     (fun x : ℱ.obj (.mk (op X)) ↦ IsoClass.mk ((ℱ.map f.op.toLoc).toFunctor.obj x))
     fun _ _ ⟨e⟩ ↦ IsoClass.mk_eq_mk_iff.mpr ⟨(ℱ.map f.op.toLoc).toFunctor.mapIso e⟩
+
 /-- Definitional equation for `IsoClass.map`. -/
 lemma IsoClass.map_def (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) {X Y : C} (f : Y ⟶ X) :
     IsoClass.map ℱ f = _root_.Quotient.lift (s := isoSetoid ℱ X)
       (fun x : ℱ.obj (.mk (op X)) ↦ IsoClass.mk ((ℱ.map f.op.toLoc).toFunctor.obj x))
       (fun _ _ ⟨e⟩ ↦ IsoClass.mk_eq_mk_iff.mpr ⟨(ℱ.map f.op.toLoc).toFunctor.mapIso e⟩) := rfl
+
 /-- Action of `IsoClass.map ℱ f` on a generator `IsoClass.mk x`. -/
 @[simp, grind =] theorem IsoClass.map_mk (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) {X Y : C}
     (f : Y ⟶ X) (x : ℱ.obj (.mk (op X))) :
     IsoClass.map ℱ f (IsoClass.mk x) = IsoClass.mk ((ℱ.map f.op.toLoc).toFunctor.obj x) := rfl
+
 /-- Pullback `IsoClass.map ℱ (𝟙 X)` along the identity morphism is the identity. -/
 @[simp] theorem IsoClass.map_id (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : C)
     (c : IsoClass ℱ X) : IsoClass.map ℱ (𝟙 X) c = c := by
@@ -428,6 +472,7 @@ lemma IsoClass.map_def (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) {X Y 
   rw [IsoClass.map_mk, IsoClass.mk_eq_mk_iff]
   have hid : (𝟙 X : X ⟶ X).op.toLoc = 𝟙 (LocallyDiscrete.mk (op X)) := by simp
   rw [hid]; exact ⟨(Cat.Hom.toNatIso (ℱ.mapId (.mk (op X)))).app x⟩
+
 /-- Contravariant functoriality of `IsoClass.map` with respect to composition in `C`. -/
 @[simp] theorem IsoClass.map_comp (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) {X Y Z : C}
     (f : Z ⟶ Y) (g : Y ⟶ X) (c : IsoClass ℱ X) :
@@ -443,15 +488,18 @@ def isoClassPresheaf (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) : Cᵒ�
   { obj := fun X ↦ IsoClass ℱ X.unop, map := fun f ↦ ↾IsoClass.map ℱ f.unop
     map_id := fun X ↦ by ext c; exact IsoClass.map_id ℱ X.unop c
     map_comp := fun f g ↦ by ext c; exact IsoClass.map_comp ℱ g.unop f.unop c }
+
 /-- Definitional equation for `isoClassPresheaf`. -/
 lemma isoClassPresheaf_def (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) :
     isoClassPresheaf ℱ =
       { obj := fun X ↦ IsoClass ℱ X.unop, map := fun f ↦ ↾IsoClass.map ℱ f.unop
         map_id := fun X ↦ by ext c; exact IsoClass.map_id ℱ X.unop c
         map_comp := fun f g ↦ by ext c; exact IsoClass.map_comp ℱ g.unop f.unop c } := rfl
+
 /-- Value of `isoClassPresheaf ℱ` on an object `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma isoClassPresheaf_obj (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) (X : Cᵒᵖ) :
     (isoClassPresheaf ℱ).obj X = IsoClass ℱ X.unop := rfl
+
 /-- Action of `isoClassPresheaf ℱ` on a morphism `f : X ⟶ Y` in `Cᵒᵖ`. -/
 @[simp, grind =] lemma isoClassPresheaf_map_apply (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'})
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (c : IsoClass ℱ X.unop) :
@@ -467,6 +515,7 @@ def isoClassPresheafMap {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}
   naturality {X Y} f := by
     ext c; induction c using IsoClass.ind with | _ x =>
     exact IsoClass.mk_eq_mk_iff.mpr ⟨(Cat.Hom.toNatIso (α.naturality f.unop.op.toLoc)).app x⟩
+
 /-- Definitional equation for the component `(isoClassPresheafMap α).app X`. -/
 lemma isoClassPresheafMap_def {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (α : StrongTrans ℱ 𝒢') (X : Cᵒᵖ) :
@@ -474,15 +523,18 @@ lemma isoClassPresheafMap_def {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v
       (fun x : ℱ.obj (.mk (op X.unop)) ↦ IsoClass.mk ((α.app (.mk (op X.unop))).toFunctor.obj x))
       (fun _ _ ⟨e⟩ ↦ IsoClass.mk_eq_mk_iff.mpr ⟨(α.app (.mk (op X.unop))).toFunctor.mapIso e⟩) :=
   rfl
+
 /-- Evaluation of `(isoClassPresheafMap α).app (op X)` on `IsoClass.mk x`. -/
 @[simp, grind =] theorem isoClassPresheafMap_app_mk {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (α : StrongTrans ℱ 𝒢') (X : C) (x : ℱ.obj (.mk (op X))) :
     dsimp% (isoClassPresheafMap α).app (op X) (IsoClass.mk x) =
       IsoClass.mk ((α.app (.mk (op X))).toFunctor.obj x) := rfl
+
 /-- `isoClassPresheafMap` sends `StrongTrans.id ℱ` to the identity natural transformation. -/
 @[simp] theorem isoClassPresheafMap_id (ℱ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}) :
     isoClassPresheafMap (StrongTrans.id ℱ) = 𝟙 (isoClassPresheaf ℱ) := by
   ext X c; induction c using IsoClass.ind with | _ _ => rfl
+
 /-- `isoClassPresheafMap` sends vertical composition of strong transformations to composition. -/
 @[simp] theorem isoClassPresheafMap_vcomp {ℱ 𝒢' ℋ : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (α : StrongTrans ℱ 𝒢') (β : StrongTrans 𝒢' ℋ) :
@@ -511,15 +563,18 @@ instance instIsIsoIsoClassPresheafMap {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤�
   (NatTrans.isIso_iff_isIso_app _).mpr fun X ↦
     (isIso_iff_bijective ((isoClassPresheafMap α).app (op X.unop))).mpr
       (bijective_isoClassPresheafMap_app_of_isEquivalence α X.unop)
+
 /-- Natural isomorphism `isoClassPresheaf ℱ ≅ isoClassPresheaf 𝒢'` from fiberwise equivalences. -/
 @[expose]
 noncomputable def isoClassPresheafIsoOfEquiv {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (α : StrongTrans ℱ 𝒢') [∀ X : C, ((α.app (.mk (op X))).toFunctor).IsEquivalence] :
     isoClassPresheaf ℱ ≅ isoClassPresheaf 𝒢' := asIso (isoClassPresheafMap α)
+
 /-- The forward morphism of `isoClassPresheafIsoOfEquiv α` is `isoClassPresheafMap α`. -/
 @[simp, grind =] theorem isoClassPresheafIsoOfEquiv_hom {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (α : StrongTrans ℱ 𝒢') [∀ X : C, ((α.app (.mk (op X))).toFunctor).IsEquivalence] :
     (isoClassPresheafIsoOfEquiv α).hom = isoClassPresheafMap α := rfl
+
 /-- Evaluation of `(isoClassPresheafIsoOfEquiv α).inv.app (op X)` on `IsoClass.mk y`. -/
 @[simp] theorem isoClassPresheafIsoOfEquiv_inv_app_mk {ℱ 𝒢' : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (α : StrongTrans ℱ 𝒢') [∀ X : C, ((α.app (.mk (op X))).toFunctor).IsEquivalence]
@@ -550,10 +605,12 @@ def isoClassPresheafDiscreteIso (P : Cᵒᵖ ⥤ Type u') :
     fun {_ _} f ↦ by
       ext c; induction c using IsoClass.ind with | _ s =>
       exact discretePseudofunctor_map_toFunctor_obj P f.unop.op.toLoc s
+
 /-- Evaluation of `(isoClassPresheafDiscreteIso P).hom.app (op X)` on `IsoClass.mk s`. -/
 @[simp, grind =] theorem isoClassPresheafDiscreteIso_hom_app_mk (P : Cᵒᵖ ⥤ Type u') (X : C)
     (s : (discretePseudofunctor P).obj (.mk (op X))) :
     dsimp% (isoClassPresheafDiscreteIso P).hom.app (op X) (IsoClass.mk s) = s.as := rfl
+
 /-- Evaluation of `(isoClassPresheafDiscreteIso P).inv.app (op X)` on `p : P.obj (op X)`. -/
 @[simp, grind =] theorem isoClassPresheafDiscreteIso_inv_app (P : Cᵒᵖ ⥤ Type u') (X : C)
     (p : P.obj (op X)) :
@@ -587,10 +644,12 @@ def isoClassPresheafSchIso (P : SchemePresheaf.{u}) :
     fun {_ _} f ↦ by
       ext c; induction c using IsoClass.ind with | _ s =>
       exact ULift.ext (presheafSchPseudofunctor_map_toFunctor_obj P f.unop.op.toLoc s)
+
 /-- Evaluation of `(isoClassPresheafSchIso P).hom.app (op T)` on `IsoClass.mk s`. -/
 @[simp, grind =] theorem isoClassPresheafSchIso_hom_app_mk_down (P : SchemePresheaf.{u})
     (T : Scheme.{u}) (s : (presheafSchPseudofunctor P).obj (.mk (op T))) :
     (dsimp% (isoClassPresheafSchIso P).hom.app (op T) (IsoClass.mk s)).down = s.down.as := rfl
+
 /-- Evaluation of `(isoClassPresheafSchIso P).inv.app (op T)` on a lifted section `p`. -/
 @[simp, grind =] theorem isoClassPresheafSchIso_inv_app (P : SchemePresheaf.{u})
     (T : Scheme.{u}) (p : ULift.{u + 1} (P.obj (op T))) :
@@ -614,12 +673,15 @@ open _root_.AlgebraicGeometry
 inductive isSpecAlgClosedField : ObjectProperty Scheme.{u}
   | mk (Ω : Type u) [Field Ω] [IsAlgClosed Ω] {X : Scheme.{u}}
       (e : X ≅ Spec (CommRingCat.of Ω)) : isSpecAlgClosedField X
+
 /-- `Spec (CommRingCat.of Ω)` satisfies `isSpecAlgClosedField` for any algebraically closed `Ω`. -/
 @[simp, grind .] theorem isSpecAlgClosedField_spec (Ω : Type u) [Field Ω] [IsAlgClosed Ω] :
     isSpecAlgClosedField (Spec (CommRingCat.of Ω)) := .mk Ω (Iso.refl _)
+
 /-- Closure of `isSpecAlgClosedField` under scheme isomorphisms. -/
 theorem isSpecAlgClosedField_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) (hX : isSpecAlgClosedField X) :
     isSpecAlgClosedField Y := by rcases hX with ⟨Ω, eΩ⟩; exact .mk Ω (e.symm ≪≫ eΩ)
+
 /-- `[Nontrivial]` witness: `Spec (CommRingCat.of (AlgebraicClosure ℚ))` is a geometric point. -/
 theorem isSpecAlgClosedField_spec_algebraicClosure_rat :
     isSpecAlgClosedField (Spec (CommRingCat.of (AlgebraicClosure ℚ))) :=
@@ -640,6 +702,7 @@ def orbitHomSetoid (T : Scheme.{u}) : Setoid (T ⟶ Spec (CommRingCat.of A)) :=
     fun ⟨g, hg⟩ ↦ ⟨g⁻¹, by rw [← hg, Category.assoc, ← specComap_mul, mul_inv_cancel,
       specComap_one, Category.comp_id]⟩,
     fun ⟨g₁, hg₁⟩ ⟨g₂, hg₂⟩ ↦ ⟨g₁ * g₂, by rw [specComap_mul, ← Category.assoc, hg₁, hg₂]⟩⟩
+
 /-- Two `T`-points are equivalent under `orbitHomSetoid A G T` iff they lie in one `G`-orbit. -/
 theorem orbitHomSetoid_rel_iff (T : Scheme.{u}) (f₁ f₂ : T ⟶ Spec (CommRingCat.of A)) :
     (orbitHomSetoid A G T).r f₁ f₂ ↔ ∃ g : G, f₁ ≫ specComap A G g = f₂ := Iff.rfl
@@ -647,6 +710,7 @@ theorem orbitHomSetoid_rel_iff (T : Scheme.{u}) (f₁ f₂ : T ⟶ Spec (CommRin
 /-- The quotient `G \ Hom_Sch(T, Spec A)` of `T`-points of `Spec A` modulo the `G`-action. -/
 @[expose]
 def OrbitHom (T : Scheme.{u}) : Type u := _root_.Quotient (orbitHomSetoid A G T)
+
 /-- Definitional equation for `OrbitHom A G T`. -/
 lemma orbitHom_def (T : Scheme.{u}) : OrbitHom A G T = _root_.Quotient (orbitHomSetoid A G T) := rfl
 
@@ -656,13 +720,16 @@ variable {A G}
 @[expose]
 def OrbitHom.mk {T : Scheme.{u}} (f : T ⟶ Spec (CommRingCat.of A)) : OrbitHom A G T :=
   _root_.Quotient.mk (orbitHomSetoid A G T) f
+
 /-- Definitional equation for `OrbitHom.mk`. -/
 lemma OrbitHom.mk_def {T : Scheme.{u}} (f : T ⟶ Spec (CommRingCat.of A)) :
     OrbitHom.mk (G := G) f = _root_.Quotient.mk (orbitHomSetoid A G T) f := rfl
+
 /-- Two classes in `OrbitHom A G T` agree iff their representatives lie in the same `G`-orbit. -/
 @[grind =] theorem OrbitHom.mk_eq_mk_iff {T : Scheme.{u}}
     {f₁ f₂ : T ⟶ Spec (CommRingCat.of A)} : OrbitHom.mk (G := G) f₁ = OrbitHom.mk (G := G) f₂ ↔
       ∃ g : G, f₁ ≫ specComap A G g = f₂ := _root_.Quotient.eq
+
 /-- Quotient induction principle for `OrbitHom A G T`. -/
 @[elab_as_elim] theorem OrbitHom.ind {T : Scheme.{u}} {motive : OrbitHom A G T → Prop}
     (h : ∀ f : T ⟶ Spec (CommRingCat.of A), motive (OrbitHom.mk f)) (c : OrbitHom A G T) :
@@ -676,18 +743,22 @@ noncomputable def OrbitHom.map {T T' : Scheme.{u}} (h : T' ⟶ T) :
   _root_.Quotient.lift (s := orbitHomSetoid A G T)
     (fun f : T ⟶ Spec (CommRingCat.of A) ↦ OrbitHom.mk (h ≫ f))
     fun _ _ ⟨g, hg⟩ ↦ OrbitHom.mk_eq_mk_iff.mpr ⟨g, by rw [Category.assoc, hg]⟩
+
 /-- Definitional equation for `OrbitHom.map`. -/
 lemma OrbitHom.map_def {T T' : Scheme.{u}} (h : T' ⟶ T) :
     OrbitHom.map A G h = _root_.Quotient.lift (s := orbitHomSetoid A G T)
       (fun f : T ⟶ Spec (CommRingCat.of A) ↦ OrbitHom.mk (h ≫ f))
       (fun _ _ ⟨g, hg⟩ ↦ OrbitHom.mk_eq_mk_iff.mpr ⟨g, by rw [Category.assoc, hg]⟩) := rfl
+
 /-- Action of `OrbitHom.map A G h` on a generator `OrbitHom.mk f`. -/
 @[simp, grind =] theorem OrbitHom.map_mk {T T' : Scheme.{u}} (h : T' ⟶ T)
     (f : T ⟶ Spec (CommRingCat.of A)) : OrbitHom.map A G h (OrbitHom.mk f) = OrbitHom.mk (h ≫ f) :=
   rfl
+
 /-- Precomposition `OrbitHom.map A G (𝟙 T)` along the identity morphism is the identity. -/
 @[simp] theorem OrbitHom.map_id (T : Scheme.{u}) (c : OrbitHom A G T) :
     OrbitHom.map A G (𝟙 T) c = c := by induction c using OrbitHom.ind with | _ f => simp
+
 /-- Contravariant functoriality of `OrbitHom.map` with respect to composition in `Scheme`. -/
 @[simp] theorem OrbitHom.map_comp {T₁ T₂ T₃ : Scheme.{u}} (h₁ : T₁ ⟶ T₂) (h₂ : T₂ ⟶ T₃)
     (c : OrbitHom A G T₃) :
@@ -700,14 +771,17 @@ noncomputable def orbitModuliFunctor : Scheme.{u}ᵒᵖ ⥤ Type u :=
   { obj := fun T ↦ OrbitHom A G T.unop, map := fun h ↦ ↾OrbitHom.map A G h.unop
     map_id := fun T ↦ by ext c; exact OrbitHom.map_id A G T.unop c
     map_comp := fun h₁ h₂ ↦ by ext c; exact OrbitHom.map_comp A G h₂.unop h₁.unop c }
+
 /-- Definitional equation for `orbitModuliFunctor A G`. -/
 lemma orbitModuliFunctor_def : orbitModuliFunctor A G =
     { obj := fun T ↦ OrbitHom A G T.unop, map := fun h ↦ ↾OrbitHom.map A G h.unop
       map_id := fun T ↦ by ext c; exact OrbitHom.map_id A G T.unop c
       map_comp := fun h₁ h₂ ↦ by ext c; exact OrbitHom.map_comp A G h₂.unop h₁.unop c } := rfl
+
 /-- Value of `orbitModuliFunctor A G` on an object `T : Scheme.{u}ᵒᵖ`. -/
 @[simp, grind =] lemma orbitModuliFunctor_obj (T : Scheme.{u}ᵒᵖ) :
     (orbitModuliFunctor A G).obj T = OrbitHom A G T.unop := rfl
+
 /-- Action of `orbitModuliFunctor A G` on a morphism `h : T₁ ⟶ T₂` in `Scheme.{u}ᵒᵖ`. -/
 @[simp, grind =] lemma orbitModuliFunctor_map_apply {T₁ T₂ : Scheme.{u}ᵒᵖ} (h : T₁ ⟶ T₂)
     (c : OrbitHom A G T₁.unop) :
@@ -723,11 +797,13 @@ noncomputable def orbitModuliToQuotient :
   naturality {T₁ T₂} h := by
     ext c; induction c using OrbitHom.ind with | _ f =>
     exact (Category.assoc h.unop f (projection A G)).symm
+
 /-- Definitional equation for the component `(orbitModuliToQuotient A G).app T`. -/
 lemma orbitModuliToQuotient_def (T : Scheme.{u}ᵒᵖ) :
     (orbitModuliToQuotient A G).app T = ↾_root_.Quotient.lift (s := orbitHomSetoid A G T.unop)
       (fun f : T.unop ⟶ Spec (CommRingCat.of A) ↦ f ≫ projection A G)
       (fun _ _ ⟨g, hg⟩ ↦ by rw [← hg, Category.assoc, specComap_projection]) := rfl
+
 /-- Evaluation of `(orbitModuliToQuotient A G).app (op T)` on `OrbitHom.mk f`. -/
 @[simp, grind =] theorem orbitModuliToQuotient_app_mk (T : Scheme.{u})
     (f : T ⟶ Spec (CommRingCat.of A)) :
@@ -783,6 +859,7 @@ theorem injective_orbitModuliToQuotient_app_spec_of_isDomain (Ω : Type u) [Comm
     Function.Injective ((orbitModuliToQuotient A G).app (op (Spec (CommRingCat.of Ω)))) :=
   OrbitHom.ind fun _ ↦ OrbitHom.ind fun _ h ↦
     OrbitHom.mk_eq_mk_iff.mpr (exists_comp_specComap_eq A G h)
+
 /-- Surjectivity of `(orbitModuliToQuotient A G).app` at `Spec Ω` for algebraically closed `Ω`. -/
 theorem surjective_orbitModuliToQuotient_app_spec_of_isAlgClosed (Ω : Type u) [Field Ω]
     [IsAlgClosed Ω] :
@@ -818,6 +895,7 @@ theorem bijective_orbitModuliToQuotient_app_spec_of_isAlgClosed (Ω : Type u) [F
     Function.Bijective ((orbitModuliToQuotient A G).app (op (Spec (CommRingCat.of Ω)))) :=
   ⟨injective_orbitModuliToQuotient_app_spec_of_isDomain A G Ω,
    surjective_orbitModuliToQuotient_app_spec_of_isAlgClosed A G Ω⟩
+
 /-- Pointwise bijectivity of `orbitModuliToQuotient A G` on `isSpecAlgClosedField`. -/
 theorem bijective_orbitModuliToQuotient_app_of_isSpecAlgClosedField {X : Scheme.{u}}
     (hX : isSpecAlgClosedField X) :
@@ -836,6 +914,7 @@ theorem bijective_orbitModuliToQuotient_app_of_isSpecAlgClosedField {X : Scheme.
     rw [hcomm]
     exact heTgt.comp (bijective_orbitModuliToQuotient_app_spec_of_isAlgClosed A G Ω)
   exact (Function.Bijective.of_comp_iff _ heSrc).mp hcomp
+
 /-- **Finite-group invariant coarse moduli theorem** for `(quotient A G, orbitModuliToQuotient)`. -/
 theorem isCoarseModuli_orbitModuliToQuotient :
     IsCoarseModuli isSpecAlgClosedField (orbitModuliFunctor A G) (orbitModuliToQuotient A G) :=
@@ -874,6 +953,7 @@ noncomputable def zmod2ToPolyEnd (R : Type u) [CommRing R] :
     rcases g.eq_one_or_eq_ofAdd_one with rfl | rfl <;>
       rcases h.eq_one_or_eq_ofAdd_one with rfl | rfl <;>
       simp [h10, h11, hcomp]
+
 /-- Definitional equation for `zmod2ToPolyEnd R g`. -/
 lemma zmod2ToPolyEnd_def (R : Type u) [CommRing R] (g : Multiplicative (ZMod 2)) :
     zmod2ToPolyEnd R g = if g.toAdd = 0 then RingHom.id R[X] else eval₂RingHom C (-X) := rfl
@@ -882,19 +962,23 @@ lemma zmod2ToPolyEnd_def (R : Type u) [CommRing R] (g : Multiplicative (ZMod 2))
 noncomputable scoped instance instMulSemiringActionRatPolyZMod2 :
     MulSemiringAction (Multiplicative (ZMod 2)) ℚ[X] :=
   MulSemiringAction.compHom ℚ[X] (zmod2ToPolyEnd ℚ)
+
 /-- Action of the nontrivial element `Multiplicative.ofAdd 1` on `p : ℚ[X]` via `X ↦ -X`. -/
 @[scoped simp, grind =] theorem zmod2_ofAdd_one_smul_ratPoly (p : ℚ[X]) :
     Multiplicative.ofAdd (1 : ZMod 2) • p = eval₂ C (-X) p := by
   change (zmod2ToPolyEnd ℚ (Multiplicative.ofAdd 1)) p = eval₂ C (-X) p
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
   simp [zmod2ToPolyEnd_def, h10]
+
 private lemma zmod2_ofAdd_one_smul_X : Multiplicative.ofAdd (1 : ZMod 2) • (X : ℚ[X]) = -X := by
   rw [zmod2_ofAdd_one_smul_ratPoly, eval₂_X]
+
 private lemma X_sq_mem_fixedPoints_ratPoly_zmod2 :
     (X ^ 2 : ℚ[X]) ∈ FixedPoints.subring ℚ[X] (Multiplicative (ZMod 2)) := fun g ↦ by
   rcases g.eq_one_or_eq_ofAdd_one with rfl | rfl
   · exact one_smul _ _
   · rw [smul_pow', zmod2_ofAdd_one_smul_X, neg_sq]
+
 private lemma X_notMem_fixedPoints_ratPoly_zmod2 :
     (X : ℚ[X]) ∉ FixedPoints.subring ℚ[X] (Multiplicative (ZMod 2)) := fun hX ↦ by
   have h := congrArg (eval 1) (hX (Multiplicative.ofAdd 1))
@@ -906,6 +990,7 @@ theorem isCoarseModuli_orbitModuliToQuotient_ratPoly_zmod2 :
       (orbitModuliFunctor ℚ[X] (Multiplicative (ZMod 2)))
       (orbitModuliToQuotient ℚ[X] (Multiplicative (ZMod 2))) :=
   isCoarseModuli_orbitModuliToQuotient ℚ[X] (Multiplicative (ZMod 2))
+
 /-- **No-section obstruction**: `projection ℚ[X] (Multiplicative (ZMod 2))` has no section. -/
 theorem not_exists_section_projection_ratPoly_zmod2 :
     ¬ ∃ s : quotient ℚ[X] (Multiplicative (ZMod 2)) ⟶ Spec (CommRingCat.of ℚ[X]),
@@ -925,6 +1010,7 @@ theorem not_exists_section_projection_ratPoly_zmod2 :
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp (congrArg Subtype.val hp2) with hp | hp
   · exact X_notMem_fixedPoints_ratPoly_zmod2 (hp ▸ p.2)
   · exact X_notMem_fixedPoints_ratPoly_zmod2 (neg_neg (X : ℚ[X]) ▸ R.neg_mem (hp ▸ p.2))
+
 /-- **Coarse-versus-fine separation**: the `ZMod 2` quotient of `ℚ[X]` is not fine moduli. -/
 theorem not_isFineModuli_orbitModuliToQuotient_ratPoly_zmod2 :
     ¬ IsFineModuli (orbitModuliFunctor ℚ[X] (Multiplicative (ZMod 2)))
@@ -933,6 +1019,7 @@ theorem not_isFineModuli_orbitModuliToQuotient_ratPoly_zmod2 :
     (Multiplicative (ZMod 2))).isFineModuli_iff_exists_id_and_injective.mp hFine
   induction ξ using OrbitHom.ind with | _ s =>
   exact not_exists_section_projection_ratPoly_zmod2 ⟨s, hξ⟩
+
 private lemma coeff_odd_eq_zero_of_mem_fixedPoints_ratPoly_zmod2 {f : ℚ[X]}
     (hf : f ∈ FixedPoints.subring ℚ[X] (Multiplicative (ZMod 2))) {n : ℕ} (hn : Odd n) :
     f.coeff n = 0 := by
@@ -950,6 +1037,7 @@ private lemma coeff_odd_eq_zero_of_mem_fixedPoints_ratPoly_zmod2 {f : ℚ[X]}
         · rw [hodd.neg_pow, mul_neg, coeff_neg, coeff_C_mul_X_pow]
   have h2 : -f.coeff n = f.coeff n := hcoeff f ▸ congrArg (fun p ↦ p.coeff n) hfix
   linarith
+
 private lemma rat_sq_ne_two (r : ℚ) : r ^ 2 ≠ 2 := fun hr ↦ by
   have hden : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.pos.ne'
   have hnum_int : r.num ^ 2 = 2 * (r.den : ℤ) ^ 2 := by
@@ -1021,11 +1109,13 @@ theorem not_isCoarseModuli_singleton_spec_rat_ratPoly_zmod2 :
         (orbitModuliToQuotient ℚ[X] (Multiplicative (ZMod 2))) := fun h ↦
   not_surjective_orbitModuliToQuotient_ratPoly_zmod2_spec_rat
     (h.bijective_app ((ObjectProperty.singleton_iff _ _).mpr rfl)).2
+
 /-- `[Nontrivial]` negative witness: `Spec (CommRingCat.of ℚ)` is not `isSpecAlgClosedField`. -/
 theorem not_isSpecAlgClosedField_spec_rat :
     ¬ isSpecAlgClosedField (Spec (CommRingCat.of ℚ)) := fun hℚ ↦
   not_surjective_orbitModuliToQuotient_ratPoly_zmod2_spec_rat
     (isCoarseModuli_orbitModuliToQuotient_ratPoly_zmod2.bijective_app hℚ).2
+
 /-- `[Nontrivial]` negative witness: `Spec ℚ[X] ⟶ Spec ℚ` is not a categorical moduli map. -/
 theorem not_isCategoricalModuli_yoneda_map_specAlgebraMap_ratPoly :
     ¬ IsCategoricalModuli (yoneda.obj (Spec (CommRingCat.of ℚ[X])))

@@ -410,6 +410,7 @@ $(B V)(s) = \min_{a \in A}\bigl(c(s, a) + \gamma \sum_{s' \in S} P(s, a, s')\,V(
 noncomputable def mdpBellmanValueOp [Nonempty A] (P : S → A → S → ℝ) (c : S → A → ℝ) (γ : ℝ)
     (V : S → ℝ) (s : S) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun a ↦ c s a + γ * ∑ s', P s a s' * V s')
+
 /-- Definitional formula for `mdpBellmanValueOp P c γ V`. -/
 lemma mdpBellmanValueOp_def [Nonempty A] (P : S → A → S → ℝ) (c : S → A → ℝ) (γ : ℝ)
     (V : S → ℝ) :
@@ -706,6 +707,7 @@ noncomputable def mdpBellmanQOp [Nonempty A] (P : S → A → S → ℝ) (c : S 
     (Q : S × A → ℝ) (sa : S × A) : ℝ :=
   c sa.1 sa.2 +
     γ * ∑ s', P sa.1 sa.2 s' * Finset.univ.inf' Finset.univ_nonempty (fun b ↦ Q (s', b))
+
 /-- Definitional formula for `mdpBellmanQOp P c γ Q`. -/
 lemma mdpBellmanQOp_def [Nonempty A] (P : S → A → S → ℝ) (c : S → A → ℝ) (γ : ℝ) (Q : S × A → ℝ) :
     mdpBellmanQOp P c γ Q = fun sa ↦ c sa.1 sa.2 +

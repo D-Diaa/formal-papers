@@ -904,6 +904,7 @@ end ProjectiveLineAndEllipticCurve
 section Witnesses
 
 private def ratEllipticWitness : WeierstrassCurve ℚ := ⟨0, 0, 0, 0, 1⟩
+
 private instance instIsEllipticRatEllipticWitness : ratEllipticWitness.IsElliptic := by
   rw [WeierstrassCurve.isElliptic_iff]
   norm_num [ratEllipticWitness, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,

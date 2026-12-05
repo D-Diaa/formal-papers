@@ -40,22 +40,30 @@ section GrowthEquivalence
 
 /-- Asymptotic growth dominance $f \preceq g$ on `ℕ → ℕ`: `∃ C ≥ 1, ∀ n ≥ 1, f n ≤ C * g (C * n)` -/
 def GrowthLe (f g : ℕ → ℕ) : Prop := ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → f n ≤ C * g (C * n)
+
 /-- Definitional unfolding of `Group.GrowthLe`. -/
 theorem growthLe_def (f g : ℕ → ℕ) :
     GrowthLe f g = ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → f n ≤ C * g (C * n) := by rfl
+
 @[simp, grind =] theorem growthLe_iff {f g : ℕ → ℕ} :
     GrowthLe f g ↔ ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → f n ≤ C * g (C * n) := by rfl
+
 /-- Asymptotic growth equivalence $f \sim g$ on `ℕ → ℕ`: `GrowthLe f g ∧ GrowthLe g f`. -/
 def GrowthEquiv (f g : ℕ → ℕ) : Prop := GrowthLe f g ∧ GrowthLe g f
+
 /-- Definitional unfolding of `Group.GrowthEquiv`. -/
 theorem growthEquiv_def (f g : ℕ → ℕ) : GrowthEquiv f g = (GrowthLe f g ∧ GrowthLe g f) := by rfl
+
 @[simp, grind =] theorem growthEquiv_iff {f g : ℕ → ℕ} :
     GrowthEquiv f g ↔ GrowthLe f g ∧ GrowthLe g f := by rfl
+
 /-- Pointwise dominance for `1 ≤ n` implies `Group.GrowthLe`. -/
 theorem GrowthLe.of_le {f g : ℕ → ℕ} (h : ∀ n : ℕ, 1 ≤ n → f n ≤ g n) : GrowthLe f g :=
   ⟨1, le_rfl, fun n hn ↦ by simpa only [one_mul] using h n hn⟩
+
 /-- Reflexivity of `Group.GrowthLe`. -/
 theorem GrowthLe.refl (f : ℕ → ℕ) : GrowthLe f f := GrowthLe.of_le fun _ _ ↦ le_rfl
+
 /-- Transitivity of `Group.GrowthLe`. -/
 theorem GrowthLe.trans {f g h : ℕ → ℕ} (hfg : GrowthLe f g) (hgh : GrowthLe g h) :
     GrowthLe f h := by
@@ -64,6 +72,7 @@ theorem GrowthLe.trans {f g h : ℕ → ℕ} (hfg : GrowthLe f g) (hgh : GrowthL
   calc f n ≤ C₁ * g (C₁ * n) := hf n hn
     _ ≤ C₁ * (C₂ * h (C₂ * (C₁ * n))) := Nat.mul_le_mul_left C₁ (hg (C₁ * n) (Nat.mul_pos hC₁ hn))
     _ = C₁ * C₂ * h (C₁ * C₂ * n) := by rw [← mul_assoc, ← mul_assoc C₂ C₁ n, mul_comm C₂ C₁]
+
 /-- Pointwise addition preserves `Group.GrowthLe` when the target sequences are monotone. -/
 theorem GrowthLe.add {f₁ f₂ g₁ g₂ : ℕ → ℕ} (h₁ : GrowthLe f₁ g₁) (h₂ : GrowthLe f₂ g₂)
     (hg₁ : Monotone g₁) (hg₂ : Monotone g₂) :
@@ -77,6 +86,7 @@ theorem GrowthLe.add {f₁ f₂ g₁ g₂ : ℕ → ℕ} (h₁ : GrowthLe f₁ g
       Nat.add_le_add (Nat.mul_le_mul (le_max_left C₁ C₂) hm₁)
         (Nat.mul_le_mul (le_max_right C₁ C₂) hm₂)
     _ = max C₁ C₂ * (g₁ (max C₁ C₂ * n) + g₂ (max C₁ C₂ * n)) := (Nat.mul_add _ _ _).symm
+
 /-- Pointwise multiplication preserves `Group.GrowthLe` when the target sequences are monotone. -/
 theorem GrowthLe.mul {f₁ f₂ g₁ g₂ : ℕ → ℕ} (h₁ : GrowthLe f₁ g₁) (h₂ : GrowthLe f₂ g₂)
     (hg₁ : Monotone g₁) (hg₂ : Monotone g₂) :
@@ -89,6 +99,7 @@ theorem GrowthLe.mul {f₁ f₂ g₁ g₂ : ℕ → ℕ} (h₁ : GrowthLe f₁ g
     _ = (C₁ * C₂) * (g₁ (C₁ * n) * g₂ (C₂ * n)) := by ring
     _ ≤ (C₁ * C₂) * (g₁ (C₁ * C₂ * n) * g₂ (C₁ * C₂ * n)) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul hm₁ hm₂)
+
 /-- Scaling by `k : ℕ` preserves `Group.GrowthLe` into any monotone sequence `g`. -/
 theorem GrowthLe.const_mul {f g : ℕ → ℕ} (k : ℕ) (hfg : GrowthLe f g) (hg : Monotone g) :
     GrowthLe (fun n ↦ k * f n) g := by
@@ -97,27 +108,35 @@ theorem GrowthLe.const_mul {f g : ℕ → ℕ} (k : ℕ) (hfg : GrowthLe f g) (h
   have hsub := Nat.mul_le_mul_right n (Nat.le_mul_of_pos_left C (le_max_right k 1))
   calc k * f n ≤ (k * C) * g (C * n) := by rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left k (hf n hn)
     _ ≤ C' * g (C' * n) := Nat.mul_le_mul (Nat.mul_le_mul_right C (le_max_left k 1)) (hg hsub)
+
 /-- Reflexivity of `Group.GrowthEquiv`. -/
 theorem GrowthEquiv.refl (f : ℕ → ℕ) : GrowthEquiv f f := ⟨GrowthLe.refl f, GrowthLe.refl f⟩
+
 /-- Symmetry of `Group.GrowthEquiv`. -/
 theorem GrowthEquiv.symm {f g : ℕ → ℕ} (h : GrowthEquiv f g) : GrowthEquiv g f := ⟨h.2, h.1⟩
+
 /-- Transitivity of `Group.GrowthEquiv`. -/
 theorem GrowthEquiv.trans {f g h : ℕ → ℕ} (hfg : GrowthEquiv f g) (hgh : GrowthEquiv g h) :
     GrowthEquiv f h := ⟨hfg.1.trans hgh.1, hgh.2.trans hfg.2⟩
+
 /-- `Group.GrowthEquiv` forms a `Setoid` on `ℕ → ℕ`. -/
 def growthEquivSetoid : Setoid (ℕ → ℕ) :=
   ⟨GrowthEquiv, GrowthEquiv.refl, GrowthEquiv.symm, GrowthEquiv.trans⟩
+
 @[simp] theorem growthEquivSetoid_r : growthEquivSetoid.r = GrowthEquiv := by rfl
+
 /-- Pointwise addition preserves `Group.GrowthEquiv` on monotone sequences. -/
 theorem GrowthEquiv.add {f₁ f₂ g₁ g₂ : ℕ → ℕ} (h₁ : GrowthEquiv f₁ g₁) (h₂ : GrowthEquiv f₂ g₂)
     (hf₁ : Monotone f₁) (hf₂ : Monotone f₂) (hg₁ : Monotone g₁) (hg₂ : Monotone g₂) :
     GrowthEquiv (fun n ↦ f₁ n + f₂ n) (fun n ↦ g₁ n + g₂ n) :=
   ⟨h₁.1.add h₂.1 hg₁ hg₂, h₁.2.add h₂.2 hf₁ hf₂⟩
+
 /-- Pointwise multiplication preserves `Group.GrowthEquiv` on monotone sequences. -/
 theorem GrowthEquiv.mul {f₁ f₂ g₁ g₂ : ℕ → ℕ} (h₁ : GrowthEquiv f₁ g₁) (h₂ : GrowthEquiv f₂ g₂)
     (hf₁ : Monotone f₁) (hf₂ : Monotone f₂) (hg₁ : Monotone g₁) (hg₂ : Monotone g₂) :
     GrowthEquiv (fun n ↦ f₁ n * f₂ n) (fun n ↦ g₁ n * g₂ n) :=
   ⟨h₁.1.mul h₂.1 hg₁ hg₂, h₁.2.mul h₂.2 hf₁ hf₂⟩
+
 /-- When `f 0 ≤ g 0`, `Group.GrowthLe f g` is equivalent to a uniform bound across all `n : ℕ`. -/
 theorem growthLe_iff_forall_nat_of_le_zero {f g : ℕ → ℕ} (h0 : f 0 ≤ g 0) :
     GrowthLe f g ↔ ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, f n ≤ C * g (C * n) := by
@@ -125,6 +144,7 @@ theorem growthLe_iff_forall_nat_of_le_zero {f g : ℕ → ℕ} (h0 : f 0 ≤ g 0
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simpa only [Nat.mul_zero] using h0.trans (Nat.le_mul_of_pos_left (g 0) hC)
   · exact h n hn
+
 /-- For monotone `g` with `1 ≤ g 0`, `GrowthLe f g` is equivalent to a uniform bound on `ℕ`. -/
 theorem growthLe_iff_forall_nat {f g : ℕ → ℕ} (hmono : Monotone g) (hg0 : 1 ≤ g 0) :
     GrowthLe f g ↔ ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, f n ≤ C * g (C * n) := by
@@ -135,6 +155,7 @@ theorem growthLe_iff_forall_nat {f g : ℕ → ℕ} (hmono : Monotone g) (hg0 : 
       (by simpa only [Nat.mul_zero] using Nat.le_mul_of_pos_right C' hg0)
   · exact (h n hn).trans (Nat.mul_le_mul (le_max_left C (f 0))
       (hmono (Nat.mul_le_mul_right n (le_max_left C (f 0)))))
+
 /-- For monotone `g` with `1 ≤ g 1`, `GrowthLe f g` is equivalent to an affine-slack bound. -/
 theorem growthLe_iff_affine {f g : ℕ → ℕ} (hmono : Monotone g) (hg1 : 1 ≤ g 1) :
     GrowthLe f g ↔ ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → f n ≤ C * g (C * n + C) + C := by
@@ -155,12 +176,14 @@ theorem growthEquiv_add_one_pow (d : ℕ) : GrowthEquiv (fun n ↦ (n + 1) ^ d) 
   ⟨⟨2, by decide, fun _ _ ↦ (Nat.pow_le_pow_left (by omega) d).trans
       (Nat.le_mul_of_pos_left _ (by decide))⟩,
     GrowthLe.of_le fun _ _ ↦ Nat.pow_le_pow_left (by omega) d⟩
+
 /-- Odd-box polynomial archetype: `(2 * n + 1) ^ d` is growth-equivalent to `n ^ d`. -/
 theorem growthEquiv_two_mul_add_one_pow (d : ℕ) :
     GrowthEquiv (fun n ↦ (2 * n + 1) ^ d) (fun n ↦ n ^ d) :=
   ⟨⟨3, by decide, fun _ _ ↦ (Nat.pow_le_pow_left (by omega) d).trans
       (Nat.le_mul_of_pos_left _ (by decide))⟩,
     GrowthLe.of_le fun _ _ ↦ Nat.pow_le_pow_left (by omega) d⟩
+
 /-- Polynomial dominance `f n ≼ n ^ d` is equivalent to `f n ≤ C * n ^ d` for `1 ≤ n`. -/
 theorem growthLe_pow_iff_exists_const_mul {f : ℕ → ℕ} {d : ℕ} :
     GrowthLe f (fun n ↦ n ^ d) ↔ ∃ C : ℕ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → f n ≤ C * n ^ d :=
@@ -168,6 +191,7 @@ theorem growthLe_pow_iff_exists_const_mul {f : ℕ → ℕ} {d : ℕ} :
       (h n hn).trans_eq (by dsimp only; rw [mul_pow, ← mul_assoc])⟩,
     fun ⟨C, hC, h⟩ ↦ ⟨C, hC, fun n hn ↦ (h n hn).trans
       (Nat.mul_le_mul_left C (Nat.pow_le_pow_left (Nat.le_mul_of_pos_left n hC) d))⟩⟩
+
 /-- Polynomial powers satisfy `GrowthLe (n ↦ n ^ d₁) (n ↦ n ^ d₂)` iff `d₁ ≤ d₂`. -/
 theorem growthLe_pow_iff {d₁ d₂ : ℕ} : GrowthLe (fun n ↦ n ^ d₁) (fun n ↦ n ^ d₂) ↔ d₁ ≤ d₂ := by
   refine ⟨fun ⟨C, _, h⟩ ↦ ?_, fun hd ↦ GrowthLe.of_le fun n hn ↦ Nat.pow_le_pow_right hn hd⟩
@@ -179,11 +203,13 @@ theorem growthLe_pow_iff {d₁ d₂ : ℕ} : GrowthLe (fun n ↦ n ^ d₁) (fun 
     _ ≤ C * (C * n) ^ d₂ := h n hn1
     _ = n ^ d₂ * (C * C ^ d₂) := by rw [mul_pow, ← mul_assoc, mul_comm]
   exact absurd (Nat.le_of_mul_le_mul_left hle (Nat.pow_pos hn1)) (by omega)
+
 /-- Polynomial growth functions `n ↦ n ^ d₁` and `n ↦ n ^ d₂` are growth-equivalent iff
 `d₁ = d₂`. -/
 @[simp high] theorem growthEquiv_pow_iff {d₁ d₂ : ℕ} :
     GrowthEquiv (fun n ↦ n ^ d₁) (fun n ↦ n ^ d₂) ↔ d₁ = d₂ := by
   rw [growthEquiv_iff, growthLe_pow_iff, growthLe_pow_iff, le_antisymm_iff]
+
 private lemma growthLe_exp_of_two_le (a : ℕ) {b : ℕ} (hb : 2 ≤ b) :
     GrowthLe (fun n ↦ a ^ n) (fun n ↦ b ^ n) := by
   rcases Nat.eq_zero_or_pos a with rfl | ha_pos
@@ -191,10 +217,12 @@ private lemma growthLe_exp_of_two_le (a : ℕ) {b : ℕ} (hb : 2 ≤ b) :
   · have hab : a ≤ b ^ a := a.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hb a)
     exact ⟨a, ha_pos, fun n _ ↦ ((Nat.pow_le_pow_left hab n).trans_eq (pow_mul b a n).symm).trans
       (Nat.le_mul_of_pos_left _ ha_pos)⟩
+
 /-- Exponential sequences `n ↦ a ^ n` and `n ↦ b ^ n` (`2 ≤ a`, `2 ≤ b`) are growth-equivalent. -/
 theorem growthEquiv_exp {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
     GrowthEquiv (fun n ↦ a ^ n) (fun n ↦ b ^ n) :=
   ⟨growthLe_exp_of_two_le a hb, growthLe_exp_of_two_le b ha⟩
+
 /-- Every polynomial `n ↦ n ^ d` is growth-dominated by `n ↦ b ^ n` for `2 ≤ b`. -/
 theorem growthLe_pow_exp (d : ℕ) {b : ℕ} (hb : 2 ≤ b) :
     GrowthLe (fun n ↦ n ^ d) (fun n ↦ b ^ n) := by
@@ -204,6 +232,7 @@ theorem growthLe_pow_exp (d : ℕ) {b : ℕ} (hb : 2 ≤ b) :
     _ ≤ b ^ (d * n) := Nat.pow_le_pow_left hb (d * n)
     _ ≤ b ^ (C * n) := Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_right n (le_max_left d 1))
     _ ≤ C * b ^ (C * n) := Nat.le_mul_of_pos_left _ (le_max_right d 1)
+
 /-- No exponential sequence `n ↦ b ^ n` (`2 ≤ b`) is growth-dominated by `n ↦ n ^ d`. -/
 theorem not_growthLe_exp_pow {b : ℕ} (hb : 2 ≤ b) (d : ℕ) :
     ¬ GrowthLe (fun n ↦ b ^ n) (fun n ↦ n ^ d) := by
@@ -221,6 +250,7 @@ theorem not_growthLe_exp_pow {b : ℕ} (hb : 2 ≤ b) (d : ℕ) :
     _ = 2 ^ n := by rw [← pow_mul, mul_comm m (d + 1)]
     _ ≤ b ^ n := Nat.pow_le_pow_left hb n
   exact hlower.not_ge hupper
+
 /-- No exponential sequence `n ↦ b ^ n` (`2 ≤ b`) is growth-equivalent to `n ↦ n ^ d`. -/
 theorem not_growthEquiv_exp_pow {b : ℕ} (hb : 2 ≤ b) (d : ℕ) :
     ¬ GrowthEquiv (fun n ↦ b ^ n) (fun n ↦ n ^ d) := fun h ↦ not_growthLe_exp_pow hb d h.1
@@ -236,12 +266,14 @@ variable {G : Type*} [Group G]
 /-- The word-growth sequence `Group.wordGrowth S` is monotone on `ℕ`. -/
 theorem monotone_wordGrowth (S : Finset G) : Monotone (wordGrowth S) :=
   fun _ _ h ↦ wordGrowth_mono h
+
 /-- Elementary exponential upper bound $\gamma_S(n) \le \gamma_S(1)^n$ from submultiplicativity. -/
 theorem wordGrowth_le_pow (S : Finset G) (n : ℕ) : wordGrowth S n ≤ wordGrowth S 1 ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
     exact (wordGrowth_add_le S n 1).trans ((Nat.mul_le_mul_right _ ih).trans_eq (pow_succ _ _).symm)
+
 /-- Every finite subset `S : Finset G` has word growth dominated by `n ↦ 2 ^ n`. -/
 theorem growthLe_wordGrowth_two_pow (S : Finset G) : GrowthLe (wordGrowth S) (fun n ↦ 2 ^ n) :=
   (GrowthLe.of_le fun n _ ↦ wordGrowth_le_pow S n).trans
@@ -253,6 +285,7 @@ theorem growthLe_wordGrowth_of_subset_symmUnit_pow {S S' : Finset G} {k : ℕ} (
     (hsub : (S' : Set G) ⊆ symmUnit (S : Set G) ^ k) : GrowthLe (wordGrowth S') (wordGrowth S) :=
   ⟨k, hk, fun n _ ↦ (wordGrowth_le_of_subset_symmUnit_pow hsub n).trans
     (Nat.le_mul_of_pos_left _ hk)⟩
+
 /-- If `S` generates `G`, `wordGrowth S` growth-dominates `wordGrowth S'` for every `S'`. -/
 theorem growthLe_wordGrowth_of_closure_eq_top {S S' : Finset G}
     (hS : Subgroup.closure (S : Set G) = ⊤) : GrowthLe (wordGrowth S') (wordGrowth S) := by
@@ -267,6 +300,7 @@ theorem growthEquiv_wordGrowth_of_closure_eq_top {S S' : Finset G}
     (hS : Subgroup.closure (S : Set G) = ⊤) (hS' : Subgroup.closure (S' : Set G) = ⊤) :
     GrowthEquiv (wordGrowth S) (wordGrowth S') :=
   ⟨growthLe_wordGrowth_of_closure_eq_top hS', growthLe_wordGrowth_of_closure_eq_top hS⟩
+
 /-- Group homomorphisms contract word growth up to `Group.GrowthLe`. -/
 theorem growthLe_wordGrowth_image {Q : Type*} [Group Q] [DecidableEq Q] (f : G →* Q)
     (S : Finset G) : GrowthLe (wordGrowth (S.image f)) (wordGrowth S) :=
@@ -279,9 +313,11 @@ variable {G₁ G₂ : Type*} [Group G₁] [Group G₂] [DecidableEq G₁] [Decid
 /-- Cross generating finset $(S_1 \times \{1\}) \cup (\{1\} \times S_2)$ on `G₁ × G₂`. -/
 def prodGenFinset (S₁ : Finset G₁) (S₂ : Finset G₂) : Finset (G₁ × G₂) :=
   S₁.image (fun g ↦ (g, 1)) ∪ S₂.image (fun h ↦ (1, h))
+
 /-- Definitional unfolding of `Group.prodGenFinset`. -/
 theorem prodGenFinset_def (S₁ : Finset G₁) (S₂ : Finset G₂) :
     prodGenFinset S₁ S₂ = S₁.image (fun g ↦ (g, 1)) ∪ S₂.image (fun h ↦ (1, h)) := by rfl
+
 @[simp, grind =] theorem mem_prodGenFinset_iff {S₁ : Finset G₁} {S₂ : Finset G₂} {p : G₁ × G₂} :
     p ∈ prodGenFinset S₁ S₂ ↔ (p.1 ∈ S₁ ∧ p.2 = 1) ∨ (p.1 = 1 ∧ p.2 ∈ S₂) := by
   rcases p with ⟨g, h⟩
@@ -290,6 +326,7 @@ theorem prodGenFinset_def (S₁ : Finset G₁) (S₂ : Finset G₂) :
       (fun ⟨_, hy, g1, rfl⟩ ↦ Or.inr ⟨g1.symm, hy⟩),
     fun hp ↦ hp.elim (fun ⟨hg, h1⟩ ↦ Or.inl ⟨g, hg, rfl, h1.symm⟩)
       (fun ⟨g1, hh⟩ ↦ Or.inr ⟨h, hh, g1.symm, rfl⟩)⟩
+
 /-- If `S₁` and `S₂` generate `G₁` and `G₂`, then `prodGenFinset S₁ S₂` generates `G₁ × G₂`. -/
 theorem closure_prodGenFinset_eq_top {S₁ : Finset G₁} {S₂ : Finset G₂}
     (hS₁ : Subgroup.closure (S₁ : Set G₁) = ⊤) (hS₂ : Subgroup.closure (S₂ : Set G₂) = ⊤) :
@@ -306,6 +343,7 @@ theorem closure_prodGenFinset_eq_top {S₁ : Finset G₁} {S₂ : Finset G₂}
   simpa only [MonoidHom.inl_apply, MonoidHom.inr_apply, Prod.mk_mul_mk, mul_one, one_mul] using
     Subgroup.mul_mem _ (hinl ⟨g, hS₁ ▸ Subgroup.mem_top g, rfl⟩)
       (hinr ⟨h, hS₂ ▸ Subgroup.mem_top h, rfl⟩)
+
 private lemma map_mem_wordBall_of_mapsTo {H K : Type*} [Group H] [Group K]
     [DecidableEq H] [DecidableEq K] (f : H →* K) {A : Finset H} {B : Finset K}
     (hf : ∀ a ∈ A, f a ∈ symmUnitFinset B) : ∀ k : ℕ, ∀ x ∈ wordBall A k, f x ∈ wordBall B k
@@ -370,15 +408,18 @@ variable {G : Type*} [Group G]
 /-- Finite word sphere $\Sigma_S(n) = \{g \in B_S(n) : |g|_S = n\}$ of radius `n : ℕ`. -/
 noncomputable def wordSphereFinset [DecidableEq G] (S : Finset G) (n : ℕ) : Finset G :=
   (wordBall S n).filter (fun g ↦ wordLength (S : Set G) g = n)
+
 /-- Definitional unfolding of `Group.wordSphereFinset`. -/
 theorem wordSphereFinset_def [DecidableEq G] (S : Finset G) (n : ℕ) :
     wordSphereFinset S n = (wordBall S n).filter (fun g ↦ wordLength (S : Set G) g = n) := by rfl
+
 /-- Membership characterization for `Group.wordSphereFinset S n`: `g` belongs to the `n`-sphere
 iff `g ∈ Subgroup.closure (S : Set G)` and `wordLength (S : Set G) g = n`. -/
 @[simp, grind =] theorem mem_wordSphereFinset_iff [DecidableEq G] {S : Finset G} {n : ℕ} {g : G} :
     g ∈ wordSphereFinset S n ↔ g ∈ Subgroup.closure (S : Set G) ∧ wordLength (S : Set G) g = n := by
   rw [wordSphereFinset_def, Finset.mem_filter, mem_wordBall_iff]
   exact ⟨fun ⟨⟨hcl, _⟩, heq⟩ ↦ ⟨hcl, heq⟩, fun ⟨hcl, heq⟩ ↦ ⟨⟨hcl, heq.le⟩, heq⟩⟩
+
 /-- The radius-`0` word sphere `Group.wordSphereFinset S 0` is `{1}`. -/
 @[simp] theorem wordSphereFinset_zero [DecidableEq G] (S : Finset G) :
     wordSphereFinset S 0 = {1} := by
@@ -390,10 +431,12 @@ iff `g ∈ Subgroup.closure (S : Set G)` and `wordLength (S : Set G) g = n`. -/
 \rvert \in \mathbb{N}$. -/
 noncomputable def sphericalGrowth (S : Finset G) (n : ℕ) : ℕ :=
   Nat.card ↥{g : G | g ∈ Subgroup.closure (S : Set G) ∧ wordLength (S : Set G) g = n}
+
 /-- Definitional unfolding of `Group.sphericalGrowth`. -/
 theorem sphericalGrowth_def (S : Finset G) (n : ℕ) : sphericalGrowth S n =
       Nat.card ↥{g : G | g ∈ Subgroup.closure (S : Set G) ∧ wordLength (S : Set G) g = n} := by
   rfl
+
 /-- The cardinality of `Group.wordSphereFinset S n` equals `Group.sphericalGrowth S n`. -/
 @[simp, grind =] theorem card_wordSphereFinset [DecidableEq G] (S : Finset G) (n : ℕ) :
     (wordSphereFinset S n).card = sphericalGrowth S n := by
@@ -401,9 +444,11 @@ theorem sphericalGrowth_def (S : Finset G) (n : ℕ) : sphericalGrowth S n =
       {g : G | g ∈ Subgroup.closure (S : Set G) ∧ wordLength (S : Set G) g = n} := by
     ext g; simp [mem_wordSphereFinset_iff]
   rw [sphericalGrowth_def, ← hcoe, Nat.card_coe_set_eq, Set.ncard_coe_finset]
+
 /-- The spherical word growth at radius `0` is `1`. -/
 @[simp, grind =] theorem sphericalGrowth_zero (S : Finset G) : sphericalGrowth S 0 = 1 := by
   classical rw [← card_wordSphereFinset, wordSphereFinset_zero, Finset.card_singleton]
+
 /-- Radial partition $\gamma_S(n) = \sum_{k = 0}^n \sigma_S(k)$. -/
 theorem wordGrowth_eq_sum_sphericalGrowth (S : Finset G) (n : ℕ) :
     wordGrowth S n = ∑ k ∈ Finset.range (n + 1), sphericalGrowth S k := by
@@ -418,21 +463,25 @@ theorem wordGrowth_eq_sum_sphericalGrowth (S : Finset G) (n : ℕ) :
     rw [Finset.disjoint_left]; exact fun _ hgi hgj ↦
       hij ((mem_wordSphereFinset_iff.mp hgi).2.symm.trans (mem_wordSphereFinset_iff.mp hgj).2)
   rw [← card_wordBall, hpart, Finset.card_biUnion hdisj]; simp only [card_wordSphereFinset]
+
 /-- Step recurrence $\gamma_S(n + 1) = \gamma_S(n) + \sigma_S(n + 1)$. -/
 theorem wordGrowth_succ (S : Finset G) (n : ℕ) :
     wordGrowth S (n + 1) = wordGrowth S n + sphericalGrowth S (n + 1) := by
   rw [wordGrowth_eq_sum_sphericalGrowth S (n + 1), Finset.sum_range_succ,
     ← wordGrowth_eq_sum_sphericalGrowth S n]
+
 /-- First-difference identity $\sigma_S(n + 1) = \gamma_S(n + 1) - \gamma_S(n)$. -/
 theorem sphericalGrowth_succ_eq_sub (S : Finset G) (n : ℕ) :
     sphericalGrowth S (n + 1) = wordGrowth S (n + 1) - wordGrowth S n := by
   rw [wordGrowth_succ, Nat.add_sub_cancel_left]
+
 /-- Spherical growth is bounded above by cumulative ball growth: $\sigma_S(n) \le \gamma_S(n)$. -/
 theorem sphericalGrowth_le_wordGrowth (S : Finset G) (n : ℕ) :
     sphericalGrowth S n ≤ wordGrowth S n := by
   cases n with
   | zero => simp
   | succ m => rw [wordGrowth_succ]; exact Nat.le_add_left _ _
+
 /-- **Submultiplicativity of spherical growth**: $\sigma_S(m + n) \le \sigma_S(m)\,\sigma_S(n)$. -/
 theorem sphericalGrowth_add_le (S : Finset G) (m n : ℕ) :
     sphericalGrowth S (m + n) ≤ sphericalGrowth S m * sphericalGrowth S n := by
@@ -483,11 +532,13 @@ theorem finite_closure_iff_exists_sphericalGrowth_eq_zero {S : Finset G} :
     have hzero : sphericalGrowth S m ≤ 0 := by
       simpa only [← hm_eq, hn, zero_mul] using sphericalGrowth_add_le S n (m - n)
     omega
+
 /-- If $\langle S \rangle$ is infinite, $1 \le \sigma_S(n)$ for all `n : ℕ`. -/
 theorem one_le_sphericalGrowth_of_infinite {S : Finset G}
     (hinf : (Subgroup.closure (S : Set G) : Set G).Infinite) (n : ℕ) : 1 ≤ sphericalGrowth S n := by
   by_contra! hlt
   exact hinf (finite_closure_iff_exists_sphericalGrowth_eq_zero.mpr ⟨n, Nat.lt_one_iff.mp hlt⟩)
+
 /-- If $\langle S \rangle$ is infinite, $n + 1 \le \gamma_S(n)$ for all `n : ℕ`. -/
 theorem add_one_le_wordGrowth_of_infinite {S : Finset G}
     (hinf : (Subgroup.closure (S : Set G) : Set G).Infinite) (n : ℕ) : n + 1 ≤ wordGrowth S n := by
@@ -499,9 +550,11 @@ theorem add_one_le_wordGrowth_of_infinite {S : Finset G}
 \mathbb{Z}\llbracket X \rrbracket$. -/
 noncomputable def sphericalGrowthSeries (S : Finset G) : PowerSeries ℤ :=
   PowerSeries.mk (fun n ↦ (sphericalGrowth S n : ℤ))
+
 /-- Definitional unfolding of `Group.sphericalGrowthSeries`. -/
 theorem sphericalGrowthSeries_def (S : Finset G) :
     sphericalGrowthSeries S = PowerSeries.mk (fun n ↦ (sphericalGrowth S n : ℤ)) := by rfl
+
 @[simp, grind =] theorem coeff_sphericalGrowthSeries (S : Finset G) (n : ℕ) :
     PowerSeries.coeff n (sphericalGrowthSeries S) = (sphericalGrowth S n : ℤ) := by
   simp [sphericalGrowthSeries_def]
@@ -510,12 +563,15 @@ theorem sphericalGrowthSeries_def (S : Finset G) :
 \mathbb{Z}\llbracket X \rrbracket$. -/
 noncomputable def ballGrowthSeries (S : Finset G) : PowerSeries ℤ :=
   PowerSeries.mk (fun n ↦ (wordGrowth S n : ℤ))
+
 /-- Definitional unfolding of `Group.ballGrowthSeries`. -/
 theorem ballGrowthSeries_def (S : Finset G) :
     ballGrowthSeries S = PowerSeries.mk (fun n ↦ (wordGrowth S n : ℤ)) := by rfl
+
 @[simp, grind =] theorem coeff_ballGrowthSeries (S : Finset G) (n : ℕ) :
     PowerSeries.coeff n (ballGrowthSeries S) = (wordGrowth S n : ℤ) := by
   simp [ballGrowthSeries_def]
+
 /-- **Growth power series identity**: $(1 - X) B_S(X) = \Sigma_S(X)$ in `PowerSeries ℤ`. -/
 theorem one_sub_X_mul_ballGrowthSeries (S : Finset G) :
     (1 - PowerSeries.X) * ballGrowthSeries S = sphericalGrowthSeries S := by
@@ -557,11 +613,13 @@ theorem hasPolynomialGrowth_def (G : Type*) [Group G] :
       ∃ d : ℕ, GrowthLe (wordGrowth S) (fun n ↦ n ^ d) :=
   ⟨fun h ↦ ⟨h.toIsMulFG, fun _ hS ↦ h.exists_growthLe_pow hS⟩,
     fun ⟨hFG, h⟩ ↦ @HasPolynomialGrowth.mk G _ hFG fun {_} hS ↦ h _ hS⟩
+
 /-- Definitional unfolding of `Group.HasExponentialGrowth`. -/
 theorem hasExponentialGrowth_def (G : Type*) [Group G] : HasExponentialGrowth G ↔
       Group.FG G ∧ ∀ S : Finset G, Subgroup.closure (S : Set G) = ⊤ → 1 < growthRate S :=
   ⟨fun h ↦ ⟨h.toIsMulFG, fun _ hS ↦ h.one_lt_growthRate hS⟩,
     fun ⟨hFG, h⟩ ↦ @HasExponentialGrowth.mk G _ hFG fun {_} hS ↦ h _ hS⟩
+
 /-- Definitional unfolding of `Group.HasIntermediateGrowth`. -/
 theorem hasIntermediateGrowth_def (G : Type*) [Group G] :
     HasIntermediateGrowth G ↔ HasSubexponentialGrowth G ∧ ¬ HasPolynomialGrowth G :=
@@ -575,6 +633,7 @@ variable {G : Type*} [Group G]
 @[simp, grind =] theorem hasPolynomialGrowth_iff :
     HasPolynomialGrowth G ↔ Group.FG G ∧ ∀ S : Finset G, Subgroup.closure (S : Set G) = ⊤ →
       ∃ d : ℕ, GrowthLe (wordGrowth S) (fun n ↦ n ^ d) := hasPolynomialGrowth_def G
+
 /-- `G` has polynomial growth iff some finite generating set `S` has polynomial upper growth. -/
 theorem hasPolynomialGrowth_iff_exists :
     HasPolynomialGrowth G ↔ ∃ S : Finset G, Subgroup.closure (S : Set G) = ⊤ ∧
@@ -583,6 +642,7 @@ theorem hasPolynomialGrowth_iff_exists :
   refine ⟨fun ⟨hFG, hall⟩ ↦ ?_, fun ⟨S, hS, d, hd⟩ ↦ ⟨Group.fg_iff'.mpr ⟨S.card, S, rfl, hS⟩,
     fun _ _ ↦ ⟨d, (growthLe_wordGrowth_of_closure_eq_top hS).trans hd⟩⟩⟩
   obtain ⟨_, S, -, hS⟩ := Group.fg_iff'.mp hFG; exact ⟨S, hS, hall S hS⟩
+
 /-- Explicit upper-bound characterization of `Group.HasPolynomialGrowth`. -/
 theorem hasPolynomialGrowth_iff_exists_bound :
     HasPolynomialGrowth G ↔ ∃ S : Finset G, Subgroup.closure (S : Set G) = ⊤ ∧
@@ -591,9 +651,11 @@ theorem hasPolynomialGrowth_iff_exists_bound :
   · rintro ⟨d, hd⟩; obtain ⟨C, hC, h⟩ := growthLe_pow_iff_exists_const_mul.mp hd
     exact ⟨C, d, hC, h⟩
   · rintro ⟨C, d, hC, h⟩; exact ⟨d, growthLe_pow_iff_exists_const_mul.mpr ⟨C, hC, h⟩⟩
+
 @[simp, grind =] theorem hasExponentialGrowth_iff : HasExponentialGrowth G ↔
       Group.FG G ∧ ∀ S : Finset G, Subgroup.closure (S : Set G) = ⊤ → 1 < growthRate S :=
   hasExponentialGrowth_def G
+
 /-- `G` has exponential word growth iff some finite generating set `S` satisfies $1 < \omega(S)$. -/
 theorem hasExponentialGrowth_iff_exists : HasExponentialGrowth G ↔
       ∃ S : Finset G, Subgroup.closure (S : Set G) = ⊤ ∧ 1 < growthRate S := by
@@ -603,6 +665,7 @@ theorem hasExponentialGrowth_iff_exists : HasExponentialGrowth G ↔
     rcases (one_le_growthRate S').eq_or_lt with heq | hlt'
     · exact absurd ((growthRate_eq_one_iff_of_closure_eq_top hS' hS).mp heq.symm) hlt.ne'
     · exact hlt'
+
 @[simp, grind =] theorem hasIntermediateGrowth_iff :
     HasIntermediateGrowth G ↔ HasSubexponentialGrowth G ∧ ¬ HasPolynomialGrowth G :=
   hasIntermediateGrowth_def G
@@ -672,6 +735,7 @@ theorem one_lt_growthRate_iff_growthEquiv_two_pow {S : Finset G} :
     1 < growthRate S ↔ GrowthEquiv (wordGrowth S) (fun n ↦ 2 ^ n) :=
   ⟨fun h ↦ ⟨growthLe_wordGrowth_two_pow S, one_lt_growthRate_iff_growthLe_two_pow.mp h⟩,
     fun h ↦ one_lt_growthRate_iff_growthLe_two_pow.mpr h.2⟩
+
 /-- Polynomial upper dominance `GrowthLe (wordGrowth S) (n ↦ n ^ d)` forces `growthRate S = 1`. -/
 theorem growthRate_eq_one_of_growthLe_pow {S : Finset G} {d : ℕ}
     (hle : GrowthLe (wordGrowth S) (fun n ↦ n ^ d)) : growthRate S = 1 := by
@@ -694,20 +758,25 @@ instance (priority := 100) instHasSubexponentialGrowthOfHasPolynomialGrowth
     [HasPolynomialGrowth G] : HasSubexponentialGrowth G := by
   obtain ⟨S, hS, _, hd⟩ := hasPolynomialGrowth_iff_exists.mp ‹HasPolynomialGrowth G›
   exact hasSubexponentialGrowth_iff_exists.mpr ⟨S, hS, growthRate_eq_one_of_growthLe_pow hd⟩
+
 /-- Subexponential word growth and exponential word growth are mutually exclusive. -/
 theorem HasSubexponentialGrowth.not_hasExponentialGrowth [HasSubexponentialGrowth G] :
     ¬ HasExponentialGrowth G := fun hexp ↦ by
   obtain ⟨S, hS, hrate⟩ := hasSubexponentialGrowth_iff_exists.mp ‹HasSubexponentialGrowth G›
   exact (hexp.one_lt_growthRate hS).ne' hrate
+
 /-- Polynomial word growth excludes exponential word growth. -/
 theorem HasPolynomialGrowth.not_hasExponentialGrowth [HasPolynomialGrowth G] :
     ¬ HasExponentialGrowth G := HasSubexponentialGrowth.not_hasExponentialGrowth
+
 /-- Polynomial word growth excludes intermediate word growth. -/
 theorem HasPolynomialGrowth.not_hasIntermediateGrowth [h : HasPolynomialGrowth G] :
     ¬ HasIntermediateGrowth G := fun hint ↦ hint.not_hasPolynomialGrowth h
+
 /-- Intermediate word growth excludes exponential word growth. -/
 theorem HasIntermediateGrowth.not_hasExponentialGrowth [HasIntermediateGrowth G] :
     ¬ HasExponentialGrowth G := HasSubexponentialGrowth.not_hasExponentialGrowth
+
 /-- Among finitely generated groups, subexponential growth is the exact negation of exponential
 growth. -/
 theorem hasSubexponentialGrowth_iff_not_hasExponentialGrowth [Group.FG G] :
@@ -743,6 +812,7 @@ theorem growth_trichotomy (G : Type*) [Group G] [Group.FG G] :
     by_cases hpoly : HasPolynomialGrowth G
     · exact Or.inl ⟨hpoly, @HasPolynomialGrowth.not_hasIntermediateGrowth G _ hpoly, hexp⟩
     · exact Or.inr (Or.inl ⟨hpoly, hasIntermediateGrowth_iff.mpr ⟨hsub, hpoly⟩, hexp⟩)
+
 /-- Surjective homomorphic images of groups of polynomial growth have polynomial growth. -/
 theorem HasPolynomialGrowth.of_surjective {G Q : Type*} [Group G] [Group Q]
     [HasPolynomialGrowth G] (f : G →* Q) (hf : Function.Surjective f) : HasPolynomialGrowth Q := by
@@ -751,15 +821,18 @@ theorem HasPolynomialGrowth.of_surjective {G Q : Type*} [Group G] [Group Q]
   refine hasPolynomialGrowth_iff_exists.mpr
     ⟨S.image f, ?_, d, (growthLe_wordGrowth_image f S).trans hd⟩
   rw [Finset.coe_image, ← MonoidHom.map_closure, hS, Subgroup.map_top_of_surjective f hf]
+
 /-- Quotients of groups of polynomial word growth by normal subgroups have polynomial growth. -/
 instance instHasPolynomialGrowthQuotient {G : Type*} [Group G] [HasPolynomialGrowth G]
     (N : Subgroup G) [N.Normal] : HasPolynomialGrowth (G ⧸ N) :=
   HasPolynomialGrowth.of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
+
 /-- Polynomial word growth is invariant under multiplicative group isomorphism. -/
 theorem hasPolynomialGrowth_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     HasPolynomialGrowth G ↔ HasPolynomialGrowth H :=
   ⟨fun _ ↦ HasPolynomialGrowth.of_surjective e.toMonoidHom e.surjective,
     fun _ ↦ HasPolynomialGrowth.of_surjective e.symm.toMonoidHom e.symm.surjective⟩
+
 /-- Every finite group has polynomial word growth (of degree `0`). -/
 instance (priority := 100) instHasPolynomialGrowthOfFinite {G : Type*} [Group G] [Finite G] :
     HasPolynomialGrowth G := by
@@ -767,6 +840,7 @@ instance (priority := 100) instHasPolynomialGrowthOfFinite {G : Type*} [Group G]
   let _ : Fintype G := Fintype.ofFinite G; refine hasPolynomialGrowth_iff_exists_bound.mpr
     ⟨Finset.univ, by simp, Fintype.card G, 0, Fintype.card_pos, fun n _ ↦ ?_⟩
   rw [pow_zero, mul_one, ← card_wordBall]; exact Finset.card_le_univ _
+
 /-- Direct products of groups of polynomial word growth have polynomial word growth. -/
 instance instHasPolynomialGrowthProd {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     [HasPolynomialGrowth G₁] [HasPolynomialGrowth G₂] : HasPolynomialGrowth (G₁ × G₂) := by
@@ -779,6 +853,7 @@ instance instHasPolynomialGrowthProd {G₁ G₂ : Type*} [Group G₁] [Group G�
     simpa only [← pow_add] using GrowthLe.mul hd₁ hd₂
       (fun _ _ h ↦ Nat.pow_le_pow_left h d₁) (fun _ _ h ↦ Nat.pow_le_pow_left h d₂)
   exact (growthEquiv_wordGrowth_prodGenFinset S₁ S₂).1.trans hmul
+
 private lemma hasPolynomialGrowth_multiplicative_int : HasPolynomialGrowth (Multiplicative ℤ) := by
   let S : Finset (Multiplicative ℤ) := {Multiplicative.ofAdd 1}
   have hS : Subgroup.closure (S : Set (Multiplicative ℤ)) = ⊤ := eq_top_iff.mpr fun x _ ↦ by
@@ -807,6 +882,7 @@ private lemma hasPolynomialGrowth_multiplicative_int : HasPolynomialGrowth (Mult
   exact hasPolynomialGrowth_iff_exists.mpr ⟨S, hS, 1,
     (GrowthLe.of_le fun n _ ↦ by simpa using hgrowth n).trans
       (by simpa using (growthEquiv_two_mul_add_one_pow 1).1)⟩
+
 private lemma hasPolynomialGrowth_fin_multiplicative_int :
     ∀ d : ℕ, HasPolynomialGrowth (Fin d → Multiplicative ℤ)
   | 0 => inferInstance
@@ -819,6 +895,7 @@ private lemma hasPolynomialGrowth_fin_multiplicative_int :
         left_inv := fun f ↦ Fin.cons_self_tail f, right_inv := fun ⟨_, _⟩ ↦ rfl,
         map_mul' := fun _ _ ↦ rfl }
     exact (hasPolynomialGrowth_congr e).mpr inferInstance
+
 /-- Every finitely generated commutative group has polynomial word growth. -/
 instance (priority := 100) instHasPolynomialGrowthOfIsMulCommutativeOfFG {G : Type*}
     [Group G] [IsMulCommutative G] [hFG : Group.FG G] : HasPolynomialGrowth G := by
@@ -842,9 +919,11 @@ instance (priority := 100) instHasPolynomialGrowthOfIsMulCommutativeOfFG {G : Ty
     · intro hi; exact (hi (Finset.mem_univ i)).elim
   have := hasPolynomialGrowth_fin_multiplicative_int S.card
   exact HasPolynomialGrowth.of_surjective f hf
+
 /-- Every finitely generated `CommGroup` has polynomial word growth. -/
 theorem HasPolynomialGrowth.of_commGroup_fg {G : Type*} [CommGroup G] [Group.FG G] :
     HasPolynomialGrowth G := inferInstance
+
 /-- Direct products of groups of subexponential word growth have subexponential word growth. -/
 instance instHasSubexponentialGrowthProd {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     [HasSubexponentialGrowth G₁] [HasSubexponentialGrowth G₂] :
@@ -876,6 +955,7 @@ theorem HasExponentialGrowth.of_surjective_right {G Q : Type*} [Group G] [Group 
   have : HasSubexponentialGrowth G := hasSubexponentialGrowth_iff_not_hasExponentialGrowth.mpr hnot
   have : HasSubexponentialGrowth Q := HasSubexponentialGrowth.of_surjective f hf
   exact HasSubexponentialGrowth.not_hasExponentialGrowth ‹HasExponentialGrowth Q›
+
 /-- Exponential word growth is invariant under multiplicative group isomorphism. -/
 theorem hasExponentialGrowth_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     HasExponentialGrowth G ↔ HasExponentialGrowth H := by
@@ -899,6 +979,7 @@ theorem exists_nontrivial_hasPolynomialGrowth : ∃ (G : Type) (_ : Group G) (_ 
       HasPolynomialGrowth G ∧ ¬ HasExponentialGrowth G :=
   ⟨Multiplicative ℤ, inferInstance, inferInstance, inferInstance,
     HasPolynomialGrowth.not_hasExponentialGrowth⟩
+
 /-- The metabelian Baumslag–Solitar group `BaumslagSolitarOne 2` has exponential word growth. -/
 instance instHasExponentialGrowthBaumslagSolitarTwo : HasExponentialGrowth (BaumslagSolitarOne 2) :=
   hasExponentialGrowth_iff_exists.mpr

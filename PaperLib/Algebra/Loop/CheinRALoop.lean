@@ -67,6 +67,7 @@ private def centerCommGroup (L : Type u) [Loop L] : CommGroup (center L) where
 variable {L : Type u} [Loop L]
 
 private def loopComm (x y : L) : L := Quasigroup.ldiv (y * x) (x * y)
+
 private def loopAssoc (x y z : L) : L := Quasigroup.ldiv (x * (y * z)) ((x * y) * z)
 
 private theorem mul_loopComm (x y : L) : (y * x) * loopComm x y = x * y :=

@@ -710,6 +710,7 @@ noncomputable def laurentSpecializeLeftNumericalMap
     ((LaurentSpecialization.mk ε₁).restrictScalars R)
     (leftRadical_restrictScalars_le_comap_laurentSpecialize b hε)).comp
     (Submodule.Quotient.restrictScalarsEquiv R (TauCeti.leftRadical b)).symm.toLinearMap
+
 /-- Unfolding lemma for `laurentSpecializeLeftNumericalMap`. -/
 theorem laurentSpecializeLeftNumericalMap_def
     (b : N₁ →ₛₗ[(invert (R := R)).toRingEquiv.toRingHom] N₂ →ₗ[R[T;T⁻¹]] R[T;T⁻¹])
@@ -869,6 +870,7 @@ noncomputable def oddShiftLaurentFinTwo :
         RingHom.coe_coe, AlgEquiv.coe_toRingEquiv]; ring)
     (fun _ _ _ ↦ by simp only [Pi.add_apply]; ring)
     (fun _ _ _ ↦ by simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring)
+
 /-- Pointwise evaluation formula for `oddShiftLaurentFinTwo`. -/
 @[simp, grind =] theorem oddShiftLaurentFinTwo_apply (x y : Fin 2 → ℤ[T;T⁻¹]) :
     oddShiftLaurentFinTwo x y = invert (x 0) * y 1 * T (-1) + invert (x 1) * y 0 := rfl

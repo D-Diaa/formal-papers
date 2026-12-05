@@ -57,8 +57,10 @@ local notation "e₁" => EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 local instance instFactOneLeOfRealSixFifthsReg : Fact (1 ≤ ENNReal.ofReal (6 / 5 : ℝ)) :=
   ⟨by norm_num⟩
+
 local instance instFactOneLeOfRealTwoReg : Fact (1 ≤ ENNReal.ofReal (2 : ℝ)) :=
   PaperLib.Analysis.Fourier.fact_one_le_ofReal (by norm_num)
+
 local instance instFactOneLeOfRealSixReg : Fact (1 ≤ ENNReal.ofReal (6 : ℝ)) :=
   PaperLib.Analysis.Fourier.fact_one_le_ofReal (by norm_num)
 

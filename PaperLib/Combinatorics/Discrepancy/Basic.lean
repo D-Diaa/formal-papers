@@ -62,6 +62,7 @@ variable {α β : Type*}
 /-- A vector $\varepsilon : \alpha \to \mathbb{R}$ is a hypercube sign vector if every coordinate
 equals $1$ or $-1$. -/
 def IsSignVector (ε : α → ℝ) : Prop := ∀ j, ε j = 1 ∨ ε j = -1
+
 /-- Explicit definitional formula for `Discrepancy.IsSignVector`. -/
 lemma isSignVector_def (ε : α → ℝ) : IsSignVector ε = (∀ j, ε j = 1 ∨ ε j = -1) := rfl
 
@@ -535,6 +536,7 @@ if there exists $\varepsilon \in \{-1, 1\}^n$ with $|\sum_j \varepsilon_j v_{j,i
 $i \in \iota$. -/
 def HasDiscrepancyAtMost (v : Fin n → ι → ℝ) (C : ℝ) : Prop :=
   ∃ ε : Fin n → ℝ, IsSignVector ε ∧ ∀ i : ι, |∑ j : Fin n, ε j * v j i| ≤ C
+
 /-- Explicit definitional formula for `Discrepancy.HasDiscrepancyAtMost`. -/
 lemma hasDiscrepancyAtMost_def (v : Fin n → ι → ℝ) (C : ℝ) :
     HasDiscrepancyAtMost v C =

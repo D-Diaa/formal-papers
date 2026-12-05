@@ -156,10 +156,13 @@ open Language Language.Structure BoundedFormula
 
 private lemma fin_snoc_default1 {α : Type*} (x : α) : Fin.snoc (default : Fin 0 → α) x = ![x] := by
   ext i; fin_cases i; rfl
+
 private lemma fin_snoc_single {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_pair {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin_snoc_triple {α : Type*} (a b c d : α) :
     Fin.snoc ![a, b, c] d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
 
@@ -168,11 +171,13 @@ private lemma realize_one_funMap {M α : Type*}
     (1 : Language.strictArithmetic.Term α).realize v = funMap oneFunc ![] := by
   rw [one_def, Constants.term, Term.realize_func]
   exact congrArg (funMap oneFunc) (Subsingleton.elim _ _)
+
 private lemma realize_add_funMap {M α : Type*} [Language.strictArithmetic.Structure M]
     (t₁ t₂ : Language.strictArithmetic.Term α) (v : α → M) :
     (t₁ + t₂).realize v = funMap addFunc ![t₁.realize v, t₂.realize v] := by
   rw [add_def, Functions.apply₂, Term.realize_func]
   exact congrArg (funMap addFunc) (funext fun i ↦ by fin_cases i <;> rfl)
+
 private lemma realize_mul_funMap {M α : Type*} [Language.strictArithmetic.Structure M]
     (t₁ t₂ : Language.strictArithmetic.Term α) (v : α → M) :
     (t₁ * t₂).realize v = funMap mulFunc ![t₁.realize v, t₂.realize v] := by
@@ -188,6 +193,7 @@ private lemma realize_bdLt_strict {M : Type*} [Language.strictArithmetic.Structu
   have _ : Language.strictArithmetic.StrictOrderedStructure M :=
     Language.strictOrderedStructure_ltOfStructure Language.strictArithmetic M
   rw [Term.realize_bdLt]; rfl
+
 private lemma realize_bdLe_strict {M : Type*} [Language.strictArithmetic.Structure M]
     {k : ℕ} (t₁ t₂ : Language.strictArithmetic.Term (Empty ⊕ Fin k)) (xs : Fin k → M) :
     (t₁.bdLe t₂).Realize Empty.elim xs ↔

@@ -86,10 +86,12 @@ def projectionEstimator [Fintype κ] (φ : ι → α → ℝ) (S : Finset ι) (x
 /-- Unfolding lemma for `projectionEstimator`. -/
 theorem projectionEstimator_def [Fintype κ] (φ : ι → α → ℝ) (S : Finset ι) (x : κ → α) :
     projectionEstimator φ S x = fun y ↦ ∑ j ∈ S, empiricalFourierCoeff φ x j * φ j y := rfl
+
 /-- Pointwise evaluation of `projectionEstimator`. -/
 @[simp, grind =] theorem projectionEstimator_apply [Fintype κ]
     (φ : ι → α → ℝ) (S : Finset ι) (x : κ → α) (y : α) :
     projectionEstimator φ S x y = ∑ j ∈ S, empiricalFourierCoeff φ x j * φ j y := rfl
+
 /-- Over the empty model index set, `projectionEstimator` evaluates to $0$. -/
 @[simp] theorem projectionEstimator_empty [Fintype κ] (φ : ι → α → ℝ) (x : κ → α) (y : α) :
     projectionEstimator φ ∅ x y = 0 := by simp only [projectionEstimator, Finset.sum_empty]
@@ -665,11 +667,13 @@ theorem modulatedProjectionEstimator_def [Fintype κ]
     (φ : ι → α → ℝ) (S : Finset ι) (γ : ι → ℝ) (x : κ → α) :
     modulatedProjectionEstimator φ S γ x =
       fun y ↦ ∑ j ∈ S, γ j * empiricalFourierCoeff φ x j * φ j y := rfl
+
 /-- Pointwise evaluation of `modulatedProjectionEstimator`. -/
 @[simp, grind =] theorem modulatedProjectionEstimator_apply [Fintype κ]
     (φ : ι → α → ℝ) (S : Finset ι) (γ : ι → ℝ) (x : κ → α) (y : α) :
     modulatedProjectionEstimator φ S γ x y =
       ∑ j ∈ S, γ j * empiricalFourierCoeff φ x j * φ j y := rfl
+
 /-- Over the empty model index set, `modulatedProjectionEstimator` evaluates to $0$. -/
 @[simp] theorem modulatedProjectionEstimator_empty [Fintype κ]
     (φ : ι → α → ℝ) (γ : ι → ℝ) (x : κ → α) (y : α) :

@@ -169,8 +169,10 @@ injective vertex map `toVert : W ↪ V` together with an injective edge map
 /-- The set of **core vertices** `Set.range b.toVert` of a Berge copy `b : BergeCopy F H`. -/
 def BergeCopy.coreVerts {F : SimpleGraph W} {H : UniformHypergraph k V} (b : BergeCopy F H) :
     Set V := Set.range b.toVert
+
 lemma BergeCopy.coreVerts_def {F : SimpleGraph W} {H : UniformHypergraph k V} (b : BergeCopy F H) :
     b.coreVerts = Set.range b.toVert := by rfl
+
 @[simp, grind =] lemma BergeCopy.mem_coreVerts_iff {F : SimpleGraph W} {H : UniformHypergraph k V}
     {b : BergeCopy F H} {v : V} : v ∈ b.coreVerts ↔ ∃ w : W, b.toVert w = v := by rfl
 
@@ -214,17 +216,21 @@ def BergeCopy.compCopy {F₁ : SimpleGraph W₁} {F₂ : SimpleGraph W₂} {H : 
 
 /-- `H` **contains a Berge copy** of a simple graph `F` if `BergeCopy F H` is nonempty. -/
 def ContainsBerge (H : UniformHypergraph k V) (F : SimpleGraph W) : Prop := Nonempty (BergeCopy F H)
+
 lemma containsBerge_def (H : UniformHypergraph k V) (F : SimpleGraph W) :
     H.ContainsBerge F = Nonempty (BergeCopy F H) := by rfl
+
 @[grind =] lemma containsBerge_iff {H : UniformHypergraph k V} {F : SimpleGraph W} :
     H.ContainsBerge F ↔ Nonempty (BergeCopy F H) := by rfl
 
 lemma ContainsBerge.mono_edges {H H' : UniformHypergraph k V} {F : SimpleGraph W}
     (h : H.ContainsBerge F) (hsub : H.edges ⊆ H'.edges) : H'.ContainsBerge F :=
   let ⟨b⟩ := h; ⟨b.mapEdgesSubset hsub⟩
+
 lemma ContainsBerge.mapEmb {H : UniformHypergraph k V} {F : SimpleGraph W}
     (h : H.ContainsBerge F) (f : V ↪ V') : (H.mapEmb f).ContainsBerge F :=
   let ⟨b⟩ := h; ⟨b.mapEmb f⟩
+
 lemma ContainsBerge.of_copy {H : UniformHypergraph k V} {F₁ : SimpleGraph W₁}
     {F₂ : SimpleGraph W₂} (h : H.ContainsBerge F₂) (c : SimpleGraph.Copy F₁ F₂) :
     H.ContainsBerge F₁ := let ⟨b⟩ := h; ⟨b.compCopy c⟩
@@ -242,10 +248,13 @@ theorem Iso.containsBerge_iff {H₁ : UniformHypergraph k V} {H₂ : UniformHype
 
 /-- `H` is **Berge-`F`-free** if `H` contains no Berge copy of `F`. -/
 def IsBergeFree (H : UniformHypergraph k V) (F : SimpleGraph W) : Prop := ¬ H.ContainsBerge F
+
 lemma isBergeFree_def (H : UniformHypergraph k V) (F : SimpleGraph W) :
     H.IsBergeFree F = ¬ H.ContainsBerge F := by rfl
+
 @[simp, grind =] lemma isBergeFree_iff {H : UniformHypergraph k V} {F : SimpleGraph W} :
     H.IsBergeFree F ↔ ¬ H.ContainsBerge F := by rfl
+
 lemma IsBergeFree.anti_edges {H H' : UniformHypergraph k V} {F : SimpleGraph W}
     (h : H'.IsBergeFree F) (hsub : H.edges ⊆ H'.edges) : H.IsBergeFree F :=
   fun hH ↦ h (hH.mono_edges hsub)
@@ -265,10 +274,13 @@ theorem isBergeFree_empty_of_ne_bot {F : SimpleGraph W} (hF : F ≠ ⊥) :
 /-- `H` is an **exact Berge copy** of `F` if some `b : BergeCopy F H` has bijective `b.toEdge`. -/
 def IsExactBerge (H : UniformHypergraph k V) (F : SimpleGraph W) : Prop :=
   ∃ b : BergeCopy F H, Function.Bijective b.toEdge
+
 lemma isExactBerge_def (H : UniformHypergraph k V) (F : SimpleGraph W) :
     H.IsExactBerge F = ∃ b : BergeCopy F H, Function.Bijective b.toEdge := by rfl
+
 @[grind =] lemma isExactBerge_iff {H : UniformHypergraph k V} {F : SimpleGraph W} :
     H.IsExactBerge F ↔ ∃ b : BergeCopy F H, Function.Bijective b.toEdge := by rfl
+
 lemma IsExactBerge.containsBerge {H : UniformHypergraph k V} {F : SimpleGraph W}
     (h : H.IsExactBerge F) : H.ContainsBerge F := let ⟨b, _⟩ := h; ⟨b⟩
 
@@ -374,9 +386,11 @@ hyperedge creates a Berge copy of `F`. -/
 def IsBergeSaturated [DecidableEq V] (H : UniformHypergraph k V) (F : SimpleGraph W) : Prop :=
   H.IsBergeFree F ∧
     ∀ (e : Finset V) (he : #e = k), e ∉ H.edges → (H.insertEdge e he).ContainsBerge F
+
 lemma isBergeSaturated_def [DecidableEq V] (H : UniformHypergraph k V) (F : SimpleGraph W) :
     H.IsBergeSaturated F = (H.IsBergeFree F ∧
       ∀ (e : Finset V) (he : #e = k), e ∉ H.edges → (H.insertEdge e he).ContainsBerge F) := by rfl
+
 @[grind =] lemma isBergeSaturated_iff [DecidableEq V] {H : UniformHypergraph k V}
     {F : SimpleGraph W} : H.IsBergeSaturated F ↔ H.IsBergeFree F ∧
       ∀ (e : Finset V) (he : #e = k), e ∉ H.edges → (H.insertEdge e he).ContainsBerge F := by rfl
@@ -416,6 +430,7 @@ theorem exists_isBergeSaturated_of_ne_bot {F : SimpleGraph W} (hF : F ≠ ⊥) (
 number of hyperedges in a Berge-`F`-saturated `k`-uniform hypergraph on `Fin n`. -/
 noncomputable def bergeSaturationNumber (k n : ℕ) (F : SimpleGraph W) : ℕ :=
   sInf {m : ℕ | ∃ H : UniformHypergraph k (Fin n), H.IsBergeSaturated F ∧ #H.edges = m}
+
 lemma bergeSaturationNumber_def (k n : ℕ) (F : SimpleGraph W) : bergeSaturationNumber k n F =
     sInf {m : ℕ | ∃ H : UniformHypergraph k (Fin n), H.IsBergeSaturated F ∧ #H.edges = m} := by rfl
 
@@ -423,12 +438,14 @@ lemma bergeSaturationNumber_def (k n : ℕ) (F : SimpleGraph W) : bergeSaturatio
 of hyperedges in a Berge-`F`-free `k`-uniform hypergraph on `Fin n`. -/
 noncomputable def bergeExtremalNumber (k n : ℕ) (F : SimpleGraph W) : ℕ :=
   sSup {m : ℕ | ∃ H : UniformHypergraph k (Fin n), H.IsBergeFree F ∧ #H.edges = m}
+
 lemma bergeExtremalNumber_def (k n : ℕ) (F : SimpleGraph W) : bergeExtremalNumber k n F =
     sSup {m : ℕ | ∃ H : UniformHypergraph k (Fin n), H.IsBergeFree F ∧ #H.edges = m} := by rfl
 
 lemma bergeSaturationNumber_le_of_isBergeSaturated {n : ℕ} {H : UniformHypergraph k (Fin n)}
     {F : SimpleGraph W} (hsat : H.IsBergeSaturated F) : bergeSaturationNumber k n F ≤ #H.edges :=
   Nat.sInf_le ⟨H, hsat, rfl⟩
+
 lemma card_edges_le_bergeExtremalNumber {n : ℕ} {H : UniformHypergraph k (Fin n)}
     {F : SimpleGraph W} (hfree : H.IsBergeFree F) : #H.edges ≤ bergeExtremalNumber k n F :=
   le_csSup ⟨n.choose k, by rintro _ ⟨G, _, rfl⟩; simpa using G.card_edges_le⟩ ⟨H, hfree, rfl⟩
@@ -613,10 +630,13 @@ def BergeHypergraphCopy.mapIsoHost {F : Hypergraph W} {H : UniformHypergraph k V
 /-- `H` **contains a Berge hypergraph copy** of `F` if `BergeHypergraphCopy F H` is nonempty. -/
 def ContainsBergeHypergraph (H : UniformHypergraph k V) (F : Hypergraph W) : Prop :=
   Nonempty (BergeHypergraphCopy F H)
+
 lemma containsBergeHypergraph_def (H : UniformHypergraph k V) (F : Hypergraph W) :
     H.ContainsBergeHypergraph F = Nonempty (BergeHypergraphCopy F H) := by rfl
+
 @[grind =] lemma containsBergeHypergraph_iff {H : UniformHypergraph k V} {F : Hypergraph W} :
     H.ContainsBergeHypergraph F ↔ Nonempty (BergeHypergraphCopy F H) := by rfl
+
 lemma ContainsBergeHypergraph.mono_edges {H H' : UniformHypergraph k V} {F : Hypergraph W}
     (h : H.ContainsBergeHypergraph F) (hsub : H.edges ⊆ H'.edges) :
     H'.ContainsBergeHypergraph F := let ⟨b⟩ := h; ⟨b.mapEdgesSubset hsub⟩
@@ -630,10 +650,13 @@ theorem Iso.containsBergeHypergraph_iff {H₁ : UniformHypergraph k V} {H₂ : U
 /-- `H` is **Berge-`F`-free** for a hypergraph pattern `F` if `H` contains no Berge copy of `F`. -/
 def IsBergeHypergraphFree (H : UniformHypergraph k V) (F : Hypergraph W) : Prop :=
   ¬ H.ContainsBergeHypergraph F
+
 lemma isBergeHypergraphFree_def (H : UniformHypergraph k V) (F : Hypergraph W) :
     H.IsBergeHypergraphFree F = ¬ H.ContainsBergeHypergraph F := by rfl
+
 @[simp, grind =] lemma isBergeHypergraphFree_iff {H : UniformHypergraph k V} {F : Hypergraph W} :
     H.IsBergeHypergraphFree F ↔ ¬ H.ContainsBergeHypergraph F := by rfl
+
 lemma IsBergeHypergraphFree.anti_edges {H H' : UniformHypergraph k V} {F : Hypergraph W}
     (h : H'.IsBergeHypergraphFree F) (hsub : H.edges ⊆ H'.edges) : H.IsBergeHypergraphFree F :=
   fun hH ↦ h (hH.mono_edges hsub)
@@ -655,12 +678,15 @@ theorem isBergeHypergraphFree_empty_of_edgeSet_nonempty {F : Hypergraph W}
 bijective `b.toEdge`. -/
 def IsExactBergeHypergraph (H : UniformHypergraph k V) (F : Hypergraph W) : Prop :=
   ∃ b : BergeHypergraphCopy F H, Function.Bijective b.toEdge
+
 lemma isExactBergeHypergraph_def (H : UniformHypergraph k V) (F : Hypergraph W) :
     H.IsExactBergeHypergraph F = ∃ b : BergeHypergraphCopy F H, Function.Bijective b.toEdge := by
   rfl
+
 @[grind =] lemma isExactBergeHypergraph_iff {H : UniformHypergraph k V} {F : Hypergraph W} :
     H.IsExactBergeHypergraph F ↔ ∃ b : BergeHypergraphCopy F H, Function.Bijective b.toEdge := by
   rfl
+
 lemma IsExactBergeHypergraph.containsBergeHypergraph {H : UniformHypergraph k V}
     {F : Hypergraph W} (h : H.IsExactBergeHypergraph F) : H.ContainsBergeHypergraph F :=
   let ⟨b, _⟩ := h; ⟨b⟩
@@ -705,10 +731,12 @@ def IsBergeHypergraphSaturated [DecidableEq V] (H : UniformHypergraph k V)
     (F : Hypergraph W) : Prop :=
   H.IsBergeHypergraphFree F ∧ ∀ (e : Finset V) (he : #e = k), e ∉ H.edges →
     (H.insertEdge e he).ContainsBergeHypergraph F
+
 lemma isBergeHypergraphSaturated_def [DecidableEq V] (H : UniformHypergraph k V)
     (F : Hypergraph W) : H.IsBergeHypergraphSaturated F = (H.IsBergeHypergraphFree F ∧
       ∀ (e : Finset V) (he : #e = k), e ∉ H.edges →
         (H.insertEdge e he).ContainsBergeHypergraph F) := by rfl
+
 @[grind =] lemma isBergeHypergraphSaturated_iff [DecidableEq V] {H : UniformHypergraph k V}
     {F : Hypergraph W} : H.IsBergeHypergraphSaturated F ↔ H.IsBergeHypergraphFree F ∧
       ∀ (e : Finset V) (he : #e = k), e ∉ H.edges →
@@ -744,6 +772,7 @@ theorem exists_isBergeHypergraphSaturated_of_edgeSet_nonempty {F : Hypergraph W}
 general hypergraph pattern `F : Hypergraph W`. -/
 noncomputable def bergeHypergraphSaturationNumber (k n : ℕ) (F : Hypergraph W) : ℕ :=
   sInf {m : ℕ | ∃ H : UniformHypergraph k (Fin n), H.IsBergeHypergraphSaturated F ∧ #H.edges = m}
+
 lemma bergeHypergraphSaturationNumber_def (k n : ℕ) (F : Hypergraph W) :
     bergeHypergraphSaturationNumber k n F = sInf {m : ℕ | ∃ H : UniformHypergraph k (Fin n),
       H.IsBergeHypergraphSaturated F ∧ #H.edges = m} := by rfl
@@ -752,6 +781,7 @@ lemma bergeHypergraphSaturationNumber_def (k n : ℕ) (F : Hypergraph W) :
 general hypergraph pattern `F : Hypergraph W`. -/
 noncomputable def bergeHypergraphExtremalNumber (k n : ℕ) (F : Hypergraph W) : ℕ :=
   sSup {m : ℕ | ∃ H : UniformHypergraph k (Fin n), H.IsBergeHypergraphFree F ∧ #H.edges = m}
+
 lemma bergeHypergraphExtremalNumber_def (k n : ℕ) (F : Hypergraph W) :
     bergeHypergraphExtremalNumber k n F = sSup {m : ℕ | ∃ H : UniformHypergraph k (Fin n),
       H.IsBergeHypergraphFree F ∧ #H.edges = m} := by rfl
@@ -760,6 +790,7 @@ lemma bergeHypergraphSaturationNumber_le_of_isBergeHypergraphSaturated {n : ℕ}
     {H : UniformHypergraph k (Fin n)} {F : Hypergraph W}
     (hsat : H.IsBergeHypergraphSaturated F) : bergeHypergraphSaturationNumber k n F ≤ #H.edges :=
   Nat.sInf_le ⟨H, hsat, rfl⟩
+
 lemma card_edges_le_bergeHypergraphExtremalNumber {n : ℕ} {H : UniformHypergraph k (Fin n)}
     {F : Hypergraph W} (hfree : H.IsBergeHypergraphFree F) :
     #H.edges ≤ bergeHypergraphExtremalNumber k n F :=
@@ -943,6 +974,7 @@ def HigherUniformBergeSaturationConjecture : Prop :=
   ∀ (r k : ℕ), 3 ≤ r → r < k → ∀ (m : ℕ) (F : UniformHypergraph r (Fin m)),
     (fun n ↦ (bergeHypergraphSaturationNumber k n F.toHypergraph : ℝ)) =O[Filter.atTop]
       (fun n : ℕ ↦ (n : ℝ) ^ (r - 1))
+
 lemma higherUniformBergeSaturationConjecture_def : HigherUniformBergeSaturationConjecture =
     ∀ (r k : ℕ), 3 ≤ r → r < k → ∀ (m : ℕ) (F : UniformHypergraph r (Fin m)),
       (fun n ↦ (bergeHypergraphSaturationNumber k n F.toHypergraph : ℝ)) =O[Filter.atTop]
@@ -993,6 +1025,7 @@ section Witnesses
 /-- The `3`-uniform hypergraph on `Fin 3` having the single hyperedge `{0, 1, 2}`. -/
 def singleEdgeThreeFin3 : UniformHypergraph 3 (Fin 3) :=
   ⟨{{0, 1, 2}}, fun e he ↦ by rw [mem_singleton.mp he]; decide⟩
+
 @[simp] lemma edges_singleEdgeThreeFin3 : singleEdgeThreeFin3.edges = {{0, 1, 2}} := by rfl
 
 private lemma singleEdgeThreeFin3_isExactBerge_top_fin2 :

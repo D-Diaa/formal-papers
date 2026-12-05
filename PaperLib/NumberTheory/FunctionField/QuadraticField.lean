@@ -169,10 +169,12 @@ theorem quadConj_apply_add_mul {D : Fq[X]} (hD : Squarefree D) (hdeg : 0 < D.nat
     {y : K} (hgen : (RatFunc Fq)⟮y⟯ = ⊤)
     (hy : y ^ 2 = algebraMap (RatFunc Fq) K (algebraMap Fq[X] (RatFunc Fq) D)) :
     quadConj hD hdeg hgen hy y = -y := by simpa using quadConj_apply_add_mul hD hdeg hgen hy 0 1
+
 @[simp] theorem quadConj_symm {D : Fq[X]} (hD : Squarefree D) (hdeg : 0 < D.natDegree)
     {y : K} (hgen : (RatFunc Fq)⟮y⟯ = ⊤)
     (hy : y ^ 2 = algebraMap (RatFunc Fq) K (algebraMap Fq[X] (RatFunc Fq) D)) :
     (quadConj hD hdeg hgen hy).symm = quadConj hD hdeg hgen hy := AlgEquiv.ext fun _ ↦ rfl
+
 @[simp] theorem quadConj_quadConj {D : Fq[X]} (hD : Squarefree D) (hdeg : 0 < D.natDegree)
     {y : K} (hgen : (RatFunc Fq)⟮y⟯ = ⊤)
     (hy : y ^ 2 = algebraMap (RatFunc Fq) K (algebraMap Fq[X] (RatFunc Fq) D)) (z : K) :
@@ -946,12 +948,15 @@ theorem fracIdealNorm_eq_div_of_mul_eq {I : FractionalIdeal R⁰ K} {J L : Ideal
 @[simp] theorem fracIdealNorm_coeIdeal (L : Ideal R) :
     fracIdealNorm (L : FractionalIdeal R⁰ K) = (Ideal.absNorm L : ℚ) := by
   rw [fracIdealNorm_eq_div_of_mul_eq (J := ⊤) (L := L) top_ne_bot (by simp)]; simp
+
 @[simp] theorem fracIdealNorm_spanSingleton_algebraMap (r : R) :
     fracIdealNorm (FractionalIdeal.spanSingleton R⁰ (algebraMap R K r)) =
       (Ideal.absNorm (Ideal.span {r}) : ℚ) := by
   rw [← FractionalIdeal.coeIdeal_span_singleton, fracIdealNorm_coeIdeal]
+
 theorem fracIdealNorm_nonneg (I : FractionalIdeal R⁰ K) : 0 ≤ fracIdealNorm I :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 theorem fracIdealNorm_eq_zero_iff (I : FractionalIdeal R⁰ K) : fracIdealNorm I = 0 ↔ I = 0 := by
   rw [fracIdealNorm_def, div_eq_zero_iff, or_iff_left (absNorm_span_den_ne_zero _),
     Nat.cast_eq_zero, Ideal.absNorm_eq_zero_iff]
@@ -962,6 +967,7 @@ theorem fracIdealNorm_eq_zero_iff (I : FractionalIdeal R⁰ K) : fracIdealNorm I
     rw [← FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.coeIdeal_eq_zero,
       Ideal.span_singleton_eq_bot] at hs0
     exact nonZeroDivisors.ne_zero I.den.2 hs0
+
 theorem fracIdealNorm_pos_of_ne_zero {I : FractionalIdeal R⁰ K} (hI : I ≠ 0) :
     0 < fracIdealNorm I :=
   lt_of_le_of_ne (fracIdealNorm_nonneg I) (Ne.symm (mt (fracIdealNorm_eq_zero_iff I).mp hI))

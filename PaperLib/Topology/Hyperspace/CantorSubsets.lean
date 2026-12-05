@@ -1191,25 +1191,36 @@ instance instPartialOrder : PartialOrder (CantorSubsets X) := .ofSetLike (Cantor
 
 @[simp, grind =] lemma coe_toNonemptyCompacts (C : CantorSubsets X) :
     (C.toNonemptyCompacts : Set X) = (C : Set X) := rfl
+
 @[simp, grind =] lemma coe_mk (K : NonemptyCompacts X) (h : Descriptive.IsCantorSet (K : Set X)) :
     ((⟨K, h⟩ : CantorSubsets X) : Set X) = (K : Set X) := rfl
+
 @[simp, grind =] lemma mem_toNonemptyCompacts {C : CantorSubsets X} {x : X} :
     x ∈ C.toNonemptyCompacts ↔ x ∈ C := Iff.rfl
+
 @[simp, grind =] lemma mem_mk {K : NonemptyCompacts X} {h : Descriptive.IsCantorSet (K : Set X)}
     {x : X} : x ∈ (⟨K, h⟩ : CantorSubsets X) ↔ x ∈ K := Iff.rfl
 
 lemma toNonemptyCompacts_injective : Function.Injective (toNonemptyCompacts (X := X)) :=
   fun _ _ ↦ CantorSubsets.ext
+
 lemma coe_injective : Function.Injective ((↑) : CantorSubsets X → Set X) := SetLike.coe_injective
+
 @[simp, grind =] lemma toNonemptyCompacts_inj {C₁ C₂ : CantorSubsets X} :
     C₁.toNonemptyCompacts = C₂.toNonemptyCompacts ↔ C₁ = C₂ := toNonemptyCompacts_injective.eq_iff
+
 lemma coe_inj {C₁ C₂ : CantorSubsets X} : (C₁ : Set X) = C₂ ↔ C₁ = C₂ := SetLike.coe_set_eq
 
 lemma isCantorSet (C : CantorSubsets X) : Descriptive.IsCantorSet (C : Set X) := C.isCantorSet'
+
 lemma isCompact (C : CantorSubsets X) : IsCompact (C : Set X) := C.toNonemptyCompacts.isCompact
+
 lemma nonempty (C : CantorSubsets X) : (C : Set X).Nonempty := C.toNonemptyCompacts.nonempty
+
 lemma perfect (C : CantorSubsets X) : Perfect (C : Set X) := C.isCantorSet.perfect
+
 lemma preperfect (C : CantorSubsets X) : Preperfect (C : Set X) := C.isCantorSet.preperfect
+
 lemma isTotallyDisconnected (C : CantorSubsets X) : IsTotallyDisconnected (C : Set X) :=
   C.isCantorSet.isTotallyDisconnected
 
@@ -1224,13 +1235,16 @@ instance instTopologicalSpace : TopologicalSpace (CantorSubsets X) :=
 /-- `toNonemptyCompacts : CantorSubsets X → NonemptyCompacts X` is a topological inducing map. -/
 @[fun_prop] lemma isInducing_toNonemptyCompacts :
     Topology.IsInducing (toNonemptyCompacts (X := X)) := ⟨rfl⟩
+
 /-- `toNonemptyCompacts : CantorSubsets X → NonemptyCompacts X` is a topological embedding. -/
 @[fun_prop] lemma isEmbedding_toNonemptyCompacts :
     Topology.IsEmbedding (toNonemptyCompacts (X := X)) :=
   ⟨isInducing_toNonemptyCompacts, toNonemptyCompacts_injective⟩
+
 /-- `toNonemptyCompacts : CantorSubsets X → NonemptyCompacts X` is continuous. -/
 @[fun_prop] lemma continuous_toNonemptyCompacts : Continuous (toNonemptyCompacts (X := X)) :=
   isInducing_toNonemptyCompacts.continuous
+
 /-- The range of `toNonemptyCompacts` is the Cantor-set locus in `NonemptyCompacts X`. -/
 @[simp, grind =] lemma range_toNonemptyCompacts :
     Set.range (toNonemptyCompacts (X := X)) =
@@ -1249,6 +1263,7 @@ def homeomorphSubtype :
 
 @[simp, grind =] lemma homeomorphSubtype_apply (C : CantorSubsets X) :
     homeomorphSubtype C = ⟨C.toNonemptyCompacts, C.isCantorSet⟩ := rfl
+
 @[simp, grind =] lemma homeomorphSubtype_symm_apply
     (K : {K : NonemptyCompacts X // Descriptive.IsCantorSet (K : Set X)}) :
     homeomorphSubtype.symm K = ⟨K.1, K.2⟩ := rfl
@@ -1269,6 +1284,7 @@ noncomputable instance instMetricSpace {X : Type*} [MetricSpace X] :
 /-- The distance on `CantorSubsets X` is the Hausdorff distance between underlying sets. -/
 lemma dist_eq {X : Type*} [MetricSpace X] {C₁ C₂ : CantorSubsets X} :
     dist C₁ C₂ = Metric.hausdorffDist (C₁ : Set X) (C₂ : Set X) := rfl
+
 /-- `toNonemptyCompacts` is an isometry for the Hausdorff metric. -/
 lemma isometry_toNonemptyCompacts {X : Type*} [MetricSpace X] :
     Isometry (toNonemptyCompacts (X := X)) := fun _ _ ↦ rfl

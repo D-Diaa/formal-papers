@@ -72,15 +72,18 @@ private lemma sigmaLex_mk_le_mk_iff {α : Type*} {β : α → Type*} [Preorder �
   rw [Sigma.Lex.le_def]
   exact ⟨fun h ↦ h.elim (fun hlt ↦ (lt_irrefl a hlt).elim) fun ⟨_, hle⟩ ↦ hle,
     fun h ↦ Or.inr ⟨rfl, h⟩⟩
+
 private lemma sigmaLex_mk_le_mk_iff_of_ne {α : Type*} {β : α → Type*} [LT α] [∀ a, LE (β a)]
     {a₁ a₂ : α} (ha : a₁ ≠ a₂) {b₁ : β a₁} {b₂ : β a₂} :
     (toLex ⟨a₁, b₁⟩ : Σₗ a', β a') ≤ toLex ⟨a₂, b₂⟩ ↔ a₁ < a₂ := by
   rw [Sigma.Lex.le_def]; exact ⟨fun h ↦ h.resolve_right fun ⟨heq, _⟩ ↦ ha heq, Or.inl⟩
+
 private lemma sigmaLex_mk_lt_mk_iff {α : Type*} {β : α → Type*} [Preorder α] [∀ a, LT (β a)]
     {a : α} {b₁ b₂ : β a} : (toLex ⟨a, b₁⟩ : Σₗ a', β a') < toLex ⟨a, b₂⟩ ↔ b₁ < b₂ := by
   rw [Sigma.Lex.lt_def]
   exact ⟨fun h ↦ h.elim (fun hlt ↦ (lt_irrefl a hlt).elim) fun ⟨_, hlt⟩ ↦ hlt,
     fun h ↦ Or.inr ⟨rfl, h⟩⟩
+
 private lemma sigmaLex_mk_lt_mk_iff_of_ne {α : Type*} {β : α → Type*} [LT α] [∀ a, LT (β a)]
     {a₁ a₂ : α} (ha : a₁ ≠ a₂) {b₁ : β a₁} {b₂ : β a₂} :
     (toLex ⟨a₁, b₁⟩ : Σₗ a', β a') < toLex ⟨a₂, b₂⟩ ↔ a₁ < a₂ := by
@@ -185,9 +188,11 @@ private noncomputable def convexSplitOrderIso {α : Type u} [LinearOrder α] {A 
       · exact Subtype.coe_lt_coe.mpr (Sum.Lex.inr_lt_inr_iff.mp hs))
     (fun x ↦ (hcov x).elim (fun ha ↦ ⟨toLex (Sum.inl ⟨x, ha⟩), rfl⟩)
       (fun hb ↦ ⟨toLex (Sum.inr ⟨x, hb⟩), rfl⟩))
+
 @[simp] private lemma convexSplitOrderIso_inl {α : Type u} [LinearOrder α] {A B : Set α}
     (hcov : ∀ x : α, x ∈ A ∨ x ∈ B) (hlt : ∀ a ∈ A, ∀ b ∈ B, a < b) (a : ↥A) :
     convexSplitOrderIso hcov hlt (toLex (Sum.inl a)) = a.1 := rfl
+
 @[simp] private lemma convexSplitOrderIso_inr {α : Type u} [LinearOrder α] {A B : Set α}
     (hcov : ∀ x : α, x ∈ A ∨ x ∈ B) (hlt : ∀ a ∈ A, ∀ b ∈ B, a < b) (b : ↥B) :
     convexSplitOrderIso hcov hlt (toLex (Sum.inr b)) = b.1 := rfl
@@ -195,8 +200,10 @@ private noncomputable def convexSplitOrderIso {α : Type u} [LinearOrder α] {A 
 private def partialSum (m : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | n + 1 => partialSum m n + m n
+
 private lemma partialSum_mono (m : ℕ → ℕ) : Monotone (partialSum m) :=
   monotone_nat_of_le_succ fun n ↦ Nat.le_add_right (partialSum m n) (m n)
+
 private lemma le_partialSum_of_pos {m : ℕ → ℕ} (hm : ∀ n, 1 ≤ m n) (n : ℕ) :
     n ≤ partialSum m n := by
   induction n with | zero => exact Nat.zero_le _ | succ n ih => exact Nat.add_le_add ih (hm n)
@@ -282,21 +289,26 @@ private lemma card_add (o₁ o₂ : OrderType.{u}) : (o₁ + o₂).card = o₁.c
   induction o₁, o₂ using inductionOn₂ with | H α β =>
   rw [← type_lex_sum, card_type, card_type, card_type, Cardinal.mk_congr ofLex, Cardinal.mk_sum,
     Cardinal.lift_id, Cardinal.lift_id]
+
 private lemma card_natCast (k : ℕ) : (k : OrderType.{u}).card = k := by
   induction k with
   | zero => simp
   | succ k ih => rw [Nat.cast_succ, card_add, ih, card_one, Nat.cast_add, Nat.cast_one]
+
 private lemma lift_type_fin (k : ℕ) : lift.{u} (type (Fin k)) = (k : OrderType.{u}) := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [(finSuccOrderIsoFinSumLexPUnit k).type_congr, type_lex_sum, lift_add, ih, type_of_unique,
       lift_one, Nat.cast_succ]
+
 private lemma type_fin (k : ℕ) : type (Fin k) = (k : OrderType.{0}) := by
   simpa using lift_type_fin.{0} k
+
 private lemma sum_ulift_uzero {ι : Type 0} [LinearOrder ι] (f : ι → OrderType.{max u v}) :
     sum (fun x : ULift.{u} ι ↦ f x.down) = sum f := by
   rw [sum_def, sum_def]; exact ((sumULiftOrderIso f).trans ULift.orderIso).type_congr
+
 private lemma lift_sum_uzero {ι : Type 0} [LinearOrder ι] (f : ι → OrderType.{0}) :
     lift.{u} (sum f) = sum (fun i : ι ↦ lift.{u} (f i)) := by
   rw [sum_def, ← type_ulift, (uLiftSigmaLexFiberOrderIso fun i ↦ (f i).ToType).type_congr,
@@ -308,6 +320,7 @@ unchanged. -/
 theorem sum_comp_orderIso {ι₁ ι₂ : Type v} [LinearOrder ι₁] [LinearOrder ι₂]
     (e : ι₁ ≃o ι₂) (f : ι₂ → OrderType.{u}) :
     sum (fun i : ι₁ ↦ f (e i)) = sum f := sum_congr e fun _ ↦ rfl
+
 /-- Splitting an indexed lexicographic sum over a binary sum `ι₁ ⊕ₗ ι₂` gives the binary sum of the
 two component sums. -/
 theorem sum_sumLex {ι₁ ι₂ : Type v} [LinearOrder ι₁] [LinearOrder ι₂]
@@ -316,6 +329,7 @@ theorem sum_sumLex {ι₁ ι₂ : Type v} [LinearOrder ι₁] [LinearOrder ι₂
       sum (fun i₂ : ι₂ ↦ f (toLex (Sum.inr i₂))) := by
   rw [sum_def, sum_def, sum_def, ← type_lex_sum]
   exact (sumLexSigmaLexOrderIso fun s ↦ (f s).ToType).type_congr
+
 /-- Associativity of nested indexed lexicographic sums on `OrderType`: summing over `Σₗ i : ι, κ i`
 equals summing over `i : ι` the inner sums over `κ i`. -/
 theorem sum_sigmaLex {ι : Type v} [LinearOrder ι] {κ : ι → Type w} [∀ i, LinearOrder (κ i)]
@@ -326,14 +340,17 @@ theorem sum_sigmaLex {ι : Type v} [LinearOrder ι] {κ : ι → Type w} [∀ i,
       fun i : ι ↦ type (Σₗ k : κ i, (f (toLex ⟨i, k⟩)).ToType) := rfl
   rw [sum_def, hinner, sum_type]
   exact (OrderIso.sigmaLexAssoc (γ := fun i k ↦ (f (toLex ⟨i, k⟩)).ToType)).type_congr
+
 /-- Peeling off the last index `Fin.last k` of a `Fin (k + 1)`-indexed sum of order types. -/
 theorem sum_fin_succ {k : ℕ} (f : Fin (k + 1) → OrderType.{u}) :
     sum f = sum (fun i : Fin k ↦ f i.castSucc) + f (Fin.last k) := by
   rw [← sum_comp_orderIso (finSuccOrderIsoFinSumLexPUnit k).symm, sum_sumLex,
     sum_unique (ι := PUnit.{1}), lift_uzero]; rfl
+
 /-- A `Fin 3`-indexed sum of order types equals `f 0 + f 1 + f 2`. -/
 theorem sum_fin_three (f : Fin 3 → OrderType.{u}) : sum f = f 0 + f 1 + f 2 := by
   rw [sum_fin_succ, sum_fin_two]; rfl
+
 /-- Restricting an indexed sum `PaperLib.sum f` to its nonzero support `{i : ι // f i ≠ 0}` leaves
 the sum unchanged. -/
 theorem sum_subtype_ne_zero {ι : Type v} [LinearOrder ι] (f : ι → OrderType.{u}) :
@@ -368,6 +385,7 @@ theorem sum_fin_natCast {k : ℕ} (m : Fin k → ℕ) :
   induction k with
   | zero => simp
   | succ k ih => rw [sum_fin_succ, ih, Fin.sum_univ_castSucc, Nat.cast_add]
+
 /-- An `ℕ`-indexed sum of positive finite order types `m n ≥ 1` has order type `ω`. -/
 theorem sum_nat_pos_natCast {m : ℕ → ℕ} (hm : ∀ n, 1 ≤ m n) :
     sum (fun n : ℕ ↦ (m n : OrderType.{u})) = omega0 := by
@@ -376,6 +394,7 @@ theorem sum_nat_pos_natCast {m : ℕ → ℕ} (hm : ∀ n, 1 ≤ m n) :
       funext fun n ↦ (type_fin (m n)).symm
     rw [hfun, sum_type, (partialSumOrderIso hm).type_congr, type_nat]
   simpa only [lift_sum_uzero, lift_natCast, lift_omega0] using congrArg (lift.{u}) h0
+
 /-- An `ℕᵒᵈ`-indexed sum of positive finite order types `m n ≥ 1` has order type `ω*`. -/
 theorem sum_nat_dual_pos_natCast {m : ℕᵒᵈ → ℕ} (hm : ∀ n, 1 ≤ m n) :
     sum (fun n : ℕᵒᵈ ↦ (m n : OrderType.{u})) = omegaStar := by
@@ -385,6 +404,7 @@ theorem sum_nat_dual_pos_natCast {m : ℕᵒᵈ → ℕ} (hm : ∀ n, 1 ≤ m n)
       sum (fun n : ℕ ↦ (m (OrderDual.toDual n) : OrderType.{u})) :=
     sum_congr (OrderIso.dualDual ℕ).symm fun _ ↦ dual_natCast _
   rw [hcongr]; exact sum_nat_pos_natCast fun n ↦ hm (OrderDual.toDual n)
+
 /-- A `ℤ`-indexed sum of positive finite order types `m z ≥ 1` has order type `ζ`. -/
 theorem sum_int_pos_natCast {m : ℤ → ℕ} (hm : ∀ z, 1 ≤ m z) :
     sum (fun z : ℤ ↦ (m z : OrderType.{u})) = zeta := by
@@ -403,6 +423,7 @@ theorem eq_natCast_or_card_eq_aleph0_of_card_le_aleph0 {o : OrderType.{u}}
       rw [((Fintype.orderIsoFinOfCardEq α rfl).symm.trans ULift.orderIso.symm).type_congr,
         type_ulift, lift_type_fin]⟩
   · exact Or.inr heq
+
 /-- Every countably infinite order type at stage `1` of the very discrete hierarchy is `ω`, `ω*`,
 or `ζ`. -/
 theorem eq_basic_of_card_eq_aleph0_of_isVeryDiscreteAt_one {o : OrderType.{u}}
@@ -413,6 +434,7 @@ theorem eq_basic_of_card_eq_aleph0_of_isVeryDiscreteAt_one {o : OrderType.{u}}
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr h)
+
 /-- Every order type belonging to any stage `VD_α` of Hausdorff's hierarchy is very discrete (the
 hierarchy stabilizes before `ω₁`). -/
 theorem IsVeryDiscreteAt.isVeryDiscrete {α : Ordinal.{u}} {o : OrderType.{u}}
@@ -435,44 +457,56 @@ section InfiniteCoreBelow
 `σ.card = ℵ₀` and `σ ∈ VD_β` for some ordinal `β < α`. -/
 @[expose] def IsInfiniteCoreBelow (α : Ordinal.{u}) (σ : OrderType.{u}) : Prop :=
   σ.card = Cardinal.aleph0 ∧ ∃ β < α, IsVeryDiscreteAt β σ
+
 /-- Definitional expansion of `PaperLib.OrderType.IsInfiniteCoreBelow`. -/
 theorem isInfiniteCoreBelow_def (α : Ordinal.{u}) (σ : OrderType.{u}) :
     IsInfiniteCoreBelow α σ ↔ σ.card = Cardinal.aleph0 ∧ ∃ β < α, IsVeryDiscreteAt β σ := Iff.rfl
+
 /-- Biconditional characterization of `PaperLib.OrderType.IsInfiniteCoreBelow`. -/
 @[grind =] theorem isInfiniteCoreBelow_iff {α : Ordinal.{u}} {σ : OrderType.{u}} :
     IsInfiniteCoreBelow α σ ↔ σ.card = Cardinal.aleph0 ∧ ∃ β < α, IsVeryDiscreteAt β σ := Iff.rfl
+
 /-- Every infinite core below `α` has cardinality `ℵ₀`. -/
 theorem IsInfiniteCoreBelow.card_eq_aleph0 {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : σ.card = Cardinal.aleph0 := h.1
+
 /-- Every infinite core below `α` belongs to `VD_β` for some `β < α`. -/
 theorem IsInfiniteCoreBelow.exists_lt_isVeryDiscreteAt {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : ∃ β < α, IsVeryDiscreteAt β σ := h.2
+
 /-- Monotonicity of `PaperLib.OrderType.IsInfiniteCoreBelow` in the stage bound `α`. -/
 theorem IsInfiniteCoreBelow.mono {α₁ α₂ : Ordinal.{u}} (h₁₂ : α₁ ≤ α₂) {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α₁ σ) : IsInfiniteCoreBelow α₂ σ :=
   ⟨h.1, let ⟨β, hβ, hσ⟩ := h.2; ⟨β, hβ.trans_le h₁₂, hσ⟩⟩
+
 /-- Every infinite core below `α` is very discrete. -/
 theorem IsInfiniteCoreBelow.isVeryDiscrete {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : IsVeryDiscrete σ := let ⟨_, _, hσ⟩ := h.2; hσ.isVeryDiscrete
+
 /-- Every infinite core below `α` is scattered. -/
 theorem IsInfiniteCoreBelow.isScattered {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : IsScattered σ := h.isVeryDiscrete.isScattered
+
 /-- Every infinite core below `α` has Hausdorff rank strictly less than `α`. -/
 theorem IsInfiniteCoreBelow.vdRank_lt {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : vdRank σ < α :=
   let ⟨_, hβ, hσ⟩ := h.2; (vdRank_le_of_isVeryDiscreteAt hσ).trans_lt hβ
+
 /-- Every infinite core below `α` is nonzero. -/
 theorem IsInfiniteCoreBelow.ne_zero {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : σ ≠ 0 := by
   rintro rfl; have hc := h.1; rw [card_zero] at hc; exact Cardinal.aleph0_ne_zero hc.symm
+
 /-- Order reversal preserves `PaperLib.OrderType.IsInfiniteCoreBelow`. -/
 theorem IsInfiniteCoreBelow.dual {α : Ordinal.{u}} {σ : OrderType.{u}}
     (h : IsInfiniteCoreBelow α σ) : IsInfiniteCoreBelow α (dual σ) :=
   ⟨by rw [card_dual]; exact h.1, let ⟨β, hβ, hσ⟩ := h.2; ⟨β, hβ, hσ.dual⟩⟩
+
 /-- `dual σ` is an infinite core below `α` if and only if `σ` is an infinite core below `α`. -/
 @[simp, grind =] theorem isInfiniteCoreBelow_dual {α : Ordinal.{u}} {σ : OrderType.{u}} :
     IsInfiniteCoreBelow α (dual σ) ↔ IsInfiniteCoreBelow α σ :=
   ⟨fun h ↦ dual_dual σ ▸ h.dual, IsInfiniteCoreBelow.dual⟩
+
 /-- For a very discrete order type `σ`, `IsInfiniteCoreBelow α σ` holds iff `σ.card = ℵ₀` and
 `vdRank σ < α`. -/
 theorem isInfiniteCoreBelow_iff_of_isVeryDiscrete {α : Ordinal.{u}} {σ : OrderType.{u}}
@@ -484,15 +518,18 @@ theorem isInfiniteCoreBelow_iff_of_isVeryDiscrete {α : Ordinal.{u}} {σ : Order
 
 private lemma one_lt_two_ordinal : (1 : Ordinal.{u}) < 2 :=
   (one_add_one_eq_two : (1 : Ordinal.{u}) + 1 = 2) ▸ _root_.Order.lt_succ (1 : Ordinal.{u})
+
 /-- For `2 ≤ α`, `ω` is a countably infinite core strictly below stage `α`. -/
 theorem isInfiniteCoreBelow_omega0 {α : Ordinal.{u}} (h2 : 2 ≤ α) :
     IsInfiniteCoreBelow α (omega0 : OrderType.{u}) :=
   ⟨card_omega0, 1, one_lt_two_ordinal.trans_le h2, isVeryDiscreteAt_one_iff.mpr isBasicIndex_omega0⟩
+
 /-- For `2 ≤ α`, `ω*` is a countably infinite core strictly below stage `α`. -/
 theorem isInfiniteCoreBelow_omegaStar {α : Ordinal.{u}} (h2 : 2 ≤ α) :
     IsInfiniteCoreBelow α (omegaStar : OrderType.{u}) :=
   ⟨card_omegaStar, 1, one_lt_two_ordinal.trans_le h2,
     isVeryDiscreteAt_one_iff.mpr isBasicIndex_omegaStar⟩
+
 /-- For `2 ≤ α`, `ζ` is a countably infinite core strictly below stage `α`. -/
 theorem isInfiniteCoreBelow_zeta {α : Ordinal.{u}} (h2 : 2 ≤ α) :
     IsInfiniteCoreBelow α (zeta : OrderType.{u}) :=
@@ -585,6 +622,7 @@ private lemma sum_eq_sum_lt_add_max {ι : Type 0} [LinearOrder ι] {M : ι} (hM 
 
 private noncomputable def midPredecessorSet {J : Type 0} [LinearOrder J] (I₀ : Set J) (ℓ : ↥I₀) :
     Set J := {j : J | (∃ ℓ₁ ∈ I₀, ℓ₁ ≤ j) ∧ j < ℓ.1 ∧ ∀ ℓ' ∈ I₀, ℓ' < ℓ.1 → ℓ' < j}
+
 private lemma midPredecessorSet_finite {J : Type 0} [LinearOrder J] (hJ : IsBasicIndex (type J))
     (I₀ : Set J) (ℓ : ↥I₀) : (midPredecessorSet I₀ ℓ).Finite := by
   by_cases hne : (midPredecessorSet I₀ ℓ).Nonempty
@@ -592,6 +630,7 @@ private lemma midPredecessorSet_finite {J : Type 0} [LinearOrder J] (hJ : IsBasi
     exact (hJ.finite_Ioo ℓ₁ ℓ.1).subset fun j hj ↦
       ⟨hj.2.2 ℓ₁ hℓ₁ (lt_of_le_of_lt hℓ₁_le hj₀_lt), hj.2.1⟩
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]; exact Set.finite_empty
+
 private lemma midPredecessorSet_not_mem {J : Type 0} [LinearOrder J] (I₀ : Set J) (ℓ : ↥I₀)
     {j : J} (hj : j ∈ midPredecessorSet I₀ ℓ) : j ∉ I₀ :=
   fun hjI ↦ lt_irrefl j (hj.2.2 j hjI hj.2.1)
@@ -651,9 +690,11 @@ private noncomputable def midReassocOrderIso {J : Type 0} [LinearOrder J]
             (hS_fin.mem_toFinset.mpr ⟨hℓ', not_lt.mp hge, hlt.le.trans hℓ₀_mem.2.2⟩))
         exact ⟨toLex ⟨⟨ℓ₀, hℓ₀_mem.1⟩,
           toLex (Sum.inl ⟨j, ⟨⟨ℓ₁, hℓ₁, hℓ₁_le⟩, hj_lt_ℓ₀, hmin⟩⟩)⟩, rfl⟩)
+
 @[simp] private lemma midReassocOrderIso_inl_val {J : Type 0} [LinearOrder J]
     (hJ : IsBasicIndex (type J)) (I₀ : Set J) (ℓ : ↥I₀) (j : ↥(midPredecessorSet I₀ ℓ)) :
     (midReassocOrderIso hJ I₀ (toLex ⟨ℓ, toLex (Sum.inl j)⟩)).1 = j.1 := rfl
+
 @[simp] private lemma midReassocOrderIso_inr_val {J : Type 0} [LinearOrder J]
     (hJ : IsBasicIndex (type J)) (I₀ : Set J) (ℓ : ↥I₀) (u : PUnit.{1}) :
     (midReassocOrderIso hJ I₀ (toLex ⟨ℓ, toLex (Sum.inr u)⟩)).1 = ℓ.1 := rfl
@@ -1094,6 +1135,7 @@ section SharpnessWitnesses
 /-- No order type is an infinite core strictly below stage `0`. -/
 @[simp] theorem not_isInfiniteCoreBelow_zero (σ : OrderType.{u}) : ¬ IsInfiniteCoreBelow 0 σ :=
   fun ⟨_, _, hβ, _⟩ ↦ (not_lt_of_ge (bot_le : (0 : Ordinal.{u}) ≤ _) hβ).elim
+
 /-- **Sharpness of `2 ≤ α` at `α = 1`**: no order type is a countably infinite core strictly below
 stage `1`, because `⋃_{β < 1} VD_β = VD_0 = {0, 1}` contains only finite order types. -/
 @[simp] theorem not_isInfiniteCoreBelow_one (σ : OrderType.{u}) : ¬ IsInfiniteCoreBelow 1 σ := by
@@ -1101,11 +1143,13 @@ stage `1`, because `⋃_{β < 1} VD_β = VD_0 = {0, 1}` contains only finite ord
   rcases isVeryDiscreteAt_zero_iff.mp hβ with rfl | rfl
   · rw [card_zero] at hcard; exact Cardinal.aleph0_ne_zero hcard.symm
   · rw [card_one] at hcard; exact Cardinal.one_lt_aleph0.ne hcard
+
 /-- Finite natural-number order types are never infinite cores below any stage `α`. -/
 @[simp] theorem not_isInfiniteCoreBelow_natCast (α : Ordinal.{u}) (n : ℕ) :
     ¬ IsInfiniteCoreBelow α (n : OrderType.{u}) := by
   rintro ⟨hcard, -⟩; rw [card_natCast] at hcard
   exact (Cardinal.natCast_lt_aleph0 (n := n)).ne hcard
+
 /-- The rational order type `lift.{u} η` is not an infinite core below any stage `α`. -/
 theorem not_isInfiniteCoreBelow_eta (α : Ordinal.{u}) :
     ¬ IsInfiniteCoreBelow α (lift.{u} eta) :=
@@ -1123,6 +1167,7 @@ theorem isVeryDiscreteAt_two_omegaStar_add_zeta_add_omega0 :
   · exact ⟨1, one_lt_two_ordinal, isVeryDiscreteAt_one_iff.mpr isBasicIndex_zeta⟩
   · exact ⟨1, one_lt_two_ordinal, isVeryDiscreteAt_one_iff.mpr isBasicIndex_omega0⟩
   · omega
+
 /-- The order type `ω* + ζ + ω` does not belong to stage `1` of the very discrete hierarchy. -/
 theorem not_isVeryDiscreteAt_one_omegaStar_add_zeta_add_omega0 :
     ¬ IsVeryDiscreteAt 1 (omegaStar + zeta + omega0 : OrderType.{u}) := by
@@ -1154,10 +1199,12 @@ theorem not_isVeryDiscreteAt_one_omegaStar_add_zeta_add_omega0 :
       rw [h1, h2] at hle0; exact lift_type_le_iff.mpr (type_le_type_iff.mp hle0)
     simpa only [lift_add, lift_omega0, lift_omegaStar, lift_zeta] using hlift
   exact not_isBasicIndex_omega0_add_omega0 (isVeryDiscreteAt_one_iff.mp (h.of_le hle))
+
 /-- The order type `ω* + ζ + ω` is very discrete. -/
 theorem isVeryDiscrete_omegaStar_add_zeta_add_omega0 :
     IsVeryDiscrete (omegaStar + zeta + omega0 : OrderType.{u}) :=
   isVeryDiscreteAt_two_omegaStar_add_zeta_add_omega0.isVeryDiscrete
+
 /-- **Explicit `[Nontrivial]` Rank-2 Witness**: the Hausdorff rank of `ω* + ζ + ω` equals `2`. -/
 @[simp] theorem vdRank_omegaStar_add_zeta_add_omega0 :
     vdRank (omegaStar + zeta + omega0 : OrderType.{u}) = 2 := by
@@ -1166,6 +1213,7 @@ theorem isVeryDiscrete_omegaStar_add_zeta_add_omega0 :
   rw [← one_add_one_eq_two] at hβ
   exact not_isVeryDiscreteAt_one_omegaStar_add_zeta_add_omega0
     (hcontra.mono (_root_.Order.lt_succ_iff.mp hβ))
+
 /-- Explicit `ℤ`-indexed sum realization of the rank-`2` witness `ω* + ζ + ω`: placing `ζ` at `0`
 and `1` at every nonzero integer yields `ω* + ζ + ω`, requiring promotion of the infinite left and
 right tails `ω*` and `ω` into infinite cores in its stage-`2` normal form. -/

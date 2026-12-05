@@ -139,20 +139,26 @@ instance instMetrizableSpace [MetrizableSpace M] [MetrizableSpace N] {f : C(M, N
 
 /-- Canonical inclusion of `MetrizableCylinder f` into the ambient join `MetrizableJoin M N`. -/
 def toJoin {f : C(M, N)} (x : MetrizableCylinder f) : MetrizableJoin M N := x.1
+
 /-- Definitional unfolding of `toJoin` as the subtype coercion. -/
 theorem toJoin_def {f : C(M, N)} (x : MetrizableCylinder f) : x.toJoin = x.1 := by rfl
+
 /-- Every point of `MetrizableCylinder f` maps into `metrizableCylinderSet f`. -/
 theorem toJoin_mem {f : C(M, N)} (x : MetrizableCylinder f) :
     x.toJoin ∈ metrizableCylinderSet f := by exact x.2
+
 /-- Extensionality for points of `MetrizableCylinder f` via `toJoin`. -/
 @[ext] theorem ext {f : C(M, N)} {x y : MetrizableCylinder f} (h : x.toJoin = y.toJoin) :
     x = y := by exact Subtype.ext h
+
 /-- Injectivity of `toJoin`. -/
 theorem toJoin_injective {f : C(M, N)} : Injective (toJoin (f := f)) := by
   exact Subtype.val_injective
+
 /-- `toJoin` is a topological embedding. -/
 theorem isEmbedding_toJoin {f : C(M, N)} : IsEmbedding (toJoin (f := f)) := by
   exact IsEmbedding.subtypeVal
+
 /-- `toJoin` is a closed topological embedding when `M` and `N` are metrizable. -/
 theorem isClosedEmbedding_toJoin [MetrizableSpace M] [MetrizableSpace N] {f : C(M, N)} :
     IsClosedEmbedding (toJoin (f := f)) :=
@@ -161,9 +167,11 @@ theorem isClosedEmbedding_toJoin [MetrizableSpace M] [MetrizableSpace N] {f : C(
 /-- Top-face inclusion $M \hookrightarrow M_f$ sending $m$ to $[m]_M$ at height $1$. -/
 def mkTop {f : C(M, N)} (m : M) : MetrizableCylinder f :=
   ⟨MetrizableJoin.left m, mem_metrizableCylinderSet_iff.mpr (Or.inr (Or.inl ⟨m, rfl⟩))⟩
+
 /-- Base inclusion $N \hookrightarrow M_f$ sending $n$ to $[n]_N$ at height $0$. -/
 def mkBase {f : C(M, N)} (n : N) : MetrizableCylinder f :=
   ⟨MetrizableJoin.right n, mem_metrizableCylinderSet_iff.mpr (Or.inl ⟨n, rfl⟩)⟩
+
 /-- Half-open cylinder map $M \times (0, 1] \to M_f$. -/
 def mkCyl {f : C(M, N)} (m : M) (s : Set.Ioc (0 : ℝ) 1) : MetrizableCylinder f :=
   ⟨if h : s.1 = 1 then MetrizableJoin.left m
@@ -171,6 +179,7 @@ def mkCyl {f : C(M, N)} (m : M) (s : Set.Ioc (0 : ℝ) 1) : MetrizableCylinder f
       ⟨2 * s.1 - 1, ⟨by linarith [(mem_Ioc.mp s.2).1],
         by linarith [lt_of_le_of_ne (mem_Ioc.mp s.2).2 h]⟩⟩ (f m),
     Or.inr ⟨(m, s), mem_univ _, rfl⟩⟩
+
 /-- Full cylinder-pair map $M \times [0, 1] \to M_f$ sending $(m, 0)$ to `mkBase (f m)` and
 $(m, s)$ ($s > 0$) to `mkCyl m s`. -/
 def mkPair {f : C(M, N)} (m : M) (s : unitInterval) : MetrizableCylinder f :=
@@ -179,32 +188,41 @@ def mkPair {f : C(M, N)} (m : M) (s : unitInterval) : MetrizableCylinder f :=
 
 @[simp] theorem toJoin_mkTop {f : C(M, N)} (m : M) :
     (mkTop (f := f) m).toJoin = MetrizableJoin.left m := by rfl
+
 @[simp] theorem toJoin_mkBase {f : C(M, N)} (n : N) :
     (mkBase (f := f) n).toJoin = MetrizableJoin.right n := by rfl
+
 /-- Join representation of an interior cylinder point `mkCyl m s` for `s < 1`. -/
 theorem toJoin_mkCyl_of_lt {f : C(M, N)} {m : M} {s : Set.Ioc (0 : ℝ) 1} (hs : s.1 < 1) :
     (mkCyl (f := f) m s).toJoin =
       MetrizableJoin.mid m ⟨2 * s.1 - 1, ⟨by linarith [(mem_Ioc.mp s.2).1], by linarith⟩⟩ (f m) :=
   dite_eq_right hs.ne
+
 @[simp] theorem mkCyl_one {f : C(M, N)} (m : M) :
     mkCyl (f := f) m ⟨1, zero_lt_one, le_rfl⟩ = mkTop m := ext (dite_eq_left rfl)
+
 /-- At height `s = 1`, `mkCyl m s` agrees with `mkTop m`. -/
 theorem mkCyl_of_eq_one {f : C(M, N)} (m : M) {s : Set.Ioc (0 : ℝ) 1} (hs : s.1 = 1) :
     mkCyl (f := f) m s = mkTop m := ext (dite_eq_left hs)
+
 @[simp] theorem mkPair_zero {f : C(M, N)} (m : M) :
     mkPair (f := f) m 0 = mkBase (f m) := dite_eq_left rfl
+
 /-- For positive height `0 < s`, `mkPair m s` agrees with `mkCyl m s`. -/
 theorem mkPair_of_pos {f : C(M, N)} (m : M) {s : unitInterval} (hs : 0 < (s : ℝ)) :
     mkPair (f := f) m s = mkCyl m ⟨s.1, hs, s.2.2⟩ := dite_eq_right hs.ne'
 
 @[simp] theorem mkPair_one {f : C(M, N)} (m : M) :
     mkPair (f := f) m 1 = mkTop m := (mkPair_of_pos m zero_lt_one).trans (mkCyl_one m)
+
 @[simp] theorem mkTop_inj {f : C(M, N)} {m₁ m₂ : M} :
     mkTop (f := f) m₁ = mkTop m₂ ↔ m₁ = m₂ :=
   ⟨fun h ↦ MetrizableJoin.left_inj.mp (congrArg toJoin h), congrArg mkTop⟩
+
 @[simp] theorem mkBase_inj {f : C(M, N)} {n₁ n₂ : N} :
     mkBase (f := f) n₁ = mkBase n₂ ↔ n₁ = n₂ :=
   ⟨fun h ↦ MetrizableJoin.right_inj.mp (congrArg toJoin h), congrArg mkBase⟩
+
 @[simp] theorem mkTop_ne_mkBase {f : C(M, N)} (m : M) (n : N) :
     mkTop (f := f) m ≠ mkBase n :=
   fun h ↦ MetrizableJoin.left_ne_right m n (congrArg toJoin h)
@@ -295,6 +313,7 @@ private lemma toJoin_coord_eq {f : C(M, N)} (x : MetrizableCylinder f) :
 
 @[simp] theorem height_mkTop {f : C(M, N)} (m : M) : (mkTop (f := f) m).height = 1 := by
   ext; simp [coe_height]
+
 @[simp] theorem height_mkBase {f : C(M, N)} (n : N) : (mkBase (f := f) n).height = 0 := by
   ext; simp [coe_height]
 
@@ -364,6 +383,7 @@ private def projFun (f : C(M, N)) (x : MetrizableCylinder f) : N :=
   | MetrizableJoin.right n => n
 
 @[simp] private lemma projFun_mkTop {f : C(M, N)} (m : M) : projFun f (mkTop m) = f m := rfl
+
 @[simp] private lemma projFun_mkBase {f : C(M, N)} (n : N) : projFun f (mkBase n) = n := rfl
 
 @[simp] private lemma projFun_mkCyl {f : C(M, N)} (m : M) (s : Set.Ioc (0 : ℝ) 1) :
@@ -431,9 +451,12 @@ def proj (f : C(M, N)) : C(MetrizableCylinder f, N) where
       exact hjoin.2.congr' (hlt1.mono fun k hk ↦ (projFun_eq_rightProj n hk).symm)
 
 @[simp] theorem proj_mkTop {f : C(M, N)} (m : M) : proj f (mkTop m) = f m := by rfl
+
 @[simp] theorem proj_mkBase {f : C(M, N)} (n : N) : proj f (mkBase n) = n := by rfl
+
 @[simp] theorem proj_mkCyl {f : C(M, N)} (m : M) (s : Set.Ioc (0 : ℝ) 1) :
     proj f (mkCyl m s) = f m := by exact projFun_mkCyl m s
+
 @[simp] theorem proj_mkPair {f : C(M, N)} (m : M) (s : unitInterval) :
     proj f (mkPair m s) = f m := by exact projFun_mkPair m s
 
@@ -651,6 +674,7 @@ def fromTauCeti (f : C(M, N)) : C(TauCeti.MappingCylinder f, MetrizableCylinder 
 @[simp] theorem fromTauCeti_mkCyl (f : C(M, N)) (t : unitInterval) (m : M) :
     fromTauCeti f (TauCeti.MappingCylinder.mkCyl f (t, m)) = mkPair m (σ t) := by
   exact TauCeti.MappingCylinder.lift_mkCyl _ (t, m)
+
 @[simp] theorem fromTauCeti_mkBase (f : C(M, N)) (n : N) :
     fromTauCeti f (TauCeti.MappingCylinder.mkBase f n) = mkBase n := by
   exact TauCeti.MappingCylinder.lift_mkBase _ n
@@ -712,14 +736,17 @@ def toTauCetiHomeomorph [CompactSpace M] [CompactSpace N] (f : C(M, N)) :
 
 @[simp] theorem toTauCetiHomeomorph_symm_apply [CompactSpace M] [CompactSpace N] (f : C(M, N))
     (z : TauCeti.MappingCylinder f) : (toTauCetiHomeomorph f).symm z = fromTauCeti f z := by rfl
+
 @[simp] theorem toTauCetiHomeomorph_mkTop [CompactSpace M] [CompactSpace N] (f : C(M, N))
     (m : M) : toTauCetiHomeomorph f (mkTop m) = TauCeti.MappingCylinder.incl f m := by
   apply (toTauCetiHomeomorph f).symm.injective
   rw [Homeomorph.symm_apply_apply, toTauCetiHomeomorph_symm_apply, fromTauCeti_incl]
+
 @[simp] theorem toTauCetiHomeomorph_mkBase [CompactSpace M] [CompactSpace N] (f : C(M, N))
     (n : N) : toTauCetiHomeomorph f (mkBase n) = TauCeti.MappingCylinder.mkBase f n := by
   apply (toTauCetiHomeomorph f).symm.injective
   rw [Homeomorph.symm_apply_apply, toTauCetiHomeomorph_symm_apply, fromTauCeti_mkBase]
+
 @[simp] theorem toTauCetiHomeomorph_mkPair [CompactSpace M] [CompactSpace N] (f : C(M, N))
     (m : M) (s : unitInterval) :
     toTauCetiHomeomorph f (mkPair m s) = TauCeti.MappingCylinder.mkCyl f (σ s, m) := by
@@ -754,9 +781,11 @@ def map {f : C(M, N)} {g : C(M', N')} (φ : C(M, M')) (ψ : C(N, N'))
 @[simp] theorem toJoin_map {f : C(M, N)} {g : C(M', N')} (φ : C(M, M')) (ψ : C(N, N'))
     (hsq : ψ.comp f = g.comp φ) (x : MetrizableCylinder f) :
     (MetrizableCylinder.map φ ψ hsq x).toJoin = MetrizableJoin.map φ ψ x.toJoin := by rfl
+
 @[simp] theorem map_mkTop {f : C(M, N)} {g : C(M', N')} (φ : C(M, M')) (ψ : C(N, N'))
     (hsq : ψ.comp f = g.comp φ) (m : M) :
     MetrizableCylinder.map φ ψ hsq (mkTop m) = mkTop (φ m) := ext (MetrizableJoin.map_left φ ψ m)
+
 @[simp] theorem map_mkBase {f : C(M, N)} {g : C(M', N')} (φ : C(M, M')) (ψ : C(N, N'))
     (hsq : ψ.comp f = g.comp φ) (n : N) :
     MetrizableCylinder.map φ ψ hsq (mkBase n) = mkBase (ψ n) :=
@@ -806,9 +835,11 @@ def mkTopHomotopy (f : C(M, N)) :
     continuous_mkPair.comp (continuous_snd.prodMk (continuous_symm.comp continuous_fst))
   map_zero_left m := by dsimp only; rw [symm_zero, mkPair_one]; rfl
   map_one_left m := by dsimp only; rw [symm_one, mkPair_zero]; rfl
+
 /-- Evaluation of `mkTopHomotopy` at `(t, m) : unitInterval × M`. -/
 @[simp] theorem mkTopHomotopy_apply (f : C(M, N)) (p : unitInterval × M) :
     mkTopHomotopy f p = mkPair (f := f) p.2 (σ p.1) := by rfl
+
 /-- In `MetrizableCylinder f`, the top-face inclusion `mkTop` is homotopic to `mkBase ∘ f`. -/
 theorem mkTop_homotopic_mkBase_comp (f : C(M, N)) :
     (ContinuousMap.mk (mkTop (f := f)) continuous_mkTop).Homotopic
@@ -825,16 +856,20 @@ section Witnesses
 /-- Concrete compact metrizable mapping cylinder witness on `unitInterval`. -/
 def unitIntervalCylinderWitness : MetrizableCylinder (ContinuousMap.id unitInterval) :=
   MetrizableCylinder.mkTop 0
+
 /-- Metrizability of `MetrizableCylinder (ContinuousMap.id unitInterval)`. -/
 theorem metrizableSpace_cylinder_unitInterval :
     MetrizableSpace (MetrizableCylinder (ContinuousMap.id unitInterval)) := inferInstance
+
 /-- Compact homeomorphism witness on `unitInterval`. -/
 def unitIntervalToTauCetiHomeomorph :
     MetrizableCylinder (ContinuousMap.id unitInterval) ≃ₜ
       TauCeti.MappingCylinder (ContinuousMap.id unitInterval) :=
   MetrizableCylinder.toTauCetiHomeomorph (ContinuousMap.id unitInterval)
+
 /-- Concrete noncompact metrizable map `ℝ → ℝ` (`x ↦ 2 * x`). -/
 def realDoubleMap : C(ℝ, ℝ) := ⟨fun x ↦ 2 * x, by fun_prop⟩
+
 /-- Metrizability of the noncompact mapping cylinder `MetrizableCylinder realDoubleMap`. -/
 theorem metrizableSpace_cylinder_real : MetrizableSpace (MetrizableCylinder realDoubleMap) :=
   inferInstance

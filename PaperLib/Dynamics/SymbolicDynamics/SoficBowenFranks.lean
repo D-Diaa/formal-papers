@@ -120,6 +120,7 @@ private lemma continuous_of_twoCoord {E F : Type*} [TopologicalSpace E] [Discret
       ((isOpen_discrete _).preimage ((continuous_apply _).comp continuous_subtype_val)).inter
         ((isOpen_discrete _).preimage ((continuous_apply _).comp continuous_subtype_val)),
       ⟨rfl, rfl⟩⟩) _
+
 private lemma ncard_sigma_eq_sum {ι α : Type*} [Fintype ι] [Finite α] (P : ι → Set α) :
     ({s : Σ _ : ι, α | s.2 ∈ P s.1}).ncard = ∑ i : ι, (P i).ncard := by
   classical
@@ -128,19 +129,23 @@ private lemma ncard_sigma_eq_sum {ι α : Type*} [Fintype ι] [Finite α] (P : �
   change T.ncard = _; rw [← Set.coe_toFinset T, Set.ncard_coe_finset, hT, Finset.card_sigma]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [← Set.ncard_coe_finset (P i).toFinset, Set.coe_toFinset]
+
 private lemma map_natCast_pow {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℕ) (n : ℕ) :
     (A.map (Nat.cast : ℕ → ℝ)) ^ n = (A ^ n).map (Nat.cast : ℕ → ℝ) := by
   induction n with
   | zero => ext i j; by_cases h : i = j <;> simp [h]
   | succ n ih => rw [pow_succ, pow_succ, ih]; ext i j; simp [Matrix.mul_apply]
+
 private lemma map_ofReal_pow {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) (n : ℕ) :
     (A.map Complex.ofReal) ^ n = (A ^ n).map Complex.ofReal := by
   induction n with
   | zero => ext i j; by_cases h : i = j <;> simp [h]
   | succ n ih => rw [pow_succ, pow_succ, ih]; ext i j; simp [Matrix.mul_apply]
+
 private lemma map_natCast_mul {U V W : Type*} [Fintype V] (R : Matrix U V ℕ) (S : Matrix V W ℕ) :
     (R * S).map (Nat.cast : ℕ → ℤ) = R.map (Nat.cast : ℕ → ℤ) * S.map (Nat.cast : ℕ → ℤ) := by
   ext i j; simp [Matrix.mul_apply]
+
 private lemma map_poly_mul {U V W : Type*} [Fintype V] (R : Matrix U V ℕ) (S : Matrix V W ℕ) :
     (R * S).map (fun n : ℕ ↦ Polynomial.C (n : ℤ)) =
       R.map (fun n : ℕ ↦ Polynomial.C (n : ℤ)) * S.map (fun n : ℕ ↦ Polynomial.C (n : ℤ)) := by
@@ -164,9 +169,11 @@ variable [Fintype E] [DecidableEq V]
 /-- The `ℕ`-valued adjacency matrix of `G`. -/
 def adjMatrix (G : EdgeSubshiftFiniteType V E) : Matrix V V ℕ :=
   Matrix.of fun i j ↦ (Finset.univ.filter fun e : E ↦ G.src e = i ∧ G.tgt e = j).card
+
 /-- Definitional unfolding of `adjMatrix`. -/
 theorem adjMatrix_def (G : EdgeSubshiftFiniteType V E) : G.adjMatrix =
     Matrix.of fun i j ↦ (Finset.univ.filter fun e : E ↦ G.src e = i ∧ G.tgt e = j).card := by rfl
+
 /-- Entry evaluation of `adjMatrix`. -/
 @[simp, grind =] theorem adjMatrix_apply (G : EdgeSubshiftFiniteType V E) (i j : V) :
     G.adjMatrix i j = (Finset.univ.filter fun e : E ↦ G.src e = i ∧ G.tgt e = j).card := by rfl
@@ -176,19 +183,24 @@ variable [TopologicalSpace E] [DiscreteTopology E]
 /-- The two-sided edge subshift over `ℤ` associated to `G`. -/
 noncomputable def twoSidedShift (G : EdgeSubshiftFiniteType V E) : Subshift E ℤ :=
   twoSidedEdgeShift G.src G.tgt
+
 /-- Definitional unfolding of `twoSidedShift`. -/
 theorem twoSidedShift_def (G : EdgeSubshiftFiniteType V E) :
     G.twoSidedShift = twoSidedEdgeShift G.src G.tgt := by rfl
+
 /-- Membership characterization for `twoSidedShift`. -/
 @[grind =] theorem mem_twoSidedShift_iff (G : EdgeSubshiftFiniteType V E) {x : ℤ → E} :
     x ∈ G.twoSidedShift ↔ ∀ n : ℤ, G.tgt (x n) = G.src (x (n + 1)) := by
   rw [twoSidedShift_def]; exact mem_twoSidedEdgeShift_iff
+
 /-- The one-sided edge subshift over `ℕ` associated to `G`. -/
 noncomputable def oneSidedShift (G : EdgeSubshiftFiniteType V E) : Subshift E ℕ :=
   oneSidedEdgeShift G.src G.tgt
+
 /-- Definitional unfolding of `oneSidedShift`. -/
 theorem oneSidedShift_def (G : EdgeSubshiftFiniteType V E) :
     G.oneSidedShift = oneSidedEdgeShift G.src G.tgt := by rfl
+
 /-- Membership characterization for `oneSidedShift`. -/
 @[grind =] theorem mem_oneSidedShift_iff (G : EdgeSubshiftFiniteType V E) {x : ℕ → E} :
     x ∈ G.oneSidedShift ↔ ∀ n : ℕ, G.tgt (x n) = G.src (x (n + 1)) := by
@@ -202,38 +214,50 @@ structure MatrixEdge {V : Type*} (A : Matrix V V ℕ) where
   tgt : V
   /-- Parallel-edge multiplicity index in `Fin (A src tgt)`. -/
   idx : Fin (A src tgt)
+
 /-- Extensionality for `MatrixEdge A`. -/
 theorem MatrixEdge.ext {A : Matrix V V ℕ} {e₁ e₂ : MatrixEdge A}
     (hsrc : e₁.src = e₂.src) (htgt : e₁.tgt = e₂.tgt) (hidx : e₁.idx.1 = e₂.idx.1) :
     e₁ = e₂ := by cases e₁; cases e₂; cases hsrc; cases htgt; congr; exact Fin.ext hidx
+
 instance instUniformSpaceMatrixEdge (A : Matrix V V ℕ) : UniformSpace (MatrixEdge A) := ⊥
+
 instance instDiscreteUniformityMatrixEdge (A : Matrix V V ℕ) :
     DiscreteUniformity (MatrixEdge A) := ⟨rfl⟩
+
 instance instDiscreteTopologyMatrixEdge (A : Matrix V V ℕ) :
     DiscreteTopology (MatrixEdge A) := DiscreteUniformity.instDiscreteTopology _
+
 /-- Equivalence between `MatrixEdge A` and `Σ p : V × V, Fin (A p.1 p.2)`. -/
 def matrixEdgeEquivSigma (A : Matrix V V ℕ) : MatrixEdge A ≃ Σ p : V × V, Fin (A p.1 p.2) :=
   ⟨fun e ↦ ⟨(e.src, e.tgt), e.idx⟩, fun s ↦ ⟨s.1.1, s.1.2, s.2⟩,
     fun e ↦ by cases e; rfl, fun ⟨⟨_, _⟩, _⟩ ↦ rfl⟩
+
 noncomputable instance instFintypeMatrixEdge [Fintype V] (A : Matrix V V ℕ) :
     Fintype (MatrixEdge A) := Fintype.ofEquiv _ (matrixEdgeEquivSigma A).symm
+
 instance instDecidableEqMatrixEdge [DecidableEq V] (A : Matrix V V ℕ) :
     DecidableEq (MatrixEdge A) := fun e₁ e₂ ↦
   if hs : e₁.src = e₂.src then if ht : e₁.tgt = e₂.tgt then
     if hi : e₁.idx.1 = e₂.idx.1 then isTrue (MatrixEdge.ext hs ht hi)
     else isFalse fun h ↦ hi (by cases h; rfl)
   else isFalse fun h ↦ ht (by cases h; rfl) else isFalse fun h ↦ hs (by cases h; rfl)
+
 /-- Canonical directed multigraph presenting `A : Matrix V V ℕ`. -/
 def ofMatrix (A : Matrix V V ℕ) : EdgeSubshiftFiniteType V (MatrixEdge A) :=
   ⟨MatrixEdge.src, MatrixEdge.tgt⟩
+
 /-- Definitional unfolding of `ofMatrix`. -/
 theorem ofMatrix_def (A : Matrix V V ℕ) : ofMatrix A = ⟨MatrixEdge.src, MatrixEdge.tgt⟩ := by rfl
+
 /-- Source vertex of an edge in `ofMatrix A`. -/
 @[simp, grind =] theorem ofMatrix_src (A : Matrix V V ℕ) (e : MatrixEdge A) :
     (ofMatrix A).src e = e.src := by rfl
+
 /-- Target vertex of an edge in `ofMatrix A`. -/
 @[simp, grind =] theorem ofMatrix_tgt (A : Matrix V V ℕ) (e : MatrixEdge A) :
     (ofMatrix A).tgt e = e.tgt := by rfl
+
 /-- The adjacency matrix of `ofMatrix A` recovers `A`. -/
 @[simp, grind =] theorem adjMatrix_ofMatrix [Fintype V] [DecidableEq V] (A : Matrix V V ℕ) :
     (ofMatrix A).adjMatrix = A := by
@@ -242,16 +266,20 @@ theorem ofMatrix_def (A : Matrix V V ℕ) : ofMatrix A = ⟨MatrixEdge.src, Matr
     ⟨fun ⟨e, hs, ht⟩ ↦ ⟨e.idx.1, by simpa [hs, ht] using e.idx.2⟩, fun k ↦ ⟨⟨i, j, k⟩, rfl, rfl⟩,
       fun ⟨_, hs, ht⟩ ↦ Subtype.ext (MatrixEdge.ext hs.symm ht.symm rfl), fun _ ↦ Fin.ext rfl⟩
   simpa [ofMatrix_src, ofMatrix_tgt, Fintype.card_subtype] using Fintype.card_congr eEquiv
+
 /-- A directed multigraph `G` is **essential** if every vertex has an outgoing and incoming edge. -/
 def IsEssential (G : EdgeSubshiftFiniteType V E) : Prop :=
   (∀ v : V, ∃ e : E, G.src e = v) ∧ (∀ v : V, ∃ e : E, G.tgt e = v)
+
 /-- Definitional unfolding of `IsEssential`. -/
 theorem isEssential_def (G : EdgeSubshiftFiniteType V E) :
     G.IsEssential = ((∀ v : V, ∃ e : E, G.src e = v) ∧ (∀ v : V, ∃ e : E, G.tgt e = v)) := by rfl
+
 /-- Characterization of `IsEssential`. -/
 @[grind =] theorem isEssential_iff (G : EdgeSubshiftFiniteType V E) :
     G.IsEssential ↔ (∀ v : V, ∃ e : E, G.src e = v) ∧ (∀ v : V, ∃ e : E, G.tgt e = v) := by
   rw [isEssential_def]
+
 /-- Essentiality of `ofMatrix A` iff every row and column has a positive entry. -/
 theorem isEssential_ofMatrix_iff (A : Matrix V V ℕ) :
     (ofMatrix A).IsEssential ↔
@@ -264,14 +292,17 @@ theorem isEssential_ofMatrix_iff (A : Matrix V V ℕ) :
     exact ⟨e.src, by simpa [he] using Fin.pos e.idx⟩
   · obtain ⟨j, hj⟩ := hr i; exact ⟨⟨i, j, ⟨0, hj⟩⟩, rfl⟩
   · obtain ⟨i, hi⟩ := hc j; exact ⟨⟨i, j, ⟨0, hi⟩⟩, rfl⟩
+
 /-- Every finite directed multigraph yields a two-sided SFT. -/
 theorem isOfFiniteType [Inhabited E] [TopologicalSpace E] [DiscreteTopology E] [Finite E]
     (G : EdgeSubshiftFiniteType V E) : G.twoSidedShift.IsOfFiniteType := by
   rw [twoSidedShift_def, twoSidedEdgeShift_def]; exact twoSidedMarkovShift_isOfFiniteType _
+
 /-- Every finite directed multigraph yields a one-sided SFT. -/
 theorem oneSidedShift_isOfFiniteType [Inhabited E] [TopologicalSpace E] [DiscreteTopology E]
     [Finite E] (G : EdgeSubshiftFiniteType V E) : G.oneSidedShift.IsOfFiniteType := by
   rw [oneSidedShift_def, oneSidedEdgeShift_def]; exact oneSidedMarkovShift_isOfFiniteType _
+
 /-- Irreducibility of `G.adjMatrix.map Nat.cast` over nonempty `V` implies `G.IsEssential`. -/
 theorem isEssential_of_isIrreducible [DecidableEq V] [Fintype E]
     (G : EdgeSubshiftFiniteType V E)
@@ -324,6 +355,7 @@ noncomputable def twoSidedMarkovShiftEquivOfMatrix {V : Type*} [TopologicalSpace
         (by simp [fwd, Subshift.coe_restrictShift, shift_apply])
         (by simp only [fwd, Subshift.coe_restrictShift, shift_apply]
             exact congrArg x.1 (add_assoc k n 1).symm) rfl
+
 /-- **Higher-block recoding to edge shifts**: every two-sided SFT `X : Subshift A ℤ` over a
 finite discrete alphabet is conjugate (`SubshiftEquiv`) to `G.twoSidedShift`. -/
 theorem exists_edgeSubshiftFiniteType_conjugacy {A : Type u} [Inhabited A] [TopologicalSpace A]
@@ -345,19 +377,24 @@ variable {A : Type*}
 /-- Length-`n` prefix word set of a two-sided configuration set `Z ⊆ A^ℤ`. -/
 def twoSidedWordSet (Z : Set (ℤ → A)) (n : ℕ) : Set (Fin n → A) :=
   {w | ∃ x ∈ Z, ∀ k : Fin n, x (k : ℕ) = w k}
+
 /-- Definitional unfolding of `twoSidedWordSet`. -/
 theorem twoSidedWordSet_def (Z : Set (ℤ → A)) (n : ℕ) :
     twoSidedWordSet Z n = {w | ∃ x ∈ Z, ∀ k : Fin n, x (k : ℕ) = w k} := by rfl
+
 /-- Membership characterization for `twoSidedWordSet`. -/
 @[grind =] theorem mem_twoSidedWordSet_iff {Z : Set (ℤ → A)} {n : ℕ} {w : Fin n → A} :
     w ∈ twoSidedWordSet Z n ↔ ∃ x ∈ Z, ∀ k : Fin n, x (k : ℕ) = w k := by
   rw [twoSidedWordSet_def]; rfl
+
 /-- Length-`n` prefix word set of a one-sided configuration set `Y ⊆ A^ℕ`. -/
 def oneSidedWordSet (Y : Set (ℕ → A)) (n : ℕ) : Set (Fin n → A) :=
   {w | ∃ x ∈ Y, ∀ k : Fin n, x k = w k}
+
 /-- Definitional unfolding of `oneSidedWordSet`. -/
 theorem oneSidedWordSet_def (Y : Set (ℕ → A)) (n : ℕ) :
     oneSidedWordSet Y n = {w | ∃ x ∈ Y, ∀ k : Fin n, x k = w k} := by rfl
+
 /-- Membership characterization for `oneSidedWordSet`. -/
 @[grind =] theorem mem_oneSidedWordSet_iff {Y : Set (ℕ → A)} {n : ℕ} {w : Fin n → A} :
     w ∈ oneSidedWordSet Y n ↔ ∃ x ∈ Y, ∀ k : Fin n, x k = w k := by
@@ -366,9 +403,11 @@ end
 /-- Real spectral radius (Perron root) `(spectralRadius ℂ (A.map Complex.ofReal)).toReal`. -/
 noncomputable def matrixSpectralRadius {V : Type*} [Fintype V] (A : Matrix V V ℝ) : ℝ :=
   (spectralRadius ℂ (A.map Complex.ofReal)).toReal
+
 /-- Definitional unfolding of `matrixSpectralRadius`. -/
 theorem matrixSpectralRadius_def {V : Type*} [Fintype V] (A : Matrix V V ℝ) :
     matrixSpectralRadius A = (spectralRadius ℂ (A.map Complex.ofReal)).toReal := by rfl
+
 /-- `ENNReal.ofReal (matrixSpectralRadius A) = spectralRadius ℂ (A.map Complex.ofReal)`. -/
 theorem ofReal_matrixSpectralRadius {V : Type*} [Fintype V] (A : Matrix V V ℝ) :
     ENNReal.ofReal (matrixSpectralRadius A) = spectralRadius ℂ (A.map Complex.ofReal) := by
@@ -377,6 +416,7 @@ theorem ofReal_matrixSpectralRadius {V : Type*} [Fintype V] (A : Matrix V V ℝ)
   let _ : NormedAlgebra ℂ (Matrix V V ℂ) := Matrix.linftyOpNormedAlgebra
   rw [matrixSpectralRadius_def, spectrum.spectralRadius_eq_gelfandRadius,
     ENNReal.ofReal_toReal (by simp)]
+
 private lemma coverMincard_eq_ncard_image_of_equiv {X W : Type*} [Finite W]
     {T : X → X} {F : Set X} {U : SetRel X X} {n : ℕ} (f : X → W)
     (hrel : ∀ x y : X, (x, y) ∈ Dynamics.dynEntourage T U n ↔ f x = f y) :
@@ -396,10 +436,12 @@ private lemma coverMincard_eq_ncard_image_of_equiv {X W : Type*} [Finite W]
     refine (Set.ncard_le_ncard (t := f '' (s : Set X)) ?_).trans
       ((Set.ncard_image_le s.finite_toSet).trans_eq (Set.ncard_coe_finset s))
     rintro _ ⟨y, hyF, rfl⟩; obtain ⟨x, hxs, hyx⟩ := hs hyF; exact ⟨x, hxs, ((hrel y x).mp hyx).symm⟩
+
 private lemma uniformity_pi_discrete {ι A : Type*} [UniformSpace A] [DiscreteUniformity A] :
     𝓤 (ι → A) = ⨅ j : ι, 𝓟 {p : (ι → A) × (ι → A) | p.1 j = p.2 j} := by
   rw [Pi.uniformity]; exact iInf_congr fun _ ↦ by
     rw [DiscreteUniformity.eq_principal_setRelId A, comap_principal]; rfl
+
 private lemma hasBasis_pi_int_discrete {A : Type*} [UniformSpace A] [DiscreteUniformity A] :
     (𝓤 (ℤ → A)).HasBasis (fun _ : ℕ ↦ True)
       (fun m ↦ {p : (ℤ → A) × (ℤ → A) | ∀ j : ℤ, _root_.abs j ≤ (m : ℤ) → p.1 j = p.2 j}) := by
@@ -409,6 +451,7 @@ private lemma hasBasis_pi_int_discrete {A : Type*} [UniformSpace A] [DiscreteUni
       (Int.natCast_natAbs j ▸ Nat.cast_le.mpr (Finset.le_sup (hS.mem_toFinset.mpr hj)))⟩)
     (fun m _ ↦ ⟨(Finset.Icc (-(m : ℤ)) (m : ℤ) : Set ℤ), Finset.finite_toSet _, fun p hp j hj ↦
       mem_iInter₂.mp hp j (Finset.mem_coe.mpr (Finset.mem_Icc.mpr (abs_le.mp hj)))⟩)
+
 private lemma hasBasis_pi_nat_discrete {A : Type*} [UniformSpace A] [DiscreteUniformity A] :
     (𝓤 (ℕ → A)).HasBasis (fun m : ℕ ↦ 1 ≤ m)
       (fun m ↦ {p : (ℕ → A) × (ℕ → A) | ∀ j < m, p.1 j = p.2 j}) := by
@@ -418,6 +461,7 @@ private lemma hasBasis_pi_nat_discrete {A : Type*} [UniformSpace A] [DiscreteUni
       hp j (Nat.lt_succ_of_le (Finset.le_sup (f := id) (hS.mem_toFinset.mpr hj)))⟩)
     (fun m _ ↦ ⟨(Finset.range m : Set ℕ), Finset.finite_toSet _, fun p hp j hj ↦
       mem_iInter₂.mp hp j (Finset.mem_coe.mpr (Finset.mem_range.mpr hj))⟩)
+
 private lemma coverMincard_twoSidedShift_subshift {A : Type*} [Finite A] [UniformSpace A]
     (S : Subshift A ℤ) (m n : ℕ) (hn : 1 ≤ n) :
     (Dynamics.coverMincard ⇑(Dynamics.twoSidedShift A) (S : Set (ℤ → A))
@@ -444,6 +488,7 @@ private lemma coverMincard_twoSidedShift_subshift {A : Type*} [Finite A] [Unifor
         h (r - 2 * m) (by omega) (m : ℤ) (by rw [abs_of_nonneg (Nat.cast_nonneg m)])
   · have := abs_le.mp hj; let r : ℕ := (j + (k : ℤ) + (m : ℤ)).toNat
     simpa only [show (r : ℤ) - (m : ℤ) = j + (k : ℤ) by omega] using h ⟨r, by omega⟩
+
 private lemma coverMincard_oneSidedShift_subshift {A : Type*} [Finite A] [UniformSpace A]
     (S : Subshift A ℕ) {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (Dynamics.coverMincard Dynamics.oneSidedShift (S : Set (ℕ → A))
@@ -463,6 +508,7 @@ private lemma coverMincard_oneSidedShift_subshift {A : Type*} [Finite A] [Unifor
   · simpa using h r hlt 0 (by omega)
   · simpa only [show (r - (n - 1)) + (n - 1) = r by omega] using
       h (n - 1) (by omega) (r - (n - 1)) (by omega)
+
 private lemma mem_twoSidedWordSet_edgeShift_iff {V E : Type*} [TopologicalSpace E]
     [DiscreteTopology E] (G : EdgeSubshiftFiniteType V E) (hG : G.IsEssential)
     {n : ℕ} (hn : 0 < n) {w : Fin n → E} :
@@ -500,6 +546,7 @@ private lemma mem_twoSidedWordSet_edgeShift_iff {V E : Type*} [TopologicalSpace 
           Int.toNat_zero]; exact hin _
       · rw [dite_eq_right hz1, show (-z).toNat = (-(z + 1)).toNat + 1 by omega,
           Function.iterate_succ_apply']; exact hin _
+
 private lemma mem_oneSidedWordSet_edgeShift_iff {V E : Type*} [TopologicalSpace E]
     [DiscreteTopology E] (G : EdgeSubshiftFiniteType V E) (hG : G.IsEssential)
     {n : ℕ} (hn : 0 < n) {w : Fin n → E} :
@@ -510,6 +557,7 @@ private lemma mem_oneSidedWordSet_edgeShift_iff {V E : Type*} [TopologicalSpace 
   · obtain ⟨x, hx, hxw⟩ := (mem_twoSidedWordSet_edgeShift_iff G hG hn).mpr hw
     exact ⟨fun k ↦ x (k : ℤ), G.mem_oneSidedShift_iff.mpr fun k ↦ by
       simpa [Nat.cast_add] using G.mem_twoSidedShift_iff.mp hx (k : ℤ), hxw⟩
+
 private lemma ncard_walks_eq_adjMatrix_pow {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     (G : EdgeSubshiftFiniteType V E) (m : ℕ) (i j : V) :
     ({w : Fin (m + 1) → E | G.src (w 0) = i ∧ G.tgt (w (Fin.last m)) = j ∧
@@ -555,6 +603,7 @@ private lemma ncard_walks_eq_adjMatrix_pow {V E : Type*} [Fintype V] [DecidableE
       rw [Set.ncard_prod, ih l,
         show S₁ l = ((Finset.univ.filter fun e ↦ G.src e = i ∧ G.tgt e = l) : Set E) by
           ext e; simp [S₁], Set.ncard_coe_finset, G.adjMatrix_apply]
+
 /-- **Exact two-sided walk-count formula**: for essential `G` and `n > 0`,
 `(twoSidedWordSet G.twoSidedShift n).ncard = ∑ i j, (G.adjMatrix ^ n) i j`. -/
 theorem ncard_twoSidedWordSet_edgeShift {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
@@ -574,6 +623,7 @@ theorem ncard_twoSidedWordSet_edgeShift {V E : Type*} [Fintype V] [DecidableEq V
         Sigma.ext (Prod.ext hs ht) (HEq.refl w)⟩), ncard_sigma_eq_sum W, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     ncard_walks_eq_adjMatrix_pow G m i j
+
 /-- **Exact one-sided walk-count formula**: for essential `G` and `n > 0`,
 `(oneSidedWordSet G.oneSidedShift n).ncard = ∑ i j, (G.adjMatrix ^ n) i j`. -/
 theorem ncard_oneSidedWordSet_edgeShift {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
@@ -585,6 +635,7 @@ theorem ncard_oneSidedWordSet_edgeShift {V E : Type*} [Fintype V] [DecidableEq V
       twoSidedWordSet (G.twoSidedShift : Set (ℤ → E)) n := by
     ext w; rw [mem_oneSidedWordSet_edgeShift_iff G hG hn, mem_twoSidedWordSet_edgeShift_iff G hG hn]
   rw [heq]; exact ncard_twoSidedWordSet_edgeShift G hG hn
+
 private lemma pow_nonneg_of_nonneg {V : Type*} [Fintype V] [DecidableEq V]
     {A : Matrix V V ℝ} (hA : ∀ i j, 0 ≤ A i j) (n : ℕ) (i j : V) : 0 ≤ (A ^ n) i j := by
   induction n generalizing i with
@@ -592,6 +643,7 @@ private lemma pow_nonneg_of_nonneg {V : Type*} [Fintype V] [DecidableEq V]
   | succ n ih =>
     rw [pow_succ', Matrix.mul_apply]
     exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (hA i k) (ih k)
+
 /-- **Gelfand spectral-radius growth limit** for total entry sums of powers of a nonnegative
 real matrix `A` on a nonempty finite index set `V`. -/
 theorem tendsto_entrySum_rpow_inv_spectralRadius {V : Type*} [Fintype V] [DecidableEq V]
@@ -649,6 +701,7 @@ private lemma adjMatrix_pos_of_out (G : EdgeSubshiftFiniteType V E) (hG : G.IsEs
     rw [G.adjMatrix_apply, Finset.card_pos]
     exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, he, rfl⟩⟩
   exact ⟨G.tgt e, by simpa using (Nat.one_le_cast (α := ℝ)).mpr hpos⟩
+
 /-- For an essential finite graph `G` on a nonempty vertex set, `1 ≤ matrixSpectralRadius`. -/
 theorem one_le_matrixSpectralRadius_adjMatrix [Nonempty V] (G : EdgeSubshiftFiniteType V E)
     (hG : G.IsEssential) : 1 ≤ matrixSpectralRadius (G.adjMatrix.map (Nat.cast : ℕ → ℝ)) := by
@@ -661,6 +714,7 @@ theorem one_le_matrixSpectralRadius_adjMatrix [Nonempty V] (G : EdgeSubshiftFini
       (Finset.single_le_sum (fun l _ ↦ Nat.cast_nonneg (G.adjMatrix i l)) (Finset.mem_univ j))
   rw [← ofReal_matrixSpectralRadius M] at hle
   exact (ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg).mp hle
+
 private lemma expGrowthSup_adjMatrix_entrySum_shift [Nonempty V] (G : EdgeSubshiftFiniteType V E)
     (hG : G.IsEssential) {c : ℕ → ℕ}
     (hc : ∀ n, 0 < n → c n = ∑ i : V, ∑ j : V, (G.adjMatrix ^ n) i j) (k : ℕ) :
@@ -715,6 +769,7 @@ private lemma expGrowthSup_adjMatrix_entrySum_shift [Nonempty V] (G : EdgeSubshi
       congr 1; field_simp [hnk0]
   rw [expGrowthSup]
   exact ((EReal.tendsto_coe.mpr htend_shift).congr' (hev.mono fun _ h ↦ h.symm)).limsup_eq
+
 private lemma coverEntropy_eq_of_basis_const {X ι : Type*} [UniformSpace X] {T : X → X}
     {F : Set X} {p : ι → Prop} {s : ι → SetRel X X} (hb : (𝓤 X).HasBasis p s) {i₀ : ι}
     (hi₀ : p i₀) {L : EReal} (hconst : ∀ i, p i → Dynamics.coverEntropyEntourage T F (s i) = L) :
@@ -742,6 +797,7 @@ theorem sft_topologicalEntropy_eq_logSpectralRadius (G : EdgeSubshiftFiniteType 
     have hempty : (G.twoSidedShift : Set (ℤ → E)) = ∅ := by
       ext x; exact iff_of_false (fun _ ↦ IsEmpty.false (x 0)) id
     rw [hempty, Dynamics.coverEntropy_empty, matrixSpectralRadius_def]; simp [spectralRadius]
+
 /-- Real-logarithm coercion form of `sft_topologicalEntropy_eq_logSpectralRadius`. -/
 theorem sft_topologicalEntropy_eq_realLog_spectralRadius [Nonempty V]
     (G : EdgeSubshiftFiniteType V E) (hG : G.IsEssential) :
@@ -749,6 +805,7 @@ theorem sft_topologicalEntropy_eq_realLog_spectralRadius [Nonempty V]
       ((Real.log (matrixSpectralRadius (G.adjMatrix.map (Nat.cast : ℕ → ℝ))) : ℝ) : EReal) := by
   rw [sft_topologicalEntropy_eq_logSpectralRadius G hG, ENNReal.log_ofReal_of_pos
     (lt_of_lt_of_le zero_lt_one (one_le_matrixSpectralRadius_adjMatrix G hG))]
+
 /-- **One-sided edge-shift entropy equals log spectral radius** for essential finite `G`. -/
 theorem oneSided_sft_topologicalEntropy_eq_logSpectralRadius (G : EdgeSubshiftFiniteType V E)
     (hG : G.IsEssential) :
@@ -767,6 +824,7 @@ theorem oneSided_sft_topologicalEntropy_eq_logSpectralRadius (G : EdgeSubshiftFi
     have hempty : (G.oneSidedShift : Set (ℕ → E)) = ∅ := by
       ext x; exact iff_of_false (fun _ ↦ IsEmpty.false (x 0)) id
     rw [hempty, Dynamics.coverEntropy_empty, matrixSpectralRadius_def]; simp [spectralRadius]
+
 /-- **Irreducible edge-shift entropy**: both two-sided and one-sided entropies equal
 `ENNReal.log (ENNReal.ofReal (matrixSpectralRadius (G.adjMatrix.map Nat.cast)))`. -/
 theorem sft_topologicalEntropy_eq_logSpectralRadius_of_isIrreducible
@@ -787,15 +845,18 @@ variable {U V : Type*} [Fintype U] [Fintype V]
 /-- **Williams elementary strong shift equivalence**: `A = R * S` and `B = S * R` over `ℕ`. -/
 def ElementaryStrongShiftEquiv (A : Matrix U U ℕ) (B : Matrix V V ℕ) : Prop :=
   ∃ (R : Matrix U V ℕ) (S : Matrix V U ℕ), A = R * S ∧ B = S * R
+
 /-- Definitional unfolding of `ElementaryStrongShiftEquiv`. -/
 theorem elementaryStrongShiftEquiv_def (A : Matrix U U ℕ) (B : Matrix V V ℕ) :
     ElementaryStrongShiftEquiv A B =
       ∃ (R : Matrix U V ℕ) (S : Matrix V U ℕ), A = R * S ∧ B = S * R := by rfl
+
 /-- Characterization of `ElementaryStrongShiftEquiv`. -/
 @[grind =] theorem elementaryStrongShiftEquiv_iff {A : Matrix U U ℕ} {B : Matrix V V ℕ} :
     ElementaryStrongShiftEquiv A B ↔
       ∃ (R : Matrix U V ℕ) (S : Matrix V U ℕ), A = R * S ∧ B = S * R := by
   rw [elementaryStrongShiftEquiv_def]
+
 /-- Symmetry of elementary strong shift equivalence. -/
 theorem ElementaryStrongShiftEquiv.symm {A : Matrix U U ℕ} {B : Matrix V V ℕ}
     (h : ElementaryStrongShiftEquiv A B) : ElementaryStrongShiftEquiv B A := by
@@ -809,21 +870,25 @@ inductive StrongShiftEquiv :
   | step {U V W : Type u} [Fintype U] [Fintype V] [Fintype W]
       {A : Matrix U U ℕ} {B : Matrix V V ℕ} {C : Matrix W W ℕ} :
       ElementaryStrongShiftEquiv A B → StrongShiftEquiv B C → StrongShiftEquiv A C
+
 /-- An elementary strong shift equivalence yields a strong shift equivalence. -/
 theorem StrongShiftEquiv.of_elementary {U V : Type u} [Fintype U] [Fintype V]
     {A : Matrix U U ℕ} {B : Matrix V V ℕ} (h : ElementaryStrongShiftEquiv A B) :
     StrongShiftEquiv A B := StrongShiftEquiv.step h (StrongShiftEquiv.refl B)
+
 /-- Transitivity of strong shift equivalence. -/
 theorem StrongShiftEquiv.trans {U V W : Type u} [Fintype U] [Fintype V] [Fintype W]
     {A : Matrix U U ℕ} {B : Matrix V V ℕ} {C : Matrix W W ℕ}
     (h₁ : StrongShiftEquiv A B) (h₂ : StrongShiftEquiv B C) : StrongShiftEquiv A C := by
   induction h₁ with | refl => exact h₂ | step hAB _ ih => exact StrongShiftEquiv.step hAB (ih h₂)
+
 /-- Symmetry of strong shift equivalence. -/
 theorem StrongShiftEquiv.symm {U V : Type u} [Fintype U] [Fintype V]
     {A : Matrix U U ℕ} {B : Matrix V V ℕ} (h : StrongShiftEquiv A B) : StrongShiftEquiv B A := by
   induction h with
   | refl A => exact StrongShiftEquiv.refl A
   | step hAB _ ih => exact ih.trans (StrongShiftEquiv.of_elementary hAB.symm)
+
 private lemma strongShiftEquiv_rec_dec {P : ∀ {U V : Type u} [Fintype U] [Fintype V]
     [DecidableEq U] [DecidableEq V], Matrix U U ℕ → Matrix V V ℕ → Prop}
     (hrefl : ∀ {U : Type u} [Fintype U] [DecidableEq U] (A : Matrix U U ℕ), P A A)
@@ -848,9 +913,11 @@ private def sseEdgeStep (a₁ a₂ : EdgeSubshiftFiniteType.MatrixEdge A) (h12 :
     EdgeSubshiftFiniteType.MatrixEdge B :=
   let s₁ := eA a₁.src a₁.tgt a₁.idx; let s₂ := eA a₂.src a₂.tgt a₂.idx
   ⟨s₁.1, s₂.1, (eB s₁.1 s₂.1).symm ⟨a₂.src, h12 ▸ s₁.2.2, s₂.2.1⟩⟩
+
 private lemma sseEdgeStep_congr {a₁ a₁' a₂ a₂' : EdgeSubshiftFiniteType.MatrixEdge A}
     (h₁ : a₁ = a₁') (h₂ : a₂ = a₂') (h12 : a₁.tgt = a₂.src) (h12' : a₁'.tgt = a₂'.src) :
     sseEdgeStep eA eB a₁ a₂ h12 = sseEdgeStep eA eB a₁' a₂' h12' := by subst h₁; subst h₂; rfl
+
 private lemma sseEdgeStep_cancel (a₀ a₁ a₂ : EdgeSubshiftFiniteType.MatrixEdge A)
     (h01 : a₀.tgt = a₁.src) (h12 : a₁.tgt = a₂.src) :
     sseEdgeStep eB eA (sseEdgeStep eA eB a₀ a₁ h01) (sseEdgeStep eA eB a₁ a₂ h12) rfl = a₁ := by
@@ -909,6 +976,7 @@ theorem elementaryStrongShiftEquiv_nonempty_subshiftEquiv {U V : Type*} [Fintype
       exact sseEdgeStep_congr eA eB (by simp [Subshift.coe_restrictShift, shift_apply])
         (by simp only [Subshift.coe_restrictShift, shift_apply]
             exact congrArg x.1 (add_assoc k n 1).symm) _ _⟩
+
 /-- **Williams conjugacy theorem**: strong shift equivalence induces a `SubshiftEquiv` conjugacy
 between the corresponding two-sided edge shifts. -/
 theorem strongShiftEquiv_nonempty_subshiftEquiv {U V : Type u} [Fintype U] [Fintype V]
@@ -923,9 +991,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The dynamical zeta denominator polynomial $\det(I - X A) \in \mathbb{Z}[X]$. -/
 noncomputable def dynamicalZetaPoly (A : Matrix V V ℕ) : ℤ[X] :=
   (1 - (Polynomial.X : ℤ[X]) • A.map (fun n : ℕ ↦ Polynomial.C (n : ℤ))).det
+
 /-- Definitional unfolding of `dynamicalZetaPoly`. -/
 theorem dynamicalZetaPoly_def (A : Matrix V V ℕ) : dynamicalZetaPoly A =
     (1 - (Polynomial.X : ℤ[X]) • A.map (fun n : ℕ ↦ Polynomial.C (n : ℤ))).det := by rfl
+
 /-- Evaluating `dynamicalZetaPoly A` at `1` recovers `Matrix.parrySullivanDet (A.map Nat.cast)`. -/
 @[simp, grind =] theorem eval_one_dynamicalZetaPoly (A : Matrix V V ℕ) :
     (dynamicalZetaPoly A).eval 1 = Matrix.parrySullivanDet (A.map (Nat.cast : ℕ → ℤ)) := by
@@ -941,12 +1011,14 @@ theorem elementaryStrongShiftEquiv_dynamicalZetaPoly {U V : Type*} [Fintype U] [
   rcases h with ⟨R, S, rfl, rfl⟩
   rw [dynamicalZetaPoly_def, dynamicalZetaPoly_def, map_poly_mul, map_poly_mul,
     ← Matrix.smul_mul, ← Matrix.mul_smul]; exact Matrix.det_one_sub_mul_comm _ _
+
 /-- Strong shift equivalence preserves `dynamicalZetaPoly`. -/
 theorem strongShiftEquiv_dynamicalZetaPoly {U V : Type u} [Fintype U] [Fintype V]
     [DecidableEq U] [DecidableEq V] {A : Matrix U U ℕ} {B : Matrix V V ℕ}
     (h : StrongShiftEquiv A B) : dynamicalZetaPoly A = dynamicalZetaPoly B :=
   strongShiftEquiv_rec_dec (P := fun A B ↦ dynamicalZetaPoly A = dynamicalZetaPoly B)
     (fun _ ↦ rfl) (fun hAB ih ↦ (elementaryStrongShiftEquiv_dynamicalZetaPoly hAB).trans ih) h
+
 /-- Strong shift equivalence preserves all positive-power traces `(A ^ n).trace`. -/
 theorem strongShiftEquiv_trace_pow {U V : Type u} [Fintype U] [Fintype V]
     [DecidableEq U] [DecidableEq V] {A : Matrix U U ℕ} {B : Matrix V V ℕ}
@@ -965,10 +1037,12 @@ variable {V E : Type*} [TopologicalSpace E] [DiscreteTopology E]
 /-- The set of `n`-periodic points of `G.twoSidedShift`. -/
 def edgeShiftPeriodicPoints (G : EdgeSubshiftFiniteType V E) (n : ℕ) : Set G.twoSidedShift :=
   {x : G.twoSidedShift | (G.twoSidedShift.restrictShift (1 : ℤ))^[n] x = x}
+
 /-- Definitional unfolding of `edgeShiftPeriodicPoints`. -/
 theorem edgeShiftPeriodicPoints_def (G : EdgeSubshiftFiniteType V E) (n : ℕ) :
     edgeShiftPeriodicPoints G n =
       {x : G.twoSidedShift | (G.twoSidedShift.restrictShift (1 : ℤ))^[n] x = x} := by rfl
+
 omit [DiscreteTopology E] in
 private lemma restrictShift_one_iterate (S : Subshift E ℤ) (n : ℕ) (x : S) :
     ((S.restrictShift (1 : ℤ))^[n] x).1 = shift (n : ℤ) x.1 := by
@@ -976,6 +1050,7 @@ private lemma restrictShift_one_iterate (S : Subshift E ℤ) (n : ℕ) (x : S) :
     rw [Function.iterate_succ_apply', Subshift.coe_restrictShift, ih]
     ext z; simp only [shift_apply, Nat.cast_add, Nat.cast_one]
     exact congrArg x.1 (add_assoc (n : ℤ) 1 z).symm
+
 /-- Coordinate characterization of `n`-periodic points of `G.twoSidedShift`. -/
 @[grind =] theorem mem_edgeShiftPeriodicPoints_iff (G : EdgeSubshiftFiniteType V E) (n : ℕ)
     {x : G.twoSidedShift} : x ∈ edgeShiftPeriodicPoints G n ↔
@@ -996,6 +1071,7 @@ private lemma periodic_eq_emod {E : Type*} {n : ℕ} {f : ℤ → E}
   conv_lhs => rw [show z = z % (n : ℤ) + (n : ℤ) * (z / (n : ℤ)) by
     linarith [Int.emod_add_mul_ediv z (n : ℤ)]]
   exact hmul _ _
+
 /-- **Periodic-point trace formula**: for every finite directed multigraph `G` and `n > 0`,
 `(edgeShiftPeriodicPoints G n).ncard = (G.adjMatrix ^ n).trace`. -/
 theorem ncard_edgeShiftPeriodicPoints_eq_trace {V E : Type*} [Fintype V] [DecidableEq V]
@@ -1056,6 +1132,7 @@ theorem ncard_edgeShiftPeriodicPoints_eq_trace {V E : Type*} [Fintype V] [Decida
   exact Set.ncard_congr (fun x hx ↦ (toWalk ⟨x, hx⟩).1) (fun x hx ↦ (toWalk ⟨x, hx⟩).2)
     (fun _ _ _ _ h ↦ congrArg Subtype.val (hbi.1 (Subtype.ext h)))
     (fun w hw ↦ by obtain ⟨x, hx⟩ := hbi.2 ⟨w, hw⟩; exact ⟨x.1, x.2, congrArg Subtype.val hx⟩)
+
 /-- **Bowen–Franks and Parry–Sullivan invariance under strong shift equivalence**. -/
 theorem strongShiftEquiv_preserves_bowenFranksGroup {U V : Type u} [Fintype U] [Fintype V]
     [DecidableEq U] [DecidableEq V] {A : Matrix U U ℕ} {B : Matrix V V ℕ}
@@ -1081,24 +1158,30 @@ section
 variable {A : Type*}
 /-- The **forbidden language** of `Y ⊆ A^ℕ`: the complement `(prefixLanguage Y)ᶜ`. -/
 def forbiddenLanguage (Y : Set (ℕ → A)) : Language A := (prefixLanguage Y)ᶜ
+
 /-- Definitional unfolding of `forbiddenLanguage`. -/
 theorem forbiddenLanguage_def (Y : Set (ℕ → A)) :
     forbiddenLanguage Y = (prefixLanguage Y)ᶜ := by rfl
+
 /-- Membership characterization for `forbiddenLanguage`. -/
 @[simp, grind =] theorem mem_forbiddenLanguage_iff {Y : Set (ℕ → A)} {w : List A} :
     w ∈ forbiddenLanguage Y ↔ w ∉ prefixLanguage Y := by rw [forbiddenLanguage_def]; rfl
+
 /-- The **minimal forbidden language** of `Y ⊆ A^ℕ`. -/
 def minimalForbiddenLanguage (Y : Set (ℕ → A)) : Language A :=
   {w : List A | w ∉ prefixLanguage Y ∧ ∀ u : List A, u <:+: w → u ≠ w → u ∈ prefixLanguage Y}
+
 /-- Definitional unfolding of `minimalForbiddenLanguage`. -/
 theorem minimalForbiddenLanguage_def (Y : Set (ℕ → A)) : minimalForbiddenLanguage Y =
     {w : List A | w ∉ prefixLanguage Y ∧ ∀ u : List A, u <:+: w → u ≠ w → u ∈ prefixLanguage Y} :=
   by rfl
+
 /-- Membership characterization for `minimalForbiddenLanguage`. -/
 @[grind =] theorem mem_minimalForbiddenLanguage_iff {Y : Set (ℕ → A)} {w : List A} :
     w ∈ minimalForbiddenLanguage Y ↔
       w ∉ prefixLanguage Y ∧ ∀ u : List A, u <:+: w → u ≠ w → u ∈ prefixLanguage Y := by
   rw [minimalForbiddenLanguage_def]; rfl
+
 private lemma prefixLanguage_factorial [TopologicalSpace A] (Y : Subshift A ℕ) {u v : List A}
     (huv : u <:+: v) (hv : v ∈ prefixLanguage (Y : Set (ℕ → A))) :
     u ∈ prefixLanguage (Y : Set (ℕ → A)) := by
@@ -1114,9 +1197,11 @@ private lemma prefixLanguage_factorial [TopologicalSpace A] (Y : Subshift A ℕ)
     rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (Nat.le_add_right _ _)]
     simp
   rw [hlhs, hrhs] at hget; simpa [shift_apply, Nat.add_comm] using Option.some.inj hget
+
 private lemma isRegular_univ_language (A : Type*) : Language.IsRegular (Set.univ : Language A) :=
   Language.isRegular_iff.mpr ⟨Unit, inferInstance, ⟨fun _ _ ↦ (), (), Set.univ⟩, by
     ext _; exact iff_of_true trivial trivial⟩
+
 private lemma isRegular_length_one_language (A : Type*) :
     Language.IsRegular ({w : List A | w.length = 1} : Language A) := by
   let M : DFA A (Fin 3) := ⟨fun s _ ↦ if s = 0 then 1 else 2, 0, {1}⟩
@@ -1128,6 +1213,7 @@ private lemma isRegular_length_one_language (A : Type*) :
         induction l with | nil => rfl | cons _ _ ih => simpa [M, DFA.evalFrom_cons] using ih
       have hev : M.eval (a :: b :: r) = 2 := by simpa [M, DFA.eval, DFA.evalFrom_cons] using h2 r
       simp [M, hev]
+
 private lemma prefixLanguage_isRegular_iff_finite_followerSetFamily (Y : Set (ℕ → A)) :
     Language.IsRegular (prefixLanguage Y) ↔ (followerSetFamily Y).Finite := by
   let L : Language A := prefixLanguage Y; change L.IsRegular ↔ (followerSetFamily Y).Finite
@@ -1213,6 +1299,7 @@ private lemma minimalForbiddenLanguage_isRegular_iff {A : Type*} [TopologicalSpa
       refine ⟨fun h ↦ by by_contra hne; exact h [] List.nil_infix (Ne.symm hne), ?_⟩
       rintro rfl u hu hne; exact absurd (List.eq_nil_of_infix_nil hu) hne
     rw [hM1, hL0]; exact iff_of_true Language.isRegular_one Language.isRegular_zero
+
 /-- **Regular forbidden language characterization of sofic shifts**:
 `Y.IsSofic ↔ (forbiddenLanguage (Y : Set (ℕ → A))).IsRegular`. -/
 theorem soficShift_iff_regularForbiddenLanguage {A : Type u} [TopologicalSpace A]
@@ -1222,6 +1309,7 @@ theorem soficShift_iff_regularForbiddenLanguage {A : Type u} [TopologicalSpace A
   rw [Subshift.isSofic_iff_finite_followerSetFamily,
     ← prefixLanguage_isRegular_iff_finite_followerSetFamily, forbiddenLanguage_def]
   exact (Language.IsRegular_compl (L := L)).symm
+
 /-- **Six-fold equivalence for one-sided sofic subshifts**. -/
 theorem soficShift_tfae {A : Type u} [TopologicalSpace A] [DiscreteTopology A] [Finite A]
     (Y : Subshift A ℕ) :
@@ -1254,15 +1342,18 @@ theorem soficShift_tfae {A : Type u} [TopologicalSpace A] [DiscreteTopology A] [
 /-! ### Section 5: Non-Degenerate Positive and Negative Witnesses -/
 /-- The `2 × 2` natural-number adjacency matrix `!![1, 1; 1, 0]` of the golden-mean shift. -/
 def goldenMeanNatMatrix : Matrix (Fin 2) (Fin 2) ℕ := Matrix.of ![![1, 1], ![1, 0]]
+
 /-- The golden-mean edge shift graph `ofMatrix goldenMeanNatMatrix`. -/
 def goldenMeanEdgeGraph :
     EdgeSubshiftFiniteType (Fin 2) (EdgeSubshiftFiniteType.MatrixEdge goldenMeanNatMatrix) :=
   EdgeSubshiftFiniteType.ofMatrix goldenMeanNatMatrix
+
 /-- The golden-mean edge shift graph is essential. -/
 theorem goldenMeanEdgeGraph_isEssential : goldenMeanEdgeGraph.IsEssential := by
   rw [goldenMeanEdgeGraph, EdgeSubshiftFiniteType.isEssential_ofMatrix_iff]
   exact ⟨fun i ↦ by fin_cases i <;> exact ⟨0, by decide⟩,
     fun j ↦ by fin_cases j <;> exact ⟨0, by decide⟩⟩
+
 /-- The real golden-mean adjacency matrix is irreducible. -/
 theorem isIrreducible_goldenMeanNatMatrix :
     (goldenMeanNatMatrix.map (Nat.cast : ℕ → ℝ)).IsIrreducible := by
@@ -1272,6 +1363,7 @@ theorem isIrreducible_goldenMeanNatMatrix :
   have hpos : 0 < (goldenMeanNatMatrix ^ 2) i j := by
     rw [sq, Matrix.mul_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;> decide
   exact_mod_cast hpos
+
 /-- The spectral radius of `goldenMeanNatMatrix` is the golden ratio `(1 + √5) / 2`. -/
 theorem matrixSpectralRadius_goldenMeanNatMatrix :
     matrixSpectralRadius (goldenMeanNatMatrix.map (Nat.cast : ℕ → ℝ)) = (1 + Real.sqrt 5) / 2 := by
@@ -1288,6 +1380,7 @@ theorem matrixSpectralRadius_goldenMeanNatMatrix :
   have hr : r = φ := isIrreducible_goldenMeanNatMatrix.eq_of_mulVec_eq_smul_of_nonneg
     (fun i ↦ by fin_cases i <;> simp [u, hφ]) hAu hw_nn hw_ne hMw
   rw [matrixSpectralRadius_def, hspec, hr, ENNReal.toReal_ofReal hφ.le]
+
 /-- **Golden-mean edge-shift entropy witness**: exact entropy `log ((1 + √5) / 2) ∈ (0, log 2)`. -/
 theorem coverEntropy_goldenMeanEdgeGraph :
     Dynamics.coverEntropy ⇑(Dynamics.twoSidedShift _)
@@ -1312,6 +1405,7 @@ theorem coverEntropy_goldenMeanEdgeGraph :
       (ENNReal.ofReal_lt_ofReal_iff (by linarith)).mpr (by linarith)),
     ENNReal.log_lt_log ((show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp) ▸
       (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr (by linarith))⟩⟩
+
 /-- **Strictly sofic vs non-sofic forbidden-language witness**. -/
 private theorem sunnySideUp_vs_increasingGap_witness :
     (¬ sunnySideUpSubshift.IsOfFiniteType ∧
@@ -1326,6 +1420,7 @@ private theorem sunnySideUp_vs_increasingGap_witness :
       (minimalForbiddenLanguage_isRegular_iff _).mpr (Language.IsRegular_compl.mp hssu)⟩,
     ⟨hig, fun h ↦ hig (Language.IsRegular_compl.mpr
       ((minimalForbiddenLanguage_isRegular_iff _).mp h))⟩⟩
+
 /-- **Positive strong shift equivalence witness**: `![![2]]` and `![![1, 1], ![1, 1]]` are
 strongly shift equivalent with conjugate edge shifts and equal dynamical zeta polynomial. -/
 theorem fullTwoShift_strongShiftEquiv_allOnes :
@@ -1345,6 +1440,7 @@ theorem fullTwoShift_strongShiftEquiv_allOnes :
       by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]⟩
   exact ⟨hsse, strongShiftEquiv_nonempty_subshiftEquiv hsse,
     strongShiftEquiv_dynamicalZetaPoly hsse⟩
+
 /-- **Negative Bowen–Franks sharpness witness**: `![![2]]` and `![![3]]` have distinct
 Parry–Sullivan determinants (`-1 ≠ -2`) and non-isomorphic Bowen–Franks groups (`0` vs `ℤ/2ℤ`). -/
 private theorem not_strongShiftEquiv_two_three_witness :

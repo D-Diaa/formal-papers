@@ -59,18 +59,25 @@ namespace StructMatrix
 private lemma or_five_tail_reorder {P₁ P₂ P₃ A B C D E G : Prop} :
     P₁ ∨ P₂ ∨ P₃ ∨ (A ∧ B ∧ C ∧ D ∧ E) ∨ (A ∧ B ∧ C ∧ G) ↔
       P₁ ∨ P₂ ∨ P₃ ∨ (B ∧ A ∧ C ∧ E ∧ D) ∨ (B ∧ A ∧ C ∧ G) := by tauto
+
 private lemma or_two_tail_reorder {P₁ A B C D E : Prop} :
     P₁ ∨ (A ∧ B ∧ C ∧ D ∧ E) ↔ P₁ ∨ (B ∧ A ∧ C ∧ D ∧ E) := by tauto
+
 private lemma and_six_reorder {A B C D E G : Prop} :
     A ∧ B ∧ C ∧ D ∧ E ∧ G ↔ E ∧ D ∧ G ∧ B ∧ A ∧ C := by tauto
+
 private lemma mul_left_mid_comm {R : Type*} [CommRing R] (a b c : R) :
     (a * b) * c = c * b * a := by ring
+
 private lemma mul_left_double_comm {R : Type*} [CommRing R] (a b c : R) :
     2 * a * b * c = 2 * a * c * b := by ring
+
 private lemma mul_four_sq_comm {R : Type*} [CommRing R] (a c : R) :
     4 * a ^ 2 * c = 4 * c * a ^ 2 := by ring
+
 private lemma mul_insep_mid_comm {R : Type*} [CommRing R] (a c b : R) :
     a * c * b ^ 2 = c * a * b ^ 2 := by ring
+
 private lemma sq_mul_sq_comm {R : Type*} [CommRing R] (a c : R) :
     a ^ 2 * c ^ 2 = c ^ 2 * a ^ 2 := by ring
 
@@ -156,9 +163,11 @@ variable {R : Type*} [CommRing R]
 /-- First left-ideal quadratic polynomial `l₁(y) = y ^ 2 * α₄ + y * (α₃ - β₄) - β₃`. -/
 def evalLeftQuad1 (M : StructMatrix R) (y : R) : R :=
   y ^ 2 * M.α₄ + y * (M.α₃ - M.β₄) - M.β₃
+
 /-- Second left-ideal quadratic polynomial `l₂(y) = y ^ 2 * α₂ + y * (α₁ - β₂) - β₁`. -/
 def evalLeftQuad2 (M : StructMatrix R) (y : R) : R :=
   y ^ 2 * M.α₂ + y * (M.α₁ - M.β₂) - M.β₁
+
 /-- Solution set `{y | l₁(y) = 0 ∧ l₂(y) = 0}` of the left-ideal paired quadratic system. -/
 def leftIdealSlopeSet (M : StructMatrix R) : Set R :=
   {y | M.evalLeftQuad1 y = 0 ∧ M.evalLeftQuad2 y = 0}
@@ -166,12 +175,15 @@ def leftIdealSlopeSet (M : StructMatrix R) : Set R :=
 /-- Definitional unfolding of `evalLeftQuad1`. -/
 theorem evalLeftQuad1_def (M : StructMatrix R) (y : R) :
     M.evalLeftQuad1 y = y ^ 2 * M.α₄ + y * (M.α₃ - M.β₄) - M.β₃ := rfl
+
 /-- Definitional unfolding of `evalLeftQuad2`. -/
 theorem evalLeftQuad2_def (M : StructMatrix R) (y : R) :
     M.evalLeftQuad2 y = y ^ 2 * M.α₂ + y * (M.α₁ - M.β₂) - M.β₁ := rfl
+
 /-- Definitional unfolding of `leftIdealSlopeSet`. -/
 theorem leftIdealSlopeSet_def (M : StructMatrix R) :
     M.leftIdealSlopeSet = {y | M.evalLeftQuad1 y = 0 ∧ M.evalLeftQuad2 y = 0} := rfl
+
 /-- Membership characterization for `leftIdealSlopeSet`. -/
 @[simp, grind =] theorem mem_leftIdealSlopeSet_iff (M : StructMatrix R) {y : R} :
     y ∈ M.leftIdealSlopeSet ↔ M.evalLeftQuad1 y = 0 ∧ M.evalLeftQuad2 y = 0 := Iff.rfl
@@ -197,6 +209,7 @@ theorem isLeftIdealEigenEq_def (M : StructMatrix R) (x y s t l : R) :
     M.IsLeftIdealEigenEq x y s t l =
       (-(x * l) + s * x * M.α₁ + s * y * M.α₂ + t * x * M.α₃ + t * y * M.α₄ = 0 ∧
         -(y * l) + s * x * M.β₁ + s * y * M.β₂ + t * x * M.β₃ + t * y * M.β₄ = 0) := rfl
+
 /-- Characterization of `IsLeftIdealEigenEq`. -/
 @[simp, grind =] theorem isLeftIdealEigenEq_iff (M : StructMatrix R) (x y s t l : R) :
     M.IsLeftIdealEigenEq x y s t l ↔
@@ -469,9 +482,11 @@ variable {R : Type*} [CommRing R]
 /-- First right-ideal quadratic polynomial `r₁(y) = y ^ 2 * α₄ + y * (α₂ - β₄) - β₂`. -/
 def evalRightQuad1 (M : StructMatrix R) (y : R) : R :=
   y ^ 2 * M.α₄ + y * (M.α₂ - M.β₄) - M.β₂
+
 /-- Second right-ideal quadratic polynomial `r₂(y) = y ^ 2 * α₃ + y * (α₁ - β₃) - β₁`. -/
 def evalRightQuad2 (M : StructMatrix R) (y : R) : R :=
   y ^ 2 * M.α₃ + y * (M.α₁ - M.β₃) - M.β₁
+
 /-- Solution set `{y | r₁(y) = 0 ∧ r₂(y) = 0}` of the right-ideal paired quadratic system. -/
 def rightIdealSlopeSet (M : StructMatrix R) : Set R :=
   {y | M.evalRightQuad1 y = 0 ∧ M.evalRightQuad2 y = 0}
@@ -479,12 +494,15 @@ def rightIdealSlopeSet (M : StructMatrix R) : Set R :=
 /-- Definitional unfolding of `evalRightQuad1`. -/
 theorem evalRightQuad1_def (M : StructMatrix R) (y : R) :
     M.evalRightQuad1 y = y ^ 2 * M.α₄ + y * (M.α₂ - M.β₄) - M.β₂ := rfl
+
 /-- Definitional unfolding of `evalRightQuad2`. -/
 theorem evalRightQuad2_def (M : StructMatrix R) (y : R) :
     M.evalRightQuad2 y = y ^ 2 * M.α₃ + y * (M.α₁ - M.β₃) - M.β₁ := rfl
+
 /-- Definitional unfolding of `rightIdealSlopeSet`. -/
 theorem rightIdealSlopeSet_def (M : StructMatrix R) :
     M.rightIdealSlopeSet = {y | M.evalRightQuad1 y = 0 ∧ M.evalRightQuad2 y = 0} := rfl
+
 /-- Membership characterization for `rightIdealSlopeSet`. -/
 @[simp, grind =] theorem mem_rightIdealSlopeSet_iff (M : StructMatrix R) {y : R} :
     y ∈ M.rightIdealSlopeSet ↔ M.evalRightQuad1 y = 0 ∧ M.evalRightQuad2 y = 0 := Iff.rfl
@@ -510,6 +528,7 @@ theorem isRightIdealEigenEq_def (M : StructMatrix R) (x y s t l : R) :
     M.IsRightIdealEigenEq x y s t l =
       (-(x * l) + s * x * M.α₁ + x * t * M.α₂ + y * s * M.α₃ + t * y * M.α₄ = 0 ∧
         -(y * l) + s * x * M.β₁ + x * t * M.β₂ + y * s * M.β₃ + t * y * M.β₄ = 0) := rfl
+
 /-- Characterization of `IsRightIdealEigenEq`. -/
 @[simp, grind =] theorem isRightIdealEigenEq_iff (M : StructMatrix R) (x y s t l : R) :
     M.IsRightIdealEigenEq x y s t l ↔
@@ -789,6 +808,7 @@ def twoSidedIdealSlopeSet (M : StructMatrix R) : Set R :=
 /-- Definitional unfolding of `twoSidedIdealSlopeSet`. -/
 theorem twoSidedIdealSlopeSet_def (M : StructMatrix R) :
     M.twoSidedIdealSlopeSet = M.leftIdealSlopeSet ∩ M.rightIdealSlopeSet := rfl
+
 /-- Membership characterization for `twoSidedIdealSlopeSet`. -/
 @[simp, grind =] theorem mem_twoSidedIdealSlopeSet_iff (M : StructMatrix R) {y : R} :
     y ∈ M.twoSidedIdealSlopeSet ↔
@@ -1021,30 +1041,37 @@ variable {R : Type*} [CommRing R]
 def seqRes1 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -x₀ * M.α₁ ^ 2 - y₀ * M.α₃ * M.α₁ + M.α₁ - x₀ * M.α₃ * M.β₁ + y₀ * M.α₄ * M.β₁ -
     y₀ * M.α₂ * M.β₃ - y₀ * M.α₃ * M.β₃
+
 /-- Second left-quasiunit residual (`t * x` coefficient of the first coordinate defect). -/
 def seqRes2 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -x₀ * M.α₁ * M.α₂ - y₀ * M.β₄ * M.α₂ + M.α₂ - y₀ * M.α₁ * M.α₄ - x₀ * M.α₄ * M.β₁ +
     y₀ * M.α₄ * M.β₂ - y₀ * M.α₄ * M.β₃
+
 /-- Third left-quasiunit residual (`s * y` coefficient of the first coordinate defect). -/
 def seqRes3 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -x₀ * M.α₁ * M.α₂ + x₀ * M.β₃ * M.α₂ + M.α₃ - y₀ * M.α₁ * M.α₄ - x₀ * M.α₄ * M.β₁ -
     x₀ * M.α₃ * M.β₂ - y₀ * M.α₃ * M.β₄
+
 /-- Fourth left-quasiunit residual (`t * y` coefficient of the first coordinate defect). -/
 def seqRes4 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -x₀ * M.α₂ ^ 2 - x₀ * M.α₃ * M.α₂ - y₀ * M.α₄ * M.α₂ + x₀ * M.β₄ * M.α₂ + x₀ * M.α₁ * M.α₄ +
     M.α₄ - 2 * x₀ * M.α₄ * M.β₂ - y₀ * M.α₄ * M.β₄
+
 /-- Fifth left-quasiunit residual (`s * x` coefficient of the second coordinate defect). -/
 def seqRes5 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -y₀ * M.β₃ ^ 2 + y₀ * M.α₁ * M.β₃ - x₀ * M.β₁ * M.β₃ - y₀ * M.β₂ * M.β₃ - x₀ * M.α₁ * M.β₁ -
     2 * y₀ * M.α₃ * M.β₁ + M.β₁ + y₀ * M.β₁ * M.β₄
+
 /-- Sixth left-quasiunit residual (`t * x` coefficient of the second coordinate defect). -/
 def seqRes6 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -y₀ * M.α₄ * M.β₁ - x₀ * M.β₄ * M.β₁ - x₀ * M.α₁ * M.β₂ - y₀ * M.α₃ * M.β₂ + M.β₂ +
     y₀ * M.α₂ * M.β₃ - y₀ * M.β₃ * M.β₄
+
 /-- Seventh left-quasiunit residual (`s * y` coefficient of the second coordinate defect). -/
 def seqRes7 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -x₀ * M.α₂ * M.β₁ + x₀ * M.α₃ * M.β₁ - y₀ * M.α₄ * M.β₁ - x₀ * M.β₄ * M.β₁ -
     x₀ * M.α₁ * M.β₃ + M.β₃ - y₀ * M.β₃ * M.β₄
+
 /-- Eighth left-quasiunit residual (`t * y` coefficient of the second coordinate defect). -/
 def seqRes8 (M : StructMatrix R) (x₀ y₀ : R) : R :=
   -y₀ * M.β₄ ^ 2 - x₀ * M.β₂ * M.β₄ + M.β₄ + x₀ * M.α₄ * M.β₁ - x₀ * M.α₂ * M.β₂ -
@@ -1054,30 +1081,37 @@ def seqRes8 (M : StructMatrix R) (x₀ y₀ : R) : R :=
 theorem seqRes1_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes1 x₀ y₀ = -x₀ * M.α₁ ^ 2 - y₀ * M.α₃ * M.α₁ + M.α₁ - x₀ * M.α₃ * M.β₁ +
       y₀ * M.α₄ * M.β₁ - y₀ * M.α₂ * M.β₃ - y₀ * M.α₃ * M.β₃ := rfl
+
 /-- Definitional unfolding of `seqRes2`. -/
 theorem seqRes2_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes2 x₀ y₀ = -x₀ * M.α₁ * M.α₂ - y₀ * M.β₄ * M.α₂ + M.α₂ - y₀ * M.α₁ * M.α₄ -
       x₀ * M.α₄ * M.β₁ + y₀ * M.α₄ * M.β₂ - y₀ * M.α₄ * M.β₃ := rfl
+
 /-- Definitional unfolding of `seqRes3`. -/
 theorem seqRes3_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes3 x₀ y₀ = -x₀ * M.α₁ * M.α₂ + x₀ * M.β₃ * M.α₂ + M.α₃ - y₀ * M.α₁ * M.α₄ -
       x₀ * M.α₄ * M.β₁ - x₀ * M.α₃ * M.β₂ - y₀ * M.α₃ * M.β₄ := rfl
+
 /-- Definitional unfolding of `seqRes4`. -/
 theorem seqRes4_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes4 x₀ y₀ = -x₀ * M.α₂ ^ 2 - x₀ * M.α₃ * M.α₂ - y₀ * M.α₄ * M.α₂ + x₀ * M.β₄ * M.α₂ +
       x₀ * M.α₁ * M.α₄ + M.α₄ - 2 * x₀ * M.α₄ * M.β₂ - y₀ * M.α₄ * M.β₄ := rfl
+
 /-- Definitional unfolding of `seqRes5`. -/
 theorem seqRes5_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes5 x₀ y₀ = -y₀ * M.β₃ ^ 2 + y₀ * M.α₁ * M.β₃ - x₀ * M.β₁ * M.β₃ - y₀ * M.β₂ * M.β₃ -
       x₀ * M.α₁ * M.β₁ - 2 * y₀ * M.α₃ * M.β₁ + M.β₁ + y₀ * M.β₁ * M.β₄ := rfl
+
 /-- Definitional unfolding of `seqRes6`. -/
 theorem seqRes6_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes6 x₀ y₀ = -y₀ * M.α₄ * M.β₁ - x₀ * M.β₄ * M.β₁ - x₀ * M.α₁ * M.β₂ -
       y₀ * M.α₃ * M.β₂ + M.β₂ + y₀ * M.α₂ * M.β₃ - y₀ * M.β₃ * M.β₄ := rfl
+
 /-- Definitional unfolding of `seqRes7`. -/
 theorem seqRes7_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes7 x₀ y₀ = -x₀ * M.α₂ * M.β₁ + x₀ * M.α₃ * M.β₁ - y₀ * M.α₄ * M.β₁ -
       x₀ * M.β₄ * M.β₁ - x₀ * M.α₁ * M.β₃ + M.β₃ - y₀ * M.β₃ * M.β₄ := rfl
+
 /-- Definitional unfolding of `seqRes8`. -/
 theorem seqRes8_def (M : StructMatrix R) (x₀ y₀ : R) :
     M.seqRes8 x₀ y₀ = -y₀ * M.β₄ ^ 2 - x₀ * M.β₂ * M.β₄ + M.β₄ + x₀ * M.α₄ * M.β₁ -
@@ -1094,6 +1128,7 @@ theorem isLeftQuasiunitCoords_def (M : StructMatrix R) (x₀ y₀ : R) :
       (M.seqRes1 x₀ y₀ = 0 ∧ M.seqRes2 x₀ y₀ = 0 ∧ M.seqRes3 x₀ y₀ = 0 ∧ M.seqRes4 x₀ y₀ = 0 ∧
         M.seqRes5 x₀ y₀ = 0 ∧ M.seqRes6 x₀ y₀ = 0 ∧ M.seqRes7 x₀ y₀ = 0 ∧ M.seqRes8 x₀ y₀ = 0) :=
   rfl
+
 /-- Characterization of `IsLeftQuasiunitCoords`. -/
 @[simp, grind =] theorem isLeftQuasiunitCoords_iff (M : StructMatrix R) (x₀ y₀ : R) :
     M.IsLeftQuasiunitCoords x₀ y₀ ↔
@@ -1169,24 +1204,29 @@ section Witnesses
 theorem isLeftIdealEigenEq_rat_witness :
     (StructMatrix.mk (1 : ℚ) 0 0 0 0 0 0 0).IsLeftIdealEigenEq 1 0 1 0 1 := by
   rw [isLeftIdealEigenEq_iff]; norm_num
+
 /-- Negative witness for `IsLeftIdealEigenEq` on `ℚ`. -/
 theorem not_isLeftIdealEigenEq_rat_witness :
     ¬ (StructMatrix.mk (1 : ℚ) 0 0 0 0 0 0 0).IsLeftIdealEigenEq 1 0 1 0 0 := by
   rw [isLeftIdealEigenEq_iff]; norm_num
+
 /-- Positive witness for `IsRightIdealEigenEq` on `ℚ`. -/
 theorem isRightIdealEigenEq_rat_witness :
     (StructMatrix.mk (1 : ℚ) 0 0 0 0 0 0 0).IsRightIdealEigenEq 1 0 1 0 1 := by
   rw [isRightIdealEigenEq_iff]; norm_num
+
 /-- Negative witness for `IsRightIdealEigenEq` on `ℚ`. -/
 theorem not_isRightIdealEigenEq_rat_witness :
     ¬ (StructMatrix.mk (1 : ℚ) 0 0 0 0 0 0 0).IsRightIdealEigenEq 1 0 1 0 0 := by
   rw [isRightIdealEigenEq_iff]; norm_num
+
 /-- Positive witness for `IsLeftQuasiunitCoords` on `ℚ`. -/
 theorem isLeftQuasiunitCoords_rat_witness :
     (StructMatrix.mk (1 : ℚ) 0 0 0 0 0 0 0).IsLeftQuasiunitCoords 1 0 := by
   rw [isLeftQuasiunitCoords_iff, seqRes1_def, seqRes2_def, seqRes3_def, seqRes4_def,
     seqRes5_def, seqRes6_def, seqRes7_def, seqRes8_def]
   norm_num
+
 /-- Negative witness for `IsLeftQuasiunitCoords` on `ℚ`. -/
 theorem not_isLeftQuasiunitCoords_rat_witness :
     ¬ (StructMatrix.mk (1 : ℚ) 0 0 0 0 0 0 0).IsLeftQuasiunitCoords 0 0 := by

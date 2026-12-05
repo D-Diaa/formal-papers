@@ -155,6 +155,7 @@ theorem isGFamilyQuandle_def (act : G → X → X → X) :
         (∀ x y : X, act 1 x y = x) ∧
         (∀ (g h : G) (x y z : X),
           act h (act g x y) z = act (h⁻¹ * g * h) (act h x z) (act h y z))) := rfl
+
 /-- Characterization of `PaperLib.GFamilyQuandle.IsGFamilyQuandle` via its four axioms. -/
 @[grind =] theorem isGFamilyQuandle_iff (act : G → X → X → X) :
     IsGFamilyQuandle act ↔
@@ -163,10 +164,12 @@ theorem isGFamilyQuandle_def (act : G → X → X → X) :
         (∀ x y : X, act 1 x y = x) ∧
         (∀ (g h : G) (x y z : X),
           act h (act g x y) z = act (h⁻¹ * g * h) (act h x z) (act h y z)) := Iff.rfl
+
 /-- Computable decidability of `PaperLib.GFamilyQuandle.IsGFamilyQuandle` on finite carriers. -/
 instance instDecidableIsGFamilyQuandle [Fintype G] [Fintype X] [DecidableEq X]
     (act : G → X → X → X) : Decidable (IsGFamilyQuandle act) := by
   unfold IsGFamilyQuandle; infer_instance
+
 /-- Criterion for `PaperLib.GFamilyQuandle.IsGFamilyQuandle` deducing `act 1 x y = x` from
 injectivity of `x ↦ act 1 x y` and the group-composition law at `1`. -/
 theorem isGFamilyQuandle_of_injective_one {act : G → X → X → X}
@@ -184,18 +187,23 @@ variable {G X : Type*} [Group G] [GFamilyQuandle G X]
 /-- Idempotency $x *^g x = x$ in a $G$-family of quandles. -/
 @[simp, grind =] theorem act_self (g : G) (x : X) : act g x x = x :=
   (isGFamilyQuandle (G := G) (X := X)).1 g x
+
 /-- Right-action composition $(x *^g y) *^h y = x *^{gh} y$ with the same acting element `y`. -/
 @[simp, grind =] theorem act_act_same (g h : G) (x y : X) : act h (act g x y) y = act (g * h) x y :=
   (isGFamilyQuandle (G := G) (X := X)).2.1 g h x y
+
 /-- Triviality of the identity group element action $x *^1 y = x$. -/
 @[simp, grind =] theorem act_one (x y : X) : act (1 : G) x y = x :=
   (isGFamilyQuandle (G := G) (X := X)).2.2.1 x y
+
 /-- Right-inverse cancellation $(x *^g y) *^{g^{-1}} y = x$. -/
 @[grind =] theorem act_inv_cancel (g : G) (x y : X) : act g⁻¹ (act g x y) y = x := by
   rw [act_act_same, mul_inv_cancel, act_one]
+
 /-- Left-inverse cancellation $(x *^{g^{-1}} y) *^g y = x$. -/
 @[grind =] theorem act_cancel_inv (g : G) (x y : X) : act g (act g⁻¹ x y) y = x := by
   rw [act_act_same, inv_mul_cancel, act_one]
+
 /-- Twisted right self-distributivity $(x *^g y) *^h z = (x *^h z) *^{h^{-1}gh} (y *^h z)$. -/
 theorem right_distrib (g h : G) (x y z : X) :
     act h (act g x y) z = act (h⁻¹ * g * h) (act h x z) (act h y z) :=
@@ -211,20 +219,25 @@ inverse `x ↦ act g⁻¹ x y`. -/
   invFun x := act g⁻¹ x y
   left_inv x := act_inv_cancel g x y
   right_inv x := act_cancel_inv g x y
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.actEquiv G g y` at `x : X`. -/
 @[simp, grind =] theorem actEquiv_apply (G : Type*) [Group G] {X : Type*} [GFamilyQuandle G X]
     (g : G) (y x : X) : actEquiv G g y x = act g x y := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.actEquiv G g y).symm` at `x : X`. -/
 @[simp, grind =] theorem actEquiv_symm_apply (G : Type*) [Group G] {X : Type*} [GFamilyQuandle G X]
     (g : G) (y x : X) : (actEquiv G g y).symm x = act g⁻¹ x y := rfl
+
 /-- Inverse of `PaperLib.GFamilyQuandle.actEquiv G g y` equals
 `PaperLib.GFamilyQuandle.actEquiv G g⁻¹ y`. -/
 theorem actEquiv_symm (G : Type*) [Group G] {X : Type*} [GFamilyQuandle G X] (g : G) (y : X) :
     (actEquiv G g y).symm = actEquiv G g⁻¹ y := by ext x; rfl
+
 /-- At `1 : G`, `PaperLib.GFamilyQuandle.actEquiv G 1 y` is the identity equivalence
 `Equiv.refl X`. -/
 @[simp] theorem actEquiv_one (G : Type*) [Group G] {X : Type*} [GFamilyQuandle G X] (y : X) :
     actEquiv G (1 : G) y = Equiv.refl X := by ext x; simp
+
 /-- Compatibility of `PaperLib.GFamilyQuandle.actEquiv` with group multiplication in diagram
 order. -/
 theorem actEquiv_mul (G : Type*) [Group G] {X : Type*} [GFamilyQuandle G X] (g h : G) (y : X) :
@@ -243,32 +256,43 @@ section Carrier
 variable {G X : Type*} {g : G}
 /-- Extracting `.val` after `PaperLib.GFamilyQuandle.FiberQuandle.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : X) : (ofVal (G := G) (g := g) x).val = x := rfl
+
 /-- Wrapping `x.val` via `PaperLib.GFamilyQuandle.FiberQuandle.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val (x : FiberQuandle G X g) : ofVal x.val = x := rfl
+
 variable (G X g) in
 /-- Canonical bijection between `PaperLib.GFamilyQuandle.FiberQuandle G X g` and `X`. -/
 @[expose] def equiv : FiberQuandle G X g ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.FiberQuandle.equiv G X g`. -/
 @[simp, grind =] theorem equiv_apply (x : FiberQuandle G X g) : equiv G X g x = x.val := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.FiberQuandle.equiv G X g).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv G X g).symm x = ofVal x := rfl
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (FiberQuandle G X g) := h.map ofVal
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (FiberQuandle G X g) := ⟨ofVal default⟩
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` is a subsingleton whenever `X` is. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (FiberQuandle G X g) :=
   (equiv G X g).injective.subsingleton
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (FiberQuandle G X g) :=
   (equiv G X g).symm.injective.nontrivial
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (FiberQuandle G X g) :=
   Finite.of_equiv X (equiv G X g).symm
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` carries a canonical `Fintype` structure whenever
 `X` does. -/
 instance instFintype [Fintype X] : Fintype (FiberQuandle G X g) :=
   Fintype.ofEquiv X (equiv G X g).symm
+
 /-- `PaperLib.GFamilyQuandle.FiberQuandle G X g` inherits decidable equality from `X`. -/
 instance instDecidableEq [DecidableEq X] : DecidableEq (FiberQuandle G X g) :=
   (equiv G X g).decidableEq
@@ -285,10 +309,12 @@ instance instQuandle : Quandle (FiberQuandle G X g) where
   left_inv y x := FiberQuandle.ext (act_inv_cancel g x.val y.val)
   right_inv y x := FiberQuandle.ext (act_cancel_inv g x.val y.val)
   fix := FiberQuandle.ext (act_self g _)
+
 /-- Forward quandle operation on `PaperLib.GFamilyQuandle.FiberQuandle G X g`:
 `y ◃ x = ofVal (act g x.val y.val)`. -/
 @[simp, grind =] theorem act_eq (y x : FiberQuandle G X g) :
     y ◃ x = ofVal (GFamilyQuandle.act g x.val y.val) := rfl
+
 /-- Inverse quandle operation on `PaperLib.GFamilyQuandle.FiberQuandle G X g`:
 `y ◃⁻¹ x = ofVal (act g⁻¹ x.val y.val)`. -/
 @[simp, grind =] theorem invAct_eq (y x : FiberQuandle G X g) :
@@ -329,47 +355,63 @@ variable {G : Type*} [Group G] {X Y Z W : Type*}
 instance instFunLike : FunLike (GFamilyQuandleHom G X Y) X Y where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 /-- `f.toFun` agrees with coercing `f` to a function. -/
 @[simp] theorem toFun_eq_coe (f : GFamilyQuandleHom G X Y) : f.toFun = f := rfl
+
 /-- Two $G$-family quandle homomorphisms are equal iff they agree pointwise. -/
 @[ext] theorem ext {f₁ f₂ : GFamilyQuandleHom G X Y} (h : ∀ x : X, f₁ x = f₂ x) : f₁ = f₂ :=
   DFunLike.ext f₁ f₂ h
+
 /-- Every $G$-family quandle homomorphism intertwines `PaperLib.GFamilyQuandle.act g`. -/
 @[simp, grind =] theorem map_act (f : GFamilyQuandleHom G X Y) (g : G) (x y : X) :
     f (GFamilyQuandle.act g x y) = GFamilyQuandle.act g (f x) (f y) := f.map_act' g x y
+
 /-- Every $G$-family quandle homomorphism intertwines `PaperLib.GFamilyQuandle.actEquiv`. -/
 theorem map_actEquiv (f : GFamilyQuandleHom G X Y) (g : G) (y x : X) :
     f (GFamilyQuandle.actEquiv G g y x) = GFamilyQuandle.actEquiv G g (f y) (f x) :=
   f.map_act g x y
+
 variable (G X) in
 /-- Identity $G$-family quandle homomorphism on `X`. -/
 @[expose] def id : GFamilyQuandleHom G X X := ⟨_root_.id, fun _ _ _ ↦ rfl⟩
+
 /-- `PaperLib.GFamilyQuandleHom G X X` is inhabited by `PaperLib.GFamilyQuandleHom.id G X`. -/
 instance instInhabited : Inhabited (GFamilyQuandleHom G X X) := ⟨id G X⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandleHom.id G X`. -/
 @[simp, grind =] theorem id_apply (x : X) : id G X x = x := rfl
+
 /-- Coercion of `PaperLib.GFamilyQuandleHom.id G X` to a function is `id`. -/
 @[simp] theorem coe_id : ⇑(id G X) = _root_.id := rfl
+
 /-- Composition of $G$-family quandle homomorphisms. -/
 @[expose] def comp (f₂ : GFamilyQuandleHom G Y Z) (f₁ : GFamilyQuandleHom G X Y) :
     GFamilyQuandleHom G X Z := ⟨f₂ ∘ f₁, fun g x y ↦ by simp⟩
+
 /-- Evaluation of `f₂.comp f₁` at `x : X`. -/
 @[simp, grind =] theorem comp_apply (f₂ : GFamilyQuandleHom G Y Z) (f₁ : GFamilyQuandleHom G X Y)
     (x : X) : f₂.comp f₁ x = f₂ (f₁ x) := rfl
+
 /-- Function coercion of `f₂.comp f₁` equals `f₂ ∘ f₁`. -/
 @[simp] theorem coe_comp (f₂ : GFamilyQuandleHom G Y Z) (f₁ : GFamilyQuandleHom G X Y) :
     ⇑(f₂.comp f₁) = f₂ ∘ f₁ := rfl
+
 /-- Right identity law for `PaperLib.GFamilyQuandleHom.comp`. -/
 @[simp] theorem comp_id (f : GFamilyQuandleHom G X Y) : f.comp (id G X) = f := by ext; rfl
+
 /-- Left identity law for `PaperLib.GFamilyQuandleHom.comp`. -/
 @[simp] theorem id_comp (f : GFamilyQuandleHom G X Y) : (id G Y).comp f = f := by ext; rfl
+
 /-- Associativity of composition for $G$-family quandle homomorphisms. -/
 theorem comp_assoc (f₃ : GFamilyQuandleHom G Z W) (f₂ : GFamilyQuandleHom G Y Z)
     (f₁ : GFamilyQuandleHom G X Y) : (f₃.comp f₂).comp f₁ = f₃.comp (f₂.comp f₁) := by ext; rfl
+
 /-- Induced quandle homomorphism on the fiber quandles at `g : G`. -/
 @[expose] def toFiberShelfHom (f : GFamilyQuandleHom G X Y) (g : G) :
     GFamilyQuandle.FiberQuandle G X g →◃ GFamilyQuandle.FiberQuandle G Y g :=
   ⟨fun x ↦ GFamilyQuandle.FiberQuandle.ofVal (f x.val), by intro y x; ext; simp⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandleHom.toFiberShelfHom`. -/
 @[simp, grind =] theorem toFiberShelfHom_apply (f : GFamilyQuandleHom G X Y) (g : G)
     (x : GFamilyQuandle.FiberQuandle G X g) :
@@ -396,25 +438,33 @@ instance instEquivLike : EquivLike (GFamilyQuandleEquiv G X Y) X Y where
 
 /-- `e.toEquiv` coincides with coercing `e` to `X ≃ Y`. -/
 @[simp] theorem toEquiv_eq_coe (e : GFamilyQuandleEquiv G X Y) : e.toEquiv = e := rfl
+
 /-- Coercion of `(e : X ≃ Y)` to a function agrees with `e`. -/
 @[simp] theorem coe_toEquiv (e : GFamilyQuandleEquiv G X Y) : ⇑(e : X ≃ Y) = e := rfl
+
 /-- Coercion of `e.toGFamilyQuandleHom` to a function agrees with `e`. -/
 @[simp] theorem coe_toGFamilyQuandleHom (e : GFamilyQuandleEquiv G X Y) :
     ⇑e.toGFamilyQuandleHom = e := rfl
+
 /-- `e.toFun` agrees with coercing `e` to a function. -/
 @[simp] theorem toFun_eq_coe (e : GFamilyQuandleEquiv G X Y) : e.toFun = e := rfl
+
 /-- Two $G$-family quandle equivalences are equal iff they agree pointwise. -/
 @[ext] theorem ext {e₁ e₂ : GFamilyQuandleEquiv G X Y} (h : ∀ x : X, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Every $G$-family quandle equivalence intertwines `PaperLib.GFamilyQuandle.act g`. -/
 @[simp, grind =] theorem map_act (e : GFamilyQuandleEquiv G X Y) (g : G) (x y : X) :
     e (GFamilyQuandle.act g x y) = GFamilyQuandle.act g (e x) (e y) := e.map_act' g x y
+
 /-- Bijectivity of a $G$-family quandle equivalence. -/
 protected theorem bijective (e : GFamilyQuandleEquiv G X Y) : Function.Bijective e :=
   EquivLike.bijective e
+
 /-- Injectivity of a $G$-family quandle equivalence. -/
 protected theorem injective (e : GFamilyQuandleEquiv G X Y) : Function.Injective e :=
   EquivLike.injective e
+
 /-- Surjectivity of a $G$-family quandle equivalence. -/
 protected theorem surjective (e : GFamilyQuandleEquiv G X Y) : Function.Surjective e :=
   EquivLike.surjective e
@@ -423,11 +473,14 @@ variable (G X) in
 /-- Identity $G$-family quandle equivalence on `X`. -/
 @[expose, refl] def refl : GFamilyQuandleEquiv G X X :=
   { Equiv.refl X with map_act' _ _ _ := rfl }
+
 /-- `PaperLib.GFamilyQuandleEquiv G X X` is inhabited by
 `PaperLib.GFamilyQuandleEquiv.refl G X`. -/
 instance instInhabited : Inhabited (GFamilyQuandleEquiv G X X) := ⟨refl G X⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandleEquiv.refl G X`. -/
 @[simp, grind =] theorem refl_apply (x : X) : refl G X x = x := rfl
+
 /-- Coercion of `PaperLib.GFamilyQuandleEquiv.refl G X` to a function is `id`. -/
 @[simp] theorem coe_refl : ⇑(refl G X) = _root_.id := rfl
 
@@ -440,61 +493,80 @@ instance instInhabited : Inhabited (GFamilyQuandleEquiv G X X) := ⟨refl G X⟩
       rw [e.map_act]
       exact (e.right_inv (GFamilyQuandle.act g u v)).trans
         (congrArg₂ (GFamilyQuandle.act g) (e.right_inv u).symm (e.right_inv v).symm) }
+
 /-- Coercion of `(e : X ≃ Y).symm` to a function agrees with `e.symm`. -/
 @[simp] theorem coe_toEquiv_symm (e : GFamilyQuandleEquiv G X Y) : ⇑(e : X ≃ Y).symm = e.symm := rfl
+
 /-- `e.invFun` agrees with `e.symm`. -/
 @[simp] theorem invFun_eq_symm (e : GFamilyQuandleEquiv G X Y) : e.invFun = e.symm := rfl
+
 /-- Taking `PaperLib.GFamilyQuandleEquiv.symm` twice recovers `e`. -/
 @[simp, grind =] theorem symm_symm (e : GFamilyQuandleEquiv G X Y) : e.symm.symm = e := rfl
+
 /-- Left-inverse cancellation `e.symm (e x) = x`. -/
 @[simp, grind =] theorem symm_apply_apply (e : GFamilyQuandleEquiv G X Y) (x : X) :
     e.symm (e x) = x := e.toEquiv.symm_apply_apply x
+
 /-- Right-inverse cancellation `e (e.symm y) = y`. -/
 @[simp, grind =] theorem apply_symm_apply (e : GFamilyQuandleEquiv G X Y) (y : Y) :
     e (e.symm y) = y := e.toEquiv.apply_symm_apply y
+
 /-- Inverse of `PaperLib.GFamilyQuandleEquiv.refl G X` is itself. -/
 @[simp] theorem refl_symm : (refl G X).symm = refl G X := rfl
+
 /-- Composition of $G$-family quandle equivalences in diagram order. -/
 @[expose, trans] def trans (e₁ : GFamilyQuandleEquiv G X Y) (e₂ : GFamilyQuandleEquiv G Y Z) :
     GFamilyQuandleEquiv G X Z :=
   { e₁.toEquiv.trans e₂.toEquiv with map_act' g x y := by simp }
+
 /-- Evaluation of `e₁.trans e₂` at `x : X`. -/
 @[simp, grind =] theorem trans_apply (e₁ : GFamilyQuandleEquiv G X Y)
     (e₂ : GFamilyQuandleEquiv G Y Z) (x : X) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 /-- Function coercion of `e₁.trans e₂` equals `e₂ ∘ e₁`. -/
 @[simp] theorem coe_trans (e₁ : GFamilyQuandleEquiv G X Y) (e₂ : GFamilyQuandleEquiv G Y Z) :
     ⇑(e₁.trans e₂) = e₂ ∘ e₁ := rfl
+
 /-- Evaluation of `(e₁.trans e₂).symm` at `z : Z`. -/
 @[simp] theorem symm_trans_apply (e₁ : GFamilyQuandleEquiv G X Y) (e₂ : GFamilyQuandleEquiv G Y Z)
     (z : Z) : (e₁.trans e₂).symm z = e₁.symm (e₂.symm z) := rfl
+
 /-- Right identity law for `PaperLib.GFamilyQuandleEquiv.trans`. -/
 @[simp, grind =] theorem trans_refl (e : GFamilyQuandleEquiv G X Y) : e.trans (refl G Y) = e := by
   ext; rfl
+
 /-- Left identity law for `PaperLib.GFamilyQuandleEquiv.trans`. -/
 @[simp, grind =] theorem refl_trans (e : GFamilyQuandleEquiv G X Y) : (refl G X).trans e = e := by
   ext; rfl
+
 /-- Associativity of `PaperLib.GFamilyQuandleEquiv.trans`. -/
 theorem trans_assoc (e₁ : GFamilyQuandleEquiv G X Y) (e₂ : GFamilyQuandleEquiv G Y Z)
     (e₃ : GFamilyQuandleEquiv G Z W) : (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := by
   ext; rfl
+
 /-- Composing `e.symm` followed by `e` yields `PaperLib.GFamilyQuandleEquiv.refl G Y`. -/
 @[simp, grind =] theorem symm_trans_self (e : GFamilyQuandleEquiv G X Y) :
     e.symm.trans e = refl G Y := by ext; simp
+
 /-- Composing `e` followed by `e.symm` yields `PaperLib.GFamilyQuandleEquiv.refl G X`. -/
 @[simp, grind =] theorem self_trans_symm (e : GFamilyQuandleEquiv G X Y) :
     e.trans e.symm = refl G X := by ext; simp
+
 /-- Upgrades any bijective `PaperLib.GFamilyQuandleHom` to a `PaperLib.GFamilyQuandleEquiv`. -/
 @[expose] noncomputable def ofBijective (f : GFamilyQuandleHom G X Y) (hf : Function.Bijective f) :
     GFamilyQuandleEquiv G X Y := { Equiv.ofBijective f hf with map_act' := f.map_act }
+
 /-- Evaluation of `PaperLib.GFamilyQuandleEquiv.ofBijective f hf`. -/
 @[simp, grind =] theorem ofBijective_apply (f : GFamilyQuandleHom G X Y)
     (hf : Function.Bijective f) (x : X) : ofBijective f hf x = f x := rfl
+
 /-- Induced quandle isomorphism on the fiber quandles at `g : G`. -/
 @[expose] def toFiberShelfEquiv (e : GFamilyQuandleEquiv G X Y) (g : G) :
     GFamilyQuandle.FiberQuandle G X g ≃◃ GFamilyQuandle.FiberQuandle G Y g :=
   { (GFamilyQuandle.FiberQuandle.equiv G X g).trans
       (e.toEquiv.trans (GFamilyQuandle.FiberQuandle.equiv G Y g).symm) with
     map_act' := by intro y x; ext; simp }
+
 /-- Evaluation of `PaperLib.GFamilyQuandleEquiv.toFiberShelfEquiv`. -/
 @[simp, grind =] theorem toFiberShelfEquiv_apply (e : GFamilyQuandleEquiv G X Y) (g : G)
     (x : GFamilyQuandle.FiberQuandle G X g) :
@@ -523,15 +595,20 @@ namespace Comap
 variable {G H : Type*} [Group G] [Group H] {φ : H →* G} {X : Type*}
 /-- Extracting `.val` after `PaperLib.GFamilyQuandle.Comap.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : X) : (ofVal (φ := φ) x).val = x := rfl
+
 /-- Wrapping `x.val` via `PaperLib.GFamilyQuandle.Comap.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val (x : Comap φ X) : ofVal x.val = x := rfl
+
 variable (φ X) in
 /-- Canonical bijection between `PaperLib.GFamilyQuandle.Comap φ X` and `X`. -/
 @[expose] def equiv : Comap φ X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.Comap.equiv φ X`. -/
 @[simp, grind =] theorem equiv_apply (x : Comap φ X) : equiv φ X x = x.val := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.Comap.equiv φ X).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv φ X).symm x = ofVal x := rfl
+
 /-- Pullback $H$-family of quandles instance on `PaperLib.GFamilyQuandle.Comap φ X` from
 `[PaperLib.GFamilyQuandle G X]`. -/
 instance instGFamilyQuandle [GFamilyQuandle G X] : GFamilyQuandle H (Comap φ X) where
@@ -542,6 +619,7 @@ instance instGFamilyQuandle [GFamilyQuandle G X] : GFamilyQuandle H (Comap φ X)
      fun x y ↦ Comap.ext (by dsimp only; rw [φ.map_one, act_one]),
      fun k₁ k₂ x y z ↦
        Comap.ext (by dsimp only; rw [right_distrib, φ.map_mul, φ.map_mul, φ.map_inv])⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.act` on `PaperLib.GFamilyQuandle.Comap φ X`. -/
 @[simp, grind =] theorem act_eq [GFamilyQuandle G X] (k : H) (x y : Comap φ X) :
     GFamilyQuandle.act k x y = ofVal (GFamilyQuandle.act (φ k) x.val y.val) := rfl
@@ -560,25 +638,31 @@ single cycle of length `n - 1`. -/
 @[expose] def IsCyclicType (X : Type*) [Quandle X] (n : ℕ) : Prop :=
   Finite X ∧ Nat.card X = n ∧ 2 ≤ n ∧
     ∀ y a b : X, a ≠ y → b ≠ y → ∃ k : ℕ, (Shelf.act y)^[k] a = b
+
 /-- Definitional unfolding of `PaperLib.Rack.IsCyclicType`. -/
 theorem isCyclicType_def (X : Type*) [Quandle X] (n : ℕ) :
     IsCyclicType X n =
       (Finite X ∧ Nat.card X = n ∧ 2 ≤ n ∧
         ∀ y a b : X, a ≠ y → b ≠ y → ∃ k : ℕ, (Shelf.act y)^[k] a = b) := rfl
+
 /-- Characterization of `PaperLib.Rack.IsCyclicType X n`. -/
 @[grind =] theorem isCyclicType_iff (X : Type*) [Quandle X] (n : ℕ) :
     IsCyclicType X n ↔
       Finite X ∧ Nat.card X = n ∧ 2 ≤ n ∧
         ∀ y a b : X, a ≠ y → b ≠ y → ∃ k : ℕ, (Shelf.act y)^[k] a = b := Iff.rfl
+
 /-- Finiteness of `X` from `PaperLib.Rack.IsCyclicType X n`. -/
 theorem IsCyclicType.finite {X : Type*} [Quandle X] {n : ℕ} (h : IsCyclicType X n) : Finite X :=
   h.1
+
 /-- Cardinality `Nat.card X = n` from `PaperLib.Rack.IsCyclicType X n`. -/
 theorem IsCyclicType.card_eq {X : Type*} [Quandle X] {n : ℕ} (h : IsCyclicType X n) :
     Nat.card X = n := h.2.1
+
 /-- Parameter lower bound `2 ≤ n` from `PaperLib.Rack.IsCyclicType X n`. -/
 theorem IsCyclicType.two_le {X : Type*} [Quandle X] {n : ℕ} (h : IsCyclicType X n) : 2 ≤ n :=
   h.2.2.1
+
 /-- Strict positivity `0 < n - 1` from `PaperLib.Rack.IsCyclicType X n`. -/
 theorem IsCyclicType.sub_one_pos {X : Type*} [Quandle X] {n : ℕ} (h : IsCyclicType X n) :
     0 < n - 1 := Nat.sub_pos_of_lt h.2.2.1
@@ -699,15 +783,18 @@ theorem isCyclicType_dihedral_three : Rack.IsCyclicType (Dihedral 3) 3 := by
   apply Dihedral.ext
   generalize Dihedral.toZMod y = u, Dihedral.toZMod a = v at h1
   revert u v h1; decide
+
 /-- Canonical `PaperLib.Quandle.CyclicType (Quandle.Dihedral 3) 3` instance. -/
 instance instCyclicTypeDihedralThree : CyclicType (Dihedral 3) 3 :=
   ⟨isCyclicType_dihedral_three⟩
+
 /-- `Quandle.Dihedral 4` is involutory yet not of cyclic type `3` (its cardinality is `4 ≠ 3`, and
 its inner actions have $2$-cycles on `X \ {y}`). -/
 theorem not_isCyclicType_dihedral_four_three : ¬ Rack.IsCyclicType (Dihedral 4) 3 := fun h ↦ by
   have hcard : Nat.card (Dihedral 4) = 3 := h.card_eq
   rw [Nat.card_congr (Dihedral.equivZMod 4), Nat.card_zmod 4] at hcard
   omega
+
 /-- `Quandle.Conj (Equiv.Perm (Fin 3))` is not of cyclic type `3` (both its cardinality is
 `6 ≠ 3`, and conjugation by a $3$-cycle acts as a $3$-cycle on transpositions). -/
 theorem not_isCyclicType_conj_perm_fin3_three :
@@ -743,30 +830,41 @@ section Carrier
 variable {G X : Type*}
 /-- Extracting `.val` after `PaperLib.GFamilyQuandle.Trivial.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : X) : (ofVal (G := G) x).val = x := rfl
+
 /-- Wrapping `x.val` via `PaperLib.GFamilyQuandle.Trivial.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val (x : Trivial G X) : ofVal x.val = x := rfl
+
 variable (G X) in
 /-- Canonical bijection between `PaperLib.GFamilyQuandle.Trivial G X` and `X`. -/
 @[expose] def equiv : Trivial G X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.Trivial.equiv G X`. -/
 @[simp, grind =] theorem equiv_apply (x : Trivial G X) : equiv G X x = x.val := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.Trivial.equiv G X).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv G X).symm x = ofVal x := rfl
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (Trivial G X) := h.map ofVal
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (Trivial G X) := ⟨ofVal default⟩
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` is a subsingleton whenever `X` is. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (Trivial G X) :=
   (equiv G X).injective.subsingleton
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (Trivial G X) :=
   (equiv G X).symm.injective.nontrivial
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (Trivial G X) := Finite.of_equiv X (equiv G X).symm
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` carries a canonical `Fintype` structure whenever `X`
 does. -/
 instance instFintype [Fintype X] : Fintype (Trivial G X) := Fintype.ofEquiv X (equiv G X).symm
+
 /-- `PaperLib.GFamilyQuandle.Trivial G X` inherits decidable equality from `X`. -/
 instance instDecidableEq [DecidableEq X] : DecidableEq (Trivial G X) := (equiv G X).decidableEq
 end Carrier
@@ -881,30 +979,41 @@ section Carrier
 variable {X : Type*}
 /-- Extracting `.val` after `PaperLib.GFamilyQuandle.CyclicIntGFamily.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : X) : (ofVal x).val = x := rfl
+
 /-- Wrapping `x.val` via `PaperLib.GFamilyQuandle.CyclicIntGFamily.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val (x : CyclicIntGFamily X) : ofVal x.val = x := rfl
+
 variable (X) in
 /-- Canonical bijection between `PaperLib.GFamilyQuandle.CyclicIntGFamily X` and `X`. -/
 @[expose] def equiv : CyclicIntGFamily X ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.CyclicIntGFamily.equiv X`. -/
 @[simp, grind =] theorem equiv_apply (x : CyclicIntGFamily X) : equiv X x = x.val := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.CyclicIntGFamily.equiv X).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv X).symm x = ofVal x := rfl
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (CyclicIntGFamily X) := h.map ofVal
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (CyclicIntGFamily X) := ⟨ofVal default⟩
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` is a subsingleton whenever `X` is. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (CyclicIntGFamily X) :=
   (equiv X).injective.subsingleton
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (CyclicIntGFamily X) :=
   (equiv X).symm.injective.nontrivial
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (CyclicIntGFamily X) := Finite.of_equiv X (equiv X).symm
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` carries a canonical `Fintype` structure whenever
 `X` does. -/
 instance instFintype [Fintype X] : Fintype (CyclicIntGFamily X) := Fintype.ofEquiv X (equiv X).symm
+
 /-- `PaperLib.GFamilyQuandle.CyclicIntGFamily X` inherits decidable equality from `X`. -/
 instance instDecidableEq [DecidableEq X] : DecidableEq (CyclicIntGFamily X) := (equiv X).decidableEq
 end Carrier
@@ -921,6 +1030,7 @@ instance instGFamilyQuandle : GFamilyQuandle (Multiplicative ℤ) (CyclicIntGFam
      fun x y ↦ CyclicIntGFamily.ext (isGFamilyQuandle_zpow_act'.2.2.1 x.val y.val),
      fun g h x y z ↦
        CyclicIntGFamily.ext (isGFamilyQuandle_zpow_act'.2.2.2 g h x.val y.val z.val)⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.act` on
 `PaperLib.GFamilyQuandle.CyclicIntGFamily X`. -/
 @[simp, grind =] theorem act_eq (g : Multiplicative ℤ) (x y : CyclicIntGFamily X) :
@@ -968,32 +1078,43 @@ section Carrier
 variable {X : Type*} {n : ℕ}
 /-- Extracting `.val` after `PaperLib.GFamilyQuandle.CyclicZModGFamily.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : X) : (ofVal (n := n) x).val = x := rfl
+
 /-- Wrapping `x.val` via `PaperLib.GFamilyQuandle.CyclicZModGFamily.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val (x : CyclicZModGFamily X n) : ofVal x.val = x := rfl
+
 variable (X n) in
 /-- Canonical bijection between `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` and `X`. -/
 @[expose] def equiv : CyclicZModGFamily X n ≃ X := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.CyclicZModGFamily.equiv X n`. -/
 @[simp, grind =] theorem equiv_apply (x : CyclicZModGFamily X n) : equiv X n x = x.val := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.CyclicZModGFamily.equiv X n).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : X) : (equiv X n).symm x = ofVal x := rfl
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` is nonempty whenever `X` is nonempty. -/
 instance instNonempty [h : Nonempty X] : Nonempty (CyclicZModGFamily X n) := h.map ofVal
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` is inhabited whenever `X` is inhabited. -/
 instance instInhabited [Inhabited X] : Inhabited (CyclicZModGFamily X n) := ⟨ofVal default⟩
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` is a subsingleton whenever `X` is. -/
 instance instSubsingleton [Subsingleton X] : Subsingleton (CyclicZModGFamily X n) :=
   (equiv X n).injective.subsingleton
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` is nontrivial whenever `X` is nontrivial. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (CyclicZModGFamily X n) :=
   (equiv X n).symm.injective.nontrivial
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` is finite whenever `X` is finite. -/
 instance instFinite [Finite X] : Finite (CyclicZModGFamily X n) :=
   Finite.of_equiv X (equiv X n).symm
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` carries a canonical `Fintype` structure
 whenever `X` does. -/
 instance instFintype [Fintype X] : Fintype (CyclicZModGFamily X n) :=
   Fintype.ofEquiv X (equiv X n).symm
+
 /-- `PaperLib.GFamilyQuandle.CyclicZModGFamily X n` inherits decidable equality from `X`. -/
 instance instDecidableEq [DecidableEq X] : DecidableEq (CyclicZModGFamily X n) :=
   (equiv X n).decidableEq
@@ -1051,34 +1172,43 @@ variable (G X) in
 `G × X`. -/
 @[expose] def equivProd : AssociatedQuandle G X ≃ G × X :=
   ⟨fun p ↦ (p.grp, p.elem), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.AssociatedQuandle.equivProd G X`. -/
 @[simp, grind =] theorem equivProd_apply (p : AssociatedQuandle G X) :
     equivProd G X p = (p.grp, p.elem) := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.AssociatedQuandle.equivProd G X).symm`. -/
 @[simp, grind =] theorem equivProd_symm_apply (p : G × X) :
     (equivProd G X).symm p = ⟨p.1, p.2⟩ := rfl
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` is nonempty whenever `G` and `X` are
 nonempty. -/
 instance instNonempty [hg : Nonempty G] [hx : Nonempty X] : Nonempty (AssociatedQuandle G X) :=
   hg.elim fun g ↦ hx.elim fun x ↦ ⟨⟨g, x⟩⟩
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` is inhabited by `⟨1, default⟩` when
 `[One G] [Inhabited X]`. -/
 instance instInhabited [One G] [Inhabited X] : Inhabited (AssociatedQuandle G X) := ⟨⟨1, default⟩⟩
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` is a subsingleton whenever `G` and `X` are
 subsingletons. -/
 instance instSubsingleton [Subsingleton G] [Subsingleton X] :
     Subsingleton (AssociatedQuandle G X) := (equivProd G X).injective.subsingleton
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` is nontrivial whenever `G × X` is
 nontrivial. -/
 instance instNontrivial [Nontrivial (G × X)] : Nontrivial (AssociatedQuandle G X) :=
   (equivProd G X).symm.injective.nontrivial
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` is finite whenever `G` and `X` are finite. -/
 instance instFinite [Finite G] [Finite X] : Finite (AssociatedQuandle G X) :=
   Finite.of_equiv (G × X) (equivProd G X).symm
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` carries a canonical `Fintype` structure whenever
 `G` and `X` do. -/
 instance instFintype [Fintype G] [Fintype X] : Fintype (AssociatedQuandle G X) :=
   Fintype.ofEquiv (G × X) (equivProd G X).symm
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle G X` inherits decidable equality from `G` and
 `X`. -/
 instance instDecidableEq [DecidableEq G] [DecidableEq X] : DecidableEq (AssociatedQuandle G X) :=
@@ -1093,12 +1223,15 @@ variable {G X Y Z : Type*} [Group G]
 `PaperLib.GFamilyQuandle.AssociatedQuandle G X`. -/
 @[expose] def rightOp (p q : AssociatedQuandle G X) : AssociatedQuandle G X :=
   ⟨q.grp⁻¹ * p.grp * q.grp, GFamilyQuandle.act q.grp p.elem q.elem⟩
+
 /-- Definitional unfolding of `PaperLib.GFamilyQuandle.AssociatedQuandle.rightOp`. -/
 theorem rightOp_def (p q : AssociatedQuandle G X) :
     rightOp p q = ⟨q.grp⁻¹ * p.grp * q.grp, GFamilyQuandle.act q.grp p.elem q.elem⟩ := rfl
+
 /-- Group coordinate of `PaperLib.GFamilyQuandle.AssociatedQuandle.rightOp p q`. -/
 @[simp, grind =] theorem grp_rightOp (p q : AssociatedQuandle G X) :
     (rightOp p q).grp = q.grp⁻¹ * p.grp * q.grp := rfl
+
 /-- Carrier coordinate of `PaperLib.GFamilyQuandle.AssociatedQuandle.rightOp p q`. -/
 @[simp, grind =] theorem elem_rightOp (p q : AssociatedQuandle G X) :
     (rightOp p q).elem = GFamilyQuandle.act q.grp p.elem q.elem := rfl
@@ -1118,9 +1251,11 @@ instance instQuandle : Quandle (AssociatedQuandle G X) where
 /-- Forward quandle operation on `PaperLib.GFamilyQuandle.AssociatedQuandle G X` equals
 `PaperLib.GFamilyQuandle.AssociatedQuandle.rightOp p q`. -/
 theorem act_eq_rightOp (q p : AssociatedQuandle G X) : q ◃ p = rightOp p q := rfl
+
 /-- Forward quandle operation on `PaperLib.GFamilyQuandle.AssociatedQuandle G X`. -/
 @[simp, grind =] theorem act_eq (q p : AssociatedQuandle G X) :
     q ◃ p = ⟨q.grp⁻¹ * p.grp * q.grp, GFamilyQuandle.act q.grp p.elem q.elem⟩ := rfl
+
 /-- Inverse quandle operation on `PaperLib.GFamilyQuandle.AssociatedQuandle G X`. -/
 @[simp, grind =] theorem invAct_eq (q p : AssociatedQuandle G X) :
     q ◃⁻¹ p = ⟨q.grp * p.grp * q.grp⁻¹, GFamilyQuandle.act q.grp⁻¹ p.elem q.elem⟩ := rfl
@@ -1130,12 +1265,15 @@ homomorphism `f : X → Y`. -/
 @[expose] def mapHom (f : GFamilyQuandleHom G X Y) :
     AssociatedQuandle G X →◃ AssociatedQuandle G Y :=
   ⟨fun p ↦ ⟨p.grp, f p.elem⟩, by intro q p; ext <;> simp⟩
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.AssociatedQuandle.mapHom f`. -/
 @[simp, grind =] theorem mapHom_apply (f : GFamilyQuandleHom G X Y) (p : AssociatedQuandle G X) :
     mapHom f p = ⟨p.grp, f p.elem⟩ := rfl
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle.mapHom` preserves identity homomorphisms. -/
 @[simp] theorem mapHom_id :
     mapHom (GFamilyQuandleHom.id G X) = ShelfHom.id (AssociatedQuandle G X) := by ext <;> rfl
+
 /-- `PaperLib.GFamilyQuandle.AssociatedQuandle.mapHom` preserves composition of homomorphisms. -/
 theorem mapHom_comp (g : GFamilyQuandleHom G Y Z) (f : GFamilyQuandleHom G X Y) :
     mapHom (g.comp f) = (mapHom g).comp (mapHom f) := by ext <;> rfl
@@ -1146,9 +1284,11 @@ isomorphism `e : X ≃ Y`. -/
     AssociatedQuandle G X ≃◃ AssociatedQuandle G Y :=
   { (equivProd G X).trans ((Equiv.refl G).prodCongr e.toEquiv |>.trans (equivProd G Y).symm) with
     map_act' := by intro q p; ext <;> simp }
+
 /-- Evaluation of `PaperLib.GFamilyQuandle.AssociatedQuandle.mapEquiv e`. -/
 @[simp, grind =] theorem mapEquiv_apply (e : GFamilyQuandleEquiv G X Y)
     (p : AssociatedQuandle G X) : mapEquiv e p = ⟨p.grp, e p.elem⟩ := rfl
+
 /-- Evaluation of `(PaperLib.GFamilyQuandle.AssociatedQuandle.mapEquiv e).symm`. -/
 @[simp, grind =] theorem mapEquiv_symm_apply (e : GFamilyQuandleEquiv G X Y)
     (q : AssociatedQuandle G Y) : (mapEquiv e).symm q = ⟨q.grp, e.symm q.elem⟩ := rfl

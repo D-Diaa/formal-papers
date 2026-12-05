@@ -330,21 +330,28 @@ theorem interiorRegion_def (poly : Polygon ℂ n) :
 /-- Membership criterion for `Polygon.interiorRegion`. -/
 @[simp, grind =] theorem mem_interiorRegion_iff {poly : Polygon ℂ n} {z : ℂ} :
     z ∈ poly.interiorRegion ↔ z ∈ filledHull (poly.boundary ℝ) ∧ z ∉ poly.boundary ℝ := by rfl
+
 @[simp, grind =] theorem interiorRegion_rotate (poly : Polygon ℂ n) :
     poly.rotate.interiorRegion = poly.interiorRegion := by simp [interiorRegion_def]
+
 @[simp, grind =] theorem interiorRegion_reverse (poly : Polygon ℂ n) :
     poly.reverse.interiorRegion = poly.interiorRegion := by simp [interiorRegion_def]
+
 @[simp, grind =] theorem outVec_rotate (poly : Polygon ℂ n) (i : Fin n) :
     poly.rotate.outVec i = poly.outVec (finRotate n i) := by simp [outVec_def, rotate_apply]
+
 @[simp, grind =] theorem inVec_rotate (poly : Polygon ℂ n) (i : Fin n) :
     poly.rotate.inVec i = poly.inVec (finRotate n i) := by
   simp only [inVec_def, rotate_apply, Equiv.apply_symm_apply, Equiv.symm_apply_apply]
+
 @[simp, grind =] theorem interiorAngle_rotate (poly : Polygon ℂ n) (i : Fin n) :
     poly.rotate.interiorAngle i = poly.interiorAngle (finRotate n i) := by simp [interiorAngle_def]
+
 @[simp, grind =] theorem outVec_reverse (poly : Polygon ℂ n) (i : Fin n) :
     poly.reverse.outVec i = poly.inVec (-i) := by
   rw [outVec_def, inVec_def, reverse_apply, reverse_apply]; congr 2
   exact ((finRotate n).symm_apply_eq.mpr (Fin.finRotate_neg_finRotate i).symm).symm
+
 @[simp, grind =] theorem inVec_reverse (poly : Polygon ℂ n) (i : Fin n) :
     poly.reverse.inVec i = poly.outVec (-i) := by
   simpa using (outVec_reverse poly.reverse (-i)).symm

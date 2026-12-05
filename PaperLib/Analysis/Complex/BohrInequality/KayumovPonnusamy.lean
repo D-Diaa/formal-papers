@@ -99,12 +99,14 @@ theorem IsBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_succ_sq_mul_pow {f 
   Summable.of_nonneg_of_le (fun _ ↦ mul_nonneg (sq_nonneg _) (pow_nonneg hu0 _))
     (fun _ ↦ mul_le_of_le_one_right (sq_nonneg _) (pow_le_one₀ hu0 hu1))
     ((summable_nat_add_iff 1).mpr hf.summable_norm_taylorCoeffAtZero_sq)
+
 /-- Summability of `∑' j, ‖taylorCoeffAtZero f (j + 1)‖ ^ 2 * u ^ (j + 1)` for `IsUnitDiscSelfMap f`
 and `u ∈ [0, 1]`. -/
 theorem IsUnitDiscSelfMap.summable_norm_taylorCoeffAtZero_succ_sq_mul_pow {f : ℂ → ℂ}
     (hf : IsUnitDiscSelfMap f) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     Summable fun j : ℕ ↦ ‖taylorCoeffAtZero f (j + 1)‖ ^ 2 * u ^ (j + 1) :=
   hf.isBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_succ_sq_mul_pow hu0 hu1
+
 /-- **Kayumov–Ponnusamy weighted quadratic coefficient inequality** for `IsBoundedByOneOnDisc`:
 for `‖f 0‖ < 1` and `0 ≤ u ≤ 1`, the weighted quadratic Maclaurin sum is bounded by
 `u * (1 - ‖f 0‖ ^ 2) ^ 2 / (1 - ‖f 0‖ ^ 2 * u)`. -/
@@ -217,6 +219,7 @@ theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_mul_pow_le {f :
   rw [le_div_iff₀ hc₁_pos]
   exact le_of_mul_le_mul_left (by simpa [sq, mul_assoc, mul_comm, mul_left_comm] using hmul_le)
     hc₁_pos
+
 /-- **Kayumov–Ponnusamy weighted quadratic coefficient inequality** for `IsUnitDiscSelfMap` on
 `0 ≤ u ≤ 1`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_sq_mul_pow_le {f : ℂ → ℂ}
@@ -225,6 +228,7 @@ theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_sq_mul_pow_le {f : �
       u * (1 - ‖f 0‖ ^ 2) ^ 2 / (1 - ‖f 0‖ ^ 2 * u) :=
   hf.isBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_mul_pow_le
     hf.norm_apply_zero_lt_one hu0 hu1
+
 /-- Real-exponent summability of `∑' j, ‖taylorCoeffAtZero f (j + 1)‖ ^ 2 * r ^ (p * (j + 1))`
 for `IsBoundedByOneOnDisc f`, `0 < r ≤ 1`, and `0 ≤ p`. -/
 theorem IsBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_succ_sq_mul_rpow {f : ℂ → ℂ}
@@ -233,12 +237,14 @@ theorem IsBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_succ_sq_mul_rpow {f
   (hf.summable_norm_taylorCoeffAtZero_succ_sq_mul_pow (Real.rpow_nonneg hr0.le p)
     (Real.rpow_le_one hr0.le hr1 hp)).congr fun j ↦ by
       rw [Real.rpow_mul hr0.le, ← Nat.cast_add_one, Real.rpow_natCast]
+
 /-- Real-exponent summability of `∑' j, ‖taylorCoeffAtZero f (j + 1)‖ ^ 2 * r ^ (p * (j + 1))`
 for `IsUnitDiscSelfMap f`, `0 < r ≤ 1`, and `0 ≤ p`. -/
 theorem IsUnitDiscSelfMap.summable_norm_taylorCoeffAtZero_succ_sq_mul_rpow {f : ℂ → ℂ}
     (hf : IsUnitDiscSelfMap f) {r p : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) (hp : 0 ≤ p) :
     Summable fun j : ℕ ↦ ‖taylorCoeffAtZero f (j + 1)‖ ^ 2 * r ^ (p * (j + 1 : ℝ)) :=
   hf.isBoundedByOneOnDisc.summable_norm_taylorCoeffAtZero_succ_sq_mul_rpow hr0 hr1 hp
+
 /-- **Real-exponent Kayumov–Ponnusamy weighted quadratic inequality** for `IsBoundedByOneOnDisc`
 with `‖f 0‖ < 1`, `0 < r ≤ 1`, and `0 ≤ p`. -/
 theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_mul_rpow_le {f : ℂ → ℂ}
@@ -251,6 +257,7 @@ theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_mul_rpow_le {f 
     funext fun j ↦ by rw [Real.rpow_mul hr0.le, ← Nat.cast_add_one, Real.rpow_natCast]]
   exact hf.tsum_norm_taylorCoeffAtZero_succ_sq_mul_pow_le ha0
     (Real.rpow_nonneg hr0.le p) (Real.rpow_le_one hr0.le hr1 hp)
+
 /-- **Real-exponent Kayumov–Ponnusamy weighted quadratic inequality** for `IsUnitDiscSelfMap`
 with `0 < r ≤ 1` and `0 ≤ p`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_sq_mul_rpow_le {f : ℂ → ℂ}
@@ -259,6 +266,7 @@ theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_sq_mul_rpow_le {f : �
       r ^ p * (1 - ‖f 0‖ ^ 2) ^ 2 / (1 - ‖f 0‖ ^ 2 * r ^ p) :=
   hf.isBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_sq_mul_rpow_le
     hf.norm_apply_zero_lt_one hr0 hr1 hp
+
 /-- Exact sharpness of the weighted quadratic coefficient inequality on `bohrExtremal a` for
 `|a| < 1` and `u ∈ [0, 1]`. -/
 theorem tsum_norm_taylorCoeffAtZero_succ_sq_mul_pow_bohrExtremal {a : ℝ} (ha : |a| < 1)
@@ -346,6 +354,7 @@ theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_of_le_n
   exact (Real.sqrt_le_sqrt hprod_le).trans_eq <| Real.sqrt_sq <|
     div_nonneg (mul_nonneg hr0 (sub_nonneg.mpr (pow_le_one₀ (norm_nonneg _) ha0.le)))
       (sub_pos.mpr hq1).le
+
 /-- **Kayumov–Ponnusamy tail majorant inequality (`r ≤ ‖f 0‖` regime)** for `IsUnitDiscSelfMap`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_of_le_norm_zero
     {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
@@ -353,6 +362,7 @@ theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_of_le_norm
     ∑' k : ℕ, ‖taylorCoeffAtZero f (k + 1)‖ * r ^ (k + 1) ≤
       r * (1 - ‖f 0‖ ^ 2) / (1 - r * ‖f 0‖) :=
   hf.isBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_of_le_norm_zero hr0 hr1 hrf
+
 /-- **Unconditional Cauchy–Schwarz tail majorant inequality** for `IsBoundedByOneOnDisc` on
 `0 ≤ r < 1`. -/
 theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_sqrt {f : ℂ → ℂ}
@@ -371,6 +381,7 @@ theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_sqrt {f
     Real.sqrt_div (sq_nonneg r), Real.sqrt_sq hr0]
   exact (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hf.tsum_norm_taylorCoeffAtZero_succ_sq_le)
     (div_nonneg hr0 (Real.sqrt_nonneg _))).trans_eq (by ring)
+
 /-- **Unconditional Cauchy–Schwarz tail majorant inequality** for `IsUnitDiscSelfMap` on
 `0 ≤ r < 1`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_sqrt {f : ℂ → ℂ}
@@ -378,6 +389,7 @@ theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_sqrt {f : 
     ∑' k : ℕ, ‖taylorCoeffAtZero f (k + 1)‖ * r ^ (k + 1) ≤
       r * Real.sqrt (1 - ‖f 0‖ ^ 2) / Real.sqrt (1 - r ^ 2) :=
   hf.isBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_sqrt hr0 hr1
+
 /-- **Two-regime Kayumov–Ponnusamy tail majorant inequality** for `IsBoundedByOneOnDisc` on
 `0 ≤ r < 1`. -/
 theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_ite {f : ℂ → ℂ}
@@ -388,6 +400,7 @@ theorem IsBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_ite {f 
   split_ifs with hrf
   · exact hf.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_of_le_norm_zero hr0 hr1 hrf
   · exact hf.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_sqrt hr0 hr1
+
 /-- **Two-regime Kayumov–Ponnusamy tail majorant inequality** for `IsUnitDiscSelfMap` on
 `0 ≤ r < 1`. -/
 theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_ite {f : ℂ → ℂ}
@@ -396,6 +409,7 @@ theorem IsUnitDiscSelfMap.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_ite {f : �
       if r ≤ ‖f 0‖ then r * (1 - ‖f 0‖ ^ 2) / (1 - r * ‖f 0‖)
       else r * Real.sqrt (1 - ‖f 0‖ ^ 2) / Real.sqrt (1 - r ^ 2) :=
   hf.isBoundedByOneOnDisc.tsum_norm_taylorCoeffAtZero_succ_mul_pow_le_ite hr0 hr1
+
 /-- Exact tail majorant evaluation on `bohrExtremal a` for `a ∈ [0, 1)` and `0 ≤ r < 1`. -/
 theorem tsum_norm_taylorCoeffAtZero_succ_mul_pow_bohrExtremal {a : ℝ} (ha : a ∈ Ico 0 1)
     {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
@@ -437,16 +451,19 @@ private lemma bohrMajorant_le_quad {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc 
 theorem IsBoundedByOneOnDisc.bohrMajorant_le_one {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f)
     {r : ℝ} (hr0 : 0 ≤ r) (hr3 : r ≤ 1 / 3) : bohrMajorant f r ≤ 1 := by
   linarith [bohrMajorant_le_quad hf hr0 hr3, sq_nonneg (1 - ‖f 0‖)]
+
 /-- **Classical Bohr–Riesz–Schur–Wiener inequality** for `IsUnitDiscSelfMap` on `0 ≤ r ≤ 1 / 3`. -/
 theorem IsUnitDiscSelfMap.bohrMajorant_le_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f)
     {r : ℝ} (hr0 : 0 ≤ r) (hr3 : r ≤ 1 / 3) : bohrMajorant f r ≤ 1 :=
   hf.isBoundedByOneOnDisc.bohrMajorant_le_one hr0 hr3
+
 /-- Strict classical Bohr inequality for open unit-disc self-maps on `0 ≤ r ≤ 1 / 3`. -/
 theorem IsUnitDiscSelfMap.bohrMajorant_lt_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f)
     {r : ℝ} (hr0 : 0 ≤ r) (hr3 : r ≤ 1 / 3) : bohrMajorant f r < 1 := by
   have hsub : 0 < 1 - ‖f 0‖ := sub_pos.mpr hf.norm_apply_zero_lt_one
   linarith [bohrMajorant_le_quad hf.isBoundedByOneOnDisc hr0 hr3,
     (by positivity : 0 < (1 - ‖f 0‖) ^ 2 / 2)]
+
 /-- Equality characterization in the classical Bohr inequality on `0 ≤ r ≤ 1 / 3`. -/
 theorem IsBoundedByOneOnDisc.bohrMajorant_eq_one_iff {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f)
     {r : ℝ} (hr0 : 0 ≤ r) (hr3 : r ≤ 1 / 3) :
@@ -457,6 +474,7 @@ theorem IsBoundedByOneOnDisc.bohrMajorant_eq_one_iff {f : ℂ → ℂ} (hf : IsB
     bohrMajorant_eq_norm_zero_add_tsum (differentiableOn_const (f 0))
       (by rw [abs_of_nonneg hr0]; linarith)]
   simp [hf0]
+
 /-- Explicit sharpness of the Bohr radius `1 / 3` on `bohrExtremal a` for `1 / 3 < r < 1` and
 `a ∈ (max 0 ((1 - r) / (2 * r)), 1)`. -/
 theorem one_lt_bohrMajorant_bohrExtremal {r a : ℝ} (hr3 : 1 / 3 < r) (hr1 : r < 1)
@@ -473,6 +491,7 @@ theorem one_lt_bohrMajorant_bohrExtremal {r a : ℝ} (hr3 : 1 / 3 < r) (hr1 : r 
     apply mul_right_cancel₀ hden.ne'
     rw [sub_mul, add_mul, div_mul_cancel₀ _ hden.ne', div_mul_cancel₀ _ hden.ne']; ring
   linarith [div_pos (mul_pos (sub_pos.mpr ha.2) h2ar) hden]
+
 /-- **Sharpness of the classical Bohr radius `1 / 3`**: for every `r ∈ (1 / 3, 1)`, there exists a
 holomorphic unit-disc self-map `f` with `1 < bohrMajorant f r`. -/
 theorem exists_isUnitDiscSelfMap_one_lt_bohrMajorant {r : ℝ} (hr3 : 1 / 3 < r) (hr1 : r < 1) :
@@ -546,12 +565,14 @@ theorem IsBoundedByOneOnDisc.bohrMajorant_add_sixteen_div_nine_pi_discSubdiskAre
     (mul_le_mul_of_nonneg_left (hf.discSubdiskArea_div_pi_le (by norm_num : (0 : ℝ) ≤ 1 / 3)
       (by norm_num : (1 / 3 : ℝ) < 1)) (by positivity)).trans_eq (by ring)
   linarith [bohrMajorant_one_third_add_quarter_sq_le_one hf]
+
 /-- **Kayumov–Ponnusamy first area-functional Bohr refinement** for `IsUnitDiscSelfMap` on
 `0 ≤ r ≤ 1 / 3`. -/
 theorem IsUnitDiscSelfMap.bohrMajorant_add_sixteen_div_nine_pi_discSubdiskArea_le_one
     {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f) {r : ℝ} (hr0 : 0 ≤ r) (hr3 : r ≤ 1 / 3) :
     bohrMajorant f r + 16 / (9 * Real.pi) * discSubdiskArea f r ≤ 1 :=
   hf.isBoundedByOneOnDisc.bohrMajorant_add_sixteen_div_nine_pi_discSubdiskArea_le_one hr0 hr3
+
 /-- Sharpness of radius `1 / 3` in the first area-functional Bohr refinement. -/
 theorem exists_isUnitDiscSelfMap_one_lt_bohrMajorant_add_area {r : ℝ} (hr3 : 1 / 3 < r)
     (hr1 : r < 1) :
@@ -561,6 +582,7 @@ theorem exists_isUnitDiscSelfMap_one_lt_bohrMajorant_add_area {r : ℝ} (hr3 : 1
   have hnn : 0 ≤ 16 / (9 * Real.pi) * discSubdiskArea f r :=
     mul_nonneg (by positivity) (discSubdiskArea_nonneg f r)
   exact ⟨f, hf, by linarith⟩
+
 /-- Sharpness of constant `16 / 9` in the first area-functional Bohr refinement at `r = 1 / 3`. -/
 theorem exists_isUnitDiscSelfMap_one_lt_bohrMajorant_add_mul_discSubdiskArea_of_gt {lam : ℝ}
     (hlam : 16 / 9 < lam) :
@@ -720,6 +742,7 @@ theorem IsBoundedByOneOnDisc.norm_zero_sq_add_tail_add_nine_div_eight_pi_discSub
       div_nonneg (mul_nonneg (mul_nonneg (pow_nonneg (sub_nonneg.mpr ha0.le) 4) (by linarith))
         (by linarith)) (by positivity)
     linarith [mul_le_mul_of_nonneg_left harea_split (by norm_num : (0 : ℝ) ≤ 9 / 8)]
+
 /-- **Kayumov–Ponnusamy second area-functional Bohr refinement (with `‖f 0‖ ^ 2`)** for
 `IsUnitDiscSelfMap` on `0 ≤ r ≤ 1 / 2`. -/
 theorem IsUnitDiscSelfMap.norm_zero_sq_add_tail_add_nine_div_eight_pi_discSubdiskArea_le_one
@@ -727,6 +750,7 @@ theorem IsUnitDiscSelfMap.norm_zero_sq_add_tail_add_nine_div_eight_pi_discSubdis
     ‖f 0‖ ^ 2 + (∑' k : ℕ, ‖taylorCoeffAtZero f (k + 1)‖ * r ^ (k + 1)) +
       9 / (8 * Real.pi) * discSubdiskArea f r ≤ 1 :=
   hf.isBoundedByOneOnDisc.norm_zero_sq_add_tail_add_nine_div_eight_pi_discSubdiskArea_le_one hr0 hr2
+
 /-- Sharpness of radius `1 / 2` in the second area-functional Bohr refinement. -/
 theorem exists_isUnitDiscSelfMap_one_lt_norm_zero_sq_add_tail_add_area {r : ℝ}
     (hr2 : 1 / 2 < r) (hr1 : r < 1) :
@@ -752,6 +776,7 @@ theorem exists_isUnitDiscSelfMap_one_lt_norm_zero_sq_add_tail_add_area {r : ℝ}
   linarith [div_pos (mul_pos (by nlinarith : 0 < 1 - a ^ 2) hnum) hden,
     mul_nonneg (by positivity : (0 : ℝ) ≤ 9 / (8 * Real.pi))
       (discSubdiskArea_nonneg (bohrExtremal a) r)]
+
 /-- Sharpness of constant `9 / 8` in the second area-functional Bohr refinement at `r = 1 / 2`. -/
 theorem exists_isUnitDiscSelfMap_one_lt_norm_zero_sq_add_tail_add_mul_area_of_gt {lam : ℝ}
     (hlam : 9 / 8 < lam) :
@@ -819,6 +844,7 @@ theorem IsBoundedByOneOnDisc.norm_zero_add_tsum_add_half_sq_le_one {f : ℂ → 
     have h2 : (4 : ℝ) ≤ 6 * (1 - ‖f 0‖ ^ 2 * (1 / 3)) := by linarith
     nlinarith [sq_nonneg (1 - ‖f 0‖ ^ 2)]
   linarith [bohrMajorant_one_third_add_quarter_sq_le_one hf]
+
 /-- **Kayumov–Ponnusamy quadratic-coefficient Bohr refinement** for `IsUnitDiscSelfMap` on
 `0 ≤ r ≤ 1 / 3`. -/
 theorem IsUnitDiscSelfMap.norm_zero_add_tsum_add_half_sq_le_one {f : ℂ → ℂ}
@@ -826,6 +852,7 @@ theorem IsUnitDiscSelfMap.norm_zero_add_tsum_add_half_sq_le_one {f : ℂ → ℂ
     ‖f 0‖ + (∑' j : ℕ, (‖taylorCoeffAtZero f (j + 1)‖ +
       1 / 2 * ‖taylorCoeffAtZero f (j + 1)‖ ^ 2) * r ^ (j + 1)) ≤ 1 :=
   hf.isBoundedByOneOnDisc.norm_zero_add_tsum_add_half_sq_le_one hr0 hr3
+
 /-- Sharpness of radius `1 / 3` in the quadratic-coefficient Bohr refinement. -/
 theorem exists_isUnitDiscSelfMap_one_lt_norm_zero_add_tsum_add_half_sq {r : ℝ}
     (hr3 : 1 / 3 < r) (hr1 : r < 1) :
@@ -844,6 +871,7 @@ theorem exists_isUnitDiscSelfMap_one_lt_norm_zero_add_tsum_add_half_sq {r : ℝ}
       (1 / 2))).congr fun j ↦ by ring
   exact ⟨f, hf, by linarith [hs1.tsum_le_tsum (fun j ↦ mul_le_mul_of_nonneg_right
     (by linarith [sq_nonneg ‖taylorCoeffAtZero f (j + 1)‖]) (pow_nonneg hr0.le _)) hs2]⟩
+
 /-- Sharpness of constant `1 / 2` in the quadratic-coefficient Bohr refinement at `r = 1 / 3`. -/
 theorem exists_isUnitDiscSelfMap_one_lt_norm_zero_add_tsum_add_mul_sq_of_gt {mu : ℝ}
     (hmu : 1 / 2 < mu) :
@@ -919,6 +947,7 @@ theorem IsUnitDiscSelfMap.norm_sub_apply_zero_le {f : ℂ → ℂ} (hf : IsUnitD
     ).trans ?_
   rw [div_le_div_iff₀ hden_ξ_pos hden_pos]
   nlinarith [mul_nonneg hc_nonneg (sub_nonneg.mpr hξ_le)]
+
 /-- **Centered Schwarz–Pick distortion bound** for `IsBoundedByOneOnDisc` on
 `Metric.ball (0 : ℂ) 1`. -/
 theorem IsBoundedByOneOnDisc.norm_sub_apply_zero_le {f : ℂ → ℂ} (hf : IsBoundedByOneOnDisc f)
@@ -951,18 +980,21 @@ theorem IsBoundedByOneOnDisc.norm_sub_zero_sq_add_bohrMajorant_le_one {f : ℂ �
     (pow_le_pow_left₀ (norm_nonneg _) hsub_half 2).trans_eq (by ring)
   linarith [bohrMajorant_mono hf.1 hr0 hz (by norm_num),
     bohrMajorant_one_third_add_quarter_sq_le_one hf]
+
 /-- **Kayumov–Ponnusamy function-value Bohr refinement** for `IsUnitDiscSelfMap` on `‖z‖ ≤ 1 / 3`.
 -/
 theorem IsUnitDiscSelfMap.norm_sub_zero_sq_add_bohrMajorant_le_one {f : ℂ → ℂ}
     (hf : IsUnitDiscSelfMap f) {z : ℂ} (hz : ‖z‖ ≤ 1 / 3) :
     ‖f z - f 0‖ ^ 2 + bohrMajorant f ‖z‖ ≤ 1 :=
   hf.isBoundedByOneOnDisc.norm_sub_zero_sq_add_bohrMajorant_le_one hz
+
 /-- Sharpness of radius `1 / 3` in the function-value Bohr refinement. -/
 theorem exists_isUnitDiscSelfMap_one_lt_norm_sub_zero_sq_add_bohrMajorant {z : ℂ}
     (hz3 : 1 / 3 < ‖z‖) (hz1 : z ∈ ball (0 : ℂ) 1) :
     ∃ f : ℂ → ℂ, IsUnitDiscSelfMap f ∧ 1 < ‖f z - f 0‖ ^ 2 + bohrMajorant f ‖z‖ := by
   obtain ⟨f, hf, hlt⟩ := exists_isUnitDiscSelfMap_one_lt_bohrMajorant hz3 (mem_ball_zero_iff.mp hz1)
   exact ⟨f, hf, by linarith [sq_nonneg ‖f z - f 0‖]⟩
+
 /-- Sharpness of the unit weight on `‖f z - f 0‖ ^ 2` in the function-value Bohr refinement at
 `z = 1 / 3`. -/
 theorem exists_isUnitDiscSelfMap_one_lt_mul_norm_sub_zero_sq_add_bohrMajorant_of_gt {nu : ℝ}
@@ -1040,12 +1072,14 @@ theorem IsBoundedByOneOnDisc.norm_sq_add_tsum_sq_le_one {f : ℂ → ℂ}
   linarith [div_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (pow_le_one₀ (n := 2) hx0 ha0.le)) hnum_le)
     (by positivity : 0 ≤ (1 - r * x) * (1 + r * x) ^ 2)]
+
 /-- **Kayumov–Ponnusamy powered/quadratic Bohr inequality** for `IsUnitDiscSelfMap` on
 `‖z‖ ≤ Real.sqrt (11 / 27)`. -/
 theorem IsUnitDiscSelfMap.norm_sq_add_tsum_sq_le_one {f : ℂ → ℂ} (hf : IsUnitDiscSelfMap f)
     {z : ℂ} (hz : ‖z‖ ≤ Real.sqrt (11 / 27)) :
     ‖f z‖ ^ 2 + (∑' k : ℕ, ‖taylorCoeffAtZero f (k + 1)‖ ^ 2 * ‖z‖ ^ (2 * (k + 1))) ≤ 1 :=
   hf.isBoundedByOneOnDisc.norm_sq_add_tsum_sq_le_one hz
+
 /-- Explicit sharpness of `Real.sqrt (11 / 27)` on `bohrExtremal (1 / (3 * r))` at `-(r : ℂ)` for
 every `r ∈ (Real.sqrt (11 / 27), 1)`. -/
 theorem one_lt_norm_bohrExtremal_neg_sq_add_tsum_sq {r : ℝ} (hr0 : Real.sqrt (11 / 27) < r)
@@ -1081,6 +1115,7 @@ theorem one_lt_norm_bohrExtremal_neg_sq_add_tsum_sq {r : ℝ} (hr0 : Real.sqrt (
       ((1 - r * a) * (1 + r * a) ^ 2) := by
     rw [hra]; exact div_pos (mul_pos (by nlinarith) (by linarith)) (by norm_num)
   linarith
+
 /-- **Sharpness of `Real.sqrt (11 / 27)` in the powered/quadratic Bohr inequality** for every
 `z ∈ Metric.ball (0 : ℂ) 1` with `Real.sqrt (11 / 27) < ‖z‖`. -/
 theorem exists_isUnitDiscSelfMap_one_lt_norm_sq_add_tsum_sq {z : ℂ}

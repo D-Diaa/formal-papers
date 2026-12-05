@@ -82,8 +82,10 @@ variable {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Infimal outward normal drift `inf_{u ∈ Ω} ⟪n, f(x, u)⟫` at state `x` with normal `n`. -/
 noncomputable def isaacsNormalDrift (f : E → U → E) (Ω : Set U) (x n : E) : ℝ :=
   sInf ((fun u ↦ inner ℝ n (f x u)) '' Ω)
+
 lemma isaacsNormalDrift_def (f : E → U → E) (Ω : Set U) :
     isaacsNormalDrift f Ω = fun x n ↦ sInf ((fun u ↦ inner ℝ n (f x u)) '' Ω) := by rfl
+
 @[simp, grind =] lemma isaacsNormalDrift_apply (f : E → U → E) (Ω : Set U) (x n : E) :
     isaacsNormalDrift f Ω x n = sInf ((fun u ↦ inner ℝ n (f x u)) '' Ω) := by rfl
 
@@ -91,8 +93,10 @@ lemma isaacsNormalDrift_def (f : E → U → E) (Ω : Set U) :
 yields strictly inward velocity `⟪n, f(x, u)⟫ < 0`. -/
 @[expose] def IsInUsablePart (f : E → U → E) (Ω : Set U) (x n : E) : Prop :=
   ∃ u ∈ Ω, inner ℝ n (f x u) < 0
+
 lemma isInUsablePart_def (f : E → U → E) (Ω : Set U) (x n : E) :
     IsInUsablePart f Ω x n = (∃ u ∈ Ω, inner ℝ n (f x u) < 0) := by rfl
+
 lemma isInUsablePart_iff {f : E → U → E} {Ω : Set U} {x n : E} :
     IsInUsablePart f Ω x n ↔ ∃ u ∈ Ω, inner ℝ n (f x u) < 0 := by rfl
 
@@ -100,8 +104,10 @@ lemma isInUsablePart_iff {f : E → U → E} {Ω : Set U} {x n : E} :
 uniformly bounded below by some `c > 0` across `Ω`. -/
 @[expose] def IsInNonUsablePart (f : E → U → E) (Ω : Set U) (x n : E) : Prop :=
   ∃ c > 0, ∀ u ∈ Ω, c ≤ inner ℝ n (f x u)
+
 lemma isInNonUsablePart_def (f : E → U → E) (Ω : Set U) (x n : E) :
     IsInNonUsablePart f Ω x n = (∃ c > 0, ∀ u ∈ Ω, c ≤ inner ℝ n (f x u)) := by rfl
+
 lemma isInNonUsablePart_iff {f : E → U → E} {Ω : Set U} {x n : E} :
     IsInNonUsablePart f Ω x n ↔ ∃ c > 0, ∀ u ∈ Ω, c ≤ inner ℝ n (f x u) := by rfl
 
@@ -109,9 +115,11 @@ lemma isInNonUsablePart_iff {f : E → U → E} {Ω : Set U} {x n : E} :
 control in `Ω` points strictly inward (`0 ≤ ⟪n, f(x, u)⟫` on `Ω`) and `x ∉ NUP`. -/
 @[expose] def IsInBoundaryUsablePart (f : E → U → E) (Ω : Set U) (x n : E) : Prop :=
   (∀ u ∈ Ω, 0 ≤ inner ℝ n (f x u)) ∧ ¬ IsInNonUsablePart f Ω x n
+
 lemma isInBoundaryUsablePart_def (f : E → U → E) (Ω : Set U) (x n : E) :
     IsInBoundaryUsablePart f Ω x n =
       ((∀ u ∈ Ω, 0 ≤ inner ℝ n (f x u)) ∧ ¬ IsInNonUsablePart f Ω x n) := by rfl
+
 lemma isInBoundaryUsablePart_iff {f : E → U → E} {Ω : Set U} {x n : E} :
     IsInBoundaryUsablePart f Ω x n ↔
       (∀ u ∈ Ω, 0 ≤ inner ℝ n (f x u)) ∧ ¬ IsInNonUsablePart f Ω x n := by rfl
@@ -196,8 +204,10 @@ theorem isInBoundaryUsablePart_iff_attains_zero [TopologicalSpace U] {f : E → 
 /-- Isaacs' minimum-time control Hamiltonian `1 + ⟪p, f(x, u)⟫`. -/
 def isaacsTimeHamiltonian (f : E → U → E) (x p : E) (u : U) : ℝ :=
   1 + inner ℝ p (f x u)
+
 lemma isaacsTimeHamiltonian_def (f : E → U → E) :
     isaacsTimeHamiltonian f = fun x p u ↦ 1 + inner ℝ p (f x u) := by rfl
+
 @[simp, grind =] lemma isaacsTimeHamiltonian_apply (f : E → U → E) (x p : E) (u : U) :
     isaacsTimeHamiltonian f x p u = 1 + inner ℝ p (f x u) := by rfl
 
@@ -461,11 +471,13 @@ under `(f, Ω)` if it is Carathéodory admissible for `(f, 1)` on `[0, t_f]` wit
 @[expose] def IsMinTimeAdmissibleToTarget (f : E → U → E) (Ω : Set U) (x₀ : E) (T : Set E)
     (t_f : ℝ) (x : ℝ → E) (u : ℝ → U) : Prop :=
   0 ≤ t_f ∧ IsCaratheodoryAdmissibleOn f (fun _ _ ↦ 1) Ω 0 t_f x u ∧ x 0 = x₀ ∧ x t_f ∈ T
+
 lemma isMinTimeAdmissibleToTarget_def (f : E → U → E) (Ω : Set U) (x₀ : E) (T : Set E)
     (t_f : ℝ) (x : ℝ → E) (u : ℝ → U) :
     IsMinTimeAdmissibleToTarget f Ω x₀ T t_f x u =
       (0 ≤ t_f ∧ IsCaratheodoryAdmissibleOn f (fun _ _ ↦ 1) Ω 0 t_f x u ∧
         x 0 = x₀ ∧ x t_f ∈ T) := by rfl
+
 lemma isMinTimeAdmissibleToTarget_iff {f : E → U → E} {Ω : Set U} {x₀ : E}
     {T : Set E} {t_f : ℝ} {x : ℝ → E} {u : ℝ → U} :
     IsMinTimeAdmissibleToTarget f Ω x₀ T t_f x u ↔
@@ -478,11 +490,13 @@ minimum-time admissible to `T` at time `t_f` and `t_f ≤ t'` for every competin
     (t_f : ℝ) (x : ℝ → E) (u : ℝ → U) : Prop :=
   IsMinTimeAdmissibleToTarget f Ω x₀ T t_f x u ∧
     ∀ t' x' u', IsMinTimeAdmissibleToTarget f Ω x₀ T t' x' u' → t_f ≤ t'
+
 lemma isTimeOptimalToTarget_def (f : E → U → E) (Ω : Set U) (x₀ : E) (T : Set E)
     (t_f : ℝ) (x : ℝ → E) (u : ℝ → U) :
     IsTimeOptimalToTarget f Ω x₀ T t_f x u =
       (IsMinTimeAdmissibleToTarget f Ω x₀ T t_f x u ∧
         ∀ t' x' u', IsMinTimeAdmissibleToTarget f Ω x₀ T t' x' u' → t_f ≤ t') := by rfl
+
 lemma isTimeOptimalToTarget_iff {f : E → U → E} {Ω : Set U} {x₀ : E}
     {T : Set E} {t_f : ℝ} {x : ℝ → E} {u : ℝ → U} :
     IsTimeOptimalToTarget f Ω x₀ T t_f x u ↔
@@ -516,10 +530,13 @@ section RetrogradeAndScaling
 /-- **Retrograde time-reversal** `τ ↦ γ (t_f - τ)` of a curve `γ : ℝ → X`. -/
 def retrogradeCurve {X : Type*} (t_f : ℝ) (γ : ℝ → X) (τ : ℝ) : X :=
   γ (t_f - τ)
+
 lemma retrogradeCurve_def {X : Type*} (t_f : ℝ) (γ : ℝ → X) :
     retrogradeCurve t_f γ = fun τ ↦ γ (t_f - τ) := by rfl
+
 @[simp, grind =] lemma retrogradeCurve_apply {X : Type*} (t_f : ℝ) (γ : ℝ → X) (τ : ℝ) :
     retrogradeCurve t_f γ τ = γ (t_f - τ) := by rfl
+
 @[simp, grind =] lemma retrogradeCurve_retrogradeCurve {X : Type*} (t_f : ℝ) (γ : ℝ → X) :
     retrogradeCurve t_f (retrogradeCurve t_f γ) = γ := by ext τ; simp [retrogradeCurve]
 
@@ -692,11 +709,14 @@ section DoubleIntegrator
 def doubleIntegratorField (α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (u : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then x 1 else α * u)
+
 lemma doubleIntegratorField_def (α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (u : ℝ) :
     doubleIntegratorField α x u =
       WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then x 1 else α * u) := by rfl
+
 @[simp, grind =] lemma doubleIntegratorField_zero (α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (u : ℝ) :
     doubleIntegratorField α x u 0 = x 1 := by rfl
+
 @[simp, grind =] lemma doubleIntegratorField_one (α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (u : ℝ) :
     doubleIntegratorField α x u 1 = α * u := by rfl
 
@@ -1222,20 +1242,26 @@ theorem doubleIntegrator_unitDisk_nonUsablePart_witness :
 noncomputable def bangBangTraj (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![if t ≤ 1 then -1 + t ^ 2 / 2 else -(2 - t) ^ 2 / 2,
     if t ≤ 1 then t else 2 - t]
+
 lemma bangBangTraj_def (t : ℝ) : bangBangTraj t =
     WithLp.toLp 2 ![if t ≤ 1 then -1 + t ^ 2 / 2 else -(2 - t) ^ 2 / 2,
       if t ≤ 1 then t else 2 - t] := by rfl
+
 @[simp, grind =] lemma bangBangTraj_zero (t : ℝ) :
     bangBangTraj t 0 = if t ≤ 1 then -1 + t ^ 2 / 2 else -(2 - t) ^ 2 / 2 := by rfl
+
 @[simp, grind =] lemma bangBangTraj_one (t : ℝ) :
     bangBangTraj t 1 = if t ≤ 1 then t else 2 - t := by rfl
 
 /-- Time-optimal bang-bang control (`+1` on `[0, 1]`, `-1` on `(1, 2]`) for `bangBangTraj`. -/
 noncomputable def bangBangCtrl (t : ℝ) : ℝ :=
   if t ≤ 1 then 1 else -1
+
 lemma bangBangCtrl_def (t : ℝ) : bangBangCtrl t = if t ≤ 1 then 1 else -1 := by rfl
+
 @[simp, grind =] lemma bangBangCtrl_of_le {t : ℝ} (ht : t ≤ 1) : bangBangCtrl t = 1 := by
   simp [bangBangCtrl, ht]
+
 @[simp, grind =] lemma bangBangCtrl_of_gt {t : ℝ} (ht : 1 < t) : bangBangCtrl t = -1 := by
   simp [bangBangCtrl, not_le.mpr ht]
 

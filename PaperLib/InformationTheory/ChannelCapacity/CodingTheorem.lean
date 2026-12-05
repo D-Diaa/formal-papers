@@ -53,39 +53,49 @@ variable {X Y : Type*}
 /-- Single-letter base-$2$ information density $\log_2(W(y \mid x) / (p W)(y))$ on `X × Y`. -/
 def channelInfoDensity (p : PMF X) (W : DiscreteChannel X Y)
     (z : X × Y) : ℝ := Real.logb 2 ((W z.1 z.2).toReal / (channelOutputPMF p W z.2).toReal)
+
 lemma channelInfoDensity_def (p : PMF X) (W : DiscreteChannel X Y)
     (z : X × Y) : channelInfoDensity p W z =
       Real.logb 2 ((W z.1 z.2).toReal / (channelOutputPMF p W z.2).toReal) := rfl
+
 /-- Single-letter variance $V(p, W) = \mathbb{E}_{p \ltimes W}[(\iota_{p,W} - I(p, W))^2]$. -/
 def channelInfoVariance [Fintype X] [Fintype Y] (p : PMF X) (W : DiscreteChannel X Y) : ℝ :=
   ∑ z : X × Y, (channelJointPMF p W z).toReal *
     (channelInfoDensity p W z - channelMutualInfo p W) ^ 2
+
 lemma channelInfoVariance_def [Fintype X] [Fintype Y] (p : PMF X) (W : DiscreteChannel X Y) :
     channelInfoVariance p W = ∑ z : X × Y, (channelJointPMF p W z).toReal *
       (channelInfoDensity p W z - channelMutualInfo p W) ^ 2 := rfl
+
 /-- Nonnegativity of `channelInfoVariance`. -/
 theorem channelInfoVariance_nonneg [Fintype X] [Fintype Y] (p : PMF X) (W : DiscreteChannel X Y) :
     0 ≤ channelInfoVariance p W :=
   Finset.sum_nonneg fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg (sq_nonneg _)
+
 /-- $n$-letter block information density $\sum_{i=0}^{n-1} \iota_{p,W}(x_i, y_i)$. -/
 def blockInfoDensity (n : ℕ) (p : PMF X) (W : DiscreteChannel X Y)
     (x : Fin n → X) (y : Fin n → Y) : ℝ := ∑ i : Fin n, channelInfoDensity p W (x i, y i)
+
 lemma blockInfoDensity_def (n : ℕ) (p : PMF X) (W : DiscreteChannel X Y)
     (x : Fin n → X) (y : Fin n → Y) :
     blockInfoDensity n p W x y = ∑ i : Fin n, channelInfoDensity p W (x i, y i) := rfl
+
 /-- Likelihood-ratio threshold typical set `{(x, y) | 2 ^ τ * (p W)^⊗n(y) < W^n(y | x)}`. -/
 def channelThresholdSet (n : ℕ) (p : PMF X) (W : DiscreteChannel X Y) (τ : ℝ) :
     Set ((Fin n → X) × (Fin n → Y)) :=
   {z | (2 : ℝ) ^ τ * (PMF.pi (fun _ : Fin n ↦ channelOutputPMF p W) z.2).toReal <
     (dmcExtend n W z.1 z.2).toReal}
+
 lemma channelThresholdSet_def (n : ℕ) (p : PMF X) (W : DiscreteChannel X Y) (τ : ℝ) :
     channelThresholdSet n p W τ =
       {z | (2 : ℝ) ^ τ * (PMF.pi (fun _ : Fin n ↦ channelOutputPMF p W) z.2).toReal <
         (dmcExtend n W z.1 z.2).toReal} := rfl
+
 @[simp, grind =] theorem mem_channelThresholdSet_iff {n : ℕ} {p : PMF X} {W : DiscreteChannel X Y}
     {τ : ℝ} {z : (Fin n → X) × (Fin n → Y)} : z ∈ channelThresholdSet n p W τ ↔
       (2 : ℝ) ^ τ * (PMF.pi (fun _ : Fin n ↦ channelOutputPMF p W) z.2).toReal <
         (dmcExtend n W z.1 z.2).toReal := Iff.rfl
+
 /-- Single-letter expectation of `channelInfoDensity p W` equals `channelMutualInfo p W`. -/
 theorem sum_channelJointPMF_mul_channelInfoDensity [Fintype X] [Fintype Y] (p : PMF X)
     (W : DiscreteChannel X Y) :
@@ -94,6 +104,7 @@ theorem sum_channelJointPMF_mul_channelInfoDensity [Fintype X] [Fintype Y] (p : 
   rw [Fintype.sum_prod_type, channelMutualInfo_eq_sum]
   exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ by
     rw [channelJointPMF_apply, ENNReal.toReal_mul, channelInfoDensity_def]
+
 /-- Product-law factorization `(p^⊗n ⋉ W^n)(x, y) = (p ⋉ W)^⊗n(fun i ↦ (x i, y i))`. -/
 theorem channelJointPMF_pi_dmcExtend_apply (n : ℕ) (p : PMF X) (W : DiscreteChannel X Y)
     (x : Fin n → X) (y : Fin n → Y) :
@@ -102,6 +113,7 @@ theorem channelJointPMF_pi_dmcExtend_apply (n : ℕ) (p : PMF X) (W : DiscreteCh
   rw [channelJointPMF_apply, dmcExtend_apply, PMF.pi_apply, PMF.pi_apply, PMF.pi_apply,
     ← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ ↦ (channelJointPMF_apply p W (x i) (y i)).symm
+
 /-- Output law of `PMF.pi (fun _ : Fin n ↦ p)` across `dmcExtend n W` is `(p W)^⊗n`. -/
 theorem channelOutputPMF_pi_dmcExtend [Finite X] (n : ℕ) (p : PMF X) (W : DiscreteChannel X Y) :
     channelOutputPMF (PMF.pi fun _ : Fin n ↦ p) (dmcExtend n W) =
@@ -113,9 +125,11 @@ theorem channelOutputPMF_pi_dmcExtend [Finite X] (n : ℕ) (p : PMF X) (W : Disc
     fun x ↦ by rw [PMF.pi_apply, dmcExtend_apply, PMF.pi_apply, Finset.prod_mul_distrib]
   simp_rw [hprod, channelOutputPMF_apply_fintype]
   exact (Fintype.prod_sum fun (i : Fin n) (x_i : X) ↦ p x_i * W x_i (y i)).symm
+
 private def prodPiEquiv (n : ℕ) (X Y : Type*) : ((Fin n → X) × (Fin n → Y)) ≃ (Fin n → X × Y) :=
   { toFun := fun z i ↦ (z.1 i, z.2 i), invFun := fun w ↦ (fun i ↦ (w i).1, fun i ↦ (w i).2),
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 private lemma piSplit_toReal {ι α : Type*} [Fintype ι] [DecidableEq ι] (μ : PMF α) (i : ι) (a : α)
     (rest : {k // k ≠ i} → α) :
     (PMF.pi (fun _ : ι ↦ μ) ((Equiv.piSplitAt i (fun _ ↦ α)).symm (a, rest))).toReal =
@@ -132,6 +146,7 @@ private lemma piSplit_toReal {ι α : Type*} [Fintype ι] [DecidableEq ι] (μ :
   rw [← esub.symm.prod_comp]; refine Finset.prod_congr rfl fun k _ ↦ ?_
   have hk : eqv (a, rest) k.1 = rest k := by simp [eqv, k.2]
   change (μ (eqv (a, rest) k.1)).toReal = (μ (rest k)).toReal; rw [hk]
+
 private lemma sum_pi_eval_mul {α : Type*} [Fintype α] (n : ℕ) (μ : PMF α) (g : α → ℝ) (i : Fin n) :
     (∑ w : Fin n → α, (PMF.pi (fun _ : Fin n ↦ μ) w).toReal * g (w i)) =
       ∑ a : α, (μ a).toReal * g a := by
@@ -144,6 +159,7 @@ private lemma sum_pi_eval_mul {α : Type*} [Fintype α] (n : ℕ) (μ : PMF α) 
     rw [hi, piSplit_toReal μ i a rest]; ring
   simp_rw [hterm, ← Finset.mul_sum, (PMF.pi (fun _ : {k : Fin n // k ≠ i} ↦ μ)).sum_toReal_eq_one,
     mul_one]
+
 private lemma sum_pi_pair_mul {α : Type*} [Fintype α] {M : ℕ} (μ : PMF α) {m m' : Fin M}
     (hne : m' ≠ m) (G : α → α → ℝ) :
     (∑ c : Fin M → α, (PMF.pi (fun _ : Fin M ↦ μ) c).toReal * G (c m) (c m')) =
@@ -174,6 +190,7 @@ private lemma sum_pi_pair_mul {α : Type*} [Fintype α] {M : ℕ} (μ : PMF α) 
         rw [hj0, piSplit_toReal μ j₀ b rest2]; ring
     simp_rw [hs2, ← Finset.mul_sum, (PMF.pi (fun _ : {k // k ≠ j₀} ↦ μ)).sum_toReal_eq_one, mul_one]
   rw [h2, Finset.mul_sum]; exact Finset.sum_congr rfl fun b _ ↦ by ring
+
 private lemma sum_pi_centered_sq {α : Type*} [Fintype α] (n : ℕ) (μ : PMF α) {g : α → ℝ}
     (hmean : ∑ a : α, (μ a).toReal * g a = 0) :
     (∑ w : Fin n → α, (PMF.pi (fun _ : Fin n ↦ μ) w).toReal * (∑ i : Fin n, g (w i)) ^ 2) =
@@ -200,6 +217,7 @@ private lemma sum_pi_centered_sq {α : Type*} [Fintype α] (n : ℕ) (μ : PMF �
         simp_rw [hfac, ← Finset.sum_mul, hmean, zero_mul]
     simp_rw [hpair]; simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   simp_rw [houter]; simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
 /-- Block expectation identity: `𝔼[blockInfoDensity n p W] = n * I(p, W)`. -/
 theorem sum_channelJointPMF_pi_mul_blockInfoDensity [Fintype X] [Fintype Y] (n : ℕ) (p : PMF X)
     (W : DiscreteChannel X Y) :
@@ -219,6 +237,7 @@ theorem sum_channelJointPMF_pi_mul_blockInfoDensity [Fintype X] [Fintype Y] (n :
     (sum_pi_eval_mul n (channelJointPMF p W) (channelInfoDensity p W) i).trans
       (sum_channelJointPMF_mul_channelInfoDensity p W)]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
 /-- Block variance identity: `Var(blockInfoDensity n p W) = n * V(p, W)`. -/
 theorem sum_channelJointPMF_pi_mul_blockInfoDensity_sub_sq [Fintype X] [Fintype Y] (n : ℕ)
     (p : PMF X) (W : DiscreteChannel X Y) :
@@ -243,9 +262,11 @@ theorem sum_channelJointPMF_pi_mul_blockInfoDensity_sub_sq [Fintype X] [Fintype 
       simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
         nsmul_eq_mul]; rfl
   simp_rw [hcongr]; rw [sum_pi_centered_sq n (channelJointPMF p W) hg_mean, channelInfoVariance_def]
+
 private lemma pos_of_prod_pos_fin {n : ℕ} {u : Fin n → ℝ} (hu : ∀ j, 0 ≤ u j)
     (hprod : 0 < ∏ j : Fin n, u j) (i : Fin n) : 0 < u i :=
   lt_of_le_of_ne (hu i) (Ne.symm fun h0 ↦ hprod.ne' (Finset.prod_eq_zero (Finset.mem_univ i) h0))
+
 /-- **Chebyshev tail bound on the likelihood-ratio threshold typical set**: for `1 ≤ n` and
 `0 < δ`, the missed-detection probability under `channelJointPMF (p^⊗n) (dmcExtend n W)` at
 threshold `n * (I(p, W) - δ)` is at most `V(p, W) / (n * δ^2)`. -/
@@ -314,6 +335,7 @@ theorem channelThresholdSet_compl_prob_le_chebyshev [Fintype X] [Fintype Y] {n :
   have hsum := (Finset.sum_le_sum fun z _ ↦ hpoint z).trans_eq
     (sum_channelJointPMF_pi_mul_blockInfoDensity_sub_sq n p W)
   rw [← Finset.sum_mul] at hsum; rw [le_div_iff₀ (mul_pos hn_pos (sq_pos_of_pos hδ))]; nlinarith
+
 /-- Asymptotic Chebyshev concentration: for every `δ > 0`, the missed-detection probability at
 threshold `n * (I(p, W) - δ)` converges to `0` as `n → ∞`. -/
 theorem tendsto_channelThresholdSet_compl_prob_zero [Fintype X] [Fintype Y] (p : PMF X)
@@ -368,6 +390,7 @@ theorem channelThresholdSet_prod_prob_le (n : ℕ) (p : PMF X) (W : DiscreteChan
       ≤ ∑ z : (Fin n → X) × (Fin n → Y), (2 : ℝ) ^ (-τ) * (Jₙ z).toReal :=
         Finset.sum_le_sum fun z _ ↦ hpoint z
     _ = (2 : ℝ) ^ (-τ) := by rw [← Finset.mul_sum, Jₙ.sum_toReal_eq_one, mul_one]
+
 private def thresholdBlockCode {n M : ℕ} (hM : 0 < M) (p : PMF X) (W : DiscreteChannel X Y)
     (τ : ℝ) (c : Fin M → (Fin n → X)) : ChannelBlockCode X Y n M where
   encoder := c
@@ -376,6 +399,7 @@ private def thresholdBlockCode {n M : ℕ} (hM : 0 < M) (p : PMF X) (W : Discret
     exact if h : ∃ m : Fin M, (c m, y) ∈ channelThresholdSet n p W τ ∧
         ∀ m' : Fin M, (c m', y) ∈ channelThresholdSet n p W τ → m' = m
       then h.choose else ⟨0, hM⟩
+
 private lemma exists_le_of_pmf_expectation_le {α : Type*} [Fintype α] (μ : PMF α) {f : α → ℝ}
     {B : ℝ} (hle : ∑ a : α, (μ a).toReal * f a ≤ B) : ∃ a : α, f a ≤ B := by
   by_contra hall; push Not at hall
@@ -386,6 +410,7 @@ private lemma exists_le_of_pmf_expectation_le {α : Type*} [Fintype α] (μ : PM
     Finset.sum_lt_sum (fun a _ ↦ mul_le_mul_of_nonneg_left (hall a).le ENNReal.toReal_nonneg)
       ⟨a₀, Finset.mem_univ a₀, mul_lt_mul_of_pos_left (hall a₀) ha₀_pos⟩
   rw [← Finset.sum_mul, μ.sum_toReal_eq_one, one_mul] at hstrict; linarith
+
 /-- **Feinstein–Shannon non-asymptotic random-coding bound**: for any input distribution `p`,
 blocklength `n`, positive message count `1 ≤ M`, and threshold `τ`, there exists a deterministic
 `(n, M)` block code `C` whose average block error satisfies
@@ -503,6 +528,7 @@ theorem exists_blockCode_avgBlockError_le_of_threshold (n : ℕ) {M : ℕ} (hM :
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
   obtain ⟨c₀, hc₀⟩ := exists_le_of_pmf_expectation_le codePMF havg_exp
   exact ⟨C_c c₀, hc₀⟩
+
 /-- Rate-threshold specialization of the Feinstein–Shannon random-coding bound at `τ = n * γ`. -/
 theorem exists_blockCode_avgBlockError_le_rate_threshold (n : ℕ) {M : ℕ} (hM : 1 ≤ M) (p : PMF X)
     (W : DiscreteChannel X Y) (γ : ℝ) :
@@ -647,10 +673,12 @@ theorem isAchievableMaxRate_of_lt_infoCapacity [Fintype X] [Nonempty X] [Fintype
   refine squeeze_zero' ?_ ?_ htend_rhs
   · filter_upwards [eventually_ge_atTop 1] with n _; exact maxBlockError_nonneg W (C n) (hM_ge1 n)
   · filter_upwards [eventually_ge_atTop 1] with n hn; exact hC n hn
+
 /-- **Shannon's noisy-channel coding theorem (direct part, average error)**. -/
 theorem isAchievableAvgRate_of_lt_infoCapacity [Fintype X] [Nonempty X] [Fintype Y]
     {W : DiscreteChannel X Y} {R : ℝ} (hR0 : 0 ≤ R) (hR : R < infoCapacity W) :
     IsAchievableAvgRate W R := (isAchievableMaxRate_of_lt_infoCapacity hR0 hR).isAchievableAvgRate
+
 /-- **Shannon's operational maximum-error capacity theorem**: `operationalMaxCapacity W = C(W)`. -/
 theorem operationalMaxCapacity_eq_infoCapacity [Fintype X] [Nonempty X] [Fintype Y]
     (W : DiscreteChannel X Y) : operationalMaxCapacity W = infoCapacity W := by
@@ -660,28 +688,33 @@ theorem operationalMaxCapacity_eq_infoCapacity [Fintype X] [Nonempty X] [Fintype
   · exact hr_neg.le.trans (operationalMaxCapacity_nonneg W)
   · rw [operationalMaxCapacity_def]
     exact le_csSup (bddAbove_isAchievableMaxRate W) (isAchievableMaxRate_of_lt_infoCapacity hr0 hr)
+
 /-- **Shannon's operational average-error capacity theorem**: `operationalAvgCapacity W = C(W)`. -/
 theorem operationalAvgCapacity_eq_infoCapacity [Fintype X] [Nonempty X] [Fintype Y]
     (W : DiscreteChannel X Y) : operationalAvgCapacity W = infoCapacity W :=
   le_antisymm (operationalAvgCapacity_le_infoCapacity W) <|
     (operationalMaxCapacity_eq_infoCapacity W).symm.trans_le
       (operationalMaxCapacity_le_operationalAvgCapacity W)
+
 /-- Operational average-error and maximum-error capacities coincide. -/
 theorem operationalAvgCapacity_eq_operationalMaxCapacity [Finite X] [Nonempty X] [Fintype Y]
     (W : DiscreteChannel X Y) : operationalAvgCapacity W = operationalMaxCapacity W := by
   let _ : Fintype X := Fintype.ofFinite X
   exact (operationalAvgCapacity_eq_infoCapacity W).trans
     (operationalMaxCapacity_eq_infoCapacity W).symm
+
 /-- `infoCapacity W` is the least upper bound of `{R : ℝ | IsAchievableMaxRate W R}`. -/
 theorem isLUB_isAchievableMaxRate [Fintype X] [Nonempty X] [Fintype Y] (W : DiscreteChannel X Y) :
     IsLUB {R : ℝ | IsAchievableMaxRate W R} (infoCapacity W) := by
   rw [← operationalMaxCapacity_eq_infoCapacity W, operationalMaxCapacity_def]
   exact isLUB_csSup ⟨0, isAchievableMaxRate_zero W⟩ (bddAbove_isAchievableMaxRate W)
+
 /-- `infoCapacity W` is the least upper bound of `{R : ℝ | IsAchievableAvgRate W R}`. -/
 theorem isLUB_isAchievableAvgRate [Fintype X] [Nonempty X] [Fintype Y] (W : DiscreteChannel X Y) :
     IsLUB {R : ℝ | IsAchievableAvgRate W R} (infoCapacity W) := by
   rw [← operationalAvgCapacity_eq_infoCapacity W, operationalAvgCapacity_def]
   exact isLUB_csSup ⟨0, isAchievableAvgRate_zero W⟩ (bddAbove_isAchievableAvgRate W)
+
 /-- When `0 < infoCapacity W`, `infoCapacity W` is the least upper bound in `ℝ` of
 `{R : ℝ | 0 < R ∧ IsAchievableMaxRate W R}`. -/
 theorem isLUB_pos_isAchievableMaxRate_of_pos [Fintype X] [Nonempty X] [Fintype Y]
@@ -693,6 +726,7 @@ theorem isLUB_pos_isAchievableMaxRate_of_pos [Fintype X] [Nonempty X] [Fintype Y
   exact (le_max_right (infoCapacity W / 2) r).trans
     (hb ⟨hr'_pos,
       isAchievableMaxRate_of_lt_infoCapacity hr'_pos.le (max_lt (half_lt_self hpos) hr)⟩)
+
 /-- When `0 < infoCapacity W`, `infoCapacity W` is the least upper bound in `ℝ` of
 `{R : ℝ | 0 < R ∧ IsAchievableAvgRate W R}`. -/
 theorem isLUB_pos_isAchievableAvgRate_of_pos [Fintype X] [Nonempty X] [Fintype Y]
@@ -700,6 +734,7 @@ theorem isLUB_pos_isAchievableAvgRate_of_pos [Fintype X] [Nonempty X] [Fintype Y
     IsLUB {R : ℝ | 0 < R ∧ IsAchievableAvgRate W R} (infoCapacity W) :=
   ⟨fun _ hr ↦ hr.2.le_infoCapacity, fun _ hb ↦
     (isLUB_pos_isAchievableMaxRate_of_pos hpos).2 fun _ hr ↦ hb ⟨hr.1, hr.2.isAchievableAvgRate⟩⟩
+
 /-- Unconditional `ℝ≥0` least-upper-bound characterization of capacity over strictly positive
 maximum-error achievable rates. -/
 theorem isLUB_pos_nnreal_isAchievableMaxRate [Fintype X] [Nonempty X] [Fintype Y]
@@ -714,6 +749,7 @@ theorem isLUB_pos_nnreal_isAchievableMaxRate [Fintype X] [Nonempty X] [Fintype Y
       let r : ℝ≥0 := ⟨R, hR_pos.le⟩
       have hr : r ≤ b := hb ⟨by exact_mod_cast hR_pos, hR_ach⟩
       exact NNReal.coe_le_coe.mpr hr
+
 /-- Unconditional `ℝ≥0` least-upper-bound characterization of capacity over strictly positive
 average-error achievable rates. -/
 theorem isLUB_pos_nnreal_isAchievableAvgRate [Fintype X] [Nonempty X] [Fintype Y]
@@ -731,10 +767,12 @@ section BSCBenchmark
 theorem operationalAvgCapacity_binarySymmetricChannel (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
     operationalAvgCapacity (binarySymmetricChannel ε hε0 hε1) = 1 - Real.qaryEntropyBase 2 ε :=
   (operationalAvgCapacity_eq_infoCapacity _).trans (infoCapacity_binarySymmetricChannel ε hε0 hε1)
+
 /-- Operational maximum-error capacity of `binarySymmetricChannel ε hε0 hε1`. -/
 theorem operationalMaxCapacity_binarySymmetricChannel (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
     operationalMaxCapacity (binarySymmetricChannel ε hε0 hε1) = 1 - Real.qaryEntropyBase 2 ε :=
   (operationalMaxCapacity_eq_infoCapacity _).trans (infoCapacity_binarySymmetricChannel ε hε0 hε1)
+
 /-- Concrete positive-rate achievability witness on $\mathrm{BSC}(1/4)$ at rate $R = 1/10$. -/
 theorem isAchievableMaxRate_binarySymmetricChannel_quarter (h0 : (0 : ℝ) ≤ 1 / 4)
     (h1 : (1 / 4 : ℝ) ≤ 1) :
@@ -756,6 +794,7 @@ theorem isAchievableMaxRate_binarySymmetricChannel_quarter (h0 : (0 : ℝ) ≤ 1
         show (4 : ℝ)⁻¹ = ((2 : ℝ) ^ 2)⁻¹ by norm_num, Real.log_inv, Real.log_pow]; ring
     rw [hl4, hl34]; field_simp [hlog2.ne']; ring
   linarith [(lt_div_iff₀ hlog2).mpr (by linarith : (3 / 2 : ℝ) * Real.log 2 < Real.log 3)]
+
 /-- Concrete positive-rate average-error achievability witness on $\mathrm{BSC}(1/4)$ at $R = 1/10$.
 -/
 theorem isAchievableAvgRate_binarySymmetricChannel_quarter (h0 : (0 : ℝ) ≤ 1 / 4)

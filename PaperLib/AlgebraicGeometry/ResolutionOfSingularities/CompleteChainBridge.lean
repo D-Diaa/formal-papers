@@ -19,18 +19,18 @@ import Mathlib.Data.Nat.Choose.Sum
 /-!
 # Complete Local Ring Bridge for 3-Dimensional Blowup Chains
 
-This module provides the local-algebra bridge from affine blowup charts on 3-dimensional regular
-local rings `(S, 𝔪)` to their `𝔪`-adic completions `Ŝ := AdicCompletion (maximalIdeal S) S`:
+This module provides local-algebra tools for 3-dimensional regular local rings `(S, 𝔪)` and
+their `𝔪`-adic completions `Ŝ := AdicCompletion (maximalIdeal S) S`:
 
 1. Adic completion functoriality, Krull intersection, Cauchy power series, and height-2 regular
-   primes (`adicCompletionMap`, `exists_cauchy_power_series`, `isPrime_and_height_span_pair`).
-2. Directrix & parameter alignment (`finrank_directrix_initialForm_unit_mul`,
-   `finrank_directrix_initialForm_adicCompletion`,
+   primes (`completeChainAdicMap`, `eq_of_sub_mem_maximalIdeal_pow_all`,
+   `exists_cauchy_power_series`, `isPrime_and_height_span_pair`).
+2. Directrix invariance, parameter alignment, and regular-curve ideals
+   (`finrank_directrix_initialForm_unit_mul`, `finrank_directrix_initialForm_adicCompletion`,
    `exists_linForm_pow_of_finrank_directrix_eq_one`,
    `initialForm_eq_X2_of_finrank_one_of_not_diagSolv`,
    `exists_aligned_params_of_finrank_eq_one`, `exists_aligned_params_of_finrank_eq_two`,
-   `span_uz_eq_of_isHironakaPrepared_mem_pow`).
-3. Lifting point-blowup and curve-blowup affine charts to arbitrary formal parameters on `Ŝ`.
+   `span_uz_eq_of_isHironakaPrepared_mem_pow`, `exists_param_pair_of_regular_curve`).
 -/
 
 @[expose] public section
@@ -1324,6 +1324,7 @@ theorem span_uz_eq_of_isHironakaPrepared_mem_pow [IsRegularLocalRing S]
       hlam_res, by
         rw [hwin_w]; dsimp only [Qw]
         rw [map_mul, map_C, ha_res.2, map_pow, map_add, map_X, map_mul, map_C, map_pow]; simp⟩
+
 /-- For a regular height-2 curve prime `p` (`IsRegularLocalRing (S ⧸ p)`, `dim (S ⧸ p) = 1`)
 containing `u` with `f ∈ p ^ m` and `in_m(f) = C c * X 2 ^ m` (`c ≠ 0`), `p = Ideal.span {u, z₁}`
 for some `z₁` with `Ideal.span {u, v, z₁} = maximalIdeal S`. -/

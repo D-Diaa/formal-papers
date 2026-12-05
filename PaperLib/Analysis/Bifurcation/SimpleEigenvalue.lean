@@ -66,6 +66,7 @@ theorem deriv_spatialFDeriv_apply_eq_fderiv_fderiv {F : ℝ × E → Y} {μ₀ :
     exact ((ContinuousLinearMap.apply ℝ Y ((1 : ℝ), (0 : E))).hasFDerivAt.comp (μ₀, x₀)
       hD.hasFDerivAt).comp x₀ (hasFDerivAt_prodMk_right μ₀ x₀)
   rw [hd.deriv, ht.fderiv]; exact hF.isSymmSndFDerivAt (by simp) (0, v) (1, 0)
+
 /-- The **Crandall–Rabinowitz simple-eigenvalue condition** at $(\mu_0, 0)$ with generator $v_0$:
 $C^2$ regularity at $(\mu_0, 0)$, $F(\mu, 0) = 0$ near $\mu_0$, $\ker L_0 = \mathbb{R} v_0$
 ($v_0 \ne 0$), closed codimension-one range $\dim_{\mathbb{R}}(Y / \mathrm{ran}\, L_0) = 1$, and
@@ -77,6 +78,7 @@ spectral transversality $L_1 v_0 \notin \mathrm{ran}\, L_0$. -/
     Module.rank ℝ (Y ⧸ (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range) = 1 ∧
     (_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀ ∉
       (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range
+
 /-- Definitional unfolding of `Bifurcation.IsCrandallRabinowitzAt`. -/
 lemma isCrandallRabinowitzAt_def (F : ℝ × E → Y) (μ₀ : ℝ) (v₀ : E) :
     IsCrandallRabinowitzAt F μ₀ v₀ = (ContDiffAt ℝ 2 F (μ₀, 0) ∧ (∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) ∧
@@ -85,6 +87,7 @@ lemma isCrandallRabinowitzAt_def (F : ℝ × E → Y) (μ₀ : ℝ) (v₀ : E) :
       Module.rank ℝ (Y ⧸ (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range) = 1 ∧
       (_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀ ∉
         (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range) := rfl
+
 @[simp, grind =] lemma isCrandallRabinowitzAt_iff {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E} :
     IsCrandallRabinowitzAt F μ₀ v₀ ↔ ContDiffAt ℝ 2 F (μ₀, 0) ∧ (∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0) ∧
       v₀ ≠ 0 ∧ (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).ker = Submodule.span ℝ {v₀} ∧
@@ -96,14 +99,20 @@ lemma isCrandallRabinowitzAt_def (F : ℝ × E → Y) (μ₀ : ℝ) (v₀ : E) :
 namespace IsCrandallRabinowitzAt
 variable {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
 lemma contDiffAt (h : IsCrandallRabinowitzAt F μ₀ v₀) : ContDiffAt ℝ 2 F (μ₀, 0) := h.1
+
 lemma eventually_zero (h : IsCrandallRabinowitzAt F μ₀ v₀) : ∀ᶠ μ in 𝓝 μ₀, F (μ, 0) = 0 := h.2.1
+
 lemma apply_zero (h : IsCrandallRabinowitzAt F μ₀ v₀) : F (μ₀, 0) = 0 :=
   h.eventually_zero.self_of_nhds
+
 lemma ne_zero (h : IsCrandallRabinowitzAt F μ₀ v₀) : v₀ ≠ 0 := h.2.2.1
+
 lemma ker_eq (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).ker = Submodule.span ℝ {v₀} := h.2.2.2.1
+
 lemma mem_ker (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     v₀ ∈ (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).ker := h.ker_eq ▸ Submodule.mem_span_singleton_self v₀
+
 /-- Under `IsCrandallRabinowitzAt F μ₀ v₀`, $\ker D_x F(\mu_0, 0)$ has rank $1$ over
 $\mathbb{R}$. -/
 theorem rank_ker_eq_one (h : IsCrandallRabinowitzAt F μ₀ v₀) :
@@ -111,22 +120,28 @@ theorem rank_ker_eq_one (h : IsCrandallRabinowitzAt F μ₀ v₀) :
   rw [h.ker_eq]; refine rank_eq_one ⟨v₀, Submodule.mem_span_singleton_self v₀⟩
     (fun h0 ↦ h.ne_zero (congrArg Subtype.val h0)) fun ⟨w, hw⟩ ↦ ?_
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw; exact ⟨c, rfl⟩
+
 lemma isClosed_range (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     IsClosed ((spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range : Set Y) := h.2.2.2.2.1
+
 lemma rank_quotient_eq_one (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     Module.rank ℝ (Y ⧸ (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range) = 1 := h.2.2.2.2.2.1
+
 lemma transversal (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     (_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀ ∉
       (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range := h.2.2.2.2.2.2
+
 lemma deriv_spatialFDeriv_apply_ne_zero (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     (_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀ ≠ 0 :=
   fun h0 ↦ h.transversal (h0 ▸ (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range.zero_mem)
+
 /-- Under `IsCrandallRabinowitzAt F μ₀ v₀`, $L_0 = D_x F(\mu_0, 0)$ has Fredholm index $0$. -/
 theorem index_eq_zero (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).index = 0 := by
   rw [ContinuousLinearMap.index_eq_finrank_sub,
     Module.finrank_eq_of_rank_eq (n := 1) (by simpa using h.rank_ker_eq_one),
     Module.finrank_eq_of_rank_eq (n := 1) (by simpa using h.rank_quotient_eq_one), sub_self]
+
 /-- Continuous linear parameterization $(\mu, s) \mapsto (\mu, s v_0)$ of
 $\mathbb{R} \times \ker D_x F(\mu_0, 0)$ along the kernel generator $v_0$. -/
 @[expose] noncomputable def paramKerEmbed (h : IsCrandallRabinowitzAt F μ₀ v₀) :
@@ -134,14 +149,17 @@ $\mathbb{R} \times \ker D_x F(\mu_0, 0)$ along the kernel generator $v_0$. -/
   (ContinuousLinearMap.fst ℝ ℝ ℝ).prod
     ((ContinuousLinearMap.toSpanSingleton ℝ ⟨v₀, h.mem_ker⟩).comp
       (ContinuousLinearMap.snd ℝ ℝ ℝ))
+
 /-- Definitional unfolding of `IsCrandallRabinowitzAt.paramKerEmbed`. -/
 theorem paramKerEmbed_def (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     h.paramKerEmbed = (ContinuousLinearMap.fst ℝ ℝ ℝ).prod
       ((ContinuousLinearMap.toSpanSingleton ℝ ⟨v₀, h.mem_ker⟩).comp
         (ContinuousLinearMap.snd ℝ ℝ ℝ)) := rfl
+
 /-- Pointwise evaluation of `paramKerEmbed`: $(\mu, s) \mapsto (\mu, s v_0)$. -/
 @[simp, grind =] theorem paramKerEmbed_apply (h : IsCrandallRabinowitzAt F μ₀ v₀) (q : ℝ × ℝ) :
     h.paramKerEmbed q = (q.1, ⟨q.2 • v₀, Submodule.smul_mem _ _ h.mem_ker⟩) := rfl
+
 /-- At $s = 0$, `paramKerEmbed` sends $(\mu, 0)$ to $(\mu, 0)$. -/
 @[grind =] theorem paramKerEmbed_zero_right (h : IsCrandallRabinowitzAt F μ₀ v₀) (μ : ℝ) :
     h.paramKerEmbed (μ, 0) = (μ, 0) := by ext <;> simp
@@ -235,6 +253,7 @@ private noncomputable def spanSubmoduleEquiv {M : Type*} [NormedAddCommGroup M]
     subst hc0; rw [zero_smul, zero_add, Submodule.coe_eq_zero] at h; exact ⟨rfl, h⟩
   · rw [LinearMap.range_eq_top]; intro m; obtain ⟨c, hc⟩ := hW_sup m
     exact ⟨(c, ⟨m - c • u, hc⟩), by simp [hΦ]⟩
+
 private lemma existsUnique_dual_of_span_decomp {M : Type*} [NormedAddCommGroup M]
     [NormedSpace ℝ M] [CompleteSpace M] (u : M) {W : Submodule ℝ M}
     (hW_cl : IsClosed (W : Set M)) (hW_disj : ∀ c : ℝ, c • u ∈ W → c = 0)
@@ -296,6 +315,7 @@ theorem isClosed_range_and_rank_quotient_eq_one_iff_existsUnique_dual
         Submodule.Quotient.mk_eq_zero, ← hker]
       change ℓ₀ (y - ℓ₀ y • y₁) = 0; rw [map_sub, map_smul, hy₁, smul_eq_mul, mul_one, sub_self]
     · rw [← hker] at h; change ℓ₀ y₁ = 0 at h; linarith
+
 /-- Unique functional $\ell_0 \in Y^*$ with $\ker \ell_0 = \mathrm{ran}\, L_0$ and
 $\ell_0(L_1 v_0) = 1$. -/
 noncomputable def crandallRabinowitzDual {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
@@ -303,12 +323,14 @@ noncomputable def crandallRabinowitzDual {F : ℝ × E → Y} {μ₀ : ℝ} {v�
   ((isClosed_range_and_rank_quotient_eq_one_iff_existsUnique_dual
     (spatialFDeriv (𝕜 := ℝ) F 0 μ₀) ((_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀)).mp
     ⟨h.isClosed_range, h.rank_quotient_eq_one, h.transversal⟩).choose
+
 /-- Defining `ExistsUnique.choose` unfolding of `crandallRabinowitzDual`. -/
 theorem crandallRabinowitzDual_def {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) : crandallRabinowitzDual h =
       ((isClosed_range_and_rank_quotient_eq_one_iff_existsUnique_dual
         (spatialFDeriv (𝕜 := ℝ) F 0 μ₀) ((_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀)).mp
         ⟨h.isClosed_range, h.rank_quotient_eq_one, h.transversal⟩).choose := by rfl
+
 /-- Defining kernel and normalization properties of `crandallRabinowitzDual`. -/
 theorem crandallRabinowitzDual_spec {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) :
@@ -318,16 +340,19 @@ theorem crandallRabinowitzDual_spec {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E
   ((isClosed_range_and_rank_quotient_eq_one_iff_existsUnique_dual
     (spatialFDeriv (𝕜 := ℝ) F 0 μ₀) ((_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀)).mp
     ⟨h.isClosed_range, h.rank_quotient_eq_one, h.transversal⟩).choose_spec.1
+
 /-- The kernel of `crandallRabinowitzDual h` equals $\mathrm{ran}\, D_x F(\mu_0, 0)$. -/
 @[simp, grind =] theorem ker_crandallRabinowitzDual {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     LinearMap.ker (crandallRabinowitzDual h : Y →ₗ[ℝ] ℝ) =
       (spatialFDeriv (𝕜 := ℝ) F 0 μ₀).range := (crandallRabinowitzDual_spec h).1
+
 /-- Normalization of `crandallRabinowitzDual h` on the transversal vector $L_1 v_0$. -/
 @[simp, grind =] theorem crandallRabinowitzDual_apply_transversal {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) :
     crandallRabinowitzDual h ((_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀) = 1 :=
   (crandallRabinowitzDual_spec h).2
+
 /-- Uniqueness of `crandallRabinowitzDual` among continuous linear functionals annihilating
 $\mathrm{ran}\, L_0$ and normalized to $1$ on $L_1 v_0$. -/
 theorem crandallRabinowitzDual_unique {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
@@ -338,6 +363,7 @@ theorem crandallRabinowitzDual_unique {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ :
   ((isClosed_range_and_rank_quotient_eq_one_iff_existsUnique_dual
     (spatialFDeriv (𝕜 := ℝ) F 0 μ₀) ((_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀)).mp
     ⟨h.isClosed_range, h.rank_quotient_eq_one, h.transversal⟩).choose_spec.2 ℓ ⟨hker, hval⟩
+
 /-- Any functional $\ell_0 \in Y^*$ with $\ker \ell_0 = \mathrm{ran}\, L_0$ takes a nonzero value on
 $L_1 v_0$ and rescales to `crandallRabinowitzDual h`. -/
 theorem apply_transversal_ne_zero_of_ker_eq_range {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
@@ -383,28 +409,33 @@ theorem existsUnique_dual_of_isClosed_isCompl_span_singleton {v₀ : E} (hv₀ :
         (hZ_compl.sup_eq_top.symm ▸ Submodule.mem_top : x ∈ _)
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hu; exact ⟨c, by simpa using hz⟩)
   exact ⟨φ₀, ⟨hv, hker⟩, fun φ₁ ⟨h1, h2⟩ ↦ huniq φ₁ ⟨h2, h1⟩⟩
+
 /-- Unique functional $\varphi_0 \in E^*$ with $\varphi_0(v_0) = 1$ and $\ker \varphi_0 = Z$. -/
 noncomputable def crandallRabinowitzDomDual {v₀ : E} (hv₀ : v₀ ≠ 0)
     {Z : Submodule ℝ E} (hZ_cl : IsClosed (Z : Set E))
     (hZ_compl : IsCompl (Submodule.span ℝ {v₀}) Z) : E →L[ℝ] ℝ :=
   (existsUnique_dual_of_isClosed_isCompl_span_singleton hv₀ hZ_cl hZ_compl).choose
+
 /-- Defining `ExistsUnique.choose` unfolding of `crandallRabinowitzDomDual`. -/
 theorem crandallRabinowitzDomDual_def {v₀ : E} (hv₀ : v₀ ≠ 0) {Z : Submodule ℝ E}
     (hZ_cl : IsClosed (Z : Set E)) (hZ_compl : IsCompl (Submodule.span ℝ {v₀}) Z) :
     crandallRabinowitzDomDual hv₀ hZ_cl hZ_compl =
       (existsUnique_dual_of_isClosed_isCompl_span_singleton hv₀ hZ_cl hZ_compl).choose := by rfl
+
 /-- Normalization of `crandallRabinowitzDomDual` on the kernel generator $v_0$. -/
 @[simp, grind =] theorem crandallRabinowitzDomDual_apply_self {v₀ : E} (hv₀ : v₀ ≠ 0)
     {Z : Submodule ℝ E} (hZ_cl : IsClosed (Z : Set E))
     (hZ_compl : IsCompl (Submodule.span ℝ {v₀}) Z) :
     crandallRabinowitzDomDual hv₀ hZ_cl hZ_compl v₀ = 1 :=
   (existsUnique_dual_of_isClosed_isCompl_span_singleton hv₀ hZ_cl hZ_compl).choose_spec.1.1
+
 /-- The kernel of `crandallRabinowitzDomDual` equals the chosen closed complement $Z$. -/
 @[simp, grind =] theorem ker_crandallRabinowitzDomDual {v₀ : E} (hv₀ : v₀ ≠ 0)
     {Z : Submodule ℝ E} (hZ_cl : IsClosed (Z : Set E))
     (hZ_compl : IsCompl (Submodule.span ℝ {v₀}) Z) :
     LinearMap.ker (crandallRabinowitzDomDual hv₀ hZ_cl hZ_compl : E →ₗ[ℝ] ℝ) = Z :=
   (existsUnique_dual_of_isClosed_isCompl_span_singleton hv₀ hZ_cl hZ_compl).choose_spec.1.2
+
 /-- `crandallRabinowitzDomDual` vanishes on every element $z \in Z$. -/
 @[simp] theorem crandallRabinowitzDomDual_apply_of_mem {v₀ : E} (hv₀ : v₀ ≠ 0)
     {Z : Submodule ℝ E} (hZ_cl : IsClosed (Z : Set E))
@@ -412,6 +443,7 @@ theorem crandallRabinowitzDomDual_def {v₀ : E} (hv₀ : v₀ ≠ 0) {Z : Submo
     crandallRabinowitzDomDual hv₀ hZ_cl hZ_compl z = 0 := by
   change z ∈ LinearMap.ker (crandallRabinowitzDomDual hv₀ hZ_cl hZ_compl : E →ₗ[ℝ] ℝ)
   rwa [ker_crandallRabinowitzDomDual]
+
 /-- Uniqueness of `crandallRabinowitzDomDual` among continuous linear functionals taking $1$ on
 $v_0$ with kernel $Z$. -/
 theorem crandallRabinowitzDomDual_unique {v₀ : E} (hv₀ : v₀ ≠ 0) {Z : Submodule ℝ E}
@@ -420,6 +452,7 @@ theorem crandallRabinowitzDomDual_unique {v₀ : E} (hv₀ : v₀ ≠ 0) {Z : Su
     φ = crandallRabinowitzDomDual hv₀ hZ_cl hZ_compl :=
   (existsUnique_dual_of_isClosed_isCompl_span_singleton hv₀ hZ_cl hZ_compl).choose_spec.2
     φ ⟨hval, hker⟩
+
 /-- Any closed complement $Z$ of $\mathbb{R} v_0$ ($v_0 \ne 0$) in a Banach space $E$ is a
 topological complement (`Submodule.IsTopCompl`). -/
 theorem isTopCompl_span_singleton_of_isClosed_isCompl {v₀ : E} (hv₀ : v₀ ≠ 0)
@@ -469,17 +502,20 @@ $Z$ of $\mathbb{R} v_0$, with `domCompl = Z` and `codomCompl = span ℝ {L₁ v�
           exact ⟨Z.projectionOntoL _ hdom.symm x,
             Subtype.ext (ContinuousLinearMap.apply_projectionL_ker _ hdom.symm x)⟩)
   coe_equivRange _ := rfl
+
 /-- The domain complement of `crandallRabinowitzSplitting` is $Z$. -/
 @[simp, grind =] theorem domCompl_crandallRabinowitzSplitting {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) {Z : Submodule ℝ E}
     (hZ_cl : IsClosed (Z : Set E)) (hZ_compl : IsCompl (Submodule.span ℝ {v₀}) Z) :
     (crandallRabinowitzSplitting h hZ_cl hZ_compl).domCompl = Z := rfl
+
 /-- The codomain complement of `crandallRabinowitzSplitting` is $\mathbb{R} \cdot L_1 v_0$. -/
 @[simp, grind =] theorem codomCompl_crandallRabinowitzSplitting {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) {Z : Submodule ℝ E}
     (hZ_cl : IsClosed (Z : Set E)) (hZ_compl : IsCompl (Submodule.span ℝ {v₀}) Z) :
     (crandallRabinowitzSplitting h hZ_cl hZ_compl).codomCompl =
       Submodule.span ℝ {(_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀} := rfl
+
 /-- Evaluation of `projCoker` for `crandallRabinowitzSplitting` along `L₁ v₀`. -/
 @[grind =] theorem coe_projCoker_crandallRabinowitzSplitting {F : ℝ × E → Y} {μ₀ : ℝ}
     {v₀ : E} (h : IsCrandallRabinowitzAt F μ₀ v₀) {Z : Submodule ℝ E}
@@ -501,6 +537,7 @@ $Z$ of $\mathbb{R} v_0$, with `domCompl = Z` and `codomCompl = span ℝ {L₁ v�
     _ = crandallRabinowitzDual h y • y₁ := by
         rw [congrArg Subtype.val (S.projCoker_apply_codomCompl ⟨_, hy_span⟩),
           S.projCoker_apply_eq_zero_iff.mpr hy_sub, Submodule.coe_zero, add_zero]
+
 /-- `crandallRabinowitzDual` is invariant under the cokernel projection `projCoker`. -/
 theorem crandallRabinowitzDual_projCoker {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) {Z : Submodule ℝ E}
@@ -509,6 +546,7 @@ theorem crandallRabinowitzDual_projCoker {F : ℝ × E → Y} {μ₀ : ℝ} {v�
       crandallRabinowitzDual h y := by
   rw [coe_projCoker_crandallRabinowitzSplitting, map_smul,
     crandallRabinowitzDual_apply_transversal, smul_eq_mul, mul_one]
+
 /-- Evaluation of `projKer` for `crandallRabinowitzSplitting` along `v₀`. -/
 @[grind =] theorem coe_projKer_crandallRabinowitzSplitting {F : ℝ × E → Y} {μ₀ : ℝ} {v₀ : E}
     (h : IsCrandallRabinowitzAt F μ₀ v₀) {Z : Submodule ℝ E}
@@ -528,6 +566,7 @@ theorem crandallRabinowitzDual_projCoker {F : ℝ × E → Y} {μ₀ : ℝ} {v�
         rw [← Submodule.coe_add, ← map_add]; congr 2; exact (add_sub_cancel _ _).symm
     _ = φ₀ x • v₀ := by
         rw [S.projKer_apply_ker, S.projKer_apply_domCompl, Submodule.coe_zero, add_zero]
+
 /-- The **scalar reduced bifurcation function**
 $f(\mu, s) = \ell_0\bigl(F(\mu, s v_0 + \psi(\mu, s v_0))\bigr)$ on $\mathbb{R} \times
 \mathbb{R}$. -/
@@ -539,6 +578,7 @@ noncomputable def crandallRabinowitzReducedFn {F : ℝ × E → Y} {U : Set (ℝ
   crandallRabinowitzDual h (F (q.1, q.2 • v₀ +
     ((crandallRabinowitzSplitting h hZ_cl hZ_compl).complementMap hU hmem hF
       (WithTop.coe_ne_zero.mpr (by simp)) (h.paramKerEmbed q) : E)))
+
 /-- Explicit formula unfolding `crandallRabinowitzReducedFn` at $(\mu, s)$. -/
 theorem crandallRabinowitzReducedFn_def {F : ℝ × E → Y} {U : Set (ℝ × E)} {μ₀ : ℝ}
     {v₀ : E} {k : ℕ∞} (hU : IsOpen U) (hmem : (μ₀, (0 : E)) ∈ U)
@@ -549,6 +589,7 @@ theorem crandallRabinowitzReducedFn_def {F : ℝ × E → Y} {U : Set (ℝ × E)
       crandallRabinowitzDual h (F (μ, s • v₀ +
         ((crandallRabinowitzSplitting h hZ_cl hZ_compl).complementMap hU hmem hF
           (WithTop.coe_ne_zero.mpr (by simp)) (h.paramKerEmbed (μ, s)) : E))) := by rfl
+
 /-- Evaluation of `crandallRabinowitzReducedFn` via `crandallRabinowitzDual` applied to the
 Lyapunov–Schmidt `reducedMap`. -/
 theorem crandallRabinowitzReducedFn_eq_dual_reducedMap {F : ℝ × E → Y} {U : Set (ℝ × E)}
@@ -561,6 +602,7 @@ theorem crandallRabinowitzReducedFn_eq_dual_reducedMap {F : ℝ × E → Y} {U :
         hU hmem hF (WithTop.coe_ne_zero.mpr (by simp)) (h.paramKerEmbed q) : Y)) := by
   rw [LyapunovSchmidtSplitting.reducedMap_def, crandallRabinowitzDual_projCoker]
   simp [crandallRabinowitzReducedFn]
+
 /-- Relation $\Phi(\mu, s v_0) = f(\mu, s) \cdot L_1 v_0$ between the Lyapunov–Schmidt reduced map
 and the scalar reduced bifurcation function. -/
 theorem coe_reducedMap_eq_crandallRabinowitzReducedFn_smul {F : ℝ × E → Y} {U : Set (ℝ × E)}
@@ -576,6 +618,7 @@ theorem coe_reducedMap_eq_crandallRabinowitzReducedFn_smul {F : ℝ × E → Y} 
         (_root_.deriv (spatialFDeriv (𝕜 := ℝ) F 0) μ₀) v₀ := by
   rw [LyapunovSchmidtSplitting.reducedMap_def, coe_projCoker_crandallRabinowitzSplitting,
     crandallRabinowitzReducedFn_def, zero_add]; rfl
+
 /-- Vanishing of the Lyapunov–Schmidt `reducedMap` at $(\mu, s v_0)$ is equivalent to vanishing of
 the scalar reduced bifurcation function `crandallRabinowitzReducedFn` at $(\mu, s)$. -/
 @[simp, grind =] theorem reducedMap_eq_zero_iff_crandallRabinowitzReducedFn {F : ℝ × E → Y}
@@ -589,6 +632,7 @@ the scalar reduced bifurcation function `crandallRabinowitzReducedFn` at $(\mu, 
       crandallRabinowitzReducedFn hU hmem hF h hZ_cl hZ_compl (μ, s) = 0 := by
   rw [← Submodule.coe_eq_zero, coe_reducedMap_eq_crandallRabinowitzReducedFn_smul, smul_eq_zero]
   exact or_iff_left h.deriv_spatialFDeriv_apply_ne_zero
+
 /-- At the base point $(\mu_0, 0)$, the scalar reduced bifurcation function vanishes. -/
 @[simp, grind =] theorem crandallRabinowitzReducedFn_base {F : ℝ × E → Y} {U : Set (ℝ × E)}
     {μ₀ : ℝ} {v₀ : E} {k : ℕ∞} (hU : IsOpen U) (hmem : (μ₀, (0 : E)) ∈ U)
@@ -599,6 +643,7 @@ the scalar reduced bifurcation function `crandallRabinowitzReducedFn` at $(\mu, 
   rw [crandallRabinowitzReducedFn_eq_dual_reducedMap, h.paramKerEmbed_zero_right,
     LyapunovSchmidtSplitting.reducedMap_base _ hU hmem hF _ h.apply_zero,
     Submodule.coe_zero, map_zero]
+
 private lemma fderiv_fderiv_crandallRabinowitzReducedFn_apply {F : ℝ × E → Y} {U : Set (ℝ × E)}
     {μ₀ : ℝ} {v₀ : E} {k : ℕ∞} (hU : IsOpen U) (hmem : (μ₀, (0 : E)) ∈ U) (hk : 1 ≤ k)
     (hF : ContDiffOn ℝ (k + 1 : ℕ∞) F U) (h : IsCrandallRabinowitzAt F μ₀ v₀)
@@ -631,6 +676,7 @@ private lemma fderiv_fderiv_crandallRabinowitzReducedFn_apply {F : ℝ × E → 
     TauCeti.fderiv_fderiv_comp_apply_of_fderiv_eq_zero (hemb_0 ▸ hΦ_at2)
       h.paramKerEmbed.contDiff.contDiffAt hcrit p₁ p₂, hemb_0, h.paramKerEmbed.fderiv]
   rfl
+
 /-- **Scalar Lyapunov–Schmidt jet lemma**: on an open rectangle
 $(\mu_0 - \eta, \mu_0 + \eta) \times (-\delta, \delta)$, `crandallRabinowitzReducedFn` is
 $C^{k+1}$ ($1 \le k$) and satisfies $\Phi(\mu, s v_0) = f(\mu, s) \cdot L_1 v_0$,
@@ -707,6 +753,7 @@ theorem exists_rect_contDiffOn_crandallRabinowitzReducedFn {F : ℝ × E → Y} 
   have h0Φ : S.reducedMap hU hmem hF hk0 (μ, 0) = 0 := (hη_sub (by rwa [Real.ball_eq_Ioo])).2
   change f (μ, 0) = 0; rw [hf_eq]
   simp only [Function.comp_apply, h.paramKerEmbed_zero_right μ, h0Φ, map_zero]
+
 /-- Second spatial derivative $\partial_s^2 f(\mu_0, 0) = \ell_0(D^2_{x,x} F(\mu_0, 0)(v_0, v_0))$
 of `crandallRabinowitzReducedFn` at $(\mu_0, 0)$ for $1 \le k$. -/
 theorem deriv_deriv_crandallRabinowitzReducedFn_zero {F : ℝ × E → Y} {U : Set (ℝ × E)}
@@ -754,6 +801,7 @@ private lemma fderiv_quad_planar
     rw [funext hd1]; exact (((B + B.flip).hasFDerivAt (x := q)).const_add L).fderiv
   refine ⟨hd1, hd2, funext fun q ↦ ?_⟩
   rw [funext hd2, fderiv_const_apply]; rfl
+
 /-- The coordinate line $\mathbb{R} e_0$ and the coordinate hyperplane $\ker \pi_0$ are
 complementary subspaces in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isCompl_span_single_zero_ker_proj_zero :
@@ -765,6 +813,7 @@ theorem isCompl_span_single_zero_ker_proj_zero :
   have hE : ψE.range = Submodule.span ℝ {EuclideanSpace.single (0 : Fin 2) (1 : ℝ)} := by
     ext x; simp [ψE, Submodule.mem_span_singleton]
   exact (hE ▸ ψE.isTopCompl_range_ker_of_leftInverse π₀ (fun c ↦ by simp [ψE, π₀])).isCompl
+
 /-- The kernel of the first coordinate projection on `EuclideanSpace ℝ (Fin 2)` equals the range of
 the second coordinate projection $x \mapsto x_1 e_1$. -/
 theorem ker_proj_zero_eq_range_smulRight_proj_one :
@@ -775,6 +824,7 @@ theorem ker_proj_zero_eq_range_smulRight_proj_one :
   ext y; simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, LinearMap.mem_range]
   refine ⟨fun hy0 ↦ ⟨y, ?_⟩, fun ⟨x, hx⟩ ↦ by subst hx; simp⟩
   have hy0' : y 0 = 0 := hy0; ext i; fin_cases i <;> simp [hy0']
+
 private lemma ker_and_coker_proj1_planar :
     let L₀ : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
       ContinuousLinearMap.smulRight (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2))
@@ -807,6 +857,7 @@ private lemma ker_and_coker_proj1_planar :
   obtain ⟨hcl, hrk, hnot⟩ :=
     (isClosed_range_and_rank_quotient_eq_one_iff_existsUnique_dual L₀ e₀).mpr hex
   exact ⟨he₀, hker, hcl, hrk, hnot⟩
+
 /-- Smooth planar transcritical operator $F(\mu, x) = (\mu x_0 - x_0^2) e_0 + x_1 e_1$ on
 $\mathbb{R} \times \mathbb{R}^2$ (`EuclideanSpace ℝ (Fin 2)`). -/
 noncomputable def planarTranscriticalMap (q : ℝ × EuclideanSpace ℝ (Fin 2)) :
@@ -815,6 +866,7 @@ noncomputable def planarTranscriticalMap (q : ℝ × EuclideanSpace ℝ (Fin 2))
       (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2) q.2) ^ 2) •
     EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
   (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2) q.2) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
+
 /-- Definitional unfolding of `Bifurcation.planarTranscriticalMap`. -/
 theorem planarTranscriticalMap_def (q : ℝ × EuclideanSpace ℝ (Fin 2)) :
     planarTranscriticalMap q =
@@ -823,18 +875,22 @@ theorem planarTranscriticalMap_def (q : ℝ × EuclideanSpace ℝ (Fin 2)) :
         EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
       (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2) q.2) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) :=
   by rfl
+
 /-- `planarTranscriticalMap` vanishes along the trivial branch $x = 0$. -/
 @[simp, grind =] theorem planarTranscriticalMap_zero (μ : ℝ) :
     planarTranscriticalMap (μ, 0) = 0 := by simp [planarTranscriticalMap]
+
 /-- `planarTranscriticalMap` is $C^\infty$ on $\mathbb{R} \times \mathbb{R}^2$. -/
 theorem contDiff_planarTranscriticalMap : ContDiff ℝ (⊤ : ℕ∞ω) planarTranscriticalMap := by
   rw [funext planarTranscriticalMap_def]; fun_prop
+
 private noncomputable def transLin :
     ℝ × EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   ContinuousLinearMap.smulRight
     ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).comp
       (ContinuousLinearMap.snd ℝ ℝ (EuclideanSpace ℝ (Fin 2))))
     (EuclideanSpace.single (1 : Fin 2) (1 : ℝ))
+
 private noncomputable def transBilin :
     (ℝ × EuclideanSpace ℝ (Fin 2)) →L[ℝ]
       (ℝ × EuclideanSpace ℝ (Fin 2)) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -843,9 +899,11 @@ private noncomputable def transBilin :
     (ContinuousLinearMap.snd ℝ ℝ (EuclideanSpace ℝ (Fin 2)))
   let e0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
   μL.smulRight (x0L.smulRight e0) - x0L.smulRight (x0L.smulRight e0)
+
 private lemma planarTranscriticalMap_eq_quad :
     planarTranscriticalMap = fun p ↦ transLin p + transBilin p p := by
   ext q i; fin_cases i <;> simp [planarTranscriticalMap, transLin, transBilin, pow_two]
+
 /-- At $(0, 0)$, the spatial linearization of `planarTranscriticalMap` is the second coordinate
 projection $x \mapsto x_1 e_1$. -/
 theorem spatialFDeriv_planarTranscriticalMap :
@@ -855,6 +913,7 @@ theorem spatialFDeriv_planarTranscriticalMap :
   obtain ⟨hd1, -, -⟩ := fderiv_quad_planar transLin transBilin
   ext v i; rw [spatialFDeriv_apply, planarTranscriticalMap_eq_quad, hd1 (0, 0)]
   fin_cases i <;> simp [transLin, transBilin]
+
 /-- Explicit second Fréchet derivative of `planarTranscriticalMap` at $(0, 0)$. -/
 theorem fderiv_fderiv_planarTranscriticalMap_zero (u v : ℝ × EuclideanSpace ℝ (Fin 2)) :
     fderiv ℝ (fderiv ℝ planarTranscriticalMap) (0, 0) u v =
@@ -865,6 +924,7 @@ theorem fderiv_fderiv_planarTranscriticalMap_zero (u v : ℝ × EuclideanSpace �
   ext i; fin_cases i
   · simp [transBilin]; ring
   · simp [transBilin]
+
 /-- **Positive transcritical witness**: `planarTranscriticalMap` satisfies
 `IsCrandallRabinowitzAt` at $(0, 0)$ along $e_0$. -/
 theorem isCrandallRabinowitzAt_planarTranscriticalMap :
@@ -880,6 +940,7 @@ theorem isCrandallRabinowitzAt_planarTranscriticalMap :
   rw [deriv_spatialFDeriv_apply_eq_fderiv_fderiv hc2, spatialFDeriv_planarTranscriticalMap,
     fderiv_fderiv_planarTranscriticalMap_zero]
   simpa using hnot
+
 private noncomputable def cqBilin :
     (ℝ × EuclideanSpace ℝ (Fin 2)) →L[ℝ]
       (ℝ × EuclideanSpace ℝ (Fin 2)) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -892,12 +953,14 @@ private noncomputable def cqBilin :
   let e1 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
   μL.smulRight (x0L.smulRight e0) + x0L.smulRight (x1L.smulRight e0) -
     x0L.smulRight (x0L.smulRight e1)
+
 private lemma coupledQuadraticMap_eq_quad :
     coupledQuadraticMap = fun p ↦ transLin p + cqBilin p p := by
   ext q i; rw [coupledQuadraticMap_def]
   fin_cases i
   · simp [transLin, cqBilin]
   · simp [transLin, cqBilin, pow_two]; ring
+
 /-- Explicit second Fréchet derivative of `coupledQuadraticMap` at $(0, 0)$. -/
 theorem fderiv_fderiv_coupledQuadraticMap_zero (u v : ℝ × EuclideanSpace ℝ (Fin 2)) :
     fderiv ℝ (fderiv ℝ coupledQuadraticMap) (0, 0) u v =
@@ -907,11 +970,13 @@ theorem fderiv_fderiv_coupledQuadraticMap_zero (u v : ℝ × EuclideanSpace ℝ 
   obtain ⟨-, hd2, -⟩ := fderiv_quad_planar transLin cqBilin
   rw [coupledQuadraticMap_eq_quad, hd2 (0, 0)]
   ext i; fin_cases i <;> (simp [cqBilin]; ring)
+
 /-- The third Fréchet derivative of the quadratic map `coupledQuadraticMap` vanishes identically. -/
 theorem fderiv_three_coupledQuadraticMap :
     fderiv ℝ (fderiv ℝ (fderiv ℝ coupledQuadraticMap)) = 0 := by
   obtain ⟨-, -, hd3⟩ := fderiv_quad_planar transLin cqBilin
   rw [coupledQuadraticMap_eq_quad]; exact hd3
+
 /-- **Positive coupled-quadratic witness**: `coupledQuadraticMap` satisfies
 `IsCrandallRabinowitzAt` at $(0, 0)$ along $e_0$. -/
 theorem isCrandallRabinowitzAt_coupledQuadraticMap :
@@ -927,6 +992,7 @@ theorem isCrandallRabinowitzAt_coupledQuadraticMap :
   rw [deriv_spatialFDeriv_apply_eq_fderiv_fderiv hc2, spatialFDeriv_coupledQuadraticMap,
     fderiv_fderiv_coupledQuadraticMap_zero]
   simpa using hnot
+
 /-- **Negative planar witness**: `planarCubicObstruction` on $\mathbb{R} \times \mathbb{R}^2$ has a
 $1$-dimensional spatial kernel $\mathbb{R} e_0$ and closed codimension-$1$ range at $\mu_0 = 0$, yet
 violates `IsCrandallRabinowitzAt` for every vector $v$ and fails to bifurcate. -/

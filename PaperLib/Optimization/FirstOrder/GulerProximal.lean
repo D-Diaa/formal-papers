@@ -71,6 +71,7 @@ theorem proxSetStep_def (C : Set H) (ψ : H → ℝ) (γ : ℝ) (y : H) :
       classical
       exact if h : ∃ z ∈ C, IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z
         then h.choose else y) := by rfl
+
 /-- Membership `proxSetStep C ψ γ y ∈ C` whenever a constrained proximal minimizer exists. -/
 theorem proxSetStep_mem {C : Set H} {ψ : H → ℝ} {γ : ℝ} {y : H}
     (hex : ∃ z ∈ C, IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z) :
@@ -78,6 +79,7 @@ theorem proxSetStep_mem {C : Set H} {ψ : H → ℝ} {γ : ℝ} {y : H}
   classical
   have heq : proxSetStep C ψ γ y = hex.choose := by simp only [proxSetStep_def, hex, ↓reduceDIte]
   rw [heq]; exact hex.choose_spec.1
+
 /-- Optimality of `proxSetStep C ψ γ y` on `C` whenever a constrained proximal minimizer exists. -/
 theorem isMinOn_proxSetStep {C : Set H} {ψ : H → ℝ} {γ : ℝ} {y : H}
     (hex : ∃ z ∈ C, IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z) :
@@ -85,30 +87,37 @@ theorem isMinOn_proxSetStep {C : Set H} {ψ : H → ℝ} {γ : ℝ} {y : H}
   classical
   have heq : proxSetStep C ψ γ y = hex.choose := by simp only [proxSetStep_def, hex, ↓reduceDIte]
   rw [heq]; exact hex.choose_spec.2
+
 /-- Tikhonov regularizer `proxSetStep C ψ (1 / ρ) 0` minimizing `z ↦ ψ z + (ρ / 2) * ‖z‖ ^ 2`. -/
 noncomputable def tikhonovRegPoint (C : Set H) (ψ : H → ℝ) (ρ : ℝ) : H := proxSetStep C ψ (1 / ρ) 0
+
 theorem tikhonovRegPoint_def (C : Set H) (ψ : H → ℝ) (ρ : ℝ) :
     tikhonovRegPoint C ψ ρ = proxSetStep C ψ (1 / ρ) 0 := by rfl
+
 private lemma proxObj_inv_zero_eq_tikhonov (ψ : H → ℝ) (ρ : ℝ) :
     (fun z : H ↦ ψ z + (1 / (2 * (1 / ρ))) * ‖z - 0‖ ^ 2) =
       fun z : H ↦ ψ z + (ρ / 2) * ‖z‖ ^ 2 := by
   ext z; rw [sub_zero]
   by_cases hρ : ρ = 0; · subst hρ; simp
   · congr 2; field_simp [hρ]
+
 /-- Equivalence between proximal optimality at `(1 / ρ, 0)` and Tikhonov optimality on `C`. -/
 theorem isMinOn_tikhonov_iff_prox {C : Set H} {ψ : H → ℝ} {ρ : ℝ} {zRho : H} :
     IsMinOn (fun z ↦ ψ z + (1 / (2 * (1 / ρ))) * ‖z - 0‖ ^ 2) C zRho ↔
       IsMinOn (fun z ↦ ψ z + (ρ / 2) * ‖z‖ ^ 2) C zRho := by rw [proxObj_inv_zero_eq_tikhonov]
+
 /-- Any Tikhonov minimizer `zRho` on `C` has regularized objective bounded above on `C`. -/
 theorem tikhonov_obj_le {C : Set H} {ψ : H → ℝ} {ρ : ℝ} {zRho zStar : H}
     (hmin : IsMinOn (fun z ↦ ψ z + (ρ / 2) * ‖z‖ ^ 2) C zRho) (hzStar : zStar ∈ C) :
     ψ zRho + (ρ / 2) * ‖zRho‖ ^ 2 ≤ ψ zStar + (ρ / 2) * ‖zStar‖ ^ 2 := hmin hzStar
+
 /-- Suboptimality bound `ψ zRho - ψ zStar ≤ (ρ / 2) * ‖zStar‖ ^ 2` for `0 < ρ` and `zStar ∈ C`. -/
 theorem tikhonov_sub_le {C : Set H} {ψ : H → ℝ} {ρ : ℝ} (hρ : 0 < ρ) {zRho zStar : H}
     (hmin : IsMinOn (fun z ↦ ψ z + (ρ / 2) * ‖z‖ ^ 2) C zRho) (hzStar : zStar ∈ C) :
     ψ zRho - ψ zStar ≤ (ρ / 2) * ‖zStar‖ ^ 2 := by
   have hnonneg : 0 ≤ (ρ / 2) * ‖zRho‖ ^ 2 := by positivity
   linarith [tikhonov_obj_le hmin hzStar]
+
 /-- Norm bound `‖zRho‖ ≤ ‖zStar‖` whenever `0 < ρ` and `ψ zStar ≤ ψ zRho`. -/
 theorem tikhonov_norm_le {C : Set H} {ψ : H → ℝ} {ρ : ℝ} (hρ : 0 < ρ) {zRho zStar : H}
     (hmin : IsMinOn (fun z ↦ ψ z + (ρ / 2) * ‖z‖ ^ 2) C zRho) (hzStar : zStar ∈ C)
@@ -213,6 +222,7 @@ theorem isMinOn_prox_three_point {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn �
     ψ zPlus + (1 / (2 * γ)) * ‖zPlus - y‖ ^ 2 + (1 / (2 * γ)) * ‖u - zPlus‖ ^ 2 ≤
       ψ u + (1 / (2 * γ)) * ‖u - y‖ ^ 2 :=
   (prox_three_point_iff_inner_le hγ.ne').mpr (isMinOn_prox_inner_le hψ hγ hzPlus hmin hu)
+
 /-- Equivalence between constrained proximal optimality on `C` and the nonsmooth proximal
 variational inequality when `ψ` is convex on `C` and `0 < γ`. -/
 theorem isMinOn_prox_iff_inner_le {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ) {γ : ℝ} (hγ : 0 < γ)
@@ -223,6 +233,7 @@ theorem isMinOn_prox_iff_inner_le {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn �
   change ψ zPlus + (1 / (2 * γ)) * ‖zPlus - y‖ ^ 2 ≤ ψ u + (1 / (2 * γ)) * ‖u - y‖ ^ 2
   have hnonneg : 0 ≤ (1 / (2 * γ)) * ‖u - zPlus‖ ^ 2 := by positivity
   linarith [(prox_three_point_iff_inner_le hγ.ne').mpr (hvi u hu)]
+
 /-- Uniqueness of set-constrained proximal minimizers for convex `ψ` on `C` and `0 < γ`. -/
 theorem eq_of_isMinOn_prox {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ) {γ : ℝ} (hγ : 0 < γ)
     {y z₁ z₂ : H} (hz₁ : z₁ ∈ C) (hz₂ : z₂ ∈ C)
@@ -234,6 +245,7 @@ theorem eq_of_isMinOn_prox {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ
   have hsq : ‖z₂ - z₁‖ ^ 2 = 0 := le_antisymm
     (nonpos_of_mul_nonpos_right (by linarith) (by positivity : 0 < 1 / (2 * γ))) (sq_nonneg _)
   exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))).symm
+
 /-- Every function `ψ` bounded from below on `C` admits an affine lower bound on `C`. -/
 theorem exists_affine_lower_bound_of_bddBelow {C : Set H} {ψ : H → ℝ}
     (hbdd : BddBelow (ψ '' C)) : ∃ a : H, ∃ c₀ : ℝ, ∀ z ∈ C, inner ℝ a z + c₀ ≤ ψ z := by
@@ -295,6 +307,7 @@ theorem existsUnique_isMinOn_prox_of_bddBelow [FiniteDimensional ℝ H] {C : Set
     ∃! z, z ∈ C ∧ IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z :=
   existsUnique_isMinOn_prox_of_affine_lower_bound hC_closed hC_ne hψ_cont hψ_conv
     (exists_affine_lower_bound_of_bddBelow hbdd) hγ y
+
 /-- Three-point proximal descent inequality for `proxSetStep C ψ γ y`. -/
 theorem proxSetStep_three_point {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ) {γ : ℝ} (hγ : 0 < γ)
     {y : H} (hex : ∃ z ∈ C, IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z) {u : H}
@@ -302,6 +315,7 @@ theorem proxSetStep_three_point {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ
     ψ (proxSetStep C ψ γ y) + (1 / (2 * γ)) * ‖proxSetStep C ψ γ y - y‖ ^ 2 +
         (1 / (2 * γ)) * ‖u - proxSetStep C ψ γ y‖ ^ 2 ≤ ψ u + (1 / (2 * γ)) * ‖u - y‖ ^ 2 :=
   isMinOn_prox_three_point hψ hγ (proxSetStep_mem hex) (isMinOn_proxSetStep hex) hu
+
 /-- Nonsmooth proximal variational inequality for `proxSetStep C ψ γ y`. -/
 theorem proxSetStep_inner_le {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ) {γ : ℝ} (hγ : 0 < γ)
     {y : H} (hex : ∃ z ∈ C, IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z) {u : H}
@@ -309,12 +323,14 @@ theorem proxSetStep_inner_le {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C 
     ψ (proxSetStep C ψ γ y) +
       (1 / γ) * inner ℝ (y - proxSetStep C ψ γ y) (u - proxSetStep C ψ γ y) ≤ ψ u :=
   isMinOn_prox_inner_le hψ hγ (proxSetStep_mem hex) (isMinOn_proxSetStep hex) hu
+
 /-- Any constrained proximal minimizer `z ∈ C` equals `proxSetStep C ψ γ y` when `0 < γ`. -/
 theorem eq_proxSetStep_of_isMinOn {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ) {γ : ℝ}
     (hγ : 0 < γ) {y z : H} (hz : z ∈ C)
     (hmin : IsMinOn (fun w ↦ ψ w + (1 / (2 * γ)) * ‖w - y‖ ^ 2) C z) : z = proxSetStep C ψ γ y :=
   eq_of_isMinOn_prox hψ hγ hz (proxSetStep_mem ⟨z, hz, hmin⟩) hmin
     (isMinOn_proxSetStep ⟨z, hz, hmin⟩)
+
 /-- Unique characterization of `tikhonovRegPoint C ψ ρ` from `IsMinOn` on `C` for `0 < ρ`. -/
 theorem eq_tikhonovRegPoint_of_isMinOn {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ) {ρ : ℝ}
     (hρ : 0 < ρ) {zRho : H} (hzRho : zRho ∈ C)
@@ -332,6 +348,7 @@ private lemma norm_sq_hilbertProjection_zero_add_le {S : Set H} (hne : S.Nonempt
     conv_lhs => rw [show z = zMin + (z - zMin) by abel]
     exact norm_add_sq_real zMin (z - zMin)
   linarith
+
 /-- Minimum-Euclidean-norm bound `‖zMin‖ ≤ ‖z‖` for every `z ∈ S`. -/
 theorem norm_hilbertProjection_zero_le {S : Set H} (hne : S.Nonempty) (hcomp : IsComplete S)
     (hconv : Convex ℝ S) {z : H} (hz : z ∈ S) :
@@ -339,6 +356,7 @@ theorem norm_hilbertProjection_zero_le {S : Set H} (hne : S.Nonempty) (hcomp : I
   have hsq := norm_sq_hilbertProjection_zero_add_le hne hcomp hconv hz
   have hnonneg : 0 ≤ ‖z - GameTheory.hilbertProjection S hne hcomp hconv 0‖ ^ 2 := sq_nonneg _
   nlinarith [norm_nonneg (GameTheory.hilbertProjection S hne hcomp hconv 0), norm_nonneg z]
+
 /-- Strict minimum-norm bound `‖zMin‖ < ‖z‖` for every `z ∈ S` distinct from `zMin`. -/
 theorem norm_hilbertProjection_zero_lt_of_ne {S : Set H} (hne : S.Nonempty) (hcomp : IsComplete S)
     (hconv : Convex ℝ S) {z : H} (hz : z ∈ S)
@@ -348,6 +366,7 @@ theorem norm_hilbertProjection_zero_lt_of_ne {S : Set H} (hne : S.Nonempty) (hco
   have hpos : 0 < ‖z - GameTheory.hilbertProjection S hne hcomp hconv 0‖ ^ 2 :=
     sq_pos_of_pos (norm_sub_pos_iff.mpr hne_z)
   nlinarith [norm_nonneg (GameTheory.hilbertProjection S hne hcomp hconv 0), norm_nonneg z]
+
 /-- Finite-dimensional membership, optimality, norm, and suboptimality bounds for
 `tikhonovRegPoint C ψ ρ` relative to any constrained minimizer `zStar`. -/
 theorem tikhonovRegPoint_mem_and_bounds [FiniteDimensional ℝ H] {C : Set H} (hC_closed : IsClosed C)
@@ -365,6 +384,7 @@ theorem tikhonovRegPoint_mem_and_bounds [FiniteDimensional ℝ H] {C : Set H} (h
     isMinOn_tikhonov_iff_prox.mp (isMinOn_proxSetStep ⟨z, hzC, hzMin⟩)
   exact ⟨hmem, hmin, tikhonov_norm_le hρ hmin hzStar.1 (hzStar.2 hmem),
     sub_nonneg.mpr (hzStar.2 hmem), tikhonov_sub_le hρ hmin hzStar.1⟩
+
 /-- **Tikhonov Minimum-Norm Selection Theorem**: on a finite-dimensional real inner product space
 `H`, if `C` is closed and convex, `ψ` is continuous and convex on `C`, and
 `SStar = {z ∈ C | IsMinOn ψ C z}` is nonempty, then `tikhonovRegPoint C ψ ρ` converges as `ρ → 0⁺`
@@ -428,6 +448,7 @@ section GulerParameters
 `θNext ^ 2 / γNext = (1 - θNext) * (θPrev ^ 2 / γPrev)` on `(0, 1)`. -/
 noncomputable def gulerThetaStep (γPrev θPrev γNext : ℝ) : ℝ :=
   let c := γNext * (θPrev ^ 2 / γPrev); (-c + Real.sqrt (c ^ 2 + 4 * c)) / 2
+
 theorem gulerThetaStep_def (γPrev θPrev γNext : ℝ) :
     gulerThetaStep γPrev θPrev γNext =
       let c := γNext * (θPrev ^ 2 / γPrev); (-c + Real.sqrt (c ^ 2 + 4 * c)) / 2 := by rfl
@@ -439,6 +460,7 @@ theorem gulerThetaStep_pos {γPrev θPrev γNext : ℝ} (hγPrev : 0 < γPrev) (
   have hc : 0 < c := by positivity
   linarith [calc c = Real.sqrt (c ^ 2) := (Real.sqrt_sq hc.le).symm
     _ < Real.sqrt (c ^ 2 + 4 * c) := Real.sqrt_lt_sqrt (sq_nonneg c) (by linarith)]
+
 /-- Strict upper bound `gulerThetaStep γPrev θPrev γNext < 1` for positive inputs. -/
 theorem gulerThetaStep_lt_one {γPrev θPrev γNext : ℝ} (hγPrev : 0 < γPrev) (hθPrev : 0 < θPrev)
     (hγNext : 0 < γNext) : gulerThetaStep γPrev θPrev γNext < 1 := by
@@ -447,6 +469,7 @@ theorem gulerThetaStep_lt_one {γPrev θPrev γNext : ℝ} (hγPrev : 0 < γPrev
   linarith [calc Real.sqrt (c ^ 2 + 4 * c)
       < Real.sqrt ((c + 2) ^ 2) := Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
     _ = c + 2 := Real.sqrt_sq (by linarith)]
+
 /-- Exact quadratic identity `(gulerThetaStep γPrev θPrev γNext) ^ 2 / γNext =
 (1 - gulerThetaStep γPrev θPrev γNext) * (θPrev ^ 2 / γPrev)` for positive inputs. -/
 theorem gulerThetaStep_sq_div {γPrev θPrev γNext : ℝ} (hγPrev : 0 < γPrev) (hθPrev : 0 < θPrev)
@@ -460,6 +483,7 @@ theorem gulerThetaStep_sq_div {γPrev θPrev γNext : ℝ} (hγPrev : 0 < γPrev
   have hsq : (2 * θ + c) ^ 2 = c ^ 2 + 4 * c := by rw [h2θ, Real.sq_sqrt (by positivity)]
   have hquad : θ ^ 2 = (1 - θ) * c := by linear_combination hsq / 4
   rw [div_eq_iff hγNext.ne', hquad]; dsimp only [c]; ring
+
 /-- Constant-step formula `gulerThetaStep γ θPrev γ =
 θPrev * (Real.sqrt (θPrev ^ 2 + 4) - θPrev) / 2` for `0 < γ` and `0 < θPrev`. -/
 theorem gulerThetaStep_const {γ θPrev : ℝ} (hγ : 0 < γ) (hθPrev : 0 < θPrev) :
@@ -473,28 +497,35 @@ theorem gulerThetaStep_const {γ θPrev : ℝ} (hγ : 0 < γ) (hθPrev : 0 < θP
 noncomputable def gulerThetaSeq (γ : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => gulerThetaStep (γ k) (gulerThetaSeq γ k) (γ (k + 1))
+
 theorem gulerThetaSeq_def (γ : ℕ → ℝ) : ∀ k : ℕ, gulerThetaSeq γ k =
     match k with | 0 => 1 | m + 1 => gulerThetaStep (γ m) (gulerThetaSeq γ m) (γ (m + 1)) := by
   intro k; cases k <;> rfl
+
 @[simp, grind =] theorem gulerThetaSeq_zero (γ : ℕ → ℝ) : gulerThetaSeq γ 0 = 1 := by rfl
+
 @[simp, grind =] theorem gulerThetaSeq_succ (γ : ℕ → ℝ) (k : ℕ) :
     gulerThetaSeq γ (k + 1) = gulerThetaStep (γ k) (gulerThetaSeq γ k) (γ (k + 1)) := by rfl
 
 /-- Strict positivity `0 < gulerThetaSeq γ k` when `∀ j, 0 < γ j`. -/
 theorem gulerThetaSeq_pos {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) (k : ℕ) : 0 < gulerThetaSeq γ k := by
   induction k with | zero => simp | succ k ih => exact gulerThetaStep_pos (hγ k) ih (hγ (k + 1))
+
 /-- Strict upper bound `gulerThetaSeq γ k < 1` for every `k ≥ 1` when `∀ j, 0 < γ j`. -/
 theorem gulerThetaSeq_lt_one_of_one_le {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) {k : ℕ} (hk : 1 ≤ k) :
     gulerThetaSeq γ k < 1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
   exact gulerThetaStep_lt_one (hγ m) (gulerThetaSeq_pos hγ m) (hγ (m + 1))
+
 /-- Upper bound `gulerThetaSeq γ k ≤ 1` for all `k : ℕ` when `∀ j, 0 < γ j`. -/
 theorem gulerThetaSeq_le_one {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) (k : ℕ) : gulerThetaSeq γ k ≤ 1 := by
   rcases k with _ | m; · simp
   · exact (gulerThetaStep_lt_one (hγ m) (gulerThetaSeq_pos hγ m) (hγ (m + 1))).le
+
 /-- Membership `gulerThetaSeq γ k ∈ Set.Ioc 0 1` for all `k : ℕ` when `∀ j, 0 < γ j`. -/
 theorem gulerThetaSeq_mem_Ioc {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) (k : ℕ) :
     gulerThetaSeq γ k ∈ Ioc 0 1 := ⟨gulerThetaSeq_pos hγ k, gulerThetaSeq_le_one hγ k⟩
+
 /-- Exact recurrence `(gulerThetaSeq γ (k + 1)) ^ 2 / γ (k + 1) =
 (1 - gulerThetaSeq γ (k + 1)) * ((gulerThetaSeq γ k) ^ 2 / γ k)`. -/
 theorem gulerThetaSeq_sq_div_succ {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) (k : ℕ) :
@@ -541,6 +572,7 @@ theorem gulerInvRoot_ge_half_sum {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) (k :
     simp only [Nat.zero_add, Finset.range_one, Finset.sum_singleton, gulerThetaSeq_zero, div_one]
     linarith [Real.sqrt_pos.mpr (hγ 0)]
   | succ k ih => rw [Finset.sum_range_succ, mul_add]; linarith [gulerInvRootStep hγ k]
+
 /-- Decay rate `(gulerThetaSeq γ k) ^ 2 / γ k ≤
 4 / (∑ j ∈ Finset.range (k + 1), Real.sqrt (γ j)) ^ 2` for positive step sizes. -/
 theorem gulerThetaSeq_sq_div_le_four_div_sum_sq {γ : ℕ → ℝ} (hγ : ∀ k, 0 < γ k) (k : ℕ) :
@@ -565,30 +597,35 @@ def IsGulerProxSeq (C : Set H) (ψ : H → ℝ) (γ θ : ℕ → ℝ) (z y : ℕ
     (z 1 ∈ C ∧ IsMinOn (fun w ↦ ψ w + (1 / (2 * γ 0)) * ‖w - z 0‖ ^ 2) C (z 1)) ∧
     ∀ k ≥ 1, y k = z k + (θ k * (1 / θ (k - 1) - 1)) • (z k - z (k - 1)) ∧
       z (k + 1) ∈ C ∧ IsMinOn (fun w ↦ ψ w + (1 / (2 * γ k)) * ‖w - y k‖ ^ 2) C (z (k + 1))
+
 lemma isGulerProxSeq_def (C : Set H) (ψ : H → ℝ) (γ θ : ℕ → ℝ) (z y : ℕ → H) :
     IsGulerProxSeq C ψ γ θ z y = (θ 0 = 1 ∧ (∀ k, 0 < γ k) ∧ (∀ k, θ k ∈ Ioc 0 1) ∧
       (∀ k, θ (k + 1) ^ 2 / γ (k + 1) ≤ (1 - θ (k + 1)) * (θ k ^ 2 / γ k)) ∧
       (z 1 ∈ C ∧ IsMinOn (fun w ↦ ψ w + (1 / (2 * γ 0)) * ‖w - z 0‖ ^ 2) C (z 1)) ∧
       ∀ k ≥ 1, y k = z k + (θ k * (1 / θ (k - 1) - 1)) • (z k - z (k - 1)) ∧ z (k + 1) ∈ C ∧
         IsMinOn (fun w ↦ ψ w + (1 / (2 * γ k)) * ‖w - y k‖ ^ 2) C (z (k + 1))) := by rfl
+
 @[simp, grind =] lemma isGulerProxSeq_iff {C : Set H} {ψ : H → ℝ} {γ θ : ℕ → ℝ} {z y : ℕ → H} :
     IsGulerProxSeq C ψ γ θ z y ↔ θ 0 = 1 ∧ (∀ k, 0 < γ k) ∧ (∀ k, θ k ∈ Ioc 0 1) ∧
       (∀ k, θ (k + 1) ^ 2 / γ (k + 1) ≤ (1 - θ (k + 1)) * (θ k ^ 2 / γ k)) ∧
       (z 1 ∈ C ∧ IsMinOn (fun w ↦ ψ w + (1 / (2 * γ 0)) * ‖w - z 0‖ ^ 2) C (z 1)) ∧
       ∀ k ≥ 1, y k = z k + (θ k * (1 / θ (k - 1) - 1)) • (z k - z (k - 1)) ∧ z (k + 1) ∈ C ∧
         IsMinOn (fun w ↦ ψ w + (1 / (2 * γ k)) * ‖w - y k‖ ^ 2) C (z (k + 1)) := by exact Iff.rfl
+
 /-- Every iterate `z k` with `1 ≤ k` along an `IsGulerProxSeq` trajectory belongs to `C`. -/
 theorem IsGulerProxSeq.mem_of_one_le {C : Set H} {ψ : H → ℝ} {γ θ : ℕ → ℝ} {z y : ℕ → H}
     (hg : IsGulerProxSeq C ψ γ θ z y) {k : ℕ} (hk : 1 ≤ k) : z k ∈ C := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
   rcases m with _ | m; · exact hg.2.2.2.2.1.1
   · exact (hg.2.2.2.2.2 (m + 1) (Nat.succ_pos m)).2.1
+
 /-- Constructive two-point state `(z_k, z_{k+1})` for Güler's accelerated proximal-point method. -/
 noncomputable def gulerProxState (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) : ℕ → H × H
   | 0 => (z₀, proxSetStep C ψ (γ 0) z₀)
   | k + 1 => let p := gulerProxState C ψ γ z₀ k
       (p.2, proxSetStep C ψ (γ (k + 1))
         (p.2 + (gulerThetaSeq γ (k + 1) * (1 / gulerThetaSeq γ k - 1)) • (p.2 - p.1)))
+
 theorem gulerProxState_def (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) :
     ∀ k : ℕ, gulerProxState C ψ γ z₀ k = match k with
       | 0 => (z₀, proxSetStep C ψ (γ 0) z₀)
@@ -596,28 +633,36 @@ theorem gulerProxState_def (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀
           (p.2, proxSetStep C ψ (γ (m + 1))
             (p.2 + (gulerThetaSeq γ (m + 1) * (1 / gulerThetaSeq γ m - 1)) • (p.2 - p.1))) := by
   intro k; cases k <;> rfl
+
 @[simp, grind =] theorem gulerProxState_zero (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) :
     gulerProxState C ψ γ z₀ 0 = (z₀, proxSetStep C ψ (γ 0) z₀) := by rfl
+
 @[simp, grind =] theorem gulerProxState_succ (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H)
     (k : ℕ) : gulerProxState C ψ γ z₀ (k + 1) =
       ((gulerProxState C ψ γ z₀ k).2, proxSetStep C ψ (γ (k + 1))
         ((gulerProxState C ψ γ z₀ k).2 + (gulerThetaSeq γ (k + 1) * (1 / gulerThetaSeq γ k - 1)) •
           ((gulerProxState C ψ γ z₀ k).2 - (gulerProxState C ψ γ z₀ k).1))) := by rfl
+
 /-- Constructive primal iterate sequence `z_k` of Güler's accelerated proximal-point method. -/
 noncomputable def gulerProxSeq (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) (k : ℕ) : H :=
   (gulerProxState C ψ γ z₀ k).1
+
 theorem gulerProxSeq_def (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) (k : ℕ) :
     gulerProxSeq C ψ γ z₀ k = (gulerProxState C ψ γ z₀ k).1 := by rfl
+
 @[simp, grind =] theorem gulerProxSeq_zero (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) :
     gulerProxSeq C ψ γ z₀ 0 = z₀ := by rfl
+
 @[simp] theorem gulerProxState_snd (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) (k : ℕ) :
     (gulerProxState C ψ γ z₀ k).2 = gulerProxSeq C ψ γ z₀ (k + 1) := by rfl
+
 /-- Constructive extrapolated center sequence `y_k` associated with `gulerProxSeq`. -/
 noncomputable def gulerProxExtrap (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) : ℕ → H
   | 0 => z₀
   | k + 1 => gulerProxSeq C ψ γ z₀ (k + 1) +
       (gulerThetaSeq γ (k + 1) * (1 / gulerThetaSeq γ k - 1)) •
         (gulerProxSeq C ψ γ z₀ (k + 1) - gulerProxSeq C ψ γ z₀ k)
+
 theorem gulerProxExtrap_def (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) :
     ∀ k : ℕ, gulerProxExtrap C ψ γ z₀ k = match k with
       | 0 => z₀
@@ -625,29 +670,38 @@ theorem gulerProxExtrap_def (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z�
           (gulerThetaSeq γ (m + 1) * (1 / gulerThetaSeq γ m - 1)) •
             (gulerProxSeq C ψ γ z₀ (m + 1) - gulerProxSeq C ψ γ z₀ m) := by
   intro k; cases k <;> rfl
+
 @[simp, grind =] theorem gulerProxExtrap_zero (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H) :
     gulerProxExtrap C ψ γ z₀ 0 = z₀ := by rfl
+
 @[simp, grind =] theorem gulerProxExtrap_succ (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H)
     (k : ℕ) : gulerProxExtrap C ψ γ z₀ (k + 1) = gulerProxSeq C ψ γ z₀ (k + 1) +
       (gulerThetaSeq γ (k + 1) * (1 / gulerThetaSeq γ k - 1)) •
         (gulerProxSeq C ψ γ z₀ (k + 1) - gulerProxSeq C ψ γ z₀ k) := by rfl
+
 private theorem gulerProxSeq_succ_eq_proxSetStep (C : Set H) (ψ : H → ℝ) (γ : ℕ → ℝ) (z₀ : H)
     (k : ℕ) : gulerProxSeq C ψ γ z₀ (k + 1) = proxSetStep C ψ (γ k) (gulerProxExtrap C ψ γ z₀ k) :=
   by rcases k with _ | m <;> rfl
+
 /-- Güler anchor sequence `v_0 = z_0`, `v_{k+1} = z_k + (1 / θ_k) • (z_{k+1} - z_k)`. -/
 noncomputable def gulerAnchor (θ : ℕ → ℝ) (z : ℕ → H) : ℕ → H
   | 0 => z 0
   | k + 1 => z k + (1 / θ k) • (z (k + 1) - z k)
+
 theorem gulerAnchor_def (θ : ℕ → ℝ) (z : ℕ → H) : ∀ k : ℕ, gulerAnchor θ z k =
     match k with | 0 => z 0 | m + 1 => z m + (1 / θ m) • (z (m + 1) - z m) := by
   intro k; cases k <;> rfl
+
 @[simp, grind =] theorem gulerAnchor_zero (θ : ℕ → ℝ) (z : ℕ → H) :
     gulerAnchor θ z 0 = z 0 := by rfl
+
 @[simp, grind =] theorem gulerAnchor_succ (θ : ℕ → ℝ) (z : ℕ → H) (k : ℕ) :
     gulerAnchor θ z (k + 1) = z k + (1 / θ k) • (z (k + 1) - z k) := by rfl
+
 /-- When `θ 0 = 1`, the first anchor satisfies `gulerAnchor θ z 1 = z 1`. -/
 theorem gulerAnchor_one {θ : ℕ → ℝ} (hθ₀ : θ 0 = 1) (z : ℕ → H) : gulerAnchor θ z 1 = z 1 := by
   rw [gulerAnchor_succ, hθ₀, div_one, one_smul, add_sub_cancel]
+
 /-- Along any `IsGulerProxSeq`, `y k = (1 - θ k) • z k + θ k • gulerAnchor θ z k` for `k ≥ 1`. -/
 theorem IsGulerProxSeq.extrap_eq_comb_anchor {C : Set H} {ψ : H → ℝ} {γ θ : ℕ → ℝ} {z y : ℕ → H}
     (hg : IsGulerProxSeq C ψ γ θ z y) {k : ℕ} (hk : 1 ≤ k) :
@@ -655,6 +709,7 @@ theorem IsGulerProxSeq.extrap_eq_comb_anchor {C : Set H} {ψ : H → ℝ} {γ θ
   have hy := (hg.2.2.2.2.2 k hk).1
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
   simp only [Nat.add_sub_cancel] at hy; rw [hy, gulerAnchor_succ]; module
+
 /-- Along any `IsGulerProxSeq`,
 `y k - z (k + 1) = θ k • (gulerAnchor θ z k - gulerAnchor θ z (k + 1))` for `k ≥ 1`. -/
 theorem IsGulerProxSeq.extrap_sub_next_eq_smul_anchor {C : Set H} {ψ : H → ℝ} {γ θ : ℕ → ℝ}
@@ -772,6 +827,7 @@ private lemma prod_one_sub_div_eq_theta_sq_div {γ θ : ℕ → ℝ} (hθ₀ : �
         = (1 - θ (m + 1)) * (θ m ^ 2 / (2 * γ m)) := by rw [← ih]; ring
       _ = (1 / 2) * ((1 - θ (m + 1)) * (θ m ^ 2 / γ m)) := by ring
       _ = θ (m + 1) ^ 2 / (2 * γ (m + 1)) := by rw [← hrec m]; ring
+
 /-- **Güler's Accelerated Proximal-Point Rate (Exact Schedule)**: under the exact recurrence
 `∀ j, θ (j + 1) ^ 2 / γ (j + 1) = (1 - θ (j + 1)) * (θ j ^ 2 / γ j)`, every `k ≥ 1` and
 `zStar ∈ C` satisfy `ψ (z k) - ψ zStar ≤ (θ (k - 1) ^ 2 / (2 * γ (k - 1))) * ‖z 0 - zStar‖ ^ 2`. -/
@@ -786,6 +842,7 @@ theorem guler_prox_sub_le {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ C ψ)
   have hnonneg : 0 ≤ (θ (k - 1) ^ 2 / (2 * γ (k - 1))) * ‖gulerAnchor θ z k - zStar‖ ^ 2 := by
     positivity
   linarith
+
 /-- **Güler's Accelerated Proximal-Point Rate (`O(1 / (∑ √γ_j)^2)`)**: along
 `IsGulerProxSeq C ψ γ (gulerThetaSeq γ) z y`, every `k ≥ 1` and `zStar ∈ C` satisfy
 `ψ (z k) - ψ zStar ≤ 2 * ‖z 0 - zStar‖ ^ 2 / (∑ j ∈ Finset.range k, Real.sqrt (γ j)) ^ 2`. -/
@@ -804,6 +861,7 @@ theorem guler_prox_sub_le_sum_sqrt {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn 
     _ ≤ (1 / 2) * (4 / (∑ j ∈ Finset.range (m + 1), Real.sqrt (γ j)) ^ 2) * ‖z 0 - zStar‖ ^ 2 :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hbound (by positivity)) (sq_nonneg _)
     _ = 2 * ‖z 0 - zStar‖ ^ 2 / (∑ j ∈ Finset.range (m + 1), Real.sqrt (γ j)) ^ 2 := by ring
+
 /-- **Güler's Accelerated Proximal-Point Rate (Constant Step Size `O(1 / (γ k^2))`)**: for
 constant step size `γ > 0`, every `k ≥ 1` and `zStar ∈ C` satisfy
 `ψ (z k) - ψ zStar ≤ 2 * ‖z 0 - zStar‖ ^ 2 / (γ * (k : ℝ) ^ 2)`. -/
@@ -816,6 +874,7 @@ theorem guler_prox_sub_le_const {C : Set H} {ψ : H → ℝ} (hψ : ConvexOn ℝ
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_pow, Real.sq_sqrt (hg.2.1 0).le]
     ring
   rwa [hden] at hsum
+
 /-- Direct `O(1 / (γ k^2))` bound for `gulerProxSeq` with constant step size `γ > 0` on a
 finite-dimensional closed convex domain. -/
 theorem gulerProxSeq_sub_le_const [FiniteDimensional ℝ H] {C : Set H} (hC_closed : IsClosed C)
@@ -830,28 +889,37 @@ end GulerRates
 section PlanarWitnesses
 private lemma continuous_coord_fin2 (i : Fin 2) :
     Continuous (fun x : EuclideanSpace ℝ (Fin 2) ↦ x i) := PiLp.continuous_apply 2 _ i
+
 private lemma inner_fin2 (x y : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ x y = x 0 * y 0 + x 1 * y 1 := by
   simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct, Fin.sum_univ_two]
   ring
+
 /-- Nonnegative planar quadrant `{x : EuclideanSpace ℝ (Fin 2) | 0 ≤ x 0 ∧ 0 ≤ x 1}`. -/
 def planarQuadrant : Set (EuclideanSpace ℝ (Fin 2)) := {x | 0 ≤ x 0 ∧ 0 ≤ x 1}
+
 lemma planarQuadrant_def :
     planarQuadrant = {x : EuclideanSpace ℝ (Fin 2) | 0 ≤ x 0 ∧ 0 ≤ x 1} := by rfl
+
 /-- Degenerate convex quadratic `(x 0 + x 1 - 1) ^ 2` on `EuclideanSpace ℝ (Fin 2)`. -/
 def planarSimplexQuad (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (x 0 + x 1 - 1) ^ 2
+
 lemma planarSimplexQuad_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarSimplexQuad x = (x 0 + x 1 - 1) ^ 2 := by rfl
+
 private lemma isClosed_planarQuadrant : IsClosed planarQuadrant :=
   (isClosed_le continuous_const (continuous_coord_fin2 0)).inter
     (isClosed_le continuous_const (continuous_coord_fin2 1))
+
 private lemma convex_planarQuadrant : Convex ℝ planarQuadrant := fun _ ⟨hx0, hx1⟩ _ ⟨hy0, hy1⟩
     _ _ ha hb _ ↦ ⟨by simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; positivity,
       by simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; positivity⟩
+
 private lemma continuousOn_planarSimplexQuad (S : Set (EuclideanSpace ℝ (Fin 2))) :
     ContinuousOn planarSimplexQuad S :=
   (((continuous_coord_fin2 0).add (continuous_coord_fin2 1)).sub continuous_const).pow 2
     |>.continuousOn
+
 private lemma convexOn_planarSimplexQuad_quadrant :
     ConvexOn ℝ planarQuadrant planarSimplexQuad := by
   refine ⟨convex_planarQuadrant, fun x _ y _ a b ha hb hab ↦ ?_⟩
@@ -897,6 +965,7 @@ theorem tikhonovRegPoint_planarSimplexQuad {ρ : ℝ} (hρ : 0 < ρ) :
       (ρ * -(t * (u 0 - t) + t * (u 1 - t))) =
       ((u 0 - t) + (u 1 - t)) ^ 2 + (2 * (2 * t - 1) + ρ * t) * ((u 0 - t) + (u 1 - t)) := by ring
   rw [hzero, zero_mul, add_zero] at hident; linarith [sq_nonneg ((u 0 - t) + (u 1 - t))]
+
 /-- Concrete planar Tikhonov selection benchmark converging to `(1 / 2, 1 / 2)` as `ρ → 0⁺`. -/
 theorem tendsto_tikhonovRegPoint_planarSimplexQuad :
     Filter.Tendsto (tikhonovRegPoint planarQuadrant planarSimplexQuad)
@@ -919,21 +988,28 @@ theorem tendsto_tikhonovRegPoint_planarSimplexQuad :
   rw [hproj]
   exact tendsto_tikhonovRegPoint_minNorm isClosed_planarQuadrant
     (continuousOn_planarSimplexQuad planarQuadrant) convexOn_planarSimplexQuad_quadrant hneS
+
 /-- Closed convex planar halfspace `{x : EuclideanSpace ℝ (Fin 2) | 1 ≤ x 0 + x 1}`. -/
 def planarHalfspace : Set (EuclideanSpace ℝ (Fin 2)) := {x | 1 ≤ x 0 + x 1}
+
 lemma planarHalfspace_def :
     planarHalfspace = {x : EuclideanSpace ℝ (Fin 2) | 1 ≤ x 0 + x 1} := by rfl
+
 /-- Anisotropic convex quadratic `(x 0) ^ 2 + 2 * (x 1) ^ 2` on `EuclideanSpace ℝ (Fin 2)`. -/
 def planarAnisoQuad (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (x 0) ^ 2 + 2 * (x 1) ^ 2
+
 lemma planarAnisoQuad_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarAnisoQuad x = (x 0) ^ 2 + 2 * (x 1) ^ 2 := by rfl
+
 private lemma isClosed_planarHalfspace : IsClosed planarHalfspace :=
   isClosed_le continuous_const ((continuous_coord_fin2 0).add (continuous_coord_fin2 1))
+
 private lemma convex_planarHalfspace : Convex ℝ planarHalfspace := by
   intro x hx y hy a b ha hb hab
   change 1 ≤ x 0 + x 1 at hx; change 1 ≤ y 0 + y 1 at hy
   change 1 ≤ (a • x + b • y) 0 + (a • x + b • y) 1
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; nlinarith
+
 private lemma convexOn_planarAnisoQuad : ConvexOn ℝ planarHalfspace planarAnisoQuad := by
   refine ⟨convex_planarHalfspace, fun x _ y _ a b ha hb hab ↦ ?_⟩
   simp only [planarAnisoQuad_def, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
@@ -942,6 +1018,7 @@ private lemma convexOn_planarAnisoQuad : ConvexOn ℝ planarHalfspace planarAnis
   linarith [show a * ((x 0) ^ 2 + 2 * (x 1) ^ 2) + b * ((y 0) ^ 2 + 2 * (y 1) ^ 2) -
     ((a * x 0 + b * y 0) ^ 2 + 2 * (a * x 1 + b * y 1) ^ 2) =
     a * b * ((x 0 - y 0) ^ 2 + 2 * (x 1 - y 1) ^ 2) by subst hb_eq; ring]
+
 /-- The point `(2 / 3, 1 / 3)` minimizes `planarAnisoQuad` on `planarHalfspace` at value `2 / 3`. -/
 theorem isMinOn_planarAnisoQuad :
     WithLp.toLp 2 ![2 / 3, 1 / 3] ∈ planarHalfspace ∧
@@ -956,6 +1033,7 @@ theorem isMinOn_planarAnisoQuad :
   have hsos : 0 ≤ (u 0 - 2 / 3) ^ 2 + 2 * (u 1 - 1 / 3) ^ 2 := by positivity
   linarith [show u 0 ^ 2 + 2 * u 1 ^ 2 - ((2 / 3 : ℝ) ^ 2 + 2 * (1 / 3 : ℝ) ^ 2) =
     (u 0 - 2 / 3) ^ 2 + 2 * (u 1 - 1 / 3) ^ 2 + (4 / 3) * (u 0 + u 1 - 1) by ring]
+
 /-- Concrete Güler accelerated proximal-point benchmark on `EuclideanSpace ℝ (Fin 2)` with explicit
 two-sided `O(1 / k^2)` rate `0 ≤ planarAnisoQuad (z_k) - 2 / 3 ≤ (10 / 9) / (k : ℝ) ^ 2`. -/
 theorem gulerProxSeq_planarAnisoQuad_rate {k : ℕ} (hk : 1 ≤ k) :

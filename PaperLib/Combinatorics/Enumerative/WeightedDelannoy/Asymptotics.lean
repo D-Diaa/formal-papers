@@ -93,6 +93,7 @@ namespace PaperLib.Combinatorics
 private lemma sqrt_le_natCast {n : ℕ} (hn : 1 ≤ n) : √(n : ℝ) ≤ (n : ℝ) :=
   le_of_pow_le_pow_left₀ two_ne_zero (Nat.cast_nonneg n)
     (by rw [Real.sq_sqrt (Nat.cast_nonneg n)]; nlinarith [show (1 : ℝ) ≤ n by exact_mod_cast hn])
+
 private lemma tendsto_pow_mul_pow_of_lt_one (k : ℕ) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ k * q ^ n) atTop (𝓝 0) := by
   rcases hq0.eq_or_lt with rfl | hq
@@ -100,6 +101,7 @@ private lemma tendsto_pow_mul_pow_of_lt_one (k : ℕ) {q : ℝ} (hq0 : 0 ≤ q) 
     simp [zero_pow hn]
   · exact (tendsto_pow_const_div_const_pow_of_one_lt k ((one_lt_inv₀ hq).mpr hq1)).congr fun _ ↦ by
       simp [inv_pow, div_eq_mul_inv]
+
 private lemma tendsto_sqrt_div_sqrt_sub (j : ℕ) :
     Tendsto (fun n : ℕ ↦ √(n : ℝ) / √((n - j : ℕ) : ℝ)) atTop (𝓝 1) := by
   have hs : Tendsto (fun n : ℕ ↦ (1 : ℝ) - (j : ℝ) / (n : ℝ)) atTop (𝓝 1) := by
@@ -218,6 +220,7 @@ theorem tendsto_sqrt_mul_sum_div_pow_of_exists_lt {a b : ℕ → ℝ} {R c C ρ 
   refine hsum_lim.congr' ?_; filter_upwards [eventually_ge_atTop 1] with n hn
   rw [Finset.mul_sum, Finset.sum_div,
     ← Finset.sum_range_add_sum_Ico _ (by omega : n / 2 + 1 ≤ n + 1)]
+
 /-- **Subcritical geometric convolution transfer**: `|q| < R` gives limit `c * R / (R - q)`. -/
 theorem tendsto_sqrt_mul_geom_conv_div_pow {a : ℕ → ℝ} {q R c : ℝ} (hR : 0 < R) (hq : |q| < R)
     (ha : Tendsto (fun n : ℕ ↦ √(n : ℝ) * a n / R ^ n) atTop (𝓝 c)) :
@@ -234,6 +237,7 @@ theorem tendsto_sqrt_mul_geom_conv_div_pow {a : ℕ → ℝ} {q R c : ℝ} (hR :
   rw [← Finset.sum_range_reflect (fun k ↦ q ^ (n - k) * a k) (n + 1)]
   exact Finset.sum_congr rfl fun j hj ↦ by
     rw [Nat.add_sub_cancel, Nat.sub_sub_self (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
+
 /-- **Shifted subcritical geometric convolution transfer**: limit `c / (R - q)` over `range m`. -/
 theorem tendsto_sqrt_mul_sum_range_geom_conv_div_pow {a : ℕ → ℝ} {q R c : ℝ} (hR : 0 < R)
     (hq : |q| < R) (ha : Tendsto (fun n : ℕ ↦ √(n : ℝ) * a n / R ^ n) atTop (𝓝 c)) :
@@ -247,6 +251,7 @@ theorem tendsto_sqrt_mul_sum_range_geom_conv_div_pow {a : ℕ → ℝ} {q R c : 
   rw [← tendsto_add_atTop_iff_nat 1]; refine h.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn; simp only [Nat.add_sub_cancel, pow_succ]
   field_simp [(Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)).ne', hR.ne', (pow_pos hR n).ne']
+
 /-- **Supercritical geometric convolution transfer**: limit `∑' k, a k / q ^ k` when summable. -/
 theorem tendsto_div_pow_geom_conv_of_summable {a : ℕ → ℝ} {q : ℝ} (hq : q ≠ 0)
     (hs : Summable (fun k : ℕ ↦ a k / q ^ k)) :
@@ -257,6 +262,7 @@ theorem tendsto_div_pow_geom_conv_of_summable {a : ℕ → ℝ} {q : ℝ} (hq : 
   rw [show q ^ m = q ^ (m - k) * q ^ k by
     rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]]
   field_simp [pow_ne_zero (m - k) hq, pow_ne_zero k hq]
+
 /-- **Shifted supercritical geometric convolution transfer** over `range m`. -/
 theorem tendsto_div_pow_sum_range_geom_conv_of_summable {a : ℕ → ℝ} {q : ℝ} (hq : q ≠ 0)
     (hs : Summable (fun k : ℕ ↦ a k / q ^ k)) :
@@ -282,6 +288,7 @@ private lemma tendsto_succ_div_of_isEquivalent_of_ratio {a g : ℕ → ℝ} {L :
       atTop (𝓝 L)).congr' ?_
   filter_upwards [hg_ne, (tendsto_add_atTop_nat 1).eventually hg_ne, ha_ne] with m hgm hgs ham
   field_simp [hgm, hgs, ham]
+
 /-- **Consecutive-ratio limit**: `a ~ c * L ^ m` (`c, L ≠ 0`) implies `a (m + 1) / a m → L`. -/
 theorem tendsto_succ_div_of_isEquivalent_mul_pow {a : ℕ → ℝ} {c L : ℝ} (hc : c ≠ 0) (hL : L ≠ 0)
     (ha : a ~[atTop] (fun m : ℕ ↦ c * L ^ m)) :
@@ -289,6 +296,7 @@ theorem tendsto_succ_div_of_isEquivalent_mul_pow {a : ℕ → ℝ} {c L : ℝ} (
   tendsto_succ_div_of_isEquivalent_of_ratio
     (Eventually.of_forall fun m ↦ mul_ne_zero hc (pow_ne_zero m hL))
     (tendsto_const_nhds.congr fun m ↦ by rw [pow_succ]; field_simp [hc, pow_ne_zero m hL]) ha
+
 /-- **Consecutive-ratio limit**: `a ~ c / √m * L ^ m` (`c, L ≠ 0`) implies `a (m + 1) / a m → L`. -/
 theorem tendsto_succ_div_of_isEquivalent_div_sqrt_mul_pow {a : ℕ → ℝ} {c L : ℝ} (hc : c ≠ 0)
     (hL : L ≠ 0) (ha : a ~[atTop] (fun m : ℕ ↦ c / √(m : ℝ) * L ^ m)) :
@@ -303,6 +311,7 @@ theorem tendsto_succ_div_of_isEquivalent_div_sqrt_mul_pow {a : ℕ → ℝ} {c L
     filter_upwards [eventually_ge_atTop 1] with m hm
     rw [pow_succ]; field_simp [hc, (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hm)).ne',
       (Real.sqrt_pos.mpr (Nat.cast_pos.mpr (Nat.succ_pos m))).ne', pow_ne_zero m hL]
+
 /-- Converts `√n · a n / R ^ n → c` (`c ≠ 0`, `R ≠ 0`) into `a ~ c / √n * R ^ n`. -/
 theorem isEquivalent_div_sqrt_mul_pow_of_tendsto {a : ℕ → ℝ} {R c : ℝ} (hc : c ≠ 0) (hR : R ≠ 0)
     (ha : Tendsto (fun n : ℕ ↦ √(n : ℝ) * a n / R ^ n) atTop (𝓝 c)) :
@@ -311,12 +320,14 @@ theorem isEquivalent_div_sqrt_mul_pow_of_tendsto {a : ℕ → ℝ} {R c : ℝ} (
     Tendsto (fun n : ℕ ↦ (√(n : ℝ) * a n / R ^ n) / c) atTop (𝓝 1)).congr' ?_)
   filter_upwards [eventually_ge_atTop 1] with n hn; rw [Pi.div_apply]
   field_simp [hc, (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)).ne', pow_ne_zero n hR]
+
 /-- Combines two sequences with the same `R ^ n / √n` scale when `c₁ + c₂ ≠ 0`. -/
 theorem isEquivalent_add_div_sqrt_mul_pow {a b : ℕ → ℝ} {R c₁ c₂ : ℝ} (hc : c₁ + c₂ ≠ 0)
     (hR : R ≠ 0) (ha : Tendsto (fun n : ℕ ↦ √(n : ℝ) * a n / R ^ n) atTop (𝓝 c₁))
     (hb : Tendsto (fun n : ℕ ↦ √(n : ℝ) * b n / R ^ n) atTop (𝓝 c₂)) :
     (fun n : ℕ ↦ a n + b n) ~[atTop] (fun n : ℕ ↦ (c₁ + c₂) / √(n : ℝ) * R ^ n) :=
   isEquivalent_div_sqrt_mul_pow_of_tendsto hc hR ((ha.add hb).congr fun _ ↦ by ring)
+
 /-- If `|ρ| < |R|`, then `ρ ^ n = o(R ^ n / √n)` as `n → ∞`. -/
 theorem isLittleO_pow_div_sqrt_mul_pow_of_abs_lt {ρ R : ℝ} (h : |ρ| < |R|) :
     (fun n : ℕ ↦ ρ ^ n) =o[atTop] (fun n : ℕ ↦ R ^ n / √(n : ℝ)) := by
@@ -332,6 +343,7 @@ theorem isLittleO_pow_div_sqrt_mul_pow_of_abs_lt {ρ R : ℝ} (h : |ρ| < |R|) :
       abs_of_nonneg (Real.sqrt_nonneg _), mul_comm _ (√_), mul_div_assoc, ← div_pow, pow_one]
     exact mul_le_mul_of_nonneg_right (sqrt_le_natCast hn)
       (pow_nonneg (div_nonneg (abs_nonneg ρ) hR.le) n)
+
 /-- If `|ρ| < |R|`, then `ρ ^ n / √n = o(R ^ n)` as `n → ∞`. -/
 theorem isLittleO_div_sqrt_mul_pow_pow_of_abs_lt {ρ R : ℝ} (h : |ρ| < |R|) :
     (fun n : ℕ ↦ ρ ^ n / √(n : ℝ)) =o[atTop] (fun n : ℕ ↦ R ^ n) := by
@@ -354,13 +366,17 @@ theorem isLittleO_div_sqrt_mul_pow_pow_of_abs_lt {ρ R : ℝ} (h : |ρ| < |R|) :
 `∑ k ∈ range (n + 1), (n.choose k : ℝ) ^ 2 * u ^ (n - k) * v ^ k`. -/
 def centralDelannoySum (u v : ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) ^ 2 * u ^ (n - k) * v ^ k
+
 theorem centralDelannoySum_def (u v : ℝ) (n : ℕ) : centralDelannoySum u v n =
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) ^ 2 * u ^ (n - k) * v ^ k := by
   unfold centralDelannoySum; rfl
+
 @[simp, grind =] theorem centralDelannoySum_zero (u v : ℝ) : centralDelannoySum u v 0 = 1 := by
   simp [centralDelannoySum_def]
+
 @[simp, grind =] theorem centralDelannoySum_one (u v : ℝ) : centralDelannoySum u v 1 = u + v := by
   rw [centralDelannoySum_def, Finset.sum_range_succ, Finset.sum_range_one]; simp
+
 /-- Symmetry `centralDelannoySum u v n = centralDelannoySum v u n`. -/
 theorem centralDelannoySum_comm (u v : ℝ) (n : ℕ) :
     centralDelannoySum u v n = centralDelannoySum v u n := by
@@ -368,11 +384,13 @@ theorem centralDelannoySum_comm (u v : ℝ) (n : ℕ) :
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   rw [Nat.add_sub_cancel, Nat.choose_symm hkn, Nat.sub_sub_self hkn]; ring
+
 /-- Evaluating `centralDelannoySum 1 2 n` recovers `Nat.delannoyNumber n n`. -/
 theorem centralDelannoySum_one_two_eq_delannoyNumber (n : ℕ) :
     (Nat.delannoyNumber n n : ℝ) = centralDelannoySum 1 2 n := by
   rw [Nat.delannoyNumber_def, centralDelannoySum_def, min_self, Nat.cast_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by push_cast; ring
+
 /-- `centralDelannoySum u v n` is strictly positive when `0 ≤ u`, `0 ≤ v`, and `u > 0 ∨ v > 0`. -/
 theorem centralDelannoySum_pos {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : 0 < u ∨ 0 < v) (n : ℕ) :
     0 < centralDelannoySum u v n := by
@@ -581,8 +599,10 @@ theorem centralDelannoyNumber_isEquivalent_flajolet_sedgewick :
 
 /-- Smooth bilinear denominator `H(x, y) = 1 - α * x - β * y - γ * x * y`. -/
 def bilinearDenom (α β γ x y : ℝ) : ℝ := 1 - α * x - β * y - γ * x * y
+
 theorem bilinearDenom_def (α β γ x y : ℝ) :
     bilinearDenom α β γ x y = 1 - α * x - β * y - γ * x * y := by unfold bilinearDenom; rfl
+
 @[simp] theorem deriv_bilinearDenom_x (α β γ x₀ y : ℝ) :
     deriv (fun x : ℝ ↦ bilinearDenom α β γ x y) x₀ = -α - γ * y := by
   have hd : HasDerivAt (fun x : ℝ ↦ (1 - β * y) + (-α - γ * y) * x) (0 + (-α - γ * y) * 1) x₀ :=
@@ -590,16 +610,20 @@ theorem bilinearDenom_def (α β γ x y : ℝ) :
   rw [zero_add, mul_one] at hd
   exact (hd.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ by
     dsimp only [bilinearDenom]; ring)).deriv
+
 @[simp] theorem deriv_bilinearDenom_y (α β γ x y₀ : ℝ) :
     deriv (fun y : ℝ ↦ bilinearDenom α β γ x y) y₀ = -β - γ * x := by
   rw [show (fun y : ℝ ↦ bilinearDenom α β γ x y) = fun y ↦ bilinearDenom β α γ y x by
     ext y; dsimp only [bilinearDenom]; ring, deriv_bilinearDenom_x]
+
 theorem deriv_bilinearDenom_xx (α β γ x₀ y : ℝ) :
     deriv (fun x : ℝ ↦ deriv (fun t : ℝ ↦ bilinearDenom α β γ t y) x) x₀ = 0 := by
   simp only [deriv_bilinearDenom_x, deriv_const]
+
 theorem deriv_bilinearDenom_yy (α β γ x y₀ : ℝ) :
     deriv (fun y : ℝ ↦ deriv (fun t : ℝ ↦ bilinearDenom α β γ x t) y) y₀ = 0 := by
   simp only [deriv_bilinearDenom_y, deriv_const]
+
 theorem deriv_bilinearDenom_xy (α β γ x₀ y₀ : ℝ) :
     deriv (fun y : ℝ ↦ deriv (fun x : ℝ ↦ bilinearDenom α β γ x y) x₀) y₀ = -γ := by
   simp only [deriv_bilinearDenom_x]
@@ -610,34 +634,43 @@ theorem deriv_bilinearDenom_xy (α β γ x₀ y₀ : ℝ) :
 /-- The `x`-coordinate of the smooth diagonal critical point of
 `PaperLib.Combinatorics.bilinearDenom`. -/
 noncomputable def bilinearCriticalX (α β γ : ℝ) : ℝ := √(α * β) / (α * (√(α * β) + √(α * β + γ)))
+
 /-- The `y`-coordinate of the smooth diagonal critical point of
 `PaperLib.Combinatorics.bilinearDenom`. -/
 noncomputable def bilinearCriticalY (α β γ : ℝ) : ℝ := √(α * β) / (β * (√(α * β) + √(α * β + γ)))
+
 theorem bilinearCriticalX_def (α β γ : ℝ) :
     bilinearCriticalX α β γ = √(α * β) / (α * (√(α * β) + √(α * β + γ))) := by
   unfold bilinearCriticalX; rfl
+
 theorem bilinearCriticalY_def (α β γ : ℝ) :
     bilinearCriticalY α β γ = √(α * β) / (β * (√(α * β) + √(α * β + γ))) := by
   unfold bilinearCriticalY; rfl
+
 @[simp] theorem bilinearCriticalX_one_one (γ : ℝ) :
     bilinearCriticalX 1 1 γ = 1 / (1 + √(1 + γ)) := by simp [bilinearCriticalX_def]
+
 @[simp] theorem bilinearCriticalY_one_one (γ : ℝ) :
     bilinearCriticalY 1 1 γ = 1 / (1 + √(1 + γ)) := by simp [bilinearCriticalY_def]
 
 /-- Logarithmic normal derivative `λ = y₀ · ∂_y H(x₀, y₀)` in Melczer's theorem. -/
 noncomputable def melczerLambda (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : ℝ :=
   y₀ * deriv (fun y : ℝ ↦ H x₀ y) y₀
+
 theorem melczerLambda_def (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) :
     melczerLambda H x₀ y₀ = y₀ * deriv (fun y : ℝ ↦ H x₀ y) y₀ := by unfold melczerLambda; rfl
+
 /-- Melczer's normalized smooth diagonal Hessian invariant via `deriv`. -/
 noncomputable def melczerHessian (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : ℝ :=
   2 + (melczerLambda H x₀ y₀)⁻¹ * (x₀ ^ 2 * deriv (fun x ↦ deriv (fun t ↦ H t y₀) x) x₀ -
     2 * x₀ * y₀ * deriv (fun y ↦ deriv (fun x ↦ H x y) x₀) y₀ +
     y₀ ^ 2 * deriv (fun y ↦ deriv (fun t ↦ H x₀ t) y) y₀)
+
 theorem melczerHessian_def (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : melczerHessian H x₀ y₀ =
     2 + (melczerLambda H x₀ y₀)⁻¹ * (x₀ ^ 2 * deriv (fun x ↦ deriv (fun t ↦ H t y₀) x) x₀ -
       2 * x₀ * y₀ * deriv (fun y ↦ deriv (fun x ↦ H x y) x₀) y₀ +
       y₀ ^ 2 * deriv (fun y ↦ deriv (fun t ↦ H x₀ t) y) y₀) := by unfold melczerHessian; rfl
+
 /-- Pemantle--Wilson smooth diagonal Hessian invariant `Q` defined intrinsically via `deriv`. -/
 noncomputable def pemantleWilsonQ (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : ℝ :=
   -(x₀ ^ 2 * deriv (fun x ↦ H x y₀) x₀ ^ 2 *
@@ -646,6 +679,7 @@ noncomputable def pemantleWilsonQ (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : 
       (x₀ * deriv (fun x ↦ H x y₀) x₀ + x₀ ^ 2 * deriv (fun x ↦ deriv (fun t ↦ H t y₀) x) x₀) +
     2 * x₀ ^ 2 * y₀ ^ 2 * deriv (fun x ↦ H x y₀) x₀ * deriv (fun y ↦ H x₀ y) y₀ *
       deriv (fun y ↦ deriv (fun x ↦ H x y) x₀) y₀
+
 theorem pemantleWilsonQ_def (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : pemantleWilsonQ H x₀ y₀ =
     -(x₀ ^ 2 * deriv (fun x ↦ H x y₀) x₀ ^ 2 *
         (y₀ * deriv (fun y ↦ H x₀ y) y₀ + y₀ ^ 2 * deriv (fun y ↦ deriv (fun t ↦ H x₀ t) y) y₀)) -
@@ -653,6 +687,7 @@ theorem pemantleWilsonQ_def (H : ℝ → ℝ → ℝ) (x₀ y₀ : ℝ) : pemant
         (x₀ * deriv (fun x ↦ H x y₀) x₀ + x₀ ^ 2 * deriv (fun x ↦ deriv (fun t ↦ H t y₀) x) x₀) +
       2 * x₀ ^ 2 * y₀ ^ 2 * deriv (fun x ↦ H x y₀) x₀ * deriv (fun y ↦ H x₀ y) y₀ *
         deriv (fun y ↦ deriv (fun x ↦ H x y) x₀) y₀ := by unfold pemantleWilsonQ; rfl
+
 /-- At any smooth diagonal critical point (`x₀ H_x = y₀ H_y = λ ≠ 0`), `Q = -λ ^ 3 * ℋ`. -/
 theorem pemantleWilsonQ_eq_neg_lambda_cube_mul_hessian {H : ℝ → ℝ → ℝ} {x₀ y₀ : ℝ}
     (hgrad : x₀ * deriv (fun x ↦ H x y₀) x₀ = y₀ * deriv (fun y ↦ H x₀ y) y₀)
@@ -669,12 +704,14 @@ variable {α β γ : ℝ}
 private lemma bilinear_ne (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     √(α * β) + √(α * β + γ) ≠ 0 :=
   (add_pos (Real.sqrt_pos.mpr (mul_pos hα hβ)) (Real.sqrt_pos.mpr hγ)).ne'
+
 /-- The diagonal critical point lies on `bilinearDenom α β γ x y = 0`. -/
 theorem bilinearDenom_critical_eq_zero (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     bilinearDenom α β γ (bilinearCriticalX α β γ) (bilinearCriticalY α β γ) = 0 := by
   rw [bilinearDenom_def, bilinearCriticalX_def, bilinearCriticalY_def]
   have := Real.sq_sqrt (mul_pos hα hβ).le; have := Real.sq_sqrt hγ.le
   field_simp [hα.ne', hβ.ne', bilinear_ne hα hβ hγ]; nlinarith
+
 /-- The diagonal critical point satisfies `x₀ * ∂_x H(x₀, y₀) = y₀ * ∂_y H(x₀, y₀)`. -/
 theorem bilinearCritical_eq_diagonal_grad (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     bilinearCriticalX α β γ * deriv (fun x ↦ bilinearDenom α β γ x (bilinearCriticalY α β γ))
@@ -683,12 +720,14 @@ theorem bilinearCritical_eq_diagonal_grad (hα : 0 < α) (hβ : 0 < β) (hγ : 0
         (bilinearCriticalY α β γ) := by
   simp only [deriv_bilinearDenom_x, deriv_bilinearDenom_y, bilinearCriticalX_def,
     bilinearCriticalY_def]; field_simp [hα.ne', hβ.ne', bilinear_ne hα hβ hγ]
+
 /-- At the smooth diagonal critical point, `(x₀ * y₀)⁻¹ = (√(α * β) + √(α * β + γ)) ^ 2`. -/
 theorem bilinearCritical_inv_prod (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     (bilinearCriticalX α β γ * bilinearCriticalY α β γ)⁻¹ = (√(α * β) + √(α * β + γ)) ^ 2 := by
   rw [bilinearCriticalX_def, bilinearCriticalY_def]
   have hs := Real.sqrt_pos.mpr (mul_pos hα hβ); have := Real.sq_sqrt (mul_pos hα hβ).le
   field_simp [hα.ne', hβ.ne', hs.ne', bilinear_ne hα hβ hγ]; nlinarith
+
 /-- Evaluation of `melczerLambda` for `bilinearDenom` at its diagonal critical point. -/
 theorem melczerLambda_bilinearDenom (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     melczerLambda (bilinearDenom α β γ) (bilinearCriticalX α β γ) (bilinearCriticalY α β γ) =
@@ -696,6 +735,7 @@ theorem melczerLambda_bilinearDenom (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α 
   rw [melczerLambda_def, deriv_bilinearDenom_y, bilinearCriticalX_def, bilinearCriticalY_def]
   have := Real.sq_sqrt (mul_pos hα hβ).le; have := Real.sq_sqrt hγ.le
   field_simp [hα.ne', hβ.ne', bilinear_ne hα hβ hγ]; nlinarith
+
 /-- Evaluation of `melczerHessian` for `bilinearDenom` at its diagonal critical point. -/
 theorem melczerHessian_bilinearDenom (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     melczerHessian (bilinearDenom α β γ) (bilinearCriticalX α β γ) (bilinearCriticalY α β γ) =
@@ -711,11 +751,13 @@ theorem melczerHessian_bilinearDenom (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α
     show s / (α * (s + w)) * (s / (β * (s + w))) = 1 / (s + w) ^ 2 by
       field_simp [hα.ne', hβ.ne', hsw]; rw [hs2], show γ = w ^ 2 - s ^ 2 by linarith]
   field_simp [hw.ne', hsw]; ring
+
 /-- Specialization of `melczerHessian_bilinearDenom` to `α = β = 1`: `ℋ = 2 / √(1 + γ)`. -/
 theorem melczerHessian_bilinearDenom_one_one (hγ : 0 < 1 + γ) :
     melczerHessian (bilinearDenom 1 1 γ) (1 / (1 + √(1 + γ))) (1 / (1 + √(1 + γ))) =
       2 / √(1 + γ) := by
   simpa using melczerHessian_bilinearDenom zero_lt_one zero_lt_one (by simpa using hγ)
+
 /-- Evaluation of `pemantleWilsonQ` for `bilinearDenom` at its diagonal critical point. -/
 theorem pemantleWilsonQ_bilinearDenom (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     pemantleWilsonQ (bilinearDenom α β γ) (bilinearCriticalX α β γ) (bilinearCriticalY α β γ) =
@@ -727,6 +769,7 @@ theorem pemantleWilsonQ_bilinearDenom (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < �
   rw [pemantleWilsonQ_eq_neg_lambda_cube_mul_hessian (bilinearCritical_eq_diagonal_grad hα hβ hγ)
     hlam, melczerLambda_bilinearDenom hα hβ hγ, melczerHessian_bilinearDenom hα hβ hγ]
   have := Real.sq_sqrt hγ.le; field_simp [hw.ne', hsw]; nlinarith
+
 /-- **Melczer--Noble constant identity** for numerator `1` and `bilinearDenom α β γ`. -/
 theorem melczer_leading_const_eq_noble (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < α * β + γ) :
     (1 / √(2 * Real.pi)) *

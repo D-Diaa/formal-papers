@@ -42,10 +42,7 @@ finite-dimensional complex coordinate spaces, built on `TauCeti.conjWirtingerDer
    descent-step formulas (`PaperLib.Optimization.wirtingerGrad_weightedComplexMSE`,
    `PaperLib.Optimization.wirtingerDescentStep_weightedComplexMSE`), exact quadratic perturbation
    expansion (`PaperLib.Optimization.weightedComplexMSE_add_eq`), exact descent identity
-   (`PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_sub`), exact strict-descent and
-   overshoot characterizations
-   (`PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_lt_iff`,
-   `PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_gt_iff`), strict monotone decrease
+   (`PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_sub`), strict monotone decrease
    under the sharp step-size condition
    (`PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_lt`), global optimality
    equivalence (`PaperLib.Optimization.wirtingerGrad_weightedComplexMSE_eq_zero_iff_isMinOn`), and
@@ -76,8 +73,6 @@ finite-dimensional complex coordinate spaces, built on `TauCeti.conjWirtingerDer
   `PaperLib.Optimization.wirtingerDescentStep_weightedComplexMSE`,
   `PaperLib.Optimization.weightedComplexMSE_add_eq`,
   `PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_sub`,
-  `PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_lt_iff`,
-  `PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_gt_iff`,
   `PaperLib.Optimization.weightedComplexMSE_wirtingerDescentStep_lt`,
   `PaperLib.Optimization.wirtingerGrad_weightedComplexMSE_eq_zero_iff_isMinOn`.
 * `PaperLib.Optimization.unitCircleNormalize`, `PaperLib.Optimization.unitCircleNormalize_def`,

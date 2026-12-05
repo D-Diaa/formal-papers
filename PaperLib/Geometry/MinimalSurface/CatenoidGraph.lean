@@ -70,9 +70,11 @@ noncomputable def catenoidProfile (c ρ : ℝ) : ℝ :=
 /-- Unfolding identity for `catenoidProfile`. -/
 theorem catenoidProfile_def (c ρ : ℝ) :
     catenoidProfile c ρ = c * Real.log ((ρ + √(ρ ^ 2 - c ^ 2)) / c) := by rfl
+
 /-- Degenerate waist radius `c = 0` yields the identically zero profile. -/
 @[simp, grind =] theorem catenoidProfile_zero_left (ρ : ℝ) : catenoidProfile 0 ρ = 0 := by
   rw [catenoidProfile_def, zero_mul]
+
 /-- Bridge to `Real.arcosh`: for `0 < c` and all `ρ : ℝ`, `u_c(ρ) = c * Real.arcosh (ρ / c)`. -/
 theorem catenoidProfile_eq_mul_arcosh {c ρ : ℝ} (hc : 0 < c) :
     catenoidProfile c ρ = c * Real.arcosh (ρ / c) := by
@@ -84,9 +86,11 @@ theorem catenoidProfile_eq_mul_arcosh {c ρ : ℝ} (hc : 0 < c) :
   · have h1 : ρ ^ 2 - c ^ 2 ≤ 0 := le_of_not_ge h
     have h2 : (ρ / c) ^ 2 - 1 ≤ 0 := hdiv ▸ div_nonpos_of_nonpos_of_nonneg h1 (sq_nonneg c)
     rw [Real.sqrt_eq_zero_of_nonpos h1, Real.sqrt_eq_zero_of_nonpos h2, zero_div]
+
 /-- At the waist radius `ρ = c > 0`, the catenoid profile vanishes: `u_c(c) = 0`. -/
 @[simp] theorem catenoidProfile_self {c : ℝ} (hc : 0 < c) : catenoidProfile c c = 0 := by
   rw [catenoidProfile_eq_mul_arcosh hc, div_self hc.ne', Real.arcosh_zero, mul_zero]
+
 /-- Positive scaling homogeneity: `u_{lam * c}(lam * ρ) = lam * u_c(ρ)` for `lam, c > 0`. -/
 theorem catenoidProfile_scale {lam c ρ : ℝ} (hlam : 0 < lam) (hc : 0 < c) :
     catenoidProfile (lam * c) (lam * ρ) = lam * catenoidProfile c ρ := by
@@ -98,6 +102,7 @@ theorem cosh_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c ≤ ρ) :
     c * Real.cosh (catenoidProfile c ρ / c) = ρ := by
   rw [catenoidProfile_eq_mul_arcosh hc, mul_div_cancel_left₀ _ hc.ne',
     Real.cosh_arcosh ((one_le_div hc).mpr hρ), mul_div_cancel₀ _ hc.ne']
+
 /-- Companion hyperbolic sine identity `c * sinh (u_c(ρ) / c) = √(ρ ^ 2 - c ^ 2)` for `c ≤ ρ`. -/
 theorem sinh_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c ≤ ρ) :
     c * Real.sinh (catenoidProfile c ρ / c) = √(ρ ^ 2 - c ^ 2) := by
@@ -106,6 +111,7 @@ theorem sinh_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c ≤ ρ) :
   rw [catenoidProfile_eq_mul_arcosh hc, mul_div_cancel_left₀ _ hc.ne',
     Real.sinh_arcosh ((one_le_div hc).mpr hρ), hdiv, Real.sqrt_div h0, Real.sqrt_sq hc.le,
     mul_div_cancel₀ _ hc.ne']
+
 /-- The catenoid profile left-inverts `t ↦ c * cosh (t / c)` on `[0, ∞)`. -/
 theorem catenoidProfile_cosh {c t : ℝ} (hc : 0 < c) (ht : 0 ≤ t) :
     catenoidProfile c (c * Real.cosh (t / c)) = t := by
@@ -116,15 +122,18 @@ theorem catenoidProfile_cosh {c t : ℝ} (hc : 0 < c) (ht : 0 ≤ t) :
 theorem catenoidProfile_nonneg {c ρ : ℝ} (hc : 0 < c) (hρ : c ≤ ρ) : 0 ≤ catenoidProfile c ρ := by
   rw [catenoidProfile_eq_mul_arcosh hc]
   exact mul_nonneg hc.le (Real.arcosh_nonneg ((one_le_div hc).mpr hρ))
+
 /-- For `0 < c < ρ`, the catenoid profile is strictly positive. -/
 theorem catenoidProfile_pos {c ρ : ℝ} (hc : 0 < c) (hρ : c < ρ) : 0 < catenoidProfile c ρ := by
   rw [catenoidProfile_eq_mul_arcosh hc]
   exact mul_pos hc (Real.arcosh_pos ((one_lt_div hc).mpr hρ))
+
 /-- On `[c, ∞)` with `c > 0`, `catenoidProfile c ρ = 0` iff `ρ = c`. -/
 theorem catenoidProfile_eq_zero_iff {c ρ : ℝ} (hc : 0 < c) (hρ : c ≤ ρ) :
     catenoidProfile c ρ = 0 ↔ ρ = c := by
   rw [catenoidProfile_eq_mul_arcosh hc, mul_eq_zero, or_iff_right hc.ne',
     Real.arcosh_eq_zero_iff ((one_le_div hc).mpr hρ), div_eq_one_iff_eq hc.ne']
+
 /-- The catenoid profile is strictly increasing on `[c, ∞)` for `c > 0`. -/
 theorem strictMonoOn_catenoidProfile {c : ℝ} (hc : 0 < c) :
     StrictMonoOn (catenoidProfile c) (Set.Ici c) := by
@@ -133,14 +142,17 @@ theorem strictMonoOn_catenoidProfile {c : ℝ} (hc : 0 < c) :
   exact mul_lt_mul_of_pos_left
     (Real.strictMonoOn_arcosh (div_pos (hc.trans_le hρ₁) hc) (div_pos (hc.trans_le hρ₂) hc)
       (div_lt_div_of_pos_right hlt hc)) hc
+
 /-- Order equivalence for `catenoidProfile c` on `[c, ∞)`. -/
 theorem catenoidProfile_le_iff {c ρ₁ ρ₂ : ℝ} (hc : 0 < c) (h₁ : c ≤ ρ₁) (h₂ : c ≤ ρ₂) :
     catenoidProfile c ρ₁ ≤ catenoidProfile c ρ₂ ↔ ρ₁ ≤ ρ₂ :=
   (strictMonoOn_catenoidProfile hc).le_iff_le h₁ h₂
+
 /-- Strict order equivalence for `catenoidProfile c` on `[c, ∞)`. -/
 theorem catenoidProfile_lt_iff {c ρ₁ ρ₂ : ℝ} (hc : 0 < c) (h₁ : c ≤ ρ₁) (h₂ : c ≤ ρ₂) :
     catenoidProfile c ρ₁ < catenoidProfile c ρ₂ ↔ ρ₁ < ρ₂ :=
   (strictMonoOn_catenoidProfile hc).lt_iff_lt h₁ h₂
+
 /-- The catenoid profile is continuous on `[c, ∞)` for `c > 0`. -/
 theorem continuousOn_catenoidProfile {c : ℝ} (hc : 0 < c) :
     ContinuousOn (catenoidProfile c) (Set.Ici c) := by
@@ -162,13 +174,16 @@ theorem hasStrictDerivAt_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c < ρ
   have hdiv : (ρ / c) ^ 2 - 1 = (ρ ^ 2 - c ^ 2) / c ^ 2 := by field_simp [hc.ne']
   have hsq : √(ρ ^ 2 - c ^ 2) ≠ 0 := (Real.sqrt_pos.mpr hq).ne'
   rw [hdiv, Real.sqrt_div hq.le, Real.sqrt_sq hc.le]; field_simp [hc.ne', hsq]
+
 /-- Derivative of the catenoid profile: `u_c'(ρ) = c / √(ρ ^ 2 - c ^ 2)` for `0 < c < ρ`. -/
 theorem hasDerivAt_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c < ρ) :
     HasDerivAt (catenoidProfile c) (c / √(ρ ^ 2 - c ^ 2)) ρ :=
   (hasStrictDerivAt_catenoidProfile hc hρ).hasDerivAt
+
 /-- Value of `deriv (catenoidProfile c) ρ` for `0 < c < ρ`. -/
 theorem deriv_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c < ρ) :
     deriv (catenoidProfile c) ρ = c / √(ρ ^ 2 - c ^ 2) := (hasDerivAt_catenoidProfile hc hρ).deriv
+
 /-- Pointwise smoothness (`C^n`, including real analyticity `n = ω`) at every `ρ > c > 0`. -/
 theorem contDiffAt_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c < ρ) {n : WithTop ℕ∞} :
     ContDiffAt ℝ n (catenoidProfile c) ρ := by
@@ -177,6 +192,7 @@ theorem contDiffAt_catenoidProfile {c ρ : ℝ} (hc : 0 < c) (hρ : c < ρ) {n :
   have hd : ContDiffAt ℝ n (fun t : ℝ ↦ t / c) ρ := (contDiff_id.div_const c).contDiffAt
   have ha : ContDiffAt ℝ n Real.arcosh (ρ / c) := Real.contDiffAt_arcosh ((one_lt_div hc).mpr hρ)
   rw [heq]; exact contDiffAt_const.mul (ha.comp ρ hd)
+
 /-- Smoothness (`C^n`, for every `n : WithTop ℕ∞`) of `catenoidProfile c` on `(c, ∞)`. -/
 theorem contDiffOn_catenoidProfile {c : ℝ} (hc : 0 < c) {n : WithTop ℕ∞} :
     ContDiffOn ℝ n (catenoidProfile c) (Set.Ioi c) :=
@@ -197,6 +213,7 @@ theorem catenoidProfile_log_bounds {c ρ : ℝ} (hc : 0 < c) (hρ : c ≤ ρ) :
     mul_le_mul_of_nonneg_left
       (Real.log_le_log (div_pos (by linarith) hc)
         (div_le_div_of_nonneg_right (by linarith) hc.le)) hc.le⟩
+
 /-- The catenoid profile diverges to `+∞` as `ρ → +∞`. -/
 theorem tendsto_catenoidProfile_atTop {c : ℝ} (hc : 0 < c) :
     Filter.Tendsto (catenoidProfile c) Filter.atTop Filter.atTop :=
@@ -204,6 +221,7 @@ theorem tendsto_catenoidProfile_atTop {c : ℝ} (hc : 0 < c) :
     (Filter.eventually_atTop.mpr ⟨c, fun _ hρ ↦ (catenoidProfile_log_bounds hc hρ).1⟩)
     (Filter.Tendsto.const_mul_atTop hc <|
       Real.tendsto_log_atTop.comp <| Filter.tendsto_id.atTop_div_const hc)
+
 /-- Asymptotic decay of `c / √(ρ ^ 2 - c ^ 2) → 0` as `ρ → +∞` (for every `c : ℝ`). -/
 theorem tendsto_catenoidProfile_slope_atTop (c : ℝ) :
     Filter.Tendsto (fun ρ : ℝ ↦ c / √(ρ ^ 2 - c ^ 2)) Filter.atTop (𝓝 0) := by
@@ -216,6 +234,7 @@ theorem tendsto_catenoidProfile_slope_atTop (c : ℝ) :
   calc b ≤ max b 0 := le_max_left b 0
     _ = √(max b 0 ^ 2) := (Real.sqrt_sq (le_max_right b 0)).symm
     _ ≤ √(ρ ^ 2 - c ^ 2) := Real.sqrt_le_sqrt hρ
+
 /-- Asymptotic decay of `deriv (catenoidProfile c) ρ → 0` as `ρ → +∞`. -/
 theorem tendsto_deriv_catenoidProfile_atTop {c : ℝ} (hc : 0 < c) :
     Filter.Tendsto (deriv (catenoidProfile c)) Filter.atTop (𝓝 0) := by
@@ -230,54 +249,67 @@ def catenoidExterior (c : ℝ) : Set ℝ² := {x : ℝ² | c < ‖x‖}
 
 /-- Unfolding identity for `catenoidExterior`. -/
 theorem catenoidExterior_def (c : ℝ) : catenoidExterior c = {x : ℝ² | c < ‖x‖} := by rfl
+
 /-- Membership characterization for `catenoidExterior c`. -/
 @[simp, grind =] theorem mem_catenoidExterior_iff {c : ℝ} {x : ℝ²} :
     x ∈ catenoidExterior c ↔ c < ‖x‖ := by rfl
+
 /-- `catenoidExterior c` is the complement of the closed ball `Metric.closedBall 0 c`. -/
 theorem catenoidExterior_eq_compl_closedBall (c : ℝ) :
     catenoidExterior c = (Metric.closedBall (0 : ℝ²) c)ᶜ := by ext x; simp
+
 /-- For every `c : ℝ`, `catenoidExterior c` is open in `ℝ²`. -/
 theorem isOpen_catenoidExterior (c : ℝ) : IsOpen (catenoidExterior c) :=
   isOpen_lt continuous_const continuous_norm
+
 /-- `catenoidExterior` is antitone in the waist radius `c`. -/
 theorem catenoidExterior_anti {c₁ c₂ : ℝ} (h : c₁ ≤ c₂) :
     catenoidExterior c₂ ⊆ catenoidExterior c₁ := fun _ hx ↦ h.trans_lt hx
+
 /-- For `0 ≤ c`, every point in `catenoidExterior c` has strictly positive Euclidean norm. -/
 theorem norm_pos_of_mem_catenoidExterior {c : ℝ} (hc : 0 ≤ c) {x : ℝ²}
     (hx : x ∈ catenoidExterior c) : 0 < ‖x‖ := hc.trans_lt hx
+
 /-- For `0 ≤ c`, every point in `catenoidExterior c` is nonzero. -/
 theorem ne_zero_of_mem_catenoidExterior {c : ℝ} (hc : 0 ≤ c) {x : ℝ²}
     (hx : x ∈ catenoidExterior c) : x ≠ 0 :=
   norm_pos_iff.mp (norm_pos_of_mem_catenoidExterior hc hx)
+
 /-- `catenoidExterior c` is symmetric under negation. -/
 theorem neg_mem_catenoidExterior_iff {c : ℝ} {x : ℝ²} :
     -x ∈ catenoidExterior c ↔ x ∈ catenoidExterior c := by simp
+
 /-- Rotational invariance of `catenoidExterior c`: points of equal norm have identical
 membership. -/
 theorem mem_catenoidExterior_iff_of_norm_eq {c : ℝ} {x y : ℝ²} (h : ‖x‖ = ‖y‖) :
     x ∈ catenoidExterior c ↔ y ∈ catenoidExterior c := by
   rw [mem_catenoidExterior_iff, mem_catenoidExterior_iff, h]
+
 /-- `catenoidExterior c` is invariant under every linear isometry `O : ℝ² →ₗᵢ[ℝ] ℝ²`
 (covering all rotations and reflections in `O(2)`). -/
 theorem linearIsometry_mem_catenoidExterior_iff (O : ℝ² →ₗᵢ[ℝ] ℝ²) {c : ℝ} {x : ℝ²} :
     O x ∈ catenoidExterior c ↔ x ∈ catenoidExterior c := by
   rw [mem_catenoidExterior_iff, mem_catenoidExterior_iff, O.norm_map]
+
 /-- `catenoidExterior c` is invariant under every linear isometry equivalence `O : ℝ² ≃ₗᵢ[ℝ] ℝ²`
 (the full orthogonal group `O(2)`). -/
 theorem linearIsometryEquiv_mem_catenoidExterior_iff (O : ℝ² ≃ₗᵢ[ℝ] ℝ²) {c : ℝ} {x : ℝ²} :
     O x ∈ catenoidExterior c ↔ x ∈ catenoidExterior c :=
   linearIsometry_mem_catenoidExterior_iff O.toLinearIsometry
+
 /-- Set-level preimage invariance of `catenoidExterior c` under any linear isometry
 `O : ℝ² →ₗᵢ[ℝ] ℝ²`. -/
 @[simp, grind =] theorem preimage_linearIsometry_catenoidExterior (O : ℝ² →ₗᵢ[ℝ] ℝ²) (c : ℝ) :
     O ⁻¹' catenoidExterior c = catenoidExterior c :=
   Set.ext fun _ ↦ linearIsometry_mem_catenoidExterior_iff O
+
 /-- Set-level preimage invariance of `catenoidExterior c` under any linear isometry equivalence
 `O : ℝ² ≃ₗᵢ[ℝ] ℝ²`. -/
 @[simp, grind =] theorem preimage_linearIsometryEquiv_catenoidExterior (O : ℝ² ≃ₗᵢ[ℝ] ℝ²)
     (c : ℝ) :
     O ⁻¹' catenoidExterior c = catenoidExterior c :=
   Set.ext fun _ ↦ linearIsometryEquiv_mem_catenoidExterior_iff O
+
 /-- Set-level image invariance of `catenoidExterior c` under any linear isometry equivalence
 `O : ℝ² ≃ₗᵢ[ℝ] ℝ²`. -/
 @[simp, grind =] theorem image_linearIsometryEquiv_catenoidExterior (O : ℝ² ≃ₗᵢ[ℝ] ℝ²) (c : ℝ) :
@@ -286,11 +318,13 @@ theorem linearIsometryEquiv_mem_catenoidExterior_iff (O : ℝ² ≃ₗᵢ[ℝ] �
   exact ⟨fun ⟨x, hx, hxy⟩ ↦ hxy ▸ (linearIsometryEquiv_mem_catenoidExterior_iff O).mpr hx,
     fun hy ↦ ⟨O.symm y, (linearIsometryEquiv_mem_catenoidExterior_iff O.symm).mpr hy,
       O.apply_symm_apply y⟩⟩
+
 /-- Positive radial scaling compatibility for `catenoidExterior`. -/
 theorem smul_mem_catenoidExterior_iff {lam c : ℝ} (hlam : 0 < lam) {x : ℝ²} :
     lam • x ∈ catenoidExterior (lam * c) ↔ x ∈ catenoidExterior c := by
   simp only [mem_catenoidExterior_iff, norm_smul, Real.norm_eq_abs, abs_of_pos hlam,
     mul_lt_mul_iff_right₀ hlam]
+
 /-- Positive dilation scaling of the exterior domain: `(lam • ·) '' E_c = E_{lam * c}` for
 `0 < lam`. -/
 theorem image_smul_catenoidExterior {lam c : ℝ} (hlam : 0 < lam) :
@@ -307,14 +341,17 @@ private theorem norm_smul_e0 {a : ℝ} (ha : 0 ≤ a) :
 /-- Negative witness: for `0 ≤ c`, the origin does not belong to `catenoidExterior c`. -/
 theorem zero_notMem_catenoidExterior {c : ℝ} (hc : 0 ≤ c) : (0 : ℝ²) ∉ catenoidExterior c := by
   simp [hc]
+
 /-- Boundary negative witness: for `0 ≤ c`, `c • e₀ ∉ catenoidExterior c`. -/
 theorem waist_single_zero_notMem_catenoidExterior {c : ℝ} (hc : 0 ≤ c) :
     c • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ∉ catenoidExterior c := by
   rw [mem_catenoidExterior_iff, norm_smul_e0 hc]; exact lt_irrefl c
+
 /-- Positive witness: for `0 < c`, `(2 * c) • e₀ ∈ catenoidExterior c`. -/
 theorem two_mul_single_zero_mem_catenoidExterior {c : ℝ} (hc : 0 < c) :
     (2 * c) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ∈ catenoidExterior c := by
   rw [mem_catenoidExterior_iff, norm_smul_e0 (by linarith)]; linarith
+
 /-- For every `c : ℝ`, `catenoidExterior c` is nonempty. -/
 theorem nonempty_catenoidExterior (c : ℝ) : (catenoidExterior c).Nonempty := by
   refine ⟨(max c 0 + 1) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ), ?_⟩
@@ -328,45 +365,57 @@ noncomputable def catenoidGraph (c : ℝ) (x : ℝ²) : ℝ := catenoidProfile c
 
 /-- Unfolding identity for `catenoidGraph`. -/
 theorem catenoidGraph_def (c : ℝ) (x : ℝ²) : catenoidGraph c x = catenoidProfile c ‖x‖ := by rfl
+
 /-- Degenerate waist radius `c = 0` yields the identically zero graph. -/
 @[simp, grind =] theorem catenoidGraph_zero_left (x : ℝ²) : catenoidGraph 0 x = 0 := by
   rw [catenoidGraph_def, catenoidProfile_zero_left]
+
 /-- `catenoidGraph c` is even under planar negation `x ↦ -x`. -/
 @[simp, grind =] theorem catenoidGraph_neg (c : ℝ) (x : ℝ²) :
     catenoidGraph c (-x) = catenoidGraph c x := by
   rw [catenoidGraph_def, catenoidGraph_def, norm_neg]
+
 /-- Rotational invariance of `catenoidGraph c`: points of equal norm have equal height. -/
 theorem catenoidGraph_eq_of_norm_eq (c : ℝ) {x y : ℝ²} (h : ‖x‖ = ‖y‖) :
     catenoidGraph c x = catenoidGraph c y := by rw [catenoidGraph_def, catenoidGraph_def, h]
+
 /-- Linear-isometry invariance of `catenoidGraph c`: every `O : ℝ² →ₗᵢ[ℝ] ℝ²` preserves heights. -/
 @[simp, grind =] theorem catenoidGraph_comp_linearIsometry (O : ℝ² →ₗᵢ[ℝ] ℝ²) (c : ℝ) (x : ℝ²) :
     catenoidGraph c (O x) = catenoidGraph c x :=
   catenoidGraph_eq_of_norm_eq c (O.norm_map x)
+
 /-- Orthogonal invariance of `catenoidGraph c`: every `O : ℝ² ≃ₗᵢ[ℝ] ℝ²` preserves heights. -/
 @[simp, grind =] theorem catenoidGraph_comp_linearIsometryEquiv (O : ℝ² ≃ₗᵢ[ℝ] ℝ²) (c : ℝ)
     (x : ℝ²) :
     catenoidGraph c (O x) = catenoidGraph c x :=
   catenoidGraph_comp_linearIsometry O.toLinearIsometry c x
+
 /-- Bridge expressing `catenoidGraph c x` via `Real.arcosh` for `0 < c`. -/
 theorem catenoidGraph_eq_mul_arcosh {c : ℝ} (hc : 0 < c) (x : ℝ²) :
     catenoidGraph c x = c * Real.arcosh (‖x‖ / c) := catenoidProfile_eq_mul_arcosh hc
+
 /-- Positive dilation equivariance: `u_{lam * c}(lam • x) = lam * u_c(x)` for `lam, c > 0`. -/
 theorem catenoidGraph_scale {lam c : ℝ} (hlam : 0 < lam) (hc : 0 < c) (x : ℝ²) :
     catenoidGraph (lam * c) (lam • x) = lam * catenoidGraph c x := by
   rw [catenoidGraph_def, catenoidGraph_def, norm_smul, Real.norm_eq_abs, abs_of_pos hlam,
     catenoidProfile_scale hlam hc]
+
 /-- Along the waist circle `‖x‖ = c > 0`, `catenoidGraph c x = 0`. -/
 theorem catenoidGraph_eq_zero_of_norm_eq {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : ‖x‖ = c) :
     catenoidGraph c x = 0 := by rw [catenoidGraph_def, hx, catenoidProfile_self hc]
+
 /-- For `0 < c ≤ ‖x‖`, `catenoidGraph c x` is nonnegative. -/
 theorem catenoidGraph_nonneg {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : c ≤ ‖x‖) :
     0 ≤ catenoidGraph c x := catenoidProfile_nonneg hc hx
+
 /-- On `catenoidExterior c` with `0 < c`, `catenoidGraph c x` is strictly positive. -/
 theorem catenoidGraph_pos {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : x ∈ catenoidExterior c) :
     0 < catenoidGraph c x := catenoidProfile_pos hc hx
+
 /-- Hyperbolic cosine inversion on `{x : ℝ² | c ≤ ‖x‖}`: `c * cosh (u_c(x) / c) = ‖x‖`. -/
 theorem cosh_catenoidGraph_of_le {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : c ≤ ‖x‖) :
     c * Real.cosh (catenoidGraph c x / c) = ‖x‖ := cosh_catenoidProfile hc hx
+
 /-- Hyperbolic cosine inversion on `catenoidExterior c`: `c * cosh (u_c(x) / c) = ‖x‖`. -/
 theorem cosh_catenoidGraph {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : x ∈ catenoidExterior c) :
     c * Real.cosh (catenoidGraph c x / c) = ‖x‖ := cosh_catenoidProfile hc hx.le
@@ -375,19 +424,23 @@ theorem cosh_catenoidGraph {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : x ∈ cateno
 theorem continuousOn_catenoidGraph {c : ℝ} (hc : 0 < c) :
     ContinuousOn (catenoidGraph c) {x : ℝ² | c ≤ ‖x‖} :=
   (continuousOn_catenoidProfile hc).comp continuous_norm.continuousOn fun _ hx ↦ hx
+
 /-- Pointwise smoothness (`C^n`, including real analyticity `n = ω`) on `catenoidExterior c`. -/
 theorem contDiffAt_catenoidGraph {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : x ∈ catenoidExterior c)
     {n : WithTop ℕ∞} : ContDiffAt ℝ n (catenoidGraph c) x :=
   (contDiffAt_catenoidProfile hc hx).comp x
     (contDiffAt_norm ℝ (ne_zero_of_mem_catenoidExterior hc.le hx))
+
 /-- Smoothness (`C^n` for all `n : WithTop ℕ∞`) of `catenoidGraph c` on `catenoidExterior c`. -/
 theorem contDiffOn_catenoidGraph {c : ℝ} (hc : 0 < c) {n : WithTop ℕ∞} :
     ContDiffOn ℝ n (catenoidGraph c) (catenoidExterior c) :=
   fun _ hx ↦ (contDiffAt_catenoidGraph hc hx).contDiffWithinAt
+
 /-- Sharp two-sided logarithmic growth bounds for `catenoidGraph c` on `{x : ℝ² | c ≤ ‖x‖}`. -/
 theorem catenoidGraph_log_bounds {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : c ≤ ‖x‖) :
     c * Real.log (‖x‖ / c) ≤ catenoidGraph c x ∧
       catenoidGraph c x ≤ c * Real.log (2 * ‖x‖ / c) := catenoidProfile_log_bounds hc hx
+
 /-- Uniform positive logarithmic lower bound: for `0 < c` and `2 * c ≤ ‖x‖`, `c log 2 ≤ u_c(x)`. -/
 theorem catenoidGraph_ge_mul_log_two {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : 2 * c ≤ ‖x‖) :
     c * Real.log 2 ≤ catenoidGraph c x :=
@@ -399,14 +452,17 @@ theorem catenoidGraph_ge_mul_log_two {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : 2 
 
 private theorem norm_sq_R2 (x : ℝ²) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+
 private theorem exterior_pos {c : ℝ} (hc : 0 < c) {x : ℝ²} (hx : x ∈ catenoidExterior c) :
     0 < ‖x‖ ∧ 0 < ‖x‖ ^ 2 - c ^ 2 ∧ √(‖x‖ ^ 2 - c ^ 2) ≠ 0 := by
   have hsub : 0 < ‖x‖ ^ 2 - c ^ 2 := by nlinarith [mem_catenoidExterior_iff.mp hx]
   exact ⟨norm_pos_of_mem_catenoidExterior hc.le hx, hsub, (Real.sqrt_pos.mpr hsub).ne'⟩
+
 private theorem hasFDerivAt_norm_sq_R2 (x : ℝ²) :
     HasFDerivAt (fun y : ℝ² ↦ ‖y‖ ^ 2) (2 • innerSL ℝ x) x := by
   have h : HasFDerivAt (fun y : ℝ² ↦ y) (ContinuousLinearMap.id ℝ ℝ²) x := hasFDerivAt_id x
   convert h.norm_sq using 1; ext v; simp
+
 private theorem hasFDerivAt_norm_of_ne_zero {x : ℝ²} (hx : x ≠ 0) :
     HasFDerivAt (fun y : ℝ² ↦ ‖y‖) (‖x‖⁻¹ • innerSL ℝ x) x := by
   have hnorm_pos : 0 < ‖x‖ := norm_pos_iff.mpr hx
@@ -437,18 +493,21 @@ theorem hasFDerivAt_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
       (c / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2))) • innerSL ℝ x := by
     ext v; simp only [smul_apply, smul_eq_mul]; ring
   rwa [hL] at hcomp
+
 /-- First partial derivative `∂_x` of `catenoidGraph c` on `catenoidExterior c`. -/
 theorem partialX_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialX (catenoidGraph c) x = c * x 0 / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2)) := by
   rw [partialX_def, (hasFDerivAt_catenoidGraph hc hx).fderiv]
   simp only [smul_apply, innerSL_apply_apply, smul_eq_mul,
     EuclideanSpace.inner_single_right, one_mul, conj_trivial]; ring
+
 /-- First partial derivative `∂_y` of `catenoidGraph c` on `catenoidExterior c`. -/
 theorem partialY_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialY (catenoidGraph c) x = c * x 1 / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2)) := by
   rw [partialY_def, (hasFDerivAt_catenoidGraph hc hx).fderiv]
   simp only [smul_apply, innerSL_apply_apply, smul_eq_mul,
     EuclideanSpace.inner_single_right, one_mul, conj_trivial]; ring
+
 /-- Explicit radial gradient: `∇ u_c(x) = (c / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2))) • x`. -/
 theorem gradient_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     ∇ (catenoidGraph c) x = (c / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2))) • x := by
@@ -457,6 +516,7 @@ theorem gradient_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     rw [← partialX_eq_gradient, partialX_catenoidGraph hc hx, PiLp.smul_apply, smul_eq_mul]; ring
   · change (∇ (catenoidGraph c) x) 1 = ((c / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2))) • x) 1
     rw [← partialY_eq_gradient, partialY_catenoidGraph hc hx, PiLp.smul_apply, smul_eq_mul]; ring
+
 /-- Squared Euclidean gradient norm of `catenoidGraph c`: `|∇ u_c(x)|² = c² / (‖x‖² - c²)`. -/
 theorem graphGradSq_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     graphGradSq (catenoidGraph c) x = c ^ 2 / (‖x‖ ^ 2 - c ^ 2) := by
@@ -465,6 +525,7 @@ theorem graphGradSq_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
   rw [graphGradSq_def, partialX_catenoidGraph hc hx, partialY_catenoidGraph hc hx, div_pow, div_pow,
     ← add_div, mul_pow, mul_pow, ← mul_add, ← norm_sq_R2, mul_pow, hs]
   field_simp [hnorm.ne', hsub.ne']
+
 /-- Area element of `catenoidGraph c`: `√(1 + |∇ u_c(x)|²) = ‖x‖ / √(‖x‖² - c²)`. -/
 theorem graphAreaElement_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     TauCeti.graphAreaElement (catenoidGraph c) x = ‖x‖ / √(‖x‖ ^ 2 - c ^ 2) := by
@@ -478,9 +539,11 @@ theorem graphAreaElement_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior
 end FirstOrderCatenoid
 
 private noncomputable def catenoidFactor (c q : ℝ) : ℝ := c / √(q * (q - c ^ 2))
+
 private theorem catenoidFactor_norm_sq (c : ℝ) (x : ℝ²) :
     catenoidFactor c (‖x‖ ^ 2) = c / (‖x‖ * √(‖x‖ ^ 2 - c ^ 2)) := by
   rw [catenoidFactor, Real.sqrt_mul (sq_nonneg ‖x‖), Real.sqrt_sq (norm_nonneg x)]
+
 private theorem hasDerivAt_catenoidFactor {c q : ℝ} (hc : 0 < c) (hq : c ^ 2 < q) :
     HasDerivAt (catenoidFactor c)
       (-(c * (2 * q - c ^ 2)) / (2 * q * (q - c ^ 2) * √(q * (q - c ^ 2)))) q := by
@@ -516,14 +579,17 @@ private theorem hasFDerivAt_catenoidCoord (hc : 0 < c) (hx : x ∈ catenoidExter
   rw [hL] at hfac
   have hmul := hfac.mul (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt
   rw [catenoidFactor_norm_sq c x, add_comm] at hmul; exact hmul
+
 private theorem partialX_catenoidGraph_eventuallyEq (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialX (catenoidGraph c) =ᶠ[𝓝 x] fun y ↦ catenoidFactor c (‖y‖ ^ 2) * y 0 := by
   filter_upwards [(isOpen_catenoidExterior c).mem_nhds hx] with y hy
   rw [partialX_catenoidGraph hc hy, catenoidFactor_norm_sq c y]; ring
+
 private theorem partialY_catenoidGraph_eventuallyEq (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialY (catenoidGraph c) =ᶠ[𝓝 x] fun y ↦ catenoidFactor c (‖y‖ ^ 2) * y 1 := by
   filter_upwards [(isOpen_catenoidExterior c).mem_nhds hx] with y hy
   rw [partialY_catenoidGraph hc hy, catenoidFactor_norm_sq c y]; ring
+
 private theorem fderiv_catenoidCoord_single (hc : 0 < c) (hx : x ∈ catenoidExterior c)
     (i j : Fin 2) :
     fderiv ℝ (fun y : ℝ² ↦ catenoidFactor c (‖y‖ ^ 2) * y i) x (EuclideanSpace.single j 1) =
@@ -547,6 +613,7 @@ theorem partialXX_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
   rw [partialXX_def, partialX_congr_nhds (partialX_catenoidGraph_eventuallyEq hc hx), partialX_def,
     fderiv_catenoidCoord_single hc hx 0 0]
   simp only [↓reduceIte]; field_simp [hnorm.ne', hsub.ne', hsq_ne]; grind
+
 /-- Mixed second partial `∂_{xy}`: `-(c x₀ x₁ (2 ‖x‖² - c²)) / (‖x‖³ (‖x‖² - c²) √(‖x‖² - c²))`. -/
 theorem partialXY_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialXY (catenoidGraph c) x =
@@ -555,6 +622,7 @@ theorem partialXY_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
   rw [partialXY_def, partialY_congr_nhds (partialX_catenoidGraph_eventuallyEq hc hx), partialY_def,
     fderiv_catenoidCoord_single hc hx 0 1]
   simp only [show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte, add_zero]
+
 /-- Pure second partial `∂_{yy}` of `catenoidGraph c` on `catenoidExterior c`:
 `c (x₀² (‖x‖² - c²) - x₁² ‖x‖²) / (‖x‖³ (‖x‖² - c²) √(‖x‖² - c²))`. -/
 theorem partialYY_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
@@ -565,6 +633,7 @@ theorem partialYY_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
   rw [partialYY_def, partialY_congr_nhds (partialY_catenoidGraph_eventuallyEq hc hx), partialY_def,
     fderiv_catenoidCoord_single hc hx 1 1]
   simp only [↓reduceIte]; field_simp [hnorm.ne', hsub.ne', hsq_ne]; grind
+
 /-- Euclidean Laplacian: `u_{xx} + u_{yy} = -(c³ / (‖x‖ (‖x‖² - c²) √(‖x‖² - c²)))`. -/
 theorem laplacian_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialXX (catenoidGraph c) x + partialYY (catenoidGraph c) x =
@@ -572,6 +641,7 @@ theorem laplacian_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
   obtain ⟨hnorm, hsub, hsq_ne⟩ := exterior_pos hc hx; have hr2 := norm_sq_R2 x
   rw [partialXX_catenoidGraph hc hx, partialYY_catenoidGraph hc hx]
   field_simp [hnorm.ne', hsub.ne', hsq_ne]; grind
+
 /-- Hessian determinant: `u_{xx} u_{yy} - u_{xy}² = -(c² / (‖x‖² - c²)²)`. -/
 theorem hessianDet_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     partialXX (catenoidGraph c) x * partialYY (catenoidGraph c) x -
@@ -581,6 +651,7 @@ theorem hessianDet_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
   have hr2 := norm_sq_R2 x
   rw [partialXX_catenoidGraph hc hx, partialYY_catenoidGraph hc hx, partialXY_catenoidGraph hc hx]
   field_simp [hnorm.ne', hsub.ne', hsq_ne]; grind
+
 /-- Minimal surface graph PDE on `catenoidExterior c`: `minimalGraphOp (catenoidGraph c) x = 0`. -/
 theorem minimalGraphOp_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     minimalGraphOp (catenoidGraph c) x = 0 := by
@@ -600,6 +671,7 @@ theorem isMinimalGraphOn_catenoid {c : ℝ} (hc : 0 < c) :
   isOpen_domain := isOpen_catenoidExterior c
   contDiffOn := contDiffOn_catenoidGraph hc
   minimal_pde := fun _ hx ↦ minimalGraphOp_catenoidGraph hc hx
+
 /-- **Corollary (lower catenoid minimal graph)**: for `0 < c`, `x ↦ -catenoidGraph c x` is a
 minimal graph on `catenoidExterior c`. -/
 theorem isMinimalGraphOn_lowerCatenoid {c : ℝ} (hc : 0 < c) :
@@ -614,14 +686,17 @@ variable {c : ℝ} {x : ℝ²}
 theorem graphMeanCurvature_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     TauCeti.graphMeanCurvature (catenoidGraph c) x = 0 :=
   (isMinimalGraphOn_iff_graphMeanCurvature_eq_zero.mp (isMinimalGraphOn_catenoid hc)).2.2 x hx
+
 /-- `ParametricSurface.meanCurvature` vanishes identically for the catenoid graph immersion. -/
 theorem meanCurvature_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     ParametricSurface.meanCurvature (TauCeti.graphImmersion (catenoidGraph c)) x = 0 :=
   (isMinimalGraphOn_iff_meanCurvature_eq_zero.mp (isMinimalGraphOn_catenoid hc)).2.2 x hx
+
 /-- The graph immersion of `catenoidGraph c` satisfies `TauCeti.IsMinimalAt` on `E_c`. -/
 theorem isMinimalAt_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     TauCeti.IsMinimalAt (TauCeti.graphImmersion (catenoidGraph c)) x :=
   (isMinimalGraphOn_iff_isMinimalAt.mp (isMinimalGraphOn_catenoid hc)).2.2 x hx
+
 /-- Classical Gaussian curvature via `TauCeti.graphGaussCurvature2D`: `K(x) = -(c² / ‖x‖⁴)`. -/
 theorem graphGaussCurvature2D_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     TauCeti.graphGaussCurvature2D (catenoidGraph c) x = -(c ^ 2 / ‖x‖ ^ 4) := by
@@ -629,12 +704,14 @@ theorem graphGaussCurvature2D_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExt
   rw [graphGaussCurvature2D_eq_partials (contDiffAt_catenoidGraph hc hx),
     hessianDet_catenoidGraph hc hx, graphGradSq_catenoidGraph hc hx]
   field_simp [hnorm.ne', hsub.ne']; ring
+
 /-- Classical Gaussian curvature via `ParametricSurface.gaussCurvature`: `K(x) = -(c² / ‖x‖⁴)`. -/
 theorem gaussCurvature_catenoidGraph (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     ParametricSurface.gaussCurvature (TauCeti.graphImmersion (catenoidGraph c)) x =
       -(c ^ 2 / ‖x‖ ^ 4) := by
   rw [gaussCurvature_graphImmersion (contDiffAt_catenoidGraph hc hx),
     graphGaussCurvature2D_catenoidGraph hc hx]
+
 /-- The catenoid graph has strictly negative Gaussian curvature everywhere on `E_c`. -/
 theorem gaussCurvature_catenoidGraph_neg (hc : 0 < c) (hx : x ∈ catenoidExterior c) :
     ParametricSurface.gaussCurvature (TauCeti.graphImmersion (catenoidGraph c)) x < 0 := by

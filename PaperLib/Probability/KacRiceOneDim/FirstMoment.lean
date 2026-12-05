@@ -93,8 +93,11 @@ theorem kacCovPair_def :
       | 0, 0 => r s s | 0, 1 => r10 r s s | 1, 0 => r10 r s s | 1, 1 => r11 r s s := rfl
 
 @[simp, grind =] theorem kacCovPair_zero_zero : kacCovPair r s 0 0 = r s s := rfl
+
 @[simp, grind =] theorem kacCovPair_zero_one : kacCovPair r s 0 1 = r10 r s s := rfl
+
 @[simp, grind =] theorem kacCovPair_one_zero : kacCovPair r s 1 0 = r10 r s s := rfl
+
 @[simp, grind =] theorem kacCovPair_one_one : kacCovPair r s 1 1 = r11 r s s := rfl
 
 /-- Symmetry of `kacCovPair`. -/

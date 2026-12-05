@@ -134,18 +134,23 @@ instance instCoeFunListColoring (G : SimpleGraph V) (L : V → Finset C) :
 @[simp] lemma ListColoring.coe_mk {G : SimpleGraph V} {L : V → Finset C} (val : V → C)
     (hmem : ∀ v, val v ∈ L v) (hprop : G.IsProperColoring val) :
     ⇑(ListColoring.mk val hmem hprop) = val := rfl
+
 @[simp] lemma ListColoring.mem_list_apply {G : SimpleGraph V} {L : V → Finset C}
     (x : ListColoring G L) (v : V) : x v ∈ L v := x.mem_list v
+
 lemma ListColoring.adj_ne {G : SimpleGraph V} {L : V → Finset C} (x : ListColoring G L)
     {u v : V} (h : G.Adj u v) : x u ≠ x v := x.proper h
+
 lemma ListColoring.isProperListColoring {G : SimpleGraph V} {L : V → Finset C}
     (x : ListColoring G L) : IsProperListColoring G L x := ⟨x.mem_list, x.proper⟩
 
 /-- Forget palette constraints to obtain a bundled `G.Coloring C`. -/
 def ListColoring.toColoring {G : SimpleGraph V} {L : V → Finset C}
     (x : ListColoring G L) : G.Coloring C := x.proper.toColoring
+
 lemma ListColoring.toColoring_def {G : SimpleGraph V} {L : V → Finset C}
     (x : ListColoring G L) : x.toColoring = x.proper.toColoring := by rfl
+
 @[simp, grind =] lemma ListColoring.coe_toColoring {G : SimpleGraph V} {L : V → Finset C}
     (x : ListColoring G L) : ⇑x.toColoring = ⇑x := by rfl
 
@@ -199,8 +204,10 @@ variable [DecidableEq C]
 /-- Available colors at vertex `v` under `x`: `L v \ (G.neighborFinset v).image x`. -/
 def availColors (G : SimpleGraph V) [DecidableRel G.Adj] (L : V → Finset C)
     (x : V → C) (v : V) : Finset C := L v \ (G.neighborFinset v).image x
+
 lemma availColors_def (G : SimpleGraph V) [DecidableRel G.Adj] (L : V → Finset C)
     (x : V → C) (v : V) : availColors G L x v = L v \ (G.neighborFinset v).image x := by rfl
+
 @[grind =] lemma mem_availColors_iff {G : SimpleGraph V} [DecidableRel G.Adj]
     {L : V → Finset C} {x : V → C} {v : V} {a : C} :
     a ∈ availColors G L x v ↔ a ∈ L v ∧ ∀ u, G.Adj v u → x u ≠ a := by simp [availColors_def]
@@ -219,12 +226,15 @@ lemma availColors_congr_of_adj {G : SimpleGraph V} [DecidableRel G.Adj] {L : V �
 lemma ListColoring.self_mem_availColors {G : SimpleGraph V} [DecidableRel G.Adj]
     {L : V → Finset C} (x : ListColoring G L) (v : V) : x v ∈ availColors G L x v :=
   mem_availColors_iff.mpr ⟨x.mem_list v, fun _ hadj ↦ (x.adj_ne hadj).symm⟩
+
 lemma ListColoring.availColors_nonempty {G : SimpleGraph V} [DecidableRel G.Adj]
     {L : V → Finset C} (x : ListColoring G L) (v : V) : (availColors G L x v).Nonempty :=
   ⟨x v, x.self_mem_availColors v⟩
+
 lemma ListColoring.one_le_card_availColors {G : SimpleGraph V} [DecidableRel G.Adj]
     {L : V → Finset C} (x : ListColoring G L) (v : V) : 1 ≤ (availColors G L x v).card :=
   Finset.one_le_card.mpr (x.availColors_nonempty v)
+
 lemma ListColoring.card_availColors_pos {G : SimpleGraph V} [DecidableRel G.Adj]
     {L : V → Finset C} (x : ListColoring G L) (v : V) : 0 < (availColors G L x v).card :=
   x.one_le_card_availColors v
@@ -274,22 +284,28 @@ lemma ListColoring.recolor_def [DecidableEq V] {G : SimpleGraph V} [DecidableRel
         (mem_availColors_iff.mp ha).2).1,
       (isProperListColoring_update x.isProperListColoring v (mem_availColors_iff.mp ha).1
         (mem_availColors_iff.mp ha).2).2⟩ := by rfl
+
 @[simp, grind =] lemma ListColoring.coe_recolor [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {L : V → Finset C} (x : ListColoring G L) (v : V) (a : C)
     (ha : a ∈ availColors G L x v) : ⇑(x.recolor v a ha) = Function.update (⇑x) v a := by rfl
+
 @[simp, grind =] lemma ListColoring.recolor_same [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {L : V → Finset C} (x : ListColoring G L) (v : V) (a : C)
     (ha : a ∈ availColors G L x v) : x.recolor v a ha v = a := by simp
+
 lemma ListColoring.recolor_of_ne [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {L : V → Finset C} (x : ListColoring G L) (v : V) (a : C) (ha : a ∈ availColors G L x v)
     {w : V} (hw : w ≠ v) : x.recolor v a ha w = x w := by simp [hw]
+
 @[simp, grind =] lemma ListColoring.recolor_self_color [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {L : V → Finset C} (x : ListColoring G L) (v : V)
     (ha : x v ∈ availColors G L x v) : x.recolor v (x v) ha = x := by ext w; simp
+
 @[grind =] lemma ListColoring.availColors_recolor_same [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {L : V → Finset C} (x : ListColoring G L) (v : V) (a : C)
     (ha : a ∈ availColors G L x v) :
     availColors G L (x.recolor v a ha) v = availColors G L x v := by simp
+
 @[simp, grind =] lemma ListColoring.recolor_recolor_same [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {L : V → Finset C} (x : ListColoring G L) (v : V) (a : C)
     (ha : a ∈ availColors G L x v) (b : C) (hb : b ∈ availColors G L (x.recolor v a ha) v) :
@@ -385,10 +401,13 @@ variable {V C : Type*} [Fintype V] [DecidableEq V] [DecidableEq C]
 /-- Uniform equilibrium distribution `μ(x) = 1 / |\Omega(G, L)|` on `ListColoring G L`. -/
 noncomputable def uniformListColoringDist : ListColoring G L → ℝ :=
   fun _ ↦ 1 / (Fintype.card (ListColoring G L) : ℝ)
+
 lemma uniformListColoringDist_def :
     uniformListColoringDist G L = fun _ ↦ 1 / (Fintype.card (ListColoring G L) : ℝ) := by rfl
+
 @[grind =] lemma uniformListColoringDist_apply (x : ListColoring G L) :
     uniformListColoringDist G L x = 1 / (Fintype.card (ListColoring G L) : ℝ) := by rfl
+
 lemma uniformListColoringDist_pos [Nonempty (ListColoring G L)] (x : ListColoring G L) :
     0 < uniformListColoringDist G L x := one_div_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
 
@@ -413,9 +432,11 @@ lemma l2Inner_uniformListColoringDist_eq (f g : ListColoring G L → ℝ) :
 noncomputable def glauberSiteProj (i : V) : Matrix (ListColoring G L) (ListColoring G L) ℝ :=
   Matrix.of fun (x y : ListColoring G L) ↦
     if ∀ j, j ≠ i → y j = x j then 1 / ((availColors G L x i).card : ℝ) else 0
+
 lemma glauberSiteProj_def (i : V) :
     glauberSiteProj G L i = Matrix.of fun (x y : ListColoring G L) ↦
       if ∀ j, j ≠ i → y j = x j then 1 / ((availColors G L x i).card : ℝ) else 0 := by rfl
+
 @[grind =] lemma glauberSiteProj_apply (i : V) (x y : ListColoring G L) :
     glauberSiteProj G L i x y =
       if ∀ j, j ≠ i → y j = x j then 1 / ((availColors G L x i).card : ℝ) else 0 := by rfl
@@ -436,6 +457,7 @@ def glauberSiteFiberEquiv (x : ListColoring G L) (i : V) :
 
 @[simp, grind =] lemma glauberSiteFiberEquiv_apply_coe (x : ListColoring G L) (i : V)
     (a : availColors G L x i) : (glauberSiteFiberEquiv G L x i a).1 = x.recolor i a.1 a.2 := by rfl
+
 @[simp, grind =] lemma glauberSiteFiberEquiv_symm_apply_coe (x : ListColoring G L) (i : V)
     (y : {y : ListColoring G L // ∀ j, j ≠ i → y j = x j}) :
     ((glauberSiteFiberEquiv G L x i).symm y).1 = y.1 i := by rfl
@@ -511,14 +533,18 @@ theorem l2Inner_glauberSiteProj_self_eq_sq (i : V) (f : ListColoring G L → ℝ
 /-- Single-site Glauber Laplacian `D_i = I - P_i`. -/
 noncomputable def glauberSiteLaplacian (i : V) :
     Matrix (ListColoring G L) (ListColoring G L) ℝ := 1 - glauberSiteProj G L i
+
 lemma glauberSiteLaplacian_def (i : V) :
     glauberSiteLaplacian G L i = 1 - glauberSiteProj G L i := by rfl
+
 @[simp, grind =] lemma glauberSiteLaplacian_apply (i : V) (x y : ListColoring G L) :
     glauberSiteLaplacian G L i x y = (if x = y then 1 else 0) - glauberSiteProj G L i x y := by
   simp [glauberSiteLaplacian_def, Matrix.one_apply]
+
 theorem glauberSiteLaplacian_mulVec (i : V) (f : ListColoring G L → ℝ) (x : ListColoring G L) :
     (glauberSiteLaplacian G L i *ᵥ f) x = f x - (glauberSiteProj G L i *ᵥ f) x := by
   simp [glauberSiteLaplacian_def, sub_mulVec]
+
 theorem isSymm_glauberSiteLaplacian (i : V) : (glauberSiteLaplacian G L i).IsSymm :=
   isSymm_one.sub (isSymm_glauberSiteProj G L i)
 
@@ -526,9 +552,11 @@ theorem isSymm_glauberSiteLaplacian (i : V) : (glauberSiteLaplacian G L i).IsSym
     glauberSiteLaplacian G L i * glauberSiteLaplacian G L i = glauberSiteLaplacian G L i := by
   rw [glauberSiteLaplacian_def, Matrix.mul_sub, Matrix.sub_mul, Matrix.sub_mul, Matrix.mul_one,
     Matrix.one_mul, Matrix.mul_one, glauberSiteProj_mul_self, sub_self, sub_zero]
+
 @[simp, grind =] theorem glauberSiteProj_mul_glauberSiteLaplacian (i : V) :
     glauberSiteProj G L i * glauberSiteLaplacian G L i = 0 := by
   rw [glauberSiteLaplacian_def, Matrix.mul_sub, Matrix.mul_one, glauberSiteProj_mul_self, sub_self]
+
 @[simp, grind =] theorem glauberSiteLaplacian_mul_glauberSiteProj (i : V) :
     glauberSiteLaplacian G L i * glauberSiteProj G L i = 0 := by
   rw [glauberSiteLaplacian_def, Matrix.sub_mul, Matrix.one_mul, glauberSiteProj_mul_self, sub_self]
@@ -661,7 +689,9 @@ theorem l2Inner_glauberSiteLaplacian_nonneg_of_not_adj {i j : V} (hij : i ≠ j)
 /-- Unnormalized sum of site projections `P = ∑ i : V, P_i`. -/
 noncomputable def glauberSumProj : Matrix (ListColoring G L) (ListColoring G L) ℝ :=
   ∑ i : V, glauberSiteProj G L i
+
 lemma glauberSumProj_def : glauberSumProj G L = ∑ i : V, glauberSiteProj G L i := by rfl
+
 @[simp, grind =] lemma glauberSumProj_apply (x y : ListColoring G L) :
     glauberSumProj G L x y = ∑ i : V, glauberSiteProj G L i x y :=
   Matrix.sum_apply x y univ (glauberSiteProj G L)
@@ -669,8 +699,10 @@ lemma glauberSumProj_def : glauberSumProj G L = ∑ i : V, glauberSiteProj G L i
 /-- Unnormalized sum of site Laplacians `D = ∑ i : V, D_i`. -/
 noncomputable def glauberSumLaplacian : Matrix (ListColoring G L) (ListColoring G L) ℝ :=
   ∑ i : V, glauberSiteLaplacian G L i
+
 lemma glauberSumLaplacian_def :
     glauberSumLaplacian G L = ∑ i : V, glauberSiteLaplacian G L i := by rfl
+
 @[simp, grind =] lemma glauberSumLaplacian_apply (x y : ListColoring G L) :
     glauberSumLaplacian G L x y = ∑ i : V, glauberSiteLaplacian G L i x y :=
   Matrix.sum_apply x y univ (glauberSiteLaplacian G L)
@@ -678,8 +710,10 @@ lemma glauberSumLaplacian_def :
 /-- Normalized heat-bath Glauber transition matrix `P_{G, L} = (1 / |V|) • ∑ i, P_i`. -/
 noncomputable def glauberMatrix : Matrix (ListColoring G L) (ListColoring G L) ℝ :=
   (1 / (Fintype.card V : ℝ)) • glauberSumProj G L
+
 lemma glauberMatrix_def :
     glauberMatrix G L = (1 / (Fintype.card V : ℝ)) • glauberSumProj G L := by rfl
+
 @[simp, grind =] lemma glauberMatrix_apply (x y : ListColoring G L) :
     glauberMatrix G L x y = (1 / (Fintype.card V : ℝ)) * ∑ i : V, glauberSiteProj G L i x y := by
   simp [glauberMatrix_def, glauberSumProj_apply]
@@ -687,8 +721,10 @@ lemma glauberMatrix_def :
 /-- Normalized Glauber Laplacian `I - glauberMatrix G L`. -/
 noncomputable def glauberNormalizedLaplacian : Matrix (ListColoring G L) (ListColoring G L) ℝ :=
   1 - glauberMatrix G L
+
 lemma glauberNormalizedLaplacian_def :
     glauberNormalizedLaplacian G L = 1 - glauberMatrix G L := by rfl
+
 @[simp, grind =] lemma glauberNormalizedLaplacian_apply (x y : ListColoring G L) :
     glauberNormalizedLaplacian G L x y = (if x = y then 1 else 0) - glauberMatrix G L x y := by
   simp [glauberNormalizedLaplacian_def, Matrix.one_apply]

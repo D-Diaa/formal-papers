@@ -136,9 +136,11 @@ variable {F : Type*} [Field F] (V : ValuationSubring F)
 /-- The set `Sper_V(F)` of ring orderings `O ∈ Sper(F)` compatible with `V` (`1 + 𝔪_V ⊆ O`). -/
 def compatibleOrderings : Set (RealSpectrum F) :=
   {O : RealSpectrum F | ∀ m ∈ IsLocalRing.maximalIdeal V, (1 : F) + (m : F) ∈ O}
+
 /-- Definitional characterization of `PaperLib.OrderConvexValuation.compatibleOrderings`. -/
 theorem compatibleOrderings_def : compatibleOrderings V =
     {O : RealSpectrum F | ∀ m ∈ IsLocalRing.maximalIdeal V, (1 : F) + (m : F) ∈ O} := by rfl
+
 variable {V} in
 /-- Membership criterion for `PaperLib.OrderConvexValuation.compatibleOrderings`: `1 + m ∈ O`
 for all `m ∈ 𝔪_V`. -/
@@ -174,12 +176,14 @@ noncomputable def residueOrdering (O : compatibleOrderings V) :
     RealSpectrum (IsLocalRing.ResidueField V) :=
   let _ := O.1.linearOrder; have _ := O.1.isStrictOrderedRing
   (mem_compatibleOrderings_iff_isOrderConvex.mp O.2).residueRealSpectrum
+
 /-- Carrier formula for `residueOrdering V O` as the residue image of `O ∩ V`. -/
 theorem residueOrdering_def (O : compatibleOrderings V) :
     (residueOrdering V O : Set (IsLocalRing.ResidueField V)) =
       {z | ∃ u : V, (u : F) ∈ O.1 ∧ IsLocalRing.residue V u = z} := by
   ext z; change (∃ u : V, O.1.linearOrder.le 0 (u : F) ∧ IsLocalRing.residue V u = z) ↔ _
   simp only [RealSpectrum.linearOrder_nonneg_iff, Set.mem_ofPred_eq]
+
 /-- Membership criterion for `residueOrdering V O`. -/
 @[grind =] theorem mem_residueOrdering_iff (O : compatibleOrderings V)
     {z : IsLocalRing.ResidueField V} :
@@ -206,15 +210,18 @@ theorem isSemireal_residueField_of_nonempty (hne : (compatibleOrderings V).Nonem
 
 /-- The Baer–Krull subgroup `S_V = (Fˣ)² · (1 + 𝔪_V) ≤ Fˣ`. -/
 noncomputable def baerKrullSubgroup : Subgroup Fˣ := Subgroup.square Fˣ ⊔ V.principalUnitGroup
+
 /-- Definitional unfolding of `baerKrullSubgroup V` as squares join principal units. -/
 theorem baerKrullSubgroup_def :
     baerKrullSubgroup V = Subgroup.square Fˣ ⊔ V.principalUnitGroup := by rfl
+
 variable {V} in
 /-- Membership criterion for `baerKrullSubgroup V` as products of squares and principal units. -/
 @[grind =] theorem mem_baerKrullSubgroup_iff {u : Fˣ} :
     u ∈ baerKrullSubgroup V ↔
       ∃ y ∈ Subgroup.square Fˣ, ∃ z ∈ V.principalUnitGroup, y * z = u :=
   Subgroup.mem_sup
+
 /-- Every element of `Fˣ ⧸ baerKrullSubgroup V` has exponent dividing `2`. -/
 theorem sq_eq_one_baerKrullQuotient (x : Fˣ ⧸ baerKrullSubgroup V) : x ^ 2 = 1 := by
   obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective x
@@ -224,9 +231,11 @@ theorem sq_eq_one_baerKrullQuotient (x : Fˣ ⧸ baerKrullSubgroup V) : x ^ 2 = 
 /-- The image subgroup `W_V = (Vˣ · S_V) / S_V ≤ Fˣ / S_V` of `V.unitGroup`. -/
 noncomputable def baerKrullUnitSubgroup : Subgroup (Fˣ ⧸ baerKrullSubgroup V) :=
   V.unitGroup.map (QuotientGroup.mk' (baerKrullSubgroup V))
+
 /-- Definitional unfolding of `baerKrullUnitSubgroup V`. -/
 theorem baerKrullUnitSubgroup_def :
     baerKrullUnitSubgroup V = V.unitGroup.map (QuotientGroup.mk' (baerKrullSubgroup V)) := by rfl
+
 variable {V} in
 /-- Membership criterion for `baerKrullUnitSubgroup V` as cosets represented by `V.unitGroup`. -/
 @[grind =] theorem mem_baerKrullUnitSubgroup_iff {x : Fˣ ⧸ baerKrullSubgroup V} :
@@ -288,13 +297,16 @@ noncomputable def baerKrullChar (O : compatibleOrderings V) :
       (fun u hu ↦ MonoidHom.mem_ker.mpr <| (RealSpectrum.signHom_eq_one_iff O.1 u).mpr <| by
         simpa using O.2 ⟨(u : F) - 1, (V.valuation_le_one_iff _).mp
           ((V.mem_principalUnitGroup_iff u).mp hu).le⟩ ((V.valuation_lt_one_iff _).mpr hu))
+
 /-- Evaluation of `baerKrullChar V O` on a coset `QuotientGroup.mk u` equals `O.1.signHom u`. -/
 theorem baerKrullChar_def (O : compatibleOrderings V) (u : Fˣ) :
     baerKrullChar V O (QuotientGroup.mk u) = O.1.signHom u := by rfl
+
 /-- `baerKrullChar V O (QuotientGroup.mk u) = 1` if and only if `(u : F) ∈ O.1`. -/
 @[simp, grind =] theorem baerKrullChar_mk_eq_one_iff (O : compatibleOrderings V) (u : Fˣ) :
     baerKrullChar V O (QuotientGroup.mk u) = 1 ↔ (u : F) ∈ O.1 :=
   RealSpectrum.signHom_eq_one_iff O.1 u
+
 /-- `baerKrullChar V O (QuotientGroup.mk u) = -1` if and only if `-(u : F) ∈ O.1`. -/
 @[simp, grind =] theorem baerKrullChar_mk_eq_neg_one_iff (O : compatibleOrderings V) (u : Fˣ) :
     baerKrullChar V O (QuotientGroup.mk u) = -1 ↔ -(u : F) ∈ O.1 := by
@@ -584,10 +596,12 @@ section RealLaurentWitness
 @[expose] noncomputable def powerSeriesValuationSubring (K : Type*) [Field K] :
     ValuationSubring K⸨X⸩ :=
   ((PowerSeries.idealX K).valuation K⸨X⸩).valuationSubring
+
 /-- Definitional unfolding of
 `PaperLib.OrderConvexValuation.LaurentSeries.powerSeriesValuationSubring K`. -/
 theorem powerSeriesValuationSubring_def (K : Type*) [Field K] :
     powerSeriesValuationSubring K = ((PowerSeries.idealX K).valuation K⸨X⸩).valuationSubring := rfl
+
 /-- Membership criterion for
 `PaperLib.OrderConvexValuation.LaurentSeries.powerSeriesValuationSubring K`: `f` comes from
 `K⟦X⟧`. -/

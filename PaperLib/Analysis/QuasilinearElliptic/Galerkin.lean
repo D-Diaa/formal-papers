@@ -92,9 +92,12 @@ section Galerkin
 variable {N : ℕ}
 
 private abbrev Rn (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev TopRn (N : ℕ) : Opens (Rn N) := ⊤
+
 private abbrev GradLp (N : ℕ) (p : ℝ) :=
   Lp (Rn N) (ENNReal.ofReal p) (volume.restrict ((TopRn N : Opens (Rn N)) : Set (Rn N)))
+
 private abbrev D1p0Top (N : ℕ) (p : ℝ) [Fact (1 ≤ ENNReal.ofReal p)] :=
   TauCeti.D1p0 volume (TopRn N) (ENNReal.ofReal p)
 

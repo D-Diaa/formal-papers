@@ -735,6 +735,7 @@ section Witnesses
 open scoped MulAction.BrauerAlg PaperLib.RepresentationTheory.Modular.EndConj MulAction.PermFun
 
 private abbrev S3 := Equiv.Perm (Fin 3)
+
 private abbrev A3 := alternatingGroup (Fin 3)
 
 private lemma coeff_mul_eq_sum {R H : Type*} [CommRing R] [Group H] [Fintype H]

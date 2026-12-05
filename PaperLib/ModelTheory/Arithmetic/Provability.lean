@@ -507,39 +507,50 @@ private lemma peanoTheory_models_of_compatible {σ : Language.arithmetic.Sentenc
 /-- `Fin.snoc` on `Fin 0 → α` equals `![x]`. -/
 theorem fin_snoc_default1 {α : Type*} (x : α) : Fin.snoc (default : Fin 0 → α) x = ![x] := by
   ext i; fin_cases i; rfl
+
 /-- `Fin.snoc ![a] b = ![a, b]`. -/
 theorem fin_snoc_1 {α : Type*} (a b : α) : Fin.snoc ![a] b = ![a, b] := by
   ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `2`. -/
 theorem fin_snoc_2 {α : Type*} (a b c : α) : Fin.snoc ![a, b] c = ![a, b, c] := by
   ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `3`. -/
 theorem fin_snoc_3 {α : Type*} (a b c d : α) : Fin.snoc ![a, b, c] d = ![a, b, c, d] := by
   ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `4`. -/
 theorem fin_snoc_4 {α : Type*} (a b c d e : α) : Fin.snoc ![a, b, c, d] e = ![a, b, c, d, e] := by
   ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `5`. -/
 theorem fin_snoc_5 {α : Type*} (a b c d e f : α) :
     Fin.snoc ![a, b, c, d, e] f = ![a, b, c, d, e, f] := by ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `6`. -/
 theorem fin_snoc_6 {α : Type*} (a b c d e f g : α) :
     Fin.snoc ![a, b, c, d, e, f] g = ![a, b, c, d, e, f, g] := by ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `7`. -/
 theorem fin_snoc_7 {α : Type*} (a b c d e f g h : α) :
     Fin.snoc ![a, b, c, d, e, f, g] h = ![a, b, c, d, e, f, g, h] := by ext i; fin_cases i <;> rfl
+
 /-- `Fin.snoc` for length `8`. -/
 theorem fin_snoc_8 {α : Type*} (a b c d e f g h i : α) :
     Fin.snoc ![a, b, c, d, e, f, g, h] i = ![a, b, c, d, e, f, g, h, i] := by
   ext j; fin_cases j <;> rfl
+
 /-- `Fin.snoc` for length `9`. -/
 theorem fin_snoc_9 {α : Type*} (a b c d e f g h i j : α) :
     Fin.snoc ![a, b, c, d, e, f, g, h, i] j = ![a, b, c, d, e, f, g, h, i, j] := by
   ext k; fin_cases k <;> rfl
+
 /-- `Fin.snoc` for length `10`. -/
 theorem fin_snoc_10 {α : Type*} (a b c d e f g h i j k : α) :
     Fin.snoc ![a, b, c, d, e, f, g, h, i, j] k = ![a, b, c, d, e, f, g, h, i, j, k] := by
   ext m; fin_cases m <;> rfl
+
 /-- `Fin.snoc` for length `11`. -/
 theorem fin_snoc_11 {α : Type*} (a b c d e f g h i j k l : α) :
     Fin.snoc ![a, b, c, d, e, f, g, h, i, j, k] l = ![a, b, c, d, e, f, g, h, i, j, k, l] := by
@@ -567,6 +578,7 @@ theorem realize_subst1_M {n : ℕ} (φ : Language.arithmetic.BoundedFormula Empt
       φ.Realize Empty.elim ![t₀.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; refine iff_of_eq (congrArg (φ.Realize Empty.elim) ?_)
   ext k; fin_cases k; rfl
+
 /-- Realization of `φ.substBound ![t₀, t₁]`. -/
 theorem realize_subst2_M {n : ℕ} (φ : Language.arithmetic.BoundedFormula Empty 2)
     (t₀ t₁ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -575,6 +587,7 @@ theorem realize_subst2_M {n : ℕ} (φ : Language.arithmetic.BoundedFormula Empt
         t₁.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; refine iff_of_eq (congrArg (φ.Realize Empty.elim) ?_)
   ext k; fin_cases k <;> rfl
+
 /-- Realization of `φ.substBound ![t₀, t₁, t₂]`. -/
 theorem realize_subst3_M {n : ℕ} (φ : Language.arithmetic.BoundedFormula Empty 3)
     (t₀ t₁ t₂ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :
@@ -583,6 +596,7 @@ theorem realize_subst3_M {n : ℕ} (φ : Language.arithmetic.BoundedFormula Empt
         t₁.realize (Sum.elim Empty.elim xs), t₂.realize (Sum.elim Empty.elim xs)] := by
   rw [realize_substBound]; refine iff_of_eq (congrArg (φ.Realize Empty.elim) ?_)
   ext k; fin_cases k <;> rfl
+
 /-- Realization of `φ.substBound ![t₀, t₁, t₂, t₃]`. -/
 theorem realize_subst4_M {n : ℕ} (φ : Language.arithmetic.BoundedFormula Empty 4)
     (t₀ t₁ t₂ t₃ : Language.arithmetic.Term (Empty ⊕ Fin n)) (xs : Fin n → M) :

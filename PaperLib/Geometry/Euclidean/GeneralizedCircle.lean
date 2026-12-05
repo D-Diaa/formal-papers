@@ -298,7 +298,9 @@ def realAxis : OrientedGeneralizedCircle :=
   ofLine (-Complex.I) 0 (by simp)
 
 @[simp, grind =] theorem curvature_realAxis : realAxis.curvature = 0 := by rfl
+
 @[simp, grind =] theorem curvCenter_realAxis : realAxis.curvCenter = -Complex.I := by rfl
+
 @[simp, grind =] theorem cocurvature_realAxis : realAxis.cocurvature = 0 := by rfl
 
 /-- The positively oriented unit circle centered at the origin (`c = 0`, `r = 1`). -/
@@ -306,7 +308,9 @@ noncomputable def unitCircle : OrientedGeneralizedCircle :=
   ofCircle 0 1 one_ne_zero
 
 @[simp, grind =] theorem curvature_unitCircle : unitCircle.curvature = 1 := by simp [unitCircle]
+
 @[simp, grind =] theorem curvCenter_unitCircle : unitCircle.curvCenter = 0 := by simp [unitCircle]
+
 @[simp, grind =] theorem cocurvature_unitCircle : unitCircle.cocurvature = -1 := by
   simp [unitCircle]
 
@@ -1143,10 +1147,13 @@ theorem hermMat_def (C : OrientedGeneralizedCircle) :
 
 @[simp] theorem hermMat_zero_zero (C : OrientedGeneralizedCircle) :
     C.hermMat 0 0 = (C.curvature : ℂ) := by rfl
+
 @[simp] theorem hermMat_zero_one (C : OrientedGeneralizedCircle) :
     C.hermMat 0 1 = -C.curvCenter := by rfl
+
 @[simp] theorem hermMat_one_zero (C : OrientedGeneralizedCircle) :
     C.hermMat 1 0 = -starRingEnd ℂ C.curvCenter := by rfl
+
 @[simp] theorem hermMat_one_one (C : OrientedGeneralizedCircle) :
     C.hermMat 1 1 = (C.cocurvature : ℂ) := by rfl
 

@@ -439,8 +439,11 @@ def finFourHeegaardEquiv : (Fin 4 → ℤ) ≃ₗ[ℤ] (Fin 4 → ℤ) where
   finFourHeegaardEquiv.left_inv v
 
 private lemma vec4_zero (a b c d : ℤ) : (![a, b, c, d] : Fin 4 → ℤ) 0 = a := rfl
+
 private lemma vec4_one (a b c d : ℤ) : (![a, b, c, d] : Fin 4 → ℤ) 1 = b := rfl
+
 private lemma vec4_two (a b c d : ℤ) : (![a, b, c, d] : Fin 4 → ℤ) 2 = c := rfl
+
 private lemma vec4_three (a b c d : ℤ) : (![a, b, c, d] : Fin 4 → ℤ) 3 = d := rfl
 
 /-- In genus $2$, `heegaardSympForm 2` agrees with

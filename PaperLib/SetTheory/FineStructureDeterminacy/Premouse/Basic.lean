@@ -386,7 +386,9 @@ def passive (α : Ordinal.{u}) : Premouse.{u} where
   extenderAt := fun _ ↦ ∅
 
 @[simp] theorem passive_height (α : Ordinal.{u}) : (passive α).height = α := rfl
+
 @[simp] theorem passive_extenderAt (α β : Ordinal.{u}) : (passive α).extenderAt β = ∅ := rfl
+
 @[simp] theorem universeSet_passive_zero : (passive.{u} 0).universeSet = ∅ :=
   premouseStage_zero _
 
@@ -402,6 +404,7 @@ noncomputable def cutback (M : Premouse.{u}) (β : Ordinal.{u}) : Premouse.{u} w
 
 @[simp] theorem cutback_height (M : Premouse.{u}) (β : Ordinal.{u}) :
     (M.cutback β).height = β := rfl
+
 @[simp] theorem cutback_extenderAt (M : Premouse.{u}) (β γ : Ordinal.{u}) :
     (M.cutback β).extenderAt γ = by classical exact if γ < β then M.extenderAt γ else ∅ := rfl
 
@@ -420,6 +423,7 @@ noncomputable def initialSegment (M : Premouse.{u}) (β : Ordinal.{u}) : Premous
 
 @[simp] theorem initialSegment_height (M : Premouse.{u}) (β : Ordinal.{u}) :
     (M.initialSegment β).height = β := rfl
+
 @[simp] theorem initialSegment_extenderAt (M : Premouse.{u}) (β γ : Ordinal.{u}) :
     (M.initialSegment β).extenderAt γ =
       by classical exact if γ ≤ β then M.extenderAt γ else ∅ := rfl

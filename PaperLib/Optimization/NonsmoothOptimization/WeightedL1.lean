@@ -311,7 +311,9 @@ end Subdifferential
 section Witnesses
 
 private def subdiffW : Fin 2 → ℝ := ![2, 3]
+
 private noncomputable def subdiffX : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+
 private lemma subdiffW_pos (i : Fin 2) : 0 < subdiffW i := by fin_cases i <;> norm_num [subdiffW]
 
 /-- Positive `Fin 2` witness inhabiting `∂(diagWeightedL1 w)(x)` at a boundary-sparse point. -/

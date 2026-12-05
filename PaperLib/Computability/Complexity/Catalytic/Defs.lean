@@ -100,6 +100,7 @@ def flip : Sign → Sign
 lemma flip_def (s : Sign) : s.flip = match s with | .pos => .neg | .neg => .pos := by rfl
 
 @[simp, grind =] lemma flip_pos : Sign.pos.flip = .neg := by rfl
+
 @[simp, grind =] lemma flip_neg : Sign.neg.flip = .pos := by rfl
 
 @[simp, grind =]
@@ -116,6 +117,7 @@ lemma val_def {R : Type*} [Ring R] (s : Sign) :
     s.val (R := R) = match s with | .pos => 1 | .neg => -1 := by rfl
 
 @[simp, grind =] lemma val_pos {R : Type*} [Ring R] : (Sign.pos.val : R) = 1 := by rfl
+
 @[simp, grind =] lemma val_neg {R : Type*} [Ring R] : (Sign.neg.val : R) = -1 := by rfl
 
 @[simp, grind =]
@@ -488,14 +490,18 @@ lemma length_def (P : Program R ι ρ) : P.length = P.instrs.length := by rfl
 lemma append_def (P Q : Program R ι ρ) : P.append Q = ⟨P.instrs ++ Q.instrs⟩ := by rfl
 
 @[simp, grind =] lemma instrs_nil : (Program.nil : Program R ι ρ).instrs = [] := by rfl
+
 @[simp, grind =] lemma instrs_single (ins : Instr R ι ρ) :
     (Program.single ins).instrs = [ins] := by rfl
+
 @[simp, grind =] lemma instrs_append (P Q : Program R ι ρ) :
     (P.append Q).instrs = P.instrs ++ Q.instrs := by rfl
 
 @[simp, grind =] lemma length_nil : (Program.nil : Program R ι ρ).length = 0 := by rfl
+
 @[simp, grind =] lemma length_single (ins : Instr R ι ρ) :
     (Program.single ins).length = 1 := by rfl
+
 @[simp, grind =] lemma length_append (P Q : Program R ι ρ) :
     (P.append Q).length = P.length + Q.length := List.length_append
 

@@ -75,27 +75,33 @@ namespace Matrix
 private lemma zeroRpow_nonneg {x : ℝ} (hx : 0 ≤ x) (s : ℝ) :
     0 ≤ (if x = 0 then (0 : ℝ) else x ^ s) := by
   split_ifs <;> [exact le_rfl; exact Real.rpow_nonneg hx s]
+
 private lemma zeroRpow_pos {x : ℝ} (hx : 0 < x) (s : ℝ) :
     0 < (if x = 0 then (0 : ℝ) else x ^ s) := by simp [hx.ne', Real.rpow_pos_of_pos hx s]
+
 private lemma zeroRpow_eq_zero_iff {x : ℝ} (hx : 0 ≤ x) (s : ℝ) :
     (if x = 0 then (0 : ℝ) else x ^ s) = 0 ↔ x = 0 :=
   ⟨fun h ↦ by by_contra hne; exact (zeroRpow_pos (lt_of_le_of_ne hx (Ne.symm hne)) s).ne' h,
     fun h ↦ by simp [h]⟩
+
 private lemma zeroRpow_add {x : ℝ} (hx : 0 ≤ x) (s t : ℝ) :
     (if x = 0 then (0 : ℝ) else x ^ (s + t)) =
       (if x = 0 then (0 : ℝ) else x ^ s) * (if x = 0 then (0 : ℝ) else x ^ t) := by
   rcases eq_or_lt_of_le hx with rfl | hpos <;> [simp; simp [hpos.ne', Real.rpow_add hpos]]
+
 private lemma rpow_le_max_of_mem_Icc {a₃ a₄ x : ℝ} (ha₃ : 0 < a₃) (hx : x ∈ Set.Icc a₃ a₄)
     (p : ℝ) : x ^ p ≤ max (a₃ ^ p) (a₄ ^ p) := by
   rcases le_total 0 p with hp | hp
   · exact (Real.rpow_le_rpow (lt_of_lt_of_le ha₃ hx.1).le hx.2 hp).trans (le_max_right _ _)
   · exact (Real.rpow_le_rpow_of_nonpos ha₃ hx.1 hp).trans (le_max_left _ _)
+
 private lemma min_le_rpow_of_mem_Icc {a₃ a₄ x : ℝ} (ha₃ : 0 < a₃) (hx : x ∈ Set.Icc a₃ a₄)
     (p : ℝ) : min (a₃ ^ p) (a₄ ^ p) ≤ x ^ p := by
   rcases le_total 0 p with hp | hp
   · exact (min_le_left _ _).trans (Real.rpow_le_rpow ha₃.le hx.1 hp)
   · exact (min_le_right _ _).trans
       (Real.rpow_le_rpow_of_nonpos (lt_of_lt_of_le ha₃ hx.1) hx.2 hp)
+
 private lemma abs_rpow_sub_rpow_le {a₃ a₄ u v : ℝ} (ha₃ : 0 < a₃) (hu : u ∈ Set.Icc a₃ a₄)
     (hv : v ∈ Set.Icc a₃ a₄) (s : ℝ) :
     |u ^ s - v ^ s| ≤ |s| * max (a₃ ^ (s - 1)) (a₄ ^ (s - 1)) * |u - v| := by
@@ -108,6 +114,7 @@ private lemma abs_rpow_sub_rpow_le {a₃ a₄ u v : ℝ} (ha₃ : 0 < a₃) (hu 
     exact mul_le_mul_of_nonneg_left (rpow_le_max_of_mem_Icc ha₃ hx (s - 1)) (abs_nonneg s)
   simpa only [Real.norm_eq_abs] using
     (convex_Icc a₃ a₄).norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound hv hu
+
 private lemma sum_sq_mul_div_sq_sum_sub_one_eq {ι : Type*} [Fintype ι] {a w : ι → ℝ}
     (hw : ∑ j, w j = 1) (ha : ∑ j, a j * w j ≠ 0) :
     (∑ j, a j ^ 2 * w j) / (∑ j, a j * w j) ^ 2 - 1 =
@@ -119,6 +126,7 @@ private lemma sum_sq_mul_div_sq_sum_sub_one_eq {ι : Type*} [Fintype ι] {a w : 
         intro _ _; ring,
       Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]; ring
   rw [hw, mul_one] at hlag; rw [div_sub_one (pow_ne_zero 2 ha), ← hlag]; ring
+
 private lemma sum_sq_le_sq_sum_of_nonneg {ι : Type*} (S : Finset ι) {b : ι → ℝ}
     (hb : ∀ j ∈ S, 0 ≤ b j) : ∑ j ∈ S, b j ^ 2 ≤ (∑ j ∈ S, b j) ^ 2 := by
   classical
@@ -141,23 +149,29 @@ real continuous functional calculus with the zero convention $0^s := 0$ for ever
 $\mathrm{range}(A)$ for symmetric `A`). For non-symmetric `A`, it takes the value `0`. -/
 def posSemidefRpow (s : ℝ) (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   cfc (fun x : ℝ ↦ if x = 0 then 0 else x ^ s) A
+
 @[simp]
 theorem posSemidefRpow_def (s : ℝ) (A : Matrix ι ι ℝ) :
     posSemidefRpow s A = cfc (fun x : ℝ ↦ if x = 0 then 0 else x ^ s) A := rfl
+
 /-- For every real matrix `A` and exponent `s`, `posSemidefRpow s A` is Hermitian. -/
 theorem isHermitian_posSemidefRpow (s : ℝ) (A : Matrix ι ι ℝ) :
     (posSemidefRpow s A).IsHermitian :=
   isHermitian_iff_isSelfAdjoint.mpr (cfc_predicate _ A)
+
 /-- For every real matrix `A` and exponent `s`, `posSemidefRpow s A` is symmetric. -/
 theorem isSymm_posSemidefRpow (s : ℝ) (A : Matrix ι ι ℝ) :
     (posSemidefRpow s A).IsSymm :=
   (isHermitian_posSemidefRpow s A).isSymm
+
 /-- For every exponent `s : ℝ` (including `s = 0`), `posSemidefRpow s 0 = 0`. -/
 theorem posSemidefRpow_zero_matrix (s : ℝ) :
     posSemidefRpow s (0 : Matrix ι ι ℝ) = 0 := by simp [posSemidefRpow_def]
+
 /-- For every exponent `s : ℝ`, `posSemidefRpow s 1 = 1`. -/
 theorem posSemidefRpow_one_matrix (s : ℝ) :
     posSemidefRpow s (1 : Matrix ι ι ℝ) = 1 := by simp [posSemidefRpow_def]
+
 /-- Spectral decomposition of `posSemidefRpow s A` for a Hermitian (symmetric) real matrix `A`. -/
 theorem IsHermitian.posSemidefRpow_eq {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (s : ℝ) :
     posSemidefRpow s A =
@@ -165,6 +179,7 @@ theorem IsHermitian.posSemidefRpow_eq {A : Matrix ι ι ℝ} (hA : A.IsHermitian
         diagonal (fun i ↦ if hA.eigenvalues i = 0 then 0 else hA.eigenvalues i ^ s) *
         star (hA.eigenvectorUnitary : Matrix ι ι ℝ) := by
   rw [posSemidefRpow_def, hA.cfc_eq, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]; rfl
+
 /-- Action of `posSemidefRpow s A` on the orthonormal eigenvector basis of a symmetric real
 matrix `A`. -/
 theorem posSemidefRpow_mulVec_eigenvectorBasis {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
@@ -176,6 +191,7 @@ theorem posSemidefRpow_mulVec_eigenvectorBasis {A : Matrix ι ι ℝ} (hA : A.Is
     hA.star_eigenvectorUnitary_mulVec i, diagonal_mulVec_single, mul_one, mulVec_single,
     hA.eigenvectorUnitary_col_eq i]
   ext j; simp [mul_comm]
+
 /-- Entrywise spectral expansion of `posSemidefRpow s A` for a symmetric real matrix `A`. -/
 theorem posSemidefRpow_apply {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (s : ℝ) (i j : ι) :
     posSemidefRpow s A i j =
@@ -185,6 +201,7 @@ theorem posSemidefRpow_apply {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (s : �
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [mul_diagonal, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, transpose_apply]
   ring
+
 /-- Spectral quadratic form expansion of `posSemidefRpow s A` for a symmetric real matrix `A`:
 $x^T A^s x = \sum_i \lambda_i^s ((U^* x)_i)^2$. -/
 theorem dotProduct_posSemidefRpow_mulVec {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (s : ℝ)
@@ -204,6 +221,7 @@ theorem dotProduct_posSemidefRpow_mulVec {A : Matrix ι ι ℝ} (hA : A.IsHermit
     _ = ∑ i, d i * ((star U *ᵥ x) i) ^ 2 := by
         simp only [dotProduct, mulVec_diagonal, sq]
         exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- On positive definite real matrices, `posSemidefRpow s A` agrees with the Mathlib/TauCeti
 continuous-functional-calculus power `A ^ s`. -/
 theorem posSemidefRpow_eq_rpow_of_posDef {A : Matrix ι ι ℝ} (hA : A.PosDef) (s : ℝ) :
@@ -212,6 +230,7 @@ theorem posSemidefRpow_eq_rpow_of_posDef {A : Matrix ι ι ℝ} (hA : A.PosDef) 
   refine cfc_congr fun x hx ↦ ?_
   have hx_pos : 0 < x := (isStrictlyPositive_iff_posDef.mpr hA).spectrum_pos hx
   simp [hx_pos.ne']
+
 /-- If `A` is positive semidefinite, then `posSemidefRpow s A` is positive semidefinite for every
 `s : ℝ`. -/
 theorem posSemidefRpow_posSemidef {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s : ℝ) :
@@ -219,6 +238,7 @@ theorem posSemidefRpow_posSemidef {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s 
   rw [hA.isHermitian.posSemidefRpow_eq s,
     Matrix.IsUnit.posSemidef_star_right_conjugate_iff Unitary.isUnit_coe]
   exact PosSemidef.diagonal fun i ↦ zeroRpow_nonneg (hA.eigenvalues_nonneg i) s
+
 /-- If `A` is positive definite, then `posSemidefRpow s A` is positive definite for every
 `s : ℝ`. -/
 theorem posSemidefRpow_posDef {A : Matrix ι ι ℝ} (hA : A.PosDef) (s : ℝ) :
@@ -226,6 +246,7 @@ theorem posSemidefRpow_posDef {A : Matrix ι ι ℝ} (hA : A.PosDef) (s : ℝ) :
   rw [hA.isHermitian.posSemidefRpow_eq s,
     Matrix.IsUnit.posDef_star_right_conjugate_iff Unitary.isUnit_coe]
   exact PosDef.diagonal fun i ↦ zeroRpow_pos (hA.eigenvalues_pos i) s
+
 /-- Semigroup law for fractional powers of positive semidefinite real matrices:
 `posSemidefRpow s A * posSemidefRpow t A = posSemidefRpow (s + t) A` for all `s, t : ℝ`. -/
 theorem posSemidefRpow_mul_posSemidefRpow {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s t : ℝ) :
@@ -234,6 +255,7 @@ theorem posSemidefRpow_mul_posSemidefRpow {A : Matrix ι ι ℝ} (hA : A.PosSemi
     ← cfc_mul _ _ A (A.finite_real_spectrum.continuousOn _)
       (A.finite_real_spectrum.continuousOn _)]
   exact cfc_congr fun _ hx ↦ (zeroRpow_add (spectrum_nonneg_of_nonneg hA.nonneg hx) s t).symm
+
 /-- For any symmetric (Hermitian) real matrix `A`, `posSemidefRpow 1 A = A`. -/
 theorem posSemidefRpow_one {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
     posSemidefRpow 1 A = A := by
@@ -241,12 +263,14 @@ theorem posSemidefRpow_one {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
   have hcongr : cfc (fun x : ℝ ↦ if x = 0 then 0 else x ^ (1 : ℝ)) A = cfc (fun x : ℝ ↦ x) A :=
     cfc_congr fun x _ ↦ by by_cases hx : x = 0 <;> simp [hx]
   rw [hcongr, cfc_id' ℝ A hA.isSelfAdjoint]
+
 /-- For any real matrix `A`, `posSemidefRpow 0 A` is the spectral indicator of `{0}ᶜ` (the
 orthogonal projection onto $\mathrm{range}(A)$ when `A` is symmetric). -/
 theorem posSemidefRpow_zero (A : Matrix ι ι ℝ) :
     posSemidefRpow 0 A = cfc (({(0 : ℝ)}ᶜ : Set ℝ).indicator 1) A := by
   rw [posSemidefRpow_def]
   exact cfc_congr fun x _ ↦ by by_cases hx : x = 0 <;> simp [hx]
+
 /-- For a symmetric real matrix `A`, `posSemidefRpow 0 A` represents the orthogonal projection onto
 `LinearMap.range A.toEuclideanLin`. -/
 theorem toEuclideanLin_posSemidefRpow_zero {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
@@ -276,15 +300,18 @@ theorem toEuclideanLin_posSemidefRpow_zero {A : Matrix ι ι ℝ} (hA : A.IsHerm
     change ((posSemidefRpow 0 A).toEuclideanLin ∘ₗ A.toEuclideanLin) x = _
     rw [← toLpLin_mul_same, hP_mul_A]
   exact hproj.ext (Submodule.isSymmetricProjection_starProjection _) (by simpa using hrange)
+
 /-- For a positive definite real matrix `A`, `posSemidefRpow 0 A = 1`. -/
 theorem posSemidefRpow_zero_of_posDef {A : Matrix ι ι ℝ} (hA : A.PosDef) :
     posSemidefRpow 0 A = 1 := by
   rw [posSemidefRpow_eq_rpow_of_posDef hA 0, CFC.rpow_zero (ha := hA.posSemidef.nonneg)]
+
 private lemma star_eigenvectorUnitary_mulVec_apply {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (x : ι → ℝ) (i : ι) :
     (star (hA.eigenvectorUnitary : Matrix ι ι ℝ) *ᵥ x) i = ⇑(hA.eigenvectorBasis i) ⬝ᵥ x := by
   rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, mulVec,
     hA.eigenvectorUnitary_transpose_apply i]
+
 private lemma eig_diag_mulVec_eq_zero_iff {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
     (d x : ι → ℝ) :
     ((hA.eigenvectorUnitary : Matrix ι ι ℝ) * diagonal d *
@@ -303,6 +330,7 @@ private lemma eig_diag_mulVec_eq_zero_iff {A : Matrix ι ι ℝ} (hA : A.IsHermi
   · intro h
     have hx' : diagonal d *ᵥ (star U *ᵥ x) = 0 := by ext i; simpa [mulVec_diagonal] using h i
     rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, hx', mulVec_zero]
+
 /-- For a symmetric real matrix `A` and any vector `x` orthogonal to $\ker(A)$,
 `posSemidefRpow 0 A *ᵥ x = x`. -/
 theorem posSemidefRpow_zero_mulVec_of_ortho_ker {A : Matrix ι ι ℝ} (hA : A.IsHermitian)
@@ -322,6 +350,7 @@ theorem posSemidefRpow_zero_mulVec_of_ortho_ker {A : Matrix ι ι ℝ} (hA : A.I
     · simp [hi]
   rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec, hdiag, mulVec_mulVec,
     Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.prop, one_mulVec]
+
 /-- Kernel preservation: for a positive semidefinite real matrix `A` and any `s : ℝ`,
 `posSemidefRpow s A *ᵥ x = 0 ↔ A *ᵥ x = 0`. -/
 theorem posSemidefRpow_mulVec_eq_zero_iff {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s : ℝ)
@@ -333,6 +362,7 @@ theorem posSemidefRpow_mulVec_eq_zero_iff {A : Matrix ι ι ℝ} (hA : A.PosSemi
   refine forall_congr' fun i ↦ ?_
   rw [mul_eq_zero, mul_eq_zero, zeroRpow_eq_zero_iff (hA.eigenvalues_nonneg i) s,
     zeroRpow_eq_zero_iff (hA.eigenvalues_nonneg i) 1]
+
 /-- Rank preservation: for a positive semidefinite real matrix `A` and any `s : ℝ`,
 `(posSemidefRpow s A).rank = A.rank`. -/
 theorem rank_posSemidefRpow {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s : ℝ) :
@@ -345,6 +375,7 @@ theorem rank_posSemidefRpow {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s : ℝ)
   rw [hdiag, hA.isHermitian.rank_eq_rank_diagonal, rank_diagonal, rank_diagonal]
   exact Fintype.card_congr (Equiv.subtypeEquivRight fun i ↦
     (zeroRpow_eq_zero_iff (hA.eigenvalues_nonneg i) s).not)
+
 /-- Rayleigh lower bound on $(\ker A)^\perp$: for any positive semidefinite real matrix `A` and
 exponent `s : ℝ`, there exists `μ > 0` such that `μ * (x ⬝ᵥ x) ≤ x ⬝ᵥ (posSemidefRpow s A *ᵥ x)`
 for all `x` orthogonal to $\ker(A)$. -/
@@ -462,21 +493,27 @@ theorem posDef_add_proj {A P : Matrix ι ι ℝ} (hA : A.PosSemidef) (hP_symm : 
     exact Finset.sum_pos' (fun j _ ↦ mul_self_nonneg (c j))
       ⟨i, Finset.mem_univ i, mul_self_pos.mpr hi⟩
   · exact add_pos_of_pos_of_nonneg (hpos v hPv hv0) hc_nonneg
+
 variable (ι) in
 /-- The orthogonal projection matrix $P_{\mathbf{1}} = \frac{1}{|\iota|} \mathbf{1}\mathbf{1}^T$
 onto the subspace of constant vectors in $\mathbb{R}^\iota$. -/
 def constProj : Matrix ι ι ℝ :=
   (1 / (Fintype.card ι : ℝ)) • Matrix.of fun _ _ ↦ (1 : ℝ)
+
 theorem constProj_def :
     constProj ι = (1 / (Fintype.card ι : ℝ)) • Matrix.of fun _ _ ↦ (1 : ℝ) := rfl
+
 @[simp, grind =]
 theorem constProj_apply (i j : ι) :
     constProj ι i j = 1 / (Fintype.card ι : ℝ) := by simp [constProj]
+
 /-- `constProj ι` is symmetric. -/
 theorem isSymm_constProj : (constProj ι).IsSymm := by ext i j; simp
+
 /-- `constProj ι` is Hermitian. -/
 theorem isHermitian_constProj : (constProj ι).IsHermitian :=
   isHermitian_iff_isSymm.mpr isSymm_constProj
+
 /-- `constProj ι` is idempotent whenever `ι` is nonempty. -/
 theorem constProj_mul_constProj [Nonempty ι] :
     constProj ι * constProj ι = constProj ι := by
@@ -484,17 +521,20 @@ theorem constProj_mul_constProj [Nonempty ι] :
   ext i j
   simp only [Matrix.mul_apply, constProj_apply, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   field_simp [hcard]
+
 /-- Action of `constProj ι` on a vector `v : ι → ℝ`: every coordinate becomes the arithmetic mean
 `(∑ j, v j) / (Fintype.card ι : ℝ)`. -/
 theorem constProj_mulVec (v : ι → ℝ) (i : ι) :
     (constProj ι *ᵥ v) i = (∑ j, v j) / (Fintype.card ι : ℝ) := by
   simp [mulVec, dotProduct, constProj_apply, ← Finset.mul_sum, div_eq_inv_mul]
+
 /-- If `A` annihilates the all-ones vector, then `A * constProj ι = 0`. -/
 theorem mul_constProj_eq_zero_of_mulVec_one {A : Matrix ι ι ℝ}
     (h1 : A *ᵥ (fun _ ↦ 1) = 0) : A * constProj ι = 0 := by
   ext i j
   have hi : ∑ k, A i k = 0 := by simpa [mulVec, dotProduct] using congrFun h1 i
   simp [Matrix.mul_apply, ← Finset.sum_mul, hi]
+
 /-- If `ι` is nonempty, `A` is positive semidefinite with `A *ᵥ 1 = 0`, and `A` is strictly
 positive definite on the zero-sum hyperplane $\mathbf{1}^\perp$, then `A + constProj ι` is
 positive definite. -/
@@ -509,6 +549,7 @@ theorem posDef_add_constProj [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.PosSem
   have hmean := congrFun hv i₀
   rw [constProj_mulVec, Pi.zero_apply, div_eq_zero_iff] at hmean
   exact hmean.resolve_right hcard
+
 /-- Constant-vector specialization of `Matrix.posSemidefRpow_add_proj_eq`: if `ι` is nonempty and
 `A` is symmetric with `A *ᵥ 1 = 0`, then for every `s : ℝ`,
 `posSemidefRpow s A = posSemidefRpow s (A + constProj ι) - constProj ι`. -/
@@ -533,12 +574,14 @@ theorem contDiffOn_posSemidefRpow_posDef (s : ℝ) {k : ℕ∞ω} :
   open scoped Matrix.Norms.L2Operator in
   exact (Matrix.contDiffOn_rpow (n := ι) (𝕜 := ℝ) (k := k) s).congr fun A hA ↦
     posSemidefRpow_eq_rpow_of_posDef hA s
+
 /-- **Continuity of `posSemidefRpow s` on positive definite matrices** in the native entrywise
 topology on `Matrix ι ι ℝ`. -/
 theorem continuousOn_posSemidefRpow_posDef (s : ℝ) :
     ContinuousOn (posSemidefRpow s : Matrix ι ι ℝ → Matrix ι ι ℝ) {A | A.PosDef} := by
   open scoped Matrix.Norms.L2Operator in
   exact (contDiffOn_posSemidefRpow_posDef (ι := ι) s (k := 1)).continuousOn
+
 /-- **Smoothness of `posSemidefRpow s` on positive definite self-adjoint matrices.** For every
 `s : ℝ` and `k : ℕ∞ω`, the restriction `A ↦ posSemidefRpow s (A : Matrix ι ι ℝ)` is `C^k` on
 `{A : selfAdjoint (Matrix ι ι ℝ) | (A : Matrix ι ι ℝ).PosDef}`. -/
@@ -550,6 +593,7 @@ theorem contDiffOn_posSemidefRpow_selfAdjoint_posDef (s : ℝ) {k : ℕ∞ω} :
   open scoped Matrix.Norms.L2Operator in
   exact (contDiffOn_posSemidefRpow_posDef s (k := k)).comp
     (selfAdjoint.contDiff_subtype_val ℝ).contDiffOn fun _ hA ↦ hA
+
 /-- **Daleckii–Krein Fréchet derivative of `posSemidefRpow s` at a positive definite matrix.**
 For any `A : selfAdjoint (Matrix ι ι ℝ)` with `(A : Matrix ι ι ℝ).PosDef` and any `s : ℝ`,
 `X ↦ posSemidefRpow s (X : Matrix ι ι ℝ)` has Fréchet derivative
@@ -567,6 +611,7 @@ theorem hasFDerivAt_posSemidefRpow_of_posDef (s : ℝ) {A : selfAdjoint (Matrix 
   filter_upwards [isOpen_setOfPred_posDef_selfAdjoint.mem_nhds hA] with X hX
   rw [posSemidefRpow_eq_rpow_of_posDef hX s, CFC.rpow_eq_cfc_real hX.posSemidef.nonneg,
     spectralFun_def]
+
 /-- Composition regularity on positive definite matrix families: if `L : E → Matrix ι ι ℝ` is `C^k`
 on `U` and `L u` is positive definite for all `u ∈ U`, then `u ↦ posSemidefRpow s (L u)` is `C^k`
 on `U`. -/
@@ -578,6 +623,7 @@ theorem contDiffOn_posSemidefRpow_comp_posDef {E : Type*} [NormedAddCommGroup E]
     ContDiffOn ℝ k (fun u ↦ posSemidefRpow s (L u)) U := by
   open scoped Matrix.Norms.L2Operator in
   exact (contDiffOn_posSemidefRpow_posDef s (k := k)).comp hL hpd
+
 /-- Continuity of `u ↦ posSemidefRpow s (L u)` for a continuous family of symmetric matrices with
 a fixed symmetric kernel projection `P` such that `L u + P` is positive definite on `U`. -/
 theorem continuousOn_posSemidefRpow_of_fixedKernelProj {E : Type*} [TopologicalSpace E]
@@ -589,6 +635,7 @@ theorem continuousOn_posSemidefRpow_of_fixedKernelProj {E : Type*} [TopologicalS
   (((continuousOn_posSemidefRpow_posDef s).comp (hL.add continuousOn_const) hpd).sub
     continuousOn_const).congr fun u hu ↦
       posSemidefRpow_add_proj_eq (hLs u hu) hP_symm hP_idem (hLP u hu) s
+
 /-- $C^k$ regularity of `u ↦ posSemidefRpow s (L u)` for a $C^k$ family of symmetric matrices with
 a fixed symmetric kernel projection `P` such that `L u + P` is positive definite on `U`. -/
 theorem contDiffOn_posSemidefRpow_of_fixedKernelProj {E : Type*} [NormedAddCommGroup E]
@@ -603,6 +650,7 @@ theorem contDiffOn_posSemidefRpow_of_fixedKernelProj {E : Type*} [NormedAddCommG
   exact ((contDiffOn_posSemidefRpow_comp_posDef s (hL.add contDiffOn_const) hpd).sub
     contDiffOn_const).congr fun u hu ↦
       posSemidefRpow_add_proj_eq (hLs u hu) hP_symm hP_idem (hLP u hu) s
+
 /-- Continuity of `u ↦ posSemidefRpow s (L u)` for a continuous family of positive semidefinite
 Laplacian-type matrices with `L u *ᵥ 1 = 0` that are strictly positive definite on
 $\mathbf{1}^\perp$. -/
@@ -615,6 +663,7 @@ theorem continuousOn_posSemidefRpow_of_ker_const [Nonempty ι] {E : Type*} [Topo
     (fun u hu ↦ (hpsd u hu).isHermitian.isSymm)
     (fun u hu ↦ mul_constProj_eq_zero_of_mulVec_one (h1 u hu))
     (fun u hu ↦ posDef_add_constProj (hpsd u hu) (h1 u hu) (hpos u hu))
+
 /-- $C^k$ regularity of `u ↦ posSemidefRpow s (L u)` for a $C^k$ family of positive semidefinite
 Laplacian-type matrices with `L u *ᵥ 1 = 0` that are strictly positive definite on
 $\mathbf{1}^\perp$. -/
@@ -629,6 +678,7 @@ theorem contDiffOn_posSemidefRpow_of_ker_const [Nonempty ι] {E : Type*} [Normed
     (fun u hu ↦ (hpsd u hu).isHermitian.isSymm)
     (fun u hu ↦ mul_constProj_eq_zero_of_mulVec_one (h1 u hu))
     (fun u hu ↦ posDef_add_constProj (hpsd u hu) (h1 u hu) (hpos u hu))
+
 private lemma contDiffOn_matrix_iff_entries {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {L : E → Matrix ι ι ℝ} {U : Set E} {k : ℕ∞ω} :
     (open scoped Matrix.Norms.L2Operator in ContDiffOn ℝ k L U) ↔
@@ -642,6 +692,7 @@ private lemma contDiffOn_matrix_iff_entries {E : Type*} [NormedAddCommGroup E] [
   refine ⟨fun hL i j ↦ (contDiffOn_pi.mp ((contDiffOn_pi.mp (e.contDiff.comp_contDiffOn hL)) i)) j,
     fun hent ↦ (e.symm.contDiff.comp_contDiffOn
       (contDiffOn_pi.mpr fun i ↦ contDiffOn_pi.mpr fun j ↦ hent i j)).congr fun _ _ ↦ rfl⟩
+
 /-- Norm-free entrywise $C^k$ regularity of `posSemidefRpow s (L u)` on positive definite matrix
 families. -/
 theorem contDiffOn_posSemidefRpow_apply_of_posDef {E : Type*} [NormedAddCommGroup E]
@@ -651,6 +702,7 @@ theorem contDiffOn_posSemidefRpow_apply_of_posDef {E : Type*} [NormedAddCommGrou
     ContDiffOn ℝ k (fun u ↦ posSemidefRpow s (L u) i j) U :=
   contDiffOn_matrix_iff_entries.mp
     (contDiffOn_posSemidefRpow_comp_posDef s (contDiffOn_matrix_iff_entries.mpr hL) hpd) i j
+
 /-- Norm-free entrywise $C^k$ regularity of `posSemidefRpow s (L u)` for symmetric matrix families
 with a fixed symmetric kernel projection `P` such that `L u + P` is positive definite. -/
 theorem contDiffOn_posSemidefRpow_apply_of_fixedKernelProj {E : Type*} [NormedAddCommGroup E]
@@ -663,6 +715,7 @@ theorem contDiffOn_posSemidefRpow_apply_of_fixedKernelProj {E : Type*} [NormedAd
   contDiffOn_matrix_iff_entries.mp
     (contDiffOn_posSemidefRpow_of_fixedKernelProj s (contDiffOn_matrix_iff_entries.mpr hL)
       hP_symm hP_idem hLs hLP hpd) i j
+
 /-- Norm-free $C^k$ regularity of the vector field `u ↦ posSemidefRpow s (L u) *ᵥ v u` for a
 positive definite matrix family `L` and vector-valued map `v`. -/
 theorem contDiffOn_posSemidefRpow_mulVec_of_posDef {E : Type*} [NormedAddCommGroup E]
@@ -674,6 +727,7 @@ theorem contDiffOn_posSemidefRpow_mulVec_of_posDef {E : Type*} [NormedAddCommGro
     simp only [mulVec, dotProduct]
     exact ContDiffOn.sum fun j _ ↦
       (contDiffOn_posSemidefRpow_apply_of_posDef s hL hpd i j).mul ((contDiffOn_pi.mp hv) j)
+
 /-- Norm-free $C^k$ regularity of the vector field `u ↦ posSemidefRpow s (L u) *ᵥ v u` for a
 symmetric matrix family `L` with fixed kernel projection `P` such that `L u + P` is positive
 definite. -/
@@ -689,6 +743,7 @@ theorem contDiffOn_posSemidefRpow_mulVec_of_fixedKernelProj {E : Type*} [NormedA
     exact ContDiffOn.sum fun j _ ↦
       (contDiffOn_posSemidefRpow_apply_of_fixedKernelProj s hL hP_symm hP_idem hLs hLP hpd i j).mul
         ((contDiffOn_pi.mp hv) j)
+
 /-- Norm-free entrywise $C^k$ regularity of `posSemidefRpow s (L u)` for positive semidefinite
 Laplacian-type matrix families with `L u *ᵥ 1 = 0` that are strictly positive definite on
 $\mathbf{1}^\perp$. -/
@@ -701,6 +756,7 @@ theorem contDiffOn_posSemidefRpow_apply_of_ker_const [Nonempty ι] {E : Type*} [
   contDiffOn_matrix_iff_entries.mp
     (contDiffOn_posSemidefRpow_of_ker_const s (contDiffOn_matrix_iff_entries.mpr hL) hpsd h1 hpos)
     i j
+
 /-- Norm-free $C^k$ regularity of `u ↦ posSemidefRpow s (L u) *ᵥ v u` for positive semidefinite
 Laplacian-type matrix families with `L u *ᵥ 1 = 0` that are strictly positive definite on
 $\mathbf{1}^\perp$. -/
@@ -727,9 +783,11 @@ section SpectralInequalities
 (including `s ≤ 0`). -/
 def spectralVarianceConst (s a₃ a₄ : ℝ) : ℝ :=
   ((|s| + 1) * max (a₃ ^ (s - 1)) (a₄ ^ (s - 1)) * a₄ / min (a₃ ^ s) (a₄ ^ s)) ^ 2
+
 theorem spectralVarianceConst_def (s a₃ a₄ : ℝ) :
     spectralVarianceConst s a₃ a₄ =
       ((|s| + 1) * max (a₃ ^ (s - 1)) (a₄ ^ (s - 1)) * a₄ / min (a₃ ^ s) (a₄ ^ s)) ^ 2 := rfl
+
 /-- For `0 < a₃ ≤ a₄` and any `s : ℝ`, `spectralVarianceConst s a₃ a₄ > 0`. -/
 theorem spectralVarianceConst_pos {a₃ a₄ : ℝ} (ha₃ : 0 < a₃) (ha₄ : a₃ ≤ a₄) (s : ℝ) :
     0 < spectralVarianceConst s a₃ a₄ := by
@@ -739,6 +797,7 @@ theorem spectralVarianceConst_pos {a₃ a₄ : ℝ} (ha₃ : 0 < a₃) (ha₄ : 
   have hmin : 0 < min (a₃ ^ s) (a₄ ^ s) :=
     lt_min (Real.rpow_pos_of_pos ha₃ s) (Real.rpow_pos_of_pos ha₄_pos s)
   exact sq_pos_of_pos (div_pos (mul_pos (mul_pos (by positivity) hmax) ha₄_pos) hmin)
+
 private lemma sum_rpow_two_mul_div_sq_sum_rpow_sub_one_le {ι : Type*} [Fintype ι]
     {a₃ a₄ : ℝ} (ha₃ : 0 < a₃) {lam w : ι → ℝ} (hlam : ∀ j, lam j ∈ Set.Icc a₃ a₄)
     (hw_nonneg : ∀ j, 0 ≤ w j) (hw_sum : ∑ j, w j = 1) (s : ℝ) :
@@ -797,6 +856,7 @@ private lemma sum_sq_eigenvectorUnitary_row {A : Matrix ι ι ℝ} (hA : A.IsHer
     (Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.prop)
   simpa [Matrix.mul_apply, star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, sq]
     using hi
+
 private lemma sum_sq_posSemidefRpow_row {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (s : ℝ) (i : ι) :
     ∑ j, (posSemidefRpow s A i j) ^ 2 =
       ∑ k, (if hA.isHermitian.eigenvalues k = 0 then (0 : ℝ) else
@@ -807,12 +867,14 @@ private lemma sum_sq_posSemidefRpow_row {A : Matrix ι ι ℝ} (hA : A.PosSemide
   rw [hsq, posSemidefRpow_mul_posSemidefRpow hA s s,
     posSemidefRpow_apply hA.isHermitian (s + s) i i]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [zeroRpow_add (hA.eigenvalues_nonneg k) s s]; ring
+
 private lemma sum_erase_sq_div_sq_diag_eq {A : Matrix ι ι ℝ} {i : ι} (hA : A i i ≠ 0) :
     (∑ j ∈ Finset.univ.erase i, (A i j) ^ 2) / (A i i) ^ 2 =
       (∑ j, (A i j) ^ 2) / (A i i) ^ 2 - 1 := by
   rw [div_sub_one (pow_ne_zero 2 hA),
     ← Finset.sum_erase_add Finset.univ (fun j ↦ (A i j) ^ 2) (Finset.mem_univ i),
     add_sub_cancel_right]
+
 /-- **Spectral variance / off-diagonal $L^2$-to-diagonal ratio inequality.** If `A` is positive
 definite with all eigenvalues in `[a₃, a₄] ⊂ (0, ∞)`, then for every `s : ℝ` and `i : ι`,
 $$\frac{\sum_{j \ne i} ((A^s)_{ij})^2}{((A^s)_{ii})^2} \le
@@ -841,6 +903,7 @@ theorem sum_offDiag_sq_posSemidefRpow_div_sq_diag_le {A : Matrix ι ι ℝ} (hA 
   simp only [Real.rpow_one]
   exact sum_rpow_two_mul_div_sq_sum_rpow_sub_one_le ha₃ heig (fun _ ↦ sq_nonneg _)
     (sum_sq_eigenvectorUnitary_row hA.isHermitian i) s
+
 private lemma offDiag_sq_posSemidefRpow_le_of_diag_dominance {A : Matrix ι ι ℝ} (hA : A.PosDef)
     {a₃ a₄ M : ℝ} (ha₃ : 0 < a₃)
     (heig : ∀ k, hA.isHermitian.eigenvalues k ∈ Set.Icc a₃ a₄) (hM : 0 < M) {i : ι}
@@ -866,6 +929,7 @@ private lemma offDiag_sq_posSemidefRpow_le_of_diag_dominance {A : Matrix ι ι �
     (mul_le_mul_of_nonneg_left hratio_A hC_pos.le)
   rw [div_le_iff₀ (sq_pos_of_pos hAs_pos)] at hratio_As
   exact hratio_As.trans_eq (by ring)
+
 /-- Entrywise off-diagonal bound for `posSemidefRpow s A` under $L^1$ diagonal dominance of `A`:
 if $M \sum_{j \ne i} |A_{ij}| \le A_{ii}$ with $M > 0$, then for every $j \ne i$,
 $|(A^s)_{ij}| \le \frac{\sqrt{C(s, a_3, a_4)}}{M} (A^s)_{ii}$. -/
@@ -885,6 +949,7 @@ theorem abs_posSemidefRpow_apply_le_of_diag_dominance {A : Matrix ι ι ℝ} (hA
       (offDiag_sq_posSemidefRpow_le_of_diag_dominance hA ha₃ heig hM hdom s)).trans_eq ?_
     rw [mul_pow, div_pow, Real.sq_sqrt hC_pos.le]
   exact abs_le.mpr (abs_le_of_sq_le_sq' hsq_bound (by positivity))
+
 /-- $L^2$-to-$L^1$ off-diagonal sum bound for `posSemidefRpow s A` via Cauchy–Schwarz: if
 $M \sum_{j \ne i} |A_{ij}| \le A_{ii}$ with $M > 0$, then
 $$\sum_{j \ne i} |(A^s)_{ij}| \le
@@ -919,6 +984,7 @@ theorem sum_offDiag_abs_posSemidefRpow_le_of_diag_dominance {A : Matrix ι ι �
             posSemidefRpow s A i i) ^ 2 := by
           rw [mul_pow, div_pow, Real.sq_sqrt (by positivity)]; ring
   exact le_of_sq_le_sq hsq (by positivity)
+
 /-- **Unconditional $L^1$ diagonal dominance transfer from `A` to `posSemidefRpow s A`.** For any
 target factor `C_tilde > 0`, taking any dominance threshold
 `M ≥ max 1 (√(|ι| * spectralVarianceConst s a₃ a₄) * C_tilde)` ensures that
@@ -944,6 +1010,7 @@ theorem mul_sum_offDiag_abs_le_diag_posSemidefRpow {A : Matrix ι ι ℝ} (hA : 
     _ ≤ 1 * posSemidefRpow s A i i :=
         mul_le_mul_of_nonneg_right ((div_le_one hM_pos).mpr hM_bound) hAs_pos.le
     _ = posSemidefRpow s A i i := one_mul _
+
 /-- Diagonal dominance coordinate sign lemma: if `A i i > 0`, `v i > δ`, `|v j| ≤ M` for all
 `j ≠ i`, and `M * ∑_{j ≠ i} |A i j| ≤ δ * A i i`, then `(A *ᵥ v) i > 0`. -/
 theorem mulVec_apply_pos_of_diag_dominance {A : Matrix ι ι ℝ} {v : ι → ℝ} {i : ι} {δ M : ℝ}
@@ -997,6 +1064,7 @@ theorem exists_singular_posSemidefRpow_witness :
     ext i j; fin_cases i <;> fin_cases j <;> simp [Q, constProj_apply] <;> norm_num
   exact ⟨Q, hQ_psd, hQ_not_pd, hQ_add ▸ PosDef.one, hQ_rpow, fun h ↦ by
     have h00 := congrFun (congrFun (hQ_rpow 0 ▸ h) 0) 0; norm_num [Q] at h00⟩
+
 /-- Concrete nontrivial positive definite witness on `Fin 2`: the identity matrix is positive
 definite with `posSemidefRpow s 1 = 1` for every `s : ℝ`, and `spectralVarianceConst s 1 2 > 0`
 for every `s : ℝ`. -/

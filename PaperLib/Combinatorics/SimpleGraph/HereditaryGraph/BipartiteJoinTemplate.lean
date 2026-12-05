@@ -171,16 +171,21 @@ def IsDCoJoin (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) (B' : Set B) : Pro
 
 lemma isTopDJoined_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) (B' : Set B) :
     IsTopDJoined G d A' B' ↔ ∀ a ∈ A', (B' \ G.topNeighborSet a).ncard ≤ d := Iff.rfl
+
 lemma isTopDCoJoined_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) (B' : Set B) :
     IsTopDCoJoined G d A' B' ↔ ∀ a ∈ A', (G.topNeighborSet a ∩ B').ncard ≤ d := Iff.rfl
+
 lemma isBotDJoined_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) (A' : Set A) :
     IsBotDJoined G d B' A' ↔ ∀ b ∈ B', (A' \ G.botNeighborSet b).ncard ≤ d := Iff.rfl
+
 lemma isBotDCoJoined_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) (A' : Set A) :
     IsBotDCoJoined G d B' A' ↔ ∀ b ∈ B', (G.botNeighborSet b ∩ A').ncard ≤ d := Iff.rfl
+
 lemma isDJoin_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) (B' : Set B) :
     IsDJoin G d A' B' ↔
       (∀ a ∈ A', (B' \ G.topNeighborSet a).ncard ≤ d) ∧
         (∀ b ∈ B', (A' \ G.botNeighborSet b).ncard ≤ d) := Iff.rfl
+
 lemma isDCoJoin_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) (B' : Set B) :
     IsDCoJoin G d A' B' ↔
       (∀ a ∈ A', (G.topNeighborSet a ∩ B').ncard ≤ d) ∧
@@ -190,71 +195,96 @@ lemma isDCoJoin_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) (B' : Set B)
     (B' : Set B) : IsTopDJoined G.compl d A' B' ↔ IsTopDCoJoined G d A' B' := by
   refine forall₂_congr fun a _ ↦ ?_
   rw [show B' \ G.compl.topNeighborSet a = G.topNeighborSet a ∩ B' by ext b; simp [and_comm]]
+
 @[simp, grind =] lemma isTopDCoJoined_compl_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A)
     (B' : Set B) : IsTopDCoJoined G.compl d A' B' ↔ IsTopDJoined G d A' B' := by
   refine forall₂_congr fun a _ ↦ ?_
   rw [show G.compl.topNeighborSet a ∩ B' = B' \ G.topNeighborSet a by
     ext b; simp [Set.mem_sdiff, and_comm]]
+
 @[simp, grind =] lemma isBotDJoined_compl_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B)
     (A' : Set A) : IsBotDJoined G.compl d B' A' ↔ IsBotDCoJoined G d B' A' := by
   simp [IsBotDJoined, IsBotDCoJoined, swap_compl]
+
 @[simp, grind =] lemma isBotDCoJoined_compl_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B)
     (A' : Set A) : IsBotDCoJoined G.compl d B' A' ↔ IsBotDJoined G d B' A' := by
   simp [IsBotDJoined, IsBotDCoJoined, swap_compl]
+
 @[simp, grind =] lemma isDJoin_compl_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A)
     (B' : Set B) : IsDJoin G.compl d A' B' ↔ IsDCoJoin G d A' B' := by simp [IsDJoin, IsDCoJoin]
+
 @[simp, grind =] lemma isDCoJoin_compl_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A)
     (B' : Set B) : IsDCoJoin G.compl d A' B' ↔ IsDJoin G d A' B' := by simp [IsDJoin, IsDCoJoin]
 
 @[simp, grind =] lemma isTopDJoined_swap_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B)
     (A' : Set A) : IsTopDJoined G.swap d B' A' ↔ IsBotDJoined G d B' A' := Iff.rfl
+
 @[simp, grind =] lemma isTopDCoJoined_swap_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B)
     (A' : Set A) : IsTopDCoJoined G.swap d B' A' ↔ IsBotDCoJoined G d B' A' := Iff.rfl
+
 @[simp, grind =] lemma isBotDJoined_swap_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A)
     (B' : Set B) : IsBotDJoined G.swap d A' B' ↔ IsTopDJoined G d A' B' := Iff.rfl
+
 @[simp, grind =] lemma isBotDCoJoined_swap_iff (G : BipartiteGraph A B) (d : ℕ) (A' : Set A)
     (B' : Set B) : IsBotDCoJoined G.swap d A' B' ↔ IsTopDCoJoined G d A' B' := Iff.rfl
+
 @[simp, grind =] lemma isDJoin_swap_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B)
     (A' : Set A) : IsDJoin G.swap d B' A' ↔ IsDJoin G d A' B' := by simp [IsDJoin, and_comm]
+
 @[simp, grind =] lemma isDCoJoin_swap_iff (G : BipartiteGraph A B) (d : ℕ) (B' : Set B)
     (A' : Set A) : IsDCoJoin G.swap d B' A' ↔ IsDCoJoin G d A' B' := by simp [IsDCoJoin, and_comm]
 
 @[simp] lemma isTopDJoined_empty_left (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) :
     IsTopDJoined G d ∅ B' := fun _ ha ↦ False.elim ha
+
 @[simp] lemma isTopDJoined_empty_right (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) :
     IsTopDJoined G d A' ∅ := fun _ _ ↦ by simp
+
 @[simp] lemma isTopDCoJoined_empty_left (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) :
     IsTopDCoJoined G d ∅ B' := fun _ ha ↦ False.elim ha
+
 @[simp] lemma isTopDCoJoined_empty_right (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) :
     IsTopDCoJoined G d A' ∅ := fun _ _ ↦ by simp
+
 @[simp] lemma isBotDJoined_empty_left (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) :
     IsBotDJoined G d ∅ A' := isTopDJoined_empty_left G.swap d A'
+
 @[simp] lemma isBotDJoined_empty_right (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) :
     IsBotDJoined G d B' ∅ := isTopDJoined_empty_right G.swap d B'
+
 @[simp] lemma isBotDCoJoined_empty_left (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) :
     IsBotDCoJoined G d ∅ A' := isTopDCoJoined_empty_left G.swap d A'
+
 @[simp] lemma isBotDCoJoined_empty_right (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) :
     IsBotDCoJoined G d B' ∅ := isTopDCoJoined_empty_right G.swap d B'
+
 @[simp] lemma isDJoin_empty_left (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) :
     IsDJoin G d ∅ B' := ⟨isTopDJoined_empty_left G d B', isBotDJoined_empty_right G d B'⟩
+
 @[simp] lemma isDJoin_empty_right (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) :
     IsDJoin G d A' ∅ := ⟨isTopDJoined_empty_right G d A', isBotDJoined_empty_left G d A'⟩
+
 @[simp] lemma isDCoJoin_empty_left (G : BipartiteGraph A B) (d : ℕ) (B' : Set B) :
     IsDCoJoin G d ∅ B' := ⟨isTopDCoJoined_empty_left G d B', isBotDCoJoined_empty_right G d B'⟩
+
 @[simp] lemma isDCoJoin_empty_right (G : BipartiteGraph A B) (d : ℕ) (A' : Set A) :
     IsDCoJoin G d A' ∅ := ⟨isTopDCoJoined_empty_right G d A', isBotDCoJoined_empty_left G d A'⟩
 
 lemma IsTopDJoined.mono_left {G : BipartiteGraph A B} {d : ℕ} {A₁ A₂ : Set A} {B' : Set B}
     (h : IsTopDJoined G d A₂ B') (hA : A₁ ⊆ A₂) : IsTopDJoined G d A₁ B' := fun a ha ↦ h a (hA ha)
+
 lemma IsTopDJoined.mono_right [Finite B] {G : BipartiteGraph A B} {d : ℕ} {A' : Set A}
     {B₁ B₂ : Set B} (h : IsTopDJoined G d A' B₂) (hB : B₁ ⊆ B₂) : IsTopDJoined G d A' B₁ :=
   fun a ha ↦ (Set.ncard_le_ncard (Set.sdiff_subset_sdiff_left hB)).trans (h a ha)
+
 lemma IsTopDJoined.mono_nat {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {A' : Set A} {B' : Set B}
     (h : IsTopDJoined G d₁ A' B') (hd : d₁ ≤ d₂) : IsTopDJoined G d₂ A' B' :=
   fun a ha ↦ (h a ha).trans hd
+
 lemma IsTopDJoined.mono [Finite B] {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {A₁ A₂ : Set A}
     {B₁ B₂ : Set B} (h : IsTopDJoined G d₁ A₂ B₂) (hd : d₁ ≤ d₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) :
     IsTopDJoined G d₂ A₁ B₁ := ((h.mono_left hA).mono_right hB).mono_nat hd
+
 lemma IsTopDJoined.subset [Finite B] {G : BipartiteGraph A B} {d : ℕ} {A₁ A₂ : Set A}
     {B₁ B₂ : Set B} (h : IsTopDJoined G d A₂ B₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) :
     IsTopDJoined G d A₁ B₁ := (h.mono_left hA).mono_right hB
@@ -262,30 +292,38 @@ lemma IsTopDJoined.subset [Finite B] {G : BipartiteGraph A B} {d : ℕ} {A₁ A�
 lemma IsTopDCoJoined.mono_left {G : BipartiteGraph A B} {d : ℕ} {A₁ A₂ : Set A} {B' : Set B}
     (h : IsTopDCoJoined G d A₂ B') (hA : A₁ ⊆ A₂) : IsTopDCoJoined G d A₁ B' :=
   fun a ha ↦ h a (hA ha)
+
 lemma IsTopDCoJoined.mono_right [Finite B] {G : BipartiteGraph A B} {d : ℕ} {A' : Set A}
     {B₁ B₂ : Set B} (h : IsTopDCoJoined G d A' B₂) (hB : B₁ ⊆ B₂) : IsTopDCoJoined G d A' B₁ :=
   fun a ha ↦ (Set.ncard_le_ncard (Set.inter_subset_inter_right _ hB)).trans (h a ha)
+
 lemma IsTopDCoJoined.mono_nat {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {A' : Set A} {B' : Set B}
     (h : IsTopDCoJoined G d₁ A' B') (hd : d₁ ≤ d₂) : IsTopDCoJoined G d₂ A' B' :=
   fun a ha ↦ (h a ha).trans hd
+
 lemma IsTopDCoJoined.mono [Finite B] {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {A₁ A₂ : Set A}
     {B₁ B₂ : Set B} (h : IsTopDCoJoined G d₁ A₂ B₂) (hd : d₁ ≤ d₂) (hA : A₁ ⊆ A₂)
     (hB : B₁ ⊆ B₂) : IsTopDCoJoined G d₂ A₁ B₁ := ((h.mono_left hA).mono_right hB).mono_nat hd
+
 lemma IsTopDCoJoined.subset [Finite B] {G : BipartiteGraph A B} {d : ℕ} {A₁ A₂ : Set A}
     {B₁ B₂ : Set B} (h : IsTopDCoJoined G d A₂ B₂) (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) :
     IsTopDCoJoined G d A₁ B₁ := (h.mono_left hA).mono_right hB
 
 lemma IsBotDJoined.mono_left {G : BipartiteGraph A B} {d : ℕ} {B₁ B₂ : Set B} {A' : Set A}
     (h : IsBotDJoined G d B₂ A') (hB : B₁ ⊆ B₂) : IsBotDJoined G d B₁ A' := fun b hb ↦ h b (hB hb)
+
 lemma IsBotDJoined.mono_right [Finite A] {G : BipartiteGraph A B} {d : ℕ} {B' : Set B}
     {A₁ A₂ : Set A} (h : IsBotDJoined G d B' A₂) (hA : A₁ ⊆ A₂) : IsBotDJoined G d B' A₁ :=
   IsTopDJoined.mono_right h hA
+
 lemma IsBotDJoined.mono_nat {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {B' : Set B} {A' : Set A}
     (h : IsBotDJoined G d₁ B' A') (hd : d₁ ≤ d₂) : IsBotDJoined G d₂ B' A' :=
   fun b hb ↦ (h b hb).trans hd
+
 lemma IsBotDJoined.mono [Finite A] {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {B₁ B₂ : Set B}
     {A₁ A₂ : Set A} (h : IsBotDJoined G d₁ B₂ A₂) (hd : d₁ ≤ d₂) (hB : B₁ ⊆ B₂) (hA : A₁ ⊆ A₂) :
     IsBotDJoined G d₂ B₁ A₁ := IsTopDJoined.mono h hd hB hA
+
 lemma IsBotDJoined.subset [Finite A] {G : BipartiteGraph A B} {d : ℕ} {B₁ B₂ : Set B}
     {A₁ A₂ : Set A} (h : IsBotDJoined G d B₂ A₂) (hB : B₁ ⊆ B₂) (hA : A₁ ⊆ A₂) :
     IsBotDJoined G d B₁ A₁ := IsTopDJoined.subset h hB hA
@@ -293,15 +331,19 @@ lemma IsBotDJoined.subset [Finite A] {G : BipartiteGraph A B} {d : ℕ} {B₁ B�
 lemma IsBotDCoJoined.mono_left {G : BipartiteGraph A B} {d : ℕ} {B₁ B₂ : Set B} {A' : Set A}
     (h : IsBotDCoJoined G d B₂ A') (hB : B₁ ⊆ B₂) : IsBotDCoJoined G d B₁ A' :=
   fun b hb ↦ h b (hB hb)
+
 lemma IsBotDCoJoined.mono_right [Finite A] {G : BipartiteGraph A B} {d : ℕ} {B' : Set B}
     {A₁ A₂ : Set A} (h : IsBotDCoJoined G d B' A₂) (hA : A₁ ⊆ A₂) : IsBotDCoJoined G d B' A₁ :=
   IsTopDCoJoined.mono_right h hA
+
 lemma IsBotDCoJoined.mono_nat {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {B' : Set B} {A' : Set A}
     (h : IsBotDCoJoined G d₁ B' A') (hd : d₁ ≤ d₂) : IsBotDCoJoined G d₂ B' A' :=
   fun b hb ↦ (h b hb).trans hd
+
 lemma IsBotDCoJoined.mono [Finite A] {G : BipartiteGraph A B} {d₁ d₂ : ℕ} {B₁ B₂ : Set B}
     {A₁ A₂ : Set A} (h : IsBotDCoJoined G d₁ B₂ A₂) (hd : d₁ ≤ d₂) (hB : B₁ ⊆ B₂) (hA : A₁ ⊆ A₂) :
     IsBotDCoJoined G d₂ B₁ A₁ := IsTopDCoJoined.mono h hd hB hA
+
 lemma IsBotDCoJoined.subset [Finite A] {G : BipartiteGraph A B} {d : ℕ} {B₁ B₂ : Set B}
     {A₁ A₂ : Set A} (h : IsBotDCoJoined G d B₂ A₂) (hB : B₁ ⊆ B₂) (hA : A₁ ⊆ A₂) :
     IsBotDCoJoined G d B₁ A₁ := IsTopDCoJoined.subset h hB hA
@@ -309,12 +351,15 @@ lemma IsBotDCoJoined.subset [Finite A] {G : BipartiteGraph A B} {d : ℕ} {B₁ 
 lemma IsDJoin.mono [Finite A] [Finite B] {G : BipartiteGraph A B} {d₁ d₂ : ℕ}
     {A₁ A₂ : Set A} {B₁ B₂ : Set B} (h : IsDJoin G d₁ A₂ B₂) (hd : d₁ ≤ d₂)
     (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) : IsDJoin G d₂ A₁ B₁ := ⟨h.1.mono hd hA hB, h.2.mono hd hB hA⟩
+
 lemma IsDJoin.subset [Finite A] [Finite B] {G : BipartiteGraph A B} {d : ℕ}
     {A₁ A₂ : Set A} {B₁ B₂ : Set B} (h : IsDJoin G d A₂ B₂)
     (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) : IsDJoin G d A₁ B₁ := ⟨h.1.subset hA hB, h.2.subset hB hA⟩
+
 lemma IsDCoJoin.mono [Finite A] [Finite B] {G : BipartiteGraph A B} {d₁ d₂ : ℕ}
     {A₁ A₂ : Set A} {B₁ B₂ : Set B} (h : IsDCoJoin G d₁ A₂ B₂) (hd : d₁ ≤ d₂)
     (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) : IsDCoJoin G d₂ A₁ B₁ := ⟨h.1.mono hd hA hB, h.2.mono hd hB hA⟩
+
 lemma IsDCoJoin.subset [Finite A] [Finite B] {G : BipartiteGraph A B} {d : ℕ}
     {A₁ A₂ : Set A} {B₁ B₂ : Set B} (h : IsDCoJoin G d A₂ B₂)
     (hA : A₁ ⊆ A₂) (hB : B₁ ⊆ B₂) : IsDCoJoin G d A₁ B₁ := ⟨h.1.subset hA hB, h.2.subset hB hA⟩
@@ -611,8 +656,10 @@ def collapseFilter {z : ℕ} (c : Fin 4) (I : Set (Fin z)) (i : Fin z) : Prop :=
   i.1 % 2 = collapseParity c ∧ collapseMemFilter c I i
 
 lemma collapseParity_def (c : Fin 4) : collapseParity c = if c.1 < 2 then 1 else 0 := by rfl
+
 lemma collapseMemFilter_def {z : ℕ} (c : Fin 4) (I : Set (Fin z)) (i : Fin z) :
     collapseMemFilter c I i ↔ if c.1 % 2 = 0 then i ∈ I else i ∉ I := Iff.rfl
+
 lemma collapseFilter_def {z : ℕ} (c : Fin 4) (I : Set (Fin z)) (i : Fin z) :
     collapseFilter c I i ↔ i.1 % 2 = collapseParity c ∧ collapseMemFilter c I i := Iff.rfl
 
@@ -695,6 +742,7 @@ def collapsedPartB (T : RefinedJoinTemplate G z n' m' m'' k q d) (p : Fin 4 × F
 lemma collapsedPartA_def (T : RefinedJoinTemplate G z n' m' m'' k q d) (p : Fin 4 × Fin q) :
     T.collapsedPartA p =
       ⋃ (i : Fin z) (_ : collapseFilter p.1 T.indexSet i), T.subA i p.2 := by rfl
+
 lemma collapsedPartB_def (T : RefinedJoinTemplate G z n' m' m'' k q d) (p : Fin 4 × Fin q) :
     T.collapsedPartB p =
       ⋃ (i : Fin z) (_ : collapseFilter p.1 T.indexSet i), T.subB i p.2 := by rfl
@@ -704,6 +752,7 @@ lemma mem_collapsedPartA (T : RefinedJoinTemplate G z n' m' m'' k q d)
     a ∈ T.collapsedPartA p ↔
       ∃ i : Fin z, collapseFilter p.1 T.indexSet i ∧ a ∈ T.subA i p.2 := by
   simp [collapsedPartA]
+
 lemma mem_collapsedPartB (T : RefinedJoinTemplate G z n' m' m'' k q d)
     (p : Fin 4 × Fin q) (b : B) :
     b ∈ T.collapsedPartB p ↔
@@ -712,12 +761,14 @@ lemma mem_collapsedPartB (T : RefinedJoinTemplate G z n' m' m'' k q d)
 
 lemma subA_subset_partA (T : RefinedJoinTemplate G z n' m' m'' k q d) (i : Fin z) (g : Fin q) :
     T.subA i g ⊆ T.partA i := by rw [← T.iUnion_subA i]; exact Set.subset_iUnion (T.subA i) g
+
 lemma subB_subset_partB (T : RefinedJoinTemplate G z n' m' m'' k q d) (i : Fin z) (h : Fin q) :
     T.subB i h ⊆ T.partB i := by rw [← T.iUnion_subB i]; exact Set.subset_iUnion (T.subB i) h
 
 lemma collapsedPartA_inter_partA_subset (T : RefinedJoinTemplate G z n' m' m'' k q d)
     (p : Fin 4 × Fin q) (i : Fin z) : T.collapsedPartA p ∩ T.partA i ⊆ T.subA i p.2 :=
   collapsedPart_inter_subset T.pairwise_disjoint_partA T.subA_subset_partA p i
+
 lemma collapsedPartB_inter_partB_subset (T : RefinedJoinTemplate G z n' m' m'' k q d)
     (p : Fin 4 × Fin q) (i : Fin z) : T.collapsedPartB p ∩ T.partB i ⊆ T.subB i p.2 :=
   collapsedPart_inter_subset T.pairwise_disjoint_partB T.subB_subset_partB p i
@@ -726,6 +777,7 @@ lemma filter_of_nonempty_collapsedPartA_inter (T : RefinedJoinTemplate G z n' m'
     (p : Fin 4 × Fin q) (i : Fin z) (hne : (T.collapsedPartA p ∩ T.partA i).Nonempty) :
     collapseFilter p.1 T.indexSet i :=
   collapseFilter_of_nonempty_inter T.pairwise_disjoint_partA T.subA_subset_partA p i hne
+
 lemma filter_of_nonempty_collapsedPartB_inter (T : RefinedJoinTemplate G z n' m' m'' k q d)
     (p : Fin 4 × Fin q) (i : Fin z) (hne : (T.collapsedPartB p ∩ T.partB i).Nonempty) :
     collapseFilter p.1 T.indexSet i :=

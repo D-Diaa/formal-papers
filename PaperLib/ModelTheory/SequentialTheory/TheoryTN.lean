@@ -161,42 +161,55 @@ section TNSyntax
 
 /-- Constant term `0` in `Language.tn`. -/
 def tnZero {α : Type*} : Language.tn.Term α := Constants.term (L := Language.tn) TNFunc.zero
+
 theorem tnZero_def {α : Type*} :
     (tnZero : Language.tn.Term α) = Constants.term (L := Language.tn) TNFunc.zero := rfl
+
 /-- Successor term `S t` in `Language.tn`. -/
 def tnSucc {α : Type*} (t : Language.tn.Term α) : Language.tn.Term α :=
   Term.func (L := Language.tn) TNFunc.succ ![t]
+
 theorem tnSucc_def {α : Type*} (t : Language.tn.Term α) :
     tnSucc t = Term.func (L := Language.tn) TNFunc.succ ![t] := rfl
+
 /-- Addition term `t₁ + t₂` in `Language.tn`. -/
 def tnAdd {α : Type*} (t₁ t₂ : Language.tn.Term α) : Language.tn.Term α :=
   Functions.apply₂ (L := Language.tn) TNFunc.add t₁ t₂
+
 theorem tnAdd_def {α : Type*} (t₁ t₂ : Language.tn.Term α) :
     tnAdd t₁ t₂ = Functions.apply₂ (L := Language.tn) TNFunc.add t₁ t₂ := rfl
+
 /-- Multiplication term `t₁ * t₂` in `Language.tn`. -/
 def tnMul {α : Type*} (t₁ t₂ : Language.tn.Term α) : Language.tn.Term α :=
   Functions.apply₂ (L := Language.tn) TNFunc.mul t₁ t₂
+
 theorem tnMul_def {α : Type*} (t₁ t₂ : Language.tn.Term α) :
     tnMul t₁ t₂ = Functions.apply₂ (L := Language.tn) TNFunc.mul t₁ t₂ := rfl
+
 /-- Atomic strict-order formula `t₁ < t₂` in `Language.tn`. -/
 def tnLt {α : Type*} {k : ℕ} (t₁ t₂ : Language.tn.Term (α ⊕ Fin k)) :
     Language.tn.BoundedFormula α k :=
   Relations.boundedFormula₂ (L := Language.tn) TNRel.lt t₁ t₂
+
 theorem tnLt_def {α : Type*} {k : ℕ} (t₁ t₂ : Language.tn.Term (α ⊕ Fin k)) :
     tnLt t₁ t₂ = Relations.boundedFormula₂ (L := Language.tn) TNRel.lt t₁ t₂ := rfl
+
 /-- Bounded universal quantifier `∀ x < t, φ` in `Language.tn`. -/
 def tnBdAllLt {α : Type*} {n : ℕ} (t : Language.tn.Term (α ⊕ Fin n))
     (φ : Language.tn.BoundedFormula α (n + 1)) : Language.tn.BoundedFormula α n :=
   ∀' (tnLt (Term.var (Sum.inr (Fin.last n))) (t.relabel (Sum.map id Fin.castSucc)) ⟹ φ)
+
 theorem tnBdAllLt_def {α : Type*} {n : ℕ} (t : Language.tn.Term (α ⊕ Fin n))
     (φ : Language.tn.BoundedFormula α (n + 1)) :
     tnBdAllLt t φ =
       ∀' (tnLt (Term.var (Sum.inr (Fin.last n))) (t.relabel (Sum.map id Fin.castSucc)) ⟹ φ) :=
   rfl
+
 /-- Bounded existential quantifier `∃ x < t, φ` in `Language.tn`. -/
 def tnBdExLt {α : Type*} {n : ℕ} (t : Language.tn.Term (α ⊕ Fin n))
     (φ : Language.tn.BoundedFormula α (n + 1)) : Language.tn.BoundedFormula α n :=
   ∃' (tnLt (Term.var (Sum.inr (Fin.last n))) (t.relabel (Sum.map id Fin.castSucc)) ⊓ φ)
+
 theorem tnBdExLt_def {α : Type*} {n : ℕ} (t : Language.tn.Term (α ⊕ Fin n))
     (φ : Language.tn.BoundedFormula α (n + 1)) :
     tnBdExLt t φ =
@@ -206,8 +219,10 @@ theorem tnBdExLt_def {α : Type*} {n : ℕ} (t : Language.tn.Term (α ⊕ Fin n)
 /-- Successor numeral `S^n(0)` in `Language.tn.Term α`. -/
 def tnNumeral {α : Type*} : ℕ → Language.tn.Term α
   | 0 => tnZero | n + 1 => tnSucc (tnNumeral n)
+
 @[simp, grind =] theorem tnNumeral_zero {α : Type*} :
     (tnNumeral 0 : Language.tn.Term α) = tnZero := rfl
+
 @[simp, grind =] theorem tnNumeral_succ {α : Type*} (n : ℕ) :
     (tnNumeral (n + 1) : Language.tn.Term α) = tnSucc (tnNumeral n) := rfl
 
@@ -216,20 +231,24 @@ def tnNumeral {α : Type*} : ℕ → Language.tn.Term α
       Structure.funMap (L := Language.tn) TNFunc.zero ![] := by
   simp only [tnZero, Constants.term]
   exact congrArg (Structure.funMap (L := Language.tn) TNFunc.zero) (Subsingleton.elim _ _)
+
 @[simp, grind =] theorem realize_tnSucc {α M : Type*} [Language.tn.Structure M]
     (t : Language.tn.Term α) (v : α → M) :
     (tnSucc t).realize v = Structure.funMap (L := Language.tn) TNFunc.succ ![t.realize v] := by
   simp only [tnSucc]; exact congrArg _ (funext fun i ↦ by fin_cases i; rfl)
+
 @[simp, grind =] theorem realize_tnAdd {α M : Type*} [Language.tn.Structure M]
     (t₁ t₂ : Language.tn.Term α) (v : α → M) :
     (tnAdd t₁ t₂).realize v =
       Structure.funMap (L := Language.tn) TNFunc.add ![t₁.realize v, t₂.realize v] := by
   simp only [tnAdd, Functions.apply₂]; exact congrArg _ (funext fun i ↦ by fin_cases i <;> rfl)
+
 @[simp, grind =] theorem realize_tnMul {α M : Type*} [Language.tn.Structure M]
     (t₁ t₂ : Language.tn.Term α) (v : α → M) :
     (tnMul t₁ t₂).realize v =
       Structure.funMap (L := Language.tn) TNFunc.mul ![t₁.realize v, t₂.realize v] := by
   simp only [tnMul, Functions.apply₂]; exact congrArg _ (funext fun i ↦ by fin_cases i <;> rfl)
+
 @[simp, grind =] theorem realize_tnLt {α M : Type*} [Language.tn.Structure M] {k : ℕ}
     (t₁ t₂ : Language.tn.Term (α ⊕ Fin k)) (v : α → M) (xs : Fin k → M) :
     (tnLt t₁ t₂).Realize v xs ↔
@@ -237,9 +256,11 @@ def tnNumeral {α : Type*} : ℕ → Language.tn.Term α
         ![t₁.realize (Sum.elim v xs), t₂.realize (Sum.elim v xs)] := by
   simp only [tnLt, Relations.boundedFormula₂, Relations.boundedFormula, BoundedFormula.Realize]
   exact iff_of_eq (congrArg _ (funext fun i ↦ by fin_cases i <;> rfl))
+
 private lemma sumElim_snoc_castSucc {α M : Type*} {n : ℕ} (v : α → M) (xs : Fin n → M) (x : M) :
     Sum.elim v (Fin.snoc xs x) ∘ Sum.map id Fin.castSucc = Sum.elim v xs :=
   funext fun | .inl _ => rfl | .inr i => @Fin.snoc_castSucc n (fun _ ↦ M) x xs i
+
 @[simp, grind =] theorem realize_tnBdAllLt {α M : Type*} [Language.tn.Structure M] {n : ℕ}
     (t : Language.tn.Term (α ⊕ Fin n)) (φ : Language.tn.BoundedFormula α (n + 1))
     (v : α → M) (xs : Fin n → M) :
@@ -247,6 +268,7 @@ private lemma sumElim_snoc_castSucc {α M : Type*} {n : ℕ} (v : α → M) (xs 
       ∀ x : M, Structure.RelMap (L := Language.tn) TNRel.lt
         ![x, t.realize (Sum.elim v xs)] → φ.Realize v (Fin.snoc xs x) := by
   simp [tnBdAllLt, Term.realize_relabel, sumElim_snoc_castSucc]
+
 @[simp, grind =] theorem realize_tnBdExLt {α M : Type*} [Language.tn.Structure M] {n : ℕ}
     (t : Language.tn.Term (α ⊕ Fin n)) (φ : Language.tn.BoundedFormula α (n + 1))
     (v : α → M) (xs : Fin n → M) :
@@ -263,23 +285,32 @@ section TheoryTNAxioms
 
 /-- Axiom `TN1`: `∀ x, ¬ (x < 0)`. -/
 def tnAx1 : Language.tn.Sentence := ∀' ∼(tnLt (&0) tnZero)
+
 /-- Axiom `TN2`: `∀ x y z, (x < y ∧ y < z) → x < z`. -/
 def tnAx2 : Language.tn.Sentence := ∀' ∀' ∀' ((tnLt (&0) (&1) ⊓ tnLt (&1) (&2)) ⟹ tnLt (&0) (&2))
+
 /-- Axiom `TN3`: `∀ x y, x < y ∨ x = y ∨ y < x`. -/
 def tnAx3 : Language.tn.Sentence := ∀' ∀' (tnLt (&0) (&1) ⊔ (&0 =' &1) ⊔ tnLt (&1) (&0))
+
 /-- Axiom `TN4`: `∀ x, x = 0 ∨ ∃ y, x = S y`. -/
 def tnAx4 : Language.tn.Sentence := ∀' ((&0 =' tnZero) ⊔ ∃' (&0 =' tnSucc (&1)))
+
 /-- Axiom `TN5`: `∀ x, ¬ (S x < x)`. -/
 def tnAx5 : Language.tn.Sentence := ∀' ∼(tnLt (tnSucc (&0)) (&0))
+
 /-- Axiom `TN6`: `∀ x y, x < y → (x < S x ∧ ¬ (y < S x))`. -/
 def tnAx6 : Language.tn.Sentence :=
   ∀' ∀' (tnLt (&0) (&1) ⟹ (tnLt (&0) (tnSucc (&0)) ⊓ ∼(tnLt (&1) (tnSucc (&0)))))
+
 /-- Axiom `TN7`: `∀ x, x + 0 = x`. -/
 def tnAx7 : Language.tn.Sentence := ∀' (tnAdd (&0) tnZero =' &0)
+
 /-- Axiom `TN8`: `∀ x y, x + S y = S (x + y)`. -/
 def tnAx8 : Language.tn.Sentence := ∀' ∀' (tnAdd (&0) (tnSucc (&1)) =' tnSucc (tnAdd (&0) (&1)))
+
 /-- Axiom `TN9`: `∀ x, x * 0 = 0`. -/
 def tnAx9 : Language.tn.Sentence := ∀' (tnMul (&0) tnZero =' tnZero)
+
 /-- Axiom `TN10`: `∀ x y, x * S y = x * y + x`. -/
 def tnAx10 : Language.tn.Sentence :=
   ∀' ∀' (tnMul (&0) (tnSucc (&1)) =' tnAdd (tnMul (&0) (&1)) (&0))
@@ -304,8 +335,10 @@ section ModelsOfTN
 
 private lemma snoc1_0 {α : Type*} (a : α) :
     @Fin.snoc 0 (fun _ ↦ α) default a 0 = a := rfl
+
 private lemma snoc2_0 {α : Type*} (a b : α) :
     @Fin.snoc 1 (fun _ ↦ α) (@Fin.snoc 0 (fun _ ↦ α) default a) b 0 = a := rfl
+
 private lemma snoc2_1 {α : Type*} (a b : α) :
     @Fin.snoc 1 (fun _ ↦ α) (@Fin.snoc 0 (fun _ ↦ α) default a) b 1 = b := rfl
 
@@ -319,12 +352,16 @@ instance instTNStructureNat : Language.tn.Structure ℕ where
 
 @[simp, grind =] theorem funMap_tn_nat_zero (x : Fin 0 → ℕ) :
     Structure.funMap (L := Language.tn) TNFunc.zero x = 0 := rfl
+
 @[simp, grind =] theorem funMap_tn_nat_succ (x : Fin 1 → ℕ) :
     Structure.funMap (L := Language.tn) TNFunc.succ x = x 0 + 1 := rfl
+
 @[simp, grind =] theorem funMap_tn_nat_add (x : Fin 2 → ℕ) :
     Structure.funMap (L := Language.tn) TNFunc.add x = x 0 + x 1 := rfl
+
 @[simp, grind =] theorem funMap_tn_nat_mul (x : Fin 2 → ℕ) :
     Structure.funMap (L := Language.tn) TNFunc.mul x = x 0 * x 1 := rfl
+
 @[simp, grind =] theorem relMap_tn_nat_lt (x : Fin 2 → ℕ) :
     Structure.RelMap (L := Language.tn) TNRel.lt x ↔ x 0 < x 1 := Iff.rfl
 
@@ -370,15 +407,19 @@ instance instTNStructureFinSucc (m : ℕ) : Language.tn.Structure (Fin (m + 1)) 
 
 @[simp, grind =] theorem funMap_tn_finSucc_zero (m : ℕ) (x : Fin 0 → Fin (m + 1)) :
     Structure.funMap (L := Language.tn) TNFunc.zero x = ⟨0, Nat.succ_pos m⟩ := rfl
+
 @[simp, grind =] theorem funMap_tn_finSucc_succ (m : ℕ) (x : Fin 1 → Fin (m + 1)) :
     Structure.funMap (L := Language.tn) TNFunc.succ x =
       ⟨min m ((x 0).val + 1), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩ := rfl
+
 @[simp, grind =] theorem funMap_tn_finSucc_add (m : ℕ) (x : Fin 2 → Fin (m + 1)) :
     Structure.funMap (L := Language.tn) TNFunc.add x =
       ⟨min m ((x 0).val + (x 1).val), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩ := rfl
+
 @[simp, grind =] theorem funMap_tn_finSucc_mul (m : ℕ) (x : Fin 2 → Fin (m + 1)) :
     Structure.funMap (L := Language.tn) TNFunc.mul x =
       ⟨min m ((x 0).val * (x 1).val), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩ := rfl
+
 @[simp, grind =] theorem relMap_tn_finSucc_lt (m : ℕ) (x : Fin 2 → Fin (m + 1)) :
     Structure.RelMap (L := Language.tn) TNRel.lt x ↔ (x 0).val < (x 1).val := Iff.rfl
 
@@ -496,13 +537,17 @@ variable {α : Type*} {k : ℕ}
 
 theorem IsPureDelta0.not {φ : Language.tn.BoundedFormula α k} (h : φ.IsPureDelta0) :
     (∼φ).IsPureDelta0 := h.imp .falsum
+
 @[simp] theorem isPureDelta0_top : (⊤ : Language.tn.BoundedFormula α k).IsPureDelta0 :=
   IsPureDelta0.falsum.not
+
 theorem IsPureDelta0.sup {φ₁ φ₂ : Language.tn.BoundedFormula α k}
     (h₁ : φ₁.IsPureDelta0) (h₂ : φ₂.IsPureDelta0) : (φ₁ ⊔ φ₂).IsPureDelta0 := h₁.not.imp h₂
+
 theorem IsPureDelta0.inf {φ₁ φ₂ : Language.tn.BoundedFormula α k}
     (h₁ : φ₁.IsPureDelta0) (h₂ : φ₂.IsPureDelta0) : (φ₁ ⊓ φ₂).IsPureDelta0 :=
   (h₁.imp h₂.not).not
+
 theorem IsPureDelta0.iff {φ₁ φ₂ : Language.tn.BoundedFormula α k}
     (h₁ : φ₁.IsPureDelta0) (h₂ : φ₂.IsPureDelta0) : (φ₁.iff φ₂).IsPureDelta0 :=
   (h₁.imp h₂).inf (h₂.imp h₁)
@@ -653,6 +698,7 @@ structure PureSigma1Sentence where
 
 /-- Converts a `PureSigma1Sentence` to its closed `Language.tn.Sentence`. -/
 def PureSigma1Sentence.toSentence (σ : PureSigma1Sentence) : Language.tn.Sentence := σ.body.exs
+
 theorem PureSigma1Sentence.toSentence_def (σ : PureSigma1Sentence) :
     σ.toSentence = σ.body.exs := rfl
 
@@ -698,6 +744,7 @@ private lemma fin_cons_zero {M : Type*} (x : M) (ys : Fin 0 → M) :
 /-- Bracket sentence `∃ x, ∃ y₀ < x, ..., ∃ y_{k-1} < x, σ₀(y)`. -/
 def PureSigma1Sentence.bracketAxiom (σ : PureSigma1Sentence) : Language.tn.Sentence :=
   ∃' (tnBdExLtZeroPrefix (σ.body.liftAt 1 0))
+
 theorem PureSigma1Sentence.bracketAxiom_def (σ : PureSigma1Sentence) :
     σ.bracketAxiom = ∃' (tnBdExLtZeroPrefix (σ.body.liftAt 1 0)) := rfl
 
@@ -719,10 +766,13 @@ theorem PureSigma1Sentence.bracketAxiom_def (σ : PureSigma1Sentence) :
 /-- Bracket theory $[\sigma] := \mathsf{TN} + \exists x\,\exists \vec{y} < x\,\sigma_0(\vec{y})$. -/
 def PureSigma1Sentence.bracketTheory (σ : PureSigma1Sentence) : Language.tn.Theory :=
   insert σ.bracketAxiom theoryTN
+
 theorem PureSigma1Sentence.bracketTheory_def (σ : PureSigma1Sentence) :
     σ.bracketTheory = insert σ.bracketAxiom theoryTN := rfl
+
 theorem PureSigma1Sentence.bracketTheory_finite (σ : PureSigma1Sentence) :
     σ.bracketTheory.Finite := theoryTN_finite.insert σ.bracketAxiom
+
 theorem PureSigma1Sentence.bracketTheory_isRE (σ : PureSigma1Sentence) :
     σ.bracketTheory.IsRE := Theory.IsRE.of_finite σ.bracketTheory_finite
 
@@ -804,12 +854,16 @@ section TNTheoryProperties
 
 private def tnZeroM (M : Type*) [Language.tn.Structure M] : M :=
   Structure.funMap (L := Language.tn) TNFunc.zero ![]
+
 private def tnSuccM {M : Type*} [Language.tn.Structure M] (x : M) : M :=
   Structure.funMap (L := Language.tn) TNFunc.succ ![x]
+
 private def tnAddM {M : Type*} [Language.tn.Structure M] (x y : M) : M :=
   Structure.funMap (L := Language.tn) TNFunc.add ![x, y]
+
 private def tnMulM {M : Type*} [Language.tn.Structure M] (x y : M) : M :=
   Structure.funMap (L := Language.tn) TNFunc.mul ![x, y]
+
 private def tnLtM {M : Type*} [Language.tn.Structure M] (x y : M) : Prop :=
   Structure.RelMap (L := Language.tn) TNRel.lt ![x, y]
 

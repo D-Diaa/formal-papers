@@ -237,8 +237,10 @@ namespace IsAlternatingCapacityOfOrderTwo
 variable {X : Type*} [TopologicalSpace X] [T2Space X] {φ : TopologicalSpace.Compacts X → ℝ}
 /-- Monotonicity extracted from `PaperLib.MeasureTheory.IsAlternatingCapacityOfOrderTwo`. -/
 theorem monotone (hφ : IsAlternatingCapacityOfOrderTwo φ) : Monotone φ := hφ.1
+
 /-- Submodularity extracted from `PaperLib.MeasureTheory.IsAlternatingCapacityOfOrderTwo`. -/
 theorem isSubmodular (hφ : IsAlternatingCapacityOfOrderTwo φ) : TauCeti.IsSubmodular φ := hφ.2.1
+
 /-- Right-continuity on compacts extracted from `IsAlternatingCapacityOfOrderTwo`. -/
 theorem isRightContinuousOnCompacts (hφ : IsAlternatingCapacityOfOrderTwo φ) :
     IsRightContinuousOnCompacts φ := hφ.2.2

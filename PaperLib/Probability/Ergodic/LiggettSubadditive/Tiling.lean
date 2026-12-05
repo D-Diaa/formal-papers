@@ -956,17 +956,23 @@ noncomputable def erealIntegral (μ : Measure Ω) (Y : Ω → ℝ) : EReal :=
 
 lemma posExpectation_def (μ : Measure Ω) (Y : Ω → ℝ) :
     posExpectation μ Y = ∫⁻ ω, ENNReal.ofReal (Y ω) ∂μ := by rw [posExpectation]
+
 lemma negExpectation_def (μ : Measure Ω) (Y : Ω → ℝ) :
     negExpectation μ Y = ∫⁻ ω, ENNReal.ofReal (-Y ω) ∂μ := by rw [negExpectation]
+
 lemma erealIntegral_def (μ : Measure Ω) (Y : Ω → ℝ) :
     erealIntegral μ Y = (posExpectation μ Y : EReal) - (negExpectation μ Y : EReal) := by
   rw [erealIntegral]
 
 @[simp, grind =] lemma posExpectation_zero : posExpectation μ 0 = 0 := by simp [posExpectation]
+
 @[simp, grind =] lemma negExpectation_zero : negExpectation μ 0 = 0 := by simp [negExpectation]
+
 @[simp, grind =] lemma erealIntegral_zero : erealIntegral μ 0 = 0 := by simp [erealIntegral]
+
 @[simp, grind =] lemma posExpectation_neg (Y : Ω → ℝ) :
     posExpectation μ (-Y) = negExpectation μ Y := by simp [posExpectation, negExpectation]
+
 @[simp, grind =] lemma negExpectation_neg (Y : Ω → ℝ) :
     negExpectation μ (-Y) = posExpectation μ Y := by simp [negExpectation, posExpectation]
 

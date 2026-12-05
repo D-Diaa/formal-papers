@@ -53,6 +53,7 @@ private def blockMatrixOp {H I : Type*} [NormedAddCommGroup H] [InnerProductSpac
     (F : I → I → H →L[ℂ] H) : PiLp 2 (fun _ : I ↦ H) →L[ℂ] PiLp 2 (fun _ : I ↦ H) :=
   (PiLp.continuousLinearEquiv 2 ℂ (fun _ : I ↦ H)).symm.toContinuousLinearMap ∘L
     ContinuousLinearMap.pi fun i ↦ ∑ j, (F i j).comp (PiLp.proj 2 (fun _ : I ↦ H) j)
+
 @[local simp] private lemma blockMatrixOp_apply {H I : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [Fintype I] (F : I → I → H →L[ℂ] H) (x : PiLp 2 (fun _ : I ↦ H))
     (i : I) : blockMatrixOp F x i = ∑ j, F i j (x j) := by
@@ -95,10 +96,12 @@ def matrixRep (M : FredholmModule A H) : Matrix I I A →⋆ₙₐ[ℂ] PiLp 2 (
       star (blockMatrixOp fun i j ↦ M.rep (X i j))
     rw [ContinuousLinearMap.star_eq_adjoint, adjoint_blockMatrixOp]
     ext x i; simp [Matrix.star_apply, map_star, ContinuousLinearMap.star_eq_adjoint]
+
 theorem matrixRep_def (M : FredholmModule A H) (X : Matrix I I A) : M.matrixRep (I := I) X =
     (PiLp.continuousLinearEquiv 2 ℂ (fun _ : I ↦ H)).symm.toContinuousLinearMap ∘L
       ContinuousLinearMap.pi fun i ↦ ∑ j, (M.rep (X i j)).comp (PiLp.proj 2 (fun _ : I ↦ H) j) :=
   (rfl)
+
 @[simp, grind =] theorem matrixRep_apply (M : FredholmModule A H) (X : Matrix I I A)
     (x : PiLp 2 (fun _ : I ↦ H)) (i : I) : M.matrixRep X x i = ∑ j, M.rep (X i j) (x j) :=
   blockMatrixOp_apply (fun a b ↦ M.rep (X a b)) x i
@@ -126,8 +129,10 @@ def matrixAmplify (M : FredholmModule A H) : FredholmModule (Matrix I I A) (PiLp
     rw [heq]
     exact isCompactOperator_blockMatrixOp _ fun i j ↦
       M.isCompactOperator_mul_self_sub_one_mul (X i j)
+
 @[simp] theorem matrixAmplify_rep (M : FredholmModule A H) :
     (M.matrixAmplify I).rep = M.matrixRep := (rfl)
+
 @[simp] theorem matrixAmplify_operator (M : FredholmModule A H) :
     (M.matrixAmplify I).operator = PiLp.diagStarAlgHom ℂ H I M.operator := (rfl)
 
@@ -157,8 +162,10 @@ def matrixAmplify (M : EvenFredholmModule A H) : EvenFredholmModule (Matrix I I 
     exact Finset.sum_congr rfl fun j _ ↦ DFunLike.congr_fun (M.commute_grading_rep (X i j)).eq (x j)
   grading_mul_operator := by
     rw [FredholmModule.matrixAmplify_operator, ← map_mul, M.grading_mul_operator, map_neg, map_mul]
+
 @[simp] theorem matrixAmplify_toFredholmModule (M : EvenFredholmModule A H) : (M.matrixAmplify
   I).toFredholmModule = M.toFredholmModule.matrixAmplify I := (rfl)
+
 @[simp] theorem matrixAmplify_grading (M : EvenFredholmModule A H) : (M.matrixAmplify I).grading =
   PiLp.diagStarAlgHom ℂ H I M.grading := (rfl)
 
@@ -175,6 +182,7 @@ open ContinuousLinearMap
 private abbrev l2Nat := lp (fun _ : ℕ ↦ ℂ) 2
 
 private abbrev l2NatProd := WithLp 2 (lp (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2)
+
 private lemma injOn_sub_one : {n : ℕ | 1 ≤ n}.InjOn (fun n : ℕ ↦ n - 1) :=
   fun _ ha _ hb ↦ tsub_inj_left ha hb
 
@@ -193,10 +201,13 @@ def unilateralShift : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ �
       rw [one_mul]; refine lp.norm_le_of_forall_eq_indicator_comp
         (s := {n : ℕ | 1 ≤ n}) (g := fun n ↦ n - 1) injOn_sub_one fun | 0 => by simp | _ + 1 => ?_
       simp
+
 theorem unilateralShift_def (f : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) : unilateralShift f n = if n = 0 then
   0 else f (n - 1) := (rfl)
+
 @[simp, grind =] theorem unilateralShift_apply_zero (f : lp (fun _ : ℕ ↦ ℂ) 2) :
     unilateralShift f 0 = 0 := (rfl)
+
 @[simp, grind =] theorem unilateralShift_apply_succ (f : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) :
   unilateralShift f (n + 1) = f n := (rfl)
 
@@ -212,6 +223,7 @@ def unilateralLeftShift : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ �
     1 fun f ↦ by
       rw [one_mul]; exact lp.norm_le_of_forall_eq_indicator_comp (s := Set.univ)
         (g := fun n ↦ n + 1) Nat.succ_injective.injOn fun _ ↦ by simp
+
 @[simp, grind =] theorem unilateralLeftShift_apply (f : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) :
   unilateralLeftShift f n = f (n + 1) := (rfl)
 
@@ -224,10 +236,13 @@ def unilateralLeftShift : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ �
   simp only [Finset.sum_range_one, unilateralShift_apply_zero, inner_zero_right, sub_zero,
     unilateralShift_apply_succ] at hg
   exact hf.unique hg
+
 @[simp] theorem star_unilateralShift : star unilateralShift = unilateralLeftShift :=
   (star_eq_adjoint unilateralShift).trans adjoint_unilateralShift
+
 @[simp] theorem adjoint_unilateralLeftShift : unilateralLeftShift† = unilateralShift := by
   rw [← adjoint_unilateralShift, adjoint_adjoint]
+
 @[simp] theorem star_unilateralLeftShift : star unilateralLeftShift = unilateralShift :=
   (star_eq_adjoint unilateralLeftShift).trans adjoint_unilateralLeftShift
 
@@ -238,8 +253,10 @@ def unilateralLeftShift : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ �
 /-- Rank-one projection $\theta_{e_0, e_0}$ onto coordinate $0$ in $\ell^2(\mathbb{N})$. -/
 def zeroCoordProj : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 := (lp.singleContinuousLinearMap
   ℂ (fun _ : ℕ ↦ ℂ) 2 0).comp (lp.evalCLM ℂ (fun _ : ℕ ↦ ℂ) 2 0)
+
 theorem zeroCoordProj_def : zeroCoordProj = (lp.singleContinuousLinearMap ℂ (fun _ : ℕ ↦ ℂ) 2
   0).comp (lp.evalCLM ℂ (fun _ : ℕ ↦ ℂ) 2 0) := (rfl)
+
 @[simp, grind =] theorem zeroCoordProj_apply (f : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) : zeroCoordProj f n
     = if n = 0 then f 0 else 0 := by
   change (lp.single (E := fun _ : ℕ ↦ ℂ) 2 0 (f 0)) n = _; rw [lp.coeFn_single]
@@ -310,11 +327,13 @@ def offDiagProd (A B : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ 
   (WithLp.prodContinuousLinearEquiv 2 ℂ E E).symm.toContinuousLinearMap ∘L
     ((A.comp (snd ℂ E E)).prod (B.comp (fst ℂ E E))) ∘L
       (WithLp.prodContinuousLinearEquiv 2 ℂ E E).toContinuousLinearMap
+
 @[simp, grind =] theorem offDiagProd_apply (A B : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2)
   (z : WithLp 2 (lp (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2)) : offDiagProd A B z = WithLp.toLp 2
   (A z.snd, B z.fst) := (rfl)
 
 private def shiftGrading : l2NatProd →L[ℂ] l2NatProd := (1 : l2Nat →L[ℂ] l2Nat).withLpProdMap 2 (-1)
+
 @[local simp] private lemma shiftGrading_apply (z : l2NatProd) : shiftGrading z =
     WithLp.toLp 2 (z.fst, -z.snd) := by simp [shiftGrading]
 
@@ -386,8 +405,10 @@ def shiftOpEvenFredholmModule : TauCeti.EvenFredholmModule ℂ (WithLp 2 (lp (fu
 def hardyProj : WithLp 2 (lp (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2) →L[ℂ] WithLp 2 (lp (fun _ : ℕ
   ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2) := (1 : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ)
   2).withLpProdMap 2 0
+
 theorem hardyProj_def : hardyProj = (1 : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ)
   2).withLpProdMap 2 0 := (rfl)
+
 @[simp, grind =] theorem hardyProj_apply
     (z : WithLp 2 (lp (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2)) :
     hardyProj z = WithLp.toLp 2 (z.fst, 0) := by simp [hardyProj]
@@ -398,6 +419,7 @@ theorem isStarProjection_hardyProj : IsStarProjection hardyProj :=
     by rw [isSelfAdjoint_iff']; symm; rw [eq_adjoint_iff]; intro _ _; simp⟩
 
 private def sndRangeProj : l2NatProd →L[ℂ] l2NatProd := (0 : l2Nat →L[ℂ] l2Nat).withLpProdMap 2 1
+
 @[local simp] private lemma sndRangeProj_apply (z : l2NatProd) :
     sndRangeProj z = WithLp.toLp 2 (0, z.snd) := by simp [sndRangeProj]
 
@@ -425,15 +447,19 @@ private def sndProjEquiv (N : l2NatProd →L[ℂ] l2NatProd) (hN : N = sndRangeP
     ((WithLp.prodContinuousLinearEquiv 2 ℂ l2Nat l2Nat).symm.toContinuousLinearMap ∘L
       inr ℂ l2Nat l2Nat)
     (hN.trans <| by ext : 1; refine (WithLp.ext_iff 2).mpr (Prod.ext ?_ ?_) <;> simp) fun _ ↦ rfl
+
 @[local simp] private lemma fstProjEquiv_apply {P : l2NatProd →L[ℂ] l2NatProd} (hP : P = hardyProj)
     (z : LinearMap.range (P : l2NatProd →ₗ[ℂ] l2NatProd)) : fstProjEquiv P hP z = z.1.fst := (rfl)
+
 @[local simp] private lemma coe_fstProjEquiv_symm_apply {P : l2NatProd →L[ℂ] l2NatProd}
     (hP : P = hardyProj) (x : l2Nat) :
     (((fstProjEquiv P hP).symm x : LinearMap.range (P : l2NatProd →ₗ[ℂ] l2NatProd)) : l2NatProd) =
       WithLp.toLp 2 (x, 0) := (rfl)
+
 @[local simp] private lemma sndProjEquiv_apply {N : l2NatProd →L[ℂ] l2NatProd}
     (hN : N = sndRangeProj) (z : LinearMap.range (N : l2NatProd →ₗ[ℂ] l2NatProd)) :
     sndProjEquiv N hN z = z.1.snd := (rfl)
+
 private lemma evenIndexPairing_mkShiftEvenModule_one (A : l2Nat →L[ℂ] l2Nat) (hK : IsCompactOperator
     ⇑(((A†) * A - 1 : l2Nat →L[ℂ] l2Nat).withLpProdMap 2 (A * (A†) - 1))) : (mkShiftEvenModule A
     hK).evenIndexPairing 1 = index A := by
@@ -465,8 +491,10 @@ theorem evenIndexPairing_shiftOpEvenFredholmModule_one : shiftOpEvenFredholmModu
 def bilateralShiftProd : WithLp 2 (lp (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2) →L[ℂ] WithLp 2 (lp
   (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ : ℕ ↦ ℂ) 2) := unilateralShift.withLpProdMap 2 unilateralLeftShift +
   offDiagProd zeroCoordProj 0
+
 theorem bilateralShiftProd_def : bilateralShiftProd = unilateralShift.withLpProdMap 2
   unilateralLeftShift + offDiagProd zeroCoordProj 0 := (rfl)
+
 @[simp, grind =] theorem bilateralShiftProd_apply (z : WithLp 2 (lp (fun _ : ℕ ↦ ℂ) 2 × lp (fun _ :
   ℕ ↦ ℂ) 2)) : bilateralShiftProd z = WithLp.toLp 2 (unilateralShift z.fst + zeroCoordProj z.snd,
   unilateralLeftShift z.snd) := (WithLp.ext_iff 2).mpr (Prod.ext (by simp [bilateralShiftProd]) (by
@@ -490,13 +518,17 @@ private lemma shift_zeroCoord_cancel (x : l2Nat) : unilateralShift (unilateralLe
     zeroCoordProj x = x := by
   have h := DFunLike.congr_fun one_sub_unilateralShift_mul_unilateralLeftShift x
   simp only [sub_apply, one_apply_eq_self, mul_apply_eq_comp] at h; rw [← h]; abel
+
 @[local simp] private lemma zeroCoordProj_unilateralShift (x : l2Nat) :
     zeroCoordProj (unilateralShift x) = 0 := by ext (_ | n) <;> simp
+
 @[local simp] private lemma unilateralLeftShift_zeroCoordProj (x : l2Nat) :
     unilateralLeftShift (zeroCoordProj x) = 0 := by ext n; simp
+
 @[local simp] private lemma unilateralLeftShift_unilateralShift_apply (x : l2Nat) :
     unilateralLeftShift (unilateralShift x) = x :=
   DFunLike.congr_fun unilateralLeftShift_mul_unilateralShift x
+
 @[local simp] private lemma zeroCoordProj_zeroCoordProj (x : l2Nat) :
     zeroCoordProj (zeroCoordProj x) = zeroCoordProj x :=
   DFunLike.congr_fun isStarProjection_zeroCoordProj.isIdempotentElem.eq x
@@ -505,6 +537,7 @@ private lemma shift_zeroCoord_cancel (x : l2Nat) : unilateralShift (unilateralLe
 theorem star_mul_bilateralShiftProd : star bilateralShiftProd * bilateralShiftProd = 1 := by
   ext : 1; refine (WithLp.ext_iff 2).mpr (Prod.ext ?_ ?_) <;>
     simp [star_bilateralShiftProd, mul_apply_eq_comp, map_add, shift_zeroCoord_cancel]
+
 /-- Right unitarity `U U^* = 1` of the bilateral shift `bilateralShiftProd`. -/
 theorem bilateralShiftProd_mul_star : bilateralShiftProd * star bilateralShiftProd = 1 := by
   ext : 1; refine (WithLp.ext_iff 2).mpr (Prod.ext ?_ ?_) <;>

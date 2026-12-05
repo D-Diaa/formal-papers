@@ -55,6 +55,7 @@ namespace ODE
 section PlanarRepelling
 private def repellingQuadForm (M : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ :=
   M.det * (p.1 ^ 2 + p.2 ^ 2) + (M 1 1 * p.1 - M 0 1 * p.2) ^ 2 + (-M 1 0 * p.1 + M 0 0 * p.2) ^ 2
+
 private lemma prod_norm_sq_bounds (p : ℝ × ℝ) :
     ‖p‖ ^ 2 ≤ p.1 ^ 2 + p.2 ^ 2 ∧ p.1 ^ 2 + p.2 ^ 2 ≤ 2 * ‖p‖ ^ 2 := by
   refine ⟨?_, ?_⟩
@@ -63,6 +64,7 @@ private lemma prod_norm_sq_bounds (p : ℝ × ℝ) :
       nlinarith [sq_nonneg p.1, sq_nonneg p.2]
   · have h1 : |p.1| ≤ ‖p‖ := le_max_left _ _; have h2 : |p.2| ≤ ‖p‖ := le_max_right _ _
     nlinarith [sq_abs p.1, sq_abs p.2, abs_nonneg p.1, abs_nonneg p.2, norm_nonneg p]
+
 private lemma repellingQuadForm_bounds {M : Matrix (Fin 2) (Fin 2) ℝ} (p : ℝ × ℝ) :
     M.det * (p.1 ^ 2 + p.2 ^ 2) ≤ repellingQuadForm M p ∧ repellingQuadForm M p ≤
       (M.det + M 0 0 ^ 2 + M 0 1 ^ 2 + M 1 0 ^ 2 + M 1 1 ^ 2) * (p.1 ^ 2 + p.2 ^ 2) := by
@@ -73,6 +75,7 @@ private lemma repellingQuadForm_bounds {M : Matrix (Fin 2) (Fin 2) ℝ} (p : ℝ
       (M 0 0 ^ 2 + M 0 1 ^ 2 + M 1 0 ^ 2 + M 1 1 ^ 2) * (p.1 ^ 2 + p.2 ^ 2) := by ring
   dsimp [repellingQuadForm]
   nlinarith [sq_nonneg (M 0 1 * p.1 + M 1 1 * p.2), sq_nonneg (M 0 0 * p.1 + M 1 0 * p.2)]
+
 private lemma hasDerivWithinAt_repellingQuadForm (M : Matrix (Fin 2) (Fin 2) ℝ)
     {y : ℝ → ℝ × ℝ} {v : ℝ × ℝ} {t : ℝ} (hy : HasDerivWithinAt y v (Ici t) t) :
     let q₀₀ := M.det + M 1 1 ^ 2 + M 1 0 ^ 2; let q₀₁ := -(M 0 1 * M 1 1 + M 0 0 * M 1 0)
@@ -90,6 +93,7 @@ private lemma hasDerivWithinAt_repellingQuadForm (M : Matrix (Fin 2) (Fin 2) ℝ
     funext s; dsimp [repellingQuadForm, q₀₀, q₀₁, q₁₁]; ring
   rw [heq]; exact ((((h1.fun_mul h1).const_mul q₀₀).add ((h1.fun_mul h2).const_mul (2 * q₀₁))).add
     ((h2.fun_mul h2).const_mul q₁₁)).congr_deriv (by ring)
+
 private lemma bilinear_remainder_lower (q₀₀ q₀₁ q₁₁ : ℝ) (p r : ℝ × ℝ) :
     -(2 * (|q₀₀| + 2 * |q₀₁| + |q₁₁| + 1) * ‖p‖ * ‖r‖) ≤
       2 * (q₀₀ * (p.1 * r.1) + q₀₁ * (p.2 * r.1) + q₀₁ * (p.1 * r.2) + q₁₁ * (p.2 * r.2)) := by
@@ -103,6 +107,7 @@ private lemma bilinear_remainder_lower (q₀₀ q₀₁ q₁₁ : ℝ) (p r : �
     ht p.2 q₀₁ r.1 (le_max_right _ _) (le_max_left _ _),
     ht p.1 q₀₁ r.2 (le_max_left _ _) (le_max_right _ _),
     ht p.2 q₁₁ r.2 (le_max_right _ _) (le_max_right _ _), norm_nonneg p, norm_nonneg r]
+
 /-- **Planar Repelling Equilibrium Instability (locally Lipschitz form)**: if `f x₀ = 0`,
 `HasFDerivAt f (ODE.prodMatrixCLM M) x₀`, and `f` is locally Lipschitz near `x₀` with
 `0 < M.trace` and `0 < M.det`, then `x₀` is not Lyapunov stable. -/
@@ -234,6 +239,7 @@ def IsTwoSpeciesRDSol {N : ℕ} (W Z : ℝ × ℝ → ℝ) (d : ℝ) (I : Set �
     ContDiffAt ℝ 2 (A t) x ∧ ContDiffAt ℝ 2 (B t) x ∧
     deriv (fun s ↦ A s x) t = W (A t x, B t x) + Δ (A t) x ∧
     deriv (fun s ↦ B s x) t = Z (A t x, B t x) + d * Δ (B t) x
+
 theorem isTwoSpeciesRDSol_def {N : ℕ} (W Z : ℝ × ℝ → ℝ) (d : ℝ) (I : Set ℝ)
     (A B : ℝ → EuclideanSpace ℝ (Fin N) → ℝ) :
     IsTwoSpeciesRDSol W Z d I A B = (∀ t ∈ I, ∀ x : EuclideanSpace ℝ (Fin N),
@@ -241,6 +247,7 @@ theorem isTwoSpeciesRDSol_def {N : ℕ} (W Z : ℝ × ℝ → ℝ) (d : ℝ) (I 
       ContDiffAt ℝ 2 (A t) x ∧ ContDiffAt ℝ 2 (B t) x ∧
       deriv (fun s ↦ A s x) t = W (A t x, B t x) + Δ (A t) x ∧
       deriv (fun s ↦ B s x) t = Z (A t x, B t x) + d * Δ (B t) x) := rfl
+
 @[simp, grind =] theorem isTwoSpeciesRDSol_iff {N : ℕ} {W Z : ℝ × ℝ → ℝ} {d : ℝ} {I : Set ℝ}
     {A B : ℝ → EuclideanSpace ℝ (Fin N) → ℝ} :
     IsTwoSpeciesRDSol W Z d I A B ↔ ∀ t ∈ I, ∀ x : EuclideanSpace ℝ (Fin N),
@@ -254,6 +261,7 @@ theorem IsTwoSpeciesRDSol.mono {N : ℕ} {W Z : ℝ × ℝ → ℝ} {d : ℝ} {I
     {A B : ℝ → EuclideanSpace ℝ (Fin N) → ℝ}
     (h : IsTwoSpeciesRDSol W Z d J A B) (hIJ : I ⊆ J) : IsTwoSpeciesRDSol W Z d I A B :=
   fun t ht x ↦ h t (hIJ ht) x
+
 /-- On `EuclideanSpace ℝ (Fin 1)`, `Δ g x` equals the second scalar derivative of
 `s ↦ g (EuclideanSpace.single 0 s)` at `x 0` whenever `ContDiffAt ℝ 2 g x`. -/
 theorem laplacian_euclideanSpace_fin_one_eq_deriv_deriv {g : EuclideanSpace ℝ (Fin 1) → ℝ}
@@ -302,6 +310,7 @@ theorem isTwoSpeciesRDSol_const_space_iff {N : ℕ} {W Z : ℝ × ℝ → ℝ} {
   · obtain ⟨hu, hv, hdu, hdv⟩ := h t ht
     exact ⟨hu, hv, contDiffAt_const, contDiffAt_const,
       by simp [laplacian_const, hdu], by simp [laplacian_const, hdv]⟩
+
 /-- On nonempty `I`, constant profiles `(A₀, B₀)` solve `IsTwoSpeciesRDSol` iff
 `W (A₀, B₀) = 0 ∧ Z (A₀, B₀) = 0`. -/
 theorem isTwoSpeciesRDSol_const_iff {N : ℕ} {W Z : ℝ × ℝ → ℝ} {d : ℝ} {I : Set ℝ}
@@ -320,6 +329,7 @@ section EigenmodesAndDispersion
 /-- Smoothness (`C^∞`) of the plane-wave cosine profile `y ↦ Real.cos ⟪ξ, y⟫_ℝ`. -/
 theorem contDiff_cos_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (ξ : E) :
     ContDiff ℝ ⊤ (fun y : E ↦ Real.cos ⟪ξ, y⟫_ℝ) := Real.contDiff_cos.comp (innerSL ℝ ξ).contDiff
+
 /-- Laplacian eigenvalue identity for `y ↦ Real.cos ⟪ξ, y⟫_ℝ`: eigenvalue `-‖ξ‖ ^ 2`. -/
 theorem laplacian_cos_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (ξ x : E) :
@@ -335,42 +345,53 @@ theorem laplacian_cos_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
     rw [show deriv Real.cos = fun s ↦ -Real.sin s from _root_.funext fun _ ↦ Real.deriv_cos,
       deriv.fun_neg, Real.deriv_sin]
   change Δ (Real.cos ∘ q) x = -‖ξ‖ ^ 2 * Real.cos (q x); rw [hcomp, hgrad, hlap_q, hd2]; ring
+
 private lemma norm_sq_euclideanSpace_single {N : ℕ} (i : Fin N) (k : ℝ) :
     ‖EuclideanSpace.single i k‖ ^ 2 = k ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Finset.sum_eq_single i]
   · simp [Real.norm_eq_abs, sq_abs]
   · intro j _ hji; simp [hji]
   · intro hi; exact False.elim (hi (Finset.mem_univ i))
+
 /-- Squared norm of `EuclideanSpace.single (0 : Fin 1) k`. -/
 theorem norm_sq_single_fin_one (k : ℝ) : ‖EuclideanSpace.single (0 : Fin 1) k‖ ^ 2 = k ^ 2 :=
   norm_sq_euclideanSpace_single 0 k
+
 /-- Squared norm of `(m, ℓ)` in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem norm_sq_fin_two (m ℓ : ℝ) :
     ‖(WithLp.toLp 2 ![m, ℓ] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = m ^ 2 + ℓ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
+
 /-- Zero-flux (Neumann) cosine eigenmode `cos ((n * π / L) * x)` on `[0, L]`. -/
 noncomputable def neumannCosMode (L : ℝ) (n : ℕ) (x : ℝ) : ℝ := Real.cos ((n : ℝ) * Real.pi / L * x)
+
 theorem neumannCosMode_def (L : ℝ) (n : ℕ) (x : ℝ) :
     neumannCosMode L n x = Real.cos ((n : ℝ) * Real.pi / L * x) := rfl
+
 @[simp, grind =] theorem neumannCosMode_apply (L : ℝ) (n : ℕ) (x : ℝ) :
     neumannCosMode L n x = Real.cos ((n : ℝ) * Real.pi / L * x) := rfl
+
 /-- Smoothness (`C^∞`) of `neumannCosMode L n`. -/
 theorem contDiff_neumannCosMode (L : ℝ) (n : ℕ) : ContDiff ℝ ⊤ (neumannCosMode L n) := by
   rw [show neumannCosMode L n = fun x ↦ Real.cos ((n : ℝ) * Real.pi / L * x) from rfl]; fun_prop
+
 private lemma hasDerivAt_neumannCosMode (L : ℝ) (n : ℕ) (x : ℝ) :
     HasDerivAt (neumannCosMode L n)
       (-((n : ℝ) * Real.pi / L) * Real.sin ((n : ℝ) * Real.pi / L * x)) x := by
   have hlin : HasDerivAt (fun y : ℝ ↦ (n : ℝ) * Real.pi / L * y) ((n : ℝ) * Real.pi / L) x := by
     simpa using (hasDerivAt_id x).const_mul ((n : ℝ) * Real.pi / L)
   exact hlin.cos.congr_deriv (by ring)
+
 /-- Left zero-flux boundary condition `deriv (neumannCosMode L n) 0 = 0`. -/
 theorem deriv_neumannCosMode_zero (L : ℝ) (n : ℕ) : deriv (neumannCosMode L n) 0 = 0 := by
   rw [(hasDerivAt_neumannCosMode L n 0).deriv, mul_zero, Real.sin_zero, mul_zero]
+
 /-- Right zero-flux boundary condition `deriv (neumannCosMode L n) L = 0` for `0 < L`. -/
 theorem deriv_neumannCosMode_self {L : ℝ} (hL : 0 < L) (n : ℕ) :
     deriv (neumannCosMode L n) L = 0 := by
   rw [(hasDerivAt_neumannCosMode L n L).deriv, div_mul_cancel₀ _ hL.ne', Real.sin_nat_mul_pi,
     mul_zero]
+
 /-- Second-derivative eigenvalue identity for `neumannCosMode L n`. -/
 theorem deriv_deriv_neumannCosMode (L : ℝ) (n : ℕ) (x : ℝ) :
     deriv (deriv (neumannCosMode L n)) x = -((n : ℝ) * Real.pi / L) ^ 2 * neumannCosMode L n x := by
@@ -384,31 +405,41 @@ theorem deriv_deriv_neumannCosMode (L : ℝ) (n : ℕ) (x : ℝ) :
       ((n : ℝ) * Real.pi / L)) =
       -((n : ℝ) * Real.pi / L) ^ 2 * Real.cos ((n : ℝ) * Real.pi / L * x) by ring)
   rw [hd1, hd2.deriv, neumannCosMode_apply]
+
 /-- Combined zero-flux Neumann boundary and eigenmode properties on `[0, L]` for `0 < L`. -/
 theorem neumannCosMode_neumann_eigenpair {L : ℝ} (hL : 0 < L) (n : ℕ) :
     deriv (neumannCosMode L n) 0 = 0 ∧ deriv (neumannCosMode L n) L = 0 ∧
       ∀ x : ℝ, deriv (deriv (neumannCosMode L n)) x =
         -((n : ℝ) * Real.pi / L) ^ 2 * neumannCosMode L n x :=
   ⟨deriv_neumannCosMode_zero L n, deriv_neumannCosMode_self hL n, deriv_deriv_neumannCosMode L n⟩
+
 /-- Dispersion trace coefficient `α(κ) = M.trace - κ * (1 + d)` at squared wavenumber `κ`. -/
 def dispersionAlpha (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) : ℝ := M.trace - κ * (1 + d)
+
 theorem dispersionAlpha_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionAlpha M d κ = M.trace - κ * (1 + d) := rfl
+
 @[simp, grind =] theorem dispersionAlpha_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionAlpha M d κ = M.trace - κ * (1 + d) := rfl
+
 /-- Dispersion determinant coefficient `β(κ) = d * κ ^ 2 - (d * M 0 0 + M 1 1) * κ + M.det`. -/
 def dispersionBeta (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) : ℝ :=
   d * κ ^ 2 - (d * M 0 0 + M 1 1) * κ + M.det
+
 theorem dispersionBeta_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionBeta M d κ = d * κ ^ 2 - (d * M 0 0 + M 1 1) * κ + M.det := rfl
+
 @[simp, grind =] theorem dispersionBeta_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionBeta M d κ = d * κ ^ 2 - (d * M 0 0 + M 1 1) * κ + M.det := rfl
+
 /-- Complex dispersion root predicate `μ ^ 2 - α(κ) * μ + β(κ) = 0`. -/
 def IsDispersionRoot (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) (μ : ℂ) : Prop :=
   μ ^ 2 - ((dispersionAlpha M d κ : ℝ) : ℂ) * μ + ((dispersionBeta M d κ : ℝ) : ℂ) = 0
+
 theorem isDispersionRoot_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) (μ : ℂ) :
     IsDispersionRoot M d κ μ =
       (μ ^ 2 - ((dispersionAlpha M d κ : ℝ) : ℂ) * μ + ((dispersionBeta M d κ : ℝ) : ℂ) = 0) := rfl
+
 @[simp, grind =] theorem isDispersionRoot_iff {M : Matrix (Fin 2) (Fin 2) ℝ} {d κ : ℝ} {μ : ℂ} :
     IsDispersionRoot M d κ μ ↔
       μ ^ 2 - ((dispersionAlpha M d κ : ℝ) : ℂ) * μ + ((dispersionBeta M d κ : ℝ) : ℂ) = 0 :=
@@ -421,6 +452,7 @@ private lemma diffusiveMatrix_mulVec_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (d :
       (((M.map Complex.ofReal) - c • Matrix.diagonal ![1, (d : ℂ)]).mulVec w 1 =
         (M 1 0 : ℂ) * w 0 + ((M 1 1 : ℂ) - c * (d : ℂ)) * w 1) := by
   constructor <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.diagonal_apply]
+
 /-- `IsDispersionRoot M d κ μ` iff `μ` is a root of the diffusive matrix `charpoly`. -/
 theorem isDispersionRoot_iff_charpoly (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) (μ : ℂ) :
     IsDispersionRoot M d κ μ ↔
@@ -433,6 +465,7 @@ theorem isDispersionRoot_iff_charpoly (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : �
     dispersionBeta_apply, Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_mul,
     Complex.ofReal_pow, Complex.ofReal_one]
   exact ⟨fun h ↦ by linear_combination h, fun h ↦ by linear_combination h⟩
+
 /-- `IsDispersionRoot M d κ μ` iff `det (M.map Complex.ofReal - μ • 1 - κ • diag(1, d)) = 0`. -/
 theorem isDispersionRoot_iff_det_eq_zero (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) (μ : ℂ) :
     IsDispersionRoot M d κ μ ↔ (M.map Complex.ofReal - μ • (1 : Matrix (Fin 2) (Fin 2) ℂ) -
@@ -447,10 +480,14 @@ theorem isDispersionRoot_iff_det_eq_zero (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ 
 
 /-- Branchless complex square root of `r : ℝ` (`√r` for `0 ≤ r`, `i * √(-r)` for `r ≤ 0`). -/
 noncomputable def csqrtReal (r : ℝ) : ℂ := ⟨Real.sqrt (max r 0), Real.sqrt (max (-r) 0)⟩
+
 theorem csqrtReal_def (r : ℝ) :
     csqrtReal r = ⟨Real.sqrt (max r 0), Real.sqrt (max (-r) 0)⟩ := rfl
+
 @[simp, grind =] theorem csqrtReal_re (r : ℝ) : (csqrtReal r).re = Real.sqrt (max r 0) := rfl
+
 @[simp, grind =] theorem csqrtReal_im (r : ℝ) : (csqrtReal r).im = Real.sqrt (max (-r) 0) := rfl
+
 /-- Squaring `csqrtReal r` recovers `(r : ℂ)` for every `r : ℝ`. -/
 theorem csqrtReal_sq (r : ℝ) : (csqrtReal r) ^ 2 = (r : ℂ) := by
   apply Complex.ext <;> simp only [sq, Complex.mul_re, Complex.mul_im, csqrtReal_re, csqrtReal_im,
@@ -465,33 +502,43 @@ theorem csqrtReal_sq (r : ℝ) : (csqrtReal r) ^ 2 = (r : ℂ) := by
 /-- Dispersion discriminant `Δ_disc(κ) = α(κ) ^ 2 - 4 * β(κ)`. -/
 def dispersionDisc (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) : ℝ :=
   (dispersionAlpha M d κ) ^ 2 - 4 * dispersionBeta M d κ
+
 theorem dispersionDisc_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionDisc M d κ = (dispersionAlpha M d κ) ^ 2 - 4 * dispersionBeta M d κ := rfl
+
 @[simp, grind =] theorem dispersionDisc_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionDisc M d κ = (dispersionAlpha M d κ) ^ 2 - 4 * dispersionBeta M d κ := rfl
+
 /-- Principal upper dispersion branch `μ_+(κ) = (α(κ) + csqrtReal (Δ_disc(κ))) / 2`. -/
 noncomputable def dispersionRootPlus (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) : ℂ :=
   (((dispersionAlpha M d κ : ℝ) : ℂ) + csqrtReal (dispersionDisc M d κ)) / 2
+
 theorem dispersionRootPlus_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionRootPlus M d κ =
       (((dispersionAlpha M d κ : ℝ) : ℂ) + csqrtReal (dispersionDisc M d κ)) / 2 := rfl
+
 /-- Lower dispersion branch `μ_-(κ) = (α(κ) - csqrtReal (Δ_disc(κ))) / 2`. -/
 noncomputable def dispersionRootMinus (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) : ℂ :=
   (((dispersionAlpha M d κ : ℝ) : ℂ) - csqrtReal (dispersionDisc M d κ)) / 2
+
 theorem dispersionRootMinus_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     dispersionRootMinus M d κ =
       (((dispersionAlpha M d κ : ℝ) : ℂ) - csqrtReal (dispersionDisc M d κ)) / 2 := rfl
+
 @[simp, grind =] theorem dispersionRootPlus_re (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     (dispersionRootPlus M d κ).re =
       (dispersionAlpha M d κ + Real.sqrt (max (dispersionDisc M d κ) 0)) / 2 := by
   simp [dispersionRootPlus_def, add_div]
+
 @[simp, grind =] theorem dispersionRootPlus_im (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     (dispersionRootPlus M d κ).im = Real.sqrt (max (-dispersionDisc M d κ) 0) / 2 := by
   simp [dispersionRootPlus_def]
+
 @[simp, grind =] theorem dispersionRootMinus_re (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     (dispersionRootMinus M d κ).re =
       (dispersionAlpha M d κ - Real.sqrt (max (dispersionDisc M d κ) 0)) / 2 := by
   simp [dispersionRootMinus_def, sub_div]
+
 @[simp, grind =] theorem dispersionRootMinus_im (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     (dispersionRootMinus M d κ).im = -Real.sqrt (max (-dispersionDisc M d κ) 0) / 2 := by
   simp [dispersionRootMinus_def, neg_div]
@@ -506,11 +553,13 @@ theorem isDispersionRoot_iff_eq_roots (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : �
       (μ - dispersionRootPlus M d κ) * (μ - dispersionRootMinus M d κ) := by
     rw [dispersionRootPlus_def, dispersionRootMinus_def]; linear_combination (1 / 4 : ℂ) * hsq
   rw [isDispersionRoot_def, hfac, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
 /-- The upper dispersion branch dominates the lower dispersion branch in real part. -/
 theorem dispersionRootMinus_re_le_dispersionRootPlus_re (M : Matrix (Fin 2) (Fin 2) ℝ)
     (d κ : ℝ) : (dispersionRootMinus M d κ).re ≤ (dispersionRootPlus M d κ).re := by
   rw [dispersionRootMinus_re, dispersionRootPlus_re]
   linarith [Real.sqrt_nonneg (max (dispersionDisc M d κ) 0)]
+
 /-- A dispersion root with positive real part exists iff `0 < (dispersionRootPlus M d κ).re`. -/
 theorem exists_isDispersionRoot_re_pos_iff (M : Matrix (Fin 2) (Fin 2) ℝ) (d κ : ℝ) :
     (∃ μ : ℂ, IsDispersionRoot M d κ μ ∧ 0 < μ.re) ↔ 0 < (dispersionRootPlus M d κ).re := by
@@ -519,6 +568,7 @@ theorem exists_isDispersionRoot_re_pos_iff (M : Matrix (Fin 2) (Fin 2) ℝ) (d �
   rcases (isDispersionRoot_iff_eq_roots M d κ μ).mp hμ with rfl | rfl
   · exact hre
   · exact hre.trans_le (dispersionRootMinus_re_le_dispersionRootPlus_re M d κ)
+
 /-- Classical solution predicate for `∂_t Ψ₁ = M₀₀ Ψ₁ + M₀₁ Ψ₂ + Δ Ψ₁`,
 `∂_t Ψ₂ = M₁₀ Ψ₁ + M₁₁ Ψ₂ + d Δ Ψ₂`. -/
 def IsLinearizedComplexRDSol {N : ℕ} (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) (I : Set ℝ)
@@ -528,6 +578,7 @@ def IsLinearizedComplexRDSol {N : ℕ} (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ
     ContDiffAt ℝ 2 (Ψ₁ t) x ∧ ContDiffAt ℝ 2 (Ψ₂ t) x ∧
     deriv (fun s ↦ Ψ₁ s x) t = (M 0 0 : ℂ) * Ψ₁ t x + (M 0 1 : ℂ) * Ψ₂ t x + Δ (Ψ₁ t) x ∧
     deriv (fun s ↦ Ψ₂ s x) t = (M 1 0 : ℂ) * Ψ₁ t x + (M 1 1 : ℂ) * Ψ₂ t x + (d : ℂ) * Δ (Ψ₂ t) x
+
 theorem isLinearizedComplexRDSol_def {N : ℕ} (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) (I : Set ℝ)
     (Ψ₁ Ψ₂ : ℝ → EuclideanSpace ℝ (Fin N) → ℂ) :
     IsLinearizedComplexRDSol M d I Ψ₁ Ψ₂ = (∀ t ∈ I, ∀ x : EuclideanSpace ℝ (Fin N),
@@ -536,6 +587,7 @@ theorem isLinearizedComplexRDSol_def {N : ℕ} (M : Matrix (Fin 2) (Fin 2) ℝ) 
       deriv (fun s ↦ Ψ₁ s x) t = (M 0 0 : ℂ) * Ψ₁ t x + (M 0 1 : ℂ) * Ψ₂ t x + Δ (Ψ₁ t) x ∧
       deriv (fun s ↦ Ψ₂ s x) t =
         (M 1 0 : ℂ) * Ψ₁ t x + (M 1 1 : ℂ) * Ψ₂ t x + (d : ℂ) * Δ (Ψ₂ t) x) := rfl
+
 @[simp, grind =] theorem isLinearizedComplexRDSol_iff {N : ℕ} {M : Matrix (Fin 2) (Fin 2) ℝ}
     {d : ℝ} {I : Set ℝ} {Ψ₁ Ψ₂ : ℝ → EuclideanSpace ℝ (Fin N) → ℂ} :
     IsLinearizedComplexRDSol M d I Ψ₁ Ψ₂ ↔ ∀ t ∈ I, ∀ x : EuclideanSpace ℝ (Fin N),
@@ -544,17 +596,20 @@ theorem isLinearizedComplexRDSol_def {N : ℕ} (M : Matrix (Fin 2) (Fin 2) ℝ) 
       deriv (fun s ↦ Ψ₁ s x) t = (M 0 0 : ℂ) * Ψ₁ t x + (M 0 1 : ℂ) * Ψ₂ t x + Δ (Ψ₁ t) x ∧
       deriv (fun s ↦ Ψ₂ s x) t =
         (M 1 0 : ℂ) * Ψ₁ t x + (M 1 1 : ℂ) * Ψ₂ t x + (d : ℂ) * Δ (Ψ₂ t) x := Iff.rfl
+
 /-- Restriction of `IsLinearizedComplexRDSol` to `I ⊆ J`. -/
 theorem IsLinearizedComplexRDSol.mono {N : ℕ} {M : Matrix (Fin 2) (Fin 2) ℝ} {d : ℝ}
     {I J : Set ℝ} {Ψ₁ Ψ₂ : ℝ → EuclideanSpace ℝ (Fin N) → ℂ}
     (h : IsLinearizedComplexRDSol M d J Ψ₁ Ψ₂) (hIJ : I ⊆ J) :
     IsLinearizedComplexRDSol M d I Ψ₁ Ψ₂ := fun t ht x ↦ h t (hIJ ht) x
+
 private lemma hasDerivAt_cexp_cos_mode {N : ℕ} (ξ x : EuclideanSpace ℝ (Fin N)) (μ c : ℂ)
     (t : ℝ) : HasDerivAt (fun s : ℝ ↦ Complex.exp (μ * (s : ℂ)) * (Real.cos ⟪ξ, x⟫_ℝ : ℂ) * c)
       (Complex.exp (μ * (t : ℂ)) * (Real.cos ⟪ξ, x⟫_ℝ : ℂ) * (μ * c)) t := by
   have hlin : HasDerivAt (fun s : ℝ ↦ μ * (s : ℂ)) μ t := by
     simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul μ
   exact ((hlin.cexp.mul_const (Real.cos ⟪ξ, x⟫_ℝ : ℂ)).mul_const c).congr_deriv (by ring)
+
 private lemma contDiff_and_laplacian_cexp_cos_mode {N : ℕ} (ξ x : EuclideanSpace ℝ (Fin N))
     (μ c : ℂ) (t : ℝ) :
     ContDiffAt ℝ 2 (fun y ↦ Complex.exp (μ * (t : ℂ)) * (Real.cos ⟪ξ, y⟫_ℝ : ℂ) * c) x ∧
@@ -574,6 +629,7 @@ private lemma contDiff_and_laplacian_cexp_cos_mode {N : ℕ} (ξ x : EuclideanSp
   change α • Δ (Complex.ofRealCLM ∘ fun y ↦ Real.cos ⟪ξ, y⟫_ℝ) x = _
   rw [hclm, Function.comp_apply, laplacian_cos_inner, Complex.ofRealCLM_apply, smul_eq_mul]
   dsimp [α]; push_cast; ring
+
 /-- Cosine modes `exp(μ * t) * cos ⟪ξ, x⟫ * w i` solve `IsLinearizedComplexRDSol M d Set.univ` iff
 `(M_ℂ - ‖ξ‖² • diag(1, d)).mulVec w = μ • w`. -/
 theorem isLinearizedComplexRDSol_cos_mode_iff {N : ℕ} (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ)
@@ -604,6 +660,7 @@ theorem isLinearizedComplexRDSol_cos_mode_iff {N : ℕ} (M : Matrix (Fin 2) (Fin
     · rw [(hasDerivAt_cexp_cos_mode ξ x μ (w 1) t).deriv,
         (contDiff_and_laplacian_cexp_cos_mode ξ x μ (w 1) t).2]
       linear_combination -(Complex.exp (μ * (t : ℂ)) * (Real.cos ⟪ξ, x⟫_ℝ : ℂ)) * hw1
+
 private lemma exists_ne_zero_mulVec_eq_zero_fin_two (B : Matrix (Fin 2) (Fin 2) ℂ) :
     (∃ w : Fin 2 → ℂ, w ≠ 0 ∧ B.mulVec w = 0) ↔ B.det = 0 := by
   rw [Matrix.det_fin_two]; refine ⟨fun ⟨w, hw, hBw⟩ ↦ ?_, fun hdet ↦ ?_⟩
@@ -629,6 +686,7 @@ private lemma exists_ne_zero_mulVec_eq_zero_fin_two (B : Matrix (Fin 2) (Fin 2) 
           ⟨by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring, ?_⟩)⟩
       simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one, Pi.zero_apply]; linear_combination hdet
+
 /-- A nonzero amplitude `w` yields a cosine-mode solution of `IsLinearizedComplexRDSol M d Set.univ`
 iff `IsDispersionRoot M d (‖ξ‖ ^ 2) μ`. -/
 theorem exists_ne_zero_isLinearizedComplexRDSol_cos_mode_iff {N : ℕ}
@@ -663,14 +721,17 @@ variable {M : Matrix (Fin 2) (Fin 2) ℝ} {d κ k : ℝ}
 (`M.trace < 0` and `0 < M.det`), and some `κ ≥ 0` admits a dispersion root with `0 < μ.re`. -/
 def IsTuringUnstable (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) : Prop :=
   0 < d ∧ M.trace < 0 ∧ 0 < M.det ∧ ∃ κ ≥ 0, ∃ μ : ℂ, IsDispersionRoot M d κ μ ∧ 0 < μ.re
+
 theorem isTuringUnstable_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) :
     IsTuringUnstable M d = (0 < d ∧ M.trace < 0 ∧ 0 < M.det ∧
       ∃ κ ≥ 0, ∃ μ : ℂ, IsDispersionRoot M d κ μ ∧ 0 < μ.re) := rfl
+
 /-- Value of `dispersionBeta M d` at its vertex `κ_min = (d * M 0 0 + M 1 1) / (2 * d)`. -/
 theorem dispersionBeta_at_min (hd : 0 < d) :
     dispersionBeta M d ((d * M 0 0 + M 1 1) / (2 * d)) =
       M.det - (d * M 0 0 + M 1 1) ^ 2 / (4 * d) := by
   rw [dispersionBeta_def]; field_simp [hd.ne']; ring
+
 /-- Global quadratic minimum of `dispersionBeta M d` at `κ_min` for `0 < d`. -/
 theorem dispersionBeta_ge_min (hd : 0 < d) (κ : ℝ) :
     dispersionBeta M d ((d * M 0 0 + M 1 1) / (2 * d)) ≤ dispersionBeta M d κ := by
@@ -678,8 +739,10 @@ theorem dispersionBeta_ge_min (hd : 0 < d) (κ : ℝ) :
       d * (κ - (d * M 0 0 + M 1 1) / (2 * d)) ^ 2 := by
     rw [dispersionBeta_def, dispersionBeta_at_min hd]; field_simp [hd.ne']; ring
   linarith [mul_nonneg hd.le (sq_nonneg (κ - (d * M 0 0 + M 1 1) / (2 * d)))]
+
 private lemma dispersionAlpha_neg (hd : 0 < d) (htr : M.trace < 0) (hκ : 0 ≤ κ) :
     dispersionAlpha M d κ < 0 := by rw [dispersionAlpha_def]; nlinarith
+
 private lemma dispersionRootPlus_re_pos_iff_dispersionBeta_neg (hα : dispersionAlpha M d κ < 0) :
     0 < (dispersionRootPlus M d κ).re ↔ dispersionBeta M d κ < 0 := by
   rw [dispersionRootPlus_re, dispersionDisc_def]
@@ -696,6 +759,7 @@ private lemma dispersionRootPlus_re_pos_iff_dispersionBeta_neg (hα : dispersion
       ((abs_of_neg hα).symm.trans (Real.sqrt_sq_eq_abs α).symm).trans_lt
         (Real.sqrt_lt_sqrt (sq_nonneg α) (by linarith))
     linarith
+
 /-- **Main Turing Equivalence Theorem**: `(M, d)` is Turing unstable iff `0 < d`, `M.trace < 0`,
 `0 < M.det`, `0 < d * M 0 0 + M 1 1`, and `4 * d * M.det < (d * M 0 0 + M 1 1) ^ 2`. -/
 theorem isTuringUnstable_iff :
@@ -721,26 +785,35 @@ theorem isTuringUnstable_iff :
       ((dispersionRootPlus_re_pos_iff_dispersionBeta_neg
         (dispersionAlpha_neg hd htr hκ_nn)).mpr hβ_neg)
     exact ⟨κ_min, hκ_nn, μ, hμ, hre⟩
+
 /-- Lower critical squared wavenumber `κ₁` bounding the Turing unstable band. -/
 noncomputable def turingK1Sq (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) : ℝ :=
   ((d * M 0 0 + M 1 1) - Real.sqrt ((d * M 0 0 + M 1 1) ^ 2 - 4 * d * M.det)) / (2 * d)
+
 theorem turingK1Sq_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) :
     turingK1Sq M d =
       ((d * M 0 0 + M 1 1) - Real.sqrt ((d * M 0 0 + M 1 1) ^ 2 - 4 * d * M.det)) / (2 * d) := rfl
+
 /-- Upper critical squared wavenumber `κ₂` bounding the Turing unstable band. -/
 noncomputable def turingK2Sq (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) : ℝ :=
   ((d * M 0 0 + M 1 1) + Real.sqrt ((d * M 0 0 + M 1 1) ^ 2 - 4 * d * M.det)) / (2 * d)
+
 theorem turingK2Sq_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) :
     turingK2Sq M d =
       ((d * M 0 0 + M 1 1) + Real.sqrt ((d * M 0 0 + M 1 1) ^ 2 - 4 * d * M.det)) / (2 * d) := rfl
+
 /-- Lower critical wavenumber `k₁ = √(κ₁)` of the Turing unstable band. -/
 noncomputable def turingK1 (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) : ℝ := Real.sqrt (turingK1Sq M d)
+
 theorem turingK1_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) :
     turingK1 M d = Real.sqrt (turingK1Sq M d) := rfl
+
 /-- Upper critical wavenumber `k₂ = √(κ₂)` of the Turing unstable band. -/
 noncomputable def turingK2 (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) : ℝ := Real.sqrt (turingK2Sq M d)
+
 theorem turingK2_def (M : Matrix (Fin 2) (Fin 2) ℝ) (d : ℝ) :
     turingK2 M d = Real.sqrt (turingK2Sq M d) := rfl
+
 private lemma turingK1Sq_pos_and_lt (hT : IsTuringUnstable M d) :
     0 < turingK1Sq M d ∧ turingK1Sq M d < turingK2Sq M d := by
   obtain ⟨hd, _, hdet, hlin, hdisc⟩ := isTuringUnstable_iff.mp hT
@@ -753,12 +826,15 @@ private lemma turingK1Sq_pos_and_lt (hT : IsTuringUnstable M d) :
   rw [turingK1Sq_def, turingK2Sq_def]
   exact ⟨div_pos (sub_pos.mpr hsqrt_lt) (by positivity),
     (div_lt_div_iff_of_pos_right (by positivity : 0 < 2 * d)).mpr (by linarith)⟩
+
 /-- Strict positivity `0 < turingK1 M d` under `IsTuringUnstable M d`. -/
 theorem turingK1_pos (hT : IsTuringUnstable M d) : 0 < turingK1 M d :=
   Real.sqrt_pos.mpr (turingK1Sq_pos_and_lt hT).1
+
 /-- Strict separation `turingK1 M d < turingK2 M d` under `IsTuringUnstable M d`. -/
 theorem turingK1_lt_turingK2 (hT : IsTuringUnstable M d) : turingK1 M d < turingK2 M d :=
   let ⟨h1_pos, hlt⟩ := turingK1Sq_pos_and_lt hT; Real.sqrt_lt_sqrt h1_pos.le hlt
+
 /-- Under `IsTuringUnstable M d`, `0 < (dispersionRootPlus M d (k ^ 2)).re` iff
 `dispersionBeta M d (k ^ 2) < 0`. -/
 theorem dispersionRootPlus_re_pos_iff_dispersionBeta_neg_of_isTuringUnstable
@@ -766,6 +842,7 @@ theorem dispersionRootPlus_re_pos_iff_dispersionBeta_neg_of_isTuringUnstable
     0 < (dispersionRootPlus M d (k ^ 2)).re ↔ dispersionBeta M d (k ^ 2) < 0 := by
   obtain ⟨hd, htr, _, _, _⟩ := isTuringUnstable_iff.mp hT
   exact dispersionRootPlus_re_pos_iff_dispersionBeta_neg (dispersionAlpha_neg hd htr (sq_nonneg k))
+
 /-- Under `IsTuringUnstable M d`, for `0 ≤ k`, `dispersionBeta M d (k ^ 2) < 0` holds iff
 `k ∈ Set.Ioo (turingK1 M d) (turingK2 M d)`. -/
 theorem dispersionBeta_sq_neg_iff_mem_Ioo_turingK (hT : IsTuringUnstable M d) (hk : 0 ≤ k) :
@@ -803,12 +880,14 @@ theorem dispersionBeta_sq_neg_iff_mem_Ioo_turingK (hT : IsTuringUnstable M d) (h
   rw [hκ_iff, ← hk1_sq, ← hk2_sq, mem_Ioo]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by nlinarith, by nlinarith⟩,
     fun ⟨h1, h2⟩ ↦ ⟨pow_lt_pow_left₀ h1 hk1_nn two_ne_zero, pow_lt_pow_left₀ h2 hk two_ne_zero⟩⟩
+
 /-- Under `IsTuringUnstable M d`, for `0 ≤ k`, `0 < (dispersionRootPlus M d (k ^ 2)).re` holds iff
 `k ∈ Set.Ioo (turingK1 M d) (turingK2 M d)`. -/
 theorem dispersionRootPlus_re_pos_iff_mem_Ioo_turingK (hT : IsTuringUnstable M d) (hk : 0 ≤ k) :
     0 < (dispersionRootPlus M d (k ^ 2)).re ↔ k ∈ Set.Ioo (turingK1 M d) (turingK2 M d) :=
   (dispersionRootPlus_re_pos_iff_dispersionBeta_neg_of_isTuringUnstable hT k).trans
     (dispersionBeta_sq_neg_iff_mem_Ioo_turingK hT hk)
+
 /-- On `Ioo (turingK1 M d) (turingK2 M d)`, `(dispersionRootPlus M d (k ^ 2)).im = 0`. -/
 theorem dispersionRootPlus_im_eq_zero_of_mem_Ioo_turingK (hT : IsTuringUnstable M d)
     (hk : k ∈ Set.Ioo (turingK1 M d) (turingK2 M d)) :
@@ -818,10 +897,12 @@ theorem dispersionRootPlus_im_eq_zero_of_mem_Ioo_turingK (hT : IsTuringUnstable 
     rw [dispersionDisc_def]; nlinarith [sq_nonneg (dispersionAlpha M d (k ^ 2))]
   rw [dispersionRootPlus_im, max_eq_right (by linarith : -dispersionDisc M d (k ^ 2) ≤ 0),
     Real.sqrt_zero, zero_div]
+
 /-- Equal diffusivities (`d = 1`) never produce Turing diffusion-driven instability. -/
 theorem not_isTuringUnstable_one (M : Matrix (Fin 2) (Fin 2) ℝ) : ¬ IsTuringUnstable M 1 := by
   intro hT; obtain ⟨_, htr, _, hlin, _⟩ := isTuringUnstable_iff.mp hT
   rw [Matrix.trace_fin_two] at htr; linarith
+
 /-- Any Turing-unstable Jacobian `M` satisfies `M 0 0 * M 1 1 < 0`. -/
 theorem IsTuringUnstable.diag_mul_neg (hT : IsTuringUnstable M d) : M 0 0 * M 1 1 < 0 := by
   obtain ⟨hd, htr, _, hlin, _⟩ := isTuringUnstable_iff.mp hT; rw [Matrix.trace_fin_two] at htr
@@ -829,16 +910,19 @@ theorem IsTuringUnstable.diag_mul_neg (hT : IsTuringUnstable M d) : M 0 0 * M 1 
   · exact mul_neg_of_neg_of_pos h00_neg (by nlinarith)
   · simp [h00_zero] at htr hlin; linarith
   · exact mul_neg_of_pos_of_neg h00_pos (by linarith)
+
 /-- Any Turing-unstable Jacobian `M` satisfies `M 0 1 * M 1 0 < 0`. -/
 theorem IsTuringUnstable.offDiag_mul_neg (hT : IsTuringUnstable M d) : M 0 1 * M 1 0 < 0 := by
   have hdiag := hT.diag_mul_neg; have hdet := (isTuringUnstable_iff.mp hT).2.2.1
   rw [Matrix.det_fin_two] at hdet; linarith
+
 /-- If `(M, d)` is Turing unstable and `M 1 1 < 0`, then `0 < M 0 0` and `1 < d`. -/
 theorem IsTuringUnstable.pos_and_one_lt_of_neg (hT : IsTuringUnstable M d) (h11 : M 1 1 < 0) :
     0 < M 0 0 ∧ 1 < d := by
   obtain ⟨hd, htr, _, hlin, _⟩ := isTuringUnstable_iff.mp hT; rw [Matrix.trace_fin_two] at htr
   have h00 : 0 < M 0 0 := pos_of_mul_pos_right (by linarith : 0 < d * M 0 0) hd.le
   exact ⟨h00, by linarith [pos_of_mul_pos_left (by linarith : 0 < (d - 1) * M 0 0) h00.le]⟩
+
 /-- For `N ≥ 1` (`[NeZero N]`), Turing instability yields an exponentially growing classical
 cosine-mode solution of `IsLinearizedComplexRDSol M d Set.univ`. -/
 theorem IsTuringUnstable.exists_growing_cos_mode {N : ℕ} [NeZero N] (hT : IsTuringUnstable M d) :
@@ -886,19 +970,23 @@ section Witnesses
 /-- Canonical Hurwitz-stable activator-inhibitor Jacobian `[[1, -2], [1, -3 / 2]]`. -/
 noncomputable def activatorInhibitorMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![1, -2], ![1, -3 / 2]]
+
 theorem activatorInhibitorMatrix_def :
     activatorInhibitorMatrix = Matrix.of ![![1, -2], ![1, -3 / 2]] := rfl
+
 /-- Positive witness: `activatorInhibitorMatrix` with `d = 10` satisfies `IsTuringUnstable`. -/
 theorem isTuringUnstable_activatorInhibitorMatrix_ten :
     IsTuringUnstable activatorInhibitorMatrix 10 := by
   rw [isTuringUnstable_iff, activatorInhibitorMatrix_def]
   norm_num [Matrix.trace_fin_two, Matrix.det_fin_two]
+
 /-- Sharpness counterexample (`d = 1`): Hurwitz stable, yet not Turing unstable at `d = 1`. -/
 theorem not_isTuringUnstable_activatorInhibitorMatrix_one :
     activatorInhibitorMatrix.trace < 0 ∧ 0 < activatorInhibitorMatrix.det ∧
       ¬ IsTuringUnstable activatorInhibitorMatrix 1 := by
   refine ⟨?_, ?_, not_isTuringUnstable_one activatorInhibitorMatrix⟩ <;>
     (rw [activatorInhibitorMatrix_def]; norm_num [Matrix.trace_fin_two, Matrix.det_fin_two])
+
 /-- Sharpness counterexample (triangular coupling): `M 0 1 = 0` or `M 1 0 = 0` rules out Turing
 instability for every `d : ℝ`. -/
 theorem not_isTuringUnstable_of_offDiag_eq_zero {M : Matrix (Fin 2) (Fin 2) ℝ} {d : ℝ}
@@ -906,9 +994,12 @@ theorem not_isTuringUnstable_of_offDiag_eq_zero {M : Matrix (Fin 2) (Fin 2) ℝ}
   have hneg := hT.offDiag_mul_neg
   rcases h with h01 | h10 <;> [rw [h01, zero_mul] at hneg; rw [h10, mul_zero] at hneg] <;>
     exact lt_irrefl 0 hneg
+
 /-- Planar repelling spiral matrix `[[1, -2], [2, 1]]` (`trace = 2 > 0`, `det = 5 > 0`). -/
 def repellingSpiralMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, -2], ![2, 1]]
+
 theorem repellingSpiralMatrix_def : repellingSpiralMatrix = Matrix.of ![![1, -2], ![2, 1]] := rfl
+
 /-- Positive witness for planar repelling instability without real eigenvalues. -/
 theorem not_isLyapunovStable_repellingSpiralMatrix :
     0 < repellingSpiralMatrix.trace ∧ 0 < repellingSpiralMatrix.det ∧

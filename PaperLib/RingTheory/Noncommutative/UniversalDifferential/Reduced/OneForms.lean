@@ -94,8 +94,10 @@ private noncomputable def sqZeroPiece (p : ℤ) :
 
 private lemma mem_sqZeroPiece_zero {z : TrivSqZeroExt A (RelativeOneForms k A)} :
     z ∈ sqZeroPiece k A 0 ↔ z.snd = 0 := by simp [sqZeroPiece]
+
 private lemma mem_sqZeroPiece_one {z : TrivSqZeroExt A (RelativeOneForms k A)} :
     z ∈ sqZeroPiece k A 1 ↔ z.fst = 0 := by simp [sqZeroPiece]
+
 private lemma eq_zero_of_mem_sqZeroPiece {p : ℤ} {z : TrivSqZeroExt A (RelativeOneForms k A)}
     (hp0 : p ≠ 0) (hp1 : p ≠ 1) (hz : z ∈ sqZeroPiece k A p) : z = 0 := by
   simpa [sqZeroPiece, hp0, hp1] using hz
@@ -105,6 +107,7 @@ private noncomputable def sqZeroProjZero :
   ((TrivSqZeroExt.inlAlgHom k A (RelativeOneForms k A)).toLinearMap.comp
     (TrivSqZeroExt.fstHom k A (RelativeOneForms k A)).toLinearMap).codRestrict _
     fun _ ↦ by rw [mem_sqZeroPiece_zero]; simp
+
 private noncomputable def sqZeroProjOne :
     TrivSqZeroExt A (RelativeOneForms k A) →ₗ[k] ↥(sqZeroPiece k A 1) :=
   (((TrivSqZeroExt.inrHom A (RelativeOneForms k A)).restrictScalars k).comp

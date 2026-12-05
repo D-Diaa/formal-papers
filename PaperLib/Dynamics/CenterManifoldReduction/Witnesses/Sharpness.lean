@@ -111,6 +111,7 @@ theorem not_isDissipativeSlowSystem_degenFast :
         planarSlowProj planarSlowProj planarSlowIncl (fun _ ↦ 0) (fun _ ↦ 1) := fun hE ↦
   one_ne_zero (congr_arg Prod.snd <| hE.eq_zero_of_spectralProj_eq_zero (w := ((0 : ℝ), (1 : ℝ)))
     (mem_univ 0) rfl (Subsingleton.elim _ _) rfl)
+
 /-- The degenerate zero-linearization system fails `Dynamics.IsSectorialSlowSystem`. -/
 theorem not_isSectorialSlowSystem_degenFast :
     ¬ IsSectorialSlowSystem Set.univ (ContinuousLinearMap.id ℝ (ℝ × ℝ))
@@ -122,21 +123,26 @@ theorem not_isSectorialSlowSystem_degenFast :
 (0, (\alpha y_1 - \beta y_2, \beta y_1 + \alpha y_2))$. -/
 def spiralFastEvolutionOp (α β : ℝ) (vp : (ℝ × (ℝ × ℝ)) × ℝ) : ℝ × (ℝ × ℝ) :=
   (0, (α * vp.1.2.1 - β * vp.1.2.2, β * vp.1.2.1 + α * vp.1.2.2))
+
 /-- Definitional expansion of `Dynamics.spiralFastEvolutionOp`. -/
 lemma spiralFastEvolutionOp_def (α β : ℝ) : spiralFastEvolutionOp α β =
     fun vp ↦ (0, (α * vp.1.2.1 - β * vp.1.2.2, β * vp.1.2.1 + α * vp.1.2.2)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.spiralFastEvolutionOp` on pairs `(v, p)`. -/
 @[simp, grind =]
 lemma spiralFastEvolutionOp_apply (α β : ℝ) (v : ℝ × (ℝ × ℝ)) (p : ℝ) :
     spiralFastEvolutionOp α β (v, p) = (0, (α * v.2.1 - β * v.2.2, β * v.2.1 + α * v.2.2)) := rfl
+
 /-- Fast-spiral linear operator with eigenvalues $\alpha \pm i \beta$. -/
 def spiralFastLinearOp (α β : ℝ) (_ : ℝ) : ℝ × (ℝ × ℝ) →L[ℝ] ℝ × (ℝ × ℝ) :=
   (inr ℝ ℝ (ℝ × ℝ)).comp ((((α • fst ℝ ℝ ℝ) - (β • snd ℝ ℝ ℝ)).prod
     ((β • fst ℝ ℝ ℝ) + (α • snd ℝ ℝ ℝ))).comp (snd ℝ ℝ (ℝ × ℝ)))
+
 /-- Definitional expansion of `Dynamics.spiralFastLinearOp`. -/
 lemma spiralFastLinearOp_def (α β : ℝ) : spiralFastLinearOp α β = fun _ ↦
     (inr ℝ ℝ (ℝ × ℝ)).comp ((((α • fst ℝ ℝ ℝ) - (β • snd ℝ ℝ ℝ)).prod
       ((β • fst ℝ ℝ ℝ) + (α • snd ℝ ℝ ℝ))).comp (snd ℝ ℝ (ℝ × ℝ))) := rfl
+
 /-- Pointwise evaluation of `Dynamics.spiralFastLinearOp`. -/
 @[simp, grind =]
 lemma spiralFastLinearOp_apply (α β u : ℝ) (v : ℝ × (ℝ × ℝ)) :
@@ -153,6 +159,7 @@ theorem not_isDissipativeSlowSystem_spiralFast {α : ℝ} (hα : -1 < α) (β : 
     (α := α) (β := -β) (mem_univ 0) rfl rfl (Subsingleton.elim _ _) (Subsingleton.elim _ _)
     (by ext <;> simp) (by ext <;> simp) (by simpa using hα)
     (fun h ↦ one_ne_zero (congr_arg (fun p ↦ p.1.2.1) h))
+
 /-- Undamped oscillatory center ($\alpha = 0, \beta = 1$, eigenvalues $\pm i$) fails
 `Dynamics.IsDissipativeSlowSystem`. -/
 theorem not_isDissipativeSlowSystem_oscillatoryCenter :
@@ -161,6 +168,7 @@ theorem not_isDissipativeSlowSystem_oscillatoryCenter :
         coupledSlowAmpGauge coupledSlowAmpGauge coupledSlowEquilEmbed
         (spiralFastLinearOp 0 1) (fun _ ↦ 1) :=
   not_isDissipativeSlowSystem_spiralFast (by norm_num) 1
+
 /-- The oscillatory center operator $L_0(0, (y_1, y_2)) = (0, (-y_2, y_1))$ is bijective on
 $\ker \Pi_V$ at $\lambda = 0$. -/
 theorem existsUnique_oscillatoryCenter_fast (z : ℝ × (ℝ × ℝ)) (hz : coupledSlowAmpGauge z = 0) :
@@ -170,6 +178,7 @@ theorem existsUnique_oscillatoryCenter_fast (z : ℝ × (ℝ × ℝ)) (hz : coup
   have h2 : -w₃ = z₂ := by simpa using congr_arg (fun v : ℝ × (ℝ × ℝ) ↦ v.2.1) heq
   have h3 : w₂ = z₃ := by simpa using congr_arg (fun v : ℝ × (ℝ × ℝ) ↦ v.2.2) heq
   exact Prod.ext hw₁ (Prod.ext h3 (by linarith))
+
 /-- Unstable right-half-plane spiral ($\alpha = 1, \beta = 2$, eigenvalues $1 \pm 2 i$) fails
 `Dynamics.IsDissipativeSlowSystem`. -/
 theorem not_isDissipativeSlowSystem_unstableSpiral :
@@ -183,9 +192,11 @@ theorem not_isDissipativeSlowSystem_unstableSpiral :
 \mathbf{1}_{p = 0})$. -/
 noncomputable def nonsmoothSlowEvolutionOp (vp : (ℝ × ℝ) × ℝ) : ℝ × ℝ :=
   (0, -vp.1.2 + if vp.2 = 0 then 0 else 1)
+
 /-- Definitional expansion of `Dynamics.nonsmoothSlowEvolutionOp`. -/
 lemma nonsmoothSlowEvolutionOp_def :
     nonsmoothSlowEvolutionOp = fun vp ↦ (0, -vp.1.2 + if vp.2 = 0 then 0 else 1) := rfl
+
 /-- Pointwise evaluation of `Dynamics.nonsmoothSlowEvolutionOp` on pairs `(v, p)`. -/
 @[simp, grind =]
 lemma nonsmoothSlowEvolutionOp_apply (v : ℝ × ℝ) (p : ℝ) :
@@ -202,6 +213,7 @@ theorem isSectorialSlowSystem_nonsmoothSlow :
       rw [show (fun v : ℝ × ℝ ↦ nonsmoothSlowEvolutionOp (v, 0)) = driftSlowLinearOp u by
         ext ⟨vx, vy⟩ <;> simp]; exact (driftSlowLinearOp u).hasFDerivAt)
     (fun u _ ↦ hasFastSpectralGap_driftSlow u)
+
 /-- `nonsmoothSlowEvolutionOp` fails $C^m$-smoothness near $\mathbb{E}_0(\mathbb{R})$ for every
 $m \in \mathbb{N}$. -/
 theorem not_isSmoothNearEquilSet_nonsmoothSlow (m : ℕ) :
@@ -217,6 +229,7 @@ theorem not_isSmoothNearEquilSet_nonsmoothSlow (m : ℕ) :
   have hlt := hball (by
     rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]; exact half_lt_self hδ)
   have hne : δ / 2 ≠ 0 := (half_pos hδ).ne'; simp [hne] at hlt; norm_num at hlt
+
 /-- `nonsmoothSlowEvolutionOp` admits no continuous invariant chart on any $\Omega(\mathbb{R}, r)$
 with $r(0) > 0$ and $r$ continuous at $0$. -/
 theorem not_exists_continuous_invariantChart_nonsmoothSlow :
@@ -259,6 +272,7 @@ theorem isDissipativeSlowSystem_incompBoundary :
       (fun vp : (ℝ × ℝ) × ℝ ↦ ((0 : ℝ), -vp.1.2)) (fun vp : (ℝ × ℝ) × ℝ ↦ vp.2)
       planarSlowProj planarSlowProj planarSlowIncl driftSlowLinearOp (fun _ ↦ 1) :=
   isDissipative_negSnd isAmplitudeSplitting_planarSlow (fun _ ↦ rfl)
+
 /-- The overdetermined boundary system is $C^m$-smooth everywhere for every $m \in \mathbb{N}$. -/
 theorem isSmoothNearEquilSet_incompBoundary (m : ℕ) :
     IsSmoothNearEquilSet Set.univ planarSlowIncl (fun vp : (ℝ × ℝ) × ℝ ↦ ((0 : ℝ), -vp.1.2))
@@ -266,6 +280,7 @@ theorem isSmoothNearEquilSet_incompBoundary (m : ℕ) :
   (isSmoothNearEquilSet_iff ..).mpr ⟨Set.univ, isOpen_univ, subset_univ _,
     (contDiff_const.prodMk (contDiff_snd.comp contDiff_fst).neg).contDiffOn,
     contDiff_snd.contDiffOn⟩
+
 /-- The overdetermined boundary system fails `Dynamics.IsSectorialSlowSystem`. -/
 theorem not_isSectorialSlowSystem_incompBoundary :
     ¬ IsSectorialSlowSystem Set.univ (ContinuousLinearMap.id ℝ (ℝ × ℝ))
@@ -273,6 +288,7 @@ theorem not_isSectorialSlowSystem_incompBoundary :
         planarSlowProj planarSlowProj planarSlowIncl driftSlowLinearOp (fun _ ↦ 1) := fun hS ↦ by
   obtain ⟨w, hw⟩ := hS.surjective_fderiv_boundaryOp (mem_univ 0) 1
   simp only [fderiv_const_apply, zero_apply] at hw; exact zero_ne_one hw
+
 /-- The overdetermined boundary system admits no invariant chart on any $\Omega(\mathbb{R}, r)$
 with $r(0) > 0$. -/
 theorem not_exists_invariantChart_incompBoundary :
@@ -295,12 +311,14 @@ theorem isDissipativeSlowSystem_underdeterminedDomain :
     fun _ _ ↦ ⟨fun _ ↦ rfl, fun _ _ ↦ rfl, zero_lt_one, normSeminorm ℝ (ℝ × ℝ), 1, 1,
       zero_lt_one, zero_lt_one, fun z ↦ by simp, fun z _ ↦ by simp, fun w _ _ hw _ ↦ by
         have hw0 : w = 0 := hw; simp [hw0]⟩⟩
+
 /-- The underdetermined domain system is $C^m$-smooth everywhere for every $m \in \mathbb{N}$. -/
 theorem isSmoothNearEquilSet_underdeterminedDomain (m : ℕ) :
     IsSmoothNearEquilSet Set.univ (ContinuousLinearMap.id ℝ ℝ) (fun vp : ℝ × ℝ ↦ ((0 : ℝ), vp.2))
       (fun _ : ℝ × ℝ ↦ (0 : Fin 0 → ℝ)) m :=
   (isSmoothNearEquilSet_iff ..).mpr ⟨Set.univ, isOpen_univ, subset_univ _,
     (contDiff_const.prodMk contDiff_snd).contDiffOn, contDiffOn_const⟩
+
 /-- The underdetermined domain system fails `Dynamics.IsSectorialSlowSystem`. -/
 theorem not_isSectorialSlowSystem_underdeterminedDomain :
     ¬ IsSectorialSlowSystem Set.univ planarSlowIncl (fun vp : ℝ × ℝ ↦ ((0 : ℝ), vp.2))
@@ -309,6 +327,7 @@ theorem not_isSectorialSlowSystem_underdeterminedDomain :
   obtain ⟨w, _, hw_res, _⟩ := hS.bordered_surjective (mem_univ 0) le_rfl (z := (0, 1)) rfl 0
   simp only [zero_smul, zero_apply, sub_zero] at hw_res
   exact zero_ne_one (congr_arg Prod.snd hw_res)
+
 /-- The underdetermined domain system admits no invariant chart on any $\Omega(\mathbb{R}, r)$
 with $r(0) > 0$. -/
 theorem not_exists_invariantChart_underdeterminedDomain :
@@ -328,11 +347,14 @@ section AuxiliaryPredicateWitnesses
 
 /-- Flat equilibrium chart map $\Phi_0(u, p) = (u, (0, 0))$ on $\mathbb{R} \times \mathbb{R}$. -/
 def flatEquilChartMap (up : ℝ × ℝ) : ℝ × (ℝ × ℝ) := (up.1, (0, 0))
+
 /-- Definitional expansion of `Dynamics.flatEquilChartMap`. -/
 lemma flatEquilChartMap_def : flatEquilChartMap = fun up ↦ (up.1, (0, 0)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.flatEquilChartMap` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma flatEquilChartMap_apply (u p : ℝ) : flatEquilChartMap (u, p) = (u, (0, 0)) := rfl
+
 /-- **Auxiliary Witness 1**: $(\Phi_0, 0)$ fails chart invariance on the boundary-coupled system
 over $\Omega(\mathbb{R}, 1)$ at $(1, 1/2)$. -/
 theorem not_isInvariantEvolutionaryChartOn_flatEquilChart :
@@ -343,6 +365,7 @@ theorem not_isInvariantEvolutionaryChartOn_flatEquilChart :
     have hbc := hC.boundaryOp_chartMap_eq_zero (u := 1) (p := 1 / 2)
       ⟨trivial, by rw [Real.norm_eq_abs, abs_of_pos (by positivity)]; norm_num⟩
     simp at hbc
+
 /-- $(\Phi_0, 0)$ fails `Dynamics.HasSlowManifoldEmergence` on $\Omega(\mathbb{R}, 1)$. -/
 theorem not_hasSlowManifoldEmergence_flatEquilChart :
     ¬ HasSlowManifoldEmergence Set.univ coupledSlowDomainEmbed coupledSlowEvolutionOp
@@ -350,6 +373,7 @@ theorem not_hasSlowManifoldEmergence_flatEquilChart :
         coupledSlowLinearOp (fun _ ↦ 1) flatEquilChartMap coupledSlowReducedField (fun _ ↦ 1) :=
   fun hem ↦ not_isInvariantEvolutionaryChartOn_flatEquilChart
     (hasSlowManifoldEmergence_iff.mp hem).2.2.1
+
 /-- $(\Phi_0, 0)$ fails `Dynamics.HasSlowManifoldResidualApprox` on $\Omega(\mathbb{R}, 1)$. -/
 theorem not_hasSlowManifoldResidualApprox_flatEquilChart :
     ¬ HasSlowManifoldResidualApprox Set.univ coupledSlowDomainEmbed coupledSlowEvolutionOp
@@ -357,6 +381,7 @@ theorem not_hasSlowManifoldResidualApprox_flatEquilChart :
         coupledSlowLinearOp (fun _ ↦ 1) flatEquilChartMap coupledSlowReducedField (fun _ ↦ 1) :=
   fun happ ↦ not_isInvariantEvolutionaryChartOn_flatEquilChart
     (hasSlowManifoldResidualApprox_iff.mp happ).2.2.1
+
 /-- $(\Phi_0, 0)$ fails `Dynamics.IsSlowManifoldReductionChart` for every $m \in \mathbb{N}$. -/
 theorem not_isSlowManifoldReductionChart_flatEquilChart (m : ℕ) :
     ¬ IsSlowManifoldReductionChart Set.univ coupledSlowDomainEmbed coupledSlowEvolutionOp
@@ -369,13 +394,16 @@ theorem not_isSlowManifoldReductionChart_flatEquilChart (m : ℕ) :
 /-- Fast-relaxing curve $v_+(t) = (1, (1 + e^{-t}, 2 + e^{-t}))$ at parameter $p = 1$. -/
 noncomputable def coupledSlowRelaxingTrajectory (t : ℝ) : ℝ × (ℝ × ℝ) :=
   (1, (1 + Real.exp (-t), 2 + Real.exp (-t)))
+
 /-- Definitional expansion of `Dynamics.coupledSlowRelaxingTrajectory`. -/
 lemma coupledSlowRelaxingTrajectory_def :
     coupledSlowRelaxingTrajectory = fun t ↦ (1, (1 + Real.exp (-t), 2 + Real.exp (-t))) := rfl
+
 /-- Pointwise evaluation of `Dynamics.coupledSlowRelaxingTrajectory`. -/
 @[simp, grind =]
 lemma coupledSlowRelaxingTrajectory_apply (t : ℝ) :
     coupledSlowRelaxingTrajectory t = (1, (1 + Real.exp (-t), 2 + Real.exp (-t))) := rfl
+
 /-- **Auxiliary Witness 2 (Positive)**: `coupledSlowRelaxingTrajectory` is an admissible
 evolutionary trajectory of the boundary-coupled system on $[0, 1]$ at $p = 1$. -/
 theorem isAdmissibleEvolutionaryTrajectory_coupledSlowRelaxing :
@@ -392,6 +420,7 @@ theorem isAdmissibleEvolutionaryTrajectory_coupledSlowRelaxing :
       (0, -Real.exp (-t)) t := (hasDerivAt_const t (1 : ℝ)).prodMk (hexp.const_add 1)
   rw [show coupledSlowEvolutionOp (coupledSlowRelaxingTrajectory t, 1) = (0, -Real.exp (-t)) by
     ext <;> simp]; exact htot.hasDerivWithinAt
+
 /-- **Auxiliary Witness 2 (Negative)**: the constant curve $v_-(t) = (1, (0, 0))$ violates
 $\mathcal{B}(v_-(0), 1) = 0$. -/
 theorem not_isAdmissibleEvolutionaryTrajectory_flatConst :
@@ -405,9 +434,11 @@ private lemma evolutionaryTangencyResidual_flatEquil (u p : ℝ) :
       flatEquilChartMap coupledSlowReducedField (u, p) = (0, 2 * p * u ^ 2) := by
   rw [evolutionaryTangencyResidual_apply, coupledSlowReducedField_apply, map_zero, map_zero]
   ext <;> simp
+
 private lemma evolutionaryBoundaryResidual_flatEquil (u p : ℝ) :
     evolutionaryBoundaryResidual coupledSlowBoundaryOp flatEquilChartMap (u, p) = -(p * u ^ 2) := by
   simp
+
 /-- **Auxiliary Witness 3 (Positive)**: $(\Phi_0, 0)$ is locally uniformly order-$1$
 residual-accurate on $\Omega(\mathbb{R}, 1)$. -/
 theorem isAsymptoticSlowChartApprox_flatEquilChart_one :
@@ -464,6 +495,7 @@ theorem isAsymptoticSlowChartApprox_flatEquilChart_one :
     have h1 : |p| * |u₁ + u₂| ≤ 2 * (|u₀| + 1) := by
       nlinarith [abs_nonneg p, abs_nonneg (u₁ + u₂)]
     exact mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
+
 /-- **Auxiliary Witness 3 (Negative)**: $(\Phi_0, 0)$ fails locally uniform order-$2$ residual
 accuracy on $\Omega(\mathbb{R}, 1)$ at $u_0 = 1$. -/
 theorem not_isAsymptoticSlowChartApprox_flatEquilChart_two :
@@ -488,6 +520,7 @@ theorem hasUniformResidualErrorTransfer_coupledSlow_flatEquil_one :
   ((hasSlowManifoldResidualApprox_iff.mp hasSlowManifoldResidualApprox_coupledSlow).2.2.2 1 le_rfl
     flatEquilChartMap coupledSlowReducedField (fun _ ↦ 1) (fun _ _ ↦ zero_lt_one) continuousOn_const
     isAsymptoticSlowChartApprox_flatEquilChart_one).2.2
+
 /-- **Auxiliary Witness 4 (Negative)**: reversing the curved chart and flat chart fails open-collar
 uniform order-$2$ residual-to-error transfer over $r = r_{\mathrm{app}} = 1$. -/
 theorem not_hasUniformResidualErrorTransfer_flatEquil_coupledSlow_two :
@@ -522,13 +555,16 @@ theorem not_hasUniformResidualErrorTransfer_flatEquil_coupledSlow_two :
 /-- First-order fast-fiber homological correction $\Phi'_1(u, p) = (0, (p u^2, 2 p u^2))$. -/
 def firstOrderCoupledCorrMap (up : ℝ × ℝ) : ℝ × (ℝ × ℝ) :=
   (0, (up.2 * up.1 ^ 2, 2 * up.2 * up.1 ^ 2))
+
 /-- Definitional expansion of `Dynamics.firstOrderCoupledCorrMap`. -/
 lemma firstOrderCoupledCorrMap_def :
     firstOrderCoupledCorrMap = fun up ↦ (0, (up.2 * up.1 ^ 2, 2 * up.2 * up.1 ^ 2)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.firstOrderCoupledCorrMap` on pairs `(u, p)`. -/
 @[simp, grind =]
 lemma firstOrderCoupledCorrMap_apply (u p : ℝ) :
     firstOrderCoupledCorrMap (u, p) = (0, (p * u ^ 2, 2 * p * u ^ 2)) := rfl
+
 /-- **Auxiliary Witness 5 (Positive)**: `firstOrderCoupledCorrMap` with zero slow update solves the
 evolutionary homological equation driven by the flat-chart residuals at every $(u, p)$. -/
 theorem solvesEvolutionaryHomologicalEq_firstOrderCoupled (u p : ℝ) :
@@ -548,6 +584,7 @@ theorem solvesEvolutionaryHomologicalEq_firstOrderCoupled (u p : ℝ) :
         (((snd ℝ ℝ ℝ) - (fst ℝ ℝ ℝ)).comp (snd ℝ ℝ (ℝ × ℝ))) by ext ⟨_, _, _⟩; simp]
     exact ContinuousLinearMap.hasFDerivAt _
   rw [hB.fderiv, evolutionaryBoundaryResidual_flatEquil]; simp; ring
+
 /-- **Auxiliary Witness 5 (Negative)**: the zero correction $(0, 0)$ fails
 `PaperLib.Dynamics.SolvesEvolutionaryHomologicalEq` at $(1, 1)$. -/
 theorem not_solvesEvolutionaryHomologicalEq_zero_coupledSlow :
@@ -561,11 +598,14 @@ theorem not_solvesEvolutionaryHomologicalEq_zero_coupledSlow :
 
 /-- Tilted amplitude gauge $\Pi_V(u, y) = u + y$ on $\mathbb{R} \times \mathbb{R}$. -/
 def tiltedGaugeAmpGauge : ℝ × ℝ →L[ℝ] ℝ := fst ℝ ℝ ℝ + snd ℝ ℝ ℝ
+
 /-- Definitional expansion of `Dynamics.tiltedGaugeAmpGauge`. -/
 lemma tiltedGaugeAmpGauge_def : tiltedGaugeAmpGauge = fst ℝ ℝ ℝ + snd ℝ ℝ ℝ := rfl
+
 /-- Pointwise evaluation of `Dynamics.tiltedGaugeAmpGauge`. -/
 @[simp, grind =]
 lemma tiltedGaugeAmpGauge_apply (v : ℝ × ℝ) : tiltedGaugeAmpGauge v = v.1 + v.2 := rfl
+
 /-- **Auxiliary Witness 6**: equipping $\mathcal{F}((u, y), p) = (0, -y)$ with the tilted
 amplitude gauge $\Pi_V(u, y) = u + y$ and spectral projection $\Pi_W(u, y) = u$ yields a genuine
 `Dynamics.IsSectorialSlowSystem`. -/
@@ -576,8 +616,10 @@ theorem isSectorialSlowSystem_tiltedGauge :
   let hD := isSectorialSlowSystem_iff.mp isSectorialSlowSystem_driftSlow
   isSectorialSlowSystem_iff.mpr ⟨isDissipative_negSnd (fun u ↦ add_zero u) (fun _ ↦ rfl),
     hD.2.1, hD.2.2.1, ⟨tiltedGaugeAmpGauge, ContinuousLinearMap.ext fun _ ↦ rfl⟩, hD.2.2.2.2⟩
+
 /-- The tilted fast vector $w = (1, -1)$ lies in $\ker(\Pi_V)$ for `tiltedGaugeAmpGauge`. -/
 theorem tiltedGaugeAmpGauge_fastVec_eq_zero : tiltedGaugeAmpGauge (1, -1) = 0 := by simp
+
 /-- $\ker(\Pi_V)$ is not $L_0$-invariant under the tilted amplitude gauge:
 $\Pi_V(L_0(1, -1)) = 1 \ne 0$. -/
 theorem tiltedGaugeAmpGauge_linearOp_fastVec_ne_zero :

@@ -50,6 +50,7 @@ noncomputable def feynmanKacPredTestFun (η₀ : Measure (E 0))
       measureEval (feynmanKacFlow η₀ M G i) (feynmanKacCompPotential M G i t)) *
     (kernelMarkovOp (feynmanKacMarkovKernel M G i t) h x -
       measureEval (feynmanKacFlow η₀ M G t) h)
+
 /-- Definitional unfolding of `feynmanKacPredTestFun`. -/
 lemma feynmanKacPredTestFun_def (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
@@ -59,6 +60,7 @@ lemma feynmanKacPredTestFun_def (η₀ : Measure (E 0))
           measureEval (feynmanKacFlow η₀ M G i) (feynmanKacCompPotential M G i t)) *
         (kernelMarkovOp (feynmanKacMarkovKernel M G i t) h x -
           measureEval (feynmanKacFlow η₀ M G t) h) := rfl
+
 /-- Asymptotic variance $\sigma_t^2(h) = \sum_{i=0}^t \eta_i((h_i^{(t)} - \eta_i(h_i^{(t)}))^2)$
 for the multinomial Feynman–Kac prediction CLT at generation $t$. -/
 noncomputable def feynmanKacAsympVar (η₀ : Measure (E 0))
@@ -68,6 +70,7 @@ noncomputable def feynmanKacAsympVar (η₀ : Measure (E 0))
     measureEval (feynmanKacFlow η₀ M G i) fun x ↦
       (feynmanKacPredTestFun η₀ M G i t h x -
         measureEval (feynmanKacFlow η₀ M G i) (feynmanKacPredTestFun η₀ M G i t h)) ^ 2
+
 /-- Definitional unfolding of `feynmanKacAsympVar`. -/
 lemma feynmanKacAsympVar_def (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
@@ -77,6 +80,7 @@ lemma feynmanKacAsympVar_def (η₀ : Measure (E 0))
         measureEval (feynmanKacFlow η₀ M G i) fun x ↦
           (feynmanKacPredTestFun η₀ M G i t h x -
             measureEval (feynmanKacFlow η₀ M G i) (feynmanKacPredTestFun η₀ M G i t h)) ^ 2 := rfl
+
 /-- Nonnegativity of `feynmanKacAsympVar`. -/
 lemma feynmanKacAsympVar_nonneg (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
@@ -84,17 +88,20 @@ lemma feynmanKacAsympVar_nonneg (η₀ : Measure (E 0))
     0 ≤ feynmanKacAsympVar η₀ M G t h := by
   rw [feynmanKacAsympVar_def]
   exact Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Nonnegative real (`ℝ≥0`) version of `feynmanKacAsympVar`. -/
 noncomputable def feynmanKacAsympVarNN (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) : ℝ≥0 :=
   ⟨feynmanKacAsympVar η₀ M G t h, feynmanKacAsympVar_nonneg η₀ M G t h⟩
+
 /-- Coercion of `feynmanKacAsympVarNN` to `ℝ`. -/
 @[simp, grind =]
 lemma coe_feynmanKacAsympVarNN (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) :
     (feynmanKacAsympVarNN η₀ M G t h : ℝ) = feynmanKacAsympVar η₀ M G t h := rfl
+
 /-- Asymptotic variance for a terminal Boltzmann–Gibbs reweighted empirical measure
 $\Psi_g(\eta_t^S)(h)$ with arbitrary positive bounded measurable weight $g : E_t \to \mathbb{R}$,
 defined as `feynmanKacAsympVar` applied to $\frac{g(x)}{\eta_t(g)}(h(x) - \Psi_g(\eta_t)(h))$. -/
@@ -104,6 +111,7 @@ noncomputable def feynmanKacReweightedAsympVar (η₀ : Measure (E 0))
   feynmanKacAsympVar η₀ M G t fun x ↦
     (g x / measureEval (feynmanKacFlow η₀ M G t) g) *
       (h x - measureEval (boltzmannGibbs g (feynmanKacFlow η₀ M G t)) h)
+
 /-- Definitional unfolding of `feynmanKacReweightedAsympVar`. -/
 lemma feynmanKacReweightedAsympVar_def (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
@@ -112,17 +120,20 @@ lemma feynmanKacReweightedAsympVar_def (η₀ : Measure (E 0))
       feynmanKacAsympVar η₀ M G t fun x ↦
         (g x / measureEval (feynmanKacFlow η₀ M G t) g) *
           (h x - measureEval (boltzmannGibbs g (feynmanKacFlow η₀ M G t)) h) := rfl
+
 /-- Nonnegativity of `feynmanKacReweightedAsympVar`. -/
 lemma feynmanKacReweightedAsympVar_nonneg (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (g h : E t → ℝ) :
     0 ≤ feynmanKacReweightedAsympVar η₀ M G t g h :=
   feynmanKacAsympVar_nonneg η₀ M G t _
+
 /-- Nonnegative real (`ℝ≥0`) version of `feynmanKacReweightedAsympVar`. -/
 noncomputable def feynmanKacReweightedAsympVarNN (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (g h : E t → ℝ) : ℝ≥0 :=
   ⟨feynmanKacReweightedAsympVar η₀ M G t g h, feynmanKacReweightedAsympVar_nonneg η₀ M G t g h⟩
+
 /-- Coercion of `feynmanKacReweightedAsympVarNN` to `ℝ`. -/
 @[simp, grind =]
 lemma coe_feynmanKacReweightedAsympVarNN (η₀ : Measure (E 0))
@@ -130,29 +141,34 @@ lemma coe_feynmanKacReweightedAsympVarNN (η₀ : Measure (E 0))
     (t : ℕ) (g h : E t → ℝ) :
     (feynmanKacReweightedAsympVarNN η₀ M G t g h : ℝ) =
       feynmanKacReweightedAsympVar η₀ M G t g h := rfl
+
 /-- Asymptotic variance $\widehat{\sigma}_t^2(h)$ for the Boltzmann–Gibbs updated empirical
 measure $\widehat{\eta}_t^S = \Psi_{G_t}(\eta_t^S)$. -/
 noncomputable def feynmanKacWeightedAsympVar (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) : ℝ :=
   feynmanKacReweightedAsympVar η₀ M G t (G t) h
+
 /-- Definitional unfolding of `feynmanKacWeightedAsympVar`. -/
 lemma feynmanKacWeightedAsympVar_def (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) :
     feynmanKacWeightedAsympVar η₀ M G t h =
       feynmanKacReweightedAsympVar η₀ M G t (G t) h := rfl
+
 /-- Nonnegativity of `feynmanKacWeightedAsympVar`. -/
 lemma feynmanKacWeightedAsympVar_nonneg (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) :
     0 ≤ feynmanKacWeightedAsympVar η₀ M G t h :=
   feynmanKacReweightedAsympVar_nonneg η₀ M G t (G t) h
+
 /-- Nonnegative real (`ℝ≥0`) version of `feynmanKacWeightedAsympVar`. -/
 noncomputable def feynmanKacWeightedAsympVarNN (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) : ℝ≥0 :=
   feynmanKacReweightedAsympVarNN η₀ M G t (G t) h
+
 /-- Coercion of `feynmanKacWeightedAsympVarNN` to `ℝ`. -/
 @[simp, grind =]
 lemma coe_feynmanKacWeightedAsympVarNN (η₀ : Measure (E 0))
@@ -160,6 +176,7 @@ lemma coe_feynmanKacWeightedAsympVarNN (η₀ : Measure (E 0))
     (t : ℕ) (h : E t → ℝ) :
     (feynmanKacWeightedAsympVarNN η₀ M G t h : ℝ) =
       feynmanKacWeightedAsympVar η₀ M G t h := rfl
+
 private lemma measureEval_pos_of_pos_clt {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {g : X → ℝ} (hg : IsBoundedMeasurable g) (hpos : ∀ x, 0 < g x) :
     0 < measureEval μ g := by
@@ -167,16 +184,19 @@ private lemma measureEval_pos_of_pos_clt {X : Type*} [MeasurableSpace X] {μ : M
   refine (integral_pos_iff_support_of_nonneg (fun x ↦ (hpos x).le) hg.integrable_finite).mpr ?_
   rw [show Function.support g = Set.univ from Set.eq_univ_of_forall fun x ↦ (hpos x).ne']
   simp
+
 private lemma isBoundedMeasurable_sub_const_clt {α : Type*} [MeasurableSpace α] {f : α → ℝ}
     (hf : IsBoundedMeasurable f) (c : ℝ) : IsBoundedMeasurable (fun x ↦ f x - c) := by
   rcases hf with ⟨hfm, B, hB⟩
   exact ⟨hfm.sub measurable_const, B + |c|, fun x ↦ (abs_sub _ _).trans (add_le_add (hB x) le_rfl)⟩
+
 private lemma isBoundedMeasurable_sq_clt {α : Type*} [MeasurableSpace α] {f : α → ℝ}
     (hf : IsBoundedMeasurable f) : IsBoundedMeasurable (fun x ↦ f x ^ 2) := by
   rcases hf with ⟨hfm, B, hB⟩
   exact ⟨hfm.pow_const 2, B ^ 2, fun x ↦ by
     rw [abs_of_nonneg (sq_nonneg (f x)), ← sq_abs]
     exact pow_le_pow_left₀ (abs_nonneg _) (hB x) 2⟩
+
 /-- Bounded measurability of `feynmanKacPredTestFun`. -/
 lemma isBoundedMeasurable_feynmanKacPredTestFun {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
@@ -194,6 +214,7 @@ lemma isBoundedMeasurable_feynmanKacPredTestFun {η₀ : Measure (E 0)}
     ext x; rw [feynmanKacPredTestFun_def]; ring
   rw [hfn]
   exact (hG.const_mul _).mul (isBoundedMeasurable_sub_const_clt hP _)
+
 /-- At the terminal generation `i = t`, `feynmanKacPredTestFun η₀ M G t t h x = h x - η_t(h)`. -/
 lemma feynmanKacPredTestFun_self {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
@@ -214,6 +235,7 @@ lemma feynmanKacPredTestFun_self {η₀ : Measure (E 0)}
   have hm1 : measureEval (feynmanKacFlow η₀ M G t) (fun _ : E t ↦ (1 : ℝ)) = 1 := by
     simp [measureEval_apply]
   rw [hpot1, hm1, div_one, one_mul, hkh]
+
 /-- Centering identity: $\eta_i(h_i^{(t)}) = 0$ for every $i \le t$. -/
 lemma measureEval_feynmanKacPredTestFun_eq_zero {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
@@ -239,6 +261,7 @@ lemma measureEval_feynmanKacPredTestFun_eq_zero {η₀ : Measure (E 0)}
   rw [hfn, measureEval_const_mul, ← hbg_eval,
     measureEval_mul_sub_measureEval_boltzmannGibbs_eq_zero hG
       (fun x ↦ (feynmanKacCompPotential_pos hreg hit x).le) hGpos hP, mul_zero]
+
 /-- Exact semigroup difference decomposition isolating the linear backward-propagated term
 $h_i^{(t)}$ and the second-order centering remainder: for any probability measures $\mu, \nu$ on
 $E_i$,
@@ -304,6 +327,7 @@ theorem measureEval_feynmanKacSemigroup_sub_eq {η₀ : Measure (E 0)}
     measureEval_feynmanKacSemigroup_eq_div hreg hit ν hh, hexp μ, hexp ν]
   field_simp [hG_μ.ne', hG_ν.ne', hG_η.ne']
   ring
+
 /-- Exact telescoping decomposition of $(\eta_t^S - \eta_t)(h)$ into the backward-propagated
 local martingale differences $(\eta_i^S - \widehat{\eta}_i^S)(h_i^{(t)})$ and quadratic centering
 remainders. -/
@@ -335,6 +359,7 @@ theorem measureEval_feynmanKacParticleEmpirical_sub_eq_sum {η₀ : Measure (E 0
   have hit : i ≤ t := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   have := isProbabilityMeasure_feynmanKacPredRef_empirical hreg hS i ω
   exact measureEval_feynmanKacSemigroup_sub_eq hreg hit _ _ hh
+
 private noncomputable def fkMartingaleEntry (η₀ : Measure (E 0))
     (M : ∀ t, Kernel (E t) (E (t + 1))) (G : ∀ t, E t → ℝ)
     (t : ℕ) (h : E t → ℝ) (S m : ℕ) (ω : FeynmanKacParticleSpace E S) : ℝ :=
@@ -343,6 +368,7 @@ private noncomputable def fkMartingaleEntry (η₀ : Measure (E 0))
     let j : Fin S := ⟨m % S, Nat.mod_lt m hS⟩
     (√(S : ℝ))⁻¹ * feynmanKacParticleDiff η₀ M G S i j (feynmanKacPredTestFun η₀ M G i t h) ω
   else 0
+
 private lemma fkMartingaleEntry_of_pos {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
     (t : ℕ) (h : E t → ℝ) {S : ℕ} (hS : 1 ≤ S) (i : ℕ) (j : Fin S)
@@ -361,6 +387,7 @@ private lemma fkMartingaleEntry_of_pos {η₀ : Measure (E 0)}
   generalize (i * S + j.1) / S = q at hdiv
   subst hdiv
   rfl
+
 private lemma sum_range_mul_eq_sum_fin {S : ℕ} (f : ℕ → ℝ) (r : ℕ) :
     ∑ m ∈ Finset.range (r * S), f m =
       ∑ i ∈ Finset.range r, ∑ j : Fin S, f (i * S + j.1) := by
@@ -369,6 +396,7 @@ private lemma sum_range_mul_eq_sum_fin {S : ℕ} (f : ℕ → ℝ) (r : ℕ) :
   | succ r ih =>
     rw [Nat.succ_mul, Finset.sum_range_add, ih, Finset.sum_range_succ,
       ← Fin.sum_univ_eq_sum_range (fun x ↦ f (r * S + x)) S]
+
 private lemma sum_range_fkMartingaleEntry {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
     (hreg : IsRegularFeynmanKac η₀ M G) (t : ℕ) {h : E t → ℝ} (hh : IsBoundedMeasurable h)
@@ -394,6 +422,7 @@ private lemma sum_range_fkMartingaleEntry {η₀ : Measure (E 0)}
   have hsqrt_sq : √(S : ℝ) ^ 2 = (S : ℝ) := Real.sq_sqrt hSpos.le
   field_simp [hSpos.ne', hsqrt_pos.ne']
   rw [hsqrt_sq]
+
 private lemma isMartingaleDiffArray_fkMartingaleEntry {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
     (hreg : IsRegularFeynmanKac η₀ M G) (t : ℕ) {h : E t → ℝ} (hh : IsBoundedMeasurable h) :
@@ -445,6 +474,7 @@ private lemma isMartingaleDiffArray_fkMartingaleEntry {η₀ : Measure (E 0)}
       feynmanKacParticleDiff η₀ M G S i j (feynmanKacPredTestFun η₀ M G i t h) |
         feynmanKacParticleFiltration E S (i * S + j.1)] ω) = 0
     rw [hω, Pi.zero_apply, mul_zero]
+
 private lemma tendsto_prob_measureEval_feynmanKacPredRef_sub {η₀ : Measure (E 0)}
     {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
     (hreg : IsRegularFeynmanKac η₀ M G) (i : ℕ) {φ : E i → ℝ} (hφ : IsBoundedMeasurable φ)
@@ -484,6 +514,7 @@ private lemma tendsto_prob_measureEval_feynmanKacPredRef_sub {η₀ : Measure (E
     have := isProbabilityMeasure_feynmanKacParticleWeighted hreg hS k ω
     rw [feynmanKacPredRef_succ, feynmanKacStep_def, ← feynmanKacParticleWeighted_def,
       measureEval_bind hφ.integrable_finite, hstep_lim]
+
 private lemma tendsto_prob_finsetSum_abs_sub {ι : Type*} (s : Finset ι)
     {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] {P : ∀ n, Measure (Ω n)}
     [∀ n, IsProbabilityMeasure (P n)] {X : ι → ∀ n, Ω n → ℝ} {c : ι → ℝ}
@@ -512,6 +543,7 @@ private lemma tendsto_prob_finsetSum_abs_sub {ι : Type*} (s : Finset ι)
         (X a n ω - c a) + ((∑ i ∈ u, X i n ω) - ∑ i ∈ u, c i) by ring]
       exact abs_add_le _ _
     linarith
+
 private lemma tendsto_prob_finsetSum_abs {ι : Type*} (s : Finset ι)
     {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] {P : ∀ n, Measure (Ω n)}
     [∀ n, IsProbabilityMeasure (P n)] {X : ι → ∀ n, Ω n → ℝ}
@@ -520,6 +552,7 @@ private lemma tendsto_prob_finsetSum_abs {ι : Type*} (s : Finset ι)
     ∀ ε : ℝ, 0 < ε →
       Tendsto (fun n ↦ (P n).real {ω | ε ≤ |∑ i ∈ s, X i n ω|}) atTop (𝓝 0) := by
   simpa using tendsto_prob_finsetSum_abs_sub s (c := fun _ ↦ 0) (by simpa using hX)
+
 /-- General product lemma: if $A_n \to 0$ in probability and $\mathbb{E}[B_n^2] \le C$ eventually,
 then $A_n B_n \to 0$ in probability. -/
 private lemma tendsto_prob_mul_of_prob_zero_of_l2_bdd
@@ -570,6 +603,7 @@ private lemma tendsto_prob_mul_of_prob_zero_of_l2_bdd
       (P n).real {ω | η / K ≤ |A n ω|} + (P n).real {ω | K ≤ |B n ω|} :=
     (measureReal_mono hsub).trans (measureReal_union_le _ _)
   linarith
+
 private lemma tendstoInDistribution_empirical_aux
     {η₀ : Measure (E 0)} {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
     (hreg : IsRegularFeynmanKac η₀ M G)
@@ -1027,6 +1061,7 @@ private lemma tendstoInDistribution_empirical_aux
   by_contra! hlt
   linarith [abs_add_le (∑ i ∈ Finset.range (t + 1), R1 i S ω)
     (∑ i ∈ Finset.range (t + 1), R2 i S ω)]
+
 /-- **Multinomial Feynman–Kac Particle Central Limit Theorem (Prediction Measures,
 `TendstoInDistribution` form)**: under `IsRegularFeynmanKac η₀ M G`, for every horizon
 $t \in \mathbb{N}$, bounded measurable $h \in \mathcal{B}_b(E_t)$, and centered Gaussian random
@@ -1046,6 +1081,7 @@ theorem tendstoInDistribution_sqrt_mul_measureEval_feynmanKacParticleEmpirical_s
   have : ∀ S, IsProbabilityMeasure (feynmanKacParticleLaw η₀ M G S) :=
     fun S ↦ isProbabilityMeasure_feynmanKacParticleLaw hreg S
   exact tendstoInDistribution_empirical_aux hreg t hh hZ
+
 /-- **Multinomial Feynman–Kac Particle Central Limit Theorem (Prediction Measures,
 `ProbabilityMeasure ℝ` weak-convergence form)**. -/
 theorem tendsto_probabilityMeasure_sqrt_mul_measureEval_feynmanKacParticleEmpirical_sub
@@ -1072,6 +1108,7 @@ theorem tendsto_probabilityMeasure_sqrt_mul_measureEval_feynmanKacParticleEmpiri
       ⟨gaussianReal 0 (feynmanKacAsympVarNN η₀ M G t h), inferInstance⟩ :=
     ProbabilityMeasure.toMeasure_injective Measure.map_id
   simpa only [hlim] using hclt.tendsto
+
 private lemma tendstoInDistribution_boltzmannGibbs_empirical_aux
     {η₀ : Measure (E 0)} {M : ∀ t, Kernel (E t) (E (t + 1))} {G : ∀ t, E t → ℝ}
     (hreg : IsRegularFeynmanKac η₀ M G)
@@ -1168,6 +1205,7 @@ private lemma tendstoInDistribution_boltzmannGibbs_empirical_aux
     ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le]
     rw [hpt ω, dist_self]; exact hε
   rw [hempty, measureReal_empty]
+
 /-- **Terminal Importance-Reweighted Feynman–Kac Particle Central Limit Theorem
 (`TendstoInDistribution` form)**: for any positive bounded measurable terminal weight
 $g : E_t \to \mathbb{R}$ and bounded measurable $h : E_t \to \mathbb{R}$,
@@ -1189,6 +1227,7 @@ theorem tendstoInDistribution_sqrt_mul_measureEval_boltzmannGibbs_feynmanKacPart
   have : ∀ S, IsProbabilityMeasure (feynmanKacParticleLaw η₀ M G S) :=
     fun S ↦ isProbabilityMeasure_feynmanKacParticleLaw hreg S
   exact tendstoInDistribution_boltzmannGibbs_empirical_aux hreg t hg hg_pos hh hZ
+
 /-- **Terminal Importance-Reweighted Feynman–Kac Particle Central Limit Theorem
 (`ProbabilityMeasure ℝ` weak-convergence form)**. -/
 theorem
@@ -1220,6 +1259,7 @@ theorem
       ⟨gaussianReal 0 (feynmanKacReweightedAsympVarNN η₀ M G t g h), inferInstance⟩ :=
     ProbabilityMeasure.toMeasure_injective Measure.map_id
   simpa only [hlim] using hclt.tendsto
+
 /-- **Boltzmann–Gibbs Updated Multinomial Feynman–Kac Particle Central Limit Theorem
 (`TendstoInDistribution` form)**: under `IsRegularFeynmanKac η₀ M G`,
 $\sqrt{S}(\widehat{\eta}_t^S(h) - \Psi_{G_t}(\eta_t)(h)) \xrightarrow{d}
@@ -1239,6 +1279,7 @@ theorem tendstoInDistribution_sqrt_mul_measureEval_feynmanKacParticleWeighted_su
   simpa only [feynmanKacParticleWeighted_def] using
     tendstoInDistribution_sqrt_mul_measureEval_boltzmannGibbs_feynmanKacParticleEmpirical_sub
       hreg t (hreg.2.2.1 t) (hreg.2.2.2 t) hh hZ
+
 /-- **Boltzmann–Gibbs Updated Multinomial Feynman–Kac Particle Central Limit Theorem
 (`ProbabilityMeasure ℝ` weak-convergence form)**. -/
 theorem tendsto_probabilityMeasure_sqrt_mul_measureEval_feynmanKacParticleWeighted_sub

@@ -123,15 +123,19 @@ variable {d : ℕ}
 `EuclideanSpace ℝ (Fin d)` represented by an axis-parallel box `B`. -/
 @[expose] def toSet (B : AxisBox d) : Set (_root_.EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i : Fin d, B.lower i ≤ x i ∧ x i ≤ B.upper i}
+
 lemma toSet_def (B : AxisBox d) :
     B.toSet = {x | ∀ i : Fin d, B.lower i ≤ x i ∧ x i ≤ B.upper i} := rfl
+
 @[simp, grind =] lemma mem_toSet {B : AxisBox d} {x : _root_.EuclideanSpace ℝ (Fin d)} :
     x ∈ B.toSet ↔ ∀ i : Fin d, B.lower i ≤ x i ∧ x i ≤ B.upper i := Iff.rfl
 
 /-- The lower corner of an axis-parallel box belongs to its underlying point set. -/
 lemma lower_mem_toSet (B : AxisBox d) : B.lower ∈ B.toSet := fun i ↦ ⟨le_rfl, B.lower_le_upper i⟩
+
 /-- The upper corner of an axis-parallel box belongs to its underlying point set. -/
 lemma upper_mem_toSet (B : AxisBox d) : B.upper ∈ B.toSet := fun i ↦ ⟨B.lower_le_upper i, le_rfl⟩
+
 /-- Every axis-parallel box represents a nonempty subset of `EuclideanSpace ℝ (Fin d)`. -/
 lemma toSet_nonempty (B : AxisBox d) : B.toSet.Nonempty := ⟨B.lower, B.lower_mem_toSet⟩
 
@@ -177,7 +181,9 @@ theorem csSup_coord_toSet (B : AxisBox d) (i : Fin d) :
 
 /-- An axis-parallel box `B` is a **unit box** if every side has length `1`. -/
 @[expose] def IsUnit (B : AxisBox d) : Prop := ∀ i : Fin d, B.upper i - B.lower i = 1
+
 lemma isUnit_def (B : AxisBox d) : B.IsUnit ↔ ∀ i : Fin d, B.upper i - B.lower i = 1 := Iff.rfl
+
 @[grind =] lemma isUnit_iff {B : AxisBox d} :
     B.IsUnit ↔ ∀ i : Fin d, B.upper i - B.lower i = 1 := Iff.rfl
 
@@ -186,32 +192,42 @@ lemma isUnit_def (B : AxisBox d) : B.IsUnit ↔ ∀ i : Fin d, B.upper i - B.low
   lower := a
   upper := WithLp.toLp 2 (fun i ↦ a i + 1)
   lower_le_upper i := by simp
+
 @[simp] lemma unitOfLower_lower (a : _root_.EuclideanSpace ℝ (Fin d)) :
     (unitOfLower a).lower = a := rfl
+
 @[simp] lemma unitOfLower_upper_apply (a : _root_.EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     (unitOfLower a).upper i = a i + 1 := rfl
+
 /-- For any lower corner `a`, `AxisBox.unitOfLower a` is a unit box. -/
 lemma isUnit_unitOfLower (a : _root_.EuclideanSpace ℝ (Fin d)) : (unitOfLower a).IsUnit :=
   fun i ↦ by simp
 
 /-- An axis-parallel box `B` is **strict** if `B.lower i < B.upper i` in every coordinate `i`. -/
 @[expose] def IsStrict (B : AxisBox d) : Prop := ∀ i : Fin d, B.lower i < B.upper i
+
 lemma isStrict_def (B : AxisBox d) : B.IsStrict ↔ ∀ i : Fin d, B.lower i < B.upper i := Iff.rfl
+
 @[grind =] lemma isStrict_iff {B : AxisBox d} :
     B.IsStrict ↔ ∀ i : Fin d, B.lower i < B.upper i := Iff.rfl
+
 /-- Every unit box has strictly positive side length in each coordinate. -/
 lemma IsUnit.isStrict {B : AxisBox d} (h : B.IsUnit) : B.IsStrict := fun i ↦ by linarith [h i]
 
 /-- Two axis-parallel boxes intersect if their underlying closed sets share a common point. -/
 @[expose] def Intersects (B₁ B₂ : AxisBox d) : Prop := (B₁.toSet ∩ B₂.toSet).Nonempty
+
 lemma intersects_def (B₁ B₂ : AxisBox d) :
     B₁.Intersects B₂ ↔ (B₁.toSet ∩ B₂.toSet).Nonempty := Iff.rfl
+
 /-- Box intersection is symmetric. -/
 lemma Intersects.symm {B₁ B₂ : AxisBox d} (h : B₁.Intersects B₂) : B₂.Intersects B₁ := by
   rwa [intersects_def, Set.inter_comm]
+
 /-- Symmetry equivalence for box intersection. -/
 lemma intersects_comm {B₁ B₂ : AxisBox d} : B₁.Intersects B₂ ↔ B₂.Intersects B₁ :=
   ⟨Intersects.symm, Intersects.symm⟩
+
 @[simp high] lemma intersects_self (B : AxisBox d) : B.Intersects B := by
   rw [intersects_def, Set.inter_self]
   exact B.toSet_nonempty
@@ -297,11 +313,13 @@ in which distinct vertices are adjacent if and only if their assigned boxes inte
   Adj u v := u ≠ v ∧ (B u).Intersects (B v)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 lemma boxIntersectionGraph_def (B : V → AxisBox d) :
     boxIntersectionGraph B =
       { Adj := fun u v ↦ u ≠ v ∧ (B u).Intersects (B v)
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+
 @[simp, grind =] lemma boxIntersectionGraph_adj (B : V → AxisBox d) (u v : V) :
     (boxIntersectionGraph B).Adj u v ↔ u ≠ v ∧ (B u).Intersects (B v) := Iff.rfl
 
@@ -310,10 +328,12 @@ assignment of axis-parallel boxes in `EuclideanSpace ℝ (Fin d)` whose pairwise
 adjacency on distinct vertices. -/
 @[expose] def IsBoxIntersectionGraph (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∃ B : V → AxisBox d, ∀ u v : V, u ≠ v → (G.Adj u v ↔ (B u).Intersects (B v))
+
 lemma isBoxIntersectionGraph_def (G : SimpleGraph V) (d : ℕ) :
     IsBoxIntersectionGraph G d ↔
       ∃ B : V → AxisBox d,
         ∀ u v : V, u ≠ v → (G.Adj u v ↔ (B u).Intersects (B v)) := Iff.rfl
+
 @[grind =] lemma isBoxIntersectionGraph_iff {G : SimpleGraph V} :
     IsBoxIntersectionGraph G d ↔
       ∃ B : V → AxisBox d,
@@ -342,10 +362,12 @@ admit a box-intersection representation consisting entirely of strict boxes. -/
 @[expose] def IsStrictBoxIntersectionGraph (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∃ B : V → AxisBox d,
     (∀ v : V, (B v).IsStrict) ∧ ∀ u v : V, u ≠ v → (G.Adj u v ↔ (B u).Intersects (B v))
+
 lemma isStrictBoxIntersectionGraph_def (G : SimpleGraph V) (d : ℕ) :
     IsStrictBoxIntersectionGraph G d ↔
       ∃ B : V → AxisBox d, (∀ v : V, (B v).IsStrict) ∧
         ∀ u v : V, u ≠ v → (G.Adj u v ↔ (B u).Intersects (B v)) := Iff.rfl
+
 @[grind =] lemma isStrictBoxIntersectionGraph_iff {G : SimpleGraph V} :
     IsStrictBoxIntersectionGraph G d ↔
       ∃ B : V → AxisBox d, (∀ v : V, (B v).IsStrict) ∧
@@ -362,10 +384,12 @@ a box-intersection representation consisting entirely of unit boxes. -/
 @[expose] def IsUnitBoxIntersectionGraph (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∃ B : V → AxisBox d,
     (∀ v : V, (B v).IsUnit) ∧ ∀ u v : V, u ≠ v → (G.Adj u v ↔ (B u).Intersects (B v))
+
 lemma isUnitBoxIntersectionGraph_def (G : SimpleGraph V) (d : ℕ) :
     IsUnitBoxIntersectionGraph G d ↔
       ∃ B : V → AxisBox d, (∀ v : V, (B v).IsUnit) ∧
         ∀ u v : V, u ≠ v → (G.Adj u v ↔ (B u).Intersects (B v)) := Iff.rfl
+
 @[grind =] lemma isUnitBoxIntersectionGraph_iff {G : SimpleGraph V} :
     IsUnitBoxIntersectionGraph G d ↔
       ∃ B : V → AxisBox d, (∀ v : V, (B v).IsUnit) ∧
@@ -396,10 +420,12 @@ their intervals intersect. -/
 @[expose] def IsClosedIntervalGraph (G : SimpleGraph V) : Prop :=
   ∃ l r : V → ℝ, (∀ v : V, l v ≤ r v) ∧
     ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty)
+
 lemma isClosedIntervalGraph_def (G : SimpleGraph V) :
     IsClosedIntervalGraph G ↔ ∃ l r : V → ℝ, (∀ v : V, l v ≤ r v) ∧
       ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty) :=
   Iff.rfl
+
 @[grind =] lemma isClosedIntervalGraph_iff {G : SimpleGraph V} :
     IsClosedIntervalGraph G ↔ ∃ l r : V → ℝ, (∀ v : V, l v ≤ r v) ∧
       ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty) :=
@@ -433,10 +459,12 @@ and only if their intervals intersect. -/
 @[expose] def IsStrictClosedIntervalGraph (G : SimpleGraph V) : Prop :=
   ∃ l r : V → ℝ, (∀ v : V, l v < r v) ∧
     ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty)
+
 lemma isStrictClosedIntervalGraph_def (G : SimpleGraph V) :
     IsStrictClosedIntervalGraph G ↔ ∃ l r : V → ℝ, (∀ v : V, l v < r v) ∧
       ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty) :=
   Iff.rfl
+
 @[grind =] lemma isStrictClosedIntervalGraph_iff {G : SimpleGraph V} :
     IsStrictClosedIntervalGraph G ↔ ∃ l r : V → ℝ, (∀ v : V, l v < r v) ∧
       ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty) :=
@@ -464,10 +492,12 @@ if and only if their intervals intersect. -/
 @[expose] def IsUnitClosedIntervalGraph (G : SimpleGraph V) : Prop :=
   ∃ l r : V → ℝ, (∀ v : V, r v - l v = 1) ∧
     ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty)
+
 lemma isUnitClosedIntervalGraph_def (G : SimpleGraph V) :
     IsUnitClosedIntervalGraph G ↔ ∃ l r : V → ℝ, (∀ v : V, r v - l v = 1) ∧
       ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty) :=
   Iff.rfl
+
 @[grind =] lemma isUnitClosedIntervalGraph_iff {G : SimpleGraph V} :
     IsUnitClosedIntervalGraph G ↔ ∃ l r : V → ℝ, (∀ v : V, r v - l v = 1) ∧
       ∀ u v : V, u ≠ v → (G.Adj u v ↔ (Set.Icc (l u) (r u) ∩ Set.Icc (l v) (r v)).Nonempty) :=
@@ -496,23 +526,29 @@ section GraphClasses
 /-- The graph class of box intersection graphs in $\mathbb{R}^d$. -/
 @[expose] def boxIntersectionClass (d : ℕ) : GraphClass :=
   fun ⦃_⦄ G ↦ IsBoxIntersectionGraph G d
+
 lemma boxIntersectionClass_def (d : ℕ) :
     boxIntersectionClass d = fun ⦃_⦄ G ↦ IsBoxIntersectionGraph G d := rfl
+
 @[simp, grind =] lemma boxIntersectionClass_apply (d : ℕ) {V : Type} (G : SimpleGraph V) :
     boxIntersectionClass d G ↔ IsBoxIntersectionGraph G d := Iff.rfl
 
 /-- The graph class of unit box intersection graphs in $\mathbb{R}^d$. -/
 @[expose] def unitBoxIntersectionClass (d : ℕ) : GraphClass :=
   fun ⦃_⦄ G ↦ IsUnitBoxIntersectionGraph G d
+
 lemma unitBoxIntersectionClass_def (d : ℕ) :
     unitBoxIntersectionClass d = fun ⦃_⦄ G ↦ IsUnitBoxIntersectionGraph G d := rfl
+
 @[simp, grind =] lemma unitBoxIntersectionClass_apply (d : ℕ) {V : Type} (G : SimpleGraph V) :
     unitBoxIntersectionClass d G ↔ IsUnitBoxIntersectionGraph G d := Iff.rfl
 
 /-- The graph class of closed-interval graphs. -/
 @[expose] def closedIntervalGraphClass : GraphClass := fun ⦃_⦄ G ↦ IsClosedIntervalGraph G
+
 lemma closedIntervalGraphClass_def :
     closedIntervalGraphClass = fun ⦃_⦄ G ↦ IsClosedIntervalGraph G := rfl
+
 @[simp, grind =] lemma closedIntervalGraphClass_apply {V : Type} (G : SimpleGraph V) :
     closedIntervalGraphClass G ↔ IsClosedIntervalGraph G := Iff.rfl
 
@@ -546,15 +582,18 @@ theorem IsBoxIntersectionGraph.of_embedding {V W : Type*} {G : SimpleGraph V} {H
   obtain ⟨B, hB⟩ := hG
   exact ⟨fun w ↦ B (f w), fun u v huv ↦ by
     rw [← f.map_adj_iff, hB (f u) (f v) (f.injective.ne huv)]⟩
+
 /-- Induced subgraphs of box intersection graphs in $\mathbb{R}^d$ are box intersection graphs in
 $\mathbb{R}^d$. -/
 theorem IsBoxIntersectionGraph.induce {V : Type*} {G : SimpleGraph V} {d : ℕ}
     (hG : IsBoxIntersectionGraph G d) (s : Set V) : IsBoxIntersectionGraph (G.induce s) d :=
   hG.of_embedding (Embedding.induce s)
+
 /-- Graph isomorphism invariance of `IsBoxIntersectionGraph`. -/
 theorem Iso.isBoxIntersectionGraph_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     {d : ℕ} (e : G ≃g H) : IsBoxIntersectionGraph G d ↔ IsBoxIntersectionGraph H d :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 /-- For every dimension `d`, `boxIntersectionClass d` is a hereditary graph class. -/
 theorem isHereditaryGraphClass_boxIntersectionClass (d : ℕ) :
     IsHereditaryGraphClass (boxIntersectionClass d) :=
@@ -568,12 +607,14 @@ theorem IsStrictBoxIntersectionGraph.of_embedding {V W : Type*} {G : SimpleGraph
   obtain ⟨B, hstrict, hB⟩ := hG
   exact ⟨fun w ↦ B (f w), fun w ↦ hstrict (f w), fun u v huv ↦ by
     rw [← f.map_adj_iff, hB (f u) (f v) (f.injective.ne huv)]⟩
+
 /-- Induced subgraphs of strict box intersection graphs in $\mathbb{R}^d$ are strict box
 intersection graphs in $\mathbb{R}^d$. -/
 theorem IsStrictBoxIntersectionGraph.induce {V : Type*} {G : SimpleGraph V} {d : ℕ}
     (hG : IsStrictBoxIntersectionGraph G d) (s : Set V) :
     IsStrictBoxIntersectionGraph (G.induce s) d :=
   hG.of_embedding (Embedding.induce s)
+
 /-- Graph isomorphism invariance of `IsStrictBoxIntersectionGraph`. -/
 theorem Iso.isStrictBoxIntersectionGraph_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     {d : ℕ} (e : G ≃g H) :
@@ -588,16 +629,19 @@ theorem IsUnitBoxIntersectionGraph.of_embedding {V W : Type*} {G : SimpleGraph V
   obtain ⟨B, hunit, hB⟩ := hG
   exact ⟨fun w ↦ B (f w), fun w ↦ hunit (f w), fun u v huv ↦ by
     rw [← f.map_adj_iff, hB (f u) (f v) (f.injective.ne huv)]⟩
+
 /-- Induced subgraphs of unit box intersection graphs in $\mathbb{R}^d$ are unit box intersection
 graphs in $\mathbb{R}^d$. -/
 theorem IsUnitBoxIntersectionGraph.induce {V : Type*} {G : SimpleGraph V} {d : ℕ}
     (hG : IsUnitBoxIntersectionGraph G d) (s : Set V) :
     IsUnitBoxIntersectionGraph (G.induce s) d :=
   hG.of_embedding (Embedding.induce s)
+
 /-- Graph isomorphism invariance of `IsUnitBoxIntersectionGraph`. -/
 theorem Iso.isUnitBoxIntersectionGraph_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     {d : ℕ} (e : G ≃g H) : IsUnitBoxIntersectionGraph G d ↔ IsUnitBoxIntersectionGraph H d :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 /-- For every dimension `d`, `unitBoxIntersectionClass d` is a hereditary graph class. -/
 theorem isHereditaryGraphClass_unitBoxIntersectionClass (d : ℕ) :
     IsHereditaryGraphClass (unitBoxIntersectionClass d) :=
@@ -609,14 +653,17 @@ theorem IsClosedIntervalGraph.of_embedding {V W : Type*} {G : SimpleGraph V} {H 
     (hG : IsClosedIntervalGraph G) (f : H ↪g G) : IsClosedIntervalGraph H :=
   isClosedIntervalGraph_iff_isBoxIntersectionGraph_one.mpr
     ((isClosedIntervalGraph_iff_isBoxIntersectionGraph_one.mp hG).of_embedding f)
+
 /-- Induced subgraphs of closed-interval graphs are closed-interval graphs. -/
 theorem IsClosedIntervalGraph.induce {V : Type*} {G : SimpleGraph V}
     (hG : IsClosedIntervalGraph G) (s : Set V) : IsClosedIntervalGraph (G.induce s) :=
   hG.of_embedding (Embedding.induce s)
+
 /-- Graph isomorphism invariance of `IsClosedIntervalGraph`. -/
 theorem Iso.isClosedIntervalGraph_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : IsClosedIntervalGraph G ↔ IsClosedIntervalGraph H :=
   ⟨fun h ↦ h.of_embedding e.symm.toEmbedding, fun h ↦ h.of_embedding e.toEmbedding⟩
+
 /-- The class of closed-interval graphs is a hereditary graph class. -/
 theorem isHereditaryGraphClass_closedIntervalGraphClass :
     IsHereditaryGraphClass closedIntervalGraphClass :=
@@ -631,6 +678,7 @@ private noncomputable def padBoxUnit {d₁ d₂ : ℕ} (B : AxisBox d₁) :
     split_ifs with hi
     · exact B.lower_le_upper ⟨i.val, hi⟩
     · exact zero_le_one
+
 private lemma padBoxUnit_intersects_iff {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
     (B₁ B₂ : AxisBox d₁) :
     (padBoxUnit (d₂ := d₂) B₁).Intersects (padBoxUnit B₂) ↔ B₁.Intersects B₂ := by
@@ -640,6 +688,7 @@ private lemma padBoxUnit_intersects_iff {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂)
   split_ifs with hj
   · exact h ⟨j.val, hj⟩
   · exact ⟨zero_le_one, zero_le_one⟩
+
 private lemma padBoxUnit_isStrict {d₁ d₂ : ℕ} {B : AxisBox d₁} (hB : B.IsStrict) :
     (padBoxUnit (d₂ := d₂) B).IsStrict := by
   intro j
@@ -647,6 +696,7 @@ private lemma padBoxUnit_isStrict {d₁ d₂ : ℕ} {B : AxisBox d₁} (hB : B.I
   split_ifs with hj
   · exact hB ⟨j.val, hj⟩
   · exact zero_lt_one
+
 private lemma padBoxUnit_isUnit {d₁ d₂ : ℕ} {B : AxisBox d₁} (hB : B.IsUnit) :
     (padBoxUnit (d₂ := d₂) B).IsUnit := by
   intro j
@@ -682,6 +732,7 @@ theorem IsUnitBoxIntersectionGraph.mono_dim {V : Type*} {G : SimpleGraph V} {d�
     rw [padBoxUnit_intersects_iff hd, hB u v huv]⟩
 
 private noncomputable def squash (t : ℝ) : ℝ := t / (1 + |t|)
+
 private lemma squash_strictMono : StrictMono squash := by
   intro s t hst
   dsimp only [squash]
@@ -696,11 +747,13 @@ private lemma squash_strictMono : StrictMono squash := by
       linarith
     · rw [abs_of_neg hs_neg, abs_of_neg (lt_of_not_ge ht)]
       linarith [mul_comm s t]
+
 private lemma abs_squash_lt_one (t : ℝ) : |squash t| < 1 := by
   dsimp only [squash]
   have hden : 0 < 1 + |t| := by positivity
   rw [abs_div, abs_of_pos hden, div_lt_one hden]
   exact lt_one_add |t|
+
 private noncomputable def mapCoordZero {d : ℕ} (hd : 1 ≤ d) (f : ℝ → ℝ) (hf : Monotone f)
     (B : AxisBox d) : AxisBox d where
   lower := WithLp.toLp 2 (fun i : Fin d ↦ if i = ⟨0, hd⟩ then f (B.lower i) else B.lower i)
@@ -710,6 +763,7 @@ private noncomputable def mapCoordZero {d : ℕ} (hd : 1 ≤ d) (f : ℝ → ℝ
     split_ifs
     · exact hf (B.lower_le_upper i)
     · exact B.lower_le_upper i
+
 private lemma mapCoordZero_isStrict {d : ℕ} (hd : 1 ≤ d) {f : ℝ → ℝ} (hf : StrictMono f)
     {B : AxisBox d} (hB : B.IsStrict) :
     (mapCoordZero hd f hf.monotone B).IsStrict := by
@@ -718,6 +772,7 @@ private lemma mapCoordZero_isStrict {d : ℕ} (hd : 1 ≤ d) {f : ℝ → ℝ} (
   split_ifs
   · exact hf (hB i)
   · exact hB i
+
 private lemma mapCoordZero_intersects_iff {d : ℕ} (hd : 1 ≤ d) {f : ℝ → ℝ} (hf : StrictMono f)
     (B₁ B₂ : AxisBox d) :
     (mapCoordZero hd f hf.monotone B₁).Intersects (mapCoordZero hd f hf.monotone B₂) ↔
@@ -728,10 +783,12 @@ private lemma mapCoordZero_intersects_iff {d : ℕ} (hd : 1 ≤ d) {f : ℝ → 
   split_ifs
   · simp [hf.le_iff_le]
   · rfl
+
 private noncomputable def sumMapZeroBox {V W : Type*} {d : ℕ} (hd : 1 ≤ d) (f₁ f₂ : ℝ → ℝ)
     (hf₁ : Monotone f₁) (hf₂ : Monotone f₂) (B₁ : V → AxisBox d)
     (B₂ : W → AxisBox d) : V ⊕ W → AxisBox d :=
   Sum.elim (fun v ↦ mapCoordZero hd f₁ hf₁ (B₁ v)) (fun w ↦ mapCoordZero hd f₂ hf₂ (B₂ w))
+
 private lemma sumMapZeroBox_adj_iff {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     {d : ℕ} (hd : 1 ≤ d) {f₁ f₂ : ℝ → ℝ} (hf₁ : StrictMono f₁) (hf₂ : StrictMono f₂)
     {B₁ : V → AxisBox d} {B₂ : W → AxisBox d}
@@ -757,6 +814,7 @@ private lemma sumMapZeroBox_adj_iff {V W : Type*} {G : SimpleGraph V} {H : Simpl
     exact iff_of_false (not_adj_sum_inl_inr v₂ w₁) (hdisj v₂ w₁)
   · rw [sum_adj_inr, hB₂ w₁ w₂ (fun h ↦ hne (congrArg Sum.inr h))]
     exact (mapCoordZero_intersects_iff hd hf₂ (B₂ w₁) (B₂ w₂)).symm
+
 private lemma squash_lt_squash_add_three (a b : ℝ) : squash a < squash b + 3 := by
   linarith [abs_lt.mp (abs_squash_lt_one a), abs_lt.mp (abs_squash_lt_one b)]
 

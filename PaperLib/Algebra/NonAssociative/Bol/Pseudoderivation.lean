@@ -80,6 +80,7 @@ namespace Pseudoderivation
 variable {mul : T →ₗ[R] T →ₗ[R] T} {tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T}
 
 instance : CoeFun (Pseudoderivation mul tri) (fun _ ↦ T → T) := ⟨fun P x ↦ P.toLinearMap x⟩
+
 @[simp] theorem coe_apply (P : Pseudoderivation mul tri) (x : T) : P x = P.toLinearMap x := rfl
 
 theorem map_mul (P : Pseudoderivation mul tri) (x y : T) :
@@ -94,29 +95,36 @@ theorem map_tri (P : Pseudoderivation mul tri) (x y z : T) :
 
 instance : Zero (Pseudoderivation mul tri) :=
   ⟨⟨0, 0, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩⟩
+
 instance : Inhabited (Pseudoderivation mul tri) := ⟨0⟩
+
 instance : Add (Pseudoderivation mul tri) :=
   ⟨fun P₁ P₂ ↦ ⟨P₁.toLinearMap + P₂.toLinearMap, P₁.companion + P₂.companion,
     fun x y ↦ by simp only [_root_.LinearMap.add_apply, map_add, P₁.map_mul, P₂.map_mul]; abel,
     fun x y z ↦ by simp only [_root_.LinearMap.add_apply, map_add, P₁.map_tri, P₂.map_tri]; abel⟩⟩
+
 instance : Neg (Pseudoderivation mul tri) :=
   ⟨fun P ↦ ⟨-P.toLinearMap, -P.companion,
     fun x y ↦ by simp only [_root_.LinearMap.neg_apply, map_neg, P.map_mul]; abel,
     fun x y z ↦ by simp only [_root_.LinearMap.neg_apply, map_neg, P.map_tri]; abel⟩⟩
+
 instance : Sub (Pseudoderivation mul tri) :=
   ⟨fun P₁ P₂ ↦ ⟨P₁.toLinearMap - P₂.toLinearMap, P₁.companion - P₂.companion,
     fun x y ↦ by simp only [_root_.LinearMap.sub_apply, map_sub, P₁.map_mul, P₂.map_mul]; abel,
     fun x y z ↦ by simp only [_root_.LinearMap.sub_apply, map_sub, P₁.map_tri, P₂.map_tri]; abel⟩⟩
+
 instance : SMul ℕ (Pseudoderivation mul tri) :=
   ⟨fun n P ↦ ⟨n • P.toLinearMap, n • P.companion,
     fun x y ↦ by simp only [_root_.LinearMap.smul_apply, map_nsmul, P.map_mul, nsmul_add,
       nsmul_sub],
     fun x y z ↦ by simp only [_root_.LinearMap.smul_apply, map_nsmul, P.map_tri, nsmul_add]⟩⟩
+
 instance : SMul ℤ (Pseudoderivation mul tri) :=
   ⟨fun n P ↦ ⟨n • P.toLinearMap, n • P.companion,
     fun x y ↦ by simp only [_root_.LinearMap.smul_apply, map_zsmul, P.map_mul, zsmul_add,
       zsmul_sub],
     fun x y z ↦ by simp only [_root_.LinearMap.smul_apply, map_zsmul, P.map_tri, zsmul_add]⟩⟩
+
 instance : SMul R (Pseudoderivation mul tri) :=
   ⟨fun r P ↦ ⟨r • P.toLinearMap, r • P.companion,
     fun x y ↦ by simp only [_root_.LinearMap.smul_apply, map_smul, P.map_mul, smul_add, smul_sub],
@@ -127,6 +135,7 @@ instance instAddCommGroup : AddCommGroup (Pseudoderivation mul tri) :=
     (fun P : Pseudoderivation mul tri ↦ (P.toLinearMap, P.companion))
     (fun _ _ h ↦ Pseudoderivation.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule : Module R (Pseudoderivation mul tri) :=
   Function.Injective.module R
     ⟨⟨fun P : Pseudoderivation mul tri ↦ (P.toLinearMap, P.companion), rfl⟩, fun _ _ ↦ rfl⟩
@@ -134,21 +143,30 @@ instance instModule : Module R (Pseudoderivation mul tri) :=
     (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem zero_toLinearMap : (0 : Pseudoderivation mul tri).toLinearMap = 0 := rfl
+
 @[simp, grind =] theorem zero_companion : (0 : Pseudoderivation mul tri).companion = 0 := rfl
+
 @[simp, grind =] theorem add_toLinearMap (a b : Pseudoderivation mul tri) :
     (a + b).toLinearMap = a.toLinearMap + b.toLinearMap := rfl
+
 @[simp, grind =] theorem add_companion (a b : Pseudoderivation mul tri) :
     (a + b).companion = a.companion + b.companion := rfl
+
 @[simp, grind =] theorem neg_toLinearMap (a : Pseudoderivation mul tri) :
     (-a).toLinearMap = -a.toLinearMap := rfl
+
 @[simp, grind =] theorem neg_companion (a : Pseudoderivation mul tri) :
     (-a).companion = -a.companion := rfl
+
 @[simp, grind =] theorem sub_toLinearMap (a b : Pseudoderivation mul tri) :
     (a - b).toLinearMap = a.toLinearMap - b.toLinearMap := rfl
+
 @[simp, grind =] theorem sub_companion (a b : Pseudoderivation mul tri) :
     (a - b).companion = a.companion - b.companion := rfl
+
 @[simp, grind =] theorem smul_toLinearMap (r : R) (a : Pseudoderivation mul tri) :
     (r • a).toLinearMap = r • a.toLinearMap := rfl
+
 @[simp, grind =] theorem smul_companion (r : R) (a : Pseudoderivation mul tri) :
     (r • a).companion = r • a.companion := rfl
 
@@ -199,6 +217,7 @@ instance instBracket : Bracket (Pseudoderivation mul tri) (Pseudoderivation mul 
     ⁅P₁, P₂⁆.toLinearMap =
       ⁅P₁.toLinearMap, P₂.toLinearMap⁆ +
         PaperLib.LinearMap.ltsLeftMul tri P₁.companion P₂.companion := rfl
+
 @[simp, grind =] theorem lie_companion (P₁ P₂ : Pseudoderivation mul tri) :
     ⁅P₁, P₂⁆.companion = P₁.toLinearMap P₂.companion - P₂.toLinearMap P₁.companion := rfl
 
@@ -270,6 +289,7 @@ theorem innerPseudoderivation_def [PaperLib.LinearMap.IsLeftBol mul tri] (u v : 
 @[simp, grind =] theorem innerPseudoderivation_toLinearMap [PaperLib.LinearMap.IsLeftBol mul tri]
     (u v : T) :
     (innerPseudoderivation mul tri u v).toLinearMap = PaperLib.LinearMap.ltsLeftMul tri u v := rfl
+
 @[simp, grind =] theorem innerPseudoderivation_companion [PaperLib.LinearMap.IsLeftBol mul tri]
     (u v : T) :
     (innerPseudoderivation mul tri u v).companion = mul u v := rfl
@@ -389,12 +409,19 @@ namespace BolEnvelopingLie
 variable {mul tri}
 
 instance : Zero (BolEnvelopingLie mul tri) := ⟨⟨0, 0⟩⟩
+
 instance : Inhabited (BolEnvelopingLie mul tri) := ⟨0⟩
+
 instance : Add (BolEnvelopingLie mul tri) := ⟨fun a b ↦ ⟨a.vec + b.vec, a.pder + b.pder⟩⟩
+
 instance : Neg (BolEnvelopingLie mul tri) := ⟨fun a ↦ ⟨-a.vec, -a.pder⟩⟩
+
 instance : Sub (BolEnvelopingLie mul tri) := ⟨fun a b ↦ ⟨a.vec - b.vec, a.pder - b.pder⟩⟩
+
 instance : SMul ℕ (BolEnvelopingLie mul tri) := ⟨fun n a ↦ ⟨n • a.vec, n • a.pder⟩⟩
+
 instance : SMul ℤ (BolEnvelopingLie mul tri) := ⟨fun n a ↦ ⟨n • a.vec, n • a.pder⟩⟩
+
 instance : SMul R (BolEnvelopingLie mul tri) := ⟨fun r a ↦ ⟨r • a.vec, r • a.pder⟩⟩
 
 instance instAddCommGroup : AddCommGroup (BolEnvelopingLie mul tri) :=
@@ -402,6 +429,7 @@ instance instAddCommGroup : AddCommGroup (BolEnvelopingLie mul tri) :=
     (fun a : BolEnvelopingLie mul tri ↦ (a.vec, a.pder))
     (fun _ _ h ↦ BolEnvelopingLie.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModule : Module R (BolEnvelopingLie mul tri) :=
   Function.Injective.module R
     ⟨⟨fun a : BolEnvelopingLie mul tri ↦ (a.vec, a.pder), rfl⟩, fun _ _ ↦ rfl⟩
@@ -409,19 +437,28 @@ instance instModule : Module R (BolEnvelopingLie mul tri) :=
     (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem zero_vec : (0 : BolEnvelopingLie mul tri).vec = 0 := rfl
+
 @[simp, grind =] theorem zero_pder : (0 : BolEnvelopingLie mul tri).pder = 0 := rfl
+
 @[simp, grind =] theorem add_vec (a b : BolEnvelopingLie mul tri) :
     (a + b).vec = a.vec + b.vec := rfl
+
 @[simp, grind =] theorem add_pder (a b : BolEnvelopingLie mul tri) :
     (a + b).pder = a.pder + b.pder := rfl
+
 @[simp, grind =] theorem neg_vec (a : BolEnvelopingLie mul tri) : (-a).vec = -a.vec := rfl
+
 @[simp, grind =] theorem neg_pder (a : BolEnvelopingLie mul tri) : (-a).pder = -a.pder := rfl
+
 @[simp, grind =] theorem sub_vec (a b : BolEnvelopingLie mul tri) :
     (a - b).vec = a.vec - b.vec := rfl
+
 @[simp, grind =] theorem sub_pder (a b : BolEnvelopingLie mul tri) :
     (a - b).pder = a.pder - b.pder := rfl
+
 @[simp, grind =] theorem smul_vec (r : R) (a : BolEnvelopingLie mul tri) :
     (r • a).vec = r • a.vec := rfl
+
 @[simp, grind =] theorem smul_pder (r : R) (a : BolEnvelopingLie mul tri) :
     (r • a).pder = r • a.pder := rfl
 
@@ -443,6 +480,7 @@ instance instBracket : Bracket (BolEnvelopingLie mul tri) (BolEnvelopingLie mul 
 @[simp, grind =] theorem lie_vec (a b : BolEnvelopingLie mul tri) :
     ⁅a, b⁆.vec = mul a.vec b.vec + a.pder b.vec - b.pder a.vec -
       mul a.pder.companion b.vec + mul b.pder.companion a.vec := rfl
+
 @[simp, grind =] theorem lie_pder (a b : BolEnvelopingLie mul tri) :
     ⁅a, b⁆.pder = ⁅a.pder, b.pder⁆ + innerPseudoderivation mul tri a.vec b.vec -
       innerPseudoderivation mul tri a.pder.companion b.vec +
@@ -693,6 +731,7 @@ end BolEnvelopingLie
 @[simp, grind =] theorem toLTSEnvelope_vec [PaperLib.LinearMap.IsLeftBol mul tri]
     (g : BolEnvelopingLie mul tri) :
     (toLTSEnvelope mul tri g).vec = g.vec - g.pder.companion := rfl
+
 @[simp, grind =] theorem toLTSEnvelope_deriv [PaperLib.LinearMap.IsLeftBol mul tri]
     (g : BolEnvelopingLie mul tri) :
     ((toLTSEnvelope mul tri g).deriv : Module.End R T) = g.pder.toLinearMap := rfl
@@ -737,6 +776,7 @@ theorem mem_standardEnvelopingLie_iff [PaperLib.LinearMap.IsLeftBol mul tri]
 @[simp, grind =] theorem standardToLTSEnvelope_vec [PaperLib.LinearMap.IsLeftBol mul tri]
     (g : standardEnvelopingLie mul tri) :
     (standardToLTSEnvelope mul tri g).vec = g.1.vec - g.1.pder.companion := rfl
+
 @[simp, grind =] theorem standardToLTSEnvelope_inner [PaperLib.LinearMap.IsLeftBol mul tri]
     (g : standardEnvelopingLie mul tri) :
     ((standardToLTSEnvelope mul tri g).inner : Module.End R T) =
@@ -914,6 +954,7 @@ theorem phiBilinForm_isMulAssociative_iff (mul : T →ₗ[R] T →ₗ[R] T)
 theorem phiPderMap_def (mul : T →ₗ[R] T →ₗ[R] T) (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T)
     (b : BilinForm R T) (P : Pseudoderivation mul tri) :
     phiPderMap mul tri b P = PaperLib.LinearMap.phiBilinForm b P.toLinearMap := rfl
+
 @[simp, grind =] theorem phiPderMap_apply (mul : T →ₗ[R] T →ₗ[R] T)
     (tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T) (b : BilinForm R T) (P : Pseudoderivation mul tri) :
     phiPderMap mul tri b P = PaperLib.LinearMap.phiBilinForm b P.toLinearMap := rfl

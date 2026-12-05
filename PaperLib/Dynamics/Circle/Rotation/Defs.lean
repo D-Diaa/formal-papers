@@ -95,18 +95,25 @@ namespace CircleDeg1Map
 
 instance instFunLike : FunLike CircleDeg1Map ℝ ℝ where
   coe F := F.toFun; coe_injective F G h := by cases F; cases G; congr
+
 instance instContinuousMapClass : ContinuousMapClass CircleDeg1Map ℝ ℝ where
   map_continuous F := F.continuous'
+
 @[simp, grind =] lemma coe_mk (f : ℝ → ℝ) (hf : Continuous f)
     (h1 : ∀ x : ℝ, f (x + 1) = f x + 1) : ⇑(mk f hf h1) = f := by rfl
+
 /-- Pointwise extensionality for `CircleDeg1Map`. -/
 @[ext] theorem ext ⦃F G : CircleDeg1Map⦄ (h : ∀ x : ℝ, F x = G x) : F = G := DFunLike.ext F G h
+
 /-- Continuity of a `CircleDeg1Map`. -/
 protected theorem continuous (F : CircleDeg1Map) : Continuous F := F.continuous'
+
 @[simp, grind =] theorem map_add_one (F : CircleDeg1Map) (x : ℝ) : F (x + 1) = F x + 1 :=
   F.map_add_one' x
+
 @[simp, grind =] theorem map_add_int (F : CircleDeg1Map) (x : ℝ) (k : ℤ) :
     F (x + k) = F x + k := by simpa using AddCircle.lift_add_int_mul (T := 1) F.map_add_one x k
+
 @[simp, grind =] theorem map_sub_int (F : CircleDeg1Map) (x : ℝ) (k : ℤ) :
     F (x - k) = F x - k := by simpa [sub_eq_add_neg] using F.map_add_int x (-k)
 
@@ -115,11 +122,16 @@ instance instMonoid : Monoid CircleDeg1Map where
   mul F G := ⟨F ∘ G, F.continuous.comp G.continuous, fun x ↦ by simp⟩
   one := ⟨id, continuous_id, fun _ ↦ rfl⟩
   mul_one _ := rfl; one_mul _ := rfl; mul_assoc _ _ _ := rfl
+
 /-- Default inhabitant `1` of `CircleDeg1Map`. -/
 instance instInhabited : Inhabited CircleDeg1Map := ⟨1⟩
+
 @[simp, grind =] lemma coe_one : ⇑(1 : CircleDeg1Map) = id := by rfl
+
 @[simp, grind =] lemma coe_mul (F G : CircleDeg1Map) : ⇑(F * G) = F ∘ G := by rfl
+
 @[simp, grind =] lemma mul_apply (F G : CircleDeg1Map) (x : ℝ) : (F * G) x = F (G x) := by rfl
+
 @[simp, grind =] theorem coe_pow (F : CircleDeg1Map) : ∀ n : ℕ, ⇑(F ^ n) = F^[n]
   | 0 => rfl
   | n + 1 => by simp [coe_pow F n, pow_succ]
@@ -137,15 +149,19 @@ noncomputable instance instLattice : Lattice CircleDeg1Map where
     fun x ↦ by simp [min_add_add_right]⟩
   inf_le_left _ _ _ := min_le_left _ _; inf_le_right _ _ _ := min_le_right _ _
   le_inf _ _ _ h1 h2 x := le_min (h1 x) (h2 x)
+
 @[simp, grind =] lemma sup_apply (F G : CircleDeg1Map) (x : ℝ) :
     (F ⊔ G) x = max (F x) (G x) := by rfl
+
 @[simp, grind =] lemma inf_apply (F G : CircleDeg1Map) (x : ℝ) :
     (F ⊓ G) x = min (F x) (G x) := by rfl
 
 /-- Rigid translation $x \mapsto \alpha + x$ in `CircleDeg1Map`. -/
 def translate (α : ℝ) : CircleDeg1Map :=
   ⟨fun x ↦ α + x, continuous_const.add continuous_id, fun x ↦ by ring⟩
+
 @[simp, grind =] lemma translate_apply (α x : ℝ) : translate α x = α + x := by rfl
+
 @[simp, grind =] theorem translate_iterate (α : ℝ) (n : ℕ) (x : ℝ) :
     (translate α)^[n] x = (n : ℝ) * α + x := by
   induction n with
@@ -155,6 +171,7 @@ def translate (α : ℝ) : CircleDeg1Map :=
 /-- Constant vertical shift $x \mapsto F(x) + c$ of a `CircleDeg1Map`. -/
 def addConst (F : CircleDeg1Map) (c : ℝ) : CircleDeg1Map :=
   ⟨fun x ↦ F x + c, F.continuous.add continuous_const, fun x ↦ by rw [F.map_add_one]; ring⟩
+
 @[simp, grind =] lemma addConst_apply (F : CircleDeg1Map) (c x : ℝ) :
     F.addConst c x = F x + c := by rfl
 
@@ -163,26 +180,34 @@ def negLift (F : CircleDeg1Map) : CircleDeg1Map :=
   ⟨fun x ↦ -F (-x), (F.continuous.comp continuous_neg).neg, fun x ↦ by
     have h := F.map_add_one (-x - 1)
     rw [show -x - 1 + 1 = -x by ring] at h; rw [show -(x + 1) = -x - 1 by ring]; linarith⟩
+
 @[simp, grind =] lemma negLift_apply (F : CircleDeg1Map) (x : ℝ) : F.negLift x = -F (-x) := by rfl
 
 /-- Quotient projection $x \mapsto e(F(x))$ of a `CircleDeg1Map` is $1$-periodic. -/
 theorem periodic_coe_toCircle (F : CircleDeg1Map) :
     Periodic (fun x : ℝ ↦ (F x : UnitAddCircle)) 1 := fun x ↦ by
   dsimp; rw [F.map_add_one, AddCircle.coe_add_period]
+
 /-- Circle map on `UnitAddCircle` induced by a `CircleDeg1Map`. -/
 noncomputable def toCircle (F : CircleDeg1Map) : UnitAddCircle → UnitAddCircle :=
   F.periodic_coe_toCircle.lift
+
 lemma toCircle_def (F : CircleDeg1Map) : F.toCircle = F.periodic_coe_toCircle.lift := by rfl
+
 @[simp, grind =] lemma toCircle_coe (F : CircleDeg1Map) (x : ℝ) :
     F.toCircle (x : UnitAddCircle) = (F x : UnitAddCircle) := by rfl
+
 /-- Continuity of `F.toCircle` on `UnitAddCircle`. -/
 theorem continuous_toCircle (F : CircleDeg1Map) : Continuous F.toCircle :=
   AddCircle.continuous_of_lift F.continuous fun _ ↦ rfl
+
 @[simp, grind =] lemma toCircle_iterate_coe (F : CircleDeg1Map) (n : ℕ) (x : ℝ) :
     F.toCircle^[n] (x : UnitAddCircle) = ((F^[n] x : ℝ) : UnitAddCircle) := by
   induction n with | zero => rfl | succ k ih => simp [iterate_succ_apply', ih]
+
 @[simp, grind =] lemma toCircle_translate (α : ℝ) : (translate α).toCircle = circleRotation α := by
   ext z; induction z using QuotientAddGroup.induction_on; rfl
+
 /-- Every `CircleDeg1Map` is a degree-one continuous lift of `F.toCircle`. -/
 theorem isCircleDeg1MapLift (F : CircleDeg1Map) : IsCircleDeg1MapLift F F.toCircle :=
   ⟨⟨F.continuous, fun _ ↦ rfl⟩, F.map_add_one⟩
@@ -190,6 +215,7 @@ theorem isCircleDeg1MapLift (F : CircleDeg1Map) : IsCircleDeg1MapLift F F.toCirc
 /-- Promote a monotone `CircleDeg1Map` to `CircleDeg1Lift`. -/
 def toCircleDeg1Lift (F : CircleDeg1Map) (hmono : Monotone F) : CircleDeg1Lift :=
   ⟨⟨F, hmono⟩, F.map_add_one⟩
+
 @[simp, grind =] lemma coe_toCircleDeg1Lift (F : CircleDeg1Map) (hmono : Monotone F) :
     ⇑(F.toCircleDeg1Lift hmono) = F := by rfl
 
@@ -222,14 +248,17 @@ noncomputable instance instMetricSpace : MetricSpace CircleDeg1Map where
 
 lemma dist_def (F G : CircleDeg1Map) :
     dist F G = sSup ((fun x : ℝ ↦ |F x - G x|) '' Set.Icc 0 1) := by rfl
+
 /-- Pointwise bound $|F(x) - G(x)| \le d_\infty(F, G)$. -/
 theorem abs_sub_le_dist (F G : CircleDeg1Map) (x : ℝ) : |F x - G x| ≤ dist F G :=
   le_csSup (isCompact_Icc.image (F.continuous.sub G.continuous).abs).bddAbove
     (abs_sub_mem_Icc_image F G x)
+
 /-- Characterization of $d_\infty(F, G) \le C$ as a uniform pointwise bound on $\mathbb{R}$. -/
 theorem dist_le_iff {F G : CircleDeg1Map} {C : ℝ} : dist F G ≤ C ↔ ∀ x : ℝ, |F x - G x| ≤ C :=
   ⟨fun h x ↦ (abs_sub_le_dist F G x).trans h, fun h ↦ csSup_le
     ⟨|F 0 - G 0|, 0, left_mem_Icc.mpr zero_le_one, rfl⟩ (by rintro _ ⟨x, -, rfl⟩; exact h x)⟩
+
 /-- Characterization of $d_\infty(F, G) < C$ as a uniform strict bound on $\mathbb{R}$. -/
 theorem dist_lt_iff {F G : CircleDeg1Map} {C : ℝ} : dist F G < C ↔ ∀ x : ℝ, |F x - G x| < C :=
   ⟨fun h x ↦ (abs_sub_le_dist F G x).trans_lt h, fun h ↦ by
@@ -238,9 +267,11 @@ theorem dist_lt_iff {F G : CircleDeg1Map} {C : ℝ} : dist F G < C ↔ ∀ x : �
     exact (le_antisymm (abs_sub_le_dist F G x) (csSup_le
       ⟨|F 0 - G 0|, 0, left_mem_Icc.mpr zero_le_one, rfl⟩
       (by rintro _ ⟨y, hy, rfl⟩; exact hmax hy))) ▸ h x⟩
+
 @[simp, grind =] theorem dist_translate (α β : ℝ) : dist (translate α) (translate β) = |α - β| :=
   le_antisymm (dist_le_iff.mpr fun _ ↦ by simp)
     (by simpa using abs_sub_le_dist (translate α) (translate β) 0)
+
 /-- Induced circle maps satisfy $d_{\mathbb{S}}(\bar{F}(z), \bar{G}(z)) \le d_\infty(F, G)$. -/
 theorem dist_toCircle_le_dist (F G : CircleDeg1Map) (z : UnitAddCircle) :
     dist (F.toCircle z) (G.toCircle z) ≤ dist F G := by
@@ -248,6 +279,7 @@ theorem dist_toCircle_le_dist (F G : CircleDeg1Map) (z : UnitAddCircle) :
   rw [F.toCircle_coe, G.toCircle_coe]
   exact (UnitAddCircle.dist_coe_le_abs_add_int_sub (F x) (G x) 0).trans
     (by simpa using abs_sub_le_dist F G x)
+
 /-- Nontriviality of `CircleDeg1Map`. -/
 instance instNontrivial : Nontrivial CircleDeg1Map := ⟨⟨translate 0, translate 1, fun h ↦ by
   have h0 := DFunLike.congr_fun h 0; simp only [translate_apply, add_zero] at h0; linarith⟩⟩
@@ -257,6 +289,7 @@ end CircleDeg1Map
 /-- Promote a continuous `CircleDeg1Lift` to `PaperLib.Dynamics.CircleDeg1Map`. -/
 def CircleDeg1Lift.toCircleDeg1Map (F : CircleDeg1Lift) (hcont : Continuous F) :
     CircleDeg1Map := ⟨F, hcont, F.map_add_one⟩
+
 @[simp, grind =] lemma CircleDeg1Lift.coe_toCircleDeg1Map (F : CircleDeg1Lift)
     (hcont : Continuous F) : ⇑(CircleDeg1Lift.toCircleDeg1Map F hcont) = F := by rfl
 
@@ -268,48 +301,67 @@ section RotationNumbersAndSets
 (F^n(x) - x)/n$. -/
 noncomputable def upperRotNum (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   Filter.limsup (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop
+
 lemma upperRotNum_def (F : ℝ → ℝ) (x : ℝ) :
     upperRotNum F x = Filter.limsup (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop := by rfl
+
 /-- Lower pointwise rotation number $\underline{\rho}(F, x) = \liminf_{n \to \infty}
 (F^n(x) - x)/n$. -/
 noncomputable def lowerRotNum (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   Filter.liminf (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop
+
 lemma lowerRotNum_def (F : ℝ → ℝ) (x : ℝ) :
     lowerRotNum F x = Filter.liminf (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop := by rfl
+
 /-- Existence of the pointwise rotation number $\rho(F, x)$ in $\mathbb{R}$. -/
 def HasRotNum (F : ℝ → ℝ) (x : ℝ) : Prop :=
   ∃ ρ : ℝ, Filter.Tendsto (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop (𝓝 ρ)
+
 lemma hasRotNum_def (F : ℝ → ℝ) (x : ℝ) : HasRotNum F x =
     (∃ ρ : ℝ, Filter.Tendsto (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop (𝓝 ρ)) := by rfl
+
 @[grind =] lemma hasRotNum_iff (F : ℝ → ℝ) (x : ℝ) : HasRotNum F x ↔
     ∃ ρ : ℝ, Filter.Tendsto (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop (𝓝 ρ) := Iff.rfl
+
 /-- Pointwise rotation number $\rho(F, x) = \lim_{n \to \infty} (F^n(x) - x)/n$. -/
 noncomputable def rotNum (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   Filter.limUnder Filter.atTop (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ))
+
 lemma rotNum_def (F : ℝ → ℝ) (x : ℝ) :
     rotNum F x = Filter.limUnder Filter.atTop (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) := by rfl
+
 /-- Convergence of displacement ratios to `rotNum F x` under `HasRotNum F x`. -/
 theorem HasRotNum.tendsto_rotNum {F : ℝ → ℝ} {x : ℝ} (h : HasRotNum F x) :
     Filter.Tendsto (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop (𝓝 (rotNum F x)) := by
   obtain ⟨ρ, hρ⟩ := h; rwa [rotNum_def, hρ.limUnder_eq]
+
 /-- Deriving `HasRotNum` and `rotNum` from convergence of displacement ratios. -/
 theorem hasRotNum_of_tendsto {F : ℝ → ℝ} {x ρ : ℝ}
     (h : Filter.Tendsto (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) Filter.atTop (𝓝 ρ)) :
     HasRotNum F x ∧ rotNum F x = ρ := ⟨⟨ρ, h⟩, h.limUnder_eq⟩
+
 /-- Upper rotation set $\{\overline{\rho}(F, x) \mid x \in \mathbb{R}\}$. -/
 noncomputable def upperRotSet (F : ℝ → ℝ) : Set ℝ := Set.range (upperRotNum F)
+
 lemma upperRotSet_def (F : ℝ → ℝ) : upperRotSet F = Set.range (upperRotNum F) := by rfl
+
 @[grind =] lemma mem_upperRotSet_iff (F : ℝ → ℝ) (ρ : ℝ) :
     ρ ∈ upperRotSet F ↔ ∃ x : ℝ, upperRotNum F x = ρ := Iff.rfl
+
 /-- Lower rotation set $\{\underline{\rho}(F, x) \mid x \in \mathbb{R}\}$. -/
 noncomputable def lowerRotSet (F : ℝ → ℝ) : Set ℝ := Set.range (lowerRotNum F)
+
 lemma lowerRotSet_def (F : ℝ → ℝ) : lowerRotSet F = Set.range (lowerRotNum F) := by rfl
+
 @[grind =] lemma mem_lowerRotSet_iff (F : ℝ → ℝ) (ρ : ℝ) :
     ρ ∈ lowerRotSet F ↔ ∃ x : ℝ, lowerRotNum F x = ρ := Iff.rfl
+
 /-- Pointwise rotation set $\{\rho(F, x) \mid x \in \mathbb{R},\ \mathrm{HasRotNum}(F, x)\}$. -/
 def rotSet (F : ℝ → ℝ) : Set ℝ := {ρ : ℝ | ∃ x : ℝ, HasRotNum F x ∧ rotNum F x = ρ}
+
 lemma rotSet_def (F : ℝ → ℝ) :
     rotSet F = {ρ : ℝ | ∃ x : ℝ, HasRotNum F x ∧ rotNum F x = ρ} := by rfl
+
 @[grind =] lemma mem_rotSet_iff (F : ℝ → ℝ) (ρ : ℝ) :
     ρ ∈ rotSet F ↔ ∃ x : ℝ, HasRotNum F x ∧ rotNum F x = ρ := Iff.rfl
 
@@ -326,6 +378,7 @@ theorem abs_iterate_sub_le (F : CircleDeg1Map) (n : ℕ) (x : ℝ) :
     rw [iterate_succ_apply', Nat.cast_add_one, add_mul, one_mul]
     exact (abs_sub_le (F (F^[k] x)) (F^[k] x) x).trans
       ((add_le_add hstep ih).trans_eq (add_comm _ _))
+
 /-- Uniform boundedness of displacement ratios $|(F^n(x) - x)/n| \le d_\infty(F, \mathrm{id})$. -/
 theorem abs_iterate_sub_div_le (F : CircleDeg1Map) (n : ℕ) (x : ℝ) :
     |(F^[n] x - x) / (n : ℝ)| ≤ dist F 1 := by
@@ -333,16 +386,19 @@ theorem abs_iterate_sub_div_le (F : CircleDeg1Map) (n : ℕ) (x : ℝ) :
   · simp [dist_nonneg]
   · have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     rw [abs_div, abs_of_pos hn_pos, div_le_iff₀ hn_pos, mul_comm]; exact F.abs_iterate_sub_le n x
+
 /-- Upper boundedness of displacement ratios along `atTop`. -/
 theorem isBoundedUnder_le_iterate_sub_div (F : CircleDeg1Map) (x : ℝ) :
     Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) :=
   ⟨dist F 1, Filter.eventually_atTop.mpr
     ⟨0, fun n _ ↦ (abs_le.mp (F.abs_iterate_sub_div_le n x)).2⟩⟩
+
 /-- Lower boundedness of displacement ratios along `atTop`. -/
 theorem isBoundedUnder_ge_iterate_sub_div (F : CircleDeg1Map) (x : ℝ) :
     Filter.IsBoundedUnder (· ≥ ·) Filter.atTop (fun n : ℕ ↦ (F^[n] x - x) / (n : ℝ)) :=
   ⟨-dist F 1, Filter.eventually_atTop.mpr
     ⟨0, fun n _ ↦ (abs_le.mp (F.abs_iterate_sub_div_le n x)).1⟩⟩
+
 /-- For $F \in \mathcal{L}_1$, `HasRotNum F x` holds iff `upperRotNum F x = lowerRotNum F x`. -/
 theorem hasRotNum_iff_upperRotNum_eq_lowerRotNum (F : CircleDeg1Map) (x : ℝ) :
     HasRotNum F x ↔ upperRotNum F x = lowerRotNum F x :=
@@ -354,17 +410,21 @@ end CircleDeg1Map
 
 theorem CircleDeg1Lift.hasRotNum (F : CircleDeg1Lift) (x : ℝ) : HasRotNum F x :=
   ⟨F.translationNumber, by simpa [F.coe_pow] using F.tendsto_translationNumber x⟩
+
 @[simp, grind =] theorem CircleDeg1Lift.rotNum_eq_translationNumber
     (F : CircleDeg1Lift) (x : ℝ) : rotNum F x = F.translationNumber :=
   (hasRotNum_of_tendsto (by simpa [F.coe_pow] using F.tendsto_translationNumber x)).2
+
 @[simp, grind =] theorem CircleDeg1Lift.upperRotNum_eq_translationNumber
     (F : CircleDeg1Lift) (x : ℝ) : upperRotNum F x = F.translationNumber :=
   (CircleDeg1Lift.hasRotNum F x).tendsto_rotNum.limsup_eq.trans
     (CircleDeg1Lift.rotNum_eq_translationNumber F x)
+
 @[simp, grind =] theorem CircleDeg1Lift.lowerRotNum_eq_translationNumber
     (F : CircleDeg1Lift) (x : ℝ) : lowerRotNum F x = F.translationNumber :=
   (CircleDeg1Lift.hasRotNum F x).tendsto_rotNum.liminf_eq.trans
     (CircleDeg1Lift.rotNum_eq_translationNumber F x)
+
 @[simp, grind =] theorem CircleDeg1Lift.rotSet_eq_singleton (F : CircleDeg1Lift) :
     rotSet F = {F.translationNumber} := by
   ext ρ; refine ⟨fun ⟨x, _, h⟩ ↦ by simpa using h.symm, fun h ↦ ?_⟩
@@ -380,10 +440,12 @@ private lemma bddBelow_image_Ici (F : CircleDeg1Map) (x : ℝ) : BddBelow (F '' 
   ⟨x - dist F 1, fun _ ⟨y, hy, h⟩ ↦ h ▸ by
     have hb : |F y - y| ≤ dist F 1 := by simpa [coe_one, id] using F.abs_sub_le_dist 1 y
     linarith [(abs_le.mp hb).1, mem_Ici.mp hy]⟩
+
 private lemma bddAbove_image_Iic (F : CircleDeg1Map) (x : ℝ) : BddAbove (F '' Set.Iic x) :=
   ⟨x + dist F 1, fun _ ⟨y, hy, h⟩ ↦ h ▸ by
     have hb : |F y - y| ≤ dist F 1 := by simpa [coe_one, id] using F.abs_sub_le_dist 1 y
     linarith [(abs_le.mp hb).2, mem_Iic.mp hy]⟩
+
 private lemma exists_mem_Icc_eq_sInf_Ici (F : CircleDeg1Map) (x : ℝ) :
     ∃ y ∈ Set.Icc x (x + 1), F y = sInf (F '' Set.Ici x) := by
   have hsub : Set.Icc x (x + 1) ⊆ Set.Ici x := fun _ hy ↦ hy.1
@@ -402,6 +464,7 @@ private lemma exists_mem_Icc_eq_sInf_Ici (F : CircleDeg1Map) (x : ℝ) :
   refine ⟨y, hy, le_antisymm ?_ (csInf_le (bddBelow_image_Ici F x) ⟨y, hy.1, rfl⟩)⟩
   rw [hsInf]
   exact le_csInf ⟨F x, x, ⟨le_rfl, by linarith⟩, rfl⟩ (by rintro _ ⟨z, hz, rfl⟩; exact hymin hz)
+
 private lemma monotone_sInf_Ici (F : CircleDeg1Map) :
     Monotone (fun x : ℝ ↦ sInf (F '' Set.Ici x)) := fun _ _ hxy ↦
   csInf_le_csInf (bddBelow_image_Ici F _) ⟨_, _, self_mem_Ici, rfl⟩
@@ -455,20 +518,27 @@ noncomputable def lowerBoundMap (F : CircleDeg1Map) : CircleDeg1Map where
 
 @[simp, grind =] lemma lowerBoundMap_apply (F : CircleDeg1Map) (x : ℝ) :
     lowerBoundMap F x = sInf (F '' Set.Ici x) := by rfl
+
 theorem continuous_lowerBoundMap (F : CircleDeg1Map) : Continuous (lowerBoundMap F) :=
   (lowerBoundMap F).continuous
+
 theorem monotone_lowerBoundMap (F : CircleDeg1Map) : Monotone (lowerBoundMap F) :=
   monotone_sInf_Ici F
+
 theorem lowerBoundMap_add_one (F : CircleDeg1Map) (x : ℝ) :
     lowerBoundMap F (x + 1) = lowerBoundMap F x + 1 := (lowerBoundMap F).map_add_one x
+
 theorem lowerBoundMap_le (F : CircleDeg1Map) {x y : ℝ} (hxy : x ≤ y) :
     lowerBoundMap F x ≤ F y := csInf_le (bddBelow_image_Ici F x) ⟨y, hxy, rfl⟩
+
 theorem lowerBoundMap_le_coe (F : CircleDeg1Map) : lowerBoundMap F ≤ F := fun _ ↦
   F.lowerBoundMap_le le_rfl
+
 theorem le_lowerBoundMap_iff (F : CircleDeg1Map) {x a : ℝ} :
     a ≤ lowerBoundMap F x ↔ ∀ y ≥ x, a ≤ F y :=
   ⟨fun h y hy ↦ h.trans (F.lowerBoundMap_le hy),
     fun h ↦ le_csInf ⟨_, _, self_mem_Ici, rfl⟩ (by rintro _ ⟨y, hy, rfl⟩; exact h y hy)⟩
+
 theorem exists_mem_Icc_eq_lowerBoundMap (F : CircleDeg1Map) (x : ℝ) :
     ∃ y ∈ Set.Icc x (x + 1), F y = lowerBoundMap F x := exists_mem_Icc_eq_sInf_Ici F x
 
@@ -496,19 +566,26 @@ noncomputable def upperBoundMap (F : CircleDeg1Map) : CircleDeg1Map where
     simp only [sSup_image_Iic_eq_neg_lowerBoundMap_negLift]
     have h := (lowerBoundMap F.negLift).map_add_one (-x - 1)
     rw [show -x - 1 + 1 = -x by ring] at h; rw [show -(x + 1) = -x - 1 by ring]; linarith
+
 @[simp, grind =] lemma upperBoundMap_apply (F : CircleDeg1Map) (x : ℝ) :
     upperBoundMap F x = sSup (F '' Set.Iic x) := by rfl
+
 theorem continuous_upperBoundMap (F : CircleDeg1Map) : Continuous (upperBoundMap F) :=
   (upperBoundMap F).continuous
+
 theorem monotone_upperBoundMap (F : CircleDeg1Map) : Monotone (upperBoundMap F) := fun _ _ hxy ↦
   csSup_le_csSup (bddAbove_image_Iic F _) ⟨_, _, self_mem_Iic, rfl⟩
     (image_mono (Iic_subset_Iic.mpr hxy))
+
 theorem upperBoundMap_add_one (F : CircleDeg1Map) (x : ℝ) :
     upperBoundMap F (x + 1) = upperBoundMap F x + 1 := (upperBoundMap F).map_add_one x
+
 theorem le_upperBoundMap (F : CircleDeg1Map) {x y : ℝ} (hyx : y ≤ x) :
     F y ≤ upperBoundMap F x := le_csSup (bddAbove_image_Iic F x) ⟨y, hyx, rfl⟩
+
 theorem coe_le_upperBoundMap (F : CircleDeg1Map) : F ≤ upperBoundMap F := fun _ ↦
   F.le_upperBoundMap le_rfl
+
 theorem upperBoundMap_le_iff (F : CircleDeg1Map) {x a : ℝ} :
     upperBoundMap F x ≤ a ↔ ∀ y ≤ x, F y ≤ a :=
   ⟨fun h y hy ↦ (F.le_upperBoundMap hy).trans h,
@@ -517,6 +594,7 @@ theorem upperBoundMap_le_iff (F : CircleDeg1Map) {x a : ℝ} :
 theorem lowerBoundMap_eq_self_of_monotone {F : CircleDeg1Map} (hmono : Monotone F) :
     lowerBoundMap F = F := ext fun _ ↦
   le_antisymm (F.lowerBoundMap_le le_rfl) ((F.le_lowerBoundMap_iff).mpr fun _ hy ↦ hmono hy)
+
 theorem upperBoundMap_eq_self_of_monotone {F : CircleDeg1Map} (hmono : Monotone F) :
     upperBoundMap F = F := ext fun _ ↦
   le_antisymm ((F.upperBoundMap_le_iff).mpr fun _ hy ↦ hmono hy) (F.le_upperBoundMap le_rfl)
@@ -530,6 +608,7 @@ theorem dist_lowerBoundMap_le (F G : CircleDeg1Map) :
    by have h : F.lowerBoundMap x - dist F G ≤ G.lowerBoundMap x := (le_lowerBoundMap_iff _).mpr
         fun y hy ↦ by linarith [(abs_le.mp (F.abs_sub_le_dist G y)).2, F.lowerBoundMap_le hy]
       linarith⟩
+
 theorem dist_upperBoundMap_le (F G : CircleDeg1Map) :
     dist (upperBoundMap F) (upperBoundMap G) ≤ dist F G := dist_le_iff.mpr fun x ↦ abs_le.mpr
   ⟨by have h : G.upperBoundMap x ≤ F.upperBoundMap x + dist F G := (upperBoundMap_le_iff _).mpr
@@ -542,11 +621,14 @@ theorem dist_upperBoundMap_le (F G : CircleDeg1Map) :
 /-- Canonical `CircleDeg1Lift` coercion of $F_\ell$. -/
 noncomputable def lowerBoundLift (F : CircleDeg1Map) : CircleDeg1Lift :=
   (lowerBoundMap F).toCircleDeg1Lift (monotone_lowerBoundMap F)
+
 @[simp, grind =] lemma coe_lowerBoundLift (F : CircleDeg1Map) :
     ⇑F.lowerBoundLift = lowerBoundMap F := by rfl
+
 /-- Canonical `CircleDeg1Lift` coercion of $F_u$. -/
 noncomputable def upperBoundLift (F : CircleDeg1Map) : CircleDeg1Lift :=
   (upperBoundMap F).toCircleDeg1Lift (monotone_upperBoundMap F)
+
 @[simp, grind =] lemma coe_upperBoundLift (F : CircleDeg1Map) :
     ⇑F.upperBoundLift = upperBoundMap F := by rfl
 
@@ -570,6 +652,7 @@ theorem lowerBoundLift_translationNumber_le_lowerRotNum (F : CircleDeg1Map) (x :
     simpa [coe_lowerBoundLift] using
       iterate_le_of_mono F.lowerBoundMap_le_coe (Or.inl (monotone_lowerBoundMap F)) n x
   gcongr
+
 /-- $\overline{\rho}(F, x) \le \tau(F_u)$ for $F \in \mathcal{L}_1$. -/
 theorem upperRotNum_le_upperBoundLift_translationNumber (F : CircleDeg1Map) (x : ℝ) :
     upperRotNum F x ≤ F.upperBoundLift.translationNumber := by
@@ -586,32 +669,41 @@ theorem upperRotNum_le_upperBoundLift_translationNumber (F : CircleDeg1Map) (x :
 /-- Water-level map $F_\mu = (\min(F, F_\ell + \mu))_u$ for $F \in \mathcal{L}_1$. -/
 noncomputable def waterLevelMap (F : CircleDeg1Map) (μ : ℝ) : CircleDeg1Map :=
   upperBoundMap (F ⊓ (lowerBoundMap F).addConst μ)
+
 lemma waterLevelMap_def (F : CircleDeg1Map) (μ : ℝ) :
     waterLevelMap F μ = upperBoundMap (F ⊓ (lowerBoundMap F).addConst μ) := by rfl
+
 @[simp, grind =] lemma waterLevelMap_apply (F : CircleDeg1Map) (μ x : ℝ) : waterLevelMap F μ x =
     sSup ((fun y : ℝ ↦ min (F y) (lowerBoundMap F y + μ)) '' Set.Iic x) := by rfl
+
 theorem monotone_waterLevelMap (F : CircleDeg1Map) (μ : ℝ) : Monotone (waterLevelMap F μ) :=
   monotone_upperBoundMap _
+
 /-- Canonical `CircleDeg1Lift` coercion of the water-level map $F_\mu$. -/
 noncomputable def waterLevelLift (F : CircleDeg1Map) (μ : ℝ) : CircleDeg1Lift :=
   (waterLevelMap F μ).toCircleDeg1Lift (monotone_waterLevelMap F μ)
+
 @[simp, grind =] lemma coe_waterLevelLift (F : CircleDeg1Map) (μ : ℝ) :
     ⇑(F.waterLevelLift μ) = waterLevelMap F μ := by rfl
+
 theorem waterLevelMap_mono_param (F : CircleDeg1Map) {μ₁ μ₂ : ℝ} (hμ : μ₁ ≤ μ₂) :
     waterLevelMap F μ₁ ≤ waterLevelMap F μ₂ := fun x ↦ by
   simp only [waterLevelMap_apply]
   refine csSup_le ⟨_, x, self_mem_Iic, rfl⟩ ?_; rintro _ ⟨y, hy, rfl⟩
   exact (min_le_min le_rfl (add_le_add_right hμ _)).trans (le_csSup
     (bddAbove_image_Iic (F ⊓ (lowerBoundMap F).addConst μ₂) x) ⟨y, hy, rfl⟩)
+
 theorem lowerBoundMap_le_waterLevelMap (F : CircleDeg1Map) {μ : ℝ} (hμ : 0 ≤ μ) :
     lowerBoundMap F ≤ waterLevelMap F μ := fun x ↦
   (le_min (F.lowerBoundMap_le_coe x) (by simp [hμ])).trans
     ((F ⊓ (lowerBoundMap F).addConst μ).coe_le_upperBoundMap x)
+
 theorem waterLevelMap_le_upperBoundMap (F : CircleDeg1Map) (μ : ℝ) :
     waterLevelMap F μ ≤ upperBoundMap F := fun x ↦ by
   simp only [waterLevelMap_apply, upperBoundMap_apply]
   refine csSup_le ⟨_, x, self_mem_Iic, rfl⟩ ?_; rintro _ ⟨y, hy, rfl⟩
   exact (min_le_left _ _).trans (le_csSup (bddAbove_image_Iic F x) ⟨y, hy, rfl⟩)
+
 theorem waterLevelMap_eq_lowerBoundMap_addConst_of_nonpos (F : CircleDeg1Map) {μ : ℝ}
     (hμ : μ ≤ 0) : waterLevelMap F μ = (lowerBoundMap F).addConst μ := by
   have heq : F ⊓ (lowerBoundMap F).addConst μ = (lowerBoundMap F).addConst μ := by
@@ -619,12 +711,14 @@ theorem waterLevelMap_eq_lowerBoundMap_addConst_of_nonpos (F : CircleDeg1Map) {�
     linarith [F.lowerBoundMap_le_coe x]
   rw [waterLevelMap_def, heq, upperBoundMap_eq_self_of_monotone]
   intro _ _ hxy; simp only [addConst_apply]; linarith [monotone_lowerBoundMap F hxy]
+
 theorem waterLevelMap_eq_upperBoundMap_of_dist_le (F : CircleDeg1Map) {μ : ℝ}
     (hμ : dist F (lowerBoundMap F) ≤ μ) : waterLevelMap F μ = upperBoundMap F := by
   have heq : F ⊓ (lowerBoundMap F).addConst μ = F := by
     ext x; simp only [inf_apply, addConst_apply, min_eq_left_iff]
     linarith [(abs_le.mp (F.abs_sub_le_dist (lowerBoundMap F) x)).2]
   rw [waterLevelMap_def, heq]
+
 theorem dist_waterLevelMap_le (F : CircleDeg1Map) (μ₁ μ₂ : ℝ) :
     dist (waterLevelMap F μ₁) (waterLevelMap F μ₂) ≤ |μ₁ - μ₂| := by
   refine (dist_upperBoundMap_le _ _).trans (dist_le_iff.mpr fun x ↦ ?_)
@@ -638,19 +732,24 @@ end CircleDeg1Map
 /-- Open constancy locus $C(G) \subseteq \mathbb{R}$. -/
 def constancyLocus (G : ℝ → ℝ) : Set ℝ :=
   {x : ℝ | ∃ a b : ℝ, x ∈ Set.Ioo a b ∧ ∀ y ∈ Set.Ioo a b, ∀ z ∈ Set.Ioo a b, G y = G z}
+
 lemma constancyLocus_def (G : ℝ → ℝ) : constancyLocus G =
     {x : ℝ | ∃ a b : ℝ, x ∈ Set.Ioo a b ∧ ∀ y ∈ Set.Ioo a b, ∀ z ∈ Set.Ioo a b, G y = G z} := by rfl
+
 @[grind =] lemma mem_constancyLocus_iff (G : ℝ → ℝ) (x : ℝ) : x ∈ constancyLocus G ↔
     ∃ a b : ℝ, x ∈ Set.Ioo a b ∧ ∀ y ∈ Set.Ioo a b, ∀ z ∈ Set.Ioo a b, G y = G z := Iff.rfl
+
 /-- Union-of-open-intervals characterization of `constancyLocus G`. -/
 theorem constancyLocus_eq_iUnion_Ioo (G : ℝ → ℝ) : constancyLocus G =
     ⋃ (a : ℝ) (b : ℝ) (_ : ∀ y ∈ Set.Ioo a b, ∀ z ∈ Set.Ioo a b, G y = G z), Set.Ioo a b := by
   ext x; simp only [mem_constancyLocus_iff, mem_iUnion]
   exact ⟨fun ⟨a, b, hx, hc⟩ ↦ ⟨a, b, hc, hx⟩, fun ⟨a, b, hc, hx⟩ ↦ ⟨a, b, hx, hc⟩⟩
+
 /-- Openness of `constancyLocus G` in $\mathbb{R}$. -/
 theorem isOpen_constancyLocus (G : ℝ → ℝ) : IsOpen (constancyLocus G) := by
   rw [constancyLocus_eq_iUnion_Ioo]
   exact isOpen_iUnion fun _ ↦ isOpen_iUnion fun _ ↦ isOpen_iUnion fun _ ↦ isOpen_Ioo
+
 /-- $1$-periodicity of `constancyLocus G` when $G(x + 1) = G(x) + 1$. -/
 theorem mem_constancyLocus_add_one_iff {G : ℝ → ℝ} (hG : ∀ x : ℝ, G (x + 1) = G x + 1)
     (x : ℝ) : x + 1 ∈ constancyLocus G ↔ x ∈ constancyLocus G := by
@@ -737,13 +836,17 @@ section LiftedCyclesAndModifiedRotPoints
 /-- Lifted cycle $(q, p)$ at $x \in \mathbb{R}$ for $F : \mathbb{R} \to \mathbb{R}$. -/
 def IsLiftedCycle (F : ℝ → ℝ) (x : ℝ) (q : ℕ) (p : ℤ) : Prop :=
   0 < q ∧ F^[q] x = x + p ∧ ∀ d : ℕ, 0 < d → d < q → ∀ k : ℤ, F^[d] x ≠ x + k
+
 lemma isLiftedCycle_def (F : ℝ → ℝ) (x : ℝ) (q : ℕ) (p : ℤ) : IsLiftedCycle F x q p =
     (0 < q ∧ F^[q] x = x + p ∧ ∀ d : ℕ, 0 < d → d < q → ∀ k : ℤ, F^[d] x ≠ x + k) := by rfl
+
 @[grind =] lemma isLiftedCycle_iff (F : ℝ → ℝ) (x : ℝ) (q : ℕ) (p : ℤ) :
     IsLiftedCycle F x q p ↔
       0 < q ∧ F^[q] x = x + p ∧ ∀ d : ℕ, 0 < d → d < q → ∀ k : ℤ, F^[d] x ≠ x + k := Iff.rfl
+
 theorem IsLiftedCycle.pos {F : ℝ → ℝ} {x : ℝ} {q : ℕ} {p : ℤ}
     (h : IsLiftedCycle F x q p) : 0 < q := h.1
+
 theorem IsLiftedCycle.iterate_eq {F : ℝ → ℝ} {x : ℝ} {q : ℕ} {p : ℤ}
     (h : IsLiftedCycle F x q p) : F^[q] x = x + p := h.2.1
 
@@ -772,6 +875,7 @@ theorem CircleDeg1Map.isLiftedCycle_iff_minimalPeriod (F : CircleDeg1Map) (x : �
 private lemma CircleDeg1Map.iterate_add_int (F : CircleDeg1Map) (r : ℕ) (y : ℝ) (k : ℤ) :
     F^[r] (y + k) = F^[r] y + k := by
   induction r with | zero => simp | succ m ih => simp [iterate_succ_apply', ih]
+
 private lemma CircleDeg1Map.iterate_mul_of_eq_add_int (F : CircleDeg1Map) {x : ℝ} {q : ℕ} {p : ℤ}
     (hFq : F^[q] x = x + p) (k : ℕ) : F^[k * q] x = x + ((k : ℤ) * p : ℤ) := by
   induction k with
@@ -814,9 +918,11 @@ theorem CircleDeg1Map.tendsto_rotNum_of_isLiftedCycle (F : CircleDeg1Map) {x : �
   have hle : C / n ≤ C / N := by gcongr; exact_mod_cast le_trans (le_max_left _ _) hn
   rw [Real.dist_eq]; refine (hC n (le_trans (le_max_right _ _) hn)).trans_lt (hle.trans_lt ?_)
   rw [div_lt_iff₀ hNpos]; rw [div_lt_iff₀ hε] at hN; linarith
+
 theorem CircleDeg1Map.hasRotNum_of_isLiftedCycle (F : CircleDeg1Map) {x : ℝ} {q : ℕ} {p : ℤ}
     (h : IsLiftedCycle F x q p) : HasRotNum F x :=
   (hasRotNum_of_tendsto (F.tendsto_rotNum_of_isLiftedCycle h)).1
+
 /-- Rotation number of a lifted cycle $(q, p)$ equals $p / q$. -/
 theorem CircleDeg1Map.rotNum_of_isLiftedCycle (F : CircleDeg1Map) {x : ℝ} {q : ℕ} {p : ℤ}
     (h : IsLiftedCycle F x q p) : rotNum F x = (p : ℝ) / q :=
@@ -934,15 +1040,21 @@ def MemTail (x a : ModifiedRotProng) : Prop :=
   | .twoPowInfty, .zero => False
   | .twoPowInfty, .fin m _ => 1 < oddPart m
   | .twoPowInfty, .twoPowInfty => True
+
 @[simp] lemma zero_memTail (a : ModifiedRotProng) : zero.MemTail a := trivial
+
 @[simp, grind =] lemma memTail_zero_iff (x : ModifiedRotProng) : x.MemTail zero ↔ x = zero := by
   cases x <;> simp [MemTail]
+
 @[simp, grind =] lemma fin_memTail_fin_iff {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
     (fin n hn).MemTail (fin m hm) ↔ SharkovskiiLe m n := Iff.rfl
+
 @[simp, grind =] lemma fin_memTail_twoPowInfty_iff {n : ℕ} (hn : 1 ≤ n) :
     (fin n hn).MemTail twoPowInfty ↔ oddPart n = 1 := Iff.rfl
+
 @[simp, grind =] lemma twoPowInfty_memTail_fin_iff {m : ℕ} (hm : 1 ≤ m) :
     twoPowInfty.MemTail (fin m hm) ↔ 1 < oddPart m := Iff.rfl
+
 @[simp] lemma twoPowInfty_memTail_twoPowInfty : twoPowInfty.MemTail twoPowInfty := trivial
 
 /-- Sharkovsky tail membership coincides with `≤` on `ModifiedRotProng`. -/
@@ -966,7 +1078,9 @@ theorem memTail_iff_le {x a : ModifiedRotProng} : x.MemTail a ↔ x ≤ a := by
       change oddPart n = 1 ↔ toLexCode (.fin n hn) ≤ toLexCode .twoPowInfty
       have := oddPart_pos (by omega : n ≠ 0)
       dsimp only [toLexCode]; split_ifs with h1 <;> simp [h1]
+
 theorem memTail_refl (a : ModifiedRotProng) : a.MemTail a := memTail_iff_le.mpr le_rfl
+
 theorem memTail_trans {a b c : ModifiedRotProng} (hab : a.MemTail b) (hbc : b.MemTail c) :
     a.MemTail c := memTail_iff_le.mpr ((memTail_iff_le.mp hab).trans (memTail_iff_le.mp hbc))
 
@@ -978,24 +1092,29 @@ def mrpConvexHull (S : Set ModifiedRotPoint) : Set ModifiedRotPoint :=
     (∃ p₁ ∈ S, ∃ p₂ ∈ S, p₁.1 < p.1 ∧ p.1 < p₂.1 ∧
       (p.2 = .zero ∨ ∃ r : ℚ, (r : ℝ) = p.1)) ∨
     (∃ p₀ ∈ S, p₀.1 = p.1 ∧ p.2.MemTail p₀.2)}
+
 lemma mrpConvexHull_def (S : Set ModifiedRotPoint) : mrpConvexHull S = {p : ModifiedRotPoint |
     (∃ p₁ ∈ S, ∃ p₂ ∈ S, p₁.1 < p.1 ∧ p.1 < p₂.1 ∧
       (p.2 = .zero ∨ ∃ r : ℚ, (r : ℝ) = p.1)) ∨
     (∃ p₀ ∈ S, p₀.1 = p.1 ∧ p.2.MemTail p₀.2)} := by rfl
+
 @[grind =] lemma mem_mrpConvexHull_iff (S : Set ModifiedRotPoint) (p : ModifiedRotPoint) :
     p ∈ mrpConvexHull S ↔
       (∃ p₁ ∈ S, ∃ p₂ ∈ S, p₁.1 < p.1 ∧ p.1 < p₂.1 ∧
         (p.2 = .zero ∨ ∃ r : ℚ, (r : ℝ) = p.1)) ∨
       (∃ p₀ ∈ S, p₀.1 = p.1 ∧ p.2.MemTail p₀.2) := Iff.rfl
+
 /-- Extensivity of `mrpConvexHull`. -/
 theorem subset_mrpConvexHull (S : Set ModifiedRotPoint) : S ⊆ mrpConvexHull S := fun p hp ↦
   Or.inr ⟨p, hp, rfl, p.2.memTail_refl⟩
+
 /-- Monotonicity of `mrpConvexHull`. -/
 theorem mrpConvexHull_mono {S T : Set ModifiedRotPoint} (hST : S ⊆ T) :
     mrpConvexHull S ⊆ mrpConvexHull T := by
   rintro p (⟨p₁, hp₁, p₂, hp₂, h1, h2, hq⟩ | ⟨p₀, hp₀, hx, ht⟩)
   · exact Or.inl ⟨p₁, hST hp₁, p₂, hST hp₂, h1, h2, hq⟩
   · exact Or.inr ⟨p₀, hST hp₀, hx, ht⟩
+
 /-- Idempotence of `mrpConvexHull`. -/
 @[simp, grind =] theorem mrpConvexHull_idem (S : Set ModifiedRotPoint) :
     mrpConvexHull (mrpConvexHull S) = mrpConvexHull S := by
@@ -1023,19 +1142,24 @@ def mrpSet (F : ℝ → ℝ) : Set ModifiedRotPoint :=
         IsLiftedCycle F y q p' ∧ p.1 = (p' : ℝ) / q ∧ m = Nat.gcd p'.natAbs q
     | .twoPowInfty => ∀ k : ℕ, ∃ (y : ℝ) (q : ℕ) (p' : ℤ),
         IsLiftedCycle F y q p' ∧ p.1 = (p' : ℝ) / q ∧ 2 ^ k = Nat.gcd p'.natAbs q}
+
 @[simp, grind =] lemma mem_mrpSet_zero_iff (F : ℝ → ℝ) (x : ℝ) :
     ((x, .zero) : ModifiedRotPoint) ∈ mrpSet F ↔ x ∈ rotSet F := Iff.rfl
+
 @[grind =] lemma mem_mrpSet_fin_iff (F : ℝ → ℝ) (x : ℝ) (m : ℕ) (hm : 1 ≤ m) :
     ((x, .fin m hm) : ModifiedRotPoint) ∈ mrpSet F ↔ ∃ (y : ℝ) (q : ℕ) (p' : ℤ),
       IsLiftedCycle F y q p' ∧ x = (p' : ℝ) / q ∧ m = Nat.gcd p'.natAbs q := Iff.rfl
+
 @[grind =] lemma mem_mrpSet_twoPowInfty_iff (F : ℝ → ℝ) (x : ℝ) :
     ((x, .twoPowInfty) : ModifiedRotPoint) ∈ mrpSet F ↔
       ∀ k : ℕ, ((x, .fin (2 ^ k) Nat.one_le_two_pow) : ModifiedRotPoint) ∈ mrpSet F := Iff.rfl
+
 /-- Every lifted cycle contributes a point to `mrpSet F`. -/
 theorem mem_mrpSet_fin_of_isLiftedCycle {F : ℝ → ℝ} {y : ℝ} {q : ℕ} {p' : ℤ}
     (h : IsLiftedCycle F y q p') : (((p' : ℝ) / q, .fin (Nat.gcd p'.natAbs q)
       (Nat.gcd_pos_of_pos_right p'.natAbs h.pos)) : ModifiedRotPoint) ∈ mrpSet F :=
   ⟨y, q, p', h, rfl, rfl⟩
+
 /-- Nonzero prong entries in `mrpSet F` always lie over rational first coordinates. -/
 theorem isRat_of_mem_mrpSet_ne_zero {F : ℝ → ℝ} {p : ModifiedRotPoint}
     (hp : p ∈ mrpSet F) (hne : p.2 ≠ .zero) : ∃ r : ℚ, (r : ℝ) = p.1 := by
@@ -1059,8 +1183,10 @@ private lemma tendsto_translate (α x : ℝ) :
       dsimp only; rw [translate_iterate, add_sub_cancel_right,
         mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (by omega))]⟩
   exact tendsto_const_nhds.congr' heq.symm
+
 @[simp, grind =] theorem rotNum_translate (α x : ℝ) : rotNum (translate α) x = α :=
   (hasRotNum_of_tendsto (tendsto_translate α x)).2
+
 @[simp, grind =] theorem rotSet_translate (α : ℝ) : rotSet (translate α) = {α} := by
   ext ρ; refine ⟨fun ⟨x, _, h⟩ ↦ by simpa using h.symm, fun h ↦ ?_⟩
   rw [Set.mem_singleton_iff.mp h]
@@ -1105,8 +1231,10 @@ noncomputable def sineLift (ε : ℝ) : CircleDeg1Map where
     have hsin : Real.sin (2 * Real.pi * (x + 1)) = Real.sin (2 * Real.pi * x) := by
       rw [mul_add, mul_one, Real.sin_add_two_pi]
     rw [hsin]; ring
+
 @[simp, grind =] lemma sineLift_apply (ε x : ℝ) :
     sineLift ε x = x + ε * Real.sin (2 * Real.pi * x) := by rfl
+
 /-- Exact distance $d_\infty(S_\varepsilon, \mathrm{id}) = |\varepsilon|$. -/
 theorem dist_sineLift_one (ε : ℝ) : dist (sineLift ε) 1 = |ε| := by
   refine le_antisymm (dist_le_iff.mpr fun x ↦ ?_) ?_
@@ -1117,17 +1245,21 @@ theorem dist_sineLift_one (ε : ℝ) : dist (sineLift ε) 1 = |ε| := by
     have h := abs_sub_le_dist (sineLift ε) 1 (1 / 4)
     simp only [coe_one, id, sineLift_apply, add_sub_cancel_left, abs_mul] at h
     rw [hsin, abs_one, mul_one] at h; exact h
+
 private lemma sineLift_one_quarter : sineLift 1 (1 / 4) = 5 / 4 := by
   rw [sineLift_apply, show 2 * Real.pi * (1 / 4 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two]
   norm_num
+
 private lemma sineLift_one_three_quarters : sineLift 1 (3 / 4) = -1 / 4 := by
   rw [sineLift_apply, show 2 * Real.pi * (3 / 4 : ℝ) = Real.pi / 2 + Real.pi by ring,
     Real.sin_add_pi, Real.sin_pi_div_two]
   norm_num
+
 /-- Non-monotone lift witness: $S_1$ is not monotone and has $(S_1)_\ell \ne (S_1)_u$. -/
 theorem not_monotone_sineLift_one : ¬ Monotone (sineLift 1) := fun hmono ↦ by
   linarith [hmono (by norm_num : (1 / 4 : ℝ) ≤ 3 / 4), sineLift_one_quarter,
     sineLift_one_three_quarters]
+
 theorem lowerBoundMap_sineLift_one_ne_upperBoundMap_sineLift_one :
     lowerBoundMap (sineLift 1) ≠ upperBoundMap (sineLift 1) := fun heq ↦ by
   have hl := (lowerBoundMap_le (sineLift 1) (by norm_num : (1 / 4 : ℝ) ≤ 3 / 4)).trans_eq
@@ -1140,8 +1272,10 @@ noncomputable def flatCollapseLift : CircleDeg1Map where
   toFun x := x - ‖(x : UnitAddCircle)‖
   continuous' := by fun_prop
   map_add_one' x := by rw [AddCircle.coe_add_period]; ring
+
 @[simp, grind =] lemma flatCollapseLift_apply (x : ℝ) :
     flatCollapseLift x = x - ‖(x : UnitAddCircle)‖ := by rfl
+
 /-- Positive constancy-locus witness on `flatCollapseLift`. -/
 theorem Ioo_subset_constancyLocus_flatCollapseLift :
     Set.Ioo (0 : ℝ) (1 / 2) ⊆ constancyLocus flatCollapseLift := fun x hx ↦

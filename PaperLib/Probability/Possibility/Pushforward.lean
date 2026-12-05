@@ -59,13 +59,16 @@ variable {X Y Z : Type*}
 in `ℝ≥0∞`. -/
 noncomputable def possPushforward (T : X → Y) (L : X → ℝ≥0∞) (t : Y) : ℝ≥0∞ :=
   possSet L (T ⁻¹' {t})
+
 /-- Function-level unfolding of `possPushforward T L`. -/
 theorem possPushforward_def (T : X → Y) (L : X → ℝ≥0∞) :
     possPushforward T L = fun t ↦ possSet L (T ⁻¹' {t}) := rfl
+
 /-- Fiber-supremum formula `possPushforward T L t = sSup (L '' {x | T x = t})`. -/
 theorem possPushforward_apply (T : X → Y) (L : X → ℝ≥0∞) (t : Y) :
     possPushforward T L t = sSup (L '' {x | T x = t}) := by
   rw [possPushforward, possSet_apply]; rfl
+
 /-- Pointwise bound `L x ≤ possPushforward T L (T x)`. -/
 theorem le_possPushforward_apply (T : X → Y) (L : X → ℝ≥0∞) (x : X) :
     L x ≤ possPushforward T L (T x) := le_possSet L rfl
@@ -73,13 +76,16 @@ theorem le_possPushforward_apply (T : X → Y) (L : X → ℝ≥0∞) (x : X) :
 /-- Real-valued possibilistic pushforward `(T ⋆_p L)(t) := possSetReal L (T ⁻¹' {t})`. -/
 noncomputable def possPushforwardReal (T : X → Y) (L : X → ℝ) (t : Y) : ℝ :=
   possSetReal L (T ⁻¹' {t})
+
 /-- Function-level unfolding of `possPushforwardReal T L`. -/
 theorem possPushforwardReal_def (T : X → Y) (L : X → ℝ) :
     possPushforwardReal T L = fun t ↦ possSetReal L (T ⁻¹' {t}) := rfl
+
 /-- Fiber-supremum formula `possPushforwardReal T L t = sSup (L '' {x | T x = t})`. -/
 theorem possPushforwardReal_apply (T : X → Y) (L : X → ℝ) (t : Y) :
     possPushforwardReal T L t = sSup (L '' {x | T x = t}) := by
   rw [possPushforwardReal, possSetReal_apply]; rfl
+
 /-- Bridge between `possPushforwardReal` and `possPushforward` under `ENNReal.ofReal`. -/
 theorem ennreal_ofReal_possPushforwardReal (T : X → Y) {L : X → ℝ}
     (hbdd : BddAbove (Set.range L)) (t : Y) :
@@ -90,9 +96,11 @@ theorem ennreal_ofReal_possPushforwardReal (T : X → Y) {L : X → ℝ}
 /-- First coordinate marginal possibility profile `π₁ ⋆_p L` on `X₁ × X₂`. -/
 noncomputable def marginalPossibilityFst {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ≥0∞) : X₁ → ℝ≥0∞ :=
   possPushforward Prod.fst L
+
 /-- Unfolding of `marginalPossibilityFst`. -/
 theorem marginalPossibilityFst_def {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ≥0∞) :
     marginalPossibilityFst L = possPushforward Prod.fst L := rfl
+
 /-- Pointwise slice-supremum formula for `marginalPossibilityFst`. -/
 theorem marginalPossibilityFst_apply {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ≥0∞) (x₁ : X₁) :
     marginalPossibilityFst L x₁ = sSup (Set.range fun x₂ ↦ L (x₁, x₂)) := by
@@ -104,9 +112,11 @@ theorem marginalPossibilityFst_apply {X₁ X₂ : Type*} (L : X₁ × X₂ → �
 /-- Second coordinate marginal possibility profile `π₂ ⋆_p L` on `X₁ × X₂`. -/
 noncomputable def marginalPossibilitySnd {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ≥0∞) : X₂ → ℝ≥0∞ :=
   possPushforward Prod.snd L
+
 /-- Unfolding of `marginalPossibilitySnd`. -/
 theorem marginalPossibilitySnd_def {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ≥0∞) :
     marginalPossibilitySnd L = possPushforward Prod.snd L := rfl
+
 /-- Pointwise slice-supremum formula for `marginalPossibilitySnd`. -/
 theorem marginalPossibilitySnd_apply {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ≥0∞) (x₂ : X₂) :
     marginalPossibilitySnd L x₂ = sSup (Set.range fun x₁ ↦ L (x₁, x₂)) := by
@@ -118,9 +128,11 @@ theorem marginalPossibilitySnd_apply {X₁ X₂ : Type*} (L : X₁ × X₂ → �
 /-- Real-valued first coordinate marginal possibility profile on `X₁ × X₂`. -/
 noncomputable def marginalPossibilityFstReal {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ) : X₁ → ℝ :=
   possPushforwardReal Prod.fst L
+
 /-- Unfolding of `marginalPossibilityFstReal`. -/
 theorem marginalPossibilityFstReal_def {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ) :
     marginalPossibilityFstReal L = possPushforwardReal Prod.fst L := rfl
+
 /-- Pointwise slice-supremum formula for `marginalPossibilityFstReal`. -/
 theorem marginalPossibilityFstReal_apply {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ) (x₁ : X₁) :
     marginalPossibilityFstReal L x₁ = sSup (Set.range fun x₂ ↦ L (x₁, x₂)) := by
@@ -132,9 +144,11 @@ theorem marginalPossibilityFstReal_apply {X₁ X₂ : Type*} (L : X₁ × X₂ �
 /-- Real-valued second coordinate marginal possibility profile on `X₁ × X₂`. -/
 noncomputable def marginalPossibilitySndReal {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ) : X₂ → ℝ :=
   possPushforwardReal Prod.snd L
+
 /-- Unfolding of `marginalPossibilitySndReal`. -/
 theorem marginalPossibilitySndReal_def {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ) :
     marginalPossibilitySndReal L = possPushforwardReal Prod.snd L := rfl
+
 /-- Pointwise slice-supremum formula for `marginalPossibilitySndReal`. -/
 theorem marginalPossibilitySndReal_apply {X₁ X₂ : Type*} (L : X₁ × X₂ → ℝ) (x₂ : X₂) :
     marginalPossibilitySndReal L x₂ = sSup (Set.range fun x₁ ↦ L (x₁, x₂)) := by
@@ -251,16 +265,19 @@ theorem marginalPossibilityFstReal_nonneg {X₁ X₂ : Type*} {L : X₁ × X₂ 
     (h0 : ∀ p, 0 ≤ L p) (hbdd : BddAbove (Set.range L)) (x₁ : X₁) :
     0 ≤ marginalPossibilityFstReal L x₁ :=
   possPushforwardReal_nonneg Prod.fst h0 hbdd x₁
+
 /-- Upper boundedness of `marginalPossibilityFstReal L` for bounded-above `L`. -/
 theorem bddAbove_range_marginalPossibilityFstReal {X₁ X₂ : Type*} {L : X₁ × X₂ → ℝ}
     (hbdd : BddAbove (Set.range L)) :
     BddAbove (Set.range (marginalPossibilityFstReal L)) :=
   bddAbove_range_possPushforwardReal Prod.fst hbdd
+
 /-- Nonnegativity of `marginalPossibilitySndReal L` for bounded nonnegative `L`. -/
 theorem marginalPossibilitySndReal_nonneg {X₁ X₂ : Type*} {L : X₁ × X₂ → ℝ}
     (h0 : ∀ p, 0 ≤ L p) (hbdd : BddAbove (Set.range L)) (x₂ : X₂) :
     0 ≤ marginalPossibilitySndReal L x₂ :=
   possPushforwardReal_nonneg Prod.snd h0 hbdd x₂
+
 /-- Upper boundedness of `marginalPossibilitySndReal L` for bounded-above `L`. -/
 theorem bddAbove_range_marginalPossibilitySndReal {X₁ X₂ : Type*} {L : X₁ × X₂ → ℝ}
     (hbdd : BddAbove (Set.range L)) :

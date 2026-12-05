@@ -17,15 +17,13 @@ import TauCeti.Analysis.Fourier.ChangeOfVariables
 import TauCeti.Analysis.Fourier.PoissonSummation
 
 /-!
-# Rieffel–Li Heisenberg Bimodules: Poisson-Summation Associativity
+# Rieffel–Li Heisenberg Bimodules: Real-Space Heisenberg Poisson Identity
 
-Part 3 of the Rieffel–Li Heisenberg pre-imprimitivity bimodule construction: proves Rieffel's
-associativity identity
-$$({}_{\mathcal{B}^\infty}\langle f, g \rangle) \cdot h =
-  f \cdot \langle g, h \rangle_{\mathcal{A}^\infty}$$
-on $\mathcal{S}(\mathbb{R}^p \times \mathbb{Z}^q, \mathbb{C})$ under standard Lean axioms via
-multivariate Poisson summation (`SchwartzMap.tsum_eq_tsum_fourier_span_orthonormalBasis`),
-linear change of variables (`ContinuousLinearEquiv.fourier_comp`), and Fourier inversion
+Part 3 of the Rieffel–Li Heisenberg pre-imprimitivity bimodule construction: establishes the
+core `2p`-dimensional real-space Heisenberg Poisson summation identity (`poisson_heisenberg_real`)
+for Schwartz functions on `RealSpace p` via multivariate Poisson summation
+(`SchwartzMap.tsum_eq_tsum_fourier_span_orthonormalBasis`), linear change of variables
+(`ContinuousLinearEquiv.fourier_comp`), and Fourier inversion
 (`Continuous.fourierInv_fourier_eq`).
 
 ## Main declarations
@@ -35,14 +33,11 @@ linear change of variables (`ContinuousLinearEquiv.fourier_comp`), and Fourier i
 - `CStarAlgebra.RieffelHeisenberg.tensorSchwartz`, `fourier_tensorSchwartz`: Schwartz tensor
   product on `RealSpace (2 * p)` and its factored Fourier transform.
 - `CStarAlgebra.RieffelHeisenberg.poisson_tsum_matrix`: multivariate Poisson summation for any
-  `f : 𝓢(RealSpace (2 * p), ℂ)` and invertible `M : Matrix (Fin (2 * p)) (Fin (2 * p)) ℝ` with
-  shift `v : RealSpace (2 * p)`.
+  `f : 𝓢(RealSpace d, ℂ)` and invertible `M : Matrix (Fin d) (Fin d) ℝ` with
+  shift `v : RealSpace d`.
 - `CStarAlgebra.RieffelHeisenberg.poisson_heisenberg_real`: the core `2p`-dimensional Poisson
   summation identity transforming the primal Heisenberg kernel sum into `|det T₁₁|⁻¹` times
   the dual Heisenberg kernel sum.
-- `CStarAlgebra.RieffelHeisenberg.rieffel_assoc`: Rieffel's bimodule associativity identity
-  `leftSmoothAct h D (leftSmoothInner h D f g) h' =`
-  `rightSmoothAct h D f (rightSmoothInner h D g h')`.
 -/
 
 @[expose] public section

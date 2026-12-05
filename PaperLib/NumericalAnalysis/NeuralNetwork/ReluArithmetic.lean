@@ -213,11 +213,17 @@ def clipRelu (B : ℝ) : ANN :=
   ANN.mk 1 1 (clipReluChain B)
 
 @[simp, grind =] lemma inDim_clipRelu (B : ℝ) : (clipRelu B).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_clipRelu (B : ℝ) : (clipRelu B).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_clipRelu (B : ℝ) : (clipRelu B).length = 2 := rfl
+
 @[simp, grind =] lemma hiddenLength_clipRelu (B : ℝ) : (clipRelu B).hiddenLength = 1 := rfl
+
 @[simp, grind =] lemma dimAt_clipRelu_one (B : ℝ) : (clipRelu B).dimAt 1 = 2 := rfl
+
 @[simp, grind =] lemma paramCount_clipRelu (B : ℝ) : (clipRelu B).paramCount = 7 := rfl
+
 @[simp, grind =] lemma maxHiddenWidth_clipRelu (B : ℝ) : (clipRelu B).maxHiddenWidth = 2 :=
   maxHiddenWidth_depthTwo _ _
 
@@ -312,7 +318,9 @@ lemma sub_sq_eq_quarter_tentMap {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
 noncomputable def sawtooth (k : ℕ) (x : ℝ) : ℝ := tentMap^[k] x
 
 lemma sawtooth_def (k : ℕ) (x : ℝ) : sawtooth k x = tentMap^[k] x := rfl
+
 @[simp, grind =] lemma sawtooth_zero (x : ℝ) : sawtooth 0 x = x := rfl
+
 @[simp, grind =] lemma sawtooth_succ (k : ℕ) (x : ℝ) :
     sawtooth (k + 1) x = tentMap (sawtooth k x) := Function.iterate_succ_apply' tentMap k x
 
@@ -346,8 +354,11 @@ noncomputable def tentChain : ANNChain 1 1 :=
 noncomputable def tentRelu : ANN := ANN.mk 1 1 tentChain
 
 @[simp, grind =] lemma inDim_tentRelu : tentRelu.inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_tentRelu : tentRelu.outDim = 1 := rfl
+
 @[simp, grind =] lemma length_tentRelu : tentRelu.length = 2 := rfl
+
 @[simp, grind =] lemma maxHiddenWidth_tentRelu : tentRelu.maxHiddenWidth = 3 :=
   maxHiddenWidth_depthTwo _ _
 
@@ -373,6 +384,7 @@ noncomputable def sawtoothChain : ℕ → ANNChain 1 1
 noncomputable def sawtoothRelu (k : ℕ) : ANN := ANN.mk 1 1 (sawtoothChain k)
 
 @[simp, grind =] lemma inDim_sawtoothRelu (k : ℕ) : (sawtoothRelu k).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_sawtoothRelu (k : ℕ) : (sawtoothRelu k).outDim = 1 := rfl
 
 @[simp, grind =] lemma length_sawtoothRelu : ∀ k, (sawtoothRelu k).length = k + 1
@@ -478,7 +490,9 @@ on `[0, 1]` to accuracy `4⁻¹ ^ (m + 1)`. -/
 noncomputable def yarotskySquareRelu (m : ℕ) : ANN := ANN.mk 1 1 (yarotskySquareChain m)
 
 @[simp, grind =] lemma inDim_yarotskySquareRelu (m : ℕ) : (yarotskySquareRelu m).inDim = 1 := rfl
+
 @[simp, grind =] lemma outDim_yarotskySquareRelu (m : ℕ) : (yarotskySquareRelu m).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_yarotskySquareRelu (m : ℕ) :
     (yarotskySquareRelu m).length = m + 1 := by
   change (yarotskySquareChain m).length = m + 1
@@ -572,7 +586,9 @@ approximating `(x, y) ↦ x * y` on `[-B, B]^2` via
 noncomputable def mulRelu (B : ℝ) (m : ℕ) : ANN := ANN.mk 2 1 (mulReluChain B m)
 
 @[simp, grind =] lemma inDim_mulRelu (B : ℝ) (m : ℕ) : (mulRelu B m).inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_mulRelu (B : ℝ) (m : ℕ) : (mulRelu B m).outDim = 1 := rfl
+
 @[simp, grind =] lemma length_mulRelu (B : ℝ) (m : ℕ) : (mulRelu B m).length = m + 2 := by
   change (mulReluChain B m).length = m + 2
   rw [mulReluChain, ANNChain.length_comp, ANNChain.length_comp, ANNChain.length_single,
@@ -672,6 +688,7 @@ on `[-1, 1]^j` with output clipped to `[-1, 1]`, depth `≤ j * (m + 2) + 1`, an
 noncomputable def prodUnitRelu (j m : ℕ) : ANN := ANN.mk j 1 (prodUnitReluChain j m)
 
 @[simp, grind =] lemma inDim_prodUnitRelu (j m : ℕ) : (prodUnitRelu j m).inDim = j := rfl
+
 @[simp, grind =] lemma outDim_prodUnitRelu (j m : ℕ) : (prodUnitRelu j m).outDim = 1 := rfl
 
 lemma length_prodUnitRelu_le : ∀ j m, (prodUnitRelu j m).length ≤ j * (m + 2) + 1
@@ -788,6 +805,7 @@ noncomputable def prodRelu (j : ℕ) (B : ℝ) (m : ℕ) : ANN :=
       (by rw [inDim_prodUnitRelu, outDim_matrixANN]))
 
 @[simp, grind =] lemma inDim_prodRelu (j : ℕ) (B : ℝ) (m : ℕ) : (prodRelu j B m).inDim = j := rfl
+
 @[simp, grind =] lemma outDim_prodRelu (j : ℕ) (B : ℝ) (m : ℕ) : (prodRelu j B m).outDim = 1 := rfl
 
 lemma length_prodRelu_le (j : ℕ) (B : ℝ) (m : ℕ) :

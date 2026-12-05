@@ -475,6 +475,7 @@ theorem irreducible_cubicPolyRat : Irreducible cubicPolyRat := by
   cubicPolyRat.map (algebraMap ℚ (CyclotomicField 8 ℚ))
 
 private theorem cubicPolyRat_monic : cubicPolyRat.Monic := by rw [cubicPolyRat]; monicity!
+
 private theorem cubicPolyRat_natDegree : cubicPolyRat.natDegree = 3 := by
   rw [cubicPolyRat]; compute_degree!
 
@@ -503,6 +504,7 @@ local instance instFactIrreducibleCubicPolyF8 : Fact (Irreducible cubicPolyF8) :
   ⟨irreducible_cubicPolyF8⟩
 
 private noncomputable abbrev CubicAdjoin : Type := AdjoinRoot cubicPolyF8
+
 private noncomputable def cubicGen0 : CubicAdjoin := AdjoinRoot.root cubicPolyF8
 
 private theorem cubicGen0_poly : cubicGen0 ^ 3 + cubicGen0 ^ 2 - 4 * cubicGen0 + 1 = 0 := by
@@ -559,11 +561,14 @@ private noncomputable def cubicSigma0 : CubicAdjoin ≃ₐ[CyclotomicField 8 ℚ
     cubicSigmaHom0_cubed
 
 private theorem cubicPolyF8_ne_zero : cubicPolyF8 ≠ 0 := (cubicPolyRat_monic.map _).ne_zero
+
 private noncomputable def cubicPowerBasis0 : PowerBasis (CyclotomicField 8 ℚ) CubicAdjoin :=
   AdjoinRoot.powerBasis cubicPolyF8_ne_zero
+
 private theorem cubicPowerBasis0_dim : cubicPowerBasis0.dim = 3 := by
   rw [cubicPowerBasis0, AdjoinRoot.powerBasis_dim, cubicPolyF8,
     cubicPolyRat_monic.natDegree_map, cubicPolyRat_natDegree]
+
 private theorem cubicPowerBasis0_gen : cubicPowerBasis0.gen = cubicGen0 :=
   AdjoinRoot.powerBasis_gen cubicPolyF8_ne_zero
 
@@ -589,12 +594,15 @@ private theorem cubicPowerBasis0_gen : cubicPowerBasis0.gen = cubicGen0 :=
 /-- Field instance on `CyclotomicEightCubicExt`. -/
 noncomputable instance instFieldCyclotomicEightCubicExt : Field CyclotomicEightCubicExt :=
   Equiv.field cubicExtValEquiv
+
 /-- `CyclotomicField 8 ℚ`-algebra instance on `CyclotomicEightCubicExt`. -/
 noncomputable instance instAlgebraF8CyclotomicEightCubicExt : Algebra (CyclotomicField 8 ℚ)
     CyclotomicEightCubicExt := Equiv.algebra (CyclotomicField 8 ℚ) cubicExtValEquiv
+
 /-- Rational algebra instance on `CyclotomicEightCubicExt`. -/
 noncomputable instance instAlgebraRatCyclotomicEightCubicExt :
     Algebra ℚ CyclotomicEightCubicExt := Equiv.algebra ℚ cubicExtValEquiv
+
 /-- Scalar tower `ℚ → CyclotomicField 8 ℚ → CyclotomicEightCubicExt`. -/
 instance instIsScalarTowerRatF8CubicExt :
     IsScalarTower ℚ (CyclotomicField 8 ℚ) CyclotomicEightCubicExt :=
@@ -620,6 +628,7 @@ instance instFiniteDimensionalF8CubicExt :
     FiniteDimensional (CyclotomicField 8 ℚ) CyclotomicEightCubicExt := by
   have _ : FiniteDimensional (CyclotomicField 8 ℚ) CubicAdjoin := PowerBasis.finite cubicPowerBasis0
   exact Module.Finite.equiv cubicExtValAlgEquiv.symm.toLinearEquiv
+
 /-- Finite-dimensional `ℚ`-module instance on `CyclotomicEightCubicExt`. -/
 instance instFiniteDimensionalRatCubicExt : FiniteDimensional ℚ CyclotomicEightCubicExt :=
   Module.Finite.trans (CyclotomicField 8 ℚ) CyclotomicEightCubicExt
@@ -963,9 +972,12 @@ private theorem thetaL_algebraMap (a : CyclotomicField 8 ℚ) :
     thetaL (algebraMap (CyclotomicField 8 ℚ) CyclotomicEightCubicExt a) =
       algebraMap (CyclotomicField 8 ℚ) CyclotomicEightCubicExt (galS a) :=
   cubicBaseLift_algebraMap _ _ _ a
+
 private theorem thetaL_gen : thetaL cubicExtGen = cubicExtGen := cubicBaseLift_gen _ _ _
+
 private theorem thetaL_thetaL (x : CyclotomicEightCubicExt) : thetaL (thetaL x) = x :=
   thetaL.left_inv x
+
 private theorem thetaL_comm_cubicSigma (x : CyclotomicEightCubicExt) :
     thetaL (cubicSigma x) = cubicSigma (thetaL x) := cubicBaseLift_comm_cubicSigma _ _ _ x
 
@@ -1012,6 +1024,7 @@ private theorem cubicSigma_prod_eq_cubicNormForm (c₀ c₁ c₂ : CyclotomicFie
   rw [hx2, hx1, cubicNormForm_prod_eq cubicExtGen_poly, cubicNormForm_map]
 
 local instance instFactPrime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
+
 private noncomputable def cubicPolyZMod17 : (ZMod 17)[X] :=
   cubicPolyInt.map (Int.castRingHom (ZMod 17))
 
@@ -1102,8 +1115,11 @@ private def gaussianMod17 : GaussianInt →+* ZMod 17 where
   map_add' x y := by simp; ring
 
 private def gaussianPi : GaussianInt := ⟨4, 1⟩
+
 private theorem gaussianPi_norm : gaussianPi.norm = 17 := by decide
+
 private theorem gaussianPi_ne_zero : gaussianPi ≠ 0 := by decide
+
 private theorem gaussianMod17_pi : gaussianMod17 gaussianPi = 0 := by decide
 
 private theorem gaussianPi_dvd_of_mod17_eq_zero {z : GaussianInt} (hz : gaussianMod17 z = 0) :

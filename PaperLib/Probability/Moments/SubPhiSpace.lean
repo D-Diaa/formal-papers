@@ -70,17 +70,23 @@ section GeneratingFunctions
 
 /-- Symmetric open domain `{x : ℝ | ENNReal.ofReal |x| < lam₀}` of a $B(\phi)$ generator. -/
 def subPhiDom (lam₀ : ℝ≥0∞) : Set ℝ := {x : ℝ | ENNReal.ofReal |x| < lam₀}
+
 lemma subPhiDom_def (lam₀ : ℝ≥0∞) : subPhiDom lam₀ = {x : ℝ | ENNReal.ofReal |x| < lam₀} := rfl
+
 @[simp, grind =] lemma mem_subPhiDom_iff {lam₀ : ℝ≥0∞} {x : ℝ} :
     x ∈ subPhiDom lam₀ ↔ ENNReal.ofReal |x| < lam₀ := Iff.rfl
+
 @[simp] lemma subPhiDom_top : subPhiDom ⊤ = Set.univ := by ext; simp [subPhiDom]
 
 /-- Nonnegative domain `{x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x < lam₀}` of a $B(\phi)$ generator. -/
 def subPhiPosDom (lam₀ : ℝ≥0∞) : Set ℝ := {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x < lam₀}
+
 lemma subPhiPosDom_def (lam₀ : ℝ≥0∞) :
     subPhiPosDom lam₀ = {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x < lam₀} := rfl
+
 @[simp, grind =] lemma mem_subPhiPosDom_iff {lam₀ : ℝ≥0∞} {x : ℝ} :
     x ∈ subPhiPosDom lam₀ ↔ 0 ≤ x ∧ ENNReal.ofReal x < lam₀ := Iff.rfl
+
 @[simp] lemma subPhiPosDom_top : subPhiPosDom ⊤ = Set.Ici 0 := by ext; simp [subPhiPosDom]
 
 private lemma isOpen_subPhiDom (lam₀ : ℝ≥0∞) : IsOpen (subPhiDom lam₀) :=
@@ -104,6 +110,7 @@ lemma isSubPhiConvex_def (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) :
       ContinuousOn φ (subPhiDom lam₀) ∧ ConvexOn ℝ (subPhiDom lam₀) φ ∧
       StrictMonoOn φ (subPhiPosDom lam₀) ∧ ∃ c₁ c₂ δ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ 0 < δ ∧
         ∀ x : ℝ, |x| < δ → ENNReal.ofReal |x| < lam₀ → c₁ * x ^ 2 ≤ φ x ∧ φ x ≤ c₂ * x ^ 2) := rfl
+
 @[simp, grind =] lemma isSubPhiConvex_iff (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) :
     IsSubPhiConvex φ lam₀ ↔ 0 < lam₀ ∧ (∀ x ∈ subPhiDom lam₀, φ (-x) = φ x) ∧ φ 0 = 0 ∧
       ContinuousOn φ (subPhiDom lam₀) ∧ ConvexOn ℝ (subPhiDom lam₀) φ ∧
@@ -115,11 +122,16 @@ namespace IsSubPhiConvex
 variable {φ : ℝ → ℝ} {lam₀ : ℝ≥0∞}
 
 lemma lam₀_pos (h : IsSubPhiConvex φ lam₀) : 0 < lam₀ := h.1
+
 lemma even (h : IsSubPhiConvex φ lam₀) {x : ℝ} (hx : x ∈ subPhiDom lam₀) : φ (-x) = φ x :=
   h.2.1 x hx
+
 lemma map_zero (h : IsSubPhiConvex φ lam₀) : φ 0 = 0 := h.2.2.1
+
 lemma continuousOn (h : IsSubPhiConvex φ lam₀) : ContinuousOn φ (subPhiDom lam₀) := h.2.2.2.1
+
 lemma convexOn (h : IsSubPhiConvex φ lam₀) : ConvexOn ℝ (subPhiDom lam₀) φ := h.2.2.2.2.1
+
 lemma strictMonoOn (h : IsSubPhiConvex φ lam₀) : StrictMonoOn φ (subPhiPosDom lam₀) := h.2.2.2.2.2.1
 
 lemma eq_abs (h : IsSubPhiConvex φ lam₀) {x : ℝ} (hx : x ∈ subPhiDom lam₀) : φ |x| = φ x := by
@@ -164,6 +176,7 @@ def IsSubPhiGen (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) : Prop :=
 lemma isSubPhiGen_def (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) :
     IsSubPhiGen φ lam₀ = (IsSubPhiConvex φ lam₀ ∧ ContDiffOn ℝ 2 φ (subPhiDom lam₀) ∧
       (lam₀ = ⊤ → Tendsto (fun x : ℝ ↦ φ x / x) atTop atTop)) := rfl
+
 @[simp, grind =] lemma isSubPhiGen_iff (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) :
     IsSubPhiGen φ lam₀ ↔ IsSubPhiConvex φ lam₀ ∧ ContDiffOn ℝ 2 φ (subPhiDom lam₀) ∧
       (lam₀ = ⊤ → Tendsto (fun x : ℝ ↦ φ x / x) atTop atTop) := Iff.rfl
@@ -176,6 +189,7 @@ def IsConvOrder (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (r : ℝ) : Prop :=
 lemma isConvOrder_def (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (r : ℝ) :
     IsConvOrder φ lam₀ r = ConvexOn ℝ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal (x ^ (1 / r)) < lam₀}
       (fun x : ℝ ↦ φ (x ^ (1 / r))) := rfl
+
 @[simp, grind =] lemma isConvOrder_iff (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (r : ℝ) :
     IsConvOrder φ lam₀ r ↔ ConvexOn ℝ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal (x ^ (1 / r)) < lam₀}
       (fun x : ℝ ↦ φ (x ^ (1 / r))) := Iff.rfl
@@ -263,6 +277,7 @@ lemma hasSubPhiMGF_def (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (X : Ω → ℝ)
         (0 < τ → ∀ lam : ℝ, ENNReal.ofReal (|lam| * (τ : ℝ)) < lam₀ →
           Integrable (fun ω ↦ Real.exp (lam * X ω)) μ ∧
             mgf X μ lam ≤ Real.exp (φ (lam * (τ : ℝ))))) := rfl
+
 @[simp, grind =]
 lemma hasSubPhiMGF_iff (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (X : Ω → ℝ) (τ : ℝ≥0) (μ : Measure Ω) :
     HasSubPhiMGF φ lam₀ X τ μ ↔
@@ -407,7 +422,9 @@ end HasSubPhiMGF
 
 /-- The standard sub-Gaussian generating function $\phi_2(\lambda) = \lambda^2 / 2$. -/
 def subgaussianGen (lam : ℝ) : ℝ := lam ^ 2 / 2
+
 lemma subgaussianGen_def (lam : ℝ) : subgaussianGen lam = lam ^ 2 / 2 := rfl
+
 @[simp, grind =] lemma subgaussianGen_apply (lam : ℝ) : subgaussianGen lam = lam ^ 2 / 2 := rfl
 
 /-- `subgaussianGen` is a smooth generating function on `lam₀ = ⊤`. -/
@@ -451,9 +468,11 @@ def subPhiENorm (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (X : Ω → ℝ) (μ : 
 
 lemma subPhiENorm_def (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (X : Ω → ℝ) (μ : Measure Ω) :
     subPhiENorm φ lam₀ X μ = ⨅ (τ : ℝ≥0) (_ : HasSubPhiMGF φ lam₀ X τ μ), (τ : ℝ≥0∞) := rfl
+
 lemma subPhiENorm_le_of_hasSubPhiMGF {φ : ℝ → ℝ} {lam₀ : ℝ≥0∞} {X : Ω → ℝ} {τ : ℝ≥0}
     {μ : Measure Ω} (h : HasSubPhiMGF φ lam₀ X τ μ) :
     subPhiENorm φ lam₀ X μ ≤ (τ : ℝ≥0∞) := iInf₂_le τ h
+
 @[simp]
 lemma subPhiENorm_zero (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ] :
     subPhiENorm φ lam₀ (0 : Ω → ℝ) μ = 0 :=
@@ -779,6 +798,7 @@ def subPhiLegendre (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (u : ℝ) : ℝ≥0�
 lemma subPhiLegendre_def (φ : ℝ → ℝ) (lam₀ : ℝ≥0∞) (u : ℝ) :
     subPhiLegendre φ lam₀ u =
       ⨆ (lam : ℝ) (_ : ENNReal.ofReal |lam| < lam₀), ENNReal.ofReal (lam * u - φ lam) := rfl
+
 lemma le_subPhiLegendre {φ : ℝ → ℝ} {lam₀ : ℝ≥0∞} {u lam : ℝ}
     (hlam : ENNReal.ofReal |lam| < lam₀) :
     ENNReal.ofReal (lam * u - φ lam) ≤ subPhiLegendre φ lam₀ u :=
@@ -839,8 +859,10 @@ def grandLebesgueENorm (ψ : ℝ → ℝ) (X : Ω → ℝ) (μ : Measure Ω) : �
 lemma grandLebesgueENorm_def (ψ : ℝ → ℝ) (X : Ω → ℝ) (μ : Measure Ω) :
     grandLebesgueENorm ψ X μ =
       ⨆ (p : ℝ) (_ : 2 ≤ p), eLpNorm X (ENNReal.ofReal p) μ / ENNReal.ofReal (ψ p) := rfl
+
 @[simp] lemma grandLebesgueENorm_zero (ψ : ℝ → ℝ) (μ : Measure Ω) :
     grandLebesgueENorm ψ (0 : Ω → ℝ) μ = 0 := by simp [grandLebesgueENorm_def]
+
 @[simp] lemma grandLebesgueENorm_neg (ψ : ℝ → ℝ) (X : Ω → ℝ) (μ : Measure Ω) :
     grandLebesgueENorm ψ (-X) μ = grandLebesgueENorm ψ X μ := by simp [grandLebesgueENorm_def]
 
@@ -1014,8 +1036,10 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- The **power generating function** $\phi_m(\lambda) = \lambda^2 / 2 + |\lambda|^m / m$
 for $m \ge 2$ on `lam₀ = ⊤`. -/
 def powerSubPhiGen (m : ℝ) (lam : ℝ) : ℝ := lam ^ 2 / 2 + |lam| ^ m / m
+
 lemma powerSubPhiGen_def (m : ℝ) (lam : ℝ) :
     powerSubPhiGen m lam = lam ^ 2 / 2 + |lam| ^ m / m := rfl
+
 @[simp, grind =] lemma powerSubPhiGen_apply (m : ℝ) (lam : ℝ) :
     powerSubPhiGen m lam = lam ^ 2 / 2 + |lam| ^ m / m := rfl
 
@@ -1166,7 +1190,9 @@ theorem eLpNorm_le_rpow_mul_subPhiENorm_powerSubPhiGen {m p : ℝ} (hm : 2 ≤ m
 /-- The **sub-exponential generating function**
 $\phi_{\mathrm{exp}}(\lambda) = \lambda^2 / (2 (1 - |\lambda|))$ on `lam₀ = 1`. -/
 def subexpGen (lam : ℝ) : ℝ := lam ^ 2 / (2 * (1 - |lam|))
+
 lemma subexpGen_def (lam : ℝ) : subexpGen lam = lam ^ 2 / (2 * (1 - |lam|)) := rfl
+
 @[simp, grind =]
 lemma subexpGen_apply (lam : ℝ) : subexpGen lam = lam ^ 2 / (2 * (1 - |lam|)) := rfl
 

@@ -38,55 +38,69 @@ $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$. -/
 def spatialRBMap {ι : Type*} (L : ι → ℝ × ℝ → ℝ × ℝ) (α : ι → ℝ) (Q : ι → ℝ × ℝ → ℝ) (n : ι)
     (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   ((L n (v.1, v.2.1)).1, (L n (v.1, v.2.1)).2, α n * v.2.2 + Q n (v.1, v.2.1))
+
 /-- Definitional unfolding of `Dynamics.spatialRBMap`. -/
 lemma spatialRBMap_def {ι : Type*} (L : ι → ℝ × ℝ → ℝ × ℝ) (α : ι → ℝ) (Q : ι → ℝ × ℝ → ℝ)
     (n : ι) :
     spatialRBMap L α Q n =
       fun v ↦ ((L n (v.1, v.2.1)).1, (L n (v.1, v.2.1)).2, α n * v.2.2 + Q n (v.1, v.2.1)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.spatialRBMap`. -/
 @[simp, grind =] lemma spatialRBMap_apply {ι : Type*} (L : ι → ℝ × ℝ → ℝ × ℝ) (α : ι → ℝ)
     (Q : ι → ℝ × ℝ → ℝ) (n : ι) (v : ℝ × ℝ × ℝ) :
     spatialRBMap L α Q n v =
       ((L n (v.1, v.2.1)).1, (L n (v.1, v.2.1)).2, α n * v.2.2 + Q n (v.1, v.2.1)) := rfl
+
 /-- Conjugacy between `Dynamics.spatialRBMap` and `Dynamics.rbSkewMap` via
 `Homeomorph.prodAssoc ℝ ℝ ℝ`. -/
 @[grind =] theorem spatialRBMap_prodAssoc {ι : Type*} (L : ι → ℝ × ℝ → ℝ × ℝ) (α : ι → ℝ)
     (Q : ι → ℝ × ℝ → ℝ) (n : ι) (p : (ℝ × ℝ) × ℝ) :
     spatialRBMap L α Q n (Homeomorph.prodAssoc ℝ ℝ ℝ p) =
       Homeomorph.prodAssoc ℝ ℝ ℝ (rbSkewMap (L n) (α n) (Q n) p) := rfl
+
 /-- Inverse-direction conjugacy between `Dynamics.spatialRBMap` and `Dynamics.rbSkewMap` along
 `(Homeomorph.prodAssoc ℝ ℝ ℝ).symm`. -/
 @[grind =] theorem prodAssoc_symm_spatialRBMap {ι : Type*} (L : ι → ℝ × ℝ → ℝ × ℝ) (α : ι → ℝ)
     (Q : ι → ℝ × ℝ → ℝ) (n : ι) (v : ℝ × ℝ × ℝ) :
     (Homeomorph.prodAssoc ℝ ℝ ℝ).symm (spatialRBMap L α Q n v) =
       rbSkewMap (L n) (α n) (Q n) ((Homeomorph.prodAssoc ℝ ℝ ℝ).symm v) := rfl
+
 /-- Subdivided-rectangle planar subdomain maps $L_n(u_1, u_2) := (\frac{1}{2} u_1 + n, u_2)$
 ($n \in \{0, 1\}$) on $[0, 2] \times [0, 1]$. -/
 @[expose]
 noncomputable def rbTwoPiecePlanarMap (n : Fin 2) (u : ℝ × ℝ) : ℝ × ℝ :=
   ((1 / 2 : ℝ) * u.1 + (n : ℝ), u.2)
+
 lemma rbTwoPiecePlanarMap_def :
     rbTwoPiecePlanarMap = fun (n : Fin 2) (u : ℝ × ℝ) ↦ ((1 / 2 : ℝ) * u.1 + (n : ℝ), u.2) := rfl
+
 @[simp, grind =] lemma rbTwoPiecePlanarMap_apply (n : Fin 2) (u : ℝ × ℝ) :
     rbTwoPiecePlanarMap n u = ((1 / 2 : ℝ) * u.1 + (n : ℝ), u.2) := rfl
+
 /-- Inverse maps $L_n^{-1}(x_1, x_2) := (2(x_1 - n), x_2)$ for `Dynamics.rbTwoPiecePlanarMap`. -/
 @[expose]
 def rbTwoPiecePlanarInvMap (n : Fin 2) (x : ℝ × ℝ) : ℝ × ℝ := (2 * (x.1 - (n : ℝ)), x.2)
+
 lemma rbTwoPiecePlanarInvMap_def :
     rbTwoPiecePlanarInvMap = fun (n : Fin 2) (x : ℝ × ℝ) ↦ (2 * (x.1 - (n : ℝ)), x.2) := rfl
+
 @[simp, grind =] lemma rbTwoPiecePlanarInvMap_apply (n : Fin 2) (x : ℝ × ℝ) :
     rbTwoPiecePlanarInvMap n x = (2 * (x.1 - (n : ℝ)), x.2) := rfl
+
 /-- Vertical edge interpolation locus $R := \{0, 1, 2\} \times [0, 1] \subseteq [0, 2] \times
 [0, 1]$. -/
 @[expose]
 def rbTwoPiecePlanarInterpSet : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | (p.1 = 0 ∨ p.1 = 1 ∨ p.1 = 2) ∧ p.2 ∈ Icc (0 : ℝ) 1}
+
 lemma rbTwoPiecePlanarInterpSet_def :
     rbTwoPiecePlanarInterpSet =
       {p : ℝ × ℝ | (p.1 = 0 ∨ p.1 = 1 ∨ p.1 = 2) ∧ p.2 ∈ Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] lemma mem_rbTwoPiecePlanarInterpSet_iff {p : ℝ × ℝ} :
     p ∈ rbTwoPiecePlanarInterpSet ↔ (p.1 = 0 ∨ p.1 = 1 ∨ p.1 = 2) ∧ p.2 ∈ Icc (0 : ℝ) 1 :=
   Iff.rfl
+
 private lemma rbTwoPiecePlanar_branch_eq_fst {α : Fin 2 → ℝ} {Q : Fin 2 → ℝ × ℝ → ℝ}
     (hQ : ∀ n (u : ℝ × ℝ), α n * u.1 + Q n u = (1 / 2 : ℝ) * u.1 + (n : ℝ)) {f : ℝ × ℝ → ℝ}
     (hf : ∀ p ∈ rbTwoPiecePlanarInterpSet, f p = p.1) (n : Fin 2) {x : ℝ × ℝ}
@@ -106,6 +120,7 @@ private lemma rbTwoPiecePlanar_branch_eq_fst {α : Fin 2 → ℝ} {Q : Fin 2 →
     · rcases hx_int.1 with h0 | h1 | h2 <;>
         [linarith; exact Or.inl (by linarith); exact Or.inr (Or.inr (by linarith))]
   simp only [rbBranch_apply, rbVerticalMap_apply, hinv, hf u hu_int, smul_eq_mul]; linarith [hQ n u]
+
 private lemma isRBCompatible_rbTwoPiecePlanar_of_eq {α : Fin 2 → ℝ} {Q : Fin 2 → ℝ × ℝ → ℝ}
     (hQ_cont : ∀ n, ContinuousOn (Q n) (Icc (0 : ℝ) 2 ×ˢ Icc (0 : ℝ) 1))
     (hQ : ∀ n (u : ℝ × ℝ), α n * u.1 + Q n u = (1 / 2 : ℝ) * u.1 + (n : ℝ)) :
@@ -151,6 +166,7 @@ private lemma isRBCompatible_rbTwoPiecePlanar_of_eq {α : Fin 2 → ℝ} {Q : Fi
       · exact absurd rfl hmn
     exact (rbTwoPiecePlanar_branch_eq_fst hQ hf m hx_int hm).trans
       (rbTwoPiecePlanar_branch_eq_fst hQ hf n hx_int hn).symm
+
 /-- Compatible planar system on $[0, 2] \times [0, 1]$ with $R = \{0, 1, 2\} \times [0, 1]$,
 $z_0 = \mathrm{fst}$, $\alpha_n = 1 / 2$, and $Q_n(u) = n$. -/
 theorem isRBCompatible_rbTwoPiecePlanar :
@@ -158,12 +174,14 @@ theorem isRBCompatible_rbTwoPiecePlanar :
       rbTwoPiecePlanarInterpSet Prod.fst (fun _ : Fin 2 ↦ (1 / 2 : ℝ))
       (fun (n : Fin 2) (_ : ℝ × ℝ) ↦ (n : ℝ)) :=
   isRBCompatible_rbTwoPiecePlanar_of_eq (fun _ ↦ continuousOn_const) (fun _ _ ↦ rfl)
+
 /-- On $[0, 2] \times [0, 1]$, the bivariate FIF of `Dynamics.isRBCompatible_rbTwoPiecePlanar`
 equals `Prod.fst`. -/
 theorem fif_rbTwoPiecePlanar_eq_fst {x : ℝ × ℝ} (hx : x ∈ Icc (0 : ℝ) 2 ×ˢ Icc (0 : ℝ) 1) :
     isRBCompatible_rbTwoPiecePlanar.fif isRBVerticallyContractive_rbTwoBranch x = x.1 :=
   (isRBCompatible_rbTwoPiecePlanar.eqOn_fif_of_functional_eq isRBVerticallyContractive_rbTwoBranch
     continuousOn_fst (fun _ _ ↦ rfl) (fun _ _ _ ↦ by simp)).symm hx
+
 /-- Existence of a planar system satisfying both `Dynamics.IsRBCompatible` and
 `Dynamics.IsRBVerticallyContractive`. -/
 theorem exists_planar_isRBCompatible_and_contractive :
@@ -172,6 +190,7 @@ theorem exists_planar_isRBCompatible_and_contractive :
       IsRBCompatible D L Linv R z₀ α Q ∧ IsRBVerticallyContractive α :=
   ⟨Icc 0 2 ×ˢ Icc 0 1, rbTwoPiecePlanarMap, rbTwoPiecePlanarInvMap, rbTwoPiecePlanarInterpSet,
     Prod.fst, _, _, isRBCompatible_rbTwoPiecePlanar, isRBVerticallyContractive_rbTwoBranch⟩
+
 /-- Planar system with $\alpha_n = 2$ and $Q_n(u_1, u_2) = -\frac{3}{2} u_1 + n$ that is
 compatible on $[0, 2] \times [0, 1]$ while failing vertical contractivity. -/
 theorem isRBCompatible_rbTwoPiecePlanarExpanding :
@@ -179,6 +198,7 @@ theorem isRBCompatible_rbTwoPiecePlanarExpanding :
       rbTwoPiecePlanarInterpSet Prod.fst (fun _ : Fin 2 ↦ (2 : ℝ))
       (fun (n : Fin 2) (u : ℝ × ℝ) ↦ -(3 / 2 : ℝ) * u.1 + (n : ℝ)) :=
   isRBCompatible_rbTwoPiecePlanar_of_eq (fun _ ↦ by fun_prop) (fun _ _ ↦ by ring)
+
 /-- On planar domains, `Dynamics.IsRBCompatible` does not imply
 `Dynamics.IsRBVerticallyContractive`. -/
 theorem exists_planar_isRBCompatible_and_not_contractive :
@@ -188,6 +208,7 @@ theorem exists_planar_isRBCompatible_and_not_contractive :
   ⟨Icc 0 2 ×ˢ Icc 0 1, rbTwoPiecePlanarMap, rbTwoPiecePlanarInvMap, rbTwoPiecePlanarInterpSet,
     Prod.fst, _, _, isRBCompatible_rbTwoPiecePlanarExpanding,
     not_isRBVerticallyContractive_rbTwoBranchExpanding⟩
+
 /-- The shifted planar system $Q_n(u) = n + 1$ with $\alpha_n = 1 / 2$ violates
 `Dynamics.IsRBCompatible` at $(0, 0) \in R \cap D_0$. -/
 theorem not_isRBCompatible_rbTwoPiecePlanarShifted :
@@ -200,6 +221,7 @@ theorem not_isRBCompatible_rbTwoPiecePlanarShifted :
   have hval := h.branch_interp (f := Prod.fst) (fun _ _ ↦ rfl)
     ⟨Or.inl rfl, ⟨by norm_num, by norm_num⟩⟩ h0_sub
   norm_num [rbBranch_apply, rbVerticalMap_apply] at hval
+
 /-- On planar domains, `Dynamics.IsRBVerticallyContractive` does not imply
 `Dynamics.IsRBCompatible`. -/
 theorem exists_planar_contractive_and_not_isRBCompatible :
@@ -226,29 +248,35 @@ variable {ι : Type*} [Finite ι] {D : Set (ℝ × ℝ)} {L Linv : ι → ℝ ×
 noncomputable def spatialFIFGraph (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : Set (ℝ × ℝ × ℝ) :=
   (fun u : ℝ × ℝ ↦ (u.1, u.2, hcompat.fif hα u)) '' D
+
 lemma spatialFIFGraph_def (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) :
     hcompat.spatialFIFGraph hα = (fun u : ℝ × ℝ ↦ (u.1, u.2, hcompat.fif hα u)) '' D := rfl
+
 lemma mem_spatialFIFGraph_iff (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) {v : ℝ × ℝ × ℝ} :
     v ∈ hcompat.spatialFIFGraph hα ↔ ∃ u ∈ D, (u.1, u.2, hcompat.fif hα u) = v :=
   mem_image _ _ _
+
 /-- Under `Homeomorph.prodAssoc ℝ ℝ ℝ`, `hcompat.spatialFIFGraph hα` is the image of
 `hcompat.fifGraph hα`. -/
 theorem spatialFIFGraph_eq_prodAssoc_image (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) :
     hcompat.spatialFIFGraph hα = Homeomorph.prodAssoc ℝ ℝ ℝ '' hcompat.fifGraph hα := by
   rw [spatialFIFGraph_def, hcompat.fifGraph_def hα, ← image_comp]; rfl
+
 /-- Compactness of `hcompat.spatialFIFGraph hα` in $\mathbb{R} \times \mathbb{R} \times
 \mathbb{R}$. -/
 theorem isCompact_spatialFIFGraph (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : IsCompact (hcompat.spatialFIFGraph hα) :=
   hcompat.spatialFIFGraph_eq_prodAssoc_image hα ▸
     (hcompat.isCompact_fifGraph hα).image (Homeomorph.prodAssoc ℝ ℝ ℝ).continuous
+
 /-- Nonemptiness of `hcompat.spatialFIFGraph hα`. -/
 theorem nonempty_spatialFIFGraph (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) : (hcompat.spatialFIFGraph hα).Nonempty :=
   hcompat.spatialFIFGraph_eq_prodAssoc_image hα ▸ (hcompat.nonempty_fifGraph hα).image _
+
 /-- Spatial graph self-affinity $\bigcup_{n \in \iota} w_n(G_2) = G_2$ under
 `Dynamics.spatialRBMap`. -/
 theorem iUnion_spatialRBMap_spatialFIFGraph_eq (hcompat : IsRBCompatible D L Linv R z₀ α Q)
@@ -259,6 +287,7 @@ theorem iUnion_spatialRBMap_spatialFIFGraph_eq (hcompat : IsRBCompatible D L Lin
     rw [hcompat.spatialFIFGraph_eq_prodAssoc_image hα, ← image_comp, ← image_comp]; rfl
   simp_rw [hcomm, ← image_iUnion, hcompat.iUnion_rbSkewMap_fifGraph_eq hα,
     ← hcompat.spatialFIFGraph_eq_prodAssoc_image hα]
+
 /-- Compact spatial graph `hcompat.spatialFIFGraph hα` bundled in
 `TopologicalSpace.NonemptyCompacts (ℝ × ℝ × ℝ)`. -/
 @[expose]
@@ -266,14 +295,17 @@ noncomputable def spatialGraphCompacts (hcompat : IsRBCompatible D L Linv R z₀
     (hα : IsRBVerticallyContractive α) : NonemptyCompacts (ℝ × ℝ × ℝ) :=
   ⟨⟨hcompat.spatialFIFGraph hα, hcompat.isCompact_spatialFIFGraph hα⟩,
     hcompat.nonempty_spatialFIFGraph hα⟩
+
 lemma spatialGraphCompacts_def (hcompat : IsRBCompatible D L Linv R z₀ α Q)
     (hα : IsRBVerticallyContractive α) :
     hcompat.spatialGraphCompacts hα =
       ⟨⟨hcompat.spatialFIFGraph hα, hcompat.isCompact_spatialFIFGraph hα⟩,
         hcompat.nonempty_spatialFIFGraph hα⟩ := rfl
+
 @[simp, norm_cast, grind =] lemma coe_spatialGraphCompacts
     (hcompat : IsRBCompatible D L Linv R z₀ α Q) (hα : IsRBVerticallyContractive α) :
     (hcompat.spatialGraphCompacts hα : Set (ℝ × ℝ × ℝ)) = hcompat.spatialFIFGraph hα := rfl
+
 /-- Whenever a hyperbolic IFS $w$ on $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$ agrees
 pointwise with `Dynamics.spatialRBMap L α Q`, `hcompat.spatialGraphCompacts hα` equals
 `hw.attractor`. -/
@@ -288,6 +320,7 @@ theorem spatialGraphCompacts_eq_attractor [Nonempty ι]
   rw [heq]
   exact hcompat.map_symm_graphCompacts_eq_attractor hα (Homeomorph.prodAssoc ℝ ℝ ℝ).symm
     (fun n v ↦ by rw [hw_eq n v, prodAssoc_symm_spatialRBMap]) hw
+
 /-- When `Dynamics.spatialRBMap L α Q` is hyperbolic on
 $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$, its attractor equals
 `hcompat.spatialGraphCompacts hα`. -/
@@ -295,6 +328,7 @@ theorem attractor_spatialRBMap_eq [Nonempty ι] (hcompat : IsRBCompatible D L Li
     (hα : IsRBVerticallyContractive α) (hw : IsHyperbolicIFS (spatialRBMap L α Q)) :
     hw.attractor = hcompat.spatialGraphCompacts hα :=
   (hcompat.spatialGraphCompacts_eq_attractor hα (fun _ _ ↦ rfl) hw).symm
+
 /-- Projecting `hcompat.weightedGraphCompacts hα γ` from `Dynamics.WeightedSkewProd (ℝ × ℝ) ℝ γ`
 ($\gamma > 0$) to $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$ yields
 `hcompat.spatialFIFGraph hα`. -/
@@ -305,6 +339,7 @@ theorem prodAssoc_toProd_image_weightedGraphCompacts (hcompat : IsRBCompatible D
       hcompat.spatialFIFGraph hα := by
   rw [hcompat.coe_weightedGraphCompacts hα γ, ← image_comp]
   exact (hcompat.spatialFIFGraph_eq_prodAssoc_image hα).symm
+
 /-- Whenever a hyperbolic IFS $w$ on `Dynamics.WeightedSkewProd (ℝ × ℝ) ℝ γ` ($\gamma > 0$) agrees
 pointwise with `Dynamics.rbWeightedSkewMap γ (L n) (α n) (Q n)`, its attractor equals
 `hcompat.weightedGraphCompacts hα γ`. -/
@@ -316,6 +351,7 @@ theorem weightedGraphCompacts_eq_attractor_of_eq [Nonempty ι]
     hcompat.weightedGraphCompacts hα γ = hw.attractor :=
   hcompat.map_symm_graphCompacts_eq_attractor hα
     (WeightedSkewProd.homeomorphProd (ℝ × ℝ) ℝ γ) (fun n u ↦ by simp [hw_eq n u]) hw
+
 /-- Projecting the attractor of any hyperbolic IFS on `Dynamics.WeightedSkewProd (ℝ × ℝ) ℝ γ`
 ($\gamma > 0$) agreeing with `Dynamics.rbWeightedSkewMap γ (L n) (α n) (Q n)` to
 $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$ recovers `hcompat.spatialFIFGraph hα`. -/
@@ -329,6 +365,7 @@ theorem prodAssoc_toProd_image_attractor_eq_spatialFIFGraph [Nonempty ι]
       hcompat.spatialFIFGraph hα := by
   rw [← hcompat.weightedGraphCompacts_eq_attractor_of_eq hα hw_eq hw,
     hcompat.prodAssoc_toProd_image_weightedGraphCompacts hα γ]
+
 /-- When `fun n ↦ rbWeightedSkewMap γ (L n) (α n) (Q n)` is hyperbolic on
 `Dynamics.WeightedSkewProd (ℝ × ℝ) ℝ γ` ($\gamma > 0$), projecting its attractor to
 $\mathbb{R} \times \mathbb{R} \times \mathbb{R}$ recovers `hcompat.spatialFIFGraph hα`. -/

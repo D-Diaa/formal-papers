@@ -85,11 +85,15 @@ private noncomputable abbrev bideg (rs : ℕ × ℕ) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 rs.1 + Finsupp.single 1 rs.2
 
 private lemma bideg_zero_apply (r s : ℕ) : (bideg (r, s)) 0 = r := by simp [bideg]
+
 private lemma bideg_one_apply (r s : ℕ) : (bideg (r, s)) 1 = s := by simp [bideg]
+
 private lemma bideg_eta (d : Fin 2 →₀ ℕ) : bideg (d 0, d 1) = d := by
   ext i; fin_cases i <;> simp [bideg]
+
 private lemma bideg_eq_iff (rs : ℕ × ℕ) (d : Fin 2 →₀ ℕ) : d = bideg rs ↔ (d 0, d 1) = rs :=
   ⟨fun h ↦ by subst h; simp [bideg], fun h ↦ by subst h; exact (bideg_eta d).symm⟩
+
 private lemma bideg_add (rs pq : ℕ × ℕ) : bideg rs + bideg pq = bideg (rs + pq) := by
   ext i; fin_cases i <;> simp [bideg]
 

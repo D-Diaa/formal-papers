@@ -79,41 +79,51 @@ variable {α β : Type*} [DecidableEq β]
 `σ ∈ K`, the union `σ.image f₀ ∪ σ.image f₁` of their vertex images spans a face of `L`. -/
 def AreContiguous (f₀ f₁ : SimplicialMap K L) : Prop :=
   ∀ ⦃σ : Finset α⦄, σ ∈ K → σ.image f₀ ∪ σ.image f₁ ∈ L
+
 /-- Defining expression for `AreContiguous`. -/
 theorem areContiguous_def (f₀ f₁ : SimplicialMap K L) :
     f₀.AreContiguous f₁ = ∀ ⦃σ : Finset α⦄, σ ∈ K → σ.image f₀ ∪ σ.image f₁ ∈ L := (rfl)
+
 /-- Characterization of `PreAbstractSimplicialComplex.SimplicialMap.AreContiguous` in terms of
 unions of face images. -/
 @[simp, grind =] theorem areContiguous_iff {f₀ f₁ : SimplicialMap K L} :
     f₀.AreContiguous f₁ ↔ ∀ ⦃σ : Finset α⦄, σ ∈ K → σ.image f₀ ∪ σ.image f₁ ∈ L := Iff.rfl
+
 /-- Every simplicial map is contiguous to itself. -/
 @[refl] theorem AreContiguous.refl (f : SimplicialMap K L) : f.AreContiguous f := fun σ hσ ↦ by
   rw [Finset.union_idempotent]; exact f.map_face hσ
+
 /-- Equal simplicial maps are contiguous. -/
 theorem AreContiguous.of_eq {f₀ f₁ : SimplicialMap K L} (h : f₀ = f₁) : f₀.AreContiguous f₁ :=
   h ▸ .refl f₀
+
 /-- Contiguity of simplicial maps is symmetric. -/
 @[symm] theorem AreContiguous.symm {f₀ f₁ : SimplicialMap K L} (h : f₀.AreContiguous f₁) :
     f₁.AreContiguous f₀ := fun σ hσ ↦ by rw [Finset.union_comm]; exact h hσ
+
 /-- Symmetry of contiguity as an equivalence. -/
 theorem areContiguous_comm {f₀ f₁ : SimplicialMap K L} :
     f₀.AreContiguous f₁ ↔ f₁.AreContiguous f₀ := ⟨AreContiguous.symm, AreContiguous.symm⟩
+
 /-- Postcomposing contiguous simplicial maps with a simplicial map preserves contiguity. -/
 theorem AreContiguous.comp_left {γ : Type*} [DecidableEq γ] {P : PreAbstractSimplicialComplex γ}
     (g : SimplicialMap L P) {f₀ f₁ : SimplicialMap K L} (h : f₀.AreContiguous f₁) :
     (g.comp f₀).AreContiguous (g.comp f₁) := fun σ hσ ↦ by
   rw [coe_comp, coe_comp, ← Finset.image_image, ← Finset.image_image, ← Finset.image_union]
   exact g.map_face (h hσ)
+
 /-- Precomposing contiguous simplicial maps with a simplicial map preserves contiguity. -/
 theorem AreContiguous.comp_right [DecidableEq α] {γ : Type*} {M : PreAbstractSimplicialComplex γ}
     {f₀ f₁ : SimplicialMap K L} (h : f₀.AreContiguous f₁) (k : SimplicialMap M K) :
     (f₀.comp k).AreContiguous (f₁.comp k) := fun σ hσ ↦ by
   rw [coe_comp, coe_comp, ← Finset.image_image, ← Finset.image_image]; exact h (k.map_face hσ)
+
 /-- Restricting the domain of contiguous simplicial maps to a subcomplex preserves contiguity. -/
 theorem AreContiguous.domainRestrict {K' : PreAbstractSimplicialComplex α}
     {f₀ f₁ : SimplicialMap K L} (h : f₀.AreContiguous f₁) (hK : K' ≤ K) :
     (f₀.domainRestrict hK).AreContiguous (f₁.domainRestrict hK) := fun _ hσ ↦ by
   rw [coe_domainRestrict, coe_domainRestrict]; exact h (hK hσ)
+
 /-- Extending the codomain of contiguous simplicial maps to a supercomplex preserves contiguity. -/
 theorem AreContiguous.codomainExtend {L' : PreAbstractSimplicialComplex β}
     {f₀ f₁ : SimplicialMap K L} (h : f₀.AreContiguous f₁) (hL : L ≤ L') :
@@ -141,6 +151,7 @@ private def contiguousSimplexHomotopy {σ : Finset α}
         (convexHull_mono (Set.image_mono (Finset.coe_subset.mpr Finset.subset_union_left)) h₀)
         (convexHull_mono (Set.image_mono (Finset.coe_subset.mpr Finset.subset_union_right)) h₁)
         (unitInterval.one_sub_nonneg p.1) (unitInterval.nonneg p.1) (sub_add_cancel 1 (p.1 : ℝ))⟩
+
 private theorem continuous_contiguousSimplexHomotopy {σ : Finset α}
     (f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex) :
     Continuous (contiguousSimplexHomotopy f₀ f₁ (σ := σ)) := by
@@ -163,6 +174,7 @@ private theorem continuous_contiguousSimplexHomotopy {σ : Finset α}
       (1 - (p.1 : ℝ)) * (StandardSimplex.map p.2 f₀).1 b +
         (p.1 : ℝ) * (StandardSimplex.map p.2 f₁).1 b := by fun_prop
   exact hlin.congr fun p ↦ by simp [contiguousSimplexHomotopy]
+
 private theorem convexComb_realizationMap_mem_space
     {f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
     (h : f₀.AreContiguous f₁) (t : unitInterval) (x : K.Realization) :
@@ -172,6 +184,7 @@ private theorem convexComb_realizationMap_mem_space
     h (carrier K x).2⟩
     (contiguousSimplexHomotopy f₀ f₁ (t, ⟨x.1, mem_convexHull_carrier K x⟩))).2
   simpa [contiguousSimplexHomotopy] using hm
+
 /-- The straight-line homotopy `(t, x) ↦ (1 - t) • f₀(x) + t • f₁(x)` between the geometric
 realizations of two contiguous simplicial maps `f₀, f₁ : K → L`. Joint continuity in the weak
 realization topology follows from `AbstractSimplicialComplex.continuous_prod_iff_faceInclusion`. -/
@@ -186,18 +199,21 @@ def contiguousHomotopy
         Subtype.ext (by simp [contiguousSimplexHomotopy])
   map_zero_left x := Subtype.ext (by simp)
   map_one_left x := Subtype.ext (by simp)
+
 /-- Defining barycentric coordinate formula for `contiguousHomotopy`. -/
 theorem contiguousHomotopy_def
     {f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
     (h : f₀.AreContiguous f₁) (t : unitInterval) (x : K.Realization) :
     (contiguousHomotopy h (t, x)).1 =
       (1 - (t : ℝ)) • (f₀.realizationMap x).1 + (t : ℝ) • (f₁.realizationMap x).1 := (rfl)
+
 /-- Underlying finitely supported barycentric function of `contiguousHomotopy`. -/
 @[simp, grind =] theorem contiguousHomotopy_val
     {f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
     (h : f₀.AreContiguous f₁) (t : unitInterval) (x : K.Realization) :
     (contiguousHomotopy h (t, x) : β →₀ ℝ) =
       (1 - (t : ℝ)) • (f₀.realizationMap x).1 + (t : ℝ) • (f₁.realizationMap x).1 := (rfl)
+
 /-- Coordinatewise barycentric formula for `contiguousHomotopy` at vertex `b : β`. -/
 @[grind =] theorem contiguousHomotopy_apply_val_apply
     {f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
@@ -206,6 +222,7 @@ theorem contiguousHomotopy_def
       (1 - (t : ℝ)) * (f₀.realizationMap x).1 b + (t : ℝ) * (f₁.realizationMap x).1 b := by
   rw [contiguousHomotopy_val, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
     smul_eq_mul, smul_eq_mul]
+
 /-- `contiguousHomotopy` fixes every point `x` where `f₀.realizationMap x = f₁.realizationMap x`. -/
 theorem contiguousHomotopy_apply_of_realizationMap_eq
     {f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
@@ -213,11 +230,13 @@ theorem contiguousHomotopy_apply_of_realizationMap_eq
     (hx : f₀.realizationMap x = f₁.realizationMap x) :
     contiguousHomotopy h (t, x) = f₀.realizationMap x := by
   apply Subtype.ext; rw [contiguousHomotopy_val, hx, ← add_smul, sub_add_cancel, one_smul]
+
 /-- Contiguous simplicial maps induce homotopic continuous maps on geometric realizations. -/
 theorem AreContiguous.homotopic
     {f₀ f₁ : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
     (h : f₀.AreContiguous f₁) : f₀.realizationMap.Homotopic f₁.realizationMap :=
   ⟨contiguousHomotopy h⟩
+
 /-- Positive non-vacuity witness on `Fin 2`: distinct simplicial maps into `(⊤ : _)` are
 contiguous. -/
 theorem exists_areContiguous_ne_fin_two :
@@ -232,6 +251,7 @@ theorem exists_areContiguous_ne_fin_two :
   refine ⟨.id K, f₁, fun h ↦ by have h0 := DFunLike.congr_fun h 0; simp [f₁] at h0, fun σ hσ ↦ ?_⟩
   exact TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr
     (((TauCeti.AbstractSimplicialComplex.mem_top_iff.mp hσ).image _).mono Finset.subset_union_left)
+
 /-- Negative non-vacuity witness on `Fin 2`: `id` and `swap 0 1` on `(⊥ : _)` are not contiguous. -/
 theorem exists_not_areContiguous_fin_two :
     ∃ f₀ f₁ : SimplicialMap
@@ -353,11 +373,13 @@ def universalGSpaceEvenShift (G : Type u) : C(universalGSpace G, universalGSpace
   let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
   (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G)
     (fun i ↦ 2 * i) (mul_right_injective₀ two_ne_zero) (fun _ h ↦ h)).realizationMap
+
 /-- Defining expression for `universalGSpaceEvenShift`. -/
 theorem universalGSpaceEvenShift_def (G : Type u) : universalGSpaceEvenShift G =
     let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
     (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G)
       (fun i ↦ 2 * i) (mul_right_injective₀ two_ne_zero) (fun _ h ↦ h)).realizationMap := (rfl)
+
 /-- Barycentric coordinate pushforward under `TauCeti.universalGSpaceEvenShift`. -/
 @[simp, grind =] theorem universalGSpaceEvenShift_val {G : Type u} (x : universalGSpace G) :
     (universalGSpaceEvenShift G x : (Σ _ : ℕ, G) →₀ ℝ) =
@@ -365,24 +387,28 @@ theorem universalGSpaceEvenShift_def (G : Type u) : universalGSpaceEvenShift G =
   let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
   exact (PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val _ x).trans
     (congrArg (Finsupp.mapDomain · x.1) (funext (indexedJoinMap_apply _ _ _)))
+
 /-- `TauCeti.universalGSpaceEvenShift` sends vertex `v` to the even-indexed vertex
 `⟨2 * v.1, v.2⟩`. -/
 @[simp, grind =] theorem universalGSpaceEvenShift_vertex {G : Type u} (v : Σ _ : ℕ, G) :
     universalGSpaceEvenShift G ((indexedJoin fun _ : ℕ ↦ G).vertex v) =
       (indexedJoin fun _ : ℕ ↦ G).vertex ⟨2 * v.1, v.2⟩ := Subtype.ext <| by
   rw [universalGSpaceEvenShift_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
+
 /-- `TauCeti.universalGSpaceEvenShift` fixes `TauCeti.universalGSpaceBasepoint G`. -/
 @[simp, grind =] theorem universalGSpaceEvenShift_basepoint (G : Type u) [One G] :
     universalGSpaceEvenShift G (universalGSpaceBasepoint G) = universalGSpaceBasepoint G :=
   Subtype.ext <| by
     rw [universalGSpaceEvenShift_val, universalGSpaceBasepoint_val, Finsupp.mapDomain_single,
       Nat.mul_zero]
+
 /-- `TauCeti.universalGSpaceEvenShift` is left `G`-equivariant. -/
 @[simp, grind =] theorem universalGSpaceEvenShift_smul {G : Type u} [Group G] (k : G)
     (x : universalGSpace G) :
     universalGSpaceEvenShift G (k • x) = k • universalGSpaceEvenShift G x := Subtype.ext <| by
   rw [universalGSpaceEvenShift_val, universalGSpace_smul_val, universalGSpace_smul_val,
     universalGSpaceEvenShift_val, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]; rfl
+
 /-- `universalGSpaceEvenShift` is injective. -/
 theorem universalGSpaceEvenShift_injective (G : Type u) :
     Function.Injective (universalGSpaceEvenShift G) := fun x y hxy ↦ Subtype.ext <|
@@ -390,6 +416,7 @@ theorem universalGSpaceEvenShift_injective (G : Type u) :
     (fun ⟨i, _⟩ ⟨j, _⟩ h ↦ by
       cases mul_right_injective₀ two_ne_zero (congrArg Sigma.fst h); simpa using h)
     (by simpa only [universalGSpaceEvenShift_val] using congrArg Subtype.val hxy)
+
 /-- The odd-index shift continuous map on `universalGSpace G`, sending vertex `⟨i, h⟩` to
 `⟨2 * i + 1, h⟩`. -/
 def universalGSpaceOddShift (G : Type u) : C(universalGSpace G, universalGSpace G) :=
@@ -397,12 +424,14 @@ def universalGSpaceOddShift (G : Type u) : C(universalGSpace G, universalGSpace 
   (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G) (fun i ↦ 2 * i + 1)
     (fun _ _ hij ↦ mul_right_injective₀ two_ne_zero (Nat.add_right_cancel hij))
     (fun _ h ↦ h)).realizationMap
+
 /-- Defining expression for `universalGSpaceOddShift`. -/
 theorem universalGSpaceOddShift_def (G : Type u) : universalGSpaceOddShift G =
     let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
     (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G) (fun i ↦ 2 * i + 1)
       (fun _ _ hij ↦ mul_right_injective₀ two_ne_zero (Nat.add_right_cancel hij))
       (fun _ h ↦ h)).realizationMap := (rfl)
+
 /-- Barycentric coordinate pushforward under `TauCeti.universalGSpaceOddShift`. -/
 @[simp, grind =] theorem universalGSpaceOddShift_val {G : Type u} (x : universalGSpace G) :
     (universalGSpaceOddShift G x : (Σ _ : ℕ, G) →₀ ℝ) =
@@ -410,18 +439,21 @@ theorem universalGSpaceOddShift_def (G : Type u) : universalGSpaceOddShift G =
   let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
   exact (PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val _ x).trans
     (congrArg (Finsupp.mapDomain · x.1) (funext (indexedJoinMap_apply _ _ _)))
+
 /-- `TauCeti.universalGSpaceOddShift` sends vertex `v` to the odd-indexed vertex
 `⟨2 * v.1 + 1, v.2⟩`. -/
 @[simp, grind =] theorem universalGSpaceOddShift_vertex {G : Type u} (v : Σ _ : ℕ, G) :
     universalGSpaceOddShift G ((indexedJoin fun _ : ℕ ↦ G).vertex v) =
       (indexedJoin fun _ : ℕ ↦ G).vertex ⟨2 * v.1 + 1, v.2⟩ := Subtype.ext <| by
   rw [universalGSpaceOddShift_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
+
 /-- `TauCeti.universalGSpaceOddShift` is left `G`-equivariant. -/
 @[simp, grind =] theorem universalGSpaceOddShift_smul {G : Type u} [Group G] (k : G)
     (x : universalGSpace G) :
     universalGSpaceOddShift G (k • x) = k • universalGSpaceOddShift G x := Subtype.ext <| by
   rw [universalGSpaceOddShift_val, universalGSpace_smul_val, universalGSpace_smul_val,
     universalGSpaceOddShift_val, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]; rfl
+
 /-- `universalGSpaceOddShift` is injective. -/
 theorem universalGSpaceOddShift_injective (G : Type u) :
     Function.Injective (universalGSpaceOddShift G) := fun x y hxy ↦ Subtype.ext <|
@@ -430,6 +462,7 @@ theorem universalGSpaceOddShift_injective (G : Type u) :
       cases mul_right_injective₀ two_ne_zero (Nat.add_right_cancel (congrArg Sigma.fst h))
       simpa using h)
     (by simpa only [universalGSpaceOddShift_val] using congrArg Subtype.val hxy)
+
 /-- Right multiplication by `g⁻¹` on the vertex labels of `universalGSpace G`, sending each vertex
 `⟨i, h⟩` to `⟨i, h * g⁻¹⟩`; strictly left `G`-equivariant by associativity of multiplication. -/
 def universalGSpaceRightMul {G : Type u} [Group G] (g : G) :
@@ -437,11 +470,13 @@ def universalGSpaceRightMul {G : Type u} [Group G] (g : G) :
   let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
   (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G)
     id Function.injective_id (fun _ h ↦ h * g⁻¹)).realizationMap
+
 /-- Defining expression for `universalGSpaceRightMul`. -/
 theorem universalGSpaceRightMul_def {G : Type u} [Group G] (g : G) : universalGSpaceRightMul g =
     let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
     (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G)
       id Function.injective_id (fun _ h ↦ h * g⁻¹)).realizationMap := (rfl)
+
 /-- Barycentric coordinate pushforward under `universalGSpaceRightMul g`. -/
 theorem universalGSpaceRightMul_val {G : Type u} [Group G] (g : G) (x : universalGSpace G) :
     (universalGSpaceRightMul g x : (Σ _ : ℕ, G) →₀ ℝ) =
@@ -449,6 +484,7 @@ theorem universalGSpaceRightMul_val {G : Type u} [Group G] (g : G) (x : universa
   let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
   exact (PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val _ x).trans
     (congrArg (Finsupp.mapDomain · x.1) (funext (indexedJoinMap_apply _ _ _)))
+
 /-- Coordinatewise barycentric formula for `TauCeti.universalGSpaceRightMul g`. -/
 @[simp, grind =] theorem universalGSpaceRightMul_apply {G : Type u} [Group G] (g : G)
     (x : universalGSpace G) (v : Σ _ : ℕ, G) :
@@ -457,32 +493,38 @@ theorem universalGSpaceRightMul_val {G : Type u} [Group G] (g : G) (x : universa
     rintro ⟨i, a⟩ ⟨j, b⟩ h; simpa using h
   rw [universalGSpaceRightMul_val]
   simpa [mul_assoc] using Finsupp.mapDomain_apply_of_injective hinj x.1 ⟨v.1, v.2 * g⟩
+
 /-- `TauCeti.universalGSpaceRightMul g` sends vertex `v` to `⟨v.1, v.2 * g⁻¹⟩`. -/
 @[simp, grind =] theorem universalGSpaceRightMul_vertex {G : Type u} [Group G] (g : G)
     (v : Σ _ : ℕ, G) :
     universalGSpaceRightMul g ((indexedJoin fun _ : ℕ ↦ G).vertex v) =
       (indexedJoin fun _ : ℕ ↦ G).vertex ⟨v.1, v.2 * g⁻¹⟩ := Subtype.ext <| by
   rw [universalGSpaceRightMul_val, vertex_val, vertex_val, Finsupp.mapDomain_single]
+
 /-- `universalGSpaceRightMul g` carries the base point `⟨0, 1⟩` to `⟨0, g⁻¹⟩`. -/
 theorem universalGSpaceRightMul_basepoint {G : Type u} [Group G] (g : G) :
     universalGSpaceRightMul g (universalGSpaceBasepoint G) =
       (indexedJoin fun _ : ℕ ↦ G).vertex ⟨0, g⁻¹⟩ := Subtype.ext <| by
   rw [universalGSpaceRightMul_val, universalGSpaceBasepoint_val, vertex_val,
     Finsupp.mapDomain_single, one_mul]
+
 /-- `TauCeti.universalGSpaceRightMul g` is left `G`-equivariant. -/
 @[simp, grind =] theorem universalGSpaceRightMul_smul {G : Type u} [Group G] (g k : G)
     (x : universalGSpace G) :
     universalGSpaceRightMul g (k • x) = k • universalGSpaceRightMul g x :=
   Subtype.ext <| Finsupp.ext fun v ↦ by simp [mul_assoc]
+
 /-- Right-label translation by `1 : G` is the identity map on `universalGSpace G`. -/
 @[simp, grind =] theorem universalGSpaceRightMul_one (G : Type u) [Group G] :
     universalGSpaceRightMul (1 : G) = ContinuousMap.id (universalGSpace G) := by
   ext x : 1; exact Subtype.ext (Finsupp.ext fun v ↦ by simp)
+
 /-- Right-label translation respects group multiplication: `R_{g₁ * g₂} = R_{g₁} ∘ R_{g₂}`. -/
 @[simp, grind =] theorem universalGSpaceRightMul_mul {G : Type u} [Group G] (g₁ g₂ : G) :
     universalGSpaceRightMul (g₁ * g₂) =
       (universalGSpaceRightMul g₁).comp (universalGSpaceRightMul g₂) := by
   ext x : 1; exact Subtype.ext (Finsupp.ext fun v ↦ by simp [mul_assoc])
+
 /-- On `universalGSpace G`, `(MulAut.conj g).toMonoidHom.universalGSpaceMap` equals right
 translation `universalGSpaceRightMul g` followed by left translation by `g`. -/
 theorem conj_universalGSpaceMap_apply {G : Type u} [Group G] (g : G) (x : universalGSpace G) :
@@ -506,6 +548,7 @@ def classifyingSpaceEvenShift : C(classifyingSpace G, classifyingSpace G) :=
     ((⟨classifyingSpaceProj G, continuous_classifyingSpaceProj G⟩ :
       C(universalGSpace G, classifyingSpace G)).comp (universalGSpaceEvenShift G))
     fun k x ↦ by simp
+
 variable (G) in
 /-- Defining expression for `classifyingSpaceEvenShift`. -/
 theorem classifyingSpaceEvenShift_def : classifyingSpaceEvenShift G =
@@ -513,17 +556,20 @@ theorem classifyingSpaceEvenShift_def : classifyingSpaceEvenShift G =
       ((⟨classifyingSpaceProj G, continuous_classifyingSpaceProj G⟩ :
         C(universalGSpace G, classifyingSpace G)).comp (universalGSpaceEvenShift G))
       (fun k x ↦ by simp) := (rfl)
+
 /-- `TauCeti.classifyingSpaceEvenShift` intertwines `TauCeti.classifyingSpaceProj` with
 `TauCeti.universalGSpaceEvenShift`. -/
 @[simp, grind =] theorem classifyingSpaceEvenShift_proj (x : universalGSpace G) :
     classifyingSpaceEvenShift G (classifyingSpaceProj G x) =
       classifyingSpaceProj G (universalGSpaceEvenShift G x) := classifyingSpaceLift_apply _ _ x
+
 variable (G) in
 /-- `TauCeti.classifyingSpaceEvenShift` fixes `TauCeti.classifyingSpaceBasepoint G`. -/
 @[simp, grind =] theorem classifyingSpaceEvenShift_basepoint :
     classifyingSpaceEvenShift G (classifyingSpaceBasepoint G) = classifyingSpaceBasepoint G := by
   simpa only [classifyingSpaceProj_universalGSpaceBasepoint, universalGSpaceEvenShift_basepoint]
     using classifyingSpaceEvenShift_proj (universalGSpaceBasepoint G)
+
 variable (G) in
 /-- Descent of `universalGSpaceOddShift G` to Milnor's classifying space `classifyingSpace G`. -/
 def classifyingSpaceOddShift : C(classifyingSpace G, classifyingSpace G) :=
@@ -531,6 +577,7 @@ def classifyingSpaceOddShift : C(classifyingSpace G, classifyingSpace G) :=
     ((⟨classifyingSpaceProj G, continuous_classifyingSpaceProj G⟩ :
       C(universalGSpace G, classifyingSpace G)).comp (universalGSpaceOddShift G))
     fun k x ↦ by simp
+
 variable (G) in
 /-- Defining expression for `classifyingSpaceOddShift`. -/
 theorem classifyingSpaceOddShift_def : classifyingSpaceOddShift G =
@@ -538,11 +585,13 @@ theorem classifyingSpaceOddShift_def : classifyingSpaceOddShift G =
       ((⟨classifyingSpaceProj G, continuous_classifyingSpaceProj G⟩ :
         C(universalGSpace G, classifyingSpace G)).comp (universalGSpaceOddShift G))
       (fun k x ↦ by simp) := (rfl)
+
 /-- `TauCeti.classifyingSpaceOddShift` intertwines `TauCeti.classifyingSpaceProj` with
 `TauCeti.universalGSpaceOddShift`. -/
 @[simp, grind =] theorem classifyingSpaceOddShift_proj (x : universalGSpace G) :
     classifyingSpaceOddShift G (classifyingSpaceProj G x) =
       classifyingSpaceProj G (universalGSpaceOddShift G x) := classifyingSpaceLift_apply _ _ x
+
 /-- Projecting `TauCeti.universalGSpaceRightMul g x` to `classifyingSpace G` yields the inner
 conjugation map applied to `classifyingSpaceProj G x`. -/
 @[simp, grind =] theorem classifyingSpaceProj_universalGSpaceRightMul (g : G)
@@ -550,6 +599,7 @@ conjugation map applied to `classifyingSpaceProj G x`. -/
     classifyingSpaceProj G (universalGSpaceRightMul g x) =
       (MulAut.conj g).toMonoidHom.classifyingSpaceMap (classifyingSpaceProj G x) := by
   rw [MonoidHom.classifyingSpaceMap_proj, conj_universalGSpaceMap_apply, classifyingSpaceProj_smul]
+
 /-- Descending `classifyingSpaceProj G ∘ universalGSpaceRightMul g` via `classifyingSpaceLift`
 recovers `(MulAut.conj g).toMonoidHom.classifyingSpaceMap` strictly. -/
 theorem classifyingSpaceLift_comp_universalGSpaceRightMul (g : G) :
@@ -559,6 +609,7 @@ theorem classifyingSpaceLift_comp_universalGSpaceRightMul (g : G) :
         (fun k x ↦ by simp) =
       (MulAut.conj g).toMonoidHom.classifyingSpaceMap :=
   classifyingSpace_continuousMap_ext fun x ↦ by simp
+
 /-- `classifyingSpaceEvenShift G` acts as the identity on every loop class under
 `classifyingSpaceFundamentalGroupMulEquiv G`. -/
 theorem classifyingSpaceFundamentalGroupMulEquiv_mapOfEq_evenShift
@@ -577,6 +628,7 @@ theorem classifyingSpaceFundamentalGroupMulEquiv_mapOfEq_evenShift
       (universalGSpaceEvenShift_basepoint G),
     classifyingSpaceFundamentalGroupMulEquiv_apply_eq_iff.mp rfl,
     universalGSpaceEvenShift_vertex, Nat.mul_zero]
+
 variable (G) in
 /-- `classifyingSpaceEvenShift G` induces the identity homomorphism on the fundamental group at
 `classifyingSpaceBasepoint G`. -/
@@ -586,6 +638,7 @@ variable (G) in
       MonoidHom.id (FundamentalGroup (classifyingSpace G) (classifyingSpaceBasepoint G)) :=
   MonoidHom.ext fun γ ↦ (classifyingSpaceFundamentalGroupMulEquiv G).injective
     (classifyingSpaceFundamentalGroupMulEquiv_mapOfEq_evenShift γ)
+
 variable (G) in
 /-- `classifyingSpaceEvenShift G` is a weak homotopy equivalence on `classifyingSpace G`, since
 `classifyingSpace G` is aspherical and `classifyingSpaceEvenShift G` induces `id` on `π₁`. -/
@@ -595,21 +648,25 @@ theorem isWeakHomotopyEquivalence_classifyingSpaceEvenShift :
   rw [hBG.isWeakHomotopyEquivalence_iff hBG (classifyingSpaceEvenShift_basepoint G),
     mapOfEq_classifyingSpaceEvenShift]
   exact Function.bijective_id
+
 variable (G) in
 /-- Whitehead's theorem applied to `isWeakHomotopyEquivalence_classifyingSpaceEvenShift` promotes
 `classifyingSpaceEvenShift G` to a self-homotopy equivalence of `classifyingSpace G`. -/
 def classifyingSpaceEvenShiftHomotopyEquiv : classifyingSpace G ≃ₕ classifyingSpace G :=
   (isWeakHomotopyEquivalence_classifyingSpaceEvenShift G).homotopyEquiv
+
 variable (G) in
 /-- Defining expression for `classifyingSpaceEvenShiftHomotopyEquiv`. -/
 theorem classifyingSpaceEvenShiftHomotopyEquiv_def : classifyingSpaceEvenShiftHomotopyEquiv G =
     (isWeakHomotopyEquivalence_classifyingSpaceEvenShift G).homotopyEquiv := (rfl)
+
 variable (G) in
 /-- The forward map of `TauCeti.classifyingSpaceEvenShiftHomotopyEquiv` is
 `TauCeti.classifyingSpaceEvenShift G`. -/
 @[simp, grind =] theorem classifyingSpaceEvenShiftHomotopyEquiv_toFun :
     (classifyingSpaceEvenShiftHomotopyEquiv G).toFun = classifyingSpaceEvenShift G :=
   ContinuousMap.IsWeakHomotopyEquivalence.homotopyEquiv_toFun _
+
 private theorem evenShift_comp_rightMul_eq_realizationMap (g : G) (x : universalGSpace G) :
     universalGSpaceEvenShift G (universalGSpaceRightMul g x) =
       (let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
@@ -621,6 +678,7 @@ private theorem evenShift_comp_rightMul_eq_realizationMap (g : G) (x : universal
   rw [universalGSpaceEvenShift_val, universalGSpaceRightMul_val, ← Finsupp.mapDomain_comp,
     PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
   congr 1; funext v; simp
+
 private theorem areContiguous_evenShiftRightMul_oddShift (g : G) :
     let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
     (indexedJoinMap (A := fun _ : ℕ ↦ G) (B := fun _ : ℕ ↦ G)
@@ -631,6 +689,7 @@ private theorem areContiguous_evenShiftRightMul_oddShift (g : G) :
   let : DecidableEq ℕ := Classical.decEq ℕ; let : DecidableEq G := Classical.decEq G
   exact areContiguous_indexedJoinMap_of_forall_ne _ _ _ _ _ _ fun i j h ↦ by
     change 2 * i = 2 * j + 1 at h; omega
+
 /-- Straight-line left-`G`-equivariant homotopy on `universalGSpace G` from
 `(universalGSpaceEvenShift G).comp (universalGSpaceRightMul g)` to `universalGSpaceOddShift G`. -/
 def universalGSpaceEvenShiftRightMulHomotopy (g : G) :
@@ -645,6 +704,7 @@ def universalGSpaceEvenShiftRightMulHomotopy (g : G) :
         (evenShift_comp_rightMul_eq_realizationMap g x).symm
     map_one_left x :=
       (PreAbstractSimplicialComplex.SimplicialMap.contiguousHomotopy hcont).apply_one x }
+
 /-- Underlying barycentric coordinates of `TauCeti.universalGSpaceEvenShiftRightMulHomotopy`. -/
 @[simp, grind =] theorem universalGSpaceEvenShiftRightMulHomotopy_val (g : G) (t : unitInterval)
     (x : universalGSpace G) :
@@ -655,6 +715,7 @@ def universalGSpaceEvenShiftRightMulHomotopy (g : G) :
   have hval := PreAbstractSimplicialComplex.SimplicialMap.contiguousHomotopy_val
     (areContiguous_evenShiftRightMul_oddShift g) t x
   rwa [← evenShift_comp_rightMul_eq_realizationMap g x] at hval
+
 /-- `TauCeti.universalGSpaceEvenShiftRightMulHomotopy` is left `G`-equivariant at every time
 `t : unitInterval`. -/
 @[simp, grind =] theorem universalGSpaceEvenShiftRightMulHomotopy_smul (g k : G) (t : unitInterval)
@@ -666,6 +727,7 @@ def universalGSpaceEvenShiftRightMulHomotopy (g : G) :
     (fun i ↦ 2 * i + 1) (fun _ _ hij ↦ mul_right_injective₀ two_ne_zero (Nat.add_right_cancel hij))
     (fun _ h ↦ h) (fun i j h ↦ by change 2 * i = 2 * j + 1 at h; omega)
     (fun _ _ _ ↦ mul_assoc _ _ _) (fun _ _ _ ↦ rfl) t k x
+
 /-- Descent of `universalGSpaceEvenShiftRightMulHomotopy g` along `classifyingSpaceProj G`,
 giving an explicit homotopy from
 `(classifyingSpaceEvenShift G).comp (MulAut.conj g).toMonoidHom.classifyingSpaceMap` to
@@ -685,6 +747,7 @@ def classifyingSpaceEvenShiftConjHomotopy (g : G) :
         classifyingSpaceEvenShift_proj, conj_universalGSpaceMap_apply,
         universalGSpaceEvenShift_smul, classifyingSpaceProj_smul]; rfl)
     (fun x ↦ by simp)
+
 /-- Evaluation of `TauCeti.classifyingSpaceEvenShiftConjHomotopy` on an orbit class
 `classifyingSpaceProj G x`. -/
 @[simp, grind =] theorem classifyingSpaceEvenShiftConjHomotopy_proj (g : G) (t : unitInterval)
@@ -692,12 +755,14 @@ def classifyingSpaceEvenShiftConjHomotopy (g : G) :
     classifyingSpaceEvenShiftConjHomotopy g (t, classifyingSpaceProj G x) =
       classifyingSpaceProj G (universalGSpaceEvenShiftRightMulHomotopy g (t, x)) :=
   (isQuotientMap_classifyingSpaceProj G).liftHomotopy_apply _ _ _ _ t x
+
 /-- `(classifyingSpaceEvenShift G).comp (MulAut.conj g).toMonoidHom.classifyingSpaceMap` is
 homotopic to `classifyingSpaceOddShift G` for every `g : G`. -/
 theorem homotopic_classifyingSpaceEvenShift_comp_conj_oddShift (g : G) :
     ((classifyingSpaceEvenShift G).comp
       (MulAut.conj g).toMonoidHom.classifyingSpaceMap).Homotopic (classifyingSpaceOddShift G) :=
   ⟨classifyingSpaceEvenShiftConjHomotopy g⟩
+
 variable (G) in
 /-- `(classifyingSpaceEvenShift G).comp (ContinuousMap.id _)` is homotopic to
 `classifyingSpaceOddShift G`. -/
@@ -707,6 +772,7 @@ theorem homotopic_classifyingSpaceEvenShift_comp_id_oddShift :
   have h1 := homotopic_classifyingSpaceEvenShift_comp_conj_oddShift (1 : G)
   have hid : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by ext x; simp
   rwa [hid, MonoidHom.classifyingSpaceMap_id] at h1
+
 /-- Postcomposing `(MulAut.conj g).toMonoidHom.classifyingSpaceMap` and `ContinuousMap.id _` with
 `classifyingSpaceEvenShift G` produces homotopic maps of `classifyingSpace G`. -/
 theorem homotopic_classifyingSpaceEvenShift_comp_conj_comp_id (g : G) :
@@ -735,6 +801,7 @@ theorem homotopic_conj_classifyingSpaceMap_id (g : G) :
       (ContinuousMap.id (classifyingSpace G)) :=
   (isWeakHomotopyEquivalence_classifyingSpaceEvenShift G).comp_homotopic_comp_iff.mp
     (homotopic_classifyingSpaceEvenShift_comp_conj_comp_id g)
+
 /-- Two homomorphisms `φ, ψ : G →* H` related by conjugation `ψ x = h * φ x * h⁻¹` induce freely
 homotopic continuous maps `classifyingSpace G → classifyingSpace H`. -/
 theorem homotopic_classifyingSpaceMap_of_forall_conj {φ ψ : G →* H} (h : H)
@@ -745,12 +812,14 @@ theorem homotopic_classifyingSpaceMap_of_forall_conj {φ ψ : G →* H} (h : H)
   rw [heq, classifyingSpaceMap_comp]
   simpa only [ContinuousMap.id_comp] using
     (homotopic_conj_classifyingSpaceMap_id h).symm.comp (.refl φ.classifyingSpaceMap)
+
 /-- Existential form of conjugation homotopy invariance: conjugate homomorphisms `φ, ψ : G →* H`
 induce freely homotopic maps of classifying spaces. -/
 theorem homotopic_classifyingSpaceMap_of_exists_conj {φ ψ : G →* H}
     (h : ∃ h : H, ∀ x : G, ψ x = h * φ x * h⁻¹) :
     φ.classifyingSpaceMap.Homotopic ψ.classifyingSpaceMap :=
   let ⟨h, hψ⟩ := h; homotopic_classifyingSpaceMap_of_forall_conj h hψ
+
 /-- Two group homomorphisms `φ, ψ : G →* H` induce maps homotopic relative to
 `{classifyingSpaceBasepoint G}` if and only if `φ = ψ`. -/
 @[simp, grind =] theorem homotopicRel_classifyingSpaceMap_iff (φ ψ : G →* H) :
@@ -764,6 +833,7 @@ theorem homotopic_classifyingSpaceMap_of_exists_conj {φ ψ : G →* H}
   have hx := congrArg (classifyingSpaceFundamentalGroupMulEquiv H)
     (DFunLike.congr_fun hπ ((classifyingSpaceFundamentalGroupMulEquiv G).symm x))
   simpa only [classifyingSpaceFundamentalGroupMulEquiv_mapOfEq, MulEquiv.apply_symm_apply] using hx
+
 /-- **Sharp pointed vs. free characterization for inner automorphisms**:
 `(MulAut.conj g).toMonoidHom.classifyingSpaceMap` is homotopic to `ContinuousMap.id _` relative to
 `{classifyingSpaceBasepoint G}` if and only if `g` belongs to the center `Subgroup.center G`. -/
@@ -793,6 +863,7 @@ theorem homologyMap_singularChains_conj_classifyingSpaceMap {G : Type u} [Group 
       (TopCat.ofHom (ContinuousMap.id (classifyingSpace G))) := H
   exact (H'.congr_homologyMap_singularChainComplexFunctor (ModuleCat.of k k) n).trans <| by
     rw [TopCat.ofHom_id, CategoryTheory.Functor.map_id, HomologicalComplex.homologyMap_id]
+
 /-- Conjugate group homomorphisms `φ, ψ : G →* H` induce the same morphism on singular homology of
 Milnor classifying spaces in every degree `n : ℕ`. -/
 theorem homologyMap_singularChains_classifyingSpaceMap_eq_of_conj {G H : Type u} [Group G]
@@ -805,6 +876,7 @@ theorem homologyMap_singularChains_classifyingSpaceMap_eq_of_conj {G H : Type u}
   let H' : TopCat.Homotopy (TopCat.ofHom φ.classifyingSpaceMap)
       (TopCat.ofHom ψ.classifyingSpaceMap) := H
   exact H'.congr_homologyMap_singularChainComplexFunctor (ModuleCat.of k k) n
+
 /-- Inner conjugation induces the identity morphism on the singular cohomology of
 `classifyingSpace G` in every degree `n : ℕ`. -/
 theorem singularCohomologyMap_conj_classifyingSpaceMap {G : Type w} [Group G]
@@ -818,6 +890,7 @@ theorem singularCohomologyMap_conj_classifyingSpaceMap {G : Type w} [Group G]
       (TopCat.ofHom (ContinuousMap.id (classifyingSpace G))) := H
   exact (H'.congr_singularCohomologyMap R k M n).trans <| by
     rw [TopCat.ofHom_id, TopCat.singularCohomologyMap_id]
+
 /-- Conjugate group homomorphisms `φ, ψ : G →* H` induce the same morphism on singular cohomology
 of Milnor classifying spaces in every degree `n : ℕ`. -/
 theorem singularCohomologyMap_classifyingSpaceMap_eq_of_conj {G H : Type w} [Group G] [Group H]
@@ -852,6 +925,7 @@ theorem map_conj_trivial_eq_id (k : Type u) [CommRing k] {G : Type u} [Group G] 
       k n
   rw [← hnat, MonoidHom.homologyMap_singularChains_conj_classifyingSpaceMap, Category.id_comp,
     Category.comp_id]
+
 /-- Conjugate group homomorphisms `φ, ψ : G →* H` induce the same change-of-group morphism on group
 homology with trivial coefficients `Rep.trivial k _ k` in every degree `n : ℕ`. -/
 theorem map_trivial_eq_of_conj (k : Type u) [CommRing k] {G H : Type u} [Group G] [Group H]
@@ -883,6 +957,7 @@ theorem map_conj_trivial_eq_id (k : Type u) [CommRing k] {G : Type u} [Group G] 
   have hnat := cg.classifyingSpaceSingularCohomologyIsoGroupCohomology_hom_naturality k M n
   rw [← hnat, MonoidHom.singularCohomologyMap_conj_classifyingSpaceMap, Category.id_comp,
     Category.comp_id]
+
 /-- Conjugate group homomorphisms `φ, ψ : G →* H` induce the same change-of-group morphism on group
 cohomology with trivial coefficients `Rep.trivial k _ M` in every degree `n : ℕ`. -/
 theorem map_trivial_eq_of_conj (k : Type u) [CommRing k] {G H : Type u} [Group G] [Group H]
@@ -920,6 +995,7 @@ instance instNontrivialClassifyingSpace (G : Type u) [Group G] [Nontrivial G] :
       a.asHom b.asHom⟩
   have := (classifyingSpaceFundamentalGroupMulEquiv G).toEquiv.subsingleton_congr.mp hsub
   exact false_of_nontrivial_of_subsingleton G
+
 /-- For every nontrivial group `G`, Milnor's classifying space `classifyingSpace G` is not
 contractible, because a contractible space is simply connected with trivial fundamental group,
 whereas `π₁(classifyingSpace G, classifyingSpaceBasepoint G) ≃* G`. -/
@@ -928,6 +1004,7 @@ theorem not_contractibleSpace_classifyingSpace (G : Type u) [Group G] [Nontrivia
   have : Subsingleton G :=
     (classifyingSpaceFundamentalGroupMulEquiv G).toEquiv.subsingleton_congr.mp inferInstance
   exact false_of_nontrivial_of_subsingleton G
+
 /-- On `classifyingSpace (Equiv.Perm (Fin 3))`, inner conjugation by `σ : Equiv.Perm (Fin 3)` is
 pointed homotopic to the identity relative to `{classifyingSpaceBasepoint _}` iff `σ = 1`. -/
 @[grind =] theorem homotopicRel_conj_classifyingSpaceMap_perm_fin_three_iff
@@ -938,6 +1015,7 @@ pointed homotopic to the identity relative to `{classifyingSpaceBasepoint _}` if
       σ = 1 := by
   rw [MonoidHom.homotopicRel_conj_classifyingSpaceMap_id_iff, Equiv.Perm.center_fin_three_eq_bot,
     Subgroup.mem_bot]
+
 /-- For every nontrivial permutation `g ≠ 1` in `Equiv.Perm (Fin 3)`, inner conjugation by `g` on
 `classifyingSpace (Equiv.Perm (Fin 3))` is freely homotopic to the identity while not pointed
 homotopic to the identity relative to `{classifyingSpaceBasepoint _}`. -/
@@ -950,6 +1028,7 @@ theorem homotopic_and_not_homotopicRel_conj_perm_fin_three_of_ne_one {g : Equiv.
           {classifyingSpaceBasepoint (Equiv.Perm (Fin 3))} :=
   ⟨MonoidHom.homotopic_conj_classifyingSpaceMap_id g, fun h ↦
     hg ((homotopicRel_conj_classifyingSpaceMap_perm_fin_three_iff g).mp h)⟩
+
 /-- Concrete separation of free vs. pointed homotopy on `classifyingSpace (Equiv.Perm (Fin 3))`:
 for `g = Equiv.swap (0 : Fin 3) 1`, `(MulAut.conj g).toMonoidHom.classifyingSpaceMap` is freely
 homotopic to the identity, yet not pointed homotopic relative to `{classifyingSpaceBasepoint _}`. -/
@@ -960,6 +1039,7 @@ theorem homotopic_and_not_homotopicRel_conj_swap_perm_fin_three :
           (ContinuousMap.id (classifyingSpace (Equiv.Perm (Fin 3))))
           {classifyingSpaceBasepoint (Equiv.Perm (Fin 3))} :=
   homotopic_and_not_homotopicRel_conj_perm_fin_three_of_ne_one (by decide)
+
 /-- Central positive witness on `Equiv.Perm (Fin 3)`: conjugation by `(1 : Equiv.Perm (Fin 3))` is
 pointed homotopic to the identity relative to `{classifyingSpaceBasepoint _}`. -/
 theorem homotopicRel_conj_one_perm_fin_three :
@@ -967,6 +1047,7 @@ theorem homotopicRel_conj_one_perm_fin_three :
       (ContinuousMap.id (classifyingSpace (Equiv.Perm (Fin 3))))
       {classifyingSpaceBasepoint (Equiv.Perm (Fin 3))} := by
   rw [homotopicRel_conj_classifyingSpaceMap_perm_fin_three_iff]
+
 /-- Non-identity central positive witness on `ℤˣ`: `-1 : ℤˣ` satisfies `(-1 : ℤˣ) ≠ 1` yet its
 inner conjugation map on `classifyingSpace ℤˣ` is pointed homotopic to the identity relative to
 `{classifyingSpaceBasepoint ℤˣ}`. -/

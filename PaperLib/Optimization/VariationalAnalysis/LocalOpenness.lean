@@ -29,7 +29,7 @@ neighborhood and pseudo-metric characterizations, permanence under composition, 
 and homeomorphisms, bidirectional transfer of local extrema under continuous and locally open
 reparametrizations (Levin, Kileel, and Boumal 2024), and the multilinear open mapping theorem
 (Balcerzak, Majchrzak, and Wachowicz 2016, Theorem 1.2) together with sharpness witnesses and
-finite-product and Hadamard-product openness corollaries.
+finite-product and Hadamard-product openness corollaries over `ℝ`.
 
 ## Main declarations
 
@@ -66,13 +66,10 @@ finite-product and Hadamard-product openness corollaries.
   `ContinuousMultilinearMap.not_isOpenMap_fin_zero`: global openness of nonzero finite-arity
   multilinear and continuous multilinear functionals on normed spaces over nontrivially normed
   fields, with zero-functional and empty-arity sharpness witnesses.
-- `Optimization.isOpenMap_pi_prod`, `Optimization.isOpenMap_mul`,
-  `Optimization.isLocallyOpenAt_mul`, `Optimization.isLocallyOpenAt_hadamard`,
-  `Optimization.isOpenMap_hadamard`, `Optimization.isOpenMap_pi_prod_real`,
-  `Optimization.isOpenMap_multilinear_prod_real`, `Optimization.isLocallyOpenAt_mul_real`,
-  `Optimization.isOpenMap_mul_real`, `Optimization.isLocallyOpenAt_hadamard_pi`,
-  `Optimization.isOpenMap_hadamard_pi`: global and local openness of finite products and
-  coordinatewise Hadamard products over nontrivially normed fields and `ℝ`.
+- `Optimization.isOpenMap_pi_prod_real`, `Optimization.isOpenMap_multilinear_prod_real`,
+  `Optimization.isOpenMap_mul_real`, `Optimization.isLocallyOpenAt_mul_real`,
+  `Optimization.isLocallyOpenAt_hadamard_pi`, `Optimization.isOpenMap_hadamard_pi`: global and
+  local openness of finite products and coordinatewise Hadamard products over `ℝ`.
 -/
 
 public section

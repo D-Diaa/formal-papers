@@ -80,52 +80,67 @@ namespace Automorphic.ContragredientResidue
 
 /-- Hermitian correlation coefficient `W₁ k * conj (W₂ k)` of two arithmetic Whittaker sequences. -/
 noncomputable def whittakerPairCoeff (W₁ W₂ : ℕ → ℂ) (k : ℕ) : ℂ := W₁ k * starRingEnd ℂ (W₂ k)
+
 @[scoped simp] theorem whittakerPairCoeff_apply (W₁ W₂ : ℕ → ℂ) (k : ℕ) :
     whittakerPairCoeff W₁ W₂ k = W₁ k * starRingEnd ℂ (W₂ k) := rfl
+
 /-- Diagonal evaluation `whittakerPairCoeff W W k = ‖W k‖ ^ 2` as a complex-cast real. -/
 theorem whittakerPairCoeff_self (W : ℕ → ℂ) (k : ℕ) :
     whittakerPairCoeff W W k = ((‖W k‖ ^ 2 : ℝ) : ℂ) := by
   rw [whittakerPairCoeff, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+
 /-- Hermitian conjugation symmetry of `whittakerPairCoeff`. -/
 theorem whittakerPairCoeff_conj (W₁ W₂ : ℕ → ℂ) (k : ℕ) :
     starRingEnd ℂ (whittakerPairCoeff W₁ W₂ k) = whittakerPairCoeff W₂ W₁ k := by
   simp only [whittakerPairCoeff, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply]
   ring
+
 /-- Unfolded `(n + 1)`-th Whittaker correlation term `W₁(n+1) * conj(W₂(n+1)) * (n+1)^(-σ)`. -/
 noncomputable def whittakerCorrelationTerm (W₁ W₂ : ℕ → ℂ) (σ : ℝ) (n : ℕ) : ℂ :=
   W₁ (n + 1) * starRingEnd ℂ (W₂ (n + 1)) * ((n + 1 : ℝ) ^ (-σ) : ℝ)
+
 @[scoped simp] theorem whittakerCorrelationTerm_apply (W₁ W₂ : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     whittakerCorrelationTerm W₁ W₂ σ n =
       W₁ (n + 1) * starRingEnd ℂ (W₂ (n + 1)) * ((n + 1 : ℝ) ^ (-σ) : ℝ) := rfl
+
 /-- Factorization of `whittakerCorrelationTerm` through `whittakerPairCoeff`. -/
 theorem whittakerCorrelationTerm_eq_pairCoeff (W₁ W₂ : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     whittakerCorrelationTerm W₁ W₂ σ n =
       whittakerPairCoeff W₁ W₂ (n + 1) * (((n + 1 : ℝ) ^ (-σ) : ℝ) : ℂ) := rfl
+
 /-- Unfolded Whittaker–Rankin–Selberg series `∑' n, whittakerCorrelationTerm W₁ W₂ σ n`. -/
 noncomputable def whittakerRankinReal (W₁ W₂ : ℕ → ℂ) (σ : ℝ) : ℂ :=
   ∑' n : ℕ, whittakerCorrelationTerm W₁ W₂ σ n
+
 theorem whittakerRankinReal_def (W₁ W₂ : ℕ → ℂ) (σ : ℝ) :
     whittakerRankinReal W₁ W₂ σ = ∑' n : ℕ, whittakerCorrelationTerm W₁ W₂ σ n := rfl
+
 /-- Rewriting `whittakerRankinReal` as the Dirichlet series of `whittakerPairCoeff W₁ W₂`. -/
 theorem whittakerRankinReal_eq_tsum_pairCoeff (W₁ W₂ : ℕ → ℂ) (σ : ℝ) :
     whittakerRankinReal W₁ W₂ σ =
       ∑' n : ℕ, whittakerPairCoeff W₁ W₂ (n + 1) * (((n + 1 : ℝ) ^ (-σ) : ℝ) : ℂ) := rfl
+
 /-- Uniform Ramanujan–Selberg coefficient boundedness on positive integers `n + 1 ≥ 1`. -/
 def IsRamanujanBounded (W : ℕ → ℂ) : Prop := ∃ B : ℝ, 0 ≤ B ∧ ∀ n : ℕ, ‖W (n + 1)‖ ≤ B
+
 @[scoped simp] theorem isRamanujanBounded_iff (W : ℕ → ℂ) :
     IsRamanujanBounded W ↔ ∃ B : ℝ, 0 ≤ B ∧ ∀ n : ℕ, ‖W (n + 1)‖ ≤ B := Iff.rfl
+
 /-- The identically zero Whittaker sequence is Ramanujan-bounded. -/
 theorem IsRamanujanBounded.zero : IsRamanujanBounded (fun _ : ℕ ↦ (0 : ℂ)) :=
   ⟨0, le_rfl, fun _ ↦ by simp⟩
+
 /-- Every constant Whittaker sequence is Ramanujan-bounded. -/
 theorem IsRamanujanBounded.const (c : ℂ) : IsRamanujanBounded (fun _ : ℕ ↦ c) :=
   ⟨‖c‖, norm_nonneg c, fun _ ↦ le_rfl⟩
+
 /-- Pointwise sum of Ramanujan-bounded sequences is Ramanujan-bounded. -/
 theorem IsRamanujanBounded.add {W₁ W₂ : ℕ → ℂ} (h₁ : IsRamanujanBounded W₁)
     (h₂ : IsRamanujanBounded W₂) : IsRamanujanBounded (fun n ↦ W₁ n + W₂ n) := by
   rcases h₁ with ⟨B₁, hB₁, hW₁⟩
   rcases h₂ with ⟨B₂, hB₂, hW₂⟩
   exact ⟨B₁ + B₂, add_nonneg hB₁ hB₂, fun n ↦ (norm_add_le _ _).trans (add_le_add (hW₁ n) (hW₂ n))⟩
+
 /-- Pointwise negation preserves `IsRamanujanBounded`. -/
 theorem IsRamanujanBounded.neg {W : ℕ → ℂ} (hW : IsRamanujanBounded W) :
     IsRamanujanBounded (fun n ↦ -W n) := by
@@ -133,10 +148,12 @@ theorem IsRamanujanBounded.neg {W : ℕ → ℂ} (hW : IsRamanujanBounded W) :
   refine ⟨B, hB, fun n ↦ ?_⟩
   rw [norm_neg]
   exact h n
+
 /-- Pointwise difference of Ramanujan-bounded sequences is Ramanujan-bounded. -/
 theorem IsRamanujanBounded.sub {W₁ W₂ : ℕ → ℂ} (h₁ : IsRamanujanBounded W₁)
     (h₂ : IsRamanujanBounded W₂) : IsRamanujanBounded (fun n ↦ W₁ n - W₂ n) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Complex scalar multiplication preserves `IsRamanujanBounded`. -/
 theorem IsRamanujanBounded.smul {W : ℕ → ℂ} (hW : IsRamanujanBounded W) (c : ℂ) :
     IsRamanujanBounded (fun n ↦ c * W n) := by
@@ -144,6 +161,7 @@ theorem IsRamanujanBounded.smul {W : ℕ → ℂ} (hW : IsRamanujanBounded W) (c
   refine ⟨‖c‖ * B, mul_nonneg (norm_nonneg c) hB, fun n ↦ ?_⟩
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (h n) (norm_nonneg c)
+
 /-- Pointwise product of Ramanujan-bounded sequences is Ramanujan-bounded. -/
 theorem IsRamanujanBounded.mul {W₁ W₂ : ℕ → ℂ} (h₁ : IsRamanujanBounded W₁)
     (h₂ : IsRamanujanBounded W₂) : IsRamanujanBounded (fun n ↦ W₁ n * W₂ n) := by
@@ -152,6 +170,7 @@ theorem IsRamanujanBounded.mul {W₁ W₂ : ℕ → ℂ} (h₁ : IsRamanujanBoun
   refine ⟨B₁ * B₂, mul_nonneg hB₁ hB₂, fun n ↦ ?_⟩
   rw [norm_mul]
   exact mul_le_mul (hW₁ n) (hW₂ n) (norm_nonneg _) hB₁
+
 /-- Complex conjugation preserves `IsRamanujanBounded`. -/
 theorem IsRamanujanBounded.conj {W : ℕ → ℂ} (hW : IsRamanujanBounded W) :
     IsRamanujanBounded (fun n ↦ starRingEnd ℂ (W n)) := by
@@ -159,10 +178,12 @@ theorem IsRamanujanBounded.conj {W : ℕ → ℂ} (hW : IsRamanujanBounded W) :
   refine ⟨B, hB, fun n ↦ ?_⟩
   rw [Complex.norm_conj]
   exact h n
+
 /-- Correlation coefficients of Ramanujan-bounded sequences are Ramanujan-bounded. -/
 theorem IsRamanujanBounded.pairCoeff {W₁ W₂ : ℕ → ℂ}
     (h₁ : IsRamanujanBounded W₁) (h₂ : IsRamanujanBounded W₂) :
     IsRamanujanBounded (whittakerPairCoeff W₁ W₂) := h₁.mul h₂.conj
+
 /-- Congruence transfer of `IsRamanujanBounded` along sequences agreeing at `n + 1`. -/
 theorem IsRamanujanBounded.congr {W₁ W₂ : ℕ → ℂ} (h₁ : IsRamanujanBounded W₁)
     (heq : ∀ n : ℕ, W₁ (n + 1) = W₂ (n + 1)) : IsRamanujanBounded W₂ := by
@@ -170,11 +191,15 @@ theorem IsRamanujanBounded.congr {W₁ W₂ : ℕ → ℂ} (h₁ : IsRamanujanBo
   refine ⟨B, hB, fun n ↦ ?_⟩
   rw [← heq n]
   exact h n
+
 private lemma nat_add_one_pos (n : ℕ) : (0 : ℝ) < (n + 1 : ℝ) := by positivity
+
 private lemma rpow_neg_nonneg (σ : ℝ) (n : ℕ) : 0 ≤ (n + 1 : ℝ) ^ (-σ) :=
   Real.rpow_nonneg (nat_add_one_pos n).le (-σ)
+
 private lemma rpow_neg_pos (σ : ℝ) (n : ℕ) : 0 < (n + 1 : ℝ) ^ (-σ) :=
   Real.rpow_pos_of_pos (nat_add_one_pos n) (-σ)
+
 /-- Shifted real `p`-series summability `∑' n : ℕ, (n + 1) ^ (-σ)` for `1 < σ`. -/
 theorem summable_nat_add_one_rpow_neg {σ : ℝ} (hσ : 1 < σ) :
     Summable (fun n : ℕ ↦ (n + 1 : ℝ) ^ (-σ)) := by
@@ -182,6 +207,7 @@ theorem summable_nat_add_one_rpow_neg {σ : ℝ} (hσ : 1 < σ) :
     (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow_inv.mpr hσ)
   refine hshift.congr fun n ↦ ?_
   rw [Nat.cast_add, Nat.cast_one, Real.rpow_neg (nat_add_one_pos n).le]
+
 /-- General Dirichlet-series summability on `1 < σ` for any Ramanujan-bounded `a : ℕ → ℂ`. -/
 theorem summable_dirichlet_of_isRamanujanBounded {a : ℕ → ℂ} {σ : ℝ}
     (ha : IsRamanujanBounded a) (hσ : 1 < σ) :
@@ -190,33 +216,40 @@ theorem summable_dirichlet_of_isRamanujanBounded {a : ℕ → ℂ} {σ : ℝ}
   refine Summable.of_norm_bounded ((summable_nat_add_one_rpow_neg hσ).mul_left B) fun n ↦ ?_
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (rpow_neg_nonneg σ n)]
   exact mul_le_mul_of_nonneg_right (hB n) (rpow_neg_nonneg σ n)
+
 /-- Pointwise norm identity for `whittakerCorrelationTerm`. -/
 theorem norm_whittakerCorrelationTerm (W₁ W₂ : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     ‖whittakerCorrelationTerm W₁ W₂ σ n‖ = ‖W₁ (n + 1)‖ * ‖W₂ (n + 1)‖ * (n + 1 : ℝ) ^ (-σ) := by
   rw [whittakerCorrelationTerm, norm_mul, norm_mul, Complex.norm_conj, Complex.norm_real,
     Real.norm_of_nonneg (rpow_neg_nonneg σ n)]
+
 /-- Summability of `whittakerCorrelationTerm W₁ W₂ σ` on `1 < σ` under `IsRamanujanBounded`. -/
 theorem summable_whittakerCorrelationTerm {W₁ W₂ : ℕ → ℂ} {σ : ℝ}
     (hW₁ : IsRamanujanBounded W₁) (hW₂ : IsRamanujanBounded W₂) (hσ : 1 < σ) :
     Summable (whittakerCorrelationTerm W₁ W₂ σ) :=
   summable_dirichlet_of_isRamanujanBounded (hW₁.pairCoeff hW₂) hσ
+
 /-- Termwise Hermitian symmetry `conj (T(W₁, W₂; σ, n)) = T(W₂, W₁; σ, n)`. -/
 theorem whittakerCorrelationTerm_conj (W₁ W₂ : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     starRingEnd ℂ (whittakerCorrelationTerm W₁ W₂ σ n) = whittakerCorrelationTerm W₂ W₁ σ n := by
   simp only [whittakerCorrelationTerm, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply,
     Complex.conj_ofReal]
   ring
+
 /-- Global Hermitian symmetry `conj (whittakerRankinReal W₁ W₂ σ) = whittakerRankinReal W₂ W₁ σ`. -/
 theorem whittakerRankinReal_conj (W₁ W₂ : ℕ → ℂ) (σ : ℝ) :
     starRingEnd ℂ (whittakerRankinReal W₁ W₂ σ) = whittakerRankinReal W₂ W₁ σ := by
   rw [whittakerRankinReal, whittakerRankinReal, Complex.conj_tsum]
   exact tsum_congr (whittakerCorrelationTerm_conj W₁ W₂ σ)
+
 @[scoped simp] theorem whittakerRankinReal_zero_left (W₂ : ℕ → ℂ) (σ : ℝ) :
     whittakerRankinReal (fun _ ↦ 0) W₂ σ = 0 := by
   simp [whittakerRankinReal, whittakerCorrelationTerm]
+
 @[scoped simp] theorem whittakerRankinReal_zero_right (W₁ : ℕ → ℂ) (σ : ℝ) :
     whittakerRankinReal W₁ (fun _ ↦ 0) σ = 0 := by
   simp [whittakerRankinReal, whittakerCorrelationTerm]
+
 /-- Left additivity of `whittakerRankinReal` on `1 < σ` under `IsRamanujanBounded`. -/
 theorem whittakerRankinReal_add_left {W₁ W₂ W₃ : ℕ → ℂ} {σ : ℝ}
     (h₁ : IsRamanujanBounded W₁) (h₂ : IsRamanujanBounded W₂) (h₃ : IsRamanujanBounded W₃)
@@ -229,6 +262,7 @@ theorem whittakerRankinReal_add_left {W₁ W₂ W₃ : ℕ → ℂ} {σ : ℝ}
   refine tsum_congr fun n ↦ ?_
   simp only [whittakerCorrelationTerm]
   ring
+
 /-- Right additivity of `whittakerRankinReal` on `1 < σ` under `IsRamanujanBounded`. -/
 theorem whittakerRankinReal_add_right {W₁ W₂ W₃ : ℕ → ℂ} {σ : ℝ}
     (h₁ : IsRamanujanBounded W₁) (h₂ : IsRamanujanBounded W₂) (h₃ : IsRamanujanBounded W₃)
@@ -237,6 +271,7 @@ theorem whittakerRankinReal_add_right {W₁ W₂ W₃ : ℕ → ℂ} {σ : ℝ}
       whittakerRankinReal W₁ W₂ σ + whittakerRankinReal W₁ W₃ σ := by
   have h := congrArg (starRingEnd ℂ) (whittakerRankinReal_add_left h₂ h₃ h₁ hσ)
   simpa only [map_add, whittakerRankinReal_conj] using h
+
 /-- Left `ℂ`-homogeneity of `whittakerRankinReal`. -/
 theorem whittakerRankinReal_smul_left (c : ℂ) (W₁ W₂ : ℕ → ℂ) (σ : ℝ) :
     whittakerRankinReal (fun n ↦ c * W₁ n) W₂ σ = c * whittakerRankinReal W₁ W₂ σ := by
@@ -244,40 +279,48 @@ theorem whittakerRankinReal_smul_left (c : ℂ) (W₁ W₂ : ℕ → ℂ) (σ : 
   refine tsum_congr fun n ↦ ?_
   simp only [whittakerCorrelationTerm]
   ring
+
 /-- Right conjugate-homogeneity of `whittakerRankinReal`. -/
 theorem whittakerRankinReal_smul_right (c : ℂ) (W₁ W₂ : ℕ → ℂ) (σ : ℝ) :
     whittakerRankinReal W₁ (fun n ↦ c * W₂ n) σ =
       starRingEnd ℂ c * whittakerRankinReal W₁ W₂ σ := by
   have h := congrArg (starRingEnd ℂ) (whittakerRankinReal_smul_left c W₂ W₁ σ)
   simpa only [map_mul, whittakerRankinReal_conj] using h
+
 /-- Diagonal correlation term equals the nonnegative real `‖W (n + 1)‖ ^ 2 * (n + 1) ^ (-σ)`. -/
 theorem whittakerCorrelationTerm_self (W : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     whittakerCorrelationTerm W W σ n = (((‖W (n + 1)‖ ^ 2 * (n + 1 : ℝ) ^ (-σ)) : ℝ) : ℂ) := by
   rw [whittakerCorrelationTerm, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_mul]
+
 /-- Imaginary part of each diagonal correlation term vanishes. -/
 theorem whittakerCorrelationTerm_self_im (W : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     (whittakerCorrelationTerm W W σ n).im = 0 := by
   rw [whittakerCorrelationTerm_self, Complex.ofReal_im]
+
 /-- Real part of each diagonal correlation term equals `‖W (n + 1)‖ ^ 2 * (n + 1) ^ (-σ)`. -/
 theorem whittakerCorrelationTerm_self_re (W : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     (whittakerCorrelationTerm W W σ n).re = ‖W (n + 1)‖ ^ 2 * (n + 1 : ℝ) ^ (-σ) := by
   rw [whittakerCorrelationTerm_self, Complex.ofReal_re]
+
 /-- Self-correlation unfolded Whittaker series has vanishing imaginary part (`im = 0`). -/
 theorem whittakerRankinReal_self_im (W : ℕ → ℂ) (σ : ℝ) : (whittakerRankinReal W W σ).im = 0 := by
   have him := congrArg Complex.im (whittakerRankinReal_conj W W σ)
   rw [Complex.conj_im] at him
   linarith
+
 /-- Real part of `whittakerRankinReal W W σ` expressed as a real infinite series. -/
 theorem whittakerRankinReal_self_re_eq_tsum (W : ℕ → ℂ) (σ : ℝ) : (whittakerRankinReal W W σ).re =
       ∑' n : ℕ, ‖W (n + 1)‖ ^ 2 * (n + 1 : ℝ) ^ (-σ) := by
   rw [whittakerRankinReal]
   simp_rw [whittakerCorrelationTerm_self]
   rw [← Complex.ofReal_tsum, Complex.ofReal_re]
+
 /-- Self-correlation unfolded Whittaker series has nonnegative real part (`0 ≤ re`). -/
 theorem whittakerRankinReal_self_re_nonneg (W : ℕ → ℂ) (σ : ℝ) :
     0 ≤ (whittakerRankinReal W W σ).re := by
   rw [whittakerRankinReal_self_re_eq_tsum]
   exact tsum_nonneg fun n ↦ mul_nonneg (sq_nonneg _) (rpow_neg_nonneg σ n)
+
 /-- Strict positivity `0 < (whittakerRankinReal W W σ).re` on `1 < σ` when `W (n₀ + 1) ≠ 0`. -/
 theorem whittakerRankinReal_self_re_pos {W : ℕ → ℂ} {σ : ℝ}
     (hW : IsRamanujanBounded W) (hσ : 1 < σ) {n₀ : ℕ} (hn₀ : W (n₀ + 1) ≠ 0) :
@@ -290,6 +333,7 @@ theorem whittakerRankinReal_self_re_pos {W : ℕ → ℂ} {σ : ℝ}
     mul_pos (pow_pos (norm_pos_iff.mpr hn₀) 2) (rpow_neg_pos σ n₀)
   exact lt_of_lt_of_le hpos (hs_r.le_tsum n₀ fun n _ ↦
     mul_nonneg (sq_nonneg _) (rpow_neg_nonneg σ n))
+
 /-- Finite partial-sum Rankin–Selberg Cauchy–Schwarz inequality. -/
 theorem norm_sum_whittakerCorrelationTerm_sq_le (W₁ W₂ : ℕ → ℂ) (σ : ℝ) (N : ℕ) :
     ‖∑ n ∈ Finset.range N, whittakerCorrelationTerm W₁ W₂ σ n‖ ^ 2 ≤
@@ -321,6 +365,7 @@ theorem norm_sum_whittakerCorrelationTerm_sq_le (W₁ W₂ : ℕ → ℂ) (σ : 
     (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun n _ ↦ hnorm_uv n))
   refine (pow_le_pow_left₀ (norm_nonneg _) htri 2).trans ?_
   simpa only [hu_sq, hv_sq] using Finset.sum_mul_sq_le_sq_mul_sq (Finset.range N) u v
+
 /-- Global unfolded Whittaker–Rankin–Selberg Cauchy–Schwarz inequality on `1 < σ`. -/
 theorem norm_whittakerRankinReal_sq_le {W₁ W₂ : ℕ → ℂ} {σ : ℝ}
     (hW₁ : IsRamanujanBounded W₁) (hW₂ : IsRamanujanBounded W₂) (hσ : 1 < σ) :
@@ -340,6 +385,7 @@ theorem norm_whittakerRankinReal_sq_le {W₁ W₂ : ℕ → ℂ} {σ : ℝ}
   rw [← Complex.reCLM_apply, ← Complex.reCLM_apply, hre₁, hre₂]
   exact le_of_tendsto_of_tendsto ((hs₁₂.norm).pow 2) (hs₁₁.mul hs₂₂)
     (Eventually.of_forall (norm_sum_whittakerCorrelationTerm_sq_le W₁ W₂ σ))
+
 /-- Square-root form of the unfolded Whittaker–Rankin–Selberg Cauchy–Schwarz inequality. -/
 theorem norm_whittakerRankinReal_le_sqrt {W₁ W₂ : ℕ → ℂ} {σ : ℝ}
     (hW₁ : IsRamanujanBounded W₁) (hW₂ : IsRamanujanBounded W₂) (hσ : 1 < σ) :
@@ -353,41 +399,56 @@ theorem norm_whittakerRankinReal_le_sqrt {W₁ W₂ : ℕ → ℂ} {σ : ℝ}
 
 /-- Arithmetic partial sum `S_a(N) = ∑_{k < N} a(k + 1)` over the first `N` positive integers. -/
 noncomputable def partialSum (a : ℕ → ℂ) (N : ℕ) : ℂ := ∑ k ∈ Finset.range N, a (k + 1)
+
 /-- Explicit finite-range sum formula for `partialSum`. -/
 theorem partialSum_def (a : ℕ → ℂ) (N : ℕ) :
     partialSum a N = ∑ k ∈ Finset.range N, a (k + 1) := rfl
+
 @[scoped simp] theorem partialSum_zero (a : ℕ → ℂ) : partialSum a 0 = 0 := by simp [partialSum]
+
 /-- One-step recursion `partialSum a (N + 1) = partialSum a N + a (N + 1)`. -/
 theorem partialSum_succ (a : ℕ → ℂ) (N : ℕ) : partialSum a (N + 1) = partialSum a N + a (N + 1) :=
   Finset.sum_range_succ (fun k ↦ a (k + 1)) N
+
 /-- Bounded-remainder mean asymptotic `∑_{k < N} a(k + 1) = N * κ + O(1)` with density `κ`. -/
 def HasBoundedMeanRemainder (a : ℕ → ℂ) (κ : ℂ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ, ‖(∑ k ∈ Finset.range N, a (k + 1)) - (N : ℂ) * κ‖ ≤ C
+
 theorem hasBoundedMeanRemainder_iff_partialSum (a : ℕ → ℂ) (κ : ℂ) : HasBoundedMeanRemainder a κ ↔
       ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ, ‖partialSum a N - (N : ℂ) * κ‖ ≤ C := Iff.rfl
+
 /-- Abel weight increment `Δ_σ(n) = (n + 1) ^ (-σ) - (n + 2) ^ (-σ)`. -/
 noncomputable def abelWeightDiff (σ : ℝ) (n : ℕ) : ℝ := (n + 1 : ℝ) ^ (-σ) - (n + 2 : ℝ) ^ (-σ)
+
 @[scoped simp] theorem abelWeightDiff_apply (σ : ℝ) (n : ℕ) :
     abelWeightDiff σ n = (n + 1 : ℝ) ^ (-σ) - (n + 2 : ℝ) ^ (-σ) := rfl
+
 /-- Summation-by-parts Abel Dirichlet term `partialSum b (n + 1) * Δ_σ(n)`. -/
 noncomputable def abelDirichletTerm (b : ℕ → ℂ) (σ : ℝ) (n : ℕ) : ℂ :=
   partialSum b (n + 1) * (abelWeightDiff σ n : ℂ)
+
 @[scoped simp] theorem abelDirichletTerm_apply (b : ℕ → ℂ) (σ : ℝ) (n : ℕ) :
     abelDirichletTerm b σ n = partialSum b (n + 1) * (abelWeightDiff σ n : ℂ) := rfl
+
 /-- Summation-by-parts Abel continuation `∑' n : ℕ, partialSum b (n + 1) * Δ_σ(n)` on `σ > 0`. -/
 noncomputable def abelDirichletSeries (b : ℕ → ℂ) (σ : ℝ) : ℂ := ∑' n : ℕ, abelDirichletTerm b σ n
+
 theorem abelDirichletSeries_def (b : ℕ → ℂ) (σ : ℝ) :
     abelDirichletSeries b σ = ∑' n : ℕ, abelDirichletTerm b σ n := rfl
+
 /-- The identically zero sequence has bounded mean remainder with density `0` and `C = 0`. -/
 theorem hasBoundedMeanRemainder_zero : HasBoundedMeanRemainder (fun _ : ℕ ↦ (0 : ℂ)) 0 :=
   ⟨0, le_rfl, fun _ ↦ by simp⟩
+
 /-- The constant-`1` sequence has bounded mean remainder with density `1` and `C = 0`. -/
 theorem hasBoundedMeanRemainder_const_one : HasBoundedMeanRemainder (fun _ : ℕ ↦ (1 : ℂ)) 1 :=
   ⟨0, le_rfl, fun _ ↦ by simp⟩
+
 /-- Every constant sequence `k ↦ c` has bounded mean remainder with density `c` and `C = 0`. -/
 theorem hasBoundedMeanRemainder_const (c : ℂ) : HasBoundedMeanRemainder (fun _ : ℕ ↦ c) c := by
   refine ⟨0, le_rfl, fun N ↦ ?_⟩
   simp [Finset.sum_const, nsmul_eq_mul]
+
 /-- Congruence transfer of `HasBoundedMeanRemainder` along sequences agreeing at `k + 1`. -/
 theorem HasBoundedMeanRemainder.congr {a₁ a₂ : ℕ → ℂ} {κ : ℂ}
     (ha : HasBoundedMeanRemainder a₁ κ) (heq : ∀ k : ℕ, a₁ (k + 1) = a₂ (k + 1)) :
@@ -396,6 +457,7 @@ theorem HasBoundedMeanRemainder.congr {a₁ a₂ : ℕ → ℂ} {κ : ℂ}
   refine ⟨C, hC, fun N ↦ ?_⟩
   rw [Finset.sum_congr rfl fun k _ ↦ (heq k).symm]
   exact h N
+
 /-- Additivity of `HasBoundedMeanRemainder`. -/
 theorem HasBoundedMeanRemainder.add {a b : ℕ → ℂ} {κ₁ κ₂ : ℂ}
     (ha : HasBoundedMeanRemainder a κ₁) (hb : HasBoundedMeanRemainder b κ₂) :
@@ -410,6 +472,7 @@ theorem HasBoundedMeanRemainder.add {a b : ℕ → ℂ} {κ₁ κ₂ : ℂ}
     ring
   rw [hsplit]
   exact (norm_add_le _ _).trans (add_le_add (h₁ N) (h₂ N))
+
 /-- Negation stability of `HasBoundedMeanRemainder`. -/
 theorem HasBoundedMeanRemainder.neg {a : ℕ → ℂ} {κ : ℂ} (ha : HasBoundedMeanRemainder a κ) :
     HasBoundedMeanRemainder (fun k ↦ -a k) (-κ) := by
@@ -421,11 +484,13 @@ theorem HasBoundedMeanRemainder.neg {a : ℕ → ℂ} {κ : ℂ} (ha : HasBounde
     ring
   rw [hneg, norm_neg]
   exact h N
+
 /-- Subtraction stability of `HasBoundedMeanRemainder`. -/
 theorem HasBoundedMeanRemainder.sub {a b : ℕ → ℂ} {κ₁ κ₂ : ℂ}
     (ha : HasBoundedMeanRemainder a κ₁) (hb : HasBoundedMeanRemainder b κ₂) :
     HasBoundedMeanRemainder (fun k ↦ a k - b k) (κ₁ - κ₂) := by
   simpa only [sub_eq_add_neg] using ha.add hb.neg
+
 /-- Complex scalar homogeneity of `HasBoundedMeanRemainder`. -/
 theorem HasBoundedMeanRemainder.smul {a : ℕ → ℂ} {κ : ℂ}
     (ha : HasBoundedMeanRemainder a κ) (c : ℂ) :
@@ -438,6 +503,7 @@ theorem HasBoundedMeanRemainder.smul {a : ℕ → ℂ} {κ : ℂ}
     ring
   rw [hmul, norm_mul]
   exact mul_le_mul_of_nonneg_left (h N) (norm_nonneg c)
+
 /-- Complex conjugation symmetry of `HasBoundedMeanRemainder`. -/
 theorem HasBoundedMeanRemainder.conj {a : ℕ → ℂ} {κ : ℂ} (ha : HasBoundedMeanRemainder a κ) :
     HasBoundedMeanRemainder (fun k ↦ starRingEnd ℂ (a k)) (starRingEnd ℂ κ) := by
@@ -449,6 +515,7 @@ theorem HasBoundedMeanRemainder.conj {a : ℕ → ℂ} {κ : ℂ} (ha : HasBound
     simp only [map_sub, map_sum, map_mul, map_natCast]
   rw [hconj, Complex.norm_conj]
   exact h N
+
 /-- Every sequence admitting bounded mean remainder is automatically Ramanujan-bounded. -/
 theorem HasBoundedMeanRemainder.isRamanujanBounded {a : ℕ → ℂ} {κ : ℂ}
     (ha : HasBoundedMeanRemainder a κ) : IsRamanujanBounded a := by
@@ -467,6 +534,7 @@ theorem HasBoundedMeanRemainder.isRamanujanBounded {a : ℕ → ℂ} {κ : ℂ}
     ((∑ k ∈ Finset.range (n + 1), a (k + 1)) - ((n + 1 : ℕ) : ℂ) * κ)
     ((∑ k ∈ Finset.range n, a (k + 1)) - (n : ℂ) * κ)
   linarith [h (n + 1), h n]
+
 /-- Convergence of the arithmetic averages `N⁻¹ * ∑_{k < N} a(k + 1) → κ` as `N → ∞`. -/
 theorem HasBoundedMeanRemainder.tendsto_cesaro {a : ℕ → ℂ} {κ : ℂ}
     (ha : HasBoundedMeanRemainder a κ) :
@@ -483,6 +551,7 @@ theorem HasBoundedMeanRemainder.tendsto_cesaro {a : ℕ → ℂ} {κ : ℂ}
       (N : ℂ)⁻¹ * ((∑ k ∈ Finset.range N, a (k + 1)) - (N : ℂ) * κ) := by field_simp [hN_ne]
   rw [hident, norm_mul, norm_inv, Complex.norm_natCast, div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left (h N) (inv_nonneg.mpr hN_pos.le)
+
 /-- Uniqueness of the asymptotic mean density `κ` under `HasBoundedMeanRemainder`. -/
 theorem HasBoundedMeanRemainder.unique {a : ℕ → ℂ} {κ₁ κ₂ : ℂ}
     (h₁ : HasBoundedMeanRemainder a κ₁) (h₂ : HasBoundedMeanRemainder a κ₂) : κ₁ = κ₂ :=
@@ -508,26 +577,31 @@ private lemma exists_rpow_mvt_c {x σ : ℝ} (hx : 0 < x) (hσ : 1 < σ) :
   rw [h1, div_one] at hslope
   rw [div_eq_iff hσ_pos.ne']
   linarith
+
 /-- Mean-value upper bound `(x + 1)^(-σ) ≤ (x^(1 - σ) - (x + 1)^(1 - σ)) / (σ - 1)` (`1 < σ`). -/
 theorem rpow_neg_le_telescoping_div {x σ : ℝ} (hx : 0 < x) (hσ : 1 < σ) :
     (x + 1) ^ (-σ) ≤ (x ^ (1 - σ) - (x + 1) ^ (1 - σ)) / (σ - 1) := by
   obtain ⟨c, hc, hc_eq⟩ := exists_rpow_mvt_c hx hσ
   rw [hc_eq]
   exact Real.rpow_le_rpow_of_nonpos (lt_trans hx hc.1) hc.2.le (by linarith)
+
 /-- Mean-value lower bound `(x^(1 - σ) - (x + 1)^(1 - σ)) / (σ - 1) ≤ x^(-σ)` (`0 < x`, `1 < σ`). -/
 theorem telescoping_div_le_rpow_neg {x σ : ℝ} (hx : 0 < x) (hσ : 1 < σ) :
     (x ^ (1 - σ) - (x + 1) ^ (1 - σ)) / (σ - 1) ≤ x ^ (-σ) := by
   obtain ⟨c, hc, hc_eq⟩ := exists_rpow_mvt_c hx hσ
   rw [hc_eq]
   exact Real.rpow_le_rpow_of_nonpos hx hc.1.le (by linarith)
+
 private lemma tendsto_nat_add_one_rpow_neg {p : ℝ} (hp : 0 < p) :
     Tendsto (fun N : ℕ ↦ (N + 1 : ℝ) ^ (-p)) atTop (𝓝 0) :=
   (tendsto_rpow_neg_atTop hp).comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+
 private lemma tendsto_sub_const_nhdsGT (a : ℝ) :
     Tendsto (fun σ : ℝ ↦ σ - a) (nhdsWithin a (Set.Ioi a)) (nhds 0) := by
   have hc : Tendsto (fun σ : ℝ ↦ σ - a) (𝓝 a) (𝓝 (a - a)) := tendsto_id.sub tendsto_const_nhds
   rw [sub_self] at hc
   exact hc.mono_left nhdsWithin_le_nhds
+
 /-- Polar lower bound `(σ - 1)⁻¹ ≤ ∑' n : ℕ, (n + 1) ^ (-σ)` for `1 < σ`. -/
 theorem inv_sub_one_le_tsum_rpow_neg {σ : ℝ} (hσ : 1 < σ) :
     (σ - 1)⁻¹ ≤ ∑' n : ℕ, (n + 1 : ℝ) ^ (-σ) := by
@@ -556,6 +630,7 @@ theorem inv_sub_one_le_tsum_rpow_neg {σ : ℝ} (hσ : 1 < σ) :
         atTop (𝓝 ((1 - 0) / (σ - 1))) := (tendsto_const_nhds.sub hr).div_const (σ - 1)
     simpa only [sub_zero, one_div] using hnum
   exact le_of_tendsto_of_tendsto hlim_low hsum (Eventually.of_forall hlow_N)
+
 /-- Polar upper bound `∑' n : ℕ, (n + 1) ^ (-σ) ≤ 1 + (σ - 1)⁻¹` for `1 < σ`. -/
 theorem tsum_rpow_neg_le_one_add_inv_sub_one {σ : ℝ} (hσ : 1 < σ) :
     (∑' n : ℕ, (n + 1 : ℝ) ^ (-σ)) ≤ 1 + (σ - 1)⁻¹ := by
@@ -590,6 +665,7 @@ theorem tsum_rpow_neg_le_one_add_inv_sub_one {σ : ℝ} (hσ : 1 < σ) :
       Finset.sum_congr rfl fun k _ ↦ by rw [Nat.cast_add, Nat.cast_one]
     rw [hconv]
     linarith
+
 /-- Hurwitz–Riemann zeta unit residue `lim_{σ → 1⁺} (σ - 1) * ∑' n, (n + 1) ^ (-σ) = 1`. -/
 theorem tendsto_sub_one_mul_tsum_rpow_neg :
     Tendsto (fun σ : ℝ ↦ (σ - 1) * ∑' n : ℕ, ((n + 1 : ℝ) ^ (-σ) : ℝ))
@@ -609,6 +685,7 @@ theorem tendsto_sub_one_mul_tsum_rpow_neg :
       _ = (σ - 1) + (σ - 1) * (σ - 1)⁻¹ := by ring
       _ = (σ - 1) + 1 := by rw [mul_inv_cancel₀ hpos.ne']
       _ = σ := by ring
+
 /-- Divergence of the real zeta series `∑' n : ℕ, (n + 1) ^ (-σ) → +∞` as `σ → 1⁺`. -/
 theorem tendsto_tsum_rpow_neg_atTop : Tendsto (fun σ : ℝ ↦ ∑' n : ℕ, (n + 1 : ℝ) ^ (-σ))
       (nhdsWithin 1 (Set.Ioi 1)) atTop := by
@@ -638,10 +715,12 @@ theorem sum_dirichlet_eq_abel_by_parts (b : ℕ → ℂ) (σ : ℝ) (N : ℕ) :
       ring
     rw [hcast]
     ring
+
 /-- Nonnegativity of `abelWeightDiff σ n` for `0 ≤ σ`. -/
 theorem abelWeightDiff_nonneg {σ : ℝ} (hσ : 0 ≤ σ) (n : ℕ) : 0 ≤ abelWeightDiff σ n := by
   rw [abelWeightDiff, sub_nonneg]
   exact Real.rpow_le_rpow_of_nonpos (nat_add_one_pos n) (by linarith) (neg_nonpos.mpr hσ)
+
 /-- Telescoping finite sum `∑_{n < N} abelWeightDiff σ n = 1 - (N + 1) ^ (-σ)`. -/
 theorem sum_abelWeightDiff (σ : ℝ) (N : ℕ) :
     ∑ n ∈ Finset.range N, abelWeightDiff σ n = 1 - (N + 1 : ℝ) ^ (-σ) := by
@@ -652,11 +731,13 @@ theorem sum_abelWeightDiff (σ : ℝ) (N : ℕ) :
     ring_nf
   rw [hcongr, Finset.sum_range_sub' (fun k : ℕ ↦ (k + 1 : ℝ) ^ (-σ)) N]
   simp only [Nat.cast_zero, zero_add, Real.one_rpow]
+
 /-- Exact evaluation `HasSum (abelWeightDiff σ) 1` for every `0 < σ`. -/
 theorem hasSum_abelWeightDiff {σ : ℝ} (hσ : 0 < σ) : HasSum (abelWeightDiff σ) 1 := by
   refine (hasSum_iff_tendsto_nat_of_nonneg (abelWeightDiff_nonneg hσ.le) 1).mpr ?_
   simp_rw [sum_abelWeightDiff]
   simpa only [sub_zero] using tendsto_const_nhds.sub (tendsto_nat_add_one_rpow_neg hσ)
+
 /-- Summability of `abelDirichletTerm b σ` on ALL `0 < σ` when `HasBoundedMeanRemainder b 0`. -/
 theorem summable_abelDirichletTerm {b : ℕ → ℂ} {σ : ℝ}
     (hb : HasBoundedMeanRemainder b 0) (hσ : 0 < σ) : Summable (abelDirichletTerm b σ) := by
@@ -667,6 +748,7 @@ theorem summable_abelDirichletTerm {b : ℕ → ℂ} {σ : ℝ}
   have hbn : ‖partialSum b (n + 1)‖ ≤ C := by
     simpa only [partialSum, mul_zero, sub_zero] using hC (n + 1)
   exact mul_le_mul_of_nonneg_right hbn (abelWeightDiff_nonneg hσ.le n)
+
 /-- Convergence of `∑_{n < N} b(n + 1) * (n + 1)^(-σ)` to `abelDirichletSeries b σ` on `0 < σ`. -/
 theorem tendsto_partialSum_abelDirichletSeries {b : ℕ → ℂ} {σ : ℝ}
     (hb : HasBoundedMeanRemainder b 0) (hσ : 0 < σ) :
@@ -686,6 +768,7 @@ theorem tendsto_partialSum_abelDirichletSeries {b : ℕ → ℂ} {σ : ℝ}
     exact mul_le_mul_of_nonneg_right hbN (Real.rpow_nonneg (by positivity) (-σ))
   simp_rw [sum_dirichlet_eq_abel_by_parts]
   simpa only [zero_add, abelDirichletSeries] using htail.add hs
+
 /-- Identity `∑' n, b(n + 1) * (n + 1)^(-σ) = abelDirichletSeries b σ` on `1 < σ` (`κ = 0`). -/
 theorem tsum_dirichlet_eq_abelDirichletSeries {b : ℕ → ℂ} {σ : ℝ}
     (hb : HasBoundedMeanRemainder b 0) (hσ : 1 < σ) :
@@ -693,6 +776,7 @@ theorem tsum_dirichlet_eq_abelDirichletSeries {b : ℕ → ℂ} {σ : ℝ}
   have hsum := summable_dirichlet_of_isRamanujanBounded hb.isRamanujanBounded hσ
   exact tendsto_nhds_unique hsum.hasSum.tendsto_sum_nat
     (tendsto_partialSum_abelDirichletSeries hb (zero_lt_one.trans hσ))
+
 /-- Uniform bound `‖abelDirichletSeries b σ‖ ≤ C` on `0 < σ` when `∀ N, ‖partialSum b N‖ ≤ C`. -/
 theorem norm_abelDirichletSeries_le {b : ℕ → ℂ} {C σ : ℝ}
     (hC : ∀ N : ℕ, ‖partialSum b N‖ ≤ C) (hσ : 0 < σ) : ‖abelDirichletSeries b σ‖ ≤ C := by
@@ -707,6 +791,7 @@ theorem norm_abelDirichletSeries_le {b : ℕ → ℂ} {C σ : ℝ}
   refine (norm_tsum_le_tsum_norm hs_norm).trans ?_
   refine (hs_norm.tsum_le_tsum hdom (hw.summable.mul_left C)).trans ?_
   rw [tsum_mul_left, hw.tsum_eq, mul_one]
+
 /-- Uniform bound `‖∑' n, b(n+1) * (n+1)^(-σ)‖ ≤ C` on `1 < σ` when `∀ N, ‖partialSum b N‖ ≤ C`. -/
 theorem norm_tsum_dirichlet_le_of_zero_mean {b : ℕ → ℂ} {C σ : ℝ}
     (hC_nn : 0 ≤ C) (hC : ∀ N : ℕ, ‖partialSum b N‖ ≤ C) (hσ : 1 < σ) :
@@ -716,6 +801,7 @@ theorem norm_tsum_dirichlet_le_of_zero_mean {b : ℕ → ℂ} {C σ : ℝ}
     simpa only [partialSum, mul_zero, sub_zero] using hC N
   rw [tsum_dirichlet_eq_abelDirichletSeries hb hσ]
   exact norm_abelDirichletSeries_le hC (zero_lt_one.trans hσ)
+
 /-- Mean-value upper estimate `abelWeightDiff σ n ≤ σ * (n + 1) ^ (-σ - 1)` for `0 < σ`. -/
 theorem abelWeightDiff_le_mul_rpow {σ : ℝ} (hσ : 0 < σ) (n : ℕ) :
     abelWeightDiff σ n ≤ σ * (n + 1 : ℝ) ^ (-σ - 1) := by
@@ -734,6 +820,7 @@ theorem abelWeightDiff_le_mul_rpow {σ : ℝ} (hσ : 0 < σ) (n : ℕ) :
     linarith
   rw [heq]
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hx hc.1.le (by linarith)) hσ.le
+
 /-- Continuity of `abelDirichletSeries b` on the entire half-line `(0, ∞)` for zero-mean `b`. -/
 theorem continuousOn_abelDirichletSeries {b : ℕ → ℂ} (hb : HasBoundedMeanRemainder b 0) :
     ContinuousOn (abelDirichletSeries b) (Set.Ioi 0) := by
@@ -770,6 +857,7 @@ theorem continuousOn_abelDirichletSeries {b : ℕ → ℂ} (hb : HasBoundedMeanR
   have hδ_lt : δ < σ₀ := half_lt_self hpos₀
   have hR_gt : σ₀ < R := lt_add_one σ₀
   exact (hcont_Icc.continuousAt (Icc_mem_nhds hδ_lt hR_gt)).continuousWithinAt
+
 /-- Boundary limit `lim_{σ → 1⁺} ∑' n, b(n+1) * (n+1)^(-σ) = abelDirichletSeries b 1` (`κ = 0`). -/
 theorem tendsto_tsum_dirichlet_abel_at_one {b : ℕ → ℂ} (hb : HasBoundedMeanRemainder b 0) :
     Tendsto (fun σ : ℝ ↦ ∑' n : ℕ, b (n + 1) * (((n + 1 : ℝ) ^ (-σ) : ℝ) : ℂ))
@@ -779,6 +867,7 @@ theorem tendsto_tsum_dirichlet_abel_at_one {b : ℕ → ℂ} (hb : HasBoundedMea
   refine (hcont_at.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with σ hσ
   exact (tsum_dirichlet_eq_abelDirichletSeries hb hσ).symm
+
 /-- Zero residue `lim_{σ → 1⁺} (σ - 1) * ∑' n, b(n+1) * (n+1)^(-σ) = 0` when `κ = 0`. -/
 theorem tendsto_sub_one_mul_tsum_dirichlet_zero {b : ℕ → ℂ} (hb : HasBoundedMeanRemainder b 0) :
     Tendsto
@@ -790,6 +879,7 @@ theorem tendsto_sub_one_mul_tsum_dirichlet_zero {b : ℕ → ℂ} (hb : HasBound
     rw [Complex.ofReal_zero] at hc
     exact hc.congr fun _ ↦ rfl
   simpa only [zero_mul] using hfactor.mul (tendsto_tsum_dirichlet_abel_at_one hb)
+
 /-- Polar decomposition `∑' n, a(n+1)*(n+1)^(-σ) = κ * ζ(σ) + abelDirichletSeries (a - κ) σ`. -/
 theorem tsum_dirichlet_eq_mean_zeta_add_abel {a : ℕ → ℂ} {κ : ℂ} {σ : ℝ}
     (ha : HasBoundedMeanRemainder a κ) (hσ : 1 < σ) :
@@ -810,6 +900,7 @@ theorem tsum_dirichlet_eq_mean_zeta_add_abel {a : ℕ → ℂ} {κ : ℂ} {σ : 
     ring
   rw [hsplit, hs_const.tsum_add hs_b, tsum_mul_left, Complex.ofReal_tsum,
     tsum_dirichlet_eq_abelDirichletSeries hb hσ]
+
 /-- Polar remainder bound `‖∑' n, a(n+1)*(n+1)^(-σ) - κ*(σ - 1)⁻¹‖ ≤ ‖κ‖ + C` on `1 < σ`. -/
 theorem norm_tsum_dirichlet_sub_pole_le {a : ℕ → ℂ} {κ : ℂ} {C σ : ℝ}
     (hC_nn : 0 ≤ C) (hC : ∀ N : ℕ, ‖partialSum a N - (N : ℂ) * κ‖ ≤ C) (hσ : 1 < σ) :
@@ -839,6 +930,7 @@ theorem norm_tsum_dirichlet_sub_pole_le {a : ℕ → ℂ} {κ : ℂ} {C σ : ℝ
     (norm_abelDirichletSeries_le hbC (zero_lt_one.trans hσ)))
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hζ_low]
   exact mul_le_of_le_one_right (norm_nonneg κ) hζ_upp
+
 /-- General contragredient residue theorem: `(σ - 1) * ∑' n, a(n+1) * (n+1)^(-σ) → κ` at `1⁺`. -/
 theorem tendsto_sub_one_mul_tsum_dirichlet {a : ℕ → ℂ} {κ : ℂ} (ha : HasBoundedMeanRemainder a κ) :
     Tendsto
@@ -861,6 +953,7 @@ theorem tendsto_sub_one_mul_tsum_dirichlet {a : ℕ → ℂ} {κ : ℂ} (ha : Ha
   rw [tsum_dirichlet_eq_mean_zeta_add_abel ha hσ,
     ← tsum_dirichlet_eq_abelDirichletSeries hb hσ, Complex.ofReal_mul]
   ring
+
 /-- Regularized limit `∑' n, a(n+1)*(n+1)^(-σ) - κ * ζ(σ) → abelDirichletSeries (a - κ) 1`. -/
 theorem tendsto_tsum_dirichlet_sub_mean_zeta {a : ℕ → ℂ} {κ : ℂ}
     (ha : HasBoundedMeanRemainder a κ) :
@@ -887,6 +980,7 @@ theorem tendsto_sub_one_mul_whittakerRankinReal {W₁ W₂ : ℕ → ℂ} {κ : 
       (nhdsWithin 1 (Set.Ioi 1)) (nhds κ) :=
   (tendsto_sub_one_mul_tsum_dirichlet h).congr fun σ ↦ by
     simp only [whittakerRankinReal_eq_tsum_pairCoeff, whittakerPairCoeff]
+
 /-- Any mean density `κ` of a self-correlation sequence `k ↦ W k * conj (W k)` has `κ.im = 0`. -/
 theorem self_mean_im_eq_zero {W : ℕ → ℂ} {κ : ℂ}
     (h : HasBoundedMeanRemainder (fun k ↦ W k * starRingEnd ℂ (W k)) κ) : κ.im = 0 := by
@@ -895,6 +989,7 @@ theorem self_mean_im_eq_zero {W : ℕ → ℂ} {κ : ℂ}
   have him := congrArg Complex.im (h.unique hconj)
   rw [Complex.conj_im] at him
   linarith
+
 /-- Any mean density `κ` of a self-correlation sequence `k ↦ W k * conj (W k)` has `0 ≤ κ.re`. -/
 theorem self_mean_re_nonneg {W : ℕ → ℂ} {κ : ℂ}
     (h : HasBoundedMeanRemainder (fun k ↦ W k * starRingEnd ℂ (W k)) κ) : 0 ≤ κ.re := by
@@ -912,6 +1007,7 @@ theorem self_mean_re_nonneg {W : ℕ → ℂ} {κ : ℂ}
     rw [← Complex.ofReal_natCast, Complex.ofReal_inv]
   rw [hsum_real, hcast, ← Complex.ofReal_mul, Complex.ofReal_re]
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- Real self-correlation residue `(σ - 1) * (whittakerRankinReal W W σ).re → κ` as `σ → 1⁺`. -/
 theorem tendsto_sub_one_mul_whittakerRankinReal_self {W : ℕ → ℂ} {κ : ℝ}
     (h : HasBoundedMeanRemainder (fun k ↦ W k * starRingEnd ℂ (W k)) (κ : ℂ)) :
@@ -923,6 +1019,7 @@ theorem tendsto_sub_one_mul_whittakerRankinReal_self {W : ℕ → ℂ} {κ : ℝ
   refine hc.congr fun σ ↦ ?_
   simp only [Function.comp_apply, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
     sub_zero]
+
 /-- Self-contragredient simple pole: `(whittakerRankinReal W W σ).re → +∞` at `1⁺` when `0 < κ`. -/
 theorem tendsto_whittakerRankinReal_self_atTop {W : ℕ → ℂ} {κ : ℝ}
     (h : HasBoundedMeanRemainder (fun k ↦ W k * starRingEnd ℂ (W k)) (κ : ℂ)) (hκ : 0 < κ) :
@@ -954,6 +1051,7 @@ theorem tendsto_whittakerRankinReal_self_atTop {W : ℕ → ℂ} {κ : ℝ}
     have hle := Complex.abs_re_le_norm (abelDirichletSeries b σ)
     linarith [neg_abs_le (abelDirichletSeries b σ).re]
   linarith
+
 /-- Unboundedness of `whittakerRankinReal W₁ W₂` on `(1, ∞)` whenever mean density `κ ≠ 0`. -/
 theorem not_bounded_whittakerRankinReal_of_ne_zero {W₁ W₂ : ℕ → ℂ} {κ : ℂ}
     (h : HasBoundedMeanRemainder (fun k ↦ W₁ k * starRingEnd ℂ (W₂ k)) κ) (hκ : κ ≠ 0) :
@@ -974,11 +1072,13 @@ theorem not_bounded_whittakerRankinReal_of_ne_zero {W₁ W₂ : ℕ → ℂ} {κ
     exact mul_le_mul_of_nonneg_left (hB σ hσ) hpos
   have hneBot : (nhdsWithin (1 : ℝ) (Set.Ioi 1)).NeBot := nhdsWithin_Ioi_neBot le_rfl
   exact hκ (tendsto_nhds_unique (tendsto_sub_one_mul_whittakerRankinReal h) hzero)
+
 /-- Unboundedness on `(1, ∞)` for any positive-mean-square self-contragredient sequence `W`. -/
 theorem not_bounded_whittakerRankinReal_self {W : ℕ → ℂ} {κ : ℝ}
     (h : HasBoundedMeanRemainder (fun k ↦ W k * starRingEnd ℂ (W k)) (κ : ℂ)) (hκ : 0 < κ) :
     ¬ ∃ M : ℝ, ∀ σ : ℝ, 1 < σ → ‖whittakerRankinReal W W σ‖ ≤ M :=
   not_bounded_whittakerRankinReal_of_ne_zero h (Complex.ofReal_ne_zero.mpr hκ.ne')
+
 /-- Orthogonal pair regularity: `whittakerRankinReal W₁ W₂` is bounded on `(1, ∞)` when `κ = 0`. -/
 theorem exists_norm_whittakerRankinReal_le_orthog {W₁ W₂ : ℕ → ℂ}
     (h : HasBoundedMeanRemainder (fun k ↦ W₁ k * starRingEnd ℂ (W₂ k)) 0) :
@@ -988,6 +1088,7 @@ theorem exists_norm_whittakerRankinReal_le_orthog {W₁ W₂ : ℕ → ℂ}
   rw [whittakerRankinReal_eq_tsum_pairCoeff]
   refine norm_tsum_dirichlet_le_of_zero_mean hC_nn (fun N ↦ ?_) hσ
   simpa only [partialSum, whittakerPairCoeff, mul_zero, sub_zero] using hC N
+
 /-- Orthogonal pair regularity: `whittakerRankinReal W₁ W₂ σ` has a finite limit as `σ → 1⁺`. -/
 theorem tendsto_whittakerRankinReal_orthog {W₁ W₂ : ℕ → ℂ}
     (h : HasBoundedMeanRemainder (fun k ↦ W₁ k * starRingEnd ℂ (W₂ k)) 0) :
@@ -995,11 +1096,13 @@ theorem tendsto_whittakerRankinReal_orthog {W₁ W₂ : ℕ → ℂ}
       (nhds (abelDirichletSeries (fun k ↦ W₁ k * starRingEnd ℂ (W₂ k)) 1)) :=
   (tendsto_tsum_dirichlet_abel_at_one h).congr fun σ ↦ by
     simp only [whittakerRankinReal_eq_tsum_pairCoeff, whittakerPairCoeff]
+
 /-- Orthogonal pair regularity: `(σ - 1) * whittakerRankinReal W₁ W₂ σ → 0` as `σ → 1⁺`. -/
 theorem tendsto_sub_one_whittakerRankinReal_orthog {W₁ W₂ : ℕ → ℂ}
     (h : HasBoundedMeanRemainder (fun k ↦ W₁ k * starRingEnd ℂ (W₂ k)) 0) :
     Tendsto (fun σ : ℝ ↦ ((σ - 1 : ℝ) : ℂ) * whittakerRankinReal W₁ W₂ σ)
       (nhdsWithin 1 (Set.Ioi 1)) (nhds 0) := tendsto_sub_one_mul_whittakerRankinReal h
+
 /-- Sharp contragredient simple-pole dichotomy: for any Whittaker pair `(W₁, W₂)` whose
 correlation coefficients admit bounded mean remainder with density `κ`, `κ ≠ 0` holds if and only
 if `whittakerRankinReal W₁ W₂` is unbounded on `(1, ∞)`. -/
@@ -1010,6 +1113,7 @@ theorem contragredient_pole_dichotomy_iff {W₁ W₂ : ℕ → ℂ} {κ : ℂ}
   rw [hκ0] at h
   obtain ⟨M, _, hM⟩ := exists_norm_whittakerRankinReal_le_orthog h
   exact hunb ⟨M, hM⟩
+
 /-- Self-contragredient pole iff `0 < κ`: `0 < κ ↔ (whittakerRankinReal W W σ).re → +∞` at `1⁺`. -/
 theorem self_contragredient_pole_iff_pos {W : ℕ → ℂ} {κ : ℝ}
     (h : HasBoundedMeanRemainder (fun k ↦ W k * starRingEnd ℂ (W k)) (κ : ℂ)) :
@@ -1041,6 +1145,7 @@ private lemma periodic_shift_mul {f : ℕ → ℂ} {q : ℕ}
   | succ t iht =>
     have hstep : (t + 1) * q + r + 1 = (t * q + r) + 1 + q := by ring
     rw [hstep, hper, iht]
+
 private lemma sum_periodic_mul (f : ℕ → ℂ) {q : ℕ}
     (hper : ∀ n : ℕ, f (n + 1 + q) = f (n + 1)) (m : ℕ) :
     (∑ k ∈ Finset.range (m * q), f (k + 1)) = (m : ℂ) * ∑ r ∈ Finset.range q, f (r + 1) := by
@@ -1050,6 +1155,7 @@ private lemma sum_periodic_mul (f : ℕ → ℂ) {q : ℕ}
     rw [Nat.succ_mul m q, Finset.sum_range_add, ih, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
     congr 1
     exact Finset.sum_congr rfl fun r _ ↦ periodic_shift_mul hper m r
+
 /-- Every `q`-periodic sequence (`q > 0`) on `ℤ_{≥ 1}` has bounded mean remainder with cycle-average
 density `q⁻¹ * ∑_{r < q} f(r + 1)`. -/
 theorem hasBoundedMeanRemainder_of_periodic {f : ℕ → ℂ} {q : ℕ} (hq : 0 < q)
@@ -1079,12 +1185,14 @@ theorem hasBoundedMeanRemainder_of_periodic {f : ℕ → ℂ} {q : ℕ} (hq : 0 
   rw [hrem_eq]
   exact Finset.single_le_sum (f := g) (fun _ _ ↦ norm_nonneg _)
     (Finset.mem_range.mpr (Nat.mod_lt N hq))
+
 /-- Zero-sum `q`-periodic ground producer: if `f` has period `q > 0` on `ℤ_{≥ 1}` and zero cycle
 sum `∑_{r < q} f(r + 1) = 0`, then `HasBoundedMeanRemainder f 0`. -/
 theorem hasBoundedMeanRemainder_zero_of_periodic {f : ℕ → ℂ} {q : ℕ} (hq : 0 < q)
     (hper : ∀ n : ℕ, f (n + 1 + q) = f (n + 1))
     (hzero : ∑ r ∈ Finset.range q, f (r + 1) = 0) : HasBoundedMeanRemainder f 0 := by
   simpa only [hzero, mul_zero] using hasBoundedMeanRemainder_of_periodic hq hper
+
 /-- Every `q`-periodic sequence (`q > 0`) on `ℤ_{≥ 1}` is Ramanujan-bounded. -/
 theorem isRamanujanBounded_of_periodic {f : ℕ → ℂ} {q : ℕ} (hq : 0 < q)
     (hper : ∀ n : ℕ, f (n + 1 + q) = f (n + 1)) : IsRamanujanBounded f := by
@@ -1103,35 +1211,47 @@ theorem isRamanujanBounded_of_periodic {f : ℕ → ℂ} {q : ℕ} (hq : 0 < q)
   rw [hval]
   exact Finset.single_le_sum (f := g) (fun _ _ ↦ norm_nonneg _)
     (Finset.mem_range.mpr (Nat.mod_lt n hq))
+
 /-- Concrete ground producer 1: constant unit Whittaker sequence `unitWhittaker n = 1`. -/
 def unitWhittaker (_ : ℕ) : ℂ := 1
+
 @[scoped simp] theorem unitWhittaker_apply (n : ℕ) : unitWhittaker n = 1 := rfl
+
 /-- Concrete ground producer 2: alternating Whittaker sequence `altWhittaker n = (-1) ^ n`. -/
 def altWhittaker (n : ℕ) : ℂ := (-1 : ℂ) ^ n
+
 @[scoped simp] theorem altWhittaker_apply (n : ℕ) : altWhittaker n = (-1 : ℂ) ^ n := rfl
+
 /-- Concrete ground producer 3: primitive modulus-`4` Dirichlet character Whittaker sequence. -/
 def modFourWhittaker (n : ℕ) : ℂ := if n % 2 = 0 then 0 else if n % 4 = 1 then 1 else -1
+
 /-- Pointwise evaluation formula for `modFourWhittaker`. -/
 theorem modFourWhittaker_apply (n : ℕ) :
     modFourWhittaker n = if n % 2 = 0 then 0 else if n % 4 = 1 then 1 else -1 := rfl
+
 /-- `unitWhittaker` is Ramanujan-bounded (bound `1`). -/
 theorem isRamanujanBounded_unitWhittaker : IsRamanujanBounded unitWhittaker :=
   IsRamanujanBounded.const 1
+
 /-- `altWhittaker` is Ramanujan-bounded (bound `1`). -/
 theorem isRamanujanBounded_altWhittaker : IsRamanujanBounded altWhittaker :=
   ⟨1, zero_le_one, fun _ ↦ by simp [altWhittaker]⟩
+
 private lemma modFourWhittaker_periodic (n : ℕ) :
     modFourWhittaker (n + 1 + 4) = modFourWhittaker (n + 1) := by
   simp only [modFourWhittaker]
   have h2 : (n + 1 + 4) % 2 = (n + 1) % 2 := by omega
   have h4 : (n + 1 + 4) % 4 = (n + 1) % 4 := by omega
   rw [h2, h4]
+
 /-- `modFourWhittaker` is Ramanujan-bounded. -/
 theorem isRamanujanBounded_modFourWhittaker : IsRamanujanBounded modFourWhittaker :=
   isRamanujanBounded_of_periodic (by decide : 0 < 4) modFourWhittaker_periodic
+
 /-- `unitWhittaker` has bounded mean remainder with density `1`. -/
 theorem hasBoundedMeanRemainder_unitWhittaker : HasBoundedMeanRemainder unitWhittaker 1 :=
   hasBoundedMeanRemainder_const_one
+
 /-- Sharp partial-sum bound `‖∑_{k < N} altWhittaker (k + 1)‖ ≤ 1` for all `N : ℕ`. -/
 theorem norm_partialSum_altWhittaker_le_one (N : ℕ) :
     ‖∑ k ∈ Finset.range N, altWhittaker (k + 1)‖ ≤ 1 := by
@@ -1164,21 +1284,25 @@ theorem norm_partialSum_altWhittaker_le_one (N : ℕ) :
   · rw [(hpair m).1, norm_zero]
     exact zero_le_one
   · rw [(hpair m).2, norm_neg, norm_one]
+
 /-- `altWhittaker` has bounded mean remainder with density `0` (witnessed by `C = 1`). -/
 theorem hasBoundedMeanRemainder_altWhittaker : HasBoundedMeanRemainder altWhittaker 0 := by
   refine ⟨1, zero_le_one, fun N ↦ ?_⟩
   simpa only [mul_zero, sub_zero] using norm_partialSum_altWhittaker_le_one N
+
 /-- Self-correlation of `altWhittaker` has positive mean density `1 > 0`. -/
 theorem hasBoundedMeanRemainder_alt_self : HasBoundedMeanRemainder
       (fun k ↦ altWhittaker k * starRingEnd ℂ (altWhittaker k)) 1 := by
   refine hasBoundedMeanRemainder_const_one.congr fun k ↦ ?_
   simp only [altWhittaker, map_pow, map_neg, map_one, ← mul_pow]
   norm_num
+
 /-- `modFourWhittaker` has bounded mean remainder with density `0`. -/
 theorem hasBoundedMeanRemainder_modFourWhittaker : HasBoundedMeanRemainder modFourWhittaker 0 := by
   refine hasBoundedMeanRemainder_zero_of_periodic (by decide : 0 < 4) modFourWhittaker_periodic ?_
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, modFourWhittaker]
   norm_num
+
 /-- Self-correlation of `modFourWhittaker` has strictly positive Euler-depleted density `1 / 2`. -/
 theorem hasBoundedMeanRemainder_modFour_self : HasBoundedMeanRemainder
       (fun k ↦ modFourWhittaker k * starRingEnd ℂ (modFourWhittaker k)) (1 / 2 : ℂ) := by
@@ -1203,17 +1327,20 @@ theorem hasBoundedMeanRemainder_modFour_self : HasBoundedMeanRemainder
       modFourWhittaker]
     norm_num
   rwa [hsum] at h
+
 /-- Asymptotic orthogonality (`κ = 0`) of `unitWhittaker` and `altWhittaker`. -/
 theorem hasBoundedMeanRemainder_unit_alt_orthog :
     HasBoundedMeanRemainder (fun k ↦ unitWhittaker k * starRingEnd ℂ (altWhittaker k)) 0 := by
   refine hasBoundedMeanRemainder_altWhittaker.congr fun k ↦ ?_
   simp [unitWhittaker, altWhittaker]
+
 /-- Asymptotic orthogonality (`κ = 0`) of `unitWhittaker` and `modFourWhittaker`. -/
 theorem hasBoundedMeanRemainder_unit_modFour_orthog : HasBoundedMeanRemainder
       (fun k ↦ unitWhittaker k * starRingEnd ℂ (modFourWhittaker k)) 0 := by
   have hc : HasBoundedMeanRemainder (fun k ↦ starRingEnd ℂ (modFourWhittaker k)) 0 := by
     simpa only [map_zero] using hasBoundedMeanRemainder_modFourWhittaker.conj
   exact hc.congr fun k ↦ by simp [unitWhittaker]
+
 /-- Asymptotic orthogonality (`κ = 0`) of `altWhittaker` and `modFourWhittaker`. -/
 theorem hasBoundedMeanRemainder_alt_modFour_orthog : HasBoundedMeanRemainder
       (fun k ↦ altWhittaker k * starRingEnd ℂ (modFourWhittaker k)) 0 := by
@@ -1229,16 +1356,21 @@ theorem hasBoundedMeanRemainder_alt_modFour_orthog : HasBoundedMeanRemainder
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, cross, altWhittaker,
     modFourWhittaker]
   norm_num
+
 /-- Sharpness witness 1: identically zero Whittaker sequence `zeroWhittaker n = 0`. -/
 def zeroWhittaker (_ : ℕ) : ℂ := 0
+
 /-- Sharpness witness 2: nonzero finitely supported Whittaker sequence `1` at `n = 1`, else `0`. -/
 def singleWhittaker (n : ℕ) : ℂ := if n = 1 then 1 else 0
+
 /-- Sharpness witness 3: unbounded linear-growth sequence `linearGrowthSeq k = k`. -/
 def linearGrowthSeq (k : ℕ) : ℂ := (k : ℂ)
+
 /-- Identically zero unfolded Rankin–Selberg series for `zeroWhittaker` (`κ = 0`, no pole). -/
 @[scoped simp] theorem whittakerRankinReal_zeroWhittaker (σ : ℝ) :
     whittakerRankinReal zeroWhittaker zeroWhittaker σ = 0 :=
   whittakerRankinReal_zero_left zeroWhittaker σ
+
 /-- Nonzero `singleWhittaker` has self-correlation density `κ = 0`. -/
 theorem hasBoundedMeanRemainder_single_self : HasBoundedMeanRemainder
       (fun k ↦ singleWhittaker k * starRingEnd ℂ (singleWhittaker k)) 0 := by
@@ -1253,6 +1385,7 @@ theorem hasBoundedMeanRemainder_single_self : HasBoundedMeanRemainder
       Finset.sum_eq_zero fun k _ ↦ by simp [singleWhittaker]
     rw [htail, zero_add]
     simp [singleWhittaker]
+
 /-- `whittakerRankinReal singleWhittaker singleWhittaker σ = 1` for all `σ : ℝ` (strictly positive
 yet pole-free across `σ = 1`). -/
 theorem whittakerRankinReal_single_self (σ : ℝ) :
@@ -1262,6 +1395,7 @@ theorem whittakerRankinReal_single_self (σ : ℝ) :
   · intro n hn
     have hne : n + 1 ≠ 1 := by omega
     simp only [whittakerCorrelationTerm, singleWhittaker, hne, ↓reduceIte, zero_mul]
+
 /-- `linearGrowthSeq` is NOT Ramanujan-bounded. -/
 theorem not_isRamanujanBounded_linearGrowthSeq : ¬ IsRamanujanBounded linearGrowthSeq := by
   rintro ⟨B, _, hB⟩
@@ -1269,16 +1403,19 @@ theorem not_isRamanujanBounded_linearGrowthSeq : ¬ IsRamanujanBounded linearGro
   have hle := hB N
   rw [linearGrowthSeq, Complex.norm_natCast, Nat.cast_add, Nat.cast_one] at hle
   linarith
+
 /-- `linearGrowthSeq` does NOT satisfy `HasBoundedMeanRemainder` for any `κ : ℂ`. -/
 theorem not_hasBoundedMeanRemainder_linearGrowthSeq (κ : ℂ) :
     ¬ HasBoundedMeanRemainder linearGrowthSeq κ :=
   fun h ↦ not_isRamanujanBounded_linearGrowthSeq h.isRamanujanBounded
+
 private lemma linearGrowthSeq_term_eq (σ : ℝ) (n : ℕ) :
     (n + 1 : ℝ) * (n + 1 : ℝ) ^ (-σ) = (n + 1 : ℝ) ^ (-(σ - 1)) := by
   have h1 : (n + 1 : ℝ) = (n + 1 : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
   nth_rw 1 [h1]
   rw [← Real.rpow_add (nat_add_one_pos n)]
   ring_nf
+
 /-- Divergence of the `linearGrowthSeq` series at `σ = 2` (pole shifted from `1` to `2`). -/
 theorem not_summable_linearGrowthSeq_at_two :
     ¬ Summable (fun n : ℕ ↦ (n + 1 : ℝ) * (n + 1 : ℝ) ^ (-(2 : ℝ))) := by
@@ -1289,6 +1426,7 @@ theorem not_summable_linearGrowthSeq_at_two :
     have hexp : -((2 : ℝ) - 1) = -1 := by ring
     rw [hexp, Real.rpow_neg_one, Nat.cast_add, Nat.cast_one]
   exact Real.not_summable_natCast_inv ((summable_nat_add_iff 1).mp hcongr)
+
 private lemma tendsto_sub_one_at_two :
     Tendsto (fun σ : ℝ ↦ σ - 1) (nhdsWithin 2 (Set.Ioi 2)) (nhdsWithin 1 (Set.Ioi 1)) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
@@ -1299,6 +1437,7 @@ private lemma tendsto_sub_one_at_two :
   · filter_upwards [self_mem_nhdsWithin] with σ hσ
     simp only [Set.mem_Ioi] at hσ ⊢
     linarith
+
 /-- Pole shift under linear growth: `lim_{σ → 2⁺} (σ - 2) * ∑' n, (n + 1) * (n + 1) ^ (-σ) = 1`. -/
 theorem tendsto_sub_two_mul_tsum_linearGrowthSeq :
     Tendsto (fun σ : ℝ ↦ (σ - 2) * ∑' n : ℕ, (n + 1 : ℝ) * (n + 1 : ℝ) ^ (-σ))
@@ -1309,6 +1448,7 @@ theorem tendsto_sub_two_mul_tsum_linearGrowthSeq :
   rw [hsub]
   congr 1
   exact tsum_congr (fun n ↦ (linearGrowthSeq_term_eq σ n).symm)
+
 /-- Blow-up `lim_{σ → 2⁺} ∑' n, (n + 1) * (n + 1) ^ (-σ) = +∞` for `linearGrowthSeq`. -/
 theorem tendsto_tsum_linearGrowthSeq_atTop :
     Tendsto (fun σ : ℝ ↦ ∑' n : ℕ, (n + 1 : ℝ) * (n + 1 : ℝ) ^ (-σ))

@@ -132,6 +132,7 @@ private lemma partials_linear_comb {U₁ U₂ : ℝ × ℝ → ℝ} {p : ℝ × 
       partialZ_const_mul, partialZ_const_mul]
   · rw [partialZ_congr_nhds hev_z, partialZ_fun_add (hUz₁.const_mul a₁) (hUz₂.const_mul a₂),
       partialZ_const_mul, partialZ_const_mul]
+
 private lemma det_prod_end (L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) :
     LinearMap.det L = (L (1, 0)).1 * (L (0, 1)).2 - (L (0, 1)).1 * (L (1, 0)).2 := by
   let e : (Fin 2 → ℝ) ≃ₗ[ℝ] ℝ × ℝ := LinearEquiv.finTwoArrow ℝ ℝ
@@ -147,10 +148,13 @@ private lemma det_prod_end (L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) :
 -\frac{1}{2} \partial_z U)$ associated to $U : \mathbb{R}^2 \to \mathbb{R}$. -/
 def wardCoord (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   ((1 / 2) * p.1 * partialRho U p, -(1 / 2) * partialZ U p)
+
 theorem wardCoord_def (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wardCoord U p = ((1 / 2) * p.1 * partialRho U p, -(1 / 2) * partialZ U p) := rfl
+
 @[simp, grind =] theorem wardCoord_fst (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     (wardCoord U p).1 = (1 / 2) * p.1 * partialRho U p := rfl
+
 @[simp, grind =] theorem wardCoord_snd (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     (wardCoord U p).2 = -(1 / 2) * partialZ U p := rfl
 
@@ -158,10 +162,13 @@ theorem wardCoord_def (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 (\partial_{\rho z} U)^2\bigr)$ of the Ward coordinate map. -/
 def wardDet (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   (p.1 / 4) * (partialZ (partialZ U) p ^ 2 + partialZ (partialRho U) p ^ 2)
+
 theorem wardDet_def (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wardDet U p = (p.1 / 4) * (partialZ (partialZ U) p ^ 2 + partialZ (partialRho U) p ^ 2) := rfl
+
 theorem wardDet_nonneg {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hp : 0 ≤ p.1) : 0 ≤ wardDet U p := by
   rw [wardDet_def]; positivity
+
 @[simp, grind =] theorem wardDet_pos_iff (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     0 < wardDet U p ↔
       p ∈ meridionalHalfPlane ∧ (partialZ (partialZ U) p ≠ 0 ∨ partialZ (partialRho U) p ≠ 0) := by
@@ -212,6 +219,7 @@ private lemma differentiableAt_wardCoord {U : ℝ × ℝ → ℝ} {p : ℝ × �
     ((contDiffAt_partialRho hU (by norm_num)).differentiableAt one_ne_zero)).prodMk
     ((differentiableAt_const (-(1 / 2 : ℝ))).fun_mul
       ((contDiffAt_partialZ hU (by norm_num)).differentiableAt one_ne_zero))
+
 private lemma fderiv_wardCoord_apply {U : ℝ × ℝ → ℝ} {p v : ℝ × ℝ}
     (hU : ContDiffAt ℝ 2 U p) (hp : p.1 ≠ 0) (hharm : axisymmetricLaplacian U p = 0) :
     fderiv ℝ (wardCoord U) p v =
@@ -275,29 +283,37 @@ def wardD2 (U g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem wardD1_def (U g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wardD1 U g p = (-partialZ (partialZ U) p * partialRho g p +
       partialZ (partialRho U) p * partialZ g p) / (2 * wardDet U p) := rfl
+
 theorem wardD2_def (U g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wardD2 U g p = (-p.1 * partialZ (partialRho U) p * partialRho g p -
       p.1 * partialZ (partialZ U) p * partialZ g p) / (2 * wardDet U p) := rfl
+
 theorem wardD1_const (U : ℝ × ℝ → ℝ) (c : ℝ) (p : ℝ × ℝ) : wardD1 U (fun _ ↦ c) p = 0 := by
   simp [wardD1_def, partialRho_def, partialZ_def]
+
 theorem wardD2_const (U : ℝ × ℝ → ℝ) (c : ℝ) (p : ℝ × ℝ) : wardD2 U (fun _ ↦ c) p = 0 := by
   simp [wardD2_def, partialRho_def, partialZ_def]
+
 private lemma partials_fst_sq (p : ℝ × ℝ) :
     partialRho (fun q : ℝ × ℝ ↦ q.1 ^ 2) p = 2 * p.1 ∧
       partialZ (fun q : ℝ × ℝ ↦ q.1 ^ 2) p = 0 :=
   ⟨by rw [partialRho_def]; simp [pow_one], by rw [partialZ_def]; exact deriv_const p.2 (p.1 ^ 2)⟩
+
 theorem wardD1_fst_sq (U : ℝ × ℝ → ℝ) {p : ℝ × ℝ} (hdet : wardDet U p ≠ 0) :
     wardD1 U (fun q ↦ q.1 ^ 2) p = -p.1 * partialZ (partialZ U) p / wardDet U p := by
   rw [wardD1_def, (partials_fst_sq p).1, (partials_fst_sq p).2]; field_simp [hdet]; ring
+
 theorem wardD2_fst_sq (U : ℝ × ℝ → ℝ) {p : ℝ × ℝ} (hdet : wardDet U p ≠ 0) :
     wardD2 U (fun q ↦ q.1 ^ 2) p = -p.1 ^ 2 * partialZ (partialRho U) p / wardDet U p := by
   rw [wardD2_def, (partials_fst_sq p).1, (partials_fst_sq p).2]; field_simp [hdet]; ring
+
 theorem wardD1_log_fst_sq (U : ℝ × ℝ → ℝ) {p : ℝ × ℝ}
     (hp : p ∈ meridionalHalfPlane) (hdet : wardDet U p ≠ 0) :
     wardD1 U (fun q ↦ Real.log (q.1 ^ 2)) p = -partialZ (partialZ U) p / (p.1 * wardDet U p) := by
   have hp1 : 0 < p.1 := (mem_meridionalHalfPlane_iff p).mp hp
   rw [← funext axisymmetricLogPot_def, wardD1_def, partialRho_axisymmetricLogPot hp,
     partialZ_axisymmetricLogPot]; field_simp [hp1.ne', hdet]; ring
+
 theorem wardD2_log_fst_sq (U : ℝ × ℝ → ℝ) {p : ℝ × ℝ}
     (hp : p ∈ meridionalHalfPlane) (hdet : wardDet U p ≠ 0) :
     wardD2 U (fun q ↦ Real.log (q.1 ^ 2)) p = -partialZ (partialRho U) p / wardDet U p := by
@@ -361,6 +377,7 @@ private lemma contDiffAt_wardDet {m n : ℕ∞ω} {U : ℝ × ℝ → ℝ} {p : 
   exact (contDiffAt_fst.div_const (4 : ℝ)).mul
     (((contDiffAt_partialZ (contDiffAt_partialZ hU hm2) le_rfl).pow 2).add
       ((contDiffAt_partialZ (contDiffAt_partialRho hU hm2) le_rfl).pow 2))
+
 private lemma contDiffAt_wardD1 {U g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hU : ContDiffAt ℝ 3 U p) (hg : ContDiffAt ℝ 2 g p) (hdet : wardDet U p ≠ 0) :
     ContDiffAt ℝ 1 (wardD1 U g) p := by
@@ -371,6 +388,7 @@ private lemma contDiffAt_wardD1 {U g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
       (by norm_num)).mul (contDiffAt_partialZ (m := 1) hg (by norm_num)))).div
     (contDiffAt_const.mul (contDiffAt_wardDet (m := 1) hU (by norm_num)))
     (mul_ne_zero two_ne_zero hdet))
+
 private lemma contDiffAt_wardD2 {U g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hU : ContDiffAt ℝ 3 U p) (hg : ContDiffAt ℝ 2 g p) (hdet : wardDet U p ≠ 0) :
     ContDiffAt ℝ 1 (wardD2 U g) p := by
@@ -383,6 +401,7 @@ private lemma contDiffAt_wardD2 {U g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
       (contDiffAt_partialZ (m := 1) hg (by norm_num)))).div
     (contDiffAt_const.mul (contDiffAt_wardDet (m := 1) hU (by norm_num)))
     (mul_ne_zero two_ne_zero hdet)
+
 private lemma nhds_wardCoord_localInverse
     {U g : ℝ × ℝ → ℝ} {Ψ : ℝ × ℝ → ℝ × ℝ} {Ω : Set (ℝ × ℝ)} {p₀ q₀ : ℝ × ℝ}
     (hΩ : IsOpen Ω) (hΩsub : Ω ⊆ meridionalHalfPlane)
@@ -562,27 +581,34 @@ theorem reducedToda_comp_localInverse_eq_zero
 private lemma wardD1_congr_nhds {U f g : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (heq : f =ᶠ[𝓝 p] g) :
     wardD1 U f p = wardD1 U g p := by
   rw [wardD1_def, partialRho_congr_nhds heq, partialZ_congr_nhds heq, wardD1_def]
+
 private lemma wardD2_congr_nhds {U f g : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (heq : f =ᶠ[𝓝 p] g) :
     wardD2 U f p = wardD2 U g p := by
   rw [wardD2_def, partialRho_congr_nhds heq, partialZ_congr_nhds heq, wardD2_def]
+
 private lemma wardD1_const_mul (U : ℝ × ℝ → ℝ) (c : ℝ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wardD1 U (fun q ↦ c * f q) p = c * wardD1 U f p := by
   rw [wardD1_def, partialRho_const_mul, partialZ_const_mul, wardD1_def]; ring
+
 private lemma wardD2_const_mul (U : ℝ × ℝ → ℝ) (c : ℝ) (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     wardD2 U (fun q ↦ c * f q) p = c * wardD2 U f p := by
   rw [wardD2_def, partialRho_const_mul, partialZ_const_mul, wardD2_def]; ring
+
 private lemma wardD1_add {U f g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     wardD1 U (fun q ↦ f q + g q) p = wardD1 U f p + wardD1 U g p := by
   rw [wardD1_def, partialRho_fun_add hf hg, partialZ_fun_add hf hg, wardD1_def, wardD1_def]; ring
+
 private lemma wardD2_add {U f g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     wardD2 U (fun q ↦ f q + g q) p = wardD2 U f p + wardD2 U g p := by
   rw [wardD2_def, partialRho_fun_add hf hg, partialZ_fun_add hf hg, wardD2_def, wardD2_def]; ring
+
 private lemma wardD1_mul {U f g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     wardD1 U (fun q ↦ f q * g q) p = wardD1 U f p * g p + f p * wardD1 U g p := by
   rw [wardD1_def, partialRho_mul hf hg, partialZ_mul hf hg, wardD1_def, wardD1_def]; ring
+
 private lemma wardD2_mul {U f g : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) :
     wardD2 U (fun q ↦ f q * g q) p = wardD2 U f p * g p + f p * wardD2 U g p := by
@@ -593,13 +619,16 @@ private lemma wardD1_wardCoord_fst {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hdet : wardDet U p ≠ 0) : wardD1 U (fun q ↦ (wardCoord U q).1) p = 1 := by
   rw [wardD1_def, partialRho_wardCoord_fst hU hp hharm, partialZ_wardCoord_fst]
   field_simp [hdet]; rw [wardDet_def]; ring
+
 private lemma wardD2_wardCoord_fst {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hU : ContDiffAt ℝ 2 U p) (hp : p.1 ≠ 0) (hharm : axisymmetricLaplacian U p = 0) :
     wardD2 U (fun q ↦ (wardCoord U q).1) p = 0 := by
   rw [wardD2_def, partialRho_wardCoord_fst hU hp hharm, partialZ_wardCoord_fst]; ring
+
 private lemma wardD1_wardCoord_snd {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hU : ContDiffAt ℝ 2 U p) :
     wardD1 U (fun q ↦ (wardCoord U q).2) p = 0 := by
   rw [wardD1_def, partialRho_wardCoord_snd hU, partialZ_wardCoord_snd]; ring
+
 private lemma wardD2_wardCoord_snd {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (hU : ContDiffAt ℝ 2 U p) (hdet : wardDet U p ≠ 0) :
     wardD2 U (fun q ↦ (wardCoord U q).2) p = 1 := by
@@ -634,13 +663,16 @@ theorem todMetricV_def (k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todMetricV k U p = -(1 / k) * (p.1 * partialRho U p +
       partialRho U p ^ 2 * partialZ (partialZ U) p /
         (partialZ (partialRho U) p ^ 2 + partialZ (partialZ U) p ^ 2)) := rfl
+
 theorem todExpTwoNu_def (k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todExpTwoNu k U p = (1 / 4) * todMetricV k U p * p.1 ^ 2 *
       (partialZ (partialRho U) p ^ 2 + partialZ (partialZ U) p ^ 2) := rfl
+
 theorem todTwistF_def (k : ℝ) (U H : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todTwistF k U H p = -(1 / k) * (-p.1 * partialRho U p ^ 2 * partialZ (partialRho U) p /
       (partialZ (partialRho U) p ^ 2 + partialZ (partialZ U) p ^ 2) +
       p.1 ^ 2 * partialZ U p + 2 * H p) := rfl
+
 theorem todExpTwoNu_eq_mul_wardDet (k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todExpTwoNu k U p = todMetricV k U p * p.1 * wardDet U p := by
   rw [todExpTwoNu_def, wardDet_def]; ring
@@ -670,6 +702,7 @@ theorem wardD2_of_isAxisymmetricConjugateOn {U H : ℝ × ℝ → ℝ} {Ω : Set
       (partialRho U p * partialZ (partialZ U) p - partialZ U p * partialZ (partialRho U) p) := by
   obtain ⟨h1, h2⟩ := (isAxisymmetricConjugateOn_iff U H Ω).mp hconj p hp
   rw [wardD2_def, h1, h2]; ring
+
 theorem wardD1_eq_wardCoord_of_isAxisymmetricConjugateOn {U H : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)}
     {p : ℝ × ℝ} (hΩsub : Ω ⊆ meridionalHalfPlane) (hconj : IsAxisymmetricConjugateOn U H Ω)
     (hp : p ∈ Ω) (hdet : wardDet U p ≠ 0) :
@@ -677,6 +710,7 @@ theorem wardD1_eq_wardCoord_of_isAxisymmetricConjugateOn {U H : ℝ × ℝ → �
       (wardCoord U p).2 * wardD1 U (fun q ↦ q.1 ^ 2) p := by
   rw [wardD1_of_isAxisymmetricConjugateOn hconj hp, wardCoord_fst, wardCoord_snd,
     wardD2_log_fst_sq U (hΩsub hp) hdet, wardD1_fst_sq U hdet]; field_simp [hdet]
+
 theorem wardD2_eq_wardCoord_of_isAxisymmetricConjugateOn {U H : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)}
     {p : ℝ × ℝ} (hconj : IsAxisymmetricConjugateOn U H Ω) (hp : p ∈ Ω) (hdet : wardDet U p ≠ 0) :
     wardD2 U H p = (wardCoord U p).1 * wardD1 U (fun q ↦ q.1 ^ 2) p +
@@ -896,27 +930,35 @@ theorem wardD2_todTwistF_eq (k : ℝ) {U H : ℝ × ℝ → ℝ} {Ω : Set (ℝ 
 
 theorem todMetricV_eq_one_div_mul (k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todMetricV k U p = (1 / k) * todMetricV 1 U p := by rw [todMetricV_def, todMetricV_def]; ring
+
 theorem todExpTwoNu_eq_one_div_mul (k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todExpTwoNu k U p = (1 / k) * todExpTwoNu 1 U p := by
   rw [todExpTwoNu_def, todExpTwoNu_def, todMetricV_eq_one_div_mul]; ring
+
 theorem todTwistF_eq_one_div_mul (k : ℝ) (U H : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todTwistF k U H p = (1 / k) * todTwistF 1 U H p := by rw [todTwistF_def, todTwistF_def]; ring
+
 theorem todMetricV_mul_left (c k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todMetricV (c * k) U p = c⁻¹ * todMetricV k U p := by
   rw [todMetricV_def, todMetricV_def]; field_simp
+
 theorem todExpTwoNu_mul_left (c k : ℝ) (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todExpTwoNu (c * k) U p = c⁻¹ * todExpTwoNu k U p := by
   rw [todExpTwoNu_def, todExpTwoNu_def, todMetricV_mul_left]; ring
+
 theorem todTwistF_mul_left (c k : ℝ) (U H : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     todTwistF (c * k) U H p = c⁻¹ * todTwistF k U H p := by
   rw [todTwistF_def, todTwistF_def]; field_simp
 
 /-- Affine-radial meridional transformation $h_{a, b}(\rho, z) = (|a| \rho, a z + b)$. -/
 def todAffineMap (a b : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := (|a| * p.1, a * p.2 + b)
+
 theorem todAffineMap_def (a b : ℝ) (p : ℝ × ℝ) :
     todAffineMap a b p = (|a| * p.1, a * p.2 + b) := rfl
+
 @[simp, grind =] theorem todAffineMap_fst (a b : ℝ) (p : ℝ × ℝ) :
     (todAffineMap a b p).1 = |a| * p.1 := rfl
+
 @[simp, grind =] theorem todAffineMap_snd (a b : ℝ) (p : ℝ × ℝ) :
     (todAffineMap a b p).2 = a * p.2 + b := rfl
 
@@ -924,12 +966,14 @@ private lemma partialRho_comp_todAffineMap (f : ℝ × ℝ → ℝ) (a b : ℝ) 
     partialRho (fun q ↦ f (todAffineMap a b q)) p = |a| * partialRho f (todAffineMap a b p) := by
   simpa [partialRho_def, todAffineMap_def] using
     deriv_comp_mul_left (|a|) (fun r ↦ f (r, a * p.2 + b)) p.1
+
 private lemma partialZ_comp_todAffineMap (f : ℝ × ℝ → ℝ) (a b : ℝ) (p : ℝ × ℝ) :
     partialZ (fun q ↦ f (todAffineMap a b q)) p = a * partialZ f (todAffineMap a b p) := by
   rw [partialZ_def]
   have h1 := deriv_comp_mul_left a (fun w ↦ f (|a| * p.1, w + b)) p.2
   have h2 := deriv_comp_add_const (fun w ↦ f (|a| * p.1, w)) b (a * p.2)
   dsimp only [todAffineMap] at h1 h2 ⊢; rw [h1, h2, smul_eq_mul, partialZ_def]
+
 private lemma partials_scale_comp_todAffineMap (U : ℝ × ℝ → ℝ) {a : ℝ} (ha : a ≠ 0) (b : ℝ)
     (p : ℝ × ℝ) :
     let W : ℝ × ℝ → ℝ := fun q ↦ |a|⁻¹ * U (todAffineMap a b q)
@@ -962,12 +1006,14 @@ theorem axisymmetricLaplacian_comp_todAffineMap (U : ℝ × ℝ → ℝ) {a : �
   by_cases hp0 : p.1 = 0
   · simp [hp0]; ring
   · field_simp [ha_abs, hp0]
+
 theorem IsAxisymmetricHarmonicOn.comp_todAffineMap {U : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)}
     {a : ℝ} (ha : a ≠ 0) (b : ℝ) (hU : IsAxisymmetricHarmonicOn U Ω) :
     IsAxisymmetricHarmonicOn (fun q ↦ |a|⁻¹ * U (todAffineMap a b q))
       {p | todAffineMap a b p ∈ Ω} := fun p hp ↦ by
   rw [axisymmetricLaplacian_comp_todAffineMap U ha b p,
     (isAxisymmetricHarmonicOn_iff U Ω).mp hU _ hp, mul_zero]
+
 theorem IsAxisymmetricConjugateOn.comp_todAffineMap {U H : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)}
     {a : ℝ} (ha : a ≠ 0) (b : ℝ) (h : IsAxisymmetricConjugateOn U H Ω) :
     IsAxisymmetricConjugateOn (fun q ↦ |a|⁻¹ * U (todAffineMap a b q))
@@ -1075,6 +1121,7 @@ def IsTodAdmissibleAt (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : Prop :=
     p.1 * partialRho U p +
       partialRho U p ^ 2 * partialZ (partialZ U) p /
         (partialZ (partialRho U) p ^ 2 + partialZ (partialZ U) p ^ 2) < 0
+
 theorem isTodAdmissibleAt_def (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     IsTodAdmissibleAt U p ↔
       partialZ (partialZ U) p < 0 ∧ 0 < partialRho U p ∧
@@ -1084,8 +1131,10 @@ theorem isTodAdmissibleAt_def (U : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 
 /-- Set-wise Tod admissibility predicate on $\Omega \subseteq \mathbb{R}^2$. -/
 def IsTodAdmissibleOn (U : ℝ × ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop := ∀ p ∈ Ω, IsTodAdmissibleAt U p
+
 theorem isTodAdmissibleOn_def (U : ℝ × ℝ → ℝ) (Ω : Set (ℝ × ℝ)) :
     IsTodAdmissibleOn U Ω ↔ ∀ p ∈ Ω, IsTodAdmissibleAt U p := Iff.rfl
+
 @[simp, grind =] theorem isTodAdmissibleOn_iff (U : ℝ × ℝ → ℝ) (Ω : Set (ℝ × ℝ)) :
     IsTodAdmissibleOn U Ω ↔ ∀ p ∈ Ω, IsTodAdmissibleAt U p := Iff.rfl
 
@@ -1134,9 +1183,11 @@ namespace IsTodAdmissibleAt
 theorem wardDet_pos {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (h : IsTodAdmissibleAt U p) (hp : p ∈ meridionalHalfPlane) : 0 < wardDet U p :=
   (wardDet_pos_iff U p).mpr ⟨hp, Or.inl h.1.ne⟩
+
 theorem todMetricV_pos {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (h : IsTodAdmissibleAt U p) {k : ℝ} (hk : 0 < k) : 0 < todMetricV k U p := by
   rw [todMetricV_def]; nlinarith [one_div_pos.mpr hk, h.2.2]
+
 theorem todExpTwoNu_pos {U : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (h : IsTodAdmissibleAt U p) (hp : p ∈ meridionalHalfPlane) {k : ℝ} (hk : 0 < k) :
     0 < todExpTwoNu k U p := by
@@ -1166,6 +1217,7 @@ namespace IsTodAdmissibleOn
 theorem mono {U : ℝ × ℝ → ℝ} {Ω₁ Ω₂ : Set (ℝ × ℝ)}
     (h : IsTodAdmissibleOn U Ω₂) (hsub : Ω₁ ⊆ Ω₂) : IsTodAdmissibleOn U Ω₁ :=
   fun p hp ↦ h p (hsub hp)
+
 theorem translateZ {U : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} (z₀ : ℝ) (h : IsTodAdmissibleOn U Ω) :
     IsTodAdmissibleOn (fun q ↦ U (q.1, q.2 - z₀)) {p | (p.1, p.2 - z₀) ∈ Ω} := by
   intro p hp
@@ -1248,11 +1300,14 @@ def taubNutConj (n : ℝ) (p : ℝ × ℝ) : ℝ := axisymmetricAsympConj p + 2 
 
 theorem taubNutPot_def (n : ℝ) (p : ℝ × ℝ) :
     taubNutPot n p = axisymmetricAsympPot p + 2 * n * axisymmetricLogPot p := rfl
+
 theorem taubNutConj_def (n : ℝ) (p : ℝ × ℝ) :
     taubNutConj n p = axisymmetricAsympConj p + 2 * n * axisymmetricLogConj p := rfl
+
 theorem contDiffOn_taubNutPot (n : ℝ) (m : ℕ∞ω) :
     ContDiffOn ℝ m (taubNutPot n) meridionalHalfPlane :=
   (contDiffOn_axisymmetricAsympPot m).add (contDiffOn_const.mul (contDiffOn_axisymmetricLogPot m))
+
 theorem isAxisymmetricHarmonicOn_taubNutPot (n : ℝ) :
     IsAxisymmetricHarmonicOn (taubNutPot n) meridionalHalfPlane := by
   rw [show taubNutPot n = axisymmetricAsympPot + (2 * n) • axisymmetricLogPot from
@@ -1263,6 +1318,7 @@ theorem isAxisymmetricHarmonicOn_taubNutPot (n : ℝ) :
     (fun _ hp ↦ (contDiffOn_const.mul (contDiffOn_axisymmetricLogPot 2)).contDiffAt
       (isOpen_meridionalHalfPlane.mem_nhds hp))
     (isAxisymmetricHarmonicOn_axisymmetricLogPot.smul (2 * n))
+
 theorem isAxisymmetricConjugateOn_taubNutPot (n : ℝ) :
     IsAxisymmetricConjugateOn (taubNutPot n) (taubNutConj n) meridionalHalfPlane := by
   rw [show taubNutPot n = axisymmetricAsympPot + (2 * n) • axisymmetricLogPot from
@@ -1302,6 +1358,7 @@ private lemma partials_taubNutPot (n : ℝ) {p : ℝ × ℝ} (hp : p ∈ meridio
     by rw [hz, partialZ_axisymmetricAsympPot hp, partialZ_axisymmetricLogPot]; ring,
     by rw [hrz, partialZ_partialRho_axisymmetricAsympPot hp, hrz_log]; ring,
     by rw [hzz, partialZ_partialZ_axisymmetricAsympPot hp, hzz_log]; ring⟩
+
 private lemma sum_sq_partials_taubNutPot (n : ℝ) {p : ℝ × ℝ} (hp : p ∈ meridionalHalfPlane) :
     partialZ (partialRho (taubNutPot n)) p ^ 2 + partialZ (partialZ (taubNutPot n)) p ^ 2 =
       4 / p.1 ^ 2 := by
@@ -1357,6 +1414,7 @@ theorem isTodAdmissibleOn_asympPot_add_logPot {n : ℝ} (hn : 0 < n) (c : ℝ) :
     IsTodAdmissibleOn (fun p ↦ axisymmetricAsympPot (p.1, p.2 - c) +
       2 * n * axisymmetricLogPot (p.1, p.2 - c)) meridionalHalfPlane :=
   fun p hp ↦ (isTodAdmissibleOn_taubNutPot hn).translateZ c p hp
+
 theorem isTodAdmissibleOn_asympPot_add_two_logPot :
     IsTodAdmissibleOn (fun p ↦ axisymmetricAsympPot p + 2 * axisymmetricLogPot p)
       meridionalHalfPlane := by
@@ -1381,6 +1439,7 @@ theorem todMetricV_axisymmetricAsympPot_eq_zero (k : ℝ) {p : ℝ × ℝ}
   rw [show axisymmetricAsympPot = taubNutPot 0 from funext fun _ ↦ by simp [taubNutPot_def],
     todMetricV_def, sum_sq_partials_taubNutPot 0 hp, hr, hzz]
   field_simp [hp1.ne', hR.ne']; ring
+
 theorem not_isTodAdmissibleAt_axisymmetricAsympPot {p : ℝ × ℝ} (hp : p ∈ meridionalHalfPlane) :
     ¬ IsTodAdmissibleAt axisymmetricAsympPot p := fun hadm ↦ by
   have hpos := hadm.todMetricV_pos (k := 1) zero_lt_one

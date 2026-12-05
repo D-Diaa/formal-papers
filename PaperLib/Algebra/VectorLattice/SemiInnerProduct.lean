@@ -203,26 +203,37 @@ lemma toBilinMap_apply (T : VectorSemiInnerProduct V F) (x y : V) :
 
 @[simp] lemma map_add_left (T : VectorSemiInnerProduct V F) (x y z : V) :
     T (x + y) z = T x z + T y z := T.isVectorSemiInnerProduct.map_add_left x y z
+
 @[simp] lemma map_add_right (T : VectorSemiInnerProduct V F) (x y z : V) :
     T x (y + z) = T x y + T x z := T.isVectorSemiInnerProduct.map_add_right x y z
+
 @[simp] lemma map_smul_left (T : VectorSemiInnerProduct V F) (r : ℝ) (x y : V) :
     T (r • x) y = r • T x y := T.isVectorSemiInnerProduct.map_smul_left r x y
+
 @[simp] lemma map_smul_right (T : VectorSemiInnerProduct V F) (r : ℝ) (x y : V) :
     T x (r • y) = r • T x y := T.isVectorSemiInnerProduct.map_smul_right r x y
+
 lemma symm (T : VectorSemiInnerProduct V F) (x y : V) : T x y = T y x :=
   T.isVectorSemiInnerProduct.symm x y
+
 lemma self_nonneg (T : VectorSemiInnerProduct V F) (x : V) : 0 ≤ T x x :=
   T.isVectorSemiInnerProduct.self_nonneg x
+
 @[simp] lemma map_zero_left (T : VectorSemiInnerProduct V F) (y : V) : T 0 y = 0 :=
   T.isVectorSemiInnerProduct.map_zero_left y
+
 @[simp] lemma map_zero_right (T : VectorSemiInnerProduct V F) (x : V) : T x 0 = 0 :=
   T.isVectorSemiInnerProduct.map_zero_right x
+
 @[simp] lemma map_neg_left (T : VectorSemiInnerProduct V F) (x y : V) : T (-x) y = -T x y :=
   T.isVectorSemiInnerProduct.map_neg_left x y
+
 @[simp] lemma map_neg_right (T : VectorSemiInnerProduct V F) (x y : V) : T x (-y) = -T x y :=
   T.isVectorSemiInnerProduct.map_neg_right x y
+
 lemma map_sub_left (T : VectorSemiInnerProduct V F) (x y z : V) :
     T (x - y) z = T x z - T y z := T.isVectorSemiInnerProduct.map_sub_left x y z
+
 lemma map_sub_right (T : VectorSemiInnerProduct V F) (x y z : V) :
     T x (y - z) = T x y - T x z := T.isVectorSemiInnerProduct.map_sub_right x y z
 

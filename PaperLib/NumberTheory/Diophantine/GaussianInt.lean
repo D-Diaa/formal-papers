@@ -59,40 +59,54 @@ section IsInt
 
 /-- A Gaussian integer `z` is a rational integer (`GaussianInt.IsInt z`) when `z.im = 0`. -/
 def IsInt (z : GaussianInt) : Prop := z.im = 0
+
 /-- Definitional unfolding of `GaussianInt.IsInt`. -/
 theorem isInt_def (z : GaussianInt) : z.IsInt = (z.im = 0) := rfl
+
 /-- Characterization of `GaussianInt.IsInt` in terms of imaginary part. -/
 @[simp, grind =] theorem isInt_iff {z : GaussianInt} : z.IsInt ↔ z.im = 0 := Iff.rfl
+
 /-- `z.IsInt` holds if and only if `z` is the cast of an integer `n : ℤ`. -/
 theorem isInt_iff_exists_intCast {z : GaussianInt} : z.IsInt ↔ ∃ n : ℤ, (n : GaussianInt) = z :=
   ⟨fun hz ↦ ⟨z.re, Zsqrtd.ext rfl (by simpa [isInt_iff] using hz.symm)⟩,
     by rintro ⟨n, rfl⟩; simp⟩
+
 /-- Every rational integer cast `(n : GaussianInt)` satisfies `GaussianInt.IsInt`. -/
 @[simp 1100, grind ←] theorem isInt_intCast (n : ℤ) : (n : GaussianInt).IsInt := by simp
+
 /-- Every natural number cast `(n : GaussianInt)` satisfies `GaussianInt.IsInt`. -/
 theorem isInt_natCast (n : ℕ) : (n : GaussianInt).IsInt := by simp
+
 /-- `0 : GaussianInt` satisfies `GaussianInt.IsInt`. -/
 theorem isInt_zero : (0 : GaussianInt).IsInt := by simp
+
 /-- `1 : GaussianInt` satisfies `GaussianInt.IsInt`. -/
 theorem isInt_one : (1 : GaussianInt).IsInt := by simp
+
 /-- If `z.IsInt`, then `(z.re : GaussianInt) = z`. -/
 theorem IsInt.intCast_re_eq {z : GaussianInt} (hz : z.IsInt) : (z.re : GaussianInt) = z :=
   Zsqrtd.ext (by simp) (by simpa [isInt_iff] using hz.symm)
+
 /-- Rational integers in `GaussianInt` are closed under addition. -/
 theorem IsInt.add {z w : GaussianInt} (hz : z.IsInt) (hw : w.IsInt) : (z + w).IsInt := by
   simp only [isInt_iff, Zsqrtd.im_add] at hz hw ⊢; omega
+
 /-- Rational integers in `GaussianInt` are closed under negation. -/
 theorem IsInt.neg {z : GaussianInt} (hz : z.IsInt) : (-z).IsInt := by
   simp only [isInt_iff, Zsqrtd.im_neg] at hz ⊢; omega
+
 /-- Rational integers in `GaussianInt` are closed under subtraction. -/
 theorem IsInt.sub {z w : GaussianInt} (hz : z.IsInt) (hw : w.IsInt) : (z - w).IsInt := by
   simp only [isInt_iff, Zsqrtd.im_sub] at hz hw ⊢; omega
+
 /-- Rational integers in `GaussianInt` are closed under multiplication. -/
 theorem IsInt.mul {z w : GaussianInt} (hz : z.IsInt) (hw : w.IsInt) : (z * w).IsInt := by
   simp only [isInt_iff, Zsqrtd.im_mul] at hz hw ⊢; simp [hz, hw]
+
 /-- Rational integers in `GaussianInt` are closed under natural-number powers. -/
 theorem IsInt.pow {z : GaussianInt} (hz : z.IsInt) (n : ℕ) : (z ^ n).IsInt := by
   induction n with | zero => simp | succ n ih => rw [pow_succ]; exact ih.mul hz
+
 /-- Rational integers in `GaussianInt` are closed under finite sums. -/
 theorem IsInt.sum {ι : Type*} (s : Finset ι) (f : ι → GaussianInt)
     (hf : ∀ i ∈ s, (f i).IsInt) : (∑ i ∈ s, f i).IsInt := by
@@ -102,6 +116,7 @@ theorem IsInt.sum {ι : Type*} (s : Finset ι) (f : ι → GaussianInt)
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 /-- Rational integers in `GaussianInt` are closed under finite products. -/
 theorem IsInt.prod {ι : Type*} (s : Finset ι) (f : ι → GaussianInt)
     (hf : ∀ i ∈ s, (f i).IsInt) : (∏ i ∈ s, f i).IsInt := by
@@ -111,8 +126,10 @@ theorem IsInt.prod {ι : Type*} (s : Finset ι) (f : ι → GaussianInt)
   | insert a s ha ih =>
     rw [Finset.prod_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).mul (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 /-- Non-vacuity positive witness for `GaussianInt.IsInt`. -/
 theorem exists_isInt : ∃ z : GaussianInt, z.IsInt := ⟨2, by simp⟩
+
 /-- Non-vacuity negative witness for `GaussianInt.IsInt`. -/
 theorem exists_not_isInt : ∃ z : GaussianInt, ¬ z.IsInt := ⟨⟨0, 1⟩, by simp⟩
 
@@ -172,35 +189,43 @@ namespace MvPolynomial
 `P ^ 2 + 2 * Q ^ 2` so that simultaneous vanishing over `GaussianInt` is preserved. -/
 noncomputable def combineEqTwo {σ : Type*} (P Q : MvPolynomial σ ℤ) : MvPolynomial σ ℤ :=
   P ^ 2 + 2 * Q ^ 2
+
 /-- Definitional unfolding of `MvPolynomial.combineEqTwo`. -/
 theorem combineEqTwo_def {σ : Type*} (P Q : MvPolynomial σ ℤ) :
     combineEqTwo P Q = P ^ 2 + 2 * Q ^ 2 := rfl
+
 /-- Evaluation of `MvPolynomial.combineEqTwo P Q` along `aeval x`. -/
 @[simp, grind =] theorem aeval_combineEqTwo {σ R : Type*} [CommRing R] (x : σ → R)
     (P Q : MvPolynomial σ ℤ) :
     MvPolynomial.aeval x (combineEqTwo P Q) =
       MvPolynomial.aeval x P ^ 2 + 2 * MvPolynomial.aeval x Q ^ 2 := by simp [combineEqTwo]
+
 /-- Combine a finite list of multivariate integer polynomials into a single integer polynomial
 whose vanishing over `GaussianInt` is equivalent to simultaneous vanishing of all entries. -/
 noncomputable def combineEqList {σ : Type*} : List (MvPolynomial σ ℤ) → MvPolynomial σ ℤ
   | [] => 0
   | [p] => p
   | p :: ps => combineEqTwo p (combineEqList ps)
+
 /-- Structural recursion unfolding of `MvPolynomial.combineEqList`. -/
 theorem combineEqList_def {σ : Type*} (ps : List (MvPolynomial σ ℤ)) :
     combineEqList ps = match ps with
       | [] => 0 | [p] => p | p :: q :: qs => combineEqTwo p (combineEqList (q :: qs)) := by
   rcases ps with _ | ⟨p, _ | ⟨q, qs⟩⟩ <;> rfl
+
 /-- `MvPolynomial.combineEqList` maps the empty list to `0`. -/
 @[simp, grind =] theorem combineEqList_nil {σ : Type*} :
     combineEqList ([] : List (MvPolynomial σ ℤ)) = 0 := rfl
+
 /-- `MvPolynomial.combineEqList` maps a singleton list `[p]` to `p`. -/
 @[simp, grind =] theorem combineEqList_singleton {σ : Type*} (p : MvPolynomial σ ℤ) :
     combineEqList [p] = p := rfl
+
 /-- `MvPolynomial.combineEqList` reduces `p :: q :: qs` via `MvPolynomial.combineEqTwo`. -/
 @[simp, grind =] theorem combineEqList_cons_cons {σ : Type*} (p q : MvPolynomial σ ℤ)
     (qs : List (MvPolynomial σ ℤ)) :
     combineEqList (p :: q :: qs) = combineEqTwo p (combineEqList (q :: qs)) := rfl
+
 /-- Simultaneous vanishing of a list of integer polynomials over `GaussianInt` is equivalent to
 vanishing of `MvPolynomial.combineEqList ps` without introducing new variables. -/
 theorem aeval_combineEqList_eq_zero_iff_gaussianInt {σ : Type*} (x : σ → GaussianInt)
@@ -226,10 +251,12 @@ section CombineSquaresDvd
 `(T - M * S) ^ 4 - 2 * (A₁ + A₂) * S ^ 2 * (T - M * S) ^ 2 + (A₁ - A₂) ^ 2 * S ^ 4`. -/
 def combineSquaresDvdPoly (A₁ A₂ S T M : GaussianInt) : GaussianInt :=
   (T - M * S) ^ 4 - 2 * (A₁ + A₂) * S ^ 2 * (T - M * S) ^ 2 + (A₁ - A₂) ^ 2 * S ^ 4
+
 /-- Definitional unfolding of `GaussianInt.combineSquaresDvdPoly`. -/
 theorem combineSquaresDvdPoly_def (A₁ A₂ S T M : GaussianInt) :
     combineSquaresDvdPoly A₁ A₂ S T M =
       (T - M * S) ^ 4 - 2 * (A₁ + A₂) * S ^ 2 * (T - M * S) ^ 2 + (A₁ - A₂) ^ 2 * S ^ 4 := rfl
+
 /-- Specialization at `S = 0`: `combineSquaresDvdPoly A₁ A₂ 0 T M = T ^ 4`. -/
 @[simp, grind =] theorem combineSquaresDvdPoly_zero_third (A₁ A₂ T M : GaussianInt) :
     combineSquaresDvdPoly A₁ A₂ 0 T M = T ^ 4 := by simp [combineSquaresDvdPoly]
@@ -310,11 +337,13 @@ variables `0..4` correspond to `(A₁, A₂, S, T, M)`. -/
 noncomputable def combineSquaresDvdPoly : MvPolynomial (Fin 5) ℤ :=
   (X 3 - X 4 * X 2) ^ 4 - 2 * (X 0 + X 1) * X 2 ^ 2 * (X 3 - X 4 * X 2) ^ 2 +
     (X 0 - X 1) ^ 2 * X 2 ^ 4
+
 /-- Definitional unfolding of `MvPolynomial.combineSquaresDvdPoly`. -/
 theorem combineSquaresDvdPoly_def :
     combineSquaresDvdPoly =
       (X 3 - X 4 * X 2) ^ 4 - 2 * (X 0 + X 1) * X 2 ^ 2 * (X 3 - X 4 * X 2) ^ 2 +
         (X 0 - X 1) ^ 2 * X 2 ^ 4 := rfl
+
 /-- Evaluation of `MvPolynomial.combineSquaresDvdPoly` along `aeval v`. -/
 @[simp, grind =] theorem aeval_combineSquaresDvdPoly {R : Type*} [CommRing R] (v : Fin 5 → R) :
     MvPolynomial.aeval v combineSquaresDvdPoly =
@@ -373,12 +402,15 @@ theorem isInt_of_sq_sub_three_mul_sq_eq_one {Z Y : GaussianInt} (h : Z ^ 2 - 3 *
 /-- First polynomial condition of the Matiyasevich--Sun integer test in `ℤ[i]`. -/
 def intTestEq (U V Y : GaussianInt) : GaussianInt :=
   4 * (2 * V * (2 * (2 * U + 1) ^ 2 + 1) - Y) ^ 2 - 3 * Y ^ 2 - 1
+
 /-- Definitional unfolding of `GaussianInt.intTestEq`. -/
 theorem intTestEq_def (U V Y : GaussianInt) :
     intTestEq U V Y = 4 * (2 * V * (2 * (2 * U + 1) ^ 2 + 1) - Y) ^ 2 - 3 * Y ^ 2 - 1 := rfl
+
 /-- Second polynomial expression (required to be a square) of the integer test in `ℤ[i]`. -/
 def intTestSq (U X Y : GaussianInt) : GaussianInt :=
   3 * Y ^ 2 * (2 * U + 1 - X * Y) ^ 2 + 1
+
 /-- Definitional unfolding of `GaussianInt.intTestSq`. -/
 theorem intTestSq_def (U X Y : GaussianInt) :
     intTestSq U X Y = 3 * Y ^ 2 * (2 * U + 1 - X * Y) ^ 2 + 1 := rfl
@@ -595,6 +627,7 @@ section RationalityCriterion
 
 /-- The Matiyasevich--Sun denominator `2 * ∏ k, (3 * x k + 1)` for `x : Fin n → GaussianInt`. -/
 def msDenom {n : ℕ} (x : Fin n → GaussianInt) : GaussianInt := 2 * ∏ k : Fin n, (3 * x k + 1)
+
 /-- Definitional unfolding of `GaussianInt.msDenom`. -/
 theorem msDenom_def {n : ℕ} (x : Fin n → GaussianInt) :
     msDenom x = 2 * ∏ k : Fin n, (3 * x k + 1) := rfl
@@ -610,16 +643,19 @@ theorem msDenom_ne_zero {n : ℕ} (x : Fin n → GaussianInt) : msDenom x ≠ 0 
   rw [msDenom_def]
   exact mul_ne_zero (by decide)
     (Finset.prod_ne_zero_iff.mpr fun k _ ↦ three_mul_add_one_ne_zero (x k))
+
 /-- If every coordinate `x k` is a rational integer, then so is `GaussianInt.msDenom x`. -/
 theorem msDenom_isInt_of_forall_isInt {n : ℕ} {x : Fin n → GaussianInt}
     (hx : ∀ k : Fin n, (x k).IsInt) : (msDenom x).IsInt := by
   rw [msDenom_def]
   exact (isInt_intCast 2).mul
     (IsInt.prod Finset.univ _ fun k _ ↦ ((isInt_intCast 3).mul (hx k)).add isInt_one)
+
 /-- The Matiyasevich--Sun rational-test sum `y + ∑ k : Fin n, x k / y ^ (k + 1)` in `ℂ`,
 where `y = GaussianInt.msDenom x`. -/
 noncomputable def msRatioSum {n : ℕ} (x : Fin n → GaussianInt) : ℂ :=
   (msDenom x : ℂ) + ∑ k : Fin n, (x k : ℂ) / (msDenom x : ℂ) ^ (k.1 + 1)
+
 /-- Definitional unfolding of `GaussianInt.msRatioSum`. -/
 theorem msRatioSum_def {n : ℕ} (x : Fin n → GaussianInt) :
     msRatioSum x = (msDenom x : ℂ) + ∑ k : Fin n, (x k : ℂ) / (msDenom x : ℂ) ^ (k.1 + 1) := rfl
@@ -807,9 +843,11 @@ section NonzeroDivGadget
 
 /-- One-variable nonzero-divisibility gadget `Q(R) = (2 * R + 1) * (3 * R + 1)`. -/
 def nonzeroDivGadget (R : GaussianInt) : GaussianInt := (2 * R + 1) * (3 * R + 1)
+
 /-- Definitional unfolding of `GaussianInt.nonzeroDivGadget`. -/
 theorem nonzeroDivGadget_def (R : GaussianInt) :
     nonzeroDivGadget R = (2 * R + 1) * (3 * R + 1) := rfl
+
 /-- `GaussianInt.nonzeroDivGadget R` never vanishes on `GaussianInt`. -/
 theorem nonzeroDivGadget_ne_zero (R : GaussianInt) : nonzeroDivGadget R ≠ 0 := by
   rw [nonzeroDivGadget_def]
@@ -857,24 +895,31 @@ section Computability
 /-- Canonical coordinate equivalence `GaussianInt ≃ ℤ × ℤ`. -/
 def equivIntProd : GaussianInt ≃ ℤ × ℤ :=
   ⟨fun z ↦ (z.re, z.im), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ Zsqrtd.ext rfl rfl, fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `GaussianInt.equivIntProd`. -/
 theorem equivIntProd_def : equivIntProd =
     ⟨fun z ↦ (z.re, z.im), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ Zsqrtd.ext rfl rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Forward evaluation of `GaussianInt.equivIntProd`. -/
 @[simp, grind =] theorem equivIntProd_apply (z : GaussianInt) :
     equivIntProd z = (z.re, z.im) := rfl
+
 /-- Inverse evaluation of `GaussianInt.equivIntProd`. -/
 @[simp, grind =] theorem equivIntProd_symm_apply (p : ℤ × ℤ) :
     equivIntProd.symm p = ⟨p.1, p.2⟩ := rfl
+
 /-- Canonical `Primcodable` encoding on `GaussianInt` transported from `ℤ × ℤ`. -/
 instance instPrimcodable : Primcodable GaussianInt := Primcodable.ofEquiv (ℤ × ℤ) equivIntProd
 
 private lemma primrec_re : Primrec (Zsqrtd.re : GaussianInt → ℤ) :=
   (Primrec.fst.comp (Primrec.of_equiv (e := equivIntProd))).of_eq fun _ ↦ rfl
+
 private lemma primrec_im : Primrec (Zsqrtd.im : GaussianInt → ℤ) :=
   (Primrec.snd.comp (Primrec.of_equiv (e := equivIntProd))).of_eq fun _ ↦ rfl
+
 private lemma primrec_mk : Primrec₂ (Zsqrtd.mk : ℤ → ℤ → GaussianInt) :=
   Primrec₂.mk <| (Primrec.of_equiv_symm (e := equivIntProd)).of_eq fun _ ↦ rfl
+
 private lemma primrec_norm : Primrec (Zsqrtd.norm : GaussianInt → ℤ) :=
   (Computability.primrec_int_add.comp (Computability.primrec_int_mul.comp primrec_re primrec_re)
     (Computability.primrec_int_mul.comp primrec_im primrec_im)).of_eq fun z ↦ by
@@ -900,6 +945,7 @@ instance instIsComputableRing : IsComputableRing GaussianInt := by
 
 private def intCands (b : ℕ) : List ℤ :=
   (List.range (b + 1)).map Int.ofNat ++ (List.range b).map Int.negSucc
+
 private lemma mem_intCands_iff {z : ℤ} {b : ℕ} : z ∈ intCands b ↔ z.natAbs ≤ b := by
   dsimp only [intCands]; rw [List.mem_append, List.mem_map, List.mem_map]
   cases z with
@@ -913,12 +959,15 @@ private lemma mem_intCands_iff {z : ℤ} {b : ℕ} : z ∈ intCands b ↔ z.natA
     simp only [List.mem_range, Int.natAbs_negSucc]
     refine ⟨?_, fun hn ↦ Or.inr ⟨n, by omega, rfl⟩⟩
     rintro (⟨_, _, hmn⟩ | ⟨m, _, hmn⟩) <;> [cases hmn; (injection hmn with hmn'; omega)]
+
 private lemma primrec_intCands : Primrec intCands :=
   Primrec.list_append.comp (Primrec.list_map (Primrec.list_range.comp Primrec.succ)
     (Computability.primrec_int_ofNat.comp Primrec.snd).to₂)
     (Primrec.list_map Primrec.list_range (Computability.primrec_int_negSucc.comp Primrec.snd).to₂)
+
 private def gaussCands (b : ℕ) : List GaussianInt :=
   (intCands b).flatMap fun u ↦ (intCands b).map fun v ↦ ⟨u, v⟩
+
 private lemma mem_gaussCands_iff {z : GaussianInt} {b : ℕ} :
     z ∈ gaussCands b ↔ z.re.natAbs ≤ b ∧ z.im.natAbs ≤ b := by
   dsimp only [gaussCands]; rw [List.mem_flatMap]; constructor
@@ -926,6 +975,7 @@ private lemma mem_gaussCands_iff {z : GaussianInt} {b : ℕ} :
     exact ⟨mem_intCands_iff.mp hu, mem_intCands_iff.mp hv⟩
   · rintro ⟨hre, him⟩; exact ⟨z.re, mem_intCands_iff.mpr hre,
       List.mem_map.mpr ⟨z.im, mem_intCands_iff.mpr him, Zsqrtd.ext rfl rfl⟩⟩
+
 private lemma primrec_gaussCands : Primrec gaussCands :=
   Primrec.list_flatMap primrec_intCands (Primrec.list_map (primrec_intCands.comp Primrec.fst)
     (primrec_mk.comp (Primrec.snd.comp Primrec.fst) Primrec.snd).to₂).to₂

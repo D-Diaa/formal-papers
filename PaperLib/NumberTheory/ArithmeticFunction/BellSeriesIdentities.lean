@@ -103,6 +103,7 @@ variable {R : Type*} [CommSemiring R]
 @[simp] theorem bellSeries_ofPowerSeries {q : ℕ} (hq : 1 < q) (F : PowerSeries R) :
     bellSeries q (ofPowerSeries q F) = F := by
   ext k; rw [coeff_bellSeries, ofPowerSeries_apply_pow hq]
+
 /-- For $q > 1$, `ofPowerSeries q (bellSeries q f)` agrees with $f$ on all powers $q^k$. -/
 theorem ofPowerSeries_bellSeries_apply_pow {q : ℕ} (hq : 1 < q) (f : ArithmeticFunction R)
     (k : ℕ) : ofPowerSeries q (bellSeries q f) (q ^ k) = f (q ^ k) := by
@@ -115,24 +116,31 @@ variable {R : Type*} [Zero R]
 $0$ (at $0$, $0 = 0^2$ maps to $f(0) = 0$). -/
 @[expose] def sqStretch (f : ArithmeticFunction R) : ArithmeticFunction R :=
   ⟨fun n ↦ if IsSquare n then f n.sqrt else 0, by simp⟩
+
 /-- Unfolded `ZeroHom` definition of `PaperLib.ArithmeticFunction.sqStretch`. -/
 theorem sqStretch_def (f : ArithmeticFunction R) :
     sqStretch f = ⟨fun n ↦ if IsSquare n then f n.sqrt else 0, by simp⟩ := rfl
+
 /-- Pointwise evaluation of `PaperLib.ArithmeticFunction.sqStretch`. -/
 @[grind =] theorem sqStretch_apply (f : ArithmeticFunction R) (n : ℕ) :
     sqStretch f n = if IsSquare n then f n.sqrt else 0 := rfl
+
 /-- On any self-product $m \cdot m$, `sqStretch f` evaluates to $f(m)$. -/
 @[simp, grind =] theorem sqStretch_apply_mul_self (f : ArithmeticFunction R) (m : ℕ) :
     sqStretch f (m * m) = f m := by rw [sqStretch_apply, ite_eq_left ⟨m, rfl⟩, Nat.sqrt_eq]
+
 /-- On any square $m^2$, `sqStretch f` evaluates to $f(m)$. -/
 @[simp, grind =] theorem sqStretch_apply_sq (f : ArithmeticFunction R) (m : ℕ) :
     sqStretch f (m ^ 2) = f m := by rw [sq, sqStretch_apply_mul_self]
+
 /-- On any non-square natural number $n$, `sqStretch f n` vanishes. -/
 theorem sqStretch_apply_of_not_isSquare (f : ArithmeticFunction R) {n : ℕ} (hn : ¬ IsSquare n) :
     sqStretch f n = 0 := by rw [sqStretch_apply, ite_eq_right hn]
+
 /-- At `1`, `sqStretch f` agrees with `f`. -/
 @[simp] theorem sqStretch_apply_one (f : ArithmeticFunction R) : sqStretch f 1 = f 1 := by
   simpa using sqStretch_apply_mul_self f 1
+
 /-- `sqStretch` maps `0` to `0`. -/
 @[simp] theorem sqStretch_zero : sqStretch (0 : ArithmeticFunction R) = 0 := by
   ext n; simp [sqStretch_apply]
@@ -150,14 +158,17 @@ end Zero
 @[simp] theorem sqStretch_add {R : Type*} [AddCommMonoid R] (f g : ArithmeticFunction R) :
     sqStretch (f + g) = sqStretch f + sqStretch g := by
   ext n; simp only [sqStretch_apply, add_apply]; split_ifs <;> simp
+
 /-- `sqStretch` commutes with pointwise negation. -/
 @[simp] theorem sqStretch_neg {R : Type*} [AddCommGroup R] (f : ArithmeticFunction R) :
     sqStretch (-f) = -sqStretch f := by
   ext n; simp only [sqStretch_apply, neg_apply]; split_ifs <;> simp
+
 /-- `sqStretch` commutes with pointwise subtraction. -/
 @[simp] theorem sqStretch_sub {R : Type*} [AddCommGroup R] (f g : ArithmeticFunction R) :
     sqStretch (f - g) = sqStretch f - sqStretch g := by
   ext n; simp only [sqStretch_apply, sub_apply]; split_ifs <;> simp
+
 /-- `sqStretch` commutes with casting from `ArithmeticFunction ℕ` into a semiring `R`. -/
 theorem sqStretch_natCoe {R : Type*} [Semiring R] (f : ArithmeticFunction ℕ) :
     ((sqStretch f : ArithmeticFunction ℕ) : ArithmeticFunction R) =
@@ -169,10 +180,12 @@ theorem sqStretch_intCoe {R : Type*} [Ring R] (f : ArithmeticFunction ℤ) :
     ((sqStretch f : ArithmeticFunction ℤ) : ArithmeticFunction R) =
       sqStretch (f : ArithmeticFunction R) := by
   ext n; by_cases h : IsSquare n <;> simp [sqStretch_apply, h]
+
 /-- `sqStretch` distributes over pointwise multiplication `ArithmeticFunction.pmul`. -/
 theorem sqStretch_pmul {R : Type*} [MulZeroClass R] (f g : ArithmeticFunction R) :
     sqStretch (f.pmul g) = (sqStretch f).pmul (sqStretch g) := by
   ext n; simp only [sqStretch_apply, pmul_apply]; split_ifs <;> simp
+
 /-- `sqStretch` preserves Dirichlet convolution over any semiring `R`. -/
 theorem sqStretch_mul {R : Type*} [Semiring R] (f g : ArithmeticFunction R) :
     sqStretch (f * g) = sqStretch f * sqStretch g := by
@@ -214,10 +227,12 @@ convolution. -/
     ArithmeticFunction R →+* ArithmeticFunction R :=
   { toFun := fun f ↦ sqStretch f, map_one' := sqStretch_one, map_mul' := sqStretch_mul,
     map_zero' := sqStretch_zero, map_add' := sqStretch_add }
+
 /-- Unfolded `RingHom` definition of `PaperLib.ArithmeticFunction.sqStretchRingHom`. -/
 theorem sqStretchRingHom_def (R : Type*) [Semiring R] : sqStretchRingHom R =
     { toFun := fun f ↦ sqStretch f, map_one' := sqStretch_one, map_mul' := sqStretch_mul,
       map_zero' := sqStretch_zero, map_add' := sqStretch_add } := rfl
+
 /-- Evaluation of `PaperLib.ArithmeticFunction.sqStretchRingHom` on `f`. -/
 @[simp] theorem sqStretchRingHom_apply (R : Type*) [Semiring R] (f : ArithmeticFunction R) :
     sqStretchRingHom R f = sqStretch f := by ext n; rfl
@@ -257,6 +272,7 @@ theorem IsCompletelyMultiplicative.sqStretch {R : Type*} [MonoidWithZero R]
 theorem coeff_bellSeries_sqStretch_mul_two {R : Type*} [Semiring R] (f : ArithmeticFunction R)
     (p k : ℕ) : (bellSeries p (sqStretch f)).coeff (2 * k) = f (p ^ k) := by
   rw [coeff_bellSeries, mul_comm 2 k, pow_mul, sqStretch_apply_sq]
+
 /-- At any non-square $p$, odd-degree coefficients of `bellSeries p (sqStretch f)` vanish. -/
 theorem coeff_bellSeries_sqStretch_mul_two_add_one_of_not_isSquare {R : Type*} [Semiring R]
     (f : ArithmeticFunction R) {p : ℕ} (hp : ¬ IsSquare p) (k : ℕ) :
@@ -271,6 +287,7 @@ theorem coeff_bellSeries_sqStretch_mul_two_add_one {R : Type*} [Semiring R]
     (f : ArithmeticFunction R) {p : ℕ} (hp : p.Prime) (k : ℕ) :
     (bellSeries p (sqStretch f)).coeff (2 * k + 1) = 0 :=
   coeff_bellSeries_sqStretch_mul_two_add_one_of_not_isSquare f hp.prime.not_isSquare k
+
 /-- For non-square $p$, `bellSeries p (sqStretch f)` equals `(bellSeries p f).subst (X ^ 2)`. -/
 theorem bellSeries_sqStretch_of_not_isSquare {R : Type*} [CommRing R] (f : ArithmeticFunction R)
     {p : ℕ} (hp : ¬ IsSquare p) :
@@ -361,6 +378,7 @@ theorem IsMultiplicative.eulerProduct_ofPowerSeries_bellSeries {f : ArithmeticFu
 theorem IsMultiplicative.bellSeries_inv_mul {f : ArithmeticFunction R} (hf : f.IsMultiplicative)
     {p : ℕ} (hp : p.Prime) : bellSeries p (IsMultiplicative.inv hf) * bellSeries p f = 1 := by
   rw [← bellSeries_mul hp, IsMultiplicative.inv_mul hf, bellSeries_one hp]
+
 /-- Right formal power-series inverse identity for `IsMultiplicative.inv hf` at any prime $p$. -/
 theorem IsMultiplicative.mul_bellSeries_inv {f : ArithmeticFunction R} (hf : f.IsMultiplicative)
     {p : ℕ} (hp : p.Prime) : bellSeries p f * bellSeries p (IsMultiplicative.inv hf) = 1 := by
@@ -375,6 +393,7 @@ private lemma coeff_zero_one_sub_C_mul_X_mul (r : R) (F : PowerSeries R) :
     ((1 - PowerSeries.C r * PowerSeries.X) * F).coeff 0 = F.coeff 0 := by
   rw [sub_mul, one_mul, mul_assoc, map_sub, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_zero_X_mul, mul_zero, sub_zero]
+
 private lemma coeff_succ_one_sub_C_mul_X_mul (r : R) (F : PowerSeries R) (n : ℕ) :
     ((1 - PowerSeries.C r * PowerSeries.X) * F).coeff (n + 1) =
       F.coeff (n + 1) - r * F.coeff n := by
@@ -535,6 +554,7 @@ theorem one_sub_X_sq_mul_bellSeries_sqStretch_zeta {p : ℕ} (hp : p.Prime) :
     (1 - PowerSeries.X ^ 2) * bellSeries p (sqStretch (ζ : ArithmeticFunction R)) = 1 := by
   simpa using one_sub_C_mul_X_sq_mul_bellSeries_sqStretch
     (ζ : ArithmeticFunction R) 1 hp (by simpa using one_sub_X_mul_bellSeries_zeta (R := R) hp)
+
 /-- At any prime $p$, the Bell series of `sqStretch μ` is $1 - X^2$. -/
 @[simp] theorem bellSeries_sqStretch_moebius {p : ℕ} (hp : p.Prime) :
     bellSeries p (sqStretch (μ : ArithmeticFunction R)) = 1 - PowerSeries.X ^ 2 := by
@@ -550,16 +570,20 @@ section ClassicalIdentities
 private lemma eq_of_mul_eq_of_constantCoeff_eq_one {R : Type*} [CommRing R]
     {u a b : PowerSeries R} (hu : u.constantCoeff = 1) (h : u * a = u * b) : a = b :=
   (PowerSeries.isUnit_iff_constantCoeff.mpr (hu ▸ isUnit_one)).mul_left_cancel h
+
 private lemma natCoe_int_injective :
     Function.Injective ((↑) : ArithmeticFunction ℕ → ArithmeticFunction ℤ) :=
   fun _ _ h ↦ ext fun n ↦ Int.ofNat.inj (DFunLike.congr_fun h n)
+
 private lemma sqStretch_zeta_mul_sqStretch_moebius :
     sqStretch (ζ : ArithmeticFunction ℤ) * sqStretch μ = 1 := by
   rw [← sqStretch_mul, coe_zeta_mul_moebius, sqStretch_one]
+
 private lemma coe_mul_moebius {f g : ArithmeticFunction ℕ} (h : f * sqStretch ζ = g) :
     (f : ArithmeticFunction ℤ) = (g : ArithmeticFunction ℤ) * sqStretch μ := by
   rw [← mul_one (f : ArithmeticFunction ℤ), ← sqStretch_zeta_mul_sqStretch_moebius, ← mul_assoc,
     ← sqStretch_natCoe (R := ℤ) ζ, ← natCoe_mul (f := f) (g := sqStretch ζ), h]
+
 /-- **Liouville's Square-Divisor Identity**: $\zeta * \lambda = \mathrm{sqStretch}(\zeta)$. -/
 theorem zeta_mul_liouville :
     (ζ : ArithmeticFunction ℤ) * liouville = sqStretch (ζ : ArithmeticFunction ℤ) := by
@@ -580,6 +604,7 @@ theorem liouville_eq_sqStretch_zeta_mul_moebius :
     liouville = sqStretch (ζ : ArithmeticFunction ℤ) * μ := by
   rw [← zeta_mul_liouville, mul_comm (ζ : ArithmeticFunction ℤ) liouville, mul_assoc,
     coe_zeta_mul_moebius, mul_one]
+
 /-- **Gegenbauer's Squarefree-Indicator Identity**: $\mu^2 = \zeta * \mathrm{sqStretch}(\mu)$. -/
 theorem pmul_moebius_self_eq_zeta_mul_sqStretch_moebius :
     pmul μ μ = (ζ : ArithmeticFunction ℤ) * sqStretch μ := by
@@ -631,6 +656,7 @@ theorem dedekindPsi_mul_sqStretch_zeta : dedekindPsi * sqStretch ζ = σ 1 := by
 theorem coe_dedekindPsi_eq_sigma_one_mul_sqStretch_moebius :
     (dedekindPsi : ArithmeticFunction ℤ) = (σ 1 : ArithmeticFunction ℤ) * sqStretch μ :=
   coe_mul_moebius dedekindPsi_mul_sqStretch_zeta
+
 /-- **Unitary Divisor-Count Identity**: $\tau^* * \mathrm{sqStretch}(\zeta) = \sigma_0$. -/
 theorem unitaryDivisorCount_mul_sqStretch_zeta : unitaryDivisorCount * sqStretch ζ = σ 0 := by
   apply natCoe_int_injective; rw [natCoe_mul, sqStretch_natCoe (R := ℤ) ζ,
@@ -658,11 +684,13 @@ theorem coe_unitaryDivisorCount_eq_sigma_zero_mul_sqStretch_moebius :
     (unitaryDivisorCount : ArithmeticFunction ℤ) =
       (σ 0 : ArithmeticFunction ℤ) * sqStretch μ :=
   coe_mul_moebius unitaryDivisorCount_mul_sqStretch_zeta
+
 private lemma sigma_apply_prime_pow_succ (a : ℕ) {p : ℕ} (hp : p.Prime) (n : ℕ) :
     σ a (p ^ (n + 1)) = 1 + p ^ a * σ a (p ^ n) := by
   rw [sigma_apply_prime_pow hp, Finset.sum_range_succ', zero_mul, pow_zero, add_comm]; congr 1
   rw [sigma_apply_prime_pow hp, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [add_mul, one_mul, pow_add, mul_comm]
+
 /-- **Ramanujan's Divisor-Product Convolution Identity (1916)**: for all $a, b \in \mathbb{N}$,
 $(\sigma_a \cdot \sigma_b) * \mathrm{sqStretch}(\mathrm{pow}_{a+b}) =
 \zeta * \mathrm{pow}_a * \mathrm{pow}_b * \mathrm{pow}_{a+b}$ in `ArithmeticFunction ℕ`. -/
@@ -737,6 +765,7 @@ $(\sigma_0 \cdot \sigma_0) * \mathrm{sqStretch}(\zeta) = \zeta^4$ in `Arithmetic
 theorem pmul_sigma_zero_self_mul_sqStretch_zeta : pmul (σ 0) (σ 0) * sqStretch ζ = ζ ^ 4 := by
   have h := pmul_sigma_mul_sqStretch_pow 0 0; rw [zero_add, pow_zero_eq_zeta] at h
   exact h.trans (by ring)
+
 /-- Möbius-inverted form of Ramanujan's 1916 divisor-product identity in `ArithmeticFunction ℤ`. -/
 theorem coe_pmul_sigma_eq (a b : ℕ) :
     ((pmul (σ a) (σ b) : ArithmeticFunction ℕ) : ArithmeticFunction ℤ) =

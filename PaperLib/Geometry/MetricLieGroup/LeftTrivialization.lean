@@ -57,20 +57,26 @@ variable {L : Type*} [PaperLib.NormedLieRing L] [InnerProductLieAlgebra ℝ L]
 def adAdjoint (X : L) : L →ₗ[ℝ] L := LinearMap.adjoint (LieAlgebra.ad ℝ L X)
 
 theorem adAdjoint_def (X : L) : adAdjoint X = LinearMap.adjoint (LieAlgebra.ad ℝ L X) := rfl
+
 @[simp, grind =] theorem inner_adAdjoint_left (X Y Z : L) :
     ⟪adAdjoint X Y, Z⟫ = ⟪Y, ⁅X, Z⁆⟫ := by
   rw [adAdjoint_def, LinearMap.adjoint_inner_left, LieAlgebra.ad_apply]
+
 @[simp, grind =] theorem inner_adAdjoint_right (X Y Z : L) :
     ⟪Y, adAdjoint X Z⟫ = ⟪⁅X, Y⁆, Z⟫ := by
   rw [adAdjoint_def, LinearMap.adjoint_inner_right, LieAlgebra.ad_apply]
+
 @[simp, grind =] theorem adAdjoint_add (X₁ X₂ : L) :
     adAdjoint (X₁ + X₂) = adAdjoint X₁ + adAdjoint X₂ := by
   rw [adAdjoint_def, adAdjoint_def, adAdjoint_def, map_add, map_add]
+
 @[simp, grind =] theorem adAdjoint_smul (c : ℝ) (X : L) :
     adAdjoint (c • X) = c • adAdjoint X := by
   rw [adAdjoint_def, adAdjoint_def, map_smul, map_smulₛₗ, starRingEnd_apply, star_trivial]
+
 @[simp, grind =] theorem adAdjoint_zero : adAdjoint (0 : L) = 0 := by
   rw [adAdjoint_def, map_zero, map_zero]
+
 @[simp, grind =] theorem adAdjoint_neg (X : L) : adAdjoint (-X) = -adAdjoint X := by
   rw [adAdjoint_def, adAdjoint_def, map_neg, map_neg]
 
@@ -82,9 +88,11 @@ theorem metricLeviCivita_eq_half_lie_sub_adAdjoint (X Y : L) :
   rw [inner_metricLeviCivita, real_inner_smul_left, inner_sub_left, inner_sub_left,
     inner_adAdjoint_left, inner_adAdjoint_left, ← lie_skew X Z, inner_neg_right,
     real_inner_comm Y ⁅Z, X⁆, real_inner_comm X ⁅Y, Z⁆]; ring
+
 /-- The Euler--Arnold drift satisfies $B(X) = \nabla_X X = -\mathrm{ad}_X^* X$. -/
 theorem eulerArnoldDrift_eq_neg_adAdjoint_self (X : L) : eulerArnoldDrift X = -adAdjoint X X := by
   rw [eulerArnoldDrift_def, metricLeviCivita_eq_half_lie_sub_adAdjoint, lie_self, zero_sub]; module
+
 /-- For an $\mathrm{ad}$-invariant inner product, $\mathrm{ad}_X^* Y = -[X, Y]$. -/
 theorem adAdjoint_eq_neg_ad_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L)) (X Y : L) :
@@ -93,21 +101,25 @@ theorem adAdjoint_eq_neg_ad_of_lieInvariant
   have h : ⟪⁅X, Y⁆, Z⟫ = -⟪Y, ⁅X, Z⁆⟫ := by
     simpa only [innerₗ_apply_apply] using had X Y Z
   rw [inner_adAdjoint_left, inner_neg_left, h, neg_neg]
+
 /-- For an $\mathrm{ad}$-invariant inner product, $\mathrm{ad}_X^* Y = [Y, X]$. -/
 theorem adAdjoint_eq_lie_swap_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L)) (X Y : L) :
     adAdjoint X Y = ⁅Y, X⁆ := by
   rw [adAdjoint_eq_neg_ad_of_lieInvariant had, lie_skew]
+
 /-- For an $\mathrm{ad}$-invariant inner product, $\nabla_X Y = \frac{1}{2}[X, Y]$. -/
 theorem metricLeviCivita_eq_half_lie_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L)) (X Y : L) :
     metricLeviCivita X Y = (2 : ℝ)⁻¹ • ⁅X, Y⁆ := by
   rw [metricLeviCivita_eq_half_lie_sub_adAdjoint, adAdjoint_eq_neg_ad_of_lieInvariant had,
     adAdjoint_eq_neg_ad_of_lieInvariant had, ← lie_skew X Y]; module
+
 /-- For an $\mathrm{ad}$-invariant inner product, the Euler--Arnold drift vanishes. -/
 theorem eulerArnoldDrift_eq_zero_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L)) (X : L) : eulerArnoldDrift X = 0 := by
   rw [eulerArnoldDrift_def, metricLeviCivita_eq_half_lie_of_lieInvariant had, lie_self, smul_zero]
+
 /-- For an $\mathrm{ad}$-invariant inner product, $R(X, Y) Z = -\frac{1}{4}[[X, Y], Z]$. -/
 theorem metricCurvature_eq_neg_quarter_lie_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L)) (X Y Z : L) :
@@ -128,8 +140,10 @@ def metricLeviCivitaBilin : L →L[ℝ] L →L[ℝ] L :=
           map_smul' := fun c Y ↦ metricLeviCivita_smul_right c X Y }
       map_add' := fun X₁ X₂ ↦ by ext Y; exact metricLeviCivita_add_left X₁ X₂ Y
       map_smul' := fun c X ↦ by ext Y; exact metricLeviCivita_smul_left c X Y }
+
 @[simp, grind =] theorem metricLeviCivitaBilin_apply (X Y : L) :
     metricLeviCivitaBilin X Y = metricLeviCivita X Y := rfl
+
 /-- The Lie bracket bundled as a continuous bilinear map. -/
 def lieBracketBilin : L →L[ℝ] L →L[ℝ] L :=
   LinearMap.toContinuousLinearMap
@@ -139,19 +153,23 @@ def lieBracketBilin : L →L[ℝ] L →L[ℝ] L :=
           map_smul' := fun c Y ↦ lie_smul c X Y }
       map_add' := fun X₁ X₂ ↦ by ext Y; exact add_lie X₁ X₂ Y
       map_smul' := fun c X ↦ by ext Y; exact smul_lie c X Y }
+
 @[simp, grind =] theorem lieBracketBilin_apply (X Y : L) : lieBracketBilin X Y = ⁅X, Y⁆ := rfl
+
 /-- Pointwise `metricLeviCivita` preserves `ContDiff ℝ n`. -/
 theorem contDiff_metricLeviCivita {n : WithTop ℕ∞} {ξ η : ℝ → L}
     (hξ : ContDiff ℝ n ξ) (hη : ContDiff ℝ n η) :
     ContDiff ℝ n (fun t ↦ metricLeviCivita (ξ t) (η t)) := by
   simpa only [Function.comp_apply, metricLeviCivitaBilin_apply] using
     (metricLeviCivitaBilin.contDiff.comp hξ).clm_apply hη
+
 /-- Pointwise `metricLeviCivita` preserves `ContDiffOn ℝ n`. -/
 theorem contDiffOn_metricLeviCivita {n : WithTop ℕ∞} {s : Set ℝ} {ξ η : ℝ → L}
     (hξ : ContDiffOn ℝ n ξ s) (hη : ContDiffOn ℝ n η s) :
     ContDiffOn ℝ n (fun t ↦ metricLeviCivita (ξ t) (η t)) s := by
   simpa only [Function.comp_apply, metricLeviCivitaBilin_apply] using
     (metricLeviCivitaBilin.contDiff.comp_contDiffOn hξ).clm_apply hη
+
 private theorem bilin_hasDerivWithinAt (B : L →ₗ[ℝ] L →ₗ[ℝ] L)
     {ξ η : ℝ → L} {ξ' η' : L} {s : Set ℝ} {t : ℝ}
     (hξ : HasDerivWithinAt ξ ξ' s t) (hη : HasDerivWithinAt η η' s t) :
@@ -202,6 +220,7 @@ theorem hasDerivWithinAt_metricLeviCivita {ξ η : ℝ → L} {ξ' η' : L} {s :
     HasDerivWithinAt (fun r ↦ metricLeviCivita (ξ r) (η r))
       (metricLeviCivita ξ' (η t) + metricLeviCivita (ξ t) η') s t :=
   bilin_hasDerivWithinAt metricLeviCivitaBilin.toLinearMap₁₂ hξ hη
+
 /-- Product rule for `t ↦ metricLeviCivita (ξ t) (η t)`. -/
 theorem hasDerivAt_metricLeviCivita {ξ η : ℝ → L} {ξ' η' : L} {t : ℝ}
     (hξ : HasDerivAt ξ ξ' t) (hη : HasDerivAt η η' t) :
@@ -209,11 +228,13 @@ theorem hasDerivAt_metricLeviCivita {ξ η : ℝ → L} {ξ' η' : L} {t : ℝ}
       (metricLeviCivita ξ' (η t) + metricLeviCivita (ξ t) η') t :=
   hasDerivWithinAt_univ.mp
     (hasDerivWithinAt_metricLeviCivita hξ.hasDerivWithinAt hη.hasDerivWithinAt)
+
 /-- Within-set product rule for `t ↦ ⁅ξ t, η t⁆`. -/
 theorem hasDerivWithinAt_lie {ξ η : ℝ → L} {ξ' η' : L} {s : Set ℝ} {t : ℝ}
     (hξ : HasDerivWithinAt ξ ξ' s t) (hη : HasDerivWithinAt η η' s t) :
     HasDerivWithinAt (fun r ↦ ⁅ξ r, η r⁆) (⁅ξ', η t⁆ + ⁅ξ t, η'⁆) s t :=
   bilin_hasDerivWithinAt lieBracketBilin.toLinearMap₁₂ hξ hη
+
 /-- Product rule for `t ↦ ⁅ξ t, η t⁆`. -/
 theorem hasDerivAt_lie {ξ η : ℝ → L} {ξ' η' : L} {t : ℝ}
     (hξ : HasDerivAt ξ ξ' t) (hη : HasDerivAt η η' t) :
@@ -224,16 +245,21 @@ theorem hasDerivAt_lie {ξ η : ℝ → L} {ξ' η' : L} {t : ℝ}
 $D_\xi^{\mathrm{within}} \eta(t) = \dot{\eta}_s(t) + \nabla^{\mathfrak{g}}_{\xi(t)} \eta(t)$. -/
 def covDerivLieCurveWithin (ξ η : ℝ → L) (s : Set ℝ) (t : ℝ) : L :=
   derivWithin η s t + metricLeviCivita (ξ t) (η t)
+
 /-- Unrestricted left-trivialized covariant derivative operator. -/
 def covDerivLieCurve (ξ η : ℝ → L) (t : ℝ) : L :=
   deriv η t + metricLeviCivita (ξ t) (η t)
+
 theorem covDerivLieCurveWithin_def (ξ η : ℝ → L) (s : Set ℝ) (t : ℝ) :
     covDerivLieCurveWithin ξ η s t = derivWithin η s t + metricLeviCivita (ξ t) (η t) := rfl
+
 theorem covDerivLieCurve_def (ξ η : ℝ → L) (t : ℝ) :
     covDerivLieCurve ξ η t = deriv η t + metricLeviCivita (ξ t) (η t) := rfl
+
 @[simp, grind =] theorem covDerivLieCurveWithin_univ (ξ η : ℝ → L) :
     covDerivLieCurveWithin ξ η Set.univ = covDerivLieCurve ξ η := by
   funext t; rw [covDerivLieCurveWithin_def, covDerivLieCurve_def, derivWithin_univ]
+
 /-- Metric compatibility of `covDerivLieCurveWithin`. -/
 theorem hasDerivWithinAt_inner_eq_covDerivLieCurveWithin {ξ η₁ η₂ : ℝ → L}
     {s : Set ℝ} {t : ℝ}
@@ -249,6 +275,7 @@ theorem hasDerivWithinAt_inner_eq_covDerivLieCurveWithin {ξ η₁ η₂ : ℝ �
     rw [covDerivLieCurveWithin_def, covDerivLieCurveWithin_def, inner_add_left, inner_add_right]
     linarith
   rwa [← heq]
+
 /-- For an $\mathrm{ad}$-invariant inner product, $D_\xi \xi = \dot{\xi}$ within `s`. -/
 theorem covDerivLieCurveWithin_self_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L))
@@ -256,12 +283,14 @@ theorem covDerivLieCurveWithin_self_of_lieInvariant
     covDerivLieCurveWithin ξ ξ s t = derivWithin ξ s t := by
   rw [covDerivLieCurveWithin_def, metricLeviCivita_eq_half_lie_of_lieInvariant had, lie_self,
     smul_zero, add_zero]
+
 /-- For an $\mathrm{ad}$-invariant inner product, $D_\xi \xi = \dot{\xi}$. -/
 theorem covDerivLieCurve_self_of_lieInvariant
     (had : LinearMap.BilinForm.lieInvariant L (innerₗ L)) (ξ : ℝ → L) (t : ℝ) :
     covDerivLieCurve ξ ξ t = deriv ξ t := by
   rw [← congrFun (covDerivLieCurveWithin_univ ξ ξ) t,
     covDerivLieCurveWithin_self_of_lieInvariant had, derivWithin_univ]
+
 /-- **Bi-invariant cubic operator reduction (within `s`):**
 $D_\xi \xi^{(2)}(t) + R(\xi^{(1)}(t), \xi(t))\xi(t) = \dddot{\xi}(t) + [\xi(t), \ddot{\xi}(t)]$. -/
 theorem biInvariant_cubic_operator_within_eq
@@ -294,6 +323,7 @@ theorem biInvariant_cubic_operator_within_eq
   rw [covDerivLieCurveWithin_def, hξ₂_deriv.derivWithin hs,
     metricLeviCivita_eq_half_lie_of_lieInvariant had, hξ₂_eq, hcurv]
   dsimp only; rw [lie_self, zero_add, lie_add, lie_smul]; module
+
 /-- **Bi-invariant cubic operator reduction (unrestricted):**
 $D_\xi \xi^{(2)}(t) + R(\xi^{(1)}(t), \xi(t))\xi(t) = \dddot{\xi}(t) + [\xi(t), \ddot{\xi}(t)]$. -/
 theorem biInvariant_cubic_operator_eq
@@ -331,58 +361,74 @@ $\xi_s(t) = d(L_{g(t)^{-1}})_{g(t)}(\dot{g}_s(t))$. -/
 def leftTrivializedVelocityWithin (g : ℝ → G) (s : Set ℝ) (t : ℝ) :
     TangentSpace I (1 : G) :=
   mfderiv I I ((g t)⁻¹ * ·) (g t) (curveVelocityWithin I g s t)
+
 variable (I) in
 /-- Unrestricted left-trivialized velocity $\xi(t) = d(L_{g(t)^{-1}})_{g(t)}(\dot{g}(t))$. -/
 def leftTrivializedVelocity (g : ℝ → G) (t : ℝ) : TangentSpace I (1 : G) :=
   leftTrivializedVelocityWithin I g Set.univ t
+
 theorem leftTrivializedVelocityWithin_def (g : ℝ → G) (s : Set ℝ) (t : ℝ) :
     leftTrivializedVelocityWithin I g s t =
       mfderiv I I ((g t)⁻¹ * ·) (g t) (curveVelocityWithin I g s t) := rfl
+
 @[simp, grind =] theorem leftTrivializedVelocityWithin_univ (g : ℝ → G) :
     leftTrivializedVelocityWithin I g Set.univ = leftTrivializedVelocity I g := rfl
+
 theorem leftTrivializedVelocity_def (g : ℝ → G) (t : ℝ) :
     leftTrivializedVelocity I g t = mfderiv I I ((g t)⁻¹ * ·) (g t) (curveVelocity I g t) := by
   rw [← congrFun (leftTrivializedVelocityWithin_univ (I := I) g) t,
     leftTrivializedVelocityWithin_def, curveVelocityWithin_univ]
+
 @[simp] theorem leftTrivializedVelocityWithin_const (x : G) (s : Set ℝ) (t : ℝ) :
     leftTrivializedVelocityWithin I (fun _ : ℝ ↦ x) s t = 0 := by
   rw [leftTrivializedVelocityWithin_def, curveVelocityWithin_const, map_zero]; rfl
+
 @[simp] theorem leftTrivializedVelocity_const (x : G) (t : ℝ) :
     leftTrivializedVelocity I (fun _ : ℝ ↦ x) t = 0 :=
   leftTrivializedVelocityWithin_const x Set.univ t
+
 @[simp, grind =] theorem mulInvariantVectorField_leftTrivializedVelocityWithin
     [ContMDiffMul I 1 G] (g : ℝ → G) (s : Set ℝ) (t : ℝ) :
     mulInvariantVectorField (leftTrivializedVelocityWithin I g s t) (g t) =
       curveVelocityWithin I g s t := TauCeti.mulInvariantVectorField_mfderiv_inv_mul _
+
 @[simp, grind =] theorem mulInvariantVectorField_leftTrivializedVelocity [ContMDiffMul I 1 G]
     (g : ℝ → G) (t : ℝ) :
     mulInvariantVectorField (leftTrivializedVelocity I g t) (g t) = curveVelocity I g t := by
   rw [← curveVelocityWithin_univ]
   exact mulInvariantVectorField_leftTrivializedVelocityWithin (I := I) g Set.univ t
+
 variable (I) in
 /-- Left-trivialization of a vector field `X` along `g : ℝ → G`. -/
 def leftTrivializedField (g : ℝ → G) (X : ∀ t : ℝ, TangentSpace I (g t)) (t : ℝ) :
     TangentSpace I (1 : G) := mfderiv I I ((g t)⁻¹ * ·) (g t) (X t)
+
 variable (I) in
 /-- Left-translated vector field along `g : ℝ → G` reconstructed from a curve in `T_1 G`. -/
 def leftInvariantFieldAlongCurve (g : ℝ → G) (η : ℝ → TangentSpace I (1 : G)) (t : ℝ) :
     TangentSpace I (g t) := mulInvariantVectorField (η t) (g t)
+
 theorem leftTrivializedField_def (g : ℝ → G) (X : ∀ t : ℝ, TangentSpace I (g t)) (t : ℝ) :
     leftTrivializedField I g X t = mfderiv I I ((g t)⁻¹ * ·) (g t) (X t) := rfl
+
 theorem leftInvariantFieldAlongCurve_def (g : ℝ → G)
     (η : ℝ → TangentSpace I (1 : G)) (t : ℝ) :
     leftInvariantFieldAlongCurve I g η t = mulInvariantVectorField (η t) (g t) := rfl
+
 @[simp, grind =] theorem leftInvariantFieldAlongCurve_leftTrivializedField [ContMDiffMul I 1 G]
     (g : ℝ → G) (X : ∀ t : ℝ, TangentSpace I (g t)) (t : ℝ) :
     leftInvariantFieldAlongCurve I g (leftTrivializedField I g X) t = X t :=
   TauCeti.mulInvariantVectorField_mfderiv_inv_mul (X t)
+
 @[simp, grind =] theorem leftTrivializedField_leftInvariantFieldAlongCurve [ContMDiffMul I 1 G]
     (g : ℝ → G) (η : ℝ → TangentSpace I (1 : G)) (t : ℝ) :
     leftTrivializedField I g (leftInvariantFieldAlongCurve I g η) t = η t :=
   TauCeti.mfderiv_inv_mul_mulInvariantVectorField (η t) (g t)
+
 @[simp] theorem leftTrivializedField_curveVelocityWithin (g : ℝ → G) (s : Set ℝ) (t : ℝ) :
     leftTrivializedField I g (curveVelocityWithin I g s) t =
       leftTrivializedVelocityWithin I g s t := rfl
+
 @[simp] theorem leftTrivializedField_curveVelocity (g : ℝ → G) (t : ℝ) :
     leftTrivializedField I g (curveVelocity I g) t = leftTrivializedVelocity I g t := by
   rw [leftTrivializedField_def, leftTrivializedVelocity_def]
@@ -449,6 +495,7 @@ theorem curveVelocityWithin_inv_mul {g₁ g₂ : ℝ → G} {s : Set ℝ} {t : �
     rw [← mulInvariantVectorField_leftTrivializedVelocityWithin g₂ s t,
       mfderiv_mul_left_mulInvariantVectorField]
   exact congrArg₂ (· + ·) hfirst hsecond
+
 /-- **Unrestricted relative configuration kinematics.** -/
 theorem curveVelocity_inv_mul {g₁ g₂ : ℝ → G} {t : ℝ}
     (hg₁ : MDifferentiableAt 𝓘(ℝ, ℝ) I g₁ t)
@@ -472,23 +519,29 @@ variable (I) in
 /-- Left-trivialized covariant derivative within `s` on `TangentSpace I (1 : G)`. -/
 def leftTrivializedCovDerivWithin (ξ η : ℝ → TangentSpace I (1 : G)) (s : Set ℝ) (t : ℝ) :
     TangentSpace I (1 : G) := LieAlgebra.covDerivLieCurveWithin ξ η s t
+
 variable (I) in
 /-- Unrestricted left-trivialized covariant derivative on `TangentSpace I (1 : G)`. -/
 def leftTrivializedCovDeriv (ξ η : ℝ → TangentSpace I (1 : G)) (t : ℝ) :
     TangentSpace I (1 : G) := leftTrivializedCovDerivWithin I ξ η Set.univ t
+
 variable (I) in
 /-- Left-trivialized algebraic Riemann curvature on `TangentSpace I (1 : G)`. -/
 def leftTrivializedCurvature (a b c : TangentSpace I (1 : G)) : TangentSpace I (1 : G) :=
   LieAlgebra.metricCurvature a b c
+
 theorem leftTrivializedCovDerivWithin_def (ξ η : ℝ → TangentSpace I (1 : G))
     (s : Set ℝ) (t : ℝ) :
     leftTrivializedCovDerivWithin I ξ η s t = LieAlgebra.covDerivLieCurveWithin ξ η s t := rfl
+
 @[simp, grind =] theorem leftTrivializedCovDerivWithin_univ
     (ξ η : ℝ → TangentSpace I (1 : G)) :
     leftTrivializedCovDerivWithin I ξ η Set.univ = leftTrivializedCovDeriv I ξ η := rfl
+
 theorem leftTrivializedCovDeriv_def (ξ η : ℝ → TangentSpace I (1 : G)) (t : ℝ) :
     leftTrivializedCovDeriv I ξ η t = LieAlgebra.covDerivLieCurve ξ η t :=
   congrFun (LieAlgebra.covDerivLieCurveWithin_univ ξ η) t
+
 theorem leftTrivializedCurvature_def (a b c : TangentSpace I (1 : G)) :
     leftTrivializedCurvature I a b c = LieAlgebra.metricCurvature a b c := rfl
 end LeftTrivializedCovDeriv
@@ -566,6 +619,7 @@ theorem alongCurveWithin_leftInvariantFieldAlongCurve (hcov : cov.IsLeviCivitaCo
   rw [leftTrivializedCovDerivWithin_def, LieAlgebra.covDerivLieCurveWithin_def,
     hderiv_η, hconn_η, ← Finset.sum_add_distrib]
   simp only [GroupLieAlgebra.mulInvariantVectorField_apply, map_sum]; rfl
+
 /-- Unrestricted left-trivialized covariant derivative along a curve. -/
 theorem alongCurve_leftInvariantFieldAlongCurve (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -577,6 +631,7 @@ theorem alongCurve_leftInvariantFieldAlongCurve (hcov : cov.IsLeviCivitaConnecti
   simpa only [alongCurveWithin_univ, leftTrivializedVelocityWithin_univ,
     leftTrivializedCovDerivWithin_univ] using hcov.alongCurveWithin_leftInvariantFieldAlongCurve hL
       (s := Set.univ) uniqueDiffWithinAt_univ hg.mdifferentiableWithinAt hη.differentiableWithinAt
+
 /-- Left-trivialization of `cov.alongCurveWithin g X s`. -/
 theorem leftTrivialized_alongCurveWithin (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -592,6 +647,7 @@ theorem leftTrivialized_alongCurveWithin (hcov : cov.IsLeviCivitaConnection)
   rw [leftTrivializedField_def]; conv_lhs => rw [hXeq]
   rw [hcov.alongCurveWithin_leftInvariantFieldAlongCurve hL hs hg hX,
     TauCeti.mfderiv_inv_mul_mulInvariantVectorField]
+
 /-- Unrestricted left-trivialization of `cov.alongCurve g X`. -/
 theorem leftTrivialized_alongCurve (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -606,6 +662,7 @@ theorem leftTrivialized_alongCurve (hcov : cov.IsLeviCivitaConnection)
   simpa only [hfun, leftTrivializedVelocityWithin_univ, leftTrivializedCovDerivWithin_univ] using
     hcov.leftTrivialized_alongCurveWithin hL (s := Set.univ)
       uniqueDiffWithinAt_univ hg.mdifferentiableWithinAt hX.differentiableWithinAt
+
 /-- First covariant derivative (acceleration) in left trivialization (within `s`). -/
 theorem accelerationWithin_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -621,6 +678,7 @@ theorem accelerationWithin_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaCo
     funext fun r ↦ (mulInvariantVectorField_leftTrivializedVelocityWithin g s r).symm
   rw [cov.accelerationWithin_def, hv]
   exact hcov.alongCurveWithin_leftInvariantFieldAlongCurve hL hs hg hξ
+
 /-- Unrestricted left-trivialized covariant acceleration. -/
 theorem acceleration_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -632,6 +690,7 @@ theorem acceleration_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnecti
   simpa only [accelerationWithin_univ, leftTrivializedVelocityWithin_univ,
     leftTrivializedCovDerivWithin_univ] using hcov.accelerationWithin_eq_mulInvariantVectorField hL
       (s := Set.univ) uniqueDiffWithinAt_univ hg.mdifferentiableWithinAt hξ.differentiableWithinAt
+
 /-- Second iterated covariant derivative in left trivialization (within `s`). -/
 theorem iteratedCovDeriv_two_within_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -652,6 +711,7 @@ theorem iteratedCovDeriv_two_within_eq_mulInvariantVectorField (hcov : cov.IsLev
   rw [cov.alongCurveWithin_congr g _ (Filter.eventually_iff.mpr <|
       Filter.mem_of_superset self_mem_nhdsWithin fun r hr ↦ hacc r hr) (hacc t ht)]
   exact hcov.alongCurveWithin_leftInvariantFieldAlongCurve hL (hs t ht) (hg t ht) hξ₁
+
 /-- Unrestricted second iterated covariant derivative in left trivialization. -/
 theorem iteratedCovDeriv_two_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -671,6 +731,7 @@ theorem iteratedCovDeriv_two_eq_mulInvariantVectorField (hcov : cov.IsLeviCivita
       using hξ₁.differentiableWithinAt (s := Set.univ))
   simpa only [hacc_fun, alongCurveWithin_univ, leftTrivializedVelocityWithin_univ,
     leftTrivializedCovDerivWithin_univ] using h
+
 /-- Third iterated covariant derivative in left trivialization (within `s`). -/
 theorem iteratedCovDeriv_three_within_eq_mulInvariantVectorField
     (hcov : cov.IsLeviCivitaConnection)
@@ -699,6 +760,7 @@ theorem iteratedCovDeriv_three_within_eq_mulInvariantVectorField
   rw [cov.alongCurveWithin_congr g _ (Filter.eventually_iff.mpr <|
       Filter.mem_of_superset self_mem_nhdsWithin fun r hr ↦ hjerk r hr) (hjerk t ht)]
   exact hcov.alongCurveWithin_leftInvariantFieldAlongCurve hL (hs t ht) (hg t ht) hξ₂
+
 /-- Unrestricted third iterated covariant derivative in left trivialization. -/
 theorem iteratedCovDeriv_three_eq_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -755,6 +817,7 @@ theorem curvatureTensor_accelerationWithin_curveVelocityWithin
   rw [hcov.accelerationWithin_eq_mulInvariantVectorField hL hs hg hξ,
     ← mulInvariantVectorField_leftTrivializedVelocityWithin g s t,
     hcov.curvatureTensor_mulInvariantVectorField_eq_metricCurvature hL]; rfl
+
 /-- Unrestricted left-invariance of $R_{g(t)}(D_t \dot{g}(t), \dot{g}(t))\dot{g}(t)$. -/
 theorem curvatureTensor_acceleration_curveVelocity (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -769,6 +832,7 @@ theorem curvatureTensor_acceleration_curveVelocity (hcov : cov.IsLeviCivitaConne
     leftTrivializedVelocityWithin_univ, leftTrivializedCovDerivWithin_univ] using
     hcov.curvatureTensor_accelerationWithin_curveVelocityWithin hL (s := Set.univ)
       uniqueDiffWithinAt_univ hg.mdifferentiableWithinAt hξ.differentiableWithinAt
+
 /-- At the identity, `cov.curvatureTensor 1` agrees with `leftTrivializedCurvature`. -/
 theorem curvatureTensor_one_eq_metricCurvature (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (x : G) (a b : TangentSpace I (1 : G)),
@@ -778,6 +842,7 @@ theorem curvatureTensor_one_eq_metricCurvature (hcov : cov.IsLeviCivitaConnectio
   rw [leftTrivializedCurvature_def]
   simpa only [mulInvariantVectorField_one] using
     hcov.curvatureTensor_mulInvariantVectorField_eq_metricCurvature hL a b c 1
+
 /-- **Bi-invariant cubic Euler--Lagrange operator along a curve:**
 $D_t^3 \dot{g}(t) + R_{g(t)}(D_t \dot{g}(t), \dot{g}(t))\dot{g}(t)
   = d(L_{g(t)})_1(\dddot{\xi}(t) + [\xi(t), \ddot{\xi}(t)])$. -/
@@ -839,6 +904,7 @@ theorem riemannianEDist_mul_left {G : Type*} [TopologicalSpace G] [ChartedSpace 
     (k x y : G) :
     Manifold.riemannianEDist I (k * x) (k * y) = Manifold.riemannianEDist I x y := by
   simpa only [mulLeftIsom_apply] using (mulLeftIsom hL k).riemannianEDist_eq x y
+
 /-- Left-invariance of `edist` for a left-invariant Riemannian manifold. -/
 theorem edist_mul_left {G : Type*} [PseudoEMetricSpace G] [ChartedSpace H G] [Group G]
     [LieGroup I ∞ G] [RiemannianBundle (fun x : G ↦ TangentSpace I x)]
@@ -847,6 +913,7 @@ theorem edist_mul_left {G : Type*} [PseudoEMetricSpace G] [ChartedSpace H G] [Gr
       ⟪mulInvariantVectorField a x, mulInvariantVectorField c x⟫ = ⟪a, c⟫)
     (k x y : G) : edist (k * x) (k * y) = edist x y := by
   simpa only [mulLeftIsom_apply] using IsometryClass.isometry (mulLeftIsom hL k) x y
+
 /-- Left-invariance of `dist` for a left-invariant Riemannian manifold. -/
 theorem dist_mul_left {G : Type*} [PseudoMetricSpace G] [ChartedSpace H G] [Group G]
     [LieGroup I ∞ G] [RiemannianBundle (fun x : G ↦ TangentSpace I x)]
@@ -885,6 +952,7 @@ theorem mfderiv_mul_left_mgradient
     inner_mgradient]
   change mvfderiv I (f ∘ (k * ·)) x v = _
   rw [mvfderiv_comp_apply x hf hmul v, hw]
+
 /-- **Left-trivialized partial gradient identity for diagonally left-invariant potentials:**
 $\mathrm{grad}_1 V(x, y) = d(L_x)_1(\mathrm{grad}_1 V(1, x^{-1} y))$. -/
 theorem mgradient_fst_mul_left_invariant
@@ -909,6 +977,7 @@ theorem mgradient_fst_mul_left_invariant
         mvfderiv I (fun z ↦ V z y) a u := by
     rintro _ rfl u hu; exact congrArg (mvfderiv I (fun z ↦ V z y) (x * 1)) hu.symm
   exact hcast x (mul_one x) (mulInvariantVectorField v x) rfl
+
 /-- **Left-trivialized partial gradient at the identity:**
 $d(L_{x^{-1}})_x(\mathrm{grad}_1 V(x, y)) = \mathrm{grad}_1 V(1, x^{-1} y)$. -/
 theorem mfderiv_inv_mul_mgradient_fst
@@ -932,6 +1001,7 @@ theorem dist_sq_potential_diag_left_invariant {G : Type*} [PseudoMetricSpace G] 
       ⟪mulInvariantVectorField a x, mulInvariantVectorField c x⟫ = ⟪a, c⟫)
     (φ : ℝ → ℝ) (k x y : G) : φ (dist (k * x) (k * y) ^ 2) = φ (dist x y ^ 2) := by
   rw [TauCeti.dist_mul_left hL]
+
 /-- Any distance-squared potential $V(x, y) = \phi(\mathrm{dist}(x, y)^2)$ is symmetric. -/
 theorem dist_sq_potential_symm {X : Type*} [PseudoMetricSpace X] (φ : ℝ → ℝ) (x y : X) :
     φ (dist x y ^ 2) = φ (dist y x ^ 2) := by rw [dist_comm]
@@ -950,12 +1020,14 @@ theorem so3_lieInvariant_inner :
   rw [EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct,
     dotProduct, dotProduct, Fin.sum_univ_three, Fin.sum_univ_three]
   simp only [star_trivial, toEuclidean_lie_zero, toEuclidean_lie_one, toEuclidean_lie_two]; ring
+
 /-- On `Milnor3 1 1 1`, $\mathrm{ad}_{e_0}^* e_1 = -e_2$. -/
 theorem so3_adAdjoint_zero_one :
     adAdjoint (orthonormalBasis 1 1 1 0) (orthonormalBasis 1 1 1 1) =
       -(orthonormalBasis 1 1 1 2) := by
   rw [adAdjoint_eq_neg_ad_of_lieInvariant so3_lieInvariant_inner,
     (isMilnorBasis 1 1 1).lie_zero_one, one_smul]
+
 /-- Non-commuting curve witness on `Milnor3 1 1 1`: $D_{e_0} e_1(t) = \frac{1}{2} e_2 \ne 0$. -/
 theorem so3_covDerivLieCurve_const_ne_zero (t : ℝ) :
     covDerivLieCurve (fun _ : ℝ ↦ orthonormalBasis 1 1 1 0)
@@ -966,12 +1038,14 @@ theorem so3_covDerivLieCurve_const_ne_zero (t : ℝ) :
   intro h; have h0 := congrArg (fun x : Milnor3 1 1 1 ↦ x.toEuclidean 2) h
   simp only [toEuclidean_smul, toEuclidean_orthonormalBasis, ↓reduceIte, mul_one] at h0
   change (2 : ℝ)⁻¹ = 0 at h0; norm_num at h0
+
 /-- Exact curvature witness on `Milnor3 1 1 1`: $R(e_0, e_1) e_1 = \frac{1}{4} e_0$. -/
 theorem so3_metricCurvature_zero_one_one :
     metricCurvature (orthonormalBasis 1 1 1 0) (orthonormalBasis 1 1 1 1)
       (orthonormalBasis 1 1 1 1) = (4 : ℝ)⁻¹ • orthonormalBasis 1 1 1 0 := by
   rw [metricCurvature_eq_neg_quarter_lie_of_lieInvariant so3_lieInvariant_inner,
     (isMilnorBasis 1 1 1).lie_zero_one, one_smul, (isMilnorBasis 1 1 1).lie_two_one]; module
+
 /-- Curvature sign-sharpness witness on `Milnor3 1 1 1`:
 $R(e_0, e_1) e_1 \ne -\frac{1}{4} e_0$. -/
 theorem so3_metricCurvature_zero_one_one_ne_neg :
@@ -981,6 +1055,7 @@ theorem so3_metricCurvature_zero_one_one_ne_neg :
   intro h; have h0 := congrArg (fun x : Milnor3 1 1 1 ↦ x.toEuclidean 0) h
   simp only [toEuclidean_smul, toEuclidean_orthonormalBasis, ↓reduceIte, mul_one] at h0
   norm_num at h0
+
 /-- Non-bi-invariant witness on `Milnor3 2 1 1`: the inner product is not
 $\mathrm{ad}$-invariant. -/
 theorem not_lieInvariant_inner_two_one_one :

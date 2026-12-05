@@ -750,7 +750,9 @@ theorem normTM1UnivEvalInSpace_eq_true_iff (N : NormTM1) (S : ℕ) (input : List
 /-! ### Section 2: Computable Finite-Window Table Simulator -/
 
 private def headMoveToNat : HeadMove → ℕ | .left => 0 | .stay => 1 | .right => 2
+
 private def natToOptBool : ℕ → Option Bool | 0 => none | 1 => some false | _ => some true
+
 private def natToHeadMove : ℕ → HeadMove | 0 => .left | 1 => .stay | _ => .right
 
 private def rawMoveNat (p bound : ℕ) (d : ℕ) : ℕ :=

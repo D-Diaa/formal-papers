@@ -48,47 +48,65 @@ section Predicates
 variable {R s : ℕ} (P : MultirateButcherTableau R s)
 /-- Row sum `ρ_i^{(r)} = ∑_j a_{ij}^{(r)}` of matrix row `i` in component `r`. -/
 def rowSum (r : Fin R) (i : Fin s) : ℝ := ∑ j, (P.tableau r).matrix i j
+
 lemma rowSum_def (r : Fin R) (i : Fin s) : P.rowSum r i = ∑ j, (P.tableau r).matrix i j := rfl
+
 @[simp, grind =] lemma rowSum_apply (r : Fin R) (i : Fin s) :
     P.rowSum r i = ∑ j, (P.tableau r).matrix i j := rfl
+
 /-- Shared abscissae `c^{(r₁)} = c^{(r₂)}` across all components. -/
 def HasSharedNodes : Prop := ∀ r₁ r₂, (P.tableau r₁).nodes = (P.tableau r₂).nodes
+
 lemma hasSharedNodes_def :
     P.HasSharedNodes = ∀ r₁ r₂, (P.tableau r₁).nodes = (P.tableau r₂).nodes := rfl
+
 /-- Shared quadrature weights `b^{(r₁)} = b^{(r₂)}` across all components. -/
 def HasSharedWeights : Prop := ∀ r₁ r₂, (P.tableau r₁).weights = (P.tableau r₂).weights
+
 lemma hasSharedWeights_def :
     P.HasSharedWeights = ∀ r₁ r₂, (P.tableau r₁).weights = (P.tableau r₂).weights := rfl
+
 /-- Internal consistency: each component is node-consistent and all share abscissae. -/
 def IsInternallyConsistent : Prop := (∀ r, (P.tableau r).IsNodeConsistent) ∧ P.HasSharedNodes
+
 lemma isInternallyConsistent_def :
     P.IsInternallyConsistent = ((∀ r, (P.tableau r).IsNodeConsistent) ∧ P.HasSharedNodes) := rfl
+
 /-- Explicitness of every constituent Butcher tableau. -/
 def IsExplicit : Prop := ∀ r, (P.tableau r).IsExplicit
+
 lemma isExplicit_def : P.IsExplicit = ∀ r, (P.tableau r).IsExplicit := rfl
+
 /-- P-series order-1 conditions (`R` equations). -/
 def IsPSeriesOrderOne : Prop := ∀ r, (∑ i, (P.tableau r).weights i) = 1
+
 lemma isPSeriesOrderOne_def : P.IsPSeriesOrderOne = ∀ r, (∑ i, (P.tableau r).weights i) = 1 := rfl
+
 /-- P-series order-2 conditions (`R + R^2` equations). -/
 def IsPSeriesOrderTwo : Prop :=
   P.IsPSeriesOrderOne ∧ ∀ r₁ r₂, (∑ i, (P.tableau r₁).weights i * P.rowSum r₂ i) = 1 / 2
+
 lemma isPSeriesOrderTwo_def : P.IsPSeriesOrderTwo =
     (P.IsPSeriesOrderOne ∧ ∀ r₁ r₂, (∑ i, (P.tableau r₁).weights i * P.rowSum r₂ i) = 1 / 2) := rfl
+
 /-- P-series order-3 conditions (`R + R^2 + 2 R^3` equations). -/
 def IsPSeriesOrderThree : Prop :=
   P.IsPSeriesOrderTwo ∧
     (∀ r₁ r₂ r₃, (∑ i, (P.tableau r₁).weights i * P.rowSum r₂ i * P.rowSum r₃ i) = 1 / 3) ∧
     ∀ r₁ r₂ r₃, (∑ i, ∑ j, (P.tableau r₁).weights i * (P.tableau r₂).matrix i j * P.rowSum r₃ j) =
       1 / 6
+
 lemma isPSeriesOrderThree_def : P.IsPSeriesOrderThree =
     (P.IsPSeriesOrderTwo ∧
       (∀ r₁ r₂ r₃, (∑ i, (P.tableau r₁).weights i * P.rowSum r₂ i * P.rowSum r₃ i) = 1 / 3) ∧
       ∀ r₁ r₂ r₃, (∑ i, ∑ j, (P.tableau r₁).weights i * (P.tableau r₂).matrix i j *
         P.rowSum r₃ j) = 1 / 6) := rfl
+
 /-- Order-4 coupled tall-chain P-tree condition `bᵀ A^{(r₁)} A^{(r₂)} c = 1 / 24`. -/
 def HasOrderFourCoupling : Prop :=
   ∀ r₁ r₂, (∑ i, ∑ j, ∑ k, (P.tableau r₁).weights i * (P.tableau r₁).matrix i j *
     (P.tableau r₂).matrix j k * (P.tableau r₂).nodes k) = 1 / 24
+
 lemma hasOrderFourCoupling_def : P.HasOrderFourCoupling = ∀ r₁ r₂,
     (∑ i, ∑ j, ∑ k, (P.tableau r₁).weights i * (P.tableau r₁).matrix i j *
       (P.tableau r₂).matrix j k * (P.tableau r₂).nodes k) = 1 / 24 := rfl
@@ -97,20 +115,27 @@ section PredicateIffs
 variable {R s : ℕ} {P : MultirateButcherTableau R s}
 @[simp, grind =] lemma hasSharedNodes_iff :
     P.HasSharedNodes ↔ ∀ r₁ r₂, (P.tableau r₁).nodes = (P.tableau r₂).nodes := Iff.rfl
+
 @[simp, grind =] lemma hasSharedWeights_iff :
     P.HasSharedWeights ↔ ∀ r₁ r₂, (P.tableau r₁).weights = (P.tableau r₂).weights := Iff.rfl
+
 @[simp, grind =] lemma isInternallyConsistent_iff :
     P.IsInternallyConsistent ↔ (∀ r, (P.tableau r).IsNodeConsistent) ∧ P.HasSharedNodes := Iff.rfl
+
 @[simp, grind =] lemma isExplicit_iff : P.IsExplicit ↔ ∀ r, (P.tableau r).IsExplicit := Iff.rfl
+
 @[simp, grind =] lemma isPSeriesOrderOne_iff :
     P.IsPSeriesOrderOne ↔ ∀ r, (∑ i, (P.tableau r).weights i) = 1 := Iff.rfl
+
 @[simp, grind =] lemma isPSeriesOrderTwo_iff : P.IsPSeriesOrderTwo ↔
     P.IsPSeriesOrderOne ∧ ∀ r₁ r₂, (∑ i, (P.tableau r₁).weights i * P.rowSum r₂ i) = 1 / 2 :=
   Iff.rfl
+
 @[simp, grind =] lemma isPSeriesOrderThree_iff : P.IsPSeriesOrderThree ↔ P.IsPSeriesOrderTwo ∧
     (∀ r₁ r₂ r₃, (∑ i, (P.tableau r₁).weights i * P.rowSum r₂ i * P.rowSum r₃ i) = 1 / 3) ∧
     ∀ r₁ r₂ r₃, (∑ i, ∑ j, (P.tableau r₁).weights i * (P.tableau r₂).matrix i j *
       P.rowSum r₃ j) = 1 / 6 := Iff.rfl
+
 @[simp, grind =] lemma hasOrderFourCoupling_iff : P.HasOrderFourCoupling ↔ ∀ r₁ r₂,
     (∑ i, ∑ j, ∑ k, (P.tableau r₁).weights i * (P.tableau r₁).matrix i j *
       (P.tableau r₂).matrix j k * (P.tableau r₂).nodes k) = 1 / 24 := Iff.rfl
@@ -122,13 +147,16 @@ private lemma rowSum_eq_nodes (P : MultirateButcherTableau R s)
     P.rowSum r₁ i = (P.tableau r₂).nodes i := by
   rw [rowSum_apply, ← (ButcherTableau.isNodeConsistent_iff.mp (hic.1 r₁) i)]
   exact congrFun (hic.2 r₁ r₂) i
+
 private lemma weights_eq (P : MultirateButcherTableau R s) (hb : P.HasSharedWeights) (r₁ r₂) (i) :
     (P.tableau r₁).weights i = (P.tableau r₂).weights i := congrFun (hb r₁ r₂) i
+
 /-- Under shared quadrature weights, P-series order 1 reduces iff-wise to classical order 1. -/
 theorem isPSeriesOrderOne_iff_of_shared {P : MultirateButcherTableau R s}
     (hb : P.HasSharedWeights) (r₀ : Fin R) : P.IsPSeriesOrderOne ↔ (P.tableau r₀).IsOrderOne := by
   rw [isPSeriesOrderOne_iff, ButcherTableau.isOrderOne_iff]
   exact ⟨fun h ↦ h r₀, fun h r ↦ by simpa only [weights_eq P hb r r₀] using h⟩
+
 /-- Under internal consistency and shared weights, P-series order 2 reduces to classical order 2. -/
 theorem isPSeriesOrderTwo_iff_of_shared {P : MultirateButcherTableau R s}
     (hic : P.IsInternallyConsistent) (hb : P.HasSharedWeights) (r₀ : Fin R) :
@@ -137,6 +165,7 @@ theorem isPSeriesOrderTwo_iff_of_shared {P : MultirateButcherTableau R s}
   exact ⟨fun h ↦ ⟨h.1, by simpa only [rowSum_eq_nodes P hic r₀ r₀] using h.2 r₀ r₀⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun r₁ r₂ ↦
       by simpa only [weights_eq P hb r₁ r₀, rowSum_eq_nodes P hic r₂ r₀] using h2⟩⟩
+
 /-- Under internal consistency and shared weights, all `R + R^2 + 2 R^3` P-series order-3
 conditions hold if and only if every constituent tableau satisfies classical order 3. -/
 theorem isPSeriesOrderThree_iff_of_shared {P : MultirateButcherTableau R s}
@@ -156,6 +185,7 @@ theorem isPSeriesOrderThree_iff_of_shared {P : MultirateButcherTableau R s}
           (ButcherTableau.isOrderThree_iff.mp (h r₂)).2.1
       · simpa only [weights_eq P hb r₁ r₂, rowSum_eq_nodes P hic r₃ r₂] using
           (ButcherTableau.isOrderThree_iff.mp (h r₂)).2.2
+
 /-- Repeating any node-consistent classical order-4 tableau across all `R` components yields an
 internally consistent, shared-weight PRK tableau with P-series order 3 and order-4 coupling. -/
 theorem const_hasOrderFourCoupling {T : ButcherTableau s} (hnc : T.IsNodeConsistent)
@@ -166,6 +196,7 @@ theorem const_hasOrderFourCoupling {T : ButcherTableau s} (hnc : T.IsNodeConsist
   ⟨⟨fun _ ↦ hnc, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl,
     (isPSeriesOrderThree_iff_of_shared ⟨fun _ ↦ hnc, fun _ _ ↦ rfl⟩ (fun _ _ ↦ rfl)).mpr
       fun _ ↦ h4.isOrderThree, fun _ _ ↦ (ButcherTableau.isOrderFour_iff.mp h4).2.2.2.2⟩
+
 private lemma isOrderFour_of_mulVec {n : ℕ} (T : ButcherTableau n)
     (h1 : (∑ i, T.weights i) = 1) (h2 : (∑ i, T.weights i * T.nodes i) = 1 / 2)
     (h3a : (∑ i, T.weights i * T.nodes i ^ 2) = 1 / 3)
@@ -182,6 +213,7 @@ private lemma isOrderFour_of_mulVec {n : ℕ} (T : ButcherTableau n)
     by simpa only [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc] using h4b,
     by simpa only [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc] using h4c,
     by simpa only [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc] using h4d⟩
+
 /-- **Order-4 Coupling Separation Witness**: explicit 5-stage classical order-4 tableaus sharing
 `c = ![0, 1/2, 1/2, 1/2, 1]` and `b = ![1/6, 2/9, 2/9, 2/9, 1/6]` satisfy internal consistency,
 shared weights, P-series order 3, and individual order 4, yet `bᵀ A₀ A₁ c = 0 ≠ 1 / 24`. -/
@@ -233,44 +265,57 @@ variable (P : MultirateButcherTableau R s) (F : ℝ → (∀ r, E r) → (∀ r,
 /-- Non-autonomous partitioned Runge–Kutta stage fixed-point map on `∏ r, E r`. -/
 def stageMapNonauto (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) (i : Fin s) (r : Fin R) : E r :=
   u₀ r + h • ∑ j, (P.tableau r).matrix i j • F (t₀ + h * (P.tableau r).nodes j) (Y j) r
+
 lemma stageMapNonauto_def (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) : P.stageMapNonauto F t₀ h u₀ Y =
     fun i r ↦ u₀ r + h • ∑ j,
       (P.tableau r).matrix i j • F (t₀ + h * (P.tableau r).nodes j) (Y j) r := rfl
+
 @[simp, grind =] lemma stageMapNonauto_apply (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) (i : Fin s)
     (r : Fin R) : P.stageMapNonauto F t₀ h u₀ Y i r =
       u₀ r + h • ∑ j, (P.tableau r).matrix i j • F (t₀ + h * (P.tableau r).nodes j) (Y j) r := rfl
+
 /-- Non-autonomous partitioned Runge–Kutta stage readout map on `∏ r, E r`. -/
 def stageOutNonauto (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) (r : Fin R) : E r :=
   u₀ r + h • ∑ i, (P.tableau r).weights i • F (t₀ + h * (P.tableau r).nodes i) (Y i) r
+
 lemma stageOutNonauto_def : P.stageOutNonauto F t₀ h = fun u₀ Y r ↦
     u₀ r + h • ∑ i, (P.tableau r).weights i • F (t₀ + h * (P.tableau r).nodes i) (Y i) r := rfl
+
 @[simp, grind =] lemma stageOutNonauto_apply (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) (r : Fin R) :
     P.stageOutNonauto F t₀ h u₀ Y r =
       u₀ r + h • ∑ i, (P.tableau r).weights i • F (t₀ + h * (P.tableau r).nodes i) (Y i) r := rfl
+
 /-- Stage-solution predicate for a non-autonomous PRK scheme. -/
 def IsStageSolutionNonauto (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) : Prop :=
   P.stageMapNonauto F t₀ h u₀ Y = Y
+
 lemma isStageSolutionNonauto_def (u₀ : ∀ r, E r) (Y : Fin s → ∀ r, E r) :
     P.IsStageSolutionNonauto F t₀ h u₀ Y = (P.stageMapNonauto F t₀ h u₀ Y = Y) := rfl
+
 /-- Recursive stage tuple of an explicit PRK scheme over arbitrary real modules `E r`. -/
 def explicitStagesNonauto (u₀ : ∀ r, E r) : Fin s → ∀ r, E r
   | i => fun r ↦ u₀ r + h • ∑ j, if _ : j.1 < i.1 then (P.tableau r).matrix i j •
       F (t₀ + h * (P.tableau r).nodes j) (explicitStagesNonauto u₀ j) r else 0
 termination_by i => i.1
+
 lemma explicitStagesNonauto_def (u₀ : ∀ r, E r) : P.explicitStagesNonauto F t₀ h u₀ = fun i r ↦
     u₀ r + h • ∑ j, if j.1 < i.1 then (P.tableau r).matrix i j •
       F (t₀ + h * (P.tableau r).nodes j) (P.explicitStagesNonauto F t₀ h u₀ j) r else 0 := by
   ext i r; (conv_lhs => rw [explicitStagesNonauto]); rfl
+
 @[grind =] lemma explicitStagesNonauto_apply (u₀ : ∀ r, E r) (i : Fin s) (r : Fin R) :
     P.explicitStagesNonauto F t₀ h u₀ i r = u₀ r + h • ∑ j, if j.1 < i.1 then
       (P.tableau r).matrix i j •
         F (t₀ + h * (P.tableau r).nodes j) (P.explicitStagesNonauto F t₀ h u₀ j) r else 0 :=
   congrFun (congrFun (P.explicitStagesNonauto_def F t₀ h u₀) i) r
+
 /-- Non-autonomous explicit PRK one-step map on `∏ r, E r`. -/
 def explicitStepNonauto (u₀ : ∀ r, E r) : ∀ r, E r :=
   P.stageOutNonauto F t₀ h u₀ (P.explicitStagesNonauto F t₀ h u₀)
+
 lemma explicitStepNonauto_def : P.explicitStepNonauto F t₀ h =
     fun u₀ ↦ P.stageOutNonauto F t₀ h u₀ (P.explicitStagesNonauto F t₀ h u₀) := rfl
+
 @[simp, grind =] lemma explicitStepNonauto_apply (u₀ : ∀ r, E r) :
     P.explicitStepNonauto F t₀ h u₀ =
       P.stageOutNonauto F t₀ h u₀ (P.explicitStagesNonauto F t₀ h u₀) := rfl
@@ -278,12 +323,14 @@ end StageDefs
 @[simp, grind =] lemma isStageSolutionNonauto_iff {P : MultirateButcherTableau R s}
     {F : ℝ → (∀ r, E r) → (∀ r, E r)} {t₀ h : ℝ} {u₀ : ∀ r, E r} {Y : Fin s → ∀ r, E r} :
     P.IsStageSolutionNonauto F t₀ h u₀ Y ↔ P.stageMapNonauto F t₀ h u₀ Y = Y := Iff.rfl
+
 /-- Componentwise characterization of `IsStageSolutionNonauto`. -/
 theorem isStageSolutionNonauto_iff_forall {P : MultirateButcherTableau R s}
     {F : ℝ → (∀ r, E r) → (∀ r, E r)} {t₀ h : ℝ} {u₀ : ∀ r, E r} {Y : Fin s → ∀ r, E r} :
     P.IsStageSolutionNonauto F t₀ h u₀ Y ↔ ∀ i r, u₀ r + h • ∑ j,
       (P.tableau r).matrix i j • F (t₀ + h * (P.tableau r).nodes j) (Y j) r = Y i r := by
   rw [isStageSolutionNonauto_iff, funext_iff]; exact forall_congr' fun _ ↦ funext_iff
+
 /-- Existence and uniqueness (`∃!`) of non-autonomous stage solutions for explicit PRKMs,
 realized by `explicitStagesNonauto`. -/
 theorem existsUnique_isStageSolutionNonauto_of_isExplicit {P : MultirateButcherTableau R s}
@@ -315,17 +362,22 @@ variable {R N : ℕ} (π : Fin N → Fin R)
 /-- Coordinate mask matrix `I^{(r)} ∈ {0, 1}^{N × N}` selecting entries `m` with `π m = r`. -/
 def maskMatrix (r : Fin R) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.diagonal fun m ↦ if π m = r then 1 else 0
+
 lemma maskMatrix_def (r : Fin R) :
     maskMatrix π r = Matrix.diagonal fun m ↦ if π m = r then 1 else 0 := rfl
+
 @[simp, grind =] lemma maskMatrix_apply (r : Fin R) (m n : Fin N) :
     maskMatrix π r m n = if m = n then (if π m = r then 1 else 0) else 0 :=
   Matrix.diagonal_apply _ _ _
+
 @[simp, grind =] lemma maskMatrix_mulVec (r : Fin R) (v : Fin N → ℝ) (m : Fin N) :
     (maskMatrix π r *ᵥ v) m = if π m = r then v m else 0 := by
   rw [maskMatrix_def, Matrix.mulVec_diagonal]; simp
+
 /-- Coordinate mask matrices sum to the identity matrix: `∑ r, I^{(r)} = I_N`. -/
 theorem sum_maskMatrix : ∑ r : Fin R, maskMatrix π r = 1 := by
   ext m n; by_cases hmn : m = n <;> simp [Matrix.sum_apply, Matrix.one_apply, hmn]
+
 /-- Distinct coordinate mask matrices are orthogonal idempotents. -/
 theorem maskMatrix_mul_maskMatrix (r₁ r₂ : Fin R) :
     maskMatrix π r₁ * maskMatrix π r₂ = if r₁ = r₂ then maskMatrix π r₁ else 0 := by
@@ -333,20 +385,25 @@ theorem maskMatrix_mul_maskMatrix (r₁ r₂ : Fin R) :
   by_cases hr : r₁ = r₂
   · subst hr; simp only [↓reduceIte, Matrix.diagonal_apply]; split_ifs <;> ring
   · simp only [hr, ↓reduceIte, Matrix.diagonal_apply, Matrix.zero_apply]; split_ifs <;> simp_all
+
 /-- Canonical linear equivalence `ℝ^N ≃ₗ[ℝ] ∏ r, ({m : Fin N // π m = r} → ℝ)`. -/
 def partitionEquiv : (Fin N → ℝ) ≃ₗ[ℝ] (∀ r : Fin R, {m : Fin N // π m = r} → ℝ) where
   toFun u r m := u m.1; invFun v m := v (π m) ⟨m, rfl⟩
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv _ := rfl
   right_inv v := by ext r ⟨m, hm⟩; subst hm; rfl
+
 @[simp, grind =] lemma partitionEquiv_apply (u : Fin N → ℝ) (r : Fin R)
     (m : {m : Fin N // π m = r}) : partitionEquiv π u r m = u m.1 := rfl
+
 @[simp, grind =] lemma partitionEquiv_symm_apply (v : ∀ r : Fin R, {m : Fin N // π m = r} → ℝ)
     (m : Fin N) : (partitionEquiv π).symm v m = v (π m) ⟨m, rfl⟩ := rfl
+
 private lemma sum_maskMatrix_vec (coeff : Fin R → ℝ) (g : Fin R → Fin N → ℝ) (m : Fin N) :
     (∑ r, coeff r * (maskMatrix π r *ᵥ g r) m) = coeff (π m) * g (π m) m := by
   simp only [maskMatrix_mulVec, mul_ite, mul_zero]
   exact (Finset.sum_eq_single (π m) (fun r _ hr ↦ by simp [Ne.symm hr])
     (fun h ↦ (h (Finset.mem_univ _)).elim)).trans (by simp)
+
 /-- Conjugated explicit PRK stages satisfy the coordinate-mask recursion on `ℝ^N`. -/
 theorem explicitStagesNonauto_eq_maskMatrix {s : ℕ} (P : MultirateButcherTableau R s)
     (g : ℝ → (Fin N → ℝ) → (Fin N → ℝ)) (t₀ h : ℝ) (U₀ : Fin N → ℝ) (i : Fin s) :
@@ -362,6 +419,7 @@ theorem explicitStagesNonauto_eq_maskMatrix {s : ℕ} (P : MultirateButcherTable
     exact (sum_maskMatrix_vec π (fun r ↦ (P.tableau r).matrix i j) (fun r ↦ g (t₀ + h *
       (P.tableau r).nodes j) (e.symm (P.explicitStagesNonauto F t₀ h (e U₀) j))) m).symm
   · simp [hj]
+
 /-- Conjugated explicit PRK step equals `U₀ + h ∑_{r, i} b_i^{(r)} I^{(r)} g(t_i, Ũ_i)`. -/
 theorem explicitStepNonauto_eq_maskMatrix {s : ℕ} (P : MultirateButcherTableau R s)
     (g : ℝ → (Fin N → ℝ) → (Fin N → ℝ)) (t₀ h : ℝ) (U₀ : Fin N → ℝ) :
@@ -457,13 +515,17 @@ variable {R s N : ℕ}
 /-- Block-column Kronecker lift `v ⊗ I_N : Matrix (Fin s × Fin N) (Fin N) ℝ`. -/
 def kroneckerColId (v : Fin s → ℝ) (N : ℕ) : Matrix (Fin s × Fin N) (Fin N) ℝ :=
   Matrix.of fun p n ↦ v p.1 * (1 : Matrix (Fin N) (Fin N) ℝ) p.2 n
+
 lemma kroneckerColId_def (v : Fin s → ℝ) (N : ℕ) :
     kroneckerColId v N = Matrix.of fun p n ↦ v p.1 * (1 : Matrix (Fin N) (Fin N) ℝ) p.2 n := rfl
+
 @[simp, grind =] lemma kroneckerColId_apply (v : Fin s → ℝ) (N : ℕ) (i : Fin s) (m n : Fin N) :
     kroneckerColId v N (i, m) n = v i * (1 : Matrix (Fin N) (Fin N) ℝ) m n := rfl
+
 @[simp] private lemma kroneckerColId_ones_mulVec (u : Fin N → ℝ) :
     kroneckerColId (1 : Fin s → ℝ) N *ᵥ u = Function.uncurry (fun _ : Fin s ↦ u) := by
   ext ⟨i, m⟩; simp [Matrix.mulVec, dotProduct, Matrix.one_apply]
+
 @[simp] private lemma transpose_kroneckerColId_mul_one_kronecker (v : Fin s → ℝ)
     (Z : Matrix (Fin N) (Fin N) ℝ) (m : Fin N) (j : Fin s) (n : Fin N) :
     ((kroneckerColId v N)ᵀ * ((1 : Matrix (Fin s) (Fin s) ℝ) ⊗ₖ Z)) m (j, n) = v j * Z m n := by
@@ -478,17 +540,21 @@ variable (P : MultirateButcherTableau R s) (Z : Fin R → Matrix (Fin N) (Fin N)
 /-- The Hundsdorfer–Steininger stage stability pencil `I_{sN} - ∑_r A^{(r)} ⊗ₖ Z^{(r)}`. -/
 def kroneckerPencil : Matrix (Fin s × Fin N) (Fin s × Fin N) ℝ :=
   1 - ∑ r, (P.tableau r).matrix ⊗ₖ Z r
+
 lemma kroneckerPencil_def : P.kroneckerPencil Z = 1 - ∑ r, (P.tableau r).matrix ⊗ₖ Z r := rfl
+
 @[simp, grind =] lemma kroneckerPencil_apply (p q : Fin s × Fin N) : P.kroneckerPencil Z p q =
     (1 : Matrix (Fin s × Fin N) (Fin s × Fin N) ℝ) p q -
       ∑ r, (P.tableau r).matrix p.1 q.1 * Z r p.2 q.2 := by
   simp [kroneckerPencil_def, Matrix.sum_apply]
+
 /-- Factorized Kronecker form `I_{sN} - ∑_r (A^{(r)} ⊗ I_N)(I_s ⊗ Z^{(r)})`. -/
 theorem kroneckerPencil_eq_mul : P.kroneckerPencil Z = 1 - ∑ r,
     ((P.tableau r).matrix ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) *
       ((1 : Matrix (Fin s) (Fin s) ℝ) ⊗ₖ Z r) := by
   rw [kroneckerPencil_def]; congr 1; refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
+
 /-- The Hundsdorfer–Steininger partitioned linear stability matrix, guarded by
 `IsUnit (P.kroneckerPencil Z).det` and extended by `0` at poles. -/
 noncomputable def kroneckerStabilityMatrix : Matrix (Fin N) (Fin N) ℝ :=
@@ -496,6 +562,7 @@ noncomputable def kroneckerStabilityMatrix : Matrix (Fin N) (Fin N) ℝ :=
   if IsUnit (P.kroneckerPencil Z).det then
     1 + (∑ r, (kroneckerColId (P.tableau r).weights N)ᵀ * ((1 : Matrix (Fin s) (Fin s) ℝ) ⊗ₖ Z r)) *
       (P.kroneckerPencil Z)⁻¹ * kroneckerColId 1 N else 0
+
 lemma kroneckerStabilityMatrix_def : P.kroneckerStabilityMatrix Z =
     have := Classical.propDecidable (IsUnit (P.kroneckerPencil Z).det)
     if IsUnit (P.kroneckerPencil Z).det then
@@ -509,6 +576,7 @@ end PencilDefs
     P.kroneckerStabilityMatrix Z = 0 := by
   classical
   rw [kroneckerStabilityMatrix_def, ite_eq_right (by simp [h0])]
+
 /-- For any explicit PRK tableau, `P.kroneckerPencil Z` is unipotent with determinant `1`. -/
 theorem det_kroneckerPencil_of_isExplicit {P : MultirateButcherTableau R s} (hP : P.IsExplicit)
     (Z : Fin R → Matrix (Fin N) (Fin N) ℝ) : (P.kroneckerPencil Z).det = 1 := by
@@ -529,6 +597,7 @@ theorem det_kroneckerPencil_of_isExplicit {P : MultirateButcherTableau R s} (hP 
       Z r (e.symm a).2 (e.symm a).2) = 0 := Finset.sum_eq_zero fun r _ ↦ by
     rw [(ButcherTableau.isExplicit_iff.mp (hP r)) _ _ le_rfl, zero_mul]
   simp [h0]
+
 private lemma sum_weighted_Z (coeff : Fin R → Fin s → ℝ) (B : Fin R → Matrix (Fin N) (Fin N) ℝ)
     (Y : Fin s → Fin N → ℝ) (dt : ℝ) (m : Fin N) :
     (∑ j : Fin s, ∑ n : Fin N, (∑ r : Fin R, coeff r j * (dt • B r) m n) * Y j n) =
@@ -540,6 +609,7 @@ private lemma sum_weighted_Z (coeff : Fin R → Fin s → ℝ) (B : Fin R → Ma
     exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun n _ ↦ by ring
   simp_rw [hterm]; rw [Finset.sum_comm, Finset.mul_sum]
   exact Finset.sum_congr rfl fun r _ ↦ (Finset.mul_sum _ _ _).symm
+
 /-- **Hundsdorfer–Steininger Linear Step Agreement** on `U' = Λ U` with `Λ^{(r)} = I^{(r)} Λ`. -/
 theorem kroneckerStabilityMatrix_mulVec_eq_explicitStep {P : MultirateButcherTableau R s}
     (hP : P.IsExplicit) (π : Fin N → Fin R) (Λ : Matrix (Fin N) (Fin N) ℝ) (dt : ℝ)
@@ -597,17 +667,21 @@ def partitionedShuOsherStages (α β : Fin R → ℕ → ℕ → ℝ) (F : (∀ 
   | 0 => u₀
   | i + 1 => fun r ↦ ∑ k : Fin (i + 1), (α r (i + 1) k • partitionedShuOsherStages α β F dt u₀ k r +
       (dt * β r (i + 1) k) • F (partitionedShuOsherStages α β F dt u₀ k) r)
+
 @[simp, grind =] lemma partitionedShuOsherStages_zero (α β : Fin R → ℕ → ℕ → ℝ)
     (F : (∀ r, E r) → (∀ r, E r)) (dt : ℝ) (u₀ : ∀ r, E r) :
     partitionedShuOsherStages α β F dt u₀ 0 = u₀ := by rw [partitionedShuOsherStages]
+
 @[simp, grind =] lemma partitionedShuOsherStages_succ (α β : Fin R → ℕ → ℕ → ℝ)
     (F : (∀ r, E r) → (∀ r, E r)) (dt : ℝ) (u₀ : ∀ r, E r) (i : ℕ) (r : Fin R) :
     partitionedShuOsherStages α β F dt u₀ (i + 1) r = ∑ k : Fin (i + 1),
       (α r (i + 1) k • partitionedShuOsherStages α β F dt u₀ k r +
         (dt * β r (i + 1) k) • F (partitionedShuOsherStages α β F dt u₀ k) r) := by
   rw [partitionedShuOsherStages]
+
 private noncomputable def prkCflStep (α β : Fin R → ℕ → ℕ → ℝ) (dt : ℝ) (r : Fin R)
     (i : ℕ) (k : Fin i) : ℝ := if α r i k = 0 then 0 else dt * β r i k / α r i k
+
 /-- **Partitioned Shu–Osher Convex-Functional SSP Theorem** under
 `0 ≤ dt ≤ (min_r c_r^SSP) * dtFE`. -/
 theorem partitionedShuOsher_convex_ssp [NeZero R]
@@ -674,15 +748,18 @@ def IsAbsolutelyMonotonicAt (T : ButcherTableau s) (r : ℝ) : Prop :=
   IsUnit (1 + r • T.matrix).det ∧ (∀ i j, 0 ≤ ((1 + r • T.matrix)⁻¹ * T.matrix) i j) ∧
     (∀ k, 0 ≤ Matrix.vecMul T.weights (1 + r • T.matrix)⁻¹ k) ∧
     r * dotProduct (Matrix.vecMul T.weights (1 + r • T.matrix)⁻¹) 1 ≤ 1
+
 lemma isAbsolutelyMonotonicAt_def (T : ButcherTableau s) (r : ℝ) : T.IsAbsolutelyMonotonicAt r =
     (IsUnit (1 + r • T.matrix).det ∧ (∀ i j, 0 ≤ ((1 + r • T.matrix)⁻¹ * T.matrix) i j) ∧
       (∀ k, 0 ≤ Matrix.vecMul T.weights (1 + r • T.matrix)⁻¹ k) ∧
       r * dotProduct (Matrix.vecMul T.weights (1 + r • T.matrix)⁻¹) 1 ≤ 1) := rfl
+
 @[simp, grind =] lemma isAbsolutelyMonotonicAt_iff {T : ButcherTableau s} {r : ℝ} :
     T.IsAbsolutelyMonotonicAt r ↔ IsUnit (1 + r • T.matrix).det ∧
       (∀ i j, 0 ≤ ((1 + r • T.matrix)⁻¹ * T.matrix) i j) ∧
       (∀ k, 0 ≤ Matrix.vecMul T.weights (1 + r • T.matrix)⁻¹ k) ∧
       r * dotProduct (Matrix.vecMul T.weights (1 + r • T.matrix)⁻¹) 1 ≤ 1 := Iff.rfl
+
 private lemma explicit_matrix_pow_entry {T : ButcherTableau s} (hT : T.IsExplicit) :
     ∀ m : ℕ, ∀ i j : Fin s, i.1 < j.1 + m → (T.matrix ^ m) i j = 0 := by
   intro m; induction m with
@@ -695,15 +772,18 @@ private lemma explicit_matrix_pow_entry {T : ButcherTableau s} (hT : T.IsExplici
     by_cases hlj : l ≤ j; · exact mul_eq_zero_of_right _ (isExplicit_iff.mp hT l j hlj)
     · have hjl : j.1 < l.1 := not_le.mp (mt Fin.le_def.mpr hlj)
       exact mul_eq_zero_of_left (ih i l (by omega)) _
+
 /-- An explicit `s`-stage Butcher tableau has nilpotent matrix `T.matrix ^ s = 0`. -/
 theorem matrix_pow_eq_zero_of_isExplicit {T : ButcherTableau s} (hT : T.IsExplicit) :
     T.matrix ^ s = 0 := by ext i j; exact explicit_matrix_pow_entry hT s i j (by omega)
+
 private lemma one_sub_inv_eq_geom_sum {K : Matrix (Fin s) (Fin s) ℝ} (hnil : K ^ s = 0) :
     (1 - K)⁻¹ = ∑ m ∈ Finset.range s, K ^ m := by
   refine Matrix.inv_eq_right_inv ?_; rw [sub_mul, one_mul, Finset.mul_sum]
   rw [show (∑ m ∈ Finset.range s, K * K ^ m) = ∑ m ∈ Finset.range s, K ^ (m + 1) from
     Finset.sum_congr rfl fun m _ ↦ (pow_succ' K m).symm, ← Finset.sum_sub_distrib,
     Finset.sum_range_sub' (fun m ↦ K ^ m) s, hnil, pow_zero, sub_zero]
+
 /-- Unipotency and Neumann inverse `(I_s + r A)⁻¹ = ∑_{m < s} (-r)^m A^m` for explicit `T`. -/
 theorem pencil_inv_of_isExplicit {T : ButcherTableau s} (hT : T.IsExplicit) (r : ℝ) :
     (1 + r • T.matrix).det = 1 ∧
@@ -719,6 +799,7 @@ theorem pencil_inv_of_isExplicit {T : ButcherTableau s} (hT : T.IsExplicit) (r :
   rw [show 1 + r • T.matrix = 1 - (-r) • T.matrix by rw [neg_smul, sub_neg_eq_add],
     one_sub_inv_eq_geom_sum hnil]
   exact Finset.sum_congr rfl fun m _ ↦ smul_pow (-r) T.matrix m
+
 private lemma continuous_finset_sum_real {α : Type*} (S : Finset α) {g : α → ℝ → ℝ}
     (hg : ∀ a ∈ S, Continuous (g a)) : Continuous (fun x ↦ ∑ a ∈ S, g a x) := by
   classical
@@ -728,10 +809,12 @@ private lemma continuous_finset_sum_real {α : Type*} (S : Finset α) {g : α �
     simp_rw [Finset.sum_insert ha]
     exact (hg a (Finset.mem_insert_self a S)).add
       (ih fun b hb ↦ hg b (Finset.mem_insert_of_mem hb))
+
 private lemma exists_pos_forall_Ioo_neg_of_eval_zero {g : ℝ → ℝ} (hg : Continuous g)
     (h0 : g 0 < 0) : ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r ∈ Set.Ioo 0 r₀, g r < 0 := by
   obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.mp (hg.continuousAt.eventually (gt_mem_nhds h0))
   exact ⟨δ, hδ, fun r hr ↦ h (by rw [Real.dist_eq, sub_zero, abs_of_pos hr.1]; exact hr.2)⟩
+
 private lemma matrix_pow_nonneg {M : Matrix (Fin s) (Fin s) ℝ}
     (hM : ∀ p q, 0 ≤ M p q) : ∀ m : ℕ, ∀ p q, 0 ≤ (M ^ m) p q := by
   intro m; induction m with
@@ -739,6 +822,7 @@ private lemma matrix_pow_nonneg {M : Matrix (Fin s) (Fin s) ℝ}
   | succ m ih =>
     intro p q; rw [pow_succ, Matrix.mul_apply]
     exact Finset.sum_nonneg fun l _ ↦ mul_nonneg (ih p l) (hM l q)
+
 /-- **Negative Matrix-Entry Obstruction**: if an explicit Butcher tableau has `a_{ik} < 0`
 (in particular when `b_i > 0` and `a_{ik} < 0`), then `((I_s + r A)⁻¹ A)_{ik} < 0` (so
 `(I_s + r A)⁻¹ A ≥ 0` fails) for every `r ∈ (0, r₁)` for some `r₁ > 0`. -/
@@ -759,6 +843,7 @@ theorem kraaijevanger_neg_matrix_refutes {T : ButcherTableau s} (hT : T.IsExplic
     refine ⟨r₁, hr₁, fun r hr ↦ ?_⟩
     have hlt : ((1 + r • T.matrix)⁻¹ * T.matrix) i k < 0 := (hg_eq r).trans_lt (hneg r hr)
     exact ⟨hlt, fun hall ↦ not_le_of_gt hlt (hall i k)⟩
+
 private lemma kraaijevanger_chain_step {T : ButcherTableau s}
     (hA : ∀ i j, 0 ≤ T.matrix i j) (hb : ∀ i, 0 ≤ T.weights i) :
     ∀ m : ℕ, ∀ k₀ : Fin s, 1 ≤ m → T.weights k₀ = 0 →
@@ -789,6 +874,7 @@ private lemma kraaijevanger_chain_step {T : ButcherTableau s}
       · exact ih j (Nat.succ_pos d) hbj0.symm hj1.ne'
       · refine ⟨k₀, hk0, (mul_pos hbj_pos hj2).trans_le ?_⟩; rw [Matrix.vecMul, dotProduct]
         exact Finset.single_le_sum (fun i _ ↦ mul_nonneg (hb i) (hA i k₀)) (Finset.mem_univ j)
+
 /-- **Active Zero-Weight Obstruction**: if an explicit Butcher tableau has `A ≥ 0`, `b ≥ 0`, and
 an active zero-weight stage (`b_{k₀} = 0` and `(bᵀ A^m)_{k₀} ≠ 0` for `m ≥ 1`), then there is a
 stage `k` with `b_k = 0` and `(bᵀ A)_k > 0`, and `(bᵀ (I_s + r A)⁻¹)_k < 0` on `(0, r₀)`. -/
@@ -826,6 +912,7 @@ theorem kraaijevanger_active_zero_weight_refutes {T : ButcherTableau s} (hT : T.
           rw [← Finset.sum_neg_distrib]
           exact Finset.sum_congr rfl fun n _ ↦ by rw [pow_succ' (-r) (n + 1)]; ring]; ring
       rw [hfac]; exact mul_neg_of_pos_of_neg hr.1 (hneg r hr)
+
 /-- **Kraaijevanger Positive-Weight Necessity Theorem**: if an explicit Butcher tableau `T` is
 algebraically absolutely monotonic on `(0, r*)` (`0 < r*`), then `A ≥ 0`, `b ≥ 0`, and every
 active stage `k` (`b_k ≠ 0` or `∃ m ≥ 1, (bᵀ A^m)_k ≠ 0`) has strictly positive weight `0 < b_k`. -/
@@ -859,6 +946,7 @@ theorem kraaijevanger_positive_weights_necessary {T : ButcherTableau s} (hT : T.
     obtain ⟨k', _, _, r₀, hr₀, hneg⟩ := kraaijevanger_active_zero_weight_refutes hT hA hb hm
       (le_antisymm (not_lt.mp hle) (hb k)) hact
     linarith [(hAM _ (hmid hr₀).1).2.2.1 k', hneg _ (hmid hr₀).2]
+
 /-- **Non-Autonomous `[0, 1]`-Preservation Obstruction for Active Zero Weights**: if an explicit
 tableau has `A ≥ 0`, `b ≥ 0`, pairwise distinct abscissae, and an active zero-weight stage, then
 for every `τFE > 0` and every step ratio `c_step > 0` there exist `α, β : ℝ → ℝ` with

@@ -60,8 +60,10 @@ noncomputable def geometricLPPShape (ε γ : ℝ) : ℝ := (1 + 2 * Real.sqrt (�
 
 lemma geometricLPPShape_def (ε γ : ℝ) :
     geometricLPPShape ε γ = (1 + 2 * Real.sqrt (ε * γ) + γ) / (1 - ε) := by rfl
+
 @[simp] lemma geometricLPPShape_zero_right (ε : ℝ) : geometricLPPShape ε 0 = 1 / (1 - ε) := by
   simp [geometricLPPShape_def]
+
 @[simp] lemma geometricLPPShape_zero_left (γ : ℝ) : geometricLPPShape 0 γ = 1 + γ := by
   simp [geometricLPPShape_def]
 
@@ -151,16 +153,21 @@ lemma IsIIDGeometricLPPWeights.ae_one_le {Ω : Type*} [MeasurableSpace Ω] {μ :
 /-- Canonical shifted-geometric weight array on $(\mathbb{N} \times \mathbb{N}) \to \mathbb{N}$. -/
 def canonicalGeometricLPPWeights (ω : ℕ × ℕ → ℕ) (m n : ℕ) : ℝ :=
   if 1 ≤ m ∧ 1 ≤ n then (ω (m - 1, n - 1) : ℝ) + 1 else 0
+
 lemma canonicalGeometricLPPWeights_def (ω : ℕ × ℕ → ℕ) (m n : ℕ) :
     canonicalGeometricLPPWeights ω m n =
       if 1 ≤ m ∧ 1 ≤ n then (ω (m - 1, n - 1) : ℝ) + 1 else 0 := by rfl
+
 @[simp] lemma canonicalGeometricLPPWeights_of_ge_one (ω : ℕ × ℕ → ℕ) {m n : ℕ}
     (hm : 1 ≤ m) (hn : 1 ≤ n) : canonicalGeometricLPPWeights ω m n = (ω (m - 1, n - 1) : ℝ) + 1 :=
   by simp [canonicalGeometricLPPWeights_def, hm, hn]
+
 @[simp] lemma canonicalGeometricLPPWeights_zero_left (ω : ℕ × ℕ → ℕ) (n : ℕ) :
     canonicalGeometricLPPWeights ω 0 n = 0 := by simp [canonicalGeometricLPPWeights_def]
+
 @[simp] lemma canonicalGeometricLPPWeights_zero_right (ω : ℕ × ℕ → ℕ) (m : ℕ) :
     canonicalGeometricLPPWeights ω m 0 = 0 := by simp [canonicalGeometricLPPWeights_def]
+
 lemma canonicalGeometricLPPWeights_nonneg (ω : ℕ × ℕ → ℕ) (m n : ℕ) :
     0 ≤ canonicalGeometricLPPWeights ω m n := by
   rw [canonicalGeometricLPPWeights_def]; split_ifs <;> positivity
@@ -206,19 +213,24 @@ $(m - 1, n - 1)$; on $\{1, \dots, M\} \times \{1, \dots, N\}$ this assigns $g(m 
 (values on the axes $m = 0$ or $n = 0$ are unused by `directedLastPassageTime`). -/
 def finGridGeometricWeights {M N : ℕ} (g : Fin M × Fin N → ℕ) (m n : ℕ) : ℝ :=
   if hm : m - 1 < M then if hn : n - 1 < N then (g (⟨m - 1, hm⟩, ⟨n - 1, hn⟩) : ℝ) + 1 else 0 else 0
+
 lemma finGridGeometricWeights_def {M N : ℕ} (g : Fin M × Fin N → ℕ) (m n : ℕ) :
     finGridGeometricWeights g m n = if hm : m - 1 < M then
       if hn : n - 1 < N then (g (⟨m - 1, hm⟩, ⟨n - 1, hn⟩) : ℝ) + 1 else 0 else 0 := by rfl
+
 @[simp] lemma finGridGeometricWeights_of_lt {M N : ℕ} (g : Fin M × Fin N → ℕ) {m n : ℕ}
     (hm : m - 1 < M) (hn : n - 1 < N) :
     finGridGeometricWeights g m n = (g (⟨m - 1, hm⟩, ⟨n - 1, hn⟩) : ℝ) + 1 := by
   simp [finGridGeometricWeights_def, hm, hn]
+
 @[simp] lemma finGridGeometricWeights_of_ge_left {M N : ℕ} (g : Fin M × Fin N → ℕ) {m n : ℕ}
     (hm : M ≤ m - 1) : finGridGeometricWeights g m n = 0 := by
   simp [finGridGeometricWeights_def, not_lt.mpr hm]
+
 @[simp] lemma finGridGeometricWeights_of_ge_right {M N : ℕ} (g : Fin M × Fin N → ℕ) {m n : ℕ}
     (hn : N ≤ n - 1) : finGridGeometricWeights g m n = 0 := by
   simp [finGridGeometricWeights_def, not_lt.mpr hn]
+
 lemma finGridGeometricWeights_nonneg {M N : ℕ} (g : Fin M × Fin N → ℕ) (m n : ℕ) :
     0 ≤ finGridGeometricWeights g m n := by
   rw [finGridGeometricWeights_def]; split_ifs <;> positivity
@@ -357,10 +369,13 @@ def geometricBurkeFlip (x : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ :=
 
 lemma geometricBurkeFlip_def (x : ℕ × ℕ × ℕ) :
     geometricBurkeFlip x = ((x.1 - x.2.1) + x.2.2, (x.2.1 - x.1) + x.2.2, min x.1 x.2.1) := by rfl
+
 @[simp] lemma geometricBurkeFlip_fst (x : ℕ × ℕ × ℕ) :
     (geometricBurkeFlip x).1 = (x.1 - x.2.1) + x.2.2 := by rfl
+
 @[simp] lemma geometricBurkeFlip_snd_fst (x : ℕ × ℕ × ℕ) :
     (geometricBurkeFlip x).2.1 = (x.2.1 - x.1) + x.2.2 := by rfl
+
 @[simp] lemma geometricBurkeFlip_snd_snd (x : ℕ × ℕ × ℕ) :
     (geometricBurkeFlip x).2.2 = min x.1 x.2.1 := by rfl
 
@@ -527,8 +542,10 @@ private def geomStatLPP (I J : ℕ → ℝ) (W : ℕ → ℕ → ℝ) : ℕ → 
 
 private lemma geomStatLPP_zero_left (I J : ℕ → ℝ) (W : ℕ → ℕ → ℝ) (n : ℕ) :
     geomStatLPP I J W 0 n = ∑ c ∈ range n, J c := by simp [geomStatLPP]
+
 private lemma geomStatLPP_zero_right (I J : ℕ → ℝ) (W : ℕ → ℕ → ℝ) (m : ℕ) :
     geomStatLPP I J W m 0 = ∑ r ∈ range m, I r := by cases m <;> simp [geomStatLPP]
+
 private lemma geomStatLPP_succ_succ (I J : ℕ → ℝ) (W : ℕ → ℕ → ℝ) (m n : ℕ) :
     geomStatLPP I J W (m + 1) (n + 1) =
       max (geomStatLPP I J W m (n + 1)) (geomStatLPP I J W (m + 1) n) + W m n := by
@@ -564,8 +581,10 @@ private lemma directedLastPassageTime_le_geomStatLPP {I J : ℕ → ℝ} (W : �
 
 private def natVecWeight {K : ℕ} (x : Fin K → ℕ) (i : ℕ) : ℝ :=
   if h : i < K then (x ⟨i, h⟩ : ℝ) + 1 else 0
+
 private def natMatWeight {M N : ℕ} (g : Fin M → Fin N → ℕ) (r c : ℕ) : ℝ :=
   if hr : r < M then if hc : c < N then (g ⟨r, hr⟩ ⟨c, hc⟩ : ℝ) + 1 else 0 else 0
+
 private lemma natVecWeight_nonneg {K : ℕ} (x : Fin K → ℕ) (i : ℕ) : 0 ≤ natVecWeight x i := by
   dsimp only [natVecWeight]; split_ifs <;> positivity
 

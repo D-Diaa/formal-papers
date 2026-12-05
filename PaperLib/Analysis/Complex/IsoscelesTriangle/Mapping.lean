@@ -52,20 +52,28 @@ section SchwarzChristoffel
 
 /-- The three Schwarz--Christoffel prevertices `-1 < 0 < 1` for the isosceles triangle. -/
 def isoscelesPrevertices : Fin 3 → ℝ := ![-1, 0, 1]
+
 theorem isoscelesPrevertices_def : isoscelesPrevertices = ![-1, 0, 1] := rfl
+
 @[simp, grind =] theorem isoscelesPrevertices_zero : isoscelesPrevertices 0 = -1 := rfl
+
 @[simp, grind =] theorem isoscelesPrevertices_one : isoscelesPrevertices 1 = 0 := rfl
+
 @[simp, grind =] theorem isoscelesPrevertices_two : isoscelesPrevertices 2 = 1 := rfl
 
 /-- The three Schwarz--Christoffel turning exponents `![α - 1, -2 * α, α - 1]` for `T_k`. -/
 noncomputable def isoscelesExponents (k : ℝ) : Fin 3 → ℝ :=
   ![isoscelesExponent k - 1, -2 * isoscelesExponent k, isoscelesExponent k - 1]
+
 theorem isoscelesExponents_def (k : ℝ) : isoscelesExponents k =
     ![isoscelesExponent k - 1, -2 * isoscelesExponent k, isoscelesExponent k - 1] := rfl
+
 @[simp, grind =] theorem isoscelesExponents_zero (k : ℝ) :
     isoscelesExponents k 0 = isoscelesExponent k - 1 := rfl
+
 @[simp, grind =] theorem isoscelesExponents_one (k : ℝ) :
     isoscelesExponents k 1 = -2 * isoscelesExponent k := rfl
+
 @[simp, grind =] theorem isoscelesExponents_two (k : ℝ) :
     isoscelesExponents k 2 = isoscelesExponent k - 1 := rfl
 
@@ -74,6 +82,7 @@ noncomputable def isoscelesBasePoint : UpperHalfPlane := ⟨Complex.I, by norm_n
 
 private noncomputable abbrev scV (k : ℝ) :=
   schwarzChristoffelVertex isoscelesPrevertices (isoscelesExponents k) isoscelesBasePoint
+
 private noncomputable abbrev scVInf (k : ℝ) :=
   schwarzChristoffelVertexAtInfinity isoscelesPrevertices (isoscelesExponents k) isoscelesBasePoint
 

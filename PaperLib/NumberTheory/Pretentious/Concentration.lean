@@ -178,6 +178,7 @@ section ConcentrationProof
 private lemma coprime_progression_right {Q a : ℕ} (haQ : Nat.Coprime a Q) (n : ℕ) :
     Nat.Coprime (Q * n + a) Q := by
   simpa [Nat.mul_comm, Nat.add_comm] using (Nat.coprime_add_mul_right_left a Q n).mpr haQ
+
 private lemma card_primesInRange_filter_le (N Q : ℕ) {y : ℝ} (hy : 0 ≤ y) :
     (((primesInRange N y).filter (fun p ↦ ¬ p ∣ Q)).card : ℝ) ≤ y := by
   have hsub : (primesInRange N y).filter (fun p ↦ ¬ p ∣ Q) ⊆ Finset.Icc 1 ⌊y⌋₊ := fun p hp ↦ by
@@ -185,18 +186,21 @@ private lemma card_primesInRange_filter_le (N Q : ℕ) {y : ℝ} (hy : 0 ≤ y) 
     exact Finset.mem_Icc.mpr ⟨hpr.one_lt.le, (Nat.le_floor_iff hy).mpr hpy⟩
   exact (Nat.cast_le.mpr (by simpa [Nat.card_Icc] using Finset.card_le_card hsub)).trans
     (Nat.floor_le hy)
+
 private lemma card_primesInRange_filter_le_primeCounting {y z : ℝ} (hz : 0 ≤ z) (Q : ℕ) :
     (((primesInRange y z).filter (fun p ↦ ¬ p ∣ Q)).card : ℝ) ≤ (Nat.primeCounting ⌊z⌋₊ : ℝ) := by
   rw [← Nat.primesLE_card_eq_primeCounting]
   exact_mod_cast Finset.card_le_card fun p hp ↦ by
     rcases mem_primesInRange.mp (Finset.mem_filter.mp hp).1 with ⟨hpr, _, hpz⟩
     exact Nat.mem_primesLE.mpr ⟨(Nat.le_floor_iff hz).mpr hpz, hpr⟩
+
 private lemma sum_Icc_sum_filter_dvd (M Q a : ℕ) (S : Finset ℕ) (w : ℕ → ℝ) :
     ∑ n ∈ Finset.Icc 1 M, ∑ p ∈ S with p ∣ Q * n + a, w p =
       ∑ p ∈ S, ((Nat.progressionDivisibleFinset M Q a p).card : ℝ) * w p := by
   simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [← Finset.sum_filter, ← Nat.progressionDivisibleFinset_def, Finset.sum_const, nsmul_eq_mul]
+
 private lemma sum_progressionDivisible_mul_le (M Q a : ℕ) (S : Finset ℕ)
     (hS : ∀ p ∈ S, p.Prime ∧ ¬ p ∣ Q) (w : ℕ → ℝ) (hw : ∀ p ∈ S, 0 ≤ w p) :
     ∑ p ∈ S, ((Nat.progressionDivisibleFinset M Q a p).card : ℝ) * w p ≤
@@ -206,6 +210,7 @@ private lemma sum_progressionDivisible_mul_le (M Q a : ℕ) (S : Finset ℕ)
   rcases hS p hp with ⟨hpr, hpndvdQ⟩
   exact (mul_le_mul_of_nonneg_right (Nat.card_progressionDivisibleFinset_le_div_add_one M a hpr.pos
     (hpr.coprime_iff_not_dvd.mpr hpndvdQ)) (hw p hp)).trans_eq (by ring)
+
 private lemma sum_one_sub_re_div_le_sq_distanceOn {f : ℕ → ℂ} (hf : ∀ n : ℕ, ‖f n‖ ≤ 1)
     {q : ℕ} (χ : DirichletCharacter ℂ q) (t : ℝ) {y x : ℝ} {S : Finset ℕ}
     (hS : S ⊆ primesInRange y x) :
@@ -215,8 +220,10 @@ private lemma sum_one_sub_re_div_le_sq_distanceOn {f : ℕ → ℂ} (hf : ∀ n 
   refine Finset.sum_le_sum_of_subset_of_nonneg hS fun p _ _ ↦ div_nonneg ?_ (Nat.cast_nonneg p)
   have hgp := norm_mul_conj_dirichletTwist_le_one hf χ t p
   linarith [Complex.re_le_norm (f p * starRingEnd ℂ (dirichletTwist χ t p))]
+
 private lemma rpow_four_quarter_cancel {r : ℝ} (hr : 0 ≤ r) : (r ^ 4) ^ (1 / 4 : ℝ) = r := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hr]; norm_num
+
 private lemma rpow_quarter_le_self {x : ℝ} (hx : 1 ≤ x) : x ^ (1 / 4 : ℝ) ≤ x := by
   simpa using Real.rpow_le_rpow_of_exponent_le hx (show (1 / 4 : ℝ) ≤ 1 by norm_num)
 

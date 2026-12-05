@@ -384,39 +384,50 @@ variable {Γ S S' S'' : Type*}
 
 /-- View a configuration in `ShiftSpace Γ S` as a function `Γ → S`. -/
 def toFun (x : ShiftSpace Γ S) : Γ → S := x
+
 /-- Construct a configuration in `ShiftSpace Γ S` from a function `Γ → S`. -/
 def ofFun (f : Γ → S) : ShiftSpace Γ S := f
+
 /-- Coercion from `ShiftSpace Γ S` to functions `Γ → S`. -/
 instance instCoeFun : CoeFun (ShiftSpace Γ S) (fun _ ↦ Γ → S) := ⟨toFun⟩
 
 @[simp] lemma toFun_ofFun (f : Γ → S) : toFun (ofFun f) = f := rfl
+
 @[simp] lemma ofFun_toFun (x : ShiftSpace Γ S) : ofFun (toFun x) = x := rfl
+
 @[simp] lemma ofFun_apply (f : Γ → S) (γ : Γ) : ofFun f γ = f γ := rfl
+
 @[ext] lemma ext {x y : ShiftSpace Γ S} (h : ∀ γ : Γ, x γ = y γ) : x = y := funext h
 
 /-- The constant configuration in `ShiftSpace Γ S` taking value $s \in S$ everywhere. -/
 def const (s : S) : ShiftSpace Γ S := ofFun fun _ ↦ s
 
 @[simp] lemma const_apply (s : S) (γ : Γ) : (const s : ShiftSpace Γ S) γ = s := rfl
+
 lemma const_injective [Nonempty Γ] : Function.Injective (const : S → ShiftSpace Γ S) :=
   fun _ _ hab ↦ let ⟨γ⟩ := ‹Nonempty Γ›; congrFun hab γ
 
 /-- Product topology on `ShiftSpace Γ S`. -/
 instance instTopologicalSpace [TopologicalSpace S] : TopologicalSpace (ShiftSpace Γ S) :=
   inferInstanceAs (TopologicalSpace (Γ → S))
+
 /-- Product uniformity on `ShiftSpace Γ S`. -/
 instance instUniformSpace [UniformSpace S] : UniformSpace (ShiftSpace Γ S) :=
   inferInstanceAs (UniformSpace (Γ → S))
+
 /-- Tychonoff compactness of `ShiftSpace Γ S`. -/
 instance instCompactSpace [TopologicalSpace S] [CompactSpace S] : CompactSpace (ShiftSpace Γ S) :=
   inferInstanceAs (CompactSpace (Γ → S))
+
 /-- Hausdorff separation on `ShiftSpace Γ S`. -/
 instance instT2Space [TopologicalSpace S] [T2Space S] : T2Space (ShiftSpace Γ S) :=
   inferInstanceAs (T2Space (Γ → S))
+
 /-- Second countability of `ShiftSpace Γ S` for countable $\Gamma$. -/
 instance instSecondCountableTopology [Countable Γ] [TopologicalSpace S]
     [SecondCountableTopology S] : SecondCountableTopology (ShiftSpace Γ S) :=
   inferInstanceAs (SecondCountableTopology (Γ → S))
+
 /-- Metrizability of `ShiftSpace Γ S` for countable $\Gamma$ and metrizable $S$. -/
 instance instMetrizableSpace [Countable Γ] [TopologicalSpace S]
     [MetrizableSpace S] : MetrizableSpace (ShiftSpace Γ S) := by
@@ -426,53 +437,73 @@ instance instMetrizableSpace [Countable Γ] [TopologicalSpace S]
     change (𝓤 (Γ → S)).IsCountablyGenerated; rw [Pi.uniformity]; exact inferInstance
   have := UniformSpace.pseudoMetrizableSpace (X := ShiftSpace Γ S)
   exact PseudoMetrizableSpace.toMetrizableSpace
+
 /-- Product measurable space structure on `ShiftSpace Γ S`. -/
 instance instMeasurableSpace [MeasurableSpace S] : MeasurableSpace (ShiftSpace Γ S) :=
   inferInstanceAs (MeasurableSpace (Γ → S))
+
 /-- Borel space structure on `ShiftSpace Γ S` for countable $\Gamma$ and second-countable $S$. -/
 instance instBorelSpace [Countable Γ] [TopologicalSpace S] [SecondCountableTopology S]
     [MeasurableSpace S] [BorelSpace S] : BorelSpace (ShiftSpace Γ S) :=
   inferInstanceAs (BorelSpace (Γ → S))
+
 /-- Pointwise group structure on `ShiftSpace Γ S`. -/
 instance instGroup [Group S] : Group (ShiftSpace Γ S) := inferInstanceAs (Group (Γ → S))
+
 /-- Pointwise commutative group structure on `ShiftSpace Γ S`. -/
 instance instCommGroup [CommGroup S] : CommGroup (ShiftSpace Γ S) :=
   inferInstanceAs (CommGroup (Γ → S))
+
 /-- Pointwise additive group structure on `ShiftSpace Γ S`. -/
 instance instAddGroup [AddGroup S] : AddGroup (ShiftSpace Γ S) := inferInstanceAs (AddGroup (Γ → S))
+
 /-- Pointwise commutative additive group structure on `ShiftSpace Γ S`. -/
 instance instAddCommGroup [AddCommGroup S] : AddCommGroup (ShiftSpace Γ S) :=
   inferInstanceAs (AddCommGroup (Γ → S))
+
 /-- Pointwise topological group structure on `ShiftSpace Γ S`. -/
 instance instIsTopologicalGroup [TopologicalSpace S] [Group S] [IsTopologicalGroup S] :
     IsTopologicalGroup (ShiftSpace Γ S) := inferInstanceAs (IsTopologicalGroup (Γ → S))
+
 /-- Pointwise topological additive group structure on `ShiftSpace Γ S`. -/
 instance instIsTopologicalAddGroup [TopologicalSpace S] [AddGroup S] [IsTopologicalAddGroup S] :
     IsTopologicalAddGroup (ShiftSpace Γ S) := inferInstanceAs (IsTopologicalAddGroup (Γ → S))
+
 /-- Nontriviality of `ShiftSpace Γ S`. -/
 instance instNontrivial [Nonempty Γ] [Nontrivial S] : Nontrivial (ShiftSpace Γ S) :=
   inferInstanceAs (Nontrivial (Γ → S))
+
 /-- Finiteness of `ShiftSpace Γ S` when $\Gamma$ and $S$ are finite. -/
 instance instFinite [Finite Γ] [Finite S] : Finite (ShiftSpace Γ S) :=
   inferInstanceAs (Finite (Γ → S))
+
 /-- Discrete topology on `ShiftSpace Γ S` when $\Gamma$ is finite and $S$ is discrete. -/
 instance instDiscreteTopology [Finite Γ] [TopologicalSpace S] [DiscreteTopology S] :
     DiscreteTopology (ShiftSpace Γ S) :=
   inferInstanceAs (DiscreteTopology (Γ → S))
 
 @[simp] lemma one_apply [Group S] (γ : Γ) : (1 : ShiftSpace Γ S) γ = 1 := rfl
+
 @[simp] lemma mul_apply [Group S] (x y : ShiftSpace Γ S) (γ : Γ) : (x * y) γ = x γ * y γ := rfl
+
 @[simp] lemma inv_apply [Group S] (x : ShiftSpace Γ S) (γ : Γ) : (x⁻¹) γ = (x γ)⁻¹ := rfl
+
 @[simp] lemma zero_apply [AddGroup S] (γ : Γ) : (0 : ShiftSpace Γ S) γ = 0 := rfl
+
 @[simp] lemma add_apply [AddGroup S] (x y : ShiftSpace Γ S) (γ : Γ) : (x + y) γ = x γ + y γ := rfl
+
 @[simp] lemma neg_apply [AddGroup S] (x : ShiftSpace Γ S) (γ : Γ) : (-x) γ = -(x γ) := rfl
+
 lemma continuous_eval [TopologicalSpace S] (γ : Γ) : Continuous (fun x : ShiftSpace Γ S ↦ x γ) :=
   continuous_apply γ
+
 lemma continuous_iff {α : Type*} [TopologicalSpace α] [TopologicalSpace S]
     {f : α → ShiftSpace Γ S} : Continuous f ↔ ∀ γ : Γ, Continuous (fun a ↦ f a γ) :=
   continuous_pi_iff
+
 lemma uniformContinuous_eval [UniformSpace S] (γ : Γ) :
     UniformContinuous (fun x : ShiftSpace Γ S ↦ x γ) := Pi.uniformContinuous_proj (fun _ ↦ S) γ
+
 lemma uniformContinuous_const [UniformSpace S] : UniformContinuous (const : S → ShiftSpace Γ S) :=
   uniformContinuous_pi.mpr fun _ ↦ uniformContinuous_id
 
@@ -486,6 +517,7 @@ instance instMulAction [Group Γ] : MulAction Γ (ShiftSpace Γ S) where
 
 @[simp] lemma smul_apply [Group Γ] (γ : Γ) (x : ShiftSpace Γ S) (γ' : Γ) :
     (γ • x) γ' = x (γ⁻¹ * γ') := rfl
+
 @[simp] lemma smul_const [Group Γ] (γ : Γ) (s : S) :
     γ • (const s : ShiftSpace Γ S) = const s := rfl
 
@@ -493,10 +525,12 @@ instance instMulAction [Group Γ] : MulAction Γ (ShiftSpace Γ S) where
 instance instContinuousConstSMul [Group Γ] [TopologicalSpace S] :
     ContinuousConstSMul Γ (ShiftSpace Γ S) where
   continuous_const_smul γ := continuous_pi fun γ' ↦ continuous_eval (γ⁻¹ * γ')
+
 /-- Group-automorphism left shift action when $S$ is a group. -/
 instance instMulDistribMulAction [Group Γ] [Group S] : MulDistribMulAction Γ (ShiftSpace Γ S) where
   smul_one _ := rfl
   smul_mul _ _ _ := rfl
+
 /-- Additive-group-automorphism left shift action when $S$ is an additive group. -/
 instance instDistribMulAction [Group Γ] [AddGroup S] : DistribMulAction Γ (ShiftSpace Γ S) where
   smul_zero _ := rfl
@@ -522,13 +556,19 @@ def toContinuousAddEquiv [Group Γ] [AddGroup S] [TopologicalSpace S] (γ : Γ) 
 def map (f : S → S') (x : ShiftSpace Γ S) : ShiftSpace Γ S' := ofFun fun γ ↦ f (x γ)
 
 @[simp] lemma map_apply (f : S → S') (x : ShiftSpace Γ S) (γ : Γ) : map f x γ = f (x γ) := rfl
+
 @[simp] lemma map_id : map (id : S → S) = (id : ShiftSpace Γ S → ShiftSpace Γ S) := rfl
+
 lemma map_comp (g : S' → S'') (f : S → S') : map (Γ := Γ) (g ∘ f) = map g ∘ map f := rfl
+
 lemma continuous_map [TopologicalSpace S] [TopologicalSpace S'] {f : S → S'} (hf : Continuous f) :
     Continuous (map (Γ := Γ) f) := continuous_pi fun γ ↦ hf.comp (continuous_eval γ)
+
 lemma isEquivariant_map [Group Γ] (f : S → S') : IsEquivariant Γ (map (Γ := Γ) f) := fun _ _ ↦ rfl
+
 lemma injective_map {f : S → S'} (hf : Function.Injective f) :
     Function.Injective (map (Γ := Γ) f) := fun _ _ hxy ↦ ext fun γ ↦ hf (congrFun hxy γ)
+
 lemma surjective_map_iff [Nonempty Γ] {f : S → S'} :
     Function.Surjective (map (Γ := Γ) f) ↔ Function.Surjective f :=
   ⟨fun hsurj s' ↦ let ⟨γ₀⟩ := ‹Nonempty Γ›; let ⟨x, hx⟩ := hsurj (const s'); ⟨x γ₀, congrFun hx γ₀⟩,

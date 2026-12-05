@@ -42,6 +42,7 @@ section CommGroupHelpers
 
 private lemma map_conj_eq_self_comm {G : Type*} [CommGroup G] (g : G) (H : Subgroup G) :
     H.map (MulAut.conj g).toMonoidHom = H := by ext x; simp [MulAut.conj_apply]
+
 private lemma eq_of_map_conj_eq_comm {G : Type*} [CommGroup G] {H K : Subgroup G} {g : G}
     (h : H.map (MulAut.conj g).toMonoidHom = K) : H = K := (map_conj_eq_self_comm g H).symm.trans h
 
@@ -126,8 +127,10 @@ private lemma mackeyFunctor_int_eq {G : Type*} [Group G] [Finite G] (M N : Macke
 
 private lemma int_linearMap_eq_of_apply {f g : ℤ →ₗ[ℤ] ℤ} (h : ∀ z : ℤ, f z = g z) : f = g :=
   LinearMap.ext h
+
 private lemma zmod_intCast_surjective (n : ℕ) [NeZero n] :
     Function.Surjective (Int.cast : ℤ → ZMod n) := fun x ↦ ⟨(x.val : ℤ), by simp⟩
+
 private lemma zmod_pow_linearMap_ext {p a b : ℕ} [Fact p.Prime]
     {f g : ZMod (p ^ a) →ₗ[ℤ] ZMod (p ^ b)}
     (h : ∀ z : ℤ, f (z : ZMod (p ^ a)) = g (z : ZMod (p ^ a))) : f = g := by
@@ -172,15 +175,19 @@ noncomputable def constDual : MackeyFunctor R G where
 
 /-- Underlying module of `constDual R G A` at a subgroup `H` is `A`. -/
 theorem constDual_obj (H : Subgroup G) : (constDual R G A).obj H = A := rfl
+
 /-- Restriction along `K ≤ H` on `constDual R G A` multiplies by `[H : K]`. -/
 @[simp, grind =] theorem constDual_res_apply {K H : Subgroup G} (h : K ≤ H) (a : A) :
     (constDual R G A).res h a = K.relIndex H • a := rfl
+
 /-- Transfer on `constDual R G A` is the identity on `A`. -/
 @[simp, grind =] theorem constDual_tr_apply {K H : Subgroup G} (h : K ≤ H) (a : A) :
     (constDual R G A).tr h a = a := rfl
+
 /-- Conjugation on `constDual R G A` is the identity on `A`. -/
 @[simp, grind =] theorem constDual_conj_apply {H K : Subgroup G} (g : G)
     (h : H.map (MulAut.conj g).toMonoidHom = K) (a : A) : (constDual R G A).conj g h a = a := rfl
+
 /-- The dual constant Mackey functor `constDual R G A` is cohomological. -/
 theorem isCohomological_constDual : (constDual R G A).IsCohomological :=
   fun _ _ _ ↦ LinearMap.ext fun _ ↦ rfl
@@ -196,65 +203,80 @@ section CyclicIntMackey
 $\underline{\mathbb{Z}}(i, j)$, defined as the number of steps `s ∈ [m, n)` with `j ≤ s < i`. -/
 def cyclicIntResExp (i j m n : ℕ) : ℕ :=
   ((Finset.Ico m n).filter fun s ↦ j ≤ s ∧ s < i).card
+
 /-- Definitional formula for `cyclicIntResExp i j m n`. -/
 theorem cyclicIntResExp_def (i j m n : ℕ) :
     cyclicIntResExp i j m n = ((Finset.Ico m n).filter fun s ↦ j ≤ s ∧ s < i).card := rfl
+
 /-- Exponent of `p` in the transfer map from level `m` to level `n` of
 $\underline{\mathbb{Z}}(i, j)$, defined as the number of steps `s ∈ [m, n)` outside `[j, i)`. -/
 def cyclicIntTrExp (i j m n : ℕ) : ℕ :=
   ((Finset.Ico m n).filter fun s ↦ ¬ (j ≤ s ∧ s < i)).card
+
 /-- Definitional formula for `cyclicIntTrExp i j m n`. -/
 theorem cyclicIntTrExp_def (i j m n : ℕ) :
     cyclicIntTrExp i j m n = ((Finset.Ico m n).filter fun s ↦ ¬ (j ≤ s ∧ s < i)).card := rfl
+
 /-- At equal levels, `cyclicIntResExp i j m m = 0`. -/
 @[simp, grind =] theorem cyclicIntResExp_self (i j m : ℕ) : cyclicIntResExp i j m m = 0 := by
   simp [cyclicIntResExp_def]
+
 /-- At equal levels, `cyclicIntTrExp i j m m = 0`. -/
 @[simp, grind =] theorem cyclicIntTrExp_self (i j m : ℕ) : cyclicIntTrExp i j m m = 0 := by
   simp [cyclicIntTrExp_def]
+
 /-- Sum identity `cyclicIntResExp i j m n + cyclicIntTrExp i j m n = n - m`. -/
 theorem cyclicIntResExp_add_cyclicIntTrExp (i j m n : ℕ) :
     cyclicIntResExp i j m n + cyclicIntTrExp i j m n = n - m := by
   rw [cyclicIntResExp_def, cyclicIntTrExp_def, Finset.card_filter_add_card_filter_not, Nat.card_Ico]
+
 /-- Additivity of `cyclicIntResExp` across ordered levels `m₁ ≤ m₂ ≤ m₃`. -/
 theorem cyclicIntResExp_add {i j m₁ m₂ m₃ : ℕ} (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃) :
     cyclicIntResExp i j m₁ m₂ + cyclicIntResExp i j m₂ m₃ = cyclicIntResExp i j m₁ m₃ := by
   rw [cyclicIntResExp_def, cyclicIntResExp_def, cyclicIntResExp_def,
     ← Finset.Ico_union_Ico_eq_Ico h₁₂ h₂₃, Finset.filter_union, Finset.card_union_of_disjoint]
   exact Finset.disjoint_filter_filter (Finset.Ico_disjoint_Ico_consecutive m₁ m₂ m₃)
+
 /-- Additivity of `cyclicIntTrExp` across ordered levels `m₁ ≤ m₂ ≤ m₃`. -/
 theorem cyclicIntTrExp_add {i j m₁ m₂ m₃ : ℕ} (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃) :
     cyclicIntTrExp i j m₁ m₂ + cyclicIntTrExp i j m₂ m₃ = cyclicIntTrExp i j m₁ m₃ := by
   rw [cyclicIntTrExp_def, cyclicIntTrExp_def, cyclicIntTrExp_def,
     ← Finset.Ico_union_Ico_eq_Ico h₁₂ h₂₃, Finset.filter_union, Finset.card_union_of_disjoint]
   exact Finset.disjoint_filter_filter (Finset.Ico_disjoint_Ico_consecutive m₁ m₂ m₃)
+
 /-- Single-step formula for `cyclicIntResExp i j m (m + 1)`. -/
 @[simp, grind =] theorem cyclicIntResExp_succ (i j m : ℕ) :
     cyclicIntResExp i j m (m + 1) = if j ≤ m ∧ m < i then 1 else 0 := by
   rw [cyclicIntResExp_def, Nat.Ico_succ_singleton]
   split_ifs with h <;> simp [Finset.filter_singleton, h]
+
 /-- Single-step formula for `cyclicIntTrExp i j m (m + 1)`. -/
 @[simp, grind =] theorem cyclicIntTrExp_succ (i j m : ℕ) :
     cyclicIntTrExp i j m (m + 1) = if j ≤ m ∧ m < i then 0 else 1 := by
   have h := cyclicIntResExp_add_cyclicIntTrExp i j m (m + 1)
   rw [cyclicIntResExp_succ] at h; split_ifs at h ⊢ <;> omega
+
 /-- Closed form of `cyclicIntResExp i j m n` as `min n i - max m j`. -/
 theorem cyclicIntResExp_eq_sub (i j m n : ℕ) :
     cyclicIntResExp i j m n = min n i - max m j := by
   have hset : (Finset.Ico m n).filter (fun s ↦ j ≤ s ∧ s < i) = Finset.Ico (max m j) (min n i) := by
     ext s; simp only [Finset.mem_filter, Finset.mem_Ico, max_le_iff, lt_min_iff]; tauto
   rw [cyclicIntResExp_def, hset, Nat.card_Ico]
+
 /-- On the diagonal `i = j`, `cyclicIntResExp i i m n = 0`. -/
 @[simp, grind =] theorem cyclicIntResExp_diag (i m n : ℕ) : cyclicIntResExp i i m n = 0 := by
   rw [cyclicIntResExp_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]; intro s _; omega
+
 /-- On the diagonal `i = j`, `cyclicIntTrExp i i m n = n - m`. -/
 @[simp, grind =] theorem cyclicIntTrExp_diag (i m n : ℕ) : cyclicIntTrExp i i m n = n - m := by
   have h := cyclicIntResExp_add_cyclicIntTrExp i i m n; rw [cyclicIntResExp_diag] at h; omega
+
 /-- When `j = 0` and `n ≤ i`, `cyclicIntResExp i 0 m n = n - m`. -/
 theorem cyclicIntResExp_zero_of_le {i m n : ℕ} (hni : n ≤ i) :
     cyclicIntResExp i 0 m n = n - m := by
   rw [cyclicIntResExp_def, Finset.filter_true_of_mem, Nat.card_Ico]
   intro s hs; rw [Finset.mem_Ico] at hs; exact ⟨Nat.zero_le s, lt_of_lt_of_le hs.2 hni⟩
+
 /-- When `j = 0` and `n ≤ i`, `cyclicIntTrExp i 0 m n = 0`. -/
 theorem cyclicIntTrExp_zero_of_le {i m n : ℕ} (hni : n ≤ i) :
     cyclicIntTrExp i 0 m n = 0 := by
@@ -354,6 +376,7 @@ variable {p : ℕ} [Fact p.Prime]
 /-- Underlying module of `cyclicIntMackey p k i j` at every subgroup `H` is `ℤ`. -/
 theorem cyclicIntMackey_obj (k i j : ℕ) (H : Subgroup (Multiplicative (ZMod (p ^ k)))) :
     (cyclicIntMackey p k i j).obj H = ℤ := rfl
+
 /-- Pointwise formula for restriction on `cyclicIntMackey p k i j`. -/
 @[simp, grind =] theorem cyclicIntMackey_res_apply (k i j : ℕ)
     {K H : Subgroup (Multiplicative (ZMod (p ^ k)))} (h : K ≤ H) (z : ℤ) :
@@ -362,6 +385,7 @@ theorem cyclicIntMackey_obj (k i j : ℕ) (H : Subgroup (Multiplicative (ZMod (p
         (cyclicPGroupSubgroupLevel H) : ℕ) : ℤ) * z := by
   change (p ^ cyclicIntResExp i j (cyclicPGroupSubgroupLevel K)
     (cyclicPGroupSubgroupLevel H)) • z = _; rw [nsmul_eq_mul]
+
 /-- Pointwise formula for transfer on `cyclicIntMackey p k i j`. -/
 @[simp, grind =] theorem cyclicIntMackey_tr_apply (k i j : ℕ)
     {K H : Subgroup (Multiplicative (ZMod (p ^ k)))} (h : K ≤ H) (z : ℤ) :
@@ -370,6 +394,7 @@ theorem cyclicIntMackey_obj (k i j : ℕ) (H : Subgroup (Multiplicative (ZMod (p
         (cyclicPGroupSubgroupLevel H) : ℕ) : ℤ) * z := by
   change (p ^ cyclicIntTrExp i j (cyclicPGroupSubgroupLevel K)
     (cyclicPGroupSubgroupLevel H)) • z = _; rw [nsmul_eq_mul]
+
 /-- Conjugation on `cyclicIntMackey p k i j` is the identity map. -/
 @[simp, grind =] theorem cyclicIntMackey_conj_apply (k i j : ℕ)
     {H K : Subgroup (Multiplicative (ZMod (p ^ k)))} (g : Multiplicative (ZMod (p ^ k)))
@@ -394,6 +419,7 @@ theorem cyclicIntMackey_res_apply_subgroups {k i j m n : ℕ} (hmn : m ≤ n) (h
       ((p ^ cyclicIntResExp i j m n : ℕ) : ℤ) * z := by
   rw [cyclicIntMackey_res_apply, cyclicPGroupSubgroupLevel_cyclicPGroupSubgroup (hmn.trans hn),
     cyclicPGroupSubgroupLevel_cyclicPGroupSubgroup hn]
+
 /-- Multi-step transfer formula on `cyclicPGroupSubgroup p k m ≤ cyclicPGroupSubgroup p k n`
 for `m ≤ n ≤ k`. -/
 theorem cyclicIntMackey_tr_apply_subgroups {k i j m n : ℕ} (hmn : m ≤ n) (hn : n ≤ k) (z : ℤ) :
@@ -401,6 +427,7 @@ theorem cyclicIntMackey_tr_apply_subgroups {k i j m n : ℕ} (hmn : m ≤ n) (hn
       ((p ^ cyclicIntTrExp i j m n : ℕ) : ℤ) * z := by
   rw [cyclicIntMackey_tr_apply, cyclicPGroupSubgroupLevel_cyclicPGroupSubgroup (hmn.trans hn),
     cyclicPGroupSubgroupLevel_cyclicPGroupSubgroup hn]
+
 /-- Single-step restriction formula on `C_{p^m} ≤ C_{p^{m+1}}` (`m < k`): multiplication by `p`
 when `j ≤ m < i`, and identity otherwise. -/
 theorem cyclicIntMackey_res_step {k i j m : ℕ} (hm : m < k) (z : ℤ) :
@@ -408,6 +435,7 @@ theorem cyclicIntMackey_res_step {k i j m : ℕ} (hm : m < k) (z : ℤ) :
       if j ≤ m ∧ m < i then (p : ℤ) * z else z := by
   rw [cyclicIntMackey_res_apply_subgroups (Nat.le_succ m) hm, cyclicIntResExp_succ]
   split_ifs <;> (simp; rfl)
+
 /-- Single-step transfer formula on `C_{p^m} ≤ C_{p^{m+1}}` (`m < k`): identity when `j ≤ m < i`,
 and multiplication by `p` otherwise. -/
 theorem cyclicIntMackey_tr_step {k i j m : ℕ} (hm : m < k) (z : ℤ) :
@@ -415,30 +443,36 @@ theorem cyclicIntMackey_tr_step {k i j m : ℕ} (hm : m < k) (z : ℤ) :
       if j ≤ m ∧ m < i then z else (p : ℤ) * z := by
   rw [cyclicIntMackey_tr_apply_subgroups (Nat.le_succ m) hm, cyclicIntTrExp_succ]
   split_ifs <;> (simp; rfl)
+
 /-- Restriction step in the lower regime `m < j` is the identity. -/
 theorem cyclicIntMackey_res_step_of_lt {k i j m : ℕ} (hm : m < k) (hmj : m < j) (z : ℤ) :
     ((cyclicIntMackey p k i j).res (cyclicPGroupSubgroup_mono (Nat.le_succ m)) z : ℤ) = z := by
   rw [cyclicIntMackey_res_step hm]; split_ifs <;> first | rfl | omega
+
 /-- Restriction step in the middle regime `j ≤ m < i` is multiplication by `p`. -/
 theorem cyclicIntMackey_res_step_of_mem {k i j m : ℕ} (hm : m < k) (hjm : j ≤ m) (hmi : m < i)
     (z : ℤ) :
     ((cyclicIntMackey p k i j).res (cyclicPGroupSubgroup_mono (Nat.le_succ m)) z : ℤ) =
       (p : ℤ) * z := by
   rw [cyclicIntMackey_res_step hm]; split_ifs <;> first | rfl | omega
+
 /-- Restriction step in the upper regime `i ≤ m` is the identity. -/
 theorem cyclicIntMackey_res_step_of_ge {k i j m : ℕ} (hm : m < k) (him : i ≤ m) (z : ℤ) :
     ((cyclicIntMackey p k i j).res (cyclicPGroupSubgroup_mono (Nat.le_succ m)) z : ℤ) = z := by
   rw [cyclicIntMackey_res_step hm]; split_ifs <;> first | rfl | omega
+
 /-- Transfer step in the lower regime `m < j` is multiplication by `p`. -/
 theorem cyclicIntMackey_tr_step_of_lt {k i j m : ℕ} (hm : m < k) (hmj : m < j) (z : ℤ) :
     ((cyclicIntMackey p k i j).tr (cyclicPGroupSubgroup_mono (Nat.le_succ m)) z : ℤ) =
       (p : ℤ) * z := by
   rw [cyclicIntMackey_tr_step hm]; split_ifs <;> first | rfl | omega
+
 /-- Transfer step in the middle regime `j ≤ m < i` is the identity. -/
 theorem cyclicIntMackey_tr_step_of_mem {k i j m : ℕ} (hm : m < k) (hjm : j ≤ m) (hmi : m < i)
     (z : ℤ) :
     ((cyclicIntMackey p k i j).tr (cyclicPGroupSubgroup_mono (Nat.le_succ m)) z : ℤ) = z := by
   rw [cyclicIntMackey_tr_step hm]; split_ifs <;> first | rfl | omega
+
 /-- Transfer step in the upper regime `i ≤ m` is multiplication by `p`. -/
 theorem cyclicIntMackey_tr_step_of_ge {k i j m : ℕ} (hm : m < k) (him : i ≤ m) (z : ℤ) :
     ((cyclicIntMackey p k i j).tr (cyclicPGroupSubgroup_mono (Nat.le_succ m)) z : ℤ) =
@@ -483,25 +517,32 @@ section CyclicQuotMackey
 /-- Exponent `min i (m - j)` governing the cyclic quotient module
 $\underline{B}_{i, j}(C_{p^m}) = \mathbb{Z}/p^{\min(i, m - j)}\mathbb{Z}$. -/
 def cyclicQuotExp (i j m : ℕ) : ℕ := min i (m - j)
+
 /-- Definitional formula for `cyclicQuotExp i j m`. -/
 theorem cyclicQuotExp_def (i j m : ℕ) : cyclicQuotExp i j m = min i (m - j) := rfl
+
 /-- When `m ≤ j`, `cyclicQuotExp i j m = 0`. -/
 @[simp, grind =] theorem cyclicQuotExp_of_le {i j m : ℕ} (hmj : m ≤ j) :
     cyclicQuotExp i j m = 0 := by rw [cyclicQuotExp_def, Nat.sub_eq_zero_of_le hmj, Nat.min_zero]
+
 /-- When `j ≤ m` and `m ≤ i + j`, `cyclicQuotExp i j m = m - j`. -/
 @[simp, grind =] theorem cyclicQuotExp_of_mem {i j m : ℕ} (hjm : j ≤ m) (hmi : m ≤ i + j) :
     cyclicQuotExp i j m = m - j := by rw [cyclicQuotExp_def]; omega
+
 /-- When `i + j ≤ m`, `cyclicQuotExp i j m = i`. -/
 @[simp, grind =] theorem cyclicQuotExp_of_ge {i j m : ℕ} (him : i + j ≤ m) :
     cyclicQuotExp i j m = i := by rw [cyclicQuotExp_def]; omega
+
 /-- Monotonicity of `cyclicQuotExp i j` in the level parameter. -/
 theorem cyclicQuotExp_mono {i j m n : ℕ} (hmn : m ≤ n) :
     cyclicQuotExp i j m ≤ cyclicQuotExp i j n := by rw [cyclicQuotExp_def, cyclicQuotExp_def]; omega
+
 /-- Exponent balance `cyclicQuotExp i j m + cyclicIntResExp (i + j) j m n = cyclicQuotExp i j n`
 for `m ≤ n`. -/
 theorem cyclicQuotExp_add_resExp {i j m n : ℕ} (hmn : m ≤ n) :
     cyclicQuotExp i j m + cyclicIntResExp (i + j) j m n = cyclicQuotExp i j n := by
   rw [cyclicQuotExp_def, cyclicQuotExp_def, cyclicIntResExp_eq_sub]; omega
+
 /-- Transfer exponent balance for `m ≤ n`:
 `cyclicQuotExp i j n + cyclicIntTrExp (i + j) j m n = cyclicQuotExp i j m + (n - m)`. -/
 theorem cyclicQuotExp_add_trExp {i j m n : ℕ} (hmn : m ≤ n) :
@@ -613,6 +654,7 @@ private lemma cyclicQuotResMap_intCast {K H : Subgroup (Multiplicative (ZMod (p 
   change ZMod.castHom (pow_dvd_pow p (cyclicQuotExp_mono (cyclicPGroupSubgroupLevel_le_iff.mpr h)))
     (ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel K))) (z : ZMod _) = _
   rw [map_intCast]
+
 private lemma cyclicQuotTrMap_intCast {K H : Subgroup (Multiplicative (ZMod (p ^ k)))}
     (h : K ≤ H) (z : ℤ) :
     cyclicQuotTrMap p k i j h (z : ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel K))) =
@@ -620,6 +662,7 @@ private lemma cyclicQuotTrMap_intCast {K H : Subgroup (Multiplicative (ZMod (p ^
         ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel H))) * (z : ZMod _) := by
   dsimp only [cyclicQuotTrMap, LinearMap.coe_mk, AddHom.coe_mk]
   exact (AddMonoidHom.liftOfRightInverse_comp_apply _ _ _ _ z).trans (nsmul_eq_mul _ _)
+
 private lemma cyclicQuotConjMap_intCast {H K : Subgroup (Multiplicative (ZMod (p ^ k)))}
     (g : Multiplicative (ZMod (p ^ k))) (h : H.map (MulAut.conj g).toMonoidHom = K) (z : ℤ) :
     cyclicQuotConjMap p k i j g h
@@ -698,6 +741,7 @@ noncomputable def cyclicQuotMackey : MackeyFunctor ℤ (Multiplicative (ZMod (p 
 theorem cyclicQuotMackey_obj (H : Subgroup (Multiplicative (ZMod (p ^ k)))) :
     (cyclicQuotMackey p k i j).obj H =
       ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel H)) := rfl
+
 /-- Evaluation of restriction on `cyclicQuotMackey p k i j` at integer casts. -/
 @[simp, grind =] theorem cyclicQuotMackey_res_intCast
     {K H : Subgroup (Multiplicative (ZMod (p ^ k)))} (h : K ≤ H) (z : ℤ) :
@@ -706,6 +750,7 @@ theorem cyclicQuotMackey_obj (H : Subgroup (Multiplicative (ZMod (p ^ k)))) :
         ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel K))) =
       (z : ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel K))) :=
   cyclicQuotResMap_intCast p k i j h z
+
 /-- Evaluation of transfer on `cyclicQuotMackey p k i j` at integer casts. -/
 @[simp, grind =] theorem cyclicQuotMackey_tr_intCast
     {K H : Subgroup (Multiplicative (ZMod (p ^ k)))} (h : K ≤ H) (z : ℤ) :
@@ -715,6 +760,7 @@ theorem cyclicQuotMackey_obj (H : Subgroup (Multiplicative (ZMod (p ^ k)))) :
       ((p ^ (cyclicPGroupSubgroupLevel H - cyclicPGroupSubgroupLevel K) : ℕ) :
         ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel H))) * (z : ZMod _) :=
   cyclicQuotTrMap_intCast p k i j h z
+
 /-- Evaluation of conjugation on `cyclicQuotMackey p k i j` at integer casts. -/
 @[simp, grind =] theorem cyclicQuotMackey_conj_intCast
     {H K : Subgroup (Multiplicative (ZMod (p ^ k)))} (g : Multiplicative (ZMod (p ^ k)))
@@ -751,6 +797,7 @@ noncomputable def cyclicQuotMackeyProj :
     ((cyclicQuotMackeyProj p k i j).app H z :
       ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel H))) =
       (z : ZMod (p ^ cyclicQuotExp i j (cyclicPGroupSubgroupLevel H))) := rfl
+
 /-- The canonical projection `cyclicQuotMackeyProj p k i j` is surjective at every subgroup `H`. -/
 theorem cyclicQuotMackeyProj_surjective (H : Subgroup (Multiplicative (ZMod (p ^ k)))) :
     Function.Surjective ((cyclicQuotMackeyProj p k i j).app H) := by
@@ -794,6 +841,7 @@ theorem isCohomological_cyclicQuotMackey : (cyclicQuotMackey p k i j).IsCohomolo
     ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
   rw [cyclicQuotMackey_obj, Nat.card_eq_fintype_card, ZMod.card,
     cyclicPGroupSubgroupLevel_cyclicPGroupSubgroup hm, cyclicQuotExp_def]
+
 /-- Vanishing of `cyclicQuotMackey p k i j` at every subgroup `H` with `level H ≤ j`. -/
 theorem subsingleton_cyclicQuotMackey_obj {H : Subgroup (Multiplicative (ZMod (p ^ k)))}
     (hH : cyclicPGroupSubgroupLevel H ≤ j) :
@@ -829,11 +877,13 @@ noncomputable def cyclicQuotMackeyResEquiv {m n : ℕ} (him : i + j ≤ m) (hmn 
     (hn : n ≤ k) (x : (cyclicQuotMackey p k i j).obj (cyclicPGroupSubgroup p k n)) :
     cyclicQuotMackeyResEquiv p k i j him hmn hn x =
       (cyclicQuotMackey p k i j).res (cyclicPGroupSubgroup_mono hmn) x := rfl
+
 /-- Restriction on `cyclicQuotMackey p k i j` is bijective on `C_{p^m} ≤ C_{p^n}` when
 `i + j ≤ m ≤ n ≤ k`. -/
 theorem cyclicQuotMackey_res_bijective {m n : ℕ} (him : i + j ≤ m) (hmn : m ≤ n) (hn : n ≤ k) :
     Function.Bijective ((cyclicQuotMackey p k i j).res (cyclicPGroupSubgroup_mono hmn)) :=
   (cyclicQuotMackeyResEquiv p k i j him hmn hn).bijective
+
 /-- Restriction on `cyclicQuotMackey p k i j` is injective on `C_{p^m} ≤ C_{p^n}` when
 `i + j ≤ m ≤ n ≤ k`. -/
 theorem cyclicQuotMackey_res_injective {m n : ℕ} (him : i + j ≤ m) (hmn : m ≤ n) (hn : n ≤ k) :
@@ -850,12 +900,14 @@ theorem nontrivial_cyclicQuotMackey_two_zero_top :
     Nontrivial ((cyclicQuotMackey 3 2 2 0).obj ⊤) := by
   rw [cyclicQuotMackey_obj, cyclicPGroupSubgroupLevel_top, cyclicQuotExp_of_ge (by omega)]
   exact ⟨⟨0, 1, by decide⟩⟩
+
 /-- `[Nontrivial]` witness: $\underline{B}_{1, 0}(C_{3^2}) \cong \mathbb{Z}/3\mathbb{Z}$ is
 nontrivial. -/
 theorem nontrivial_cyclicQuotMackey_one_zero_top :
     Nontrivial ((cyclicQuotMackey 3 2 1 0).obj ⊤) := by
   rw [cyclicQuotMackey_obj, cyclicPGroupSubgroupLevel_top, cyclicQuotExp_of_ge (by omega)]
   exact ⟨⟨0, 1, by decide⟩⟩
+
 /-- `[Nontrivial]` witness: $\underline{B}_{1, 1}(C_{3^2}) \cong \mathbb{Z}/3\mathbb{Z}$ is
 nontrivial. -/
 theorem nontrivial_cyclicQuotMackey_one_one_top :

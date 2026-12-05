@@ -194,6 +194,7 @@ theorem finite_orbit_of_apply_ne_zero (f : SphericalHecke G K R) {x : G ⧸ K} (
   exact hx
 
 instance instZero : Zero (SphericalHecke G K R) := ⟨⟨0, fun _ _ _ => rfl⟩⟩
+
 instance instInhabited : Inhabited (SphericalHecke G K R) := ⟨0⟩
 
 instance instAdd : Add (SphericalHecke G K R) where
@@ -217,19 +218,28 @@ instance instSMul : SMul R (SphericalHecke G K R) where
   smul r f := ⟨r • f.toFinsupp, fun _ hk x => by simp [f.apply_smul_of_mem hk x]⟩
 
 @[simp] theorem toFinsupp_zero : (0 : SphericalHecke G K R).toFinsupp = 0 := rfl
+
 @[simp] theorem zero_apply (x : G ⧸ K) : (0 : SphericalHecke G K R) x = 0 := rfl
+
 @[simp] theorem toFinsupp_add (f₁ f₂ : SphericalHecke G K R) :
     (f₁ + f₂).toFinsupp = f₁.toFinsupp + f₂.toFinsupp := rfl
+
 @[simp] theorem add_apply (f₁ f₂ : SphericalHecke G K R) (x : G ⧸ K) :
     (f₁ + f₂) x = f₁ x + f₂ x := rfl
+
 @[simp] theorem toFinsupp_neg (f : SphericalHecke G K R) : (-f).toFinsupp = -f.toFinsupp := rfl
+
 @[simp] theorem neg_apply (f : SphericalHecke G K R) (x : G ⧸ K) : (-f) x = -f x := rfl
+
 @[simp] theorem toFinsupp_sub (f₁ f₂ : SphericalHecke G K R) :
     (f₁ - f₂).toFinsupp = f₁.toFinsupp - f₂.toFinsupp := rfl
+
 @[simp] theorem sub_apply (f₁ f₂ : SphericalHecke G K R) (x : G ⧸ K) :
     (f₁ - f₂) x = f₁ x - f₂ x := rfl
+
 @[simp] theorem toFinsupp_smul (r : R) (f : SphericalHecke G K R) :
     (r • f).toFinsupp = r • f.toFinsupp := rfl
+
 @[simp] theorem smul_apply (r : R) (f : SphericalHecke G K R) (x : G ⧸ K) :
     (r • f) x = r * f x := rfl
 
@@ -545,6 +555,7 @@ instance instFunLike : FunLike (AntiInvolution G) G G where
     congr
 
 @[simp] theorem map_mul (τ : AntiInvolution G) (x y : G) : τ (x * y) = τ y * τ x := τ.map_mul' x y
+
 @[simp] theorem apply_apply (τ : AntiInvolution G) (x : G) : τ (τ x) = x := τ.involutive' x
 
 @[simp]

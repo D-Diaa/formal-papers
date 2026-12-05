@@ -111,7 +111,9 @@ def boxBelow (u : Fin n × ℕ) : Fin n × ℕ := (u.1, u.2 - 1)
 theorem boxBelow_def (u : Fin n × ℕ) : boxBelow u = (u.1, u.2 - 1) := rfl
 
 @[simp, grind =] lemma boxBelow_mk (i : Fin n) (j : ℕ) : boxBelow (i, j) = (i, j - 1) := rfl
+
 @[simp] lemma boxBelow_fst (u : Fin n × ℕ) : (boxBelow u).1 = u.1 := rfl
+
 @[simp] lemma boxBelow_snd (u : Fin n × ℕ) : (boxBelow u).2 = u.2 - 1 := rfl
 
 /-- If `u` belongs to `diagramCells μ`, then `boxBelow u` belongs to `augDiagramCells μ`. -/

@@ -119,6 +119,7 @@ theorem affineQuadratic_stageOut_sub (T : ButcherTableau s) (B : E →ₗ[ℝ] E
     simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, burrageButcherMatrix_apply]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
   dsimp only; linear_combination hB_exp + hl_exp + hcross1 + hcross2 + h * hlin - h ^ 2 * hquad
+
 /-- **Conservation of General Bilinear-Affine Invariants** at stagewise tangency. -/
 theorem IsSymplecticTableau.bilin_add_linear_stageOut {T : ButcherTableau s}
     (hT : T.IsSymplecticTableau) (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ)
@@ -134,6 +135,7 @@ theorem IsSymplecticTableau.bilin_add_linear_stageOut {T : ButcherTableau s}
   have h2 : (∑ i : Fin s, ∑ j : Fin s,
       T.burrageButcherMatrix i j * B (f (Y i)) (f (Y j))) = 0 := by simp [hm0]
   dsimp only at hid; rw [h1, h2, mul_zero, mul_zero, sub_self, sub_eq_zero] at hid; exact hid
+
 /-- Global tangency version of `IsSymplecticTableau.bilin_add_linear_stageOut`. -/
 theorem IsSymplecticTableau.bilin_add_linear_stageOut_of_forall {T : ButcherTableau s}
     (hT : T.IsSymplecticTableau) (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ)
@@ -141,6 +143,7 @@ theorem IsSymplecticTableau.bilin_add_linear_stageOut_of_forall {T : ButcherTabl
     {h : ℝ} {y₀ : E} {Y : Fin s → E} (hY : T.IsStageSolution f h y₀ Y) :
     B (T.stageOut f h y₀ Y) (T.stageOut f h y₀ Y) + ℓ (T.stageOut f h y₀ Y) + c =
       B y₀ y₀ + ℓ y₀ + c := hT.bilin_add_linear_stageOut B ℓ c (fun i ↦ hf (Y i)) hY
+
 /-- **Conservation of Symmetric Affine-Quadratic Invariants** at stagewise tangency. -/
 theorem IsSymplecticTableau.affineQuadratic_stageOut {T : ButcherTableau s}
     (hT : T.IsSymplecticTableau) (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (hB_symm : ∀ u v : E, B u v = B v u)
@@ -151,6 +154,7 @@ theorem IsSymplecticTableau.affineQuadratic_stageOut {T : ButcherTableau s}
       B y₀ y₀ + ℓ y₀ + c :=
   hT.bilin_add_linear_stageOut B ℓ c
     (fun i ↦ by rw [hB_symm (f (Y i)) (Y i), ← two_mul]; exact hstag i) hY
+
 /-- Global tangency version of `IsSymplecticTableau.affineQuadratic_stageOut`. -/
 theorem IsSymplecticTableau.affineQuadratic_stageOut_of_forall {T : ButcherTableau s}
     (hT : T.IsSymplecticTableau) (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (hB_symm : ∀ u v : E, B u v = B v u)
@@ -173,6 +177,7 @@ theorem IsSymplecticTableau.affineQuadratic_rkStep {T : ButcherTableau s}
   dsimp only; rw [rkStep_def]
   exact hT.affineQuadratic_stageOut_of_forall B hB_symm ℓ c hfQ
     (T.isStageSolution_stages hf_lip hL hθ hh y₀)
+
 /-- Multi-step conservation of affine-quadratic invariants along iterates `(T.rkStep ...)^[k]`. -/
 theorem IsSymplecticTableau.affineQuadratic_rkStep_iterate {T : ButcherTableau s}
     (hT : T.IsSymplecticTableau) (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (hB_symm : ∀ u v : E, B u v = B v u)
@@ -198,10 +203,12 @@ private def matrixBilin {n : Type*} [Fintype n] (C : Matrix n n ℝ) :
       map_smul' := fun r v ↦ by rw [Matrix.mulVec_smul, dotProduct_smul]; rfl }
   map_add' u₁ u₂ := by ext v; simp [add_dotProduct]
   map_smul' r u := by ext v; simp [smul_dotProduct]
+
 private def dotLinear {n : Type*} [Fintype n] (d : n → ℝ) : (n → ℝ) →ₗ[ℝ] ℝ where
   toFun v := dotProduct d v
   map_add' v w := dotProduct_add d v w
   map_smul' r v := by rw [dotProduct_smul]; rfl
+
 private lemma matrixBilin_tangency {n : Type*} [Fintype n] (C : Matrix n n ℝ) (d : n → ℝ)
     (y z : n → ℝ) :
     matrixBilin C y z + matrixBilin C z y + dotLinear d z = dotProduct ((C + Cᵀ) *ᵥ y + d) z := by
@@ -209,6 +216,7 @@ private lemma matrixBilin_tangency {n : Type*} [Fintype n] (C : Matrix n n ℝ) 
     dotProduct ((C + Cᵀ) *ᵥ y + d) z
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm z (C *ᵥ y),
     Matrix.add_mulVec, add_dotProduct, add_dotProduct]; ring
+
 /-- **Coordinate Matrix Affine-Quadratic Conservation for Symplectic RK Methods** on `n → ℝ`. -/
 theorem IsSymplecticTableau.matrixQuadratic_stageOut {s : ℕ} {n : Type*} [Fintype n]
     {T : ButcherTableau s} (hT : T.IsSymplecticTableau) (C : Matrix n n ℝ) (d : n → ℝ) (c : ℝ)
@@ -219,6 +227,7 @@ theorem IsSymplecticTableau.matrixQuadratic_stageOut {s : ℕ} {n : Type*} [Fint
       dotProduct y₀ (C *ᵥ y₀) + dotProduct d y₀ + c :=
   hT.bilin_add_linear_stageOut_of_forall (matrixBilin C) (dotLinear d) c
     (fun y ↦ by rw [matrixBilin_tangency]; exact hfQ y) hY
+
 /-- Symmetric-matrix specialization (`Cᵀ = C`) of `matrixQuadratic_stageOut`. -/
 theorem IsSymplecticTableau.matrixQuadratic_stageOut_of_symmetric {s : ℕ} {n : Type*} [Fintype n]
     {T : ButcherTableau s} (hT : T.IsSymplecticTableau) {C : Matrix n n ℝ} (hC : Cᵀ = C)
@@ -243,16 +252,19 @@ theorem hasFDerivAt_affineQuadratic (B : E →L[ℝ] E →L[ℝ] ℝ) (ℓ : E �
     refine (B.hasFDerivAt.clm_apply (hasFDerivAt_id y)).congr_fderiv ?_
     ext v; simp [ContinuousLinearMap.flip_apply]
   exact (hB.fun_add ℓ.hasFDerivAt).add_const c
+
 /-- Symmetric continuous-bilinear specialization of `hasFDerivAt_affineQuadratic`. -/
 theorem hasFDerivAt_affineQuadratic_of_symm (B : E →L[ℝ] E →L[ℝ] ℝ)
     (hB : ∀ u v : E, B u v = B v u) (ℓ : E →L[ℝ] ℝ) (c : ℝ) (y : E) :
     HasFDerivAt (fun x ↦ B x x + ℓ x + c) ((2 : ℝ) • B y + ℓ) y := by
   have hflip : B.flip y = B y := by ext v; exact hB v y
   simpa [hflip, two_smul] using hasFDerivAt_affineQuadratic B ℓ c y
+
 /-- Pointwise directional evaluation of `fderiv ℝ (fun x ↦ B x x + ℓ x + c) y v`. -/
 theorem fderiv_affineQuadratic_apply (B : E →L[ℝ] E →L[ℝ] ℝ) (ℓ : E →L[ℝ] ℝ) (c : ℝ) (y v : E) :
     fderiv ℝ (fun x ↦ B x x + ℓ x + c) y v = B y v + B v y + ℓ v := by
   rw [(hasFDerivAt_affineQuadratic B ℓ c y).fderiv]; simp [ContinuousLinearMap.flip_apply]
+
 /-- Equivalence between `fderiv ℝ (fun x ↦ B x x + ℓ x + c) y (f y) = 0` and
 `2 * B y (f y) + ℓ (f y) = 0` for symmetric `B`. -/
 theorem fderiv_affineQuadratic_eq_zero_iff (B : E →L[ℝ] E →L[ℝ] ℝ)
@@ -290,16 +302,21 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 /-- **Implicit Midpoint Step Relation**: `x' = x + h • f ((1 / 2 : ℝ) • (x + x'))`. -/
 def IsMidpointStep (f : E → E) (h : ℝ) (x x' : E) : Prop :=
   x' = x + h • f ((1 / 2 : ℝ) • (x + x'))
+
 lemma isMidpointStep_def (f : E → E) (h : ℝ) (x x' : E) :
     IsMidpointStep f h x x' = (x' = x + h • f ((1 / 2 : ℝ) • (x + x'))) := rfl
+
 @[simp, grind =] lemma isMidpointStep_iff {f : E → E} {h : ℝ} {x x' : E} :
     IsMidpointStep f h x x' ↔ x' = x + h • f ((1 / 2 : ℝ) • (x + x')) := Iff.rfl
+
 /-- At zero step size `h = 0`, `IsMidpointStep f 0 x x'` holds if and only if `x' = x`. -/
 theorem isMidpointStep_zero (f : E → E) (x x' : E) : IsMidpointStep f 0 x x' ↔ x' = x := by simp
+
 private lemma half_smul_add_add_smul {x : E} {h : ℝ} (v : E) :
     (1 / 2 : ℝ) • (x + (x + h • v)) = x + (h / 2) • v := by
   rw [← add_assoc, ← two_smul ℝ x, smul_add, smul_smul, smul_smul,
     show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul, show (1 / 2 : ℝ) * h = h / 2 by ring]
+
 /-- **Equivalence with the 1-Stage Implicit Midpoint Tableau**. -/
 theorem isMidpointStep_iff_implicitMidpointTableau {f : E → E} {h : ℝ} {x x' : E} :
     IsMidpointStep f h x x' ↔
@@ -323,6 +340,7 @@ theorem isMidpointStep_iff_implicitMidpointTableau {f : E → E} {h : ℝ} {x x'
     have hout : implicitMidpointTableau.stageOut f h x Y = x + h • f (Y 0) := by
       rw [ButcherTableau.stageOut_apply, Fin.sum_univ_one]; simp
     rw [isMidpointStep_iff, hout, half_smul_add_add_smul, hY0]
+
 /-- **Affine Equivariance of Implicit Midpoint Steps**. -/
 theorem IsMidpointStep.map_affine {F : Type*} [AddCommMonoid F] [Module ℝ F]
     {f : E → E} {g : F → F} (A : E →ₗ[ℝ] F) (b : F)
@@ -348,15 +366,18 @@ theorem isMidpointStep_iff_div {f : E → E} {h : ℝ} (hh : h ≠ 0) {x x' : E}
   · intro hdiv
     have hmul : h • (h⁻¹ • (x' - x)) = h • f ((1 / 2 : ℝ) • (x + x')) := congrArg (h • ·) hdiv
     rw [smul_smul, mul_inv_cancel₀ hh, one_smul] at hmul; rw [← hmul]; abel
+
 private lemma isMidpointStep_swap_mp {f : E → E} {h : ℝ} {x x' : E}
     (hstep : IsMidpointStep f h x x') : IsMidpointStep f (-h) x' x := by
   rw [isMidpointStep_iff, add_comm x' x, neg_smul, ← sub_eq_add_neg, eq_sub_iff_add_eq, eq_comm]
   exact isMidpointStep_iff.mp hstep
+
 /-- **Time-Symmetry of the Implicit Midpoint Step**:
 `IsMidpointStep f h x x' ↔ IsMidpointStep f (-h) x' x`. -/
 theorem isMidpointStep_swap_iff {f : E → E} {h : ℝ} {x x' : E} :
     IsMidpointStep f h x x' ↔ IsMidpointStep f (-h) x' x :=
   ⟨isMidpointStep_swap_mp, fun hneg ↦ by simpa using isMidpointStep_swap_mp hneg⟩
+
 /-- **General Bilinear-Affine Conservation for Implicit Midpoint**. -/
 theorem IsMidpointStep.bilin_add_linear {f : E → E} {h : ℝ} {x x' : E}
     (hstep : IsMidpointStep f h x x') (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ) (ℓ : E →ₗ[ℝ] ℝ) (c : ℝ)
@@ -364,6 +385,7 @@ theorem IsMidpointStep.bilin_add_linear {f : E → E} {h : ℝ} {x x' : E}
     B x' x' + ℓ x' + c = B x x + ℓ x + c := by
   obtain ⟨Y, hY, rfl⟩ := isMidpointStep_iff_implicitMidpointTableau.mp hstep
   exact implicitMidpointTableau_isSymplecticTableau.bilin_add_linear_stageOut_of_forall B ℓ c hfQ hY
+
 /-- **Affine-Quadratic Conservation for Implicit Midpoint** (symmetric `B`). -/
 theorem IsMidpointStep.affineQuadratic {f : E → E} {h : ℝ} {x x' : E}
     (hstep : IsMidpointStep f h x x') (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ)
@@ -373,6 +395,7 @@ theorem IsMidpointStep.affineQuadratic {f : E → E} {h : ℝ} {x x' : E}
   obtain ⟨Y, hY, rfl⟩ := isMidpointStep_iff_implicitMidpointTableau.mp hstep
   exact implicitMidpointTableau_isSymplecticTableau.affineQuadratic_stageOut_of_forall
     B hB_symm ℓ c hfQ hY
+
 /-- **Matrix Affine-Quadratic Conservation for Implicit Midpoint** on `n → ℝ`. -/
 theorem IsMidpointStep.matrixQuadratic {n : Type*} [Fintype n] {f : (n → ℝ) → (n → ℝ)}
     {h : ℝ} {x x' : n → ℝ} (hstep : IsMidpointStep f h x x') (C : Matrix n n ℝ)
@@ -381,6 +404,7 @@ theorem IsMidpointStep.matrixQuadratic {n : Type*} [Fintype n] {f : (n → ℝ) 
       dotProduct x (C *ᵥ x) + dotProduct d x + c := by
   obtain ⟨Y, hY, rfl⟩ := isMidpointStep_iff_implicitMidpointTableau.mp hstep
   exact implicitMidpointTableau_isSymplecticTableau.matrixQuadratic_stageOut C d c hfQ hY
+
 /-- Symmetric-matrix specialization (`Cᵀ = C`) of `IsMidpointStep.matrixQuadratic`. -/
 theorem IsMidpointStep.matrixQuadratic_of_symmetric {n : Type*} [Fintype n]
     {f : (n → ℝ) → (n → ℝ)} {h : ℝ} {x x' : n → ℝ} (hstep : IsMidpointStep f h x x')
@@ -403,6 +427,7 @@ theorem IsMidpointStep.eq_rkStep {f : E → E} {L θ h : ℝ}
   obtain ⟨Y, hY_sol, rfl⟩ := isMidpointStep_iff_implicitMidpointTableau.mp hstep
   rw [ButcherTableau.rkStep_def,
     implicitMidpointTableau.eq_stages_of_isStageSolution hf hL hθ hh hY_sol]
+
 /-- The Banach contraction step `implicitMidpointTableau.rkStep` satisfies `IsMidpointStep`. -/
 theorem rkStep_isMidpointStep {f : E → E} {L θ h : ℝ}
     (hf : ∀ u v : E, ‖f u - f v‖ ≤ L * ‖u - v‖) (hL : 0 ≤ L) (hθ : θ ∈ Set.Ico (0 : ℝ) 1)
@@ -412,6 +437,7 @@ theorem rkStep_isMidpointStep {f : E → E} {L θ h : ℝ}
   exact ⟨implicitMidpointTableau.stages hf hL hθ hh x,
     implicitMidpointTableau.isStageSolution_stages hf hL hθ hh x,
     congrFun (implicitMidpointTableau.rkStep_def hf hL hθ hh) x⟩
+
 /-- Existence and uniqueness of `x'` solving `IsMidpointStep f h x x'` under Banach contraction. -/
 theorem existsUnique_isMidpointStep {f : E → E} {L θ h : ℝ}
     (hf : ∀ u v : E, ‖f u - f v‖ ≤ L * ‖u - v‖) (hL : 0 ≤ L) (hθ : θ ∈ Set.Ico (0 : ℝ) 1)
@@ -436,6 +462,7 @@ theorem IsStageSolution.map_affine {T : ButcherTableau s} {f : E → E} {g : F �
       A (y₀ + h • ∑ j : Fin s, T.matrix i j • f (Y j)) + b := by
     simp only [map_add, map_smul, map_sum]; abel
   rw [hlin, hY i]
+
 /-- **Affine Equivariance of Runge–Kutta Stage Readout**. -/
 theorem stageOut_map_affine (T : ButcherTableau s) {f : E → E} {g : F → F}
     (A : E →ₗ[ℝ] F) (b : F) (hfg : ∀ z : E, g (A z + b) = A (f z))
@@ -453,21 +480,27 @@ noncomputable def disrkComposition {s : ℕ} (b : Fin s → ℝ) : ButcherTablea
   matrix := Matrix.of fun i j ↦ if j < i then b j else if i = j then b j / 2 else 0
   weights := b
   nodes i := (∑ j ∈ Finset.univ.filter (· < i), b j) + b i / 2
+
 lemma disrkComposition_def {s : ℕ} (b : Fin s → ℝ) :
     disrkComposition b =
       ⟨Matrix.of fun i j ↦ if j < i then b j else if i = j then b j / 2 else 0,
         b, fun i ↦ (∑ j ∈ Finset.univ.filter (· < i), b j) + b i / 2⟩ := rfl
+
 @[simp, grind =] lemma disrkComposition_matrix_apply {s : ℕ} (b : Fin s → ℝ) (i j : Fin s) :
     (disrkComposition b).matrix i j =
       if j < i then b j else if i = j then b j / 2 else 0 := rfl
+
 @[simp, grind =] lemma disrkComposition_weights_apply {s : ℕ} (b : Fin s → ℝ) (i : Fin s) :
     (disrkComposition b).weights i = b i := rfl
+
 @[simp, grind =] lemma disrkComposition_nodes_apply {s : ℕ} (b : Fin s → ℝ) (i : Fin s) :
     (disrkComposition b).nodes i = (∑ j ∈ Finset.univ.filter (· < i), b j) + b i / 2 := rfl
+
 /-- Every DISRK composition tableau is diagonally implicit. -/
 theorem disrkComposition_isDiagonallyImplicit {s : ℕ} (b : Fin s → ℝ) :
     (disrkComposition b).IsDiagonallyImplicit := by
   rw [isDiagonallyImplicit_iff]; intro i j hij; simp [not_lt.mpr hij.le, hij.ne]
+
 /-- Every DISRK composition tableau is node-consistent (`c_i = ∑_j a_{ij}`). -/
 theorem disrkComposition_isNodeConsistent {s : ℕ} (b : Fin s → ℝ) :
     (disrkComposition b).IsNodeConsistent := by
@@ -480,6 +513,7 @@ theorem disrkComposition_isNodeConsistent {s : ℕ} (b : Fin s → ℝ) :
     · simp
     · simp [not_lt.mpr hgt.le, hgt.ne, hgt.ne']
   rw [hsplit, ← Finset.sum_filter, Finset.sum_ite_eq']; simp
+
 /-- Every DISRK composition tableau `disrkComposition b` is symplectic (`M_T = 0`). -/
 theorem disrkComposition_isSymplecticTableau {s : ℕ} (b : Fin s → ℝ) :
     (disrkComposition b).IsSymplecticTableau := by
@@ -488,9 +522,11 @@ theorem disrkComposition_isSymplecticTableau {s : ℕ} (b : Fin s → ℝ) :
   · simp [hij, not_lt.mpr hij.le, hij.ne]; ring
   · simp; ring
   · simp [hji, not_lt.mpr hji.le, hji.ne]
+
 /-- A DISRK composition tableau satisfies order-1 consistency whenever `∑ i, b i = 1`. -/
 theorem disrkComposition_isOrderOne {s : ℕ} {b : Fin s → ℝ} (hb : (∑ i : Fin s, b i) = 1) :
     (disrkComposition b).IsOrderOne := by simpa [isOrderOne_iff] using hb
+
 /-- A DISRK composition tableau satisfies order-2 consistency whenever `∑ i, b i = 1`. -/
 theorem disrkComposition_isOrderTwo {s : ℕ} {b : Fin s → ℝ} (hb : (∑ i : Fin s, b i) = 1) :
     (disrkComposition b).IsOrderTwo := by
@@ -540,20 +576,24 @@ from `x` to `x'` advancing by `IsMidpointStep f (b i * h) (Z i.castSucc) (Z i.su
 def IsMidpointComposition (f : E → E) (b : Fin s → ℝ) (h : ℝ) (x x' : E) : Prop :=
   ∃ Z : Fin (s + 1) → E, Z 0 = x ∧ Z (Fin.last s) = x' ∧
     ∀ i : Fin s, IsMidpointStep f (b i * h) (Z i.castSucc) (Z i.succ)
+
 lemma isMidpointComposition_def (f : E → E) (b : Fin s → ℝ) (h : ℝ) (x x' : E) :
     IsMidpointComposition f b h x x' =
       (∃ Z : Fin (s + 1) → E, Z 0 = x ∧ Z (Fin.last s) = x' ∧
         ∀ i : Fin s, IsMidpointStep f (b i * h) (Z i.castSucc) (Z i.succ)) := rfl
+
 @[simp, grind =] lemma isMidpointComposition_iff {f : E → E} {b : Fin s → ℝ} {h : ℝ} {x x' : E} :
     IsMidpointComposition f b h x x' ↔
       ∃ Z : Fin (s + 1) → E, Z 0 = x ∧ Z (Fin.last s) = x' ∧
         ∀ i : Fin s, IsMidpointStep f (b i * h) (Z i.castSucc) (Z i.succ) := Iff.rfl
+
 /-- A 0-stage midpoint composition reduces to equality `x' = x`. -/
 theorem isMidpointComposition_zero (f : E → E) (b : Fin 0 → ℝ) (h : ℝ) (x x' : E) :
     IsMidpointComposition f b h x x' ↔ x' = x := by
   rw [isMidpointComposition_iff]
   refine ⟨fun ⟨Z, h0, hlast, _⟩ ↦ ?_, fun hx ↦ ⟨fun _ ↦ x, rfl, hx.symm, fun i ↦ Fin.elim0 i⟩⟩
   have h0' : (0 : Fin 1) = Fin.last 0 := rfl; rw [← h0', h0] at hlast; exact hlast.symm
+
 /-- A 1-stage midpoint composition reduces to a single implicit midpoint step of size `b 0 * h`. -/
 theorem isMidpointComposition_one (f : E → E) (b : Fin 1 → ℝ) (h : ℝ) (x x' : E) :
     IsMidpointComposition f b h x x' ↔ IsMidpointStep f (b 0 * h) x x' := by
@@ -563,6 +603,7 @@ theorem isMidpointComposition_one (f : E → E) (b : Fin 1 → ℝ) (h : ℝ) (x
     rw [h00, h01, h0, hlast] at hz0; exact hz0
   · intro hstep; refine ⟨fun k ↦ if k = 0 then x else x', rfl, rfl, fun i ↦ ?_⟩
     rw [Subsingleton.elim i 0]; exact hstep
+
 /-- At step size `h = 0`, any midpoint composition reduces to `x' = x`. -/
 theorem isMidpointComposition_step_zero (f : E → E) (b : Fin s → ℝ) (x x' : E) :
     IsMidpointComposition f b 0 x x' ↔ x' = x := by
@@ -577,6 +618,7 @@ theorem isMidpointComposition_step_zero (f : E → E) (b : Fin s → ℝ) (x x' 
     have hlast_eq : Fin.last s = ⟨s, Nat.lt_succ_self s⟩ := rfl
     rw [hlast_eq, hconst s le_rfl] at hlast; exact hlast.symm
   · intro hx; refine ⟨fun _ ↦ x, rfl, hx.symm, fun i ↦ ?_⟩; rw [mul_zero, isMidpointStep_zero]
+
 private lemma disrkComposition_matrix_smul_sum (b : Fin s → ℝ) (v : Fin s → E) (i : Fin s) :
     (∑ j : Fin s, (ButcherTableau.disrkComposition b).matrix i j • v j) =
       (∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ j.1 < i.1), b j • v j) + (b i / 2) • v i := by
@@ -588,6 +630,7 @@ private lemma disrkComposition_matrix_smul_sum (b : Fin s → ℝ) (v : Fin s �
     · simp [not_lt.mpr hgt.le, hgt.ne, hgt.ne', not_lt.mpr (Fin.lt_def.mp hgt).le]
   rw [Finset.sum_congr rfl fun j _ ↦ hterm j, Finset.sum_add_distrib, ← Finset.sum_filter,
     Finset.sum_ite_eq']; simp
+
 /-- **Equivalence of Sequential Midpoint Composition and `disrkComposition b`**. -/
 theorem isMidpointComposition_iff_disrkComposition {f : E → E} {b : Fin s → ℝ} {h : ℝ} {x x' : E} :
     IsMidpointComposition f b h x x' ↔
@@ -652,6 +695,7 @@ theorem isMidpointComposition_iff_disrkComposition {f : E → E} {b : Fin s → 
           show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul,
           show (1 / 2 : ℝ) * (b i * h) = h * (b i / 2) by ring, ← smul_smul]; exact hstage
       rw [hmid_eq]; exact hZ_step
+
 /-- **Affine Equivariance of Implicit Midpoint Composition**. -/
 theorem IsMidpointComposition.map_affine {F : Type*} [AddCommMonoid F] [Module ℝ F]
     {f : E → E} {g : F → F} (A : E →ₗ[ℝ] F) (bF : F)
@@ -673,6 +717,7 @@ theorem IsMidpointComposition.bilin_add_linear {f : E → E} {b : Fin s → ℝ}
   obtain ⟨Y, hY, rfl⟩ := isMidpointComposition_iff_disrkComposition.mp hcomp
   exact (ButcherTableau.disrkComposition_isSymplecticTableau
     b).bilin_add_linear_stageOut_of_forall B ℓ c hfQ hY
+
 /-- **Affine-Quadratic Conservation for Sequential Midpoint Composition**. -/
 theorem IsMidpointComposition.affineQuadratic {f : E → E} {b : Fin s → ℝ} {h : ℝ} {x x' : E}
     (hcomp : IsMidpointComposition f b h x x') (B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ)
@@ -681,6 +726,7 @@ theorem IsMidpointComposition.affineQuadratic {f : E → E} {b : Fin s → ℝ} 
   obtain ⟨Y, hY, rfl⟩ := isMidpointComposition_iff_disrkComposition.mp hcomp
   exact (ButcherTableau.disrkComposition_isSymplecticTableau
     b).affineQuadratic_stageOut_of_forall B hB_symm ℓ c hfQ hY
+
 /-- **Matrix Affine-Quadratic Conservation for Sequential Midpoint Composition** on `n → ℝ`. -/
 theorem IsMidpointComposition.matrixQuadratic {n : Type*} [Fintype n]
     {f : (n → ℝ) → (n → ℝ)} {b : Fin s → ℝ} {h : ℝ} {x x' : n → ℝ}
@@ -690,6 +736,7 @@ theorem IsMidpointComposition.matrixQuadratic {n : Type*} [Fintype n]
   obtain ⟨Y, hY, rfl⟩ := isMidpointComposition_iff_disrkComposition.mp hcomp
   exact (ButcherTableau.disrkComposition_isSymplecticTableau b).matrixQuadratic_stageOut
     C d c hfQ hY
+
 /-- Symmetric-matrix specialization (`Cᵀ = C`) of `IsMidpointComposition.matrixQuadratic`. -/
 theorem IsMidpointComposition.matrixQuadratic_of_symmetric {n : Type*} [Fintype n]
     {f : (n → ℝ) → (n → ℝ)} {b : Fin s → ℝ} {h : ℝ} {x x' : n → ℝ}
@@ -699,6 +746,7 @@ theorem IsMidpointComposition.matrixQuadratic_of_symmetric {n : Type*} [Fintype 
   obtain ⟨Y, hY, rfl⟩ := isMidpointComposition_iff_disrkComposition.mp hcomp
   exact (ButcherTableau.disrkComposition_isSymplecticTableau
     b).matrixQuadratic_stageOut_of_symmetric hC d c hfQ hY
+
 private lemma isMidpointComposition_swap_mp {f : E → E} {b : Fin s → ℝ}
     (hb : ∀ i : Fin s, b i.rev = b i) {h : ℝ} {x x' : E}
     (hcomp : IsMidpointComposition f b h x x') : IsMidpointComposition f b (-h) x' x := by
@@ -707,6 +755,7 @@ private lemma isMidpointComposition_swap_mp {f : E → E} {b : Fin s → ℝ}
   have hcast : i.castSucc.rev = i.rev.succ := by ext; simp [Fin.rev]; omega
   have hsucc : i.succ.rev = i.rev.castSucc := by ext; simp [Fin.rev]
   dsimp only; rw [hcast, hsucc, mul_neg, ← hb i, ← isMidpointStep_swap_iff]; exact hstep i.rev
+
 /-- **Time-Symmetry of Palindromic Midpoint Compositions**: if `∀ i : Fin s, b i.rev = b i`,
 then `IsMidpointComposition f b h x x' ↔ IsMidpointComposition f b (-h) x' x`. -/
 theorem isMidpointComposition_swap_iff {f : E → E} {b : Fin s → ℝ}
@@ -725,26 +774,35 @@ section YoshidaWeights
 noncomputable def yoshidaFourthWeights : Fin 3 → ℝ :=
   let b₀ := ((2 : ℝ) ^ ((1 : ℝ) / 3) + (2 : ℝ) ^ (-(1 : ℝ) / 3) + 2) / 3
   fun i ↦ match i.1 with | 0 => b₀ | 1 => 1 - 2 * b₀ | _ => b₀
+
 lemma yoshidaFourthWeights_def : yoshidaFourthWeights =
     let b₀ := ((2 : ℝ) ^ ((1 : ℝ) / 3) + (2 : ℝ) ^ (-(1 : ℝ) / 3) + 2) / 3
     fun i : Fin 3 ↦ match i.1 with | 0 => b₀ | 1 => 1 - 2 * b₀ | _ => b₀ := rfl
+
 lemma yoshidaFourthWeights_apply (i : Fin 3) : yoshidaFourthWeights i =
     let b₀ := ((2 : ℝ) ^ ((1 : ℝ) / 3) + (2 : ℝ) ^ (-(1 : ℝ) / 3) + 2) / 3
     match i.1 with | 0 => b₀ | 1 => 1 - 2 * b₀ | _ => b₀ := rfl
+
 @[simp, grind =] lemma yoshidaFourthWeights_zero : yoshidaFourthWeights 0 =
     ((2 : ℝ) ^ ((1 : ℝ) / 3) + (2 : ℝ) ^ (-(1 : ℝ) / 3) + 2) / 3 := rfl
+
 @[simp, grind =] lemma yoshidaFourthWeights_one : yoshidaFourthWeights 1 =
     1 - 2 * (((2 : ℝ) ^ ((1 : ℝ) / 3) + (2 : ℝ) ^ (-(1 : ℝ) / 3) + 2) / 3) := rfl
+
 @[simp, grind =] lemma yoshidaFourthWeights_two : yoshidaFourthWeights 2 =
     ((2 : ℝ) ^ ((1 : ℝ) / 3) + (2 : ℝ) ^ (-(1 : ℝ) / 3) + 2) / 3 := rfl
+
 /-- Symmetry of Yoshida's weights: `yoshidaFourthWeights 2 = yoshidaFourthWeights 0`. -/
 theorem yoshidaFourthWeights_two_eq_zero : yoshidaFourthWeights 2 = yoshidaFourthWeights 0 := rfl
+
 /-- Palindromic symmetry `yoshidaFourthWeights i.rev = yoshidaFourthWeights i`. -/
 theorem yoshidaFourthWeights_rev (i : Fin 3) :
     yoshidaFourthWeights i.rev = yoshidaFourthWeights i := by fin_cases i <;> rfl
+
 /-- First-order consistency of Yoshida's weights: `∑ i, yoshidaFourthWeights i = 1`. -/
 theorem sum_yoshidaFourthWeights : (∑ i : Fin 3, yoshidaFourthWeights i) = 1 := by
   rw [Fin.sum_univ_three]; simp; ring
+
 /-- Cubic order condition: `∑ i, (yoshidaFourthWeights i) ^ 3 = 0`. -/
 theorem sum_yoshidaFourthWeights_cube : (∑ i : Fin 3, yoshidaFourthWeights i ^ 3) = 0 := by
   let r : ℝ := (2 : ℝ) ^ ((1 : ℝ) / 3)
@@ -768,10 +826,12 @@ theorem sum_yoshidaFourthWeights_cube : (∑ i : Fin 3, yoshidaFourthWeights i ^
       _ = 2 * 1 ^ 3 + (-r) ^ 3 := by rw [hmul, h1_scaled]
       _ = 0 := by rw [← hr3]; ring
   exact (mul_eq_zero.mp hscaled).resolve_left (pow_ne_zero 3 h2r_ne)
+
 /-- The 3-stage DISRK composition tableau with Yoshida's fourth-order weights is symplectic. -/
 theorem disrkComposition_yoshidaFourthWeights_isSymplecticTableau :
     (ButcherTableau.disrkComposition yoshidaFourthWeights).IsSymplecticTableau :=
   ButcherTableau.disrkComposition_isSymplecticTableau yoshidaFourthWeights
+
 /-- Time-symmetry of Yoshida's fourth-order sequential implicit midpoint composition. -/
 theorem isMidpointComposition_yoshidaFourthWeights_swap_iff {E : Type*} [AddCommGroup E]
     [Module ℝ E] {f : E → E} {h : ℝ} {x x' : E} :
@@ -789,17 +849,21 @@ private lemma isMidpointComposition_yoshida_of_step {d : ℕ} {f : (Fin d → �
   let z3 := step (yoshidaFourthWeights 2 * h) z2
   refine ⟨z3, ![x, z1, z2, z3], rfl, rfl, fun i ↦ ?_⟩
   fin_cases i <;> [exact hstep _ x; exact hstep _ z1; exact hstep _ z2]
+
 /-- Planar harmonic oscillator vector field `f(x₀, x₁) = (-x₁, x₀)` on `Fin 2 → ℝ`. -/
 def harmonicOscillator2D (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![-x 1, x 0]
+
 private lemma harmonicOscillator2D_tangency (y : Fin 2 → ℝ) :
     dotProduct (((1 : Matrix (Fin 2) (Fin 2) ℝ) +
       (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ) *ᵥ y + 0) (harmonicOscillator2D y) = 0 := by
   simp only [Matrix.transpose_one, Matrix.add_mulVec, Matrix.one_mulVec, dotProduct,
     Fin.sum_univ_two, Pi.add_apply, Pi.zero_apply, add_zero, harmonicOscillator2D,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; ring
+
 private noncomputable def harmonicOscillator2DMidpointExact (τ : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   let d := 1 + τ ^ 2 / 4
   ![((1 - τ ^ 2 / 4) * x 0 - τ * x 1) / d, (τ * x 0 + (1 - τ ^ 2 / 4) * x 1) / d]
+
 private lemma isMidpointStep_harmonicOscillator2DMidpointExact (τ : ℝ) (x : Fin 2 → ℝ) :
     IsMidpointStep harmonicOscillator2D τ x (harmonicOscillator2DMidpointExact τ x) := by
   have hd_ne : 1 + τ ^ 2 / 4 ≠ 0 := ne_of_gt (by positivity)
@@ -807,41 +871,51 @@ private lemma isMidpointStep_harmonicOscillator2DMidpointExact (τ : ℝ) (x : F
   · simp only [harmonicOscillator2DMidpointExact, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       harmonicOscillator2D, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     field_simp [hd_ne]; ring
+
 /-- **Positive Witness (2D Harmonic Oscillator, Midpoint)**: conserves `x₀^2 + x₁^2`. -/
 theorem harmonicOscillator2D_midpoint_energy {h : ℝ} {x x' : Fin 2 → ℝ}
     (hstep : IsMidpointStep harmonicOscillator2D h x x') :
     x' 0 ^ 2 + x' 1 ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   simpa [dotProduct, Fin.sum_univ_two, Matrix.one_mulVec, sq] using
     hstep.matrixQuadratic (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 0 harmonicOscillator2D_tangency
+
 /-- Non-vacuity witness: `harmonicOscillator2D` admits an explicit midpoint step for all `τ, x`. -/
 theorem harmonicOscillator2D_midpoint_exists (τ : ℝ) (x : Fin 2 → ℝ) :
     ∃ x' : Fin 2 → ℝ, IsMidpointStep harmonicOscillator2D τ x x' :=
   ⟨harmonicOscillator2DMidpointExact τ x, isMidpointStep_harmonicOscillator2DMidpointExact τ x⟩
+
 /-- **Positive Witness (2D Harmonic Oscillator, Yoshida-4)**: conserves `x₀^2 + x₁^2`. -/
 theorem harmonicOscillator2D_yoshida_energy {h : ℝ} {x x' : Fin 2 → ℝ}
     (hcomp : IsMidpointComposition harmonicOscillator2D yoshidaFourthWeights h x x') :
     x' 0 ^ 2 + x' 1 ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   simpa [dotProduct, Fin.sum_univ_two, Matrix.one_mulVec, sq] using
     hcomp.matrixQuadratic (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 0 harmonicOscillator2D_tangency
+
 /-- Non-vacuity witness: `harmonicOscillator2D` admits a Yoshida-4 midpoint composition step. -/
 theorem harmonicOscillator2D_yoshida_exists (h : ℝ) (x : Fin 2 → ℝ) :
     ∃ x' : Fin 2 → ℝ, IsMidpointComposition harmonicOscillator2D yoshidaFourthWeights h x x' :=
   isMidpointComposition_yoshida_of_step harmonicOscillator2DMidpointExact
     isMidpointStep_harmonicOscillator2DMidpointExact h x
+
 /-- Negative non-tautology witness for `IsMidpointStep` on `Fin 2 → ℝ`. -/
 theorem not_isMidpointStep_harmonicOscillator2D_forwardEuler :
     ¬ IsMidpointStep harmonicOscillator2D 1 ![1, 0] ![1, 1] := fun hstep ↦ by
   have he := harmonicOscillator2D_midpoint_energy hstep; norm_num at he
+
 /-- Negative non-tautology witness for `IsMidpointComposition` on `Fin 2 → ℝ`. -/
 theorem not_isMidpointComposition_yoshida_forwardEuler :
     ¬ IsMidpointComposition harmonicOscillator2D yoshidaFourthWeights 1 ![1, 0] ![1, 1] :=
   fun hcomp ↦ by have he := harmonicOscillator2D_yoshida_energy hcomp; norm_num at he
+
 /-- Nonlinear 3D vector field `f(x₀, x₁, x₂) = (-x₁, x₀, x₀^2 - x₁^2)` on `Fin 3 → ℝ` with
 inhomogeneous bilinear-linear invariant `x₀ * x₁ - x₂`. -/
 def bilinearConstraint3D (x : Fin 3 → ℝ) : Fin 3 → ℝ := ![-x 1, x 0, x 0 ^ 2 - x 1 ^ 2]
+
 private noncomputable def bilinearConstraintMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i.1 = 0 ∧ j.1 = 1 then 1 else 0
+
 private def bilinearConstraintLinear : Fin 3 → ℝ := ![0, 0, -1]
+
 private lemma bilinearConstraint3D_tangency (y : Fin 3 → ℝ) :
     dotProduct ((bilinearConstraintMatrix + bilinearConstraintMatrixᵀ) *ᵥ y +
       bilinearConstraintLinear) (bilinearConstraint3D y) = 0 := by
@@ -849,15 +923,18 @@ private lemma bilinearConstraint3D_tangency (y : Fin 3 → ℝ) :
     Matrix.transpose_apply, bilinearConstraintMatrix, Matrix.of_apply, bilinearConstraintLinear,
     bilinearConstraint3D, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   norm_num; ring
+
 private lemma bilinearConstraint3D_quad_eval (x : Fin 3 → ℝ) :
     dotProduct x (bilinearConstraintMatrix *ᵥ x) + dotProduct bilinearConstraintLinear x + 0 =
       x 0 * x 1 - x 2 := by
   simp only [dotProduct, Fin.sum_univ_three, Matrix.mulVec, bilinearConstraintMatrix,
     Matrix.of_apply, bilinearConstraintLinear]; norm_num; ring
+
 private noncomputable def bilinearConstraint3DMidpointExact (τ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   let xy' := harmonicOscillator2DMidpointExact τ ![x 0, x 1]
   ![xy' 0, xy' 1, x 2 + τ * (((1 / 2 : ℝ) * (x 0 + xy' 0)) ^ 2 -
     ((1 / 2 : ℝ) * (x 1 + xy' 1)) ^ 2)]
+
 private lemma isMidpointStep_bilinearConstraint3DMidpointExact (τ : ℝ) (x : Fin 3 → ℝ) :
     IsMidpointStep bilinearConstraint3D τ x (bilinearConstraint3DMidpointExact τ x) := by
   have h2 := isMidpointStep_iff.mp (isMidpointStep_harmonicOscillator2DMidpointExact τ ![x 0, x 1])
@@ -866,6 +943,7 @@ private lemma isMidpointStep_bilinearConstraint3DMidpointExact (τ : ℝ) (x : F
     Matrix.cons_val_one, Matrix.cons_val_fin_one] at h20 h21
   rw [isMidpointStep_iff]
   exact funext (Fin.forall_fin_succ.mpr ⟨h20, Fin.forall_fin_two.mpr ⟨h21, rfl⟩⟩)
+
 /-- **Positive Witness (3D Inhomogeneous Invariant, Midpoint)**: conserves `x₀ * x₁ - x₂`. -/
 theorem bilinearConstraint3D_midpoint_invariant {h : ℝ} {x x' : Fin 3 → ℝ}
     (hstep : IsMidpointStep bilinearConstraint3D h x x') :
@@ -873,10 +951,12 @@ theorem bilinearConstraint3D_midpoint_invariant {h : ℝ} {x x' : Fin 3 → ℝ}
   have hm := hstep.matrixQuadratic bilinearConstraintMatrix bilinearConstraintLinear 0
     bilinearConstraint3D_tangency
   rwa [bilinearConstraint3D_quad_eval, bilinearConstraint3D_quad_eval] at hm
+
 /-- Non-vacuity witness: `bilinearConstraint3D` admits an explicit midpoint step for all `τ, x`. -/
 theorem bilinearConstraint3D_midpoint_exists (τ : ℝ) (x : Fin 3 → ℝ) :
     ∃ x' : Fin 3 → ℝ, IsMidpointStep bilinearConstraint3D τ x x' :=
   ⟨bilinearConstraint3DMidpointExact τ x, isMidpointStep_bilinearConstraint3DMidpointExact τ x⟩
+
 /-- **Positive Witness (3D Inhomogeneous Invariant, Yoshida-4)**: conserves `x₀ * x₁ - x₂`. -/
 theorem bilinearConstraint3D_yoshida_invariant {h : ℝ} {x x' : Fin 3 → ℝ}
     (hcomp : IsMidpointComposition bilinearConstraint3D yoshidaFourthWeights h x x') :
@@ -884,11 +964,13 @@ theorem bilinearConstraint3D_yoshida_invariant {h : ℝ} {x x' : Fin 3 → ℝ}
   have hm := hcomp.matrixQuadratic bilinearConstraintMatrix bilinearConstraintLinear 0
     bilinearConstraint3D_tangency
   rwa [bilinearConstraint3D_quad_eval, bilinearConstraint3D_quad_eval] at hm
+
 /-- Non-vacuity witness: `bilinearConstraint3D` admits a Yoshida-4 midpoint composition step. -/
 theorem bilinearConstraint3D_yoshida_exists (h : ℝ) (x : Fin 3 → ℝ) :
     ∃ x' : Fin 3 → ℝ, IsMidpointComposition bilinearConstraint3D yoshidaFourthWeights h x x' :=
   isMidpointComposition_yoshida_of_step bilinearConstraint3DMidpointExact
     isMidpointStep_bilinearConstraint3DMidpointExact h x
+
 /-- **Negative Sharpness Witness (`forwardEulerTableau`)**: on `harmonicOscillator2D` at `h = 1`
 from `y₀ = ![1, 0]`, Forward Euler admits a stage solution failing to conserve `x₀^2 + x₁^2`. -/
 theorem forwardEuler_harmonicOscillator2D_energy_ne :
@@ -905,6 +987,7 @@ theorem forwardEuler_harmonicOscillator2D_energy_ne :
   dsimp only; rw [ButcherTableau.stageOut_apply, Fin.sum_univ_one]
   simp only [forwardEulerTableau_weights_apply, one_smul, hY0, Pi.add_apply, harmonicOscillator2D,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; norm_num [y₀]
+
 /-- **Negative Sharpness Witness (`backwardEulerTableau`)**: on `harmonicOscillator2D` at `h = 1`
 from `y₀ = ![1, 0]`, Backward Euler admits a stage solution failing to conserve `x₀^2 + x₁^2`. -/
 theorem backwardEuler_harmonicOscillator2D_energy_ne :
@@ -929,6 +1012,7 @@ theorem backwardEuler_harmonicOscillator2D_energy_ne :
   dsimp only; rw [ButcherTableau.stageOut_apply, Fin.sum_univ_one]
   simp only [backwardEulerTableau_weights_apply, one_smul, Pi.add_apply, harmonicOscillator2D,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, hY00, hY01, y₀]; norm_num
+
 /-- Combined non-vacuity and sharpness witness summary for affine-quadratic conservation across
 symplectic midpoint/Yoshida-4 composition versus non-symplectic Forward/Backward Euler. -/
 theorem exists_quadraticInvariant_witnesses :

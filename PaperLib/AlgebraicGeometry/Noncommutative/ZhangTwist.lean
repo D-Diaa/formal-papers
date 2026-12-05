@@ -43,6 +43,7 @@ class IsZhangTwist (𝒜 : I → Submodule R A) (τ : I → (A →ₗ[R] A)) : P
   map_one : ∀ n : I, τ n 1 = 1
   /-- Multiplicative cocycle law for homogeneous `y ∈ 𝒜 m` and `z ∈ 𝒜 p`. -/
   cocycle : ∀ (n m p : I) {y z : A}, y ∈ 𝒜 m → z ∈ 𝒜 p → τ n (y * τ m z) = τ n y * τ (n + m) z
+
 /-- Unfolding characterization of `GradedAlgebra.IsZhangTwist`. -/
 @[grind =] theorem isZhangTwist_iff (𝒜 : I → Submodule R A) (τ : I → (A →ₗ[R] A)) :
     IsZhangTwist 𝒜 τ ↔ (∀ (n m : I) {x : A}, x ∈ 𝒜 m → τ n x ∈ 𝒜 m) ∧ τ 0 = LinearMap.id ∧
@@ -55,8 +56,10 @@ include 𝒜
 /-- In degree `0`, a Zhang twisting system acts as the identity on `A`. -/
 theorem zero_apply (x : A) : τ 0 x = x :=
   DFunLike.congr_fun (IsZhangTwist.zero_eq_id (𝒜 := 𝒜) (τ := τ)) x
+
 /-- Each component `τ n` of a Zhang twisting system fixes `1 : A`. -/
 theorem map_one_apply (n : I) : τ n 1 = 1 := IsZhangTwist.map_one (𝒜 := 𝒜) n
+
 /-- Each component `τ n` of a Zhang twisting system fixes all elements of `algebraMap R A`. -/
 theorem map_algebraMap (n : I) (r : R) : τ n (algebraMap R A r) = algebraMap R A r := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, map_one_apply 𝒜 τ]
@@ -66,6 +69,7 @@ class IsInvertibleZhangTwist (𝒜 : I → Submodule R A) (τ : I → (A ≃ₗ[
     extends IsZhangTwist 𝒜 (fun n ↦ (τ n).toLinearMap) where
   /-- Each inverse `(τ n).symm` preserves every homogeneous piece `𝒜 m`. -/
   symm_map_mem : ∀ (n m : I) {x : A}, x ∈ 𝒜 m → (τ n).symm x ∈ 𝒜 m
+
 /-- Unfolding characterization of `GradedAlgebra.IsInvertibleZhangTwist`. -/
 @[grind =] theorem isInvertibleZhangTwist_iff (𝒜 : I → Submodule R A) (τ : I → (A ≃ₗ[R] A)) :
     IsInvertibleZhangTwist 𝒜 τ ↔ IsZhangTwist 𝒜 (fun n ↦ (τ n).toLinearMap) ∧
@@ -78,21 +82,25 @@ variable (𝒜 : I → Submodule R A) (τ : I → (A ≃ₗ[R] A)) [IsInvertible
 @[simp] theorem map_mem_iff (n m : I) {x : A} : τ n x ∈ 𝒜 m ↔ x ∈ 𝒜 m :=
   ⟨fun hx ↦ by simpa using symm_map_mem (𝒜 := 𝒜) (τ := τ) n m hx,
    fun hx ↦ IsZhangTwist.map_mem (𝒜 := 𝒜) (τ := fun k ↦ (τ k).toLinearMap) n m hx⟩
+
 /-- Under an invertible Zhang twist, `(τ n).symm x ∈ 𝒜 m` iff `x ∈ 𝒜 m`. -/
 @[simp] theorem symm_map_mem_iff (n m : I) {x : A} : (τ n).symm x ∈ 𝒜 m ↔ x ∈ 𝒜 m :=
   ⟨fun hx ↦ by simpa using IsZhangTwist.map_mem (𝒜 := 𝒜) (τ := fun k ↦ (τ k).toLinearMap) n m hx,
    fun hx ↦ symm_map_mem (𝒜 := 𝒜) (τ := τ) n m hx⟩
+
 /-- Under an invertible Zhang twisting system, each automorphism `τ n` maps `𝒜 m` onto `𝒜 m`. -/
 @[simp] theorem image_piece_eq (n m : I) : (τ n) '' (𝒜 m : Set A) = (𝒜 m : Set A) := by
   ext x; simp only [Set.mem_image, SetLike.mem_coe]
   exact ⟨fun ⟨y, hy, hyx⟩ ↦ hyx ▸ IsZhangTwist.map_mem (𝒜 := 𝒜)
       (τ := fun k ↦ (τ k).toLinearMap) n m hy,
     fun hx ↦ ⟨(τ n).symm x, symm_map_mem (𝒜 := 𝒜) (τ := τ) n m hx, (τ n).apply_symm_apply x⟩⟩
+
 include 𝒜 in
 /-- In degree `0`, the inverse `(τ 0).symm` of an invertible Zhang twist acts as the identity. -/
 theorem zero_symm_apply (x : A) : (τ 0).symm x = x :=
   (τ 0).injective <| ((τ 0).apply_symm_apply x).trans
     (IsZhangTwist.zero_apply 𝒜 (fun k ↦ (τ k).toLinearMap) x).symm
+
 include 𝒜 in
 /-- Each inverse `(τ n).symm` of an invertible Zhang twist fixes `1 : A`. -/
 theorem symm_map_one (n : I) : (τ n).symm 1 = 1 :=
@@ -110,30 +118,42 @@ variable [Semiring A] [Algebra R A] (𝒜 : I → Submodule R A) (τ : I → (A 
 /-- Additive commutative monoid structure on `ZhangTwist 𝒜 τ` inherited from `A`. -/
 instance instAddCommMonoidZhangTwist : AddCommMonoid (ZhangTwist 𝒜 τ) :=
   inferInstanceAs (AddCommMonoid A)
+
 /-- `R`-module structure on `ZhangTwist 𝒜 τ` inherited from `A`. -/
 instance instModuleZhangTwist : Module R (ZhangTwist 𝒜 τ) := inferInstanceAs (Module R A)
+
 /-- Canonical `R`-linear equivalence `A ≃ₗ[R] ZhangTwist 𝒜 τ` identifying underlying elements. -/
 def toZhangTwist : A ≃ₗ[R] ZhangTwist 𝒜 τ := LinearEquiv.refl R A
+
 /-- Canonical `R`-linear equivalence `ZhangTwist 𝒜 τ ≃ₗ[R] A` inverse to `toZhangTwist`. -/
 def ofZhangTwist : ZhangTwist 𝒜 τ ≃ₗ[R] A := (toZhangTwist 𝒜 τ).symm
+
 /-- Definitional formula for `GradedAlgebra.toZhangTwist`. -/
 theorem toZhangTwist_def : toZhangTwist 𝒜 τ = LinearEquiv.refl R A := rfl
+
 /-- Definitional formula for `GradedAlgebra.ofZhangTwist`. -/
 theorem ofZhangTwist_def : ofZhangTwist 𝒜 τ = (toZhangTwist 𝒜 τ).symm := rfl
+
 /-- Left inverse cancellation `ofZhangTwist 𝒜 τ (toZhangTwist 𝒜 τ x) = x`. -/
 @[simp, grind =] theorem ofZhangTwist_toZhangTwist (x : A) :
     ofZhangTwist 𝒜 τ (toZhangTwist 𝒜 τ x) = x := rfl
+
 /-- Right inverse cancellation `toZhangTwist 𝒜 τ (ofZhangTwist 𝒜 τ x) = x`. -/
 @[simp, grind =] theorem toZhangTwist_ofZhangTwist (x : ZhangTwist 𝒜 τ) :
     toZhangTwist 𝒜 τ (ofZhangTwist 𝒜 τ x) = x := rfl
+
 /-- The inverse of `toZhangTwist 𝒜 τ` is `ofZhangTwist 𝒜 τ`. -/
 @[simp, grind =] theorem toZhangTwist_symm : (toZhangTwist 𝒜 τ).symm = ofZhangTwist 𝒜 τ := rfl
+
 /-- The inverse of `ofZhangTwist 𝒜 τ` is `toZhangTwist 𝒜 τ`. -/
 @[simp, grind =] theorem ofZhangTwist_symm : (ofZhangTwist 𝒜 τ).symm = toZhangTwist 𝒜 τ := rfl
+
 /-- Multiplicative identity `1` of `ZhangTwist 𝒜 τ`, equal to `toZhangTwist 𝒜 τ 1`. -/
 instance instOneZhangTwist : One (ZhangTwist 𝒜 τ) where one := toZhangTwist 𝒜 τ 1
+
 /-- `toZhangTwist 𝒜 τ` sends `1 : A` to `1 : ZhangTwist 𝒜 τ`. -/
 @[simp, grind =] theorem toZhangTwist_one : toZhangTwist 𝒜 τ 1 = 1 := rfl
+
 /-- `ofZhangTwist 𝒜 τ` sends `1 : ZhangTwist 𝒜 τ` to `1 : A`. -/
 @[simp, grind =] theorem ofZhangTwist_one : ofZhangTwist 𝒜 τ 1 = 1 := rfl
 variable [DecidableEq I] [DirectSum.Decomposition 𝒜]
@@ -142,17 +162,20 @@ noncomputable instance instMulZhangTwist : Mul (ZhangTwist 𝒜 τ) where
   mul x y := by
     classical exact toZhangTwist 𝒜 τ (∑ n ∈ (DirectSum.decompose 𝒜 (ofZhangTwist 𝒜 τ x)).support,
       (DirectSum.decompose 𝒜 (ofZhangTwist 𝒜 τ x) n : A) * τ n (ofZhangTwist 𝒜 τ y))
+
 /-- Explicit homogeneous-sum formula for multiplication in `ZhangTwist 𝒜 τ`. -/
 theorem mul_def [∀ (i : I) (x : 𝒜 i), Decidable (x ≠ 0)] (x y : ZhangTwist 𝒜 τ) :
     x * y = toZhangTwist 𝒜 τ (∑ n ∈ (DirectSum.decompose 𝒜 (ofZhangTwist 𝒜 τ x)).support,
       (DirectSum.decompose 𝒜 (ofZhangTwist 𝒜 τ x) n : A) * τ n (ofZhangTwist 𝒜 τ y)) :=
   congrArg (toZhangTwist 𝒜 τ) (Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl)
+
 /-- Unwrapping a product in `ZhangTwist 𝒜 τ` via `ofZhangTwist 𝒜 τ` expands the twisted sum. -/
 @[grind =] theorem ofZhangTwist_mul [∀ (i : I) (x : 𝒜 i), Decidable (x ≠ 0)]
     (x y : ZhangTwist 𝒜 τ) :
     ofZhangTwist 𝒜 τ (x * y) = ∑ n ∈ (DirectSum.decompose 𝒜 (ofZhangTwist 𝒜 τ x)).support,
       (DirectSum.decompose 𝒜 (ofZhangTwist 𝒜 τ x) n : A) * τ n (ofZhangTwist 𝒜 τ y) := by
   rw [mul_def, ofZhangTwist_toZhangTwist]
+
 /-- On a homogeneous left factor `x ∈ 𝒜 n`, the Zhang-twisted product evaluates to `x * τ n y`. -/
 theorem ofZhangTwist_mul_of_mem {n : I} {x : A} (hx : x ∈ 𝒜 n) (y : A) :
     ofZhangTwist 𝒜 τ (toZhangTwist 𝒜 τ x * toZhangTwist 𝒜 τ y) = x * τ n y := by
@@ -165,6 +188,7 @@ theorem ofZhangTwist_mul_of_mem {n : I} {x : A} (hx : x ∈ 𝒜 n) (y : A) :
     rw [Finset.sum_eq_single n (fun m _ hmn ↦ by
         rw [DirectSum.decompose_of_mem_ne 𝒜 hx hmn.symm, zero_mul])
       (fun hn ↦ False.elim (hn hmem)), DirectSum.decompose_of_mem_same 𝒜 hx]
+
 /-- On a homogeneous left factor `x ∈ 𝒜 n`, multiplying in `ZhangTwist 𝒜 τ` gives `x * τ n y`. -/
 theorem toZhangTwist_mul_of_mem {n : I} {x : A} (hx : x ∈ 𝒜 n) (y : A) :
     toZhangTwist 𝒜 τ x * toZhangTwist 𝒜 τ y = toZhangTwist 𝒜 τ (x * τ n y) :=
@@ -191,6 +215,7 @@ private noncomputable def zhangTwistMulBilinear :
       map_add' := fun _ _ ↦ by ext; simp [add_mul]
       map_smul' := fun _ _ ↦ by ext; simp }).comp
     ((DirectSum.decomposeLinearEquiv 𝒜).toLinearMap.comp (ofZhangTwist 𝒜 τ).toLinearMap)
+
 private theorem zhangTwist_mul_eq_bilinear (x y : ZhangTwist 𝒜 τ) :
     x * y = zhangTwistMulBilinear 𝒜 τ x y := by
   let _ : ∀ (i : I) (x : 𝒜 i), Decidable (x ≠ 0) := fun _ _ ↦ Classical.dec _
@@ -223,6 +248,7 @@ private theorem mul_assoc_zhangTwist (x y z : ZhangTwist 𝒜 τ) : (x * y) * z 
       | add _ _ hc₁ hc₂ => simp only [map_add, hc₁, hc₂]
     | add _ _ hb₁ hb₂ => simp only [map_add, LinearMap.add_apply, hb₁, hb₂]
   | add _ _ ha₁ ha₂ => simp only [map_add, LinearMap.add_apply, ha₁, ha₂]
+
 /-- Associative unital semiring structure on the Zhang twist `ZhangTwist 𝒜 τ`. -/
 noncomputable instance instSemiringZhangTwist : Semiring (ZhangTwist 𝒜 τ) where
   left_distrib _ _ _ := by simp [zhangTwist_mul_eq_bilinear, map_add]
@@ -241,14 +267,17 @@ noncomputable instance instSemiringZhangTwist : Semiring (ZhangTwist 𝒜 τ) wh
     exact DirectSum.sum_support_decompose 𝒜 (ofZhangTwist 𝒜 τ x)
   natCast n := toZhangTwist 𝒜 τ n; natCast_zero := by simp
   natCast_succ _ := by simp [toZhangTwist_one]
+
 /-- `R`-algebra structure on the Zhang twist `ZhangTwist 𝒜 τ` with the same scalar action. -/
 noncomputable instance instAlgebraZhangTwist : Algebra R (ZhangTwist 𝒜 τ) :=
   Algebra.ofModule (fun _ _ _ ↦ by simp [zhangTwist_mul_eq_bilinear, map_smul])
     (fun _ _ _ ↦ by simp [zhangTwist_mul_eq_bilinear, map_smul])
+
 /-- The structure map `algebraMap R (ZhangTwist 𝒜 τ)` agrees with `toZhangTwist 𝒜 τ` on `R`. -/
 @[simp] theorem algebraMap_zhangTwist_apply (r : R) :
     algebraMap R (ZhangTwist 𝒜 τ) r = toZhangTwist 𝒜 τ (algebraMap R A r) := by
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, map_smul, toZhangTwist_one]
+
 /-- Unwrapping `algebraMap R (ZhangTwist 𝒜 τ) r` recovers `algebraMap R A r`. -/
 @[grind =] theorem ofZhangTwist_algebraMap (r : R) :
     ofZhangTwist 𝒜 τ (algebraMap R (ZhangTwist 𝒜 τ) r) = algebraMap R A r := by
@@ -272,27 +301,34 @@ variable {R A I : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
 /-- Degree-`n` homogeneous `R`-submodule of `ZhangTwist 𝒜 τ`, equal to the image of `𝒜 n`. -/
 def zhangTwistPiece (n : I) : Submodule R (ZhangTwist 𝒜 τ) :=
   (𝒜 n).map (toZhangTwist 𝒜 τ).toLinearMap
+
 /-- Definitional formula for `GradedAlgebra.zhangTwistPiece`. -/
 theorem zhangTwistPiece_def (n : I) :
     zhangTwistPiece 𝒜 τ n = (𝒜 n).map (toZhangTwist 𝒜 τ).toLinearMap := rfl
+
 /-- Membership in `zhangTwistPiece 𝒜 τ n` holds iff `ofZhangTwist 𝒜 τ x ∈ 𝒜 n`. -/
 @[simp, grind =] theorem mem_zhangTwistPiece_iff {n : I} {x : ZhangTwist 𝒜 τ} :
     x ∈ zhangTwistPiece 𝒜 τ n ↔ ofZhangTwist 𝒜 τ x ∈ 𝒜 n :=
   Submodule.mem_map_equiv (p := 𝒜 n) (e := toZhangTwist 𝒜 τ)
+
 /-- `toZhangTwist 𝒜 τ x` belongs to `zhangTwistPiece 𝒜 τ n` iff `x ∈ 𝒜 n`. -/
 @[grind =] theorem toZhangTwist_mem_zhangTwistPiece_iff {n : I} {x : A} :
     toZhangTwist 𝒜 τ x ∈ zhangTwistPiece 𝒜 τ n ↔ x ∈ 𝒜 n := mem_zhangTwistPiece_iff 𝒜 τ
+
 /-- Explicit `R`-linear equivalence between the degree-`n` piece of `ZhangTwist 𝒜 τ` and `𝒜 n`. -/
 def zhangTwistPieceLinearEquiv (n : I) : zhangTwistPiece 𝒜 τ n ≃ₗ[R] 𝒜 n where
   toFun x := ⟨ofZhangTwist 𝒜 τ x.1, (mem_zhangTwistPiece_iff 𝒜 τ).1 x.2⟩
   invFun x := ⟨toZhangTwist 𝒜 τ x.1, (toZhangTwist_mem_zhangTwistPiece_iff 𝒜 τ).2 x.2⟩
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv _ := rfl; right_inv _ := rfl
+
 /-- Underlying element of `zhangTwistPieceLinearEquiv 𝒜 τ n x` is `ofZhangTwist 𝒜 τ x`. -/
 @[simp, grind =] theorem coe_zhangTwistPieceLinearEquiv_apply (n : I) (x : zhangTwistPiece 𝒜 τ n) :
     (zhangTwistPieceLinearEquiv 𝒜 τ n x : A) = ofZhangTwist 𝒜 τ x := rfl
+
 /-- Underlying element of `(zhangTwistPieceLinearEquiv 𝒜 τ n).symm x` is `toZhangTwist 𝒜 τ x`. -/
 @[simp, grind =] theorem coe_zhangTwistPieceLinearEquiv_symm_apply (n : I) (x : 𝒜 n) :
     ((zhangTwistPieceLinearEquiv 𝒜 τ n).symm x : ZhangTwist 𝒜 τ) = toZhangTwist 𝒜 τ x := rfl
+
 /-- Finiteness of homogeneous pieces is preserved under Zhang twisting. -/
 theorem finite_zhangTwistPiece_iff (n : I) :
     Module.Finite R (zhangTwistPiece 𝒜 τ n) ↔ Module.Finite R (𝒜 n) :=
@@ -304,6 +340,7 @@ variable {K B J : Type*} [Field K] [Semiring B] [Algebra K B]
 @[simp] theorem rank_zhangTwistPiece_eq :
     Module.rank K (zhangTwistPiece ℬ σ n) = Module.rank K (ℬ n) :=
   (zhangTwistPieceLinearEquiv ℬ σ n).rank_eq
+
 /-- Over a field `K`, every homogeneous piece of `ZhangTwist` has the same `finrank` as `ℬ n`. -/
 @[simp] theorem finrank_zhangTwistPiece_eq :
     Module.finrank K (zhangTwistPiece ℬ σ n) = Module.finrank K (ℬ n) :=
@@ -314,6 +351,7 @@ variable [DecidableEq I] [DirectSum.Decomposition 𝒜]
 noncomputable instance instDecompositionZhangTwistPiece :
     DirectSum.Decomposition (zhangTwistPiece 𝒜 τ) :=
   ((DirectSum.Decomposition.isInternal 𝒜).map_linearEquiv (toZhangTwist 𝒜 τ)).chooseDecomposition
+
 /-- Homogeneous decomposition in `ZhangTwist 𝒜 τ` agrees with that in `A` via `ofZhangTwist`. -/
 @[simp] theorem ofZhangTwist_decompose_zhangTwistPiece (x : ZhangTwist 𝒜 τ) (n : I) :
     ofZhangTwist 𝒜 τ (DirectSum.decompose (zhangTwistPiece 𝒜 τ) x n : ZhangTwist 𝒜 τ) =
@@ -324,6 +362,7 @@ variable [AddMonoid I] [SetLike.GradedMonoid 𝒜] [IsZhangTwist 𝒜 τ]
 /-- `1` lies in the degree-`0` piece of `ZhangTwist 𝒜 τ`. -/
 instance instGradedOneZhangTwistPiece : SetLike.GradedOne (zhangTwistPiece 𝒜 τ) where
   one_mem := (mem_zhangTwistPiece_iff 𝒜 τ).2 SetLike.GradedOne.one_mem
+
 /-- Twisted multiplication respects degrees: `zhangTwistPiece n * zhangTwistPiece m ⊆ n + m`. -/
 instance instGradedMulZhangTwistPiece : SetLike.GradedMul (zhangTwistPiece 𝒜 τ) where
   mul_mem {n m} x y hx hy := by
@@ -331,8 +370,10 @@ instance instGradedMulZhangTwistPiece : SetLike.GradedMul (zhangTwistPiece 𝒜 
     rw [← toZhangTwist_ofZhangTwist 𝒜 τ x, ← toZhangTwist_ofZhangTwist 𝒜 τ y,
       ofZhangTwist_mul_of_mem 𝒜 τ hx]
     exact SetLike.GradedMul.mul_mem hx (IsZhangTwist.map_mem (𝒜 := 𝒜) (τ := τ) n m hy)
+
 /-- Graded multiplicative monoid instance on `zhangTwistPiece 𝒜 τ`. -/
 instance instGradedMonoidZhangTwistPiece : SetLike.GradedMonoid (zhangTwistPiece 𝒜 τ) where
+
 /-- Internal `I`-graded `R`-algebra structure on `ZhangTwist 𝒜 τ`. -/
 noncomputable instance instGradedAlgebraZhangTwistPiece : GradedAlgebra (zhangTwistPiece 𝒜 τ) where
 end Grading
@@ -349,6 +390,7 @@ theorem isZhangTwist_iterate (𝒜 : ℕ → Submodule R A) (σ : A →ₐ[R] A)
   zero_eq_id := rfl; map_one n := map_one (σ ^ n)
   cocycle _ _ _ _ _ _ _ := by
     simp only [AlgHom.coe_toLinearMap, map_mul, ← AlgHom.mul_apply, ← pow_add]
+
 private theorem zpow_algEquiv_mem (𝒜 : ℤ → Submodule R A) (σ : A ≃ₐ[R] A)
     (hσ : ∀ (m : ℤ) {x : A}, x ∈ 𝒜 m → σ x ∈ 𝒜 m)
     (hσ_symm : ∀ (m : ℤ) {x : A}, x ∈ 𝒜 m → σ.symm x ∈ 𝒜 m)
@@ -362,6 +404,7 @@ private theorem zpow_algEquiv_mem (𝒜 : ℤ → Submodule R A) (σ : A ≃ₐ[
     rw [show σ ^ (-(k : ℤ) - 1) = σ⁻¹ * σ ^ (-(k : ℤ)) by
       rw [sub_eq_neg_add (-k : ℤ) 1, zpow_add, zpow_neg_one], AlgEquiv.mul_apply]
     exact hσ_symm m ih
+
 /-- Integer powers `σ ^ n` of a degree-preserving automorphism form an invertible Zhang twist. -/
 theorem isInvertibleZhangTwist_zpow (𝒜 : ℤ → Submodule R A) (σ : A ≃ₐ[R] A)
     (hσ : ∀ (m : ℤ) {x : A}, x ∈ 𝒜 m → σ x ∈ 𝒜 m)
@@ -385,15 +428,19 @@ local macro "τₗ" : term => `(fun k ↦ LinearEquiv.toLinearMap (τ k))
 /-- The inverse family `τ⁻¹` transported to `R`-linear automorphisms of `ZhangTwist 𝒜 τ`. -/
 def zhangTwistInv (n : I) : ZhangTwist 𝒜 τₗ ≃ₗ[R] ZhangTwist 𝒜 τₗ :=
   (toZhangTwist 𝒜 τₗ).symm.trans ((τ n).symm.trans (toZhangTwist 𝒜 τₗ))
+
 /-- Definitional formula for `GradedAlgebra.zhangTwistInv`. -/
 theorem zhangTwistInv_def (n : I) : zhangTwistInv 𝒜 τ n =
     (toZhangTwist 𝒜 τₗ).symm.trans ((τ n).symm.trans (toZhangTwist 𝒜 τₗ)) := rfl
+
 /-- Evaluation formula for `GradedAlgebra.zhangTwistInv`. -/
 @[simp, grind =] theorem zhangTwistInv_apply (n : I) (x : ZhangTwist 𝒜 τₗ) :
     zhangTwistInv 𝒜 τ n x = toZhangTwist 𝒜 τₗ ((τ n).symm (ofZhangTwist 𝒜 τₗ x)) := rfl
+
 /-- Evaluation formula for the inverse of `GradedAlgebra.zhangTwistInv`. -/
 @[simp, grind =] theorem zhangTwistInv_symm_apply (n : I) (x : ZhangTwist 𝒜 τₗ) :
     (zhangTwistInv 𝒜 τ n).symm x = toZhangTwist 𝒜 τₗ (τ n (ofZhangTwist 𝒜 τₗ x)) := rfl
+
 /-- Evaluation of `zhangTwistInv 𝒜 τ n` on `toZhangTwist 𝒜 τₗ x`. -/
 @[grind =] theorem zhangTwistInv_toZhangTwist (n : I) (x : A) :
     zhangTwistInv 𝒜 τ n (toZhangTwist 𝒜 τₗ x) = toZhangTwist 𝒜 τₗ ((τ n).symm x) := rfl
@@ -403,6 +450,7 @@ variable [DecidableEq I] [AddMonoid I] [DirectSum.Decomposition 𝒜]
 /-- Underlying `IsZhangTwist` instance of an invertible Zhang twisting system. -/
 instance instIsZhangTwistOfInvertible : IsZhangTwist 𝒜 τₗ :=
   IsInvertibleZhangTwist.toIsZhangTwist (𝒜 := 𝒜) (τ := τ)
+
 /-- For an invertible Zhang twist `τ`, `zhangTwistInv 𝒜 τ` is an invertible twist on `A^τ`. -/
 theorem isInvertibleZhangTwist_zhangTwistInv :
     IsInvertibleZhangTwist (zhangTwistPiece 𝒜 τₗ) (zhangTwistInv 𝒜 τ) where
@@ -430,10 +478,12 @@ theorem isInvertibleZhangTwist_zhangTwistInv :
       (τ m).apply_symm_apply]
   symm_map_mem n m _ hx := (mem_zhangTwistPiece_iff _ _).2 <|
     IsZhangTwist.map_mem (𝒜 := 𝒜) (τ := τₗ) n m ((mem_zhangTwistPiece_iff _ _).1 hx)
+
 /-- Typeclass instance for the inverse Zhang twisting system on `ZhangTwist`. -/
 instance instIsInvertibleZhangTwistInv :
     IsInvertibleZhangTwist (zhangTwistPiece 𝒜 τₗ) (zhangTwistInv 𝒜 τ) :=
   isInvertibleZhangTwist_zhangTwistInv 𝒜 τ
+
 /-- Degree-preserving `R`-algebra isomorphism `(A^τ)^{τ⁻¹} ≃ₐ[R] A` acting as the identity. -/
 noncomputable def zhangTwistSymmAlgEquiv :
     ZhangTwist (zhangTwistPiece 𝒜 τₗ) (fun n ↦ (zhangTwistInv 𝒜 τ n).toLinearMap) ≃ₐ[R] A :=
@@ -456,15 +506,18 @@ noncomputable def zhangTwistSymmAlgEquiv :
       rw [zhangTwistInv_toZhangTwist, ofZhangTwist_mul_of_mem 𝒜 τₗ x.2,
         LinearEquiv.coe_toLinearMap, (τ n).apply_symm_apply]
     | add _ _ hx₁ hx₂ => simp only [map_add, add_mul] at hx₁ hx₂ ⊢; rw [hx₁, hx₂]
+
 /-- Evaluation formula for `GradedAlgebra.zhangTwistSymmAlgEquiv`. -/
 @[simp, grind =] theorem zhangTwistSymmAlgEquiv_apply
     (x : ZhangTwist (zhangTwistPiece 𝒜 τₗ) (fun n ↦ (zhangTwistInv 𝒜 τ n).toLinearMap)) :
     zhangTwistSymmAlgEquiv 𝒜 τ x = ofZhangTwist 𝒜 τₗ
       (ofZhangTwist (zhangTwistPiece 𝒜 τₗ) (fun n ↦ (zhangTwistInv 𝒜 τ n).toLinearMap) x) := rfl
+
 /-- Evaluation formula for `(GradedAlgebra.zhangTwistSymmAlgEquiv 𝒜 τ).symm`. -/
 @[simp, grind =] theorem zhangTwistSymmAlgEquiv_symm_apply (x : A) :
     (zhangTwistSymmAlgEquiv 𝒜 τ).symm x = toZhangTwist (zhangTwistPiece 𝒜 τₗ)
       (fun n ↦ (zhangTwistInv 𝒜 τ n).toLinearMap) (toZhangTwist 𝒜 τₗ x) := rfl
+
 /-- `zhangTwistSymmAlgEquiv` preserves and reflects homogeneous pieces in every degree `n`. -/
 theorem zhangTwistSymmAlgEquiv_mem_piece_iff (n : I)
     (x : ZhangTwist (zhangTwistPiece 𝒜 τₗ) (fun n ↦ (zhangTwistInv 𝒜 τ n).toLinearMap)) :
@@ -519,6 +572,7 @@ theorem noZeroDivisors_zhangTwist [NoZeroDivisors A]
         (fun hm₀ ↦ False.elim (hm₀ (db.support.min'_mem _))),
       DirectSum.decompose_of_mem_same 𝒜 (hmem n₀ m₀)] at hp0
     exact (mul_eq_zero.1 hp0).elim ha₀ (fun h2 ↦ hb₀ (hτ_inj n₀ m₀ (db m₀).2 h2))
+
 /-- Domain permanence of Zhang twists over a linearly ordered cancellative additive monoid `I`. -/
 theorem isDomain_zhangTwist [NoZeroDivisors A] [Nontrivial A]
     (hτ_inj : ∀ (n m : I) ⦃x : A⦄, x ∈ 𝒜 m → τ n x = 0 → x = 0) :
@@ -560,6 +614,7 @@ noncomputable def zhangTwistActionMap (M : GradedModuleCat.{v} 𝒜) :
         rw [hdec, DirectSum.toModule_lof, DirectSum.toModule_lof]
         dsimp; rw [map_smul, smul_assoc] }).comp
     ((DirectSum.decomposeLinearEquiv 𝒜).toLinearMap.comp (ofZhangTwist 𝒜 τₗ).toLinearMap)
+
 /-- On homogeneous `a ∈ 𝒜 n` and `x ∈ M.grading.piece p`, `zhangTwistActionMap` gives
 `τ (-n - p) a • x`. -/
 theorem zhangTwistActionMap_apply_of_mem (M : GradedModuleCat.{v} 𝒜)
@@ -570,6 +625,7 @@ theorem zhangTwistActionMap_apply_of_mem (M : GradedModuleCat.{v} 𝒜)
   change (DirectSum.toModule k ℤ M _) (DirectSum.decomposeLinearEquiv M.grading.piece x) = _
   rw [DirectSum.decomposeLinearEquiv_apply_coe M.grading.piece p ⟨x, hx⟩, DirectSum.toModule_lof]
   rfl
+
 private def moduleToLinearAction {B : Type*} [Ring B] [Algebra k B] {M : Type v} [AddCommGroup M]
     [Module k M] (inst : Module B M) (ht : @IsScalarTower k B M _ inst.toSMul _) :
     B →ₗ[k] M →ₗ[k] M :=
@@ -587,6 +643,7 @@ private theorem zhangTwistActionMap_one (M : GradedModuleCat.{v} 𝒜) :
     change zhangTwistActionMap τ M (toZhangTwist 𝒜 τₗ 1) y = y
     rw [zhangTwistActionMap_apply_of_mem τ M SetLike.GradedOne.one_mem hy,
       show τ (-0 - p) 1 = 1 from IsZhangTwist.map_one_apply 𝒜 τₗ (-0 - p), one_smul]
+
 private theorem zhangTwistActionMap_mul (M : GradedModuleCat.{v} 𝒜) (a b : ZhangTwist 𝒜 τₗ) :
     zhangTwistActionMap τ M (a * b) =
       (zhangTwistActionMap τ M a).comp (zhangTwistActionMap τ M b) := by
@@ -617,15 +674,18 @@ private theorem zhangTwistActionMap_mul (M : GradedModuleCat.{v} 𝒜) (a b : Zh
       simp only [map_add, mul_add, LinearMap.comp_add] at hb₁ hb₂ ⊢; rw [hb₁, hb₂]
   | add _ _ ha₁ ha₂ =>
     simp only [map_add, add_mul, LinearMap.add_comp] at ha₁ ha₂ ⊢; rw [ha₁, ha₂]
+
 /-- `k`-algebra homomorphism from `ZhangTwist 𝒜 τ` into `Module.End k M` defining `M^τ`. -/
 noncomputable def zhangTwistActionAlgHom (M : GradedModuleCat.{v} 𝒜) :
     ZhangTwist 𝒜 τₗ →ₐ[k] Module.End k M :=
   AlgHom.ofLinearMap (zhangTwistActionMap τ M)
     (by exact zhangTwistActionMap_one τ M) (by exact zhangTwistActionMap_mul τ M)
+
 /-- Left `ZhangTwist 𝒜 τ`-module structure on `M` with `a •_τ x = τ (-n - p) a • x`. -/
 @[instance_reducible] noncomputable def zhangTwistModule (M : GradedModuleCat.{v} 𝒜) :
     Module (ZhangTwist 𝒜 τₗ) M :=
   Module.compHom M (zhangTwistActionAlgHom τ M).toRingHom
+
 /-- Uniqueness of the `k`-compatible `A^τ`-module action `a •_τ x = τ (-n - p) a • x`. -/
 theorem zhangTwistModule_unique (M : GradedModuleCat.{v} 𝒜)
     (inst₁ inst₂ : Module (ZhangTwist 𝒜 τₗ) M)
@@ -642,6 +702,7 @@ theorem zhangTwistModule_unique (M : GradedModuleCat.{v} 𝒜)
       M.grading.linearMap_ext fun p _ hy ↦ (h₁ n p ha hy).trans (h₂ n p ha hy).symm
   obtain ⟨a, rfl⟩ := (toZhangTwist 𝒜 τₗ).surjective b
   exact DFunLike.congr_fun (DFunLike.congr_fun hcomp a) x
+
 /-- Zhang-twisted `ℤ`-graded left `A^τ`-module `M^τ` sharing the `k`-module and pieces of `M`. -/
 noncomputable abbrev zhangTwistGradedModuleObj (M : GradedModuleCat.{v} 𝒜) :
     GradedModuleCat.{v} (zhangTwistPiece 𝒜 τₗ) :=
@@ -656,15 +717,18 @@ noncomputable abbrev zhangTwistGradedModuleObj (M : GradedModuleCat.{v} 𝒜) :
       rw [zhangTwistActionMap_apply_of_mem τ M hb hx]
       exact SetLike.GradedSMul.smul_mem
         (IsZhangTwist.map_mem (𝒜 := 𝒜) (τ := τₗ) (-n - p) n hb) hx⟩ }
+
 /-- Homogeneous pieces of `zhangTwistGradedModuleObj τ M` coincide with those of `M`. -/
 theorem zhangTwistGradedModuleObj_piece (M : GradedModuleCat.{v} 𝒜) (p : ℤ) :
     (zhangTwistGradedModuleObj τ M).grading.piece p = M.grading.piece p := rfl
+
 /-- Scalar action of homogeneous `a ∈ 𝒜 n` on `x ∈ M_p` in `zhangTwistGradedModuleObj τ M`. -/
 theorem zhangTwistGradedModuleObj_smul_of_mem (M : GradedModuleCat.{v} 𝒜)
     {n p : ℤ} {a : A} (ha : a ∈ 𝒜 n) (x : zhangTwistGradedModuleObj τ M)
     (hx : (x : M) ∈ M.grading.piece p) :
     ((toZhangTwist 𝒜 τₗ a • x : zhangTwistGradedModuleObj τ M) : M) = τ (-n - p) a • (x : M) :=
   zhangTwistActionMap_apply_of_mem τ M ha hx
+
 /-- Every degree-zero `A`-linear map `f : M ⟶ N` is `ZhangTwist 𝒜 τ`-linear from `M^τ` to `N^τ`. -/
 noncomputable def zhangTwistLinearMap {M N : GradedModuleCat.{v} 𝒜} (f : M ⟶ N) :
     zhangTwistGradedModuleObj τ M →ₗ[ZhangTwist 𝒜 τₗ] zhangTwistGradedModuleObj τ N where
@@ -682,33 +746,41 @@ noncomputable def zhangTwistLinearMap {M N : GradedModuleCat.{v} 𝒜} (f : M �
             zhangTwistActionMap_apply_of_mem τ N ha (GradedModuleCat.map_mem f hy)]
     obtain ⟨a, rfl⟩ := (toZhangTwist 𝒜 τₗ).surjective b
     exact DFunLike.congr_fun (DFunLike.congr_fun heq a) x
+
 /-- Evaluation formula for `TauCeti.GradedModuleCat.zhangTwistLinearMap`. -/
 @[simp, grind =] theorem zhangTwistLinearMap_apply {M N : GradedModuleCat.{v} 𝒜} (f : M ⟶ N)
     (x : zhangTwistGradedModuleObj τ M) : (zhangTwistLinearMap τ f x : N) = f.hom x := rfl
+
 /-- The `k`-linear Zhang twist functor `(-)^τ : GradedModuleCat 𝒜 ⥤ GradedModuleCat (A^τ)`. -/
 noncomputable def zhangTwistGradedModuleFunctor :
     GradedModuleCat.{v} 𝒜 ⥤ GradedModuleCat.{v} (zhangTwistPiece 𝒜 τₗ) where
   obj := zhangTwistGradedModuleObj τ
   map f := ofHom (zhangTwistLinearMap τ f) (LinearMap.isHomogeneous_def.2 fun _ _ hx ↦ by
     rw [add_zero]; exact GradedModuleCat.map_mem f hx)
+
 /-- Object action of `zhangTwistGradedModuleFunctor τ` is `zhangTwistGradedModuleObj τ`. -/
 @[simp, grind =] theorem zhangTwistGradedModuleFunctor_obj (M : GradedModuleCat.{v} 𝒜) :
     (zhangTwistGradedModuleFunctor.{v} τ).obj M = zhangTwistGradedModuleObj τ M := rfl
+
 /-- Underlying linear map of `(zhangTwistGradedModuleFunctor τ).map f` is `zhangTwistLinearMap`. -/
 @[simp, grind =] theorem zhangTwistGradedModuleFunctor_map_hom {M N : GradedModuleCat.{v} 𝒜}
     (f : M ⟶ N) : ((zhangTwistGradedModuleFunctor.{v} τ).map f).hom = zhangTwistLinearMap τ f := rfl
+
 /-- Evaluation of `(zhangTwistGradedModuleFunctor τ).map f` agrees with `f.hom`. -/
 theorem zhangTwistGradedModuleFunctor_map_apply {M N : GradedModuleCat.{v} 𝒜}
     (f : M ⟶ N) (x : zhangTwistGradedModuleObj τ M) :
     (((zhangTwistGradedModuleFunctor.{v} τ).map f).hom x : N) = f.hom x := rfl
+
 include 𝒜 in
 /-- Additivity of `zhangTwistGradedModuleFunctor`. -/
 instance instAdditiveZhangTwistGradedModuleFunctor :
     (zhangTwistGradedModuleFunctor.{v} (𝒜 := 𝒜) τ).Additive := ⟨by intros; ext; rfl⟩
+
 include 𝒜 in
 /-- `k`-linearity of `zhangTwistGradedModuleFunctor`. -/
 instance instLinearZhangTwistGradedModuleFunctor :
     (zhangTwistGradedModuleFunctor.{v} (𝒜 := 𝒜) τ).Linear k := ⟨by intros; ext; rfl⟩
+
 /-- Quasi-inverse object assignment transporting `N^{τ⁻¹}` back along `(A^τ)^{τ⁻¹} ≃ₐ[k] A`. -/
 noncomputable abbrev zhangTwistGradedModuleInverseObj
     (N : GradedModuleCat.{v} (zhangTwistPiece 𝒜 τₗ)) : GradedModuleCat.{v} 𝒜 :=
@@ -720,6 +792,7 @@ noncomputable abbrev zhangTwistGradedModuleInverseObj
   { carrier := N', grading := N'.grading,
     gradedSMul := ⟨fun {n _} a _ ha hy ↦ N'.gradedSMul.smul_mem
       ((zhangTwistSymmAlgEquiv_mem_piece_iff 𝒜 τ n (e a)).1 (by simpa [e] using ha)) hy⟩ }
+
 /-- Quasi-inverse functor `(-)^{τ⁻¹}` from graded `A^τ`-modules back to graded `A`-modules. -/
 noncomputable def zhangTwistGradedModuleInverseFunctor :
     GradedModuleCat.{v} (zhangTwistPiece 𝒜 τₗ) ⥤ GradedModuleCat.{v} 𝒜 where
@@ -731,6 +804,7 @@ noncomputable def zhangTwistGradedModuleInverseFunctor :
         map_smul' := fun a x ↦ g'.map_smul ((zhangTwistSymmAlgEquiv 𝒜 τ).symm a) x }
       (LinearMap.isHomogeneous_def.2 fun _ _ hx ↦ by
         rw [add_zero]; exact GradedModuleCat.map_mem g hx)
+
 private theorem zhangTwistGradedModule_unit_smul (M : GradedModuleCat.{v} 𝒜) (a : A) (x : M) :
     zhangTwistActionMap (𝒜 := zhangTwistPiece 𝒜 τₗ) (zhangTwistInv 𝒜 τ)
         (zhangTwistGradedModuleObj τ M) ((zhangTwistSymmAlgEquiv 𝒜 τ).symm a) x = a • x := by
@@ -751,6 +825,7 @@ private theorem zhangTwistGradedModule_unit_smul (M : GradedModuleCat.{v} 𝒜) 
           (IsInvertibleZhangTwist.symm_map_mem (𝒜 := 𝒜) (τ := τ) (-n - p) n hc) hy,
           (τ (-n - p)).apply_symm_apply]
   exact DFunLike.congr_fun (DFunLike.congr_fun heq a) x
+
 private theorem zhangTwistGradedModule_counit_smul
     (N : GradedModuleCat.{v} (zhangTwistPiece 𝒜 τₗ)) (b : ZhangTwist 𝒜 τₗ) (x : N) :
     zhangTwistActionMap τ (zhangTwistGradedModuleInverseObj τ N) b x = b • x := by
@@ -775,6 +850,7 @@ private theorem zhangTwistGradedModule_counit_smul
         rw [zhangTwistInv_toZhangTwist, (τ (-n - p)).symm_apply_apply]
   obtain ⟨c, rfl⟩ := (toZhangTwist 𝒜 τₗ).surjective b
   exact DFunLike.congr_fun (DFunLike.congr_fun heq c) x
+
 /-- **Zhang's Equivalence of Graded Module Categories**: `k`-linear equivalence
 `GradedModuleCat 𝒜 ≌ GradedModuleCat (zhangTwistPiece 𝒜 τ')` preserving homogeneous pieces. -/
 noncomputable def zhangTwistGradedModuleEquiv :
@@ -790,25 +866,31 @@ noncomputable def zhangTwistGradedModuleEquiv :
       map_smul' := fun b x ↦ by exact zhangTwistGradedModule_counit_smul τ N b x,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl } fun _ _ ↦ Iff.rfl) fun _ ↦ by ext; rfl
   functor_unitIso_comp _ := by ext; rfl
+
 /-- The forward functor of `zhangTwistGradedModuleEquiv τ` is `zhangTwistGradedModuleFunctor τ`. -/
 @[simp, grind =] theorem zhangTwistGradedModuleEquiv_functor :
     (zhangTwistGradedModuleEquiv.{v} (𝒜 := 𝒜) τ).functor =
       zhangTwistGradedModuleFunctor.{v} (𝒜 := 𝒜) τ := rfl
+
 /-- The inverse functor of `zhangTwistGradedModuleEquiv τ` is the quasi-inverse functor. -/
 @[simp, grind =] theorem zhangTwistGradedModuleEquiv_inverse :
     (zhangTwistGradedModuleEquiv.{v} (𝒜 := 𝒜) τ).inverse =
       zhangTwistGradedModuleInverseFunctor.{v} (𝒜 := 𝒜) τ := rfl
+
 /-- The forward functor of `zhangTwistGradedModuleEquiv τ` preserves all homogeneous pieces. -/
 theorem zhangTwistGradedModuleEquiv_functor_piece (M : GradedModuleCat.{v} 𝒜) (p : ℤ) :
     ((zhangTwistGradedModuleEquiv.{v} τ).functor.obj M).grading.piece p = M.grading.piece p := rfl
+
 /-- The inverse functor of `zhangTwistGradedModuleEquiv τ` preserves all homogeneous pieces. -/
 theorem zhangTwistGradedModuleEquiv_inverse_piece
     (N : GradedModuleCat.{v} (zhangTwistPiece 𝒜 τₗ)) (p : ℤ) :
     ((zhangTwistGradedModuleEquiv.{v} τ).inverse.obj N).grading.piece p = N.grading.piece p := rfl
+
 include 𝒜 in
 /-- Additivity of the quasi-inverse `zhangTwistGradedModuleInverseFunctor`. -/
 instance instAdditiveZhangTwistGradedModuleInverseFunctor :
     (zhangTwistGradedModuleInverseFunctor.{v} (𝒜 := 𝒜) τ).Additive := ⟨by intros; ext; rfl⟩
+
 include 𝒜 in
 /-- `k`-linearity of the quasi-inverse `zhangTwistGradedModuleInverseFunctor`. -/
 instance instLinearZhangTwistGradedModuleInverseFunctor :
@@ -835,15 +917,18 @@ local macro "τₚ" q:term:max : term =>
 theorem mvPolynomialScaleAlgEquiv_def (q : Fin (d + 1) → Rˣ) :
     (mvPolynomialScaleAlgEquiv q).toAlgHom =
       MvPolynomial.aeval fun j ↦ ((q j : R) • MvPolynomial.X j : P) := rfl
+
 /-- Action of `mvPolynomialScaleAlgEquiv q` on the variable `MvPolynomial.X j`. -/
 @[simp, grind =] theorem mvPolynomialScaleAlgEquiv_X (q : Fin (d + 1) → Rˣ) (j : Fin (d + 1)) :
     mvPolynomialScaleAlgEquiv q (MvPolynomial.X j) = (q j : R) • MvPolynomial.X j := by
   change (MvPolynomial.aeval _) (MvPolynomial.X j) = _; rw [MvPolynomial.aeval_X]
+
 /-- Action of `(mvPolynomialScaleAlgEquiv q).symm` on the variable `MvPolynomial.X j`. -/
 @[simp, grind =] theorem mvPolynomialScaleAlgEquiv_symm_X (q : Fin (d + 1) → Rˣ) (j : Fin (d + 1)) :
     (mvPolynomialScaleAlgEquiv q).symm (MvPolynomial.X j) =
       (((q j)⁻¹ : Rˣ) : R) • MvPolynomial.X j := by
   change (MvPolynomial.aeval _) (MvPolynomial.X j) = _; rw [MvPolynomial.aeval_X]
+
 /-- At unit scaling parameter `1`, `mvPolynomialScaleAlgEquiv 1` is the identity equivalence. -/
 @[simp] theorem mvPolynomialScaleAlgEquiv_one :
     mvPolynomialScaleAlgEquiv (1 : Fin (d + 1) → Rˣ) = AlgEquiv.refl := by
@@ -852,6 +937,7 @@ theorem mvPolynomialScaleAlgEquiv_def (q : Fin (d + 1) → Rˣ) :
       change mvPolynomialScaleAlgEquiv (1 : Fin (d + 1) → Rˣ) (MvPolynomial.X j) = MvPolynomial.X j
       rw [mvPolynomialScaleAlgEquiv_X, Pi.one_apply, Units.val_one, one_smul]
   exact AlgEquiv.ext fun p ↦ DFunLike.congr_fun hhom p
+
 /-- `mvPolynomialScaleAlgEquiv q` preserves every homogeneous degree-`m` submodule. -/
 theorem mvPolynomialScaleAlgEquiv_mem_homogeneousSubmodule (q : Fin (d + 1) → Rˣ) (m : ℕ) {p : P}
     (hp : p ∈ 𝒜ₚ m) : mvPolynomialScaleAlgEquiv q p ∈ 𝒜ₚ m := by
@@ -861,9 +947,11 @@ theorem mvPolynomialScaleAlgEquiv_mem_homogeneousSubmodule (q : Fin (d + 1) → 
   change MvPolynomial.IsHomogeneous
     ((MvPolynomial.aeval fun j ↦ ((q j : R) • MvPolynomial.X j : P)) p) m
   simpa only [one_mul] using hp.aeval _ hg
+
 /-- Iterates of `mvPolynomialScaleAlgEquiv q` form a Zhang twisting system on `R[X_0, ..., X_d]`. -/
 theorem isZhangTwist_mvPolynomialScale (q : Fin (d + 1) → Rˣ) : IsZhangTwist 𝒜ₚ (τₚ q) :=
   isZhangTwist_iterate _ _ (mvPolynomialScaleAlgEquiv_mem_homogeneousSubmodule q)
+
 /-- Zhang twisting system instance for `mvPolynomialScaleAlgEquiv q`. -/
 instance instIsZhangTwistMvPolynomialScale (q : Fin (d + 1) → Rˣ) : IsZhangTwist 𝒜ₚ (τₚ q) :=
   isZhangTwist_mvPolynomialScale q
@@ -871,35 +959,45 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 variable (R) in
 /-- Quantum projective coordinate algebra `R_q[X_0, ..., X_d]` twisting `R[X_0, ..., X_d]`. -/
 abbrev QuantumProjCoord (q : Fin (d + 1) → Rˣ) : Type _ := ZhangTwist 𝒜ₚ (τₚ q)
+
 /-- Semiring structure on `QuantumProjCoord R q`. -/
 noncomputable instance instSemiringQuantumProjCoord (q : Fin (d + 1) → Rˣ) :
     Semiring (QuantumProjCoord R q) :=
   inferInstanceAs (Semiring (ZhangTwist 𝒜ₚ (τₚ q)))
+
 /-- `R`-algebra structure on `QuantumProjCoord R q`. -/
 noncomputable instance instAlgebraQuantumProjCoord (q : Fin (d + 1) → Rˣ) :
     Algebra R (QuantumProjCoord R q) :=
   inferInstanceAs (Algebra R (ZhangTwist 𝒜ₚ (τₚ q)))
+
 /-- Direct-sum decomposition of `QuantumProjCoord R q` into homogeneous pieces. -/
 noncomputable instance instDecompositionQuantumProjCoord (q : Fin (d + 1) → Rˣ) :
     DirectSum.Decomposition (zhangTwistPiece 𝒜ₚ (τₚ q)) := inferInstance
+
 /-- Internal `ℕ`-graded `R`-algebra structure on `QuantumProjCoord R q`. -/
 noncomputable instance instGradedAlgebraQuantumProjCoord (q : Fin (d + 1) → Rˣ) :
     GradedAlgebra (zhangTwistPiece 𝒜ₚ (τₚ q)) := inferInstance
+
 /-- Canonical `R`-linear equivalence from `R[X_0, ..., X_d]` to `QuantumProjCoord R q`. -/
 noncomputable abbrev toQuantumProjCoord (q : Fin (d + 1) → Rˣ) : P ≃ₗ[R] QuantumProjCoord R q :=
   toZhangTwist 𝒜ₚ (τₚ q)
+
 /-- Canonical `R`-linear equivalence from `QuantumProjCoord R q` back to `R[X_0, ..., X_d]`. -/
 noncomputable abbrev ofQuantumProjCoord (q : Fin (d + 1) → Rˣ) : QuantumProjCoord R q ≃ₗ[R] P :=
   ofZhangTwist 𝒜ₚ (τₚ q)
+
 /-- Coordinate generator `X_i` inside `QuantumProjCoord R q`. -/
 noncomputable def quantumProjVar (q : Fin (d + 1) → Rˣ) (i : Fin (d + 1)) : QuantumProjCoord R q :=
   toQuantumProjCoord q (MvPolynomial.X i)
+
 /-- Definitional formula for `GradedAlgebra.quantumProjVar`. -/
 theorem quantumProjVar_def (q : Fin (d + 1) → Rˣ) (i : Fin (d + 1)) :
     quantumProjVar q i = toQuantumProjCoord q (MvPolynomial.X i) := rfl
+
 /-- Unwrapping `quantumProjVar q i` via `ofQuantumProjCoord q` yields `MvPolynomial.X i`. -/
 @[simp, grind =] theorem ofQuantumProjCoord_quantumProjVar (q : Fin (d + 1) → Rˣ)
     (i : Fin (d + 1)) : ofQuantumProjCoord q (quantumProjVar q i) = MvPolynomial.X i := rfl
+
 /-- Twisted product of coordinate generators: `X_i *_τ X_j = q_j • (X_i * X_j)`. -/
 @[simp] theorem ofQuantumProjCoord_quantumProjVar_mul (q : Fin (d + 1) → Rˣ) (i j : Fin (d + 1)) :
     ofQuantumProjCoord q (quantumProjVar q i * quantumProjVar q j) =
@@ -909,12 +1007,14 @@ theorem quantumProjVar_def (q : Fin (d + 1) → Rˣ) (i : Fin (d + 1)) :
   simp only [pow_one, AlgHom.coe_toLinearMap]
   change MvPolynomial.X i * mvPolynomialScaleAlgEquiv q (MvPolynomial.X j) = _
   rw [mvPolynomialScaleAlgEquiv_X, mul_smul_comm]
+
 /-- In `QuantumProjCoord R q`, `X_i *_τ X_j = q_j • toQuantumProjCoord (X_i * X_j)`. -/
 theorem quantumProjVar_mul (q : Fin (d + 1) → Rˣ) (i j : Fin (d + 1)) :
     quantumProjVar q i * quantumProjVar q j =
       (q j : R) • toQuantumProjCoord q (MvPolynomial.X i * MvPolynomial.X j) :=
   (ofQuantumProjCoord q).injective <| by
     rw [ofQuantumProjCoord_quantumProjVar_mul, map_smul, ofZhangTwist_toZhangTwist]
+
 /-- Quantum commutation relation: whenever `q i = 1`, `X_i *_τ X_j = q_j • (X_j *_τ X_i)`. -/
 theorem quantumProjVar_comm_of_eq_one (q : Fin (d + 1) → Rˣ) {i : Fin (d + 1)} (hi : q i = 1)
     (j : Fin (d + 1)) :
@@ -935,6 +1035,7 @@ local macro "τₚ" q:term:max : term =>
 noncomputable instance instRingQuantumProjCoord (q : Fin (d + 1) → Rˣ) :
     Ring (QuantumProjCoord R q) :=
   inferInstanceAs (Ring (ZhangTwist 𝒜ₚ (τₚ q)))
+
 /-- When `q = 1`, `QuantumProjCoord R 1` is commutative. -/
 theorem quantumProjCoord_mul_comm_of_eq_one (x y : QuantumProjCoord R (1 : Fin (d + 1) → Rˣ)) :
     x * y = y * x := by
@@ -946,11 +1047,13 @@ theorem quantumProjCoord_mul_comm_of_eq_one (x y : QuantumProjCoord R (1 : Fin (
   rw [ofZhangTwist_mul, ofZhangTwist_mul]; simp_rw [hτ]
   rw [← Finset.sum_mul, DirectSum.sum_support_decompose,
     ← Finset.sum_mul, DirectSum.sum_support_decompose, mul_comm]
+
 /-- Commutative ring structure on `QuantumProjCoord R 1`. -/
 @[instance_reducible] noncomputable def quantumProjCoordCommRingOfOne :
     CommRing (QuantumProjCoord R (1 : Fin (d + 1) → Rˣ)) where
   __ := (inferInstance : Ring (QuantumProjCoord R (1 : Fin (d + 1) → Rˣ)))
   mul_comm := quantumProjCoord_mul_comm_of_eq_one
+
 /-- Over an integral domain `R`, `QuantumProjCoord R q` is a domain for all unit tuples `q`. -/
 theorem isDomain_quantumProjCoord [IsDomain R] (q : Fin (d + 1) → Rˣ) :
     IsDomain (QuantumProjCoord R q) := by
@@ -962,6 +1065,7 @@ theorem isDomain_quantumProjCoord [IsDomain R] (q : Fin (d + 1) → Rˣ) :
       exact ih _ ((map_eq_zero_iff (mvPolynomialScaleAlgEquiv q)
         (mvPolynomialScaleAlgEquiv q).injective).1 hp)
   exact isDomain_zhangTwist 𝒜ₚ (τₚ q) fun n _ x _ h0 ↦ hzero n x h0
+
 /-- For `d = 1`, `q 0 = 1`, and `(q 1 : R) ≠ 1`, the generators `X_0` and `X_1` do not commute. -/
 theorem quantumProjVar_mul_ne_of_ne_one {q : Fin 2 → Rˣ} (hq0 : q 0 = 1) (hq1 : (q 1 : R) ≠ 1) :
     quantumProjVar q 0 * quantumProjVar q 1 ≠ quantumProjVar q 1 * quantumProjVar q 0 := by
@@ -972,6 +1076,7 @@ theorem quantumProjVar_mul_ne_of_ne_one {q : Fin 2 → Rˣ} (hq0 : q 0 = 1) (hq1
   simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq, map_mul,
     MvPolynomial.eval_C, MvPolynomial.eval_X, mul_one] at hc
   exact hq1 hc
+
 /-- Noncommutativity witness for `QuantumProjCoord R q` when `q 0 = 1` and `(q 1 : R) ≠ 1`. -/
 theorem exists_mul_ne_comm_quantumProjCoord {q : Fin 2 → Rˣ}
     (hq0 : q 0 = 1) (hq1 : (q 1 : R) ≠ 1) : ∃ x y : QuantumProjCoord R q, x * y ≠ y * x :=
@@ -982,16 +1087,19 @@ local macro "ℚXY" : term => `(MvPolynomial (Fin 2) ℚ)
 local macro "𝒜ℚ" : term => `(MvPolynomial.homogeneousSubmodule (Fin 2) ℚ)
 /-- Concrete unit parameter `(1, 2)` on `Fin 2` over `ℚ` for the quantum projective line. -/
 def ratQuantumPlaneParam : Fin 2 → ℚˣ | 0 => 1 | 1 => Units.mk0 2 (by norm_num)
+
 /-- Positive `[Nontrivial]` witness for `IsZhangTwist` on `ℚ[X_0, X_1]`. -/
 theorem exists_nontrivial_isZhangTwist_rat :
     ∃ τ : ℕ → (ℚXY →ₗ[ℚ] ℚXY), Nontrivial ℚXY ∧ IsZhangTwist 𝒜ℚ τ :=
   ⟨fun n ↦ ((mvPolynomialScaleAlgEquiv ratQuantumPlaneParam).toAlgHom ^ n).toLinearMap,
    inferInstance, isZhangTwist_mvPolynomialScale ratQuantumPlaneParam⟩
+
 /-- Negative `[Nontrivial]` witness failing `IsZhangTwist` on `ℚ[X_0, X_1]`. -/
 theorem exists_nontrivial_not_isZhangTwist_rat :
     ∃ τ : ℕ → (ℚXY →ₗ[ℚ] ℚXY), Nontrivial ℚXY ∧ ¬ IsZhangTwist 𝒜ℚ τ :=
   ⟨fun _ ↦ 0, inferInstance, fun _ ↦ zero_ne_one <|
     IsZhangTwist.map_one_apply 𝒜ℚ (fun _ : ℕ ↦ (0 : ℚXY →ₗ[ℚ] ℚXY)) 0⟩
+
 /-- Positive `[Nontrivial]` witness for `IsInvertibleZhangTwist` on `ℚ[X_0, X_1]`. -/
 theorem exists_nontrivial_isInvertibleZhangTwist_rat :
     ∃ τ : ℤ → (ℚXY ≃ₗ[ℚ] ℚXY), Nontrivial ℚXY ∧
@@ -1012,6 +1120,7 @@ theorem exists_nontrivial_isInvertibleZhangTwist_rat :
     inferInstance, isInvertibleZhangTwist_zpow 𝒜ℤ (mvPolynomialScaleAlgEquiv ratQuantumPlaneParam)
       (hmem ratQuantumPlaneParam) fun m x hx ↦
         (DFunLike.congr_fun hhom x).symm ▸ hmem (ratQuantumPlaneParam⁻¹) m hx⟩
+
 /-- Negative `[Nontrivial]` witness failing `IsInvertibleZhangTwist` on `ℚ[X_0, X_1]`. -/
 theorem exists_nontrivial_not_isInvertibleZhangTwist_rat :
     ∃ τ : ℕ → (ℚXY ≃ₗ[ℚ] ℚXY), Nontrivial ℚXY ∧ ¬ IsInvertibleZhangTwist 𝒜ℚ τ := by
@@ -1023,12 +1132,14 @@ theorem exists_nontrivial_not_isInvertibleZhangTwist_rat :
     IsInvertibleZhangTwist.zero_symm_apply 𝒜ℚ (fun _ : ℕ ↦ negEquiv) 1
   change MvPolynomial.constantCoeff (-1 : ℚXY) = MvPolynomial.constantCoeff (1 : ℚXY) at hc
   simp only [map_neg, map_one] at hc; norm_num at hc
+
 /-- Commutativity of `QuantumProjCoord ℚ 1` vs noncommutativity at `ratQuantumPlaneParam`. -/
 theorem quantumProjCoord_rat_commutativity_separation :
     (∀ x y : QuantumProjCoord ℚ (1 : Fin 2 → ℚˣ), x * y = y * x) ∧
       (∃ x y : QuantumProjCoord ℚ ratQuantumPlaneParam, x * y ≠ y * x) :=
   ⟨quantumProjCoord_mul_comm_of_eq_one,
    exists_mul_ne_comm_quantumProjCoord rfl (by change (2 : ℚ) ≠ 1; norm_num)⟩
+
 /-- Explicit noncommutativity witness for `QuantumProjCoord ℚ ratQuantumPlaneParam`. -/
 theorem quantumProjCoord_rat_noncommutative :
     ∃ x y : QuantumProjCoord ℚ ratQuantumPlaneParam, x * y ≠ y * x :=

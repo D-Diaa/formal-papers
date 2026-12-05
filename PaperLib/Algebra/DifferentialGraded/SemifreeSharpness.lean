@@ -342,25 +342,39 @@ theorem exists_nonprojective_semifree_not_lift_dgAlgHom :
 namespace FourDimQAlg
 
 private instance : Zero FourDimQAlg := ⟨⟨0⟩⟩
+
 private instance : Add FourDimQAlg := ⟨fun x y ↦ ⟨x.v + y.v⟩⟩
+
 private instance : Neg FourDimQAlg := ⟨fun x ↦ ⟨-x.v⟩⟩
+
 private instance : Sub FourDimQAlg := ⟨fun x y ↦ ⟨x.v - y.v⟩⟩
+
 private instance : SMul ℕ FourDimQAlg := ⟨fun n x ↦ ⟨n • x.v⟩⟩
+
 private instance : SMul ℤ FourDimQAlg := ⟨fun n x ↦ ⟨n • x.v⟩⟩
+
 private instance : AddCommGroup FourDimQAlg :=
   Function.Injective.addCommGroup v (fun _ _ ↦ FourDimQAlg.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 private instance : One FourDimQAlg := ⟨⟨![1, 0, 0, 0]⟩⟩
+
 private instance : Mul FourDimQAlg :=
   ⟨fun u w ↦ ⟨![u.v 0 * w.v 0, u.v 0 * w.v 1 + u.v 1 * w.v 0, u.v 0 * w.v 2 + u.v 2 * w.v 0,
     u.v 0 * w.v 3 + u.v 3 * w.v 0 + u.v 1 * w.v 1 + u.v 2 * w.v 2]⟩⟩
+
 private instance : SMul ℚ FourDimQAlg := ⟨fun r x ↦ ⟨r • x.v⟩⟩
 
 @[simp] private lemma v_zero (i : Fin 4) : (0 : FourDimQAlg).v i = 0 := rfl
+
 @[simp] private lemma v_add (x y : FourDimQAlg) (i : Fin 4) : (x + y).v i = x.v i + y.v i := rfl
+
 @[simp] private lemma v_neg (x : FourDimQAlg) (i : Fin 4) : (-x).v i = -x.v i := rfl
+
 @[simp] private lemma v_smul (r : ℚ) (x : FourDimQAlg) (i : Fin 4) : (r • x).v i = r * x.v i := rfl
+
 @[simp] private lemma v_one : (1 : FourDimQAlg).v = ![1, 0, 0, 0] := rfl
+
 @[simp] private lemma v_mul (u w : FourDimQAlg) :
     (u * w).v = ![u.v 0 * w.v 0, u.v 0 * w.v 1 + u.v 1 * w.v 0, u.v 0 * w.v 2 + u.v 2 * w.v 0,
       u.v 0 * w.v 3 + u.v 3 * w.v 0 + u.v 1 * w.v 1 + u.v 2 * w.v 2] := rfl

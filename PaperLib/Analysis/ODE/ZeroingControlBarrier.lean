@@ -419,6 +419,7 @@ end ZeroingCBFQP
 section Witnesses
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def proj0 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 2)
 
 /-- Negative witness: the constant zero function is not extended class-$\mathcal{K}$ because it

@@ -77,38 +77,51 @@ variable {n R : Type*} [Fintype n] [Semiring R] [StarRing R]
 
 /-- A matrix `A ∈ M_n(R)` is **`J`-Hamiltonian** if `A * J` is Hermitian (`(A * J)ᴴ = A * J`). -/
 @[expose] def IsJHamiltonian (J A : Matrix n n R) : Prop := (A * J).IsHermitian
+
 /-- Definitional expansion of `PaperLib.Matrix.IsJHamiltonian`. -/
 theorem isJHamiltonian_def (J A : Matrix n n R) : IsJHamiltonian J A = (A * J).IsHermitian := rfl
+
 /-- Characterization `(A * J)ᴴ = A * J` of `PaperLib.Matrix.IsJHamiltonian`. -/
 @[simp, grind =] theorem isJHamiltonian_iff {J A : Matrix n n R} :
     IsJHamiltonian J A ↔ (A * J)ᴴ = A * J := Iff.rfl
+
 /-- Projection to `(A * J)ᴴ = A * J` from `IsJHamiltonian J A`. -/
 theorem IsJHamiltonian.eq {J A : Matrix n n R} (h : IsJHamiltonian J A) : (A * J)ᴴ = A * J := h
+
 /-- Projection to `(A * J).IsHermitian` from `IsJHamiltonian J A`. -/
 theorem IsJHamiltonian.isHermitian_mul {J A : Matrix n n R} (h : IsJHamiltonian J A) :
     (A * J).IsHermitian := h
+
 /-- The zero matrix is `J`-Hamiltonian for every `J`. -/
 theorem isJHamiltonian_zero (J : Matrix n n R) : IsJHamiltonian J 0 := by simp
+
 /-- Closure of `J`-Hamiltonian matrices under addition. -/
 theorem IsJHamiltonian.add {J A B : Matrix n n R}
     (hA : IsJHamiltonian J A) (hB : IsJHamiltonian J B) : IsJHamiltonian J (A + B) := by
   rw [isJHamiltonian_iff, add_mul, conjTranspose_add, hA.eq, hB.eq]
+
 /-- Closure of `J`-Hamiltonian matrices under scalar multiplication by a star-trivial scalar. -/
 theorem IsJHamiltonian.smul {𝕜 : Type*} [Semiring 𝕜] [Star 𝕜] [TrivialStar 𝕜] [Module 𝕜 R]
     [IsScalarTower 𝕜 R R] [StarModule 𝕜 R] {J A : Matrix n n R}
     (c : 𝕜) (hA : IsJHamiltonian J A) : IsJHamiltonian J (c • A) := by
   rw [isJHamiltonian_iff, Matrix.smul_mul, conjTranspose_smul, star_trivial, hA.eq]
+
 /-- A matrix `A ∈ M_n(R)` is **`J`-symplectic** if `Aᴴ * J * A = J`. -/
 @[expose] def IsJSymplectic (J A : Matrix n n R) : Prop := Aᴴ * J * A = J
+
 /-- Definitional expansion of `PaperLib.Matrix.IsJSymplectic`. -/
 theorem isJSymplectic_def (J A : Matrix n n R) : IsJSymplectic J A = (Aᴴ * J * A = J) := rfl
+
 /-- Characterization `Aᴴ * J * A = J` of `PaperLib.Matrix.IsJSymplectic`. -/
 @[simp, grind =] theorem isJSymplectic_iff {J A : Matrix n n R} :
     IsJSymplectic J A ↔ Aᴴ * J * A = J := Iff.rfl
+
 /-- Projection to `Aᴴ * J * A = J` from `IsJSymplectic J A`. -/
 theorem IsJSymplectic.eq {J A : Matrix n n R} (h : IsJSymplectic J A) : Aᴴ * J * A = J := h
+
 /-- The identity matrix is `J`-symplectic for every `J`. -/
 theorem isJSymplectic_one [DecidableEq n] (J : Matrix n n R) : IsJSymplectic J 1 := by simp
+
 /-- Multiplicative closure of `J`-symplectic matrices. -/
 theorem IsJSymplectic.mul {J A B : Matrix n n R}
     (hA : IsJSymplectic J A) (hB : IsJSymplectic J B) : IsJSymplectic J (A * B) := by
@@ -122,50 +135,64 @@ variable {n R : Type*} [Fintype n] [Ring R] [StarRing R]
 /-- Closure of `J`-Hamiltonian matrices under negation. -/
 theorem IsJHamiltonian.neg {J A : Matrix n n R} (hA : IsJHamiltonian J A) :
     IsJHamiltonian J (-A) := by rw [isJHamiltonian_iff, neg_mul, conjTranspose_neg, hA.eq]
+
 /-- `-A` is `J`-Hamiltonian if and only if `A` is `J`-Hamiltonian. -/
 theorem isJHamiltonian_neg_iff {J A : Matrix n n R} :
     IsJHamiltonian J (-A) ↔ IsJHamiltonian J A := ⟨fun h ↦ neg_neg A ▸ h.neg, IsJHamiltonian.neg⟩
+
 /-- Closure of `J`-Hamiltonian matrices under subtraction. -/
 theorem IsJHamiltonian.sub {J A B : Matrix n n R}
     (hA : IsJHamiltonian J A) (hB : IsJHamiltonian J B) : IsJHamiltonian J (A - B) :=
   sub_eq_add_neg A B ▸ hA.add hB.neg
+
 /-- A matrix `A ∈ M_n(R)` is **skew-`J`-Hamiltonian** if `(A * J)ᴴ = -(A * J)`. -/
 @[expose] def IsSkewJHamiltonian (J A : Matrix n n R) : Prop := (A * J)ᴴ = -(A * J)
+
 /-- Definitional expansion of `PaperLib.Matrix.IsSkewJHamiltonian`. -/
 theorem isSkewJHamiltonian_def (J A : Matrix n n R) :
     IsSkewJHamiltonian J A = ((A * J)ᴴ = -(A * J)) := rfl
+
 /-- Characterization `(A * J)ᴴ = -(A * J)` of `PaperLib.Matrix.IsSkewJHamiltonian`. -/
 @[simp, grind =] theorem isSkewJHamiltonian_iff {J A : Matrix n n R} :
     IsSkewJHamiltonian J A ↔ (A * J)ᴴ = -(A * J) := Iff.rfl
+
 /-- Projection to `(A * J)ᴴ = -(A * J)` from `IsSkewJHamiltonian J A`. -/
 theorem IsSkewJHamiltonian.eq {J A : Matrix n n R} (h : IsSkewJHamiltonian J A) :
     (A * J)ᴴ = -(A * J) := h
+
 /-- The zero matrix is skew-`J`-Hamiltonian for every `J`. -/
 theorem isSkewJHamiltonian_zero (J : Matrix n n R) : IsSkewJHamiltonian J 0 := by simp
+
 /-- Closure of skew-`J`-Hamiltonian matrices under addition. -/
 theorem IsSkewJHamiltonian.add {J A B : Matrix n n R}
     (hA : IsSkewJHamiltonian J A) (hB : IsSkewJHamiltonian J B) : IsSkewJHamiltonian J (A + B) := by
   rw [isSkewJHamiltonian_iff, add_mul, conjTranspose_add, hA.eq, hB.eq, neg_add]
+
 /-- Closure of skew-`J`-Hamiltonian matrices under negation. -/
 theorem IsSkewJHamiltonian.neg {J A : Matrix n n R} (hA : IsSkewJHamiltonian J A) :
     IsSkewJHamiltonian J (-A) := by
   rw [isSkewJHamiltonian_iff, neg_mul, conjTranspose_neg, hA.eq, neg_neg]
+
 /-- `-A` is skew-`J`-Hamiltonian if and only if `A` is skew-`J`-Hamiltonian. -/
 theorem isSkewJHamiltonian_neg_iff {J A : Matrix n n R} :
     IsSkewJHamiltonian J (-A) ↔ IsSkewJHamiltonian J A :=
   ⟨fun h ↦ neg_neg A ▸ h.neg, IsSkewJHamiltonian.neg⟩
+
 /-- Closure of skew-`J`-Hamiltonian matrices under subtraction. -/
 theorem IsSkewJHamiltonian.sub {J A B : Matrix n n R}
     (hA : IsSkewJHamiltonian J A) (hB : IsSkewJHamiltonian J B) : IsSkewJHamiltonian J (A - B) :=
   sub_eq_add_neg A B ▸ hA.add hB.neg
+
 /-- Closure of skew-`J`-Hamiltonian matrices under star-trivial scalar multiplication. -/
 theorem IsSkewJHamiltonian.smul {𝕜 : Type*} [Semiring 𝕜] [Star 𝕜] [TrivialStar 𝕜] [Module 𝕜 R]
     [IsScalarTower 𝕜 R R] [StarModule 𝕜 R] {J A : Matrix n n R}
     (c : 𝕜) (hA : IsSkewJHamiltonian J A) : IsSkewJHamiltonian J (c • A) := by
   rw [isSkewJHamiltonian_iff, Matrix.smul_mul, conjTranspose_smul, star_trivial, hA.eq, smul_neg]
+
 /-- `-1` is `J`-symplectic for every `J` over a star-ring. -/
 theorem isJSymplectic_neg_one [DecidableEq n] (J : Matrix n n R) : IsJSymplectic J (-1) :=
   by simp
+
 /-- `-A` is `J`-symplectic if and only if `A` is `J`-symplectic. -/
 theorem isJSymplectic_neg_iff {J A : Matrix n n R} : IsJSymplectic J (-A) ↔ IsJSymplectic J A := by
   simp
@@ -180,18 +207,21 @@ theorem isJHamiltonian_I_smul_iff {J A : Matrix n n ℂ} :
   rw [isJHamiltonian_iff, isSkewJHamiltonian_iff, Matrix.smul_mul, conjTranspose_smul,
     Complex.star_def, Complex.conj_I, neg_smul, neg_eq_iff_eq_neg, ← smul_neg]
   exact (smul_right_injective _ Complex.I_ne_zero).eq_iff
+
 /-- **Complex rotation duality**: `i • A` is skew-`J`-Hamiltonian iff `A` is `J`-Hamiltonian. -/
 theorem isSkewJHamiltonian_I_smul_iff {J A : Matrix n n ℂ} :
     IsSkewJHamiltonian J (Complex.I • A) ↔ IsJHamiltonian J A := by
   rw [isSkewJHamiltonian_iff, isJHamiltonian_iff, Matrix.smul_mul, conjTranspose_smul,
     Complex.star_def, Complex.conj_I, neg_smul, neg_inj]
   exact (smul_right_injective _ Complex.I_ne_zero).eq_iff
+
 /-- Scaling a complex matrix by `Complex.I` preserves `IsStarNormal`. -/
 theorem isStarNormal_I_smul_iff {A : Matrix n n ℂ} :
     IsStarNormal (Complex.I • A) ↔ IsStarNormal A := by
   simp only [isStarNormal_iff, commute_iff_eq, star_eq_conjTranspose, conjTranspose_smul,
     Complex.star_def, Complex.conj_I, smul_mul_smul_comm, neg_mul, mul_neg, Complex.I_mul_I,
     neg_neg, one_smul]
+
 /-- Scaling both `A` and `D` by `Complex.I` preserves `A * X = X * D`. -/
 theorem I_smul_mul_eq_mul_I_smul_iff {A : Matrix n n ℂ} {X : Matrix n m ℂ} {D : Matrix m m ℂ} :
     (Complex.I • A) * X = X * (Complex.I • D) ↔ A * X = X * D := by
@@ -795,15 +825,19 @@ variable {n : Type*} [Fintype n]
 /-- The **`J`-Hamiltonian part** `(2 : ℂ)⁻¹ • (A + J * Aᴴ * J)` of a complex matrix `A`. -/
 @[expose] noncomputable def jHamiltonianPart (J A : Matrix n n ℂ) : Matrix n n ℂ :=
   (2 : ℂ)⁻¹ • (A + J * Aᴴ * J)
+
 /-- Definitional expansion of `PaperLib.Matrix.jHamiltonianPart`. -/
 theorem jHamiltonianPart_def (J A : Matrix n n ℂ) :
     jHamiltonianPart J A = (2 : ℂ)⁻¹ • (A + J * Aᴴ * J) := rfl
+
 /-- The **skew-`J`-Hamiltonian part** `(2 : ℂ)⁻¹ • (A - J * Aᴴ * J)` of a complex matrix `A`. -/
 @[expose] noncomputable def skewJHamiltonianPart (J A : Matrix n n ℂ) : Matrix n n ℂ :=
   (2 : ℂ)⁻¹ • (A - J * Aᴴ * J)
+
 /-- Definitional expansion of `PaperLib.Matrix.skewJHamiltonianPart`. -/
 theorem skewJHamiltonianPart_def (J A : Matrix n n ℂ) :
     skewJHamiltonianPart J A = (2 : ℂ)⁻¹ • (A - J * Aᴴ * J) := rfl
+
 /-- Every matrix decomposes as the sum of its `J`-Hamiltonian and skew-`J`-Hamiltonian parts. -/
 @[simp] theorem jHamiltonianPart_add_skewJHamiltonianPart (J A : Matrix n n ℂ) :
     jHamiltonianPart J A + skewJHamiltonianPart J A = A := by
@@ -834,6 +868,7 @@ theorem isJHamiltonian_iff_mul_conjTranspose_mul {J B : Matrix n n ℂ}
   · calc -(J * Bᴴ) = -(J * Bᴴ) * -(J * J) := by rw [hJ_sq, neg_neg, Matrix.mul_one]
       _ = (J * Bᴴ * J) * J := by simp only [mul_neg, neg_mul, neg_neg, Matrix.mul_assoc]
       _ = B * J := by rw [h]
+
 /-- When `J * J = -1` and `Jᴴ = -J`, `IsSkewJHamiltonian J B ↔ J * Bᴴ * J = -B`. -/
 theorem isSkewJHamiltonian_iff_mul_conjTranspose_mul {J B : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) : IsSkewJHamiltonian J B ↔ J * Bᴴ * J = -B := by
@@ -842,6 +877,7 @@ theorem isSkewJHamiltonian_iff_mul_conjTranspose_mul {J B : Matrix n n ℂ}
   calc J * Bᴴ = (J * Bᴴ * J) * (-J) := by
         rw [mul_neg, Matrix.mul_assoc _ J J, hJ_sq, mul_neg, Matrix.mul_one, neg_neg]
     _ = B * J := by rw [h, neg_mul, mul_neg, neg_neg]
+
 /-- When `J * J = -1` and `Jᴴ = -J`, `jHamiltonianPart J A` is `J`-Hamiltonian. -/
 theorem isJHamiltonian_jHamiltonianPart {J : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (A : Matrix n n ℂ) :
@@ -850,6 +886,7 @@ theorem isJHamiltonian_jHamiltonianPart {J : Matrix n n ℂ}
     conjTranspose_smul, Complex.star_def, map_inv₀, map_ofNat, Matrix.mul_smul, Matrix.smul_mul,
     conjTranspose_add, conjTranspose_mul_J_mul hJ_skew, Matrix.mul_add, Matrix.add_mul,
     mul_J_mul_J_mul hJ_sq, add_comm]
+
 /-- When `J * J = -1` and `Jᴴ = -J`, `skewJHamiltonianPart J A` is skew-`J`-Hamiltonian. -/
 theorem isSkewJHamiltonian_skewJHamiltonianPart {J : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (A : Matrix n n ℂ) :
@@ -858,24 +895,28 @@ theorem isSkewJHamiltonian_skewJHamiltonianPart {J : Matrix n n ℂ}
     conjTranspose_smul, Complex.star_def, map_inv₀, map_ofNat, Matrix.mul_smul, Matrix.smul_mul,
     conjTranspose_sub, conjTranspose_mul_J_mul hJ_skew, Matrix.mul_sub, Matrix.sub_mul,
     mul_J_mul_J_mul hJ_sq, ← smul_neg, neg_sub]
+
 /-- `jHamiltonianPart J` fixes every `J`-Hamiltonian matrix when `J * J = -1` and `Jᴴ = -J`. -/
 theorem IsJHamiltonian.jHamiltonianPart_eq {J B : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hB : IsJHamiltonian J B) :
     jHamiltonianPart J B = B := by
   rw [jHamiltonianPart_def, (isJHamiltonian_iff_mul_conjTranspose_mul hJ_sq hJ_skew).mp hB,
     ← two_smul ℂ B, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
+
 /-- `skewJHamiltonianPart J` annihilates every `J`-Hamiltonian matrix (`J * J = -1`, `Jᴴ = -J`). -/
 theorem IsJHamiltonian.skewJHamiltonianPart_eq_zero {J B : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hB : IsJHamiltonian J B) :
     skewJHamiltonianPart J B = 0 := by
   rw [skewJHamiltonianPart_def, (isJHamiltonian_iff_mul_conjTranspose_mul hJ_sq hJ_skew).mp hB,
     sub_self, smul_zero]
+
 /-- `skewJHamiltonianPart J` fixes every skew-`J`-Hamiltonian matrix (`J * J = -1`, `Jᴴ = -J`). -/
 theorem IsSkewJHamiltonian.skewJHamiltonianPart_eq {J B : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hB : IsSkewJHamiltonian J B) :
     skewJHamiltonianPart J B = B := by
   rw [skewJHamiltonianPart_def, (isSkewJHamiltonian_iff_mul_conjTranspose_mul hJ_sq hJ_skew).mp hB,
     sub_neg_eq_add, ← two_smul ℂ B, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
+
 /-- `jHamiltonianPart J` annihilates every skew-`J`-Hamiltonian matrix (`J * J = -1`, `Jᴴ = -J`). -/
 theorem IsSkewJHamiltonian.jHamiltonianPart_eq_zero {J B : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hB : IsSkewJHamiltonian J B) :
@@ -921,6 +962,7 @@ theorem conjTranspose_mul_jHamiltonianPart_mul_eq_fromBlocks
   rw [jHamiltonianPart_def, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul, hA,
     conjTranspose_mul_J_conjTranspose_J_mul_eq_fromBlocks hU₂ hJ hA, fromBlocks_add,
     fromBlocks_smul, sub_eq_add_neg, sub_eq_add_neg]
+
 /-- Block formula for `skewJHamiltonianPart J A` in a unitary basis where
 `Uᴴ * J * U = fromBlocks (i • 1) 0 0 ((-i) • 1)`. -/
 theorem conjTranspose_mul_skewJHamiltonianPart_mul_eq_fromBlocks
@@ -977,6 +1019,7 @@ theorem frobenius_norm_sq_sub_of_isJHamiltonian {J A B : Matrix n n ℂ}
   rw [hdecomp, norm_add_sq (𝕜 := ℂ)]
   simp only [RCLike.re_to_complex, horth, mul_zero, add_zero]
   rw [add_comm]
+
 /-- **Pythagorean Frobenius identity for skew-`J`-Hamiltonian approximation**
 (`J * J = -1`, `Jᴴ = -J`):
 `‖A - B‖ ^ 2 = ‖jHamiltonianPart J A‖ ^ 2 + ‖skewJHamiltonianPart J A - B‖ ^ 2`. -/
@@ -1017,6 +1060,7 @@ theorem frobenius_norm_sq_conjTranspose_mul_mul {m : Type*} [Fintype m]
           simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
       _ = Uᴴ * (Mᴴ * M) * U := by rw [hU₂, Matrix.mul_one]; simp only [Matrix.mul_assoc]
   rw [hmul, trace_mul_cycle, hU₂, Matrix.one_mul]
+
 /-- **Unitary block Frobenius splitting**: when `U * Uᴴ = 1`,
 `Uᴴ * A * U = fromBlocks A₁₁ A₁₂ A₂₁ A₂₂`, and `Uᴴ * B * U = fromBlocks B₁₁ B₁₂ B₂₁ B₂₂`,
 `‖A - B‖ ^ 2 = ‖A₁₁ - B₁₁‖ ^ 2 + ‖A₁₂ - B₁₂‖ ^ 2 + ‖A₂₁ - B₂₁‖ ^ 2 + ‖A₂₂ - B₂₂‖ ^ 2`. -/
@@ -1044,10 +1088,12 @@ theorem IsJSymplectic.isUnit {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) : IsUnit A :=
   have h := neg_mul_conjTranspose_mul_self_of_isJSymplectic hJ_sq hA
   isUnit_iff_exists.mpr ⟨-(J * Aᴴ * J), mul_eq_one_comm.mp h, h⟩
+
 /-- Symplectic inverse formula `A⁻¹ = -(J * Aᴴ * J)` when `J * J = -1` and `IsJSymplectic J A`. -/
 theorem IsJSymplectic.inv_eq {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) : A⁻¹ = -(J * Aᴴ * J) :=
   inv_eq_left_inv (neg_mul_conjTranspose_mul_self_of_isJSymplectic hJ_sq hA)
+
 /-- When `J * J = -1`, the conjugate transpose of a `J`-symplectic matrix is `J`-symplectic. -/
 theorem IsJSymplectic.conjTranspose {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) : IsJSymplectic J Aᴴ := by
@@ -1056,10 +1102,12 @@ theorem IsJSymplectic.conjTranspose {J A : Matrix n n ℂ}
   calc A * J * Aᴴ = A * J * Aᴴ * -(J * J) := by rw [hJ_sq, neg_neg, Matrix.mul_one]
     _ = (A * -(J * Aᴴ * J)) * J := by simp only [mul_neg, neg_mul, Matrix.mul_assoc]
     _ = J := by rw [mul_eq_one_comm.mp h, Matrix.one_mul]
+
 /-- When `J * J = -1`, `Aᴴ` is `J`-symplectic if and only if `A` is `J`-symplectic. -/
 theorem isJSymplectic_conjTranspose_iff {J A : Matrix n n ℂ} (hJ_sq : J * J = -1) :
     IsJSymplectic J Aᴴ ↔ IsJSymplectic J A :=
   ⟨fun h ↦ conjTranspose_conjTranspose A ▸ h.conjTranspose hJ_sq, fun h ↦ h.conjTranspose hJ_sq⟩
+
 /-- When `J * J = -1` and `Jᴴ = -J`, the inverse of a `J`-symplectic matrix is `J`-symplectic. -/
 theorem IsJSymplectic.inv {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hA : IsJSymplectic J A) : IsJSymplectic J A⁻¹ := by
@@ -1070,6 +1118,7 @@ theorem IsJSymplectic.inv {J A : Matrix n n ℂ}
       = J * (A * (J * J) * J * Aᴴ) * J := by simp only [Matrix.mul_assoc]
     _ = -(J * (A * J * Aᴴ) * J) := by rw [hJ_sq]; simp only [mul_neg, neg_mul, mul_one, mul_assoc]
     _ = J := by rw [hA', hJ_sq, neg_mul, Matrix.one_mul, neg_neg]
+
 /-- Every complex `J`-symplectic matrix with `J * J = -1` satisfies `‖A.det‖ = 1`. -/
 theorem IsJSymplectic.norm_det_eq_one {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) : ‖A.det‖ = 1 := by
@@ -1102,11 +1151,13 @@ theorem IsJHamiltonian.neg_star_mem_spectrum_iff {J A : Matrix n n ℂ}
   rw [mem_spectrum_iff_det_sub_eq_zero, mem_spectrum_iff_det_sub_eq_zero, ← hid, det_mul, det_mul,
     det_conjTranspose, mul_eq_zero, mul_eq_zero, star_eq_zero]
   simp [det_ne_zero_of_mul_self_eq_neg_one hJ_sq]
+
 /-- **Eigenvector `-star` pairing of `J`-Hamiltonian matrices** (`J * J = -1`, `Jᴴ = -J`). -/
 theorem IsJHamiltonian.exists_eigenvector_neg_star_iff {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hA : IsJHamiltonian J A) {μ : ℂ} :
     (∃ v : n → ℂ, v ≠ 0 ∧ A *ᵥ v = (-star μ) • v) ↔ (∃ v : n → ℂ, v ≠ 0 ∧ A *ᵥ v = μ • v) := by
   simpa only [exists_eigenvector_iff_spectrum] using hA.neg_star_mem_spectrum_iff hJ_sq hJ_skew
+
 /-- **Spectral conjugate symmetry of skew-`J`-Hamiltonian matrices** (`J * J = -1`, `Jᴴ = -J`). -/
 theorem IsSkewJHamiltonian.star_mem_spectrum_iff {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hA : IsSkewJHamiltonian J A) {μ : ℂ} :
@@ -1120,16 +1171,19 @@ theorem IsSkewJHamiltonian.star_mem_spectrum_iff {J A : Matrix n n ℂ}
   rw [mem_spectrum_iff_det_sub_eq_zero, mem_spectrum_iff_det_sub_eq_zero, hneg_det, ← hid,
     det_mul, det_mul, det_conjTranspose, mul_eq_zero, mul_eq_zero, star_eq_zero]
   simp [det_ne_zero_of_mul_self_eq_neg_one hJ_sq]
+
 /-- **Eigenvector conjugate pairing of skew-`J`-Hamiltonian matrices** (`J * J = -1`, `Jᴴ = -J`). -/
 theorem IsSkewJHamiltonian.exists_eigenvector_star_iff {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hJ_skew : Jᴴ = -J) (hA : IsSkewJHamiltonian J A) {μ : ℂ} :
     (∃ v : n → ℂ, v ≠ 0 ∧ A *ᵥ v = star μ • v) ↔ (∃ v : n → ℂ, v ≠ 0 ∧ A *ᵥ v = μ • v) := by
   simpa only [exists_eigenvector_iff_spectrum] using hA.star_mem_spectrum_iff hJ_sq hJ_skew
+
 /-- Every spectral value of a `J`-symplectic matrix (`J * J = -1`) is nonzero. -/
 theorem IsJSymplectic.ne_zero_of_mem_spectrum {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) {μ : ℂ} (hμ : μ ∈ spectrum ℂ A) : μ ≠ 0 := by
   rintro rfl; rw [mem_spectrum_iff_det_sub_eq_zero, zero_smul, sub_zero] at hμ
   exact ((isUnit_iff_isUnit_det A).mp (hA.isUnit hJ_sq)).ne_zero hμ
+
 /-- **Spectral `1 / star μ` symmetry of `J`-symplectic matrices** (`J * J = -1`, `μ ≠ 0`). -/
 theorem IsJSymplectic.one_div_star_mem_spectrum_iff {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) {μ : ℂ} (hμ : μ ≠ 0) :
@@ -1152,11 +1206,13 @@ theorem IsJSymplectic.one_div_star_mem_spectrum_iff {J A : Matrix n n ℂ}
       ).resolve_right hdJ)
   · rw [h0, star_zero, zero_mul, mul_zero] at hdet
     exact (mul_eq_zero.mp hdet).resolve_left (mul_ne_zero hdAh hdJ)
+
 /-- Unconditional forward `1 / star μ` spectral symmetry of `J`-symplectic matrices. -/
 theorem IsJSymplectic.one_div_star_mem_spectrum {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) {μ : ℂ} (hμ : μ ∈ spectrum ℂ A) :
     1 / star μ ∈ spectrum ℂ A :=
   (hA.one_div_star_mem_spectrum_iff hJ_sq (hA.ne_zero_of_mem_spectrum hJ_sq hμ)).mpr hμ
+
 /-- **Eigenvector `1 / star μ` pairing of `J`-symplectic matrices** (`J * J = -1`, `μ ≠ 0`). -/
 theorem IsJSymplectic.exists_eigenvector_one_div_star_iff {J A : Matrix n n ℂ}
     (hJ_sq : J * J = -1) (hA : IsJSymplectic J A) {μ : ℂ} (hμ : μ ≠ 0) :

@@ -233,8 +233,11 @@ theorem binaryFormGram_def (a b c : ℤ) : binaryFormGram a b c = !![2 * a, b; b
 
 @[simp, grind =] theorem binaryFormGram_zero_zero (a b c : ℤ) : binaryFormGram a b c 0 0 = 2 * a :=
   (rfl)
+
 @[simp, grind =] theorem binaryFormGram_zero_one (a b c : ℤ) : binaryFormGram a b c 0 1 = b := (rfl)
+
 @[simp, grind =] theorem binaryFormGram_one_zero (a b c : ℤ) : binaryFormGram a b c 1 0 = b := (rfl)
+
 @[simp, grind =] theorem binaryFormGram_one_one (a b c : ℤ) : binaryFormGram a b c 1 1 = 2 * c :=
   (rfl)
 

@@ -262,6 +262,7 @@ variable {m n : ℕ} {R : Type*}
 @[expose] def upper [LE R] (AI : IntervalTensor m n R) : _root_.CubicTensor m n R := AI.snd
 
 theorem lower_def [LE R] (AI : IntervalTensor m n R) : AI.lower = AI.fst := rfl
+
 theorem upper_def [LE R] (AI : IntervalTensor m n R) : AI.upper = AI.snd := rfl
 
 @[simp, grind =] theorem lower_apply [LE R] (AI : IntervalTensor m n R)
@@ -301,6 +302,7 @@ theorem pure_def [Preorder R] (A : _root_.CubicTensor m n R) :
 
 @[simp, grind =] theorem lower_pure [Preorder R] (A : _root_.CubicTensor m n R) :
     (pure A).lower = A := rfl
+
 @[simp, grind =] theorem upper_pure [Preorder R] (A : _root_.CubicTensor m n R) :
     (pure A).upper = A := rfl
 

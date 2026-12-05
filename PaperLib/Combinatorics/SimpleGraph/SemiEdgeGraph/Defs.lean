@@ -266,14 +266,19 @@ theorem IsOrdinaryDart.mate {G : SemiEdgeGraph V D} {d : D} (h : G.IsOrdinaryDar
 
 theorem IsSemiEdge.not_isLoopDart {G : SemiEdgeGraph V D} {d : D} (h : G.IsSemiEdge d) :
     ¬ G.IsLoopDart d := fun hl ↦ hl.1 h
+
 theorem IsSemiEdge.not_isOrdinaryDart {G : SemiEdgeGraph V D} {d : D} (h : G.IsSemiEdge d) :
     ¬ G.IsOrdinaryDart d := fun ho ↦ ho.mate_ne h
+
 theorem IsLoopDart.not_isSemiEdge {G : SemiEdgeGraph V D} {d : D} (h : G.IsLoopDart d) :
     ¬ G.IsSemiEdge d := h.1
+
 theorem IsLoopDart.not_isOrdinaryDart {G : SemiEdgeGraph V D} {d : D} (h : G.IsLoopDart d) :
     ¬ G.IsOrdinaryDart d := fun ho ↦ ho h.2
+
 theorem IsOrdinaryDart.not_isSemiEdge {G : SemiEdgeGraph V D} {d : D} (h : G.IsOrdinaryDart d) :
     ¬ G.IsSemiEdge d := h.mate_ne
+
 theorem IsOrdinaryDart.not_isLoopDart {G : SemiEdgeGraph V D} {d : D} (h : G.IsOrdinaryDart d) :
     ¬ G.IsLoopDart d := fun hl ↦ h hl.2
 
@@ -328,9 +333,12 @@ theorem isSimple_def (G : SemiEdgeGraph V D) :
     G.IsSimple ↔ G.NoSemiEdges ∧ G.Loopless ∧ G.NoParallelEdges := Iff.rfl
 
 theorem IsSimple.noSemiEdges {G : SemiEdgeGraph V D} (h : G.IsSimple) : G.NoSemiEdges := h.1
+
 theorem IsSimple.loopless {G : SemiEdgeGraph V D} (h : G.IsSimple) : G.Loopless := h.2.1
+
 theorem IsSimple.noParallelEdges {G : SemiEdgeGraph V D} (h : G.IsSimple) : G.NoParallelEdges :=
   h.2.2
+
 theorem IsSimple.isOrdinaryDart {G : SemiEdgeGraph V D} (h : G.IsSimple) (d : D) :
     G.IsOrdinaryDart d :=
   isOrdinaryDart_of_noSemiEdges_of_loopless h.noSemiEdges h.loopless d
@@ -807,8 +815,10 @@ theorem isCycleTwoFactor_def (G : SemiEdgeGraph V D) (C : Set D) :
 
 theorem IsCycleTwoFactor.isMateClosed {G : SemiEdgeGraph V D} {C : Set D}
     (hC : G.IsCycleTwoFactor C) : G.IsMateClosed C := hC.1
+
 theorem IsCycleTwoFactor.not_isSemiEdge {G : SemiEdgeGraph V D} {C : Set D}
     (hC : G.IsCycleTwoFactor C) {d : D} (hd : d ∈ C) : ¬ G.IsSemiEdge d := hC.2.1 d hd
+
 theorem IsCycleTwoFactor.encard_dartSet_inter {G : SemiEdgeGraph V D} {C : Set D}
     (hC : G.IsCycleTwoFactor C) (v : V) : (G.dartSet v ∩ C).encard = 2 := hC.2.2 v
 

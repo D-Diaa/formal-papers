@@ -10,12 +10,18 @@ import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.GradedAlgebra.SymmetricAl
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
 
 /-!
-# Splitting Projectively Trivial Vector Bundles on Smooth Projective Varieties
+# Prerequisites for Projective Bundle Splitting
 
-This module shows that if a finite locally free sheaf $\mathcal{E}$ of constant rank $r \ge 1$ on
-a smooth projective variety $Y$ over $K = \overline{K}$ ($\mathrm{char}\,K = 0$) is projectively
-trivial, then $\mathcal{E} \cong \mathcal{M}^{\oplus r}$ for some invertible sheaf $\mathcal{M}$
-on $Y$.
+This module establishes basic results on fixed-rank vector bundles, the projection formula, and
+projective bundles:
+
+* `AlgebraicGeometry.exists_lineSum_iso_of_rank_one`: every fixed-rank-$1$ vector bundle is
+  isomorphic to `FixedRank.lineSum M 1` for some invertible sheaf `M`.
+* `AlgebraicGeometry.isIso_projectionFormulaMap` and `AlgebraicGeometry.projectionFormulaIso`:
+  the projection formula `(π_* F) ⊗ M ≅ π_* (F ⊗ π^* M)` for a quasi-coherent module `F` and an
+  invertible sheaf `M` along a quasi-compact, quasi-separated morphism `π`.
+* `AlgebraicGeometry.pushforwardProjectiveBundleTwistingOneIso`: the canonical isomorphism
+  `G ≅ (π_G)_* 𝒪_{ℙ_Y(G)}(1)` for a fixed-rank vector bundle `G` of rank `r ≥ 2`.
 -/
 
 public section

@@ -44,6 +44,7 @@ variable (W : Type u) [CommRing W] (k : Type v) [Field k] [Algebra W k]
 private theorem aug_dual_apply (x : (dualNumbers W k).obj.left) : (dualNumbers W k).augmentation x =
     TrivSqZeroExt.fst (R := k) (M := k) x :=
   DFunLike.congr_fun augmentation_dualNumbers x
+
 /-- Every `TrivSqZeroExt.inr c` lies in the maximal ideal of `dualNumbers W k`. -/
 theorem inr_mem_maximalIdeal_dualNumbers (c : k) : (TrivSqZeroExt.inr c : (dualNumbers W
     k).obj.left) ∈ maximalIdeal (dualNumbers W k).obj.left :=
@@ -62,13 +63,16 @@ def maximalIdealDualNumbersEquiv : maximalIdeal (dualNumbers W k).obj.left ≃+ 
       _ = TrivSqZeroExt.inl y.fst + TrivSqZeroExt.inr y.snd := by rw [hy]
       _ = y := TrivSqZeroExt.inl_fst_add_inr_snd_eq y
   right_inv c := TrivSqZeroExt.snd_inr k c
+
 /-- Explicit formula for `maximalIdealDualNumbersEquiv`. -/
 theorem maximalIdealDualNumbersEquiv_def : ⇑(maximalIdealDualNumbersEquiv W k) = fun x ↦
     TrivSqZeroExt.snd (R := k) (M := k) x.1 := rfl
+
 /-- Evaluation of `maximalIdealDualNumbersEquiv W k` extracts the `TrivSqZeroExt.snd` part. -/
 @[simp, grind =] theorem maximalIdealDualNumbersEquiv_apply
     (x : maximalIdeal (dualNumbers W k).obj.left) :
     maximalIdealDualNumbersEquiv W k x = TrivSqZeroExt.snd (R := k) (M := k) x.1 := rfl
+
 /-- Underlying element of `(maximalIdealDualNumbersEquiv W k).symm c`. -/
 @[simp, grind =] theorem maximalIdealDualNumbersEquiv_symm_coe (c : k) :
     ((maximalIdealDualNumbersEquiv W k).symm c : (dualNumbers W k).obj.left) =
@@ -92,14 +96,17 @@ def schlessingerPullbackMap : F.obj (ArtinLocalAlg.pullback f g hg) →
     {x : F.obj A' × F.obj A'' // F.map f x.1 = F.map g x.2} :=
   fun z ↦ ⟨(F.map (pullbackFst f g hg) z, F.map (pullbackSnd f g hg) z), by
     rw [← Functor.map_comp_apply, pullback_condition, Functor.map_comp_apply]⟩
+
 /-- Explicit formula for `schlessingerPullbackMap`. -/
 theorem schlessingerPullbackMap_def (z : F.obj (ArtinLocalAlg.pullback f g hg)) :
     schlessingerPullbackMap F f g hg z = ⟨(F.map (pullbackFst f g hg) z,
       F.map (pullbackSnd f g hg) z), by
         rw [← Functor.map_comp_apply, pullback_condition, Functor.map_comp_apply]⟩ := rfl
+
 /-- First component of `schlessingerPullbackMap F f g hg z`. -/
 @[simp, grind =] theorem schlessingerPullbackMap_apply_fst (z : F.obj (ArtinLocalAlg.pullback f g
     hg)) : (schlessingerPullbackMap F f g hg z).1.1 = F.map (pullbackFst f g hg) z := rfl
+
 /-- Second component of `schlessingerPullbackMap F f g hg z`. -/
 @[simp, grind =] theorem schlessingerPullbackMap_apply_snd (z : F.obj (ArtinLocalAlg.pullback f g
     hg)) : (schlessingerPullbackMap F f g hg z).1.2 = F.map (pullbackSnd f g hg) z := rfl
@@ -138,36 +145,43 @@ theorem bijective_schlessingerPullbackMap_of_iso {F G : ArtinLocalAlg W k ⥤ Ty
 class HasSchlessingerH0 (F : ArtinLocalAlg W k ⥤ Type w) : Prop where
   /-- The value of `F` at the residue field `residue W k` has a unique inhabitant. -/
   nonempty_unique_residue : Nonempty (Unique (F.obj (residue W k)))
+
 /-- Characterization of `HasSchlessingerH0 F` as uniqueness of `F.obj (residue W k)`. -/
 @[simp, grind =] theorem hasSchlessingerH0_iff (F : ArtinLocalAlg W k ⥤ Type w) : HasSchlessingerH0
     F ↔ Nonempty (Unique (F.obj (residue W k))) :=
   ⟨fun h ↦ h.nonempty_unique_residue, fun h ↦ ⟨h⟩⟩
+
 /-- Schlessinger's condition `(H1)`: pullback surjectivity along every small extension `g`. -/
 class HasSchlessingerH1 (F : ArtinLocalAlg W k ⥤ Type w) : Prop where
   /-- Surjectivity of the pullback comparison map along every small extension `g`. -/
   surjective_pullback_of_isSmallExtension : ∀ {A' A'' A : ArtinLocalAlg W k} (f : A' ⟶ A) (g : A'' ⟶
     A) (hg : IsSmallExtension g), Function.Surjective (schlessingerPullbackMap F f g hg.surjective)
+
 /-- Characterization of `HasSchlessingerH1 F` by pullback surjectivity along small extensions. -/
 @[grind =] theorem hasSchlessingerH1_iff (F : ArtinLocalAlg W k ⥤ Type w) : HasSchlessingerH1
     F ↔ ∀ {A' A'' A : ArtinLocalAlg W k} (f : A' ⟶ A) (g : A'' ⟶ A) (hg : IsSmallExtension g),
         Function.Surjective (schlessingerPullbackMap F f g hg.surjective) :=
   ⟨fun h ↦ h.surjective_pullback_of_isSmallExtension, fun h ↦ ⟨h⟩⟩
+
 /-- Schlessinger's condition `(H2)`: pullback bijectivity when `A = k` and `A'' = k[ε]`. -/
 class HasSchlessingerH2 (F : ArtinLocalAlg W k ⥤ Type w) : Prop where
   /-- Bijectivity of `F(A' ×_k k[ε]) → F(A') ×_{F(k)} F(k[ε])` for every `A'`. -/
   bijective_pullback_dualNumbers : ∀ A' : ArtinLocalAlg W k, Function.Bijective
     (schlessingerPullbackMap F (toResidue A') (toResidue (dualNumbers W k)) (toResidue_surjective
       (dualNumbers W k)))
+
 /-- Characterization of `HasSchlessingerH2 F` by pullback bijectivity against dual numbers. -/
 @[grind =] theorem hasSchlessingerH2_iff (F : ArtinLocalAlg W k ⥤ Type w) : HasSchlessingerH2
     F ↔ ∀ A' : ArtinLocalAlg W k, Function.Bijective (schlessingerPullbackMap F (toResidue A')
       (toResidue (dualNumbers W k)) (toResidue_surjective (dualNumbers W k))) :=
   ⟨fun h ↦ h.bijective_pullback_dualNumbers, fun h ↦ ⟨h⟩⟩
+
 /-- Schlessinger's condition `(H4)`: self-pullback bijectivity along every small extension `f`. -/
 class HasSchlessingerH4 (F : ArtinLocalAlg W k ⥤ Type w) : Prop where
   /-- Bijectivity of the self-pullback map along every small extension `f : A' ⟶ A`. -/
   bijective_pullback_self_of_isSmallExtension : ∀ {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) (hf :
     IsSmallExtension f), Function.Bijective (schlessingerPullbackMap F f f hf.surjective)
+
 /-- Characterization of `HasSchlessingerH4 F` by self-pullback bijectivity along small
 extensions. -/
 @[grind =] theorem hasSchlessingerH4_iff (F : ArtinLocalAlg W k ⥤ Type w) : HasSchlessingerH4
@@ -181,15 +195,19 @@ namespace TangentSpace
 def equiv (F : ArtinLocalAlg W k ⥤ Type w) :
     TangentSpace F ≃ F.obj (dualNumbers W k) :=
   ⟨TangentSpace.val, TangentSpace.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Explicit formula for `TangentSpace.equiv`. -/
 theorem equiv_def (F : ArtinLocalAlg W k ⥤ Type w) : TangentSpace.equiv F =
     ⟨TangentSpace.val, TangentSpace.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Evaluation of `TangentSpace.equiv F` returns the underlying value `x.val`. -/
 @[simp, grind =] theorem equiv_apply (F : ArtinLocalAlg W k ⥤ Type w) (x : TangentSpace
     F) : TangentSpace.equiv F x = x.val := rfl
+
 /-- Underlying value of `(TangentSpace.equiv F).symm v`. -/
 @[simp, grind =] theorem equiv_symm_apply_val (F : ArtinLocalAlg W k ⥤ Type w) (v :
     F.obj (dualNumbers W k)) : ((TangentSpace.equiv F).symm v).val = v := rfl
+
 /-- Zero element of `TangentSpace F` induced by `fromResidueDualNumbers W k` under `(H0)`. -/
 noncomputable instance instZero (F : ArtinLocalAlg W k ⥤ Type w)
     [HasSchlessingerH0 F] : Zero (TangentSpace F) where
@@ -208,6 +226,7 @@ variable (W k) in
 private abbrev dualPullback :=
   ArtinLocalAlg.pullback (toResidue (dualNumbers W k)) (toResidue (dualNumbers W k))
     (toResidue_surjective (dualNumbers W k))
+
 variable (W k) in
 private abbrev eDual := toResidue (dualNumbers W k) ≫ fromResidueDualNumbers W k
 
@@ -215,10 +234,13 @@ private noncomputable def dualLift {A : ArtinLocalAlg W k} (u v : A ⟶ dualNumb
     dualPullback W k :=
   (ArtinLocalAlg.isPullback (toResidue (dualNumbers W k)) (toResidue (dualNumbers W k))
     (toResidue_surjective _)).lift u v ((eq_toResidue _).trans (eq_toResidue _).symm)
+
 private theorem dualLift_fst {A : ArtinLocalAlg W k} (u v : A ⟶ dualNumbers W k) : dualLift u v ≫
     pullbackFst _ _ _ = u := (ArtinLocalAlg.isPullback _ _ _).lift_fst u v _
+
 private theorem dualLift_snd {A : ArtinLocalAlg W k} (u v : A ⟶ dualNumbers W k) : dualLift u v ≫
     pullbackSnd _ _ _ = v := (ArtinLocalAlg.isPullback _ _ _).lift_snd u v _
+
 private theorem dualLift_comp_add_apply {A : ArtinLocalAlg W k} (u v : A ⟶ dualNumbers W k) (t :
     A.obj.left) : (dualLift u v ≫ addDualNumbers W k).hom.left.hom t =
       u.hom.left.hom t + v.hom.left.hom t - (eDual W k).hom.left.hom (u.hom.left.hom t) := by
@@ -226,20 +248,24 @@ private theorem dualLift_comp_add_apply {A : ArtinLocalAlg W k} (u v : A ⟶ dua
   have h2 := congrArg (fun φ ↦ φ.hom.left.hom t) (dualLift_snd u v)
   rw [comp_hom_left_hom_apply] at h1 h2 ⊢; rw [pullbackFst_hom_left_hom_apply] at h1
   rw [pullbackSnd_hom_left_hom_apply] at h2; rw [addDualNumbers_def, h1, h2]
+
 private theorem eDual_snd_eq_fst (x : (dualPullback W k).obj.left) :
     (eDual W k).hom.left.hom x.1.2 = (eDual W k).hom.left.hom x.1.1 := by
   have h := congrArg (fun φ ↦ φ.hom.left.hom x) (pullback_condition (toResidue (dualNumbers W k))
     (toResidue (dualNumbers W k)) (toResidue_surjective _))
   rw [comp_hom_left_hom_apply, comp_hom_left_hom_apply, pullbackFst_hom_left_hom_apply,
     pullbackSnd_hom_left_hom_apply] at h; rw [comp_hom_left_hom_apply, comp_hom_left_hom_apply, ← h]
+
 private theorem eDual_idem_apply (z : (dualNumbers W k).obj.left) : (eDual W k).hom.left.hom ((eDual
     W k).hom.left.hom z) = (eDual W k).hom.left.hom z :=
   congrArg (fun φ ↦ (φ ≫ fromResidueDualNumbers W k).hom.left.hom z) (eq_toResidue (eDual W k ≫
     toResidue _))
+
 private theorem eDual_scale_apply (c : k) (t : (dualNumbers W k).obj.left) : (eDual W
     k).hom.left.hom ((scaleDualNumbers W c).hom.left.hom t) = (eDual W k).hom.left.hom t :=
   congrArg (fun φ ↦ (φ ≫ fromResidueDualNumbers W k).hom.left.hom t)
     (eq_toResidue (scaleDualNumbers W c ≫ toResidue (dualNumbers W k)))
+
 private theorem scaleDualNumbers_add_sub_apply (a b : k) (t : (dualNumbers W k).obj.left) :
     (scaleDualNumbers W a).hom.left.hom t +
       (scaleDualNumbers W b).hom.left.hom t -
@@ -265,11 +291,13 @@ noncomputable def TangentSpace.pullbackEquiv : F.obj (ArtinLocalAlg.pullback (to
   (Equiv.ofBijective _ (HasSchlessingerH2.bijective_pullback_dualNumbers (F := F) (dualNumbers W
     k))).trans ⟨fun x ↦ (⟨x.1.1⟩, ⟨x.1.2⟩), fun p ↦ ⟨(p.1.val, p.2.val), Subsingleton.elim _ _⟩, fun
       _ ↦ Subtype.ext rfl, fun _ ↦ rfl⟩
+
 private theorem pullbackEquiv_symm_spec (x y : TangentSpace F) : F.map (pullbackFst _ _ _)
     ((TangentSpace.pullbackEquiv F).symm (x, y)) = x.val ∧
       F.map (pullbackSnd _ _ _) ((TangentSpace.pullbackEquiv F).symm (x, y)) = y.val := by
   have h := (TangentSpace.pullbackEquiv F).apply_symm_apply (x, y)
   exact ⟨congrArg (fun p ↦ p.1.val) h, congrArg (fun p ↦ p.2.val) h⟩
+
 private theorem pullbackEquiv_eq_symm {z : F.obj (dualPullback W k)} {x y : TangentSpace F} (h1 :
     F.map (pullbackFst _ _ _) z = x.val) (h2 : F.map (pullbackSnd _ _ _) z = y.val) : z =
     (TangentSpace.pullbackEquiv F).symm (x, y) :=
@@ -281,6 +309,7 @@ namespace TangentSpace
 /-- Addition on `TangentSpace F` induced by `(H2)` and `addDualNumbers W k`. -/
 noncomputable instance instAdd : Add (TangentSpace F) where
   add x y := ⟨F.map (addDualNumbers W k) ((TangentSpace.pullbackEquiv F).symm (x, y))⟩
+
 /-- If `z ∈ F(k[ε] ×_k k[ε])` projects to `x.val` and `y.val`, then `(x + y).val = F(μ)(z)`. -/
 theorem add_val_of_map
     {z : F.obj (ArtinLocalAlg.pullback (toResidue (dualNumbers W k)) (toResidue (dualNumbers W k))
@@ -399,6 +428,7 @@ class HasSchlessingerH3 (F : ArtinLocalAlg W k ⥤ Type w) : Prop extends HasSch
     HasSchlessingerH2 F where
   /-- Finite-dimensionality of the tangent `k`-vector space `TangentSpace F`. -/
   finite_tangentSpace : Module.Finite k (TangentSpace F)
+
 /-- Characterization of `HasSchlessingerH3 F` by `(H0)`, `(H2)`, and finite-dimensionality of
 `TangentSpace F`. -/
 @[grind =] theorem hasSchlessingerH3_iff (F : ArtinLocalAlg W k ⥤ Type w) : HasSchlessingerH3
@@ -422,18 +452,22 @@ def axesUnionFunctor : ArtinLocalAlg W k ⥤ Type v where
     (Subtype.ext rfl))
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext (Prod.ext (Subtype.ext rfl)
     (Subtype.ext rfl))
+
 variable (W k) in
 /-- Explicit object formula for `axesUnionFunctor`. -/
 theorem axesUnionFunctor_def (A : ArtinLocalAlg W k) : (axesUnionFunctor W k).obj A =
     {p : maximalIdeal A.obj.left × maximalIdeal A.obj.left // p.1 = 0 ∨ p.2 = 0} := rfl
+
 /-- First coordinate action of `(axesUnionFunctor W k).map φ`. -/
 @[simp, grind =] theorem axesUnionFunctor_map_apply_fst_coe {A B : ArtinLocalAlg W k} (φ : A ⟶ B) (p
     : (axesUnionFunctor W k).obj A) : (((axesUnionFunctor W k).map φ p).1.1 : B.obj.left) =
     φ.hom.left.hom p.1.1.1 := rfl
+
 /-- Second coordinate action of `(axesUnionFunctor W k).map φ`. -/
 @[simp, grind =] theorem axesUnionFunctor_map_apply_snd_coe {A B : ArtinLocalAlg W k} (φ : A ⟶ B) (p
     : (axesUnionFunctor W k).obj A) : (((axesUnionFunctor W k).map φ p).1.2 : B.obj.left) =
     φ.hom.left.hom p.1.2.1 := rfl
+
 /-- `axesUnionFunctor W k` satisfies connectedness `(H0)`. -/
 instance instHasSchlessingerH0AxesUnionFunctor : HasSchlessingerH0 (axesUnionFunctor W k) where
   nonempty_unique_residue := ⟨⟨⟨(0, 0), Or.inl rfl⟩, fun p ↦ Subtype.ext <| Prod.ext (Subtype.ext <|
@@ -441,6 +475,7 @@ instance instHasSchlessingerH0AxesUnionFunctor : HasSchlessingerH0 (axesUnionFun
       p.1.1.2))
     (Subtype.ext <| (DFunLike.congr_fun augmentation_residue p.1.2.1).symm.trans
       (augmentation_eq_zero_iff.mpr p.1.2.2))⟩⟩
+
 /-- The tangent set of `axesUnionFunctor W k` over `dualNumbers W k` is `[Nontrivial]`. -/
 instance instNontrivialAxesUnionDualNumbers : Nontrivial ((axesUnionFunctor W k).obj (dualNumbers W
     k)) :=
@@ -448,6 +483,7 @@ instance instNontrivialAxesUnionDualNumbers : Nontrivial ((axesUnionFunctor W k)
     inr_mem_maximalIdeal_dualNumbers W k 1⟩
   ⟨⟨⟨(0, 0), Or.inl rfl⟩, ⟨(mε, 0), Or.inr rfl⟩, fun h ↦ DualNumber.eps_ne_zero (congrArg (fun p ↦
     (p.1.1.1 : k[ε])) h).symm⟩⟩
+
 /-- Negative `[Nontrivial]` witness for `HasSchlessingerH2` via `axesUnionFunctor W k`. -/
 theorem not_hasSchlessingerH2_axesUnionFunctor : ¬ HasSchlessingerH2 (axesUnionFunctor W k) := by
   intro h; let mε : maximalIdeal (dualNumbers W k).obj.left := ⟨DualNumber.eps,
@@ -491,6 +527,7 @@ theorem existsUnique_lift_of_isOpenImmersion_of_isThickening {Z₀ Z U X : Schem
   refine ⟨IsOpenImmersion.lift j f hsub, ⟨(cancel_mono j).mp ?_, IsOpenImmersion.lift_fac j f hsub⟩,
     fun g ⟨_, hgj⟩ ↦ IsOpenImmersion.lift_uniq j f hsub g hgj⟩
   rw [Category.assoc, IsOpenImmersion.lift_fac, hcomm]
+
 /-- Without topological surjectivity, `Spec ℤ[1/2] ⟶ Spec ℤ` admits no section of `𝟙 (Spec ℤ)`. -/
 theorem not_exists_lift_id_spec_localization_away_two : ¬ ∃ g : Spec (CommRingCat.of ℤ) ⟶ Spec
     (CommRingCat.of (Localization.Away (2 : ℤ))), g ≫ Spec.map (CommRingCat.ofHom (algebraMap ℤ
@@ -523,6 +560,7 @@ variable {X : Scheme.{u}} (p : X ⟶ Spec (.of W)) (x₀ : Spec (.of k) ⟶ X)
   specAug_comp : A.specAug ≫ hom = x₀
   /-- Structural compatibility with `p : X ⟶ Spec W`. -/
   comp_proj : hom ≫ p = A.specStruct
+
 /-- Covariant functor `ArtinLocalAlg W k ⥤ Type u` of `W`-scheme deformations of `x₀`. -/
 noncomputable def pointDeformationFunctor : ArtinLocalAlg W k ⥤ Type u where
   obj := PointDeformation p x₀
@@ -534,13 +572,16 @@ noncomputable def pointDeformationFunctor : ArtinLocalAlg W k ⥤ Type u where
   map_comp φ ψ := ConcreteCategory.hom_ext _ _ fun d ↦ PointDeformation.ext <| by
     change specMap (φ ≫ ψ) ≫ d.hom = specMap ψ ≫ specMap φ ≫ d.hom
     rw [specMap_comp, Category.assoc]
+
 /-- Evaluating `pointDeformationFunctor p x₀` on `A` recovers `PointDeformation p x₀ A`. -/
 theorem pointDeformationFunctor_obj (A : ArtinLocalAlg W k) :
     (pointDeformationFunctor p x₀).obj A = PointDeformation p x₀ A := rfl
+
 /-- Explicit map formula for `pointDeformationFunctor`. -/
 @[simp, grind =] theorem pointDeformationFunctor_map_hom {A B : ArtinLocalAlg W k} (φ : A ⟶ B)
     (d : PointDeformation p x₀ A) :
     ((pointDeformationFunctor p x₀).map φ d).hom = specMap φ ≫ d.hom := rfl
+
 /-- At `ArtinLocalAlg.residue W k`, `PointDeformation p x₀` is always a subsingleton. -/
 instance instSubsingletonPointDeformationResidue : Subsingleton (PointDeformation p x₀
     (ArtinLocalAlg.residue W k)) :=
@@ -550,6 +591,7 @@ instance instSubsingletonPointDeformationResidue : Subsingleton (PointDeformatio
     let g₁ : Spec (.of k) ⟶ X := d₁.hom; let g₂ : Spec (.of k) ⟶ X := d₂.hom
     have h₁ : f ≫ g₁ = x₀ := d₁.specAug_comp; have h₂ : f ≫ g₂ = x₀ := d₂.specAug_comp
     rw [hf, Category.id_comp] at h₁ h₂; exact h₁.trans h₂.symm⟩
+
 /-- Connectedness `(H0)` witness when `x₀ : Spec k ⟶ X` commutes over `Spec W`. -/
 @[instance_reducible] noncomputable def uniquePointDeformationResidue (hx₀ : x₀ ≫ p = Spec.map
     (CommRingCat.ofHom (algebraMap W k))) : Unique (PointDeformation p x₀ (ArtinLocalAlg.residue W
@@ -559,10 +601,12 @@ instance instSubsingletonPointDeformationResidue : Subsingleton (PointDeformatio
     have hf : f = 𝟙 (Spec (.of k)) := specAug_residue W k
     change f ≫ x₀ = x₀; rw [hf, Category.id_comp], hx₀⟩
   uniq _ := Subsingleton.elim _ _
+
 /-- Explicit default morphism of `uniquePointDeformationResidue`. -/
 @[simp, grind =] theorem uniquePointDeformationResidue_default_hom (hx₀ : x₀ ≫ p = Spec.map
     (CommRingCat.ofHom (algebraMap W k))) : (uniquePointDeformationResidue p x₀ hx₀).default.hom =
     x₀ := rfl
+
 /-- Any residue point `x₀` commuting over `Spec W` gives `HasSchlessingerH0`. -/
 theorem hasSchlessingerH0_pointDeformationFunctor (hx₀ : x₀ ≫ p = Spec.map (CommRingCat.ofHom
     (algebraMap W k))) : HasSchlessingerH0 (pointDeformationFunctor p x₀) :=
@@ -590,31 +634,37 @@ noncomputable def openImmersionPointDeformationEquiv (A : ArtinLocalAlg W k) : P
       d.specAug_comp))).choose_spec.2 d.hom ⟨d.specAug_comp, rfl⟩).symm
   right_inv d := PointDeformation.ext (existsUnique_lift_of_isOpenImmersion_of_isThickening
     A.specAug j x₀ d.hom d.specAug_comp).choose_spec.1.2
+
 /-- Explicit forward formula for `openImmersionPointDeformationEquiv`. -/
 @[simp, grind =] theorem openImmersionPointDeformationEquiv_apply_hom (A : ArtinLocalAlg W k) (d :
     PointDeformation (j ≫ p) x₀ A) : (openImmersionPointDeformationEquiv p j x₀ A d).hom = d.hom ≫ j
     := rfl
+
 /-- Postcomposing the inverse lift of `openImmersionPointDeformationEquiv` with `j` recovers
 `d.hom`. -/
 @[simp, grind =] theorem openImmersionPointDeformationEquiv_symm_apply_hom_comp (A : ArtinLocalAlg W
     k) (d : PointDeformation p (x₀ ≫ j) A) : ((openImmersionPointDeformationEquiv p j x₀ A).symm
     d).hom ≫ j = d.hom :=
   congrArg PointDeformation.hom ((openImmersionPointDeformationEquiv p j x₀ A).apply_symm_apply d)
+
 /-- Natural isomorphism of point-deformation functors along an open immersion `j : U ⟶ X`. -/
 noncomputable def openImmersionPointDeformationNatIso : pointDeformationFunctor (j ≫ p) x₀ ≅
     pointDeformationFunctor p (x₀ ≫ j) :=
   NatIso.ofComponents (fun A ↦ Equiv.toIso (openImmersionPointDeformationEquiv p j x₀ A)) (fun {A _}
     φ ↦ ConcreteCategory.hom_ext _ _ fun (d : PointDeformation (j ≫ p) x₀ A) ↦ PointDeformation.ext
       (Category.assoc (specMap φ) d.hom j).symm)
+
 /-- Explicit formula for `openImmersionPointDeformationNatIso`. -/
 theorem openImmersionPointDeformationNatIso_def : openImmersionPointDeformationNatIso p j x₀ =
     NatIso.ofComponents (fun A ↦ Equiv.toIso (openImmersionPointDeformationEquiv p j x₀ A)) (fun {A
       _} φ ↦ ConcreteCategory.hom_ext _ _ fun (d : PointDeformation (j ≫ p) x₀ A) ↦
         PointDeformation.ext (Category.assoc (specMap φ) d.hom j).symm) := rfl
+
 /-- Forward component evaluation of `openImmersionPointDeformationNatIso`. -/
 @[simp, grind =] theorem openImmersionPointDeformationNatIso_hom_app (A : ArtinLocalAlg W k) (d :
     PointDeformation (j ≫ p) x₀ A) : (openImmersionPointDeformationNatIso p j x₀).hom.app A d =
       openImmersionPointDeformationEquiv p j x₀ A d := rfl
+
 /-- Inverse component evaluation of `openImmersionPointDeformationNatIso`. -/
 @[simp, grind =] theorem openImmersionPointDeformationNatIso_inv_app (A : ArtinLocalAlg W k) (d :
     PointDeformation p (x₀ ≫ j) A) : (openImmersionPointDeformationNatIso p j x₀).inv.app A d =
@@ -694,18 +744,22 @@ theorem bijective_schlessingerPullbackMap_pointDeformationFunctor
   exact bijective_schlessingerPullbackMap_of_iso (openImmersionPointDeformationNatIso p j
     (IsOpenImmersion.lift j x₀ hsub)) f g hg
     (bijective_schlessingerPullbackMap_pointDeformationFunctor_spec (R := R) (j ≫ p) _ f g hg)
+
 /-- For any `W`-scheme `X`, `pointDeformationFunctor p x₀` satisfies `HasSchlessingerH1`. -/
 theorem hasSchlessingerH1_pointDeformationFunctor : HasSchlessingerH1 (pointDeformationFunctor p x₀)
     := ⟨fun f g hg ↦ (bijective_schlessingerPullbackMap_pointDeformationFunctor p x₀ f g
     hg.surjective).2⟩
+
 /-- For any `W`-scheme `X`, `pointDeformationFunctor p x₀` satisfies `HasSchlessingerH2`. -/
 theorem hasSchlessingerH2_pointDeformationFunctor :
     HasSchlessingerH2 (pointDeformationFunctor p x₀) :=
   ⟨fun _ ↦ bijective_schlessingerPullbackMap_pointDeformationFunctor p x₀ _ _ _⟩
+
 /-- Global `HasSchlessingerH2` instance on `pointDeformationFunctor p x₀`. -/
 instance instHasSchlessingerH2PointDeformationFunctor :
     HasSchlessingerH2 (pointDeformationFunctor p x₀) :=
   hasSchlessingerH2_pointDeformationFunctor p x₀
+
 /-- For any `W`-scheme `X`, `pointDeformationFunctor p x₀` satisfies `HasSchlessingerH4`. -/
 theorem hasSchlessingerH4_pointDeformationFunctor :
     HasSchlessingerH4 (pointDeformationFunctor p x₀) :=
@@ -717,23 +771,28 @@ variable (W) in
 /-- Structural projection `𝔸¹_W = Spec W[X] ⟶ Spec W` induced by `Polynomial.C`. -/
 noncomputable def affineLineProj : Spec (.of W[X]) ⟶ Spec (.of W) := Spec.map (CommRingCat.ofHom
   Polynomial.C)
+
 variable (W) in
 /-- Explicit formula for `affineLineProj`. -/
 theorem affineLineProj_def : affineLineProj W = Spec.map (CommRingCat.ofHom Polynomial.C) := rfl
+
 variable (W k) in
 /-- Origin section `Spec k ⟶ Spec W[X]` of `𝔸¹_W` sending `X ↦ 0`. -/
 noncomputable def affineLineOriginSection : Spec (.of k) ⟶ Spec (.of W[X]) :=
   Spec.map (CommRingCat.ofHom (Polynomial.aeval (0 : k)).toRingHom)
+
 variable (W k) in
 /-- Explicit formula for `affineLineOriginSection`. -/
 theorem affineLineOriginSection_def : affineLineOriginSection W k = Spec.map (CommRingCat.ofHom
     (Polynomial.aeval (0 : k)).toRingHom) := rfl
+
 /-- The origin section of `𝔸¹_W` commutes with `affineLineProj W` over `Spec W`. -/
 @[simp, grind =] theorem affineLineOriginSection_comp_affineLineProj :
     affineLineOriginSection W k ≫ affineLineProj W =
       Spec.map (CommRingCat.ofHom (algebraMap W k)) := by
   rw [affineLineOriginSection_def, affineLineProj_def, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   exact congrArg (fun ψ ↦ Spec.map (CommRingCat.ofHom ψ)) (by ext w; simp)
+
 /-- Connectedness `(H0)` instance for `pointDeformationFunctor` at the origin of `𝔸¹_W`. -/
 instance instHasSchlessingerH0PointDeformationFunctorAffineLine : HasSchlessingerH0
     (pointDeformationFunctor (affineLineProj W) (affineLineOriginSection W k)) :=
@@ -765,19 +824,23 @@ noncomputable def affineLinePointDeformationEquiv (A : ArtinLocalAlg W k) : Poin
     exact CommRingCat.hom_ext (Polynomial.ringHom_ext' (by
       ext w; simpa using (congr(($hf).hom w)).symm) (by simp))
   right_inv a := Subtype.ext <| by simp
+
 /-- Explicit forward formula for `affineLinePointDeformationEquiv`. -/
 theorem affineLinePointDeformationEquiv_def (A : ArtinLocalAlg W k) (d : PointDeformation
     (affineLineProj W) (affineLineOriginSection W k) A) : (affineLinePointDeformationEquiv A d).1 =
     (Spec.preimage d.hom).hom Polynomial.X := rfl
+
 /-- Underlying element of `affineLinePointDeformationEquiv A d` in `A.obj.left`. -/
 @[simp, grind =] theorem affineLinePointDeformationEquiv_apply_coe (A : ArtinLocalAlg W k)
     (d : PointDeformation (affineLineProj W) (affineLineOriginSection W k) A) :
     ((affineLinePointDeformationEquiv A d) : A.obj.left) =
       (Spec.preimage d.hom).hom Polynomial.X := rfl
+
 /-- Underlying scheme morphism of `(affineLinePointDeformationEquiv A).symm a`. -/
 @[simp, grind =] theorem affineLinePointDeformationEquiv_symm_apply_hom (A : ArtinLocalAlg W k) (a :
     maximalIdeal A.obj.left) : ((affineLinePointDeformationEquiv A).symm a).hom = Spec.map
       (CommRingCat.ofHom (Polynomial.aeval (R := W) a.1).toRingHom) := rfl
+
 private theorem map_affineLine_symm {A B : ArtinLocalAlg W k} (ψ : A ⟶ B) (m : maximalIdeal
     A.obj.left) : (pointDeformationFunctor (affineLineProj W) (affineLineOriginSection W k)).map ψ
       ((affineLinePointDeformationEquiv A).symm m) = (affineLinePointDeformationEquiv B).symm
@@ -795,16 +858,19 @@ noncomputable def affineLineDualNumbersPointDeformationEquiv : PointDeformation 
     (affineLineOriginSection W k) (dualNumbers W k) ≃ k :=
   (affineLinePointDeformationEquiv (dualNumbers W k)).trans (maximalIdealDualNumbersEquiv W
     k).toEquiv
+
 variable (W k) in
 /-- Explicit formula for `affineLineDualNumbersPointDeformationEquiv`. -/
 theorem affineLineDualNumbersPointDeformationEquiv_def : affineLineDualNumbersPointDeformationEquiv
     W k = (affineLinePointDeformationEquiv (dualNumbers W k)).trans (maximalIdealDualNumbersEquiv W
         k).toEquiv := rfl
+
 /-- Evaluation formula for `affineLineDualNumbersPointDeformationEquiv W k`. -/
 @[simp, grind =] theorem affineLineDualNumbersPointDeformationEquiv_apply (d : PointDeformation
     (affineLineProj W) (affineLineOriginSection W k) (dualNumbers W k)) :
     affineLineDualNumbersPointDeformationEquiv W k d = TrivSqZeroExt.snd (R := k) (M := k)
       ((Spec.preimage d.hom).hom Polynomial.X) := rfl
+
 /-- Underlying scheme morphism of `(affineLineDualNumbersPointDeformationEquiv W k).symm c`. -/
 @[simp, grind =] theorem affineLineDualNumbersPointDeformationEquiv_symm_apply_hom (c : k) :
     ((affineLineDualNumbersPointDeformationEquiv W k).symm c).hom = Spec.map (CommRingCat.ofHom

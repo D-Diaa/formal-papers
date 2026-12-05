@@ -48,8 +48,10 @@ namespace PaperLib.Discrepancy
 
 private lemma ite_true_eq {α : Type*} {P : Prop} [Decidable P] (h : P) (a b : α) :
     (if P then a else b) = a := ite_eq_left_iff.mpr fun hn ↦ False.elim (hn h)
+
 private lemma ite_false_eq {α : Type*} {P : Prop} [Decidable P] (h : ¬ P) (a b : α) :
     (if P then a else b) = b := ite_eq_right_iff.mpr fun hp ↦ False.elim (h hp)
+
 private lemma integrable_of_bounded_on {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {S : Set α} [IsFiniteMeasure (μ.restrict S)] {C : ℝ} {f : α → ℝ} (hm : Measurable f)
     (hs : ∀ᵐ x ∂μ, x ∉ S → f x = 0) (hb : ∀ x, |f x| ≤ C) : Integrable f μ :=
@@ -61,19 +63,24 @@ section CosineGround1D
 /-- The 1D Dirichlet cosine ground-state wave $\psi_L(x)$ on $\mathbb{R}$. -/
 @[expose] noncomputable def cosineGroundWave (L x : ℝ) : ℝ :=
   if |x| ≤ L then (1 / Real.sqrt L) * Real.cos (Real.pi * x / (2 * L)) else 0
+
 /-- The interior derivative $\psi_L'(x)$ of `PaperLib.Discrepancy.cosineGroundWave` on
 $\mathbb{R}$. -/
 @[expose] noncomputable def cosineGroundWaveDeriv (L x : ℝ) : ℝ :=
   if |x| < L then -(Real.pi / (2 * L * Real.sqrt L)) * Real.sin (Real.pi * x / (2 * L)) else 0
+
 /-- The 1D Dirichlet cosine ground-state probability density $(\psi_L(x))^2$. -/
 @[expose] noncomputable def cosineGroundDensity (L x : ℝ) : ℝ := (cosineGroundWave L x) ^ 2
+
 /-- Unfolding formula for `PaperLib.Discrepancy.cosineGroundWave`. -/
 theorem cosineGroundWave_apply (L x : ℝ) : cosineGroundWave L x =
     if |x| ≤ L then (1 / Real.sqrt L) * Real.cos (Real.pi * x / (2 * L)) else 0 := rfl
+
 /-- Unfolding formula for `PaperLib.Discrepancy.cosineGroundWaveDeriv`. -/
 theorem cosineGroundWaveDeriv_apply (L x : ℝ) : cosineGroundWaveDeriv L x =
     if |x| < L then -(Real.pi / (2 * L * Real.sqrt L)) * Real.sin (Real.pi * x / (2 * L))
     else 0 := rfl
+
 /-- `PaperLib.Discrepancy.cosineGroundDensity` is the square of
 `PaperLib.Discrepancy.cosineGroundWave`. -/
 theorem cosineGroundDensity_eq_sq (L x : ℝ) :
@@ -81,8 +88,10 @@ theorem cosineGroundDensity_eq_sq (L x : ℝ) :
 
 private lemma pi_mul_div_two_mul {L : ℝ} (hL : 0 < L) : Real.pi * L / (2 * L) = Real.pi / 2 :=
   mul_div_mul_right Real.pi 2 hL.ne'
+
 private lemma pi_mul_neg_div_two_mul {L : ℝ} (hL : 0 < L) :
     Real.pi * (-L) / (2 * L) = -(Real.pi / 2) := by rw [mul_neg, neg_div, pi_mul_div_two_mul hL]
+
 private lemma pi_mul_div_eq_two_mul {L : ℝ} (x : ℝ) :
     Real.pi * x / L = 2 * (Real.pi * x / (2 * L)) := by
   rw [mul_div_assoc', mul_div_mul_left _ _ two_ne_zero]
@@ -150,20 +159,25 @@ theorem cosineGroundDensity_pos_iff {L : ℝ} (hL : 0 < L) {x : ℝ} :
 private lemma cosineGroundWave_zero_out {L x : ℝ} (hx : x ∉ Icc (-L) L) :
     cosineGroundWave L x = 0 := by
   rw [cosineGroundWave_apply, ite_false_eq fun h ↦ hx (abs_le.mp h)]
+
 private lemma cosineGroundWaveDeriv_zero_out {L x : ℝ} (hx : x ∉ Ioo (-L) L) :
     cosineGroundWaveDeriv L x = 0 := by
   rw [cosineGroundWaveDeriv_apply, ite_false_eq fun h ↦ hx (abs_lt.mp h)]
+
 private lemma cosineGroundWave_neg (L x : ℝ) : cosineGroundWave L (-x) = cosineGroundWave L x := by
   rw [cosineGroundWave_apply, cosineGroundWave_apply, abs_neg, mul_neg, neg_div, Real.cos_neg]
+
 private lemma cosineGroundWaveDeriv_neg (L x : ℝ) : cosineGroundWaveDeriv L (-x) =
     -cosineGroundWaveDeriv L x := by
   rw [cosineGroundWaveDeriv_apply, cosineGroundWaveDeriv_apply, abs_neg, mul_neg, neg_div,
     Real.sin_neg]; split_ifs <;> ring
+
 private lemma abs_cosineGroundWave_le (L x : ℝ) : |cosineGroundWave L x| ≤ 1 / Real.sqrt L := by
   have hnn : 0 ≤ 1 / Real.sqrt L := one_div_nonneg.mpr (Real.sqrt_nonneg L)
   rw [cosineGroundWave_apply]; split_ifs
   · rw [abs_mul, abs_of_nonneg hnn]; exact mul_le_of_le_one_right hnn (Real.abs_cos_le_one _)
   · rw [abs_zero]; exact hnn
+
 private lemma abs_cosineGroundWaveDeriv_le {L : ℝ} (hL : 0 < L) (x : ℝ) :
     |cosineGroundWaveDeriv L x| ≤ Real.pi / (2 * L * Real.sqrt L) := by
   have hnn : 0 ≤ Real.pi / (2 * L * Real.sqrt L) :=
@@ -172,6 +186,7 @@ private lemma abs_cosineGroundWaveDeriv_le {L : ℝ} (hL : 0 < L) (x : ℝ) :
   · rw [abs_mul, abs_neg, abs_of_nonneg hnn]
     exact mul_le_of_le_one_right hnn (Real.abs_sin_le_one _)
   · rw [abs_zero]; exact hnn
+
 private lemma measurable_cosineGroundWaveDeriv (L : ℝ) : Measurable (cosineGroundWaveDeriv L) :=
   Measurable.ite (measurableSet_lt continuous_abs.measurable measurable_const) (continuous_const.mul
     (Real.continuous_sin.comp ((continuous_const.mul continuous_id).div_const (2 * L)))).measurable
@@ -205,6 +220,7 @@ private lemma integrable_cosineGroundDensity {L : ℝ} (hL : 0 < L) :
     rw [cosineGroundDensity_eq_sq, cosineGroundWave_zero_out hx, zero_pow two_ne_zero]) fun x ↦ by
   rw [cosineGroundDensity_eq_sq, abs_of_nonneg (sq_nonneg _), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (abs_cosineGroundWave_le L x) 2
+
 private lemma integrable_cosineGroundWaveDeriv_sq {L : ℝ} (hL : 0 < L) :
     Integrable (fun x ↦ (cosineGroundWaveDeriv L x) ^ 2) := integrable_of_bounded_on
   (S := Icc (-L) L) ((measurable_cosineGroundWaveDeriv L).pow_const 2) (Filter.Eventually.of_forall
@@ -212,6 +228,7 @@ private lemma integrable_cosineGroundWaveDeriv_sq {L : ℝ} (hL : 0 < L) :
       zero_pow two_ne_zero]) fun x ↦ by
   rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (abs_cosineGroundWaveDeriv_le hL x) 2
+
 private lemma integrable_cosineGroundWave_mul_deriv {L : ℝ} (hL : 0 < L) :
     Integrable (fun x ↦ cosineGroundWave L x * cosineGroundWaveDeriv L x) :=
   integrable_of_bounded_on (S := Icc (-L) L) ((continuous_cosineGroundWave hL).measurable.mul
@@ -219,6 +236,7 @@ private lemma integrable_cosineGroundWave_mul_deriv {L : ℝ} (hL : 0 < L) :
       rw [cosineGroundWave_zero_out hx, zero_mul]) fun x ↦ by
     rw [abs_mul]; exact mul_le_mul (abs_cosineGroundWave_le L x) (abs_cosineGroundWaveDeriv_le hL x)
       (abs_nonneg _) (one_div_nonneg.mpr (Real.sqrt_nonneg L))
+
 private lemma integral_linear_cos_pi_div {L : ℝ} (hL : 0 < L) (c s : ℝ) :
     ∫ x in (-L)..L, c / (2 * L) + s * (Real.cos (Real.pi * x / L) / (2 * L)) = c := by
   have hc : Continuous (fun x : ℝ ↦ Real.cos (Real.pi * x / L) / (2 * L)) :=
@@ -293,19 +311,24 @@ section CosineCubeTV
 /-- The tensorized Dirichlet cosine ground-state wave $\Psi_{D,L}(x) = \prod_j \psi_L(x_j)$. -/
 @[expose] noncomputable def cosineCubeWave (D : ℕ) (L : ℝ) (x : Fin D → ℝ) : ℝ :=
   ∏ j : Fin D, cosineGroundWave L (x j)
+
 /-- The tensorized Dirichlet cosine ground-state density
 $\rho_{D,L}(x) = \prod_j \psi_L(x_j)^2$. -/
 @[expose] noncomputable def cosineCubeDensity (D : ℕ) (L : ℝ) (x : Fin D → ℝ) : ℝ :=
   ∏ j : Fin D, cosineGroundDensity L (x j)
+
 /-- The product cosine ground-state probability measure on $\mathrm{Fin}\,D \to \mathbb{R}$. -/
 @[expose] noncomputable def cosineCubeMeasure (D : ℕ) (L : ℝ) : Measure (Fin D → ℝ) :=
   volume.withDensity (fun x ↦ ENNReal.ofReal (cosineCubeDensity D L x))
+
 /-- Unfolding formula for `PaperLib.Discrepancy.cosineCubeWave`. -/
 theorem cosineCubeWave_apply (D : ℕ) (L : ℝ) (x : Fin D → ℝ) :
     cosineCubeWave D L x = ∏ j : Fin D, cosineGroundWave L (x j) := rfl
+
 /-- Unfolding formula for `PaperLib.Discrepancy.cosineCubeDensity`. -/
 theorem cosineCubeDensity_apply (D : ℕ) (L : ℝ) (x : Fin D → ℝ) :
     cosineCubeDensity D L x = ∏ j : Fin D, cosineGroundDensity L (x j) := rfl
+
 /-- Unfolding formula for `PaperLib.Discrepancy.cosineCubeMeasure`. -/
 theorem cosineCubeMeasure_def (D : ℕ) (L : ℝ) : cosineCubeMeasure D L =
     volume.withDensity (fun x ↦ ENNReal.ofReal (cosineCubeDensity D L x)) := rfl
@@ -373,6 +396,7 @@ private lemma card_filter_Ioo_lt {F : Finset ℝ} {a b c x y : ℝ} {n : ℕ}
   (Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun _ ht ↦
     let h := Finset.mem_filter.mp ht; Finset.mem_filter.mpr ⟨h.1, hsub h.2⟩).mpr
     ⟨c, hc, fun hm ↦ hnot (Finset.mem_filter.mp hm).2⟩)).trans_le hcard
+
 private lemma integral_eq_sub_of_hasDerivAt_off_finset {a b : ℝ} (hab : a ≤ b) {f f' : ℝ → ℝ}
     (F : Finset ℝ) (hcont : ContinuousOn f (Icc a b))
     (hderiv : ∀ t ∈ Ioo a b, t ∉ F → HasDerivAt f (f' t) t)
@@ -398,26 +422,32 @@ private lemma integral_eq_sub_of_hasDerivAt_off_finset {a b : ℝ} (hab : a ≤ 
     · rw [Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff] at hne
       exact intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab hcont
         (fun t ht ↦ hderiv t ht (fun hF ↦ hne hF ht)) hint
+
 private noncomputable def cubeWaveGrad {D : ℕ} (L : ℝ) (v y : Fin D → ℝ) : ℝ :=
   ∑ j : Fin D, v j * (cosineGroundWaveDeriv L (y j) *
     ∏ k ∈ Finset.univ.erase j, cosineGroundWave L (y k))
+
 private noncomputable def shiftBox {D : ℕ} (L : ℝ) (v : Fin D → ℝ) : Set (Fin D → ℝ) :=
   Icc (fun k ↦ -L - |v k|) (fun k ↦ L + |v k|)
+
 private lemma isFiniteMeasure_shiftBox {D : ℕ} (L : ℝ) (v : Fin D → ℝ) :
     IsFiniteMeasure (volume.restrict (shiftBox L v)) :=
   ⟨by rw [Measure.restrict_apply_univ, shiftBox, Real.volume_Icc_pi]
       exact ENNReal.prod_lt_top fun _ _ ↦ ENNReal.ofReal_lt_top⟩
+
 private lemma mem_shiftBox_of_abs_sub {D : ℕ} {L t : ℝ} {v x : Fin D → ℝ} (ht0 : 0 ≤ t)
     (ht1 : t ≤ 1) (hx : ∀ k, |x k - t * v k| ≤ L) : x ∈ shiftBox L v := by
   have htv : ∀ k, |t * v k| ≤ |v k| := fun k ↦ by
     rw [abs_mul, abs_of_nonneg ht0]; exact mul_le_of_le_one_left (abs_nonneg _) ht1
   refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩ <;> have h1 := abs_le.mp (hx k) <;>
     have h2 := abs_le.mp (htv k) <;> linarith
+
 private lemma abs_cosineCubeWave_le {D : ℕ} {L : ℝ} (y : Fin D → ℝ) : |cosineCubeWave D L y| ≤
     (1 / Real.sqrt L) ^ D := by
   rw [cosineCubeWave_apply, Finset.abs_prod]
   exact (Finset.prod_le_prod₀ (fun _ _ ↦ abs_nonneg _) fun _ _ ↦ abs_cosineGroundWave_le L
     _).trans_eq (by rw [Finset.prod_const, Finset.card_fin])
+
 private lemma abs_cubeWaveGrad_le {D : ℕ} {L : ℝ} (hL : 0 < L) (v y : Fin D → ℝ) :
     |cubeWaveGrad L v y| ≤ ∑ j : Fin D, |v j| * ((Real.pi / (2 * L * Real.sqrt L)) *
       (1 / Real.sqrt L) ^ (D - 1)) := by
@@ -428,15 +458,18 @@ private lemma abs_cubeWaveGrad_le {D : ℕ} {L : ℝ} (hL : 0 < L) (v y : Fin D 
   exact (Finset.prod_le_prod₀ (fun _ _ ↦ abs_nonneg _) fun _ _ ↦ abs_cosineGroundWave_le L
     _).trans_eq (by rw [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ j),
       Finset.card_fin])
+
 private lemma cosineCubeWave_zero_out {D : ℕ} {L : ℝ} {x : Fin D → ℝ} {k : Fin D}
     (hk : ¬ |x k| ≤ L) : cosineCubeWave D L x = 0 := Finset.prod_eq_zero (Finset.mem_univ k)
   (cosineGroundWave_zero_out fun h ↦ hk (abs_le.mpr (mem_Icc.mp h)))
+
 private lemma intervalIntegrable_01_of_bounded {C : ℝ} {f : ℝ → ℝ} (hm : Measurable f)
     (hb : ∀ t, |f t| ≤ C) : IntervalIntegrable f volume 0 1 := by
   have : IsFiniteMeasure (volume.restrict (uIoc (0 : ℝ) 1)) := by
     rw [uIoc_of_le zero_le_one]; infer_instance
   exact intervalIntegrable_iff.mpr (Integrable.of_mem_Icc (-C) C hm.aemeasurable
     (Filter.Eventually.of_forall fun t ↦ abs_le.mp (hb t)))
+
 private lemma measurable_cubeWaveGrad_shift {D : ℕ} {L : ℝ} (hL : 0 < L) (v : Fin D → ℝ) :
     Measurable (fun p : (Fin D → ℝ) × ℝ ↦ cubeWaveGrad L v (fun k ↦ p.1 k - (1 - p.2) * v k)) :=
   Finset.measurable_sum Finset.univ fun j _ ↦ measurable_const.mul
@@ -445,6 +478,7 @@ private lemma measurable_cubeWaveGrad_shift {D : ℕ} {L : ℝ} (hL : 0 < L) (v 
       (Finset.univ.erase j) fun k _ ↦ (continuous_cosineGroundWave hL).measurable.comp
       (((measurable_pi_apply k).comp measurable_fst).sub
         ((measurable_const.sub measurable_snd).mul_const _))))
+
 private lemma integrable_cosineCubeWave_comb_sq {D : ℕ} {L : ℝ} (hL : 0 < L) (v : Fin D → ℝ)
     (c₁ c₂ : ℝ) : Integrable (fun x : Fin D → ℝ ↦ (c₁ * cosineCubeWave D L x +
       c₂ * cosineCubeWave D L (x - v)) ^ 2) := by
@@ -468,6 +502,7 @@ private lemma integrable_cosineCubeWave_comb_sq {D : ℕ} {L : ℝ} (hL : 0 < L)
       ^ D = |c₁| * (1 / Real.sqrt L) ^ D + |c₂| * (1 / Real.sqrt L) ^ D by ring]
     exact add_le_add (mul_le_mul_of_nonneg_left (abs_cosineCubeWave_le x) (abs_nonneg c₁))
       (mul_le_mul_of_nonneg_left (abs_cosineCubeWave_le (x - v)) (abs_nonneg c₂))
+
 private lemma sq_intervalIntegral_le_integral_sq {g : ℝ → ℝ} (hg1 : IntervalIntegrable g volume 0 1)
     (hg2 : IntervalIntegrable (fun t ↦ (g t) ^ 2) volume 0 1) :
     (∫ t in (0 : ℝ)..1, g t) ^ 2 ≤ ∫ t in (0 : ℝ)..1, (g t) ^ 2 := by
@@ -479,6 +514,7 @@ private lemma sq_intervalIntegral_le_integral_sq {g : ℝ → ℝ} (hg1 : Interv
       intervalIntegrable_const, intervalIntegral.integral_sub hg2 (hg1.const_mul (2 * c)),
     intervalIntegral.integral_const_mul, ← hc, intervalIntegral.integral_const,
     smul_eq_mul] at hnn; linarith
+
 private lemma cubeWave_sub_shift_ftc {D : ℕ} {L : ℝ} (hL : 0 < L) (x v : Fin D → ℝ)
     (hint1 : IntervalIntegrable (fun t ↦ cubeWaveGrad L v (fun k ↦ x k - (1 - t) * v k)) volume
       0 1) : ∫ t in (0 : ℝ)..1, cubeWaveGrad L v (fun k ↦ x k - (1 - t) * v k) =
@@ -517,6 +553,7 @@ private lemma cubeWave_sub_shift_ftc {D : ℕ} {L : ℝ} (hL : 0 < L) (x v : Fin
     ((continuous_cosineCubeWave D hL).comp hγ_cont).continuousOn hderiv hint1
   dsimp only [Function.comp_def] at hsub
   rwa [show γ 1 = x by ext k; simp [γ], show γ 0 = x - v by ext k; simp [γ]] at hsub
+
 private lemma measurable_cubeWaveGrad_line {D : ℕ} {L : ℝ} (hL : 0 < L) (x v : Fin D → ℝ) :
     Measurable (fun t : ℝ ↦ cubeWaveGrad L v (fun k ↦ x k - (1 - t) * v k)) :=
   Finset.measurable_sum Finset.univ fun j _ ↦ measurable_const.mul
@@ -524,6 +561,7 @@ private lemma measurable_cubeWaveGrad_line {D : ℕ} {L : ℝ} (hL : 0 < L) (x v
       ((measurable_const.sub measurable_id).mul_const (v j)))).mul (Finset.measurable_prod
       (Finset.univ.erase j) fun k _ ↦ (continuous_cosineGroundWave hL).measurable.comp
       (measurable_const.sub ((measurable_const.sub measurable_id).mul_const (v k)))))
+
 private lemma cubeWave_sub_shift_sq_le {D : ℕ} {L : ℝ} (hL : 0 < L) (x v : Fin D → ℝ) :
     (cosineCubeWave D L x - cosineCubeWave D L (x - v)) ^ 2 ≤
       ∫ t in (0 : ℝ)..1, (cubeWaveGrad L v (fun k ↦ x k - (1 - t) * v k)) ^ 2 := by
@@ -537,6 +575,7 @@ private lemma cubeWave_sub_shift_sq_le {D : ℕ} {L : ℝ} (hL : 0 < L) (x v : F
     rw [abs_of_nonneg (sq_nonneg _), ← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hC t) 2
   rw [← cubeWave_sub_shift_ftc hL x v hint1]
   exact sq_intervalIntegral_le_integral_sq hint1 hint2
+
 private lemma integral_cubeWaveGrad_sq_eq {D : ℕ} {L : ℝ} (hL : 0 < L) (v : Fin D → ℝ) (t : ℝ) :
     ∫ x : Fin D → ℝ, (cubeWaveGrad L v (fun k ↦ x k - (1 - t) * v k)) ^ 2 =
       (Real.pi / (2 * L)) ^ 2 * ∑ j : Fin D, (v j) ^ 2 := by
@@ -593,6 +632,7 @@ private lemma integral_cubeWaveGrad_sq_eq {D : ℕ} {L : ℝ} (hL : 0 < L) (v : 
       hhl_int j l)]
   simp_rw [integral_finsetSum Finset.univ fun l _ ↦ hhl_int _ _, hhl_val, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]; rw [← Finset.sum_mul, mul_comm]
+
 private lemma integral_cubeWave_sub_shift_sq_le (D : ℕ) {L : ℝ} (hL : 0 < L) (v : Fin D → ℝ) :
     ∫ x : Fin D → ℝ, (cosineCubeWave D L x - cosineCubeWave D L (x - v)) ^ 2 ≤
       (Real.pi / (2 * L)) ^ 2 * ∑ j : Fin D, (v j) ^ 2 := by

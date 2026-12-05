@@ -113,6 +113,7 @@ namespace CommAssocAlgebroid
 variable (I F V) in
 /-- The zero commutative associative algebroid structure on `V`, with zero multiplication. -/
 def zero : CommAssocAlgebroid I F V := ⟨0, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- The section multiplication of `CommAssocAlgebroid.zero` vanishes identically. -/
 @[simp] theorem zero_mul (X Y : Cₛ^∞⟮I; F, V⟯) : (zero I F V).mul X Y = 0 := (rfl)
 
@@ -121,52 +122,68 @@ variable (C : CommAssocAlgebroid I F V)
 /-- Left-commutativity of the section multiplication in a commutative associative algebroid. -/
 theorem mul_left_comm (X Y Z : Cₛ^∞⟮I; F, V⟯) : C.mul X (C.mul Y Z) = C.mul Y (C.mul X Z) := by
   rw [← C.mul_assoc, C.mul_comm X Y, C.mul_assoc]
+
 /-- Right-commutativity of the section multiplication in a commutative associative algebroid. -/
 theorem mul_right_comm (X Y Z : Cₛ^∞⟮I; F, V⟯) : C.mul (C.mul X Y) Z = C.mul (C.mul X Z) Y := by
   rw [C.mul_assoc, C.mul_comm Y Z, ← C.mul_assoc]
+
 /-- Smooth-function scalar multiplication pulls out of the left argument of `C.mul`. -/
 theorem mul_smul_left (f : C^∞⟮I, M; ℝ⟯) (X Y : Cₛ^∞⟮I; F, V⟯) :
     C.mul (f • X) Y = f • C.mul X Y := congrArg (fun g ↦ g Y) (C.mul.map_smul f X)
+
 /-- Smooth-function scalar multiplication pulls out of the right argument of `C.mul`. -/
 theorem mul_smul_right (X : Cₛ^∞⟮I; F, V⟯) (f : C^∞⟮I, M; ℝ⟯) (Y : Cₛ^∞⟮I; F, V⟯) :
     C.mul X (f • Y) = f • C.mul X Y := (C.mul X).map_smul f Y
+
 /-- Real scalar multiplication pulls out of the left argument of `C.mul`. -/
 theorem mul_const_smul_left (c : ℝ) (X Y : Cₛ^∞⟮I; F, V⟯) :
     C.mul (c • X) Y = c • C.mul X Y :=
   congrArg (fun g ↦ g Y) (LinearMapClass.map_smul_of_tower C.mul c X)
+
 /-- Real scalar multiplication pulls out of the right argument of `C.mul`. -/
 theorem mul_const_smul_right (X : Cₛ^∞⟮I; F, V⟯) (c : ℝ) (Y : Cₛ^∞⟮I; F, V⟯) :
     C.mul X (c • Y) = c • C.mul X Y := LinearMapClass.map_smul_of_tower (C.mul X) c Y
+
 /-- A smooth section `e` is an identity section of `C` if `e · X = X` for all sections `X`. -/
 def IsIdentitySection (e : Cₛ^∞⟮I; F, V⟯) : Prop := ∀ X : Cₛ^∞⟮I; F, V⟯, C.mul e X = X
+
 /-- Definitional unfolding of `CommAssocAlgebroid.IsIdentitySection`. -/
 theorem isIdentitySection_def (e : Cₛ^∞⟮I; F, V⟯) :
     C.IsIdentitySection e = ∀ X : Cₛ^∞⟮I; F, V⟯, C.mul e X = X := (rfl)
+
 /-- Equivalence characterization of `CommAssocAlgebroid.IsIdentitySection`. -/
 theorem isIdentitySection_iff (e : Cₛ^∞⟮I; F, V⟯) :
     C.IsIdentitySection e ↔ ∀ X : Cₛ^∞⟮I; F, V⟯, C.mul e X = X := Iff.rfl
+
 /-- Left identity law for an identity section `e`. -/
 theorem IsIdentitySection.mul_left {C : CommAssocAlgebroid I F V} {e : Cₛ^∞⟮I; F, V⟯}
     (he : C.IsIdentitySection e) (X : Cₛ^∞⟮I; F, V⟯) : C.mul e X = X := he X
+
 /-- Right identity law for an identity section `e`. -/
 theorem IsIdentitySection.mul_right {C : CommAssocAlgebroid I F V} {e : Cₛ^∞⟮I; F, V⟯}
     (he : C.IsIdentitySection e) (X : Cₛ^∞⟮I; F, V⟯) : C.mul X e = X := by rw [C.mul_comm, he X]
+
 /-- Uniqueness of the identity section in a commutative associative algebroid. -/
 theorem IsIdentitySection.unique {C : CommAssocAlgebroid I F V} {e₁ e₂ : Cₛ^∞⟮I; F, V⟯}
     (he₁ : C.IsIdentitySection e₁) (he₂ : C.IsIdentitySection e₂) : e₁ = e₂ := by
   rw [← he₂.mul_right e₁, he₁.mul_left e₂]
+
 /-- A `C^∞(M, ℝ)`-linear endomorphism `D` of smooth sections is a section derivation of `C` if
 `D (X · Y) = X · D Y + Y · D X` for all smooth sections `X` and `Y`. -/
 def IsSectionDerivation (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) : Prop :=
   ∀ X Y : Cₛ^∞⟮I; F, V⟯, D (C.mul X Y) = C.mul X (D Y) + C.mul Y (D X)
+
 /-- Definitional unfolding of `CommAssocAlgebroid.IsSectionDerivation`. -/
 theorem isSectionDerivation_def (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) :
     C.IsSectionDerivation D = ∀ X Y, D (C.mul X Y) = C.mul X (D Y) + C.mul Y (D X) := (rfl)
+
 /-- Equivalence characterization of `CommAssocAlgebroid.IsSectionDerivation`. -/
 theorem isSectionDerivation_iff (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) :
     C.IsSectionDerivation D ↔ ∀ X Y, D (C.mul X Y) = C.mul X (D Y) + C.mul Y (D X) := Iff.rfl
+
 /-- The zero endomorphism is a section derivation of any commutative associative algebroid. -/
 theorem isSectionDerivation_zero : C.IsSectionDerivation 0 := fun _ _ ↦ by simp
+
 /-- Every section derivation annihilates any identity section. -/
 theorem IsSectionDerivation.map_identity {C : CommAssocAlgebroid I F V}
     {D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯} {e : Cₛ^∞⟮I; F, V⟯}
@@ -182,6 +199,7 @@ variable (I F V) in
 private def liftSectionAt (x : M) (v : V x) : Cₛ^∞⟮I; F, V⟯ :=
   ⟨(FiberBundle.exists_contMDiff_section_eq I F ∞ v).choose,
     (FiberBundle.exists_contMDiff_section_eq I F ∞ v).choose_spec.1⟩
+
 private theorem liftSectionAt_apply (x : M) (v : V x) : liftSectionAt I F V x v x = v :=
   (FiberBundle.exists_contMDiff_section_eq I F ∞ v).choose_spec.2
 end SectionLift
@@ -194,6 +212,7 @@ private def fiberLinearMapToCLM {W : Type*} [AddCommGroup W] [Module ℝ W]
   let e : V x ≃L[ℝ] F :=
     (trivializationAt F V x).continuousLinearEquivAt ℝ x (mem_baseSet_trivializationAt F V x)
   (L.comp e.symm.toLinearMap).toContinuousLinearMap.comp e.toContinuousLinearMap
+
 private theorem fiberLinearMapToCLM_apply {W : Type*} [AddCommGroup W] [Module ℝ W]
     [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℝ W]
     (x : M) (L : V x →ₗ[ℝ] W) (v : V x) : fiberLinearMapToCLM F V x L v = L v :=
@@ -233,12 +252,15 @@ theorem mul_eq_of_eq_at {p : M} {X X' Y Y' : Cₛ^∞⟮I; F, V⟯}
     (hX : X p = X' p) (hY : Y p = Y' p) : C.mul X Y p = C.mul X' Y' p := by
   rw [C.mul_comm X Y, sectionEndo_eq_of_eq_at (C.mul Y) hX, C.mul_comm Y X',
     sectionEndo_eq_of_eq_at (C.mul X') hY]
+
 /-- If `X p = 0`, then `(X · Y) p = 0`. -/
 theorem mul_apply_eq_zero_of_left {p : M} {X Y : Cₛ^∞⟮I; F, V⟯} (hX : X p = 0) :
     C.mul X Y p = 0 := by simpa using C.mul_eq_of_eq_at (X' := 0) (Y' := Y) hX rfl
+
 /-- If `Y p = 0`, then `(X · Y) p = 0`. -/
 theorem mul_apply_eq_zero_of_right {p : M} {X Y : Cₛ^∞⟮I; F, V⟯} (hY : Y p = 0) :
     C.mul X Y p = 0 := by simpa using C.mul_eq_of_eq_at (X' := X) (Y' := 0) rfl hY
+
 /-- Local germ agreement for the section multiplication in a commutative associative algebroid. -/
 theorem mul_eventuallyEq_of_eventuallyEq {p : M} {X X' Y Y' : Cₛ^∞⟮I; F, V⟯}
     (hX : ∀ᶠ q in 𝓝 p, X q = X' q) (hY : ∀ᶠ q in 𝓝 p, Y q = Y' q) :
@@ -319,6 +341,7 @@ def bundleMul : Cₛ^∞⟮I; F →L[ℝ] F →L[ℝ] F, fun x ↦ V x →L[ℝ]
   change sectionEndoToBundleHom (C.mul (liftSectionAt I F V x (X x))) x (Y x) = C.mul X Y x
   rw [sectionEndoToBundleHom_apply]
   exact C.mul_eq_of_eq_at (liftSectionAt_apply (I := I) (F := F) (V := V) x (X x)) rfl
+
 /-- Uniqueness of the smooth bundle bilinear map representing `C.mul`. -/
 theorem bundleMul_unique
     (Φ : Cₛ^∞⟮I; F →L[ℝ] F →L[ℝ] F, fun x ↦ V x →L[ℝ] V x →L[ℝ] V x⟯)
@@ -326,11 +349,13 @@ theorem bundleMul_unique
   ext x u v
   rw [← liftSectionAt_apply (I := I) (F := F) (V := V) x u,
     ← liftSectionAt_apply (I := I) (F := F) (V := V) x v, hΦ, C.bundleMul_apply]
+
 /-- Fiberwise commutativity of `C.bundleMul`. -/
 theorem bundleMul_comm (x : M) (u v : V x) : C.bundleMul x u v = C.bundleMul x v u := by
   rw [← liftSectionAt_apply (I := I) (F := F) (V := V) x u,
     ← liftSectionAt_apply (I := I) (F := F) (V := V) x v,
     C.bundleMul_apply, C.bundleMul_apply, C.mul_comm]
+
 /-- Fiberwise associativity of `C.bundleMul`. -/
 theorem bundleMul_assoc (x : M) (u v w : V x) :
     C.bundleMul x (C.bundleMul x u v) w = C.bundleMul x u (C.bundleMul x v w) := by
@@ -363,63 +388,79 @@ variable (A : FAlgebroid I F V)
 /-- The Hertling–Manin defect tensor `P_X(Y, Z) = [X, Y · Z] - [X, Y] · Z - Y · [X, Z]`. -/
 def hertlingManinTensor (X Y Z : Cₛ^∞⟮I; F, V⟯) : Cₛ^∞⟮I; F, V⟯ :=
   A.bracket X (A.mul Y Z) - A.mul (A.bracket X Y) Z - A.mul Y (A.bracket X Z)
+
 /-- Definitional unfolding of `FAlgebroid.hertlingManinTensor`. -/
 theorem hertlingManinTensor_def (X Y Z : Cₛ^∞⟮I; F, V⟯) :
     A.hertlingManinTensor X Y Z =
       A.bracket X (A.mul Y Z) - A.mul (A.bracket X Y) Z - A.mul Y (A.bracket X Z) := (rfl)
+
 /-- Symmetry of the Hertling–Manin tensor in its last two arguments. -/
 theorem hertlingManinTensor_comm (X Y Z : Cₛ^∞⟮I; F, V⟯) :
     A.hertlingManinTensor X Y Z = A.hertlingManinTensor X Z Y := by
   simp only [hertlingManinTensor_def, A.mul_comm Y Z, A.mul_comm (A.bracket X Y) Z,
     A.mul_comm Y (A.bracket X Z)]; abel
+
 /-- `FAlgebroid.hertlingManinTensor` vanishes when its first argument is zero. -/
 @[simp] theorem hertlingManinTensor_zero_left (Y Z : Cₛ^∞⟮I; F, V⟯) :
     A.hertlingManinTensor 0 Y Z = 0 := by simp [hertlingManinTensor_def]
+
 /-- `FAlgebroid.hertlingManinTensor` vanishes when its second argument is zero. -/
 @[simp] theorem hertlingManinTensor_zero_mid (X Z : Cₛ^∞⟮I; F, V⟯) :
     A.hertlingManinTensor X 0 Z = 0 := by simp [hertlingManinTensor_def]
+
 /-- `FAlgebroid.hertlingManinTensor` vanishes when its third argument is zero. -/
 @[simp] theorem hertlingManinTensor_zero_right (X Y : Cₛ^∞⟮I; F, V⟯) :
     A.hertlingManinTensor X Y 0 = 0 := by simp [hertlingManinTensor_def]
+
 /-- The Hertling–Manin relation written in terms of `FAlgebroid.hertlingManinTensor`. -/
 theorem hertlingManin_eq (X Y Z W : Cₛ^∞⟮I; F, V⟯) :
     A.hertlingManinTensor (A.mul X Y) Z W =
       A.mul X (A.hertlingManinTensor Y Z W) + A.mul Y (A.hertlingManinTensor X Z W) :=
   A.hertlingManin X Y Z W
+
 /-- An `F`-algebroid is transposed if `2 • (Z · [X, Y]) = [Z · X, Y] + [X, Z · Y]` on sections. -/
 def IsTransposed : Prop := ∀ X Y Z : Cₛ^∞⟮I; F, V⟯,
   (2 : ℝ) • A.mul Z (A.bracket X Y) = A.bracket (A.mul Z X) Y + A.bracket X (A.mul Z Y)
+
 /-- Definitional unfolding of `FAlgebroid.IsTransposed`. -/
 theorem isTransposed_def : A.IsTransposed = ∀ X Y Z : Cₛ^∞⟮I; F, V⟯,
     (2 : ℝ) • A.mul Z (A.bracket X Y) = A.bracket (A.mul Z X) Y + A.bracket X (A.mul Z Y) := (rfl)
+
 /-- Equivalence characterization of `FAlgebroid.IsTransposed`. -/
 theorem isTransposed_iff : A.IsTransposed ↔ ∀ X Y Z : Cₛ^∞⟮I; F, V⟯,
     (2 : ℝ) • A.mul Z (A.bracket X Y) =
       A.bracket (A.mul Z X) Y + A.bracket X (A.mul Z Y) := Iff.rfl
+
 /-- Characterization of `FAlgebroid.IsTransposed` using natural-number scalar `(2 : ℕ) •`. -/
 theorem isTransposed_iff_nsmul : A.IsTransposed ↔ ∀ X Y Z : Cₛ^∞⟮I; F, V⟯,
     (2 : ℕ) • A.mul Z (A.bracket X Y) = A.bracket (A.mul Z X) Y + A.bracket X (A.mul Z Y) := by
   simp only [isTransposed_iff, two_smul]
+
 /-- A `C^∞(M, ℝ)`-submodule of sections is an `F`-subalgebra if closed under `mul` and
 `bracket`. -/
 def IsSubalgebraSubmodule (S : Submodule C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯) : Prop :=
   (∀ X ∈ S, ∀ Y ∈ S, A.mul X Y ∈ S) ∧ (∀ X ∈ S, ∀ Y ∈ S, A.bracket X Y ∈ S)
+
 /-- Definitional unfolding of `FAlgebroid.IsSubalgebraSubmodule`. -/
 theorem isSubalgebraSubmodule_def (S : Submodule C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯) :
     A.IsSubalgebraSubmodule S =
       ((∀ X ∈ S, ∀ Y ∈ S, A.mul X Y ∈ S) ∧ (∀ X ∈ S, ∀ Y ∈ S, A.bracket X Y ∈ S)) := (rfl)
+
 /-- Equivalence characterization of `FAlgebroid.IsSubalgebraSubmodule`. -/
 theorem isSubalgebraSubmodule_iff (S : Submodule C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯) :
     A.IsSubalgebraSubmodule S ↔
       (∀ X ∈ S, ∀ Y ∈ S, A.mul X Y ∈ S) ∧ (∀ X ∈ S, ∀ Y ∈ S, A.bracket X Y ∈ S) := Iff.rfl
+
 /-- Multiplication closure of an `F`-subalgebra submodule. -/
 theorem IsSubalgebraSubmodule.mul_mem {A : FAlgebroid I F V}
     {S : Submodule C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯} (hS : A.IsSubalgebraSubmodule S)
     {X Y : Cₛ^∞⟮I; F, V⟯} (hX : X ∈ S) (hY : Y ∈ S) : A.mul X Y ∈ S := hS.1 X hX Y hY
+
 /-- Bracket closure of an `F`-subalgebra submodule. -/
 theorem IsSubalgebraSubmodule.bracket_mem {A : FAlgebroid I F V}
     {S : Submodule C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯} (hS : A.IsSubalgebraSubmodule S)
     {X Y : Cₛ^∞⟮I; F, V⟯} (hX : X ∈ S) (hY : Y ∈ S) : A.bracket X Y ∈ S := hS.2 X hX Y hY
+
 /-- Any `F`-subalgebra submodule of a transposed `F`-algebroid inherits the transposed identity. -/
 theorem IsSubalgebraSubmodule.transposed {A : FAlgebroid I F V}
     {S : Submodule C^∞⟮I, M; ℝ⟯ Cₛ^∞⟮I; F, V⟯} (hS : A.IsSubalgebraSubmodule S)
@@ -480,12 +521,14 @@ def ofTransposed (L : LieAlgebroid I F V) (C : CommAssocAlgebroid I F V)
     (htp : ∀ X Y Z, (2 : ℝ) • C.mul Z (L.bracket X Y) =
       L.bracket (C.mul Z X) Y + L.bracket X (C.mul Z Y)) :
     (ofTransposed L C htp).toLieAlgebroid = L := (rfl)
+
 /-- The underlying commutative associative algebroid of `FAlgebroid.ofTransposed L C htp` is
 `C`. -/
 @[simp] theorem ofTransposed_toCommAssocAlgebroid (L : LieAlgebroid I F V)
     (C : CommAssocAlgebroid I F V) (htp : ∀ X Y Z, (2 : ℝ) • C.mul Z (L.bracket X Y) =
       L.bracket (C.mul Z X) Y + L.bracket X (C.mul Z Y)) :
     (ofTransposed L C htp).toCommAssocAlgebroid = C := (rfl)
+
 /-- Every `F`-algebroid constructed via `FAlgebroid.ofTransposed` is transposed. -/
 theorem ofTransposed_isTransposed (L : LieAlgebroid I F V) (C : CommAssocAlgebroid I F V)
     (htp : ∀ X Y Z, (2 : ℝ) • C.mul Z (L.bracket X Y) =
@@ -545,19 +588,23 @@ def CommAssocAlgebroid.zeroAnchorTransposed (C : CommAssocAlgebroid I F V)
 @[simp] theorem CommAssocAlgebroid.zeroAnchorTransposed_anchor (C : CommAssocAlgebroid I F V)
     (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) (hD : C.IsSectionDerivation D) :
     (C.zeroAnchorTransposed D hD).anchor = 0 := (rfl)
+
 /-- The bracket of `C.zeroAnchorTransposed D hD` is `[X, Y] = X · D Y - Y · D X`. -/
 @[simp] theorem CommAssocAlgebroid.zeroAnchorTransposed_bracket (C : CommAssocAlgebroid I F V)
     (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) (hD : C.IsSectionDerivation D)
     (X Y : Cₛ^∞⟮I; F, V⟯) :
     (C.zeroAnchorTransposed D hD).bracket X Y = C.mul X (D Y) - C.mul Y (D X) := (rfl)
+
 /-- The multiplication of `C.zeroAnchorTransposed D hD` coincides with `C.mul`. -/
 @[simp] theorem CommAssocAlgebroid.zeroAnchorTransposed_mul (C : CommAssocAlgebroid I F V)
     (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) (hD : C.IsSectionDerivation D)
     (X Y : Cₛ^∞⟮I; F, V⟯) : (C.zeroAnchorTransposed D hD).mul X Y = C.mul X Y := (rfl)
+
 /-- Every `F`-algebroid constructed by `CommAssocAlgebroid.zeroAnchorTransposed` is transposed. -/
 theorem CommAssocAlgebroid.zeroAnchorTransposed_isTransposed (C : CommAssocAlgebroid I F V)
     (D : Cₛ^∞⟮I; F, V⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F, V⟯) (hD : C.IsSectionDerivation D) :
     (C.zeroAnchorTransposed D hD).IsTransposed := FAlgebroid.ofTransposed_isTransposed _ _ _
+
 /-- In `C.zeroAnchorTransposed D hD` with identity section `e`, bracketing with `e` recovers
 `D`. -/
 theorem CommAssocAlgebroid.zeroAnchorTransposed_bracket_identity (C : CommAssocAlgebroid I F V)
@@ -576,6 +623,7 @@ def derivationAtIdentity (A : FAlgebroid I F V) (e : Cₛ^∞⟮I; F, V⟯)
     rw [RingHom.id_apply, A.bracket_smul_right]
     have h0 : A.anchorDeriv e f = 0 := by ext x; simp [LieAlgebroid.anchorDeriv_apply, hρ]
     rw [h0, zero_smul, add_zero]
+
 /-- Evaluation formula for `FAlgebroid.derivationAtIdentity`. -/
 @[simp] theorem derivationAtIdentity_apply (A : FAlgebroid I F V) (e : Cₛ^∞⟮I; F, V⟯)
     (hρ : A.anchor = 0) (Y : Cₛ^∞⟮I; F, V⟯) :
@@ -614,6 +662,7 @@ theorem isSectionDerivation_derivationAtIdentity {A : FAlgebroid I F V}
     (hA : A.IsTransposed) {e : Cₛ^∞⟮I; F, V⟯} (he : A.IsIdentitySection e) (hρ : A.anchor = 0) :
     A.toCommAssocAlgebroid.IsSectionDerivation (A.derivationAtIdentity e hρ) := fun X Y ↦
   hA.bracket_identity_mul he X Y
+
 /-- Converse zero-anchor classification (reconstruction): every unital zero-anchor transposed
 `F`-algebroid equals `zeroAnchorTransposed` of `A.derivationAtIdentity e hρ`. -/
 theorem eq_zeroAnchorTransposed_derivationAtIdentity {A : FAlgebroid I F V}
@@ -637,11 +686,13 @@ endomorphism in `Cₛ^∞⟮I; F →L[ℝ] F, fun x ↦ V x →L[ℝ] V x⟯`. -
 def derivationAtIdentityBundleHom (A : FAlgebroid I F V) (e : Cₛ^∞⟮I; F, V⟯)
     (hρ : A.anchor = 0) : Cₛ^∞⟮I; F →L[ℝ] F, fun x ↦ V x →L[ℝ] V x⟯ :=
   CommAssocAlgebroid.sectionEndoToBundleHom (A.derivationAtIdentity e hρ)
+
 /-- Pointwise evaluation of `A.derivationAtIdentityBundleHom e hρ` recovers `[e, Y]`. -/
 @[simp] theorem derivationAtIdentityBundleHom_apply (A : FAlgebroid I F V)
     (e : Cₛ^∞⟮I; F, V⟯) (hρ : A.anchor = 0) (Y : Cₛ^∞⟮I; F, V⟯) (x : M) :
     A.derivationAtIdentityBundleHom e hρ x (Y x) = A.bracket e Y x :=
   CommAssocAlgebroid.sectionEndoToBundleHom_apply (A.derivationAtIdentity e hρ) Y x
+
 /-- Uniqueness of the smooth bundle endomorphism representing `Y ↦ [e, Y]`. -/
 theorem derivationAtIdentityBundleHom_unique (A : FAlgebroid I F V)
     (e : Cₛ^∞⟮I; F, V⟯) (hρ : A.anchor = 0)
@@ -658,24 +709,31 @@ def ofZeroBracket (C : CommAssocAlgebroid I F V) : FAlgebroid I F V :=
   ofTransposed (LieAlgebroid.abelian I F V) C fun _ _ _ ↦ by
     have h0 (u v : Cₛ^∞⟮I; F, V⟯) : (LieAlgebroid.abelian I F V).bracket u v = 0 := by ext x; simp
     simp [h0]
+
 /-- The underlying Lie algebroid of `FAlgebroid.ofZeroBracket C` is `LieAlgebroid.abelian`. -/
 @[simp] theorem ofZeroBracket_toLieAlgebroid (C : CommAssocAlgebroid I F V) :
     (ofZeroBracket C).toLieAlgebroid = LieAlgebroid.abelian I F V := (rfl)
+
 /-- The underlying commutative associative algebroid of `FAlgebroid.ofZeroBracket C` is `C`. -/
 @[simp] theorem ofZeroBracket_toCommAssocAlgebroid (C : CommAssocAlgebroid I F V) :
     (ofZeroBracket C).toCommAssocAlgebroid = C := (rfl)
+
 /-- `FAlgebroid.ofZeroBracket C` is always transposed. -/
 theorem ofZeroBracket_isTransposed (C : CommAssocAlgebroid I F V) :
     (ofZeroBracket C).IsTransposed := ofTransposed_isTransposed _ _ _
+
 /-- Any Lie algebroid becomes a transposed `F`-algebroid with zero multiplication. -/
 def ofZeroMul (L : LieAlgebroid I F V) : FAlgebroid I F V :=
   ofTransposed L (CommAssocAlgebroid.zero I F V) fun _ _ _ ↦ by simp
+
 /-- The underlying Lie algebroid of `FAlgebroid.ofZeroMul L` is `L`. -/
 @[simp] theorem ofZeroMul_toLieAlgebroid (L : LieAlgebroid I F V) :
     (ofZeroMul L).toLieAlgebroid = L := (rfl)
+
 /-- The underlying commutative associative algebroid of `FAlgebroid.ofZeroMul L` is zero. -/
 @[simp] theorem ofZeroMul_toCommAssocAlgebroid (L : LieAlgebroid I F V) :
     (ofZeroMul L).toCommAssocAlgebroid = CommAssocAlgebroid.zero I F V := (rfl)
+
 /-- `FAlgebroid.ofZeroMul L` is always transposed. -/
 theorem ofZeroMul_isTransposed (L : LieAlgebroid I F V) :
     (ofZeroMul L).IsTransposed := ofTransposed_isTransposed _ _ _
@@ -707,9 +765,11 @@ namespace FManifold
 /-- The tangent `F`-algebroid of an `F`-manifold `FM`. -/
 def tangentFAlgebroid (FM : FManifold I M) : FAlgebroid I E (TangentSpace I : M → Type _) :=
   ⟨LieAlgebroid.tangent I M, FM.toCommAssocAlgebroid, FM.hertlingManin⟩
+
 /-- The underlying Lie algebroid of `FM.tangentFAlgebroid` is `LieAlgebroid.tangent I M`. -/
 @[simp] theorem tangentFAlgebroid_toLieAlgebroid (FM : FManifold I M) :
     FM.tangentFAlgebroid.toLieAlgebroid = LieAlgebroid.tangent I M := (rfl)
+
 /-- The underlying commutative associative algebroid of `FM.tangentFAlgebroid`. -/
 @[simp] theorem tangentFAlgebroid_toCommAssocAlgebroid (FM : FManifold I M) :
     FM.tangentFAlgebroid.toCommAssocAlgebroid = FM.toCommAssocAlgebroid := (rfl)
@@ -751,17 +811,21 @@ variable {A₁ : FAlgebroid I F₁ V₁} {A₂ : FAlgebroid I F₂ V₂}
 /-- Pushforward of smooth sections along a base-preserving `F`-algebroid morphism. -/
 def mapSection (Φ : A₁.Hom A₂) : Cₛ^∞⟮I; F₁, V₁⟯ →ₗ[C^∞⟮I, M; ℝ⟯] Cₛ^∞⟮I; F₂, V₂⟯ :=
   Φ.toHom.mapSection
+
 /-- Pointwise evaluation formula `(Φ.mapSection a) x = Φ.toBundleHom x (a x)`. -/
 @[simp] theorem mapSection_apply (Φ : A₁.Hom A₂) (a : Cₛ^∞⟮I; F₁, V₁⟯) (x : M) :
     Φ.mapSection a x = Φ.toBundleHom x (a x) := Φ.toHom.mapSection_apply a x
+
 /-- Section pushforward along an `F`-algebroid morphism preserves section brackets. -/
 @[simp] theorem mapSection_bracket (Φ : A₁.Hom A₂) (a b : Cₛ^∞⟮I; F₁, V₁⟯) :
     Φ.mapSection (A₁.bracket a b) = A₂.bracket (Φ.mapSection a) (Φ.mapSection b) :=
   Φ.toHom.mapSection_bracket a b
+
 /-- Section pushforward along an `F`-algebroid morphism preserves section multiplication. -/
 @[simp] theorem mapSection_mul (Φ : A₁.Hom A₂) (a b : Cₛ^∞⟮I; F₁, V₁⟯) :
     Φ.mapSection (A₁.mul a b) = A₂.mul (Φ.mapSection a) (Φ.mapSection b) := by
   ext x; exact (Φ.mapSection_apply _ x).trans (Φ.map_mul_apply a b x)
+
 /-- Transposedness pulls back along any `F`-algebroid morphism with injective `mapSection`. -/
 theorem isTransposed_of_injective (Φ : A₁.Hom A₂) (hinj : Function.Injective Φ.mapSection)
     (hA₂ : A₂.IsTransposed) : A₁.IsTransposed := fun X Y Z ↦ hinj <| by
@@ -776,9 +840,11 @@ variable [∀ x, IsTopologicalAddGroup (V₁ x)] [∀ x, ContinuousSMul ℝ (V�
 /-- The identity base-preserving morphism on an `F`-algebroid. -/
 protected def Hom.id (A : FAlgebroid I F₁ V₁) : A.Hom A :=
   ⟨LieAlgebroid.Hom.id A.toLieAlgebroid, fun _ _ _ ↦ by simp⟩
+
 /-- Fiberwise evaluation of `FAlgebroid.Hom.id`. -/
 @[simp] theorem Hom.id_toBundleHom_apply (A : FAlgebroid I F₁ V₁) (x : M) (v : V₁ x) :
     (Hom.id A).toBundleHom x v = v := LieAlgebroid.Hom.id_toBundleHom_apply A.toLieAlgebroid x v
+
 /-- Section pushforward along `FAlgebroid.Hom.id` is the identity. -/
 @[simp] theorem Hom.id_mapSection (A : FAlgebroid I F₁ V₁) (a : Cₛ^∞⟮I; F₁, V₁⟯) :
     (Hom.id A).mapSection a = a := by ext x; simp
@@ -795,10 +861,12 @@ protected def Hom.comp (Ψ : A₂.Hom A₃) (Φ : A₁.Hom A₂) : A₁.Hom A₃
     rw [LieAlgebroid.Hom.comp_toBundleHom_apply, LieAlgebroid.Hom.comp_mapSection,
       LieAlgebroid.Hom.comp_mapSection, ← Φ.mapSection_apply, Φ.mapSection_mul]
     exact Ψ.map_mul_apply (Φ.mapSection a) (Φ.mapSection b) x
+
 /-- Fiberwise evaluation of `Ψ.comp Φ` for `F`-algebroid morphisms. -/
 @[simp] theorem Hom.comp_toBundleHom_apply (Ψ : A₂.Hom A₃) (Φ : A₁.Hom A₂) (x : M) (v : V₁ x) :
     (Ψ.comp Φ).toBundleHom x v = Ψ.toBundleHom x (Φ.toBundleHom x v) :=
   LieAlgebroid.Hom.comp_toBundleHom_apply Ψ.toHom Φ.toHom x v
+
 /-- Section pushforward along `Ψ.comp Φ` is the composition of the individual pushforwards. -/
 @[simp] theorem Hom.comp_mapSection (Ψ : A₂.Hom A₃) (Φ : A₁.Hom A₂) (a : Cₛ^∞⟮I; F₁, V₁⟯) :
     (Ψ.comp Φ).mapSection a = Ψ.mapSection (Φ.mapSection a) := by ext x; simp
@@ -808,11 +876,13 @@ end HomComp
 @[simp] theorem Hom.id_comp [∀ x, IsTopologicalAddGroup (V₂ x)] [∀ x, ContinuousSMul ℝ (V₂ x)]
     {A₁ : FAlgebroid I F₁ V₁} {A₂ : FAlgebroid I F₂ V₂} (Φ : A₁.Hom A₂) :
     (Hom.id A₂).comp Φ = Φ := by ext x v; simp
+
 /-- Right identity law for composition of base-preserving `F`-algebroid morphisms. -/
 @[simp] theorem Hom.comp_id [∀ x, IsTopologicalAddGroup (V₁ x)] [∀ x, ContinuousSMul ℝ (V₁ x)]
     [∀ x, IsTopologicalAddGroup (V₂ x)] [∀ x, ContinuousSMul ℝ (V₂ x)]
     {A₁ : FAlgebroid I F₁ V₁} {A₂ : FAlgebroid I F₂ V₂} (Φ : A₁.Hom A₂) :
     Φ.comp (Hom.id A₁) = Φ := by ext x v; simp
+
 /-- Associativity of composition of base-preserving `F`-algebroid morphisms. -/
 theorem Hom.comp_assoc {F₄ : Type*} [NormedAddCommGroup F₄] [NormedSpace ℝ F₄] {V₄ : M → Type*}
     [TopologicalSpace (TotalSpace F₄ V₄)] [∀ x, AddCommGroup (V₄ x)] [∀ x, Module ℝ (V₄ x)]
@@ -832,8 +902,10 @@ private def mkTrivialSection (u v : ℝ → ℝ) (hu : ContDiff ℝ ∞ u) (hv :
   ⟨fun x ↦ (u x, v x), fun x ↦ by
     rw [Bundle.contMDiffAt_section_iff]
     exact (contMDiff_iff_contDiff.2 (hu.prodMk hv)).contMDiffAt⟩
+
 @[simp] private theorem mkTrivialSection_apply (u v : ℝ → ℝ) (hu : ContDiff ℝ ∞ u)
     (hv : ContDiff ℝ ∞ v) (x : ℝ) : mkTrivialSection u v hu hv x = (u x, v x) := (rfl)
+
 private theorem contDiff_of_trivialSection
     (X : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) :
     ContDiff ℝ ∞ (fun x : ℝ ↦ (X x).1) ∧ ContDiff ℝ ∞ (fun x : ℝ ↦ (X x).2) := by
@@ -841,10 +913,13 @@ private theorem contDiff_of_trivialSection
     (Bundle.contMDiffAt_section_iff (IB := 𝓘(ℝ, ℝ)) (F := ℝ × ℝ)
       (E := Bundle.Trivial ℝ (ℝ × ℝ)) x).1 (X.contMDiff x)
   exact ⟨(contMDiff_iff_contDiff.1 hfun).fst, (contMDiff_iff_contDiff.1 hfun).snd⟩
+
 private theorem contDiff_fst_of_section (X : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) :
     ContDiff ℝ ∞ (fun x : ℝ ↦ (X x).1) := (contDiff_of_trivialSection X).1
+
 private theorem contDiff_snd_of_section (X : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) :
     ContDiff ℝ ∞ (fun x : ℝ ↦ (X x).2) := (contDiff_of_trivialSection X).2
+
 private theorem contDiff_deriv_top {u : ℝ → ℝ} (hu : ContDiff ℝ ∞ u) :
     ContDiff ℝ ∞ (deriv u) := hu.deriv'
 
@@ -879,31 +954,38 @@ def FAlgebroid.dualNumberCommAssocAlgebroid :
     (fun X Y ↦ (contDiff_fst_of_section X).mul (contDiff_fst_of_section Y))
     (fun X Y ↦ ((contDiff_fst_of_section X).mul (contDiff_snd_of_section Y)).add
       ((contDiff_snd_of_section X).mul (contDiff_fst_of_section Y)))
+
 /-- Pointwise evaluation of multiplication in `FAlgebroid.dualNumberCommAssocAlgebroid`. -/
 @[simp] theorem FAlgebroid.dualNumberCommAssocAlgebroid_mul_apply
     (X Y : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) (x : ℝ) :
     dualNumberCommAssocAlgebroid.mul X Y x =
       ((X x).1 * (Y x).1, (X x).1 * (Y x).2 + (X x).2 * (Y x).1) := (rfl)
+
 /-- The constant identity section `(1, 0)` of `FAlgebroid.dualNumberCommAssocAlgebroid`. -/
 def FAlgebroid.dualNumberIdentity : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯ :=
   mkTrivialSection (fun _ ↦ 1) (fun _ ↦ 0) contDiff_const contDiff_const
+
 /-- Pointwise evaluation of `FAlgebroid.dualNumberIdentity`. -/
 @[simp] theorem FAlgebroid.dualNumberIdentity_apply (x : ℝ) :
     dualNumberIdentity x = (1, 0) := (rfl)
+
 /-- `(1, 0)` is an identity section of `FAlgebroid.dualNumberCommAssocAlgebroid`. -/
 theorem FAlgebroid.dualNumberIdentity_isIdentity :
     dualNumberCommAssocAlgebroid.IsIdentitySection dualNumberIdentity := fun _ ↦ by
   ext x <;> simp [dualNumberCommAssocAlgebroid, mkPointwiseCommAssoc, dualNumberIdentity]
+
 /-- The `C^∞(ℝ, ℝ)`-linear derivation `(a, b) ↦ (0, b)` on the dual-number algebroid over `ℝ`. -/
 def FAlgebroid.dualNumberDerivation :
     Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯ →ₗ[C^∞⟮𝓘(ℝ, ℝ), ℝ; ℝ⟯]
       Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯ :=
   ⟨⟨fun X ↦ mkTrivialSection (fun _ ↦ 0) (fun x ↦ (X x).2) contDiff_const
       (contDiff_snd_of_section X), fun _ _ ↦ by ext x <;> simp⟩, fun _ _ ↦ by ext x <;> simp⟩
+
 /-- Pointwise evaluation of `FAlgebroid.dualNumberDerivation`. -/
 @[simp] theorem FAlgebroid.dualNumberDerivation_apply
     (X : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) (x : ℝ) :
     dualNumberDerivation X x = (0, (X x).2) := (rfl)
+
 /-- `FAlgebroid.dualNumberDerivation` is a section derivation of the dual-number algebroid. -/
 theorem FAlgebroid.dualNumberDerivation_isSectionDerivation :
     dualNumberCommAssocAlgebroid.IsSectionDerivation dualNumberDerivation := fun _ _ ↦ by
@@ -912,28 +994,34 @@ theorem FAlgebroid.dualNumberDerivation_isSectionDerivation :
   · simp only [dualNumberCommAssocAlgebroid, mkPointwiseCommAssoc, LinearMap.mk₂_apply,
       dualNumberDerivation, LinearMap.coe_mk, AddHom.coe_mk, mkTrivialSection_apply,
       ContMDiffSection.coe_add, Pi.add_apply, Prod.snd_add]; ring
+
 /-- Positive nontrivial witness: a unital zero-anchor transposed `F`-algebroid on the trivial
 rank-2 bundle over `ℝ` with nonvanishing Lie bracket. -/
 def FAlgebroid.dualNumberTransposedFAlgebroid :
     FAlgebroid 𝓘(ℝ, ℝ) (ℝ × ℝ) (Bundle.Trivial ℝ (ℝ × ℝ)) :=
   dualNumberCommAssocAlgebroid.zeroAnchorTransposed dualNumberDerivation
     dualNumberDerivation_isSectionDerivation
+
 /-- The underlying commutative associative algebroid of `dualNumberTransposedFAlgebroid`. -/
 @[simp] theorem FAlgebroid.dualNumberTransposedFAlgebroid_toCommAssocAlgebroid :
     dualNumberTransposedFAlgebroid.toCommAssocAlgebroid = dualNumberCommAssocAlgebroid := (rfl)
+
 /-- The anchor of `FAlgebroid.dualNumberTransposedFAlgebroid` is zero. -/
 @[simp] theorem FAlgebroid.dualNumberTransposedFAlgebroid_anchor :
     dualNumberTransposedFAlgebroid.anchor = 0 := (rfl)
+
 /-- The Lie bracket of `FAlgebroid.dualNumberTransposedFAlgebroid`. -/
 @[simp] theorem FAlgebroid.dualNumberTransposedFAlgebroid_bracket
     (X Y : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) :
     dualNumberTransposedFAlgebroid.bracket X Y =
       dualNumberCommAssocAlgebroid.mul X (dualNumberDerivation Y) -
         dualNumberCommAssocAlgebroid.mul Y (dualNumberDerivation X) := (rfl)
+
 /-- `FAlgebroid.dualNumberTransposedFAlgebroid` is transposed. -/
 theorem FAlgebroid.dualNumberTransposedFAlgebroid_isTransposed :
     dualNumberTransposedFAlgebroid.IsTransposed :=
   dualNumberCommAssocAlgebroid.zeroAnchorTransposed_isTransposed _ _
+
 /-- `FAlgebroid.dualNumberTransposedFAlgebroid` has a nonvanishing Lie bracket. -/
 theorem FAlgebroid.dualNumberTransposedFAlgebroid_bracket_ne_zero :
     dualNumberTransposedFAlgebroid.bracket ≠ 0 := fun h0 ↦ by
@@ -1033,27 +1121,33 @@ def FAlgebroid.prodNonTransposedFAlgebroid :
 @[simp] theorem FAlgebroid.prodNonTransposedFAlgebroid_mul_apply
     (X Y : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) (x : ℝ) :
     prodNonTransposedFAlgebroid.mul X Y x = ((X x).1 * (Y x).1, (X x).2 * (Y x).2) := (rfl)
+
 /-- Pointwise evaluation of the anchor of `FAlgebroid.prodNonTransposedFAlgebroid`. -/
 @[simp] theorem FAlgebroid.prodNonTransposedFAlgebroid_anchor_apply (x : ℝ)
     (v : Bundle.Trivial ℝ (ℝ × ℝ) x) :
     prodNonTransposedFAlgebroid.anchor x v =
       (NormedSpace.fromTangentSpace (𝕜 := ℝ) x).symm v.1 := (rfl)
+
 /-- Pointwise evaluation of the Lie bracket of `FAlgebroid.prodNonTransposedFAlgebroid`. -/
 @[simp] theorem FAlgebroid.prodNonTransposedFAlgebroid_bracket_apply
     (X Y : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯) (x : ℝ) :
     prodNonTransposedFAlgebroid.bracket X Y x =
       ((X x).1 * deriv (fun t ↦ (Y t).1) x - (Y x).1 * deriv (fun t ↦ (X t).1) x,
        (X x).1 * deriv (fun t ↦ (Y t).2) x - (Y x).1 * deriv (fun t ↦ (X t).2) x) := (rfl)
+
 /-- The constant identity section `(1, 1)` of `FAlgebroid.prodNonTransposedFAlgebroid`. -/
 def FAlgebroid.prodNonTransposedIdentity : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ × ℝ, Bundle.Trivial ℝ (ℝ × ℝ)⟯ :=
   mkTrivialSection (fun _ ↦ 1) (fun _ ↦ 1) contDiff_const contDiff_const
+
 /-- Pointwise evaluation of `FAlgebroid.prodNonTransposedIdentity`. -/
 @[simp] theorem FAlgebroid.prodNonTransposedIdentity_apply (x : ℝ) :
     prodNonTransposedIdentity x = (1, 1) := (rfl)
+
 /-- `(1, 1)` is an identity section of `FAlgebroid.prodNonTransposedFAlgebroid`. -/
 theorem FAlgebroid.prodNonTransposedIdentity_isIdentity :
     prodNonTransposedFAlgebroid.IsIdentitySection prodNonTransposedIdentity := fun _ ↦ by
   ext x <;> simp [prodNonTransposedFAlgebroid, mkPointwiseCommAssoc, prodNonTransposedIdentity]
+
 /-- `FAlgebroid.prodNonTransposedFAlgebroid` is a unital `F`-algebroid that is not transposed. -/
 theorem FAlgebroid.not_isTransposed_prodNonTransposedFAlgebroid :
     ¬ prodNonTransposedFAlgebroid.IsTransposed := fun hT ↦ by

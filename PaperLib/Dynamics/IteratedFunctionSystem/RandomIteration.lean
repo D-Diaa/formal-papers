@@ -218,15 +218,18 @@ def equivWassersteinOneOfCompact : ProbabilityMeasure X ≃ TauCeti.WassersteinS
   invFun μ := (μ : ProbabilityMeasure X)
   left_inv μ := TauCeti.WassersteinSpace.coe_mk μ _
   right_inv μ := TauCeti.WassersteinSpace.mk_coe μ
+
 lemma equivWassersteinOneOfCompact_def :
     equivWassersteinOneOfCompact X =
       { toFun := fun μ ↦ TauCeti.WassersteinSpace.mk μ (hasFiniteMoment_of_compactSpace 1 μ)
         invFun := fun μ ↦ (μ : ProbabilityMeasure X)
         left_inv := fun μ ↦ TauCeti.WassersteinSpace.coe_mk μ _
         right_inv := fun μ ↦ TauCeti.WassersteinSpace.mk_coe μ } := rfl
+
 @[simp, grind =] lemma coe_equivWassersteinOneOfCompact (μ : ProbabilityMeasure X) :
     (equivWassersteinOneOfCompact X μ : ProbabilityMeasure X) = μ :=
   TauCeti.WassersteinSpace.coe_mk μ _
+
 @[simp, grind =] lemma equivWassersteinOneOfCompact_symm_apply (μ : TauCeti.WassersteinSpace 1 X) :
     (equivWassersteinOneOfCompact X).symm μ = (μ : ProbabilityMeasure X) := rfl
 
@@ -260,11 +263,13 @@ def homeomorphWassersteinOneOfCompact : ProbabilityMeasure X ≃ₜ TauCeti.Wass
   toEquiv := equivWassersteinOneOfCompact X
   continuous_toFun := continuous_equivWassersteinOneOfCompact
   continuous_invFun := continuous_symm_equivWassersteinOneOfCompact
+
 lemma homeomorphWassersteinOneOfCompact_def :
     homeomorphWassersteinOneOfCompact X =
       { toEquiv := equivWassersteinOneOfCompact X
         continuous_toFun := continuous_equivWassersteinOneOfCompact
         continuous_invFun := continuous_symm_equivWassersteinOneOfCompact } := rfl
+
 @[simp, grind =] lemma homeomorphWassersteinOneOfCompact_apply (μ : ProbabilityMeasure X) :
     homeomorphWassersteinOneOfCompact X μ = equivWassersteinOneOfCompact X μ := rfl
 
@@ -276,18 +281,24 @@ lemma homeomorphWassersteinOneOfCompact_symm_apply (μ : TauCeti.WassersteinSpac
 compact metric space $X$. -/
 def mongeKantorovichDist (μ ν : ProbabilityMeasure X) : ℝ :=
   dist (equivWassersteinOneOfCompact X μ) (equivWassersteinOneOfCompact X ν)
+
 lemma mongeKantorovichDist_def (μ ν : ProbabilityMeasure X) :
     mongeKantorovichDist μ ν =
       dist (equivWassersteinOneOfCompact X μ) (equivWassersteinOneOfCompact X ν) := rfl
+
 @[simp, grind =] lemma mongeKantorovichDist_self (μ : ProbabilityMeasure X) :
     mongeKantorovichDist μ μ = 0 := dist_self _
+
 lemma mongeKantorovichDist_nonneg (μ ν : ProbabilityMeasure X) :
     0 ≤ mongeKantorovichDist μ ν := dist_nonneg
+
 lemma mongeKantorovichDist_comm (μ ν : ProbabilityMeasure X) :
     mongeKantorovichDist μ ν = mongeKantorovichDist ν μ := dist_comm _ _
+
 lemma mongeKantorovichDist_triangle (μ ν ρ : ProbabilityMeasure X) :
     mongeKantorovichDist μ ρ ≤ mongeKantorovichDist μ ν + mongeKantorovichDist ν ρ :=
   dist_triangle _ _ _
+
 @[simp, grind =] lemma mongeKantorovichDist_eq_zero_iff {μ ν : ProbabilityMeasure X} :
     mongeKantorovichDist μ ν = 0 ↔ μ = ν := by
   rw [mongeKantorovichDist_def, dist_eq_zero, (equivWassersteinOneOfCompact X).apply_eq_iff_eq]
@@ -335,12 +346,15 @@ section TransferAndMarkov
 /-- Transfer operator $(\mathcal{L}_{\psi, p} f)(x) = \int_\Theta f(\psi_\theta(x))\,dp(\theta)$. -/
 def iifsTransferOp {Θ X : Type*} [MeasurableSpace Θ] (ψ : Θ → X → X) (p : ProbabilityMeasure Θ)
     (f : X → ℝ) (x : X) : ℝ := ∫ θ, f (ψ θ x) ∂(p : Measure Θ)
+
 lemma iifsTransferOp_def {Θ X : Type*} [MeasurableSpace Θ] (ψ : Θ → X → X)
     (p : ProbabilityMeasure Θ) (f : X → ℝ) :
     iifsTransferOp ψ p f = fun x ↦ ∫ θ, f (ψ θ x) ∂(p : Measure Θ) := rfl
+
 @[simp, grind =] lemma iifsTransferOp_apply {Θ X : Type*} [MeasurableSpace Θ] (ψ : Θ → X → X)
     (p : ProbabilityMeasure Θ) (f : X → ℝ) (x : X) :
     iifsTransferOp ψ p f x = ∫ θ, f (ψ θ x) ∂(p : Measure Θ) := rfl
+
 lemma iifsTransferOp_const {Θ X : Type*} [MeasurableSpace Θ] (ψ : Θ → X → X)
     (p : ProbabilityMeasure Θ) (c : ℝ) (x : X) :
     iifsTransferOp ψ p (fun _ ↦ c) x = c := by simp
@@ -359,6 +373,7 @@ def iifsMarkovOp {Θ X : Type*} [MeasurableSpace Θ] [MeasurableSpace X] (ψ : �
     (μ : ProbabilityMeasure X) : ProbabilityMeasure X :=
   ⟨((p : Measure Θ).prod (μ : Measure X)).map (Function.uncurry ψ),
     (Measure.isProbabilityMeasure_map_iff hψ.aemeasurable).2 inferInstance⟩
+
 lemma iifsMarkovOp_def {Θ X : Type*} [MeasurableSpace Θ] [MeasurableSpace X] (ψ : Θ → X → X)
     (hψ : Measurable (Function.uncurry ψ)) (p : ProbabilityMeasure Θ)
     (μ : ProbabilityMeasure X) :
@@ -435,6 +450,7 @@ def IsContractiveOnAverageWith {Θ X : Type*} [MeasurableSpace Θ] [PseudoMetric
     (r : ℝ) (ψ : Θ → X → X) (p : ProbabilityMeasure Θ) : Prop :=
   0 ≤ r ∧ r < 1 ∧ (∀ x y : X, Integrable (fun θ ↦ dist (ψ θ x) (ψ θ y)) (p : Measure Θ)) ∧
     ∀ x y : X, (∫ θ, dist (ψ θ x) (ψ θ y) ∂(p : Measure Θ)) ≤ r * dist x y
+
 lemma isContractiveOnAverageWith_def {Θ X : Type*} [MeasurableSpace Θ] [PseudoMetricSpace X]
     (r : ℝ) (ψ : Θ → X → X) (p : ProbabilityMeasure Θ) :
     IsContractiveOnAverageWith r ψ p =
@@ -447,16 +463,20 @@ lemma isContractiveOnAverageWith_iff {Θ X : Type*} [MeasurableSpace Θ] [Pseudo
     IsContractiveOnAverageWith r ψ p ↔
       0 ≤ r ∧ r < 1 ∧ (∀ x y : X, Integrable (fun θ ↦ dist (ψ θ x) (ψ θ y)) (p : Measure Θ)) ∧
         ∀ x y : X, (∫ θ, dist (ψ θ x) (ψ θ y) ∂(p : Measure Θ)) ≤ r * dist x y := Iff.rfl
+
 lemma IsContractiveOnAverageWith.nonneg {Θ X : Type*} [MeasurableSpace Θ] [PseudoMetricSpace X]
     {r : ℝ} {ψ : Θ → X → X} {p : ProbabilityMeasure Θ}
     (h : IsContractiveOnAverageWith r ψ p) : 0 ≤ r := h.1
+
 lemma IsContractiveOnAverageWith.lt_one {Θ X : Type*} [MeasurableSpace Θ] [PseudoMetricSpace X]
     {r : ℝ} {ψ : Θ → X → X} {p : ProbabilityMeasure Θ}
     (h : IsContractiveOnAverageWith r ψ p) : r < 1 := h.2.1
+
 lemma IsContractiveOnAverageWith.integrable_dist {Θ X : Type*} [MeasurableSpace Θ]
     [PseudoMetricSpace X] {r : ℝ} {ψ : Θ → X → X} {p : ProbabilityMeasure Θ}
     (h : IsContractiveOnAverageWith r ψ p) (x y : X) :
     Integrable (fun θ ↦ dist (ψ θ x) (ψ θ y)) (p : Measure Θ) := h.2.2.1 x y
+
 lemma IsContractiveOnAverageWith.integral_dist_le {Θ X : Type*} [MeasurableSpace Θ]
     [PseudoMetricSpace X] {r : ℝ} {ψ : Θ → X → X} {p : ProbabilityMeasure Θ}
     (h : IsContractiveOnAverageWith r ψ p) (x y : X) :
@@ -536,6 +556,7 @@ def iifsWassersteinOp (ψ : Θ → X → X) (hcont : Continuous (Function.uncurr
     TauCeti.WassersteinSpace 1 X :=
   equivWassersteinOneOfCompact X
     (iifsMarkovOp ψ hcont.measurable p ((equivWassersteinOneOfCompact X).symm μ))
+
 lemma iifsWassersteinOp_def (ψ : Θ → X → X) (hcont : Continuous (Function.uncurry ψ))
     (p : ProbabilityMeasure Θ) (μ : TauCeti.WassersteinSpace 1 X) :
     iifsWassersteinOp ψ hcont p μ = equivWassersteinOneOfCompact X
@@ -603,6 +624,7 @@ def mendivilHutchinsonMeasure {r : ℝ} {ψ : Θ → X → X}
     ⟨equivWassersteinOneOfCompact X (MeasureTheory.diracProba (Classical.arbitrary X))⟩
   (equivWassersteinOneOfCompact X).symm
     ((contractingWith_iifsWassersteinOp hcont hc).fixedPoint (iifsWassersteinOp ψ hcont p))
+
 lemma mendivilHutchinsonMeasure_def {r : ℝ} {ψ : Θ → X → X}
     (hcont : Continuous (Function.uncurry ψ)) {p : ProbabilityMeasure Θ}
     (hc : IsContractiveOnAverageWith r ψ p) :
@@ -707,11 +729,14 @@ section CylinderPrefix
 def seqCons {Θ : Type*} (θ : Θ) (ω : ℕ → Θ) : ℕ → Θ
   | 0 => θ
   | n + 1 => ω n
+
 lemma seqCons_def {Θ : Type*} (θ : Θ) (ω : ℕ → Θ) : seqCons θ ω = Stream'.cons θ ω := rfl
+
 @[simp, grind =] lemma seqCons_zero {Θ : Type*} (θ : Θ) (ω : ℕ → Θ) : seqCons θ ω 0 = θ := rfl
 
 @[simp, grind =]
 lemma seqCons_succ {Θ : Type*} (θ : Θ) (ω : ℕ → Θ) (n : ℕ) : seqCons θ ω (n + 1) = ω n := rfl
+
 lemma seqCons_head_tail {Θ : Type*} (ω : ℕ → Θ) :
     seqCons (ω 0) (fun n ↦ ω (n + 1)) = ω := by ext k; cases k <;> rfl
 
@@ -728,11 +753,13 @@ theorem measurable_seqCons {Θ : Type*} [MeasurableSpace Θ] :
 def iifsCylinderPrefix {Θ X : Type*} (ψ : Θ → X → X) (ω : ℕ → Θ) : ℕ → X → X
   | 0 => ψ (ω 0)
   | k + 1 => iifsCylinderPrefix ψ ω k ∘ ψ (ω (k + 1))
+
 lemma iifsCylinderPrefix_def {Θ X : Type*} (ψ : Θ → X → X) (ω : ℕ → Θ) :
     iifsCylinderPrefix ψ ω = Nat.rec (ψ (ω 0)) (fun k ih ↦ ih ∘ ψ (ω (k + 1))) := by
   ext k x; induction k generalizing x with
   | zero => rfl
   | succ k ih => exact ih (ψ (ω (k + 1)) x)
+
 @[simp, grind =] lemma iifsCylinderPrefix_zero {Θ X : Type*} (ψ : Θ → X → X) (ω : ℕ → Θ) (x : X) :
     iifsCylinderPrefix ψ ω 0 x = ψ (ω 0) x := rfl
 
@@ -761,6 +788,7 @@ lemma range_iifsCylinderPrefix_succ_subset {Θ X : Type*} (ψ : Θ → X → X) 
 /-- Diameter-diminishing (weak hyperbolicity) condition of Arbieto–Junqueira–Santiago (2016). -/
 def IsDiameterDiminishing {Θ X : Type*} [PseudoMetricSpace X] (ψ : Θ → X → X) : Prop :=
   ∀ ω : ℕ → Θ, Tendsto (fun k ↦ Metric.diam (Set.range (iifsCylinderPrefix ψ ω k))) atTop (𝓝 0)
+
 lemma isDiameterDiminishing_def {Θ X : Type*} [PseudoMetricSpace X] (ψ : Θ → X → X) :
     IsDiameterDiminishing ψ =
       (∀ ω : ℕ → Θ,
@@ -863,6 +891,7 @@ theorem existsUnique_mem_iInter_range_iifsCylinderPrefix {ψ : Θ → X → X}
 def ajsCodingMap (ψ : Θ → X → X) (hcont : Continuous (Function.uncurry ψ))
     (hdim : IsDiameterDiminishing ψ) (ω : ℕ → Θ) : X :=
   (existsUnique_mem_iInter_range_iifsCylinderPrefix hcont hdim ω).choose
+
 lemma ajsCodingMap_def (ψ : Θ → X → X) (hcont : Continuous (Function.uncurry ψ))
     (hdim : IsDiameterDiminishing ψ) (ω : ℕ → Θ) :
     ajsCodingMap ψ hcont hdim ω =
@@ -983,6 +1012,7 @@ def closedHutchinsonOp {Θ X : Type*} [Nonempty Θ] [TopologicalSpace X] [Compac
   ⟨⟨closure (⋃ θ : Θ, ψ θ '' (K : Set X)), isClosed_closure.isCompact⟩, by
     obtain ⟨θ₀⟩ := ‹Nonempty Θ›; obtain ⟨x₀, hx₀⟩ := K.nonempty
     exact (Set.nonempty_iUnion.2 ⟨θ₀, ⟨ψ θ₀ x₀, mem_image_of_mem _ hx₀⟩⟩).closure⟩
+
 lemma closedHutchinsonOp_def {Θ X : Type*} [Nonempty Θ] [TopologicalSpace X] [CompactSpace X]
     (ψ : Θ → X → X) (K : TopologicalSpace.NonemptyCompacts X) :
     (closedHutchinsonOp ψ K : Set X) = closure (⋃ θ : Θ, ψ θ '' (K : Set X)) := rfl
@@ -1004,11 +1034,13 @@ def ajsAttractor (ψ : Θ → X → X) (hcont : Continuous (Function.uncurry ψ)
     (hdim : IsDiameterDiminishing ψ) : TopologicalSpace.NonemptyCompacts X :=
   ⟨⟨Set.range (ajsCodingMap ψ hcont hdim),
     isCompact_range (continuous_ajsCodingMap hcont hdim)⟩, Set.range_nonempty _⟩
+
 lemma ajsAttractor_def (ψ : Θ → X → X) (hcont : Continuous (Function.uncurry ψ))
     (hdim : IsDiameterDiminishing ψ) :
     ajsAttractor ψ hcont hdim =
       ⟨⟨Set.range (ajsCodingMap ψ hcont hdim),
         isCompact_range (continuous_ajsCodingMap hcont hdim)⟩, Set.range_nonempty _⟩ := rfl
+
 @[simp, grind =] lemma coe_ajsAttractor (ψ : Θ → X → X) (hcont : Continuous (Function.uncurry ψ))
     (hdim : IsDiameterDiminishing ψ) :
     (ajsAttractor ψ hcont hdim : Set X) = Set.range (ajsCodingMap ψ hcont hdim) := rfl
@@ -1156,11 +1188,13 @@ def ajsHutchinsonMeasure [Nonempty X] (ψ : Θ → X → X) (hcont : Continuous 
   ⟨(Measure.infinitePi (fun _ : ℕ ↦ (p : Measure Θ))).map (ajsCodingMap ψ hcont hdim),
     (Measure.isProbabilityMeasure_map_iff
       (continuous_ajsCodingMap hcont hdim).measurable.aemeasurable).2 inferInstance⟩
+
 lemma ajsHutchinsonMeasure_def [Nonempty X] (ψ : Θ → X → X)
     (hcont : Continuous (Function.uncurry ψ)) (hdim : IsDiameterDiminishing ψ)
     (p : ProbabilityMeasure Θ) :
     ((ajsHutchinsonMeasure ψ hcont hdim p : ProbabilityMeasure X) : Measure X) =
       (Measure.infinitePi (fun _ : ℕ ↦ (p : Measure Θ))).map (ajsCodingMap ψ hcont hdim) := rfl
+
 @[simp, grind =] lemma coe_ajsHutchinsonMeasure [Nonempty X] (ψ : Θ → X → X)
     (hcont : Continuous (Function.uncurry ψ)) (hdim : IsDiameterDiminishing ψ)
     (p : ProbabilityMeasure Θ) :

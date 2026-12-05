@@ -108,10 +108,13 @@ private def mkSL2 (a b c d : ℝ) (h : a * d - b * c = 1) : SL(2, ℝ) :=
 
 @[simp] private lemma mkSL2_00 (a b c d : ℝ) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 0 0 = a := rfl
+
 @[simp] private lemma mkSL2_01 (a b c d : ℝ) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 0 1 = b := rfl
+
 @[simp] private lemma mkSL2_10 (a b c d : ℝ) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 1 0 = c := rfl
+
 @[simp] private lemma mkSL2_11 (a b c d : ℝ) (h : a * d - b * c = 1) :
     mkSL2 a b c d h 1 1 = d := rfl
 

@@ -51,90 +51,119 @@ section Definitions
 variable {n m : ℕ}
 /-- The circle count $s_A(D) = \ell_D(s_+)$ of the all-`A` smoothing (`fun _ ↦ true`). -/
 noncomputable def allALoopCount (D : PDCode n) : ℕ := D.stateLoopCount (fun _ ↦ true)
+
 /-- Definitional unfolding of `TauCeti.PDCode.allALoopCount` as `stateLoopCount (fun _ ↦ true)`. -/
 theorem allALoopCount_def (D : PDCode n) :
     D.allALoopCount = D.stateLoopCount (fun _ ↦ true) := (rfl)
+
 /-- The circle count $s_B(D) = \ell_D(s_-)$ of the all-`B` smoothing (`fun _ ↦ false`). -/
 noncomputable def allBLoopCount (D : PDCode n) : ℕ := D.stateLoopCount (fun _ ↦ false)
+
 /-- Definitional unfolding of `TauCeti.PDCode.allBLoopCount` as `stateLoopCount (fun _ ↦ false)`. -/
 theorem allBLoopCount_def (D : PDCode n) :
     D.allBLoopCount = D.stateLoopCount (fun _ ↦ false) := (rfl)
+
 /-- Mirror reflection sends the all-`A` smoothing circle count to the all-`B` circle count. -/
 @[simp] theorem allALoopCount_mirror (D : PDCode n) : D.mirror.allALoopCount = D.allBLoopCount := by
   simp [allALoopCount_def, allBLoopCount_def]
+
 /-- Mirror reflection sends the all-`B` smoothing circle count to the all-`A` circle count. -/
 @[simp] theorem allBLoopCount_mirror (D : PDCode n) : D.mirror.allBLoopCount = D.allALoopCount := by
   simp [allALoopCount_def, allBLoopCount_def]
+
 /-- Relabelling half-edges and crossings preserves the all-`A` smoothing circle count. -/
 @[simp] theorem allALoopCount_relabel (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).allALoopCount = D.allALoopCount := by
   simp [allALoopCount_def, Function.comp_def]
+
 /-- Relabelling half-edges and crossings preserves the all-`B` smoothing circle count. -/
 @[simp] theorem allBLoopCount_relabel (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).allBLoopCount = D.allBLoopCount := by
   simp [allBLoopCount_def, Function.comp_def]
+
 /-- Rotating the starting slot of a crossing preserves the all-`A` smoothing circle count. -/
 @[simp] theorem allALoopCount_rotateCrossing (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).allALoopCount = D.allALoopCount := by simp [allALoopCount_def]
+
 /-- Rotating the starting slot of a crossing preserves the all-`B` smoothing circle count. -/
 @[simp] theorem allBLoopCount_rotateCrossing (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).allBLoopCount = D.allBLoopCount := by simp [allBLoopCount_def]
+
 /-- A PD-code is **plus-adequate** when `#(D.circlesAt (fun _ ↦ true) c) = 2` for all `c`. -/
 def IsPlusAdequate (D : PDCode n) : Prop := ∀ c : Fin n, #(D.circlesAt (fun _ ↦ true) c) = 2
+
 /-- Definitional equality characterizing `TauCeti.PDCode.IsPlusAdequate`. -/
 theorem isPlusAdequate_def (D : PDCode n) :
     D.IsPlusAdequate = ∀ c : Fin n, #(D.circlesAt (fun _ ↦ true) c) = 2 := (rfl)
+
 /-- A PD-code is plus-adequate iff every crossing touches two distinct all-`A` circles. -/
 @[grind =] theorem isPlusAdequate_iff {D : PDCode n} :
     D.IsPlusAdequate ↔ ∀ c : Fin n, #(D.circlesAt (fun _ ↦ true) c) = 2 := Iff.rfl
+
 /-- Decidability of `TauCeti.PDCode.IsPlusAdequate`. -/
 instance instDecidablePredIsPlusAdequate : DecidablePred (IsPlusAdequate (n := n)) :=
   fun D ↦ inferInstanceAs (Decidable (∀ c : Fin n, #(D.circlesAt (fun _ ↦ true) c) = 2))
+
 /-- A PD-code is **minus-adequate** when `#(D.circlesAt (fun _ ↦ false) c) = 2` for all `c`. -/
 def IsMinusAdequate (D : PDCode n) : Prop := ∀ c : Fin n, #(D.circlesAt (fun _ ↦ false) c) = 2
+
 /-- Definitional equality characterizing `TauCeti.PDCode.IsMinusAdequate`. -/
 theorem isMinusAdequate_def (D : PDCode n) :
     D.IsMinusAdequate = ∀ c : Fin n, #(D.circlesAt (fun _ ↦ false) c) = 2 := (rfl)
+
 /-- A PD-code is minus-adequate iff every crossing touches two distinct all-`B` circles. -/
 @[grind =] theorem isMinusAdequate_iff {D : PDCode n} :
     D.IsMinusAdequate ↔ ∀ c : Fin n, #(D.circlesAt (fun _ ↦ false) c) = 2 := Iff.rfl
+
 /-- Decidability of `TauCeti.PDCode.IsMinusAdequate`. -/
 instance instDecidablePredIsMinusAdequate : DecidablePred (IsMinusAdequate (n := n)) :=
   fun D ↦ inferInstanceAs (Decidable (∀ c : Fin n, #(D.circlesAt (fun _ ↦ false) c) = 2))
+
 /-- A PD-code is **adequate** when it is both plus-adequate and minus-adequate. -/
 def IsAdequate (D : PDCode n) : Prop := D.IsPlusAdequate ∧ D.IsMinusAdequate
+
 /-- Definitional equality characterizing `TauCeti.PDCode.IsAdequate`. -/
 theorem isAdequate_def (D : PDCode n) :
     D.IsAdequate = (D.IsPlusAdequate ∧ D.IsMinusAdequate) := (rfl)
+
 /-- A PD-code is adequate iff it is both plus-adequate and minus-adequate. -/
 @[grind =] theorem isAdequate_iff {D : PDCode n} :
     D.IsAdequate ↔ D.IsPlusAdequate ∧ D.IsMinusAdequate := Iff.rfl
+
 /-- Decidability of `TauCeti.PDCode.IsAdequate`. -/
 instance instDecidablePredIsAdequate : DecidablePred (IsAdequate (n := n)) :=
   fun D ↦ inferInstanceAs (Decidable (D.IsPlusAdequate ∧ D.IsMinusAdequate))
+
 /-- Every crossing-free PD-code is vacuously plus-adequate. -/
 @[simp] theorem isPlusAdequate_of_zero (D : PDCode 0) : D.IsPlusAdequate := fun c ↦ c.elim0
+
 /-- Every crossing-free PD-code is vacuously minus-adequate. -/
 @[simp] theorem isMinusAdequate_of_zero (D : PDCode 0) : D.IsMinusAdequate := fun c ↦ c.elim0
+
 /-- Every crossing-free PD-code is vacuously adequate. -/
 @[simp] theorem isAdequate_of_zero (D : PDCode 0) : D.IsAdequate := ⟨(·.elim0), (·.elim0)⟩
+
 private theorem card_circlesAt_mirror (D : PDCode n) {s t : Fin n → Bool}
     (h : ∀ i, t i = !s i) (c : Fin n) : #(D.mirror.circlesAt s c) = #(D.circlesAt t c) :=
   ((SmoothingEquiv.mirror D h).card_circlesAt_eq (Equiv.refl _) fun k ↦ by
     rw [SmoothingEquiv.mirror_halfEdgeEquiv, crossing_mirror, refl_apply, refl_apply]).symm
+
 /-- A mirrored PD-code is plus-adequate iff the original diagram is minus-adequate. -/
 @[simp] theorem isPlusAdequate_mirror_iff (D : PDCode n) :
     D.mirror.IsPlusAdequate ↔ D.IsMinusAdequate := by
   simp only [isPlusAdequate_iff, isMinusAdequate_iff,
     card_circlesAt_mirror D (s := fun _ ↦ true) (t := fun _ ↦ false) (fun _ ↦ rfl)]
+
 /-- A mirrored PD-code is minus-adequate iff the original diagram is plus-adequate. -/
 @[simp] theorem isMinusAdequate_mirror_iff (D : PDCode n) :
     D.mirror.IsMinusAdequate ↔ D.IsPlusAdequate := by
   simp only [isMinusAdequate_iff, isPlusAdequate_iff,
     card_circlesAt_mirror D (s := fun _ ↦ false) (t := fun _ ↦ true) (fun _ ↦ rfl)]
+
 /-- Mirror reflection preserves and reflects adequacy of a PD-code. -/
 @[simp] theorem isAdequate_mirror_iff (D : PDCode n) : D.mirror.IsAdequate ↔ D.IsAdequate := by
   simp [isAdequate_iff, and_comm]
+
 private theorem card_circlesAt_relabel_iff (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) (b : Bool) :
     (∀ c' : Fin m, #((D.relabel half cross).circlesAt (fun _ ↦ b) c') = 2) ↔
@@ -146,18 +175,22 @@ private theorem card_circlesAt_relabel_iff (D : PDCode n) (half : Fin (4 * n) �
         refl_apply]).symm
   exact ⟨fun h c ↦ (hrel c).symm.trans (h (cross c)),
     fun h c' ↦ by obtain ⟨c, rfl⟩ := cross.surjective c'; exact (hrel c).trans (h c)⟩
+
 /-- Relabelling half-edges and crossings preserves and reflects plus-adequacy. -/
 @[simp] theorem isPlusAdequate_relabel_iff (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).IsPlusAdequate ↔ D.IsPlusAdequate :=
   card_circlesAt_relabel_iff D half cross true
+
 /-- Relabelling half-edges and crossings preserves and reflects minus-adequacy. -/
 @[simp] theorem isMinusAdequate_relabel_iff (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).IsMinusAdequate ↔ D.IsMinusAdequate :=
   card_circlesAt_relabel_iff D half cross false
+
 /-- Relabelling half-edges and crossings preserves and reflects adequacy. -/
 @[simp] theorem isAdequate_relabel_iff (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).IsAdequate ↔ D.IsAdequate := by
   simp [isAdequate_iff]
+
 private theorem card_circlesAt_rotateCrossing (D : PDCode n) (i : Fin n) (s : Fin n → Bool)
     (c : Fin n) : #((D.rotateCrossing i).circlesAt s c) = #(D.circlesAt s c) := by
   by_cases hci : c = i
@@ -166,31 +199,39 @@ private theorem card_circlesAt_rotateCrossing (D : PDCode n) (i : Fin n) (s : Fi
       simp [Perm.inv_def, finRotate_symm_apply]).symm
   · exact ((SmoothingEquiv.rotateCrossing D i s).card_circlesAt_eq (Equiv.refl _) fun k ↦ by
       simp [hci]).symm
+
 /-- Rotating the starting slot of a crossing preserves and reflects plus-adequacy. -/
 @[simp] theorem isPlusAdequate_rotateCrossing_iff (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).IsPlusAdequate ↔ D.IsPlusAdequate := by
   simp only [isPlusAdequate_iff, card_circlesAt_rotateCrossing]
+
 /-- Rotating the starting slot of a crossing preserves and reflects minus-adequacy. -/
 @[simp] theorem isMinusAdequate_rotateCrossing_iff (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).IsMinusAdequate ↔ D.IsMinusAdequate := by
   simp only [isMinusAdequate_iff, card_circlesAt_rotateCrossing]
+
 /-- Rotating the starting slot of a crossing preserves and reflects adequacy. -/
 @[simp] theorem isAdequate_rotateCrossing_iff (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).IsAdequate ↔ D.IsAdequate := by simp [isAdequate_iff]
+
 /-- Universal integer Kauffman bracket $\langle D \rangle_{\mathbb{Z}}$ in `ℤ[T;T⁻¹]`. -/
 noncomputable def intKauffmanBracket (D : PDCode n) : ℤ[T;T⁻¹] :=
   D.kauffmanBracket (LaurentPolynomial.isUnit_T (R := ℤ) 1).unit
+
 /-- Definitional unfolding of `TauCeti.PDCode.intKauffmanBracket`. -/
 theorem intKauffmanBracket_def (D : PDCode n) :
     D.intKauffmanBracket = D.kauffmanBracket (LaurentPolynomial.isUnit_T (R := ℤ) 1).unit := (rfl)
+
 /-- Relabelling half-edges and crossings preserves the universal integer Kauffman bracket. -/
 @[simp] theorem intKauffmanBracket_relabel (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).intKauffmanBracket = D.intKauffmanBracket := by
   simp [intKauffmanBracket_def]
+
 /-- Rotating the starting slot of a crossing preserves the universal integer Kauffman bracket. -/
 @[simp] theorem intKauffmanBracket_rotateCrossing (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).intKauffmanBracket = D.intKauffmanBracket := by
   simp [intKauffmanBracket_def]
+
 /-- Mirror reflection inverts the indeterminate in the universal integer Kauffman bracket. -/
 @[simp] theorem intKauffmanBracket_mirror (D : PDCode n) :
     D.mirror.intKauffmanBracket = LaurentPolynomial.invert D.intKauffmanBracket := by
@@ -203,60 +244,77 @@ theorem intKauffmanBracket_def (D : PDCode n) :
     jonesDelta_inv, jonesDelta_def]
   exact congrArg₂ _ (Finset.prod_congr rfl fun i _ ↦ by cases s i <;> simp [hu_inv])
     (congrArg (· ^ _) (by simp [hu_inv, add_comm]))
+
 /-- Minimum Laurent exponent $E_{\min}(D) \in \mathbb{Z}$ (`0` if `intKauffmanBracket = 0`). -/
 noncomputable def kauffmanMinExp (D : PDCode n) : ℤ :=
   PaperLib.LaurentPolynomial.minExp D.intKauffmanBracket
+
 /-- Definitional unfolding of `TauCeti.PDCode.kauffmanMinExp`. -/
 theorem kauffmanMinExp_def (D : PDCode n) :
     D.kauffmanMinExp = PaperLib.LaurentPolynomial.minExp D.intKauffmanBracket := (rfl)
+
 /-- Maximum Laurent exponent $E_{\max}(D) \in \mathbb{Z}$ (`0` if `intKauffmanBracket = 0`). -/
 noncomputable def kauffmanMaxExp (D : PDCode n) : ℤ :=
   PaperLib.LaurentPolynomial.maxExp D.intKauffmanBracket
+
 /-- Definitional unfolding of `TauCeti.PDCode.kauffmanMaxExp`. -/
 theorem kauffmanMaxExp_def (D : PDCode n) :
     D.kauffmanMaxExp = PaperLib.LaurentPolynomial.maxExp D.intKauffmanBracket := (rfl)
+
 /-- For every PD-code `D`, `D.kauffmanMinExp ≤ D.kauffmanMaxExp`. -/
 theorem kauffmanMinExp_le_kauffmanMaxExp (D : PDCode n) : D.kauffmanMinExp ≤ D.kauffmanMaxExp :=
   PaperLib.LaurentPolynomial.minExp_le_maxExp D.intKauffmanBracket
+
 /-- Relabelling half-edges and crossings preserves the minimum Kauffman bracket exponent. -/
 @[simp] theorem kauffmanMinExp_relabel (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).kauffmanMinExp = D.kauffmanMinExp := by
   simp [kauffmanMinExp_def]
+
 /-- Relabelling half-edges and crossings preserves the maximum Kauffman bracket exponent. -/
 @[simp] theorem kauffmanMaxExp_relabel (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).kauffmanMaxExp = D.kauffmanMaxExp := by
   simp [kauffmanMaxExp_def]
+
 /-- Rotating the starting slot of a crossing preserves the minimum Kauffman bracket exponent. -/
 @[simp] theorem kauffmanMinExp_rotateCrossing (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).kauffmanMinExp = D.kauffmanMinExp := by simp [kauffmanMinExp_def]
+
 /-- Rotating the starting slot of a crossing preserves the maximum Kauffman bracket exponent. -/
 @[simp] theorem kauffmanMaxExp_rotateCrossing (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).kauffmanMaxExp = D.kauffmanMaxExp := by simp [kauffmanMaxExp_def]
+
 /-- Mirror reflection sends the minimum Kauffman bracket exponent to the negated maximum. -/
 @[simp] theorem kauffmanMinExp_mirror (D : PDCode n) :
     D.mirror.kauffmanMinExp = -D.kauffmanMaxExp := by
   simp [kauffmanMinExp_def, kauffmanMaxExp_def]
+
 /-- Mirror reflection sends the maximum Kauffman bracket exponent to the negated minimum. -/
 @[simp] theorem kauffmanMaxExp_mirror (D : PDCode n) :
     D.mirror.kauffmanMaxExp = -D.kauffmanMinExp := by
   simp [kauffmanMaxExp_def, kauffmanMinExp_def]
+
 /-- Kauffman bracket spread $\mathrm{sp}_{\langle \cdot \rangle}(D) \in \mathbb{N}$ of `D`. -/
 noncomputable def kauffmanSpread (D : PDCode n) : ℕ :=
   PaperLib.LaurentPolynomial.expSpan D.intKauffmanBracket
+
 /-- Definitional unfolding of `TauCeti.PDCode.kauffmanSpread`. -/
 theorem kauffmanSpread_def (D : PDCode n) :
     D.kauffmanSpread = PaperLib.LaurentPolynomial.expSpan D.intKauffmanBracket := (rfl)
+
 /-- Casting the Kauffman bracket spread to `ℤ` equals `kauffmanMaxExp - kauffmanMinExp`. -/
 @[simp] theorem natCast_kauffmanSpread (D : PDCode n) :
     (D.kauffmanSpread : ℤ) = D.kauffmanMaxExp - D.kauffmanMinExp :=
   PaperLib.LaurentPolynomial.coe_expSpan D.intKauffmanBracket
+
 /-- Relabelling half-edges and crossings preserves the Kauffman bracket spread. -/
 @[simp] theorem kauffmanSpread_relabel (D : PDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).kauffmanSpread = D.kauffmanSpread := by
   simp [kauffmanSpread_def]
+
 /-- Rotating the starting slot of a crossing preserves the Kauffman bracket spread. -/
 @[simp] theorem kauffmanSpread_rotateCrossing (D : PDCode n) (i : Fin n) :
     (D.rotateCrossing i).kauffmanSpread = D.kauffmanSpread := by simp [kauffmanSpread_def]
+
 /-- Mirror reflection preserves the Kauffman bracket spread. -/
 @[simp] theorem kauffmanSpread_mirror (D : PDCode n) :
     D.mirror.kauffmanSpread = D.kauffmanSpread := by
@@ -269,40 +327,51 @@ variable {n m : ℕ}
 /-- Minimum Jones $T$-exponent of `D.jonesPolynomial` (`0` if `D.jonesPolynomial = 0`). -/
 noncomputable def jonesMinExp (D : OrientedPDCode n) : ℤ :=
   PaperLib.LaurentPolynomial.minExp D.jonesPolynomial
+
 /-- Definitional unfolding of `TauCeti.OrientedPDCode.jonesMinExp`. -/
 theorem jonesMinExp_def (D : OrientedPDCode n) :
     D.jonesMinExp = PaperLib.LaurentPolynomial.minExp D.jonesPolynomial := (rfl)
+
 /-- Maximum Jones $T$-exponent of `D.jonesPolynomial` (`0` if `D.jonesPolynomial = 0`). -/
 noncomputable def jonesMaxExp (D : OrientedPDCode n) : ℤ :=
   PaperLib.LaurentPolynomial.maxExp D.jonesPolynomial
+
 /-- Definitional unfolding of `TauCeti.OrientedPDCode.jonesMaxExp`. -/
 theorem jonesMaxExp_def (D : OrientedPDCode n) :
     D.jonesMaxExp = PaperLib.LaurentPolynomial.maxExp D.jonesPolynomial := (rfl)
+
 /-- For every oriented PD-code `D`, `D.jonesMinExp ≤ D.jonesMaxExp`. -/
 theorem jonesMinExp_le_jonesMaxExp (D : OrientedPDCode n) : D.jonesMinExp ≤ D.jonesMaxExp :=
   PaperLib.LaurentPolynomial.minExp_le_maxExp D.jonesPolynomial
+
 /-- Jones $T$-spread $\mathrm{sp}_T(\vec{D}) \in \mathbb{N}$ of an oriented PD-code `D`. -/
 noncomputable def jonesSpread (D : OrientedPDCode n) : ℕ :=
   PaperLib.LaurentPolynomial.expSpan D.jonesPolynomial
+
 /-- Definitional unfolding of `TauCeti.OrientedPDCode.jonesSpread`. -/
 theorem jonesSpread_def (D : OrientedPDCode n) :
     D.jonesSpread = PaperLib.LaurentPolynomial.expSpan D.jonesPolynomial := (rfl)
+
 /-- Casting the Jones $T$-spread to `ℤ` equals `jonesMaxExp - jonesMinExp`. -/
 @[simp] theorem natCast_jonesSpread (D : OrientedPDCode n) :
     (D.jonesSpread : ℤ) = D.jonesMaxExp - D.jonesMinExp :=
   PaperLib.LaurentPolynomial.coe_expSpan D.jonesPolynomial
+
 /-- Relabelling half-edges and crossings preserves the Jones $T$-spread. -/
 @[simp] theorem jonesSpread_relabel (D : OrientedPDCode n) (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).jonesSpread = D.jonesSpread := by
   simp [jonesSpread_def]
+
 /-- Rotating the starting slot of a crossing preserves the Jones $T$-spread. -/
 @[simp] theorem jonesSpread_rotateCrossing (D : OrientedPDCode n) (i : Fin n) :
     (D.rotateCrossing i).jonesSpread = D.jonesSpread := by
   simp [jonesSpread_def]
+
 /-- Global orientation reversal preserves the Jones $T$-spread. -/
 @[simp] theorem jonesSpread_reverse (D : OrientedPDCode n) :
     D.reverse.jonesSpread = D.jonesSpread := by
   simp [jonesSpread_def]
+
 /-- Mirror reflection preserves the Jones $T$-spread. -/
 @[simp] theorem jonesSpread_mirror (D : OrientedPDCode n) :
     D.mirror.jonesSpread = D.jonesSpread := by
@@ -347,6 +416,7 @@ private theorem card_orbitRelQuotient_le_two_mul_closure_insert {α : Type*} [Fi
       have hy' : g (rep qK) = y := hy; change (α₀ * g⁻¹) y = α₀ (rep qK)
       rw [← hy', Perm.mul_apply, Perm.inv_def, symm_apply_apply]
   simpa only [Nat.card_prod, Nat.card_fin] using Nat.card_le_card_of_surjective φ hφ_surj
+
 /-- Each connected component of the crossing graph of `D` contains at least one crossing-bearing
 link component, so `Nat.card D.toPermutationTriple.MonodromyOrbit ≤ D.crossingComponentCount`. -/
 theorem card_monodromyOrbit_le_crossingComponentCount {n : ℕ} (D : PDCode n) :
@@ -377,6 +447,7 @@ theorem card_monodromyOrbit_le_crossingComponentCount {n : ℕ} (D : PDCode n) :
         Nat.card (Quotient (Relation.EqvGen.setoid rComp)) :=
       Nat.card_le_card_of_surjective ψ (Quotient.ind fun x ↦ ⟨⟦x⟧, rfl⟩)
     rwa [crossingComponentCount_def, ← htwo, Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
+
 private theorem stateLoopCount_add_stateLoopCount_not_le_both {n : ℕ} (D : PDCode n)
     (s : Fin n → Bool) :
     D.stateLoopCount s + D.stateLoopCount (fun i ↦ !s i) ≤ n + 2 * D.componentCount ∧
@@ -476,12 +547,14 @@ private theorem stateLoopCount_add_stateLoopCount_not_le_both {n : ℕ} (D : PDC
   have hge_s := hge s; have hge_sb := hge sbar; rw [componentCount_eq]
   exact ⟨by change D.stateLoopCount s + D.stateLoopCount sbar ≤ _; omega,
     by change D.stateLoopCount s + D.stateLoopCount sbar ≤ _; omega⟩
+
 /-- **Universal complementary-state circle bound (link-component form)**: for any PD-code `D` and
 state `s`, `D.stateLoopCount s + D.stateLoopCount (fun i ↦ !s i) ≤ n + 2 * D.componentCount`. -/
 theorem stateLoopCount_add_stateLoopCount_not_le_componentCount {n : ℕ} (D : PDCode n)
     (s : Fin n → Bool) :
     D.stateLoopCount s + D.stateLoopCount (fun i ↦ !s i) ≤ n + 2 * D.componentCount :=
   (stateLoopCount_add_stateLoopCount_not_le_both D s).1
+
 /-- **Universal complementary-state circle bound (graph-component form)**: for any PD-code `D` and
 state `s`, `ℓ_D(s) + ℓ_D(!s) ≤ n + 2 * c_gr(D) + 2 * c₀(D)`. -/
 theorem stateLoopCount_add_stateLoopCount_not_le_monodromyOrbit {n : ℕ} (D : PDCode n)
@@ -489,10 +562,12 @@ theorem stateLoopCount_add_stateLoopCount_not_le_monodromyOrbit {n : ℕ} (D : P
     D.stateLoopCount s + D.stateLoopCount (fun i ↦ !s i) ≤
       n + 2 * Nat.card D.toPermutationTriple.MonodromyOrbit + 2 * D.crossinglessComponentCount :=
   (stateLoopCount_add_stateLoopCount_not_le_both D s).2
+
 /-- For every PD-code `D`, `D.allALoopCount + D.allBLoopCount ≤ n + 2 * D.componentCount`. -/
 theorem allALoopCount_add_allBLoopCount_le_componentCount {n : ℕ} (D : PDCode n) :
     D.allALoopCount + D.allBLoopCount ≤ n + 2 * D.componentCount :=
   stateLoopCount_add_stateLoopCount_not_le_componentCount D (fun _ ↦ true)
+
 /-- For every PD-code `D`, `s_A(D) + s_B(D) ≤ n + 2 * c_gr(D) + 2 * c₀(D)`. -/
 theorem allALoopCount_add_allBLoopCount_le_monodromyOrbit {n : ℕ} (D : PDCode n) :
     D.allALoopCount + D.allBLoopCount ≤
@@ -513,12 +588,14 @@ private theorem coeff_jonesDelta_pow_succ (k : ℕ) (d : ℤ) :
   rw [pow_succ', hδ, neg_mul, add_mul, AddMonoidAlgebra.coeff_neg, Finsupp.neg_apply,
     AddMonoidAlgebra.coeff_add, Finsupp.add_apply, LaurentPolynomial.coeff_T_mul,
     LaurentPolynomial.coeff_T_mul, sub_neg_eq_add]
+
 private theorem coeff_jonesDelta_pow_eq_zero {k : ℕ} {d : ℤ}
     (hd : 2 * (k : ℤ) < d ∨ d < -2 * (k : ℤ)) :
     (jonesDelta (isUnit_T (R := ℤ) 1).unit ^ k).coeff d = 0 := by
   induction k generalizing d with
   | zero => rw [pow_zero, ← T_zero, T_apply, ite_eq_right_iff]; omega
   | succ k ih => rw [coeff_jonesDelta_pow_succ, ih (by omega), ih (by omega)]; simp
+
 private theorem coeff_jonesDelta_pow_max (k : ℕ) :
     (jonesDelta (isUnit_T (R := ℤ) 1).unit ^ k).coeff (2 * (k : ℤ)) = (-1 : ℤ) ^ k := by
   induction k with
@@ -527,6 +604,7 @@ private theorem coeff_jonesDelta_pow_max (k : ℕ) :
     rw [coeff_jonesDelta_pow_succ,
       coeff_jonesDelta_pow_eq_zero (k := k) (d := 2 * ((k + 1 : ℕ) : ℤ) + 2) (.inl (by omega)),
       add_zero, show 2 * ((k + 1 : ℕ) : ℤ) - 2 = 2 * (k : ℤ) by omega, ih, pow_succ', neg_one_mul]
+
 private theorem stateWeight_unit_T_eq (s : Fin n → Bool) :
     (stateWeight s (isUnit_T (R := ℤ) 1).unit : ℤ[T;T⁻¹]) =
       T ((n : ℤ) - 2 * (#{i : Fin n | s i = false} : ℤ)) := by
@@ -541,6 +619,7 @@ private theorem stateWeight_unit_T_eq (s : Fin n → Bool) :
   rw [Finset.natCast_card_filter, Finset.mul_sum, show (n : ℤ) = ∑ _ : Fin n, (1 : ℤ) by simp,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by cases s i <;> simp
+
 private theorem stateLoopCount_le_allA_and_allB (D : PDCode n) (s : Fin n → Bool) :
     D.stateLoopCount s ≤ D.allALoopCount + #{i : Fin n | s i = false} ∧
       D.stateLoopCount s + #{i : Fin n | s i = false} ≤ D.allBLoopCount + n := by
@@ -554,6 +633,7 @@ private theorem stateLoopCount_le_allA_and_allB (D : PDCode n) (s : Fin n → Bo
   have hsum := Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin n)))
     (fun i : Fin n ↦ s i = false)
   rw [Finset.card_univ, Fintype.card_fin] at hsum; exact ⟨hA, by omega⟩
+
 /-- **Upper degree bound**: if `0 < D.componentCount`, exponents `> n + 2 * (s_A(D) - 1)` vanish. -/
 theorem coeff_intKauffmanBracket_eq_zero_of_gt {D : PDCode n} (hc : 0 < D.componentCount) {d : ℤ}
     (hd : (n : ℤ) + 2 * ((D.allALoopCount : ℤ) - 1) < d) :
@@ -565,6 +645,7 @@ theorem coeff_intKauffmanBracket_eq_zero_of_gt {D : PDCode n} (hc : 0 < D.compon
   have hle := (stateLoopCount_le_allA_and_allB D s).1
   rw [stateWeight_unit_T_eq, LaurentPolynomial.coeff_T_mul,
     coeff_jonesDelta_pow_eq_zero (.inl (by omega))]
+
 /-- **Lower degree bound**: if `0 < D.componentCount`, every exponent strictly below
 `-n - 2 * (s_B(D) - 1)` has zero coefficient in `D.intKauffmanBracket`. -/
 theorem coeff_intKauffmanBracket_eq_zero_of_lt {D : PDCode n} (hc : 0 < D.componentCount) {d : ℤ}
@@ -577,6 +658,7 @@ theorem coeff_intKauffmanBracket_eq_zero_of_lt {D : PDCode n} (hc : 0 < D.compon
   have hle := (stateLoopCount_le_allA_and_allB D s).2
   rw [stateWeight_unit_T_eq, LaurentPolynomial.coeff_T_mul,
     coeff_jonesDelta_pow_eq_zero (.inr (by omega))]
+
 /-- If `0 < D.componentCount`, `D.kauffmanSpread ≤ 2 * n + 2 * (s_A(D) + s_B(D) - 2)`. -/
 theorem kauffmanSpread_le_of_componentCount_pos {D : PDCode n} (hc : 0 < D.componentCount) :
     D.kauffmanSpread ≤ 2 * n + 2 * (D.allALoopCount + D.allBLoopCount - 2) := by
@@ -593,10 +675,12 @@ theorem kauffmanSpread_le_of_componentCount_pos {D : PDCode n} (hc : 0 < D.compo
       exact ((PaperLib.LaurentPolynomial.minExp_eq_iff hne _).mp rfl).1
         (coeff_intKauffmanBracket_eq_zero_of_lt hc (lt_of_not_ge hlt))
     apply Int.ofNat_le.mp; rw [natCast_kauffmanSpread]; omega
+
 /-- Whenever `D.intKauffmanBracket = 1`, its Kauffman bracket spread vanishes. -/
 theorem kauffmanSpread_of_intKauffmanBracket_eq_one {D : PDCode n}
     (h1 : D.intKauffmanBracket = 1) : D.kauffmanSpread = 0 := by
   simp [kauffmanSpread_def, h1]
+
 /-- An empty PD-code (`D.componentCount = 0`) has `D.kauffmanSpread = 0`. -/
 theorem kauffmanSpread_eq_zero_of_componentCount_eq_zero {D : PDCode n}
     (hc : D.componentCount = 0) : D.kauffmanSpread = 0 := by
@@ -604,6 +688,7 @@ theorem kauffmanSpread_eq_zero_of_componentCount_eq_zero {D : PDCode n}
   subst hn; have hc0 : D.crossinglessComponentCount = 0 := by simpa [componentCount_eq] using hc
   exact kauffmanSpread_of_intKauffmanBracket_eq_one (by
     rw [intKauffmanBracket_def, kauffmanBracket_eq_jonesDelta_pow, hc0]; rfl)
+
 /-- Unconditional link-component bound: `D.kauffmanSpread ≤ 4 * n + 4 * (D.componentCount - 1)`. -/
 theorem kauffmanSpread_le_add_componentCount (D : PDCode n) :
     D.kauffmanSpread ≤ 4 * n + 4 * (D.componentCount - 1) := by
@@ -611,6 +696,7 @@ theorem kauffmanSpread_le_add_componentCount (D : PDCode n) :
   · rw [kauffmanSpread_eq_zero_of_componentCount_eq_zero hc]; exact Nat.zero_le _
   · have hsp := kauffmanSpread_le_of_componentCount_pos (Nat.pos_of_ne_zero hc)
     have hsum := D.allALoopCount_add_allBLoopCount_le_componentCount; omega
+
 /-- Unconditional graph-component bound on `D.kauffmanSpread`. -/
 theorem kauffmanSpread_le_add_monodromyOrbit (D : PDCode n) :
     D.kauffmanSpread ≤ 4 * n +
@@ -627,15 +713,18 @@ theorem kauffmanSpread_le_add_monodromyOrbit (D : PDCode n) :
       · have : Nonempty D.toPermutationTriple.MonodromyOrbit := ⟨Quotient.mk'' ⟨0, by omega⟩⟩
         have hcard_pos : 0 < Nat.card D.toPermutationTriple.MonodromyOrbit := Nat.card_pos; omega
     omega
+
 /-- Whenever `D.componentCount ≤ 1`, `D.kauffmanSpread ≤ 4 * n`. -/
 theorem kauffmanSpread_le_four_mul_of_componentCount_le_one {D : PDCode n}
     (hc : D.componentCount ≤ 1) : D.kauffmanSpread ≤ 4 * n := by
   have h := D.kauffmanSpread_le_add_componentCount; omega
+
 /-- Whenever `c_gr(D) + c₀(D) ≤ 1`, `D.kauffmanSpread ≤ 4 * n`. -/
 theorem kauffmanSpread_le_four_mul_of_monodromyOrbit_add_le_one {D : PDCode n}
     (hm : Nat.card D.toPermutationTriple.MonodromyOrbit + D.crossinglessComponentCount ≤ 1) :
     D.kauffmanSpread ≤ 4 * n := by
   have h := D.kauffmanSpread_le_add_monodromyOrbit; omega
+
 /-- Leading coefficient `(-1) ^ (s_A(D) - 1)` at `n + 2 * (s_A(D) - 1)` for plus-adequate `D`. -/
 theorem IsPlusAdequate.coeff_intKauffmanBracket_max {D : PDCode n} (hD : D.IsPlusAdequate)
     (hc : 0 < D.componentCount) :
@@ -672,11 +761,13 @@ theorem IsPlusAdequate.coeff_intKauffmanBracket_max {D : PDCode n} (hD : D.IsPlu
     rw [stateWeight_unit_T_eq, LaurentPolynomial.coeff_T_mul,
       coeff_jonesDelta_pow_eq_zero (.inl (by omega))]
   · intro hmem; exact absurd (mem_univ _) hmem
+
 /-- Every plus-adequate PD-code with `0 < D.componentCount` has nonzero integer Kauffman bracket. -/
 theorem IsPlusAdequate.intKauffmanBracket_ne_zero {D : PDCode n} (hD : D.IsPlusAdequate)
     (hc : 0 < D.componentCount) : D.intKauffmanBracket ≠ 0 := fun h0 ↦
   pow_ne_zero _ (by decide : (-1 : ℤ) ≠ 0) ((hD.coeff_intKauffmanBracket_max hc).symm.trans
     (by simp [h0]))
+
 /-- For plus-adequate `D` (`0 < D.componentCount`), `D.kauffmanMaxExp = n + 2 * (s_A(D) - 1)`. -/
 theorem IsPlusAdequate.kauffmanMaxExp_eq {D : PDCode n} (hD : D.IsPlusAdequate)
     (hc : 0 < D.componentCount) :
@@ -684,6 +775,7 @@ theorem IsPlusAdequate.kauffmanMaxExp_eq {D : PDCode n} (hD : D.IsPlusAdequate)
   (PaperLib.LaurentPolynomial.maxExp_eq_iff (hD.intKauffmanBracket_ne_zero hc) _).mpr
     ⟨(hD.coeff_intKauffmanBracket_max hc).trans_ne (pow_ne_zero _ (by decide)),
       fun _ hgt ↦ coeff_intKauffmanBracket_eq_zero_of_gt hc hgt⟩
+
 /-- Lowest coefficient `(-1) ^ (s_B(D) - 1)` at `-n - 2 * (s_B(D) - 1)` for minus-adequate `D`. -/
 theorem IsMinusAdequate.coeff_intKauffmanBracket_min {D : PDCode n} (hD : D.IsMinusAdequate)
     (hc : 0 < D.componentCount) :
@@ -694,11 +786,13 @@ theorem IsMinusAdequate.coeff_intKauffmanBracket_min {D : PDCode n} (hD : D.IsMi
   rw [intKauffmanBracket_mirror, LaurentPolynomial.invert_apply, allALoopCount_mirror] at hmax
   rwa [show -((n : ℤ) + 2 * ((D.allBLoopCount : ℤ) - 1)) =
     -(n : ℤ) - 2 * ((D.allBLoopCount : ℤ) - 1) by ring] at hmax
+
 /-- Every minus-adequate PD-code with `0 < D.componentCount` has `D.intKauffmanBracket ≠ 0`. -/
 theorem IsMinusAdequate.intKauffmanBracket_ne_zero {D : PDCode n} (hD : D.IsMinusAdequate)
     (hc : 0 < D.componentCount) : D.intKauffmanBracket ≠ 0 := fun h0 ↦
   pow_ne_zero _ (by decide : (-1 : ℤ) ≠ 0) ((hD.coeff_intKauffmanBracket_min hc).symm.trans
     (by simp [h0]))
+
 /-- For minus-adequate `D` (`0 < D.componentCount`), `D.kauffmanMinExp = -n - 2 * (s_B(D) - 1)`. -/
 theorem IsMinusAdequate.kauffmanMinExp_eq {D : PDCode n} (hD : D.IsMinusAdequate)
     (hc : 0 < D.componentCount) :
@@ -706,10 +800,12 @@ theorem IsMinusAdequate.kauffmanMinExp_eq {D : PDCode n} (hD : D.IsMinusAdequate
   have hm : D.mirror.IsPlusAdequate := (isPlusAdequate_mirror_iff D).mpr hD
   have hmax := hm.kauffmanMaxExp_eq (by simpa using hc)
   rw [kauffmanMaxExp_mirror, allALoopCount_mirror] at hmax; omega
+
 /-- Every adequate PD-code with `0 < D.componentCount` has nonzero integer Kauffman bracket. -/
 theorem IsAdequate.intKauffmanBracket_ne_zero {D : PDCode n} (hD : D.IsAdequate)
     (hc : 0 < D.componentCount) : D.intKauffmanBracket ≠ 0 :=
   hD.1.intKauffmanBracket_ne_zero hc
+
 /-- **Exact Kauffman bracket spread of an adequate diagram**:
 `D.kauffmanSpread = 2 * n + 2 * (D.allALoopCount + D.allBLoopCount - 2)`. -/
 theorem IsAdequate.kauffmanSpread_eq {D : PDCode n} (hD : D.IsAdequate)
@@ -748,6 +844,7 @@ private theorem neg_unit_T_cube_zpow (k : ℤ) :
       pow_succ, map_mul, show (C ((-1 : ℤ) ^ m) * T (3 * -(m : ℤ))) * (C (-1) * T (-3)) =
         (C ((-1 : ℤ) ^ m) * C (-1)) * (T (3 * -(m : ℤ)) * T (-3)) by ring, ← T_add]
     exact congrArg (_ * T ·) (by ring)
+
 private theorem expSpan_neg (p : ℤ[T;T⁻¹]) : expSpan (-p) = expSpan p := by
   have hmax (q : ℤ[T;T⁻¹]) : maxExp (-q) = maxExp q := by
     rcases eq_or_ne q 0 with rfl | hq
@@ -756,11 +853,13 @@ private theorem expSpan_neg (p : ℤ[T;T⁻¹]) : expSpan (-p) = expSpan p := by
         ⟨by simpa using coeff_maxExp_ne_zero hq,
           fun m hm ↦ by simpa using coeff_eq_zero_of_maxExp_lt q hm⟩
   rw [expSpan_def, expSpan_def, hmax, minExp_def, minExp_def, map_neg, hmax]
+
 private theorem expSpan_C_mul_T_mul {s : ℤ} (hs : s = 1 ∨ s = -1) (e : ℤ) (p : ℤ[T;T⁻¹]) :
     expSpan ((C s * T e) * p) = expSpan p := by
   rcases hs with rfl | rfl
   · rw [map_one, one_mul, expSpan_T_mul]
   · rw [map_neg, map_one, neg_one_mul, neg_mul, expSpan_neg, expSpan_T_mul]
+
 /-- **Unoriented Reidemeister invariance of the Kauffman bracket spread**: if
 `PDCode.ReidemeisterEquiv D D'`, then `D.kauffmanSpread = D'.kauffmanSpread`. -/
 theorem ReidemeisterEquiv.kauffmanSpread_eq {n m : ℕ} {D : PDCode n} {D' : PDCode m}
@@ -802,6 +901,7 @@ private theorem coeff_eval₂_C_T_neg_two (f : ℤ[T;T⁻¹]) (d : ℤ) :
     · simp only [he, ↓reduceIte]; split_ifs with h1
       · exfalso; exact he ⟨-n, by omega⟩
       · rfl
+
 /-- **Comparison between the Kauffman bracket spread and Jones $T$-spread**:
 `D.toPDCode.kauffmanSpread = 2 * D.jonesSpread`. -/
 theorem kauffmanSpread_toPDCode {n : ℕ} (D : OrientedPDCode n) :
@@ -841,6 +941,7 @@ theorem kauffmanSpread_toPDCode {n : ℕ} (D : OrientedPDCode n) :
       · rfl
     apply Int.ofNat_inj.mp
     rw [coe_expSpan, Nat.cast_mul, Nat.cast_ofNat, coe_expSpan, hmax_q, hmin_q]; omega
+
 /-- Oriented Reidemeister equivalence preserves the Jones $T$-spread. -/
 theorem ReidemeisterEquiv.jonesSpread_eq {n m : ℕ} {D : OrientedPDCode n} {D' : OrientedPDCode m}
     (h : ReidemeisterEquiv D D') : D.jonesSpread = D'.jonesSpread := by
@@ -902,6 +1003,7 @@ theorem isAdequate_rightHandedTrefoilPDCode : rightHandedTrefoilPDCode.toPDCode.
       rintro ⟨i, s⟩; fin_cases i <;> fin_cases s <;>
         simp [g, slotSmoothing_true, Equiv.swap_apply_def]
     refine ⟨hnot_same _ g hinv ?_, hnot_same _ g hinv ?_⟩ <;> (fin_cases c <;> simp [g])
+
 /-- The `1`-crossing kink `PDCode.kink` is plus-adequate (`s_A = 2`, `s_B = 1`). -/
 theorem isPlusAdequate_kink : kink.IsPlusAdequate := by
   intro c; obtain rfl : c = 0 := Subsingleton.elim c 0
@@ -910,6 +1012,7 @@ theorem isPlusAdequate_kink : kink.IsPlusAdequate := by
   have h2 := kink.card_circlesAt_le_two (fun _ ↦ true) 0
   have h3 := (kink.circlesAt_nonempty (fun _ ↦ false) 0).card_pos
   rw [stateLoopCount_kink_true, stateLoopCount_kink_false] at h1; omega
+
 /-- The `1`-crossing kink `PDCode.kink` is not minus-adequate. -/
 theorem not_isMinusAdequate_kink : ¬ kink.IsMinusAdequate := by
   intro h; have h0 := h 0
@@ -917,11 +1020,14 @@ theorem not_isMinusAdequate_kink : ¬ kink.IsMinusAdequate := by
     (c := 0) (fun j hj ↦ absurd (Subsingleton.elim j 0) hj)
   have h2 := kink.card_circlesAt_le_two (fun _ ↦ true) 0
   rw [stateLoopCount_kink_true, stateLoopCount_kink_false, h0] at h1; omega
+
 /-- The mirrored `1`-crossing kink `PDCode.kink.mirror` is not plus-adequate. -/
 theorem not_isPlusAdequate_kink_mirror : ¬ kink.mirror.IsPlusAdequate := by
   rw [isPlusAdequate_mirror_iff]; exact not_isMinusAdequate_kink
+
 /-- The `1`-crossing kink `PDCode.kink` is not adequate. -/
 theorem not_isAdequate_kink : ¬ kink.IsAdequate := fun h ↦ not_isMinusAdequate_kink h.2
+
 /-- The `1`-crossing kink `PDCode.kink` has `kauffmanSpread = 0 < 4 * 1`. -/
 @[simp] theorem kauffmanSpread_kink : kink.kauffmanSpread = 0 := by
   rw [reidemeisterEquiv_kink_unknot.kauffmanSpread_eq]

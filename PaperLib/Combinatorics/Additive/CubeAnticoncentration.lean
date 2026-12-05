@@ -328,6 +328,7 @@ end LinearMap
 section Witnesses
 
 local instance instFactPrimeThreeAnticonc : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveAnticonc : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 namespace LinearMap

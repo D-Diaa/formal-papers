@@ -59,20 +59,28 @@ open TauCeti
 namespace Hardy
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev L2R := Lp ℂ 2 (volume : Measure ℝ)
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev LinfR := Lp ℂ ∞ (volume : Measure ℝ)
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma cont_toC : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
 
 private def radialSeqM (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeqM_pos (n : ℕ) : 0 < radialSeqM n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp only [radialSeqM]; linarith
+
 private lemma radialSeqM_lt_one (n : ℕ) : radialSeqM n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeqM : Tendsto radialSeqM atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr
@@ -121,6 +129,7 @@ private lemma memLp_top_comp_cayleyBoundaryToReal (b : LinfR) :
   exact Lp.eLpNorm_lt_top b
 
 private def cayleyLinfFwd (a : LinfT) : LinfR := (memLp_top_comp_cayleyRealToCircle a).toLp _
+
 private def cayleyLinfInv (b : LinfR) : LinfT := (memLp_top_comp_cayleyBoundaryToReal b).toLp _
 
 private lemma cayleyLinfFwd_ae (a : LinfT) :

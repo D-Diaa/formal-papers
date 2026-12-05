@@ -73,6 +73,7 @@ def allowedSubmodule (P : PathComplex V) (R : Type*) [CommRing R] (p : ℕ) :
   zero_mem' _ _ := rfl
   add_mem' ha hb γ hγ := by simp [ha γ hγ, hb γ hγ]
   smul_mem' c _ ha γ hγ := by simp [ha γ hγ]
+
 @[simp, grind =] theorem mem_allowedSubmodule_iff (P : PathComplex V) {R : Type*} [CommRing R]
     {p : ℕ} {v : RegularPathSpace R V p} :
     v ∈ P.allowedSubmodule R p ↔ ∀ γ ∉ P.allowed p, v γ = 0 := by rfl
@@ -145,6 +146,7 @@ noncomputable def allowedSubmoduleEquivFinsupp (P : PathComplex V) (R : Type u) 
         rw [hsmul, map_smul, map_smul, ih]
     exact fun v ↦ hspan v.1 v.2 v.2
   { toL with invFun := invL, left_inv := hleft, right_inv := hright }
+
 @[simp, grind =] theorem allowedSubmoduleEquivFinsupp_apply (P : PathComplex V) (R : Type u)
     [CommRing R] {p : ℕ} (v : P.allowedSubmodule R p) (γ : P.allowed p) :
     P.allowedSubmoduleEquivFinsupp R p v γ = v.1 γ.1 := by rfl
@@ -153,6 +155,7 @@ noncomputable def allowedSubmoduleEquivFinsupp (P : PathComplex V) (R : Type u) 
 noncomputable def allowedBasis (P : PathComplex V) (R : Type u) [CommRing R] (p : ℕ) :
     Module.Basis (P.allowed p) R (P.allowedSubmodule R p) :=
   Module.Basis.ofRepr (P.allowedSubmoduleEquivFinsupp R p)
+
 @[simp] theorem allowedBasis_coe_apply (P : PathComplex V) (R : Type u) [CommRing R] {p : ℕ}
     (γ : P.allowed p) :
     (P.allowedBasis R p γ : RegularPathSpace R V p) = regBasisElem R γ.1 := by
@@ -178,9 +181,11 @@ noncomputable def invariantSubmodule (P : PathComplex V) (R : Type*) [CommRing R
 
 @[simp, grind =] theorem invariantSubmodule_zero (P : PathComplex V) (R : Type*) [CommRing R] :
     P.invariantSubmodule R 0 = P.allowedSubmodule R 0 := by rfl
+
 theorem invariantSubmodule_succ (P : PathComplex V) (R : Type*) [CommRing R] (p : ℕ) :
     P.invariantSubmodule R (p + 1) = P.allowedSubmodule R (p + 1) ⊓
       (P.allowedSubmodule R p).comap (regularBoundary R V p) := by rfl
+
 @[grind =] theorem mem_invariantSubmodule_succ (P : PathComplex V) {R : Type*} [CommRing R]
     {p : ℕ} {v : RegularPathSpace R V (p + 1)} :
     v ∈ P.invariantSubmodule R (p + 1) ↔
@@ -330,8 +335,10 @@ noncomputable def invariantBoundaryPrev (P : PathComplex V) (R : Type u) [CommRi
     (p : ℕ) → P.invariantSubmodule R p →ₗ[R] RegularPathSpace R V (p - 1)
   | 0 => 0
   | p + 1 => (P.invariantSubmodule R p).subtype.comp (P.invariantBoundary R p)
+
 @[simp] theorem ker_invariantBoundaryPrev_zero (P : PathComplex V) (R : Type u) [CommRing R] :
     LinearMap.ker (P.invariantBoundaryPrev R 0) = ⊤ := LinearMap.ker_zero
+
 @[simp] theorem ker_invariantBoundaryPrev_succ (P : PathComplex V) (R : Type u) [CommRing R]
     (p : ℕ) : LinearMap.ker (P.invariantBoundaryPrev R (p + 1)) =
       LinearMap.ker (P.invariantBoundary R p) := by
@@ -346,6 +353,7 @@ noncomputable def invariantToCycles (P : PathComplex V) (R : Type u) [CommRing R
     | succ m =>
       rw [ker_invariantBoundaryPrev_succ, LinearMap.mem_ker]
       exact P.invariantBoundary_invariantBoundary v
+
 @[simp] theorem invariantToCycles_coe (P : PathComplex V) (R : Type u) [CommRing R] {p : ℕ}
     (v : P.invariantSubmodule R (p + 1)) :
     (P.invariantToCycles R p v : P.invariantSubmodule R p) = P.invariantBoundary R p v := by rfl
@@ -353,6 +361,7 @@ noncomputable def invariantToCycles (P : PathComplex V) (R : Type u) [CommRing R
 /-- The `p`-th GLMY path homology `R`-module $H_p(P; R) := H_p(\Omega_\bullet(P; R))$. -/
 noncomputable def pathHomology (P : PathComplex V) (R : Type u) [CommRing R] (p : ℕ) :
     ModuleCat.{max u v} R := (P.chainComplex R).homology (p : ℤ)
+
 theorem pathHomology_def (P : PathComplex V) (R : Type u) [CommRing R] (p : ℕ) :
     P.pathHomology R p = (P.chainComplex R).homology (p : ℤ) := by rfl
 
@@ -586,8 +595,10 @@ instance instModuleFinitePathHomology {R : Type u} [CommRing R] [IsNoetherianRin
 degree `N`. -/
 def HasBoundedInvariant (P : PathComplex V) (R : Type*) [CommRing R] : Prop :=
   ∃ N : ℕ, ∀ p > N, Subsingleton (P.invariantSubmodule R p)
+
 theorem hasBoundedInvariant_def (P : PathComplex V) (R : Type*) [CommRing R] :
     P.HasBoundedInvariant R = ∃ N : ℕ, ∀ p > N, Subsingleton (P.invariantSubmodule R p) := by rfl
+
 @[grind =] theorem hasBoundedInvariant_iff (P : PathComplex V) (R : Type*) [CommRing R] :
     P.HasBoundedInvariant R ↔ ∃ N : ℕ, ∀ p > N, Subsingleton (P.invariantSubmodule R p) := by rfl
 
@@ -684,24 +695,29 @@ section FinThreeWitnesses
 /-- Directed `2`-path `0 → 1 → 2` on `Fin 3` without the shortcut arc `0 → 2`. -/
 def directedTwoPathFin3 : Digraph (Fin 3) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2)
+
 /-- Constructive decidability of adjacency in `directedTwoPathFin3`. -/
 instance instDecidableRelDirectedTwoPathFin3Adj : DecidableRel directedTwoPathFin3.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2)))
+
 /-- `directedTwoPathFin3` is loopless. -/
 theorem isLoopless_directedTwoPathFin3 : directedTwoPathFin3.IsLoopless := by
   intro v hv; rcases hv with ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> exact absurd h (by decide)
 
 /-- Transitive triangle on `Fin 3` with arcs `0 → 1`, `1 → 2`, and `0 → 2`. -/
 def transitiveTriangleFin3 : Digraph (Fin 3) where Adj u v := u < v
+
 /-- Constructive decidability of adjacency in `transitiveTriangleFin3`. -/
 instance instDecidableRelTransitiveTriangleFin3Adj : DecidableRel transitiveTriangleFin3.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u < v))
+
 /-- `transitiveTriangleFin3` is loopless. -/
 theorem isLoopless_transitiveTriangleFin3 : transitiveTriangleFin3.IsLoopless :=
   fun _ hv ↦ lt_irrefl _ hv
 
 private def path012Fin3 : RegularPath (Fin 3) 2 :=
   ⟨![0, 1, 2], ElementaryPath.isRegular_iff.mpr fun k ↦ by fin_cases k <;> decide⟩
+
 private theorem eq_path012Fin3_of_mem_directedTwoPath {γ : RegularPath (Fin 3) 2}
     (hγ : γ ∈ (directedTwoPathFin3.pathComplex isLoopless_directedTwoPathFin3).allowed 2) :
     γ = path012Fin3 := by

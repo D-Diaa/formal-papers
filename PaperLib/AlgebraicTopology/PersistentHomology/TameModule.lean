@@ -51,21 +51,26 @@ transition map `X.map (homOfLE hsu)` across `(s, u]` avoiding `{t 1, …, t k}` 
 def tameGridAxiom (X : NNReal ⥤ ModuleCat.{u} K) {k : ℕ} (t : Fin (k + 1) → NNReal) : Prop :=
   StrictMono t ∧ t 0 = 0 ∧ ∀ ⦃s u : NNReal⦄ (hsu : s ≤ u),
     (∀ i : Fin k, ¬ (s < t i.succ ∧ t i.succ ≤ u)) → IsIso (X.map (homOfLE hsu))
+
 /-- Definitional unfolding of `CategoryTheory.tameGridAxiom`. -/
 lemma tameGridAxiom_def (X : NNReal ⥤ ModuleCat.{u} K) {k : ℕ} (t : Fin (k + 1) → NNReal) :
     tameGridAxiom X t = (StrictMono t ∧ t 0 = 0 ∧ ∀ ⦃s u : NNReal⦄ (hsu : s ≤ u),
       (∀ i : Fin k, ¬ (s < t i.succ ∧ t i.succ ≤ u)) → IsIso (X.map (homOfLE hsu))) := rfl
+
 /-- Logical characterization of `CategoryTheory.tameGridAxiom`. -/
 @[grind =] lemma tameGridAxiom_iff {X : NNReal ⥤ ModuleCat.{u} K} {k : ℕ}
     {t : Fin (k + 1) → NNReal} : tameGridAxiom X t ↔ StrictMono t ∧ t 0 = 0 ∧
       ∀ ⦃s u : NNReal⦄ (hsu : s ≤ u),
         (∀ i : Fin k, ¬ (s < t i.succ ∧ t i.succ ≤ u)) → IsIso (X.map (homOfLE hsu)) := Iff.rfl
+
 /-- Strict monotonicity of a tame grid `t`. -/
 lemma tameGridAxiom.strictMono {X : NNReal ⥤ ModuleCat.{u} K} {k : ℕ} {t : Fin (k + 1) → NNReal}
     (ht : tameGridAxiom X t) : StrictMono t := ht.1
+
 /-- Basepoint condition `t 0 = 0` of a tame grid `t`. -/
 lemma tameGridAxiom.zero_eq {X : NNReal ⥤ ModuleCat.{u} K} {k : ℕ} {t : Fin (k + 1) → NNReal}
     (ht : tameGridAxiom X t) : t 0 = 0 := ht.2.1
+
 /-- Interval constancy of `X` away from positive grid points of `t`. -/
 theorem tameGridAxiom.isIso_map {X : NNReal ⥤ ModuleCat.{u} K} {k : ℕ} {t : Fin (k + 1) → NNReal}
     (ht : tameGridAxiom X t) {s u : NNReal} (hsu : s ≤ u)
@@ -80,12 +85,14 @@ theorem tameGridAxiom.isIso_map_of_mem_Ico {X : NNReal ⥤ ModuleCat.{u} K} {k :
   rcases lt_or_ge i j with hij | hij
   · exact not_lt_of_ge ((ht.strictMono.monotone hij).trans hs) hlt
   · exact not_lt_of_ge ((ht.strictMono.monotone (Fin.succ_le_succ_iff.mpr hij)).trans hle) hu
+
 /-- Constancy of `X` on the terminal ray `[t (Fin.last k), ∞)`. -/
 theorem tameGridAxiom.isIso_map_of_last_le {X : NNReal ⥤ ModuleCat.{u} K} {k : ℕ}
     {t : Fin (k + 1) → NNReal} (ht : tameGridAxiom X t) {s u : NNReal}
     (hs : t (Fin.last k) ≤ s) (hsu : s ≤ u) : IsIso (X.map (homOfLE hsu)) :=
   ht.isIso_map hsu fun i ⟨hlt, _⟩ ↦
     not_lt_of_ge ((ht.strictMono.monotone (Fin.le_last i.succ)).trans hs) hlt
+
 /-- Transfer of `tameGridAxiom` across a natural isomorphism of persistence modules. -/
 theorem tameGridAxiom.of_iso {X Y : NNReal ⥤ ModuleCat.{u} K} {k : ℕ} {t : Fin (k + 1) → NNReal}
     (ht : tameGridAxiom X t) (e : X ≅ Y) : tameGridAxiom Y t := by
@@ -94,6 +101,7 @@ theorem tameGridAxiom.of_iso {X Y : NNReal ⥤ ModuleCat.{u} K} {k : ℕ} {t : F
   have heq : Y.map (homOfLE hsu) = e.inv.app s ≫ X.map (homOfLE hsu) ≫ e.hom.app u := by
     rw [e.hom.naturality (homOfLE hsu), Iso.inv_hom_id_app_assoc]
   rw [heq]; infer_instance
+
 /-- Refinement of a tame grid along a finer strictly increasing grid starting at `0`. -/
 theorem tameGridAxiom.refine {X : NNReal ⥤ ModuleCat.{u} K} {k k' : ℕ}
     {t : Fin (k + 1) → NNReal} {t' : Fin (k' + 1) → NNReal} (ht : tameGridAxiom X t)
@@ -110,23 +118,28 @@ noncomputable def gridOfFinset (S : Finset NNReal) :
     Fin ((insert (0 : NNReal) S).card - 1 + 1) → NNReal :=
   (insert (0 : NNReal) S).orderEmbOfFin
     (Nat.sub_add_cancel (Finset.card_pos.mpr ⟨0, Finset.mem_insert_self 0 S⟩)).symm
+
 /-- Definitional unfolding of `CategoryTheory.gridOfFinset`. -/
 lemma gridOfFinset_def (S : Finset NNReal) : gridOfFinset S = (insert (0 : NNReal) S).orderEmbOfFin
     (Nat.sub_add_cancel (Finset.card_pos.mpr ⟨0, Finset.mem_insert_self 0 S⟩)).symm := rfl
+
 private lemma strictMono_gridOfFinset (S : Finset NNReal) : StrictMono (gridOfFinset S) :=
   ((insert (0 : NNReal) S).orderEmbOfFin _).strictMono
+
 private lemma gridOfFinset_zero (S : Finset NNReal) : gridOfFinset S 0 = 0 := by
   have hcard : (insert (0 : NNReal) S).card = (insert (0 : NNReal) S).card - 1 + 1 :=
     (Nat.sub_add_cancel (Finset.card_pos.mpr ⟨0, Finset.mem_insert_self 0 S⟩)).symm
   change (insert (0 : NNReal) S).orderEmbOfFin hcard ⟨0, Nat.succ_pos _⟩ = 0
   rw [Finset.orderEmbOfFin_zero hcard (Nat.succ_pos _)]
   exact le_antisymm (Finset.min'_le _ 0 (Finset.mem_insert_self 0 S)) bot_le
+
 private lemma mem_range_gridOfFinset {S : Finset NNReal} {x : NNReal} (hx : x ∈ S) :
     ∃ j, x = gridOfFinset S j := by
   have hmem : x ∈ Set.range (gridOfFinset S) := by
     rw [gridOfFinset, Finset.range_orderEmbOfFin]
     exact Finset.mem_coe.mpr (Finset.mem_insert_of_mem hx)
   rcases hmem with ⟨j, rfl⟩; exact ⟨j, rfl⟩
+
 /-- Any two tame grids admit a common strictly increasing refinement. -/
 theorem exists_common_tameGridAxiom {X₁ X₂ : NNReal ⥤ ModuleCat.{u} K} {k₁ k₂ : ℕ}
     {t₁ : Fin (k₁ + 1) → NNReal} {t₂ : Fin (k₂ + 1) → NNReal}
@@ -147,25 +160,32 @@ is finite-dimensional over `K` and `X` admits a finite tame grid. -/
 def IsTamePersistence (K : Type u) [Field K] (X : NNReal ⥤ ModuleCat.{u} K) : Prop :=
   (∀ s : NNReal, FiniteDimensional K (X.obj s)) ∧
     ∃ (k : ℕ) (t : Fin (k + 1) → NNReal), tameGridAxiom X t
+
 /-- Definitional unfolding of `CategoryTheory.IsTamePersistence`. -/
 lemma isTamePersistence_def (K : Type u) [Field K] (X : NNReal ⥤ ModuleCat.{u} K) :
     IsTamePersistence K X = ((∀ s : NNReal, FiniteDimensional K (X.obj s)) ∧
       ∃ (k : ℕ) (t : Fin (k + 1) → NNReal), tameGridAxiom X t) := rfl
+
 /-- Logical characterization of `CategoryTheory.IsTamePersistence`. -/
 @[grind =] lemma isTamePersistence_iff {K : Type u} [Field K] {X : NNReal ⥤ ModuleCat.{u} K} :
     IsTamePersistence K X ↔ (∀ s : NNReal, FiniteDimensional K (X.obj s)) ∧
       ∃ (k : ℕ) (t : Fin (k + 1) → NNReal), tameGridAxiom X t := Iff.rfl
+
 /-- The object property `IsTamePersistence K` on `NNReal ⥤ ModuleCat.{u} K`. -/
 def tamePersistenceProperty (K : Type u) [Field K] :
     ObjectProperty (NNReal ⥤ ModuleCat.{u} K) := IsTamePersistence K
+
 /-- Definitional unfolding of `CategoryTheory.tamePersistenceProperty`. -/
 lemma tamePersistenceProperty_def (K : Type u) [Field K] :
     tamePersistenceProperty K = IsTamePersistence K := rfl
+
 /-- Logical characterization of `CategoryTheory.tamePersistenceProperty`. -/
 @[simp, grind =] lemma tamePersistenceProperty_iff {K : Type u} [Field K]
     {X : NNReal ⥤ ModuleCat.{u} K} : tamePersistenceProperty K X ↔ IsTamePersistence K X := Iff.rfl
+
 /-- The full subcategory of 1-parameter tame persistence modules over a field `K`. -/
 abbrev TamePersistenceModule (K : Type u) [Field K] := (tamePersistenceProperty K).FullSubcategory
+
 /-- Every stalk `M.obj.obj s` of a `TamePersistenceModule K` is finite-dimensional over `K`. -/
 instance instFiniteDimensionalTamePersistenceObj (K : Type u) [Field K]
     (M : TamePersistenceModule K) (s : NNReal) : FiniteDimensional K (M.obj.obj s) :=

@@ -606,13 +606,21 @@ namespace FractalReal
 @[simp] theorem ofReal_toReal {α : ℝ} (x : FractalReal α) : ofReal α x.toReal = x := rfl
 
 instance (α : ℝ) : Zero (FractalReal α) := ⟨⟨0⟩⟩
+
 instance (α : ℝ) : Inhabited (FractalReal α) := ⟨0⟩
+
 instance (α : ℝ) : One (FractalReal α) := ⟨⟨1⟩⟩
+
 instance (α : ℝ) : Add (FractalReal α) := ⟨fun x y ↦ ⟨x.toReal + y.toReal⟩⟩
+
 instance (α : ℝ) : Neg (FractalReal α) := ⟨fun x ↦ ⟨-x.toReal⟩⟩
+
 instance (α : ℝ) : Sub (FractalReal α) := ⟨fun x y ↦ ⟨x.toReal - y.toReal⟩⟩
+
 instance (α : ℝ) : Mul (FractalReal α) := ⟨fun x y ↦ ⟨x.toReal * y.toReal⟩⟩
+
 instance (α : ℝ) : LE (FractalReal α) := ⟨fun x y ↦ x.toReal ≤ y.toReal⟩
+
 instance (α : ℝ) : LT (FractalReal α) := ⟨fun x y ↦ x.toReal < y.toReal⟩
 
 /-- Real coordinate of `0 : FractalReal α`. -/

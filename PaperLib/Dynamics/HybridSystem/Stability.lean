@@ -1426,18 +1426,22 @@ theorem exists_isUGpAS_nontrivial :
       simp_rw [hdist_sq]; linarith
   have hug : H.IsUGpAS {0} := isUGpAS_of_lyapunov hL
   exact ⟨H, {0}, hug, hug.isKLStableOn_univ⟩
+
 /-- Positive `[Nontrivial]` witness for `HybridInclusion.IsUniformlyGloballyStable`. -/
 theorem exists_isUniformlyGloballyStable_nontrivial :
     ∃ (H : HybridInclusion ℝ) (A : Set ℝ), H.IsUniformlyGloballyStable A :=
   let ⟨H, A, hug, _⟩ := exists_isUGpAS_nontrivial; ⟨H, A, hug.isUniformlyGloballyStable⟩
+
 /-- Positive `[Nontrivial]` witness for `HybridInclusion.IsUniformlyGloballyPreAttractive`. -/
 theorem exists_isUniformlyGloballyPreAttractive_nontrivial :
     ∃ (H : HybridInclusion ℝ) (A : Set ℝ), H.IsUniformlyGloballyPreAttractive A :=
   let ⟨H, A, hug, _⟩ := exists_isUGpAS_nontrivial; ⟨H, A, hug.isUniformlyGloballyPreAttractive⟩
+
 /-- Positive `[Nontrivial]` witness for `HybridInclusion.IsKLStableOn`. -/
 theorem exists_isKLStableOn_nontrivial :
     ∃ (H : HybridInclusion ℝ) (A B : Set ℝ), H.IsKLStableOn A B :=
   let ⟨H, A, _, hkl⟩ := exists_isUGpAS_nontrivial; ⟨H, A, Set.univ, hkl⟩
+
 /-- Negative `[Nontrivial]` witness for `HybridInclusion.IsUniformlyGloballyPreAttractive`,
 `IsUGpAS`, and `IsKLStableOn`. -/
 theorem exists_not_isUGpAS_nontrivial :
@@ -1454,6 +1458,7 @@ theorem exists_not_isUGpAS_nontrivial :
     simp [Metric.infDist_singleton] at hle; linarith
   exact ⟨H, {0}, hnot_attr, fun h ↦ hnot_attr h.isUniformlyGloballyPreAttractive,
     fun h ↦ hnot_attr h.isUGpAS_of_univ.isUniformlyGloballyPreAttractive⟩
+
 /-- Negative `[Nontrivial]` witness for `HybridInclusion.IsUniformlyGloballyStable`. -/
 theorem exists_not_isUniformlyGloballyStable_nontrivial :
     ∃ (H : HybridInclusion ℝ) (A : Set ℝ), ¬ H.IsUniformlyGloballyStable A := by

@@ -485,14 +485,17 @@ theorem mextDeriv_symDarbouxForm_apply (p v₁ v₂ : ℂ × ℝ) :
 
 /-- Canonical contact frame vector `X_0(w, t) = (1, w.im / 2)`. -/
 @[expose] def symX (p : ℂ × ℝ) : ℂ × ℝ := (1, p.1.im / 2)
+
 theorem symX_def (p : ℂ × ℝ) : symX p = (1, p.1.im / 2) := rfl
 
 /-- Canonical contact frame vector `Y_0(w, t) = (I, -w.re / 2)`. -/
 @[expose] def symY (p : ℂ × ℝ) : ℂ × ℝ := (Complex.I, -p.1.re / 2)
+
 theorem symY_def (p : ℂ × ℝ) : symY p = (Complex.I, -p.1.re / 2) := rfl
 
 /-- Canonical Reeb vector `R_0 = (0, 1)`. -/
 @[expose] def symR : ℂ × ℝ := (0, 1)
+
 theorem symR_def : symR = (0, 1) := rfl
 
 /-- Horizontal lift `u ↦ (u, -(1/2) ω(w, u))` into `ker(α_sym)` at `(w, t)`. -/

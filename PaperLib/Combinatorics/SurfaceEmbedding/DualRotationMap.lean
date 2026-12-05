@@ -125,17 +125,22 @@ noncomputable def dualDartEquiv : G.Dart ≃ (dualGraph M).Dart where
 
 @[simp, grind =] theorem dualDartEquiv_fst (d : G.Dart) :
     (M.dualDartEquiv hno_loop hno_multi d).fst = M.faceOf d := rfl
+
 @[simp, grind =] theorem dualDartEquiv_snd (d : G.Dart) :
     (M.dualDartEquiv hno_loop hno_multi d).snd = M.faceOf d.symm := rfl
+
 @[simp, grind =] theorem dualDartEquiv_symm_dart (d : G.Dart) :
     M.dualDartEquiv hno_loop hno_multi d.symm = (M.dualDartEquiv hno_loop hno_multi d).symm := by
   ext <;> simp
+
 @[simp] theorem dualDartEquiv_symm_faceOf (e : (dualGraph M).Dart) :
     M.faceOf ((M.dualDartEquiv hno_loop hno_multi).symm e) = e.fst :=
   congrArg (·.fst) ((M.dualDartEquiv hno_loop hno_multi).apply_symm_apply e)
+
 @[simp] theorem dualDartEquiv_symm_faceOf_symm (e : (dualGraph M).Dart) :
     M.faceOf ((M.dualDartEquiv hno_loop hno_multi).symm e).symm = e.snd :=
   congrArg (·.snd) ((M.dualDartEquiv hno_loop hno_multi).apply_symm_apply e)
+
 @[simp] theorem dualDartEquiv_symm_symm_dart (e : (dualGraph M).Dart) :
     (M.dualDartEquiv hno_loop hno_multi).symm e.symm =
       ((M.dualDartEquiv hno_loop hno_multi).symm e).symm := by

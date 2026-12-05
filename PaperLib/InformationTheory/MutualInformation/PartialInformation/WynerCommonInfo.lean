@@ -81,23 +81,28 @@ namespace PaperLib.InformationTheory
 section PMFHelpers
 private lemma pmf_map_eq_self {α : Type*} (q : PMF α) {f : α → α} (hf : ∀ a, f a = a) :
     q.map f = q := by rw [show f = id from funext hf, PMF.map_id]
+
 private lemma pmf_map_equiv_apply {α β : Type*} (q : PMF α) (e : α ≃ β) (b : β) :
     q.map e b = q (e.symm b) := by
   classical
   rw [PMF.map_apply, tsum_eq_single (e.symm b)]
   · simp
   · exact fun a ha ↦ by simp [show b ≠ e a from fun h ↦ ha (e.eq_symm_apply.2 h.symm)]
+
 private lemma pmf_map_equiv_inj {α β : Type*} (e : α ≃ β) {q₁ q₂ : PMF α}
     (h : q₁.map e = q₂.map e) : q₁ = q₂ := by
   ext a; simpa only [pmf_map_equiv_apply, e.symm_apply_apply] using congrArg (fun q ↦ q (e a)) h
+
 private lemma pmf_apply_eq_zero_of_map_fst_eq_zero {α β : Type*} [Finite β] (q : PMF (α × β))
     {a : α} (ha : q.map Prod.fst a = 0) (b : β) : q (a, b) = 0 := by
   let _ : Fintype β := Fintype.ofFinite β
   rw [PMF.map_fst_apply_fintype, Finset.sum_eq_zero_iff] at ha; exact ha b (Finset.mem_univ b)
+
 private lemma pmf_apply_eq_zero_of_map_snd_eq_zero {α β : Type*} [Finite α] (q : PMF (α × β))
     {b : β} (hb : q.map Prod.snd b = 0) (a : α) : q (a, b) = 0 := by
   let _ : Fintype α := Fintype.ofFinite α
   rw [PMF.map_snd_apply_fintype, Finset.sum_eq_zero_iff] at hb; exact hb a (Finset.mem_univ a)
+
 private lemma pmf_toMeasure_prod {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (p : PMF α) (q : PMF β) :
     (p.prod q).toMeasure = p.toMeasure.prod q.toMeasure := by
@@ -109,6 +114,7 @@ private lemma pmf_toMeasure_prod {α β : Type*} [MeasurableSpace α] [Measurabl
   refine tsum_congr fun y ↦ ?_
   by_cases hx : x ∈ s <;> by_cases hy : y ∈ t <;>
     simp [Set.indicator, Set.mem_prod, hx, hy, PMF.prod_apply]
+
 private lemma pmf_eq_pure_of_apply_eq_one {α : Type*} {q : PMF α} {a : α} (h1 : q a = 1) :
     q = PMF.pure a := by
   have hs := (q.apply_eq_one_iff a).1 h1
@@ -121,61 +127,74 @@ section Base2PMF
 variable {U V X Y W X' Y' W' : Type*}
 /-- Base-2 discrete Shannon entropy $H_2(q)$ of `q : PMF U` on a finite type `U`. -/
 def pmfShannonEntropyBase2 [Fintype U] (q : PMF U) : ℝ := shannonEntropyBase2 q.toProbDist
+
 /-- Definitional unfolding of `pmfShannonEntropyBase2`. -/
 lemma pmfShannonEntropyBase2_def [Fintype U] (q : PMF U) :
     pmfShannonEntropyBase2 q = shannonEntropyBase2 q.toProbDist := by rw [pmfShannonEntropyBase2]
+
 /-- `pmfShannonEntropyBase2` coincides with `pmfEntropyBase 2`. -/
 theorem pmfShannonEntropyBase2_eq_pmfEntropyBase [Fintype U] (q : PMF U) :
     pmfShannonEntropyBase2 q = pmfEntropyBase 2 q :=
   by rw [pmfShannonEntropyBase2_def]; exact shannonEntropyBase2_eq_pmfEntropyBase q
+
 /-- `pmfShannonEntropyBase2` equals `(Real.log 2)⁻¹ * pmfShannonEntropyReal q`. -/
 theorem pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal [Fintype U]
     (q : PMF U) : pmfShannonEntropyBase2 q = (Real.log 2)⁻¹ * pmfShannonEntropyReal q := by
   rw [pmfShannonEntropyBase2_eq_pmfEntropyBase, pmfEntropyBase_def, pmfShannonEntropyReal_def,
     div_eq_inv_mul]; norm_num
+
 /-- Bridge between `pmfShannonEntropyBase2` and measure-theoretic `shannonEntropyReal`. -/
 theorem pmfShannonEntropyBase2_eq_inv_log_two_mul_shannonEntropyReal [Fintype U]
     [MeasurableSpace U] [MeasurableSingletonClass U] (q : PMF U) :
     pmfShannonEntropyBase2 q = (Real.log 2)⁻¹ * shannonEntropyReal q.toMeasure := by
   rw [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal,
     shannonEntropyReal_toMeasure]
+
 /-- Base-2 Shannon entropy of a Dirac point mass `PMF.pure a` vanishes. -/
 @[simp, grind =] lemma pmfShannonEntropyBase2_pure [Fintype U] (a : U) :
     pmfShannonEntropyBase2 (PMF.pure a) = 0 :=
   by rw [pmfShannonEntropyBase2_eq_pmfEntropyBase, pmfEntropyBase_pure]
+
 /-- Base-2 Shannon entropy of a PMF on a finite type is nonnegative. -/
 theorem pmfShannonEntropyBase2_nonneg [Fintype U] (q : PMF U) : 0 ≤ pmfShannonEntropyBase2 q := by
   rw [pmfShannonEntropyBase2_eq_pmfEntropyBase]; exact pmfEntropyBase_nonneg 2 q
+
 /-- Base-2 Shannon entropy vanishes iff `q` is a Dirac point mass. -/
 theorem pmfShannonEntropyBase2_eq_zero_iff [Fintype U] (q : PMF U) :
     pmfShannonEntropyBase2 q = 0 ↔ ∃ a : U, q = PMF.pure a := by
   have hlog : (Real.log 2)⁻¹ ≠ 0 := inv_ne_zero (Real.log_pos (by norm_num)).ne'
   rw [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal, mul_eq_zero,
     or_iff_right hlog, pmfShannonEntropyReal_eq_zero_iff]
+
 /-- Deterministic pushforward contraction for base-2 PMF Shannon entropy. -/
 theorem pmfShannonEntropyBase2_map_le [Fintype U] [Fintype V] (q : PMF U) (f : U → V) :
     pmfShannonEntropyBase2 (q.map f) ≤ pmfShannonEntropyBase2 q := by
   simp only [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal]
   gcongr; exact pmfShannonEntropyReal_map_le q f
+
 /-- Support-injectivity criterion for pushforward preservation of `pmfShannonEntropyBase2`. -/
 theorem pmfShannonEntropyBase2_map_eq_iff [Fintype U] [Fintype V] (q : PMF U) (f : U → V) :
     pmfShannonEntropyBase2 (q.map f) = pmfShannonEntropyBase2 q ↔ Set.InjOn f q.support := by
   have hlog : (Real.log 2)⁻¹ ≠ 0 := inv_ne_zero (Real.log_pos (by norm_num)).ne'
   simp only [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal,
     mul_right_inj' hlog, pmfShannonEntropyReal_map_eq_iff]
+
 /-- Pushforward along an injective map preserves `pmfShannonEntropyBase2`. -/
 theorem pmfShannonEntropyBase2_map_of_injective [Fintype U] [Fintype V] (q : PMF U) {f : U → V}
     (hf : Function.Injective f) : pmfShannonEntropyBase2 (q.map f) = pmfShannonEntropyBase2 q :=
   (pmfShannonEntropyBase2_map_eq_iff q f).2 hf.injOn
+
 /-- Pushforward along a bijection preserves `pmfShannonEntropyBase2`. -/
 theorem pmfShannonEntropyBase2_map_equiv [Fintype U] [Fintype V] (q : PMF U) (e : U ≃ V) :
     pmfShannonEntropyBase2 (q.map e) = pmfShannonEntropyBase2 q :=
   pmfShannonEntropyBase2_map_of_injective q e.injective
+
 /-- Upper bound `pmfShannonEntropyBase2 q ≤ Real.logb 2 (Fintype.card U)`. -/
 theorem pmfShannonEntropyBase2_le_logb_card [Fintype U] (q : PMF U) :
     pmfShannonEntropyBase2 q ≤ Real.logb 2 (Fintype.card U) := by
   rw [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal, Real.logb, div_eq_inv_mul]
   gcongr; exact pmfShannonEntropyReal_le_log_card q
+
 /-- Base-2 Shannon entropy of the uniform law on a type of cardinality `2 ^ m` equals `m`. -/
 theorem pmfShannonEntropyBase2_uniform_two_pow [Fintype U] {m : ℕ}
     (hcard : Fintype.card U = 2 ^ m) :
@@ -188,11 +207,13 @@ theorem pmfShannonEntropyBase2_uniform_two_pow [Fintype U] {m : ℕ}
 def pmfMutualInfoBase2 [Fintype X] [Fintype Y] (p : PMF (X × Y)) : ℝ :=
   pmfShannonEntropyBase2 (p.map Prod.fst) + pmfShannonEntropyBase2 (p.map Prod.snd) -
     pmfShannonEntropyBase2 p
+
 /-- Definitional unfolding of `pmfMutualInfoBase2`. -/
 lemma pmfMutualInfoBase2_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfMutualInfoBase2 p = pmfShannonEntropyBase2 (p.map Prod.fst) +
       pmfShannonEntropyBase2 (p.map Prod.snd) - pmfShannonEntropyBase2 p :=
   by rw [pmfMutualInfoBase2]
+
 /-- Bridge between `pmfMutualInfoBase2` and measure-theoretic `mutualInfo`. -/
 theorem pmfMutualInfoBase2_eq_inv_log_two_mul_mutualInfo [Fintype X] [Fintype Y]
     [MeasurableSpace X] [MeasurableSingletonClass X]
@@ -202,6 +223,7 @@ theorem pmfMutualInfoBase2_eq_inv_log_two_mul_mutualInfo [Fintype X] [Fintype Y]
     Measure.fst, PMF.toMeasure_map Prod.fst p measurable_fst,
     Measure.snd, PMF.toMeasure_map Prod.snd p measurable_snd]
   simp only [pmfShannonEntropyBase2_eq_inv_log_two_mul_shannonEntropyReal]; ring
+
 /-- Base-2 mutual information of a joint PMF on finite types is nonnegative. -/
 theorem pmfMutualInfoBase2_nonneg [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     0 ≤ pmfMutualInfoBase2 p := by
@@ -210,6 +232,7 @@ theorem pmfMutualInfoBase2_nonneg [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
   have _ : MeasurableSingletonClass Y := ⟨fun _ ↦ trivial⟩
   rw [pmfMutualInfoBase2_eq_inv_log_two_mul_mutualInfo]
   exact mul_nonneg (inv_nonneg.mpr (Real.log_pos (by norm_num)).le) ENNReal.toReal_nonneg
+
 /-- Base-2 mutual information of an independent product `pX.prod pY` vanishes. -/
 @[simp, grind =] theorem pmfMutualInfoBase2_prod [Fintype X] [Fintype Y] (pX : PMF X)
     (pY : PMF Y) : pmfMutualInfoBase2 (pX.prod pY) = 0 := by
@@ -218,14 +241,17 @@ theorem pmfMutualInfoBase2_nonneg [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
   have _ : MeasurableSingletonClass Y := ⟨fun _ ↦ trivial⟩
   rw [pmfMutualInfoBase2_eq_inv_log_two_mul_mutualInfo, pmf_toMeasure_prod, mutualInfo_prod,
     ENNReal.toReal_zero, mul_zero]
+
 /-- Base-2 mutual information is bounded above by the first marginal entropy. -/
 theorem pmfMutualInfoBase2_le_entropy_fst [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfMutualInfoBase2 p ≤ pmfShannonEntropyBase2 (p.map Prod.fst) := by
   rw [pmfMutualInfoBase2_def]; linarith [pmfShannonEntropyBase2_map_le p Prod.snd]
+
 /-- Base-2 mutual information is bounded above by the second marginal entropy. -/
 theorem pmfMutualInfoBase2_le_entropy_snd [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfMutualInfoBase2 p ≤ pmfShannonEntropyBase2 (p.map Prod.snd) := by
   rw [pmfMutualInfoBase2_def]; linarith [pmfShannonEntropyBase2_map_le p Prod.fst]
+
 /-- Base-2 mutual information is invariant under product bijections. -/
 theorem pmfMutualInfoBase2_map_prodCongr [Fintype X] [Fintype Y] [Fintype X'] [Fintype Y']
     (eX : X ≃ X') (eY : Y ≃ Y') (p : PMF (X × Y)) :
@@ -242,17 +268,20 @@ theorem pmfMutualInfoBase2_map_prodCongr [Fintype X] [Fintype Y] [Fintype X'] [F
 def condEntropyBase2Joint [Fintype X] [Fintype Y] [Fintype W] (P : PMF ((X × Y) × W)) : ℝ :=
   ∑ w : W, if hw : P.map Prod.snd w ≠ 0 then (P.map Prod.snd w).toReal *
     pmfShannonEntropyBase2 ((P.fiberCond Prod.snd w hw).map Prod.fst) else 0
+
 /-- Definitional unfolding of `condEntropyBase2Joint`. -/
 lemma condEntropyBase2Joint_def [Fintype X] [Fintype Y] [Fintype W] (P : PMF ((X × Y) × W)) :
     condEntropyBase2Joint P = ∑ w : W, if hw : P.map Prod.snd w ≠ 0 then
       (P.map Prod.snd w).toReal *
         pmfShannonEntropyBase2 ((P.fiberCond Prod.snd w hw).map Prod.fst)
     else 0 := by rw [condEntropyBase2Joint]
+
 /-- Base-2 joint conditional Shannon entropy is nonnegative. -/
 theorem condEntropyBase2Joint_nonneg [Fintype X] [Fintype Y] [Fintype W]
     (P : PMF ((X × Y) × W)) : 0 ≤ condEntropyBase2Joint P := by
   rw [condEntropyBase2Joint_def]; refine Finset.sum_nonneg fun w _ ↦ ?_
   split_ifs <;> [exact mul_nonneg ENNReal.toReal_nonneg (pmfShannonEntropyBase2_nonneg _); rfl]
+
 /-- Difference formula $H_2(X, Y \mid W) = H_2(X, Y, W) - H_2(W)$ via Shannon grouping. -/
 theorem condEntropyBase2Joint_eq_sub [Fintype X] [Fintype Y] [Fintype W]
     (P : PMF ((X × Y) × W)) :
@@ -271,6 +300,7 @@ theorem condEntropyBase2Joint_eq_sub [Fintype X] [Fintype Y] [Fintype W]
       rw [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal, hfib]; ring
     · simp
   simp only [pmfShannonEntropyBase2_eq_inv_log_two_mul_pmfShannonEntropyReal]; linarith
+
 /-- Bridge between `condEntropyBase2Joint` and measure-theoretic `condEntropyReal`. -/
 theorem condEntropyBase2Joint_eq_inv_log_two_mul_condEntropyReal [Fintype X] [Fintype Y]
     [Fintype W] [MeasurableSpace X] [MeasurableSingletonClass X] [MeasurableSpace Y]
@@ -286,25 +316,30 @@ theorem condEntropyBase2Joint_eq_inv_log_two_mul_condEntropyReal [Fintype X] [Fi
 /-- Base-2 joint mutual information $I_2((X, Y); W) = H_2(X, Y) - H_2(X, Y \mid W)$. -/
 def pmfJointMutualInfoBase2 [Fintype X] [Fintype Y] [Fintype W] (P : PMF ((X × Y) × W)) : ℝ :=
   pmfShannonEntropyBase2 (P.map Prod.fst) - condEntropyBase2Joint P
+
 /-- Definitional unfolding of `pmfJointMutualInfoBase2`. -/
 lemma pmfJointMutualInfoBase2_def [Fintype X] [Fintype Y] [Fintype W] (P : PMF ((X × Y) × W)) :
     pmfJointMutualInfoBase2 P = pmfShannonEntropyBase2 (P.map Prod.fst) -
       condEntropyBase2Joint P := by rw [pmfJointMutualInfoBase2]
+
 /-- Conditional entropy decomposition identity when `P.map Prod.fst = p`. -/
 theorem pmfJointMutualInfoBase2_eq_sub_condEntropyBase2Joint [Fintype X] [Fintype Y] [Fintype W]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hp : P.map Prod.fst = p) :
     pmfJointMutualInfoBase2 P = pmfShannonEntropyBase2 p - condEntropyBase2Joint P :=
   by rw [pmfJointMutualInfoBase2_def, hp]
+
 /-- Symmetric decomposition $I_2((X, Y); W) = H_2(X, Y) + H_2(W) - H_2(X, Y, W)$. -/
 theorem pmfJointMutualInfoBase2_eq_add_sub [Fintype X] [Fintype Y] [Fintype W]
     (P : PMF ((X × Y) × W)) :
     pmfJointMutualInfoBase2 P = pmfShannonEntropyBase2 (P.map Prod.fst) +
       pmfShannonEntropyBase2 (P.map Prod.snd) - pmfShannonEntropyBase2 P := by
   rw [pmfJointMutualInfoBase2_def, condEntropyBase2Joint_eq_sub]; ring
+
 /-- `pmfJointMutualInfoBase2 P` coincides with `pmfMutualInfoBase2 P`. -/
 theorem pmfJointMutualInfoBase2_eq_pmfMutualInfoBase2 [Fintype X] [Fintype Y] [Fintype W]
     (P : PMF ((X × Y) × W)) : pmfJointMutualInfoBase2 P = pmfMutualInfoBase2 P :=
   by rw [pmfJointMutualInfoBase2_eq_add_sub, pmfMutualInfoBase2_def]
+
 /-- Bridge between `pmfJointMutualInfoBase2` and measure-theoretic `mutualInfoRV`. -/
 theorem pmfJointMutualInfoBase2_eq_inv_log_two_mul_mutualInfoRV [Fintype X] [Fintype Y]
     [Fintype W] [MeasurableSpace X] [MeasurableSingletonClass X] [MeasurableSpace Y]
@@ -314,15 +349,18 @@ theorem pmfJointMutualInfoBase2_eq_inv_log_two_mul_mutualInfoRV [Fintype X] [Fin
   rw [pmfJointMutualInfoBase2_eq_pmfMutualInfoBase2,
     pmfMutualInfoBase2_eq_inv_log_two_mul_mutualInfo, mutualInfoRV_def,
     show (fun z : (X × Y) × W ↦ (z.1, z.2)) = id from rfl, Measure.map_id]
+
 /-- `pmfJointMutualInfoBase2 P` is nonnegative. -/
 theorem pmfJointMutualInfoBase2_nonneg [Fintype X] [Fintype Y] [Fintype W]
     (P : PMF ((X × Y) × W)) : 0 ≤ pmfJointMutualInfoBase2 P :=
   (pmfJointMutualInfoBase2_eq_pmfMutualInfoBase2 P).symm ▸ pmfMutualInfoBase2_nonneg P
+
 /-- `pmfJointMutualInfoBase2 P` is bounded above by the auxiliary entropy `H_2(W)`. -/
 theorem pmfJointMutualInfoBase2_le_entropy_snd [Fintype X] [Fintype Y] [Fintype W]
     (P : PMF ((X × Y) × W)) :
     pmfJointMutualInfoBase2 P ≤ pmfShannonEntropyBase2 (P.map Prod.snd) :=
   (pmfJointMutualInfoBase2_eq_pmfMutualInfoBase2 P).symm ▸ pmfMutualInfoBase2_le_entropy_snd P
+
 /-- Equivalence invariance of `pmfJointMutualInfoBase2` under product bijections. -/
 theorem pmfJointMutualInfoBase2_map_prodCongr [Fintype X] [Fintype Y] [Fintype W]
     [Fintype X'] [Fintype Y'] [Fintype W'] (eX : X ≃ X') (eY : Y ≃ Y') (eW : W ≃ W')
@@ -342,6 +380,7 @@ def IsAdmissibleAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) (P : PMF ((X × Y
   P.map Prod.fst = p ∧ ∀ (w : W), P.map Prod.snd w ≠ 0 → ∀ (x : X) (y : Y),
     (P ((x, y), w)).toReal * (P.map Prod.snd w).toReal =
       (∑ y' : Y, (P ((x, y'), w)).toReal) * (∑ x' : X, (P ((x', y), w)).toReal)
+
 /-- Definitional unfolding of `IsAdmissibleAux`. -/
 lemma isAdmissibleAux_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) (P : PMF ((X × Y) × W)) :
     IsAdmissibleAux p P = (P.map Prod.fst = p ∧
@@ -349,6 +388,7 @@ lemma isAdmissibleAux_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) (P : PMF ((
         (P ((x, y), w)).toReal * (P.map Prod.snd w).toReal =
           (∑ y' : Y, (P ((x, y'), w)).toReal) * (∑ x' : X, (P ((x', y), w)).toReal)) := by
   rw [IsAdmissibleAux]
+
 /-- Characterization of `IsAdmissibleAux`. -/
 @[grind =] lemma isAdmissibleAux_iff [Fintype X] [Fintype Y]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} : IsAdmissibleAux p P ↔ P.map Prod.fst = p ∧
@@ -356,6 +396,7 @@ lemma isAdmissibleAux_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) (P : PMF ((
         (P ((x, y), w)).toReal * (P.map Prod.snd w).toReal =
           (∑ y' : Y, (P ((x, y'), w)).toReal) * (∑ x' : X, (P ((x', y), w)).toReal) := by
   rw [isAdmissibleAux_def]
+
 /-- Unguarded Markov factorization characterization of `IsAdmissibleAux`. -/
 theorem isAdmissibleAux_iff_forall [Fintype X] [Fintype Y]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} :
@@ -375,6 +416,7 @@ private lemma fiberCond_map_fst_apply (P : PMF ((X × Y) × W)) (w : W)
   · simp
   · rintro ⟨⟨x', y'⟩, w'⟩ hne; rcases eq_or_ne w' w with rfl | hw' <;>
       [simp [show (x, y) ≠ (x', y') from fun h ↦ hne (Prod.ext h.symm rfl)]; simp [hw']]
+
 /-- Conditional probability factorization on each positively weighted fiber of `P`. -/
 theorem condProb_eq_prod_of_isAdmissibleAux [Fintype X] [Fintype Y]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hP : IsAdmissibleAux p P)
@@ -397,6 +439,7 @@ theorem condProb_eq_prod_of_isAdmissibleAux [Fintype X] [Fintype Y]
     rw [PMF.map_snd_apply_fintype, ENNReal.toReal_sum fun _ _ ↦ q.apply_ne_top _]
     simp_rw [hq, ← Finset.sum_div]
   rw [hq x y, hqx, hqy]; field_simp [hw_pos.ne']; exact (isAdmissibleAux_iff.1 hP).2 w hw x y
+
 /-- Fiberwise product law characterization for an admissible auxiliary. -/
 theorem fiberCond_map_fst_eq_prod_of_isAdmissibleAux [Fintype X] [Fintype Y]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hP : IsAdmissibleAux p P)
@@ -407,6 +450,7 @@ theorem fiberCond_map_fst_eq_prod_of_isAdmissibleAux [Fintype X] [Fintype Y]
   ext ⟨x, y⟩
   rw [← ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _),
     PMF.prod_apply, ENNReal.toReal_mul]; exact condProb_eq_prod_of_isAdmissibleAux hP hw x y
+
 /-- Measure-theoretic characterization of `IsAdmissibleAux` via $I(X; Y \mid W) = 0$. -/
 theorem isAdmissibleAux_iff_condMutualInfoRVReal_eq_zero [Fintype X] [Fintype Y] [Fintype W]
     [MeasurableSpace X] [MeasurableSingletonClass X] [MeasurableSpace Y]
@@ -471,6 +515,7 @@ theorem isAdmissibleAux_map_prodCongr [Fintype X] [Fintype Y] [Fintype X'] [Fint
     · rw [Equiv.sum_comp eY.symm fun y ↦ (P ((eX.symm x', y), eW.symm w')).toReal,
         Equiv.sum_comp eX.symm fun x ↦ (P ((x, eY.symm y'), eW.symm w')).toReal]
       exact h (eX.symm x') (eY.symm y') (eW.symm w')
+
 /-- Admissibility is preserved under pushing `W` forward along a bijection `W ≃ W'`. -/
 theorem isAdmissibleAux_map_equiv_right [Fintype X] [Fintype Y]
     (eW : W ≃ W') (p : PMF (X × Y)) (P : PMF ((X × Y) × W)) :
@@ -481,6 +526,7 @@ theorem isAdmissibleAux_map_equiv_right [Fintype X] [Fintype Y]
       pmf_map_eq_self p fun ⟨_, _⟩ ↦ rfl,
     show Equiv.prodCongr (Equiv.prodCongr (Equiv.refl X) (Equiv.refl Y)) eW =
       Equiv.prodCongr (Equiv.refl (X × Y)) eW from by ext ⟨⟨_, _⟩, _⟩ <;> rfl] at h1
+
 /-- Admissibility is preserved under swapping coordinates `X` and `Y`. -/
 theorem isAdmissibleAux_map_swap [Fintype X] [Fintype Y] (p : PMF (X × Y))
     (P : PMF ((X × Y) × W)) : IsAdmissibleAux (p.map Prod.swap)
@@ -500,9 +546,11 @@ theorem isAdmissibleAux_map_swap [Fintype X] [Fintype Y] (p : PMF (X × Y))
 
 /-- First-coordinate canonical auxiliary $W = X$ with joint law `(X, Y, X)` for `p`. -/
 def fstProjAux (p : PMF (X × Y)) : PMF ((X × Y) × X) := p.map fun xy ↦ (xy, xy.1)
+
 /-- Definitional unfolding of `fstProjAux`. -/
 lemma fstProjAux_def (p : PMF (X × Y)) :
     fstProjAux p = p.map fun xy ↦ (xy, xy.1) := by rw [fstProjAux]
+
 /-- Pointwise evaluation of `fstProjAux`. -/
 @[simp, grind =] lemma fstProjAux_apply [DecidableEq X] (p : PMF (X × Y)) (x x' : X) (y : Y) :
     fstProjAux p ((x, y), x') = if x = x' then p (x, y) else 0 := by
@@ -510,13 +558,16 @@ lemma fstProjAux_def (p : PMF (X × Y)) :
   · by_cases h : x = x' <;> simp [h, Ne.symm]
   · intro xy hne
     simp [show ((x, y), x') ≠ (xy, xy.1) from fun h ↦ hne (congrArg Prod.fst h).symm]
+
 /-- The `(X, Y)` marginal of `fstProjAux p` equals `p`. -/
 @[simp, grind =] lemma fstProjAux_map_fst (p : PMF (X × Y)) :
     (fstProjAux p).map Prod.fst = p := by
   rw [fstProjAux_def, PMF.map_comp]; exact pmf_map_eq_self p fun _ ↦ rfl
+
 /-- The `W = X` marginal of `fstProjAux p` equals `p.map Prod.fst`. -/
 @[simp, grind =] lemma fstProjAux_map_snd (p : PMF (X × Y)) :
     (fstProjAux p).map Prod.snd = p.map Prod.fst := by rw [fstProjAux_def, PMF.map_comp]; rfl
+
 /-- `fstProjAux p` is an admissible auxiliary for `p`. -/
 theorem isAdmissibleAux_fstProjAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     IsAdmissibleAux p (fstProjAux p) := by
@@ -527,11 +578,13 @@ theorem isAdmissibleAux_fstProjAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
   by_cases hxw : x = w
   · subst hxw; simp [fstProjAux_apply, apply_ite ENNReal.toReal, Finset.sum_ite_eq', mul_comm]
   · simp [fstProjAux_apply, hxw]
+
 /-- Joint mutual information of `fstProjAux p` equals $H_2(p_X)$. -/
 theorem pmfJointMutualInfoBase2_fstProjAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfJointMutualInfoBase2 (fstProjAux p) = pmfShannonEntropyBase2 (p.map Prod.fst) := by
   rw [pmfJointMutualInfoBase2_eq_add_sub, fstProjAux_map_fst, fstProjAux_map_snd, fstProjAux_def,
     pmfShannonEntropyBase2_map_of_injective p fun _ _ h ↦ congrArg Prod.fst h]; ring
+
 /-- Auxiliary entropy of `fstProjAux p` equals $H_2(p_X)$. -/
 theorem pmfShannonEntropyBase2_snd_fstProjAux [Fintype X] (p : PMF (X × Y)) :
     pmfShannonEntropyBase2 ((fstProjAux p).map Prod.snd) =
@@ -539,9 +592,11 @@ theorem pmfShannonEntropyBase2_snd_fstProjAux [Fintype X] (p : PMF (X × Y)) :
 
 /-- Second-coordinate canonical auxiliary $W = Y$ with joint law `(X, Y, Y)` for `p`. -/
 def sndProjAux (p : PMF (X × Y)) : PMF ((X × Y) × Y) := p.map fun xy ↦ (xy, xy.2)
+
 /-- Definitional unfolding of `sndProjAux`. -/
 lemma sndProjAux_def (p : PMF (X × Y)) :
     sndProjAux p = p.map fun xy ↦ (xy, xy.2) := by rw [sndProjAux]
+
 /-- Pointwise evaluation of `sndProjAux`. -/
 @[simp, grind =] lemma sndProjAux_apply [DecidableEq Y] (p : PMF (X × Y)) (x : X) (y y' : Y) :
     sndProjAux p ((x, y), y') = if y = y' then p (x, y) else 0 := by
@@ -549,13 +604,16 @@ lemma sndProjAux_def (p : PMF (X × Y)) :
   · by_cases h : y = y' <;> simp [h, Ne.symm]
   · intro xy hne
     simp [show ((x, y), y') ≠ (xy, xy.2) from fun h ↦ hne (congrArg Prod.fst h).symm]
+
 /-- The `(X, Y)` marginal of `sndProjAux p` equals `p`. -/
 @[simp, grind =] lemma sndProjAux_map_fst (p : PMF (X × Y)) :
     (sndProjAux p).map Prod.fst = p := by
   rw [sndProjAux_def, PMF.map_comp]; exact pmf_map_eq_self p fun _ ↦ rfl
+
 /-- The `W = Y` marginal of `sndProjAux p` equals `p.map Prod.snd`. -/
 @[simp, grind =] lemma sndProjAux_map_snd (p : PMF (X × Y)) :
     (sndProjAux p).map Prod.snd = p.map Prod.snd := by rw [sndProjAux_def, PMF.map_comp]; rfl
+
 /-- `sndProjAux p` is an admissible auxiliary for `p`. -/
 theorem isAdmissibleAux_sndProjAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     IsAdmissibleAux p (sndProjAux p) := by
@@ -566,11 +624,13 @@ theorem isAdmissibleAux_sndProjAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
   by_cases hyw : y = w
   · subst hyw; simp [sndProjAux_apply, apply_ite ENNReal.toReal, Finset.sum_ite_eq']
   · simp [sndProjAux_apply, hyw]
+
 /-- Joint mutual information of `sndProjAux p` equals $H_2(p_Y)$. -/
 theorem pmfJointMutualInfoBase2_sndProjAux [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfJointMutualInfoBase2 (sndProjAux p) = pmfShannonEntropyBase2 (p.map Prod.snd) := by
   rw [pmfJointMutualInfoBase2_eq_add_sub, sndProjAux_map_fst, sndProjAux_map_snd, sndProjAux_def,
     pmfShannonEntropyBase2_map_of_injective p fun _ _ h ↦ congrArg Prod.fst h]; ring
+
 /-- Auxiliary entropy of `sndProjAux p` equals $H_2(p_Y)$. -/
 theorem pmfShannonEntropyBase2_snd_sndProjAux [Fintype Y] (p : PMF (X × Y)) :
     pmfShannonEntropyBase2 ((sndProjAux p).map Prod.snd) =
@@ -585,28 +645,35 @@ variable {X Y W X' Y' : Type*}
 def pmfWynerCommonInfoBase2Set [Fintype X] [Fintype Y] (p : PMF (X × Y)) : Set ℝ :=
   {v | ∃ (k : ℕ) (P : PMF ((X × Y) × Fin (k + 1))),
     IsAdmissibleAux p P ∧ v = pmfJointMutualInfoBase2 P}
+
 /-- Definitional unfolding of `pmfWynerCommonInfoBase2Set`. -/
 lemma pmfWynerCommonInfoBase2Set_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2Set p = {v | ∃ (k : ℕ) (P : PMF ((X × Y) × Fin (k + 1))),
       IsAdmissibleAux p P ∧ v = pmfJointMutualInfoBase2 P} := by rw [pmfWynerCommonInfoBase2Set]
+
 /-- Wyner's common information $J(p) = \inf_{X - W - Y} I_2((X, Y); W)$ in base-2 bits. -/
 def pmfWynerCommonInfoBase2 [Fintype X] [Fintype Y] (p : PMF (X × Y)) : ℝ :=
   sInf (pmfWynerCommonInfoBase2Set p)
+
 /-- Definitional unfolding of `pmfWynerCommonInfoBase2`. -/
 lemma pmfWynerCommonInfoBase2_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 p = sInf (pmfWynerCommonInfoBase2Set p) := by
   rw [pmfWynerCommonInfoBase2]
+
 /-- Achievable set of auxiliary entropies $H_2(W)$ over `W = Fin (k + 1)`. -/
 def commonEntropySet [Fintype X] [Fintype Y] (p : PMF (X × Y)) : Set ℝ :=
   {v | ∃ (k : ℕ) (P : PMF ((X × Y) × Fin (k + 1))),
     IsAdmissibleAux p P ∧ v = pmfShannonEntropyBase2 (P.map Prod.snd)}
+
 /-- Definitional unfolding of `commonEntropySet`. -/
 lemma commonEntropySet_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropySet p = {v | ∃ (k : ℕ) (P : PMF ((X × Y) × Fin (k + 1))),
       IsAdmissibleAux p P ∧ v = pmfShannonEntropyBase2 (P.map Prod.snd)} :=
   by rw [commonEntropySet]
+
 /-- Exact common entropy $G(p) = \inf_{X - W - Y} H_2(W)$ (Kumar–Li–El Gamal 2014) in bits. -/
 def commonEntropy [Fintype X] [Fintype Y] (p : PMF (X × Y)) : ℝ := sInf (commonEntropySet p)
+
 /-- Definitional unfolding of `commonEntropy`. -/
 lemma commonEntropy_def [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropy p = sInf (commonEntropySet p) := by rw [commonEntropy]
@@ -615,6 +682,7 @@ private noncomputable def finCardEquivOfPMF {α β : Type*} [Fintype β] (P : PM
     β ≃ Fin ((Fintype.card β - 1) + 1) :=
   have _ : Nonempty β := ⟨P.support_nonempty.some.2⟩
   (Fintype.equivFin β).trans (finCongr (Nat.sub_add_cancel Fintype.card_pos).symm)
+
 private lemma pmfJointMutualInfoBase2_map_equiv_right [Fintype X] [Fintype Y] [Fintype W]
     [Fintype X'] (eW : W ≃ X') (P : PMF ((X × Y) × W)) :
     pmfJointMutualInfoBase2 (P.map (Equiv.prodCongr (Equiv.refl (X × Y)) eW)) =
@@ -622,6 +690,7 @@ private lemma pmfJointMutualInfoBase2_map_equiv_right [Fintype X] [Fintype Y] [F
   rw [show Equiv.prodCongr (Equiv.refl (X × Y)) eW =
     Equiv.prodCongr (Equiv.prodCongr (Equiv.refl X) (Equiv.refl Y)) eW from
       by ext ⟨⟨_, _⟩, _⟩ <;> rfl, pmfJointMutualInfoBase2_map_prodCongr]
+
 private lemma pmfShannonEntropyBase2_snd_map_equiv_right [Fintype W] [Fintype X']
     (eW : W ≃ X') (P : PMF ((X × Y) × W)) :
     pmfShannonEntropyBase2 ((P.map (Equiv.prodCongr (Equiv.refl (X × Y)) eW)).map Prod.snd) =
@@ -629,51 +698,61 @@ private lemma pmfShannonEntropyBase2_snd_map_equiv_right [Fintype W] [Fintype X'
   rw [show (P.map (Equiv.prodCongr (Equiv.refl (X × Y)) eW)).map Prod.snd =
     (P.map Prod.snd).map eW from by rw [PMF.map_comp, PMF.map_comp]; rfl,
     pmfShannonEntropyBase2_map_equiv]
+
 /-- Every finite-alphabet admissible auxiliary contributes to `pmfWynerCommonInfoBase2Set p`. -/
 theorem mem_pmfWynerCommonInfoBase2Set_of_isAdmissibleAux [Fintype X] [Fintype Y] [Fintype W]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hP : IsAdmissibleAux p P) :
     pmfJointMutualInfoBase2 P ∈ pmfWynerCommonInfoBase2Set p :=
   ⟨Fintype.card W - 1, _, (isAdmissibleAux_map_equiv_right (finCardEquivOfPMF P) p P).2 hP,
     (pmfJointMutualInfoBase2_map_equiv_right (finCardEquivOfPMF P) P).symm⟩
+
 /-- Every finite-alphabet admissible auxiliary contributes to `commonEntropySet p`. -/
 theorem mem_commonEntropySet_of_isAdmissibleAux [Fintype X] [Fintype Y] [Fintype W]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hP : IsAdmissibleAux p P) :
     pmfShannonEntropyBase2 (P.map Prod.snd) ∈ commonEntropySet p :=
   ⟨Fintype.card W - 1, _, (isAdmissibleAux_map_equiv_right (finCardEquivOfPMF P) p P).2 hP,
     (pmfShannonEntropyBase2_snd_map_equiv_right (finCardEquivOfPMF P) P).symm⟩
+
 /-- `pmfWynerCommonInfoBase2Set p` is nonempty, witnessed by `fstProjAux p`. -/
 theorem nonempty_pmfWynerCommonInfoBase2Set [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     (pmfWynerCommonInfoBase2Set p).Nonempty :=
   ⟨_, mem_pmfWynerCommonInfoBase2Set_of_isAdmissibleAux (isAdmissibleAux_fstProjAux p)⟩
+
 /-- `pmfWynerCommonInfoBase2Set p` is bounded below by `0`. -/
 theorem bddBelow_pmfWynerCommonInfoBase2Set [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     BddBelow (pmfWynerCommonInfoBase2Set p) :=
   ⟨0, fun _ ⟨_, _, _, hv⟩ ↦ hv ▸ pmfJointMutualInfoBase2_nonneg _⟩
+
 /-- `commonEntropySet p` is nonempty, witnessed by `fstProjAux p`. -/
 theorem nonempty_commonEntropySet [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     (commonEntropySet p).Nonempty :=
   ⟨_, mem_commonEntropySet_of_isAdmissibleAux (isAdmissibleAux_fstProjAux p)⟩
+
 /-- `commonEntropySet p` is bounded below by `0`. -/
 theorem bddBelow_commonEntropySet [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     BddBelow (commonEntropySet p) :=
   ⟨0, fun _ ⟨_, _, _, hv⟩ ↦ hv ▸ pmfShannonEntropyBase2_nonneg _⟩
+
 /-- Upper bound on `pmfWynerCommonInfoBase2 p` from any finite-alphabet admissible auxiliary. -/
 theorem pmfWynerCommonInfoBase2_le_of_isAdmissibleAux [Fintype X] [Fintype Y] [Fintype W]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hP : IsAdmissibleAux p P) :
     pmfWynerCommonInfoBase2 p ≤ pmfJointMutualInfoBase2 P :=
   csInf_le (bddBelow_pmfWynerCommonInfoBase2Set p)
     (mem_pmfWynerCommonInfoBase2Set_of_isAdmissibleAux hP)
+
 /-- Upper bound on `commonEntropy p` from any finite-alphabet admissible auxiliary. -/
 theorem commonEntropy_le_of_isAdmissibleAux [Fintype X] [Fintype Y] [Fintype W]
     {p : PMF (X × Y)} {P : PMF ((X × Y) × W)} (hP : IsAdmissibleAux p P) :
     commonEntropy p ≤ pmfShannonEntropyBase2 (P.map Prod.snd) :=
   csInf_le (bddBelow_commonEntropySet p) (mem_commonEntropySet_of_isAdmissibleAux hP)
+
 /-- Lower bound principle for `pmfWynerCommonInfoBase2 p` over `Fin (k + 1)`. -/
 theorem le_pmfWynerCommonInfoBase2_of_forall [Fintype X] [Fintype Y] {p : PMF (X × Y)} {c : ℝ}
     (h : ∀ (k : ℕ) (P : PMF ((X × Y) × Fin (k + 1))),
       IsAdmissibleAux p P → c ≤ pmfJointMutualInfoBase2 P) : c ≤ pmfWynerCommonInfoBase2 p := by
   rw [pmfWynerCommonInfoBase2_def]
   exact le_csInf (nonempty_pmfWynerCommonInfoBase2Set p) fun _ ⟨_, _, hP, hv⟩ ↦ hv ▸ h _ _ hP
+
 /-- Universal lower bound principle for `pmfWynerCommonInfoBase2 p` over finite types in any
 universe. -/
 theorem le_pmfWynerCommonInfoBase2_of_forall_type.{u, v, w} {X : Type u} {Y : Type v}
@@ -683,6 +762,7 @@ theorem le_pmfWynerCommonInfoBase2_of_forall_type.{u, v, w} {X : Type u} {Y : Ty
   le_pmfWynerCommonInfoBase2_of_forall fun _ P hP ↦
     (h _ ((isAdmissibleAux_map_equiv_right Equiv.ulift.symm p P).2 hP)).trans_eq
       (pmfJointMutualInfoBase2_map_equiv_right Equiv.ulift.symm P)
+
 /-- Lower bound principle for `commonEntropy p` over `Fin (k + 1)`. -/
 theorem le_commonEntropy_of_forall [Fintype X] [Fintype Y] {p : PMF (X × Y)} {c : ℝ}
     (h : ∀ (k : ℕ) (P : PMF ((X × Y) × Fin (k + 1))),
@@ -690,6 +770,7 @@ theorem le_commonEntropy_of_forall [Fintype X] [Fintype Y] {p : PMF (X × Y)} {c
     c ≤ commonEntropy p := by
   rw [commonEntropy_def]
   exact le_csInf (nonempty_commonEntropySet p) fun _ ⟨_, _, hP, hv⟩ ↦ hv ▸ h _ _ hP
+
 /-- Universal lower bound principle for `commonEntropy p` over finite types in any universe. -/
 theorem le_commonEntropy_of_forall_type.{u, v, w} {X : Type u} {Y : Type v}
     [Fintype X] [Fintype Y] {p : PMF (X × Y)} {c : ℝ}
@@ -699,19 +780,23 @@ theorem le_commonEntropy_of_forall_type.{u, v, w} {X : Type u} {Y : Type v}
   le_commonEntropy_of_forall fun _ P hP ↦
     (h _ ((isAdmissibleAux_map_equiv_right Equiv.ulift.symm p P).2 hP)).trans_eq
       (pmfShannonEntropyBase2_snd_map_equiv_right Equiv.ulift.symm P)
+
 /-- Wyner's common information is nonnegative. -/
 theorem pmfWynerCommonInfoBase2_nonneg [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     0 ≤ pmfWynerCommonInfoBase2 p :=
   le_pmfWynerCommonInfoBase2_of_forall fun _ P _ ↦ pmfJointMutualInfoBase2_nonneg P
+
 /-- Exact common entropy is nonnegative. -/
 theorem commonEntropy_nonneg [Fintype X] [Fintype Y] (p : PMF (X × Y)) : 0 ≤ commonEntropy p :=
   le_commonEntropy_of_forall fun _ _ _ ↦ pmfShannonEntropyBase2_nonneg _
+
 /-- Wyner's common information never exceeds exact common entropy: $J(p) \le G(p)$. -/
 theorem pmfWynerCommonInfoBase2_le_commonEntropy [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 p ≤ commonEntropy p :=
   le_commonEntropy_of_forall fun _ P hP ↦
     (pmfWynerCommonInfoBase2_le_of_isAdmissibleAux hP).trans
       (pmfJointMutualInfoBase2_le_entropy_snd P)
+
 private lemma condEntropyRVReal_le_of_cmi_zero {Ω X Y Z : Type*} [Fintype X] [Fintype Y]
     [Fintype Z] [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSingletonClass X]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] [MeasurableSpace Z]
@@ -725,6 +810,7 @@ private lemma condEntropyRVReal_le_of_cmi_zero {Ω X Y Z : Type*} [Fintype X] [F
     change condEntropyRVReal U (MeasurableEquiv.prodComm ∘ fun ω ↦ (W ω, V ω)) μ = _
     exact condEntropyRVReal_comp_equiv_right MeasurableEquiv.prodComm hU (hW.prodMk hV)
   linarith [condEntropyRVReal_prod_right_le hU hW hV]
+
 /-- Wyner's mutual-information lower bound: $I_2(X; Y) \le I_2((X, Y); W)$. -/
 theorem pmfMutualInfoBase2_le_pmfJointMutualInfoBase2_of_isAdmissibleAux
     [Fintype X] [Fintype Y] [Fintype W] {p : PMF (X × Y)} {P : PMF ((X × Y) × W)}
@@ -764,34 +850,41 @@ theorem pmfMutualInfoBase2_le_pmfJointMutualInfoBase2_of_isAdmissibleAux
     pmfShannonEntropyBase2_eq_inv_log_two_mul_shannonEntropyReal, (isAdmissibleAux_iff.1 hP).1,
     condEntropyBase2Joint_eq_inv_log_two_mul_condEntropyReal, ← mul_sub]
   exact mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr (Real.log_pos (by norm_num)).le)
+
 /-- Wyner's fundamental mutual-information lower bound: $I_2(X; Y) \le J(p)$. -/
 theorem pmfMutualInfoBase2_le_pmfWynerCommonInfoBase2 [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfMutualInfoBase2 p ≤ pmfWynerCommonInfoBase2 p :=
   le_pmfWynerCommonInfoBase2_of_forall fun _ _ hP ↦
     pmfMutualInfoBase2_le_pmfJointMutualInfoBase2_of_isAdmissibleAux hP
+
 /-- Exact common entropy is at most the first marginal entropy $H_2(X)$. -/
 theorem commonEntropy_le_entropy_fst [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropy p ≤ pmfShannonEntropyBase2 (p.map Prod.fst) :=
   (commonEntropy_le_of_isAdmissibleAux (isAdmissibleAux_fstProjAux p)).trans_eq
     (pmfShannonEntropyBase2_snd_fstProjAux p)
+
 /-- Exact common entropy is at most the second marginal entropy $H_2(Y)$. -/
 theorem commonEntropy_le_entropy_snd [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropy p ≤ pmfShannonEntropyBase2 (p.map Prod.snd) :=
   (commonEntropy_le_of_isAdmissibleAux (isAdmissibleAux_sndProjAux p)).trans_eq
     (pmfShannonEntropyBase2_snd_sndProjAux p)
+
 /-- Exact common entropy is at most $\min(H_2(X), H_2(Y))$. -/
 theorem commonEntropy_le_min_entropy [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropy p ≤
       min (pmfShannonEntropyBase2 (p.map Prod.fst)) (pmfShannonEntropyBase2 (p.map Prod.snd)) :=
   le_min (commonEntropy_le_entropy_fst p) (commonEntropy_le_entropy_snd p)
+
 /-- Wyner's common information is at most the first marginal entropy $H_2(X)$. -/
 theorem pmfWynerCommonInfoBase2_le_entropy_fst [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 p ≤ pmfShannonEntropyBase2 (p.map Prod.fst) :=
   (pmfWynerCommonInfoBase2_le_commonEntropy p).trans (commonEntropy_le_entropy_fst p)
+
 /-- Wyner's common information is at most the second marginal entropy $H_2(Y)$. -/
 theorem pmfWynerCommonInfoBase2_le_entropy_snd [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 p ≤ pmfShannonEntropyBase2 (p.map Prod.snd) :=
   (pmfWynerCommonInfoBase2_le_commonEntropy p).trans (commonEntropy_le_entropy_snd p)
+
 /-- Wyner's common information is at most $\min(H_2(X), H_2(Y))$. -/
 theorem pmfWynerCommonInfoBase2_le_min_entropy [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 p ≤
@@ -806,31 +899,37 @@ variable {X Y X' Y' : Type*}
 private lemma pmf_map_swap_swap {α β : Type*} (p : PMF (α × β)) :
     (p.map Prod.swap).map Prod.swap = p :=
   by rw [PMF.map_comp]; exact pmf_map_eq_self p fun ⟨_, _⟩ ↦ rfl
+
 private lemma pmf_map_prodCongr_symm {α β α' β' : Type*} (e₁ : α ≃ α') (e₂ : β ≃ β')
     (p : PMF (α × β)) : (p.map (Equiv.prodCongr e₁ e₂)).map (Equiv.prodCongr e₁.symm e₂.symm) =
       p := by rw [PMF.map_comp]; exact pmf_map_eq_self p fun ⟨_, _⟩ ↦ by simp
+
 private lemma pmfWynerCommonInfoBase2_map_swap_le [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 (p.map Prod.swap) ≤ pmfWynerCommonInfoBase2 p :=
   le_pmfWynerCommonInfoBase2_of_forall fun k P hP ↦ (pmfWynerCommonInfoBase2_le_of_isAdmissibleAux
     ((isAdmissibleAux_map_swap p P).2 hP)).trans_eq (by
       simpa [pmfJointMutualInfoBase2_eq_pmfMutualInfoBase2] using
         pmfMutualInfoBase2_map_prodCongr (Equiv.prodComm X Y) (Equiv.refl (Fin (k + 1))) P)
+
 /-- Symmetry of Wyner's common information under swap: $J(p_{\mathrm{swap}}) = J(p)$. -/
 theorem pmfWynerCommonInfoBase2_map_swap [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     pmfWynerCommonInfoBase2 (p.map Prod.swap) = pmfWynerCommonInfoBase2 p :=
   le_antisymm (pmfWynerCommonInfoBase2_map_swap_le p)
     (by simpa only [pmf_map_swap_swap p] using
       pmfWynerCommonInfoBase2_map_swap_le (p.map Prod.swap))
+
 private lemma commonEntropy_map_swap_le [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropy (p.map Prod.swap) ≤ commonEntropy p :=
   le_commonEntropy_of_forall fun k P hP ↦ (commonEntropy_le_of_isAdmissibleAux
     ((isAdmissibleAux_map_swap p P).2 hP)).trans_eq (congrArg pmfShannonEntropyBase2 (by
       rw [PMF.map_comp]; exact congrArg (PMF.map · P) (funext fun ⟨_, _⟩ ↦ rfl)))
+
 /-- Symmetry of exact common entropy under swap: $G(p_{\mathrm{swap}}) = G(p)$. -/
 theorem commonEntropy_map_swap [Fintype X] [Fintype Y] (p : PMF (X × Y)) :
     commonEntropy (p.map Prod.swap) = commonEntropy p :=
   le_antisymm (commonEntropy_map_swap_le p)
     (by simpa only [pmf_map_swap_swap p] using commonEntropy_map_swap_le (p.map Prod.swap))
+
 private lemma pmfWynerCommonInfoBase2_map_prodCongr_le
     [Fintype X] [Fintype Y] [Fintype X'] [Fintype Y']
     (eX : X ≃ X') (eY : Y ≃ Y') (p : PMF (X × Y)) :
@@ -838,6 +937,7 @@ private lemma pmfWynerCommonInfoBase2_map_prodCongr_le
   le_pmfWynerCommonInfoBase2_of_forall fun k P hP ↦ (pmfWynerCommonInfoBase2_le_of_isAdmissibleAux
     ((isAdmissibleAux_map_prodCongr eX eY (Equiv.refl (Fin (k + 1))) p P).2 hP)).trans_eq
     (pmfJointMutualInfoBase2_map_prodCongr eX eY (Equiv.refl (Fin (k + 1))) P)
+
 /-- Invariance of Wyner's common information under product bijections. -/
 theorem pmfWynerCommonInfoBase2_map_prodCongr [Fintype X] [Fintype Y] [Fintype X'] [Fintype Y']
     (eX : X ≃ X') (eY : Y ≃ Y') (p : PMF (X × Y)) :
@@ -845,6 +945,7 @@ theorem pmfWynerCommonInfoBase2_map_prodCongr [Fintype X] [Fintype Y] [Fintype X
   le_antisymm (pmfWynerCommonInfoBase2_map_prodCongr_le eX eY p) (by
     simpa only [pmf_map_prodCongr_symm eX eY p] using
       pmfWynerCommonInfoBase2_map_prodCongr_le eX.symm eY.symm (p.map (Equiv.prodCongr eX eY)))
+
 private lemma commonEntropy_map_prodCongr_le [Fintype X] [Fintype Y] [Fintype X'] [Fintype Y']
     (eX : X ≃ X') (eY : Y ≃ Y') (p : PMF (X × Y)) :
     commonEntropy (p.map (Equiv.prodCongr eX eY)) ≤ commonEntropy p :=
@@ -852,6 +953,7 @@ private lemma commonEntropy_map_prodCongr_le [Fintype X] [Fintype Y] [Fintype X'
     ((isAdmissibleAux_map_prodCongr eX eY (Equiv.refl (Fin (k + 1))) p P).2 hP)).trans_eq
     (congrArg pmfShannonEntropyBase2 (by
       rw [PMF.map_comp]; exact congrArg (PMF.map · P) (funext fun ⟨_, _⟩ ↦ rfl)))
+
 /-- Invariance of exact common entropy under product bijections. -/
 theorem commonEntropy_map_prodCongr [Fintype X] [Fintype Y] [Fintype X'] [Fintype Y']
     (eX : X ≃ X') (eY : Y ≃ Y') (p : PMF (X × Y)) :
@@ -859,6 +961,7 @@ theorem commonEntropy_map_prodCongr [Fintype X] [Fintype Y] [Fintype X'] [Fintyp
   le_antisymm (commonEntropy_map_prodCongr_le eX eY p) (by
     simpa only [pmf_map_prodCongr_symm eX eY p] using
       commonEntropy_map_prodCongr_le eX.symm eY.symm (p.map (Equiv.prodCongr eX eY)))
+
 /-- Exact common entropy vanishes on any independent product: $G(p_X \otimes p_Y) = 0$. -/
 theorem commonEntropy_prod [Fintype X] [Fintype Y] (pX : PMF X) (pY : PMF Y) :
     commonEntropy (pX.prod pY) = 0 := by
@@ -875,6 +978,7 @@ theorem commonEntropy_prod [Fintype X] [Fintype Y] (pX : PMF X) (pY : PMF Y) :
     simp [happly, ← Finset.mul_sum, ← Finset.sum_mul, pX.sum_toReal_eq_one, pY.sum_toReal_eq_one]
   exact le_antisymm ((commonEntropy_le_of_isAdmissibleAux hP).trans_eq
     (by rw [hsnd, pmfShannonEntropyBase2_pure])) (commonEntropy_nonneg _)
+
 /-- Wyner's common information vanishes on any independent product: $J(p_X \otimes p_Y) = 0$. -/
 theorem pmfWynerCommonInfoBase2_prod [Fintype X] [Fintype Y] (pX : PMF X) (pY : PMF Y) :
     pmfWynerCommonInfoBase2 (pX.prod pY) = 0 :=

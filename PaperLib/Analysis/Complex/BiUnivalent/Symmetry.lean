@@ -95,6 +95,7 @@ namespace PaperLib.Complex
 open _root_.Complex
 private lemma eball_zero_one_eq_ball : Metric.eball (0 : ℂ) 1 = Metric.ball (0 : ℂ) 1 := by
   simpa using (Metric.eball_ofReal (x := (0 : ℂ)) (ε := 1))
+
 private lemma le_radius_ofScalars_of_forall_summable {a : ℕ → ℂ}
     (ha : ∀ z ∈ Metric.ball (0 : ℂ) 1, Summable (fun n : ℕ ↦ a n * z ^ n)) :
     (1 : ℝ≥0∞) ≤ (FormalMultilinearSeries.ofScalars ℂ a).radius := by
@@ -108,6 +109,7 @@ private lemma le_radius_ofScalars_of_forall_summable {a : ℕ → ℂ}
     simpa [FormalMultilinearSeries.ofScalars_norm, norm_mul, norm_pow, norm_real,
       Real.norm_of_nonneg ρ.coe_nonneg, Real.norm_of_nonneg (norm_nonneg _)] using
       mem_closedBall_zero_iff.mp (hC ⟨n, rfl⟩)
+
 private lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {f : ℂ → ℂ} {a : ℕ → ℂ}
     (hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasSum (fun n : ℕ ↦ a n * z ^ n) (f z)) :
     HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℂ a) 0 1 where
@@ -117,13 +119,16 @@ private lemma hasFPowerSeriesOnBall_ofScalars_of_hasSum {f : ℂ → ℂ} {a : �
     rw [eball_zero_one_eq_ball] at hy; rw [zero_add]
     exact (hsum y hy).congr_fun fun n ↦ by
       rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+
 private lemma taylorCoeffZero_congr_nhds {f₁ f₂ : ℂ → ℂ} (h : f₁ =ᶠ[𝓝 (0 : ℂ)] f₂) (n : ℕ) :
     taylorCoeffZero f₁ n = taylorCoeffZero f₂ n := by
   rw [taylorCoeffZero_def, taylorCoeffZero_def, h.iteratedDeriv_eq n]
+
 private lemma pow_mem_ball_zero_one {m : ℕ} (hm : 1 ≤ m) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     z ^ m ∈ Metric.ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff] at hz ⊢
   simpa [norm_pow] using pow_lt_one₀ (norm_nonneg z) hz (by omega)
+
 private lemma hasSum_full_of_hasSum_mul_pow {m : ℕ} (hm : 1 ≤ m) {d : ℕ → ℂ} {g : ℂ → ℂ}
     (hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasSum (fun k : ℕ ↦ d k * z ^ (m * k)) (g z)) :
     let a : ℕ → ℂ := fun n ↦ if m ∣ n then d (n / m) else 0
@@ -137,6 +142,7 @@ private lemma hasSum_full_of_hasSum_mul_pow {m : ℕ} (hm : 1 ≤ m) {d : ℕ �
     · intro n hn; have hndvd : ¬ (m ∣ n) := fun ⟨k, hk⟩ ↦ hn ⟨k, hk.symm⟩; simp [a, hndvd]
     · simp [a, Nat.mul_div_right _ (by omega : 0 < m)]
   exact ⟨hfull, fun n ↦ taylorCoeffZero_eq_of_hasSum_on_ball hfull n⟩
+
 private lemma hasSum_full_of_hasSum_gap {m : ℕ} (hm : 1 ≤ m) {d : ℕ → ℂ} {f : ℂ → ℂ}
     (hsum : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasSum (fun k : ℕ ↦ d k * z ^ (m * k + 1)) (f z)) :
     let a : ℕ → ℂ := fun n ↦ if 1 ≤ n ∧ m ∣ (n - 1) then d ((n - 1) / m) else 0
@@ -156,13 +162,16 @@ private lemma hasSum_full_of_hasSum_gap {m : ℕ} (hm : 1 ≤ m) {d : ℕ → �
     rw [← eball_zero_one_eq_ball]
     exact (hasFPowerSeriesOnBall_ofScalars_of_hasSum hfull).analyticOnNhd.differentiableOn
   exact ⟨hfull, hdiff, fun n ↦ taylorCoeffZero_eq_of_hasSum_on_ball hfull n⟩
+
 private noncomputable def primUnitRoot (m : ℕ) : ℂ :=
   _root_.Complex.exp (2 * Real.pi * I / (m : ℂ))
+
 private lemma primUnitRoot_pow {m : ℕ} (hm : 1 ≤ m) : primUnitRoot m ^ m = 1 := by
   have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [primUnitRoot, ← _root_.Complex.exp_nat_mul]
   rw [show (m : ℂ) * (2 * ↑Real.pi * I / (m : ℂ)) = 2 * ↑Real.pi * I by field_simp [hm_ne],
     _root_.Complex.exp_two_pi_mul_I]
+
 private lemma dvd_of_primUnitRoot_pow_eq_one {m d : ℕ} (hm : 1 ≤ m)
     (hd : primUnitRoot m ^ d = 1) : m ∣ d := by
   have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -189,24 +198,30 @@ section Classes
 -/
 def IsMFoldSymmetricAnalytic (m : ℕ) (f : ℂ → ℂ) : Prop :=
   1 ≤ m ∧ IsNormalizedAnalytic f ∧ ∀ n : ℕ, (∀ k : ℕ, n ≠ m * k + 1) → taylorCoeffZero f n = 0
+
 /-- Unfolded characterization of `PaperLib.Complex.IsMFoldSymmetricAnalytic`. -/
 theorem isMFoldSymmetricAnalytic_def {m : ℕ} {f : ℂ → ℂ} :
     IsMFoldSymmetricAnalytic m f ↔ 1 ≤ m ∧ IsNormalizedAnalytic f ∧
       ∀ n : ℕ, (∀ k : ℕ, n ≠ m * k + 1) → taylorCoeffZero f n = 0 := Iff.rfl
+
 /-- Characterization of `PaperLib.Complex.IsMFoldSymmetricAnalytic`. -/
 @[grind =] theorem isMFoldSymmetricAnalytic_iff {m : ℕ} {f : ℂ → ℂ} :
     IsMFoldSymmetricAnalytic m f ↔ 1 ≤ m ∧ IsNormalizedAnalytic f ∧
       ∀ n : ℕ, (∀ k : ℕ, n ≠ m * k + 1) → taylorCoeffZero f n = 0 := Iff.rfl
+
 /-- Every `f ∈ IsMFoldSymmetricAnalytic m` satisfies `1 ≤ m`. -/
 theorem IsMFoldSymmetricAnalytic.one_le {m : ℕ} {f : ℂ → ℂ} (hf : IsMFoldSymmetricAnalytic m f) :
     1 ≤ m := hf.1
+
 /-- Every `f ∈ IsMFoldSymmetricAnalytic m` belongs to `Complex.IsNormalizedAnalytic`. -/
 theorem IsMFoldSymmetricAnalytic.isNormalizedAnalytic {m : ℕ} {f : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) : IsNormalizedAnalytic f := hf.2.1
+
 /-- Vanishing of off-progression Taylor coefficients for `IsMFoldSymmetricAnalytic m f`. -/
 theorem IsMFoldSymmetricAnalytic.taylorCoeffZero_eq_zero {m : ℕ} {f : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) {n : ℕ} (hn : ∀ k : ℕ, n ≠ m * k + 1) :
     taylorCoeffZero f n = 0 := hf.2.2 n hn
+
 /-- Membership in `PaperLib.Complex.IsMFoldSymmetricAnalytic m` is preserved by agreement on
 `ball 0 1`. -/
 theorem IsMFoldSymmetricAnalytic.congr {m : ℕ} {f₁ f₂ : ℂ → ℂ}
@@ -215,6 +230,7 @@ theorem IsMFoldSymmetricAnalytic.congr {m : ℕ} {f₁ f₂ : ℂ → ℂ}
   have hev := heq.eventuallyEq_of_mem (isOpen_ball.mem_nhds (mem_ball_self one_pos))
   exact ⟨hf.one_le, hf.isNormalizedAnalytic.congr heq, fun n hn ↦ by
     rw [← taylorCoeffZero_congr_nhds hev n]; exact hf.taylorCoeffZero_eq_zero hn⟩
+
 /-- For every `1 ≤ m`, the identity map belongs to `PaperLib.Complex.IsMFoldSymmetricAnalytic m`.
 -/
 theorem isMFoldSymmetricAnalytic_id {m : ℕ} (hm : 1 ≤ m) : IsMFoldSymmetricAnalytic m id := by
@@ -224,9 +240,11 @@ theorem isMFoldSymmetricAnalytic_id {m : ℕ} (hm : 1 ≤ m) : IsMFoldSymmetricA
   · exact absurd (by simp : 1 = m * 0 + 1) (hn 0)
   · rw [taylorCoeffZero_def, iteratedDeriv_succ', show deriv (id : ℂ → ℂ) = fun _ ↦ 1 from
       funext deriv_id, iteratedDeriv_const]; simp
+
 /-- No function belongs to `PaperLib.Complex.IsMFoldSymmetricAnalytic 0`. -/
 theorem not_isMFoldSymmetricAnalytic_zero_left (f : ℂ → ℂ) : ¬ IsMFoldSymmetricAnalytic 0 f :=
   fun hf ↦ Nat.not_succ_le_zero 0 hf.one_le
+
 /-- Negative witness: `z ↦ z + z ^ 2` does not belong to
 `PaperLib.Complex.IsMFoldSymmetricAnalytic 2`. -/
 theorem not_isMFoldSymmetricAnalytic_two_add_sq :
@@ -236,53 +254,67 @@ theorem not_isMFoldSymmetricAnalytic_two_add_sq :
     ((hasDerivAt_id z).add (hasDerivAt_pow 2 z)).deriv.trans (by ring)
   have hd2 : deriv (fun z : ℂ ↦ 1 + 2 * z) 0 = 2 := by simp
   rw [taylorCoeffZero_def, iteratedDeriv_succ', iteratedDeriv_one, hd1, hd2] at h0; norm_num at h0
+
 /-- The class $\mathcal{S}^{(m)}$ of `m`-fold symmetric schlicht functions on `ball 0 1`. -/
 def IsMFoldSymmetricSchlicht (m : ℕ) (f : ℂ → ℂ) : Prop :=
   IsMFoldSymmetricAnalytic m f ∧ IsSchlicht f
+
 /-- Unfolded characterization of `PaperLib.Complex.IsMFoldSymmetricSchlicht`. -/
 theorem isMFoldSymmetricSchlicht_def {m : ℕ} {f : ℂ → ℂ} :
     IsMFoldSymmetricSchlicht m f ↔ IsMFoldSymmetricAnalytic m f ∧ IsSchlicht f := Iff.rfl
+
 /-- Characterization of `PaperLib.Complex.IsMFoldSymmetricSchlicht`. -/
 @[grind =] theorem isMFoldSymmetricSchlicht_iff {m : ℕ} {f : ℂ → ℂ} :
     IsMFoldSymmetricSchlicht m f ↔ IsMFoldSymmetricAnalytic m f ∧ IsSchlicht f := Iff.rfl
+
 /-- Every `f ∈ IsMFoldSymmetricSchlicht m` belongs to
 `PaperLib.Complex.IsMFoldSymmetricAnalytic m`. -/
 theorem IsMFoldSymmetricSchlicht.isMFoldSymmetricAnalytic {m : ℕ} {f : ℂ → ℂ}
     (hf : IsMFoldSymmetricSchlicht m f) : IsMFoldSymmetricAnalytic m f := hf.1
+
 /-- Every `f ∈ IsMFoldSymmetricSchlicht m` belongs to `Complex.IsSchlicht`. -/
 theorem IsMFoldSymmetricSchlicht.isSchlicht {m : ℕ} {f : ℂ → ℂ}
     (hf : IsMFoldSymmetricSchlicht m f) : IsSchlicht f := hf.2
+
 /-- Membership in `PaperLib.Complex.IsMFoldSymmetricSchlicht m` is preserved by agreement on
 `ball 0 1`. -/
 theorem IsMFoldSymmetricSchlicht.congr {m : ℕ} {f₁ f₂ : ℂ → ℂ}
     (hf : IsMFoldSymmetricSchlicht m f₁) (heq : Set.EqOn f₁ f₂ (Metric.ball 0 1)) :
     IsMFoldSymmetricSchlicht m f₂ :=
   ⟨hf.isMFoldSymmetricAnalytic.congr heq, hf.isSchlicht.congr heq⟩
+
 /-- For every `1 ≤ m`, the identity map belongs to `PaperLib.Complex.IsMFoldSymmetricSchlicht m`.
 -/
 theorem isMFoldSymmetricSchlicht_id {m : ℕ} (hm : 1 ≤ m) : IsMFoldSymmetricSchlicht m id :=
   ⟨isMFoldSymmetricAnalytic_id hm, isSchlicht_id⟩
+
 /-- The class $\mathcal{P}^{(m)}$ of `m`-fold symmetric normalized Carathéodory functions. -/
 def IsMFoldSymmetricCaratheodory (m : ℕ) (h : ℂ → ℂ) : Prop :=
   1 ≤ m ∧ IsNormalizedCaratheodory h ∧ ∀ n : ℕ, ¬ (m ∣ n) → taylorCoeffZero h n = 0
+
 /-- Unfolded characterization of `PaperLib.Complex.IsMFoldSymmetricCaratheodory`. -/
 theorem isMFoldSymmetricCaratheodory_def {m : ℕ} {h : ℂ → ℂ} :
     IsMFoldSymmetricCaratheodory m h ↔
       1 ≤ m ∧ IsNormalizedCaratheodory h ∧ ∀ n : ℕ, ¬ (m ∣ n) → taylorCoeffZero h n = 0 := Iff.rfl
+
 /-- Characterization of `PaperLib.Complex.IsMFoldSymmetricCaratheodory`. -/
 @[grind =] theorem isMFoldSymmetricCaratheodory_iff {m : ℕ} {h : ℂ → ℂ} :
     IsMFoldSymmetricCaratheodory m h ↔
       1 ≤ m ∧ IsNormalizedCaratheodory h ∧ ∀ n : ℕ, ¬ (m ∣ n) → taylorCoeffZero h n = 0 := Iff.rfl
+
 /-- Every `h ∈ IsMFoldSymmetricCaratheodory m` satisfies `1 ≤ m`. -/
 theorem IsMFoldSymmetricCaratheodory.one_le {m : ℕ} {h : ℂ → ℂ}
     (hh : IsMFoldSymmetricCaratheodory m h) : 1 ≤ m := hh.1
+
 /-- Every `h ∈ IsMFoldSymmetricCaratheodory m` belongs to `Complex.IsNormalizedCaratheodory`. -/
 theorem IsMFoldSymmetricCaratheodory.isNormalizedCaratheodory {m : ℕ} {h : ℂ → ℂ}
     (hh : IsMFoldSymmetricCaratheodory m h) : IsNormalizedCaratheodory h := hh.2.1
+
 /-- Vanishing of non-multiple Taylor coefficients for `IsMFoldSymmetricCaratheodory m h`. -/
 theorem IsMFoldSymmetricCaratheodory.taylorCoeffZero_eq_zero {m : ℕ} {h : ℂ → ℂ}
     (hh : IsMFoldSymmetricCaratheodory m h) {n : ℕ} (hn : ¬ (m ∣ n)) :
     taylorCoeffZero h n = 0 := hh.2.2 n hn
+
 /-- Membership in `IsMFoldSymmetricCaratheodory m` is preserved by agreement on `ball 0 1`. -/
 theorem IsMFoldSymmetricCaratheodory.congr {m : ℕ} {h₁ h₂ : ℂ → ℂ}
     (hh : IsMFoldSymmetricCaratheodory m h₁) (heq : Set.EqOn h₁ h₂ (Metric.ball 0 1)) :
@@ -297,6 +329,7 @@ theorem IsMFoldSymmetricCaratheodory.congr {m : ℕ} {h₁ h₂ : ℂ → ℂ}
       (heq h0).symm.trans hcar₁.2⟩
   exact ⟨hh.one_le, hcar₂, fun n hn ↦ by
     rw [← taylorCoeffZero_congr_nhds hev n]; exact hh.taylorCoeffZero_eq_zero hn⟩
+
 /-- For every `1 ≤ m`, the constant function `1` belongs to `IsMFoldSymmetricCaratheodory m`. -/
 theorem isMFoldSymmetricCaratheodory_const_one {m : ℕ} (hm : 1 ≤ m) :
     IsMFoldSymmetricCaratheodory m (fun _ ↦ 1) := by
@@ -305,6 +338,7 @@ theorem isMFoldSymmetricCaratheodory_const_one {m : ℕ} (hm : 1 ≤ m) :
   rcases n with _ | n
   · exact absurd (dvd_zero m) hn
   · rw [taylorCoeffZero_def, iteratedDeriv_const]; simp
+
 /-- For `1 ≤ m` and `p ∈ IsNormalizedCaratheodory`, `z ↦ p (z ^ m)` belongs to
 `PaperLib.Complex.IsMFoldSymmetricCaratheodory m`. -/
 theorem isMFoldSymmetricCaratheodory_comp_pow {m : ℕ} (hm : 1 ≤ m) {p : ℂ → ℂ}
@@ -335,16 +369,19 @@ theorem IsMFoldSymmetricAnalytic.hasSum_ball {m : ℕ} {f : ℂ → ℂ}
   refine (hinj.hasSum_iff ?_).mpr
     (hasSum_taylorCoeffZero_mul_pow hf.isNormalizedAnalytic.differentiableOn hz)
   intro n hn; rw [hf.taylorCoeffZero_eq_zero fun k hk ↦ hn ⟨k, hk.symm⟩, zero_mul]
+
 /-- Shifted $m$-gap Taylor series for `f z - z` on `ball 0 1`. -/
 theorem IsMFoldSymmetricAnalytic.hasSum_sub_id_ball {m : ℕ} {f : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     HasSum (fun k : ℕ ↦ taylorCoeffZero f (m * (k + 1) + 1) * z ^ (m * (k + 1) + 1)) (f z - z) := by
   simpa [Finset.sum_range_one, hf.isNormalizedAnalytic.deriv_zero] using
     (hasSum_nat_add_iff' 1).mpr (hf.hasSum_ball hz)
+
 private lemma mul_mem_ball_of_pow_eq_one {m : ℕ} (hm : 1 ≤ m) {ζ z : ℂ} (hζ : ζ ^ m = 1)
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ζ * z ∈ Metric.ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff, norm_mul, _root_.Complex.norm_eq_one_of_pow_eq_one hζ (by omega), one_mul]
   exact mem_ball_zero_iff.mp hz
+
 /-- **Generator equivariance characterization of $\mathcal{A}^{(m)}$.** For `1 ≤ m`,
 `f ∈ IsMFoldSymmetricAnalytic m` if and only if `f ∈ IsNormalizedAnalytic` and
 `f (exp (2 * π * I / m) * z) = exp (2 * π * I / m) * f z` on `Metric.ball (0 : ℂ) 1`. -/
@@ -381,6 +418,7 @@ theorem isMFoldSymmetricAnalytic_iff_exp_mul {m : ℕ} (hm : 1 ≤ m) {f : ℂ �
       · exact (mul_eq_zero.mp hc0).resolve_right (_root_.Complex.exp_ne_zero _)
       · obtain ⟨k, hk⟩ := dvd_of_primUnitRoot_pow_eq_one hm (sub_eq_zero.mp hroot)
         exact absurd (by omega : d + 1 = m * k + 1) (hn k)
+
 /-- **Rotational equivariance characterization of $\mathcal{A}^{(m)}$.** -/
 theorem isMFoldSymmetricAnalytic_iff_rotational {m : ℕ} (hm : 1 ≤ m) {f : ℂ → ℂ} :
     IsMFoldSymmetricAnalytic m f ↔ IsNormalizedAnalytic f ∧
@@ -390,6 +428,7 @@ theorem isMFoldSymmetricAnalytic_iff_rotational {m : ℕ} (hm : 1 ≤ m) {f : �
   refine (hf.hasSum_ball (mul_mem_ball_of_pow_eq_one hm hζ hz)).unique
     (((hf.hasSum_ball hz).mul_left ζ).congr_fun fun _ ↦ ?_)
   rw [mul_pow, pow_add, pow_mul, hζ, one_pow, one_mul, pow_one]; ring
+
 /-- **Gap-series characterization of $\mathcal{A}^{(m)}$.** For `1 ≤ m`,
 `f ∈ IsMFoldSymmetricAnalytic m` if and only if `f ∈ IsNormalizedAnalytic` and `f` equals its
 $m$-gap Taylor series on `Metric.ball (0 : ℂ) 1`. -/
@@ -403,6 +442,7 @@ theorem isMFoldSymmetricAnalytic_iff_hasSum_ball {m : ℕ} (hm : 1 ≤ m) {f : �
   refine ⟨hm, hf, fun n hn ↦ ?_⟩
   rw [hcoeff n]
   exact ite_eq_right fun ⟨_, k, _⟩ ↦ hn k (by omega)
+
 /-- Rotational invariance of the difference quotient `dslope f 0` for
 `f ∈ IsMFoldSymmetricAnalytic m` under multiplication by any `m`-th root of unity. -/
 theorem IsMFoldSymmetricAnalytic.dslope_mul_of_pow_eq_one {m : ℕ} {f : ℂ → ℂ}
@@ -415,14 +455,17 @@ theorem IsMFoldSymmetricAnalytic.dslope_mul_of_pow_eq_one {m : ℕ} {f : ℂ →
   · have hrot := ((isMFoldSymmetricAnalytic_iff_rotational hm).mp hf).2 ζ hζ z hz
     rw [hf.isNormalizedAnalytic.dslope_eq_div (mul_ne_zero hζ_ne hz0),
       hf.isNormalizedAnalytic.dslope_eq_div hz0, hrot, mul_div_mul_left _ _ hζ_ne]
+
 /-- Rotational invariance of the difference quotient `dslope f 0` for
 `f ∈ IsMFoldSymmetricAnalytic m` under multiplication by `exp (2 * π * I / m)`. -/
 theorem IsMFoldSymmetricAnalytic.dslope_exp_mul {m : ℕ} {f : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     dslope f 0 (_root_.Complex.exp (2 * Real.pi * I / (m : ℂ)) * z) = dslope f 0 z :=
   hf.dslope_mul_of_pow_eq_one (primUnitRoot_pow hf.one_le) hz
+
 private noncomputable def reducedAnalytic (m : ℕ) (f : ℂ → ℂ) (u : ℂ) : ℂ :=
   ∑' k : ℕ, taylorCoeffZero f (m * k + 1) * u ^ k
+
 private lemma reducedAnalytic_spec {m : ℕ} {f : ℂ → ℂ} (hf : IsMFoldSymmetricAnalytic m f) :
     DifferentiableOn ℂ (reducedAnalytic m f) (Metric.ball 0 1) ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, z * reducedAnalytic m f (z ^ m) = f z) ∧
@@ -453,6 +496,7 @@ private lemma reducedAnalytic_spec {m : ℕ} {f : ℂ → ℂ} (hf : IsMFoldSymm
   refine ⟨hdiff, fun z hz ↦ ?_, fun k ↦ taylorCoeffZero_eq_of_hasSum_on_ball hsum k⟩
   exact (((hsum (z ^ m) (pow_mem_ball_zero_one hm hz)).mul_left z).congr_fun fun _ ↦ by
     dsimp only [a]; rw [← pow_mul, pow_succ]; ring).unique (hf.hasSum_ball hz)
+
 /-- Reduced holomorphic factor on `Metric.ball (0 : ℂ) 1` for `f ∈ IsMFoldSymmetricAnalytic m`:
 there exists a holomorphic `ψ` on `Metric.ball (0 : ℂ) 1` with `ψ 0 = 1`, Taylor series
 `ψ u = ∑' k, taylorCoeffZero f (m * k + 1) * u ^ k`, and `f z = z * ψ (z ^ m)` on
@@ -467,6 +511,7 @@ theorem IsMFoldSymmetricAnalytic.exists_differentiableOn_mul_comp_pow {m : ℕ} 
   refine ⟨reducedAnalytic m f, hdiff, ?_, fun u hu ↦ ?_, fun z hz ↦ (hmul z hz).symm⟩
   · simpa [hf.isNormalizedAnalytic.deriv_zero] using hcoeff 0
   · exact (hasSum_taylorCoeffZero_mul_pow hdiff hu).congr_fun fun k ↦ by rw [hcoeff k]
+
 /-- Convergent $m$-gap Taylor series of `h ∈ IsMFoldSymmetricCaratheodory m` on `ball 0 1`. -/
 theorem IsMFoldSymmetricCaratheodory.hasSum_ball {m : ℕ} {h : ℂ → ℂ}
     (hh : IsMFoldSymmetricCaratheodory m h) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
@@ -476,6 +521,7 @@ theorem IsMFoldSymmetricCaratheodory.hasSum_ball {m : ℕ} {h : ℂ → ℂ}
   have hinj : Function.Injective (fun k : ℕ ↦ m * k) := fun _ _ h ↦ Nat.mul_left_cancel hh.one_le h
   refine (hinj.hasSum_iff ?_).mpr (hasSum_taylorCoeffZero_mul_pow hh_diff hz)
   intro n hn; rw [hh.taylorCoeffZero_eq_zero fun ⟨k, hk⟩ ↦ hn ⟨k, hk.symm⟩, zero_mul]
+
 /-- **Generator invariance characterization of $\mathcal{P}^{(m)}$.** For `1 ≤ m`,
 `p ∈ IsMFoldSymmetricCaratheodory m` if and only if `p ∈ IsNormalizedCaratheodory` and
 `p (exp (2 * π * I / m) * z) = p z` on `Metric.ball (0 : ℂ) 1`. -/
@@ -502,6 +548,7 @@ theorem isMFoldSymmetricCaratheodory_iff_exp_mul {m : ℕ} (hm : 1 ≤ m) {p : �
     have hfac : taylorCoeffZero p n * (ζ ^ n - 1) = 0 := by linear_combination -heq
     exact (mul_eq_zero.mp hfac).resolve_right fun hroot ↦
       hn (dvd_of_primUnitRoot_pow_eq_one hm (sub_eq_zero.mp hroot))
+
 /-- **Rotational invariance characterization of $\mathcal{P}^{(m)}$.** -/
 theorem isMFoldSymmetricCaratheodory_iff_rotational {m : ℕ} (hm : 1 ≤ m) {h : ℂ → ℂ} :
     IsMFoldSymmetricCaratheodory m h ↔ IsNormalizedCaratheodory h ∧
@@ -511,6 +558,7 @@ theorem isMFoldSymmetricCaratheodory_iff_rotational {m : ℕ} (hm : 1 ≤ m) {h 
   refine (hh.hasSum_ball (mul_mem_ball_of_pow_eq_one hm hζ hz)).unique
     ((hh.hasSum_ball hz).congr_fun fun _ ↦ ?_)
   rw [mul_pow, pow_mul, hζ, one_pow, one_mul]
+
 /-- **Gap-series characterization of $\mathcal{P}^{(m)}$.** For `1 ≤ m`,
 `p ∈ IsMFoldSymmetricCaratheodory m` if and only if `p ∈ IsNormalizedCaratheodory` and `p` equals
 its $m$-gap Taylor series on `Metric.ball (0 : ℂ) 1`. -/
@@ -522,6 +570,7 @@ theorem isMFoldSymmetricCaratheodory_iff_hasSum_ball {m : ℕ} (hm : 1 ≤ m) {p
     fun ⟨hp, hsum⟩ ↦ ?_⟩
   obtain ⟨_, hcoeff⟩ := hasSum_full_of_hasSum_mul_pow hm hsum
   exact ⟨hm, hp, fun n hn ↦ by rw [hcoeff n]; exact ite_eq_right hn⟩
+
 /-- At `m = 1`, `IsMFoldSymmetricAnalytic 1` coincides with `IsNormalizedAnalytic`. -/
 theorem isMFoldSymmetricAnalytic_one_iff {f : ℂ → ℂ} :
     IsMFoldSymmetricAnalytic 1 f ↔ IsNormalizedAnalytic f := by
@@ -529,11 +578,13 @@ theorem isMFoldSymmetricAnalytic_one_iff {f : ℂ → ℂ} :
   rcases n with _ | k
   · simp [hf.map_zero]
   · exact absurd (by omega : k + 1 = 1 * k + 1) (hn k)
+
 /-- At `m = 1`, `IsMFoldSymmetricSchlicht 1` coincides with `IsSchlicht`. -/
 theorem isMFoldSymmetricSchlicht_one_iff {f : ℂ → ℂ} :
     IsMFoldSymmetricSchlicht 1 f ↔ IsSchlicht f := by
   rw [isMFoldSymmetricSchlicht_iff, isMFoldSymmetricAnalytic_one_iff]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.isNormalizedAnalytic, h⟩⟩
+
 /-- At `m = 1`, `IsMFoldSymmetricCaratheodory 1` coincides with `IsNormalizedCaratheodory`. -/
 theorem isMFoldSymmetricCaratheodory_one_iff {h : ℂ → ℂ} :
     IsMFoldSymmetricCaratheodory 1 h ↔ IsNormalizedCaratheodory h :=
@@ -567,6 +618,7 @@ theorem IsMFoldSymmetricAnalytic.eventuallyEq_localInv_mul_of_pow_eq_one {m : �
       dsimp only [gζ]; rw [hf_rot ζ⁻¹ hζ_inv (g (ζ * u)) hgb_u, hfg_u, inv_mul_cancel_left₀ hζ_ne]
   have hev_gζ := hf_norm.eq_eventuallyEq_of_isLocalInverseAtZero hinv hgζ_inv
   exact hev_gζ.mono fun u hu ↦ by dsimp only; dsimp [gζ] at hu; rw [hu, mul_inv_cancel_left₀ hζ_ne]
+
 /-- Rotational equivariance in a neighborhood of `0` for any local holomorphic inverse `g` of
 `f ∈ IsMFoldSymmetricAnalytic m` under multiplication by `exp (2 * π * I / m)`. -/
 theorem IsMFoldSymmetricAnalytic.eventuallyEq_localInv_exp_mul {m : ℕ} {f g : ℂ → ℂ}
@@ -574,6 +626,7 @@ theorem IsMFoldSymmetricAnalytic.eventuallyEq_localInv_exp_mul {m : ℕ} {f g : 
     (fun w ↦ g (_root_.Complex.exp (2 * Real.pi * I / (m : ℂ)) * w)) =ᶠ[𝓝 (0 : ℂ)]
       (fun w ↦ _root_.Complex.exp (2 * Real.pi * I / (m : ℂ)) * g w) :=
   hf.eventuallyEq_localInv_mul_of_pow_eq_one hinv (primUnitRoot_pow hf.one_le)
+
 /-- **Preservation of $m$-fold symmetry under local holomorphic inversion.** -/
 theorem IsMFoldSymmetricAnalytic.of_isLocalInverseAtZero {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hg : DifferentiableOn ℂ g (Metric.ball 0 1))
@@ -591,6 +644,7 @@ theorem IsMFoldSymmetricAnalytic.of_isLocalInverseAtZero {m : ℕ} {f g : ℂ �
   have han₂ := ((differentiableOn_const ζ).mul hg).analyticOnNhd isOpen_ball
   exact han₁.eqOn_of_preconnected_of_eventuallyEq han₂ (convex_ball 0 1).isPreconnected
     (mem_ball_self one_pos) (hf.eventuallyEq_localInv_mul_of_pow_eq_one hinv hζ) hw
+
 private lemma exists_pow_eq_of_mem_ball {m : ℕ} (hm : 1 ≤ m) {δ : ℝ} (hδ : 0 < δ) {v : ℂ}
     (hv : v ∈ Metric.ball (0 : ℂ) (δ ^ m)) : ∃ w ∈ Metric.ball (0 : ℂ) δ, w ^ m = v := by
   by_cases hv0 : v = 0
@@ -604,6 +658,7 @@ private lemma exists_pow_eq_of_mem_ball {m : ℕ} (hm : 1 ≤ m) {δ : ℝ} (hδ
         _root_.Complex.exp_log hv0]
     refine ⟨w, mem_ball_zero_iff.mpr (lt_of_pow_lt_pow_left₀ m hδ.le ?_), hwm⟩
     rw [← norm_pow, hwm]; exact mem_ball_zero_iff.mp hv
+
 private lemma reducedAnalytic_mul_comp_eventuallyEq_one {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hg : IsMFoldSymmetricAnalytic m g)
     (hinv : IsLocalInverseAtZero f g) :
@@ -633,6 +688,7 @@ private lemma reducedAnalytic_mul_comp_eventuallyEq_one {m : ℕ} {f g : ℂ →
     have heq2 : w = w * (G (w ^ m) * F (w ^ m * G (w ^ m) ^ m)) :=
       hfgw.symm.trans ((hF_eq (g w) hgwb).symm.trans (by rw [← heq1, mul_pow, mul_assoc]))
     exact mul_left_cancel₀ hw0 (heq2.symm.trans (mul_one w).symm)
+
 private lemma deriv_two_three_eq_taylorCoeffZero {F : ℂ → ℂ} :
     deriv (deriv F) 0 = 2 * taylorCoeffZero F 2 ∧
       deriv (deriv (deriv F)) 0 = 6 * taylorCoeffZero F 3 := by
@@ -649,6 +705,7 @@ private def localInvCoeffFormulas (m : ℕ) (f g : ℂ → ℂ) : Prop :=
             (taylorCoeffZero f (m + 1)) ^ 3 -
           ((3 * m + 2 : ℕ) : ℂ) * taylorCoeffZero f (m + 1) * taylorCoeffZero f (2 * m + 1) +
           taylorCoeffZero f (3 * m + 1))
+
 private lemma global_inv_coeffs {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hg : IsMFoldSymmetricAnalytic m g)
     (hinv : IsLocalInverseAtZero f g) : localInvCoeffFormulas m f g := by
@@ -769,6 +826,7 @@ private lemma global_inv_coeffs {m : ℕ} {f g : ℂ → ℂ}
   refine ⟨res1, res2, ?_⟩
   rw [hb3_c, hb2_c, hb1_c, hK'0, hK''0, hK'''0, hψ''0, ha1, ha2, ha3, hb1_c, hb2_c, res1,
     res2] at hb3_raw; push_cast at hb3_raw ⊢; linear_combination hb3_raw / 6
+
 private lemma rescaled_taylorCoeffZero {h : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     (hh : DifferentiableOn ℂ h (Metric.ball 0 r)) (n : ℕ) :
     taylorCoeffZero (fun z ↦ (r : ℂ)⁻¹ * h ((r : ℂ) * z)) (n + 1) =
@@ -787,9 +845,11 @@ private lemma rescaled_taylorCoeffZero {h : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
       HasSum (fun k : ℕ ↦ ((r : ℂ)⁻¹ * ((r : ℂ) ^ k * taylorCoeffZero h k)) * z ^ k)
         ((r : ℂ)⁻¹ * H z) := fun z hz ↦ ((hsum_H z hz).mul_left (r : ℂ)⁻¹).congr_fun fun _ ↦ by ring
   rw [taylorCoeffZero_eq_of_hasSum_on_ball hsum_scaled (n + 1), pow_succ]; field_simp [hr_ne]
+
 private def localInvSummary (m : ℕ) (f g : ℂ → ℂ) : Prop :=
   (∀ n : ℕ, (∀ k : ℕ, n ≠ m * k + 1) → taylorCoeffZero g n = 0) ∧
     localInvCoeffFormulas m f g
+
 private lemma local_inv_coeffs {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hinv : IsLocalInverseAtZero f g) :
     localInvSummary m f g := by
@@ -878,22 +938,26 @@ private lemma local_inv_coeffs {m : ℕ} {f g : ℂ → ℂ}
             taylorCoeffZero f (m + 1) ^ 3 * hpow3 +
           ((3 * m + 2 : ℕ) : ℂ) * taylorCoeffZero f (m + 1) *
             taylorCoeffZero f (2 * m + 1) * hpow12)⟩
+
 /-- Vanishing of off-progression Taylor coefficients `b_n = 0` ($n \not\equiv 1 \pmod m$) for
 any local holomorphic inverse `g` of `f ∈ IsMFoldSymmetricAnalytic m`. -/
 theorem IsMFoldSymmetricAnalytic.taylorCoeffZero_localInv_of_forall_ne {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hinv : IsLocalInverseAtZero f g) {n : ℕ}
     (hn : ∀ k : ℕ, n ≠ m * k + 1) : taylorCoeffZero g n = 0 :=
   (local_inv_coeffs hf hinv).1 n hn
+
 /-- First Taylor coefficient $b_1 = 1$ for any local holomorphic inverse `g` of
 `f ∈ IsMFoldSymmetricAnalytic m`. -/
 theorem IsMFoldSymmetricAnalytic.taylorCoeffZero_localInv_one {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hinv : IsLocalInverseAtZero f g) :
     taylorCoeffZero g 1 = 1 := by
   rw [taylorCoeffZero_one, hf.isNormalizedAnalytic.deriv_localInv_zero hinv]
+
 /-- First nontrivial $m$-fold inverse Taylor coefficient $b_{m+1} = -a_{m+1}$. -/
 theorem IsMFoldSymmetricAnalytic.taylorCoeffZero_localInv_add_one {m : ℕ} {f g : ℂ → ℂ}
     (hf : IsMFoldSymmetricAnalytic m f) (hinv : IsLocalInverseAtZero f g) :
     taylorCoeffZero g (m + 1) = -taylorCoeffZero f (m + 1) := (local_inv_coeffs hf hinv).2.1
+
 /-- Second nontrivial $m$-fold inverse Taylor coefficient $b_{2m+1} = (m + 1) a_{m+1}^2 - a_{2m+1}$.
 -/
 theorem IsMFoldSymmetricAnalytic.taylorCoeffZero_localInv_two_mul_add_one {m : ℕ} {f g : ℂ → ℂ}
@@ -901,6 +965,7 @@ theorem IsMFoldSymmetricAnalytic.taylorCoeffZero_localInv_two_mul_add_one {m : �
     taylorCoeffZero g (2 * m + 1) =
       ((m + 1 : ℕ) : ℂ) * (taylorCoeffZero f (m + 1)) ^ 2 - taylorCoeffZero f (2 * m + 1) :=
   (local_inv_coeffs hf hinv).2.2.1
+
 /-- Third nontrivial $m$-fold inverse Taylor coefficient
 $b_{3m+1} = -\bigl(\frac{1}{2}(m+1)(3m+2) a_{m+1}^3 - (3m+2) a_{m+1} a_{2m+1} + a_{3m+1}\bigr)$.
 -/
@@ -923,6 +988,7 @@ noncomputable def mFoldPullback (m : ℕ) (f : ℂ → ℂ) (z : ℂ) : ℂ := b
   classical exact if hf : IsSchlicht f then
     z * _root_.Complex.exp ((2 / (m : ℂ)) * hf.exists_holomorphic_half_log_dslope.choose (z ^ m))
   else z
+
 /-- Definitional formula for `PaperLib.Complex.mFoldPullback`. -/
 theorem mFoldPullback_def (m : ℕ) (f : ℂ → ℂ) (z : ℂ) :
     mFoldPullback m f z = @dite ℂ (IsSchlicht f) (Classical.propDecidable (IsSchlicht f))
@@ -930,12 +996,14 @@ theorem mFoldPullback_def (m : ℕ) (f : ℂ → ℂ) (z : ℂ) :
         z * _root_.Complex.exp
           ((2 / (m : ℂ)) * hf.exists_holomorphic_half_log_dslope.choose (z ^ m)))
       (fun _ ↦ z) := by rw [mFoldPullback]
+
 /-- Evaluation of `PaperLib.Complex.mFoldPullback m f` when `IsSchlicht f`. -/
 theorem mFoldPullback_of_isSchlicht (m : ℕ) {f : ℂ → ℂ} (hf : IsSchlicht f) (z : ℂ) :
     mFoldPullback m f z =
       z * _root_.Complex.exp
         ((2 / (m : ℂ)) * hf.exists_holomorphic_half_log_dslope.choose (z ^ m)) := by
   rw [mFoldPullback]; split_ifs; rfl
+
 /-- For `1 ≤ m` and `f ∈ IsSchlicht`, `(mFoldPullback m f z) ^ m = f (z ^ m)` on `ball 0 1`. -/
 theorem mFoldPullback_pow {m : ℕ} (hm : 1 ≤ m) {f : ℂ → ℂ} (hf : IsSchlicht f) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : (mFoldPullback m f z) ^ m = f (z ^ m) := by
@@ -945,6 +1013,7 @@ theorem mFoldPullback_pow {m : ℕ} (hm : 1 ≤ m) {f : ℂ → ℂ} (hf : IsSch
   rw [mFoldPullback_of_isSchlicht m hf z, mul_pow, ← _root_.Complex.exp_nat_mul,
     show (m : ℂ) * ((2 / (m : ℂ)) * L (z ^ m)) = 2 * L (z ^ m) by field_simp [hm_ne],
     hL_exp (z ^ m) (pow_mem_ball_zero_one hm hz), ← hf.isNormalizedAnalytic.eq_mul_dslope (z ^ m)]
+
 /-- **Root-pullback construction in $\mathcal{S}^{(m)}$.** For `1 ≤ m` and `f ∈ IsSchlicht`,
 `PaperLib.Complex.mFoldPullback m f` belongs to `PaperLib.Complex.IsMFoldSymmetricSchlicht m`. -/
 theorem isMFoldSymmetricSchlicht_mFoldPullback {m : ℕ} (hm : 1 ≤ m) {f : ℂ → ℂ}
@@ -970,6 +1039,7 @@ theorem isMFoldSymmetricSchlicht_mFoldPullback {m : ℕ} (hm : 1 ≤ m) {f : ℂ
     rw [mFoldPullback_of_isSchlicht m hf z₁, mFoldPullback_of_isSchlicht m hf z₂, hpow] at heq
     exact mul_right_cancel₀ (_root_.Complex.exp_ne_zero _) heq
   exact ⟨hg_symm, isSchlicht_iff_isNormalizedAnalytic_and_injOn.mpr ⟨hg_norm, hg_inj⟩⟩
+
 /-- **Uniqueness of the normalized $m$-th root pullback.** For `1 ≤ m` and `f ∈ IsSchlicht`, any
 `h : ℂ → ℂ` complex differentiable on `Metric.ball (0 : ℂ) 1` with `deriv h 0 = 1` and
 `(h z) ^ m = f (z ^ m)` on `Metric.ball (0 : ℂ) 1` agrees with
@@ -1019,19 +1089,24 @@ theorem eqOn_mFoldPullback_of_pow_eq {m : ℕ} (hm : 1 ≤ m) {f h : ℂ → ℂ
   have hqz : q z = 1 := (isOpen_ball.is_const_of_deriv_eq_zero (convex_ball 0 1).isPreconnected
     hq_diff hq_deriv hz (mem_ball_self one_pos)).trans hq0
   rw [hh.eq_mul_dslope z, (div_eq_one_iff_eq (hds_g_ne z hz)).mp hqz, ← hg_norm.eq_mul_dslope z]
+
 /-- The $m$-fold binomial extremal function $f_{m,c}(z) = z (1 - c z^m)^{-1/m}$. -/
 noncomputable def mFoldBinomialFun (m : ℕ) (c z : ℂ) : ℂ := z * (1 - c * z ^ m) ^ (-(1 / (m : ℂ)))
+
 /-- Definitional formula for `PaperLib.Complex.mFoldBinomialFun`. -/
 theorem mFoldBinomialFun_def (m : ℕ) (c : ℂ) :
     mFoldBinomialFun m c = fun z ↦ z * (1 - c * z ^ m) ^ (-(1 / (m : ℂ))) := by
   ext z; rw [mFoldBinomialFun]
+
 /-- Evaluation formula for `PaperLib.Complex.mFoldBinomialFun`. -/
 @[grind =] theorem mFoldBinomialFun_apply (m : ℕ) (c z : ℂ) :
     mFoldBinomialFun m c z = z * (1 - c * z ^ m) ^ (-(1 / (m : ℂ))) := by rw [mFoldBinomialFun]
+
 private lemma mul_pow_mem_ball_of_norm_le_one {m : ℕ} (hm : 1 ≤ m) {c z : ℂ} (hc : ‖c‖ ≤ 1)
     (hz : z ∈ ball (0 : ℂ) 1) : c * z ^ m ∈ ball (0 : ℂ) 1 := by
   rw [mem_ball_zero_iff, norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans_lt
     (mem_ball_zero_iff.mp (pow_mem_ball_zero_one hm hz))
+
 private lemma cpow_neg_one_div_pow {m : ℕ} (hm : 1 ≤ m) {u : ℂ} (hu : u ≠ 0) :
     (u ^ (-(1 / (m : ℂ)))) ^ m = u⁻¹ := by
   have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -1039,6 +1114,7 @@ private lemma cpow_neg_one_div_pow {m : ℕ} (hm : 1 ≤ m) {u : ℂ} (hu : u �
     show (m : ℂ) * (_root_.Complex.log u * -(1 / (m : ℂ))) = -_root_.Complex.log u by
       field_simp [hm_ne],
     _root_.Complex.exp_neg, _root_.Complex.exp_log hu]
+
 /-- Power identity `mFoldBinomialFun m c z ^ m = z ^ m / (1 - c * z ^ m)` for `1 ≤ m`,
 `‖c‖ ≤ 1`, and `z ∈ Metric.ball (0 : ℂ) 1`. -/
 theorem mFoldBinomialFun_pow {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1) {z : ℂ}
@@ -1047,6 +1123,7 @@ theorem mFoldBinomialFun_pow {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ �
   have hne : 1 - c * z ^ m ≠ 0 := (isUnit_one_sub_of_norm_lt_one
     (mem_ball_zero_iff.mp (mul_pow_mem_ball_of_norm_le_one hm hc hz))).ne_zero
   rw [mFoldBinomialFun_apply, mul_pow, cpow_neg_one_div_pow hm hne, div_eq_mul_inv]
+
 /-- Convergent $m$-gap binomial Taylor series of `mFoldBinomialFun m c` on `Metric.ball (0 : ℂ) 1`
 for `1 ≤ m` and `‖c‖ ≤ 1`. -/
 theorem hasSum_mFoldBinomialFun {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1) {z : ℂ}
@@ -1057,6 +1134,7 @@ theorem hasSum_mFoldBinomialFun {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖
   rw [show -(((1 / (m : ℝ) : ℝ) : ℂ)) = -(1 / (m : ℂ)) by push_cast; rfl] at hs
   rw [mFoldBinomialFun_apply]
   exact (hs.mul_left z).congr_fun fun _ ↦ by rw [mul_pow, ← pow_mul, pow_succ]; ring
+
 /-- General $m$-gap Taylor coefficient formula
 `taylorCoeffZero (mFoldBinomialFun m c) (m * k + 1) = ((1 / m)_k / k!) * c ^ k` for `1 ≤ m` and
 `‖c‖ ≤ 1`. -/
@@ -1067,6 +1145,7 @@ theorem taylorCoeffZero_mFoldBinomialFun_mul_add_one {m : ℕ} (hm : 1 ≤ m) {c
     hasSum_full_of_hasSum_gap hm (fun _ hz ↦ hasSum_mFoldBinomialFun hm hc hz)
   rw [hcoeff (m * k + 1)]; dsimp only; rw [ite_eq_left ⟨by omega, ⟨k, by omega⟩⟩]
   simp [Nat.mul_div_right k (by omega : 0 < m)]
+
 /-- **Membership of the $m$-fold binomial family in $\mathcal{S}^{(m)}$.** -/
 theorem isMFoldSymmetricSchlicht_mFoldBinomialFun {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1) :
     IsMFoldSymmetricSchlicht m (mFoldBinomialFun m c) := by
@@ -1092,6 +1171,7 @@ theorem isMFoldSymmetricSchlicht_mFoldBinomialFun {m : ℕ} (hm : 1 ≤ m) {c : 
       have h1 := inv_ne_zero hne₂
       rw [← cpow_neg_one_div_pow hm hne₂, h0, zero_pow (by omega)] at h1; exact h1 rfl) heq
   exact ⟨hsymm, isSchlicht_iff_isNormalizedAnalytic_and_injOn.mpr ⟨hnorm, hinj⟩⟩
+
 /-- **Explicit local inverse of `mFoldBinomialFun`:** `mFoldBinomialFun m (-c)` at `0`. -/
 theorem isLocalInverseAtZero_mFoldBinomialFun {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1) :
     IsLocalInverseAtZero (mFoldBinomialFun m c) (mFoldBinomialFun m (-c)) := by
@@ -1125,16 +1205,19 @@ theorem isLocalInverseAtZero_mFoldBinomialFun {m : ℕ} (hm : 1 ≤ m) {c : ℂ}
   rw [show _root_.Complex.log u * -(1 / (m : ℂ)) + -_root_.Complex.log u * -(1 / (m : ℂ)) = 0 by
       ring,
     _root_.Complex.exp_zero, mul_one]
+
 /-- First Taylor coefficient $a_1 = 1$ of `mFoldBinomialFun m c` for `1 ≤ m` and `‖c‖ ≤ 1`. -/
 theorem taylorCoeffZero_mFoldBinomialFun_one {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1) :
     taylorCoeffZero (mFoldBinomialFun m c) 1 = 1 := by
   simpa using taylorCoeffZero_mFoldBinomialFun_mul_add_one hm hc 0
+
 /-- First nontrivial Taylor coefficient $a_{m+1} = c / m$ of `mFoldBinomialFun m c`. -/
 theorem taylorCoeffZero_mFoldBinomialFun_add_one {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1) :
     taylorCoeffZero (mFoldBinomialFun m c) (m + 1) = c / (m : ℂ) := by
   have h := taylorCoeffZero_mFoldBinomialFun_mul_add_one hm hc 1
   simp only [mul_one, ascPochhammer_one, Polynomial.eval_X, Nat.factorial_one, Nat.cast_one,
     div_one, ofReal_div, ofReal_one, ofReal_natCast, pow_one] at h; rw [h]; ring
+
 /-- Second nontrivial Taylor coefficient $a_{2m+1} = \frac{(m + 1) c^2}{2 m^2}$ of
 `mFoldBinomialFun m c`. -/
 theorem taylorCoeffZero_mFoldBinomialFun_two_mul_add_one {m : ℕ} (hm : 1 ≤ m) {c : ℂ}
@@ -1147,6 +1230,7 @@ theorem taylorCoeffZero_mFoldBinomialFun_two_mul_add_one {m : ℕ} (hm : 1 ≤ m
     rw [Nat.factorial_two, show (2 : ℕ) = 1 + 1 from rfl, ascPochhammer_succ_eval,
       ascPochhammer_one, Polynomial.eval_X]; norm_num
   rw [h, hp]; push_cast; field_simp [hm_ne]; ring
+
 /-- Third nontrivial Taylor coefficient
 $a_{3m+1} = \frac{(m + 1)(2 m + 1) c^3}{6 m^3}$ of `mFoldBinomialFun m c`. -/
 theorem taylorCoeffZero_mFoldBinomialFun_three_mul_add_one {m : ℕ} (hm : 1 ≤ m) {c : ℂ}
@@ -1161,6 +1245,7 @@ theorem taylorCoeffZero_mFoldBinomialFun_three_mul_add_one {m : ℕ} (hm : 1 ≤
       ascPochhammer_one, Polynomial.eval_X]
     norm_num
   rw [h, hp]; push_cast; field_simp [hm_ne]; ring
+
 private lemma ascPochhammer_one_div_le_factorial {m : ℕ} (hm : 1 ≤ m) (k : ℕ) :
     0 ≤ (ascPochhammer ℝ k).eval (1 / (m : ℝ)) / (k.factorial : ℝ) ∧
       (ascPochhammer ℝ k).eval (1 / (m : ℝ)) / (k.factorial : ℝ) ≤ 1 := by
@@ -1180,6 +1265,7 @@ private lemma ascPochhammer_one_div_le_factorial {m : ℕ} (hm : 1 ≤ m) (k : �
       rw [div_le_one (by positivity)]; push_cast; linarith
     rw [hstep]; exact ⟨mul_nonneg ih.1 hratio_pos,
       (mul_le_mul ih.2 hratio_le hratio_pos zero_le_one).trans_eq (one_mul 1)⟩
+
 /-- Exact coefficient norm identity
 `‖taylorCoeffZero (mFoldBinomialFun m c) (m * k + 1)‖ = ((1 / m)_k / k!) * ‖c‖ ^ k`. -/
 theorem norm_taylorCoeffZero_mFoldBinomialFun_mul_add_one {m : ℕ} (hm : 1 ≤ m) {c : ℂ}
@@ -1189,12 +1275,14 @@ theorem norm_taylorCoeffZero_mFoldBinomialFun_mul_add_one {m : ℕ} (hm : 1 ≤ 
   rw [taylorCoeffZero_mFoldBinomialFun_mul_add_one hm hc k, norm_mul, norm_pow, norm_real]
   obtain ⟨h0, _⟩ := ascPochhammer_one_div_le_factorial hm k
   rw [Real.norm_of_nonneg h0]
+
 /-- Coefficient norm bound `‖taylorCoeffZero (mFoldBinomialFun m c) (m * k + 1)‖ ≤ ‖c‖ ^ k`. -/
 theorem norm_taylorCoeffZero_mFoldBinomialFun_le {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1)
     (k : ℕ) : ‖taylorCoeffZero (mFoldBinomialFun m c) (m * k + 1)‖ ≤ ‖c‖ ^ k := by
   rw [norm_taylorCoeffZero_mFoldBinomialFun_mul_add_one hm hc k]
   exact mul_le_of_le_one_left (pow_nonneg (norm_nonneg c) k)
     (ascPochhammer_one_div_le_factorial hm k).2
+
 /-- Unit coefficient norm bound `‖taylorCoeffZero (mFoldBinomialFun m c) (m * k + 1)‖ ≤ 1`. -/
 theorem norm_taylorCoeffZero_mFoldBinomialFun_le_one {m : ℕ} (hm : 1 ≤ m) {c : ℂ} (hc : ‖c‖ ≤ 1)
     (k : ℕ) : ‖taylorCoeffZero (mFoldBinomialFun m c) (m * k + 1)‖ ≤ 1 :=

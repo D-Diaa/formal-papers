@@ -10,12 +10,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Even Subalgebra, Diagonal Pullback, and Diagonal Integrals on `C^n`
+# Even Subalgebra, Nilpotent Exponentials, Todd Class, and Diagonal Pullback on `C^n`
 
 This module develops the commutative even subalgebra `EvenCohom g n` of `CurveCohomAlg g n`,
-nilpotent exponentials `expNilp`, the Todd class `todd`, the diagonal pullback ring homomorphism
-`diagPullback` (`eDiagPullback`), and the diagonal intersection integral `diagIntegral` satisfying
-the exact base case and divisor-restriction recursion on `C^n`.
+nilpotent exponentials `expNilp`, the Todd class `todd`, and the diagonal pullback ring
+homomorphism `diagPullback` on `CurveCohomAlg`.
 
 ## Main declarations
 
@@ -23,8 +22,6 @@ the exact base case and divisor-restriction recursion on `C^n`.
 * `AlgebraicGeometry.BrillNoetherFormula.EvenCohom.expNilp`: truncated exponential for deg `≥ 2`.
 * `AlgebraicGeometry.BrillNoetherFormula.EvenCohom.todd`: Todd class `∏_a (1 + (1 - g) pt_a)`.
 * `AlgebraicGeometry.BrillNoetherFormula.CurveCohomAlg.diagPullback`: diagonal pullback hom.
-* `AlgebraicGeometry.BrillNoetherFormula.EvenCohom.eDiagPullback`: even diagonal pullback ring hom.
-* `AlgebraicGeometry.BrillNoetherFormula.EvenCohom.diagIntegral`: `∫_{C^n} exp(D) * Todd(C^n)`.
 -/
 
 @[expose] public section
@@ -49,29 +46,47 @@ lemma ext {x y : EvenCohom g n} (h : x.val = y.val) : x = y := by
   cases x; cases y; simp only [mk.injEq]; exact h
 
 instance : Zero (EvenCohom g n) := ⟨⟨0, CurveCohomAlg.IsEven.zero⟩⟩
+
 instance : One (EvenCohom g n) := ⟨⟨1, CurveCohomAlg.IsEven.one⟩⟩
+
 instance : Add (EvenCohom g n) := ⟨fun x y => ⟨x.val + y.val, x.isEven.add y.isEven⟩⟩
+
 instance : Neg (EvenCohom g n) := ⟨fun x => ⟨-x.val, x.isEven.neg⟩⟩
+
 instance : Sub (EvenCohom g n) := ⟨fun x y => ⟨x.val - y.val, x.isEven.sub y.isEven⟩⟩
+
 instance : Mul (EvenCohom g n) := ⟨fun x y => ⟨x.val * y.val, x.isEven.mul y.isEven⟩⟩
+
 instance : SMul ℚ (EvenCohom g n) := ⟨fun c x => ⟨c • x.val, x.isEven.smul c⟩⟩
+
 instance : SMul ℕ (EvenCohom g n) := ⟨fun k x => ⟨k • x.val, by
   rw [← Nat.cast_smul_eq_nsmul ℚ]; exact x.isEven.smul _⟩⟩
+
 instance : SMul ℤ (EvenCohom g n) := ⟨fun k x => ⟨k • x.val, by
   rw [← Int.cast_smul_eq_zsmul ℚ]; exact x.isEven.smul _⟩⟩
+
 instance : NatCast (EvenCohom g n) := ⟨fun k => ⟨(k : CurveCohomAlg g n), by
   rw [← nsmul_one, ← Nat.cast_smul_eq_nsmul ℚ]; exact CurveCohomAlg.IsEven.one.smul _⟩⟩
+
 instance : IntCast (EvenCohom g n) := ⟨fun k => ⟨(k : CurveCohomAlg g n), by
   rw [← zsmul_one, ← Int.cast_smul_eq_zsmul ℚ]; exact CurveCohomAlg.IsEven.one.smul _⟩⟩
+
 instance : Pow (EvenCohom g n) ℕ := ⟨fun x k => ⟨x.val ^ k, x.isEven.pow k⟩⟩
 
 @[simp] lemma zero_val : (0 : EvenCohom g n).val = 0 := rfl
+
 @[simp] lemma one_val : (1 : EvenCohom g n).val = 1 := rfl
+
 @[simp] lemma add_val (x y : EvenCohom g n) : (x + y).val = x.val + y.val := rfl
+
 @[simp] lemma neg_val (x : EvenCohom g n) : (-x).val = -x.val := rfl
+
 @[simp] lemma sub_val (x y : EvenCohom g n) : (x - y).val = x.val - y.val := rfl
+
 @[simp] lemma mul_val (x y : EvenCohom g n) : (x * y).val = x.val * y.val := rfl
+
 @[simp] lemma smul_val (c : ℚ) (x : EvenCohom g n) : (c • x).val = c • x.val := rfl
+
 @[simp] lemma pow_val (x : EvenCohom g n) (k : ℕ) : (x ^ k).val = x.val ^ k := rfl
 
 instance : CommRing (EvenCohom g n) where
@@ -144,12 +159,16 @@ lemma prod_val_comm {ι : Type*} (s : Finset ι) (f : ι → EvenCohom g n) :
 def integral (x : EvenCohom g n) : ℚ := x.val.integral
 
 @[simp] lemma integral_zero : integral (0 : EvenCohom g n) = 0 := rfl
+
 @[simp] lemma integral_add (x y : EvenCohom g n) :
     integral (x + y) = integral x + integral y := rfl
+
 @[simp] lemma integral_sub (x y : EvenCohom g n) :
     integral (x - y) = integral x - integral y := rfl
+
 @[simp] lemma integral_neg (x : EvenCohom g n) :
     integral (-x) = -integral x := rfl
+
 @[simp] lemma integral_smul (c : ℚ) (x : EvenCohom g n) :
     integral (c • x) = c * integral x := rfl
 
@@ -179,46 +198,64 @@ def eThetaComp (i : Fin g) : EvenCohom g n :=
 def eTheta (g n : ℕ) : EvenCohom g n := ⟨CurveCohomAlg.theta g n, CurveCohomAlg.isEven_theta⟩
 
 @[simp] lemma ePt_val (a : Fin n) : (ePt (g := g) a).val = CurveCohomAlg.pt a := rfl
+
 @[simp] lemma eGamma_val (a b : Fin n) : (eGamma (g := g) a b).val = CurveCohomAlg.gamma a b := rfl
+
 @[simp] lemma eDelta_val (a b : Fin n) : (eDelta (g := g) a b).val = CurveCohomAlg.delta a b := rfl
+
 @[simp] lemma eSumPt_val : (eSumPt g n).val = CurveCohomAlg.sumPt g n := rfl
+
 @[simp] lemma eThetaComp_val (i : Fin g) :
     (eThetaComp (n := n) i).val = CurveCohomAlg.thetaComp i := rfl
+
 @[simp] lemma eTheta_val : (eTheta g n).val = CurveCohomAlg.theta g n := rfl
 
 lemma eDelta_eq (a b : Fin n) : eDelta (g := g) a b = ePt a + ePt b + eGamma a b := rfl
+
 lemma eSumPt_eq : eSumPt g n = ∑ a : Fin n, ePt a :=
   ext (by rw [eSumPt_val, sum_val, CurveCohomAlg.sumPt_eq]; rfl)
+
 lemma eTheta_eq : eTheta g n = ∑ i : Fin g, eThetaComp i :=
   ext (by rw [eTheta_val, sum_val, CurveCohomAlg.theta_eq]; rfl)
 
 lemma ePt_sq (a : Fin n) : ePt (g := g) a * ePt a = 0 := ext (CurveCohomAlg.pt_mul_pt_self a)
+
 lemma eGamma_symm {a b : Fin n} (hab : a ≠ b) : eGamma (g := g) a b = eGamma b a :=
   ext (CurveCohomAlg.gamma_symm hab)
+
 lemma eDelta_symm {a b : Fin n} (hab : a ≠ b) : eDelta (g := g) a b = eDelta b a :=
   ext (CurveCohomAlg.delta_symm hab)
+
 lemma eGamma_mul_ePt_left (a b : Fin n) : eGamma (g := g) a b * ePt a = 0 :=
   ext (CurveCohomAlg.gamma_mul_pt_left a b)
+
 lemma eGamma_mul_ePt_right {a b : Fin n} (hab : a ≠ b) : eGamma (g := g) a b * ePt b = 0 :=
   ext (CurveCohomAlg.gamma_mul_pt_right hab)
+
 lemma eDelta_mul_ePt_left (a b : Fin n) : eDelta (g := g) a b * ePt a = ePt a * ePt b :=
   ext CurveCohomAlg.delta_mul_pt_left
+
 lemma eDelta_mul_ePt_right {a b : Fin n} (hab : a ≠ b) :
     eDelta (g := g) a b * ePt b = ePt a * ePt b :=
   ext (CurveCohomAlg.delta_mul_pt_right hab)
+
 lemma eGamma_sq {a b : Fin n} (hab : a ≠ b) :
     eGamma (g := g) a b * eGamma a b = (-2 * (g : ℚ)) • (ePt a * ePt b) :=
   ext (CurveCohomAlg.gamma_mul_gamma_self hab)
+
 lemma eDelta_sq {a b : Fin n} (hab : a ≠ b) :
     eDelta (g := g) a b * eDelta a b = (2 - 2 * (g : ℚ)) • (ePt a * ePt b) :=
   ext (CurveCohomAlg.delta_mul_delta_self hab)
+
 lemma eGamma_mul_eGamma_chain (a b c : Fin n) :
     eGamma (g := g) a b * eGamma b c = ePt b * eGamma a c :=
   ext (CurveCohomAlg.gamma_mul_gamma_chain a b c)
+
 lemma eTheta_eq_eSumPt_sub_eGamma :
     eTheta g n = (g : ℚ) • eSumPt g n -
       ∑ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2), eGamma p.1 p.2 :=
   ext (by simpa [sum_val] using CurveCohomAlg.theta_eq_sumPt_sub_gamma (g := g) (n := n))
+
 lemma eThetaComp_sq (i : Fin g) : eThetaComp (n := n) i * eThetaComp i = 0 :=
   ext (CurveCohomAlg.thetaComp_sq i)
 
@@ -226,19 +263,25 @@ lemma eThetaComp_sq (i : Fin g) : eThetaComp (n := n) i * eThetaComp i = 0 :=
 def HasMinDeg (d : ℕ) (x : EvenCohom g n) : Prop := x.val.HasMinDeg d
 
 lemma HasMinDeg.zero (d : ℕ) : (0 : EvenCohom g n).HasMinDeg d := CurveCohomAlg.HasMinDeg.zero d
+
 lemma HasMinDeg.add {d : ℕ} {x y : EvenCohom g n}
     (hx : x.HasMinDeg d) (hy : y.HasMinDeg d) : (x + y).HasMinDeg d :=
   CurveCohomAlg.HasMinDeg.add hx hy
+
 lemma HasMinDeg.neg {d : ℕ} {x : EvenCohom g n} (hx : x.HasMinDeg d) : (-x).HasMinDeg d :=
   CurveCohomAlg.HasMinDeg.neg hx
+
 lemma HasMinDeg.sub {d : ℕ} {x y : EvenCohom g n}
     (hx : x.HasMinDeg d) (hy : y.HasMinDeg d) : (x - y).HasMinDeg d :=
   CurveCohomAlg.HasMinDeg.sub hx hy
+
 lemma HasMinDeg.smul {d : ℕ} (c : ℚ) {x : EvenCohom g n} (hx : x.HasMinDeg d) :
     (c • x).HasMinDeg d := CurveCohomAlg.HasMinDeg.smul c hx
+
 lemma HasMinDeg.mul {d₁ d₂ : ℕ} {x y : EvenCohom g n}
     (hx : x.HasMinDeg d₁) (hy : y.HasMinDeg d₂) : (x * y).HasMinDeg (d₁ + d₂) :=
   CurveCohomAlg.HasMinDeg.mul hx hy
+
 lemma HasMinDeg.pow {d : ℕ} {x : EvenCohom g n} (hx : x.HasMinDeg d) (k : ℕ) :
     (x ^ k).HasMinDeg (k * d) := CurveCohomAlg.HasMinDeg.pow hx k
 
@@ -256,13 +299,18 @@ lemma pow_eq_zero_of_hasMinDeg_two {x : EvenCohom g n} (hx : x.HasMinDeg 2) {k :
   eq_zero_of_hasMinDeg_gt (by omega) (hx.pow k)
 
 lemma hasMinDeg_ePt (a : Fin n) : (ePt (g := g) a).HasMinDeg 2 := CurveCohomAlg.hasMinDeg_pt a
+
 lemma hasMinDeg_eGamma (a b : Fin n) : (eGamma (g := g) a b).HasMinDeg 2 :=
   CurveCohomAlg.hasMinDeg_gamma a b
+
 lemma hasMinDeg_eDelta (a b : Fin n) : (eDelta (g := g) a b).HasMinDeg 2 :=
   CurveCohomAlg.hasMinDeg_delta a b
+
 lemma hasMinDeg_eSumPt : (eSumPt g n).HasMinDeg 2 := CurveCohomAlg.hasMinDeg_sumPt
+
 lemma hasMinDeg_eThetaComp (i : Fin g) : (eThetaComp (n := n) i).HasMinDeg 2 :=
   CurveCohomAlg.hasMinDeg_thetaComp i
+
 lemma hasMinDeg_eTheta : (eTheta g n).HasMinDeg 2 := CurveCohomAlg.hasMinDeg_theta
 
 /-! ### 2. Nilpotent Exponential and Todd Class -/
@@ -512,8 +560,10 @@ lemma integral_prod_one_add_ePt (c : Fin n → ℚ) :
   · intro h; exact (h (Finset.mem_powerset.mpr (Finset.Subset.refl _))).elim
 
 lemma integral_eq (x : EvenCohom g n) : integral x = x.val.integral := rfl
+
 lemma expNilp_eq (x : EvenCohom g n) :
     expNilp x = ∑ k ∈ Finset.range (n + 1), ((k.factorial : ℚ)⁻¹) • x ^ k := rfl
+
 lemma todd_eq (g n : ℕ) : todd g n = ∏ a : Fin n, (1 + (1 - (g : ℚ)) • ePt a) := rfl
 
 end EvenCohom

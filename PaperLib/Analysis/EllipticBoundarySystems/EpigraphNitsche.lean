@@ -58,6 +58,7 @@ private theorem hasDerivAt_nitschePrim (lam : ℝ) :
   convert h1 using 1; ring
 
 private theorem nitschePrim_two : nitschePrim 2 = 0 := by unfold nitschePrim; norm_num
+
 private theorem nitschePrim_three : nitschePrim 3 = 0 := by unfold nitschePrim; norm_num
 
 private theorem integral_nitscheWeight : ∫ lam in (2 : ℝ)..3, nitscheWeight lam = 1 := by

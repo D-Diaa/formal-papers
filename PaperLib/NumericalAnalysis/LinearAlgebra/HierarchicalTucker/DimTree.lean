@@ -85,6 +85,7 @@ def numLeaves : DimTree α → ℕ
   | .node l r => l.numLeaves + r.numLeaves
 
 @[simp, grind =] theorem numLeaves_leaf (a : α) : (DimTree.leaf a).numLeaves = 1 := by rfl
+
 @[simp, grind =] theorem numLeaves_node (l r : DimTree α) :
     (DimTree.node l r).numLeaves = l.numLeaves + r.numLeaves := by rfl
 
@@ -94,6 +95,7 @@ def numNodes : DimTree α → ℕ
   | .node l r => 1 + l.numNodes + r.numNodes
 
 @[simp, grind =] theorem numNodes_leaf (a : α) : (DimTree.leaf a).numNodes = 1 := by rfl
+
 @[simp, grind =] theorem numNodes_node (l r : DimTree α) :
     (DimTree.node l r).numNodes = 1 + l.numNodes + r.numNodes := by rfl
 
@@ -103,6 +105,7 @@ def depth : DimTree α → ℕ
   | .node l r => max l.depth r.depth + 1
 
 @[simp, grind =] theorem depth_leaf (a : α) : (DimTree.leaf a).depth = 0 := by rfl
+
 @[simp, grind =] theorem depth_node (l r : DimTree α) :
     (DimTree.node l r).depth = max l.depth r.depth + 1 := by rfl
 
@@ -112,6 +115,7 @@ def minDepth : DimTree α → ℕ
   | .node l r => min l.minDepth r.minDepth + 1
 
 @[simp, grind =] theorem minDepth_leaf (a : α) : (DimTree.minDepth (.leaf a)) = 0 := by rfl
+
 @[simp, grind =] theorem minDepth_node (l r : DimTree α) :
     (DimTree.node l r).minDepth = min l.minDepth r.minDepth + 1 := by rfl
 
@@ -128,6 +132,7 @@ def leaves : DimTree α → List α
   | .node l r => l.leaves ++ r.leaves
 
 @[simp, grind =] theorem leaves_leaf (a : α) : (DimTree.leaf a).leaves = [a] := by rfl
+
 @[simp, grind =] theorem leaves_node (l r : DimTree α) :
     (DimTree.node l r).leaves = l.leaves ++ r.leaves := by rfl
 

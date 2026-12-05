@@ -108,60 +108,82 @@ variable {X : Type*} [SupplementAlgebra X]
 
 /-- Left neutral element law $0 \oplus x = x$ in a supplement algebra. -/
 @[simp, grind =] lemma zero_sOplus (x : X) : sOplus 0 x = x := by rw [sOplus_comm, sOplus_zero]
+
 /-- Left absorption law $1 \oplus x = 1$ in a supplement algebra. -/
 @[simp, grind =] lemma one_sOplus (x : X) : sOplus 1 x = 1 := by rw [sOplus_comm, sOplus_one]
+
 /-- The supplement of $1$ equals $0$ in a supplement algebra. -/
 @[simp, grind =] lemma sCompl_one : sCompl (1 : X) = 0 := by rw [← sCompl_zero, sCompl_sCompl]
+
 /-- Symmetric supplement law $x^* \oplus x = 1$ in a supplement algebra. -/
 @[simp, grind =] lemma sCompl_sOplus_self (x : X) : sOplus (sCompl x) x = 1 := by
   rw [sOplus_comm, sOplus_sCompl_self]
+
 /-- Complementation $^*$ is injective in a supplement algebra. -/
 lemma sCompl_injective : Function.Injective (sCompl (X := X)) :=
   Function.LeftInverse.injective sCompl_sCompl
+
 /-- Injectivity equivalence $x^* = y^* \iff x = y$ in a supplement algebra. -/
 @[simp, grind =] lemma sCompl_inj {x y : X} : sCompl x = sCompl y ↔ x = y :=
   sCompl_injective.eq_iff
 
 /-- Derived De Morgan conjunction $x \odot y := (x^* \oplus y^*)^*$ in a supplement algebra. -/
 def sOdot (x y : X) : X := sCompl (sOplus (sCompl x) (sCompl y))
+
 lemma sOdot_def (x y : X) : sOdot x y = sCompl (sOplus (sCompl x) (sCompl y)) := rfl
+
 /-- Commutativity of the derived conjunction $\odot$ in a supplement algebra. -/
 lemma sOdot_comm (x y : X) : sOdot x y = sOdot y x := by rw [sOdot_def, sOplus_comm, ← sOdot_def]
+
 /-- Associativity of the derived conjunction $\odot$ in a supplement algebra. -/
 lemma sOdot_assoc (x y z : X) : sOdot (sOdot x y) z = sOdot x (sOdot y z) := by
   simp only [sOdot_def, sCompl_sCompl, sOplus_assoc]
+
 /-- De Morgan law $(x \odot y)^* = x^* \oplus y^*$ in a supplement algebra. -/
 lemma sCompl_sOdot (x y : X) : sCompl (sOdot x y) = sOplus (sCompl x) (sCompl y) := by
   rw [sOdot_def, sCompl_sCompl]
+
 /-- De Morgan law $(x \oplus y)^* = x^* \odot y^*$ in a supplement algebra. -/
 lemma sCompl_sOplus (x y : X) : sCompl (sOplus x y) = sOdot (sCompl x) (sCompl y) := by
   rw [sOdot_def, sCompl_sCompl, sCompl_sCompl]
 
 @[simp, grind =] lemma one_sOdot (x : X) : sOdot 1 x = x := by
   simp only [sOdot_def, sCompl_one, zero_sOplus, sCompl_sCompl]
+
 @[simp, grind =] lemma sOdot_one (x : X) : sOdot x 1 = x := by rw [sOdot_comm, one_sOdot]
+
 @[simp, grind =] lemma sOdot_zero (x : X) : sOdot x 0 = 0 := by
   simp only [sOdot_def, sCompl_zero, sOplus_one, sCompl_one]
+
 @[simp, grind =] lemma zero_sOdot (x : X) : sOdot 0 x = 0 := by rw [sOdot_comm, sOdot_zero]
+
 @[simp, grind =] lemma sOdot_sCompl_self (x : X) : sOdot x (sCompl x) = 0 := by
   simp only [sOdot_def, sCompl_sCompl, sCompl_sOplus_self, sCompl_one]
+
 @[simp, grind =] lemma sCompl_sOdot_self (x : X) : sOdot (sCompl x) x = 0 := by
   rw [sOdot_comm, sOdot_sCompl_self]
 
 /-- Derived meet-like operation $x \sqcap_S y := (x \oplus y^*) \odot y$ in a supplement algebra. -/
 def sCap (x y : X) : X := sOdot (sOplus x (sCompl y)) y
+
 lemma sCap_def (x y : X) : sCap x y = sOdot (sOplus x (sCompl y)) y := rfl
+
 /-- Derived join-like operation $x \sqcup_S y := (x \odot y^*) \oplus y$ in a supplement algebra. -/
 def sCup (x y : X) : X := sOplus (sOdot x (sCompl y)) y
+
 lemma sCup_def (x y : X) : sCup x y = sOplus (sOdot x (sCompl y)) y := rfl
+
 /-- Natural supplement relation $x \le_S y \iff x = x \sqcap_S y$ in a supplement algebra. -/
 def leS (x y : X) : Prop := x = sCap x y
+
 lemma leS_def (x y : X) : leS x y = (x = sCap x y) := rfl
+
 @[simp, grind =] lemma leS_iff {x y : X} : leS x y ↔ x = sCap x y := Iff.rfl
 
 /-- De Morgan law $(x \sqcup_S y)^* = x^* \sqcap_S y^*$ in a supplement algebra. -/
 lemma sCompl_sCup (x y : X) : sCompl (sCup x y) = sCap (sCompl x) (sCompl y) := by
   rw [sCup_def, sCompl_sOplus, sCompl_sOdot, sCompl_sCompl, sCap_def, sCompl_sCompl]
+
 /-- De Morgan law $(x \sqcap_S y)^* = x^* \sqcup_S y^*$ in a supplement algebra. -/
 lemma sCompl_sCap (x y : X) : sCompl (sCap x y) = sCup (sCompl x) (sCompl y) := by
   rw [sCap_def, sCompl_sOdot, sCompl_sOplus, sCompl_sCompl, sCup_def, sCompl_sCompl]
@@ -204,6 +226,7 @@ def equivInvolutiveRightMBEAlgebra (X : Type*) :
 
 @[simp] lemma equivInvolutiveRightMBEAlgebra_apply {X : Type*} (A : SupplementAlgebra X) :
     equivInvolutiveRightMBEAlgebra X A = A.toInvolutiveRightMBEAlgebra := rfl
+
 @[simp] lemma equivInvolutiveRightMBEAlgebra_symm_apply {X : Type*}
     (A : InvolutiveRightMBEAlgebra X) :
     (equivInvolutiveRightMBEAlgebra X).symm A = A.toSupplementAlgebra := rfl
@@ -227,7 +250,9 @@ variable {X : Type*} [InvolutiveLeftMBEAlgebra X]
 /-- Derived meet-like operation $x \sqcap_m y := (x^* \odot y)^* \odot y$ in an involutive
 left-m-BE algebra. -/
 def mCap (x y : X) : X := mOdot (mCompl (mOdot (mCompl x) y)) y
+
 lemma mCap_def (x y : X) : mCap x y = mOdot (mCompl (mOdot (mCompl x) y)) y := rfl
+
 /-- Symmetric factorization $x \sqcap_m y = y \odot (y \odot x^*)^*$ in an involutive left-m-BE
 algebra. -/
 lemma mCap_eq_mOdot_mCompl (x y : X) : mCap x y = mOdot y (mCompl (mOdot y (mCompl x))) := by
@@ -236,27 +261,35 @@ lemma mCap_eq_mOdot_mCompl (x y : X) : mCap x y = mOdot y (mCompl (mOdot y (mCom
 /-- Derived join-like operation $x \sqcup_m y := (x^* \sqcap_m y^*)^*$ in an involutive left-m-BE
 algebra. -/
 def mCup (x y : X) : X := mCompl (mCap (mCompl x) (mCompl y))
+
 lemma mCup_def (x y : X) : mCup x y = mCompl (mCap (mCompl x) (mCompl y)) := rfl
+
 /-- Explicit disjunction formula $x \sqcup_m y = (x \odot y^*) \oplus y$ in an involutive
 left-m-BE algebra. -/
 lemma mCup_eq_mOplus_mOdot (x y : X) : mCup x y = mOplus (mOdot x (mCompl y)) y := by
   rw [mCup_def, mCap_def, mCompl_mCompl, mOplus_def]
+
 /-- De Morgan law $(x \sqcap_m y)^* = x^* \sqcup_m y^*$ in an involutive left-m-BE algebra. -/
 lemma mCompl_mCap (x y : X) : mCompl (mCap x y) = mCup (mCompl x) (mCompl y) := by
   rw [mCup_def, mCompl_mCompl, mCompl_mCompl]
+
 /-- De Morgan law $(x \sqcup_m y)^* = x^* \sqcap_m y^*$ in an involutive left-m-BE algebra. -/
 lemma mCompl_mCup (x y : X) : mCompl (mCup x y) = mCap (mCompl x) (mCompl y) := by
   rw [mCup_def, mCompl_mCompl]
 
 /-- The quantum relation $x \le_{mm} y \iff x = x \sqcap_m y$ in an involutive left-m-BE algebra. -/
 def leMM (x y : X) : Prop := x = mCap x y
+
 lemma leMM_def (x y : X) : leMM x y = (x = mCap x y) := rfl
+
 @[simp, grind =] lemma leMM_iff {x y : X} : leMM x y ↔ x = mCap x y := Iff.rfl
 
 /-- The multiplicative preorder relation $x \le_m y \iff x \odot y^* = 0$ in an involutive
 left-m-BE algebra. -/
 def leM (x y : X) : Prop := mOdot x (mCompl y) = 0
+
 lemma leM_def (x y : X) : leM x y = (mOdot x (mCompl y) = 0) := rfl
+
 @[simp, grind =] lemma leM_iff {x y : X} : leM x y ↔ mOdot x (mCompl y) = 0 := Iff.rfl
 
 end DerivedOps
@@ -270,15 +303,18 @@ namespace InvolutiveBEAlgebra
   rw [@mCap_def X A.toInvolutiveLeftMBEAlgebra]
   simp only [toInvolutiveLeftMBEAlgebra_mOdot, toInvolutiveLeftMBEAlgebra_mCompl]
   rw [@odot_def X A, @odot_def X A, @bCompl_bCompl X A, ← @cap_def X A]
+
 @[simp] lemma toInvolutiveLeftMBEAlgebra_mCup {X : Type*} (A : InvolutiveBEAlgebra X) (x y : X) :
     @mCup X A.toInvolutiveLeftMBEAlgebra x y = @cup X A.toBEAlgebra x y := by
   rw [@mCup_def X A.toInvolutiveLeftMBEAlgebra, toInvolutiveLeftMBEAlgebra_mCompl,
     toInvolutiveLeftMBEAlgebra_mCap, toInvolutiveLeftMBEAlgebra_mCompl,
     toInvolutiveLeftMBEAlgebra_mCompl, ← @cup_eq_bCompl_cap_bCompl X A]
+
 /-- Equivalence between `leMM` on `A.toInvolutiveLeftMBEAlgebra` and `leQ` on `A`. -/
 lemma toInvolutiveLeftMBEAlgebra_leMM_iff {X : Type*} (A : InvolutiveBEAlgebra X)
     (x y : X) : @leMM X A.toInvolutiveLeftMBEAlgebra x y ↔ @leQ X A x y := by
   rw [@leMM_iff X A.toInvolutiveLeftMBEAlgebra, toInvolutiveLeftMBEAlgebra_mCap, ← @leQ_iff X A]
+
 /-- Equivalence between `leM` on `A.toInvolutiveLeftMBEAlgebra` and `≤` on `A`. -/
 lemma toInvolutiveLeftMBEAlgebra_leM_iff {X : Type*} (A : InvolutiveBEAlgebra X)
     (x y : X) : @leM X A.toInvolutiveLeftMBEAlgebra x y ↔ @LE.le X A.toLE x y := by
@@ -299,14 +335,17 @@ namespace InvolutiveLeftMBEAlgebra
     @cap X A.toInvolutiveBEAlgebra x y = @mCap X A x y := by
   rw [← @InvolutiveBEAlgebra.toInvolutiveLeftMBEAlgebra_mCap X A.toInvolutiveBEAlgebra,
     toInvolutiveBEAlgebra_toInvolutiveLeftMBEAlgebra]
+
 @[simp] lemma toInvolutiveBEAlgebra_cup {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x y : X) :
     @cup X A.toInvolutiveBEAlgebra.toBEAlgebra x y = @mCup X A x y := by
   rw [← @InvolutiveBEAlgebra.toInvolutiveLeftMBEAlgebra_mCup X A.toInvolutiveBEAlgebra,
     toInvolutiveBEAlgebra_toInvolutiveLeftMBEAlgebra]
+
 @[simp] lemma toInvolutiveBEAlgebra_leQ_iff {X : Type*} (A : InvolutiveLeftMBEAlgebra X)
     (x y : X) : @leQ X A.toInvolutiveBEAlgebra x y ↔ @leMM X A x y := by
   rw [← @InvolutiveBEAlgebra.toInvolutiveLeftMBEAlgebra_leMM_iff X A.toInvolutiveBEAlgebra,
     toInvolutiveBEAlgebra_toInvolutiveLeftMBEAlgebra]
+
 @[simp] lemma toInvolutiveBEAlgebra_le_iff {X : Type*} (A : InvolutiveLeftMBEAlgebra X)
     (x y : X) : @LE.le X A.toInvolutiveBEAlgebra.toLE x y ↔ @leM X A x y := by
   rw [← @InvolutiveBEAlgebra.toInvolutiveLeftMBEAlgebra_leM_iff X A.toInvolutiveBEAlgebra,
@@ -319,9 +358,11 @@ namespace SupplementAlgebra
 @[simp] lemma toInvolutiveRightMBE_mCompl {X : Type*} (A : SupplementAlgebra X) (x : X) :
     @mCompl X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra.toLeftMBEAlgebra x =
       @sCompl X A x := rfl
+
 @[simp] lemma toInvolutiveRightMBE_mOdot {X : Type*} (A : SupplementAlgebra X) (x y : X) :
     @mOdot X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra.toLeftMBEAlgebra x y =
       @sOdot X A x y := rfl
+
 @[simp] lemma toInvolutiveRightMBE_mOplus {X : Type*} (A : SupplementAlgebra X) (x y : X) :
     @mOplus X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra.toLeftMBEAlgebra x y =
       @sOplus X A x y := by
@@ -330,6 +371,7 @@ namespace SupplementAlgebra
     toInvolutiveRightMBE_mCompl, toInvolutiveRightMBE_mCompl]
   let : SupplementAlgebra X := A
   rw [sCompl_sOdot, sCompl_sCompl, sCompl_sCompl]
+
 @[simp] lemma toInvolutiveRightMBE_mCap {X : Type*} (A : SupplementAlgebra X) (x y : X) :
     @mCap X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra x y = @sCap X A x y := by
   rw [@mCap_def X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra,
@@ -337,6 +379,7 @@ namespace SupplementAlgebra
     toInvolutiveRightMBE_mOdot, toInvolutiveRightMBE_mCompl]
   let : SupplementAlgebra X := A
   rw [sCompl_sOdot, sCompl_sCompl, sCap_def]
+
 @[simp] lemma toInvolutiveRightMBE_mCup {X : Type*} (A : SupplementAlgebra X) (x y : X) :
     @mCup X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra x y = @sCup X A x y := by
   rw [@mCup_def X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra,
@@ -344,6 +387,7 @@ namespace SupplementAlgebra
     toInvolutiveRightMBE_mCompl, toInvolutiveRightMBE_mCompl]
   let : SupplementAlgebra X := A
   rw [sCompl_sCap, sCompl_sCompl, sCompl_sCompl]
+
 /-- Equivalence between `leMM` on the dual involutive left-m-BE algebra and `leS` on `A`. -/
 lemma toInvolutiveRightMBE_leMM_iff {X : Type*} (A : SupplementAlgebra X) (x y : X) :
     @leMM X A.toInvolutiveRightMBEAlgebra.toInvolutiveLeftMBEAlgebra x y ↔ @leS X A x y := by
@@ -377,9 +421,11 @@ lemma toSupplementAlgebra_toInvolutiveLeftMBEAlgebra {X : Type*}
 @[simp] lemma toSupplementAlgebra_sCompl {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x : X) :
     @sCompl X A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra x =
       @mCompl X A.toLeftMBEAlgebra x := rfl
+
 @[simp] lemma toSupplementAlgebra_sOplus {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x y : X) :
     @sOplus X A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra x y =
       @mOplus X A.toLeftMBEAlgebra x y := rfl
+
 @[simp] lemma toSupplementAlgebra_sOdot {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x y : X) :
     @sOdot X A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra x y =
       @mOdot X A.toLeftMBEAlgebra x y := by
@@ -388,16 +434,19 @@ lemma toSupplementAlgebra_toInvolutiveLeftMBEAlgebra {X : Type*}
     toSupplementAlgebra_sCompl, toSupplementAlgebra_sCompl]
   let : InvolutiveLeftMBEAlgebra X := A
   simp only [mOplus_def, mCompl_mCompl]
+
 @[simp] lemma toSupplementAlgebra_sCap {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x y : X) :
     @sCap X A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra x y = @mCap X A x y := by
   rw [← SupplementAlgebra.toInvolutiveRightMBE_mCap
     A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra,
     toSupplementAlgebra_toInvolutiveLeftMBEAlgebra]
+
 @[simp] lemma toSupplementAlgebra_sCup {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x y : X) :
     @sCup X A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra x y = @mCup X A x y := by
   rw [← SupplementAlgebra.toInvolutiveRightMBE_mCup
     A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra,
     toSupplementAlgebra_toInvolutiveLeftMBEAlgebra]
+
 /-- Equivalence between `leS` on the dual supplement algebra and `leMM` on `A`. -/
 lemma toSupplementAlgebra_leS_iff {X : Type*} (A : InvolutiveLeftMBEAlgebra X) (x y : X) :
     @leS X A.toInvolutiveRightMBEAlgebra.toSupplementAlgebra x y ↔ @leMM X A x y := by
@@ -482,14 +531,18 @@ namespace RightMVAlgebra
 
 @[simp] lemma toMVAlgebra_mvAdd {X : Type*} (A : RightMVAlgebra X) (x y : X) :
     @MVAlgebra.mvAdd X A.toMVAlgebra x y = @sOplus X A.toSupplementAlgebra x y := rfl
+
 @[simp] lemma toMVAlgebra_mvNeg {X : Type*} (A : RightMVAlgebra X) (x : X) :
     @MVAlgebra.mvNeg X A.toMVAlgebra x = @sCompl X A.toSupplementAlgebra x := rfl
+
 @[simp] lemma toMVAlgebra_mvZero {X : Type*} (A : RightMVAlgebra X) :
     @MVAlgebra.mvZero X A.toMVAlgebra = @Zero.zero X A.toZero := rfl
+
 @[simp] lemma toMVAlgebra_mvOne {X : Type*} (A : RightMVAlgebra X) :
     @MVAlgebra.mvOne X A.toMVAlgebra = @One.one X A.toOne := by
   rw [@MVAlgebra.mvOne_def X A.toMVAlgebra, toMVAlgebra_mvNeg, toMVAlgebra_mvZero]
   exact @sCompl_zero X A.toSupplementAlgebra
+
 @[simp] lemma toMVAlgebra_mvMul {X : Type*} (A : RightMVAlgebra X) (x y : X) :
     @MVAlgebra.mvMul X A.toMVAlgebra x y = @sOdot X A.toSupplementAlgebra x y := by
   rw [@MVAlgebra.mvMul_def X A.toMVAlgebra, toMVAlgebra_mvNeg, toMVAlgebra_mvAdd,
@@ -514,16 +567,22 @@ namespace MVAlgebra
 
 @[simp] lemma toRightMVAlgebra_zero {X : Type*} (M : MVAlgebra X) :
     @Zero.zero X M.toRightMVAlgebra.toZero = @MVAlgebra.mvZero X M := rfl
+
 @[simp] lemma toRightMVAlgebra_ofNat_zero {X : Type*} (M : MVAlgebra X) :
     @OfNat.ofNat X 0 (@Zero.toOfNat0 X M.toRightMVAlgebra.toZero) = @MVAlgebra.mvZero X M := rfl
+
 @[simp] lemma toRightMVAlgebra_one {X : Type*} (M : MVAlgebra X) :
     @One.one X M.toRightMVAlgebra.toOne = @MVAlgebra.mvOne X M := rfl
+
 @[simp] lemma toRightMVAlgebra_ofNat_one {X : Type*} (M : MVAlgebra X) :
     @OfNat.ofNat X 1 (@One.toOfNat1 X M.toRightMVAlgebra.toOne) = @MVAlgebra.mvOne X M := rfl
+
 @[simp] lemma toRightMVAlgebra_sOplus {X : Type*} (M : MVAlgebra X) (x y : X) :
     @sOplus X M.toRightMVAlgebra.toSupplementAlgebra x y = @MVAlgebra.mvAdd X M x y := rfl
+
 @[simp] lemma toRightMVAlgebra_sCompl {X : Type*} (M : MVAlgebra X) (x : X) :
     @sCompl X M.toRightMVAlgebra.toSupplementAlgebra x = @MVAlgebra.mvNeg X M x := rfl
+
 @[simp] lemma toRightMVAlgebra_sOdot {X : Type*} (M : MVAlgebra X) (x y : X) :
     @sOdot X M.toRightMVAlgebra.toSupplementAlgebra x y = @MVAlgebra.mvMul X M x y := by
   rw [@sOdot_def X M.toRightMVAlgebra.toSupplementAlgebra, toRightMVAlgebra_sCompl,
@@ -544,6 +603,7 @@ def equivMVAlgebra (X : Type*) : RightMVAlgebra X ≃ MVAlgebra X where
 
 @[simp] lemma equivMVAlgebra_apply {X : Type*} (A : RightMVAlgebra X) :
     equivMVAlgebra X A = A.toMVAlgebra := rfl
+
 @[simp] lemma equivMVAlgebra_symm_apply {X : Type*} (M : MVAlgebra X) :
     (equivMVAlgebra X).symm M = M.toRightMVAlgebra := rfl
 
@@ -578,18 +638,24 @@ namespace LeftMVAlgebra
 
 @[simp] lemma toRightMVAlgebra_zero {X : Type*} (A : LeftMVAlgebra X) :
     @Zero.zero X A.toRightMVAlgebra.toZero = @Zero.zero X A.toZero := rfl
+
 @[simp] lemma toRightMVAlgebra_ofNat_zero {X : Type*} (A : LeftMVAlgebra X) :
     @OfNat.ofNat X 0 (@Zero.toOfNat0 X A.toRightMVAlgebra.toZero) =
       @OfNat.ofNat X 0 (@Zero.toOfNat0 X A.toZero) := rfl
+
 @[simp] lemma toRightMVAlgebra_one {X : Type*} (A : LeftMVAlgebra X) :
     @One.one X A.toRightMVAlgebra.toOne = @One.one X A.toOne := rfl
+
 @[simp] lemma toRightMVAlgebra_ofNat_one {X : Type*} (A : LeftMVAlgebra X) :
     @OfNat.ofNat X 1 (@One.toOfNat1 X A.toRightMVAlgebra.toOne) =
       @OfNat.ofNat X 1 (@One.toOfNat1 X A.toOne) := rfl
+
 @[simp] lemma toRightMVAlgebra_sOplus {X : Type*} (A : LeftMVAlgebra X) (x y : X) :
     @sOplus X A.toRightMVAlgebra.toSupplementAlgebra x y = @mOplus X A.toLeftMBEAlgebra x y := rfl
+
 @[simp] lemma toRightMVAlgebra_sCompl {X : Type*} (A : LeftMVAlgebra X) (x : X) :
     @sCompl X A.toRightMVAlgebra.toSupplementAlgebra x = @mCompl X A.toLeftMBEAlgebra x := rfl
+
 @[simp high] lemma toRightMVAlgebra_sOdot {X : Type*} (A : LeftMVAlgebra X) (x y : X) :
     @sOdot X A.toRightMVAlgebra.toSupplementAlgebra x y = @mOdot X A.toLeftMBEAlgebra x y :=
   toSupplementAlgebra_sOdot A.toInvolutiveLeftMBEAlgebra x y
@@ -610,18 +676,24 @@ namespace RightMVAlgebra
 
 @[simp] lemma toLeftMVAlgebra_one {X : Type*} (A : RightMVAlgebra X) :
     @One.one X A.toLeftMVAlgebra.toOne = @One.one X A.toOne := rfl
+
 @[simp] lemma toLeftMVAlgebra_ofNat_one {X : Type*} (A : RightMVAlgebra X) :
     @OfNat.ofNat X 1 (@One.toOfNat1 X A.toLeftMVAlgebra.toOne) =
       @OfNat.ofNat X 1 (@One.toOfNat1 X A.toOne) := rfl
+
 @[simp] lemma toLeftMVAlgebra_zero {X : Type*} (A : RightMVAlgebra X) :
     @Zero.zero X A.toLeftMVAlgebra.toZero = @Zero.zero X A.toZero := rfl
+
 @[simp] lemma toLeftMVAlgebra_ofNat_zero {X : Type*} (A : RightMVAlgebra X) :
     @OfNat.ofNat X 0 (@Zero.toOfNat0 X A.toLeftMVAlgebra.toZero) =
       @OfNat.ofNat X 0 (@Zero.toOfNat0 X A.toZero) := rfl
+
 @[simp] lemma toLeftMVAlgebra_mOdot {X : Type*} (A : RightMVAlgebra X) (x y : X) :
     @mOdot X A.toLeftMVAlgebra.toLeftMBEAlgebra x y = @sOdot X A.toSupplementAlgebra x y := rfl
+
 @[simp] lemma toLeftMVAlgebra_mCompl {X : Type*} (A : RightMVAlgebra X) (x : X) :
     @mCompl X A.toLeftMVAlgebra.toLeftMBEAlgebra x = @sCompl X A.toSupplementAlgebra x := rfl
+
 @[simp high] lemma toLeftMVAlgebra_mOplus {X : Type*} (A : RightMVAlgebra X) (x y : X) :
     @mOplus X A.toLeftMVAlgebra.toLeftMBEAlgebra x y = @sOplus X A.toSupplementAlgebra x y :=
   toInvolutiveRightMBE_mOplus A.toSupplementAlgebra x y
@@ -646,6 +718,7 @@ def equivRightMVAlgebra (X : Type*) : LeftMVAlgebra X ≃ RightMVAlgebra X where
 
 @[simp] lemma equivRightMVAlgebra_apply {X : Type*} (A : LeftMVAlgebra X) :
     equivRightMVAlgebra X A = A.toRightMVAlgebra := rfl
+
 @[simp] lemma equivRightMVAlgebra_symm_apply {X : Type*} (A : RightMVAlgebra X) :
     (equivRightMVAlgebra X).symm A = A.toLeftMVAlgebra := rfl
 
@@ -656,25 +729,32 @@ def equivMVAlgebra (X : Type*) : LeftMVAlgebra X ≃ MVAlgebra X :=
 
 @[simp] lemma equivMVAlgebra_apply {X : Type*} (A : LeftMVAlgebra X) :
     equivMVAlgebra X A = A.toRightMVAlgebra.toMVAlgebra := rfl
+
 @[simp] lemma equivMVAlgebra_symm_apply {X : Type*} (M : MVAlgebra X) :
     (equivMVAlgebra X).symm M = M.toRightMVAlgebra.toLeftMVAlgebra := rfl
 
 @[simp] lemma equivMVAlgebra_symm_one {X : Type*} (M : MVAlgebra X) :
     @One.one X ((equivMVAlgebra X).symm M).toOne = @MVAlgebra.mvOne X M := rfl
+
 @[simp] lemma equivMVAlgebra_symm_ofNat_one {X : Type*} (M : MVAlgebra X) :
     @OfNat.ofNat X 1 (@One.toOfNat1 X ((equivMVAlgebra X).symm M).toOne) =
       @MVAlgebra.mvOne X M := rfl
+
 @[simp] lemma equivMVAlgebra_symm_zero {X : Type*} (M : MVAlgebra X) :
     @Zero.zero X ((equivMVAlgebra X).symm M).toZero = @MVAlgebra.mvZero X M := rfl
+
 @[simp] lemma equivMVAlgebra_symm_ofNat_zero {X : Type*} (M : MVAlgebra X) :
     @OfNat.ofNat X 0 (@Zero.toOfNat0 X ((equivMVAlgebra X).symm M).toZero) =
       @MVAlgebra.mvZero X M := rfl
+
 @[simp] lemma equivMVAlgebra_symm_mCompl {X : Type*} (M : MVAlgebra X) (x : X) :
     @mCompl X ((equivMVAlgebra X).symm M).toLeftMBEAlgebra x = @MVAlgebra.mvNeg X M x := rfl
+
 @[simp] lemma equivMVAlgebra_symm_mOdot {X : Type*} (M : MVAlgebra X) (x y : X) :
     @mOdot X ((equivMVAlgebra X).symm M).toLeftMBEAlgebra x y = @MVAlgebra.mvMul X M x y := by
   rw [equivMVAlgebra_symm_apply, RightMVAlgebra.toLeftMVAlgebra_mOdot,
     MVAlgebra.toRightMVAlgebra_sOdot]
+
 @[simp] lemma equivMVAlgebra_symm_mOplus {X : Type*} (M : MVAlgebra X) (x y : X) :
     @mOplus X ((equivMVAlgebra X).symm M).toLeftMBEAlgebra x y = @MVAlgebra.mvAdd X M x y := by
   rw [equivMVAlgebra_symm_apply, RightMVAlgebra.toLeftMVAlgebra_mOplus,
@@ -783,6 +863,7 @@ def equivRightQuantumMVAlgebra (X : Type*) :
 
 @[simp] lemma equivRightQuantumMVAlgebra_apply {X : Type*} (A : LeftQuantumMVAlgebra X) :
     equivRightQuantumMVAlgebra X A = A.toRightQuantumMVAlgebra := rfl
+
 @[simp] lemma equivRightQuantumMVAlgebra_symm_apply {X : Type*} (A : RightQuantumMVAlgebra X) :
     (equivRightQuantumMVAlgebra X).symm A = A.toLeftQuantumMVAlgebra := rfl
 
@@ -855,6 +936,7 @@ def equivLeftQuantumMVAlgebra (X : Type*) :
 
 @[simp] lemma equivLeftQuantumMVAlgebra_apply {X : Type*} (A : QuantumWajsbergAlgebra X) :
     equivLeftQuantumMVAlgebra X A = A.toLeftQuantumMVAlgebra := rfl
+
 @[simp] lemma equivLeftQuantumMVAlgebra_symm_apply {X : Type*} (A : LeftQuantumMVAlgebra X) :
     (equivLeftQuantumMVAlgebra X).symm A = A.toQuantumWajsbergAlgebra := rfl
 
@@ -866,6 +948,7 @@ def equivRightQuantumMVAlgebra (X : Type*) :
 
 @[simp] lemma equivRightQuantumMVAlgebra_apply {X : Type*} (A : QuantumWajsbergAlgebra X) :
     equivRightQuantumMVAlgebra X A = A.toLeftQuantumMVAlgebra.toRightQuantumMVAlgebra := rfl
+
 @[simp] lemma equivRightQuantumMVAlgebra_symm_apply {X : Type*} (A : RightQuantumMVAlgebra X) :
     (equivRightQuantumMVAlgebra X).symm A = A.toLeftQuantumMVAlgebra.toQuantumWajsbergAlgebra :=
   rfl
@@ -982,28 +1065,36 @@ namespace ComplOrthomodularLattice
 
 @[simp] lemma toLeftQuantumMVAlgebra_one (L : Type*) [ComplOrthomodularLattice L] :
     @One.one L (toLeftQuantumMVAlgebra L).toOne = ⊤ := rfl
+
 @[simp] lemma toLeftQuantumMVAlgebra_ofNat_one (L : Type*) [ComplOrthomodularLattice L] :
     @OfNat.ofNat L 1 (@One.toOfNat1 L (toLeftQuantumMVAlgebra L).toOne) = ⊤ := rfl
+
 @[simp] lemma toLeftQuantumMVAlgebra_zero (L : Type*) [ComplOrthomodularLattice L] :
     @Zero.zero L (toLeftQuantumMVAlgebra L).toZero = ⊥ := rfl
+
 @[simp] lemma toLeftQuantumMVAlgebra_ofNat_zero (L : Type*) [ComplOrthomodularLattice L] :
     @OfNat.ofNat L 0 (@Zero.toOfNat0 L (toLeftQuantumMVAlgebra L).toZero) = ⊥ := rfl
+
 @[simp] lemma toLeftQuantumMVAlgebra_mOdot (L : Type*) [ComplOrthomodularLattice L] (x y : L) :
     @mOdot L (toLeftQuantumMVAlgebra L).toLeftMBEAlgebra x y = x ⊓ y := rfl
+
 @[simp] lemma toLeftQuantumMVAlgebra_mCompl (L : Type*) [ComplOrthomodularLattice L] (x : L) :
     @mCompl L (toLeftQuantumMVAlgebra L).toLeftMBEAlgebra x = xᶜ := rfl
+
 @[simp] lemma toLeftQuantumMVAlgebra_mOplus (L : Type*) [ComplOrthomodularLattice L] (x y : L) :
     @mOplus L (toLeftQuantumMVAlgebra L).toLeftMBEAlgebra x y = x ⊔ y := by
   rw [@mOplus_def L (toLeftQuantumMVAlgebra L).toLeftMBEAlgebra,
     toLeftQuantumMVAlgebra_mCompl, toLeftQuantumMVAlgebra_mOdot,
     toLeftQuantumMVAlgebra_mCompl, toLeftQuantumMVAlgebra_mCompl,
     Ortholattice.compl_inf, Ortholattice.compl_compl, Ortholattice.compl_compl]
+
 @[simp] lemma toLeftQuantumMVAlgebra_mCap (L : Type*) [ComplOrthomodularLattice L] (x y : L) :
     @mCap L (toLeftQuantumMVAlgebra L).toInvolutiveLeftMBEAlgebra x y = (x ⊔ yᶜ) ⊓ y := by
   rw [@mCap_def L (toLeftQuantumMVAlgebra L).toInvolutiveLeftMBEAlgebra,
     toLeftQuantumMVAlgebra_mOdot, toLeftQuantumMVAlgebra_mCompl,
     toLeftQuantumMVAlgebra_mOdot, toLeftQuantumMVAlgebra_mCompl,
     Ortholattice.compl_inf, Ortholattice.compl_compl]
+
 @[simp] lemma toLeftQuantumMVAlgebra_mCup (L : Type*) [ComplOrthomodularLattice L] (x y : L) :
     @mCup L (toLeftQuantumMVAlgebra L).toInvolutiveLeftMBEAlgebra x y = (x ⊓ yᶜ) ⊔ y := by
   rw [@mCup_def L (toLeftQuantumMVAlgebra L).toInvolutiveLeftMBEAlgebra,
@@ -1019,27 +1110,35 @@ namespace ComplOrthomodularLattice
 
 @[simp] lemma toRightQuantumMVAlgebra_zero (L : Type*) [ComplOrthomodularLattice L] :
     @Zero.zero L (toRightQuantumMVAlgebra L).toZero = ⊥ := rfl
+
 @[simp] lemma toRightQuantumMVAlgebra_ofNat_zero (L : Type*) [ComplOrthomodularLattice L] :
     @OfNat.ofNat L 0 (@Zero.toOfNat0 L (toRightQuantumMVAlgebra L).toZero) = ⊥ := rfl
+
 @[simp] lemma toRightQuantumMVAlgebra_one (L : Type*) [ComplOrthomodularLattice L] :
     @One.one L (toRightQuantumMVAlgebra L).toOne = ⊤ := rfl
+
 @[simp] lemma toRightQuantumMVAlgebra_ofNat_one (L : Type*) [ComplOrthomodularLattice L] :
     @OfNat.ofNat L 1 (@One.toOfNat1 L (toRightQuantumMVAlgebra L).toOne) = ⊤ := rfl
+
 @[simp] lemma toRightQuantumMVAlgebra_sCompl (L : Type*) [ComplOrthomodularLattice L] (x : L) :
     @SupplementAlgebra.sCompl L (toRightQuantumMVAlgebra L).toSupplementAlgebra x = xᶜ := rfl
+
 @[simp high] lemma toRightQuantumMVAlgebra_sOplus (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @SupplementAlgebra.sOplus L (toRightQuantumMVAlgebra L).toSupplementAlgebra x y = x ⊔ y := by
   rw [InvolutiveLeftMBEAlgebra.toSupplementAlgebra_sOplus, toLeftQuantumMVAlgebra_mOplus]
+
 @[simp high] lemma toRightQuantumMVAlgebra_sOdot (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @SupplementAlgebra.sOdot L (toRightQuantumMVAlgebra L).toSupplementAlgebra x y = x ⊓ y := by
   rw [InvolutiveLeftMBEAlgebra.toSupplementAlgebra_sOdot, toLeftQuantumMVAlgebra_mOdot]
+
 @[simp high] lemma toRightQuantumMVAlgebra_sCap (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @SupplementAlgebra.sCap L (toRightQuantumMVAlgebra L).toSupplementAlgebra x y =
       (x ⊔ yᶜ) ⊓ y := by
   rw [InvolutiveLeftMBEAlgebra.toSupplementAlgebra_sCap, toLeftQuantumMVAlgebra_mCap]
+
 @[simp high] lemma toRightQuantumMVAlgebra_sCup (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @SupplementAlgebra.sCup L (toRightQuantumMVAlgebra L).toSupplementAlgebra x y =
@@ -1054,6 +1153,7 @@ namespace ComplOrthomodularLattice
 @[simp high] lemma toQuantumWajsbergAlgebra_zero (L : Type*) [ComplOrthomodularLattice L] :
     @Zero.zero L (toQuantumWajsbergAlgebra L).toZero = ⊥ := by
   rw [InvolutiveLeftMBEAlgebra.toInvolutiveBEAlgebra_zero, toLeftQuantumMVAlgebra_zero]
+
 @[simp] lemma toQuantumWajsbergAlgebra_ofNat_zero (L : Type*) [ComplOrthomodularLattice L] :
     @OfNat.ofNat L 0 (@Zero.toOfNat0 L (toQuantumWajsbergAlgebra L).toZero) = ⊥ := by
   have hz : (toQuantumWajsbergAlgebra L).toZero = ⟨⊥⟩ := by
@@ -1062,9 +1162,11 @@ namespace ComplOrthomodularLattice
     rw [hZ] at h0
     exact congrArg Zero.mk h0
   exact congrArg (fun z : Zero L ↦ @OfNat.ofNat L 0 z.toOfNat0) hz
+
 @[simp high] lemma toQuantumWajsbergAlgebra_one (L : Type*) [ComplOrthomodularLattice L] :
     @One.one L (toQuantumWajsbergAlgebra L).toOne = ⊤ := by
   rw [InvolutiveLeftMBEAlgebra.toInvolutiveBEAlgebra_one, toLeftQuantumMVAlgebra_one]
+
 @[simp] lemma toQuantumWajsbergAlgebra_ofNat_one (L : Type*) [ComplOrthomodularLattice L] :
     @OfNat.ofNat L 1 (@One.toOfNat1 L (toQuantumWajsbergAlgebra L).toOne) = ⊤ := by
   have ho : (toQuantumWajsbergAlgebra L).toOne = ⟨⊤⟩ := by
@@ -1073,21 +1175,25 @@ namespace ComplOrthomodularLattice
     rw [hO] at h1
     exact congrArg One.mk h1
   exact congrArg (fun o : One L ↦ @OfNat.ofNat L 1 o.toOfNat1) ho
+
 @[simp high] lemma toQuantumWajsbergAlgebra_imp (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @BEAlgebra.imp L (toQuantumWajsbergAlgebra L).toBEAlgebra x y = xᶜ ⊔ y := by
   rw [InvolutiveLeftMBEAlgebra.toInvolutiveBEAlgebra_imp, toLeftQuantumMVAlgebra_mCompl,
     toLeftQuantumMVAlgebra_mOdot, toLeftQuantumMVAlgebra_mCompl,
     Ortholattice.compl_inf, Ortholattice.compl_compl]
+
 @[simp high] lemma toQuantumWajsbergAlgebra_bCompl (L : Type*) [ComplOrthomodularLattice L]
     (x : L) :
     @BoundedBEAlgebra.bCompl L (toQuantumWajsbergAlgebra L).toBoundedBEAlgebra x = xᶜ := by
   rw [InvolutiveLeftMBEAlgebra.toInvolutiveBEAlgebra_bCompl, toLeftQuantumMVAlgebra_mCompl]
+
 @[simp high] lemma toQuantumWajsbergAlgebra_cap (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @InvolutiveBEAlgebra.cap L (toQuantumWajsbergAlgebra L).toInvolutiveBEAlgebra x y =
       (x ⊔ yᶜ) ⊓ y := by
   rw [InvolutiveLeftMBEAlgebra.toInvolutiveBEAlgebra_cap, toLeftQuantumMVAlgebra_mCap]
+
 @[simp high] lemma toQuantumWajsbergAlgebra_cup (L : Type*) [ComplOrthomodularLattice L]
     (x y : L) :
     @BEAlgebra.cup L (toQuantumWajsbergAlgebra L).toBEAlgebra x y = (x ⊓ yᶜ) ⊔ y := by
@@ -1235,15 +1341,19 @@ instance instSupplementAlgebra : SupplementAlgebra Bool :=
     sOplus_zero := fun a ↦ by cases a <;> rfl,
     sCompl_sCompl := fun a ↦ by cases a <;> rfl,
     sCompl_zero := rfl, sOplus_one := fun a ↦ by cases a <;> rfl }
+
 /-- Canonical right-MV algebra structure on `Bool`. -/
 instance instRightMVAlgebra : RightMVAlgebra Bool :=
   { sOplus_lukasiewicz := fun a b ↦ by cases a <;> cases b <;> rfl }
+
 /-- Canonical left-MV algebra structure on `Bool`. -/
 instance instLeftMVAlgebra : LeftMVAlgebra Bool :=
   { mCap_comm := fun a b ↦ by cases a <;> cases b <;> rfl }
+
 /-- Canonical right-quantum-MV algebra structure on `Bool`. -/
 instance instRightQuantumMVAlgebra : RightQuantumMVAlgebra Bool :=
   { sOplus_sCap_sCap := fun a b c ↦ by cases a <;> cases b <;> cases c <;> decide }
+
 /-- Canonical left-quantum-MV algebra structure on `Bool`. -/
 instance instLeftQuantumMVAlgebra : LeftQuantumMVAlgebra Bool :=
   { mOdot_mCup_mCup := fun a b c ↦ by cases a <;> cases b <;> cases c <;> decide }

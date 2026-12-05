@@ -53,23 +53,30 @@ variable {Λ : Type} {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Catego
   [HasCoproducts.{0} D]
 /-- The **Mirković–Vilonen total fiber functor** `F.mvTotalFiber := F ⋙ GradedObject.total Λ D`. -/
 def mvTotalFiber (F : C ⥤ GradedObject Λ D) : C ⥤ D := F ⋙ GradedObject.total Λ D
+
 /-- Definitional expansion of `mvTotalFiber`. -/
 theorem mvTotalFiber_def (F : C ⥤ GradedObject Λ D) :
     F.mvTotalFiber = F ⋙ GradedObject.total Λ D := rfl
+
 @[simp, grind =] theorem mvTotalFiber_obj (F : C ⥤ GradedObject Λ D) (X : C) :
     F.mvTotalFiber.obj X = (GradedObject.total Λ D).obj (F.obj X) := rfl
+
 @[simp, grind =] theorem mvTotalFiber_map (F : C ⥤ GradedObject Λ D) {X Y : C} (f : X ⟶ Y) :
     F.mvTotalFiber.map f = (GradedObject.total Λ D).map (F.map f) := rfl
+
 /-- The canonical weight-summand inclusion `F.obj X μ ⟶ F.mvTotalFiber.obj X` of weight `μ : Λ`. -/
 def ιMVWeight (F : C ⥤ GradedObject Λ D) (X : C) (μ : Λ) : F.obj X μ ⟶ F.mvTotalFiber.obj X :=
   GradedObject.ιTotal (F.obj X) μ
+
 /-- Definitional characterization of `ιMVWeight`. -/
 theorem ιMVWeight_def (F : C ⥤ GradedObject Λ D) (X : C) (μ : Λ) :
     F.ιMVWeight X μ = GradedObject.ιTotal (F.obj X) μ := rfl
+
 @[reassoc, grind =] theorem ιMVWeight_naturality (F : C ⥤ GradedObject Λ D)
     {X Y : C} (f : X ⟶ Y) (μ : Λ) :
     F.ιMVWeight X μ ≫ F.mvTotalFiber.map f = F.map f μ ≫ F.ιMVWeight Y μ :=
   GradedObject.ιTotal_total_map (F.map f) μ
+
 /-- Extensionality for morphisms out of `F.mvTotalFiber.obj X`. -/
 theorem mvTotalFiber_hom_ext (F : C ⥤ GradedObject Λ D) {X : C} {A : D}
     {g₁ g₂ : F.mvTotalFiber.obj X ⟶ A} (h : ∀ μ, F.ιMVWeight X μ ≫ g₁ = F.ιMVWeight X μ ≫ g₂) :
@@ -91,12 +98,15 @@ variable {Λ : Type} {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Catego
 @[instance_reducible, instance] def mvTotalFiberLaxMonoidal (F : C ⥤ GradedObject Λ D)
     [F.LaxMonoidal] : F.mvTotalFiber.LaxMonoidal :=
   inferInstanceAs ((F ⋙ GradedObject.total Λ D).LaxMonoidal)
+
 @[simp] theorem mvTotalFiber_ε (F : C ⥤ GradedObject Λ D) [F.LaxMonoidal] :
     LaxMonoidal.ε F.mvTotalFiber = LaxMonoidal.ε (GradedObject.total Λ D) ≫
       (GradedObject.total Λ D).map (LaxMonoidal.ε F) := rfl
+
 @[simp] theorem mvTotalFiber_μ (F : C ⥤ GradedObject Λ D) [F.LaxMonoidal] (X Y : C) :
     LaxMonoidal.μ F.mvTotalFiber X Y = LaxMonoidal.μ (GradedObject.total Λ D) (F.obj X) (F.obj Y) ≫
       (GradedObject.total Λ D).map (LaxMonoidal.μ F X Y) := rfl
+
 /-- Compatibility of `LaxMonoidal.μ F.mvTotalFiber` with `(F.ιMVWeight X μ ⊗ₘ F.ιMVWeight Y ν)`. -/
 @[reassoc] theorem ιMVWeight_tensorHom_mvTotalFiber_μ (F : C ⥤ GradedObject Λ D) [F.LaxMonoidal]
     (X Y : C) (μ ν κ : Λ) (h : μ + ν = κ) :
@@ -110,9 +120,11 @@ variable {Λ : Type} {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Catego
       LaxMonoidal.μ F X Y κ ≫ GradedObject.ιTotal (F.obj (X ⊗ Y)) κ
   rw [GradedObject.ιTotal_tensorHom_ιTotal_total_μ_assoc (F.obj X) (F.obj Y) μ ν κ h,
     GradedObject.ιTotal_total_map]
+
 /-- Strong monoidal structure on `F.mvTotalFiber` via `GradedObject.totalMonoidal`. -/
 @[instance_reducible, instance] def mvTotalFiberMonoidal (F : C ⥤ GradedObject Λ D) [F.Monoidal] :
     F.mvTotalFiber.Monoidal := inferInstanceAs ((F ⋙ GradedObject.total Λ D).Monoidal)
+
 @[simp] theorem mvTotalFiber_δ (F : C ⥤ GradedObject Λ D) [F.Monoidal] (X Y : C) :
     OplaxMonoidal.δ F.mvTotalFiber X Y = (GradedObject.total Λ D).map (OplaxMonoidal.δ F X Y) ≫
       PaperLib.CategoryTheory.GradedObject.totalTensorInv (F.obj X) (F.obj Y) := by
@@ -135,6 +147,7 @@ variable {Λ : Type} {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Catego
 /-- Lax braided structure on `F.mvTotalFiber` when `Λ` is commutative and `F` is lax braided. -/
 instance mvTotalFiberLaxBraided (F : C ⥤ GradedObject Λ D) [F.LaxBraided] :
     F.mvTotalFiber.LaxBraided := inferInstanceAs ((F ⋙ GradedObject.total Λ D).LaxBraided)
+
 /-- Braided strong monoidal structure on `F.mvTotalFiber` via `GradedObject.totalBraided`. -/
 instance mvTotalFiberBraided (F : C ⥤ GradedObject Λ D) [F.Braided] :
     F.mvTotalFiber.Braided := inferInstanceAs ((F ⋙ GradedObject.total Λ D).Braided)
@@ -159,22 +172,29 @@ def mvTotalFiberSingleIso (j : Λ) : (single j : D ⥤ GradedObject Λ D).mvTota
           rw [← Category.assoc]; exact TauCeti.ι_gradedObjectTotalSingleIso_hom_assoc D i X f
         rw [hY, hX, single_map_singleObjApplyIso_hom]
       · exact (isInitialSingleObjApply j X i hi).hom_ext _ _
+
 @[simp, grind =] theorem mvTotalFiberSingleIso_hom_app (j : Λ) (X : D) :
     (mvTotalFiberSingleIso Λ D j).hom.app X = (TauCeti.gradedObjectTotalSingleIso D j X).hom := rfl
+
 @[simp, grind =] theorem mvTotalFiberSingleIso_inv_app (j : Λ) (X : D) :
     (mvTotalFiberSingleIso Λ D j).inv.app X = (TauCeti.gradedObjectTotalSingleIso D j X).inv := rfl
+
 /-- Natural isomorphism `(single₀ Λ).mvTotalFiber ≅ 𝟭 D` recovering `𝟭 D` in degree `0`. -/
 def mvTotalFiberSingle₀Iso [Zero Λ] : (single₀ Λ : D ⥤ GradedObject Λ D).mvTotalFiber ≅ 𝟭 D :=
   mvTotalFiberSingleIso Λ D 0
+
 /-- Definitional characterization of `mvTotalFiberSingle₀Iso`. -/
 theorem mvTotalFiberSingle₀Iso_def [Zero Λ] :
     mvTotalFiberSingle₀Iso Λ D = mvTotalFiberSingleIso Λ D 0 := rfl
+
 @[simp, grind =] theorem mvTotalFiberSingle₀Iso_hom_app [Zero Λ] (X : D) :
     (mvTotalFiberSingle₀Iso Λ D).hom.app X =
       (TauCeti.gradedObjectTotalSingleIso D (0 : Λ) X).hom := rfl
+
 @[simp, grind =] theorem mvTotalFiberSingle₀Iso_inv_app [Zero Λ] (X : D) :
     (mvTotalFiberSingle₀Iso Λ D).inv.app X =
       (TauCeti.gradedObjectTotalSingleIso D (0 : Λ) X).inv := rfl
+
 @[reassoc] theorem ιMVWeight_mvTotalFiberSingle₀Iso_hom [Zero Λ] (X : D) :
     (single₀ Λ : D ⥤ GradedObject Λ D).ιMVWeight X 0 ≫ (mvTotalFiberSingle₀Iso Λ D).hom.app X =
       (singleObjApplyIso (0 : Λ) X).hom := TauCeti.ι_gradedObjectTotalSingleIso_hom D (0 : Λ) X
@@ -191,6 +211,7 @@ def torusCoact : (⨁ μ, X μ) →ₗ[R] (⨁ μ, X μ) ⊗[R] MonoidAlgebra R 
   let _ := Classical.decEq Λ; DirectSum.toModule R Λ _ fun μ ↦
     ((TensorProduct.mk R _ _).flip (MonoidAlgebra.single (Multiplicative.ofAdd μ) 1)).comp
       (DirectSum.lof R Λ X μ)
+
 /-- Definitional characterization of `torusCoact`. -/
 theorem torusCoact_def : torusCoact R X = let _ := Classical.decEq Λ
     DirectSum.toModule R Λ _ fun μ ↦
@@ -202,10 +223,12 @@ variable {R X}
       DirectSum.lof R Λ X μ x ⊗ₜ[R] MonoidAlgebra.single (Multiplicative.ofAdd μ) 1 := by
   have hdec : Classical.decEq Λ = ‹DecidableEq Λ› := Subsingleton.elim _ _
   rw [torusCoact_def, hdec, DirectSum.toModule_lof]; rfl
+
 @[simp] theorem torusCoact_of [DecidableEq Λ] (μ : Λ) (x : X μ) :
     torusCoact R X (DirectSum.of X μ x) =
       DirectSum.of X μ x ⊗ₜ[R] MonoidAlgebra.single (Multiplicative.ofAdd μ) 1 := by
   rw [← DirectSum.lof_eq_of R, torusCoact_lof]
+
 variable (R X) in
 /-- Canonical right `MonoidAlgebra R (Multiplicative Λ)`-comodule structure on `⨁ μ : Λ, X μ`. -/
 @[instance_reducible] def torusComodule :
@@ -220,11 +243,13 @@ variable (R X) in
 attribute [local instance] torusComodule
 @[simp] theorem torusComodule_coact : TauCeti.Comodule.coact (R := R)
     (C := MonoidAlgebra R (Multiplicative Λ)) (M := ⨁ μ, X μ) = torusCoact R X := rfl
+
 /-- Homogeneous summands `DirectSum.lof R Λ X μ x` lie in weight `Multiplicative.ofAdd μ`. -/
 theorem lof_mem_torusWeightSpace [DecidableEq Λ] (μ : Λ) (x : X μ) :
     DirectSum.lof R Λ X μ x ∈
       TauCeti.Comodule.weightSpace R (Multiplicative Λ) (⨁ ν, X ν) (Multiplicative.ofAdd μ) :=
   (TauCeti.Comodule.mem_weightSpace ..).mpr (torusCoact_lof μ x)
+
 @[simp, grind =] theorem torusWeightProj_apply [DecidableEq Λ] (ν : Λ) (z : ⨁ μ, X μ) :
     TauCeti.Comodule.weightProj R (Multiplicative Λ) (⨁ μ, X μ) (Multiplicative.ofAdd ν) z =
       DirectSum.lof R Λ X ν (z ν) := by
@@ -241,12 +266,14 @@ theorem lof_mem_torusWeightSpace [DecidableEq Λ] (μ : Λ) (x : X μ) :
         rw [DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]
       rw [TauCeti.Comodule.weightProj_of_mem_of_ne hne hmem, h0, map_zero]
   | add z₁ z₂ h₁ h₂ => simp [h₁, h₂]
+
 /-- **Weight-space range recovery**: weight `ofAdd ν` equals `range (DirectSum.lof R Λ X ν)`. -/
 @[simp] theorem torusWeightSpace_eq_range_lof [DecidableEq Λ] (ν : Λ) :
     TauCeti.Comodule.weightSpace R (Multiplicative Λ) (⨁ μ, X μ) (Multiplicative.ofAdd ν) =
       LinearMap.range (DirectSum.lof R Λ X ν) := by
   refine le_antisymm (fun z hz ↦ ?_) (by rintro _ ⟨x, rfl⟩; exact lof_mem_torusWeightSpace ν x)
   exact ⟨z ν, (torusWeightProj_apply ν z).symm.trans (TauCeti.Comodule.weightProj_of_mem hz)⟩
+
 variable (R X) in
 /-- **Weight-space linear isomorphism recovery**: weight `ofAdd ν` of `⨁ μ, X μ` is `≃ₗ[R] X ν`. -/
 def torusWeightSpaceLinearEquiv (ν : Λ) :
@@ -258,14 +285,17 @@ def torusWeightSpaceLinearEquiv (ν : Λ) :
     let _ := Classical.decEq Λ; refine Subtype.ext ?_; change DirectSum.lof R Λ X ν (z.1 ν) = z.1
     rw [← torusWeightProj_apply (R := R) ν z.1, TauCeti.Comodule.weightProj_of_mem z.2]
   right_inv x := by let _ := Classical.decEq Λ; exact DirectSum.lof_apply R ν x
+
 @[simp, grind =] theorem torusWeightSpaceLinearEquiv_apply (ν : Λ)
     (z : TauCeti.Comodule.weightSpace R (Multiplicative Λ) (⨁ μ, X μ) (Multiplicative.ofAdd ν)) :
     torusWeightSpaceLinearEquiv R X ν z = z.1 ν := rfl
+
 @[simp, grind =] theorem torusWeightSpaceLinearEquiv_symm_apply_coe [DecidableEq Λ] (ν : Λ)
     (x : X ν) :
     ((torusWeightSpaceLinearEquiv R X ν).symm x : ⨁ μ, X μ) = DirectSum.lof R Λ X ν x := by
   have hdec : Classical.decEq Λ = ‹DecidableEq Λ› := Subsingleton.elim _ _
   change @DirectSum.lof R _ Λ X _ _ (Classical.decEq Λ) ν x = DirectSum.lof R Λ X ν x; rw [hdec]
+
 /-- A degreewise family `f : ∀ μ, X μ →ₗ[R] Y μ` induces a right-comodule hom on direct sums. -/
 def torusComoduleHom {Y : Λ → Type*} [∀ μ, AddCommMonoid (Y μ)] [∀ μ, Module R (Y μ)]
     (f : ∀ μ, X μ →ₗ[R] Y μ) :
@@ -274,15 +304,18 @@ def torusComoduleHom {Y : Λ → Type*} [∀ μ, AddCommMonoid (Y μ)] [∀ μ, 
   map_coact := by
     classical
     exact DirectSum.linearMap_ext R fun μ ↦ LinearMap.ext fun x ↦ by simp
+
 /-- The underlying linear map of `torusComoduleHom f` is `DirectSum.lmap f`. -/
 @[simp, grind =] theorem torusComoduleHom_toLinearMap {Y : Λ → Type*} [∀ μ, AddCommMonoid (Y μ)]
     [∀ μ, Module R (Y μ)] (f : ∀ μ, X μ →ₗ[R] Y μ) :
     (torusComoduleHom (R := R) f).toLinearMap = DirectSum.lmap f := rfl
+
 @[simp, grind =] theorem torusComoduleHom_lof [DecidableEq Λ] {Y : Λ → Type*}
     [∀ μ, AddCommMonoid (Y μ)]
     [∀ μ, Module R (Y μ)] (f : ∀ μ, X μ →ₗ[R] Y μ) (μ : Λ) (x : X μ) :
     torusComoduleHom (R := R) f (DirectSum.lof R Λ X μ x) = DirectSum.lof R Λ Y μ (f μ x) :=
   DirectSum.lmap_lof f μ x
+
 @[simp] theorem torusComoduleHom_id :
     torusComoduleHom (R := R) (fun μ : Λ ↦ (LinearMap.id : X μ →ₗ[R] X μ)) =
       TauCeti.Comodule.Hom.id R (MonoidAlgebra R (Multiplicative Λ)) (⨁ μ, X μ) := by
@@ -290,6 +323,7 @@ def torusComoduleHom {Y : Λ → Type*} [∀ μ, AddCommMonoid (Y μ)] [∀ μ, 
   classical
   refine DirectSum.linearMap_ext R fun μ ↦ LinearMap.ext fun x ↦ ?_
   change DirectSum.lmap (fun _ ↦ LinearMap.id) (DirectSum.lof R Λ X μ x) = _; simp
+
 @[simp] theorem torusComoduleHom_comp {Y Z : Λ → Type*} [∀ μ, AddCommMonoid (Y μ)]
     [∀ μ, Module R (Y μ)] [∀ μ, AddCommMonoid (Z μ)] [∀ μ, Module R (Z μ)]
     (f : ∀ μ, X μ →ₗ[R] Y μ) (g : ∀ μ, Y μ →ₗ[R] Z μ) :
@@ -322,11 +356,13 @@ def directSumRestrictLinearEquiv {R : Type u} [CommRing R] {Λ : Type w} [Decida
       · exact DFinsupp.mk_of_mem hν
       · have : Subsingleton (X ν) := ModuleCat.isZero_iff_subsingleton.mp (hs ν hν)
         exact Subsingleton.elim _ _)
+
 @[simp, grind =] theorem directSumRestrictLinearEquiv_apply {R : Type u} [CommRing R] {Λ : Type w}
     [DecidableEq Λ]
     (X : GradedObject Λ (ModuleCat.{v} R)) (s : Finset Λ) (hs : ∀ μ ∉ s, IsZero (X μ))
     (f : ⨁ μ : Λ, (X μ : Type v)) (i : s) :
     directSumRestrictLinearEquiv X s hs f i = f i := rfl
+
 /-- Functor lifting `GradedObject Λ (ModuleCat R)` to `ComoduleCat R R[Multiplicative Λ]`. -/
 def torusComoduleFunctor (R : Type u) [CommRing R] (Λ : Type w) :
     GradedObject Λ (ModuleCat.{v} R) ⥤
@@ -336,20 +372,25 @@ def torusComoduleFunctor (R : Type u) [CommRing R] (Λ : Type w) :
     (DirectSum.torusComoduleHom fun μ ↦ (f μ).hom)
   map_id _ := DirectSum.torusComoduleHom_id
   map_comp f g := DirectSum.torusComoduleHom_comp (fun μ ↦ (f μ).hom) (fun μ ↦ (g μ).hom)
+
 @[simp, grind =] theorem torusComoduleFunctor_obj_coe (R : Type u) [CommRing R] (Λ : Type w)
     (X : GradedObject Λ (ModuleCat.{v} R)) :
     ((torusComoduleFunctor.{u, v, w} R Λ).obj X : Type _) = ⨁ μ : Λ, (X μ : Type v) := rfl
+
 @[simp, grind =] theorem torusComoduleFunctor_map_toLinearMap (R : Type u) [CommRing R] (Λ : Type w)
     {X Y : GradedObject Λ (ModuleCat.{v} R)} (f : X ⟶ Y) :
     ((torusComoduleFunctor.{u, v, w} R Λ).map f).toLinearMap = DirectSum.lmap fun μ ↦ (f μ).hom :=
   rfl
+
 /-- Object property cutting out finitely supported graded modules with degreewise finite weights. -/
 def isFiniteGradedModule {R : Type u} [CommRing R] {Λ : Type w} :
     ObjectProperty (GradedObject Λ (ModuleCat.{v} R)) :=
   fun X ↦ X.HasFiniteSupport ∧ ∀ μ : Λ, Module.Finite R (X μ)
+
 @[simp, grind =] theorem isFiniteGradedModule_iff {R : Type u} [CommRing R] {Λ : Type w}
     (X : GradedObject Λ (ModuleCat.{v} R)) :
     isFiniteGradedModule X ↔ X.HasFiniteSupport ∧ ∀ μ : Λ, Module.Finite R (X μ) := Iff.rfl
+
 /-- Any `X` satisfying `isFiniteGradedModule` has finitely generated direct sum `⨁ μ : Λ, X μ`. -/
 theorem module_finite_directSum_of_isFiniteGradedModule {R : Type u} [CommRing R] {Λ : Type w}
     {X : GradedObject Λ (ModuleCat.{v} R)} (hX : isFiniteGradedModule X) :
@@ -358,6 +399,7 @@ theorem module_finite_directSum_of_isFiniteGradedModule {R : Type u} [CommRing R
   obtain ⟨s, hs⟩ := (hasFiniteSupport_iff X).mp hX.1
   have : ∀ i : s, Module.Finite R (X i) := fun i ↦ hX.2 i
   exact Module.Finite.equiv (directSumRestrictLinearEquiv X s hs).symm
+
 /-- Functor lifting `isFiniteGradedModule.FullSubcategory` into `FGComoduleCat`. -/
 def fgTorusComoduleFunctor (R : Type u) [CommRing R] (Λ : Type w) :
     (isFiniteGradedModule.{u, v, w} (R := R) (Λ := Λ)).FullSubcategory ⥤
@@ -365,6 +407,7 @@ def fgTorusComoduleFunctor (R : Type u) [CommRing R] (Λ : Type w) :
   ObjectProperty.lift _
     ((isFiniteGradedModule.{u, v, w} (R := R) (Λ := Λ)).ι ⋙ torusComoduleFunctor.{u, v, w} R Λ)
     fun X ↦ module_finite_directSum_of_isFiniteGradedModule X.property
+
 @[simp] theorem fgTorusComoduleFunctor_comp_incl (R : Type u) [CommRing R] (Λ : Type w) :
     fgTorusComoduleFunctor.{u, v, w} R Λ ⋙ TauCeti.FGComoduleCat.incl =
       (isFiniteGradedModule.{u, v, w} (R := R) (Λ := Λ)).ι ⋙ torusComoduleFunctor R Λ := rfl

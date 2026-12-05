@@ -37,37 +37,56 @@ open Complex Filter Metric Set TauCeti TauCeti.Real Topology
 /-! ### Private auxiliary theta-product machinery -/
 
 private def thetaU (k : ℝ) (z : ℂ) : ℂ := (Real.pi : ℂ) * z / (2 * (legendreK k : ℂ))
+
 private lemma thetaU_def (k : ℝ) (z : ℂ) :
     thetaU k z = (Real.pi : ℂ) * z / (2 * (legendreK k : ℂ)) := rfl
+
 private def thetaW (k : ℝ) (z : ℂ) : ℂ := Complex.exp (2 * Complex.I * thetaU k z)
+
 private lemma thetaW_def (k : ℝ) (z : ℂ) :
     thetaW k z = Complex.exp (2 * Complex.I * thetaU k z) := rfl
+
 private def thetaS (k : ℝ) : ℂ := (ellipticNome k : ℂ) ^ 2
+
 private lemma thetaS_def (k : ℝ) : thetaS k = (ellipticNome k : ℂ) ^ 2 := rfl
+
 private def rawTheta1 (k : ℝ) (z : ℂ) : ℂ :=
   Complex.I * Complex.exp (-Complex.I * thetaU k z) * qTheta (thetaS k) (thetaW k z)
+
 private lemma rawTheta1_def (k : ℝ) (z : ℂ) : rawTheta1 k z =
     Complex.I * Complex.exp (-Complex.I * thetaU k z) * qTheta (thetaS k) (thetaW k z) := rfl
+
 private def rawTheta2 (k : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-Complex.I * thetaU k z) * qTheta (thetaS k) (-thetaW k z)
+
 private lemma rawTheta2_def (k : ℝ) (z : ℂ) : rawTheta2 k z =
     Complex.exp (-Complex.I * thetaU k z) * qTheta (thetaS k) (-thetaW k z) := rfl
+
 private def rawTheta3 (k : ℝ) (z : ℂ) : ℂ := qTheta (thetaS k) (-(ellipticNome k : ℂ) * thetaW k z)
+
 private lemma rawTheta3_def (k : ℝ) (z : ℂ) :
     rawTheta3 k z = qTheta (thetaS k) (-(ellipticNome k : ℂ) * thetaW k z) := rfl
+
 private def rawTheta4 (k : ℝ) (z : ℂ) : ℂ := qTheta (thetaS k) ((ellipticNome k : ℂ) * thetaW k z)
+
 private lemma rawTheta4_def (k : ℝ) (z : ℂ) :
     rawTheta4 k z = qTheta (thetaS k) ((ellipticNome k : ℂ) * thetaW k z) := rfl
+
 private def thetaSn (k : ℝ) (z : ℂ) : ℂ :=
   (rawTheta3 k 0 / rawTheta2 k 0) * (rawTheta1 k z / rawTheta4 k z)
+
 private lemma thetaSn_def (k : ℝ) (z : ℂ) :
     thetaSn k z = (rawTheta3 k 0 / rawTheta2 k 0) * (rawTheta1 k z / rawTheta4 k z) := rfl
+
 private def thetaCn (k : ℝ) (z : ℂ) : ℂ :=
   (rawTheta4 k 0 / rawTheta2 k 0) * (rawTheta2 k z / rawTheta4 k z)
+
 private lemma thetaCn_def (k : ℝ) (z : ℂ) :
     thetaCn k z = (rawTheta4 k 0 / rawTheta2 k 0) * (rawTheta2 k z / rawTheta4 k z) := rfl
+
 private def thetaDn (k : ℝ) (z : ℂ) : ℂ :=
   (rawTheta4 k 0 / rawTheta3 k 0) * (rawTheta3 k z / rawTheta4 k z)
+
 private lemma thetaDn_def (k : ℝ) (z : ℂ) :
     thetaDn k z = (rawTheta4 k 0 / rawTheta3 k 0) * (rawTheta3 k z / rawTheta4 k z) := rfl
 
@@ -411,11 +430,14 @@ private lemma rawTheta4_add_two_mul_legendreK {k : ℝ} (hk0 : 0 < k) (hk1 : k <
 private def halfNome (k : ℝ) : ℂ :=
   Complex.exp (-(Real.pi : ℂ) * (legendreK (complementaryModulus k) : ℂ) /
     (2 * (legendreK k : ℂ)))
+
 private lemma halfNome_def (k : ℝ) :
     halfNome k = Complex.exp (-(Real.pi : ℂ) * (legendreK (complementaryModulus k) : ℂ) /
       (2 * (legendreK k : ℂ))) := rfl
+
 private lemma halfNome_ne_zero (k : ℝ) : halfNome k ≠ 0 := by
   rw [halfNome_def]; exact Complex.exp_ne_zero _
+
 private lemma halfNome_sq (k : ℝ) : halfNome k ^ 2 = (ellipticNome k : ℂ) := by
   rw [halfNome_def, ← Complex.exp_nat_mul, ellipticNome_def, Complex.ofReal_exp]
   congr 1; push_cast; ring
@@ -492,14 +514,18 @@ private lemma rawTheta4_add_I_mul_legendreK_compl {k : ℝ} (hk0 : 0 < k) (hk1 :
 
 private def shiftFactor2I (k : ℝ) (z : ℂ) : ℂ :=
   -Complex.exp (-2 * Complex.I * thetaU k z) * (ellipticNome k : ℂ)⁻¹
+
 private lemma shiftFactor2I_def (k : ℝ) (z : ℂ) :
     shiftFactor2I k z = -Complex.exp (-2 * Complex.I * thetaU k z) * (ellipticNome k : ℂ)⁻¹ := rfl
+
 private lemma shiftFactor2I_ne_zero (k : ℝ) (z : ℂ) : shiftFactor2I k z ≠ 0 := by
   rw [shiftFactor2I_def]
   exact mul_ne_zero (neg_ne_zero.2 (Complex.exp_ne_zero _))
     (inv_ne_zero (Complex.ofReal_ne_zero.2 (ellipticNome_pos k).ne'))
+
 private lemma halfNome_inv_sq (k : ℝ) : (halfNome k)⁻¹ ^ 2 = (ellipticNome k : ℂ)⁻¹ := by
   rw [inv_pow, halfNome_sq]
+
 private lemma exp_neg_I_thetaU_sq (k : ℝ) (z : ℂ) :
     Complex.exp (-Complex.I * thetaU k z) * Complex.exp (-Complex.I * thetaU k z) =
       Complex.exp (-2 * Complex.I * thetaU k z) := by
@@ -571,8 +597,10 @@ private lemma rawTheta4_add_two_mul_I_mul_legendreK_compl {k : ℝ} (hk0 : 0 < k
 
 private def thetaKappa (k : ℝ) : ℂ :=
   halfNome k * (rawTheta2 k 0 / rawTheta3 k 0) ^ 2
+
 private lemma thetaKappa_def (k : ℝ) :
     thetaKappa k = halfNome k * (rawTheta2 k 0 / rawTheta3 k 0) ^ 2 := rfl
+
 private lemma thetaKappa_ne_zero {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     thetaKappa k ≠ 0 := by
   rw [thetaKappa_def]

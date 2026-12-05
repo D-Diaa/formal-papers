@@ -550,13 +550,16 @@ def SyntacticInterpretation.toPiecewiseInterpretation (I : L.SyntacticInterpreta
 /-- Number of pieces of `I.toPiecewiseInterpretation` is `1`. -/
 @[simp, grind =] lemma SyntacticInterpretation.toPiecewiseInterpretation_numPieces
     (I : L.SyntacticInterpretation L') : I.toPiecewiseInterpretation.numPieces = 1 := rfl
+
 /-- Every piece of `I.toPiecewiseInterpretation` has dimension `1`. -/
 @[simp, grind =] lemma SyntacticInterpretation.toPiecewiseInterpretation_dim
     (I : L.SyntacticInterpretation L') (p : Fin I.toPiecewiseInterpretation.numPieces) :
     I.toPiecewiseInterpretation.dim p = 1 := rfl
+
 /-- Parameter dimension of `I.toPiecewiseInterpretation` is `0`. -/
 @[simp, grind =] lemma SyntacticInterpretation.toPiecewiseInterpretation_paramDim
     (I : L.SyntacticInterpretation L') : I.toPiecewiseInterpretation.paramDim = 0 := rfl
+
 /-- Parameter formula of `I.toPiecewiseInterpretation` is `⊤`. -/
 @[simp, grind =] lemma SyntacticInterpretation.toPiecewiseInterpretation_paramFormula
     (I : L.SyntacticInterpretation L') : I.toPiecewiseInterpretation.paramFormula = ⊤ := rfl
@@ -701,11 +704,13 @@ axiom of `I.validityTheory` and the `I`-translation of every sentence in `S`. -/
 def PiecewiseInterpretsVia (T : L.Theory) (S : L'.Theory)
     (I : L.PiecewiseInterpretation L') : Prop :=
   (∀ σ ∈ I.validityTheory, T ⊨ᵇ σ) ∧ (∀ σ ∈ S, T ⊨ᵇ I.translateSentence σ)
+
 /-- Definitional unfolding of `T.PiecewiseInterpretsVia S I`. -/
 lemma piecewiseInterpretsVia_def (T : L.Theory) (S : L'.Theory)
     (I : L.PiecewiseInterpretation L') :
     T.PiecewiseInterpretsVia S I =
       ((∀ σ ∈ I.validityTheory, T ⊨ᵇ σ) ∧ (∀ σ ∈ S, T ⊨ᵇ I.translateSentence σ)) := rfl
+
 /-- Characterization of `T.PiecewiseInterpretsVia S I`. -/
 @[grind =]
 lemma piecewiseInterpretsVia_iff (T : L.Theory) (S : L'.Theory)
@@ -717,10 +722,12 @@ lemma piecewiseInterpretsVia_iff (T : L.Theory) (S : L'.Theory)
 `T.PiecewiseInterpretsVia S I`. -/
 def PiecewiseInterprets (T : L.Theory) (S : L'.Theory) : Prop :=
   ∃ I : L.PiecewiseInterpretation L', T.PiecewiseInterpretsVia S I
+
 /-- Definitional unfolding of `T.PiecewiseInterprets S`. -/
 lemma piecewiseInterprets_def (T : L.Theory) (S : L'.Theory) :
     T.PiecewiseInterprets S =
       (∃ I : L.PiecewiseInterpretation L', T.PiecewiseInterpretsVia S I) := rfl
+
 /-- Characterization of `T.PiecewiseInterprets S`. -/
 @[grind =]
 lemma piecewiseInterprets_iff (T : L.Theory) (S : L'.Theory) :
@@ -753,11 +760,13 @@ theorem PiecewiseInterpretsVia.of_entails {T₁ T₂ : L.Theory} {S : L'.Theory}
     (hent : ∀ σ ∈ T₁, T₂ ⊨ᵇ σ) : T₂.PiecewiseInterpretsVia S I :=
   ⟨fun σ hσ ↦ models_of_models_theory hent (h.1 σ hσ),
    fun σ hσ ↦ models_of_models_theory hent (h.2 σ hσ)⟩
+
 /-- Left monotonicity of `PiecewiseInterpretsVia` under theory inclusion. -/
 theorem PiecewiseInterpretsVia.mono_left {T₁ T₂ : L.Theory} {S : L'.Theory}
     {I : L.PiecewiseInterpretation L'} (h : T₁.PiecewiseInterpretsVia S I)
     (hsub : T₁ ⊆ T₂) : T₂.PiecewiseInterpretsVia S I :=
   h.of_entails fun _ hτ ↦ models_sentence_of_mem (hsub hτ)
+
 /-- Right monotonicity of `PiecewiseInterpretsVia` under theory inclusion. -/
 theorem PiecewiseInterpretsVia.mono_right {T : L.Theory} {S₁ S₂ : L'.Theory}
     {I : L.PiecewiseInterpretation L'} (h : T.PiecewiseInterpretsVia S₂ I)
@@ -767,10 +776,12 @@ theorem PiecewiseInterpretsVia.mono_right {T : L.Theory} {S₁ S₂ : L'.Theory}
 theorem PiecewiseInterprets.mono_left {T₁ T₂ : L.Theory} {S : L'.Theory}
     (h : T₁.PiecewiseInterprets S) (hsub : T₁ ⊆ T₂) : T₂.PiecewiseInterprets S :=
   let ⟨I, hI⟩ := h; ⟨I, hI.mono_left hsub⟩
+
 /-- Right monotonicity of `PiecewiseInterprets` under theory inclusion. -/
 theorem PiecewiseInterprets.mono_right {T : L.Theory} {S₁ S₂ : L'.Theory}
     (h : T.PiecewiseInterprets S₂) (hsub : S₁ ⊆ S₂) : T.PiecewiseInterprets S₁ :=
   let ⟨I, hI⟩ := h; ⟨I, hI.mono_right hsub⟩
+
 /-- Left transfer of `PiecewiseInterprets` along semantic entailment. -/
 theorem PiecewiseInterprets.of_entails {T₁ T₂ : L.Theory} {S : L'.Theory}
     (h : T₁.PiecewiseInterprets S) (hent : ∀ σ ∈ T₁, T₂ ⊨ᵇ σ) : T₂.PiecewiseInterprets S :=

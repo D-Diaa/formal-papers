@@ -71,6 +71,7 @@ noncomputable def expFamilyIntegrand (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → 
 omit [MeasurableSpace 𝒳] in
 lemma expFamilyIntegrand_def (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     expFamilyIntegrand a T η = fun x ↦ a x * Real.exp (∑ j : Fin q, η j * T x j) := rfl
+
 omit [MeasurableSpace 𝒳] in @[simp, grind =]
 lemma expFamilyIntegrand_apply (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) (x : 𝒳) :
     expFamilyIntegrand a T η x = a x * Real.exp (∑ j : Fin q, η j * T x j) := rfl
@@ -91,6 +92,7 @@ noncomputable def partitionFn (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 �
 
 lemma partitionFn_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     partitionFn μ a T η = ∫ x, expFamilyIntegrand a T η x ∂μ := rfl
+
 lemma partitionFn_apply (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     partitionFn μ a T η = ∫ x, expFamilyIntegrand a T η x ∂μ := rfl
 
@@ -105,6 +107,7 @@ noncomputable def logPartition (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 
 
 lemma logPartition_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     logPartition μ a T η = Real.log (partitionFn μ a T η) := rfl
+
 lemma logPartition_apply (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     logPartition μ a T η = Real.log (partitionFn μ a T η) := rfl
 
@@ -116,6 +119,7 @@ def naturalParamDomain (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin 
 lemma naturalParamDomain_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) :
     naturalParamDomain μ a T =
       {η | Integrable (expFamilyIntegrand a T η) μ ∧ 0 < partitionFn μ a T η} := rfl
+
 @[simp, grind =] lemma mem_naturalParamDomain_iff (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (η : Fin q → ℝ) :
     η ∈ naturalParamDomain μ a T ↔
@@ -162,6 +166,7 @@ noncomputable def expFamilyPDFReal (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : �
 lemma expFamilyPDFReal_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     expFamilyPDFReal μ a T η =
       fun x ↦ a x * Real.exp (∑ j : Fin q, η j * T x j - logPartition μ a T η) := rfl
+
 @[simp, grind =] lemma expFamilyPDFReal_apply (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (η : Fin q → ℝ) (x : 𝒳) :
     expFamilyPDFReal μ a T η x =
@@ -266,6 +271,7 @@ noncomputable def expFamilyMeanParam (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T :
 
 lemma expFamilyMeanParam_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     expFamilyMeanParam μ a T η = fun j ↦ ∫ x, T x j ∂expFamilyMeasure μ a T η := rfl
+
 @[simp, grind =] lemma expFamilyMeanParam_apply (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (η : Fin q → ℝ) (j : Fin q) :
     expFamilyMeanParam μ a T η j = ∫ x, T x j ∂expFamilyMeasure μ a T η := rfl
@@ -287,6 +293,7 @@ noncomputable def expFamilyCovMatrix (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T :
 lemma expFamilyCovMatrix_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ) (η : Fin q → ℝ) :
     expFamilyCovMatrix μ a T η = fun i j ↦ ∫ x, (T x i - expFamilyMeanParam μ a T η i) *
         (T x j - expFamilyMeanParam μ a T η j) ∂expFamilyMeasure μ a T η := rfl
+
 @[simp, grind =] lemma expFamilyCovMatrix_apply (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (η : Fin q → ℝ) (i j : Fin q) :
     expFamilyCovMatrix μ a T η i j = ∫ x, (T x i - expFamilyMeanParam μ a T η i) *
@@ -307,6 +314,7 @@ def IsMinimalExpFamily (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin 
 lemma isMinimalExpFamily_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (Ω : Set (Fin q → ℝ)) : IsMinimalExpFamily μ a T Ω = (∀ η ∈ Ω, ∀ y : Fin q → ℝ,
         (∃ c : ℝ, ∀ᵐ x ∂expFamilyMeasure μ a T η, ∑ j : Fin q, y j * T x j = c) → y = 0) := rfl
+
 @[simp, grind =] lemma isMinimalExpFamily_iff (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (Ω : Set (Fin q → ℝ)) : IsMinimalExpFamily μ a T Ω ↔ ∀ η ∈ Ω, ∀ y : Fin q → ℝ,
         (∃ c : ℝ, ∀ᵐ x ∂expFamilyMeasure μ a T η, ∑ j : Fin q, y j * T x j = c) → y = 0 :=
@@ -1147,6 +1155,7 @@ noncomputable def expFamilyLogLik (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : �
 lemma expFamilyLogLik_def (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (tbar : Fin q → ℝ) (η : Fin q → ℝ) :
     expFamilyLogLik μ a T tbar η = (∑ j : Fin q, η j * tbar j) - logPartition μ a T η := rfl
+
 @[simp, grind =] lemma expFamilyLogLik_apply (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (tbar : Fin q → ℝ) (η : Fin q → ℝ) :
     expFamilyLogLik μ a T tbar η = (∑ j : Fin q, η j * tbar j) - logPartition μ a T η := rfl
@@ -1160,6 +1169,7 @@ lemma weightedExpFamilyLogLik_def {ι : Type*} (μ : Measure 𝒳) (a : 𝒳 →
     (T : 𝒳 → Fin q → ℝ) (w : ι → ℝ) (x : ι → 𝒳) (s : Finset ι) (η : Fin q → ℝ) :
     weightedExpFamilyLogLik μ a T w x s η = ∑ i ∈ s, w i *
         (Real.log (a (x i)) + (∑ j : Fin q, η j * T (x i) j) - logPartition μ a T η) := rfl
+
 @[simp, grind =] lemma weightedExpFamilyLogLik_apply {ι : Type*} (μ : Measure 𝒳) (a : 𝒳 → ℝ)
     (T : 𝒳 → Fin q → ℝ) (w : ι → ℝ) (x : ι → 𝒳) (s : Finset ι) (η : Fin q → ℝ) :
     weightedExpFamilyLogLik μ a T w x s η = ∑ i ∈ s, w i *
@@ -1359,6 +1369,7 @@ noncomputable def gaussianLocCarrier (x : ℝ) : ℝ :=
 
 lemma gaussianLocCarrier_def :
     gaussianLocCarrier = fun x ↦ (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2) := rfl
+
 @[simp, grind =] lemma gaussianLocCarrier_apply (x : ℝ) :
     gaussianLocCarrier x = (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-x ^ 2 / 2) := rfl
 
@@ -1367,6 +1378,7 @@ exponential family. -/
 def gaussianLocStat (x : ℝ) : Fin 1 → ℝ := fun _ ↦ x
 
 lemma gaussianLocStat_def : gaussianLocStat = fun (x : ℝ) (_ : Fin 1) ↦ x := rfl
+
 @[simp, grind =] lemma gaussianLocStat_apply (x : ℝ) (j : Fin 1) : gaussianLocStat x j = x := rfl
 
 /-- Exact factorization of the one-dimensional Gaussian location exponential integrand in terms

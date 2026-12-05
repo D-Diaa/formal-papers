@@ -51,16 +51,21 @@ section InfectedMass
 variable {W : Type*}
 /-- Infected mass observable $\mathcal{N}_W(\xi) = \lvert \xi \rvert$ on `Finset W`. -/
 def infectedMassObs (ξ : Finset W) : ℝ := (ξ.card : ℝ)
+
 /-- Evaluation formula `infectedMassObs ξ = (ξ.card : ℝ)`. -/
 @[simp, grind =] theorem infectedMassObs_apply (ξ : Finset W) :
     infectedMassObs ξ = (ξ.card : ℝ) := rfl
+
 /-- The infected mass observable vanishes on the empty set `∅`. -/
 theorem infectedMassObs_empty : infectedMassObs (∅ : Finset W) = 0 := by simp
+
 /-- Nonnegativity `0 ≤ infectedMassObs ξ` for every finite subset `ξ`. -/
 theorem infectedMassObs_nonneg (ξ : Finset W) : 0 ≤ infectedMassObs ξ := Nat.cast_nonneg ξ.card
+
 /-- Inclusion monotonicity of `infectedMassObs`. -/
 theorem infectedMassObs_mono : Monotone (infectedMassObs (W := W)) := fun _ _ h ↦
   Nat.cast_le.mpr (Finset.card_le_card h)
+
 /-- Pointwise domination $\mathbf{1}_{\mathrm{surv}}(\xi) \le \mathcal{N}_W(\xi)$. -/
 theorem contactSurvObs_le_infectedMassObs (ξ : Finset W) :
     contactSurvObs ξ ≤ infectedMassObs ξ := by
@@ -68,6 +73,7 @@ theorem contactSurvObs_le_infectedMassObs (ξ : Finset W) :
   · rw [contactSurvObs_of_nonempty hξ, infectedMassObs_apply]
     exact_mod_cast Finset.one_le_card.mpr hξ
   · rw [Finset.not_nonempty_iff_eq_empty.mp hξ, contactSurvObs_empty, infectedMassObs_empty]
+
 /-- Union subadditivity of `infectedMassObs`. -/
 theorem infectedMassObs_union_le [DecidableEq W] (ξ₁ ξ₂ : Finset W) :
     infectedMassObs (ξ₁ ∪ ξ₂) ≤ infectedMassObs ξ₁ + infectedMassObs ξ₂ := by
@@ -79,11 +85,13 @@ variable {V : Type*}
 def finiteSubgraphSurv (G : SimpleGraph V) (rate t : ℝ) (F A : Finset V) : ℝ :=
   @contactSemigroup ↥(F : Set V) F.fintypeCoeSort (G.induce (F : Set V)) rate t contactSurvObs
     (@restrictFinset V (F : Set V) F.fintypeCoeSort A)
+
 /-- Definitional unfolding of `finiteSubgraphSurv G rate t F A`. -/
 theorem finiteSubgraphSurv_def (G : SimpleGraph V) (rate t : ℝ) (F A : Finset V) :
     finiteSubgraphSurv G rate t F A =
       @contactSemigroup ↥(F : Set V) F.fintypeCoeSort (G.induce (F : Set V)) rate t contactSurvObs
         (@restrictFinset V (F : Set V) F.fintypeCoeSort A) := rfl
+
 /-- At time $t = 0$, `finiteSubgraphSurv G rate 0 F A` equals `contactSurvObs A` whenever
 `A ⊆ F`. -/
 @[simp] theorem finiteSubgraphSurv_zero (G : SimpleGraph V) (rate : ℝ) {F A : Finset V}
@@ -98,6 +106,7 @@ theorem finiteSubgraphSurv_def (G : SimpleGraph V) (rate t : ℝ) (F A : Finset 
   · have hem : restrictFinset (F : Set V) A = ∅ := by
       ext ⟨x, _⟩; simp [Finset.not_nonempty_iff_eq_empty.mp hA]
     rw [hem, Finset.not_nonempty_iff_eq_empty.mp hA, contactSurvObs_empty, contactSurvObs_empty]
+
 /-- Starting from the empty set `∅`, `finiteSubgraphSurv G rate t F ∅` vanishes identically. -/
 @[simp] theorem finiteSubgraphSurv_empty (G : SimpleGraph V) (rate t : ℝ) (F : Finset V) :
     finiteSubgraphSurv G rate t F ∅ = 0 := by
@@ -105,33 +114,43 @@ theorem finiteSubgraphSurv_def (G : SimpleGraph V) (rate t : ℝ) (F A : Finset 
   change contactSemigroup (G.induce (F : Set V)) rate t contactSurvObs
     (restrictFinset (F : Set V) ∅) = 0
   rw [restrictFinset_empty, contactSemigroup_empty, contactSurvObs_empty]
+
 /-- Exhaustion contact survival probability $s_t^{\mathrm{cp}}(G, \lambda, A)$ on `G`. -/
 def exhaustionSurvProb (G : SimpleGraph V) (rate t : ℝ) (A : Finset V) : ℝ :=
   sSup ((fun F : Finset V ↦ finiteSubgraphSurv G rate t F A) '' {F : Finset V | A ⊆ F})
+
 /-- Definitional supremum formula for `exhaustionSurvProb G rate t A`. -/
 theorem exhaustionSurvProb_def (G : SimpleGraph V) (rate t : ℝ) (A : Finset V) :
     exhaustionSurvProb G rate t A =
       sSup ((fun F : Finset V ↦ finiteSubgraphSurv G rate t F A) '' {F : Finset V | A ⊆ F}) := rfl
+
 /-- Asymptotic contact survival probability $\theta_G^{\mathrm{cp}}(\lambda, A)$ on `G`. -/
 def contactTheta (G : SimpleGraph V) (rate : ℝ) (A : Finset V) : ℝ :=
   sInf ((fun t : ℝ ↦ exhaustionSurvProb G rate t A) '' Set.Ici 0)
+
 /-- Definitional infimum formula for `contactTheta G rate A`. -/
 theorem contactTheta_def (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
     contactTheta G rate A = sInf ((fun t : ℝ ↦ exhaustionSurvProb G rate t A) '' Set.Ici 0) := rfl
+
 /-- Single-vertex exhaustion survival probability $s_t^{\mathrm{cp}}(G, \lambda, v)$. -/
 def exhaustionSurvProbVert (G : SimpleGraph V) (rate t : ℝ) (v : V) : ℝ :=
   exhaustionSurvProb G rate t {v}
+
 /-- Unfolding `exhaustionSurvProbVert G rate t v = exhaustionSurvProb G rate t {v}`. -/
 @[simp, grind =] theorem exhaustionSurvProbVert_apply (G : SimpleGraph V) (rate t : ℝ) (v : V) :
     exhaustionSurvProbVert G rate t v = exhaustionSurvProb G rate t {v} := rfl
+
 /-- Single-vertex asymptotic contact survival probability $\theta_G^{\mathrm{cp}}(\lambda, v)$. -/
 def contactThetaVert (G : SimpleGraph V) (rate : ℝ) (v : V) : ℝ := contactTheta G rate {v}
+
 /-- Unfolding `contactThetaVert G rate v = contactTheta G rate {v}`. -/
 @[simp, grind =] theorem contactThetaVert_apply (G : SimpleGraph V) (rate : ℝ) (v : V) :
     contactThetaVert G rate v = contactTheta G rate {v} := rfl
+
 /-- Critical infection rate $\lambda_c^{\mathrm{cp}}(G, v) \in [0, \infty]$. -/
 def contactCritRate (G : SimpleGraph V) (v : V) : ℝ≥0∞ :=
   sInf (ENNReal.ofReal '' {rate : ℝ | 0 ≤ rate ∧ 0 < contactThetaVert G rate v})
+
 /-- Definitional infimum formula for `contactCritRate G v`. -/
 theorem contactCritRate_def (G : SimpleGraph V) (v : V) :
     contactCritRate G v =
@@ -143,14 +162,17 @@ private theorem finiteSubgraphSurv_le_one (G : SimpleGraph V) (rate : ℝ) {t : 
     (F A : Finset V) : finiteSubgraphSurv G rate t F A ≤ 1 := by
   let : Fintype ↥(F : Set V) := F.fintypeCoeSort
   exact contactSemigroup_contactSurvObs_le_one (G.induce (F : Set V)) rate ht _
+
 private theorem finiteSubgraphSurv_image_nonempty (G : SimpleGraph V) (rate t : ℝ)
     (A : Finset V) :
     ((fun F : Finset V ↦ finiteSubgraphSurv G rate t F A) '' {F : Finset V | A ⊆ F}).Nonempty :=
   ⟨finiteSubgraphSurv G rate t A A, A, Finset.Subset.refl A, rfl⟩
+
 private theorem finiteSubgraphSurv_image_bddAbove (G : SimpleGraph V) (rate : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (A : Finset V) :
     BddAbove ((fun F : Finset V ↦ finiteSubgraphSurv G rate t F A) '' {F : Finset V | A ⊆ F}) :=
   ⟨1, by rintro _ ⟨F, -, rfl⟩; exact finiteSubgraphSurv_le_one G rate ht F A⟩
+
 /-- Monotonicity of `finiteSubgraphSurv` in $F_1 \subseteq F_2$ containing $A$ for $t \ge 0$. -/
 theorem finiteSubgraphSurv_mono_finset (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     {A F₁ F₂ : Finset V} (hAF : A ⊆ F₁) (hF : F₁ ⊆ F₂) :
@@ -167,12 +189,14 @@ theorem finiteSubgraphSurv_mono_finset (G : SimpleGraph V) (rate : ℝ) {t : ℝ
     exact ⟨fun ⟨⟨_, _⟩, hxA, hxy⟩ ↦ hxy ▸ hxA, fun hyA ↦ ⟨⟨y, hAF hyA⟩, hyA, rfl⟩⟩
   simpa [finiteSubgraphSurv_def, hmap] using
     φ.contactSemigroup_contactSurvObs_le_of_injective hφ rate ht (restrictFinset (F₁ : Set V) A)
+
 /-- Any finite window `F` containing `A` lower-bounds `exhaustionSurvProb G rate t A` for
 $t \ge 0$. -/
 theorem le_exhaustionSurvProb (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     {F A : Finset V} (hAF : A ⊆ F) :
     finiteSubgraphSurv G rate t F A ≤ exhaustionSurvProb G rate t A :=
   le_csSup (finiteSubgraphSurv_image_bddAbove G rate ht A) ⟨F, hAF, rfl⟩
+
 /-- Upper-bound characterization of `exhaustionSurvProb G rate t A ≤ c` in terms of all finite
 windows `F ⊇ A` for $t \ge 0$. -/
 theorem exhaustionSurvProb_le_iff (G : SimpleGraph V) (rate : ℝ) {t c : ℝ} (ht : 0 ≤ t)
@@ -182,21 +206,25 @@ theorem exhaustionSurvProb_le_iff (G : SimpleGraph V) (rate : ℝ) {t c : ℝ} (
     (finiteSubgraphSurv_image_nonempty G rate t A)]
   refine ⟨fun h F hAF ↦ h _ (Set.mem_image_of_mem _ hAF), ?_⟩
   rintro h _ ⟨F, hAF, rfl⟩; exact h F hAF
+
 /-- Nonnegativity $0 \le s_t^{\mathrm{cp}}(G, \lambda, A)$ for $t \ge 0$. -/
 theorem exhaustionSurvProb_nonneg (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (A : Finset V) : 0 ≤ exhaustionSurvProb G rate t A := by
   let : Fintype ↥(A : Set V) := A.fintypeCoeSort
   exact (contactSemigroup_contactSurvObs_nonneg (G.induce (A : Set V)) rate ht _).trans
     (le_exhaustionSurvProb G rate ht (Finset.Subset.refl A))
+
 /-- Upper bound $s_t^{\mathrm{cp}}(G, \lambda, A) \le 1$ for $t \ge 0$. -/
 theorem exhaustionSurvProb_le_one (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (A : Finset V) : exhaustionSurvProb G rate t A ≤ 1 :=
   (exhaustionSurvProb_le_iff G rate ht A).mpr fun F _ ↦ finiteSubgraphSurv_le_one G rate ht F A
+
 /-- Starting from `∅`, `exhaustionSurvProb G rate t ∅ = 0` for all $t \ge 0$. -/
 @[simp] theorem exhaustionSurvProb_empty (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     exhaustionSurvProb G rate t ∅ = 0 :=
   le_antisymm ((exhaustionSurvProb_le_iff G rate ht ∅).mpr fun F _ ↦ by simp)
     (exhaustionSurvProb_nonneg G rate ht ∅)
+
 /-- At time $t = 0$, `exhaustionSurvProb G rate 0 A` equals `contactSurvObs A`. -/
 @[simp] theorem exhaustionSurvProb_zero (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
     exhaustionSurvProb G rate 0 A = contactSurvObs A := by
@@ -204,17 +232,21 @@ theorem exhaustionSurvProb_le_one (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht
     (finiteSubgraphSurv_zero G rate hAF).le) ?_
   simpa [finiteSubgraphSurv_zero G rate (Finset.Subset.refl A)] using
     le_exhaustionSurvProb G rate le_rfl (Finset.Subset.refl A)
+
 private theorem exhaustionSurvProb_image_nonempty (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
     ((fun t : ℝ ↦ exhaustionSurvProb G rate t A) '' Set.Ici 0).Nonempty :=
   ⟨exhaustionSurvProb G rate 0 A, 0, le_rfl, rfl⟩
+
 private theorem exhaustionSurvProb_image_bddBelow (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
     BddBelow ((fun t : ℝ ↦ exhaustionSurvProb G rate t A) '' Set.Ici 0) :=
   ⟨0, by rintro _ ⟨t, ht, rfl⟩; exact exhaustionSurvProb_nonneg G rate ht A⟩
+
 /-- Asymptotic survival `contactTheta G rate A` never exceeds `exhaustionSurvProb G rate t A`
 at any time $t \ge 0$. -/
 theorem contactTheta_le_exhaustionSurvProb (G : SimpleGraph V) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (A : Finset V) : contactTheta G rate A ≤ exhaustionSurvProb G rate t A :=
   csInf_le (exhaustionSurvProb_image_bddBelow G rate A) ⟨t, ht, rfl⟩
+
 /-- Lower-bound characterization `c ≤ contactTheta G rate A` via uniform bounds on
 `exhaustionSurvProb G rate t A` for all $t \ge 0$. -/
 theorem le_contactTheta_iff (G : SimpleGraph V) (rate c : ℝ) (A : Finset V) :
@@ -223,20 +255,24 @@ theorem le_contactTheta_iff (G : SimpleGraph V) (rate c : ℝ) (A : Finset V) :
     (exhaustionSurvProb_image_nonempty G rate A)]
   refine ⟨fun h t ht ↦ h _ (Set.mem_image_of_mem _ ht), ?_⟩
   rintro h _ ⟨t, ht, rfl⟩; exact h ht
+
 /-- Nonnegativity $0 \le \theta_G^{\mathrm{cp}}(\lambda, A)$. -/
 theorem contactTheta_nonneg (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
     0 ≤ contactTheta G rate A :=
   (le_contactTheta_iff G rate 0 A).mpr fun _ ht ↦ exhaustionSurvProb_nonneg G rate ht A
+
 /-- Upper bound $\theta_G^{\mathrm{cp}}(\lambda, A) \le 1$. -/
 theorem contactTheta_le_one (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
     contactTheta G rate A ≤ 1 :=
   (contactTheta_le_exhaustionSurvProb G rate le_rfl A).trans
     (exhaustionSurvProb_le_one G rate le_rfl A)
+
 /-- Asymptotic contact survival from the empty set vanishes: `contactTheta G rate ∅ = 0`. -/
 @[simp] theorem contactTheta_empty (G : SimpleGraph V) (rate : ℝ) :
     contactTheta G rate ∅ = 0 :=
   le_antisymm ((contactTheta_le_exhaustionSurvProb G rate le_rfl ∅).trans_eq
     (exhaustionSurvProb_empty G rate le_rfl)) (contactTheta_nonneg G rate ∅)
+
 /-- Finite-graph consistency: when `V` is finite, $s_t^{\mathrm{cp}}(G, \lambda, A) =
 (P_t^{G, \lambda} \mathbf{1}_{\mathrm{surv}})(A)$ for all $t \ge 0$. -/
 theorem exhaustionSurvProb_eq_contactSemigroup [Fintype V] (G : SimpleGraph V) (rate : ℝ)
@@ -266,6 +302,7 @@ theorem exhaustionSurvProb_eq_contactSemigroup [Fintype V] (G : SimpleGraph V) (
   refine le_antisymm ((exhaustionSurvProb_le_iff G rate ht A).mpr fun F hAF ↦
     (finiteSubgraphSurv_mono_finset G rate ht hAF (Finset.subset_univ F)).trans_eq huniv)
     (huniv ▸ le_exhaustionSurvProb G rate ht (Finset.subset_univ A))
+
 /-- Finite-graph asymptotic extinction: when `V` is finite,
 $\theta_G^{\mathrm{cp}}(\lambda, A) = 0$. -/
 theorem contactTheta_eq_zero_of_finite [Finite V] (G : SimpleGraph V) (rate : ℝ)
@@ -278,6 +315,7 @@ theorem contactTheta_eq_zero_of_finite [Finite V] (G : SimpleGraph V) (rate : �
   exact (contactTheta_le_exhaustionSurvProb G rate (le_max_right t₀ 0) A).trans <|
     (exhaustionSurvProb_eq_contactSemigroup G rate (le_max_right t₀ 0) A).trans_le
       (ht₀ (max t₀ 0) (le_max_left t₀ 0))
+
 /-- Finite-graph critical rate: when `V` is finite, $\lambda_c^{\mathrm{cp}}(G, v) = \infty$. -/
 theorem contactCritRate_eq_top_of_finite [Finite V] (G : SimpleGraph V) (v : V) :
     contactCritRate G v = ⊤ := by
@@ -285,6 +323,7 @@ theorem contactCritRate_eq_top_of_finite [Finite V] (G : SimpleGraph V) (v : V) 
   have hem : ENNReal.ofReal '' {rate : ℝ | 0 ≤ rate ∧ 0 < contactThetaVert G rate v} = ∅ := by
     ext x; simp [contactTheta_eq_zero_of_finite]
   rw [hem, sInf_empty]
+
 /-- Time-antitonicity of $t \mapsto s_t^{\mathrm{cp}}(G, \lambda, A)$ on $[0, \infty)$. -/
 theorem exhaustionSurvProb_anti (G : SimpleGraph V) (rate : ℝ) {t₁ t₂ : ℝ}
     (ht₁ : 0 ≤ t₁) (ht₁₂ : t₁ ≤ t₂) (A : Finset V) :
@@ -293,6 +332,7 @@ theorem exhaustionSurvProb_anti (G : SimpleGraph V) (rate : ℝ) {t₁ t₂ : �
   let : Fintype ↥(F : Set V) := F.fintypeCoeSort
   exact (contactSemigroup_contactSurvObs_anti (G.induce (F : Set V)) rate ht₁ ht₁₂ _).trans
     (le_exhaustionSurvProb G rate ht₁ hAF)
+
 /-- Convergence $\lim_{t \to \infty} s_t^{\mathrm{cp}}(G, \lambda, A) =
 \theta_G^{\mathrm{cp}}(\lambda, A)$. -/
 theorem tendsto_exhaustionSurvProb_atTop (G : SimpleGraph V) (rate : ℝ) (A : Finset V) :
@@ -310,6 +350,7 @@ theorem tendsto_exhaustionSurvProb_atTop (G : SimpleGraph V) (rate : ℝ) (A : F
     exact Filter.eventually_atTop.mpr ⟨t₀, fun t ht ↦ hgt ⟨t, ht₀.trans ht⟩ ht⟩
   · obtain ⟨⟨t₀, ht₀⟩, hlt⟩ := Filter.eventually_atTop.mp (hlim.2 b hb)
     exact Filter.eventually_atTop.mpr ⟨t₀, fun t ht ↦ hlt ⟨t, ht₀.trans ht⟩ ht⟩
+
 /-- Monotonicity of `exhaustionSurvProb` in the graph, rate, and initial subset for $t \ge 0$. -/
 theorem exhaustionSurvProb_mono {G₁ G₂ : SimpleGraph V} {rate₁ rate₂ t : ℝ} {A₁ A₂ : Finset V}
     (hG : G₁ ≤ G₂) (hrate : rate₁ ≤ rate₂) (hA : A₁ ⊆ A₂) (ht : 0 ≤ t) :
@@ -323,6 +364,7 @@ theorem exhaustionSurvProb_mono {G₁ G₂ : SimpleGraph V} {rate₁ rate₂ t :
       (contactSurvObs_mono.contactSemigroup ht (restrictFinset_mono (F' : Set V) hA))
   exact (finiteSubgraphSurv_mono_finset G₁ rate₁ ht hAF Finset.subset_union_left).trans <|
     hsemi.trans (le_exhaustionSurvProb G₂ rate₂ ht Finset.subset_union_right)
+
 /-- Monotonicity of `contactTheta` in the graph, rate, and initial subset. -/
 theorem contactTheta_mono {G₁ G₂ : SimpleGraph V} {rate₁ rate₂ : ℝ} {A₁ A₂ : Finset V}
     (hG : G₁ ≤ G₂) (hrate : rate₁ ≤ rate₂) (hA : A₁ ⊆ A₂) :
@@ -330,6 +372,7 @@ theorem contactTheta_mono {G₁ G₂ : SimpleGraph V} {rate₁ rate₂ : ℝ} {A
   (le_contactTheta_iff G₂ rate₂ _ A₂).mpr fun _ ht ↦
     (contactTheta_le_exhaustionSurvProb G₁ rate₁ ht A₁).trans
       (exhaustionSurvProb_mono hG hrate hA ht)
+
 /-- Monotonicity of `exhaustionSurvProb` under an injective graph homomorphism for $t \ge 0$. -/
 theorem _root_.SimpleGraph.Hom.exhaustionSurvProb_le_of_injective
     {H : SimpleGraph W} {G : SimpleGraph V} (φ : H →g G) (hφ : Function.Injective φ)
@@ -354,6 +397,7 @@ theorem _root_.SimpleGraph.Hom.exhaustionSurvProb_le_of_injective
     simpa [finiteSubgraphSurv, hmap] using
       ψ.contactSemigroup_contactSurvObs_le_of_injective hψ rate ht (restrictFinset (F : Set W) A)
   exact hle.trans (le_exhaustionSurvProb G rate ht (Finset.map_subset_map.mpr hAF))
+
 /-- Monotonicity of `contactTheta` under an injective graph homomorphism $H \hookrightarrow G$. -/
 theorem _root_.SimpleGraph.Hom.contactTheta_le_of_injective
     {H : SimpleGraph W} {G : SimpleGraph V} (φ : H →g G) (hφ : Function.Injective φ)
@@ -363,6 +407,7 @@ theorem _root_.SimpleGraph.Hom.contactTheta_le_of_injective
   (le_contactTheta_iff G rate _ _).mpr fun _ ht ↦
     (contactTheta_le_exhaustionSurvProb H rate ht A).trans
       (φ.exhaustionSurvProb_le_of_injective hφ rate ht A)
+
 /-- Reverse monotonicity of `contactCritRate` under an injective graph homomorphism. -/
 theorem _root_.SimpleGraph.Hom.le_contactCritRate_of_injective
     {H : SimpleGraph W} {G : SimpleGraph V} (φ : H →g G) (hφ : Function.Injective φ) (w : W) :
@@ -371,6 +416,7 @@ theorem _root_.SimpleGraph.Hom.le_contactCritRate_of_injective
   rintro _ ⟨rate, ⟨hrate, hpos⟩, rfl⟩
   refine sInf_le (Set.mem_image_of_mem _ ⟨hrate, hpos.trans_le ?_⟩)
   simpa [contactThetaVert_apply] using φ.contactTheta_le_of_injective hφ rate {w}
+
 /-- Graph isomorphism invariance of `exhaustionSurvProb` for $t \ge 0$. -/
 theorem _root_.SimpleGraph.Iso.exhaustionSurvProb_eq {H : SimpleGraph W} {G : SimpleGraph V}
     (e : H ≃g G) (rate : ℝ) {t : ℝ} (ht : 0 ≤ t) (A : Finset W) :
@@ -380,6 +426,7 @@ theorem _root_.SimpleGraph.Iso.exhaustionSurvProb_eq {H : SimpleGraph W} {G : Si
     simpa [Finset.map_map] using
       e.symm.toHom.exhaustionSurvProb_le_of_injective e.symm.injective rate ht
         (A.map e.toEquiv.toEmbedding)
+
 /-- Graph isomorphism invariance of `contactTheta`. -/
 theorem _root_.SimpleGraph.Iso.contactTheta_eq {H : SimpleGraph W} {G : SimpleGraph V}
     (e : H ≃g G) (rate : ℝ) (A : Finset W) :
@@ -389,12 +436,14 @@ theorem _root_.SimpleGraph.Iso.contactTheta_eq {H : SimpleGraph W} {G : SimpleGr
     simpa [Finset.map_map] using
       e.symm.toHom.contactTheta_le_of_injective e.symm.injective rate
         (A.map e.toEquiv.toEmbedding)
+
 /-- Graph isomorphism invariance of `contactCritRate`. -/
 theorem _root_.SimpleGraph.Iso.contactCritRate_eq {H : SimpleGraph W} {G : SimpleGraph V}
     (e : H ≃g G) (w : W) :
     ProbabilityTheory.contactCritRate H w = ProbabilityTheory.contactCritRate G (e w) :=
   le_antisymm (by simpa using e.symm.toHom.le_contactCritRate_of_injective e.symm.injective (e w))
     (e.toHom.le_contactCritRate_of_injective e.injective w)
+
 /-- Union subadditivity of `exhaustionSurvProb` at nonnegative times $t \ge 0$. -/
 theorem exhaustionSurvProb_union_le [DecidableEq V] (G : SimpleGraph V) (rate : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (A B : Finset V) :
@@ -422,6 +471,7 @@ theorem exhaustionSurvProb_union_le [DecidableEq V] (G : SimpleGraph V) (rate : 
   exact hsemi.trans <| add_le_add
     (le_exhaustionSurvProb G rate ht (Finset.subset_union_left.trans hFAB))
     (le_exhaustionSurvProb G rate ht (Finset.subset_union_right.trans hFAB))
+
 /-- Union subadditivity $\theta_G^{\mathrm{cp}}(\lambda, A \cup B) \le
 \theta_G^{\mathrm{cp}}(\lambda, A) + \theta_G^{\mathrm{cp}}(\lambda, B)$. -/
 theorem contactTheta_union_le [DecidableEq V] (G : SimpleGraph V) (rate : ℝ) (A B : Finset V) :
@@ -493,6 +543,7 @@ theorem contactGenerator_infectedMassObs_le (H : SimpleGraph W) (rate : ℝ) {Δ
   have hgoal : -(ξ.card : ℝ) + max rate 0 * ((Δ : ℝ) * (ξ.card : ℝ)) =
       (max rate 0 * Δ - 1) * infectedMassObs ξ := by rw [infectedMassObs_apply]; ring
   rw [hrec]; linarith
+
 /-- Expected-mass exponential bound $(P_t^{H, \lambda} \mathcal{N}_W)(\xi) \le
 \lvert \xi \rvert e^{-(1 - \lambda_+ \Delta) t}$ on a finite graph $H$ for $t \ge 0$. -/
 theorem contactSemigroup_infectedMassObs_le (H : SimpleGraph W) (rate : ℝ) {Δ : ℕ}
@@ -533,6 +584,7 @@ theorem contactSemigroup_infectedMassObs_le (H : SimpleGraph W) (rate : ℝ) {Δ
   rw [hcancel, mul_comm (Real.exp (c * t)),
     show c * t = -(1 - max rate 0 * Δ) * t by dsimp only [c]; ring] at hmul
   exact hmul
+
 /-- Finite-graph survival comparison $(P_t^{H, \lambda} \mathbf{1}_{\mathrm{surv}})(\xi) \le
 (P_t^{H, \lambda} \mathcal{N}_W)(\xi) \le \lvert \xi \rvert e^{-(1 - \lambda_+ \Delta) t}$. -/
 theorem contactSemigroup_contactSurvObs_le_card_mul_exp (H : SimpleGraph W) (rate : ℝ) {Δ : ℕ}
@@ -542,6 +594,7 @@ theorem contactSemigroup_contactSurvObs_le_card_mul_exp (H : SimpleGraph W) (rat
         (ξ.card : ℝ) * Real.exp (-(1 - max rate 0 * Δ) * t) :=
   ⟨contactSemigroup_mono_fun H rate ht contactSurvObs_le_infectedMassObs ξ,
     contactSemigroup_infectedMassObs_le H rate hdeg ht ξ⟩
+
 /-- Integrability of $t \mapsto (P_t^{H, \lambda} \mathcal{N}_W)(\xi)$ on $(0, \infty)$ when
 $\lambda_+ \Delta < 1$. -/
 theorem integrableOn_contactSemigroup_infectedMassObs_Ioi (H : SimpleGraph W) (rate : ℝ) {Δ : ℕ}
@@ -555,6 +608,7 @@ theorem integrableOn_contactSemigroup_infectedMassObs_Ioi (H : SimpleGraph W) (r
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   rw [Real.norm_of_nonneg (contactSemigroup_nonneg H rate (le_of_lt ht) infectedMassObs_nonneg ξ)]
   exact contactSemigroup_infectedMassObs_le H rate hdeg (le_of_lt ht) ξ
+
 /-- Space-time susceptibility bound $\int_0^\infty (P_t^{H, \lambda} \mathcal{N}_W)(\xi)\,
 \mathrm{d}t \le \lvert \xi \rvert / (1 - \lambda_+ \Delta)$ when $\lambda_+ \Delta < 1$. -/
 theorem integral_contactSemigroup_infectedMassObs_Ioi_le (H : SimpleGraph W) (rate : ℝ) {Δ : ℕ}
@@ -590,6 +644,7 @@ theorem exhaustionSurvProb_le_card_mul_exp (G : SimpleGraph V) (rate : ℝ) {Δ 
   obtain ⟨h₁, h₂⟩ := contactSemigroup_contactSurvObs_le_card_mul_exp (G.induce (F : Set V)) rate
     hdegF ht (restrictFinset (F : Set V) A)
   rw [hcard] at h₂; exact h₁.trans h₂
+
 /-- Subcritical extinction $\theta_G^{\mathrm{cp}}(\lambda, A) = 0$ when $\lambda_+ \Delta < 1$. -/
 theorem contactTheta_eq_zero_of_neighborSet_ncard_le (G : SimpleGraph V) {rate : ℝ} {Δ : ℕ}
     (hdeg : ∀ v : V, (G.neighborSet v).Finite ∧ (G.neighborSet v).ncard ≤ Δ)
@@ -605,6 +660,7 @@ theorem contactTheta_eq_zero_of_neighborSet_ncard_le (G : SimpleGraph V) {rate :
       [exact exhaustionSurvProb_nonneg G rate ht A;
        exact exhaustionSurvProb_le_card_mul_exp G rate hdeg ht A]
   exact tendsto_nhds_unique (tendsto_exhaustionSurvProb_atTop G rate A) hlim
+
 /-- **Hammersley's critical lower bound** $\lambda_c^{\mathrm{cp}}(G, v) \ge 1 / \Delta$ for
 $\Delta \ge 1$ on graphs with finite vertex neighborhoods of size $\le \Delta$. -/
 theorem le_contactCritRate_of_neighborSet_ncard_le (G : SimpleGraph V) {Δ : ℕ}
@@ -619,6 +675,7 @@ theorem le_contactCritRate_of_neighborSet_ncard_le (G : SimpleGraph V) {Δ : ℕ
     exact (mul_lt_mul_of_pos_right hlt hΔpos).trans_eq (inv_mul_cancel₀ hΔpos.ne')
   linarith [show contactThetaVert G rate v = 0 from
     contactTheta_eq_zero_of_neighborSet_ncard_le G hdeg hsub {v}]
+
 /-- On the edgeless graph $\bot$, $\lambda_c^{\mathrm{cp}}(\bot, v) = \infty$ for every $v$. -/
 @[simp] theorem contactCritRate_bot (v : V) : contactCritRate (⊥ : SimpleGraph V) v = ⊤ := by
   rw [contactCritRate_def]
@@ -632,30 +689,35 @@ theorem le_contactCritRate_of_neighborSet_ncard_le (G : SimpleGraph V) {Δ : ℕ
       hdeg (by simp) {v}
     rw [contactThetaVert_apply, hzero] at hpos; exact lt_irrefl 0 hpos
   rw [hem, sInf_empty]
+
 /-- Locally finite convenience form of `exhaustionSurvProb_le_card_mul_exp`. -/
 theorem exhaustionSurvProb_le_card_mul_exp_of_degree_le (G : SimpleGraph V) [G.LocallyFinite]
     (rate : ℝ) {Δ : ℕ} (hdeg : ∀ v : V, G.degree v ≤ Δ) {t : ℝ} (ht : 0 ≤ t) (A : Finset V) :
     exhaustionSurvProb G rate t A ≤ (A.card : ℝ) * Real.exp (-(1 - max rate 0 * Δ) * t) :=
   exhaustionSurvProb_le_card_mul_exp G rate
     (fun v ↦ ⟨Set.toFinite _, by simpa [G.ncard_neighborSet v] using hdeg v⟩) ht A
+
 /-- Locally finite convenience form of subcritical extinction in terms of `G.degree v ≤ Δ`. -/
 theorem contactTheta_eq_zero_of_degree_le (G : SimpleGraph V) [G.LocallyFinite] {rate : ℝ} {Δ : ℕ}
     (hdeg : ∀ v : V, G.degree v ≤ Δ) (hrate : max rate 0 * Δ < 1) (A : Finset V) :
     contactTheta G rate A = 0 :=
   contactTheta_eq_zero_of_neighborSet_ncard_le G
     (fun v ↦ ⟨Set.toFinite _, by simpa [G.ncard_neighborSet v] using hdeg v⟩) hrate A
+
 /-- Locally finite convenience form of Hammersley's $1 / \Delta$ critical lower bound. -/
 theorem le_contactCritRate_of_degree_le (G : SimpleGraph V) [G.LocallyFinite] {Δ : ℕ}
     (hdeg : ∀ v : V, G.degree v ≤ Δ) (hΔ : 1 ≤ Δ) (v : V) :
     ENNReal.ofReal ((Δ : ℝ)⁻¹) ≤ contactCritRate G v :=
   le_contactCritRate_of_neighborSet_ncard_le G
     (fun v ↦ ⟨Set.toFinite _, by simpa [G.ncard_neighborSet v] using hdeg v⟩) hΔ v
+
 /-- Subcritical extinction on a $\Delta$-regular locally finite graph for $\lambda_+ \Delta < 1$. -/
 theorem _root_.SimpleGraph.IsRegularOfDegree.contactTheta_eq_zero {G : SimpleGraph V}
     [G.LocallyFinite] {Δ : ℕ} (hreg : G.IsRegularOfDegree Δ) {rate : ℝ}
     (hrate : max rate 0 * Δ < 1) (A : Finset V) :
     ProbabilityTheory.contactTheta G rate A = 0 :=
   contactTheta_eq_zero_of_degree_le G (fun v ↦ (hreg v).le) hrate A
+
 /-- Hammersley's $1 / \Delta$ critical lower bound on a $\Delta$-regular locally finite graph. -/
 theorem _root_.SimpleGraph.IsRegularOfDegree.le_contactCritRate {G : SimpleGraph V}
     [G.LocallyFinite] {Δ : ℕ} (hreg : G.IsRegularOfDegree Δ) (hΔ : 1 ≤ Δ) (v : V) :
@@ -734,6 +796,7 @@ theorem le_exhaustionSurvProbVert_of_adj {G : SimpleGraph V} {u v : V} (hadj : G
           hh) (hg_nn {v'})).trans_eq (mul_comm _ _)).trans hsemi).trans_eq htarget
     exact hstep.trans (le_exhaustionSurvProb G rate (add_nonneg ht hh)
       (Finset.singleton_subset_iff.mpr (Finset.mem_insert_self u F₀)))
+
 /-- Walk survival propagation along `w : G.Walk u v` for $\lambda \ge 0$, $t \ge 0$, $h \ge 0$. -/
 theorem _root_.SimpleGraph.Walk.le_exhaustionSurvProbVert {G : SimpleGraph V} {u v : V}
     (w : G.Walk u v) {rate : ℝ} (hrate : 0 ≤ rate) {t h : ℝ} (ht : 0 ≤ t) (hh : 0 ≤ h) :
@@ -750,6 +813,7 @@ theorem _root_.SimpleGraph.Walk.le_exhaustionSurvProbVert {G : SimpleGraph V} {u
     exact (mul_le_mul_of_nonneg_left ih hα).trans
       (le_exhaustionSurvProbVert_of_adj hadj hrate
         (add_nonneg ht (mul_nonneg (Nat.cast_nonneg _) hh)) hh)
+
 /-- Asymptotic walk survival propagation along `w : G.Walk u v` for $\lambda \ge 0$, $h \ge 0$. -/
 theorem _root_.SimpleGraph.Walk.le_contactThetaVert {G : SimpleGraph V} {u v : V}
     (w : G.Walk u v) {rate : ℝ} (hrate : 0 ≤ rate) {h : ℝ} (hh : 0 ≤ h) :
@@ -775,6 +839,7 @@ theorem _root_.SimpleGraph.Walk.le_contactThetaVert {G : SimpleGraph V} {u v : V
       rw [zero_add, exhaustionSurvProbVert_apply, exhaustionSurvProbVert_apply] at hwalk
       exact (mul_le_mul_of_nonneg_left (contactTheta_le_exhaustionSurvProb G rate le_rfl {v})
         hα).trans (hwalk.trans (exhaustionSurvProb_anti G rate ht ht_ge.le {u}))
+
 private theorem contactSemigroup_nonpos_or_bot_singleton {U : Type*} [Fintype U]
     (H : SimpleGraph U) (rate t : ℝ) (h : rate ≤ 0 ∨ H = ⊥) (w : U) :
     contactSemigroup H rate t contactSurvObs {w} = Real.exp (-t) := by
@@ -820,6 +885,7 @@ private theorem contactSemigroup_nonpos_or_bot_singleton {U : Type*} [Fintype U]
   have hexp_mul : Real.exp (-t) * (Real.exp t * contactSemigroup H rate t f Finset.univ) =
       Real.exp (-t) * 1 := congrArg (Real.exp (-t) * ·) hconst
   rwa [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul, mul_one] at hexp_mul
+
 /-- Exact pure-recovery evaluation: for $\lambda \le 0$ and $t \ge 0$,
 $s_t^{\mathrm{cp}}(G, \lambda, v) = e^{-t}$. -/
 theorem exhaustionSurvProbVert_eq_exp_neg_of_nonpos (G : SimpleGraph V) {rate : ℝ}
@@ -837,6 +903,7 @@ theorem exhaustionSurvProbVert_eq_exp_neg_of_nonpos (G : SimpleGraph V) {rate : 
   refine le_antisymm ((exhaustionSurvProb_le_iff G rate ht {v}).mpr fun F hvF ↦ (hF F hvF).le) ?_
   simpa [hF {v} (Finset.Subset.refl {v})] using
     le_exhaustionSurvProb G rate ht (Finset.Subset.refl {v})
+
 /-- Extinction at nonpositive rates: when $\lambda \le 0$,
 $\theta_G^{\mathrm{cp}}(\lambda, v) = 0$. -/
 theorem contactThetaVert_eq_zero_of_nonpos (G : SimpleGraph V) {rate : ℝ} (hrate : rate ≤ 0)
@@ -846,6 +913,7 @@ theorem contactThetaVert_eq_zero_of_nonpos (G : SimpleGraph V) {rate : ℝ} (hra
     filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
     exact (exhaustionSurvProbVert_eq_exp_neg_of_nonpos G hrate ht v).symm
   exact tendsto_nhds_unique (tendsto_exhaustionSurvProb_atTop G rate {v}) hlim
+
 /-- Connectedness invariance of survival positivity on connected graphs. -/
 theorem _root_.SimpleGraph.Connected.contactThetaVert_pos_iff {G : SimpleGraph V}
     (hconn : G.Connected) (rate : ℝ) (u v : V) :
@@ -861,6 +929,7 @@ theorem _root_.SimpleGraph.Connected.contactThetaVert_pos_iff {G : SimpleGraph V
       let ⟨w⟩ := hab
       (mul_pos (pow_pos hfactor w.length) hb).trans_le (w.le_contactThetaVert hrate.le zero_le_one)
     exact ⟨imp_pos (hconn.preconnected v u), imp_pos (hconn.preconnected u v)⟩
+
 /-- Connectedness invariance of $\lambda_c^{\mathrm{cp}}(G, u) = \lambda_c^{\mathrm{cp}}(G, v)$. -/
 theorem _root_.SimpleGraph.Connected.contactCritRate_eq {G : SimpleGraph V}
     (hconn : G.Connected) (u v : V) :
@@ -868,6 +937,7 @@ theorem _root_.SimpleGraph.Connected.contactCritRate_eq {G : SimpleGraph V}
   rw [contactCritRate_def, contactCritRate_def]; congr 1; ext x
   simp only [Set.mem_image, Set.mem_ofPred_eq]
   exact exists_congr fun rate ↦ by rw [hconn.contactThetaVert_pos_iff rate u v]
+
 /-- **Subcritical phase dichotomy**: $\mathrm{ofReal}(\max(\lambda, 0)) <
 \lambda_c^{\mathrm{cp}}(G, v) \implies \theta_G^{\mathrm{cp}}(\lambda, v) = 0$. -/
 theorem contactThetaVert_eq_zero_of_lt_contactCritRate (G : SimpleGraph V) {rate : ℝ} {v : V}
@@ -881,6 +951,7 @@ theorem contactThetaVert_eq_zero_of_lt_contactCritRate (G : SimpleGraph V) {rate
     have hle : contactCritRate G v ≤ ENNReal.ofReal rate := by
       rw [contactCritRate_def]; exact sInf_le ⟨rate, ⟨hrate.le, hpos⟩, rfl⟩
     exact (not_le_of_gt hlt) hle
+
 /-- **Supercritical phase dichotomy**: for $\lambda \ge 0$,
 $\lambda_c^{\mathrm{cp}}(G, v) < \mathrm{ofReal}(\lambda) \implies
 \theta_G^{\mathrm{cp}}(\lambda, v) > 0$. -/
@@ -920,6 +991,7 @@ theorem exists_exhaustionSurvProbVert_pos_and_contactCritRate_eq_top {V : Type*}
       (sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num)))).trans_le hwalk
   exact ⟨⊤, u, v, huv, hconn, hpos, contactTheta_eq_zero_of_finite ⊤ 1 {u},
     contactCritRate_eq_top_of_finite ⊤ u, contactCritRate_eq_top_of_finite ⊤ v⟩
+
 /-- Infinite bounded-degree witness on $\mathbb{N}$: the half-line graph $n \sim n + 1$ is
 connected of maximum degree $\le 2$, satisfies $\lambda_c^{\mathrm{cp}}(G, 0) \ge 1 / 2$ and
 $\theta_G^{\mathrm{cp}}(1 / 4, 0) = 0$, while $\lambda_c^{\mathrm{cp}}(\bot, 0) = \infty$. -/

@@ -142,6 +142,7 @@ variable {M : FormalModule A F} {σ : Type*}
 
 /-- Wrapping the underlying point of `x : M.Point σ` recovers `x`. -/
 @[simp, grind =] theorem ofPoint_toPoint (x : M.Point σ) : ofPoint x.toPoint = x := rfl
+
 /-- The underlying point of `ofPoint x` is `x`. -/
 @[simp] theorem toPoint_ofPoint (x : F.Point σ) : (ofPoint x : M.Point σ).toPoint = x := rfl
 
@@ -163,11 +164,14 @@ noncomputable instance instSub : Sub (M.Point σ) := ⟨fun x y ↦ ⟨x.toPoint
 
 /-- The underlying point of `0 : M.Point σ` is `0`. -/
 @[simp, grind =] theorem toPoint_zero : (0 : M.Point σ).toPoint = 0 := rfl
+
 /-- Addition in `M.Point σ` agrees with formal-group addition on underlying points. -/
 @[simp, grind =] theorem toPoint_add (x y : M.Point σ) :
     (x + y).toPoint = x.toPoint + y.toPoint := rfl
+
 /-- Negation in `M.Point σ` agrees with formal-group negation on underlying points. -/
 @[simp, grind =] theorem toPoint_neg (x : M.Point σ) : (-x).toPoint = -x.toPoint := rfl
+
 /-- Subtraction in `M.Point σ` agrees with formal-group subtraction on underlying points. -/
 @[simp, grind =] theorem toPoint_sub (x y : M.Point σ) :
     (x - y).toPoint = x.toPoint - y.toPoint := rfl
@@ -190,6 +194,7 @@ noncomputable instance instAddCommGroup : AddCommGroup (M.Point σ) where
 
 /-- Applying `toPointAddEquiv M σ` unwraps a point to `F.Point σ`. -/
 @[simp] theorem toPointAddEquiv_apply (x : M.Point σ) : toPointAddEquiv M σ x = x.toPoint := rfl
+
 /-- Applying `(toPointAddEquiv M σ).symm` wraps a point via `ofPoint`. -/
 @[simp] theorem toPointAddEquiv_symm_apply (x : F.Point σ) :
     (toPointAddEquiv M σ).symm x = ofPoint x := rfl
@@ -265,6 +270,7 @@ variable {M : FormalModule A F} {B : Type*} [CommRing B] [TopologicalSpace B]
 
 /-- Wrapping the underlying point of `x : M.TopNilpotentPoint B` recovers `x`. -/
 @[simp, grind =] theorem ofPoint_toPoint (x : M.TopNilpotentPoint B) : ofPoint x.toPoint = x := rfl
+
 /-- The underlying point of `ofPoint x` is `x`. -/
 @[simp] theorem toPoint_ofPoint (x : F.TopNilpotentPoint B) :
     (ofPoint x : M.TopNilpotentPoint B).toPoint = x := rfl
@@ -301,10 +307,12 @@ variable {B} in
 /-- Addition in `M.TopNilpotentPoint B` agrees with addition on underlying points. -/
 @[simp, grind =] theorem toPoint_add (x y : M.TopNilpotentPoint B) :
     (x + y).toPoint = x.toPoint + y.toPoint := rfl
+
 variable {B} in
 /-- Negation in `M.TopNilpotentPoint B` agrees with negation on underlying points. -/
 @[simp, grind =] theorem toPoint_neg (x : M.TopNilpotentPoint B) :
     (-x).toPoint = -x.toPoint := rfl
+
 variable {B} in
 /-- Subtraction in `M.TopNilpotentPoint B` agrees with subtraction on underlying points. -/
 @[simp, grind =] theorem toPoint_sub (x y : M.TopNilpotentPoint B) :
@@ -330,6 +338,7 @@ variable {B} in
 /-- Applying `toPointAddEquiv B M` unwraps a point to `F.TopNilpotentPoint B`. -/
 @[simp] theorem toPointAddEquiv_apply (x : M.TopNilpotentPoint B) :
     toPointAddEquiv B M x = x.toPoint := rfl
+
 variable {B} in
 /-- Applying `(toPointAddEquiv B M).symm` wraps a point via `ofPoint`. -/
 @[simp] theorem toPointAddEquiv_symm_apply (x : F.TopNilpotentPoint B) :
@@ -406,6 +415,7 @@ variable {M : FormalModule A F} {I : Ideal B} [Fact (IsAdic I)]
 
 /-- Wrapping the underlying point of `x : M.IdealPoint I` recovers `x`. -/
 @[simp, grind =] theorem ofPoint_toPoint (x : M.IdealPoint I) : ofPoint x.toPoint = x := rfl
+
 /-- The underlying point of `ofPoint x` is `x`. -/
 @[simp] theorem toPoint_ofPoint (x : F.idealPointSubgroup I) :
     (ofPoint x : M.IdealPoint I).toPoint = x := rfl
@@ -429,11 +439,14 @@ noncomputable instance instSub : Sub (M.IdealPoint I) := ⟨fun x y ↦ ⟨x.toP
 
 /-- The underlying point of `0 : M.IdealPoint I` is `0`. -/
 @[simp, grind =] theorem toPoint_zero : (0 : M.IdealPoint I).toPoint = 0 := rfl
+
 /-- Addition in `M.IdealPoint I` agrees with addition on underlying points. -/
 @[simp, grind =] theorem toPoint_add (x y : M.IdealPoint I) :
     (x + y).toPoint = x.toPoint + y.toPoint := rfl
+
 /-- Negation in `M.IdealPoint I` agrees with negation on underlying points. -/
 @[simp, grind =] theorem toPoint_neg (x : M.IdealPoint I) : (-x).toPoint = -x.toPoint := rfl
+
 /-- Subtraction in `M.IdealPoint I` agrees with subtraction on underlying points. -/
 @[simp, grind =] theorem toPoint_sub (x y : M.IdealPoint I) :
     (x - y).toPoint = x.toPoint - y.toPoint := rfl
@@ -457,6 +470,7 @@ noncomputable instance instAddCommGroup : AddCommGroup (M.IdealPoint I) where
 /-- Applying `toPointAddEquiv M` unwraps an ideal point to `F.idealPointSubgroup I`. -/
 @[simp] theorem toPointAddEquiv_apply (x : M.IdealPoint I) :
     toPointAddEquiv M x = x.toPoint := rfl
+
 /-- Applying `(toPointAddEquiv M).symm` wraps a point via `ofPoint`. -/
 @[simp] theorem toPointAddEquiv_symm_apply (x : F.idealPointSubgroup I) :
     (toPointAddEquiv M (I := I)).symm x = ofPoint x := rfl
@@ -564,10 +578,12 @@ variable {A R : Type*} [CommRing A] [CommRing R] [Algebra A R]
 @[simp, grind =] theorem toPointLinearMap_apply_toPoint (f : FormalModuleHom M N) (σ : Type*)
     (x : M.Point σ) : (f.toPointLinearMap σ x).toPoint = f.toFormalGroupHom.applyPoint x.toPoint :=
   rfl
+
 /-- The identity formal-module homomorphism induces `LinearMap.id` on power-series points. -/
 @[simp] theorem toPointLinearMap_id (M : FormalModule A F) (σ : Type*) :
     (id M).toPointLinearMap σ = LinearMap.id :=
   LinearMap.ext fun _ ↦ FormalModule.Point.ext (by simp)
+
 /-- `toPointLinearMap` respects composition of formal-module homomorphisms. -/
 @[simp] theorem toPointLinearMap_comp (g : FormalModuleHom N P) (f : FormalModuleHom M N)
     (σ : Type*) : (g.comp f).toPointLinearMap σ = (g.toPointLinearMap σ).comp
@@ -595,10 +611,12 @@ variable (B : Type*) [CommRing B] [Algebra R B] [UniformSpace B] [IsUniformAddGr
     (x : M.TopNilpotentPoint B) :
     (f.toTopNilpotentPointLinearMap B x).toPoint =
       f.toFormalGroupHom.toTopNilpotentPointHom B x.toPoint := rfl
+
 /-- The identity formal-module homomorphism induces `LinearMap.id` on `TopNilpotentPoint B`. -/
 @[simp] theorem toTopNilpotentPointLinearMap_id (M : FormalModule A F) :
     (id M).toTopNilpotentPointLinearMap B = LinearMap.id :=
   LinearMap.ext fun _ ↦ FormalModule.TopNilpotentPoint.ext (by simp)
+
 /-- `toTopNilpotentPointLinearMap` respects composition of formal-module homomorphisms. -/
 @[simp] theorem toTopNilpotentPointLinearMap_comp (g : FormalModuleHom N P)
     (f : FormalModuleHom M N) : (g.comp f).toTopNilpotentPointLinearMap B =
@@ -622,10 +640,12 @@ variable {B}
 @[simp, grind =] theorem toIdealPointLinearMap_apply_toPoint (f : FormalModuleHom M N)
     (I : Ideal B) [Fact (IsAdic I)] (x : M.IdealPoint I) :
     (f.toIdealPointLinearMap I x).toPoint = f.toFormalGroupHom.toIdealPointHom I x.toPoint := rfl
+
 /-- The identity formal-module homomorphism induces `LinearMap.id` on `IdealPoint I`. -/
 @[simp] theorem toIdealPointLinearMap_id (M : FormalModule A F) (I : Ideal B) [Fact (IsAdic I)] :
     (id M).toIdealPointLinearMap I = LinearMap.id :=
   LinearMap.ext fun _ ↦ FormalModule.IdealPoint.ext (by simp)
+
 /-- `toIdealPointLinearMap` respects composition of formal-module homomorphisms. -/
 @[simp] theorem toIdealPointLinearMap_comp (g : FormalModuleHom N P) (f : FormalModuleHom M N)
     (I : Ideal B) [Fact (IsAdic I)] : (g.comp f).toIdealPointLinearMap I =
@@ -657,6 +677,7 @@ variable {A R : Type*} [CommRing A] [CommRing R] [Algebra A R]
 /-- Forward evaluation of `e.toPointLinearEquiv σ` applies `e.toHom.toPointLinearMap σ`. -/
 @[simp] theorem toPointLinearEquiv_apply (e : FormalModuleIso M N) (σ : Type*) (x : M.Point σ) :
     e.toPointLinearEquiv σ x = e.toHom.toPointLinearMap σ x := rfl
+
 /-- Inverse evaluation of `e.toPointLinearEquiv σ` applies `e.invHom.toPointLinearMap σ`. -/
 @[simp] theorem toPointLinearEquiv_symm_apply (e : FormalModuleIso M N) (σ : Type*)
     (y : N.Point σ) : (e.toPointLinearEquiv σ).symm y = e.invHom.toPointLinearMap σ y := rfl
@@ -680,6 +701,7 @@ variable (B : Type*) [CommRing B] [Algebra R B] [UniformSpace B] [IsUniformAddGr
 @[simp] theorem toTopNilpotentPointLinearEquiv_apply (e : FormalModuleIso M N)
     (x : M.TopNilpotentPoint B) :
     e.toTopNilpotentPointLinearEquiv B x = e.toHom.toTopNilpotentPointLinearMap B x := rfl
+
 /-- Inverse evaluation of `e.toTopNilpotentPointLinearEquiv B` applies `e.invHom`. -/
 @[simp] theorem toTopNilpotentPointLinearEquiv_symm_apply (e : FormalModuleIso M N)
     (y : N.TopNilpotentPoint B) :
@@ -700,6 +722,7 @@ variable {B}
 @[simp] theorem toIdealPointLinearEquiv_apply (e : FormalModuleIso M N) (I : Ideal B)
     [Fact (IsAdic I)] (x : M.IdealPoint I) :
     e.toIdealPointLinearEquiv I x = e.toHom.toIdealPointLinearMap I x := rfl
+
 /-- Inverse evaluation of `e.toIdealPointLinearEquiv I` applies `e.invHom`. -/
 @[simp] theorem toIdealPointLinearEquiv_symm_apply (e : FormalModuleIso M N) (I : Ideal B)
     [Fact (IsAdic I)] (y : N.IdealPoint I) :
@@ -922,6 +945,7 @@ variable {A R : Type*} [CommRing A] [CommRing R] [Algebra A R]
     (x : M.idealTorsion B 𝔞) :
     (e.idealTorsionLinearEquiv B 𝔞 x : N.TopNilpotentPoint B) =
       e.toTopNilpotentPointLinearEquiv B x := rfl
+
 /-- Underlying point of `(e.idealTorsionLinearEquiv B 𝔞).symm y`. -/
 @[simp] theorem coe_idealTorsionLinearEquiv_symm (e : FormalModuleIso M N) (𝔞 : Ideal A)
     (y : N.idealTorsion B 𝔞) :
@@ -942,6 +966,7 @@ variable {A R : Type*} [CommRing A] [CommRing R] [Algebra A R]
     (x : M.elemTorsion B a) :
     (e.elemTorsionLinearEquiv B a x : N.TopNilpotentPoint B) =
       e.toTopNilpotentPointLinearEquiv B x := rfl
+
 /-- Underlying point of `(e.elemTorsionLinearEquiv B a).symm y`. -/
 @[simp] theorem coe_elemTorsionLinearEquiv_symm (e : FormalModuleIso M N) (a : A)
     (y : N.elemTorsion B a) :
@@ -967,6 +992,7 @@ variable {B}
     [Fact (IsAdic I)] (𝔞 : Ideal A) (x : M.idealPointTorsion I 𝔞) :
     (e.idealPointTorsionLinearEquiv I 𝔞 x : N.IdealPoint I) =
       e.toIdealPointLinearEquiv I x := rfl
+
 /-- Underlying ideal point of `(e.idealPointTorsionLinearEquiv I 𝔞).symm y`. -/
 @[simp] theorem coe_idealPointTorsionLinearEquiv_symm (e : FormalModuleIso M N) (I : Ideal B)
     [Fact (IsAdic I)] (𝔞 : Ideal A) (y : N.idealPointTorsion I 𝔞) :
@@ -990,6 +1016,7 @@ variable {B}
     [Fact (IsAdic I)] (a : A) (x : M.idealPointElemTorsion I a) :
     (e.idealPointElemTorsionLinearEquiv I a x : N.IdealPoint I) =
       e.toIdealPointLinearEquiv I x := rfl
+
 /-- Underlying ideal point of `(e.idealPointElemTorsionLinearEquiv I a).symm y`. -/
 @[simp] theorem coe_idealPointElemTorsionLinearEquiv_symm (e : FormalModuleIso M N) (I : Ideal B)
     [Fact (IsAdic I)] (a : A) (y : N.idealPointElemTorsion I a) :

@@ -312,10 +312,12 @@ theorem vecWeakDiv_restrictL_ae {U : Opens (EuclideanSpace ℝ (Fin d))} (hU : U
 /-- Nonnegativity of `vecW1InfSeminorm`. -/
 theorem vecW1InfSeminorm_nonneg (β : Fin d → W1p volume Ω ⊤) : 0 ≤ vecW1InfSeminorm β :=
   Real.sqrt_nonneg _
+
 /-- Square identity for `vecW1InfSeminorm`. -/
 theorem vecW1InfSeminorm_sq (β : Fin d → W1p volume Ω ⊤) :
     vecW1InfSeminorm β ^ 2 = ∑ i : Fin d, ‖W1p.gradient (β i)‖ ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp] theorem vecW1InfSeminorm_zero : vecW1InfSeminorm (0 : Fin d → W1p volume Ω ⊤) = 0 := by
   simp [vecW1InfSeminorm, ← W1p.gradientL_apply]
 
@@ -334,10 +336,12 @@ theorem vecW1InfSeminorm_restrictL_le {U : Opens (EuclideanSpace ℝ (Fin d))} (
 
 /-- Nonnegativity of `vecLInfNorm`. -/
 theorem vecLInfNorm_nonneg (β : Fin d → W1p volume Ω ⊤) : 0 ≤ vecLInfNorm β := Real.sqrt_nonneg _
+
 /-- Square identity for `vecLInfNorm`. -/
 theorem vecLInfNorm_sq (β : Fin d → W1p volume Ω ⊤) :
     vecLInfNorm β ^ 2 = ∑ i : Fin d, ‖W1p.value (β i)‖ ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 @[simp] theorem vecLInfNorm_zero : vecLInfNorm (0 : Fin d → W1p volume Ω ⊤) = 0 := by
   simp [vecLInfNorm, ← W1p.valueL_apply]
 
@@ -395,8 +399,10 @@ theorem convectionDeriv_ae (β : Fin d → W1p volume Ω ⊤) (u : W1p volume Ω
 @[simp] theorem convectionDeriv_add (β : Fin d → W1p volume Ω ⊤) (u v : W1p volume Ω 2) :
     convectionDeriv β (u + v) = convectionDeriv β u + convectionDeriv β v :=
   map_add (convectionDerivL β) u v
+
 @[simp] theorem convectionDeriv_smul (β : Fin d → W1p volume Ω ⊤) (c : ℝ) (u : W1p volume Ω 2) :
     convectionDeriv β (c • u) = c • convectionDeriv β u := map_smul (convectionDerivL β) c u
+
 @[simp] theorem convectionDeriv_zero (β : Fin d → W1p volume Ω ⊤) : convectionDeriv β 0 = 0 :=
   map_zero (convectionDerivL β)
 
@@ -495,8 +501,10 @@ theorem fluxWeakDiv_eq_vecWeakDiv_smul_add_convectionDeriv
 
 @[simp] theorem fluxWeakDiv_add (β : Fin d → W1p volume Ω ⊤) (u v : W1p volume Ω 2) :
     fluxWeakDiv β (u + v) = fluxWeakDiv β u + fluxWeakDiv β v := map_add (fluxWeakDivL β) u v
+
 @[simp] theorem fluxWeakDiv_smul (β : Fin d → W1p volume Ω ⊤) (c : ℝ) (u : W1p volume Ω 2) :
     fluxWeakDiv β (c • u) = c • fluxWeakDiv β u := map_smul (fluxWeakDivL β) c u
+
 @[simp] theorem fluxWeakDiv_zero (β : Fin d → W1p volume Ω ⊤) : fluxWeakDiv β 0 = 0 :=
   map_zero (fluxWeakDivL β)
 

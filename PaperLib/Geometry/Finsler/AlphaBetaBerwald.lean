@@ -46,12 +46,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The `1`-form pairing `β(x, y) = b_x(y)` on `TM`. -/
 def manifoldBeta (b : (x : M) → TangentSpace I x →L[ℝ] ℝ) (p : TangentBundle I M) : ℝ :=
   b p.proj p.snd
+
 /-- Definitional expansion of `manifoldBeta`. -/
 theorem manifoldBeta_def (b : (x : M) → TangentSpace I x →L[ℝ] ℝ) :
     manifoldBeta b = fun p ↦ b p.proj p.snd := by rfl
+
 /-- Pointwise evaluation formula for `manifoldBeta`. -/
 @[simp, grind =] theorem manifoldBeta_apply (b : (x : M) → TangentSpace I x →L[ℝ] ℝ)
     (p : TangentBundle I M) : manifoldBeta b p = b p.proj p.snd := by rfl
+
 /-- Linear scaling of `manifoldBeta` along tangent fibers. -/
 theorem manifoldBeta_smul (b : (x : M) → TangentSpace I x →L[ℝ] ℝ) (c : ℝ)
     (p : TangentBundle I M) : manifoldBeta b ⟨p.proj, c • p.snd⟩ = c * manifoldBeta b p := by
@@ -75,16 +78,21 @@ variable (g : ContMDiffNondegenerateMetric (I := I) (M := M))
 
 /-- The indefinite Riemannian norm `α(p) = √|g_x(y, y)|` on `TM`. -/
 def manifoldAlpha (p : TangentBundle I M) : ℝ := Real.sqrt |g p.proj p.snd p.snd|
+
 /-- Definitional expansion of `manifoldAlpha`. -/
 theorem manifoldAlpha_def : manifoldAlpha g = fun p ↦ Real.sqrt |g p.proj p.snd p.snd| := by rfl
+
 /-- Pointwise evaluation formula for `manifoldAlpha`. -/
 @[simp, grind =] theorem manifoldAlpha_apply (p : TangentBundle I M) :
     manifoldAlpha g p = Real.sqrt |g p.proj p.snd p.snd| := by rfl
+
 /-- Nonnegativity of `manifoldAlpha`. -/
 theorem manifoldAlpha_nonneg (p : TangentBundle I M) : 0 ≤ manifoldAlpha g p := Real.sqrt_nonneg _
+
 /-- Squaring `manifoldAlpha g p` recovers `|g p.proj p.snd p.snd|`. -/
 theorem sq_manifoldAlpha (p : TangentBundle I M) :
     manifoldAlpha g p ^ 2 = |g p.proj p.snd p.snd| := Real.sq_sqrt (abs_nonneg _)
+
 /-- Positive `1`-homogeneity of `manifoldAlpha` for nonnegative scalars. -/
 theorem manifoldAlpha_smul {c : ℝ} (hc : 0 ≤ c) (p : TangentBundle I M) :
     manifoldAlpha g ⟨p.proj, c • p.snd⟩ = c * manifoldAlpha g p := by
@@ -96,13 +104,16 @@ theorem manifoldAlpha_smul {c : ℝ} (hc : 0 ≤ c) (p : TangentBundle I M) :
 /-- General manifold `(α, β)`-functional `F(x, y) = α(x, y) * φ(β(x, y) / α(x, y))`. -/
 def manifoldAlphaBeta (φ : ℝ → ℝ) (p : TangentBundle I M) : ℝ :=
   manifoldAlpha g p * φ (manifoldBeta b p / manifoldAlpha g p)
+
 /-- Definitional expansion of `manifoldAlphaBeta`. -/
 theorem manifoldAlphaBeta_def (φ : ℝ → ℝ) : manifoldAlphaBeta g b φ =
     fun p ↦ manifoldAlpha g p * φ (manifoldBeta b p / manifoldAlpha g p) := by rfl
+
 /-- Pointwise evaluation formula for `manifoldAlphaBeta`. -/
 @[simp, grind =] theorem manifoldAlphaBeta_apply (φ : ℝ → ℝ) (p : TangentBundle I M) :
     manifoldAlphaBeta g b φ p =
       manifoldAlpha g p * φ (manifoldBeta b p / manifoldAlpha g p) := by rfl
+
 /-- Positive `1`-homogeneity of `manifoldAlphaBeta` along tangent fibers. -/
 theorem manifoldAlphaBeta_smul_pos (φ : ℝ → ℝ) {c : ℝ} (hc : 0 < c) (p : TangentBundle I M) :
     manifoldAlphaBeta g b φ ⟨p.proj, c • p.snd⟩ = c * manifoldAlphaBeta g b φ p := by
@@ -112,9 +123,11 @@ theorem manifoldAlphaBeta_smul_pos (φ : ℝ → ℝ) {c : ℝ} (hc : 0 < c) (p 
 /-- The `m`-Kropina functional `F_m(x, y) = α(x, y)^{1 + m} * β(x, y)^{-m}` on `TM`. -/
 def mKropinaMetric (m : ℝ) (p : TangentBundle I M) : ℝ :=
   manifoldAlpha g p ^ (1 + m) * manifoldBeta b p ^ (-m)
+
 /-- Definitional expansion of `mKropinaMetric`. -/
 theorem mKropinaMetric_def (m : ℝ) :
     mKropinaMetric g b m = fun p ↦ manifoldAlpha g p ^ (1 + m) * manifoldBeta b p ^ (-m) := by rfl
+
 /-- Pointwise evaluation formula for `mKropinaMetric`. -/
 @[simp, grind =] theorem mKropinaMetric_apply (m : ℝ) (p : TangentBundle I M) :
     mKropinaMetric g b m p = manifoldAlpha g p ^ (1 + m) * manifoldBeta b p ^ (-m) := by rfl
@@ -124,16 +137,19 @@ end ExplicitGB
 theorem manifoldAlpha_pos {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     {p : TangentBundle I M} (hp : g p.proj p.snd p.snd ≠ 0) : 0 < manifoldAlpha g p :=
   Real.sqrt_pos.mpr (abs_pos.mpr hp)
+
 /-- Nonnegativity of `mKropinaMetric` wherever `0 ≤ b p.proj p.snd`. -/
 theorem mKropinaMetric_nonneg {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     {b : (x : M) → TangentSpace I x →L[ℝ] ℝ} (m : ℝ) {p : TangentBundle I M}
     (hb : 0 ≤ b p.proj p.snd) : 0 ≤ mKropinaMetric g b m p :=
   mul_nonneg (Real.rpow_nonneg (manifoldAlpha_nonneg g p) _) (Real.rpow_nonneg hb _)
+
 /-- Strict positivity of `mKropinaMetric` where `g(y, y) ≠ 0` and `0 < b(y)`. -/
 theorem mKropinaMetric_pos {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     {b : (x : M) → TangentSpace I x →L[ℝ] ℝ} (m : ℝ) {p : TangentBundle I M}
     (hg : g p.proj p.snd p.snd ≠ 0) (hb : 0 < b p.proj p.snd) : 0 < mKropinaMetric g b m p :=
   mul_pos (Real.rpow_pos_of_pos (manifoldAlpha_pos hg) _) (Real.rpow_pos_of_pos hb _)
+
 /-- Positive `1`-homogeneity of `mKropinaMetric` whenever `0 ≤ b p.proj p.snd`. -/
 theorem mKropinaMetric_smul_pos {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     {b : (x : M) → TangentSpace I x →L[ℝ] ℝ} (m : ℝ) {p : TangentBundle I M}
@@ -143,6 +159,7 @@ theorem mKropinaMetric_smul_pos {g : ContMDiffNondegenerateMetric (I := I) (M :=
     Real.mul_rpow hc.le (manifoldAlpha_nonneg g p),
     Real.mul_rpow hc.le (show 0 ≤ manifoldBeta b p from hb),
     mul_mul_mul_comm, ← Real.rpow_add hc, add_neg_cancel_right, Real.rpow_one]
+
 /-- Realization of `mKropinaMetric g b m` as `manifoldAlphaBeta g b (fun s ↦ s ^ (-m))`. -/
 theorem mKropinaMetric_eq_manifoldAlphaBeta {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     {b : (x : M) → TangentSpace I x →L[ℝ] ℝ} (m : ℝ) {p : TangentBundle I M}
@@ -185,16 +202,20 @@ variable (g : ContMDiffNondegenerateMetric (I := I) (M := M))
 
 /-- Squared `g`-dual norm `‖b_x‖²_g = g_x(b♯_x, b♯_x)` of a `1`-form `b` at `x : M`. -/
 def covectorNormSqManifold (x : M) : ℝ := g x (g.sharp x (b x)) (g.sharp x (b x))
+
 /-- Definitional expansion of `covectorNormSqManifold`. -/
 theorem covectorNormSqManifold_def :
     covectorNormSqManifold g b = fun x ↦ g x (g.sharp x (b x)) (g.sharp x (b x)) := by rfl
+
 /-- Pointwise evaluation formula for `covectorNormSqManifold`. -/
 @[simp, grind =] theorem covectorNormSqManifold_apply (x : M) :
     covectorNormSqManifold g b x = g x (g.sharp x (b x)) (g.sharp x (b x)) := by rfl
+
 /-- Evaluation of `covectorNormSqManifold` as `b_x(b♯_x)`. -/
 theorem covectorNormSqManifold_eq_eval (x : M) :
     covectorNormSqManifold g b x = b x (g.sharp x (b x)) :=
   metric_sharp_apply g x (b x) (g.sharp x (b x))
+
 /-- Quadratic scaling of `covectorNormSqManifold` under scaling `b` by `c : ℝ`. -/
 theorem covectorNormSqManifold_smul (c : ℝ) (x : M) :
     covectorNormSqManifold g (fun y ↦ c • b y) x = c ^ 2 * covectorNormSqManifold g b x := by
@@ -207,14 +228,17 @@ theorem covectorNormSqManifold_smul (c : ℝ) (x : M) :
 /-- Determinant factor `(1 - m) * b(y)² + m * g(y, y) * ‖b‖²_g` for `m`-Kropina metrics. -/
 def mKropinaDetFactor (m : ℝ) (x : M) (y : TangentSpace I x) : ℝ :=
   (1 - m) * b x y ^ 2 + m * g x y y * covectorNormSqManifold g b x
+
 /-- Definitional expansion of `mKropinaDetFactor`. -/
 theorem mKropinaDetFactor_def (m : ℝ) (x : M) (y : TangentSpace I x) :
     mKropinaDetFactor g b m x y =
       (1 - m) * b x y ^ 2 + m * g x y y * covectorNormSqManifold g b x := by rfl
+
 /-- Pointwise evaluation formula for `mKropinaDetFactor`. -/
 @[simp, grind =] theorem mKropinaDetFactor_apply (m : ℝ) (x : M) (y : TangentSpace I x) :
     mKropinaDetFactor g b m x y =
       (1 - m) * b x y ^ 2 + m * g x y y * covectorNormSqManifold g b x := by rfl
+
 /-- Quadratic homogeneity of `mKropinaDetFactor` in the tangent vector `y`. -/
 theorem mKropinaDetFactor_smul (m c : ℝ) (x : M) (y : TangentSpace I x) :
     mKropinaDetFactor g b m x (c • y) = c ^ 2 * mKropinaDetFactor g b m x y := by
@@ -224,6 +248,7 @@ theorem mKropinaDetFactor_smul (m c : ℝ) (x : M) (y : TangentSpace I x) :
 `mKropinaDetFactor g b m x y ≠ 0`. -/
 def mKropinaConicDomain (m : ℝ) : Set (TangentBundle I M) :=
   {p | g p.proj p.snd p.snd ≠ 0 ∧ 0 < b p.proj p.snd ∧ mKropinaDetFactor g b m p.proj p.snd ≠ 0}
+
 /-- Definitional expansion of `mKropinaConicDomain`. -/
 theorem mKropinaConicDomain_def (m : ℝ) : mKropinaConicDomain g b m =
     {p | g p.proj p.snd p.snd ≠ 0 ∧ 0 < b p.proj p.snd ∧

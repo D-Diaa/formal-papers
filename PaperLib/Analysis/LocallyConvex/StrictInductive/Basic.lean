@@ -239,29 +239,37 @@ namespace IsStrictInductiveSystem
 
 /-- Monotonicity of `S` in a strict inductive system. -/
 protected theorem mono (hS : IsStrictInductiveSystem S τ) : Monotone S := hS.1
+
 /-- Step inclusion `S n ≤ S (n + 1)` in a strict inductive system. -/
 protected theorem le_succ (hS : IsStrictInductiveSystem S τ) (n : ℕ) : S n ≤ S (n + 1) :=
   hS.mono (Nat.le_succ n)
+
 /-- Every vector of `E` belongs to some step `S n`. -/
 protected theorem exists_mem (hS : IsStrictInductiveSystem S τ) (x : E) : ∃ n : ℕ, x ∈ S n :=
   hS.2.1 x
+
 /-- Every step `(S n, τ n)` is a topological additive group. -/
 protected theorem isTopologicalAddGroup (hS : IsStrictInductiveSystem S τ) (n : ℕ) :
     @IsTopologicalAddGroup (S n) (τ n) _ := hS.2.2.1 n
+
 /-- Every step `(S n, τ n)` has continuous `𝕜`-scalar multiplication. -/
 protected theorem continuousSMul (hS : IsStrictInductiveSystem S τ) (n : ℕ) :
     @ContinuousSMul 𝕜 (S n) _ _ (τ n) := hS.2.2.2.1 n
+
 /-- Every step `(S n, τ n)` has continuous `ℝ`-scalar multiplication. -/
 protected theorem continuousSMul_real (hS : IsStrictInductiveSystem S τ) (n : ℕ) :
     @ContinuousSMul ℝ (S n) _ _ (τ n) :=
   let _ := τ n; let _ := hS.continuousSMul n; IsScalarTower.continuousSMul 𝕜
+
 /-- Every step `(S n, τ n)` is locally convex over `ℝ`. -/
 protected theorem locallyConvexSpace (hS : IsStrictInductiveSystem S τ) (n : ℕ) :
     @LocallyConvexSpace ℝ (S n) _ _ _ _ (τ n) := hS.2.2.2.2.1 n
+
 /-- Every one-step inclusion `S n → S (n + 1)` is topologically inducing. -/
 protected theorem isInducing_inclusion (hS : IsStrictInductiveSystem S τ) (n : ℕ) :
     @Topology.IsInducing (S n) (S (n + 1)) (τ n) (τ (n + 1))
       (Submodule.inclusion (hS.le_succ n)) := hS.2.2.2.2.2 n (hS.le_succ n)
+
 /-- Every one-step inclusion `S n → S (n + 1)` is continuous. -/
 protected theorem continuous_inclusion (hS : IsStrictInductiveSystem S τ) (n : ℕ) :
     @Continuous (S n) (S (n + 1)) (τ n) (τ (n + 1)) (Submodule.inclusion (hS.le_succ n)) :=
@@ -297,9 +305,11 @@ namespace HasClosedSteps
 
 /-- Step inclusion `S n ≤ S (n + 1)` from `HasClosedSteps`. -/
 protected theorem le_succ (hclosed : HasClosedSteps S τ) (n : ℕ) : S n ≤ S (n + 1) := (hclosed n).1
+
 /-- Closedness of `{x : S (n + 1) | (x : E) ∈ S n}` in `(S (n + 1), τ (n + 1))`. -/
 protected theorem isClosed_mem (hclosed : HasClosedSteps S τ) (n : ℕ) :
     @IsClosed (S (n + 1)) (τ (n + 1)) {x : S (n + 1) | (x : E) ∈ S n} := (hclosed n).2
+
 /-- Closedness of `Set.range (Submodule.inclusion h)` in `(S (n + 1), τ (n + 1))`. -/
 protected theorem isClosed_range (hclosed : HasClosedSteps S τ) (n : ℕ) :
     @IsClosed (S (n + 1)) (τ (n + 1)) (Set.range (Submodule.inclusion (hclosed.le_succ n))) := by

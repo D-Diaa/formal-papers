@@ -92,6 +92,7 @@ def Relates {X Y S : C} [HasBinaryProduct X Y] (R : Subobject (X ⨯ Y)) (x : S 
 /-- Definitional unfolding of `CategoryTheory.Relates`. -/
 lemma relates_def {X Y S : C} [HasBinaryProduct X Y] (R : Subobject (X ⨯ Y))
     (x : S ⟶ X) (y : S ⟶ Y) : Relates R x y = R.Factors (Limits.prod.lift x y) := rfl
+
 /-- Characterization of `Relates R x y` via `Subobject.Factors`. -/
 @[grind =] lemma relates_iff {X Y S : C} [HasBinaryProduct X Y] (R : Subobject (X ⨯ Y))
     (x : S ⟶ X) (y : S ⟶ Y) : Relates R x y ↔ R.Factors (Limits.prod.lift x y) := Iff.rfl
@@ -122,6 +123,7 @@ lemma relates_arrow (R : Subobject (X ⨯ Y)) :
 lemma Relates.of_le {S : C} {R T : Subobject (X ⨯ Y)} {x : S ⟶ X} {y : S ⟶ Y}
     (h : Relates R x y) (hle : R ≤ T) : Relates T x y :=
   Subobject.factors_of_le (Limits.prod.lift x y) hle h
+
 /-- Monotonicity of `Relates` along an inclusion `R ≤ T` of binary relations. -/
 lemma relates_of_le {S : C} {R T : Subobject (X ⨯ Y)} (hle : R ≤ T) {x : S ⟶ X} {y : S ⟶ Y}
     (h : Relates R x y) : Relates T x y := h.of_le hle
@@ -161,6 +163,7 @@ lemma rel_eq_iff_relates (R S : Subobject (X ⨯ Y)) :
 /-- The top binary relation `⊤ : Subobject (X ⨯ Y)` relates every pair of generalized elements. -/
 @[simp] lemma top_relates {S : C} (x : S ⟶ X) (y : S ⟶ Y) : Relates (⊤ : Subobject (X ⨯ Y)) x y :=
   Subobject.top_factors (Limits.prod.lift x y)
+
 /-- The meet `R ⊓ T` of two binary relations relates `x` and `y` iff both `R` and `T` do. -/
 @[simp, grind =] lemma inf_relates {S : C} [HasPullbacks C] (R T : Subobject (X ⨯ Y))
     (x : S ⟶ X) (y : S ⟶ Y) : Relates (R ⊓ T) x y ↔ Relates R x y ∧ Relates T x y :=
@@ -171,6 +174,7 @@ end RelatesAPI
 /-- The diagonal relation `Δ_A = Subobject.mk (diag A)` in `Subobject (A ⨯ A)`. -/
 noncomputable def diagRel (A : C) [HasBinaryProduct A A] : Subobject (A ⨯ A) :=
   Subobject.mk (Limits.diag A)
+
 /-- Definitional unfolding of `CategoryTheory.diagRel`. -/
 lemma diagRel_def (A : C) [HasBinaryProduct A A] : diagRel A = Subobject.mk (Limits.diag A) := rfl
 
@@ -192,6 +196,7 @@ variable {X Y : C} [HasBinaryProduct X Y] [HasBinaryProduct Y X] [HasPullbacks C
 by pulling `R` back along the braiding isomorphism `Y ⨯ X ⟶ X ⨯ Y`. -/
 noncomputable def opRel (R : Subobject (X ⨯ Y)) : Subobject (Y ⨯ X) :=
   (Subobject.pullback (Limits.prod.braiding Y X).hom).obj R
+
 /-- Definitional unfolding of `CategoryTheory.opRel`. -/
 lemma opRel_def (R : Subobject (X ⨯ Y)) :
     opRel R = (Subobject.pullback (Limits.prod.braiding Y X).hom).obj R := rfl
@@ -207,15 +212,19 @@ lemma opRel_def (R : Subobject (X ⨯ Y)) :
 /-- Taking the opposite relation twice is the identity on `Subobject (X ⨯ Y)`. -/
 @[simp, grind =] lemma opRel_opRel (R : Subobject (X ⨯ Y)) : opRel (opRel R) = R := by
   rw [rel_eq_iff_relates]; intro W x y; simp
+
 /-- Monotonicity of `opRel` with respect to subobject inclusion. -/
 lemma opRel_mono {R S : Subobject (X ⨯ Y)} (h : R ≤ S) : opRel R ≤ opRel S :=
   (Subobject.pullback (Limits.prod.braiding Y X).hom).monotone h
+
 /-- `opRel` reflects and preserves subobject order. -/
 lemma opRel_le_iff {R S : Subobject (X ⨯ Y)} : opRel R ≤ opRel S ↔ R ≤ S :=
   ⟨fun h ↦ by simpa only [opRel_opRel] using opRel_mono h, opRel_mono⟩
+
 /-- `opRel` commutes with binary meets `⊓`. -/
 @[simp, grind =] lemma opRel_inf (R S : Subobject (X ⨯ Y)) : opRel (R ⊓ S) = opRel R ⊓ opRel S :=
   Subobject.inf_pullback (Limits.prod.braiding Y X).hom R S
+
 /-- `opRel` preserves the top relation `⊤`. -/
 @[simp, grind =] lemma opRel_top : opRel (⊤ : Subobject (X ⨯ Y)) = ⊤ :=
   Subobject.pullback_top (Limits.prod.braiding Y X).hom
@@ -236,6 +245,7 @@ variable {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
 `(Subobject.pullback (prod.map g g)).obj R`. -/
 noncomputable def pullbackRel (g : B ⟶ A) (R : Subobject (A ⨯ A)) : Subobject (B ⨯ B) :=
   (Subobject.pullback (Limits.prod.map g g)).obj R
+
 /-- Definitional unfolding of `CategoryTheory.pullbackRel`. -/
 lemma pullbackRel_def (g : B ⟶ A) (R : Subobject (A ⨯ A)) :
     pullbackRel g R = (Subobject.pullback (Limits.prod.map g g)).obj R := rfl
@@ -249,13 +259,16 @@ are related by `R`. -/
 /-- Monotonicity of `pullbackRel g` with respect to relation inclusion. -/
 lemma pullbackRel_mono (g : B ⟶ A) {R S : Subobject (A ⨯ A)} (h : R ≤ S) :
     pullbackRel g R ≤ pullbackRel g S := (Subobject.pullback (Limits.prod.map g g)).monotone h
+
 /-- `pullbackRel g` preserves binary meets `⊓`. -/
 @[simp, grind =] lemma pullbackRel_inf (g : B ⟶ A) (R S : Subobject (A ⨯ A)) :
     pullbackRel g (R ⊓ S) = pullbackRel g R ⊓ pullbackRel g S :=
   Subobject.inf_pullback (Limits.prod.map g g) R S
+
 /-- `pullbackRel g` preserves the top relation `⊤`. -/
 @[simp, grind =] lemma pullbackRel_top (g : B ⟶ A) : pullbackRel g (⊤ : Subobject (A ⨯ A)) = ⊤ :=
   Subobject.pullback_top (Limits.prod.map g g)
+
 /-- `opRel` commutes with `pullbackRel`. -/
 lemma opRel_pullbackRel (g : B ⟶ A) (R : Subobject (A ⨯ A)) :
     opRel (pullbackRel g R) = pullbackRel g (opRel R) := by
@@ -282,6 +295,7 @@ variable [HasEqualizers C]
 subobject of `prod.fst ≫ f` and `prod.snd ≫ f`. -/
 noncomputable def kerPairRel {A B : C} [HasBinaryProduct A A] (f : A ⟶ B) : Subobject (A ⨯ A) :=
   Limits.equalizerSubobject (Limits.prod.fst ≫ f) (Limits.prod.snd ≫ f)
+
 /-- Definitional unfolding of `CategoryTheory.kerPairRel`. -/
 lemma kerPairRel_def {A B : C} [HasBinaryProduct A A] (f : A ⟶ B) :
     kerPairRel f = Limits.equalizerSubobject (Limits.prod.fst ≫ f) (Limits.prod.snd ≫ f) := rfl
@@ -383,12 +397,15 @@ variable {A : C} [HasBinaryProduct A A]
 /-- A binary relation `R : Subobject (A ⨯ A)` is reflexive if `Relates R x x` holds for every
 generalized element `x : W ⟶ A`. -/
 def IsReflRel (R : Subobject (A ⨯ A)) : Prop := ∀ ⦃W : C⦄ (x : W ⟶ A), Relates R x x
+
 /-- Definitional unfolding of `CategoryTheory.IsReflRel`. -/
 lemma isReflRel_def (R : Subobject (A ⨯ A)) : IsReflRel R = ∀ ⦃W : C⦄ (x : W ⟶ A), Relates R x x :=
   rfl
+
 /-- Generalized-element characterization of `IsReflRel`. -/
 @[grind =] lemma isReflRel_iff (R : Subobject (A ⨯ A)) :
     IsReflRel R ↔ ∀ ⦃W : C⦄ (x : W ⟶ A), Relates R x x := Iff.rfl
+
 /-- Applying `h : IsReflRel R` to a generalized element `x : W ⟶ A`. -/
 lemma IsReflRel.relates_self {W : C} {R : Subobject (A ⨯ A)} (h : IsReflRel R) (x : W ⟶ A) :
     Relates R x x := h x
@@ -403,13 +420,16 @@ lemma isReflRel_iff_diagRel_le (R : Subobject (A ⨯ A)) : IsReflRel R ↔ diagR
 imply `Relates R x z` for all generalized elements `x, y, z : W ⟶ A`. -/
 def IsTransRel (R : Subobject (A ⨯ A)) : Prop :=
   ∀ ⦃W : C⦄ {x y z : W ⟶ A}, Relates R x y → Relates R y z → Relates R x z
+
 /-- Definitional unfolding of `CategoryTheory.IsTransRel`. -/
 lemma isTransRel_def (R : Subobject (A ⨯ A)) :
     IsTransRel R = ∀ ⦃W : C⦄ {x y z : W ⟶ A}, Relates R x y → Relates R y z → Relates R x z := rfl
+
 /-- Generalized-element characterization of `IsTransRel`. -/
 @[grind =] lemma isTransRel_iff (R : Subobject (A ⨯ A)) :
     IsTransRel R ↔ ∀ ⦃W : C⦄ {x y z : W ⟶ A}, Relates R x y → Relates R y z → Relates R x z :=
   Iff.rfl
+
 /-- Transitivity of `Relates R` under `IsTransRel R`. -/
 lemma IsTransRel.trans {W : C} {R : Subobject (A ⨯ A)} (h : IsTransRel R) {x y z : W ⟶ A}
     (hxy : Relates R x y) (hyz : Relates R y z) : Relates R x z := h hxy hyz
@@ -421,8 +441,10 @@ variable {A : C} [HasBinaryProduct A A] [HasPullbacks C]
 
 /-- A binary relation `R : Subobject (A ⨯ A)` is symmetric if `opRel R ≤ R`. -/
 def IsSymmRel (R : Subobject (A ⨯ A)) : Prop := opRel R ≤ R
+
 /-- Definitional unfolding of `CategoryTheory.IsSymmRel`. -/
 lemma isSymmRel_def (R : Subobject (A ⨯ A)) : IsSymmRel R = (opRel R ≤ R) := rfl
+
 /-- Definitional characterization of `IsSymmRel`. -/
 @[grind =] lemma isSymmRel_iff (R : Subobject (A ⨯ A)) : IsSymmRel R ↔ opRel R ≤ R := Iff.rfl
 
@@ -436,6 +458,7 @@ lemma isSymmRel_iff_relates (R : Subobject (A ⨯ A)) :
 /-- Symmetry of `Relates R` under `IsSymmRel R`. -/
 lemma IsSymmRel.symm {W : C} {R : Subobject (A ⨯ A)} (h : IsSymmRel R) {x y : W ⟶ A}
     (hxy : Relates R x y) : Relates R y x := (isSymmRel_iff_relates R).mp h hxy
+
 /-- If `R` is symmetric, then `opRel R = R`. -/
 lemma IsSymmRel.opRel_eq {R : Subobject (A ⨯ A)} (h : IsSymmRel R) : opRel R = R :=
   le_antisymm h (by simpa only [opRel_opRel] using opRel_mono h)
@@ -443,18 +466,24 @@ lemma IsSymmRel.opRel_eq {R : Subobject (A ⨯ A)} (h : IsSymmRel R) : opRel R =
 /-- A binary relation `R : Subobject (A ⨯ A)` is an internal equivalence relation if it is
 reflexive, symmetric, and transitive. -/
 def IsEquivRel (R : Subobject (A ⨯ A)) : Prop := IsReflRel R ∧ IsSymmRel R ∧ IsTransRel R
+
 /-- Definitional unfolding of `CategoryTheory.IsEquivRel`. -/
 lemma isEquivRel_def (R : Subobject (A ⨯ A)) :
     IsEquivRel R = (IsReflRel R ∧ IsSymmRel R ∧ IsTransRel R) := rfl
+
 /-- Characterization of `IsEquivRel` as conjunction of reflexivity, symmetry, and transitivity. -/
 @[grind =] lemma isEquivRel_iff (R : Subobject (A ⨯ A)) :
     IsEquivRel R ↔ IsReflRel R ∧ IsSymmRel R ∧ IsTransRel R := Iff.rfl
+
 /-- Every internal equivalence relation is reflexive. -/
 lemma IsEquivRel.isRefl {R : Subobject (A ⨯ A)} (h : IsEquivRel R) : IsReflRel R := h.1
+
 /-- Every internal equivalence relation is symmetric. -/
 lemma IsEquivRel.isSymm {R : Subobject (A ⨯ A)} (h : IsEquivRel R) : IsSymmRel R := h.2.1
+
 /-- Every internal equivalence relation is transitive. -/
 lemma IsEquivRel.isTrans {R : Subobject (A ⨯ A)} (h : IsEquivRel R) : IsTransRel R := h.2.2
+
 /-- For any internal equivalence relation `R`, `opRel R = R`. -/
 lemma IsEquivRel.opRel_eq {R : Subobject (A ⨯ A)} (h : IsEquivRel R) : opRel R = R :=
   h.isSymm.opRel_eq
@@ -466,12 +495,15 @@ section Closure
 /-- The diagonal relation `diagRel A` is reflexive. -/
 lemma isReflRel_diagRel (A : C) [HasBinaryProduct A A] : IsReflRel (diagRel A) :=
   fun _ _ ↦ by simp
+
 /-- The top relation `⊤ : Subobject (A ⨯ A)` is reflexive. -/
 lemma isReflRel_top (A : C) [HasBinaryProduct A A] : IsReflRel (⊤ : Subobject (A ⨯ A)) :=
   fun _ _ ↦ by simp
+
 /-- The diagonal relation `diagRel A` is transitive. -/
 lemma isTransRel_diagRel (A : C) [HasBinaryProduct A A] : IsTransRel (diagRel A) := by
   intro W x y z hxy hyz; rw [relates_diagRel_iff] at hxy hyz ⊢; exact hxy.trans hyz
+
 /-- The top relation `⊤ : Subobject (A ⨯ A)` is transitive. -/
 lemma isTransRel_top (A : C) [HasBinaryProduct A A] : IsTransRel (⊤ : Subobject (A ⨯ A)) :=
   fun _ _ _ _ _ _ ↦ by simp
@@ -482,9 +514,11 @@ variable [HasPullbacks C]
 /-- The opposite of a reflexive relation is reflexive. -/
 lemma IsReflRel.opRel {A : C} [HasBinaryProduct A A] {R : Subobject (A ⨯ A)} (h : IsReflRel R) :
     IsReflRel (CategoryTheory.opRel R) := fun _ x ↦ by simp [h x]
+
 /-- The meet of two reflexive relations is reflexive. -/
 lemma IsReflRel.inf {A : C} [HasBinaryProduct A A] {R S : Subobject (A ⨯ A)}
     (hR : IsReflRel R) (hS : IsReflRel S) : IsReflRel (R ⊓ S) := fun _ x ↦ by simp [hR x, hS x]
+
 /-- Pulling back a reflexive relation along `g : B ⟶ A` yields a reflexive relation. -/
 lemma IsReflRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
     {R : Subobject (A ⨯ A)} (h : IsReflRel R) (g : B ⟶ A) :
@@ -493,16 +527,20 @@ lemma IsReflRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B
 /-- The diagonal relation `diagRel A` is symmetric. -/
 lemma isSymmRel_diagRel (A : C) [HasBinaryProduct A A] : IsSymmRel (diagRel A) := by
   rw [isSymmRel_iff, opRel_diagRel]
+
 /-- The top relation `⊤ : Subobject (A ⨯ A)` is symmetric. -/
 lemma isSymmRel_top (A : C) [HasBinaryProduct A A] : IsSymmRel (⊤ : Subobject (A ⨯ A)) := by
   rw [isSymmRel_iff, opRel_top]
+
 /-- The opposite of a symmetric relation is symmetric. -/
 lemma IsSymmRel.opRel {A : C} [HasBinaryProduct A A] {R : Subobject (A ⨯ A)} (h : IsSymmRel R) :
     IsSymmRel (CategoryTheory.opRel R) := by rw [isSymmRel_iff, opRel_opRel]; exact h.opRel_eq.ge
+
 /-- The meet of two symmetric relations is symmetric. -/
 lemma IsSymmRel.inf {A : C} [HasBinaryProduct A A] {R S : Subobject (A ⨯ A)}
     (hR : IsSymmRel R) (hS : IsSymmRel S) : IsSymmRel (R ⊓ S) := by
   rw [isSymmRel_iff, opRel_inf]; exact inf_le_inf hR hS
+
 /-- Pulling back a symmetric relation along `g : B ⟶ A` yields a symmetric relation. -/
 lemma IsSymmRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
     {R : Subobject (A ⨯ A)} (h : IsSymmRel R) (g : B ⟶ A) :
@@ -513,10 +551,12 @@ lemma IsSymmRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B
 lemma IsTransRel.opRel {A : C} [HasBinaryProduct A A] {R : Subobject (A ⨯ A)} (h : IsTransRel R) :
     IsTransRel (CategoryTheory.opRel R) := by
   intro W x y z hxy hyz; rw [relates_opRel_iff] at hxy hyz ⊢; exact h hyz hxy
+
 /-- The meet of two transitive relations is transitive. -/
 lemma IsTransRel.inf {A : C} [HasBinaryProduct A A] {R S : Subobject (A ⨯ A)}
     (hR : IsTransRel R) (hS : IsTransRel S) : IsTransRel (R ⊓ S) := by
   intro W x y z hxy hyz; rw [inf_relates] at hxy hyz ⊢; exact ⟨hR hxy.1 hyz.1, hS hxy.2 hyz.2⟩
+
 /-- Pulling back a transitive relation along `g : B ⟶ A` yields a transitive relation. -/
 lemma IsTransRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
     {R : Subobject (A ⨯ A)} (h : IsTransRel R) (g : B ⟶ A) :
@@ -526,16 +566,20 @@ lemma IsTransRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct 
 /-- The diagonal relation `diagRel A` is an internal equivalence relation. -/
 lemma isEquivRel_diagRel (A : C) [HasBinaryProduct A A] : IsEquivRel (diagRel A) :=
   ⟨isReflRel_diagRel A, isSymmRel_diagRel A, isTransRel_diagRel A⟩
+
 /-- The top relation `⊤ : Subobject (A ⨯ A)` is an internal equivalence relation. -/
 lemma isEquivRel_top (A : C) [HasBinaryProduct A A] : IsEquivRel (⊤ : Subobject (A ⨯ A)) :=
   ⟨isReflRel_top A, isSymmRel_top A, isTransRel_top A⟩
+
 /-- The opposite of an internal equivalence relation is an internal equivalence relation. -/
 lemma IsEquivRel.opRel {A : C} [HasBinaryProduct A A] {R : Subobject (A ⨯ A)} (h : IsEquivRel R) :
     IsEquivRel (CategoryTheory.opRel R) := ⟨h.isRefl.opRel, h.isSymm.opRel, h.isTrans.opRel⟩
+
 /-- The meet of two internal equivalence relations is an internal equivalence relation. -/
 lemma IsEquivRel.inf {A : C} [HasBinaryProduct A A] {R S : Subobject (A ⨯ A)}
     (hR : IsEquivRel R) (hS : IsEquivRel S) : IsEquivRel (R ⊓ S) :=
   ⟨hR.isRefl.inf hS.isRefl, hR.isSymm.inf hS.isSymm, hR.isTrans.inf hS.isTrans⟩
+
 /-- Pulling back an internal equivalence relation along `g : B ⟶ A` yields an internal equivalence
 relation on `B`. -/
 lemma IsEquivRel.pullbackRel {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
@@ -550,13 +594,16 @@ variable {A B : C} [HasBinaryProduct A A] [HasEqualizers C]
 
 /-- Every kernel-pair relation `kerPairRel f` is reflexive. -/
 lemma isReflRel_kerPairRel (f : A ⟶ B) : IsReflRel (kerPairRel f) := fun _ _ ↦ by simp
+
 /-- Every kernel-pair relation `kerPairRel f` is symmetric. -/
 lemma isSymmRel_kerPairRel [HasPullbacks C] (f : A ⟶ B) : IsSymmRel (kerPairRel f) := by
   rw [isSymmRel_iff_relates]
   intro W x y hxy; simpa only [relates_kerPairRel_iff, eq_comm] using hxy
+
 /-- Every kernel-pair relation `kerPairRel f` is transitive. -/
 lemma isTransRel_kerPairRel (f : A ⟶ B) : IsTransRel (kerPairRel f) := by
   intro W x y z hxy hyz; rw [relates_kerPairRel_iff] at hxy hyz ⊢; exact hxy.trans hyz
+
 /-- Every kernel-pair relation `kerPairRel f` is an internal equivalence relation. -/
 lemma isEquivRel_kerPairRel [HasPullbacks C] (f : A ⟶ B) : IsEquivRel (kerPairRel f) :=
   ⟨isReflRel_kerPairRel f, isSymmRel_kerPairRel f, isTransRel_kerPairRel f⟩
@@ -583,22 +630,28 @@ variable {A : C} [HasBinaryProduct A A] [HasPullbacks C]
 
 /-- Reflexivity of the underlying relation `R.rel`. -/
 lemma isRefl (R : EqRel A) : IsReflRel R.rel := R.isEquiv.isRefl
+
 /-- Symmetry of the underlying relation `R.rel`. -/
 lemma isSymm (R : EqRel A) : IsSymmRel R.rel := R.isEquiv.isSymm
+
 /-- Transitivity of the underlying relation `R.rel`. -/
 lemma isTrans (R : EqRel A) : IsTransRel R.rel := R.isEquiv.isTrans
+
 /-- The opposite of `R.rel` equals `R.rel`. -/
 @[simp] lemma opRel_eq (R : EqRel A) : opRel R.rel = R.rel := R.isSymm.opRel_eq
 
 /-- Partial order on `EqRel A` inherited from `Subobject (A ⨯ A)` via `EqRel.rel`. -/
 noncomputable instance instPartialOrder : PartialOrder (EqRel A) :=
   PartialOrder.lift EqRel.rel (fun _ _ ↦ EqRel.ext)
+
 /-- Definitional characterization of `R ≤ S` in `EqRel A`. -/
 lemma le_def {R S : EqRel A} : R ≤ S ↔ R.rel ≤ S.rel := Iff.rfl
+
 /-- Order comparison on constructors of `EqRel A`. -/
 @[simp, grind =] lemma mk_le_mk {r₁ r₂ : Subobject (A ⨯ A)}
     (h₁ : IsEquivRel r₁) (h₂ : IsEquivRel r₂) :
     (⟨r₁, h₁⟩ : EqRel A) ≤ ⟨r₂, h₂⟩ ↔ r₁ ≤ r₂ := Iff.rfl
+
 /-- `EqRel.rel` reflects and preserves order. -/
 lemma rel_le_rel_iff {R S : EqRel A} : R.rel ≤ S.rel ↔ R ≤ S := Iff.rfl
 
@@ -611,8 +664,10 @@ noncomputable instance instBoundedOrder : BoundedOrder (EqRel A) where
 
 /-- `EqRel A` is inhabited by the diagonal equivalence relation `⊥`. -/
 noncomputable instance instInhabited : Inhabited (EqRel A) := ⟨⊥⟩
+
 /-- The underlying relation of `⊥ : EqRel A` is `diagRel A`. -/
 @[simp, grind =] lemma bot_rel : (⊥ : EqRel A).rel = diagRel A := rfl
+
 /-- The underlying relation of `⊤ : EqRel A` is `⊤ : Subobject (A ⨯ A)`. -/
 @[simp, grind =] lemma top_rel : (⊤ : EqRel A).rel = ⊤ := rfl
 
@@ -636,6 +691,7 @@ noncomputable def toSubobjectOrderEmbedding : EqRel A ↪o Subobject (A ⨯ A) w
 lemma toSubobjectOrderEmbedding_def :
     (toSubobjectOrderEmbedding : EqRel A ↪o Subobject (A ⨯ A)) =
       ⟨⟨EqRel.rel, fun _ _ ↦ EqRel.ext⟩, Iff.rfl⟩ := rfl
+
 /-- Evaluating `EqRel.toSubobjectOrderEmbedding` returns the underlying relation `R.rel`. -/
 @[simp, grind =] lemma toSubobjectOrderEmbedding_apply (R : EqRel A) :
     toSubobjectOrderEmbedding R = R.rel := rfl
@@ -648,18 +704,23 @@ variable [HasPullbacks C]
 /-- Bundled kernel-pair equivalence relation `EqRel.kerPair f` of a morphism `f : A ⟶ B`. -/
 noncomputable def kerPair {A B : C} [HasBinaryProduct A A] [HasEqualizers C] (f : A ⟶ B) :
     EqRel A := ⟨kerPairRel f, isEquivRel_kerPairRel f⟩
+
 /-- Definitional unfolding of `CategoryTheory.EqRel.kerPair`. -/
 lemma kerPair_def {A B : C} [HasBinaryProduct A A] [HasEqualizers C] (f : A ⟶ B) :
     kerPair f = ⟨kerPairRel f, isEquivRel_kerPairRel f⟩ := rfl
+
 /-- The underlying relation of `EqRel.kerPair f` is `kerPairRel f`. -/
 @[simp, grind =] lemma kerPair_rel {A B : C} [HasBinaryProduct A A] [HasEqualizers C] (f : A ⟶ B) :
     (kerPair f).rel = kerPairRel f := rfl
+
 /-- The bundled kernel pair of `𝟙 A` is `⊥ : EqRel A`. -/
 @[simp] lemma kerPair_id (A : C) [HasBinaryProduct A A] [HasEqualizers C] :
     kerPair (𝟙 A) = (⊥ : EqRel A) := by ext : 1; simp
+
 /-- The bundled kernel pair of `terminal.from A` is `⊤ : EqRel A`. -/
 lemma kerPair_terminal_from (A : C) [HasBinaryProduct A A] [HasEqualizers C] [HasTerminal C] :
     kerPair (terminal.from A) = (⊤ : EqRel A) := by ext : 1; simp [kerPairRel_terminal_from]
+
 /-- Postcomposing `f : A ⟶ B` with a monomorphism `m : B ⟶ D` leaves `EqRel.kerPair` unchanged. -/
 lemma kerPair_comp_mono {A B D : C} [HasBinaryProduct A A] [HasEqualizers C]
     (f : A ⟶ B) (m : B ⟶ D) [Mono m] : kerPair (f ≫ m) = kerPair f :=
@@ -671,23 +732,30 @@ variable {A B : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
 /-- Preimage (pullback) of an internal equivalence relation `R : EqRel A` along `g : B ⟶ A`. -/
 noncomputable def pullback (g : B ⟶ A) (R : EqRel A) : EqRel B :=
   ⟨pullbackRel g R.rel, R.isEquiv.pullbackRel g⟩
+
 /-- Definitional unfolding of `CategoryTheory.EqRel.pullback`. -/
 lemma pullback_def (g : B ⟶ A) (R : EqRel A) :
     pullback g R = ⟨pullbackRel g R.rel, R.isEquiv.pullbackRel g⟩ := rfl
+
 /-- The underlying relation of `EqRel.pullback g R` is `pullbackRel g R.rel`. -/
 @[simp, grind =] lemma pullback_rel (g : B ⟶ A) (R : EqRel A) :
     (pullback g R).rel = pullbackRel g R.rel := rfl
+
 /-- Monotonicity of `EqRel.pullback g` with respect to equivalence-relation inclusion. -/
 lemma pullback_mono (g : B ⟶ A) {R S : EqRel A} (h : R ≤ S) : pullback g R ≤ pullback g S :=
   pullbackRel_mono g h
+
 /-- `EqRel.pullback g` preserves binary meets `⊓`. -/
 @[simp] lemma pullback_inf (g : B ⟶ A) (R S : EqRel A) :
     pullback g (R ⊓ S) = pullback g R ⊓ pullback g S := by ext : 1; simp
+
 /-- `EqRel.pullback g` preserves `⊤`. -/
 @[simp] lemma pullback_top (g : B ⟶ A) : pullback g (⊤ : EqRel A) = ⊤ := by ext : 1; simp
+
 /-- Pulling back `EqRel.kerPair f` along `g : B ⟶ A` gives `EqRel.kerPair (g ≫ f)`. -/
 lemma pullback_kerPair {D : C} [HasEqualizers C] (g : B ⟶ A) (f : A ⟶ D) :
     pullback g (kerPair f) = kerPair (g ≫ f) := EqRel.ext (pullbackRel_kerPairRel g f)
+
 /-- Pulling back `⊥ : EqRel A` along `g : B ⟶ A` yields `EqRel.kerPair g`. -/
 lemma pullback_bot [HasEqualizers C] (g : B ⟶ A) : pullback g (⊥ : EqRel A) = kerPair g := by
   ext : 1; simp [pullbackRel_diagRel]
@@ -697,6 +765,7 @@ end PullbackPair
 /-- Pulling back an equivalence relation along `𝟙 A` is the identity on `EqRel A`. -/
 @[simp] lemma pullback_id {A : C} [HasBinaryProduct A A] (R : EqRel A) : pullback (𝟙 A) R = R := by
   ext : 1; simp
+
 /-- Contravariant functoriality of `EqRel.pullback` under morphism composition. -/
 lemma pullback_comp {A B D : C} [HasBinaryProduct A A] [HasBinaryProduct B B]
     [HasBinaryProduct D D] (h : D ⟶ B) (g : B ⟶ A) (R : EqRel A) :
@@ -798,6 +867,7 @@ equivalence relation `r₁, r₂ : R₀ ⟶ A`. -/
 noncomputable def eqRelOfIsInternalEqRel {R₀ A : C} [HasBinaryProduct A A] [HasPullbacks C]
     (r₁ r₂ : R₀ ⟶ A) (h : IsInternalEqRel r₁ r₂) : EqRel A :=
   ⟨@Subobject.mk _ _ _ _ (Limits.prod.lift r₁ r₂) h.mono_prod_lift, h.isEquivRel_mk⟩
+
 /-- Definitional unfolding of `CategoryTheory.eqRelOfIsInternalEqRel`. -/
 lemma eqRelOfIsInternalEqRel_def {R₀ A : C} [HasBinaryProduct A A] [HasPullbacks C]
     (r₁ r₂ : R₀ ⟶ A) (h : IsInternalEqRel r₁ r₂) :

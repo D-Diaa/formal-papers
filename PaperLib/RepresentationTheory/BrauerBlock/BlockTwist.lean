@@ -39,39 +39,52 @@ section BlockTwistSemiring
 variable {k : Type u} {G : Type v} [CommSemiring k] [Monoid G]
 /-- **Block-twisting $k$-algebra automorphism** $\tau_\chi = \mathrm{charTwist}(\chi^{-1})$. -/
 noncomputable def blockTwist (χ : G →* kˣ) : k[G] ≃ₐ[k] k[G] := charTwist χ⁻¹
+
 theorem blockTwist_def (χ : G →* kˣ) : blockTwist χ = charTwist χ⁻¹ := (rfl)
+
 @[simp, grind =] theorem blockTwist_single (χ : G →* kˣ) (g : G) (a : k) : blockTwist χ (single g a)
     = single g (((χ g)⁻¹ : kˣ) * a) := by rw [blockTwist_def, charTwist_single, MonoidHom.inv_apply]
+
 /-- On basis elements `single g 1`, `blockTwist χ` multiplies by `(χ g)⁻¹`. -/
 theorem blockTwist_single_one (χ : G →* kˣ) (g : G) : blockTwist χ (single g (1 : k)) = single g
     (((χ g)⁻¹ : kˣ) : k) := by rw [blockTwist_single, mul_one]
+
 @[simp, grind =] theorem coeff_blockTwist (χ : G →* kˣ) (x : k[G]) (g : G) : (blockTwist χ x).coeff
     g = ((χ g)⁻¹ : kˣ) * x.coeff g := by rw [blockTwist_def, coeff_charTwist, MonoidHom.inv_apply]
+
 @[simp, grind =] theorem blockTwist_one : blockTwist (1 : G →* kˣ) = AlgEquiv.refl := by
   rw [blockTwist_def, show (1 : G →* kˣ)⁻¹ = 1 from MonoidHom.ext fun _ ↦ inv_one, charTwist_one]
+
 @[simp, grind =] theorem blockTwist_blockTwist (χ₁ χ₂ : G →* kˣ) (x : k[G]) : blockTwist χ₁
     (blockTwist χ₂ x) = blockTwist (χ₁ * χ₂) x := by
   rw [blockTwist_def, blockTwist_def, blockTwist_def, charTwist_charTwist,
     show (χ₁ * χ₂)⁻¹ = χ₁⁻¹ * χ₂⁻¹ from MonoidHom.ext fun _ ↦ mul_inv _ _]
+
 /-- Left-action composition law $\tau_{\chi_1 \chi_2}(x) = \tau_{\chi_1}(\tau_{\chi_2}(x))$. -/
 theorem blockTwist_mul (χ₁ χ₂ : G →* kˣ) (x : k[G]) : blockTwist (χ₁ * χ₂) x = blockTwist χ₁
     (blockTwist χ₂ x) := (blockTwist_blockTwist χ₁ χ₂ x).symm
+
 @[simp, grind =] theorem blockTwist_symm (χ : G →* kˣ) : (blockTwist χ).symm = blockTwist χ⁻¹ := by
   rw [blockTwist_def, blockTwist_def, charTwist_symm]
+
 @[simp, grind =] theorem charTwist_blockTwist (χ : G →* kˣ) (x : k[G]) : charTwist χ (blockTwist χ
     x) = x := by
   rw [blockTwist_def, charTwist_charTwist, (mul_inv_cancel χ : χ * χ⁻¹ = 1), charTwist_one]; rfl
+
 @[simp, grind =] theorem blockTwist_charTwist (χ : G →* kˣ) (x : k[G]) : blockTwist χ (charTwist χ
     x) = x := by
   rw [blockTwist_def, charTwist_charTwist, (inv_mul_cancel χ : χ⁻¹ * χ = 1), charTwist_one]; rfl
+
 /-- When $\chi^2 = 1$, `blockTwist χ` is involutive. -/
 theorem blockTwist_involutive {χ : G →* kˣ} (hχ : χ * χ = 1) : Function.Involutive (blockTwist χ) :=
   fun x ↦ by rw [blockTwist_blockTwist, hχ, blockTwist_one, AlgEquiv.coe_refl, id_eq]
+
 @[simp, grind =] theorem asAlgebraHom_charTwist_blockTwist {V : Type w} [AddCommMonoid V] [Module k
     V] (χ : G →* kˣ) (ρ : Representation k G V) (b : k[G]) : (Representation.charTwist χ
     ρ).asAlgebraHom (blockTwist χ b) = ρ.asAlgebraHom b := by
   rw [Representation.asAlgebraHom_charTwist, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom,
     charTwist_blockTwist]
+
 @[simp] theorem blockTwist_mem_center_iff (χ : G →* kˣ) {z : k[G]} : blockTwist χ z ∈
     Subalgebra.center k k[G] ↔ z ∈ Subalgebra.center k k[G] := by
   simp only [Subalgebra.mem_center_iff]
@@ -79,6 +92,7 @@ theorem blockTwist_involutive {χ : G →* kˣ} (hχ : χ * χ = 1) : Function.I
     fun h y ↦ ?_⟩
   simpa only [map_mul, AlgEquiv.apply_symm_apply] using
     congrArg (blockTwist χ) (h ((blockTwist χ).symm y))
+
 /-- **Corner $k$-algebra isomorphism** between `hb.Corner` and `hχb.Corner` via `blockTwist χ`. -/
 noncomputable def blockTwistCornerAlgEquiv (χ : G →* kˣ) {b : k[G]} (hb : IsIdempotentElem b) (hχb :
     IsIdempotentElem (blockTwist χ b)) : hb.Corner ≃ₐ[k] hχb.Corner :=
@@ -87,22 +101,27 @@ noncomputable def blockTwistCornerAlgEquiv (χ : G →* kˣ) {b : k[G]} (hb : Is
       change (hb.cornerEquiv (blockTwist χ).toRingEquiv (algebraMap k hb.Corner r)).1 = _
       rw [IsIdempotentElem.val_cornerEquiv_apply, IsIdempotentElem.Corner.val_algebraMap,
         IsIdempotentElem.Corner.val_algebraMap]; exact map_smul (blockTwist χ) r b }
+
 theorem blockTwistCornerAlgEquiv_def (χ : G →* kˣ) {b : k[G]} (hb : IsIdempotentElem b) (hχb :
     IsIdempotentElem (blockTwist χ b)) (x : hb.Corner) : blockTwistCornerAlgEquiv χ hb hχb x =
     hb.cornerEquiv (blockTwist χ).toRingEquiv x := (rfl)
+
 @[simp, grind =] theorem val_blockTwistCornerAlgEquiv_apply (χ : G →* kˣ) {b : k[G]} (hb :
     IsIdempotentElem b) (hχb : IsIdempotentElem (blockTwist χ b)) (x : hb.Corner) :
     (blockTwistCornerAlgEquiv χ hb hχb x).1 = blockTwist χ x.1 := hb.val_cornerEquiv_apply
     (blockTwist χ).toRingEquiv x
+
 @[simp, grind =] theorem val_blockTwistCornerAlgEquiv_symm_apply (χ : G →* kˣ) {b : k[G]} (hb :
     IsIdempotentElem b) (hχb : IsIdempotentElem (blockTwist χ b)) (y : hχb.Corner) :
     ((blockTwistCornerAlgEquiv χ hb hχb).symm y).1 = blockTwist χ⁻¹ y.1 :=
   (hb.val_cornerEquiv_symm_apply (blockTwist χ).toRingEquiv y).trans <| by
     change (blockTwist χ).symm y.1 = blockTwist χ⁻¹ y.1; rw [blockTwist_symm]
+
 private theorem map_mem_span_singleton (σ : k[G] →+* k[G]) {b x : k[G]} (hx : x ∈ Ideal.span ({b} :
     Set k[G])) : σ x ∈ Ideal.span ({σ b} : Set k[G]) := by
   obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.mp hx
   exact Ideal.mem_span_singleton'.mpr ⟨σ a, (map_mul σ a b).symm⟩
+
 /-- **Principal-ideal $k$-linear equivalence** between `Ideal.span {b}` and its `blockTwist χ`. -/
 noncomputable def blockTwistSpanLinearEquiv (χ : G →* kˣ) (b : k[G]) : Ideal.span ({b} : Set k[G])
     ≃ₗ[k] Ideal.span ({blockTwist χ b} : Set k[G]) where
@@ -116,12 +135,15 @@ noncomputable def blockTwistSpanLinearEquiv (χ : G →* kˣ) (b : k[G]) : Ideal
   right_inv y := Subtype.ext <| by dsimp only; rw [← blockTwist_symm, AlgEquiv.apply_symm_apply]
   map_add' x y := Subtype.ext (map_add (blockTwist χ) x.1 y.1)
   map_smul' r x := Subtype.ext (map_smul (blockTwist χ) r x.1)
+
 @[simp, grind =] theorem coe_blockTwistSpanLinearEquiv_apply (χ : G →* kˣ) (b : k[G]) (x :
     Ideal.span ({b} : Set k[G])) : (blockTwistSpanLinearEquiv χ b x : k[G]) = blockTwist χ x.1 :=
     (rfl)
+
 @[simp, grind =] theorem coe_blockTwistSpanLinearEquiv_symm_apply (χ : G →* kˣ) (b : k[G]) (y :
     Ideal.span ({blockTwist χ b} : Set k[G])) : ((blockTwistSpanLinearEquiv χ b).symm y : k[G]) =
     blockTwist χ⁻¹ y.1 := (rfl)
+
 @[simp] theorem finrank_span_blockTwist (χ : G →* kˣ) (b : k[G]) : Module.finrank k (Ideal.span
     ({blockTwist χ b} : Set k[G])) = Module.finrank k (Ideal.span ({b} : Set k[G])) :=
     (blockTwistSpanLinearEquiv χ b).symm.finrank_eq
@@ -134,6 +156,7 @@ variable {k : Type u} {G : Type v} [CommRing k] [Monoid G]
     : Representation.charTwistOfModule'SemilinearEquiv χ M (blockTwist χ b • m) = b •
     Representation.charTwistOfModule'SemilinearEquiv χ M m := by
   rw [map_smulₛₗ]; change charTwist χ (blockTwist χ b) • _ = _; rw [charTwist_blockTwist]
+
 @[simp] theorem blockTwist_mem_centralIdempotents_iff (χ : G →* kˣ) {e : k[G]} : blockTwist χ e ∈
     TauCeti.centralIdempotents k[G] ↔ e ∈ TauCeti.centralIdempotents k[G] :=
   ⟨fun h ↦ by
@@ -141,20 +164,25 @@ variable {k : Type u} {G : Type v} [CommRing k] [Monoid G]
       rwa [show (blockTwist χ).symm.toRingEquiv (blockTwist χ e) = e from
         (blockTwist χ).symm_apply_apply e] at h',
     fun h ↦ (blockTwist χ).toRingEquiv.map_mem_centralIdempotents h⟩
+
 theorem isBlockIdempotent_blockTwist_iff (χ : G →* kˣ) {b : k[G]} : Ring.IsBlockIdempotent
     (blockTwist χ b) ↔ Ring.IsBlockIdempotent b := (blockTwist χ).toRingEquiv.isBlockIdempotent_iff
+
 /-- `blockTwist χ` maps any block idempotent of `k[G]` to a block idempotent of `k[G]`. -/
 theorem _root_.Ring.IsBlockIdempotent.blockTwist (χ : G →* kˣ) {b : k[G]} (hb :
     Ring.IsBlockIdempotent b) : Ring.IsBlockIdempotent (MonoidAlgebra.blockTwist χ b) := hb.map
     (MonoidAlgebra.blockTwist χ).toRingEquiv
+
 /-- **Left `MulAction` of $G \to^* k^\times$ on `{b : k[G] // Ring.IsBlockIdempotent b}`**. -/
 noncomputable instance instMulActionBlockIdempotent : MulAction (G →* kˣ) {b : k[G] //
     Ring.IsBlockIdempotent b} where
   smul χ B := ⟨blockTwist χ B.1, B.2.blockTwist χ⟩
   one_smul B := Subtype.ext <| by change blockTwist 1 B.1 = B.1; simp
   mul_smul χ₁ χ₂ B := Subtype.ext (blockTwist_mul χ₁ χ₂ B.1)
+
 theorem smul_blockIdempotent_def (χ : G →* kˣ) (B : {b : k[G] // Ring.IsBlockIdempotent b}) : χ • B
     = ⟨blockTwist χ B.1, B.2.blockTwist χ⟩ := (rfl)
+
 @[simp, grind =] theorem coe_smul_blockIdempotent (χ : G →* kˣ) (B : {b : k[G] //
     Ring.IsBlockIdempotent b}) : ((χ • B : {b : k[G] // Ring.IsBlockIdempotent b}) : k[G]) =
     blockTwist χ B.1 := (rfl)
@@ -168,6 +196,7 @@ private theorem mapRingHom_blockTwist_of_eq (f : R →+* S) {ψ : G →* Rˣ} {�
     symm; rw [← mul_one (((θ g)⁻¹ : Sˣ) : S), ← map_one f, ← Units.mul_inv (ψ g), map_mul, ← h g,
       ← mul_assoc, Units.inv_mul, one_mul]
   ext g; rw [coeff_mapRingHom, coeff_blockTwist, coeff_blockTwist, coeff_mapRingHom, map_mul, hinv]
+
 @[simp, grind =] theorem mapRingHom_blockTwist_comp (f : R →+* S) (ψ : G →* Rˣ) (x : R[G]) :
     mapRingHom G f (blockTwist ψ x) = blockTwist ((Units.map (f : R →* S)).comp ψ) (mapRingHom G f
     x) := mapRingHom_blockTwist_of_eq f (fun _ ↦ rfl) x
@@ -182,6 +211,7 @@ variable {p : ℕ} {R : Type u} {F : Type v} {K : Type*} {G : Type w} [CommRing 
     mapRingHom G (algebraMap R F) (blockTwist (TauCeti.henselianCharLift (p := p) hπ_surj hπ_ker χ)
     x) = blockTwist χ (mapRingHom G (algebraMap R F) x) := mapRingHom_blockTwist_of_eq (algebraMap R
     F) (fun g ↦ (TauCeti.algebraMap_henselianCharLift (p := p) hπ_surj hπ_ker χ g).symm) x
+
 /-- **Compatibility of Henselian `centralLift` with character twisting** in $R[G]$. -/
 theorem centralLift_blockTwist (χ : G →* Fˣ) {b : F[G]} (hb : b ∈ TauCeti.centralIdempotents F[G])
     (hχb : blockTwist χ b ∈ TauCeti.centralIdempotents F[G]) : centralLift hπ_surj hπ_ker hχb =
@@ -189,6 +219,7 @@ theorem centralLift_blockTwist (χ : G →* Fˣ) {b : F[G]} (hb : b ∈ TauCeti.
     := (centralLift_eq_iff hπ_surj hπ_ker hχb ((blockTwist_mem_centralIdempotents_iff _).mpr
     (centralLift_mem_centralIdempotents hπ_surj hπ_ker hb))).mpr <| by
       rw [mapRingHom_blockTwist_henselianCharLift, mapRingHom_centralLift]
+
 /-- **Generic-fiber compatibility of `centralLift` with character twisting** in $K[G]$. -/
 theorem mapRingHom_centralLift_blockTwist (χ : G →* Fˣ) {b : F[G]} (hb : b ∈
     TauCeti.centralIdempotents F[G]) (hχb : blockTwist χ b ∈ TauCeti.centralIdempotents F[G]) :
@@ -216,11 +247,13 @@ theorem belongsToBlock_congr {k G M N : Type*} [Semiring k] [Monoid G] [AddCommM
     BelongsToBlock b N := by
   simp only [belongsToBlock_iff]; exact ⟨fun h n ↦ e.symm.injective (by rw [map_smul, h _]),
     fun h m ↦ e.injective (by rw [map_smul, h _])⟩
+
 theorem belongsToBlock_blockTwist_charTwist_asModule_iff {k G V : Type*} [CommSemiring k] [Monoid G]
     [AddCommMonoid V] [Module k V] (χ : G →* kˣ) (b : k[G]) (ρ : Representation k G V) :
     BelongsToBlock (blockTwist χ b) (Representation.charTwist χ ρ).asModule ↔ BelongsToBlock b
     ρ.asModule := by
   rw [belongsToBlock_asModule_iff, belongsToBlock_asModule_iff, asAlgebraHom_charTwist_blockTwist]
+
 /-- `(charTwist χ (ofModule' M)).asModule` belongs to `blockTwist χ b` iff $M$ belongs to `b`. -/
 theorem belongsToBlock_blockTwist_charTwist_ofModule'_iff {k : Type u} {G : Type v} [CommRing k]
     [Group G] (χ : G →* kˣ) (b : k[G]) (M : Type w) [AddCommGroup M] [Module k M] [Module k[G] M]
@@ -228,6 +261,7 @@ theorem belongsToBlock_blockTwist_charTwist_ofModule'_iff {k : Type u} {G : Type
     (Representation.ofModule' (k := k) (G := G) M)).asModule ↔ BelongsToBlock b M := by
   rw [belongsToBlock_blockTwist_charTwist_asModule_iff, belongsToBlock_congr
     (TauCeti.Representation.ofModule'AsModuleEquiv M)]
+
 theorem belongsToBlock_blockTwist_fdRep_charTwist_iff {k G : Type u} [Field k] [Group G] (χ : G →*
     kˣ) (b : k[G]) (W : FDRep k G) : BelongsToBlock (blockTwist χ b) (Representation.asModule
     (FDRep.of (Representation.charTwist χ W.ρ)).ρ) ↔ BelongsToBlock b (Representation.asModule W.ρ)
@@ -251,10 +285,12 @@ private noncomputable def charTwistOfModule'LinearEquivCharTwistFG (χ : G →* 
     M.obj)).asModule ≃ₗ[k[G]] (charTwistFG χ M : Type u) :=
     (_root_.Representation.tprodOfModule'LinearEquivCharTwist χ M.obj).symm.trans
     (tprodLinearEquivCharTwistFG χ M)
+
 private noncomputable def charTwistFGSemilinearEquiv (χ : G →* kˣ) (M : FGModuleCat.{u} k[G]) :
     (charTwistFG χ M : Type u) ≃ₛₗ[((MonoidAlgebra.charTwist χ).toRingEquiv : k[G] →+* k[G])] M.obj
     := (charTwistOfModule'LinearEquivCharTwistFG χ M).symm.trans
     (_root_.Representation.charTwistOfModule'SemilinearEquiv χ M.obj)
+
 private noncomputable def untwistCharTwistFGLinearEquiv (χ : G →* kˣ) {M N L : FGModuleCat.{u} k[G]}
     (eN : (charTwistFG χ M : Type u) ≃ₗ[k[G]] N) (eL : (charTwistFG χ⁻¹ N : Type u) ≃ₗ[k[G]] L) : (M
     : Type u) ≃ₗ[k[G]] L :=
@@ -266,14 +302,17 @@ private noncomputable def untwistCharTwistFGLinearEquiv (χ : G →* kˣ) {M N L
       refine congrArg (· • _) <| by
         change (MonoidAlgebra.charTwist χ⁻¹).symm ((MonoidAlgebra.charTwist χ).symm r) = r
         rw [MonoidAlgebra.charTwist_symm χ, AlgEquiv.symm_apply_apply] }
+
 @[simp] theorem finrank_charTwistFG (χ : G →* kˣ) (M : FGModuleCat.{u} k[G]) : Module.finrank k
     (charTwistFG χ M).obj = Module.finrank k M.obj := (linearEquivBaseOfCharTwistSemilinear χ
     (charTwistFGSemilinearEquiv χ M)).finrank_eq
+
 theorem belongsToBlock_blockTwist_charTwistFG_iff (χ : G →* kˣ) (b : k[G]) (M :
     FGModuleCat.{u} k[G]) : BelongsToBlock (blockTwist χ b) (charTwistFG χ M) ↔ BelongsToBlock b M
     := by
   rw [← belongsToBlock_congr (charTwistOfModule'LinearEquivCharTwistFG χ M),
     belongsToBlock_blockTwist_charTwist_ofModule'_iff]
+
 private noncomputable def charTwistOfModule'LinearEquivCharTwistProj (χ : G →* kˣ) (P :
     (finiteProjectiveModules k[G]).FullSubcategory) : (_root_.Representation.charTwist χ
     (_root_.Representation.ofModule' P.obj)).asModule ≃ₗ[k[G]] ((charTwistProj χ P).obj : Type u) :=
@@ -284,6 +323,7 @@ private noncomputable def charTwistOfModule'LinearEquivCharTwistProj (χ : G →
   exact (charTwistOfModule'LinearEquivCharTwistFG χ (FGModuleCat.of k[G] P.obj)).trans
     (((ModuleCat.isFG k[G]).ι.mapIso (CategoryTheory.eqToIso (fgModuleCat_of_charTwistProj χ
     P)).symm).toLinearEquiv)
+
 theorem belongsToBlock_blockTwist_charTwistProj_iff (χ : G →* kˣ) (b : k[G]) (P :
     (finiteProjectiveModules k[G]).FullSubcategory) : BelongsToBlock (blockTwist χ b) (charTwistProj
     χ P).obj ↔ BelongsToBlock b P.obj := by
@@ -296,6 +336,7 @@ variable {I : Type*} (S : I → FGModuleCat.{u} k[G]) [∀ i, IsSimpleModule k[G
 private theorem exists_charTwistFG_linearEquiv (hSexhaustive : IsExhaustiveSimpleFamily S)
     (χ : G →* kˣ) (i : I) : ∃ j, Nonempty ((charTwistFG χ (S i) : Type u) ≃ₗ[k[G]] S j) :=
   (isExhaustiveSimpleFamily_iff S).mp hSexhaustive (charTwistFG χ (S i)) inferInstance
+
 /-- **Character-twist permutation** of an exhaustive pairwise-nonisomorphic simple family `S`. -/
 noncomputable def charTwistSimpleIndexEquiv (χ : G →* kˣ) : Equiv.Perm I where
   toFun i := (exists_charTwistFG_linearEquiv S hSexhaustive χ i).choose
@@ -309,23 +350,28 @@ noncomputable def charTwistSimpleIndexEquiv (χ : G →* kˣ) : Equiv.Perm I whe
     obtain ⟨ej'⟩ := (exists_charTwistFG_linearEquiv S hSexhaustive χ _).choose_spec
     exact by_contra fun h ↦
       (hSnoniso (Ne.symm h)).false (untwistCharTwistFGLinearEquiv χ⁻¹ ei (inv_inv χ ▸ ej'))
+
 private noncomputable def charTwistSimpleIndexLinearEquiv (χ : G →* kˣ) (i : I) : (charTwistFG χ (S
     i) : Type u) ≃ₗ[k[G]] S (charTwistSimpleIndexEquiv S hSnoniso hSexhaustive χ i) :=
     (exists_charTwistFG_linearEquiv S hSexhaustive χ i).choose_spec.some
+
 @[simp] theorem charTwistSimpleIndexEquiv_eq_iff (χ : G →* kˣ) {i j : I} : charTwistSimpleIndexEquiv
     S hSnoniso hSexhaustive χ i = j ↔ Nonempty ((charTwistFG χ (S i) : Type u) ≃ₗ[k[G]] S j) :=
   ⟨fun h ↦ h ▸ ⟨charTwistSimpleIndexLinearEquiv S hSnoniso hSexhaustive χ i⟩,
     fun ⟨e⟩ ↦ by_contra fun hne ↦ (hSnoniso hne).false
       ((charTwistSimpleIndexLinearEquiv S hSnoniso hSexhaustive χ i).symm.trans e)⟩
+
 theorem belongsToBlock_blockTwist_charTwistSimpleIndexEquiv_iff (χ : G →* kˣ) (b : k[G]) (i
     : I) : BelongsToBlock (blockTwist χ b) (S (charTwistSimpleIndexEquiv S hSnoniso hSexhaustive χ
     i)) ↔ BelongsToBlock b (S i) := by
   rw [← belongsToBlock_congr (charTwistSimpleIndexLinearEquiv S hSnoniso hSexhaustive χ i),
     belongsToBlock_blockTwist_charTwistFG_iff]
+
 @[simp] theorem finrank_charTwistSimpleIndexEquiv (χ : G →* kˣ) (i : I) : Module.finrank k (S
     (charTwistSimpleIndexEquiv S hSnoniso hSexhaustive χ i)).obj = Module.finrank k (S i).obj := by
   rw [← ((charTwistSimpleIndexLinearEquiv S hSnoniso hSexhaustive χ i).restrictScalars
     k).finrank_eq, finrank_charTwistFG]
+
 private theorem nonempty_charTwistProj_linearEquiv_charTwistSimpleIndexEquiv {P : I →
     (finiteProjectiveModules k[G]).FullSubcategory} {f : ∀ m, (P m).obj →ₗ[k[G]] S m} (hf : ∀ m,
     IsProjectiveCover (f m)) (χ : G →* kˣ) (i : I) : Nonempty (((charTwistProj χ (P i)).obj : Type
@@ -377,6 +423,7 @@ theorem belongsToBlock_blockTwist_principalBlockIdempotent_ofLinearCharacter (χ
     χ).asModule := by
   rw [← Representation.charTwist_trivial χ, belongsToBlock_blockTwist_charTwist_asModule_iff]
   exact belongsToBlock_principalBlockIdempotent_trivial F G
+
 /-- **Principal-Block Twist Theorem**: if $V_\chi$ belongs to $b$, then $b = \tau_\chi(b_0)$. -/
 theorem eq_blockTwist_principalBlockIdempotent_of_belongsToBlock_ofLinearCharacter {b : F[G]} (hb :
     Ring.IsBlockIdempotent b) {χ : G →* Fˣ} (hχ : BelongsToBlock b (Representation.ofLinearCharacter
@@ -384,6 +431,7 @@ theorem eq_blockTwist_principalBlockIdempotent_of_belongsToBlock_ofLinearCharact
   have := (Representation.ofLinearCharacter χ).asModuleEquiv.toEquiv.nontrivial
   eq_of_isBlockIdempotent_of_belongsToBlock hb ((isBlockIdempotent_principalBlockIdempotent F
     G).blockTwist χ) hχ (belongsToBlock_blockTwist_principalBlockIdempotent_ofLinearCharacter χ)
+
 /-- If $\dim_F M = 1$ in block $b$, then $b = \tau_\chi(b_0)$ and $b_0 F[G] b_0 \simeq b F[G] b$. -/
 theorem exists_eq_blockTwist_principalBlockIdempotent_of_finrank_eq_one {M : Type w} [AddCommGroup
     M] [Module F M] [Module F[G] M] [IsScalarTower F F[G] M] {b : F[G]} (hb : Ring.IsBlockIdempotent
@@ -398,6 +446,7 @@ theorem exists_eq_blockTwist_principalBlockIdempotent_of_finrank_eq_one {M : Typ
     (TauCeti.Representation.asModuleLinearEquivOfEquiv e))).mp hM)
   subst hb_eq; exact ⟨χ, rfl, ⟨blockTwistCornerAlgEquiv χ
     (isBlockIdempotent_principalBlockIdempotent F G).isIdempotentElem hb.isIdempotentElem⟩⟩
+
 /-- **Modular degree-$1$ block transfer equivalence** between an arbitrary block and $b_0$. -/
 theorem exists_isBlockIdempotent_forall_finrank_eq_one_iff : (∃ b : F[G], Ring.IsBlockIdempotent b ∧
     ∀ (M : Type u) [AddCommGroup M] [Module F M] [Module F[G] M] [IsScalarTower F F[G] M],
@@ -473,6 +522,7 @@ theorem exists_eq_blockTwist_principalBlockIdempotent_of_ordinary_finrank_eq_one
       Module.finrank_baseChange]; rwa [Module.finrank_baseChange] at hK_fin
   exact (exists_eq_blockTwist_principalBlockIdempotent_of_finrank_eq_one (M :=
     (Representation.baseChange F L.toRepresentation).asModule) hb hF_b hF_fin).imp fun _ h ↦ h.1
+
 /-- **Ordinary rank-$1$ block transfer equivalence** between an arbitrary block and $b_0$. -/
 theorem exists_isBlockIdempotent_forall_ordinary_finrank_eq_one_iff (p : ℕ) [Fact p.Prime] [CharP F
     p] : (∃ (b : F[G]) (hb : Ring.IsBlockIdempotent b), ∀ (W : Type u) [AddCommGroup W] [Module K W]
@@ -525,6 +575,7 @@ namespace LinearBrauerChar
 /-- **Left action of $\mathrm{LBr}(G)$ on modular $p$-blocks** via `linearBrauerCharEquiv`. -/
 noncomputable instance instSMulBlockIdempotent : SMul (LinearBrauerChar p K G hπ_surj hπ_ker) {b :
     F[G] // Ring.IsBlockIdempotent b} := ⟨fun lam B ↦ linearBrauerCharEquiv hπ_surj hπ_ker lam • B⟩
+
 /-- **Left `MulAction` of $\mathrm{LBr}(G)$ on modular $p$-blocks**. -/
 noncomputable instance instMulActionBlockIdempotent : MulAction (LinearBrauerChar p K G hπ_surj
     hπ_ker) {b : F[G] // Ring.IsBlockIdempotent b} where
@@ -533,15 +584,19 @@ noncomputable instance instMulActionBlockIdempotent : MulAction (LinearBrauerCha
   mul_smul lam₁ lam₂ B := Subtype.ext <| by
     change blockTwist (linearBrauerCharEquiv hπ_surj hπ_ker (lam₁ * lam₂)) B.1 = _
     rw [map_mul, blockTwist_mul]; rfl
+
 theorem smul_blockIdempotent_def (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (B : {b : F[G] //
     Ring.IsBlockIdempotent b}) : lam • B = linearBrauerCharEquiv hπ_surj hπ_ker lam • B := (rfl)
+
 @[simp, grind =] theorem coe_smul_blockIdempotent (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (B :
     {b : F[G] // Ring.IsBlockIdempotent b}) : ((lam • B : {b : F[G] // Ring.IsBlockIdempotent b}) :
     F[G]) = blockTwist (linearBrauerCharEquiv hπ_surj hπ_ker lam) B.1 :=
     MonoidAlgebra.coe_smul_blockIdempotent _ B
+
 @[simp, grind =] theorem ofLinearCharacter_smul_blockIdempotent (χ : G →* Fˣ) (B : {b : F[G] //
     Ring.IsBlockIdempotent b}) : ofLinearCharacter (p := p) (K := K) hπ_surj hπ_ker χ • B = χ • B :=
   by rw [smul_blockIdempotent_def, linearBrauerCharEquiv_ofLinearCharacter]
+
 /-- On modular blocks, $\widehat{\lambda \cdot B} = \tau_{\hat{\lambda}}(\hat{b})$. -/
 theorem centralLift_smul_blockIdempotent (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (B : {b :
     F[G] // Ring.IsBlockIdempotent b}) : centralLift hπ_surj hπ_ker (lam •
@@ -549,6 +604,7 @@ theorem centralLift_smul_blockIdempotent (lam : LinearBrauerChar p K G hπ_surj 
     B.2.mem_centralIdempotents) := by
   rw [lam.lift_def, ← centralLift_blockTwist hπ_surj hπ_ker _ B.2.mem_centralIdempotents
     ((blockTwist_mem_centralIdempotents_iff _).mpr B.2.mem_centralIdempotents)]
+
 /-- Generic-fiber form of `centralLift_smul_blockIdempotent` in $K[G]$. -/
 theorem mapRingHom_centralLift_smul_blockIdempotent (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (B
     : {b : F[G] // Ring.IsBlockIdempotent b}) : mapRingHom G (algebraMap R K) (centralLift hπ_surj
@@ -564,14 +620,17 @@ variable {I : Type*} (S : I → FGModuleCat.{u} F[G]) [∀ i, IsSimpleModule F[G
 /-- **Modular simple-index permutation** induced by $\lambda \in \mathrm{LBr}(G)$ on `S`. -/
 noncomputable def smulSimpleIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker) : Equiv.Perm I
     := charTwistSimpleIndexEquiv S hSnoniso hSexhaustive (linearBrauerCharEquiv hπ_surj hπ_ker lam)
+
 theorem smulSimpleIndexEquiv_def (lam : LinearBrauerChar p K G hπ_surj hπ_ker) :
     smulSimpleIndexEquiv S hSnoniso hSexhaustive lam = charTwistSimpleIndexEquiv S hSnoniso
     hSexhaustive (linearBrauerCharEquiv hπ_surj hπ_ker lam) := (rfl)
+
 @[simp] theorem smulSimpleIndexEquiv_eq_iff (lam : LinearBrauerChar p K G hπ_surj hπ_ker) {i j : I}
     : smulSimpleIndexEquiv S hSnoniso hSexhaustive lam i = j ↔ Nonempty ((charTwistFG
     (linearBrauerCharEquiv hπ_surj hπ_ker lam) (S i) : Type u) ≃ₗ[F[G]] S j) :=
     charTwistSimpleIndexEquiv_eq_iff S hSnoniso hSexhaustive (linearBrauerCharEquiv hπ_surj hπ_ker
     lam)
+
 @[simp] theorem brauerCharacter_smulSimpleIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker)
     (i : I) : brauerCharacter (p := p) (K := K) hπ_surj hπ_ker (S (smulSimpleIndexEquiv S hSnoniso
     hSexhaustive lam i)) = ⇑lam * brauerCharacter hπ_surj hπ_ker (S i) := by
@@ -579,6 +638,7 @@ theorem smulSimpleIndexEquiv_def (lam : LinearBrauerChar p K G hπ_surj hπ_ker)
     (charTwistSimpleIndexLinearEquiv S hSnoniso hSexhaustive (linearBrauerCharEquiv hπ_surj hπ_ker
       lam) i), brauerCharacter_charTwistFG, Pi.mul_apply, ← lam.lift_def,
     lam.algebraMap_lift_pRegular]
+
 theorem smulSimpleIndexEquiv_eq_iff_brauerCharacter_eq [CharZero K] (lam : LinearBrauerChar p K G
     hπ_surj hπ_ker) {i j : I} : smulSimpleIndexEquiv S hSnoniso hSexhaustive lam i = j ↔
     brauerCharacter (p := p) (K := K) hπ_surj hπ_ker (S j) = ⇑lam * brauerCharacter hπ_surj hπ_ker
@@ -587,6 +647,7 @@ theorem smulSimpleIndexEquiv_eq_iff_brauerCharacter_eq [CharZero K] (lam : Linea
     hπ_surj hπ_ker, eq_comm, funext_iff, funext_iff]
   exact forall_congr' fun g ↦ by
     rw [brauerCharacter_charTwistFG, Pi.mul_apply, ← lam.lift_def, lam.algebraMap_lift_pRegular]
+
 /-- **Bijection $\mathrm{IBr}(B) \simeq \mathrm{IBr}(\lambda \cdot B)$** for a modular block $B$. -/
 noncomputable def smulBlockSimpleIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (B : {b :
     F[G] // Ring.IsBlockIdempotent b}) : {i : I // BelongsToBlock B.1 (S i)} ≃ {i : I //
@@ -594,14 +655,17 @@ noncomputable def smulBlockSimpleIndexEquiv (lam : LinearBrauerChar p K G hπ_su
   (smulSimpleIndexEquiv S hSnoniso hSexhaustive lam).subtypeEquiv fun i ↦ by
     rw [LinearBrauerChar.coe_smul_blockIdempotent, smulSimpleIndexEquiv_def,
       belongsToBlock_blockTwist_charTwistSimpleIndexEquiv_iff]
+
 @[simp, grind =] theorem coe_smulBlockSimpleIndexEquiv_apply (lam : LinearBrauerChar p K G hπ_surj
     hπ_ker) (B : {b : F[G] // Ring.IsBlockIdempotent b}) (x : {i : I // BelongsToBlock B.1 (S i)}) :
     (smulBlockSimpleIndexEquiv S hSnoniso hSexhaustive lam B x).1 = smulSimpleIndexEquiv S hSnoniso
     hSexhaustive lam x.1 := (rfl)
+
 @[simp, grind =] theorem coe_smulBlockSimpleIndexEquiv_symm_apply (lam : LinearBrauerChar p K G
     hπ_surj hπ_ker) (B : {b : F[G] // Ring.IsBlockIdempotent b}) (y : {i : I // BelongsToBlock (lam
     • B).1 (S i)}) : ((smulBlockSimpleIndexEquiv S hSnoniso hSexhaustive lam B).symm y).1 =
     (smulSimpleIndexEquiv S hSnoniso hSexhaustive lam).symm y.1 := (rfl)
+
 /-- **Projective character under `smulSimpleIndexEquiv`**: $\Phi_{e(i)} = \hat{\lambda} \Phi_i$. -/
 theorem projectiveModuleCharacter_smulSimpleIndexEquiv {P : I → (finiteProjectiveModules
     F[G]).FullSubcategory} {f : ∀ m, (P m).obj →ₗ[F[G]] S m} (hf : ∀ m, IsProjectiveCover (f m))
@@ -615,10 +679,12 @@ theorem projectiveModuleCharacter_smulSimpleIndexEquiv {P : I → (finiteProject
     finiteProjectiveModulesExactStructure F[G]) (ObjectProperty.isoMk _ eP.toModuleIso), ←
     projectiveModuleCharacter_def, projectiveModuleCharacter_charTwistProj (p := p) hπ_surj hπ_ker,
     lam.lift_def]
+
 @[simp] theorem finrank_smulSimpleIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (i : I) :
     Module.finrank F (S (smulSimpleIndexEquiv S hSnoniso hSexhaustive lam i)).obj = Module.finrank F
     (S i).obj := finrank_charTwistSimpleIndexEquiv S hSnoniso hSexhaustive (linearBrauerCharEquiv
     hπ_surj hπ_ker lam) i
+
 private theorem projectiveModuleCharacter_smulSimpleIndexEquiv_comp
     {P : I → (finiteProjectiveModules
     F[G]).FullSubcategory} {f : ∀ m, (P m).obj →ₗ[F[G]] S m} (hf : ∀ m, IsProjectiveCover (f m))
@@ -661,9 +727,11 @@ variable {J : Type*} (V : J → FGModuleCat.{u} K[G]) [∀ r, IsSimpleModule K[G
 noncomputable def smulOrdinaryIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker) : Equiv.Perm
     J := charTwistSimpleIndexEquiv V hVnoniso hVexhaustive ((Units.map (algebraMap R K : R →*
     K)).comp lam.lift)
+
 theorem smulOrdinaryIndexEquiv_def (lam : LinearBrauerChar p K G hπ_surj hπ_ker) :
     smulOrdinaryIndexEquiv V hVnoniso hVexhaustive lam = charTwistSimpleIndexEquiv V hVnoniso
     hVexhaustive ((Units.map (algebraMap R K : R →* K)).comp lam.lift) := (rfl)
+
 /-- **Bijection $\mathrm{Irr}(B) \simeq \mathrm{Irr}(\lambda \cdot B)$** on lifted blocks. -/
 noncomputable def smulBlockOrdinaryIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (B : {b
     : F[G] // Ring.IsBlockIdempotent b}) : {r : J // BelongsToBlock (mapRingHom G (algebraMap R K)
@@ -673,16 +741,19 @@ noncomputable def smulBlockOrdinaryIndexEquiv (lam : LinearBrauerChar p K G hπ_
   (smulOrdinaryIndexEquiv V hVnoniso hVexhaustive lam).subtypeEquiv fun r ↦ by
     rw [lam.mapRingHom_centralLift_smul_blockIdempotent B, smulOrdinaryIndexEquiv_def,
       belongsToBlock_blockTwist_charTwistSimpleIndexEquiv_iff]
+
 @[simp, grind =] theorem coe_smulBlockOrdinaryIndexEquiv_apply (lam : LinearBrauerChar p K G hπ_surj
     hπ_ker) (B : {b : F[G] // Ring.IsBlockIdempotent b}) (x : {r : J // BelongsToBlock (mapRingHom G
     (algebraMap R K) (centralLift hπ_surj hπ_ker B.2.mem_centralIdempotents)) (V r)}) :
     (smulBlockOrdinaryIndexEquiv V hVnoniso hVexhaustive lam B x).1 = smulOrdinaryIndexEquiv V
     hVnoniso hVexhaustive lam x.1 := (rfl)
+
 @[simp, grind =] theorem coe_smulBlockOrdinaryIndexEquiv_symm_apply (lam : LinearBrauerChar p K G
     hπ_surj hπ_ker) (B : {b : F[G] // Ring.IsBlockIdempotent b}) (y : {r : J // BelongsToBlock
     (mapRingHom G (algebraMap R K) (centralLift hπ_surj hπ_ker (lam • B).2.mem_centralIdempotents))
     (V r)}) : ((smulBlockOrdinaryIndexEquiv V hVnoniso hVexhaustive lam B).symm y).1 =
     (smulOrdinaryIndexEquiv V hVnoniso hVexhaustive lam).symm y.1 := (rfl)
+
 @[simp] theorem groupAlgebraCharacterK0_smulOrdinaryIndexEquiv (lam : LinearBrauerChar p K G hπ_surj
     hπ_ker) (r : J) (g : G) : groupAlgebraCharacterK0 K G (ExactK0.of (V (smulOrdinaryIndexEquiv V
     hVnoniso hVexhaustive lam r))) g = algebraMap R K ((lam.lift g : Rˣ) : R) *
@@ -695,10 +766,12 @@ noncomputable def smulBlockOrdinaryIndexEquiv (lam : LinearBrauerChar p K G hπ_
     (charTwistSimpleIndexLinearEquiv V hVnoniso hVexhaustive χK r).toModuleIso),
     exactK0_of_charTwistFG, map_mul, Pi.mul_apply, ← hK,
     groupAlgebraCharacterK0_fdRepK0RingEquiv_of, FDRep.char_ofLinearCharacter]; rfl
+
 @[simp] theorem finrank_smulOrdinaryIndexEquiv (lam : LinearBrauerChar p K G hπ_surj hπ_ker) (r : J)
     : Module.finrank K (V (smulOrdinaryIndexEquiv V hVnoniso hVexhaustive lam r)).obj =
     Module.finrank K (V r).obj := finrank_charTwistSimpleIndexEquiv V hVnoniso hVexhaustive
     ((Units.map (algebraMap R K : R →* K)).comp lam.lift) r
+
 /-- Linear Brauer character twisting preserves ordinary character degrees $\chi_r(1)$. -/
 theorem groupAlgebraCharacterK0_smulOrdinaryIndexEquiv_one (lam : LinearBrauerChar p K G
     hπ_surj hπ_ker) (r : J) : groupAlgebraCharacterK0 K G (ExactK0.of (V (smulOrdinaryIndexEquiv V
@@ -713,6 +786,7 @@ private noncomputable def baseChangeLinearCharEquiv {A : Type u} [CommRing A] [A
   isIntertwining' g := TensorProduct.AlgebraTensorModule.ext fun a r ↦ by
     simp [_root_.Representation.ofLinearCharacter_apply, LinearMap.baseChange_tmul,
       Algebra.smul_def, hχA g, mul_assoc, mul_left_comm]
+
 private theorem decompositionMapK0_charTwistFG (χ : G →* Fˣ) (W : FGModuleCat.{u} K[G]) :
     decompositionMapK0 (K := K) hπ_surj hπ_ker (ExactK0.of (charTwistFG ((Units.map (algebraMap R K
     : R →* K)).comp (henselianCharLift (p := p) hπ_surj hπ_ker χ)) W)) = ExactK0.of (asModuleFG
@@ -732,6 +806,7 @@ private theorem decompositionMapK0_charTwistFG (χ : G →* Fˣ) (W : FGModuleCa
     exact ExactK0.of_congr (Representation.asModuleLinearEquivOfEquiv (baseChangeLinearCharEquiv ψ χ
       fun x ↦ (algebraMap_henselianCharLift (p := p) hπ_surj hπ_ker χ x).symm)).toFGModuleCatIso
   rw [exactK0_of_charTwistFG, map_mul, hd]
+
 /-- **Decomposition matrix invariance** under linear Brauer character twisting. -/
 theorem decompositionMatrix_smulOrdinaryIndexEquiv_smulSimpleIndexEquiv {J I : Type*}
     [Finite I] (V : J → FGModuleCat.{u} K[G]) [∀ r, IsSimpleModule K[G] (V r)] (hVnoniso : Pairwise
@@ -766,6 +841,7 @@ theorem eq_smul_principalBlockIdempotent_of_brauerCharacter_eq (B : {b : F[G] //
     rw [hφ, ← LinearBrauerChar.coe_ofLinearCharacter, ofLinearCharacter_linearBrauerCharEquiv]
   exact Subtype.ext (eq_blockTwist_principalBlockIdempotent_of_belongsToBlock_ofLinearCharacter B.2
     ((belongsToBlock_congr e).mp hB))
+
 /-- If simple $M$ in $B$ has $\varphi_M(1) = 1$, then $B = \lambda \cdot B_0 \simeq B_0$. -/
 theorem exists_eq_smul_principalBlockIdempotent_of_brauerCharacter_one_eq_one (B : {b : F[G] //
     Ring.IsBlockIdempotent b}) (M : FGModuleCat.{u} F[G]) [IsSimpleModule F[G] M] (hB :
@@ -782,6 +858,7 @@ theorem exists_eq_smul_principalBlockIdempotent_of_brauerCharacter_one_eq_one (B
     G) := congrArg Subtype.val hBeq
   exact ⟨lam, rfl, hBeq, ⟨blockTwistCornerAlgEquiv _ (isBlockIdempotent_principalBlockIdempotent F
     G).isIdempotentElem hb.isIdempotentElem⟩⟩
+
 /-- **Brauer character degree-$1$ block transfer equivalence** to the principal block $b_0$. -/
 theorem exists_isBlockIdempotent_forall_brauerCharacter_one_eq_one_iff {I : Type*} (S : I →
     FGModuleCat.{u} F[G]) [∀ i, IsSimpleModule F[G] (S i)] (hSexhaustive : IsExhaustiveSimpleFamily
@@ -801,6 +878,7 @@ theorem exists_isBlockIdempotent_forall_brauerCharacter_one_eq_one_iff {I : Type
     belongsToBlock_blockTwist_charTwistFG_iff]; exact hi₀)
   rwa [← brauerCharacter_congr hπ_surj hπ_ker ej, brauerCharacter_charTwistFG, val_one_pRegularSet,
     map_one, Units.val_one, map_one, one_mul] at h1
+
 include p in
 /-- **Ordinary character degree-$1$ block transfer equivalence** to the principal block $b_0$. -/
 theorem exists_isBlockIdempotent_forall_ordinary_character_one_eq_one_iff {J : Type*} (V : J →
@@ -840,6 +918,7 @@ theorem pRegularPairing_brauerCharacter_smulSimpleIndexEquiv (lam : LinearBrauer
     hπ_surj hπ_ker (S i)) (brauerCharacter hπ_surj hπ_ker (S j)) := by
   rw [brauerCharacter_smulSimpleIndexEquiv, brauerCharacter_smulSimpleIndexEquiv,
     pRegularPairing_linearBrauerChar_mul]
+
 /-- `smulSimpleIndexEquiv` preserves `pRegularPairing` of projective characters on $G^0$. -/
 theorem pRegularPairing_projectiveModuleCharacter_smulSimpleIndexEquiv
     {P : I → (finiteProjectiveModules
@@ -854,6 +933,7 @@ theorem pRegularPairing_projectiveModuleCharacter_smulSimpleIndexEquiv
   rw [projectiveModuleCharacter_smulSimpleIndexEquiv_comp S hSnoniso hSexhaustive hf,
     projectiveModuleCharacter_smulSimpleIndexEquiv_comp S hSnoniso hSexhaustive hf,
     pRegularPairing_linearBrauerChar_mul]
+
 /-- `smulSimpleIndexEquiv` preserves `pRegularPairing` between Brauer and projective characters. -/
 theorem pRegularPairing_brauerCharacter_projectiveModuleCharacter_smulSimpleIndexEquiv {P : I →
     (finiteProjectiveModules F[G]).FullSubcategory} {f : ∀ m, (P m).obj →ₗ[F[G]] S m} (hf : ∀ m,
@@ -866,6 +946,7 @@ theorem pRegularPairing_brauerCharacter_projectiveModuleCharacter_smulSimpleInde
   rw [brauerCharacter_smulSimpleIndexEquiv,
     projectiveModuleCharacter_smulSimpleIndexEquiv_comp S hSnoniso
     hSexhaustive hf, pRegularPairing_linearBrauerChar_mul]
+
 /-- `smulOrdinaryIndexEquiv` preserves the ordinary character inner product on $G$. -/
 theorem sum_groupAlgebraCharacterK0_smulOrdinaryIndexEquiv_mul_inv {J : Type*} (V : J →
     FGModuleCat.{u} K[G]) [∀ r, IsSimpleModule K[G] (V r)] (hVnoniso : Pairwise fun r s ↦ IsEmpty
@@ -884,6 +965,7 @@ section TriadicBlockTwistWitness
 /-- Local $\mathbb{Z}_3$-algebra structure on $\mathbb{F}_3$ via `PadicInt.toZMod`. -/
 noncomputable local instance instAlgebraPadicIntThreeZModThree : Algebra ℤ_[3] (ZMod 3) :=
   (PadicInt.toZMod (p := 3)).toAlgebra
+
 /-- **`[Nontrivial]` triadic $C_2$ witness**: `cyclicTwoSignZModThree` swaps $b_0$ and $1 - b_0$. -/
 theorem triadic_cyclicTwo_blockTwist_principalBlockIdempotent_witness :
     let G := Multiplicative (ZMod 2); let b₀ := principalBlockIdempotent (ZMod 3) G

@@ -80,17 +80,21 @@ def boundaryWord (D : SignedChordDiagram k) (hk : 0 < k) : List (Fin k × Bool) 
   List.ofFn fun j : Fin (2 * k) ↦
     let q := arrivalPoint k ((D.stepPerm ^ j.1) (⟨0, by omega⟩, true))
     (D.rgsCode.1 q, decide (q = leftEndpointEmb D.matching (D.rgsCode.1 q)))
+
 @[simp, grind =] theorem boundaryWord_length (D : SignedChordDiagram k) (hk : 0 < k) :
     (D.boundaryWord hk).length = 2 * k := by simp [boundaryWord]
+
 @[simp] theorem boundaryWord_ne_nil (D : SignedChordDiagram k) (hk : 0 < k) :
     D.boundaryWord hk ≠ [] := fun h ↦ by
   have := congrArg List.length h; rw [boundaryWord_length, List.length_nil] at this; omega
+
 private theorem boundaryWord_getElem (D : SignedChordDiagram k) (hk : 0 < k)
     (t : ℕ) (ht : t < (D.boundaryWord hk).length) :
     (D.boundaryWord hk)[t] =
       let q := arrivalPoint k ((D.stepPerm ^ t) (⟨0, by omega⟩, true))
       (D.rgsCode.1 q, decide (q = leftEndpointEmb D.matching (D.rgsCode.1 q))) := by
   simp only [boundaryWord, List.getElem_ofFn]
+
 private theorem boundaryWord_link_count (D : SignedChordDiagram k) (hk : 0 < k) (hD : D.IsOneCycle)
     (e : Fin k × Bool) :
     (D.boundaryWord hk).count (e.1, !e.2) + (D.boundaryWord hk).count e = 2 := by
@@ -107,9 +111,11 @@ private theorem boundaryWord_link_count (D : SignedChordDiagram k) (hk : 0 < k) 
       · subst hi; cases b <;> cases b₀ <;> simp <;> omega
       · simp [hi]
   rw [← hsplit, hmap]; exact ((isOneCycle_iff_visitSequence hk).mp hD).2 e.1
+
 private theorem finRotate_symm_val_eq {n m : ℕ} (h : n = m) (i : Fin n) (j : Fin m)
     (hij : i.1 = j.1) : ((finRotate n).symm i).1 = ((finRotate m).symm j).1 := by
   subst h; rw [Fin.ext hij]
+
 private theorem boundaryWord_vertexLink_connected (D : SignedChordDiagram k) (hk : 0 < k)
     (hD : D.IsOneCycle) (a b : Fin k × Bool) :
     Nonempty (((PolygonalComplex.polygon (D.boundaryWord hk)
@@ -177,6 +183,7 @@ private theorem boundaryWord_vertexLink_connected (D : SignedChordDiagram k) (hk
     rw [sub_eq_add_neg, zpow_add, zpow_neg_one, Equiv.Perm.mul_apply, Equiv.Perm.inv_def]
     obtain ⟨p1⟩ := hstep_rot ((finRotate (2 * k)).symm pa); rw [Equiv.apply_symm_apply] at p1
     obtain ⟨p2⟩ := ih ((finRotate (2 * k)).symm pa); exact ⟨p1.reverse.comp p2⟩
+
 /-- The **one-vertex one-face closed polygonal surface model** associated to a one-cycle signed
 chord diagram `D` with `0 < k` chords. -/
 def toSurfaceModel (D : SignedChordDiagram k) (hk : 0 < k) (hD : D.IsOneCycle) : SurfaceModel where
@@ -186,11 +193,13 @@ def toSurfaceModel (D : SignedChordDiagram k) (hk : 0 < k) (hD : D.IsOneCycle) :
   hasSurfaceLink := PolygonalComplex.hasSurfaceLink_polygon (⟨0, hk⟩, true)
     (fun b ↦ boundaryWord_vertexLink_connected D hk hD (⟨0, hk⟩, true) b)
     (Or.inl fun e ↦ boundaryWord_link_count D hk hD e)
+
 /-- The Euler characteristic of `D.toSurfaceModel hk hD` is `2 - k`. -/
 @[simp, grind =] theorem eulerChar_toSurfaceModel (D : SignedChordDiagram k) (hk : 0 < k)
     (hD : D.IsOneCycle) : (D.toSurfaceModel hk hD).eulerChar = 2 - (k : ℤ) := by
   change (PolygonalComplex.polygon (D.boundaryWord hk) (boundaryWord_ne_nil D hk)).eulerChar = _
   rw [PolygonalComplex.eulerChar_polygon, Nat.card_eq_fintype_card, Fintype.card_fin]
+
 /-- `D.toSurfaceModel hk hD` is a closed surface (zero boundary darts). -/
 @[simp, grind =] theorem boundaryDarts_toSurfaceModel (D : SignedChordDiagram k) (hk : 0 < k)
     (hD : D.IsOneCycle) : (D.toSurfaceModel hk hD).boundaryDarts = ∅ := by
@@ -201,6 +210,7 @@ def toSurfaceModel (D : SignedChordDiagram k) (hk : 0 < k) (hD : D.IsOneCycle) :
     (PolygonalComplex.linkDegree_polygon (D.boundaryWord hk) (boundaryWord_ne_nil D hk) e').trans
       (boundaryWord_link_count D hk hD e')
   omega
+
 /-- The polygonal surface model `D.toSurfaceModel hk hD` is orientable iff `D` is orientable. -/
 theorem isOrientable_toSurfaceModel_iff (D : SignedChordDiagram k) (hk : 0 < k)
     (hD : D.IsOneCycle) :
@@ -310,6 +320,7 @@ theorem isOrientable_toSurfaceModel_iff (D : SignedChordDiagram k) (hk : 0 < k)
     · rw [hcode_eq, hb', ha']; simp [rgsCode_val_eq, D.matching.apply_ne]
     · rw [hcode_eq, hb', ha']; simp [rgsCode_val_eq, D.matching.apply_ne]
     · exact absurd (hb'.trans ha'.symm) hq_ne
+
 /-- The dual polygonal surface model `(D.dual hD).toSurfaceModel` has the same Euler characteristic
 and orientability as `D.toSurfaceModel`. -/
 theorem eulerChar_and_isOrientable_toSurfaceModel_dual (D : SignedChordDiagram k) (hk : 0 < k)
@@ -328,23 +339,28 @@ theorem eulerChar_and_isOrientable_toSurfaceModel_dual (D : SignedChordDiagram k
 def parallelTwoChordDiagram : SignedChordDiagram 2 :=
   orientableOfMatching
     (PerfectMatching.mk (Equiv.swap 0 1 * Equiv.swap 2 3) (by decide) (by decide))
+
 /-- The underlying matching permutation of `parallelTwoChordDiagram`. -/
 @[simp, grind =] theorem parallelTwoChordDiagram_matching_val :
     parallelTwoChordDiagram.matching.val = Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 := by
   rw [parallelTwoChordDiagram, orientableOfMatching_matching, PerfectMatching.val_mk]
+
 /-- Every endpoint of `parallelTwoChordDiagram` carries sign `true`. -/
 @[simp, grind =] theorem parallelTwoChordDiagram_sign (p : Fin 4) :
     parallelTwoChordDiagram.sign p = true := by
   rw [parallelTwoChordDiagram, orientableOfMatching_sign]
+
 private theorem isOneCycle_of_period {D : SignedChordDiagram k} (hk : 0 < k)
     (hret : (D.stepPerm ^ (2 * k)) (⟨0, by omega⟩, true) = (⟨0, by omega⟩, true))
     (hmin : ∀ i, 0 < i → i < 2 * k →
       (D.stepPerm ^ i) (⟨0, by omega⟩, true) ≠ (⟨0, by omega⟩, true)) : D.IsOneCycle :=
   (oneCycle_iff_period_eq hk (⟨0, by omega⟩, true) (by omega) hret hmin).mpr rfl
+
 private theorem not_isOneCycle_of_short_return {D : SignedChordDiagram k} (hk : 0 < k)
     {m : ℕ} (hm0 : 0 < m) (hmlt : m < 2 * k)
     (hret : (D.stepPerm ^ m) (⟨0, by omega⟩, true) = (⟨0, by omega⟩, true)) : ¬ D.IsOneCycle :=
   fun hD ↦ (oneCycle_period_eq hk hD (⟨0, by omega⟩, true)).2.1 m hm0 hmlt hret
+
 private theorem stepPerm_twistedTwoChordDiagram_apply (p : Fin 4) (ε : Bool) :
     twistedTwoChordDiagram.stepPerm (p, ε) =
       let q := if ε then finRotate 4 p else (finRotate 4).symm p
@@ -356,6 +372,7 @@ private theorem stepPerm_twistedTwoChordDiagram_apply (p : Fin 4) (ε : Bool) :
       (if ε then finRotate 4 p else (finRotate 4).symm p) = 2
   · rw [ite_eq_left h, ite_eq_left h]; rfl
   · rw [ite_eq_right h, ite_eq_right h]; rfl
+
 /-- The `ℝP²` diagram (`0, 0` with `-`) is one-cycle. -/
 theorem isOneCycle_singleTwisted : singleTwisted.IsOneCycle := by
   have hs (p : Fin 2) (ε : Bool) : singleTwisted.stepPerm (p, ε) =
@@ -367,11 +384,13 @@ theorem isOneCycle_singleTwisted : singleTwisted.IsOneCycle := by
   refine isOneCycle_of_period Nat.one_pos (by simp [pow_two, Equiv.Perm.mul_apply, h1, h2])
     fun i hi0 hi2 ↦ ?_
   interval_cases i; simp [h1]
+
 /-- The untwisted 1-chord diagram (`0, 0` with `+`, having 2 boundary cycles) is not one-cycle. -/
 theorem not_isOneCycle_singleUntwisted : ¬ singleUntwisted.IsOneCycle :=
   not_isOneCycle_of_short_return Nat.one_pos (m := 1) (by omega) (by omega) <| by
     simp only [pow_one, stepPerm_apply, arrivalPoint_apply, singleUntwisted_matching_val,
       singleUntwisted_sign]; decide
+
 /-- The orientable torus diagram (`0, 1, 0, 1` with `+, +`) is one-cycle. -/
 theorem isOneCycle_torusDiagram : torusDiagram.IsOneCycle := by
   have hs (p : Fin 4) (ε : Bool) : torusDiagram.stepPerm (p, ε) =
@@ -386,6 +405,7 @@ theorem isOneCycle_torusDiagram : torusDiagram.IsOneCycle := by
   refine isOneCycle_of_period (by omega)
     (by simp [pow_succ', Equiv.Perm.mul_apply, h1, h2, h3, h4]) fun i hi0 hi4 ↦ ?_
   interval_cases i <;> simp [pow_succ', Equiv.Perm.mul_apply, h1, h2, h3]
+
 /-- The twisted 2-chord diagram (`0, 1, 0, 1` with `+, -`) is one-cycle. -/
 theorem isOneCycle_twistedTwoChordDiagram : twistedTwoChordDiagram.IsOneCycle := by
   have h1 : twistedTwoChordDiagram.stepPerm (0, true) = (3, false) := by
@@ -399,6 +419,7 @@ theorem isOneCycle_twistedTwoChordDiagram : twistedTwoChordDiagram.IsOneCycle :=
   refine isOneCycle_of_period (by omega)
     (by simp [pow_succ', Equiv.Perm.mul_apply, h1, h2, h3, h4]) fun i hi0 hi4 ↦ ?_
   interval_cases i <;> simp [pow_succ', Equiv.Perm.mul_apply, h1, h2, h3]
+
 /-- `parallelTwoChordDiagram` is not one-cycle. -/
 theorem not_isOneCycle_parallelTwoChordDiagram : ¬ parallelTwoChordDiagram.IsOneCycle := by
   have hm : parallelTwoChordDiagram.matching.val = Equiv.swap (0 : Fin 4) 1 * Equiv.swap 2 3 := by
@@ -407,6 +428,7 @@ theorem not_isOneCycle_parallelTwoChordDiagram : ¬ parallelTwoChordDiagram.IsOn
     rw [parallelTwoChordDiagram, orientableOfMatching_sign]
   exact not_isOneCycle_of_short_return (by omega) (m := 1) (by omega) (by omega) <| by
     simp only [pow_one, stepPerm_apply, arrivalPoint_apply, hm, hs]; decide
+
 /-- The `ℝP²` diagram is self-dual up to dihedral equivalence. -/
 theorem equivalent_dual_singleTwisted :
     Equivalent (singleTwisted.dual isOneCycle_singleTwisted) singleTwisted := by
@@ -428,6 +450,7 @@ theorem equivalent_dual_singleTwisted :
         rw [← hmp, (singleTwisted.dual isOneCycle_singleTwisted).sign_matching]
     rw [hsame, Bool.eq_false_iff.mpr hp₀, singleTwisted_sign]
   exact SignedChordDiagram.ext hm hs
+
 /-- The orientable torus diagram (`0, 1, 0, 1` with `+, +`) is self-dual up to dihedral
 equivalence. -/
 theorem equivalent_dual_torusDiagram :

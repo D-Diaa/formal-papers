@@ -545,6 +545,7 @@ private lemma finrank_harmonicSubmodule_fin_two_le (d : ℕ) :
 private def embedFin2To3 : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.proj 0).smulRight (EuclideanSpace.single 0 1) +
     (EuclideanSpace.proj 1).smulRight (EuclideanSpace.single 1 1)
+
 private def projFin3To2 : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.proj 0).smulRight (EuclideanSpace.single 0 1) +
     (EuclideanSpace.proj 1).smulRight (EuclideanSpace.single 1 1)
@@ -786,6 +787,7 @@ theorem exists_norm_iteratedFDeriv_eval_le_of_one_le {m : ℕ} (hm : 1 ≤ m) (k
         (by positivity)).trans_eq (by ring))
 
 private def cutoffBump0 : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def etaCutoff (t : ℝ) : ℝ := if t ≤ 0 then 1 else cutoffBump0 t
 
 private lemma etaCutoff_of_lt_half {t : ℝ} (ht : t < 1 / 2) : etaCutoff t = 1 := by

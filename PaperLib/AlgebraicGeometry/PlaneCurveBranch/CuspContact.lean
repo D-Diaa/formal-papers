@@ -30,6 +30,7 @@ open scoped TauCeti.AlgebraicGeometry Topology
 namespace AlgebraicGeometry
 
 private noncomputable abbrev PlaneGerm := analyticGerms ℂ (0 : Fin 2 → ℂ)
+
 private noncomputable abbrev LineGerm := analyticGerms ℂ (0 : ℂ)
 
 private lemma ofAnalyticAt_pow_ℂ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

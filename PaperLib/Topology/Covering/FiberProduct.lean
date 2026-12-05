@@ -98,8 +98,10 @@ variable {X Y Z : Type*} {f : X → Y} {g : Z → Y}
 
 /-- First projection of `commEquiv` equals the original second projection. -/
 @[simp, grind =] theorem fst_commEquiv (w : f.Pullback g) : (commEquiv w).fst = w.snd := rfl
+
 /-- Second projection of `commEquiv` equals the original first projection. -/
 @[simp, grind =] theorem snd_commEquiv (w : f.Pullback g) : (commEquiv w).snd = w.fst := rfl
+
 /-- `commEquiv` is its own inverse. -/
 @[simp] theorem commEquiv_symm : (commEquiv (f := f) (g := g)).symm = commEquiv := rfl
 
@@ -117,21 +119,27 @@ neither a topology on `Y` nor continuity of `f` or `g`. -/
 /-- Underlying equivalence of `commHomeomorph` is `commEquiv`. -/
 @[simp] theorem commHomeomorph_toEquiv :
     (commHomeomorph (f := f) (g := g)).toEquiv = commEquiv := rfl
+
 /-- First projection of `commHomeomorph` equals the original second projection. -/
 @[simp, grind =] theorem fst_commHomeomorph (w : f.Pullback g) :
     (commHomeomorph w).fst = w.snd := rfl
+
 /-- Second projection of `commHomeomorph` equals the original first projection. -/
 @[simp, grind =] theorem snd_commHomeomorph (w : f.Pullback g) :
     (commHomeomorph w).snd = w.fst := rfl
+
 /-- `commHomeomorph` is its own inverse. -/
 @[simp] theorem commHomeomorph_symm :
     (commHomeomorph (f := f) (g := g)).symm = commHomeomorph := rfl
+
 /-- Composing `Pullback.fst` with `commHomeomorph` yields `Pullback.snd`. -/
 @[simp] theorem fst_comp_commHomeomorph :
     (Pullback.fst : g.Pullback f → Z) ∘ ⇑(commHomeomorph (f := f) (g := g)) = Pullback.snd := rfl
+
 /-- Composing `Pullback.snd` with `commHomeomorph` yields `Pullback.fst`. -/
 @[simp] theorem snd_comp_commHomeomorph :
     (Pullback.snd : g.Pullback f → X) ∘ ⇑(commHomeomorph (f := f) (g := g)) = Pullback.fst := rfl
+
 /-- `commHomeomorph` commutes with the base projection `Pullback.base`. -/
 @[simp] theorem base_comp_commHomeomorph :
     (Pullback.base : g.Pullback f → Y) ∘ ⇑(commHomeomorph (f := f) (g := g)) = Pullback.base :=
@@ -154,9 +162,11 @@ variable {X Y Z : Type*}
 
 /-- Evaluation of `idLeftEquiv` extracts the second coordinate. -/
 @[simp, grind =] theorem idLeftEquiv_apply (g : Z → Y) (w) : idLeftEquiv g w = w.snd := rfl
+
 /-- First coordinate of `(idLeftEquiv g).symm z` is `g z`. -/
 @[simp, grind =] theorem fst_idLeftEquiv_symm (g : Z → Y) (z : Z) :
     ((idLeftEquiv g).symm z).fst = g z := rfl
+
 /-- Second coordinate of `(idLeftEquiv g).symm z` is `z`. -/
 @[simp, grind =] theorem snd_idLeftEquiv_symm (g : Z → Y) (z : Z) :
     ((idLeftEquiv g).symm z).snd = z := rfl
@@ -170,9 +180,11 @@ variable {X Y Z : Type*}
 
 /-- Evaluation of `idRightEquiv` extracts the first coordinate. -/
 @[simp, grind =] theorem idRightEquiv_apply (f : X → Y) (w) : idRightEquiv f w = w.fst := rfl
+
 /-- First coordinate of `(idRightEquiv f).symm x` is `x`. -/
 @[simp, grind =] theorem fst_idRightEquiv_symm (f : X → Y) (x : X) :
     ((idRightEquiv f).symm x).fst = x := rfl
+
 /-- Second coordinate of `(idRightEquiv f).symm x` is `f x`. -/
 @[simp, grind =] theorem snd_idRightEquiv_symm (f : X → Y) (x : X) :
     ((idRightEquiv f).symm x).snd = f x := rfl
@@ -189,20 +201,26 @@ variable [TopologicalSpace Y] [TopologicalSpace Z] (g : Z → Y) (hg : Continuou
 
 /-- Underlying equivalence of `idLeftHomeomorph` is `idLeftEquiv`. -/
 @[simp] theorem idLeftHomeomorph_toEquiv : (idLeftHomeomorph g hg).toEquiv = idLeftEquiv g := rfl
+
 /-- Evaluation of `idLeftHomeomorph` extracts the second coordinate. -/
 @[simp, grind =] theorem idLeftHomeomorph_apply (w) : idLeftHomeomorph g hg w = w.snd := rfl
+
 /-- First coordinate of `(idLeftHomeomorph g hg).symm z` is `g z`. -/
 @[simp, grind =] theorem fst_idLeftHomeomorph_symm (z : Z) :
     ((idLeftHomeomorph g hg).symm z).fst = g z := rfl
+
 /-- Second coordinate of `(idLeftHomeomorph g hg).symm z` is `z`. -/
 @[simp, grind =] theorem snd_idLeftHomeomorph_symm (z : Z) :
     ((idLeftHomeomorph g hg).symm z).snd = z := rfl
+
 /-- Composing `g` with `idLeftHomeomorph g hg` equals `Pullback.fst`. -/
 @[simp] theorem comp_idLeftHomeomorph : g ∘ ⇑(idLeftHomeomorph g hg) = Pullback.fst :=
   funext fun w ↦ w.2.symm
+
 /-- Composing `Pullback.fst` with `(idLeftHomeomorph g hg).symm` equals `g`. -/
 @[simp] theorem fst_comp_idLeftHomeomorph_symm :
     (Pullback.fst : (@id Y).Pullback g → Y) ∘ ⇑(idLeftHomeomorph g hg).symm = g := rfl
+
 /-- Composing `Pullback.snd` with `(idLeftHomeomorph g hg).symm` equals `id`. -/
 @[simp] theorem snd_comp_idLeftHomeomorph_symm :
     (Pullback.snd : (@id Y).Pullback g → Z) ∘ ⇑(idLeftHomeomorph g hg).symm = id := rfl
@@ -221,20 +239,26 @@ variable [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) (hf : Continuou
 
 /-- Underlying equivalence of `idRightHomeomorph` is `idRightEquiv`. -/
 @[simp] theorem idRightHomeomorph_toEquiv : (idRightHomeomorph f hf).toEquiv = idRightEquiv f := rfl
+
 /-- Evaluation of `idRightHomeomorph` extracts the first coordinate. -/
 @[simp, grind =] theorem idRightHomeomorph_apply (w) : idRightHomeomorph f hf w = w.fst := rfl
+
 /-- First coordinate of `(idRightHomeomorph f hf).symm x` is `x`. -/
 @[simp, grind =] theorem fst_idRightHomeomorph_symm (x : X) :
     ((idRightHomeomorph f hf).symm x).fst = x := rfl
+
 /-- Second coordinate of `(idRightHomeomorph f hf).symm x` is `f x`. -/
 @[simp, grind =] theorem snd_idRightHomeomorph_symm (x : X) :
     ((idRightHomeomorph f hf).symm x).snd = f x := rfl
+
 /-- Composing `f` with `idRightHomeomorph f hf` equals `Pullback.snd`. -/
 @[simp] theorem comp_idRightHomeomorph : f ∘ ⇑(idRightHomeomorph f hf) = Pullback.snd :=
   funext fun w ↦ w.2
+
 /-- Composing `Pullback.snd` with `(idRightHomeomorph f hf).symm` equals `f`. -/
 @[simp] theorem snd_comp_idRightHomeomorph_symm :
     (Pullback.snd : f.Pullback (@id Y) → Y) ∘ ⇑(idRightHomeomorph f hf).symm = f := rfl
+
 /-- Composing `Pullback.fst` with `(idRightHomeomorph f hf).symm` equals `id`. -/
 @[simp] theorem fst_comp_idRightHomeomorph_symm :
     (Pullback.fst : f.Pullback (@id Y) → X) ∘ ⇑(idRightHomeomorph f hf).symm = id := rfl
@@ -257,15 +281,19 @@ sending `(x, z)` to `(x, (f x, z))`. -/
 
 /-- First projection of `pasteEquiv p` equals `p.fst`. -/
 @[simp, grind =] theorem fst_pasteEquiv (p : (h ∘ f).Pullback g) : (pasteEquiv p).fst = p.fst := rfl
+
 /-- Inner first projection of `pasteEquiv p` equals `f p.fst`. -/
 @[simp, grind =] theorem fst_snd_pasteEquiv (p : (h ∘ f).Pullback g) :
     (pasteEquiv p).snd.fst = f p.fst := rfl
+
 /-- Inner second projection of `pasteEquiv p` equals `p.snd`. -/
 @[simp, grind =] theorem snd_snd_pasteEquiv (p : (h ∘ f).Pullback g) :
     (pasteEquiv p).snd.snd = p.snd := rfl
+
 /-- First projection of `pasteEquiv.symm q` equals `q.fst`. -/
 @[simp, grind =] theorem fst_pasteEquiv_symm (q) :
     ((pasteEquiv (f := f) (h := h) (g := g)).symm q).fst = q.fst := rfl
+
 /-- Second projection of `pasteEquiv.symm q` equals `q.snd.snd`. -/
 @[simp, grind =] theorem snd_pasteEquiv_symm (q) :
     ((pasteEquiv (f := f) (h := h) (g := g)).symm q).snd = q.snd.snd := rfl
@@ -287,25 +315,32 @@ Y)` for continuous `f : X → Y` (with no topology on `W` or continuity on `h`, 
 /-- Underlying equivalence of `pasteHomeomorph` is `pasteEquiv`. -/
 @[simp] theorem pasteHomeomorph_toEquiv :
     (pasteHomeomorph (h := h) (g := g) hf).toEquiv = pasteEquiv := rfl
+
 /-- First projection of `pasteHomeomorph hf p` equals `p.fst`. -/
 @[simp, grind =] theorem fst_pasteHomeomorph (p : (h ∘ f).Pullback g) :
     (pasteHomeomorph hf p).fst = p.fst := rfl
+
 /-- Inner first projection of `pasteHomeomorph hf p` equals `f p.fst`. -/
 @[simp, grind =] theorem fst_snd_pasteHomeomorph (p : (h ∘ f).Pullback g) :
     (pasteHomeomorph hf p).snd.fst = f p.fst := rfl
+
 /-- Inner second projection of `pasteHomeomorph hf p` equals `p.snd`. -/
 @[simp, grind =] theorem snd_snd_pasteHomeomorph (p : (h ∘ f).Pullback g) :
     (pasteHomeomorph hf p).snd.snd = p.snd := rfl
+
 /-- First projection of `(pasteHomeomorph hf).symm q` equals `q.fst`. -/
 @[simp, grind =] theorem fst_pasteHomeomorph_symm (q) :
     ((pasteHomeomorph (h := h) (g := g) hf).symm q).fst = q.fst := rfl
+
 /-- Second projection of `(pasteHomeomorph hf).symm q` equals `q.snd.snd`. -/
 @[simp, grind =] theorem snd_pasteHomeomorph_symm (q) :
     ((pasteHomeomorph (h := h) (g := g) hf).symm q).snd = q.snd.snd := rfl
+
 /-- `pasteHomeomorph` commutes with `Pullback.fst`. -/
 @[simp] theorem fst_comp_pasteHomeomorph :
     (Pullback.fst : f.Pullback (Pullback.fst : h.Pullback g → Y) → X) ∘
       ⇑(pasteHomeomorph (h := h) (g := g) hf) = Pullback.fst := rfl
+
 /-- `(pasteHomeomorph hf).symm` commutes with `Pullback.fst`. -/
 @[simp] theorem fst_comp_pasteHomeomorph_symm :
     (Pullback.fst : (h ∘ f).Pullback g → X) ∘
@@ -327,15 +362,19 @@ variable {W X Y Z : Type*} {f : X → Y} {g : Z → Y}
 /-- Definitional formula for `Function.Pullback.lift`. -/
 theorem lift_def (α : W → X) (β : W → Z) (h : ∀ w, f (α w) = g (β w)) (w : W) :
     lift α β h w = ⟨(α w, β w), h w⟩ := rfl
+
 /-- First projection of `lift α β h w` equals `α w`. -/
 @[simp, grind =] theorem fst_lift (α : W → X) (β : W → Z) (h : ∀ w, f (α w) = g (β w)) (w : W) :
     (lift α β h w).fst = α w := rfl
+
 /-- Second projection of `lift α β h w` equals `β w`. -/
 @[simp, grind =] theorem snd_lift (α : W → X) (β : W → Z) (h : ∀ w, f (α w) = g (β w)) (w : W) :
     (lift α β h w).snd = β w := rfl
+
 /-- Composing `Pullback.fst` with `lift α β h` equals `α`. -/
 @[simp] theorem fst_comp_lift (α : W → X) (β : W → Z) (h : ∀ w, f (α w) = g (β w)) :
     (Pullback.fst : f.Pullback g → X) ∘ lift α β h = α := rfl
+
 /-- Composing `Pullback.snd` with `lift α β h` equals `β`. -/
 @[simp] theorem snd_comp_lift (α : W → X) (β : W → Z) (h : ∀ w, f (α w) = g (β w)) :
     (Pullback.snd : f.Pullback g → Z) ∘ lift α β h = β := rfl
@@ -363,12 +402,15 @@ variable [TopologicalSpace W] [TopologicalSpace X] [TopologicalSpace Z]
 /-- First component of `continuousLiftEquiv φ` evaluated at `w`. -/
 @[simp, grind =] theorem continuousLiftEquiv_apply_fst (φ : C(W, f.Pullback g)) (w : W) :
     (continuousLiftEquiv φ).1.1 w = (φ w).fst := rfl
+
 /-- Second component of `continuousLiftEquiv φ` evaluated at `w`. -/
 @[simp, grind =] theorem continuousLiftEquiv_apply_snd (φ : C(W, f.Pullback g)) (w : W) :
     (continuousLiftEquiv φ).1.2 w = (φ w).snd := rfl
+
 /-- First projection of `continuousLiftEquiv.symm p w`. -/
 @[simp, grind =] theorem fst_continuousLiftEquiv_symm_apply (p) (w : W) :
     ((continuousLiftEquiv (W := W) (f := f) (g := g)).symm p w).fst = p.1.1 w := rfl
+
 /-- Second projection of `continuousLiftEquiv.symm p w`. -/
 @[simp, grind =] theorem snd_continuousLiftEquiv_symm_apply (p) (w : W) :
     ((continuousLiftEquiv (W := W) (f := f) (g := g)).symm p w).snd = p.1.2 w := rfl
@@ -393,9 +435,11 @@ variable [TopologicalSpace X] [TopologicalSpace Z]
 /-- Evaluation of `sectionEquivLift s` at `x`. -/
 @[simp, grind =] theorem sectionEquivLift_apply_apply (s) (x : X) :
     ((sectionEquivLift (f := f) (g := g) s).1 x) = (s.1 x).snd := rfl
+
 /-- First projection of `sectionEquivLift.symm l` at `x`. -/
 @[simp, grind =] theorem fst_sectionEquivLift_symm_apply (l) (x : X) :
     (((sectionEquivLift (f := f) (g := g)).symm l).1 x).fst = x := rfl
+
 /-- Second projection of `sectionEquivLift.symm l` at `x`. -/
 @[simp, grind =] theorem snd_sectionEquivLift_symm_apply (l) (x : X) :
     (((sectionEquivLift (f := f) (g := g)).symm l).1 x).snd = l.1 x := rfl
@@ -431,9 +475,11 @@ variable {X : Type u} {Y : Type v} {Z : Type w} {f : X → Y} {g : Z → Y}
 /-- Underlying `X`-point of `sndPreimageEquiv z w`. -/
 @[simp, grind =] theorem sndPreimageEquiv_apply_coe (z : Z) (w) :
     (sndPreimageEquiv (f := f) (g := g) z w : X) = w.1.fst := rfl
+
 /-- First coordinate of `(sndPreimageEquiv z).symm x`. -/
 @[simp, grind =] theorem fst_sndPreimageEquiv_symm_apply (z : Z) (x : f ⁻¹' {g z}) :
     ((sndPreimageEquiv z).symm x : f.Pullback g).fst = x := rfl
+
 /-- Second coordinate of `(sndPreimageEquiv z).symm x`. -/
 @[simp, grind =] theorem snd_sndPreimageEquiv_symm_apply (z : Z) (x : f ⁻¹' {g z}) :
     ((sndPreimageEquiv z).symm x : f.Pullback g).snd = z := rfl
@@ -449,12 +495,15 @@ variable {X : Type u} {Y : Type v} {Z : Type w} {f : X → Y} {g : Z → Y}
 /-- First coordinate of `basePreimageEquiv y w`. -/
 @[simp, grind =] theorem fst_coe_basePreimageEquiv (y : Y) (w) :
     ((basePreimageEquiv (f := f) (g := g) y w).1 : X) = w.1.fst := rfl
+
 /-- Second coordinate of `basePreimageEquiv y w`. -/
 @[simp, grind =] theorem snd_coe_basePreimageEquiv (y : Y) (w) :
     ((basePreimageEquiv (f := f) (g := g) y w).2 : Z) = w.1.snd := rfl
+
 /-- First coordinate of `(basePreimageEquiv y).symm pq`. -/
 @[simp, grind =] theorem fst_basePreimageEquiv_symm (y : Y) (pq : f ⁻¹' {y} × g ⁻¹' {y}) :
     ((basePreimageEquiv y).symm pq : f.Pullback g).fst = pq.1 := rfl
+
 /-- Second coordinate of `(basePreimageEquiv y).symm pq`. -/
 @[simp, grind =] theorem snd_basePreimageEquiv_symm (y : Y) (pq : f ⁻¹' {y} × g ⁻¹' {y}) :
     ((basePreimageEquiv y).symm pq : f.Pullback g).snd = pq.2 := rfl
@@ -706,12 +755,15 @@ variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Z]
 /-- `deckMapFst f φ` acts trivially on the first coordinate. -/
 @[simp, grind =] theorem fst_deckMapFst (f : X → Y) {g : Z → Y} (φ : deck g) (w) :
     (deckMapFst f φ w).fst = w.fst := rfl
+
 /-- `deckMapFst f φ` acts by `φ` on the second coordinate. -/
 @[simp, grind =] theorem snd_deckMapFst (f : X → Y) {g : Z → Y} (φ : deck g) (w) :
     (deckMapFst f φ w).snd = (φ : Z ≃ₜ Z) w.snd := rfl
+
 /-- Inverse of `deckMapFst f φ` is `deckMapFst f φ⁻¹`. -/
 @[simp, grind =] theorem deckMapFst_symm (f : X → Y) {g : Z → Y} (φ : deck g) :
     (deckMapFst f φ).symm = deckMapFst f φ⁻¹ := rfl
+
 /-- `deckMapFst` sends the identity deck transformation to `Homeomorph.refl`. -/
 @[simp] theorem deckMapFst_one (f : X → Y) (g : Z → Y) :
     deckMapFst f (1 : deck g) = Homeomorph.refl (f.Pullback g) := by ext w <;> rfl
@@ -719,6 +771,7 @@ variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Z]
 /-- `Function.Pullback.deckMapFst` respects group multiplication in `deck g`. -/
 theorem deckMapFst_mul (f : X → Y) {g : Z → Y} (φ ψ : deck g) :
     deckMapFst f (φ * ψ) = deckMapFst f φ * deckMapFst f ψ := by ext w <;> rfl
+
 /-- `deckMapFst f φ` preserves `Pullback.fst`. -/
 @[simp] theorem fst_comp_deckMapFst (f : X → Y) {g : Z → Y} (φ : deck g) :
     (Pullback.fst : f.Pullback g → X) ∘ ⇑(deckMapFst f φ) = Pullback.fst := rfl
@@ -860,29 +913,36 @@ noncomputable def pullbackSelfHomeomorph : Z × G ≃ₜ g.PullbackSelf :=
 /-- First projection of `hq.pullbackSelfHomeomorph p` equals `p.1`. -/
 @[simp, grind =] theorem fst_pullbackSelfHomeomorph (p : Z × G) :
     (hq.pullbackSelfHomeomorph p).fst = p.1 := by rfl
+
 /-- Second projection of `hq.pullbackSelfHomeomorph p` equals `p.2 • p.1`. -/
 @[simp, grind =] theorem snd_pullbackSelfHomeomorph (p : Z × G) :
     (hq.pullbackSelfHomeomorph p).snd = p.2 • p.1 := by rfl
+
 /-- `hq.pullbackSelfHomeomorph` intertwines `Pullback.fst` with `Prod.fst`. -/
 @[simp] theorem fst_comp_pullbackSelfHomeomorph :
     (Pullback.fst : g.PullbackSelf → Z) ∘ ⇑hq.pullbackSelfHomeomorph = Prod.fst := by rfl
+
 /-- First coordinate of `hq.pullbackSelfHomeomorph.symm w` equals `w.fst`. -/
 @[simp, grind =] theorem fst_pullbackSelfHomeomorph_symm (w : g.PullbackSelf) :
     (hq.pullbackSelfHomeomorph.symm w).1 = w.fst := by
   have hw := congrArg Pullback.fst (hq.pullbackSelfHomeomorph.apply_symm_apply w)
   rwa [fst_pullbackSelfHomeomorph] at hw
+
 /-- `hq.pullbackSelfHomeomorph.symm` intertwines `Prod.fst` with `Pullback.fst`. -/
 @[simp] theorem fst_comp_pullbackSelfHomeomorph_symm :
     Prod.fst ∘ ⇑hq.pullbackSelfHomeomorph.symm = (Pullback.fst : g.PullbackSelf → Z) :=
   funext hq.fst_pullbackSelfHomeomorph_symm
+
 /-- The group coordinate of `hq.pullbackSelfHomeomorph.symm w` translates `w.fst` to `w.snd`. -/
 @[simp, grind =] theorem snd_pullbackSelfHomeomorph_symm_smul (w : g.PullbackSelf) :
     (hq.pullbackSelfHomeomorph.symm w).2 • w.fst = w.snd := by
   have hw := congrArg Pullback.snd (hq.pullbackSelfHomeomorph.apply_symm_apply w)
   rwa [snd_pullbackSelfHomeomorph, fst_pullbackSelfHomeomorph_symm] at hw
+
 /-- `hq.pullbackSelfHomeomorph` maps `(z, 1)` to the diagonal point `toPullbackDiag g z`. -/
 @[simp, grind =] theorem pullbackSelfHomeomorph_one (z : Z) :
     hq.pullbackSelfHomeomorph (z, 1) = toPullbackDiag g z := Pullback.ext rfl (one_smul G z)
+
 /-- `hq.pullbackSelfHomeomorph.symm` maps the diagonal point `toPullbackDiag g z` to `(z, 1)`. -/
 @[simp, grind =] theorem pullbackSelfHomeomorph_symm_toPullbackDiag (z : Z) :
     hq.pullbackSelfHomeomorph.symm (toPullbackDiag g z) = (z, 1) :=

@@ -62,19 +62,25 @@ section L1Diagonal
 def l1Norm {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : ℝ := ∑ i : Fin d, |v i|
 
 lemma l1Norm_def {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : l1Norm v = ∑ i : Fin d, |v i| := rfl
+
 lemma l1Norm_nonneg {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : 0 ≤ l1Norm v :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 @[simp] lemma l1Norm_zero (d : ℕ) :
     l1Norm (0 : EuclideanSpace ℝ (Fin d)) = 0 := by simp [l1Norm]
+
 @[simp] lemma l1Norm_neg {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : l1Norm (-v) = l1Norm v := by
   simp [l1Norm]
+
 @[simp] lemma l1Norm_smul {d : ℕ} (c : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     l1Norm (c • v) = |c| * l1Norm v := by simp [l1Norm, abs_mul, Finset.mul_sum]
+
 @[simp] lemma l1Norm_eq_zero_iff {d : ℕ} {v : EuclideanSpace ℝ (Fin d)} :
     l1Norm v = 0 ↔ v = 0 := by
   rw [l1Norm, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ abs_nonneg _)]
   exact ⟨fun h ↦ by ext i; exact abs_eq_zero.mp (h i (Finset.mem_univ i)),
     by rintro rfl _ _; simp⟩
+
 lemma abs_apply_le_l1Norm {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     |v i| ≤ l1Norm v := by
   rw [l1Norm_def]
@@ -101,6 +107,7 @@ def IsDiagonalVec {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) : Prop :=
 
 lemma isDiagonalVec_def {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
     IsDiagonalVec v = (∀ i j : Fin d, |v i| = |v j|) := rfl
+
 @[simp, grind =] lemma isDiagonalVec_iff {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
     IsDiagonalVec v ↔ ∀ i j : Fin d, |v i| = |v j| := Iff.rfl
 
@@ -191,6 +198,7 @@ theorem interior_unitCube (d : ℕ) :
 scaling factor `δ`. -/
 noncomputable def homotheticCube (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) := AffineMap.homothety p δ '' unitCubeIcc d
+
 lemma homotheticCube_def (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     homotheticCube d p δ = AffineMap.homothety p δ '' unitCubeIcc d := rfl
 
@@ -259,9 +267,11 @@ theorem isCompact_homotheticCube (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ 
           fun x ↦ δ • (x - p) + p := by ext x i; simp [AffineMap.homothety_apply]
     rw [heq]; exact ((continuous_id.sub continuous_const).const_smul δ).add continuous_const
   exact (isCompact_unitCubeIcc d).image hcont
+
 /-- Every homothetic image of the unit cube is closed. -/
 theorem isClosed_homotheticCube (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     IsClosed (homotheticCube d p δ) := (isCompact_homotheticCube d p δ).isClosed
+
 /-- Every homothetic image of the unit cube is measurable. -/
 theorem measurableSet_homotheticCube (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     MeasurableSet (homotheticCube d p δ) := (isClosed_homotheticCube d p δ).measurableSet
@@ -277,18 +287,24 @@ theorem volume_homotheticCube {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) {δ : �
 `interior (homotheticCube d p δ)` from the unit cube `unitCubeIcc d`. -/
 noncomputable def cubeAnnulus (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) := unitCubeIcc d \ interior (homotheticCube d p δ)
+
 lemma cubeAnnulus_def (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     cubeAnnulus d p δ = unitCubeIcc d \ interior (homotheticCube d p δ) := rfl
+
 @[simp, grind =] lemma mem_cubeAnnulus_iff {d : ℕ} {p x : EuclideanSpace ℝ (Fin d)} {δ : ℝ} :
     x ∈ cubeAnnulus d p δ ↔ x ∈ unitCubeIcc d ∧ x ∉ interior (homotheticCube d p δ) := Iff.rfl
+
 lemma cubeAnnulus_subset_unitCube (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     cubeAnnulus d p δ ⊆ unitCubeIcc d := Set.sdiff_subset
+
 /-- Every cube annulus is closed. -/
 theorem isClosed_cubeAnnulus (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     IsClosed (cubeAnnulus d p δ) := (isClosed_unitCubeIcc d).sdiff isOpen_interior
+
 /-- Every cube annulus is measurable. -/
 theorem measurableSet_cubeAnnulus (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) (δ : ℝ) :
     MeasurableSet (cubeAnnulus d p δ) := (isClosed_cubeAnnulus d p δ).measurableSet
+
 /-- Larger homothetic holes produce smaller cube annuli. -/
 lemma cubeAnnulus_anti_homothetic {d : ℕ} {p₁ p₂ : EuclideanSpace ℝ (Fin d)} {δ₁ δ₂ : ℝ}
     (h : homotheticCube d p₁ δ₁ ⊆ homotheticCube d p₂ δ₂) :
@@ -327,20 +343,25 @@ theorem exists_cubeAnnulus_subset_of_le {d : ℕ} {p : EuclideanSpace ℝ (Fin d
 /-- The open centered inner cube $Q_a = (a, 1 - a)^d$ of margin thickness `a`. -/
 def openCenteredInnerCube (d : ℕ) (a : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, x i ∈ Set.Ioo a (1 - a)}
+
 lemma openCenteredInnerCube_def (d : ℕ) (a : ℝ) :
     openCenteredInnerCube d a = {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Ioo a (1 - a)} :=
   rfl
+
 @[simp, grind =] lemma mem_openCenteredInnerCube_iff {d : ℕ} {a : ℝ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ openCenteredInnerCube d a ↔ ∀ i, x i ∈ Set.Ioo a (1 - a) := Iff.rfl
+
 /-- The open centered inner cube $Q_a$ is open. -/
 theorem isOpen_openCenteredInnerCube (d : ℕ) (a : ℝ) : IsOpen (openCenteredInnerCube d a) := by
   rw [openCenteredInnerCube_def, euclideanBox_pi_eq_preimage]
   exact (isOpen_set_pi Set.finite_univ fun _ _ ↦ isOpen_Ioo).preimage
     (EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.continuous
+
 /-- The open centered inner cube $Q_a$ is measurable. -/
 theorem measurableSet_openCenteredInnerCube (d : ℕ) (a : ℝ) :
     MeasurableSet (openCenteredInnerCube d a) := (isOpen_openCenteredInnerCube d a).measurableSet
+
 lemma openCenteredInnerCube_subset_unitCube {d : ℕ} {a : ℝ} (ha : 0 ≤ a) :
     openCenteredInnerCube d a ⊆ unitCubeIcc d := fun _ hx ↦ mem_unitCubeIcc_iff.mpr fun i ↦ by
   rcases (mem_openCenteredInnerCube_iff.mp hx) i with ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
@@ -356,16 +377,21 @@ theorem volume_openCenteredInnerCube {d : ℕ} {a : ℝ} (ha : a ≤ 1 / 2) :
 /-- The closed centered cube collar $A_a = Q \setminus (a, 1 - a)^d$ of thickness `a`. -/
 def centeredCubeAnnulus (d : ℕ) (a : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   unitCubeIcc d \ openCenteredInnerCube d a
+
 lemma centeredCubeAnnulus_def (d : ℕ) (a : ℝ) :
     centeredCubeAnnulus d a = unitCubeIcc d \ openCenteredInnerCube d a := rfl
+
 @[simp, grind =] lemma mem_centeredCubeAnnulus_iff {d : ℕ} {a : ℝ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ centeredCubeAnnulus d a ↔ x ∈ unitCubeIcc d ∧ x ∉ openCenteredInnerCube d a := Iff.rfl
+
 lemma centeredCubeAnnulus_subset_unitCube (d : ℕ) (a : ℝ) :
     centeredCubeAnnulus d a ⊆ unitCubeIcc d := Set.sdiff_subset
+
 /-- The centered cube collar $A_a$ is closed. -/
 theorem isClosed_centeredCubeAnnulus (d : ℕ) (a : ℝ) : IsClosed (centeredCubeAnnulus d a) :=
   (isClosed_unitCubeIcc d).sdiff (isOpen_openCenteredInnerCube d a)
+
 /-- The centered cube collar $A_a$ is measurable. -/
 theorem measurableSet_centeredCubeAnnulus (d : ℕ) (a : ℝ) :
     MeasurableSet (centeredCubeAnnulus d a) := (isClosed_centeredCubeAnnulus d a).measurableSet
@@ -647,9 +673,11 @@ def slabCell (d : ℕ) (j : Fin d) (δ : ℝ) : Set (EuclideanSpace ℝ (Fin d))
 lemma slabCell_def (d : ℕ) (j : Fin d) (δ : ℝ) :
     slabCell d j δ = {x : EuclideanSpace ℝ (Fin d) |
       (∀ i, x i ∈ Set.Icc (0 : ℝ) 1) ∧ x j ≤ 1 - δ} := rfl
+
 @[simp, grind =] lemma mem_slabCell_iff {d : ℕ} {j : Fin d} {δ : ℝ}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ slabCell d j δ ↔ (∀ i, x i ∈ Set.Icc (0 : ℝ) 1) ∧ x j ≤ 1 - δ := Iff.rfl
+
 lemma slabCell_subset_unitCube (d : ℕ) (j : Fin d) (δ : ℝ) :
     slabCell d j δ ⊆ unitCubeIcc d :=
   fun _ hx ↦ mem_unitCubeIcc_iff.mpr (mem_slabCell_iff.mp hx).1
@@ -922,6 +950,7 @@ def BezdekCubeAnnulusConjecture : Prop := ∀ d : ℕ, 2 ≤ d → BezdekCubeAnn
 
 lemma bezdekCubeAnnulusConjecture_def :
     BezdekCubeAnnulusConjecture = (∀ d : ℕ, 2 ≤ d → BezdekCubeAnnulusConjectureAt d) := rfl
+
 lemma bezdekCubeAnnulusConjecture_iff :
     BezdekCubeAnnulusConjecture ↔
       ∀ d : ℕ, 2 ≤ d → BezdekCubeAnnulusConjectureAt d := Iff.rfl

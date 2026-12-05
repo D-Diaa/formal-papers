@@ -63,6 +63,7 @@ theorem satisfiesJansenClusterBound_def (ν : Measure S) (φ : S → S → ℝ�
         ∀ᵐ x ∂ν, (z : ℝ≥0∞) * ENNReal.ofReal (Real.exp t) *
           ∫⁻ y, mayerFun φ β x y * ENNReal.ofReal (Real.exp (a y)) ∂ν ≤ ENNReal.ofReal (a x)) :=
   (rfl)
+
 @[grind =] theorem satisfiesJansenClusterBound_iff {ν : Measure S} {φ : S → S → ℝ≥0∞}
     {z β : ℝ≥0} {a : S → ℝ} {t : ℝ} :
     SatisfiesJansenClusterBound ν φ z β a t ↔
@@ -70,16 +71,20 @@ theorem satisfiesJansenClusterBound_def (ν : Measure S) (φ : S → S → ℝ�
         ∀ᵐ x ∂ν, (z : ℝ≥0∞) * ENNReal.ofReal (Real.exp t) *
           ∫⁻ y, mayerFun φ β x y * ENNReal.ofReal (Real.exp (a y)) ∂ν ≤ ENNReal.ofReal (a x) :=
   Iff.rfl
+
 theorem satisfiesJansenClusterBound_zero_activity (ν : Measure S) (φ : S → S → ℝ≥0∞) (β : ℝ≥0)
     {a : S → ℝ} (ha_m : Measurable a) (ha_nn : ∀ x, 0 ≤ a x) {t : ℝ} (ht : 0 < t) :
     SatisfiesJansenClusterBound ν φ 0 β a t := ⟨ha_m, ha_nn, ht, ae_of_all _ fun _ ↦ by simp⟩
+
 theorem satisfiesJansenClusterBound_zero_beta (ν : Measure S) (φ : S → S → ℝ≥0∞) (z : ℝ≥0)
     {a : S → ℝ} (ha_m : Measurable a) (ha_nn : ∀ x, 0 ≤ a x) {t : ℝ} (ht : 0 < t) :
     SatisfiesJansenClusterBound ν φ z 0 a t := ⟨ha_m, ha_nn, ht, ae_of_all _ fun _ ↦ by simp⟩
+
 theorem satisfiesJansenClusterBound_zero_potential (ν : Measure S) (z β : ℝ≥0)
     {a : S → ℝ} (ha_m : Measurable a) (ha_nn : ∀ x, 0 ≤ a x) {t : ℝ} (ht : 0 < t) :
     SatisfiesJansenClusterBound ν (fun _ _ ↦ 0) z β a t :=
   ⟨ha_m, ha_nn, ht, ae_of_all _ fun _ ↦ by simp [mayerFun_def]⟩
+
 /-- Constant-weight specialization of `SatisfiesJansenClusterBound` for `a ≡ a₀ ≥ 0`. -/
 theorem satisfiesJansenClusterBound_const {ν : Measure S} {φ : S → S → ℝ≥0∞}
     (hφ_meas : Measurable (Function.uncurry φ)) {z β : ℝ≥0} {a₀ t : ℝ} (ha₀ : 0 ≤ a₀) (ht : 0 < t)
@@ -90,6 +95,7 @@ theorem satisfiesJansenClusterBound_const {ν : Measure S} {φ : S → S → ℝ
     rwa [lintegral_mul_const _ (measurable_mayerFun_left hφ_meas β x),
       mul_comm (∫⁻ y, mayerFun φ β x y ∂ν), ← mul_assoc, mul_assoc (z : ℝ≥0∞),
       ← ENNReal.ofReal_mul (Real.exp_nonneg t), ← Real.exp_add]⟩
+
 /-- For `z ≠ 0`, `SatisfiesJansenClusterBound` implies `ν`-a.e. finiteness of the weighted Mayer
 integral. -/
 theorem SatisfiesJansenClusterBound.ae_lintegral_mayerFun_mul_exp_lt_top {ν : Measure S}
@@ -101,6 +107,7 @@ theorem SatisfiesJansenClusterBound.ae_lintegral_mayerFun_mul_exp_lt_top {ν : M
   filter_upwards [hj.2.2.2] with x hx
   by_contra htop; rw [not_lt, top_le_iff] at htop; rw [htop, ENNReal.mul_top hzt.ne'] at hx
   exact not_top_lt (hx.trans_lt ENNReal.ofReal_lt_top)
+
 /-- For `z ≠ 0`, `SatisfiesJansenClusterBound` implies `ν`-a.e. finiteness of the Mayer integral. -/
 theorem SatisfiesJansenClusterBound.ae_lintegral_mayerFun_lt_top {ν : Measure S}
     {φ : S → S → ℝ≥0∞} {z β : ℝ≥0} {a : S → ℝ} {t : ℝ}
@@ -109,6 +116,7 @@ theorem SatisfiesJansenClusterBound.ae_lintegral_mayerFun_lt_top {ν : Measure S
   (hj.ae_lintegral_mayerFun_mul_exp_lt_top hz).mono fun _ hx ↦ lt_of_le_of_lt
     (lintegral_mono fun y ↦ le_mul_of_one_le_right bot_le
       (ENNReal.ofReal_one ▸ ENNReal.ofReal_le_ofReal (Real.one_le_exp (hj.2.1 y)))) hx
+
 /-- Real Bochner-integral characterization of `SatisfiesJansenClusterBound` for `z ≠ 0`. -/
 theorem satisfiesJansenClusterBound_iff_real {ν : Measure S} {φ : S → S → ℝ≥0∞}
     (hφ_meas : Measurable (Function.uncurry φ)) {z β : ℝ≥0} (hz : z ≠ 0) {a : S → ℝ} {t : ℝ} :
@@ -137,6 +145,7 @@ theorem satisfiesJansenClusterBound_iff_real {ν : Measure S} {φ : S → S → 
       exact lintegral_congr fun y ↦ (hofR x y).symm, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul z.coe_nonneg, ← ENNReal.ofReal_mul (by positivity)]
     exact ENNReal.ofReal_le_ofReal hle
+
 /-- **Uniform Ruelle threshold reduction**: if `∫⁻ y, mayerFun φ β x y ∂ν ≤ C` for `ν`-a.e. `x`
 with `(z : ℝ≥0∞) * C < ENNReal.ofReal (Real.exp (-1))`, then a constant weight `a₀ ≥ 0` and
 `t > 0` satisfy `SatisfiesJansenClusterBound`. -/
@@ -180,8 +189,10 @@ section TupleConfigAndCorrelation
 /-- Finite point configuration formed by the range of an `m`-tuple `t : Fin m → S`. -/
 def PointConfig.ofTuple {S : Type*} [Bornology S] {m : ℕ} (t : Fin m → S) : PointConfig S :=
   ⟨range t, IsLocallyFiniteSet.of_finite (Set.finite_range t)⟩
+
 theorem PointConfig.ofTuple_def {S : Type*} [Bornology S] {m : ℕ} (t : Fin m → S) :
     PointConfig.ofTuple t = ⟨range t, IsLocallyFiniteSet.of_finite (Set.finite_range t)⟩ := (rfl)
+
 @[simp, grind =] theorem PointConfig.pts_ofTuple {S : Type*} [Bornology S] {m : ℕ}
     (t : Fin m → S) : (PointConfig.ofTuple t).pts = range t := (rfl)
 
@@ -206,17 +217,21 @@ def correlationDensity (φ : S → S → ℝ≥0∞) (z β : ℝ≥0) (P : Measu
     (t : Fin m → S) : ℝ≥0∞ :=
   (z : ℝ≥0∞) ^ m * ∫⁻ ω, expNegENNReal ((β : ℝ≥0∞) *
     (tupleInternalEnergy φ t + ∑ i : Fin m, insertionPairEnergy φ (t i) ω)) ∂P
+
 theorem correlationDensity_def (φ : S → S → ℝ≥0∞) (z β : ℝ≥0) (P : Measure (PointConfig S))
     {m : ℕ} (t : Fin m → S) :
     correlationDensity φ z β P t =
       (z : ℝ≥0∞) ^ m * ∫⁻ ω, expNegENNReal ((β : ℝ≥0∞) *
         (tupleInternalEnergy φ t + ∑ i : Fin m, insertionPairEnergy φ (t i) ω)) ∂P := (rfl)
+
 @[simp, grind =] theorem correlationDensity_zero (φ : S → S → ℝ≥0∞) (z β : ℝ≥0)
     (P : Measure (PointConfig S)) [IsProbabilityMeasure P] (t : Fin 0 → S) :
     correlationDensity φ z β P t = 1 := by simp [correlationDensity_def]
+
 theorem correlationDensity_zero_activity (φ : S → S → ℝ≥0∞) (β : ℝ≥0)
     (P : Measure (PointConfig S)) {m : ℕ} (hm : m ≠ 0) (t : Fin m → S) :
     correlationDensity φ 0 β P t = 0 := by simp [correlationDensity_def, zero_pow hm]
+
 /-- **Ruelle correlation bound**: `correlationDensity φ z β P t ≤ z ^ m` for every probability
 measure `P` and nonnegative pair potential `φ`. -/
 theorem correlationDensity_le_pow (φ : S → S → ℝ≥0∞) (z β : ℝ≥0) (P : Measure (PointConfig S))
@@ -224,9 +239,11 @@ theorem correlationDensity_le_pow (φ : S → S → ℝ≥0∞) (z β : ℝ≥0)
     correlationDensity φ z β P t ≤ (z : ℝ≥0∞) ^ m :=
   (mul_le_mul_right ((lintegral_mono fun _ ↦ expNegENNReal_le_one _).trans (by simp)) _).trans_eq
     (mul_one _)
+
 theorem correlationDensity_ne_top (φ : S → S → ℝ≥0∞) (z β : ℝ≥0) (P : Measure (PointConfig S))
     [IsProbabilityMeasure P] {m : ℕ} (t : Fin m → S) : correlationDensity φ z β P t ≠ ⊤ :=
   ne_top_of_le_ne_top (ENNReal.pow_ne_top ENNReal.coe_ne_top) (correlationDensity_le_pow φ z β P t)
+
 theorem toReal_correlationDensity_le_pow (φ : S → S → ℝ≥0∞) (z β : ℝ≥0)
     (P : Measure (PointConfig S)) [IsProbabilityMeasure P] {m : ℕ} (t : Fin m → S) :
     (correlationDensity φ z β P t).toReal ≤ (z : ℝ) ^ m := by
@@ -245,11 +262,13 @@ private lemma measurable_tupleBoltzmann_ce {φ : S → S → ℝ≥0∞}
       (Finset.measurable_sum _ fun i _ ↦ (measurable_insertionPairEnergy hφ_meas).comp
         (show Measurable fun p : (Fin m → S) × PointConfig S ↦ (p.1 i, p.2) from
           ((measurable_pi_apply i).comp measurable_fst).prodMk measurable_snd))))
+
 /-- Joint measurability of `correlationDensity φ z β P` on `Fin m → S`. -/
 theorem measurable_correlationDensity {φ : S → S → ℝ≥0∞}
     (hφ_meas : Measurable (Function.uncurry φ)) (z β : ℝ≥0) (P : Measure (PointConfig S))
     [SFinite P] (m : ℕ) : Measurable fun t : Fin m → S ↦ correlationDensity φ z β P t :=
   measurable_const.mul (measurable_tupleBoltzmann_ce hφ_meas β m).lintegral_prod_right'
+
 /-- For any GNZ measure `P`, `correlationDensity φ z β P` is the `m`-point factorial moment
 density with respect to `Measure.pi (fun _ : Fin m ↦ ν)`. -/
 theorem SatisfiesGNZ.lintegral_tsum_distinctTuples_eq_correlationDensity [ProperSpace S]
@@ -280,6 +299,7 @@ private lemma norm_altFac_mul (k : ℕ) (x : ℝ) :
     ‖((-1 : ℝ) ^ k / (k.factorial : ℝ)) * x‖ = |x| / (k.factorial : ℝ) := by
   rw [Real.norm_eq_abs, abs_mul, abs_div, abs_pow, abs_neg, abs_one, one_pow,
     abs_of_nonneg (Nat.cast_nonneg _), one_div, inv_mul_eq_div]
+
 private lemma enorm_altFac_mul_toReal_le (k : ℕ) (a : ℝ≥0∞) :
     ‖((-1 : ℝ) ^ k / (k.factorial : ℝ)) * a.toReal‖ₑ ≤ (k.factorial : ℝ≥0∞)⁻¹ * a := by
   rw [Real.eNorm_eq_ofReal_abs, ← Real.norm_eq_abs, norm_altFac_mul,
@@ -287,6 +307,7 @@ private lemma enorm_altFac_mul_toReal_le (k : ℕ) (a : ℝ≥0∞) :
     ENNReal.ofReal_mul (inv_nonneg.mpr (Nat.cast_nonneg _)),
     ENNReal.ofReal_inv_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos k)), ENNReal.ofReal_natCast]
   exact mul_le_mul_right ENNReal.ofReal_toReal_le _
+
 private lemma tsum_inv_factorial_mul_pow_ne_top {c : ℝ≥0∞} (hc : c ≠ ⊤) :
     (∑' k : ℕ, (k.factorial : ℝ≥0∞)⁻¹ * c ^ k) ≠ ⊤ :=
   ne_top_of_le_ne_top (by
@@ -296,19 +317,23 @@ private lemma tsum_inv_factorial_mul_pow_ne_top {c : ℝ≥0∞} (hc : c ≠ ⊤
       rw [ENNReal.ofReal_div_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos k)),
         ENNReal.ofReal_pow ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hc,
         ENNReal.ofReal_natCast, ENNReal.div_eq_inv_mul])
+
 private def equivRange {S : Type*} {m : ℕ} {t : Fin m → S} (ht : Function.Injective t) :
     Fin m ≃ range t :=
   Equiv.ofBijective (fun i ↦ ⟨t i, ⟨i, rfl⟩⟩)
     ⟨fun _ _ h ↦ ht (congrArg Subtype.val h), fun ⟨_, i, hi⟩ ↦ ⟨i, Subtype.ext hi⟩⟩
+
 private lemma tsum_distinctTuples_zero {S : Type*} (A : Set S) (f : distinctTuples 0 A → ℝ≥0∞) :
     (∑' u : distinctTuples 0 A, f u) = f ⟨Fin.elim0, by simp [distinctTuples_zero]⟩ :=
   tsum_eq_single _ fun _ hu ↦ False.elim (hu (Subtype.ext (funext fun i ↦ Fin.elim0 i)))
+
 private lemma tsum_distinctTuples_mono {S : Type*} {A B : Set S} (hAB : A ⊆ B) (k : ℕ)
     (g : (Fin k → S) → ℝ≥0∞) :
     (∑' u : distinctTuples k A, g u.1) ≤ ∑' u : distinctTuples k B, g u.1 := by
   rw [tsum_subtype _ g, tsum_subtype _ g]
   exact tsum_le_tsum fun u ↦
     Set.indicator_le_indicator_of_subset (distinctTuples_mono k hAB) (fun _ ↦ bot_le) u
+
 private lemma measurable_snoc_pair {α S : Type*} [MeasurableSpace α] [MeasurableSpace S] {m : ℕ}
     {u : α → Fin m → S} {v : α → S} (hu : Measurable u) (hv : Measurable v) :
     Measurable fun a : α ↦ Fin.snoc (α := fun _ ↦ S) (u a) (v a) :=
@@ -316,6 +341,7 @@ private lemma measurable_snoc_pair {α S : Type*} [MeasurableSpace α] [Measurab
     (fun ⟨i, hi⟩ ↦ by
       subst hi; simp only [Fin.snoc_castSucc]; exact (measurable_pi_apply i).comp hu)
     (fun hj ↦ by subst hj; simp only [Fin.snoc_last]; exact hv)
+
 private lemma measurable_tsum_pts_prod_ce (X : Type*) [MeasurableSpace X] {S : Type*}
     [MetricSpace S] [MeasurableSpace S] [BorelSpace S] {g : X × S → ℝ≥0∞} (hg : Measurable g) :
     Measurable fun p : X × PointConfig S ↦ ∑' y : p.2.pts, g (p.1, y.1) := by
@@ -339,6 +365,7 @@ private lemma measurable_tsum_pts_prod_ce (X : Type*) [MeasurableSpace X] {S : T
   · have : IsEmpty S := not_nonempty_iff.mp hne
     convert (measurable_const : Measurable fun _ : X × PointConfig S ↦ (0 : ℝ≥0∞)) using 1
     ext ⟨_, _⟩; exact tsum_empty
+
 private lemma measurable_tsum_distinctTuples_pts {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] (m : ℕ) :
     ∀ {k : ℕ} {F : (Fin k → S) × (Fin m → S) → ℝ≥0∞}, Measurable F →
@@ -375,14 +402,17 @@ private lemma measurable_tsum_distinctTuples_pts {S : Type*} [MetricSpace S] [Pr
     convert (measurable_tsum_pts_prod_ce ((Fin k → S) × PointConfig S)
       (hG_eq ▸ (ih hF').comp hmapG)).comp (measurable_id.prodMk measurable_snd) using 1
     ext ⟨a, ω⟩; exact tsum_distinctTuples_succ_eq ω (fun z _ ↦ F (a, z))
+
 private lemma measurable_tsum_distinctTuples_only {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] (m : ℕ) {g : (Fin m → S) → ℝ≥0∞} (hg : Measurable g) :
     Measurable fun ω : PointConfig S ↦ ∑' x : distinctTuples m ω.pts, g x.1 :=
   (measurable_tsum_distinctTuples_pts m (k := 0) (hg.comp measurable_snd)).comp
     ((measurable_const (a := Fin.elim0)).prodMk measurable_id)
+
 private lemma pi_zero_eq_dirac {X : Type*} [MeasurableSpace X] (μ : Measure X) [SigmaFinite μ] :
     Measure.pi (fun _ : Fin 0 ↦ μ) = Measure.dirac Fin.elim0 :=
   Measure.pi_eq fun _ hs ↦ by simp [Measure.dirac_apply' _ (MeasurableSet.univ_pi hs)]
+
 private lemma measure_ne_top_of_isBounded {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] {ν : Measure S} [IsLocallyFiniteMeasure ν] {Λ : Set S}
     (hΛb : IsBounded Λ) : ν Λ ≠ ⊤ := by
@@ -390,17 +420,20 @@ private lemma measure_ne_top_of_isBounded {S : Type*} [MetricSpace S] [ProperSpa
   · obtain ⟨x₀⟩ := hne; obtain ⟨r, hr⟩ := hΛb.subset_closedBall x₀
     exact ((measure_mono hr).trans_lt (isCompact_closedBall x₀ r).measure_lt_top).ne
   · have : IsEmpty S := not_nonempty_iff.mp hne; simp [eq_empty_of_isEmpty Λ]
+
 private lemma insertionPairEnergy_ofTuple {S : Type*} [Bornology S] (φ : S → S → ℝ≥0∞) {m : ℕ}
     {t : Fin m → S} (ht : Function.Injective t) (x : S) :
     insertionPairEnergy φ x (PointConfig.ofTuple t) = ∑ i : Fin m, φ x (t i) := by
   rw [insertionPairEnergy_def, show (∑' y : (PointConfig.ofTuple t).pts, φ x y.1) =
     ∑' y : range t, φ x y.1 from rfl, ← (equivRange ht).tsum_eq, tsum_fintype]; rfl
+
 private lemma tupleInternalEnergy_cons {S : Type*} (φ : S → S → ℝ≥0∞) {m : ℕ} (x₀ : S)
     (x : Fin m → S) :
     tupleInternalEnergy φ (Fin.cons x₀ x) =
       (∑ j : Fin m, φ x₀ (x j)) + tupleInternalEnergy φ x := by
   simp only [tupleInternalEnergy_def, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
     ↓reduceIte, zero_add, Fin.succ_pos, Fin.not_lt_zero, Fin.succ_lt_succ_iff]
+
 private lemma tupleInternalEnergy_append {S : Type*} (φ : S → S → ℝ≥0∞) {m k : ℕ}
     (x : Fin m → S) (u : Fin k → S) :
     tupleInternalEnergy φ (Fin.append x u) =
@@ -411,6 +444,7 @@ private lemma tupleInternalEnergy_append {S : Type*} (φ : S → S → ℝ≥0�
     show ∀ (i : Fin m) (r : Fin k), (i : ℕ) < m + r from fun i r ↦ by omega,
     show ∀ (r : Fin k) (j : Fin m), ¬ m + (r : ℕ) < j from fun r j ↦ by omega,
     ite_true, ite_false, Finset.sum_const_zero, add_zero, Finset.sum_add_distrib, add_assoc]
+
 private def finAppendMeasEquiv {S : Type*} [MeasurableSpace S] (m k : ℕ) :
     (Fin m → S) × (Fin k → S) ≃ᵐ (Fin (m + k) → S) where
   toFun p := Fin.append p.1 p.2
@@ -424,6 +458,7 @@ private def finAppendMeasEquiv {S : Type*} [MeasurableSpace S] (m k : ℕ) :
   measurable_invFun :=
     (Measurable.of_eval fun i ↦ measurable_pi_apply (Fin.castAdd k i)).prodMk
     (Measurable.of_eval fun j ↦ measurable_pi_apply (Fin.natAdd m j))
+
 private lemma measurePreserving_finAppend {S : Type*} [MeasurableSpace S] (ν : Measure S)
     [SigmaFinite ν] (m k : ℕ) :
     MeasurePreserving (finAppendMeasEquiv (S := S) m k)
@@ -441,6 +476,7 @@ private lemma measurePreserving_finAppend {S : Type*} [MeasurableSpace S] (ν : 
         fun ⟨hu, hv⟩ i ↦ Fin.addCases (fun a ↦ by simpa using hu a)
           (fun b ↦ by simpa using hv b) i⟩,
     Measure.prod_prod, Measure.pi_pi, Measure.pi_pi, Fin.prod_univ_add]
+
 private lemma lintegral_pi_prod_eq_pow {S : Type*} [MeasurableSpace S] (ν : Measure S)
     [SigmaFinite ν] {g : S → ℝ≥0∞} (hg : Measurable g) :
     ∀ k : ℕ, ∫⁻ u : Fin k → S, (∏ r : Fin k, g (u r)) ∂Measure.pi (fun _ : Fin k ↦ ν) =
@@ -456,6 +492,7 @@ private lemma lintegral_pi_prod_eq_pow {S : Type*} [MeasurableSpace S] (ν : Mea
     simp_rw [show ∀ y u, (∏ r : Fin (k + 1), g (e (y, u) r)) = g y * ∏ r : Fin k, g (u r) from
       fun _ _ ↦ Fin.prod_univ_succ _, lintegral_const_mul _ (hm k), lintegral_pi_prod_eq_pow ν hg k]
     rw [lintegral_mul_const _ hg, pow_succ']
+
 private lemma tsum_distinctTuples_prod_le_pow {S : Type*} [Bornology S] (ω : PointConfig S)
     (g : S → ℝ≥0∞) :
     ∀ k : ℕ, (∑' u : distinctTuples k ω.pts, ∏ r : Fin k, g (u.1 r)) ≤ (∑' y : ω.pts, g y.1) ^ k
@@ -471,6 +508,7 @@ private lemma tsum_distinctTuples_prod_le_pow {S : Type*} [Bornology S] (ω : Po
     gcongr
     exact (tsum_distinctTuples_mono (by rw [PointConfig.pts_erasePt]; exact sdiff_subset) k
       (fun u ↦ ∏ r : Fin k, g (u r))).trans (tsum_distinctTuples_prod_le_pow ω g k)
+
 private lemma isEmpty_distinctTuples_of_card_lt {S : Type*} {A : Finset S} {k : ℕ}
     (hk : A.card < k) : IsEmpty (distinctTuples k (A : Set S)) :=
   ⟨fun u ↦ by
@@ -551,6 +589,7 @@ private lemma tsum_distinctTuples_prod_insert {S : Type*} (g : S → ℝ≥0∞)
         congr 1; exact Finset.prod_congr rfl fun r _ ↦ by rw [Fin.insertNth_apply_succAbove],
       ENNReal.tsum_mul_left, tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, mul_assoc, mul_left_comm]
+
 private lemma finset_prod_one_sub_eq_tsum_distinctTuples {S : Type*} [Bornology S] (g : S → ℝ≥0∞)
     (hg : ∀ x, g x ≤ 1) (A : Finset S) :
     (∏ y ∈ A, (1 - (g y).toReal)) =
@@ -604,6 +643,7 @@ private lemma finset_prod_one_sub_eq_tsum_distinctTuples {S : Type*} [Bornology 
       show c (insert a B) 0 = 1 by simp [c], show c B 0 = 1 by simp [c],
       hzero B (Nat.lt_succ_self B.card), mul_zero, add_zero] at h1 h2 ⊢
     linarith
+
 private lemma tsum_eq_iSup_of_monotone_cover {α : Type*} {U : ℕ → Set α} (hmono : Monotone U)
     (hcov : ∀ x : α, ∃ n : ℕ, x ∈ U n) (f : α → ℝ≥0∞) :
     (∑' x : α, f x) = ⨆ n : ℕ, ∑' x : U n, f x.1 := by
@@ -691,6 +731,7 @@ private lemma toReal_insertionBoltzmannFactor_eq_tsum_distinctTuples {S : Type*}
           distinctTuples k (B n)).tsum_eq fun u ↦ ∏ r : Fin k, mayerFun φ β x₀ (u.1 r)]
   exact tendsto_atTop_iSup fun _ _ hmn ↦
     tsum_distinctTuples_mono (hB_mono hmn) k (fun u ↦ ∏ r : Fin k, mayerFun φ β x₀ (u r))
+
 private lemma tsum_one_distinctTuples_eq_descFactorial {S : Type*} [Bornology S] :
     ∀ (k : ℕ) {B : Set S}, B.Finite →
       (∑' _ : distinctTuples k B, (1 : ℝ≥0∞)) = ((B.ncard.descFactorial k : ℕ) : ℝ≥0∞)
@@ -710,6 +751,7 @@ private lemma tsum_one_distinctTuples_eq_descFactorial {S : Type*} [Bornology S]
       ENNReal.tsum_set_one, ← hfin.cast_ncard_eq, ENat.toENNReal_coe, mul_comm, ← Nat.cast_mul]
     congr 1
     cases B.ncard with | zero => simp | succ n => exact (Nat.succ_descFactorial_succ n k).symm
+
 private lemma tsum_const_distinctTuples {S : Type*} [Bornology S] {B : Set S} (hfin : B.Finite)
     (k : ℕ) (c : ℝ) : (∑' _ : distinctTuples k B, c) = (B.ncard.descFactorial k : ℝ) * c := by
   have := (finite_distinctTuples k hfin).to_subtype
@@ -818,6 +860,7 @@ private lemma measurable_prod_boltzmann {φ : S → S → ℝ≥0∞}
     Measurable fun ω : PointConfig S ↦ ∏ j : Fin m, insertionBoltzmannFactor φ β (x j) ω :=
   Finset.measurable_prod _ fun j _ ↦ (measurable_insertionBoltzmannFactor hφ_meas β).comp
     ((measurable_const (a := x j)).prodMk measurable_id)
+
 omit [ProperSpace S] [MeasurableSpace S] [BorelSpace S] in
 private lemma prod_boltzmann_eq_expNeg {φ : S → S → ℝ≥0∞} (β : ℝ≥0) {m : ℕ} (x : Fin m → S)
     (ω : PointConfig S) :
@@ -1336,6 +1379,7 @@ theorem eq_of_isContinuumGibbsMeasure_of_jansenClusterBound {ν : Measure S}
     (hP₂ : IsContinuumGibbsMeasure ν φ z β P₂) : P₁ = P₂ :=
   eq_of_satisfiesGNZ_of_jansenClusterBound hφ hφ_meas hj
     (hP₁.satisfiesGNZ ν hφ hφ_meas) (hP₂.satisfiesGNZ ν hφ hφ_meas)
+
 /-- **Uniform Ruelle `z e C < 1` Cluster-Expansion Uniqueness Theorem**: if
 `∫⁻ y, mayerFun φ β x y ∂ν ≤ C` for `ν`-a.e. `x` with
 `(z : ℝ≥0∞) * C < ENNReal.ofReal (Real.exp (-1))`, then there is at most one continuum Gibbs
@@ -1357,11 +1401,14 @@ end JanossyAndUniqueness
 section Witnesses
 private def unitStepPotential (x y : ℝ) : ℝ≥0∞ :=
   ({p : ℝ × ℝ | dist p.1 p.2 ≤ 1}).indicator 1 (x, y)
+
 private lemma isSymmetricPairPotential_unitStep : IsSymmetricPairPotential unitStepPotential :=
   isSymmetricPairPotential_iff.mpr fun x y ↦ by
     dsimp only [unitStepPotential]; by_cases h : dist x y ≤ 1 <;> simp [h, dist_comm]
+
 private lemma measurable_unitStep : Measurable (Function.uncurry unitStepPotential) :=
   measurable_one.indicator (isClosed_le continuous_dist continuous_const).measurableSet
+
 private lemma exists_jansenClusterBound_unitStep (β : ℝ≥0) :
     ∃ (a : ℝ → ℝ) (t : ℝ), SatisfiesJansenClusterBound volume unitStepPotential (1 / 8) β a t := by
   have hmayer (x : ℝ) : ∫⁻ y : ℝ, mayerFun unitStepPotential β x y ∂volume ≤ 2 :=
@@ -1382,6 +1429,7 @@ private lemma exists_jansenClusterBound_unitStep (β : ℝ≥0) :
   obtain ⟨a₀, t, _, _, hj⟩ := exists_const_satisfiesJansenClusterBound_of_mul_lt_exp_neg_one
     measurable_unitStep (z := 1 / 8) (β := β) (ae_of_all _ hmayer) hbound
   exact ⟨fun _ ↦ a₀, t, hj⟩
+
 /-- Positive non-vacuity witness for `SatisfiesJansenClusterBound` on `ℝ` with Lebesgue measure
 and a nontrivial symmetric measurable step potential at positive activity and inverse
 temperature. -/
@@ -1392,6 +1440,7 @@ theorem exists_satisfiesJansenClusterBound :
   obtain ⟨a, t, hj⟩ := exists_jansenClusterBound_unitStep 1
   exact ⟨unitStepPotential, 1 / 8, 1, a, t, ⟨0, 0, by simp [unitStepPotential]⟩,
     isSymmetricPairPotential_unitStep, measurable_unitStep, by norm_num, one_ne_zero, hj⟩
+
 /-- Negative non-tautology witness for `SatisfiesJansenClusterBound` on `ℝ` with Lebesgue measure
 and the hard-core constant potential `φ ≡ ⊤`. -/
 theorem exists_not_satisfiesJansenClusterBound :
@@ -1405,6 +1454,7 @@ theorem exists_not_satisfiesJansenClusterBound :
         simp_rw [mayerFun_of_eq_top (φ := fun _ _ : ℝ ↦ (⊤ : ℝ≥0∞)) one_ne_zero rfl,
           lintegral_const, one_mul, Real.volume_univ] at h; exact lt_irrefl ⊤ h)
       simp at h⟩
+
 /-- End-to-end nontrivial witness for cluster-expansion uniqueness on `PointConfig ℝ`: exhibits a
 nontrivial symmetric Borel step potential satisfying `SatisfiesJansenClusterBound` at `z = 1 / 8`
 with uniqueness of continuum Gibbs measures for every `β : ℝ≥0` and existence-and-uniqueness at

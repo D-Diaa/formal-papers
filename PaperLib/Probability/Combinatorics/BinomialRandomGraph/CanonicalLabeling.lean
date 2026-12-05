@@ -262,7 +262,9 @@ end BinomialResidue
 section MultisetCollision
 
 private def bucketOf {L : ℕ} (y : Fin (2 * L)) : Fin L := ⟨y.1 / 2, by omega⟩
+
 private def bitOf {L : ℕ} (y : Fin (2 * L)) : Bool := decide (y.1 % 2 = 0)
+
 private def ofBucketBit {L : ℕ} (b : Fin L) (bit : Bool) : Fin (2 * L) :=
   if bit then ⟨2 * b.1, by omega⟩ else ⟨2 * b.1 + 1, by omega⟩
 

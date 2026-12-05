@@ -136,7 +136,9 @@ lemma hasFencedWorkAt_def {k : ℕ} {input : List Bool} (s : TapeState k Bool Si
   | some true => 2
 
 @[simp, grind =] lemma optBoolIdx_none : optBoolIdx none = 0 := rfl
+
 @[simp, grind =] lemma optBoolIdx_some_false : optBoolIdx (some false) = 1 := rfl
+
 @[simp, grind =] lemma optBoolIdx_some_true : optBoolIdx (some true) = 2 := rfl
 
 lemma optBoolIdx_lt (o : Option Bool) : optBoolIdx o < 3 := by

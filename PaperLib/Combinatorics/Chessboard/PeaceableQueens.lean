@@ -100,14 +100,19 @@ def torusSkewDiagSet (n : ℕ) (k : ℤ) : Set (ℤ × ℤ) :=
 
 lemma boardRowSet_def (n : ℕ) (i : ℤ) :
     boardRowSet n i = {z ∈ squareBoard n | z.1 = i} := rfl
+
 lemma boardColSet_def (n : ℕ) (j : ℤ) :
     boardColSet n j = {z ∈ squareBoard n | z.2 = j} := rfl
+
 lemma boardDiagSet_def (n : ℕ) (k : ℤ) :
     boardDiagSet n k = {z ∈ squareBoard n | z.1 - z.2 = k} := rfl
+
 lemma boardSkewDiagSet_def (n : ℕ) (k : ℤ) :
     boardSkewDiagSet n k = {z ∈ squareBoard n | z.1 + z.2 = k} := rfl
+
 lemma torusDiagSet_def (n : ℕ) (k : ℤ) :
     torusDiagSet n k = {z ∈ squareBoard n | Int.ModEq n (z.1 - z.2) k} := rfl
+
 lemma torusSkewDiagSet_def (n : ℕ) (k : ℤ) :
     torusSkewDiagSet n k = {z ∈ squareBoard n | Int.ModEq n (z.1 + z.2) k} := rfl
 
@@ -139,14 +144,19 @@ lemma torusSkewDiagSet_def (n : ℕ) (k : ℤ) :
 
 lemma boardRowSet_subset_squareBoard (n : ℕ) (i : ℤ) : boardRowSet n i ⊆ squareBoard n :=
   fun _ hz ↦ hz.1
+
 lemma boardColSet_subset_squareBoard (n : ℕ) (j : ℤ) : boardColSet n j ⊆ squareBoard n :=
   fun _ hz ↦ hz.1
+
 lemma boardDiagSet_subset_squareBoard (n : ℕ) (k : ℤ) : boardDiagSet n k ⊆ squareBoard n :=
   fun _ hz ↦ hz.1
+
 lemma boardSkewDiagSet_subset_squareBoard (n : ℕ) (k : ℤ) :
     boardSkewDiagSet n k ⊆ squareBoard n := fun _ hz ↦ hz.1
+
 lemma torusDiagSet_subset_squareBoard (n : ℕ) (k : ℤ) : torusDiagSet n k ⊆ squareBoard n :=
   fun _ hz ↦ hz.1
+
 lemma torusSkewDiagSet_subset_squareBoard (n : ℕ) (k : ℤ) :
     torusSkewDiagSet n k ⊆ squareBoard n := fun _ hz ↦ hz.1
 
@@ -893,18 +903,23 @@ theorem torusPeaceableQueensNumber_eq_zero_of_le_two {n : ℕ} (hn : n ≤ 2) :
 /-- Exact value $a(0) = 0$ on the $0 \times 0$ chessboard. -/
 @[simp] theorem peaceableQueensNumber_zero : peaceableQueensNumber 0 = 0 :=
   peaceableQueensNumber_eq_zero_of_le_two (by decide)
+
 /-- Exact value $t(0) = 0$ on the $0 \times 0$ flat torus. -/
 @[simp] theorem torusPeaceableQueensNumber_zero : torusPeaceableQueensNumber 0 = 0 :=
   torusPeaceableQueensNumber_eq_zero_of_le_two (by decide)
+
 /-- Exact value $a(1) = 0$ on the $1 \times 1$ chessboard. -/
 @[simp] theorem peaceableQueensNumber_one : peaceableQueensNumber 1 = 0 :=
   peaceableQueensNumber_eq_zero_of_le_two (by decide)
+
 /-- Exact value $t(1) = 0$ on the $1 \times 1$ flat torus. -/
 @[simp] theorem torusPeaceableQueensNumber_one : torusPeaceableQueensNumber 1 = 0 :=
   torusPeaceableQueensNumber_eq_zero_of_le_two (by decide)
+
 /-- Exact value $a(2) = 0$ on the $2 \times 2$ chessboard. -/
 @[simp] theorem peaceableQueensNumber_two : peaceableQueensNumber 2 = 0 :=
   peaceableQueensNumber_eq_zero_of_le_two (by decide)
+
 /-- Exact value $t(2) = 0$ on the $2 \times 2$ flat torus. -/
 @[simp] theorem torusPeaceableQueensNumber_two : torusPeaceableQueensNumber 2 = 0 :=
   torusPeaceableQueensNumber_eq_zero_of_le_two (by decide)

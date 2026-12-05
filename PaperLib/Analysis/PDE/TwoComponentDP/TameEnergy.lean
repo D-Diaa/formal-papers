@@ -230,9 +230,12 @@ private lemma norm_wkpValue1D_wkpMulH1_uxx_rhox_le (u : RealHk 3) (ρ : RealHk 2
   nlinarith [norm_nonneg (TauCeti.wkpValue1D 1 (wkpMulH1 a b))]
 
 private abbrev h3Low2 (u : RealHk 3) : RealHk 2 := TauCeti.Wkp.lowerOrder 2 u
+
 private abbrev h3Low1 (u : RealHk 3) : RealHk 1 := TauCeti.Wkp.lowerOrder 1 (h3Low2 u)
+
 private abbrev h3Dx1 (u : RealHk 3) : RealHk 1 :=
   TauCeti.Wkp.lowerOrder 1 (TauCeti.wkpDeriv1D 2 u)
+
 private abbrev h3Dxx1 (u : RealHk 3) : RealHk 1 :=
   TauCeti.wkpDeriv1D 1 (TauCeti.wkpDeriv1D 2 u)
 

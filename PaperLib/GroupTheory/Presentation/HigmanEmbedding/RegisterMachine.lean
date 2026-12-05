@@ -970,10 +970,12 @@ private theorem searchStep_q0 {mf sf : ℕ} (Mf : Program mf (2 + sf + 1)) :
     searchStep Mf (Fin.natAdd mf ⟨0, by omega⟩) =
       .jzdec ⟨2, by omega⟩ (Fin.last (mf + 3)) ⟨mf + 1, by omega⟩ := by
   rw [searchStep, Fin.addCases_right]
+
 private theorem searchStep_q1 {mf sf : ℕ} (Mf : Program mf (2 + sf + 1)) :
     searchStep Mf (Fin.natAdd mf ⟨1, by omega⟩) =
       .jzdec ⟨2, by omega⟩ ⟨mf + 2, by omega⟩ ⟨mf + 1, by omega⟩ := by
   rw [searchStep, Fin.addCases_right]
+
 private theorem searchStep_q2 {mf sf : ℕ} (Mf : Program mf (2 + sf + 1)) :
     searchStep Mf (Fin.natAdd mf ⟨2, by omega⟩) = .inc ⟨1, by omega⟩ 0 := by
   rw [searchStep, Fin.addCases_right]
@@ -1140,14 +1142,18 @@ def evenProg : Program 2 1 := ![.jzdec 0 (Fin.last 2) 1, .jzdec 0 1 0]
 
 private theorem evenProg_step_zero : evenProg.step (0, ![0]) = some (Fin.last 2, ![0]) :=
   step_castSucc_jzdec_zero evenProg (i := 0) (q₀ := Fin.last 2) (q₁ := 1) rfl rfl
+
 private theorem evenProg_step_succ (k : ℕ) : evenProg.step (0, ![k + 1]) = some (1, ![k]) := by
   simpa [show Function.update (![k + 1] : Fin 1 → ℕ) 0 k = ![k] by ext j; fin_cases j; simp] using
     step_castSucc_jzdec_pos evenProg (i := 0) (q₀ := Fin.last 2) (q₁ := 1) rfl (reg := ![k + 1]) rfl
+
 private theorem evenProg_step_one_zero : evenProg.step (1, ![0]) = some (1, ![0]) :=
   step_castSucc_jzdec_zero evenProg (i := 1) (q₀ := 1) (q₁ := 0) rfl rfl
+
 private theorem evenProg_step_one_succ (k : ℕ) : evenProg.step (1, ![k + 1]) = some (0, ![k]) := by
   simpa [show Function.update (![k + 1] : Fin 1 → ℕ) 0 k = ![k] by ext j; fin_cases j; simp] using
     step_castSucc_jzdec_pos evenProg (i := 1) (q₀ := 1) (q₁ := 0) rfl (reg := ![k + 1]) rfl
+
 private theorem evenProg_run_one_zero (k : ℕ) : evenProg.run k (1, ![0]) = (1, ![0]) := by
   induction k with
   | zero => rfl

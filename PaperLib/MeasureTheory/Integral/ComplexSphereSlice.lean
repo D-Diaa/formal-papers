@@ -42,6 +42,7 @@ open MvPolynomial (circlePhaseSphereHomeomorph measurePreserving_circlePhaseSphe
   instIsOpenPosMeasureComplexToSphereVolume)
 
 private noncomputable abbrev CSphere (d : ℕ) := Metric.sphere (0 : EuclideanSpace ℂ (Fin d)) 1
+
 private noncomputable abbrev CSpace (d : ℕ) := EuclideanSpace ℂ (Fin d)
 
 private lemma sphere_int {d : ℕ} {E : Type*} [NormedAddCommGroup E]

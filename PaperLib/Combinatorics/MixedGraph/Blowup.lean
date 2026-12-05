@@ -74,27 +74,34 @@ between distinct clouds. -/
   dir := ⟨fun p q ↦ F.dir.Adj p.1 q.1⟩
   isOriented_dir _ _ hpq hqp := F.dir_asymm hpq hqp
   disjoint_undir_dir _ _ hpq hd := F.not_dir_adj_of_undir_adj hpq hd
+
 lemma blowup_def (F : MixedGraph U) (t : ℕ) :
     F.blowup t =
       ⟨F.undir.comap Prod.fst, ⟨fun p q ↦ F.dir.Adj p.1 q.1⟩,
         fun _ _ hpq hqp ↦ F.dir_asymm hpq hqp,
         fun _ _ hpq hd ↦ F.not_dir_adj_of_undir_adj hpq hd⟩ := rfl
+
 @[simp, grind =] theorem blowup_undir_adj (F : MixedGraph U) (t : ℕ) (p q : U × Fin t) :
     (F.blowup t).undir.Adj p q ↔ F.undir.Adj p.1 q.1 := .rfl
+
 @[simp, grind =] theorem blowup_dir_adj (F : MixedGraph U) (t : ℕ) (p q : U × Fin t) :
     (F.blowup t).dir.Adj p q ↔ F.dir.Adj p.1 q.1 := .rfl
+
 @[simp, grind =] theorem blowup_adj (F : MixedGraph U) (t : ℕ) (p q : U × Fin t) :
     (F.blowup t).Adj p q ↔ F.Adj p.1 q.1 := by simp [adj_iff]
 
 /-- The underlying simple graph of `F.blowup t` is `F.underlying.comap Prod.fst`. -/
 theorem underlying_blowup (F : MixedGraph U) (t : ℕ) :
     (F.blowup t).underlying = F.underlying.comap Prod.fst := by ext p q; simp [underlying_adj]
+
 /-- Arc reversal commutes with taking balanced blowups. -/
 @[simp, grind =] theorem reverse_blowup (F : MixedGraph U) (t : ℕ) :
     (F.blowup t).reverse = F.reverse.blowup t := rfl
+
 @[simp] theorem isHead_blowup (F : MixedGraph U) (t : ℕ) (p : U × Fin t) :
     (F.blowup t).IsHead p ↔ F.IsHead p.1 :=
   ⟨fun ⟨q, hq⟩ ↦ ⟨q.1, hq⟩, fun ⟨u, hu⟩ ↦ ⟨(u, p.2), hu⟩⟩
+
 @[simp] theorem isTail_blowup (F : MixedGraph U) (t : ℕ) (p : U × Fin t) :
     (F.blowup t).IsTail p ↔ F.IsTail p.1 :=
   ⟨fun ⟨q, hq⟩ ↦ ⟨q.1, hq⟩, fun ⟨w, hw⟩ ↦ ⟨(w, p.2), hw⟩⟩
@@ -153,6 +160,7 @@ theorem blowup_isContained_blowup_of_le (F : MixedGraph U) {s t : ℕ} (hst : s 
   toWeakHom := ⟨Prod.map f _root_.id, fun _ _ h ↦ by simpa using f.map_undir h,
     fun _ _ h ↦ f.map_dir h⟩
   injective' := f.injective.prodMap injective_id
+
 @[simp] theorem Copy.blowup_apply {F : MixedGraph U} {G : MixedGraph V} (f : F.Copy G) (t : ℕ)
     (p : U × Fin t) : f.blowup t p = (f p.1, p.2) := rfl
 
@@ -164,6 +172,7 @@ theorem IsContained.blowup {F : MixedGraph U} {G : MixedGraph V} (h : F ⊑ₘ G
 @[expose] def Iso.blowup {F : MixedGraph U} {G : MixedGraph V} (e : F ≃ₘ G) (t : ℕ) :
     F.blowup t ≃ₘ G.blowup t :=
   ⟨e.toEquiv.prodCongr (Equiv.refl (Fin t)), e.map_undir_iff, e.map_dir_iff⟩
+
 @[simp] theorem Iso.blowup_apply {F : MixedGraph U} {G : MixedGraph V} (e : F ≃ₘ G) (t : ℕ)
     (p : U × Fin t) : e.blowup t p = (e p.1, p.2) := rfl
 
@@ -193,6 +202,7 @@ variable [Fintype U]
 @[simp] theorem inDegree_blowup (F : MixedGraph U) (t : ℕ) (u : U) (i : Fin t) :
     (F.blowup t).inDegree (u, i) = t * F.inDegree u := by
   rw [← outDegree_reverse, reverse_blowup, outDegree_blowup, outDegree_reverse]
+
 /-- In `F.blowup t`, the directed degree of `(u, i)` is `t * F.dirDegree u`. -/
 @[simp] theorem dirDegree_blowup (F : MixedGraph U) (t : ℕ) (u : U) (i : Fin t) :
     (F.blowup t).dirDegree (u, i) = t * F.dirDegree u := by
@@ -242,12 +252,15 @@ from `.inl i` to `.inr j` for all `i : Fin a` and `j : Fin b`. -/
   dir := ⟨fun x y ↦ ∃ i j, x = .inl i ∧ y = .inr j⟩
   isOriented_dir := by rintro _ _ ⟨_, _, rfl, rfl⟩ ⟨_, _, h, _⟩; cases h
   disjoint_undir_dir _ _ h := h.elim
+
 lemma dirCompleteBipartite_def (a b : ℕ) :
     dirCompleteBipartite a b =
       ⟨⊥, ⟨fun x y ↦ ∃ i j, x = .inl i ∧ y = .inr j⟩,
         (by rintro _ _ ⟨_, _, rfl, rfl⟩ ⟨_, _, h, _⟩; cases h), fun _ _ h ↦ h.elim⟩ := rfl
+
 @[simp, grind =] theorem dirCompleteBipartite_undir (a b : ℕ) :
     (dirCompleteBipartite a b).undir = ⊥ := rfl
+
 theorem dirCompleteBipartite_dir_adj (a b : ℕ) (x y : Fin a ⊕ Fin b) :
     (dirCompleteBipartite a b).dir.Adj x y ↔ ∃ i j, x = .inl i ∧ y = .inr j := .rfl
 
@@ -262,6 +275,7 @@ theorem dirCompleteBipartite_dir_adj (a b : ℕ) (x y : Fin a ⊕ Fin b) :
 @[simp] theorem underlying_dirCompleteBipartite (a b : ℕ) :
     (dirCompleteBipartite a b).underlying = completeBipartiteGraph (Fin a) (Fin b) := by
   ext x y; cases x <;> cases y <;> simp [underlying_adj]
+
 @[simp, grind =] theorem dirCompleteBipartite_adj (a b : ℕ) (x y : Fin a ⊕ Fin b) :
     (dirCompleteBipartite a b).Adj x y ↔ x.isLeft ∧ y.isRight ∨ x.isRight ∧ y.isLeft := by
   rw [adj_iff_underlying_adj, underlying_dirCompleteBipartite, completeBipartiteGraph_adj]
@@ -285,10 +299,12 @@ theorem dirCompleteBipartite_dir_adj (a b : ℕ) (x y : Fin a ⊕ Fin b) :
 /-- `dirCompleteBipartite a b` has `0` undirected edges. -/
 @[simp] theorem undirEdgeCount_dirCompleteBipartite (a b : ℕ) :
     (dirCompleteBipartite a b).undirEdgeCount = 0 := undirEdgeCount_eq_zero_iff.mpr rfl
+
 /-- `dirCompleteBipartite a b` has `a * b` directed arcs. -/
 @[simp] theorem dirEdgeCount_dirCompleteBipartite (a b : ℕ) :
     (dirCompleteBipartite a b).dirEdgeCount = a * b := by
   rw [← (dirCompleteBipartite a b).sum_outDegree, Fintype.sum_sum_type]; simp
+
 /-- `dirCompleteBipartite a b` has `a * b` total edges. -/
 @[simp] theorem edgeCount_dirCompleteBipartite (a b : ℕ) :
     (dirCompleteBipartite a b).edgeCount = a * b := by simp [edgeCount_def]
@@ -325,8 +341,10 @@ identifying the `t`-blowup of a single directed arc with $K_{\overrightarrow{t, 
   map_undir_iff' := by simp
   map_dir_iff' {p q} := by
     rcases p with ⟨x | x, i⟩ <;> rcases q with ⟨y | y, j⟩ <;> simp
+
 @[simp] theorem blowupDirCompleteBipartiteOneOneIso_inl (t : ℕ) (u : Fin 1) (i : Fin t) :
     blowupDirCompleteBipartiteOneOneIso t (.inl u, i) = .inl i := rfl
+
 @[simp] theorem blowupDirCompleteBipartiteOneOneIso_inr (t : ℕ) (v : Fin 1) (j : Fin t) :
     blowupDirCompleteBipartiteOneOneIso t (.inr v, j) = .inr j := rfl
 
@@ -341,6 +359,7 @@ of distinct vertices. -/
   dir := ⟨fun u v ↦ u.val = 0 ∧ v.val = 1⟩
   isOriented_dir := fun _ _ ⟨h0, _⟩ ⟨_, h1⟩ ↦ Nat.zero_ne_one (h0.symm.trans h1)
   disjoint_undir_dir := fun _ _ hu hd ↦ hu.2.1 hd
+
 lemma singleArcClique_def (r : ℕ) :
     singleArcClique r =
       { undir :=
@@ -350,8 +369,10 @@ lemma singleArcClique_def (r : ℕ) :
         dir := ⟨fun u v ↦ u.val = 0 ∧ v.val = 1⟩
         isOriented_dir := fun _ _ ⟨h0, _⟩ ⟨_, h1⟩ ↦ Nat.zero_ne_one (h0.symm.trans h1)
         disjoint_undir_dir := fun _ _ hu hd ↦ hu.2.1 hd } := rfl
+
 @[simp, grind =] theorem singleArcClique_dir_adj (r : ℕ) (u v : Fin r) :
     (singleArcClique r).dir.Adj u v ↔ u.val = 0 ∧ v.val = 1 := .rfl
+
 @[simp, grind =] theorem singleArcClique_undir_adj (r : ℕ) (u v : Fin r) :
     (singleArcClique r).undir.Adj u v ↔
       u ≠ v ∧ ¬(u.val = 0 ∧ v.val = 1) ∧ ¬(v.val = 0 ∧ u.val = 1) := .rfl
@@ -375,6 +396,7 @@ lemma singleArcClique_def (r : ℕ) :
 @[simp, grind =] theorem singleArcClique_adj (r : ℕ) (u v : Fin r) :
     (singleArcClique r).Adj u v ↔ u ≠ v := by
   rw [adj_iff_underlying_adj, underlying_singleArcClique, SimpleGraph.top_adj]
+
 /-- The chromatic number of `singleArcClique r` is `r`. -/
 @[simp] theorem chromaticNumber_singleArcClique (r : ℕ) :
     (singleArcClique r).chromaticNumber = r := by
@@ -549,6 +571,7 @@ and a tail vertex. -/
 
 /-- Vertex `1` is a head vertex of `dirPathTwoFinThree`. -/
 theorem isHead_one_dirPathTwoFinThree : dirPathTwoFinThree.IsHead 1 := ⟨0, .inl ⟨rfl, rfl⟩⟩
+
 /-- Vertex `1` is also a tail vertex of `dirPathTwoFinThree`. -/
 theorem isTail_one_dirPathTwoFinThree : dirPathTwoFinThree.IsTail 1 := ⟨2, .inr ⟨rfl, rfl⟩⟩
 

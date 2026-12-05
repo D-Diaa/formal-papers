@@ -88,27 +88,38 @@ def halfPlaneFoldedKernel (x y : ℂ) : ℂ :=
 def ksErrorConst (γ : ℝ) : ℝ := 56 * (1 + γ⁻¹) + 1350
 
 lemma sectorX1_def (γ : ℝ) : sectorX1 γ = {x ∈ diskUnitRight | γ * x.im < x.re} := by rfl
+
 lemma sectorX2_def (γ : ℝ) : sectorX2 γ = {x ∈ diskUnitRight | γ * x.re < x.im} := by rfl
+
 lemma upperRightQuad_def (x : ℂ) :
     upperRightQuad x = {y ∈ diskUnitRight | x.re ≤ y.re ∧ x.im ≤ y.im} := by rfl
+
 lemma polarSector_def (r₁ r₂ θ₁ θ₂ : ℝ) :
     polarSector r₁ r₂ θ₁ θ₂ = {y : ℂ | r₁ ≤ ‖y‖ ∧ ‖y‖ ≤ r₂ ∧ θ₁ ≤ y.arg ∧ y.arg ≤ θ₂} := by rfl
+
 lemma ksIntegrand_def (y : ℂ) : ksIntegrand y = y.re * y.im / ‖y‖ ^ 4 := by rfl
+
 lemma ksMainIntegral_def (ω : ℂ → ℝ) (x : ℂ) :
     ksMainIntegral ω x = (4 / Real.pi) * ∫ y in upperRightQuad x, ksIntegrand y * ω y := by rfl
+
 lemma halfPlaneKernel_def (x y : ℂ) :
     halfPlaneKernel x y = -((Complex.I / (2 * Real.pi : ℂ)) *
       ((starRingEnd ℂ (x - y))⁻¹ - (starRingEnd ℂ x - y)⁻¹)) := by rfl
+
 lemma halfPlaneFoldedKernel_def (x y : ℂ) :
     halfPlaneFoldedKernel x y = halfPlaneKernel x y - halfPlaneKernel x (reflectVert y) := by rfl
+
 lemma ksErrorConst_def (γ : ℝ) : ksErrorConst γ = 56 * (1 + γ⁻¹) + 1350 := by rfl
 
 @[simp, grind =] lemma mem_sectorX1_iff {γ : ℝ} {x : ℂ} :
     x ∈ sectorX1 γ ↔ x ∈ diskUnitRight ∧ γ * x.im < x.re := by rfl
+
 @[simp, grind =] lemma mem_sectorX2_iff {γ : ℝ} {x : ℂ} :
     x ∈ sectorX2 γ ↔ x ∈ diskUnitRight ∧ γ * x.re < x.im := by rfl
+
 @[simp, grind =] lemma mem_upperRightQuad_iff {x y : ℂ} :
     y ∈ upperRightQuad x ↔ y ∈ diskUnitRight ∧ x.re ≤ y.re ∧ x.im ≤ y.im := by rfl
+
 @[simp, grind =] lemma mem_polarSector_iff {r₁ r₂ θ₁ θ₂ : ℝ} {y : ℂ} :
     y ∈ polarSector r₁ r₂ θ₁ θ₂ ↔ r₁ ≤ ‖y‖ ∧ ‖y‖ ≤ r₂ ∧ θ₁ ≤ y.arg ∧ y.arg ≤ θ₂ := by rfl
 
@@ -118,13 +129,16 @@ lemma ksErrorConst_pos {γ : ℝ} (hγ : 0 < γ) : 0 < ksErrorConst γ := by
 lemma measurableSet_sectorX1 (γ : ℝ) : MeasurableSet (sectorX1 γ) :=
   measurableSet_diskUnitRight.inter
     (isOpen_lt (continuous_const.mul Complex.continuous_im) Complex.continuous_re).measurableSet
+
 lemma measurableSet_sectorX2 (γ : ℝ) : MeasurableSet (sectorX2 γ) :=
   measurableSet_diskUnitRight.inter
     (isOpen_lt (continuous_const.mul Complex.continuous_re) Complex.continuous_im).measurableSet
+
 lemma measurableSet_upperRightQuad (x : ℂ) : MeasurableSet (upperRightQuad x) :=
   measurableSet_diskUnitRight.inter
     ((isClosed_le continuous_const Complex.continuous_re).measurableSet.inter
       (isClosed_le continuous_const Complex.continuous_im).measurableSet)
+
 lemma measurableSet_polarSector (r₁ r₂ θ₁ θ₂ : ℝ) : MeasurableSet (polarSector r₁ r₂ θ₁ θ₂) := by
   rw [show polarSector r₁ r₂ θ₁ θ₂ =
       {y : ℂ | r₁ ≤ ‖y‖} ∩ {y : ℂ | ‖y‖ ≤ r₂} ∩ {y : ℂ | θ₁ ≤ y.arg} ∩ {y : ℂ | y.arg ≤ θ₂}
@@ -132,6 +146,7 @@ lemma measurableSet_polarSector (r₁ r₂ θ₁ θ₂ : ℝ) : MeasurableSet (p
   exact (((isClosed_le continuous_const continuous_norm).measurableSet.inter
     (isClosed_le continuous_norm continuous_const).measurableSet).inter
     (Complex.measurable_arg measurableSet_Ici)).inter (Complex.measurable_arg measurableSet_Iic)
+
 lemma measurable_ksIntegrand : Measurable ksIntegrand :=
   (Complex.continuous_re.measurable.mul Complex.continuous_im.measurable).div
     (continuous_norm.measurable.pow_const 4)
@@ -150,33 +165,42 @@ lemma ksIntegrand_le_inv_two_norm_sq (y : ℂ) : ksIntegrand y ≤ (2 * ‖y‖ 
 
 private lemma mem_diskUnit_of_right {x : ℂ} (hx : x ∈ diskUnitRight) : x ∈ diskUnit :=
   (mem_diskUnitRight_iff.mp hx).1
+
 private lemma re_pos_of_right {x : ℂ} (hx : x ∈ diskUnitRight) : 0 < x.re :=
   (mem_diskUnitRight_iff.mp hx).2
+
 private lemma volume_diskUnit_lt_top : volume diskUnit < ⊤ := by
   rw [diskUnit_def]; exact measure_ball_lt_top
+
 private lemma mem_diskUnit_of_norm_sq_lt {y : ℂ} (h : ‖y‖ ^ 2 < 2 * y.im) : y ∈ diskUnit := by
   rw [mem_diskUnit_iff, ← sq_lt_sq₀ (norm_nonneg _) zero_le_one, one_pow,
     norm_sq_eq_re_sq_add_im_sq]
   have := norm_sq_eq_re_sq_add_im_sq y
   simp only [Complex.sub_re, Complex.sub_im, Complex.I_re, Complex.I_im, sub_zero]; linarith
+
 private lemma norm_lt_two_of_mem_diskUnit {y : ℂ} (hy : y ∈ diskUnit) : ‖y‖ < 2 := by
   have htri := norm_add_le (y - Complex.I) Complex.I
   rw [sub_add_cancel, Complex.norm_I] at htri; linarith [mem_diskUnit_iff.mp hy]
+
 private lemma im_pos_of_mem_diskUnit {y : ℂ} (hy : y ∈ diskUnit) : 0 < y.im := by
   have h1 : ‖y - Complex.I‖ ^ 2 < 1 := by
     nlinarith [mem_diskUnit_iff.mp hy, norm_nonneg (y - Complex.I)]
   rw [norm_sq_eq_re_sq_add_im_sq] at h1
   simp only [Complex.sub_re, Complex.sub_im, Complex.I_re, Complex.I_im, sub_zero] at h1
   nlinarith [sq_nonneg y.re, sq_nonneg y.im]
+
 private lemma im_pos_of_right {x : ℂ} (hx : x ∈ diskUnitRight) : 0 < x.im :=
   im_pos_of_mem_diskUnit (mem_diskUnit_of_right hx)
+
 private lemma norm_pos_of_right {x : ℂ} (hx : x ∈ diskUnitRight) : 0 < ‖x‖ :=
   norm_pos_iff.mpr fun h ↦ by simpa [h] using re_pos_of_right hx
+
 private lemma norm_le_of_mem_upperRightQuad {x y : ℂ} (hx : x ∈ diskUnitRight)
     (hy : y ∈ upperRightQuad x) : ‖x‖ ≤ ‖y‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_re_sq_add_im_sq,
     norm_sq_eq_re_sq_add_im_sq]
   nlinarith [re_pos_of_right hx, im_pos_of_right hx, hy.2.1, hy.2.2]
+
 private lemma norm_le_add_re_im {x : ℂ} (h1 : 0 ≤ x.re) (h2 : 0 ≤ x.im) : ‖x‖ ≤ x.re + x.im := by
   have := norm_sq_eq_re_sq_add_im_sq x; nlinarith [norm_nonneg x]
 
@@ -1459,10 +1483,12 @@ theorem ksMainIntegral_ge_of_measure_defect {δ α M : ℝ}
 theorem witness_mem_sectorX1 : (⟨1 / 2, 1 / 4⟩ : ℂ) ∈ sectorX1 (1 / 2) :=
   ⟨mem_diskUnitRight_iff.mpr ⟨mem_diskUnit_of_norm_sq_lt
     (by rw [norm_sq_eq_re_sq_add_im_sq]; norm_num), by norm_num⟩, by norm_num⟩
+
 /-- Concrete witness in `sectorX2 (1 / 2)`. -/
 theorem witness_mem_sectorX2 : (⟨1 / 4, 1 / 2⟩ : ℂ) ∈ sectorX2 (1 / 2) :=
   ⟨mem_diskUnitRight_iff.mpr ⟨mem_diskUnit_of_norm_sq_lt
     (by rw [norm_sq_eq_re_sq_add_im_sq]; norm_num), by norm_num⟩, by norm_num⟩
+
 /-- Strict positivity witness for `ksErrorConst (1 / 2)`. -/
 theorem ksErrorConst_half_pos : 0 < ksErrorConst (1 / 2) := ksErrorConst_pos (by norm_num)
 

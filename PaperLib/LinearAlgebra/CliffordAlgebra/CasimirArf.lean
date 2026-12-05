@@ -183,6 +183,7 @@ private lemma commute_foldr_etaleStar {A : Type*} [Ring A] {u : A} :
     have hl := commute_foldr_etaleStar fun x hx ↦ h x (List.mem_cons_of_mem a hx)
     simpa only [List.foldr_cons, etaleStar_def] using
       (ha.add_right hl).sub_right ((Commute.ofNat_right u 2).mul_right (ha.mul_right hl))
+
 private lemma foldr_etaleStar_sq_sub_self {A : Type*} [Ring A] [Algebra R A] :
     ∀ {n : ℕ} (z : Fin n → A) (c : Fin n → R),
       (∀ i j, Commute (z i) (z j)) →
@@ -207,6 +208,7 @@ theorem casimirArf_sq_sub_self {e f : Fin m → M} (hf : Q.IsSymplecticPolarFram
     casimirArf Q e f ^ 2 - casimirArf Q e f + algebraMap R (even Q) (arfScalar Q e f) = 0 :=
   foldr_etaleStar_sq_sub_self (planeCasimir Q e f) (fun i ↦ Q (e i) * Q (f i))
     (commute_planeCasimir hf) fun i ↦ planeCasimir_sq_sub_self (by simpa using hf.1 i i)
+
 private lemma reverseEven_etaleStar_of_commute {x y : even Q} (hxy : Commute x y) :
     reverseEven Q (etaleStar x y) = etaleStar (reverseEven Q x) (reverseEven Q y) := by
   have hr : reverseEven Q y * reverseEven Q x = reverseEven Q x * reverseEven Q y := by
@@ -214,6 +216,7 @@ private lemma reverseEven_etaleStar_of_commute {x y : even Q} (hxy : Commute x y
   have h2 : reverseEven Q (2 * (x * y)) = 2 * reverseEven Q (x * y) := by
     rw [two_mul, map_add, two_mul]
   rw [etaleStar_def, etaleStar_def, map_sub, map_add, h2, reverseEven_mul, hr]
+
 private lemma reverseEven_foldr_etaleStar :
     ∀ {l : List (even Q)}, l.Pairwise Commute → (∀ x ∈ l, reverseEven Q x = 1 - x) →
       reverseEven Q (List.foldr etaleStar 0 l) =
@@ -252,6 +255,7 @@ theorem reverseEven_casimirArf_of_odd {e f : Fin m → M}
     (List.pairwise_ofFn.mpr fun i j _ ↦ commute_planeCasimir hf i j) fun x hx ↦ by
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
       exact reverseEven_planeCasimir (by simpa using hf.1 i i)
+
 private lemma foldr_etaleStar_mul_intertwine {α A : Type*} [DecidableEq α] [Ring A]
     (z : α → A) (v : A) (i₀ : α) (hi₀ : z i₀ * v = v * (1 - z i₀))
     (hne : ∀ i, i ≠ i₀ → z i * v = v * z i) :

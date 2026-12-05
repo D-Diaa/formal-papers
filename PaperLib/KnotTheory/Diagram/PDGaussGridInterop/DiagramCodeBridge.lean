@@ -98,6 +98,7 @@ theorem pdCode_smoothingCircleCount_parity {n : ℕ} {D : PDCode n} (hD : D.IsPl
     (#{i | s i = false} + D.stateLoopCount s) % 2 =
       (#{i | t i = false} + D.stateLoopCount t) % 2 :=
   hD.card_false_add_stateLoopCount_mod_two_eq s t
+
 /-- Signed (`±1`) form of the planar smoothing-circle parity invariant in `ℤˣ`. -/
 theorem pdCode_smoothingCircleCount_negOnePow {n : ℕ} {D : PDCode n} (hD : D.IsPlanar)
     (s t : Fin n → Bool) :
@@ -105,28 +106,33 @@ theorem pdCode_smoothingCircleCount_negOnePow {n : ℕ} {D : PDCode n} (hD : D.I
       ((#{i | t i = false} + D.stateLoopCount t : ℕ) : ℤ).negOnePow := by
   have hpar := pdCode_smoothingCircleCount_parity hD s t
   rw [Int.negOnePow_eq_iff, Int.even_iff]; omega
+
 /-- Comparing an arbitrary smoothing state `s` of a planar PD code to the all-`A` smoothing. -/
 theorem pdCode_smoothingCircleCount_parity_allA {n : ℕ} {D : PDCode n} (hD : D.IsPlanar)
     (s : Fin n → Bool) :
     (#{i | s i = false} + D.stateLoopCount s) % 2 = D.allALoopCount % 2 := by
   simpa [PDCode.allALoopCount_def] using pdCode_smoothingCircleCount_parity hD s (fun _ ↦ true)
+
 /-- Parity relation between the all-`A` and all-`B` smoothing circle counts of a planar PD code:
 `n + s_B(D) ≡ s_A(D) (mod 2)`. -/
 theorem pdCode_allBLoopCount_parity_allA {n : ℕ} {D : PDCode n} (hD : D.IsPlanar) :
     (n + D.allBLoopCount) % 2 = D.allALoopCount % 2 := by
   simpa [PDCode.allBLoopCount_def] using pdCode_smoothingCircleCount_parity_allA hD (fun _ ↦ false)
+
 /-- Local circle-at-crossing conservation across any single-crossing saddle edge of a planar PD
 code: exactly three resolved circles meet crossing `c` across the two adjacent smoothings. -/
 theorem pdCode_saddle_circlesAt_sum {n : ℕ} {D : PDCode n} (hD : D.IsPlanar)
     {s t : Fin n → Bool} {c : Fin n} (hst : ∀ j, j ≠ c → s j = t j) (hc : s c ≠ t c) :
     #(D.circlesAt s c) + #(D.circlesAt t c) = 3 :=
   hD.card_circlesAt_add_card_circlesAt_eq_three hst hc
+
 /-- Every edge of the resolution cube of a planar PD code changes the resolved-circle count by
 precisely `1` (a merge or a split). -/
 theorem pdCode_saddle_loopCount_step {n : ℕ} {D : PDCode n} (hD : D.IsPlanar)
     {s t : Fin n → Bool} {c : Fin n} (hst : ∀ j, j ≠ c → s j = t j) (hc : s c ≠ t c) :
     D.stateLoopCount s = D.stateLoopCount t + 1 ∨ D.stateLoopCount t = D.stateLoopCount s + 1 :=
   hD.stateLoopCount_eq_add_one_or_stateLoopCount_eq_add_one hst hc
+
 /-- When a single-crossing flip from `s` to `t` merges two resolved circles passing through `c`,
 the cardinality of `D.ResolvedCircle` drops by `1`. -/
 theorem pdCode_saddle_resolvedCircle_card {n : ℕ} {D : PDCode n}
@@ -134,6 +140,7 @@ theorem pdCode_saddle_resolvedCircle_card {n : ℕ} {D : PDCode n}
     (ht : #(D.circlesAt t c) = 1) (hs : #(D.circlesAt s c) = 2) :
     Fintype.card (D.ResolvedCircle s) = Fintype.card (D.ResolvedCircle t) + 1 :=
   D.card_resolvedCircle_source_eq_target_add_one hst ht hs
+
 /-- Relabeling half-edges and crossings of a PD code preserves every state's resolved-circle
 count via the canonical `SmoothingEquiv` transport bijection. -/
 theorem pdCode_smoothingCircleCount_relabel_eq {n m : ℕ} (D : PDCode n)
@@ -142,13 +149,16 @@ theorem pdCode_smoothingCircleCount_relabel_eq {n m : ℕ} (D : PDCode n)
   rw [← PDCode.card_resolvedCircle, ← PDCode.card_resolvedCircle]
   exact (Fintype.card_congr
     (PDCode.SmoothingEquiv.relabel D half cross t).resolvedCircleCongr).symm
+
 /-- Planarity of a PD code is preserved by the first Reidemeister move. -/
 theorem pdCode_reidemeisterOne_isPlanar_iff {n : ℕ} (D : PDCode n) (h : Fin (4 * n)) (b : Bool) :
     (D.reidemeisterOne h b).IsPlanar ↔ D.IsPlanar := D.isPlanar_reidemeisterOne h b
+
 /-- Planarity of a PD code is preserved by the third Reidemeister move across any valid triangle. -/
 theorem pdCode_reidemeisterThree_isPlanar_iff {n : ℕ} (D : PDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangleArcs c) :
     (D.reidemeisterThree c).IsPlanar ↔ D.IsPlanar := D.isPlanar_reidemeisterThree_iff c h
+
 /-- For a positive oriented PD code (`∀ i, D.crossingSign i = 1`), the all-`A` smoothing coincides
 with the Seifert smoothing, so `s_A(D) - n + c(D)` is always even. -/
 theorem orientedPDCode_positive_allALoopCount_parity {n : ℕ} (D : OrientedPDCode n)
@@ -158,6 +168,7 @@ theorem orientedPDCode_positive_allALoopCount_parity {n : ℕ} (D : OrientedPDCo
     rw [show D.seifertState = fun _ ↦ true from funext fun i ↦ D.seifertState_eq_true_iff.mpr
       (hpos i), PDCode.allALoopCount_def]
   simpa only [hseif] using D.even_seifertCircleCount_sub_crossingCount_add_componentCount
+
 /-- Planar based oriented Gauss codes inherit the smoothing-circle parity invariant on their
 associated oriented PD code. -/
 theorem gaussCode_smoothingCircleCount_parity {n : ℕ} {G : BasedOrientedGaussCode n}
@@ -165,16 +176,19 @@ theorem gaussCode_smoothingCircleCount_parity {n : ℕ} {G : BasedOrientedGaussC
     (#{i | s i = false} + G.toOrientedPDCode.toPDCode.stateLoopCount s) % 2 =
       (#{i | t i = false} + G.toOrientedPDCode.toPDCode.stateLoopCount t) % 2 :=
   pdCode_smoothingCircleCount_parity ((BasedOrientedGaussCode.isPlanar_def G).mp hG) s t
+
 /-- All-`A` / all-`B` smoothing parity for planar based oriented Gauss codes. -/
 theorem gaussCode_allBLoopCount_parity_allA {n : ℕ} {G : BasedOrientedGaussCode n}
     (hG : G.IsPlanar) :
     (n + G.toOrientedPDCode.toPDCode.allBLoopCount) % 2 =
       G.toOrientedPDCode.toPDCode.allALoopCount % 2 :=
   pdCode_allBLoopCount_parity_allA ((BasedOrientedGaussCode.isPlanar_def G).mp hG)
+
 /-- Gauss's parity criterion and even-degree interlace property for planar Gauss codes. -/
 theorem gaussCode_isPlanar_isEven_and_even_interlaceDegree {n : ℕ}
     {G : BasedOrientedGaussCode n} (hG : G.IsPlanar) :
     G.IsEven ∧ ∀ c : Fin n, Even (G.interlaceGraph.degree c) := ⟨hG.isEven, hG.even_degree⟩
+
 /-- For a positive based oriented Gauss code (`∀ c, G.sign c = 1`), the all-`A` smoothing loop
 count satisfies `s_A(G) ≡ n - 1 (mod 2)` since the diagram has `1` component. -/
 theorem gaussCode_positive_allALoopCount_parity {n : ℕ} (G : BasedOrientedGaussCode n)
@@ -183,6 +197,7 @@ theorem gaussCode_positive_allALoopCount_parity {n : ℕ} (G : BasedOrientedGaus
   simpa [G.toOrientedPDCode_componentCount] using
     orientedPDCode_positive_allALoopCount_parity G.toOrientedPDCode fun i ↦ by
       rw [BasedOrientedGaussCode.toOrientedPDCode_crossingSign, hpos i]; rfl
+
 /-- Traversal bridge between single-crossing-component oriented PD codes and based oriented Gauss
 codes: any oriented PD code with `crossingComponentCount = 1` admits a Gauss traversal preserving
 planarity and writhe. -/
@@ -202,6 +217,7 @@ section WritheSelfLinking
 /-- The writhe of `G.toOrientedPDCode` equals `G.writhe`. -/
 theorem gaussCode_toOrientedPDCode_writhe {n : ℕ} (G : BasedOrientedGaussCode n) :
     G.toOrientedPDCode.writhe = G.writhe := G.toOrientedPDCode_writhe
+
 /-- The doubled total linking number of `G.toOrientedPDCode` vanishes because every Gauss code
 represents a single-component knot diagram. -/
 theorem gaussCode_toOrientedPDCode_doubledTotalLinkingNumber {n : ℕ}
@@ -209,11 +225,13 @@ theorem gaussCode_toOrientedPDCode_doubledTotalLinkingNumber {n : ℕ}
     G.toOrientedPDCode.doubledTotalLinkingNumber = 0 :=
   OrientedPDCode.doubledTotalLinkingNumber_eq_zero_of_componentCount_le_one
     (by rw [G.toOrientedPDCode_componentCount])
+
 /-- The total self-writhe of `G.toOrientedPDCode` equals `G.writhe`. -/
 theorem gaussCode_toOrientedPDCode_totalSelfWrithe {n : ℕ} (G : BasedOrientedGaussCode n) :
     G.toOrientedPDCode.totalSelfWrithe = G.writhe := by
   rw [OrientedPDCode.totalSelfWrithe_eq_writhe_of_componentCount_le_one
       (by rw [G.toOrientedPDCode_componentCount]), G.toOrientedPDCode_writhe]
+
 /-- **Writhe and self-linking decomposition for Gauss codes**: every based oriented Gauss code `G`
 realizes its entire writhe as self-writhe with zero inter-component linking number. -/
 theorem gaussCode_writhe_selfLinking {n : ℕ} (G : BasedOrientedGaussCode n) :
@@ -221,6 +239,7 @@ theorem gaussCode_writhe_selfLinking {n : ℕ} (G : BasedOrientedGaussCode n) :
       G.toOrientedPDCode.doubledTotalLinkingNumber = 0 :=
   ⟨gaussCode_toOrientedPDCode_totalSelfWrithe G,
     gaussCode_toOrientedPDCode_doubledTotalLinkingNumber G⟩
+
 /-- When `0 < n`, `G.toOrientedPDCode` has a unique crossing component, whose component self-writhe
 equals `G.writhe`. -/
 theorem gaussCode_toOrientedPDCode_componentWrithe {n : ℕ} (hn : 0 < n)
@@ -245,12 +264,14 @@ theorem gaussCode_toOrientedPDCode_componentWrithe {n : ℕ} (hn : 0 < n)
       simp [hcomp_eq (G.toOrientedPDCode.overComponent i),
         hcomp_eq (G.toOrientedPDCode.underComponent i)],
     ← OrientedPDCode.writhe_def, G.toOrientedPDCode_writhe]
+
 /-- Every crossing component of the blackboard-framed PD code attached to a Gauss code has zero
 blackboard-framing shift. -/
 theorem gaussCode_blackboardFramingShift_zero {n : ℕ} (G : BasedOrientedGaussCode n)
     (K : G.toOrientedPDCode.CrossingComponent) :
     G.toOrientedPDCode.toBlackboardFramed.blackboardFramingShift K = 0 :=
   FramedOrientedPDCode.blackboardFramingShift_toBlackboardFramed G.toOrientedPDCode K
+
 /-- **Framed Gauss-code writhe, blackboard-framing shift, and planar parity bridge**:
 converting `F : FramedBasedOrientedGaussCode n` via `F.toFramedOrientedPDCode` preserves total
 self-writhe (`F.forgetFraming.writhe`), has zero doubled total linking number, shifts the
@@ -280,24 +301,29 @@ theorem framedGaussCode_writhe_framing_and_parity {n : ℕ} (F : FramedBasedOrie
   have hEq := F.toFramedOrientedPDCode_toOrientedPDCode
   generalize F.toFramedOrientedPDCode.toOrientedPDCode = D at K hEq ⊢
   subst hEq; exact hcw K
+
 /-- Mirroring a based oriented Gauss code negates its PD total self-writhe. -/
 theorem gaussCode_mirror_totalSelfWrithe {n : ℕ} (G : BasedOrientedGaussCode n) :
     G.mirror.toOrientedPDCode.totalSelfWrithe = -G.writhe := by
   rw [gaussCode_toOrientedPDCode_totalSelfWrithe, BasedOrientedGaussCode.writhe_mirror]
+
 /-- Reversing the orientation of a based oriented Gauss code preserves its PD total self-writhe. -/
 theorem gaussCode_reverse_totalSelfWrithe {n : ℕ} (G : BasedOrientedGaussCode n) :
     G.reverse.toOrientedPDCode.totalSelfWrithe = G.writhe := by
   rw [gaussCode_toOrientedPDCode_totalSelfWrithe, BasedOrientedGaussCode.writhe_reverse]
+
 /-- Inserting a kink of sign `s : ℤˣ` shifts the PD total self-writhe by `s`. -/
 theorem gaussCode_insertKink_totalSelfWrithe {n : ℕ} (G : BasedOrientedGaussCode n)
     (k : Fin (2 * n + 1)) (o : Bool) (s : ℤˣ) :
     (G.insertKink k o s).toOrientedPDCode.totalSelfWrithe = G.writhe + s := by
   rw [gaussCode_toOrientedPDCode_totalSelfWrithe, BasedOrientedGaussCode.writhe_insertKink]
+
 /-- Inserting a kink in a Gauss code preserves oriented PD-code Reidemeister equivalence. -/
 theorem gaussCode_insertKink_reidemeisterEquiv {n : ℕ} (G : BasedOrientedGaussCode n)
     (k : Fin (2 * n + 1)) (o : Bool) (s : ℤˣ) :
     OrientedPDCode.ReidemeisterEquiv G.toOrientedPDCode (G.insertKink k o s).toOrientedPDCode :=
   G.reidemeisterEquiv_toOrientedPDCode_insertKink k o s
+
 /-- Rotating the basepoint of a Gauss code preserves its PD total self-writhe. -/
 theorem gaussCode_rotateBasepoint_totalSelfWrithe {n : ℕ} (G : BasedOrientedGaussCode n) :
     (BasedOrientedGaussCode.rotateBasepoint n G).toOrientedPDCode.totalSelfWrithe = G.writhe := by
@@ -305,6 +331,7 @@ theorem gaussCode_rotateBasepoint_totalSelfWrithe {n : ℕ} (G : BasedOrientedGa
       (by rw [(BasedOrientedGaussCode.rotateBasepoint n G).toOrientedPDCode_componentCount]),
     BasedOrientedGaussCode.toOrientedPDCode_rotateBasepoint,
     OrientedPDCode.writhe_relabel, G.toOrientedPDCode_writhe]
+
 /-- A knot grid diagram's Gauss code converts to an oriented PD code whose total self-writhe equals
 the grid writhe `G.writhe` and whose doubled total linking number vanishes. -/
 theorem gridIsKnot_gaussCode_totalSelfWrithe {n : ℕ} {G : GridDiagram n} (hG : G.IsKnot)
@@ -313,6 +340,7 @@ theorem gridIsKnot_gaussCode_totalSelfWrithe {n : ℕ} {G : GridDiagram n} (hG :
       (hG.gaussCode c₀).toOrientedPDCode.doubledTotalLinkingNumber = 0 :=
   let ⟨hw, hl⟩ := gaussCode_writhe_selfLinking (hG.gaussCode c₀)
   ⟨hw.trans (hG.writhe_gaussCode_eq_writhe c₀), hl⟩
+
 /-- Changing the starting column of a knot grid diagram yields Reidemeister-equivalent oriented PD
 codes. -/
 theorem gridIsKnot_gaussCode_reidemeisterEquiv_basepoint {n : ℕ} {G : GridDiagram n}
@@ -336,6 +364,7 @@ private theorem hopfEdgePair_apply (c : Fin 2) (s : Fin 4) :
       PDCode.crossingSlotEquiv 2 (hopfMatchingPerm (c, s)) := by
   rw [hopfEdgePair, PerfectMatching.congr_val_apply, Equiv.symm_apply_apply,
     PerfectMatching.val_mk]
+
 /-- The canonical `2`-crossing planar oriented PD-code of the positive Hopf link (`halfEdge = 1`,
 all crossings positive, two linked components). -/
 def hopfLinkCode : OrientedPDCode 2 where
@@ -432,6 +461,7 @@ private theorem hopfLinkCode_isConnected :
   obtain ⟨gx, hgx⟩ := hzero x
   obtain ⟨gy, hgy⟩ := hzero y
   exact ⟨gy * gx⁻¹, by rw [mul_smul, ← hgx, inv_smul_smul, hgy]⟩
+
 /-- The canonical positive Hopf link PD-code `hopfLinkCode` is planar. -/
 theorem isPlanar_hopfLinkCode : hopfLinkCode.toPDCode.IsPlanar := by
   rw [PDCode.isPlanar_iff_faceCount_eq_of_isConnected hopfLinkCode_isConnected,
@@ -442,6 +472,7 @@ theorem isPlanar_hopfLinkCode : hopfLinkCode.toPDCode.IsPlanar := by
   rw [PDCode.facePerm_apply, hopfLinkCode_crossingRotation, hopfLinkCode_edgePair_apply]
   congr 1; fin_cases c <;> fin_cases s <;>
     simp [hopfMatchingPerm, hopfMatchingMap, Equiv.swap_apply_def]
+
 /-- `hopfLinkCode` has `2` link components. -/
 @[simp]
 theorem componentCount_hopfLinkCode : hopfLinkCode.toPDCode.componentCount = 2 := by
@@ -455,6 +486,7 @@ theorem componentCount_hopfLinkCode : hopfLinkCode.toPDCode.componentCount = 2 :
         simp [hopfMatchingPerm, hopfMatchingMap, PDCode.oppositeCrossingSlot_apply,
           Equiv.swap_apply_def]
   rw [PDCode.componentCount_eq, PDCode.crossingComponentCount_def, horb]; rfl
+
 /-- `hopfLinkCode` has writhe `2`. -/
 @[simp]
 theorem writhe_hopfLinkCode : hopfLinkCode.writhe = 2 := by
@@ -469,6 +501,7 @@ theorem writhe_hopfLinkCode : hopfLinkCode.writhe = 2 := by
       PDCode.crossingSlotEquiv_apply_val_mod_four, PDCode.crossingSlotEquiv_apply_val_mod_four]
     decide
   rw [hc 0, hc 1]; norm_num
+
 /-- `hopfLinkCode` has zero self-writhe (`totalSelfWrithe = 0`). -/
 @[simp]
 theorem totalSelfWrithe_hopfLinkCode : hopfLinkCode.totalSelfWrithe = 0 := by
@@ -529,6 +562,7 @@ theorem totalSelfWrithe_hopfLinkCode : hopfLinkCode.totalSelfWrithe = 0 := by
     have hp := (PDCode.crossingSlotEquiv 2).injective hval
     fin_cases c <;>
       simp [hopfMatchingPerm, hopfMatchingMap, PDCode.oppositeCrossingSlot_apply] at hp
+
 /-- `hopfLinkCode` has doubled total linking number `2`. -/
 @[simp]
 theorem doubledTotalLinkingNumber_hopfLinkCode : hopfLinkCode.doubledTotalLinkingNumber = 2 := by
@@ -557,6 +591,7 @@ private theorem hopf_const_stateLoopCount (b : Bool)
       rw [hch, hopfLinkCode_halfEdge, Equiv.Perm.coe_one, id_eq, hopfLinkCode_crossing] at hsm
       rw [hsm, hstep]
   rw [PDCode.stateLoopCount_def, horb]; rfl
+
 /-- `hopfLinkCode` has `2` all-`A` smoothing circles. -/
 @[simp] theorem allALoopCount_hopfLinkCode : hopfLinkCode.toPDCode.allALoopCount = 2 := by
   rw [PDCode.allALoopCount_def]
@@ -565,6 +600,7 @@ private theorem hopf_const_stateLoopCount (b : Bool)
     (by simp [Equiv.swap_apply_def]) rfl fun c s ↦ by
     fin_cases c <;> fin_cases s <;>
       simp [hopfMatchingPerm, hopfMatchingMap, PDCode.slotSmoothing_true, Equiv.swap_apply_def]
+
 /-- `hopfLinkCode` has `2` all-`B` smoothing circles. -/
 @[simp] theorem allBLoopCount_hopfLinkCode : hopfLinkCode.toPDCode.allBLoopCount = 2 := by
   rw [PDCode.allBLoopCount_def]
@@ -573,6 +609,7 @@ private theorem hopf_const_stateLoopCount (b : Bool)
     (by simp [Equiv.swap_apply_def]) rfl fun c s ↦ by
     fin_cases c <;> fin_cases s <;>
       simp [hopfMatchingPerm, hopfMatchingMap, PDCode.slotSmoothing_false, Equiv.swap_apply_def]
+
 /-- Multi-component contrast: the positive Hopf link `hopfLinkCode` has writhe `2` arising
 entirely from inter-component linking (`totalSelfWrithe = 0`, `doubledTotalLinkingNumber = 2`). -/
 theorem hopfLink_selfWrithe_linking_contrast :
@@ -580,12 +617,14 @@ theorem hopfLink_selfWrithe_linking_contrast :
       hopfLinkCode.doubledTotalLinkingNumber = 2 ∧
       hopfLinkCode.writhe = 2 :=
   ⟨totalSelfWrithe_hopfLinkCode, doubledTotalLinkingNumber_hopfLinkCode, writhe_hopfLinkCode⟩
+
 /-- The positive Hopf link is not Reidemeister equivalent to the PD code of any based oriented
 Gauss code, obstructed directly by link component count invariance (`2 ≠ 1`). -/
 theorem hopfLink_not_reidemeisterEquiv_gaussCode {n : ℕ} (G : BasedOrientedGaussCode n) :
     ¬ OrientedPDCode.ReidemeisterEquiv hopfLinkCode G.toOrientedPDCode := fun hEq ↦ by
   have hc := hEq.componentCount_eq
   rw [componentCount_hopfLinkCode, G.toOrientedPDCode_componentCount] at hc; omega
+
 /-- Reversing the orientation of an adjoined crossing-free circle yields a Reidemeister-equivalent
 oriented PD code. -/
 theorem unknot_reidemeisterEquiv_orientation {n : ℕ} (D : OrientedPDCode n) (o : Bool) :
@@ -604,12 +643,14 @@ theorem gridState_maslovO_negOnePow {n : ℕ} (G : GridDiagram n) (x : GridState
     (G.maslovOℤ x).negOnePow =
       Equiv.Perm.sign x.toPerm * Equiv.Perm.sign G.O.toPerm * ((n : ℤ) + 1).negOnePow :=
   G.negOnePow_maslovOℤ x
+
 /-- Signed parity of the `X`-Maslov grading `G.maslovXℤ x` in terms of permutation signs and grid
 size `n`. -/
 theorem gridState_maslovX_negOnePow {n : ℕ} (G : GridDiagram n) (x : GridState n) :
     (G.maslovXℤ x).negOnePow =
       Equiv.Perm.sign x.toPerm * Equiv.Perm.sign G.X.toPerm * ((n : ℤ) + 1).negOnePow :=
   G.negOnePow_maslovXℤ x
+
 /-- **Maslov grading sum parity theorem for grid diagrams**: for any grid diagram `G` of size `n`
 and any grid state `x`, the parity of `M_O(x) + M_X(x)` depends only on `n` and `G.componentCount`,
 independently of the state `x`. -/
@@ -619,6 +660,7 @@ theorem gridState_maslovGrading_parity {n : ℕ} (G : GridDiagram n) (x : GridSt
     ← G.sign_O_mul_sign_X]
   rcases Int.units_eq_one_or (Equiv.Perm.sign x.toPerm) with hx | hx <;>
     rcases Int.units_eq_one_or ((n : ℤ) + 1).negOnePow with hn | hn <;> simp [hx, hn]
+
 /-- The parity of the difference `M_O(x) - M_O(y)` between any two grid states equals the product
 of their permutation signs. -/
 theorem gridState_maslovO_diff_parity {n : ℕ} (G : GridDiagram n) (x y : GridState n) :
@@ -627,6 +669,7 @@ theorem gridState_maslovO_diff_parity {n : ℕ} (G : GridDiagram n) (x y : GridS
   rw [Int.negOnePow_sub, gridState_maslovO_negOnePow, gridState_maslovO_negOnePow]
   rcases Int.units_eq_one_or (Equiv.Perm.sign G.O.toPerm) with hO | hO <;>
     rcases Int.units_eq_one_or ((n : ℤ) + 1).negOnePow with hn | hn <;> simp [hO, hn]
+
 /-- The parity of the difference `M_X(x) - M_X(y)` between any two grid states equals the product
 of their permutation signs. -/
 theorem gridState_maslovX_diff_parity {n : ℕ} (G : GridDiagram n) (x y : GridState n) :
@@ -634,24 +677,29 @@ theorem gridState_maslovX_diff_parity {n : ℕ} (G : GridDiagram n) (x y : GridS
       Equiv.Perm.sign x.toPerm * Equiv.Perm.sign y.toPerm := by
   simpa only [GridDiagram.maslovOℤ_swapMarkings] using
     gridState_maslovO_diff_parity G.swapMarkings x y
+
 /-- Specialization of the Maslov sum parity theorem to knot grid diagrams (`componentCount = 1`). -/
 theorem gridState_maslovGrading_parity_isKnot {n : ℕ} {G : GridDiagram n} (hG : G.IsKnot)
     (x : GridState n) :
     (G.maslovOℤ x + G.maslovXℤ x).negOnePow = ((n : ℤ) + 1).negOnePow := by
   rw [gridState_maslovGrading_parity, (GridDiagram.isKnot_def G).mp hG]; rfl
+
 /-- Defining Maslov-difference identity for the doubled Alexander grading `2 A(x)`. -/
 theorem gridState_alexanderTwo_eq {n : ℕ} (G : GridDiagram n) (x : GridState n) :
     G.alexanderTwoℤ x = G.maslovOℤ x - G.maslovXℤ x - ((n : ℤ) - 1) := G.alexanderTwoℤ_def x
+
 /-- Signed parity of the doubled Alexander grading `2 A(x)`: it is even iff `G.componentCount` is
 odd, and in particular always even for knot grids. -/
 theorem gridState_alexanderTwo_parity {n : ℕ} (G : GridDiagram n) (x : GridState n) :
     (G.alexanderTwoℤ x).negOnePow = ((G.componentCount : ℤ) + 1).negOnePow :=
   G.negOnePow_alexanderTwoℤ x
+
 /-- Combined Maslov–Alexander evenness relation: `M_O(x) + M_X(x) - 2 A(x) - (n - 1)` is always
 even (in fact equal to `2 M_X(x)`). -/
 theorem gridState_maslov_alexander_even_relation {n : ℕ} (G : GridDiagram n) (x : GridState n) :
     Even (G.maslovOℤ x + G.maslovXℤ x - G.alexanderTwoℤ x - ((n : ℤ) - 1)) :=
   ⟨G.maslovXℤ x, by rw [gridState_alexanderTwo_eq]; ring⟩
+
 /-- Legendrian half-turn Maslov bridge: rotating a grid diagram by a half-turn preserves
 `thurstonBennequin`, negates `doubleRotationNumber`, and transports `M_O(x⁻)` to `M_O(x⁺)`. -/
 theorem gridState_legendrian_rotate_maslov_bridge {n : ℕ} (G : GridDiagram n) :
@@ -660,6 +708,7 @@ theorem gridState_legendrian_rotate_maslov_bridge {n : ℕ} (G : GridDiagram n) 
       G.rotate.doubleRotationNumber = -G.doubleRotationNumber :=
   ⟨by rw [← G.halfTurn_xPlus, G.maslovOℤ_rotate_halfTurn],
     G.thurstonBennequin_rotate, G.doubleRotationNumber_rotate⟩
+
 /-- Explicit Maslov and Alexander grading parities and canonical state evaluations on the `2 × 2`
 unknot grid `GridDiagram.unknot 0`. -/
 theorem unknotZero_maslov_alexander_parity (x : GridState 2) :
@@ -673,6 +722,7 @@ theorem unknotZero_maslov_alexander_parity (x : GridState 2) :
       (GridDiagram.isKnot_def (GridDiagram.unknot 0)).mp (GridDiagram.isKnot_unknot 0)]; decide,
     by simpa using (GridDiagram.unknot 0).maslovOℤ_O,
     GridDiagram.maslovXℤ_unknot_O 0, GridDiagram.alexanderTwoℤ_unknot_X 0⟩
+
 /-- Explicit Maslov and Alexander grading parities on the `5 × 5` left-handed trefoil grid
 `GridDiagram.torusLink 1 2`. -/
 theorem torusLinkOneTwo_maslov_alexander_parity (x : GridState (1 + 1 + (2 + 1))) :
@@ -769,6 +819,7 @@ private theorem card_gridColCrossings_le {n : ℕ} (G : GridDiagram n) (c : Fin 
           Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨(G.disjoint c).symm, Finset.mem_univ _⟩)
       _ = n - 2 := by
           rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]; rfl
+
 /-- **Quadratic crossing-count bound for grid diagrams**: every `n × n` grid diagram has at most
 `n * (n - 2) / 2` crossings. -/
 theorem gridDiagram_crossingCount_bound {n : ℕ} (G : GridDiagram n) :
@@ -788,6 +839,7 @@ private theorem bipartiteOFun_inv (m : ℕ) : Function.Involutive (bipartiteOFun
 
 private theorem bipartiteXFun_inv (m : ℕ) : Function.Involutive (bipartiteXFun m) :=
   fun c ↦ by have := c.isLt; ext; simp only [bipartiteXFun]; split_ifs <;> omega
+
 /-- The extremal even-size bipartite grid diagram of size `2 * m`, attaining the maximal crossing
 count `2 * m * (2 * m - 2) / 2`. -/
 def bipartiteGrid (m : ℕ) : GridDiagram (2 * m) where
@@ -798,6 +850,7 @@ def bipartiteGrid (m : ℕ) : GridDiagram (2 * m) where
     change (if (c : ℕ) < m then m - 1 - (c : ℕ) else 3 * m - 1 - (c : ℕ)) =
       (if (c : ℕ) < m then m + (c : ℕ) else (c : ℕ) - m) at hv
     split_ifs at hv <;> omega
+
 /-- Exact crossing count of `bipartiteGrid m`: `2 * m * (m - 1)`. -/
 @[simp, grind =]
 theorem bipartiteGrid_crossings_card (m : ℕ) :
@@ -860,6 +913,7 @@ theorem bipartiteGrid_crossings_card (m : ℕ) :
     rw [Nat.add_sub_cancel, Nat.mul_comm (k + 1) k, hd, Nat.mul_div_right d Nat.two_pos]
     calc 2 * (2 * d) = 2 * (k * (k + 1)) := by rw [← hd]
       _ = 2 * (k + 1) * k := by ring
+
 /-- Sharpness of the quadratic grid crossing bound on the even-size bipartite family
 `bipartiteGrid m`. -/
 theorem gridDiagram_crossingCount_bound_sharp (m : ℕ) :
@@ -867,6 +921,7 @@ theorem gridDiagram_crossingCount_bound_sharp (m : ℕ) :
   rw [bipartiteGrid_crossings_card]
   have hsub : 2 * m - 2 = 2 * (m - 1) := by omega
   rw [hsub, Nat.mul_left_comm (2 * m) 2 (m - 1), Nat.mul_div_right _ Nat.two_pos]
+
 /-- The absolute value of a grid diagram's writhe is bounded by its crossing count. -/
 theorem gridDiagram_writhe_abs_le_crossingCount {n : ℕ} (G : GridDiagram n) :
     |G.writhe| ≤ (G.crossings.card : ℤ) := by
@@ -876,11 +931,13 @@ theorem gridDiagram_writhe_abs_le_crossingCount {n : ℕ} (G : GridDiagram n) :
     _ = ∑ _p ∈ G.crossings, (1 : ℤ) := Finset.sum_congr rfl fun p _ ↦ by
         rcases Int.units_eq_one_or (G.crossingSign p) with h | h <;> simp [h]
     _ = (G.crossings.card : ℤ) := by simp
+
 /-- The absolute value of a grid diagram's writhe is bounded by `n * (n - 2) / 2`. -/
 theorem gridDiagram_writhe_abs_bound {n : ℕ} (G : GridDiagram n) :
     |G.writhe| ≤ (n * (n - 2) / 2 : ℕ) :=
   (gridDiagram_writhe_abs_le_crossingCount G).trans
     (Nat.cast_le.mpr (gridDiagram_crossingCount_bound G))
+
 /-- For any knot grid diagram `G`, the writhe of its extracted Gauss code is bounded in absolute
 value by both `G.crossings.card` and `n * (n - 2) / 2`. -/
 theorem gridIsKnot_gaussCode_writhe_abs_bound {n : ℕ} {G : GridDiagram n} (hG : G.IsKnot)
@@ -889,6 +946,7 @@ theorem gridIsKnot_gaussCode_writhe_abs_bound {n : ℕ} {G : GridDiagram n} (hG 
       |(hG.gaussCode c₀).writhe| ≤ (n * (n - 2) / 2 : ℕ) := by
   rw [hG.writhe_gaussCode_eq_writhe c₀]
   exact ⟨gridDiagram_writhe_abs_le_crossingCount G, gridDiagram_writhe_abs_bound G⟩
+
 /-- Every grid diagram of size `n ≤ 2` is crossing-free. -/
 theorem gridDiagram_crossingCount_le_two {n : ℕ} (G : GridDiagram n) (hn : n ≤ 2) :
     G.crossings.card = 0 := by
@@ -952,6 +1010,7 @@ private lemma gaussCode_reidemeisterEquiv_unknot_of_le_one {m : ℕ} (hm : m ≤
     exact (BasedOrientedGaussCode.reidemeisterEquiv_toOrientedPDCode_insertKink
       BasedOrientedGaussCode.empty 0 (D.over 0) (D.sign 0)).symm.trans
       (gaussCode_zero_reidemeisterEquiv_unknot BasedOrientedGaussCode.empty)
+
 /-- Every `3 × 3` grid diagram represents a single-component knot. -/
 theorem gridDiagram_three_isKnot (G : GridDiagram 3) : G.IsKnot := by
   rw [GridDiagram.isKnot_def, GridDiagram.componentCount_eq_orbitCount]
@@ -973,6 +1032,7 @@ theorem gridDiagram_three_isKnot (G : GridDiagram 3) : G.IsKnot := by
   rcases hp with h | h <;> rw [h]
   · simp
   · rw [Equiv.Perm.orbitCount_inv]; simp
+
 /-- Every `3 × 3` grid diagram has at most `1` crossing and has a Gauss code whose oriented PD
 code is Reidemeister equivalent to the standard oriented unknot. -/
 theorem gridDiagram_three_crossingCount_and_unknot (G : GridDiagram 3) (c₀ : Fin 3) :
@@ -989,6 +1049,7 @@ theorem gridDiagram_three_crossingCount_and_unknot (G : GridDiagram 3) (c₀ : F
 private def trefoilPartnerPerm : Equiv.Perm (Fin (2 * 3)) :=
   ⟨fun i ↦ ⟨(i.val + 3) % 6, Nat.mod_lt _ (by decide)⟩,
    fun i ↦ ⟨(i.val + 3) % 6, Nat.mod_lt _ (by decide)⟩, by decide, by decide⟩
+
 /-- The canonical `3`-crossing alternating right-handed trefoil based oriented Gauss code with
 traversal word `O₀, U₁, O₂, U₀, O₁, U₂` and all crossing signs `+1`. -/
 def trefoilGaussCode : BasedOrientedGaussCode 3 where
@@ -998,24 +1059,31 @@ def trefoilGaussCode : BasedOrientedGaussCode 3 where
   partner := ⟨trefoilPartnerPerm, isPerfectMatching_iff.mpr ⟨by decide, by decide⟩⟩
   visit_eq_iff := by decide
   over_partner := by decide
+
 /-- Visit crossing label of `trefoilGaussCode`. -/
 @[simp, grind =] theorem trefoilGaussCode_visit (i : Fin (2 * 3)) :
     trefoilGaussCode.visit i = ⟨i.val % 3, Nat.mod_lt _ (by decide)⟩ := by rfl
+
 /-- Over/under indicator of `trefoilGaussCode` (alternating on even/odd visits). -/
 @[simp, grind =] theorem trefoilGaussCode_over (i : Fin (2 * 3)) :
     trefoilGaussCode.over i = decide (i.val % 2 = 0) := by rfl
+
 /-- Every crossing sign of `trefoilGaussCode` is `+1`. -/
 @[simp, grind =] theorem trefoilGaussCode_sign (c : Fin 3) : trefoilGaussCode.sign c = 1 := by rfl
+
 /-- Partner visit involution of `trefoilGaussCode` (`i ↦ (i + 3) mod 6`). -/
 @[simp, grind =] theorem trefoilGaussCode_partner (i : Fin (2 * 3)) :
     trefoilGaussCode.partner.val i = ⟨(i.val + 3) % 6, Nat.mod_lt _ (by decide)⟩ := by rfl
+
 /-- The writhe of `trefoilGaussCode` is `3`. -/
 theorem trefoilGaussCode_writhe : trefoilGaussCode.writhe = 3 := by
   rw [BasedOrientedGaussCode.writhe_def]; decide
+
 /-- `trefoilGaussCode` is alternating. -/
 theorem trefoilGaussCode_isAlternating : trefoilGaussCode.IsAlternating := by
   rw [BasedOrientedGaussCode.isAlternating_def]; intro i
   simp only [trefoilGaussCode_over]; rw [Fin.coe_finRotate_eq_ite]; revert i; decide
+
 /-- `trefoilGaussCode` is canonical (crossings are labeled in order of first visit). -/
 theorem trefoilGaussCode_isCanonical : trefoilGaussCode.IsCanonical := by
   rw [BasedOrientedGaussCode.isCanonical_iff_visit_lt_visit_iff]; intro i j
@@ -1068,6 +1136,7 @@ private lemma trefoilGaussCode_relabel_eq_rightHandedTrefoil :
     congr 1; fin_cases c <;> fin_cases slot <;> decide
   · exact rightHandedTrefoilPDCode_overPair
   · exact rightHandedTrefoilPDCode_crossinglessComponentCount
+
 /-- **Exact relabeling identity between Gauss-code and PD-code trefoil**:
 `trefoilGaussCode.toOrientedPDCode` equals `rightHandedTrefoilPDCode.relabel half cross`. -/
 theorem exists_trefoilGaussCode_toOrientedPDCode_eq_relabel :
@@ -1077,12 +1146,14 @@ theorem exists_trefoilGaussCode_toOrientedPDCode_eq_relabel :
   refine ⟨hEquiv.symm, Equiv.refl (Fin 3), ?_⟩
   rw [← trefoilGaussCode_relabel_eq_rightHandedTrefoil, OrientedPDCode.relabel_relabel,
     Equiv.self_trans_symm, Equiv.refl_trans, OrientedPDCode.relabel_refl]
+
 /-- `trefoilGaussCode` is planar. -/
 theorem trefoilGaussCode_isPlanar : trefoilGaussCode.IsPlanar := by
   obtain ⟨half, cross, hEq⟩ := exists_trefoilGaussCode_toOrientedPDCode_eq_relabel
   rw [BasedOrientedGaussCode.isPlanar_def, hEq, OrientedPDCode.relabel_toPDCode,
     PDCode.isPlanar_relabel]
   exact isPlanar_rightHandedTrefoilPDCode
+
 /-- `trefoilGaussCode.toOrientedPDCode` is oriented Reidemeister equivalent to
 `rightHandedTrefoilPDCode`. -/
 theorem trefoilGaussCode_reidemeisterEquiv_rightHandedTrefoil :
@@ -1091,11 +1162,13 @@ theorem trefoilGaussCode_reidemeisterEquiv_rightHandedTrefoil :
   obtain ⟨half, cross, hEq⟩ := exists_trefoilGaussCode_toOrientedPDCode_eq_relabel
   rw [hEq]
   exact (OrientedPDCode.reidemeisterEquiv_relabel rightHandedTrefoilPDCode half cross).symm
+
 /-- The Jones polynomial of `trefoilGaussCode.toOrientedPDCode` is `T² + T⁶ - T⁸`. -/
 theorem trefoilGaussCode_jonesPolynomial :
     trefoilGaussCode.toOrientedPDCode.jonesPolynomial = T 2 + T 6 - T 8 := by
   rw [trefoilGaussCode_reidemeisterEquiv_rightHandedTrefoil.jonesPolynomial_eq,
     jonesPolynomial_rightHandedTrefoilPDCode]
+
 /-- The first elementary Alexander ideal of `trefoilGaussCode.toOrientedPDCode` is generated by
 `T - 1 + T⁻¹`. -/
 theorem trefoilGaussCode_elementaryIdeal_one :
@@ -1103,6 +1176,7 @@ theorem trefoilGaussCode_elementaryIdeal_one :
       Ideal.span {(T 1 - 1 + T (-1) : ℤ[T;T⁻¹])} := by
   rw [trefoilGaussCode_reidemeisterEquiv_rightHandedTrefoil.elementaryIdeal_eq,
     OrientedPDCode.elementaryIdeal_rightHandedTrefoilPDCode_one]
+
 /-- The all-`A` and all-`B` smoothing loop counts of `trefoilGaussCode.toOrientedPDCode` are `2`
 and `3` respectively (verifying `(3 + 3) % 2 = 2 % 2`). -/
 theorem trefoilGaussCode_allALoopCount_and_allBLoopCount :
@@ -1124,6 +1198,7 @@ theorem trefoilGaussCode_allALoopCount_and_allBLoopCount :
       hA'] at hsum
     omega
   exact ⟨hA, hB⟩
+
 /-- The mirror of `trefoilGaussCode` has Jones polynomial `T⁻² + T⁻⁶ - T⁻⁸`. -/
 theorem trefoilGaussCode_mirror_jonesPolynomial :
     trefoilGaussCode.mirror.toOrientedPDCode.jonesPolynomial = T (-2) + T (-6) - T (-8) := by
@@ -1153,6 +1228,7 @@ private lemma trefoilGaussCode_mirror_reidemeisterEquiv_leftHandedTrefoil :
   exact ((OrientedPDCode.reidemeisterEquiv_relabel _ _ _).symm.trans
     trefoilGaussCode.reidemeisterEquiv_toOrientedPDCode_switchAll).trans
     trefoilGaussCode_reidemeisterEquiv_rightHandedTrefoil.mirror
+
 /-- Chirality of `trefoilGaussCode`: `trefoilGaussCode.toOrientedPDCode` is not oriented
 Reidemeister equivalent to its mirror. -/
 theorem not_reidemeisterEquiv_trefoilGaussCode_mirror :
@@ -1237,6 +1313,7 @@ private lemma torusLinkOneTwo_visitEquiv_values :
     congrArg (fun f : Fin (2 * T₅.crossings.card) ≃o Fin (2 * T₅.crossings.card) ↦ f i)
       (Subsingleton.elim hOrder (OrderIso.refl _))
   exact ((hT.visitEquiv 0).symm_apply_eq.mp hi).symm
+
 /-- **Exact grid-to-Gauss identification of the `5 × 5` trefoil**: starting at column `0`, the
 based oriented Gauss code of `GridDiagram.torusLink 1 2` coincides on the nose with
 `trefoilGaussCode.mirror`. -/
@@ -1301,6 +1378,7 @@ theorem torusLinkOneTwo_gaussCode_eq_trefoilMirror :
     rw [← hi, hT.gaussCode_sign_visit, BasedOrientedGaussCode.sign_mirror, trefoilGaussCode_sign]
     exact GridDiagram.crossingSign_torusLink 1 2 (hT.visitEquiv 0 i).1.2
   exact sigma_mk_gaussCode_eq hcard hvisit hover hsign
+
 /-- For every starting column `c₀`, the oriented PD code of the `5 × 5` trefoil grid's Gauss code
 is Reidemeister equivalent to `trefoilGaussCode.mirror.toOrientedPDCode`. -/
 theorem torusLinkOneTwo_gaussCode_reidemeisterEquiv_trefoilMirror
@@ -1311,6 +1389,7 @@ theorem torusLinkOneTwo_gaussCode_reidemeisterEquiv_trefoilMirror
   (GridDiagram.isKnot_torusLink_one_two.reidemeisterEquiv_toOrientedPDCode_gaussCode c₀ 0).trans
     (BasedOrientedGaussCode.reidemeisterEquiv_toOrientedPDCode_of_sigma_eq
       torusLinkOneTwo_gaussCode_eq_trefoilMirror)
+
 /-- For every starting column `c₀`, the oriented PD code of the `5 × 5` trefoil grid's Gauss code
 is Reidemeister equivalent to `rightHandedTrefoilPDCode.mirror` (the left-handed trefoil). -/
 theorem torusLinkOneTwo_gaussCode_reidemeisterEquiv_leftHandedTrefoil
@@ -1320,6 +1399,7 @@ theorem torusLinkOneTwo_gaussCode_reidemeisterEquiv_leftHandedTrefoil
       rightHandedTrefoilPDCode.mirror :=
   (torusLinkOneTwo_gaussCode_reidemeisterEquiv_trefoilMirror c₀).trans
     trefoilGaussCode_mirror_reidemeisterEquiv_leftHandedTrefoil
+
 /-- Writhe (`-3`) and Jones polynomial (`T⁻² + T⁻⁶ - T⁻⁸`) of the `5 × 5` trefoil grid for every
 starting column `c₀`. -/
 theorem torusLinkOneTwo_gaussCode_writhe_and_jones (c₀ : Fin (1 + 1 + (2 + 1))) :
@@ -1329,6 +1409,7 @@ theorem torusLinkOneTwo_gaussCode_writhe_and_jones (c₀ : Fin (1 + 1 + (2 + 1))
   ⟨GridDiagram.writhe_gaussCode_torusLink_one_two c₀,
     (torusLinkOneTwo_gaussCode_reidemeisterEquiv_trefoilMirror c₀).jonesPolynomial_eq.trans
       trefoilGaussCode_mirror_jonesPolynomial⟩
+
 /-- Row-reflecting the `5 × 5` trefoil grid recovers the right-handed trefoil Jones polynomial
 `T² + T⁶ - T⁸` and writhe `+3` for every starting column `c₀`. -/
 theorem torusLinkOneTwo_relabelRows_gaussCode_jones (c₀ : Fin (1 + 1 + (2 + 1))) :
@@ -1350,6 +1431,7 @@ theorem torusLinkOneTwo_relabelRows_gaussCode_jones (c₀ : Fin (1 + 1 + (2 + 1)
     simpa using hm
   exact (BasedOrientedGaussCode.reidemeisterEquiv_toOrientedPDCode_of_sigma_eq
     hsig).jonesPolynomial_eq.trans trefoilGaussCode_jonesPolynomial
+
 /-- **Non-degenerate separation witnesses across PD codes, Gauss codes, and grid diagrams**:
 1. `hopfLinkCode` is a planar `2`-component diagram with zero self-writhe and doubled total
    linking number `2` (and `s_A = s_B = 2`, satisfying `(2 + 2) % 2 = 2 % 2`).

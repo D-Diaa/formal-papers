@@ -423,10 +423,15 @@ private def trefoilVertices : Fin 6 → V3 :=
 private def trefoilPolygon : Polygon V3 6 := ⟨trefoilVertices⟩
 
 private lemma trefoilPolygon_0 : trefoilPolygon 0 = pt3 (-1) 0 (-1) := rfl
+
 private lemma trefoilPolygon_1 : trefoilPolygon 1 = pt3 (-1) 3 1 := rfl
+
 private lemma trefoilPolygon_2 : trefoilPolygon 2 = pt3 3 (-1) (-1) := rfl
+
 private lemma trefoilPolygon_3 : trefoilPolygon 3 = pt3 0 (-1) 1 := rfl
+
 private lemma trefoilPolygon_4 : trefoilPolygon 4 = pt3 0 3 (-1) := rfl
+
 private lemma trefoilPolygon_5 : trefoilPolygon 5 = pt3 3 0 1 := rfl
 
 private def edgeX : Fin 6 → ℝ → ℝ

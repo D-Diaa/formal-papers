@@ -1029,7 +1029,7 @@ end SlabAndScaleJump
 
 section FlatTreeAndDrop
 
-/-- Node predicate for the Corona `FlatTree` rooted at `(k₀, x₀)` with normal `ν₀`. -/
+/-- Single-node predicate for a Corona tree rooted at `(k₀, x₀)` with normal `ν₀`. -/
 def GoodTreeNode {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (H : NetHierarchy K) (E : Set (EuclideanSpace ℝ (Fin (n + 1))))
     (k₀ : ℕ) (x₀ ν₀ : EuclideanSpace ℝ (Fin (n + 1)))
@@ -1305,8 +1305,9 @@ end FlatTreeAndDrop
 
 section EscapePartition
 
-/-- Recursive depth-`d` stopping partition of a cube `(k, x)`: descends to children until either
-`StopCond` holds or depth `d` is reached. -/
+/-- Combinatorial recursive depth-`d` stopping partition of a cube `(k, x)` for an arbitrary
+stopping predicate `StopCond`: descends to children until `StopCond` holds or depth `d` is
+reached. -/
 noncomputable def escapeFinset {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (H : NetHierarchy K) (StopCond : ℕ → EuclideanSpace ℝ (Fin (n + 1)) → Prop) :
     ℕ → ℕ → EuclideanSpace ℝ (Fin (n + 1)) → Finset (ℕ × EuclideanSpace ℝ (Fin (n + 1)))

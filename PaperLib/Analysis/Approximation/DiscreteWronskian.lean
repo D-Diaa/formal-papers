@@ -60,6 +60,7 @@ def discreteWronskianMatrix {n : ℕ} (u : Fin n → ℝ → ℝ) (t : Fin n →
 
 theorem discreteWronskianMatrix_def {n : ℕ} (u : Fin n → ℝ → ℝ) (t : Fin n → ℝ) :
     discreteWronskianMatrix u t = Matrix.of fun (i j : Fin n) ↦ u j (t i) := by rfl
+
 @[simp, grind =] theorem discreteWronskianMatrix_apply {n : ℕ} (u : Fin n → ℝ → ℝ)
     (t : Fin n → ℝ) (i j : Fin n) : discreteWronskianMatrix u t i j = u j (t i) := by rfl
 
@@ -69,10 +70,13 @@ noncomputable def discreteWronskian {n : ℕ} (u : Fin n → ℝ → ℝ) (t : F
 
 theorem discreteWronskian_def {n : ℕ} (u : Fin n → ℝ → ℝ) (t : Fin n → ℝ) :
     discreteWronskian u t = Matrix.det (discreteWronskianMatrix u t) := by rfl
+
 @[grind =] theorem discreteWronskian_apply {n : ℕ} (u : Fin n → ℝ → ℝ) (t : Fin n → ℝ) :
     discreteWronskian u t = Matrix.det (Matrix.of fun (i j : Fin n) ↦ u j (t i)) := by rfl
+
 @[simp, grind =] theorem discreteWronskian_zero (u : Fin 0 → ℝ → ℝ) (t : Fin 0 → ℝ) :
     discreteWronskian u t = 1 := by rw [discreteWronskian_def, Matrix.det_fin_zero]
+
 @[simp, grind =] theorem discreteWronskian_one (u : Fin 1 → ℝ → ℝ) (t : Fin 1 → ℝ) :
     discreteWronskian u t = u 0 (t 0) := by rw [discreteWronskian_def, Matrix.det_fin_one]; simp
 
@@ -123,6 +127,7 @@ def IsTSystemOn {n : ℕ} (u : Fin n → ℝ → ℝ) (S : Set ℝ) : Prop :=
 theorem isTSystemOn_def {n : ℕ} (u : Fin n → ℝ → ℝ) (S : Set ℝ) :
     IsTSystemOn u S ↔ ∀ (c : Fin n → ℝ), c ≠ 0 → ∀ (Z : Finset ℝ), ↑Z ⊆ S →
       (∀ x ∈ Z, ∑ i, c i * u i x = 0) → Z.card < n := by rfl
+
 @[simp, grind =] theorem isTSystemOn_iff {n : ℕ} {u : Fin n → ℝ → ℝ} {S : Set ℝ} :
     IsTSystemOn u S ↔ ∀ (c : Fin n → ℝ), c ≠ 0 → ∀ (Z : Finset ℝ), ↑Z ⊆ S →
       (∀ x ∈ Z, ∑ i, c i * u i x = 0) → Z.card < n := by rfl
@@ -157,6 +162,7 @@ def IsCTSystemOn {n : ℕ} (u : Fin n → ℝ → ℝ) (S : Set ℝ) : Prop :=
 theorem isCTSystemOn_def {n : ℕ} (u : Fin n → ℝ → ℝ) (S : Set ℝ) :
     IsCTSystemOn u S ↔ ∀ (k : ℕ) (hk : k ≤ n),
       IsTSystemOn (fun i : Fin k ↦ u ⟨i.1, lt_of_lt_of_le i.2 hk⟩) S := by rfl
+
 @[simp, grind =] theorem isCTSystemOn_iff {n : ℕ} {u : Fin n → ℝ → ℝ} {S : Set ℝ} :
     IsCTSystemOn u S ↔ ∀ (k : ℕ) (hk : k ≤ n),
       IsTSystemOn (fun i : Fin k ↦ u ⟨i.1, lt_of_lt_of_le i.2 hk⟩) S := by rfl
@@ -191,6 +197,7 @@ theorem hasNonvanishingDiscreteWronskiansOn_def {n : ℕ} (u : Fin n → ℝ →
     HasNonvanishingDiscreteWronskiansOn u S ↔
       ∀ (k : ℕ) (hk : k ≤ n) (t : Fin k → ℝ), (∀ i, t i ∈ S) → StrictMono t →
         discreteWronskian (fun i : Fin k ↦ u ⟨i.1, lt_of_lt_of_le i.2 hk⟩) t ≠ 0 := by rfl
+
 @[simp, grind =] theorem hasNonvanishingDiscreteWronskiansOn_iff {n : ℕ} {u : Fin n → ℝ → ℝ}
     {S : Set ℝ} :
     HasNonvanishingDiscreteWronskiansOn u S ↔

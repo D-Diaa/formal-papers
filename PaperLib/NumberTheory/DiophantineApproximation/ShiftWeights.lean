@@ -142,7 +142,7 @@ theorem sum_abs_shiftWeights_le {Ω : Type*} {N : ℕ} (S : Finset Ω)
       rw [shiftWeights_apply_ne c (Finset.mem_erase.mp hv).1 π r a]
   linarith
 
-/-! ### Private helper 1: Davenport grid rounding -/
+/-! ### Davenport grid rounding -/
 
 theorem davenport_grid_rounding {N : ℕ} (hN2 : 2 ≤ N) {Q ε_grid B_r : ℝ}
     (hQ1 : 1 < Q) (hε : 0 < ε_grid) (_hBr : 0 < B_r)

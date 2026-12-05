@@ -44,23 +44,30 @@ variable {G E : Type*} [Group G] (K : Subgroup G)
 `k₁, k₂ : K`. -/
 def IsBiInvariant (f : G → E) : Prop :=
   ∀ (g : G) (k₁ k₂ : K), f ((k₁ : G) * g * (k₂ : G)) = f g
+
 /-- Characterization of `TauCeti.IsBiInvariant`. -/
 @[simp, grind =] theorem isBiInvariant_iff {f : G → E} :
     IsBiInvariant K f ↔ ∀ (g : G) (k₁ k₂ : K), f ((k₁ : G) * g * (k₂ : G)) = f g := (Iff.rfl)
+
 /-- Constant maps on a group are `K`-bi-invariant. -/
 theorem isBiInvariant_const (v : E) : IsBiInvariant K (fun _ : G ↦ v) := fun _ _ _ ↦ rfl
+
 /-- Every function on `G` is `⊥`-bi-invariant. -/
 theorem isBiInvariant_bot (f : G → E) : IsBiInvariant (⊥ : Subgroup G) f := by
   intro g ⟨k₁, hk₁⟩ ⟨k₂, hk₂⟩; rw [Subgroup.mem_bot] at hk₁ hk₂; simp [hk₁, hk₂]
+
 /-- Evaluation of a `K`-bi-invariant function on a double-coset translate. -/
 theorem IsBiInvariant.apply {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f)
     (g : G) (k₁ k₂ : K) : f ((k₁ : G) * g * (k₂ : G)) = f g := hf g k₁ k₂
+
 /-- Left `K`-invariance of a `K`-bi-invariant function. -/
 theorem IsBiInvariant.mul_left {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f)
     (g : G) (k : K) : f ((k : G) * g) = f g := by simpa using hf g k 1
+
 /-- Right `K`-invariance of a `K`-bi-invariant function. -/
 theorem IsBiInvariant.mul_right {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f)
     (g : G) (k : K) : f (g * (k : G)) = f g := by simpa using hf g 1 k
+
 /-- Precomposing a `K`-bi-invariant function with group inversion preserves `IsBiInvariant K`. -/
 theorem IsBiInvariant.comp_inv {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f) :
     IsBiInvariant K (fun g ↦ f g⁻¹) := fun g k₁ k₂ ↦ by
@@ -68,30 +75,38 @@ theorem IsBiInvariant.comp_inv {K : Subgroup G} {f : G → E} (hf : IsBiInvarian
   rw [show ((k₁ : G) * g * (k₂ : G))⁻¹ = ((k₂⁻¹ : K) : G) * g⁻¹ * ((k₁⁻¹ : K) : G) by
     simp [mul_assoc]]
   exact hf g⁻¹ k₂⁻¹ k₁⁻¹
+
 /-- Postcomposing a `K`-bi-invariant function with any map preserves `IsBiInvariant K`. -/
 theorem IsBiInvariant.comp {F : Type*} {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f)
     (φ : E → F) : IsBiInvariant K (φ ∘ f) := fun g k₁ k₂ ↦ congrArg φ (hf g k₁ k₂)
+
 /-- The zero function on a group is `K`-bi-invariant. -/
 theorem IsBiInvariant.zero [Zero E] : IsBiInvariant K (0 : G → E) := fun _ _ _ ↦ rfl
+
 /-- Pointwise sum of two `K`-bi-invariant functions is `K`-bi-invariant. -/
 theorem IsBiInvariant.add [Add E] {K : Subgroup G} {f₁ f₂ : G → E}
     (hf₁ : IsBiInvariant K f₁) (hf₂ : IsBiInvariant K f₂) : IsBiInvariant K (f₁ + f₂) :=
   fun g k₁ k₂ ↦ congrArg₂ (· + ·) (hf₁ g k₁ k₂) (hf₂ g k₁ k₂)
+
 /-- Pointwise negation of a `K`-bi-invariant function is `K`-bi-invariant. -/
 theorem IsBiInvariant.neg [Neg E] {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f) :
     IsBiInvariant K (-f) := fun g k₁ k₂ ↦ congrArg Neg.neg (hf g k₁ k₂)
+
 /-- Pointwise difference of two `K`-bi-invariant functions is `K`-bi-invariant. -/
 theorem IsBiInvariant.sub [Sub E] {K : Subgroup G} {f₁ f₂ : G → E}
     (hf₁ : IsBiInvariant K f₁) (hf₂ : IsBiInvariant K f₂) : IsBiInvariant K (f₁ - f₂) :=
   fun g k₁ k₂ ↦ congrArg₂ (· - ·) (hf₁ g k₁ k₂) (hf₂ g k₁ k₂)
+
 /-- Pointwise scalar multiple of a `K`-bi-invariant function is `K`-bi-invariant. -/
 theorem IsBiInvariant.smul {R : Type*} [SMul R E] {K : Subgroup G} {f : G → E} (c : R)
     (hf : IsBiInvariant K f) : IsBiInvariant K (c • f) :=
   fun g k₁ k₂ ↦ congrArg (c • ·) (hf g k₁ k₂)
+
 /-- Pointwise product of two `K`-bi-invariant functions is `K`-bi-invariant. -/
 theorem IsBiInvariant.mul [Mul E] {K : Subgroup G} {f₁ f₂ : G → E}
     (hf₁ : IsBiInvariant K f₁) (hf₂ : IsBiInvariant K f₂) : IsBiInvariant K (f₁ * f₂) :=
   fun g k₁ k₂ ↦ congrArg₂ (· * ·) (hf₁ g k₁ k₂) (hf₂ g k₁ k₂)
+
 /-- Pointwise `⋆`-involution of a `K`-bi-invariant function is `K`-bi-invariant. -/
 theorem IsBiInvariant.star [Star E] {K : Subgroup G} {f : G → E} (hf : IsBiInvariant K f) :
     IsBiInvariant K (star f) := fun g k₁ k₂ ↦ congrArg Star.star (hf g k₁ k₂)
@@ -106,11 +121,13 @@ def biInvariantSubmodule [Semiring 𝕜] [TopologicalSpace E] [AddCommMonoid E]
   zero_mem' := IsBiInvariant.zero K
   add_mem' hf₁ hf₂ := hf₁.add hf₂
   smul_mem' c _ hf := hf.smul c
+
 variable {𝕜 K E} in
 /-- Membership characterization for `TauCeti.biInvariantSubmodule`. -/
 @[simp, grind =] theorem mem_biInvariantSubmodule_iff [Semiring 𝕜] [TopologicalSpace E]
     [AddCommMonoid E] [ContinuousAdd E] [Module 𝕜 E] [ContinuousConstSMul 𝕜 E] {f : C(G, E)} :
     f ∈ biInvariantSubmodule 𝕜 K E ↔ IsBiInvariant K f := (Iff.rfl)
+
 /-- Continuous `K`-bi-invariant functions into a commutative topological `⋆`-algebra `A` form a
 pointwise `⋆`-subalgebra of `C(G, A)`. -/
 def biInvariantStarSubalgebra [CommSemiring 𝕜] [StarRing 𝕜]
@@ -123,12 +140,14 @@ def biInvariantStarSubalgebra [CommSemiring 𝕜] [StarRing 𝕜]
   zero_mem' := IsBiInvariant.zero K
   algebraMap_mem' _ _ _ _ := rfl
   star_mem' hf := hf.star
+
 variable {𝕜 K} in
 /-- Membership characterization for `TauCeti.biInvariantStarSubalgebra`. -/
 @[simp, grind =] theorem mem_biInvariantStarSubalgebra_iff [CommSemiring 𝕜] [StarRing 𝕜]
     {A : Type*} [CommSemiring A] [StarRing A] [TopologicalSpace A]
     [IsTopologicalSemiring A] [ContinuousStar A] [Algebra 𝕜 A] [StarModule 𝕜 A] {f : C(G, A)} :
     f ∈ biInvariantStarSubalgebra 𝕜 K (A := A) ↔ IsBiInvariant K f := (Iff.rfl)
+
 /-- `biInvariantSubmodule 𝕜 K E` is closed in `C(G, E)` whenever `E` is `T2`. -/
 theorem isClosed_biInvariantSubmodule [Semiring 𝕜] [TopologicalSpace E] [T2Space E]
     [AddCommMonoid E] [ContinuousAdd E] [Module 𝕜 E] [ContinuousConstSMul 𝕜 E] :
@@ -145,11 +164,13 @@ section BiInvariantConvAndAverage
 theorem compactSpace_of_isClosed_subgroup {G : Type*} [Group G] [TopologicalSpace G]
     [CompactSpace G] {K : Subgroup G} (hK : IsClosed (K : Set G)) : CompactSpace K :=
   isCompact_iff_compactSpace.mp hK.isCompact
+
 /-- Continuous `K`-bi-invariant functions are closed under `TauCeti.convInvolution`. -/
 theorem IsBiInvariant.convInvolution {𝕜 G : Type*} [Star 𝕜] [TopologicalSpace 𝕜] [ContinuousStar 𝕜]
     [Group G] [TopologicalSpace G] [ContinuousInv G] {K : Subgroup G} {f : C(G, 𝕜)}
     (hf : IsBiInvariant K f) : IsBiInvariant K (TauCeti.convInvolution f) := fun g k₁ k₂ ↦ by
   rw [convInvolution_apply, convInvolution_apply]; exact congrArg Star.star (hf.comp_inv g k₁ k₂)
+
 /-- Continuous `K`-bi-invariant functions are closed under `TauCeti.continuousConv`. -/
 theorem IsBiInvariant.continuousConv {𝕜 G : Type*} [RCLike 𝕜] [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -169,9 +190,11 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 private noncomputable def leftSubgroupCurry (K : Subgroup G) (f : C(G, ℂ)) : C(G, C(K, ℂ)) :=
   ContinuousMap.curry ⟨fun p : G × K ↦ f ((p.2 : G) * p.1),
     f.continuous.comp ((continuous_subtype_val.comp continuous_snd).mul continuous_fst)⟩
+
 private noncomputable def rightSubgroupCurry (K : Subgroup G) (f : C(G, ℂ)) : C(G, C(K, ℂ)) :=
   ContinuousMap.curry ⟨fun p : G × K ↦ f (p.1 * (p.2 : G)),
     f.continuous.comp (continuous_fst.mul (continuous_subtype_val.comp continuous_snd))⟩
+
 private noncomputable def leftSubgroupCurryCLM (K : Subgroup G) [CompactSpace K] :
     C(G, ℂ) →L[ℂ] C(G, C(K, ℂ)) :=
   LinearMap.mkContinuous
@@ -179,6 +202,7 @@ private noncomputable def leftSubgroupCurryCLM (K : Subgroup G) [CompactSpace K]
       map_smul' := fun _ _ ↦ by ext; rfl } 1 fun f ↦ by
       rw [one_mul]; exact (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun _ ↦
         (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun _ ↦ f.norm_coe_le_norm _
+
 private noncomputable def rightSubgroupCurryCLM (K : Subgroup G) [CompactSpace K] :
     C(G, ℂ) →L[ℂ] C(G, C(K, ℂ)) :=
   LinearMap.mkContinuous
@@ -186,14 +210,18 @@ private noncomputable def rightSubgroupCurryCLM (K : Subgroup G) [CompactSpace K
       map_smul' := fun _ _ ↦ by ext; rfl } 1 fun f ↦ by
       rw [one_mul]; exact (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun _ ↦
         (ContinuousMap.norm_le _ (norm_nonneg f)).2 fun _ ↦ f.norm_coe_le_norm _
+
 private noncomputable def leftSubgroupAverage (K : Subgroup G) [CompactSpace K] :
     C(G, ℂ) →L[ℂ] C(G, ℂ) :=
   ((haarAverage K (𝕜 := ℂ) (V := ℂ)).compLeftContinuous ℂ G).comp (leftSubgroupCurryCLM K)
+
 private noncomputable def rightSubgroupAverage (K : Subgroup G) [CompactSpace K] :
     C(G, ℂ) →L[ℂ] C(G, ℂ) :=
   ((haarAverage K (𝕜 := ℂ) (V := ℂ)).compLeftContinuous ℂ G).comp (rightSubgroupCurryCLM K)
+
 private lemma leftSubgroupAverage_apply (K : Subgroup G) [CompactSpace K] (f : C(G, ℂ)) (g : G) :
     leftSubgroupAverage K f g = haarAverage K (𝕜 := ℂ) (leftSubgroupCurry K f g) := (rfl)
+
 private lemma rightSubgroupAverage_apply (K : Subgroup G) [CompactSpace K] (f : C(G, ℂ)) (g : G) :
     rightSubgroupAverage K f g = haarAverage K (𝕜 := ℂ) (rightSubgroupCurry K f g) := (rfl)
 
@@ -202,6 +230,7 @@ sending `f` to `g ↦ ∫ k₁ : K, ∫ k₂ : K, f (k₁ * g * k₂) ∂haarPro
 noncomputable def biInvariantAverage (K : Subgroup G) [CompactSpace K] :
     C(G, ℂ) →L[ℂ] C(G, ℂ) :=
   (leftSubgroupAverage K).comp (rightSubgroupAverage K)
+
 /-- Pointwise Bochner integral formula for `TauCeti.biInvariantAverage`. -/
 @[simp, grind =] theorem biInvariantAverage_apply (K : Subgroup G) [CompactSpace K]
     (f : C(G, ℂ)) (g : G) : biInvariantAverage K f g =
@@ -211,6 +240,7 @@ noncomputable def biInvariantAverage (K : Subgroup G) [CompactSpace K] :
   refine integral_congr_ae (Filter.Eventually.of_forall fun k₁ ↦ ?_)
   change rightSubgroupAverage K f ((k₁ : G) * g) = _
   rw [rightSubgroupAverage_apply, haarAverage_apply]; rfl
+
 /-- `biInvariantAverage K` is contractive in the uniform norm on `C(G, ℂ)`. -/
 theorem norm_biInvariantAverage_apply_le (K : Subgroup G) [CompactSpace K] (f : C(G, ℂ)) :
     ‖biInvariantAverage K f‖ ≤ ‖f‖ := by
@@ -225,15 +255,18 @@ theorem norm_biInvariantAverage_apply_le (K : Subgroup G) [CompactSpace K] (f : 
   exact (norm_haarAverage_apply_le K (leftSubgroupCurry K (rightSubgroupAverage K f) g)).trans
     ((ContinuousMap.norm_le _ (norm_nonneg f)).2 fun _ ↦
       ((rightSubgroupAverage K f).norm_coe_le_norm _).trans h_right)
+
 /-- The operator norm of `biInvariantAverage K` is at most `1`. -/
 theorem norm_biInvariantAverage_le_one (K : Subgroup G) [CompactSpace K] :
     ‖biInvariantAverage K‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by
     simpa only [one_mul] using norm_biInvariantAverage_apply_le K f
+
 /-- Bi-invariant subgroup averaging fixes constant continuous functions. -/
 @[simp] theorem biInvariantAverage_const (K : Subgroup G) [CompactSpace K] (c : ℂ) :
     biInvariantAverage K (ContinuousMap.const G c) = ContinuousMap.const G c := by
   ext g; simp [biInvariantAverage_apply]
+
 /-- `biInvariantAverage K` has operator norm `1`. -/
 @[simp] theorem norm_biInvariantAverage_eq_one (K : Subgroup G) [CompactSpace K] :
     ‖biInvariantAverage K‖ = 1 := by
@@ -242,6 +275,7 @@ theorem norm_biInvariantAverage_le_one (K : Subgroup G) [CompactSpace K] :
     rw [← (ContinuousMap.linearIsometryBoundedOfCompact G ℂ ℂ).norm_map]; simp
   have hratio := (biInvariantAverage K).ratio_le_opNorm (ContinuousMap.const G (1 : ℂ))
   rwa [biInvariantAverage_const, hnorm, div_one] at hratio
+
 /-- For every `f : C(G, ℂ)`, `biInvariantAverage K f` is `K`-bi-invariant. -/
 theorem isBiInvariant_biInvariantAverage (K : Subgroup G) [CompactSpace K] (f : C(G, ℂ)) :
     IsBiInvariant K (biInvariantAverage K f) := fun g u₁ u₂ ↦ by
@@ -262,27 +296,33 @@ theorem isBiInvariant_biInvariantAverage (K : Subgroup G) [CompactSpace K] (f : 
     rw [show (k₁ : G) * ((u₁ : G) * g * (u₂ : G)) = (((k₁ * u₁ : K) : G) * g) * (u₂ : G) by
       simp [mul_assoc], h_right]
   rw [hlc, haarAverage_comp_mulRight]
+
 /-- The image of any continuous function under `biInvariantAverage K` lies in
 `biInvariantSubmodule ℂ K ℂ`. -/
 theorem biInvariantAverage_mem_biInvariantSubmodule (K : Subgroup G) [CompactSpace K]
     (f : C(G, ℂ)) : biInvariantAverage K f ∈ biInvariantSubmodule ℂ K ℂ :=
   isBiInvariant_biInvariantAverage K f
+
 /-- Every continuous `K`-bi-invariant function is fixed by `biInvariantAverage K`. -/
 theorem IsBiInvariant.biInvariantAverage_eq {K : Subgroup G} [CompactSpace K] {f : C(G, ℂ)}
     (hf : IsBiInvariant K f) : biInvariantAverage K f = f := by
   ext g; simp [biInvariantAverage_apply, hf g]
+
 /-- Fixed-point characterization: `biInvariantAverage K f = f` holds iff `IsBiInvariant K f`. -/
 @[simp] theorem biInvariantAverage_eq_self_iff {K : Subgroup G} [CompactSpace K] {f : C(G, ℂ)} :
     biInvariantAverage K f = f ↔ IsBiInvariant K f :=
   ⟨fun h ↦ h ▸ isBiInvariant_biInvariantAverage K f, fun hf ↦ hf.biInvariantAverage_eq⟩
+
 /-- Idempotence of `TauCeti.biInvariantAverage` on continuous functions. -/
 @[simp] theorem biInvariantAverage_biInvariantAverage (K : Subgroup G) [CompactSpace K]
     (f : C(G, ℂ)) : biInvariantAverage K (biInvariantAverage K f) = biInvariantAverage K f :=
   (isBiInvariant_biInvariantAverage K f).biInvariantAverage_eq
+
 /-- Operator idempotence `biInvariantAverage K ∘L biInvariantAverage K = biInvariantAverage K`. -/
 @[simp] theorem biInvariantAverage_comp_self (K : Subgroup G) [CompactSpace K] :
     (biInvariantAverage K).comp (biInvariantAverage K) = biInvariantAverage K :=
   ContinuousLinearMap.ext (biInvariantAverage_biInvariantAverage K)
+
 /-- `biInvariantAverage K` is a `ℂ`-linear projection onto `biInvariantSubmodule ℂ K ℂ`. -/
 theorem isProj_biInvariantSubmodule_biInvariantAverage (K : Subgroup G) [CompactSpace K] :
     LinearMap.IsProj (biInvariantSubmodule ℂ K ℂ) (biInvariantAverage K).toLinearMap :=
@@ -306,6 +346,7 @@ noncomputable def subgroupProjector (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) : V →L[ℂ] V :=
   haarAverageMap (π.restrict K.subtype) (hπ.comp continuous_subtype_val)
+
 /-- Definitional unfolding of `ContRepresentation.subgroupProjector`. -/
 theorem subgroupProjector_def (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
@@ -313,36 +354,42 @@ theorem subgroupProjector_def (K : Subgroup G) [CompactSpace K]
     subgroupProjector K π hπ =
       haarAverageMap (π.restrict K.subtype) (hπ.comp continuous_subtype_val) := by
   rw [subgroupProjector]
+
 /-- Pointwise Bochner integral formula for `ContRepresentation.subgroupProjector`. -/
 theorem subgroupProjector_apply (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) (v : V) :
     subgroupProjector K π hπ v = ∫ k : K, π (k : G) v ∂haarProb K :=
   haarAverageMap_apply (π.restrict K.subtype) (hπ.comp continuous_subtype_val) v
+
 /-- Right absorption of `π k` by `subgroupProjector K π hπ` for `k : K`. -/
 @[simp] theorem subgroupProjector_comp (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) (k : K) :
     (subgroupProjector K π hπ).comp (π (k : G)) = subgroupProjector K π hπ :=
   haarAverageMap_comp (π.restrict K.subtype) (hπ.comp continuous_subtype_val) k
+
 /-- Left absorption of `π k` by `subgroupProjector K π hπ` for `k : K`. -/
 @[simp] theorem comp_subgroupProjector (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) (k : K) :
     (π (k : G)).comp (subgroupProjector K π hπ) = subgroupProjector K π hπ :=
   comp_haarAverageMap (π.restrict K.subtype) (hπ.comp continuous_subtype_val) k
+
 /-- Operator idempotence of `ContRepresentation.subgroupProjector`. -/
 @[simp] theorem subgroupProjector_comp_self (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) :
     (subgroupProjector K π hπ).comp (subgroupProjector K π hπ) = subgroupProjector K π hπ :=
   haarAverageMap_comp_self (π.restrict K.subtype) (hπ.comp continuous_subtype_val)
+
 /-- Every vector in the image of `subgroupProjector K π hπ` is `K`-invariant. -/
 theorem subgroupProjector_mem_invariants (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) (v : V) :
     subgroupProjector K π hπ v ∈ (π.restrict K.subtype).invariants :=
   haarAverageMap_invariant (π.restrict K.subtype) (hπ.comp continuous_subtype_val) v
+
 /-- Every `K`-invariant vector is fixed by `subgroupProjector K π hπ`. -/
 @[simp] theorem subgroupProjector_eq_self_of_mem (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V] [CompleteSpace V]
@@ -350,12 +397,14 @@ theorem subgroupProjector_mem_invariants (K : Subgroup G) [CompactSpace K]
     (hv : v ∈ (π.restrict K.subtype).invariants) :
     subgroupProjector K π hπ v = v :=
   haarAverageMap_id (π.restrict K.subtype) (hπ.comp continuous_subtype_val) hv
+
 /-- `subgroupProjector K π hπ` is a linear projection onto `(π.restrict K.subtype).invariants`. -/
 theorem isProj_subgroupProjector (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V] [CompleteSpace V]
     (π : ContRepresentation ℂ G V) (hπ : Continuous π) :
     LinearMap.IsProj (π.restrict K.subtype).invariants (subgroupProjector K π hπ).toLinearMap :=
   isProj_haarAverageMap (π.restrict K.subtype) (hπ.comp continuous_subtype_val)
+
 /-- The range of `subgroupProjector K π hπ` equals `(π.restrict K.subtype).invariants`. -/
 @[simp] theorem range_subgroupProjector (K : Subgroup G) [CompactSpace K]
     [NormedSpace ℂ V] [NormedSpace ℝ V] [SMulCommClass ℝ ℂ V] [CompleteSpace V]
@@ -608,6 +657,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     IsCompactGelfandPair G K ↔
       ∀ f₁ f₂ : C(G, ℂ), IsBiInvariant K f₁ → IsBiInvariant K f₂ →
         continuousConv f₁ f₂ = continuousConv f₂ f₁ := (Iff.rfl)
+
 /-- Commutativity of `continuousConv` on `K`-bi-invariant functions for a compact Gelfand pair. -/
 theorem IsCompactGelfandPair.continuousConv_comm {K : Subgroup G}
     (hgelf : IsCompactGelfandPair G K) {f₁ f₂ : C(G, ℂ)}
@@ -824,19 +874,24 @@ theorem not_isCompactGelfandPair_bot_of_not_comm {H : Type*} [Group H] [Topologi
 /-- Discrete topology on `Equiv.Perm (Fin 3)` for compact-group Gelfand pair witnesses. -/
 local instance instTopologicalSpacePermFinThreeGelfand :
     TopologicalSpace (Equiv.Perm (Fin 3)) := ⊥
+
 /-- `DiscreteTopology` instance for the discrete topology on `Equiv.Perm (Fin 3)`. -/
 local instance instDiscreteTopologyPermFinThreeGelfand :
     DiscreteTopology (Equiv.Perm (Fin 3)) := ⟨rfl⟩
+
 /-- Borel measurable space on `Equiv.Perm (Fin 3)` for compact-group Gelfand pair witnesses. -/
 local instance instMeasurableSpacePermFinThreeGelfand :
     MeasurableSpace (Equiv.Perm (Fin 3)) := borel (Equiv.Perm (Fin 3))
+
 /-- `BorelSpace` instance for the Borel measurable space on `Equiv.Perm (Fin 3)`. -/
 local instance instBorelSpacePermFinThreeGelfand :
     BorelSpace (Equiv.Perm (Fin 3)) := ⟨rfl⟩
+
 /-- Borel measurable space on `Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)`. -/
 local instance instMeasurableSpaceProdPermFinThreeGelfand :
     MeasurableSpace (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) :=
   borel (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3))
+
 /-- `BorelSpace` instance for `Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)`. -/
 local instance instBorelSpaceProdPermFinThreeGelfand :
     BorelSpace (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) := ⟨rfl⟩

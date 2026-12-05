@@ -120,25 +120,31 @@ variable {V Pi Sigma : Type*}
 
 /-- The total set of vertices `internal ∪ border` of a port graph. -/
 def verts (G : PortGraph V Pi Sigma) : Set V := G.internal ∪ G.border
+
 /-- Definitional unfolding of `PortGraph.verts`. -/
 theorem verts_def (G : PortGraph V Pi Sigma) : G.verts = G.internal ∪ G.border := by rfl
+
 /-- Membership characterization for `PortGraph.verts`. -/
 @[simp, grind =] theorem mem_verts_iff {G : PortGraph V Pi Sigma} {u : V} :
     u ∈ G.verts ↔ u ∈ G.internal ∨ u ∈ G.border := by rfl
 
 /-- Directed vertex adjacency in `G` induced by the existence of a port-to-port edge. -/
 def Adj (G : PortGraph V Pi Sigma) (u v : V) : Prop := ∃ p q : Pi, (⟨u, p⟩, ⟨v, q⟩) ∈ G.edges
+
 /-- Definitional unfolding of `PortGraph.Adj`. -/
 theorem adj_def (G : PortGraph V Pi Sigma) (u v : V) :
     G.Adj u v = ∃ p q : Pi, (⟨u, p⟩, ⟨v, q⟩) ∈ G.edges := by rfl
+
 /-- Characterization of directed adjacency in `PortGraph`. -/
 @[simp] theorem adj_iff {G : PortGraph V Pi Sigma} {u v : V} :
     G.Adj u v ↔ ∃ p q : Pi, (⟨u, p⟩, ⟨v, q⟩) ∈ G.edges := by rfl
 
 /-- The underlying `Digraph V` of a port graph `G`. -/
 def toDigraph (G : PortGraph V Pi Sigma) : Digraph V := ⟨G.Adj⟩
+
 /-- Definitional unfolding of `PortGraph.toDigraph`. -/
 theorem toDigraph_def (G : PortGraph V Pi Sigma) : G.toDigraph = ⟨G.Adj⟩ := by rfl
+
 /-- Adjacency in `G.toDigraph` coincides with `G.Adj`. -/
 @[simp, grind =] theorem toDigraph_adj (G : PortGraph V Pi Sigma) (u v : V) :
     G.toDigraph.Adj u v ↔ G.Adj u v := by rfl
@@ -146,9 +152,11 @@ theorem toDigraph_def (G : PortGraph V Pi Sigma) : G.toDigraph = ⟨G.Adj⟩ := 
 /-- The past (source-internal) vertex set of `G`: internal vertices that are sources in
 `G.toDigraph`. -/
 def past (G : PortGraph V Pi Sigma) : Set V := {u ∈ G.internal | G.toDigraph.IsSource u}
+
 /-- Definitional unfolding of `PortGraph.past`. -/
 theorem past_def (G : PortGraph V Pi Sigma) :
     G.past = {u ∈ G.internal | G.toDigraph.IsSource u} := by rfl
+
 /-- Membership characterization for `PortGraph.past`. -/
 @[simp, grind =] theorem mem_past_iff {G : PortGraph V Pi Sigma} {u : V} :
     u ∈ G.past ↔ u ∈ G.internal ∧ ∀ v : V, ¬ G.Adj v u := by simp [past, isSource_iff]
@@ -156,9 +164,11 @@ theorem past_def (G : PortGraph V Pi Sigma) :
 /-- The set of dangling (border-incident) directed edges of `G`. -/
 def danglingEdges (G : PortGraph V Pi Sigma) : Set (PortRef V Pi × PortRef V Pi) :=
   {e ∈ G.edges | e.1.vertex ∈ G.border ∨ e.2.vertex ∈ G.border}
+
 /-- Definitional unfolding of `PortGraph.danglingEdges`. -/
 theorem danglingEdges_def (G : PortGraph V Pi Sigma) :
     G.danglingEdges = {e ∈ G.edges | e.1.vertex ∈ G.border ∨ e.2.vertex ∈ G.border} := by rfl
+
 /-- Membership characterization for `PortGraph.danglingEdges`. -/
 @[simp, grind =] theorem mem_danglingEdges_iff {G : PortGraph V Pi Sigma}
     {e : PortRef V Pi × PortRef V Pi} :
@@ -195,51 +205,69 @@ variable {V Pi Sigma : Type*}
 
 /-- Underlying raw `PortGraph` of a `BorderedPortGraph`. -/
 @[coe] def toPortGraph (G : BorderedPortGraph V Pi Sigma) : PortGraph V Pi Sigma := G.1
+
 /-- Canonical coercion from `BorderedPortGraph` to `PortGraph`. -/
 instance instCoeOutPortGraph : CoeOut (BorderedPortGraph V Pi Sigma) (PortGraph V Pi Sigma) :=
   ⟨toPortGraph⟩
+
 /-- Every `BorderedPortGraph` satisfies `IsBorderedPortGraph` on its underlying `PortGraph`. -/
 instance instIsBorderedPortGraph (G : BorderedPortGraph V Pi Sigma) : IsBorderedPortGraph G.1 :=
   G.2
 
 /-- Internal vertex set of a bordered port digraph. -/
 def internal (G : BorderedPortGraph V Pi Sigma) : Set V := G.1.internal
+
 /-- Border vertex set of a bordered port digraph. -/
 def border (G : BorderedPortGraph V Pi Sigma) : Set V := G.1.border
+
 /-- Directed port-to-port edge set of a bordered port digraph. -/
 def edges (G : BorderedPortGraph V Pi Sigma) : Set (PortRef V Pi × PortRef V Pi) := G.1.edges
+
 /-- Partial state assignment of a bordered port digraph. -/
 def state (G : BorderedPortGraph V Pi Sigma) : V → Option Sigma := G.1.state
+
 /-- Total vertex set `internal ∪ border` of a bordered port digraph. -/
 def verts (G : BorderedPortGraph V Pi Sigma) : Set V := G.1.verts
+
 /-- Directed vertex adjacency in a bordered port digraph. -/
 def Adj (G : BorderedPortGraph V Pi Sigma) (u v : V) : Prop := G.1.Adj u v
+
 /-- Underlying `Digraph V` of a bordered port digraph. -/
 def toDigraph (G : BorderedPortGraph V Pi Sigma) : Digraph V := G.1.toDigraph
+
 /-- Past (source-internal) vertex set of a bordered port digraph. -/
 def past (G : BorderedPortGraph V Pi Sigma) : Set V := G.1.past
+
 /-- Set of dangling (border-incident) edges of a bordered port digraph. -/
 def danglingEdges (G : BorderedPortGraph V Pi Sigma) : Set (PortRef V Pi × PortRef V Pi) :=
   G.1.danglingEdges
 
 /-- Definitional unfolding of `BorderedPortGraph.internal`. -/
 theorem internal_def (G : BorderedPortGraph V Pi Sigma) : G.internal = G.1.internal := by rfl
+
 /-- Definitional unfolding of `BorderedPortGraph.border`. -/
 theorem border_def (G : BorderedPortGraph V Pi Sigma) : G.border = G.1.border := by rfl
+
 /-- Definitional unfolding of `BorderedPortGraph.edges`. -/
 theorem edges_def (G : BorderedPortGraph V Pi Sigma) : G.edges = G.1.edges := by rfl
+
 /-- Definitional unfolding of `BorderedPortGraph.state`. -/
 theorem state_def (G : BorderedPortGraph V Pi Sigma) : G.state = G.1.state := by rfl
+
 /-- Expansion of `BorderedPortGraph.verts` as `G.internal ∪ G.border`. -/
 theorem verts_def (G : BorderedPortGraph V Pi Sigma) : G.verts = G.internal ∪ G.border := by rfl
+
 /-- Definitional unfolding of `BorderedPortGraph.Adj`. -/
 theorem adj_def (G : BorderedPortGraph V Pi Sigma) (u v : V) :
     G.Adj u v = ∃ p q : Pi, (⟨u, p⟩, ⟨v, q⟩) ∈ G.edges := by rfl
+
 /-- Expansion of `BorderedPortGraph.toDigraph` as `⟨G.Adj⟩`. -/
 theorem toDigraph_def (G : BorderedPortGraph V Pi Sigma) : G.toDigraph = ⟨G.Adj⟩ := by rfl
+
 /-- Expansion of `BorderedPortGraph.past` via `Digraph.IsSource`. -/
 theorem past_def (G : BorderedPortGraph V Pi Sigma) :
     G.past = {u ∈ G.internal | G.toDigraph.IsSource u} := by rfl
+
 /-- Expansion of `BorderedPortGraph.danglingEdges`. -/
 theorem danglingEdges_def (G : BorderedPortGraph V Pi Sigma) :
     G.danglingEdges = {e ∈ G.edges | e.1.vertex ∈ G.border ∨ e.2.vertex ∈ G.border} := by rfl
@@ -368,19 +396,25 @@ def empty : BorderedPortGraph V Pi Sigma :=
 
 /-- `empty` has no internal vertices. -/
 @[simp] theorem empty_internal : (empty : BorderedPortGraph V Pi Sigma).internal = ∅ := by rfl
+
 /-- `empty` has no border vertices. -/
 @[simp] theorem empty_border : (empty : BorderedPortGraph V Pi Sigma).border = ∅ := by rfl
+
 /-- `empty` has no edges. -/
 @[simp] theorem empty_edges : (empty : BorderedPortGraph V Pi Sigma).edges = ∅ := by rfl
+
 /-- `empty` has empty total vertex set. -/
 @[simp] theorem empty_verts : (empty : BorderedPortGraph V Pi Sigma).verts = ∅ := by
   simp [verts_def]
+
 /-- `empty` assigns state `none` to every vertex. -/
 @[simp] theorem empty_state (u : V) : (empty : BorderedPortGraph V Pi Sigma).state u = none := by
   rfl
+
 /-- `empty` has no adjacent vertices. -/
 @[simp] theorem empty_adj (u v : V) : ¬ (empty : BorderedPortGraph V Pi Sigma).Adj u v := by
   simp [adj_iff]
+
 /-- `empty` has empty past vertex set. -/
 @[simp] theorem empty_past : (empty : BorderedPortGraph V Pi Sigma).past = ∅ := by ext u; simp
 
@@ -481,16 +515,20 @@ def mapEquiv (φ : V ≃ W) (G : BorderedPortGraph V Pi Sigma) : BorderedPortGra
 /-- Internal vertices of `G.mapEquiv φ`. -/
 @[simp] theorem mapEquiv_internal (φ : V ≃ W) (G : BorderedPortGraph V Pi Sigma) :
     (G.mapEquiv φ).internal = φ '' G.internal := by rfl
+
 /-- Border vertices of `G.mapEquiv φ`. -/
 @[simp] theorem mapEquiv_border (φ : V ≃ W) (G : BorderedPortGraph V Pi Sigma) :
     (G.mapEquiv φ).border = φ '' G.border := by rfl
+
 /-- Total vertices of `G.mapEquiv φ`. -/
 @[simp] theorem mapEquiv_verts (φ : V ≃ W) (G : BorderedPortGraph V Pi Sigma) :
     (G.mapEquiv φ).verts = φ '' G.verts := by
   rw [verts_def, mapEquiv_internal, mapEquiv_border, ← Set.image_union]; rfl
+
 /-- Edges of `G.mapEquiv φ`. -/
 @[simp] theorem mapEquiv_edges (φ : V ≃ W) (G : BorderedPortGraph V Pi Sigma) :
     (G.mapEquiv φ).edges = Prod.map (PortRef.mapEquiv φ) (PortRef.mapEquiv φ) '' G.edges := by rfl
+
 /-- State assignment of `G.mapEquiv φ`. -/
 @[simp] theorem mapEquiv_state (φ : V ≃ W) (G : BorderedPortGraph V Pi Sigma) (w : W) :
     (G.mapEquiv φ).state w = G.state (φ.symm w) := by rfl

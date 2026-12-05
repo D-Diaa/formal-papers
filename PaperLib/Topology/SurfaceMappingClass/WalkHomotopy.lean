@@ -87,11 +87,13 @@ theorem RelHomotopic.append_right {u v t : V} {w₁ w₂ : G.Walk u v}
   | cell p hc q =>
     rw [← Walk.append_assoc, ← Walk.append_assoc, ← Walk.append_assoc]
     exact .cell p hc (q.append r)
+
 /-- Concatenation respects `Walk.RelHomotopic` in both arguments. -/
 theorem RelHomotopic.append {u v t : V} {w₁ w₁' : G.Walk u v} {w₂ w₂' : G.Walk v t}
     (h₁ : w₁.RelHomotopic C w₁') (h₂ : w₂.RelHomotopic C w₂') :
     (w₁.append w₂).RelHomotopic C (w₁'.append w₂') :=
   (h₁.append_right w₂).trans (h₂.append_left w₁')
+
 /-- Every walk concatenated with its reverse is nullhomotopic via backtrack cancellation. -/
 theorem RelHomotopic.self_append_reverse {u v : V} (w : G.Walk u v) :
     (w.append w.reverse).RelHomotopic C .nil := by
@@ -144,10 +146,12 @@ theorem RelHomotopic.map {W : Type*} {H : SimpleGraph W} {D : ∀ {w : W}, H.Wal
 /-- Every $2$-cell boundary walk is nullhomotopic. -/
 theorem relHomotopic_nil_of_cell {v : V} {c : G.Walk v v} (hc : C c) : c.RelHomotopic C .nil := by
   simpa using RelHomotopic.cell (C := C) (.nil : G.Walk v v) hc .nil
+
 /-- Any conjugate `p.append (c.append p.reverse)` of a $2$-cell boundary walk is nullhomotopic. -/
 theorem relHomotopic_nil_of_conj_cell {u v : V} (p : G.Walk u v) {c : G.Walk v v} (hc : C c) :
     (p.append (c.append p.reverse)).RelHomotopic C .nil :=
   (RelHomotopic.cell p hc p.reverse).trans (RelHomotopic.self_append_reverse p)
+
 /-- Cyclic-shift invariance of nullhomotopy: `(p.append q) ~ .nil → (q.append p) ~ .nil`. -/
 theorem relHomotopic_nil_of_append_swap {u v : V} {p : G.Walk u v} {q : G.Walk v u}
     (h : (p.append q).RelHomotopic C .nil) : (q.append p).RelHomotopic C .nil := by
@@ -157,9 +161,11 @@ theorem relHomotopic_nil_of_append_swap {u v : V} {p : G.Walk u v} {q : G.Walk v
     rw [← Walk.append_assoc, Walk.append_assoc p q p]
     simpa using (h.append_right p).append_left p.reverse
   exact h₁.trans (h₂.trans (RelHomotopic.reverse_append_self p))
+
 /-- Setoid of walks from `u` to `v` under combinatorial $2$-complex walk homotopy. -/
 @[expose] def relHomotopicSetoid (C : ∀ {v : V}, G.Walk v v → Prop) (u v : V) :
     Setoid (G.Walk u v) := ⟨Walk.RelHomotopic C, .refl, .symm, .trans⟩
+
 /-- Parity invariant of faceless $1$-complexes: homotopic walks have equal length modulo `2`. -/
 theorem length_mod_two_eq_of_relHomotopic_false {u v : V} {w₁ w₂ : G.Walk u v}
     (h : w₁.RelHomotopic (fun _ ↦ False) w₂) : w₁.length % 2 = w₂.length % 2 := by
@@ -178,50 +184,64 @@ variable {C : ∀ {v : V}, G.Walk v v → Prop}
 /-- Canonical projection from a walk to its relative homotopy class. -/
 def mk {u v : V} (w : G.Walk u v) : RelHomotopyClass G C u v :=
   Quotient.mk (Walk.relHomotopicSetoid C u v) w
+
 /-- Definitional unfolding of `RelHomotopyClass.mk`. -/
 theorem mk_def {u v : V} (w : G.Walk u v) :
     mk (C := C) w = Quotient.mk (Walk.relHomotopicSetoid C u v) w := by rfl
+
 /-- Equality of relative walk homotopy classes coincides with `Walk.RelHomotopic`. -/
 @[simp, grind =] theorem mk_eq_mk_iff {u v : V} {w₁ w₂ : G.Walk u v} :
     mk (C := C) w₁ = mk (C := C) w₂ ↔ w₁.RelHomotopic C w₂ :=
   Quotient.eq (r := Walk.relHomotopicSetoid C u v)
+
 /-- Identity walk homotopy class at a vertex `v`. -/
 def id (v : V) : RelHomotopyClass G C v v := mk .nil
+
 /-- Definitional unfolding of `RelHomotopyClass.id`. -/
 theorem id_def (v : V) : id (G := G) (C := C) v = mk .nil := by rfl
+
 /-- Composition of relative walk homotopy classes induced by `Walk.append`. -/
 def comp {u v t : V} (a : RelHomotopyClass G C u v) (b : RelHomotopyClass G C v t) :
     RelHomotopyClass G C u t :=
   Quotient.liftOn₂ a b (fun w₁ w₂ ↦ mk (w₁.append w₂))
     fun _ _ _ _ h₁ h₂ ↦ Quotient.sound (h₁.append h₂)
+
 /-- Composition of represented classes equals the class of the concatenated walk. -/
 @[simp, grind =] theorem comp_mk {u v t : V} (w₁ : G.Walk u v) (w₂ : G.Walk v t) :
     (mk (C := C) w₁).comp (mk (C := C) w₂) = mk (w₁.append w₂) := by rfl
+
 /-- Inversion of relative walk homotopy classes induced by `Walk.reverse`. -/
 def inv {u v : V} (a : RelHomotopyClass G C u v) : RelHomotopyClass G C v u :=
   Quotient.liftOn a (fun w ↦ mk w.reverse) fun _ _ h ↦ Quotient.sound h.reverse
+
 /-- Inversion of a represented class equals the class of the reversed walk. -/
 @[simp, grind =] theorem inv_mk {u v : V} (w : G.Walk u v) :
     (mk (C := C) w).inv = mk w.reverse := by rfl
+
 /-- Left identity law for `RelHomotopyClass.comp`. -/
 @[simp, grind =] theorem id_comp {u v : V} (a : RelHomotopyClass G C u v) :
     (id u).comp a = a := Quotient.inductionOn a fun w ↦ congrArg mk (Walk.nil_append w)
+
 /-- Right identity law for `RelHomotopyClass.comp`. -/
 @[simp, grind =] theorem comp_id {u v : V} (a : RelHomotopyClass G C u v) :
     a.comp (id v) = a := Quotient.inductionOn a fun w ↦ congrArg mk (Walk.append_nil w)
+
 /-- Associativity of `RelHomotopyClass.comp`. -/
 theorem comp_assoc {s u v t : V} (a : RelHomotopyClass G C s u)
     (b : RelHomotopyClass G C u v) (c : RelHomotopyClass G C v t) :
     (a.comp b).comp c = a.comp (b.comp c) :=
   Quotient.inductionOn₃ a b c fun w₁ w₂ w₃ ↦ congrArg mk (Walk.append_assoc w₁ w₂ w₃).symm
+
 /-- Left inverse law for `RelHomotopyClass.comp` and `RelHomotopyClass.inv`. -/
 @[simp, grind =] theorem inv_comp {u v : V} (a : RelHomotopyClass G C u v) :
     a.inv.comp a = id v :=
   Quotient.inductionOn a fun w ↦ Quotient.sound (Walk.RelHomotopic.reverse_append_self w)
+
 /-- Right inverse law for `RelHomotopyClass.comp` and `RelHomotopyClass.inv`. -/
 @[simp, grind =] theorem comp_inv {u v : V} (a : RelHomotopyClass G C u v) :
     a.comp a.inv = id u :=
   Quotient.inductionOn a fun w ↦ Quotient.sound (Walk.RelHomotopic.self_append_reverse w)
+
 /-- Involution law `a.inv.inv = a` for `RelHomotopyClass.inv`. -/
 @[simp, grind =] theorem inv_inv {u v : V} (a : RelHomotopyClass G C u v) :
     a.inv.inv = a := Quotient.inductionOn a fun w ↦ congrArg mk w.reverse_reverse
@@ -237,14 +257,17 @@ instance instGroupRelFundamentalGroup (G : SimpleGraph V) (C : ∀ {v : V}, G.Wa
   one := RelHomotopyClass.id v₀; mul := RelHomotopyClass.comp; inv := RelHomotopyClass.inv
   mul_assoc := RelHomotopyClass.comp_assoc; one_mul := RelHomotopyClass.id_comp
   mul_one := RelHomotopyClass.comp_id; inv_mul_cancel := RelHomotopyClass.inv_comp
+
 /-- Identity element of `RelFundamentalGroup G C v₀` is the class of the trivial walk. -/
 @[simp] theorem relFundamentalGroup_one {C : ∀ {v : V}, G.Walk v v → Prop} (v₀ : V) :
     (1 : RelFundamentalGroup G C v₀) = RelHomotopyClass.mk .nil := by rfl
+
 /-- Multiplication in `RelFundamentalGroup G C v₀` is induced by walk concatenation. -/
 @[simp, grind =] theorem relFundamentalGroup_mul_mk {C : ∀ {v : V}, G.Walk v v → Prop} {v₀ : V}
     (w₁ w₂ : G.Walk v₀ v₀) :
     (RelHomotopyClass.mk (C := C) w₁ : RelFundamentalGroup G C v₀) *
         RelHomotopyClass.mk (C := C) w₂ = RelHomotopyClass.mk (w₁.append w₂) := by rfl
+
 /-- Inversion in `RelFundamentalGroup G C v₀` is induced by walk reversal. -/
 @[simp, grind =] theorem relFundamentalGroup_inv_mk {C : ∀ {v : V}, G.Walk v v → Prop} {v₀ : V}
     (w : G.Walk v₀ v₀) :
@@ -255,6 +278,7 @@ instance instGroupRelFundamentalGroup (G : SimpleGraph V) (C : ∀ {v : V}, G.Wa
 closed walk is nullhomotopic relative to `C`. -/
 def IsRelSimplyConnected (G : SimpleGraph V) (C : ∀ {v : V}, G.Walk v v → Prop) : Prop :=
   G.Connected ∧ ∀ {v : V} (w : G.Walk v v), w.RelHomotopic C .nil
+
 /-- Characterization of `IsRelSimplyConnected`. -/
 theorem isRelSimplyConnected_iff (G : SimpleGraph V) (C : ∀ {v : V}, G.Walk v v → Prop) :
     G.IsRelSimplyConnected C ↔ G.Connected ∧ ∀ {v : V} (w : G.Walk v v), w.RelHomotopic C .nil :=
@@ -264,9 +288,11 @@ namespace IsRelSimplyConnected
 variable {C C' : ∀ {v : V}, G.Walk v v → Prop}
 /-- A relatively simply connected $2$-complex has connected $1$-skeleton. -/
 theorem connected (h : G.IsRelSimplyConnected C) : G.Connected := h.1
+
 /-- Every closed walk in a relatively simply connected $2$-complex is nullhomotopic. -/
 theorem relHomotopic_nil (h : G.IsRelSimplyConnected C) {v : V} (w : G.Walk v v) :
     w.RelHomotopic C .nil := h.2 w
+
 /-- Any two walks with the same endpoints in a simply connected $2$-complex are homotopic. -/
 theorem relHomotopic_of_same_endpoints (h : G.IsRelSimplyConnected C) {u v : V}
     (w₁ w₂ : G.Walk u v) : w₁.RelHomotopic C w₂ := by
@@ -274,14 +300,17 @@ theorem relHomotopic_of_same_endpoints (h : G.IsRelSimplyConnected C) {u v : V}
     rw [← Walk.append_assoc]
     simpa using (Walk.RelHomotopic.reverse_append_self (C := C) w₂).symm.append_left w₁
   exact h₁.trans (by simpa using (h.relHomotopic_nil _).append_right w₂)
+
 /-- Relative homotopy classes between any two vertices form a subsingleton. -/
 theorem subsingleton_relHomotopyClass (h : G.IsRelSimplyConnected C) (u v : V) :
     Subsingleton (RelHomotopyClass G C u v) :=
   ⟨fun a b ↦ Quotient.inductionOn₂ a b fun w₁ w₂ ↦
     Quotient.sound (h.relHomotopic_of_same_endpoints w₁ w₂)⟩
+
 /-- Every relative fundamental group of a simply connected $2$-complex is trivial. -/
 theorem subsingleton_relFundamentalGroup (h : G.IsRelSimplyConnected C) (v₀ : V) :
     Subsingleton (RelFundamentalGroup G C v₀) := h.subsingleton_relHomotopyClass v₀ v₀
+
 /-- Monotonicity of `IsRelSimplyConnected` under enlarging the $2$-cell family. -/
 theorem mono (h : G.IsRelSimplyConnected C)
     (hC : ∀ {v : V} (c : G.Walk v v), C c → C' c) : G.IsRelSimplyConnected C' :=
@@ -343,6 +372,7 @@ theorem IsRelSimplyConnected.of_iso {W : Type*} {H : SimpleGraph W}
 theorem not_relHomotopic_false_nil_of_odd_length {v : V} (w : G.Walk v v)
     (hodd : w.length % 2 = 1) : ¬ w.RelHomotopic (fun _ ↦ False) .nil := fun h ↦ by
   have heq := Walk.length_mod_two_eq_of_relHomotopic_false h; simp [hodd] at heq
+
 /-- If a graph admits an odd closed walk, its faceless $1$-skeleton is not simply connected. -/
 theorem not_isRelSimplyConnected_false_of_exists_odd_cycle
     (hodd : ∃ (v : V) (w : G.Walk v v), w.length % 2 = 1) :
@@ -361,6 +391,7 @@ def cyclicGraph (n : ℕ) : SimpleGraph (Fin (n + 3)) where
   loopless := ⟨fun i h ↦ by
     have h1 : (1 : Fin (n + 3)) = 0 := by rcases h with h | h <;> simpa using congrArg (· - i) h
     exact absurd (congrArg Fin.val h1) (by simp)⟩
+
 /-- Adjacency characterization for `cyclicGraph n`. -/
 @[simp, grind =] theorem cyclicGraph_adj {n : ℕ} {i j : Fin (n + 3)} :
     (cyclicGraph n).Adj i j ↔ i + 1 = j ∨ j + 1 = i := Iff.rfl
@@ -378,9 +409,11 @@ private lemma cyclicFwdWalk_length (n : ℕ) :
 def cyclicBoundaryWalk (n : ℕ) : (cyclicGraph n).Walk 0 0 :=
   (cyclicFwdWalk n (n + 2) (by omega)).append
     (.cons (cyclicGraph_adj.mpr (Or.inl (Fin.ext (by simp [Fin.val_add])))) .nil)
+
 /-- The canonical boundary walk `cyclicBoundaryWalk n` has length `n + 3`. -/
 @[simp, grind =] theorem cyclicBoundaryWalk_length (n : ℕ) :
     (cyclicBoundaryWalk n).length = n + 3 := by simp [cyclicBoundaryWalk, cyclicFwdWalk_length]
+
 /-- Single polygonal $2$-cell attached along `cyclicBoundaryWalk n` in `cyclicGraph n`. -/
 inductive cyclicPolygonCell (n : ℕ) : ∀ {v : Fin (n + 3)}, (cyclicGraph n).Walk v v → Prop
   /-- The unique polygonal $2$-cell boundary walk `cyclicBoundaryWalk n`. -/
@@ -441,32 +474,40 @@ integer pairs `(p, q)` with `Int.gcd p q = 1` and either `0 < q` or `(p, q) = (1
 namespace ProjectiveSlope
 /-- Numerator coordinate `p` of a projective slope `(p, q)`. -/
 @[expose] def p (v : ProjectiveSlope) : ℤ := v.1.1
+
 /-- Denominator coordinate `q` of a projective slope `(p, q)`. -/
 @[expose] def q (v : ProjectiveSlope) : ℤ := v.1.2
+
 /-- Extensionality for `ProjectiveSlope`: two slopes agree iff their `p` and `q` coordinates agree.
 -/
 @[ext] theorem ext {u v : ProjectiveSlope} (hp : u.p = v.p) (hq : u.q = v.q) : u = v :=
   Subtype.ext (Prod.ext hp hq)
+
 /-- Coprimality of coordinates of a `ProjectiveSlope`. -/
 theorem gcd_eq_one (v : ProjectiveSlope) : Int.gcd v.p v.q = 1 := v.2.1
+
 /-- Non-negativity of the denominator coordinate `q`. -/
 theorem q_nonneg (v : ProjectiveSlope) : 0 ≤ v.q := by
   change 0 ≤ v.1.2; rcases v.2.2 with h | ⟨h, _⟩ <;> omega
+
 /-- If `v.q = 0`, then `v.p = 1`. -/
 theorem p_eq_one_of_q_eq_zero (v : ProjectiveSlope) (hq : v.q = 0) : v.p = 1 := by
   change v.1.2 = 0 at hq; change v.1.1 = 1; rcases v.2.2 with h | ⟨_, hp⟩; · omega
   exact hp
+
 /-- Canonical normalization of a signed `PrimitiveSlope` to `ProjectiveSlope`. -/
 def ofPrimitive (v : PrimitiveSlope) : ProjectiveSlope :=
   if hpos : 0 < v.1.2 then ⟨v.1, v.2, Or.inl hpos⟩
   else if hneg : v.1.2 < 0 then ⟨(-v.1.1, -v.1.2), by simpa using v.2, Or.inl (by omega)⟩
   else ⟨(1, 0), by decide, Or.inr ⟨rfl, rfl⟩⟩
+
 /-- Definitional unfolding of `ProjectiveSlope.ofPrimitive`. -/
 theorem ofPrimitive_def (v : PrimitiveSlope) :
     ofPrimitive v =
       if hpos : 0 < v.1.2 then ⟨v.1, v.2, Or.inl hpos⟩
       else if hneg : v.1.2 < 0 then ⟨(-v.1.1, -v.1.2), by simpa using v.2, Or.inl (by omega)⟩
       else ⟨(1, 0), by decide, Or.inr ⟨rfl, rfl⟩⟩ := by rfl
+
 /-- Every normalized primitive slope differs from the input pair by a global sign `±1`. -/
 theorem exists_sign_ofPrimitive (v : PrimitiveSlope) :
     ∃ s : ℤ, (s = 1 ∨ s = -1) ∧
@@ -479,12 +520,14 @@ theorem exists_sign_ofPrimitive (v : PrimitiveSlope) :
       rcases Int.natAbs_eq_iff.mp (by simpa [hq0] using v.2 : v.1.1.natAbs = 1) with hp | hp
       · exact ⟨1, Or.inl rfl, by simp [ofPrimitive, p, q, hq0, hp]⟩
       · exact ⟨-1, Or.inr rfl, by simp [ofPrimitive, p, q, hq0, hp]⟩
+
 /-- Normalizing the underlying primitive pair of a `ProjectiveSlope` returns the same slope. -/
 @[simp, grind =] theorem ofPrimitive_self (v : ProjectiveSlope) :
     ofPrimitive ⟨v.1, v.2.1⟩ = v := by
   rcases v.2.2 with h | ⟨hq, hp⟩
   · ext <;> simp [ofPrimitive, p, q, h]
   · ext <;> simp [ofPrimitive, p, q, hq, hp]
+
 /-- Two primitive slopes differing by a sign `±1` normalize to the same `ProjectiveSlope`. -/
 theorem ofPrimitive_eq_of_sign {u w : PrimitiveSlope} {s : ℤ} (hs : s = 1 ∨ s = -1)
     (h1 : u.1.1 = s * w.1.1) (h2 : u.1.2 = s * w.1.2) : ofPrimitive u = ofPrimitive w := by
@@ -501,22 +544,31 @@ end ProjectiveSlope
 
 /-- The projective slope `∞ = (1, 0) ∈ ℙ¹(ℚ)`. -/
 def slopeInf : ProjectiveSlope := ⟨(1, 0), by decide, Or.inr ⟨rfl, rfl⟩⟩
+
 /-- The projective slope `0 = (0, 1) ∈ ℙ¹(ℚ)`. -/
 def slopeZero : ProjectiveSlope := ⟨(0, 1), by decide, Or.inl (by decide)⟩
+
 /-- The projective slope `1 = (1, 1) ∈ ℙ¹(ℚ)`. -/
 def slopeOne : ProjectiveSlope := ⟨(1, 1), by decide, Or.inl (by decide)⟩
+
 /-- Numerator of `slopeInf` is `1`. -/
 @[simp, grind =] theorem slopeInf_p : slopeInf.p = 1 := by rfl
+
 /-- Denominator of `slopeInf` is `0`. -/
 @[simp, grind =] theorem slopeInf_q : slopeInf.q = 0 := by rfl
+
 /-- Numerator of `slopeZero` is `0`. -/
 @[simp, grind =] theorem slopeZero_p : slopeZero.p = 0 := by rfl
+
 /-- Denominator of `slopeZero` is `1`. -/
 @[simp, grind =] theorem slopeZero_q : slopeZero.q = 1 := by rfl
+
 /-- Numerator of `slopeOne` is `1`. -/
 @[simp, grind =] theorem slopeOne_p : slopeOne.p = 1 := by rfl
+
 /-- Denominator of `slopeOne` is `1`. -/
 @[simp, grind =] theorem slopeOne_q : slopeOne.q = 1 := by rfl
+
 /-- A projective slope equals `slopeInf` if and only if its denominator vanishes. -/
 theorem ProjectiveSlope.eq_slopeInf_iff (v : ProjectiveSlope) : v = slopeInf ↔ v.q = 0 :=
   ⟨fun h ↦ by rw [h, slopeInf_q], fun hq ↦ ProjectiveSlope.ext (v.p_eq_one_of_q_eq_zero hq) hq⟩
@@ -524,18 +576,22 @@ theorem ProjectiveSlope.eq_slopeInf_iff (v : ProjectiveSlope) : v = slopeInf ↔
 /-- Geometric intersection number `|p₁ q₂ - q₁ p₂|` of two projective slopes. -/
 def projectiveSlopeIntersection (u v : ProjectiveSlope) : ℕ :=
   (u.1.1 * v.1.2 - u.1.2 * v.1.1).natAbs
+
 /-- Definitional unfolding of `projectiveSlopeIntersection`. -/
 theorem projectiveSlopeIntersection_def (u v : ProjectiveSlope) :
     projectiveSlopeIntersection u v = (u.1.1 * v.1.2 - u.1.2 * v.1.1).natAbs := by rfl
+
 /-- Symmetry of `projectiveSlopeIntersection`. -/
 theorem projectiveSlopeIntersection_symm (u v : ProjectiveSlope) :
     projectiveSlopeIntersection u v = projectiveSlopeIntersection v u := by
   simp only [projectiveSlopeIntersection]
   rw [show u.1.1 * v.1.2 - u.1.2 * v.1.1 = -(v.1.1 * u.1.2 - v.1.2 * u.1.1) by ring,
     Int.natAbs_neg]
+
 /-- Self-intersection of any projective slope vanishes. -/
 @[simp, grind =] theorem projectiveSlopeIntersection_self (u : ProjectiveSlope) :
     projectiveSlopeIntersection u u = 0 := by simp [projectiveSlopeIntersection, mul_comm]
+
 /-- Intersection number of normalized primitive slopes equals `|p₁ q₂ - q₁ p₂|`. -/
 theorem projectiveSlopeIntersection_ofPrimitive (u v : PrimitiveSlope) :
     projectiveSlopeIntersection (ProjectiveSlope.ofPrimitive u) (ProjectiveSlope.ofPrimitive v) =
@@ -557,12 +613,15 @@ def projectiveFareyGraph : SimpleGraph ProjectiveSlope where
   Adj u v := projectiveSlopeIntersection u v = 1
   symm := ⟨fun u v h ↦ by rwa [projectiveSlopeIntersection_symm]⟩
   loopless := ⟨fun u h ↦ by simp at h⟩
+
 /-- Adjacency characterization for `projectiveFareyGraph`. -/
 @[simp, grind =] theorem projectiveFareyGraph_adj {u v : ProjectiveSlope} :
     projectiveFareyGraph.Adj u v ↔ projectiveSlopeIntersection u v = 1 := Iff.rfl
+
 /-- Triangular $2$-cells of the projective Farey triangulation: closed walks of length `3`. -/
 def projectiveFareyTriangleCell {v : ProjectiveSlope}
     (w : projectiveFareyGraph.Walk v v) : Prop := w.length = 3
+
 /-- Characterization of `projectiveFareyTriangleCell` as closed walks of length `3`. -/
 @[simp, grind =] theorem projectiveFareyTriangleCell_iff {v : ProjectiveSlope}
     {w : projectiveFareyGraph.Walk v v} : projectiveFareyTriangleCell w ↔ w.length = 3 := Iff.rfl
@@ -746,6 +805,7 @@ theorem isRelSimplyConnected_projectiveFareyGraph :
             exact hstep.trans
               (ih _ (by simp only [SimpleGraph.Walk.length_cons] at hlen ⊢; omega)
                 (.cons h₃ w₂) le_rfl)
+
 /-- Sharpness: the faceless $1$-skeleton `(projectiveFareyGraph, fun _ ↦ False)` is not simply
 connected (witnessed by the triangle `∞ → 0 → 1 → ∞`). -/
 theorem not_isRelSimplyConnected_projectiveFareyGraph_false :
@@ -756,6 +816,7 @@ theorem not_isRelSimplyConnected_projectiveFareyGraph_false :
     ⟨slopeInf, .cons (hadj slopeInf slopeZero (by decide))
       (.cons (hadj slopeZero slopeOne (by decide))
         (.cons (hadj slopeOne slopeInf (by decide)) .nil)), by simp⟩
+
 /-- Sharpness: `(⊥ : SimpleGraph ProjectiveSlope)` is not simply connected for any `C`. -/
 theorem not_isRelSimplyConnected_bot_projectiveSlope
     (C : ∀ {v : ProjectiveSlope}, (⊥ : SimpleGraph ProjectiveSlope).Walk v v → Prop) :
@@ -790,6 +851,7 @@ private lemma sl2_mul_gcd_eq_one (A : SL(2, ℤ)) (v : ProjectiveSlope) :
 def sl2ActProjectiveSlope (A : SL(2, ℤ)) (v : ProjectiveSlope) : ProjectiveSlope :=
   ProjectiveSlope.ofPrimitive
     ⟨(A.1 0 0 * v.p + A.1 0 1 * v.q, A.1 1 0 * v.p + A.1 1 1 * v.q), sl2_mul_gcd_eq_one A v⟩
+
 /-- Canonical `MulAction (Matrix.SpecialLinearGroup (Fin 2) ℤ) ProjectiveSlope`. -/
 instance instMulActionSL2ProjectiveSlope :
     MulAction (Matrix.SpecialLinearGroup (Fin 2) ℤ) ProjectiveSlope where
@@ -808,9 +870,11 @@ instance instMulActionSL2ProjectiveSlope :
     refine ProjectiveSlope.ofPrimitive_eq_of_sign hs ?_ ?_ <;>
       simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
         sl2ActProjectiveSlope, hsp, hsq] <;> rcases hs with rfl | rfl <;> ring
+
 /-- Definitional unfolding of the `SL(2, ℤ)` action on `ProjectiveSlope`. -/
 theorem sl2_smul_def (A : SL(2, ℤ)) (v : ProjectiveSlope) :
     A • v = sl2ActProjectiveSlope A v := by rfl
+
 /-- The `SL(2, ℤ)` action preserves `projectiveSlopeIntersection`. -/
 @[simp, grind =] theorem projectiveSlopeIntersection_smul (A : SL(2, ℤ)) (u v : ProjectiveSlope) :
     projectiveSlopeIntersection (A • u) (A • v) = projectiveSlopeIntersection u v := by
@@ -821,14 +885,17 @@ theorem sl2_smul_def (A : SL(2, ℤ)) (v : ProjectiveSlope) :
       (A.1 1 0 * u.p + A.1 1 1 * u.q) * (A.1 0 0 * v.p + A.1 0 1 * v.q) =
       u.1.1 * v.1.2 - u.1.2 * v.1.1 by
     change _ = u.p * v.q - u.q * v.p; linear_combination (u.p * v.q - u.q * v.p) * hdet]
+
 /-- Adjacency in `projectiveFareyGraph` is invariant under the action of `SL(2, ℤ)`. -/
 @[grind =] theorem projectiveFareyGraph_adj_smul (A : SL(2, ℤ)) {u v : ProjectiveSlope} :
     projectiveFareyGraph.Adj (A • u) (A • v) ↔ projectiveFareyGraph.Adj u v := by
   simp [projectiveFareyGraph_adj]
+
 /-- Graph automorphism of `projectiveFareyGraph` induced by `A : SL(2, ℤ)`. -/
 def projectiveFareyGraphSmulIso (A : SL(2, ℤ)) : projectiveFareyGraph ≃g projectiveFareyGraph where
   toEquiv := MulAction.toPerm A
   map_rel_iff' := by intro u v; exact projectiveFareyGraph_adj_smul A
+
 /-- Evaluation of `projectiveFareyGraphSmulIso A` on a projective slope `v`. -/
 @[simp, grind =] theorem projectiveFareyGraphSmulIso_apply (A : SL(2, ℤ))
     (v : ProjectiveSlope) : projectiveFareyGraphSmulIso A v = A • v := by rfl
@@ -844,18 +911,23 @@ def projectiveFareyDehnTwist (α : ProjectiveSlope) (k : ℤ) :
     Matrix.SpecialLinearGroup (Fin 2) ℤ :=
   ⟨dehnTwistMatrix α k, by
     rw [Matrix.det_fin_two]; dsimp only [dehnTwistMatrix, Matrix.of_apply]; ring⟩
+
 /-- `(0, 0)`-entry of `projectiveFareyDehnTwist α k`. -/
 @[simp, grind =] theorem projectiveFareyDehnTwist_coe_00 (α : ProjectiveSlope) (k : ℤ) :
     (projectiveFareyDehnTwist α k).1 0 0 = 1 - k * α.p * α.q := by rfl
+
 /-- `(0, 1)`-entry of `projectiveFareyDehnTwist α k`. -/
 @[simp, grind =] theorem projectiveFareyDehnTwist_coe_01 (α : ProjectiveSlope) (k : ℤ) :
     (projectiveFareyDehnTwist α k).1 0 1 = k * α.p * α.p := by rfl
+
 /-- `(1, 0)`-entry of `projectiveFareyDehnTwist α k`. -/
 @[simp, grind =] theorem projectiveFareyDehnTwist_coe_10 (α : ProjectiveSlope) (k : ℤ) :
     (projectiveFareyDehnTwist α k).1 1 0 = -(k * α.q * α.q) := by rfl
+
 /-- `(1, 1)`-entry of `projectiveFareyDehnTwist α k`. -/
 @[simp, grind =] theorem projectiveFareyDehnTwist_coe_11 (α : ProjectiveSlope) (k : ℤ) :
     (projectiveFareyDehnTwist α k).1 1 1 = 1 + k * α.p * α.q := by rfl
+
 /-- The Dehn twist along `α` fixes `α`. -/
 @[simp, grind =] theorem projectiveFareyDehnTwist_smul_self (α : ProjectiveSlope) (k : ℤ) :
     projectiveFareyDehnTwist α k • α = α := by
@@ -866,9 +938,11 @@ def projectiveFareyDehnTwist (α : ProjectiveSlope) (k : ℤ) :
       ext <;> simp only [T, projectiveFareyDehnTwist_coe_00, projectiveFareyDehnTwist_coe_01,
         projectiveFareyDehnTwist_coe_10, projectiveFareyDehnTwist_coe_11,
         ProjectiveSlope.p, ProjectiveSlope.q] <;> ring, ProjectiveSlope.ofPrimitive_self]
+
 /-- Zero-exponent Dehn twist is the identity matrix. -/
 @[simp, grind =] theorem projectiveFareyDehnTwist_zero (α : ProjectiveSlope) :
     projectiveFareyDehnTwist α 0 = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Additivity of the Dehn-twist exponent: `T_α^{k + l} = T_α^k * T_α^l`. -/
 theorem projectiveFareyDehnTwist_add (α : ProjectiveSlope) (k l : ℤ) :
     projectiveFareyDehnTwist α (k + l) =
@@ -877,11 +951,13 @@ theorem projectiveFareyDehnTwist_add (α : ProjectiveSlope) (k l : ℤ) :
   change (projectiveFareyDehnTwist α (k + l)).1 i j =
     ((projectiveFareyDehnTwist α k).1 * (projectiveFareyDehnTwist α l).1) i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 /-- Negating the Dehn-twist exponent gives the matrix inverse. -/
 theorem projectiveFareyDehnTwist_neg (α : ProjectiveSlope) (k : ℤ) :
     projectiveFareyDehnTwist α (-k) = (projectiveFareyDehnTwist α k)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← projectiveFareyDehnTwist_add, neg_add_cancel,
     projectiveFareyDehnTwist_zero])
+
 /-- Ivanov's self-twist intersection identity: `i(T_α^k(β), β) = |k| · i(α, β)^2`. -/
 theorem projectiveSlopeIntersection_dehnTwist_self (α β : ProjectiveSlope) (k : ℤ) :
     projectiveSlopeIntersection (projectiveFareyDehnTwist α k • β) β =
@@ -896,6 +972,7 @@ theorem projectiveSlopeIntersection_dehnTwist_self (α β : ProjectiveSlope) (k 
   rw [show ((1 - k * α.p * α.q) * β.p + (k * α.p * α.p) * β.q) * β.q -
       (-(k * α.q * α.q) * β.p + (1 + k * α.p * α.q) * β.q) * β.p =
       k * (α.p * β.q - α.q * β.p) ^ 2 by ring, Int.natAbs_mul, Int.natAbs_pow]
+
 /-- Farey braid relation: for adjacent projective slopes `α, β`, `T_α T_β T_α = T_β T_α T_β`. -/
 theorem projectiveFareyDehnTwist_braid {α β : ProjectiveSlope}
     (hadj : projectiveFareyGraph.Adj α β) :
@@ -925,34 +1002,43 @@ end FareyTwists
 section PolygonalModels
 /-- Finite $5A$ pentagon $1$-skeleton on `Fin 5` ($\Sigma_{0,5}$ pentagon relation). -/
 abbrev pentagonGraph : SimpleGraph (Fin 5) := SimpleGraph.cyclicGraph 2
+
 /-- Single pentagon $2$-cell attached to `pentagonGraph`. -/
 abbrev pentagonCell : ∀ {v : Fin 5}, pentagonGraph.Walk v v → Prop :=
   SimpleGraph.cyclicPolygonCell 2
+
 /-- Adding the single $5A$ pentagon $2$-cell makes `pentagonGraph` simply connected. -/
 theorem isRelSimplyConnected_pentagonGraph : pentagonGraph.IsRelSimplyConnected pentagonCell :=
   SimpleGraph.isRelSimplyConnected_cyclicGraph 2
+
 /-- Sharpness: the faceless pentagon $1$-skeleton is not simply connected (odd length `5`). -/
 theorem not_isRelSimplyConnected_pentagonGraph_false :
     ¬ pentagonGraph.IsRelSimplyConnected (fun _ ↦ False) :=
   SimpleGraph.not_isRelSimplyConnected_false_of_exists_odd_cycle
     ⟨0, SimpleGraph.cyclicBoundaryWalk 2, by simp⟩
+
 /-- Finite $6AS$ hexagon $1$-skeleton on `Fin 6` ($\Sigma_{1,2}$ hexagon relation). -/
 abbrev hexagonGraph : SimpleGraph (Fin 6) := SimpleGraph.cyclicGraph 3
+
 /-- Single hexagon $2$-cell attached to `hexagonGraph`. -/
 abbrev hexagonCell : ∀ {v : Fin 6}, hexagonGraph.Walk v v → Prop :=
   SimpleGraph.cyclicPolygonCell 3
+
 /-- Adding the single $6AS$ hexagon $2$-cell makes `hexagonGraph` simply connected. -/
 theorem isRelSimplyConnected_hexagonGraph : hexagonGraph.IsRelSimplyConnected hexagonCell :=
   SimpleGraph.isRelSimplyConnected_cyclicGraph 3
+
 /-- Finite $DC$ commuting-square $1$-skeleton on `Fin 2 × Fin 2` (disjoint move commutation). -/
 def commSquareGraph : SimpleGraph (Fin 2 × Fin 2) where
   Adj a b := (a.1 = b.1 ∧ a.2 ≠ b.2) ∨ (a.1 ≠ b.1 ∧ a.2 = b.2)
   symm := ⟨fun _ _ h ↦ h.imp (fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩)
     (fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩)⟩
   loopless := ⟨fun _ h ↦ h.elim (fun ⟨_, h2⟩ ↦ h2 rfl) (fun ⟨h1, _⟩ ↦ h1 rfl)⟩
+
 /-- Adjacency characterization for `commSquareGraph`. -/
 @[simp, grind =] theorem commSquareGraph_adj {a b : Fin 2 × Fin 2} :
     commSquareGraph.Adj a b ↔ (a.1 = b.1 ∧ a.2 ≠ b.2) ∨ (a.1 ≠ b.1 ∧ a.2 = b.2) := Iff.rfl
+
 /-- Graph isomorphism identifying `SimpleGraph.cyclicGraph 1` with `commSquareGraph`. -/
 @[expose] def commSquareGraphIsoCyclic : SimpleGraph.cyclicGraph 1 ≃g commSquareGraph where
   toFun := fun | 0 => (0, 0) | 1 => (1, 0) | 2 => (1, 1) | 3 => (0, 1)
@@ -962,16 +1048,20 @@ def commSquareGraph : SimpleGraph (Fin 2 × Fin 2) where
   map_rel_iff' := by
     intro a b; fin_cases a <;> fin_cases b <;>
       simp [commSquareGraph_adj, SimpleGraph.cyclicGraph_adj]
+
 /-- The canonical $4$-cycle boundary walk `(0, 0) → (1, 0) → (1, 1) → (0, 1) → (0, 0)`. -/
 def commSquareBoundaryWalk : commSquareGraph.Walk (0, 0) (0, 0) :=
   (SimpleGraph.cyclicBoundaryWalk 1).map commSquareGraphIsoCyclic.toHom
+
 /-- The canonical commuting-square boundary walk has length `4`. -/
 @[simp, grind =] theorem commSquareBoundaryWalk_length : commSquareBoundaryWalk.length = 4 :=
   (SimpleGraph.Walk.length_map _ _).trans (SimpleGraph.cyclicBoundaryWalk_length 1)
+
 /-- Single commuting-square $2$-cell attached along `commSquareBoundaryWalk`. -/
 inductive commSquareCell : ∀ {v : Fin 2 × Fin 2}, commSquareGraph.Walk v v → Prop
   /-- The unique commuting-square $2$-cell boundary walk `commSquareBoundaryWalk`. -/
   | base : commSquareCell commSquareBoundaryWalk
+
 /-- Adding the single $DC$ commuting-square $2$-cell makes `commSquareGraph` simply connected. -/
 theorem isRelSimplyConnected_commSquareGraph :
     commSquareGraph.IsRelSimplyConnected commSquareCell :=

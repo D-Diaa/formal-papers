@@ -56,6 +56,7 @@ namespace Species
 @[simp, grind =] theorem reindex_symm_reindex (S : Species.{v}) {I I' : Type}
     [Finite I] [Finite I'] (e : I' ≃ I) (s : S.Obj I) : S.reindex e.symm (S.reindex e s) = s := by
   rw [← S.reindex_trans, Equiv.symm_trans_self, S.reindex_refl]
+
 /-- Reindexing along `e.symm` followed by `e` recovers the original structure. -/
 @[simp, grind =] theorem reindex_reindex_symm (S : Species.{v}) {I I' : Type}
     [Finite I] [Finite I'] (e : I' ≃ I) (s : S.Obj I') : S.reindex e (S.reindex e.symm s) = s :=
@@ -65,19 +66,24 @@ namespace Species
 def reindexEquiv (S : Species.{v}) {I I' : Type} [Finite I] [Finite I'] (e : I' ≃ I) :
     S.Obj I ≃ S.Obj I' :=
   ⟨S.reindex e, S.reindex e.symm, S.reindex_symm_reindex e, S.reindex_reindex_symm e⟩
+
 /-- Definitional expansion of `Species.reindexEquiv`. -/
 lemma reindexEquiv_def (S : Species.{v}) {I I' : Type} [Finite I] [Finite I'] (e : I' ≃ I) :
     S.reindexEquiv e =
       ⟨S.reindex e, S.reindex e.symm, S.reindex_symm_reindex e, S.reindex_reindex_symm e⟩ := rfl
+
 /-- Forward application of `Species.reindexEquiv`. -/
 @[simp, grind =] lemma reindexEquiv_apply (S : Species.{v}) {I I' : Type} [Finite I] [Finite I']
     (e : I' ≃ I) (s : S.Obj I) : S.reindexEquiv e s = S.reindex e s := rfl
+
 /-- Inverse equivalence of `Species.reindexEquiv e` is `S.reindexEquiv e.symm`. -/
 @[simp, grind =] lemma reindexEquiv_symm (S : Species.{v}) {I I' : Type} [Finite I] [Finite I']
     (e : I' ≃ I) : (S.reindexEquiv e).symm = S.reindexEquiv e.symm := rfl
+
 /-- Reindexing equivalence along `Equiv.refl I` is `Equiv.refl (S.Obj I)`. -/
 @[simp, grind =] lemma reindexEquiv_refl (S : Species.{v}) (I : Type) [Finite I] :
     S.reindexEquiv (Equiv.refl I) = Equiv.refl (S.Obj I) := by ext s; simp
+
 /-- Contravariant functoriality of `Species.reindexEquiv` under composition of bijections. -/
 theorem reindexEquiv_trans (S : Species.{v}) {I₁ I₂ I₃ : Type} [Finite I₁] [Finite I₂] [Finite I₃]
     (e₁ : I₁ ≃ I₂) (e₂ : I₂ ≃ I₃) :
@@ -86,6 +92,7 @@ theorem reindexEquiv_trans (S : Species.{v}) {I₁ I₂ I₃ : Type} [Finite I�
 
 /-- Standard `n`-ary structures of `S`, evaluated on `Fin n`. -/
 abbrev arity (S : Species.{v}) (n : ℕ) : Type v := S.Obj (Fin n)
+
 /-- Definitional expansion of `Species.arity`. -/
 lemma arity_def (S : Species.{v}) (n : ℕ) : S.arity n = S.Obj (Fin n) := rfl
 
@@ -105,13 +112,16 @@ instance instCategory : Category.{max 1 v} Species.{v} where
   Hom := Hom
   id _ := { app := fun s ↦ s, map_reindex := fun _ _ ↦ rfl }
   comp f g := { app := fun s ↦ g.app (f.app s), map_reindex := fun _ _ ↦ by simp }
+
 /-- Componentwise extensionality for morphisms of species. -/
 @[ext] lemma hom_ext {S₁ S₂ : Species.{v}} {f g : S₁ ⟶ S₂}
     (h : ∀ {I : Type} [Finite I] (s : S₁.Obj I), f.app s = g.app s) : f = g :=
   Hom.ext (funext fun _ ↦ funext fun _ ↦ funext fun s ↦ h s)
+
 /-- Component map of the identity morphism in `Species.{v}`. -/
 @[simp, grind =] lemma id_app (S : Species.{v}) {I : Type} [Finite I] (s : S.Obj I) :
     Hom.app (𝟙 S) s = s := rfl
+
 /-- Component map of a composite morphism in `Species.{v}`. -/
 @[simp, grind =] lemma comp_app {S₁ S₂ S₃ : Species.{v}} (f : S₁ ⟶ S₂) (g : S₂ ⟶ S₃)
     {I : Type} [Finite I] (s : S₁.Obj I) : (f ≫ g).app s = g.app (f.app s) := rfl
@@ -134,12 +144,14 @@ def isoMk {S₁ S₂ : Species.{v}} (e : ∀ {I : Type} [Finite I], S₁.Obj I �
   inv := { app := fun s ↦ e.symm s, map_reindex := fun σ s ↦ e.injective (by simp [map_reindex]) }
   hom_inv_id := by ext; simp
   inv_hom_id := by ext; simp
+
 /-- Forward component of `Species.isoMk`. -/
 @[simp, grind =] lemma isoMk_hom_app {S₁ S₂ : Species.{v}}
     (e : ∀ {I : Type} [Finite I], S₁.Obj I ≃ S₂.Obj I)
     (hr : ∀ {I I' : Type} [Finite I] [Finite I'] (σ : I' ≃ I) (s : S₁.Obj I),
       e (S₁.reindex σ s) = S₂.reindex σ (e s))
     {I : Type} [Finite I] (s : S₁.Obj I) : (isoMk e hr).hom.app s = e s := rfl
+
 /-- Inverse component of `Species.isoMk`. -/
 @[simp, grind =] lemma isoMk_inv_app {S₁ S₂ : Species.{v}}
     (e : ∀ {I : Type} [Finite I], S₁.Obj I ≃ S₂.Obj I)
@@ -155,12 +167,15 @@ section ForgetToSpecies
 
 /-- Underlying coordinate-free species of a symmetric operad `O`. -/
 def toSpecies (O : Operad.{v}) : Species.{v} := ⟨O.Op, O.reindex, O.reindex_refl, O.reindex_trans⟩
+
 /-- Definitional expansion of `Operad.toSpecies`. -/
 lemma toSpecies_def (O : Operad.{v}) :
     O.toSpecies = ⟨O.Op, O.reindex, O.reindex_refl, O.reindex_trans⟩ := rfl
+
 /-- Component type of `O.toSpecies` on a finite set `I`. -/
 @[simp, grind =] lemma toSpecies_obj (O : Operad.{v}) (I : Type) [Finite I] :
     O.toSpecies.Obj I = O.Op I := rfl
+
 /-- Reindexing action of `O.toSpecies` along a bijection `e`. -/
 @[simp, grind =] lemma toSpecies_reindex (O : Operad.{v}) {I I' : Type} [Finite I] [Finite I']
     (e : I' ≃ I) (θ : O.Op I) : O.toSpecies.reindex e θ = O.reindex e θ := rfl
@@ -169,13 +184,16 @@ lemma toSpecies_def (O : Operad.{v}) :
 def forgetToSpecies : Operad.{v} ⥤ Species.{v} where
   obj O := O.toSpecies
   map f := { app := f.app, map_reindex := f.map_reindex }
+
 /-- Definitional expansion of `Operad.forgetToSpecies`. -/
 lemma forgetToSpecies_def :
     forgetToSpecies.{v} =
       ⟨toSpecies, fun f ↦ ⟨f.app, f.map_reindex⟩, fun _ ↦ rfl, fun _ _ ↦ rfl⟩ := rfl
+
 /-- Object action of `Operad.forgetToSpecies`. -/
 @[simp, grind =] lemma forgetToSpecies_obj (O : Operad.{v}) :
     forgetToSpecies.obj O = O.toSpecies := rfl
+
 /-- Morphism component of `Operad.forgetToSpecies.map f`. -/
 @[simp, grind =] lemma forgetToSpecies_map_app {O₁ O₂ : Operad.{v}} (f : O₁ ⟶ O₂)
     {I : Type} [Finite I] (θ : O₁.Op I) : (forgetToSpecies.map f).app θ = f.app θ := rfl
@@ -225,15 +243,19 @@ namespace OperadCon
 @[ext] lemma ext_rel {O : Operad.{v}} {R₁ R₂ : OperadCon O}
     (h : ∀ {I : Type} [Finite I] (x y : O.Op I), R₁.rel x y ↔ R₂.rel x y) : R₁ = R₂ :=
   OperadCon.ext (funext fun _ ↦ funext fun _ ↦ funext fun x ↦ funext fun y ↦ propext (h x y))
+
 /-- Reflexivity of an operadic congruence `R` on `O.Op I`. -/
 @[simp] lemma refl {O : Operad.{v}} (R : OperadCon O) {I : Type} [Finite I] (x : O.Op I) :
     R.rel x x := (R.iseqv I).refl x
+
 /-- Symmetry of an operadic congruence `R` on `O.Op I`. -/
 lemma symm {O : Operad.{v}} (R : OperadCon O) {I : Type} [Finite I] {x y : O.Op I}
     (h : R.rel x y) : R.rel y x := (R.iseqv I).symm h
+
 /-- Transitivity of an operadic congruence `R` on `O.Op I`. -/
 lemma trans {O : Operad.{v}} (R : OperadCon O) {I : Type} [Finite I] {x y z : O.Op I}
     (h₁ : R.rel x y) (h₂ : R.rel y z) : R.rel x z := (R.iseqv I).trans h₁ h₂
+
 /-- Bijection reindexing preserves and reflects an operadic congruence `R`. -/
 @[grind =] lemma reindex_rel_iff {O : Operad.{v}} (R : OperadCon O)
     {I I' : Type} [Finite I] [Finite I'] (e : I' ≃ I) {θ θ' : O.Op I} :
@@ -244,6 +266,7 @@ lemma trans {O : Operad.{v}} (R : OperadCon O) {I : Type} [Finite I] {x y z : O.
 @[instance_reducible]
 def setoid {O : Operad.{v}} (R : OperadCon O) (I : Type) [Finite I] : Setoid (O.Op I) :=
   ⟨R.rel, R.iseqv I⟩
+
 /-- Definitional expansion of `OperadCon.setoid`. -/
 lemma setoid_def {O : Operad.{v}} (R : OperadCon O) (I : Type) [Finite I] :
     R.setoid I = ⟨R.rel, R.iseqv I⟩ := rfl
@@ -254,6 +277,7 @@ instance instPartialOrder (O : Operad.{v}) : PartialOrder (OperadCon O) where
   le_refl _ {I} [Finite I] _ _ h := h
   le_trans _ _ _ h₁₂ h₂₃ {I} [Finite I] x y h := h₂₃ x y (h₁₂ x y h)
   le_antisymm _ _ h₁₂ h₂₁ := ext_rel fun x y ↦ ⟨h₁₂ x y, h₂₁ x y⟩
+
 /-- Characterization of `R₁ ≤ R₂` by levelwise implication of congruence relations. -/
 lemma le_def {O : Operad.{v}} {R₁ R₂ : OperadCon O} :
     R₁ ≤ R₂ ↔ ∀ {I : Type} [Finite I] (x y : O.Op I), R₁.rel x y → R₂.rel x y := Iff.rfl
@@ -308,16 +332,20 @@ instance instCompleteLattice (O : Operad.{v}) : CompleteLattice (OperadCon O) wh
 /-- The bottom operadic congruence `⊥` is equality. -/
 @[simp, grind =] lemma bot_rel {O : Operad.{v}} {I : Type} [Finite I] (x y : O.Op I) :
     (⊥ : OperadCon O).rel x y ↔ x = y := Iff.rfl
+
 /-- The top operadic congruence `⊤` relates every pair of operations. -/
 @[simp] lemma top_rel {O : Operad.{v}} {I : Type} [Finite I] (x y : O.Op I) :
     (⊤ : OperadCon O).rel x y := trivial
+
 /-- Relation of the meet `R₁ ⊓ R₂` of two operadic congruences. -/
 @[simp, grind =] lemma inf_rel {O : Operad.{v}} (R₁ R₂ : OperadCon O)
     {I : Type} [Finite I] (x y : O.Op I) :
     (R₁ ⊓ R₂).rel x y ↔ R₁.rel x y ∧ R₂.rel x y := Iff.rfl
+
 /-- Relation of the infimum `sInf S` of a set of operadic congruences. -/
 @[grind =] lemma sInf_rel {O : Operad.{v}} (S : Set (OperadCon O))
     {I : Type} [Finite I] (x y : O.Op I) : (sInf S).rel x y ↔ ∀ R ∈ S, R.rel x y := Iff.rfl
+
 /-- Relation of an indexed infimum `⨅ i, f i` of operadic congruences. -/
 @[grind =] lemma iInf_rel {O : Operad.{v}} {ι : Sort*} (f : ι → OperadCon O)
     {I : Type} [Finite I] (x y : O.Op I) :
@@ -327,14 +355,17 @@ instance instCompleteLattice (O : Operad.{v}) : CompleteLattice (OperadCon O) wh
 def generate {O : Operad.{v}}
     (r : ∀ {I : Type} [Finite I], O.Op I → O.Op I → Prop) : OperadCon O :=
   sInf { R : OperadCon O | ∀ {I : Type} [Finite I] (x y : O.Op I), r x y → R.rel x y }
+
 /-- Definitional expansion of `OperadCon.generate`. -/
 lemma generate_def {O : Operad.{v}} (r : ∀ {I : Type} [Finite I], O.Op I → O.Op I → Prop) :
     generate r =
       sInf { R : OperadCon O | ∀ {I : Type} [Finite I] (x y : O.Op I), r x y → R.rel x y } := rfl
+
 /-- Every generating pair `r x y` belongs to `OperadCon.generate r`. -/
 theorem le_generate {O : Operad.{v}} {r : ∀ {I : Type} [Finite I], O.Op I → O.Op I → Prop}
     {I : Type} [Finite I] {x y : O.Op I} (h : r x y) : (generate r).rel x y :=
   fun _ hR ↦ hR x y h
+
 /-- `OperadCon.generate r` is below `R` if and only if `R` contains all pairs of `r`. -/
 @[grind =] theorem generate_le_iff {O : Operad.{v}}
     {r : ∀ {I : Type} [Finite I], O.Op I → O.Op I → Prop} {R : OperadCon O} :
@@ -349,15 +380,19 @@ def ker {O P : Operad.{v}} (f : O ⟶ P) : OperadCon O where
   reindex_rel {I I'} [Finite I] [Finite I'] e {_ _} h := by rw [f.map_reindex, f.map_reindex, h]
   comp_rel {I} [Finite I] {J} [∀ i, Finite (J i)] {_ _ _ _} hθ hφ := by
     rw [f.map_comp, f.map_comp, hθ, funext hφ]
+
 /-- Definitional expansion of `OperadCon.ker`. -/
 lemma ker_def {O P : Operad.{v}} (f : O ⟶ P) :
     ker f = ⟨fun {I} [Finite I] x y ↦ f.app x = f.app y,
       (ker f).iseqv, (ker f).reindex_rel, (ker f).comp_rel⟩ := rfl
+
 /-- Two operations are related by `OperadCon.ker f` iff they have the same image under `f.app`. -/
 @[simp, grind =] lemma ker_rel {O P : Operad.{v}} (f : O ⟶ P) {I : Type} [Finite I]
     (x y : O.Op I) : (ker f).rel x y ↔ f.app x = f.app y := Iff.rfl
+
 /-- The kernel congruence of the identity morphism `𝟙 O` is `⊥`. -/
 @[simp, grind =] lemma ker_id (O : Operad.{v}) : ker (𝟙 O) = ⊥ := by ext; rfl
+
 /-- Postcomposition enlarges the kernel congruence: `ker f ≤ ker (f ≫ g)`. -/
 lemma ker_comp {O P Q : Operad.{v}} (f : O ⟶ P) (g : P ⟶ Q) : ker f ≤ ker (f ≫ g) :=
   fun {I} [Finite I] _ _ h ↦ congrArg g.app h
@@ -377,12 +412,14 @@ def quotientReindex {O : Operad.{v}} (R : OperadCon O)
     Quotient (R.setoid I) → Quotient (R.setoid I') :=
   Quotient.lift (fun θ ↦ Quotient.mk (R.setoid I') (O.reindex e θ))
     fun _ _ h ↦ Quotient.sound (R.reindex_rel e h)
+
 /-- A chosen representative of `R.quotientReindex e q` is `R`-equivalent to `O.reindex e q.out`. -/
 lemma quotientReindex_out_rel {O : Operad.{v}} (R : OperadCon O)
     {I I' : Type} [Finite I] [Finite I'] (e : I' ≃ I) (q : Quotient (R.setoid I)) :
     R.rel (R.quotientReindex e q).out (O.reindex e q.out) := by
   conv_lhs => rw [← Quotient.out_eq q]
   exact @Quotient.mk_out _ (R.setoid I') (O.reindex e q.out)
+
 /-- Composing chosen representatives of quotient classes represents the quotient class of the
 composite operation. -/
 lemma quotient_mk_comp_out {O : Operad.{v}} (R : OperadCon O) {I : Type} [Finite I]
@@ -440,17 +477,21 @@ noncomputable def quotient {O : Operad.{v}} (R : OperadCon O) : Operad.{v} where
     exact lhs_eq.trans ((congrArg (Quotient.mk S₁)
       (O.comp_assoc qθ.out (fun i ↦ (qφ i).out) (fun i j ↦ (qψ i j).out))).trans
       (congrArg (R.quotientReindex (Equiv.sigmaAssoc K)) rhs_eq.symm))
+
 /-- Operations of `O.quotient R` on a finite set `I` are quotient classes modulo `R.setoid I`. -/
 lemma quotient_op {O : Operad.{v}} (R : OperadCon O) (I : Type) [Finite I] :
     (O.quotient R).Op I = Quotient (R.setoid I) := rfl
+
 /-- Unit operation of `O.quotient R` is the quotient class of `O.unit`. -/
 @[simp, grind =] lemma quotient_unit {O : Operad.{v}} (R : OperadCon O) :
     (O.quotient R).unit = Quotient.mk (R.setoid PUnit) O.unit := rfl
+
 /-- Reindexing a quotient class in `O.quotient R` applies `O.reindex` to the representative. -/
 @[simp, grind =] lemma quotient_reindex_mk {O : Operad.{v}} (R : OperadCon O)
     {I I' : Type} [Finite I] [Finite I'] (e : I' ≃ I) (θ : O.Op I) :
     (O.quotient R).reindex e (Quotient.mk (R.setoid I) θ) =
       Quotient.mk (R.setoid I') (O.reindex e θ) := rfl
+
 /-- Composition of quotient classes in `O.quotient R` equals the quotient class of `O.comp`. -/
 @[simp] lemma quotient_comp_mk {O : Operad.{v}} (R : OperadCon O) {I : Type} [Finite I]
     {J : I → Type} [∀ i, Finite (J i)] (θ : O.Op I) (φ : ∀ i, O.Op (J i)) :
@@ -464,6 +505,7 @@ noncomputable def quotientMk {O : Operad.{v}} (R : OperadCon O) : O ⟶ O.quotie
   map_unit := rfl
   map_reindex _ _ := rfl
   map_comp θ φ := (quotient_comp_mk R θ φ).symm
+
 /-- Component map of `O.quotientMk R` sends an operation `θ` to its quotient class. -/
 @[simp, grind =] lemma quotientMk_app {O : Operad.{v}} (R : OperadCon O)
     {I : Type} [Finite I] (θ : O.Op I) :
@@ -497,10 +539,12 @@ noncomputable def quotientDesc {O P : Operad.{v}} (R : OperadCon O) (f : O ⟶ P
     have hφ : qφ = fun i ↦ Quotient.mk (R.setoid (J i)) (qφ i).out :=
       funext fun i ↦ (Quotient.out_eq (qφ i)).symm
     rw [hφ, quotient_comp_mk]; exact f.map_comp θ (fun i ↦ (qφ i).out)
+
 /-- Evaluating `O.quotientDesc R f hf` on a quotient class recovers `f.app θ`. -/
 @[simp, grind =] lemma quotientDesc_app_mk {O P : Operad.{v}} (R : OperadCon O) (f : O ⟶ P)
     (hf : R ≤ OperadCon.ker f) {I : Type} [Finite I] (θ : O.Op I) :
     (O.quotientDesc R f hf).app (Quotient.mk (R.setoid I) θ) = f.app θ := rfl
+
 /-- Precomposing `O.quotientDesc R f hf` with `O.quotientMk R` recovers `f`. -/
 @[simp, grind =] lemma quotientMk_comp_quotientDesc {O P : Operad.{v}} (R : OperadCon O)
     (f : O ⟶ P) (hf : R ≤ OperadCon.ker f) :
@@ -515,15 +559,18 @@ noncomputable def quotientHomEquiv {O : Operad.{v}} (R : OperadCon O) (P : Opera
   invFun f := O.quotientDesc R f.1 f.2
   left_inv _ := quotient_hom_ext (quotientMk_comp_quotientDesc R _ _)
   right_inv f := Subtype.ext (quotientMk_comp_quotientDesc R f.1 f.2)
+
 /-- Definitional expansion of `Operad.quotientHomEquiv`. -/
 lemma quotientHomEquiv_def {O : Operad.{v}} (R : OperadCon O) (P : Operad.{v}) :
     O.quotientHomEquiv R P = ⟨(O.quotientHomEquiv R P).toFun, (O.quotientHomEquiv R P).invFun,
       (O.quotientHomEquiv R P).left_inv, (O.quotientHomEquiv R P).right_inv⟩ := rfl
+
 /-- Underlying morphism of `O.quotientHomEquiv R P g` is `O.quotientMk R ≫ g`. -/
 @[simp, grind =] lemma quotientHomEquiv_apply_coe {O : Operad.{v}} (R : OperadCon O)
     (P : Operad.{v}) (g : O.quotient R ⟶ P) :
     ((O.quotientHomEquiv R P g : { f : O ⟶ P // R ≤ OperadCon.ker f }) : O ⟶ P) =
       O.quotientMk R ≫ g := rfl
+
 /-- Inverse application of `Operad.quotientHomEquiv`. -/
 @[simp, grind =] lemma quotientHomEquiv_symm_apply {O : Operad.{v}} (R : OperadCon O)
     (P : Operad.{v}) (f : { f : O ⟶ P // R ≤ OperadCon.ker f }) :
@@ -535,6 +582,7 @@ theorem quotientHomEquiv_naturality {O : Operad.{v}} (R : OperadCon O) {P Q : Op
     ((O.quotientHomEquiv R Q (g ≫ h) : { f : O ⟶ Q // R ≤ OperadCon.ker f }) : O ⟶ Q) =
       (O.quotientHomEquiv R P g : O ⟶ P) ≫ h :=
   (Category.assoc (O.quotientMk R) g h).symm
+
 /-- Naturality of `Operad.quotientDesc` under postcomposition with `h : P ⟶ Q`. -/
 theorem quotientDesc_comp {O P Q : Operad.{v}} (R : OperadCon O) (f : O ⟶ P)
     (hf : R ≤ OperadCon.ker f) (h : P ⟶ Q) :
@@ -558,6 +606,7 @@ namespace SyntaxTree
 
 /-- The `n`-corolla associated to `g : G n`, having `leaf` at every input slot. -/
 def corolla {G : ℕ → Type v} {n : ℕ} (g : G n) : SyntaxTree G := .node g (fun _ ↦ .leaf)
+
 /-- Definitional expansion of `SyntaxTree.corolla`. -/
 lemma corolla_def {G : ℕ → Type v} {n : ℕ} (g : G n) :
     corolla g = .node g (fun _ ↦ .leaf) := rfl
@@ -567,9 +616,11 @@ lemma corolla_def {G : ℕ → Type v} {n : ℕ} (g : G n) :
 def Leaves {G : ℕ → Type v} : SyntaxTree G → Type
   | .leaf => PUnit
   | .node _ children => Σ k, (children k).Leaves
+
 /-- The leaf interface of `SyntaxTree.leaf` is `PUnit`. -/
 @[simp, grind =] lemma leaves_leaf {G : ℕ → Type v} :
     (SyntaxTree.leaf : SyntaxTree G).Leaves = PUnit := rfl
+
 /-- The leaf interface of `SyntaxTree.node g children` is `Σ k : Fin n, (children k).Leaves`. -/
 @[simp, grind =] lemma leaves_node {G : ℕ → Type v} {n : ℕ} (g : G n)
     (children : Fin n → SyntaxTree G) :
@@ -578,12 +629,15 @@ def Leaves {G : ℕ → Type v} : SyntaxTree G → Type
 /-- Canonical leaf bijection `Fin n ≃ (corolla g).Leaves` sending `k` to `⟨k, PUnit.unit⟩`. -/
 def corollaLeavesEquiv {G : ℕ → Type v} {n : ℕ} (g : G n) : Fin n ≃ (corolla g).Leaves :=
   (Equiv.sigmaPUnit (Fin n)).symm
+
 /-- Definitional expansion of `SyntaxTree.corollaLeavesEquiv`. -/
 lemma corollaLeavesEquiv_def {G : ℕ → Type v} {n : ℕ} (g : G n) :
     corollaLeavesEquiv g = (Equiv.sigmaPUnit (Fin n)).symm := rfl
+
 /-- Forward application of `SyntaxTree.corollaLeavesEquiv`. -/
 @[simp, grind =] lemma corollaLeavesEquiv_apply {G : ℕ → Type v} {n : ℕ} (g : G n) (k : Fin n) :
     corollaLeavesEquiv g k = ⟨k, (PUnit.unit : SyntaxTree.leaf.Leaves)⟩ := rfl
+
 /-- Inverse application of `SyntaxTree.corollaLeavesEquiv`. -/
 @[simp, grind =] lemma corollaLeavesEquiv_symm_apply {G : ℕ → Type v} {n : ℕ} (g : G n)
     (ℓ : (corolla g).Leaves) : (corollaLeavesEquiv g).symm ℓ = ℓ.1 := rfl
@@ -600,19 +654,23 @@ def graft {G : ℕ → Type v} :
     (t : SyntaxTree G) → ((ℓ : t.Leaves) → SyntaxTree G) → SyntaxTree G
   | .leaf, u => u PUnit.unit
   | .node g children, u => .node g (fun k ↦ (children k).graft (fun ℓ ↦ u ⟨k, ℓ⟩))
+
 /-- Left unit law for tree grafting: grafting `u` onto `leaf` returns `u PUnit.unit`. -/
 @[simp, grind =] theorem leaf_graft {G : ℕ → Type v}
     (u : (SyntaxTree.leaf : SyntaxTree G).Leaves → SyntaxTree G) :
     (SyntaxTree.leaf : SyntaxTree G).graft u = u PUnit.unit := rfl
+
 /-- Grafting onto a rooted node grafts recursively onto each child subtree. -/
 @[simp, grind =] lemma node_graft {G : ℕ → Type v} {n : ℕ} (g : G n)
     (children : Fin n → SyntaxTree G) (u : (SyntaxTree.node g children).Leaves → SyntaxTree G) :
     (SyntaxTree.node g children).graft u =
       .node g (fun k ↦ (children k).graft (fun ℓ ↦ u ⟨k, ℓ⟩)) := rfl
+
 /-- Grafting `u` onto `corolla g` builds the rooted node `node g` with children `u ⟨k, ()⟩`. -/
 @[simp, grind =] lemma corolla_graft {G : ℕ → Type v} {n : ℕ} (g : G n)
     (u : (corolla g).Leaves → SyntaxTree G) :
     (corolla g).graft u = .node g (fun k ↦ u ⟨k, PUnit.unit⟩) := rfl
+
 /-- Right unit law for tree grafting: grafting `leaf` onto every leaf of `t` recovers `t`. -/
 @[simp, grind =] theorem graft_leaf {G : ℕ → Type v} :
     (t : SyntaxTree G) → t.graft (fun _ ↦ .leaf) = t
@@ -628,12 +686,14 @@ def graftLeavesEquiv {G : ℕ → Type v} :
     (Equiv.sigmaCongrRight (fun k ↦
       graftLeavesEquiv (children k) (fun ℓ ↦ u ⟨k, ℓ⟩))).trans
       (Equiv.sigmaAssoc (fun k ℓ ↦ (u ⟨k, ℓ⟩).Leaves)).symm
+
 /-- Left-unit leaf-interface coherence: `graftLeavesEquiv` at `leaf` equals the inverse singleton
 unitor `(Equiv.uniqueSigma ...).symm`. -/
 @[simp, grind =] theorem graftLeavesEquiv_leaf {G : ℕ → Type v}
     (u : (SyntaxTree.leaf : SyntaxTree G).Leaves → SyntaxTree G) :
     SyntaxTree.leaf.graftLeavesEquiv u =
       (Equiv.uniqueSigma (α := PUnit) (fun ℓ ↦ (u ℓ).Leaves)).symm := rfl
+
 /-- Recursive formula for `SyntaxTree.graftLeavesEquiv` on a rooted node. -/
 @[simp, grind =] lemma graftLeavesEquiv_node {G : ℕ → Type v} {n : ℕ} (g : G n)
     (children : Fin n → SyntaxTree G) (u : (SyntaxTree.node g children).Leaves → SyntaxTree G) :
@@ -715,6 +775,7 @@ def compLeavesEquiv {G : ℕ → Type v} {I : Type} {J : I → Type}
   (((Equiv.sigmaCongrLeft b.symm).symm.trans
     (Equiv.sigmaCongrRight fun ℓ ↦ (φ (b.symm ℓ)).2)).trans
     (t.graftLeavesEquiv fun ℓ ↦ (φ (b.symm ℓ)).1).symm)
+
 /-- Inverse application of `SyntaxTree.compLeavesEquiv` on a grafted leaf `⟨ℓ, r⟩`. -/
 @[simp] lemma compLeavesEquiv_symm_graftLeavesEquiv_symm {G : ℕ → Type v} {I : Type}
     {J : I → Type} (t : SyntaxTree G) (b : I ≃ t.Leaves)
@@ -732,13 +793,16 @@ def eval {G : ℕ → Type v} {P : Operad.{v}} (ξ : ∀ n : ℕ, G n → P.Op (
     (t : SyntaxTree G) → P.Op t.Leaves
   | .leaf => P.unit
   | .node g children => P.comp (ξ _ g) (fun k ↦ eval ξ (children k))
+
 /-- Evaluation of `SyntaxTree.leaf` yields the operad unit `P.unit`. -/
 @[simp, grind =] lemma eval_leaf {G : ℕ → Type v} {P : Operad.{v}}
     (ξ : ∀ n : ℕ, G n → P.Op (Fin n)) : eval ξ (.leaf : SyntaxTree G) = P.unit := rfl
+
 /-- Evaluation of `SyntaxTree.node g children` composes `ξ n g` with child evaluations. -/
 @[simp, grind =] lemma eval_node {G : ℕ → Type v} {P : Operad.{v}}
     (ξ : ∀ n : ℕ, G n → P.Op (Fin n)) {n : ℕ} (g : G n) (children : Fin n → SyntaxTree G) :
     eval ξ (.node g children) = P.comp (ξ n g) (fun k ↦ eval ξ (children k)) := rfl
+
 /-- Reindexing the evaluation of `corolla g` along `corollaLeavesEquiv g` recovers `ξ n g`. -/
 @[simp, grind =] lemma reindex_corollaLeavesEquiv_eval {G : ℕ → Type v} {P : Operad.{v}}
     (ξ : ∀ n : ℕ, G n → P.Op (Fin n)) {n : ℕ} (g : G n) :
@@ -773,12 +837,14 @@ lemma planarFreeOp_ext {G : ℕ → Type v} {I : Type}
     (hb : ∀ q : t₁.Leaves, b₂.symm (cast (congrArg SyntaxTree.Leaves ht) q) = b₁.symm q) :
     (⟨t₁, b₁⟩ : (t : SyntaxTree G) × (I ≃ t.Leaves)) = ⟨t₂, b₂⟩ := by
   subst ht; exact congrArg (Sigma.mk t₁) (Equiv.symm_bijective.injective (Equiv.ext hb).symm)
+
 /-- Transitivity of `cast` along `congrArg SyntaxTree.Leaves`. -/
 lemma cast_leaves_trans {G : ℕ → Type v} {t₁ t₂ t₃ : SyntaxTree G}
     (h₁ : t₁ = t₂) (h₂ : t₂ = t₃) (x : t₁.Leaves) :
     cast (congrArg SyntaxTree.Leaves (h₁.trans h₂)) x =
       cast (congrArg SyntaxTree.Leaves h₂) (cast (congrArg SyntaxTree.Leaves h₁) x) := by
   subst h₁; subst h₂; rfl
+
 /-- Transport lemma comparing grafted leaf coordinates across equal index maps `idx₁ = idx₂`. -/
 lemma planarFree_reindex_comp_aux {G : ℕ → Type v} {I : Type} {J : I → Type} (t : SyntaxTree G)
     (φ : ∀ i, (u : SyntaxTree G) × (J i ≃ u.Leaves)) {idx₁ idx₂ : t.Leaves → I} (hidx : idx₁ = idx₂)
@@ -788,6 +854,7 @@ lemma planarFree_reindex_comp_aux {G : ℕ → Type v} {I : Type} {J : I → Typ
       (⟨idx₁ p.1, ((φ (idx₁ p.1)).2).symm p.2⟩ : Σ i, J i)) =
     (let p := t.graftLeavesEquiv (fun ℓ ↦ (φ (idx₂ ℓ)).1) (cast (congrArg SyntaxTree.Leaves ht) q);
       (⟨idx₂ p.1, ((φ (idx₂ p.1)).2).symm p.2⟩ : Σ i, J i)) := by subst hidx; rfl
+
 /-- Transport lemma computing the nested inverse leaf bijection in the associativity proof for
 `planarFree G`. -/
 lemma cast_comp_assoc_aux {G : ℕ → Type v} {I : Type} {J : I → Type} {K : ∀ i, J i → Type}
@@ -869,15 +936,19 @@ def planarFree (G : ℕ → Type v) : Operad.{v} where
 /-- Operations of `planarFree G` on a finite set `I` are leaf-labelled syntax trees. -/
 lemma planarFree_op (G : ℕ → Type v) (I : Type) [Finite I] :
     (planarFree G).Op I = ((t : SyntaxTree G) × (I ≃ t.Leaves)) := rfl
+
 /-- Construct an `I`-ary operation of `planarFree G` from `t` and `b : I ≃ t.Leaves`. -/
 def planarFreeMk {G : ℕ → Type v} {I : Type} [Finite I] (t : SyntaxTree G) (b : I ≃ t.Leaves) :
     (planarFree G).Op I := ⟨t, b⟩
+
 /-- Unit operation of `planarFree G` is the leaf tree with the identity bijection. -/
 @[simp, grind =] lemma planarFree_unit (G : ℕ → Type v) :
     (planarFree G).unit = ⟨.leaf, Equiv.refl _⟩ := rfl
+
 /-- Reindexing in `planarFree G` precomposes the leaf bijection with `e`. -/
 @[simp, grind =] lemma planarFree_reindex (G : ℕ → Type v) {I I' : Type} [Finite I] [Finite I']
     (e : I' ≃ I) (θ : (planarFree G).Op I) : (planarFree G).reindex e θ = ⟨θ.1, e.trans θ.2⟩ := rfl
+
 /-- Simultaneous composition in `planarFree G` grafts syntax trees and composes leaf bijections. -/
 @[simp, grind =] lemma planarFree_comp (G : ℕ → Type v) {I : Type} [Finite I]
     {J : I → Type} [∀ i, Finite (J i)] (θ : (planarFree G).Op I)
@@ -888,12 +959,15 @@ def planarFreeMk {G : ℕ → Type v} {I : Type} [Finite I] (t : SyntaxTree G) (
 /-- Canonical `n`-ary corolla operation in `(planarFree G).Op (Fin n)` associated to `g : G n`. -/
 def planarFreeCorolla {G : ℕ → Type v} {n : ℕ} (g : G n) : (planarFree G).Op (Fin n) :=
   ⟨SyntaxTree.corolla g, SyntaxTree.corollaLeavesEquiv g⟩
+
 /-- Definitional expansion of `Operad.planarFreeCorolla`. -/
 lemma planarFreeCorolla_def {G : ℕ → Type v} {n : ℕ} (g : G n) :
     planarFreeCorolla g = ⟨SyntaxTree.corolla g, SyntaxTree.corollaLeavesEquiv g⟩ := rfl
+
 /-- Underlying syntax tree of `planarFreeCorolla g` is `SyntaxTree.corolla g`. -/
 @[simp, grind =] lemma planarFreeCorolla_fst {G : ℕ → Type v} {n : ℕ} (g : G n) :
     (planarFreeCorolla g).1 = SyntaxTree.corolla g := rfl
+
 /-- Underlying leaf bijection of `planarFreeCorolla g` is `SyntaxTree.corollaLeavesEquiv g`. -/
 @[simp, grind =] lemma planarFreeCorolla_snd {G : ℕ → Type v} {n : ℕ} (g : G n) :
     (planarFreeCorolla g).2 = SyntaxTree.corollaLeavesEquiv g := rfl
@@ -929,11 +1003,13 @@ def planarFreeLift {G : ℕ → Type v} {P : Operad.{v}}
   map_unit := P.reindex_refl P.unit
   map_reindex e θ := P.reindex_trans e θ.2 (SyntaxTree.eval ξ θ.1)
   map_comp θ φ := eval_planarFree_comp ξ θ.1 θ.2 φ
+
 /-- Component evaluation of `planarFreeLift ξ` on `planarFreeMk t b`. -/
 @[simp, grind =] lemma planarFreeLift_app {G : ℕ → Type v} {P : Operad.{v}}
     (ξ : ∀ n : ℕ, G n → P.Op (Fin n)) {I : Type} [Finite I]
     (t : SyntaxTree G) (b : I ≃ t.Leaves) :
     (planarFreeLift ξ).app (planarFreeMk t b) = P.reindex b (SyntaxTree.eval ξ t) := rfl
+
 /-- Evaluating `planarFreeLift ξ` on `planarFreeCorolla g` recovers `ξ n g`. -/
 @[simp, grind =] lemma planarFreeLift_app_corolla {G : ℕ → Type v} {P : Operad.{v}}
     (ξ : ∀ n : ℕ, G n → P.Op (Fin n)) {n : ℕ} (g : G n) :
@@ -976,15 +1052,18 @@ def planarFreeHomEquiv (G : ℕ → Type v) (P : Operad.{v}) :
   invFun := planarFreeLift
   left_inv _ := planarFree_hom_ext fun _ _ ↦ planarFreeLift_app_corolla _ _
   right_inv ξ := funext fun _ ↦ funext fun g ↦ planarFreeLift_app_corolla ξ g
+
 /-- Definitional expansion of `Operad.planarFreeHomEquiv`. -/
 lemma planarFreeHomEquiv_def (G : ℕ → Type v) (P : Operad.{v}) :
     planarFreeHomEquiv G P =
       ⟨(planarFreeHomEquiv G P).toFun, planarFreeLift,
         (planarFreeHomEquiv G P).left_inv, (planarFreeHomEquiv G P).right_inv⟩ := rfl
+
 /-- Forward application of `Operad.planarFreeHomEquiv`. -/
 @[simp, grind =] lemma planarFreeHomEquiv_apply (G : ℕ → Type v) (P : Operad.{v})
     (f : planarFree G ⟶ P) (n : ℕ) (g : G n) :
     planarFreeHomEquiv G P f n g = f.app (planarFreeCorolla g) := rfl
+
 /-- Inverse application of `Operad.planarFreeHomEquiv`. -/
 @[simp, grind =] lemma planarFreeHomEquiv_symm_apply (G : ℕ → Type v) (P : Operad.{v})
     (ξ : ∀ n : ℕ, G n → P.Op (Fin n)) :

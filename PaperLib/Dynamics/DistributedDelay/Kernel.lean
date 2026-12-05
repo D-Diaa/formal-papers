@@ -64,19 +64,26 @@ section DelayDensitiesAndMoments
 nonnegative on $[0, \infty)$, integrable on $[0, \infty)$, and integrates to $1$. -/
 def IsDelayDensity (g : ℝ → ℝ) : Prop :=
   (∀ s ∈ Set.Ici (0 : ℝ), 0 ≤ g s) ∧ IntegrableOn g (Set.Ici 0) ∧ ∫ s in Set.Ici (0 : ℝ), g s = 1
+
 lemma isDelayDensity_def (g : ℝ → ℝ) : IsDelayDensity g = ((∀ s ∈ Set.Ici (0 : ℝ), 0 ≤ g s) ∧
     IntegrableOn g (Set.Ici 0) ∧ ∫ s in Set.Ici (0 : ℝ), g s = 1) := rfl
+
 @[simp, grind =] lemma isDelayDensity_iff (g : ℝ → ℝ) : IsDelayDensity g ↔
     (∀ s ∈ Set.Ici (0 : ℝ), 0 ≤ g s) ∧ IntegrableOn g (Set.Ici 0) ∧
       ∫ s in Set.Ici (0 : ℝ), g s = 1 := Iff.rfl
+
 lemma IsDelayDensity.nonneg {g : ℝ → ℝ} (hg : IsDelayDensity g) {s : ℝ} (hs : 0 ≤ s) :
     0 ≤ g s := hg.1 s hs
+
 lemma IsDelayDensity.integrableOn {g : ℝ → ℝ} (hg : IsDelayDensity g) :
     IntegrableOn g (Set.Ici 0) := hg.2.1
+
 lemma IsDelayDensity.aestronglyMeasurable {g : ℝ → ℝ} (hg : IsDelayDensity g) :
     AEStronglyMeasurable g (volume.restrict (Set.Ici 0)) := hg.2.1.aestronglyMeasurable
+
 lemma IsDelayDensity.integral_eq_one {g : ℝ → ℝ} (hg : IsDelayDensity g) :
     ∫ s in Set.Ici (0 : ℝ), g s = 1 := hg.2.2
+
 lemma IsDelayDensity.integral_Ioi_eq_one {g : ℝ → ℝ} (hg : IsDelayDensity g) :
     ∫ s in Set.Ioi (0 : ℝ), g s = 1 := by rw [← integral_Ici_eq_integral_Ioi, hg.integral_eq_one]
 
@@ -91,20 +98,27 @@ theorem IsTimeDelayKernel.isDelayDensity {K : ℝ → ℝ} (hK : IsTimeDelayKern
 $[0, \infty)$. -/
 def HasFiniteMeanDelay (g : ℝ → ℝ) : Prop :=
   IsDelayDensity g ∧ IntegrableOn (fun s ↦ s * g s) (Set.Ici 0)
+
 lemma hasFiniteMeanDelay_def (g : ℝ → ℝ) : HasFiniteMeanDelay g =
     (IsDelayDensity g ∧ IntegrableOn (fun s ↦ s * g s) (Set.Ici 0)) := rfl
+
 @[simp, grind =] lemma hasFiniteMeanDelay_iff (g : ℝ → ℝ) : HasFiniteMeanDelay g ↔
     IsDelayDensity g ∧ IntegrableOn (fun s ↦ s * g s) (Set.Ici 0) := Iff.rfl
+
 lemma HasFiniteMeanDelay.isDelayDensity {g : ℝ → ℝ} (hg : HasFiniteMeanDelay g) :
     IsDelayDensity g := hg.1
+
 lemma HasFiniteMeanDelay.integrableOn_mul {g : ℝ → ℝ} (hg : HasFiniteMeanDelay g) :
     IntegrableOn (fun s ↦ s * g s) (Set.Ici 0) := hg.2
 
 /-- The **mean delay** $\int_0^\infty s\,g(s)\,ds$ of a delay kernel $g$. -/
 noncomputable def meanDelay (g : ℝ → ℝ) : ℝ := ∫ s in Set.Ici (0 : ℝ), s * g s
+
 lemma meanDelay_def (g : ℝ → ℝ) : meanDelay g = ∫ s in Set.Ici (0 : ℝ), s * g s := rfl
+
 theorem meanDelay_eq_delayKernelMean (g : ℝ → ℝ) : meanDelay g = delayKernelMean g := by
   rw [meanDelay_def, delayKernelMean_def, integral_Ici_eq_integral_Ioi]
+
 @[simp, grind =] lemma meanDelay_zero_fun : meanDelay (fun _ ↦ 0) = 0 := by simp [meanDelay_def]
 
 /-- Nonnegativity and strict positivity of `meanDelay` for densities with finite mean delay. -/
@@ -132,15 +146,20 @@ $e^{\delta s} |g(s)|$ is integrable on $[0, \infty)$. -/
 def HasExpMoment (g : ℝ → ℝ) (δ : ℝ) : Prop :=
   0 < δ ∧ AEStronglyMeasurable g (volume.restrict (Set.Ici 0)) ∧
     IntegrableOn (fun s ↦ Real.exp (δ * s) * |g s|) (Set.Ici 0)
+
 lemma hasExpMoment_def (g : ℝ → ℝ) (δ : ℝ) : HasExpMoment g δ = (0 < δ ∧
     AEStronglyMeasurable g (volume.restrict (Set.Ici 0)) ∧
       IntegrableOn (fun s ↦ Real.exp (δ * s) * |g s|) (Set.Ici 0)) := rfl
+
 @[simp, grind =] lemma hasExpMoment_iff (g : ℝ → ℝ) (δ : ℝ) : HasExpMoment g δ ↔ (0 < δ ∧
     AEStronglyMeasurable g (volume.restrict (Set.Ici 0)) ∧
       IntegrableOn (fun s ↦ Real.exp (δ * s) * |g s|) (Set.Ici 0)) := Iff.rfl
+
 lemma HasExpMoment.pos {g : ℝ → ℝ} {δ : ℝ} (h : HasExpMoment g δ) : 0 < δ := h.1
+
 lemma HasExpMoment.aestronglyMeasurable {g : ℝ → ℝ} {δ : ℝ} (h : HasExpMoment g δ) :
     AEStronglyMeasurable g (volume.restrict (Set.Ici 0)) := h.2.1
+
 lemma HasExpMoment.integrableOn {g : ℝ → ℝ} {δ : ℝ} (h : HasExpMoment g δ) :
     IntegrableOn (fun s ↦ Real.exp (δ * s) * |g s|) (Set.Ici 0) := h.2.2
 
@@ -183,14 +202,19 @@ theorem hasExpMoment_of_support_subset_Icc {g : ℝ → ℝ} {R δ : ℝ} (_hR :
 /-- Mean-delay rescaled kernel $\widehat{g}_\tau(s) = \tau g(\tau s)$ and inverse unrescaled kernel
 $g_\tau(s) = \tau^{-1} \widehat{g}(s / \tau)$. -/
 def rescaledKernel (τ : ℝ) (g : ℝ → ℝ) (s : ℝ) : ℝ := τ * g (τ * s)
+
 lemma rescaledKernel_def (τ : ℝ) (g : ℝ → ℝ) : rescaledKernel τ g = fun s ↦ τ * g (τ * s) := rfl
+
 @[simp, grind =] lemma rescaledKernel_apply (τ : ℝ) (g : ℝ → ℝ) (s : ℝ) :
     rescaledKernel τ g s = τ * g (τ * s) := rfl
+
 /-- Inverse unrescaling map $g_\tau(s) = \tau^{-1} \widehat{g}(s / \tau)$ restoring mean delay
 $\tau$ from a unit-mean normalized density $\widehat{g}$. -/
 noncomputable def unrescaledKernel (τ : ℝ) (ĝ : ℝ → ℝ) (s : ℝ) : ℝ := τ⁻¹ * ĝ (s / τ)
+
 lemma unrescaledKernel_def (τ : ℝ) (ĝ : ℝ → ℝ) :
     unrescaledKernel τ ĝ = fun s ↦ τ⁻¹ * ĝ (s / τ) := rfl
+
 @[simp, grind =] lemma unrescaledKernel_apply (τ : ℝ) (ĝ : ℝ → ℝ) (s : ℝ) :
     unrescaledKernel τ ĝ s = τ⁻¹ * ĝ (s / τ) := rfl
 
@@ -241,20 +265,25 @@ by $\tau$, and inverts `rescaledKernel`. -/
 theorem IsDelayDensity.unrescaledKernel {ĝ : ℝ → ℝ} (hĝ : IsDelayDensity ĝ) {τ : ℝ} (hτ : 0 < τ) :
     IsDelayDensity (Dynamics.unrescaledKernel τ ĝ) := by
   rw [unrescaledKernel_eq_rescaledKernel_inv]; exact hĝ.rescaledKernel (inv_pos.mpr hτ)
+
 theorem HasFiniteMeanDelay.unrescaledKernel {ĝ : ℝ → ℝ} (hĝ : HasFiniteMeanDelay ĝ)
     {τ : ℝ} (hτ : 0 < τ) : HasFiniteMeanDelay (Dynamics.unrescaledKernel τ ĝ) := by
   rw [unrescaledKernel_eq_rescaledKernel_inv]; exact hĝ.rescaledKernel (inv_pos.mpr hτ)
+
 theorem meanDelay_unrescaledKernel {τ : ℝ} (hτ : 0 < τ) (ĝ : ℝ → ℝ) :
     meanDelay (unrescaledKernel τ ĝ) = τ * meanDelay ĝ := by
   rw [unrescaledKernel_eq_rescaledKernel_inv, meanDelay_rescaledKernel (inv_pos.mpr hτ),
     div_inv_eq_mul, mul_comm]
+
 theorem meanDelay_unrescaledKernel_one {τ : ℝ} (hτ : 0 < τ) {ĝ : ℝ → ℝ}
     (hmean : meanDelay ĝ = 1) : meanDelay (unrescaledKernel τ ĝ) = τ := by
   rw [meanDelay_unrescaledKernel hτ, hmean, mul_one]
+
 @[simp] theorem rescaledKernel_unrescaledKernel {τ : ℝ} (hτ : τ ≠ 0) (ĝ : ℝ → ℝ) :
     rescaledKernel τ (unrescaledKernel τ ĝ) = ĝ := by
   ext s; simp only [rescaledKernel_apply, unrescaledKernel_apply, mul_div_cancel_left₀ _ hτ,
     ← mul_assoc, mul_inv_cancel₀ hτ, one_mul]
+
 @[simp] theorem unrescaledKernel_rescaledKernel {τ : ℝ} (hτ : τ ≠ 0) (g : ℝ → ℝ) :
     unrescaledKernel τ (rescaledKernel τ g) = g := by
   ext s; simp only [unrescaledKernel_apply, rescaledKernel_apply, mul_div_cancel₀ s hτ,
@@ -268,18 +297,23 @@ section LaplaceCosSinTransforms
 /-- Laplace transform $\int_0^\infty e^{-zs}\,d\mu(s)$ of a Borel measure $\mu$ on $[0, \infty)$. -/
 noncomputable def measureLaplace (μ : Measure ℝ) (z : ℂ) : ℂ :=
   ∫ s in Set.Ici (0 : ℝ), Complex.exp (-z * s) ∂μ
+
 lemma measureLaplace_def (μ : Measure ℝ) (z : ℂ) :
     measureLaplace μ z = ∫ s in Set.Ici (0 : ℝ), Complex.exp (-z * s) ∂μ := rfl
+
 /-- Cosine transform $\int_0^\infty \cos(\omega s)\,d\mu(s)$ of a Borel measure $\mu$ on
 $[0, \infty)$. -/
 noncomputable def measureCos (μ : Measure ℝ) (ω : ℝ) : ℝ :=
   ∫ s in Set.Ici (0 : ℝ), Real.cos (ω * s) ∂μ
+
 lemma measureCos_def (μ : Measure ℝ) (ω : ℝ) :
     measureCos μ ω = ∫ s in Set.Ici (0 : ℝ), Real.cos (ω * s) ∂μ := rfl
+
 /-- Sine transform $\int_0^\infty \sin(\omega s)\,d\mu(s)$ of a Borel measure $\mu$ on
 $[0, \infty)$. -/
 noncomputable def measureSin (μ : Measure ℝ) (ω : ℝ) : ℝ :=
   ∫ s in Set.Ici (0 : ℝ), Real.sin (ω * s) ∂μ
+
 lemma measureSin_def (μ : Measure ℝ) (ω : ℝ) :
     measureSin μ ω = ∫ s in Set.Ici (0 : ℝ), Real.sin (ω * s) ∂μ := rfl
 
@@ -287,32 +321,41 @@ lemma measureSin_def (μ : Measure ℝ) (ω : ℝ) :
 @[simp, grind =] theorem measureLaplace_dirac {τ : ℝ} (hτ : 0 ≤ τ) (z : ℂ) :
     measureLaplace (Measure.dirac τ) z = Complex.exp (-z * τ) := by
   rw [measureLaplace_def, setIntegral_dirac _ τ (Set.Ici 0)]; simp [hτ]
+
 @[grind =] theorem measureCos_dirac {τ : ℝ} (hτ : 0 ≤ τ) (ω : ℝ) :
     measureCos (Measure.dirac τ) ω = Real.cos (ω * τ) := by
   rw [measureCos_def, setIntegral_dirac _ τ (Set.Ici 0)]; simp [hτ]
+
 @[grind =] theorem measureSin_dirac {τ : ℝ} (hτ : 0 ≤ τ) (ω : ℝ) :
     measureSin (Measure.dirac τ) ω = Real.sin (ω * τ) := by
   rw [measureSin_def, setIntegral_dirac _ τ (Set.Ici 0)]; simp [hτ]
+
 @[simp, grind =] theorem measureCos_dirac_one (ω : ℝ) :
     measureCos (Measure.dirac 1) ω = Real.cos ω := by rw [measureCos_dirac zero_le_one, mul_one]
+
 @[simp, grind =] theorem measureSin_dirac_one (ω : ℝ) :
     measureSin (Measure.dirac 1) ω = Real.sin ω := by rw [measureSin_dirac zero_le_one, mul_one]
 
 /-- Laplace, cosine, and sine transforms of a delay kernel $g$ on $[0, \infty)$. -/
 noncomputable def kernelLaplace (g : ℝ → ℝ) (z : ℂ) : ℂ :=
   ∫ s in Set.Ici (0 : ℝ), Complex.exp (-z * s) * (g s : ℂ)
+
 lemma kernelLaplace_def (g : ℝ → ℝ) (z : ℂ) :
     kernelLaplace g z = ∫ s in Set.Ici (0 : ℝ), Complex.exp (-z * s) * (g s : ℂ) := rfl
+
 /-- Cosine transform $\int_0^\infty \cos(\omega s)\,g(s)\,ds$ of a delay kernel $g$ on
 $[0, \infty)$. -/
 noncomputable def kernelCos (g : ℝ → ℝ) (ω : ℝ) : ℝ :=
   ∫ s in Set.Ici (0 : ℝ), Real.cos (ω * s) * g s
+
 lemma kernelCos_def (g : ℝ → ℝ) (ω : ℝ) :
     kernelCos g ω = ∫ s in Set.Ici (0 : ℝ), Real.cos (ω * s) * g s := rfl
+
 /-- Sine transform $\int_0^\infty \sin(\omega s)\,g(s)\,ds$ of a delay kernel $g$ on
 $[0, \infty)$. -/
 noncomputable def kernelSin (g : ℝ → ℝ) (ω : ℝ) : ℝ :=
   ∫ s in Set.Ici (0 : ℝ), Real.sin (ω * s) * g s
+
 lemma kernelSin_def (g : ℝ → ℝ) (ω : ℝ) :
     kernelSin g ω = ∫ s in Set.Ici (0 : ℝ), Real.sin (ω * s) * g s := rfl
 
@@ -344,6 +387,7 @@ private lemma kernelTrig_rescaledKernel (φ : ℝ → ℝ) {τ : ℝ} (hτ : 0 <
 theorem kernelCos_rescaledKernel {τ : ℝ} (hτ : 0 < τ) (g : ℝ → ℝ) (ω : ℝ) :
     kernelCos (rescaledKernel τ g) ω = kernelCos g (ω / τ) :=
   kernelTrig_rescaledKernel Real.cos hτ g ω
+
 theorem kernelSin_rescaledKernel {τ : ℝ} (hτ : 0 < τ) (g : ℝ → ℝ) (ω : ℝ) :
     kernelSin (rescaledKernel τ g) ω = kernelSin g (ω / τ) :=
   kernelTrig_rescaledKernel Real.sin hτ g ω
@@ -353,13 +397,17 @@ theorem kernelSin_rescaledKernel {τ : ℝ} (hτ : 0 < τ) (g : ℝ → ℝ) (ω
     kernelLaplace g 0 = 1 := by
   rw [kernelLaplace_def]; simp only [neg_zero, zero_mul, Complex.exp_zero, one_mul]
   rw [integral_complex_ofReal, hg.integral_eq_one, Complex.ofReal_one]
+
 @[grind =] theorem kernelCos_zero {g : ℝ → ℝ} (hg : IsDelayDensity g) :
     kernelCos g 0 = 1 := by simp only [kernelCos_def, zero_mul, Real.cos_zero, one_mul,
       hg.integral_eq_one]
+
 @[simp, grind =] theorem kernelSin_zero (g : ℝ → ℝ) : kernelSin g 0 = 0 := by
   simp only [kernelSin_def, zero_mul, Real.sin_zero, integral_zero]
+
 @[simp, grind =] theorem kernelCos_neg (g : ℝ → ℝ) (ω : ℝ) : kernelCos g (-ω) = kernelCos g ω := by
   simp only [kernelCos_def, neg_mul, Real.cos_neg]
+
 @[simp, grind =] theorem kernelSin_neg (g : ℝ → ℝ) (ω : ℝ) : kernelSin g (-ω) = -kernelSin g ω := by
   simp only [kernelSin_def, neg_mul, Real.sin_neg, integral_neg]
 
@@ -401,6 +449,7 @@ private lemma integrableOn_kernelTrig_integrand {g : ℝ → ℝ} (hg : IsDelayD
 theorem integrableOn_kernelCos_integrand {g : ℝ → ℝ} (hg : IsDelayDensity g) (ω : ℝ) :
     IntegrableOn (fun s : ℝ ↦ Real.cos (ω * s) * g s) (Set.Ici 0) :=
   integrableOn_kernelTrig_integrand hg Real.continuous_cos Real.abs_cos_le_one ω
+
 theorem integrableOn_kernelSin_integrand {g : ℝ → ℝ} (hg : IsDelayDensity g) (ω : ℝ) :
     IntegrableOn (fun s : ℝ ↦ Real.sin (ω * s) * g s) (Set.Ici 0) :=
   integrableOn_kernelTrig_integrand hg Real.continuous_sin Real.abs_sin_le_one ω
@@ -428,6 +477,7 @@ private lemma abs_kernelTrig_le_one {g : ℝ → ℝ} (hg : IsDelayDensity g) {�
 
 theorem abs_kernelCos_le_one {g : ℝ → ℝ} (hg : IsDelayDensity g) (ω : ℝ) : |kernelCos g ω| ≤ 1 :=
   abs_kernelTrig_le_one hg (integrableOn_kernelCos_integrand hg ω) Real.abs_cos_le_one
+
 theorem abs_kernelSin_le_one {g : ℝ → ℝ} (hg : IsDelayDensity g) (ω : ℝ) : |kernelSin g ω| ≤ 1 :=
   abs_kernelTrig_le_one hg (integrableOn_kernelSin_integrand hg ω) Real.abs_sin_le_one
 
@@ -658,19 +708,25 @@ section CanonicalKernels
 unit-mean form on $[1 - \sigma/2, 1 + \sigma/2]$. -/
 noncomputable def uniformDelayKernel (σ τ : ℝ) : ℝ → ℝ :=
   (Set.Icc (τ * (1 - σ / 2)) (τ * (1 + σ / 2))).indicator fun _ ↦ 1 / (σ * τ)
+
 lemma uniformDelayKernel_def (σ τ : ℝ) : uniformDelayKernel σ τ =
     (Set.Icc (τ * (1 - σ / 2)) (τ * (1 + σ / 2))).indicator fun _ ↦ 1 / (σ * τ) := rfl
+
 @[simp, grind =] lemma uniformDelayKernel_apply (σ τ s : ℝ) : uniformDelayKernel σ τ s =
     if τ * (1 - σ / 2) ≤ s ∧ s ≤ τ * (1 + σ / 2) then (σ * τ)⁻¹ else 0 := by
   simp only [uniformDelayKernel_def, Set.indicator_apply, Set.mem_Icc, one_div]
+
 /-- Unit-mean normalized uniform delay density supported on $[1 - \sigma/2, 1 + \sigma/2]$. -/
 noncomputable def normalizedUniformKernel (σ : ℝ) : ℝ → ℝ :=
   (Set.Icc (1 - σ / 2) (1 + σ / 2)).indicator fun _ ↦ 1 / σ
+
 lemma normalizedUniformKernel_def (σ : ℝ) : normalizedUniformKernel σ =
     (Set.Icc (1 - σ / 2) (1 + σ / 2)).indicator fun _ ↦ 1 / σ := rfl
+
 @[simp, grind =] lemma normalizedUniformKernel_apply (σ s : ℝ) : normalizedUniformKernel σ s =
     if 1 - σ / 2 ≤ s ∧ s ≤ 1 + σ / 2 then σ⁻¹ else 0 := by
   simp only [normalizedUniformKernel_def, Set.indicator_apply, Set.mem_Icc, one_div]
+
 lemma normalizedUniformKernel_eq_uniformDelayKernel_one (σ : ℝ) :
     normalizedUniformKernel σ = uniformDelayKernel σ 1 := by ext s; simp
 
@@ -725,10 +781,12 @@ theorem isDelayDensity_normalizedUniformKernel {σ : ℝ} (hσ₀ : 0 < σ) (hσ
     IsDelayDensity (normalizedUniformKernel σ) := by
   rw [normalizedUniformKernel_eq_uniformDelayKernel_one]
   exact isDelayDensity_uniformDelayKernel hσ₀ hσ₂ one_pos
+
 theorem hasFiniteMeanDelay_normalizedUniformKernel {σ : ℝ} (hσ₀ : 0 < σ) (hσ₂ : σ < 2) :
     HasFiniteMeanDelay (normalizedUniformKernel σ) := by
   rw [normalizedUniformKernel_eq_uniformDelayKernel_one]
   exact hasFiniteMeanDelay_uniformDelayKernel hσ₀ hσ₂ one_pos
+
 theorem meanDelay_normalizedUniformKernel {σ : ℝ} (hσ₀ : 0 < σ) (hσ₂ : σ < 2) :
     meanDelay (normalizedUniformKernel σ) = 1 := by
   rw [normalizedUniformKernel_eq_uniformDelayKernel_one]
@@ -813,8 +871,10 @@ theorem kernelSin_normalizedUniformKernel {σ : ℝ} (hσ₀ : 0 < σ) (hσ₂ :
 `Dynamics.erlangKernel p (p / γ) p`. -/
 noncomputable def erlangDelayKernel (p : ℕ) (γ : ℝ) : ℝ → ℝ :=
   erlangKernel p ((p : ℝ) / γ) p
+
 lemma erlangDelayKernel_def (p : ℕ) (γ : ℝ) :
     erlangDelayKernel p γ = erlangKernel p ((p : ℝ) / γ) p := rfl
+
 @[simp, grind =] lemma erlangDelayKernel_apply {p : ℕ} (hp : 1 ≤ p) {γ : ℝ} (hγ : γ ≠ 0)
     (s : ℝ) : erlangDelayKernel p γ s =
     if 0 ≤ s then γ ^ p * s ^ (p - 1) * Real.exp (-γ * s) / (p - 1).factorial else 0 := by
@@ -825,12 +885,15 @@ lemma erlangDelayKernel_def (p : ℕ) (γ : ℝ) :
   · rw [show -(p : ℝ) * s / ((p : ℝ) / γ) = -γ * s by field_simp [hp_ne, hγ], div_pow]
     field_simp [hp_ne, hγ, hfac_ne]
   · rfl
+
 /-- Unit-mean normalized Erlang / gamma delay density of order $p \ge 1$, specializing
 `Dynamics.erlangKernel p 1 p`. -/
 noncomputable def normalizedErlangKernel (p : ℕ) : ℝ → ℝ :=
   erlangKernel p 1 p
+
 lemma normalizedErlangKernel_def (p : ℕ) :
     normalizedErlangKernel p = erlangKernel p 1 p := rfl
+
 @[simp, grind =] lemma normalizedErlangKernel_apply (p : ℕ) (s : ℝ) : normalizedErlangKernel p s =
     if 0 ≤ s then (p : ℝ) ^ p * s ^ (p - 1) * Real.exp (-(p : ℝ) * s) / (p - 1).factorial
     else 0 := by
@@ -838,6 +901,7 @@ lemma normalizedErlangKernel_def (p : ℕ) :
   split_ifs with hs
   · simp [div_eq_mul_inv]; ring
   · rfl
+
 lemma normalizedErlangKernel_eq_erlangDelayKernel {p : ℕ} (hp : 1 ≤ p) :
     normalizedErlangKernel p = erlangDelayKernel p p := by
   rw [normalizedErlangKernel_def, erlangDelayKernel_def,
@@ -909,10 +973,12 @@ theorem isDelayDensity_normalizedErlangKernel {p : ℕ} (hp : 1 ≤ p) :
     IsDelayDensity (normalizedErlangKernel p) := by
   rw [normalizedErlangKernel_eq_erlangDelayKernel hp]
   exact isDelayDensity_erlangDelayKernel hp (Nat.cast_pos.mpr hp)
+
 theorem hasFiniteMeanDelay_normalizedErlangKernel {p : ℕ} (hp : 1 ≤ p) :
     HasFiniteMeanDelay (normalizedErlangKernel p) := by
   rw [normalizedErlangKernel_eq_erlangDelayKernel hp]
   exact hasFiniteMeanDelay_erlangDelayKernel hp (Nat.cast_pos.mpr hp)
+
 theorem meanDelay_normalizedErlangKernel {p : ℕ} (hp : 1 ≤ p) :
     meanDelay (normalizedErlangKernel p) = 1 := by
   have hp_pos : (0 : ℝ) < p := Nat.cast_pos.mpr hp
@@ -1086,6 +1152,7 @@ private lemma sum_range_even_add_odd {α : Type*} [AddCommMonoid α] {p : ℕ} (
 private lemma neg_I_mul_ofReal_pow_even (x : ℝ) (j : ℕ) :
     (-Complex.I * (x : ℂ)) ^ (2 * j) = (((-1 : ℝ) ^ j * x ^ (2 * j) : ℝ) : ℂ) := by
   rw [mul_pow, pow_mul, neg_sq, Complex.I_sq, ← Complex.ofReal_pow]; push_cast; ring
+
 private lemma neg_I_mul_ofReal_pow_odd (x : ℝ) (j : ℕ) : (-Complex.I * (x : ℂ)) ^ (2 * j + 1) =
     -((( (-1 : ℝ) ^ j * x ^ (2 * j + 1) : ℝ) : ℂ) * Complex.I) := by
   rw [pow_succ, neg_I_mul_ofReal_pow_even]; push_cast; ring
@@ -1136,22 +1203,27 @@ theorem kernelCos_normalizedErlangKernel_one (ω : ℝ) :
     kernelCos (normalizedErlangKernel 1) ω = 1 / (1 + ω ^ 2) := by
   rw [kernelCos_normalizedErlangKernel_sum (by norm_num) ω]
   norm_num [Finset.sum_range_one, zpow_neg, zpow_one]
+
 theorem kernelSin_normalizedErlangKernel_one (ω : ℝ) :
     kernelSin (normalizedErlangKernel 1) ω = ω / (1 + ω ^ 2) := by
   rw [kernelSin_normalizedErlangKernel_sum (by norm_num) ω]
   norm_num [Finset.sum_range_one, zpow_neg, zpow_one]; ring
+
 theorem kernelCos_normalizedErlangKernel_two (ω : ℝ) :
     kernelCos (normalizedErlangKernel 2) ω = (1 - ω ^ 2 / 4) / (1 + ω ^ 2 / 4) ^ 2 := by
   rw [kernelCos_normalizedErlangKernel_sum (by norm_num) ω]
   norm_num [Finset.sum_range_succ, zpow_neg]; ring
+
 theorem kernelSin_normalizedErlangKernel_two (ω : ℝ) :
     kernelSin (normalizedErlangKernel 2) ω = ω / (1 + ω ^ 2 / 4) ^ 2 := by
   rw [kernelSin_normalizedErlangKernel_sum (by norm_num) ω]
   norm_num [Finset.sum_range_one, zpow_neg]; ring
+
 theorem kernelCos_normalizedErlangKernel_three (ω : ℝ) :
     kernelCos (normalizedErlangKernel 3) ω = (1 - ω ^ 2 / 3) / (1 + ω ^ 2 / 9) ^ 3 := by
   rw [kernelCos_normalizedErlangKernel_sum (by norm_num) ω]
   norm_num [Finset.sum_range_succ, zpow_neg]; ring
+
 theorem kernelSin_normalizedErlangKernel_three (ω : ℝ) :
     kernelSin (normalizedErlangKernel 3) ω = ω * (1 - ω ^ 2 / 27) / (1 + ω ^ 2 / 9) ^ 3 := by
   rw [kernelSin_normalizedErlangKernel_sum (by norm_num) ω]

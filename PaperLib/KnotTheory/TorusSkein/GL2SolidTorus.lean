@@ -66,42 +66,57 @@ variable (R : Type*) [CommRing R]
 
 /-- Zero element of `GL2SolidTorusSkein R`. -/
 noncomputable instance instZero : Zero (GL2SolidTorusSkein R) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity of `GL2SolidTorusSkein R`. -/
 noncomputable instance instOne : One (GL2SolidTorusSkein R) := ⟨⟨1⟩⟩
+
 /-- Addition on `GL2SolidTorusSkein R`. -/
 noncomputable instance instAdd : Add (GL2SolidTorusSkein R) :=
   ⟨fun x y ↦ ⟨x.toAddMonoidAlgebra + y.toAddMonoidAlgebra⟩⟩
+
 /-- Negation on `GL2SolidTorusSkein R`. -/
 noncomputable instance instNeg : Neg (GL2SolidTorusSkein R) := ⟨fun x ↦ ⟨-x.toAddMonoidAlgebra⟩⟩
+
 /-- Subtraction on `GL2SolidTorusSkein R`. -/
 noncomputable instance instSub : Sub (GL2SolidTorusSkein R) :=
   ⟨fun x y ↦ ⟨x.toAddMonoidAlgebra - y.toAddMonoidAlgebra⟩⟩
+
 /-- Multiplication on `GL2SolidTorusSkein R`. -/
 noncomputable instance instMul : Mul (GL2SolidTorusSkein R) :=
   ⟨fun x y ↦ ⟨x.toAddMonoidAlgebra * y.toAddMonoidAlgebra⟩⟩
+
 /-- Scalar multiplication on `GL2SolidTorusSkein R` inherited from `AddMonoidAlgebra R (ℕ × ℤ)`. -/
 noncomputable instance instSMul {S : Type*} [SMul S (AddMonoidAlgebra R (ℕ × ℤ))] :
     SMul S (GL2SolidTorusSkein R) := ⟨fun s x ↦ ⟨s • x.toAddMonoidAlgebra⟩⟩
+
 /-- Natural-number power on `GL2SolidTorusSkein R`. -/
 noncomputable instance instPow : Pow (GL2SolidTorusSkein R) ℕ :=
   ⟨fun x n ↦ ⟨x.toAddMonoidAlgebra ^ n⟩⟩
+
 /-- Natural-number cast into `GL2SolidTorusSkein R`. -/
 noncomputable instance instNatCast : NatCast (GL2SolidTorusSkein R) := ⟨fun n ↦ ⟨(n : _)⟩⟩
+
 /-- Integer cast into `GL2SolidTorusSkein R`. -/
 noncomputable instance instIntCast : IntCast (GL2SolidTorusSkein R) := ⟨fun n ↦ ⟨(n : _)⟩⟩
 
 @[simp, grind =] theorem toAddMonoidAlgebra_zero :
     (0 : GL2SolidTorusSkein R).toAddMonoidAlgebra = 0 := rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_one :
     (1 : GL2SolidTorusSkein R).toAddMonoidAlgebra = 1 := rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_add (x y : GL2SolidTorusSkein R) :
     (x + y).toAddMonoidAlgebra = x.toAddMonoidAlgebra + y.toAddMonoidAlgebra := rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_neg (x : GL2SolidTorusSkein R) :
     (-x).toAddMonoidAlgebra = -x.toAddMonoidAlgebra := rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_sub (x y : GL2SolidTorusSkein R) :
     (x - y).toAddMonoidAlgebra = x.toAddMonoidAlgebra - y.toAddMonoidAlgebra := rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_mul (x y : GL2SolidTorusSkein R) :
     (x * y).toAddMonoidAlgebra = x.toAddMonoidAlgebra * y.toAddMonoidAlgebra := rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_smul {S : Type*}
     [SMul S (AddMonoidAlgebra R (ℕ × ℤ))] (s : S) (x : GL2SolidTorusSkein R) :
     (s • x).toAddMonoidAlgebra = s • x.toAddMonoidAlgebra := rfl
@@ -147,8 +162,10 @@ noncomputable def ofAddMonoidAlgebra : AddMonoidAlgebra R (ℕ × ℤ) ≃ₐ[R]
 /-- Definitional formula for `GL2SolidTorusSkein.ofAddMonoidAlgebra`. -/
 theorem ofAddMonoidAlgebra_def (f : AddMonoidAlgebra R (ℕ × ℤ)) :
     ofAddMonoidAlgebra R f = ⟨f⟩ := by rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_ofAddMonoidAlgebra (f : AddMonoidAlgebra R (ℕ × ℤ)) :
     (ofAddMonoidAlgebra R f).toAddMonoidAlgebra = f := by rfl
+
 @[simp, grind =] theorem ofAddMonoidAlgebra_symm_apply (x : GL2SolidTorusSkein R) :
     (ofAddMonoidAlgebra R).symm x = x.toAddMonoidAlgebra := by rfl
 
@@ -160,9 +177,11 @@ instance instNontrivial [Nontrivial R] : Nontrivial (GL2SolidTorusSkein R) :=
 and $l \in \mathbb{Z}$. -/
 noncomputable def monomial (d : ℕ) (l : ℤ) : GL2SolidTorusSkein R :=
   ofAddMonoidAlgebra R (AddMonoidAlgebra.single (d, l) (1 : R))
+
 /-- Definitional formula for `GL2SolidTorusSkein.monomial`. -/
 theorem monomial_def (d : ℕ) (l : ℤ) :
     monomial R d l = ofAddMonoidAlgebra R (AddMonoidAlgebra.single (d, l) (1 : R)) := by rfl
+
 @[simp, grind =] theorem toAddMonoidAlgebra_monomial (d : ℕ) (l : ℤ) :
     (monomial R d l).toAddMonoidAlgebra = AddMonoidAlgebra.single (d, l) (1 : R) := by
   rw [monomial_def, toAddMonoidAlgebra_ofAddMonoidAlgebra]
@@ -179,11 +198,13 @@ private noncomputable def toFinsuppEquiv : GL2SolidTorusSkein R ≃ₗ[R] ((ℕ 
 `GL2SolidTorusSkein R`. -/
 noncomputable def basis : Module.Basis (ℕ × ℤ) R (GL2SolidTorusSkein R) :=
   Module.Basis.ofRepr (toFinsuppEquiv R)
+
 @[simp, grind =] theorem basis_apply (p : ℕ × ℤ) : basis R p = monomial R p.1 p.2 := by
   apply GL2SolidTorusSkein.ext
   change AddMonoidAlgebra.ofCoeff (Finsupp.single p (1 : R)) =
     AddMonoidAlgebra.single (p.1, p.2) 1
   rfl
+
 @[simp, grind =] theorem basis_repr (x : GL2SolidTorusSkein R) :
     (basis R).repr x = x.toAddMonoidAlgebra.coeff := by rfl
 
@@ -206,9 +227,12 @@ theorem linearMap_ext {M : Type*} [AddCommMonoid M] [Module R M]
 
 /-- The exterior (2-labeled) solid-torus core generator $w^l \in G_t(S^1 \times \mathbb{D})$. -/
 noncomputable def wedge (l : ℤ) : GL2SolidTorusSkein R := monomial R 0 l
+
 /-- Definitional formula for `GL2SolidTorusSkein.wedge`. -/
 theorem wedge_def (l : ℤ) : wedge R l = monomial R 0 l := by rfl
+
 @[simp, grind =] theorem wedge_zero : wedge R 0 = 1 := monomial_zero_zero R
+
 @[simp, grind =] theorem wedge_mul_wedge (l₁ l₂ : ℤ) :
     wedge R l₁ * wedge R l₂ = wedge R (l₁ + l₂) := by
   rw [wedge_def, wedge_def, wedge_def, monomial_mul_monomial, zero_add]
@@ -216,9 +240,11 @@ theorem wedge_def (l : ℤ) : wedge R l = monomial R 0 l := by rfl
 /-- Right inverse identity $w^l \cdot w^{-l} = 1$ in `GL2SolidTorusSkein R`. -/
 theorem wedge_mul_wedge_neg (l : ℤ) : wedge R l * wedge R (-l) = 1 := by
   rw [wedge_mul_wedge, add_neg_cancel, wedge_zero]
+
 /-- Left inverse identity $w^{-l} \cdot w^l = 1$ in `GL2SolidTorusSkein R`. -/
 theorem wedge_neg_mul_wedge (l : ℤ) : wedge R (-l) * wedge R l = 1 := by
   rw [mul_comm, wedge_mul_wedge_neg]
+
 /-- Every exterior solid-torus generator $w^l$ is a unit with inverse $w^{-l}$. -/
 theorem wedge_isUnit (l : ℤ) : IsUnit (wedge R l) :=
   ⟨⟨wedge R l, wedge R (-l), wedge_mul_wedge_neg R l, wedge_neg_mul_wedge R l⟩, rfl⟩
@@ -227,14 +253,19 @@ theorem wedge_isUnit (l : ℤ) : IsUnit (wedge R l) :=
 equals $u^n$, and for $n < 0$ it equals $u^{-n} w^n$. -/
 noncomputable def core (n : ℤ) : GL2SolidTorusSkein R :=
   if 0 ≤ n then monomial R n.toNat 0 else monomial R (-n).toNat n
+
 /-- Definitional formula for `GL2SolidTorusSkein.core`. -/
 theorem core_def (n : ℤ) :
     core R n = if 0 ≤ n then monomial R n.toNat 0 else monomial R (-n).toNat n := by rfl
+
 @[simp, grind =] theorem core_zero : core R 0 = 1 := by simp [core_def]
+
 /-- Positive unit core curve: $c_1 = u = u^1 w^0$. -/
 theorem core_one : core R 1 = monomial R 1 0 := by simp [core_def]
+
 /-- Negative unit core curve: $c_{-1} = u w^{-1}$. -/
 theorem core_neg_one : core R (-1) = monomial R 1 (-1) := by simp [core_def]
+
 /-- Nonnegative integer core curve: $c_n = u^n$ for $n \in \mathbb{N}$. -/
 theorem core_natCast (n : ℕ) : core R (n : ℤ) = monomial R n 0 := by simp [core_def]
 
@@ -304,6 +335,7 @@ noncomputable def schur : ℕ → GL2SolidTorusSkein R
   | d + 2 => core R 1 * schur (d + 1) - wedge R 1 * schur d
 
 @[simp, grind =] theorem schur_zero : schur R 0 = 1 := by rfl
+
 @[simp, grind =] theorem schur_one : schur R 1 = core R 1 := by rfl
 
 /-- Three-term recurrence for Schur elements: $S_{d + 2} = c_1 S_{d + 1} - w S_d$. -/
@@ -359,8 +391,10 @@ noncomputable def chebCore (k : ℤ) : GL2SolidTorusSkein R :=
 
 @[simp, grind =] theorem chebCore_zero : chebCore R 0 = (2 : R) • (1 : GL2SolidTorusSkein R) := by
   simp [chebCore, chebCoreNat]
+
 @[simp, grind =] theorem chebCore_one : chebCore R 1 = core R 1 := by
   simp [chebCore, chebCoreNat]
+
 @[simp, grind =] theorem chebCore_neg_one : chebCore R (-1) = core R (-1) := by
   simp [chebCore, chebCoreNat, core_one, core_neg_one, wedge_def]
 
@@ -391,11 +425,13 @@ variable (R : Type*) [CommRing R]
 
 /-- Standard basis vector $e_{(a, b)} \in R[\mathbb{Z}^2]$. -/
 noncomputable def basisE (a b : ℤ) : GL2LaurentModule R := Finsupp.single (a, b) (1 : R)
+
 /-- Definitional formula for `GL2LaurentModule.basisE`. -/
 theorem basisE_def (a b : ℤ) : basisE R a b = Finsupp.single (a, b) (1 : R) := by rfl
 
 /-- The Weyl denominator vector $\Delta = e_{(1, 0)} - e_{(0, 1)} \in R[\mathbb{Z}^2]$. -/
 noncomputable def delta : GL2LaurentModule R := basisE R 1 0 - basisE R 0 1
+
 /-- Definitional formula for `GL2LaurentModule.delta`. -/
 theorem delta_def : delta R = basisE R 1 0 - basisE R 0 1 := by rfl
 
@@ -414,10 +450,12 @@ $E_1(m, n)(e_{(a, b)}) = t^{n(1 - 2b)} e_{(a + m, b)}$. -/
 noncomputable def laurentE1 (m n : ℤ) : GL2LaurentModule R →ₗ[R] GL2LaurentModule R :=
   Finsupp.linearCombination R fun p : ℤ × ℤ ↦
     (t ^ (n * (1 - 2 * p.2)) : Rˣ) • basisE R (p.1 + m) p.2
+
 /-- Definitional formula for `GL2LaurentModule.laurentE1`. -/
 theorem laurentE1_def (m n : ℤ) :
     laurentE1 R t m n = Finsupp.linearCombination R fun p : ℤ × ℤ ↦
       (t ^ (n * (1 - 2 * p.2)) : Rˣ) • basisE R (p.1 + m) p.2 := by rfl
+
 @[simp, grind =] theorem laurentE1_basisE (m n a b : ℤ) :
     laurentE1 R t m n (basisE R a b) = (t ^ (n * (1 - 2 * b)) : Rˣ) • basisE R (a + m) b := by
   simp [laurentE1_def, basisE_def]
@@ -427,10 +465,12 @@ $E_2(m, n)(e_{(a, b)}) = t^{n(1 - 2a)} e_{(a, b + m)}$. -/
 noncomputable def laurentE2 (m n : ℤ) : GL2LaurentModule R →ₗ[R] GL2LaurentModule R :=
   Finsupp.linearCombination R fun p : ℤ × ℤ ↦
     (t ^ (n * (1 - 2 * p.1)) : Rˣ) • basisE R p.1 (p.2 + m)
+
 /-- Definitional formula for `GL2LaurentModule.laurentE2`. -/
 theorem laurentE2_def (m n : ℤ) :
     laurentE2 R t m n = Finsupp.linearCombination R fun p : ℤ × ℤ ↦
       (t ^ (n * (1 - 2 * p.1)) : Rˣ) • basisE R p.1 (p.2 + m) := by rfl
+
 @[simp, grind =] theorem laurentE2_basisE (m n a b : ℤ) :
     laurentE2 R t m n (basisE R a b) = (t ^ (n * (1 - 2 * a)) : Rˣ) • basisE R a (b + m) := by
   simp [laurentE2_def, basisE_def]
@@ -440,10 +480,12 @@ $W(r, s)(e_{(a, b)}) = t^{2s(1 - a - b - r)} e_{(a + r, b + r)}$. -/
 noncomputable def laurentWedgeOp (r s : ℤ) : GL2LaurentModule R →ₗ[R] GL2LaurentModule R :=
   Finsupp.linearCombination R fun p : ℤ × ℤ ↦
     (t ^ (2 * s * (1 - p.1 - p.2 - r)) : Rˣ) • basisE R (p.1 + r) (p.2 + r)
+
 /-- Definitional formula for `GL2LaurentModule.laurentWedgeOp`. -/
 theorem laurentWedgeOp_def (r s : ℤ) :
     laurentWedgeOp R t r s = Finsupp.linearCombination R fun p : ℤ × ℤ ↦
       (t ^ (2 * s * (1 - p.1 - p.2 - r)) : Rˣ) • basisE R (p.1 + r) (p.2 + r) := by rfl
+
 @[simp, grind =] theorem laurentWedgeOp_basisE (r s a b : ℤ) :
     laurentWedgeOp R t r s (basisE R a b) =
       (t ^ (2 * s * (1 - a - b - r)) : Rˣ) • basisE R (a + r) (b + r) := by
@@ -452,9 +494,11 @@ theorem laurentWedgeOp_def (r s : ℤ) :
 /-- Curve operator $C(m, n) = E_1(m, n) + E_2(m, n)$ on `GL2LaurentModule R`. -/
 noncomputable def laurentCurveOp (m n : ℤ) : GL2LaurentModule R →ₗ[R] GL2LaurentModule R :=
   laurentE1 R t m n + laurentE2 R t m n
+
 /-- Definitional formula for `GL2LaurentModule.laurentCurveOp`. -/
 theorem laurentCurveOp_def (m n : ℤ) :
     laurentCurveOp R t m n = laurentE1 R t m n + laurentE2 R t m n := by rfl
+
 @[simp, grind =] theorem laurentCurveOp_basisE (m n a b : ℤ) :
     laurentCurveOp R t m n (basisE R a b) =
       (t ^ (n * (1 - 2 * b)) : Rˣ) • basisE R (a + m) b +
@@ -575,6 +619,7 @@ noncomputable def laurentLeftActAlgHom :
 @[simp, grind =] theorem laurentLeftActAlgHom_curve (m n : ℤ) :
     laurentLeftActAlgHom R t (GL2TorusSkein.curve R t m n) = laurentCurveOp R t m n :=
   GL2TorusSkein.liftAlgHom_curve R t _ _ _ _ _ _ _ _ m n
+
 @[simp, grind =] theorem laurentLeftActAlgHom_wedge (r s : ℤ) :
     laurentLeftActAlgHom R t (GL2TorusSkein.wedge R t r s) = laurentWedgeOp R t r s :=
   GL2TorusSkein.liftAlgHom_wedge R t _ _ _ _ _ _ _ _ r s
@@ -754,10 +799,12 @@ $e_{(a, b)} \mapsto S_{a - b - 1} w^b$ for $b < a$ and $0$ otherwise. -/
 noncomputable def weylRetract : GL2LaurentModule R →ₗ[R] GL2SolidTorusSkein R :=
   Finsupp.linearCombination R fun p : ℤ × ℤ ↦
     if p.2 < p.1 then schur R (p.1 - p.2 - 1).toNat * wedge R p.2 else 0
+
 /-- Definitional formula for `GL2SolidTorusSkein.weylRetract`. -/
 theorem weylRetract_def :
     weylRetract R = Finsupp.linearCombination R fun p : ℤ × ℤ ↦
       if p.2 < p.1 then schur R (p.1 - p.2 - 1).toNat * wedge R p.2 else 0 := by rfl
+
 @[simp, grind =] theorem weylRetract_basisE (a b : ℤ) :
     weylRetract R (basisE R a b) =
       if b < a then schur R (a - b - 1).toNat * wedge R b else 0 := by
@@ -1076,31 +1123,41 @@ variable (R : Type*) [CommRing R] (t : Rˣ) (γ : Matrix (Fin 2) (Fin 2) ℤ) (h
 
 /-- Zero element of `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instZero : Zero (GL2SolidTorusRight R t γ hdet) := ⟨⟨0⟩⟩
+
 /-- Addition on `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instAdd : Add (GL2SolidTorusRight R t γ hdet) :=
   ⟨fun x y ↦ ⟨x.toSkein + y.toSkein⟩⟩
+
 /-- Negation on `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instNeg : Neg (GL2SolidTorusRight R t γ hdet) := ⟨fun x ↦ ⟨-x.toSkein⟩⟩
+
 /-- Subtraction on `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instSub : Sub (GL2SolidTorusRight R t γ hdet) :=
   ⟨fun x y ↦ ⟨x.toSkein - y.toSkein⟩⟩
+
 /-- `R`-scalar multiplication on `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instSMulR : SMul R (GL2SolidTorusRight R t γ hdet) :=
   ⟨fun r x ↦ ⟨r • x.toSkein⟩⟩
+
 /-- `ℕ`-scalar multiplication on `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instSMulNat : SMul ℕ (GL2SolidTorusRight R t γ hdet) :=
   ⟨fun n x ↦ ⟨n • x.toSkein⟩⟩
+
 /-- `ℤ`-scalar multiplication on `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable instance instSMulInt : SMul ℤ (GL2SolidTorusRight R t γ hdet) :=
   ⟨fun n x ↦ ⟨n • x.toSkein⟩⟩
 
 @[simp, grind =] theorem toSkein_zero : (0 : GL2SolidTorusRight R t γ hdet).toSkein = 0 := rfl
+
 @[simp, grind =] theorem toSkein_add (x y : GL2SolidTorusRight R t γ hdet) :
     (x + y).toSkein = x.toSkein + y.toSkein := rfl
+
 @[simp, grind =] theorem toSkein_neg (x : GL2SolidTorusRight R t γ hdet) :
     (-x).toSkein = -x.toSkein := rfl
+
 @[simp, grind =] theorem toSkein_sub (x y : GL2SolidTorusRight R t γ hdet) :
     (x - y).toSkein = x.toSkein - y.toSkein := rfl
+
 @[simp, grind =] theorem toSkein_smul (r : R) (x : GL2SolidTorusRight R t γ hdet) :
     (r • x).toSkein = r • x.toSkein := rfl
 
@@ -1116,15 +1173,19 @@ noncomputable instance instModule : Module R (GL2SolidTorusRight R t γ hdet) :=
 
 /-- Constructor embedding `GL2SolidTorusSkein R` into `GL2SolidTorusRight R t γ hdet`. -/
 def ofSkein (f : GL2SolidTorusSkein R) : GL2SolidTorusRight R t γ hdet := ⟨f⟩
+
 /-- Definitional formula for `GL2SolidTorusRight.ofSkein`. -/
 theorem ofSkein_def (f : GL2SolidTorusSkein R) : ofSkein R t γ hdet f = ⟨f⟩ := by rfl
+
 @[simp, grind =] theorem toSkein_ofSkein (f : GL2SolidTorusSkein R) :
     (ofSkein R t γ hdet f).toSkein = f := by rfl
 
 /-- Distinguished empty-skein generator `⟨1⟩` of `GL2SolidTorusRight R t γ hdet`. -/
 noncomputable def one : GL2SolidTorusRight R t γ hdet := ofSkein R t γ hdet 1
+
 /-- Definitional formula for `GL2SolidTorusRight.one`. -/
 theorem one_def : one R t γ hdet = ofSkein R t γ hdet 1 := by rfl
+
 @[simp, grind =] theorem toSkein_one : (one R t γ hdet).toSkein = 1 := by rfl
 
 /-- Canonical `R`-linear isomorphism `GL2SolidTorusRight R t γ hdet ≃ₗ[R] GL2SolidTorusSkein R`. -/
@@ -1135,8 +1196,10 @@ noncomputable def equivSkein : GL2SolidTorusRight R t γ hdet ≃ₗ[R] GL2Solid
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp, grind =] theorem equivSkein_apply (x : GL2SolidTorusRight R t γ hdet) :
     equivSkein R t γ hdet x = x.toSkein := by rfl
+
 @[simp, grind =] theorem equivSkein_symm_apply (f : GL2SolidTorusSkein R) :
     (equivSkein R t γ hdet).symm f = ofSkein R t γ hdet f := by rfl
 

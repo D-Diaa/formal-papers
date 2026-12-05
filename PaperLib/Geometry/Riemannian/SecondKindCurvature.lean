@@ -160,28 +160,34 @@ def algebraicRicci (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] 
   LinearMap.mk₂ ℝ (fun u v ↦ ∑ k, T (stdOrthonormalBasis ℝ W k) u v (stdOrthonormalBasis ℝ W k))
     (fun _ _ _ ↦ by simp [Finset.sum_add_distrib]) (fun _ _ _ ↦ by simp [Finset.mul_sum])
     (fun _ _ _ ↦ by simp [Finset.sum_add_distrib]) (fun _ _ _ ↦ by simp [Finset.mul_sum])
+
 /-- Unfolding formula for `algebraicRicci T` in the standard orthonormal basis. -/
 theorem algebraicRicci_def (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (u v : W) :
     algebraicRicci T u v =
       ∑ k, T (stdOrthonormalBasis ℝ W k) u v (stdOrthonormalBasis ℝ W k) := by rfl
+
 /-- Orthonormal-basis formula for `algebraicRicci T`. -/
 theorem algebraicRicci_eq_sum {ι : Type*} [Fintype ι]
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (b : OrthonormalBasis ι ℝ W) (u v : W) :
     algebraicRicci T u v = ∑ k, T (b k) u v (b k) :=
   sum_bilin_diag (LinearMap.mk₂ ℝ (fun x y ↦ T x u v y)
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)) b
+
 /-- Evaluating `algebraicRicci` on `0` gives `0`. -/
 @[simp] theorem algebraicRicci_zero :
     algebraicRicci (0 : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) = 0 := by
   ext u v; simp [algebraicRicci_def]
+
 /-- `algebraicRicci` is additive. -/
 theorem algebraicRicci_add (S T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     algebraicRicci (S + T) = algebraicRicci S + algebraicRicci T := by
   ext u v; simp [algebraicRicci_def, Finset.sum_add_distrib]
+
 /-- `algebraicRicci` is homogeneous. -/
 @[simp] theorem algebraicRicci_smul (c : ℝ) (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     algebraicRicci (c • T) = c • algebraicRicci T := by
   ext u v; simp [algebraicRicci_def, Finset.mul_sum]
+
 /-- `algebraicRicci` of an algebraic curvature tensor is a symmetric bilinear form. -/
 theorem isSymm_algebraicRicci {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hT : IsAlgebraicCurvatureTensor T) : (algebraicRicci T).IsSymm :=
@@ -189,33 +195,41 @@ theorem isSymm_algebraicRicci {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W �
     simp only [RingHom.id_apply, algebraicRicci_def]
     exact Finset.sum_congr rfl fun _ _ ↦ by
       rw [hT.swap_pairs, hT.antisymm_first, hT.antisymm_last, neg_neg]⟩
+
 /-- Metric scalar trace `∑ k, algebraicRicci T (e_k, e_k)` of `T`. -/
 def algebraicScalar (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) : ℝ :=
   bilinFormTrace (algebraicRicci T)
+
 /-- Definitional unfolding of `algebraicScalar T`. -/
 theorem algebraicScalar_def (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     algebraicScalar T = bilinFormTrace (algebraicRicci T) := by rfl
+
 /-- Orthonormal-basis formula for `algebraicScalar T`. -/
 theorem algebraicScalar_eq_sum {ι : Type*} [Fintype ι]
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (b : OrthonormalBasis ι ℝ W) :
     algebraicScalar T = ∑ k, algebraicRicci T (b k) (b k) := bilinFormTrace_eq_sum _ b
+
 /-- `algebraicScalar` of `0` is `0`. -/
 @[simp] theorem algebraicScalar_zero :
     algebraicScalar (0 : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) = 0 := by simp [algebraicScalar_def]
+
 /-- `algebraicScalar` is additive. -/
 theorem algebraicScalar_add (S T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     algebraicScalar (S + T) = algebraicScalar S + algebraicScalar T := by
   simp only [algebraicScalar_def, algebraicRicci_add, map_add]
+
 /-- `algebraicScalar` is homogeneous. -/
 @[simp] theorem algebraicScalar_smul (c : ℝ) (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     algebraicScalar (c • T) = c * algebraicScalar T := by
   simp only [algebraicScalar_def, algebraicRicci_smul, map_smul, smul_eq_mul]
+
 /-- The algebraic Ricci tensor of `(κ / 2) • (g ⊙ g)` equals `κ (dim W - 1) g`. -/
 theorem algebraicRicci_constCurvature (κ : ℝ) :
     algebraicRicci ((κ / 2) • BilinForm.kulkarniNomizu (innerₗ W) (innerₗ W)) =
       (κ * ((finrank ℝ W : ℝ) - 1)) • innerₗ W := by
   ext u v; simp only [algebraicRicci_smul, LinearMap.smul_apply, algebraicRicci_def,
     sum_kulkarniNomizu_innerₗ, bilinFormTrace_inner, innerₗ_apply_apply, smul_eq_mul]; ring
+
 /-- The algebraic scalar curvature of `(κ / 2) • (g ⊙ g)` equals `κ dim W (dim W - 1)`. -/
 theorem algebraicScalar_constCurvature (κ : ℝ) :
     algebraicScalar ((κ / 2) • BilinForm.kulkarniNomizu (innerₗ W) (innerₗ W)) =
@@ -238,20 +252,24 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
     algebraicRicci (cov.riemannCurvatureTensor x) = cov.ricciTensor x := by
   ext u v; rw [algebraicRicci_def,
     ← cov.ricciTensor_eq_sum_riemannCurvatureTensor x (stdOrthonormalBasis ℝ _) u v]
+
 /-- `algebraicScalar` of `cov.riemannCurvatureTensor x` equals `cov.scalarCurvature x`. -/
 @[simp] theorem algebraicScalar_riemannCurvatureTensor (x : M) :
     algebraicScalar (cov.riemannCurvatureTensor x) = cov.scalarCurvature x := by
   rw [algebraicScalar_def, algebraicRicci_riemannCurvatureTensor, ← cov.scalarCurvature_apply]
+
 /-- Away from dimension `2`, the Weyl tensor has vanishing Ricci contraction in any basis. -/
 theorem weylTensor_ricci_eq_zero {ι : Type*} [Fintype ι] (x : M)
     (hn : finrank ℝ (TangentSpace I x) ≠ 2) (b : OrthonormalBasis ι ℝ (TangentSpace I x))
     (u v : TangentSpace I x) : ∑ k, cov.weylTensor x (b k) u v (b k) = 0 :=
   cov.sum_weylTensor_eq_zero x hn b u v
+
 /-- Away from dimension `2`, `algebraicRicci (cov.weylTensor x) = 0`. -/
 theorem algebraicRicci_weylTensor_eq_zero (x : M)
     (hn : finrank ℝ (TangentSpace I x) ≠ 2) : algebraicRicci (cov.weylTensor x) = 0 := by
   ext u v; rw [algebraicRicci_def, cov.sum_weylTensor_eq_zero x hn (stdOrthonormalBasis ℝ _) u v,
     LinearMap.zero_apply, LinearMap.zero_apply]
+
 /-- Away from dimension `2`, `algebraicScalar (cov.weylTensor x) = 0`. -/
 theorem algebraicScalar_weylTensor_eq_zero (x : M)
     (hn : finrank ℝ (TangentSpace I x) ≠ 2) : algebraicScalar (cov.weylTensor x) = 0 := by
@@ -314,11 +332,13 @@ theorem barCurvatureOp_apply {ι : Type*} [Fintype ι]
 @[simp] theorem barCurvatureOp_zero :
     barCurvatureOp (0 : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) = 0 := by
   ext φ u v; simp [barCurvatureOp_apply_raw _ (stdOrthonormalBasis ℝ W)]
+
 /-- Additivity of `barCurvatureOp` in the quadrilinear form. -/
 theorem barCurvatureOp_add (S T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     barCurvatureOp (S + T) = barCurvatureOp S + barCurvatureOp T := by
   ext φ u v; simp only [barCurvatureOp_apply_raw _ (stdOrthonormalBasis ℝ W), LinearMap.add_apply,
     SymmetricTwoTensor.add_apply, Finset.sum_add_distrib]; ring
+
 /-- Scalar homogeneity of `barCurvatureOp` in the quadrilinear form. -/
 @[simp] theorem barCurvatureOp_smul (c : ℝ) (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     barCurvatureOp (c • T) = c • barCurvatureOp T := by
@@ -329,10 +349,12 @@ private lemma sum_congr₃ {ι : Type*} [Fintype ι] {F G : ι → ι → ι →
     (h : ∀ i j k, F i j k = G i j k) : (∑ i, ∑ j, ∑ k, F i j k) = ∑ i, ∑ j, ∑ k, G i j k :=
   Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     Finset.sum_congr rfl fun k _ ↦ h i j k
+
 private lemma sum_congr₄ {ι : Type*} [Fintype ι] {F G : ι → ι → ι → ι → ℝ}
     (h : ∀ i j k l, F i j k l = G i j k l) :
     (∑ i, ∑ j, ∑ k, ∑ l, F i j k l) = ∑ i, ∑ j, ∑ k, ∑ l, G i j k l :=
   Finset.sum_congr rfl fun i _ ↦ sum_congr₃ (h i)
+
 private lemma ricci_contract_24 {ι : Type*} [Fintype ι] {T : QuadForm W}
     (hT : IsAlgebraicCurvatureTensor T) (htr : algebraicRicci T = 0)
     (b : OrthonormalBasis ι ℝ W) (u v : W) : ∑ a, T u (b a) v (b a) = 0 := by
@@ -341,20 +363,25 @@ private lemma ricci_contract_24 {ι : Type*} [Fintype ι] {T : QuadForm W}
   rw [show (∑ a, T u (b a) v (b a)) = -∑ a, T (b a) u v (b a) by
     rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun a _ ↦ hT.1 u (b a) v (b a),
     h0, neg_zero]
+
 private lemma sum_three_swap₁ {ι α : Type*} [Fintype ι] [Fintype α] (F : ι → α → α → ℝ) :
     (∑ j : ι, ∑ k : α, ∑ l : α, F j k l) = ∑ k : α, ∑ l : α, ∑ j : ι, F j k l :=
   Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)
+
 private lemma sum_four_swap₁ {ι α : Type*} [Fintype ι] [Fintype α] (F : ι → α → α → α → ℝ) :
     (∑ i : ι, ∑ j : α, ∑ k : α, ∑ l : α, F i j k l) =
       ∑ j : α, ∑ k : α, ∑ l : α, ∑ i : ι, F i j k l :=
   Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ sum_three_swap₁ _)
+
 private lemma sum_four_cycle_last {α : Type*} [Fintype α] (F : α → α → α → α → ℝ) :
     (∑ a : α, ∑ k : α, ∑ l : α, ∑ p : α, F a k l p) =
       ∑ p : α, ∑ a : α, ∑ k : α, ∑ l : α, F a k l p :=
   (sum_four_swap₁ _).trans ((sum_four_swap₁ _).trans (sum_four_swap₁ _))
+
 private lemma sum_swap_pairs {ι : Type*} [Fintype ι] (F : ι → ι → ι → ι → ℝ) :
     (∑ i, ∑ j, ∑ k, ∑ l, F i j k l) = ∑ k, ∑ l, ∑ i, ∑ j, F i j k l :=
   (sum_four_swap₁ F).trans (sum_four_swap₁ _)
+
 private lemma sum_ite_left {α : Type*} [Fintype α] (a : α) (f : α → ℝ)
     [∀ x, Decidable (a = x)] : (∑ x, if a = x then f x else 0) = f a := by
   rw [Finset.sum_eq_single a (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]; simp
@@ -384,6 +411,7 @@ private lemma sum_j_traceless_contract {ι ι₀ : Type*} [Fintype ι] [Fintype 
       exact Finset.sum_congr rfl fun _ _ ↦ by ring
     · simp [h]
   simp_rw [hi1, hi2, hi3, sum_ite_left, ← Finset.mul_sum]
+
 /-- Hilbert–Schmidt pairing formula for `barCurvatureOp T` in any orthonormal basis `b`. -/
 theorem inner_barCurvatureOp_eq_sum {ι : Type*} [Fintype ι]
     {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ} (hT : IsAlgebraicCurvatureTensor T)
@@ -394,6 +422,7 @@ theorem inner_barCurvatureOp_eq_sum {ι : Type*} [Fintype ι]
   rw [barCurvatureOp_apply hT b φ (b i) (b j)]
   simp_rw [φ.toEnd_apply_eq_sum b, map_sum, map_smul, smul_eq_mul, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- For any algebraic curvature tensor `T`, `barCurvatureOp T` is self-adjoint on `S²(W)`. -/
 theorem isSymmetric_barCurvatureOp {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hT : IsAlgebraicCurvatureTensor T) : (barCurvatureOp T).IsSymmetric := by
@@ -402,6 +431,7 @@ theorem isSymmetric_barCurvatureOp {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ
     inner_barCurvatureOp_eq_sum hT b ψ φ, sum_swap_pairs]
   exact sum_congr₄ fun k l i j ↦ by
     rw [hT.antisymm_first (b k) (b i), hT.antisymm_last (b i) (b k) (b l) (b j), neg_neg]; ring
+
 /-- Metric trace of `barCurvatureOp T φ` in any orthonormal basis `b`. -/
 theorem traceMap_barCurvatureOp_eq_sum {ι : Type*} [Fintype ι]
     {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ} (hT : IsAlgebraicCurvatureTensor T)
@@ -414,6 +444,7 @@ theorem traceMap_barCurvatureOp_eq_sum {ι : Type*} [Fintype ι]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [algebraicRicci_eq_sum T b, Finset.sum_mul, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [hT.antisymm_last (b i) (b k) (b l) (b i)]; ring
+
 /-- If `algebraicRicci T = 0`, then `barCurvatureOp T` maps into `tracelessSubspace W`. -/
 theorem barCurvatureOp_mem_tracelessSubspace_of_ricci_eq_zero
     {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ} (hT : IsAlgebraicCurvatureTensor T)
@@ -421,22 +452,26 @@ theorem barCurvatureOp_mem_tracelessSubspace_of_ricci_eq_zero
     barCurvatureOp T φ ∈ tracelessSubspace W := by
   rw [mem_tracelessSubspace_iff, traceMap_barCurvatureOp_eq_sum hT (stdOrthonormalBasis ℝ W)]
   simp [htr]
+
 /-- The **curvature operator of the second kind** `R̊(T) : S₀²(W) →ₗ[ℝ] S₀²(W)` obtained by
 compressing `barCurvatureOp T` to `tracelessSubspace W`. -/
 def curvatureOpSecondKind (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     tracelessSubspace W →ₗ[ℝ] tracelessSubspace W :=
   (tracelessSubspace W).orthogonalProjectionOnto.toLinearMap ∘ₗ
     barCurvatureOp T ∘ₗ (tracelessSubspace W).subtype
+
 /-- Unfolding formula for `curvatureOpSecondKind T`. -/
 theorem curvatureOpSecondKind_def (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     curvatureOpSecondKind T = (tracelessSubspace W).orthogonalProjectionOnto.toLinearMap ∘ₗ
       barCurvatureOp T ∘ₗ (tracelessSubspace W).subtype := by rfl
+
 /-- Pointwise evaluation formula for `curvatureOpSecondKind T φ`. -/
 @[simp] theorem coe_curvatureOpSecondKind_apply
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (φ : tracelessSubspace W) :
     (curvatureOpSecondKind T φ : SymmetricTwoTensor W) =
       (tracelessSubspace W).starProjection (barCurvatureOp T (φ : SymmetricTwoTensor W)) := by
   simp [curvatureOpSecondKind_def]
+
 /-- When `algebraicRicci T = 0`, `curvatureOpSecondKind T φ` equals `barCurvatureOp T φ`. -/
 theorem coe_curvatureOpSecondKind_of_ricci_eq_zero
     {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ} (hT : IsAlgebraicCurvatureTensor T)
@@ -445,6 +480,7 @@ theorem coe_curvatureOpSecondKind_of_ricci_eq_zero
       barCurvatureOp T (φ : SymmetricTwoTensor W) := by
   rw [coe_curvatureOpSecondKind_apply, Submodule.starProjection_eq_self_iff.mpr
     (barCurvatureOp_mem_tracelessSubspace_of_ricci_eq_zero hT htr _)]
+
 /-- Inner product identity on `S₀²(W)`: `⟪R̊(T) φ, ψ⟫_ℝ = ⟪R̄(T) φ, ψ⟫_ℝ`. -/
 theorem inner_curvatureOpSecondKind_eq
     (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (φ ψ : tracelessSubspace W) :
@@ -453,23 +489,28 @@ theorem inner_curvatureOpSecondKind_eq
   rw [real_inner_comm, curvatureOpSecondKind_def, LinearMap.comp_apply, LinearMap.comp_apply,
     Submodule.subtype_apply, ContinuousLinearMap.coe_coe,
     Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left, real_inner_comm]
+
 /-- For any algebraic curvature tensor `T`, `curvatureOpSecondKind T` is symmetric on `S₀²(W)`. -/
 theorem isSymmetric_curvatureOpSecondKind {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hT : IsAlgebraicCurvatureTensor T) : (curvatureOpSecondKind T).IsSymmetric := by
   intro φ ψ; rw [inner_curvatureOpSecondKind_eq, isSymmetric_barCurvatureOp hT, real_inner_comm,
     ← inner_curvatureOpSecondKind_eq, real_inner_comm]
+
 /-- `curvatureOpSecondKind 0 = 0`. -/
 @[simp] theorem curvatureOpSecondKind_zero :
     curvatureOpSecondKind (0 : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) = 0 := by
   ext φ u v; simp [curvatureOpSecondKind_def]
+
 /-- Additivity of `curvatureOpSecondKind` in `T`. -/
 theorem curvatureOpSecondKind_add (S T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     curvatureOpSecondKind (S + T) = curvatureOpSecondKind S + curvatureOpSecondKind T := by
   ext φ u v; simp [barCurvatureOp_add]
+
 /-- Scalar homogeneity of `curvatureOpSecondKind` in `T`. -/
 @[simp] theorem curvatureOpSecondKind_smul (c : ℝ) (T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     curvatureOpSecondKind (c • T) = c • curvatureOpSecondKind T := by
   ext φ u v; simp [barCurvatureOp_smul]
+
 /-- Action of `barCurvatureOp` on `(κ / 2) • (g ⊙ g)`. -/
 theorem barCurvatureOp_constCurvature (κ : ℝ) (φ : SymmetricTwoTensor W) :
     barCurvatureOp ((κ / 2) • BilinForm.kulkarniNomizu (innerₗ W) (innerₗ W)) φ =
@@ -487,6 +528,7 @@ theorem barCurvatureOp_constCurvature (κ : ℝ) (φ : SymmetricTwoTensor W) :
   simp_rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
     h1, show ∑ k, ⟪b k, v⟫_ℝ * ⟪u, φ.toEnd (b k)⟫_ℝ = φ u v by
       simpa only [mul_comm] using h1, htr]; ring
+
 /-- On `(κ / 2) • (g ⊙ g)`, `curvatureOpSecondKind` equals `+κ • LinearMap.id`. -/
 theorem curvatureOpSecondKind_constCurvature (κ : ℝ) :
     curvatureOpSecondKind ((κ / 2) • BilinForm.kulkarniNomizu (innerₗ W) (innerₗ W)) =
@@ -494,22 +536,27 @@ theorem curvatureOpSecondKind_constCurvature (κ : ℝ) :
   ext φ u v; rw [coe_curvatureOpSecondKind_apply, barCurvatureOp_constCurvature,
     (mem_tracelessSubspace_iff W).mp φ.2, mul_zero, zero_smul, sub_zero,
     Submodule.starProjection_eq_self_iff.mpr ((tracelessSubspace W).smul_mem κ φ.2)]; simp
+
 /-- Ascending eigenvalues `λ₀ ≤ ⋯ ≤ λ_{N-1}` of `curvatureOpSecondKind T`. -/
 def secondKindEigenvalues {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hT : IsAlgebraicCurvatureTensor T) : Fin (finrank ℝ (tracelessSubspace W)) → ℝ :=
   (isSymmetric_curvatureOpSecondKind hT).eigenvaluesAsc rfl
+
 /-- Definitional unfolding of `secondKindEigenvalues hT`. -/
 theorem secondKindEigenvalues_def {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hT : IsAlgebraicCurvatureTensor T) :
     secondKindEigenvalues hT = (isSymmetric_curvatureOpSecondKind hT).eigenvaluesAsc rfl := by rfl
+
 /-- `secondKindEigenvalues hT` is nondecreasing. -/
 theorem secondKindEigenvalues_monotone {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hT : IsAlgebraicCurvatureTensor T) : Monotone (secondKindEigenvalues hT) :=
   (isSymmetric_curvatureOpSecondKind hT).eigenvaluesAsc_monotone rfl
+
 /-- Proof irrelevance in `T` for `secondKindEigenvalues`. -/
 theorem secondKindEigenvalues_congr {S T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (h : S = T) (hS : IsAlgebraicCurvatureTensor S) (hT : IsAlgebraicCurvatureTensor T) :
     secondKindEigenvalues hS = secondKindEigenvalues hT := by subst h; rfl
+
 /-- Orthonormal eigenbasis of `tracelessSubspace W` realizing `secondKindEigenvalues hT`. -/
 theorem exists_orthonormalBasis_eigenvectors_secondKind
     {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ} (hT : IsAlgebraicCurvatureTensor T) :
@@ -520,6 +567,7 @@ theorem exists_orthonormalBasis_eigenvectors_secondKind
   simp only [OrthonormalBasis.reindex_apply, Fin.revPerm_symm, Fin.revPerm_apply, b₀,
     secondKindEigenvalues_def, LinearMap.IsSymmetric.eigenvaluesAsc_def]
   exact (isSymmetric_curvatureOpSecondKind hT).apply_eigenvectorBasis rfl j.rev
+
 private lemma secondKindEigenvalues_eq_of_eq_smul_id {T : QuadForm W}
     (hT : IsAlgebraicCurvatureTensor T) (κ : ℝ) (hop : curvatureOpSecondKind T = κ • LinearMap.id)
     (j : Fin (finrank ℝ (tracelessSubspace W))) : secondKindEigenvalues hT j = κ := by
@@ -527,10 +575,12 @@ private lemma secondKindEigenvalues_eq_of_eq_smul_id {T : QuadForm W}
   have h1 := congrArg (fun x ↦ ⟪x, b j⟫_ℝ) (hb j)
   simp only [hop, LinearMap.smul_apply, LinearMap.id_apply, real_inner_smul_left,
     real_inner_self_eq_norm_sq, b.orthonormal.1 j, one_pow, mul_one] at h1; exact h1.symm
+
 /-- Every second-kind eigenvalue of the zero tensor is `0`. -/
 @[simp] theorem secondKindEigenvalues_zero (j : Fin (finrank ℝ (tracelessSubspace W))) :
     secondKindEigenvalues (IsAlgebraicCurvatureTensor.zero (W := W)) j = 0 :=
   secondKindEigenvalues_eq_of_eq_smul_id _ 0 (by simp) j
+
 /-- On `(κ / 2) • (g ⊙ g)`, every second-kind eigenvalue equals `κ`. -/
 theorem secondKindEigenvalues_constCurvature (κ : ℝ) (j : Fin (finrank ℝ (tracelessSubspace W))) :
     secondKindEigenvalues (IsAlgebraicCurvatureTensor.constCurvature (W := W) κ) j = κ :=
@@ -550,11 +600,13 @@ private lemma two_dvd_sub_one_mul_add_two (n : ℕ) : 2 ∣ (n - 1) * (n + 2) :=
   rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;> simp only [Nat.add_sub_cancel]
   · exact ⟨k * (2 * k + 3), by ring⟩
   · exact ⟨(2 * k + 1) * (k + 2), by ring⟩
+
 private lemma cast_finrank_tracelessSubspace (hn : 1 ≤ finrank ℝ W) :
     (finrank ℝ (tracelessSubspace W) : ℝ) =
       ((finrank ℝ W : ℝ) - 1) * ((finrank ℝ W : ℝ) + 2) / 2 := by
   rw [finrank_tracelessSubspace,
     Nat.cast_div (two_dvd_sub_one_mul_add_two (finrank ℝ W)) (by norm_num)]; push_cast [hn]; ring
+
 /-- Trace formula for the curvature operator of the second kind:
 `tr R̊(T) = ((n + 2) / (2 n)) * algebraicScalar T` whenever `1 ≤ dim W`. -/
 theorem trace_curvatureOpSecondKind {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
@@ -577,6 +629,7 @@ theorem trace_curvatureOpSecondKind {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[�
     simp_rw [algebraicScalar_eq_sum T b, algebraicRicci_eq_sum T b,
       fun k i ↦ hT.2 (b i) (b k) (b i) (b k), Finset.sum_neg_distrib]
   simp only [hT.diag_first, Finset.sum_const_zero, h2, h3]; field_simp; ring
+
 /-- Sum of the ascending eigenvalues of `curvatureOpSecondKind T`:
 `∑ j, λ_j = ((n + 2) / (2 n)) * algebraicScalar T` whenever `1 ≤ dim W`. -/
 theorem sum_secondKindEigenvalues_eq {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
@@ -586,12 +639,14 @@ theorem sum_secondKindEigenvalues_eq {T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[�
   rw [secondKindEigenvalues_def,
     (isSymmetric_curvatureOpSecondKind hT).sum_eigenvaluesAsc_eq_re_trace rfl,
     RCLike.re_to_real, trace_curvatureOpSecondKind hT hn]
+
 private lemma trace_comp_self_eq_sum_norm_sq {V ι : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [Fintype ι] {A : V →ₗ[ℝ] V}
     (hA : A.IsSymmetric) (b : OrthonormalBasis ι ℝ V) :
     LinearMap.trace ℝ V (A ∘ₗ A) = ∑ k, ‖A (b k)‖ ^ 2 := by
   rw [LinearMap.trace_eq_sum_inner _ b]; exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [LinearMap.comp_apply, ← hA, real_inner_self_eq_norm_sq]
+
 private lemma sum_sq_eigenvaluesAsc_eq_sum_norm_sq {V ι : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [Fintype ι] {A : V →ₗ[ℝ] V}
     (hA : A.IsSymmetric) {N : ℕ} (hn : finrank ℝ V = N) (b : OrthonormalBasis ι ℝ V) :
@@ -605,6 +660,7 @@ private lemma sum_sq_eigenvaluesAsc_eq_sum_norm_sq {V ι : Type*} [NormedAddComm
       simp [e, hA.apply_eigenvectorBasis hn i, norm_smul, e.orthonormal.1 i]
   exact (hLHS.trans (trace_comp_self_eq_sum_norm_sq hA e).symm).trans
     (trace_comp_self_eq_sum_norm_sq hA b)
+
 private lemma sum_four_swap_second_fourth_eq_half {ι : Type*} [Fintype ι] {T : QuadForm W}
     (hT : IsAlgebraicCurvatureTensor T) (b : OrthonormalBasis ι ℝ W) :
     ∑ i, ∑ p, ∑ a, ∑ c, T (b i) (b a) (b p) (b c) * T (b i) (b c) (b p) (b a) =
@@ -627,6 +683,7 @@ private lemma sum_four_swap_second_fourth_eq_half {ι : Type*} [Fintype ι] {T :
     rw [quadHilbertSchmidtNormSq_eq_sum T b]; simp_rw [X, hcyc, Finset.sum_sub_distrib]
     exact congrArg₂ (· - ·) (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm) rfl
   change X = _; linarith
+
 /-- For any algebraic curvature tensor `T` with `algebraicRicci T = 0`, the sum of squares of
 its second-kind eigenvalues equals `(3 / 4) * quadHilbertSchmidtNormSq T`. -/
 theorem sum_sq_secondKindEigenvalues_of_ricci_eq_zero
@@ -662,6 +719,7 @@ theorem sum_sq_secondKindEigenvalues_of_ricci_eq_zero
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
     rw [hp1, sum_four_swap_second_fourth_eq_half hT b]
     simp_rw [ricci_contract_24 hT htr b, mul_zero, Finset.sum_const_zero]; ring
+
 /-- Dual form of `sum_sq_secondKindEigenvalues_of_ricci_eq_zero`:
 `‖T‖_HS² = (4 / 3) * ∑ j, (secondKindEigenvalues hT j) ^ 2`. -/
 theorem quadHilbertSchmidtNormSq_eq_mul_sum_sq_secondKindEigenvalues_of_ricci_eq_zero
@@ -696,6 +754,7 @@ theorem curvatureOpSecondKind_riemannCurvatureTensor_of_isEinsteinAt
       (cov.scalarCurvature x / (n * (n - 1))) / 2 := by
     field_simp [show n ≠ 0 by linarith, show n - 1 ≠ 0 by linarith]
   rw [hRm, hdiv, curvatureOpSecondKind_add, curvatureOpSecondKind_constCurvature]
+
 /-- Scalar-average formula for the sum of second-kind eigenvalues of
 `cov.riemannCurvatureTensor x` when `2 ≤ dim T_x M`: `∑ j, λ_j = N * (Scal(x) / (n (n - 1)))`. -/
 theorem sum_secondKindEigenvalues_riemannCurvatureTensor
@@ -711,6 +770,7 @@ theorem sum_secondKindEigenvalues_riemannCurvatureTensor
   have hn1 : (finrank ℝ (TangentSpace I x) : ℝ) - 1 ≠ 0 := by linarith
   rw [sum_secondKindEigenvalues_eq _ (by omega), algebraicScalar_riemannCurvatureTensor,
     cast_finrank_tracelessSubspace (by omega)]; field_simp
+
 private lemma eigenvaluesAsc_add_smul_id {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] {A : V →ₗ[ℝ] V} (hA : A.IsSymmetric)
     (c : ℝ) {n : ℕ} (hn : finrank ℝ V = n)
@@ -722,6 +782,7 @@ private lemma eigenvaluesAsc_add_smul_id {V : Type*} [NormedAddCommGroup V]
   have heq := hAc.eigenvalues_eq_of_eigenbasis hn w
     (fun _ _ hik ↦ add_le_add (hA.eigenvalues_antitone hn hik) le_rfl) hw
   simp only [LinearMap.IsSymmetric.eigenvaluesAsc_def, heq]
+
 /-- On an Einstein manifold of dimension `n ≥ 3`, each ascending eigenvalue of `R̊(Rm_x)` equals
 the corresponding eigenvalue of `R̊(W_x)` shifted by `λ̄ = Scal(x) / (n (n - 1))`. -/
 theorem secondKindEigenvalues_riemannCurvatureTensor_eq_weyl_add
@@ -742,6 +803,7 @@ theorem secondKindEigenvalues_riemannCurvatureTensor_eq_weyl_add
   rw [secondKindEigenvalues_def, secondKindEigenvalues_def,
     hsymRm.eigenvaluesAsc_congr hop (hop ▸ hsymRm) rfl]
   exact eigenvaluesAsc_add_smul_id hsymW _ rfl (hop ▸ hsymRm) j
+
 /-- **Weyl eigenvalue squared-sum formula on Einstein manifolds (`n ≥ 3`)**:
 `‖W_x‖_HS² = (4 / 3) * (∑ j, λ_j(R̊_x)² - N * λ̄²)`, where `λ̄ = Scal(x) / (n (n - 1))`. -/
 theorem quadHilbertSchmidtNormSq_weylTensor_eq_of_isEinsteinAt
@@ -775,14 +837,18 @@ section WeightedWeylEstimate
 variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 
 private def slotQuad₁ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W := T ∘ₗ S.toEnd
+
 private def slotQuad₂ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W :=
   (T.flip ∘ₗ S.toEnd).flip
+
 private def quadMap34 (L : (W →ₗ[ℝ] W →ₗ[ℝ] ℝ) →ₗ[ℝ] (W →ₗ[ℝ] W →ₗ[ℝ] ℝ))
     (T : QuadForm W) : QuadForm W :=
   LinearMap.mk₂ ℝ (fun u v ↦ L (T u v))
     (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 private def slotQuad₃ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W :=
   quadMap34 (LinearMap.lcomp ℝ (W →ₗ[ℝ] ℝ) S.toEnd) T
+
 private def slotQuad₄ (S : SymmetricTwoTensor W) (T : QuadForm W) : QuadForm W :=
   quadMap34 ⟨⟨fun B ↦ (B.flip ∘ₗ S.toEnd).flip, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ T
 
@@ -791,22 +857,26 @@ private lemma slotQuad₁_basis {ι : Type*} [Fintype ι] (S : SymmetricTwoTenso
     slotQuad₁ S T (b i) (b a) (b k) (b l) =
       ∑ p, T (b p) (b a) (b k) (b l) * S (b i) (b p) := by
   change T (S.toEnd (b i)) (b a) (b k) (b l) = _; simp [S.toEnd_apply_eq_sum b, mul_comm]
+
 private lemma slotQuad₂_basis {ι : Type*} [Fintype ι] (S : SymmetricTwoTensor W)
     (T : QuadForm W) (b : OrthonormalBasis ι ℝ W) (i a k l : ι) :
     slotQuad₂ S T (b i) (b a) (b k) (b l) =
       ∑ p, T (b i) (b p) (b k) (b l) * S (b a) (b p) := by
   change T (b i) (S.toEnd (b a)) (b k) (b l) = _; simp [S.toEnd_apply_eq_sum b, mul_comm]
+
 private lemma slotQuad₃_basis {ι : Type*} [Fintype ι] (S : SymmetricTwoTensor W)
     (T : QuadForm W) (b : OrthonormalBasis ι ℝ W) (i a k l : ι) :
     slotQuad₃ S T (b i) (b a) (b k) (b l) =
       ∑ p, T (b i) (b a) (b p) (b l) * S (b k) (b p) := by
   change T (b i) (b a) (S.toEnd (b k)) (b l) = _; simp [S.toEnd_apply_eq_sum b, mul_comm]
+
 private lemma quadHS_neg12 (F F' G G' : QuadForm W)
     (hF : ∀ u v w z, F' u v w z = -F v u w z) (hG : ∀ u v w z, G' u v w z = -G v u w z) :
     quadHilbertSchmidtInner F' G' = quadHilbertSchmidtInner F G := by
   let b := stdOrthonormalBasis ℝ W
   rw [quadHilbertSchmidtInner_eq_sum _ _ b, quadHilbertSchmidtInner_eq_sum _ _ b, Finset.sum_comm]
   exact sum_congr₄ fun _ _ _ _ ↦ by rw [hF, hG, neg_mul_neg]
+
 private lemma quadHS_neg34 (F F' G G' : QuadForm W)
     (hF : ∀ u v w z, F' u v w z = -F u v z w) (hG : ∀ u v w z, G' u v w z = -G u v z w) :
     quadHilbertSchmidtInner F' G' = quadHilbertSchmidtInner F G := by
@@ -814,12 +884,14 @@ private lemma quadHS_neg34 (F F' G G' : QuadForm W)
   rw [quadHilbertSchmidtInner_eq_sum _ _ b, quadHilbertSchmidtInner_eq_sum _ _ b]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
     (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [hF, hG, neg_mul_neg])
+
 private lemma quadHS_swapPairs (F F' G G' : QuadForm W)
     (hF : ∀ u v w z, F' u v w z = F w z u v) (hG : ∀ u v w z, G' u v w z = G w z u v) :
     quadHilbertSchmidtInner F' G' = quadHilbertSchmidtInner F G := by
   let b := stdOrthonormalBasis ℝ W
   rw [quadHilbertSchmidtInner_eq_sum _ _ b, quadHilbertSchmidtInner_eq_sum _ _ b, sum_swap_pairs]
   exact sum_congr₄ fun _ _ _ _ ↦ by rw [hF, hG]
+
 private lemma quadHilbertSchmidtNormSq_symActionQuad_expand {T : QuadForm W}
     (hT : IsAlgebraicCurvatureTensor T) (S : SymmetricTwoTensor W) :
     quadHilbertSchmidtNormSq (symActionQuad S T) =
@@ -850,6 +922,7 @@ private lemma quadHilbertSchmidtNormSq_symActionQuad_expand {T : QuadForm W}
     quadHilbertSchmidtInner_comm A₄ A₁, quadHilbertSchmidtInner_comm A₃ A₂,
     quadHilbertSchmidtInner_comm A₄ A₂, quadHilbertSchmidtInner_comm A₄ A₃, h34, h14, h23, h24]
   simp only [← quadHilbertSchmidtNormSq_def]; ring
+
 private lemma sum_slot1_normSq {ι : Type*} [Fintype ι] (T : QuadForm W) (hn : 1 ≤ finrank ℝ W)
     (S : OrthonormalBasis ι ℝ (tracelessSubspace W)) :
     (∑ j : ι, quadHilbertSchmidtNormSq (slotQuad₁ (S j : SymmetricTwoTensor W) T)) =
@@ -878,6 +951,7 @@ private lemma sum_slot1_normSq {ι : Type*} [Fintype ι] (T : QuadForm W) (hn : 
     rw [quadHilbertSchmidtNormSq_eq_sum T b]; simp_rw [M, ← sq]
   simp only [ite_true, sum_ite_left, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, hM,
     cast_finrank_tracelessSubspace hn]; field_simp; ring
+
 private lemma sum_slot1_slot2 {ι : Type*} [Fintype ι] {T : QuadForm W}
     (hT : IsAlgebraicCurvatureTensor T) (hn : 1 ≤ finrank ℝ W)
     (S : OrthonormalBasis ι ℝ (tracelessSubspace W)) :
@@ -907,6 +981,7 @@ private lemma sum_slot1_slot2 {ι : Type*} [Fintype ι] {T : QuadForm W}
       quadHilbertSchmidtNormSq T := by
     rw [quadHilbertSchmidtNormSq_eq_sum T b, sum_swap_pairs]; simp_rw [← sq]
   simp only [hT.diag_first, zero_mul, Finset.sum_const_zero, hp1, hp3]; ring
+
 private lemma sum_slot1_slot3 {ι : Type*} [Fintype ι] {T : QuadForm W}
     (hT : IsAlgebraicCurvatureTensor T) (htr : algebraicRicci T = 0) (hn : 1 ≤ finrank ℝ W)
     (S : OrthonormalBasis ι ℝ (tracelessSubspace W)) :
@@ -946,6 +1021,7 @@ private lemma sum_slot1_slot3 {ι : Type*} [Fintype ι] {T : QuadForm W}
     rw [quadHilbertSchmidtNormSq_eq_sum T b]; conv_rhs => rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun a _ ↦ ?_; rw [sum_three_swap₁]; simp_rw [← sq]
   rw [hp1, hp2, hp3]; ring
+
 /-- **Action norm identity on traceless orthonormal bases**: for an algebraic curvature tensor
 `T` with `algebraicRicci T = 0` (`1 ≤ dim W`) and an orthonormal basis `S` of `S₀²(W)`,
 `∑ j, ‖S_j · T‖_HS² = 4 * ((dim S₀²(W) - 3) / dim W) * ‖T‖_HS²`. -/
@@ -961,6 +1037,7 @@ theorem sum_quadHilbertSchmidtNormSq_symActionQuad {ι : Type*} [Fintype ι]
     ← Finset.mul_sum]
   rw [sum_slot1_normSq T hn S, sum_slot1_slot2 hT hn S, sum_slot1_slot3 hT htr hn S]
   field_simp; ring
+
 /-- **Pointwise unit bound**: for any quadrilinear form `T` antisymmetric in both its first and
 last pairs, and any traceless `S : SymmetricTwoTensor W` (`traceMap W S = 0`), when `3 ≤ dim W`:
 `‖S · T‖_HS² ≤ (8 * (dim W - 2) / dim W) * ‖S‖_HS² * ‖T‖_HS²`. -/
@@ -1022,6 +1099,7 @@ theorem quadHilbertSchmidtNormSq_symActionQuad_le
   rw [quadHilbertSchmidtNormSq_eq_sum _ b, quadHilbertSchmidtNormSq_eq_sum T b]
   iterate 4 (rw [Finset.mul_sum]; refine Finset.sum_le_sum fun _ _ ↦ ?_)
   exact hterm _ _ _ _
+
 /-- **Weighted Weyl eigenvalue lower bound** (interpolated eigenvalue estimate): for `3 ≤ dim W`,
 `0 < α ≤ (N - 3) / (2 (n - 2))`, a monotone sequence `lam : Fin N → ℝ` with
 `(1 / α) * interpolatedEigenSum lam α ≥ -c * lamBar`, an orthonormal family `S : Fin N → S₀²(W)`,
@@ -1081,6 +1159,7 @@ theorem weighted_weyl_eigenvalue_bound
       Wtot * (-(α * c * lamBar)) by dsimp [Wtot]; ring,
     congrArg (α * ·) (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)]
   exact (mul_le_mul_of_nonneg_left havg' hWtot_nn).trans hgreedy
+
 /-- Specialized weighted Weyl lower bound on manifolds of dimension `n ≥ 3`: for the ascending
 eigenvalues `secondKindEigenvalues hRm` of `R̊(Rm_x)` and any orthonormal family
 `S : Fin N → S₀²(T_x M)`, if `(1 / α) * ∑_j^{α} λ_j(R̊_x) ≥ -c λ̄` with
@@ -1134,6 +1213,7 @@ theorem witness_secondKind_euclideanSix :
     by rw [curvatureOpSecondKind_constCurvature 1, one_smul], ?_⟩
   rw [Finset.sum_congr rfl fun j _ ↦ secondKindEigenvalues_constCurvature 1 j]
   simp [finrank_tracelessSubspace]
+
 private lemma witness_sphere_aux {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {n : ℕ} [Fact (finrank ℝ E = n + 1)] (hn : n = 6) (p : Metric.sphere (0 : E) 1) :
     let nabS := leviCivitaConnection (𝓡 n) (Metric.sphere (0 : E) 1)
@@ -1158,6 +1238,7 @@ private lemma witness_sphere_aux {E : Type*} [NormedAddCommGroup E] [InnerProduc
       (isMetricCompatible_leviCivitaConnection (𝓡 n))
       (torsion_leviCivitaConnection_eq_zero (𝓡 n)) p (by omega),
       hlam, finrank_tracelessSubspace, hdim]; norm_num
+
 /-- On the round unit `6`-sphere `sphere (0 : EuclideanSpace ℝ (Fin 7)) 1`, the Levi-Civita
 curvature operator of the second kind is `LinearMap.id`, its eigenvalue sum is `20`, and the
 Weyl tensor has zero Hilbert–Schmidt norm. -/

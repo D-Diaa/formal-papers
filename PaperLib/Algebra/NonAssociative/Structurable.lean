@@ -43,10 +43,12 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 class IsLinearStar (R A : Type*) [SMul R A] [Star A] : Prop where
   /-- Scalar multiplication by `R` commutes with `star`. -/
   star_smul (r : R) (x : A) : star (r • x) = r • star x
+
 /-- Characterization of `IsLinearStar R A` by scalar linearity of `star`. -/
 theorem isLinearStar_iff (R A : Type*) [SMul R A] [Star A] :
     IsLinearStar R A ↔ ∀ (r : R) (x : A), star (r • x) = r • star x :=
   ⟨fun h ↦ h.star_smul, fun h ↦ ⟨h⟩⟩
+
 /-- In a type with `IsLinearStar R A`, `star` commutes with scalar multiplication by `R`. -/
 @[simp, grind =] theorem star_smul {R A : Type*} [SMul R A] [Star A] [IsLinearStar R A]
     (r : R) (x : A) : star (r • x) = r • star x := IsLinearStar.star_smul r x
@@ -71,14 +73,17 @@ def hermitianSubmodule (R A : Type*) [Semiring R] [AddCommGroup A] [StarAddMonoi
     [Module R A] [IsLinearStar R A] : Submodule R A where
   __ := (selfAdjoint A).toAddSubmonoid
   smul_mem' r x hx := by change star (r • x) = r • x; rw [star_smul, selfAdjoint.mem_iff.mp hx]
+
 /-- Set-level definition of `hermitianSubmodule`. -/
 theorem hermitianSubmodule_def (R A : Type*) [Semiring R] [AddCommGroup A] [StarAddMonoid A]
     [Module R A] [IsLinearStar R A] :
     (hermitianSubmodule R A : Set A) = {x : A | star x = x} := by rfl
+
 /-- Membership characterization for `hermitianSubmodule R A`. -/
 @[simp, grind =] theorem mem_hermitianSubmodule_iff {R A : Type*} [Semiring R]
     [AddCommGroup A] [StarAddMonoid A] [Module R A] [IsLinearStar R A] {x : A} :
     x ∈ hermitianSubmodule R A ↔ star x = x := Iff.rfl
+
 /-- The `R`-submodule $\mathcal{S}(A, \bar{\phantom{x}}) = \{s \in A : \bar{s} = -s\}$ of
 skew-hermitian elements under an `R`-linear involution. -/
 def skewSubmodule (R A : Type*) [Semiring R] [AddCommGroup A] [StarAddMonoid A]
@@ -86,9 +91,11 @@ def skewSubmodule (R A : Type*) [Semiring R] [AddCommGroup A] [StarAddMonoid A]
   __ := (skewAdjoint A).toAddSubmonoid
   smul_mem' r s hs := by
     change star (r • s) = -(r • s); rw [star_smul, skewAdjoint.mem_iff.mp hs, smul_neg]
+
 /-- Set-level definition of `skewSubmodule`. -/
 theorem skewSubmodule_def (R A : Type*) [Semiring R] [AddCommGroup A] [StarAddMonoid A]
     [Module R A] [IsLinearStar R A] : (skewSubmodule R A : Set A) = {s : A | star s = -s} := by rfl
+
 /-- Membership characterization for `skewSubmodule R A`. -/
 @[simp, grind =] theorem mem_skewSubmodule_iff {R A : Type*} [Semiring R]
     [AddCommGroup A] [StarAddMonoid A] [Module R A] [IsLinearStar R A] {s : A} :
@@ -102,12 +109,14 @@ def tripleOp [Semiring R] [NonUnitalNonAssocRing A] [Star A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] (x y : A) : Module.End R A :=
   LinearMap.mulLeft R (x * star y) + LinearMap.mulRight R x * LinearMap.mulRight R (star y) -
     LinearMap.mulRight R y * LinearMap.mulRight R (star x)
+
 /-- Operator decomposition of `tripleOp` via `LinearMap.mulLeft` and `LinearMap.mulRight`. -/
 theorem tripleOp_def [Semiring R] [NonUnitalNonAssocRing A] [Star A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] (x y : A) :
     tripleOp R x y = LinearMap.mulLeft R (x * star y) +
       LinearMap.mulRight R x * LinearMap.mulRight R (star y) -
       LinearMap.mulRight R y * LinearMap.mulRight R (star x) := by rfl
+
 /-- Pointwise evaluation formula $V_{x, y}(z) = (x \bar{y}) z + (z \bar{y}) x - (z \bar{x}) y$ for
 `tripleOp`. -/
 @[simp, grind =] theorem tripleOp_apply [Semiring R] [NonUnitalNonAssocRing A] [Star A] [Module R A]
@@ -120,26 +129,33 @@ variable [Semiring R] [NonUnitalNonAssocRing A] [StarAddMonoid A] [Module R A]
 
 /-- Allison's triple operator vanishes when its first argument is `0`. -/
 @[simp] theorem tripleOp_zero_left (y : A) : tripleOp R (0 : A) y = 0 := by ext z; simp
+
 /-- Allison's triple operator vanishes when its second argument is `0`. -/
 @[simp] theorem tripleOp_zero_right (x : A) : tripleOp R x (0 : A) = 0 := by ext z; simp
+
 /-- Negation compatibility of `tripleOp` in its first argument. -/
 @[simp] theorem tripleOp_neg_left (x y : A) : tripleOp R (-x) y = -tripleOp R x y := by
   ext z; simp only [tripleOp_apply, LinearMap.neg_apply, star_neg, neg_mul, mul_neg]; abel
+
 /-- Negation compatibility of `tripleOp` in its second argument. -/
 @[simp] theorem tripleOp_neg_right (x y : A) : tripleOp R x (-y) = -tripleOp R x y := by
   ext z; simp only [tripleOp_apply, LinearMap.neg_apply, star_neg, neg_mul, mul_neg]; abel
+
 /-- Additivity of `tripleOp` in its first argument. -/
 theorem tripleOp_add_left (x₁ x₂ y : A) :
     tripleOp R (x₁ + x₂) y = tripleOp R x₁ y + tripleOp R x₂ y := by
   ext z; simp only [tripleOp_apply, LinearMap.add_apply, star_add, add_mul, mul_add]; abel
+
 /-- Additivity of `tripleOp` in its second argument. -/
 theorem tripleOp_add_right (x y₁ y₂ : A) :
     tripleOp R x (y₁ + y₂) = tripleOp R x y₁ + tripleOp R x y₂ := by
   ext z; simp only [tripleOp_apply, LinearMap.add_apply, star_add, add_mul, mul_add]; abel
+
 /-- Subtraction compatibility of `tripleOp` in its first argument. -/
 theorem tripleOp_sub_left (x₁ x₂ y : A) :
     tripleOp R (x₁ - x₂) y = tripleOp R x₁ y - tripleOp R x₂ y := by
   rw [sub_eq_add_neg, tripleOp_add_left, tripleOp_neg_left, ← sub_eq_add_neg]
+
 /-- Subtraction compatibility of `tripleOp` in its second argument. -/
 theorem tripleOp_sub_right (x y₁ y₂ : A) :
     tripleOp R x (y₁ - y₂) = tripleOp R x y₁ - tripleOp R x y₂ := by
@@ -155,6 +171,7 @@ variable [CommSemiring R] [NonUnitalNonAssocRing A] [Star A] [Module R A]
 theorem tripleOp_smul_left (r : R) (x y : A) : tripleOp R (r • x) y = r • tripleOp R x y := by
   ext z; simp only [tripleOp_apply, LinearMap.smul_apply, star_smul, smul_mul_assoc,
     mul_smul_comm, smul_add, smul_sub]
+
 /-- `R`-linearity of `tripleOp` in its second argument. -/
 theorem tripleOp_smul_right (r : R) (x y : A) : tripleOp R x (r • y) = r • tripleOp R x y := by
   ext z; simp only [tripleOp_apply, LinearMap.smul_apply, star_smul, smul_mul_assoc,
@@ -165,9 +182,11 @@ end TripleOpSMul
 /-- Allison's left multiplication-like operator $T_x \coloneqq V_{x, 1} \in \mathrm{End}_R(A)$. -/
 def leftOp [Semiring R] [NonAssocRing A] [Star A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] (x : A) : Module.End R A := tripleOp R x 1
+
 /-- Definition of `leftOp` as `tripleOp R x 1`. -/
 theorem leftOp_def [Semiring R] [NonAssocRing A] [Star A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] (x : A) : leftOp R x = tripleOp R x 1 := by rfl
+
 /-- Pointwise evaluation formula $T_x(z) = x z + z (x - \bar{x})$ for `leftOp`. -/
 @[simp, grind =] theorem leftOp_apply [Semiring R] [NonAssocRing A] [StarRing A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] (x z : A) :
@@ -180,17 +199,22 @@ variable [Semiring R] [NonAssocRing A] [StarRing A] [Module R A]
 
 /-- Allison's operator $T_0$ vanishes. -/
 @[simp] theorem leftOp_zero : leftOp R (0 : A) = 0 := by rw [leftOp_def, tripleOp_zero_left]
+
 /-- Negation compatibility of `leftOp`: $T_{-x} = -T_x$. -/
 @[simp] theorem leftOp_neg (x : A) : leftOp R (-x) = -leftOp R x := by
   rw [leftOp_def, leftOp_def, tripleOp_neg_left]
+
 /-- Allison's operator $T_1$ is the identity endomorphism. -/
 @[simp] theorem leftOp_one_eq_one : leftOp R (1 : A) = 1 := by ext z; simp
+
 /-- Additivity of `leftOp`. -/
 theorem leftOp_add (x y : A) : leftOp R (x + y) = leftOp R x + leftOp R y := by
   rw [leftOp_def, leftOp_def, leftOp_def, tripleOp_add_left]
+
 /-- Subtraction compatibility of `leftOp`. -/
 theorem leftOp_sub (x y : A) : leftOp R (x - y) = leftOp R x - leftOp R y := by
   rw [leftOp_def, leftOp_def, leftOp_def, tripleOp_sub_left]
+
 /-- In any unital algebra with involution, $V_{1, x} = T_{\bar{x}}$. -/
 theorem tripleOp_one_left (x : A) : tripleOp R 1 x = leftOp R (star x) := by
   ext z; rw [tripleOp_apply, leftOp_apply, one_mul, mul_one, star_one, mul_one, star_star,
@@ -202,6 +226,7 @@ end LeftOpBasic
 theorem leftOp_smul [CommSemiring R] [NonAssocRing A] [Star A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] [IsLinearStar R A] (r : R) (x : A) :
     leftOp R (r • x) = r • leftOp R x := by rw [leftOp_def, leftOp_def, tripleOp_smul_left]
+
 /-- A unital nonassociative `R`-algebra `A` with involution `star` is *structurable* over `R` if
 `star` is `R`-linear and $[T_z, V_{x, y}] = V_{T_z(x), y} - V_{x, T_{\bar{z}}(y)}$. -/
 class IsStructurable (R A : Type*) [CommRing R] [NonAssocRing A] [StarRing A] [Module R A]
@@ -209,6 +234,7 @@ class IsStructurable (R A : Type*) [CommRing R] [NonAssocRing A] [StarRing A] [M
   /-- Allison's defining operator commutator identity for structurable algebras. -/
   lie_leftOp_tripleOp (x y z : A) : ⁅leftOp R z, tripleOp R x y⁆ =
       tripleOp R (leftOp R z x) y - tripleOp R x (leftOp R (star z) y)
+
 /-- Characterization of `IsStructurable R A` when `star` is already `R`-linear. -/
 theorem isStructurable_iff (R A : Type*) [CommRing R] [NonAssocRing A] [StarRing A] [Module R A]
     [SMulCommClass R A A] [IsScalarTower R A A] [IsLinearStar R A] :
@@ -227,16 +253,20 @@ variable (R : Type*) {A : Type*} [CommRing R] [NonAssocRing A] [StarRing A] [Mod
 /-- Evaluation of $T_x$ at `1`: $T_x(1) = 2 x - \bar{x}$. -/
 theorem leftOp_one (x : A) : leftOp R x 1 = (2 : R) • x - star x := by
   rw [leftOp_apply, mul_one, one_mul, two_smul]; abel
+
 /-- Evaluation of $V_{1, x}$ at `1`: $V_{1, x}(1) = 2 \bar{x} - x$. -/
 theorem tripleOp_one_left_one (x : A) : tripleOp R 1 x 1 = (2 : R) • star x - x := by
   rw [tripleOp_apply, one_mul, mul_one, star_one, one_mul, one_mul, two_smul]
+
 /-- For skew-hermitian $s$ ($\bar{s} = -s$), $T_s(z) = s z + 2 z s$. -/
 theorem leftOp_apply_of_skew {s : A} (hs : star s = -s) (z : A) :
     leftOp R s z = s * z + (2 : R) • (z * s) := by
   rw [leftOp_apply, hs, sub_neg_eq_add, mul_add, two_smul]
+
 /-- For skew-hermitian $s$ ($\bar{s} = -s$), $V_{1, s} = -T_s$. -/
 theorem tripleOp_one_left_of_skew {s : A} (hs : star s = -s) :
     tripleOp R 1 s = -leftOp R s := by rw [tripleOp_one_left, hs, leftOp_neg]
+
 /-- In a structurable `R`-algebra, skew-hermitian $s$ ($\bar{s} = -s$) satisfies $[T_s, T_x] =
 T_{T_s(x)} + 3 V_{x, s}$. -/
 theorem lie_leftOp_of_skew [IsStructurable R A] {s : A} (hs : star s = -s) (x : A) :
@@ -245,6 +275,7 @@ theorem lie_leftOp_of_skew [IsStructurable R A] {s : A} (hs : star s = -s) (x : 
   rw [← leftOp_def, ← leftOp_def, hs, leftOp_neg, LinearMap.neg_apply, leftOp_one, hs] at h
   have h3 : -((2 : R) • s - -s) = -((3 : R) • s) := by module
   rwa [h3, tripleOp_neg_right, tripleOp_smul_right, sub_neg_eq_add] at h
+
 /-- In a structurable `R`-algebra with `3` invertible, skew-hermitian $r, s$ satisfy $T_{r s + s
 r} + V_{r, s} + V_{s, r} = 0$. -/
 theorem leftOp_add_tripleOp_of_skew [IsStructurable R A] [Invertible (3 : R)] {r s : A}
@@ -278,23 +309,27 @@ def starDerivationLieAlgebra (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A
     simp only [LinearMap.smul_apply, hD.2 u, star_smul]⟩
   lie_mem' hD hE := ⟨(TauCeti.derivationLieAlgebra R A).lie_mem hD.1 hE.1, fun u ↦ by
     simp only [Ring.lie_def, LinearMap.sub_apply, _root_.mul_apply_eq_comp, hD.2, hE.2, star_sub]⟩
+
 /-- Carrier definition of `starDerivationLieAlgebra`. -/
 theorem starDerivationLieAlgebra_def (R A : Type*) [CommRing R] [NonUnitalNonAssocRing A]
     [StarAddMonoid A] [Module R A] [SMulCommClass R A A] [IsScalarTower R A A] [IsLinearStar R A] :
     (starDerivationLieAlgebra R A : Set (Module.End R A)) =
       {D | D ∈ TauCeti.derivationLieAlgebra R A ∧ ∀ u : A, D (star u) = star (D u)} := by rfl
+
 /-- Membership characterization for `starDerivationLieAlgebra R A`. -/
 @[grind =] theorem mem_starDerivationLieAlgebra_iff {R A : Type*} [CommRing R]
     [NonUnitalNonAssocRing A]
     [StarAddMonoid A] [Module R A] [SMulCommClass R A A] [IsScalarTower R A A] [IsLinearStar R A]
     {D : Module.End R A} : D ∈ starDerivationLieAlgebra R A ↔
       D ∈ TauCeti.derivationLieAlgebra R A ∧ ∀ u : A, D (star u) = star (D u) := Iff.rfl
+
 /-- Every `star`-commuting derivation of a unital algebra `A` vanishes at `1`. -/
 @[simp] theorem starDerivationLieAlgebra.apply_one_eq_zero {R A : Type*} [CommRing R]
     [NonAssocRing A]
     [StarAddMonoid A] [Module R A] [SMulCommClass R A A] [IsScalarTower R A A] [IsLinearStar R A]
     (D : starDerivationLieAlgebra R A) : (D : Module.End R A) 1 = 0 :=
   TauCeti.derivationLieAlgebra.apply_one_eq_zero ⟨(D : Module.End R A), D.2.1⟩
+
 /-- Every `R`-derivation `D` commuting with `star` satisfies $[D, V_{x, y}] = V_{D(x), y} + V_{x,
 D(y)}$ in $\mathrm{End}_R(A)$. -/
 theorem lie_derivation_tripleOp {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Star A]
@@ -305,6 +340,7 @@ theorem lie_derivation_tripleOp {R A : Type*} [CommRing R] [NonUnitalNonAssocRin
   ext z; simp only [Ring.lie_def, LinearMap.sub_apply, LinearMap.add_apply,
     _root_.mul_apply_eq_comp, tripleOp_apply, map_sub, map_add,
     TauCeti.derivationLieAlgebra.leibniz, hD, add_mul]; abel
+
 /-- Every `R`-derivation `D` of a unital algebra `A` commuting with `star` satisfies $D(1) = 0$
 and $[D, T_x] = T_{D(x)}$. -/
 theorem lie_derivation_leftOp {R A : Type*} [CommRing R] [NonAssocRing A] [StarRing A]
@@ -324,6 +360,7 @@ theorem lie_tripleOp_tripleOp (R : Type*) {A : Type*} [Semiring R] [NonUnitalRin
       tripleOp R (tripleOp R u v x) y - tripleOp R x (tripleOp R v u y) := by
   ext w; simp only [Ring.lie_def, LinearMap.sub_apply, _root_.mul_apply_eq_comp, tripleOp_apply,
     star_add, star_sub, star_mul, star_star, mul_add, add_mul, mul_sub, sub_mul, mul_assoc]; abel
+
 /-- Every unital associative `R`-algebra equipped with an `R`-linear involution is structurable. -/
 instance (priority := 100) instIsStructurableOfRing (R A : Type*) [CommRing R] [Ring A]
     [StarRing A] [Module R A] [SMulCommClass R A A] [IsScalarTower R A A] [IsLinearStar R A] :
@@ -337,12 +374,14 @@ variable (R : Type*) {J : Type*} [CommRing R] [NonAssocCommRing J] [StarRing J] 
 
 /-- On a unital commutative algebra with trivial `star`, $T_z = L_z$. -/
 theorem leftOp_eq_mulLeft (z : J) : leftOp R z = LinearMap.mulLeft R z := by ext w; simp
+
 /-- On a unital commutative algebra with trivial `star`, $V_{x, y} = L_{x \circ y} + [L_x, L_y]$. -/
 theorem tripleOp_eq_mulLeft_add_lie (x y : J) : tripleOp R x y =
       LinearMap.mulLeft R (x * y) + ⁅LinearMap.mulLeft R x, LinearMap.mulLeft R y⁆ := by
   ext z; simp only [tripleOp_apply, star_trivial, LinearMap.add_apply, Ring.lie_def,
     LinearMap.sub_apply, _root_.mul_apply_eq_comp, LinearMap.mulLeft_apply]
   rw [mul_comm z y, mul_comm (y * z) x, mul_comm z x, mul_comm (x * z) y]; abel
+
 /-- When `3` is invertible in `R`, every structurable unital commutative `R`-algebra equipped with
 the identity involution is a commutative Jordan algebra. -/
 theorem isCommJordan_of_isStructurable [Invertible (3 : R)] [IsStructurable R J] :
@@ -417,24 +456,33 @@ section Coords
 variable {R : Type*}
 /-- Componentwise zero element on `NonJordanCommAlg R`. -/
 instance instZero [Zero R] : Zero (NonJordanCommAlg R) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `(1, 0, 0)` on `NonJordanCommAlg R`. -/
 instance instOne [Zero R] [One R] : One (NonJordanCommAlg R) := ⟨⟨(1, 0, 0)⟩⟩
+
 /-- Componentwise addition on `NonJordanCommAlg R`. -/
 instance instAdd [Add R] : Add (NonJordanCommAlg R) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Componentwise negation on `NonJordanCommAlg R`. -/
 instance instNeg [Neg R] : Neg (NonJordanCommAlg R) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Componentwise subtraction on `NonJordanCommAlg R`. -/
 instance instSub [Sub R] : Sub (NonJordanCommAlg R) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Componentwise scalar multiplication on `NonJordanCommAlg R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (NonJordanCommAlg R) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Underlying coordinate triple of `0 : NonJordanCommAlg R`. -/
 @[simp, grind =] theorem val_zero [Zero R] : (0 : NonJordanCommAlg R).val = 0 := by rfl
+
 /-- Underlying coordinate triple of `1 : NonJordanCommAlg R`. -/
 @[simp, grind =] theorem val_one [Zero R] [One R] : (1 : NonJordanCommAlg R).val = (1, 0, 0) := by
   rfl
+
 /-- Underlying coordinate triple of a sum in `NonJordanCommAlg R`. -/
 @[simp, grind =] theorem val_add [Add R] (x y : NonJordanCommAlg R) :
     (x + y).val = x.val + y.val := by rfl
+
 /-- Underlying coordinate triple of a scalar multiple in `NonJordanCommAlg R`. -/
 @[simp, grind =] theorem val_smul {S : Type*} [SMul S R] (s : S) (x : NonJordanCommAlg R) :
     (s • x).val = s • x.val := by rfl
@@ -445,14 +493,17 @@ instance instMul : Mul (NonJordanCommAlg R) :=
   ⟨fun x y ↦ ⟨(x.val.1 * y.val.1,
     x.val.1 * y.val.2.1 + x.val.2.1 * y.val.1 + x.val.2.1 * y.val.2.2 + x.val.2.2 * y.val.2.1,
     x.val.1 * y.val.2.2 + x.val.2.2 * y.val.1 + x.val.2.1 * y.val.2.1)⟩⟩
+
 /-- Underlying coordinate triple of a product in `NonJordanCommAlg R`. -/
 @[simp, grind =] theorem val_mul (x y : NonJordanCommAlg R) : (x * y).val = (x.val.1 * y.val.1,
       x.val.1 * y.val.2.1 + x.val.2.1 * y.val.1 + x.val.2.1 * y.val.2.2 + x.val.2.2 * y.val.2.1,
       x.val.1 * y.val.2.2 + x.val.2.2 * y.val.1 + x.val.2.1 * y.val.2.1) := by rfl
+
 /-- Componentwise additive group structure on `NonJordanCommAlg R`. -/
 instance instAddCommGroup : AddCommGroup (NonJordanCommAlg R) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ NonJordanCommAlg.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Commutative nonassociative ring structure on `NonJordanCommAlg R`. -/
 instance instNonAssocCommRing : NonAssocCommRing (NonJordanCommAlg R) where
   left_distrib _ _ _ := by ext <;> simp only [val_mul, val_add, Prod.fst_add, Prod.snd_add] <;> ring
@@ -463,31 +514,39 @@ instance instNonAssocCommRing : NonAssocCommRing (NonJordanCommAlg R) where
   one_mul _ := by ext <;> simp only [val_mul, val_one] <;> ring
   mul_one _ := by ext <;> simp only [val_mul, val_one] <;> ring
   mul_comm _ _ := by ext <;> simp only [val_mul] <;> ring
+
 /-- Trivial involution on `NonJordanCommAlg R`. -/
 instance instStarRing : StarRing (NonJordanCommAlg R) where
   star x := x; star_involutive _ := rfl; star_mul := mul_comm; star_add _ _ := rfl
+
 /-- `NonJordanCommAlg R` carries the identity involution. -/
 instance instTrivialStar : TrivialStar (NonJordanCommAlg R) := ⟨fun _ ↦ rfl⟩
+
 /-- Componentwise `R`-module structure on `NonJordanCommAlg R`. -/
 instance instModule : Module R (NonJordanCommAlg R) :=
   Function.Injective.module R ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ NonJordanCommAlg.ext)
     (fun _ _ ↦ rfl)
+
 /-- Scalar multiplication commutes with multiplication in `NonJordanCommAlg R`. -/
 instance instSMulCommClass : SMulCommClass R (NonJordanCommAlg R) (NonJordanCommAlg R) where
   smul_comm _ _ _ := by
     ext <;> simp only [smul_eq_mul, val_smul, val_mul, Prod.smul_fst, Prod.smul_snd] <;> ring
+
 /-- Scalar multiplication forms a scalar tower on `NonJordanCommAlg R`. -/
 instance instIsScalarTower : IsScalarTower R (NonJordanCommAlg R) (NonJordanCommAlg R) where
   smul_assoc _ _ _ := by
     ext <;> simp only [smul_eq_mul, val_smul, val_mul, Prod.smul_fst, Prod.smul_snd] <;> ring
+
 /-- `NonJordanCommAlg R` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (NonJordanCommAlg R) :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun x ↦ x.val.1) h)⟩⟩
+
 /-- Over any nontrivial commutative ring `R`, `NonJordanCommAlg R` is not commutative Jordan. -/
 theorem not_isCommJordan [Nontrivial R] : ¬ IsCommJordan (NonJordanCommAlg R) := by
   intro hJ; let e₁ : NonJordanCommAlg R := ⟨(0, 1, 0)⟩
   have h := congrArg (fun z ↦ z.val.2.2) (hJ.lmul_comm_rmul_rmul e₁ e₁)
   simp only [val_mul, e₁] at h; norm_num at h
+
 /-- Over any nontrivial commutative ring `R` with `3` invertible, `NonJordanCommAlg R` is not
 structurable over `R`. -/
 theorem not_isStructurable [Nontrivial R] [Invertible (3 : R)] :
@@ -519,35 +578,45 @@ instance instCoeFun : CoeFun (HermitianForm E W) (fun _ ↦ W → W → E) := �
 /-- Additivity of a `HermitianForm` in its first argument. -/
 @[simp, grind =] theorem add_left (h : HermitianForm E W) (u₁ u₂ v : W) :
     h (u₁ + u₂) v = h u₁ v + h u₂ v := h.add_left' u₁ u₂ v
+
 /-- `E`-linearity of a `HermitianForm` in its first argument. -/
 @[simp, grind =] theorem smul_left (h : HermitianForm E W) (e : E) (u v : W) :
     h (e • u) v = e * h u v := h.smul_left' e u v
+
 /-- Conjugate symmetry $\overline{h(u, v)} = h(v, u)$ of a `HermitianForm`. -/
 @[simp, grind =] theorem conj_symm (h : HermitianForm E W) (u v : W) : star (h u v) = h v u :=
   h.conj_symm' u v
+
 /-- Additivity of a `HermitianForm` in its second argument. -/
 @[simp, grind =] theorem add_right (h : HermitianForm E W) (u v₁ v₂ : W) :
     h u (v₁ + v₂) = h u v₁ + h u v₂ :=
   star_injective <| by rw [conj_symm, add_left, star_add, conj_symm, conj_symm]
+
 /-- Conjugate `E`-linearity of a `HermitianForm` in its second argument. -/
 @[simp, grind =] theorem smul_right (h : HermitianForm E W) (e : E) (u v : W) :
     h u (e • v) = h u v * star e :=
   star_injective <| by rw [conj_symm, smul_left, star_mul', star_star, conj_symm, mul_comm]
+
 /-- A `HermitianForm` vanishes when its first argument is `0`. -/
 @[simp] theorem zero_left (h : HermitianForm E W) (v : W) : h 0 v = 0 := by
   simpa only [zero_smul, zero_mul] using h.smul_left 0 0 v
+
 /-- A `HermitianForm` vanishes when its second argument is `0`. -/
 @[simp] theorem zero_right (h : HermitianForm E W) (u : W) : h u 0 = 0 := by
   simpa only [zero_smul, star_zero, mul_zero] using h.smul_right 0 u 0
+
 /-- Negation compatibility of a `HermitianForm` in its first argument. -/
 @[simp] theorem neg_left (h : HermitianForm E W) (u v : W) : h (-u) v = -h u v := by
   simpa only [neg_one_smul, neg_one_mul] using h.smul_left (-1) u v
+
 /-- Negation compatibility of a `HermitianForm` in its second argument. -/
 @[simp] theorem neg_right (h : HermitianForm E W) (u v : W) : h u (-v) = -h u v := by
   simpa only [neg_one_smul, star_neg, star_one, mul_neg, mul_one] using h.smul_right (-1) u v
+
 /-- Subtraction compatibility of a `HermitianForm` in its first argument. -/
 @[simp] theorem sub_left (h : HermitianForm E W) (u₁ u₂ v : W) :
     h (u₁ - u₂) v = h u₁ v - h u₂ v := by rw [sub_eq_add_neg, add_left, neg_left, ← sub_eq_add_neg]
+
 /-- Subtraction compatibility of a `HermitianForm` in its second argument. -/
 @[simp] theorem sub_right (h : HermitianForm E W) (u v₁ v₂ : W) :
     h u (v₁ - v₂) = h u v₁ - h u v₂ := by
@@ -557,6 +626,7 @@ instance instCoeFun : CoeFun (HermitianForm E W) (fun _ ↦ W → W → E) := �
 theorem smul_left_of_tower {R : Type*} [CommRing R] [Algebra R E] [Module R W]
     [IsScalarTower R E W] (h : HermitianForm E W) (r : R) (u v : W) :
     h (r • u) v = r • h u v := by rw [← algebraMap_smul E r u, smul_left, ← Algebra.smul_def]
+
 /-- `R`-linearity in the second variable when `star` on `E` is `R`-linear. -/
 theorem smul_right_of_tower {R : Type*} [CommRing R] [Algebra R E] [IsLinearStar R E]
     [Module R W] [IsScalarTower R E W] (h : HermitianForm E W) (r : R) (u v : W) :
@@ -584,60 +654,80 @@ variable {E W : Type*} [CommRing E] [StarRing E] [AddCommGroup W] [Module E W]
 
 /-- Zero element `(0, 0)` of `HermitianStructurable h`. -/
 instance instZero : Zero (HermitianStructurable h) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity `(1, 0)` of `HermitianStructurable h`. -/
 instance instOne : One (HermitianStructurable h) := ⟨⟨1, 0⟩⟩
+
 /-- Componentwise addition on `HermitianStructurable h`. -/
 instance instAdd : Add (HermitianStructurable h) :=
   ⟨fun x y ↦ ⟨x.scalar + y.scalar, x.vec + y.vec⟩⟩
+
 /-- Componentwise negation on `HermitianStructurable h`. -/
 instance instNeg : Neg (HermitianStructurable h) := ⟨fun x ↦ ⟨-x.scalar, -x.vec⟩⟩
+
 /-- Componentwise subtraction on `HermitianStructurable h`. -/
 instance instSub : Sub (HermitianStructurable h) :=
   ⟨fun x y ↦ ⟨x.scalar - y.scalar, x.vec - y.vec⟩⟩
+
 /-- Componentwise scalar action on `HermitianStructurable h`. -/
 instance instSMul {S : Type*} [SMul S E] [SMul S W] : SMul S (HermitianStructurable h) :=
   ⟨fun s x ↦ ⟨s • x.scalar, s • x.vec⟩⟩
+
 /-- Product $(a, u)(b, v) = (a b + h(u, v), \bar{b} u + a v)$ on `HermitianStructurable h`. -/
 instance instMul : Mul (HermitianStructurable h) :=
   ⟨fun x y ↦ ⟨x.scalar * y.scalar + h x.vec y.vec, star y.scalar • x.vec + x.scalar • y.vec⟩⟩
+
 /-- Involution $\overline{(a, u)} = (\bar{a}, u)$ on `HermitianStructurable h`. -/
 instance instStar : Star (HermitianStructurable h) := ⟨fun x ↦ ⟨star x.scalar, x.vec⟩⟩
 
 /-- The scalar component of `0 : HermitianStructurable h` is `0`. -/
 @[simp, grind =] theorem zero_scalar : (0 : HermitianStructurable h).scalar = 0 := by rfl
+
 /-- The vector component of `0 : HermitianStructurable h` is `0`. -/
 @[simp, grind =] theorem zero_vec : (0 : HermitianStructurable h).vec = 0 := by rfl
+
 /-- The scalar component of `1 : HermitianStructurable h` is `1`. -/
 @[simp, grind =] theorem one_scalar : (1 : HermitianStructurable h).scalar = 1 := by rfl
+
 /-- The vector component of `1 : HermitianStructurable h` is `0`. -/
 @[simp, grind =] theorem one_vec : (1 : HermitianStructurable h).vec = 0 := by rfl
+
 /-- The scalar component of a sum in `HermitianStructurable h`. -/
 @[simp, grind =] theorem add_scalar (x y : HermitianStructurable h) :
     (x + y).scalar = x.scalar + y.scalar := by rfl
+
 /-- The vector component of a sum in `HermitianStructurable h`. -/
 @[simp, grind =] theorem add_vec (x y : HermitianStructurable h) : (x + y).vec = x.vec + y.vec :=
   by rfl
+
 /-- The scalar component of a difference in `HermitianStructurable h`. -/
 @[simp, grind =] theorem sub_scalar (x y : HermitianStructurable h) :
     (x - y).scalar = x.scalar - y.scalar := by rfl
+
 /-- The vector component of a difference in `HermitianStructurable h`. -/
 @[simp, grind =] theorem sub_vec (x y : HermitianStructurable h) : (x - y).vec = x.vec - y.vec :=
   by rfl
+
 /-- The scalar component of a scalar multiple in `HermitianStructurable h`. -/
 @[simp, grind =] theorem smul_scalar {S : Type*} [SMul S E] [SMul S W] (s : S)
     (x : HermitianStructurable h) : (s • x).scalar = s • x.scalar := by rfl
+
 /-- The vector component of a scalar multiple in `HermitianStructurable h`. -/
 @[simp, grind =] theorem smul_vec {S : Type*} [SMul S E] [SMul S W] (s : S)
     (x : HermitianStructurable h) : (s • x).vec = s • x.vec := by rfl
+
 /-- The scalar component of a product in `HermitianStructurable h`. -/
 @[simp, grind =] theorem mul_scalar (x y : HermitianStructurable h) :
     (x * y).scalar = x.scalar * y.scalar + h x.vec y.vec := by rfl
+
 /-- The vector component of a product in `HermitianStructurable h`. -/
 @[simp, grind =] theorem mul_vec (x y : HermitianStructurable h) :
     (x * y).vec = star y.scalar • x.vec + x.scalar • y.vec := by rfl
+
 /-- The scalar component of `star x` in `HermitianStructurable h`. -/
 @[simp, grind =] theorem star_scalar (x : HermitianStructurable h) :
     (star x).scalar = star x.scalar := by rfl
+
 /-- The vector component of `star x` in `HermitianStructurable h` is unchanged. -/
 @[simp, grind =] theorem star_vec (x : HermitianStructurable h) : (star x).vec = x.vec := by rfl
 
@@ -646,6 +736,7 @@ instance instAddCommGroup : AddCommGroup (HermitianStructurable h) :=
   Function.Injective.addCommGroup (fun x : HermitianStructurable h ↦ (x.scalar, x.vec))
     (fun _ _ hxy ↦ HermitianStructurable.ext (congrArg Prod.fst hxy) (congrArg Prod.snd hxy))
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Unital nonassociative ring structure on `HermitianStructurable h`. -/
 instance instNonAssocRing : NonAssocRing (HermitianStructurable h) where
   left_distrib _ _ _ := HermitianStructurable.ext
@@ -658,6 +749,7 @@ instance instNonAssocRing : NonAssocRing (HermitianStructurable h) where
   mul_zero _ := by ext <;> simp
   one_mul _ := by ext <;> simp
   mul_one _ := by ext <;> simp
+
 /-- `StarRing` structure on `HermitianStructurable h`. -/
 instance instStarRing : StarRing (HermitianStructurable h) where
   star_involutive x := HermitianStructurable.ext (star_star x.scalar) rfl
@@ -665,9 +757,11 @@ instance instStarRing : StarRing (HermitianStructurable h) where
     (by simp only [star_scalar, star_vec, mul_scalar, star_add, star_mul', h.conj_symm, mul_comm])
     (by simp only [star_vec, mul_vec, star_scalar, star_star]; exact add_comm _ _)
   star_add x y := HermitianStructurable.ext (star_add x.scalar y.scalar) rfl
+
 /-- `HermitianStructurable h` is nontrivial whenever `E` is nontrivial. -/
 instance instNontrivial [Nontrivial E] : Nontrivial (HermitianStructurable h) :=
   ⟨⟨0, 1, fun h01 ↦ zero_ne_one (congrArg scalar h01)⟩⟩
+
 /-- Explicit associator formula in $A(E, W, h)$: $[(a, u), (b, v), (c, w)] = (0, h(u, v) w - h(w,
 v) u)$. -/
 theorem associator_eq (x y z : HermitianStructurable h) :
@@ -716,6 +810,7 @@ instance instModule : Module R (HermitianStructurable h) :=
   Function.Injective.module R ⟨⟨fun x ↦ (x.scalar, x.vec), rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ hxy ↦ HermitianStructurable.ext (congrArg Prod.fst hxy) (congrArg Prod.snd hxy))
     (fun _ _ ↦ rfl)
+
 /-- Scalar tower compatibility $(r \cdot x) y = r \cdot (x y)$ on `HermitianStructurable h`. -/
 instance instIsScalarTower :
     IsScalarTower R (HermitianStructurable h) (HermitianStructurable h) where
@@ -725,6 +820,7 @@ instance instIsScalarTower :
     (by simp only [smul_eq_mul, mul_vec, smul_scalar, smul_vec, smul_add]; rw [← algebraMap_smul E
           r x.vec, ← algebraMap_smul E r (star y.scalar • x.vec), ← algebraMap_smul E r x.scalar,
           ← algebraMap_smul E r (x.scalar • y.vec)]; module)
+
 /-- Right scalar commutativity $x (r \cdot y) = r \cdot (x y)$ when `star` on `E` is `R`-linear. -/
 instance instSMulCommClass [IsLinearStar R E] :
     SMulCommClass R (HermitianStructurable h) (HermitianStructurable h) where
@@ -735,9 +831,11 @@ instance instSMulCommClass [IsLinearStar R E] :
         rw [← algebraMap_smul E r (star y.scalar), ← algebraMap_smul E r y.vec,
           ← algebraMap_smul E r (star y.scalar • x.vec), ← algebraMap_smul E r (x.scalar • y.vec)]
         module)
+
 /-- `R`-linearity of `star` on `HermitianStructurable h`. -/
 instance instIsLinearStar [IsLinearStar R E] : IsLinearStar R (HermitianStructurable h) where
   star_smul r x := HermitianStructurable.ext (star_smul r x.scalar) rfl
+
 /-- Explicit component formula for Allison's triple operator $V_{x, y}(z)$ on
 `HermitianStructurable h`. -/
 theorem tripleOp_apply [IsLinearStar R E] (x y z : HermitianStructurable h) :
@@ -753,6 +851,7 @@ theorem tripleOp_apply [IsLinearStar R E] (x y z : HermitianStructurable h) :
     rw [← h.conj_symm x.vec z.vec, ← h.conj_symm y.vec z.vec]; ring
   · simp only [StructurableAlgebra.tripleOp_apply, sub_vec, add_vec, mul_vec, mul_scalar,
       star_scalar, star_vec, star_star]; module
+
 /-- Explicit component formula for $T_x(z) = V_{x, 1}(z)$ on `HermitianStructurable h`. -/
 theorem leftOp_apply [IsLinearStar R E] (x z : HermitianStructurable h) :
     StructurableAlgebra.leftOp R x z = ⟨(2 * x.scalar - star x.scalar) * z.scalar + h x.vec z.vec,
@@ -760,6 +859,7 @@ theorem leftOp_apply [IsLinearStar R E] (x z : HermitianStructurable h) :
   rw [StructurableAlgebra.leftOp_def, tripleOp_apply]
   exact HermitianStructurable.ext (by simp only [one_scalar, one_vec, star_one, h.zero_left]; ring)
     (by simp only [one_scalar, one_vec, h.zero_right]; module)
+
 /-- **Allison's Hermitian structurability theorem**: `HermitianStructurable h` is structurable. -/
 instance instIsStructurable [IsLinearStar R E] : IsStructurable R (HermitianStructurable h) where
   lie_leftOp_tripleOp x y z := LinearMap.ext fun ⟨c, w⟩ ↦ by
@@ -794,34 +894,47 @@ section StarCoords
 variable {R : Type*}
 /-- Componentwise scalar multiplication on `SplitQuad R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (SplitQuad R) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Exchange involution `(r₁, r₂) ↦ (r₂, r₁)` on `SplitQuad R`. -/
 instance instStar : Star (SplitQuad R) := ⟨fun x ↦ ⟨(x.val.2, x.val.1)⟩⟩
+
 /-- Underlying pair of `star x` in `SplitQuad R`. -/
 @[simp, grind =] theorem val_star (x : SplitQuad R) : (star x).val = (x.val.2, x.val.1) := by rfl
 end StarCoords
 variable {R : Type*} [CommRing R]
 /-- Componentwise zero element on `SplitQuad R`. -/
 instance instZero : Zero (SplitQuad R) := ⟨⟨0⟩⟩
+
 /-- Componentwise multiplicative identity on `SplitQuad R`. -/
 instance instOne : One (SplitQuad R) := ⟨⟨1⟩⟩
+
 /-- Componentwise addition on `SplitQuad R`. -/
 instance instAdd : Add (SplitQuad R) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Componentwise negation on `SplitQuad R`. -/
 instance instNeg : Neg (SplitQuad R) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Componentwise subtraction on `SplitQuad R`. -/
 instance instSub : Sub (SplitQuad R) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Componentwise multiplication on `SplitQuad R`. -/
 instance instMul : Mul (SplitQuad R) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 /-- Componentwise natural-number power on `SplitQuad R`. -/
 instance instPow : Pow (SplitQuad R) ℕ := ⟨fun x n ↦ ⟨x.val ^ n⟩⟩
+
 /-- Diagonal natural-number cast on `SplitQuad R`. -/
 instance instNatCast : NatCast (SplitQuad R) := ⟨fun n ↦ ⟨n⟩⟩
+
 /-- Diagonal integer cast on `SplitQuad R`. -/
 instance instIntCast : IntCast (SplitQuad R) := ⟨fun z ↦ ⟨z⟩⟩
+
 /-- Underlying pair of `0 : SplitQuad R`. -/
 @[simp, grind =] theorem val_zero : (0 : SplitQuad R).val = 0 := by rfl
+
 /-- Underlying pair of `1 : SplitQuad R`. -/
 @[simp, grind =] theorem val_one : (1 : SplitQuad R).val = 1 := by rfl
+
 /-- Underlying pair of a product in `SplitQuad R`. -/
 @[simp, grind =] theorem val_mul (x y : SplitQuad R) : (x * y).val = x.val * y.val := by rfl
 
@@ -830,14 +943,17 @@ instance instCommRing : CommRing (SplitQuad R) :=
   Function.Injective.commRing val (fun _ _ ↦ SplitQuad.ext) rfl rfl (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- Exchange involution `(r₁, r₂) ↦ (r₂, r₁)` as a `StarRing` on `SplitQuad R`. -/
 instance instStarRing : StarRing (SplitQuad R) where
   star_involutive _ := SplitQuad.ext (Prod.ext rfl rfl)
   star_mul x y := SplitQuad.ext (Prod.ext (mul_comm x.val.2 y.val.2) (mul_comm x.val.1 y.val.1))
   star_add _ _ := SplitQuad.ext (Prod.ext rfl rfl)
+
 /-- Componentwise `R`-module structure on `SplitQuad R`. -/
 instance instModule : Module R (SplitQuad R) :=
   Function.Injective.module R ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ SplitQuad.ext) (fun _ _ ↦ rfl)
+
 /-- Diagonal `R`-algebra structure $r \mapsto (r, r)$ on `SplitQuad R`. -/
 instance instAlgebra : Algebra R (SplitQuad R) where
   algebraMap :=
@@ -849,9 +965,11 @@ instance instAlgebra : Algebra R (SplitQuad R) where
 /-- The exchange involution on `SplitQuad R` is `R`-linear. -/
 instance instIsLinearStar : IsLinearStar R (SplitQuad R) :=
   ⟨fun _ _ ↦ SplitQuad.ext (Prod.ext rfl rfl)⟩
+
 /-- `SplitQuad R` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (SplitQuad R) :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun x ↦ x.val.1) h)⟩⟩
+
 /-- Over a nontrivial ring `R`, the exchange involution on `SplitQuad R` is not `SplitQuad
 R`-linear (negative witness for `IsLinearStar`). -/
 theorem not_isLinearStar_self [Nontrivial R] : ¬ IsLinearStar (SplitQuad R) (SplitQuad R) := by
@@ -871,13 +989,16 @@ def splitHermitianForm (R : Type*) [CommRing R] :
   add_left' _ _ _ := by dsimp; ring
   smul_left' _ _ _ := by dsimp; ring
   conj_symm' _ _ := by simp only [star_add, star_mul', star_star, mul_comm]
+
 /-- Evaluation of `splitHermitianForm`. -/
 theorem splitHermitianForm_def (R : Type*) [CommRing R] (x y : SplitQuad R × SplitQuad R) :
     splitHermitianForm R x y = x.1 * star y.1 + x.2 * star y.2 := by rfl
+
 /-- Pointwise evaluation formula for `splitHermitianForm`. -/
 @[simp, grind =] theorem splitHermitianForm_apply {R : Type*} [CommRing R]
     (x y : SplitQuad R × SplitQuad R) :
     splitHermitianForm R x y = x.1 * star y.1 + x.2 * star y.2 := by rfl
+
 /-- Concrete 6-dimensional Allison Hermitian structurable algebra $A(E, E^2, h)$ over `E =
 SplitQuad R`. -/
 abbrev SplitHermitianAlgebra (R : Type*) [CommRing R] : Type _ :=
@@ -895,6 +1016,7 @@ theorem not_commutative_splitHermitianAlgebra :
   simp only [HermitianStructurable.mul_vec, Prod.smul_fst, Prod.fst_add, smul_eq_mul,
     star_zero, mul_zero, mul_one, zero_add, add_zero, SplitQuad.val_star, x, y] at h
   exact one_ne_zero h
+
 /-- Over any nontrivial commutative ring `R`, `SplitHermitianAlgebra R` is not left alternative. -/
 theorem not_isLeftAlternative_splitHermitianAlgebra :
     ¬ IsLeftAlternative (SplitHermitianAlgebra R) := by
@@ -906,6 +1028,7 @@ theorem not_isLeftAlternative_splitHermitianAlgebra :
   simp only [HermitianStructurable.zero_vec, splitHermitianForm_apply, e₁, e₂, star_one,
     star_zero, mul_one, mul_zero, add_zero, one_smul, zero_smul, sub_zero, Prod.snd_zero,
     SplitQuad.val_zero, SplitQuad.val_one, Prod.fst_zero, Prod.fst_one] at h; exact one_ne_zero h
+
 /-- Over any nontrivial commutative ring `R`, `SplitHermitianAlgebra R` is not alternative. -/
 theorem not_isAlternative_splitHermitianAlgebra : ¬ IsAlternative (SplitHermitianAlgebra R) :=
   fun _ ↦ not_isLeftAlternative_splitHermitianAlgebra R inferInstance
@@ -925,33 +1048,45 @@ section Coords
 variable {R : Type*}
 /-- Componentwise zero matrix in `ZornMatrix R`. -/
 instance instZero [Zero R] : Zero (ZornMatrix R) := ⟨⟨0⟩⟩
+
 /-- Diagonal identity matrix `((1, 0), (0, 1))` in `ZornMatrix R`. -/
 instance instOne [Zero R] [One R] : One (ZornMatrix R) := ⟨⟨((1, 0), (0, 1))⟩⟩
+
 /-- Componentwise addition on `ZornMatrix R`. -/
 instance instAdd [Add R] : Add (ZornMatrix R) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Componentwise negation on `ZornMatrix R`. -/
 instance instNeg [Neg R] : Neg (ZornMatrix R) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Componentwise subtraction on `ZornMatrix R`. -/
 instance instSub [Sub R] : Sub (ZornMatrix R) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Componentwise scalar multiplication on `ZornMatrix R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (ZornMatrix R) := ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Diagonal-exchange involution `((d₁, v₁), (v₂, d₂)) ↦ ((d₂, v₁), (v₂, d₁))` on `ZornMatrix R`. -/
 instance instStar : Star (ZornMatrix R) :=
   ⟨fun x ↦ ⟨((x.val.2.2, x.val.1.2), (x.val.2.1, x.val.1.1))⟩⟩
+
 /-- Underlying entry tuple of `0 : ZornMatrix R`. -/
 @[simp, grind =] theorem val_zero [Zero R] : (0 : ZornMatrix R).val = 0 := by rfl
+
 /-- Underlying entry tuple of `1 : ZornMatrix R`. -/
 @[simp, grind =] theorem val_one [Zero R] [One R] :
     (1 : ZornMatrix R).val = ((1, 0), (0, 1)) := by rfl
+
 /-- Underlying entry tuple of a sum in `ZornMatrix R`. -/
 @[simp, grind =] theorem val_add [Add R] (x y : ZornMatrix R) :
     (x + y).val = x.val + y.val := by rfl
+
 /-- Underlying entry tuple of a difference in `ZornMatrix R`. -/
 @[simp, grind =] theorem val_sub [Sub R] (x y : ZornMatrix R) :
     (x - y).val = x.val - y.val := by rfl
+
 /-- Underlying entry tuple of a scalar multiple in `ZornMatrix R`. -/
 @[simp, grind =] theorem val_smul {S : Type*} [SMul S R] (s : S) (x : ZornMatrix R) :
     (s • x).val = s • x.val := by rfl
+
 /-- Underlying entry tuple of `star x` in `ZornMatrix R`. -/
 @[simp, grind =] theorem val_star (x : ZornMatrix R) :
     (star x).val = ((x.val.2.2, x.val.1.2), (x.val.2.1, x.val.1.1)) := by rfl
@@ -963,16 +1098,19 @@ instance instMul : Mul (ZornMatrix R) :=
       x.val.1.1 * y.val.1.2 + y.val.2.2 * x.val.1.2 + 2 * x.val.2.1 * y.val.2.1),
     (x.val.2.2 * y.val.2.1 + y.val.1.1 * x.val.2.1 + 2 * x.val.1.2 * y.val.1.2,
       x.val.2.2 * y.val.2.2 + 3 * x.val.2.1 * y.val.1.2))⟩⟩
+
 /-- Underlying entry tuple of a product in `ZornMatrix R`. -/
 @[simp, grind =] theorem val_mul (x y : ZornMatrix R) :
     (x * y).val = ((x.val.1.1 * y.val.1.1 + 3 * x.val.1.2 * y.val.2.1,
         x.val.1.1 * y.val.1.2 + y.val.2.2 * x.val.1.2 + 2 * x.val.2.1 * y.val.2.1),
       (x.val.2.2 * y.val.2.1 + y.val.1.1 * x.val.2.1 + 2 * x.val.1.2 * y.val.1.2,
         x.val.2.2 * y.val.2.2 + 3 * x.val.2.1 * y.val.1.2)) := by rfl
+
 /-- Componentwise additive group structure on `ZornMatrix R`. -/
 instance instAddCommGroup : AddCommGroup (ZornMatrix R) :=
   Function.Injective.addCommGroup val (fun _ _ ↦ ZornMatrix.ext) rfl (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Unital nonassociative ring structure on `ZornMatrix R`. -/
 instance instNonAssocRing : NonAssocRing (ZornMatrix R) where
   left_distrib _ _ _ := by ext <;> simp only [val_mul, val_add, Prod.fst_add, Prod.snd_add] <;> ring
@@ -982,26 +1120,32 @@ instance instNonAssocRing : NonAssocRing (ZornMatrix R) where
   mul_zero _ := by ext <;> simp only [val_mul, val_zero, Prod.fst_zero, Prod.snd_zero] <;> ring
   one_mul _ := by ext <;> simp only [val_mul, val_one] <;> ring
   mul_one _ := by ext <;> simp only [val_mul, val_one] <;> ring
+
 /-- Diagonal-exchange involution as a `StarRing` on `ZornMatrix R`. -/
 instance instStarRing : StarRing (ZornMatrix R) where
   star_involutive _ := ZornMatrix.ext (Prod.ext (Prod.ext rfl rfl) (Prod.ext rfl rfl))
   star_mul _ _ := by ext <;> simp only [val_star, val_mul] <;> ring
   star_add _ _ := ZornMatrix.ext (Prod.ext (Prod.ext rfl rfl) (Prod.ext rfl rfl))
+
 /-- Componentwise `R`-module structure on `ZornMatrix R`. -/
 instance instModule : Module R (ZornMatrix R) :=
   Function.Injective.module R ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ ZornMatrix.ext)
     (fun _ _ ↦ rfl)
+
 /-- Scalar multiplication commutes with multiplication in `ZornMatrix R`. -/
 instance instSMulCommClass : SMulCommClass R (ZornMatrix R) (ZornMatrix R) where
   smul_comm _ _ _ := by
     ext <;> simp only [smul_eq_mul, val_smul, val_mul, Prod.smul_fst, Prod.smul_snd] <;> ring
+
 /-- Scalar multiplication forms a scalar tower on `ZornMatrix R`. -/
 instance instIsScalarTower : IsScalarTower R (ZornMatrix R) (ZornMatrix R) where
   smul_assoc _ _ _ := by
     ext <;> simp only [smul_eq_mul, val_smul, val_mul, Prod.smul_fst, Prod.smul_snd] <;> ring
+
 /-- `R`-linearity of `star` on `ZornMatrix R`. -/
 instance instIsLinearStar : IsLinearStar R (ZornMatrix R) :=
   ⟨fun _ _ ↦ ZornMatrix.ext (Prod.ext (Prod.ext rfl rfl) (Prod.ext rfl rfl))⟩
+
 /-- `ZornMatrix R` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (ZornMatrix R) :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg (fun z ↦ z.val.1.1) h)⟩⟩
@@ -1013,6 +1157,7 @@ instance instIsStructurable : IsStructurable R (ZornMatrix R) where
       simp only [Ring.lie_def, LinearMap.sub_apply, _root_.mul_apply_eq_comp,
         leftOp_apply, tripleOp_apply, val_sub, val_add, val_mul, val_star,
         Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub] <;> ring
+
 /-- Over any nontrivial commutative ring `R` with `2` invertible, `ZornMatrix R` is not flexible. -/
 theorem not_isFlexible [Nontrivial R] [Invertible (2 : R)] : ¬ IsFlexible (ZornMatrix R) := by
   intro hflex; let x : ZornMatrix R := ⟨((0, 1), (0, 0))⟩
@@ -1021,13 +1166,16 @@ theorem not_isFlexible [Nontrivial R] [Invertible (2 : R)] : ¬ IsFlexible (Zorn
   simp only [val_mul, x, y] at h; norm_num at h
   exact one_ne_zero <| by
     simpa only [mul_assoc, mul_invOf_self, mul_one, zero_mul] using congrArg (· * ⅟(2 : R)) h.symm
+
 /-- Over any nontrivial commutative ring `R` with `2` invertible, `ZornMatrix R` is not Jordan. -/
 theorem not_isJordan [Nontrivial R] [Invertible (2 : R)] : ¬ IsJordan (ZornMatrix R) :=
   fun _ ↦ not_isFlexible (R := R) inferInstance
+
 /-- Over any nontrivial commutative ring `R` with `2` invertible, `ZornMatrix R` is not
 alternative. -/
 theorem not_isAlternative [Nontrivial R] [Invertible (2 : R)] : ¬ IsAlternative (ZornMatrix R) :=
   fun _ ↦ not_isFlexible (R := R) inferInstance
+
 /-- Over any nontrivial commutative ring `R`, multiplication in `ZornMatrix R` is not commutative.
 -/
 theorem not_commutative [Nontrivial R] :

@@ -48,13 +48,16 @@ private lemma pow_zmod_val_eq_pow {m : ℕ} {ζ : ℂ} (hζ : ζ ^ m = 1) (n : �
     ζ ^ (n : ZMod m).val = ζ ^ n := by
   rw [ZMod.val_natCast]
   conv_rhs => rw [← Nat.div_add_mod n m, pow_add, pow_mul, hζ, one_pow, one_mul]
+
 private lemma pow_zmod_val_add {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : ζ ^ m = 1) (a b : ZMod m) :
     ζ ^ (a + b).val = ζ ^ a.val * ζ ^ b.val := by
   rw [← show ((a.val + b.val : ℕ) : ZMod m) = a + b by push_cast; simp,
     pow_zmod_val_eq_pow hζ, pow_add]
+
 private lemma pow_zmod_val_mul {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : ζ ^ m = 1) (a b : ZMod m) :
     ζ ^ (a * b).val = ζ ^ (a.val * b.val) := by
   rw [← show ((a.val * b.val : ℕ) : ZMod m) = a * b by push_cast; simp, pow_zmod_val_eq_pow hζ]
+
 private lemma pow_zmod_val_mul_star {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m)
     (a b : ZMod m) : ζ ^ a.val * star (ζ ^ b.val) = ζ ^ (a - b).val := by
   rw [star_pow, Complex.star_def, ← Complex.inv_eq_conj (hζ.norm'_eq_one (NeZero.ne m)), inv_pow,
@@ -65,32 +68,42 @@ private lemma pow_zmod_val_mul_star {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPri
 /-- The cyclic `m × m` Fourier matrix with `(i, j)`-entry `ζ ^ (i.val * j.val)`. -/
 def cyclicFourierMatrix (m : ℕ) (ζ : ℂ) : Matrix (ZMod m) (ZMod m) ℂ :=
   Matrix.of fun i j ↦ ζ ^ (i.val * j.val)
+
 theorem cyclicFourierMatrix_def (m : ℕ) (ζ : ℂ) :
     cyclicFourierMatrix m ζ = Matrix.of fun i j ↦ ζ ^ (i.val * j.val) := rfl
+
 @[simp, grind =] theorem cyclicFourierMatrix_apply (m : ℕ) (ζ : ℂ) (i j : ZMod m) :
     cyclicFourierMatrix m ζ i j = ζ ^ (i.val * j.val) := rfl
+
 /-- The product cyclic Fourier matrix on `∀ r : Fin k, ZMod (m r)`. -/
 def piCyclicFourierMatrix {k : ℕ} (m : Fin k → ℕ) (ζ : Fin k → ℂ) :
     Matrix (∀ r, ZMod (m r)) (∀ r, ZMod (m r)) ℂ :=
   Matrix.of fun x y ↦ ∏ r, ζ r ^ ((x r).val * (y r).val)
+
 theorem piCyclicFourierMatrix_def {k : ℕ} (m : Fin k → ℕ) (ζ : Fin k → ℂ) :
     piCyclicFourierMatrix m ζ = Matrix.of fun x y ↦ ∏ r, ζ r ^ ((x r).val * (y r).val) := rfl
+
 @[simp, grind =] theorem piCyclicFourierMatrix_apply {k : ℕ} (m : Fin k → ℕ) (ζ : Fin k → ℂ)
     (x y : ∀ r, ZMod (m r)) :
     piCyclicFourierMatrix m ζ x y = ∏ r, ζ r ^ ((x r).val * (y r).val) := rfl
+
 /-- For `k = 2`, `piCyclicFourierMatrix` is the Kronecker product under `piFinTwoEquiv`. -/
 theorem piCyclicFourierMatrix_reindex_finTwo (m : Fin 2 → ℕ) (ζ : Fin 2 → ℂ) :
     Matrix.reindex (piFinTwoEquiv fun r ↦ ZMod (m r)) (piFinTwoEquiv fun r ↦ ZMod (m r))
         (piCyclicFourierMatrix m ζ) =
       cyclicFourierMatrix (m 0) (ζ 0) ⊗ₖ cyclicFourierMatrix (m 1) (ζ 1) := by
   ext ⟨x₀, x₁⟩ ⟨y₀, y₁⟩; simp [Matrix.reindex_apply, Fin.prod_univ_two]
+
 /-- The Fourier matrix on `(Fin s → ZMod p, +)` with `(x, y)`-entry `ζ ^ (dotProduct x y).val`. -/
 def vecSpaceFourierMatrix (p s : ℕ) (ζ : ℂ) : Matrix (Fin s → ZMod p) (Fin s → ZMod p) ℂ :=
   Matrix.of fun x y ↦ ζ ^ (dotProduct x y).val
+
 theorem vecSpaceFourierMatrix_def (p s : ℕ) (ζ : ℂ) :
     vecSpaceFourierMatrix p s ζ = Matrix.of fun x y ↦ ζ ^ (dotProduct x y).val := rfl
+
 @[simp, grind =] theorem vecSpaceFourierMatrix_apply (p s : ℕ) (ζ : ℂ) (x y : Fin s → ZMod p) :
     vecSpaceFourierMatrix p s ζ x y = ζ ^ (dotProduct x y).val := rfl
+
 /-- When `NeZero p` and `ζ ^ p = 1`, `vecSpaceFourierMatrix` equals `piCyclicFourierMatrix`. -/
 theorem vecSpaceFourierMatrix_eq_piCyclicFourierMatrix {p s : ℕ} [NeZero p] {ζ : ℂ}
     (hζ : ζ ^ p = 1) :
@@ -99,22 +112,26 @@ theorem vecSpaceFourierMatrix_eq_piCyclicFourierMatrix {p s : ℕ} [NeZero p] {�
   rw [← show ((∑ r : Fin s, (x r).val * (y r).val : ℕ) : ZMod p) = dotProduct x y by
       simp [dotProduct, Nat.cast_sum, Nat.cast_mul],
     pow_zmod_val_eq_pow hζ, Finset.prod_pow_eq_pow_sum]
+
 /-- The finite-field trace Fourier matrix on `F` with `(x, y)`-entry
 `ζ ^ (Algebra.trace (ZMod (ringChar F)) F (x * y)).val`. -/
 noncomputable def finiteFieldTraceFourierMatrix (F : Type*) [Field F] (ζ : ℂ) :
     Matrix F F ℂ :=
   let _ : Algebra (ZMod (ringChar F)) F := @ZMod.algebra F _ (ringChar F) (ringChar.charP F)
   Matrix.of fun x y ↦ ζ ^ (Algebra.trace (ZMod (ringChar F)) F (x * y)).val
+
 theorem finiteFieldTraceFourierMatrix_def (F : Type*) [Field F] (ζ : ℂ) :
     finiteFieldTraceFourierMatrix F ζ =
       let _ : Algebra (ZMod (ringChar F)) F := @ZMod.algebra F _ (ringChar F) (ringChar.charP F)
       Matrix.of fun x y ↦ ζ ^ (Algebra.trace (ZMod (ringChar F)) F (x * y)).val := rfl
+
 theorem finiteFieldTraceFourierMatrix_apply (F : Type*) [Field F]
     [alg : Algebra (ZMod (ringChar F)) F] (ζ : ℂ) (x y : F) :
     finiteFieldTraceFourierMatrix F ζ x y =
       ζ ^ (Algebra.trace (ZMod (ringChar F)) F (x * y)).val := by
   have heq : alg = @ZMod.algebra F _ (ringChar F) (ringChar.charP F) := Subsingleton.elim _ _
   subst heq; rfl
+
 /-- Over `ZMod p` for prime `p` with `ζ ^ p = 1`, `finiteFieldTraceFourierMatrix` equals
 `cyclicFourierMatrix p ζ`. -/
 theorem finiteFieldTraceFourierMatrix_zmod_eq {p : ℕ} [Fact p.Prime] {ζ : ℂ} (hζ : ζ ^ p = 1) :
@@ -135,33 +152,44 @@ theorem finiteFieldTraceFourierMatrix_zmod_eq {p : ℕ} [Fact p.Prime] {ζ : ℂ
   ext x y; rw [finiteFieldTraceFourierMatrix_apply, cyclicFourierMatrix_apply, ← hcast,
     FiniteField.algebraMap_trace_eq_sum_pow, hcard, Finset.sum_range_one, pow_zero, pow_one,
     pow_zmod_val_mul hζ]
+
 /-- The row-submatrix of `F : Matrix G G ℂ` indexed by rows in `X : Finset G`. -/
 def fourierSubmatrix {G : Type*} (F : Matrix G G ℂ) (X : Finset G) : Matrix X G ℂ :=
   F.submatrix Subtype.val id
+
 theorem fourierSubmatrix_def {G : Type*} (F : Matrix G G ℂ) (X : Finset G) :
     fourierSubmatrix F X = F.submatrix Subtype.val id := rfl
+
 @[simp, grind =] theorem fourierSubmatrix_apply {G : Type*} (F : Matrix G G ℂ) (X : Finset G)
     (x : X) (y : G) : fourierSubmatrix F X x y = F x.1 y := rfl
+
 /-- The diagonal modulation operator `M_j : Matrix X X ℂ` with diagonal entries `F x.1 j`. -/
 def fourierModulation {G : Type*} [DecidableEq G] (F : Matrix G G ℂ) (X : Finset G) (j : G) :
     Matrix X X ℂ := Matrix.diagonal fun x ↦ F x.1 j
+
 theorem fourierModulation_def {G : Type*} [DecidableEq G] (F : Matrix G G ℂ) (X : Finset G)
     (j : G) : fourierModulation F X j = Matrix.diagonal fun x ↦ F x.1 j := rfl
+
 @[simp, grind =] theorem fourierModulation_apply {G : Type*} [DecidableEq G] (F : Matrix G G ℂ)
     (X : Finset G) (j : G) (x y : X) :
     fourierModulation F X j x y = if x = y then F x.1 j else 0 := Matrix.diagonal_apply _ x y
+
 theorem fourierModulation_mulVec_one {G : Type*} [DecidableEq G] (F : Matrix G G ℂ) (X : Finset G)
     (j : G) :
     fourierModulation F X j *ᵥ (fun _ : X ↦ (1 : ℂ)) = fun x : X ↦ fourierSubmatrix F X x j := by
   ext x; simp [fourierModulation_def, Matrix.mulVec_diagonal]
+
 /-- Zeroing out rows outside `X` in `F : Matrix G G ℂ` yields `indicatorFourierMatrix F X`. -/
 def indicatorFourierMatrix {G : Type*} [DecidableEq G] (F : Matrix G G ℂ) (X : Finset G) :
     Matrix G G ℂ := Matrix.of fun x y ↦ if x ∈ X then F x y else 0
+
 theorem indicatorFourierMatrix_def {G : Type*} [DecidableEq G] (F : Matrix G G ℂ) (X : Finset G) :
     indicatorFourierMatrix F X = Matrix.of fun x y ↦ if x ∈ X then F x y else 0 := rfl
+
 @[simp, grind =] theorem indicatorFourierMatrix_apply {G : Type*} [DecidableEq G]
     (F : Matrix G G ℂ) (X : Finset G) (x y : G) :
     indicatorFourierMatrix F X x y = if x ∈ X then F x y else 0 := rfl
+
 /-- The indicator-masked Fourier matrix has the same Gram matrix as `fourierSubmatrix F X`. -/
 theorem indicatorFourierMatrix_gram_eq {G : Type*} [Fintype G] [DecidableEq G]
     (F : Matrix G G ℂ) (X : Finset G) :
@@ -173,6 +201,7 @@ theorem indicatorFourierMatrix_gram_eq {G : Type*} [Fintype G] [DecidableEq G]
       (if x ∈ X then F x z else 0) = if x ∈ X then star (F x y) * F x z else 0 by
         by_cases hx : x ∈ X <;> simp [hx],
     Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_coe_sort X fun x ↦ star (F x y) * F x z]
+
 /-- Modulating the indicator vector `1_X` yields column `j` of `indicatorFourierMatrix F X`. -/
 theorem toEuclideanLin_diagonal_indicator {G : Type*} [Fintype G] [DecidableEq G]
     (F : Matrix G G ℂ) (X : Finset G) (j : G) :
@@ -181,12 +210,14 @@ theorem toEuclideanLin_diagonal_indicator {G : Type*} [Fintype G] [DecidableEq G
       frameCol (indicatorFourierMatrix F X) j := by
   ext x; simp only [Matrix.toLpLin_apply, Matrix.mulVec_diagonal, frameCol_apply,
     indicatorFourierMatrix_apply]; by_cases hx : x ∈ X <;> simp [hx]
+
 private lemma card_filter_sub_zero {G : Type*} [AddCommGroup G] [DecidableEq G] (X : Finset G) :
     ((X ×ˢ X).filter fun p ↦ p.1 - p.2 = 0).card = X.card :=
   Finset.card_bij (fun p _ ↦ p.1) (fun _ hp ↦ (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).1)
     (fun _ hp₁ _ hp₂ h ↦ Prod.ext h ((sub_eq_zero.mp (Finset.mem_filter.mp hp₁).2).symm.trans
       (h.trans (sub_eq_zero.mp (Finset.mem_filter.mp hp₂).2))))
     (fun x hx ↦ ⟨(x, x), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hx, hx⟩, sub_self x⟩, rfl⟩)
+
 private lemma card_filter_sub_le {G : Type*} [AddCommGroup G] [DecidableEq G] (X : Finset G)
     (g : G) : ((X ×ˢ X).filter fun p ↦ p.1 - p.2 = g).card ≤ X.card :=
   Finset.card_le_card_of_injOn Prod.fst
@@ -207,10 +238,12 @@ row orthogonality `F * Fᴴ = (Fintype.card G : ℂ) • 1`. -/
 def IsAbelianFourierMatrix (F : Matrix G G ℂ) : Prop :=
   (∀ x y z, F x (y + z) = F x y * F x z) ∧ (∀ x y z, F (x + y) z = F x z * F y z) ∧
     F * Fᴴ = (Fintype.card G : ℂ) • (1 : Matrix G G ℂ)
+
 theorem isAbelianFourierMatrix_def (F : Matrix G G ℂ) :
     IsAbelianFourierMatrix F = ((∀ x y z, F x (y + z) = F x y * F x z) ∧
       (∀ x y z, F (x + y) z = F x z * F y z) ∧
       F * Fᴴ = (Fintype.card G : ℂ) • (1 : Matrix G G ℂ)) := rfl
+
 theorem isAbelianFourierMatrix_iff {F : Matrix G G ℂ} :
     IsAbelianFourierMatrix F ↔ (∀ x y z, F x (y + z) = F x y * F x z) ∧
       (∀ x y z, F (x + y) z = F x z * F y z) ∧
@@ -222,8 +255,11 @@ variable {F : Matrix G G ℂ} (hF : IsAbelianFourierMatrix F)
 include hF
 
 theorem map_add_right (x y z : G) : F x (y + z) = F x y * F x z := hF.1 x y z
+
 theorem map_add_left (x y z : G) : F (x + y) z = F x z * F y z := hF.2.1 x y z
+
 theorem mul_conjTranspose : F * Fᴴ = (Fintype.card G : ℂ) • (1 : Matrix G G ℂ) := hF.2.2
+
 /-- Column orthogonality `Fᴴ * F = (Fintype.card G : ℂ) • 1`. -/
 theorem conjTranspose_mul : Fᴴ * F = (Fintype.card G : ℂ) • (1 : Matrix G G ℂ) := by
   have hne : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -231,6 +267,7 @@ theorem conjTranspose_mul : Fᴴ * F = (Fintype.card G : ℂ) • (1 : Matrix G 
     rw [Matrix.mul_smul, hF.mul_conjTranspose, smul_smul, inv_mul_cancel₀ hne, one_smul])
   rw [Matrix.smul_mul] at hleft
   rw [← one_smul ℂ (Fᴴ * F), ← mul_inv_cancel₀ hne, mul_smul, hleft]
+
 theorem apply_zero_right (x : G) : F x 0 = 1 := by
   have hdiag : ∑ y : G, F x y * star (F x y) = (Fintype.card G : ℂ) := by
     simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using
@@ -239,52 +276,67 @@ theorem apply_zero_right (x : G) : F x 0 = 1 := by
     (hdiag ▸ Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
   exact mul_right_cancel₀ (left_ne_zero_of_mul hy)
     (by rw [← hF.map_add_right x 0 y, zero_add, one_mul])
+
 private theorem apply_nsmul_right (x y : G) (n : ℕ) : F x (n • y) = F x y ^ n := by
   induction n with
   | zero => simp [hF.apply_zero_right]
   | succ n ih => rw [succ_nsmul, hF.map_add_right, ih, pow_succ]
+
 theorem pow_card_eq_one (x y : G) : F x y ^ Fintype.card G = 1 := by
   rw [← hF.apply_nsmul_right, card_nsmul_eq_zero, hF.apply_zero_right]
+
 theorem apply_ne_zero (x y : G) : F x y ≠ 0 := fun h0 ↦ zero_ne_one <| by
   have hp := hF.pow_card_eq_one x y; rwa [h0, zero_pow Fintype.card_ne_zero] at hp
+
 theorem apply_zero_left (y : G) : F 0 y = 1 :=
   mul_right_cancel₀ (hF.apply_ne_zero 0 y) (by rw [← hF.map_add_left 0 0 y, zero_add, one_mul])
+
 theorem norm_apply (x y : G) : ‖F x y‖ = 1 :=
   Complex.norm_eq_one_of_pow_eq_one (hF.pow_card_eq_one x y) Fintype.card_ne_zero
+
 theorem star_apply_eq_neg_right (x y : G) : star (F x y) = F x (-y) :=
   mul_left_cancel₀ (hF.apply_ne_zero x y) <| by
     rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hF.norm_apply, one_pow,
       Complex.ofReal_one, ← hF.map_add_right, add_neg_cancel, hF.apply_zero_right]
+
 theorem star_apply_eq_neg_left (x y : G) : star (F x y) = F (-x) y :=
   mul_left_cancel₀ (hF.apply_ne_zero x y) <| by
     rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hF.norm_apply, one_pow,
       Complex.ofReal_one, ← hF.map_add_left, add_neg_cancel, hF.apply_zero_left]
+
 theorem map_sub_right (x y z : G) : F x (y - z) = F x y * star (F x z) := by
   rw [sub_eq_add_neg, hF.map_add_right, hF.star_apply_eq_neg_right]
+
 theorem map_sub_left (x y z : G) : F (x - y) z = F x z * star (F y z) := by
   rw [sub_eq_add_neg, hF.map_add_left, hF.star_apply_eq_neg_left]
+
 theorem sum_row_eq_ite (x : G) :
     ∑ y : G, F x y = if x = 0 then (Fintype.card G : ℂ) else 0 := by
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, hF.apply_zero_left, Matrix.one_apply] using
     congrFun (congrFun hF.mul_conjTranspose x) 0
+
 theorem sum_col_eq_ite (y : G) :
     ∑ x : G, F x y = if y = 0 then (Fintype.card G : ℂ) else 0 := by
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, hF.apply_zero_right, Matrix.one_apply,
     eq_comm] using congrFun (congrFun hF.conjTranspose_mul 0) y
+
 theorem sum_mul_star_row (x₁ x₂ : G) :
     ∑ y : G, F x₁ y * star (F x₂ y) = if x₁ = x₂ then (Fintype.card G : ℂ) else 0 := by
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] using
     congrFun (congrFun hF.mul_conjTranspose x₁) x₂
+
 theorem sum_star_col_mul (y₁ y₂ : G) :
     ∑ x : G, star (F x y₁) * F x y₂ = if y₁ = y₂ then (Fintype.card G : ℂ) else 0 := by
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] using
     congrFun (congrFun hF.conjTranspose_mul y₁) y₂
+
 private lemma sum_erase_zero_col {y : G} (hy : y ≠ 0) :
     ∑ x ∈ Finset.univ.erase (0 : G), F x y = -1 := by
   have htot := hF.sum_col_eq_ite y
   rw [ite_eq_right_iff.mpr fun h ↦ (hy h).elim,
     ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (0 : G)), hF.apply_zero_left] at htot
   exact eq_neg_of_add_eq_zero_right htot
+
 private lemma sum_erase_zero_star_row {x : G} (hx : x ≠ 0) :
     ∑ y ∈ Finset.univ.erase (0 : G), star (F x y) = -1 := by
   have htot := congrArg star (hF.sum_row_eq_ite x)
@@ -298,7 +350,9 @@ def rowAddChar (x : G) : AddChar G ℂ where
   toFun := F x
   map_zero_eq_one' := hF.apply_zero_right x
   map_add_eq_mul' := hF.map_add_right x
+
 @[simp, grind =] theorem rowAddChar_apply (x y : G) : hF.rowAddChar x y = F x y := rfl
+
 /-- Every row-submatrix of an abelian Fourier matrix is a `|G|`-tight frame matrix. -/
 theorem isTightFrameMatrix_fourierSubmatrix (X : Finset G) :
     IsTightFrameMatrix (fourierSubmatrix F X) (Fintype.card G) := by
@@ -308,9 +362,11 @@ theorem isTightFrameMatrix_fourierSubmatrix (X : Finset G) :
   by_cases h : x₁ = x₂
   · subst h; simp
   · simp [h, show x₁.1 ≠ x₂.1 from fun hval ↦ h (Subtype.ext hval)]
+
 theorem norm_frameCol_sq_fourierSubmatrix (X : Finset G) (j : G) :
     ‖frameCol (fourierSubmatrix F X) j‖ ^ 2 = (X.card : ℝ) := by
   simp [EuclideanSpace.norm_sq_eq, hF.norm_apply]
+
 private lemma eq_card_of_isETF_fourierSubmatrix {X : Finset G} (hX : X.Nonempty) {A b a : ℝ}
     (hETF : IsETF (fourierSubmatrix F X) A b a) : A = Fintype.card G ∧ b = X.card := by
   obtain ⟨x₀, hx₀⟩ := hX
@@ -319,6 +375,7 @@ private lemma eq_card_of_isETF_fourierSubmatrix {X : Finset G} (hX : X.Nonempty)
   have h2 := congrFun (congrFun (hF.isTightFrameMatrix_fourierSubmatrix X).2 ⟨x₀, hx₀⟩) ⟨x₀, hx₀⟩
   simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1 h2
   exact Complex.ofReal_inj.mp (h1.symm.trans h2)
+
 /-- Column inner products of `fourierSubmatrix F X` express as character sums over `X`. -/
 theorem inner_frameCol_fourierSubmatrix (X : Finset G) (y z : G) :
     ⟪frameCol (fourierSubmatrix F X) y, frameCol (fourierSubmatrix F X) z⟫_ℂ =
@@ -328,6 +385,7 @@ theorem inner_frameCol_fourierSubmatrix (X : Finset G) (y z : G) :
   rw [Finset.sum_coe_sort X fun x ↦ star (F x y) * F x z]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [hF.star_apply_eq_neg_right, ← hF.map_add_right, neg_add_eq_sub]
+
 /-- Squared inner-product norms of `fourierSubmatrix F X` expand as the Fourier transform of the
 difference multiplicity function. -/
 theorem norm_sq_inner_frameCol_fourierSubmatrix (X : Finset G) (y z : G) :
@@ -341,6 +399,7 @@ theorem norm_sq_inner_frameCol_fourierSubmatrix (X : Finset G) (y z : G) :
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [Finset.sum_congr rfl fun _ hp ↦ by rw [(Finset.mem_filter.mp hp).2],
       Finset.sum_const, nsmul_eq_mul]
+
 /-- Forward difference-set ETF theorem: a nonempty `(v, k, l)`-difference set yields a
 `(v, k, √(k - l))`-ETF. -/
 theorem isETF_fourierSubmatrix_of_isDifferenceSet {X : Finset G} (hX : X.Nonempty)
@@ -356,6 +415,7 @@ theorem isETF_fourierSubmatrix_of_isDifferenceSet {X : Finset G} (hX : X.Nonempt
       Finset.sum_congr rfl fun _ hg ↦ by rw [hD.card_filter_sub_eq (Finset.mem_erase.mp hg).1],
       ← Finset.mul_sum, hF.sum_erase_zero_col (sub_ne_zero.mpr hyz.symm)]; push_cast; ring
   rw [← Real.sqrt_sq (norm_nonneg _), Complex.ofReal_inj.mp hsq]
+
 /-- Reverse difference-set ETF theorem: when `1 < Fintype.card G`, any ETF row-submatrix of `F`
 arises from a difference set `X` with `A = |G|`, `b = #X`, and `a = √(#X - l)`. -/
 theorem isDifferenceSet_of_isETF_fourierSubmatrix {X : Finset G} (hv : 1 < Fintype.card G)
@@ -400,6 +460,7 @@ theorem isDifferenceSet_of_isETF_fourierSubmatrix {X : Finset G} (hv : 1 < Finty
   exact ⟨l, card_filter_sub_le X d₀, hD, by
     rw [← show a ^ 2 = (X.card : ℝ) - l by linarith [hinv d₀ hd₀],
       Real.sqrt_sq hETF.2.coherence_nonneg]⟩
+
 /-- Equivalence between difference sets in `(G, +)` and ETF row-submatrices of `F`. -/
 theorem isETF_fourierSubmatrix_iff_isDifferenceSet {X : Finset G} (hX : X.Nonempty) :
     (∃ a, IsETF (fourierSubmatrix F X) (Fintype.card G) X.card a) ↔
@@ -411,6 +472,7 @@ theorem isETF_fourierSubmatrix_iff_isDifferenceSet {X : Finset G} (hX : X.Nonemp
     refine ⟨fun _ ↦ ⟨0, rfl, rfl, fun d hd ↦ (hd (Subsingleton.elim d 0)).elim⟩, fun _ ↦
       ⟨0, hF.isTightFrameMatrix_fourierSubmatrix X, ⟨Nat.cast_pos.mpr hX.card_pos, le_rfl,
         hF.norm_frameCol_sq_fourierSubmatrix X, fun y z hyz ↦ (hyz (Subsingleton.elim y z)).elim⟩⟩⟩
+
 /-- Parameter-free equivalence: `fourierSubmatrix F X` is an ETF for some `(A, b, a)` iff `X` is a
 difference set (when `X.Nonempty`). -/
 theorem isETF_params_iff_isDifferenceSet {X : Finset G} (hX : X.Nonempty) :
@@ -419,17 +481,21 @@ theorem isETF_params_iff_isDifferenceSet {X : Finset G} (hX : X.Nonempty) :
   rw [← hF.isETF_fourierSubmatrix_iff_isDifferenceSet hX]
   refine ⟨fun ⟨A, b, a, hETF⟩ ↦ ?_, fun ⟨a, ha⟩ ↦ ⟨Fintype.card G, X.card, a, ha⟩⟩
   obtain ⟨hA, hb⟩ := hF.eq_card_of_isETF_fourierSubmatrix hX hETF; exact ⟨a, hA ▸ hb ▸ hETF⟩
+
 theorem fourierModulation_zero (X : Finset G) : fourierModulation F X 0 = 1 := by
   ext x y; simp [Matrix.one_apply, hF.apply_zero_right]
+
 theorem fourierModulation_add (X : Finset G) (j k : G) :
     fourierModulation F X (j + k) = fourierModulation F X j * fourierModulation F X k := by
   simp only [fourierModulation_def, Matrix.diagonal_mul_diagonal]
   congr 1; ext x; exact hF.map_add_right x.1 j k
+
 theorem fourierModulation_neg (X : Finset G) (j : G) :
     fourierModulation F X (-j) = (fourierModulation F X j)ᴴ := by
   ext x y; by_cases hxy : x = y
   · subst hxy; simp [hF.star_apply_eq_neg_right]
   · simp [hxy, Ne.symm hxy]
+
 /-- Every modulation matrix `fourierModulation F X j` is unitary. -/
 theorem fourierModulation_mem_unitaryGroup (X : Finset G) (j : G) :
     fourierModulation F X j ∈ Matrix.unitaryGroup X ℂ := by
@@ -437,14 +503,17 @@ theorem fourierModulation_mem_unitaryGroup (X : Finset G) (j : G) :
   change fourierModulation F X j * (fourierModulation F X j)ᴴ = 1
   rw [← hF.fourierModulation_neg, ← hF.fourierModulation_add, add_neg_cancel,
     hF.fourierModulation_zero]
+
 /-- The unitary representation `Multiplicative G →* Matrix.unitaryGroup X ℂ` of modulations. -/
 def fourierModulationHom (X : Finset G) : Multiplicative G →* Matrix.unitaryGroup X ℂ where
   toFun j := ⟨fourierModulation F X j.toAdd, hF.fourierModulation_mem_unitaryGroup X j.toAdd⟩
   map_one' := Subtype.ext (hF.fourierModulation_zero X)
   map_mul' j k := Subtype.ext (hF.fourierModulation_add X j.toAdd k.toAdd)
+
 @[simp, grind =] theorem coe_fourierModulationHom_apply (X : Finset G) (j : G) :
     (hF.fourierModulationHom X (Multiplicative.ofAdd j) : Matrix X X ℂ) =
       fourierModulation F X j := rfl
+
 /-- Applying `fourierModulation F X j` to `frameCol (fourierSubmatrix F X) k` yields column
 `j + k`. -/
 theorem toEuclideanLin_fourierModulation_frameCol (X : Finset G) (j k : G) :
@@ -452,6 +521,7 @@ theorem toEuclideanLin_fourierModulation_frameCol (X : Finset G) (j k : G) :
       frameCol (fourierSubmatrix F X) (j + k) := by
   ext x; change (fourierModulation F X j *ᵥ fun y : X ↦ F y.1 k) x = F x.1 (j + k)
   rw [fourierModulation_def, Matrix.mulVec_diagonal, hF.map_add_right]
+
 /-- The modulated indicator orbit is a `(Fintype.card G)`-tight frame for its span. -/
 theorem isTightFrame_indicatorFourierMatrix_span (X : Finset G) :
     InnerProductSpace.IsTightFrame ℂ
@@ -494,6 +564,7 @@ theorem isTightFrame_indicatorFourierMatrix_span (X : Finset G) :
       (Fintype.card G : ℝ) * ‖v‖ ^ 2 := by simp_rw [hin]; rw [htsum, hnorm]
   exact ⟨Summable.of_finite, by rw [tsum_fintype]; exact hsum_eq.ge,
     by rw [tsum_fintype]; exact hsum_eq.le⟩
+
 /-- The modulated indicator orbit has constant coherence iff `X` is a difference set. -/
 theorem hasConstantCoherence_indicatorFourierMatrix_span_iff {X : Finset G} (hX : X.Nonempty) :
     (∃ a, InnerProductSpace.HasConstantCoherence ℂ
@@ -534,6 +605,7 @@ theorem isAbelianFourierMatrix_cyclicFourierMatrix {m : ℕ} [NeZero m] {ζ : �
     · simp [hxy, Nat.not_dvd_of_pos_of_lt
         (Nat.pos_of_ne_zero fun h0 ↦ hxy (sub_eq_zero.mp ((ZMod.val_eq_zero _).mp h0)))
         (ZMod.val_lt _)]
+
 /-- `piCyclicFourierMatrix m ζ` is an abelian Fourier matrix for primitive roots `ζ r`. -/
 theorem isAbelianFourierMatrix_piCyclicFourierMatrix {k : ℕ} {m : Fin k → ℕ}
     [∀ r, NeZero (m r)] {ζ : Fin k → ℂ} (hζ : ∀ r, IsPrimitiveRoot (ζ r) (m r)) :
@@ -560,11 +632,13 @@ theorem isAbelianFourierMatrix_piCyclicFourierMatrix {k : ℕ} {m : Fin k → �
         by_contra hall; push Not at hall; exact hxy (funext hall)
       rw [ite_eq_right_iff.mpr fun h ↦ (hxy h).elim, mul_zero]
       exact Finset.prod_eq_zero (Finset.mem_univ r₀) (by simp [hr₀])
+
 /-- `vecSpaceFourierMatrix p s ζ` is an abelian Fourier matrix when `IsPrimitiveRoot ζ p`. -/
 theorem isAbelianFourierMatrix_vecSpaceFourierMatrix {p s : ℕ} [NeZero p] {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ p) : IsAbelianFourierMatrix (vecSpaceFourierMatrix p s ζ) := by
   rw [vecSpaceFourierMatrix_eq_piCyclicFourierMatrix hζ.pow_eq_one]
   exact isAbelianFourierMatrix_piCyclicFourierMatrix (fun _ ↦ hζ)
+
 /-- `finiteFieldTraceFourierMatrix F ζ` is an abelian Fourier matrix for a finite field `F` and
 primitive `(ringChar F)`-th root of unity `ζ`. -/
 theorem isAbelianFourierMatrix_finiteFieldTraceFourierMatrix {F : Type*} [Field F] [Fintype F]
@@ -606,14 +680,18 @@ variable (F : Type*) [Field F] [Fintype F] [DecidableEq F]
 /-- The Paley ETF matrix restricting `finiteFieldTraceFourierMatrix F ζ` to quadratic residues. -/
 noncomputable def paleyETF (ζ : ℂ) : Matrix (FiniteField.quadraticResidues F) F ℂ :=
   fourierSubmatrix (finiteFieldTraceFourierMatrix F ζ) (FiniteField.quadraticResidues F)
+
 theorem paleyETF_def (ζ : ℂ) :
     paleyETF F ζ =
       fourierSubmatrix (finiteFieldTraceFourierMatrix F ζ) (FiniteField.quadraticResidues F) := rfl
+
 @[simp, grind =] theorem paleyETF_apply (ζ : ℂ) (x : FiniteField.quadraticResidues F) (y : F) :
     paleyETF F ζ x y = finiteFieldTraceFourierMatrix F ζ x.1 y := rfl
+
 /-- The quadratic-residue trace sum `∑ x ∈ QR(F), F_tr(x, 1)`. -/
 noncomputable def paleyTraceSum (ζ : ℂ) : ℂ :=
   ∑ x ∈ FiniteField.quadraticResidues F, finiteFieldTraceFourierMatrix F ζ x 1
+
 theorem paleyTraceSum_def (ζ : ℂ) :
     paleyTraceSum F ζ =
       ∑ x ∈ FiniteField.quadraticResidues F, finiteFieldTraceFourierMatrix F ζ x 1 := rfl
@@ -636,6 +714,7 @@ theorem isETF_paleyETF {ζ : ℂ} (hq : Fintype.card F % 4 = 3)
     rw [show (Fintype.card F - 1) / 2 = 2 * m + 1 by omega,
       show (Fintype.card F - 3) / 4 = m from rfl, show Fintype.card F = 4 * m + 3 by omega]
     push_cast; ring] at hETF
+
 /-- Explicit Gram entries of `paleyETF F ζ` in terms of `paleyTraceSum F ζ`. -/
 theorem paleyETF_gram_apply {ζ : ℂ} (hq : Fintype.card F % 4 = 3)
     (hζ : IsPrimitiveRoot ζ (ringChar F)) (y z : F) :
@@ -667,6 +746,7 @@ theorem paleyETF_gram_apply {ζ : ℂ} (hq : Fintype.card F % 4 = 3)
       conv_rhs => rw [← FiniteField.image_mul_left_quadraticResidues hneg_qr]
       rw [Finset.sum_image (fun _ _ _ _ h ↦ mul_left_cancel₀ (neg_ne_zero.mpr hne) h)]
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [hF.star_apply_eq_neg_left, hmul]; congr 1; ring
+
 /-- The Paley trace sum satisfies `paleyTraceSum F ζ + star (paleyTraceSum F ζ) = -1`. -/
 theorem paleyTraceSum_add_star {ζ : ℂ} (hq : Fintype.card F % 4 = 3)
     (hζ : IsPrimitiveRoot ζ (ringChar F)) :
@@ -682,6 +762,7 @@ theorem paleyTraceSum_add_star {ζ : ℂ} (hq : Fintype.card F % 4 = 3)
     ← Finset.sum_union FiniteField.disjoint_quadraticResidues_quadraticNonResidues,
     FiniteField.union_quadraticResidues_quadraticNonResidues]
   exact hF.sum_erase_zero_col one_ne_zero
+
 /-- The squared norm of `paleyTraceSum F ζ` equals `(Fintype.card F + 1) / 4`. -/
 theorem norm_sq_paleyTraceSum {ζ : ℂ} (hq : Fintype.card F % 4 = 3)
     (hζ : IsPrimitiveRoot ζ (ringChar F)) :
@@ -745,11 +826,13 @@ private lemma not_X_sub_one_pow_dvd_of_card_support_le {p : ℕ} [Fact p.Prime] 
       exact not_X_sub_one_pow_dvd_of_card_support_le k (derivative h) hderiv_ne
         (lt_of_le_of_lt ((Polynomial.natDegree_derivative_le h).trans (Nat.sub_le _ _)) hh_deg)
         hderiv_supp (Polynomial.pow_sub_one_dvd_derivative_of_pow_dvd hdvd_h)
+
 private lemma cyclotomic_eval_one_zmod_zero (p : ℕ) [Fact p.Prime] :
     (cyclotomic p ℤ).eval₂ (Int.castRingHom (ZMod p)) 1 = 0 := by
   have h1 := Polynomial.eval₂_hom (Int.castRingHom (ZMod p)) (1 : ℤ) (p := cyclotomic p ℤ)
   simp only [map_one, Polynomial.eval_one_cyclotomic_prime, map_natCast, ZMod.natCast_self] at h1
   exact h1
+
 private lemma cyclotomic_red_ker_and_prime_dvd (p : ℕ) [Fact p.Prime] :
     (∀ x : TauCeti.Cyclotomic p, TauCeti.Cyclotomic.evalRingHom (Int.castRingHom (ZMod p)) 1
       (cyclotomic_eval_one_zmod_zero p) x = 0 → TauCeti.Cyclotomic.zeta p - 1 ∣ x) ∧
@@ -803,6 +886,7 @@ private lemma cyclotomic_red_ker_and_prime_dvd (p : ℕ) [Fact p.Prime] :
     rw [map_sub, map_pow, map_sub, map_mul, hlift_X, map_one, hlift_self, hlift_C,
       Int.cast_natCast, sub_zero] at hmk
     exact ⟨liftE q, hmk⟩
+
 private lemma det_submatrix_cyclicFourierMatrix_complexRoot_ne_zero {p k : ℕ} [Fact p.Prime]
     (rows cols : Fin k ↪ ZMod p) :
     ((cyclicFourierMatrix p (TauCeti.Cyclotomic.complexRoot p)).submatrix rows cols).det ≠ 0 := by
@@ -911,6 +995,7 @@ private lemma det_submatrix_cyclicFourierMatrix_complexRoot_ne_zero {p k : ℕ} 
   exact not_X_sub_one_pow_dvd_of_card_support_le k g hg_ne hg_deg
     ((Finset.card_le_card hg_supp_sub).trans ((Finset.card_image_le).trans (by simp)))
     (by simpa [P, Polynomial.map_prod, hred_z] using Polynomial.map_dvd red hP_dvd)
+
 /-- **Chebotarëv's theorem on prime Fourier matrices**: for any prime `p`, primitive `p`-th root of
 unity `ζ : ℂ`, and embeddings `rows cols : Fin k ↪ ZMod p`, the `k × k` submatrix of
 `cyclicFourierMatrix p ζ` has nonzero determinant. -/
@@ -930,6 +1015,7 @@ theorem det_submatrix_cyclicFourierMatrix_ne_zero {p k : ℕ} [Fact p.Prime] {ζ
   rw [hcol, ← pow_mul, ← pow_zmod_val_mul hroot.pow_eq_one, ← mul_assoc,
     ← show ((r * (rows i).val * (cols j).val : ℕ) : ZMod p) = rows i * ((r : ZMod p) * cols j) by
       push_cast; simp [mul_comm, mul_left_comm], pow_zmod_val_eq_pow hroot.pow_eq_one]
+
 /-- Injective-map form of Chebotarëv's theorem. -/
 theorem det_submatrix_cyclicFourierMatrix_ne_zero_of_injective {p k : ℕ} [Fact p.Prime] {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ p) {rows cols : Fin k → ZMod p}
@@ -942,13 +1028,16 @@ end Chebotarev
 /-! ### Concrete witnesses and counterexamples -/
 section Witnesses
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+
 /-- For any primitive `7`-th root of unity `ζ`, `paleyETF (ZMod 7) ζ` is a `(7, 3, √2)`-ETF. -/
 theorem isETF_paleyETF_zmod_seven {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 7) :
     IsETF (paleyETF (ZMod 7) ζ) 7 3 (√2) := by
   have hchar : ringChar (ZMod 7) = 7 := ZMod.ringChar_zmod_n 7
   simpa [ZMod.card, show ((7 : ℝ) + 1) / 4 = 2 by norm_num] using
     isETF_paleyETF (F := ZMod 7) (by decide) (hchar.symm ▸ hζ)
+
 /-- `fourierSubmatrix (cyclicFourierMatrix 7 ζ) paleySevenDiffSet` is a `(7, 3, √2)`-ETF. -/
 theorem isETF_fourierSubmatrix_paleySevenDiffSet {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 7) :
     IsETF (fourierSubmatrix (cyclicFourierMatrix 7 ζ) Finset.paleySevenDiffSet) 7 3 (√2) := by
@@ -956,11 +1045,13 @@ theorem isETF_fourierSubmatrix_paleySevenDiffSet {ζ : ℂ} (hζ : IsPrimitiveRo
     |>.isETF_fourierSubmatrix_of_isDifferenceSet (X := Finset.paleySevenDiffSet) ⟨1, by simp⟩
       (by simpa [ZMod.card] using Finset.isDifferenceSet_paleySevenDiffSet)
   simpa [ZMod.card, show (3 : ℝ) - 1 = 2 by norm_num] using hETF
+
 /-- Positive non-vacuity witness: there exists a Paley `(7, 3, √2)`-ETF over `ZMod 7`. -/
 theorem exists_isETF_paley_zmod_seven :
     ∃ ζ : ℂ, IsPrimitiveRoot ζ 7 ∧ IsETF (paleyETF (ZMod 7) ζ) 7 3 (√2) :=
   ⟨Complex.exp (2 * Real.pi * Complex.I / 7), Complex.isPrimitiveRoot_exp 7 (by decide),
     isETF_paleyETF_zmod_seven (Complex.isPrimitiveRoot_exp 7 (by decide))⟩
+
 /-- Negative witness: `{0, 1, 2} ⊆ ZMod 7` is not an ETF for any parameters `(A, b, a)`. -/
 theorem not_isETF_fourierSubmatrix_zero_one_two_zmod_seven {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 7)
     (A b a : ℝ) :
@@ -972,6 +1063,7 @@ theorem not_isETF_fourierSubmatrix_zero_one_two_zmod_seven {ζ : ℂ} (hζ : IsP
   have hmul := hD.mul_sub_one_eq; rw [ZMod.card, hcard] at hmul
   rw [ZMod.card, hcard, show l = 1 by omega] at hD
   exact Finset.not_isDifferenceSet_zero_one_two_zmod_seven hD
+
 /-- Positive Chebotarëv witness for `p = 3`. -/
 theorem det_submatrix_cyclicFourierMatrix_three_witness {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 3) :
     ((cyclicFourierMatrix 3 ζ).submatrix
@@ -979,6 +1071,7 @@ theorem det_submatrix_cyclicFourierMatrix_three_witness {ζ : ℂ} (hζ : IsPrim
   det_submatrix_cyclicFourierMatrix_ne_zero_of_injective hζ
     (fun i j h ↦ by fin_cases i <;> fin_cases j <;> simp_all)
     (fun i j h ↦ by fin_cases i <;> fin_cases j <;> simp_all)
+
 /-- Sharpness witness for Chebotarëv's theorem: composite order `m = 4` has a singular minor. -/
 theorem det_submatrix_cyclicFourierMatrix_four_eq_zero :
     ((cyclicFourierMatrix 4 Complex.I).submatrix (fun i : Fin 2 ↦ if i = 0 then (0 : ZMod 4) else 2)

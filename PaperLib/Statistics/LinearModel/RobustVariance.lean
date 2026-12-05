@@ -78,32 +78,40 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 private lemma gramMatrix_inv_transpose (X : Matrix ι κ ℝ) :
     ((gramMatrix X)⁻¹)ᵀ = (gramMatrix X)⁻¹ := by
   rw [Matrix.transpose_nonsing_inv, gramMatrix_transpose]
+
 /-- Observation leverage score $h_i(X) = H(X)_{i, i}$ of unit `i` under design matrix `X`. -/
 noncomputable def olsLeverage (X : Matrix ι κ ℝ) (i : ι) : ℝ := olsHatMatrix X i i
+
 lemma olsLeverage_def (X : Matrix ι κ ℝ) : olsLeverage X = fun i ↦ olsHatMatrix X i i := by rfl
+
 @[grind =] lemma olsLeverage_apply (X : Matrix ι κ ℝ) (i : ι) :
     olsLeverage X i = olsHatMatrix X i i := by rfl
+
 private lemma olsHatMatrix_mul_self_uncond (X : Matrix ι κ ℝ) :
     olsHatMatrix X * olsHatMatrix X = olsHatMatrix X := by
   by_cases hX : IsUnit (gramMatrix X).det
   · exact olsHatMatrix_mul_self hX
   · have hinv : (gramMatrix X)⁻¹ = 0 := Matrix.nonsing_inv_apply_not_isUnit _ hX
     simp [olsHatMatrix_def, hinv]
+
 /-- Under full column rank, `olsHatMatrix X` fixes `X` on the left (`olsHatMatrix X * X = X`). -/
 theorem olsHatMatrix_mul_design {X : Matrix ι κ ℝ} (hX : IsUnit (gramMatrix X).det) :
     olsHatMatrix X * X = X :=
   olsHatMatrix_mul_left hX
+
 private lemma olsHatMatrix_apply_eq_dotProduct (X : Matrix ι κ ℝ) (i j : ι) :
     olsHatMatrix X i j = X i ⬝ᵥ ((gramMatrix X)⁻¹ *ᵥ X j) := by
   rw [olsHatMatrix_def, Matrix.mul_apply]
   simp only [Matrix.mul_apply, Matrix.transpose_apply, dotProduct, Matrix.mulVec, Finset.mul_sum,
     Finset.sum_mul, mul_assoc]
   exact Finset.sum_comm
+
 /-- Exact quadratic-form representation of observation leverage:
 $h_i(X) = X_i^{\mathsf{T}} (X^{\mathsf{T}} X)^{-1} X_i$. -/
 theorem olsLeverage_eq_quadForm (X : Matrix ι κ ℝ) (i : ι) :
     olsLeverage X i = X i ⬝ᵥ ((gramMatrix X)⁻¹ *ᵥ X i) :=
   olsHatMatrix_apply_eq_dotProduct X i i
+
 /-- Self-reproducing sum-of-squares identity: $h_i(X) = \sum_{j \in \iota} H(X)_{i, j}^2$. -/
 theorem olsLeverage_eq_sum_sq (X : Matrix ι κ ℝ) (i : ι) :
     olsLeverage X i = ∑ j : ι, olsHatMatrix X i j ^ 2 := by
@@ -113,9 +121,11 @@ theorem olsLeverage_eq_sum_sq (X : Matrix ι κ ℝ) (i : ι) :
   have hsymm : olsHatMatrix X j i = olsHatMatrix X i j :=
     congrFun (congrFun (olsHatMatrix_isSymm X) i) j
   rw [hsymm, sq]
+
 /-- Observation leverage scores are unconditionally nonnegative: `0 ≤ olsLeverage X i`. -/
 theorem olsLeverage_nonneg (X : Matrix ι κ ℝ) (i : ι) : 0 ≤ olsLeverage X i := by
   rw [olsLeverage_eq_sum_sq]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Observation leverage scores never exceed `1`: `olsLeverage X i ≤ 1`. -/
 theorem olsLeverage_le_one (X : Matrix ι κ ℝ) (i : ι) : olsLeverage X i ≤ 1 := by
   have hsq : olsLeverage X i ^ 2 ≤ olsLeverage X i := by
@@ -125,6 +135,7 @@ theorem olsLeverage_le_one (X : Matrix ι κ ℝ) (i : ι) : olsLeverage X i ≤
         Finset.single_le_sum (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
       _ = olsLeverage X i := (olsLeverage_eq_sum_sq X i).symm
   nlinarith
+
 /-- Under full column rank, the leverage scores sum to `Fintype.card κ`. -/
 theorem sum_olsLeverage {X : Matrix ι κ ℝ} (hX : IsUnit (gramMatrix X).det) :
     (∑ i : ι, olsLeverage X i) = (Fintype.card κ : ℝ) := by
@@ -143,6 +154,7 @@ theorem multipleOlsResidual_add (X : Matrix ι κ ℝ) (y₁ y₂ : ι → ℝ) 
   ext i
   simp only [multipleOlsResidual_apply, Pi.add_apply, multipleOlsEstimate_add, Matrix.mulVec_add]
   ring
+
 /-- Scalar homogeneity of `multipleOlsResidual X` in `c • y`. -/
 theorem multipleOlsResidual_smul (X : Matrix ι κ ℝ) (c : ℝ) (y : ι → ℝ) :
     multipleOlsResidual X (c • y) = c • multipleOlsResidual X y := by
@@ -150,91 +162,117 @@ theorem multipleOlsResidual_smul (X : Matrix ι κ ℝ) (c : ℝ) (y : ι → �
   simp only [multipleOlsResidual_apply, Pi.smul_apply, smul_eq_mul, multipleOlsEstimate_smul,
     Matrix.mulVec_smul]
   ring
+
 /-- Subtraction linearity of `multipleOlsResidual X` in `y₁ - y₂`. -/
 theorem multipleOlsResidual_sub (X : Matrix ι κ ℝ) (y₁ y₂ : ι → ℝ) :
     multipleOlsResidual X (y₁ - y₂) = multipleOlsResidual X y₁ - multipleOlsResidual X y₂ := by
   rw [sub_eq_add_neg, ← neg_one_smul ℝ y₂, multipleOlsResidual_add, multipleOlsResidual_smul,
     neg_one_smul, ← sub_eq_add_neg]
+
 /-- Leverage-adjustment weight $w_i^{(m)}(X) = ((1 - h_i(X))^m)^{-1}$ (`0` = EHW, `1` = HC2,
 `2` = HC3). -/
 noncomputable def hcWeight (m : ℕ) (X : Matrix ι κ ℝ) (i : ι) : ℝ :=
   ((1 - olsLeverage X i) ^ m)⁻¹
+
 lemma hcWeight_def (m : ℕ) (X : Matrix ι κ ℝ) :
     hcWeight m X = fun i ↦ ((1 - olsLeverage X i) ^ m)⁻¹ := by rfl
+
 @[grind =] lemma hcWeight_apply (m : ℕ) (X : Matrix ι κ ℝ) (i : ι) :
     hcWeight m X i = ((1 - olsLeverage X i) ^ m)⁻¹ := by rfl
+
 @[simp, grind =] lemma hcWeight_zero (X : Matrix ι κ ℝ) (i : ι) : hcWeight 0 X i = 1 := by
   simp [hcWeight_apply]
+
 @[simp, grind =] lemma hcWeight_one (X : Matrix ι κ ℝ) (i : ι) :
     hcWeight 1 X i = (1 - olsLeverage X i)⁻¹ := by simp [hcWeight_apply]
+
 lemma hcWeight_two (X : Matrix ι κ ℝ) (i : ι) :
     hcWeight 2 X i = ((1 - olsLeverage X i) ^ 2)⁻¹ := by rfl
+
 private lemma hcWeight_nonneg (m : ℕ) (X : Matrix ι κ ℝ) (i : ι) : 0 ≤ hcWeight m X i := by
   rw [hcWeight_apply]
   exact inv_nonneg.mpr (pow_nonneg (sub_nonneg.mpr (olsLeverage_le_one X i)) m)
+
 private lemma one_le_hcWeight (m : ℕ) {X : Matrix ι κ ℝ} {i : ι} (hl : olsLeverage X i < 1) :
     1 ≤ hcWeight m X i := by
   rw [hcWeight_apply]
   have hpos : 0 < 1 - olsLeverage X i := sub_pos.mpr hl
   exact one_le_inv₀ (pow_pos hpos m) |>.mpr
     (pow_le_one₀ hpos.le (sub_le_self 1 (olsLeverage_nonneg X i)))
+
 private lemma hcWeight_le_of_leverage_le (m : ℕ) {X : Matrix ι κ ℝ} {i : ι} {h : ℝ}
     (hh : h < 1) (hmax : olsLeverage X i ≤ h) :
     hcWeight m X i ≤ ((1 - h) ^ m)⁻¹ := by
   rw [hcWeight_apply]
   have hpos : 0 < 1 - h := sub_pos.mpr hh
   exact inv_anti₀ (pow_pos hpos m) (pow_le_pow_left₀ hpos.le (sub_le_sub_left hmax 1) m)
+
 /-- Heteroskedasticity-consistent sandwich meat matrix $M^{(m)}(X, y, w)$. -/
 noncomputable def hcMeatMatrix (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) : Matrix κ κ ℝ :=
   Matrix.of fun a b ↦ ∑ i : ι,
     hcWeight m X i * multipleOlsResidual X y i * multipleOlsResidual X w i * X i a * X i b
+
 lemma hcMeatMatrix_def (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) :
     hcMeatMatrix m X y w = Matrix.of fun a b ↦ ∑ i : ι,
       hcWeight m X i * multipleOlsResidual X y i * multipleOlsResidual X w i * X i a * X i b := by
   rfl
+
 @[simp, grind =] lemma hcMeatMatrix_apply (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) (a b : κ) :
     hcMeatMatrix m X y w a b = ∑ i : ι,
       hcWeight m X i * multipleOlsResidual X y i * multipleOlsResidual X w i * X i a * X i b := by
   rfl
+
 /-- Heteroskedasticity-consistent sandwich cross-covariance estimator
 $(X^{\mathsf{T}} X)^{-1} M^{(m)}(X, y, w) (X^{\mathsf{T}} X)^{-1}$. -/
 noncomputable def hcCrossCovMatrix (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) : Matrix κ κ ℝ :=
   (gramMatrix X)⁻¹ * hcMeatMatrix m X y w * (gramMatrix X)⁻¹
+
 lemma hcCrossCovMatrix_def (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) :
     hcCrossCovMatrix m X y w =
       (gramMatrix X)⁻¹ * hcMeatMatrix m X y w * (gramMatrix X)⁻¹ := by rfl
+
 @[grind =] lemma hcCrossCovMatrix_apply (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) (a b : κ) :
     hcCrossCovMatrix m X y w a b =
       ((gramMatrix X)⁻¹ * hcMeatMatrix m X y w * (gramMatrix X)⁻¹) a b := by rfl
+
 /-- Heteroskedasticity-consistent sandwich covariance estimator $\widehat{\Sigma}^{(m)}(X, y)$. -/
 noncomputable def hcCovMatrix (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) : Matrix κ κ ℝ :=
   hcCrossCovMatrix m X y y
+
 lemma hcCovMatrix_def (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) :
     hcCovMatrix m X y = hcCrossCovMatrix m X y y := by rfl
+
 @[grind =] lemma hcCovMatrix_apply (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) (a b : κ) :
     hcCovMatrix m X y a b =
       ((gramMatrix X)⁻¹ * hcMeatMatrix m X y y * (gramMatrix X)⁻¹) a b := by rfl
+
 @[simp, grind =] lemma hcCrossCovMatrix_self (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) :
     hcCrossCovMatrix m X y y = hcCovMatrix m X y := by rfl
+
 private lemma hcMeatMatrix_symm_arg (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) :
     hcMeatMatrix m X y w = hcMeatMatrix m X w y := by
   ext a b; simp only [hcMeatMatrix_apply]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma hcMeatMatrix_isSymm (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) :
     (hcMeatMatrix m X y w).IsSymm := by
   ext a b; simp only [Matrix.transpose_apply, hcMeatMatrix_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Symmetry of `hcCrossCovMatrix m X y w` in the outcome pair `(y, w)`. -/
 theorem hcCrossCovMatrix_symm_arg (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) :
     hcCrossCovMatrix m X y w = hcCrossCovMatrix m X w y := by
   rw [hcCrossCovMatrix_def, hcCrossCovMatrix_def, hcMeatMatrix_symm_arg]
+
 /-- Matrix symmetry of `hcCrossCovMatrix m X y w`. -/
 theorem hcCrossCovMatrix_isSymm (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) :
     (hcCrossCovMatrix m X y w).IsSymm := by
   rw [Matrix.IsSymm, hcCrossCovMatrix_def, Matrix.transpose_mul, Matrix.transpose_mul,
     gramMatrix_inv_transpose, (hcMeatMatrix_isSymm m X y w).eq, Matrix.mul_assoc]
+
 /-- Matrix symmetry of `hcCovMatrix m X y`. -/
 theorem hcCovMatrix_isSymm (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) :
     (hcCovMatrix m X y).IsSymm := hcCrossCovMatrix_isSymm m X y y
+
 /-- Exact quadratic expansion of `hcCovMatrix m X (y - c • w)`. -/
 theorem hcCovMatrix_sub_smul (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) (c : ℝ) :
     hcCovMatrix m X (y - c • w) =
@@ -251,6 +289,7 @@ theorem hcCovMatrix_sub_smul (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ)
   rw [hmeat]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul,
     Matrix.smul_mul]
+
 /-- Exact quadratic-form representation of `hcCovMatrix m X y`. -/
 theorem hcCovMatrix_quadForm_eq (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) (v : κ → ℝ) :
     v ⬝ᵥ (hcCovMatrix m X y *ᵥ v) =
@@ -289,9 +328,11 @@ theorem hcCovMatrix_quadForm_eq (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ
                 ∑ b : κ, X i b * u b) * (X i a * u a) :=
             Finset.sum_congr rfl fun _ _ ↦ by ring
           rw [hpull, ← Finset.mul_sum]; ring
+
 private lemma single_one_dotProduct_mulVec (M : Matrix κ κ ℝ) (k : κ) :
     Pi.single k (1 : ℝ) ⬝ᵥ (M *ᵥ Pi.single k (1 : ℝ)) = M k k := by
   simp [dotProduct, Matrix.mulVec, Pi.single_apply]
+
 /-- Positive semidefiniteness of `hcCovMatrix m X y`. -/
 theorem posSemidef_hcCovMatrix (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) :
     (hcCovMatrix m X y).PosSemidef := by
@@ -300,11 +341,13 @@ theorem posSemidef_hcCovMatrix (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ)
   simpa only [star_trivial, hcCovMatrix_quadForm_eq] using
     Finset.sum_nonneg fun i _ ↦
       mul_nonneg (mul_nonneg (hcWeight_nonneg m X i) (sq_nonneg _)) (sq_nonneg _)
+
 /-- Every diagonal entry of `hcCovMatrix m X y` is nonnegative. -/
 theorem hcCovMatrix_diag_nonneg (m : ℕ) (X : Matrix ι κ ℝ) (y : ι → ℝ) (k : κ) :
     0 ≤ hcCovMatrix m X y k k := by
   have h := (posSemidef_hcCovMatrix m X y).dotProduct_mulVec_nonneg (Pi.single k (1 : ℝ))
   rwa [star_trivial, single_one_dotProduct_mulVec] at h
+
 /-- Nonnegativity of the diagonal quadratic polynomial associated with `y - c • w`. -/
 theorem hcCovMatrix_diag_nonneg_of_sub_smul (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ)
     (c : ℝ) (k : κ) :
@@ -313,6 +356,7 @@ theorem hcCovMatrix_diag_nonneg_of_sub_smul (m : ℕ) (X : Matrix ι κ ℝ) (y 
   have h := hcCovMatrix_diag_nonneg m X (y - c • w) k
   rwa [hcCovMatrix_sub_smul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
     Matrix.smul_apply, smul_eq_mul, smul_eq_mul] at h
+
 /-- Diagonal Cauchy--Schwarz inequality for `hcCrossCovMatrix m X y w`. -/
 theorem sq_hcCrossCovMatrix_diag_le (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι → ℝ) (k : κ) :
     hcCrossCovMatrix m X y w k k ^ 2 ≤ hcCovMatrix m X y k k * hcCovMatrix m X w k k := by
@@ -334,6 +378,7 @@ theorem sq_hcCrossCovMatrix_diag_le (m : ℕ) (X : Matrix ι κ ℝ) (y w : ι �
     have hcalc : C * (A - 2 * (B / C) * B + (B / C) ^ 2 * C) = A * C - B ^ 2 := by
       field_simp [hCpos.ne']; ring
     linarith
+
 /-- Loewner lower bound comparing HC$m$ against EHW (`m = 0`) when `∀ i, olsLeverage X i < 1`. -/
 theorem posSemidef_hcCovMatrix_sub_ehw (m : ℕ) {X : Matrix ι κ ℝ}
     (hl : ∀ i, olsLeverage X i < 1) (y : ι → ℝ) :
@@ -353,12 +398,14 @@ theorem posSemidef_hcCovMatrix_sub_ehw (m : ℕ) {X : Matrix ι κ ℝ}
       (hcWeight m X i - 1) *
         (multipleOlsResidual X y i ^ 2 * (X i ⬝ᵥ ((gramMatrix X)⁻¹ *ᵥ v)) ^ 2) := by ring
   rw [hfac]; exact mul_nonneg hw (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+
 /-- Diagonal inequality `hcCovMatrix 0 X y k k ≤ hcCovMatrix m X y k k` under `olsLeverage < 1`. -/
 theorem hcCovMatrix_diag_ge_ehw (m : ℕ) {X : Matrix ι κ ℝ}
     (hl : ∀ i, olsLeverage X i < 1) (y : ι → ℝ) (k : κ) :
     hcCovMatrix 0 X y k k ≤ hcCovMatrix m X y k k := by
   have hpsd := (posSemidef_hcCovMatrix_sub_ehw m hl y).dotProduct_mulVec_nonneg (Pi.single k 1)
   rw [star_trivial, single_one_dotProduct_mulVec, Matrix.sub_apply] at hpsd; linarith
+
 /-- Leverage-controlled diagonal inflation bound for HC$m$ relative to EHW (`m = 0`). -/
 theorem hcCovMatrix_diag_sub_ehw_le (m : ℕ) {X : Matrix ι κ ℝ} {h : ℝ}
     (hh : h < 1) (hmax : ∀ i, olsLeverage X i ≤ h) (y : ι → ℝ) (k : κ) :
@@ -389,33 +436,43 @@ section TreatmentInteractionDefs
 variable {ι κ : Type*}
 /-- Observation subtype `{i : ι // Z i = z}` of units assigned to treatment arm `z : Bool`. -/
 abbrev ArmIdx (Z : ι → Bool) (z : Bool) : Type _ := {i : ι // Z i = z}
+
 /-- Within-arm design matrix `Matrix (ArmIdx Z z) (Unit ⊕ κ) ℝ` with intercept `1` and `x`. -/
 def armDesign (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     Matrix (ArmIdx Z z) (Unit ⊕ κ) ℝ :=
   Matrix.of fun j c ↦ Sum.elim (fun _ ↦ 1) (fun k ↦ x j.1 k) c
+
 lemma armDesign_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     armDesign Z x z = Matrix.of fun j c ↦ Sum.elim (fun _ ↦ 1) (fun k ↦ x j.1 k) c := by rfl
+
 @[simp, grind =] lemma armDesign_apply_inl (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool)
     (j : ArmIdx Z z) (u : Unit) : armDesign Z x z j (Sum.inl u) = 1 := by rfl
+
 @[simp, grind =] lemma armDesign_apply_inr (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool)
     (j : ArmIdx Z z) (k : κ) : armDesign Z x z j (Sum.inr k) = x j.1 k := by rfl
+
 /-- Full treatment-covariate interaction design matrix `Matrix ι (Fin 2 ⊕ (κ ⊕ κ)) ℝ`
 representing `(1, Z_i, x_i, Z_i x_i)`. -/
 def interactionDesign (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) :
     Matrix ι (Fin 2 ⊕ (κ ⊕ κ)) ℝ :=
   Matrix.of fun i c ↦ Sum.elim (![1, if Z i then 1 else 0])
     (Sum.elim (fun k ↦ x i k) (fun k ↦ if Z i then x i k else 0)) c
+
 lemma interactionDesign_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) :
     interactionDesign Z x = Matrix.of fun i c ↦ Sum.elim (![1, if Z i then 1 else 0])
       (Sum.elim (fun k ↦ x i k) (fun k ↦ if Z i then x i k else 0)) c := by rfl
+
 @[simp, grind =] lemma interactionDesign_apply_inl_zero (Z : ι → Bool)
     (x : ι → EuclideanSpace ℝ κ) (i : ι) : interactionDesign Z x i (Sum.inl 0) = 1 := by rfl
+
 @[simp, grind =] lemma interactionDesign_apply_inl_one (Z : ι → Bool)
     (x : ι → EuclideanSpace ℝ κ) (i : ι) :
     interactionDesign Z x i (Sum.inl 1) = if Z i then 1 else 0 := by rfl
+
 @[simp, grind =] lemma interactionDesign_apply_inr_inl (Z : ι → Bool)
     (x : ι → EuclideanSpace ℝ κ) (i : ι) (k : κ) :
     interactionDesign Z x i (Sum.inr (Sum.inl k)) = x i k := by rfl
+
 @[simp, grind =] lemma interactionDesign_apply_inr_inr (Z : ι → Bool)
     (x : ι → EuclideanSpace ℝ κ) (i : ι) (k : κ) :
     interactionDesign Z x i (Sum.inr (Sum.inr k)) = if Z i then x i k else 0 := by rfl
@@ -423,17 +480,22 @@ section ArmSampleMoments
 variable [Fintype ι]
 /-- Finite set `{i ∈ univ | Z i = z}` of observations in treatment arm `z : Bool`. -/
 def olsArmSet (Z : ι → Bool) (z : Bool) : Finset ι := Finset.univ.filter fun i ↦ Z i = z
+
 lemma olsArmSet_def (Z : ι → Bool) (z : Bool) :
     olsArmSet Z z = Finset.univ.filter fun i ↦ Z i = z := by rfl
+
 @[simp, grind =] lemma mem_olsArmSet (Z : ι → Bool) (z : Bool) (i : ι) :
     i ∈ olsArmSet Z z ↔ Z i = z := by simp [olsArmSet_def]
+
 @[simp] lemma card_armIdx (Z : ι → Bool) (z : Bool) :
     Fintype.card (ArmIdx Z z) = (olsArmSet Z z).card :=
   Fintype.card_of_subtype (olsArmSet Z z) (mem_olsArmSet Z z)
+
 private lemma sum_armIdx_eq_sum_olsArmSet {α : Type*} [AddCommMonoid α]
     (Z : ι → Bool) (z : Bool) (f : ι → α) :
     (∑ j : ArmIdx Z z, f j.1) = ∑ i ∈ olsArmSet Z z, f i :=
   (Finset.sum_subtype (olsArmSet Z z) (mem_olsArmSet Z z) f).symm
+
 private lemma sum_univ_eq_sum_armIdx_true_add_false {α : Type*} [AddCommMonoid α]
     (Z : ι → Bool) (f : ι → α) :
     (∑ i : ι, f i) = (∑ j : ArmIdx Z true, f j.1) + (∑ j : ArmIdx Z false, f j.1) := by
@@ -441,64 +503,81 @@ private lemma sum_univ_eq_sum_armIdx_true_add_false {α : Type*} [AddCommMonoid 
   have h := (Finset.sum_filter_add_sum_filter_not (s := Finset.univ)
     (p := fun i : ι ↦ Z i = true) f).symm
   simpa [olsArmSet_def] using h
+
 lemma card_olsArmSet_true_add_false (Z : ι → Bool) :
     (olsArmSet Z true).card + (olsArmSet Z false).card = Fintype.card ι := by
   have h := sum_univ_eq_sum_armIdx_true_add_false Z (fun _ : ι ↦ (1 : ℕ))
   simpa [sum_armIdx_eq_sum_olsArmSet Z true, sum_armIdx_eq_sum_olsArmSet Z false] using h.symm
+
 /-- Within-arm sample mean $\bar{y}_z = n_z^{-1} \sum_{Z_i = z} y_i$. -/
 noncomputable def olsArmMean (Z : ι → Bool) (y : ι → ℝ) (z : Bool) : ℝ :=
   (∑ i ∈ olsArmSet Z z, y i) / ((olsArmSet Z z).card : ℝ)
+
 lemma olsArmMean_def (Z : ι → Bool) (y : ι → ℝ) :
     olsArmMean Z y = fun z ↦ (∑ i ∈ olsArmSet Z z, y i) / ((olsArmSet Z z).card : ℝ) := by rfl
+
 @[grind =] lemma olsArmMean_apply (Z : ι → Bool) (y : ι → ℝ) (z : Bool) :
     olsArmMean Z y z = (∑ i ∈ olsArmSet Z z, y i) / ((olsArmSet Z z).card : ℝ) := by rfl
+
 /-- Within-arm covariate mean vector $\bar{x}_{z, k} = n_z^{-1} \sum_{Z_i = z} x_{i, k}$. -/
 noncomputable def armMeanX (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) (k : κ) : ℝ :=
   olsArmMean Z (fun i ↦ x i k) z
+
 lemma armMeanX_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     armMeanX Z x z = fun k ↦ olsArmMean Z (fun i ↦ x i k) z := by rfl
+
 @[simp, grind =] lemma armMeanX_apply (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (z : Bool) (k : κ) : armMeanX Z x z k = olsArmMean Z (fun i ↦ x i k) z := by rfl
+
 /-- Bessel-corrected within-arm outcome sample variance $S_{y(z)}^2$. -/
 noncomputable def armOutcomeVar (Z : ι → Bool) (y : ι → ℝ) (z : Bool) : ℝ :=
   (∑ i ∈ olsArmSet Z z, (y i - olsArmMean Z y z) ^ 2) / (((olsArmSet Z z).card : ℝ) - 1)
+
 lemma armOutcomeVar_def (Z : ι → Bool) (y : ι → ℝ) (z : Bool) :
     armOutcomeVar Z y z =
       (∑ i ∈ olsArmSet Z z, (y i - olsArmMean Z y z) ^ 2) / (((olsArmSet Z z).card : ℝ) - 1) := by
   rfl
+
 @[grind =] lemma armOutcomeVar_apply (Z : ι → Bool) (y : ι → ℝ) (z : Bool) :
     armOutcomeVar Z y z =
       (∑ i ∈ olsArmSet Z z, (y i - olsArmMean Z y z) ^ 2) / (((olsArmSet Z z).card : ℝ) - 1) := by
   rfl
+
 /-- Bessel-corrected within-arm covariate sample covariance matrix $S_{xx, z}$. -/
 noncomputable def armCovariateCov (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (z : Bool) : Matrix κ κ ℝ :=
   Matrix.of fun a b ↦
     (∑ i ∈ olsArmSet Z z, (x i a - armMeanX Z x z a) * (x i b - armMeanX Z x z b)) /
       (((olsArmSet Z z).card : ℝ) - 1)
+
 lemma armCovariateCov_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     armCovariateCov Z x z = Matrix.of fun a b ↦
       (∑ i ∈ olsArmSet Z z, (x i a - armMeanX Z x z a) * (x i b - armMeanX Z x z b)) /
         (((olsArmSet Z z).card : ℝ) - 1) := by rfl
+
 @[simp, grind =] lemma armCovariateCov_apply (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (z : Bool) (a b : κ) :
     armCovariateCov Z x z a b =
       (∑ i ∈ olsArmSet Z z, (x i a - armMeanX Z x z a) * (x i b - armMeanX Z x z b)) /
         (((olsArmSet Z z).card : ℝ) - 1) := by rfl
+
 /-- Symmetry of the within-arm sample covariance matrix `armCovariateCov Z x z`. -/
 theorem armCovariateCov_isSymm (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     (armCovariateCov Z x z).IsSymm := by
   ext a b; simp only [Matrix.transpose_apply, armCovariateCov_apply]; congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 /-- Bessel-corrected within-arm sample cross-covariance vector $S_{y(z), x}$. -/
 noncomputable def armCrossCov (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) (k : κ) : ℝ :=
   (∑ i ∈ olsArmSet Z z, (y i - olsArmMean Z y z) * (x i k - armMeanX Z x z k)) /
     (((olsArmSet Z z).card : ℝ) - 1)
+
 lemma armCrossCov_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (y : ι → ℝ) (z : Bool) :
     armCrossCov Z x y z = fun k ↦
       (∑ i ∈ olsArmSet Z z, (y i - olsArmMean Z y z) * (x i k - armMeanX Z x z k)) /
         (((olsArmSet Z z).card : ℝ) - 1) := by rfl
+
 @[simp, grind =] lemma armCrossCov_apply (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) (k : κ) :
     armCrossCov Z x y z k =
@@ -510,32 +589,40 @@ variable [Fintype κ] [DecidableEq κ]
 noncomputable def armOlsSlope (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) : κ → ℝ :=
   fun k ↦ multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inr k)
+
 lemma armOlsSlope_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (y : ι → ℝ) (z : Bool) :
     armOlsSlope Z x y z =
       fun k ↦ multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inr k) := by rfl
+
 @[simp, grind =] lemma armOlsSlope_apply (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) (k : κ) :
     armOlsSlope Z x y z k =
       multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inr k) := by rfl
+
 /-- Within-arm OLS intercept $\hat{\alpha}_z \in \mathbb{R}$. -/
 noncomputable def armOlsIntercept (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) : ℝ :=
   multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inl ())
+
 lemma armOlsIntercept_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (y : ι → ℝ) (z : Bool) :
     armOlsIntercept Z x y z =
       multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inl ()) := by rfl
+
 @[grind =] lemma armOlsIntercept_apply (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) :
     armOlsIntercept Z x y z =
       multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inl ()) := by rfl
+
 /-- Slope-adjusted pseudo-outcome $D_{i, z} = y_i - \sum_{k \in \kappa} \hat{\beta}_{z, k}
 x_{i, k}$. -/
 noncomputable def armSlopeAdjusted (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) (i : ι) : ℝ :=
   y i - ∑ k : κ, armOlsSlope Z x y z k * x i k
+
 lemma armSlopeAdjusted_def (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) :
     armSlopeAdjusted Z x y z = fun i ↦ y i - ∑ k : κ, armOlsSlope Z x y z k * x i k := by rfl
+
 @[simp, grind =] lemma armSlopeAdjusted_apply (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) (i : ι) :
     armSlopeAdjusted Z x y z i = y i - ∑ k : κ, armOlsSlope Z x y z k * x i k := by rfl
@@ -547,21 +634,26 @@ variable {ι κ : Type*}
 private def interactionToArmTrue (β : Fin 2 ⊕ (κ ⊕ κ) → ℝ) : Unit ⊕ κ → ℝ :=
   Sum.elim (fun _ ↦ β (Sum.inl 0) + β (Sum.inl 1))
     (fun k ↦ β (Sum.inr (Sum.inl k)) + β (Sum.inr (Sum.inr k)))
+
 private def interactionToArmFalse (β : Fin 2 ⊕ (κ ⊕ κ) → ℝ) : Unit ⊕ κ → ℝ :=
   Sum.elim (fun _ ↦ β (Sum.inl 0)) (fun k ↦ β (Sum.inr (Sum.inl k)))
+
 private def interactionOfArms (θ₁ θ₀ : Unit ⊕ κ → ℝ) : Fin 2 ⊕ (κ ⊕ κ) → ℝ :=
   Sum.elim (![θ₀ (Sum.inl ()), θ₁ (Sum.inl ()) - θ₀ (Sum.inl ())])
     (Sum.elim (fun k ↦ θ₀ (Sum.inr k)) (fun k ↦ θ₁ (Sum.inr k) - θ₀ (Sum.inr k)))
+
 private lemma interactionToArmTrue_ofArms (θ₁ θ₀ : Unit ⊕ κ → ℝ) :
     interactionToArmTrue (interactionOfArms θ₁ θ₀) = θ₁ := by
   ext (u | k)
   · cases u; simp [interactionToArmTrue, interactionOfArms]
   · simp [interactionToArmTrue, interactionOfArms]
+
 private lemma interactionToArmFalse_ofArms (θ₁ θ₀ : Unit ⊕ κ → ℝ) :
     interactionToArmFalse (interactionOfArms θ₁ θ₀) = θ₀ := by
   ext (u | k)
   · cases u; simp [interactionToArmFalse, interactionOfArms]
   · simp [interactionToArmFalse, interactionOfArms]
+
 private lemma interactionOfArms_toArms (β : Fin 2 ⊕ (κ ⊕ κ) → ℝ) :
     interactionOfArms (interactionToArmTrue β) (interactionToArmFalse β) = β := by
   ext c; rcases c with (j | (k | k))
@@ -583,6 +675,7 @@ private lemma interactionDesign_mulVec_of_true (Z : ι → Bool) (x : ι → Euc
   congr 1
   · ring
   · exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma interactionDesign_mulVec_of_false (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (β : Fin 2 ⊕ (κ ⊕ κ) → ℝ) {i : ι} (hi : Z i = false) :
     (interactionDesign Z x *ᵥ β) i =
@@ -655,6 +748,7 @@ theorem isUnit_det_gramMatrix_interactionDesign_iff
       rw [← interactionDesign_mulVec_of_false Z x β₁ hi,
         ← interactionDesign_mulVec_of_false Z x β₂ hi, hβ])
     rw [← interactionOfArms_toArms β₁, htrue, hfalse, interactionOfArms_toArms]
+
 /-- Invertibility of `gramMatrix (armDesign Z x z)` forces arm `z` to be nonempty. -/
 theorem olsArmSet_nonempty_of_isUnit_det_armDesign {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
     {z : Bool} (hz : IsUnit (gramMatrix (armDesign Z x z)).det) :
@@ -668,6 +762,7 @@ theorem olsArmSet_nonempty_of_isUnit_det_armDesign {Z : ι → Bool} {x : ι →
     rw [hempty] at hmem; exact Finset.notMem_empty i hmem
   have h10 := congrFun (hinj hzero) (Sum.inl ())
   norm_num at h10
+
 private lemma multipleOlsEstimate_interactionDesign_eq_ofArms
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
     (hX : IsUnit (gramMatrix (interactionDesign Z x)).det) (y : ι → ℝ) :
@@ -683,12 +778,14 @@ private lemma multipleOlsEstimate_interactionDesign_eq_ofArms
     interactionToArmTrue_ofArms, interactionToArmFalse_ofArms]
   exact add_le_add (olsObjective_multipleOlsEstimate_le h₁ _ _)
     (olsObjective_multipleOlsEstimate_le h₀ _ _)
+
 /-- Baseline intercept coordinate `Sum.inl 0` of `multipleOlsEstimate (interactionDesign Z x) y`. -/
 theorem multipleOlsEstimate_interactionDesign_inl_zero
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
     (hX : IsUnit (gramMatrix (interactionDesign Z x)).det) (y : ι → ℝ) :
     multipleOlsEstimate (interactionDesign Z x) y (Sum.inl 0) = armOlsIntercept Z x y false := by
   rw [multipleOlsEstimate_interactionDesign_eq_ofArms hX y, armOlsIntercept_def]; rfl
+
 /-- Treatment coordinate `Sum.inl 1` of `multipleOlsEstimate (interactionDesign Z x) y`. -/
 theorem multipleOlsEstimate_interactionDesign_inl_one
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
@@ -697,6 +794,7 @@ theorem multipleOlsEstimate_interactionDesign_inl_one
       armOlsIntercept Z x y true - armOlsIntercept Z x y false := by
   rw [multipleOlsEstimate_interactionDesign_eq_ofArms hX y, armOlsIntercept_def,
     armOlsIntercept_def]; rfl
+
 /-- Control-slope coordinate `Sum.inr (Sum.inl k)` of
 `multipleOlsEstimate (interactionDesign Z x) y`. -/
 theorem multipleOlsEstimate_interactionDesign_inr_inl
@@ -705,6 +803,7 @@ theorem multipleOlsEstimate_interactionDesign_inr_inl
     multipleOlsEstimate (interactionDesign Z x) y (Sum.inr (Sum.inl k)) =
       armOlsSlope Z x y false k := by
   rw [multipleOlsEstimate_interactionDesign_eq_ofArms hX y, armOlsSlope_apply]; rfl
+
 /-- Interaction coordinate `Sum.inr (Sum.inr k)` of
 `multipleOlsEstimate (interactionDesign Z x) y`. -/
 theorem multipleOlsEstimate_interactionDesign_inr_inr
@@ -714,6 +813,7 @@ theorem multipleOlsEstimate_interactionDesign_inr_inr
       armOlsSlope Z x y true k - armOlsSlope Z x y false k := by
   rw [multipleOlsEstimate_interactionDesign_eq_ofArms hX y, armOlsSlope_apply, armOlsSlope_apply]
   rfl
+
 /-- Normal-equation formula for the within-arm OLS intercept:
 $\hat{\alpha}_z = \bar{y}_z - \sum_{k \in \kappa} \hat{\beta}_{z, k} \bar{x}_{z, k}$. -/
 theorem armOlsIntercept_eq {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ} {z : Bool}
@@ -737,6 +837,7 @@ theorem armOlsIntercept_eq {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ} 
       armMeanX_apply, olsArmMean_apply]
     field_simp [hcard]
   rw [hsum] at hnorm; rw [olsArmMean_apply]; field_simp [hcard]; linarith
+
 /-- Lin's regression-adjusted ATE formula for the treatment-indicator coefficient `Sum.inl 1` of
 `interactionDesign Z x`. -/
 theorem multipleOlsEstimate_interactionDesign_treatment
@@ -748,6 +849,7 @@ theorem multipleOlsEstimate_interactionDesign_treatment
   obtain ⟨h₁, h₀⟩ := (isUnit_det_gramMatrix_interactionDesign_iff Z x).mp hX
   rw [multipleOlsEstimate_interactionDesign_inl_one hX y, armOlsIntercept_eq h₁ y,
     armOlsIntercept_eq h₀ y]
+
 private lemma multipleOlsResidual_interactionDesign_eq_of_eq
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
     (hX : IsUnit (gramMatrix (interactionDesign Z x)).det) (y : ι → ℝ)
@@ -759,6 +861,7 @@ private lemma multipleOlsResidual_interactionDesign_eq_of_eq
   cases z
   · rw [interactionDesign_mulVec_of_false Z x _ hZi, interactionToArmFalse_ofArms]
   · rw [interactionDesign_mulVec_of_true Z x _ hZi, interactionToArmTrue_ofArms]
+
 /-- Observation-wise residual coincidence between `interactionDesign Z x` and `armDesign Z x (Z i)`.
 -/
 theorem multipleOlsResidual_interactionDesign_eq
@@ -767,6 +870,7 @@ theorem multipleOlsResidual_interactionDesign_eq
     multipleOlsResidual (interactionDesign Z x) y i =
       multipleOlsResidual (armDesign Z x (Z i)) (fun j ↦ y j.1) ⟨i, rfl⟩ :=
   multipleOlsResidual_interactionDesign_eq_of_eq hX y rfl
+
 private lemma olsArmMean_armSlopeAdjusted (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ)
     (y : ι → ℝ) (z : Bool) :
     olsArmMean Z (armSlopeAdjusted Z x y z) z =
@@ -776,6 +880,7 @@ private lemma olsArmMean_armSlopeAdjusted (Z : ι → Bool) (x : ι → Euclidea
   congr 1; rw [Finset.sum_comm, Finset.sum_div]
   refine Finset.sum_congr rfl fun _ _ ↦ ?_
   rw [← Finset.mul_sum, mul_div_assoc]
+
 /-- For every `i ∈ olsArmSet Z z`, the interacted residual equals $D_{i, z} - \bar{D}_z$. -/
 theorem multipleOlsResidual_interactionDesign_eq_armSlopeAdjusted_sub_mean
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
@@ -796,6 +901,7 @@ theorem multipleOlsResidual_interactionDesign_eq_armSlopeAdjusted_sub_mean
       multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inr k) * x i k :=
     Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   linarith
+
 /-- Within-arm residual sum-of-squares identity on `olsArmSet Z z`. -/
 theorem sum_sq_multipleOlsResidual_interactionDesign_olsArmSet
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
@@ -805,6 +911,7 @@ theorem sum_sq_multipleOlsResidual_interactionDesign_olsArmSet
         (armSlopeAdjusted Z x y z i - olsArmMean Z (armSlopeAdjusted Z x y z) z) ^ 2 :=
   Finset.sum_congr rfl fun _ hi ↦ by
     rw [multipleOlsResidual_interactionDesign_eq_armSlopeAdjusted_sub_mean hX y hi]
+
 /-- Observation leverage in `interactionDesign Z x` equals within-arm leverage in `armDesign`. -/
 theorem olsLeverage_interactionDesign_eq
     {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
@@ -827,6 +934,7 @@ section ArmSampleCovarianceHelpers
 variable {ι κ : Type*}
 private def armCovariateMatrix (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     Matrix (ArmIdx Z z) κ ℝ := Matrix.of fun j k ↦ x j.1 k
+
 private lemma armDesign_eq_fromCols (Z : ι → Bool) (x : ι → EuclideanSpace ℝ κ) (z : Bool) :
     armDesign Z x z =
       Matrix.fromCols (singleCol fun _ : ArmIdx Z z ↦ (1 : ℝ)) (armCovariateMatrix Z x z) := by
@@ -844,12 +952,14 @@ private lemma multipleOlsResidual_singleCol_one_armIdx {Z : ι → Bool} {z : Bo
     gramMatrix_apply, singleCol_apply, Finset.sum_const, Finset.card_univ, card_armIdx,
     nsmul_eq_mul, Matrix.mulVec, dotProduct, Matrix.transpose_apply, one_mul,
     sum_armIdx_eq_sum_olsArmSet, olsArmMean_apply, div_eq_inv_mul]
+
 private lemma residualizeMatrix_armCovariateMatrix_apply (Z : ι → Bool)
     (x : ι → EuclideanSpace ℝ κ) (z : Bool) (j : ArmIdx Z z) (k : κ) :
     residualizeMatrix (singleCol fun _ : ArmIdx Z z ↦ (1 : ℝ))
         (armCovariateMatrix Z x z) j k = x j.1 k - armMeanX Z x z k := by
   rw [residualizeMatrix_apply]
   exact multipleOlsResidual_singleCol_one_armIdx (fun i ↦ x i k) j
+
 private lemma gramMatrix_residualizeMatrix_armCovariateMatrix {Z : ι → Bool} {z : Bool}
     (hcard2 : 2 ≤ (olsArmSet Z z).card) (x : ι → EuclideanSpace ℝ κ) :
     gramMatrix (residualizeMatrix (singleCol fun _ : ArmIdx Z z ↦ (1 : ℝ))
@@ -874,6 +984,7 @@ private lemma matrix_inv_smul_real {m : Type*} [Fintype m] [DecidableEq m]
   refine Matrix.inv_eq_left_inv ?_
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hc, one_smul,
     Matrix.nonsing_inv_mul _ hA]
+
 /-- When `2 ≤ (olsArmSet Z z).card`, `gramMatrix (armDesign Z x z)` is invertible if and only if
 `armCovariateCov Z x z` is invertible. -/
 theorem isUnit_det_gramMatrix_armDesign_iff_cov {Z : ι → Bool} {z : Bool}
@@ -895,12 +1006,14 @@ theorem isUnit_det_gramMatrix_armDesign_iff_cov {Z : ι → Bool} {z : Bool}
   have hc_unit : IsUnit ((((olsArmSet Z z).card : ℝ) - 1) ^ Fintype.card κ) :=
     isUnit_iff_ne_zero.mpr (pow_ne_zero _ hm1_pos.ne')
   exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ ⟨h1_unit, hc_unit, h⟩⟩
+
 /-- Invertibility of `armCovariateCov Z x z` with `2 ≤ (olsArmSet Z z).card` implies
 invertibility of `gramMatrix (armDesign Z x z)`. -/
 theorem isUnit_det_gramMatrix_armDesign_of_cov {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
     {z : Bool} (hcard2 : 2 ≤ (olsArmSet Z z).card) (hS : IsUnit (armCovariateCov Z x z).det) :
     IsUnit (gramMatrix (armDesign Z x z)).det :=
   (isUnit_det_gramMatrix_armDesign_iff_cov hcard2 x).mpr hS
+
 /-- Exact sample-covariance representation of the within-arm OLS slope vector:
 $\hat{\beta}_z = S_{xx, z}^{-1} S_{y(z), x}$. -/
 theorem armOlsSlope_eq_cov_inv_mulVec {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ} {z : Bool}
@@ -930,6 +1043,7 @@ theorem armOlsSlope_eq_cov_inv_mulVec {Z : ι → Bool} {x : ι → EuclideanSpa
     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   rw [hrhs, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hm1,
     one_mul]
+
 private lemma sum_sq_armSlopeAdjusted_eq_rss {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ}
     {z : Bool} (hz : IsUnit (gramMatrix (armDesign Z x z)).det) (y : ι → ℝ) :
     (∑ i ∈ olsArmSet Z z,
@@ -948,6 +1062,7 @@ private lemma sum_sq_armSlopeAdjusted_eq_rss {Z : ι → Bool} {x : ι → Eucli
       multipleOlsEstimate (armDesign Z x z) (fun j ↦ y j.1) (Sum.inr k) * x i k :=
     Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   linarith
+
 /-- Exact within-arm residual sum-of-squares decomposition in terms of sample variance and
 cross-covariance. -/
 theorem sum_sq_armSlopeAdjusted_eq {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ} {z : Bool}
@@ -988,6 +1103,7 @@ theorem sum_sq_armSlopeAdjusted_eq {Z : ι → Bool} {x : ι → EuclideanSpace 
     congr 1
     rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hS, Matrix.one_mulVec, dotProduct_comm]
   rw [hlhs, hfit] at hpyth; linarith
+
 /-- Within-arm Pythagorean variance reduction inequality. -/
 theorem sum_sq_armSlopeAdjusted_le {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ} {z : Bool}
     (hz : IsUnit (gramMatrix (armDesign Z x z)).det) (y : ι → ℝ) :
@@ -1001,6 +1117,7 @@ theorem sum_sq_armSlopeAdjusted_le {Z : ι → Bool} {x : ι → EuclideanSpace 
   refine (multipleOlsRSS_fromCols_le hXZ (fun j : ArmIdx Z z ↦ y j.1)).trans_eq ?_
   rw [multipleOlsRSS_def]; dsimp only [A]; simp_rw [multipleOlsResidual_singleCol_one_armIdx y]
   exact sum_armIdx_eq_sum_olsArmSet Z z (fun i ↦ (y i - olsArmMean Z y z) ^ 2)
+
 /-- Within-arm projection variance inequality:
 $S_{y(z), x}^{\mathsf{T}} S_{xx, z}^{-1} S_{y(z), x} \le S_{y(z)}^2$. -/
 theorem armCrossCov_dotProduct_cov_inv_le {Z : ι → Bool} {x : ι → EuclideanSpace ℝ κ} {z : Bool}
@@ -1022,16 +1139,20 @@ section BlockSandwichAndResolvent
 /-- Sample-normalized $2 \times 2$ intercept-and-treatment Gram block $G_{11}(n_1, n_0)$. -/
 noncomputable def treatmentGramBlock (n₁ n₀ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦ (![![1, n₁ / (n₁ + n₀)], ![n₁ / (n₁ + n₀), n₁ / (n₁ + n₀)]]) r c
+
 lemma treatmentGramBlock_def (n₁ n₀ : ℝ) :
     treatmentGramBlock n₁ n₀ = Matrix.of fun r c ↦
       (![![1, n₁ / (n₁ + n₀)], ![n₁ / (n₁ + n₀), n₁ / (n₁ + n₀)]]) r c := by rfl
+
 /-- Sample-normalized $2 \times 2$ intercept-and-treatment meat block $H_{11}(n, s_{\mathrm{tot}},
 s_1)$. -/
 noncomputable def treatmentMeatBlock (n sTotal sTreated : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦ n⁻¹ ^ 2 * (![![sTotal, sTreated], ![sTreated, sTreated]]) r c
+
 lemma treatmentMeatBlock_def (n sTotal sTreated : ℝ) :
     treatmentMeatBlock n sTotal sTreated = Matrix.of fun r c ↦
       n⁻¹ ^ 2 * (![![sTotal, sTreated], ![sTreated, sTreated]]) r c := by rfl
+
 /-- Invertibility of `treatmentGramBlock n₁ n₀` for `0 < n₁` and `0 < n₀`. -/
 theorem isUnit_det_treatmentGramBlock {n₁ n₀ : ℝ} (hn₁ : 0 < n₁) (hn₀ : 0 < n₀) :
     IsUnit (treatmentGramBlock n₁ n₀).det := by
@@ -1042,6 +1163,7 @@ theorem isUnit_det_treatmentGramBlock {n₁ n₀ : ℝ} (hn₁ : 0 < n₁) (hn�
   have hdet : 1 * (n₁ / (n₁ + n₀)) - n₁ / (n₁ + n₀) * (n₁ / (n₁ + n₀)) =
       n₁ * n₀ / (n₁ + n₀) ^ 2 := by field_simp [hn]; ring
   rw [hdet]; positivity
+
 /-- Closed-form `(1, 1)` entry of `G₁₁⁻¹ * H₁₁ * G₁₁⁻¹` for `n₁, n₀ > 0`. -/
 theorem treatmentGramBlock_inv_mul_meatBlock_apply_one
     {n₁ n₀ : ℝ} (hn₁ : 0 < n₁) (hn₀ : 0 < n₀) (s₁ s₀ : ℝ) :
@@ -1057,6 +1179,7 @@ theorem treatmentGramBlock_inv_mul_meatBlock_apply_one
     Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', treatmentGramBlock_def, treatmentMeatBlock_def]
   field_simp [hn₁.ne', hn₀.ne', hn]; ring
+
 /-- Sample-indexed Neyman `(1, 1)` sandwich identity on binary arms `Z : ι → Bool`. -/
 theorem treatmentSandwichBlock_apply_one {ι : Type*} [Fintype ι]
     {Z : ι → Bool} (htrue : (olsArmSet Z true).Nonempty) (hfalse : (olsArmSet Z false).Nonempty)
@@ -1092,12 +1215,14 @@ theorem treatmentSandwichBlock_apply_one {ι : Type*} [Fintype ι]
     rw [h₁, h₀, add_zero]
   dsimp [G₁₁, H₁₁]; rw [hn_eq, htot, htr]
   exact treatmentGramBlock_inv_mul_meatBlock_apply_one hn₁ hn₀ _ _
+
 /-- Nonsingular matrix resolvent difference identity: `A⁻¹ - B⁻¹ = A⁻¹ * (B - A) * B⁻¹`. -/
 theorem nonsing_inv_sub_nonsing_inv {κ R : Type*} [Fintype κ] [DecidableEq κ] [CommRing R]
     {A B : Matrix κ κ R} (hA : IsUnit A.det) (hB : IsUnit B.det) :
     A⁻¹ - B⁻¹ = A⁻¹ * (B - A) * B⁻¹ := by
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.nonsing_inv_mul _ hA, Matrix.one_mul,
     Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hB, Matrix.mul_one]
+
 /-- Exact three-term symmetric sandwich perturbation identity. -/
 theorem inv_sandwich_sub_inv_sandwich {κ R : Type*} [Fintype κ] [DecidableEq κ] [CommRing R]
     (G Gd H : Matrix κ κ R) :
@@ -1107,6 +1232,7 @@ theorem inv_sandwich_sub_inv_sandwich {κ R : Type*} [Fintype κ] [DecidableEq �
   have hexp : G⁻¹ = Gd⁻¹ + (G⁻¹ - Gd⁻¹) := (add_sub_cancel Gd⁻¹ G⁻¹).symm
   conv_lhs => arg 1; rw [hexp]
   simp only [Matrix.add_mul, Matrix.mul_add, add_sub_cancel_left, add_assoc]
+
 /-- Exact three-term perturbation expansion comparing `hcCovMatrix m X y` against any reference
 bread inverse `Gd⁻¹`. -/
 theorem hcCovMatrix_sub_sandwich {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]

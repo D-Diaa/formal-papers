@@ -118,34 +118,44 @@ theorem mk (hIic : ∀ x : L, (Set.Iic x).Finite)
       Nat.card {z : L | x ⋖ z ∧ y ⋖ z} = Nat.card {w : L | w ⋖ x ∧ w ⋖ y})
     (hdeg : ∀ x : L, Nat.card {y : L | x ⋖ y} = Nat.card {w : L | w ⋖ x} + r) :
     IsDifferentialPoset r L := ⟨hIic, hrk, hupper, hdiamond, hdeg⟩
+
 /-- Every principal downset `Set.Iic x` in an `r`-differential poset is finite. -/
 theorem finite_Iic (h : IsDifferentialPoset r L) (x : L) : (Set.Iic x).Finite := h.1 x
+
 /-- Every `r`-differential poset admits a grading rank function `rk : L → ℕ`. -/
 theorem exists_rank (h : IsDifferentialPoset r L) :
     ∃ rk : L → ℕ, rk ⊥ = 0 ∧ ∀ ⦃x y : L⦄, x ⋖ y → rk y = rk x + 1 := h.2.1
+
 /-- Every upper cover set `{y : L | x ⋖ y}` in an `r`-differential poset is finite. -/
 theorem finite_upperCovers (h : IsDifferentialPoset r L) (x : L) : {y : L | x ⋖ y}.Finite :=
   h.2.2.1 x
+
 /-- Stanley's diamond-balance identity for distinct elements `x ≠ y` in `L`. -/
 theorem diamond_balance (h : IsDifferentialPoset r L) {x y : L} (hne : x ≠ y) :
     Nat.card {z : L | x ⋖ z ∧ y ⋖ z} = Nat.card {w : L | w ⋖ x ∧ w ⋖ y} := h.2.2.2.1 hne
+
 /-- Constant cover-degree excess `r` at every element `x` of an `r`-differential poset. -/
 theorem card_upperCovers (h : IsDifferentialPoset r L) (x : L) :
     Nat.card {y : L | x ⋖ y} = Nat.card {w : L | w ⋖ x} + r := h.2.2.2.2 x
+
 /-- Every lower cover set `{w : L | w ⋖ x}` is finite since it lies in `Set.Iic x`. -/
 theorem finite_lowerCovers (h : IsDifferentialPoset r L) (x : L) : {w : L | w ⋖ x}.Finite :=
   finite_lowerCovers_of_forall_finite_Iic h.finite_Iic x
+
 /-- Every common upper cover set `{z : L | x ⋖ z ∧ y ⋖ z}` is finite. -/
 theorem finite_commonUpperCovers (h : IsDifferentialPoset r L) (x y : L) :
     {z : L | x ⋖ z ∧ y ⋖ z}.Finite := (h.finite_upperCovers x).subset fun _ hz ↦ hz.1
+
 /-- Every common lower cover set `{w : L | w ⋖ x ∧ w ⋖ y}` is finite. -/
 theorem finite_commonLowerCovers (h : IsDifferentialPoset r L) (x y : L) :
     {w : L | w ⋖ x ∧ w ⋖ y}.Finite := (h.finite_lowerCovers x).subset fun _ hw ↦ hw.1
+
 /-- In an `r`-differential poset, `⊥` has exactly `r` atoms (`⊥ ⋖ y`) above it. -/
 theorem card_atoms (h : IsDifferentialPoset r L) : Nat.card {y : L | ⊥ ⋖ y} = r := by
   have : IsEmpty {w : L // w ⋖ (⊥ : L)} := ⟨fun ⟨_, hw⟩ ↦ not_lt_bot hw.lt⟩
   have hc := h.card_upperCovers ⊥
   rwa [show Nat.card {w : L | w ⋖ (⊥ : L)} = 0 from Nat.card_of_isEmpty, zero_add] at hc
+
 /-- Canonical `LocallyFiniteOrderBot` structure extracted from `h : IsDifferentialPoset r L`. -/
 @[instance_reducible]
 noncomputable def locallyFiniteOrderBot (h : IsDifferentialPoset r L) : LocallyFiniteOrderBot L :=
@@ -165,10 +175,12 @@ theorem wellFoundedLT_of_forall_finite_Iic {L : Type*} [PartialOrder L]
   refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨fun z hz ↦ ?_, fun heq ↦ ?_⟩)
   · rw [Set.Finite.mem_toFinset, Set.mem_Iic] at hz ⊢; exact hz.trans hxy.le
   · exact hxy.not_ge ((hIic x).mem_toFinset.mp (heq ▸ (hIic y).mem_toFinset.mpr le_rfl))
+
 /-- In a poset with finite principal downsets, every closed interval `Set.Icc u v` is finite. -/
 theorem finite_Icc_of_forall_finite_Iic {L : Type*} [PartialOrder L]
     (hIic : ∀ x : L, (Set.Iic x).Finite) (u v : L) : (Set.Icc u v).Finite :=
   (hIic v).subset Set.Icc_subset_Iic_self
+
 /-- Whenever `u < v` and `Set.Iic v` is finite, there exists `w` with `u ≤ w` and `w ⋖ v`. -/
 theorem exists_le_covBy_of_lt_of_finite_Iic {L : Type*} [PartialOrder L] {u v : L}
     (hv : (Set.Iic v).Finite) (huv : u < v) : ∃ w : L, u ≤ w ∧ w ⋖ v := by
@@ -260,34 +272,44 @@ variable {r : ℕ} {L : Type*} [PartialOrder L] [OrderBot L]
 /-- Every `r`-differential poset is downward well-founded (`WellFoundedLT L`). -/
 theorem wellFoundedLT (h : IsDifferentialPoset r L) : WellFoundedLT L :=
   wellFoundedLT_of_forall_finite_Iic h.finite_Iic
+
 /-- The unique canonical grading rank function `L → ℕ` of an `r`-differential poset. -/
 noncomputable def rank (h : IsDifferentialPoset r L) : L → ℕ := h.exists_rank.choose
+
 /-- Definitional unfolding of `Order.IsDifferentialPoset.rank`. -/
 theorem rank_def (h : IsDifferentialPoset r L) : h.rank = h.exists_rank.choose := by rfl
+
 @[simp, grind =]
 theorem rank_bot (h : IsDifferentialPoset r L) : h.rank ⊥ = 0 := h.exists_rank.choose_spec.1
+
 /-- Covering relations increase `h.rank` by `1`. -/
 theorem rank_covBy (h : IsDifferentialPoset r L) {x y : L} (hxy : x ⋖ y) :
     h.rank y = h.rank x + 1 := h.exists_rank.choose_spec.2 hxy
+
 /-- The grading rank `h.rank` of an `r`-differential poset is strictly monotone. -/
 theorem rank_strictMono (h : IsDifferentialPoset r L) : StrictMono h.rank :=
   strictMono_of_covBy_add_one h.finite_Iic fun _ _ ↦ h.rank_covBy
+
 /-- The grading rank `h.rank` of an `r`-differential poset is monotone. -/
 theorem rank_mono (h : IsDifferentialPoset r L) : Monotone h.rank := h.rank_strictMono.monotone
+
 /-- Covering characterization in an `r`-differential poset via `h.rank`. -/
 theorem covBy_iff_lt_and_rank_eq (h : IsDifferentialPoset r L) {x y : L} :
     x ⋖ y ↔ x < y ∧ h.rank y = h.rank x + 1 :=
   Order.covBy_iff_lt_and_rank_eq h.finite_Iic fun _ _ ↦ h.rank_covBy
+
 /-- Any rank function sending `⊥` to `0` and incrementing by `1` along covers equals `h.rank`. -/
 theorem eq_rank (h : IsDifferentialPoset r L) {rk : L → ℕ} (hb : rk ⊥ = 0)
     (hc : ∀ ⦃x y : L⦄, x ⋖ y → rk y = rk x + 1) : rk = h.rank :=
   rank_unique_of_forall_finite_Iic h.finite_Iic hb hc h.rank_bot fun _ _ ↦ h.rank_covBy
+
 @[simp, grind =]
 theorem rank_eq_zero_iff (h : IsDifferentialPoset r L) {x : L} : h.rank x = 0 ↔ x = ⊥ := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ hx ▸ h.rank_bot⟩
   rcases eq_bot_or_bot_lt x with rfl | hpos
   · rfl
   · have := h.rank_strictMono hpos; rw [h.rank_bot] at this; omega
+
 /-- Every rank level `{x : L | h.rank x = n}` in an `r`-differential poset is finite. -/
 theorem finite_rankLevel (h : IsDifferentialPoset r L) (n : ℕ) :
     {x : L | h.rank x = n}.Finite :=
@@ -305,11 +327,13 @@ noncomputable def upOperator (R : Type*) [Semiring R] {L : Type*} [PartialOrder 
     (hupper : ∀ x : L, {y : L | x ⋖ y}.Finite) : (L →₀ R) →ₗ[R] (L →₀ R) :=
   Finsupp.lsum ℕ fun x : L ↦
     (LinearMap.id (R := R) (M := R)).smulRight (∑ y ∈ (hupper x).toFinset, Finsupp.single y (1 : R))
+
 /-- Definitional unfolding of `Order.upOperator`. -/
 theorem upOperator_def (R : Type*) [Semiring R] {L : Type*} [PartialOrder L]
     (hupper : ∀ x : L, {y : L | x ⋖ y}.Finite) :
     upOperator R hupper = Finsupp.lsum ℕ fun x : L ↦ (LinearMap.id (R := R) (M := R)).smulRight
       (∑ y ∈ (hupper x).toFinset, Finsupp.single y (1 : R)) := by rfl
+
 @[simp] theorem upOperator_single_one (R : Type*) [Semiring R] {L : Type*} [PartialOrder L]
     (hupper : ∀ x : L, {y : L | x ⋖ y}.Finite) (x : L) :
     upOperator R hupper (Finsupp.single x 1) =
@@ -322,12 +346,14 @@ noncomputable def downOperator (R : Type*) [Semiring R] {L : Type*} [PartialOrde
     (hIic : ∀ x : L, (Set.Iic x).Finite) : (L →₀ R) →ₗ[R] (L →₀ R) :=
   Finsupp.lsum ℕ fun x : L ↦ (LinearMap.id (R := R) (M := R)).smulRight
     (∑ w ∈ (finite_lowerCovers_of_forall_finite_Iic hIic x).toFinset, Finsupp.single w (1 : R))
+
 /-- Definitional unfolding of `Order.downOperator`. -/
 theorem downOperator_def (R : Type*) [Semiring R] {L : Type*} [PartialOrder L]
     (hIic : ∀ x : L, (Set.Iic x).Finite) :
     downOperator R hIic = Finsupp.lsum ℕ fun x : L ↦ (LinearMap.id (R := R) (M := R)).smulRight
       (∑ w ∈ (finite_lowerCovers_of_forall_finite_Iic hIic x).toFinset,
         Finsupp.single w (1 : R)) := by rfl
+
 @[simp] theorem downOperator_single_one (R : Type*) [Semiring R] {L : Type*} [PartialOrder L]
     (hIic : ∀ x : L, (Set.Iic x).Finite) (x : L) :
     downOperator R hIic (Finsupp.single x 1) =
@@ -466,6 +492,7 @@ theorem OrderIso.isDifferentialPoset_iff {r : ℕ} {L₁ L₂ : Type*}
     [PartialOrder L₁] [OrderBot L₁] [PartialOrder L₂] [OrderBot L₂]
     (e : L₁ ≃o L₂) : Order.IsDifferentialPoset r L₁ ↔ Order.IsDifferentialPoset r L₂ :=
   ⟨OrderIso.isDifferentialPoset e, OrderIso.isDifferentialPoset e.symm⟩
+
 /-- Any order isomorphism between differential posets preserves the unique grading rank. -/
 theorem OrderIso.differentialPoset_rank_apply {r₁ r₂ : ℕ} {L₁ L₂ : Type*}
     [PartialOrder L₁] [OrderBot L₁] [PartialOrder L₂] [OrderBot L₂]
@@ -488,16 +515,19 @@ theorem mem_commonUpperCovers_iff_of_ne {x y z : L} (hne : x ≠ y) :
     (x ⋖ z ∧ y ⋖ z) ↔ z = x ⊔ y ∧ x ⋖ x ⊔ y ∧ y ⋖ x ⊔ y :=
   ⟨fun ⟨hx, hy⟩ ↦ let hz := (hx.wcovBy.sup_eq hy.wcovBy hne).symm; ⟨hz, hz ▸ hx, hz ▸ hy⟩,
     fun ⟨hz, hx, hy⟩ ↦ ⟨hz.symm ▸ hx, hz.symm ▸ hy⟩⟩
+
 /-- In any lattice `L`, common lower covers of `x ≠ y` can only equal `x ⊓ y`. -/
 theorem mem_commonLowerCovers_iff_of_ne {x y w : L} (hne : x ≠ y) :
     (w ⋖ x ∧ w ⋖ y) ↔ w = x ⊓ y ∧ x ⊓ y ⋖ x ∧ x ⊓ y ⋖ y :=
   ⟨fun ⟨hx, hy⟩ ↦ let hw := (hx.wcovBy.inf_eq hy.wcovBy hne).symm; ⟨hw, hw ▸ hx, hw ▸ hy⟩,
     fun ⟨hw, hx, hy⟩ ↦ ⟨hw.symm ▸ hx, hw.symm ▸ hy⟩⟩
+
 /-- Common upper covers of distinct elements `x ≠ y` in a lattice form a subsingleton. -/
 theorem subsingleton_commonUpperCovers_of_ne {x y : L} (hne : x ≠ y) :
     {z : L | x ⋖ z ∧ y ⋖ z}.Subsingleton :=
   fun _ hz₁ _ hz₂ ↦ ((mem_commonUpperCovers_iff_of_ne hne).mp hz₁).1.trans
     ((mem_commonUpperCovers_iff_of_ne hne).mp hz₂).1.symm
+
 /-- Common lower covers of distinct elements `x ≠ y` in a lattice form a subsingleton. -/
 theorem subsingleton_commonLowerCovers_of_ne {x y : L} (hne : x ≠ y) :
     {w : L | w ⋖ x ∧ w ⋖ y}.Subsingleton :=
@@ -511,17 +541,20 @@ variable {L : Type*} [DistribLattice L] [OrderBot L] [LocallyFiniteOrderBot L]
 
 /-- On a finitary distributive lattice `L`, `⊥` has join-irreducible rank `0`. -/
 theorem card_finLowerSetSupIrred_bot : (OrderIso.finLowerSetSupIrred (⊥ : L)).card = 0 := by simp
+
 /-- Modular rank identity on a finitary distributive lattice `L`. -/
 theorem card_finLowerSetSupIrred_sup_add_inf (x y : L) :
     (OrderIso.finLowerSetSupIrred (x ⊔ y)).card + (OrderIso.finLowerSetSupIrred (x ⊓ y)).card =
       (OrderIso.finLowerSetSupIrred x).card + (OrderIso.finLowerSetSupIrred y).card := by
   rw [OrderIso.map_sup, OrderIso.map_inf]; exact FinLowerSet.card_sup_add_card_inf _ _
+
 /-- Covering characterization on a finitary distributive lattice `L` via join-irreducible rank. -/
 theorem covBy_iff_le_and_card_finLowerSetSupIrred_eq {x y : L} :
     x ⋖ y ↔ x ≤ y ∧
       (OrderIso.finLowerSetSupIrred y).card = (OrderIso.finLowerSetSupIrred x).card + 1 := by
   rw [← apply_covBy_apply_iff OrderIso.finLowerSetSupIrred, FinLowerSet.covBy_iff_le_and_card_eq,
     OrderIso.le_iff_le]
+
 /-- Every cover `x ⋖ y` increases `(OrderIso.finLowerSetSupIrred ·).card` by `1`. -/
 theorem card_finLowerSetSupIrred_eq_add_one_of_covBy {x y : L} (h : x ⋖ y) :
     (OrderIso.finLowerSetSupIrred y).card = (OrderIso.finLowerSetSupIrred x).card + 1 :=
@@ -566,6 +599,7 @@ theorem isDifferentialPoset_iff_of_distribLattice {r : ℕ} :
       ⟨fun x ↦ (OrderIso.finLowerSetSupIrred x).card, card_finLowerSetSupIrred_bot,
         fun _ _ ↦ card_finLowerSetSupIrred_eq_add_one_of_covBy⟩
       (fun x ↦ (h x).1) (fun _ _ ↦ diamond_balance_of_distribLattice) (fun x ↦ (h x).2)⟩
+
 /-- On any differential finitary distributive lattice `L`, `h.rank` equals
 `(OrderIso.finLowerSetSupIrred ·).card`. -/
 theorem IsDifferentialPoset.rank_eq_card_finLowerSetSupIrred {r : ℕ}
@@ -603,6 +637,7 @@ theorem isDifferentialPoset_iff {r : ℕ} :
   have hlow : Nat.card {J : FinLowerSet P | J ⋖ I} = I.deletionPoints.card :=
     (Nat.card_congr I.lowerCoverEquivDeletionPoints).trans (Nat.card_eq_finsetCard _)
   rw [hfin, hup, hlow]
+
 /-- Whenever `FinLowerSet P` is `r`-differential, its grading rank is `FinLowerSet.card`. -/
 theorem rank_eq_card {r : ℕ} (h : Order.IsDifferentialPoset r (FinLowerSet P))
     (I : FinLowerSet P) : h.rank I = I.card :=
@@ -857,9 +892,11 @@ theorem isCorner_iff_rowLen_drop {μ : YoungDiagram} {i j : ℕ} :
     μ.IsCorner (i, j) ↔ μ.rowLen (i + 1) < μ.rowLen i ∧ j = μ.rowLen i - 1 := by
   rw [isCorner_def]; dsimp only
   rw [mem_iff_lt_rowLen, mem_iff_lt_rowLen, mem_iff_lt_rowLen]; omega
+
 /-- In row `0`, `(0, j)` is addable to `μ` if and only if `j = μ.rowLen 0`. -/
 theorem isAddable_zero_iff {μ : YoungDiagram} {j : ℕ} :
     μ.IsAddable (0, j) ↔ j = μ.rowLen 0 := by simp [isAddable_iff_rowLen]
+
 /-- In row `i + 1`, `(i + 1, j)` is addable to `μ` iff `μ.rowLen (i + 1) < μ.rowLen i` and
 `j = μ.rowLen (i + 1)`. -/
 theorem isAddable_succ_iff {μ : YoungDiagram} {i j : ℕ} :
@@ -892,6 +929,7 @@ def rowShiftCornersEquiv (μ : YoungDiagram) :
 
 @[simp] theorem coe_rowShiftCornersEquiv_apply (μ : YoungDiagram) (c : μ.corners) :
     (rowShiftCornersEquiv μ c : ℕ × ℕ) = (c.1.1 + 1, μ.rowLen (c.1.1 + 1)) := by rfl
+
 @[simp] theorem coe_rowShiftCornersEquiv_symm_apply (μ : YoungDiagram)
     (a : {a : ℕ × ℕ // a ∈ μ.addables ∧ a.1 ≠ 0}) :
     ((rowShiftCornersEquiv μ).symm a : ℕ × ℕ) = (a.1.1 - 1, μ.rowLen (a.1.1 - 1) - 1) := by rfl
@@ -929,15 +967,18 @@ namespace YoungDiagram
 `1`-differential poset. -/
 theorem isDifferentialPoset_one : Order.IsDifferentialPoset 1 YoungDiagram :=
   OrderIso.isDifferentialPoset orderIsoFinLowerSet.symm FinLowerSet.isDifferentialPoset_natProd
+
 /-- The unique grading rank on Young's lattice is the diagram size `YoungDiagram.card`. -/
 @[simp] theorem rank_isDifferentialPoset_one (μ : YoungDiagram) :
     isDifferentialPoset_one.rank μ = μ.card := by
   rw [← OrderIso.differentialPoset_rank_apply orderIsoFinLowerSet isDifferentialPoset_one
     FinLowerSet.isDifferentialPoset_natProd μ, FinLowerSet.rank_eq_card, card_orderIsoFinLowerSet]
+
 /-- The binary Cartesian square `YoungDiagram × YoungDiagram` is a `2`-differential poset. -/
 theorem isDifferentialPoset_prod :
     Order.IsDifferentialPoset 2 (YoungDiagram × YoungDiagram) :=
   isDifferentialPoset_one.prod isDifferentialPoset_one
+
 /-- For every `d : ℕ`, `Fin d → YoungDiagram` is a `d`-differential poset. -/
 theorem isDifferentialPoset_pi (d : ℕ) :
     Order.IsDifferentialPoset d (Fin d → YoungDiagram) := by
@@ -983,9 +1024,11 @@ theorem isDifferentialPoset_zero_iff_natCard_eq_one {L : Type*} [PartialOrder L]
     [Finite L] : IsDifferentialPoset 0 L ↔ Nat.card L = 1 := by
   rw [isDifferentialPoset_zero_iff_subsingleton, Nat.card_eq_one_iff_unique]
   exact ⟨fun h ↦ ⟨h, ⟨⊥⟩⟩, And.left⟩
+
 /-- Concrete sharpness witness: `Bool` is not `1`-differential. -/
 theorem not_isDifferentialPoset_one_bool : ¬ IsDifferentialPoset 1 Bool :=
   not_isDifferentialPoset_of_finite_of_pos Nat.one_pos
+
 /-- Concrete sharpness witness: `Bool` is not `r`-differential for any `r : ℕ`. -/
 theorem not_isDifferentialPoset_bool (r : ℕ) : ¬ IsDifferentialPoset r Bool := by
   rcases Nat.eq_zero_or_pos r with rfl | hr

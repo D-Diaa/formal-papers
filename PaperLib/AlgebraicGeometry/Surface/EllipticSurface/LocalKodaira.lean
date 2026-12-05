@@ -91,6 +91,7 @@ or `Δ` vanishes identically. -/
     (z : OnePoint F) : ℕ × ℕ × ℕ :=
   let M := localChartModel W m z
   (ordZeroOr 4 M.c₄, ordZeroOr 6 M.c₆, ordZeroOr 12 M.Δ)
+
 /-- Definitional unfolding of `pencilValuationTriple W m z`. -/
 lemma pencilValuationTriple_def (W : WeierstrassCurve F[X]) (m : ℕ) (z : OnePoint F) :
     pencilValuationTriple W m z = (ordZeroOr 4 (localChartModel W m z).c₄,
@@ -154,6 +155,7 @@ lemma pencilValuationTriple_infty_snd_fst {W : WeierstrassCurve F[X]} {m : ℕ}
 @[expose] def IsPencilMinimalAt (W : WeierstrassCurve F[X]) (m : ℕ) (z : OnePoint F) : Prop :=
   (pencilValuationTriple W m z).1 < 4 ∨
     (pencilValuationTriple W m z).2.1 < 6 ∨ (pencilValuationTriple W m z).2.2 < 12
+
 /-- Unfolding characterization of `IsPencilMinimalAt W m z`. -/
 @[grind =] lemma isPencilMinimalAt_iff (W : WeierstrassCurve F[X]) (m : ℕ) (z : OnePoint F) :
     IsPencilMinimalAt W m z ↔ (pencilValuationTriple W m z).1 < 4 ∨
@@ -163,16 +165,20 @@ lemma pencilValuationTriple_infty_snd_fst {W : WeierstrassCurve F[X]} {m : ℕ}
 if `W.Δ ≠ 0`, `HasPencilDegreeBound W m`, and `IsPencilMinimalAt W m z` for all `z`. -/
 @[expose] def IsGloballyMinimalPencil (W : WeierstrassCurve F[X]) (m : ℕ) : Prop :=
   W.Δ ≠ 0 ∧ HasPencilDegreeBound W m ∧ ∀ z : OnePoint F, IsPencilMinimalAt W m z
+
 /-- Unfolding characterization of `IsGloballyMinimalPencil W m`. -/
 @[grind =] lemma isGloballyMinimalPencil_iff (W : WeierstrassCurve F[X]) (m : ℕ) :
     IsGloballyMinimalPencil W m ↔
       W.Δ ≠ 0 ∧ HasPencilDegreeBound W m ∧ ∀ z : OnePoint F, IsPencilMinimalAt W m z := Iff.rfl
+
 /-- A globally minimal level-`m` polynomial Weierstrass pencil has nonzero discriminant. -/
 lemma IsGloballyMinimalPencil.Δ_ne_zero {W : WeierstrassCurve F[X]} {m : ℕ}
     (h : IsGloballyMinimalPencil W m) : W.Δ ≠ 0 := h.1
+
 /-- A globally minimal level-`m` pencil satisfies `HasPencilDegreeBound W m`. -/
 lemma IsGloballyMinimalPencil.hasPencilDegreeBound {W : WeierstrassCurve F[X]} {m : ℕ}
     (h : IsGloballyMinimalPencil W m) : HasPencilDegreeBound W m := h.2.1
+
 /-- A globally minimal level-`m` pencil is minimal at every place `z : OnePoint F`. -/
 lemma IsGloballyMinimalPencil.isPencilMinimalAt {W : WeierstrassCurve F[X]} {m : ℕ}
     (h : IsGloballyMinimalPencil W m) (z : OnePoint F) : IsPencilMinimalAt W m z := h.2.2 z
@@ -183,9 +189,11 @@ lemma IsGloballyMinimalPencil.isPencilMinimalAt {W : WeierstrassCurve F[X]} {m :
 @[expose] noncomputable def kodairaSymbol (W : WeierstrassCurve F[X]) (m : ℕ) (z : OnePoint F) :
     TauCeti.ReductionSymbol :=
   ofValuationTriple (pencilValuationTriple W m z)
+
 /-- Definitional unfolding of `kodairaSymbol W m z`. -/
 lemma kodairaSymbol_def (W : WeierstrassCurve F[X]) (m : ℕ) (z : OnePoint F) :
     kodairaSymbol W m z = ofValuationTriple (pencilValuationTriple W m z) := rfl
+
 /-- Tate's local Kodaira symbol `kodairaSymbol W m z` equals `.I 0` if and only if the third
 component of `pencilValuationTriple W m z` vanishes. -/
 @[simp, grind =]
@@ -209,17 +217,20 @@ private lemma rootMultiplicity_zero_sub_ge {f g : F[X]} (hfg : f - g ≠ 0) {k :
     · exact (Polynomial.le_rootMultiplicity_iff hf0).mp hf
   · by_cases hg0 : g = 0; · simp [hg0]
     · exact (Polynomial.le_rootMultiplicity_iff hg0).mp hg
+
 private lemma rootMultiplicity_zero_sub_eq_left {f g : F[X]} (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hlt : f.rootMultiplicity 0 < g.rootMultiplicity 0) :
     (f - g).rootMultiplicity 0 = f.rootMultiplicity 0 := by
   rw [sub_eq_add_neg]
   exact Polynomial.rootMultiplicity_add_eq_left_of_dvd hf0
     (dvd_neg.mpr ((Polynomial.le_rootMultiplicity_iff hg0).mp (Nat.succ_le_of_lt hlt)))
+
 private lemma rootMultiplicity_zero_sub_eq_right {f g : F[X]} (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hlt : g.rootMultiplicity 0 < f.rootMultiplicity 0) :
     (f - g).rootMultiplicity 0 = g.rootMultiplicity 0 := by
   rw [show f - g = -(g - f) by ring, Polynomial.rootMultiplicity_neg]
   exact rootMultiplicity_zero_sub_eq_left hg0 hf0 hlt
+
 private lemma localChartModel_Δ_ne_zero {W : WeierstrassCurve F[X]} {m : ℕ}
     (hΔ : W.Δ ≠ 0) (hb : HasPencilDegreeBound W m) (z : OnePoint F) :
     (localChartModel W m z).Δ ≠ 0 := by
@@ -341,6 +352,7 @@ private lemma eval_c₄_splitCubic_of_eval_eq {e₁ e₂ e₃ : F[X]} {v : F}
     (hev : e₁.eval v = e₂.eval v) :
     (splitCubic e₁ e₂ e₃).c₄.eval v = 16 * (e₁.eval v - e₃.eval v) ^ 2 := by
   rw [splitCubic_c₄]; simp only [eval_mul, eval_ofNat, eval_sub, eval_add, eval_pow, hev]; ring
+
 private lemma eval_c₄_splitCubic_ne_zero {e₁ e₂ e₃ : F[X]} {v : F} (h2 : (2 : F) ≠ 0)
     (hev : e₁.eval v = e₂.eval v) (hne : e₁.eval v ≠ e₃.eval v) :
     (splitCubic e₁ e₂ e₃).c₄.eval v ≠ 0 := by
@@ -384,6 +396,7 @@ theorem kodairaSymbol_splitCubic_first_second {e₁ e₂ e₃ : F[X]} (m : ℕ) 
   have h2X : (2 : F[X]) ≠ 0 := by simpa only [C_ofNat] using C_ne_zero.mpr h2
   rw [kodairaSymbol_eq_I_of_c₄_ne_zero m hc4 (splitCubic_Δ_ne_zero h2X h12 h23 h31),
     rootMultiplicity_Δ_splitCubic_first_second h2 h12 hev hne]
+
 /-- Local minimality of `splitCubic e₁ e₂ e₃` at `(v : OnePoint F)` when
 `e₁.eval v = e₂.eval v ≠ e₃.eval v` in characteristic different from `2`. -/
 lemma isPencilMinimalAt_splitCubic_first_second {e₁ e₂ e₃ : F[X]} (m : ℕ) {v : F}
@@ -399,6 +412,7 @@ theorem kodairaSymbol_splitCubic_second_third {e₁ e₂ e₃ : F[X]} (m : ℕ) 
     kodairaSymbol (splitCubic e₁ e₂ e₃) m (v : OnePoint F) =
       .I (2 * (e₂ - e₃).rootMultiplicity v) := by
   rw [← splitCubic_rotate e₁ e₂ e₃]; exact kodairaSymbol_splitCubic_first_second m h2 h23 hev hne
+
 /-- Local minimality of `splitCubic e₁ e₂ e₃` at `(v : OnePoint F)` when
 `e₂.eval v = e₃.eval v ≠ e₁.eval v` in characteristic different from `2`. -/
 lemma isPencilMinimalAt_splitCubic_second_third {e₁ e₂ e₃ : F[X]} (m : ℕ) {v : F}
@@ -415,6 +429,7 @@ theorem kodairaSymbol_splitCubic_third_first {e₁ e₂ e₃ : F[X]} (m : ℕ) {
       .I (2 * (e₃ - e₁).rootMultiplicity v) := by
   rw [← splitCubic_rotate e₁ e₂ e₃, ← splitCubic_rotate e₂ e₃ e₁]
   exact kodairaSymbol_splitCubic_first_second m h2 h31 hev hne
+
 /-- Local minimality of `splitCubic e₁ e₂ e₃` at `(v : OnePoint F)` when
 `e₃.eval v = e₁.eval v ≠ e₂.eval v` in characteristic different from `2`. -/
 lemma isPencilMinimalAt_splitCubic_third_first {e₁ e₂ e₃ : F[X]} (m : ℕ) {v : F}
@@ -422,6 +437,7 @@ lemma isPencilMinimalAt_splitCubic_third_first {e₁ e₂ e₃ : F[X]} (m : ℕ)
     IsPencilMinimalAt (splitCubic e₁ e₂ e₃) m (v : OnePoint F) := by
   rw [← splitCubic_rotate e₁ e₂ e₃, ← splitCubic_rotate e₂ e₃ e₁]
   exact isPencilMinimalAt_splitCubic_first_second m h2 hev hne
+
 private lemma pencilValuationTriple_infty_splitCubic {e₁ e₂ e₃ : F[X]} {m : ℕ}
     (h₁ : e₁.natDegree ≤ 2 * m) (h₂ : e₂.natDegree ≤ 2 * m) (h₃ : e₃.natDegree ≤ 2 * m) :
     pencilValuationTriple (splitCubic e₁ e₂ e₃) m ∞ =
@@ -454,6 +470,7 @@ theorem kodairaSymbol_infty_splitCubic_first_second {e₁ e₂ e₃ : F[X]} {m :
     rw [← reflect_sub, (e₁ - e₂).rootMultiplicity_reflect_zero (sub_ne_zero.mpr h12) hdeg12]
   rw [kodairaSymbol_def, pencilValuationTriple_infty_splitCubic h₁ h₂ h₃, ← kodairaSymbol_def,
     kodairaSymbol_splitCubic_first_second m h2 hr12 hev0 hne0, hrm]
+
 /-- Local minimality of `splitCubic e₁ e₂ e₃` at `∞` when `natDegree eᵢ ≤ 2 * m`, the `X ^ (2 * m)`
 coefficients of `e₁` and `e₂` agree, and those of `e₁` and `e₃` differ in characteristic `≠ 2`. -/
 lemma isPencilMinimalAt_infty_splitCubic_first_second {e₁ e₂ e₃ : F[X]} {m : ℕ}
@@ -468,6 +485,7 @@ lemma isPencilMinimalAt_infty_splitCubic_first_second {e₁ e₂ e₃ : F[X]} {m
     ← isPencilMinimalAt_iff]
   refine isPencilMinimalAt_splitCubic_first_second m h2 (by rw [href_eq, href_eq, heq]) ?_
   rw [href_eq, href_eq]; exact hne
+
 private lemma splitCubic_IStar_zero_valuations {e₁ e₂ e₃ δ : F[X]} (m : ℕ) {c₁ c₂ v : F}
     (h2 : (2 : F) ≠ 0) (hc1 : c₁ ≠ 0) (hc2 : c₂ ≠ 0) (hc12 : c₁ + c₂ ≠ 0)
     (he12 : e₁ - e₂ = C c₁ * δ) (he23 : e₂ - e₃ = C c₂ * δ)
@@ -536,6 +554,7 @@ theorem kodairaSymbol_splitCubic_IStar_zero {e₁ e₂ e₃ δ : F[X]} (m : ℕ)
     kodairaSymbol (splitCubic e₁ e₂ e₃) m (v : OnePoint F) = .IStar 0 := by
   obtain ⟨hv4, hv6, hvΔ⟩ := splitCubic_IStar_zero_valuations m h2 hc1 hc2 hc12 he12 he23 hrm
   exact kodairaSymbol_eq_IStar_zero_of_valuations hv4 hv6 hvΔ
+
 /-- Local minimality of an isotrivial twist `splitCubic e₁ e₂ e₃` at any simple root `v : F` of `δ`
 where `e₁ - e₂ = C c₁ * δ` and `e₂ - e₃ = C c₂ * δ` (`c₁, c₂, c₁ + c₂ ≠ 0`, `(2 : F) ≠ 0`). -/
 lemma isPencilMinimalAt_splitCubic_IStar_zero {e₁ e₂ e₃ δ : F[X]} (m : ℕ) {c₁ c₂ v : F}
@@ -559,16 +578,19 @@ variable {F : Type*} [Field F]
     Finset (OnePoint F) := by
   classical exact (W.Δ.roots.toFinset.map ⟨OnePoint.some, OnePoint.coe_injective⟩) ∪
     (if kodairaSymbol W m ∞ = .I 0 then ∅ else {∞})
+
 /-- Definitional unfolding of `badPlaces W m`. -/
 lemma badPlaces_def (W : WeierstrassCurve F[X]) (m : ℕ) :
     badPlaces W m = by
       classical exact (W.Δ.roots.toFinset.map ⟨OnePoint.some, OnePoint.coe_injective⟩) ∪
         (if kodairaSymbol W m ∞ = .I 0 then ∅ else {∞}) := rfl
+
 /-- When `W.Δ ≠ 0`, a finite place `(v : OnePoint F)` lies in `badPlaces W m` if and only if
 `W.Δ.eval v = 0`. -/
 @[simp, grind =] lemma coe_mem_badPlaces_iff {W : WeierstrassCurve F[X]} (m : ℕ) {v : F}
     (hΔ : W.Δ ≠ 0) : (v : OnePoint F) ∈ badPlaces W m ↔ W.Δ.eval v = 0 := by
   classical rw [badPlaces_def]; split_ifs <;> simp [Polynomial.mem_roots hΔ]
+
 /-- The place `∞` lies in `badPlaces W m` if and only if `kodairaSymbol W m ∞ ≠ .I 0`. -/
 @[simp, grind =] lemma infty_mem_badPlaces_iff (W : WeierstrassCurve F[X]) (m : ℕ) :
     ∞ ∈ badPlaces W m ↔ kodairaSymbol W m ∞ ≠ .I 0 := by
@@ -589,13 +611,16 @@ lemma mem_badPlaces_iff_isSingular {W : WeierstrassCurve F[X]} {m : ℕ} (hΔ : 
 @[expose] noncomputable def singularFibreMultiset (W : WeierstrassCurve F[X]) (m : ℕ) :
     Multiset TauCeti.ReductionSymbol :=
   (badPlaces W m).val.map (kodairaSymbol W m)
+
 /-- Definitional unfolding of `singularFibreMultiset W m`. -/
 lemma singularFibreMultiset_def (W : WeierstrassCurve F[X]) (m : ℕ) :
     singularFibreMultiset W m = (badPlaces W m).val.map (kodairaSymbol W m) := rfl
+
 /-- The cardinality of `singularFibreMultiset W m` equals `(badPlaces W m).card`. -/
 @[simp, grind =] lemma card_singularFibreMultiset (W : WeierstrassCurve F[X]) (m : ℕ) :
     Multiset.card (singularFibreMultiset W m) = (badPlaces W m).card := by
   simp [singularFibreMultiset_def]
+
 /-- A symbol `s` lies in `singularFibreMultiset W m` if and only if it arises as
 `kodairaSymbol W m z` for some `z ∈ badPlaces W m`. -/
 @[grind =] lemma mem_singularFibreMultiset_iff {W : WeierstrassCurve F[X]} {m : ℕ}
@@ -705,11 +730,14 @@ end OguisoEulerCharacteristic
 section MinimalityWitnesses
 
 private noncomputable def legendrePencilRat : WeierstrassCurve ℚ[X] := splitCubic 0 1 X
+
 private noncomputable def nonMinimalWitnessRat : WeierstrassCurve ℚ[X] := ⟨0, 0, 0, 0, X ^ 6⟩
+
 private lemma hasPencilDegreeBound_legendrePencilRat :
     HasPencilDegreeBound legendrePencilRat 1 :=
   hasPencilDegreeBound_splitCubic (by simp) (by rw [natDegree_one]; omega)
     (natDegree_X_le.trans (by decide))
+
 private lemma isGloballyMinimalPencil_legendrePencilRat :
     IsGloballyMinimalPencil legendrePencilRat 1 := by
   have hΔ_eq : legendrePencilRat.Δ = C 16 * (X * (X - 1)) ^ 2 := by
@@ -739,6 +767,7 @@ private lemma isGloballyMinimalPencil_legendrePencilRat :
             simp only [eval_mul, eval_C, eval_pow, eval_sub, eval_X, eval_one]
             exact mul_ne_zero (by norm_num)
               (pow_ne_zero 2 (mul_ne_zero hv0 (sub_ne_zero.mpr hv1))))]; decide
+
 private lemma not_isPencilMinimalAt_nonMinimalWitnessRat :
     ¬ IsPencilMinimalAt nonMinimalWitnessRat 1 ((0 : ℚ) : OnePoint ℚ) := by
   have hnf : nonMinimalWitnessRat.IsCharNeTwoNF := ⟨rfl, rfl⟩
@@ -772,16 +801,19 @@ theorem exists_isPencilMinimalAt :
     ∃ W : WeierstrassCurve ℚ[X], IsPencilMinimalAt W 1 ((0 : ℚ) : OnePoint ℚ) :=
   ⟨legendrePencilRat,
     isGloballyMinimalPencil_legendrePencilRat.isPencilMinimalAt ((0 : ℚ) : OnePoint ℚ)⟩
+
 /-- Negative non-tautology witness for `PaperLib.WeierstrassCurve.IsPencilMinimalAt` over `ℚ[X]`:
 the model `⟨0, 0, 0, 0, X ^ 6⟩` fails minimality at `((0 : ℚ) : OnePoint ℚ)`. -/
 theorem exists_not_isPencilMinimalAt :
     ∃ W : WeierstrassCurve ℚ[X], ¬ IsPencilMinimalAt W 1 ((0 : ℚ) : OnePoint ℚ) :=
   ⟨nonMinimalWitnessRat, not_isPencilMinimalAt_nonMinimalWitnessRat⟩
+
 /-- Positive non-vacuity witness for `PaperLib.WeierstrassCurve.IsGloballyMinimalPencil` over
 `ℚ[X]`: the Legendre pencil `splitCubic 0 1 X` is globally minimal of level `1`. -/
 theorem exists_isGloballyMinimalPencil :
     ∃ W : WeierstrassCurve ℚ[X], IsGloballyMinimalPencil W 1 :=
   ⟨legendrePencilRat, isGloballyMinimalPencil_legendrePencilRat⟩
+
 /-- Negative non-tautology witness for `PaperLib.WeierstrassCurve.IsGloballyMinimalPencil` over
 `ℚ[X]`: the model `⟨0, 0, 0, 0, X ^ 6⟩` is not globally minimal of level `1`. -/
 theorem exists_not_isGloballyMinimalPencil :

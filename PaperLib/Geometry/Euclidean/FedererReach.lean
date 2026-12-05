@@ -41,27 +41,35 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- The polar cone $K^\circ = \{v \in V \mid \forall w \in K,\; \langle v, w \rangle \le 0\}$. -/
 def polarCone (K : Set V) : Set V := {v : V | ∀ w ∈ K, ⟪v, w⟫ ≤ 0}
+
 /-- Definitional set-builder unfolding of `Metric.polarCone`. -/
 lemma polarCone_def (K : Set V) : polarCone K = {v : V | ∀ w ∈ K, ⟪v, w⟫ ≤ 0} := by rfl
+
 /-- Membership characterization of `Metric.polarCone`. -/
 @[simp, grind =]
 lemma mem_polarCone_iff {K : Set V} {v : V} : v ∈ polarCone K ↔ ∀ w ∈ K, ⟪v, w⟫ ≤ 0 := Iff.rfl
+
 /-- The zero vector belongs to every polar cone $K^\circ$. -/
 lemma zero_mem_polarCone (K : Set V) : (0 : V) ∈ polarCone K := by simp
+
 /-- The polar cone of the empty set is `Set.univ`. -/
 @[simp] lemma polarCone_empty : polarCone (∅ : Set V) = Set.univ := by ext; simp
+
 /-- The polar cone of `{0}` is `Set.univ`. -/
 @[simp] lemma polarCone_singleton_zero : polarCone ({0} : Set V) = Set.univ := by ext; simp
 
 /-- Federer's contingent normal cone $N(S, p) = \mathrm{Tan}^+(S, p)^\circ$ to $S$ at $p$. -/
 def federerNormalCone (S : Set V) (p : V) : Set V := polarCone (tangentConeAt ℝ≥0 S p)
+
 /-- Definitional unfolding of `Metric.federerNormalCone`. -/
 lemma federerNormalCone_def (S : Set V) (p : V) :
     federerNormalCone S p = polarCone (tangentConeAt ℝ≥0 S p) := by rfl
+
 /-- Membership characterization of `Metric.federerNormalCone`. -/
 @[simp, grind =]
 lemma mem_federerNormalCone_iff {S : Set V} {p v : V} :
     v ∈ federerNormalCone S p ↔ ∀ w ∈ tangentConeAt ℝ≥0 S p, ⟪v, w⟫ ≤ 0 := Iff.rfl
+
 /-- The zero vector belongs to Federer's normal cone $N(S, p)$ at every point. -/
 lemma zero_mem_federerNormalCone (S : Set V) (p : V) : (0 : V) ∈ federerNormalCone S p := by simp
 
@@ -69,9 +77,11 @@ lemma zero_mem_federerNormalCone (S : Set V) (p : V) : (0 : V) ∈ federerNormal
 ($\mathrm{Tan}^+(S, p) = W$). -/
 def IsBilateralTangentSubspace (S : Set V) (p : V) (W : Submodule ℝ V) : Prop :=
   tangentConeAt ℝ≥0 S p = (W : Set V)
+
 /-- Definitional unfolding of `Metric.IsBilateralTangentSubspace`. -/
 lemma isBilateralTangentSubspace_def (S : Set V) (p : V) (W : Submodule ℝ V) :
     IsBilateralTangentSubspace S p W = (tangentConeAt ℝ≥0 S p = (W : Set V)) := by rfl
+
 /-- Equivalence unfolding of `Metric.IsBilateralTangentSubspace`. -/
 @[simp, grind =]
 lemma isBilateralTangentSubspace_iff {S : Set V} {p : V} {W : Submodule ℝ V} :
@@ -82,6 +92,7 @@ lemma isBilateralTangentSubspace_iff {S : Set V} {p : V} {W : Submodule ℝ V} :
 noncomputable def federerReachAtEdist (S : Set V) (p : V) : ℝ≥0∞ :=
   sSup {r : ℝ≥0∞ | ∀ v ∈ federerNormalCone S p, ENNReal.ofReal ‖v‖ < r →
     p ∈ metricProjSet S (p + v)}
+
 /-- Definitional supremum unfolding of `Metric.federerReachAtEdist`. -/
 lemma federerReachAtEdist_def (S : Set V) (p : V) :
     federerReachAtEdist S p = sSup {r : ℝ≥0∞ | ∀ v ∈ federerNormalCone S p,
@@ -90,9 +101,11 @@ lemma federerReachAtEdist_def (S : Set V) (p : V) :
 /-- Federer's global extended reach $\mathrm{reach}_{\mathrm{e}}(S) = \inf_{p \in S}
 \mathrm{reach}_{\mathrm{e}}(S, p) \in [0, \infty]$. -/
 noncomputable def federerReachEdist (S : Set V) : ℝ≥0∞ := ⨅ p ∈ S, federerReachAtEdist S p
+
 /-- Definitional infimum unfolding of `Metric.federerReachEdist`. -/
 lemma federerReachEdist_def (S : Set V) :
     federerReachEdist S = ⨅ p ∈ S, federerReachAtEdist S p := by rfl
+
 /-- The empty set has infinite extended Federer reach. -/
 @[simp, grind =]
 lemma federerReachEdist_empty : federerReachEdist (∅ : Set V) = ⊤ := by simp [federerReachEdist_def]
@@ -100,13 +113,17 @@ lemma federerReachEdist_empty : federerReachEdist (∅ : Set V) = ⊤ := by simp
 /-- Federer's real reach $\mathrm{reach}(S) \in [0, \infty)$, equal to the finite value of
 `federerReachEdist S` when finite and $0$ when `federerReachEdist S = ⊤`. -/
 noncomputable def federerReach (S : Set V) : ℝ := (federerReachEdist S).toReal
+
 /-- Definitional `ENNReal.toReal` unfolding of `Metric.federerReach`. -/
 lemma federerReach_def (S : Set V) : federerReach S = (federerReachEdist S).toReal := by rfl
+
 /-- Federer's real reach is nonnegative for every subset $S \subseteq V$. -/
 lemma federerReach_nonneg (S : Set V) : 0 ≤ federerReach S := ENNReal.toReal_nonneg
+
 /-- When `federerReachEdist S ≠ ⊤`, coercing `federerReach S` recovers `federerReachEdist S`. -/
 lemma ofReal_federerReach {S : Set V} (h : federerReachEdist S ≠ ⊤) :
     ENNReal.ofReal (federerReach S) = federerReachEdist S := ENNReal.ofReal_toReal h
+
 /-- The empty set has real Federer reach equal to `0` (as `⊤.toReal = 0`). -/
 @[simp] lemma federerReach_empty : federerReach (∅ : Set V) = 0 := by simp [federerReach_def]
 
@@ -810,14 +827,17 @@ section PlanarCornerAndWitnesses
 $L_{\mathrm{corner}} = \{(x, 0) \mid x \ge 0\} \cup \{(0, y) \mid y \ge 0\}$ in $\mathbb{R}^2$. -/
 def planarCornerSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | 0 ≤ p 0 ∧ p 1 = 0} ∪ {p | p 0 = 0 ∧ 0 ≤ p 1}
+
 /-- Definitional union unfolding of `Metric.planarCornerSet`. -/
 lemma planarCornerSet_def :
     planarCornerSet = {p : EuclideanSpace ℝ (Fin 2) | 0 ≤ p 0 ∧ p 1 = 0} ∪
       {p : EuclideanSpace ℝ (Fin 2) | p 0 = 0 ∧ 0 ≤ p 1} := by rfl
+
 /-- Membership characterization of `Metric.planarCornerSet`. -/
 @[simp, grind =]
 lemma mem_planarCornerSet_iff {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ planarCornerSet ↔ (0 ≤ p 0 ∧ p 1 = 0) ∨ (p 0 = 0 ∧ 0 ≤ p 1) := Iff.rfl
+
 /-- The origin belongs to `planarCornerSet`. -/
 lemma zero_mem_planarCornerSet : (0 : EuclideanSpace ℝ (Fin 2)) ∈ planarCornerSet :=
   Or.inl ⟨le_rfl, rfl⟩

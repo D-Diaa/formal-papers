@@ -227,13 +227,18 @@ noncomputable instance instInv : Inv UpperHalfPlaneAffineGroup :=
   ⟨fun g ↦ ⟨g.scale⁻¹, inv_pos.mpr g.scale_pos, -g.scale⁻¹ * g.shift⟩⟩
 
 @[simp, grind =] theorem one_scale : (1 : UpperHalfPlaneAffineGroup).scale = 1 := by rfl
+
 @[simp, grind =] theorem one_shift : (1 : UpperHalfPlaneAffineGroup).shift = 0 := by rfl
+
 @[simp, grind =] theorem mul_scale (g h : UpperHalfPlaneAffineGroup) :
     (g * h).scale = g.scale * h.scale := by rfl
+
 @[simp, grind =] theorem mul_shift (g h : UpperHalfPlaneAffineGroup) :
     (g * h).shift = g.scale * h.shift + g.shift := by rfl
+
 @[simp, grind =] theorem inv_scale (g : UpperHalfPlaneAffineGroup) :
     g⁻¹.scale = g.scale⁻¹ := by rfl
+
 @[simp, grind =] theorem inv_shift (g : UpperHalfPlaneAffineGroup) :
     g⁻¹.shift = -g.scale⁻¹ * g.shift := by rfl
 

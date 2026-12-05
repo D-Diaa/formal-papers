@@ -405,9 +405,11 @@ theorem uniformBatchNormalize_eq_perGraphNormalize_of_uniform_moments
   exact disjointBatchNormalize_eq_perGraphNormalize_of_uniform_moments htot x μ σ_sq hmean hvar g j
 
 private def witnessSize : Fin 2 → ℕ := ![2, 3]
+
 private def witnessSignal : ∀ g : Fin 2, Fin (witnessSize g) → ℝ
   | ⟨0, _⟩ => ![0, 2]
   | ⟨1, _⟩ => ![10, 10, 10]
+
 private lemma witness_batchTotalVertices : batchTotalVertices witnessSize = 5 := by decide
 
 private lemma witness_perGraphMean_zero : perGraphMean (witnessSignal 0) = 1 := by

@@ -89,10 +89,13 @@ lemma sl2Rotation_def (θ : ℝ) :
 
 @[simp, grind =] lemma sl2Rotation_zero_zero (θ : ℝ) : (sl2Rotation θ).1 0 0 = Real.cos θ := by
   simp [sl2Rotation_def]
+
 @[simp, grind =] lemma sl2Rotation_zero_one (θ : ℝ) : (sl2Rotation θ).1 0 1 = -Real.sin θ := by
   simp [sl2Rotation_def]
+
 @[simp, grind =] lemma sl2Rotation_one_zero (θ : ℝ) : (sl2Rotation θ).1 1 0 = Real.sin θ := by
   simp [sl2Rotation_def]
+
 @[simp, grind =] lemma sl2Rotation_one_one (θ : ℝ) : (sl2Rotation θ).1 1 1 = Real.cos θ := by
   simp [sl2Rotation_def]
 

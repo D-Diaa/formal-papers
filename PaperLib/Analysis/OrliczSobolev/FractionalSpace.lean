@@ -172,26 +172,35 @@ instance instSigmaFiniteFractionalKernelMeasure (Ω : Set E) :
 /-- The `s`-fractional difference quotient `(u z.1 - u z.2) / ‖z.1 - z.2‖ ^ s` on `F × F`. -/
 def fractionalDiffQuotient {F : Type*} [NormedAddCommGroup F] (s : ℝ) (u : F → ℝ)
     (z : F × F) : ℝ := (u z.1 - u z.2) / ‖z.1 - z.2‖ ^ s
+
 theorem fractionalDiffQuotient_def {F : Type*} [NormedAddCommGroup F] (s : ℝ) (u : F → ℝ) :
     fractionalDiffQuotient s u = fun z : F × F ↦ (u z.1 - u z.2) / ‖z.1 - z.2‖ ^ s := rfl
+
 @[simp, grind =] theorem fractionalDiffQuotient_apply {F : Type*} [NormedAddCommGroup F]
     (s : ℝ) (u : F → ℝ) (z : F × F) :
     fractionalDiffQuotient s u z = (u z.1 - u z.2) / ‖z.1 - z.2‖ ^ s := rfl
+
 theorem fractionalDiffQuotient_diag {F : Type*} [NormedAddCommGroup F] (s : ℝ)
     (u : F → ℝ) (x : F) : fractionalDiffQuotient s u (x, x) = 0 := by simp
+
 @[simp] theorem fractionalDiffQuotient_zero {F : Type*} [NormedAddCommGroup F] (s : ℝ) :
     fractionalDiffQuotient s (0 : F → ℝ) = 0 := by ext z; simp
+
 @[simp] theorem fractionalDiffQuotient_const {F : Type*} [NormedAddCommGroup F] (s : ℝ) (c : ℝ) :
     fractionalDiffQuotient s (fun _ : F ↦ c) = 0 := by ext z; simp
+
 theorem fractionalDiffQuotient_add {F : Type*} [NormedAddCommGroup F] (s : ℝ) (u v : F → ℝ) :
     fractionalDiffQuotient s (u + v) = fractionalDiffQuotient s u + fractionalDiffQuotient s v := by
   ext z; simp only [fractionalDiffQuotient_apply, Pi.add_apply]; ring
+
 theorem fractionalDiffQuotient_neg {F : Type*} [NormedAddCommGroup F] (s : ℝ) (u : F → ℝ) :
     fractionalDiffQuotient s (-u) = -fractionalDiffQuotient s u := by
   ext z; simp only [fractionalDiffQuotient_apply, Pi.neg_apply]; ring
+
 theorem fractionalDiffQuotient_sub {F : Type*} [NormedAddCommGroup F] (s : ℝ) (u v : F → ℝ) :
     fractionalDiffQuotient s (u - v) = fractionalDiffQuotient s u - fractionalDiffQuotient s v := by
   ext z; simp only [fractionalDiffQuotient_apply, Pi.sub_apply]; ring
+
 theorem fractionalDiffQuotient_smul {F : Type*} [NormedAddCommGroup F] (s : ℝ) (c : ℝ)
     (u : F → ℝ) : fractionalDiffQuotient s (c • u) = c • fractionalDiffQuotient s u := by
   ext z; simp only [fractionalDiffQuotient_apply, Pi.smul_apply, smul_eq_mul]; ring
@@ -243,9 +252,11 @@ theorem fractionalDiffQuotient_congr_ae {s : ℝ} {Ω : Set E} {u v : E → ℝ}
 `∫ z, Φ |fractionalDiffQuotient s u z| ∂(fractionalKernelMeasure E Ω)`. -/
 def fractionalOrliczModular (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) : ℝ :=
   ∫ z, Φ |fractionalDiffQuotient s u z| ∂(fractionalKernelMeasure E Ω)
+
 theorem fractionalOrliczModular_def (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) :
     fractionalOrliczModular s Φ Ω u =
       ∫ z, Φ |fractionalDiffQuotient s u z| ∂(fractionalKernelMeasure E Ω) := rfl
+
 theorem fractionalOrliczModular_congr_ae {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set E} {u v : E → ℝ}
     (h : u =ᵐ[volume.restrict Ω] v) :
     fractionalOrliczModular s Φ Ω u = fractionalOrliczModular s Φ Ω v :=
@@ -254,9 +265,11 @@ theorem fractionalOrliczModular_congr_ae {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set 
 /-- Fractional Luxemburg–Gagliardo seminorm `[u]_{s,Φ,Ω}`. -/
 def fractionalOrliczSeminorm (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) : ℝ :=
   luxemburgNorm Φ (fractionalDiffQuotient s u) (fractionalKernelMeasure E Ω)
+
 theorem fractionalOrliczSeminorm_def (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) :
     fractionalOrliczSeminorm s Φ Ω u =
       luxemburgNorm Φ (fractionalDiffQuotient s u) (fractionalKernelMeasure E Ω) := rfl
+
 theorem fractionalOrliczSeminorm_congr_ae {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set E} {u v : E → ℝ}
     (h : u =ᵐ[volume.restrict Ω] v) :
     fractionalOrliczSeminorm s Φ Ω u = fractionalOrliczSeminorm s Φ Ω v := by
@@ -267,9 +280,11 @@ theorem fractionalOrliczSeminorm_congr_ae {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set
 `fractionalOrliczModular s Φ Ω u + ∫ x in Ω, Φ |u x|`. -/
 def fractionalOrliczTotalModular (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) : ℝ :=
   fractionalOrliczModular s Φ Ω u + ∫ x in Ω, Φ |u x|
+
 theorem fractionalOrliczTotalModular_def (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) :
     fractionalOrliczTotalModular s Φ Ω u =
       fractionalOrliczModular s Φ Ω u + ∫ x in Ω, Φ |u x| := rfl
+
 theorem fractionalOrliczTotalModular_congr_ae {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set E} {u v : E → ℝ}
     (h : u =ᵐ[volume.restrict Ω] v) :
     fractionalOrliczTotalModular s Φ Ω u = fractionalOrliczTotalModular s Φ Ω v := by
@@ -323,37 +338,45 @@ theorem fractionalOrliczModular_bounds_of_one_le_seminorm {s : ℝ} {Φ : ℝ �
 def MemFractionalOrliczSobolev (s : ℝ) (Φ : ℝ → ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   MemOrlicz (toYoungFunction Φ) u (volume.restrict Ω) ∧
     MemOrlicz (toYoungFunction Φ) (fractionalDiffQuotient s u) (fractionalKernelMeasure E Ω)
+
 @[simp, grind =] theorem memFractionalOrliczSobolev_iff {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set E}
     {u : E → ℝ} : MemFractionalOrliczSobolev s Φ Ω u ↔
     MemOrlicz (toYoungFunction Φ) u (volume.restrict Ω) ∧
       MemOrlicz (toYoungFunction Φ) (fractionalDiffQuotient s u) (fractionalKernelMeasure E Ω) :=
   Iff.rfl
+
 theorem MemFractionalOrliczSobolev.congr_ae {s : ℝ} {Φ : ℝ → ℝ} {Ω : Set E} {u v : E → ℝ}
     (hu : MemFractionalOrliczSobolev s Φ Ω u) (h : u =ᵐ[volume.restrict Ω] v) :
     MemFractionalOrliczSobolev s Φ Ω v :=
   ⟨hu.1.congr_ae h, hu.2.congr_ae (fractionalDiffQuotient_congr_ae h)⟩
+
 theorem MemFractionalOrliczSobolev.mono_set {s : ℝ} {Φ : ℝ → ℝ} {Ω₁ Ω₂ : Set E} (hΩ : Ω₁ ⊆ Ω₂)
     {u : E → ℝ} (hu : MemFractionalOrliczSobolev s Φ Ω₂ u) :
     MemFractionalOrliczSobolev s Φ Ω₁ u :=
   ⟨memOrlicz_mono_measure (Measure.restrict_mono hΩ le_rfl) hu.1,
     memOrlicz_mono_measure (fractionalKernelMeasure_mono hΩ) hu.2⟩
+
 theorem MemFractionalOrliczSobolev.zero {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) (s : ℝ) (Ω : Set E) :
     MemFractionalOrliczSobolev s Φ Ω (0 : E → ℝ) :=
   ⟨MemOrlicz.zero hΦ.isYoungFunction _, by
     simpa [fractionalDiffQuotient_zero] using MemOrlicz.zero hΦ.isYoungFunction _⟩
+
 theorem MemFractionalOrliczSobolev.add {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {s : ℝ} {Ω : Set E}
     {u v : E → ℝ} (hu : MemFractionalOrliczSobolev s Φ Ω u)
     (hv : MemFractionalOrliczSobolev s Φ Ω v) : MemFractionalOrliczSobolev s Φ Ω (u + v) :=
   ⟨hu.1.add hΦ.isYoungFunction hv.1, by
     rw [fractionalDiffQuotient_add]; exact hu.2.add hΦ.isYoungFunction hv.2⟩
+
 theorem MemFractionalOrliczSobolev.neg {Φ : ℝ → ℝ} {s : ℝ} {Ω : Set E} {u : E → ℝ}
     (hu : MemFractionalOrliczSobolev s Φ Ω u) : MemFractionalOrliczSobolev s Φ Ω (-u) :=
   ⟨hu.1.neg, by rw [fractionalDiffQuotient_neg]; exact hu.2.neg⟩
+
 theorem MemFractionalOrliczSobolev.sub {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {s : ℝ} {Ω : Set E}
     {u v : E → ℝ} (hu : MemFractionalOrliczSobolev s Φ Ω u)
     (hv : MemFractionalOrliczSobolev s Φ Ω v) : MemFractionalOrliczSobolev s Φ Ω (u - v) :=
   ⟨hu.1.sub hΦ.isYoungFunction hv.1, by
     rw [fractionalDiffQuotient_sub]; exact hu.2.sub hΦ.isYoungFunction hv.2⟩
+
 theorem MemFractionalOrliczSobolev.const_smul {Φ : ℝ → ℝ} (hΦ : IsNFunction Φ) {s : ℝ}
     {Ω : Set E} (c : ℝ) {u : E → ℝ} (hu : MemFractionalOrliczSobolev s Φ Ω u) :
     MemFractionalOrliczSobolev s Φ Ω (c • u) :=
@@ -543,59 +566,83 @@ def MemFractionalOrliczSobolev.toSpace {s : ℝ} {Φ : ℝ → ℝ} [Fact (IsNFu
 namespace FractionalOrliczSobolev
 variable {s : ℝ} {Φ : ℝ → ℝ} [hΦ : Fact (IsNFunction Φ)] {Ω : Set E}
 instance instCoeFun : CoeFun (FractionalOrliczSobolev s Φ Ω) (fun _ ↦ E → ℝ) := ⟨fun u ↦ u.toOrlicz⟩
+
 theorem toOrlicz_injective : Function.Injective (toOrlicz : FractionalOrliczSobolev s Φ Ω →
     OrliczSpace ℝ Φ (volume.restrict Ω)) := by rintro ⟨_, _⟩ ⟨_, _⟩ rfl; rfl
+
 @[ext] theorem ext {u v : FractionalOrliczSobolev s Φ Ω}
     (h : (u : E → ℝ) =ᵐ[volume.restrict Ω] v) : u = v := toOrlicz_injective (OrliczSpace.ext h)
+
 theorem memFractionalOrliczSobolev (u : FractionalOrliczSobolev s Φ Ω) :
     MemFractionalOrliczSobolev s Φ Ω u :=
   ⟨OrliczSpace.memOrlicz u.toOrlicz, u.memOrlicz_diffQuotient⟩
+
 theorem coeFn_toSpace {u : E → ℝ} (hu : MemFractionalOrliczSobolev s Φ Ω u) :
     (hu.toSpace : E → ℝ) =ᵐ[volume.restrict Ω] u := OrliczSpace.coeFn_toOrliczSpace hu.1
+
 @[simp] theorem toOrlicz_toSpace {u : E → ℝ} (hu : MemFractionalOrliczSobolev s Φ Ω u) :
     hu.toSpace.toOrlicz = hu.1.toOrliczSpace u := rfl
+
 instance instZero : Zero (FractionalOrliczSobolev s Φ Ω) :=
   ⟨(MemFractionalOrliczSobolev.zero hΦ.out s Ω).toSpace⟩
+
 instance instAdd : Add (FractionalOrliczSobolev s Φ Ω) :=
   ⟨fun u v ↦ ((memFractionalOrliczSobolev u).add hΦ.out (memFractionalOrliczSobolev v)).toSpace⟩
+
 instance instNeg : Neg (FractionalOrliczSobolev s Φ Ω) :=
   ⟨fun u ↦ (memFractionalOrliczSobolev u).neg.toSpace⟩
+
 instance instSub : Sub (FractionalOrliczSobolev s Φ Ω) :=
   ⟨fun u v ↦ ((memFractionalOrliczSobolev u).sub hΦ.out (memFractionalOrliczSobolev v)).toSpace⟩
+
 instance instSMul : SMul ℝ (FractionalOrliczSobolev s Φ Ω) :=
   ⟨fun c u ↦ ((memFractionalOrliczSobolev u).const_smul hΦ.out c).toSpace⟩
+
 instance instNSMul : SMul ℕ (FractionalOrliczSobolev s Φ Ω) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
 instance instZSMul : SMul ℤ (FractionalOrliczSobolev s Φ Ω) := ⟨fun z u ↦ (z : ℝ) • u⟩
+
 @[simp] theorem toOrlicz_zero : (0 : FractionalOrliczSobolev s Φ Ω).toOrlicz = 0 :=
   OrliczSpace.ext ((coeFn_toSpace _).trans OrliczSpace.coeFn_zero.symm)
+
 @[simp] theorem toOrlicz_add (u v : FractionalOrliczSobolev s Φ Ω) :
     (u + v).toOrlicz = u.toOrlicz + v.toOrlicz :=
   OrliczSpace.ext ((coeFn_toSpace _).trans (OrliczSpace.coeFn_add u.toOrlicz v.toOrlicz).symm)
+
 @[simp] theorem toOrlicz_neg (u : FractionalOrliczSobolev s Φ Ω) : (-u).toOrlicz = -u.toOrlicz :=
   OrliczSpace.ext ((coeFn_toSpace _).trans (OrliczSpace.coeFn_neg u.toOrlicz).symm)
+
 @[simp] theorem toOrlicz_sub (u v : FractionalOrliczSobolev s Φ Ω) :
     (u - v).toOrlicz = u.toOrlicz - v.toOrlicz :=
   OrliczSpace.ext ((coeFn_toSpace _).trans (OrliczSpace.coeFn_sub u.toOrlicz v.toOrlicz).symm)
+
 @[simp] theorem toOrlicz_smul (c : ℝ) (u : FractionalOrliczSobolev s Φ Ω) :
     (c • u).toOrlicz = c • u.toOrlicz :=
   OrliczSpace.ext ((coeFn_toSpace _).trans (OrliczSpace.coeFn_smul c u.toOrlicz).symm)
+
 instance instAddCommGroup : AddCommGroup (FractionalOrliczSobolev s Φ Ω) :=
   toOrlicz_injective.addCommGroup toOrlicz toOrlicz_zero toOrlicz_add toOrlicz_neg toOrlicz_sub
     (fun u n ↦ by change ((n : ℝ) • u).toOrlicz = _; rw [toOrlicz_smul, Nat.cast_smul_eq_nsmul])
     (fun u z ↦ by change ((z : ℝ) • u).toOrlicz = _; rw [toOrlicz_smul, Int.cast_smul_eq_zsmul])
+
 instance instModule : Module ℝ (FractionalOrliczSobolev s Φ Ω) :=
   toOrlicz_injective.module ℝ ⟨⟨toOrlicz, toOrlicz_zero⟩, toOrlicz_add⟩ toOrlicz_smul
+
 theorem coeFn_zero : ⇑(0 : FractionalOrliczSobolev s Φ Ω) =ᵐ[volume.restrict Ω] 0 :=
   OrliczSpace.coeFn_zero (E := ℝ) (Φ := Φ) (μ := volume.restrict Ω)
+
 theorem coeFn_add (u v : FractionalOrliczSobolev s Φ Ω) : ⇑(u + v) =ᵐ[volume.restrict Ω] u + v := by
   show ⇑(u + v).toOrlicz =ᵐ[_] ⇑u.toOrlicz + ⇑v.toOrlicz; rw [toOrlicz_add]
   exact OrliczSpace.coeFn_add u.toOrlicz v.toOrlicz
+
 theorem coeFn_neg (u : FractionalOrliczSobolev s Φ Ω) : ⇑(-u) =ᵐ[volume.restrict Ω] -u := by
   show ⇑(-u).toOrlicz =ᵐ[_] -⇑u.toOrlicz; rw [toOrlicz_neg]
   exact OrliczSpace.coeFn_neg u.toOrlicz
+
 theorem coeFn_sub (u v : FractionalOrliczSobolev s Φ Ω) : ⇑(u - v) =ᵐ[volume.restrict Ω] u - v := by
   show ⇑(u - v).toOrlicz =ᵐ[_] ⇑u.toOrlicz - ⇑v.toOrlicz; rw [toOrlicz_sub]
   exact OrliczSpace.coeFn_sub u.toOrlicz v.toOrlicz
+
 theorem coeFn_smul (c : ℝ) (u : FractionalOrliczSobolev s Φ Ω) :
     ⇑(c • u) =ᵐ[volume.restrict Ω] c • ⇑u := by
   show ⇑(c • u).toOrlicz =ᵐ[_] c • ⇑u.toOrlicz; rw [toOrlicz_smul]
@@ -621,16 +668,21 @@ def diffQuotientₗ :
         (u.memOrlicz_diffQuotient.toOrliczSpace (fractionalDiffQuotient s u)),
       OrliczSpace.coeFn_toOrliczSpace u.memOrlicz_diffQuotient] with z h1 h2 h3 h4
     rw [RingHom.id_apply, h1, h2, h3, Pi.smul_apply, h4, fractionalDiffQuotient_smul, Pi.smul_apply]
+
 theorem coeFn_diffQuotientₗ (u : FractionalOrliczSobolev s Φ Ω) :
     ⇑(diffQuotientₗ u) =ᵐ[fractionalKernelMeasure E Ω] fractionalDiffQuotient s u :=
   OrliczSpace.coeFn_toOrliczSpace u.memOrlicz_diffQuotient
+
 @[simp] theorem norm_diffQuotientₗ (u : FractionalOrliczSobolev s Φ Ω) :
     ‖diffQuotientₗ u‖ = fractionalOrliczSeminorm s Φ Ω u :=
   OrliczSpace.norm_toOrliczSpace u.memOrlicz_diffQuotient
+
 instance instNorm : Norm (FractionalOrliczSobolev s Φ Ω) :=
   ⟨fun u ↦ ‖u.toOrlicz‖ + fractionalOrliczSeminorm s Φ Ω u⟩
+
 theorem norm_def (u : FractionalOrliczSobolev s Φ Ω) :
     ‖u‖ = ‖u.toOrlicz‖ + fractionalOrliczSeminorm s Φ Ω u := rfl
+
 instance instNormedAddCommGroup : NormedAddCommGroup (FractionalOrliczSobolev s Φ Ω) :=
   fast_instance% AddGroupNorm.toNormedAddCommGroup
     { toFun := (norm : FractionalOrliczSobolev s Φ Ω → ℝ)
@@ -649,6 +701,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (FractionalOrliczSobolev s 
         rw [norm_def, ← norm_diffQuotientₗ] at hu
         exact toOrlicz_injective (norm_eq_zero.1 (by
           linarith [norm_nonneg u.toOrlicz, norm_nonneg (diffQuotientₗ u)])) }
+
 instance instNormedSpace : NormedSpace ℝ (FractionalOrliczSobolev s Φ Ω) where
   norm_smul_le c u := by
     rw [norm_def, norm_def, ← norm_diffQuotientₗ, ← norm_diffQuotientₗ, map_smul, toOrlicz_smul,
@@ -664,6 +717,7 @@ def toOrliczCLM : FractionalOrliczSobolev s Φ Ω →L[ℝ] OrliczSpace ℝ Φ (
   LinearMap.mkContinuous toOrliczₗ 1 fun u ↦ by
     change ‖u.toOrlicz‖ ≤ 1 * ‖u‖
     rw [one_mul, norm_def, ← norm_diffQuotientₗ]; linarith [norm_nonneg (diffQuotientₗ u)]
+
 @[simp, grind =] theorem toOrliczCLM_apply (u : FractionalOrliczSobolev s Φ Ω) :
     toOrliczCLM u = u.toOrlicz := rfl
 
@@ -672,6 +726,7 @@ def diffQuotientCLM :
     FractionalOrliczSobolev s Φ Ω →L[ℝ] OrliczSpace ℝ Φ (fractionalKernelMeasure E Ω) :=
   LinearMap.mkContinuous diffQuotientₗ 1 fun u ↦ by
     rw [one_mul, norm_diffQuotientₗ, norm_def]; linarith [norm_nonneg u.toOrlicz]
+
 @[simp, grind =] theorem diffQuotientCLM_apply (u : FractionalOrliczSobolev s Φ Ω) :
     diffQuotientCLM u = diffQuotientₗ u := rfl
 
@@ -683,8 +738,10 @@ def toProdOrliczLI : FractionalOrliczSobolev s Φ Ω →ₗᵢ[ℝ]
   toLinearMap := (WithLp.prodContinuousLinearEquiv 1 ℝ _ _).symm.toLinearEquiv.toLinearMap.comp
     ((toOrliczCLM (s := s) (Φ := Φ) (Ω := Ω)).toLinearMap.prod diffQuotientₗ)
   norm_map' u := by simp [WithLp.prod_norm_eq_of_L1, norm_def]
+
 @[simp, grind =] theorem toProdOrliczLI_fst (u : FractionalOrliczSobolev s Φ Ω) :
     (toProdOrliczLI u).fst = u.toOrlicz := rfl
+
 @[simp, grind =] theorem toProdOrliczLI_snd (u : FractionalOrliczSobolev s Φ Ω) :
     (toProdOrliczLI u).snd = diffQuotientₗ u := rfl
 
@@ -1005,10 +1062,12 @@ fixing `0`. -/
 def compContraction (f : ℝ → ℝ) (hf0 : f 0 = 0) (hlip : ∀ a b, |f a - f b| ≤ |a - b|)
     (u : FractionalOrliczSobolev s Φ Ω) : FractionalOrliczSobolev s Φ Ω :=
   (memFractionalOrliczSobolev_compContraction f hf0 hlip u).toSpace
+
 theorem coeFn_compContraction (f : ℝ → ℝ) (hf0 : f 0 = 0) (hlip : ∀ a b, |f a - f b| ≤ |a - b|)
     (u : FractionalOrliczSobolev s Φ Ω) :
     ⇑(compContraction f hf0 hlip u) =ᵐ[volume.restrict Ω] f ∘ ⇑u :=
   coeFn_toSpace (memFractionalOrliczSobolev_compContraction f hf0 hlip u)
+
 theorem norm_compContraction_le (f : ℝ → ℝ) (hf0 : f 0 = 0) (hlip : ∀ a b, |f a - f b| ≤ |a - b|)
     (u : FractionalOrliczSobolev s Φ Ω) : ‖compContraction f hf0 hlip u‖ ≤ ‖u‖ := by
   obtain ⟨hf_le, hdq_le⟩ := nnnorm_compContraction_le hf0 hlip u
@@ -1030,8 +1089,10 @@ theorem norm_compContraction_le (f : ℝ → ℝ) (hf0 : f 0 = 0) (hlip : ∀ a 
 def absSpace (u : FractionalOrliczSobolev s Φ Ω) : FractionalOrliczSobolev s Φ Ω :=
   compContraction abs abs_zero
     (fun a b ↦ by simpa [Real.norm_eq_abs] using abs_norm_sub_norm_le a b) u
+
 theorem coeFn_absSpace (u : FractionalOrliczSobolev s Φ Ω) :
     ⇑(absSpace u) =ᵐ[volume.restrict Ω] fun x ↦ |u x| := coeFn_compContraction _ _ _ u
+
 theorem norm_absSpace_le (u : FractionalOrliczSobolev s Φ Ω) : ‖absSpace u‖ ≤ ‖u‖ :=
   norm_compContraction_le _ _ _ u
 
@@ -1061,14 +1122,17 @@ def posPart (u : FractionalOrliczSobolev s Φ Ω) : FractionalOrliczSobolev s Φ
     (fun a b ↦ by cases le_total 0 a <;> cases le_total 0 b <;>
       simp only [max_eq_left, max_eq_right, *] <;> rw [abs_le] <;>
       constructor <;> linarith [le_abs_self (a - b), neg_abs_le (a - b)]) u
+
 theorem coeFn_posPart (u : FractionalOrliczSobolev s Φ Ω) :
     ⇑(posPart u) =ᵐ[volume.restrict Ω] fun x ↦ max 0 (u x) := coeFn_compContraction _ _ _ u
+
 theorem norm_posPart_le (u : FractionalOrliczSobolev s Φ Ω) : ‖posPart u‖ ≤ ‖u‖ :=
   norm_compContraction_le _ _ _ u
 
 /-- Pointwise maximum `maxSpace u v = u + (v - u)⁺` on `FractionalOrliczSobolev s Φ Ω`. -/
 def maxSpace (u v : FractionalOrliczSobolev s Φ Ω) : FractionalOrliczSobolev s Φ Ω :=
   u + posPart (v - u)
+
 theorem coeFn_maxSpace (u v : FractionalOrliczSobolev s Φ Ω) :
     ⇑(maxSpace u v) =ᵐ[volume.restrict Ω] fun x ↦ max (u x) (v x) := by
   filter_upwards [coeFn_add u (posPart (v - u)), coeFn_posPart (v - u), coeFn_sub v u]
@@ -1090,6 +1154,7 @@ theorem memFractionalOrliczSobolev_const (hΩ : Bornology.IsBounded Ω) (c : ℝ
 /-- Constant function in `FractionalOrliczSobolev s Φ Ω` on a bounded set `Ω`. -/
 def constSpace (hΩ : Bornology.IsBounded Ω) (c : ℝ) : FractionalOrliczSobolev s Φ Ω :=
   (memFractionalOrliczSobolev_const (s := s) (Φ := Φ) hΩ c).toSpace
+
 theorem coeFn_constSpace (hΩ : Bornology.IsBounded Ω) (c : ℝ) :
     ⇑(constSpace (s := s) (Φ := Φ) hΩ c) =ᵐ[volume.restrict Ω] fun _ ↦ c :=
   coeFn_toSpace (memFractionalOrliczSobolev_const (s := s) (Φ := Φ) hΩ c)
@@ -1098,6 +1163,7 @@ theorem coeFn_constSpace (hΩ : Bornology.IsBounded Ω) (c : ℝ) :
 def epsSubPosPart (hΩ : Bornology.IsBounded Ω) (ε : ℝ)
     (u : FractionalOrliczSobolev s Φ Ω) : FractionalOrliczSobolev s Φ Ω :=
   posPart (constSpace hΩ ε - u)
+
 theorem coeFn_epsSubPosPart (hΩ : Bornology.IsBounded Ω) (ε : ℝ)
     (u : FractionalOrliczSobolev s Φ Ω) :
     ⇑(epsSubPosPart hΩ ε u) =ᵐ[volume.restrict Ω] fun x ↦ max 0 (ε - u x) := by

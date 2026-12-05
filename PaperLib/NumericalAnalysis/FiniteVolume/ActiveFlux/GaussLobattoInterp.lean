@@ -1094,8 +1094,10 @@ theorem symmGLLNode_two_eq : symmGLLNode 2 = ![-1 / 2, 0, 1 / 2] := by
     · exact absurd rfl hkl
 
 theorem symmGLLNode_two_zero : symmGLLNode 2 0 = -1 / 2 := symmGLLNode_zero 2
+
 @[simp, grind =] theorem symmGLLNode_two_one : symmGLLNode 2 1 = 0 := by
   rw [symmGLLNode_two_eq]; rfl
+
 @[simp, grind =] theorem symmGLLNode_two_two : symmGLLNode 2 2 = 1 / 2 := by
   rw [symmGLLNode_two_eq]; rfl
 
@@ -1117,10 +1119,13 @@ theorem symmGLLNode_three_eq :
     · exact absurd rfl hkl
 
 theorem symmGLLNode_three_zero : symmGLLNode 3 0 = -1 / 2 := symmGLLNode_zero 3
+
 @[simp, grind =] theorem symmGLLNode_three_one : symmGLLNode 3 1 = -Real.sqrt (1 / 20) := by
   rw [symmGLLNode_three_eq]; rfl
+
 @[simp, grind =] theorem symmGLLNode_three_two : symmGLLNode 3 2 = Real.sqrt (1 / 20) := by
   rw [symmGLLNode_three_eq]; rfl
+
 @[simp, grind =] theorem symmGLLNode_three_three : symmGLLNode 3 3 = 1 / 2 := by
   rw [symmGLLNode_three_eq]; rfl
 
@@ -1145,12 +1150,16 @@ theorem symmGLLNode_four_eq :
     · exact absurd rfl hkl
 
 theorem symmGLLNode_four_zero : symmGLLNode 4 0 = -1 / 2 := symmGLLNode_zero 4
+
 @[simp, grind =] theorem symmGLLNode_four_one : symmGLLNode 4 1 = -Real.sqrt (3 / 28) := by
   rw [symmGLLNode_four_eq]; rfl
+
 @[simp, grind =] theorem symmGLLNode_four_two : symmGLLNode 4 2 = 0 := by
   rw [symmGLLNode_four_eq]; rfl
+
 @[simp, grind =] theorem symmGLLNode_four_three : symmGLLNode 4 3 = Real.sqrt (3 / 28) := by
   rw [symmGLLNode_four_eq]; rfl
+
 @[simp, grind =] theorem symmGLLNode_four_four : symmGLLNode 4 4 = 1 / 2 := by
   rw [symmGLLNode_four_eq]; rfl
 
@@ -1170,8 +1179,10 @@ theorem gllLagrange3_def : gllLagrange3 =
 
 @[simp, grind =] theorem gllLagrange3_zero :
     gllLagrange3 0 = Polynomial.X * (2 * Polynomial.X - 1) := by rfl
+
 @[simp, grind =] theorem gllLagrange3_one :
     gllLagrange3 1 = (1 + 2 * Polynomial.X) * (1 - 2 * Polynomial.X) := by rfl
+
 @[simp, grind =] theorem gllLagrange3_two :
     gllLagrange3 2 = Polynomial.X * (2 * Polynomial.X + 1) := by rfl
 
@@ -1205,12 +1216,15 @@ theorem gllLagrange4_def : gllLagrange4 =
 @[simp, grind =] theorem gllLagrange4_zero : gllLagrange4 0 =
     -5 * Polynomial.X ^ 3 + Polynomial.C (5 / 2) * Polynomial.X ^ 2 +
       Polynomial.C (1 / 4) * Polynomial.X - Polynomial.C (1 / 8) := by rfl
+
 @[simp, grind =] theorem gllLagrange4_one : gllLagrange4 1 =
     Polynomial.C (5 * Real.sqrt 5) * Polynomial.X ^ 3 - Polynomial.C (5 / 2) * Polynomial.X ^ 2 -
       Polynomial.C (5 * Real.sqrt 5 / 4) * Polynomial.X + Polynomial.C (5 / 8) := by rfl
+
 @[simp, grind =] theorem gllLagrange4_two : gllLagrange4 2 =
     -Polynomial.C (5 * Real.sqrt 5) * Polynomial.X ^ 3 - Polynomial.C (5 / 2) * Polynomial.X ^ 2 +
       Polynomial.C (5 * Real.sqrt 5 / 4) * Polynomial.X + Polynomial.C (5 / 8) := by rfl
+
 @[simp, grind =] theorem gllLagrange4_three : gllLagrange4 3 =
     5 * Polynomial.X ^ 3 + Polynomial.C (5 / 2) * Polynomial.X ^ 2 -
       Polynomial.C (1 / 4) * Polynomial.X - Polynomial.C (1 / 8) := by rfl
@@ -1248,17 +1262,21 @@ theorem gllLagrange5_def : gllLagrange5 =
 @[simp, grind =] theorem gllLagrange5_zero : gllLagrange5 0 =
     Polynomial.X * (Polynomial.C (3 / 4) - Polynomial.C (3 / 2) * Polynomial.X -
       7 * Polynomial.X ^ 2 + 14 * Polynomial.X ^ 3) := by rfl
+
 @[simp, grind =] theorem gllLagrange5_one : gllLagrange5 1 =
     Polynomial.C (7 / 3) * Polynomial.X * (-Polynomial.C (Real.sqrt 21 / 4) +
       Polynomial.C (7 / 2) * Polynomial.X + Polynomial.C (Real.sqrt 21) * Polynomial.X ^ 2 -
       14 * Polynomial.X ^ 3) := by rfl
+
 @[simp, grind =] theorem gllLagrange5_two : gllLagrange5 2 =
     1 - Polynomial.C (40 / 3) * Polynomial.X ^ 2 + Polynomial.C (112 / 3) * Polynomial.X ^ 4 := by
   rfl
+
 @[simp, grind =] theorem gllLagrange5_three : gllLagrange5 3 =
     Polynomial.C (7 / 3) * Polynomial.X * (Polynomial.C (Real.sqrt 21 / 4) +
       Polynomial.C (7 / 2) * Polynomial.X - Polynomial.C (Real.sqrt 21) * Polynomial.X ^ 2 -
       14 * Polynomial.X ^ 3) := by rfl
+
 @[simp, grind =] theorem gllLagrange5_four : gllLagrange5 4 =
     Polynomial.X * (-Polynomial.C (3 / 4) - Polynomial.C (3 / 2) * Polynomial.X +
       7 * Polynomial.X ^ 2 + 14 * Polynomial.X ^ 3) := by rfl
@@ -1327,21 +1345,25 @@ theorem symmGLLBasis_four_eq_gllLagrange5 : symmGLLBasis 4 = gllLagrange5 := by
 /-- Interior stencil coefficient $c_1 = \frac{5(\sqrt{5} - 1)}{2}$ for the fourth-order (`r = 3`)
 biased GLL interface derivative operators. -/
 noncomputable def gllDiff4Coeff1 : ℝ := 5 * (Real.sqrt 5 - 1) / 2
+
 theorem gllDiff4Coeff1_def : gllDiff4Coeff1 = 5 * (Real.sqrt 5 - 1) / 2 := by rfl
 
 /-- Interior stencil coefficient $c_2 = \frac{5(\sqrt{5} + 1)}{2}$ for the fourth-order (`r = 3`)
 biased GLL interface derivative operators. -/
 noncomputable def gllDiff4Coeff2 : ℝ := 5 * (Real.sqrt 5 + 1) / 2
+
 theorem gllDiff4Coeff2_def : gllDiff4Coeff2 = 5 * (Real.sqrt 5 + 1) / 2 := by rfl
 
 /-- Interior stencil coefficient $c_3 = \frac{7(\sqrt{21} - 7)}{6}$ for the fifth-order (`r = 4`)
 biased GLL interface derivative operators. -/
 noncomputable def gllDiff5Coeff3 : ℝ := 7 * (Real.sqrt 21 - 7) / 6
+
 theorem gllDiff5Coeff3_def : gllDiff5Coeff3 = 7 * (Real.sqrt 21 - 7) / 6 := by rfl
 
 /-- Interior stencil coefficient $c_4 = \frac{7(\sqrt{21} + 7)}{6}$ for the fifth-order (`r = 4`)
 biased GLL interface derivative operators. -/
 noncomputable def gllDiff5Coeff4 : ℝ := 7 * (Real.sqrt 21 + 7) / 6
+
 theorem gllDiff5Coeff4_def : gllDiff5Coeff4 = 7 * (Real.sqrt 21 + 7) / 6 := by rfl
 
 private theorem eval_derivative_symmGLLBasis_two_half :

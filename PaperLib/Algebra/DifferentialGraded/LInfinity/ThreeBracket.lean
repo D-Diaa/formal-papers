@@ -338,8 +338,10 @@ end MultilinearBuilders
 section JacobiExpansions
 
 private lemma fin1_eq_vec {A : Type*} (x : Fin 1 → A) : x = ![x 0] := by ext i; fin_cases i; rfl
+
 private lemma fin2_eq_vec {A : Type*} (x : Fin 2 → A) : x = ![x 0, x 1] := by
   ext i; fin_cases i <;> rfl
+
 private lemma fin3_eq_vec {A : Type*} (x : Fin 3 → A) : x = ![x 0, x 1, x 2] := by
   ext i; fin_cases i <;> rfl
 

@@ -41,9 +41,11 @@ variable {Y : SerreGraph.{u, v}} {X : SerreGraph.{w, x}}
 noncomputable def Hom.sigmaAdjMatrix (f : Y.Hom X) (w : X.V → Y.V) (σ : f.deckSubgroup)
     (R : Type*) [NatCast R] : Matrix X.V X.V R :=
   Matrix.of fun u v ↦ (Y.dartCountBetween (w u) (σ.1 • w v) : R)
+
 theorem Hom.sigmaAdjMatrix_def (f : Y.Hom X) (w : X.V → Y.V) (σ : f.deckSubgroup) (R : Type*)
     [NatCast R] : f.sigmaAdjMatrix w σ R =
       Matrix.of fun u v ↦ (Y.dartCountBetween (w u) (σ.1 • w v) : R) := by rfl
+
 @[simp, grind =] theorem Hom.sigmaAdjMatrix_apply (f : Y.Hom X) (w : X.V → Y.V) (σ : f.deckSubgroup)
     (R : Type*) [NatCast R] (u v : X.V) :
     f.sigmaAdjMatrix w σ R u v = (Y.dartCountBetween (w u) (σ.1 • w v) : R) := by rfl
@@ -53,6 +55,7 @@ theorem Hom.sigmaAdjMatrix_apply_same_one (f : Y.Hom X) (w : X.V → Y.V) (R : T
       2 * (Nat.card {q : Y.Edge // Y.edgeEnds q = s(w u, w u)} : R) := by
   rw [Hom.sigmaAdjMatrix_apply, Subgroup.coe_one, one_smul,
     Y.dartCountBetween_self_eq_two_mul_card_loopEdges]; push_cast; rfl
+
 theorem Hom.IsGaloisCover.section_ne_smul_of_ne_or_ne_one {f : Y.Hom X} (hf : f.IsGaloisCover)
     {w : X.V → Y.V} (hw : ∀ v, f.mapV (w v) = v) {u v : X.V} {σ : f.deckSubgroup}
     (h : u ≠ v ∨ σ ≠ 1) : w u ≠ σ.1 • w v := by
@@ -60,12 +63,14 @@ theorem Hom.IsGaloisCover.section_ne_smul_of_ne_or_ne_one {f : Y.Hom X} (hf : f.
     ((congrArg f.mapV heq).trans ((f.mapV_smul_of_mem_deckSubgroup σ.2 (w v)).trans (hw v)))
   subst huv; exact h.elim (· rfl) (· (Subtype.ext
     (hf.isCover.eq_one_of_mem_deckSubgroup_of_smul_eq hf.connected σ.2 heq.symm)))
+
 theorem Hom.IsGaloisCover.sigmaAdjMatrix_apply_of_ne_or_ne_one {f : Y.Hom X} (hf : f.IsGaloisCover)
     {w : X.V → Y.V} (hw : ∀ v, f.mapV (w v) = v) (R : Type*) [NatCast R] {u v : X.V}
     {σ : f.deckSubgroup} (h : u ≠ v ∨ σ ≠ 1) : f.sigmaAdjMatrix w σ R u v =
       (Nat.card {q : Y.Edge // Y.edgeEnds q = s(w u, σ.1 • w v)} : R) := by
   rw [Hom.sigmaAdjMatrix_apply,
     Y.dartCountBetween_eq_card_edges_of_ne (hf.section_ne_smul_of_ne_or_ne_one hw h)]
+
 /-- Explicit loop/link piecewise characterization of `sigmaAdjMatrix` for a Galois cover `f`. -/
 theorem Hom.IsGaloisCover.sigmaAdjMatrix_apply_ite {f : Y.Hom X} (hf : f.IsGaloisCover)
     [DecidableEq X.V] [DecidableEq f.deckSubgroup] {w : X.V → Y.V} (hw : ∀ v, f.mapV (w v) = v)
@@ -80,14 +85,17 @@ theorem Hom.IsGaloisCover.sigmaAdjMatrix_apply_ite {f : Y.Hom X} (hf : f.IsGaloi
 noncomputable def Hom.twistedAdjMatrix (f : Y.Hom X) [Fintype f.deckSubgroup] (w : X.V → Y.V)
     {R : Type*} [CommSemiring R] (ψ : f.deckSubgroup →* R) : Matrix X.V X.V R :=
   ∑ σ : f.deckSubgroup, ψ σ • f.sigmaAdjMatrix w σ R
+
 theorem Hom.twistedAdjMatrix_def (f : Y.Hom X) [Fintype f.deckSubgroup] (w : X.V → Y.V)
     {R : Type*} [CommSemiring R] (ψ : f.deckSubgroup →* R) :
     f.twistedAdjMatrix w ψ = ∑ σ : f.deckSubgroup, ψ σ • f.sigmaAdjMatrix w σ R := by rfl
+
 @[simp, grind =] theorem Hom.twistedAdjMatrix_apply (f : Y.Hom X) [Fintype f.deckSubgroup]
     (w : X.V → Y.V) {R : Type*} [CommSemiring R] (ψ : f.deckSubgroup →* R) (u v : X.V) :
     f.twistedAdjMatrix w ψ u v =
       ∑ σ : f.deckSubgroup, ψ σ * (Y.dartCountBetween (w u) (σ.1 • w v) : R) := by
   simp [Hom.twistedAdjMatrix_def, Matrix.sum_apply, smul_eq_mul]
+
 theorem Hom.IsCover.sum_fiber_dartCountBetween_eq {f : Y.Hom X} (hf : f.IsCover) [Finite Y.E]
     {u v : X.V} {y₀ : Y.V} (hy₀ : f.mapV y₀ = u) [Fintype {y : Y.V // f.mapV y = v}] :
     ∑ y : {y : Y.V // f.mapV y = v}, Y.dartCountBetween y₀ y.1 = X.dartCountBetween u v := by
@@ -109,6 +117,7 @@ theorem Hom.IsCover.sum_fiber_dartCountBetween_eq {f : Y.Hom X} (hf : f.IsCover)
   let _ : Fintype {e : X.E // X.src e = u ∧ X.tgt e = v} := Fintype.ofFinite _
   exact (Finset.sum_congr rfl fun _ _ ↦ Nat.card_eq_fintype_card).trans
     (Fintype.card_sigma.symm.trans ((Fintype.card_congr eqv).trans Nat.card_eq_fintype_card.symm))
+
 theorem Hom.IsGaloisCover.twistedAdjMatrix_one {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Fintype f.deckSubgroup] [Finite Y.E] {w : X.V → Y.V} (hw : ∀ v, f.mapV (w v) = v)
     (R : Type*) [CommSemiring R] :
@@ -131,26 +140,32 @@ theorem Hom.IsGaloisCover.twistedAdjMatrix_one {f : Y.Hom X} (hf : f.IsGaloisCov
 noncomputable def gainTwistedAdjMatrix (X : SerreGraph.{w, x}) {R : Type*} [AddCommMonoid R]
     (ω : X.E → R) : Matrix X.V X.V R :=
   Matrix.of fun u v ↦ ∑ᶠ e : {e : X.E // X.src e = u ∧ X.tgt e = v}, ω e.1
+
 theorem gainTwistedAdjMatrix_def (X : SerreGraph.{w, x}) {R : Type*} [AddCommMonoid R]
     (ω : X.E → R) : X.gainTwistedAdjMatrix ω =
       Matrix.of fun u v ↦ ∑ᶠ e : {e : X.E // X.src e = u ∧ X.tgt e = v}, ω e.1 := by rfl
+
 @[simp, grind =] theorem gainTwistedAdjMatrix_apply (X : SerreGraph.{w, x}) {R : Type*}
     [AddCommMonoid R] (ω : X.E → R) (u v : X.V) :
     X.gainTwistedAdjMatrix ω u v = ∑ᶠ e : {e : X.E // X.src e = u ∧ X.tgt e = v}, ω e.1 := by rfl
+
 theorem gainTwistedAdjMatrix_apply_sum (X : SerreGraph.{w, x}) {R : Type*} [AddCommMonoid R]
     (ω : X.E → R) (u v : X.V) [Fintype {e : X.E // X.src e = u ∧ X.tgt e = v}] :
     X.gainTwistedAdjMatrix ω u v = ∑ e : {e : X.E // X.src e = u ∧ X.tgt e = v}, ω e.1 :=
   finsum_eq_sum_of_fintype _
+
 theorem gainTwistedAdjMatrix_apply_filter (X : SerreGraph.{w, x}) [Fintype X.E] [DecidableEq X.V]
     {R : Type*} [AddCommMonoid R] (ω : X.E → R) (u v : X.V) : X.gainTwistedAdjMatrix ω u v =
       ∑ e : X.E, if X.src e = u ∧ X.tgt e = v then ω e else 0 := by
   rw [X.gainTwistedAdjMatrix_apply_sum ω u v, ← Finset.sum_filter]
   exact (Finset.sum_subtype _ (fun _ ↦ by simp) ω).symm
+
 @[simp, grind =] theorem gainTwistedAdjMatrix_one (X : SerreGraph.{w, x}) [Finite X.E] (R : Type*)
     [AddCommMonoidWithOne R] : X.gainTwistedAdjMatrix (fun _ ↦ (1 : R)) = X.adjacencyMatrix R := by
   ext u v; let _ : Fintype {e : X.E // X.src e = u ∧ X.tgt e = v} := Fintype.ofFinite _
   rw [X.gainTwistedAdjMatrix_apply_sum, X.adjacencyMatrix_apply, dartCountBetween_def,
     Finset.sum_const, Finset.card_univ, nsmul_one, Nat.card_eq_fintype_card]
+
 theorem map_gainTwistedAdjMatrix (X : SerreGraph.{w, x}) [Finite X.E] {R S : Type*}
     [AddCommMonoid R] [AddCommMonoid S] {F : Type*} [FunLike F R S] [AddMonoidHomClass F R S]
     (φ : F) (ω : X.E → R) : (X.gainTwistedAdjMatrix ω).map φ = X.gainTwistedAdjMatrix (φ ∘ ω) := by
@@ -199,6 +214,7 @@ theorem twistedAdjMatrix_derivedProj_eq_gainTwistedAdjMatrix {G : Type z} [Group
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   rw [Finset.sum_congr rfl fun e he ↦ by rw [(Finset.mem_filter.mp he).2],
     Finset.sum_const, nsmul_eq_mul, mul_comm, Fintype.card_subtype]
+
 theorem twistedAdjMatrix_derivedProj_apply {G : Type z} [Group G] [Finite G] [Finite X.E]
     {β : X.E → G} (hβ : X.IsGainAssignment β) (hconn : (X.derivedGraph β hβ).Connected)
     [Fintype (X.derivedProj hβ).deckSubgroup] {R : Type*} [CommSemiring R] (χ : G →* R)
@@ -208,6 +224,7 @@ theorem twistedAdjMatrix_derivedProj_apply {G : Type z} [Group G] [Finite G] [Fi
         ∑ e : {e : X.E // X.src e = u ∧ X.tgt e = v}, χ (β e.1) := by
   rw [X.twistedAdjMatrix_derivedProj_eq_gainTwistedAdjMatrix hβ hconn χ,
     X.gainTwistedAdjMatrix_apply_sum]
+
 theorem gainTwistedAdjMatrix_extendVoltage_apply {G : Type z} [Group G] [Finite X.E]
     {O : Set X.E} (hO : X.IsOrientation O) (α : O → G) {R : Type*} [AddCommMonoid R]
     (χ : G → R) (u v : X.V) [Fintype {s : O // X.src s.1 = u ∧ X.tgt s.1 = v}]
@@ -237,6 +254,7 @@ theorem gainTwistedAdjMatrix_extendVoltage_apply {G : Type z} [Group G] [Finite 
   split_ifs with he
   · exact congrArg χ (X.extendVoltage_of_mem hO α he)
   · exact congrArg χ (X.extendVoltage_of_notMem hO α he)
+
 theorem twistedAdjMatrix_derivedProj_extendVoltage_apply {G : Type z} [Group G] [Finite G]
     [Finite X.E] {O : Set X.E} (hO : X.IsOrientation O) (α : O → G)
     (hconn : (X.derivedGraph (X.extendVoltage hO α)
@@ -275,10 +293,12 @@ private theorem eval_zero_det_threeTermMatrix {ι : Type*} [Fintype ι] [Decidab
 noncomputable def gainIharaMatrix (X : SerreGraph.{w, x}) [DecidableEq X.V] {R : Type*}
     [CommRing R] (ω : X.E → R) : Matrix X.V X.V (Polynomial R) :=
   threeTermMatrix (X.gainTwistedAdjMatrix ω) (X.degreeMatrix R)
+
 theorem gainIharaMatrix_def (X : SerreGraph.{w, x}) [DecidableEq X.V] {R : Type*} [CommRing R]
     (ω : X.E → R) : X.gainIharaMatrix ω = (1 : Matrix X.V X.V (Polynomial R)) -
       (Polynomial.X : Polynomial R) • (X.gainTwistedAdjMatrix ω).map Polynomial.C +
       ((Polynomial.X : Polynomial R) ^ 2) • (X.degreeMatrix R - 1).map Polynomial.C := by rfl
+
 @[simp, grind =] theorem gainIharaMatrix_apply (X : SerreGraph.{w, x}) [DecidableEq X.V]
     {R : Type*} [CommRing R] (ω : X.E → R) (u v : X.V) : X.gainIharaMatrix ω u v =
       (1 : Matrix X.V X.V (Polynomial R)) u v -
@@ -290,6 +310,7 @@ theorem gainIharaMatrix_def (X : SerreGraph.{w, x}) [DecidableEq X.V] {R : Type*
 /-- Gain-weighted Ihara three-term polynomial `det(1 - X A_ω + X^2 (D - 1))`. -/
 noncomputable def gainIharaPoly (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V]
     {R : Type*} [CommRing R] (ω : X.E → R) : Polynomial R := Matrix.det (X.gainIharaMatrix ω)
+
 theorem gainIharaPoly_def (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V] {R : Type*}
     [CommRing R] (ω : X.E → R) : X.gainIharaPoly ω = Matrix.det
       ((1 : Matrix X.V X.V (Polynomial R)) -
@@ -300,10 +321,12 @@ theorem gainIharaPoly_def (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V
 noncomputable def iharaPoly (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
     (R : Type*) [CommRing R] : Polynomial R :=
   Matrix.det (threeTermMatrix (Γ.adjacencyMatrix R) (Γ.degreeMatrix R))
+
 theorem iharaPoly_def (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
     (R : Type*) [CommRing R] : Γ.iharaPoly R = Matrix.det ((1 : Matrix Γ.V Γ.V (Polynomial R)) -
       (Polynomial.X : Polynomial R) • (Γ.adjacencyMatrix R).map Polynomial.C +
       ((Polynomial.X : Polynomial R) ^ 2) • (Γ.degreeMatrix R - 1).map Polynomial.C) := by rfl
+
 @[simp, grind =] theorem gainIharaPoly_one (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
     [Finite Γ.E] (R : Type*) [CommRing R] : Γ.gainIharaPoly (fun _ ↦ (1 : R)) = Γ.iharaPoly R := by
   rw [gainIharaPoly_def, iharaPoly_def, Γ.gainTwistedAdjMatrix_one]
@@ -313,6 +336,7 @@ theorem map_iharaPoly (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
   by rw [iharaPoly_def, iharaPoly_def]; change Polynomial.mapRingHom φ _ = _
      rw [RingHom.map_det]; congr 1; ext u v : 1; by_cases huv : u = v <;>
        simp [RingHom.mapMatrix_apply, Matrix.map_apply, huv, Γ.degreeMatrix_apply_of_ne]
+
 theorem map_gainIharaPoly (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V] [Finite X.E]
     {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (ω : X.E → R) :
     (X.gainIharaPoly ω).map φ = X.gainIharaPoly (φ ∘ ω) := by
@@ -320,6 +344,7 @@ theorem map_gainIharaPoly (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V
   rw [RingHom.map_det, ← X.map_gainTwistedAdjMatrix φ ω]; congr 1; ext u v : 1
   by_cases huv : u = v <;>
     simp [RingHom.mapMatrix_apply, Matrix.map_apply, huv, X.degreeMatrix_apply_of_ne]
+
 theorem Iso.iharaPoly_eq {Γ : SerreGraph.{u, v}} {Δ : SerreGraph.{w, x}}
     [Fintype Γ.V] [DecidableEq Γ.V] [Fintype Δ.V] [DecidableEq Δ.V] (φ : Γ.Iso Δ)
     (R : Type*) [CommRing R] : Γ.iharaPoly R = Δ.iharaPoly R := by
@@ -331,18 +356,22 @@ theorem Iso.iharaPoly_eq {Γ : SerreGraph.{u, v}} {Δ : SerreGraph.{w, x}}
   · have huv' : φ.equivV.symm u ≠ φ.equivV.symm v := fun h ↦ huv (φ.equivV.symm.injective h)
     simp [Matrix.reindex_apply, Matrix.submatrix_apply, huv, huv',
       Γ.degreeMatrix_apply_of_ne R huv', Δ.degreeMatrix_apply_of_ne R huv, ← φ.dartCountBetween_eq]
+
 @[simp, grind =] theorem gainIharaPoly_eval_zero (X : SerreGraph.{w, x}) [Fintype X.V]
     [DecidableEq X.V] {R : Type*} [CommRing R] (ω : X.E → R) : (X.gainIharaPoly ω).eval 0 = 1 :=
   eval_zero_det_threeTermMatrix _ _
+
 @[simp, grind =] theorem iharaPoly_eval_zero (Γ : SerreGraph.{u, v}) [Fintype Γ.V]
     [DecidableEq Γ.V] (R : Type*) [CommRing R] : (Γ.iharaPoly R).eval 0 = 1 :=
   eval_zero_det_threeTermMatrix _ _
+
 theorem iharaPoly_eval_one (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
     (R : Type*) [CommRing R] : (Γ.iharaPoly R).eval 1 = (Γ.combLaplacianMatrix R).det := by
   rw [iharaPoly_def]; change Polynomial.evalRingHom 1 _ = _; rw [RingHom.map_det]
   congr 1; ext u v : 1; rw [Γ.combLaplacianMatrix_def]; by_cases huv : u = v
   · simp [RingHom.mapMatrix_apply, Matrix.map_apply, huv]
   · simp [RingHom.mapMatrix_apply, Matrix.map_apply, huv]; ring
+
 theorem iharaPoly_eval_one_eq_zero (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
     [Finite Γ.E] [Nonempty Γ.V] (R : Type*) [CommRing R] : (Γ.iharaPoly R).eval 1 = 0 := by
   rw [Γ.iharaPoly_eval_one R, Γ.det_combLaplacianMatrix_eq_zero R]
@@ -352,12 +381,14 @@ noncomputable def Hom.artinIharaPoly (f : Y.Hom X) [Fintype X.V] [DecidableEq X.
     [Fintype f.deckSubgroup] (w : X.V → Y.V) {R : Type*} [CommRing R]
     (ψ : f.deckSubgroup →* R) : Polynomial R :=
   Matrix.det (threeTermMatrix (f.twistedAdjMatrix w ψ) (X.degreeMatrix R))
+
 theorem Hom.artinIharaPoly_def (f : Y.Hom X) [Fintype X.V] [DecidableEq X.V]
     [Fintype f.deckSubgroup] (w : X.V → Y.V) {R : Type*} [CommRing R]
     (ψ : f.deckSubgroup →* R) : f.artinIharaPoly w ψ = Matrix.det
       ((1 : Matrix X.V X.V (Polynomial R)) -
         (Polynomial.X : Polynomial R) • (f.twistedAdjMatrix w ψ).map Polynomial.C +
         ((Polynomial.X : Polynomial R) ^ 2) • (X.degreeMatrix R - 1).map Polynomial.C) := by rfl
+
 /-- **Section independence of the Artin–Ihara polynomial** for `Rˣ`-valued characters of a Galois
 cover. -/
 theorem Hom.IsGaloisCover.artinIharaPoly_section_indep {f : Y.Hom X} (hf : f.IsGaloisCover)
@@ -417,16 +448,19 @@ noncomputable def Hom.IsGaloisCover.artinIharaPoly {f : Y.Hom X} (hf : f.IsGaloi
     [Fintype X.V] [DecidableEq X.V] [Fintype f.deckSubgroup] {R : Type*} [CommRing R]
     (ψ : f.deckSubgroup →* Rˣ) : Polynomial R :=
   f.artinIharaPoly (fun v ↦ (hf.isCover.mapV_surjective v).choose) ((Units.coeHom R).comp ψ)
+
 theorem Hom.IsGaloisCover.artinIharaPoly_def {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Fintype X.V] [DecidableEq X.V] [Fintype f.deckSubgroup] {R : Type*} [CommRing R]
     (ψ : f.deckSubgroup →* Rˣ) : hf.artinIharaPoly ψ =
       f.artinIharaPoly (fun v ↦ (hf.isCover.mapV_surjective v).choose)
         ((Units.coeHom R).comp ψ) := by rfl
+
 theorem Hom.IsGaloisCover.artinIharaPoly_eq_of_section {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Fintype X.V] [DecidableEq X.V] [Fintype f.deckSubgroup] {w : X.V → Y.V}
     (hw : ∀ v, f.mapV (w v) = v) {R : Type*} [CommRing R] (ψ : f.deckSubgroup →* Rˣ) :
     hf.artinIharaPoly ψ = f.artinIharaPoly w ((Units.coeHom R).comp ψ) :=
   hf.artinIharaPoly_section_indep (fun v ↦ (hf.isCover.mapV_surjective v).choose_spec) hw ψ
+
 @[simp, grind =] theorem Hom.IsGaloisCover.artinIharaPoly_one {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Fintype X.V] [DecidableEq X.V] [Fintype f.deckSubgroup] [Finite Y.E]
     (R : Type*) [CommRing R] : hf.artinIharaPoly (1 : f.deckSubgroup →* Rˣ) = X.iharaPoly R := by
@@ -434,10 +468,12 @@ theorem Hom.IsGaloisCover.artinIharaPoly_eq_of_section {f : Y.Hom X} (hf : f.IsG
     ext; rfl
   rw [hf.artinIharaPoly_def, hcomp, Hom.artinIharaPoly_def, iharaPoly_def,
     hf.twistedAdjMatrix_one (fun v ↦ (hf.isCover.mapV_surjective v).choose_spec) R]
+
 @[simp, grind =] theorem Hom.IsGaloisCover.artinIharaPoly_eval_zero {f : Y.Hom X}
     (hf : f.IsGaloisCover) [Fintype X.V] [DecidableEq X.V] [Fintype f.deckSubgroup] {R : Type*}
     [CommRing R] (ψ : f.deckSubgroup →* Rˣ) : (hf.artinIharaPoly ψ).eval 0 = 1 :=
   eval_zero_det_threeTermMatrix _ _
+
 theorem Hom.IsGaloisCover.artinIharaPoly_eq_gainIharaPoly_of_derivedIso {f : Y.Hom X}
     (hf : f.IsGaloisCover) [Fintype X.V] [DecidableEq X.V] [Finite X.E] [Fintype f.deckSubgroup]
     {β : X.E → f.deckSubgroup} (hβ : X.IsGainAssignment β) (φ : (X.derivedGraph β hβ).Iso Y)
@@ -482,10 +518,12 @@ variable {Y : SerreGraph.{u, v}} {X : SerreGraph.{w, x}}
 noncomputable def dartHashimotoMatrix (X : SerreGraph.{w, x}) {R : Type*} [Zero R] (ω : X.E → R) :
     Matrix X.E X.E R := by
   classical exact Matrix.of fun e e' ↦ if X.tgt e = X.src e' ∧ e' ≠ X.rev e then ω e else 0
+
 theorem dartHashimotoMatrix_def (X : SerreGraph.{w, x}) [DecidableEq X.V] [DecidableEq X.E]
     {R : Type*} [Zero R] (ω : X.E → R) : X.dartHashimotoMatrix ω =
       Matrix.of fun e e' ↦ if X.tgt e = X.src e' ∧ e' ≠ X.rev e then ω e else 0 := by
   ext e e'; dsimp only [dartHashimotoMatrix, Matrix.of_apply]; congr 1
+
 @[simp, grind =] theorem dartHashimotoMatrix_apply (X : SerreGraph.{w, x}) [DecidableEq X.V]
     [DecidableEq X.E] {R : Type*} [Zero R] (ω : X.E → R) (e e' : X.E) :
     X.dartHashimotoMatrix ω e e' = if X.tgt e = X.src e' ∧ e' ≠ X.rev e then ω e else 0 := by
@@ -497,6 +535,7 @@ noncomputable def hashimotoPoly (X : SerreGraph.{w, x}) [Finite X.E] {R : Type*}
   let _ : DecidableEq X.E := Classical.decEq X.E; let _ : Fintype X.E := Fintype.ofFinite X.E
   Matrix.det ((1 : Matrix X.E X.E (Polynomial R)) -
     (Polynomial.X : Polynomial R) • (X.dartHashimotoMatrix ω).map Polynomial.C)
+
 @[simp, grind =] theorem hashimotoPoly_eq_det (X : SerreGraph.{w, x}) [instFE : Fintype X.E]
     [instDE : DecidableEq X.E] {R : Type*} [CommRing R] (ω : X.E → R) : X.hashimotoPoly ω =
       Matrix.det ((1 : Matrix X.E X.E (Polynomial R)) -
@@ -512,6 +551,7 @@ noncomputable def hashimotoPoly (X : SerreGraph.{w, x}) [Finite X.E] {R : Type*}
   dsimp only [rhs, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.refl_symm, Equiv.refl_apply]
   rw [Matrix.sub_apply, Matrix.sub_apply, @Matrix.one_apply X.E _ instD _ _ e e',
     @Matrix.one_apply X.E _ instDE _ _ e e']; split_ifs <;> rfl
+
 @[simp, grind =] theorem hashimotoPoly_eval_zero (X : SerreGraph.{w, x}) [Finite X.E] {R : Type*}
     [CommRing R] (ω : X.E → R) : (X.hashimotoPoly ω).eval 0 = 1 := by
   classical
@@ -520,6 +560,7 @@ noncomputable def hashimotoPoly (X : SerreGraph.{w, x}) [Finite X.E] {R : Type*}
       (Polynomial.X : Polynomial R) • (X.dartHashimotoMatrix ω).map Polynomial.C =
       threeTermMatrix (X.dartHashimotoMatrix ω) 1 by simp [threeTermMatrix]]
   exact eval_zero_det_threeTermMatrix _ _
+
 private theorem exists_isOrientation_local (Γ : SerreGraph.{w, x}) :
     ∃ O : Set Γ.E, Γ.IsOrientation O := by
   classical
@@ -682,6 +723,7 @@ theorem bass_det_hashimotoMatrix_of_mul_rev_eq_one (X : SerreGraph.{w, x}) [Fint
     rw [← mul_pow]; congr 1; ring
   exact (hmonic.pow (Nat.card X.Edge)).isRegular.right
     (by dsimp only; rw [hneg, ← mul_assoc, hprod, mul_assoc])
+
 theorem bass_det_hashimotoMatrix (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V]
     [Fintype X.E] [DecidableEq X.E] {R : Type*} [CommRing R] {ω : X.E → Rˣ}
     (hω : X.IsGainAssignment ω) : (1 - Polynomial.X ^ 2 : Polynomial R) ^ Fintype.card X.V *
@@ -691,6 +733,7 @@ theorem bass_det_hashimotoMatrix (X : SerreGraph.{w, x}) [Fintype X.V] [Decidabl
         X.gainIharaPoly (fun e ↦ (ω e : R)) :=
   X.bass_det_hashimotoMatrix_of_mul_rev_eq_one (fun e ↦ (ω e : R)) fun e ↦ by
     rw [hω.apply_rev, ← Units.val_mul, mul_inv_cancel, Units.val_one]
+
 theorem bass_hashimotoPoly (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V] [Finite X.E]
     {R : Type*} [CommRing R] (ω : X.E → R) (hω : ∀ e : X.E, ω e * ω (X.rev e) = 1) :
     (1 - Polynomial.X ^ 2 : Polynomial R) ^ Fintype.card X.V * X.hashimotoPoly ω =
@@ -704,14 +747,17 @@ private noncomputable def polyToPowerSeriesUnit {R : Type*} [CommRing R] (p : Po
   (PowerSeries.isUnit_iff_constantCoeff.mpr (by
     rw [Polynomial.constantCoeff_coe, Polynomial.coeff_zero_eq_eval_zero, hp]
     exact isUnit_one)).unit
+
 /-- Formal gain-weighted Ihara L-series `L(X, ω) = det(1 - X W_ω)⁻¹ ∈ (PowerSeries R)ˣ`. -/
 noncomputable def gainIharaLSeries (X : SerreGraph.{w, x}) [Finite X.E] {R : Type*} [CommRing R]
     (ω : X.E → R) : (PowerSeries R)ˣ :=
   (polyToPowerSeriesUnit (X.hashimotoPoly ω) (X.hashimotoPoly_eval_zero ω))⁻¹
+
 @[simp, grind =] theorem gainIharaLSeries_inv_coe (X : SerreGraph.{w, x}) [Finite X.E] {R : Type*}
     [CommRing R] (ω : X.E → R) : (((X.gainIharaLSeries ω)⁻¹ : (PowerSeries R)ˣ) : PowerSeries R) =
       (X.hashimotoPoly ω : PowerSeries R) := by
   rw [gainIharaLSeries, inv_inv]; exact IsUnit.unit_spec _
+
 /-- **Three-term power-series identity for `gainIharaLSeries`**. -/
 theorem gainIharaLSeries_inv_eq (X : SerreGraph.{w, x}) [Fintype X.V] [DecidableEq X.V]
     [Finite X.E] {R : Type*} [CommRing R] (ω : X.E → R)
@@ -736,14 +782,18 @@ theorem gainIharaLSeries_inv_eq (X : SerreGraph.{w, x}) [Fintype X.V] [Decidable
         rw [← mul_assoc, ← Units.val_mul, ← zpow_add, neg_add_cancel, zpow_zero, Units.val_one,
           one_mul]
     _ = _ := by rw [hbass, ← mul_assoc, ← Units.val_mul, ← zpow_add, hexp]
+
 /-- Untwisted formal Ihara zeta series `Z_Γ(X) = det(1 - X W)⁻¹ ∈ (PowerSeries R)ˣ`. -/
 noncomputable def iharaZetaSeries (Γ : SerreGraph.{u, v}) [Finite Γ.E] (R : Type*) [CommRing R] :
     (PowerSeries R)ˣ := Γ.gainIharaLSeries (fun _ ↦ (1 : R))
+
 theorem iharaZetaSeries_def (Γ : SerreGraph.{u, v}) [Finite Γ.E] (R : Type*) [CommRing R] :
     Γ.iharaZetaSeries R = Γ.gainIharaLSeries (fun _ ↦ (1 : R)) := by rfl
+
 @[simp, grind =] theorem iharaZetaSeries_inv_coe (Γ : SerreGraph.{u, v}) [Finite Γ.E] (R : Type*)
     [CommRing R] : (((Γ.iharaZetaSeries R)⁻¹ : (PowerSeries R)ˣ) : PowerSeries R) =
       (Γ.hashimotoPoly (fun _ ↦ (1 : R)) : PowerSeries R) := Γ.gainIharaLSeries_inv_coe _
+
 theorem iharaZetaSeries_inv_eq (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [DecidableEq Γ.V]
     [Finite Γ.E] (R : Type*) [CommRing R] (u : (PowerSeries R)ˣ)
     (hu : (u : PowerSeries R) = 1 - PowerSeries.X ^ 2) :
@@ -753,14 +803,17 @@ theorem iharaZetaSeries_inv_eq (Γ : SerreGraph.{u, v}) [Fintype Γ.V] [Decidabl
   rw [iharaZetaSeries_def,
     Γ.gainIharaLSeries_inv_eq (fun _ ↦ (1 : R)) (fun _ ↦ one_mul 1) u hu,
     Γ.gainIharaPoly_one R]
+
 /-- Formal Artin–Ihara L-series `L(X, ψ, Y/X) ∈ (PowerSeries R)ˣ` of a Galois cover
 `hf : f.IsGaloisCover` and character `ψ : f.deckSubgroup →* Rˣ`. -/
 noncomputable def Hom.IsGaloisCover.artinIharaLSeries {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Finite X.E] {R : Type*} [CommRing R] (ψ : f.deckSubgroup →* Rˣ) : (PowerSeries R)ˣ :=
   X.gainIharaLSeries (fun e ↦ (ψ (hf.exists_derivedGraph_iso.choose e) : R))
+
 theorem Hom.IsGaloisCover.artinIharaLSeries_def {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Finite X.E] {R : Type*} [CommRing R] (ψ : f.deckSubgroup →* Rˣ) : hf.artinIharaLSeries ψ =
       X.gainIharaLSeries (fun e ↦ (ψ (hf.exists_derivedGraph_iso.choose e) : R)) := by rfl
+
 theorem Hom.IsGaloisCover.artinIharaLSeries_inv_eq {f : Y.Hom X} (hf : f.IsGaloisCover)
     [Fintype X.V] [DecidableEq X.V] [Finite X.E] [Fintype f.deckSubgroup] {R : Type*}
     [CommRing R] (ψ : f.deckSubgroup →* Rˣ) (u : (PowerSeries R)ˣ)
@@ -772,6 +825,7 @@ theorem Hom.IsGaloisCover.artinIharaLSeries_inv_eq {f : Y.Hom X} (hf : f.IsGaloi
   rw [hf.artinIharaLSeries_def, X.gainIharaLSeries_inv_eq _ (fun e ↦ by
     rw [hβ.apply_rev, map_inv, ← Units.val_mul, mul_inv_cancel, Units.val_one]) u hu]
   rw [hf.artinIharaPoly_eq_gainIharaPoly_of_derivedIso hβ φ hcomp hdeckV ψ]
+
 @[simp, grind =] theorem Hom.IsGaloisCover.artinIharaLSeries_one {f : Y.Hom X}
     (hf : f.IsGaloisCover) [Finite X.E] (R : Type*) [CommRing R] :
     hf.artinIharaLSeries (1 : f.deckSubgroup →* Rˣ) = X.iharaZetaSeries R := by rfl

@@ -50,35 +50,44 @@ variable {E : Type*} [Lattice E]
 
 /-- Sup-closure of `S : Set E`: elements `y` below every upper bound of `{y ⊓ s | s ∈ S}`. -/
 def supClosure (S : Set E) : Set E := {y : E | ∀ u : E, (∀ s ∈ S, y ⊓ s ≤ u) → y ≤ u}
+
 /-- Definitional unfolding of `VectorLattice.supClosure`. -/
 theorem supClosure_def (S : Set E) :
     supClosure S = {y : E | ∀ u : E, (∀ s ∈ S, y ⊓ s ≤ u) → y ≤ u} := (rfl)
+
 /-- Membership characterization of `VectorLattice.supClosure`. -/
 @[simp, grind =] theorem mem_supClosure_iff {S : Set E} {y : E} :
     y ∈ supClosure S ↔ ∀ u : E, (∀ s ∈ S, y ⊓ s ≤ u) → y ≤ u := (Iff.rfl)
+
 /-- `y ∈ supClosure S` iff `y` is the least upper bound of `{y ⊓ s | s ∈ S}`. -/
 theorem mem_supClosure_iff_isLUB {S : Set E} {y : E} :
     y ∈ supClosure S ↔ IsLUB ((y ⊓ ·) '' S) y :=
   ⟨fun hy ↦ ⟨by rintro _ ⟨s, _, rfl⟩; exact inf_le_left,
       fun u hu ↦ hy u fun s hs ↦ hu ⟨s, hs, rfl⟩⟩,
     fun h u hu ↦ h.2 (by rintro _ ⟨s, hs, rfl⟩; exact hu s hs)⟩
+
 /-- Every set is contained in its sup-closure. -/
 theorem subset_supClosure (S : Set E) : S ⊆ supClosure S := fun y hy _ hu ↦ inf_idem y ▸ hu y hy
+
 /-- `supClosure` is monotone under set inclusion. -/
 theorem supClosure_mono {S T : Set E} (hST : S ⊆ T) : supClosure S ⊆ supClosure T :=
   fun _ hy u hu ↦ hy u fun s hs ↦ hu s (hST hs)
+
 /-- `supClosure S` is closed under binary suprema. -/
 theorem supClosure_sup_mem {S : Set E} {a b : E} (ha : a ∈ supClosure S)
     (hb : b ∈ supClosure S) : a ⊔ b ∈ supClosure S := fun u hu ↦
   sup_le (ha u fun s hs ↦ (inf_le_inf_right s le_sup_left).trans (hu s hs))
     (hb u fun s hs ↦ (inf_le_inf_right s le_sup_right).trans (hu s hs))
+
 /-- `supClosure S` is closed under arbitrary existing least upper bounds. -/
 theorem supClosure_lub_mem {S A : Set E} {x : E} (hA : A ⊆ supClosure S)
     (hx : IsLUB A x) : x ∈ supClosure S := fun u hu ↦
   hx.2 fun _ ha ↦ hA ha u fun s hs ↦ (inf_le_inf_right s (hx.1 ha)).trans (hu s hs)
+
 /-- Downward rays `Set.Iic x` are sup-closed. -/
 @[simp] theorem supClosure_Iic (x : E) : supClosure (Set.Iic x) = Set.Iic x :=
   Set.Subset.antisymm (fun _ hy ↦ hy x fun _ hs ↦ inf_le_right.trans hs) (subset_supClosure _)
+
 /-- The whole space `Set.univ` is sup-closed. -/
 @[simp] theorem supClosure_univ : supClosure (Set.univ : Set E) = Set.univ :=
   Set.Subset.antisymm (Set.subset_univ _) (subset_supClosure _)
@@ -98,11 +107,13 @@ theorem mem_supClosure_of_le {S : Set E} {y z : E} (hyz : y ≤ z) (hz : z ∈ s
     simp only [OrderIso.addRight_apply, add_sub_cancel] at hm
     exact h1.trans (hm.le.trans (add_le_add (hu s hs) le_rfl))
   exact (add_le_add_iff_right (z - y)).mp (by rwa [add_sub_cancel])
+
 /-- `supClosure` is idempotent in any lattice-ordered abelian group. -/
 @[simp] theorem supClosure_idem (S : Set E) : supClosure (supClosure S) = supClosure S :=
   Set.Subset.antisymm (fun _ hy u hu ↦ hy u fun _ ht ↦
     mem_supClosure_of_le inf_le_right ht u fun s hs ↦
       (inf_le_inf_right s inf_le_left).trans (hu s hs)) (subset_supClosure _)
+
 /-- `supClosure` commutes with left image addition on subsets. -/
 theorem supClosure_image2_add_left (A B : Set E) :
     supClosure (Set.image2 (· + ·) (supClosure A) B) = supClosure (Set.image2 (· + ·) A B) := by
@@ -114,6 +125,7 @@ theorem supClosure_image2_add_left (A B : Set E) :
     simpa [add_neg_cancel_right] using
       add_le_add (h1.le.trans (hu (a' + b) ⟨a', ha', b, hb, rfl⟩)) (le_refl (-b))
   simpa [neg_add_cancel_right] using add_le_add hle (le_refl b)
+
 /-- `supClosure` commutes with right image addition on subsets. -/
 theorem supClosure_image2_add_right (A B : Set E) :
     supClosure (Set.image2 (· + ·) A (supClosure B)) = supClosure (Set.image2 (· + ·) A B) := by
@@ -169,6 +181,7 @@ instance instPartialOrderSupCompletion : PartialOrder (SupCompletion E) where
 /-- Greatest element `⊤` of `SupCompletion E` with carrier `Set.univ`. -/
 instance instTopSupCompletion [Nonempty E] : Top (SupCompletion E) where
   top := ⟨Set.univ, Set.univ_nonempty, supClosure_univ⟩
+
 /-- `OrderTop` instance for `SupCompletion E`. -/
 instance instOrderTopSupCompletion [Nonempty E] : OrderTop (SupCompletion E) where
   le_top x := Set.subset_univ x.carrier
@@ -176,16 +189,20 @@ instance instOrderTopSupCompletion [Nonempty E] : OrderTop (SupCompletion E) whe
 namespace SupCompletion
 /-- Definitional unfolding of `≤` on `SupCompletion E`. -/
 theorem le_def {x y : SupCompletion E} : (x ≤ y) = (x.carrier ⊆ y.carrier) := (rfl)
+
 /-- Order on `SupCompletion E` is inclusion of carriers. -/
 theorem le_iff_carrier_subset {x y : SupCompletion E} : x ≤ y ↔ x.carrier ⊆ y.carrier := (Iff.rfl)
+
 /-- Carriers of `SupCompletion E` elements are closed under binary suprema. -/
 theorem sup_mem_carrier {x : SupCompletion E} {a b : E} (ha : a ∈ x.carrier)
     (hb : b ∈ x.carrier) : a ⊔ b ∈ x.carrier :=
   x.closed ▸ supClosure_sup_mem (x.closed.symm ▸ ha) (x.closed.symm ▸ hb)
+
 /-- Carriers of `SupCompletion E` elements are closed under existing least upper bounds. -/
 theorem lub_mem_carrier {x : SupCompletion E} {A : Set E} {g : E} (hA : A ⊆ x.carrier)
     (hg : IsLUB A g) : g ∈ x.carrier :=
   x.closed ▸ supClosure_lub_mem (hA.trans x.closed.symm.subset) hg
+
 /-- Canonical order embedding `E ↪o SupCompletion E` sending `g` to `Set.Iic g`. -/
 def of : E ↪o SupCompletion E where
   toFun g := ⟨Set.Iic g, ⟨g, le_rfl⟩, supClosure_Iic g⟩
@@ -193,16 +210,20 @@ def of : E ↪o SupCompletion E where
     ((congrArg SupCompletion.carrier h).subset (le_rfl : g₁ ∈ Set.Iic g₁))
     ((congrArg SupCompletion.carrier h).symm.subset (le_rfl : g₂ ∈ Set.Iic g₂))
   map_rel_iff' := Set.Iic_subset_Iic
+
 /-- Definitional unfolding of `SupCompletion.of`. -/
 theorem of_def (g : E) : of g = ⟨Set.Iic g, ⟨g, le_rfl⟩, supClosure_Iic g⟩ := (rfl)
+
 /-- The carrier of `of g` is `Set.Iic g`. -/
 @[simp] theorem carrier_of (g : E) : (of g).carrier = Set.Iic g := (rfl)
+
 /-- `of` preserves and reflects all existing greatest lower bounds. -/
 theorem of_glb_iff {S : Set E} {a : E} : IsGLB (of '' S) (of a) ↔ IsGLB S a :=
   ⟨fun h ↦ ⟨fun s hs ↦ of.le_iff_le.mp (h.1 ⟨s, hs, rfl⟩),
       fun b hb ↦ of.le_iff_le.mp (h.2 (by rintro _ ⟨s, hs, rfl⟩; exact of.le_iff_le.mpr (hb hs)))⟩,
     fun h ↦ ⟨by rintro _ ⟨s, hs, rfl⟩; exact of.le_iff_le.mpr (h.1 hs),
       fun y hy z hz ↦ h.2 fun s hs ↦ hy ⟨s, hs, rfl⟩ hz⟩⟩
+
 /-- The carrier of `⊤ : SupCompletion E` is `Set.univ`. -/
 @[simp] theorem carrier_top [Nonempty E] : (⊤ : SupCompletion E).carrier = Set.univ := (rfl)
 end SupCompletion
@@ -238,21 +259,27 @@ instance instLattice : Lattice (SupCompletion E) where
 /-- The carrier of `x ⊓ y` is the intersection of the carriers. -/
 @[simp] theorem carrier_inf (x y : SupCompletion E) :
     (x ⊓ y).carrier = x.carrier ∩ y.carrier := (rfl)
+
 /-- The carrier of `x ⊔ y` is `supClosure (x.carrier ∪ y.carrier)`. -/
 theorem carrier_sup (x y : SupCompletion E) :
     (x ⊔ y).carrier = supClosure (x.carrier ∪ y.carrier) := (rfl)
+
 /-- Zero element `of 0` in `SupCompletion E`. -/
 instance instZero : Zero (SupCompletion E) where zero := ⟨Set.Iic 0, ⟨0, le_rfl⟩, supClosure_Iic 0⟩
+
 omit [IsOrderedAddMonoid E] in
 /-- The carrier of `0 : SupCompletion E` is `Set.Iic 0`. -/
 @[simp] theorem carrier_zero : (0 : SupCompletion E).carrier = Set.Iic 0 := (rfl)
+
 /-- Nonnegativity in `SupCompletion E` is equivalent to `0 ∈ x.carrier`. -/
 theorem nonneg_iff_zero_mem {x : SupCompletion E} : 0 ≤ x ↔ (0 : E) ∈ x.carrier :=
   ⟨fun h ↦ h (le_rfl : (0 : E) ∈ Set.Iic 0), fun h _ hg ↦ mem_of_le_mem hg h⟩
+
 /-- Addition on `SupCompletion E` via sup-closure of pointwise sums. -/
 instance instAdd : Add (SupCompletion E) where
   add x y := ⟨supClosure (Set.image2 (· + ·) x.carrier y.carrier),
     (x.nonempty.image2 y.nonempty).mono (subset_supClosure _), supClosure_idem _⟩
+
 /-- The carrier of `x + y` is `supClosure (Set.image2 (· + ·) x.carrier y.carrier)`. -/
 theorem carrier_add (x y : SupCompletion E) :
     (x + y).carrier = supClosure (Set.image2 (· + ·) x.carrier y.carrier) := (rfl)
@@ -285,15 +312,18 @@ instance instIsOrderedAddMonoid : IsOrderedAddMonoid (SupCompletion E) where
 /-- `of g ≤ f` if and only if `g ∈ f.carrier`. -/
 @[simp] theorem of_le_iff_mem {g : E} {f : SupCompletion E} : of g ≤ f ↔ g ∈ f.carrier :=
   ⟨fun h ↦ h (le_rfl : g ∈ Set.Iic g), fun h _ ht ↦ mem_of_le_mem ht h⟩
+
 omit [IsOrderedAddMonoid E] in
 /-- `of` preserves zero. -/
 @[simp] theorem of_zero : of (0 : E) = 0 := by ext; simp
+
 /-- `of` preserves addition. -/
 @[simp] theorem of_add (g₁ g₂ : E) : of (g₁ + g₂) = of g₁ + of g₂ := by
   ext w; simp only [carrier_of, carrier_add]
   exact ⟨fun hw ↦ mem_supClosure_of_le hw (subset_supClosure _ ⟨g₁, le_rfl, g₂, le_rfl, rfl⟩),
     fun hw ↦ supClosure_Iic (g₁ + g₂) ▸ supClosure_mono
       (by rintro _ ⟨_, ha, _, hb, rfl⟩; exact add_le_add ha hb) hw⟩
+
 /-- `of` preserves binary suprema. -/
 @[simp] theorem of_sup (g₁ g₂ : E) : of (g₁ ⊔ g₂) = of g₁ ⊔ of g₂ := by
   ext w; simp only [carrier_of, carrier_sup]
@@ -301,9 +331,11 @@ omit [IsOrderedAddMonoid E] in
     (subset_supClosure _ (Or.inl le_rfl)) (subset_supClosure _ (Or.inr le_rfl))),
     fun hw ↦ supClosure_Iic (g₁ ⊔ g₂) ▸ supClosure_mono (Set.union_subset
       (Set.Iic_subset_Iic.mpr le_sup_left) (Set.Iic_subset_Iic.mpr le_sup_right)) hw⟩
+
 /-- `of` preserves binary infima. -/
 @[simp] theorem of_inf (g₁ g₂ : E) : of (g₁ ⊓ g₂) = of g₁ ⊓ of g₂ := by
   ext w; simp [Set.mem_Iic, le_inf_iff]
+
 /-- `of` preserves and reflects all existing least upper bounds. -/
 theorem of_lub_iff {S : Set E} {a : E} : IsLUB (of '' S) (of a) ↔ IsLUB S a :=
   ⟨fun h ↦ ⟨fun s hs ↦ of.le_iff_le.mp (h.1 ⟨s, hs, rfl⟩), fun b hb ↦ of.le_iff_le.mp
@@ -311,16 +343,19 @@ theorem of_lub_iff {S : Set E} {a : E} : IsLUB (of '' S) (of a) ↔ IsLUB S a :=
     fun h ↦ ⟨by rintro _ ⟨s, hs, rfl⟩; exact of.le_iff_le.mpr (h.1 hs),
       fun _ hy ↦ of_le_iff_mem.mpr (lub_mem_carrier (fun s hs ↦ of_le_iff_mem.mp
         (hy ⟨s, hs, rfl⟩)) h)⟩⟩
+
 /-- Every `f : SupCompletion E` is the least upper bound of `{of g | g ∈ f.carrier}`. -/
 theorem isLUB_of_carrier (f : SupCompletion E) : IsLUB (of '' f.carrier) f :=
   ⟨by rintro _ ⟨g, hg, rfl⟩; exact of_le_iff_mem.mpr hg,
     fun _ hy _ hg ↦ of_le_iff_mem.mp (hy ⟨_, hg, rfl⟩)⟩
+
 /-- Order cancellation for `of g` under addition in `SupCompletion E`. -/
 @[simp] theorem add_of_le_add_of_iff {x y : SupCompletion E} {g : E} :
     x + of g ≤ y + of g ↔ x ≤ y := by
   refine ⟨fun h ↦ ?_, fun h ↦ add_le_add h le_rfl⟩
   have h1 := add_le_add h (le_refl (of (-g)))
   rwa [add_assoc, add_assoc, ← of_add, add_neg_cancel, of_zero, add_zero, add_zero] at h1
+
 /-- Cancellation of `of g` under equality in `SupCompletion E`. -/
 @[simp] theorem add_of_eq_add_of_iff {x y : SupCompletion E} {g : E} :
     x + of g = y + of g ↔ x = y :=
@@ -353,6 +388,7 @@ noncomputable instance instInfSet : InfSet (SupCompletion E) where
 theorem carrier_sSup_of_nonempty {S : Set (SupCompletion E)} (hS : S.Nonempty) :
     (sSup S).carrier = supClosure (⋃ x ∈ S, x.carrier) := by
   classical change (if h : S.Nonempty then _ else (0 : SupCompletion E)).carrier = _; simp [hS]
+
 /-- Every nonempty subset of `SupCompletion E` admits `sSup S` as its least upper bound. -/
 theorem isLUB_sSup_of_nonempty {S : Set (SupCompletion E)} (hS : S.Nonempty) :
     IsLUB S (sSup S) := by
@@ -362,6 +398,7 @@ theorem isLUB_sSup_of_nonempty {S : Set (SupCompletion E)} (hS : S.Nonempty) :
   · rw [le_iff_carrier_subset, carrier_sSup_of_nonempty hS]
     have hsub : (⋃ x ∈ S, x.carrier) ⊆ w.carrier := Set.iUnion₂_subset fun x hx ↦ hw hx
     exact (supClosure_mono hsub).trans_eq w.closed
+
 omit [IsOrderedAddMonoid E] in
 /-- Every nonempty bounded-below subset of `SupCompletion E` admits `sInf S` as its GLB. -/
 theorem isGLB_sInf_of_nonempty_bddBelow {S : Set (SupCompletion E)} (hS : S.Nonempty)
@@ -390,6 +427,7 @@ theorem sSup_add_of_nonempty {S : Set (SupCompletion E)} (hS : S.Nonempty)
   refine supClosure_mono ?_; rintro _ ⟨a, ha, b, hb, rfl⟩
   obtain ⟨x, hx, hax⟩ := Set.mem_iUnion₂.mp ha
   exact Set.mem_biUnion ⟨x, hx, rfl⟩ (subset_supClosure _ ⟨a, hax, b, hb, rfl⟩)
+
 /-- Addition distributes over nonempty suprema on the left in `SupCompletion E`. -/
 theorem add_sSup_of_nonempty {S : Set (SupCompletion E)} (hS : S.Nonempty)
     (y : SupCompletion E) : y + sSup S = sSup ((y + ·) '' S) := by
@@ -553,11 +591,13 @@ private noncomputable def smulOrderIso {c : ℝ≥0} (hc : 0 < c) :
 theorem smul_le_smul_iff_of_pos {c : ℝ≥0} (hc : 0 < c) {x y : SupCompletion E} :
     c • x ≤ c • y ↔ x ≤ y := by
   change (smulOrderIso hc) x ≤ (smulOrderIso hc) y ↔ x ≤ y; exact (smulOrderIso hc).le_iff_le
+
 /-- Scaling by `c : ℝ≥0` distributes over binary suprema in `SupCompletion E`. -/
 theorem smul_sup (c : ℝ≥0) (x y : SupCompletion E) : c • (x ⊔ y) = c • x ⊔ c • y := by
   rcases eq_or_lt_of_le (show (0 : ℝ≥0) ≤ c from bot_le) with rfl | hc
   · simp [zero_smul]
   · exact (smulOrderIso hc).map_sup x y
+
 /-- Scaling by `c : ℝ≥0` distributes over binary infima in `SupCompletion E`. -/
 theorem smul_inf (c : ℝ≥0) (x y : SupCompletion E) : c • (x ⊓ y) = c • x ⊓ c • y := by
   rcases eq_or_lt_of_le (show (0 : ℝ≥0) ≤ c from bot_le) with rfl | hc

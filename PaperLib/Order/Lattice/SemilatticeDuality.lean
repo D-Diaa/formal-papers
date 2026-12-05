@@ -26,23 +26,31 @@ section RelationsAndBox
 /-- Relational fiber `R(x) = {y | (x, y) ∈ R}` of a binary relation `R : Set (X × Y)`. -/
 @[expose] def relImage {X : Type*} {Y : Type*} (R : Set (X × Y)) (x : X) : Set Y :=
   {y | (x, y) ∈ R}
+
 @[simp] lemma mem_relImage {X Y : Type*} {R : Set (X × Y)} {x : X} {y : Y} :
     y ∈ relImage R x ↔ (x, y) ∈ R := Iff.rfl
+
 /-- Relational composition `T ∘ R = {(x, z) | ∃ y, (x, y) ∈ R ∧ (y, z) ∈ T}`. -/
 @[expose] def relComp {X : Type*} {Y : Type*} {Z : Type*}
     (T : Set (Y × Z)) (R : Set (X × Y)) : Set (X × Z) :=
   {p | ∃ y, (p.1, y) ∈ R ∧ (y, p.2) ∈ T}
+
 @[simp] lemma mem_relComp {X Y Z : Type*} {T : Set (Y × Z)} {R : Set (X × Y)} {p : X × Z} :
     p ∈ relComp T R ↔ ∃ y, (p.1, y) ∈ R ∧ (y, p.2) ∈ T := Iff.rfl
+
 /-- Modal box operator `boxOp T U = {x | relImage T x ⊆ U}` associated to `T : Set (X × Y)`. -/
 @[expose] def boxOp {X : Type*} {Y : Type*} (T : Set (X × Y)) (U : Set Y) : Set X :=
   {x | relImage T x ⊆ U}
+
 @[simp] lemma mem_boxOp {X Y : Type*} {T : Set (X × Y)} {U : Set Y} {x : X} :
     x ∈ boxOp T U ↔ relImage T x ⊆ U := Iff.rfl
+
 @[simp] lemma boxOp_univ {X Y : Type*} (T : Set (X × Y)) : boxOp T Set.univ = Set.univ := by
   ext x; simp
+
 @[simp] lemma boxOp_inter {X Y : Type*} (T : Set (X × Y)) (U V : Set Y) :
     boxOp T (U ∩ V) = boxOp T U ∩ boxOp T V := by ext x; simp
+
 /-- Monotonicity of `Order.boxOp` in its set argument. -/
 theorem boxOp_mono {X Y : Type*} (T : Set (X × Y)) {U V : Set Y} (h : U ⊆ V) :
     boxOp T U ⊆ boxOp T V := fun _ hx ↦ hx.trans h
@@ -59,11 +67,13 @@ variable {X₁ X₂ X₃ X₄ : Type*} [TopologicalSpace X₁] [TopologicalSpace
 @[expose] def IsMeetRelation (S₁ : SSpace X₁) (S₂ : SSpace X₂) (T : Set (X₁ × X₂)) : Prop :=
   (∀ ⦃U⦄, U ∈ subbasicCompls S₂.subbase → boxOp T U ∈ subbasicCompls S₁.subbase) ∧
     (∀ x : X₁, relImage T x = ⋂₀ {U ∈ subbasicCompls S₂.subbase | relImage T x ⊆ U})
+
 /-- Definitional unfolding of `Order.IsMeetRelation`. -/
 theorem isMeetRelation_def (S₁ : SSpace X₁) (S₂ : SSpace X₂) (T : Set (X₁ × X₂)) :
     IsMeetRelation S₁ S₂ T =
       ((∀ ⦃U⦄, U ∈ subbasicCompls S₂.subbase → boxOp T U ∈ subbasicCompls S₁.subbase) ∧
         (∀ x : X₁, relImage T x = ⋂₀ {U ∈ subbasicCompls S₂.subbase | relImage T x ⊆ U})) := rfl
+
 @[simp] lemma isMeetRelation_iff {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)} :
     IsMeetRelation S₁ S₂ T ↔
       (∀ ⦃U⦄, U ∈ subbasicCompls S₂.subbase → boxOp T U ∈ subbasicCompls S₁.subbase) ∧
@@ -75,15 +85,18 @@ namespace IsMeetRelation
 theorem relImage_mem_subbasicCloseds {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)}
     (hT : IsMeetRelation S₁ S₂ T) (x : X₁) : relImage T x ∈ subbasicCloseds S₂.subbase :=
   ⟨{U ∈ subbasicCompls S₂.subbase | relImage T x ⊆ U}, fun _ hU ↦ hU.1, hT.2 x⟩
+
 /-- Dual inf-top homomorphism `S₂.DualSemilattice → S₁.DualSemilattice` induced by `boxOp T`. -/
 def boxHom {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)}
     (hT : IsMeetRelation S₁ S₂ T) : InfTopHom S₂.DualSemilattice S₁.DualSemilattice where
   toFun U := ⟨boxOp T U, hT.1 U.2⟩
   map_inf' _ _ := Subtype.ext (boxOp_inter T _ _)
   map_top' := Subtype.ext (boxOp_univ T)
+
 @[simp] lemma coe_boxHom_apply {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)}
     (hT : IsMeetRelation S₁ S₂ T) (U : S₂.DualSemilattice) :
     ((hT.boxHom U : S₁.DualSemilattice) : Set X₁) = boxOp T U := by rfl
+
 /-- A meet-relation is uniquely determined by its dual homomorphism `boxHom`. -/
 theorem ext {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T₁ T₂ : Set (X₁ × X₂)}
     (h₁ : IsMeetRelation S₁ S₂ T₁) (h₂ : IsMeetRelation S₁ S₂ T₂)
@@ -135,10 +148,12 @@ theorem isMeetRelation_meetRelOfHom (S₁ : SSpace X₁) (S₂ : SSpace X₂)
     Set.Subset.antisymm (fun _ hy _ hU ↦ hU.2 hy) fun y hy U hxU ↦
       Set.mem_sInter.mp hy U ⟨U.2, by
         change x ∈ boxOp (meetRelOfHom S₁ S₂ f) U; rw [boxOp_meetRelOfHom]; exact hxU⟩⟩
+
 @[simp] lemma boxHom_meetRelOfHom (S₁ : SSpace X₁) (S₂ : SSpace X₂)
     (f : InfTopHom S₂.DualSemilattice S₁.DualSemilattice) :
     (isMeetRelation_meetRelOfHom S₁ S₂ f).boxHom = f :=
   InfTopHom.ext fun U ↦ Subtype.ext (boxOp_meetRelOfHom S₁ S₂ f U)
+
 @[simp] lemma meetRelOfHom_boxHom {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)}
     (hT : IsMeetRelation S₁ S₂ T) : meetRelOfHom S₁ S₂ hT.boxHom = T :=
   (isMeetRelation_meetRelOfHom S₁ S₂ hT.boxHom).ext hT (boxHom_meetRelOfHom S₁ S₂ hT.boxHom)
@@ -147,12 +162,14 @@ theorem isMeetRelation_meetRelOfHom (S₁ : SSpace X₁) (S₂ : SSpace X₂)
 @[expose] def meetRelComp (S₃ : SSpace X₃) (T : Set (X₂ × X₃)) (R : Set (X₁ × X₂)) :
     Set (X₁ × X₃) :=
   {p | ∀ U ∈ subbasicCompls S₃.subbase, relImage (relComp T R) p.1 ⊆ U → p.2 ∈ U}
+
 omit [TopologicalSpace X₁] [TopologicalSpace X₂] in
 @[simp] lemma boxOp_meetRelComp (S₃ : SSpace X₃) (T : Set (X₂ × X₃)) (R : Set (X₁ × X₂))
     {U : Set X₃} (hU : U ∈ subbasicCompls S₃.subbase) :
     boxOp (meetRelComp S₃ T R) U = boxOp R (boxOp T U) := by
   ext x; refine ⟨fun hx y hy z hz ↦ hx ?_, fun hx z hz ↦ hz U hU fun _ ⟨_, hy, hw⟩ ↦ hx hy hw⟩
   exact fun _ _ hV ↦ hV ⟨y, hy, hz⟩
+
 /-- Composition of two meet-relations is again a meet-relation. -/
 theorem IsMeetRelation.comp {S₁ : SSpace X₁} {S₂ : SSpace X₂} {S₃ : SSpace X₃}
     {T : Set (X₂ × X₃)} {R : Set (X₁ × X₂)} (hT : IsMeetRelation S₂ S₃ T)
@@ -160,11 +177,13 @@ theorem IsMeetRelation.comp {S₁ : SSpace X₁} {S₂ : SSpace X₂} {S₃ : SS
   ⟨fun _ hU ↦ (boxOp_meetRelComp S₃ T R hU).symm ▸ hR.1 (hT.1 hU), fun _ ↦
     Set.Subset.antisymm (fun _ hy _ hU ↦ hU.2 hy) fun _ hz U hU hsub ↦
       Set.mem_sInter.mp hz U ⟨hU, fun _ hw ↦ hw U hU hsub⟩⟩
+
 /-- `boxHom` sends meet-relation composition to contravariant homomorphism composition. -/
 theorem boxHom_comp {S₁ : SSpace X₁} {S₂ : SSpace X₂} {S₃ : SSpace X₃}
     {T : Set (X₂ × X₃)} {R : Set (X₁ × X₂)} (hT : IsMeetRelation S₂ S₃ T)
     (hR : IsMeetRelation S₁ S₂ R) : (hT.comp hR).boxHom = hR.boxHom.comp hT.boxHom :=
   InfTopHom.ext fun U ↦ Subtype.ext (boxOp_meetRelComp S₃ T R U.2)
+
 /-- Associativity of meet-relation composition `meetRelComp`. -/
 theorem meetRelComp_assoc {S₁ : SSpace X₁} {S₂ : SSpace X₂} {S₃ : SSpace X₃} {S₄ : SSpace X₄}
     {W : Set (X₃ × X₄)} {T : Set (X₂ × X₃)} {R : Set (X₁ × X₂)} (hW : IsMeetRelation S₃ S₄ W)
@@ -177,15 +196,18 @@ theorem meetRelComp_assoc {S₁ : SSpace X₁} {S₂ : SSpace X₂} {S₃ : SSpa
 /-- Identity meet-relation `Δ_X = {(x, y) | y ∈ closure {x}}` on a topological space `X`. -/
 @[expose] def dualSpecRel (X : Type*) [TopologicalSpace X] : Set (X × X) :=
   {p | p.2 ∈ closure ({p.1} : Set X)}
+
 /-- Subbasic characterization of `Order.dualSpecRel`. -/
 theorem mem_dualSpecRel_iff_subbasicCompls (S : SSpace X₁) {p : X₁ × X₁} :
     p ∈ dualSpecRel X₁ ↔ ∀ U ∈ subbasicCompls S.subbase, p.1 ∈ U → p.2 ∈ U :=
   S.mem_closure_singleton_iff
+
 /-- `boxOp (dualSpecRel X₁)` fixes every subbasic complement `U ∈ subbasicCompls S.subbase`. -/
 theorem boxOp_dualSpecRel (S : SSpace X₁) {U : Set X₁} (hU : U ∈ subbasicCompls S.subbase) :
     boxOp (dualSpecRel X₁) U = U := by
   ext x; refine ⟨fun hx ↦ hx (subset_closure rfl), fun hx y hy ↦
     (mem_dualSpecRel_iff_subbasicCompls S).mp hy U hU hx⟩
+
 /-- `dualSpecRel X₁` is a meet-relation from `S` to `S`. -/
 theorem isMeetRelation_dualSpecRel (S : SSpace X₁) : IsMeetRelation S S (dualSpecRel X₁) :=
   ⟨fun _ hU ↦ (boxOp_dualSpecRel S hU).symm ▸ hU, fun x ↦
@@ -193,14 +215,17 @@ theorem isMeetRelation_dualSpecRel (S : SSpace X₁) : IsMeetRelation S S (dualS
       (mem_dualSpecRel_iff_subbasicCompls S).mpr fun U hU hxU ↦
         Set.mem_sInter.mp hy U ⟨hU, by
           change x ∈ boxOp (dualSpecRel X₁) U; rw [boxOp_dualSpecRel S hU]; exact hxU⟩⟩
+
 @[simp] lemma boxHom_dualSpecRel (S : SSpace X₁) :
     (isMeetRelation_dualSpecRel S).boxHom = InfTopHom.id S.DualSemilattice :=
   InfTopHom.ext fun U ↦ Subtype.ext (boxOp_dualSpecRel S U.2)
+
 /-- Left unit law for `dualSpecRel` under `meetRelComp`. -/
 theorem dualSpecRel_meetRelComp {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)}
     (hT : IsMeetRelation S₁ S₂ T) : meetRelComp S₂ (dualSpecRel X₂) T = T :=
   ((isMeetRelation_dualSpecRel S₂).comp hT).ext hT <| by
     rw [boxHom_comp (isMeetRelation_dualSpecRel S₂) hT, boxHom_dualSpecRel S₂]; rfl
+
 /-- Right unit law for `dualSpecRel` under `meetRelComp`. -/
 theorem meetRelComp_dualSpecRel {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)}
     (hT : IsMeetRelation S₁ S₂ T) : meetRelComp S₂ T (dualSpecRel X₁) = T :=
@@ -213,6 +238,7 @@ section DualRelAndCounit
 @[expose] def dualHomRel {A B : Type*} [SemilatticeInf A] [OrderTop A] [SemilatticeInf B]
     [OrderTop B] (h : InfTopHom A B) : Set (SemilatticeSpectrum B × SemilatticeSpectrum A) :=
   {p | h ⁻¹' (p.1 : Set B) ⊆ (p.2 : Set A)}
+
 @[simp] lemma boxOp_dualHomRel_beta {A B : Type*} [SemilatticeInf A] [OrderTop A]
     [SemilatticeInf B] [OrderTop B] (h : InfTopHom A B) (a : A) :
     boxOp (dualHomRel h) (SemilatticeSpectrum.beta a) = SemilatticeSpectrum.beta (h a) := by
@@ -266,19 +292,23 @@ theorem dualHomRel_comp {A B C : Type*} [SemilatticeInf A] [OrderTop A] [Semilat
 @[expose] def counitMeetRel {X : Type u} [TopologicalSpace X] (S : SSpace X) :
     Set (SemilatticeSpectrum S.DualSemilattice × X) :=
   {p | (p.1 : Set S.DualSemilattice) ⊆ S.evalPoint p.2}
+
 /-- Inverse counit meet-relation `ε_X⁻¹ = {(x, P) | H_X(x) ⊆ P}`. -/
 @[expose] def counitMeetRelInv {X : Type u} [TopologicalSpace X] (S : SSpace X) :
     Set (X × SemilatticeSpectrum S.DualSemilattice) :=
   {p | (S.evalPoint p.1 : Set S.DualSemilattice) ⊆ p.2}
+
 @[simp] lemma boxOp_counitMeetRel {X : Type u} [TopologicalSpace X] (S : SSpace X)
     (U : S.DualSemilattice) : boxOp (counitMeetRel S) U = SemilatticeSpectrum.beta U := by
   ext P; refine ⟨fun h ↦ ?_, fun h x hx ↦ SetLike.mem_coe.mpr (S.mem_evalPoint_iff.mp (hx h))⟩
   obtain ⟨x, rfl⟩ := S.evalPoint_surjective P
   exact S.mem_evalPoint_iff.mpr (SetLike.mem_coe.mp (h Set.Subset.rfl))
+
 @[simp] lemma boxOp_counitMeetRelInv {X : Type u} [TopologicalSpace X] (S : SSpace X)
     (U : S.DualSemilattice) : boxOp (counitMeetRelInv S) (SemilatticeSpectrum.beta U) = U := by
   ext x; exact ⟨fun h ↦ SetLike.mem_coe.mpr (S.mem_evalPoint_iff.mp (h Set.Subset.rfl)),
     fun hx P hP ↦ hP (S.mem_evalPoint_iff.mpr (SetLike.mem_coe.mp hx))⟩
+
 /-- `counitMeetRel S` is a meet-relation from `dualSSpace S.DualSemilattice` to `S`. -/
 theorem isMeetRelation_counitMeetRel {X : Type u} [TopologicalSpace X] (S : SSpace X) :
     IsMeetRelation (SemilatticeSpectrum.dualSSpace S.DualSemilattice) S (counitMeetRel S) := by
@@ -288,6 +318,7 @@ theorem isMeetRelation_counitMeetRel {X : Type u} [TopologicalSpace X] (S : SSpa
     fun P ↦ Set.Subset.antisymm (fun _ hy _ hV ↦ hV.2 hy) fun x hx U hU ↦
       S.mem_evalPoint_iff.mpr (SetLike.mem_coe.mp (Set.mem_sInter.mp hx U ⟨U.2, by
         change P ∈ boxOp (counitMeetRel S) U; rw [boxOp_counitMeetRel]; exact hU⟩))⟩
+
 /-- `counitMeetRelInv S` is a meet-relation from `S` to `dualSSpace S.DualSemilattice`. -/
 theorem isMeetRelation_counitMeetRelInv {X : Type u} [TopologicalSpace X] (S : SSpace X) :
     IsMeetRelation S (SemilatticeSpectrum.dualSSpace S.DualSemilattice) (counitMeetRelInv S) := by
@@ -297,6 +328,7 @@ theorem isMeetRelation_counitMeetRelInv {X : Type u} [TopologicalSpace X] (S : S
     rw [boxOp_counitMeetRelInv]; exact U.2
   · exact Set.mem_sInter.mp hP (SemilatticeSpectrum.beta U)
       ⟨SemilatticeSpectrum.beta_mem_subbasicCompls U, fun _ hQ ↦ hQ hxU⟩
+
 /-- `counitMeetRel S * counitMeetRelInv S = dualSpecRel X`. -/
 theorem counitMeetRel_comp_inv {X : Type u} [TopologicalSpace X] (S : SSpace X) :
     meetRelComp S (counitMeetRel S) (counitMeetRelInv S) = dualSpecRel X :=
@@ -304,6 +336,7 @@ theorem counitMeetRel_comp_inv {X : Type u} [TopologicalSpace X] (S : SSpace X) 
     (isMeetRelation_dualSpecRel S) (InfTopHom.ext fun U ↦ Subtype.ext <| by
       rw [IsMeetRelation.coe_boxHom_apply, boxOp_meetRelComp _ _ _ U.2, boxOp_counitMeetRel,
         boxOp_counitMeetRelInv, IsMeetRelation.coe_boxHom_apply, boxOp_dualSpecRel S U.2])
+
 /-- `counitMeetRelInv S * counitMeetRel S = dualSpecRel (SemilatticeSpectrum S.DualSemilattice)`. -/
 theorem counitMeetRelInv_comp {X : Type u} [TopologicalSpace X] (S : SSpace X) :
     meetRelComp (SemilatticeSpectrum.dualSSpace S.DualSemilattice) (counitMeetRelInv S)
@@ -319,6 +352,7 @@ theorem counitMeetRelInv_comp {X : Type u} [TopologicalSpace X] (S : SSpace X) :
 @[expose] def bijectiveMeetRel {X₁ : Type u} {X₂ : Type v} [TopologicalSpace X₂] (h : X₁ → X₂) :
     Set (X₁ × X₂) :=
   {p | p.2 ∈ closure ({h p.1} : Set X₂)}
+
 /-- Action of `bijectiveMeetRel h` under `boxOp` on `subbasicCompls S₂.subbase`. -/
 theorem boxOp_bijectiveMeetRel {X₁ : Type u} {X₂ : Type v} [TopologicalSpace X₂]
     (S₂ : SSpace X₂) (h : X₁ → X₂) {U : Set X₂} (hU : U ∈ subbasicCompls S₂.subbase) :
@@ -355,6 +389,7 @@ theorem isMeetRelation_bijectiveMeetRel {X₁ : Type u} {X₂ : Type v} [Topolog
         Set.mem_sInter.mp hy U ⟨hU, by
           change x ∈ boxOp (bijectiveMeetRel e) U
           rw [boxOp_bijectiveMeetRel S₂ e hU]; exact hxU⟩⟩
+
 /-- Composition `bijectiveMeetRel e.symm * bijectiveMeetRel e = dualSpecRel X₁`. -/
 theorem bijectiveMeetRel_comp_symm {X₁ : Type u} {X₂ : Type v} [TopologicalSpace X₁]
     [TopologicalSpace X₂] (S₁ : SSpace X₁) (S₂ : SSpace X₂) (e : X₁ ≃ X₂)
@@ -369,6 +404,7 @@ theorem bijectiveMeetRel_comp_symm {X₁ : Type u} {X₂ : Type v} [TopologicalS
     boxOp_bijectiveMeetRel S₂ e ((preimage_mem_subbasicCompls_of_equiv e.symm hK').mpr U.2),
     IsMeetRelation.coe_boxHom_apply, boxOp_dualSpecRel S₁ U.2]
   ext x; simp
+
 /-- Composition `bijectiveMeetRel e * bijectiveMeetRel e.symm = dualSpecRel X₂`. -/
 theorem symm_comp_bijectiveMeetRel {X₁ : Type u} {X₂ : Type v} [TopologicalSpace X₁]
     [TopologicalSpace X₂] (S₁ : SSpace X₁) (S₂ : SSpace X₂) (e : X₁ ≃ X₂)
@@ -392,16 +428,21 @@ attribute [instance] InfTopSemilatticeCat.semilatticeInf InfTopSemilatticeCat.or
 
 namespace InfTopSemilatticeCat
 instance : CoeSort InfTopSemilatticeCat.{u} (Type u) := ⟨carrier⟩
+
 /-- Wrap a `[SemilatticeInf A] [OrderTop A]` type into `Order.InfTopSemilatticeCat`. -/
 @[expose] def of (A : Type u) [SemilatticeInf A] [OrderTop A] : InfTopSemilatticeCat.{u} := ⟨A⟩
+
 instance instCategory : Category InfTopSemilatticeCat.{u} where
   Hom A B := InfTopHom A B
   id A := InfTopHom.id A
   comp f g := g.comp f
+
 @[simp] lemma id_eq_id (A : InfTopSemilatticeCat.{u}) :
     (𝟙 A : InfTopHom A A) = InfTopHom.id A := rfl
+
 @[simp] lemma comp_eq_comp {A B C : InfTopSemilatticeCat.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g : InfTopHom A C) = g.comp f := rfl
+
 /-- Construct a categorical isomorphism in `Order.InfTopSemilatticeCat` from an `OrderIso`. -/
 def isoOfOrderIso {A B : InfTopSemilatticeCat.{u}} (e : A ≃o B) : A ≅ B where
   hom := (e : InfTopHom A B)
@@ -421,8 +462,10 @@ attribute [instance] SSpaceCat.topologicalSpace
 
 namespace SSpaceCat
 instance : CoeSort SSpaceCat.{u} (Type u) := ⟨carrier⟩
+
 /-- Wrap an `Order.SSpace X` instance into `Order.SSpaceCat`. -/
 @[expose] def of (X : Type u) [TopologicalSpace X] (S : SSpace X) : SSpaceCat.{u} := ⟨X, S⟩
+
 instance instCategory : Category SSpaceCat.{u} where
   Hom X Y := {T : Set (X × Y) // IsMeetRelation X.str Y.str T}
   id X := ⟨dualSpecRel X, isMeetRelation_dualSpecRel X.str⟩
@@ -432,22 +475,29 @@ instance instCategory : Category SSpaceCat.{u} where
   assoc R T W := Subtype.ext (meetRelComp_assoc
     (W : {U : Set _ // IsMeetRelation _ _ U}).2 (T : {U : Set _ // IsMeetRelation _ _ U}).2
     (R : {U : Set _ // IsMeetRelation _ _ U}).2)
+
 /-- Underlying binary relation of a morphism in `Order.SSpaceCat`. -/
 @[expose] def homRel {X Y : SSpaceCat.{u}} (R : X ⟶ Y) : Set (X × Y) :=
   (R : {T : Set (X × Y) // IsMeetRelation X.str Y.str T}).1
+
 /-- Proof that a morphism in `Order.SSpaceCat` is a meet-relation. -/
 theorem hom_isMeetRelation {X Y : SSpaceCat.{u}} (R : X ⟶ Y) :
     IsMeetRelation X.str Y.str (homRel R) :=
   (R : {T : Set (X × Y) // IsMeetRelation X.str Y.str T}).2
+
 /-- Construct a morphism in `Order.SSpaceCat` from a meet-relation. -/
 @[expose] def homMk {X Y : SSpaceCat.{u}} (T : Set (X × Y))
     (hT : IsMeetRelation X.str Y.str T) : X ⟶ Y :=
   show {R : Set (X × Y) // IsMeetRelation X.str Y.str R} from ⟨T, hT⟩
+
 @[ext] lemma hom_ext {X Y : SSpaceCat.{u}} {R T : X ⟶ Y} (h : homRel R = homRel T) : R = T :=
   Subtype.ext h
+
 @[simp] lemma id_rel (X : SSpaceCat.{u}) : homRel (𝟙 X) = dualSpecRel X := by rfl
+
 @[simp] lemma comp_rel {X Y Z : SSpaceCat.{u}} (R : X ⟶ Y) (T : Y ⟶ Z) :
     homRel (R ≫ T) = meetRelComp Z.str (homRel T) (homRel R) := by rfl
+
 @[simp] lemma homRel_homMk {X Y : SSpaceCat.{u}} (T : Set (X × Y))
     (hT : IsMeetRelation X.str Y.str T) : homRel (homMk T hT) = T := by rfl
 end SSpaceCat
@@ -548,11 +598,13 @@ there exists `V ∈ S(X₂)` separating `x` from `U` via `boxOp T V`. -/
     Prop :=
   IsMeetRelation S₁ S₂ T ∧ ∀ x : X₁, ∀ U ∈ subbasicCompls S₁.subbase, x ∉ U →
     ∃ V ∈ subbasicCompls S₂.subbase, U ⊆ boxOp T V ∧ x ∉ boxOp T V
+
 /-- Definitional unfolding of `Order.IsOneToOneMeetRelation`. -/
 theorem isOneToOneMeetRelation_def (S₁ : SSpace X₁) (S₂ : SSpace X₂) (T : Set (X₁ × X₂)) :
     IsOneToOneMeetRelation S₁ S₂ T =
       (IsMeetRelation S₁ S₂ T ∧ ∀ x : X₁, ∀ U ∈ subbasicCompls S₁.subbase, x ∉ U →
         ∃ V ∈ subbasicCompls S₂.subbase, U ⊆ boxOp T V ∧ x ∉ boxOp T V) := rfl
+
 @[simp] lemma isOneToOneMeetRelation_iff {S₁ : SSpace X₁} {S₂ : SSpace X₂} {T : Set (X₁ × X₂)} :
     IsOneToOneMeetRelation S₁ S₂ T ↔
       IsMeetRelation S₁ S₂ T ∧ ∀ x : X₁, ∀ U ∈ subbasicCompls S₁.subbase, x ∉ U →
@@ -622,6 +674,7 @@ theorem relImage_nonempty_of_isOneToOneMeetRelation {S₁ : SSpace X₁} {S₂ :
 namespace LowerVietoris
 instance {X : Type u} {K : Set (Set X)} {F : Set (Set X)} :
     CoeOut (LowerVietoris K F) (Set X) := ⟨Subtype.val⟩
+
 @[ext] lemma ext {X : Type u} {K : Set (Set X)} {F : Set (Set X)}
     {Y Z : LowerVietoris K F} (h : Y.1 = Z.1) : Y = Z := Subtype.ext h
 end LowerVietoris
@@ -629,25 +682,32 @@ end LowerVietoris
 /-- Lower-Vietoris hit set `◇_F(U) = {Y ∈ F | (Y ∩ U).Nonempty}`. -/
 @[expose] def vietorisHit {X : Type u} (K : Set (Set X)) (F : Set (Set X)) (U : Set X) :
     Set (LowerVietoris K F) := {Y | (Y.1 ∩ U).Nonempty}
+
 /-- Lower-Vietoris subbase `K_F = {◇_F(U) | U ∈ K}`. -/
 @[expose] def vietorisSubbase {X : Type u} (K : Set (Set X)) (F : Set (Set X)) :
     Set (Set (LowerVietoris K F)) := {V | ∃ U ∈ K, V = vietorisHit K F U}
+
 instance LowerVietoris.instTopologicalSpace {X : Type u} (K : Set (Set X)) (F : Set (Set X)) :
     TopologicalSpace (LowerVietoris K F) := TopologicalSpace.generateFrom (vietorisSubbase K F)
+
 /-- Predicate asserting that a subbase `M` on `[TopologicalSpace Y]` arises from an `SSpace Y`. -/
 @[expose] def IsSSpaceSubbase {Y : Type u} [TopologicalSpace Y] (M : Set (Set Y)) : Prop :=
   Nonempty {S_Y : SSpace Y // S_Y.subbase = M}
+
 /-- Extract an `Order.SSpace Y` witness from `Order.IsSSpaceSubbase M`. -/
 noncomputable def IsSSpaceSubbase.toSSpace {Y : Type u} [TopologicalSpace Y] {M : Set (Set Y)}
     (hM : IsSSpaceSubbase M) : SSpace Y := (Classical.choice hM).1
+
 @[simp] lemma IsSSpaceSubbase.toSSpace_subbase {Y : Type u} [TopologicalSpace Y] {M : Set (Set Y)}
     (hM : IsSSpaceSubbase M) : hM.toSSpace.subbase = M := (Classical.choice hM).2
+
 /-- A family `F ⊆ subbasicCloseds S.subbase` of nonempty sets is a Lower-Vietoris-type family if
 `vietorisSubbase S.subbase F` defines an $S$-space structure on `LowerVietoris S.subbase F`. -/
 @[expose] def IsLowerVietorisFamily {X : Type u} [TopologicalSpace X] (S : SSpace X)
     (F : Set (Set X)) : Prop :=
   (∀ Y ∈ F, Y ∈ subbasicCloseds S.subbase ∧ Y.Nonempty) ∧
     IsSSpaceSubbase (vietorisSubbase S.subbase F)
+
 /-- Canonical evaluation relation `T_F = {(Y, x) ∈ F × X | x ∈ Y}`. -/
 @[expose] def vietorisCanonRel {X : Type u} (K : Set (Set X)) (F : Set (Set X)) :
     Set (LowerVietoris K F × X) := {p | p.2 ∈ p.1.1}

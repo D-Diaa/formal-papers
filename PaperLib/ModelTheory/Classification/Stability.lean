@@ -62,10 +62,12 @@ def HasOrderPropertyAt (k : ℕ) : Prop :=
 theorem hasOrderPropertyAt_def (k : ℕ) : φ.HasOrderPropertyAt M k =
     ∃ (a : Fin k → α → M) (b : Fin k → β → M),
       ∀ i j : Fin k, φ.Realize (Sum.elim (a i) (b j)) ↔ i < j := rfl
+
 /-- Unfolding equivalence for `Formula.HasOrderPropertyAt`. -/
 @[simp, grind =] theorem hasOrderPropertyAt_iff {k : ℕ} : φ.HasOrderPropertyAt M k ↔
     ∃ (a : Fin k → α → M) (b : Fin k → β → M),
       ∀ i j : Fin k, φ.Realize (Sum.elim (a i) (b j)) ↔ i < j := Iff.rfl
+
 /-- Every partitioned formula vacuously has the `0`-order property in `M`. -/
 theorem hasOrderPropertyAt_zero : φ.HasOrderPropertyAt M 0 :=
   ⟨finZeroElim, finZeroElim, fun i ↦ i.elim0⟩
@@ -82,9 +84,11 @@ theorem hasOrderPropertyAt_one :
 sequences `(aᵢ)_{i ∈ ℕ}` and `(bⱼ)_{j ∈ ℕ}` in `M` such that `M ⊨ φ(aᵢ; bⱼ)` iff `i < j`. -/
 def HasOrderPropertyIn : Prop :=
   ∃ (a : ℕ → α → M) (b : ℕ → β → M), ∀ i j : ℕ, φ.Realize (Sum.elim (a i) (b j)) ↔ i < j
+
 /-- Definitional equality for `Formula.HasOrderPropertyIn`. -/
 theorem hasOrderPropertyIn_def : φ.HasOrderPropertyIn M =
     ∃ (a : ℕ → α → M) (b : ℕ → β → M), ∀ i j : ℕ, φ.Realize (Sum.elim (a i) (b j)) ↔ i < j := rfl
+
 /-- Unfolding equivalence for `Formula.HasOrderPropertyIn`. -/
 @[simp, grind =] theorem hasOrderPropertyIn_iff : φ.HasOrderPropertyIn M ↔
     ∃ (a : ℕ → α → M) (b : ℕ → β → M), ∀ i j : ℕ, φ.Realize (Sum.elim (a i) (b j)) ↔ i < j :=
@@ -93,8 +97,10 @@ theorem hasOrderPropertyIn_def : φ.HasOrderPropertyIn M =
 /-- A partitioned formula `φ(x; y)` is stable in `M` if it does not have the infinite order
 property in `M`. -/
 def IsStableIn : Prop := ¬ φ.HasOrderPropertyIn M
+
 /-- Definitional equality for `Formula.IsStableIn`. -/
 theorem isStableIn_def : φ.IsStableIn M = ¬ φ.HasOrderPropertyIn M := rfl
+
 /-- Unfolding equivalence for `Formula.IsStableIn`. -/
 @[simp, grind =] theorem isStableIn_iff : φ.IsStableIn M ↔ ¬ φ.HasOrderPropertyIn M := Iff.rfl
 
@@ -128,13 +134,18 @@ section OrdTheory
 variable {L : Language.{u, v}} {α : Type u₁} {β : Type u₂}
 
 private abbrev OrdConst (α : Type u₁) (β : Type u₂) : Type (max u₁ u₂) := (ℕ × α) ⊕ (ℕ × β)
+
 private abbrev ordInl (α : Type u₁) (β : Type u₂) (i : ℕ) (x : α) : OrdConst α β := Sum.inl (i, x)
+
 private abbrev ordInr (α : Type u₁) (β : Type u₂) (j : ℕ) (y : β) : OrdConst α β := Sum.inr (j, y)
+
 private def ordAtom (φ : L.Formula (α ⊕ β)) (i j : ℕ) : L[[OrdConst α β]].Sentence :=
   ((L.lhomWithConstants (OrdConst α β)).onFormula φ).subst
     (Sum.elim (fun x ↦ (L.con (ordInl α β i x)).term) (fun y ↦ (L.con (ordInr α β j y)).term))
+
 private def ordSignedSentence (φ : L.Formula (α ⊕ β)) (i j : ℕ) : L[[OrdConst α β]].Sentence :=
   if i < j then ordAtom φ i j else ∼(ordAtom φ i j)
+
 private def ordTheory (T : L.Theory) (φ : L.Formula (α ⊕ β)) : L[[OrdConst α β]].Theory :=
   (L.lhomWithConstants (OrdConst α β)).onTheory T ∪
     Set.range (Function.uncurry (ordSignedSentence φ))
@@ -187,10 +198,12 @@ universe `max u v u₁ u₂`, and equivalent to existence in any universe by `of
 def HasOrderProperty (T : L.Theory) (φ : L.Formula (α ⊕ β)) : Prop :=
   ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M) (_ : Nonempty M) (_ : M ⊨ T),
     φ.HasOrderPropertyIn M
+
 /-- Definitional equality for `Theory.HasOrderProperty`. -/
 theorem hasOrderProperty_def (T : L.Theory) (φ : L.Formula (α ⊕ β)) : T.HasOrderProperty φ =
     ∃ (M : Type (max u v u₁ u₂)) (_ : L.Structure M) (_ : Nonempty M) (_ : M ⊨ T),
       φ.HasOrderPropertyIn M := rfl
+
 /-- Unfolding equivalence for `Theory.HasOrderProperty`. -/
 @[simp, grind =] theorem hasOrderProperty_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     T.HasOrderProperty φ ↔
@@ -263,9 +276,11 @@ theorem hasOrderProperty_iff_forall_nat {T : L.Theory} {φ : L.Formula (α ⊕ �
 /-- A partitioned formula `φ(x; y)` is stable over a theory `T` if `T` does not give `φ` the order
 property. -/
 def IsStableFormula (T : L.Theory) (φ : L.Formula (α ⊕ β)) : Prop := ¬ T.HasOrderProperty φ
+
 /-- Definitional equality for `Theory.IsStableFormula`. -/
 theorem isStableFormula_def (T : L.Theory) (φ : L.Formula (α ⊕ β)) :
     T.IsStableFormula φ = ¬ T.HasOrderProperty φ := rfl
+
 /-- Unfolding equivalence for `Theory.IsStableFormula`. -/
 @[simp, grind =] theorem isStableFormula_iff {T : L.Theory} {φ : L.Formula (α ⊕ β)} :
     T.IsStableFormula φ ↔ ¬ T.HasOrderProperty φ := Iff.rfl
@@ -274,9 +289,11 @@ theorem isStableFormula_def (T : L.Theory) (φ : L.Formula (α ⊕ β)) :
 variables is stable over `T`. -/
 def IsStable (T : L.Theory) : Prop :=
   ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), T.IsStableFormula φ
+
 /-- Definitional equality for `Theory.IsStable`. -/
 theorem isStable_def (T : L.Theory) :
     T.IsStable = ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), T.IsStableFormula φ := rfl
+
 /-- Unfolding equivalence for `Theory.IsStable`. -/
 @[simp, grind =] theorem isStable_iff {T : L.Theory} :
     T.IsStable ↔ ∀ (m n : ℕ) (φ : L.Formula (Fin m ⊕ Fin n)), T.IsStableFormula φ := Iff.rfl
@@ -401,6 +418,7 @@ def HasLocalTwoRankAtLeast (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structur
     ∃ b : β → M,
       φ.HasLocalTwoRankAtLeast M (X ∩ {a | φ.Realize (Sum.elim a b)}) h ∧
       φ.HasLocalTwoRankAtLeast M (X ∩ {a | ¬ φ.Realize (Sum.elim a b)}) h
+
 /-- Definitional equality for `Formula.HasLocalTwoRankAtLeast`. -/
 theorem hasLocalTwoRankAtLeast_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M]
     (X : Set (α → M)) (h : ℕ) : φ.HasLocalTwoRankAtLeast M X h =
@@ -410,9 +428,11 @@ theorem hasLocalTwoRankAtLeast_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.
           φ.HasLocalTwoRankAtLeast M (X ∩ {a | φ.Realize (Sum.elim a b)}) h' ∧
           φ.HasLocalTwoRankAtLeast M (X ∩ {a | ¬ φ.Realize (Sum.elim a b)}) h' := by
   cases h <;> rfl
+
 /-- A set `X` has local `2`-rank at least `0` for `φ` in `M` if and only if `X` is nonempty. -/
 @[simp, grind =] theorem hasLocalTwoRankAtLeast_zero (φ : L.Formula (α ⊕ β)) (M : Type w)
     [L.Structure M] (X : Set (α → M)) : φ.HasLocalTwoRankAtLeast M X 0 ↔ X.Nonempty := Iff.rfl
+
 /-- Recursive step for `Formula.HasLocalTwoRankAtLeast` at `h + 1`. -/
 @[simp, grind =] theorem hasLocalTwoRankAtLeast_succ (φ : L.Formula (α ⊕ β)) (M : Type w)
     [L.Structure M] (X : Set (α → M)) (h : ℕ) :
@@ -448,6 +468,7 @@ def HasBinaryPhiTreeIn (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M]
   ∃ (b : ∀ r : Fin h, (Fin r.val → Bool) → β → M) (a : (Fin h → Bool) → α → M),
     (∀ τ, a τ ∈ X) ∧ ∀ (τ : Fin h → Bool) (r : Fin h),
       φ.Realize (Sum.elim (a τ) (b r (fun i ↦ τ ⟨i.val, i.isLt.trans r.isLt⟩))) ↔ τ r = true
+
 /-- Definitional equality for `Formula.HasBinaryPhiTreeIn`. -/
 theorem hasBinaryPhiTreeIn_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M]
     (X : Set (α → M)) (h : ℕ) : φ.HasBinaryPhiTreeIn M X h =
@@ -455,6 +476,7 @@ theorem hasBinaryPhiTreeIn_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Stru
         (∀ τ, a τ ∈ X) ∧ ∀ (τ : Fin h → Bool) (r : Fin h),
           φ.Realize (Sum.elim (a τ) (b r (fun i ↦ τ ⟨i.val, i.isLt.trans r.isLt⟩))) ↔
             τ r = true := rfl
+
 /-- Unfolding equivalence for `Formula.HasBinaryPhiTreeIn`. -/
 @[simp, grind =] theorem hasBinaryPhiTreeIn_iff {φ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {X : Set (α → M)} {h : ℕ} : φ.HasBinaryPhiTreeIn M X h ↔
@@ -466,9 +488,11 @@ theorem hasBinaryPhiTreeIn_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Stru
 /-- Existence of an unrestricted binary `φ`-tree of height `h` in `M`. -/
 def HasBinaryPhiTree (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (h : ℕ) : Prop :=
   φ.HasBinaryPhiTreeIn M Set.univ h
+
 /-- Definitional equality for `Formula.HasBinaryPhiTree`. -/
 theorem hasBinaryPhiTree_def (φ : L.Formula (α ⊕ β)) (M : Type w) [L.Structure M] (h : ℕ) :
     φ.HasBinaryPhiTree M h = φ.HasBinaryPhiTreeIn M Set.univ h := rfl
+
 /-- Unfolding equivalence for `Formula.HasBinaryPhiTree`. -/
 @[simp, grind =] theorem hasBinaryPhiTree_iff {φ : L.Formula (α ⊕ β)} {M : Type w}
     [L.Structure M] {h : ℕ} : φ.HasBinaryPhiTree M h ↔ φ.HasBinaryPhiTreeIn M Set.univ h := Iff.rfl
@@ -488,15 +512,19 @@ private def IsFull {ν μ : Type*} : ℕ → BinTree ν μ → Prop
   | 0, .node _ _ _ => False
   | _ + 1, .leaf _ => False
   | h + 1, .node _ l r => IsFull h l ∧ IsFull h r
+
 private def leafSet {ν μ : Type*} : BinTree ν μ → Set μ
   | .leaf a => {a}
   | .node _ l r => leafSet l ∪ leafSet r
+
 private def nodeSet {ν μ : Type*} : BinTree ν μ → Set ν
   | .leaf _ => ∅
   | .node b l r => insert b (nodeSet l ∪ nodeSet r)
+
 private def firstLeaf {ν μ : Type*} : BinTree ν μ → μ
   | .leaf a => a
   | .node _ l _ => firstLeaf l
+
 private lemma firstLeaf_mem {ν μ : Type*} (t : BinTree ν μ) : t.firstLeaf ∈ t.leafSet := by
   induction t with
   | leaf a => exact Set.mem_singleton a
@@ -722,6 +750,7 @@ def hodgesShelahHeight : ℕ → ℕ → ℕ
   | 1, _ + 1 => 1
   | _ + 2, 1 => 1
   | k + 2, l + 2 => hodgesShelahHeight (k + 1) (l + 2) + hodgesShelahHeight (k + 2) (l + 1) + 2
+
 /-- Definitional equality for `hodgesShelahHeight`. -/
 theorem hodgesShelahHeight_def (k l : ℕ) :
     hodgesShelahHeight k l =
@@ -733,18 +762,23 @@ theorem hodgesShelahHeight_def (k l : ℕ) :
       | k' + 2, l' + 2 =>
         hodgesShelahHeight (k' + 1) (l' + 2) + hodgesShelahHeight (k' + 2) (l' + 1) + 2 := by
   rcases k with _ | _ | k <;> rcases l with _ | _ | l <;> simp [hodgesShelahHeight]
+
 /-- Base case `hodgesShelahHeight 0 l = 0`. -/
 @[simp, grind =] theorem hodgesShelahHeight_zero_left (l : ℕ) : hodgesShelahHeight 0 l = 0 := by
   simp [hodgesShelahHeight]
+
 /-- Base case `hodgesShelahHeight k 0 = 0`. -/
 @[simp, grind =] theorem hodgesShelahHeight_zero_right (k : ℕ) : hodgesShelahHeight k 0 = 0 := by
   cases k <;> simp [hodgesShelahHeight]
+
 /-- Base case `hodgesShelahHeight 1 (l + 1) = 1`. -/
 @[simp, grind =] theorem hodgesShelahHeight_one_left (l : ℕ) :
     hodgesShelahHeight 1 (l + 1) = 1 := by simp [hodgesShelahHeight]
+
 /-- Base case `hodgesShelahHeight (k + 2) 1 = 1`. -/
 @[simp, grind =] theorem hodgesShelahHeight_one_right (k : ℕ) :
     hodgesShelahHeight (k + 2) 1 = 1 := by simp [hodgesShelahHeight]
+
 /-- Recursive step for `hodgesShelahHeight` when both arguments are at least `2`. -/
 @[simp, grind =] theorem hodgesShelahHeight_succ_succ (k l : ℕ) :
     hodgesShelahHeight (k + 2) (l + 2) =
@@ -907,9 +941,11 @@ section SeparationWitnesses
 /-- The canonical partitioned equality formula `x = y` in `L.Formula (Unit ⊕ Unit)`. -/
 def eqFormula (L : Language.{u, v}) : L.Formula (Unit ⊕ Unit) :=
   (Term.var (Sum.inl ())).equal (Term.var (Sum.inr ()))
+
 /-- Definitional equality for `eqFormula`. -/
 theorem eqFormula_def (L : Language.{u, v}) :
     eqFormula L = (Term.var (Sum.inl ())).equal (Term.var (Sum.inr ())) := rfl
+
 /-- Realization of `eqFormula L` tests equality of the two coordinate values. -/
 @[simp, grind =] theorem realize_eqFormula {L : Language.{u, v}} {M : Type w} [L.Structure M]
     (v : Unit ⊕ Unit → M) : (eqFormula L).Realize v ↔ v (Sum.inl ()) = v (Sum.inr ()) := by
@@ -938,9 +974,11 @@ theorem isStableFormula_eqFormula {L : Language.{u, v}} (T : L.Theory) :
 /-- The canonical partitioned order formula `x ≤ y` in `Language.order.Formula (Unit ⊕ Unit)`. -/
 def leFormula : Language.order.Formula (Unit ⊕ Unit) :=
   Term.le (Term.var (Sum.inl (Sum.inl ()))) (Term.var (Sum.inl (Sum.inr ())))
+
 /-- Definitional equality for `leFormula`. -/
 theorem leFormula_def :
     leFormula = Term.le (Term.var (Sum.inl (Sum.inl ()))) (Term.var (Sum.inl (Sum.inr ()))) := rfl
+
 /-- Realization of `leFormula` in `(ℤ, ≤)` tests `≤` on the two coordinate values. -/
 @[simp, grind =] theorem realize_leFormula_int (v : Unit ⊕ Unit → ℤ) :
     @Formula.Realize Language.order ℤ (Language.orderStructure ℤ) (Unit ⊕ Unit) leFormula v ↔

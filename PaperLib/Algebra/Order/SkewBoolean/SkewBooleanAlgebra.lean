@@ -276,7 +276,9 @@ instance instRightNormalBand : RightNormalBand B where
     simpa [mul_assoc] using h
 
 @[simp, grind =] theorem add_self (x : B) : x + x = x := add_idem x
+
 @[grind =] theorem zero_add_eq (x : B) : 0 + x = x := by rw [← zero_mul x, mul_add_self_right]
+
 @[grind =] theorem add_zero_eq (x : B) : x + 0 = x := by rw [← mul_zero x, add_mul_self_left]
 
 /-- Leech's consequence 2: `(B, +, 0)` is an additive monoid (scoped to `PaperLib`). -/
@@ -294,6 +296,7 @@ theorem mem_principalCone_iff {x u : B} : (∃ s : B, x * s * x = u) ↔ u * x =
 
 @[simp, grind =] theorem PrincipalCone.val_mul_self {x : B} (u : PrincipalCone x) :
     u.1 * x = u.1 := mem_principalCone_iff.mp u.2
+
 @[simp, grind =] theorem PrincipalCone.self_mul_val {x : B} (u : PrincipalCone x) :
     x * u.1 = u.1 := by rw [← u.val_mul_self, ← mul_assoc, RightNormalBand.mul_mid_absorb]
 
@@ -359,12 +362,17 @@ instance PrincipalCone.instBooleanAlgebra (x : B) : BooleanAlgebra (PrincipalCon
 
 @[simp, grind =] theorem PrincipalCone.coe_inf {x : B} (u v : PrincipalCone x) :
     (u ⊓ v).1 = u.1 * v.1 := rfl
+
 @[simp, grind =] theorem PrincipalCone.coe_sup {x : B} (u v : PrincipalCone x) :
     (u ⊔ v).1 = u.1 + v.1 := rfl
+
 @[simp] theorem PrincipalCone.coe_top (x : B) : (⊤ : PrincipalCone x).1 = x := rfl
+
 @[simp] theorem PrincipalCone.coe_bot (x : B) : (⊥ : PrincipalCone x).1 = 0 := rfl
+
 @[simp, grind =] theorem PrincipalCone.coe_compl {x : B} (u : PrincipalCone x) :
     uᶜ.1 = x \ u.1 := rfl
+
 @[simp, grind =] theorem PrincipalCone.le_iff {x : B} {u v : PrincipalCone x} :
     u ≤ v ↔ NatLE u.1 v.1 := Iff.rfl
 
@@ -380,23 +388,30 @@ theorem PrincipalCone.compl_mul_eq_sdiff (x y : B) :
 theorem natLE_iff_add_eq {x y : B} : NatLE x y ↔ y = x + y :=
   ⟨fun h ↦ by rw [RightNormalBand.natLE_iff] at h; rw [h, mul_add_self_right],
     fun h ↦ by rw [RightNormalBand.natLE_iff, h, mul_add_self]⟩
+
 /-- Relative complement `x \ y` lies below `x` in the natural partial order. -/
 theorem sdiff_le (x y : B) : NatLE (x \ y) x := (sdiff_mem_cone x y).symm
+
 private theorem mul_eq_zero_comm {a b : B} (h : a * b = 0) : b * a = 0 := by
   rw [← RightNormalBand.mul_self (b * a), mul_assoc, ← mul_assoc a b a, h, zero_mul, mul_zero]
+
 /-- Left disjointness of `x` and `y \ x`: `x * (y \ x) = 0`. -/
 @[simp, grind =] theorem mul_sdiff_eq_zero (x y : B) : x * (y \ x) = 0 := by
   rw [← (sdiff_le y x).mul_left_eq, ← mul_assoc, mul_sdiff_self]
+
 /-- Right disjointness of `y \ x` and `x`: `(y \ x) * x = 0`. -/
 @[simp, grind =] theorem sdiff_mul_eq_zero (x y : B) : (y \ x) * x = 0 :=
   mul_eq_zero_comm (mul_sdiff_eq_zero x y)
+
 /-- Every element `x` is compatible with `y \ x`. -/
 theorem compatible_self_sdiff (x y : B) : Compatible x (y \ x) := by
   rw [RightNormalBand.compatible_iff, mul_sdiff_eq_zero, sdiff_mul_eq_zero]
+
 /-- Skew-join absorbs the `y * x` part: `x + (y \ x) = x + y`. -/
 @[simp, grind =] theorem add_sdiff_eq_add (x y : B) : x + (y \ x) = x + y := by
   conv_lhs => arg 1; rw [← add_mul_self_left x y]
   rw [add_assoc, mul_add_sdiff_self]
+
 /-- The relative complement `y \ x` lies below `x + y` in the natural partial order. -/
 theorem sdiff_le_add (x y : B) : NatLE (y \ x) (x + y) := by
   rw [natLE_iff_add_eq, ← add_assoc,
@@ -408,8 +423,10 @@ theorem greensR_iff_add {x y : B} : GreensR x y ↔ x + y = x ∧ y + x = y := b
   rw [RightNormalBand.greensR_iff]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by rw [← h1, add_mul_self_left], by rw [← h2, add_mul_self_left]⟩,
     fun ⟨h1, h2⟩ ↦ ⟨by rw [← h1, add_mul_self], by rw [← h2, add_mul_self]⟩⟩
+
 /-- Flatness of $\gamma$-classes under `+`: `GreensR x y → x + y = x`. -/
 theorem GreensR.add_eq_left {x y : B} (h : GreensR x y) : x + y = x := (greensR_iff_add.mp h).1
+
 /-- Flatness of $\gamma$-classes under `+`: `GreensR x y → y + x = y`. -/
 theorem GreensR.add_eq_right {x y : B} (h : GreensR x y) : y + x = y := (greensR_iff_add.mp h).2
 
@@ -437,6 +454,7 @@ idempotent semigroup. -/
     (∀ x y : S, c (x + y) (y + x)) ∧
     (∀ x : S, c (x + x) x) ∧
     (∀ x y z : S, c ((x + y) + z) (x + (y + z)))
+
 /-- Characterization of `IsAddSemilatticeCongr`. -/
 theorem isAddSemilatticeCongr_iff {S : Type*} [Add S] {c : Setoid S} :
     IsAddSemilatticeCongr c ↔
@@ -444,14 +462,17 @@ theorem isAddSemilatticeCongr_iff {S : Type*} [Add S] {c : Setoid S} :
         (∀ x y : S, c (x + y) (y + x)) ∧
         (∀ x : S, c (x + x) x) ∧
         (∀ x y z : S, c ((x + y) + z) (x + (y + z))) := Iff.rfl
+
 /-- Green's $\mathcal{R}$-setoid is an additive semilattice congruence. -/
 theorem isAddSemilatticeCongr_greensRSetoid : IsAddSemilatticeCongr (greensRSetoid B) :=
   ⟨fun _ _ _ _ hx hy ↦ GreensR.add hx hy, GreensR.add_comm,
     fun _ ↦ by rw [add_self], fun _ _ _ ↦ by rw [add_assoc]⟩
+
 /-- Green's $\mathcal{R}$-setoid lies below every additive semilattice congruence. -/
 theorem greensR_le_of_isAddSemilatticeCongr {c : Setoid B} (hc : IsAddSemilatticeCongr c) :
     greensRSetoid B ≤ c := fun x y hxy ↦ by
   have hcomm := hc.2.1 x y; rwa [GreensR.add_eq_left hxy, GreensR.add_eq_right hxy] at hcomm
+
 /-- Two elements are $\mathcal{R}$-equivalent iff identified by every additive semilattice
 congruence. -/
 theorem greensR_iff_forall_isAddSemilatticeCongr {x y : B} :
@@ -584,7 +605,9 @@ instance Quotient.instGeneralizedBooleanAlgebra : GeneralizedBooleanAlgebra (Quo
     | h x y => rw [inf_comm (proj x)]; exact congrArg proj (mul_sdiff_self x y)
 
 @[simp, grind =] theorem proj_zero : proj (0 : B) = ⊥ := rfl
+
 @[simp, grind =] theorem proj_add (x y : B) : proj (x + y) = proj x ⊔ proj y := rfl
+
 @[simp, grind =] theorem proj_sdiff (x y : B) : proj (x \ y) = proj x \ proj y := rfl
 
 /-! ### Natural partial order and the join decomposition `x + y = x ∨ (y \ x)` -/
@@ -628,6 +651,7 @@ namespace RightSkewBooleanAlgHom
 /-- The identity morphism on `A`. -/
 @[expose] def id (A : Type*) [RightSkewBooleanAlgebra A] : RightSkewBooleanAlgHom A A :=
   ⟨_root_.id, fun _ _ ↦ rfl, fun _ _ ↦ rfl, rfl⟩
+
 /-- Constant-`0` homomorphism between right-hand skew Boolean algebras. -/
 @[expose] def zero (A B : Type*) [RightSkewBooleanAlgebra A] [RightSkewBooleanAlgebra B] :
     RightSkewBooleanAlgHom A B :=
@@ -642,17 +666,22 @@ variable {A B C D : Type*} [RightSkewBooleanAlgebra A] [RightSkewBooleanAlgebra 
 /-- `FunLike` instance for `RightSkewBooleanAlgHom`. -/
 instance instFunLike : FunLike (RightSkewBooleanAlgHom A B) A B where
   coe f := f.toFun; coe_injective f g h := by cases f; cases g; congr
+
 /-- `MulHomClass` instance for `RightSkewBooleanAlgHom`. -/
 instance instMulHomClass : MulHomClass (RightSkewBooleanAlgHom A B) A B := ⟨fun f ↦ f.map_mul'⟩
+
 /-- `AddHomClass` instance for `RightSkewBooleanAlgHom`. -/
 instance instAddHomClass : AddHomClass (RightSkewBooleanAlgHom A B) A B := ⟨fun f ↦ f.map_add'⟩
+
 /-- `ZeroHomClass` instance for `RightSkewBooleanAlgHom`. -/
 instance instZeroHomClass : ZeroHomClass (RightSkewBooleanAlgHom A B) A B := ⟨fun f ↦ f.map_zero'⟩
 
 /-- Two homomorphisms are equal iff they agree pointwise. -/
 @[ext] theorem ext_fun {f g : RightSkewBooleanAlgHom A B} (h : ∀ x : A, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] theorem id_apply (x : A) : id A x = x := rfl
+
 @[simp, grind =] theorem zero_apply (x : A) : zero A B x = 0 := rfl
 
 /-- Composition of homomorphisms. -/
@@ -663,8 +692,11 @@ instance instZeroHomClass : ZeroHomClass (RightSkewBooleanAlgHom A B) A B := ⟨
 
 @[simp, grind =] theorem comp_apply (g : RightSkewBooleanAlgHom B C)
     (f : RightSkewBooleanAlgHom A B) (x : A) : g.comp f x = g (f x) := rfl
+
 @[simp] theorem comp_id (f : RightSkewBooleanAlgHom A B) : f.comp (id A) = f := ext_fun fun _ ↦ rfl
+
 @[simp] theorem id_comp (f : RightSkewBooleanAlgHom A B) : (id B).comp f = f := ext_fun fun _ ↦ rfl
+
 theorem comp_assoc (h : RightSkewBooleanAlgHom C D) (g : RightSkewBooleanAlgHom B C)
     (f : RightSkewBooleanAlgHom A B) : (h.comp g).comp f = h.comp (g.comp f) := ext_fun fun _ ↦ rfl
 
@@ -698,6 +730,7 @@ theorem comp_assoc (h : RightSkewBooleanAlgHom C D) (g : RightSkewBooleanAlgHom 
 
 @[simp, grind =] theorem quotientAlgHom_proj (f : RightSkewBooleanAlgHom A B) (x : A) :
     f.quotientAlgHom (proj x) = proj (f x) := rfl
+
 @[simp, grind =] theorem quotientAlgHom_comp (g : RightSkewBooleanAlgHom B C)
     (f : RightSkewBooleanAlgHom A B) :
     (g.comp f).quotientAlgHom = g.quotientAlgHom.comp f.quotientAlgHom := by
@@ -720,9 +753,11 @@ theorem isProper_iff (f : RightSkewBooleanAlgHom A B) :
 theorem isProper_iff_exists_mul_eq (f : RightSkewBooleanAlgHom A B) :
     f.IsProper ↔ ∀ y : B, ∃ x : A, f x * y = y := by
   rw [isProper_iff]; simp only [RightNormalBand.proj_le_iff_mul_eq]
+
 /-- Every surjective homomorphism is proper. -/
 theorem IsProper.of_surjective {f : RightSkewBooleanAlgHom A B} (hf : Function.Surjective f) :
     f.IsProper := (isProper_iff f).mpr fun y ↦ let ⟨x, hx⟩ := hf y; ⟨x, hx ▸ le_rfl⟩
+
 /-- Proper homomorphisms are closed under composition. -/
 theorem IsProper.comp {g : RightSkewBooleanAlgHom B C} {f : RightSkewBooleanAlgHom A B}
     (hg : g.IsProper) (hf : f.IsProper) : (g.comp f).IsProper := by
@@ -732,6 +767,7 @@ end Basic
 @[simp, grind =] theorem quotientAlgHom_id (A : Type*) [RightSkewBooleanAlgebra A] :
     (id A).quotientAlgHom = GeneralizedBooleanAlgHom.id (Quotient A) := by
   ext q; induction q using RightNormalBand.Quotient.ind with | h x => rfl
+
 /-- The identity homomorphism is proper. -/
 theorem IsProper.id (A : Type*) [RightSkewBooleanAlgebra A] : (id A).IsProper :=
   IsProper.of_surjective fun x ↦ ⟨x, rfl⟩
@@ -757,6 +793,7 @@ variable {A B C : Type*}
 instance instFunLike : FunLike (ProperRightSkewBooleanAlgHom A B) A B where
   coe f := f.toRightSkewBooleanAlgHom
   coe_injective := by rintro ⟨_, _⟩ ⟨_, _⟩ h; cases DFunLike.coe_injective h; rfl
+
 /-- Composition of proper homomorphisms. -/
 @[expose] def comp (g : ProperRightSkewBooleanAlgHom B C) (f : ProperRightSkewBooleanAlgHom A B) :
     ProperRightSkewBooleanAlgHom A C :=
@@ -787,20 +824,26 @@ variable {A B C : Type*}
 instance instEquivLike : EquivLike (RightSkewBooleanAlgEquiv A B) A B where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.coe_fn_injective h₁
+
 /-- `MulEquivClass` instance for `RightSkewBooleanAlgEquiv`. -/
 instance instMulEquivClass : MulEquivClass (RightSkewBooleanAlgEquiv A B) A B where
   map_mul e := e.map_mul'
+
 /-- `AddEquivClass` instance for `RightSkewBooleanAlgEquiv`. -/
 instance instAddEquivClass : AddEquivClass (RightSkewBooleanAlgEquiv A B) A B where
   map_add e := e.map_add'
+
 /-- `ZeroHomClass` instance for `RightSkewBooleanAlgEquiv`. -/
 instance instZeroHomClass : ZeroHomClass (RightSkewBooleanAlgEquiv A B) A B := ⟨fun e ↦ e.map_zero'⟩
+
 /-- Underlying `RightSkewBooleanAlgHom`. -/
 @[expose] def toHom (e : RightSkewBooleanAlgEquiv A B) : RightSkewBooleanAlgHom A B :=
   ⟨e, map_mul e, map_add e, map_zero e⟩
+
 /-- Underlying `ProperRightSkewBooleanAlgHom`. -/
 @[expose] def toProperHom (e : RightSkewBooleanAlgEquiv A B) : ProperRightSkewBooleanAlgHom A B :=
   ⟨e.toHom, RightSkewBooleanAlgHom.IsProper.of_surjective (EquivLike.surjective e)⟩
+
 /-- Inverse of a right-hand skew Boolean algebra equivalence. -/
 @[expose] def symm (e : RightSkewBooleanAlgEquiv A B) : RightSkewBooleanAlgEquiv B A where
   toEquiv := e.toEquiv.symm
@@ -812,10 +855,13 @@ instance instZeroHomClass : ZeroHomClass (RightSkewBooleanAlgEquiv A B) A B := �
     rw [e.map_add', e.right_inv, e.right_inv, e.right_inv]
   map_zero' := EquivLike.injective e <| by
     change e.toFun (e.invFun 0) = e.toFun 0; rw [e.right_inv, e.map_zero']
+
 @[simp, grind =] theorem symm_apply_apply (e : RightSkewBooleanAlgEquiv A B) (x : A) :
     e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : RightSkewBooleanAlgEquiv A B) (y : B) :
     e (e.symm y) = y := e.right_inv y
+
 /-- Composition of right-hand skew Boolean algebra equivalences. -/
 @[expose] def trans (e₁ : RightSkewBooleanAlgEquiv A B) (e₂ : RightSkewBooleanAlgEquiv B C) :
     RightSkewBooleanAlgEquiv A C :=
@@ -860,14 +906,17 @@ variable {B : Type*} [RightSkewBooleanMeetAlgebra B]
 theorem inf_comm_meet (a b : B) : a ⊓ b = b ⊓ a :=
   NatLE.antisymm (natLE_inf (inf_natLE_right a b) (inf_natLE_left a b))
     (natLE_inf (inf_natLE_right b a) (inf_natLE_left b a))
+
 @[simp, grind =] theorem inf_idem_meet (a : B) : a ⊓ a = a :=
   NatLE.antisymm (inf_natLE_left a a) (natLE_inf (NatLE.refl a) (NatLE.refl a))
+
 /-- For compatible elements, `a ⊓ b` coincides with skew-meet `a * b`. -/
 theorem inf_eq_mul_of_compatible {a b : B} (h : Compatible a b) : a ⊓ b = a * b :=
   NatLE.antisymm
     ((RightNormalBand.natLE_mul_iff_of_compatible h).mpr ⟨inf_natLE_left a b, inf_natLE_right a b⟩)
     (natLE_inf (RightNormalBand.natLE_mul_left_iff_compatible.mpr h)
       (RightNormalBand.natLE_mul_right a b))
+
 /-- `a ⊓ b` is `IsGLB {a, b} (a ⊓ b)` for `toPartialOrder`. -/
 theorem isGLB_inf (a b : B) :
     let _ := toPartialOrder B
@@ -898,13 +947,16 @@ variable {A B C : Type*}
 instance instFunLike : FunLike (RightSkewBooleanMeetAlgHom A B) A B where
   coe f := f.toRightSkewBooleanAlgHom
   coe_injective := by rintro ⟨_, _⟩ ⟨_, _⟩ h; cases DFunLike.coe_injective h; rfl
+
 @[simp, grind =] theorem map_inf (f : RightSkewBooleanMeetAlgHom A B) (a b : A) :
     f (a ⊓ b) = f a ⊓ f b := f.map_inf' a b
+
 /-- Composition of $\wedge$-morphisms. -/
 @[expose] def comp (g : RightSkewBooleanMeetAlgHom B C) (f : RightSkewBooleanMeetAlgHom A B) :
     RightSkewBooleanMeetAlgHom A C :=
   ⟨g.toRightSkewBooleanAlgHom.comp f.toRightSkewBooleanAlgHom,
     fun a b ↦ by change g (f (a ⊓ b)) = g (f a) ⊓ g (f b); rw [map_inf, map_inf]⟩
+
 /-- Properness of a $\wedge$-morphism. -/
 @[expose] def IsProper (f : RightSkewBooleanMeetAlgHom A B) : Prop :=
   f.toRightSkewBooleanAlgHom.IsProper
@@ -932,6 +984,7 @@ variable {A B C : Type*}
 instance instFunLike : FunLike (ProperRightSkewBooleanMeetAlgHom A B) A B where
   coe f := f.toRightSkewBooleanMeetAlgHom
   coe_injective := by rintro ⟨_, _⟩ ⟨_, _⟩ h; cases DFunLike.coe_injective h; rfl
+
 /-- Composition of proper $\wedge$-morphisms. -/
 @[expose] def comp (g : ProperRightSkewBooleanMeetAlgHom B C)
     (f : ProperRightSkewBooleanMeetAlgHom A B) :
@@ -963,15 +1016,19 @@ instance instEquivLike : EquivLike (RightSkewBooleanMeetAlgEquiv A B) A B where
   left_inv e := e.toRightSkewBooleanAlgEquiv.left_inv
   right_inv e := e.toRightSkewBooleanAlgEquiv.right_inv
   coe_injective' := by rintro ⟨_, _⟩ ⟨_, _⟩ h _; cases DFunLike.coe_injective h; rfl
+
 @[simp, grind =] theorem map_inf (e : RightSkewBooleanMeetAlgEquiv A B) (a b : A) :
     e (a ⊓ b) = e a ⊓ e b := e.map_inf' a b
+
 /-- Underlying `RightSkewBooleanMeetAlgHom`. -/
 @[expose] def toHom (e : RightSkewBooleanMeetAlgEquiv A B) : RightSkewBooleanMeetAlgHom A B :=
   ⟨e.toRightSkewBooleanAlgEquiv.toHom, e.map_inf'⟩
+
 /-- Underlying `ProperRightSkewBooleanMeetAlgHom`. -/
 @[expose] def toProperHom (e : RightSkewBooleanMeetAlgEquiv A B) :
     ProperRightSkewBooleanMeetAlgHom A B :=
   ⟨e.toHom, RightSkewBooleanAlgHom.IsProper.of_surjective (EquivLike.surjective e)⟩
+
 /-- Inverse of a right-hand skew Boolean $\wedge$-algebra equivalence. -/
 @[expose] def symm (e : RightSkewBooleanMeetAlgEquiv A B) : RightSkewBooleanMeetAlgEquiv B A where
   toRightSkewBooleanAlgEquiv := e.toRightSkewBooleanAlgEquiv.symm
@@ -981,6 +1038,7 @@ instance instEquivLike : EquivLike (RightSkewBooleanMeetAlgEquiv A B) A B where
     rw [e.map_inf]; exact (e0.apply_symm_apply _).trans (by
       change x ⊓ y = e0 (e0.symm x) ⊓ e0 (e0.symm y)
       rw [e0.apply_symm_apply, e0.apply_symm_apply])
+
 /-- Composition of right-hand skew Boolean $\wedge$-algebra equivalences. -/
 @[expose] def trans (e₁ : RightSkewBooleanMeetAlgEquiv A B)
     (e₂ : RightSkewBooleanMeetAlgEquiv B C) :
@@ -1006,11 +1064,13 @@ instance instCoeSort : CoeSort RightSkewBoolAlgCat.{u} (Type u) := ⟨RightSkewB
 attribute [coe] RightSkewBoolAlgCat.carrier
 /-- Bundle a right-hand skew Boolean algebra as an object. -/
 abbrev of (B : Type u) [RightSkewBooleanAlgebra B] : RightSkewBoolAlgCat.{u} := ⟨B⟩
+
 /-- Category structure on `RightSkewBoolAlgCat`. -/
 instance instLargeCategory : LargeCategory.{u} RightSkewBoolAlgCat.{u} where
   Hom A B := RightSkewBooleanAlgHom A B; id A := RightSkewBooleanAlgHom.id A
   comp f g := g.comp f; id_comp _ := DFunLike.ext _ _ fun _ ↦ rfl
   comp_id _ := DFunLike.ext _ _ fun _ ↦ rfl; assoc _ _ _ := DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Build an isomorphism in `RightSkewBoolAlgCat` from a `RightSkewBooleanAlgEquiv`. -/
 @[expose] def isoOfEquiv {A B : Type u} [RightSkewBooleanAlgebra A] [RightSkewBooleanAlgebra B]
     (e : RightSkewBooleanAlgEquiv A B) : of A ≅ of B :=
@@ -1033,11 +1093,13 @@ instance instCoeSort : CoeSort ProperRightSkewBoolAlgCat.{u} (Type u) :=
 attribute [coe] ProperRightSkewBoolAlgCat.carrier
 /-- Bundle a right-hand skew Boolean algebra as an object. -/
 abbrev of (B : Type u) [RightSkewBooleanAlgebra B] : ProperRightSkewBoolAlgCat.{u} := ⟨B⟩
+
 /-- Category structure on `ProperRightSkewBoolAlgCat`. -/
 instance instLargeCategory : LargeCategory.{u} ProperRightSkewBoolAlgCat.{u} where
   Hom A B := ProperRightSkewBooleanAlgHom A B; id A := ProperRightSkewBooleanAlgHom.id A
   comp f g := g.comp f; id_comp _ := DFunLike.ext _ _ fun _ ↦ rfl
   comp_id _ := DFunLike.ext _ _ fun _ ↦ rfl; assoc _ _ _ := DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Build an isomorphism in `ProperRightSkewBoolAlgCat` from a `RightSkewBooleanAlgEquiv`. -/
 @[expose] def isoOfEquiv {A B : Type u} [RightSkewBooleanAlgebra A] [RightSkewBooleanAlgebra B]
     (e : RightSkewBooleanAlgEquiv A B) : of A ≅ of B :=
@@ -1060,11 +1122,13 @@ instance instCoeSort : CoeSort RightSkewBoolMeetAlgCat.{u} (Type u) :=
 attribute [coe] RightSkewBoolMeetAlgCat.carrier
 /-- Bundle a right-hand skew Boolean $\wedge$-algebra as an object. -/
 abbrev of (B : Type u) [RightSkewBooleanMeetAlgebra B] : RightSkewBoolMeetAlgCat.{u} := ⟨B⟩
+
 /-- Category structure on `RightSkewBoolMeetAlgCat`. -/
 instance instLargeCategory : LargeCategory.{u} RightSkewBoolMeetAlgCat.{u} where
   Hom A B := RightSkewBooleanMeetAlgHom A B; id A := RightSkewBooleanMeetAlgHom.id A
   comp f g := g.comp f; id_comp _ := DFunLike.ext _ _ fun _ ↦ rfl
   comp_id _ := DFunLike.ext _ _ fun _ ↦ rfl; assoc _ _ _ := DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Build an isomorphism in `RightSkewBoolMeetAlgCat` from a `RightSkewBooleanMeetAlgEquiv`. -/
 @[expose] def isoOfEquiv {A B : Type u}
     [RightSkewBooleanMeetAlgebra A] [RightSkewBooleanMeetAlgebra B]
@@ -1089,11 +1153,13 @@ instance instCoeSort : CoeSort ProperRightSkewBoolMeetAlgCat.{u} (Type u) :=
 attribute [coe] ProperRightSkewBoolMeetAlgCat.carrier
 /-- Bundle a right-hand skew Boolean $\wedge$-algebra as an object. -/
 abbrev of (B : Type u) [RightSkewBooleanMeetAlgebra B] : ProperRightSkewBoolMeetAlgCat.{u} := ⟨B⟩
+
 /-- Category structure on `ProperRightSkewBoolMeetAlgCat`. -/
 instance instLargeCategory : LargeCategory.{u} ProperRightSkewBoolMeetAlgCat.{u} where
   Hom A B := ProperRightSkewBooleanMeetAlgHom A B; id A := ProperRightSkewBooleanMeetAlgHom.id A
   comp f g := g.comp f; id_comp _ := DFunLike.ext _ _ fun _ ↦ rfl
   comp_id _ := DFunLike.ext _ _ fun _ ↦ rfl; assoc _ _ _ := DFunLike.ext _ _ fun _ ↦ rfl
+
 /-- Build an isomorphism in `ProperRightSkewBoolMeetAlgCat` from a
 `RightSkewBooleanMeetAlgEquiv`. -/
 @[expose] def isoOfEquiv {A B : Type u}
@@ -1204,23 +1270,30 @@ noncomputable instance instRightSkewBooleanMeetAlgebra (α : Type*) :
     simp [RightNormalBand.natLE_iff, flatMeet]
 
 @[simp, grind =] theorem zero_val {α : Type*} : (0 : FlatSkewBool α).val = none := rfl
+
 @[simp, grind =] theorem of_val {α : Type*} (a : α) : (of a).val = some a := rfl
+
 @[simp, grind =] theorem of_mul_of {α : Type*} (a b : α) : of a * of b = of b := rfl
+
 @[simp, grind =] theorem of_add_of {α : Type*} (a b : α) : of a + of b = of a := rfl
+
 @[simp, grind =] theorem of_sdiff_of {α : Type*} (a b : α) : of a \ of b = 0 := rfl
 
 /-- `FlatSkewBool α` is nontrivial whenever `α` is nonempty. -/
 instance instNontrivial {α : Type*} [Nonempty α] : Nontrivial (FlatSkewBool α) :=
   let ⟨a⟩ := ‹Nonempty α›; ⟨⟨of a, 0, fun h ↦ by cases congrArg FlatSkewBool.val h⟩⟩
+
 /-- Non-commutativity witness on `FlatSkewBool Bool`: both `*` and `+` are non-commutative. -/
 theorem exists_noncomm_mul_and_add :
     ∃ x y : FlatSkewBool Bool, x * y ≠ y * x ∧ x + y ≠ y + x :=
   ⟨of false, of true, (fun h ↦ by cases congrArg FlatSkewBool.val h),
     (fun h ↦ by cases congrArg FlatSkewBool.val h)⟩
+
 /-- Non-vacuity witness for proper homomorphisms on `FlatSkewBool Bool`. -/
 theorem exists_isProper :
     ∃ f : RightSkewBooleanAlgHom (FlatSkewBool Bool) (FlatSkewBool Bool), f.IsProper :=
   ⟨RightSkewBooleanAlgHom.id _, RightSkewBooleanAlgHom.IsProper.id _⟩
+
 /-- Non-tautology witness: the constant-`0` homomorphism on `FlatSkewBool Bool` is not proper. -/
 theorem exists_not_isProper :
     ∃ f : RightSkewBooleanAlgHom (FlatSkewBool Bool) (FlatSkewBool Bool), ¬ f.IsProper := by

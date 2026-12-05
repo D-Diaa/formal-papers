@@ -10,11 +10,11 @@ public import TauCeti.Probability.BrownianMotion.Geometric.Basic
 
 Formalizes the Itô-form Doss–Sussmann reduced equation
 (`PaperLib.ProbabilityTheory.SolvesItoDossSussmannReduced`), the equivalence between
-constant-volatility Doss–Sussmann flows and pathwise additive-noise equations
+constant unit-dispersion Doss–Sussmann flows and pathwise additive-noise equations
 (`PaperLib.Probability.Diffusion.AdditiveNoise`), the linear-volatility Stratonovich drift
-reduction (`PaperLib.Probability.Diffusion.Generator`), and the exact bridge to geometric
-Brownian motion (`TauCeti.Probability.geometricBrownianMotion`). All results are proved under
-standard Lean axioms.
+reduction (`PaperLib.Probability.Diffusion.Generator`), and the sample-path bridge to geometric
+Brownian motion (`TauCeti.Probability.geometricBrownianMotion`) when the driving path starts at
+zero.
 
 ## Main definitions
 
@@ -23,17 +23,19 @@ standard Lean axioms.
 
 ## Main results
 
-* `PaperLib.ProbabilityTheory.solvesItoDossSussmannReduced_iff`: characterization of
+* `PaperLib.ProbabilityTheory.solvesItoDossSussmannReduced_iff`: definitional characterization of
   `SolvesItoDossSussmannReduced`.
 * `PaperLib.ProbabilityTheory.solvesDossSussmannReduced_constDispersionFlow_one_iff`: equivalence
-  between constant unit-dispersion reduced solutions and pathwise additive-noise SDE solutions.
+  between constant unit-dispersion reduced solutions and pathwise additive-noise SDE solutions
+  for continuous driving paths.
 * `PaperLib.ProbabilityTheory.itoToStratonovichDrift_linear`,
   `PaperLib.ProbabilityTheory.dossSussmannReducedField_linDispersionFlow`,
   `PaperLib.ProbabilityTheory.solvesItoDossSussmannReduced_linDispersionFlow_iff`: linear
   Stratonovich drift identity, autonomous linear reduced field, and closed-form exponential
   solution.
 * `PaperLib.ProbabilityTheory.dossSussmannReconstruct_linDispersionFlow_eq_geometricBrownianMotion`:
-  exact sample-path reconstruction identity with `TauCeti.Probability.geometricBrownianMotion`.
+  sample-path reconstruction identity with `TauCeti.Probability.geometricBrownianMotion` when
+  `W 0 ω₀ = 0`.
 
 ## References
 

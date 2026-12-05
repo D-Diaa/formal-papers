@@ -69,16 +69,19 @@ equivariant (`β ∘ₗ s x = s (α x) ∘ₗ β`) and `s (μ x y) ∘ₗ β = s
 def IsHomAssocBimodule (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s : A →ₗ[R] Module.End R V) (β : Module.End R V) : Prop :=
   (∀ x y : A, s (μ x y) ∘ₗ β = s (α x) ∘ₗ s y) ∧ (∀ x : A, β ∘ₗ s x = s (α x) ∘ₗ β)
+
 theorem isHomAssocBimodule_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s : A →ₗ[R] Module.End R V) (β : Module.End R V) :
     IsHomAssocBimodule μ α s β =
       ((∀ x y : A, s (μ x y) ∘ₗ β = s (α x) ∘ₗ s y) ∧ (∀ x : A, β ∘ₗ s x = s (α x) ∘ₗ β)) :=
   rfl
+
 @[simp, grind =] theorem isHomAssocBimodule_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {s : A →ₗ[R] Module.End R V} {β : Module.End R V} :
     IsHomAssocBimodule μ α s β ↔
       (∀ x y : A, s (μ x y) ∘ₗ β = s (α x) ∘ₗ s y) ∧ (∀ x : A, β ∘ₗ s x = s (α x) ∘ₗ β) :=
   Iff.rfl
+
 /-- The zero action is a Hom-associative bimodule. -/
 theorem isHomAssocBimodule_zero (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) (β : Module.End R V) :
     IsHomAssocBimodule μ α (0 : A →ₗ[R] Module.End R V) β :=
@@ -89,12 +92,15 @@ variable {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {s : A →ₗ[R]
 /-- Composition form of the Hom-associative bimodule action law. -/
 theorem IsHomAssocBimodule.comp_mul (h : IsHomAssocBimodule μ α s β) (x y : A) :
     s (μ x y) ∘ₗ β = s (α x) ∘ₗ s y := h.1 x y
+
 /-- Elementwise form of the Hom-associative bimodule action law. -/
 theorem IsHomAssocBimodule.map_mul (h : IsHomAssocBimodule μ α s β) (x y : A) (v : V) :
     s (μ x y) (β v) = s (α x) (s y v) := LinearMap.congr_fun (h.1 x y) v
+
 /-- Equivariance `β ∘ₗ s x = s (α x) ∘ₗ β` of a Hom-associative bimodule. -/
 theorem IsHomAssocBimodule.equivariant (h : IsHomAssocBimodule μ α s β) (x : A) :
     β ∘ₗ s x = s (α x) ∘ₗ β := h.2 x
+
 /-- Elementwise equivariance `β (s x v) = s (α x) (β v)`. -/
 theorem IsHomAssocBimodule.beta_apply (h : IsHomAssocBimodule μ α s β) (x : A) (v : V) :
     β (s x v) = s (α x) (β v) := LinearMap.congr_fun (h.2 x) v
@@ -107,16 +113,19 @@ def IsHomLieRep (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) : Prop :=
   (∀ x y : A, ρ (br x y) ∘ₗ β = ρ (α x) ∘ₗ ρ y - ρ (α y) ∘ₗ ρ x) ∧
     (∀ x : A, β ∘ₗ ρ x = ρ (α x) ∘ₗ β)
+
 theorem isHomLieRep_def (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) :
     IsHomLieRep br α ρ β =
       ((∀ x y : A, ρ (br x y) ∘ₗ β = ρ (α x) ∘ₗ ρ y - ρ (α y) ∘ₗ ρ x) ∧
         (∀ x : A, β ∘ₗ ρ x = ρ (α x) ∘ₗ β)) := rfl
+
 @[simp, grind =] theorem isHomLieRep_iff {br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {ρ : A →ₗ[R] Module.End R V} {β : Module.End R V} :
     IsHomLieRep br α ρ β ↔
       (∀ x y : A, ρ (br x y) ∘ₗ β = ρ (α x) ∘ₗ ρ y - ρ (α y) ∘ₗ ρ x) ∧
         (∀ x : A, β ∘ₗ ρ x = ρ (α x) ∘ₗ β) := Iff.rfl
+
 /-- The zero action is a Hom-Lie representation. -/
 theorem isHomLieRep_zero (br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) (β : Module.End R V) :
     IsHomLieRep br α (0 : A →ₗ[R] Module.End R V) β :=
@@ -127,12 +136,15 @@ variable {br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {ρ : A →ₗ[R
 /-- Composition form of the Hom-Lie representation axiom. -/
 theorem IsHomLieRep.comp_br (h : IsHomLieRep br α ρ β) (x y : A) :
     ρ (br x y) ∘ₗ β = ρ (α x) ∘ₗ ρ y - ρ (α y) ∘ₗ ρ x := h.1 x y
+
 /-- Elementwise form of the Hom-Lie representation axiom. -/
 theorem IsHomLieRep.map_br (h : IsHomLieRep br α ρ β) (x y : A) (v : V) :
     ρ (br x y) (β v) = ρ (α x) (ρ y v) - ρ (α y) (ρ x v) := LinearMap.congr_fun (h.1 x y) v
+
 /-- Equivariance `β ∘ₗ ρ x = ρ (α x) ∘ₗ β` of a Hom-Lie representation. -/
 theorem IsHomLieRep.equivariant (h : IsHomLieRep br α ρ β) (x : A) :
     β ∘ₗ ρ x = ρ (α x) ∘ₗ β := h.2 x
+
 /-- Elementwise equivariance `β (ρ x v) = ρ (α x) (β v)`. -/
 theorem IsHomLieRep.beta_apply (h : IsHomLieRep br α ρ β) (x : A) (v : V) :
     β (ρ x v) = ρ (α x) (β v) := LinearMap.congr_fun (h.2 x) v
@@ -145,18 +157,21 @@ def IsTransposedHomPoissonRep (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.E
   IsHomAssocBimodule μ α s β ∧ IsHomLieRep br α ρ β ∧
     (∀ x y : A, (2 : ℕ) • (s (br x y) ∘ₗ β) = ρ (α x) ∘ₗ s y - ρ (α y) ∘ₗ s x) ∧
     (∀ x y : A, (2 : ℕ) • (s (α x) ∘ₗ ρ y) = ρ (μ x y) ∘ₗ β + ρ (α y) ∘ₗ s x)
+
 theorem isTransposedHomPoissonRep_def (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s ρ : A →ₗ[R] Module.End R V) (β : Module.End R V) :
     IsTransposedHomPoissonRep μ br α s ρ β =
       (IsHomAssocBimodule μ α s β ∧ IsHomLieRep br α ρ β ∧
         (∀ x y : A, (2 : ℕ) • (s (br x y) ∘ₗ β) = ρ (α x) ∘ₗ s y - ρ (α y) ∘ₗ s x) ∧
         (∀ x y : A, (2 : ℕ) • (s (α x) ∘ₗ ρ y) = ρ (μ x y) ∘ₗ β + ρ (α y) ∘ₗ s x)) := rfl
+
 @[simp, grind =] theorem isTransposedHomPoissonRep_iff {μ br : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} {s ρ : A →ₗ[R] Module.End R V} {β : Module.End R V} :
     IsTransposedHomPoissonRep μ br α s ρ β ↔
       IsHomAssocBimodule μ α s β ∧ IsHomLieRep br α ρ β ∧
         (∀ x y : A, (2 : ℕ) • (s (br x y) ∘ₗ β) = ρ (α x) ∘ₗ s y - ρ (α y) ∘ₗ s x) ∧
         (∀ x y : A, (2 : ℕ) • (s (α x) ∘ₗ ρ y) = ρ (μ x y) ∘ₗ β + ρ (α y) ∘ₗ s x) := Iff.rfl
+
 /-- The zero pair `(0, 0)` is a transposed Hom-Poisson representation. -/
 theorem isTransposedHomPoissonRep_zero (μ br : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (β : Module.End R V) :
@@ -170,19 +185,24 @@ variable {μ br : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {s ρ : A →
 /-- Hom-associative bimodule projection from `LinearMap.IsTransposedHomPoissonRep`. -/
 theorem IsTransposedHomPoissonRep.isHomAssocBimodule (h : IsTransposedHomPoissonRep μ br α s ρ β) :
     IsHomAssocBimodule μ α s β := h.1
+
 /-- Hom-Lie representation projection from `LinearMap.IsTransposedHomPoissonRep`. -/
 theorem IsTransposedHomPoissonRep.isHomLieRep (h : IsTransposedHomPoissonRep μ br α s ρ β) :
     IsHomLieRep br α ρ β := h.2.1
+
 /-- First transposed Hom-Poisson compatibility identity (composition form). -/
 theorem IsTransposedHomPoissonRep.comp_br_mul (h : IsTransposedHomPoissonRep μ br α s ρ β)
     (x y : A) : (2 : ℕ) • (s (br x y) ∘ₗ β) = ρ (α x) ∘ₗ s y - ρ (α y) ∘ₗ s x := h.2.2.1 x y
+
 /-- First transposed Hom-Poisson compatibility identity (elementwise form). -/
 theorem IsTransposedHomPoissonRep.two_nsmul_br_apply (h : IsTransposedHomPoissonRep μ br α s ρ β)
     (x y : A) (v : V) : (2 : ℕ) • s (br x y) (β v) = ρ (α x) (s y v) - ρ (α y) (s x v) :=
   LinearMap.congr_fun (h.2.2.1 x y) v
+
 /-- Second transposed Hom-Poisson compatibility identity (composition form). -/
 theorem IsTransposedHomPoissonRep.comp_mul_rep (h : IsTransposedHomPoissonRep μ br α s ρ β)
     (x y : A) : (2 : ℕ) • (s (α x) ∘ₗ ρ y) = ρ (μ x y) ∘ₗ β + ρ (α y) ∘ₗ s x := h.2.2.2 x y
+
 /-- Second transposed Hom-Poisson compatibility identity (elementwise form). -/
 theorem IsTransposedHomPoissonRep.two_nsmul_mul_apply (h : IsTransposedHomPoissonRep μ br α s ρ β)
     (x y : A) (v : V) : (2 : ℕ) • s (α x) (ρ y v) = ρ (μ x y) (β v) + ρ (α y) (s x v) :=
@@ -196,18 +216,21 @@ def IsHomPreLieBimodule (ast : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
   (∀ x y : A, l (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ l y - l (α y) ∘ₗ l x) ∧
     (∀ x y : A, r (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ r y - r (ast x y) ∘ₗ β) ∧
     (∀ x : A, β ∘ₗ l x = l (α x) ∘ₗ β) ∧ (∀ x : A, β ∘ₗ r x = r (α x) ∘ₗ β)
+
 theorem isHomPreLieBimodule_def (ast : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (l r : A →ₗ[R] Module.End R V) (β : Module.End R V) :
     IsHomPreLieBimodule ast α l r β =
       ((∀ x y : A, l (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ l y - l (α y) ∘ₗ l x) ∧
         (∀ x y : A, r (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ r y - r (ast x y) ∘ₗ β) ∧
         (∀ x : A, β ∘ₗ l x = l (α x) ∘ₗ β) ∧ (∀ x : A, β ∘ₗ r x = r (α x) ∘ₗ β)) := rfl
+
 @[simp, grind =] theorem isHomPreLieBimodule_iff {ast : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
     {l r : A →ₗ[R] Module.End R V} {β : Module.End R V} :
     IsHomPreLieBimodule ast α l r β ↔
       (∀ x y : A, l (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ l y - l (α y) ∘ₗ l x) ∧
         (∀ x y : A, r (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ r y - r (ast x y) ∘ₗ β) ∧
         (∀ x : A, β ∘ₗ l x = l (α x) ∘ₗ β) ∧ (∀ x : A, β ∘ₗ r x = r (α x) ∘ₗ β) := Iff.rfl
+
 /-- The zero pair `(0, 0)` is a Hom-pre-Lie bimodule. -/
 theorem isHomPreLieBimodule_zero (ast : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (β : Module.End R V) :
@@ -219,26 +242,33 @@ variable {ast : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {l r : A →ₗ
 /-- Left-action commutator identity for a Hom-pre-Lie bimodule (composition form). -/
 theorem IsHomPreLieBimodule.comp_left_comm (h : IsHomPreLieBimodule ast α l r β) (x y : A) :
     l (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ l y - l (α y) ∘ₗ l x := h.1 x y
+
 /-- Left-action commutator identity for a Hom-pre-Lie bimodule (elementwise form). -/
 theorem IsHomPreLieBimodule.left_comm_apply (h : IsHomPreLieBimodule ast α l r β)
     (x y : A) (v : V) : l (ast x y - ast y x) (β v) = l (α x) (l y v) - l (α y) (l x v) :=
   LinearMap.congr_fun (h.1 x y) v
+
 /-- Right-action mixed identity for a Hom-pre-Lie bimodule (composition form). -/
 theorem IsHomPreLieBimodule.comp_right_sub (h : IsHomPreLieBimodule ast α l r β) (x y : A) :
     r (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ r y - r (ast x y) ∘ₗ β := h.2.1 x y
+
 /-- Right-action mixed identity for a Hom-pre-Lie bimodule (elementwise form). -/
 theorem IsHomPreLieBimodule.right_sub_apply (h : IsHomPreLieBimodule ast α l r β)
     (x y : A) (v : V) : r (α y) (l x v - r x v) = l (α x) (r y v) - r (ast x y) (β v) :=
   LinearMap.congr_fun (h.2.1 x y) v
+
 /-- Equivariance of the left action in a Hom-pre-Lie bimodule. -/
 theorem IsHomPreLieBimodule.equivariant_left (h : IsHomPreLieBimodule ast α l r β) (x : A) :
     β ∘ₗ l x = l (α x) ∘ₗ β := h.2.2.1 x
+
 /-- Elementwise equivariance of the left action in a Hom-pre-Lie bimodule. -/
 theorem IsHomPreLieBimodule.beta_left_apply (h : IsHomPreLieBimodule ast α l r β)
     (x : A) (v : V) : β (l x v) = l (α x) (β v) := LinearMap.congr_fun (h.2.2.1 x) v
+
 /-- Equivariance of the right action in a Hom-pre-Lie bimodule. -/
 theorem IsHomPreLieBimodule.equivariant_right (h : IsHomPreLieBimodule ast α l r β) (x : A) :
     β ∘ₗ r x = r (α x) ∘ₗ β := h.2.2.2 x
+
 /-- Elementwise equivariance of the right action in a Hom-pre-Lie bimodule. -/
 theorem IsHomPreLieBimodule.beta_right_apply (h : IsHomPreLieBimodule ast α l r β)
     (x : A) (v : V) : β (r x v) = r (α x) (β v) := LinearMap.congr_fun (h.2.2.2 x) v
@@ -254,6 +284,7 @@ def IsHomPreLiePoissonBimodule (μ ast : A →ₗ[R] A →ₗ[R] A) (α : Module
     (∀ x y : A, r (α y) ∘ₗ s x = s (α x) ∘ₗ r y) ∧
     (∀ x y : A, s (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ s y - l (α y) ∘ₗ s x) ∧
     (∀ x y : A, s (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ s y - r (μ x y) ∘ₗ β)
+
 theorem isHomPreLiePoissonBimodule_def (μ ast : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (s l r : A →ₗ[R] Module.End R V) (β : Module.End R V) :
     IsHomPreLiePoissonBimodule μ ast α s l r β =
@@ -263,6 +294,7 @@ theorem isHomPreLiePoissonBimodule_def (μ ast : A →ₗ[R] A →ₗ[R] A) (α 
         (∀ x y : A, r (α y) ∘ₗ s x = s (α x) ∘ₗ r y) ∧
         (∀ x y : A, s (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ s y - l (α y) ∘ₗ s x) ∧
         (∀ x y : A, s (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ s y - r (μ x y) ∘ₗ β)) := rfl
+
 @[simp, grind =] theorem isHomPreLiePoissonBimodule_iff {μ ast : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} {s l r : A →ₗ[R] Module.End R V} {β : Module.End R V} :
     IsHomPreLiePoissonBimodule μ ast α s l r β ↔
@@ -272,6 +304,7 @@ theorem isHomPreLiePoissonBimodule_def (μ ast : A →ₗ[R] A →ₗ[R] A) (α 
         (∀ x y : A, r (α y) ∘ₗ s x = s (α x) ∘ₗ r y) ∧
         (∀ x y : A, s (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ s y - l (α y) ∘ₗ s x) ∧
         (∀ x y : A, s (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ s y - r (μ x y) ∘ₗ β) := Iff.rfl
+
 /-- The zero triple `(0, 0, 0)` is a Hom-pre-Lie Poisson bimodule. -/
 theorem isHomPreLiePoissonBimodule_zero (μ ast : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (β : Module.End R V) :
@@ -286,46 +319,57 @@ variable {μ ast : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} {s l r : A �
 /-- Hom-pre-Lie bimodule projection from `LinearMap.IsHomPreLiePoissonBimodule`. -/
 theorem IsHomPreLiePoissonBimodule.isHomPreLieBimodule
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) : IsHomPreLieBimodule ast α l r β := h.1
+
 /-- Hom-associative bimodule projection from `LinearMap.IsHomPreLiePoissonBimodule`. -/
 theorem IsHomPreLiePoissonBimodule.isHomAssocBimodule
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) : IsHomAssocBimodule μ α s β := h.2.1
+
 /-- Compatibility `l (μ x y) ∘ₗ β = s (α x) ∘ₗ l y` (composition form). -/
 theorem IsHomPreLiePoissonBimodule.comp_left_mul
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) :
     l (μ x y) ∘ₗ β = s (α x) ∘ₗ l y := h.2.2.1 x y
+
 /-- Compatibility `l (μ x y) (β v) = s (α x) (l y v)`. -/
 theorem IsHomPreLiePoissonBimodule.left_mul_apply
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) (v : V) :
     l (μ x y) (β v) = s (α x) (l y v) := LinearMap.congr_fun (h.2.2.1 x y) v
+
 /-- Compatibility `r (α y) ∘ₗ s x = s (ast x y) ∘ₗ β` (composition form). -/
 theorem IsHomPreLiePoissonBimodule.comp_right_act
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) :
     r (α y) ∘ₗ s x = s (ast x y) ∘ₗ β := h.2.2.2.1 x y
+
 /-- Compatibility `r (α y) (s x v) = s (ast x y) (β v)`. -/
 theorem IsHomPreLiePoissonBimodule.right_act_apply
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) (v : V) :
     r (α y) (s x v) = s (ast x y) (β v) := LinearMap.congr_fun (h.2.2.2.1 x y) v
+
 /-- Compatibility `r (α y) ∘ₗ s x = s (α x) ∘ₗ r y` (composition form). -/
 theorem IsHomPreLiePoissonBimodule.comp_right_comm
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) :
     r (α y) ∘ₗ s x = s (α x) ∘ₗ r y := h.2.2.2.2.1 x y
+
 /-- Compatibility `r (α y) (s x v) = s (α x) (r y v)`. -/
 theorem IsHomPreLiePoissonBimodule.right_comm_apply
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) (v : V) :
     r (α y) (s x v) = s (α x) (r y v) := LinearMap.congr_fun (h.2.2.2.2.1 x y) v
+
 /-- Compatibility `s (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ s y - l (α y) ∘ₗ s x`. -/
 theorem IsHomPreLiePoissonBimodule.comp_mul_comm
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) :
     s (ast x y - ast y x) ∘ₗ β = l (α x) ∘ₗ s y - l (α y) ∘ₗ s x := h.2.2.2.2.2.1 x y
+
 /-- Compatibility `s (ast x y - ast y x) (β v) = l (α x) (s y v) - l (α y) (s x v)`. -/
 theorem IsHomPreLiePoissonBimodule.mul_comm_apply
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) (v : V) :
     s (ast x y - ast y x) (β v) = l (α x) (s y v) - l (α y) (s x v) :=
   LinearMap.congr_fun (h.2.2.2.2.2.1 x y) v
+
 /-- Compatibility `s (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ s y - r (μ x y) ∘ₗ β`. -/
 theorem IsHomPreLiePoissonBimodule.comp_mul_sub
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) :
     s (α y) ∘ₗ (l x - r x) = l (α x) ∘ₗ s y - r (μ x y) ∘ₗ β := h.2.2.2.2.2.2 x y
+
 /-- Compatibility `s (α y) (l x v - r x v) = l (α x) (s y v) - r (μ x y) (β v)`. -/
 theorem IsHomPreLiePoissonBimodule.mul_sub_apply
     (h : IsHomPreLiePoissonBimodule μ ast α s l r β) (x y : A) (v : V) :
@@ -345,9 +389,11 @@ def homSemidirectCommMul (μ : A →ₗ[R] A →ₗ[R] A) (s : A →ₗ[R] Modul
   LinearMap.mk₂ R (fun p₁ p₂ ↦ (μ p₁.1 p₂.1, s p₁.1 p₂.2 + s p₂.1 p₁.2))
     (fun _ _ _ ↦ by ext <;> simp; abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
     (fun _ _ _ ↦ by ext <;> simp; abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
+
 theorem homSemidirectCommMul_def (μ : A →ₗ[R] A →ₗ[R] A) (s : A →ₗ[R] Module.End R V)
     (p₁ p₂ : A × V) :
     homSemidirectCommMul μ s p₁ p₂ = (μ p₁.1 p₂.1, s p₁.1 p₂.2 + s p₂.1 p₁.2) := rfl
+
 @[simp, grind =] theorem homSemidirectCommMul_apply (μ : A →ₗ[R] A →ₗ[R] A)
     (s : A →ₗ[R] Module.End R V) (p₁ p₂ : A × V) :
     homSemidirectCommMul μ s p₁ p₂ = (μ p₁.1 p₂.1, s p₁.1 p₂.2 + s p₂.1 p₁.2) := rfl
@@ -358,9 +404,11 @@ def homSemidirectLieBr (br : A →ₗ[R] A →ₗ[R] A) (ρ : A →ₗ[R] Module
   LinearMap.mk₂ R (fun p₁ p₂ ↦ (br p₁.1 p₂.1, ρ p₁.1 p₂.2 - ρ p₂.1 p₁.2))
     (fun _ _ _ ↦ by ext <;> simp; abel) (fun _ _ _ ↦ by ext <;> simp [smul_sub])
     (fun _ _ _ ↦ by ext <;> simp; abel) (fun _ _ _ ↦ by ext <;> simp [smul_sub])
+
 theorem homSemidirectLieBr_def (br : A →ₗ[R] A →ₗ[R] A) (ρ : A →ₗ[R] Module.End R V)
     (p₁ p₂ : A × V) :
     homSemidirectLieBr br ρ p₁ p₂ = (br p₁.1 p₂.1, ρ p₁.1 p₂.2 - ρ p₂.1 p₁.2) := rfl
+
 @[simp, grind =] theorem homSemidirectLieBr_apply (br : A →ₗ[R] A →ₗ[R] A)
     (ρ : A →ₗ[R] Module.End R V) (p₁ p₂ : A × V) :
     homSemidirectLieBr br ρ p₁ p₂ = (br p₁.1 p₂.1, ρ p₁.1 p₂.2 - ρ p₂.1 p₁.2) := rfl
@@ -372,9 +420,11 @@ def homSemidirectPreLie (ast : A →ₗ[R] A →ₗ[R] A) (l r : A →ₗ[R] Mod
   LinearMap.mk₂ R (fun p₁ p₂ ↦ (ast p₁.1 p₂.1, l p₁.1 p₂.2 + r p₂.1 p₁.2))
     (fun _ _ _ ↦ by ext <;> simp; abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
     (fun _ _ _ ↦ by ext <;> simp; abel) (fun _ _ _ ↦ by ext <;> simp [smul_add])
+
 theorem homSemidirectPreLie_def (ast : A →ₗ[R] A →ₗ[R] A) (l r : A →ₗ[R] Module.End R V)
     (p₁ p₂ : A × V) :
     homSemidirectPreLie ast l r p₁ p₂ = (ast p₁.1 p₂.1, l p₁.1 p₂.2 + r p₂.1 p₁.2) := rfl
+
 @[simp, grind =] theorem homSemidirectPreLie_apply (ast : A →ₗ[R] A →ₗ[R] A)
     (l r : A →ₗ[R] Module.End R V) (p₁ p₂ : A × V) :
     homSemidirectPreLie ast l r p₁ p₂ = (ast p₁.1 p₂.1, l p₁.1 p₂.2 + r p₂.1 p₁.2) := rfl
@@ -382,8 +432,10 @@ theorem homSemidirectPreLie_def (ast : A →ₗ[R] A →ₗ[R] A) (l r : A →�
 /-- Semidirect product twisting endomorphism `LinearMap.prodMap α β` on `A × V`. -/
 def homSemidirectAlpha (α : Module.End R A) (β : Module.End R V) : Module.End R (A × V) :=
   LinearMap.prodMap α β
+
 theorem homSemidirectAlpha_def (α : Module.End R A) (β : Module.End R V) :
     homSemidirectAlpha α β = LinearMap.prodMap α β := rfl
+
 @[simp, grind =] theorem homSemidirectAlpha_apply (α : Module.End R A) (β : Module.End R V)
     (p : A × V) : homSemidirectAlpha α β p = (α p.1, β p.2) := rfl
 
@@ -716,13 +768,17 @@ theorem IsHomPreLiePoissonBimodule.isTransposedHomPoissonRep_sub
 
 /-- Left regular action `x ↦ μ x` as a linear map `A →ₗ[R] Module.End R A`. -/
 def leftAction (μ : A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] Module.End R A := μ
+
 theorem leftAction_def (μ : A →ₗ[R] A →ₗ[R] A) : leftAction μ = μ := rfl
+
 @[simp, grind =] theorem leftAction_apply (μ : A →ₗ[R] A →ₗ[R] A) (x y : A) :
     leftAction μ x y = μ x y := rfl
 
 /-- Right regular action `x ↦ (y ↦ μ y x)` as a linear map `A →ₗ[R] Module.End R A`. -/
 def rightAction (μ : A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] Module.End R A := μ.flip
+
 theorem rightAction_def (μ : A →ₗ[R] A →ₗ[R] A) : rightAction μ = μ.flip := rfl
+
 @[simp, grind =] theorem rightAction_apply (μ : A →ₗ[R] A →ₗ[R] A) (x y : A) :
     rightAction μ x y = μ y x := rfl
 end SubAdjacentAndRegular
@@ -823,10 +879,13 @@ def twistAction (f : A →ₗ[R] Module.End R V) (α' : Module.End R A) (β' : M
   toFun x := f (α' x) ∘ₗ β'
   map_add' x y := by simp only [map_add, LinearMap.add_comp]
   map_smul' c x := by simp only [map_smul, LinearMap.smul_comp, RingHom.id_apply]
+
 theorem twistAction_def (f : A →ₗ[R] Module.End R V) (α' : Module.End R A)
     (β' : Module.End R V) (x : A) : twistAction f α' β' x = f (α' x) ∘ₗ β' := rfl
+
 @[simp, grind =] theorem twistAction_apply (f : A →ₗ[R] Module.End R V) (α' : Module.End R A)
     (β' : Module.End R V) (x : A) (v : V) : twistAction f α' β' x v = f (α' x) (β' v) := rfl
+
 /-- Twisting an action by the identity endomorphisms leaves it unchanged. -/
 @[simp, grind =] theorem twistAction_id (f : A →ₗ[R] Module.End R V) :
     twistAction f LinearMap.id LinearMap.id = f := by ext x v; rfl
@@ -959,12 +1018,16 @@ variable {R A V : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGrou
 `Module.Dual R V`. -/
 def dualNegTrans (f : A →ₗ[R] Module.End R V) : A →ₗ[R] Module.End R (Module.Dual R V) :=
   -Module.Dual.transpose ∘ₗ f
+
 theorem dualNegTrans_def (f : A →ₗ[R] Module.End R V) :
     dualNegTrans f = -Module.Dual.transpose ∘ₗ f := rfl
+
 @[simp, grind =] theorem dualNegTrans_apply_apply (f : A →ₗ[R] Module.End R V) (x : A)
     (u : Module.Dual R V) (v : V) : dualNegTrans f x u v = -u (f x v) := rfl
+
 /-- The zero action has zero negative dual transpose. -/
 theorem dualNegTrans_zero : dualNegTrans (0 : A →ₗ[R] Module.End R V) = 0 := by ext x u v; simp
+
 /-- Evaluation of `-dualNegTrans s` removes the negative sign:
 `(-dualNegTrans s) x u v = u (s x v)`. -/
 theorem neg_dualNegTrans_apply_apply (s : A →ₗ[R] Module.End R V) (x : A) (u : Module.Dual R V)
@@ -1114,10 +1177,12 @@ def repWitnessMul : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
+
 theorem repWitnessMul_def (x y : Fin 3 → R) :
     repWitnessMul R x y = fun i ↦ match i with
       | 0 => x 0 * y 0 | 1 => x 0 * y 1 + x 1 * y 0
       | 2 => x 0 * y 1 + x 1 * y 0 + x 0 * y 2 + x 2 * y 0 := rfl
+
 @[simp, grind =] theorem repWitnessMul_apply (x y : Fin 3 → R) (i : Fin 3) :
     repWitnessMul R x y i = match i with
       | 0 => x 0 * y 0 | 1 => x 0 * y 1 + x 1 * y 0
@@ -1130,8 +1195,10 @@ def repWitnessAst : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem repWitnessAst_def (x y : Fin 3 → R) :
     repWitnessAst R x y = fun i ↦ match i with | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 := rfl
+
 @[simp, grind =] theorem repWitnessAst_apply (x y : Fin 3 → R) (i : Fin 3) :
     repWitnessAst R x y i = match i with | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 := rfl
 
@@ -1140,8 +1207,10 @@ def repWitnessAlpha : Module.End R (Fin 3 → R) where
   toFun x i := match i with | 0 => x 0 | 1 => x 1 | 2 => x 1 + x 2
   map_add' _ _ := by ext i; fin_cases i <;> simp; ring
   map_smul' _ _ := by ext i; fin_cases i <;> simp; ring
+
 theorem repWitnessAlpha_def (x : Fin 3 → R) :
     repWitnessAlpha R x = fun i ↦ match i with | 0 => x 0 | 1 => x 1 | 2 => x 1 + x 2 := rfl
+
 @[simp, grind =] theorem repWitnessAlpha_apply (x : Fin 3 → R) (i : Fin 3) :
     repWitnessAlpha R x i = match i with | 0 => x 0 | 1 => x 1 | 2 => x 1 + x 2 := rfl
 
@@ -1177,8 +1246,10 @@ def repWitnessS : (Fin 3 → R) →ₗ[R] Module.End R (Fin 2 → R) :=
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp <;> ring)
+
 theorem repWitnessS_def (x : Fin 3 → R) (v : Fin 2 → R) :
     repWitnessS R x v = fun i ↦ match i with | 0 => x 0 * v 0 | 1 => x 0 * v 0 + x 0 * v 1 := rfl
+
 @[simp, grind =] theorem repWitnessS_apply (x : Fin 3 → R) (v : Fin 2 → R) (i : Fin 2) :
     repWitnessS R x v i = match i with | 0 => x 0 * v 0 | 1 => x 0 * v 0 + x 0 * v 1 := rfl
 
@@ -1189,8 +1260,10 @@ def repWitnessL : (Fin 3 → R) →ₗ[R] Module.End R (Fin 2 → R) :=
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_assoc])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_add])
     (fun _ _ _ ↦ by ext i; fin_cases i <;> simp [mul_left_comm])
+
 theorem repWitnessL_def (x : Fin 3 → R) (v : Fin 2 → R) :
     repWitnessL R x v = fun i ↦ match i with | 0 => 0 | 1 => x 0 * v 0 := rfl
+
 @[simp, grind =] theorem repWitnessL_apply (x : Fin 3 → R) (v : Fin 2 → R) (i : Fin 2) :
     repWitnessL R x v i = match i with | 0 => 0 | 1 => x 0 * v 0 := rfl
 
@@ -1199,8 +1272,10 @@ def repWitnessBeta : Module.End R (Fin 2 → R) where
   toFun v i := match i with | 0 => v 0 | 1 => v 0 + v 1
   map_add' _ _ := by ext i; fin_cases i <;> simp; ring
   map_smul' _ _ := by ext i; fin_cases i <;> simp; ring
+
 theorem repWitnessBeta_def (v : Fin 2 → R) :
     repWitnessBeta R v = fun i ↦ match i with | 0 => v 0 | 1 => v 0 + v 1 := rfl
+
 @[simp, grind =] theorem repWitnessBeta_apply (v : Fin 2 → R) (i : Fin 2) :
     repWitnessBeta R v i = match i with | 0 => v 0 | 1 => v 0 + v 1 := rfl
 

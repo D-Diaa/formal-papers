@@ -255,6 +255,7 @@ def bilinAlgMulBilinEquiv : LinearMap.BilinAlg (mulBilin R A) ≃ₙₐ[R] A whe
 
 @[simp, grind =] theorem bilinAlgMulBilinEquiv_apply (x : LinearMap.BilinAlg (mulBilin R A)) :
     bilinAlgMulBilinEquiv R A x = x.val := by rfl
+
 @[simp, grind =] theorem bilinAlgMulBilinEquiv_symm_apply (a : A) :
     (bilinAlgMulBilinEquiv R A).symm a = ⟨a⟩ := by rfl
 

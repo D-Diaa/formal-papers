@@ -450,6 +450,7 @@ def airyWeightCLM : AiryFormSpace →L[ℝ] AiryL2 :=
     1 (fun u ↦ by simpa using norm_airyWeight_le u)
 
 @[simp] theorem airyDerivCLM_apply (u : AiryFormSpace) : airyDerivCLM u = airyDeriv u := by rfl
+
 @[simp] theorem airyWeightCLM_apply (u : AiryFormSpace) : airyWeightCLM u = airyWeight u := by rfl
 
 /-- `airyEval` is `1/2`-Hölder continuous on `[0, ∞)` with constant `‖airyDeriv u‖`. -/

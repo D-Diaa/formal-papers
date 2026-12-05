@@ -67,10 +67,13 @@ noncomputable def neighborInterCard (G : SimpleGraph V) (v : V) (S : Set V) : �
 
 theorem neighborInterCard_def (G : SimpleGraph V) (v : V) (S : Set V) :
     G.neighborInterCard v S = (S ∩ G.neighborSet v).ncard := rfl
+
 @[simp, grind =] theorem neighborInterCard_empty (G : SimpleGraph V) (v : V) :
     G.neighborInterCard v ∅ = 0 := by simp [neighborInterCard_def]
+
 @[simp, grind =] theorem neighborInterCard_univ (G : SimpleGraph V) (v : V) :
     G.neighborInterCard v Set.univ = (G.neighborSet v).ncard := by simp [neighborInterCard_def]
+
 @[simp, grind =] theorem neighborInterCard_bot (v : V) (S : Set V) :
     (⊥ : SimpleGraph V).neighborInterCard v S = 0 := by simp [neighborInterCard_def]
 
@@ -78,11 +81,13 @@ theorem neighborInterCard_def (G : SimpleGraph V) (v : V) (S : Set V) :
 theorem neighborInterCard_le_ncard_neighborSet {v : V} (hfin : (G.neighborSet v).Finite)
     (S : Set V) : G.neighborInterCard v S ≤ (G.neighborSet v).ncard :=
   Set.ncard_le_ncard Set.inter_subset_right hfin
+
 /-- For finite `G.neighborSet v`, `G.neighborInterCard v S = 0 ↔ Disjoint S (G.neighborSet v)`. -/
 theorem neighborInterCard_eq_zero_iff {v : V} (hfin : (G.neighborSet v).Finite) {S : Set V} :
     G.neighborInterCard v S = 0 ↔ Disjoint S (G.neighborSet v) := by
   rw [neighborInterCard_def, Set.ncard_eq_zero (hfin.subset Set.inter_subset_right),
     Set.disjoint_iff_inter_eq_empty]
+
 /-- When `G.neighborSet v` is finite, `G.neighborInterCard v S = (G.neighborSet v).ncard` iff
 `G.neighborSet v ⊆ S`. -/
 theorem neighborInterCard_eq_ncard_neighborSet_iff {v : V} (hfin : (G.neighborSet v).Finite)
@@ -91,16 +96,19 @@ theorem neighborInterCard_eq_ncard_neighborSet_iff {v : V} (hfin : (G.neighborSe
   exact ⟨fun h ↦ Set.inter_eq_right.mp
       (Set.eq_of_subset_of_ncard_le Set.inter_subset_right (ge_of_eq h) hfin),
     fun h ↦ by rw [Set.inter_eq_right.mpr h]⟩
+
 /-- For finite `G.neighborSet v`, `0 < G.neighborInterCard v S` iff `v` has a neighbor in `S`. -/
 theorem neighborInterCard_pos_iff {v : V} (hfin : (G.neighborSet v).Finite) {S : Set V} :
     0 < G.neighborInterCard v S ↔ ∃ w ∈ S, G.Adj v w := by
   rw [Nat.pos_iff_ne_zero, ne_eq, neighborInterCard_eq_zero_iff hfin, Set.not_disjoint_iff]; rfl
+
 /-- `Finset.filter` representation of `SimpleGraph.neighborInterCard`. -/
 theorem neighborInterCard_eq_card_filter (G : SimpleGraph V) (v : V) (S : Set V)
     [Fintype (G.neighborSet v)] [DecidablePred (· ∈ S)] :
     G.neighborInterCard v S = #((G.neighborFinset v).filter (· ∈ S)) := by
   rw [neighborInterCard_def, ← Set.ncard_coe_finset]
   congr 1; ext w; simp [mem_neighborFinset, and_comm]
+
 /-- Partitioning a finite neighborhood `G.neighborSet v` across fibers of `c : V → γ` sums to
 `(G.neighborSet v).ncard`. -/
 theorem sum_neighborInterCard_preimage [Fintype γ] {v : V} (hfin : (G.neighborSet v).Finite)
@@ -115,6 +123,7 @@ theorem sum_neighborInterCard_preimage [Fintype γ] {v : V} (hfin : (G.neighborS
   simp_rw [hterm]
   rw [(Finset.card_eq_sum_card_fiberwise (f := c) (s := G.neighborFinset v) (t := Finset.univ)
     (fun _ _ ↦ Finset.mem_univ _)).symm, card_neighborFinset_eq_degree, ncard_neighborSet]
+
 /-- Graph isomorphisms preserve `SimpleGraph.neighborInterCard` along preimages. -/
 theorem Iso.neighborInterCard_preimage {H : SimpleGraph W} (φ : G ≃g H) (v : V) (T : Set W) :
     G.neighborInterCard v (φ ⁻¹' T) = H.neighborInterCard (φ v) T := by
@@ -165,40 +174,51 @@ theorem isFairTolerantColoringWith_def (G : SimpleGraph V) (c : V → γ) (α β
 /-- Surjectivity of a Fair and Tolerant coloring. -/
 theorem IsFairTolerantColoringWith.surjective (hc : G.IsFairTolerantColoringWith c α β) :
     Surjective c := hc.1
+
 /-- Every color class `c ⁻¹' {r}` of a Fair and Tolerant coloring is nonempty. -/
 theorem IsFairTolerantColoringWith.colorClass_nonempty (hc : G.IsFairTolerantColoringWith c α β)
     (r : γ) : (c ⁻¹' {r}).Nonempty := let ⟨v, hv⟩ := hc.surjective r; ⟨v, hv⟩
+
 /-- The fairness parameter `α` lies in `[0, 1]`. -/
 theorem IsFairTolerantColoringWith.alpha_mem_Icc (hc : G.IsFairTolerantColoringWith c α β) :
     α ∈ Set.Icc (0 : ℝ) 1 := hc.2.1
+
 /-- Nonnegativity `0 ≤ α` of the fairness parameter. -/
 theorem IsFairTolerantColoringWith.alpha_nonneg (hc : G.IsFairTolerantColoringWith c α β) :
     0 ≤ α := hc.2.1.1
+
 /-- Upper bound `α ≤ 1` on the fairness parameter. -/
 theorem IsFairTolerantColoringWith.alpha_le_one (hc : G.IsFairTolerantColoringWith c α β) :
     α ≤ 1 := hc.2.1.2
+
 /-- The tolerance parameter `β` lies in `[0, 1]`. -/
 theorem IsFairTolerantColoringWith.beta_mem_Icc (hc : G.IsFairTolerantColoringWith c α β) :
     β ∈ Set.Icc (0 : ℝ) 1 := hc.2.2.1
+
 /-- Nonnegativity `0 ≤ β` of the tolerance parameter. -/
 theorem IsFairTolerantColoringWith.beta_nonneg (hc : G.IsFairTolerantColoringWith c α β) :
     0 ≤ β := hc.2.2.1.1
+
 /-- Upper bound `β ≤ 1` on the tolerance parameter. -/
 theorem IsFairTolerantColoringWith.beta_le_one (hc : G.IsFairTolerantColoringWith c α β) :
     β ≤ 1 := hc.2.2.1.2
+
 /-- Every vertex neighborhood `G.neighborSet v` is finite under a FAT coloring. -/
 theorem IsFairTolerantColoringWith.neighborSet_finite (hc : G.IsFairTolerantColoringWith c α β)
     (v : V) : (G.neighborSet v).Finite := hc.2.2.2.1 v
+
 /-- Foreign-color neighbor count equation for `c v ≠ r`. -/
 theorem IsFairTolerantColoringWith.neighborInterCard_of_ne
     (hc : G.IsFairTolerantColoringWith c α β) (v : V) (r : γ) (hne : c v ≠ r) :
     (G.neighborInterCard v (c ⁻¹' {r}) : ℝ) = α * ((G.neighborSet v).ncard : ℝ) :=
   hc.2.2.2.2.1 v r hne
+
 /-- Same-color neighbor count equation for `c ⁻¹' {c v}`. -/
 theorem IsFairTolerantColoringWith.neighborInterCard_same
     (hc : G.IsFairTolerantColoringWith c α β) (v : V) :
     (G.neighborInterCard v (c ⁻¹' {c v}) : ℝ) = β * ((G.neighborSet v).ncard : ℝ) :=
   hc.2.2.2.2.2 v
+
 /-- Combined `ite` formula for `G.neighborInterCard v (c ⁻¹' {r})`. -/
 theorem IsFairTolerantColoringWith.neighborInterCard_eq_ite [DecidableEq γ]
     (hc : G.IsFairTolerantColoringWith c α β) (v : V) (r : γ) :
@@ -359,6 +379,7 @@ def IsFairTolerantColoring (G : SimpleGraph V) (c : V → γ) : Prop :=
 
 theorem isFairTolerantColoring_def (G : SimpleGraph V) (c : V → γ) :
     G.IsFairTolerantColoring c = ∃ α β : ℝ, G.IsFairTolerantColoringWith c α β := rfl
+
 @[simp, grind =] theorem isFairTolerantColoring_iff :
     G.IsFairTolerantColoring c ↔ ∃ α β : ℝ, G.IsFairTolerantColoringWith c α β := Iff.rfl
 
@@ -366,6 +387,7 @@ theorem isFairTolerantColoring_def (G : SimpleGraph V) (c : V → γ) :
 theorem isFairTolerantColoring_comp_equiv_iff (e : γ ≃ δ) :
     G.IsFairTolerantColoring (e ∘ c) ↔ G.IsFairTolerantColoring c := by
   simp_rw [isFairTolerantColoring_iff, isFairTolerantColoringWith_comp_equiv_iff]
+
 /-- Graph-isomorphism invariance of `SimpleGraph.IsFairTolerantColoring`. -/
 theorem Iso.isFairTolerantColoring_comp_iff {H : SimpleGraph W} (φ : G ≃g H) {c' : W → γ} :
     G.IsFairTolerantColoring (c' ∘ φ) ↔ H.IsFairTolerantColoring c' := by
@@ -374,32 +396,39 @@ theorem Iso.isFairTolerantColoring_comp_iff {H : SimpleGraph W} (φ : G ≃g H) 
 /-- A graph `G` is *FAT `k`-colorable* if it admits a FAT coloring with color type `Fin k`. -/
 def IsFairTolerantColorable (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ (c : V → Fin k) (α β : ℝ), G.IsFairTolerantColoringWith c α β
+
 theorem isFairTolerantColorable_def (G : SimpleGraph V) (k : ℕ) :
     G.IsFairTolerantColorable k =
       ∃ (c : V → Fin k) (α β : ℝ), G.IsFairTolerantColoringWith c α β := rfl
+
 @[simp, grind =] theorem isFairTolerantColorable_iff {k : ℕ} :
     G.IsFairTolerantColorable k ↔
       ∃ (c : V → Fin k) (α β : ℝ), G.IsFairTolerantColoringWith c α β := Iff.rfl
+
 /-- Graph isomorphisms preserve FAT `k`-colorability. -/
 theorem Iso.isFairTolerantColorable_iff {H : SimpleGraph W} (φ : G ≃g H) {k : ℕ} :
     G.IsFairTolerantColorable k ↔ H.IsFairTolerantColorable k :=
   ⟨fun ⟨c, α, β, hc⟩ ↦ ⟨c ∘ φ.symm, α, β, hc.map_iso φ⟩,
    fun ⟨c, α, β, hc⟩ ↦ ⟨c ∘ φ, α, β, φ.isFairTolerantColoringWith_comp_iff.mpr hc⟩⟩
+
 /-- Equivalence between `G.IsFairTolerantColorable k` and FAT colorings into `γ ≃ Fin k`. -/
 theorem isFairTolerantColorable_iff_exists_of_equiv {k : ℕ} (e : γ ≃ Fin k) :
     G.IsFairTolerantColorable k ↔ ∃ c : V → γ, G.IsFairTolerantColoring c :=
   ⟨fun ⟨c, α, β, hc⟩ ↦ ⟨e.symm ∘ c, α, β, hc.comp_equiv e.symm⟩,
    fun ⟨c, α, β, hc⟩ ↦ ⟨e ∘ c, α, β, hc.comp_equiv e⟩⟩
+
 /-- For `[Fintype γ]` with `Fintype.card γ = k`, `G.IsFairTolerantColorable k` iff `G` admits a FAT
 coloring `c : V → γ`. -/
 theorem isFairTolerantColorable_iff_of_equiv [Fintype γ] {k : ℕ} (hk : Fintype.card γ = k) :
     G.IsFairTolerantColorable k ↔ ∃ c : V → γ, G.IsFairTolerantColoring c :=
   isFairTolerantColorable_iff_exists_of_equiv (Fintype.equivFinOfCardEq hk)
+
 /-- A graph `G` on `V` is FAT `0`-colorable iff `V` is empty. -/
 theorem isFairTolerantColorable_zero_iff : G.IsFairTolerantColorable 0 ↔ IsEmpty V :=
   ⟨fun ⟨c, _, _, _⟩ ↦ ⟨fun v ↦ (c v).elim0⟩, fun hV ↦ ⟨isEmptyElim, 0, 1,
     fun r ↦ r.elim0, ⟨le_rfl, zero_le_one⟩, ⟨zero_le_one, le_rfl⟩,
     fun v ↦ (hV.false v).elim, fun v ↦ (hV.false v).elim, fun v ↦ (hV.false v).elim⟩⟩
+
 /-- Every nonempty locally finite graph is FAT `1`-colorable with parameters `(0, 1)`. -/
 theorem isFairTolerantColorable_one [Nonempty V] (hfin : ∀ v : V, (G.neighborSet v).Finite) :
     G.IsFairTolerantColorable 1 := by
@@ -409,10 +438,12 @@ theorem isFairTolerantColorable_one [Nonempty V] (hfin : ∀ v : V, (G.neighborS
   have huniv : (fun _ : V ↦ (0 : Fin 1)) ⁻¹' {0} = Set.univ :=
     Set.ext fun _ ↦ ⟨fun _ ↦ trivial, fun _ ↦ rfl⟩
   simp [huniv]
+
 /-- On a finite vertex type `V`, any FAT `k`-colorable graph satisfies `k ≤ Nat.card V`. -/
 theorem le_natCard_of_isFairTolerantColorable [Finite V] {k : ℕ}
     (hk : G.IsFairTolerantColorable k) : k ≤ Nat.card V := by
   obtain ⟨c, _, _, hc⟩ := hk; simpa using Nat.card_le_card_of_surjective c hc.surjective
+
 /-- On a `Fintype` vertex type `V`, any FAT `k`-colorable graph satisfies `k ≤ Fintype.card V`. -/
 theorem le_card_of_isFairTolerantColorable [Fintype V] {k : ℕ} (hk : G.IsFairTolerantColorable k) :
     k ≤ Fintype.card V := by
@@ -422,12 +453,15 @@ theorem le_card_of_isFairTolerantColorable [Fintype V] {k : ℕ} (hk : G.IsFairT
 arXiv:2510.18494), defined as `sSup {k : ℕ | G.IsFairTolerantColorable k}`. -/
 noncomputable def fatChromaticNumber (G : SimpleGraph V) : ℕ :=
   sSup {k : ℕ | G.IsFairTolerantColorable k}
+
 theorem fatChromaticNumber_def (G : SimpleGraph V) :
     G.fatChromaticNumber = sSup {k : ℕ | G.IsFairTolerantColorable k} := rfl
+
 /-- Graph isomorphisms preserve `SimpleGraph.fatChromaticNumber`. -/
 theorem Iso.fatChromaticNumber_eq {H : SimpleGraph W} (φ : G ≃g H) :
     G.fatChromaticNumber = H.fatChromaticNumber := by
   simp_rw [fatChromaticNumber_def, φ.isFairTolerantColorable_iff]
+
 /-- The FAT chromatic number of an empty graph is `0`. -/
 @[simp] theorem fatChromaticNumber_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     G.fatChromaticNumber = 0 := by
@@ -441,31 +475,38 @@ theorem Iso.fatChromaticNumber_eq {H : SimpleGraph W} (φ : G ≃g H) :
 private lemma bddAbove_isFairTolerantColorable [Finite V] (G : SimpleGraph V) :
     BddAbove {k : ℕ | G.IsFairTolerantColorable k} :=
   ⟨Nat.card V, fun _ hk ↦ le_natCard_of_isFairTolerantColorable hk⟩
+
 private lemma nonempty_isFairTolerantColorable [Finite V] (G : SimpleGraph V) :
     {k : ℕ | G.IsFairTolerantColorable k}.Nonempty := by
   rcases isEmpty_or_nonempty V with hV | hV
   · exact ⟨0, isFairTolerantColorable_zero_iff.mpr hV⟩
   · exact ⟨1, isFairTolerantColorable_one fun _ ↦ Set.toFinite _⟩
+
 /-- On a finite graph, `G.IsFairTolerantColorable k` implies `k ≤ G.fatChromaticNumber`. -/
 theorem IsFairTolerantColorable.le_fatChromaticNumber [Finite V] {k : ℕ}
     (hk : G.IsFairTolerantColorable k) : k ≤ G.fatChromaticNumber :=
   le_csSup (bddAbove_isFairTolerantColorable G) hk
+
 /-- Every finite graph `G` attains its FAT chromatic number. -/
 theorem isFairTolerantColorable_fatChromaticNumber [Finite V] (G : SimpleGraph V) :
     G.IsFairTolerantColorable G.fatChromaticNumber :=
   Nat.sSup_mem (nonempty_isFairTolerantColorable G) (bddAbove_isFairTolerantColorable G)
+
 /-- Upper bound `G.fatChromaticNumber ≤ Nat.card V` on any finite vertex type. -/
 theorem fatChromaticNumber_le_natCard [Finite V] (G : SimpleGraph V) :
     G.fatChromaticNumber ≤ Nat.card V :=
   le_natCard_of_isFairTolerantColorable G.isFairTolerantColorable_fatChromaticNumber
+
 /-- Upper bound `G.fatChromaticNumber ≤ Fintype.card V` on any `Fintype` vertex type. -/
 theorem fatChromaticNumber_le_card [Fintype V] (G : SimpleGraph V) :
     G.fatChromaticNumber ≤ Fintype.card V := by
   rw [← Nat.card_eq_fintype_card]; exact G.fatChromaticNumber_le_natCard
+
 /-- Every finite nonempty simple graph satisfies `1 ≤ G.fatChromaticNumber`. -/
 theorem one_le_fatChromaticNumber [Finite V] [Nonempty V] (G : SimpleGraph V) :
     1 ≤ G.fatChromaticNumber :=
   (isFairTolerantColorable_one (G := G) fun _ ↦ Set.toFinite _).le_fatChromaticNumber
+
 /-- Upper bound criterion for `G.fatChromaticNumber`. -/
 theorem fatChromaticNumber_le_of_forall {k : ℕ}
     (h : ∀ m : ℕ, G.IsFairTolerantColorable m → m ≤ k) : G.fatChromaticNumber ≤ k := by
@@ -473,6 +514,7 @@ theorem fatChromaticNumber_le_of_forall {k : ℕ}
   rcases Set.eq_empty_or_nonempty {m : ℕ | G.IsFairTolerantColorable m} with hemp | hne
   · rw [hemp, csSup_empty]; exact bot_le
   · exact csSup_le hne h
+
 /-- Maximum characterization of `SimpleGraph.fatChromaticNumber` on finite vertex types. -/
 theorem fatChromaticNumber_eq_iff [Finite V] {k : ℕ} :
     G.fatChromaticNumber = k ↔
@@ -528,10 +570,12 @@ theorem IsFairTolerantColoringWith.beta_add_card_sub_one_mul_alpha_eq_one [Finty
   rw [herase] at hsum
   have hd_pos : (0 : ℝ) < ((G.neighborSet v).ncard : ℝ) := Nat.cast_pos.mpr hv
   nlinarith
+
 /-- `Fin k` specialization of the linear parameter relation in `ℝ`. -/
 theorem IsFairTolerantColoringWith.beta_add_sub_one_mul_alpha_eq_one {k : ℕ} {c : V → Fin k}
     (hc : G.IsFairTolerantColoringWith c α β) {v : V} (hv : 0 < (G.neighborSet v).ncard) :
     β + ((k : ℝ) - 1) * α = 1 := by simpa using hc.beta_add_card_sub_one_mul_alpha_eq_one hv
+
 /-- `Fin k` specialization of the linear parameter relation with natural subtraction `k - 1`. -/
 theorem IsFairTolerantColoringWith.beta_add_natCast_sub_one_mul_alpha_eq_one {k : ℕ}
     {c : V → Fin k} (hc : G.IsFairTolerantColoringWith c α β) {v : V}
@@ -548,17 +592,21 @@ theorem IsFairTolerantColoringWith.ne_of_adj_of_beta_eq_zero
   have hzero : (G.neighborInterCard u (c ⁻¹' {c u}) : ℝ) = 0 := by
     simpa [hβ] using hc.neighborInterCard_same u
   exact absurd (Nat.cast_eq_zero.mp hzero) hpos.ne'
+
 /-- A FAT coloring with `β = 0` bundled as a proper vertex coloring `G.Coloring γ`. -/
 def IsFairTolerantColoringWith.toColoringOfBetaEqZero
     (hc : G.IsFairTolerantColoringWith c α β) (hβ : β = 0) : G.Coloring γ :=
   Coloring.mk c fun hadj ↦ hc.ne_of_adj_of_beta_eq_zero hβ hadj
+
 @[simp, grind =] theorem IsFairTolerantColoringWith.toColoringOfBetaEqZero_apply
     (hc : G.IsFairTolerantColoringWith c α β) (hβ : β = 0) (v : V) :
     hc.toColoringOfBetaEqZero hβ v = c v := rfl
+
 /-- Any FAT coloring with `β = 0` into `[Fintype γ]` witnesses `G.Colorable (Fintype.card γ)`. -/
 theorem IsFairTolerantColoringWith.colorable_of_beta_eq_zero [Fintype γ]
     (hc : G.IsFairTolerantColoringWith c α β) (hβ : β = 0) : G.Colorable (Fintype.card γ) :=
   (hc.toColoringOfBetaEqZero hβ).colorable
+
 /-- Any FAT coloring with `β = 0` into `[Fintype γ]` gives `G.chromaticNumber ≤ Fintype.card γ`. -/
 theorem IsFairTolerantColoringWith.chromaticNumber_le_card_of_beta_eq_zero [Fintype γ]
     (hc : G.IsFairTolerantColoringWith c α β) (hβ : β = 0) : G.chromaticNumber ≤ Fintype.card γ :=
@@ -576,12 +624,14 @@ theorem isFairTolerantColoringWith_of_adj_imp_eq (hsurj : Surjective c)
   · have hall : G.neighborInterCard v (c ⁻¹' {c v}) = (G.neighborSet v).ncard :=
       (neighborInterCard_eq_ncard_neighborSet_iff (hfin v)).mpr fun _ hvw ↦ (hadj hvw).symm
     simp [hall]
+
 /-- On any locally finite graph `G`, `G.connectedComponentMk` is a FAT coloring with `(0, 1)`. -/
 theorem isFairTolerantColoringWith_connectedComponentMk
     (hfin : ∀ v : V, (G.neighborSet v).Finite) :
     G.IsFairTolerantColoringWith G.connectedComponentMk 0 1 :=
   isFairTolerantColoringWith_of_adj_imp_eq Quot.exists_rep hfin
     fun _ _ h ↦ ConnectedComponent.eq.mpr h.reachable
+
 /-- For every finite simple graph `G`, `Nat.card G.ConnectedComponent ≤ G.fatChromaticNumber`. -/
 theorem natCard_connectedComponent_le_fatChromaticNumber [Finite V] (G : SimpleGraph V) :
     Nat.card G.ConnectedComponent ≤ G.fatChromaticNumber := by
@@ -593,11 +643,13 @@ theorem natCard_connectedComponent_le_fatChromaticNumber [Finite V] (G : SimpleG
     exact ⟨G.connectedComponentMk, 0, 1,
       isFairTolerantColoringWith_connectedComponentMk fun _ ↦ Set.toFinite _⟩
   exact hcol.le_fatChromaticNumber
+
 /-- `Fintype.card` form of `SimpleGraph.natCard_connectedComponent_le_fatChromaticNumber`. -/
 theorem card_connectedComponent_le_fatChromaticNumber [Finite V] (G : SimpleGraph V)
     [Fintype G.ConnectedComponent] :
     Fintype.card G.ConnectedComponent ≤ G.fatChromaticNumber := by
   rw [← Nat.card_eq_fintype_card]; exact G.natCard_connectedComponent_le_fatChromaticNumber
+
 /-- Every finite nonempty disconnected simple graph satisfies `1 < G.fatChromaticNumber`. -/
 theorem one_lt_fatChromaticNumber_of_not_connected [Finite V] [Nonempty V] (hnot : ¬ G.Connected) :
     1 < G.fatChromaticNumber := by
@@ -620,6 +672,7 @@ theorem IsFairTolerantColoringWith.eq_of_adj_of_beta_eq_one
     exact_mod_cast (by simpa [hβ] using hc.neighborInterCard_same u :
       (G.neighborInterCard u (c ⁻¹' {c u}) : ℝ) = ((G.neighborSet u).ncard : ℝ))
   exact ((neighborInterCard_eq_ncard_neighborSet_iff (hc.neighborSet_finite u)).mp hsame hadj).symm
+
 /-- Any FAT coloring with `β = 1` is constant on connected components (along `G.Reachable`). -/
 theorem IsFairTolerantColoringWith.eq_of_reachable_of_beta_eq_one
     (hc : G.IsFairTolerantColoringWith c α β) (hβ : β = 1) {u w : V} (hr : G.Reachable u w) :
@@ -628,6 +681,7 @@ theorem IsFairTolerantColoringWith.eq_of_reachable_of_beta_eq_one
   induction p with
   | nil => rfl
   | cons hadj _ ih => exact (hc.eq_of_adj_of_beta_eq_one hβ hadj).trans ih
+
 /-- On `[Finite V]`, any FAT coloring `c : V → γ` with `β = 1` uses at most
 `Nat.card G.ConnectedComponent` colors. -/
 theorem IsFairTolerantColoringWith.natCard_le_natCard_connectedComponent_of_beta_eq_one [Finite V]
@@ -638,6 +692,7 @@ theorem IsFairTolerantColoringWith.natCard_le_natCard_connectedComponent_of_beta
     Quot.lift c fun _ _ hr ↦ hc.eq_of_reachable_of_beta_eq_one hβ hr
   exact Nat.card_le_card_of_surjective cbar fun r ↦
     let ⟨v, hv⟩ := hc.surjective r; ⟨G.connectedComponentMk v, hv⟩
+
 /-- `Fintype.card` variant of `natCard_le_natCard_connectedComponent_of_beta_eq_one`. -/
 theorem IsFairTolerantColoringWith.card_le_natCard_connectedComponent_of_beta_eq_one [Finite V]
     [Fintype γ] (hc : G.IsFairTolerantColoringWith c α β) (hβ : β = 1) :
@@ -658,6 +713,7 @@ theorem IsFairTolerantColoringWith.exists_adj_ne_of_connected
     by_cases hab : c a = c b
     · exact ih fun h ↦ hne (hab.trans h)
     · exact ⟨a, b, hadj, hab⟩
+
 /-- On a connected graph `G`, any FAT coloring into `[Nontrivial γ]` satisfies `0 < α`. -/
 theorem IsFairTolerantColoringWith.alpha_pos_of_connected
     (hc : G.IsFairTolerantColoringWith c α β) (hG : G.Connected) [Nontrivial γ] : 0 < α := by
@@ -668,6 +724,7 @@ theorem IsFairTolerantColoringWith.alpha_pos_of_connected
   rw [hc.neighborInterCard_of_ne u (c w) hne] at hpos_real
   have hd_nonneg : (0 : ℝ) ≤ ((G.neighborSet u).ncard : ℝ) := Nat.cast_nonneg _
   nlinarith [hc.alpha_nonneg]
+
 /-- On a connected graph `G` with `[Nontrivial γ]`, every vertex `v` has at least one neighbor in
 every foreign color class `c ⁻¹' {r}` (`c v ≠ r`). -/
 theorem IsFairTolerantColoringWith.pos_neighborInterCard_of_ne_of_connected
@@ -684,6 +741,7 @@ theorem IsFairTolerantColoringWith.pos_neighborInterCard_of_ne_of_connected
     rw [hc.neighborInterCard_of_ne v r hne]
     exact mul_pos (hc.alpha_pos_of_connected hG) (Nat.cast_pos.mpr hd_pos)
   exact Nat.cast_pos.mp hreal
+
 /-- **Beers–Mulas pointwise connected degree bound**: for connected `G` and `c : V → γ` with
 `[Fintype γ]`, `Fintype.card γ ≤ (G.neighborSet v).ncard + 1` for every `v : V`. -/
 theorem IsFairTolerantColoringWith.card_le_ncard_neighborSet_add_one_of_connected [Fintype γ]
@@ -705,16 +763,19 @@ theorem IsFairTolerantColoringWith.card_le_ncard_neighborSet_add_one_of_connecte
             Finset.sum_le_sum fun r hr ↦
               hc.pos_neighborInterCard_of_ne_of_connected hG (Finset.mem_erase.mp hr).1.symm
     omega
+
 /-- On any finite connected graph `G`, `G.fatChromaticNumber ≤ (G.neighborSet v).ncard + 1`. -/
 theorem fatChromaticNumber_le_ncard_neighborSet_add_one_of_connected [Finite V] (hG : G.Connected)
     (v : V) : G.fatChromaticNumber ≤ (G.neighborSet v).ncard + 1 := by
   obtain ⟨c, α, β, hc⟩ := G.isFairTolerantColorable_fatChromaticNumber
   simpa using hc.card_le_ncard_neighborSet_add_one_of_connected hG v
+
 /-- Degree form of `SimpleGraph.fatChromaticNumber_le_ncard_neighborSet_add_one_of_connected`. -/
 theorem fatChromaticNumber_le_degree_add_one_of_connected [Finite V] (hG : G.Connected) (v : V)
     [Fintype (G.neighborSet v)] : G.fatChromaticNumber ≤ G.degree v + 1 := by
   simpa only [ncard_neighborSet] using
     fatChromaticNumber_le_ncard_neighborSet_add_one_of_connected hG v
+
 /-- **Beers–Mulas minimum-degree bound**: for every finite connected simple graph `G`,
 `G.fatChromaticNumber ≤ G.minDegree + 1`. -/
 theorem fatChromaticNumber_le_minDegree_add_one_of_connected [Fintype V] [DecidableRel G.Adj]
@@ -739,6 +800,7 @@ variable {V : Type*}
   exact IsFairTolerantColorable.le_fatChromaticNumber
     ⟨e, 0, 1, isFairTolerantColoringWith_of_adj_imp_eq e.surjective
       (fun _ ↦ Set.toFinite _) fun _ _ h ↦ False.elim h⟩
+
 /-- `Fintype.card` form of `SimpleGraph.fatChromaticNumber_bot`. -/
 theorem fatChromaticNumber_bot_fintype [Fintype V] :
     (⊥ : SimpleGraph V).fatChromaticNumber = Fintype.card V := by
@@ -777,6 +839,7 @@ theorem fatChromaticNumber_bot_fintype [Fintype V] :
             mem_neighborSet, top_adj, Set.mem_empty_iff_false, iff_false, not_and]
           exact fun hw hvw ↦ hvw (e.injective hw).symm
         rw [neighborInterCard_def, hinter]; simp
+
 /-- `Fintype.card` form of `SimpleGraph.fatChromaticNumber_top`. -/
 theorem fatChromaticNumber_top_fintype [Fintype V] :
     (⊤ : SimpleGraph V).fatChromaticNumber = Fintype.card V := by
@@ -787,21 +850,26 @@ theorem fatChromaticNumber_top_fintype [Fintype V] :
 `PaperLib.Combinatorics.SimpleGraph.CoTreeBridge`. -/
 def pendantTriangleGraph : SimpleGraph (Fin 4) :=
   fromEdgeSet (({s(0, 1), s(1, 2), s(0, 2), s(0, 3)} : Finset (Sym2 (Fin 4))) : Set (Sym2 (Fin 4)))
+
 theorem pendantTriangleGraph_def :
     pendantTriangleGraph = fromEdgeSet
       (({s(0, 1), s(1, 2), s(0, 2), s(0, 3)} : Finset (Sym2 (Fin 4))) : Set (Sym2 (Fin 4))) := rfl
+
 @[simp, grind =] theorem pendantTriangleGraph_adj (u v : Fin 4) :
     pendantTriangleGraph.Adj u v ↔
       s(u, v) ∈ ({s(0, 1), s(1, 2), s(0, 2), s(0, 3)} : Finset (Sym2 (Fin 4))) ∧ u ≠ v := by
   simp [pendantTriangleGraph_def, fromEdgeSet_adj]
+
 /-- Decidable adjacency instance for `SimpleGraph.pendantTriangleGraph`. -/
 instance instDecidableRelPendantTriangleGraphAdj : DecidableRel pendantTriangleGraph.Adj :=
   fun u v ↦ decidable_of_iff _ (pendantTriangleGraph_adj u v).symm
+
 /-- The $4$-vertex paw graph `pendantTriangleGraph` is connected. -/
 theorem connected_pendantTriangleGraph : pendantTriangleGraph.Connected := by
   have h0 : ∀ v : Fin 4, pendantTriangleGraph.Reachable 0 v := fun v ↦ by
     fin_cases v <;> first | exact Reachable.refl 0 | exact Adj.reachable (by decide)
   exact ⟨fun u v ↦ (h0 u).symm.trans (h0 v)⟩
+
 /-- The $4$-vertex paw graph `pendantTriangleGraph` has chromatic number `3`. -/
 theorem chromaticNumber_pendantTriangleGraph : pendantTriangleGraph.chromaticNumber = 3 := by
   refine le_antisymm ?_ ?_

@@ -120,8 +120,10 @@ def ofPerm {n : ℕ} (hn : 0 < n) (p : Equiv.Perm (Fin n)) : PatternPerm := ⟨n
 
 @[simp, grind =] theorem size_ofPerm {n : ℕ} (hn : 0 < n) (p : Equiv.Perm (Fin n)) :
     (ofPerm hn p).size = n := rfl
+
 @[simp, grind =] theorem perm_ofPerm {n : ℕ} (hn : 0 < n) (p : Equiv.Perm (Fin n)) :
     (ofPerm hn p).perm = p := rfl
+
 @[simp, grind =] theorem ofPerm_perm (π : PatternPerm) : ofPerm π.size_pos π.perm = π := rfl
 
 theorem ofPerm_injective {n : ℕ} (hn : 0 < n) : Function.Injective (ofPerm hn) := by
@@ -260,6 +262,7 @@ def ofList (l : List ℕ) (hne : l ≠ []) (hmem : ∀ x ∈ l, 1 ≤ x ∧ x �
 @[simp, grind =] theorem size_ofList (l : List ℕ) (hne : l ≠ [])
     (hmem : ∀ x ∈ l, 1 ≤ x ∧ x ≤ l.length) (hnodup : l.Nodup) :
     (ofList l hne hmem hnodup).size = l.length := rfl
+
 @[grind =] theorem val_perm_ofList (l : List ℕ) (hne : l ≠ [])
     (hmem : ∀ x ∈ l, 1 ≤ x ∧ x ≤ l.length) (hnodup : l.Nodup) (i : Fin l.length) :
     ((ofList l hne hmem hnodup).perm i).val = l[i.val] - 1 := rfl
@@ -273,6 +276,7 @@ def sizeEquiv (n : ℕ) (hn : 0 < n) : {π : PatternPerm // π.size = n} ≃ Equ
 
 @[simp, grind =] theorem sizeEquiv_symm_apply {n : ℕ} (hn : 0 < n) (p : Equiv.Perm (Fin n)) :
     ((sizeEquiv n hn).symm p : PatternPerm) = ofPerm hn p := rfl
+
 @[simp, grind =] theorem sizeEquiv_ofPerm {n : ℕ} (hn : 0 < n) (p : Equiv.Perm (Fin n)) :
     sizeEquiv n hn ⟨ofPerm hn p, rfl⟩ = p := rfl
 
@@ -372,6 +376,7 @@ def img (f : PatternEmbedding σ π) : Finset (Fin π.size) :=
 
 @[simp, grind =] theorem mem_img {f : PatternEmbedding σ π} {x : Fin π.size} :
     x ∈ f.img ↔ ∃ i, f i = x := by simp [img]
+
 @[simp, grind =] theorem card_img (f : PatternEmbedding σ π) : f.img.card = σ.size := by simp [img]
 
 /-- The image of a pattern embedding is always nonempty. -/
@@ -533,6 +538,7 @@ def subpermEquiv (π : PatternPerm) :
 @[simp, grind =] theorem subpermEquiv_apply (π : PatternPerm)
     (S : {S : Finset (Fin π.size) // S.Nonempty}) :
     π.subpermEquiv S = ⟨π.subperm S.1 S.2, π.subpermEmbedding S.1 S.2⟩ := rfl
+
 @[simp, grind =] theorem subpermEquiv_symm_apply (π : PatternPerm)
     (p : Σ σ : PatternPerm, PatternEmbedding σ π) :
     (π.subpermEquiv.symm p : Finset (Fin π.size)) = p.2.img := rfl
@@ -783,6 +789,7 @@ def increasingPerm (n : ℕ) (hn : 0 < n) : PatternPerm := ofPerm hn 1
 
 @[simp, grind =] theorem size_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).size = n := rfl
+
 @[simp, grind =] theorem perm_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).perm = 1 := rfl
 
@@ -791,26 +798,37 @@ def decreasingPerm (n : ℕ) (hn : 0 < n) : PatternPerm := ofPerm hn Fin.revPerm
 
 @[simp, grind =] theorem size_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).size = n := rfl
+
 @[simp, grind =] theorem perm_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).perm = Fin.revPerm := rfl
 
 /-- The unique permutation `1` of size `1`. -/
 def perm1 : PatternPerm := increasingPerm 1 (by decide)
+
 /-- The increasing permutation `12` of size `2`. -/
 def perm12 : PatternPerm := increasingPerm 2 (by decide)
+
 /-- The decreasing permutation `21` of size `2`. -/
 def perm21 : PatternPerm := decreasingPerm 2 (by decide)
+
 /-- The increasing permutation `123` of size `3`. -/
 def perm123 : PatternPerm := increasingPerm 3 (by decide)
+
 /-- The decreasing permutation `321` of size `3`. -/
 def perm321 : PatternPerm := decreasingPerm 3 (by decide)
 
 @[simp, grind =] theorem size_perm1 : perm1.size = 1 := rfl
+
 @[simp, grind =] theorem size_perm12 : perm12.size = 2 := rfl
+
 @[simp, grind =] theorem size_perm21 : perm21.size = 2 := rfl
+
 @[simp, grind =] theorem size_perm123 : perm123.size = 3 := rfl
+
 @[simp, grind =] theorem size_perm321 : perm321.size = 3 := rfl
+
 @[simp, grind =] theorem increasingPerm_one (hn : 0 < 1) : increasingPerm 1 hn = perm1 := rfl
+
 @[simp, grind =] theorem decreasingPerm_one (hn : 0 < 1) : decreasingPerm 1 hn = perm1 :=
   eq_of_size_eq rfl fun i ↦ by fin_cases i; rfl
 
@@ -869,35 +887,48 @@ section DihedralSymmetries
 
 /-- Reversal `πʳ` of a permutation: `(πʳ)(i) = π(|π| - 1 - i)`. -/
 def reverse (π : PatternPerm) : PatternPerm := ofPerm π.size_pos (Fin.revPerm.trans π.perm)
+
 /-- Complement `πᶜ` of a permutation: `(πᶜ)(i) = |π| - 1 - π(i)`. -/
 def complement (π : PatternPerm) : PatternPerm := ofPerm π.size_pos (π.perm.trans Fin.revPerm)
+
 /-- Reverse-complement `πʳᶜ` of a permutation: `(πʳᶜ)(i) = |π| - 1 - π(|π| - 1 - i)`. -/
 def revComplement (π : PatternPerm) : PatternPerm := π.reverse.complement
+
 /-- Inverse `π⁻¹` of a permutation. -/
 def inv (π : PatternPerm) : PatternPerm := ofPerm π.size_pos π.perm.symm
 
 theorem revComplement_def (π : PatternPerm) : π.revComplement = π.reverse.complement := rfl
 
 @[simp, grind =] theorem size_reverse (π : PatternPerm) : π.reverse.size = π.size := rfl
+
 @[simp, grind =] theorem size_complement (π : PatternPerm) : π.complement.size = π.size := rfl
+
 @[simp, grind =] theorem size_revComplement (π : PatternPerm) : π.revComplement.size = π.size := rfl
+
 @[simp, grind =] theorem size_inv (π : PatternPerm) : π.inv.size = π.size := rfl
+
 @[grind =] theorem perm_reverse_apply (π : PatternPerm) (i : Fin π.size) :
     π.reverse.perm i = π.perm i.rev := rfl
+
 @[grind =] theorem perm_complement_apply (π : PatternPerm) (i : Fin π.size) :
     π.complement.perm i = (π.perm i).rev := rfl
+
 @[grind =] theorem perm_revComplement_apply (π : PatternPerm) (i : Fin π.size) :
     π.revComplement.perm i = (π.perm i.rev).rev := rfl
+
 @[grind =] theorem perm_inv_apply (π : PatternPerm) (i : Fin π.size) :
     π.inv.perm i = π.perm.symm i := rfl
+
 @[grind =] theorem perm_inv_apply_perm (π : PatternPerm) (i : Fin π.size) :
     π.inv.perm (π.perm i) = i := π.perm.symm_apply_apply i
+
 @[grind =] theorem perm_apply_perm_inv (π : PatternPerm) (i : Fin π.size) :
     π.perm (π.inv.perm i) = i := π.perm.apply_symm_apply i
 
 @[simp, grind =] theorem reverse_reverse (π : PatternPerm) : π.reverse.reverse = π :=
   congrArg (ofPerm π.size_pos) (by
     ext i; change (π.perm i.rev.rev).val = (π.perm i).val; rw [Fin.rev_rev])
+
 @[simp, grind =] theorem complement_complement (π : PatternPerm) : π.complement.complement = π :=
   congrArg (ofPerm π.size_pos) (by
     ext i; change (π.perm i).rev.rev.val = (π.perm i).val; rw [Fin.rev_rev])
@@ -911,6 +942,7 @@ theorem reverse_complement (π : PatternPerm) : π.reverse.complement = π.compl
   congrArg (ofPerm π.size_pos) (by
     ext i; change ((π.perm i.rev.rev).rev.rev).val = (π.perm i).val
     rw [Fin.rev_rev, Fin.rev_rev])
+
 @[simp, grind =] theorem inv_inv (π : PatternPerm) : π.inv.inv = π :=
   congrArg (ofPerm π.size_pos) (by ext i; rfl)
 
@@ -924,36 +956,54 @@ theorem inv_complement (π : PatternPerm) : π.complement.inv = π.inv.reverse :
 
 @[simp, grind =] theorem reverse_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).reverse = decreasingPerm n hn := congrArg (ofPerm hn) (by ext i; rfl)
+
 @[simp, grind =] theorem reverse_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).reverse = increasingPerm n hn :=
   congrArg (ofPerm hn) (by ext i; change i.rev.rev.val = i.val; rw [Fin.rev_rev])
+
 @[simp, grind =] theorem complement_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).complement = decreasingPerm n hn := congrArg (ofPerm hn) (by ext i; rfl)
+
 @[simp, grind =] theorem complement_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).complement = increasingPerm n hn :=
   congrArg (ofPerm hn) (by ext i; change i.rev.rev.val = i.val; rw [Fin.rev_rev])
+
 @[simp, grind =] theorem revComplement_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).revComplement = increasingPerm n hn :=
   congrArg (ofPerm hn) (by ext i; change i.rev.rev.val = i.val; rw [Fin.rev_rev])
+
 @[simp, grind =] theorem revComplement_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).revComplement = decreasingPerm n hn :=
   congrArg (ofPerm hn) (by ext i; change i.rev.rev.rev.val = i.rev.val; rw [Fin.rev_rev])
+
 @[simp, grind =] theorem inv_increasingPerm (n : ℕ) (hn : 0 < n) :
     (increasingPerm n hn).inv = increasingPerm n hn := congrArg (ofPerm hn) (by ext i; rfl)
+
 @[simp, grind =] theorem inv_decreasingPerm (n : ℕ) (hn : 0 < n) :
     (decreasingPerm n hn).inv = decreasingPerm n hn := congrArg (ofPerm hn) (by ext i; rfl)
 
 @[simp, grind =] theorem reverse_perm1 : perm1.reverse = perm1 := by decide
+
 @[simp, grind =] theorem complement_perm1 : perm1.complement = perm1 := by decide
+
 @[simp, grind =] theorem revComplement_perm1 : perm1.revComplement = perm1 := by decide
+
 @[simp, grind =] theorem inv_perm1 : perm1.inv = perm1 := by decide
+
 @[simp, grind =] theorem reverse_perm12 : perm12.reverse = perm21 := by decide
+
 @[simp, grind =] theorem reverse_perm21 : perm21.reverse = perm12 := by decide
+
 @[simp, grind =] theorem complement_perm12 : perm12.complement = perm21 := by decide
+
 @[simp, grind =] theorem complement_perm21 : perm21.complement = perm12 := by decide
+
 @[simp, grind =] theorem revComplement_perm12 : perm12.revComplement = perm12 := by decide
+
 @[simp, grind =] theorem revComplement_perm21 : perm21.revComplement = perm21 := by decide
+
 @[simp, grind =] theorem inv_perm12 : perm12.inv = perm12 := by decide
+
 @[simp, grind =] theorem inv_perm21 : perm21.inv = perm21 := by decide
 
 /-- Bijection between embeddings of `σ` into `π` and embeddings of `σʳ` into `πʳ`. -/
@@ -1046,6 +1096,7 @@ def reverseOrderIso : PatternPerm ≃o PatternPerm where
 
 @[simp, grind =] theorem reverseOrderIso_apply (π : PatternPerm) :
     reverseOrderIso π = π.reverse := rfl
+
 @[simp, grind =] theorem reverseOrderIso_symm_apply (π : PatternPerm) :
     reverseOrderIso.symm π = π.reverse := rfl
 
@@ -1057,6 +1108,7 @@ def complementOrderIso : PatternPerm ≃o PatternPerm where
 
 @[simp, grind =] theorem complementOrderIso_apply (π : PatternPerm) :
     complementOrderIso π = π.complement := rfl
+
 @[simp, grind =] theorem complementOrderIso_symm_apply (π : PatternPerm) :
     complementOrderIso.symm π = π.complement := rfl
 
@@ -1068,6 +1120,7 @@ def revComplementOrderIso : PatternPerm ≃o PatternPerm where
 
 @[simp, grind =] theorem revComplementOrderIso_apply (π : PatternPerm) :
     revComplementOrderIso π = π.revComplement := rfl
+
 @[simp, grind =] theorem revComplementOrderIso_symm_apply (π : PatternPerm) :
     revComplementOrderIso.symm π = π.revComplement := rfl
 
@@ -1078,6 +1131,7 @@ def invOrderIso : PatternPerm ≃o PatternPerm where
   map_rel_iff' := (invEmbeddingEquiv _ _).nonempty_congr.symm
 
 @[simp, grind =] theorem invOrderIso_apply (π : PatternPerm) : invOrderIso π = π.inv := rfl
+
 @[simp, grind =] theorem invOrderIso_symm_apply (π : PatternPerm) :
     invOrderIso.symm π = π.inv := rfl
 
@@ -1085,14 +1139,17 @@ def invOrderIso : PatternPerm ≃o PatternPerm where
 @[simp, grind =] theorem embeddingCount_reverse (σ π : PatternPerm) :
     embeddingCount σ.reverse π.reverse = embeddingCount σ π :=
   (Fintype.card_congr (reverseEmbeddingEquiv σ π)).symm
+
 /-- Complement preserves pattern embedding counts. -/
 @[simp, grind =] theorem embeddingCount_complement (σ π : PatternPerm) :
     embeddingCount σ.complement π.complement = embeddingCount σ π :=
   (Fintype.card_congr (complementEmbeddingEquiv σ π)).symm
+
 /-- Reverse-complement preserves pattern embedding counts. -/
 @[simp, grind =] theorem embeddingCount_revComplement (σ π : PatternPerm) :
     embeddingCount σ.revComplement π.revComplement = embeddingCount σ π :=
   (Fintype.card_congr (revComplementEmbeddingEquiv σ π)).symm
+
 /-- Inversion preserves pattern embedding counts. -/
 @[simp, grind =] theorem embeddingCount_inv (σ π : PatternPerm) :
     embeddingCount σ.inv π.inv = embeddingCount σ π :=
@@ -1303,6 +1360,7 @@ def dropTop (σ : PatternPerm) (hsz : 1 < σ.size)
 @[simp, grind =] theorem size_dropTop (σ : PatternPerm) (hsz : 1 < σ.size)
     (hfix : σ.perm ⟨σ.size - 1, by omega⟩ = ⟨σ.size - 1, by omega⟩) :
     (σ.dropTop hsz hfix).size = σ.size - 1 := rfl
+
 @[grind =] theorem val_perm_dropTop (σ : PatternPerm) (hsz : 1 < σ.size)
     (hfix : σ.perm ⟨σ.size - 1, by omega⟩ = ⟨σ.size - 1, by omega⟩) (i : Fin (σ.size - 1)) :
     ((σ.dropTop hsz hfix).perm i).val = (σ.perm ⟨i.val, by omega⟩).val := rfl
@@ -1396,14 +1454,19 @@ section Witnesses
 
 /-- Distinctness witness `perm1 ≠ perm12`. -/
 theorem perm1_ne_perm12 : perm1 ≠ perm12 := by decide
+
 /-- Distinctness witness `perm12 ≠ perm21`. -/
 theorem perm12_ne_perm21 : perm12 ≠ perm21 := by decide
+
 /-- Containment witness `21 ≤ 321`. -/
 theorem perm21_le_perm321 : perm21 ≤ perm321 := by decide
+
 /-- Non-containment witness `¬ (21 ≤ 12)`. -/
 theorem not_perm21_le_perm12 : ¬ perm21 ≤ perm12 := by decide
+
 /-- Positive avoidance witness: `123` avoids `21`. -/
 theorem avoids_perm123_perm21 : perm123.Avoids perm21 := by rw [avoids_iff]; decide
+
 /-- Negative avoidance witness: `321` does not avoid `21`. -/
 theorem not_avoids_perm321_perm21 : ¬ perm321.Avoids perm21 := by rw [avoids_iff]; decide
 

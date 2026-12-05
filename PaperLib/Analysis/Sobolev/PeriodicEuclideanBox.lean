@@ -92,14 +92,19 @@ private lemma volume_euclideanPiBox {d : ℕ} {I : Set ℝ} (hI : MeasurableSet 
 
 theorem isCompact_periodicBox (d : ℕ) (L : ℝ) : IsCompact (periodicBox d L) :=
   isCompact_euclideanPiIcc d 0 L
+
 theorem isClosed_periodicBox (d : ℕ) (L : ℝ) : IsClosed (periodicBox d L) :=
   (isCompact_periodicBox d L).isClosed
+
 theorem measurableSet_periodicBox (d : ℕ) (L : ℝ) : MeasurableSet (periodicBox d L) :=
   (isClosed_periodicBox d L).measurableSet
+
 theorem convex_periodicBox (d : ℕ) (L : ℝ) : Convex ℝ (periodicBox d L) :=
   fun _ hx _ hy _ _ ha hb hab j ↦ by simpa using (convex_Icc (0 : ℝ) L) (hx j) (hy j) ha hb hab
+
 theorem zero_mem_periodicBox (d : ℕ) {L : ℝ} (hL : 0 ≤ L) :
     (0 : EuclideanSpace ℝ (Fin d)) ∈ periodicBox d L := fun _ ↦ left_mem_Icc.mpr hL
+
 theorem nonempty_periodicBox (d : ℕ) {L : ℝ} (hL : 0 ≤ L) : (periodicBox d L).Nonempty :=
   ⟨0, zero_mem_periodicBox d hL⟩
 
@@ -122,12 +127,16 @@ theorem volume_unitPeriodicBox (d : ℕ) : MeasureTheory.volume.real (unitPeriod
 
 theorem isCompact_unitPeriodicBox (d : ℕ) : IsCompact (unitPeriodicBox d) :=
   isCompact_periodicBox d 1
+
 theorem isClosed_unitPeriodicBox (d : ℕ) : IsClosed (unitPeriodicBox d) :=
   isClosed_periodicBox d 1
+
 theorem measurableSet_unitPeriodicBox (d : ℕ) : MeasurableSet (unitPeriodicBox d) :=
   measurableSet_periodicBox d 1
+
 theorem convex_unitPeriodicBox (d : ℕ) : Convex ℝ (unitPeriodicBox d) :=
   convex_periodicBox d 1
+
 theorem zero_mem_unitPeriodicBox (d : ℕ) :
     (0 : EuclideanSpace ℝ (Fin d)) ∈ unitPeriodicBox d :=
   zero_mem_periodicBox d zero_le_one
@@ -152,41 +161,52 @@ theorem isSpatiallyPeriodic_iff {d : ℕ} {E : Type*} (L : ℝ)
 
 theorem isSpatiallyPeriodic_const {d : ℕ} {E : Type*} (L : ℝ) (c : E) :
     IsSpatiallyPeriodic L (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) := fun _ _ ↦ rfl
+
 theorem isSpatiallyPeriodic_zero {d : ℕ} {E : Type*} [Zero E] (L : ℝ) :
     IsSpatiallyPeriodic L (0 : EuclideanSpace ℝ (Fin d) → E) := fun _ _ ↦ rfl
+
 theorem IsSpatiallyPeriodic.comp {d : ℕ} {E F : Type*} {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f) (g : E → F) :
     IsSpatiallyPeriodic L (g ∘ f) := fun x j ↦ congrArg g (hf x j)
+
 theorem IsSpatiallyPeriodic.comp_add_right {d : ℕ} {E : Type*} {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f)
     (a : EuclideanSpace ℝ (Fin d)) :
     IsSpatiallyPeriodic L (fun x ↦ f (x + a)) := fun x j ↦ by
   dsimp only; rw [add_right_comm, hf (x + a) j]
+
 theorem IsSpatiallyPeriodic.add {d : ℕ} {E : Type*} [Add E] {L : ℝ}
     {f g : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f)
     (hg : IsSpatiallyPeriodic L g) :
     IsSpatiallyPeriodic L (fun x ↦ f x + g x) := fun x j ↦ by dsimp only; rw [hf x j, hg x j]
+
 theorem IsSpatiallyPeriodic.neg {d : ℕ} {E : Type*} [Neg E] {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f) :
     IsSpatiallyPeriodic L (fun x ↦ -f x) := fun x j ↦ by dsimp only; rw [hf x j]
+
 theorem IsSpatiallyPeriodic.sub {d : ℕ} {E : Type*} [Sub E] {L : ℝ}
     {f g : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f)
     (hg : IsSpatiallyPeriodic L g) :
     IsSpatiallyPeriodic L (fun x ↦ f x - g x) := fun x j ↦ by dsimp only; rw [hf x j, hg x j]
+
 theorem IsSpatiallyPeriodic.smul {d : ℕ} {R E : Type*} [SMul R E] {L : ℝ}
     {a : EuclideanSpace ℝ (Fin d) → R} {f : EuclideanSpace ℝ (Fin d) → E}
     (ha : IsSpatiallyPeriodic L a) (hf : IsSpatiallyPeriodic L f) :
     IsSpatiallyPeriodic L (fun x ↦ a x • f x) := fun x j ↦ by dsimp only; rw [ha x j, hf x j]
+
 theorem IsSpatiallyPeriodic.const_smul {d : ℕ} {R E : Type*} [SMul R E] {L : ℝ}
     (c : R) {f : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f) :
     IsSpatiallyPeriodic L (fun x ↦ c • f x) := (isSpatiallyPeriodic_const L c).smul hf
+
 theorem IsSpatiallyPeriodic.mul {d : ℕ} {R : Type*} [Mul R] {L : ℝ}
     {a b : EuclideanSpace ℝ (Fin d) → R} (ha : IsSpatiallyPeriodic L a)
     (hb : IsSpatiallyPeriodic L b) :
     IsSpatiallyPeriodic L (fun x ↦ a x * b x) := fun x j ↦ by dsimp only; rw [ha x j, hb x j]
+
 theorem IsSpatiallyPeriodic.norm {d : ℕ} {E : Type*} [Norm E] {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → E} (hf : IsSpatiallyPeriodic L f) :
     IsSpatiallyPeriodic L (fun x ↦ ‖f x‖) := hf.comp Norm.norm
+
 theorem IsSpatiallyPeriodic.inner {d : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {L : ℝ} {a b : EuclideanSpace ℝ (Fin d) → H}
     (ha : IsSpatiallyPeriodic L a) (hb : IsSpatiallyPeriodic L b) :
@@ -540,28 +560,35 @@ theorem isPeriodicZeroMean_iff (L : ℝ) (f : EuclideanSpace ℝ (Fin d) → E) 
 
 theorem IsPeriodicZeroMean.isSpatiallyPeriodic {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → E}
     (hf : IsPeriodicZeroMean L f) : IsSpatiallyPeriodic L f := hf.1
+
 theorem IsPeriodicZeroMean.setIntegral_eq_zero {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → E}
     (hf : IsPeriodicZeroMean L f) : ∫ x in periodicBox d L, f x = 0 := hf.2
+
 theorem isPeriodicZeroMean_zero (L : ℝ) :
     IsPeriodicZeroMean L (0 : EuclideanSpace ℝ (Fin d) → E) := ⟨isSpatiallyPeriodic_zero L, by simp⟩
+
 theorem IsPeriodicZeroMean.add {L : ℝ} {f g : EuclideanSpace ℝ (Fin d) → E}
     (hf : IsPeriodicZeroMean L f) (hg : IsPeriodicZeroMean L g)
     (hf_int : IntegrableOn f (periodicBox d L) volume)
     (hg_int : IntegrableOn g (periodicBox d L) volume) :
     IsPeriodicZeroMean L (fun x ↦ f x + g x) :=
   ⟨hf.1.add hg.1, by rw [integral_add hf_int hg_int, hf.2, hg.2, add_zero]⟩
+
 theorem IsPeriodicZeroMean.neg {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → E}
     (hf : IsPeriodicZeroMean L f) : IsPeriodicZeroMean L (fun x ↦ -f x) :=
   ⟨hf.1.neg, by rw [integral_neg, hf.2, neg_zero]⟩
+
 theorem IsPeriodicZeroMean.sub {L : ℝ} {f g : EuclideanSpace ℝ (Fin d) → E}
     (hf : IsPeriodicZeroMean L f) (hg : IsPeriodicZeroMean L g)
     (hf_int : IntegrableOn f (periodicBox d L) volume)
     (hg_int : IntegrableOn g (periodicBox d L) volume) :
     IsPeriodicZeroMean L (fun x ↦ f x - g x) :=
   ⟨hf.1.sub hg.1, by rw [integral_sub hf_int hg_int, hf.2, hg.2, sub_zero]⟩
+
 theorem IsPeriodicZeroMean.smul {L : ℝ} (c : ℝ) {f : EuclideanSpace ℝ (Fin d) → E}
     (hf : IsPeriodicZeroMean L f) : IsPeriodicZeroMean L (fun x ↦ c • f x) :=
   ⟨hf.1.const_smul c, by rw [integral_smul, hf.2, smul_zero]⟩
+
 theorem IsPeriodicZeroMean.continuousLinearMap_comp {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [CompleteSpace E] [CompleteSpace F] {L : ℝ} (T : E →L[ℝ] F)
     {f : EuclideanSpace ℝ (Fin d) → E} (hf : IsPeriodicZeroMean L f)

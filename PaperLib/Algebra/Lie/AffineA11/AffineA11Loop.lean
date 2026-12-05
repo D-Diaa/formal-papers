@@ -68,12 +68,19 @@ structure AffineA11Alg where
   cd : ℂ
 
 instance : Zero AffineA11Alg := ⟨⟨0, 0, 0⟩⟩
+
 instance : Add AffineA11Alg := ⟨fun x y ↦ ⟨x.loop + y.loop, x.cK + y.cK, x.cd + y.cd⟩⟩
+
 instance : Neg AffineA11Alg := ⟨fun x ↦ ⟨-x.loop, -x.cK, -x.cd⟩⟩
+
 instance : Sub AffineA11Alg := ⟨fun x y ↦ ⟨x.loop - y.loop, x.cK - y.cK, x.cd - y.cd⟩⟩
+
 instance : SMul ℕ AffineA11Alg := ⟨fun n x ↦ ⟨n • x.loop, n • x.cK, n • x.cd⟩⟩
+
 instance : SMul ℤ AffineA11Alg := ⟨fun n x ↦ ⟨n • x.loop, n • x.cK, n • x.cd⟩⟩
+
 instance : SMul ℂ AffineA11Alg := ⟨fun c x ↦ ⟨c • x.loop, c * x.cK, c * x.cd⟩⟩
+
 instance : Inhabited AffineA11Alg := ⟨0⟩
 
 instance : AddCommGroup AffineA11Alg where
@@ -107,19 +114,33 @@ instance : Module ℂ AffineA11Alg where
   zero_smul x := AffineA11Alg.ext (zero_smul _ x.loop) (zero_mul x.cK) (zero_mul x.cd)
 
 @[simp, grind =] theorem zero_loop : (0 : AffineA11Alg).loop = 0 := (rfl)
+
 @[simp, grind =] theorem zero_cK : (0 : AffineA11Alg).cK = 0 := (rfl)
+
 @[simp, grind =] theorem zero_cd : (0 : AffineA11Alg).cd = 0 := (rfl)
+
 @[simp, grind =] theorem add_loop (x y : AffineA11Alg) : (x + y).loop = x.loop + y.loop := (rfl)
+
 @[simp, grind =] theorem add_cK (x y : AffineA11Alg) : (x + y).cK = x.cK + y.cK := (rfl)
+
 @[simp, grind =] theorem add_cd (x y : AffineA11Alg) : (x + y).cd = x.cd + y.cd := (rfl)
+
 @[simp, grind =] theorem neg_loop (x : AffineA11Alg) : (-x).loop = -x.loop := (rfl)
+
 @[simp, grind =] theorem neg_cK (x : AffineA11Alg) : (-x).cK = -x.cK := (rfl)
+
 @[simp, grind =] theorem neg_cd (x : AffineA11Alg) : (-x).cd = -x.cd := (rfl)
+
 @[simp, grind =] theorem sub_loop (x y : AffineA11Alg) : (x - y).loop = x.loop - y.loop := (rfl)
+
 @[simp, grind =] theorem sub_cK (x y : AffineA11Alg) : (x - y).cK = x.cK - y.cK := (rfl)
+
 @[simp, grind =] theorem sub_cd (x y : AffineA11Alg) : (x - y).cd = x.cd - y.cd := (rfl)
+
 @[simp, grind =] theorem smul_loop (c : ℂ) (x : AffineA11Alg) : (c • x).loop = c • x.loop := (rfl)
+
 @[simp, grind =] theorem smul_cK (c : ℂ) (x : AffineA11Alg) : (c • x).cK = c * x.cK := (rfl)
+
 @[simp, grind =] theorem smul_cd (c : ℂ) (x : AffineA11Alg) : (c • x).cd = c * x.cd := (rfl)
 
 /-- Loop generator $x \otimes t^n \in \widehat{A}(1,1)$ as a `ℂ`-linear map in `x`. -/

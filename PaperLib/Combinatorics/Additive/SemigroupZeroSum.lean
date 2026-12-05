@@ -50,37 +50,48 @@ variable {S : Type*} [AddSemigroup S]
 /-- Positive multiple $n \cdot x$ ($n \in \mathbb{N}_+$) in an additive semigroup $S$. -/
 def posNsmul (n : ℕ+) (x : S) : S :=
   Multiplicative.toAdd (Semigroup.ppow (Multiplicative.ofAdd x) n)
+
 lemma posNsmul_def (n : ℕ+) (x : S) :
     posNsmul n x = Multiplicative.toAdd (Semigroup.ppow (Multiplicative.ofAdd x) n) := rfl
+
 @[simp, grind =] theorem ofAdd_posNsmul (n : ℕ+) (x : S) :
     Multiplicative.ofAdd (posNsmul n x) = Semigroup.ppow (Multiplicative.ofAdd x) n := rfl
+
 @[simp, grind =] theorem posNsmul_one (x : S) : posNsmul 1 x = x := rfl
+
 @[simp, grind =] theorem posNsmul_succ (k : ℕ+) (x : S) : posNsmul (k + 1) x = posNsmul k x + x :=
   Semigroup.ppow_succ (Multiplicative.ofAdd x) k
+
 /-- Addition law $(m + n) \cdot x = m \cdot x + n \cdot x$ for positive multiples. -/
 theorem posNsmul_add (m n : ℕ+) (x : S) : posNsmul (m + n) x = posNsmul m x + posNsmul n x :=
   Semigroup.ppow_add (Multiplicative.ofAdd x) m n
+
 /-- Multiplication law $(m n) \cdot x = n \cdot (m \cdot x)$ for positive multiples. -/
 theorem posNsmul_mul (m n : ℕ+) (x : S) : posNsmul (m * n) x = posNsmul n (posNsmul m x) :=
   Semigroup.ppow_mul (Multiplicative.ofAdd x) m n
+
 /-- Commutativity of positive multiples of a single element. -/
 theorem posNsmul_comm (m n : ℕ+) (x : S) :
     posNsmul m x + posNsmul n x = posNsmul n x + posNsmul m x :=
   Semigroup.ppow_comm (Multiplicative.ofAdd x) m n
+
 @[simp, grind =] theorem posNsmul_eq_nsmul {M : Type*} [AddMonoid M] (n : ℕ+) (x : M) :
     posNsmul n x = (n : ℕ) • x := Semigroup.ppow_eq_pow (Multiplicative.ofAdd x) n
+
 /-- Additive homomorphisms preserve `AddSemigroup.posNsmul`. -/
 theorem map_posNsmul {T F : Type*} [AddSemigroup T] [FunLike F S T] [AddHomClass F S T]
     (f : F) (n : ℕ+) (x : S) : f (posNsmul n x) = posNsmul n (f x) := by
   induction n using PNat.recOn with
   | one => rfl
   | succ k ih => rw [posNsmul_succ, posNsmul_succ, map_add, ih]
+
 /-- Distributivity of `posNsmul` over addition in a commutative semigroup. -/
 theorem posNsmul_add_distrib {C : Type*} [AddCommSemigroup C] (n : ℕ+) (x y : C) :
     posNsmul n (x + y) = posNsmul n x + posNsmul n y := by
   induction n using PNat.recOn with
   | one => rfl
   | succ k ih => rw [posNsmul_succ, posNsmul_succ, posNsmul_succ, ih]; ac_rfl
+
 /-- Positive multiples of an additive idempotent equal the element itself. -/
 theorem posNsmul_eq_of_isIdempotentElem {e : S}
     (he : IsIdempotentElem (Multiplicative.ofAdd e)) (n : ℕ+) : posNsmul n e = e :=
@@ -95,29 +106,36 @@ theorem exists_hasIndexPeriod_of_isPeriodic
     (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     ∃ m r : ℕ+, Semigroup.HasIndexPeriod (Multiplicative.ofAdd x) m r :=
   Semigroup.exists_hasIndexPeriod_iff_finite_closure_singleton.mpr (hP (Multiplicative.ofAdd x))
+
 /-- Minimal monogenic index $k(x) \in \mathbb{N}_+$ in a periodic additive semigroup $S$. -/
 noncomputable def monogenicIndex (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) : ℕ+ :=
   Classical.choose (exists_hasIndexPeriod_of_isPeriodic hP x)
+
 lemma monogenicIndex_def (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     monogenicIndex hP x = Classical.choose (exists_hasIndexPeriod_of_isPeriodic hP x) := rfl
+
 /-- Minimal monogenic period $n(x) \in \mathbb{N}_+$ in a periodic additive semigroup $S$. -/
 noncomputable def monogenicPeriod (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) : ℕ+ :=
   Classical.choose (Classical.choose_spec (exists_hasIndexPeriod_of_isPeriodic hP x))
+
 lemma monogenicPeriod_def (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     monogenicPeriod hP x =
       Classical.choose (Classical.choose_spec (exists_hasIndexPeriod_of_isPeriodic hP x)) := rfl
+
 /-- Specification: `monogenicIndex hP x` and `monogenicPeriod hP x` satisfy `HasIndexPeriod`. -/
 theorem hasIndexPeriod_monogenicIndex_period (hP : Semigroup.IsPeriodic (Multiplicative S))
     (x : S) :
     Semigroup.HasIndexPeriod (Multiplicative.ofAdd x)
       (monogenicIndex hP x) (monogenicPeriod hP x) :=
   Classical.choose_spec (Classical.choose_spec (exists_hasIndexPeriod_of_isPeriodic hP x))
+
 /-- Uniqueness of `monogenicIndex` and `monogenicPeriod` from any `HasIndexPeriod` witness. -/
 theorem monogenicIndex_period_eq_of_hasIndexPeriod
     (hP : Semigroup.IsPeriodic (Multiplicative S)) {x : S} {m r : ℕ+}
     (h : Semigroup.HasIndexPeriod (Multiplicative.ofAdd x) m r) :
     monogenicIndex hP x = m ∧ monogenicPeriod hP x = r :=
   (hasIndexPeriod_monogenicIndex_period hP x).eq h
+
 /-- Defining recurrence $k(x) \cdot x = (k(x) + n(x)) \cdot x$. -/
 theorem posNsmul_monogenicIndex_add_period (hP : Semigroup.IsPeriodic (Multiplicative S))
     (x : S) :
@@ -131,27 +149,33 @@ noncomputable def idempExp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S
     Nat.mul_pos (Nat.div_pos (by
       have := (monogenicIndex hP x).pos; have := (monogenicPeriod hP x).pos; omega)
       (monogenicPeriod hP x).pos) (monogenicPeriod hP x).pos⟩
+
 lemma idempExp_def (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     (idempExp hP x : ℕ) = (((monogenicIndex hP x : ℕ) + (monogenicPeriod hP x : ℕ) - 1) /
       (monogenicPeriod hP x : ℕ)) * (monogenicPeriod hP x : ℕ) := rfl
+
 private lemma ceil_div_mul_bounds (k n : ℕ) (hn : 0 < n) :
     k ≤ ((k + n - 1) / n) * n ∧ ((k + n - 1) / n) * n ≤ k + n - 1 := by
   have hdiv := Nat.div_add_mod (k + n - 1) n; have hmod := Nat.mod_lt (k + n - 1) hn
   have hmul : ((k + n - 1) / n) * n = n * ((k + n - 1) / n) := Nat.mul_comm _ _
   omega
+
 /-- Lower bound $k(x) \le \rho(x)$. -/
 theorem monogenicIndex_le_idempExp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     monogenicIndex hP x ≤ idempExp hP x :=
   (PNat.coe_le_coe _ _).mp (ceil_div_mul_bounds _ _ (monogenicPeriod hP x).pos).1
+
 /-- Upper bound $\rho(x) \le k(x) + n(x) - 1$. -/
 theorem idempExp_le_add_sub_one (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     (idempExp hP x : ℕ) ≤ (monogenicIndex hP x : ℕ) + (monogenicPeriod hP x : ℕ) - 1 :=
   (ceil_div_mul_bounds _ _ (monogenicPeriod hP x).pos).2
+
 /-- Period divisibility $n(x) \mid \rho(x)$. -/
 theorem monogenicPeriod_dvd_idempExp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     (monogenicPeriod hP x : ℕ) ∣ (idempExp hP x : ℕ) :=
   ⟨((monogenicIndex hP x : ℕ) + (monogenicPeriod hP x : ℕ) - 1) / (monogenicPeriod hP x : ℕ),
     Nat.mul_comm _ _⟩
+
 /-- Raising `Multiplicative.ofAdd x` to `idempExp hP x` yields an idempotent element. -/
 theorem isIdempotentElem_ppow_idempExp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     IsIdempotentElem (Semigroup.ppow (Multiplicative.ofAdd x) (idempExp hP x)) :=
@@ -204,6 +228,7 @@ theorem monogenicPeriod_dvd_of_isIdempotentElem_ppow
   have heq : Semigroup.ppow (Multiplicative.ofAdd x) m =
       Semigroup.ppow (Multiplicative.ofAdd x) (m + m) := by rw [Semigroup.ppow_add, hm.eq]
   exact monogenicPeriod_dvd_of_ppow_eq_add hhip (hhip.2.1 m m heq) heq
+
 /-- Minimality of `idempExp hP x`: if $m \cdot x$ is idempotent, then `idempExp hP x ≤ m`. -/
 theorem idempExp_le_of_isIdempotentElem_ppow
     (hP : Semigroup.IsPeriodic (Multiplicative S)) {x : S} {m : ℕ+}
@@ -218,6 +243,7 @@ theorem idempExp_le_of_isIdempotentElem_ppow
     rw [Nat.div_le_iff_le_mul_add_pred (monogenicPeriod hP x).pos, ← hs]; omega
   rw [← PNat.coe_le_coe, idempExp_def, hs, Nat.mul_comm (monogenicPeriod hP x : ℕ) s]
   exact Nat.mul_le_mul_right _ hle_div
+
 /-- Characterization of `idempExp` as the least $m \in \mathbb{N}_+$ with $m \cdot x$
 idempotent. -/
 theorem idempExp_eq_sInf (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
@@ -226,6 +252,7 @@ theorem idempExp_eq_sInf (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) 
   le_antisymm (le_csInf ⟨_, (idempExp hP x).pos, isIdempotentElem_ppow_idempExp hP x⟩
       fun _ ⟨hm, hid⟩ ↦ idempExp_le_of_isIdempotentElem_ppow hP (m := ⟨_, hm⟩) hid)
     (Nat.sInf_le ⟨(idempExp hP x).pos, isIdempotentElem_ppow_idempExp hP x⟩)
+
 /-- `idempExp hP x = 1` if and only if $x$ is additively idempotent. -/
 theorem idempExp_eq_one_iff (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     idempExp hP x = 1 ↔ IsIdempotentElem (Multiplicative.ofAdd x) :=
@@ -236,19 +263,24 @@ theorem idempExp_eq_one_iff (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : 
 /-- Unique idempotent $e(x) = \rho(x) \cdot x$ in the monogenic subsemigroup generated by `x`. -/
 noncomputable def idemp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) : S :=
   posNsmul (idempExp hP x) x
+
 lemma idemp_def (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     idemp hP x = posNsmul (idempExp hP x) x := rfl
+
 /-- `idemp hP x` is additively idempotent. -/
 theorem isIdempotentElem_idemp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     IsIdempotentElem (Multiplicative.ofAdd (idemp hP x)) := isIdempotentElem_ppow_idempExp hP x
+
 /-- `idemp hP x + idemp hP x = idemp hP x`. -/
 theorem idemp_add_self (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     idemp hP x + idemp hP x = idemp hP x := (isIdempotentElem_idemp hP x).eq
+
 /-- `idemp hP x` lies in `Subsemigroup.closure {Multiplicative.ofAdd x}`. -/
 theorem ofAdd_idemp_mem_closure (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     Multiplicative.ofAdd (idemp hP x) ∈
       Subsemigroup.closure ({Multiplicative.ofAdd x} : Set (Multiplicative S)) :=
   Semigroup.mem_closure_singleton_iff_exists_ppow.mpr ⟨idempExp hP x, rfl⟩
+
 /-- Uniqueness of the idempotent in $\langle x \rangle$. -/
 theorem idemp_unique (hP : Semigroup.IsPeriodic (Multiplicative S)) {x e : S} {m : ℕ+}
     (hm : posNsmul m x = e) (he : IsIdempotentElem (Multiplicative.ofAdd e)) :
@@ -260,14 +292,17 @@ theorem idemp_unique (hP : Semigroup.IsPeriodic (Multiplicative S)) {x e : S} {m
     Semigroup.mem_closure_singleton_iff_exists_ppow.mpr ⟨m, congrArg Multiplicative.ofAdd hm⟩
   exact Multiplicative.ofAdd.injective
     (huniq.unique ⟨hm_mem, he⟩ ⟨ofAdd_idemp_mem_closure hP x, isIdempotentElem_idemp hP x⟩)
+
 @[simp] theorem idemp_idemp (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     idemp hP (idemp hP x) = idemp hP x :=
   (idemp_unique hP (m := 1) (posNsmul_one _) (isIdempotentElem_idemp hP x)).symm
+
 /-- `idemp hP x = x` if and only if $x$ is additively idempotent. -/
 theorem idemp_eq_self_iff (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     idemp hP x = x ↔ IsIdempotentElem (Multiplicative.ofAdd x) :=
   ⟨fun h ↦ h ▸ isIdempotentElem_idemp hP x,
    fun hx ↦ (idemp_unique hP (m := 1) (posNsmul_one x) hx).symm⟩
+
 /-- In any periodic additive semigroup, $e(m \cdot x) = e(x)$ for all $m \in \mathbb{N}_+$. -/
 theorem idemp_nsmul (hP : Semigroup.IsPeriodic (Multiplicative S)) (m : ℕ+) (x : S) :
     idemp hP (posNsmul m x) = idemp hP x := by
@@ -275,12 +310,14 @@ theorem idemp_nsmul (hP : Semigroup.IsPeriodic (Multiplicative S)) (m : ℕ+) (x
     rw [← posNsmul_mul, mul_comm, posNsmul_mul, ← idemp_def]
     exact posNsmul_eq_of_isIdempotentElem (isIdempotentElem_idemp hP x) m
   exact (idemp_unique hP hmul (isIdempotentElem_idemp hP x)).symm
+
 /-- In any periodic additive monoid, $e(m \cdot x) = e(x)$ for all $m > 0$. -/
 theorem idemp_nsmul_of_pos {M : Type*} [AddMonoid M]
     (hP : Semigroup.IsPeriodic (Multiplicative M)) {m : ℕ} (hm : 0 < m) (x : M) :
     idemp hP (m • x) = idemp hP x := by
   have h : posNsmul ⟨m, hm⟩ x = m • x := posNsmul_eq_nsmul ⟨m, hm⟩ x
   simpa only [← h] using idemp_nsmul hP ⟨m, hm⟩ x
+
 /-- In any periodic commutative additive semigroup, $e(x + y) = e(x) + e(y)$. -/
 theorem idemp_add {C : Type*} [AddCommSemigroup C]
     (hP : Semigroup.IsPeriodic (Multiplicative C)) (x y : C) :
@@ -302,6 +339,7 @@ variable {G : Type*} [AddGroup G]
     idemp hP x = 0 := by
   have h : idemp hP x + idemp hP x = idemp hP x := (isIdempotentElem_idemp hP x).eq
   exact add_right_cancel (h.trans (zero_add (idemp hP x)).symm)
+
 @[simp] theorem monogenicIndex_eq_one_of_addGroup (hP : Semigroup.IsPeriodic (Multiplicative G))
     (x : G) : monogenicIndex hP x = 1 := by
   have hhip := hasIndexPeriod_monogenicIndex_period hP x
@@ -315,6 +353,7 @@ variable {G : Type*} [AddGroup G]
     rw [Semigroup.ppow_one, Semigroup.ppow_add, Semigroup.ppow_one, Semigroup.ppow_eq_pow,
       PNat.mk_coe, pow_orderOf_eq_one, mul_one]
   exact le_antisymm (hhip.2.1 1 r h1r) ((PNat.coe_le_coe _ _).mp (monogenicIndex hP x).pos)
+
 @[simp] theorem monogenicPeriod_eq_addOrderOf (hP : Semigroup.IsPeriodic (Multiplicative G))
     (x : G) : (monogenicPeriod hP x : ℕ) = addOrderOf x := by
   have hhip := hasIndexPeriod_monogenicIndex_period hP x
@@ -334,6 +373,7 @@ variable {G : Type*} [AddGroup G]
       ofAdd_zero, mul_one]
   exact le_antisymm ((PNat.coe_le_coe _ _).mpr (hhip.2.2 ordP (h1 ▸ h1r)))
     (Nat.le_of_dvd (monogenicPeriod hP x).pos (addOrderOf_dvd_of_nsmul_eq_zero hns))
+
 @[simp] theorem idempExp_eq_addOrderOf (hP : Semigroup.IsPeriodic (Multiplicative G)) (x : G) :
     (idempExp hP x : ℕ) = addOrderOf x := by
   have hn : 0 < addOrderOf x := by
@@ -351,16 +391,20 @@ noncomputable def exponent (S : Type*) [AddSemigroup S] [Fintype S]
     Nat.pos_of_ne_zero fun h0 ↦ by
       obtain ⟨x, _, hx0⟩ := Finset.lcm_eq_zero_iff.mp h0
       exact (monogenicPeriod hP x).pos.ne' hx0⟩
+
 theorem coe_exponent (S : Type*) [AddSemigroup S] [Fintype S]
     (hP : Semigroup.IsPeriodic (Multiplicative S)) :
     (exponent S hP : ℕ) = Finset.univ.lcm (fun x : S ↦ (monogenicPeriod hP x : ℕ)) := rfl
+
 /-- The monogenic period of every element divides `AddSemigroup.exponent S hP`. -/
 theorem monogenicPeriod_dvd_exponent {S : Type*} [AddSemigroup S] [Fintype S]
     (hP : Semigroup.IsPeriodic (Multiplicative S)) (x : S) :
     (monogenicPeriod hP x : ℕ) ∣ (exponent S hP : ℕ) := Finset.dvd_lcm (Finset.mem_univ x)
+
 @[simp] theorem exponent_eq_one_of_isEmpty (S : Type*) [AddSemigroup S] [Fintype S] [IsEmpty S]
     (hP : Semigroup.IsPeriodic (Multiplicative S)) : exponent S hP = 1 :=
   PNat.eq (by rw [coe_exponent, Finset.univ_eq_empty, Finset.lcm_empty, PNat.one_coe])
+
 /-- On any finite additive group $G$, `AddSemigroup.exponent` coincides with
 `AddMonoid.exponent`. -/
 theorem exponent_eq_addMonoid_exponent (G : Type*) [AddGroup G] [Fintype G]
@@ -431,6 +475,7 @@ theorem additive_finMonogenic_gen_add (k n : ℕ+) (i j : ℕ+) :
         (t : ℕ) ≡ (i : ℕ) + (j : ℕ) [MOD (n : ℕ)] ∧
         posNsmul i g + posNsmul j g = posNsmul t g) :=
   posNsmul_add_posNsmul_of_hasIndexPeriod (Semigroup.hasIndexPeriod_gen k n) i j
+
 /-- Unique idempotent in `[k, k + n - 1]` divisible by `n` for
 `Additive (Semigroup.FinMonogenic k n)`. -/
 theorem existsUnique_isIdempotentElem_additive_finMonogenic (k n : ℕ+) :
@@ -470,25 +515,32 @@ def greenHAddCon (S : Type*) [AddCommSemigroup S] : AddCon S where
 @[simp, grind =] theorem greenHAddCon_rel_iff {S : Type*} [AddCommSemigroup S] {a b : S} :
     greenHAddCon S a b ↔
       Semigroup.GreenH (Multiplicative.ofAdd a) (Multiplicative.ofAdd b) := Iff.rfl
+
 /-- Canonical quotient homomorphism $S \to_{\mathrm{n}+} S / \mathcal{H}$. -/
 def greenHAddConMk (S : Type*) [AddCommSemigroup S] : S →ₙ+ (greenHAddCon S).Quotient :=
   AddCon.mkAddHom (greenHAddCon S)
+
 /-- Finiteness of $(S / \mathcal{H})$ when $S$ is finite. -/
 theorem finite_greenHAddCon_quotient (S : Type*) [AddCommSemigroup S] [Finite S] :
     Finite (greenHAddCon S).Quotient := Finite.of_surjective _ Quotient.mk''_surjective
 
 /-- Intrinsic stabilizer $\mathrm{St}(A) = \{c \in S \mid \forall a \in A,\, c + a \in A\}$. -/
 def stabIn (S : Type*) [AddSemigroup S] (A : Set S) : Set S := {c | ∀ a ∈ A, c + a ∈ A}
+
 lemma stabIn_def (S : Type*) [AddSemigroup S] (A : Set S) :
     stabIn S A = {c | ∀ a ∈ A, c + a ∈ A} := rfl
+
 @[simp, grind =] theorem mem_stabIn_iff {S : Type*} [AddSemigroup S] {A : Set S} {c : S} :
     c ∈ stabIn S A ↔ ∀ a ∈ A, c + a ∈ A := Iff.rfl
+
 /-- Intrinsic stabilizer $\mathrm{St}(A)$ bundled as an `AddSubsemigroup S`. -/
 def stabInAddSubsemigroup (S : Type*) [AddSemigroup S] (A : Set S) : AddSubsemigroup S where
   carrier := stabIn S A
   add_mem' {c₁ c₂} h₁ h₂ a ha := by rw [add_assoc]; exact h₁ (c₂ + a) (h₂ a ha)
+
 @[simp, grind =] theorem coe_stabInAddSubsemigroup (S : Type*) [AddSemigroup S] (A : Set S) :
     (stabInAddSubsemigroup S A : Set S) = stabIn S A := rfl
+
 @[simp, grind =] theorem mem_stabInAddSubsemigroup_iff {S : Type*} [AddSemigroup S] {A : Set S}
     {c : S} : c ∈ stabInAddSubsemigroup S A ↔ c ∈ stabIn S A := Iff.rfl
 end GreenCongruenceAndStabIn
@@ -524,6 +576,7 @@ theorem schutzenbergerGroup_mul_comm (a : S)
   obtain ⟨u₂, hu₂⟩ := Semigroup.schutzenbergerPermOpHom_surjective (Multiplicative.ofAdd a) g₂
   have hcomm : u₁ * u₂ = u₂ * u₁ := Subtype.ext (mul_comm (u₁ : WithOne (Multiplicative S)) _)
   rw [← hu₁, ← hu₂, ← map_mul, hcomm, map_mul]
+
 /-- Commutative group structure on `Semigroup.SchutzenbergerGroup (Multiplicative.ofAdd a)`. -/
 @[instance_reducible] noncomputable def schutzenbergerGroupCommGroup (a : S) :
     CommGroup (Semigroup.SchutzenbergerGroup (Multiplicative.ofAdd a)) :=
@@ -598,12 +651,14 @@ noncomputable def schutzenbergerGroupEquivMaximalSubgroupOfMem
       Semigroup.IdempotentPoset.MaximalSubgroup e :=
   (Semigroup.schutzenbergerGroupEquivOfGreenH ha).trans
     (Semigroup.schutzenbergerGroupEquivMaximalSubgroup e)
+
 /-- Distinct idempotents have disjoint $\mathcal{H}$-classes. -/
 theorem disjoint_greenHClass_of_ne_idempotent {e₁ e₂ : Multiplicative S}
     (he₁ : IsIdempotentElem e₁) (he₂ : IsIdempotentElem e₂) (hne : e₁ ≠ e₂) :
     Disjoint (Semigroup.greenHClass e₁) (Semigroup.greenHClass e₂) := by
   rw [Set.disjoint_left]; intro x hx₁ hx₂
   exact hne (Semigroup.eq_of_mem_greenHClass_of_isIdempotentElem he₁ (hx₂.symm.trans hx₁) he₂).symm
+
 /-- Every subgroup subset of `Multiplicative S` lies in a unique maximal subgroup
 $\mathcal{H}$-class. -/
 theorem existsUnique_idempotent_subset_greenHClass_of_isSubgroupSet {G : Set (Multiplicative S)}
@@ -625,6 +680,7 @@ namespace AddCommSemigroup
 section FinsetSum
 private lemma univ_nonempty_of_pos {n : ℕ} (h : 0 < n) :
     (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, h⟩, Finset.mem_univ _⟩
+
 private lemma finset_prod_coe_ne_one {ι M : Type*} [CommSemigroup M] (I : Finset ι)
     (hI : I.Nonempty) (f : ι → M) : ∏ i ∈ I, (WithOne.coe (f i) : WithOne M) ≠ 1 := by
   classical
@@ -632,34 +688,41 @@ private lemma finset_prod_coe_ne_one {ι M : Type*} [CommSemigroup M] (I : Finse
   cases ∏ i ∈ I.erase a, (WithOne.coe (f i) : WithOne M) with
   | one => rw [mul_one]; exact WithOne.coe_ne_one
   | coe y => rw [← WithOne.coe_mul]; exact WithOne.coe_ne_one
+
 /-- Sum over a nonempty `Finset ι` in a commutative additive semigroup `S`. -/
 @[no_expose] def finsetSum {ι S : Type*} [AddCommSemigroup S] (I : Finset ι) (hI : I.Nonempty)
     (f : ι → S) : S :=
   Multiplicative.toAdd
     (WithOne.unone (finset_prod_coe_ne_one I hI (fun i ↦ Multiplicative.ofAdd (f i))))
+
 private lemma finsetSum_def {ι S : Type*} [AddCommSemigroup S] (I : Finset ι) (hI : I.Nonempty)
     (f : ι → S) :
     finsetSum I hI f = Multiplicative.toAdd
       (WithOne.unone (finset_prod_coe_ne_one I hI (fun i ↦ Multiplicative.ofAdd (f i)))) := rfl
+
 /-- Characterization of `finsetSum` in `WithOne (Multiplicative S)`. -/
 theorem coe_finsetSum {ι S : Type*} [AddCommSemigroup S] (I : Finset ι) (hI : I.Nonempty)
     (f : ι → S) :
     (WithOne.coe (Multiplicative.ofAdd (finsetSum I hI f)) : WithOne (Multiplicative S)) =
       ∏ i ∈ I, (WithOne.coe (Multiplicative.ofAdd (f i)) : WithOne (Multiplicative S)) :=
   WithOne.coe_unone _
+
 private lemma finsetSum_eq_of_coe_eq {ι S : Type*} [AddCommSemigroup S] {I : Finset ι}
     {hI : I.Nonempty} {f : ι → S} {s : S}
     (h : (∏ i ∈ I, (WithOne.coe (Multiplicative.ofAdd (f i)) : WithOne (Multiplicative S))) =
       WithOne.coe (Multiplicative.ofAdd s)) : finsetSum I hI f = s :=
   Multiplicative.ofAdd.injective (WithOne.coe_inj.mp ((coe_finsetSum I hI f).trans h))
+
 @[simp, grind =] theorem finsetSum_singleton {ι S : Type*} [AddCommSemigroup S] (a : ι)
     (f : ι → S) : finsetSum {a} (Finset.singleton_nonempty a) f = f a :=
   finsetSum_eq_of_coe_eq (Finset.prod_singleton _ a)
+
 @[simp] theorem finsetSum_insert {ι S : Type*} [AddCommSemigroup S] [DecidableEq ι] {a : ι}
     {I : Finset ι} (hI : I.Nonempty) (ha : a ∉ I) (f : ι → S) :
     finsetSum (insert a I) (Finset.insert_nonempty a I) f = f a + finsetSum I hI f :=
   finsetSum_eq_of_coe_eq (by
     rw [Finset.prod_insert ha, ← coe_finsetSum I hI f, ← WithOne.coe_mul]; rfl)
+
 @[simp] theorem finsetSum_disjUnion {ι S : Type*} [AddCommSemigroup S] {I J : Finset ι}
     (hI : I.Nonempty) (hJ : J.Nonempty) (hIJ : Disjoint I J) (f : ι → S) :
     finsetSum (I.disjUnion J hIJ) (hI.mono fun _ hx ↦ Finset.mem_disjUnion.mpr (Or.inl hx)) f =
@@ -667,6 +730,7 @@ private lemma finsetSum_eq_of_coe_eq {ι S : Type*} [AddCommSemigroup S] {I : Fi
   finsetSum_eq_of_coe_eq (by
     rw [Finset.prod_disjUnion hIJ, ← coe_finsetSum I hI f, ← coe_finsetSum J hJ f,
       ← WithOne.coe_mul]; rfl)
+
 /-- Union formula for disjoint sets for `AddCommSemigroup.finsetSum`. -/
 theorem finsetSum_union_of_disjoint {ι S : Type*} [AddCommSemigroup S] [DecidableEq ι]
     {I J : Finset ι} (hI : I.Nonempty) (hJ : J.Nonempty) (hIJ : Disjoint I J) (f : ι → S) :
@@ -675,10 +739,12 @@ theorem finsetSum_union_of_disjoint {ι S : Type*} [AddCommSemigroup S] [Decidab
   finsetSum_eq_of_coe_eq (by
     rw [Finset.prod_union hIJ, ← coe_finsetSum I hI f, ← coe_finsetSum J hJ f,
       ← WithOne.coe_mul]; rfl)
+
 @[simp] theorem finsetSum_map {ι κ S : Type*} [AddCommSemigroup S] {I : Finset ι} (hI : I.Nonempty)
     (e : ι ↪ κ) (f : κ → S) :
     finsetSum (I.map e) (Finset.map_nonempty.mpr hI) f = finsetSum I hI (f ∘ e) :=
   finsetSum_eq_of_coe_eq (by rw [Finset.prod_map]; exact (coe_finsetSum I hI (f ∘ e)).symm)
+
 /-- Congruence for `AddCommSemigroup.finsetSum`. -/
 theorem finsetSum_congr {ι S : Type*} [AddCommSemigroup S] {I J : Finset ι}
     (hI : I.Nonempty) (hJ : J.Nonempty) (hIJ : I = J) {f g : ι → S}
@@ -688,11 +754,13 @@ theorem finsetSum_congr {ι S : Type*} [AddCommSemigroup S] {I J : Finset ι}
       = ∏ i ∈ I, (WithOne.coe (Multiplicative.ofAdd (g i)) : WithOne (Multiplicative S)) :=
         Finset.prod_congr rfl fun i hi ↦ congrArg (WithOne.coe ∘ Multiplicative.ofAdd) (hfg i hi)
     _ = WithOne.coe (Multiplicative.ofAdd (finsetSum I hJ g)) := (coe_finsetSum I hJ g).symm
+
 private theorem finsetSum_cons {ι S : Type*} [AddCommSemigroup S] {a : ι} {s : Finset ι}
     (ha : a ∉ s) (hs : s.Nonempty) (f : ι → S) :
     finsetSum (Finset.cons a s ha) (Finset.cons_nonempty ha) f = f a + finsetSum s hs f :=
   finsetSum_eq_of_coe_eq (by
     rw [Finset.prod_cons, ← coe_finsetSum s hs f, ← WithOne.coe_mul]; rfl)
+
 /-- Constant-function evaluation of `AddCommSemigroup.finsetSum`. -/
 theorem finsetSum_const {ι S : Type*} [AddCommSemigroup S] (I : Finset ι) (hI : I.Nonempty)
     (x : S) :
@@ -705,6 +773,7 @@ theorem finsetSum_const {ι S : Type*} [AddCommSemigroup S] (I : Finset ι) (hI 
         ℕ+) = (1 : ℕ+) + m := PNat.eq (by
       change (Finset.cons a s ha).card = 1 + s.card; rw [Finset.card_cons, Nat.add_comm])
     rw [finsetSum_cons ha hs, ih, hcard, AddSemigroup.posNsmul_add, AddSemigroup.posNsmul_one]
+
 /-- Homomorphism preservation for `AddCommSemigroup.finsetSum`. -/
 theorem map_finsetSum {ι S T F : Type*} [AddCommSemigroup S] [AddCommSemigroup T]
     [FunLike F S T] [AddHomClass F S T] (φ : F) (I : Finset ι) (hI : I.Nonempty) (f : ι → S) :
@@ -712,6 +781,7 @@ theorem map_finsetSum {ι S T F : Type*} [AddCommSemigroup S] [AddCommSemigroup 
   induction hI using Finset.Nonempty.cons_induction with
   | singleton a => simp
   | cons a s ha hs ih => rw [finsetSum_cons ha hs, map_add, ih, finsetSum_cons ha hs]
+
 @[simp] theorem finsetSum_eq_sum {ι M : Type*} [AddCommMonoid M] (I : Finset ι) (hI : I.Nonempty)
     (f : ι → M) : finsetSum I hI f = ∑ i ∈ I, f i := by
   induction hI using Finset.Nonempty.cons_induction with
@@ -722,15 +792,20 @@ end FinsetSum
 section SequencesAndConstants
 /-- Predicate asserting that `z : S` is a two-sided additive identity element of `S`. -/
 def IsId {S : Type*} [AddSemigroup S] (z : S) : Prop := ∀ x : S, z + x = x ∧ x + z = x
+
 lemma isId_def {S : Type*} [AddSemigroup S] (z : S) :
     IsId z = ∀ x : S, z + x = x ∧ x + z = x := rfl
+
 @[simp, grind =] theorem isId_iff {S : Type*} [AddSemigroup S] {z : S} :
     IsId z ↔ ∀ x : S, z + x = x ∧ x + z = x := Iff.rfl
+
 /-- Uniqueness of an additive identity element. -/
 theorem IsId.eq {S : Type*} [AddSemigroup S] {z₁ z₂ : S} (h₁ : IsId z₁) (h₂ : IsId z₂) :
     z₁ = z₂ := (h₂ z₁).2.symm.trans (h₁ z₂).1
+
 /-- In any `AddMonoid M`, `0` satisfies `IsId`. -/
 theorem isId_zero (M : Type*) [AddMonoid M] : IsId (0 : M) := fun x ↦ ⟨zero_add x, add_zero x⟩
+
 /-- In any `AddMonoid M`, `IsId z ↔ z = 0`. -/
 theorem isId_iff_eq_zero {M : Type*} [AddMonoid M] {z : M} : IsId z ↔ z = 0 :=
   ⟨fun hz ↦ hz.eq (isId_zero M), fun h ↦ h ▸ isId_zero M⟩
@@ -742,6 +817,7 @@ def IsAddReducible {S : Type*} [AddCommSemigroup S] {n : ℕ} (T : Fin n → S) 
     (∃ I : Finset (Fin n), ∃ hI : I.Nonempty, I ≠ Finset.univ ∧
       finsetSum I hI T = finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hpos⟩⟩) T) ∨
     (∃ z : S, IsId z ∧ finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hpos⟩⟩) T = z)
+
 lemma isAddReducible_def {S : Type*} [AddCommSemigroup S] {n : ℕ} (T : Fin n → S) :
     IsAddReducible T =
       (∃ hpos : 0 < n,
@@ -750,6 +826,7 @@ lemma isAddReducible_def {S : Type*} [AddCommSemigroup S] {n : ℕ} (T : Fin n �
             finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hpos⟩⟩) T) ∨
         (∃ z : S, IsId z ∧
           finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hpos⟩⟩) T = z)) := rfl
+
 @[grind =] theorem isAddReducible_iff {S : Type*} [AddCommSemigroup S] {n : ℕ} {T : Fin n → S} :
     IsAddReducible T ↔
       ∃ hpos : 0 < n,
@@ -758,6 +835,7 @@ lemma isAddReducible_def {S : Type*} [AddCommSemigroup S] {n : ℕ} (T : Fin n �
             finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hpos⟩⟩) T) ∨
         (∃ z : S, IsId z ∧
           finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hpos⟩⟩) T = z) := Iff.rfl
+
 @[simp] theorem not_isAddReducible_zero {S : Type*} [AddCommSemigroup S] (T : Fin 0 → S) :
     ¬ IsAddReducible T := fun ⟨hpos, _⟩ ↦ Nat.lt_irrefl 0 hpos
 
@@ -774,9 +852,11 @@ theorem isAddReducible_of_addCommMonoid_iff {M : Type*} [AddCommMonoid M] {n : �
     fun ⟨hpos, h⟩ ↦ ⟨hpos, h.elim (fun ⟨I, hI, hne, heq⟩ ↦ Or.inl ⟨I, hI, hne, by
       simpa [finsetSum_eq_sum] using heq⟩) fun h0 ↦ Or.inr ⟨0, isId_zero M, by
       simpa [finsetSum_eq_sum] using h0⟩⟩⟩
+
 private lemma sdiff_nonempty_of_ne_univ {n : ℕ} {I : Finset (Fin n)} (h : I ≠ Finset.univ) :
     (Finset.univ \ I).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he ↦
   h (Finset.eq_univ_of_forall fun i ↦ (Finset.sdiff_eq_empty_iff_subset.mp he) (Finset.mem_univ i))
+
 /-- In any `AddCommGroup G`, `IsAddReducible T ↔ 0 < n ∧ ¬ AddCommMonoid.IsZeroSumFree T`. -/
 theorem isAddReducible_of_addCommGroup_iff {G : Type*} [AddCommGroup G] {n : ℕ}
     {T : Fin n → G} :
@@ -854,19 +934,23 @@ theorem IsAddReducible.of_comp_injective {S : Type*} [AddCommSemigroup S] {m n :
 semigroup `S`. -/
 noncomputable def davenportConstant (S : Type*) [AddCommSemigroup S] : ℕ∞ :=
   sInf {d : ℕ∞ | ∃ m : ℕ, d = m ∧ ∀ n : ℕ, m ≤ n → ∀ T : Fin n → S, IsAddReducible T}
+
 lemma davenportConstant_def (S : Type*) [AddCommSemigroup S] :
     davenportConstant S =
       sInf {d : ℕ∞ | ∃ m : ℕ, d = m ∧ ∀ n : ℕ, m ≤ n → ∀ T : Fin n → S, IsAddReducible T} := rfl
+
 /-- Every commutative additive semigroup satisfies $1 \le D(S)$. -/
 theorem one_le_davenportConstant (S : Type*) [AddCommSemigroup S] : 1 ≤ davenportConstant S := by
   rw [davenportConstant_def]; refine le_sInf ?_; rintro d ⟨m, rfl, hm⟩
   rcases Nat.eq_zero_or_pos m with rfl | hm_pos
   · exact False.elim (not_isAddReducible_zero Fin.elim0 (hm 0 le_rfl Fin.elim0))
   · exact Nat.cast_le.mpr hm_pos
+
 @[simp] theorem davenportConstant_eq_one_of_isEmpty (S : Type*) [AddCommSemigroup S] [IsEmpty S] :
     davenportConstant S = 1 :=
   le_antisymm (sInf_le ⟨1, rfl, fun _ _ T ↦ False.elim (IsEmpty.false (T ⟨0, by omega⟩))⟩)
     (one_le_davenportConstant S)
+
 /-- Every sequence of length $n \ge D(S)$ is additively reducible. -/
 theorem isAddReducible_of_davenportConstant_le {S : Type*} [AddCommSemigroup S] {n : ℕ}
     (hn : davenportConstant S ≤ n) (T : Fin n → S) : IsAddReducible T := by
@@ -885,12 +969,14 @@ theorem isAddReducible_of_davenportConstant_le {S : Type*} [AddCommSemigroup S] 
     le_antisymm (sInf_le ⟨Nat.find hAne, rfl, hm_mem⟩)
       (le_sInf fun d ⟨m, hd, hm⟩ ↦ hd ▸ Nat.cast_le.mpr (Nat.find_min' hAne hm))
   rw [hle, Nat.cast_le] at hn; exact hm_mem n hn T
+
 /-- $D(S) \le m$ iff every sequence of length $m$ over $S$ is additively reducible. -/
 theorem davenportConstant_le_iff {S : Type*} [AddCommSemigroup S] {m : ℕ} :
     davenportConstant S ≤ m ↔ ∀ T : Fin m → S, IsAddReducible T :=
   ⟨fun hm T ↦ isAddReducible_of_davenportConstant_le hm T, fun hm ↦
     sInf_le ⟨m, rfl, fun _ hmn T ↦
       (hm (T ∘ Fin.castLE hmn)).of_comp_injective (Fin.castLE_injective hmn)⟩⟩
+
 /-- $m < D(S)$ iff $m = 0$ or there exists an additively irreducible sequence of length $m$. -/
 theorem lt_davenportConstant_iff {S : Type*} [AddCommSemigroup S] {m : ℕ} :
     (m : ℕ∞) < davenportConstant S ↔ m = 0 ∨ ∃ T : Fin m → S, ¬ IsAddReducible T := by
@@ -900,6 +986,7 @@ theorem lt_davenportConstant_iff {S : Type*} [AddCommSemigroup S] {m : ℕ} :
     exacts [Or.inl rfl, Or.inr ⟨T, hT⟩]
   · rcases h with rfl | h
     exacts [⟨Fin.elim0, not_isAddReducible_zero Fin.elim0⟩, h]
+
 /-- Agreement of `AddCommSemigroup.davenportConstant` with `AddCommGroup.davenportConstant` on
 finite additive abelian groups. -/
 theorem davenportConstant_eq_addCommGroup (G : Type*) [AddCommGroup G] [Finite G] :
@@ -961,6 +1048,7 @@ theorem davenportConstant_le_card_add_one (S : Type*) [AddCommSemigroup S] [Fini
       show finsetSum A hAne T = finsetSum B hBne T from hjk_eq,
       ← finsetSum_union_of_disjoint hBne hRne hdisjBR]
     exact finsetSum_congr _ (univ_nonempty_of_pos hpos) hunionBR fun _ _ ↦ rfl
+
 /-- Every finite commutative additive semigroup has finite Davenport constant. -/
 theorem davenportConstant_lt_top_of_finite (S : Type*) [AddCommSemigroup S] [Finite S] :
     davenportConstant S < ⊤ :=
@@ -971,11 +1059,13 @@ noncomputable def relDavenportConstant (S : Type*) [AddCommSemigroup S] (a : S) 
   sSup {n : ℕ∞ | ∃ m : ℕ, n = m ∧ (m = 0 ∨ ∃ (hm : 0 < m) (T : Fin m → S),
     ¬ IsAddReducible T ∧
       finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩) T = a)}
+
 lemma relDavenportConstant_def (S : Type*) [AddCommSemigroup S] (a : S) :
     relDavenportConstant S a = sSup {n : ℕ∞ | ∃ m : ℕ, n = m ∧
       (m = 0 ∨ ∃ (hm : 0 < m) (T : Fin m → S),
         ¬ IsAddReducible T ∧
           finsetSum Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩) T = a)} := rfl
+
 /-- At an identity element $z$, `relDavenportConstant S z = 0`. -/
 theorem relDavenportConstant_eq_zero_of_isId {S : Type*} [AddCommSemigroup S] {z : S}
     (hz : IsId z) : relDavenportConstant S z = 0 := by
@@ -984,6 +1074,7 @@ theorem relDavenportConstant_eq_zero_of_isId {S : Type*} [AddCommSemigroup S] {z
   rintro n ⟨m, rfl, rfl | ⟨hm, T, hT, hsum⟩⟩
   · exact le_rfl
   · exact False.elim (hT ⟨hm, Or.inr ⟨z, hz, hsum⟩⟩)
+
 /-- Upper bound `relDavenportConstant S a + 1 ≤ davenportConstant S` for every $a \in S$. -/
 theorem relDavenportConstant_add_one_le_davenportConstant {S : Type*} [AddCommSemigroup S]
     (a : S) : relDavenportConstant S a + 1 ≤ davenportConstant S := by
@@ -1000,6 +1091,7 @@ theorem relDavenportConstant_add_one_le_davenportConstant {S : Type*} [AddCommSe
     calc relDavenportConstant S a + 1 ≤ ((d - 1 : ℕ) : ℕ∞) + 1 := add_le_add hrel_le le_rfl
       _ = ((d : ℕ) : ℕ∞) := by exact_mod_cast Nat.sub_add_cancel hd_pos
       _ = davenportConstant S := hd
+
 /-- Formula $D(S) = 1 + \sup_{a \in S} D_a(S)$ (Wang 2017, Proposition 2.1). -/
 theorem davenportConstant_eq_one_add_iSup_rel (S : Type*) [AddCommSemigroup S] :
     davenportConstant S = 1 + ⨆ a : S, relDavenportConstant S a := by
@@ -1028,6 +1120,7 @@ theorem davenportConstant_eq_one_add_iSup_rel (S : Type*) [AddCommSemigroup S] :
             add_le_add le_rfl hsup
         _ = (d : ℕ∞) := by exact_mod_cast (by omega : 1 + (d - 1) = d)
         _ = davenportConstant S := hd
+
 /-- Finiteness characterization of Davenport's constant (Wang 2017, Proposition 2.1):
 $D(S) < \infty \iff \exists M \in \mathbb{N},\, \forall a \in S,\, D_a(S) \le M$. -/
 theorem davenportConstant_lt_top_iff_bddAbove_rel (S : Type*) [AddCommSemigroup S] :
@@ -1045,20 +1138,25 @@ an idempotent sum. -/
 def IsIdempotentSumFree {S : Type*} [AddCommSemigroup S] {n : ℕ} (T : Fin n → S) : Prop :=
   ∀ I : Finset (Fin n), ∀ hI : I.Nonempty,
     ¬ IsIdempotentElem (Multiplicative.ofAdd (finsetSum I hI T))
+
 lemma isIdempotentSumFree_def {S : Type*} [AddCommSemigroup S] {n : ℕ} (T : Fin n → S) :
     IsIdempotentSumFree T = ∀ I : Finset (Fin n), ∀ hI : I.Nonempty,
       ¬ IsIdempotentElem (Multiplicative.ofAdd (finsetSum I hI T)) := rfl
+
 @[grind =] theorem isIdempotentSumFree_iff {S : Type*} [AddCommSemigroup S] {n : ℕ}
     {T : Fin n → S} : IsIdempotentSumFree T ↔ ∀ I : Finset (Fin n), ∀ hI : I.Nonempty,
       ¬ IsIdempotentElem (Multiplicative.ofAdd (finsetSum I hI T)) := Iff.rfl
+
 @[simp] theorem isIdempotentSumFree_zero {S : Type*} [AddCommSemigroup S] (T : Fin 0 → S) :
     IsIdempotentSumFree T := fun _ ⟨i, _⟩ ↦ i.elim0
+
 @[simp] theorem isIdempotentSumFree_one_iff {S : Type*} [AddCommSemigroup S] {T : Fin 1 → S} :
     IsIdempotentSumFree T ↔ ¬ IsIdempotentElem (Multiplicative.ofAdd (T 0)) := by
   refine ⟨fun h ↦ by simpa using h {0} (Finset.singleton_nonempty 0), fun h I ⟨j, hj⟩ ↦ ?_⟩
   rw [Fin.eq_zero j] at hj
   have hI0 : I = {0} := by ext i; simp [Fin.eq_zero i, hj]
   subst hI0; simpa using h
+
 /-- In any `AddCommGroup G`, idempotent-sum-freeness coincides with zero-sum-freeness. -/
 theorem isIdempotentSumFree_of_addCommGroup_iff {G : Type*} [AddCommGroup G] {n : ℕ}
     {T : Fin n → G} : IsIdempotentSumFree T ↔ AddCommMonoid.IsZeroSumFree T := by
@@ -1067,17 +1165,21 @@ theorem isIdempotentSumFree_of_addCommGroup_iff {G : Type*} [AddCommGroup G] {n 
     fun h I hI hid ↦ h I hI ?_⟩
   have hsum : (∑ i ∈ I, T i) + (∑ i ∈ I, T i) = ∑ i ∈ I, T i := hid.eq
   exact add_right_cancel (hsum.trans (zero_add _).symm)
+
 /-- The Erdős–Burgess constant $I(S) \in \mathbb{N} \cup \{\infty\}$. -/
 noncomputable def erdosBurgessConstant (S : Type*) [AddCommSemigroup S] : ℕ∞ :=
   sInf {d : ℕ∞ | ∃ m : ℕ, d = m ∧ 0 < m ∧ ∀ T : Fin m → S, ¬ IsIdempotentSumFree T}
+
 lemma erdosBurgessConstant_def (S : Type*) [AddCommSemigroup S] :
     erdosBurgessConstant S =
       sInf {d : ℕ∞ | ∃ m : ℕ, d = m ∧ 0 < m ∧ ∀ T : Fin m → S, ¬ IsIdempotentSumFree T} := rfl
+
 /-- Every commutative additive semigroup satisfies $1 \le I(S)$. -/
 theorem one_le_erdosBurgessConstant (S : Type*) [AddCommSemigroup S] :
     1 ≤ erdosBurgessConstant S := by
   rw [erdosBurgessConstant_def]
   exact le_sInf fun d ⟨m, hm_eq, hm_pos, _⟩ ↦ hm_eq ▸ Nat.cast_le.mpr hm_pos
+
 /-- On any finite additive abelian group $G$, $I(G) = D(G)$. -/
 theorem erdosBurgessConstant_eq_davenportConstant (G : Type*) [AddCommGroup G] [Finite G] :
     erdosBurgessConstant G = davenportConstant G := by
@@ -1098,10 +1200,13 @@ section ArchimedeanAndClifford
 $n \in \mathbb{N}_+$ and $t \in S$ such that $n \cdot a = t + b$. -/
 def IsArchimedean (S : Type*) [AddCommSemigroup S] : Prop :=
   ∀ a b : S, ∃ n : ℕ+, ∃ t : S, AddSemigroup.posNsmul n a = t + b
+
 lemma isArchimedean_def (S : Type*) [AddCommSemigroup S] :
     IsArchimedean S = ∀ a b : S, ∃ n : ℕ+, ∃ t : S, AddSemigroup.posNsmul n a = t + b := rfl
+
 @[simp, grind =] theorem isArchimedean_iff {S : Type*} [AddCommSemigroup S] :
     IsArchimedean S ↔ ∀ a b : S, ∃ n : ℕ+, ∃ t : S, AddSemigroup.posNsmul n a = t + b := Iff.rfl
+
 /-- An Archimedean commutative semigroup contains at most one idempotent element. -/
 theorem IsArchimedean.subsingleton_idempotent {S : Type*} [AddCommSemigroup S]
     (hA : IsArchimedean S) {e₁ e₂ : S} (he₁ : IsIdempotentElem (Multiplicative.ofAdd e₁))
@@ -1112,6 +1217,7 @@ theorem IsArchimedean.subsingleton_idempotent {S : Type*} [AddCommSemigroup S]
   have h12 : e₁ + e₂ = e₁ := by rw [h₁, add_assoc, show e₂ + e₂ = e₂ from he₂.eq]
   have h21 : e₂ + e₁ = e₂ := by rw [h₂, add_assoc, show e₁ + e₁ = e₁ from he₁.eq]
   exact h12.symm.trans ((add_comm e₁ e₂).trans h21)
+
 /-- A finite nonempty commutative additive semigroup is Archimedean iff it has a unique
 idempotent. -/
 theorem isArchimedean_iff_existsUnique_isIdempotentElem (S : Type*) [AddCommSemigroup S]
@@ -1139,6 +1245,7 @@ theorem isArchimedean_iff_existsUnique_isIdempotentElem (S : Type*) [AddCommSemi
       _ = AddSemigroup.posNsmul (ρ + ρ) b := by rw [AddSemigroup.posNsmul_add]; rfl
       _ = AddSemigroup.posNsmul (r + 1) b := by rw [← hsum_r]
       _ = AddSemigroup.posNsmul r b + b := AddSemigroup.posNsmul_succ r b
+
 /-- A commutative semigroup is regular (`Semigroup.IsRegular`) iff every element belongs to a
 subgroup of $S$ (`Semigroup.MemSubgroup`). -/
 theorem isRegular_iff_forall_memSubgroup (S : Type*) [AddCommSemigroup S] :

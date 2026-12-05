@@ -44,6 +44,7 @@ private lemma snd_north_of_disjoint {n : ℕ} (p : EmptyRectPair n)
 /-- First rectangle in the commutation swap of a disjoint-column empty rectangle pair `p`. -/
 def disjointFst {n : ℕ} (p : EmptyRectPair n) : ToroidalRect n :=
   ToroidalRect.mkOfEndpoints p.src p.snd.west_ne_east
+
 /-- Second rectangle in the commutation swap of a disjoint-column empty rectangle pair `p`. -/
 def disjointSnd {n : ℕ} (p : EmptyRectPair n) : ToroidalRect n :=
   ToroidalRect.mkOfEndpoints (disjointFst p).dst p.fst.west_ne_east
@@ -224,6 +225,7 @@ lemma east_mem_cyclicIoo_of_east_eq_west {n : ℕ} (p : EmptyRectPair n)
 /-- First rectangle in the upper $L$-shape corner swap when `p.fst.east = p.snd.west`. -/
 def eastEqWestFstA {n : ℕ} (p : EmptyRectPair n) (he₁w₂ : p.fst.east = p.snd.west) :
     ToroidalRect n := ToroidalRect.mkOfEndpoints p.src (he₁w₂ ▸ p.snd.west_ne_east)
+
 /-- Second rectangle in the upper $L$-shape corner swap when `p.fst.east = p.snd.west`. -/
 def eastEqWestSndA {n : ℕ} (p : EmptyRectPair n) (he₁w₂ : p.fst.east = p.snd.west)
     (hw₁e₂ : p.fst.west ≠ p.snd.east) : ToroidalRect n :=
@@ -232,6 +234,7 @@ def eastEqWestSndA {n : ℕ} (p : EmptyRectPair n) (he₁w₂ : p.fst.east = p.s
 /-- First rectangle in the lower $L$-shape corner swap when `p.fst.west ≠ p.snd.east`. -/
 def eastEqWestFstB {n : ℕ} (p : EmptyRectPair n) (hw₁e₂ : p.fst.west ≠ p.snd.east) :
     ToroidalRect n := ToroidalRect.mkOfEndpoints p.src hw₁e₂
+
 /-- Second rectangle in the lower $L$-shape corner swap when `p.fst.west ≠ p.snd.east`. -/
 def eastEqWestSndB {n : ℕ} (p : EmptyRectPair n) (hw₁e₂ : p.fst.west ≠ p.snd.east) :
     ToroidalRect n := ToroidalRect.mkOfEndpoints (eastEqWestFstB p hw₁e₂).dst p.fst.west_ne_east
@@ -576,6 +579,7 @@ lemma swapEastEqWest_congr {n : ℕ} {p₁ p₂ : EmptyRectPair n} (hp : p₁ = 
 /-- `emptyPairInvolution` preserves the source grid state `p.src`. -/
 @[simp, grind =] lemma emptyPairInvolution_src {n : ℕ} (p : EmptyRectPair n) :
     (emptyPairInvolution p).src = p.src := emptyPairInvolution_fst_src p
+
 /-- `emptyPairInvolution` preserves the target grid state `p.dst`. -/
 @[simp, grind =] lemma emptyPairInvolution_dst {n : ℕ} (p : EmptyRectPair n) :
     (emptyPairInvolution p).dst = p.dst := emptyPairInvolution_snd_dst p

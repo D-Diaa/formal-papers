@@ -61,8 +61,10 @@ variable {s : ℕ}
 coincides with its weight vector: `a_{s, j} = b_j` for every `j : Fin (s + 1)`. -/
 def IsStifflyAccurate (T : ButcherTableau (s + 1)) : Prop :=
   ∀ j : Fin (s + 1), T.matrix (Fin.last s) j = T.weights j
+
 lemma isStifflyAccurate_def (T : ButcherTableau (s + 1)) :
     T.IsStifflyAccurate = ∀ j : Fin (s + 1), T.matrix (Fin.last s) j = T.weights j := rfl
+
 @[simp, grind =] lemma isStifflyAccurate_iff {T : ButcherTableau (s + 1)} :
     T.IsStifflyAccurate ↔ ∀ j : Fin (s + 1), T.matrix (Fin.last s) j = T.weights j := Iff.rfl
 
@@ -126,8 +128,10 @@ variable {s : ℕ}
 
 /-- An IMEX Butcher tableau has shared nodes if `c = ĉ`. -/
 def HasSharedNodes (T : IMEXButcherTableau s) : Prop := T.implicit.nodes = T.explicit.nodes
+
 lemma hasSharedNodes_def (T : IMEXButcherTableau s) :
     T.HasSharedNodes = (T.implicit.nodes = T.explicit.nodes) := rfl
+
 @[simp, grind =] lemma hasSharedNodes_iff {T : IMEXButcherTableau s} :
     T.HasSharedNodes ↔ T.implicit.nodes = T.explicit.nodes := Iff.rfl
 
@@ -139,8 +143,10 @@ theorem HasSharedNodes.apply {T : IMEXButcherTableau s} (h : T.HasSharedNodes) (
 explicit part is explicit. -/
 def IsDIRKExplicit (T : IMEXButcherTableau s) : Prop :=
   T.implicit.IsDiagonallyImplicit ∧ T.explicit.IsExplicit
+
 lemma isDIRKExplicit_def (T : IMEXButcherTableau s) :
     T.IsDIRKExplicit = (T.implicit.IsDiagonallyImplicit ∧ T.explicit.IsExplicit) := rfl
+
 @[simp, grind =] lemma isDIRKExplicit_iff {T : IMEXButcherTableau s} :
     T.IsDIRKExplicit ↔ T.implicit.IsDiagonallyImplicit ∧ T.explicit.IsExplicit := Iff.rfl
 
@@ -148,9 +154,11 @@ lemma isDIRKExplicit_def (T : IMEXButcherTableau s) :
 share the same stage nodes `c = ĉ`. -/
 def IsNodeConsistent (T : IMEXButcherTableau s) : Prop :=
   T.implicit.IsNodeConsistent ∧ T.explicit.IsNodeConsistent ∧ T.HasSharedNodes
+
 lemma isNodeConsistent_def (T : IMEXButcherTableau s) :
     T.IsNodeConsistent =
       (T.implicit.IsNodeConsistent ∧ T.explicit.IsNodeConsistent ∧ T.HasSharedNodes) := rfl
+
 @[simp, grind =] lemma isNodeConsistent_iff {T : IMEXButcherTableau s} :
     T.IsNodeConsistent ↔
       T.implicit.IsNodeConsistent ∧ T.explicit.IsNodeConsistent ∧ T.HasSharedNodes := Iff.rfl
@@ -159,16 +167,20 @@ lemma isNodeConsistent_def (T : IMEXButcherTableau s) :
 constituent tableaus are stiffly accurate. -/
 def IsStifflyAccurate (T : IMEXButcherTableau (s + 1)) : Prop :=
   T.implicit.IsStifflyAccurate ∧ T.explicit.IsStifflyAccurate
+
 lemma isStifflyAccurate_def (T : IMEXButcherTableau (s + 1)) :
     T.IsStifflyAccurate = (T.implicit.IsStifflyAccurate ∧ T.explicit.IsStifflyAccurate) := rfl
+
 @[simp, grind =] lemma isStifflyAccurate_iff {T : IMEXButcherTableau (s + 1)} :
     T.IsStifflyAccurate ↔ T.implicit.IsStifflyAccurate ∧ T.explicit.IsStifflyAccurate := Iff.rfl
 
 /-- Classical order-1 IMEX conditions: both implicit and explicit tableaus satisfy order 1. -/
 def IsIMEXOrderOne (T : IMEXButcherTableau s) : Prop :=
   T.implicit.IsOrderOne ∧ T.explicit.IsOrderOne
+
 lemma isIMEXOrderOne_def (T : IMEXButcherTableau s) :
     T.IsIMEXOrderOne = (T.implicit.IsOrderOne ∧ T.explicit.IsOrderOne) := rfl
+
 @[simp, grind =] lemma isIMEXOrderOne_iff {T : IMEXButcherTableau s} :
     T.IsIMEXOrderOne ↔ T.implicit.IsOrderOne ∧ T.explicit.IsOrderOne := Iff.rfl
 
@@ -178,10 +190,12 @@ def IsIMEXOrderTwo (T : IMEXButcherTableau s) : Prop :=
   T.implicit.IsOrderTwo ∧ T.explicit.IsOrderTwo ∧
     (∑ i : Fin s, T.implicit.weights i * T.explicit.nodes i) = 1 / 2 ∧
     (∑ i : Fin s, T.explicit.weights i * T.implicit.nodes i) = 1 / 2
+
 lemma isIMEXOrderTwo_def (T : IMEXButcherTableau s) :
     T.IsIMEXOrderTwo = (T.implicit.IsOrderTwo ∧ T.explicit.IsOrderTwo ∧
       (∑ i : Fin s, T.implicit.weights i * T.explicit.nodes i) = 1 / 2 ∧
       (∑ i : Fin s, T.explicit.weights i * T.implicit.nodes i) = 1 / 2) := rfl
+
 @[simp, grind =] lemma isIMEXOrderTwo_iff {T : IMEXButcherTableau s} :
     T.IsIMEXOrderTwo ↔ T.implicit.IsOrderTwo ∧ T.explicit.IsOrderTwo ∧
       (∑ i : Fin s, T.implicit.weights i * T.explicit.nodes i) = 1 / 2 ∧
@@ -215,6 +229,7 @@ def IsIMEXOrderThree (T : IMEXButcherTableau s) : Prop :=
     (∑ i, ∑ j, T.explicit.weights i * T.implicit.matrix i j * T.implicit.nodes j) = 1 / 6 ∧
     (∑ i, ∑ j, T.explicit.weights i * T.implicit.matrix i j * T.explicit.nodes j) = 1 / 6 ∧
     (∑ i, ∑ j, T.explicit.weights i * T.explicit.matrix i j * T.implicit.nodes j) = 1 / 6
+
 lemma isIMEXOrderThree_def (T : IMEXButcherTableau s) :
     T.IsIMEXOrderThree = (T.IsIMEXOrderTwo ∧ T.implicit.IsOrderThree ∧ T.explicit.IsOrderThree ∧
       (∑ i, T.implicit.weights i * T.explicit.nodes i ^ 2) = 1 / 3 ∧
@@ -227,6 +242,7 @@ lemma isIMEXOrderThree_def (T : IMEXButcherTableau s) :
       (∑ i, ∑ j, T.explicit.weights i * T.implicit.matrix i j * T.implicit.nodes j) = 1 / 6 ∧
       (∑ i, ∑ j, T.explicit.weights i * T.implicit.matrix i j * T.explicit.nodes j) = 1 / 6 ∧
       (∑ i, ∑ j, T.explicit.weights i * T.explicit.matrix i j * T.implicit.nodes j) = 1 / 6) := rfl
+
 @[simp, grind =] lemma isIMEXOrderThree_iff {T : IMEXButcherTableau s} :
     T.IsIMEXOrderThree ↔ T.IsIMEXOrderTwo ∧ T.implicit.IsOrderThree ∧ T.explicit.IsOrderThree ∧
       (∑ i, T.implicit.weights i * T.explicit.nodes i ^ 2) = 1 / 3 ∧
@@ -335,9 +351,11 @@ def odeStageOut (T : IMEXButcherTableau s) (L : E →ₗ[ℝ] E) (N : E → E) (
     (u₀ : E) (X : Fin s → E) : E :=
   u₀ + dt • ∑ i : Fin s, T.implicit.weights i • L (X i) +
     dt • ∑ i : Fin s, T.explicit.weights i • N (X i)
+
 lemma odeStageOut_def (T : IMEXButcherTableau s) (L : E →ₗ[ℝ] E) (N : E → E) (dt : ℝ) :
     T.odeStageOut L N dt = fun u₀ X ↦ u₀ + dt • ∑ i : Fin s, T.implicit.weights i • L (X i) +
       dt • ∑ i : Fin s, T.explicit.weights i • N (X i) := rfl
+
 @[simp, grind =] lemma odeStageOut_apply (T : IMEXButcherTableau s) (L : E →ₗ[ℝ] E) (N : E → E)
     (dt : ℝ) (u₀ : E) (X : Fin s → E) :
     T.odeStageOut L N dt u₀ X = u₀ + dt • ∑ i : Fin s, T.implicit.weights i • L (X i) +
@@ -355,11 +373,13 @@ def IsDAEStageSolution (T : IMEXButcherTableau s) (M L : E →ₗ[ℝ] E) (N : E
     (u₀ : E) (X : Fin s → E) : Prop :=
   ∀ i : Fin s, M (X i) - dt • ∑ j : Fin s, T.implicit.matrix i j • L (X j) =
     M u₀ + dt • ∑ j : Fin s, T.explicit.matrix i j • N (X j)
+
 lemma isDAEStageSolution_def (T : IMEXButcherTableau s) (M L : E →ₗ[ℝ] E) (N : E → E)
     (dt : ℝ) (u₀ : E) (X : Fin s → E) :
     T.IsDAEStageSolution M L N dt u₀ X =
       ∀ i : Fin s, M (X i) - dt • ∑ j : Fin s, T.implicit.matrix i j • L (X j) =
         M u₀ + dt • ∑ j : Fin s, T.explicit.matrix i j • N (X j) := rfl
+
 @[simp, grind =] lemma isDAEStageSolution_iff {T : IMEXButcherTableau s} {M L : E →ₗ[ℝ] E}
     {N : E → E} {dt : ℝ} {u₀ : E} {X : Fin s → E} :
     T.IsDAEStageSolution M L N dt u₀ X ↔
@@ -586,8 +606,11 @@ variable (V P : Type*) [AddCommMonoid V] [Module ℝ V] [AddCommMonoid P] [Modul
 `(v, 0)`, modeling differential variables in `V` coupled to algebraic variables in `P`. -/
 def daeMassOp : (V × P) →ₗ[ℝ] (V × P) :=
   (LinearMap.inl ℝ V P).comp (LinearMap.fst ℝ V P)
+
 lemma daeMassOp_def : daeMassOp V P = (LinearMap.inl ℝ V P).comp (LinearMap.fst ℝ V P) := rfl
+
 @[simp, grind =] lemma daeMassOp_apply (x : V × P) : daeMassOp V P x = (x.1, 0) := rfl
+
 @[simp, grind =] lemma daeMassOp_comp_daeMassOp :
     (daeMassOp V P).comp (daeMassOp V P) = daeMassOp V P := by ext x <;> simp
 
@@ -767,6 +790,7 @@ def ars111Tableau : IMEXButcherTableau 2 where
     { matrix := Matrix.of fun i j ↦ match i.1, j.1 with | 1, 0 => 1 | _, _ => 0
       weights := fun i ↦ match i.1 with | 0 => 1 | _ => 0
       nodes := fun i ↦ match i.1 with | 0 => 0 | _ => 1 }
+
 lemma ars111Tableau_def :
     ars111Tableau =
       ⟨⟨Matrix.of fun i j ↦ match i.1, j.1 with | 1, 1 => 1 | _, _ => 0,
@@ -776,34 +800,49 @@ lemma ars111Tableau_def :
 
 @[simp, grind =] lemma ars111Tableau_implicit_matrix_zero_zero :
     ars111Tableau.implicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_matrix_zero_one :
     ars111Tableau.implicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_matrix_one_zero :
     ars111Tableau.implicit.matrix 1 0 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_matrix_one_one :
     ars111Tableau.implicit.matrix 1 1 = 1 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_weights_zero :
     ars111Tableau.implicit.weights 0 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_weights_one :
     ars111Tableau.implicit.weights 1 = 1 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_nodes_zero :
     ars111Tableau.implicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_implicit_nodes_one :
     ars111Tableau.implicit.nodes 1 = 1 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_matrix_zero_zero :
     ars111Tableau.explicit.matrix 0 0 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_matrix_zero_one :
     ars111Tableau.explicit.matrix 0 1 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_matrix_one_zero :
     ars111Tableau.explicit.matrix 1 0 = 1 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_matrix_one_one :
     ars111Tableau.explicit.matrix 1 1 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_weights_zero :
     ars111Tableau.explicit.weights 0 = 1 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_weights_one :
     ars111Tableau.explicit.weights 1 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_nodes_zero :
     ars111Tableau.explicit.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma ars111Tableau_explicit_nodes_one :
     ars111Tableau.explicit.nodes 1 = 1 := rfl
 
@@ -890,6 +929,7 @@ noncomputable def ars443Tableau : IMEXButcherTableau 5 where
         | 0 => 1 / 4 | 1 => 7 / 4 | 2 => 3 / 4 | 3 => -7 / 4 | _ => 0
       nodes := fun i ↦ match i.1 with
         | 0 => 0 | 1 => 1 / 2 | 2 => 2 / 3 | 3 => 1 / 2 | _ => 1 }
+
 lemma ars443Tableau_def :
     ars443Tableau =
       ⟨⟨Matrix.of fun i j ↦ match i.1, j.1 with

@@ -554,18 +554,22 @@ variable {K : Type u} [Field K]
     (Q : Fin (d - 1) → MvPolynomial (Fin (N + 1)) K) (Q_last : MvPolynomial (Fin (N + 1)) K)
     (i : Fin d) (h : i.1 < d - 1) : snocQuadricTuple Q Q_last i = Q ⟨i.1, h⟩ := by
   simp [snocQuadricTuple, h]
+
 @[simp] lemma snocQuadricTuple_last {N d : ℕ}
     (Q : Fin (d - 1) → MvPolynomial (Fin (N + 1)) K) (Q_last : MvPolynomial (Fin (N + 1)) K)
     (i : Fin d) (h : ¬ i.1 < d - 1) : snocQuadricTuple Q Q_last i = Q_last := by
   simp [snocQuadricTuple, h]
+
 /-- Assemble `(L², Q₀, …, Q_{d-2}, Q_last)` into a `Fin (d + 1)`-indexed family of quadrics. -/
 @[expose] noncomputable def pencilQuadricTuple {N d : ℕ}
     (L : MvPolynomial (Fin (N + 1)) K) (Q : Fin (d - 1) → MvPolynomial (Fin (N + 1)) K)
     (Q_last : MvPolynomial (Fin (N + 1)) K) (m : Fin (d + 1)) : MvPolynomial (Fin (N + 1)) K :=
   Fin.cases (L ^ 2) (snocQuadricTuple Q Q_last) m
+
 @[simp] lemma pencilQuadricTuple_zero {N d : ℕ} (L : MvPolynomial (Fin (N + 1)) K)
     (Q : Fin (d - 1) → MvPolynomial (Fin (N + 1)) K) (Q_last : MvPolynomial (Fin (N + 1)) K) :
     pencilQuadricTuple L Q Q_last 0 = L ^ 2 := rfl
+
 @[simp] lemma pencilQuadricTuple_succ {N d : ℕ} (L : MvPolynomial (Fin (N + 1)) K)
     (Q : Fin (d - 1) → MvPolynomial (Fin (N + 1)) K) (Q_last : MvPolynomial (Fin (N + 1)) K)
     (i : Fin d) : pencilQuadricTuple L Q Q_last i.succ = snocQuadricTuple Q Q_last i := rfl

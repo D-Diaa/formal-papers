@@ -178,22 +178,30 @@ variable {d : ℕ} {Omega : Opens (EuclideanSpace ℝ (Fin (d + 1)))}
 
 /-- Zero element of `DirichletGradSpace hOmega`. -/
 instance instZero : Zero (DirichletGradSpace hOmega) := ⟨⟨0⟩⟩
+
 /-- Addition on `DirichletGradSpace hOmega`. -/
 instance instAdd : Add (DirichletGradSpace hOmega) := ⟨fun u v ↦ ⟨u.toW1p0 + v.toW1p0⟩⟩
+
 /-- Negation on `DirichletGradSpace hOmega`. -/
 instance instNeg : Neg (DirichletGradSpace hOmega) := ⟨fun u ↦ ⟨-u.toW1p0⟩⟩
+
 /-- Subtraction on `DirichletGradSpace hOmega`. -/
 instance instSub : Sub (DirichletGradSpace hOmega) := ⟨fun u v ↦ ⟨u.toW1p0 - v.toW1p0⟩⟩
+
 /-- Real scalar multiplication on `DirichletGradSpace hOmega`. -/
 instance instSMul : SMul ℝ (DirichletGradSpace hOmega) := ⟨fun c u ↦ ⟨c • u.toW1p0⟩⟩
 
 @[simp, grind =] theorem zero_toW1p0 : (0 : DirichletGradSpace hOmega).toW1p0 = 0 := rfl
+
 @[simp, grind =] theorem add_toW1p0 (u v : DirichletGradSpace hOmega) :
     (u + v).toW1p0 = u.toW1p0 + v.toW1p0 := rfl
+
 @[simp, grind =] theorem neg_toW1p0 (u : DirichletGradSpace hOmega) :
     (-u).toW1p0 = -u.toW1p0 := rfl
+
 @[simp, grind =] theorem sub_toW1p0 (u v : DirichletGradSpace hOmega) :
     (u - v).toW1p0 = u.toW1p0 - v.toW1p0 := rfl
+
 @[simp, grind =] theorem smul_toW1p0 (c : ℝ) (u : DirichletGradSpace hOmega) :
     (c • u).toW1p0 = c • u.toW1p0 := rfl
 

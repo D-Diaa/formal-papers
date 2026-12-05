@@ -316,6 +316,7 @@ private lemma sum_cesaro_sq_le {b : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k) (N : �
     _ ≤ 16 * ∑ m ∈ Finset.range N, b m ^ 2 := by
         change 4 * (0 ^ 2 * a 0 - S N ^ 2 * a N) + _ ≤ _
         nlinarith [sq_nonneg (S N), (ha_pos N).le]
+
 private lemma summable_one_add_sum_div_sq {b : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k)
     (hb2 : Summable (fun k ↦ b k ^ 2)) :
     Summable (fun m : ℕ ↦ ((1 + ∑ j ∈ Finset.range m, b j) / (m + 1 : ℝ)) ^ 2) := by
@@ -340,6 +341,7 @@ private lemma summable_one_add_sum_div_sq {b : ℕ → ℝ} (hb : ∀ k, 0 ≤ b
   have hsq1 := pow_le_pow_left₀ hnn huv 2
   have hu2 : u ^ 2 = 1 / ((m : ℝ) + 1) ^ 2 := by dsimp [u]; rw [div_pow, one_pow]
   nlinarith [sq_nonneg (u - v)]
+
 private lemma exists_good_greedy_index {b τ : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k)
     (hb2 : Summable (fun k ↦ b k ^ 2)) (hτ₀ : ∀ k, 0 ≤ τ k)
     (hdiv : ¬ Summable (fun k : ℕ ↦ τ k / (k + 1 : ℝ))) {ε : ℝ} (hε : 0 < ε) (N₀ : ℕ) :
@@ -477,15 +479,19 @@ section NecessityHelpers
 
 private def lpReIm {𝕜 : Type*} [RCLike 𝕜] {Idx : Type} (x : lp (fun _ : Idx ↦ 𝕜) 2) :
     Idx → ℝ × ℝ := fun i ↦ (RCLike.re (x i), RCLike.im (x i))
+
 private lemma lpReIm_injective {𝕜 : Type*} [RCLike 𝕜] {Idx : Type} :
     Function.Injective (lpReIm (𝕜 := 𝕜) (Idx := Idx)) := fun _ _ h ↦ by
   apply lp.ext; ext i; have hi := congr_fun h i
   simp only [lpReIm, Prod.mk.injEq] at hi; exact RCLike.ext hi.1 hi.2
+
 private def ShrunkLp (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) : Type u :=
   ULift.{u} (Set.range (lpReIm (𝕜 := 𝕜) (Idx := Idx)))
+
 private def shrunkLpEquiv (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     ShrunkLp.{u} 𝕜 Idx ≃ lp (fun _ : Idx ↦ 𝕜) 2 :=
   Equiv.ulift.trans (Equiv.ofInjective _ lpReIm_injective).symm
+
 private abbrev instAddCommGroupShrunkLp (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     AddCommGroup (ShrunkLp.{u} 𝕜 Idx) := (shrunkLpEquiv.{u} 𝕜 Idx).addCommGroup
 attribute [local instance] instAddCommGroupShrunkLp
@@ -495,16 +501,20 @@ attribute [local instance] instModuleShrunkLp
 private def shrunkLpLinearEquiv (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     ShrunkLp.{u} 𝕜 Idx ≃ₗ[𝕜] lp (fun _ : Idx ↦ 𝕜) 2 :=
   AddEquiv.linearEquiv 𝕜 (e := (shrunkLpEquiv.{u} 𝕜 Idx).addEquiv)
+
 private instance instNormedAddCommGroupShrunkLp (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     NormedAddCommGroup (ShrunkLp.{u} 𝕜 Idx) :=
   NormedAddCommGroup.induced _ _ (shrunkLpLinearEquiv.{u} 𝕜 Idx)
     (shrunkLpLinearEquiv.{u} 𝕜 Idx).injective
+
 private instance instInnerProductSpaceShrunkLp (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     InnerProductSpace 𝕜 (ShrunkLp.{u} 𝕜 Idx) :=
   InnerProductSpace.induced (shrunkLpLinearEquiv.{u} 𝕜 Idx)
+
 private def shrunkLpLinearIsometryEquiv (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     ShrunkLp.{u} 𝕜 Idx ≃ₗᵢ[𝕜] lp (fun _ : Idx ↦ 𝕜) 2 :=
   { shrunkLpLinearEquiv.{u} 𝕜 Idx with norm_map' := fun _ ↦ rfl }
+
 private instance instCompleteSpaceShrunkLp (𝕜 : Type*) [RCLike 𝕜] (Idx : Type) :
     CompleteSpace (ShrunkLp.{u} 𝕜 Idx) :=
   (shrunkLpLinearIsometryEquiv.{u} 𝕜 Idx).toIsometryEquiv.completeSpace
@@ -727,17 +737,21 @@ private lemma stageGamma_bounds {N : ℕ → ℕ} (hN : ∀ q, 2 ≤ N q)
     calc 1 - (∑ p ∈ Finset.range q, 2 / (N p : ℝ) + 2 / (N q : ℝ))
         ≤ stageGamma N q * (1 - 2 / (N q : ℝ)) := by nlinarith [ih.1, ih.2]
       _ ≤ stageGamma N q * Real.cos θ ^ N q := mul_le_mul_of_nonneg_left hpow_ge (by linarith)
+
 private def stageStart (K₀ : ℕ) (M N : ℕ → ℕ) (q : ℕ) : ℕ :=
   K₀ + ∑ p ∈ Finset.range q, M p * N p
+
 private def nextGreedyState (K₀ : ℕ) (M N : ℕ → ℕ) : ℕ ⊕ (ℕ × ℕ × ℕ) → ℕ ⊕ (ℕ × ℕ × ℕ)
   | Sum.inl j => if j + 1 < K₀ then Sum.inl (j + 1) else Sum.inr (0, 0, 0)
   | Sum.inr (q, i, s) =>
     if s + 1 < N q then Sum.inr (q, i, s + 1)
     else if i + 1 < M q then Sum.inr (q, i + 1, 0)
     else Sum.inr (q + 1, 0, 0)
+
 private def greedyState (K₀ : ℕ) (M N : ℕ → ℕ) : ℕ → ℕ ⊕ (ℕ × ℕ × ℕ)
   | 0 => Sum.inl 0
   | n + 1 => nextGreedyState K₀ M N (greedyState K₀ M N n)
+
 private lemma greedyState_spec {K₀ : ℕ} {M N : ℕ → ℕ} (hK₀ : 1 ≤ K₀) (hM : ∀ q, 1 ≤ M q)
     (hN : ∀ q, 2 ≤ N q) (n : ℕ) :
     match greedyState K₀ M N n with
@@ -767,6 +781,7 @@ private lemma greedyState_spec {K₀ : ℕ} {M N : ℕ → ℕ} (hK₀ : 1 ≤ K
             = K₀ + ∑ p ∈ Finset.range q, M p * N p + (i + 1) * N q := by rw [hi_eq]; ring
           _ = K₀ + ∑ p ∈ Finset.range q, M p * N p + i * N q + (s + 1) := by rw [hs_eq]; ring
           _ = n + 1 := by omega
+
 private lemma greedyState_stageStart {K₀ : ℕ} {M N : ℕ → ℕ} (hK₀ : 1 ≤ K₀) (hM : ∀ q, 1 ≤ M q)
     (hN : ∀ q, 2 ≤ N q) (q : ℕ) :
     q ≤ stageStart K₀ M N q ∧
@@ -796,14 +811,17 @@ private lemma greedyState_stageStart {K₀ : ℕ} {M N : ℕ → ℕ} (hK₀ : 1
     have hNq : 2 ≤ N q' := hN q'; have hi0 : i = 0 := by nlinarith
     have hs0 : s = 0 := by omega
     simp [hi0, hs0]
+
 private def cEb (γ θ : ℕ → ℝ) (M : ℕ → ℕ) (q i s k : ℕ) : ℝ :=
   if k < i then 0
   else if k = i then (γ q / Real.sqrt (M q)) * Real.cos (θ q) ^ s * Real.cos ((s : ℝ) * θ q)
   else γ q / Real.sqrt (M q)
+
 private def cV (γ θ : ℕ → ℝ) (M : ℕ → ℕ) (q i s k : ℕ) : ℝ :=
   if k < i then γ (q + 1) / Real.sqrt (M q)
   else if k = i then (γ q / Real.sqrt (M q)) * Real.cos (θ q) ^ s * Real.sin ((s : ℝ) * θ q)
   else 0
+
 private lemma abs_cEb_cV_le {γ θ : ℕ → ℝ} {M : ℕ → ℕ} {q : ℕ} (hγ0 : 0 ≤ γ q) (hγ1 : γ q ≤ 1)
     (hγn0 : 0 ≤ γ (q + 1)) (hγn1 : γ (q + 1) ≤ 1) (hcos : 0 ≤ Real.cos (θ q))
     (hsqrt : 0 < Real.sqrt (M q)) (i s k : ℕ) :
@@ -828,30 +846,38 @@ private lemma abs_cEb_cV_le {γ θ : ℕ → ℝ} {M : ℕ → ℕ} {q : ℕ} (h
       exact (mul_le_mul hA_le (Real.abs_sin_le_one _) (abs_nonneg _) (by positivity)).trans
         (mul_one _).le
     · rw [abs_zero]; positivity
+
 private def ebase2 (𝕜 : Type*) [RCLike 𝕜] (x : ℕ × ℕ) : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2 :=
   lp.single 2 x (1 : 𝕜)
+
 private lemma inner_ebase2 {𝕜 : Type*} [RCLike 𝕜] (x y : ℕ × ℕ) :
     ⟪ebase2 𝕜 x, ebase2 𝕜 y⟫_𝕜 = if x = y then 1 else 0 := by
   dsimp [ebase2]; rw [lp.inner_single_left]; simp only [RCLike.inner_apply, map_one, mul_one]
   by_cases h : x = y
   · subst h; rw [ite_true rfl]; exact lp.single_apply_self (E := fun _ : ℕ × ℕ ↦ 𝕜) 2 x 1
   · rw [ite_false h]; exact lp.single_apply_ne (E := fun _ : ℕ × ℕ ↦ 𝕜) 2 y 1 h
+
 private lemma inner_ebase2_pair {𝕜 : Type*} [RCLike 𝕜] (p m q k : ℕ) :
     ⟪ebase2 𝕜 (p, m), ebase2 𝕜 (q, k)⟫_𝕜 = if p = q ∧ m = k then 1 else 0 := by
   rw [inner_ebase2]; simp [Prod.mk.injEq]
+
 private lemma ext_ebase2 {𝕜 : Type*} [RCLike 𝕜] {u w : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2}
     (h : ∀ p m, ⟪ebase2 𝕜 (p, m), u⟫_𝕜 = ⟪ebase2 𝕜 (p, m), w⟫_𝕜) : u = w := by
   apply lp.ext; ext ⟨p, m⟩
   have hev : ∀ z : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2, ⟪ebase2 𝕜 (p, m), z⟫_𝕜 = (z : ℕ × ℕ → 𝕜) (p, m) :=
     fun z ↦ by dsimp [ebase2]; rw [lp.inner_single_left]; simp [RCLike.inner_apply]
   rw [← hev u, ← hev w, h p m]
+
 private def rowVec (𝕜 : Type*) [RCLike 𝕜] (p len : ℕ) (c : ℕ → ℝ) : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2 :=
   ∑ k ∈ Finset.range len, ((c k : ℝ) : 𝕜) • ebase2 𝕜 (p, k)
+
 private lemma rowVec_zero (𝕜 : Type*) [RCLike 𝕜] (p len : ℕ) :
     rowVec 𝕜 p len (fun _ ↦ 0) = 0 := by simp [rowVec]
+
 private lemma rowVec_congr (𝕜 : Type*) [RCLike 𝕜] (p len : ℕ) {c₁ c₂ : ℕ → ℝ}
     (h : ∀ k < len, c₁ k = c₂ k) : rowVec 𝕜 p len c₁ = rowVec 𝕜 p len c₂ :=
   Finset.sum_congr rfl fun k hk ↦ by rw [h k (Finset.mem_range.mp hk)]
+
 private lemma inner_ebase2_rowVec {𝕜 : Type*} [RCLike 𝕜] (p' m p len : ℕ) (c : ℕ → ℝ) :
     ⟪ebase2 𝕜 (p', m), rowVec 𝕜 p len c⟫_𝕜 =
       if p' = p ∧ m < len then ((c m : ℝ) : 𝕜) else 0 := by
@@ -870,6 +896,7 @@ private lemma inner_ebase2_rowVec {𝕜 : Type*} [RCLike 𝕜] (p' m p len : ℕ
   · rw [ite_false (by omega)]
     exact Finset.sum_eq_zero fun k _ ↦ by
       rw [inner_smul_right, inner_ebase2, ite_false (by intro h; injection h; omega), mul_zero]
+
 private lemma norm_rowVec_const_sq {𝕜 : Type*} [RCLike 𝕜] (p len : ℕ) (a : ℝ) :
     ‖rowVec 𝕜 p len (fun _ ↦ a)‖ ^ 2 = (len : ℝ) * a ^ 2 := by
   dsimp [rowVec]; induction len with
@@ -884,13 +911,16 @@ private lemma norm_rowVec_const_sq {𝕜 : Type*} [RCLike 𝕜] (p len : ℕ) (a
       (isHilbertDictionary_range_single 𝕜 (ℕ × ℕ)).norm_eq_one ⟨(p, m), rfl⟩
     rw [Finset.sum_range_succ, norm_add_sq (𝕜 := 𝕜), horth, map_zero, mul_zero, add_zero, ih,
       norm_smul, RCLike.norm_ofReal, hn1, mul_one, sq_abs]; push_cast; ring
+
 private def peelVec (𝕜 : Type*) [RCLike 𝕜] (K₀ M₀ j : ℕ) : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2 :=
   rowVec 𝕜 0 K₀ (fun k ↦ if j ≤ k then 4 else 0) + rowVec 𝕜 1 M₀ (fun _ ↦ 1 / Real.sqrt M₀)
+
 private lemma inner_ebase2_peelVec {𝕜 : Type*} [RCLike 𝕜] (K₀ M₀ j p m : ℕ) :
     ⟪ebase2 𝕜 (p, m), peelVec 𝕜 K₀ M₀ j⟫_𝕜 =
       (if p = 0 ∧ m < K₀ then ((if j ≤ m then (4 : ℝ) else 0 : ℝ) : 𝕜) else 0) +
         (if p = 1 ∧ m < M₀ then ((1 / Real.sqrt M₀ : ℝ) : 𝕜) else 0) := by
   dsimp [peelVec]; rw [inner_add_right, inner_ebase2_rowVec, inner_ebase2_rowVec]
+
 private lemma peelVec_step {𝕜 : Type*} [RCLike 𝕜] {K₀ M₀ j : ℕ} (hj : j < K₀) :
     peelVec 𝕜 K₀ M₀ j - (4 : 𝕜) • ebase2 𝕜 (0, j) = peelVec 𝕜 K₀ M₀ (j + 1) := by
   apply ext_ebase2; intro p m
@@ -910,16 +940,20 @@ private lemma peelVec_step {𝕜 : Type*} [RCLike 𝕜] {K₀ M₀ j : ℕ} (hj 
       · rw [ite_true hjm, ite_true (show j + 1 ≤ m by omega)]; push_cast; ring
       · rw [ite_false hjm, ite_false (show ¬ j + 1 ≤ m by omega)]; push_cast; ring
   · rw [ite_false hp0, ite_false hp0, ite_false (show ¬ (p = 0 ∧ m = j) by omega)]; ring
+
 private def stagePair (𝕜 : Type*) [RCLike 𝕜] (q i : ℕ) : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2 :=
   ((1 / Real.sqrt 2 : ℝ) : 𝕜) • (ebase2 𝕜 (q + 2, 2 * i) + ebase2 𝕜 (q + 2, 2 * i + 1))
+
 private lemma inner_ebase2_stagePair {𝕜 : Type*} [RCLike 𝕜] (p m q i : ℕ) :
     ⟪ebase2 𝕜 (p, m), stagePair 𝕜 q i⟫_𝕜 =
       if p = q + 2 ∧ m / 2 = i then ((1 / Real.sqrt 2 : ℝ) : 𝕜) else 0 := by
   dsimp [stagePair]; rw [inner_smul_right, inner_add_right, inner_ebase2, inner_ebase2]
   simp only [Prod.mk.injEq]; split_ifs <;> first | omega | simp
+
 private def stageAtom (𝕜 : Type*) [RCLike 𝕜] (θ : ℝ) (q i s : ℕ) : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2 :=
   ((Real.sin (((s + 1 : ℕ) : ℝ) * θ) : ℝ) : 𝕜) • ebase2 𝕜 (q + 1, i) -
     ((Real.cos (((s + 1 : ℕ) : ℝ) * θ) : ℝ) : 𝕜) • stagePair 𝕜 q i
+
 private lemma norm_stageAtom {𝕜 : Type*} [RCLike 𝕜] (θ : ℝ) (q i s : ℕ) :
     ‖stageAtom 𝕜 θ q i s‖ = 1 := by
   have hn_eb : ∀ x, ‖ebase2 𝕜 x‖ = 1 := fun x ↦
@@ -942,6 +976,7 @@ private lemma norm_stageAtom {𝕜 : Type*} [RCLike 𝕜] (θ : ℝ) (q i s : �
       RCLike.norm_ofReal, RCLike.norm_ofReal, hn_eb, hnorm_v, mul_one, mul_one, sq_abs, sq_abs,
       Real.sin_sq_add_cos_sq]
   nlinarith [norm_nonneg (stageAtom 𝕜 θ q i s)]
+
 private lemma norm_inner_stageAtom_le {𝕜 : Type*} [RCLike 𝕜] {x : lp (fun _ : ℕ × ℕ ↦ 𝕜) 2}
     {B : ℝ} (θ : ℝ) (p k t : ℕ) (h1 : ∀ m, ‖⟪ebase2 𝕜 (p + 1, m), x⟫_𝕜‖ ≤ B)
     (h2 : ∀ m, ‖⟪ebase2 𝕜 (p + 2, m), x⟫_𝕜‖ ≤ B) :
@@ -970,10 +1005,12 @@ private lemma norm_inner_stageAtom_le {𝕜 : Type*} [RCLike 𝕜] {x : lp (fun 
             (mul_le_mul hinv2 hadd (norm_nonneg _) zero_le_one) (by positivity) zero_le_one
       _ = 2 * B := by ring
   linarith [norm_sub_le x1 x2]
+
 private def stageVec (𝕜 : Type*) [RCLike 𝕜] (γ θ : ℕ → ℝ) (M : ℕ → ℕ) (q i s : ℕ) :
     lp (fun _ : ℕ × ℕ ↦ 𝕜) 2 :=
   rowVec 𝕜 (q + 1) (M q) (cEb γ θ M q i s) +
     rowVec 𝕜 (q + 2) (M (q + 1)) (fun m ↦ cV γ θ M q i s (m / 2) / Real.sqrt 2)
+
 private lemma inner_ebase2_stageVec {𝕜 : Type*} [RCLike 𝕜] (γ θ : ℕ → ℝ) (M : ℕ → ℕ)
     (q i s p m : ℕ) :
     ⟪ebase2 𝕜 (p, m), stageVec 𝕜 γ θ M q i s⟫_𝕜 =
@@ -981,6 +1018,7 @@ private lemma inner_ebase2_stageVec {𝕜 : Type*} [RCLike 𝕜] (γ θ : ℕ �
         (if p = q + 2 ∧ m < M (q + 1) then
           ((cV γ θ M q i s (m / 2) / Real.sqrt 2 : ℝ) : 𝕜) else 0) := by
   dsimp [stageVec]; rw [inner_add_right, inner_ebase2_rowVec, inner_ebase2_rowVec]
+
 private lemma inner_stageAtom_stageVec {𝕜 : Type*} [RCLike 𝕜] {γ θ : ℕ → ℝ} {M : ℕ → ℕ}
     {q i s : ℕ} (hi : i < M q) (hM : M (q + 1) = 2 * M q) :
     ⟪stageAtom 𝕜 (θ q) q i s, stageVec 𝕜 γ θ M q i s⟫_𝕜 =
@@ -1015,6 +1053,7 @@ private lemma inner_stageAtom_stageVec {𝕜 : Type*} [RCLike 𝕜] {γ θ : ℕ
       Real.cos (((s + 1 : ℕ) : ℝ) * θ q) * Real.sin ((s : ℝ) * θ q) = Real.sin (θ q) := by
     rw [← Real.sin_sub]; congr 1; push_cast; ring
   rw [hcomb]; linear_combination (γ q / Real.sqrt (M q)) * Real.cos (θ q) ^ s * htrig
+
 private lemma stageVec_step_eq {𝕜 : Type*} [RCLike 𝕜] {γ θ : ℕ → ℝ} {M : ℕ → ℕ}
     {q i s : ℕ} (hi : i < M q) (hM : M (q + 1) = 2 * M q) :
     stageVec 𝕜 γ θ M q i s -
@@ -1055,6 +1094,7 @@ private lemma stageVec_step_eq {𝕜 : Type*} [RCLike 𝕜] {γ θ : ℕ → ℝ
       · split_ifs with hr2
         · dsimp [cV]; split_ifs <;> first | omega | rfl
         · rfl
+
 private lemma stageVec_zero_zero (𝕜 : Type*) [RCLike 𝕜] (γ θ : ℕ → ℝ) (M : ℕ → ℕ) (q : ℕ) :
     stageVec 𝕜 γ θ M q 0 0 = rowVec 𝕜 (q + 1) (M q) (fun _ ↦ γ q / Real.sqrt (M q)) := by
   dsimp [stageVec]
@@ -1064,6 +1104,7 @@ private lemma stageVec_zero_zero (𝕜 : Type*) [RCLike 𝕜] (γ θ : ℕ → �
     have : cV γ θ M q 0 0 (m / 2) = 0 := by dsimp [cV]; split_ifs <;> first | omega | simp
     simp [this]
   rw [hcE, hcV, rowVec_zero, add_zero]
+
 private lemma stageVec_rollover {𝕜 : Type*} [RCLike 𝕜] {γ θ : ℕ → ℝ} {M N : ℕ → ℕ} {q : ℕ}
     (hNq : 1 ≤ N q) (hθ : θ q = Real.pi / (2 * (N q : ℝ)))
     (hγ : γ (q + 1) = γ q * Real.cos (θ q) ^ N q) (hM : M (q + 1) = 2 * M q)
@@ -1098,6 +1139,7 @@ private lemma stageVec_rollover {𝕜 : Type*} [RCLike 𝕜] {γ θ : ℕ → �
         have hdiv : m / 2 < M q := by omega
         dsimp [cV]; rw [ite_true hdiv, hsqrt]; ring
     rw [hr1, rowVec_zero, zero_add, hr2]
+
 private lemma exists_counterexample_lp_of_antitone_pos (𝕜 : Type*) [RCLike 𝕜] {τ : ℕ → ℝ}
     (hτ₀ : ∀ k, 0 ≤ τ k) (hτ₁ : ∀ k, τ k ≤ 1) (hanti : Antitone τ) (hpos : ∀ k, 0 < τ k)
     (hsum : Summable (fun k : ℕ ↦ τ k / (k + 1 : ℝ))) :

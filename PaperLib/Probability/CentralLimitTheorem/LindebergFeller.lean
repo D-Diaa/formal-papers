@@ -47,12 +47,14 @@ section Helpers
 private lemma nullMeasurableSet_abs_gt {Ω₀ : Type*} {mΩ₀ : MeasurableSpace Ω₀} {μ : Measure Ω₀}
     {Z : Ω₀ → ℝ} (hZ : AEMeasurable Z μ) (ε : ℝ) : NullMeasurableSet {ω | ε < |Z ω|} μ :=
   (continuous_abs.measurable.comp_aemeasurable hZ).nullMeasurable measurableSet_Ioi
+
 private lemma fold_max_zero_nonneg {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     0 ≤ s.fold max (0 : ℝ) f := by
   classical
   induction s using Finset.induction with
   | empty => simp
   | insert _ _ _ ih => rw [Finset.fold_insert_idem]; exact le_max_of_le_right ih
+
 private lemma fold_max_zero_le {ι : Type*} (s : Finset ι) {f : ι → ℝ} {c : ℝ} (hc : 0 ≤ c)
     (hf : ∀ j ∈ s, f j ≤ c) : s.fold max (0 : ℝ) f ≤ c := by
   classical
@@ -62,6 +64,7 @@ private lemma fold_max_zero_le {ι : Type*} (s : Finset ι) {f : ι → ℝ} {c 
     rw [Finset.fold_insert_idem]
     exact max_le (hf a (Finset.mem_insert_self a t))
       (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
 private lemma le_fold_max_zero {ι : Type*} {s : Finset ι} {f : ι → ℝ} {j : ι} (hj : j ∈ s) :
     f j ≤ s.fold max (0 : ℝ) f := by
   classical

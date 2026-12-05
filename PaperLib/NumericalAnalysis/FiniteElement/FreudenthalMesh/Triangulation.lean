@@ -200,12 +200,15 @@ section GridAndSimplices
 
 /-- Subcube base index predicate $0 \le b(r) < N$ for all $r \in \mathrm{Fin}(d)$. -/
 def IsCubeBaseIndex (d N : ℕ) (b : Fin d → ℤ) : Prop := ∀ r : Fin d, 0 ≤ b r ∧ b r < (N : ℤ)
+
 /-- Definitional expansion of `IsCubeBaseIndex`. -/
 theorem isCubeBaseIndex_def (d N : ℕ) (b : Fin d → ℤ) :
     IsCubeBaseIndex d N b ↔ ∀ r : Fin d, 0 ≤ b r ∧ b r < (N : ℤ) := Iff.rfl
+
 /-- Coordinate characterization of `IsCubeBaseIndex`. -/
 @[simp, grind =] theorem isCubeBaseIndex_iff {d N : ℕ} {b : Fin d → ℤ} :
     IsCubeBaseIndex d N b ↔ ∀ r : Fin d, 0 ≤ b r ∧ b r < (N : ℤ) := Iff.rfl
+
 /-- Decidability of `IsCubeBaseIndex d N`. -/
 instance instDecidablePredIsCubeBaseIndex (d N : ℕ) : DecidablePred (IsCubeBaseIndex d N) :=
   fun _ ↦ inferInstanceAs (Decidable (∀ _ : Fin d, _))
@@ -213,12 +216,15 @@ instance instDecidablePredIsCubeBaseIndex (d N : ℕ) : DecidablePred (IsCubeBas
 /-- Finite set $\{0, \dots, N - 1\}^d$ of subcube base indices at resolution $N$. -/
 def cubeBaseFinset (d N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Ico (0 : ℤ) (N : ℤ)
+
 /-- Definitional expansion of `cubeBaseFinset`. -/
 theorem cubeBaseFinset_def (d N : ℕ) :
     cubeBaseFinset d N = Fintype.piFinset fun _ : Fin d ↦ Finset.Ico (0 : ℤ) (N : ℤ) := rfl
+
 /-- Membership characterization for `cubeBaseFinset d N`. -/
 @[simp, grind =] theorem mem_cubeBaseFinset_iff {d N : ℕ} {b : Fin d → ℤ} :
     b ∈ cubeBaseFinset d N ↔ IsCubeBaseIndex d N b := by simp [cubeBaseFinset, Fintype.mem_piFinset]
+
 /-- There are $N^d$ subcube base indices in `cubeBaseFinset d N`. -/
 @[simp] theorem card_cubeBaseFinset (d N : ℕ) : (cubeBaseFinset d N).card = N ^ d := by
   simp [cubeBaseFinset]
@@ -226,14 +232,17 @@ theorem cubeBaseFinset_def (d N : ℕ) :
 /-- For $1 \le N$, the zero tuple is a valid subcube base index. -/
 theorem isCubeBaseIndex_zero {d N : ℕ} (hN : 1 ≤ N) : IsCubeBaseIndex d N 0 :=
   fun _ ↦ ⟨le_rfl, by simp only [Pi.zero_apply]; exact_mod_cast hN⟩
+
 /-- Positive non-vacuity witness for `IsCubeBaseIndex` in positive dimension and resolution. -/
 theorem exists_isCubeBaseIndex (d N : ℕ) :
     ∃ b : Fin (d + 1) → ℤ, IsCubeBaseIndex (d + 1) (N + 1) b :=
   ⟨0, isCubeBaseIndex_zero (Nat.le_add_left 1 N)⟩
+
 /-- Negative non-tautology witness for `IsCubeBaseIndex` in positive dimension. -/
 theorem exists_not_isCubeBaseIndex (d N : ℕ) :
     ∃ b : Fin (d + 1) → ℤ, ¬ IsCubeBaseIndex (d + 1) N b :=
   ⟨fun _ ↦ -1, fun h ↦ by have h0 := (h 0).1; dsimp only at h0; omega⟩
+
 /-- Nontriviality of the subtype of subcube base indices for dimension $d + 1$ and resolution
 $N + 2$. -/
 instance instNontrivialSubtypeIsCubeBaseIndex (d N : ℕ) :
@@ -244,12 +253,15 @@ instance instNontrivialSubtypeIsCubeBaseIndex (d N : ℕ) :
 
 /-- Cube grid index predicate $0 \le z(r) \le N$ for all $r \in \mathrm{Fin}(d)$. -/
 def IsCubeGridIndex (d N : ℕ) (z : Fin d → ℤ) : Prop := ∀ r : Fin d, 0 ≤ z r ∧ z r ≤ (N : ℤ)
+
 /-- Definitional expansion of `IsCubeGridIndex`. -/
 theorem isCubeGridIndex_def (d N : ℕ) (z : Fin d → ℤ) :
     IsCubeGridIndex d N z ↔ ∀ r : Fin d, 0 ≤ z r ∧ z r ≤ (N : ℤ) := Iff.rfl
+
 /-- Coordinate characterization of `IsCubeGridIndex`. -/
 @[simp, grind =] theorem isCubeGridIndex_iff {d N : ℕ} {z : Fin d → ℤ} :
     IsCubeGridIndex d N z ↔ ∀ r : Fin d, 0 ≤ z r ∧ z r ≤ (N : ℤ) := Iff.rfl
+
 /-- Decidability of `IsCubeGridIndex d N`. -/
 instance instDecidablePredIsCubeGridIndex (d N : ℕ) : DecidablePred (IsCubeGridIndex d N) :=
   fun _ ↦ inferInstanceAs (Decidable (∀ _ : Fin d, _))
@@ -257,13 +269,16 @@ instance instDecidablePredIsCubeGridIndex (d N : ℕ) : DecidablePred (IsCubeGri
 /-- Finite set $\{0, \dots, N\}^d$ of cube grid indices at resolution $N$. -/
 def cubeGridFinset (d N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (0 : ℤ) (N : ℤ)
+
 /-- Definitional expansion of `cubeGridFinset`. -/
 theorem cubeGridFinset_def (d N : ℕ) :
     cubeGridFinset d N = Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (0 : ℤ) (N : ℤ) := rfl
+
 /-- Membership characterization for `cubeGridFinset d N`. -/
 @[simp, grind =] theorem mem_cubeGridFinset_iff {d N : ℕ} {z : Fin d → ℤ} :
     z ∈ cubeGridFinset d N ↔ IsCubeGridIndex d N z := by
   simp [cubeGridFinset, Fintype.mem_piFinset]
+
 /-- There are $(N + 1)^d$ cube grid indices in `cubeGridFinset d N`. -/
 @[simp] theorem card_cubeGridFinset (d N : ℕ) : (cubeGridFinset d N).card = (N + 1) ^ d := by
   simp [cubeGridFinset]
@@ -271,13 +286,16 @@ theorem cubeGridFinset_def (d N : ℕ) :
 /-- The zero tuple is a cube grid index for every dimension $d$ and resolution $N$. -/
 theorem isCubeGridIndex_zero (d N : ℕ) : IsCubeGridIndex d N 0 :=
   fun _ ↦ ⟨le_rfl, Nat.cast_nonneg N⟩
+
 /-- Positive non-vacuity witness for `IsCubeGridIndex` in positive dimension. -/
 theorem exists_isCubeGridIndex (d N : ℕ) :
     ∃ z : Fin (d + 1) → ℤ, IsCubeGridIndex (d + 1) N z := ⟨0, isCubeGridIndex_zero (d + 1) N⟩
+
 /-- Negative non-tautology witness for `IsCubeGridIndex` in positive dimension. -/
 theorem exists_not_isCubeGridIndex (d N : ℕ) :
     ∃ z : Fin (d + 1) → ℤ, ¬ IsCubeGridIndex (d + 1) N z :=
   ⟨fun _ ↦ -1, fun h ↦ by have h0 := (h 0).1; dsimp only at h0; omega⟩
+
 /-- Nontriviality of the subtype of cube grid indices for dimension $d + 1$ and resolution
 $N + 1$. -/
 instance instNontrivialSubtypeIsCubeGridIndex (d N : ℕ) :
@@ -299,12 +317,15 @@ theorem forall_isCubeGridIndex_kuhnVertex_iff {d N : ℕ} {b : Fin d → ℤ} {�
 /-- Scaled Euclidean lattice point $z / N \in \mathbb{R}^d$ at resolution $N$. -/
 noncomputable def freudenthalGridPoint (d N : ℕ) (z : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun r ↦ (z r : ℝ) / (N : ℝ))
+
 /-- Definitional expansion of `freudenthalGridPoint`. -/
 theorem freudenthalGridPoint_def (d N : ℕ) (z : Fin d → ℤ) :
     freudenthalGridPoint d N z = WithLp.toLp 2 (fun r ↦ (z r : ℝ) / (N : ℝ)) := rfl
+
 /-- Coordinate evaluation of `freudenthalGridPoint`. -/
 @[simp, grind =] theorem freudenthalGridPoint_apply (d N : ℕ) (z : Fin d → ℤ) (r : Fin d) :
     freudenthalGridPoint d N z r = (z r : ℝ) / (N : ℝ) := rfl
+
 /-- `freudenthalGridPoint` maps the zero integer tuple to the origin. -/
 @[simp] theorem freudenthalGridPoint_zero (d N : ℕ) : freudenthalGridPoint d N 0 = 0 := by
   ext r; simp
@@ -343,19 +364,23 @@ theorem freudenthalGridPoint_mem_unitCubeOpen_iff {d N : ℕ} (hN : 1 ≤ N) {z 
 of the Freudenthal–Kuhn $d$-simplex $(b, \pi)$ at resolution $N$. -/
 noncomputable def freudenthalVertex (d N : ℕ) (b : Fin d → ℤ) (π : Equiv.Perm (Fin d))
     (k : Fin (d + 1)) : EuclideanSpace ℝ (Fin d) := freudenthalGridPoint d N (kuhnVertex b π k)
+
 /-- Definitional expansion of `freudenthalVertex`. -/
 theorem freudenthalVertex_def (d N : ℕ) (b : Fin d → ℤ) (π : Equiv.Perm (Fin d))
     (k : Fin (d + 1)) : freudenthalVertex d N b π k = freudenthalGridPoint d N (kuhnVertex b π k) :=
   rfl
+
 /-- Coordinate formula for `freudenthalVertex d N b π k`. -/
 @[simp, grind =] theorem freudenthalVertex_apply (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) (r : Fin d) : freudenthalVertex d N b π k r =
       ((b r : ℝ) + if (π.symm r : ℕ) < (k : ℕ) then 1 else 0) / (N : ℝ) := by
   simp [freudenthalVertex_def]
+
 /-- Initial vertex identity $v_0(b, \pi) = b / N$. -/
 @[simp, grind =] theorem freudenthalVertex_zero (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) : freudenthalVertex d N b π 0 = freudenthalGridPoint d N b := by
   rw [freudenthalVertex_def, kuhnVertex_zero]
+
 /-- Final vertex identity $v_d(b, \pi) = (b + \mathbf{1}) / N$. -/
 @[simp, grind =] theorem freudenthalVertex_last (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) :
@@ -429,10 +454,12 @@ resolution $1 \le N$. -/
 noncomputable def freudenthalSimplex (d N : ℕ) (hN : 1 ≤ N) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d :=
   ⟨freudenthalVertex d N b π, affineIndependent_freudenthalVertex hN b π⟩
+
 /-- Definitional expansion of `freudenthalSimplex`. -/
 theorem freudenthalSimplex_def (d N : ℕ) (hN : 1 ≤ N) (b : Fin d → ℤ) (π : Equiv.Perm (Fin d)) :
     freudenthalSimplex d N hN b π =
       ⟨freudenthalVertex d N b π, affineIndependent_freudenthalVertex hN b π⟩ := rfl
+
 /-- Vertex family of `freudenthalSimplex d N hN b π`. -/
 @[simp, grind =] theorem freudenthalSimplex_points (d N : ℕ) (hN : 1 ≤ N) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) :
@@ -1101,18 +1128,21 @@ noncomputable def freudenthalSubcubeIsometry (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) : EuclideanSpace ℝ (Fin d) ≃ᵃⁱ[ℝ] EuclideanSpace ℝ (Fin d) :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ π).toAffineIsometryEquiv.trans
     (AffineIsometryEquiv.constVAdd ℝ (EuclideanSpace ℝ (Fin d)) (freudenthalGridPoint d N b))
+
 /-- Definitional expansion of `freudenthalSubcubeIsometry`. -/
 theorem freudenthalSubcubeIsometry_def (d N : ℕ) (b : Fin d → ℤ) (π : Equiv.Perm (Fin d)) :
     freudenthalSubcubeIsometry d N b π =
       (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ π).toAffineIsometryEquiv.trans
         (AffineIsometryEquiv.constVAdd ℝ (EuclideanSpace ℝ (Fin d))
           (freudenthalGridPoint d N b)) := rfl
+
 /-- Coordinate evaluation of `freudenthalSubcubeIsometry`. -/
 @[simp, grind =] theorem freudenthalSubcubeIsometry_apply (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) (x : EuclideanSpace ℝ (Fin d)) (r : Fin d) :
     freudenthalSubcubeIsometry d N b π x r = freudenthalGridPoint d N b r + x (π.symm r) := by
   simp [freudenthalSubcubeIsometry_def, LinearIsometryEquiv.piLpCongrLeft_apply,
     Equiv.piCongrLeft'_apply]
+
 /-- Inverse coordinate evaluation of `freudenthalSubcubeIsometry`. -/
 @[simp, grind =] theorem freudenthalSubcubeIsometry_symm_apply (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) (y : EuclideanSpace ℝ (Fin d)) (r : Fin d) :
@@ -1121,16 +1151,19 @@ theorem freudenthalSubcubeIsometry_def (d N : ℕ) (b : Fin d → ℤ) (π : Equ
   have h := congrArg (fun u : EuclideanSpace ℝ (Fin d) ↦ u (π r))
     ((freudenthalSubcubeIsometry d N b π).apply_symm_apply y)
   simp only [freudenthalSubcubeIsometry_apply, Equiv.symm_apply_apply] at h; linarith
+
 /-- Identity specialization `freudenthalSubcubeIsometry d N 0 1 = refl`. -/
 @[simp] theorem freudenthalSubcubeIsometry_zero_one (d N : ℕ) :
     freudenthalSubcubeIsometry d N 0 1 = AffineIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin d)) := by
   ext x r; simp; rfl
+
 /-- Composition of origin coordinate-permutation isometry with `freudenthalSubcubeIsometry`. -/
 theorem freudenthalSubcubeIsometry_zero_trans (d N : ℕ) (b : Fin d → ℤ)
     (π₁ π₂ : Equiv.Perm (Fin d)) :
     (freudenthalSubcubeIsometry d N 0 π₁).trans (freudenthalSubcubeIsometry d N b π₂) =
       freudenthalSubcubeIsometry d N b (π₂ * π₁) := by
   ext x r; simp [Equiv.Perm.mul_def]
+
 /-- `freudenthalSubcubeIsometry d N b π` sends each vertex of $(0, 1)$ to $(b, \pi)$. -/
 @[simp] theorem freudenthalSubcubeIsometry_freudenthalVertex (d N : ℕ) (b : Fin d → ℤ)
     (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) :

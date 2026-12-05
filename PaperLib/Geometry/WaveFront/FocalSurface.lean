@@ -61,6 +61,7 @@ orthogonal to `partialU r q` and `partialV r q` for all `q` in a neighborhood of
 def IsRegularFrontalAt (r n : ℝ² → ℝ³) (p : ℝ²) : Prop :=
   ContDiffAt ℝ 2 r p ∧ ContDiffAt ℝ 1 n p ∧ Injective (fderiv ℝ r p) ∧
     ∀ᶠ q in 𝓝 p, ‖n q‖ = 1 ∧ inner ℝ (partialU r q) (n q) = 0 ∧ inner ℝ (partialV r q) (n q) = 0
+
 theorem isRegularFrontalAt_def (r n : ℝ² → ℝ³) (p : ℝ²) :
     IsRegularFrontalAt r n p ↔ ContDiffAt ℝ 2 r p ∧ ContDiffAt ℝ 1 n p ∧
       Injective (fderiv ℝ r p) ∧ ∀ᶠ q in 𝓝 p, ‖n q‖ = 1 ∧
@@ -71,20 +72,25 @@ variable {r n : ℝ² → ℝ³} {p : ℝ²}
 /-- The parametrization `r` of an oriented regular frontal `(r, n)` at `p` is $C^2$ at `p`. -/
 theorem IsRegularFrontalAt.contDiffAt_surface (h : IsRegularFrontalAt r n p) :
     ContDiffAt ℝ 2 r p := h.1
+
 /-- The unit normal field `n` of an oriented regular frontal `(r, n)` at `p` is $C^1$ at `p`. -/
 theorem IsRegularFrontalAt.contDiffAt_normal (h : IsRegularFrontalAt r n p) :
     ContDiffAt ℝ 1 n p := h.2.1
+
 /-- If `(r, n)` is an oriented regular frontal at `p`, then `fderiv ℝ r p` is injective. -/
 theorem IsRegularFrontalAt.injective_fderiv (h : IsRegularFrontalAt r n p) :
     Injective (fderiv ℝ r p) := h.2.2.1
+
 /-- Near an oriented regular frontal point `p`, `n` has unit norm and is orthogonal to
 `partialU r` and `partialV r`. -/
 theorem IsRegularFrontalAt.eventually_ortho (h : IsRegularFrontalAt r n p) :
     ∀ᶠ q in 𝓝 p, ‖n q‖ = 1 ∧ inner ℝ (partialU r q) (n q) = 0 ∧ inner ℝ (partialV r q) (n q) = 0 :=
   h.2.2.2
+
 /-- At an oriented regular frontal point `p`, the normal `n p` satisfies `‖n p‖ = 1`. -/
 theorem IsRegularFrontalAt.norm_normal (h : IsRegularFrontalAt r n p) : ‖n p‖ = 1 :=
   h.eventually_ortho.self_of_nhds.1
+
 /-- At an oriented regular frontal point `p`, each coordinate tangent `paramTangent r p i` is
 orthogonal to `n p`. -/
 theorem IsRegularFrontalAt.inner_paramTangent_normal (h : IsRegularFrontalAt r n p) (i : Fin 2) :
@@ -92,6 +98,7 @@ theorem IsRegularFrontalAt.inner_paramTangent_normal (h : IsRegularFrontalAt r n
   fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one]
   · rw [← partialU_eq_paramTangent]; exact h.eventually_ortho.self_of_nhds.2.1
   · rw [← partialV_eq_paramTangent]; exact h.eventually_ortho.self_of_nhds.2.2
+
 /-- At an oriented regular frontal point `p`, `n p` lies in the orthogonal complement
 `(fderiv ℝ r p).rangeᗮ` of the tangent plane. -/
 theorem IsRegularFrontalAt.normal_mem_orthogonal_range_fderiv (h : IsRegularFrontalAt r n p) :
@@ -99,19 +106,23 @@ theorem IsRegularFrontalAt.normal_mem_orthogonal_range_fderiv (h : IsRegularFron
   ContinuousLinearMap.coe_coe, fderiv_apply_fin_two, inner_add_right, real_inner_smul_right,
   real_inner_smul_right, real_inner_comm (paramTangent r p 0) (n p), h.inner_paramTangent_normal 0,
   real_inner_comm (paramTangent r p 1) (n p), h.inner_paramTangent_normal 1]; simp
+
 /-- At an oriented regular frontal point `p`, `normalCross r p` is nonzero. -/
 theorem IsRegularFrontalAt.normalCross_ne_zero (h : IsRegularFrontalAt r n p) :
     normalCross r p ≠ 0 := (injective_fderiv_iff_normalCross_ne_zero r p).mp h.injective_fderiv
+
 /-- At an oriented regular frontal point `p`, `firstFundForm r p` is symmetric positive
 definite. -/
 theorem IsRegularFrontalAt.firstFundForm_posDef (h : IsRegularFrontalAt r n p) :
     (firstFundForm r p).PosDef := (firstFundForm_posDef_iff r p).mpr h.injective_fderiv
+
 /-- Reversing the normal field `n ↦ -n` preserves `IsRegularFrontalAt` at `p`. -/
 theorem IsRegularFrontalAt.neg (h : IsRegularFrontalAt r n p) :
     IsRegularFrontalAt r (fun q ↦ -n q) p :=
   ⟨h.contDiffAt_surface, h.contDiffAt_normal.neg, h.injective_fderiv,
     h.eventually_ortho.mono fun _ ⟨hn1, hu, hv⟩ ↦ ⟨by rwa [norm_neg],
       by rw [inner_neg_right, hu, neg_zero], by rw [inner_neg_right, hv, neg_zero]⟩⟩
+
 /-- If `(r, n)` is a smooth frontal on an open set `U` containing `p` and `fderiv ℝ r p` is
 injective, then `(r, n)` is an oriented regular frontal at `p`. -/
 theorem IsFrontalOn.isRegularFrontalAt {U : Set ℝ²} (hf : IsFrontalOn r n U) (hp : p ∈ U)
@@ -120,12 +131,14 @@ theorem IsFrontalOn.isRegularFrontalAt {U : Set ℝ²} (hf : IsFrontalOn r n U) 
   ⟨(hf.contDiffOn_front.contDiffAt hmem).of_le (by simp),
     (hf.contDiffOn_normal.contDiffAt hmem).of_le (by simp), hinj, eventually_of_mem hmem fun _ hq ↦
       ⟨hf.norm_normal_eq_one hq, hf.inner_partialU_normal hq, hf.inner_partialV_normal hq⟩⟩
+
 private lemma contDiffAt_normalCross (hr : ContDiffAt ℝ 2 r p) :
     ContDiffAt ℝ 1 (normalCross r) p := by
   rw [show normalCross r = fun q ↦ cross3 (partialU r q) (partialV r q) from funext fun q ↦ by
     rw [normalCross_def, cross3_def, partialU_eq_paramTangent, partialV_eq_paramTangent]]
   exact (contDiff_cross3_prod.contDiffAt.of_le (by simp)).comp p
     ((hr.partialU (m := 1) (by norm_num)).prodMk (hr.partialV (m := 1) (by norm_num)))
+
 /-- If `r : ℝ² → ℝ³` is $C^2$ at `p` and `normalCross r p ≠ 0`, then `unitNormal r` is $C^1$ at
 `p`. -/
 theorem contDiffAt_unitNormal (hr : ContDiffAt ℝ 2 r p) (hnc : normalCross r p ≠ 0) :
@@ -134,6 +147,7 @@ theorem contDiffAt_unitNormal (hr : ContDiffAt ℝ 2 r p) (hnc : normalCross r p
   rw [show unitNormal r = fun q ↦ ‖normalCross r q‖⁻¹ • normalCross r q from
     funext fun q ↦ unitNormal_def r q]
   exact ((hcross.norm ℝ hnc).inv (norm_ne_zero_iff.mpr hnc)).smul hcross
+
 /-- If `r : ℝ² → ℝ³` is $C^2$ at `p` and `normalCross r p ≠ 0`, then `(r, unitNormal r)` is an
 oriented regular frontal at `p`. -/
 theorem isRegularFrontalAt_unitNormal (hr : ContDiffAt ℝ 2 r p) (hnc : normalCross r p ≠ 0) :
@@ -143,6 +157,7 @@ theorem isRegularFrontalAt_unitNormal (hr : ContDiffAt ℝ 2 r p) (hnc : normalC
       rw [partialU_eq_paramTangent, partialV_eq_paramTangent]
       exact ⟨norm_unitNormal_of_ne_zero hq, inner_paramTangent_unitNormal r q 0,
         inner_paramTangent_unitNormal r q 1⟩⟩
+
 /-- If `r : ℝ² → ℝ³` is $C^2$ at `p` and `normalCross r p ≠ 0`, then `(r, -unitNormal r)` is an
 oriented regular frontal at `p`. -/
 theorem isRegularFrontalAt_neg_unitNormal (hr : ContDiffAt ℝ 2 r p) (hnc : normalCross r p ≠ 0) :
@@ -153,23 +168,29 @@ end BasicAPI
 `B_{ij}(p) = ⟪paramSecondDeriv r p i j, n p⟫`. -/
 def orientedSecondFundForm (r n : ℝ² → ℝ³) (p : ℝ²) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ inner ℝ (paramSecondDeriv r p i j) (n p)
+
 theorem orientedSecondFundForm_def (r n : ℝ² → ℝ³) (p : ℝ²) : orientedSecondFundForm r n p =
     Matrix.of fun i j ↦ inner ℝ (paramSecondDeriv r p i j) (n p) := rfl
+
 @[simp, grind =] theorem orientedSecondFundForm_apply (r n : ℝ² → ℝ³) (p : ℝ²) (i j : Fin 2) :
     orientedSecondFundForm r n p i j = inner ℝ (paramSecondDeriv r p i j) (n p) := rfl
+
 /-- If `r : ℝ² → ℝ³` is $C^2$ at `p`, then `orientedSecondFundForm r n p` is symmetric for any
 normal field `n : ℝ² → ℝ³`. -/
 theorem orientedSecondFundForm_isSymm {r : ℝ² → ℝ³} {p : ℝ²} (hr : ContDiffAt ℝ 2 r p)
     (n : ℝ² → ℝ³) : (orientedSecondFundForm r n p).IsSymm := by
   ext i j; simp [paramSecondDeriv_comm hr]
+
 /-- Reversing the normal field `n ↦ -n` negates `orientedSecondFundForm r n p`. -/
 theorem orientedSecondFundForm_neg (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedSecondFundForm r (fun q ↦ -n q) p = -orientedSecondFundForm r n p := by ext i j; simp
+
 /-- With respect to the cross-product unit normal `unitNormal r`, `orientedSecondFundForm`
 coincides with `ParametricSurface.secondFundFormMat`. -/
 theorem orientedSecondFundForm_unitNormal (r : ℝ² → ℝ³) (p : ℝ²) :
     orientedSecondFundForm r (unitNormal r) p = secondFundFormMat r p := by
   ext i j; rw [orientedSecondFundForm_apply, secondFundFormMat_apply]
+
 /-- **Weingarten bilinear identity**: if `r` is $C^2$ at `p`, `n` is differentiable at `p`, and
 `partialU r` and `partialV r` are orthogonal to `n` near `p`, then
 `orientedSecondFundForm r n p i j = -⟪paramTangent r p i, paramTangent n p j⟫`. -/
@@ -199,6 +220,7 @@ theorem orientedSecondFundForm_eq_neg_inner_paramTangent {r n : ℝ² → ℝ³}
       rw [partialV_def, hev.fderiv_eq]; simp
     rw [partialV_inner hri hn, partialV_def, partialV_def, ← paramSecondDeriv_def,
       ← paramTangent_def] at h0; linarith
+
 /-- At an oriented regular frontal point `p`, the `(i, j)` entry of `orientedSecondFundForm r n p`
 equals `-⟪paramTangent r p i, paramTangent n p j⟫`. -/
 theorem IsRegularFrontalAt.orientedSecondFundForm_apply_eq_neg_inner {r n : ℝ² → ℝ³} {p : ℝ²}
@@ -211,12 +233,15 @@ theorem IsRegularFrontalAt.orientedSecondFundForm_apply_eq_neg_inner {r n : ℝ�
 `(r, n)` at `p : ℝ²` (vanishing when `firstFundForm r p` is singular). -/
 def orientedShapeMatrix (r n : ℝ² → ℝ³) (p : ℝ²) : Matrix (Fin 2) (Fin 2) ℝ :=
   (firstFundForm r p)⁻¹ * orientedSecondFundForm r n p
+
 theorem orientedShapeMatrix_def (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedShapeMatrix r n p = (firstFundForm r p)⁻¹ * orientedSecondFundForm r n p := rfl
+
 /-- Reversing the normal field `n ↦ -n` negates `orientedShapeMatrix r n p`. -/
 theorem orientedShapeMatrix_neg (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedShapeMatrix r (fun q ↦ -n q) p = -orientedShapeMatrix r n p := by
   rw [orientedShapeMatrix_def, orientedShapeMatrix_def, orientedSecondFundForm_neg, Matrix.mul_neg]
+
 /-- With respect to `unitNormal r`, `orientedShapeMatrix` equals `-weingartenMatrix r p`. -/
 theorem orientedShapeMatrix_unitNormal (r : ℝ² → ℝ³) (p : ℝ²) :
     orientedShapeMatrix r (unitNormal r) p = -weingartenMatrix r p := by
@@ -256,11 +281,13 @@ private lemma normal_eq_smul_unitNormal (h : IsRegularFrontalAt r n p) :
     conv_lhs => rw [heq]; rw [norm_smul, Real.norm_eq_abs]
   rw [h.norm_normal, norm_unitNormal_of_ne_zero h.normalCross_ne_zero, mul_one] at hnorm
   exact ⟨heq, by rw [← sq_abs, ← hnorm, one_pow]⟩
+
 private lemma eq_zero_of_inner_paramTangent_normal (h : IsRegularFrontalAt r n p) {w : ℝ³}
     (htang : ∀ k : Fin 2, inner ℝ (paramTangent r p k) w = 0) (hnorm : inner ℝ w (n p) = 0) :
     w = 0 := eq_zero_of_inner_proj_basis
   ((injective_fderiv_iff_linearIndependent_paramTangent r p).mp h.injective_fderiv)
   h.norm_normal h.inner_paramTangent_normal htang hnorm
+
 /-- At an oriented regular frontal point `p`, `orientedShapeMatrix r n p` is the matrix of the
 extrinsic shape operator `TauCeti.shapeOperator r p (n p)` in the standard basis of `ℝ²`. -/
 theorem IsRegularFrontalAt.orientedShapeMatrix_eq_toMatrix_shapeOperator
@@ -274,6 +301,7 @@ theorem IsRegularFrontalAt.orientedShapeMatrix_eq_toMatrix_shapeOperator
   have hW := weingartenMatrix_eq_neg_toMatrix_shapeOperator h.contDiffAt_surface; dsimp only at hW
   rw [orientedShapeMatrix_def, hB, Matrix.mul_smul, ← neg_neg (_ * _), ← Matrix.neg_mul,
     ← weingartenMatrix_def, hW, neg_neg, ← map_smul, ← TauCeti.shapeOperator_smul, ← hn_eq]
+
 /-- **Weingarten coordinate derivative equation**: if `(r, n)` is an oriented regular frontal at
 `p`, then `paramTangent n p j = -∑ i, orientedShapeMatrix r n p i j • paramTangent r p i`. -/
 theorem IsRegularFrontalAt.paramTangent_normal_eq (h : IsRegularFrontalAt r n p) (j : Fin 2) :
@@ -303,6 +331,7 @@ theorem IsRegularFrontalAt.paramTangent_normal_eq (h : IsRegularFrontalAt r n p)
   · rw [inner_add_left, hdn_orth, zero_add, Fin.sum_univ_two, inner_add_left,
       real_inner_smul_left, real_inner_smul_left, h.inner_paramTangent_normal 0,
       h.inner_paramTangent_normal 1]; simp
+
 private lemma shapeOperator_apply_eq_mulVec (h : IsRegularFrontalAt r n p) (u : ℝ²) :
     ofLp (TauCeti.shapeOperator r p (n p) u) = orientedShapeMatrix r n p *ᵥ ofLp u := by
   let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis; ext i
@@ -311,6 +340,7 @@ private lemma shapeOperator_apply_eq_mulVec (h : IsRegularFrontalAt r n p) (u : 
     ext j; simp [b, OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr],
     ← h.orientedShapeMatrix_eq_toMatrix_shapeOperator] at hv
   simpa [b, OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr] using hv.symm
+
 /-- **Weingarten Fréchet derivative equation**: if `(r, n)` is an oriented regular frontal at `p`,
 then `fderiv ℝ n p v = -fderiv ℝ r p (TauCeti.shapeOperator r p (n p) v)` for every `v : ℝ²`. -/
 theorem IsRegularFrontalAt.fderiv_normal_eq (h : IsRegularFrontalAt r n p) (v : ℝ²) :
@@ -325,35 +355,43 @@ theorem IsRegularFrontalAt.fderiv_normal_eq (h : IsRegularFrontalAt r n p) (v : 
 `(r, n)` at `p : ℝ²`. -/
 def orientedMeanCurvature (r n : ℝ² → ℝ³) (p : ℝ²) : ℝ :=
   (1 / 2 : ℝ) * (orientedShapeMatrix r n p).trace
+
 theorem orientedMeanCurvature_def (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedMeanCurvature r n p = (1 / 2 : ℝ) * (orientedShapeMatrix r n p).trace := rfl
+
 /-- The **oriented Gaussian curvature** `K(p) = (orientedShapeMatrix r n p).det` of `(r, n)` at
 `p : ℝ²`. -/
 def orientedGaussCurvature (r n : ℝ² → ℝ³) (p : ℝ²) : ℝ := (orientedShapeMatrix r n p).det
+
 theorem orientedGaussCurvature_def (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedGaussCurvature r n p = (orientedShapeMatrix r n p).det := rfl
+
 /-- Reversing the normal field `n ↦ -n` negates `orientedMeanCurvature r n p`. -/
 theorem orientedMeanCurvature_neg (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedMeanCurvature r (fun q ↦ -n q) p = -orientedMeanCurvature r n p := by
   rw [orientedMeanCurvature_def, orientedMeanCurvature_def, orientedShapeMatrix_neg,
     Matrix.trace_neg]; ring
+
 /-- With respect to `unitNormal r`, `orientedMeanCurvature` coincides with
 `ParametricSurface.meanCurvature`. -/
 theorem orientedMeanCurvature_unitNormal (r : ℝ² → ℝ³) (p : ℝ²) :
     orientedMeanCurvature r (unitNormal r) p = meanCurvature r p := by
   rw [orientedMeanCurvature_def, orientedShapeMatrix_unitNormal, Matrix.trace_neg,
     meanCurvature_def]; ring
+
 /-- Reversing the normal field `n ↦ -n` leaves `orientedGaussCurvature r n p` invariant. -/
 theorem orientedGaussCurvature_neg (r n : ℝ² → ℝ³) (p : ℝ²) :
     orientedGaussCurvature r (fun q ↦ -n q) p = orientedGaussCurvature r n p := by
   rw [orientedGaussCurvature_def, orientedGaussCurvature_def, orientedShapeMatrix_neg,
     Matrix.det_neg, Fintype.card_fin, neg_one_pow_two, one_mul]
+
 /-- With respect to `unitNormal r`, `orientedGaussCurvature` coincides with
 `ParametricSurface.gaussCurvature`. -/
 theorem orientedGaussCurvature_unitNormal (r : ℝ² → ℝ³) (p : ℝ²) :
     orientedGaussCurvature r (unitNormal r) p = gaussCurvature r p := by
   rw [orientedGaussCurvature_def, orientedShapeMatrix_unitNormal, Matrix.det_neg,
     Fintype.card_fin, neg_one_pow_two, one_mul, gaussCurvature_def]
+
 /-- If `(r, n)` is an oriented regular frontal at `p`, then `orientedGaussCurvature r n p` equals
 the classical Gaussian curvature `gaussCurvature r p`. -/
 theorem IsRegularFrontalAt.orientedGaussCurvature_eq_gaussCurvature (h : IsRegularFrontalAt r n p) :
@@ -365,6 +403,7 @@ theorem IsRegularFrontalAt.orientedGaussCurvature_eq_gaussCurvature (h : IsRegul
       Matrix.smul_apply, secondFundFormMat_apply, smul_eq_mul]
   rw [orientedGaussCurvature_def, hS, Matrix.det_smul, Matrix.det_neg, Fintype.card_fin,
     hc2, neg_one_pow_two, one_mul, one_mul, gaussCurvature_def]
+
 /-- If `(r, n)` is an oriented regular frontal at `p`, then `orientedGaussCurvature r n p` equals
 `(orientedSecondFundForm r n p).det / (firstFundForm r p).det`. -/
 theorem IsRegularFrontalAt.orientedGaussCurvature_eq_det_div (h : IsRegularFrontalAt r n p) :
@@ -381,13 +420,16 @@ section AmbientCurvatureAndPrincipalFrame
 /-- The tangential component `a - ⟪a, n⟫ • n` of `a : ℝ³` relative to `n : ℝ³` (equal to the
 orthogonal projection of `a` onto `nᗮ` when `‖n‖ = 1`). -/
 def tangentialProj (n a : ℝ³) : ℝ³ := a - inner ℝ a n • n
+
 theorem tangentialProj_def (n a : ℝ³) : tangentialProj n a = a - inner ℝ a n • n := rfl
+
 /-- For any unit vector `n : ℝ³` (`‖n‖ = 1`) and `a : ℝ³`, `tangentialProj n a` is orthogonal to
 `n`. -/
 theorem inner_tangentialProj_normal {n : ℝ³} (hn : ‖n‖ = 1) (a : ℝ³) :
     inner ℝ (tangentialProj n a) n = 0 := by
   rw [tangentialProj_def, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hn]
   ring
+
 /-- For any unit vector `n : ℝ³` (`‖n‖ = 1`) and `a : ℝ³`, the squared norm of `tangentialProj n a`
 satisfies `‖tangentialProj n a‖ ^ 2 = ‖a‖ ^ 2 - ⟪a, n⟫ ^ 2`. -/
 theorem norm_tangentialProj_sq {n : ℝ³} (hn : ‖n‖ = 1) (a : ℝ³) :
@@ -397,23 +439,29 @@ theorem norm_tangentialProj_sq {n : ℝ³} (hn : ‖n‖ = 1) (a : ℝ³) :
     inner_sub_left, inner_sub_right, inner_sub_right, real_inner_smul_left,
     real_inner_smul_right, real_inner_smul_left, real_inner_smul_right, real_inner_comm n a, hnn]
   ring
+
 /-- The tangent coordinate vector `(firstFundForm r p)⁻¹ *ᵥ (fun i ↦ ⟪paramTangent r p i, w⟫)` of
 an ambient vector `w : ℝ³` relative to `r` at `p : ℝ²`. -/
 def tangentCoordVec (r : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) : Fin 2 → ℝ :=
   (firstFundForm r p)⁻¹ *ᵥ fun i ↦ inner ℝ (paramTangent r p i) w
+
 theorem tangentCoordVec_def (r : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) :
     tangentCoordVec r p w = (firstFundForm r p)⁻¹ *ᵥ fun i ↦ inner ℝ (paramTangent r p i) w := rfl
+
 /-- The **ambient second fundamental quadratic form** `c ⬝ᵥ (orientedSecondFundForm r n p *ᵥ c)`
 of `(r, n)` at `p : ℝ²` evaluated on `w : ℝ³` via `c = tangentCoordVec r p w`. -/
 def ambientSecondFundForm (r n : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) : ℝ :=
   tangentCoordVec r p w ⬝ᵥ (orientedSecondFundForm r n p *ᵥ tangentCoordVec r p w)
+
 theorem ambientSecondFundForm_def (r n : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) :
     ambientSecondFundForm r n p w =
       tangentCoordVec r p w ⬝ᵥ (orientedSecondFundForm r n p *ᵥ tangentCoordVec r p w) := rfl
+
 /-- The **ambient normal curvature** `ambientSecondFundForm r n p w / ‖w‖ ^ 2` of `(r, n)` at
 `p : ℝ²` in the ambient direction `w : ℝ³` (equal to `0` when `w = 0`). -/
 def ambientNormalCurvature (r n : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) : ℝ :=
   ambientSecondFundForm r n p w / ‖w‖ ^ 2
+
 theorem ambientNormalCurvature_def (r n : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) :
     ambientNormalCurvature r n p w = ambientSecondFundForm r n p w / ‖w‖ ^ 2 := rfl
 
@@ -436,6 +484,7 @@ theorem IsRegularFrontalAt.sum_tangentCoordVec_smul_paramTangent
         mul_comm], congrFun hIc k, sub_self]
   · rw [inner_sub_left, hw, sub_zero, Fin.sum_univ_two, inner_add_left, real_inner_smul_left,
       real_inner_smul_left, h.inner_paramTangent_normal 0, h.inner_paramTangent_normal 1]; simp
+
 /-- If `fderiv ℝ r p` is injective, then `tangentCoordVec r p (fderiv ℝ r p u)` recovers the
 parameter vector `ofLp u` for every `u : ℝ²`. -/
 theorem tangentCoordVec_fderiv (hinj : Injective (fderiv ℝ r p)) (u : ℝ²) :
@@ -446,18 +495,21 @@ theorem tangentCoordVec_fderiv (hinj : Injective (fderiv ℝ r p)) (u : ℝ²) :
       firstFundForm r p *ᵥ ofLp u by ext i; rw [fderiv_eq_sum_paramTangent]; simp [
     Fin.sum_univ_two, inner_add_right, real_inner_smul_right, Matrix.mulVec, dotProduct, mul_comm],
     Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+
 /-- If `fderiv ℝ r p` is injective, evaluating `ambientSecondFundForm r n p` on `fderiv ℝ r p u`
 gives the coordinate quadratic form `ofLp u ⬝ᵥ (orientedSecondFundForm r n p *ᵥ ofLp u)`. -/
 theorem ambientSecondFundForm_fderiv (hinj : Injective (fderiv ℝ r p)) (n : ℝ² → ℝ³) (u : ℝ²) :
     ambientSecondFundForm r n p (fderiv ℝ r p u) =
       ofLp u ⬝ᵥ (orientedSecondFundForm r n p *ᵥ ofLp u) := by
   rw [ambientSecondFundForm_def, tangentCoordVec_fderiv hinj]
+
 /-- If `fderiv ℝ r p` is injective, the first fundamental quadratic form
 `ofLp u ⬝ᵥ (firstFundForm r p *ᵥ ofLp u)` is strictly positive for every nonzero `u : ℝ²`. -/
 theorem dotProduct_firstFundForm_mulVec_pos (hinj : Injective (fderiv ℝ r p)) {u : ℝ²}
     (hu : u ≠ 0) : 0 < ofLp u ⬝ᵥ (firstFundForm r p *ᵥ ofLp u) := by
   rw [← inner_fderiv_eq_dotProduct_firstFundForm_mulVec, real_inner_self_eq_norm_sq]
   have hdu : fderiv ℝ r p u ≠ 0 := fun h0 ↦ hu (hinj (by rw [h0, map_zero])); positivity
+
 /-- If `fderiv ℝ r p` is injective, `ambientNormalCurvature r n p (fderiv ℝ r p u)` equals the
 quotient `(ofLp u ⬝ᵥ (orientedSecondFundForm r n p *ᵥ ofLp u)) /
 (ofLp u ⬝ᵥ (firstFundForm r p *ᵥ ofLp u))` for every `u : ℝ²`. -/
@@ -467,6 +519,7 @@ theorem ambientNormalCurvature_fderiv (hinj : Injective (fderiv ℝ r p)) (n : �
         (ofLp u ⬝ᵥ (firstFundForm r p *ᵥ ofLp u)) := by
   rw [ambientNormalCurvature_def, ambientSecondFundForm_fderiv hinj,
     ← real_inner_self_eq_norm_sq, inner_fderiv_eq_dotProduct_firstFundForm_mulVec]
+
 /-- For any `r n : ℝ² → ℝ³`, `p : ℝ²`, and `w : ℝ³` (including `w = 0`), multiplying
 `ambientNormalCurvature r n p w` by `‖w‖ ^ 2` recovers `ambientSecondFundForm r n p w`. -/
 theorem ambientNormalCurvature_mul_norm_sq (r n : ℝ² → ℝ³) (p : ℝ²) (w : ℝ³) :
@@ -476,6 +529,7 @@ theorem ambientNormalCurvature_mul_norm_sq (r n : ℝ² → ℝ³) (p : ℝ²) (
       rw [tangentCoordVec_def]; simp only [inner_zero_right]; exact Matrix.mulVec_zero _
     simp [ambientNormalCurvature_def, ambientSecondFundForm_def, hc0]
   · rw [ambientNormalCurvature_def, div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hw))]
+
 private lemma dotProduct_orientedSecondFundForm_eq_inner_shapeOperator
     (h : IsRegularFrontalAt r n p) (u : ℝ²) : ofLp u ⬝ᵥ (orientedSecondFundForm r n p *ᵥ ofLp u) =
       inner ℝ (fderiv ℝ r p u) (fderiv ℝ r p (TauCeti.shapeOperator r p (n p) u)) := by
@@ -580,6 +634,7 @@ private lemma firstFundForm_inv_of_orthogonal (hinj : Injective (fderiv ℝ r p)
   · simp [-ParametricSurface.firstFundForm_apply, hI01]
   · simp [-ParametricSurface.firstFundForm_apply, hI10]
   · simp [-ParametricSurface.firstFundForm_apply, inv_mul_cancel₀ hI11]
+
 /-- If `r` is $C^2$ at `p`, `fderiv ℝ r p` is injective, and the off-diagonal entries
 `firstFundForm r p 0 1` and `orientedSecondFundForm r n p 0 1` vanish, then
 `orientedShapeMatrix r n p` is the diagonal matrix with diagonal entries
@@ -599,6 +654,7 @@ theorem orientedShapeMatrix_of_orthogonal (hr : ContDiffAt ℝ 2 r p)
   · simp [-ParametricSurface.firstFundForm_apply, -orientedSecondFundForm_apply, hB01]
   · simp [-ParametricSurface.firstFundForm_apply, -orientedSecondFundForm_apply, hB10]
   · simp [-ParametricSurface.firstFundForm_apply, -orientedSecondFundForm_apply, div_eq_inv_mul]
+
 /-- If `r` is $C^2$ at `p`, `fderiv ℝ r p` is injective, and the off-diagonal entries
 `firstFundForm r p 0 1` and `orientedSecondFundForm r n p 0 1` vanish, then
 `orientedMeanCurvature r n p` equals half the sum of the diagonal curvature ratios
@@ -610,6 +666,7 @@ theorem orientedMeanCurvature_of_orthogonal (hr : ContDiffAt ℝ 2 r p)
         orientedSecondFundForm r n p 1 1 / firstFundForm r p 1 1) := by
   rw [orientedMeanCurvature_def, orientedShapeMatrix_of_orthogonal hr hinj hI01 hB01,
     Matrix.trace_fin_two]; simp
+
 /-- If `r` is $C^2$ at `p`, `fderiv ℝ r p` is injective, and the off-diagonal entries
 `firstFundForm r p 0 1` and `orientedSecondFundForm r n p 0 1` vanish, then
 `orientedGaussCurvature r n p` equals the product of the diagonal curvature ratios
@@ -621,6 +678,7 @@ theorem orientedGaussCurvature_of_orthogonal (hr : ContDiffAt ℝ 2 r p)
         (orientedSecondFundForm r n p 1 1 / firstFundForm r p 1 1) := by
   rw [orientedGaussCurvature_def, orientedShapeMatrix_of_orthogonal hr hinj hI01 hB01,
     Matrix.det_fin_two]; simp
+
 /-- If `r` is $C^2$ at `p`, `fderiv ℝ r p` is injective, and the off-diagonal entries
 `firstFundForm r p 0 1` and `orientedSecondFundForm r n p 0 1` vanish, then for every `w : ℝ³`,
 `ambientSecondFundForm r n p w` decomposes diagonally as
@@ -652,6 +710,7 @@ theorem det_inv_mul_sub_smul_eq_zero_iff {G : Matrix (Fin 2) (Fin 2) ℝ} (hG : 
   rw [← show G * (G⁻¹ * B - k • (1 : Matrix (Fin 2) (Fin 2) ℝ)) = B - k • G by
     rw [Matrix.mul_sub, Matrix.mul_nonsing_inv_cancel_left _ _ hG.det_pos.ne'.isUnit,
       Matrix.mul_smul, Matrix.mul_one], Matrix.det_mul, mul_eq_zero, or_iff_right hG.det_pos.ne']
+
 /-- For `2 × 2` real matrices `G, B` with `G` positive definite and `B` symmetric, the
 characteristic discriminant `(G⁻¹ * B).trace ^ 2 - 4 * (G⁻¹ * B).det` of `G⁻¹ * B` is
 nonnegative. -/
@@ -674,6 +733,7 @@ theorem discriminant_inv_mul_nonneg {G B : Matrix (Fin 2) (Fin 2) ℝ}
     field_simp [hD.ne']
     rw [show G.det = G 0 0 * G 1 1 - G 0 1 ^ 2 by rw [Matrix.det_fin_two, hG10]; ring]; ring
   exact nonneg_of_mul_nonneg_right (by rw [hsos]; positivity) (by positivity)
+
 /-- For `2 × 2` real matrices `G, B` with `G` positive definite and `B` symmetric, the
 characteristic polynomial `(G⁻¹ * B - k • 1).det` splits over `ℝ` as `(k - k₁) * (k - k₂)` for some
 real eigenvalues `k₁, k₂ : ℝ`. -/
@@ -693,29 +753,37 @@ section ParallelFrontsAndFocalSets
 /-- The **parallel front** `parallelFront f ν t` of `(f, ν)` at signed offset `t : ℝ`, sending
 `q : ℝ²` to `f q + t • ν q`. -/
 def parallelFront (f ν : ℝ² → ℝ³) (t : ℝ) (q : ℝ²) : ℝ³ := f q + t • ν q
+
 theorem parallelFront_def (f ν : ℝ² → ℝ³) (t : ℝ) :
     parallelFront f ν t = fun q ↦ f q + t • ν q := rfl
+
 @[simp, grind =] theorem parallelFront_apply (f ν : ℝ² → ℝ³) (t : ℝ) (q : ℝ²) :
     parallelFront f ν t q = f q + t • ν q := rfl
+
 /-- Iterating `parallelFront` by signed offsets `c` and `t` equals `parallelFront f ν (c + t)`. -/
 @[simp] theorem parallelFront_parallelFront (f ν : ℝ² → ℝ³) (c t : ℝ) :
     parallelFront (parallelFront f ν c) ν t = parallelFront f ν (c + t) := by
   funext q; simp [add_assoc, add_smul]
+
 /-- If `f` and `ν` are differentiable at `p : ℝ²`, then the Fréchet derivative of
 `parallelFront f ν t` at `p` equals `fderiv ℝ f p + t • fderiv ℝ ν p`. -/
 theorem fderiv_parallelFront {f ν : ℝ² → ℝ³} {p : ℝ²}
     (hf : DifferentiableAt ℝ f p) (hν : DifferentiableAt ℝ ν p) (t : ℝ) :
     fderiv ℝ (parallelFront f ν t) p = fderiv ℝ f p + t • fderiv ℝ ν p := by
   rw [parallelFront_def]; exact (hf.hasFDerivAt.add (hν.hasFDerivAt.const_smul t)).fderiv
+
 /-- The **pointwise focal set** of `(f, ν)` at `p : ℝ²`: the set of ambient points
 `ξ = f p + t • ν p` (`t : ℝ`) at which `fderiv ℝ (parallelFront f ν t) p` is not injective. -/
 def frontalFocalSet (f ν : ℝ² → ℝ³) (p : ℝ²) : Set ℝ³ :=
   {ξ : ℝ³ | ∃ t : ℝ, ξ = f p + t • ν p ∧ ¬ Injective (fderiv ℝ (parallelFront f ν t) p)}
+
 theorem frontalFocalSet_def (f ν : ℝ² → ℝ³) (p : ℝ²) : frontalFocalSet f ν p =
     {ξ : ℝ³ | ∃ t : ℝ, ξ = f p + t • ν p ∧ ¬ Injective (fderiv ℝ (parallelFront f ν t) p)} := rfl
+
 @[simp, grind =] theorem mem_frontalFocalSet_iff (f ν : ℝ² → ℝ³) (p : ℝ²) (ξ : ℝ³) :
     ξ ∈ frontalFocalSet f ν p ↔
       ∃ t : ℝ, ξ = f p + t • ν p ∧ ¬ Injective (fderiv ℝ (parallelFront f ν t) p) := Iff.rfl
+
 /-- Replacing `f` by any parallel front `parallelFront f ν c` (`c : ℝ`) leaves the pointwise focal
 set `frontalFocalSet _ ν p` unchanged. -/
 @[simp] theorem frontalFocalSet_parallelFront (f ν : ℝ² → ℝ³) (c : ℝ) (p : ℝ²) :
@@ -743,6 +811,7 @@ private lemma not_injective_fderiv_parallelFront_iff (h : IsRegularFrontalAt f �
     ← LinearMap.ker_eq_bot, ← ne_eq, ← LinearMap.det_eq_zero_iff_ker_ne_bot,
     ← LinearMap.det_toMatrix b L, map_sub (LinearMap.toMatrix b b), LinearMap.toMatrix_id,
     map_smul (LinearMap.toMatrix b b), ← h.orientedShapeMatrix_eq_toMatrix_shapeOperator]
+
 /-- If `(f, ν)` is an oriented regular frontal at `p`, an ambient point `ξ : ℝ³` belongs to
 `frontalFocalSet f ν p` if and only if `ξ = f p + k⁻¹ • ν p` for some nonzero eigenvalue `k : ℝ`
 of `orientedShapeMatrix f ν p` (`(orientedShapeMatrix f ν p - k • 1).det = 0`). -/
@@ -766,6 +835,7 @@ theorem IsRegularFrontalAt.mem_frontalFocalSet_iff_orientedShapeMatrix
         (-k⁻¹) • (orientedShapeMatrix f ν p - k • (1 : Matrix (Fin 2) (Fin 2) ℝ)) by
       ext i j; simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; field_simp [hk]; ring,
       Matrix.det_smul, hdet, mul_zero]
+
 /-- If `(f, ν)` is an oriented regular frontal at `p`, an ambient point `ξ : ℝ³` belongs to
 `frontalFocalSet f ν p` if and only if `ξ = f p + k⁻¹ • ν p` for some nonzero `k : ℝ` satisfying
 `(orientedSecondFundForm f ν p - k • firstFundForm f p).det = 0`. -/
@@ -775,6 +845,7 @@ theorem IsRegularFrontalAt.mem_frontalFocalSet_iff_orientedSecondFundForm
   rw [h.mem_frontalFocalSet_iff_orientedShapeMatrix]
   refine exists_congr fun k ↦ and_congr_right fun _ ↦ and_congr_left fun _ ↦ ?_
   rw [orientedShapeMatrix_def]; exact det_inv_mul_sub_smul_eq_zero_iff h.firstFundForm_posDef _ k
+
 /-- If `(f, ν)` is an oriented regular frontal at `p`, an ambient point `ξ : ℝ³` belongs to
 `frontalFocalSet f ν p` if and only if `ξ = f p + t • ν p` for some nonzero `t : ℝ` such that the
 second Fréchet derivative of `y ↦ ‖f y - ξ‖ ^ 2` at `p` has nontrivial kernel. -/
@@ -809,6 +880,7 @@ private lemma fderiv_add_smul_apply (hr : DifferentiableAt ℝ r p) (hb : Differ
       (fderiv ℝ r p + (lam p • fderiv ℝ b p + (fderiv ℝ lam p).smulRight (b p))) p :=
     hr.hasFDerivAt.add (hlam.hasFDerivAt.smul hb.hasFDerivAt)
   rw [hd.fderiv]; simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply]; module
+
 /-- If `r, b : ℝ² → ℝ³` and `lam : ℝ² → ℝ` are differentiable at `p`, then shifting `r` to the
 offset map `q ↦ r q + lam q • b q` preserves the scalar triple product
 `tripleProduct3 (fderiv ℝ _ p v) (fderiv ℝ b p v) (b p)` for every `v : ℝ²`. -/
@@ -819,6 +891,7 @@ theorem tripleProduct3_fderiv_offset (hr : DifferentiableAt ℝ r p) (hb : Diffe
   rw [fderiv_add_smul_apply hr hb hlam v, tripleProduct3_add_left, tripleProduct3_add_left,
     tripleProduct3_smul_left, tripleProduct3_smul_left, tripleProduct3_self_outer,
     tripleProduct3_self_left]; ring
+
 /-- If `r, b : ℝ² → ℝ³` and `lam : ℝ² → ℝ` are differentiable at `p`, `‖b p‖ = 1`, `fderiv ℝ b p v`
 is orthogonal to `b p` for all `v`, and `lam` satisfies the eikonal differential condition
 `fderiv ℝ lam p v = -⟪fderiv ℝ r p v, b p⟫` for all `v`, then the differential of the offset map
@@ -939,6 +1012,7 @@ end ParallelFrontsAndFocalSets
 section Witnesses
 private def sphereSurf (q : ℝ²) : ℝ³ :=
   toLp 2 ![Real.cos (q 0) * Real.cos (q 1), Real.cos (q 0) * Real.sin (q 1), Real.sin (q 0)]
+
 private lemma contDiff_sphereSurf : ContDiff ℝ ∞ sphereSurf := by
   let P0 : ℝ² →L[ℝ] ℝ := PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 0
   let P1 : ℝ² →L[ℝ] ℝ := PiLp.proj (p := 2) (𝕜 := ℝ) (fun _ : Fin 2 ↦ ℝ) 1
@@ -952,6 +1026,7 @@ private lemma contDiff_sphereSurf : ContDiff ℝ ∞ sphereSurf := by
     (((Real.contDiff_cos.comp P0.contDiff).mul
       (Real.contDiff_sin.comp P1.contDiff)).smul contDiff_const)).add
     ((Real.contDiff_sin.comp P0.contDiff).smul contDiff_const)
+
 private lemma injective_fderiv_sphereSurf :
     Injective (fderiv ℝ sphereSurf (toLp 2 ![Real.pi / 4, 0])) := by
   let p₀ : ℝ² := toLp 2 ![Real.pi / 4, 0]

@@ -5,16 +5,16 @@ public import PaperLib.CategoryTheory.ModularTensorExtension.SoEvenLusztig
 /-!
 # Type-1 Weight Modules over $U_q(\mathfrak{so}_{2r})$
 
-This module defines the `ℂ`-linear monoidal category `SoEvenMod r hr t ht` of finite-dimensional
-type-1 weight modules over the Lusztig quantum group $U_q(\mathfrak{so}_{2r})$ at parameter
+This module defines the structure `SoEvenMod r hr t ht` of finite-dimensional type-1 weight
+modules over the Lusztig quantum group $U_q(\mathfrak{so}_{2r})$ at parameter
 `q = exp(π i t)` (`qDiff t ≠ 0`).
 
-Each object carries a finite weight-space decomposition via mutually orthogonal idempotents
+Each module carries a finite weight-space decomposition via mutually orthogonal idempotents
 `wtProj`, raising/lowering operators `opE`, `opF` satisfying the quantum Chevalley commutator
 relation, and vanishing of all degree-`ν` elements in the Lusztig radical `lusztigRad r t ν`.
-We establish the universal word-commutator identities `[E_i, F_w]` and `[E_w, F_i]`, a general
-unique-highest-weight criterion for radical vanishing (used on the minuscule representations),
-finite biproducts, and the `ℂ`-linear monoidal structure via the twisted coproduct `rCoprod`.
+We define the weight-diagonal, Cartan, and pivotal operators, establish weight-height nilpotency
+bounds, prove the universal word-commutator identities `[E_i, F_w]` and `[E_w, F_i]`, and prove a
+general unique-highest-weight criterion `radF_zero_of_unique_hw` for radical vanishing.
 -/
 
 @[expose] public section

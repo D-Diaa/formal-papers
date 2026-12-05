@@ -60,12 +60,14 @@ def IsApproxTangentialFDerivAt (k : ℕ) (f : E → F) (M : Set E) (L : E →L[�
     ∀ ε > (0 : ℝ), Tendsto (fun r ↦
       μHE[k] {z ∈ M ∩ closedBall x r | ε * dist z x < ‖f z - f x - L (z - x)‖} /
         volume (closedBall (0 : EuclideanSpace ℝ (Fin k)) r)) (𝓝[>] 0) (𝓝 0)
+
 /-- Unfolding definition of `MeasureTheory.IsApproxTangentialFDerivAt`. -/
 theorem isApproxTangentialFDerivAt_def (k : ℕ) (f : E → F) (M : Set E) (L : E →L[ℝ] F) (x : E) :
     IsApproxTangentialFDerivAt k f M L x = (∃ P : Submodule ℝ E,
       IsApproximateTangentPlaneAt k M x P ∧ L.comp P.starProjection = L ∧ ∀ ε > (0 : ℝ),
         Tendsto (fun r ↦ μHE[k] {z ∈ M ∩ closedBall x r | ε * dist z x < ‖f z - f x - L (z - x)‖} /
           volume (closedBall (0 : EuclideanSpace ℝ (Fin k)) r)) (𝓝[>] 0) (𝓝 0)) := rfl
+
 /-- Characterization of `MeasureTheory.IsApproxTangentialFDerivAt`. -/
 @[grind =] theorem isApproxTangentialFDerivAt_iff {k : ℕ} {f : E → F} {M : Set E}
     {L : E →L[ℝ] F} {x : E} : IsApproxTangentialFDerivAt k f M L x ↔
@@ -73,14 +75,17 @@ theorem isApproxTangentialFDerivAt_def (k : ℕ) (f : E → F) (M : Set E) (L : 
         ∀ ε > (0 : ℝ), Tendsto (fun r ↦
           μHE[k] {z ∈ M ∩ closedBall x r | ε * dist z x < ‖f z - f x - L (z - x)‖} /
             volume (closedBall (0 : EuclideanSpace ℝ (Fin k)) r)) (𝓝[>] 0) (𝓝 0) := Iff.rfl
+
 /-- A `μHE[k]`-null set admits no approximate tangential derivative at any point. -/
 theorem not_isApproxTangentialFDerivAt_of_measure_zero {k : ℕ} {f : E → F} {M : Set E}
     {L : E →L[ℝ] F} {x : E} (hM : μHE[k] M = 0) : ¬ IsApproxTangentialFDerivAt k f M L x :=
   fun ⟨_, hP, _, _⟩ ↦ not_isApproximateTangentPlaneAt_of_measure_zero hM hP
+
 /-- The empty set admits no approximate tangential derivative at any point. -/
 @[simp] theorem not_isApproxTangentialFDerivAt_empty (k : ℕ) (f : E → F) (L : E →L[ℝ] F) (x : E) :
     ¬ IsApproxTangentialFDerivAt k f (∅ : Set E) L x :=
   not_isApproxTangentialFDerivAt_of_measure_zero measure_empty
+
 /-- Approximate tangential derivatives depend only on `f|_M` at points `x ∈ M`. -/
 theorem IsApproxTangentialFDerivAt.congr_of_eqOn {k : ℕ} {f g : E → F} {M : Set E} {L : E →L[ℝ] F}
     {x : E} (h : IsApproxTangentialFDerivAt k f M L x) (hfg : EqOn g f M) (hx : x ∈ M) :
@@ -90,11 +95,13 @@ theorem IsApproxTangentialFDerivAt.congr_of_eqOn {k : ℕ} {f g : E → F} {M : 
     congrArg (μHE[k] · / volume (closedBall (0 : EuclideanSpace ℝ (Fin k)) r)) <| by
       ext z; simp only [mem_ofPred_eq, mem_inter_iff, and_congr_right_iff]
       intro hz; rw [hfg hz.1, hfg hx]⟩
+
 /-- Congruence of `IsApproxTangentialFDerivAt` for maps agreeing on `M` at `x ∈ M`. -/
 theorem isApproxTangentialFDerivAt_congr {k : ℕ} {f g : E → F} {M : Set E} {L : E →L[ℝ] F} {x : E}
     (hfg : EqOn g f M) (hx : x ∈ M) :
     IsApproxTangentialFDerivAt k g M L x ↔ IsApproxTangentialFDerivAt k f M L x :=
   ⟨fun h ↦ h.congr_of_eqOn hfg.symm hx, fun h ↦ h.congr_of_eqOn hfg hx⟩
+
 /-- A constant map has approximate tangential derivative `0` at any approximate tangent point. -/
 theorem isApproxTangentialFDerivAt_const {k : ℕ} {M : Set E} {x : E} {P : Submodule ℝ E}
     (c : F) (hP : IsApproximateTangentPlaneAt k M x P) :
@@ -110,17 +117,20 @@ theorem isApproxTangentialFDerivAt_const {k : ℕ} {M : Set E} {x : E} {P : Subm
         exact not_lt_of_ge (mul_nonneg hε.le dist_nonneg) hlt
     rw [hempty, measure_empty, ENNReal.zero_div]
   simp_rw [h0]; exact tendsto_const_nhds
+
 /-- Canonical approximate tangential derivative `D^M_k f(x) : E →L[ℝ] F`, equal to the unique
 approximate tangential derivative of `f` along `M` at `x` when both the approximate tangent
 `k`-plane and the approximate tangential derivative exist uniquely at `x`, and `0` otherwise. -/
 noncomputable def approxTangentialFDeriv (k : ℕ) (f : E → F) (M : Set E) (x : E) : E →L[ℝ] F := by
   classical exact if h : (∃! P : Submodule ℝ E, IsApproximateTangentPlaneAt k M x P) ∧
     (∃! L : E →L[ℝ] F, IsApproxTangentialFDerivAt k f M L x) then h.2.choose else 0
+
 /-- Unfolding definition of `MeasureTheory.approxTangentialFDeriv`. -/
 theorem approxTangentialFDeriv_def (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     approxTangentialFDeriv k f M x = by
       classical exact if h : (∃! P : Submodule ℝ E, IsApproximateTangentPlaneAt k M x P) ∧
         (∃! L : E →L[ℝ] F, IsApproxTangentialFDerivAt k f M L x) then h.2.choose else 0 := rfl
+
 /-- Under unique existence of both tangent `k`-plane and tangential derivative,
 `approxTangentialFDeriv k f M x` satisfies `IsApproxTangentialFDerivAt`. -/
 theorem isApproxTangentialFDerivAt_approxTangentialFDeriv_of_existsUnique {k : ℕ} {f : E → F}
@@ -128,6 +138,7 @@ theorem isApproxTangentialFDerivAt_approxTangentialFDeriv_of_existsUnique {k : �
     (hL : ∃! L : E →L[ℝ] F, IsApproxTangentialFDerivAt k f M L x) :
     IsApproxTangentialFDerivAt k f M (approxTangentialFDeriv k f M x) x := by
   classical rw [approxTangentialFDeriv_def, dite_eq_left ⟨hP, hL⟩]; exact hL.choose_spec.1
+
 /-- Identification of `approxTangentialFDeriv k f M x` under `∃!` of plane and derivative. -/
 theorem approxTangentialFDeriv_eq_of_existsUnique {k : ℕ} {f : E → F} {M : Set E} {x : E}
     {L : E →L[ℝ] F} (hP : ∃! P : Submodule ℝ E, IsApproximateTangentPlaneAt k M x P)
@@ -135,6 +146,7 @@ theorem approxTangentialFDeriv_eq_of_existsUnique {k : ℕ} {f : E → F} {M : S
     (h : IsApproxTangentialFDerivAt k f M L x) : approxTangentialFDeriv k f M x = L := by
   classical
   rw [approxTangentialFDeriv_def, dite_eq_left ⟨hP, hL⟩]; exact (hL.choose_spec.2 L h).symm
+
 /-- Explicit uniqueness characterization of `approxTangentialFDeriv k f M x`. -/
 theorem approxTangentialFDeriv_eq_of_unique {k : ℕ} {f : E → F} {M : Set E} {x : E}
     {P : Submodule ℝ E} {L : E →L[ℝ] F} (hP : IsApproximateTangentPlaneAt k M x P)
@@ -143,12 +155,14 @@ theorem approxTangentialFDeriv_eq_of_unique {k : ℕ} {f : E → F} {M : Set E} 
     (hL_uniq : ∀ L', IsApproxTangentialFDerivAt k f M L' x → L' = L) :
     approxTangentialFDeriv k f M x = L :=
   approxTangentialFDeriv_eq_of_existsUnique ⟨P, hP, hP_uniq⟩ ⟨L, hL, hL_uniq⟩ hL
+
 /-- Fallback identity `approxTangentialFDeriv k f M x = 0` when unique existence fails. -/
 theorem approxTangentialFDeriv_eq_zero_of_not {k : ℕ} {f : E → F} {M : Set E} {x : E}
     (h : ¬ ((∃! P : Submodule ℝ E, IsApproximateTangentPlaneAt k M x P) ∧
       (∃! L : E →L[ℝ] F, IsApproxTangentialFDerivAt k f M L x))) :
     approxTangentialFDeriv k f M x = 0 := by
   classical rw [approxTangentialFDeriv_def, dite_eq_right h]
+
 /-- `approxTangentialFDeriv k f M x` vanishes on the orthogonal complement of
 `approxTangentPlane k M x`, i.e., `D^M_k f(x) ∘ π^k_{M, x} = D^M_k f(x)`. -/
 @[simp] theorem approxTangentialFDeriv_comp_approxTangentProjection (k : ℕ) (f : E → F)
@@ -161,11 +175,13 @@ theorem approxTangentialFDeriv_eq_zero_of_not {k : ℕ} {f : E → F} {M : Set E
       (isApproxTangentialFDerivAt_approxTangentialFDeriv_of_existsUnique h.1 h.2)
     rw [(approxTangentProjection_eq_of_existsUnique h.1 hP).1, hcomp]
   · rw [approxTangentialFDeriv_eq_zero_of_not h, ContinuousLinearMap.zero_comp]
+
 /-- The empty set has canonical approximate tangential derivative `0` at every point. -/
 @[simp] theorem approxTangentialFDeriv_empty (k : ℕ) (f : E → F) (x : E) :
     approxTangentialFDeriv k f (∅ : Set E) x = 0 :=
   approxTangentialFDeriv_eq_zero_of_not fun ⟨⟨P, hP, _⟩, _⟩ ↦
     not_isApproximateTangentPlaneAt_empty k x P hP
+
 /-- Extension invariance of `approxTangentialFDeriv` at any `x ∈ M` under `EqOn g f M`. -/
 theorem approxTangentialFDeriv_congr {k : ℕ} {f g : E → F} {M : Set E} {x : E}
     (hfg : EqOn g f M) (hx : x ∈ M) :
@@ -190,30 +206,36 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 `approxTangentialFDeriv k f M x` restricted to `approxTangentPlane k M x`. -/
 noncomputable def approxTangentialJacobian (k : ℕ) (f : E → F) (M : Set E) (x : E) : ℝ :=
   ((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).normDet
+
 /-- Unfolding definition of `MeasureTheory.approxTangentialJacobian`. -/
 theorem approxTangentialJacobian_def (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     approxTangentialJacobian k f M x =
       ((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).normDet := rfl
+
 /-- Nonnegativity of `approxTangentialJacobian`. -/
 theorem approxTangentialJacobian_nonneg (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     0 ≤ approxTangentialJacobian k f M x := LinearMap.normDet_nonneg _
+
 /-- The empty set has tangential area Jacobian `1` (`0`-dimensional empty determinant). -/
 @[simp] theorem approxTangentialJacobian_empty (k : ℕ) (f : E → F) (x : E) :
     approxTangentialJacobian k f (∅ : Set E) x = 1 := by
   rw [approxTangentialJacobian_def, approxTangentPlane_empty]
   exact LinearMap.normDet_of_subsingleton _
+
 /-- Extension invariance of `approxTangentialJacobian` at `x ∈ M` under `EqOn g f M`. -/
 theorem approxTangentialJacobian_congr {k : ℕ} {f g : E → F} {M : Set E} {x : E}
     (hfg : EqOn g f M) (hx : x ∈ M) :
     approxTangentialJacobian k g M x = approxTangentialJacobian k f M x := by
   rw [approxTangentialJacobian_def, approxTangentialJacobian_def,
     approxTangentialFDeriv_congr hfg hx]
+
 /-- Square of `approxTangentialJacobian` as `det(S† ∘ S)` on `approxTangentPlane k M x`. -/
 theorem approxTangentialJacobian_sq [CompleteSpace F] (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     approxTangentialJacobian k f M x ^ 2 =
       (((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).adjoint.comp
         ((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL)).det :=
   ((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).normDet_sq
+
 /-- `approxTangentialJacobian` equals `√(det(S† ∘ S))` on `approxTangentPlane k M x`. -/
 theorem approxTangentialJacobian_eq_sqrt_det [CompleteSpace F] (k : ℕ) (f : E → F) (M : Set E)
     (x : E) : approxTangentialJacobian k f M x =
@@ -230,24 +252,29 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 of `approxTangentialFDeriv k f M x` restricted to `approxTangentPlane k M x`. -/
 noncomputable def approxTangentialCojacobian (k : ℕ) (f : E → F) (M : Set E) (x : E) : ℝ :=
   (((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).adjoint).normDet
+
 /-- Unfolding definition of `MeasureTheory.approxTangentialCojacobian`. -/
 theorem approxTangentialCojacobian_def (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     approxTangentialCojacobian k f M x = (((approxTangentialFDeriv k f M x).comp
       (approxTangentPlane k M x).subtypeL).adjoint).normDet := rfl
+
 /-- Nonnegativity of `approxTangentialCojacobian`. -/
 theorem approxTangentialCojacobian_nonneg (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     0 ≤ approxTangentialCojacobian k f M x := LinearMap.normDet_nonneg _
+
 /-- On the empty set, the tangential coarea Jacobian equals `0 ^ finrank ℝ F`. -/
 @[simp] theorem approxTangentialCojacobian_empty (k : ℕ) (f : E → F) (x : E) :
     approxTangentialCojacobian k f (∅ : Set E) x = 0 ^ finrank ℝ F := by
   rw [approxTangentialCojacobian_def, approxTangentialFDeriv_empty, ContinuousLinearMap.zero_comp,
     map_zero]; exact LinearMap.normDet_zero
+
 /-- Extension invariance of `approxTangentialCojacobian` at `x ∈ M` under `EqOn g f M`. -/
 theorem approxTangentialCojacobian_congr {k : ℕ} {f g : E → F} {M : Set E} {x : E}
     (hfg : EqOn g f M) (hx : x ∈ M) :
     approxTangentialCojacobian k g M x = approxTangentialCojacobian k f M x := by
   rw [approxTangentialCojacobian_def, approxTangentialCojacobian_def,
     approxTangentialFDeriv_congr hfg hx]
+
 /-- Square of `approxTangentialCojacobian` as `det(S ∘ S†)` on `F`. -/
 theorem approxTangentialCojacobian_sq (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     approxTangentialCojacobian k f M x ^ 2 =
@@ -257,12 +284,14 @@ theorem approxTangentialCojacobian_sq (k : ℕ) (f : E → F) (M : Set E) (x : E
   let S := (approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL
   have hsq : S.adjoint.normDet ^ 2 = (S.adjoint.adjoint.comp S.adjoint).det := S.adjoint.normDet_sq
   rwa [ContinuousLinearMap.adjoint_adjoint] at hsq
+
 /-- `approxTangentialCojacobian` equals `√(det(S ∘ S†))` on `F`. -/
 theorem approxTangentialCojacobian_eq_sqrt_det (k : ℕ) (f : E → F) (M : Set E) (x : E) :
     approxTangentialCojacobian k f M x =
       √((((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).comp
         ((approxTangentialFDeriv k f M x).comp (approxTangentPlane k M x).subtypeL).adjoint).det) :=
   by rw [← approxTangentialCojacobian_sq, Real.sqrt_sq (approxTangentialCojacobian_nonneg k f M x)]
+
 private lemma subtypeL_comp_adjoint_subtypeL {U : Type*} [NormedAddCommGroup U]
     [InnerProductSpace ℝ U] [FiniteDimensional ℝ U] (P : Submodule ℝ U) :
     P.subtypeL.comp P.subtypeL.adjoint = P.starProjection := by
@@ -271,6 +300,7 @@ private lemma subtypeL_comp_adjoint_subtypeL {U : Type*} [NormedAddCommGroup U]
     rw [ContinuousLinearMap.adjoint_inner_left, P.inner_orthogonalProjectionOnto_eq_of_mem_right]
     rfl
   exact congrArg P.subtypeL hmem
+
 /-- Because `approxTangentialFDeriv` vanishes on `(approxTangentPlane k M x)ᗮ`, the tangential
 coarea Jacobian equals `(approxTangentialFDeriv k f M x).adjoint.normDet` everywhere. -/
 theorem approxTangentialCojacobian_eq_normDet_adjoint (k : ℕ) (f : E → F) (M : Set E) (x : E) :
@@ -324,6 +354,7 @@ theorem HasFDerivWithinAt.isApproxTangentialFDerivAt {k : ℕ} {f : E → F} {M 
   have hD1_pos : 0 < ‖D‖ + 1 := by positivity
   rw [show η * dist z x = ((ε / 2) * dist z x) / (‖D‖ + 1) by dsimp [η]; field_simp [hD1_pos.ne']]
   exact (div_lt_iff₀ hD1_pos).mpr (by linarith)
+
 /-- **Ambient Fréchet compatibility.** If `P` is an approximate tangent `k`-plane of `M` at `x` and
 `f : E → F` has ambient Fréchet derivative `D` at `x`, then `D.comp P.starProjection` is an
 approximate tangential derivative of `f` along `M` at `x`. -/
@@ -342,6 +373,7 @@ private lemma finrank_ker_proj_fin_two : finrank ℝ ↥(LinearMap.ker
   have hrank := LinearMap.finrank_range_add_finrank_ker p.toLinearMap
   rw [LinearMap.range_eq_top.mpr fun t ↦ ⟨EuclideanSpace.single 1 t, by simp [p]⟩, finrank_top,
     Module.finrank_self, finrank_euclideanSpace_fin] at hrank; linarith
+
 /-- Positive `[Nontrivial]` witness on `EuclideanSpace ℝ (Fin 2)`: along the horizontal `1`-plane,
 the first-coordinate projection admits a nonzero approximate tangential derivative at `0`. -/
 theorem exists_isApproxTangentialFDerivAt_euclideanSpace_fin_two :
@@ -356,6 +388,7 @@ theorem exists_isApproxTangentialFDerivAt_euclideanSpace_fin_two :
   have hval := ContinuousLinearMap.ext_iff.mp h0 (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
   rw [ContinuousLinearMap.comp_apply, W.starProjection_eq_self_iff.mpr (by simp [W])] at hval
   simp [p₀] at hval
+
 /-- Negative `[Nontrivial]` witness on `EuclideanSpace ℝ (Fin 2)`: along the horizontal `1`-plane,
 `EuclideanSpace.proj 1` is not an approximate tangential derivative of `0` at `0`. -/
 theorem exists_not_isApproxTangentialFDerivAt_euclideanSpace_fin_two :

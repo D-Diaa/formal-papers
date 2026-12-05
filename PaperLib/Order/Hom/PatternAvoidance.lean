@@ -396,19 +396,30 @@ namespace IsDiamondQuadruple
 variable {P : Type*} [PartialOrder P] {top b c bot : P}
 
 lemma bot_lt_left (h : IsDiamondQuadruple top b c bot) : bot < b := h.1
+
 lemma bot_lt_right (h : IsDiamondQuadruple top b c bot) : bot < c := h.2.1
+
 lemma left_lt_top (h : IsDiamondQuadruple top b c bot) : b < top := h.2.2.1
+
 lemma right_lt_top (h : IsDiamondQuadruple top b c bot) : c < top := h.2.2.2.1
+
 lemma not_le (h : IsDiamondQuadruple top b c bot) : ¬ b ≤ c := h.2.2.2.2.1
+
 lemma not_ge (h : IsDiamondQuadruple top b c bot) : ¬ c ≤ b := h.2.2.2.2.2
+
 lemma bot_lt_top (h : IsDiamondQuadruple top b c bot) : bot < top :=
   h.bot_lt_left.trans h.left_lt_top
 
 lemma top_ne_left (h : IsDiamondQuadruple top b c bot) : top ≠ b := h.left_lt_top.ne'
+
 lemma top_ne_right (h : IsDiamondQuadruple top b c bot) : top ≠ c := h.right_lt_top.ne'
+
 lemma top_ne_bot (h : IsDiamondQuadruple top b c bot) : top ≠ bot := h.bot_lt_top.ne'
+
 lemma left_ne_right (h : IsDiamondQuadruple top b c bot) : b ≠ c := fun e ↦ h.not_le e.le
+
 lemma left_ne_bot (h : IsDiamondQuadruple top b c bot) : b ≠ bot := h.bot_lt_left.ne'
+
 lemma right_ne_bot (h : IsDiamondQuadruple top b c bot) : c ≠ bot := h.bot_lt_right.ne'
 
 /-- Swapping the two incomparable middle elements `b` and `c` preserves `IsDiamondQuadruple`. -/
@@ -465,10 +476,13 @@ def toOrderEmbeddingBoolProd (h : IsDiamondQuadruple top b c bot) : Bool × Bool
 
 @[simp] lemma toOrderEmbeddingBoolProd_false_false (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbeddingBoolProd (false, false) = bot := rfl
+
 @[simp] lemma toOrderEmbeddingBoolProd_true_false (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbeddingBoolProd (true, false) = b := rfl
+
 @[simp] lemma toOrderEmbeddingBoolProd_false_true (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbeddingBoolProd (false, true) = c := rfl
+
 @[simp] lemma toOrderEmbeddingBoolProd_true_true (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbeddingBoolProd (true, true) = top := rfl
 
@@ -479,10 +493,13 @@ def toOrderEmbedding (h : IsDiamondQuadruple top b c bot) : Finset (Fin 2) ↪o 
 
 @[simp] lemma toOrderEmbedding_empty (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbedding ∅ = bot := rfl
+
 @[simp] lemma toOrderEmbedding_zero (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbedding {0} = b := rfl
+
 @[simp] lemma toOrderEmbedding_one (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbedding {1} = c := rfl
+
 @[simp] lemma toOrderEmbedding_pair (h : IsDiamondQuadruple top b c bot) :
     h.toOrderEmbedding {0, 1} = top := rfl
 

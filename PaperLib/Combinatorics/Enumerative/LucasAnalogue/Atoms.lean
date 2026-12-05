@@ -146,7 +146,9 @@ theorem lucasAtom_def (s t : R) (d : ℕ) :
   rfl
 
 @[simp, grind =] theorem lucasAtom_zero (s t : R) : lucasAtom s t 0 = 0 := by rfl
+
 @[simp, grind =] theorem lucasAtom_one (s t : R) : lucasAtom s t 1 = 1 := by rfl
+
 @[simp, grind =] theorem lucasAtom_two (s t : R) : lucasAtom s t 2 = s := by rfl
 
 /-- Explicit sum representation of `PaperLib.Combinatorics.lucasAtom s t d` for `3 ≤ d`. -/
@@ -182,7 +184,9 @@ theorem lucasAtomPoly_def (d : ℕ) :
     lucasAtomPoly d = lucasAtom (MvPolynomial.X 0) (MvPolynomial.X 1) d := by rfl
 
 @[simp, grind =] theorem lucasAtomPoly_zero : lucasAtomPoly 0 = 0 := by rfl
+
 @[simp, grind =] theorem lucasAtomPoly_one : lucasAtomPoly 1 = 1 := by rfl
+
 @[simp, grind =] theorem lucasAtomPoly_two : lucasAtomPoly 2 = MvPolynomial.X 0 := by rfl
 
 /-- Universal algebra evaluation of `PaperLib.Combinatorics.lucasAtomPoly d` at `(s, t)` in any

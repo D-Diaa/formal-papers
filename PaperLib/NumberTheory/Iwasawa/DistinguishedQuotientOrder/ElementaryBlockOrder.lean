@@ -51,11 +51,13 @@ open scoped Pointwise Polynomial PowerSeries
 namespace PaperLib.Iwasawa.ElementaryBlockOrder
 private lemma smul_mk_ideal {R : Type*} [CommRing R] (I : Ideal R) (r x : R) :
     r • Ideal.Quotient.mk I x = Ideal.Quotient.mk I (r * x) := rfl
+
 private lemma natCard_torsionBy_eq_one {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {g : R} (h : Submodule.torsionBy R M g = ⊥) :
     Nat.card (Submodule.torsionBy R M g) = 1 := by
   have := Submodule.subsingleton_iff_eq_bot.mpr h
   exact Nat.card_unique
+
 private noncomputable def quotSMulTopQuotEquiv {R : Type*} [CommRing R] (I : Ideal R) (c : R) :
     QuotSMulTop c (R ⧸ I) ≃ₗ[R] R ⧸ (I ⊔ Ideal.span {c}) :=
   Submodule.quotEquivOfEq _ _
@@ -63,6 +65,7 @@ private noncomputable def quotSMulTopQuotEquiv {R : Type*} [CommRing R] (I : Ide
         (Ideal.smul_top_eq_map (Ideal.span {c}))) ≪≫ₗ
     Submodule.Quotient.restrictScalarsEquiv R ((Ideal.span {c}).map (algebraMap R (R ⧸ I))) ≪≫ₗ
     (DoubleQuot.quotQuotEquivQuotSupₐ R I (Ideal.span {c})).toLinearEquiv
+
 private lemma isDistinguishedAt_X_sub_p (p : ℕ) [Fact p.Prime] :
     (Polynomial.X - Polynomial.C (p : ℤ_[p])).IsDistinguishedAt (maximalIdeal ℤ_[p]) := by
   refine ⟨⟨fun {k} hk ↦ ?_⟩, Polynomial.monic_X_sub_C _⟩
@@ -375,6 +378,7 @@ noncomputable def ElementaryIwasawaSpec.quotSMulTopCarrierEquiv {O : Type*} [Com
       (∀ i, QuotSMulTop g (E.VertBlock i)) × (∀ j, QuotSMulTop g (E.HorBlock j)) :=
   quotSMulTopProdEquiv g (∀ i, E.VertBlock i) (∀ j, E.HorBlock j) ≪≫ₗ
     (quotSMulTopPiEquiv g E.VertBlock).prodCongr (quotSMulTopPiEquiv g E.HorBlock)
+
 private lemma natCast_mem_maximalIdeal_local (p : ℕ) (O : Type*) [CommRing O] [IsLocalRing O]
     [CharP (ResidueField O) p] : (p : O) ∈ maximalIdeal O := by
   rw [← residue_eq_zero_iff, map_natCast, CharP.cast_eq_zero]
@@ -394,6 +398,7 @@ private lemma torsionBy_vert_of_isDistinguishedAt {ϖ : O} (hϖ : Irreducible ϖ
 @[expose]
 noncomputable def ElementaryIwasawaSpec.nuThreshold (p : ℕ) (E : ElementaryIwasawaSpec O) : ℕ :=
   E.totalLambda * ramificationIndex p O + 1
+
 private lemma horBlock_deg_mul_lt {p : ℕ} (E : ElementaryIwasawaSpec O) {N₀ : ℕ}
     (hN₀ : E.totalLambda * ramificationIndex p O < N₀) (j : Fin E.horCount) :
     (E.horPoly j ^ E.horExp j).natDegree * ramificationIndex p O < N₀ := by
@@ -410,6 +415,7 @@ noncomputable def ElementaryIwasawaSpec.elementaryNuInvariant (p : ℕ) [CharP (
     (residueDegree p O : ℤ) * (E.totalMu : ℤ) * (p : ℤ) ^ E.nuThreshold p -
     (residueDegree p O : ℤ) * (ramificationIndex p O : ℤ) * (E.totalLambda : ℤ) *
       (E.nuThreshold p : ℤ)
+
 private lemma finite_quotSMulTop_omegaSeries_vert {p : ℕ} [Fact p.Prime]
     [IsAdicComplete (maximalIdeal O) O] [Finite (ResidueField O)] [CharP (ResidueField O) p]
     {ϖ : O} (hϖ : Irreducible ϖ) (μ n : ℕ) :
@@ -1027,6 +1033,7 @@ private lemma mk_coe_mem_span_of_coeffs {O : Type*} [CommRing O] (I : Ideal O⟦
   simp only [map_mul, map_pow, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_C,
     Polynomial.coe_X, hu]
   exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton.mpr ⟨_, rfl⟩)
+
 private lemma one_add_pow_prime_sub_one_mem_span_pow {R : Type*} [CommRing R] {p : ℕ}
     (hp : p.Prime) {π : R} (hp_mem : (p : R) ∈ Ideal.span {π}) {z : R} {d : ℕ}
     (hz : z ∈ Ideal.span {π ^ (d + 1)}) :
@@ -1260,6 +1267,7 @@ theorem padicValNat_quotSMulTop_omegaSeries_kernel_ext_shift_padicInt (p : ℕ) 
     multiplicity_base_pow_mul (Fact.out : p.Prime).one_lt hpos_split.ne', ← Nat.padicValNat_def]
   push_cast
   ring
+
 private lemma natCard_quotSMulTop_pair_via_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
     (a b c : R) (φ : (R ⧸ Ideal.span {b}) ≃+* S) :
     Nat.card (QuotSMulTop c (R ⧸ Ideal.span {a, b})) =

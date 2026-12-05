@@ -110,6 +110,7 @@ theorem isNilpotent_zero : (0 : RepSpace k Q V).IsNilpotent := by
   intro i p hp; rcases p with _ | ⟨q, a⟩
   · exact absurd hp (Nat.lt_irrefl 0)
   · rw [evalPath_cons, zero_apply, LinearMap.zero_comp]; exact _root_.IsNilpotent.zero
+
 private lemma linearEquiv_conj_pow {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) (f : M →ₗ[R] M) (n : ℕ) :
     (e.toLinearMap.comp (f.comp e.symm.toLinearMap)) ^ n =
@@ -120,6 +121,7 @@ private lemma linearEquiv_conj_pow {R M N : Type*} [Ring R] [AddCommGroup M] [Mo
     rw [pow_succ, pow_succ]; change ((e.toLinearMap.comp (f.comp e.symm.toLinearMap)) ^ n).comp
       (e.toLinearMap.comp (f.comp e.symm.toLinearMap)) =
       e.toLinearMap.comp (((f ^ n).comp f).comp e.symm.toLinearMap); rw [ih]; ext v; simp
+
 private lemma isNilpotent_conj_linearEquiv {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) (f : M →ₗ[R] M) :
     _root_.IsNilpotent (e.toLinearMap.comp (f.comp e.symm.toLinearMap)) ↔ _root_.IsNilpotent f := by
@@ -259,6 +261,7 @@ private noncomputable def pathEndMap {k : Type u} {Q : Type v} [CommRing k] [Qui
   toFun v := Pi.single j (x.evalPath p (v i))
   map_add' u v := by simp [Pi.single_add]
   map_smul' c v := by simp [Pi.single_smul]
+
 private lemma pathEndMap_comp {k : Type u} {Q : Type v} [CommRing k] [Quiver.{w} Q]
     [DecidableEq Q] {V : Q → Type t} [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)]
     (x : RepSpace k Q V) {i₁ j₁ i₂ j₂ : Q}
@@ -269,6 +272,7 @@ private lemma pathEndMap_comp {k : Type u} {Q : Type v} [CommRing k] [Quiver.{w}
   by_cases h : j₂ = i₁
   · subst h; simp [evalPath_comp]
   · simp [h]
+
 private lemma pathEndMap_pow_succ {k : Type u} {Q : Type v} [CommRing k] [Quiver.{w} Q]
     [DecidableEq Q] {V : Q → Type t} [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)]
     (x : RepSpace k Q V) {i : Q} (p : _root_.Quiver.Path i i) (n : ℕ) (v : ∀ l : Q, V l) :
@@ -278,6 +282,7 @@ private lemma pathEndMap_pow_succ {k : Type u} {Q : Type v} [CommRing k] [Quiver
   | succ n ih =>
     rw [pow_succ']; change pathEndMap x p ((pathEndMap x p ^ (n + 1)) v) = _
     rw [ih]; dsimp [pathEndMap]; simp [pow_succ']
+
 private lemma isNilpotent_pathEndMap {k : Type u} {Q : Type v} [CommRing k] [Quiver.{w} Q]
     [DecidableEq Q] {V : Q → Type t} [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)]
     (x : RepSpace k Q V) (hx : x.IsNilpotent) {i j : Q}
@@ -390,6 +395,7 @@ def nullconeExponent (Q : Type*) [Quiver Q] [Fintype Q] [∀ a b : Q, Fintype (a
 @[simp, grind =]
 theorem nullconeExponent_nil (Q : Type*) [Quiver Q] [Fintype Q] [∀ a b : Q, Fintype (a ⟶ b)] :
     nullconeExponent Q [] = 0 := rfl
+
 private lemma sum_map_arrow_mul_left (Q : Type*) [Quiver Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] (e : Q → ℕ) (rest : List (Q → ℕ)) :
     (rest.map fun f ↦ ∑ i : Q, ∑ j : Q, Fintype.card (i ⟶ j) * (e i * f j)).sum =
@@ -433,12 +439,14 @@ theorem nullconeExponent_append_singleton (Q : Type*) [Quiver Q] [Fintype Q]
           (∑ i : Q, ∑ j : Q, Fintype.card (i ⟶ j) * (fs.sum i * e j)) by
         simp_rw [add_mul, mul_add, Finset.sum_add_distrib]]
     omega
+
 private lemma choose_two_add (a b : ℕ) : (a + b).choose 2 = a.choose 2 + b.choose 2 + a * b := by
   induction b with
   | zero => simp
   | succ b ih =>
     rw [← add_assoc, Nat.choose_succ_succ, Nat.choose_one_right, ih,
       Nat.choose_succ_succ b 1, Nat.choose_one_right]; ring
+
 private lemma sum_map_eulerForm_right (Q : Type*) [Quiver Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] (e : Q → ℕ) (rest : List (Q → ℕ)) :
     (rest.map fun f ↦ TauCeti.eulerForm Q (fun i ↦ (e i : ℤ)) (fun i ↦ (f i : ℤ))).sum =
@@ -480,6 +488,7 @@ end Quiver
 namespace Quiver
 private def qBinomAltAux {R : Type*} [CommRing R] (q : R) (m k : ℕ) : R :=
   (-1 : R) ^ k * q ^ (k + 1).choose 2 * qBinom q m k
+
 private lemma qBinomAltAux_succ {R : Type*} [CommRing R] (q : R) (m k : ℕ) :
     (-1 : R) ^ (k + 1) * q ^ (k + 1).choose 2 * qBinom q (m + 1) (k + 1) =
       qBinomAltAux q m (k + 1) - qBinomAltAux q m k := by
@@ -505,16 +514,20 @@ theorem qBinom_alternating_sum {R : Type*} [CommRing R] (q : R) (m : ℕ) :
         dsimp [qBinomAltAux]; rw [qBinom_eq_zero_of_lt q (Nat.lt_succ_self m), mul_zero],
       show qBinomAltAux q m 0 = 1 by simp [qBinomAltAux]]
     simp
+
 private noncomputable def qFacPoly (n : ℕ) : Polynomial ℤ :=
   ∏ r ∈ Finset.range n, (Polynomial.X ^ (r + 1) - 1)
+
 private lemma qFacPoly_ne_zero (n : ℕ) : qFacPoly n ≠ 0 := by
   rw [qFacPoly, Finset.prod_ne_zero_iff]; intro r _ h
   have hdeg := congrArg Polynomial.natDegree h
   rw [← Polynomial.C_1, Polynomial.natDegree_X_pow_sub_C, Polynomial.natDegree_zero] at hdeg
   exact Nat.succ_ne_zero r hdeg
+
 private lemma qFacPoly_succ (n : ℕ) :
     qFacPoly (n + 1) = (Polynomial.X ^ (n + 1) - 1) * qFacPoly n := by
   rw [qFacPoly, Finset.prod_range_succ, mul_comm]; rfl
+
 private lemma qBinom_X_mul_qFacPoly (n k : ℕ) (hk : k ≤ n) :
     qBinom Polynomial.X n k * qFacPoly k * qFacPoly (n - k) = qFacPoly n := by
   induction k with
@@ -531,6 +544,7 @@ private lemma qBinom_X_mul_qFacPoly (n k : ℕ) (hk : k ≤ n) :
         rw [show n - (k + 1) + 1 = n - k by omega]; ring,
       ← qFacPoly_succ (n - (k + 1)), show n - (k + 1) + 1 = n - k by omega]
     exact ih (Nat.le_of_succ_le hk)
+
 private lemma qBinom_X_trinomial_prod (x y z : ℕ) :
     qBinom Polynomial.X (x + y + z) x * qBinom Polynomial.X (y + z) z *
       (qFacPoly x * qFacPoly y * qFacPoly z) = qFacPoly (x + y + z) := by
@@ -560,9 +574,11 @@ theorem qBinom_mul_qBinom_comm {R : Type*} [CommRing R] (q : R) (x y z : ℕ) :
   let φ : Polynomial ℤ →+* R := Polynomial.eval₂RingHom (Int.castRingHom R) q
   have hX : φ Polynomial.X = q := by simp [φ]
   simpa only [φ, map_mul, RingHom.map_qBinom, hX] using congrArg φ hpoly
+
 private def listQBinom {R : Type*} [CommRing R] (q : R) : List ℕ → R
   | [] => 1
   | a :: as => qBinom q (a + as.sum) a * listQBinom q as
+
 private lemma listQBinom_append_singleton {R : Type*} [CommRing R] (q : R)
     (ns : List ℕ) (a : ℕ) :
     listQBinom q (ns ++ [a]) = qBinom q (ns.sum + a) a * listQBinom q ns := by
@@ -605,9 +621,11 @@ theorem nullconeCountingPoly_zero (Q : Type*) [Quiver Q] [Fintype Q]
   classical
   rw [nullconeCountingPoly_eq_sum_orderedDimDecomps, orderedDimDecomps_zero, Finset.sum_singleton]
   simp [nullconeSummand]
+
 private lemma list_sum_map_eval {Q : Type*} (l : List (Q → ℕ)) (i : Q) :
     (l.map (· i)).sum = l.sum i := by
   induction l with | nil => simp | cons a as ih => simp [ih]
+
 private lemma prod_qBinom_map_eval {Q : Type*} (q : Polynomial ℤ) (l : List (Q → ℕ)) (i : Q) :
     (∏ k : Fin l.length, qBinom q ((l.drop k).sum i) (l[k] i)) =
       listQBinom q (l.map (· i)) := by
@@ -617,6 +635,7 @@ private lemma prod_qBinom_map_eval {Q : Type*} (q : Polynomial ℤ) (l : List (Q
     rw [List.map_cons, listQBinom, ← ih, list_sum_map_eval]
     change (∏ k : Fin (as.length + 1), qBinom q (((a :: as).drop k).sum i) ((a :: as)[k] i)) = _
     rw [Fin.prod_univ_succ]; rfl
+
 private lemma prod_qBinom_append_singleton (Q : Type*) [Fintype Q]
     {d e : Q → ℕ} (hle : ∀ i : Q, e i ≤ d i) (rest : List (Q → ℕ)) (hsum : rest.sum = d - e)
     (q : Polynomial ℤ) :
@@ -627,6 +646,7 @@ private lemma prod_qBinom_append_singleton (Q : Type*) [Fintype Q]
   rw [← Finset.prod_mul_distrib]; refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [prod_qBinom_map_eval, prod_qBinom_map_eval, List.map_append, List.map_singleton,
     listQBinom_append_singleton, list_sum_map_eval, hsum, Pi.sub_apply, Nat.sub_add_cancel (hle i)]
+
 private lemma nullconeSummand_append_singleton (Q : Type*) [Quiver Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] {d e : Q → ℕ} (hle : ∀ i : Q, e i ≤ d i)
     (rest : List (Q → ℕ)) (hsum : rest.sum = d - e) :
@@ -717,6 +737,7 @@ private lemma eval_nullconeCountingPoly_recurrence (Q : Type*) [Quiver Q] [Finty
   refine congrArg (· * (nullconeCountingPoly Q (d - e)).eval q)
     (congrArg₂ (· * ·) rfl (Finset.prod_congr rfl fun i _ ↦ ?_))
   rw [RingHom.map_qBinom (Polynomial.evalRingHom q) Polynomial.X (d i) (e i), hX]
+
 private lemma isNilpotent_prodUpper {Fq E U : Type*} [Field Fq] [AddCommGroup E] [Module Fq E]
     [AddCommGroup U] [Module Fq U] (B : U →ₗ[Fq] E) (A : U →ₗ[Fq] U) :
     _root_.IsNilpotent ((B.prod A).comp (LinearMap.snd Fq E U)) ↔ _root_.IsNilpotent A := by
@@ -745,6 +766,7 @@ private lemma isNilpotent_prodUpper {Fq E U : Type*} [Field Fq] [AddCommGroup E]
         show (A ^ (n + 1 + 1)) u = 0 by
           rw [pow_succ']; change A ((A ^ (n + 1)) u) = 0; rw [hn, LinearMap.zero_apply, map_zero],
         hn, LinearMap.zero_apply, map_zero]; rfl
+
 private noncomputable def subspaceProdSplitEquiv {Fq V : Type*} [Field Fq] [AddCommGroup V]
     [Module Fq V] [FiniteDimensional Fq V] (W : Submodule Fq V) {m n : ℕ}
     (hm : Module.finrank Fq W = m) (hn : Module.finrank Fq V = n) :
@@ -756,6 +778,7 @@ private noncomputable def subspaceProdSplitEquiv {Fq V : Type*} [Field Fq] [AddC
   (Submodule.prodEquivOfIsCompl W C hcompl).symm.trans
     ((LinearEquiv.ofFinrankEq W (Fin m → Fq) (by rw [hm, Module.finrank_fin_fun])).prodCongr
       (LinearEquiv.ofFinrankEq C (Fin (n - m) → Fq) (by rw [hfinC, Module.finrank_fin_fun])))
+
 private lemma subspaceProdSplitEquiv_mem_iff {Fq V : Type*} [Field Fq] [AddCommGroup V]
     [Module Fq V] [FiniteDimensional Fq V] (W : Submodule Fq V) {m n : ℕ}
     (hm : Module.finrank Fq W = m) (hn : Module.finrank Fq V = n) (v : V) :
@@ -773,6 +796,7 @@ private lemma subspaceProdSplitEquiv_mem_iff {Fq V : Type*} [Field Fq] [AddCommG
   have hp2W' : (p.2 : V) ∈ (⊥ : Submodule Fq V) := hcompl.inf_eq_bot ▸ Submodule.mem_inf.mpr
     ⟨(show v - (p.1 : V) = (p.2 : V) by rw [hp_eq]; abel) ▸ sub_mem hv p.1.2, p.2.2⟩
   rw [Submodule.mem_bot] at hp2W'; exact Subtype.ext hp2W'
+
 private lemma evalPath_split_aux {Fq Q : Type*} [Field Fq] [Quiver Q]
     {V E U : Q → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module Fq (V i)]
     [∀ i, AddCommGroup (E i)] [∀ i, Module Fq (E i)]
@@ -792,6 +816,7 @@ private lemma evalPath_split_aux {Fq Q : Type*} [Field Fq] [Quiver Q]
     · obtain ⟨Bq, hBq⟩ := ih (Nat.succ_pos _)
       refine ⟨(topMap m l a).comp (botRep.evalPath (r.cons b)), fun v ↦ ?_⟩
       rw [TauCeti.RepSpace.evalPath_cons, LinearMap.comp_apply, hx m l a, hBq v]; simp
+
 private noncomputable def repSpaceAnnihilatingSplitEquiv {Fq Q : Type*} [Field Fq] [Quiver Q]
     (d e : Q → ℕ) (W : ∀ i : Q, Submodule Fq (Fin (d i) → Fq))
     (he : ∀ i : Q, Module.finrank Fq (W i) = e i) :
@@ -862,6 +887,7 @@ private noncomputable def repSpaceAnnihilatingSplitEquiv {Fq Q : Type*} [Field F
           dsimp [toBot, ofPair]; rw [LinearMap.inr_apply, (ψ j).apply_symm_apply]
           exact congrArg (fun p : E i × U i ↦ botRep i j a p.2)
             ((ψ i).apply_symm_apply ((0 : E i), (u : U i))))) }
+
 private lemma card_arrowHom_eq_pow (Fq Q : Type*) [Field Fq] [Fintype Fq]
     [Quiver Q] [Fintype Q] [DecidableEq Q] [∀ a b : Q, Fintype (a ⟶ b)]
     [∀ a b : Q, DecidableEq (a ⟶ b)] (d e : Q → ℕ)
@@ -880,6 +906,7 @@ private lemma card_arrowHom_eq_pow (Fq Q : Type*) [Field Fq] [Fintype Fq]
       Module.finrank_linearMap Fq Fq, Module.finrank_fin_fun (R := Fq) (n := d i - e i),
       Module.finrank_fin_fun (R := Fq) (n := e j), ← pow_mul, mul_comm]
   simp_rw [h1, Finset.prod_pow_eq_pow_sum]
+
 private lemma sum_submodules_le_alternating {Fq V : Type*} [Field Fq] [Fintype Fq]
     [AddCommGroup V] [Module Fq V] [Fintype V] (S : Submodule Fq V)
     [DecidablePred fun U : Submodule Fq V ↦ U ≤ S] :
@@ -984,6 +1011,7 @@ private lemma sum_annihilating_submodules_eq_zero (Fq Q : Type*) [Field Fq] [Fin
   refine Finset.prod_eq_zero (Finset.mem_univ i₀) ?_
   rw [← Finset.sum_filter, sum_submodules_le_alternating (S i₀),
     ite_eq_right (Nat.ne_of_gt hS_pos)]
+
 private lemma card_nilpotentRepSpace_step (Fq Q : Type*) [Field Fq] [Fintype Fq]
     [Quiver Q] [Fintype Q] [DecidableEq Q] [∀ a b : Q, Fintype (a ⟶ b)]
     {d : Q → ℕ} (hd : d ≠ 0) :
@@ -1058,6 +1086,7 @@ private lemma card_nilpotentRepSpace_step (Fq Q : Type*) [Field Fq] [Fintype Fq]
         Module.finrank_fin_fun (R := Fq) (n := d i)]
       simpa using RingHom.map_qBinom (Nat.castRingHom ℤ) (Fintype.card Fq) (d i) (e i)]
   ring
+
 private lemma card_nilpotentRepSpace_aux (Fq Q : Type*) [Field Fq] [Fintype Fq]
     [Quiver Q] [Fintype Q] [∀ a b : Q, Fintype (a ⟶ b)]
     (n : ℕ) (d : Q → ℕ) (hd_sum : (∑ i : Q, d i) = n) :
@@ -1141,12 +1170,14 @@ theorem qPochhammer_succ (n : ℕ) :
 
 private lemma single_zero_one_laurent : HahnSeries.single (0 : ℤ) (1 : ℚ) = 1 := by
   ext k; by_cases hk : k = 0 <;> simp [hk]
+
 private lemma qPochhammer_ne_zero (n : ℕ) : qPochhammer n ≠ 0 := by
   rw [qPochhammer, Finset.prod_ne_zero_iff]; intro r _ h
   have h0 := congrArg (fun f : LaurentSeries ℚ ↦ f.coeff 0) h
   rw [HahnSeries.coeff_sub, ← single_zero_one_laurent, HahnSeries.coeff_single_same,
     HahnSeries.coeff_single_of_ne (by omega)] at h0
   norm_num at h0
+
 private lemma qBinom_mul_qPochhammer (n k : ℕ) (hk : k ≤ n) :
     qBinom (HahnSeries.single (1 : ℤ) (1 : ℚ)) n k *
         (qPochhammer k * qPochhammer (n - k)) = qPochhammer n := by
@@ -1172,12 +1203,14 @@ private lemma qBinom_mul_qPochhammer (n k : ℕ) (hk : k ≤ n) :
       qBinom qX n k * (qPochhammer k * (qPochhammer (n - (k + 1)) * (1 - qX ^ (n - k)))) by ring,
       hc2, ← qPochhammer_succ (n - (k + 1)), show n - (k + 1) + 1 = n - k by omega]
     exact ih (Nat.le_of_succ_le hk)
+
 private lemma gaugeGroupLaurentSeries_ne_zero (Q : Type*) [Fintype Q] (d : Q → ℕ) :
     gaugeGroupLaurentSeries Q d ≠ 0 := by
   dsimp [gaugeGroupLaurentSeries]
   exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero))
     (HahnSeries.single_ne_zero one_ne_zero))
     (Finset.prod_ne_zero_iff.mpr fun i _ ↦ qPochhammer_ne_zero (d i))
+
 private lemma laurent_euler_exponent_eq (Q : Type*) [Quiver Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] {d e : Q → ℕ} (hle : ∀ i : Q, e i ≤ d i) :
     (-TauCeti.eulerForm Q (fun i ↦ ((d - e) i : ℤ)) (fun i ↦ (e i : ℤ))) +
@@ -1192,6 +1225,7 @@ private lemma laurent_euler_exponent_eq (Q : Type*) [Quiver Q] [Fintype Q]
       conv_lhs => rw [(Nat.sub_add_cancel (hle i)).symm, choose_two_add]
       simp only [Pi.sub_apply, Nat.cast_add, Nat.cast_mul]
   simp_rw [hpt, Finset.sum_add_distrib, Pi.sub_apply]; push_cast; ring
+
 private lemma nullconeLaurent_mul_gaugeGroup (Q : Type*) [Quiver Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] {d e : Q → ℕ} (hle : ∀ i : Q, e i ≤ d i) :
     ((nullconeLaurentSeries Q (d - e) / gaugeGroupLaurentSeries Q (d - e)) *
@@ -1308,6 +1342,7 @@ namespace Quiver
 def oneLoopNilpotentWitness :
     TauCeti.dimensionRepSpace ℚ TauCeti.Quiver.OneLoop (fun _ ↦ 2) :=
   fun _ _ _ ↦ Matrix.toLin' !![0, (1 : ℚ); 0, 0]
+
 private lemma evalPath_oneLoopNilpotentWitness :
     ∀ (p : _root_.Quiver.Path TauCeti.Quiver.OneLoop.vertex TauCeti.Quiver.OneLoop.vertex),
       oneLoopNilpotentWitness.evalPath p =

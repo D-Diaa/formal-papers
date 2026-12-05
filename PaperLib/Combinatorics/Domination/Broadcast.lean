@@ -58,14 +58,19 @@ variable {V W : Type*}
 @[expose] def IsLimitedBroadcast (k : ℕ) (f : V → ℕ) : Prop := ∀ v, f v ≤ k
 
 lemma isLimitedBroadcast_def (k : ℕ) (f : V → ℕ) : IsLimitedBroadcast k f = ∀ v, f v ≤ k := rfl
+
 @[grind =] lemma isLimitedBroadcast_iff {k : ℕ} {f : V → ℕ} :
     IsLimitedBroadcast k f ↔ ∀ v, f v ≤ k := Iff.rfl
+
 @[simp] lemma isLimitedBroadcast_zero_fn (k : ℕ) : IsLimitedBroadcast k (fun _ : V ↦ 0) :=
   fun _ ↦ Nat.zero_le k
+
 @[simp] lemma isLimitedBroadcast_zero_iff {f : V → ℕ} :
     IsLimitedBroadcast 0 f ↔ ∀ v, f v = 0 := by simp [isLimitedBroadcast_iff]
+
 lemma IsLimitedBroadcast.mono_k {k₁ k₂ : ℕ} {f : V → ℕ} (hf : IsLimitedBroadcast k₁ f)
     (hk : k₁ ≤ k₂) : IsLimitedBroadcast k₂ f := fun v ↦ (hf v).trans hk
+
 lemma isLimitedBroadcast_comp_equiv_iff (e : V ≃ W) (k : ℕ) (f : W → ℕ) :
     IsLimitedBroadcast k (f ∘ e) ↔ IsLimitedBroadcast k f :=
   ⟨fun h w ↦ by simpa using h (e.symm w), fun h v ↦ h (e v)⟩
@@ -77,19 +82,26 @@ lemma isLimitedBroadcast_comp_equiv_iff (e : V ≃ W) (k : ℕ) (f : W → ℕ) 
 
 lemma broadcastHears_def (G : SimpleGraph V) (f : V → ℕ) (u v : V) :
     G.BroadcastHears f u v = (0 < f u ∧ G.edist u v ≤ f u) := rfl
+
 @[grind =] lemma broadcastHears_iff {G : SimpleGraph V} {f : V → ℕ} {u v : V} :
     G.BroadcastHears f u v ↔ 0 < f u ∧ G.edist u v ≤ f u := Iff.rfl
+
 @[simp] lemma broadcastHears_self_iff (G : SimpleGraph V) (f : V → ℕ) (u : V) :
     G.BroadcastHears f u u ↔ 0 < f u := by simp [broadcastHears_iff]
+
 @[simp] lemma not_broadcastHears_zero (G : SimpleGraph V) (u v : V) :
     ¬ G.BroadcastHears (fun _ ↦ 0) u v := by simp [broadcastHears_iff]
+
 lemma BroadcastHears.pos {G : SimpleGraph V} {f : V → ℕ} {u v : V}
     (h : G.BroadcastHears f u v) : 0 < f u := h.1
+
 lemma BroadcastHears.edist_le {G : SimpleGraph V} {f : V → ℕ} {u v : V}
     (h : G.BroadcastHears f u v) : G.edist u v ≤ f u := h.2
+
 lemma BroadcastHears.mono_broadcast {G : SimpleGraph V} {f g : V → ℕ} {u v : V}
     (h : G.BroadcastHears f u v) (hfg : f u ≤ g u) : G.BroadcastHears g u v :=
   ⟨h.1.trans_le hfg, h.2.trans (Nat.cast_le.mpr hfg)⟩
+
 lemma BroadcastHears.of_le {G H : SimpleGraph V} {f : V → ℕ} {u v : V}
     (h : G.BroadcastHears f u v) (hGH : G ≤ H) : H.BroadcastHears f u v :=
   ⟨h.1, (edist_anti hGH).trans h.2⟩
@@ -106,16 +118,21 @@ theorem Iso.broadcastHears_comp_iff {G : SimpleGraph V} {H : SimpleGraph W} (e :
 
 lemma broadcastDominates_def (G : SimpleGraph V) (f : V → ℕ) (S : Set V) :
     G.BroadcastDominates f S = ∀ v ∈ S, ∃ u, G.BroadcastHears f u v := rfl
+
 @[grind =] lemma broadcastDominates_iff {G : SimpleGraph V} {f : V → ℕ} {S : Set V} :
     G.BroadcastDominates f S ↔ ∀ v ∈ S, ∃ u, G.BroadcastHears f u v := Iff.rfl
+
 @[simp] lemma broadcastDominates_empty (G : SimpleGraph V) (f : V → ℕ) :
     G.BroadcastDominates f ∅ := by simp [broadcastDominates_iff]
+
 lemma BroadcastDominates.anti_set {G : SimpleGraph V} {f : V → ℕ} {S T : Set V}
     (h : G.BroadcastDominates f T) (hST : S ⊆ T) : G.BroadcastDominates f S :=
   fun v hv ↦ h v (hST hv)
+
 lemma BroadcastDominates.mono_broadcast {G : SimpleGraph V} {f g : V → ℕ} {S : Set V}
     (h : G.BroadcastDominates f S) (hfg : ∀ u, f u ≤ g u) : G.BroadcastDominates g S :=
   fun v hv ↦ let ⟨u, hu⟩ := h v hv; ⟨u, hu.mono_broadcast (hfg u)⟩
+
 lemma BroadcastDominates.of_le {G H : SimpleGraph V} {f : V → ℕ} {S : Set V}
     (h : G.BroadcastDominates f S) (hGH : G ≤ H) : H.BroadcastDominates f S :=
   fun v hv ↦ let ⟨u, hu⟩ := h v hv; ⟨u, hu.of_le hGH⟩
@@ -126,21 +143,27 @@ lemma BroadcastDominates.of_le {G H : SimpleGraph V} {f : V → ℕ} {S : Set V}
 
 lemma isDominatingBroadcast_def (G : SimpleGraph V) (f : V → ℕ) :
     G.IsDominatingBroadcast f = G.BroadcastDominates f Set.univ := rfl
+
 @[grind =] lemma isDominatingBroadcast_iff {G : SimpleGraph V} {f : V → ℕ} :
     G.IsDominatingBroadcast f ↔ ∀ v : V, ∃ u : V, G.BroadcastHears f u v := by
   simp [isDominatingBroadcast_def, broadcastDominates_iff]
+
 @[simp] lemma broadcastDominates_univ_iff (G : SimpleGraph V) (f : V → ℕ) :
     G.BroadcastDominates f Set.univ ↔ G.IsDominatingBroadcast f := Iff.rfl
+
 @[simp] lemma isDominatingBroadcast_zero_iff (G : SimpleGraph V) :
     G.IsDominatingBroadcast (fun _ ↦ 0) ↔ IsEmpty V := by
   rw [isDominatingBroadcast_iff, isEmpty_iff]
   exact ⟨fun h v ↦ let ⟨u, hu⟩ := h v; (G.not_broadcastHears_zero u v hu).elim,
     fun h v ↦ (h v).elim⟩
+
 @[simp] lemma isDominatingBroadcast_const_one (G : SimpleGraph V) :
     G.IsDominatingBroadcast (fun _ ↦ 1) := isDominatingBroadcast_iff.mpr fun v ↦ ⟨v, by simp⟩
+
 lemma IsDominatingBroadcast.mono_broadcast {G : SimpleGraph V} {f g : V → ℕ}
     (h : G.IsDominatingBroadcast f) (hfg : ∀ u, f u ≤ g u) : G.IsDominatingBroadcast g :=
   BroadcastDominates.mono_broadcast h hfg
+
 lemma IsDominatingBroadcast.of_le {G H : SimpleGraph V} {f : V → ℕ}
     (h : G.IsDominatingBroadcast f) (hGH : G ≤ H) : H.IsDominatingBroadcast f :=
   BroadcastDominates.of_le h hGH
@@ -163,18 +186,24 @@ and dominating on `G`. -/
 
 lemma isLimitedDominatingBroadcast_def (G : SimpleGraph V) (k : ℕ) (f : V → ℕ) :
     G.IsLimitedDominatingBroadcast k f = (IsLimitedBroadcast k f ∧ G.IsDominatingBroadcast f) := rfl
+
 @[grind =] lemma isLimitedDominatingBroadcast_iff {G : SimpleGraph V} {k : ℕ} {f : V → ℕ} :
     G.IsLimitedDominatingBroadcast k f ↔ IsLimitedBroadcast k f ∧ G.IsDominatingBroadcast f :=
   Iff.rfl
+
 lemma IsLimitedDominatingBroadcast.isLimitedBroadcast {G : SimpleGraph V} {k : ℕ} {f : V → ℕ}
     (h : G.IsLimitedDominatingBroadcast k f) : IsLimitedBroadcast k f := h.1
+
 lemma IsLimitedDominatingBroadcast.isDominatingBroadcast {G : SimpleGraph V} {k : ℕ} {f : V → ℕ}
     (h : G.IsLimitedDominatingBroadcast k f) : G.IsDominatingBroadcast f := h.2
+
 lemma isLimitedDominatingBroadcast_const_one (G : SimpleGraph V) {k : ℕ} (hk : 1 ≤ k) :
     G.IsLimitedDominatingBroadcast k (fun _ ↦ 1) := ⟨fun _ ↦ hk, G.isDominatingBroadcast_const_one⟩
+
 lemma IsLimitedDominatingBroadcast.of_le {G H : SimpleGraph V} {k : ℕ} {f : V → ℕ}
     (h : G.IsLimitedDominatingBroadcast k f) (hGH : G ≤ H) :
     H.IsLimitedDominatingBroadcast k f := ⟨h.1, h.2.of_le hGH⟩
+
 lemma IsLimitedDominatingBroadcast.mono_k {G : SimpleGraph V} {k₁ k₂ : ℕ} {f : V → ℕ}
     (h : G.IsLimitedDominatingBroadcast k₁ f) (hk : k₁ ≤ k₂) :
     G.IsLimitedDominatingBroadcast k₂ f := ⟨h.1.mono_k hk, h.2⟩
@@ -190,8 +219,10 @@ def broadcastRange (G : SimpleGraph V) (f : V → ℕ) : Set V := {v | ∃ u, G.
 
 lemma broadcastRange_def (G : SimpleGraph V) (f : V → ℕ) :
     G.broadcastRange f = {v | ∃ u, G.BroadcastHears f u v} := Eq.symm rfl
+
 @[simp, grind =] lemma mem_broadcastRange (G : SimpleGraph V) (f : V → ℕ) (v : V) :
     v ∈ G.broadcastRange f ↔ ∃ u, G.BroadcastHears f u v := Iff.rfl
+
 @[simp] lemma broadcastRange_zero (G : SimpleGraph V) : G.broadcastRange (fun _ ↦ 0) = ∅ := by
   ext; simp
 
@@ -206,6 +237,7 @@ theorem isDominatingBroadcast_iff_broadcastRange_eq_univ (G : SimpleGraph V) (f 
 
 lemma broadcastRange_mono_broadcast {G : SimpleGraph V} {f g : V → ℕ} (hfg : ∀ u, f u ≤ g u) :
     G.broadcastRange f ⊆ G.broadcastRange g := fun _ ⟨u, hu⟩ ↦ ⟨u, hu.mono_broadcast (hfg u)⟩
+
 lemma broadcastRange_mono_graph {G H : SimpleGraph V} (hGH : G ≤ H) (f : V → ℕ) :
     G.broadcastRange f ⊆ H.broadcastRange f := fun _ ⟨u, hu⟩ ↦ ⟨u, hu.of_le hGH⟩
 
@@ -218,14 +250,19 @@ variable {V W : Type*} [Fintype V]
 @[expose] def broadcastCost (f : V → ℕ) : ℕ := ∑ v : V, f v
 
 lemma broadcastCost_def (f : V → ℕ) : broadcastCost f = ∑ v : V, f v := rfl
+
 @[simp, grind =] lemma broadcastCost_zero : broadcastCost (fun _ : V ↦ 0) = 0 := by
   simp [broadcastCost]
+
 @[simp] lemma broadcastCost_const (c : ℕ) :
     broadcastCost (fun _ : V ↦ c) = Fintype.card V * c := by simp [broadcastCost]
+
 lemma broadcastCost_add (f g : V → ℕ) :
     broadcastCost (fun v ↦ f v + g v) = broadcastCost f + broadcastCost g := Finset.sum_add_distrib
+
 lemma broadcastCost_mono {f g : V → ℕ} (h : ∀ v, f v ≤ g v) :
     broadcastCost f ≤ broadcastCost g := Finset.sum_le_sum fun v _ ↦ h v
+
 lemma broadcastCost_comp_equiv [Fintype W] (e : V ≃ W) (f : W → ℕ) :
     broadcastCost (f ∘ e) = broadcastCost f := Fintype.sum_equiv e (f ∘ e) f fun _ ↦ rfl
 
@@ -233,6 +270,7 @@ lemma broadcastCost_comp_equiv [Fintype W] (e : V ≃ W) (f : W → ℕ) :
 \mathbb{N}_\infty$ of `G` (equal to `⊤` when `k = 0` and `Nonempty V`). -/
 noncomputable def limitedBroadcastDomNumENat (G : SimpleGraph V) (k : ℕ) : ℕ∞ :=
   ⨅ (f : V → ℕ) (_ : G.IsLimitedDominatingBroadcast k f), (broadcastCost f : ℕ∞)
+
 lemma limitedBroadcastDomNumENat_def (G : SimpleGraph V) (k : ℕ) :
     G.limitedBroadcastDomNumENat k =
       ⨅ (f : V → ℕ) (_ : G.IsLimitedDominatingBroadcast k f), (broadcastCost f : ℕ∞) := Eq.symm rfl
@@ -240,6 +278,7 @@ lemma limitedBroadcastDomNumENat_def (G : SimpleGraph V) (k : ℕ) :
 /-- The **`k`-limited broadcast domination number** $\gamma_{b,k}(G) \in \mathbb{N}$ of `G`. -/
 noncomputable def limitedBroadcastDomNum (G : SimpleGraph V) (k : ℕ) : ℕ :=
   sInf {c | ∃ f, G.IsLimitedDominatingBroadcast k f ∧ broadcastCost f = c}
+
 lemma limitedBroadcastDomNum_def (G : SimpleGraph V) (k : ℕ) :
     G.limitedBroadcastDomNum k =
       sInf {c | ∃ f, G.IsLimitedDominatingBroadcast k f ∧ broadcastCost f = c} := Eq.symm rfl
@@ -247,6 +286,7 @@ lemma limitedBroadcastDomNum_def (G : SimpleGraph V) (k : ℕ) :
 /-- The unrestricted **broadcast domination number** $\gamma_b(G) \in \mathbb{N}$ of `G`. -/
 noncomputable def broadcastDomNum (G : SimpleGraph V) : ℕ :=
   sInf {c | ∃ f, G.IsDominatingBroadcast f ∧ broadcastCost f = c}
+
 lemma broadcastDomNum_def (G : SimpleGraph V) :
     G.broadcastDomNum = sInf {c | ∃ f, G.IsDominatingBroadcast f ∧ broadcastCost f = c} :=
   Eq.symm rfl
@@ -254,6 +294,7 @@ lemma broadcastDomNum_def (G : SimpleGraph V) :
 lemma limitedBroadcastDomNumENat_le_of_isLimitedDominatingBroadcast {G : SimpleGraph V} {k : ℕ}
     {f : V → ℕ} (hf : G.IsLimitedDominatingBroadcast k f) :
     G.limitedBroadcastDomNumENat k ≤ broadcastCost f := iInf₂_le f hf
+
 lemma le_limitedBroadcastDomNumENat_iff {G : SimpleGraph V} {k : ℕ} {c : ℕ∞} :
     c ≤ G.limitedBroadcastDomNumENat k ↔
       ∀ f : V → ℕ, G.IsLimitedDominatingBroadcast k f → c ≤ broadcastCost f := le_iInf₂_iff
@@ -357,6 +398,7 @@ lemma limitedBroadcastDomNumENat_anti {G H : SimpleGraph V} (hGH : G ≤ H) (k :
     H.limitedBroadcastDomNumENat k ≤ G.limitedBroadcastDomNumENat k :=
   le_limitedBroadcastDomNumENat_iff.mpr fun _ hf ↦
     H.limitedBroadcastDomNumENat_le_of_isLimitedDominatingBroadcast (hf.of_le hGH)
+
 lemma limitedBroadcastDomNumENat_anti_k (G : SimpleGraph V) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     G.limitedBroadcastDomNumENat k₂ ≤ G.limitedBroadcastDomNumENat k₁ :=
   le_limitedBroadcastDomNumENat_iff.mpr fun _ hf ↦
@@ -619,15 +661,20 @@ noncomputable def broadcastInduce (X : Set V) (f : V → ℕ) : V → ℕ := by
 
 lemma broadcastInduce_apply (X : Set V) [DecidablePred (· ∈ X)] (f : V → ℕ) (v : V) :
     broadcastInduce X f v = if v ∈ X then f v else 0 := by classical simp [broadcastInduce]
+
 @[simp, grind =] lemma broadcastInduce_of_mem {X : Set V} (f : V → ℕ) {v : V} (hv : v ∈ X) :
     broadcastInduce X f v = f v := by classical simp [broadcastInduce, hv]
+
 @[simp, grind =] lemma broadcastInduce_of_notMem {X : Set V} (f : V → ℕ) {v : V} (hv : v ∉ X) :
     broadcastInduce X f v = 0 := by classical simp [broadcastInduce, hv]
+
 @[simp] lemma broadcastInduce_le (X : Set V) (f : V → ℕ) (v : V) :
     broadcastInduce X f v ≤ f v := by by_cases hv : v ∈ X <;> simp [hv]
+
 @[simp] lemma broadcastInduce_isLimitedBroadcast {X : Set V} {k : ℕ} {f : V → ℕ}
     (hf : IsLimitedBroadcast k f) : IsLimitedBroadcast k (broadcastInduce X f) :=
   fun v ↦ (broadcastInduce_le X f v).trans (hf v)
+
 lemma broadcastInduce_eq_zero_or_eq (X : Set V) (f : V → ℕ) (v : V) :
     broadcastInduce X f v = 0 ∨ broadcastInduce X f v = f v := by
   by_cases hv : v ∈ X
@@ -649,14 +696,19 @@ theorem BroadcastDominates.broadcastInduce_of_edist_gt {G : SimpleGraph V} {k : 
 
 /-- The **pointwise join** $f \oplus g$ of two broadcasts: `fun v ↦ max (f v) (g v)`. -/
 def broadcastSup (f g : V → ℕ) : V → ℕ := fun v ↦ max (f v) (g v)
+
 lemma broadcastSup_def (f g : V → ℕ) : broadcastSup f g = fun v ↦ max (f v) (g v) := Eq.symm rfl
+
 @[simp, grind =] lemma broadcastSup_apply (f g : V → ℕ) (v : V) :
     broadcastSup f g v = max (f v) (g v) := Eq.symm rfl
+
 lemma broadcastSup_comm (f g : V → ℕ) : broadcastSup f g = broadcastSup g f :=
   funext fun v ↦ max_comm (f v) (g v)
+
 lemma broadcastSup_assoc (f g h : V → ℕ) :
     broadcastSup (broadcastSup f g) h = broadcastSup f (broadcastSup g h) :=
   funext fun v ↦ max_assoc (f v) (g v) (h v)
+
 @[simp] lemma isLimitedBroadcast_broadcastSup_iff {k : ℕ} {f g : V → ℕ} :
     IsLimitedBroadcast k (broadcastSup f g) ↔ IsLimitedBroadcast k f ∧ IsLimitedBroadcast k g :=
   ⟨fun h ↦ ⟨fun v ↦ (le_max_left _ _).trans (h v), fun v ↦ (le_max_right _ _).trans (h v)⟩,
@@ -690,20 +742,26 @@ theorem broadcastCost_broadcastSup_le [Fintype V] (f g : V → ℕ) :
 /-- The **masked difference** $f \ominus g$ of two broadcasts: `0` where `0 < g v` and `f v`
 otherwise. -/
 def broadcastMaskSub (f g : V → ℕ) : V → ℕ := fun v ↦ if 0 < g v then 0 else f v
+
 lemma broadcastMaskSub_def (f g : V → ℕ) :
     broadcastMaskSub f g = fun v ↦ if 0 < g v then 0 else f v := Eq.symm rfl
+
 @[simp, grind =] lemma broadcastMaskSub_apply (f g : V → ℕ) (v : V) :
     broadcastMaskSub f g v = if 0 < g v then 0 else f v := Eq.symm rfl
+
 lemma broadcastMaskSub_le (f g : V → ℕ) (v : V) : broadcastMaskSub f g v ≤ f v := by
   simp only [broadcastMaskSub_apply]; split_ifs <;> omega
+
 lemma IsLimitedBroadcast.broadcastMaskSub {k : ℕ} {f : V → ℕ} (hf : IsLimitedBroadcast k f)
     (g : V → ℕ) : IsLimitedBroadcast k (broadcastMaskSub f g) :=
   fun v ↦ (broadcastMaskSub_le f g v).trans (hf v)
+
 lemma add_broadcastMaskSub_of_eq_zero_or_eq {f g : V → ℕ} {v : V}
     (hv : g v = 0 ∨ g v = f v) : g v + broadcastMaskSub f g v = f v := by
   rcases hv with h0 | heq
   · simp [h0]
   · simp only [broadcastMaskSub_apply, heq]; split_ifs <;> omega
+
 /-- Pointwise partition identity
 `broadcastInduce X f v + broadcastMaskSub f (broadcastInduce X f) v = f v`. -/
 lemma broadcastInduce_add_broadcastMaskSub (X : Set V) (f : V → ℕ) (v : V) :

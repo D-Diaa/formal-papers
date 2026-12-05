@@ -60,6 +60,7 @@ class IsPlanarGroup (Γ : Type u) [Group Γ] : Prop where
   /-- Existence of a finite symmetric generating set with Wagner-planar Cayley graph. -/
   exists_planar_cayley : ∃ S : Set Γ, S.Finite ∧ IsSymmetricGeneratingSet S ∧
     (SimpleGraph.rightCayley S).IsWagnerPlanar
+
 /-- Logical characterization of `Group.IsPlanarGroup`. -/
 @[grind =] lemma isPlanarGroup_iff (Γ : Type u) [Group Γ] :
     IsPlanarGroup Γ ↔ ∃ S : Set Γ, S.Finite ∧ IsSymmetricGeneratingSet S ∧
@@ -72,6 +73,7 @@ class IsMinorExcludedGroup (Γ : Type u) [Group Γ] : Prop where
   /-- Existence of a finite symmetric generating set whose Cayley graph avoids a finite minor. -/
   exists_excluded_minor : ∃ (S : Set Γ) (W : Type) (_ : Finite W) (H : SimpleGraph W),
     S.Finite ∧ IsSymmetricGeneratingSet S ∧ ¬ SimpleGraph.IsMinor H (SimpleGraph.rightCayley S)
+
 /-- Logical characterization of `Group.IsMinorExcludedGroup`. -/
 @[grind =] lemma isMinorExcludedGroup_iff (Γ : Type u) [Group Γ] :
     IsMinorExcludedGroup Γ ↔ ∃ (S : Set Γ) (W : Type) (_ : Finite W) (H : SimpleGraph W),
@@ -97,6 +99,7 @@ class IsKInfMinorFreeGroup (Γ : Type u) [Group Γ] : Prop where
   /-- Existence of a finite symmetric generating set with $K_\infty$-minor-free Cayley graph. -/
   exists_kInfMinorFree_cayley : ∃ S : Set Γ, S.Finite ∧ IsSymmetricGeneratingSet S ∧
     (SimpleGraph.rightCayley S).IsKInfMinorFree
+
 /-- Logical characterization of `Group.IsKInfMinorFreeGroup`. -/
 @[grind =] lemma isKInfMinorFreeGroup_iff (Γ : Type u) [Group Γ] :
     IsKInfMinorFreeGroup Γ ↔ ∃ S : Set Γ, S.Finite ∧ IsSymmetricGeneratingSet S ∧
@@ -193,11 +196,13 @@ theorem IsPlanarGroup.isMinorExcludedGroup {Γ : Type u} [Group Γ] [h : IsPlana
   rcases h with ⟨S, hFin, hSymm, hpl⟩
   exact ⟨⟨S, Fin 5, inferInstance, SimpleGraph.completeGraph (Fin 5), hFin, hSymm,
     hpl.not_isMinor_completeGraph_fin5⟩⟩
+
 /-- Every minor-excluded group is $K_\infty$-minor-free. -/
 theorem IsMinorExcludedGroup.isKInfMinorFreeGroup {Γ : Type u} [Group Γ]
     [h : IsMinorExcludedGroup Γ] : IsKInfMinorFreeGroup Γ := by
   rcases h with ⟨S, W, _, H, hFin, hSymm, hnot⟩
   exact ⟨⟨S, hFin, hSymm, SimpleGraph.isKInfMinorFree_of_not_isMinor_of_finite hnot⟩⟩
+
 /-- Every $K_\infty$-minor-free group is finitely generated (`Group.FG`). -/
 theorem IsKInfMinorFreeGroup.fg {Γ : Type u} [Group Γ] [h : IsKInfMinorFreeGroup Γ] :
     Group.FG Γ := by
@@ -210,10 +215,12 @@ theorem isMinorExcludedGroup_of_finite (Γ : Type u) [Group Γ] [Finite Γ] :
   refine (isMinorExcludedGroup_iff_exists_fin Γ).mpr ⟨Set.univ, Fintype.card Γ + 1,
     SimpleGraph.completeGraph _, Set.finite_univ, IsSymmetricGeneratingSet.univ, fun hm ↦ ?_⟩
   have hle := hm.card_le; simp only [Fintype.card_fin] at hle; omega
+
 /-- Every finite group is $K_\infty$-minor-free. -/
 theorem isKInfMinorFreeGroup_of_finite (Γ : Type u) [Group Γ] [Finite Γ] :
     IsKInfMinorFreeGroup Γ :=
   have := isMinorExcludedGroup_of_finite Γ; IsMinorExcludedGroup.isKInfMinorFreeGroup
+
 /-- Every finite group of cardinality at most $4$ is planar. -/
 theorem isPlanarGroup_of_card_le_four (Γ : Type u) [Group Γ] [Fintype Γ]
     (hcard : Fintype.card Γ ≤ 4) : IsPlanarGroup Γ :=
@@ -244,9 +251,11 @@ namespace SimpleGraph
     · rintro ⟨_, h | h⟩ <;>
       · have h' := congrArg Multiplicative.toAdd h
         rw [toAdd_mul, toAdd_inv, toAdd_ofAdd] at h'; omega
+
 /-- Forward evaluation of `SimpleGraph.rightCayleyIntSymmetricGenSetIsoHasse`. -/
 @[simp] lemma rightCayleyIntSymmetricGenSetIsoHasse_apply (x : Multiplicative ℤ) :
     rightCayleyIntSymmetricGenSetIsoHasse x = Multiplicative.toAdd x := rfl
+
 /-- Inverse evaluation of `SimpleGraph.rightCayleyIntSymmetricGenSetIsoHasse`. -/
 @[simp] lemma rightCayleyIntSymmetricGenSetIsoHasse_symm_apply (n : ℤ) :
     rightCayleyIntSymmetricGenSetIsoHasse.symm n = Multiplicative.ofAdd n := rfl
@@ -262,9 +271,11 @@ theorem isPlanarGroup_multiplicative_int : IsPlanarGroup (Multiplicative ℤ) :=
   ⟨⟨intSymmetricGenSet, intSymmetricGenSet_finite, isSymmetricGeneratingSet_intSymmetricGenSet,
     SimpleGraph.rightCayleyIntSymmetricGenSetIsoHasse.isWagnerPlanar_iff.mpr
       SimpleGraph.isWagnerPlanar_hasse_int⟩⟩
+
 /-- `Multiplicative ℤ` is a minor-excluded group. -/
 theorem isMinorExcludedGroup_multiplicative_int : IsMinorExcludedGroup (Multiplicative ℤ) :=
   have := isPlanarGroup_multiplicative_int; IsPlanarGroup.isMinorExcludedGroup
+
 /-- `Multiplicative ℤ` is a $K_\infty$-minor-free group. -/
 theorem isKInfMinorFreeGroup_multiplicative_int : IsKInfMinorFreeGroup (Multiplicative ℤ) :=
   have := isMinorExcludedGroup_multiplicative_int; IsMinorExcludedGroup.isKInfMinorFreeGroup
@@ -272,9 +283,11 @@ theorem isKInfMinorFreeGroup_multiplicative_int : IsKInfMinorFreeGroup (Multipli
 /-- The uncountable direct product `ℕ → Multiplicative ℤ` is not $K_\infty$-minor-free. -/
 theorem not_isKInfMinorFreeGroup_pi_int : ¬ IsKInfMinorFreeGroup (ℕ → Multiplicative ℤ) :=
   fun h ↦ not_fg_pi_multiplicative_int (@IsKInfMinorFreeGroup.fg _ _ h)
+
 /-- The uncountable direct product `ℕ → Multiplicative ℤ` is not minor-excluded. -/
 theorem not_isMinorExcludedGroup_pi_int : ¬ IsMinorExcludedGroup (ℕ → Multiplicative ℤ) :=
   fun h ↦ not_isKInfMinorFreeGroup_pi_int (@IsMinorExcludedGroup.isKInfMinorFreeGroup _ _ h)
+
 /-- The uncountable direct product `ℕ → Multiplicative ℤ` is not planar. -/
 theorem not_isPlanarGroup_pi_int : ¬ IsPlanarGroup (ℕ → Multiplicative ℤ) :=
   fun h ↦ not_isMinorExcludedGroup_pi_int (@IsPlanarGroup.isMinorExcludedGroup _ _ h)
@@ -301,17 +314,21 @@ lemma dist_le_babaiCoreRadius (S : Set Γ) {T : Set Γ} (hTFin : T.Finite) {t : 
 /-- Core ball $K = \{g \in \Gamma : \mathrm{dist}_{\mathrm{Cay}(\Gamma, S)}(g, 1) \le D\}$. -/
 def babaiCoreBall (S : Set Γ) {T : Set Γ} (hTFin : T.Finite) : Set Γ :=
   {g : Γ | (SimpleGraph.rightCayley S).dist g 1 ≤ babaiCoreRadius S hTFin}
+
 /-- Definitional unfolding of `Group.babaiCoreBall`. -/
 lemma babaiCoreBall_def (S : Set Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiCoreBall S hTFin =
       {g : Γ | (SimpleGraph.rightCayley S).dist g 1 ≤ babaiCoreRadius S hTFin} := rfl
+
 /-- Membership characterization for `Group.babaiCoreBall`. -/
 @[simp, grind =] lemma mem_babaiCoreBall_iff {S : Set Γ} {T : Set Γ} {hTFin : T.Finite} {g : Γ} :
     g ∈ babaiCoreBall S hTFin ↔
       (SimpleGraph.rightCayley S).dist g 1 ≤ babaiCoreRadius S hTFin := Iff.rfl
+
 /-- The identity element $1_\Gamma$ belongs to `Group.babaiCoreBall S hTFin`. -/
 lemma one_mem_babaiCoreBall (S : Set Γ) {T : Set Γ} (hTFin : T.Finite) :
     (1 : Γ) ∈ babaiCoreBall S hTFin := by simp
+
 /-- Every generator $t \in T$ belongs to `Group.babaiCoreBall S hTFin`. -/
 lemma subset_babaiCoreBall (S : Set Γ) {T : Set Γ} (hTFin : T.Finite) :
     T ⊆ babaiCoreBall S hTFin := fun _ ht ↦ dist_le_babaiCoreRadius S hTFin ht
@@ -319,47 +336,59 @@ lemma subset_babaiCoreBall (S : Set Γ) {T : Set Γ} (hTFin : T.Finite) :
 /-- The $H$-periodic ribbon $W = K \cdot H \subseteq \Gamma$. -/
 def babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) : Set Γ :=
   babaiCoreBall S hTFin * (H : Set Γ)
+
 /-- Definitional unfolding of `Group.babaiRibbon`. -/
 lemma babaiRibbon_def (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiRibbon S H hTFin = babaiCoreBall S hTFin * (H : Set Γ) := rfl
+
 /-- Membership in `Group.babaiRibbon S H hTFin` holds iff $w = k \cdot h$ ($k \in K$, $h \in H$). -/
 @[simp, grind =] lemma mem_babaiRibbon_iff {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} {w : Γ} :
     w ∈ babaiRibbon S H hTFin ↔ ∃ k ∈ babaiCoreBall S hTFin, ∃ h ∈ H, k * h = w := Set.mem_mul
+
 /-- The core ball $K$ is contained in the ribbon $W = K \cdot H$. -/
 lemma babaiCoreBall_subset_babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : babaiCoreBall S hTFin ⊆ babaiRibbon S H hTFin :=
   fun k hk ↦ ⟨k, hk, 1, H.one_mem, mul_one k⟩
+
 /-- Every element of $H$ belongs to the ribbon $W = K \cdot H$. -/
 lemma coe_subset_babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     (H : Set Γ) ⊆ babaiRibbon S H hTFin :=
   fun h hh ↦ ⟨1, one_mem_babaiCoreBall S hTFin, h, hh, one_mul h⟩
+
 /-- The basepoint $1_\Gamma$ belongs to `Group.babaiRibbon S H hTFin`. -/
 lemma one_mem_babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     (1 : Γ) ∈ babaiRibbon S H hTFin := coe_subset_babaiRibbon S H hTFin H.one_mem
+
 /-- Right multiplication by any $h \in H$ preserves `Group.babaiRibbon S H hTFin`. -/
 lemma mul_mem_babaiRibbon {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     {w : Γ} (hw : w ∈ babaiRibbon S H hTFin) {h : Γ} (hh : h ∈ H) :
     w * h ∈ babaiRibbon S H hTFin := by
   rcases mem_babaiRibbon_iff.mp hw with ⟨k, hk, h₀, hh₀, rfl⟩
   exact ⟨k, hk, h₀ * h, H.mul_mem hh₀ hh, (mul_assoc k h₀ h).symm⟩
+
 /-- Induced ribbon graph $\mathcal{G} = \mathrm{Cay}(\Gamma, S)[W]$ on $W = K \cdot H$. -/
 def babaiRibbonGraph (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     SimpleGraph (babaiRibbon S H hTFin) :=
   (SimpleGraph.rightCayley S).induce (babaiRibbon S H hTFin)
+
 /-- Definitional unfolding of `Group.babaiRibbonGraph`. -/
 lemma babaiRibbonGraph_def (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiRibbonGraph S H hTFin = (SimpleGraph.rightCayley S).induce (babaiRibbon S H hTFin) := rfl
+
 /-- Adjacency in `Group.babaiRibbonGraph` is adjacency in `SimpleGraph.rightCayley S`. -/
 @[simp, grind =] lemma babaiRibbonGraph_adj {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} {u v : babaiRibbon S H hTFin} :
     (babaiRibbonGraph S H hTFin).Adj u v ↔ (SimpleGraph.rightCayley S).Adj u.1 v.1 := Iff.rfl
+
 /-- Basepoint $w_0 = \langle 1_\Gamma, \dots \rangle$ of `Group.babaiRibbonGraph`. -/
 def babaiRibbonBasepoint (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiRibbon S H hTFin := ⟨1, one_mem_babaiRibbon S H hTFin⟩
+
 /-- Underlying group element of `Group.babaiRibbonBasepoint` is $1_\Gamma$. -/
 @[simp] lemma coe_babaiRibbonBasepoint (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : (babaiRibbonBasepoint S H hTFin : Γ) = 1 := rfl
+
 /-- Right multiplication by $h \in H$ as a graph automorphism of `Group.babaiRibbonGraph`. -/
 def babaiRibbonMulRightIso (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) (h : H) :
     babaiRibbonGraph S H hTFin ≃g babaiRibbonGraph S H hTFin where
@@ -368,21 +397,26 @@ def babaiRibbonMulRightIso (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : 
   left_inv u := Subtype.ext (mul_inv_cancel_right u.1 h.1)
   right_inv u := Subtype.ext (inv_mul_cancel_right u.1 h.1)
   map_rel_iff' {u v} := SimpleGraph.rightCayley_adj_mul_right S h.1 u.1 v.1
+
 /-- Underlying element of `babaiRibbonMulRightIso S H hTFin h u` is `u * h`. -/
 @[simp] lemma coe_babaiRibbonMulRightIso_apply (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) (h : H) (u : babaiRibbon S H hTFin) :
     ((babaiRibbonMulRightIso S H hTFin h u : babaiRibbon S H hTFin) : Γ) = u.1 * h.1 := rfl
+
 /-- Set $Q = \{w H : w \in W\} \subseteq \Gamma / H$ of left cosets meeting the ribbon $W$. -/
 def babaiCosetSet (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) : Set (Γ ⧸ H) :=
   (fun w : babaiRibbon S H hTFin ↦ (w.1 : Γ ⧸ H)) '' Set.univ
+
 /-- Definitional unfolding of `Group.babaiCosetSet`. -/
 lemma babaiCosetSet_def (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiCosetSet S H hTFin = (fun w : babaiRibbon S H hTFin ↦ (w.1 : Γ ⧸ H)) '' Set.univ := rfl
+
 /-- Membership characterization for `Group.babaiCosetSet`. -/
 @[simp, grind =] lemma mem_babaiCosetSet_iff {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} {q : Γ ⧸ H} :
     q ∈ babaiCosetSet S H hTFin ↔ ∃ w : babaiRibbon S H hTFin, (w.1 : Γ ⧸ H) = q := by
   simp [babaiCosetSet_def]
+
 /-- Every left coset in $Q$ has a representative inside the core ball $K$. -/
 theorem babaiCosetSet_eq_image_coreBall (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) :
@@ -391,29 +425,34 @@ theorem babaiCosetSet_eq_image_coreBall (S : Set Γ) (H : Subgroup Γ) {T : Set 
   · rintro ⟨⟨w, hw⟩, rfl⟩; rcases mem_babaiRibbon_iff.mp hw with ⟨k, hk, h, hh, rfl⟩
     exact ⟨k, hk, QuotientGroup.eq.mpr (by simpa using hh)⟩
   · rintro ⟨k, hk, rfl⟩; exact ⟨⟨k, babaiCoreBall_subset_babaiRibbon S H hTFin hk⟩, rfl⟩
+
 /-- When $S \subseteq \Gamma$ is a finite symmetric generating set, the coset set $Q$ is finite. -/
 theorem finite_babaiCosetSet {S : Set Γ} (hS : IsSymmetricGeneratingSet S) (hSFin : S.Finite)
     (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     (babaiCosetSet S H hTFin).Finite := by
   rw [babaiCosetSet_eq_image_coreBall]
   exact (SimpleGraph.finite_closedBall_rightCayley hS hSFin (babaiCoreRadius S hTFin)).image _
+
 /-- Ribbon coset distance $\delta(q) = \min \{\mathrm{dist}_{\mathcal{G}}(w, w_0) : w \in W,
 w H = q\} \in \mathbb{N}$ for $q \in Q$. -/
 noncomputable def babaiCosetDist {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (q : babaiCosetSet S H hTFin) : ℕ :=
   sInf {d : ℕ | ∃ w : babaiRibbon S H hTFin, (w.1 : Γ ⧸ H) = q.1 ∧
     (babaiRibbonGraph S H hTFin).dist w (babaiRibbonBasepoint S H hTFin) = d}
+
 /-- Definitional unfolding of `Group.babaiCosetDist`. -/
 lemma babaiCosetDist_def {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (q : babaiCosetSet S H hTFin) :
     babaiCosetDist q = sInf {d : ℕ | ∃ w : babaiRibbon S H hTFin, (w.1 : Γ ⧸ H) = q.1 ∧
       (babaiRibbonGraph S H hTFin).dist w (babaiRibbonBasepoint S H hTFin) = d} := rfl
+
 /-- Lower bound $\delta(q) \le \mathrm{dist}_{\mathcal{G}}(w, w_0)$ whenever $w H = q$. -/
 lemma babaiCosetDist_le {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     {q : babaiCosetSet S H hTFin} {w : babaiRibbon S H hTFin} (hw : (w.1 : Γ ⧸ H) = q.1) :
     babaiCosetDist q ≤
       (babaiRibbonGraph S H hTFin).dist w (babaiRibbonBasepoint S H hTFin) :=
   Nat.sInf_le ⟨w, hw, rfl⟩
+
 /-- Existence of a ribbon element $w \in W$ attaining $\delta(q)$. -/
 theorem exists_dist_eq_babaiCosetDist {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (q : babaiCosetSet S H hTFin) :
@@ -443,6 +482,7 @@ private lemma reachable_babaiRibbonGraph_of_mem_coreBall {S : Set Γ}
     p.induce (babaiRibbon S H hTFin) fun x hx ↦
       babaiCoreBall_subset_babaiRibbon S H hTFin (hsupp x hx)
   exact ⟨(pW.map (babaiRibbonMulRightIso S H hTFin h).toHom).copy (Subtype.ext (one_mul h.1)) rfl⟩
+
 /-- When $S$ is a symmetric generating set of $\Gamma$ and $\langle T \rangle = H$, the ribbon
 graph `Group.babaiRibbonGraph S H hTFin` is connected. -/
 theorem connected_babaiRibbonGraph {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
@@ -567,10 +607,12 @@ private lemma babaiCosetRepAux_succ_of_exists {S : Set Γ} {H : Subgroup Γ} {T 
   have hdef : babaiCosetRepAux S H hTFin (n + 1) q = hex.choose_spec.choose := dite_eq_left hex
   have hspec := hex.choose_spec.choose_spec
   exact ⟨hex.choose, hspec.1, hdef ▸ hspec.2.2.2⟩
+
 /-- Recursive Voronoi coset representative $r(q) \in W$ for $q \in Q$. -/
 noncomputable def babaiCosetRep {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (q : babaiCosetSet S H hTFin) : babaiRibbon S H hTFin :=
   babaiCosetRepAux S H hTFin (babaiCosetDist q) q
+
 private lemma babaiCosetRep_def {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (q : babaiCosetSet S H hTFin) :
     babaiCosetRep q = babaiCosetRepAux S H hTFin (babaiCosetDist q) q := rfl
@@ -597,12 +639,14 @@ private lemma babaiCosetRepAux_coset_and_dist (S : Set Γ) (H : Subgroup Γ) {T 
     · rw [show babaiCosetRepAux S H hTFin (n + 1) q = _ from dite_eq_right hex]
       have hspec := (exists_dist_eq_babaiCosetDist q).choose_spec
       exact ⟨hspec.1, hspec.2.trans hd⟩
+
 /-- For every $q \in Q$, `Group.babaiCosetRep q` represents the coset $q$. -/
 @[simp, grind =] theorem babaiCosetRep_mk {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} (q : babaiCosetSet S H hTFin) :
     ((babaiCosetRep q).1 : Γ ⧸ H) = q.1 := by
   rw [babaiCosetRep_def]
   exact (babaiCosetRepAux_coset_and_dist S H hTFin (babaiCosetDist q) q rfl).1
+
 /-- For every $q \in Q$, `Group.babaiCosetRep q` attains the minimal coset distance $\delta(q)$ in
 `Group.babaiRibbonGraph`. -/
 @[simp, grind =] theorem dist_babaiCosetRep {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
@@ -611,12 +655,14 @@ private lemma babaiCosetRepAux_coset_and_dist (S : Set Γ) (H : Subgroup Γ) {T 
       babaiCosetDist q := by
   rw [babaiCosetRep_def]
   exact (babaiCosetRepAux_coset_and_dist S H hTFin (babaiCosetDist q) q rfl).2
+
 /-- When $\delta(q) = 0$ in a connected ribbon graph, `Group.babaiCosetRep q = w_0`. -/
 theorem babaiCosetRep_eq_basepoint_of_zero {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H)
     {q : babaiCosetSet S H hTFin} (h0 : babaiCosetDist q = 0) :
     babaiCosetRep q = babaiRibbonBasepoint S H hTFin :=
   (connected_babaiRibbonGraph hS hTFin hTGen).dist_eq_zero_iff.mp ((dist_babaiCosetRep q).trans h0)
+
 /-- When $\delta(q) = n + 1$, there exists $q' \in Q$ with $\delta(q') = n$ such that
 `Group.babaiCosetRep q` is adjacent in `Group.babaiRibbonGraph` to `Group.babaiCosetRep q'`. -/
 theorem exists_adj_babaiCosetRep_of_succ {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
@@ -640,19 +686,23 @@ variable {Γ : Type*} [Group Γ]
 noncomputable def babaiBaseBranch (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : Set Γ :=
   Set.range fun q : babaiCosetSet S H hTFin ↦ (babaiCosetRep q).1
+
 /-- Definitional unfolding of `Group.babaiBaseBranch`. -/
 lemma babaiBaseBranch_def (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiBaseBranch S H hTFin =
       Set.range fun q : babaiCosetSet S H hTFin ↦ (babaiCosetRep q).1 := rfl
+
 /-- Membership characterization for `Group.babaiBaseBranch`. -/
 @[simp, grind =] lemma mem_babaiBaseBranch_iff {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} {g : Γ} :
     g ∈ babaiBaseBranch S H hTFin ↔
       ∃ q : babaiCosetSet S H hTFin, (babaiCosetRep q).1 = g := Iff.rfl
+
 /-- Every element of `Group.babaiBaseBranch` lies in `Group.babaiRibbon`. -/
 lemma babaiBaseBranch_subset_babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : babaiBaseBranch S H hTFin ⊆ babaiRibbon S H hTFin := by
   rintro _ ⟨q, rfl⟩; exact (babaiCosetRep q).2
+
 /-- When $S \subseteq \Gamma$ is a finite symmetric generating set, `Group.babaiBaseBranch` is
 finite. -/
 theorem finite_babaiBaseBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S) (hSFin : S.Finite)
@@ -660,6 +710,7 @@ theorem finite_babaiBaseBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S) (h
     (babaiBaseBranch S H hTFin).Finite := by
   have : Finite (babaiCosetSet S H hTFin) := (finite_babaiCosetSet hS hSFin H hTFin).to_subtype
   exact Set.finite_range _
+
 /-- The identity element $1_\Gamma$ belongs to `Group.babaiBaseBranch`. -/
 theorem one_mem_babaiBaseBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H) :
@@ -670,29 +721,36 @@ theorem one_mem_babaiBaseBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     Nat.le_zero.mp ((babaiCosetDist_le (w := babaiRibbonBasepoint S H hTFin) rfl).trans_eq
       SimpleGraph.dist_self)
   exact ⟨q₀, congrArg Subtype.val (babaiCosetRep_eq_basepoint_of_zero hS hTFin hTGen h0)⟩
+
 /-- Translated Voronoi coset branch set $B_h = B_1 \cdot h \subseteq \Gamma$ for $h \in H$. -/
 noncomputable def babaiBranch (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) (h : H) : Set Γ :=
   (· * h.1) '' babaiBaseBranch S H hTFin
+
 /-- Definitional unfolding of `Group.babaiBranch`. -/
 lemma babaiBranch_def (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) (h : H) :
     babaiBranch S H hTFin h = (· * h.1) '' babaiBaseBranch S H hTFin := rfl
+
 /-- Membership characterization for `Group.babaiBranch`. -/
 @[simp, grind =] lemma mem_babaiBranch_iff {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} {h : H} {g : Γ} :
     g ∈ babaiBranch S H hTFin h ↔ ∃ u ∈ babaiBaseBranch S H hTFin, u * h.1 = g := Iff.rfl
+
 /-- At $h = 1_H$, `Group.babaiBranch S H hTFin 1 = Group.babaiBaseBranch S H hTFin`. -/
 @[simp] lemma babaiBranch_one (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiBranch S H hTFin 1 = babaiBaseBranch S H hTFin := by ext g; simp
+
 /-- Every element $h \in H$ lies in its own Voronoi branch $B_h$. -/
 theorem self_mem_babaiBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H) (h : H) :
     h.1 ∈ babaiBranch S H hTFin h :=
   ⟨1, one_mem_babaiBaseBranch hS hTFin hTGen, one_mul h.1⟩
+
 /-- Every Voronoi branch $B_h$ ($h \in H$) is nonempty. -/
 theorem nonempty_babaiBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H) (h : H) :
     (babaiBranch S H hTFin h).Nonempty := ⟨h.1, self_mem_babaiBranch hS hTFin hTGen h⟩
+
 /-- Every Voronoi branch $B_h$ induces a connected subgraph of `SimpleGraph.rightCayley S`. -/
 theorem connected_induce_babaiBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H) (h : H) :
@@ -727,6 +785,7 @@ theorem connected_induce_babaiBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet
       map_rel_iff' := fun {a b} ↦ SimpleGraph.rightCayley_adj_mul_right S h.1 a.1 b.1 }
   rw [SimpleGraph.connected_iff]; refine ⟨fun u v ↦ ?_, ⟨iso ⟨1, h1_mem⟩⟩⟩
   simpa using (hconn1.preconnected (iso.symm u) (iso.symm v)).map iso.toHom
+
 /-- The family $\{B_h\}_{h \in H}$ of Voronoi coset branch sets is pairwise disjoint. -/
 theorem pairwise_disjoint_babaiBranch (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     Pairwise fun h₁ h₂ : H ↦ Disjoint (babaiBranch S H hTFin h₁) (babaiBranch S H hTFin h₂) := by
@@ -740,17 +799,20 @@ theorem pairwise_disjoint_babaiBranch (S : Set Γ) (H : Subgroup Γ) {T : Set Γ
       rw [inv_mul_cancel_right, mul_assoc, heq, inv_mul_cancel_left]
     rw [hmul]; exact H.mul_mem h₁.2 (H.inv_mem h₂.2)
   subst hcoset; exact hne (Subtype.ext (mul_left_cancel heq.symm))
+
 /-- Unique Voronoi branch index $\pi(w) = r(w H)^{-1} w \in H$ for $w \in W$. -/
 noncomputable def babaiRibbonCoord {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (w : babaiRibbon S H hTFin) : H :=
   let q : babaiCosetSet S H hTFin := ⟨(w.1 : Γ ⧸ H), mem_babaiCosetSet_iff.mpr ⟨w, rfl⟩⟩
   ⟨((babaiCosetRep q).1)⁻¹ * w.1, QuotientGroup.eq.mp (babaiCosetRep_mk q)⟩
+
 /-- Every $w \in W$ belongs to `babaiBranch S H hTFin (babaiRibbonCoord w)`. -/
 lemma mem_babaiBranch_babaiRibbonCoord {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} (w : babaiRibbon S H hTFin) :
     w.1 ∈ babaiBranch S H hTFin (babaiRibbonCoord w) :=
   let q : babaiCosetSet S H hTFin := ⟨(w.1 : Γ ⧸ H), mem_babaiCosetSet_iff.mpr ⟨w, rfl⟩⟩
   ⟨(babaiCosetRep q).1, ⟨q, rfl⟩, mul_inv_cancel_left (babaiCosetRep q).1 w.1⟩
+
 /-- If $w \in W$ belongs to $B_h$, then `babaiRibbonCoord w = h`. -/
 lemma babaiRibbonCoord_eq_of_mem {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hTFin : T.Finite}
     (w : babaiRibbon S H hTFin) {h : H} (hw : w.1 ∈ babaiBranch S H hTFin h) :
@@ -758,6 +820,7 @@ lemma babaiRibbonCoord_eq_of_mem {S : Set Γ} {H : Subgroup Γ} {T : Set Γ} {hT
   by_contra hne
   exact Set.disjoint_left.mp (pairwise_disjoint_babaiBranch S H hTFin hne)
     (mem_babaiBranch_babaiRibbonCoord w) hw
+
 /-- The Voronoi branch sets $\{B_h\}_{h \in H}$ partition the periodic ribbon $W$. -/
 theorem iUnion_babaiBranch_eq_babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) :
@@ -766,26 +829,31 @@ theorem iUnion_babaiBranch_eq_babaiRibbon (S : Set Γ) (H : Subgroup Γ) {T : Se
     Set.mem_iUnion.mpr ⟨babaiRibbonCoord ⟨w, hw⟩, mem_babaiBranch_babaiRibbonCoord ⟨w, hw⟩⟩
   rcases hx with ⟨u, hu, rfl⟩
   exact mul_mem_babaiRibbon (babaiBaseBranch_subset_babaiRibbon S H hTFin hu) h.2
+
 /-- Induced subgroup generating set $S' \subseteq H \setminus \{1_H\}$. -/
 noncomputable def babaiSubgroupGenSet (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : Set H :=
   {s : H | s ≠ 1 ∧ ∃ u ∈ babaiBaseBranch S H hTFin, ∃ v ∈ babaiBranch S H hTFin s,
     (SimpleGraph.rightCayley S).Adj u v}
+
 /-- Definitional unfolding of `Group.babaiSubgroupGenSet`. -/
 lemma babaiSubgroupGenSet_def (S : Set Γ) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
     babaiSubgroupGenSet S H hTFin =
       {s : H | s ≠ 1 ∧ ∃ u ∈ babaiBaseBranch S H hTFin, ∃ v ∈ babaiBranch S H hTFin s,
         (SimpleGraph.rightCayley S).Adj u v} := rfl
+
 /-- Membership characterization for `Group.babaiSubgroupGenSet`. -/
 @[grind =] lemma mem_babaiSubgroupGenSet_iff {S : Set Γ} {H : Subgroup Γ} {T : Set Γ}
     {hTFin : T.Finite} {s : H} :
     s ∈ babaiSubgroupGenSet S H hTFin ↔
       s ≠ 1 ∧ ∃ u ∈ babaiBaseBranch S H hTFin, ∃ v ∈ babaiBranch S H hTFin s,
         (SimpleGraph.rightCayley S).Adj u v := Iff.rfl
+
 /-- $1_H \notin S'$ holds unconditionally for `Group.babaiSubgroupGenSet`. -/
 theorem one_notMem_babaiSubgroupGenSet (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : (1 : H) ∉ babaiSubgroupGenSet S H hTFin := by
   simp [mem_babaiSubgroupGenSet_iff]
+
 /-- Symmetry $(S')^{-1} = S'$ of `Group.babaiSubgroupGenSet`. -/
 @[simp] theorem inv_babaiSubgroupGenSet (S : Set Γ) (H : Subgroup Γ) {T : Set Γ}
     (hTFin : T.Finite) : (babaiSubgroupGenSet S H hTFin)⁻¹ = babaiSubgroupGenSet S H hTFin := by
@@ -798,6 +866,7 @@ theorem one_notMem_babaiSubgroupGenSet (S : Set Γ) (H : Subgroup Γ) {T : Set �
   refine ⟨inv_ne_one.mpr hs1, r, hrB1, u * (s.1)⁻¹, ⟨u, huB1, rfl⟩, ?_⟩
   have htr := (SimpleGraph.rightCayley_adj_mul_right S (s.1)⁻¹ u (r * s.1)).mpr hadj
   rw [mul_inv_cancel_right] at htr; exact htr.symm
+
 /-- Finiteness of `Group.babaiSubgroupGenSet` when $S \subseteq \Gamma$ is finite and symmetric. -/
 theorem finite_babaiSubgroupGenSet {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     (hSFin : S.Finite) (H : Subgroup Γ) {T : Set Γ} (hTFin : T.Finite) :
@@ -812,6 +881,7 @@ theorem finite_babaiSubgroupGenSet {S : Set Γ} (hS : IsSymmetricGeneratingSet S
   rcases hs with ⟨_, u, huB1, v, hvBs, hadj⟩
   rcases mem_babaiBranch_iff.mp hvBs with ⟨r, hrB1, rfl⟩
   exact ⟨(r, r * s.1), ⟨hrB1, Set.mem_biUnion huB1 hadj⟩, inv_mul_cancel_left r s.1⟩
+
 /-- `Group.babaiBranch` forms a connected branch-set minor model of
 `SimpleGraph.rightCayley (babaiSubgroupGenSet S H hTFin)` in `SimpleGraph.rightCayley S`. -/
 theorem isMinorModel_babaiBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
@@ -828,6 +898,7 @@ theorem isMinorModel_babaiBranch {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     change r * (h₂.1 * (h₁.1)⁻¹) * h₁.1 = r * h₂.1; rw [mul_assoc, inv_mul_cancel_right]
   rw [← hmul]
   exact (SimpleGraph.rightCayley_adj_mul_right S h₁.1 u (r * (h₂ * h₁⁻¹).1)).mpr hadjS
+
 /-- The induced subgroup generating set $S'$ generates $H$ (`Subgroup.closure S' = ⊤`). -/
 theorem closure_babaiSubgroupGenSet {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H) :
@@ -867,11 +938,13 @@ theorem closure_babaiSubgroupGenSet {S : Set Γ} (hS : IsSymmetricGeneratingSet 
   have hch : babaiRibbonCoord wh = h :=
     babaiRibbonCoord_eq_of_mem _ (self_mem_babaiBranch hS hTFin hTGen h)
   have hmem := hwalk p; rwa [hc0, hch, inv_one, mul_one] at hmem
+
 /-- `Group.babaiSubgroupGenSet` is a symmetric generating set of $H$. -/
 theorem isSymmetricGeneratingSet_babaiSubgroupGenSet {S : Set Γ} (hS : IsSymmetricGeneratingSet S)
     {H : Subgroup Γ} {T : Set Γ} (hTFin : T.Finite) (hTGen : Subgroup.closure T = H) :
     IsSymmetricGeneratingSet (babaiSubgroupGenSet S H hTFin) :=
   ⟨inv_babaiSubgroupGenSet S H hTFin, closure_babaiSubgroupGenSet hS hTFin hTGen⟩
+
 /-- **Babai's Contraction Theorem**: for any group $\Gamma$ with an arbitrary finite generating set
 $S \subseteq \Gamma$ ($\langle S \rangle = \Gamma$) and any finitely generated subgroup
 $H \le \Gamma$, there exists a finite symmetric generating set $S' \subseteq H$ with $1_H \notin S'$
@@ -901,15 +974,18 @@ end BabaiVoronoi
 def intOneTwoGenSet : Set (Multiplicative ℤ) :=
   {Multiplicative.ofAdd 1, Multiplicative.ofAdd (-1),
     Multiplicative.ofAdd 2, Multiplicative.ofAdd (-2)}
+
 /-- Definitional unfolding of `Group.intOneTwoGenSet`. -/
 lemma intOneTwoGenSet_def :
     intOneTwoGenSet = {Multiplicative.ofAdd 1, Multiplicative.ofAdd (-1),
       Multiplicative.ofAdd 2, Multiplicative.ofAdd (-2)} := rfl
+
 /-- Membership characterization for `Group.intOneTwoGenSet`. -/
 @[simp, grind =] lemma mem_intOneTwoGenSet {x : Multiplicative ℤ} :
     x ∈ intOneTwoGenSet ↔ x = Multiplicative.ofAdd 1 ∨ x = Multiplicative.ofAdd (-1) ∨
       x = Multiplicative.ofAdd 2 ∨ x = Multiplicative.ofAdd (-2) := by
   simp only [intOneTwoGenSet_def, Set.mem_insert_iff, Set.mem_singleton_iff]
+
 /-- Sharpness of Babai's contraction theorem: on `Multiplicative ℤ`, the Cayley graph over
 $\{\pm 1, \pm 2\}$ is not a minor of the Cayley graph over $\{\pm 1\}$. -/
 theorem not_isMinor_rightCayley_intOneTwoGenSet :

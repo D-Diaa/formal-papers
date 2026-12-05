@@ -59,6 +59,7 @@ lemma boolSign_def (b : Bool) : boolSign b = if b then 1 else -1 := rfl
 
 /-- Signed Rademacher value of `false` is `-1`. -/
 @[simp, grind =] lemma boolSign_false : boolSign false = -1 := rfl
+
 /-- Negating a Boolean negates its signed Rademacher value. -/
 @[simp, grind =] lemma boolSign_not (b : Bool) : boolSign (!b) = -boolSign b := by
   cases b <;> norm_num

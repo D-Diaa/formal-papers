@@ -185,8 +185,10 @@ variable {Γ : SerreGraph.{u₁, v₁}} {Δ : SerreGraph.{u₂, v₂}}
 private theorem dcongr_heq {α : Sort*} {P Q : α → Sort*} (f : ∀ a, P a → Q a)
     {a₁ a₂ : α} (ha : a₁ = a₂) {x₁ : P a₁} {x₂ : P a₂} (hx : x₁ ≍ x₂) :
     f a₁ x₁ ≍ f a₂ x₂ := by cases ha; cases hx; rfl
+
 private theorem mulEquiv_cast_heq {α : Type*} {M : α → Type*} [∀ a, Mul (M a)]
     {a₁ a₂ : α} (h : a₁ = a₂) (x : M a₁) : MulEquiv.cast (M := M) h x ≍ x := by cases h; simp
+
 private theorem toMonoidHom_cast_heq {α : Type*} {M : α → Type*} [∀ a, MulOneClass (M a)]
     {a₁ a₂ : α} (h : a₁ = a₂) (x : M a₁) : (MulEquiv.cast (M := M) h).toMonoidHom x ≍ x := by
   cases h; simp
@@ -257,6 +259,7 @@ theorem id_graphHom (𝔸 : GraphOfGroups.{u₁, v₁, w₁, x₁} Γ) :
 /-- The vertex-group homomorphism of `StrictHom.id 𝔸` at `v` is the identity. -/
 @[simp, grind =] theorem id_mapVertex (𝔸 : GraphOfGroups.{u₁, v₁, w₁, x₁} Γ) (v : Γ.V)
     (g : 𝔸.vertexGroup v) : (id 𝔸).mapVertex v g = g := (rfl)
+
 private theorem id_mapEdge_heq (𝔸 : GraphOfGroups.{u₁, v₁, w₁, x₁} Γ) (y : Γ.GeomEdge)
     (c : 𝔸.edgeGroup y) : (id 𝔸).mapEdge y c ≍ c := toMonoidHom_cast_heq _ c
 
@@ -322,6 +325,7 @@ theorem comp_graphHom (G : 𝔹.StrictHom ℂ) (F : 𝔸.StrictHom 𝔹) :
 @[simp, grind =] theorem comp_mapVertex_apply (G : 𝔹.StrictHom ℂ) (F : 𝔸.StrictHom 𝔹) (v : Γ.V)
     (g : 𝔸.vertexGroup v) :
     (comp G F).mapVertex v g = G.mapVertex (F.graphHom.mapV v) (F.mapVertex v g) := (rfl)
+
 private theorem comp_mapEdge_heq (G : 𝔹.StrictHom ℂ) (F : 𝔸.StrictHom 𝔹) (y : Γ.GeomEdge)
     (c : 𝔸.edgeGroup y) :
     (comp G F).mapEdge y c ≍ G.mapEdge (F.graphHom.mapGeomEdge y) (F.mapEdge y c) :=
@@ -449,6 +453,7 @@ def mapPath (F : 𝔸.StrictHom 𝔹) {x y : 𝔸.LetterVertex} :
   | nil => rfl
   | cons p l ih => simp only [mapPath_cons, Quiver.Path.reverse, mapPath_comp, ih, mapPath_toPath,
       mapLetter_reverse]
+
 private theorem homotopic_dart_ω_aux {z : 𝔹.LetterVertex}
     (e' : Δ.E) (u v : Δ.V) (hu : Δ.src e' = u) (hv : Δ.tgt e' = v)
     (c' : 𝔹.edgeGroup (Δ.toGeomEdge e')) (q : 𝔹.Path z ⟨u⟩) :
@@ -506,6 +511,7 @@ def mapπ₁ (F : 𝔸.StrictHom 𝔹) (a : Γ.V) : π₁ 𝔸 a →* π₁ 𝔹
     F.mapπ₁ a (π₁.vertexHom p g) = π₁.vertexHom (F.mapPath p) (F.mapVertex b g) := by
   rw [π₁.vertexHom_apply, π₁.vertexHom_apply, mapπ₁_mk, mapPath_comp, mapPath_comp,
     mapPath_ofVertex, mapPath_reverse]
+
 private theorem mapPath_id_eq {u v : 𝔸.LetterVertex} (q : 𝔸.Path u v) :
     (StrictHom.id 𝔸).mapPath q = q := by
   induction q with | nil => rfl | cons q l ih => rw [mapPath_cons, ih]; cases l <;> rfl
@@ -515,6 +521,7 @@ private theorem mapPath_id_eq {u v : 𝔸.LetterVertex} (q : 𝔸.Path u v) :
     (StrictHom.id 𝔸).mapπ₁ a = MonoidHom.id (π₁ 𝔸 a) :=
   MonoidHom.ext fun x ↦ π₁.induction_on x fun p ↦
     (mapπ₁_mk (StrictHom.id 𝔸) a p).trans (congrArg π₁.mk (mapPath_id_eq p))
+
 private theorem mapPath_comp_eq (G : 𝔹.StrictHom ℂ) (F : 𝔸.StrictHom 𝔹) {u v : 𝔸.LetterVertex}
     (q : 𝔸.Path u v) : (StrictHom.comp G F).mapPath q = G.mapPath (F.mapPath q) := by
   induction q with
@@ -726,18 +733,23 @@ theorem toUniv_surjective (𝔸 : GraphOfGroups.{u, v, w, x} Γ) (T : Set Γ.E) 
     (c : 𝔸.edgeGroup (Γ.toGeomEdge e)) :
     of Set.univ (Γ.tgt e) (𝔸.ω e c) = of Set.univ (Γ.src e) (𝔸.α e c) := by
   simpa using edge_mul_of_ω_mul_edge_inv (𝔸 := 𝔸) (T := Set.univ) e c
+
 private noncomputable def dartToFreeGroup (O T : Set Γ.E) (e : Γ.E) : FreeGroup ↥(O \ T) := by
   classical
   exact if h₁ : e ∈ O \ T then FreeGroup.of ⟨e, h₁⟩
     else if h₂ : Γ.rev e ∈ O \ T then (FreeGroup.of ⟨Γ.rev e, h₂⟩)⁻¹ else 1
+
 private theorem dartToFreeGroup_of_mem {O T : Set Γ.E} {e : Γ.E} (he : e ∈ O \ T) :
     dartToFreeGroup O T e = FreeGroup.of ⟨e, he⟩ := by classical simp [dartToFreeGroup, he]
+
 private theorem dartToFreeGroup_of_rev_mem {O T : Set Γ.E} {e : Γ.E} (he : e ∉ O \ T)
     (hr : Γ.rev e ∈ O \ T) : dartToFreeGroup O T e = (FreeGroup.of ⟨Γ.rev e, hr⟩)⁻¹ := by
   classical simp [dartToFreeGroup, he, hr]
+
 private theorem dartToFreeGroup_of_notMem {O T : Set Γ.E} {e : Γ.E}
     (he : e ∉ O \ T) (hr : Γ.rev e ∉ O \ T) :
     dartToFreeGroup O T e = 1 := by classical simp [dartToFreeGroup, he, hr]
+
 private theorem dartToFreeGroup_rev {O T : Set Γ.E} (hO : Γ.IsOrientation O) (e : Γ.E) :
     dartToFreeGroup O T (Γ.rev e) = (dartToFreeGroup O T e)⁻¹ := by
   by_cases he : e ∈ O \ T
@@ -747,9 +759,11 @@ private theorem dartToFreeGroup_rev {O T : Set Γ.E} (hO : Γ.IsOrientation O) (
   by_cases hr : Γ.rev e ∈ O \ T
   · rw [dartToFreeGroup_of_mem hr, dartToFreeGroup_of_rev_mem he hr, inv_inv]
   · rw [dartToFreeGroup_of_notMem hr (by rwa [Γ.rev_rev]), dartToFreeGroup_of_notMem he hr, inv_one]
+
 private theorem dartToFreeGroup_of_mem_tree {O T : Set Γ.E} (hT : ∀ e ∈ T, Γ.rev e ∈ T) {e : Γ.E}
     (he : e ∈ T) : dartToFreeGroup O T e = 1 :=
   dartToFreeGroup_of_notMem (fun h ↦ h.2 he) (fun h ↦ h.2 (hT e he))
+
 private theorem mem_diff_or_rev_mem_diff_or_mem {O T : Set Γ.E}
     (hO : Γ.IsOrientation O) (hT : ∀ e ∈ T, Γ.rev e ∈ T) (e : Γ.E) :
     e ∈ O \ T ∨ Γ.rev e ∈ O \ T ∨ e ∈ T := by
@@ -881,6 +895,7 @@ private def abelianizationUnivSection (𝔸 : GraphOfGroups.{u, v, w, x} Γ) (T 
           (edge_mul_of_ω_mul_edge_inv (𝔸 := 𝔸) (T := T) e c)
         rwa [map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of (edge T e)),
           mul_assoc, mul_inv_cancel, mul_one] at h))
+
 private theorem abelianizationUnivSection_of_of (𝔸 : GraphOfGroups.{u, v, w, x} Γ)
     (T : Set Γ.E) (v : Γ.V) (g : 𝔸.vertexGroup v) :
     abelianizationUnivSection 𝔸 T (Group.Abelianization.of (of Set.univ v g)) =

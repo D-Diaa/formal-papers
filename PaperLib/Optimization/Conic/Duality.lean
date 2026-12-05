@@ -169,10 +169,12 @@ lemma primalFeasible_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) :
 /-- Membership in `K.primalFeasible A b` means `x ∈ K` and `A x = b`. -/
 @[simp, grind =] lemma mem_primalFeasible_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F}
     {x : E} : x ∈ K.primalFeasible A b ↔ x ∈ K ∧ A x = b := .rfl
+
 /-- The primal feasible set of a conic linear program is closed. -/
 theorem isClosed_primalFeasible (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) :
     IsClosed (K.primalFeasible A b) :=
   K.isClosed.inter (isClosed_singleton.preimage A.continuous)
+
 /-- The primal feasible set of a conic linear program is convex. -/
 theorem convex_primalFeasible (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) :
     Convex ℝ (K.primalFeasible A b) := by
@@ -193,10 +195,12 @@ lemma hasPrimalSlater_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) :
 `A x = b`. -/
 @[simp, grind =] lemma hasPrimalSlater_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} :
     K.HasPrimalSlater A b ↔ ∃ x ∈ interior (K : Set E), A x = b := .rfl
+
 /-- Primal Slater strict feasibility implies nonemptiness of the primal feasible set. -/
 theorem HasPrimalSlater.primalFeasible_nonempty {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F}
     (h : K.HasPrimalSlater A b) : (K.primalFeasible A b).Nonempty :=
   let ⟨x, hx, hAx⟩ := h; ⟨x, interior_subset hx, hAx⟩
+
 /-- Primal Slater strict feasibility implies solidity of `K`. -/
 theorem HasPrimalSlater.isSolid {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F}
     (h : K.HasPrimalSlater A b) : K.IsSolid :=
@@ -215,21 +219,26 @@ noncomputable def primalOptVal (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F
 /-- Definitional `sInf` formula for `ProperCone.primalOptVal`. -/
 lemma primalOptVal_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : E) :
     K.primalOptVal A b c = sInf ((fun x : E ↦ (inner ℝ c x : EReal)) '' K.primalFeasible A b) := rfl
+
 /-- When the primal feasible set is empty, the primal optimal value equals `⊤` (`+∞`). -/
 theorem primalOptVal_eq_top_of_empty {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c : E}
     (h : K.primalFeasible A b = ∅) : K.primalOptVal A b c = ⊤ := by simp [primalOptVal_def, h]
+
 /-- Universal lower-bound characterization of `ProperCone.primalOptVal` in `EReal`. -/
 theorem le_primalOptVal_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c : E} {v : EReal} :
     v ≤ K.primalOptVal A b c ↔ ∀ x ∈ K.primalFeasible A b, v ≤ (inner ℝ c x : EReal) := by
   rw [primalOptVal_def, le_sInf_iff, Set.forall_mem_image]
+
 /-- Every primal feasible point upper-bounds `ProperCone.primalOptVal`. -/
 theorem primalOptVal_le_of_mem {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c x : E}
     (hx : x ∈ K.primalFeasible A b) : K.primalOptVal A b c ≤ (inner ℝ c x : EReal) :=
   sInf_le ⟨x, hx, rfl⟩
+
 /-- Nonemptiness of the primal feasible set implies `K.primalOptVal A b c < ⊤`. -/
 theorem primalOptVal_lt_top_of_nonempty {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c : E}
     (hP : (K.primalFeasible A b).Nonempty) : K.primalOptVal A b c < ⊤ :=
   let ⟨x, hx⟩ := hP; (primalOptVal_le_of_mem hx).trans_lt (EReal.coe_lt_top (inner ℝ c x))
+
 /-- A point `x : E` is *primal optimal* for `(K, A, b, c)` if it is primal feasible and minimizes
 `inner ℝ c x` over `K.primalFeasible A b`. -/
 def IsPrimalOptimal (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c x : E) : Prop :=
@@ -245,6 +254,7 @@ lemma isPrimalOptimal_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c 
 @[simp, grind =] lemma isPrimalOptimal_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c x : E} :
     K.IsPrimalOptimal A b c x ↔
       x ∈ K.primalFeasible A b ∧ ∀ x' ∈ K.primalFeasible A b, inner ℝ c x ≤ inner ℝ c x' := .rfl
+
 /-- Characterization of primal optimality by attainment of `ProperCone.primalOptVal` in `EReal`. -/
 theorem isPrimalOptimal_iff_primalOptVal_eq {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c x : E} :
     K.IsPrimalOptimal A b c x ↔
@@ -271,10 +281,12 @@ lemma dualFeasible_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (c : E) :
 /-- Membership in `K.dualFeasible A c` means `c - A.adjoint y ∈ ProperCone.innerDual K`. -/
 @[simp, grind =] lemma mem_dualFeasible_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {c : E} {y : F} :
     y ∈ K.dualFeasible A c ↔ c - A.adjoint y ∈ ProperCone.innerDual (K : Set E) := .rfl
+
 /-- The dual feasible set of a conic linear program is closed. -/
 theorem isClosed_dualFeasible (K : ProperCone ℝ E) (A : E →L[ℝ] F) (c : E) :
     IsClosed (K.dualFeasible A c) :=
   (ProperCone.innerDual (K : Set E)).isClosed.preimage (continuous_const.sub A.adjoint.continuous)
+
 /-- The dual feasible set of a conic linear program is convex. -/
 theorem convex_dualFeasible (K : ProperCone ℝ E) (A : E →L[ℝ] F) (c : E) :
     Convex ℝ (K.dualFeasible A c) := by
@@ -296,21 +308,26 @@ noncomputable def dualOptVal (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) 
 /-- Definitional `sSup` formula for `ProperCone.dualOptVal`. -/
 lemma dualOptVal_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : E) :
     K.dualOptVal A b c = sSup ((fun y : F ↦ (inner ℝ b y : EReal)) '' K.dualFeasible A c) := rfl
+
 /-- When the dual feasible set is empty, the dual optimal value equals `⊥` (`-∞`). -/
 theorem dualOptVal_eq_bot_of_empty {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c : E}
     (h : K.dualFeasible A c = ∅) : K.dualOptVal A b c = ⊥ := by simp [dualOptVal_def, h]
+
 /-- Universal upper-bound characterization of `ProperCone.dualOptVal` in `EReal`. -/
 theorem dualOptVal_le_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c : E} {v : EReal} :
     K.dualOptVal A b c ≤ v ↔ ∀ y ∈ K.dualFeasible A c, (inner ℝ b y : EReal) ≤ v := by
   rw [dualOptVal_def, sSup_le_iff, Set.forall_mem_image]
+
 /-- Every dual feasible point lower-bounds `ProperCone.dualOptVal`. -/
 theorem le_dualOptVal_of_mem {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b y : F} {c : E}
     (hy : y ∈ K.dualFeasible A c) : (inner ℝ b y : EReal) ≤ K.dualOptVal A b c :=
   le_sSup ⟨y, hy, rfl⟩
+
 /-- Nonemptiness of the dual feasible set implies `⊥ < K.dualOptVal A b c`. -/
 theorem bot_lt_dualOptVal_of_nonempty {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c : E}
     (hD : (K.dualFeasible A c).Nonempty) : ⊥ < K.dualOptVal A b c :=
   let ⟨y, hy⟩ := hD; (EReal.bot_lt_coe (inner ℝ b y)).trans_le (le_dualOptVal_of_mem hy)
+
 /-- A point `y : F` is *dual optimal* for `(K, A, b, c)` if it is dual feasible and maximizes
 `inner ℝ b y` over `K.dualFeasible A c`. -/
 def IsDualOptimal (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : E) (y : F) : Prop :=
@@ -326,6 +343,7 @@ lemma isDualOptimal_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : 
 @[simp, grind =] lemma isDualOptimal_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b y : F} {c : E} :
     K.IsDualOptimal A b c y ↔
       y ∈ K.dualFeasible A c ∧ ∀ y' ∈ K.dualFeasible A c, inner ℝ b y' ≤ inner ℝ b y := .rfl
+
 /-- Characterization of dual optimality by attainment of `ProperCone.dualOptVal` in `EReal`. -/
 theorem isDualOptimal_iff_dualOptVal_eq {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b y : F} {c : E} :
     K.IsDualOptimal A b c y ↔
@@ -351,10 +369,12 @@ lemma hasDualSlater_def (K : ProperCone ℝ E) (A : E →L[ℝ] F) (c : E) :
 @[simp, grind =] lemma hasDualSlater_iff {K : ProperCone ℝ E} {A : E →L[ℝ] F} {c : E} :
     K.HasDualSlater A c ↔
       ∃ y : F, c - A.adjoint y ∈ interior (ProperCone.innerDual (K : Set E) : Set E) := .rfl
+
 /-- Dual Slater strict feasibility implies nonemptiness of the dual feasible set. -/
 theorem HasDualSlater.dualFeasible_nonempty {K : ProperCone ℝ E} {A : E →L[ℝ] F} {c : E}
     (h : K.HasDualSlater A c) : (K.dualFeasible A c).Nonempty :=
   let ⟨y, hy⟩ := h; ⟨y, mem_dualFeasible_iff.mpr (interior_subset hy)⟩
+
 /-- Dual Slater strict feasibility implies solidity of `ProperCone.innerDual K`. -/
 theorem HasDualSlater.isSolid_innerDual {K : ProperCone ℝ E} {A : E →L[ℝ] F} {c : E}
     (h : K.HasDualSlater A c) : (ProperCone.innerDual (K : Set E)).IsSolid :=
@@ -374,12 +394,14 @@ dual feasible `y`. -/
 theorem inner_dualSlack_nonneg {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c x : E} {y : F}
     (hx : x ∈ K.primalFeasible A b) (hy : y ∈ K.dualFeasible A c) :
     0 ≤ inner ℝ x (c - A.adjoint y) := hy hx.1
+
 /-- Pointwise weak conic duality: `⟨b, y⟩ ≤ ⟨c, x⟩` for every primal feasible `x` and dual
 feasible `y`. -/
 theorem weak_duality_of_mem {K : ProperCone ℝ E} {A : E →L[ℝ] F} {b : F} {c x : E} {y : F}
     (hx : x ∈ K.primalFeasible A b) (hy : y ∈ K.dualFeasible A c) :
     inner ℝ b y ≤ inner ℝ c x :=
   sub_nonneg.mp ((sub_inner_eq_inner_dualSlack hx).symm ▸ inner_dualSlack_nonneg hx hy)
+
 /-- Unconditional weak conic duality in `EReal`: `K.dualOptVal A b c ≤ K.primalOptVal A b c`. -/
 theorem dualOptVal_le_primalOptVal (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b : F) (c : E) :
     K.dualOptVal A b c ≤ K.primalOptVal A b c :=
@@ -390,10 +412,12 @@ theorem dualOptVal_le_primalOptVal (K : ProperCone ℝ E) (A : E →L[ℝ] F) (b
 theorem dualOptVal_lt_top_of_primalFeasible_nonempty {K : ProperCone ℝ E} {A : E →L[ℝ] F}
     {b : F} {c : E} (hP : (K.primalFeasible A b).Nonempty) : K.dualOptVal A b c < ⊤ :=
   (K.dualOptVal_le_primalOptVal A b c).trans_lt (primalOptVal_lt_top_of_nonempty hP)
+
 /-- Dual feasibility lower-bounds the primal optimal value away from `⊥`. -/
 theorem bot_lt_primalOptVal_of_dualFeasible_nonempty {K : ProperCone ℝ E} {A : E →L[ℝ] F}
     {b : F} {c : E} (hD : (K.dualFeasible A c).Nonempty) : ⊥ < K.primalOptVal A b c :=
   (bot_lt_dualOptVal_of_nonempty hD).trans_le (K.dualOptVal_le_primalOptVal A b c)
+
 /-- **Conic KKT complementary slackness theorem**: `x` is primal optimal, `y` is dual optimal, and
 zero duality gap `K.primalOptVal A b c = K.dualOptVal A b c` holds if and only if `x` is primal
 feasible, `y` is dual feasible, and `⟨x, c - A* y⟩ = 0`. -/
@@ -843,6 +867,7 @@ theorem exists_pos_mul_norm_le_inner_of_adjoint_mem_interior {K : ProperCone ℝ
   rw [K.innerDual_innerDual] at hbound
   refine ⟨δ, hδ, fun x hx ↦ ?_⟩
   rw [← A.adjoint_inner_right, real_inner_comm]; exact hbound x hx
+
 /-- When `E` is finite-dimensional and some `y : F` satisfies
 `A.adjoint y ∈ interior (ProperCone.innerDual K)`, every primal feasible slice
 `K.primalFeasible A b` is compact. -/
@@ -855,6 +880,7 @@ theorem isCompact_primalFeasible_of_adjoint_mem_interior {K : ProperCone ℝ E} 
   rw [isBounded_iff_forall_norm_le]
   refine ⟨δ⁻¹ * inner ℝ b y, fun x hx ↦ (le_inv_mul_iff₀' hδ).mpr ?_⟩
   rw [mul_comm, ← hx.2]; exact hbound x hx.1
+
 /-- When `E` is finite-dimensional and some `y : F` satisfies
 `A.adjoint y ∈ interior (ProperCone.innerDual K)`, the linear cone image `A '' K` is closed in
 `F`. -/
@@ -966,6 +992,7 @@ fails to be dual optimal because `!₂[1, 0]` achieves a strictly larger dual ob
 theorem not_isDualOptimal_nonnegOrthant_zero :
     ¬ (nonnegOrthant (Fin 2)).IsDualOptimal planarCoordZeroProj !₂[1, 0] !₂[1, 1] 0 :=
   hasPrimalSlater_and_hasDualSlater_and_kkt_nonnegOrthant.2.2.2.2.2
+
 /-- Separating witness on `ProperCone.nonnegOrthant (Fin 2)`: primal Slater holds whereas dual
 Slater fails (with both primal and dual feasible sets nonempty). -/
 theorem hasPrimalSlater_and_not_hasDualSlater_nonnegOrthant :
@@ -976,6 +1003,7 @@ theorem hasPrimalSlater_and_not_hasDualSlater_nonnegOrthant :
   rw [(isSelfDual_nonnegOrthant (Fin 2)).innerDual_eq, adjoint_planarCoordZeroProj,
     mem_interior_nonnegOrthant_iff] at hy
   have h₁ := hy 1; simp [planarCoordZeroProj_apply] at h₁
+
 /-- Separating witness on `ProperCone.nonnegOrthant (Fin 2)`: dual Slater holds whereas primal
 Slater fails (with both primal and dual feasible sets nonempty). -/
 theorem hasDualSlater_and_not_hasPrimalSlater_nonnegOrthant :

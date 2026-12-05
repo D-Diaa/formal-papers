@@ -19,12 +19,20 @@ import TauCeti.RingTheory.Length
 import TauCeti.Topology.Sheaves.ClosedEmbedding
 
 /-!
-# Special-Fiber Decomposition of Top Snapper–Kleiman Intersections
+# Special-Fiber Ingredients for Top Snapper–Kleiman Intersections
 
-Expresses `snapperIntersection K d (j^* ℒs)` for a proper flat model `(𝒳, j)` of an integral
-proper `K`-variety `X` of dimension `d` in terms of the special-fiber multiplicities and top
-intersections on the irreducible components of `𝒳_s`:
-`snapperIntersection K d (j^* ℒs) = ∑ ξ ∈ M_𝒳, mult(ξ) · (ℒ_1|_{V_ξ} · ⋯ · ℒ_d|_{V_ξ})`.
+Provides the main ingredients for decomposing top Snapper–Kleiman intersections along the special
+fiber of a projective model:
+
+- `snapperSheaf_eq_sum_stalk_length`: for a proper Noetherian `k`-scheme `Y` with
+  `topologicalKrullDim Y ≤ d` and a coherent sheaf `F` on `Y`, expresses `snapperSheaf k d d F Ls`
+  as the sum over `ξ ∈ maxPointFinset Y` of the stalk length of `F` at `ξ` times
+  `closedSubschemePtSnapper k ξ d Ls`.
+- `snapperIntersection_specialFiber_projective`: for a projective proper flat model `(𝒳, j)` of an
+  integral `K`-variety `X` of dimension `d`, identifies `snapperIntersection K d (j^* ℒs)` with
+  `snapperSheaf κ d d (𝟙_ 𝒳s.Modules)` on the special fiber `𝒳s`.
+- `length_stalk_specialFiber_eq_fiberMultiplicity` and `length_stalk_unit_eq_self`: identify the
+  stalk lengths of `𝟙_ 𝒳s.Modules` at maximal points of the special fiber with `fiberMultiplicity`.
 -/
 
 public section

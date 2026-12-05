@@ -803,8 +803,11 @@ theorem exists_cell_grad_le_discreteWeakGrad {N : ℕ} (_hN : 3 ≤ N) (k : ℕ)
 /-! ### 5. Non-Vacuity Witness on the Nonconvex Dart Polygon -/
 
 private lemma dartPolygon_apply_zero : dartPolygon 0 = !₂[0, 0] := rfl
+
 private lemma dartPolygon_apply_one : dartPolygon 1 = !₂[1, 1] := rfl
+
 private lemma dartPolygon_apply_two : dartPolygon 2 = !₂[0, -2] := rfl
+
 private lemma dartPolygon_apply_three : dartPolygon 3 = !₂[-1, 1] := rfl
 
 private lemma dart_edgeLineFunc_formula (j : Fin 4) (x : Vec2) :

@@ -64,8 +64,11 @@ variable (R : Type*) [CommSemiring R] (V : Fin 3 → Type*)
   [∀ j, AddCommMonoid (V j)] [∀ j, Module R (V j)]
 
 private lemma fin3_ne_01 : (0 : Fin 3) ≠ 1 := by decide
+
 private lemma fin3_ne_02 : (0 : Fin 3) ≠ 2 := by decide
+
 private lemma fin3_ne_12 : (1 : Fin 3) ≠ 2 := by decide
+
 private lemma fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
 
 /-- Multilinear map underlying `PiTensorProduct.slotTwoContract`, sending `v : ∀ j : Fin 3, V j`

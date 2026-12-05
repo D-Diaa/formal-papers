@@ -44,6 +44,7 @@ private lemma sum_fibers_eq_bs {α β : Type*} [DecidableEq β]
     ext s; simp only [Finset.mem_biUnion, Finset.mem_filter]
     exact ⟨fun ⟨_, _, hs, _⟩ ↦ hs, fun hs ↦ ⟨π s, hπ s hs, hs, rfl⟩⟩
   rw [← Finset.sum_biUnion hdisj, hunion]
+
 private lemma holder_sum_le_bs {α : Type*} (S : Finset α) {r r' : ℝ}
     (hconj : r.HolderConjugate r') {a b : α → ℝ}
     (ha : ∀ i ∈ S, 0 ≤ a i) (hb : ∀ i ∈ S, 0 ≤ b i) :
@@ -58,6 +59,7 @@ private lemma holder_sum_le_bs {α : Type*} (S : Finset α) {r r' : ℝ}
       rw [← Real.rpow_mul (ha i hi), one_div_mul_cancel hr0.ne', Real.rpow_one]
   · exact Finset.sum_congr rfl fun i hi ↦ by
       rw [← Real.rpow_mul (hb i hi), one_div_mul_cancel hr'0.ne', Real.rpow_one]
+
 private lemma vol_real_pos_bs (s : ℤ × (Fin d → ℤ)) :
     0 < volume.real (TauCeti.dyadicCube s.1 s.2) := by
   rw [measureReal_def, TauCeti.volume_dyadicCube, Fintype.card_fin,
@@ -66,17 +68,23 @@ private lemma vol_real_pos_bs (s : ℤ × (Fin d → ℤ)) :
 
 private noncomputable def wt_bs (ν : (Fin d → ℝ) → ℝ) (s : ℤ × (Fin d → ℤ)) : ℝ :=
   weightMeasure volume ν (TauCeti.dyadicCube s.1 s.2)
+
 private noncomputable def cAvg_bs (ν : (Fin d → ℝ) → ℝ) (s : ℤ × (Fin d → ℤ)) : ℝ :=
   wt_bs ν s / volume.real (TauCeti.dyadicCube s.1 s.2)
+
 private noncomputable def mAvg_bs (ν g : (Fin d → ℝ) → ℝ) (s : ℤ × (Fin d → ℤ)) : ℝ :=
   (wt_bs ν s)⁻¹ * ∫ x in TauCeti.dyadicCube s.1 s.2, g x ∂volume
+
 private noncomputable def aF_bs (σ h : (Fin d → ℝ) → ℝ) (p : ℝ) (s : ℤ × (Fin d → ℤ)) : ℝ :=
   wt_bs σ s * (mAvg_bs σ (fun y ↦ h y * σ y) s) ^ p
+
 private noncomputable def bG_bs (w φ : (Fin d → ℝ) → ℝ) (r' : ℝ) (s : ℤ × (Fin d → ℤ)) : ℝ :=
   wt_bs w s * (mAvg_bs w (fun y ↦ φ y * w y) s) ^ r'
+
 private noncomputable def term_bs (w σ h φ : (Fin d → ℝ) → ℝ) (s : ℤ × (Fin d → ℤ)) : ℝ :=
   volume.real (TauCeti.dyadicCube s.1 s.2) * (cAvg_bs σ s) ^ 2 * cAvg_bs w s *
     (mAvg_bs σ (fun y ↦ h y * σ y) s) ^ 2 * mAvg_bs w (fun y ↦ φ y * w y) s
+
 private lemma eWeightMeasure_pos_ne_top_bs {Q₀ : Set (Fin d → ℝ)} {ν : (Fin d → ℝ) → ℝ}
     (hν : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ ν) {s : ℤ × (Fin d → ℤ)}
     (hs : TauCeti.dyadicCube s.1 s.2 ⊆ Q₀) :
@@ -97,31 +105,39 @@ private lemma eWeightMeasure_pos_ne_top_bs {Q₀ : Set (Fin d → ℝ)} {ν : (F
     (((lintegral_eq_zero_iff' hint.aestronglyMeasurable.aemeasurable.ennreal_ofReal).mp h0).and
       hpos_ae).exists
   exact (ENNReal.ofReal_pos.mpr hxpos).ne' hx0
+
 private lemma ofReal_wt_eq_bs {Q₀ : Set (Fin d → ℝ)} {ν : (Fin d → ℝ) → ℝ}
     (hν : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ ν) {s : ℤ × (Fin d → ℤ)}
     (hs : TauCeti.dyadicCube s.1 s.2 ⊆ Q₀) :
     ENNReal.ofReal (wt_bs ν s) = eWeightMeasure volume ν (TauCeti.dyadicCube s.1 s.2) :=
   (eWeightMeasure_eq_ofReal_weightMeasure (hν.integrableOn ⟨⟨s.1, s.2, rfl⟩, hs⟩ hs)
     ((ae_restrict_of_ae_restrict_of_subset hs hν.ae_pos).mono fun _ hx ↦ hx.le)).symm
+
 private lemma wt_pos_bs {Q₀ : Set (Fin d → ℝ)} {ν : (Fin d → ℝ) → ℝ}
     (hν : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ ν) {s : ℤ × (Fin d → ℤ)}
     (hs : TauCeti.dyadicCube s.1 s.2 ⊆ Q₀) : 0 < wt_bs ν s := by
   obtain ⟨h0, -⟩ := eWeightMeasure_pos_ne_top_bs hν hs
   rwa [← ofReal_wt_eq_bs hν hs, ENNReal.ofReal_pos] at h0
+
 private lemma cAvg_pos_bs {Q₀ : Set (Fin d → ℝ)} {ν : (Fin d → ℝ) → ℝ}
     (hν : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ ν) {s : ℤ × (Fin d → ℤ)}
     (hs : TauCeti.dyadicCube s.1 s.2 ⊆ Q₀) : 0 < cAvg_bs ν s :=
   div_pos (wt_pos_bs hν hs) (vol_real_pos_bs s)
+
 private lemma cAvg_mul_vol_bs (ν : (Fin d → ℝ) → ℝ) (s : ℤ × (Fin d → ℤ)) :
     cAvg_bs ν s * volume.real (TauCeti.dyadicCube s.1 s.2) = wt_bs ν s :=
   div_mul_cancel₀ _ (vol_real_pos_bs s).ne'
+
 private lemma mAvg_nonneg_bs {Q₀ : Set (Fin d → ℝ)} {ν : (Fin d → ℝ) → ℝ}
     (hν : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ ν) {g : (Fin d → ℝ) → ℝ}
     {s : ℤ × (Fin d → ℤ)} (hs : TauCeti.dyadicCube s.1 s.2 ⊆ Q₀)
     (hg : ∀ᵐ x ∂volume.restrict (TauCeti.dyadicCube s.1 s.2), 0 ≤ g x) : 0 ≤ mAvg_bs ν g s :=
   mul_nonneg (inv_nonneg.mpr (wt_pos_bs hν hs).le) (integral_nonneg_of_ae hg)
+
 private abbrev sum_wt_le_mul_fw_bs := @sum_weightMeasure_le_mul_fujiiWilsonChar
+
 private abbrev sum_vol_le_two_mul_bs := @sum_measureReal_dyadicSparse_le
+
 private lemma exists_nat_two_pow_le_lt_bs {x : ℝ} (hx : 1 ≤ x) :
     ∃ k : ℕ, (2 : ℝ) ^ k ≤ x ∧ x < (2 : ℝ) ^ (k + 1) := by
   classical
@@ -147,6 +163,7 @@ private lemma sum_geom_le_inv_one_sub_bs {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
   rw [← one_div, le_div_iff₀' h1r, hid]; linarith [pow_nonneg hr0 n]
 
 private abbrev sum_vol_le_of_cAvg_ge_bs := @sum_measureReal_dyadicSparse_of_average_ge_le
+
 private lemma cube_ap_rpow_le_bs {Q₀ : Set (Fin d → ℝ)} {w σ : (Fin d → ℝ) → ℝ}
     (hw : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ w)
     (hσ : IsWeightOn volume (dyadicSubcubes Q₀) Q₀ σ) {p : ℝ} (hp2 : 2 < p) {Ak : ℝ} (hAk : 0 < Ak)

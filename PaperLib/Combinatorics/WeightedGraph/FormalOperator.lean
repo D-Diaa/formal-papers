@@ -77,18 +77,24 @@ nonnegative, symmetric, vanishes on the diagonal, and is summable in the second 
 vertex $x \in X$. -/
 def IsGraphWeight (b : X → X → ℝ) : Prop :=
   (∀ x y, 0 ≤ b x y) ∧ (∀ x y, b x y = b y x) ∧ (∀ x, b x x = 0) ∧ ∀ x, Summable (b x)
+
 lemma isGraphWeight_def (b : X → X → ℝ) :
     IsGraphWeight b =
       ((∀ x y, 0 ≤ b x y) ∧ (∀ x y, b x y = b y x) ∧ (∀ x, b x x = 0) ∧ ∀ x, Summable (b x)) :=
   rfl
+
 @[simp, grind =] lemma isGraphWeight_iff (b : X → X → ℝ) :
     IsGraphWeight b ↔
       (∀ x y, 0 ≤ b x y) ∧ (∀ x y, b x y = b y x) ∧ (∀ x, b x x = 0) ∧ ∀ x, Summable (b x) :=
   Iff.rfl
+
 lemma IsGraphWeight.nonneg {b : X → X → ℝ} (hb : IsGraphWeight b) (x y : X) : 0 ≤ b x y := hb.1 x y
+
 lemma IsGraphWeight.symm {b : X → X → ℝ} (hb : IsGraphWeight b) (x y : X) : b x y = b y x :=
   hb.2.1 x y
+
 lemma IsGraphWeight.diag {b : X → X → ℝ} (hb : IsGraphWeight b) (x : X) : b x x = 0 := hb.2.2.1 x
+
 lemma IsGraphWeight.summable {b : X → X → ℝ} (hb : IsGraphWeight b) (x : X) : Summable (b x) :=
   hb.2.2.2 x
 
@@ -98,19 +104,24 @@ def supportGraph (b : X → X → ℝ) (hb : IsGraphWeight b) : SimpleGraph X wh
   Adj x y := 0 < b x y
   symm := ⟨fun _ _ h ↦ by rw [hb.symm]; exact h⟩
   loopless := ⟨fun x h ↦ by rw [hb.diag] at h; exact lt_irrefl 0 h⟩
+
 @[simp, grind =] lemma supportGraph_adj (b : X → X → ℝ) (hb : IsGraphWeight b) (x y : X) :
     (supportGraph b hb).Adj x y ↔ 0 < b x y := Iff.rfl
 
 /-- The canonical $\{0, 1\}$-valued edge weight associated with a simple graph $G$. -/
 noncomputable def simpleGraphWeight (G : SimpleGraph X) (x y : X) : ℝ := by
   classical exact if G.Adj x y then 1 else 0
+
 lemma simpleGraphWeight_def (G : SimpleGraph X) (x y : X) :
     simpleGraphWeight G x y = by classical exact if G.Adj x y then 1 else 0 := rfl
+
 lemma simpleGraphWeight_eq_ite (G : SimpleGraph X) [DecidableRel G.Adj] (x y : X) :
     simpleGraphWeight G x y = if G.Adj x y then 1 else 0 := by
   classical rw [simpleGraphWeight_def]; split_ifs <;> rfl
+
 @[simp, grind =] lemma simpleGraphWeight_of_adj {G : SimpleGraph X} {x y : X} (h : G.Adj x y) :
     simpleGraphWeight G x y = 1 := by classical simp [simpleGraphWeight_eq_ite, h]
+
 @[simp, grind =] lemma simpleGraphWeight_of_not_adj {G : SimpleGraph X} {x y : X}
     (h : ¬ G.Adj x y) : simpleGraphWeight G x y = 0 := by
   classical simp [simpleGraphWeight_eq_ite, h]
@@ -134,7 +145,9 @@ theorem supportGraph_simpleGraphWeight (G : SimpleGraph X) [G.LocallyFinite] :
 
 /-- The weighted vertex degree $\deg_b(x) = \sum_{y \in X} b(x, y)$. -/
 noncomputable def weightedDegree (b : X → X → ℝ) (x : X) : ℝ := ∑' y, b x y
+
 lemma weightedDegree_def (b : X → X → ℝ) (x : X) : weightedDegree b x = ∑' y, b x y := rfl
+
 lemma weightedDegree_nonneg {b : X → X → ℝ} (hb : IsGraphWeight b) (x : X) :
     0 ≤ weightedDegree b x := tsum_nonneg (hb.nonneg x)
 
@@ -169,10 +182,13 @@ $f : X \to \mathbb{R}$ satisfying $\sum_{y \in X} b(x, y) |f(y)| < \infty$ at ev
 $x \in X$. -/
 def InFormalDomain (b : X → X → ℝ) (f : X → ℝ) : Prop :=
   ∀ x, Summable (fun y ↦ b x y * |f y|)
+
 lemma inFormalDomain_def (b : X → X → ℝ) (f : X → ℝ) :
     InFormalDomain b f = ∀ x, Summable (fun y ↦ b x y * |f y|) := rfl
+
 @[simp, grind =] lemma inFormalDomain_iff (b : X → X → ℝ) (f : X → ℝ) :
     InFormalDomain b f ↔ ∀ x, Summable (fun y ↦ b x y * |f y|) := Iff.rfl
+
 lemma inFormalDomain_zero : InFormalDomain b 0 := by
   intro x; simp only [Pi.zero_apply, abs_zero, mul_zero]; exact summable_zero
 
@@ -203,14 +219,18 @@ lemma inFormalDomain_add (hb : IsGraphWeight b) {f g : X → ℝ}
     calc b x y * |f y + g y| ≤ b x y * (|f y| + |g y|) :=
           mul_le_mul_of_nonneg_left (abs_add_le _ _) (hb.nonneg x y)
       _ = b x y * |f y| + b x y * |g y| := mul_add _ _ _) ((hf x).add (hg x))
+
 lemma inFormalDomain_neg {f : X → ℝ} (hf : InFormalDomain b f) : InFormalDomain b (-f) := fun x ↦
   (hf x).congr fun _ ↦ by simp
+
 lemma inFormalDomain_sub (hb : IsGraphWeight b) {f g : X → ℝ}
     (hf : InFormalDomain b f) (hg : InFormalDomain b g) : InFormalDomain b (f - g) := by
   rw [sub_eq_add_neg]; exact inFormalDomain_add hb hf (inFormalDomain_neg hg)
+
 lemma inFormalDomain_smul (c : ℝ) {f : X → ℝ} (hf : InFormalDomain b f) :
     InFormalDomain b (c • f) := fun x ↦
   ((hf x).mul_left |c|).congr fun _ ↦ by simp only [Pi.smul_apply, smul_eq_mul, abs_mul]; ring
+
 lemma inFormalDomain_abs {f : X → ℝ} (hf : InFormalDomain b f) :
     InFormalDomain b (fun y ↦ |f y|) := fun x ↦ (hf x).congr fun _ ↦ by rw [abs_abs]
 
@@ -328,22 +348,27 @@ theorem formalLaplacian_eq_deg_mul_sub (hb : IsGraphWeight b) {f : X → ℝ}
 
 @[simp, grind =] lemma formalLaplacian_zero (b : X → X → ℝ) (x : X) :
     formalLaplacian b 0 x = 0 := by simp [formalLaplacian_def]
+
 @[simp] lemma formalLaplacian_const (b : X → X → ℝ) (c : ℝ) (x : X) :
     formalLaplacian b (fun _ ↦ c) x = 0 := by simp [formalLaplacian_def]
+
 lemma formalLaplacian_add (hb : IsGraphWeight b) {f g : X → ℝ}
     (hf : InFormalDomain b f) (hg : InFormalDomain b g) (x : X) :
     formalLaplacian b (f + g) x = formalLaplacian b f x + formalLaplacian b g x := by
   rw [formalLaplacian_def, formalLaplacian_def, formalLaplacian_def,
     ← (summable_edge_diff hb hf x).tsum_add (summable_edge_diff hb hg x)]
   exact tsum_congr fun _ ↦ by simp only [Pi.add_apply]; ring
+
 lemma formalLaplacian_smul (b : X → X → ℝ) (c : ℝ) (f : X → ℝ) (x : X) :
     formalLaplacian b (c • f) x = c * formalLaplacian b f x := by
   rw [formalLaplacian_def, formalLaplacian_def, ← tsum_mul_left]
   exact tsum_congr fun _ ↦ by simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 lemma formalLaplacian_neg (b : X → X → ℝ) (f : X → ℝ) (x : X) :
     formalLaplacian b (-f) x = -formalLaplacian b f x := by
   rw [formalLaplacian_def, formalLaplacian_def, ← tsum_neg]
   exact tsum_congr fun _ ↦ by simp only [Pi.neg_apply]; ring
+
 lemma formalLaplacian_sub (hb : IsGraphWeight b) {f g : X → ℝ}
     (hf : InFormalDomain b f) (hg : InFormalDomain b g) (x : X) :
     formalLaplacian b (f - g) x = formalLaplacian b f x - formalLaplacian b g x := by
@@ -352,18 +377,23 @@ lemma formalLaplacian_sub (hb : IsGraphWeight b) {f g : X → ℝ}
 
 @[simp, grind =] lemma formalSchrodinger_zero (b : X → X → ℝ) (q : X → ℝ) (x : X) :
     formalSchrodinger b q 0 x = 0 := by simp [formalSchrodinger_def]
+
 @[simp, grind =] lemma formalSchrodinger_zero_pot (b : X → X → ℝ) (f : X → ℝ) (x : X) :
     formalSchrodinger b 0 f x = formalLaplacian b f x := by simp [formalSchrodinger_def]
+
 lemma formalSchrodinger_add (hb : IsGraphWeight b) {f g : X → ℝ}
     (hf : InFormalDomain b f) (hg : InFormalDomain b g) (x : X) :
     formalSchrodinger b q (f + g) x = formalSchrodinger b q f x + formalSchrodinger b q g x := by
   simp only [formalSchrodinger_def, formalLaplacian_add hb hf hg, Pi.add_apply]; ring
+
 lemma formalSchrodinger_smul (b : X → X → ℝ) (q : X → ℝ) (c : ℝ) (f : X → ℝ) (x : X) :
     formalSchrodinger b q (c • f) x = c * formalSchrodinger b q f x := by
   simp only [formalSchrodinger_def, formalLaplacian_smul, Pi.smul_apply, smul_eq_mul]; ring
+
 lemma formalSchrodinger_neg (b : X → X → ℝ) (q : X → ℝ) (f : X → ℝ) (x : X) :
     formalSchrodinger b q (-f) x = -formalSchrodinger b q f x := by
   simp only [formalSchrodinger_def, formalLaplacian_neg, Pi.neg_apply]; ring
+
 lemma formalSchrodinger_sub (hb : IsGraphWeight b) {f g : X → ℝ}
     (hf : InFormalDomain b f) (hg : InFormalDomain b g) (x : X) :
     formalSchrodinger b q (f - g) x = formalSchrodinger b q f x - formalSchrodinger b q g x := by
@@ -455,15 +485,18 @@ $h_{b, q}(\varphi, \psi) = \frac{1}{2} \sum_{x, y} b(x, y)(\varphi(x) - \varphi(
 noncomputable def schrodingerBilin (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →₀ ℝ) : ℝ :=
   (1 / 2) * (∑' p : X × X, b p.1 p.2 * (φ p.1 - φ p.2) * (ψ p.1 - ψ p.2)) +
     ∑ x ∈ φ.support, q x * φ x * ψ x
+
 lemma schrodingerBilin_def (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q φ ψ =
       (1 / 2) * (∑' p : X × X, b p.1 p.2 * (φ p.1 - φ p.2) * (ψ p.1 - ψ p.2)) +
         ∑ x ∈ φ.support, q x * φ x * ψ x := rfl
+
 lemma schrodingerBilin_eq_union [DecidableEq X] (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q φ ψ =
       (1 / 2) * (∑' p : X × X, b p.1 p.2 * (φ p.1 - φ p.2) * (ψ p.1 - ψ p.2)) +
         ∑ x ∈ φ.support ∪ ψ.support, q x * φ x * ψ x := by
   rw [schrodingerBilin_def, sum_support_mul_eq_union]
+
 lemma schrodingerBilin_eq_tsum (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q φ ψ =
       (1 / 2) * (∑' p : X × X, b p.1 p.2 * (φ p.1 - φ p.2) * (ψ p.1 - ψ p.2)) +
@@ -474,8 +507,10 @@ lemma schrodingerBilin_eq_tsum (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X 
 $C_c(X)$. -/
 noncomputable def schrodingerForm (b : X → X → ℝ) (q : X → ℝ) (φ : X →₀ ℝ) : ℝ :=
   schrodingerBilin b q φ φ
+
 lemma schrodingerForm_def (b : X → X → ℝ) (q : X → ℝ) (φ : X →₀ ℝ) :
     schrodingerForm b q φ = schrodingerBilin b q φ φ := rfl
+
 lemma schrodingerForm_eq (b : X → X → ℝ) (q : X → ℝ) (φ : X →₀ ℝ) :
     schrodingerForm b q φ =
       (1 / 2) * (∑' p : X × X, b p.1 p.2 * (φ p.1 - φ p.2) ^ 2) +
@@ -489,12 +524,16 @@ lemma schrodingerBilin_symm (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →
     schrodingerBilin b q φ ψ = schrodingerBilin b q ψ φ := by
   rw [schrodingerBilin_def, schrodingerBilin_def, sum_support_mul_comm]
   congr 2; exact tsum_congr fun _ ↦ by ring
+
 @[simp, grind =] lemma schrodingerBilin_zero_left (b : X → X → ℝ) (q : X → ℝ) (ψ : X →₀ ℝ) :
     schrodingerBilin b q 0 ψ = 0 := by simp [schrodingerBilin_def]
+
 @[simp, grind =] lemma schrodingerBilin_zero_right (b : X → X → ℝ) (q : X → ℝ) (φ : X →₀ ℝ) :
     schrodingerBilin b q φ 0 = 0 := by rw [schrodingerBilin_symm, schrodingerBilin_zero_left]
+
 @[simp, grind =] lemma schrodingerForm_zero (b : X → X → ℝ) (q : X → ℝ) :
     schrodingerForm b q 0 = 0 := schrodingerBilin_zero_left b q 0
+
 lemma schrodingerBilin_add_left (hb : IsGraphWeight b) (q : X → ℝ) (φ₁ φ₂ ψ : X →₀ ℝ) :
     schrodingerBilin b q (φ₁ + φ₂) ψ =
       schrodingerBilin b q φ₁ ψ + schrodingerBilin b q φ₂ ψ := by
@@ -512,11 +551,13 @@ lemma schrodingerBilin_add_left (hb : IsGraphWeight b) (q : X → ℝ) (φ₁ φ
       ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ ↦ by simp only [Finsupp.coe_add, Pi.add_apply]; ring
   rw [hedge, hpot]; ring
+
 lemma schrodingerBilin_add_right (hb : IsGraphWeight b) (q : X → ℝ) (φ ψ₁ ψ₂ : X →₀ ℝ) :
     schrodingerBilin b q φ (ψ₁ + ψ₂) =
       schrodingerBilin b q φ ψ₁ + schrodingerBilin b q φ ψ₂ := by
   rw [schrodingerBilin_symm, schrodingerBilin_add_left hb, schrodingerBilin_symm,
     schrodingerBilin_symm b q ψ₂]
+
 lemma schrodingerBilin_smul_left (b : X → X → ℝ) (q : X → ℝ) (c : ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q (c • φ) ψ = c * schrodingerBilin b q φ ψ := by
   rw [schrodingerBilin_def, schrodingerBilin_def, sum_support_mul_comm, sum_support_mul_comm q φ ψ]
@@ -529,34 +570,42 @@ lemma schrodingerBilin_smul_left (b : X → X → ℝ) (q : X → ℝ) (c : ℝ)
     exact Finset.sum_congr rfl fun _ _ ↦ by
       simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
   rw [hedge, hpot]; ring
+
 lemma schrodingerBilin_smul_right (b : X → X → ℝ) (q : X → ℝ) (c : ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q φ (c • ψ) = c * schrodingerBilin b q φ ψ := by
   rw [schrodingerBilin_symm, schrodingerBilin_smul_left, schrodingerBilin_symm]
+
 lemma schrodingerBilin_neg_left (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q (-φ) ψ = -schrodingerBilin b q φ ψ := by
   have h := schrodingerBilin_smul_left b q (-1) φ ψ; simpa using h
+
 lemma schrodingerBilin_neg_right (b : X → X → ℝ) (q : X → ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerBilin b q φ (-ψ) = -schrodingerBilin b q φ ψ := by
   rw [schrodingerBilin_symm, schrodingerBilin_neg_left, schrodingerBilin_symm]
+
 lemma schrodingerBilin_sub_left (hb : IsGraphWeight b) (q : X → ℝ) (φ₁ φ₂ ψ : X →₀ ℝ) :
     schrodingerBilin b q (φ₁ - φ₂) ψ =
       schrodingerBilin b q φ₁ ψ - schrodingerBilin b q φ₂ ψ := by
   rw [sub_eq_add_neg, schrodingerBilin_add_left hb, schrodingerBilin_neg_left, sub_eq_add_neg]
+
 lemma schrodingerBilin_sub_right (hb : IsGraphWeight b) (q : X → ℝ) (φ ψ₁ ψ₂ : X →₀ ℝ) :
     schrodingerBilin b q φ (ψ₁ - ψ₂) =
       schrodingerBilin b q φ ψ₁ - schrodingerBilin b q φ ψ₂ := by
   rw [schrodingerBilin_symm, schrodingerBilin_sub_left hb, schrodingerBilin_symm,
     schrodingerBilin_symm b q ψ₂]
+
 lemma schrodingerForm_add (hb : IsGraphWeight b) (q : X → ℝ) (φ ψ : X →₀ ℝ) :
     schrodingerForm b q (φ + ψ) =
       schrodingerForm b q φ + 2 * schrodingerBilin b q φ ψ + schrodingerForm b q ψ := by
   rw [schrodingerForm_def, schrodingerBilin_add_left hb, schrodingerBilin_add_right hb,
     schrodingerBilin_add_right hb, schrodingerBilin_symm b q ψ φ]
   simp only [schrodingerForm_def]; ring
+
 lemma schrodingerForm_smul (b : X → X → ℝ) (q : X → ℝ) (c : ℝ) (φ : X →₀ ℝ) :
     schrodingerForm b q (c • φ) = c ^ 2 * schrodingerForm b q φ := by
   rw [schrodingerForm_def, schrodingerBilin_smul_left, schrodingerBilin_smul_right,
     ← schrodingerForm_def]; ring
+
 lemma schrodingerForm_neg (b : X → X → ℝ) (q : X → ℝ) (φ : X →₀ ℝ) :
     schrodingerForm b q (-φ) = schrodingerForm b q φ := by
   have h := schrodingerForm_smul b q (-1) φ; simpa using h
@@ -768,12 +817,14 @@ variable {X : Type*} {b : X → X → ℝ} {q : X → ℝ}
 
 /-- The ground-state-transformed edge weight $b_v(x, y) = b(x, y) v(x) v(y)$. -/
 def gstWeight (b : X → X → ℝ) (v : X → ℝ) (x y : X) : ℝ := b x y * v x * v y
+
 lemma gstWeight_def (b : X → X → ℝ) (v : X → ℝ) (x y : X) :
     gstWeight b v x y = b x y * v x * v y := rfl
 
 /-- The ground-state-transformed potential $q_v(x) = v(x) (H_{b, q} v)(x)$. -/
 noncomputable def gstPotential (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) (x : X) : ℝ :=
   v x * formalSchrodinger b q v x
+
 lemma gstPotential_def (b : X → X → ℝ) (q : X → ℝ) (v : X → ℝ) (x : X) :
     gstPotential b q v x = v x * formalSchrodinger b q v x := rfl
 
@@ -839,9 +890,11 @@ $v : X \to \mathbb{R}$. -/
 noncomputable def finsuppDiv (φ : X →₀ ℝ) (v : X → ℝ) : X →₀ ℝ :=
   Finsupp.onFinset φ.support (fun x ↦ φ x / v x) fun x hx ↦
     Finsupp.mem_support_iff.mpr fun h0 ↦ hx (by rw [h0, zero_div])
+
 lemma finsuppDiv_def (φ : X →₀ ℝ) (v : X → ℝ) :
     finsuppDiv φ v = Finsupp.onFinset φ.support (fun x ↦ φ x / v x) (fun x hx ↦
       Finsupp.mem_support_iff.mpr fun h0 ↦ hx (by rw [h0, zero_div])) := rfl
+
 @[simp, grind =] lemma finsuppDiv_apply (φ : X →₀ ℝ) (v : X → ℝ) (x : X) :
     finsuppDiv φ v x = φ x / v x := rfl
 
@@ -850,17 +903,23 @@ $v : X \to \mathbb{R}$. -/
 noncomputable def finsuppMul (v : X → ℝ) (φ : X →₀ ℝ) : X →₀ ℝ :=
   Finsupp.onFinset φ.support (fun x ↦ v x * φ x) fun x hx ↦
     Finsupp.mem_support_iff.mpr fun h0 ↦ hx (by rw [h0, mul_zero])
+
 lemma finsuppMul_def (v : X → ℝ) (φ : X →₀ ℝ) :
     finsuppMul v φ = Finsupp.onFinset φ.support (fun x ↦ v x * φ x) (fun x hx ↦
       Finsupp.mem_support_iff.mpr fun h0 ↦ hx (by rw [h0, mul_zero])) := rfl
+
 @[simp, grind =] lemma finsuppMul_apply (v : X → ℝ) (φ : X →₀ ℝ) (x : X) :
     finsuppMul v φ x = v x * φ x := rfl
+
 lemma finsuppMul_finsuppDiv {v : X → ℝ} (hv : ∀ x, v x ≠ 0) (φ : X →₀ ℝ) :
     finsuppMul v (finsuppDiv φ v) = φ := by ext x; simp [mul_div_cancel₀ _ (hv x)]
+
 lemma finsuppDiv_finsuppMul {v : X → ℝ} (hv : ∀ x, v x ≠ 0) (φ : X →₀ ℝ) :
     finsuppDiv (finsuppMul v φ) v = φ := by ext x; simp [mul_div_cancel_left₀ _ (hv x)]
+
 lemma support_finsuppDiv {v : X → ℝ} (hv : ∀ x, v x ≠ 0) (φ : X →₀ ℝ) :
     (finsuppDiv φ v).support = φ.support := by ext x; simp [Finsupp.mem_support_iff, hv x]
+
 lemma support_finsuppMul {v : X → ℝ} (hv : ∀ x, v x ≠ 0) (φ : X →₀ ℝ) :
     (finsuppMul v φ).support = φ.support := by ext x; simp [Finsupp.mem_support_iff, hv x]
 

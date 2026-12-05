@@ -46,6 +46,7 @@ namespace MeasureTheory
 private lemma tsum_pow_div_factorial_eq_exp (x : ℝ) :
     (∑' n : ℕ, x ^ n / (n.factorial : ℝ)) = Real.exp x := by
   rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+
 private lemma setIntegral_Icc_const_div_factorial_mul_pow (a : ℝ) {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
     (∫ y in Set.Icc 0 x, (a / (n.factorial : ℝ)) * y ^ n) =
       a * x ^ (n + 1) / ((n + 1).factorial : ℝ) := by
@@ -55,15 +56,18 @@ private lemma setIntegral_Icc_const_div_factorial_mul_pow (a : ℝ) {x : ℝ} (h
   have hfac : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp [hfac, hn1]
+
 private lemma integrableOn_Icc_of_measurable_abs_le (h : ℝ → ℝ) (hh : Measurable h)
     {x B : ℝ} (hB : ∀ y ∈ Set.Icc 0 x, |h y| ≤ B) : IntegrableOn h (Set.Icc 0 x) :=
   (integrableOn_const (C := B) (hs := measure_Icc_lt_top.ne)).mono' hh.aestronglyMeasurable
     (ae_restrict_of_forall_mem measurableSet_Icc fun y hy ↦ (Real.norm_eq_abs _).trans_le (hB y hy))
+
 private lemma integrableOn_Icc_of_nonneg_le (h : ℝ → ℝ) (hh : Measurable h) {x B : ℝ}
     (hh₀ : ∀ y ∈ Set.Icc 0 x, 0 ≤ h y) (hB : ∀ y ∈ Set.Icc 0 x, h y ≤ B) :
     IntegrableOn h (Set.Icc 0 x) :=
   integrableOn_Icc_of_measurable_abs_le h hh fun y hy ↦
     (abs_of_nonneg (hh₀ y hy)).trans_le (hB y hy)
+
 private lemma integrableOn_abs_le_mul_sub {v f : ℝ → ℝ} (hv : Measurable v) (hf : Measurable f)
     (hf₀ : ∀ x ≥ 0, 0 ≤ f x) {T Mv Mf x : ℝ} (hx : x ∈ Set.Icc 0 T)
     (hMv : ∀ y ∈ Set.Icc 0 T, |v y| ≤ Mv) (hMf : ∀ y ∈ Set.Icc 0 T, f y ≤ Mf) :
@@ -74,6 +78,7 @@ private lemma integrableOn_abs_le_mul_sub {v f : ℝ → ℝ} (hv : Measurable v
       exact mul_le_mul (hMv y ⟨hy.1, hy.2.trans hx.2⟩)
         (hMf (x - y) ⟨sub_nonneg.mpr hy.2, (sub_le_self x hy.1).trans hx.2⟩)
         (hf₀ (x - y) (sub_nonneg.mpr hy.2)) ((abs_nonneg _).trans (hMv 0 ⟨le_rfl, hx.1.trans hx.2⟩))
+
 private lemma integrableOn_mul_sub_of_nonneg_le {u v : ℝ → ℝ} (hu : Measurable u)
     (hv : Measurable v) (hu₀ : ∀ x ≥ 0, 0 ≤ u x) (hv₀ : ∀ x ≥ 0, 0 ≤ v x) {x Mu Mv : ℝ}
     (hMu : ∀ y ∈ Set.Icc 0 x, u y ≤ Mu) (hMv : ∀ y ∈ Set.Icc 0 x, v y ≤ Mv) :
@@ -82,6 +87,7 @@ private lemma integrableOn_mul_sub_of_nonneg_le {u v : ℝ → ℝ} (hu : Measur
     (fun y hy ↦ mul_nonneg (hu₀ y hy.1) (hv₀ (x - y) (sub_nonneg.mpr hy.2))) fun y hy ↦
       mul_le_mul (hMu y hy) (hMv (x - y) ⟨sub_nonneg.mpr hy.2, sub_le_self x hy.1⟩)
         (hv₀ (x - y) (sub_nonneg.mpr hy.2)) ((hu₀ 0 le_rfl).trans (hMu 0 ⟨le_rfl, hy.1.trans hy.2⟩))
+
 private lemma ofReal_halfLineConv_eq {u v : ℝ → ℝ} (hu₀ : ∀ x ≥ 0, 0 ≤ u x) (hv₀ : ∀ x ≥ 0, 0 ≤ v x)
     {x : ℝ} (hint : IntegrableOn (fun y ↦ u y * v (x - y)) (Set.Icc 0 x)) :
     ENNReal.ofReal (halfLineConv u v x) =
@@ -90,6 +96,7 @@ private lemma ofReal_halfLineConv_eq {u v : ℝ → ℝ} (hu₀ : ∀ x ≥ 0, 0
     (ae_restrict_of_forall_mem measurableSet_Icc fun y hy ↦
       mul_nonneg (hu₀ y hy.1) (hv₀ (x - y) (sub_nonneg.mpr hy.2)))]
   exact setLIntegral_congr_fun measurableSet_Icc fun y hy ↦ ENNReal.ofReal_mul (hu₀ y hy.1)
+
 private lemma halfLineConvENN_assoc {F G H : ℝ → ℝ≥0∞}
     (hF : Measurable F) (hG : Measurable G) (hH : Measurable H) (x : ℝ) :
     halfLineConvENN (halfLineConvENN F G) H x = halfLineConvENN F (halfLineConvENN G H) x := by
@@ -132,13 +139,16 @@ private lemma halfLineConvENN_assoc {F G H : ℝ → ℝ≥0∞}
 def halfLineConvPow (f : ℝ → ℝ) : ℕ → ℝ → ℝ
   | 0, x => (Set.Ici (0 : ℝ)).indicator f x
   | n + 1, x => halfLineConv (halfLineConvPow f n) f x
+
 /-- Definitional unfolding of `MeasureTheory.halfLineConvPow`. -/
 theorem halfLineConvPow_def (f : ℝ → ℝ) (n : ℕ) (x : ℝ) :
     halfLineConvPow f n x = match n with
       | 0 => (Set.Ici (0 : ℝ)).indicator f x
       | n + 1 => halfLineConv (halfLineConvPow f n) f x := by cases n <;> rfl
+
 @[simp, grind =] theorem halfLineConvPow_zero (f : ℝ → ℝ) (x : ℝ) :
     halfLineConvPow f 0 x = (Set.Ici (0 : ℝ)).indicator f x := by rfl
+
 @[simp, grind =] theorem halfLineConvPow_succ (f : ℝ → ℝ) (n : ℕ) (x : ℝ) :
     halfLineConvPow f (n + 1) x = halfLineConv (halfLineConvPow f n) f x := by rfl
 
@@ -195,11 +205,13 @@ private lemma halfLineConvPow_le_on_Icc {f : ℝ → ℝ} (hf : Measurable f) (h
   exact (halfLineConvPow_le_pow_mul_pow_div_factorial hf hf₀ hM n hy).trans
     (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy.1 hy.2 n)
       (by positivity)) (Nat.cast_nonneg _))
+
 private lemma integrableOn_halfLineConvPow_Icc {f : ℝ → ℝ} (hf : Measurable f)
     (hf₀ : ∀ x ≥ 0, 0 ≤ f x) {x M : ℝ} (hM : ∀ y ∈ Set.Icc 0 x, f y ≤ M) (n : ℕ) :
     IntegrableOn (halfLineConvPow f n) (Set.Icc 0 x) :=
   integrableOn_Icc_of_nonneg_le _ (measurable_halfLineConvPow hf n)
     (fun y _ ↦ halfLineConvPow_nonneg hf₀ n y) fun _ hy ↦ halfLineConvPow_le_on_Icc hf hf₀ hM n hy
+
 private lemma integrableOn_mul_halfLineConvPow_sub {g f : ℝ → ℝ} (hg : Measurable g)
     (hf : Measurable f) (hg₀ : ∀ x ≥ 0, 0 ≤ g x) (hf₀ : ∀ x ≥ 0, 0 ≤ f x) {x Mg Mf : ℝ}
     (hMg : ∀ y ∈ Set.Icc 0 x, g y ≤ Mg) (hMf : ∀ y ∈ Set.Icc 0 x, f y ≤ Mf) (n : ℕ) :
@@ -207,6 +219,7 @@ private lemma integrableOn_mul_halfLineConvPow_sub {g f : ℝ → ℝ} (hg : Mea
   integrableOn_mul_sub_of_nonneg_le hg (measurable_halfLineConvPow hf n) hg₀
     (fun y _ ↦ halfLineConvPow_nonneg hf₀ n y) hMg fun _ hy ↦
       halfLineConvPow_le_on_Icc hf hf₀ hMf n hy
+
 private lemma integrableOn_halfLineConvPow_mul_sub {f g : ℝ → ℝ} (hf : Measurable f)
     (hg : Measurable g) (hf₀ : ∀ x ≥ 0, 0 ≤ f x) (hg₀ : ∀ x ≥ 0, 0 ≤ g x) {x Mf Mg : ℝ}
     (hMf : ∀ y ∈ Set.Icc 0 x, f y ≤ Mf) (hMg : ∀ y ∈ Set.Icc 0 x, g y ≤ Mg) (n : ℕ) :
@@ -284,6 +297,7 @@ private lemma ofReal_halfLineResolvent_eq {f : ℝ → ℝ} (hf : Measurable f)
   have hs := hasSum_halfLineConvPow_halfLineResolvent hf hf₀ hfb y; rw [← hs.tsum_eq,
     ENNReal.ofReal_tsum_of_nonneg (fun n ↦ halfLineConvPow_nonneg hf₀ n y) hs.summable]
   exact tsum_congr fun n ↦ ofReal_halfLineConvPow_eq hf hf₀ hfb n y
+
 private lemma halfLineResolvent_le_mul_exp {f : ℝ → ℝ} (hf : Measurable f)
     (hf₀ : ∀ x ≥ 0, 0 ≤ f x) {T M : ℝ} (hfb : ∀ R ≥ 0, ∃ B, ∀ x ∈ Set.Icc 0 R, f x ≤ B)
     (hfM : ∀ y ∈ Set.Icc 0 T, f y ≤ M) {x : ℝ} (hx : x ∈ Set.Icc 0 T) :
@@ -298,9 +312,11 @@ private lemma halfLineResolvent_le_mul_exp {f : ℝ → ℝ} (hf : Measurable f)
 
 /-- Predicate stating that $u$ solves $u(x) = g(x) + (u * f)(x)$ at every $x \ge 0$. -/
 def IsHalfLineRenewalSolution (g f u : ℝ → ℝ) : Prop := ∀ x ≥ 0, u x = g x + halfLineConv u f x
+
 /-- Definitional unfolding of `MeasureTheory.IsHalfLineRenewalSolution`. -/
 theorem isHalfLineRenewalSolution_def (g f u : ℝ → ℝ) :
     IsHalfLineRenewalSolution g f u = (∀ x ≥ 0, u x = g x + halfLineConv u f x) := by rfl
+
 theorem isHalfLineRenewalSolution_iff {g f u : ℝ → ℝ} :
     IsHalfLineRenewalSolution g f u ↔ ∀ x ≥ 0, u x = g x + halfLineConv u f x := Iff.rfl
 
@@ -313,9 +329,11 @@ theorem isHalfLineRenewalSolution_self_iff_resolvent (f u : ℝ → ℝ) :
 (g * \psi_f)(x)$ built from `halfLineResolvent f`. -/
 def halfLineRenewalSeries (g f : ℝ → ℝ) (x : ℝ) : ℝ :=
   (Set.Ici (0 : ℝ)).indicator g x + halfLineConv g (halfLineResolvent f) x
+
 /-- Definitional unfolding of `MeasureTheory.halfLineRenewalSeries`. -/
 theorem halfLineRenewalSeries_def (g f : ℝ → ℝ) : halfLineRenewalSeries g f =
     fun x ↦ (Set.Ici (0 : ℝ)).indicator g x + halfLineConv g (halfLineResolvent f) x := by rfl
+
 @[simp, grind =] theorem halfLineRenewalSeries_apply (g f : ℝ → ℝ) (x : ℝ) :
     halfLineRenewalSeries g f x =
       (Set.Ici (0 : ℝ)).indicator g x + halfLineConv g (halfLineResolvent f) x := by rfl
@@ -374,6 +392,7 @@ private lemma integrableOn_and_le_halfLineConv_resolvent {T Mg Mf : ℝ}
   rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Icc, sub_zero,
     ENNReal.toReal_ofReal hx.1]; have hpos : 0 ≤ Mg * (Mf * Real.exp (Mf * T)) := by positivity
   linarith [mul_le_mul_of_nonneg_right hx.2 hpos]
+
 private lemma ofReal_halfLineConv_halfLineResolvent_eq {x : ℝ} (hx : 0 ≤ x) :
     ENNReal.ofReal (halfLineConv g (halfLineResolvent f) x) =
       halfLineConvENN (fun y ↦ ENNReal.ofReal (g y))
@@ -608,6 +627,7 @@ theorem halfLineResolvent_exp_mul (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
 private lemma bdd_of_antitoneOn_Ici {f : ℝ → ℝ} (hfa : AntitoneOn f (Set.Ici 0)) :
     ∀ T ≥ 0, ∃ M, ∀ x ∈ Set.Icc 0 T, f x ≤ M :=
   fun _ _ ↦ ⟨f 0, fun _ hx ↦ hfa (le_rfl : (0 : ℝ) ∈ Set.Ici 0) hx.1 hx.1⟩
+
 private lemma pow_mul_pow_div_factorial_le_halfLineConvPow {f : ℝ → ℝ} (hf : Measurable f)
     (hf₀ : ∀ x ≥ 0, 0 ≤ f x) (hfa : AntitoneOn f (Set.Ici 0)) : ∀ (n : ℕ) {y : ℝ}, 0 ≤ y →
       f y ^ (n + 1) * y ^ n / (n.factorial : ℝ) ≤ halfLineConvPow f n y
@@ -692,6 +712,7 @@ private lemma integrableOn_halfLineConvPow_Ici {h : ℝ → ℝ} (hh : Measurabl
   | n + 1 => integrableOn_halfLineConv_Ici (measurable_halfLineConvPow hh n) hh
       (fun y _ ↦ halfLineConvPow_nonneg hh₀ n y) hh₀
       (integrableOn_halfLineConvPow_Ici hh hh₀ hhi n) hhi
+
 private lemma setIntegral_Ici_halfLineConvPow {h : ℝ → ℝ} (hh : Measurable h)
     (hh₀ : ∀ x ≥ 0, 0 ≤ h x) (hhi : IntegrableOn h (Set.Ici 0)) :
     ∀ n : ℕ, ∫ x in Set.Ici 0, halfLineConvPow h n x = (∫ x in Set.Ici 0, h x) ^ (n + 1)
@@ -835,6 +856,7 @@ private lemma exp_neg_two_mul_le_one_sub {x : ℝ} (hx₀ : 0 ≤ x) (hx₁ : x 
   have h2 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-2 * x)).le
   rwa [one_mul, mul_assoc, ← Real.exp_add, show 2 * x + -2 * x = 0 by ring, Real.exp_zero,
     mul_one] at h2
+
 private lemma pow_mul_inv_add_eq (θ C' A σ M : ℝ) (hA : A ≠ 0) (hσ : σ ≠ 0) (hM : M ≠ 0)
     (m : ℕ) : θ ^ m * (C' * ((A * σ ^ m)⁻¹ + M⁻¹)) =
       (C' / A) * (θ / σ) ^ m + (C' / M) * θ ^ m := by
@@ -950,12 +972,14 @@ theorem halfLineResolvent_const {c t : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t) :
   refine (hasSum_halfLineConvPow_halfLineResolvent measurable_const (fun _ _ ↦ hc)
     (fun _ _ ↦ ⟨c, fun _ _ ↦ le_rfl⟩) t).unique (h2.congr_fun fun n ↦ ?_)
   rw [halfLineConvPow_const c n ht, pow_succ', mul_pow]; ring
+
 private lemma intervalIntegral_const_mul_exp (c t : ℝ) :
     ∫ y in (0 : ℝ)..t, c * Real.exp (c * y) = Real.exp (c * t) - 1 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun y ↦ Real.exp (c * y)) (fun y _ ↦ by
       have hd : HasDerivAt (fun y : ℝ ↦ c * y) c y := by simpa using (hasDerivAt_id y).const_mul c
       simpa [mul_comm] using hd.exp)
     (Continuous.intervalIntegrable (by fun_prop) 0 t), mul_zero, Real.exp_zero]
+
 /-- Closed-form evaluation `halfLineRenewalSeries (fun _ ↦ 1) (fun _ ↦ c) t = Real.exp (c * t)`
 for $c \ge 0$ and $t \ge 0$. -/
 theorem halfLineRenewalSeries_one_const {c t : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t) :
@@ -965,23 +989,27 @@ theorem halfLineRenewalSeries_one_const {c t : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t
       rw [halfLineResolvent_const hc hy.1, mul_one],
     ← Measure.restrict_congr_set Ioc_ae_eq_Icc, ← intervalIntegral.integral_of_le ht,
     intervalIntegral_const_mul_exp]; ring
+
 /-- Positive witness: $t \mapsto e^{c t}$ solves $u = 1 + u * c$ on $[0, \infty)$ for all $c$. -/
 theorem isHalfLineRenewalSolution_one_const_exp (c : ℝ) :
     IsHalfLineRenewalSolution (fun _ ↦ 1) (fun _ ↦ c) (fun t ↦ Real.exp (c * t)) := by
   intro t ht; rw [halfLineConv_eq_intervalIntegral _ _ ht,
     intervalIntegral.integral_congr (g := fun y ↦ c * Real.exp (c * y)) fun y _ ↦ by ring,
     intervalIntegral_const_mul_exp]; ring
+
 /-- Active non-$L^1$ renewal witness: for every $c > 0$, the constant kernel $x \mapsto c$ is not
 integrable on $[0, \infty)$, yet $u = 1 + u * c$ admits the solution $t \mapsto e^{c t}$. -/
 theorem exists_isHalfLineRenewalSolution_and_not_integrableOn {c : ℝ} (hc : 0 < c) :
     ∃ u : ℝ → ℝ, IsHalfLineRenewalSolution (fun _ ↦ 1) (fun _ ↦ c) u ∧
       ¬ IntegrableOn (fun _ : ℝ ↦ c) (Set.Ici 0) :=
   ⟨fun t ↦ Real.exp (c * t), isHalfLineRenewalSolution_one_const_exp c, by simp [hc.ne']⟩
+
 /-- Negative witness: $u \equiv 0$ fails to solve $u = 1 + u * f$ on $[0, \infty)$. -/
 theorem not_isHalfLineRenewalSolution_one_zero (f : ℝ → ℝ) :
     ¬ IsHalfLineRenewalSolution (fun _ ↦ 1) f 0 := fun h ↦ by
   have h0 := h 0 le_rfl; rw [Pi.zero_apply, halfLineConv_eq_zero_of_nonpos le_rfl, add_zero] at h0
   norm_num at h0
+
 /-- Non-tautology witness: for every $f$, some $u$ fails `IsHalfLineRenewalSolution 1 f u`. -/
 theorem exists_not_isHalfLineRenewalSolution (f : ℝ → ℝ) :
     ∃ u : ℝ → ℝ, ¬ IsHalfLineRenewalSolution (fun _ ↦ 1) f u :=

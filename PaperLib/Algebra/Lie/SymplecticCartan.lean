@@ -73,19 +73,24 @@ def cartanGen (i : Fin n) : sp (Fin n) R :=
 @[simp] theorem val_cartanGen (i : Fin n) :
     (cartanGen n R i : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) =
       Matrix.single (Sum.inl i) (Sum.inl i) 1 - Matrix.single (Sum.inr i) (Sum.inr i) 1 := (rfl)
+
 @[simp] theorem val_cartanGen_inl_inl (i a b : Fin n) :
     (cartanGen n R i : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) (.inl a) (.inl b) =
       if i = a ∧ i = b then 1 else 0 := by simp [Matrix.single_apply]
+
 @[simp] theorem val_cartanGen_inr_inr (i a b : Fin n) :
     (cartanGen n R i : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) (.inr a) (.inr b) =
       if i = a ∧ i = b then -1 else 0 := by
   simp only [val_cartanGen, Matrix.sub_apply, Matrix.single_apply, reduceCtorEq, false_and,
     ↓reduceIte, Sum.inr.injEq, zero_sub]
   split_ifs <;> simp
+
 @[simp] theorem val_cartanGen_inl_inr (i a b : Fin n) :
     (cartanGen n R i : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) (.inl a) (.inr b) = 0 := by simp
+
 @[simp] theorem val_cartanGen_inr_inl (i a b : Fin n) :
     (cartanGen n R i : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R) (.inr a) (.inl b) = 0 := by simp
+
 theorem val_cartanGen_isDiag (i : Fin n) :
     (cartanGen n R i : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R).IsDiag := fun a b hab ↦ by
   rcases a with a | a <;> rcases b with b | b <;> simp_all
@@ -97,12 +102,14 @@ def diagCartan : LieSubalgebra R (sp (Fin n) R) :=
 @[simp] theorem mem_diagCartan_iff {x : sp (Fin n) R} :
     x ∈ diagCartan n R ↔ (x : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) R).IsDiag :=
   TauCeti.mem_diagonalCartan_iff_isDiag
+
 theorem cartanGen_mem_diagCartan (i : Fin n) : cartanGen n R i ∈ diagCartan n R :=
   (mem_diagCartan_iff n R).mpr (val_cartanGen_isDiag n R i)
 
 /-- The `i`-th Cartan generator viewed as an element of `diagCartan n R`. -/
 def cartanGenDiag (i : Fin n) : diagCartan n R :=
   ⟨cartanGen n R i, cartanGen_mem_diagCartan n R i⟩
+
 @[simp] theorem coe_cartanGenDiag (i : Fin n) :
     (cartanGenDiag n R i : sp (Fin n) R) = cartanGen n R i := (rfl)
 
@@ -1004,8 +1011,10 @@ theorem simpleCoroot_of_not_lt {i : Fin n} (h : ¬i.val + 1 < n) :
 
 /-- The `k`-th fundamental weight `ω_k = ∑_{j ≤ k} ε_j` of `sp (Fin n) K`. -/
 def fundWeight (k : Fin n) : Dual K (diagCartan n K) := ∑ j ∈ Finset.Iic k, eps n K j
+
 omit [CharZero K] in
 theorem fundWeight_def (k : Fin n) : fundWeight n K k = ∑ j ∈ Finset.Iic k, eps n K j := by rfl
+
 omit [CharZero K] in
 theorem fundWeight_apply (k : Fin n) (h : diagCartan n K) :
     fundWeight n K k h = ∑ j ∈ Finset.Iic k, eps n K j h := by
@@ -1015,8 +1024,10 @@ theorem fundWeight_apply (k : Fin n) (h : diagCartan n K) :
 `fundWeightOrZero n K 0 = 0`, and `fundWeightOrZero n K k.succ = fundWeight n K k`. -/
 def fundWeightOrZero (k : Fin (n + 1)) : Dual K (diagCartan n K) :=
   if h : k.val = 0 then 0 else fundWeight n K ⟨k.val - 1, by omega⟩
+
 omit [CharZero K] in
 @[simp] theorem fundWeightOrZero_zero : fundWeightOrZero n K 0 = 0 := dite_eq_left rfl
+
 omit [CharZero K] in
 @[simp] theorem fundWeightOrZero_succ (k : Fin n) :
     fundWeightOrZero n K k.succ = fundWeight n K k := by simp [fundWeightOrZero]

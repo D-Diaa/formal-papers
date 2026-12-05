@@ -592,7 +592,9 @@ def zero (d L s : ℕ) : Params d L s where
   outWeights := 0
 
 @[simp, grind =] theorem zero_filters (d L s : ℕ) : (Params.zero d L s).filters = 0 := rfl
+
 @[simp, grind =] theorem zero_biases (d L s : ℕ) : (Params.zero d L s).biases = 0 := rfl
+
 @[simp, grind =] theorem zero_outWeights (d L s : ℕ) : (Params.zero d L s).outWeights = 0 := rfl
 
 /-- Canonical `Inhabited` instance for `EDCNN.Params d L s`, witnessed by `Params.zero d L s`. -/

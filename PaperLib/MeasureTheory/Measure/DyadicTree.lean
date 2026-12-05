@@ -69,6 +69,7 @@ namespace DyadicTree
   | n + 1 => .node (complete n) (complete n)
 
 @[simp] theorem complete_zero : complete 0 = .leaf := rfl
+
 @[simp] theorem complete_succ (n : ℕ) : complete (n + 1) = .node (complete n) (complete n) := rfl
 
 /-- All nodes in a finite full binary tree `t`. -/
@@ -241,8 +242,10 @@ theorem sum_leaf {β : Type*} [AddCommMonoid β] {l r : DyadicTree}
 
 @[simp] theorem NonLeaf.toNode_root {l r : DyadicTree} :
     (NonLeaf.root (l := l) (r := r)).toNode = .root := rfl
+
 @[simp] theorem NonLeaf.toNode_left {l r : DyadicTree} (s : NonLeaf l) :
     (NonLeaf.left (r := r) s).toNode = .left s.toNode := rfl
+
 @[simp] theorem NonLeaf.toNode_right {l r : DyadicTree} (s : NonLeaf r) :
     (NonLeaf.right (l := l) s).toNode = .right s.toNode := rfl
 
@@ -254,8 +257,10 @@ theorem sum_leaf {β : Type*} [AddCommMonoid β] {l r : DyadicTree}
 
 @[simp] theorem NonLeaf.leftChild_root {l r : DyadicTree} :
     (NonLeaf.root (l := l) (r := r)).leftChild = .left .root := rfl
+
 @[simp] theorem NonLeaf.leftChild_left {l r : DyadicTree} (s : NonLeaf l) :
     (NonLeaf.left (r := r) s).leftChild = .left s.leftChild := rfl
+
 @[simp] theorem NonLeaf.leftChild_right {l r : DyadicTree} (s : NonLeaf r) :
     (NonLeaf.right (l := l) s).leftChild = .right s.leftChild := rfl
 
@@ -267,8 +272,10 @@ theorem sum_leaf {β : Type*} [AddCommMonoid β] {l r : DyadicTree}
 
 @[simp] theorem NonLeaf.rightChild_root {l r : DyadicTree} :
     (NonLeaf.root (l := l) (r := r)).rightChild = .right .root := rfl
+
 @[simp] theorem NonLeaf.rightChild_left {l r : DyadicTree} (s : NonLeaf l) :
     (NonLeaf.left (r := r) s).rightChild = .left s.rightChild := rfl
+
 @[simp] theorem NonLeaf.rightChild_right {l r : DyadicTree} (s : NonLeaf r) :
     (NonLeaf.right (l := l) s).rightChild = .right s.rightChild := rfl
 
@@ -289,8 +296,10 @@ theorem sum_leaf {β : Type*} [AddCommMonoid β] {l r : DyadicTree}
   | .node _ _, .right v => .right v.toNode
 
 @[simp] theorem Leaf.toNode_leaf : Leaf.leaf.toNode = Node.root := rfl
+
 @[simp] theorem Leaf.toNode_left {l r : DyadicTree} (v : Leaf l) :
     (Leaf.left (r := r) v).toNode = .left v.toNode := rfl
+
 @[simp] theorem Leaf.toNode_right {l r : DyadicTree} (v : Leaf r) :
     (Leaf.right (l := l) v).toNode = .right v.toNode := rfl
 
@@ -301,8 +310,10 @@ theorem sum_leaf {β : Type*} [AddCommMonoid β] {l r : DyadicTree}
   | .node _ _, .right u => u.depth + 1
 
 @[simp] theorem Node.depth_root {t : DyadicTree} : (Node.root (t := t)).depth = 0 := rfl
+
 @[simp] theorem Node.depth_left {l r : DyadicTree} (u : Node l) :
     (Node.left (r := r) u).depth = u.depth + 1 := rfl
+
 @[simp] theorem Node.depth_right {l r : DyadicTree} (u : Node r) :
     (Node.right (l := l) u).depth = u.depth + 1 := rfl
 
@@ -313,8 +324,10 @@ theorem sum_leaf {β : Type*} [AddCommMonoid β] {l r : DyadicTree}
   | .node _ _, .right v => v.depth + 1
 
 @[simp] theorem Leaf.depth_leaf : Leaf.leaf.depth = 0 := rfl
+
 @[simp] theorem Leaf.depth_left {l r : DyadicTree} (v : Leaf l) :
     (Leaf.left (r := r) v).depth = v.depth + 1 := rfl
+
 @[simp] theorem Leaf.depth_right {l r : DyadicTree} (v : Leaf r) :
     (Leaf.right (l := l) v).depth = v.depth + 1 := rfl
 

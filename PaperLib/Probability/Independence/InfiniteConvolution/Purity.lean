@@ -51,23 +51,29 @@ variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 
 /-- A measure `μ` is purely atomic if `μ Sᶜ = 0` for some countable set `S`. -/
 def IsPurelyAtomicMeasure (μ : Measure α) : Prop := ∃ S : Set α, S.Countable ∧ μ Sᶜ = 0
+
 /-- Definitional unfolding of `MeasureTheory.IsPurelyAtomicMeasure`. -/
 theorem isPurelyAtomicMeasure_def (μ : Measure α) :
     IsPurelyAtomicMeasure μ = ∃ S : Set α, S.Countable ∧ μ Sᶜ = 0 := by rfl
+
 /-- Logical equivalence characterizing `MeasureTheory.IsPurelyAtomicMeasure`. -/
 @[simp, grind =]
 theorem isPurelyAtomicMeasure_iff {μ : Measure α} :
     IsPurelyAtomicMeasure μ ↔ ∃ S : Set α, S.Countable ∧ μ Sᶜ = 0 := by rfl
+
 /-- The zero measure is purely atomic. -/
 theorem isPurelyAtomicMeasure_zero : IsPurelyAtomicMeasure (0 : Measure α) :=
   ⟨∅, countable_empty, by simp⟩
+
 /-- Every Dirac measure on a space with measurable singletons is purely atomic. -/
 theorem isPurelyAtomicMeasure_dirac [MeasurableSingletonClass α] (x : α) :
     IsPurelyAtomicMeasure (Measure.dirac x) := ⟨{x}, countable_singleton x, by simp⟩
+
 /-- Scaling a purely atomic measure preserves pure atomicity. -/
 theorem isPurelyAtomicMeasure_smul (c : ℝ≥0∞) {μ : Measure α} (hμ : IsPurelyAtomicMeasure μ) :
     IsPurelyAtomicMeasure (c • μ) :=
   let ⟨S, hSc, hS0⟩ := isPurelyAtomicMeasure_iff.mp hμ; ⟨S, hSc, by simp [hS0]⟩
+
 /-- The sum of two purely atomic measures is purely atomic. -/
 theorem isPurelyAtomicMeasure_add {μ ν : Measure α}
     (hμ : IsPurelyAtomicMeasure μ) (hν : IsPurelyAtomicMeasure ν) :
@@ -77,6 +83,7 @@ theorem isPurelyAtomicMeasure_add {μ ν : Measure α}
   refine ⟨S₁ ∪ S₂, c₁.union c₂, ?_⟩
   rw [add_apply, measure_mono_null (compl_subset_compl.mpr subset_union_left) h₁,
     measure_mono_null (compl_subset_compl.mpr subset_union_right) h₂, zero_add]
+
 /-- A countable sum of purely atomic measures is purely atomic. -/
 theorem isPurelyAtomicMeasure_sum {ι : Type*} [Countable ι] {μ : ι → Measure α}
     (hμ : ∀ i, IsPurelyAtomicMeasure (μ i)) : IsPurelyAtomicMeasure (Measure.sum μ) := by
@@ -84,14 +91,17 @@ theorem isPurelyAtomicMeasure_sum {ι : Type*} [Countable ι] {μ : ι → Measu
   refine ⟨⋃ i, S i, countable_iUnion hSc, ?_⟩
   rw [Measure.sum_apply_of_countable, tsum_eq_zero_iff]
   exact fun i ↦ measure_mono_null (compl_subset_compl.mpr (subset_iUnion S i)) (hS0 i)
+
 /-- Absolute continuity preserves pure atomicity. -/
 theorem IsPurelyAtomicMeasure.absolutelyContinuous {μ ν : Measure α}
     (hνμ : ν ≪ μ) (hμ : IsPurelyAtomicMeasure μ) : IsPurelyAtomicMeasure ν :=
   let ⟨S, hSc, hS0⟩ := isPurelyAtomicMeasure_iff.mp hμ; ⟨S, hSc, hνμ hS0⟩
+
 /-- Domination by a purely atomic measure preserves pure atomicity. -/
 theorem IsPurelyAtomicMeasure.mono {μ ν : Measure α}
     (hle : ν ≤ μ) (hμ : IsPurelyAtomicMeasure μ) : IsPurelyAtomicMeasure ν :=
   hμ.absolutelyContinuous hle.absolutelyContinuous
+
 /-- Pushforward along a measurable map into a space with measurable singletons is purely atomic.
 -/
 theorem isPurelyAtomicMeasure_map [MeasurableSingletonClass β] {f : α → β} (hf : Measurable f)
@@ -100,6 +110,7 @@ theorem isPurelyAtomicMeasure_map [MeasurableSingletonClass β] {f : α → β} 
   refine ⟨f '' S, hSc.image f, ?_⟩
   rw [Measure.map_apply hf (hSc.image f).measurableSet.compl]
   exact measure_mono_null (t := Sᶜ) (fun _ hx hxs ↦ hx (mem_image_of_mem f hxs)) hS0
+
 /-- An s-finite measure is purely atomic if and only if its diffuse part vanishes. -/
 theorem isPurelyAtomicMeasure_iff_diffusePart_eq_zero [MeasurableSingletonClass α]
     (μ : Measure α) [SFinite μ] : IsPurelyAtomicMeasure μ ↔ Measure.diffusePart μ = 0 := by
@@ -113,11 +124,13 @@ theorem isPurelyAtomicMeasure_iff_diffusePart_eq_zero [MeasurableSingletonClass 
         = (Measure.atomicPart μ + Measure.diffusePart μ) (Measure.positiveSingletons μ)ᶜ := by
           rw [Measure.atomicPart_add_diffusePart]
       _ = 0 := by rw [hdiff, add_zero, Measure.atomicPart_apply_compl]
+
 /-- A purely atomic s-finite measure equals its atomic part. -/
 theorem IsPurelyAtomicMeasure.eq_atomicPart [MeasurableSingletonClass α] {μ : Measure α}
     [SFinite μ] (hμ : IsPurelyAtomicMeasure μ) : μ = Measure.atomicPart μ := by
   have h := Measure.atomicPart_add_diffusePart μ
   rwa [(isPurelyAtomicMeasure_iff_diffusePart_eq_zero μ).mp hμ, add_zero, eq_comm] at h
+
 /-- Only the zero measure is both purely atomic and atomless (`NullSingletonClass`). -/
 theorem eq_zero_of_isPurelyAtomicMeasure_of_nullSingletonClass {μ : Measure α}
     (h1 : IsPurelyAtomicMeasure μ) (h2 : NullSingletonClass μ) : μ = 0 := by
@@ -125,6 +138,7 @@ theorem eq_zero_of_isPurelyAtomicMeasure_of_nullSingletonClass {μ : Measure α}
   rw [← Measure.measure_univ_eq_zero, ← union_compl_self S]
   exact le_antisymm ((measure_union_le S Sᶜ).trans (by rw [hSc.measure_zero μ, hS0, add_zero]))
     zero_le
+
 /-- A purely atomic measure and an atomless measure are mutually singular. -/
 theorem IsPurelyAtomicMeasure.mutuallySingular_of_nullSingletonClass {μ ν : Measure α}
     (hμ : IsPurelyAtomicMeasure μ) (hν : NullSingletonClass ν) : μ ⟂ₘ ν :=
@@ -155,6 +169,7 @@ theorem isPurelyAtomicMeasure_conv {G : Type*} [AddMonoid G] [MeasurableSpace G]
     (measurable_const_add x)).aemeasurable).mpr ?_
   filter_upwards [ae_iff.mpr h₂] with y hy
   simp [show x + y ∈ S from ⟨(x, y), ⟨hx, hy⟩, rfl⟩]
+
 /-- Finite sequential convolutions of purely atomic s-finite measures are purely atomic. -/
 theorem isPurelyAtomicMeasure_seqConv {G : Type*} [AddCommMonoid G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] {η : ℕ → Measure G} [∀ k, SFinite (η k)]
@@ -163,6 +178,7 @@ theorem isPurelyAtomicMeasure_seqConv {G : Type*} [AddCommMonoid G] [MeasurableS
   | n + 1 => by
       rw [seqConv_succ]
       exact isPurelyAtomicMeasure_conv (isPurelyAtomicMeasure_seqConv hη n) (hη n)
+
 /-- Every convolution power of a purely atomic s-finite measure is purely atomic. -/
 theorem isPurelyAtomicMeasure_convolutionPower {G : Type*} [AddMonoid G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] {μ : Measure G} [SFinite μ]
@@ -171,6 +187,7 @@ theorem isPurelyAtomicMeasure_convolutionPower {G : Type*} [AddMonoid G] [Measur
   | n + 1 => by
       rw [Measure.convolutionPower_succ]
       exact isPurelyAtomicMeasure_conv (isPurelyAtomicMeasure_convolutionPower hμ n) hμ
+
 /-- Convolution on the right with an atomless s-finite measure is atomless. -/
 theorem NullSingletonClass.conv_right {G : Type*} [AddGroup G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] (μ ν : Measure G)
@@ -185,6 +202,7 @@ theorem NullSingletonClass.conv_right {G : Type*} [AddGroup G] [MeasurableSpace 
       · simp [h, show a + b ≠ x from fun hab ↦ h (eq_neg_add_iff_add_eq.mpr hab)]
     rw [hind, lintegral_indicator_one (measurableSet_singleton _), measure_singleton]
   simp_rw [hinner, lintegral_zero]⟩
+
 /-- Convolution on the left with an atomless s-finite measure is atomless. -/
 theorem NullSingletonClass.conv_left {G : Type*} [AddGroup G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] (μ ν : Measure G)
@@ -202,12 +220,14 @@ theorem NullSingletonClass.conv_left {G : Type*} [AddGroup G] [MeasurableSpace G
       · simp [h, show a + b ≠ x from fun hab ↦ h (eq_sub_iff_add_eq.mpr hab)]
     rw [hind, lintegral_indicator_one (measurableSet_singleton _), measure_singleton]
   simp_rw [hinner, lintegral_zero]⟩
+
 /-- Every successor convolution power of an atomless s-finite measure is atomless. -/
 theorem nullSingletonClass_convolutionPower_succ {G : Type*} [AddGroup G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] (μ : Measure G)
     [SFinite μ] [NullSingletonClass μ] (n : ℕ) :
     NullSingletonClass (μ.convolutionPower (n + 1)) :=
   Measure.convolutionPower_succ μ n ▸ NullSingletonClass.conv_right (μ.convolutionPower n) μ
+
 /-- Every positive convolution power (`n ≥ 1`) of an atomless s-finite measure is atomless. -/
 theorem nullSingletonClass_convolutionPower {G : Type*} [AddGroup G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] (μ : Measure G)
@@ -215,6 +235,7 @@ theorem nullSingletonClass_convolutionPower {G : Type*} [AddGroup G] [Measurable
     NullSingletonClass (μ.convolutionPower n) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact nullSingletonClass_convolutionPower_succ μ m
+
 /-- If some factor `η k` with `k < n` is atomless, then `seqConv η n` is atomless. -/
 theorem nullSingletonClass_seqConv_of_mem {G : Type*} [AddCommGroup G] [MeasurableSpace G]
     [MeasurableAdd₂ G] [MeasurableSingletonClass G] {η : ℕ → Measure G} [∀ i, SFinite (η i)]
@@ -226,6 +247,7 @@ theorem nullSingletonClass_seqConv_of_mem {G : Type*} [AddCommGroup G] [Measurab
       rw [seqConv_succ]; rcases Nat.lt_succ_iff_lt_or_eq.mp hkn with hlt | rfl
       · have := ih hlt; exact NullSingletonClass.conv_left (seqConv η m) (η m)
       · exact NullSingletonClass.conv_right (seqConv η k) (η k)
+
 /-- If an infinite convolution has an atomless factor, then its limit measure is atomless. -/
 theorem nullSingletonClass_of_hasInfiniteConv_factor {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -236,6 +258,7 @@ theorem nullSingletonClass_of_hasInfiniteConv_factor {E : Type*} [NormedAddCommG
   have := htail.isProbabilityMeasure_limit
   have := nullSingletonClass_seqConv_of_mem (Nat.lt_succ_self k) hk
   rw [hfac]; exact NullSingletonClass.conv_left (seqConv η (k + 1)) μ_tail
+
 /-- Convolution on the right with a purely atomic measure preserves mutual singularity with
 respect to any right-translation-invariant measure. -/
 theorem Measure.MutuallySingular.conv_of_isPurelyAtomicMeasure_right {G : Type*} [AddGroup G]
@@ -262,6 +285,7 @@ theorem Measure.MutuallySingular.conv_of_isPurelyAtomicMeasure_right {G : Type*}
   filter_upwards [ae_iff.mpr hνSc] with y hy
   have hmem : x + y ∈ T := mem_iUnion.mpr ⟨⟨y, hy⟩, by simpa [add_assoc] using hx⟩
   simp [hmem]
+
 /-- Convolution on the left with a purely atomic measure preserves mutual singularity with
 respect to any left-translation-invariant measure. -/
 theorem Measure.MutuallySingular.conv_of_isPurelyAtomicMeasure_left {G : Type*} [AddGroup G]
@@ -699,20 +723,24 @@ section CantorPowers
 /-- The `k`-th ternary Cantor digit measure `(1/2) δ_0 + (1/2) δ_{2 / 3^{k+1}}`. -/
 def cantorDigitMeasure (k : ℕ) : Measure ℝ :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac 0 + (1 / 2 : ℝ≥0∞) • Measure.dirac (2 / (3 : ℝ) ^ (k + 1))
+
 /-- Definitional unfolding of `MeasureTheory.cantorDigitMeasure`. -/
 theorem cantorDigitMeasure_def (k : ℕ) : cantorDigitMeasure k =
     (1 / 2 : ℝ≥0∞) • Measure.dirac 0 +
       (1 / 2 : ℝ≥0∞) • Measure.dirac (2 / (3 : ℝ) ^ (k + 1)) := by rfl
+
 /-- Each ternary Cantor digit measure is a probability measure. -/
 instance instIsProbabilityMeasureCantorDigitMeasure (k : ℕ) :
     IsProbabilityMeasure (cantorDigitMeasure k) where
   measure_univ := by rw [cantorDigitMeasure_def]; simp [ENNReal.inv_two_add_inv_two]
+
 /-- Each ternary Cantor digit measure is purely atomic. -/
 theorem isPurelyAtomicMeasure_cantorDigitMeasure (k : ℕ) :
     IsPurelyAtomicMeasure (cantorDigitMeasure k) :=
   cantorDigitMeasure_def k ▸ isPurelyAtomicMeasure_add
     (isPurelyAtomicMeasure_smul _ (isPurelyAtomicMeasure_dirac 0))
     (isPurelyAtomicMeasure_smul _ (isPurelyAtomicMeasure_dirac _))
+
 /-- Characteristic function of the `k`-th ternary Cantor digit measure. -/
 theorem charFun_cantorDigitMeasure (k : ℕ) (t : ℝ) :
     charFun (cantorDigitMeasure k) t =
@@ -725,11 +753,13 @@ theorem charFun_cantorDigitMeasure (k : ℕ) (t : ℝ) :
     Complex.ofReal_inv, Complex.ofReal_ofNat, Complex.ofReal_zero, zero_mul,
     Complex.exp_zero, mul_comm (t : ℂ)]
   push_cast; ring
+
 private lemma cantorWordVal_snoc {n : ℕ} (w : Fin n → Bool) (b : Bool) :
     cantorWordVal (Fin.snoc w b) =
       cantorWordVal w + (if b then (2 : ℝ) else 0) / (3 : ℝ) ^ (n + 1) := by
   rw [cantorWordVal_def, cantorWordVal_def, Fin.sum_univ_castSucc]
   simp only [Fin.val_castSucc, Fin.snoc_castSucc, Fin.val_last, Fin.snoc_last]
+
 /-- Sequential convolution of `cantorDigitMeasure` is uniform on level-`n` endpoints. -/
 theorem seqConv_cantorDigitMeasure :
     ∀ n : ℕ, seqConv cantorDigitMeasure n =
@@ -750,6 +780,7 @@ theorem seqConv_cantorDigitMeasure :
       rw [add_comm]; congr 1
       · exact Finset.sum_congr rfl fun w _ ↦ by simp [cantorWordVal_snoc]
       · exact Finset.sum_congr rfl fun w _ ↦ by simp [cantorWordVal_snoc]
+
 /-- The Cantor–Lebesgue measure is the infinite convolution of `cantorDigitMeasure`. -/
 theorem cantorMeasure_eq_infiniteConv :
     HasInfiniteConv cantorDigitMeasure TauCeti.cantorStieltjesFunction.measure := by
@@ -772,6 +803,7 @@ theorem cantorMeasure_eq_infiniteConv :
       integral_finsetSum_measure (fun _ _ ↦ integrable_dirac (by simp))]
     simp_rw [integral_dirac, cantorMeasureReal_cantorCylinder, ENNReal.toReal_inv,
       ENNReal.toReal_pow, ENNReal.toReal_ofNat, smul_eq_mul, Finset.mul_sum]
+
 /-- Self-similarity equation for the Cantor measure characteristic function. -/
 theorem charFun_cantorMeasure_three_mul (t : ℝ) :
     charFun TauCeti.cantorStieltjesFunction.measure (3 * t) =
@@ -795,6 +827,7 @@ theorem charFun_cantorMeasure_three_mul (t : ℝ) :
   simp_rw [← hprod] at hrhs
   exact tendsto_nhds_unique ((hconv.tendsto_prod_charFun (3 * t)).comp (tendsto_add_atTop_nat 1))
     hrhs
+
 /-- Invariance of the Cantor characteristic function along `3 ^ m * π`. -/
 theorem charFun_cantorMeasure_three_pow_mul_pi :
     ∀ m : ℕ, charFun TauCeti.cantorStieltjesFunction.measure ((3 : ℝ) ^ m * Real.pi) =
@@ -807,6 +840,7 @@ theorem charFun_cantorMeasure_three_pow_mul_pi :
             ((3 ^ m : ℕ) : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring,
         Complex.exp_nat_mul_two_pi_mul_I]
       ring
+
 /-- Lower bound `1 / 8 ≤ (charFun μC π).im`, proving `charFun μC π ≠ 0`. -/
 theorem one_eighth_le_im_charFun_cantorMeasure_pi :
     (1 / 8 : ℝ) ≤ (charFun TauCeti.cantorStieltjesFunction.measure Real.pi).im := by
@@ -853,6 +887,7 @@ theorem one_eighth_le_im_charFun_cantorMeasure_pi :
           (mul_le_of_le_one_right Real.pi_pos.le hx.2))
       (Eventually.of_forall (cantorCylinder_subset_Icc w))
   rw [him, hIcc]; exact hbound1.trans hbound2
+
 /-- Along `3 ^ m * π`, `‖charFun (μC.convolutionPower n) (3 ^ m * π)‖` is positive. -/
 theorem norm_charFun_cantorMeasure_convolutionPower_three_pow_mul_pi (n m : ℕ) :
     ‖charFun (TauCeti.cantorStieltjesFunction.measure.convolutionPower n)
@@ -863,6 +898,7 @@ theorem norm_charFun_cantorMeasure_convolutionPower_three_pow_mul_pi (n m : ℕ)
   refine ⟨rfl, pow_pos ?_ n⟩
   linarith [one_eighth_le_im_charFun_cantorMeasure_pi.trans
     ((le_abs_self _).trans (Complex.abs_im_le_norm _))]
+
 /-- The characteristic function of `μC.convolutionPower n` does not tend to `0` at infinity. -/
 theorem not_tendsto_charFun_cantorMeasure_convolutionPower_cocompact (n : ℕ) :
     ¬ Tendsto (charFun (TauCeti.cantorStieltjesFunction.measure.convolutionPower n))
@@ -878,6 +914,7 @@ theorem not_tendsto_charFun_cantorMeasure_convolutionPower_cocompact (n : ℕ) :
   exact (norm_charFun_cantorMeasure_convolutionPower_three_pow_mul_pi n 0).2.ne'
     (tendsto_nhds_unique tendsto_const_nhds (hsub.congr fun m ↦
       (norm_charFun_cantorMeasure_convolutionPower_three_pow_mul_pi n m).1))
+
 /-- **Continuous Singularity of Cantor Convolution Powers**: for every `n ≥ 1`, `μC^{*n}` is
 continuous singular. -/
 theorem cantorMeasure_convolutionPower_mutuallySingular_volume {n : ℕ} (hn : 1 ≤ n) :
@@ -898,18 +935,22 @@ section FactorialBernoulli
 /-- Symmetric two-point Bernoulli measure `(1/2) δ_{-a} + (1/2) δ_a` on `ℝ`. -/
 def symBernoulli (a : ℝ) : Measure ℝ :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac (-a) + (1 / 2 : ℝ≥0∞) • Measure.dirac a
+
 /-- Definitional unfolding of `MeasureTheory.symBernoulli`. -/
 theorem symBernoulli_def (a : ℝ) : symBernoulli a =
     (1 / 2 : ℝ≥0∞) • Measure.dirac (-a) + (1 / 2 : ℝ≥0∞) • Measure.dirac a := by rfl
+
 /-- Every symmetric Bernoulli measure is a probability measure. -/
 instance instIsProbabilityMeasureSymBernoulli (a : ℝ) :
     IsProbabilityMeasure (symBernoulli a) where
   measure_univ := by rw [symBernoulli_def]; simp [ENNReal.inv_two_add_inv_two]
+
 /-- Every symmetric Bernoulli measure is purely atomic. -/
 theorem isPurelyAtomicMeasure_symBernoulli (a : ℝ) : IsPurelyAtomicMeasure (symBernoulli a) :=
   symBernoulli_def a ▸ isPurelyAtomicMeasure_add
     (isPurelyAtomicMeasure_smul _ (isPurelyAtomicMeasure_dirac (-a)))
     (isPurelyAtomicMeasure_smul _ (isPurelyAtomicMeasure_dirac a))
+
 /-- Characteristic function of `symBernoulli a`: `charFun (symBernoulli a) t = cos (t * a)`. -/
 theorem charFun_symBernoulli (a t : ℝ) :
     charFun (symBernoulli a) t = (Real.cos (t * a) : ℂ) := by
@@ -924,24 +965,30 @@ theorem charFun_symBernoulli (a t : ℝ) :
   simp only [Complex.cos_neg, Complex.sin_neg] at h1
   simp only [Complex.ofReal_mul] at h1 h2 ⊢
   rw [h1, h2, ← Complex.ofReal_mul, ← Complex.ofReal_cos]; ring
+
 /-- The `k`-th factorial Bernoulli step measure `symBernoulli (1 / (k + 1)!)`. -/
 def factorialBernoulliSeq (k : ℕ) : Measure ℝ := symBernoulli (((k + 1).factorial : ℝ)⁻¹)
+
 /-- Definitional unfolding of `MeasureTheory.factorialBernoulliSeq`. -/
 theorem factorialBernoulliSeq_def (k : ℕ) :
     factorialBernoulliSeq k = symBernoulli (((k + 1).factorial : ℝ)⁻¹) := by rfl
+
 /-- Each factorial Bernoulli factor is a probability measure. -/
 instance instIsProbabilityMeasureFactorialBernoulliSeq (k : ℕ) :
     IsProbabilityMeasure (factorialBernoulliSeq k) := by
   rw [factorialBernoulliSeq_def]; infer_instance
+
 /-- Each factorial Bernoulli factor is purely atomic. -/
 theorem isPurelyAtomicMeasure_factorialBernoulliSeq (k : ℕ) :
     IsPurelyAtomicMeasure (factorialBernoulliSeq k) :=
   factorialBernoulliSeq_def k ▸ isPurelyAtomicMeasure_symBernoulli _
+
 private lemma two_pow_le_factorial_succ : ∀ k : ℕ, 2 ^ k ≤ (k + 1).factorial
   | 0 => by simp
   | k + 1 => by
       rw [pow_succ, Nat.factorial_succ, mul_comm (k + 1 + 1)]
       exact Nat.mul_le_mul (two_pow_le_factorial_succ k) (by omega)
+
 private lemma ae_mem_factorialBernoulli_support :
     Measure.infinitePi factorialBernoulliSeq
       {ω : ℕ → ℝ | ∀ k : ℕ, ω k = -(((k + 1).factorial : ℝ)⁻¹) ∨
@@ -956,10 +1003,12 @@ private lemma ae_mem_factorialBernoulli_support :
     Measure.infinitePi_map_eval, factorialBernoulliSeq_def, symBernoulli_def, add_apply,
     smul_apply, smul_apply, Measure.dirac_apply, Measure.dirac_apply]
   simp [r]
+
 private lemma inv_factorial_succ_le_half_pow (k : ℕ) :
     (((k + 1).factorial : ℝ)⁻¹) ≤ (2⁻¹ : ℝ) ^ k := by
   have h2 : ((2 : ℝ) ^ k)⁻¹ = (2⁻¹ : ℝ) ^ k := (inv_pow (2 : ℝ) k).symm
   rw [← h2]; exact inv_anti₀ (by positivity) (by exact_mod_cast two_pow_le_factorial_succ k)
+
 private lemma summable_of_mem_factorialBernoulli_support {ω : ℕ → ℝ}
     (hω : ∀ k : ℕ, ω k = -(((k + 1).factorial : ℝ)⁻¹) ∨ ω k = (((k + 1).factorial : ℝ)⁻¹)) :
     Summable ω := by
@@ -969,24 +1018,30 @@ private lemma summable_of_mem_factorialBernoulli_support {ω : ℕ → ℝ}
   rw [Real.norm_eq_abs]; rcases hω k with h | h <;> rw [h]
   · simpa [abs_neg, abs_of_pos hrk] using inv_factorial_succ_le_half_pow k
   · simpa [abs_of_pos hrk] using inv_factorial_succ_le_half_pow k
+
 /-- Existence of the infinite factorial Bernoulli convolution. -/
 theorem infiniteConvExists_factorialBernoulliSeq : InfiniteConvExists factorialBernoulliSeq := by
   rw [infiniteConvExists_iff_ae_exists_tendsto_infinitePi]
   filter_upwards [ae_iff.mpr ae_mem_factorialBernoulli_support] with ω hω
   exact ⟨∑' k, ω k, (summable_of_mem_factorialBernoulli_support hω).hasSum.tendsto_sum_nat⟩
+
 /-- The infinite factorial Bernoulli convolution `F_s = ∗_{k≥1} B(k! ·)`. -/
 def factorialBernoulliMeasure : Measure ℝ := infiniteConv factorialBernoulliSeq
+
 /-- Definitional unfolding of `MeasureTheory.factorialBernoulliMeasure`. -/
 theorem factorialBernoulliMeasure_def :
     factorialBernoulliMeasure = infiniteConv factorialBernoulliSeq := by rfl
+
 /-- `factorialBernoulliMeasure` satisfies `HasInfiniteConv factorialBernoulliSeq`. -/
 theorem hasInfiniteConv_factorialBernoulliMeasure :
     HasInfiniteConv factorialBernoulliSeq factorialBernoulliMeasure :=
   hasInfiniteConv_infiniteConv infiniteConvExists_factorialBernoulliSeq
+
 /-- `factorialBernoulliMeasure` is a Borel probability measure on `ℝ`. -/
 instance instIsProbabilityMeasureFactorialBernoulliMeasure :
     IsProbabilityMeasure factorialBernoulliMeasure :=
   hasInfiniteConv_factorialBernoulliMeasure.isProbabilityMeasure_limit
+
 /-- Characteristic function infinite product formula for `factorialBernoulliMeasure`. -/
 theorem charFun_factorialBernoulliMeasure (t : ℝ) :
     Tendsto (fun N : ℕ ↦ ∏ k ∈ Finset.range N, (Real.cos (t / ((k + 1).factorial : ℝ)) : ℂ))
@@ -994,6 +1049,7 @@ theorem charFun_factorialBernoulliMeasure (t : ℝ) :
   refine (hasInfiniteConv_factorialBernoulliMeasure.tendsto_prod_charFun t).congr fun N ↦
     Finset.prod_congr rfl fun k _ ↦ ?_
   rw [factorialBernoulliSeq_def, charFun_symBernoulli, div_eq_mul_inv]
+
 private lemma tsum_inv_factorial_tail_le (i : ℕ) :
     ∑' j : ℕ, (((i + 2 + j).factorial : ℝ)⁻¹) ≤ (3 / 4 : ℝ) * (((i + 1).factorial : ℝ)⁻¹) := by
   have hfac (j : ℕ) : 2 * (i + 1).factorial * 3 ^ j ≤ (i + 2 + j).factorial := by
@@ -1018,6 +1074,7 @@ private lemma tsum_inv_factorial_tail_le (i : ℕ) :
   refine hle.trans_eq ?_
   have hfac_pos : ((i + 1).factorial : ℝ) ≠ 0 := by positivity
   field_simp [hfac_pos]; norm_num
+
 private lemma factorialBernoulli_injOn :
     Set.InjOn (fun ω : ℕ → ℝ ↦ limUnder atTop (fun n ↦ ∑ k ∈ Finset.range n, ω k))
       {ω : ℕ → ℝ | ∀ k : ℕ, ω k = -(((k + 1).factorial : ℝ)⁻¹) ∨
@@ -1077,6 +1134,7 @@ private lemma factorialBernoulli_injOn :
     rw [show ω₁ i - ω₂ i = - ∑' j : ℕ, (ω₁ (i + 1 + j) - ω₂ (i + 1 + j)) by
       linarith only [hdiff_sum], abs_neg]
   linarith only [hnorm_head, hnorm_tail, hri, heq_abs]
+
 /-- `factorialBernoulliMeasure` has no atoms (`NullSingletonClass`). -/
 theorem nullSingletonClass_factorialBernoulliMeasure :
     NullSingletonClass factorialBernoulliMeasure := ⟨fun x₀ ↦ by
@@ -1121,9 +1179,11 @@ theorem nullSingletonClass_factorialBernoulliMeasure :
       (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ≥0∞)) (by norm_num))
       (Eventually.of_forall hN)) zero_le
   · push Not at hex; exact measure_mono_null (t := Aᶜ) (fun ω hω hωA ↦ hex ω hωA hω) hAc⟩
+
 /-- Typeclass instance for `nullSingletonClass_factorialBernoulliMeasure`. -/
 instance instNullSingletonClassFactorialBernoulliMeasure :
     NullSingletonClass factorialBernoulliMeasure := nullSingletonClass_factorialBernoulliMeasure
+
 private lemma prod_one_sub_ge_one_sub_sum {a : ℕ → ℝ} (ha : ∀ j, 0 ≤ a j ∧ a j ≤ 1) :
     ∀ M : ℕ, 1 - ∑ j ∈ Finset.range M, a j ≤ ∏ j ∈ Finset.range M, (1 - a j) ∧
       ∏ j ∈ Finset.range M, (1 - a j) ≤ 1
@@ -1132,6 +1192,7 @@ private lemma prod_one_sub_ge_one_sub_sum {a : ℕ → ℝ} (ha : ∀ j, 0 ≤ a
       obtain ⟨hge, hle⟩ := prod_one_sub_ge_one_sub_sum ha M
       have haM := ha M; rw [Finset.sum_range_succ, Finset.prod_range_succ]
       exact ⟨by nlinarith, by nlinarith⟩
+
 /-- Along `π * (2 * n)!`, `charFun factorialBernoulliMeasure` tends to `-1`. -/
 theorem tendsto_charFun_factorialBernoulliMeasure_pi_mul_two_mul_factorial :
     Tendsto (fun n : ℕ ↦
@@ -1245,6 +1306,7 @@ theorem tendsto_charFun_factorialBernoulliMeasure_pi_mul_two_mul_factorial :
   have hlt := hN n (le_trans (le_max_right _ _) hn)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hlt
   rw [dist_eq_norm]; exact (hbound n (le_trans (le_max_left _ _) hn)).trans_lt hlt
+
 /-- The characteristic function of `factorialBernoulliMeasure` does not vanish at infinity. -/
 theorem not_tendsto_charFun_factorialBernoulliMeasure_cocompact :
     ¬ Tendsto (charFun factorialBernoulliMeasure) (cocompact ℝ) (𝓝 0) := by
@@ -1256,6 +1318,7 @@ theorem not_tendsto_charFun_factorialBernoulliMeasure_cocompact :
   have h0 : (-1 : ℂ) = 0 := tendsto_nhds_unique
     tendsto_charFun_factorialBernoulliMeasure_pi_mul_two_mul_factorial (hlim.comp hscale)
   norm_num at h0
+
 /-- **Continuous Singularity of the Factorial Bernoulli Convolution**. -/
 theorem mutuallySingular_factorialBernoulliMeasure_volume :
     factorialBernoulliMeasure ⟂ₘ volume ∧ NullSingletonClass factorialBernoulliMeasure :=
@@ -1273,20 +1336,24 @@ section TrichotomyWitnesses
 /-- The `k`-th Rademacher binary digit measure `(1/2) δ_0 + (1/2) δ_{2^{-(k+1)}}`. -/
 def rademacherDigitMeasure (k : ℕ) : Measure ℝ :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac 0 + (1 / 2 : ℝ≥0∞) • Measure.dirac ((2 : ℝ) ^ (k + 1))⁻¹
+
 /-- Definitional unfolding of `MeasureTheory.rademacherDigitMeasure`. -/
 theorem rademacherDigitMeasure_def (k : ℕ) : rademacherDigitMeasure k =
     (1 / 2 : ℝ≥0∞) • Measure.dirac 0 +
       (1 / 2 : ℝ≥0∞) • Measure.dirac ((2 : ℝ) ^ (k + 1))⁻¹ := by rfl
+
 /-- Each Rademacher binary digit measure is a probability measure. -/
 instance instIsProbabilityMeasureRademacherDigitMeasure (k : ℕ) :
     IsProbabilityMeasure (rademacherDigitMeasure k) where
   measure_univ := by rw [rademacherDigitMeasure_def]; simp [ENNReal.inv_two_add_inv_two]
+
 /-- Each Rademacher binary digit measure is purely atomic. -/
 theorem isPurelyAtomicMeasure_rademacherDigitMeasure (k : ℕ) :
     IsPurelyAtomicMeasure (rademacherDigitMeasure k) :=
   rademacherDigitMeasure_def k ▸ isPurelyAtomicMeasure_add
     (isPurelyAtomicMeasure_smul _ (isPurelyAtomicMeasure_dirac 0))
     (isPurelyAtomicMeasure_smul _ (isPurelyAtomicMeasure_dirac _))
+
 /-- Sequential convolution of `rademacherDigitMeasure` is uniform on `{m / 2 ^ n | m < 2 ^ n}`. -/
 theorem seqConv_rademacherDigitMeasure :
     ∀ n : ℕ, seqConv rademacherDigitMeasure n =
@@ -1313,6 +1380,7 @@ theorem seqConv_rademacherDigitMeasure :
           pow_succ']; field_simp
       · simp only [e, Equiv.coe_fn_mk, Fin.val_one, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
           Nat.cast_one, pow_succ']; field_simp
+
 /-- The uniform Lebesgue measure on `[0, 1]` is the infinite convolution of
 `rademacherDigitMeasure`. -/
 theorem volume_restrict_Icc_eq_infiniteConv :
@@ -1374,6 +1442,7 @@ theorem volume_restrict_Icc_eq_infiniteConv :
       inter_eq_left.mpr (hIsub n m hm), Real.volume_Ico, ENNReal.toReal_ofReal
       (sub_nonneg.mpr (div_le_div_of_nonneg_right (by push_cast; linarith) (by positivity)))]
     push_cast; ring_nf
+
 /-- Explicit witnesses showing that all three pure regimes of the Jessen–Wintner trichotomy are
 realized by infinite convolutions of purely atomic probability measures on `ℝ`. -/
 theorem exists_jessenWintner_three_types_witnesses :

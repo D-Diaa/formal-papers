@@ -67,8 +67,10 @@ variable {α : Type u} {β : Type v}
 
 /-- Total number of edges `e(G) = |E(G)|` of a multigraph `G`. -/
 noncomputable def edgeCount (G : Graph α β) : ℕ := E(G).ncard
+
 /-- Unfolding characterization of `Graph.edgeCount`. -/
 theorem edgeCount_def (G : Graph α β) : G.edgeCount = E(G).ncard := by rw [edgeCount]
+
 /-- An edgeless multigraph (`E(G) = ∅`) has `G.edgeCount = 0`. -/
 @[simp, grind =] theorem edgeCount_of_edgeSet_eq_empty {G : Graph α β} (hE : E(G) = ∅) :
     G.edgeCount = 0 := by rw [edgeCount_def, hE, ncard_empty]
@@ -79,13 +81,16 @@ theorem edgeCount_pos {G : Graph α β} [Finite E(G)] (hE : E(G).Nonempty) : 0 <
 
 /-- Number of internal edges `e_G(S) = |E(G[S])|` with all endpoints inside `S`. -/
 noncomputable def innerEdges (G : Graph α β) (S : Set α) : ℕ := E(G.induce S).ncard
+
 /-- Unfolding characterization of `Graph.innerEdges`. -/
 theorem innerEdges_def (G : Graph α β) (S : Set α) : G.innerEdges S = E(G.induce S).ncard := by
   rw [innerEdges]
+
 /-- The empty vertex subset contains `0` internal edges. -/
 @[simp, grind =] theorem innerEdges_empty (G : Graph α β) : G.innerEdges ∅ = 0 := by
   have hempty : E(G.induce (∅ : Set α)) = ∅ := by ext e; simp [Graph.edgeSet_induce]
   rw [innerEdges_def, hempty, ncard_empty]
+
 /-- The internal edge count on `V(G)` equals `G.edgeCount`. -/
 @[simp, grind =] theorem innerEdges_vertexSet (G : Graph α β) :
     G.innerEdges V(G) = G.edgeCount := by rw [innerEdges_def, G.induce_vertexSet, edgeCount_def]

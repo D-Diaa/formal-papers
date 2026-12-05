@@ -320,6 +320,7 @@ noncomputable def coaction : B →+* AddMonoidAlgebra B M where
   map_mul' x y := by rw [DirectSum.decompose_mul]; exact map_mul _ _ _
   map_zero' := by simp
   map_add' := by simp
+
 /-- Definitional unfolding of `GradedRing.coaction`. -/
 theorem coaction_def (b : B) :
     coaction ℬ b = DirectSum.toSemiring
@@ -382,6 +383,7 @@ noncomputable def coaction : B →ₐ[R] AddMonoidAlgebra B M where
   commutes' r := by
     change GradedRing.coaction ℬ (algebraMap R B r) = algebraMap R (AddMonoidAlgebra B M) r
     rw [GradedRing.coaction_of_mem ℬ (algebraMap_mem_gradeZero ℬ r)]; rfl
+
 /-- Definitional unfolding of `GradedAlgebra.coaction`. -/
 theorem coaction_def :
     coaction ℬ =
@@ -560,6 +562,7 @@ variable {M B σ : Type*} [AddMonoid M] [Semiring B] [SetLike σ B] (ℬ : M →
 /-- The multiplicative submonoid `S_hom = homogeneousSubmonoid ℬ ⊓ nonZeroDivisors B` of
 homogeneous non-zero-divisors of a graded semiring `B`. -/
 def homogeneousNonZeroDivisors : Submonoid B := SetLike.homogeneousSubmonoid ℬ ⊓ nonZeroDivisors B
+
 /-- Definitional unfolding of `GradedRing.homogeneousNonZeroDivisors`. -/
 theorem homogeneousNonZeroDivisors_def :
     homogeneousNonZeroDivisors ℬ = SetLike.homogeneousSubmonoid ℬ ⊓ nonZeroDivisors B := (rfl)

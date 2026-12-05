@@ -94,6 +94,7 @@ theorem IsBoolean.isArchimedeanElem {e : A} (he : IsBoolean e) : IsArchimedeanEl
   ⟨1, by rw [mvNSMul_succ, mvNSMul_one, he]⟩
 
 theorem isArchimedeanElem_zero : IsArchimedeanElem (mvZero : A) := isBoolean_zero.isArchimedeanElem
+
 theorem isArchimedeanElem_one : IsArchimedeanElem (mvOne : A) := isBoolean_one.isArchimedeanElem
 
 /-- Every `MVHom` preserves `MVAlgebra.IsArchimedeanElem`. -/
@@ -354,16 +355,19 @@ theorem isHyperarchimedean_iff_forall_isPrime_isMaximal :
     IsHyperarchimedean A ↔ ∀ P : Ideal A, P.IsPrime → P.IsMaximal :=
   ⟨fun h _ hP ↦ isMaximal_of_isPrime_of_isHyperarchimedean h hP,
    isHyperarchimedean_of_forall_isPrime_isMaximal⟩
+
 variable (A) in
 theorem isHyperarchimedean_iff_forall_isPrime_isSimple_quotient :
     IsHyperarchimedean A ↔ ∀ P : Ideal A, P.IsPrime → IsSimple P.Quotient := by
   rw [isHyperarchimedean_iff_forall_isPrime_isMaximal]
   exact forall_congr' fun P ↦ imp_congr_right fun _ ↦ (P.isSimple_quotient_iff_isMaximal).symm
+
 variable (A) in
 theorem isHyperarchimedean_iff_forall_principal_eq_boolean :
     IsHyperarchimedean A ↔
       ∀ a : A, ∃ e : A, IsBoolean e ∧ Ideal.principal a = Ideal.principal e :=
   forall_congr' fun _ ↦ isArchimedeanElem_iff_exists_isBoolean_principal_eq
+
 variable (A) in
 theorem isHyperarchimedean_iff_forall_principal_complemented :
     IsHyperarchimedean A ↔
@@ -395,24 +399,30 @@ theorem IsHyperarchimedean.isStronglySemisimple (h : IsHyperarchimedean A) :
     Set.ext fun P ↦ and_congr_left' ⟨Ideal.IsMaximal.isPrime,
       (isHyperarchimedean_iff_forall_isPrime_isMaximal A).mp h P⟩
   rw [hset, Ideal.sInf_isPrime_ge_eq]
+
 /-- Every hyperarchimedean MV-algebra is semisimple. -/
 theorem IsHyperarchimedean.isSemisimple (h : IsHyperarchimedean A) : IsSemisimple A :=
   h.isStronglySemisimple.isSemisimple
+
 /-- Every hyperarchimedean MV-algebra is Archimedean. -/
 theorem IsHyperarchimedean.isArchimedeanMV (h : IsHyperarchimedean A) : IsArchimedeanMV A :=
   (isSemisimple_iff_isArchimedeanMV A).mp h.isSemisimple
+
 /-- Surjective MV-homomorphisms preserve `MVAlgebra.IsHyperarchimedean`. -/
 theorem IsHyperarchimedean.of_surjective {f : MVHom A B} (hf : Function.Surjective f)
     (h : IsHyperarchimedean A) : IsHyperarchimedean B := fun b ↦ by
   obtain ⟨a, rfl⟩ := hf b; exact (h a).map f
+
 /-- Quotients of hyperarchimedean MV-algebras are hyperarchimedean. -/
 theorem IsHyperarchimedean.quotient (h : IsHyperarchimedean A) (I : Ideal A) :
     IsHyperarchimedean I.Quotient := h.of_surjective I.quotientMkHom_surjective
+
 /-- Injective MV-homomorphisms reflect `MVAlgebra.IsHyperarchimedean`. -/
 theorem IsHyperarchimedean.of_injective {f : MVHom A B} (hf : Function.Injective f)
     (h : IsHyperarchimedean B) : IsHyperarchimedean A := fun a ↦ by
   obtain ⟨n, hn⟩ := h (f a)
   exact ⟨n, hf (by rw [f.map_mvNSMul, f.map_mvNSMul, hn])⟩
+
 /-- Subalgebras of hyperarchimedean MV-algebras are hyperarchimedean. -/
 theorem IsHyperarchimedean.subalgebra (h : IsHyperarchimedean A) (S : MVSubalgebra A) :
     IsHyperarchimedean S := h.of_injective S.subtype_injective
@@ -445,11 +455,13 @@ theorem isHyperarchimedean_congr (e : MVEquiv A B) :
     IsHyperarchimedean A ↔ IsHyperarchimedean B :=
   ⟨fun h ↦ h.of_surjective (f := e.toMVHom) e.toEquiv.surjective,
    fun h ↦ h.of_injective (f := e.toMVHom) e.toEquiv.injective⟩
+
 /-- Every Boolean MV-algebra `MVAlgebra.ofBooleanAlgebra C` is hyperarchimedean. -/
 theorem isHyperarchimedean_ofBooleanAlgebra (C : Type*) [BooleanAlgebra C] :
     @IsHyperarchimedean C (ofBooleanAlgebra C) :=
   let _ : MVAlgebra C := ofBooleanAlgebra C
   fun x ↦ (isBoolean_ofBooleanAlgebra x).isArchimedeanElem
+
 /-- Every simple MV-algebra is hyperarchimedean. -/
 theorem IsSimple.isHyperarchimedean (h : IsSimple A) : IsHyperarchimedean A := by
   rw [isHyperarchimedean_iff_forall_isPrime_isMaximal]
@@ -457,11 +469,13 @@ theorem IsSimple.isHyperarchimedean (h : IsSimple A) : IsHyperarchimedean A := b
   rcases h.eq_bot_or_eq_top P with rfl | htop
   · exact (isSimple_iff_isMaximal_bot A).mp h
   · exact False.elim (hP.ne_top htop)
+
 /-- An MV-chain is hyperarchimedean if and only if it is simple. -/
 theorem isHyperarchimedean_iff_isSimple_of_isMVChain (hchain : IsMVChain A) :
     IsHyperarchimedean A ↔ IsSimple A :=
   ⟨fun h ↦ (isSimple_iff_isArchimedean_and_isChain A).mpr ⟨h.isArchimedeanMV, hchain⟩,
    IsSimple.isHyperarchimedean⟩
+
 /-- The bottom ideal of any MV-chain is prime. -/
 theorem IsMVChain.isPrime_bot (hchain : IsMVChain A) : (⊥ : Ideal A).IsPrime := by
   rw [Ideal.isPrime_iff_mvSub_mem_or]
@@ -469,6 +483,7 @@ theorem IsMVChain.isPrime_bot (hchain : IsMVChain A) : (⊥ : Ideal A).IsPrime :
   rcases hchain.2 x y with hxy | hyx
   · exact Or.inl (Ideal.mem_bot.mpr (mvLe_iff_mvSub_eq_zero.mp hxy))
   · exact Or.inr (Ideal.mem_bot.mpr (mvLe_iff_mvSub_eq_zero.mp hyx))
+
 /-- The real unit interval `unitInterval` is hyperarchimedean. -/
 theorem isHyperarchimedean_unitInterval : IsHyperarchimedean unitInterval := by
   have hM := isMaximal_ker_unitIntervalHom (MVHom.id unitInterval)
@@ -688,29 +703,37 @@ theorem not_isArchimedeanElem_eps : ¬ IsArchimedeanElem eps := by
   have h2 := congrArg (fun p : ℤ ×ₗ ℤ ↦ (ofLex p).2)
     (val_mvNSMul_of_fst_eq_zero (x := eps) rfl n)
   rw [h1, h2] at hval; change ((n + 1 : ℕ) : ℤ) * 1 = (n : ℤ) * 1 at hval; omega
+
 /-- `ChangChain` is not Archimedean. -/
 theorem not_isArchimedeanMV : ¬ IsArchimedeanMV ChangChain :=
   fun h ↦ eps_ne_mvZero (h isInfinitesimal_eps)
+
 /-- `ChangChain` is not semisimple. -/
 theorem not_isSemisimple : ¬ IsSemisimple ChangChain :=
   fun h ↦ not_isArchimedeanMV ((isSemisimple_iff_isArchimedeanMV ChangChain).mp h)
+
 /-- `ChangChain` is not simple. -/
 theorem not_isSimple : ¬ IsSimple ChangChain :=
   fun h ↦ not_isArchimedeanMV ((isSimple_iff_isArchimedean_and_isChain ChangChain).mp h).1
+
 /-- `ChangChain` is not hyperarchimedean. -/
 theorem not_isHyperarchimedean : ¬ IsHyperarchimedean ChangChain :=
   fun h ↦ not_isArchimedeanMV h.isArchimedeanMV
 
 /-- The radical (infinitesimal ideal) of `ChangChain`. -/
 def infinitesimalIdeal : Ideal ChangChain := radical ChangChain
+
 theorem infinitesimalIdeal_def : infinitesimalIdeal = radical ChangChain := rfl
+
 @[simp, grind =] theorem mem_infinitesimalIdeal_iff {x : ChangChain} :
     x ∈ infinitesimalIdeal ↔ (ofLex x.1).1 = 0 :=
   mem_radical_iff_isInfinitesimal.trans (isInfinitesimal_iff_fst_eq_zero x)
+
 /-- `ChangChain.infinitesimalIdeal` strictly contains `⊥`. -/
 theorem bot_lt_infinitesimalIdeal : (⊥ : Ideal ChangChain) < infinitesimalIdeal :=
   lt_of_le_of_ne bot_le fun h ↦
     eps_ne_mvZero (Ideal.mem_bot.mp (h ▸ mem_infinitesimalIdeal_iff.mpr rfl))
+
 /-- `ChangChain.infinitesimalIdeal` is a maximal ideal of `ChangChain`. -/
 theorem isMaximal_infinitesimalIdeal : infinitesimalIdeal.IsMaximal := by
   refine ⟨fun htop ↦ ?_, fun J hJ ↦ ?_⟩
@@ -725,8 +748,10 @@ theorem isMaximal_infinitesimalIdeal : infinitesimalIdeal.IsMaximal := by
       change (1 : ℤ) - (ofLex a.1).1 = 0; rw [ha1, sub_self]
     rw [Ideal.eq_top_iff_mvOne_mem, ← mvAdd_mvNeg_self a]
     exact J.mvAdd_mem haJ (hJ.le hneg)
+
 /-- The bottom ideal `⊥` of `ChangChain` is prime. -/
 theorem isPrime_bot : (⊥ : Ideal ChangChain).IsPrime := isMVChain.isPrime_bot
+
 /-- The bottom ideal `⊥` of `ChangChain` is not maximal. -/
 theorem not_isMaximal_bot : ¬ (⊥ : Ideal ChangChain).IsMaximal :=
   fun h ↦ not_isSimple ((isSimple_iff_isMaximal_bot ChangChain).mpr h)
@@ -805,6 +830,7 @@ def quotientInfinitesimalIdealEquivBool :
 @[simp, grind =] theorem quotientInfinitesimalIdealEquivBool_quotientMk (x : ChangChain) :
     quotientInfinitesimalIdealEquivBool (infinitesimalIdeal.quotientMk x) =
       decide ((ofLex x.1).1 ≠ 0) := rfl
+
 @[simp, grind =] theorem quotientInfinitesimalIdealEquivBool_symm_apply (b : Bool) :
     (@MVEquiv.symm infinitesimalIdeal.Quotient Bool _ (ofBooleanAlgebra Bool)
       quotientInfinitesimalIdealEquivBool) b = if b then mvOne else mvZero := rfl
@@ -815,9 +841,11 @@ end ChangChain
 theorem isHyperarchimedean_icc_two_int : IsHyperarchimedean (Set.Icc (0 : ℤ) 2) :=
   ((isSimple_iff_isArchimedean_and_isChain (Set.Icc (0 : ℤ) 2)).mpr
     ⟨isArchimedeanMV_icc_two_int, isMVChain_icc_two_int⟩).isHyperarchimedean
+
 /-- Positive witness: `Set.Icc (0 : ℤ) 2` (`Ł₃`) is strongly semisimple. -/
 theorem isStronglySemisimple_icc_two_int : IsStronglySemisimple (Set.Icc (0 : ℤ) 2) :=
   isHyperarchimedean_icc_two_int.isStronglySemisimple
+
 /-- Positive witness: `Bool` (equipped with `MVAlgebra.ofBooleanAlgebra Bool`) is
 hyperarchimedean. -/
 theorem isHyperarchimedean_bool : @IsHyperarchimedean Bool (ofBooleanAlgebra Bool) :=

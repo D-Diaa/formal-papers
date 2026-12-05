@@ -135,24 +135,32 @@ private lemma verification_pass_limit {α lam delta x c v : ℝ} {target : ℝ�
 
 /-- The `k`-th grid point `k * T / 2 ^ n` of the level-`n` dyadic partition of `[0, T]`. -/
 def dyadicGridTime (T n k : ℕ) : ℝ≥0 := ((k * T : ℕ) : ℝ≥0) / ((2 ^ n : ℕ) : ℝ≥0)
+
 theorem dyadicGridTime_def (T n k : ℕ) :
     dyadicGridTime T n k = ((k * T : ℕ) : ℝ≥0) / ((2 ^ n : ℕ) : ℝ≥0) := rfl
+
 @[simp] theorem dyadicGridTime_zero (T n : ℕ) : dyadicGridTime T n 0 = 0 := by simp [dyadicGridTime]
+
 @[simp] theorem dyadicGridTime_top (T n : ℕ) : dyadicGridTime T n (2 ^ n) = (T : ℝ≥0) := by
   simp only [dyadicGridTime, Nat.cast_mul]; exact mul_div_cancel_left₀ (T : ℝ≥0) (by positivity)
+
 theorem dyadicGridTime_coe (T n k : ℕ) :
     (dyadicGridTime T n k : ℝ) = (k : ℝ) * (T : ℝ) / (2 ^ n : ℝ) := by simp [dyadicGridTime]
+
 theorem dyadicGridTime_mono (T n : ℕ) : Monotone (dyadicGridTime T n) := fun _ _ hij ↦
   div_le_div_of_nonneg_right (Nat.cast_le.mpr (Nat.mul_le_mul_right T hij)) (by positivity)
+
 theorem dyadicGridTime_sub_succ (T n k : ℕ) :
     (dyadicGridTime T n (k + 1) : ℝ) - (dyadicGridTime T n k : ℝ) = (T : ℝ) / (2 ^ n : ℝ) := by
   simp only [dyadicGridTime_coe, Nat.cast_add, Nat.cast_one]; ring
+
 theorem dyadicGridTime_le_T {T n k : ℕ} (hk : k ≤ 2 ^ n) : dyadicGridTime T n k ≤ (T : ℝ≥0) :=
   (dyadicGridTime_mono T n hk).trans_eq (dyadicGridTime_top T n)
 
 /-- Event `{ω | dyadicGridTime T n k < τ ω}` that `τ` is strictly alive at grid point `k`. -/
 def dyadicGridAlive (τ : Ω → WithTop ℝ≥0) (T n k : ℕ) : Set Ω :=
   {ω | (dyadicGridTime T n k : WithTop ℝ≥0) < τ ω}
+
 theorem dyadicGridAlive_def (τ : Ω → WithTop ℝ≥0) (T n k : ℕ) :
     dyadicGridAlive τ T n k = {ω | (dyadicGridTime T n k : WithTop ℝ≥0) < τ ω} := rfl
 
@@ -168,6 +176,7 @@ intervals prior to `τ`. -/
 def dyadicGridIdx (τ : Ω → WithTop ℝ≥0) (T n : ℕ) (ω : Ω) : ℕ := by
   classical exact ∑ k ∈ Finset.range (2 ^ n),
     if (dyadicGridTime T n k : WithTop ℝ≥0) < τ ω then 1 else 0
+
 theorem dyadicGridIdx_def (τ : Ω → WithTop ℝ≥0) (T n : ℕ) (ω : Ω) :
     dyadicGridIdx τ T n ω = by
       classical exact ∑ k ∈ Finset.range (2 ^ n),

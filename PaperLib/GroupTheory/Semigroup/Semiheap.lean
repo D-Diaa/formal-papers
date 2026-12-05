@@ -186,8 +186,11 @@ instance instBot : Bot (Subsemiheap S) :=
 instance instInhabited : Inhabited (Subsemiheap S) := ⟨⊥⟩
 
 @[simp, grind =] theorem coe_top : ((⊤ : Subsemiheap S) : Set S) = Set.univ := rfl
+
 @[simp] theorem mem_top (x : S) : x ∈ (⊤ : Subsemiheap S) := Set.mem_univ x
+
 @[simp, grind =] theorem coe_bot : ((⊥ : Subsemiheap S) : Set S) = ∅ := rfl
+
 theorem notMem_bot (x : S) : x ∉ (⊥ : Subsemiheap S) := Set.notMem_empty x
 
 /-- Binary intersection of subsemiheaps. -/

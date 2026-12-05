@@ -65,16 +65,22 @@ the `1`-indexed product `∏_{i=1}^{n-1} i!` for all `n : ℕ` (`c(0) = c(1) = 1
 
 /-- Definitional expansion of `PaperLib.superfactorial Nat`. -/
 theorem superfactorial_def (n : ℕ) : superfactorial n = ∏ i ∈ Finset.range n, i ! := rfl
+
 /-- Base value `PaperLib.superfactorial Nat 0 = 1`. -/
 @[simp, grind =] theorem superfactorial_zero : superfactorial 0 = 1 := rfl
+
 /-- Step recurrence `PaperLib.superfactorial Nat (n + 1) = PaperLib.superfactorial Nat n * n!`. -/
 @[simp, grind =] theorem superfactorial_succ (n : ℕ) :
     superfactorial (n + 1) = superfactorial n * n ! := Finset.prod_range_succ _ n
+
 @[simp] theorem superfactorial_one : superfactorial 1 = 1 := rfl
+
 @[simp] theorem superfactorial_two : superfactorial 2 = 1 := rfl
+
 /-- `PaperLib.superfactorial Nat n` is strictly positive for every `n : ℕ`. -/
 theorem superfactorial_pos (n : ℕ) : 0 < superfactorial n :=
   Finset.prod_pos fun i _ ↦ Nat.factorial_pos i
+
 /-- `PaperLib.superfactorial Nat n` is nonzero for every `n : ℕ`. -/
 theorem superfactorial_ne_zero (n : ℕ) : superfactorial n ≠ 0 := (superfactorial_pos n).ne'
 
@@ -110,9 +116,13 @@ namespace PaperLib.Polynomial
 
 /-- Definitional expansion of `PaperLib.Polynomial.hankelSign`. -/
 theorem hankelSign_def (n : ℕ) : hankelSign n = (-1 : ℤ) ^ (n * (n - 1) / 2) := rfl
+
 @[simp, grind =] theorem hankelSign_zero : hankelSign 0 = 1 := rfl
+
 @[simp, grind =] theorem hankelSign_one : hankelSign 1 = 1 := rfl
+
 @[simp, grind =] theorem hankelSign_two : hankelSign 2 = -1 := rfl
+
 @[simp, grind =] theorem hankelSign_three : hankelSign 3 = -1 := rfl
 
 /-- Step identity `σ(n + 1) = (-1)^n * σ(n)` from `(n + 1) n / 2 = n + n (n - 1) / 2`. -/
@@ -152,12 +162,15 @@ theorem hankelSign_eq_ite_mod_four (n : ℕ) :
 /-- `hankelSign n` is never zero. -/
 theorem hankelSign_ne_zero (n : ℕ) : hankelSign n ≠ 0 := by
   rw [hankelSign_eq_ite_mod_four]; split_ifs <;> decide
+
 /-- `(hankelSign n)^2 = 1` for every `n : ℕ`. -/
 @[simp] theorem hankelSign_sq (n : ℕ) : hankelSign n ^ 2 = 1 := by
   rw [hankelSign_def, ← pow_mul, mul_comm _ 2, pow_mul, neg_one_sq, one_pow]
+
 /-- Multiplicative self-inverse identity `hankelSign n * hankelSign n = 1`. -/
 theorem hankelSign_mul_self (n : ℕ) : hankelSign n * hankelSign n = 1 := by
   rw [← sq, hankelSign_sq]
+
 /-- Opposite-sign identity `hankelSign (n + 2) * hankelSign n = -1` used in the Desnanot–Jacobi
 inductive step. -/
 theorem hankelSign_add_two_mul (n : ℕ) : hankelSign (n + 2) * hankelSign n = -1 := by
@@ -173,21 +186,27 @@ variable (K : Type*) [Field K]
 `1 / (m + k)!` for `m, k : ℕ`. -/
 @[expose] def recipFactorialFunctional (m : ℕ) : K[X] →ₗ[K] K :=
   momentFunctional fun k ↦ (((m + k)! : K))⁻¹
+
 /-- Definitional expansion of `recipFactorialFunctional`. -/
 theorem recipFactorialFunctional_def (m : ℕ) :
     recipFactorialFunctional K m = momentFunctional fun k ↦ (((m + k)! : K))⁻¹ := rfl
+
 /-- Evaluation of `recipFactorialFunctional K m` on monomials `X^k`. -/
 @[simp, grind =] theorem recipFactorialFunctional_X_pow (m k : ℕ) :
     recipFactorialFunctional K m (X ^ k) = (((m + k)! : K))⁻¹ := momentFunctional_X_pow _ k
+
 @[simp, grind =] theorem recipFactorialFunctional_one (m : ℕ) :
     recipFactorialFunctional K m 1 = ((m ! : K))⁻¹ := by
   rw [recipFactorialFunctional_def, momentFunctional_one, add_zero]
+
 @[simp, grind =] theorem recipFactorialFunctional_C (m : ℕ) (c : K) :
     recipFactorialFunctional K m (C c) = c * ((m ! : K))⁻¹ := by
   rw [recipFactorialFunctional_def, momentFunctional_C, add_zero]
+
 @[simp, grind =] theorem recipFactorialFunctional_X (m : ℕ) :
     recipFactorialFunctional K m X = (((m + 1)! : K))⁻¹ := by
   rw [recipFactorialFunctional_def, momentFunctional_X]
+
 @[simp, grind =] theorem recipFactorialFunctional_monomial (m k : ℕ) (c : K) :
     recipFactorialFunctional K m (monomial k c) = c * (((m + k)! : K))⁻¹ :=
   momentFunctional_monomial _ k c
@@ -197,9 +216,11 @@ theorem recipFactorialFunctional_def (m : ℕ) :
     hankelMatrix (recipFactorialFunctional K m) n i j =
       (((m + ((i : ℕ) + (j : ℕ)))! : K))⁻¹ := by
   rw [hankelMatrix_apply, recipFactorialFunctional_X_pow]
+
 /-- For `n = 0`, `det H_0(m) = 1`. -/
 theorem det_hankelMatrix_recipFactorialFunctional_zero (m : ℕ) :
     (hankelMatrix (recipFactorialFunctional K m) 0).det = 1 := Matrix.det_isEmpty
+
 /-- For `n = 1`, `det H_1(m) = (m!)⁻¹`. -/
 theorem det_hankelMatrix_recipFactorialFunctional_one (m : ℕ) :
     (hankelMatrix (recipFactorialFunctional K m) 1).det = ((m ! : K))⁻¹ := by
@@ -243,6 +264,7 @@ theorem det_hankelMatrix_recipFactorialFunctional_rec (n m : ℕ) :
   | n + 1 => ∑ k ∈ Finset.range (n + 2),
       C ((-1 : K) ^ (n + 1 - k) * ((n + 1).choose k : K) *
         (((m + n + k)! : K) / ((m + 2 * n + 1)! : K))) * X ^ k
+
 /-- Definitional expansion of `recipFactorialPoly`. -/
 theorem recipFactorialPoly_def (m n : ℕ) :
     recipFactorialPoly K m n = match n with
@@ -251,8 +273,10 @@ theorem recipFactorialPoly_def (m n : ℕ) :
           C ((-1 : K) ^ (d + 1 - k) * ((d + 1).choose k : K) *
             (((m + d + k)! : K) / ((m + 2 * d + 1)! : K))) * X ^ k :=
   match n with | 0 => rfl | _ + 1 => rfl
+
 /-- Zeroth shifted reciprocal-factorial polynomial: `Q_0^{(m)}(X) = 1`. -/
 @[simp, grind =] theorem recipFactorialPoly_zero (m : ℕ) : recipFactorialPoly K m 0 = 1 := rfl
+
 /-- Closed-form sum representation of `recipFactorialPoly K m n` for `1 ≤ n`. -/
 theorem recipFactorialPoly_eq_sum (m : ℕ) {n : ℕ} (hn : 1 ≤ n) :
     recipFactorialPoly K m n = ∑ k ∈ Finset.range (n + 1),
@@ -262,6 +286,7 @@ theorem recipFactorialPoly_eq_sum (m : ℕ) {n : ℕ} (hn : 1 ≤ n) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [show m + (d + 1) + k - 1 = m + d + k by omega,
     show m + 2 * (d + 1) - 1 = m + 2 * d + 1 by omega]
+
 /-- Explicit coefficient formula for `recipFactorialPoly K m n` when `1 ≤ n`. -/
 theorem coeff_recipFactorialPoly (m : ℕ) {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     (recipFactorialPoly K m n).coeff k = if k ≤ n then
@@ -275,6 +300,7 @@ theorem coeff_recipFactorialPoly (m : ℕ) {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
 `λ_n(m) = [X^{n-1}] Q_n^{(m)}`. -/
 @[expose] def recipFactorialGamma (m n : ℕ) : K :=
   (recipFactorialPoly K m (n + 1)).coeff n - (recipFactorialPoly K m n).coeff (n - 1)
+
 /-- Definitional expansion of `recipFactorialGamma`. -/
 theorem recipFactorialGamma_def (m n : ℕ) :
     recipFactorialGamma K m n =
@@ -287,6 +313,7 @@ of `Q_n^{(m)}`, where `M_k(m) = det H_k(m)`. -/
       (hankelMatrix (recipFactorialFunctional K m) n).det) *
     ((hankelMatrix (recipFactorialFunctional K m) (n + 1)).det /
       (hankelMatrix (recipFactorialFunctional K m) n).det)
+
 /-- Definitional expansion of `recipFactorialBeta`. -/
 theorem recipFactorialBeta_def (m n : ℕ) :
     recipFactorialBeta K m n =
@@ -298,22 +325,29 @@ theorem recipFactorialBeta_def (m n : ℕ) :
 /-- The exponential-step / Runge–Kutta tall-tree moment functional `L : K[X] →ₗ[K] K` sending
 `X^n ↦ 1 / (n + 1)!`, i.e., `recipFactorialFunctional K 1`. -/
 @[expose] def rkMomentFunctional : K[X] →ₗ[K] K := recipFactorialFunctional K 1
+
 /-- Definitional expansion of `rkMomentFunctional`. -/
 theorem rkMomentFunctional_def : rkMomentFunctional K = recipFactorialFunctional K 1 := rfl
+
 @[simp, grind =] theorem rkMomentFunctional_X_pow (n : ℕ) :
     rkMomentFunctional K (X ^ n) = (((n + 1)! : K))⁻¹ := by
   rw [rkMomentFunctional_def, recipFactorialFunctional_X_pow, add_comm 1 n]
+
 @[simp, grind =] theorem rkMomentFunctional_one : rkMomentFunctional K 1 = 1 := by
   rw [rkMomentFunctional_def, recipFactorialFunctional_one]; simp
+
 @[simp, grind =] theorem rkMomentFunctional_C (c : K) : rkMomentFunctional K (C c) = c := by
   rw [rkMomentFunctional_def, recipFactorialFunctional_C]; simp
 
 /-- The `n`-th monic orthogonal polynomial `Q_n(X) = Q_n^{(1)}(X)` for `rkMomentFunctional K`. -/
 @[expose] def rkOrthogonalPoly (n : ℕ) : K[X] := recipFactorialPoly K 1 n
+
 /-- Definitional expansion of `rkOrthogonalPoly`. -/
 theorem rkOrthogonalPoly_def (n : ℕ) : rkOrthogonalPoly K n = recipFactorialPoly K 1 n := rfl
+
 /-- Zeroth exponential-step orthogonal polynomial: `Q_0(X) = 1`. -/
 @[simp, grind =] theorem rkOrthogonalPoly_zero : rkOrthogonalPoly K 0 = 1 := rfl
+
 /-- Zeroth squared norm `ζ_0 = L(Q_0^2) = 1`. -/
 theorem rkMomentFunctional_rkOrthogonalPoly_zero_sq :
     rkMomentFunctional K (rkOrthogonalPoly K 0 ^ 2) = 1 := by simp
@@ -337,14 +371,17 @@ private theorem degree_sub_lt_of_monic_natDegree_eq {P Q : K[X]} {m : ℕ}
 
 private theorem cast_factorial_succ (n : ℕ) : ((n + 1)! : K) = ((n + 1 : ℕ) : K) * (n ! : K) := by
   rw [Nat.factorial_succ, Nat.cast_mul]
+
 private theorem cast_superfactorial_succ (n : ℕ) :
     (superfactorial (n + 1) : K) = (superfactorial n : K) * (n ! : K) := by
   rw [PaperLib.Nat.superfactorial_succ, Nat.cast_mul]
+
 private theorem cast_superfactorial_add_two (n : ℕ) :
     (superfactorial (n + 2) : K) = (superfactorial n : K) * (n ! : K) * ((n + 1)! : K) := by
   rw [show n + 2 = (n + 1) + 1 by omega, PaperLib.Nat.superfactorial_succ,
     PaperLib.Nat.superfactorial_succ]
   push_cast; ring
+
 private theorem eq_zero_of_degree_lt_of_forall_mul_eq_zero {L : K[X] →ₗ[K] K} {P : ℕ → K[X]}
     (hfam : IsOrthogonalFamily L P) (hmonic : ∀ k, (P k).Monic) {n : ℕ} {R : K[X]}
     (hdeg : R.degree < (n : WithBot ℕ)) (horth : ∀ j < n, L (R * P j) = 0) : R = 0 := by
@@ -367,6 +404,7 @@ section RecipFactorialDet
 variable (K : Type*) [Field K] [CharZero K]
 private theorem cast_factorial_ne_zero (n : ℕ) : (n ! : K) ≠ 0 :=
   Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+
 private theorem cast_superfactorial_ne_zero (n : ℕ) : (superfactorial n : K) ≠ 0 :=
   Nat.cast_ne_zero.mpr (PaperLib.Nat.superfactorial_ne_zero n)
 
@@ -486,6 +524,7 @@ private theorem coeff_recipFactorialPoly_self (m : ℕ) {n : ℕ} (hn : 1 ≤ n)
   rw [coeff_recipFactorialPoly K m hn n, ite_eq_left_iff.mpr (by omega), Nat.sub_self, pow_zero,
     Nat.choose_self, Nat.cast_one, one_mul, one_mul, show m + n + n - 1 = m + 2 * n - 1 by omega,
     div_self (cast_factorial_ne_zero K _)]
+
 /-- Every `recipFactorialPoly K m n` has `natDegree = n`. -/
 @[simp, grind =] theorem natDegree_recipFactorialPoly (m n : ℕ) :
     (recipFactorialPoly K m n).natDegree = n := by
@@ -495,12 +534,14 @@ private theorem coeff_recipFactorialPoly_self (m : ℕ) {n : ℕ} (hn : 1 ≤ n)
     refine le_antisymm (natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ ?_)
       (le_natDegree_of_ne_zero (by rw [coeff_recipFactorialPoly_self K m hn]; exact one_ne_zero))
     rw [coeff_recipFactorialPoly K m hn k, ite_eq_right_iff.mpr (by omega)]
+
 /-- Every `recipFactorialPoly K m n` is monic. -/
 theorem monic_recipFactorialPoly (m n : ℕ) : (recipFactorialPoly K m n).Monic := by
   rw [Monic, leadingCoeff, natDegree_recipFactorialPoly]
   rcases eq_or_ne n 0 with rfl | hn0
   · simp
   · exact coeff_recipFactorialPoly_self K m (Nat.one_le_iff_ne_zero.mpr hn0)
+
 /-- Every `recipFactorialPoly K m n` is nonzero. -/
 theorem recipFactorialPoly_ne_zero (m n : ℕ) : recipFactorialPoly K m n ≠ 0 :=
   (monic_recipFactorialPoly K m n).ne_zero
@@ -569,11 +610,13 @@ theorem recipFactorialFunctional_recipFactorialPoly_mul_eq_zero_of_degree_lt (m 
     recipFactorialFunctional K m (recipFactorialPoly K m n * q) = 0 :=
   apply_mul_eq_zero_of_forall_lt_X_pow
     (fun _ hj ↦ recipFactorialFunctional_X_pow_mul_recipFactorialPoly_eq_zero K m hj) hq
+
 /-- Pairwise orthogonality `L_m(Q_i^{(m)} Q_j^{(m)}) = 0` for `i ≠ j`. -/
 theorem recipFactorialFunctional_recipFactorialPoly_mul_eq_zero (m : ℕ) {i j : ℕ} (hij : i ≠ j) :
     recipFactorialFunctional K m (recipFactorialPoly K m i * recipFactorialPoly K m j) = 0 :=
   pairwise_apply_mul_eq_zero_of_forall_lt_X_pow (fun k ↦ (natDegree_recipFactorialPoly K m k).le)
     (fun _ _ hj ↦ recipFactorialFunctional_X_pow_mul_recipFactorialPoly_eq_zero K m hj) hij
+
 /-- Orthogonal prefix property of `(recipFactorialPoly K m)` of every length `n`. -/
 theorem isOrthogonalPrefix_recipFactorialPoly (m n : ℕ) :
     IsOrthogonalPrefix (recipFactorialFunctional K m) (recipFactorialPoly K m) n :=
@@ -812,19 +855,24 @@ theorem det_hankelMatrix_rkMomentFunctional (n : ℕ) :
 /-- `rkMomentFunctional K` is quasi-definite. -/
 theorem isQuasiDefinite_rkMomentFunctional : IsQuasiDefinite (rkMomentFunctional K) :=
   isQuasiDefinite_recipFactorialFunctional K 1
+
 @[simp, grind =] theorem natDegree_rkOrthogonalPoly (n : ℕ) :
     (rkOrthogonalPoly K n).natDegree = n := natDegree_recipFactorialPoly K 1 n
+
 /-- Every `rkOrthogonalPoly K n` is monic. -/
 theorem monic_rkOrthogonalPoly (n : ℕ) : (rkOrthogonalPoly K n).Monic :=
   monic_recipFactorialPoly K 1 n
+
 /-- Every `rkOrthogonalPoly K n` is nonzero. -/
 theorem rkOrthogonalPoly_ne_zero (n : ℕ) : rkOrthogonalPoly K n ≠ 0 :=
   recipFactorialPoly_ne_zero K 1 n
+
 /-- `(rkOrthogonalPoly K n)_{n ≥ 0}` is a formal orthogonal polynomial family for
 `rkMomentFunctional K`. -/
 theorem isOrthogonalFamily_rkOrthogonalPoly :
     IsOrthogonalFamily (rkMomentFunctional K) (rkOrthogonalPoly K) :=
   isOrthogonalFamily_recipFactorialPoly K 1
+
 /-- First exponential-step orthogonal polynomial: `Q_1(X) = X - 1/2`. -/
 theorem rkOrthogonalPoly_one : rkOrthogonalPoly K 1 = X - C (1 / 2) := by
   simpa [rkOrthogonalPoly_def] using recipFactorialPoly_one K 1

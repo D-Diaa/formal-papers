@@ -228,11 +228,15 @@ private def stateZeroZero : Mat3Q →ₗ[ℚ] ℚ where
 private lemma stateZeroZero_apply (M : Mat3Q) : stateZeroZero M = M 0 0 := rfl
 
 private def matU : Mat3Q := Matrix.single 0 1 1 + Matrix.single 1 0 1
+
 private def matV : Mat3Q := Matrix.single 0 2 1 + Matrix.single 2 0 1
+
 private def proj01 : Mat3Q := Matrix.single 0 0 1 + Matrix.single 1 1 1
+
 private def proj02 : Mat3Q := Matrix.single 0 0 1 + Matrix.single 2 2 1
 
 private lemma matU_sq : matU * matU = proj01 := by simp [matU, proj01, add_mul, mul_add, add_comm]
+
 private lemma matV_sq : matV * matV = proj02 := by simp [matV, proj02, add_mul, mul_add, add_comm]
 
 private lemma span_pair_closed {g p : Mat3Q} (hg2 : g * g = p) (hgp : g * p = g)

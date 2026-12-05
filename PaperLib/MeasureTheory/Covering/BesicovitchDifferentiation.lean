@@ -70,11 +70,13 @@ family, and the intersection $\bigcap_{i \in \iota} \overline{B}(c_i, r_i)$ is n
 def IsBesicovitchFamily (c : ι → G) (r : ι → ℝ) : Prop :=
   (∀ i, 0 < r i) ∧ (∀ i j, i ≠ j → c i ∉ Metric.closedBall (c j) (r j)) ∧
     (⋂ i, Metric.closedBall (c i) (r i)).Nonempty
+
 /-- Definitional unfolding of `MeasureTheory.IsBesicovitchFamily`. -/
 lemma isBesicovitchFamily_def (c : ι → G) (r : ι → ℝ) :
     IsBesicovitchFamily c r =
       ((∀ i, 0 < r i) ∧ (∀ i j, i ≠ j → c i ∉ Metric.closedBall (c j) (r j)) ∧
         (⋂ i, Metric.closedBall (c i) (r i)).Nonempty) := rfl
+
 /-- Characterization of `MeasureTheory.IsBesicovitchFamily`. -/
 lemma isBesicovitchFamily_iff {c : ι → G} {r : ι → ℝ} :
     IsBesicovitchFamily c r ↔
@@ -86,10 +88,12 @@ lemma IsBesicovitchFamily.radius_pos {c : ι → G} {r : ι → ℝ} (h : IsBesi
 
 lemma IsBesicovitchFamily.center_notMem {c : ι → G} {r : ι → ℝ} (h : IsBesicovitchFamily c r)
     {i j : ι} (hij : i ≠ j) : c i ∉ Metric.closedBall (c j) (r j) := h.2.1 i j hij
+
 /-- Distinct centers in a Besicovitch family are separated by strictly more than each radius. -/
 lemma IsBesicovitchFamily.lt_dist {c : ι → G} {r : ι → ℝ} (h : IsBesicovitchFamily c r)
     {i j : ι} (hij : i ≠ j) : r j < dist (c i) (c j) := by
   simpa [Metric.mem_closedBall, not_le] using h.center_notMem hij
+
 /-- The centers of a Besicovitch family are pairwise distinct. -/
 lemma IsBesicovitchFamily.injective_centers {c : ι → G} {r : ι → ℝ}
     (h : IsBesicovitchFamily c r) : Function.Injective c := by
@@ -99,17 +103,20 @@ lemma IsBesicovitchFamily.injective_centers {c : ι → G} {r : ι → ℝ}
 
 lemma IsBesicovitchFamily.iInter_nonempty {c : ι → G} {r : ι → ℝ} (h : IsBesicovitchFamily c r) :
     (⋂ i, Metric.closedBall (c i) (r i)).Nonempty := h.2.2
+
 /-- Pulling back a Besicovitch family along an injective reindexing yields a Besicovitch family. -/
 lemma IsBesicovitchFamily.comp_injective {c : ι → G} {r : ι → ℝ} (h : IsBesicovitchFamily c r)
     {f : κ → ι} (hf : Function.Injective f) : IsBesicovitchFamily (c ∘ f) (r ∘ f) := by
   refine ⟨fun k ↦ h.radius_pos (f k), fun k₁ k₂ hk ↦ h.center_notMem (hf.ne hk), ?_⟩
   obtain ⟨z, hz⟩ := h.iInter_nonempty
   exact ⟨z, mem_iInter.mpr fun k ↦ mem_iInter.mp hz (f k)⟩
+
 /-- Any single positive-radius closed ball forms a Besicovitch family indexed by `Fin 1`. -/
 lemma isBesicovitchFamily_singleton (x : G) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     IsBesicovitchFamily (fun _ : Fin 1 ↦ x) (fun _ ↦ r₀) :=
   ⟨fun _ ↦ hr₀, fun i j hij ↦ (hij (Subsingleton.elim i j)).elim,
     ⟨x, mem_iInter.mpr fun _ ↦ Metric.mem_closedBall_self hr₀.le⟩⟩
+
 /-- An isometry maps Besicovitch families to Besicovitch families with identical radii. -/
 lemma Isometry.isBesicovitchFamily {f : G → H} (hf : Isometry f) {c : ι → G} {r : ι → ℝ}
     (h : IsBesicovitchFamily c r) : IsBesicovitchFamily (f ∘ c) r := by
@@ -133,12 +140,14 @@ def IsFiniteDimMetricOn (D : Set G) : Prop :=
   ∃ K : ℕ, 1 ≤ K ∧ ∃ r : ℝ≥0∞, 0 < r ∧
     ∀ (n : ℕ) (c : Fin n → G) (rad : Fin n → ℝ),
       (∀ i, c i ∈ D ∧ ENNReal.ofReal (rad i) < r) → IsBesicovitchFamily c rad → n ≤ K
+
 /-- Definitional unfolding of `MeasureTheory.IsFiniteDimMetricOn`. -/
 lemma isFiniteDimMetricOn_def (D : Set G) :
     IsFiniteDimMetricOn D =
       (∃ K : ℕ, 1 ≤ K ∧ ∃ r : ℝ≥0∞, 0 < r ∧
         ∀ (n : ℕ) (c : Fin n → G) (rad : Fin n → ℝ),
           (∀ i, c i ∈ D ∧ ENNReal.ofReal (rad i) < r) → IsBesicovitchFamily c rad → n ≤ K) := rfl
+
 /-- Characterization of `MeasureTheory.IsFiniteDimMetricOn`. -/
 lemma isFiniteDimMetricOn_iff {D : Set G} :
     IsFiniteDimMetricOn D ↔
@@ -146,12 +155,14 @@ lemma isFiniteDimMetricOn_iff {D : Set G} :
         ∀ (n : ℕ) (c : Fin n → G) (rad : Fin n → ℝ),
           (∀ i, c i ∈ D ∧ ENNReal.ofReal (rad i) < r) → IsBesicovitchFamily c rad → n ≤ K :=
   Iff.rfl
+
 /-- Finite-dimensionality of a metric is downward closed under subset inclusion. -/
 lemma IsFiniteDimMetricOn.mono {D₁ D₂ : Set G} (h : IsFiniteDimMetricOn D₂) (hsub : D₁ ⊆ D₂) :
     IsFiniteDimMetricOn D₁ := by
   obtain ⟨K, hK, r, hr, hbound⟩ := h
   exact ⟨K, hK, r, hr, fun n c rad hc hbes ↦
     hbound n c rad (fun i ↦ ⟨hsub (hc i).1, (hc i).2⟩) hbes⟩
+
 /-- Every pseudometric is finite-dimensional on any subsingleton set. -/
 lemma isFiniteDimMetricOn_subsingleton {D : Set G} (hD : D.Subsingleton) :
     IsFiniteDimMetricOn D := by
@@ -159,6 +170,7 @@ lemma isFiniteDimMetricOn_subsingleton {D : Set G} (hD : D.Subsingleton) :
   by_contra hlt
   have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
   exact h01 (hbes.injective_centers (hD (hc ⟨0, by omega⟩).1 (hc ⟨1, by omega⟩).1))
+
 /-- Any Besicovitch family centered in `D` with radii below `r` under the bound `(K, r)` has a
 finite index type of cardinality at most `K`. -/
 theorem IsFiniteDimMetricOn.finite_and_card_le {D : Set G} {K : ℕ} {r : ℝ≥0∞}
@@ -189,6 +201,7 @@ lemma isFiniteDimMetricOn_empty (G : Type*) [PseudoMetricSpace G] :
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact Nat.zero_le 1
   · exact ((hc ⟨0, hn⟩).1).elim
+
 /-- Equivalence of `MeasureTheory.IsFiniteDimMetricOn` with the cardinality bound over arbitrary
 finite index types `ι : Type v`. -/
 theorem isFiniteDimMetricOn_iff_fintype.{u, v} {G : Type u} [PseudoMetricSpace G] {D : Set G} :
@@ -205,18 +218,22 @@ theorem isFiniteDimMetricOn_iff_fintype.{u, v} {G : Type u} [PseudoMetricSpace G
     refine ⟨K, hK, r, hr, fun n c rad hc hbes ↦ ?_⟩
     simpa using hbound (ULift.{v} (Fin n)) (c ∘ ULift.down) (rad ∘ ULift.down)
       (fun i ↦ hc i.down) (hbes.comp_injective ULift.down_injective)
+
 /-- A pseudometric space `(G, d)` has a *$\sigma$-finite-dimensional metric* if `G` can be written
 as a countable union of subsets on each of which `d` is finite-dimensional. -/
 def IsSigmaFiniteDimMetric (G : Type*) [PseudoMetricSpace G] : Prop :=
   ∃ D : ℕ → Set G, (⋃ m, D m) = Set.univ ∧ ∀ m, IsFiniteDimMetricOn (D m)
+
 /-- Definitional unfolding of `MeasureTheory.IsSigmaFiniteDimMetric`. -/
 lemma isSigmaFiniteDimMetric_def (G : Type*) [PseudoMetricSpace G] :
     IsSigmaFiniteDimMetric G =
       (∃ D : ℕ → Set G, (⋃ m, D m) = Set.univ ∧ ∀ m, IsFiniteDimMetricOn (D m)) := rfl
+
 /-- Characterization of `MeasureTheory.IsSigmaFiniteDimMetric`. -/
 lemma isSigmaFiniteDimMetric_iff (G : Type*) [PseudoMetricSpace G] :
     IsSigmaFiniteDimMetric G ↔
       ∃ D : ℕ → Set G, (⋃ m, D m) = Set.univ ∧ ∀ m, IsFiniteDimMetricOn (D m) := Iff.rfl
+
 /-- If `d` is finite-dimensional on all of `G`, then `d` is $\sigma$-finite-dimensional. -/
 theorem IsFiniteDimMetricOn.isSigmaFiniteDimMetric {G : Type*} [PseudoMetricSpace G]
     (h : IsFiniteDimMetricOn (Set.univ : Set G)) : IsSigmaFiniteDimMetric G :=
@@ -259,6 +276,7 @@ private lemma exists_countable_maximal_separated {G : Type*} [PseudoMetricSpace 
     · exact (hab rfl).elim⟩
   have hyA : y ∈ A := hA_max hAy subset_union_left (Or.inr rfl)
   exact lt_irrefl s ((hfar y hyA).trans_le (by simpa [dist_self] using hs.le))
+
 /-- Finite-level greedy extraction of a countable Besicovitch-separated covering when all radii lie
 in a strictly decreasing list `L` of positive real numbers. -/
 private lemma exists_countable_besicovitch_cover_of_list {G : Type*} [PseudoMetricSpace G]
@@ -773,8 +791,11 @@ private lemma exists_besicovitch_step {G : Type*} [PseudoMetricSpace G] {F : Set
   dsimp only [gapFn] at hle; linarith
 
 private abbrev preissBranch (n : ℕ) : ℕ := 4 ^ (n + 1)
+
 private abbrev PreissNode (n : ℕ) : Type := (m : Fin n) → Fin (preissBranch m)
+
 private abbrev PreissSpace : Type := ∀ n : ℕ, Fin (preissBranch n)
+
 private def preissTrunc (ω : PreissSpace) (n : ℕ) : PreissNode n := fun i ↦ ω i.val
 
 private structure PreissLevel (G : Type*) [PseudoMetricSpace G] (F : Set G) (n : ℕ) where

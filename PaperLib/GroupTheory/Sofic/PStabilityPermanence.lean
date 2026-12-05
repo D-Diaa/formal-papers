@@ -939,22 +939,33 @@ private instance : Group PhilipHallQuotient where
       exact neg_add_cancel x.n
 
 @[simp] private lemma one_a : (1 : PhilipHallQuotient).a = 0 := rfl
+
 @[simp] private lemma one_b : (1 : PhilipHallQuotient).b = 0 := rfl
+
 @[simp] private lemma one_c : (1 : PhilipHallQuotient).c = 0 := rfl
+
 @[simp] private lemma one_n : (1 : PhilipHallQuotient).n = 0 := rfl
+
 @[simp] private lemma mul_a (x y : PhilipHallQuotient) :
     (x * y).a = y.a + (2 : ℚ) ^ y.n * x.a := rfl
+
 @[simp] private lemma mul_b (x y : PhilipHallQuotient) :
     (x * y).b = (2 : ℚ) ^ x.n * y.b + x.b := rfl
+
 @[simp] private lemma mul_c (x y : PhilipHallQuotient) :
     (x * y).c = y.c + QuotientAddGroup.mk (x.a * y.b) + x.c := rfl
+
 @[simp] private lemma mul_n (x y : PhilipHallQuotient) : (x * y).n = x.n + y.n := rfl
+
 @[simp] private lemma inv_a (x : PhilipHallQuotient) :
     x⁻¹.a = -((2 : ℚ) ^ (-x.n) * x.a) := rfl
+
 @[simp] private lemma inv_b (x : PhilipHallQuotient) :
     x⁻¹.b = -((2 : ℚ) ^ (-x.n) * x.b) := rfl
+
 @[simp] private lemma inv_c (x : PhilipHallQuotient) :
     x⁻¹.c = -x.c + QuotientAddGroup.mk ((2 : ℚ) ^ (-x.n) * x.a * x.b) := rfl
+
 @[simp] private lemma inv_n (x : PhilipHallQuotient) : x⁻¹.n = -x.n := rfl
 
 /-- Philip Hall's finitely generated three-step solvable group quotient furnishes a finitely

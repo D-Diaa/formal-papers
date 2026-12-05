@@ -547,6 +547,7 @@ noncomputable def graphGaussMapEnergy {n : ℕ} (u : EuclideanSpace ℝ (Fin n) 
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   LinearMap.trace ℝ (EuclideanSpace ℝ (Fin n))
     (shapeOperator (graphImmersion u) x (graphUpwardNormal u x) ^ 2)
+
 /-- Unfolding identity for `TauCeti.graphGaussMapEnergy`. -/
 theorem graphGaussMapEnergy_def {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : graphGaussMapEnergy u x =
@@ -904,6 +905,7 @@ def HasMeanCurvatureTypeBernsteinAt (C : ℝ) : Prop :=
   ∀ (A : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → ℝ),
     IsMeanCurvatureTypeCoeffs C A → SatisfiesMeanCurvatureTypePDE A u → IsAffineGraphFun u
+
 /-- Unfolding identity for `TauCeti.HasMeanCurvatureTypeBernsteinAt`. -/
 theorem hasMeanCurvatureTypeBernsteinAt_def (C : ℝ) : HasMeanCurvatureTypeBernsteinAt C =
     (∀ (A : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
@@ -993,6 +995,7 @@ theorem exists_open_isBounded_satisfiesMeanCurvatureTypePDEOn_not_affine :
 
 /-- The harmonic saddle `u_sad(x) = x₀² - x₁²` on `ℝ²`. -/
 def harmonicSaddle2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x 0 ^ 2 - x 1 ^ 2
+
 /-- Unfolding identity for `TauCeti.harmonicSaddle2D`. -/
 theorem harmonicSaddle2D_def : harmonicSaddle2D = fun x ↦ x 0 ^ 2 - x 1 ^ 2 := by rfl
 

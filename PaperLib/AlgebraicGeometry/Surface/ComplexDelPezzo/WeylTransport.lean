@@ -303,9 +303,11 @@ noncomputable def eval {r : ℕ} : DelPezzoWeylWord r → delPezzoWeylGroup r
     ⟨delPezzoCremonaEquiv r hr, delPezzoCremonaEquiv_mem_delPezzoWeylGroup r hr⟩ * w.eval
 
 @[simp, grind =] theorem eval_nil (r : ℕ) : (nil : DelPezzoWeylWord r).eval = 1 := by rfl
+
 @[simp, grind =] theorem eval_perm {r : ℕ} (σ : Equiv.Perm (Fin r)) (w : DelPezzoWeylWord r) :
     (perm σ w).eval =
       ⟨delPezzoPermEquiv r σ, delPezzoPermEquiv_mem_delPezzoWeylGroup r σ⟩ * w.eval := by rfl
+
 @[simp, grind =] theorem eval_cremona {r : ℕ} (hr : 3 ≤ r) (w : DelPezzoWeylWord r) :
     (cremona hr w).eval =
       ⟨delPezzoCremonaEquiv r hr, delPezzoCremonaEquiv_mem_delPezzoWeylGroup r hr⟩ *

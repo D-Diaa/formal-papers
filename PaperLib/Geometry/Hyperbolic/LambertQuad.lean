@@ -66,20 +66,25 @@ local notation "H₂" => TauCeti.hyperboloid (EuclideanSpace ℝ (Fin 2))
 private lemma sinh_abs_eq (x : ℝ) : sinh |x| = |sinh x| := by
   rcases le_total 0 x with h | h <;>
     simp [abs_of_nonneg, abs_of_nonpos, sinh_nonneg_iff.mpr, sinh_nonpos_iff.mpr, h]
+
 private lemma tanh_pos_of_pos {x : ℝ} (hx : 0 < x) : 0 < tanh x :=
   tanh_eq_sinh_div_cosh x ▸ div_pos (sinh_pos_iff.mpr hx) (cosh_pos x)
+
 private lemma arccos_mem_Ioo_pi_div_two {c : ℝ} (h0 : 0 < c) (h1 : c < 1) :
     arccos c ∈ Ioo 0 (π / 2) :=
   ⟨arccos_pos.mpr h1, arccos_zero ▸ arccos_lt_arccos (by linarith) h0 h1.le⟩
+
 private lemma rightAngle_of_cosh_mul_eq {p q r : H₂}
     (h : cosh (hyperboloidDist p q) * cosh (hyperboloidDist p r) = cosh (hyperboloidDist q r)) :
     hyperboloidAngle p q r = π / 2 := by
   rw [hyperboloidAngle_def, hyperboloidCosAngle_eq_cosh, sub_eq_zero.mpr h, zero_div, arccos_zero]
+
 private lemma sameSide_geodesic {n : ℝ × E₂} {p q : H₂}
     (h : (0 < lorentzForm (p : ℝ × E₂) n ∧ 0 < lorentzForm (q : ℝ × E₂) n) ∨
       (lorentzForm (p : ℝ × E₂) n < 0 ∧ lorentzForm (q : ℝ × E₂) n < 0)) :
     SameSide hyperboloidPlaneLines hyperboloidDist (hyperboloidGeodesic n) p q :=
   ((isHalfPlanePairFor_hyperboloidGeodesic n).sameSide_iff isDistanceFunction_hyperboloidDist).mpr h
+
 private lemma lineThrough_eq_geodesic {n : ℝ × E₂} (hn : IsSpacelikeUnit n)
     {p q : H₂} (hpq : p ≠ q) (hp : p ∈ hyperboloidGeodesic n) (hq : q ∈ hyperboloidGeodesic n) :
     lineThrough hyperboloidPlaneLines p q = hyperboloidGeodesic n :=
@@ -90,68 +95,91 @@ private lemma lineThrough_eq_geodesic {n : ℝ × E₂} (hn : IsSpacelikeUnit n)
 section ElevatedPerpendicular
 /-- Critical elevated-perpendicular distance `x*(a) = arsinh (1 / sinh a)` for separation `a`. -/
 noncomputable def criticalPerpDist (a : ℝ) : ℝ := arsinh (1 / sinh a)
+
 lemma criticalPerpDist_def (a : ℝ) : criticalPerpDist a = arsinh (1 / sinh a) := rfl
+
 @[simp, grind =] theorem sinh_criticalPerpDist (a : ℝ) :
     sinh (criticalPerpDist a) = (sinh a)⁻¹ := by rw [criticalPerpDist_def, sinh_arsinh, one_div]
+
 /-- For `a > 0`, `criticalPerpDist a > 0`. -/
 theorem criticalPerpDist_pos {a : ℝ} (ha : 0 < a) : 0 < criticalPerpDist a :=
   arsinh_zero ▸ arsinh_lt_arsinh.mpr (one_div_pos.mpr (sinh_pos_iff.mpr ha))
+
 /-- For `a > 0`, `sinh a * sinh |x| < 1 ↔ |x| < criticalPerpDist a`. -/
 theorem sinh_mul_sinh_lt_one_iff {a x : ℝ} (ha : 0 < a) :
     sinh a * sinh |x| < 1 ↔ |x| < criticalPerpDist a := by
   rw [← sinh_lt_sinh (x := |x|), sinh_criticalPerpDist, ← one_div,
     lt_div_iff₀' (sinh_pos_iff.mpr ha)]
+
 /-- Unit spacelike normal `(0, (0, 1))` to the canonical base geodesic on $\mathcal{H}^2$. -/
 noncomputable def baseAxisNormal : ℝ × E₂ := (0, WithLp.toLp 2 ![0, 1])
+
 lemma baseAxisNormal_def : baseAxisNormal = (0, WithLp.toLp 2 ![0, 1]) := rfl
+
 /-- The canonical base-axis normal `(0, (0, 1))` is a unit spacelike vector. -/
 theorem isSpacelikeUnit_baseAxisNormal : IsSpacelikeUnit baseAxisNormal := by
   rw [isSpacelikeUnit_iff, lorentzForm_plane, baseAxisNormal_def]; simp
+
 /-- Unit-speed point `E(x) = (cosh x, (sinh x, 0))` along the canonical base geodesic. -/
 noncomputable def baseAxisPoint (x : ℝ) : H₂ :=
   ⟨(cosh x, WithLp.toLp 2 ![sinh x, 0]), pair_mem_hyperboloid_plane (cosh_pos x) (by simp)⟩
+
 @[simp, grind =] lemma baseAxisPoint_def (x : ℝ) :
     (baseAxisPoint x : ℝ × E₂) = (cosh x, WithLp.toLp 2 ![sinh x, 0]) := rfl
+
 /-- Every `baseAxisPoint x` lies on the base geodesic `hyperboloidGeodesic baseAxisNormal`. -/
 theorem baseAxisPoint_mem_baseAxis (x : ℝ) : baseAxisPoint x ∈ hyperboloidGeodesic baseAxisNormal :=
   by rw [mem_hyperboloidGeodesic, lorentzForm_plane, baseAxisNormal_def]; simp
+
 /-- Hyperbolic distance along the canonical base geodesic equals `|x - y|`. -/
 theorem hyperboloidDist_baseAxisPoint (x y : ℝ) :
     hyperboloidDist (baseAxisPoint x) (baseAxisPoint y) = |x - y| :=
   cosh_injOn (hyperboloidDist_nonneg _ _) (abs_nonneg _) <| by
     rw [cosh_hyperboloidDist, lorentzForm_plane, cosh_abs, cosh_sub]; simp
+
 /-- Unit-speed point `B(a) = (cosh a, (0, sinh a))` along the common perpendicular at `x = 0`. -/
 noncomputable def perpAxisPoint (a : ℝ) : H₂ :=
   ⟨(cosh a, WithLp.toLp 2 ![0, sinh a]), pair_mem_hyperboloid_plane (cosh_pos a) (by simp)⟩
+
 @[simp, grind =] lemma perpAxisPoint_def (a : ℝ) :
     (perpAxisPoint a : ℝ × E₂) = (cosh a, WithLp.toLp 2 ![0, sinh a]) := rfl
+
 /-- Hyperbolic distance from the origin `baseAxisPoint 0` to `perpAxisPoint a` equals `|a|`. -/
 theorem hyperboloidDist_baseOrigin_perpAxisPoint (a : ℝ) :
     hyperboloidDist (baseAxisPoint 0) (perpAxisPoint a) = |a| :=
   cosh_injOn (hyperboloidDist_nonneg _ _) (abs_nonneg _) <| by
     rw [cosh_hyperboloidDist, lorentzForm_plane, cosh_abs]; simp
+
 /-- Unit spacelike normal `(sinh a, (0, cosh a))` to the summit geodesic through `B(a)`. -/
 noncomputable def summitNormal (a : ℝ) : ℝ × E₂ := (sinh a, WithLp.toLp 2 ![0, cosh a])
+
 lemma summitNormal_def (a : ℝ) : summitNormal a = (sinh a, WithLp.toLp 2 ![0, cosh a]) := rfl
+
 /-- The summit geodesic normal `summitNormal a` is a unit spacelike vector. -/
 theorem isSpacelikeUnit_summitNormal (a : ℝ) : IsSpacelikeUnit (summitNormal a) := by
   rw [isSpacelikeUnit_iff, lorentzForm_plane, summitNormal_def]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; linear_combination cosh_sq_sub_sinh_sq a
+
 /-- `perpAxisPoint a` lies on the summit geodesic `hyperboloidGeodesic (summitNormal a)`. -/
 theorem perpAxisPoint_mem_summit (a : ℝ) : perpAxisPoint a ∈ hyperboloidGeodesic (summitNormal a) :=
   by rw [mem_hyperboloidGeodesic, lorentzForm_plane, summitNormal_def]; simp [mul_comm]
+
 /-- Unit spacelike normal `(sinh x, (cosh x, 0))` to the elevated perpendicular at `E(x)`. -/
 noncomputable def elevatedPerpNormal (x : ℝ) : ℝ × E₂ := (sinh x, WithLp.toLp 2 ![cosh x, 0])
+
 lemma elevatedPerpNormal_def (x : ℝ) :
     elevatedPerpNormal x = (sinh x, WithLp.toLp 2 ![cosh x, 0]) := rfl
+
 /-- The elevated-perpendicular normal `elevatedPerpNormal x` is a unit spacelike vector. -/
 theorem isSpacelikeUnit_elevatedPerpNormal (x : ℝ) : IsSpacelikeUnit (elevatedPerpNormal x) := by
   rw [isSpacelikeUnit_iff, lorentzForm_plane, elevatedPerpNormal_def]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; linear_combination cosh_sq_sub_sinh_sq x
+
 /-- `baseAxisPoint x` lies on the elevated perpendicular at `x`. -/
 theorem baseAxisPoint_mem_elevatedPerp (x : ℝ) :
     baseAxisPoint x ∈ hyperboloidGeodesic (elevatedPerpNormal x) := by
   rw [mem_hyperboloidGeodesic, lorentzForm_plane, elevatedPerpNormal_def]; simp [mul_comm]
+
 /-- Unique intersection vertex `H(a, x)` of the elevated perpendicular at `E(x)` and summit line. -/
 noncomputable def subcriticalLambertVertex (a x : ℝ) : H₂ :=
   let D := sqrt (1 - (sinh a * sinh x) ^ 2)
@@ -159,21 +187,26 @@ noncomputable def subcriticalLambertVertex (a x : ℝ) : H₂ :=
   ⟨(sqrt (1 + u ^ 2 + v ^ 2), WithLp.toLp 2 ![u, v]),
     pair_mem_hyperboloid_plane (sqrt_pos.mpr (by positivity))
       (by rw [sq_sqrt (by positivity)]; ring)⟩
+
 lemma subcriticalLambertVertex_def (a x : ℝ) : (subcriticalLambertVertex a x : ℝ × E₂) =
     let D := sqrt (1 - (sinh a * sinh x) ^ 2); let u := cosh a * sinh x / D
     let v := sinh a * cosh x / D; (sqrt (1 + u ^ 2 + v ^ 2), WithLp.toLp 2 ![u, v]) := rfl
+
 @[simp, grind =] theorem subcriticalLambertVertex_snd_zero (a x : ℝ) :
     (subcriticalLambertVertex a x : ℝ × E₂).2 0 =
       cosh a * sinh x / sqrt (1 - (sinh a * sinh x) ^ 2) := rfl
+
 @[simp, grind =] theorem subcriticalLambertVertex_snd_one (a x : ℝ) :
     (subcriticalLambertVertex a x : ℝ × E₂).2 1 =
       sinh a * cosh x / sqrt (1 - (sinh a * sinh x) ^ 2) := rfl
+
 private lemma one_sub_sinh_mul_sinh_sq_pos {a x : ℝ} (ha : 0 < a)
     (hx : |x| < criticalPerpDist a) : 0 < 1 - (sinh a * sinh x) ^ 2 := by
   have habs : |sinh a * sinh x| < 1 := by
     rw [abs_mul, abs_of_pos (sinh_pos_iff.mpr ha), ← sinh_abs_eq]
     exact (sinh_mul_sinh_lt_one_iff ha).mpr hx
   nlinarith [sq_abs (sinh a * sinh x), abs_nonneg (sinh a * sinh x)]
+
 /-- Time coordinate of `subcriticalLambertVertex a x` in the subcritical regime. -/
 theorem subcriticalLambertVertex_fst {a x : ℝ} (hD : 0 < 1 - (sinh a * sinh x) ^ 2) :
     (subcriticalLambertVertex a x : ℝ × E₂).1 =
@@ -183,16 +216,19 @@ theorem subcriticalLambertVertex_fst {a x : ℝ} (hD : 0 < 1 - (sinh a * sinh x)
   rw [← sqrt_sq (div_nonneg (mul_nonneg (cosh_pos a).le (cosh_pos x).le) hD_pos.le)]
   congr 1; field_simp [hD_pos.ne']
   rw [show D ^ 2 = 1 - (sinh a * sinh x) ^ 2 from sq_sqrt hD.le, cosh_sq' a, cosh_sq' x]; ring
+
 /-- `subcriticalLambertVertex a x` lies on the elevated perpendicular at `x`. -/
 theorem subcriticalLambertVertex_mem_elevatedPerp {a x : ℝ} (hD : 0 < 1 - (sinh a * sinh x) ^ 2) :
     subcriticalLambertVertex a x ∈ hyperboloidGeodesic (elevatedPerpNormal x) := by
   rw [mem_hyperboloidGeodesic, lorentzForm_plane, elevatedPerpNormal_def,
     subcriticalLambertVertex_fst hD]; simp; ring
+
 /-- `subcriticalLambertVertex a x` lies on the summit geodesic at height `a`. -/
 theorem subcriticalLambertVertex_mem_summit {a x : ℝ} (hD : 0 < 1 - (sinh a * sinh x) ^ 2) :
     subcriticalLambertVertex a x ∈ hyperboloidGeodesic (summitNormal a) := by
   rw [mem_hyperboloidGeodesic, lorentzForm_plane, summitNormal_def,
     subcriticalLambertVertex_fst hD]; simp; ring
+
 /-- Uniqueness of the elevated-perpendicular/summit intersection point on $\mathcal{H}^2$. -/
 theorem eq_subcriticalLambertVertex_of_mem_inter {a x : ℝ} {p : H₂}
     (hpE : p ∈ hyperboloidGeodesic (elevatedPerpNormal x))
@@ -219,6 +255,7 @@ theorem eq_subcriticalLambertVertex_of_mem_inter {a x : ℝ} {p : H₂}
   ext i; fin_cases i
   · rw [Fin.zero_eta, hu, ht, subcriticalLambertVertex_snd_zero]; field_simp [hcx]
   · rw [Fin.mk_one, hv, ht, subcriticalLambertVertex_snd_one]; field_simp [hca]
+
 /-- **Exact Elevated-Perpendicular Intersection Trichotomy** on $\mathcal{H}^2$. -/
 theorem elevatedPerp_inter_summit_nonempty_iff {a x : ℝ} (ha : 0 < a) :
     (hyperboloidGeodesic (elevatedPerpNormal x) ∩ hyperboloidGeodesic (summitNormal a)).Nonempty ↔
@@ -230,12 +267,14 @@ theorem elevatedPerp_inter_summit_nonempty_iff {a x : ℝ} (ha : 0 < a) :
       nlinarith [mul_nonneg (sinh_pos_iff.mpr ha).le (sinh_nonneg_iff.mpr (abs_nonneg x))],
    fun hx ↦ have hD := one_sub_sinh_mul_sinh_sq_pos ha hx
      ⟨_, subcriticalLambertVertex_mem_elevatedPerp hD, subcriticalLambertVertex_mem_summit hD⟩⟩
+
 /-- For `criticalPerpDist a ≤ |x|`, the elevated perpendicular and summit geodesic are disjoint. -/
 theorem disjoint_elevatedPerp_summit_of_criticalPerpDist_le {a x : ℝ} (ha : 0 < a)
     (hx : criticalPerpDist a ≤ |x|) :
     Disjoint (hyperboloidGeodesic (elevatedPerpNormal x)) (hyperboloidGeodesic (summitNormal a)) :=
   Set.disjoint_iff_inter_eq_empty.mpr <| Set.not_nonempty_iff_eq_empty.mp fun hne ↦
     hx.not_gt ((elevatedPerp_inter_summit_nonempty_iff ha).mp hne)
+
 /-- Hyperbolic cosine of the elevated-perpendicular leg `d(E(x), H(a, x))`. -/
 theorem cosh_hyperboloidDist_baseAxisPoint_subcriticalLambertVertex {a x : ℝ}
     (hD : 0 < 1 - (sinh a * sinh x) ^ 2) :
@@ -245,6 +284,7 @@ theorem cosh_hyperboloidDist_baseAxisPoint_subcriticalLambertVertex {a x : ℝ}
   simp only [baseAxisPoint_def, subcriticalLambertVertex_snd_zero, subcriticalLambertVertex_snd_one,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   field_simp [(sqrt_pos.mpr hD).ne']; rw [cosh_sq' x]; ring
+
 /-- Hyperbolic cosine of the summit side `d(B(a), H(a, x))`. -/
 theorem cosh_hyperboloidDist_perpAxisPoint_subcriticalLambertVertex {a x : ℝ}
     (hD : 0 < 1 - (sinh a * sinh x) ^ 2) :
@@ -254,6 +294,7 @@ theorem cosh_hyperboloidDist_perpAxisPoint_subcriticalLambertVertex {a x : ℝ}
   simp only [perpAxisPoint_def, subcriticalLambertVertex_snd_zero, subcriticalLambertVertex_snd_one,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   field_simp [(sqrt_pos.mpr hD).ne']; rw [cosh_sq' a]; ring
+
 private lemma lt_of_cosh_eq_div_sqrt {u d a x : ℝ} (hu : 0 < u) (hd : 0 ≤ d) (ha : 0 < a)
     (hx0 : 0 < x) (hD : 0 < 1 - (sinh a * sinh x) ^ 2)
     (h : cosh d = cosh u / sqrt (1 - (sinh a * sinh x) ^ 2)) : u < d := by
@@ -261,6 +302,7 @@ private lemma lt_of_cosh_eq_div_sqrt {u d a x : ℝ} (hu : 0 < u) (hd : 0 ≤ d)
     (sqrt_lt' one_pos).mpr <| by nlinarith [mul_pos (sinh_pos_iff.mpr ha) (sinh_pos_iff.mpr hx0)]
   rw [← abs_of_nonneg hu.le, ← abs_of_nonneg hd, ← cosh_lt_cosh, h, lt_div_iff₀ (sqrt_pos.mpr hD)]
   nlinarith [cosh_pos u]
+
 /-- **Side dominance (height)**: `a < d(E(x), H(a, x))` for `0 < a`, `0 < x < x*(a)`. -/
 theorem lt_hyperboloidDist_baseAxisPoint_subcriticalLambertVertex {a x : ℝ} (ha : 0 < a)
     (hx0 : 0 < x) (hx : x < criticalPerpDist a) :
@@ -268,6 +310,7 @@ theorem lt_hyperboloidDist_baseAxisPoint_subcriticalLambertVertex {a x : ℝ} (h
   have hD := one_sub_sinh_mul_sinh_sq_pos ha (by rwa [abs_of_pos hx0])
   lt_of_cosh_eq_div_sqrt ha (hyperboloidDist_nonneg _ _) ha hx0 hD
     (cosh_hyperboloidDist_baseAxisPoint_subcriticalLambertVertex hD)
+
 /-- **Side dominance (summit)**: `x < d(B(a), H(a, x))` for `0 < a`, `0 < x < x*(a)`. -/
 theorem lt_hyperboloidDist_perpAxisPoint_subcriticalLambertVertex {a x : ℝ} (ha : 0 < a)
     (hx0 : 0 < x) (hx : x < criticalPerpDist a) :
@@ -275,6 +318,7 @@ theorem lt_hyperboloidDist_perpAxisPoint_subcriticalLambertVertex {a x : ℝ} (h
   have hD := one_sub_sinh_mul_sinh_sq_pos ha (by rwa [abs_of_pos hx0])
   lt_of_cosh_eq_div_sqrt hx0 (hyperboloidDist_nonneg _ _) ha hx0 hD
     (cosh_hyperboloidDist_perpAxisPoint_subcriticalLambertVertex hD)
+
 /-- `(E(x), A, B(a), H(a, x))` satisfies `BirkhoffGeometry.IsLambertQuad` on $\mathcal{H}^2$. -/
 theorem isLambertQuad_subcriticalLambert {a x : ℝ} (ha : 0 < a) (hx0 : 0 < x)
     (hx : x < criticalPerpDist a) :
@@ -311,9 +355,12 @@ theorem isLambertQuad_subcriticalLambert {a x : ℝ} (ha : 0 < a) (hx0 : 0 < x)
       rw [hyperboloidDist_comm (perpAxisPoint a), hyperboloidDist_baseOrigin_perpAxisPoint,
         cosh_abs, cosh_hyperboloidDist_perpAxisPoint_subcriticalLambertVertex hD,
         cosh_hyperboloidDist, lorentzForm_plane, subcriticalLambertVertex_fst hD]; simp; ring)⟩
+
 /-- Fourth acute angle `φ(a, x) = arccos (sinh a * sinh x)` of the subcritical Lambert quad. -/
 noncomputable def lambertFourthAngle (a x : ℝ) : ℝ := arccos (sinh a * sinh x)
+
 lemma lambertFourthAngle_def (a x : ℝ) : lambertFourthAngle a x = arccos (sinh a * sinh x) := rfl
+
 /-- Exact cosine of the fourth angle: `cos ∠_H(B(a), E(x)) = sinh a * sinh x`. -/
 theorem cos_hyperboloidAngle_subcriticalLambertVertex {a x : ℝ} (ha : 0 < a) (hx0 : 0 < x)
     (hx : x < criticalPerpDist a) :
@@ -341,6 +388,7 @@ theorem cos_hyperboloidAngle_subcriticalLambertVertex {a x : ℝ} (ha : 0 < a) (
       rw [cosh_hyperboloidDist, lorentzForm_plane]; simp]
   field_simp [hD_pos.ne', (cosh_pos a).ne', (cosh_pos x).ne', (sinh_pos_iff.mpr ha).ne',
     (sinh_pos_iff.mpr hx0).ne']; rw [hD2]; ring
+
 /-- The fourth angle at `subcriticalLambertVertex a x` equals `lambertFourthAngle a x`. -/
 theorem hyperboloidAngle_subcriticalLambertVertex_eq {a x : ℝ} (ha : 0 < a) (hx0 : 0 < x)
     (hx : x < criticalPerpDist a) :
@@ -348,12 +396,14 @@ theorem hyperboloidAngle_subcriticalLambertVertex_eq {a x : ℝ} (ha : 0 < a) (h
       lambertFourthAngle a x := by
   rw [lambertFourthAngle_def, ← cos_hyperboloidAngle_subcriticalLambertVertex ha hx0 hx,
     arccos_cos (hyperboloidAngle_nonneg _ _ _) (hyperboloidAngle_le_pi _ _ _)]
+
 /-- At every finite subcritical intersection, `lambertFourthAngle a x ∈ (0, π / 2)`. -/
 theorem lambertFourthAngle_mem_Ioo {a x : ℝ} (ha : 0 < a) (hx0 : 0 < x)
     (hx : x < criticalPerpDist a) : lambertFourthAngle a x ∈ Ioo 0 (π / 2) :=
   arccos_mem_Ioo_pi_div_two (mul_pos (sinh_pos_iff.mpr ha) (sinh_pos_iff.mpr hx0)) <| by
     have h := (sinh_mul_sinh_lt_one_iff ha).mpr (by rwa [abs_of_pos hx0])
     rwa [abs_of_pos hx0] at h
+
 /-- `x ↦ lambertFourthAngle a x` is strictly decreasing on `(0, criticalPerpDist a)`. -/
 theorem strictAntiOn_lambertFourthAngle {a : ℝ} (ha : 0 < a) :
     StrictAntiOn (lambertFourthAngle a) (Ioo 0 (criticalPerpDist a)) := fun x hx y hy hxy ↦ by
@@ -362,6 +412,7 @@ theorem strictAntiOn_lambertFourthAngle {a : ℝ} (ha : 0 < a) :
   rw [abs_of_pos hy.1] at hy1
   exact arccos_lt_arccos (by linarith [mul_nonneg hsa.le (sinh_nonneg_iff.mpr hx.1.le)])
     (mul_lt_mul_of_pos_left (sinh_strictMono hxy) hsa) hy1.le
+
 /-- As `x → (criticalPerpDist a)⁻`, `lambertFourthAngle a x → 0`. -/
 theorem tendsto_lambertFourthAngle_nhdsLT {a : ℝ} (ha : 0 < a) :
     Tendsto (lambertFourthAngle a) (𝓝[<] (criticalPerpDist a)) (𝓝 0) := by
@@ -371,6 +422,7 @@ theorem tendsto_lambertFourthAngle_nhdsLT {a : ℝ} (ha : 0 < a) :
     rw [lambertFourthAngle_def, sinh_criticalPerpDist,
       mul_inv_cancel₀ (sinh_pos_iff.mpr ha).ne', arccos_one]
   simpa only [hval] using (hcont.tendsto (criticalPerpDist a)).mono_left nhdsWithin_le_nhds
+
 /-- As `x → (criticalPerpDist a)⁻`, the geometric fourth angle tends to `0`. -/
 theorem tendsto_hyperboloidAngle_subcriticalLambertVertex_nhdsLT {a : ℝ} (ha : 0 < a) :
     Tendsto (fun x ↦ hyperboloidAngle (subcriticalLambertVertex a x) (perpAxisPoint a)
@@ -378,6 +430,7 @@ theorem tendsto_hyperboloidAngle_subcriticalLambertVertex_nhdsLT {a : ℝ} (ha :
   (tendsto_lambertFourthAngle_nhdsLT ha).congr' <| by
     filter_upwards [Ioo_mem_nhdsLT (criticalPerpDist_pos ha)] with x hx
     exact (hyperboloidAngle_subcriticalLambertVertex_eq ha hx.1 hx.2).symm
+
 /-- As `x → (criticalPerpDist a)⁻`, the elevated perpendicular length diverges to `+∞`. -/
 theorem tendsto_hyperboloidDist_subcriticalLambertVertex_nhdsLT {a : ℝ} (ha : 0 < a) :
     Tendsto (fun x ↦ hyperboloidDist (baseAxisPoint x) (subcriticalLambertVertex a x))
@@ -409,21 +462,27 @@ end ElevatedPerpendicular
 section DroppedPerpendicular
 /-- Dropped perpendicular height `h(a, x) = arsinh (sinh a * cosh x)`. -/
 noncomputable def lambertDroppedHeight (a x : ℝ) : ℝ := arsinh (sinh a * cosh x)
+
 lemma lambertDroppedHeight_def (a x : ℝ) :
     lambertDroppedHeight a x = arsinh (sinh a * cosh x) := rfl
+
 @[simp, grind =] theorem lambertDroppedHeight_zero (a : ℝ) : lambertDroppedHeight a 0 = a := by
   rw [lambertDroppedHeight_def, cosh_zero, mul_one, arsinh_sinh]
+
 /-- For `a > 0`, the dropped perpendicular height `lambertDroppedHeight a x` is positive. -/
 theorem lambertDroppedHeight_pos {a : ℝ} (ha : 0 < a) (x : ℝ) : 0 < lambertDroppedHeight a x :=
   arsinh_zero ▸ arsinh_lt_arsinh.mpr (mul_pos (sinh_pos_iff.mpr ha) (cosh_pos x))
+
 /-- Unit-speed point `S(a, s) = (cosh a * cosh s, (sinh s, sinh a * cosh s))` on summit line. -/
 noncomputable def summitAxisPoint (a s : ℝ) : H₂ :=
   ⟨(cosh a * cosh s, WithLp.toLp 2 ![sinh s, sinh a * cosh s]),
     pair_mem_hyperboloid_plane (mul_pos (cosh_pos a) (cosh_pos s))
       (by rw [mul_pow, mul_pow, cosh_sq' a, cosh_sq' s]; ring)⟩
+
 @[simp, grind =] lemma summitAxisPoint_def (a s : ℝ) :
     (summitAxisPoint a s : ℝ × E₂) =
       (cosh a * cosh s, WithLp.toLp 2 ![sinh s, sinh a * cosh s]) := rfl
+
 /-- Distance along the summit geodesic from `perpAxisPoint a` to `summitAxisPoint a s`. -/
 theorem hyperboloidDist_perpAxisPoint_summitAxisPoint (a s : ℝ) :
     hyperboloidDist (perpAxisPoint a) (summitAxisPoint a s) = |s| :=
@@ -431,19 +490,24 @@ theorem hyperboloidDist_perpAxisPoint_summitAxisPoint (a s : ℝ) :
     rw [cosh_hyperboloidDist, lorentzForm_plane, cosh_abs]
     simp only [perpAxisPoint_def, summitAxisPoint_def, Matrix.cons_val_zero, Matrix.cons_val_one]
     linear_combination cosh s * cosh_sq_sub_sinh_sq a
+
 /-- Foot of the perpendicular dropped from `summitAxisPoint a s` onto the base axis. -/
 noncomputable def droppedPerpFoot (a s : ℝ) : H₂ := baseAxisPoint (artanh (tanh s / cosh a))
+
 lemma droppedPerpFoot_def (a s : ℝ) :
     droppedPerpFoot a s = baseAxisPoint (artanh (tanh s / cosh a)) := rfl
+
 private lemma tanh_div_cosh_mem_Ioo (a s : ℝ) : tanh s / cosh a ∈ Ioo (-1) 1 :=
   ⟨(lt_div_iff₀ (cosh_pos a)).mpr (by linarith [neg_one_lt_tanh s, one_le_cosh a]),
    (div_lt_iff₀ (cosh_pos a)).mpr (by linarith [tanh_lt_one s, one_le_cosh a])⟩
+
 private lemma sqrt_one_sub_tanh_div_cosh_sq (a s : ℝ) :
     sqrt (1 - (tanh s / cosh a) ^ 2) = sqrt (1 + (sinh a * cosh s) ^ 2) / (cosh a * cosh s) := by
   have h1 : 1 - (tanh s / cosh a) ^ 2 = (1 + (sinh a * cosh s) ^ 2) / (cosh a * cosh s) ^ 2 := by
     rw [tanh_eq_sinh_div_cosh]; field_simp [(cosh_pos a).ne', (cosh_pos s).ne']
     rw [cosh_sq' a, cosh_sq' s]; ring
   rw [h1, sqrt_div (by positivity), sqrt_sq (mul_pos (cosh_pos a) (cosh_pos s)).le]
+
 /-- `d(droppedPerpFoot a s, summitAxisPoint a s) = lambertDroppedHeight a s` for `0 ≤ a`. -/
 theorem hyperboloidDist_droppedPerpFoot_summitAxisPoint {a : ℝ} (ha : 0 ≤ a) (s : ℝ) :
     hyperboloidDist (droppedPerpFoot a s) (summitAxisPoint a s) = lambertDroppedHeight a s := by
@@ -458,11 +522,13 @@ theorem hyperboloidDist_droppedPerpFoot_summitAxisPoint {a : ℝ} (ha : 0 ≤ a)
   field_simp [hD.ne', (cosh_pos a).ne', (cosh_pos s).ne']
   rw [show D ^ 2 = 1 + (sinh a * cosh s) ^ 2 from sq_sqrt (by positivity), mul_pow, cosh_sq' a,
     cosh_sq' s]; ring
+
 /-- For `a > 0`, `lambertDroppedHeight a` is strictly increasing on `[0, ∞)`. -/
 theorem strictMonoOn_lambertDroppedHeight {a : ℝ} (ha : 0 < a) :
     StrictMonoOn (lambertDroppedHeight a) (Ici 0) := fun _ hx _ hy hxy ↦
   arsinh_lt_arsinh.mpr <| mul_lt_mul_of_pos_left
     (by rwa [cosh_lt_cosh, abs_of_nonneg hx, abs_of_nonneg hy]) (sinh_pos_iff.mpr ha)
+
 /-- For `a > 0`, `lambertDroppedHeight a` is **strictly convex** on $\mathbb{R}$. -/
 theorem strictConvexOn_lambertDroppedHeight {a : ℝ} (ha : 0 < a) :
     StrictConvexOn ℝ univ (lambertDroppedHeight a) := by
@@ -486,6 +552,7 @@ theorem strictConvexOn_lambertDroppedHeight {a : ℝ} (ha : 0 < a) :
       c * cosh x * (1 + c ^ 2) / ((1 + (c * cosh x) ^ 2) * D) by
       field_simp [hD_pos.ne', hD.ne']; rw [show D ^ 2 = 1 + (c * cosh x) ^ 2 from sq_sqrt hD.le,
         mul_pow, cosh_sq' x]; ring]; positivity
+
 /-- For `a > 0`, `lambertDroppedHeight a x → +∞` as `x → +∞`. -/
 theorem tendsto_lambertDroppedHeight_atTop {a : ℝ} (ha : 0 < a) :
     Tendsto (lambertDroppedHeight a) atTop atTop :=
@@ -494,16 +561,20 @@ theorem tendsto_lambertDroppedHeight_atTop {a : ℝ} (ha : 0 < a) :
     Filter.Tendsto.const_mul_atTop (sinh_pos_iff.mpr ha) <|
       tendsto_atTop_mono (fun x ↦ by rw [cosh_eq]; linarith [exp_pos (-x)])
         (tendsto_exp_atTop.atTop_div_const zero_lt_two)
+
 /-- Exact fourth angle `ψ(a, s) = arccos (tanh (lambertDroppedHeight a s) * tanh s)`. -/
 noncomputable def lambertDroppedAngle (a s : ℝ) : ℝ :=
   arccos (tanh (lambertDroppedHeight a s) * tanh s)
+
 lemma lambertDroppedAngle_def (a s : ℝ) :
     lambertDroppedAngle a s = arccos (tanh (lambertDroppedHeight a s) * tanh s) := rfl
+
 /-- Explicit hyperbolic-function formula for `tanh (lambertDroppedHeight a s) * tanh s`. -/
 theorem tanh_lambertDroppedHeight_mul_tanh (a s : ℝ) :
     tanh (lambertDroppedHeight a s) * tanh s =
       sinh a * sinh s / sqrt (1 + (sinh a * cosh s) ^ 2) := by
   rw [lambertDroppedHeight_def, tanh_arsinh, tanh_eq_sinh_div_cosh]; field_simp [(cosh_pos s).ne']
+
 /-- Exact geometric fourth angle at `summitAxisPoint a s` equals `lambertDroppedAngle a s`. -/
 theorem hyperboloidAngle_summitAxisPoint_eq {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
     hyperboloidAngle (summitAxisPoint a s) (perpAxisPoint a) (droppedPerpFoot a s) =
@@ -522,6 +593,7 @@ theorem hyperboloidAngle_summitAxisPoint_eq {a s : ℝ} (ha : 0 < a) (hs : 0 < s
   field_simp [hD.ne', (sinh_pos_iff.mpr ha).ne', (sinh_pos_iff.mpr hs).ne', (cosh_pos s).ne']
   rw [show D ^ 2 = 1 + (sinh a * cosh s) ^ 2 from sq_sqrt (by positivity), mul_pow, cosh_sq' a,
     cosh_sq' s]; ring
+
 /-- For `a > 0`, `lambertDroppedAngle a` is strictly decreasing on `[0, ∞)`. -/
 theorem strictAntiOn_lambertDroppedAngle {a : ℝ} (ha : 0 < a) :
     StrictAntiOn (lambertDroppedAngle a) (Ici 0) := fun x hx y hy hxy ↦
@@ -534,6 +606,7 @@ theorem strictAntiOn_lambertDroppedAngle {a : ℝ} (ha : 0 < a) :
         (tanh_pos_of_pos (lt_of_le_of_lt hx hxy))))
     (by nlinarith [tanh_pos_of_pos (lambertDroppedHeight_pos ha y),
       tanh_lt_one (lambertDroppedHeight a y), tanh_lt_one y])
+
 /-- For `a > 0`, `lambertDroppedAngle a s → 0` as `s → +∞`. -/
 theorem tendsto_lambertDroppedAngle_atTop {a : ℝ} (ha : 0 < a) :
     Tendsto (lambertDroppedAngle a) atTop (𝓝 0) := by
@@ -562,43 +635,58 @@ noncomputable def fermiHyperboloidPoint (x y : ℝ) : H₂ :=
   ⟨(cosh y * cosh x, WithLp.toLp 2 ![cosh y * sinh x, sinh y]),
     pair_mem_hyperboloid_plane (mul_pos (cosh_pos y) (cosh_pos x))
       (by rw [mul_pow, mul_pow, cosh_sq' x, cosh_sq' y]; ring)⟩
+
 @[simp, grind =] lemma fermiHyperboloidPoint_def (x y : ℝ) :
     (fermiHyperboloidPoint x y : ℝ × E₂) =
       (cosh y * cosh x, WithLp.toLp 2 ![cosh y * sinh x, sinh y]) := rfl
+
 private lemma cosh_dist_base_fermi (x u y : ℝ) :
     cosh (hyperboloidDist (baseAxisPoint x) (fermiHyperboloidPoint u y)) = cosh y * cosh (x - u) :=
   by rw [cosh_hyperboloidDist, lorentzForm_plane, cosh_sub]; simp; ring
+
 private lemma dist_base_fermi_same (x y : ℝ) :
     hyperboloidDist (baseAxisPoint x) (fermiHyperboloidPoint x y) = |y| := by
   apply cosh_injOn (hyperboloidDist_nonneg _ _) (abs_nonneg _)
   rw [cosh_dist_base_fermi, sub_self, cosh_zero, mul_one, cosh_abs]
+
 /-- Base vertex `A = baseAxisPoint (-(b / 2))` of the canonical Saccheri quadrilateral. -/
 noncomputable def saccheriVertexA (b : ℝ) : H₂ := baseAxisPoint (-(b / 2))
+
 lemma saccheriVertexA_def (b : ℝ) : saccheriVertexA b = baseAxisPoint (-(b / 2)) := rfl
+
 /-- Base vertex `B = baseAxisPoint (b / 2)` of the canonical Saccheri quadrilateral. -/
 noncomputable def saccheriVertexB (b : ℝ) : H₂ := baseAxisPoint (b / 2)
+
 lemma saccheriVertexB_def (b : ℝ) : saccheriVertexB b = baseAxisPoint (b / 2) := rfl
+
 /-- Summit vertex `C = fermiHyperboloidPoint (b / 2) d₁` above `saccheriVertexB b`. -/
 noncomputable def saccheriVertexC (b d₁ : ℝ) : H₂ := fermiHyperboloidPoint (b / 2) d₁
+
 lemma saccheriVertexC_def (b d₁ : ℝ) :
     saccheriVertexC b d₁ = fermiHyperboloidPoint (b / 2) d₁ := rfl
+
 /-- Summit vertex `D = fermiHyperboloidPoint (-(b / 2)) d₁` above `saccheriVertexA b`. -/
 noncomputable def saccheriVertexD (b d₁ : ℝ) : H₂ := fermiHyperboloidPoint (-(b / 2)) d₁
+
 lemma saccheriVertexD_def (b d₁ : ℝ) :
     saccheriVertexD b d₁ = fermiHyperboloidPoint (-(b / 2)) d₁ := rfl
+
 /-- Base length `d(A, B) = |b|` of the canonical hyperbolic Saccheri quadrilateral. -/
 theorem hyperboloidDist_saccheriVertexA_B (b : ℝ) :
     hyperboloidDist (saccheriVertexA b) (saccheriVertexB b) = |b| := by
   rw [saccheriVertexA_def, saccheriVertexB_def, hyperboloidDist_baseAxisPoint,
     show -(b / 2) - b / 2 = -b by ring, abs_neg]
+
 /-- Left lateral leg length `d(A, D) = |d₁|` of the canonical hyperbolic Saccheri quadrilateral. -/
 theorem hyperboloidDist_saccheriVertexA_D (b d₁ : ℝ) :
     hyperboloidDist (saccheriVertexA b) (saccheriVertexD b d₁) = |d₁| :=
   dist_base_fermi_same (-(b / 2)) d₁
+
 /-- Right lateral leg length `d(B, C) = |d₁|` of the canonical hyperbolic Saccheri quadrilateral. -/
 theorem hyperboloidDist_saccheriVertexB_C (b d₁ : ℝ) :
     hyperboloidDist (saccheriVertexB b) (saccheriVertexC b d₁) = |d₁| :=
   dist_base_fermi_same (b / 2) d₁
+
 /-- Hyperbolic cosine of the summit length `d(C, D)` in terms of the base `b` and leg `d₁`. -/
 theorem cosh_hyperboloidDist_saccheriVertexC_D (b d₁ : ℝ) :
     cosh (hyperboloidDist (saccheriVertexC b d₁) (saccheriVertexD b d₁)) =
@@ -607,6 +695,7 @@ theorem cosh_hyperboloidDist_saccheriVertexC_D (b d₁ : ℝ) :
   simp only [fermiHyperboloidPoint_def, Matrix.cons_val_zero, Matrix.cons_val_one, cosh_neg,
     sinh_neg]
   linear_combination cosh d₁ ^ 2 * cosh_sq_sub_sinh_sq (b / 2) + cosh_sq_sub_sinh_sq d₁
+
 /-- For `0 < b` and `0 < d₁`, `(A, B, C, D)` is a Birkhoff Saccheri quad on $\mathcal{H}^2$. -/
 theorem isSaccheriQuad_saccheriVertices {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
     IsSaccheriQuad hyperboloidPlaneLines hyperboloidDist hyperboloidPlaneAngle
@@ -629,12 +718,15 @@ theorem isSaccheriQuad_saccheriVertices {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d�
         saccheriVertexA_def, saccheriVertexC_def, cosh_dist_base_fermi,
         show -(b / 2) - b / 2 = -b by ring, cosh_neg]),
     by rw [hyperboloidDist_saccheriVertexA_D, hyperboloidDist_saccheriVertexB_C]⟩
+
 /-- Summit angle of the canonical hyperbolic Saccheri quadrilateral of base `b` and leg `d₁`. -/
 noncomputable def saccheriSummitAngle (b d₁ : ℝ) : ℝ :=
   hyperboloidAngle (saccheriVertexD b d₁) (saccheriVertexA b) (saccheriVertexC b d₁)
+
 lemma saccheriSummitAngle_def (b d₁ : ℝ) :
     saccheriSummitAngle b d₁ =
       hyperboloidAngle (saccheriVertexD b d₁) (saccheriVertexA b) (saccheriVertexC b d₁) := rfl
+
 /-- The angle at the opposite summit vertex `saccheriVertexC b d₁` equals
 `saccheriSummitAngle b d₁`. -/
 theorem hyperboloidAngle_saccheriVertexC_eq_summitAngle {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
@@ -642,6 +734,7 @@ theorem hyperboloidAngle_saccheriVertexC_eq_summitAngle {b d₁ : ℝ} (hb : 0 <
       saccheriSummitAngle b d₁ :=
   (isNeutralGeometry_hyperboloidPlane.summit_ang_eq_of_isSaccheriQuad
     (isSaccheriQuad_saccheriVertices hb hd)).symm
+
 private lemma cos_saccheriSummitAngle {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
     cos (saccheriSummitAngle b d₁) =
       sinh d₁ * sinh (b / 2) / sqrt (1 + (cosh d₁ * sinh (b / 2)) ^ 2) := by
@@ -662,6 +755,7 @@ private lemma cos_saccheriSummitAngle {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁
         show -(b / 2) - b / 2 = -(b / 2 + b / 2) by ring, cosh_neg, cosh_add]; ring]
   field_simp [(sinh_pos_iff.mpr hd).ne', (cosh_pos d₁).ne', (sinh_pos_iff.mpr (half_pos hb)).ne',
     hK.ne']; rw [cosh_sq' (b / 2), cosh_sq' d₁]; ring
+
 /-- For `0 < b` and `0 < d₁`, `saccheriSummitAngle b d₁ ∈ (0, π / 2)`. -/
 theorem saccheriSummitAngle_mem_Ioo {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
     saccheriSummitAngle b d₁ ∈ Ioo 0 (π / 2) := by
@@ -674,6 +768,7 @@ theorem saccheriSummitAngle_mem_Ioo {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) 
       (sinh_pos_iff.mpr (half_pos hb)).le)]
     exact sqrt_lt_sqrt (sq_nonneg _)
       (by nlinarith [cosh_sq_sub_sinh_sq d₁, sq_nonneg (sinh (b / 2))])
+
 /-- **Exact Saccheri summit-angle formula**:
 `tan (saccheriSummitAngle b d₁) = (sinh d₁ * tanh (b / 2))⁻¹`. -/
 theorem tan_saccheriSummitAngle {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
@@ -689,14 +784,19 @@ theorem tan_saccheriSummitAngle {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
   rw [tan_eq_sin_div_cos, hsin, hcos, tanh_eq_sinh_div_cosh]
   field_simp [hK.ne', (sinh_pos_iff.mpr hd).ne', (sinh_pos_iff.mpr (half_pos hb)).ne',
     (cosh_pos (b / 2)).ne']
+
 /-- Hyperbolic Saccheri area `R ^ 2 * (π - 2 * θ)` as a function of radius `R` and angle `θ`. -/
 noncomputable def saccheriAreaOfSummitAngle (R θ : ℝ) : ℝ := R ^ 2 * (π - 2 * θ)
+
 lemma saccheriAreaOfSummitAngle_def (R θ : ℝ) :
     saccheriAreaOfSummitAngle R θ = R ^ 2 * (π - 2 * θ) := rfl
+
 @[simp, grind =] theorem saccheriAreaOfSummitAngle_pi_div_two (R : ℝ) :
     saccheriAreaOfSummitAngle R (π / 2) = 0 := by rw [saccheriAreaOfSummitAngle_def]; ring
+
 @[simp, grind =] theorem saccheriAreaOfSummitAngle_zero_right (R : ℝ) :
     saccheriAreaOfSummitAngle R 0 = π * R ^ 2 := by rw [saccheriAreaOfSummitAngle_def]; ring
+
 /-- Order-reversing bijection between summit angles `(0, π / 2)` and Saccheri areas `(0, π R^2)`. -/
 noncomputable def saccheriSummitAngleAreaOrderIso {R : ℝ} (hR : 0 < R) :
     Ioo 0 (π / 2) ≃o OrderDual (Ioo 0 (π * R ^ 2)) where
@@ -716,14 +816,17 @@ noncomputable def saccheriSummitAngleAreaOrderIso {R : ℝ} (hR : 0 < R) :
     change saccheriAreaOfSummitAngle R θ₂.1 ≤ saccheriAreaOfSummitAngle R θ₁.1 ↔ θ₁.1 ≤ θ₂.1
     rw [saccheriAreaOfSummitAngle_def, saccheriAreaOfSummitAngle_def]
     exact ⟨fun h ↦ by nlinarith [sq_pos_of_pos hR], fun h ↦ by nlinarith [sq_pos_of_pos hR]⟩
+
 @[simp, grind =] theorem coe_saccheriSummitAngleAreaOrderIso_apply {R : ℝ} (hR : 0 < R)
     (θ : Ioo 0 (π / 2)) :
     ((OrderDual.ofDual (saccheriSummitAngleAreaOrderIso hR θ) : Ioo 0 (π * R ^ 2)) : ℝ) =
       saccheriAreaOfSummitAngle R θ.1 := rfl
+
 @[simp, grind =] theorem coe_saccheriSummitAngleAreaOrderIso_symm_apply {R : ℝ} (hR : 0 < R)
     (A : OrderDual (Ioo 0 (π * R ^ 2))) :
     (((saccheriSummitAngleAreaOrderIso hR).symm A : Ioo 0 (π / 2)) : ℝ) =
       (π - (OrderDual.ofDual A).1 / R ^ 2) / 2 := rfl
+
 private lemma notMem_range_geodesicLine_of_not_areCollinear {p q r : H₂}
     (hnc : ¬ AreCollinear hyperboloidPlaneLines p q r) :
     upperHalfPlaneToHyperboloid.symm r ∉ range (TauCeti.UpperHalfPlane.geodesicLine
@@ -736,6 +839,7 @@ private lemma notMem_range_geodesicLine_of_not_areCollinear {p q r : H₂}
   rw [poincarePlaneLines_eq_comapLines, mem_comapLines_iff] at hl
   exact hnc ⟨_, hl, TauCeti.UpperHalfPlane.mem_range_geodesicLine_geodesicBetween_left _ _,
     TauCeti.UpperHalfPlane.mem_range_geodesicLine_geodesicBetween_right _ _, hr⟩
+
 /-- **Genuine Riemannian area of the Saccheri quad** via `UpperHalfPlane.volume_triangle`. -/
 theorem volume_saccheri_triangles_add {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁) :
     let e := upperHalfPlaneToHyperboloid.symm
@@ -771,6 +875,7 @@ theorem volume_saccheri_triangles_add {b d₁ : ℝ} (hb : 0 < b) (hd : 0 < d₁
   congr 1; rw [hang hAB hAC, hang hBC hAB.symm, hang hAC.symm hBC.symm, hang hAC hAD,
     hang hCD hAC.symm, hang hAD.symm hCD.symm, hyperboloidAngle_comm B C A,
     hyperboloidAngle_comm C A B, hyperboloidAngle_comm A C D]; linarith
+
 /-- **Unconstrained hyperbolic Saccheri non-congruence**: explicit pair of hyperbolic Saccheri
 quadrilaterals with common summit angle `π / 4` and area `π / 2`, yet `b₁ ≠ b₂` and `d₁ ≠ d₂`. -/
 theorem exists_nonCongruent_saccheri_eq_summitAngle_and_area :
@@ -802,6 +907,7 @@ theorem exists_nonCongruent_saccheri_eq_summitAngle_and_area :
     by rw [hθ₂, saccheriAreaOfSummitAngle_def]; ring,
     (mul_lt_mul_of_pos_left (artanh_lt_artanh (by norm_num) (by norm_num) (by norm_num))
       zero_lt_two).ne, (arsinh_lt_arsinh.mpr (by norm_num : (2 : ℝ) < 3)).ne'⟩
+
 private lemma saccheriSummitAngle_eq_iff_of_scale {c b d₁ b' d₁' : ℝ} (hc : 0 < c)
     (hb : 0 < b) (hd : 0 < d₁) (hb' : 0 < b') (hd' : 0 < d₁')
     (heq : b / 2 = c * d₁) (heq' : b' / 2 = c * d₁') :
@@ -815,12 +921,14 @@ private lemma saccheriSummitAngle_eq_iff_of_scale {c b d₁ b' d₁' : ℝ} (hc 
         (mul_lt_mul_of_pos_right (sinh_strictMono hxy) (tanh_pos_of_pos (mul_pos hc hy)))).injOn
       hd hd' htan
     exact ⟨by rw [hdd'] at heq; linarith, hdd'⟩, fun ⟨h1, h2⟩ ↦ by rw [h1, h2]⟩
+
 /-- **Sharp 1-parameter Saccheri congruence (`d₁ = b`)**. -/
 theorem saccheriSummitAngle_eq_iff_of_eq_base {b d₁ b' d₁' : ℝ}
     (hb : 0 < b) (hd : 0 < d₁) (hb' : 0 < b') (hd' : 0 < d₁') (heq : d₁ = b) (heq' : d₁' = b') :
     saccheriSummitAngle b d₁ = saccheriSummitAngle b' d₁' ↔ b = b' ∧ d₁ = d₁' :=
   saccheriSummitAngle_eq_iff_of_scale (c := 1 / 2) (by norm_num) hb hd hb' hd'
     (by linarith) (by linarith)
+
 /-- **Sharp 1-parameter Saccheri congruence (`b = 2 * d₁`)**. -/
 theorem saccheriSummitAngle_eq_iff_of_base_eq_two_mul {b d₁ b' d₁' : ℝ}
     (hb : 0 < b) (hd : 0 < d₁) (hb' : 0 < b') (hd' : 0 < d₁')
@@ -833,22 +941,28 @@ end SaccheriQuadrilateral
 section EquilateralTriangle
 /-- Side length `arcosh (cos α / (1 - cos α))` of a hyperbolic equilateral triangle of angle `α`. -/
 noncomputable def hyperbolicEquilateralSide (α : ℝ) : ℝ := arcosh (cos α / (1 - cos α))
+
 lemma hyperbolicEquilateralSide_def (α : ℝ) :
     hyperbolicEquilateralSide α = arcosh (cos α / (1 - cos α)) := rfl
+
 /-- Vertex angle `arccos (cosh s / (1 + cosh s))` of a hyperbolic equilateral triangle. -/
 noncomputable def hyperbolicEquilateralAngle (s : ℝ) : ℝ := arccos (cosh s / (1 + cosh s))
+
 lemma hyperbolicEquilateralAngle_def (s : ℝ) :
     hyperbolicEquilateralAngle s = arccos (cosh s / (1 + cosh s)) := rfl
+
 private lemma cos_mem_Ioo_of_mem_Ioo_pi_div_three {α : ℝ} (hα : α ∈ Ioo 0 (π / 3)) :
     cos α ∈ Ioo (1 / 2) 1 :=
   ⟨cos_pi_div_three ▸ strictAntiOn_cos ⟨hα.1.le, by linarith [hα.2, pi_pos]⟩
       ⟨by positivity, by linarith [pi_pos]⟩ hα.2,
    cos_zero ▸ strictAntiOn_cos ⟨le_refl 0, pi_pos.le⟩ ⟨hα.1.le, by linarith [hα.2, pi_pos]⟩ hα.1⟩
+
 /-- For every angle `α ∈ (0, π / 3)`, the hyperbolic equilateral side length is positive. -/
 theorem hyperbolicEquilateralSide_pos {α : ℝ} (hα : α ∈ Ioo 0 (π / 3)) :
     0 < hyperbolicEquilateralSide α :=
   have hc := cos_mem_Ioo_of_mem_Ioo_pi_div_three hα
   arcosh_pos ((one_lt_div (by linarith [hc.2])).mpr (by linarith [hc.1]))
+
 /-- For every `s > 0`, the hyperbolic equilateral angle lies in `(0, π / 3)`. -/
 theorem hyperbolicEquilateralAngle_mem_Ioo {s : ℝ} (hs : 0 < s) :
     hyperbolicEquilateralAngle s ∈ Ioo 0 (π / 3) := by
@@ -858,6 +972,7 @@ theorem hyperbolicEquilateralAngle_mem_Ioo {s : ℝ} (hs : 0 < s) :
   rw [← arccos_cos (by positivity : (0 : ℝ) ≤ π / 3) (by linarith [pi_pos]), cos_pi_div_three]
   exact arccos_lt_arccos (by norm_num)
     ((div_lt_div_iff₀ zero_lt_two hden).mpr (by linarith)) hlt1.le
+
 @[simp, grind =] theorem hyperbolicEquilateralAngle_side {α : ℝ} (hα : α ∈ Ioo 0 (π / 3)) :
     hyperbolicEquilateralAngle (hyperbolicEquilateralSide α) = α := by
   have hc := cos_mem_Ioo_of_mem_Ioo_pi_div_three hα
@@ -866,6 +981,7 @@ theorem hyperbolicEquilateralAngle_mem_Ioo {s : ℝ} (hs : 0 < s) :
     show cos α / (1 - cos α) / (1 + cos α / (1 - cos α)) = cos α by
       field_simp [show 1 - cos α ≠ 0 by linarith [hc.2]]; ring,
     arccos_cos hα.1.le (by linarith [hα.2, pi_pos])]
+
 @[simp, grind =] theorem hyperbolicEquilateralSide_angle {s : ℝ} (hs : 0 < s) :
     hyperbolicEquilateralSide (hyperbolicEquilateralAngle s) = s := by
   have hden : 0 < 1 + cosh s := by linarith [cosh_pos s]
@@ -873,6 +989,7 @@ theorem hyperbolicEquilateralAngle_mem_Ioo {s : ℝ} (hs : 0 < s) :
     cos_arccos (by linarith [div_pos (cosh_pos s) hden]) ((div_lt_one hden).mpr (by linarith)).le,
     show cosh s / (1 + cosh s) / (1 - cosh s / (1 + cosh s)) = cosh s by
       field_simp [hden.ne']; ring, arcosh_cosh hs.le]
+
 /-- Order-reversing isomorphism between equilateral angles `(0, π / 3)` and sides `(0, ∞)`. -/
 noncomputable def equilateralAngleSideOrderIso : Ioo 0 (π / 3) ≃o OrderDual (Ioi (0 : ℝ)) where
   toFun α := OrderDual.toDual ⟨hyperbolicEquilateralSide α.1, hyperbolicEquilateralSide_pos α.2⟩
@@ -892,13 +1009,16 @@ noncomputable def equilateralAngleSideOrderIso : Ioo 0 (π / 3) ≃o OrderDual (
       ← strictAntiOn_cos.le_iff_ge ⟨α₂.2.1.le, by linarith [α₂.2.2, pi_pos]⟩
         ⟨α₁.2.1.le, by linarith [α₁.2.2, pi_pos]⟩]
     exact ⟨fun h ↦ by nlinarith, fun h ↦ by nlinarith⟩
+
 @[simp, grind =] theorem coe_equilateralAngleSideOrderIso_apply (α : Ioo 0 (π / 3)) :
     ((OrderDual.ofDual (equilateralAngleSideOrderIso α) : Ioi (0 : ℝ)) : ℝ) =
       hyperbolicEquilateralSide α.1 := rfl
+
 @[simp, grind =] theorem coe_equilateralAngleSideOrderIso_symm_apply
     (s : OrderDual (Ioi (0 : ℝ))) :
     ((equilateralAngleSideOrderIso.symm s : Ioo 0 (π / 3)) : ℝ) =
       hyperbolicEquilateralAngle (OrderDual.ofDual s).1 := rfl
+
 /-- Explicit vertex `k : Fin 3` of the centered hyperbolic equilateral triangle of angle `α`. -/
 noncomputable def equilateralVertex (k : Fin 3) (α : ℝ) : H₂ :=
   let r := arsinh (sqrt ((2 / 3) * (cosh (hyperbolicEquilateralSide α) - 1)))
@@ -908,6 +1028,7 @@ noncomputable def equilateralVertex (k : Fin 3) (α : ℝ) : H₂ :=
         have h3 : sqrt 3 ^ 2 = 3 := sq_sqrt (by norm_num)
         linear_combination cosh_sq_sub_sinh_sq r - sinh r ^ 2 / 4 * (sgn ^ 2 * h3 + 3 * hsgn)⟩
   match k with | 0 => baseAxisPoint r | 1 => mk 1 (by norm_num) | 2 => mk (-1) (by norm_num)
+
 /-- **Geometric realization of hyperbolic equilateral triangles on $\mathcal{H}^2$**. -/
 theorem exists_equilateral_triple_on_hyperboloid {α : ℝ} (hα : α ∈ Ioo 0 (π / 3)) :
     let P₀ := equilateralVertex 0 α; let P₁ := equilateralVertex 1 α
@@ -942,6 +1063,7 @@ theorem exists_equilateral_triple_on_hyperboloid {α : ℝ} (hα : α ∈ Ioo 0 
   exact ⟨hd01, hd12, hd20, hang P₀ P₁ P₂ hd01 (hyperboloidDist_comm P₀ P₂ ▸ hd20) hd12,
     hang P₁ P₂ P₀ hd12 (hyperboloidDist_comm P₁ P₀ ▸ hd01) hd20,
     hang P₂ P₀ P₁ hd20 (hyperboloidDist_comm P₂ P₁ ▸ hd12) hd01⟩
+
 /-- **Strict concavity of `Real.tanh` on `[0, ∞)`**. -/
 theorem strictConcaveOn_tanh : StrictConcaveOn ℝ (Ici 0) tanh := by
   have hfun : sinh / cosh = tanh := funext fun x ↦ (tanh_eq_sinh_div_cosh x).symm
@@ -957,6 +1079,7 @@ theorem strictConcaveOn_tanh : StrictConcaveOn ℝ (Ici 0) tanh := by
       simp only [Pi.inv_apply, Nat.cast_ofNat, Nat.reduceSub, pow_one]
       field_simp [(cosh_pos x).ne']).deriv]
   exact div_neg_of_neg_of_pos (by linarith [sinh_pos_iff.mpr hx]) (pow_pos (cosh_pos x) 3)
+
 /-- In a hyperbolic right triangle with `∠_F(B, D) = π / 2` and `∠_D(B, F) = π / 3`,
 `tanh (d(D, F)) = (1 / 2) * tanh (d(B, D))`. -/
 theorem tanh_hyperboloidDist_eq_half_tanh_of_right_pi_div_three
@@ -977,6 +1100,7 @@ theorem tanh_hyperboloidDist_eq_half_tanh_of_right_pi_div_three
     (sinh_pos_iff.mpr ((hyperboloidDist_pos_iff D F).mpr hDF)).ne')
   rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh]
   field_simp [(cosh_pos dDF).ne', (cosh_pos dBD).ne']; linarith
+
 /-- **Hyperbolic Equilateral Median Ratio**: `d(D, F) < d(B, D) / 2` and
 `d(D, F) < (1 / 3) * (d(B, D) + d(D, F))`. -/
 theorem hyperboloidDist_lt_one_third_median_of_right_pi_div_three
@@ -992,6 +1116,7 @@ theorem hyperboloidDist_lt_one_third_median_of_right_pi_div_three
   have hlt : hyperboloidDist D F < hyperboloidDist B D / 2 := tanh_strictMono.lt_iff_lt.mp (by
     rw [tanh_hyperboloidDist_eq_half_tanh_of_right_pi_div_three hF hD]; convert hconc using 2; ring)
   exact ⟨hlt, by linarith⟩
+
 /-- Full equilateral median corollary: `d(D, F) < (1 / 3) * d(A, F)`. -/
 theorem hyperboloidDist_lt_one_third_full_median_of_right_pi_div_three
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A B D F : hyperboloid E}

@@ -63,16 +63,22 @@ theorem isDiskWeight_iff (v : ℝ → ℝ) :
 
 theorem IsDiskWeight.pos {v : ℝ → ℝ} (hv : IsDiskWeight v) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) 1) : 0 < v t := hv.1 t ht
+
 theorem IsDiskWeight.nonneg {v : ℝ → ℝ} (hv : IsDiskWeight v) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) 1) : 0 ≤ v t := (hv.pos ht).le
+
 theorem IsDiskWeight.ne_zero {v : ℝ → ℝ} (hv : IsDiskWeight v) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) 1) : v t ≠ 0 := (hv.pos ht).ne'
+
 theorem IsDiskWeight.continuousOn {v : ℝ → ℝ} (hv : IsDiskWeight v) :
     ContinuousOn v (Set.Ico (0 : ℝ) 1) := hv.2.1
+
 theorem IsDiskWeight.antitoneOn {v : ℝ → ℝ} (hv : IsDiskWeight v) :
     AntitoneOn v (Set.Ico (0 : ℝ) 1) := hv.2.2.1
+
 theorem IsDiskWeight.tendsto_zero {v : ℝ → ℝ} (hv : IsDiskWeight v) :
     Tendsto v (𝓝[<] 1) (𝓝 0) := hv.2.2.2
+
 theorem IsDiskWeight.le_zero {v : ℝ → ℝ} (hv : IsDiskWeight v) {t : ℝ}
     (ht : t ∈ Set.Ico (0 : ℝ) 1) : v t ≤ v 0 :=
   hv.antitoneOn (left_mem_Ico.mpr zero_lt_one) ht ht.1
@@ -95,27 +101,34 @@ theorem tendsto_pow_mul_iff_tendsto_zero (v : ℝ → ℝ) :
 
 /-- A normalized disk weight satisfies `IsDiskWeight v` and `v 0 = 1`. -/
 def IsNormalizedDiskWeight (v : ℝ → ℝ) : Prop := IsDiskWeight v ∧ v 0 = 1
+
 theorem isNormalizedDiskWeight_iff (v : ℝ → ℝ) :
     IsNormalizedDiskWeight v ↔ IsDiskWeight v ∧ v 0 = 1 := Iff.rfl
 
 /-- A disk weight `v` is log-convex if `t ↦ -Real.log (v (Real.exp t))` is convex on `(-∞, 0)`. -/
 def IsLogConvexDiskWeight (v : ℝ → ℝ) : Prop :=
   IsDiskWeight v ∧ ConvexOn ℝ (Set.Iio (0 : ℝ)) (fun t : ℝ ↦ -Real.log (v (Real.exp t)))
+
 theorem isLogConvexDiskWeight_iff (v : ℝ → ℝ) : IsLogConvexDiskWeight v ↔
     IsDiskWeight v ∧ ConvexOn ℝ (Set.Iio (0 : ℝ)) (fun t : ℝ ↦ -Real.log (v (Real.exp t))) :=
   Iff.rfl
+
 lemma IsLogConvexDiskWeight.isDiskWeight {v : ℝ → ℝ} (hv : IsLogConvexDiskWeight v) :
     IsDiskWeight v := hv.1
+
 lemma IsLogConvexDiskWeight.convexOn {v : ℝ → ℝ} (hv : IsLogConvexDiskWeight v) :
     ConvexOn ℝ (Set.Iio (0 : ℝ)) (fun t : ℝ ↦ -Real.log (v (Real.exp t))) := hv.2
 
 /-- Weight domination preorder `v₁ ⪯ v₂`: `∃ C ≥ 1, ∀ t ∈ [0, 1), v₂ t ≤ C * v₁ t`. -/
 def DiskWeightPreceq (v₁ v₂ : ℝ → ℝ) : Prop :=
   ∃ C ≥ (1 : ℝ), ∀ t ∈ Set.Ico (0 : ℝ) 1, v₂ t ≤ C * v₁ t
+
 theorem diskWeightPreceq_iff (v₁ v₂ : ℝ → ℝ) :
     DiskWeightPreceq v₁ v₂ ↔ ∃ C ≥ (1 : ℝ), ∀ t ∈ Set.Ico (0 : ℝ) 1, v₂ t ≤ C * v₁ t := Iff.rfl
+
 theorem DiskWeightPreceq.refl (v : ℝ → ℝ) : DiskWeightPreceq v v :=
   ⟨1, le_rfl, fun _ _ ↦ by rw [one_mul]⟩
+
 theorem DiskWeightPreceq.trans {v₁ v₂ v₃ : ℝ → ℝ}
     (h₁₂ : DiskWeightPreceq v₁ v₂) (h₂₃ : DiskWeightPreceq v₂ v₃) : DiskWeightPreceq v₁ v₃ := by
   rcases h₁₂ with ⟨C₁, hC₁, h₁⟩; rcases h₂₃ with ⟨C₂, hC₂, h₂⟩
@@ -125,19 +138,25 @@ theorem DiskWeightPreceq.trans {v₁ v₂ v₃ : ℝ → ℝ}
 
 /-- Mutual equivalence `v₁ ∼ v₂` of radial disk weights on `[0, 1)`. -/
 def DiskWeightEquiv (v₁ v₂ : ℝ → ℝ) : Prop := DiskWeightPreceq v₁ v₂ ∧ DiskWeightPreceq v₂ v₁
+
 theorem diskWeightEquiv_iff (v₁ v₂ : ℝ → ℝ) :
     DiskWeightEquiv v₁ v₂ ↔ DiskWeightPreceq v₁ v₂ ∧ DiskWeightPreceq v₂ v₁ := Iff.rfl
+
 theorem DiskWeightEquiv.refl (v : ℝ → ℝ) : DiskWeightEquiv v v :=
   ⟨DiskWeightPreceq.refl v, DiskWeightPreceq.refl v⟩
+
 theorem DiskWeightEquiv.symm {v₁ v₂ : ℝ → ℝ} (h : DiskWeightEquiv v₁ v₂) :
     DiskWeightEquiv v₂ v₁ := ⟨h.2, h.1⟩
+
 theorem DiskWeightEquiv.trans {v₁ v₂ v₃ : ℝ → ℝ}
     (h₁₂ : DiskWeightEquiv v₁ v₂) (h₂₃ : DiskWeightEquiv v₂ v₃) :
     DiskWeightEquiv v₁ v₃ := ⟨h₁₂.1.trans h₂₃.1, h₂₃.2.trans h₁₂.2⟩
 
 /-- The shifted radial weight `w(t) = (1 - t) * v(t)`. -/
 def diskShiftWeight (v : ℝ → ℝ) (t : ℝ) : ℝ := (1 - t) * v t
+
 theorem diskShiftWeight_def (v : ℝ → ℝ) : diskShiftWeight v = fun t : ℝ ↦ (1 - t) * v t := rfl
+
 @[simp, grind =] theorem diskShiftWeight_apply (v : ℝ → ℝ) (t : ℝ) :
     diskShiftWeight v t = (1 - t) * v t := rfl
 
@@ -209,10 +228,13 @@ instance instFunLike : FunLike (WeightedDiskInfty v hv) ℂ ℂ where
 
 theorem differentiableOn (f : WeightedDiskInfty v hv) :
     DifferentiableOn ℂ f (Metric.ball (0 : ℂ) 1) := f.differentiableOn'
+
 theorem continuousOn (f : WeightedDiskInfty v hv) :
     ContinuousOn f (Metric.ball (0 : ℂ) 1) := f.differentiableOn.continuousOn
+
 theorem bddAbove (f : WeightedDiskInfty v hv) :
     BddAbove (Set.range fun z : Metric.ball (0 : ℂ) 1 ↦ ‖f z.1‖ * v ‖z.1‖) := f.bddAbove'
+
 theorem eq_zero_of_notMem (f : WeightedDiskInfty v hv) {z : ℂ}
     (hz : z ∉ Metric.ball (0 : ℂ) 1) : f z = 0 := f.eq_zero_of_notMem' z hz
 
@@ -260,18 +282,22 @@ private lemma bddAbove_add_or_sub {f g : WeightedDiskInfty v hv} {op : ℂ → �
 
 instance instZero : Zero (WeightedDiskInfty v hv) where
   zero := ⟨0, differentiableOn_const 0, ⟨0, by rintro _ ⟨z, rfl⟩; simp⟩, fun _ _ ↦ rfl⟩
+
 instance instAdd : Add (WeightedDiskInfty v hv) where
   add f g := ⟨fun z ↦ f z + g z, f.differentiableOn.add g.differentiableOn,
     by exact bddAbove_add_or_sub norm_add_le,
     fun z hz ↦ by rw [f.eq_zero_of_notMem hz, g.eq_zero_of_notMem hz, add_zero]⟩
+
 instance instNeg : Neg (WeightedDiskInfty v hv) where
   neg f := ⟨fun z ↦ -f z, f.differentiableOn.neg,
     by rcases f.bddAbove with ⟨M, hM⟩; exact ⟨M, by rintro _ ⟨z, rfl⟩; simpa using hM ⟨z, rfl⟩⟩,
     fun z hz ↦ by rw [f.eq_zero_of_notMem hz, neg_zero]⟩
+
 instance instSub : Sub (WeightedDiskInfty v hv) where
   sub f g := ⟨fun z ↦ f z - g z, f.differentiableOn.sub g.differentiableOn,
     by exact bddAbove_add_or_sub norm_sub_le,
     fun z hz ↦ by rw [f.eq_zero_of_notMem hz, g.eq_zero_of_notMem hz, sub_zero]⟩
+
 instance instSMulComplex : SMul ℂ (WeightedDiskInfty v hv) where
   smul c f := ⟨fun z ↦ c * f z, (differentiableOn_const c).mul f.differentiableOn,
     by rcases f.bddAbove with ⟨M, hM⟩; refine ⟨‖c‖ * M, ?_⟩; rintro _ ⟨z, rfl⟩
@@ -280,11 +306,15 @@ instance instSMulComplex : SMul ℂ (WeightedDiskInfty v hv) where
     fun z hz ↦ by rw [f.eq_zero_of_notMem hz, mul_zero]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : WeightedDiskInfty v hv) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : WeightedDiskInfty v hv) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : WeightedDiskInfty v hv) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : WeightedDiskInfty v hv) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : WeightedDiskInfty v hv) (z : ℂ) :
     (c • f) z = c * f z := rfl
 
@@ -302,15 +332,19 @@ instance instModuleComplex : Module ℂ (WeightedDiskInfty v hv) where
 
 noncomputable instance instNorm : Norm (WeightedDiskInfty v hv) where
   norm f := ⨆ z : Metric.ball (0 : ℂ) 1, ‖f z.1‖ * v ‖z.1‖
+
 theorem norm_eq_iSup (f : WeightedDiskInfty v hv) :
     ‖f‖ = ⨆ z : Metric.ball (0 : ℂ) 1, ‖f z.1‖ * v ‖z.1‖ := rfl
+
 theorem norm_apply_mul_le (f : WeightedDiskInfty v hv) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ‖f z‖ * v ‖z‖ ≤ ‖f‖ :=
   le_ciSup f.bddAbove ⟨z, hz⟩
+
 theorem norm_le_of_forall_mul_le (f : WeightedDiskInfty v hv) {C : ℝ}
     (h : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ * v ‖z‖ ≤ C) : ‖f‖ ≤ C :=
   have : Nonempty (Metric.ball (0 : ℂ) 1) := ⟨⟨0, mem_ball_self zero_lt_one⟩⟩
   ciSup_le fun z ↦ h z.1 z.2
+
 theorem norm_apply_le (f : WeightedDiskInfty v hv) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ‖f z‖ ≤ ‖f‖ / v ‖z‖ :=
   (le_div_iff₀ (hv.pos (norm_mem_Ico hz))).mpr (f.norm_apply_mul_le hz)
@@ -343,6 +377,7 @@ theorem normedCore : NormedSpace.Core ℂ (WeightedDiskInfty v hv) where
 
 instance instNormedAddCommGroup : NormedAddCommGroup (WeightedDiskInfty v hv) :=
   NormedAddCommGroup.ofCore normedCore
+
 instance instNormedSpaceComplex : NormedSpace ℂ (WeightedDiskInfty v hv) :=
   NormedSpace.ofCore normedCore
 
@@ -479,13 +514,17 @@ instance instFunLike : FunLike (WeightedDiskZero v hv) ℂ ℂ where
 
 @[simp, grind =] theorem toInfty_apply (f : WeightedDiskZero v hv) (z : ℂ) :
     f.toInfty z = f z := rfl
+
 @[ext] theorem ext {f g : WeightedDiskZero v hv}
     (h : ∀ z ∈ Metric.ball (0 : ℂ) 1, f z = g z) : f = g :=
   toInfty_injective (WeightedDiskInfty.ext h)
+
 theorem differentiableOn (f : WeightedDiskZero v hv) :
     DifferentiableOn ℂ f (Metric.ball (0 : ℂ) 1) := f.toInfty.differentiableOn
+
 theorem eq_zero_of_notMem (f : WeightedDiskZero v hv) {z : ℂ}
     (hz : z ∉ Metric.ball (0 : ℂ) 1) : f z = 0 := f.toInfty.eq_zero_of_notMem hz
+
 theorem tendsto_zero (f : WeightedDiskZero v hv) :
     Tendsto (fun z : Metric.ball (0 : ℂ) 1 ↦ ‖f z.1‖ * v ‖z.1‖)
       (Filter.comap (fun z : Metric.ball (0 : ℂ) 1 ↦ ‖z.1‖) (𝓝[<] 1)) (𝓝 0) := f.tendsto_zero'
@@ -535,24 +574,33 @@ private lemma tendsto_zero_add_or_sub {f g : WeightedDiskZero v hv} {op : ℂ �
 instance instZero : Zero (WeightedDiskZero v hv) where
   zero := ⟨0, (tendsto_zero_iff_forall_exists hv _).mpr fun ε hε ↦
     ⟨0, zero_lt_one, fun _ _ _ ↦ by simpa using hε⟩⟩
+
 instance instAdd : Add (WeightedDiskZero v hv) where
   add f g := ⟨f.toInfty + g.toInfty, by exact tendsto_zero_add_or_sub norm_add_le⟩
+
 instance instNeg : Neg (WeightedDiskZero v hv) where
   neg f := ⟨-f.toInfty, by simpa [WeightedDiskInfty.neg_apply, norm_neg] using f.tendsto_zero⟩
+
 instance instSub : Sub (WeightedDiskZero v hv) where
   sub f g := ⟨f.toInfty - g.toInfty, by exact tendsto_zero_add_or_sub norm_sub_le⟩
+
 instance instSMulComplex : SMul ℂ (WeightedDiskZero v hv) where
   smul c f := ⟨c • f.toInfty, by
     simpa [WeightedDiskInfty.smul_apply, norm_mul, mul_assoc] using f.tendsto_zero.const_mul ‖c‖⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : WeightedDiskZero v hv) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : WeightedDiskZero v hv) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : WeightedDiskZero v hv) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : WeightedDiskZero v hv) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : WeightedDiskZero v hv) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem toInfty_sub (f g : WeightedDiskZero v hv) :
     (f - g).toInfty = f.toInfty - g.toInfty := rfl
 
@@ -578,14 +626,18 @@ def toInftyLinMap : WeightedDiskZero v hv →ₗ[ℂ] WeightedDiskInfty v hv whe
 instance instNormedAddCommGroup : NormedAddCommGroup (WeightedDiskZero v hv) :=
   NormedAddCommGroup.induced (WeightedDiskZero v hv) (WeightedDiskInfty v hv)
     toInftyLinMap.toAddMonoidHom toInfty_injective
+
 instance instNormedSpaceComplex : NormedSpace ℂ (WeightedDiskZero v hv) :=
   NormedSpace.induced ℂ (WeightedDiskZero v hv) (WeightedDiskInfty v hv) toInftyLinMap
 
 lemma norm_eq_toInfty (f : WeightedDiskZero v hv) : ‖f‖ = ‖f.toInfty‖ := rfl
+
 lemma norm_apply_mul_le (f : WeightedDiskZero v hv) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ‖f z‖ * v ‖z‖ ≤ ‖f‖ := f.toInfty.norm_apply_mul_le hz
+
 lemma norm_apply_le (f : WeightedDiskZero v hv) {z : ℂ}
     (hz : z ∈ Metric.ball (0 : ℂ) 1) : ‖f z‖ ≤ ‖f‖ / v ‖z‖ := f.toInfty.norm_apply_le hz
+
 lemma norm_le_of_forall_mul_le (f : WeightedDiskZero v hv) {C : ℝ}
     (h : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ * v ‖z‖ ≤ C) : ‖f‖ ≤ C :=
   f.toInfty.norm_le_of_forall_mul_le h
@@ -622,6 +674,7 @@ def toInftyCLM : WeightedDiskZero v hv →L[ℂ] WeightedDiskInfty v hv :=
 
 @[simp, grind =] theorem toInftyCLM_apply (f : WeightedDiskZero v hv) :
     toInftyCLM f = f.toInfty := rfl
+
 lemma norm_toInftyCLM_apply (f : WeightedDiskZero v hv) : ‖toInftyCLM f‖ = ‖f‖ := rfl
 
 end Core
@@ -645,15 +698,19 @@ def diskMonomial {v : ℝ → ℝ} (hv : IsDiskWeight v) (n : ℕ) : WeightedDis
 
 @[simp, grind =] theorem diskMonomialZero_toInfty {v : ℝ → ℝ} (hv : IsDiskWeight v) (n : ℕ) :
     (diskMonomialZero hv n).toInfty = diskMonomial hv n := rfl
+
 @[simp, grind =] theorem diskMonomialZero_apply_of_mem {v : ℝ → ℝ} (hv : IsDiskWeight v) (n : ℕ)
     {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) : diskMonomialZero hv n z = z ^ n :=
   WeightedDiskZero.mkOfDifferentiableOn_apply_of_mem _ _ hz
+
 @[simp, grind =] theorem diskMonomialZero_apply_of_notMem {v : ℝ → ℝ} (hv : IsDiskWeight v)
     (n : ℕ) {z : ℂ} (hz : z ∉ Metric.ball (0 : ℂ) 1) : diskMonomialZero hv n z = 0 :=
   (diskMonomialZero hv n).eq_zero_of_notMem hz
+
 @[simp, grind =] theorem diskMonomial_apply_of_mem {v : ℝ → ℝ} (hv : IsDiskWeight v) (n : ℕ)
     {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) : diskMonomial hv n z = z ^ n :=
   diskMonomialZero_apply_of_mem hv n hz
+
 @[simp, grind =] theorem diskMonomial_apply_of_notMem {v : ℝ → ℝ} (hv : IsDiskWeight v) (n : ℕ)
     {z : ℂ} (hz : z ∉ Metric.ball (0 : ℂ) 1) : diskMonomial hv n z = 0 :=
   (diskMonomial hv n).eq_zero_of_notMem hz

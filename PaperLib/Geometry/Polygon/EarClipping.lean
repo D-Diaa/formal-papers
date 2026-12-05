@@ -891,8 +891,11 @@ noncomputable def unitSquareComplex : Polygon ℂ 4 := ⟨![0, 1, 1 + I, I]⟩
 theorem unitSquareComplex_def : unitSquareComplex = ⟨![0, 1, 1 + I, I]⟩ := by rfl
 
 @[simp, grind =] theorem unitSquareComplex_zero : unitSquareComplex 0 = 0 := by rfl
+
 @[simp, grind =] theorem unitSquareComplex_one : unitSquareComplex 1 = 1 := by rfl
+
 @[simp, grind =] theorem unitSquareComplex_two : unitSquareComplex 2 = 1 + I := by rfl
+
 @[simp, grind =] theorem unitSquareComplex_three : unitSquareComplex 3 = I := by rfl
 
 /-- The counterclockwise unit square in `ℂ` is simple. -/
@@ -933,8 +936,11 @@ noncomputable def dartComplex : Polygon ℂ 4 := ⟨![0, 3, 1 + I, 3 * I]⟩
 theorem dartComplex_def : dartComplex = ⟨![0, 3, 1 + I, 3 * I]⟩ := by rfl
 
 @[simp, grind =] theorem dartComplex_zero : dartComplex 0 = 0 := by rfl
+
 @[simp, grind =] theorem dartComplex_one : dartComplex 1 = 3 := by rfl
+
 @[simp, grind =] theorem dartComplex_two : dartComplex 2 = 1 + I := by rfl
+
 @[simp, grind =] theorem dartComplex_three : dartComplex 3 = 3 * I := by rfl
 
 /-- The non-convex dart `dartComplex` is simple. -/

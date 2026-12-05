@@ -64,37 +64,52 @@ namespace PaperLib.ProbabilityTheory
 
 /-- The midpoint $1 / 2$ as an element of `unitInterval`. -/
 def halfUnit : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+
 @[simp, grind =] theorem coe_halfUnit : (halfUnit : ℝ) = 1 / 2 := by rfl
+
 @[simp, grind =] theorem symm_halfUnit : unitInterval.symm halfUnit = halfUnit := by
   ext; simp [unitInterval.coe_symm_eq]; norm_num
 
 /-- Folding map $\dot{x} = \min\{x, 1 - x\}$ on `unitInterval`. -/
 def foldedProb (x : unitInterval) : unitInterval := min x (unitInterval.symm x)
+
 lemma foldedProb_def (x : unitInterval) : foldedProb x = min x (unitInterval.symm x) := by rfl
+
 @[simp, grind =] theorem foldedProb_zero : foldedProb 0 = 0 := by simp [foldedProb_def]
+
 @[simp, grind =] theorem foldedProb_one : foldedProb 1 = 0 := by simp [foldedProb_def]
+
 @[simp, grind =] theorem foldedProb_halfUnit : foldedProb halfUnit = halfUnit := by
   simp [foldedProb_def]
+
 @[simp, grind =] theorem foldedProb_symm (x : unitInterval) :
     foldedProb (unitInterval.symm x) = foldedProb x := by
   rw [foldedProb_def, foldedProb_def, unitInterval.symm_symm, min_comm]
+
 theorem foldedProb_le_left (x : unitInterval) : foldedProb x ≤ x := min_le_left _ _
+
 theorem foldedProb_le_symm (x : unitInterval) : foldedProb x ≤ unitInterval.symm x :=
   min_le_right _ _
+
 theorem foldedProb_coe_eq_min (x : unitInterval) :
     (foldedProb x : ℝ) = min (x : ℝ) (1 - (x : ℝ)) := by rfl
+
 theorem foldedProb_le_half (x : unitInterval) : (foldedProb x : ℝ) ≤ 1 / 2 := by
   rw [foldedProb_coe_eq_min]
   rcases le_total (x : ℝ) (1 / 2) with hx | hx
   · exact (min_le_left _ _).trans hx
   · exact (min_le_right _ _).trans (by linarith)
+
 theorem foldedProb_of_le_half {x : unitInterval} (hx : (x : ℝ) ≤ 1 / 2) : foldedProb x = x := by
   ext; rw [foldedProb_coe_eq_min]; exact min_eq_left (by linarith)
+
 theorem foldedProb_of_half_le {x : unitInterval} (hx : 1 / 2 ≤ (x : ℝ)) :
     foldedProb x = unitInterval.symm x := by
   ext; rw [foldedProb_coe_eq_min, unitInterval.coe_symm_eq]; exact min_eq_right (by linarith)
+
 @[simp, grind =] theorem foldedProb_foldedProb (x : unitInterval) :
     foldedProb (foldedProb x) = foldedProb x := foldedProb_of_le_half (foldedProb_le_half x)
+
 theorem foldedProb_eq_zero_iff (x : unitInterval) : foldedProb x = 0 ↔ x = 0 ∨ x = 1 := by
   refine ⟨fun h ↦ ?_, by rintro (rfl | rfl) <;> simp⟩
   have hval : min (x : ℝ) (1 - (x : ℝ)) = 0 := congrArg Subtype.val h
@@ -102,32 +117,43 @@ theorem foldedProb_eq_zero_iff (x : unitInterval) : foldedProb x = 0 ↔ x = 0 �
   rcases hval with ⟨hx, _⟩ | ⟨hx, _⟩
   · exact Or.inl (Subtype.ext hx)
   · exact Or.inr (Subtype.ext (show (x : ℝ) = 1 by linarith))
+
 theorem foldedProb_pos_iff (x : unitInterval) :
     0 < (foldedProb x : ℝ) ↔ 0 < (x : ℝ) ∧ (x : ℝ) < 1 := by
   rw [foldedProb_coe_eq_min, lt_min_iff, sub_pos]
+
 theorem foldedProb_lt_one (x : unitInterval) : (foldedProb x : ℝ) < 1 :=
   (foldedProb_le_half x).trans_lt (by norm_num)
 
 private lemma foldedProb_pos_of_ne_zero {x : unitInterval} (hx : foldedProb x ≠ 0) :
     0 < (foldedProb x : ℝ) := lt_of_le_of_ne (foldedProb x).2.1 fun h0 ↦ hx (Subtype.ext h0.symm)
+
 private lemma log_two_le_neg_log_foldedProb {x : unitInterval} (hx : 0 < (foldedProb x : ℝ)) :
     Real.log 2 ≤ -Real.log (foldedProb x : ℝ) := by
   have hlog := Real.log_le_log hx (by simpa [one_div] using foldedProb_le_half x)
   rw [Real.log_inv] at hlog; linarith
+
 private lemma neg_log_foldedProb_pos {x : unitInterval} (hx : 0 < (foldedProb x : ℝ)) :
     0 < -Real.log (foldedProb x : ℝ) :=
   (Real.log_pos (by norm_num)).trans_le (log_two_le_neg_log_foldedProb hx)
+
 private lemma log_add_two_pos (j : ℕ) : 0 < Real.log ((j : ℝ) + 2) :=
   Real.log_pos (by linarith [Nat.cast_nonneg (α := ℝ) j])
 
 /-- Maps a Boolean flag to its Rademacher sign in $\{-1, 1\} \subset \mathbb{R}$. -/
 def signOfBool (b : Bool) : ℝ := if b then 1 else -1
+
 lemma signOfBool_def (b : Bool) : signOfBool b = if b then 1 else -1 := by rfl
+
 @[simp, grind =] theorem signOfBool_true : signOfBool true = 1 := by rfl
+
 @[simp, grind =] theorem signOfBool_false : signOfBool false = -1 := by rfl
+
 theorem signOfBool_eq_neg_one_or_one (b : Bool) : signOfBool b = -1 ∨ signOfBool b = 1 := by
   cases b <;> simp
+
 @[simp, grind =] theorem sq_signOfBool (b : Bool) : signOfBool b ^ 2 = 1 := by cases b <;> norm_num
+
 @[simp, grind =] theorem abs_signOfBool (b : Bool) : |signOfBool b| = 1 := by cases b <;> norm_num
 
 /-- Coordinatewise reflection of $p : \mathbb{N} \to [0, 1]$ about $1 / 2$ controlled by a Boolean
@@ -140,30 +166,40 @@ section Reflection
 variable (s : ℕ → Bool) (p : ℕ → unitInterval) (j : ℕ)
 lemma bernoulliReflection_def :
     bernoulliReflection s p = fun j ↦ if s j then p j else unitInterval.symm (p j) := by rfl
+
 @[grind =] theorem bernoulliReflection_apply :
     bernoulliReflection s p j = if s j then p j else unitInterval.symm (p j) := by rfl
+
 @[simp, grind =] theorem bernoulliReflection_apply_true {s : ℕ → Bool} {j : ℕ} (h : s j = true) :
     bernoulliReflection s p j = p j := by simp [bernoulliReflection_apply, h]
+
 @[simp, grind =] theorem bernoulliReflection_apply_false {s : ℕ → Bool} {j : ℕ} (h : s j = false) :
     bernoulliReflection s p j = unitInterval.symm (p j) := by simp [bernoulliReflection_apply, h]
+
 theorem bernoulliReflection_coe_eq :
     (bernoulliReflection s p j : ℝ) = 1 / 2 + signOfBool (s j) * ((p j : ℝ) - 1 / 2) := by
   cases hs : s j
   · simp [hs, unitInterval.coe_symm_eq]; ring
   · simp [hs]
+
 @[simp, grind =] theorem bernoulliReflection_const_true :
     bernoulliReflection (fun _ ↦ true) p = p := by ext i; simp
+
 theorem bernoulliReflection_const_false :
     bernoulliReflection (fun _ ↦ false) p = fun i ↦ unitInterval.symm (p i) := by ext i; simp
+
 @[simp, grind =] theorem bernoulliReflection_bernoulliReflection :
     bernoulliReflection s (bernoulliReflection s p) = p := by
   funext i; cases hs : s i <;> simp [hs]
+
 theorem bernoulliReflection_comp_xor (s₁ s₂ : ℕ → Bool) (p : ℕ → unitInterval) :
     bernoulliReflection s₁ (bernoulliReflection s₂ p) =
       bernoulliReflection (fun i ↦ !(xor (s₁ i) (s₂ i))) p := by
   funext i; cases hs₁ : s₁ i <;> cases hs₂ : s₂ i <;> simp [hs₁, hs₂]
+
 @[simp, grind =] theorem foldedProb_bernoulliReflection :
     foldedProb (bernoulliReflection s p j) = foldedProb (p j) := by cases hs : s j <;> simp [hs]
+
 @[grind =] theorem abs_half_sub_bernoulliReflection :
     |1 / 2 - (bernoulliReflection s p j : ℝ)| = |1 / 2 - (p j : ℝ)| := by
   cases hs : s j
@@ -182,19 +218,24 @@ when $\dot{p}_j = 0$ (i.e., $p_j \in \{0, 1\}$). -/
 def lgcTermT (j : ℕ) : ℝ≥0∞ :=
   if foldedProb (p j) = 0 then 0
   else ENNReal.ofReal (Real.log ((j : ℝ) + 2) / (-Real.log (foldedProb (p j) : ℝ)))
+
 lemma lgcTermT_def (j : ℕ) :
     lgcTermT p j = if foldedProb (p j) = 0 then 0
       else ENNReal.ofReal (Real.log ((j : ℝ) + 2) / (-Real.log (foldedProb (p j) : ℝ))) := by rfl
+
 @[simp, grind =] theorem lgcTermT_of_foldedProb_eq_zero {p : ℕ → unitInterval} {j : ℕ}
     (h : foldedProb (p j) = 0) : lgcTermT p j = 0 := by simp [lgcTermT_def, h]
+
 theorem lgcTermT_of_foldedProb_pos {p : ℕ → unitInterval} {j : ℕ}
     (h : 0 < (foldedProb (p j) : ℝ)) :
     lgcTermT p j =
       ENNReal.ofReal (Real.log ((j : ℝ) + 2) / (-Real.log (foldedProb (p j) : ℝ))) := by
   have hne : foldedProb (p j) ≠ 0 := fun h0 ↦ lt_irrefl 0 (h0 ▸ h)
   simp [lgcTermT_def, hne]
+
 theorem lgcTermT_ne_top (j : ℕ) : lgcTermT p j ≠ ⊤ := by
   by_cases h : foldedProb (p j) = 0 <;> simp [lgcTermT_def, h]
+
 theorem lgcTermT_mono_val {p q : ℕ → unitInterval} {j : ℕ}
     (h : foldedProb (p j) ≤ foldedProb (q j)) : lgcTermT p j ≤ lgcTermT q j := by
   by_cases hp : foldedProb (p j) = 0
@@ -204,6 +245,7 @@ theorem lgcTermT_mono_val {p q : ℕ → unitInterval} {j : ℕ}
     rw [lgcTermT_of_foldedProb_pos hp_pos, lgcTermT_of_foldedProb_pos hq_pos]
     exact ENNReal.ofReal_le_ofReal <| div_le_div_of_nonneg_left (log_add_two_pos j).le
       (neg_log_foldedProb_pos hq_pos) (neg_le_neg (Real.log_le_log hp_pos h))
+
 theorem lgcTermT_mono_index {i j : ℕ} (hij : i ≤ j) :
     lgcTermT p i ≤ lgcTermT (fun _ ↦ p i) j := by
   by_cases hp : foldedProb (p i) = 0
@@ -213,12 +255,15 @@ theorem lgcTermT_mono_index {i j : ℕ} (hij : i ≤ j) :
       lgcTermT_of_foldedProb_pos (p := fun _ ↦ p i) (j := j) hp_pos]
     exact ENNReal.ofReal_le_ofReal <| div_le_div_of_nonneg_right
       (Real.log_le_log (by positivity) (by gcongr)) (neg_log_foldedProb_pos hp_pos).le
+
 theorem lgcTermT_congr_foldedProb {p q : ℕ → unitInterval} {j : ℕ}
     (h : foldedProb (p j) = foldedProb (q j)) : lgcTermT p j = lgcTermT q j := by
   simp [lgcTermT_def, h]
+
 @[simp, grind =] theorem lgcTermT_bernoulliReflection (j : ℕ) :
     lgcTermT (bernoulliReflection s p) j = lgcTermT p j :=
   lgcTermT_congr_foldedProb (foldedProb_bernoulliReflection s p j)
+
 @[simp, grind =] theorem lgcTermT_foldedProb (j : ℕ) :
     lgcTermT (foldedProb ∘ p) j = lgcTermT p j :=
   lgcTermT_congr_foldedProb (foldedProb_foldedProb (p j))
@@ -226,87 +271,119 @@ theorem lgcTermT_congr_foldedProb {p q : ℕ → unitInterval} {j : ℕ}
 /-- The $j$-th summand $\dot{p}_j \log(j + 2)$ of $S(p)$ in $\mathbb{R}_{\ge 0} \cup \{\infty\}$. -/
 def lgcTermS (j : ℕ) : ℝ≥0∞ :=
   ENNReal.ofReal ((foldedProb (p j) : ℝ) * Real.log ((j : ℝ) + 2))
+
 lemma lgcTermS_def (j : ℕ) :
     lgcTermS p j = ENNReal.ofReal ((foldedProb (p j) : ℝ) * Real.log ((j : ℝ) + 2)) := by rfl
+
 @[simp, grind =] theorem lgcTermS_of_foldedProb_eq_zero {p : ℕ → unitInterval} {j : ℕ}
     (h : foldedProb (p j) = 0) : lgcTermS p j = 0 := by simp [lgcTermS_def, h]
+
 theorem lgcTermS_ne_top (j : ℕ) : lgcTermS p j ≠ ⊤ := ENNReal.ofReal_ne_top
+
 theorem lgcTermS_mono_val {p q : ℕ → unitInterval} {j : ℕ}
     (h : foldedProb (p j) ≤ foldedProb (q j)) : lgcTermS p j ≤ lgcTermS q j :=
   ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right h (log_add_two_pos j).le)
+
 theorem lgcTermS_mono_index {i j : ℕ} (hij : i ≤ j) :
     lgcTermS p i ≤ lgcTermS (fun _ ↦ p i) j :=
   ENNReal.ofReal_le_ofReal <|
     mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) (by gcongr)) (foldedProb (p i)).2.1
+
 theorem lgcTermS_congr_foldedProb {p q : ℕ → unitInterval} {j : ℕ}
     (h : foldedProb (p j) = foldedProb (q j)) : lgcTermS p j = lgcTermS q j := by
   simp [lgcTermS_def, h]
+
 @[simp, grind =] theorem lgcTermS_bernoulliReflection (j : ℕ) :
     lgcTermS (bernoulliReflection s p) j = lgcTermS p j :=
   lgcTermS_congr_foldedProb (foldedProb_bernoulliReflection s p j)
+
 @[simp, grind =] theorem lgcTermS_foldedProb (j : ℕ) :
     lgcTermS (foldedProb ∘ p) j = lgcTermS p j :=
   lgcTermS_congr_foldedProb (foldedProb_foldedProb (p j))
 
 /-- The ordered LGC functional $\sup_{j \in \mathbb{N}} \mathrm{lgcTermT}(p, j)$. -/
 def lgcOrdT : ℝ≥0∞ := ⨆ j : ℕ, lgcTermT p j
+
 lemma lgcOrdT_def : lgcOrdT p = ⨆ j : ℕ, lgcTermT p j := by rfl
+
 theorem le_lgcOrdT (j : ℕ) : lgcTermT p j ≤ lgcOrdT p := le_iSup (lgcTermT p) j
+
 theorem lgcOrdT_le_iff {p : ℕ → unitInterval} {c : ℝ≥0∞} :
     lgcOrdT p ≤ c ↔ ∀ j : ℕ, lgcTermT p j ≤ c := iSup_le_iff
+
 theorem lgcOrdT_congr_foldedProb {p q : ℕ → unitInterval}
     (h : ∀ j, foldedProb (p j) = foldedProb (q j)) : lgcOrdT p = lgcOrdT q :=
   iSup_congr fun j ↦ lgcTermT_congr_foldedProb (h j)
+
 @[simp, grind =] theorem lgcOrdT_bernoulliReflection :
     lgcOrdT (bernoulliReflection s p) = lgcOrdT p :=
   lgcOrdT_congr_foldedProb (foldedProb_bernoulliReflection s p)
+
 @[simp, grind =] theorem lgcOrdT_foldedProb : lgcOrdT (foldedProb ∘ p) = lgcOrdT p :=
   lgcOrdT_congr_foldedProb fun j ↦ foldedProb_foldedProb (p j)
 
 /-- The ordered LGC functional $\sup_{j \in \mathbb{N}} \mathrm{lgcTermS}(p, j)$. -/
 def lgcOrdS : ℝ≥0∞ := ⨆ j : ℕ, lgcTermS p j
+
 lemma lgcOrdS_def : lgcOrdS p = ⨆ j : ℕ, lgcTermS p j := by rfl
+
 theorem le_lgcOrdS (j : ℕ) : lgcTermS p j ≤ lgcOrdS p := le_iSup (lgcTermS p) j
+
 theorem lgcOrdS_le_iff {p : ℕ → unitInterval} {c : ℝ≥0∞} :
     lgcOrdS p ≤ c ↔ ∀ j : ℕ, lgcTermS p j ≤ c := iSup_le_iff
+
 theorem lgcOrdS_congr_foldedProb {p q : ℕ → unitInterval}
     (h : ∀ j, foldedProb (p j) = foldedProb (q j)) : lgcOrdS p = lgcOrdS q :=
   iSup_congr fun j ↦ lgcTermS_congr_foldedProb (h j)
+
 @[simp, grind =] theorem lgcOrdS_bernoulliReflection :
     lgcOrdS (bernoulliReflection s p) = lgcOrdS p :=
   lgcOrdS_congr_foldedProb (foldedProb_bernoulliReflection s p)
+
 @[simp, grind =] theorem lgcOrdS_foldedProb : lgcOrdS (foldedProb ∘ p) = lgcOrdS p :=
   lgcOrdS_congr_foldedProb fun j ↦ foldedProb_foldedProb (p j)
 
 /-- Permutation-invariant LGC functional
 $T(p) = \inf_{\sigma} \sup_j \log(j + 2) / (-\log \dot{p}_{\sigma(j)})$. -/
 def lgcT : ℝ≥0∞ := ⨅ σ : Equiv.Perm ℕ, lgcOrdT (p ∘ σ)
+
 lemma lgcT_def : lgcT p = ⨅ σ : Equiv.Perm ℕ, lgcOrdT (p ∘ σ) := by rfl
+
 theorem lgcT_le_lgcOrdT : lgcT p ≤ lgcOrdT p := iInf_le (fun σ : Equiv.Perm ℕ ↦ lgcOrdT (p ∘ σ)) 1
+
 @[simp, grind =] theorem lgcT_comp_perm (τ : Equiv.Perm ℕ) : lgcT (p ∘ τ) = lgcT p :=
   Equiv.iInf_comp (g := fun σ : Equiv.Perm ℕ ↦ lgcOrdT (p ∘ σ)) (Equiv.mulLeft τ)
+
 theorem lgcT_congr_foldedProb {p q : ℕ → unitInterval}
     (h : ∀ j, foldedProb (p j) = foldedProb (q j)) : lgcT p = lgcT q :=
   iInf_congr fun σ ↦ lgcOrdT_congr_foldedProb fun j ↦ h (σ j)
+
 @[simp, grind =] theorem lgcT_bernoulliReflection :
     lgcT (bernoulliReflection s p) = lgcT p :=
   lgcT_congr_foldedProb (foldedProb_bernoulliReflection s p)
+
 @[simp, grind =] theorem lgcT_foldedProb : lgcT (foldedProb ∘ p) = lgcT p :=
   lgcT_congr_foldedProb fun j ↦ foldedProb_foldedProb (p j)
 
 /-- Permutation-invariant LGC functional
 $S(p) = \inf_{\sigma} \sup_j \dot{p}_{\sigma(j)} \log(j + 2)$. -/
 def lgcS : ℝ≥0∞ := ⨅ σ : Equiv.Perm ℕ, lgcOrdS (p ∘ σ)
+
 lemma lgcS_def : lgcS p = ⨅ σ : Equiv.Perm ℕ, lgcOrdS (p ∘ σ) := by rfl
+
 theorem lgcS_le_lgcOrdS : lgcS p ≤ lgcOrdS p := iInf_le (fun σ : Equiv.Perm ℕ ↦ lgcOrdS (p ∘ σ)) 1
+
 @[simp, grind =] theorem lgcS_comp_perm (τ : Equiv.Perm ℕ) : lgcS (p ∘ τ) = lgcS p :=
   Equiv.iInf_comp (g := fun σ : Equiv.Perm ℕ ↦ lgcOrdS (p ∘ σ)) (Equiv.mulLeft τ)
+
 theorem lgcS_congr_foldedProb {p q : ℕ → unitInterval}
     (h : ∀ j, foldedProb (p j) = foldedProb (q j)) : lgcS p = lgcS q :=
   iInf_congr fun σ ↦ lgcOrdS_congr_foldedProb fun j ↦ h (σ j)
+
 @[simp, grind =] theorem lgcS_bernoulliReflection :
     lgcS (bernoulliReflection s p) = lgcS p :=
   lgcS_congr_foldedProb (foldedProb_bernoulliReflection s p)
+
 @[simp, grind =] theorem lgcS_foldedProb : lgcS (foldedProb ∘ p) = lgcS p :=
   lgcS_congr_foldedProb fun j ↦ foldedProb_foldedProb (p j)
 
@@ -316,27 +393,36 @@ end Functionals
 
 /-- Reflected local Glivenko–Cantelli class $\dot{\mathcal{L}} = \{p : T(p) < \infty\}$. -/
 def IsInDotLGC (p : ℕ → unitInterval) : Prop := lgcT p < ⊤
+
 theorem isInDotLGC_iff (p : ℕ → unitInterval) : IsInDotLGC p ↔ lgcT p < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isInDotLGC_comp_perm_iff (p : ℕ → unitInterval) (τ : Equiv.Perm ℕ) :
     IsInDotLGC (p ∘ τ) ↔ IsInDotLGC p := by rw [isInDotLGC_iff, isInDotLGC_iff, lgcT_comp_perm]
+
 @[simp, grind =] theorem isInDotLGC_bernoulliReflection_iff (s : ℕ → Bool)
     (p : ℕ → unitInterval) : IsInDotLGC (bernoulliReflection s p) ↔ IsInDotLGC p := by
   rw [isInDotLGC_iff, isInDotLGC_iff, lgcT_bernoulliReflection]
+
 @[simp, grind =] theorem isInDotLGC_foldedProb_iff (p : ℕ → unitInterval) :
     IsInDotLGC (foldedProb ∘ p) ↔ IsInDotLGC p := by
   rw [isInDotLGC_iff, isInDotLGC_iff, lgcT_foldedProb]
 
 /-- The two-parameter sublevel class $\mathcal{P}_{s, t} = \{p : S(p) \le s \land T(p) \le t\}$. -/
 def lgcClassST (s t : ℝ≥0∞) : Set (ℕ → unitInterval) := {p | lgcS p ≤ s ∧ lgcT p ≤ t}
+
 @[simp, grind =] theorem mem_lgcClassST_iff {s t : ℝ≥0∞} {p : ℕ → unitInterval} :
     p ∈ lgcClassST s t ↔ lgcS p ≤ s ∧ lgcT p ≤ t := Iff.rfl
+
 theorem lgcClassST_mono {s₁ s₂ t₁ t₂ : ℝ≥0∞} (hs : s₁ ≤ s₂) (ht : t₁ ≤ t₂) :
     lgcClassST s₁ t₁ ⊆ lgcClassST s₂ t₂ := fun _ ⟨hS, hT⟩ ↦ ⟨hS.trans hs, hT.trans ht⟩
+
 theorem mem_lgcClassST_comp_perm_iff {s t : ℝ≥0∞} (p : ℕ → unitInterval) (τ : Equiv.Perm ℕ) :
     p ∘ τ ∈ lgcClassST s t ↔ p ∈ lgcClassST s t := by simp
+
 theorem mem_lgcClassST_bernoulliReflection_iff {s t : ℝ≥0∞} (b : ℕ → Bool)
     (p : ℕ → unitInterval) : bernoulliReflection b p ∈ lgcClassST s t ↔ p ∈ lgcClassST s t := by
   simp
+
 theorem lgcClassST_subset_isInDotLGC {s t : ℝ≥0∞} (ht : t < ⊤) :
     lgcClassST s t ⊆ {p | IsInDotLGC p} := fun _ hp ↦ lt_of_le_of_lt hp.2 ht
 
@@ -430,6 +516,7 @@ theorem lgcS_eq_lgcOrdS_of_antitone {p : ℕ → unitInterval}
 private lemma log_add_two_le_log_add_one {j m : ℕ} (hj : j < m) :
     Real.log ((j : ℝ) + 2) ≤ Real.log ((m : ℝ) + 1) :=
   Real.log_le_log (by positivity) (by exact_mod_cast (by omega : j + 2 ≤ m + 1))
+
 private lemma cast_pred_add_two {m : ℕ} (hm : 1 ≤ m) :
     ((m - 1 : ℕ) : ℝ) + 2 = (m : ℝ) + 1 := by
   exact_mod_cast (show (m - 1 : ℕ) + 2 = m + 1 by omega)
@@ -437,10 +524,13 @@ private lemma cast_pred_add_two {m : ℕ} (hm : 1 ≤ m) :
 /-- Step profile taking value $q$ on $\{0, \dots, m - 1\}$ and $0$ on $\{m, m + 1, \dots\}$. -/
 def lgcStepProfile (m : ℕ) (q : unitInterval) : ℕ → unitInterval :=
   fun j ↦ if j < m then q else 0
+
 lemma lgcStepProfile_def (m : ℕ) (q : unitInterval) :
     lgcStepProfile m q = fun j ↦ if j < m then q else 0 := by rfl
+
 @[simp, grind =] theorem lgcStepProfile_apply (m : ℕ) (q : unitInterval) (j : ℕ) :
     lgcStepProfile m q j = if j < m then q else 0 := by rfl
+
 @[simp, grind =] theorem lgcStepProfile_zero (q : unitInterval) :
     lgcStepProfile 0 q = fun _ ↦ 0 := by funext j; simp
 
@@ -487,12 +577,15 @@ theorem lgcT_lgcStepProfile {m : ℕ} (hm : 1 ≤ m) {q : unitInterval}
 indices in $\{0, \dots, m - 1\}$, and $0$ beyond $m$. -/
 def lgcBumpProfile (m k : ℕ) (q q' : unitInterval) : ℕ → unitInterval :=
   fun j ↦ if j = k ∧ k < m then q' else if j < m then q else 0
+
 lemma lgcBumpProfile_def (m k : ℕ) (q q' : unitInterval) :
     lgcBumpProfile m k q q' =
       fun j ↦ if j = k ∧ k < m then q' else if j < m then q else 0 := by rfl
+
 @[simp, grind =] theorem lgcBumpProfile_apply (m k : ℕ) (q q' : unitInterval) (j : ℕ) :
     lgcBumpProfile m k q q' j =
       if j = k ∧ k < m then q' else if j < m then q else 0 := by rfl
+
 @[simp, grind =] theorem lgcBumpProfile_self_eq_step (m : ℕ) (q q' : unitInterval) :
     lgcBumpProfile m m q q' = lgcStepProfile m q := by funext j; simp
 
@@ -847,14 +940,19 @@ theorem tsum_ofReal_foldedProb_pow_eq_top_of_lgcT_eq_top {p : ℕ → unitInterv
 
 @[simp, grind =] theorem lgcT_const_zero : lgcT (fun _ ↦ (0 : unitInterval)) = 0 :=
   le_antisymm ((lgcT_le_lgcOrdT _).trans_eq (by simp [lgcOrdT_def])) zero_le
+
 @[simp, grind =] theorem lgcT_const_one : lgcT (fun _ ↦ (1 : unitInterval)) = 0 :=
   le_antisymm ((lgcT_le_lgcOrdT _).trans_eq (by simp [lgcOrdT_def])) zero_le
+
 @[simp, grind =] theorem lgcS_const_zero : lgcS (fun _ ↦ (0 : unitInterval)) = 0 :=
   le_antisymm ((lgcS_le_lgcT _).trans (by simp)) zero_le
+
 @[simp, grind =] theorem lgcS_const_one : lgcS (fun _ ↦ (1 : unitInterval)) = 0 :=
   le_antisymm ((lgcS_le_lgcT _).trans (by simp)) zero_le
+
 theorem isInDotLGC_const_zero : IsInDotLGC (fun _ ↦ (0 : unitInterval)) := by
   rw [isInDotLGC_iff, lgcT_const_zero]; exact ENNReal.zero_lt_top
+
 theorem isInDotLGC_const_one : IsInDotLGC (fun _ ↦ (1 : unitInterval)) := by
   rw [isInDotLGC_iff, lgcT_const_one]; exact ENNReal.zero_lt_top
 
@@ -874,13 +972,16 @@ def geometricHalfProfile (j : ℕ) : unitInterval :=
   ⟨(1 / 2 : ℝ) ^ (j + 1), by positivity,
     (pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 1 ≤ j + 1 by omega)).trans
       (by norm_num)⟩
+
 @[simp, grind =] theorem coe_geometricHalfProfile (j : ℕ) :
     (geometricHalfProfile j : ℝ) = (1 / 2 : ℝ) ^ (j + 1) := by rfl
+
 @[simp, grind =] theorem foldedProb_geometricHalfProfile (j : ℕ) :
     foldedProb (geometricHalfProfile j) = geometricHalfProfile j :=
   foldedProb_of_le_half <|
     (pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 1 ≤ j + 1 by omega)).trans_eq
       (pow_one _)
+
 theorem foldedProb_geometricHalfProfile_pos (j : ℕ) :
     0 < (foldedProb (geometricHalfProfile j) : ℝ) := by
   rw [foldedProb_geometricHalfProfile, coe_geometricHalfProfile]; positivity

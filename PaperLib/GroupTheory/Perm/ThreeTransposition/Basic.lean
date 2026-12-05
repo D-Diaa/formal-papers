@@ -116,21 +116,30 @@ namespace IsNTranspositionGroup
 variable {G : Type*} [Group G] {n : ℕ} {D : Set G}
 
 theorem three_le (h : IsNTranspositionGroup n G D) : 3 ≤ n := h.1
+
 theorem orderOf_eq_two (h : IsNTranspositionGroup n G D) {d : G} (hd : d ∈ D) :
     orderOf d = 2 := h.2.1 d hd
+
 theorem sq_eq_one (h : IsNTranspositionGroup n G D) {d : G} (hd : d ∈ D) : d ^ 2 = 1 :=
   pow_orderOf_eq_one d ▸ (h.orderOf_eq_two hd ▸ rfl)
+
 theorem mul_self_eq_one (h : IsNTranspositionGroup n G D) {d : G} (hd : d ∈ D) : d * d = 1 := by
   rw [← pow_two]; exact h.sq_eq_one hd
+
 theorem inv_eq_self (h : IsNTranspositionGroup n G D) {d : G} (hd : d ∈ D) : d⁻¹ = d :=
   inv_eq_of_mul_eq_one_right (h.mul_self_eq_one hd)
+
 theorem ne_one (h : IsNTranspositionGroup n G D) {d : G} (hd : d ∈ D) : d ≠ 1 := by
   intro hd1; have ho := h.orderOf_eq_two hd; rw [hd1, orderOf_one] at ho; omega
+
 theorem conj_mem (h : IsNTranspositionGroup n G D) (g : G) {d : G} (hd : d ∈ D) :
     g * d * g⁻¹ ∈ D := h.2.2.1 g d hd
+
 theorem closure_eq_top (h : IsNTranspositionGroup n G D) : Subgroup.closure D = ⊤ := h.2.2.2.1
+
 theorem orderOf_mul_pos (h : IsNTranspositionGroup n G D) {d₁ d₂ : G}
     (h₁ : d₁ ∈ D) (h₂ : d₂ ∈ D) : 0 < orderOf (d₁ * d₂) := (h.2.2.2.2 d₁ h₁ d₂ h₂).1
+
 theorem orderOf_mul_le (h : IsNTranspositionGroup n G D) {d₁ d₂ : G}
     (h₁ : d₁ ∈ D) (h₂ : d₂ ∈ D) : orderOf (d₁ * d₂) ≤ n := (h.2.2.2.2 d₁ h₁ d₂ h₂).2
 
@@ -228,8 +237,11 @@ instance : MulEquivClass (TranspositionMulEquiv G D G' D') G G' where
 
 @[simp] theorem toMulEquiv_apply (e : TranspositionMulEquiv G D G' D') (x : G) :
     e.toMulEquiv x = e x := rfl
+
 @[simp] theorem map_set (e : TranspositionMulEquiv G D G' D') : e '' D = D' := e.map_set'
+
 @[simp] theorem toMulEquiv_refl : (refl G D).toMulEquiv = MulEquiv.refl G := rfl
+
 @[simp] theorem refl_apply (x : G) : refl G D x = x := rfl
 
 /-- The inverse of a `TranspositionMulEquiv`. -/
@@ -247,8 +259,10 @@ def symm (e : TranspositionMulEquiv G D G' D') : TranspositionMulEquiv G' D' G D
 
 @[simp] theorem toMulEquiv_symm (e : TranspositionMulEquiv G D G' D') :
     e.symm.toMulEquiv = e.toMulEquiv.symm := rfl
+
 @[simp] theorem symm_apply_apply (e : TranspositionMulEquiv G D G' D') (x : G) :
     e.symm (e x) = x := e.toMulEquiv.symm_apply_apply x
+
 @[simp] theorem apply_symm_apply (e : TranspositionMulEquiv G D G' D') (y : G') :
     e (e.symm y) = y := e.toMulEquiv.apply_symm_apply y
 
@@ -269,6 +283,7 @@ def trans (e₁ : TranspositionMulEquiv G D G' D')
 @[simp] theorem toMulEquiv_trans (e₁ : TranspositionMulEquiv G D G' D')
     (e₂ : TranspositionMulEquiv G' D' G'' D'') :
     (e₁.trans e₂).toMulEquiv = e₁.toMulEquiv.trans e₂.toMulEquiv := rfl
+
 @[simp] theorem trans_apply (e₁ : TranspositionMulEquiv G D G' D')
     (e₂ : TranspositionMulEquiv G' D' G'' D'') (x : G) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
 

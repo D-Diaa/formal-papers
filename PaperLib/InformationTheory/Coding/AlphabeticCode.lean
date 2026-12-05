@@ -495,6 +495,7 @@ def leaves : LeafBinaryTree α → List α
 
 /-- Leaves of a singleton tree. -/
 @[simp, grind =] lemma leaves_leaf (a : α) : (leaf a).leaves = [a] := (rfl)
+
 /-- Leaves of a branch node. -/
 @[simp, grind =] lemma leaves_node (l r : LeafBinaryTree α) :
     (node l r).leaves = l.leaves ++ r.leaves := (rfl)
@@ -518,6 +519,7 @@ def codePairs : LeafBinaryTree α → List (α × List Bool)
 
 /-- Code pairs of a leaf. -/
 @[simp, grind =] lemma codePairs_leaf (a : α) : (leaf a).codePairs = [(a, [])] := (rfl)
+
 /-- Code pairs of an internal node. -/
 @[simp, grind =] lemma codePairs_node (l r : LeafBinaryTree α) :
     (node l r).codePairs =
@@ -539,6 +541,7 @@ def weightSum (w : α → ℝ) : LeafBinaryTree α → ℝ
 
 /-- Weight sum of a leaf. -/
 @[simp, grind =] lemma weightSum_leaf (w : α → ℝ) (a : α) : (leaf a).weightSum w = w a := (rfl)
+
 /-- Weight sum of an internal node. -/
 @[simp, grind =] lemma weightSum_node (w : α → ℝ) (l r : LeafBinaryTree α) :
     (node l r).weightSum w = l.weightSum w + r.weightSum w := (rfl)
@@ -559,6 +562,7 @@ def weightedPathLength (w : α → ℝ) : LeafBinaryTree α → ℝ
 /-- Weighted path length of a leaf is zero. -/
 @[simp, grind =] lemma weightedPathLength_leaf (w : α → ℝ) (a : α) :
     (leaf a).weightedPathLength w = 0 := (rfl)
+
 /-- Weighted path length of an internal node. -/
 @[simp, grind =] lemma weightedPathLength_node (w : α → ℝ) (l r : LeafBinaryTree α) :
     (node l r).weightedPathLength w =

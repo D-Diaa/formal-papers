@@ -194,11 +194,14 @@ private lemma isQuotientMap_mk :
 /-- `CollarAmalgamation.inl` is continuous. -/
 theorem continuous_inl : Continuous (inl R₁ L₂) :=
   (isQuotientMap_mk R₁ L₂).continuous.comp _root_.continuous_inl
+
 /-- `CollarAmalgamation.inr` is continuous. -/
 theorem continuous_inr : Continuous (inr R₁ L₂) :=
   (isQuotientMap_mk R₁ L₂).continuous.comp _root_.continuous_inr
+
 /-- `CollarAmalgamation.inl` is injective. -/
 theorem injective_inl : Function.Injective (inl R₁ L₂) := fun _ _ h ↦ Quotient.exact h
+
 /-- `CollarAmalgamation.inr` is injective. -/
 theorem injective_inr : Function.Injective (inr R₁ L₂) := fun _ _ h ↦ Quotient.exact h
 

@@ -135,38 +135,48 @@ theorem isPartialMVEmbedding_iff {S : Set A} {f : A → B} :
 /-- Underlying injectivity on `S` of a strong partial MV-embedding. -/
 theorem IsPartialMVEmbedding.injOn {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f) :
     Set.InjOn f S := hf.1
+
 /-- Order reflection and preservation on `S` of a strong partial MV-embedding. -/
 theorem IsPartialMVEmbedding.mvLe_iff {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) : mvLe (f a) (f b) ↔ mvLe a b := hf.2.1 a ha b hb
+
 /-- Preservation of `mvZero` when `mvZero ∈ S`. -/
 theorem IsPartialMVEmbedding.map_mvZero {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     (h0 : mvZero ∈ S) : f mvZero = mvZero := hf.2.2.1 h0
+
 /-- Preservation of `mvOne` when `mvOne ∈ S`. -/
 theorem IsPartialMVEmbedding.map_mvOne {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     (h1 : mvOne ∈ S) : f mvOne = mvOne := hf.2.2.2.1 h1
+
 /-- Preservation of `mvNeg` when operand and negation belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvNeg {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a : A} (ha : a ∈ S) (hna : mvNeg a ∈ S) : f (mvNeg a) = mvNeg (f a) := hf.2.2.2.2.1 a ha hna
+
 /-- Preservation of `mvAdd` when operands and Łukasiewicz sum belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvAdd {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) (hab : mvAdd a b ∈ S) :
     f (mvAdd a b) = mvAdd (f a) (f b) := hf.2.2.2.2.2.1 a ha b hb hab
+
 /-- Preservation of `mvImp` when operands and Łukasiewicz implication belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvImp {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) (hab : mvImp a b ∈ S) :
     f (mvImp a b) = mvImp (f a) (f b) := hf.2.2.2.2.2.2.1 a ha b hb hab
+
 /-- Preservation of `mvMul` when operands and Łukasiewicz product belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvMul {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) (hab : mvMul a b ∈ S) :
     f (mvMul a b) = mvMul (f a) (f b) := hf.2.2.2.2.2.2.2.1 a ha b hb hab
+
 /-- Preservation of `mvSub` when operands and truncated difference belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvSub {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) (hab : mvSub a b ∈ S) :
     f (mvSub a b) = mvSub (f a) (f b) := hf.2.2.2.2.2.2.2.2.1 a ha b hb hab
+
 /-- Preservation of `mvSup` when operands and join belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvSup {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) (hab : mvSup a b ∈ S) :
     f (mvSup a b) = mvSup (f a) (f b) := hf.2.2.2.2.2.2.2.2.2.1 a ha b hb hab
+
 /-- Preservation of `mvInf` when operands and meet belong to `S`. -/
 theorem IsPartialMVEmbedding.map_mvInf {S : Set A} {f : A → B} (hf : IsPartialMVEmbedding S f)
     {a b : A} (ha : a ∈ S) (hb : b ∈ S) (hab : mvInf a b ∈ S) :

@@ -258,49 +258,65 @@ instance instModule : Module ℝ (FortetMourierMeasure X) where
 
 @[simp, grind =] theorem toSignedMeasure_zero :
     (0 : FortetMourierMeasure X).toSignedMeasure = 0 := rfl
+
 @[simp, grind =] theorem toSignedMeasure_add (μ ν : FortetMourierMeasure X) :
     (μ + ν).toSignedMeasure = μ.toSignedMeasure + ν.toSignedMeasure := rfl
+
 @[simp, grind =] theorem toSignedMeasure_neg (μ : FortetMourierMeasure X) :
     (-μ).toSignedMeasure = -μ.toSignedMeasure := rfl
+
 @[simp, grind =] theorem toSignedMeasure_sub (μ ν : FortetMourierMeasure X) :
     (μ - ν).toSignedMeasure = μ.toSignedMeasure - ν.toSignedMeasure := rfl
+
 @[simp, grind =] theorem toSignedMeasure_smul (c : ℝ) (μ : FortetMourierMeasure X) :
     (c • μ).toSignedMeasure = c • μ.toSignedMeasure := rfl
 
 @[simp, grind =] theorem zero_apply (s : Set X) : (0 : FortetMourierMeasure X) s = 0 := rfl
+
 @[simp, grind =] theorem add_apply (μ ν : FortetMourierMeasure X) (s : Set X) :
     (μ + ν) s = μ s + ν s := rfl
+
 @[simp, grind =] theorem neg_apply (μ : FortetMourierMeasure X) (s : Set X) : (-μ) s = -μ s := rfl
+
 @[simp, grind =] theorem sub_apply (μ ν : FortetMourierMeasure X) (s : Set X) :
     (μ - ν) s = μ s - ν s := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℝ) (μ : FortetMourierMeasure X) (s : Set X) :
     (c • μ) s = c * μ s := rfl
 
 @[simp, grind =] theorem toRadonSignedMeasure_zero :
     (0 : FortetMourierMeasure X).toRadonSignedMeasure = 0 := by ext s; simp
+
 @[simp, grind =] theorem toRadonSignedMeasure_add (μ ν : FortetMourierMeasure X) :
     (μ + ν).toRadonSignedMeasure = μ.toRadonSignedMeasure + ν.toRadonSignedMeasure := by
   ext s; simp
+
 @[simp, grind =] theorem toRadonSignedMeasure_neg (μ : FortetMourierMeasure X) :
     (-μ).toRadonSignedMeasure = -μ.toRadonSignedMeasure := by ext s; simp
+
 @[simp, grind =] theorem toRadonSignedMeasure_sub (μ ν : FortetMourierMeasure X) :
     (μ - ν).toRadonSignedMeasure = μ.toRadonSignedMeasure - ν.toRadonSignedMeasure := by
   ext s; simp
+
 @[simp, grind =] theorem toRadonSignedMeasure_smul (c : ℝ) (μ : FortetMourierMeasure X) :
     (c • μ).toRadonSignedMeasure = c • μ.toRadonSignedMeasure := by ext s; simp
 
 @[simp, grind =] theorem ofRadonSignedMeasure_zero :
     ofRadonSignedMeasure (0 : RadonSignedMeasure X) = 0 := by
   ext s hs; simp
+
 @[simp, grind =] theorem ofRadonSignedMeasure_add (μ ν : RadonSignedMeasure X) :
     ofRadonSignedMeasure (μ + ν) = ofRadonSignedMeasure μ + ofRadonSignedMeasure ν := by
   ext s hs; simp
+
 @[simp, grind =] theorem ofRadonSignedMeasure_neg (μ : RadonSignedMeasure X) :
     ofRadonSignedMeasure (-μ) = -ofRadonSignedMeasure μ := by
   ext s hs; simp
+
 @[simp, grind =] theorem ofRadonSignedMeasure_sub (μ ν : RadonSignedMeasure X) :
     ofRadonSignedMeasure (μ - ν) = ofRadonSignedMeasure μ - ofRadonSignedMeasure ν := by
   ext s hs; simp
+
 @[simp, grind =] theorem ofRadonSignedMeasure_smul (c : ℝ) (μ : RadonSignedMeasure X) :
     ofRadonSignedMeasure (c • μ) = c • ofRadonSignedMeasure μ := by
   ext s hs; simp
@@ -334,23 +350,30 @@ theorem norm_toRadonSignedMeasure (μ : FortetMourierMeasure X) :
     ‖μ.toRadonSignedMeasure‖ = μ.tvNorm := rfl
 
 theorem tvNorm_nonneg (μ : FortetMourierMeasure X) : 0 ≤ μ.tvNorm := norm_nonneg _
+
 @[simp, grind =] theorem tvNorm_zero : (0 : FortetMourierMeasure X).tvNorm = 0 := by
   rw [← norm_toRadonSignedMeasure, toRadonSignedMeasure_zero, norm_zero]
+
 @[simp, grind =] theorem tvNorm_neg (μ : FortetMourierMeasure X) : (-μ).tvNorm = μ.tvNorm := by
   rw [← norm_toRadonSignedMeasure, toRadonSignedMeasure_neg, norm_neg, norm_toRadonSignedMeasure]
+
 theorem tvNorm_add_le (μ ν : FortetMourierMeasure X) : (μ + ν).tvNorm ≤ μ.tvNorm + ν.tvNorm := by
   rw [← norm_toRadonSignedMeasure, toRadonSignedMeasure_add]; exact norm_add_le _ _
+
 @[simp, grind =] theorem tvNorm_smul (c : ℝ) (μ : FortetMourierMeasure X) :
     (c • μ).tvNorm = |c| * μ.tvNorm := by
   rw [← norm_toRadonSignedMeasure, toRadonSignedMeasure_smul, norm_smul, Real.norm_eq_abs,
     norm_toRadonSignedMeasure]
+
 @[simp] theorem tvNorm_ofMeasure (ρ : Measure X) [IsFiniteMeasure ρ] :
     (ofMeasure ρ).tvNorm = ρ.real Set.univ := by
   rw [← norm_toRadonSignedMeasure, toRadonSignedMeasure_ofMeasure,
     RadonSignedMeasure.norm_ofMeasure]
+
 @[simp] theorem tvNorm_ofFiniteMeasure (ρ : FiniteMeasure X) :
     (ofFiniteMeasure ρ).tvNorm = (ρ : Measure X).real Set.univ :=
   tvNorm_ofMeasure (ρ : Measure X)
+
 @[simp] theorem tvNorm_dirac (x : X) : (dirac x).tvNorm = 1 := by
   rw [dirac_def, tvNorm_ofMeasure, measureReal_def]; simp
 
@@ -399,6 +422,7 @@ theorem negPart_def (μ : FortetMourierMeasure X) :
     μ.negPart = ofMeasure μ.toSignedMeasure.toJordanDecomposition.negPart := rfl
 
 theorem posPart_nonneg (μ : FortetMourierMeasure X) : 0 ≤ μ.posPart := ofMeasure_nonneg _
+
 theorem negPart_nonneg (μ : FortetMourierMeasure X) : 0 ≤ μ.negPart := ofMeasure_nonneg _
 
 theorem posPart_sub_negPart (μ : FortetMourierMeasure X) : μ.posPart - μ.negPart = μ := by

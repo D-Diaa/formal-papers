@@ -60,10 +60,12 @@ variable {X : Scheme.{u}}
 of `P : CochainComplex X.Modules ℤ` has nonzero stalk. -/
 def homologicalSupport (X : Scheme.{u}) (P : CochainComplex X.Modules.{u} ℤ) : Set X :=
   {x : X | ∃ n : ℤ, ¬ IsZero ((P.homology n).presheaf.stalk x)}
+
 /-- Definitional unfolding of `AlgebraicGeometry.homologicalSupport`. -/
 lemma homologicalSupport_def (X : Scheme.{u}) (P : CochainComplex X.Modules.{u} ℤ) :
     homologicalSupport X P =
       {x : X | ∃ n : ℤ, ¬ IsZero ((P.homology n).presheaf.stalk x)} := rfl
+
 /-- Membership criterion for the homological support `homologicalSupport X P`. -/
 @[simp, grind =] lemma mem_homologicalSupport_iff
     (P : CochainComplex X.Modules.{u} ℤ) (x : X) :
@@ -73,15 +75,18 @@ private noncomputable def stalkOfModules (X : Scheme.{u}) (x : X) :
     X.Modules.{u} ⥤ AddCommGrpCat.{u} :=
   TauCeti.AlgebraicGeometry.Scheme.Modules.toSheaf X ⋙
     TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x
+
 private lemma isZero_stalk_of_isZero {M : X.Modules.{u}} (hM : IsZero M) (x : X) :
     IsZero (M.presheaf.stalk x) := AddCommGrpCat.isZero_iff_subsingleton.mpr ⟨fun s₁ s₂ ↦ by
   have hz : ∀ s : M.presheaf.stalk x, s = 0 := fun s ↦ by
     obtain ⟨U, _, m, rfl⟩ := M.presheaf.exists_germ_eq s
     rw [show m = 0 from congrArg (fun φ : M ⟶ M ↦ φ.app U m) (hM.eq_of_src (𝟙 M) 0), map_zero]
   exact (hz s₁).trans (hz s₂).symm⟩
+
 private lemma isZero_stalk_iff_of_iso {M N : X.Modules.{u}} (e : M ≅ N) (x : X) :
     IsZero (M.presheaf.stalk x) ↔ IsZero (N.presheaf.stalk x) :=
   ((stalkOfModules X x).mapIso e).isZero_iff
+
 private lemma isZero_stalk_biprod_iff (M N : X.Modules.{u}) (x : X) :
     IsZero ((M ⊞ N).presheaf.stalk x) ↔
       IsZero (M.presheaf.stalk x) ∧ IsZero (N.presheaf.stalk x) := by
@@ -118,15 +123,18 @@ theorem homologicalSupport_of_isZero {P : CochainComplex X.Modules.{u} ℤ} (hP 
     not_not]
   exact fun n ↦ isZero_stalk_of_isZero
     ((HomologicalComplex.homologyFunctor X.Modules.{u} (.up ℤ) n).map_isZero hP) x
+
 /-- The zero complex has empty homological support. -/
 @[simp, grind =] theorem homologicalSupport_zero (X : Scheme.{u}) :
     homologicalSupport X (0 : CochainComplex X.Modules.{u} ℤ) = ∅ :=
   homologicalSupport_of_isZero (isZero_zero _)
+
 /-- Isomorphic cochain complexes have identical homological support. -/
 theorem homologicalSupport_iso {P Q : CochainComplex X.Modules.{u} ℤ} (e : P ≅ Q) :
     homologicalSupport X P = homologicalSupport X Q := by
   ext x; exact exists_congr fun n ↦ not_congr <| isZero_stalk_iff_of_iso
     ((HomologicalComplex.homologyFunctor X.Modules.{u} (.up ℤ) n).mapIso e) x
+
 /-- Shifting a cochain complex by `k : ℤ` preserves its homological support. -/
 @[simp, grind =] theorem homologicalSupport_shift (P : CochainComplex X.Modules.{u} ℤ) (k : ℤ) :
     homologicalSupport X (P⟦k⟧) = homologicalSupport X P := by
@@ -135,6 +143,7 @@ theorem homologicalSupport_iso {P Q : CochainComplex X.Modules.{u} ℤ} (e : P �
       ((H0.shiftIso k n (n + k) (by lia)).app P) x).mpr h0)⟩,
     fun ⟨m, hm⟩ ↦ ⟨m - k, fun h0 ↦ hm ((isZero_stalk_iff_of_iso
       ((H0.shiftIso k (m - k) m (by lia)).app P) x).mp h0)⟩⟩
+
 /-- The homological support of a binary biproduct of complexes is the union of their supports. -/
 @[simp, grind =] theorem homologicalSupport_biprod (P Q : CochainComplex X.Modules.{u} ℤ) :
     homologicalSupport X (P ⊞ Q) = homologicalSupport X P ∪ homologicalSupport X Q := by
@@ -150,6 +159,7 @@ theorem homologicalSupport_iso {P Q : CochainComplex X.Modules.{u} ℤ} (e : P �
   exact ⟨fun ⟨n, hn⟩ ↦ (not_and_or.mp ((hb n).not.mp hn)).imp (⟨n, ·⟩) (⟨n, ·⟩),
     fun h ↦ h.elim (fun ⟨n, hn⟩ ↦ ⟨n, fun h0 ↦ hn ((hb n).mp h0).1⟩)
       (fun ⟨n, hn⟩ ↦ ⟨n, fun h0 ↦ hn ((hb n).mp h0).2⟩)⟩
+
 /-- On any scheme `X`, `𝒪_X[k]` has full homological support `Set.univ`. -/
 @[simp, grind =] theorem homologicalSupport_single_unit (X : Scheme.{u}) (k : ℤ) :
     homologicalSupport X ((CochainComplex.singleFunctor X.Modules.{u} k).obj
@@ -166,6 +176,7 @@ theorem homologicalSupport_iso {P Q : CochainComplex X.Modules.{u} ℤ} (e : P �
     simpa only [map_one, map_zero] using hW
   exact one_ne_zero (by
     simpa only [map_one, map_zero] using congrArg (X.presheaf.germ W x hxW).hom h10)
+
 /-- On `Spec (.of ℤ)`, `𝒪[0]` has support `Set.univ` while `0` has support `∅`. -/
 theorem homologicalSupport_single_unit_ne_zero_specInt :
     homologicalSupport (Spec (.of ℤ)) ((CochainComplex.singleFunctor (Spec (.of ℤ)).Modules 0).obj
@@ -178,56 +189,70 @@ section SpecializationClosed
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- A subset `S` of `X` is **specialization-closed** if `y ∈ S` implies `closure {y} ⊆ S`. -/
 def IsSpecializationClosed (S : Set X) : Prop := ∀ ⦃y : X⦄, y ∈ S → closure ({y} : Set X) ⊆ S
+
 /-- Definitional unfolding of `AlgebraicGeometry.IsSpecializationClosed`. -/
 lemma isSpecializationClosed_def (S : Set X) :
     IsSpecializationClosed S = (∀ ⦃y : X⦄, y ∈ S → closure ({y} : Set X) ⊆ S) := rfl
+
 /-- Characterization of `IsSpecializationClosed S` via point closures. -/
 @[grind =] lemma isSpecializationClosed_iff {S : Set X} :
     IsSpecializationClosed S ↔ ∀ ⦃y : X⦄, y ∈ S → closure ({y} : Set X) ⊆ S := Iff.rfl
+
 /-- Specialization-closedness via the specialization preorder `y ⤳ z`. -/
 theorem isSpecializationClosed_iff_specializes {S : Set X} :
     IsSpecializationClosed S ↔ ∀ ⦃y z : X⦄, y ∈ S → y ⤳ z → z ∈ S :=
   ⟨fun h _ _ hy hyz ↦ h hy (specializes_iff_mem_closure.mp hyz),
     fun h _ hy _ hz ↦ h hy (specializes_iff_mem_closure.mpr hz)⟩
+
 /-- Every closed subset is specialization-closed. -/
 theorem IsClosed.isSpecializationClosed {S : Set X} (hS : IsClosed S) : IsSpecializationClosed S :=
   fun _ hy ↦ hS.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hy)
+
 /-- The empty subset is specialization-closed. -/
 theorem isSpecializationClosed_empty : IsSpecializationClosed (∅ : Set X) :=
   IsClosed.isSpecializationClosed isClosed_empty
+
 /-- The whole space is specialization-closed. -/
 theorem isSpecializationClosed_univ : IsSpecializationClosed (Set.univ : Set X) :=
   IsClosed.isSpecializationClosed isClosed_univ
+
 /-- Binary union of specialization-closed subsets is specialization-closed. -/
 theorem IsSpecializationClosed.union {S T : Set X} (hS : IsSpecializationClosed S)
     (hT : IsSpecializationClosed T) : IsSpecializationClosed (S ∪ T) :=
   fun _ hy ↦ hy.elim (fun h ↦ (hS h).trans Set.subset_union_left)
     (fun h ↦ (hT h).trans Set.subset_union_right)
+
 /-- Arbitrary union `⋃₀ 𝒮` of specialization-closed subsets is specialization-closed. -/
 theorem IsSpecializationClosed.sUnion {𝒮 : Set (Set X)}
     (h𝒮 : ∀ S ∈ 𝒮, IsSpecializationClosed S) : IsSpecializationClosed (⋃₀ 𝒮) :=
   fun _ ⟨S, hS, hyS⟩ ↦ (h𝒮 S hS hyS).trans (Set.subset_sUnion_of_mem hS)
+
 /-- Indexed union `⋃ i, S i` of specialization-closed subsets is specialization-closed. -/
 theorem IsSpecializationClosed.iUnion {ι : Sort*} {S : ι → Set X}
     (hS : ∀ i, IsSpecializationClosed (S i)) : IsSpecializationClosed (⋃ i, S i) :=
   fun _ hy ↦ let ⟨i, hyi⟩ := Set.mem_iUnion.mp hy; (hS i hyi).trans (Set.subset_iUnion S i)
+
 /-- Binary intersection of specialization-closed subsets is specialization-closed. -/
 theorem IsSpecializationClosed.inter {S T : Set X} (hS : IsSpecializationClosed S)
     (hT : IsSpecializationClosed T) : IsSpecializationClosed (S ∩ T) :=
   fun _ ⟨hyS, hyT⟩ ↦ Set.subset_inter (hS hyS) (hT hyT)
+
 /-- Arbitrary intersection `⋂₀ 𝒮` of specialization-closed subsets is specialization-closed. -/
 theorem IsSpecializationClosed.sInter {𝒮 : Set (Set X)}
     (h𝒮 : ∀ S ∈ 𝒮, IsSpecializationClosed S) : IsSpecializationClosed (⋂₀ 𝒮) :=
   fun _ hy _ hz S hS ↦ h𝒮 S hS (hy S hS) hz
+
 /-- Indexed intersection `⋂ i, S i` of specialization-closed subsets is specialization-closed. -/
 theorem IsSpecializationClosed.iInter {ι : Sort*} {S : ι → Set X}
     (hS : ∀ i, IsSpecializationClosed (S i)) : IsSpecializationClosed (⋂ i, S i) :=
   fun _ hy _ hz ↦ Set.mem_iInter.mpr fun i ↦ hS i (Set.mem_iInter.mp hy i) hz
+
 /-- Preimage of a specialization-closed subset along a continuous map is specialization-closed. -/
 theorem IsSpecializationClosed.preimage {f : X → Y} (hf : Continuous f) {S : Set Y}
     (hS : IsSpecializationClosed S) : IsSpecializationClosed (f ⁻¹' S) :=
   isSpecializationClosed_iff_specializes.mpr fun _ _ hy hyz ↦
     isSpecializationClosed_iff_specializes.mp hS hy (hyz.map hf)
+
 /-- Positive witness on `PrimeSpectrum ℤ`: the closed point `(2)` is specialization-closed. -/
 theorem exists_primeSpectrumInt_spanTwo_isSpecializationClosed :
     ∃ p : PrimeSpectrum ℤ, p.asIdeal = Ideal.span {(2 : ℤ)} ∧
@@ -236,6 +261,7 @@ theorem exists_primeSpectrumInt_spanTwo_isSpecializationClosed :
   exact ⟨⟨Ideal.span {(2 : ℤ)}, (Ideal.span_singleton_prime (by norm_num)).mpr hp2⟩, rfl,
     IsClosed.isSpecializationClosed <| (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).mpr
       (PrincipalIdealRing.isMaximal_of_irreducible hp2.irreducible)⟩
+
 /-- Negative witness on `PrimeSpectrum ℤ`: `{(0)}` fails specialization-closedness via `(0) ⤳ (2)`.
 -/
 theorem not_isSpecializationClosed_singleton_bot_primeSpectrumInt :
@@ -267,12 +293,15 @@ def comapHomeomorph : BalmerSpectrum D ≃ₜ BalmerSpectrum C where
   right_inv P := by ext X; exact P.carrier.prop_iff_of_iso (e.unitIso.app X).symm
   continuous_toFun := (comap e.functor).continuous
   continuous_invFun := (comap e.inverse).continuous
+
 /-- Definitional unfolding of `BalmerSpectrum.comapHomeomorph`. -/
 lemma comapHomeomorph_def :
     (comapHomeomorph e : BalmerSpectrum D → BalmerSpectrum C) = comap e.functor := rfl
+
 /-- Forward action of `comapHomeomorph e` on `BalmerSpectrum D`. -/
 @[simp, grind =] lemma comapHomeomorph_apply (Q : BalmerSpectrum D) :
     comapHomeomorph e Q = comap e.functor Q := rfl
+
 /-- Inverse action of `comapHomeomorph e` on `BalmerSpectrum C`. -/
 @[simp, grind =] lemma comapHomeomorph_symm_apply (P : BalmerSpectrum C) :
     (comapHomeomorph e).symm P = comap e.inverse P := rfl
@@ -293,6 +322,7 @@ class IsThomasonSupport (σ : C → Set X) : Prop extends IsBalmerSupport σ whe
   /-- Every radical thick tensor-ideal `I` is determined by the union of supports of its objects. -/
   mem_of_support_subset_iUnion (I : ObjectProperty C) [I.IsRadicalTensorIdeal] (P : C) :
     σ P ⊆ (⋃ Q ∈ {Q : C | I Q}, σ Q) → I P
+
 /-- Field-by-field characterization of `IsThomasonSupport σ`. -/
 @[grind =] lemma isThomasonSupport_iff (σ : C → Set X) :
     IsThomasonSupport σ ↔ IsBalmerSupport σ ∧ (∀ Z : Set X, IsClosed Z → ∃ P : C, σ P = Z) ∧
@@ -312,16 +342,19 @@ theorem isRadicalTensorIdeal_support_subset (hσ : IsBalmerSupport σ) (Y : Set 
     ext P; rw [iInf_apply, iInf_Prop_eq]
     exact ⟨fun h ⟨x, hxY⟩ hxP ↦ hxY (h hxP), fun h x hxP ↦ by_contra fun hxY ↦ h ⟨x, hxY⟩ hxP⟩
   rw [heq]; infer_instance
+
 /-- Under `IsBalmerSupport σ`, `⋃ Q ∈ {Q | I Q}, σ Q` is specialization-closed. -/
 theorem isSpecializationClosed_biUnion_support (hσ : IsBalmerSupport σ) (I : ObjectProperty C) :
     IsSpecializationClosed (⋃ Q ∈ {Q : C | I Q}, σ Q) :=
   IsSpecializationClosed.iUnion fun Q ↦
     IsSpecializationClosed.iUnion fun _ ↦ IsClosed.isSpecializationClosed (hσ.isClosed Q)
+
 /-- Under `IsThomasonSupport σ`, `I P ↔ σ P ⊆ ⋃ Q ∈ {Q | I Q}, σ Q` for radical thick ideals. -/
 theorem mem_iff_support_subset_biUnion (hσ : IsThomasonSupport σ)
     (I : ObjectProperty C) [I.IsRadicalTensorIdeal] (P : C) :
     I P ↔ σ P ⊆ ⋃ Q ∈ {Q : C | I Q}, σ Q :=
   ⟨fun hP ↦ Set.subset_biUnion_of_mem hP, hσ.mem_of_support_subset_iUnion I P⟩
+
 /-- Under `IsThomasonSupport σ` on a `T₀` space `X`, `toBalmerSpectrum` is injective. -/
 theorem injective_toBalmerSpectrum [T0Space X] (hσ : IsThomasonSupport σ) :
     Function.Injective hσ.toIsBalmerSupport.toBalmerSpectrum := fun x y hxy ↦ by
@@ -333,6 +366,7 @@ theorem injective_toBalmerSpectrum [T0Space X] (hσ : IsThomasonSupport σ) :
   exact Inseparable.eq (le_antisymm
     (specializes_iff_mem_closure.mpr ((hcl _ isClosed_closure).mp (subset_closure rfl)))
     (specializes_iff_mem_closure.mpr ((hcl _ isClosed_closure).mpr (subset_closure rfl))))
+
 /-- Under `IsThomasonSupport σ` on a Noetherian sober space `X`, `toBalmerSpectrum` is surjective.
 -/
 theorem surjective_toBalmerSpectrum [QuasiSober X] [NoetherianSpace X]
@@ -371,6 +405,7 @@ theorem surjective_toBalmerSpectrum [QuasiSober X] [NoetherianSpace X]
         (fun hsub ↦ hPQ (hσ.mem_of_support_subset_iUnion P.carrier Q hsub)) hxgen.mem),
       fun hPQ hxQ ↦ hZ𝒮 <| (hxgen.def ▸ (hσ.isClosed Q).closure_subset_iff.mpr
         (Set.singleton_subset_iff.mpr hxQ)).trans (Set.subset_biUnion_of_mem hPQ)⟩
+
 /-- Under `IsThomasonSupport σ` on a Noetherian sober space `X`, `toBalmerSpectrum` is closed.
 -/
 theorem isClosedMap_toBalmerSpectrum [QuasiSober X] [NoetherianSpace X]
@@ -398,10 +433,12 @@ def thomasonOrderIsoOfIsThomason {σ : C → Set X} (hσ : IsThomasonSupport σ)
       obtain ⟨P, hP⟩ := hσ.exists_support_eq_of_isClosed (closure ({y} : Set X)) isClosed_closure
       exact h P (show σ P ⊆ Y₁.1 from hP.symm ▸ Y₁.2 hy) (hP.symm ▸ subset_closure rfl),
     fun h P hP ↦ hP.trans h⟩
+
 /-- Forward action of `thomasonOrderIsoOfIsThomason hσ` on specialization-closed subsets. -/
 @[simp, grind =] lemma thomasonOrderIsoOfIsThomason_apply {σ : C → Set X}
     (hσ : IsThomasonSupport σ) (Y : {Y : Set X // IsSpecializationClosed Y}) (P : C) :
     (thomasonOrderIsoOfIsThomason hσ Y).1 P ↔ σ P ⊆ Y.1 := Iff.rfl
+
 /-- Inverse action of `thomasonOrderIsoOfIsThomason hσ` on radical thick tensor-ideals. -/
 @[simp, grind =] lemma thomasonOrderIsoOfIsThomason_symm_apply {σ : C → Set X}
     (hσ : IsThomasonSupport σ) (I : {I : ObjectProperty C // I.IsRadicalTensorIdeal}) :
@@ -416,6 +453,7 @@ noncomputable def balmerAgreementHomeomorphOfIsThomason [T0Space X] [QuasiSober 
     (Topology.IsClosedEmbedding.isClosedEmbedding_iff_continuous_injective_isClosedMap.mpr
       ⟨hσ.toIsBalmerSupport.toBalmerSpectrum.continuous, hσ.injective_toBalmerSpectrum,
         hσ.isClosedMap_toBalmerSpectrum⟩).isInducing
+
 /-- Evaluation of `balmerAgreementHomeomorphOfIsThomason hσ` at a point `x : X`. -/
 @[simp, grind =] lemma balmerAgreementHomeomorphOfIsThomason_apply [T0Space X] [QuasiSober X]
     [NoetherianSpace X] {σ : C → Set X} (hσ : IsThomasonSupport σ) (x : X) :
@@ -434,6 +472,7 @@ noncomputable def homeomorphOfTensorTriangulatedEquiv (hσX : IsThomasonSupport 
     [e.inverse.IsTriangulated] : X ≃ₜ Y :=
   (balmerAgreementHomeomorphOfIsThomason hσX).trans
     ((BalmerSpectrum.comapHomeomorph e).symm.trans (balmerAgreementHomeomorphOfIsThomason hσY).symm)
+
 /-- Evaluation of `homeomorphOfTensorTriangulatedEquiv` at a point `x : X`. -/
 @[simp, grind =] lemma homeomorphOfTensorTriangulatedEquiv_apply (hσX : IsThomasonSupport σX)
     (hσY : IsThomasonSupport σY) (e : C ≌ D) [e.functor.Monoidal] [Functor.CommShift e.functor ℤ]
@@ -451,13 +490,16 @@ section SupportWitnesses
 `Set.univ` otherwise. -/
 def periodicVectorSupportRat (P : PeriodicVectorCat ℚ) : Set (PrimeSpectrum ℚ) :=
   Set.ofPred fun _ ↦ ¬ IsZero P
+
 /-- Definitional unfolding of `AlgebraicGeometry.periodicVectorSupportRat`. -/
 lemma periodicVectorSupportRat_def (P : PeriodicVectorCat ℚ) :
     periodicVectorSupportRat P = Set.ofPred (fun _ ↦ ¬ IsZero P) := rfl
+
 /-- `periodicVectorSupportRat` sends every zero object of `PeriodicVectorCat ℚ` to `∅`. -/
 @[simp, grind =] lemma periodicVectorSupportRat_of_isZero {P : PeriodicVectorCat ℚ}
     (hP : IsZero P) : periodicVectorSupportRat P = ∅ := by
   ext _; simp [periodicVectorSupportRat, hP]
+
 /-- `periodicVectorSupportRat` sends every nonzero object of `PeriodicVectorCat ℚ` to `Set.univ`.
 -/
 @[simp, grind =] lemma periodicVectorSupportRat_of_not_isZero {P : PeriodicVectorCat ℚ}
@@ -537,6 +579,7 @@ class IsAffineSupport (σ : C → Set (PrimeSpectrum R)) : Prop where
     ∃ S : Set C, (Y : Set (PrimeSpectrum R)) = ⋂ P ∈ S, σ P
   /-- Support converts tensor products into intersections. -/
   tensor (P Q : C) : σ (P ⊗ Q) = σ P ∩ σ Q
+
 /-- Field-by-field characterization of `IsAffineSupport σ`. -/
 @[grind =] lemma isAffineSupport_iff (σ : C → Set (PrimeSpectrum R)) :
     IsAffineSupport σ ↔
@@ -561,10 +604,12 @@ theorem support_eq_of_ofObj_eq (hσ : IsAffineSupport σ) {P Q : C} (h : ofObj P
       (PrincipalThickSubcategory.carrier_le_carrier_iff.mpr h.le))
     ((hσ.principalThick_le_iff_subset P Q).mp
       (PrincipalThickSubcategory.carrier_le_carrier_iff.mpr h.ge))
+
 /-- Principal thick inclusion `ofObj Q ≤ ofObj P` holds iff `σ Q ⊆ σ P`. -/
 theorem ofObj_le_ofObj_iff (hσ : IsAffineSupport σ) (P Q : C) :
     ofObj Q ≤ ofObj P ↔ σ Q ⊆ σ P := by
   rw [← PrincipalThickSubcategory.carrier_le_carrier_iff]; exact hσ.principalThick_le_iff_subset P Q
+
 /-- The nonempty filtering subset of `PrincipalThickSubcategory C` attached to a closed set `Y`. -/
 def filteringOfClosed (hσ : IsAffineSupport σ) (Y : Closeds (PrimeSpectrum R)) :
     {F : Set (PrincipalThickSubcategory C) // IsFilteringSubset F ∧ F.Nonempty} :=
@@ -583,17 +628,20 @@ def filteringOfClosed (hσ : IsAffineSupport σ) (Y : Closeds (PrimeSpectrum R))
           exact Set.inter_subset_right⟩,
      ⟨ofObj (𝟙_ C), fun P hP ↦ by
         rw [← hσ.support_eq_of_ofObj_eq hP, hσ.unit]; exact Set.subset_univ _⟩⟩⟩
+
 /-- The closed subset of `PrimeSpectrum R` attached to a filtering subset `F`. -/
 def closedOfFiltering (hσ : IsAffineSupport σ)
     (F : {F : Set (PrincipalThickSubcategory C) // IsFilteringSubset F ∧ F.Nonempty}) :
     Closeds (PrimeSpectrum R) :=
   ⟨⋂ (P : C) (_ : ofObj P ∈ F.1), σ P,
     isClosed_iInter fun P ↦ isClosed_iInter fun _ ↦ hσ.isClosed P⟩
+
 /-- Membership criterion for `ofObj P` in `hσ.filteringOfClosed Y`. -/
 @[simp, grind =] lemma mem_filteringOfClosed_ofObj_iff (hσ : IsAffineSupport σ)
     (Y : Closeds (PrimeSpectrum R)) (P : C) :
     ofObj P ∈ (hσ.filteringOfClosed Y).1 ↔ (Y : Set (PrimeSpectrum R)) ⊆ σ P :=
   ⟨fun h ↦ h P rfl, fun h Q hQ ↦ by rw [← hσ.support_eq_of_ofObj_eq hQ]; exact h⟩
+
 /-- Underlying set of `hσ.closedOfFiltering F` as an intersection of supports. -/
 @[simp, grind =] lemma coe_closedOfFiltering (hσ : IsAffineSupport σ)
     (F : {F : Set (PrincipalThickSubcategory C) // IsFilteringSubset F ∧ F.Nonempty}) :
@@ -637,10 +685,12 @@ def bokstedtClosedsEquivFiltering (hσ : IsAffineSupport σ) :
         by_contra fun hx ↦ by simpa using ht hx
       obtain ⟨B, hBF⟩ := F.2.2; obtain ⟨W, rfl⟩ := exists_eq_ofObj B
       exact F.2.1.mem_of_le ((hσ.ofObj_le_ofObj_iff P W).mpr (hPu ▸ Set.subset_univ _)) hBF
+
 /-- Forward action of `bokstedtClosedsEquivFiltering hσ` on closed subsets. -/
 @[simp, grind =] lemma bokstedtClosedsEquivFiltering_apply (hσ : IsAffineSupport σ)
     (Y : Closeds (PrimeSpectrum R)) : bokstedtClosedsEquivFiltering hσ Y = hσ.filteringOfClosed Y :=
   rfl
+
 /-- Inverse action of `bokstedtClosedsEquivFiltering hσ` on nonempty filtering subsets. -/
 @[simp, grind =] lemma bokstedtClosedsEquivFiltering_symm_apply (hσ : IsAffineSupport σ)
     (F : {F : Set (PrincipalThickSubcategory C) // IsFilteringSubset F ∧ F.Nonempty}) :
@@ -662,15 +712,18 @@ def bokstedtClosedsOrderIsoFilteringDual (hσ : IsAffineSupport σ) :
     change (Y₁ : Set (PrimeSpectrum R)) ⊆ (Y₂ : Set (PrimeSpectrum R)); rw [← h1, ← h2]
     exact Set.subset_iInter fun P ↦ Set.subset_iInter fun hP ↦
       (Set.iInter_subset _ P).trans (Set.iInter_subset _ (h hP))
+
 /-- Forward action of `bokstedtClosedsOrderIsoFilteringDual hσ` on closed subsets. -/
 @[simp, grind =] lemma bokstedtClosedsOrderIsoFilteringDual_apply (hσ : IsAffineSupport σ)
     (Y : Closeds (PrimeSpectrum R)) :
     bokstedtClosedsOrderIsoFilteringDual hσ Y = OrderDual.toDual (hσ.filteringOfClosed Y) := rfl
+
 /-- Inverse action of `bokstedtClosedsOrderIsoFilteringDual hσ` on dual filtering subsets. -/
 @[simp, grind =] lemma bokstedtClosedsOrderIsoFilteringDual_symm_apply (hσ : IsAffineSupport σ)
     (F : OrderDual {F : Set (PrincipalThickSubcategory C) // IsFilteringSubset F ∧ F.Nonempty}) :
     (bokstedtClosedsOrderIsoFilteringDual hσ).symm F =
       hσ.closedOfFiltering (OrderDual.ofDual F) := rfl
+
 /-- **Bökstedt's `Order.PFilter` bridge**: `Closeds (PrimeSpectrum R)` is order-isomorphic to the
 order dual of `Order.PFilter (Triangulated.PrincipalThickSubcategory C)`. -/
 def bokstedtClosedsOrderIsoPFilterDual (hσ : IsAffineSupport σ) :

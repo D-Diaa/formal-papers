@@ -118,6 +118,7 @@ theorem contDiff_euclidNormSq {m : ℕ} :
 theorem contDiffAt_euclidNorm {m : ℕ} {v : Fin m → ℝ} (hv : v ≠ 0) :
     ContDiffAt ℝ (⊤ : ℕ∞) (euclidNorm : (Fin m → ℝ) → ℝ) v :=
   (Real.contDiffAt_sqrt (euclidNormSq_pos hv).ne').comp v contDiff_euclidNormSq.contDiffAt
+
 lemma hasDerivAt_dotProduct {m : ℕ} {u v : ℝ → Fin m → ℝ} {u' v' : Fin m → ℝ}
     {t : ℝ} (hu : HasDerivAt u u' t) (hv : HasDerivAt v v' t) :
     HasDerivAt (fun s ↦ dotProduct (u s) (v s))

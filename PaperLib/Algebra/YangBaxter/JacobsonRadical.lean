@@ -294,7 +294,9 @@ variable (R) in
 
 variable (R) in
 theorem equiv_def : equiv R = ⟨toRing, ofRing, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : AdjointBrace R) : equiv R x = x.toRing := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (r : R) : (equiv R).symm r = ofRing r := rfl
 
 /-- Additive commutative group structure on `AdjointBrace` $R$ inherited from $R$. -/
@@ -313,14 +315,19 @@ instance instAddCommGroup [AddCommGroup R] : AddCommGroup (AdjointBrace R) where
   add_comm x y := ext (add_comm x.toRing y.toRing)
 
 @[simp, grind =] theorem toRing_zero [AddCommGroup R] : (0 : AdjointBrace R).toRing = 0 := rfl
+
 @[simp, grind =] theorem toRing_add [AddCommGroup R] (x y : AdjointBrace R) :
     (x + y).toRing = x.toRing + y.toRing := rfl
+
 @[simp, grind =] theorem toRing_neg [AddCommGroup R] (x : AdjointBrace R) :
     (-x).toRing = -x.toRing := rfl
+
 @[simp, grind =] theorem toRing_sub [AddCommGroup R] (x y : AdjointBrace R) :
     (x - y).toRing = x.toRing - y.toRing := rfl
+
 @[simp, grind =] theorem toRing_nsmul [AddCommGroup R] (n : ℕ) (x : AdjointBrace R) :
     (n • x).toRing = n • x.toRing := rfl
+
 @[simp, grind =] theorem toRing_zsmul [AddCommGroup R] (n : ℤ) (x : AdjointBrace R) :
     (n • x).toRing = n • x.toRing := rfl
 
@@ -370,7 +377,9 @@ noncomputable instance instTwoSidedBrace [NonUnitalRing R]
 
 instance instNontrivial [Nontrivial R] : Nontrivial (AdjointBrace R) :=
   (equiv R).symm.injective.nontrivial
+
 instance instFintype [Fintype R] : Fintype (AdjointBrace R) := Fintype.ofEquiv R (equiv R).symm
+
 instance instFinite [Finite R] : Finite (AdjointBrace R) := Finite.of_equiv R (equiv R).symm
 
 end AdjointBrace
@@ -396,7 +405,9 @@ variable (A) in
 
 variable (A) in
 theorem equiv_def : equiv A = ⟨toBrace, ofBrace, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : RingOfTwoSidedBrace A) : equiv A x = x.toBrace := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (a : A) : (equiv A).symm a = ofBrace a := rfl
 
 /-- Additive commutative group structure on `RingOfTwoSidedBrace` $A$ inherited from $A$. -/
@@ -416,14 +427,19 @@ instance instAddCommGroup [AddCommGroup A] : AddCommGroup (RingOfTwoSidedBrace A
 
 @[simp, grind =] theorem toBrace_zero [AddCommGroup A] :
     (0 : RingOfTwoSidedBrace A).toBrace = 0 := rfl
+
 @[simp, grind =] theorem toBrace_add [AddCommGroup A] (x y : RingOfTwoSidedBrace A) :
     (x + y).toBrace = x.toBrace + y.toBrace := rfl
+
 @[simp, grind =] theorem toBrace_neg [AddCommGroup A] (x : RingOfTwoSidedBrace A) :
     (-x).toBrace = -x.toBrace := rfl
+
 @[simp, grind =] theorem toBrace_sub [AddCommGroup A] (x y : RingOfTwoSidedBrace A) :
     (x - y).toBrace = x.toBrace - y.toBrace := rfl
+
 @[simp, grind =] theorem toBrace_nsmul [AddCommGroup A] (n : ℕ) (x : RingOfTwoSidedBrace A) :
     (n • x).toBrace = n • x.toBrace := rfl
+
 @[simp, grind =] theorem toBrace_zsmul [AddCommGroup A] (n : ℤ) (x : RingOfTwoSidedBrace A) :
     (n • x).toBrace = n • x.toBrace := rfl
 
@@ -479,8 +495,10 @@ scoped instance instFactIsJacobsonRadicalRing [TwoSidedBrace A] :
 
 instance instNontrivial [Nontrivial A] : Nontrivial (RingOfTwoSidedBrace A) :=
   (equiv A).symm.injective.nontrivial
+
 instance instFintype [Fintype A] : Fintype (RingOfTwoSidedBrace A) :=
   Fintype.ofEquiv A (equiv A).symm
+
 instance instFinite [Finite A] : Finite (RingOfTwoSidedBrace A) :=
   Finite.of_equiv A (equiv A).symm
 

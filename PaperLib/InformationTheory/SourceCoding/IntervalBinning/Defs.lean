@@ -346,10 +346,13 @@ section Constructors
   succ_lower := by intro i hi; omega
 
 @[simp] lemma single_numBins (T : ℕ) (hT : 0 < T) : (single T hT).numBins = 1 := by rfl
+
 @[simp] lemma single_lower (T : ℕ) (hT : 0 < T) (i : Fin (single T hT).numBins) :
     (single T hT).lower i = 0 := by rfl
+
 @[simp] lemma single_upper (T : ℕ) (hT : 0 < T) (i : Fin (single T hT).numBins) :
     (single T hT).upper i = T - 1 := by rfl
+
 @[simp] lemma single_length (T : ℕ) (hT : 0 < T) (i : Fin (single T hT).numBins) :
     (single T hT).length i = T := by
   simp [length_def]
@@ -374,10 +377,13 @@ section Constructors
   succ_lower := by intro _ _; rfl
 
 @[simp] lemma discrete_numBins (T : ℕ) : (discrete T).numBins = T := by rfl
+
 @[simp] lemma discrete_lower (T : ℕ) (i : Fin (discrete T).numBins) :
     (discrete T).lower i = i.1 := by rfl
+
 @[simp] lemma discrete_upper (T : ℕ) (i : Fin (discrete T).numBins) :
     (discrete T).upper i = i.1 := by rfl
+
 @[simp] lemma discrete_length (T : ℕ) (i : Fin (discrete T).numBins) :
     (discrete T).length i = 1 := by
   simp [length_def]
@@ -437,8 +443,10 @@ lemma isTrivial_discrete (T : ℕ) (i : Fin (discrete T).numBins) :
 
 @[simp] lemma reverse_numBins {T : ℕ} (B : IntervalPartition T) :
     B.reverse.numBins = B.numBins := by rfl
+
 lemma reverse_lower {T : ℕ} (B : IntervalPartition T) (i : Fin B.numBins) :
     B.reverse.lower i = T - 1 - B.upper (Fin.rev i) := by rfl
+
 lemma reverse_upper {T : ℕ} (B : IntervalPartition T) (i : Fin B.numBins) :
     B.reverse.upper i = T - 1 - B.lower (Fin.rev i) := by rfl
 

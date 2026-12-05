@@ -58,12 +58,16 @@ instance instFunLikeCopy {G : Digraph U} {H : Digraph V} : FunLike (Copy G H) U 
 
 /-- A digraph copy is injective on vertices. -/
 theorem injective {G : Digraph U} {H : Digraph V} (f : G.Copy H) : Injective f := f.injective'
+
 /-- Two digraph copies are equal if and only if they agree on every vertex. -/
 @[ext] theorem ext {G : Digraph U} {H : Digraph V} {f g : G.Copy H} (h : ∀ u, f u = g u) :
     f = g := DFunLike.ext _ _ h
+
 @[simp] theorem coe_toHom {G : Digraph U} {H : Digraph V} (f : G.Copy H) : ⇑f.toHom = f := rfl
+
 @[simp] theorem coe_mk {G : Digraph U} {H : Digraph V} (f : G.Hom H) (hf : Injective f) :
     ⇑(Copy.mk f hf) = f := rfl
+
 /-- A digraph copy preserves directed adjacency. -/
 theorem map_adj {G : Digraph U} {H : Digraph V} (f : G.Copy H) {u v : U} (h : G.Adj u v) :
     H.Adj (f u) (f v) := f.toHom.map_rel h
@@ -71,31 +75,43 @@ theorem map_adj {G : Digraph U} {H : Digraph V} (f : G.Copy H) {u v : U} (h : G.
 /-- The identity copy of a digraph into itself. -/
 def id (G : Digraph U) : G.Copy G where
   toHom := RelHom.id G.Adj; injective' := Function.injective_id
+
 @[simp] theorem id_apply (G : Digraph U) (u : U) : id G u = u := rfl
+
 /-- Composition of digraph copies. -/
 def comp {G : Digraph U} {H : Digraph V} {K : Digraph W} (g : H.Copy K) (f : G.Copy H) :
     G.Copy K where
   toHom := g.toHom.comp f.toHom; injective' := g.injective.comp f.injective
+
 @[simp] theorem comp_apply {G : Digraph U} {H : Digraph V} {K : Digraph W}
     (g : H.Copy K) (f : G.Copy H) (u : U) : g.comp f u = g (f u) := rfl
+
 /-- A spanning subdigraph inclusion `G₁ ≤ G₂` induces a canonical copy. -/
 def ofLE {G₁ G₂ : Digraph U} (h : G₁ ≤ G₂) : G₁.Copy G₂ where
   toHom := ⟨_root_.id, fun huv ↦ h huv⟩; injective' := Function.injective_id
+
 @[simp] theorem ofLE_apply {G₁ G₂ : Digraph U} (h : G₁ ≤ G₂) (u : U) : ofLE h u = u := rfl
+
 /-- Every digraph embedding `G.Embedding H` restricts to a digraph copy `G.Copy H`. -/
 def ofEmbedding {G : Digraph U} {H : Digraph V} (e : G.Embedding H) : G.Copy H where
   toHom := e.toRelHom; injective' := e.injective
+
 @[simp] theorem ofEmbedding_apply {G : Digraph U} {H : Digraph V} (e : G.Embedding H) (u : U) :
     ofEmbedding e u = e u := rfl
+
 /-- Every digraph isomorphism `G.Iso H` restricts to a digraph copy `G.Copy H`. -/
 def ofIso {G : Digraph U} {H : Digraph V} (e : G.Iso H) : G.Copy H := ofEmbedding e.toRelEmbedding
+
 @[simp] theorem ofIso_apply {G : Digraph U} {H : Digraph V} (e : G.Iso H) (u : U) :
     ofIso e u = e u := rfl
+
 /-- Reversing all arcs turns a copy `G.Copy H` into a copy `G.reverse.Copy H.reverse`. -/
 def reverse {G : Digraph U} {H : Digraph V} (f : G.Copy H) : G.reverse.Copy H.reverse where
   toHom := ⟨f, fun huv ↦ f.map_adj huv⟩; injective' := f.injective
+
 @[simp] theorem reverse_apply {G : Digraph U} {H : Digraph V} (f : G.Copy H) (u : U) :
     f.reverse u = f u := rfl
+
 /-- Forgetting arc directions maps a digraph copy `G.Copy H` to a simple-graph copy
 `G.toSimpleGraphInclusive.Copy H.toSimpleGraphInclusive`. -/
 def toSimpleGraphInclusive {G : Digraph U} {H : Digraph V} (f : G.Copy H) :
@@ -104,11 +120,14 @@ def toSimpleGraphInclusive {G : Digraph U} {H : Digraph V} (f : G.Copy H) :
     rw [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj] at huv ⊢
     exact ⟨f.injective.ne huv.1, huv.2.imp f.map_adj f.map_adj⟩⟩
   injective' := f.injective
+
 @[simp] theorem toSimpleGraphInclusive_apply {G : Digraph U} {H : Digraph V} (f : G.Copy H)
     (u : U) : f.toSimpleGraphInclusive u = f u := rfl
+
 /-- The canonical copy of an induced subdigraph `G.induce S` inside `G`. -/
 def induce (G : Digraph U) (S : Set U) : (G.induce S).Copy G where
   toHom := ⟨Subtype.val, fun huv ↦ induce_adj.mp huv⟩; injective' := Subtype.val_injective
+
 @[simp] theorem induce_apply (G : Digraph U) (S : Set U) (x : S) : induce G S x = x.1 := rfl
 
 /-- A digraph copy cannot decrease vertex outdegrees. -/
@@ -116,20 +135,24 @@ theorem outDegree_le [Fintype U] [Fintype V] {G : Digraph U} {H : Digraph V}
     (f : G.Copy H) (u : U) : G.outDegree u ≤ H.outDegree (f u) := by
   rw [outDegree_def, outDegree_def, ← Set.ncard_image_of_injective _ f.injective]
   exact Set.ncard_le_ncard (by rintro _ ⟨w, hw, rfl⟩; exact f.map_adj hw) (Set.toFinite _)
+
 /-- A digraph copy cannot decrease vertex indegrees. -/
 theorem inDegree_le [Fintype U] [Fintype V] {G : Digraph U} {H : Digraph V}
     (f : G.Copy H) (u : U) : G.inDegree u ≤ H.inDegree (f u) := by
   simpa [outDegree_reverse] using f.reverse.outDegree_le u
+
 /-- A digraph copy cannot decrease vertex total degrees. -/
 theorem totalDegree_le [Fintype U] [Fintype V] {G : Digraph U} {H : Digraph V}
     (f : G.Copy H) (u : U) : G.totalDegree u ≤ H.totalDegree (f u) := by
   rw [totalDegree_def, totalDegree_def]; exact Nat.add_le_add (f.outDegree_le u) (f.inDegree_le u)
+
 /-- A digraph copy cannot decrease total arc count. -/
 theorem arcCount_le [Fintype U] [Fintype V] {G : Digraph U} {H : Digraph V}
     (f : G.Copy H) : G.arcCount ≤ H.arcCount := by
   rw [arcCount_def, arcCount_def,
     ← Set.ncard_image_of_injective _ (f.injective.prodMap f.injective)]
   exact Set.ncard_le_ncard (by rintro _ ⟨⟨u, v⟩, huv, rfl⟩; exact f.map_adj huv) (Set.toFinite _)
+
 /-- A digraph copy implies `Fintype.card U ≤ Fintype.card V`. -/
 theorem card_le [Fintype U] [Fintype V] {G : Digraph U} {H : Digraph V} (f : G.Copy H) :
     Fintype.card U ≤ Fintype.card V := Fintype.card_le_of_injective f f.injective
@@ -148,6 +171,7 @@ noncomputable def isoInduceRangeOfIsTournament {G : Digraph U} {H : Digraph V} (
     (hG : G.IsTournament) (hH : H.IsOriented) : G.Iso (H.induce (Set.range f)) where
   toEquiv := Equiv.ofInjective f f.injective
   map_rel_iff' := by intro u v; simpa [induce_adj] using f.map_adj_iff_of_isTournament hG hH u v
+
 @[simp] theorem isoInduceRangeOfIsTournament_apply_coe {G : Digraph U} {H : Digraph V}
     (f : G.Copy H) (hG : G.IsTournament) (hH : H.IsOriented) (u : U) :
     ((f.isoInduceRangeOfIsTournament hG hH u : Set.range f) : V) = f u := rfl
@@ -156,27 +180,35 @@ end Copy
 
 /-- `G.ContainsCopy H` holds when `H` contains a copy of `G`, i.e., `Nonempty (G.Copy H)`. -/
 def ContainsCopy (G : Digraph U) (H : Digraph V) : Prop := Nonempty (G.Copy H)
+
 /-- Definitional unfolding of `Digraph.ContainsCopy`. -/
 lemma containsCopy_def (G : Digraph U) (H : Digraph V) :
     G.ContainsCopy H = Nonempty (G.Copy H) := rfl
+
 @[grind =] theorem containsCopy_iff {G : Digraph U} {H : Digraph V} :
     G.ContainsCopy H ↔ Nonempty (G.Copy H) := .rfl
+
 /-- Every digraph contains a copy of itself. -/
 theorem ContainsCopy.refl (G : Digraph U) : G.ContainsCopy G := ⟨Copy.id G⟩
+
 /-- Spanning subdigraph inclusion yields a copy. -/
 theorem ContainsCopy.of_le {G₁ G₂ : Digraph U} (h : G₁ ≤ G₂) : G₁.ContainsCopy G₂ := ⟨Copy.ofLE h⟩
+
 /-- Containment of digraph copies is transitive. -/
 theorem ContainsCopy.trans {G : Digraph U} {H : Digraph V} {K : Digraph W}
     (hGH : G.ContainsCopy H) (hHK : H.ContainsCopy K) : G.ContainsCopy K :=
   hGH.elim fun f ↦ hHK.elim fun g ↦ ⟨g.comp f⟩
+
 /-- Isomorphic pattern digraphs are contained in the same host digraphs. -/
 theorem Iso.containsCopy_iff_left {G₁ : Digraph U} {G₂ : Digraph V} {H : Digraph W}
     (φ : G₁.Iso G₂) : G₁.ContainsCopy H ↔ G₂.ContainsCopy H :=
   ⟨fun ⟨f⟩ ↦ ⟨f.comp (Copy.ofIso φ.symm)⟩, fun ⟨f⟩ ↦ ⟨f.comp (Copy.ofIso φ)⟩⟩
+
 /-- Isomorphic host digraphs contain the same pattern digraphs. -/
 theorem Iso.containsCopy_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : Digraph W}
     (φ : H₁.Iso H₂) : G.ContainsCopy H₁ ↔ G.ContainsCopy H₂ :=
   ⟨fun ⟨f⟩ ↦ ⟨(Copy.ofIso φ).comp f⟩, fun ⟨f⟩ ↦ ⟨(Copy.ofIso φ.symm).comp f⟩⟩
+
 /-- Reversing both digraphs preserves and reflects copy containment. -/
 @[simp] theorem containsCopy_reverse_iff {G : Digraph U} {H : Digraph V} :
     G.reverse.ContainsCopy H.reverse ↔ G.ContainsCopy H :=
@@ -184,10 +216,13 @@ theorem Iso.containsCopy_iff_right {G : Digraph U} {H₁ : Digraph V} {H₂ : Di
 
 /-- `G.IsFree H` holds when `H` contains no copy of `G`, i.e., `¬ G.ContainsCopy H`. -/
 def IsFree (G : Digraph U) (H : Digraph V) : Prop := ¬ G.ContainsCopy H
+
 /-- Definitional unfolding of `Digraph.IsFree`. -/
 lemma isFree_def (G : Digraph U) (H : Digraph V) : G.IsFree H = ¬ G.ContainsCopy H := rfl
+
 @[grind =] theorem isFree_iff {G : Digraph U} {H : Digraph V} :
     G.IsFree H ↔ ¬ G.ContainsCopy H := .rfl
+
 /-- `G`-freeness is antitone in the host digraph with respect to copy containment. -/
 theorem IsFree.anti {G : Digraph U} {H₁ : Digraph V} {H₂ : Digraph W}
     (h : G.IsFree H₂) (hsub : H₁.ContainsCopy H₂) : G.IsFree H₁ := fun hGH₁ ↦ h (hGH₁.trans hsub)
@@ -226,16 +261,21 @@ variable {U V W ι : Type*}
 def sum (G₁ : Digraph U) (G₂ : Digraph W) : Digraph (U ⊕ W) where
   Adj x y := match x, y with
     | .inl u₁, .inl u₂ => G₁.Adj u₁ u₂ | .inr w₁, .inr w₂ => G₂.Adj w₁ w₂ | _, _ => False
+
 /-- Definitional unfolding of `Digraph.sum`. -/
 lemma sum_def (G₁ : Digraph U) (G₂ : Digraph W) :
     G₁.sum G₂ = ⟨fun x y ↦ match x, y with
       | .inl u₁, .inl u₂ => G₁.Adj u₁ u₂ | .inr w₁, .inr w₂ => G₂.Adj w₁ w₂ | _, _ => False⟩ := rfl
+
 @[simp, grind =] theorem sum_adj_inl_inl (G₁ : Digraph U) (G₂ : Digraph W) (u₁ u₂ : U) :
     (G₁.sum G₂).Adj (.inl u₁) (.inl u₂) ↔ G₁.Adj u₁ u₂ := .rfl
+
 @[simp, grind =] theorem sum_adj_inr_inr (G₁ : Digraph U) (G₂ : Digraph W) (w₁ w₂ : W) :
     (G₁.sum G₂).Adj (.inr w₁) (.inr w₂) ↔ G₂.Adj w₁ w₂ := .rfl
+
 @[simp] theorem sum_adj_inl_inr (G₁ : Digraph U) (G₂ : Digraph W) (u : U) (w : W) :
     ¬ (G₁.sum G₂).Adj (.inl u) (.inr w) := id
+
 @[simp] theorem sum_adj_inr_inl (G₁ : Digraph U) (G₂ : Digraph W) (w : W) (u : U) :
     ¬ (G₁.sum G₂).Adj (.inr w) (.inl u) := id
 
@@ -282,27 +322,33 @@ theorem isAcyclic_sum_iff {G₁ : Digraph U} {G₂ : Digraph W} :
   rw [outDegree_def, outDegree_def,
     ← Set.ncard_image_of_injective (G₁.outNeighborSet u) (Sum.inl_injective (β := W))]
   congr 1; ext x; cases x <;> simp
+
 @[simp] theorem outDegree_sum_inr [Fintype U] [Fintype W] (G₁ : Digraph U) (G₂ : Digraph W)
     (w : W) : (G₁.sum G₂).outDegree (.inr w) = G₂.outDegree w := by
   rw [outDegree_def, outDegree_def,
     ← Set.ncard_image_of_injective (G₂.outNeighborSet w) (Sum.inr_injective (α := U))]
   congr 1; ext x; cases x <;> simp
+
 @[simp] theorem inDegree_sum_inl [Fintype U] [Fintype W] (G₁ : Digraph U) (G₂ : Digraph W)
     (u : U) : (G₁.sum G₂).inDegree (.inl u) = G₁.inDegree u := by
   rw [inDegree_def, inDegree_def,
     ← Set.ncard_image_of_injective (G₁.inNeighborSet u) (Sum.inl_injective (β := W))]
   congr 1; ext x; cases x <;> simp
+
 @[simp] theorem inDegree_sum_inr [Fintype U] [Fintype W] (G₁ : Digraph U) (G₂ : Digraph W)
     (w : W) : (G₁.sum G₂).inDegree (.inr w) = G₂.inDegree w := by
   rw [inDegree_def, inDegree_def,
     ← Set.ncard_image_of_injective (G₂.inNeighborSet w) (Sum.inr_injective (α := U))]
   congr 1; ext x; cases x <;> simp
+
 @[simp] theorem totalDegree_sum_inl [Fintype U] [Fintype W] (G₁ : Digraph U) (G₂ : Digraph W)
     (u : U) : (G₁.sum G₂).totalDegree (.inl u) = G₁.totalDegree u := by
   rw [totalDegree_def, totalDegree_def, outDegree_sum_inl, inDegree_sum_inl]
+
 @[simp] theorem totalDegree_sum_inr [Fintype U] [Fintype W] (G₁ : Digraph U) (G₂ : Digraph W)
     (w : W) : (G₁.sum G₂).totalDegree (.inr w) = G₂.totalDegree w := by
   rw [totalDegree_def, totalDegree_def, outDegree_sum_inr, inDegree_sum_inr]
+
 @[simp] theorem arcCount_sum [Fintype U] [Fintype W] (G₁ : Digraph U) (G₂ : Digraph W) :
     (G₁.sum G₂).arcCount = G₁.arcCount + G₂.arcCount := by
   rw [← sum_outDegree_eq_arcCount, Fintype.sum_sum_type]; simp [sum_outDegree_eq_arcCount]
@@ -310,21 +356,25 @@ theorem isAcyclic_sum_iff {G₁ : Digraph U} {G₂ : Digraph W} :
 /-- Canonical copy of `G₁` into the left summand of `G₁.sum G₂`. -/
 def Copy.inl (G₁ : Digraph U) (G₂ : Digraph W) : G₁.Copy (G₁.sum G₂) where
   toHom := ⟨Sum.inl, fun huv ↦ huv⟩; injective' := Sum.inl_injective
+
 @[simp] theorem Copy.inl_apply (G₁ : Digraph U) (G₂ : Digraph W) (u : U) :
     Copy.inl G₁ G₂ u = .inl u := rfl
 
 /-- Canonical copy of `G₂` into the right summand of `G₁.sum G₂`. -/
 def Copy.inr (G₁ : Digraph U) (G₂ : Digraph W) : G₂.Copy (G₁.sum G₂) where
   toHom := ⟨Sum.inr, fun huv ↦ huv⟩; injective' := Sum.inr_injective
+
 @[simp] theorem Copy.inr_apply (G₁ : Digraph U) (G₂ : Digraph W) (w : W) :
     Copy.inr G₁ G₂ w = .inr w := rfl
 
 /-- The indexed disjoint union of `ι`-many copies of a digraph `G`, on vertex set `ι × V`. -/
 def disjointCopies (ι : Type*) (G : Digraph V) : Digraph (ι × V) where
   Adj p q := p.1 = q.1 ∧ G.Adj p.2 q.2
+
 /-- Definitional unfolding of `Digraph.disjointCopies`. -/
 lemma disjointCopies_def (ι : Type*) (G : Digraph V) :
     disjointCopies ι G = ⟨fun p q ↦ p.1 = q.1 ∧ G.Adj p.2 q.2⟩ := rfl
+
 @[simp, grind =] theorem disjointCopies_adj (ι : Type*) (G : Digraph V) (p q : ι × V) :
     (disjointCopies ι G).Adj p q ↔ p.1 = q.1 ∧ G.Adj p.2 q.2 := .rfl
 
@@ -346,32 +396,42 @@ theorem isOriented_disjointCopies_iff [Nonempty ι] {G : Digraph V} :
 
 /-- The single-arc digraph `0 → 1` on `Fin 2`. -/
 def singleArc : Digraph (Fin 2) where Adj u v := u = 0 ∧ v = 1
+
 /-- Definitional unfolding of `Digraph.singleArc`. -/
 lemma singleArc_def : singleArc = ⟨fun u v ↦ u = 0 ∧ v = 1⟩ := rfl
+
 @[simp, grind =] theorem singleArc_adj (u v : Fin 2) : singleArc.Adj u v ↔ u = 0 ∧ v = 1 := .rfl
+
 /-- Decidable adjacency instance for `Digraph.singleArc`. -/
 instance instDecidableRelSingleArcAdj : DecidableRel singleArc.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u = 0 ∧ v = 1))
+
 /-- `singleArc` is oriented. -/
 theorem isOriented_singleArc : singleArc.IsOriented :=
   fun _ _ ⟨_, h1⟩ ⟨h0, _⟩ ↦ Fin.zero_ne_one (h0.symm.trans h1)
+
 /-- `singleArc` is acyclic. -/
 theorem isAcyclic_singleArc : singleArc.IsAcyclic :=
   isAcyclic_iff_exists_linearOrder.mpr ⟨inferInstance, by rintro _ _ ⟨rfl, rfl⟩; decide⟩
+
 @[simp] theorem arcCount_singleArc : singleArc.arcCount = 1 := by
   rw [arcCount_eq_card_filter]; decide
 
 /-- Adjoining a single isolated vertex (`none`) to a digraph `G` on `U`. -/
 def addIsoVertex (G : Digraph U) : Digraph (Option U) where
   Adj x y := match x, y with | some u, some v => G.Adj u v | _, _ => False
+
 /-- Definitional unfolding of `Digraph.addIsoVertex`. -/
 lemma addIsoVertex_def (G : Digraph U) :
     G.addIsoVertex = ⟨fun x y ↦ match x, y with | some u, some v => G.Adj u v | _, _ => False⟩ :=
   rfl
+
 @[simp, grind =] theorem addIsoVertex_adj_some_some (G : Digraph U) (u v : U) :
     G.addIsoVertex.Adj (some u) (some v) ↔ G.Adj u v := .rfl
+
 @[simp] theorem addIsoVertex_adj_none_left (G : Digraph U) (x : Option U) :
     ¬ G.addIsoVertex.Adj none x := id
+
 @[simp] theorem addIsoVertex_adj_none_right (G : Digraph U) (x : Option U) :
     ¬ G.addIsoVertex.Adj x none := by cases x <;> exact id
 
@@ -438,14 +498,18 @@ theorem containsCopy_addIsoVertex_iff [Fintype U] [Fintype V] {G : Digraph U} {H
 
 /-- Adjoining a single isolated directed arc to a digraph `G`. -/
 def addIsoEdge (G : Digraph U) : Digraph (U ⊕ Fin 2) := G.sum singleArc
+
 /-- Definitional unfolding of `Digraph.addIsoEdge`. -/
 lemma addIsoEdge_def (G : Digraph U) : G.addIsoEdge = G.sum singleArc := rfl
+
 /-- `G.addIsoEdge` is oriented if and only if `G` is oriented. -/
 theorem isOriented_addIsoEdge_iff {G : Digraph U} : G.addIsoEdge.IsOriented ↔ G.IsOriented := by
   rw [addIsoEdge_def, isOriented_sum_iff]; exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, isOriented_singleArc⟩⟩
+
 /-- `G.addIsoEdge` is acyclic if and only if `G` is acyclic. -/
 theorem isAcyclic_addIsoEdge_iff {G : Digraph U} : G.addIsoEdge.IsAcyclic ↔ G.IsAcyclic := by
   rw [addIsoEdge_def, isAcyclic_sum_iff]; exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, isAcyclic_singleArc⟩⟩
+
 @[simp] theorem arcCount_addIsoEdge [Fintype U] (G : Digraph U) :
     G.addIsoEdge.arcCount = G.arcCount + 1 := by
   rw [addIsoEdge_def, arcCount_sum, arcCount_singleArc]
@@ -453,11 +517,14 @@ theorem isAcyclic_addIsoEdge_iff {G : Digraph U} : G.addIsoEdge.IsAcyclic ↔ G.
 /-- Inserting a single directed arc `(u, v)` into a digraph `H`. -/
 def insertArc (H : Digraph V) (u v : V) : Digraph V where
   Adj x y := H.Adj x y ∨ (x = u ∧ y = v)
+
 /-- Definitional unfolding of `Digraph.insertArc`. -/
 lemma insertArc_def (H : Digraph V) (u v : V) :
     H.insertArc u v = ⟨fun x y ↦ H.Adj x y ∨ (x = u ∧ y = v)⟩ := rfl
+
 @[simp, grind =] theorem insertArc_adj (H : Digraph V) (u v x y : V) :
     (H.insertArc u v).Adj x y ↔ H.Adj x y ∨ (x = u ∧ y = v) := .rfl
+
 /-- Inserting an arc yields a superdigraph of `H`. -/
 theorem le_insertArc (H : Digraph V) (u v : V) : H ≤ H.insertArc u v := fun _ _ h ↦ .inl h
 
@@ -511,13 +578,17 @@ theorem inDegree_insertArc [Fintype V] (H : Digraph V) (u v x : V)
 /-- Erasing a single directed arc `(u, v)` from a digraph `H`. -/
 def eraseArc (H : Digraph V) (u v : V) : Digraph V where
   Adj x y := H.Adj x y ∧ ¬ (x = u ∧ y = v)
+
 /-- Definitional unfolding of `Digraph.eraseArc`. -/
 lemma eraseArc_def (H : Digraph V) (u v : V) :
     H.eraseArc u v = ⟨fun x y ↦ H.Adj x y ∧ ¬ (x = u ∧ y = v)⟩ := rfl
+
 @[simp, grind =] theorem eraseArc_adj (H : Digraph V) (u v x y : V) :
     (H.eraseArc u v).Adj x y ↔ H.Adj x y ∧ ¬ (x = u ∧ y = v) := .rfl
+
 /-- Erasing an arc yields a spanning subdigraph of `H`. -/
 theorem eraseArc_le (H : Digraph V) (u v : V) : H.eraseArc u v ≤ H := fun _ _ h ↦ h.1
+
 /-- Erasing an arc from an oriented digraph preserves asymmetry (`IsOriented`). -/
 theorem IsOriented.eraseArc {H : Digraph V} (hH : H.IsOriented) (u v : V) :
     (H.eraseArc u v).IsOriented := hH.anti (H.eraseArc_le u v)
@@ -529,9 +600,11 @@ variable {U V : Type*}
 
 /-- A vertex `v` is isolated in `G` if no arc leaves or enters `v`. -/
 def IsIsolatedVertex (G : Digraph V) (v : V) : Prop := ∀ w, ¬ G.Adj v w ∧ ¬ G.Adj w v
+
 /-- Definitional unfolding of `Digraph.IsIsolatedVertex`. -/
 lemma isIsolatedVertex_def (G : Digraph V) (v : V) :
     G.IsIsolatedVertex v = ∀ w, ¬ G.Adj v w ∧ ¬ G.Adj w v := rfl
+
 @[grind =] theorem isIsolatedVertex_iff {G : Digraph V} {v : V} :
     G.IsIsolatedVertex v ↔ ∀ w, ¬ G.Adj v w ∧ ¬ G.Adj w v := .rfl
 
@@ -543,14 +616,17 @@ theorem isIsolatedVertex_iff_totalDegree_eq_zero [Fintype V] {G : Digraph V} {v 
 
 /-- The set of non-isolated vertices of a digraph `G`. -/
 def nonIsolatedSet (G : Digraph V) : Set V := {v | ¬ G.IsIsolatedVertex v}
+
 /-- Definitional unfolding of `Digraph.nonIsolatedSet`. -/
 lemma nonIsolatedSet_def (G : Digraph V) : G.nonIsolatedSet = {v | ¬ G.IsIsolatedVertex v} := rfl
+
 @[simp, grind =] theorem mem_nonIsolatedSet_iff {G : Digraph V} {v : V} :
     v ∈ G.nonIsolatedSet ↔ ¬ G.IsIsolatedVertex v := .rfl
 
 /-- The number of non-isolated vertices of a finite digraph `G`. -/
 noncomputable def nonIsolatedCount [Fintype V] (G : Digraph V) : ℕ := by
   classical exact #{v : V | ¬ G.IsIsolatedVertex v}
+
 /-- Definitional `Set.ncard` characterization of `Digraph.nonIsolatedCount`. -/
 lemma nonIsolatedCount_def [Fintype V] (G : Digraph V) :
     G.nonIsolatedCount = G.nonIsolatedSet.ncard := by
@@ -594,18 +670,22 @@ theorem Iso.nonIsolatedCount_eq [Fintype U] [Fintype V] {G : Digraph U} {H : Dig
 def IsIsolatedArc (G : Digraph V) (u v : V) : Prop :=
   G.Adj u v ∧ ∀ w, (G.toSimpleGraphInclusive.Adj u w → w = v) ∧
     (G.toSimpleGraphInclusive.Adj v w → w = u)
+
 /-- Definitional unfolding of `Digraph.IsIsolatedArc`. -/
 lemma isIsolatedArc_def (G : Digraph V) (u v : V) :
     G.IsIsolatedArc u v = (G.Adj u v ∧ ∀ w, (G.toSimpleGraphInclusive.Adj u w → w = v) ∧
       (G.toSimpleGraphInclusive.Adj v w → w = u)) := rfl
+
 @[grind =] theorem isIsolatedArc_iff {G : Digraph V} {u v : V} :
     G.IsIsolatedArc u v ↔ G.Adj u v ∧ ∀ w, (G.toSimpleGraphInclusive.Adj u w → w = v) ∧
       (G.toSimpleGraphInclusive.Adj v w → w = u) := .rfl
 
 /-- A digraph `G` has an isolated arc if there exist vertices `u, v` with `G.IsIsolatedArc u v`. -/
 def HasIsolatedArc (G : Digraph V) : Prop := ∃ u v, G.IsIsolatedArc u v
+
 /-- Definitional unfolding of `Digraph.HasIsolatedArc`. -/
 lemma hasIsolatedArc_def (G : Digraph V) : G.HasIsolatedArc = ∃ u v, G.IsIsolatedArc u v := rfl
+
 @[grind =] theorem hasIsolatedArc_iff {G : Digraph V} :
     G.HasIsolatedArc ↔ ∃ u v, G.IsIsolatedArc u v := .rfl
 
@@ -665,11 +745,13 @@ theorem hasIsolatedArc_addIsoEdge (G : Digraph U) : G.addIsoEdge.HasIsolatedArc 
 def HasCompatibleNeighborhood (G : Digraph V) (u v : V) : Prop :=
   G.Adj u v ∧ ∀ w, G.toSimpleGraphInclusive.Adj u w → G.toSimpleGraphInclusive.Adj v w →
     (G.Adj w u ∧ G.Adj w v) ∨ (G.Adj u w ∧ G.Adj v w)
+
 /-- Definitional unfolding of `Digraph.HasCompatibleNeighborhood`. -/
 lemma hasCompatibleNeighborhood_def (G : Digraph V) (u v : V) :
     G.HasCompatibleNeighborhood u v =
       (G.Adj u v ∧ ∀ w, G.toSimpleGraphInclusive.Adj u w → G.toSimpleGraphInclusive.Adj v w →
         (G.Adj w u ∧ G.Adj w v) ∨ (G.Adj u w ∧ G.Adj v w)) := rfl
+
 @[grind =] theorem hasCompatibleNeighborhood_iff {G : Digraph V} {u v : V} :
     G.HasCompatibleNeighborhood u v ↔
       G.Adj u v ∧ ∀ w, G.toSimpleGraphInclusive.Adj u w → G.toSimpleGraphInclusive.Adj v w →
@@ -705,9 +787,11 @@ variable {U V W : Type*}
 pairwise isomorphic. -/
 def IsDeletionHomogeneous (D : Digraph V) : Prop :=
   ∀ u v : V, Nonempty ((D.induce {u}ᶜ).Iso (D.induce {v}ᶜ))
+
 /-- Definitional unfolding of `Digraph.IsDeletionHomogeneous`. -/
 lemma isDeletionHomogeneous_def (D : Digraph V) :
     D.IsDeletionHomogeneous = ∀ u v : V, Nonempty ((D.induce {u}ᶜ).Iso (D.induce {v}ᶜ)) := rfl
+
 @[grind =] theorem isDeletionHomogeneous_iff {D : Digraph V} :
     D.IsDeletionHomogeneous ↔ ∀ u v : V, Nonempty ((D.induce {u}ᶜ).Iso (D.induce {v}ᶜ)) := .rfl
 
@@ -767,9 +851,11 @@ theorem isDeletionHomogeneous_ofLinearOrder [Finite V] (l : LinearOrder V) :
 `(u₁, w₁)` to `(u₂, w₂)` whenever `G₁.Adj u₁ u₂` or (`u₁ = u₂` and `G₂.Adj w₁ w₂`). -/
 def lexProd (G₁ : Digraph U) (G₂ : Digraph W) : Digraph (U × W) where
   Adj p q := G₁.Adj p.1 q.1 ∨ (p.1 = q.1 ∧ G₂.Adj p.2 q.2)
+
 /-- Definitional unfolding of `Digraph.lexProd`. -/
 lemma lexProd_def (G₁ : Digraph U) (G₂ : Digraph W) :
     G₁.lexProd G₂ = ⟨fun p q ↦ G₁.Adj p.1 q.1 ∨ (p.1 = q.1 ∧ G₂.Adj p.2 q.2)⟩ := rfl
+
 @[simp, grind =] theorem lexProd_adj (G₁ : Digraph U) (G₂ : Digraph W) (p q : U × W) :
     (G₁.lexProd G₂).Adj p q ↔ G₁.Adj p.1 q.1 ∨ (p.1 = q.1 ∧ G₂.Adj p.2 q.2) := .rfl
 
